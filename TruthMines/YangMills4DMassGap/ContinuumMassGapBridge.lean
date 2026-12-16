@@ -3029,4 +3029,687 @@ theorem exists_subseq_positiveTimeOrigin_massGap_of_uniformPhysicalSlabCondition
     hN hΛ hδ hd hq_pos hq_lt1 hc_pos hc_le1 Lseq Mseq heven βseq hβ_top hphys_vol xseq mseq
     hmesh huv_log hunif_slab hdoubling
 
+/-! ## Section 10: UV Contact-Term Horizon Discharge from Localized Mid-Plane Bounds and Macroscopic Physical-Volume (`a_k L'_i ≥ D_phys > 0`) Continuum Bridge -/
+
+/-- **Quantitative UV Contact-Term Horizon Vanishing from Localized Mid-Plane Unit-Step Bounds**:
+Combining `zeroSliceCubicScalarPlaquette_correlator_zero_sq_le_one` (`(C_k(0))² ≤ e^{36β_k}
+(2 + 768 N⁶ / β_k⁴) C_k(1)`) and unit-step OS log-convexity (`sliceConnectedCorrelator_ge_pow_unit_ratio`,
+`C_k(0) / C_k(m_k) ≤ (C_k(0) / C_k(1))^{m_k}`) with any volume-uniform zero-time variance bound
+`c_var * e^{-12 β_k} ≤ C_k(0)` (`c_var > 0`, supplied unconditionally in
+`VolumeUniformClusterGap.zeroSliceCubicScalarPlaquette_correlator_zero_ge_volumeUniform` with
+`c_var = (1/9) haarTraceVariance N > 0`) proves that the purely geometric temporal-extent growth
+schedule `((m_k : ℝ)² * β_k) / (M_k : ℝ) → 0` implies
+`((m_k : ℝ) * log(C_k(0) / C_k(m_k))) / (M_k : ℝ) → 0`. -/
+theorem tendsto_uvContactHorizon_zero_of_correlator_zero_ge
+    {N : ℕ} (hN : 2 ≤ N) {Λ_L δ c_var : ℝ}
+    (hΛ : 0 < Λ_L) (hδ : 0 < δ) (hc_var : 0 < c_var)
+    (Lseq : ℕ → Fin 4 → ℕ) [∀ k μ, NeZero (Lseq k μ)]
+    (Mseq : ℕ → ℕ) (heven : ∀ k, Lseq k 0 = 2 * Mseq k)
+    (βseq : ℕ → ℝ) (hβ_top : Tendsto βseq atTop atTop)
+    (hphys_vol : ∀ μ : Fin 4,
+      Tendsto (fun k => (Lseq k μ : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) atTop atTop)
+    (xseq : ∀ k, Site4D (Lseq k))
+    (mseq : ℕ → ℕ)
+    (hmesh : Tendsto (fun k => (mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k))
+      atTop (nhds δ))
+    (hvar_lb : ∀ᶠ k in atTop,
+      c_var * Real.exp (-12 * βseq k) ≤
+        sliceConnectedCorrelator N (Lseq k) (βseq k)
+          (zeroSliceCubicScalarPlaquette (xseq k)) 0)
+    (htemp_sched : Tendsto
+      (fun k => ((mseq k : ℝ) ^ 2 * βseq k) / (Mseq k : ℝ))
+      atTop (nhds 0)) :
+    Tendsto
+      (fun k =>
+        ((mseq k : ℝ) * Real.log
+          (sliceConnectedCorrelator N (Lseq k) (βseq k)
+              (zeroSliceCubicScalarPlaquette (xseq k)) 0 /
+            sliceConnectedCorrelator N (Lseq k) (βseq k)
+              (zeroSliceCubicScalarPlaquette (xseq k)) (mseq k))) /
+          (Mseq k : ℝ))
+      atTop (nhds 0) := by
+  have hN1 : 1 ≤ N := by omega
+  have ha0 : Tendsto (fun k => twoLoopLatticeSpacing N Λ_L (βseq k)) atTop (nhds 0) :=
+    (tendsto_twoLoopLatticeSpacing_zero hN1 hΛ).comp hβ_top
+  have hL_top : ∀ μ : Fin 4, Tendsto (fun k => Lseq k μ) atTop atTop := by
+    intro μ
+    have hL_real : Tendsto (fun k => (Lseq k μ : ℝ)) atTop atTop := by
+      rw [Filter.tendsto_atTop]
+      intro B
+      filter_upwards [(hphys_vol μ).eventually_ge_atTop (max B 1),
+        (ha0.eventually (gt_mem_nhds zero_lt_one))] with k hkB hka1
+      have hle : max B 1 ≤ (Lseq k μ : ℝ) * 1 :=
+        le_trans hkB
+          (mul_le_mul_of_nonneg_left (le_of_lt hka1) (Nat.cast_nonneg (Lseq k μ)))
+      linarith [le_max_left B 1]
+    exact tendsto_natCast_atTop_iff.mp hL_real
+  have hL2_all : ∀ᶠ k in atTop, ∀ μ : Fin 4, 2 ≤ Lseq k μ := by
+    have h0 := (hL_top 0).eventually_ge_atTop 2
+    have h1 := (hL_top 1).eventually_ge_atTop 2
+    have h2 := (hL_top 2).eventually_ge_atTop 2
+    have h3 := (hL_top 3).eventually_ge_atTop 2
+    filter_upwards [h0, h1, h2, h3] with k hk0 hk1 hk2 hk3 μ
+    fin_cases μ
+    · exact hk0
+    · exact hk1
+    · exact hk2
+    · exact hk3
+  have hM_top : Tendsto Mseq atTop atTop := by
+    rw [Filter.tendsto_atTop]
+    intro B
+    filter_upwards [(hL_top 0).eventually_ge_atTop (2 * B)] with k hk
+    have he := heven k
+    omega
+  have hm1 : ∀ᶠ k in atTop, 1 ≤ mseq k := by
+    filter_upwards [hmesh.eventually (lt_mem_nhds hδ)] with k hkm
+    by_contra h0
+    have hm0 : mseq k = 0 := by omega
+    rw [hm0, Nat.cast_zero, zero_mul] at hkm
+    exact lt_irrefl 0 hkm
+  have hm_le_M : ∀ᶠ k in atTop, mseq k ≤ Mseq k := by
+    have h1 : Tendsto (fun k => (2 : ℝ) * ((mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)))
+        atTop (nhds (2 * δ)) := hmesh.const_mul 2
+    filter_upwards [h1.eventually (gt_mem_nhds (by linarith : 2 * δ < 2 * δ + 1)),
+      (hphys_vol 0).eventually_ge_atTop (2 * δ + 1),
+      hβ_top.eventually_gt_atTop 0] with k hkm hkL hβk
+    have ha_pos : 0 < twoLoopLatticeSpacing N Λ_L (βseq k) :=
+      twoLoopLatticeSpacing_pos hN1 hΛ hβk
+    have hL0_eq : (Lseq k 0 : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) =
+        2 * ((Mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) := by
+      rw [heven k]; push_cast; ring
+    rw [hL0_eq] at hkL
+    have hlt : (mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) <
+        (Mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) := by linarith
+    have hlt_r : (mseq k : ℝ) < (Mseq k : ℝ) :=
+      lt_of_mul_lt_mul_right hlt (le_of_lt ha_pos)
+    exact le_of_lt (Nat.cast_lt.mp hlt_r)
+  let K_const : ℝ := max 1 ((2 + 768 * (N : ℝ) ^ 6) / c_var)
+  have hK_ge1 : 1 ≤ K_const := le_max_left _ _
+  have hK_pos : 0 < K_const := lt_of_lt_of_le zero_lt_one hK_ge1
+  have hlogK_nn : 0 ≤ Real.log K_const := Real.log_nonneg hK_ge1
+  let C_slope : ℝ := Real.log K_const + 48
+  have hupper_tendsto :
+      Tendsto (fun k => C_slope * (((mseq k : ℝ) ^ 2 * βseq k) / (Mseq k : ℝ)))
+        atTop (nhds 0) := by
+    simpa only [mul_zero] using htemp_sched.const_mul C_slope
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hupper_tendsto ?_ ?_
+  · filter_upwards [hM_top.eventually_ge_atTop 2, hL2_all,
+      hβ_top.eventually_ge_atTop 1, hm1, hm_le_M]
+      with k hkM2 hkL2 hβ1 hm1k hmMk
+    have hβk : 0 < βseq k := lt_of_lt_of_le zero_lt_one hβ1
+    let Ck : ℕ → ℝ :=
+      sliceConnectedCorrelator N (Lseq k) (βseq k) (zeroSliceCubicScalarPlaquette (xseq k))
+    have hCm_pos : 0 < Ck (mseq k) :=
+      zeroSliceCubicScalarPlaquette_correlator_pos hN (heven k) hkM2 hkL2 hβk (xseq k) (mseq k)
+    have hCm_le_C0 : Ck (mseq k) ≤ Ck 0 :=
+      sliceConnectedCorrelator_unit_antitone (N := N) (heven k) hkM2 (le_of_lt hβk)
+        (isZeroSliceSpatialObservable_zeroSliceCubicScalarPlaquette (xseq k))
+        (zeroSliceCubicScalarPlaquette_gaugeTransform (xseq k))
+        (continuous_zeroSliceCubicScalarPlaquette (xseq k))
+        (Nat.zero_le _) hmMk
+    have hrat_ge1 : 1 ≤ Ck 0 / Ck (mseq k) := (one_le_div hCm_pos).mpr hCm_le_C0
+    exact div_nonneg
+      (mul_nonneg (Nat.cast_nonneg _) (Real.log_nonneg hrat_ge1))
+      (Nat.cast_nonneg _)
+  · filter_upwards [hM_top.eventually_ge_atTop 2, hL2_all,
+      hβ_top.eventually_ge_atTop 1, hm1, hm_le_M, hvar_lb]
+      with k hkM2 hkL2 hβ1 hm1k hmMk hvar_k
+    have hβk : 0 < βseq k := lt_of_lt_of_le zero_lt_one hβ1
+    let Ck : ℕ → ℝ :=
+      sliceConnectedCorrelator N (Lseq k) (βseq k) (zeroSliceCubicScalarPlaquette (xseq k))
+    have hC0_pos : 0 < Ck 0 :=
+      zeroSliceCubicScalarPlaquette_correlator_pos hN (heven k) hkM2 hkL2 hβk (xseq k) 0
+    have hC1_pos : 0 < Ck 1 :=
+      zeroSliceCubicScalarPlaquette_correlator_pos hN (heven k) hkM2 hkL2 hβk (xseq k) 1
+    have hCm_pos : 0 < Ck (mseq k) :=
+      zeroSliceCubicScalarPlaquette_correlator_pos hN (heven k) hkM2 hkL2 hβk (xseq k) (mseq k)
+    -- Step 1: `Ck 0 / Ck (mseq k) ≤ (Ck 0 / Ck 1) ^ (mseq k)` from unit-step OS log-convexity
+    have hpow_lb : Ck 0 * (Ck 1 / Ck 0) ^ (mseq k) ≤ Ck (mseq k) :=
+      sliceConnectedCorrelator_ge_pow_unit_ratio (heven k) hkM2 (le_of_lt hβk)
+        (isZeroSliceSpatialObservable_zeroSliceCubicScalarPlaquette (xseq k))
+        (zeroSliceCubicScalarPlaquette_gaugeTransform (xseq k))
+        (continuous_zeroSliceCubicScalarPlaquette (xseq k)) hmMk
+    have hpow_pos : 0 < (Ck 1 / Ck 0) ^ (mseq k) := pow_pos (div_pos hC1_pos hC0_pos) _
+    have hdiv_pow : Ck 0 / Ck (mseq k) ≤ (Ck 0 / Ck 1) ^ (mseq k) := by
+      have h1 : Ck 0 / Ck (mseq k) ≤ Ck 0 / (Ck 0 * (Ck 1 / Ck 0) ^ (mseq k)) :=
+        div_le_div_of_nonneg_left (le_of_lt hC0_pos) (mul_pos hC0_pos hpow_pos) hpow_lb
+      have h2 : Ck 0 / (Ck 0 * (Ck 1 / Ck 0) ^ (mseq k)) = (Ck 0 / Ck 1) ^ (mseq k) := by
+        rw [div_mul_eq_div_div, div_self (ne_of_gt hC0_pos), one_div, ← inv_pow, inv_div]
+      rwa [h2] at h1
+    have hlog_m : Real.log (Ck 0 / Ck (mseq k)) ≤ (mseq k : ℝ) * Real.log (Ck 0 / Ck 1) := by
+      have h := Real.log_le_log (div_pos hC0_pos hCm_pos) hdiv_pow
+      rwa [Real.log_pow] at h
+    -- Step 2: `Ck 0 / Ck 1 ≤ K_const * exp(48 * βseq k)` from localized mid-plane reflection series
+    have hsq_1 : (Ck 0) ^ 2 ≤
+        Real.exp (36 * βseq k) * (2 + 768 * (N : ℝ) ^ 6 / (βseq k) ^ 4) * Ck 1 :=
+      zeroSliceCubicScalarPlaquette_correlator_zero_sq_le_one hN1 (heven k) hkM2 hβk (xseq k)
+    have hβ4_ge1 : 1 ≤ (βseq k) ^ 4 := one_le_pow₀ hβ1
+    have hpoly_le : 2 + 768 * (N : ℝ) ^ 6 / (βseq k) ^ 4 ≤ 2 + 768 * (N : ℝ) ^ 6 := by
+      have hd : 768 * (N : ℝ) ^ 6 / (βseq k) ^ 4 ≤ 768 * (N : ℝ) ^ 6 / 1 :=
+        div_le_div_of_nonneg_left (by positivity) zero_lt_one hβ4_ge1
+      linarith
+    have hsq_2 : (Ck 0) ^ 2 ≤ Real.exp (36 * βseq k) * (2 + 768 * (N : ℝ) ^ 6) * Ck 1 :=
+      le_trans hsq_1
+        (mul_le_mul_of_nonneg_right
+          (mul_le_mul_of_nonneg_left hpoly_le (le_of_lt (Real.exp_pos _)))
+          (le_of_lt hC1_pos))
+    have hrat_1 : Ck 0 / Ck 1 ≤ (Real.exp (36 * βseq k) * (2 + 768 * (N : ℝ) ^ 6)) / Ck 0 := by
+      rw [div_le_div_iff₀ hC1_pos hC0_pos]
+      linarith [sq (Ck 0)]
+    have hvar_pos : 0 < c_var * Real.exp (-12 * βseq k) := by positivity
+    have hrat_2 : Ck 0 / Ck 1 ≤
+        (Real.exp (36 * βseq k) * (2 + 768 * (N : ℝ) ^ 6)) /
+          (c_var * Real.exp (-12 * βseq k)) :=
+      le_trans hrat_1
+        (div_le_div_of_nonneg_left (by positivity) hvar_pos hvar_k)
+    have hrat_eq :
+        (Real.exp (36 * βseq k) * (2 + 768 * (N : ℝ) ^ 6)) /
+          (c_var * Real.exp (-12 * βseq k)) =
+        ((2 + 768 * (N : ℝ) ^ 6) / c_var) * Real.exp (48 * βseq k) := by
+      have hexp48 : Real.exp (48 * βseq k) =
+          Real.exp (36 * βseq k) * Real.exp (12 * βseq k) := by
+        rw [← Real.exp_add]; congr 1; ring
+      have hexp_inv : (Real.exp (-12 * βseq k))⁻¹ = Real.exp (12 * βseq k) := by
+        rw [← Real.exp_neg]; congr 1; ring
+      rw [div_eq_mul_inv, mul_inv, hexp_inv, hexp48]
+      ring
+    rw [hrat_eq] at hrat_2
+    have hrat_K : Ck 0 / Ck 1 ≤ K_const * Real.exp (48 * βseq k) :=
+      le_trans hrat_2
+        (mul_le_mul_of_nonneg_right (le_max_right _ _) (le_of_lt (Real.exp_pos _)))
+    have hlog_1 : Real.log (Ck 0 / Ck 1) ≤ C_slope * βseq k := by
+      have h := Real.log_le_log (div_pos hC0_pos hC1_pos) hrat_K
+      rw [Real.log_mul (ne_of_gt hK_pos) (ne_of_gt (Real.exp_pos _)), Real.log_exp] at h
+      dsimp only [C_slope]
+      nlinarith
+    have hlog_total :
+        (mseq k : ℝ) * Real.log (Ck 0 / Ck (mseq k)) ≤
+          C_slope * ((mseq k : ℝ) ^ 2 * βseq k) := by
+      have hm_nn : (0 : ℝ) ≤ (mseq k : ℝ) := Nat.cast_nonneg _
+      have h1 : (mseq k : ℝ) * Real.log (Ck 0 / Ck (mseq k)) ≤
+          (mseq k : ℝ) * ((mseq k : ℝ) * Real.log (Ck 0 / Ck 1)) :=
+        mul_le_mul_of_nonneg_left hlog_m hm_nn
+      have h2 : (mseq k : ℝ) * ((mseq k : ℝ) * Real.log (Ck 0 / Ck 1)) ≤
+          (mseq k : ℝ) * ((mseq k : ℝ) * (C_slope * βseq k)) :=
+        mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hlog_1 hm_nn) hm_nn
+      linarith [show (mseq k : ℝ) * ((mseq k : ℝ) * (C_slope * βseq k)) =
+        C_slope * ((mseq k : ℝ) ^ 2 * βseq k) by ring]
+    calc
+      ((mseq k : ℝ) * Real.log (Ck 0 / Ck (mseq k))) / (Mseq k : ℝ)
+          ≤ (C_slope * ((mseq k : ℝ) ^ 2 * βseq k)) / (Mseq k : ℝ) :=
+            div_le_div_of_nonneg_right hlog_total (Nat.cast_nonneg _)
+      _ = C_slope * (((mseq k : ℝ) ^ 2 * βseq k) / (Mseq k : ℝ)) :=
+            mul_div_assoc _ _ _
+
+/-- **Subsequential Positive-Time Continuum Mass-Gap Construction from Macroscopic Physical-Volume
+(`D_phys ≤ L'_i a(β_k)`) Fixed-Physical-Thickness (`ℓ_k = ⌈d_blk / a_k⌉`) Centered Slab Covariance
+Contraction and Uniform Positive-Time Doubling**:
+Refines `exists_subseq_positiveTimeOrigin_massGap_of_uniformPhysicalSlab_and_doubling` by requiring
+uniform slab covariance contraction `q₀ ∈ (0, 1)` **only** across 4D periodic tori `L'` of
+macroscopic physical spatial width `D_phys ≤ (L' i.succ : ℝ) * a(N, Λ_L, β_k)` (`D_phys > 0`),
+avoiding femtoscopic small-physical-torus (`a_k L_min → 0`) deconfinement regimes while still
+covering every infinite-physical-4-volume scaling sequence `(L_k μ : ℝ) * a_k → +∞`. Note that
+`m_gap` here is the fixed-step (`δ > 0`) continuum effective-mass limit in the single
+`zeroSliceCubicScalarPlaquette` channel, distinct from the full all-sector Hamiltonian spectral gap
+on `Ω^⊥` over `ℝ⁴`. -/
+theorem exists_subseq_positiveTimeOrigin_massGap_of_macroscopicPhysicalSlab_and_doubling
+    {N : ℕ} (hN : 2 ≤ N) {Λ_L δ d_blk q₀ c₀ : ℝ}
+    (hΛ : 0 < Λ_L) (hδ : 0 < δ) (hd : 0 < d_blk)
+    (hq_pos : 0 < q₀) (hq_lt1 : q₀ < 1)
+    (hc_pos : 0 < c₀)
+    (Lseq : ℕ → Fin 4 → ℕ) [∀ k μ, NeZero (Lseq k μ)]
+    (Mseq : ℕ → ℕ) (heven : ∀ k, Lseq k 0 = 2 * Mseq k)
+    (βseq : ℕ → ℝ) (hβ_top : Tendsto βseq atTop atTop)
+    (hphys_vol : ∀ μ : Fin 4,
+      Tendsto (fun k => (Lseq k μ : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) atTop atTop)
+    (xseq : ∀ k, Site4D (Lseq k))
+    (mseq : ℕ → ℕ)
+    (hmesh : Tendsto (fun k => (mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k))
+      atTop (nhds δ))
+    (huv_log : Tendsto
+      (fun k =>
+        ((mseq k : ℝ) * Real.log
+          (sliceConnectedCorrelator N (Lseq k) (βseq k)
+              (zeroSliceCubicScalarPlaquette (xseq k)) 0 /
+            sliceConnectedCorrelator N (Lseq k) (βseq k)
+              (zeroSliceCubicScalarPlaquette (xseq k)) (mseq k))) /
+          (Mseq k : ℝ))
+      atTop (nhds 0))
+    (hmacro_slab : ∃ D_phys : ℝ, 0 < D_phys ∧ ∀ᶠ k in atTop,
+      ∀ (L' : Fin 4 → ℕ) [∀ μ, NeZero (L' μ)] (M' : ℕ),
+        L' 0 = 2 * M' →
+        (∀ i : Fin 3, D_phys ≤ (L' i.succ : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) →
+        HasCenteredGaugeInvariantSlabCovarianceDecay N L' M'
+          (Nat.ceil (d_blk / twoLoopLatticeSpacing N Λ_L (βseq k))) (βseq k) q₀)
+    (hdoubling : ∀ᶠ k in atTop,
+      c₀ * sliceConnectedCorrelator N (Lseq k) (βseq k)
+          (zeroSliceCubicScalarPlaquette (xseq k)) (mseq k) ≤
+        sliceConnectedCorrelator N (Lseq k) (βseq k)
+          (zeroSliceCubicScalarPlaquette (xseq k)) (2 * mseq k)) :
+    ∃ (φ : ℕ → ℕ) (H : ℕ → ℝ),
+      StrictMono φ ∧
+      (∀ n : ℕ,
+        Tendsto
+          (fun j =>
+            sliceConnectedCorrelator N (Lseq (φ j)) (βseq (φ j))
+              (zeroSliceCubicScalarPlaquette (xseq (φ j))) ((n + 1) * mseq (φ j)) /
+            sliceConnectedCorrelator N (Lseq (φ j)) (βseq (φ j))
+              (zeroSliceCubicScalarPlaquette (xseq (φ j))) (mseq (φ j)))
+          atTop (nhds (H n))) ∧
+      H 0 = 1 ∧
+      c₀ ≤ H 1 ∧
+      IsStieltjesHankelPositiveCorrelator H ∧
+      IsContinuumOSCorrelator H ∧
+      Antitone H ∧
+      (∀ n : ℕ,
+        0 < c₀ ^ n ∧
+          c₀ ^ n ≤ H n ∧
+          H n ≤ Real.exp (-((-Real.log q₀) / d_blk) * ((n : ℝ) * δ))) ∧
+      (∃ m_gap : ℝ,
+        0 < (-Real.log q₀) / d_blk ∧
+          (-Real.log q₀) / d_blk ≤ m_gap ∧
+          m_gap ≤ (-Real.log c₀) / δ ∧
+          Tendsto (continuumEffectiveMass δ H) atTop (nhds m_gap)) := by
+  have hN1 : 1 ≤ N := by omega
+  let ℓseq : ℕ → ℕ := fun k => Nat.ceil (d_blk / twoLoopLatticeSpacing N Λ_L (βseq k))
+  rcases (tendsto_ceil_div_twoLoopLatticeSpacing_mul hN1 hΛ hd βseq hβ_top) with
+    ⟨hℓ2_raw, hℓa_lim⟩
+  have hℓ2_ev : ∀ᶠ k in atTop, 2 ≤ ℓseq k := hℓ2_raw
+  -- Unconditional subsequential compactness extraction
+  rcases exists_subseq_positiveTimeOrigin_cubicPlaquette_stieltjes
+      hN hΛ hδ Lseq Mseq heven βseq hβ_top hphys_vol xseq mseq hmesh with
+    ⟨φ, H, hφ_mono, hlim_sub, hH0_eq, _, hst, hOS, hanti⟩
+  -- Apply `hmacro_slab` along the target sequence `Lseq k` (`a_k L_k(i+1) ≥ D_phys` eventually)
+  rcases hmacro_slab with ⟨D_phys, _, hmacro_ev⟩
+  have hD_ev : ∀ᶠ k in atTop,
+      ∀ i : Fin 3, D_phys ≤ (Lseq k i.succ : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) := by
+    have h1 := (hphys_vol 1).eventually_ge_atTop D_phys
+    have h2 := (hphys_vol 2).eventually_ge_atTop D_phys
+    have h3 := (hphys_vol 3).eventually_ge_atTop D_phys
+    filter_upwards [h1, h2, h3] with k hk1 hk2 hk3 i
+    fin_cases i
+    · exact hk1
+    · exact hk2
+    · exact hk3
+  have hblk_ev : ∀ᶠ k in atTop,
+      HasBlockTransferContraction N (Lseq k) (Mseq k) (ℓseq k) (βseq k) q₀ := by
+    filter_upwards [hmacro_ev, hD_ev, hℓ2_ev] with k hk_macro hk_D hk_ℓ2
+    have hcent := hk_macro (Lseq k) (Mseq k) (heven k) hk_D
+    exact (hasBlockTransferContraction_iff_centeredGaugeInvariantSlabCovariance
+      (heven k) hk_ℓ2 (βseq k) q₀).mpr hcent
+  have hhor_blk : ∀ B : ℕ, ∀ᶠ k in atTop, B * (mseq k + ℓseq k) ≤ Mseq k := by
+    intro B
+    have hsum_lim :
+        Tendsto (fun k => (B : ℝ) * (((mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) +
+            ((ℓseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k))))
+          atTop (nhds ((B : ℝ) * (δ + d_blk))) :=
+      (hmesh.add hℓa_lim).const_mul (B : ℝ)
+    have h2_lim :
+        Tendsto (fun k => (2 : ℝ) * ((B : ℝ) *
+          (((mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) +
+            ((ℓseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)))))
+          atTop (nhds (2 * ((B : ℝ) * (δ + d_blk)))) :=
+      hsum_lim.const_mul 2
+    filter_upwards [
+      h2_lim.eventually (gt_mem_nhds (by linarith :
+        2 * ((B : ℝ) * (δ + d_blk)) < 2 * ((B : ℝ) * (δ + d_blk)) + 1)),
+      (hphys_vol 0).eventually_ge_atTop (2 * ((B : ℝ) * (δ + d_blk)) + 1),
+      hβ_top.eventually_gt_atTop 0] with k hk_lt hk_L0 hβk
+    have ha_pos : 0 < twoLoopLatticeSpacing N Λ_L (βseq k) :=
+      twoLoopLatticeSpacing_pos hN1 hΛ hβk
+    have hL0_eq : (Lseq k 0 : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) =
+        2 * ((Mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) := by
+      rw [heven k]; push_cast; ring
+    rw [hL0_eq] at hk_L0
+    have hprod_lt :
+        ((B * (mseq k + ℓseq k) : ℕ) : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) <
+          (Mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) := by
+      have hrew : ((B * (mseq k + ℓseq k) : ℕ) : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) =
+          (B : ℝ) * (((mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) +
+            ((ℓseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k))) := by
+        push_cast; ring
+      rw [hrew]; linarith
+    have hlt_r : ((B * (mseq k + ℓseq k) : ℕ) : ℝ) < (Mseq k : ℝ) :=
+      lt_of_mul_lt_mul_right hprod_lt (le_of_lt ha_pos)
+    exact le_of_lt (Nat.cast_lt.mp hlt_r)
+  have ha0 : Tendsto (fun k => twoLoopLatticeSpacing N Λ_L (βseq k)) atTop (nhds 0) :=
+    (tendsto_twoLoopLatticeSpacing_zero hN1 hΛ).comp hβ_top
+  have hL_top : ∀ μ : Fin 4, Tendsto (fun k => Lseq k μ) atTop atTop := by
+    intro μ
+    have hL_real : Tendsto (fun k => (Lseq k μ : ℝ)) atTop atTop := by
+      rw [Filter.tendsto_atTop]
+      intro B
+      filter_upwards [(hphys_vol μ).eventually_ge_atTop (max B 1),
+        (ha0.eventually (gt_mem_nhds zero_lt_one))] with k hkB hka1
+      have hle : max B 1 ≤ (Lseq k μ : ℝ) * 1 :=
+        le_trans hkB
+          (mul_le_mul_of_nonneg_left (le_of_lt hka1) (Nat.cast_nonneg (Lseq k μ)))
+      linarith [le_max_left B 1]
+    exact tendsto_natCast_atTop_iff.mp hL_real
+  have hL2_all : ∀ᶠ k in atTop, ∀ μ : Fin 4, 2 ≤ Lseq k μ := by
+    have h0 := (hL_top 0).eventually_ge_atTop 2
+    have h1 := (hL_top 1).eventually_ge_atTop 2
+    have h2 := (hL_top 2).eventually_ge_atTop 2
+    have h3 := (hL_top 3).eventually_ge_atTop 2
+    filter_upwards [h0, h1, h2, h3] with k hk0 hk1 hk2 hk3 μ
+    fin_cases μ
+    · exact hk0
+    · exact hk1
+    · exact hk2
+    · exact hk3
+  have hM2 : ∀ᶠ k in atTop, 2 ≤ Mseq k := by
+    filter_upwards [(hL_top 0).eventually_ge_atTop 4] with k hk
+    have he := heven k
+    omega
+  have hm1 : ∀ᶠ k in atTop, 1 ≤ mseq k := by
+    filter_upwards [hmesh.eventually (lt_mem_nhds hδ)] with k hkm
+    by_contra h0
+    have hm0 : mseq k = 0 := by omega
+    rw [hm0, Nat.cast_zero, zero_mul] at hkm
+    exact lt_irrefl 0 hkm
+  have hden_pos : ∀ᶠ k in atTop,
+      0 < sliceConnectedCorrelator N (Lseq k) (βseq k)
+        (zeroSliceCubicScalarPlaquette (xseq k)) (mseq k) := by
+    filter_upwards [hM2, hL2_all, hβ_top.eventually_gt_atTop 0] with k hkM2 hkL2 hβk
+    exact zeroSliceCubicScalarPlaquette_correlator_pos hN (heven k) hkM2 hkL2 hβk
+      (xseq k) (mseq k)
+  set m_phys : ℝ := (-Real.log q₀) / d_blk
+  have hq_log_pos : 0 < -Real.log q₀ := by
+    have : Real.log q₀ < 0 := Real.log_neg hq_pos hq_lt1
+    linarith
+  have hm_phys_pos : 0 < m_phys := div_pos hq_log_pos hd
+  -- Derive `H n ≤ exp(-m_phys * (n * δ))` directly along `φ`
+  have hupper_H : ∀ n : ℕ, H n ≤ Real.exp (-m_phys * ((n : ℝ) * δ)) := by
+    intro n
+    let uvRem : ℕ → ℝ := fun k =>
+      ((mseq k : ℝ) * Real.log
+        (sliceConnectedCorrelator N (Lseq k) (βseq k)
+            (zeroSliceCubicScalarPlaquette (xseq k)) 0 /
+          sliceConnectedCorrelator N (Lseq k) (βseq k)
+            (zeroSliceCubicScalarPlaquette (xseq k)) (mseq k))) /
+        ((((Mseq k / ℓseq k) * ℓseq k) - mseq k : ℕ) : ℝ)
+    have huvRem_zero : Tendsto uvRem atTop (nhds 0) := by
+      have hden_ratio :
+          Tendsto
+            (fun k => (Mseq k : ℝ) / ((((Mseq k / ℓseq k) * ℓseq k) - mseq k : ℕ) : ℝ))
+            atTop (nhds 1) := by
+        have hinv_ratio :
+            Tendsto
+              (fun k => ((((Mseq k / ℓseq k) * ℓseq k) - mseq k : ℕ) : ℝ) / (Mseq k : ℝ))
+              atTop (nhds 1) := by
+          have hsub0 :
+              Tendsto (fun k => ((ℓseq k + mseq k : ℕ) : ℝ) / (Mseq k : ℝ)) atTop (nhds 0) := by
+            have hnum_a :
+                Tendsto
+                  (fun k => ((ℓseq k + mseq k : ℕ) : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k))
+                  atTop (nhds (d_blk + δ)) := by
+              have h := hℓa_lim.add hmesh
+              refine h.congr fun k => ?_
+              push_cast; ring
+            have hden_a :
+                Tendsto (fun k => (Mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k))
+                  atTop atTop := by
+              have h2 := hphys_vol 0
+              rw [Filter.tendsto_atTop] at h2 ⊢
+              intro B
+              filter_upwards [h2 (2 * B)] with k hk
+              have hL0 : (Lseq k 0 : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) =
+                  2 * ((Mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) := by
+                rw [heven k]; push_cast; ring
+              linarith
+            have hquot0 :
+                Tendsto
+                  (fun k =>
+                    (((ℓseq k + mseq k : ℕ) : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) /
+                      ((Mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)))
+                  atTop (nhds 0) :=
+              hnum_a.div_atTop hden_a
+            refine hquot0.congr' ?_
+            filter_upwards [hβ_top.eventually_gt_atTop 0] with k hβk
+            have ha_ne : twoLoopLatticeSpacing N Λ_L (βseq k) ≠ 0 :=
+              ne_of_gt (twoLoopLatticeSpacing_pos hN1 hΛ hβk)
+            exact mul_div_mul_right _ _ ha_ne
+          have h1_sub :
+              Tendsto (fun k => 1 - ((ℓseq k + mseq k : ℕ) : ℝ) / (Mseq k : ℝ))
+                atTop (nhds 1) := by
+            simpa using tendsto_const_nhds.sub hsub0
+          refine tendsto_of_tendsto_of_tendsto_of_le_of_le' h1_sub tendsto_const_nhds ?_ ?_
+          · filter_upwards [hM2, hℓ2_ev, hhor_blk 2] with k hkM2 hkℓ2 hhor2
+            have hM_pos : (0 : ℝ) < (Mseq k : ℝ) := Nat.cast_pos.mpr (by omega)
+            have hmod_lt : Mseq k % ℓseq k < ℓseq k := Nat.mod_lt (Mseq k) (by omega)
+            have hdiv_eq : (Mseq k / ℓseq k) * ℓseq k + Mseq k % ℓseq k = Mseq k := by
+              rw [Nat.mul_comm]; exact Nat.div_add_mod (Mseq k) (ℓseq k)
+            have hm_le_K : mseq k ≤ (Mseq k / ℓseq k) * ℓseq k := by omega
+            have hge : Mseq k ≤ (((Mseq k / ℓseq k) * ℓseq k - mseq k) + (ℓseq k + mseq k)) := by
+              omega
+            have hge_r : (Mseq k : ℝ) - ((ℓseq k + mseq k : ℕ) : ℝ) ≤
+                ((((Mseq k / ℓseq k) * ℓseq k) - mseq k : ℕ) : ℝ) := by
+              have hcast : (Mseq k : ℝ) ≤
+                  ((((Mseq k / ℓseq k) * ℓseq k) - mseq k : ℕ) : ℝ) +
+                    ((ℓseq k + mseq k : ℕ) : ℝ) := by exact_mod_cast hge
+              linarith
+            calc
+              1 - ((ℓseq k + mseq k : ℕ) : ℝ) / (Mseq k : ℝ)
+                  = ((Mseq k : ℝ) - ((ℓseq k + mseq k : ℕ) : ℝ)) / (Mseq k : ℝ) := by
+                    field_simp [ne_of_gt hM_pos]
+              _ ≤ ((((Mseq k / ℓseq k) * ℓseq k) - mseq k : ℕ) : ℝ) / (Mseq k : ℝ) :=
+                    div_le_div_of_nonneg_right hge_r (le_of_lt hM_pos)
+          · filter_upwards [hM2] with k hkM2
+            have hM_pos : (0 : ℝ) < (Mseq k : ℝ) := Nat.cast_pos.mpr (by omega)
+            have hle_nat : (Mseq k / ℓseq k) * ℓseq k - mseq k ≤ Mseq k :=
+              le_trans (Nat.sub_le _ _) (Nat.div_mul_le_self _ _)
+            have hle_r : ((((Mseq k / ℓseq k) * ℓseq k) - mseq k : ℕ) : ℝ) ≤ (Mseq k : ℝ) := by
+              exact_mod_cast hle_nat
+            exact (div_le_one hM_pos).mpr hle_r
+        have hinv := hinv_ratio.inv₀ one_ne_zero
+        simpa [inv_div, inv_one] using hinv
+      have hprod := huv_log.mul hden_ratio
+      rw [zero_mul] at hprod
+      refine hprod.congr' ?_
+      filter_upwards [hM2] with k hkM2
+      have hM_ne : (Mseq k : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+      dsimp only [uvRem]
+      field_simp [hM_ne]
+    have hratio_lim :
+        Tendsto
+          (fun k =>
+            ((-((-Real.log q₀) / (ℓseq k : ℝ)) * (mseq k : ℝ) + uvRem k) * (n : ℝ)))
+          atTop
+          (nhds (-m_phys * ((n : ℝ) * δ))) := by
+      have hquot :
+          Tendsto
+            (fun k =>
+              ((mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) /
+                ((ℓseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)))
+            atTop (nhds (δ / d_blk)) :=
+        hmesh.div hℓa_lim (ne_of_gt hd)
+      have h1 :
+          Tendsto
+            (fun k =>
+              ((-(-Real.log q₀) *
+                (((mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) /
+                  ((ℓseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)))) + uvRem k) * (n : ℝ))
+            atTop (nhds (((-(-Real.log q₀) * (δ / d_blk)) + 0) * (n : ℝ))) :=
+        ((hquot.const_mul (-(-Real.log q₀))).add huvRem_zero).mul_const (n : ℝ)
+      have harg_eq :
+          ((-(-Real.log q₀) * (δ / d_blk)) + 0) * (n : ℝ) = -m_phys * ((n : ℝ) * δ) := by
+        dsimp only [m_phys]; ring
+      rw [harg_eq] at h1
+      refine h1.congr' ?_
+      filter_upwards [hβ_top.eventually_gt_atTop 0, hℓ2_ev] with k hβk hkℓ2
+      have ha_ne : twoLoopLatticeSpacing N Λ_L (βseq k) ≠ 0 :=
+        ne_of_gt (twoLoopLatticeSpacing_pos hN1 hΛ hβk)
+      have hℓ_ne : (ℓseq k : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+      field_simp [ha_ne, hℓ_ne]
+    have hexp_sub :
+        Tendsto
+          (fun j =>
+            Real.exp
+              ((-((-Real.log q₀) / (ℓseq (φ j) : ℝ)) * (mseq (φ j) : ℝ) +
+                  uvRem (φ j)) * (n : ℝ)))
+          atTop
+          (nhds (Real.exp (-m_phys * ((n : ℝ) * δ)))) :=
+      (Real.continuous_exp.continuousAt.tendsto.comp hratio_lim).comp hφ_mono.tendsto_atTop
+    refine le_of_tendsto_of_tendsto (hlim_sub n) hexp_sub ?_
+    have hev_pt : ∀ᶠ k in atTop,
+        sliceConnectedCorrelator N (Lseq k) (βseq k)
+            (zeroSliceCubicScalarPlaquette (xseq k)) ((n + 1) * mseq k) /
+          sliceConnectedCorrelator N (Lseq k) (βseq k)
+            (zeroSliceCubicScalarPlaquette (xseq k)) (mseq k) ≤
+        Real.exp
+          ((-((-Real.log q₀) / (ℓseq k : ℝ)) * (mseq k : ℝ) + uvRem k) * (n : ℝ)) := by
+      filter_upwards [hM2, hβ_top.eventually_gt_atTop 0, hm1, hden_pos,
+        hℓ2_ev, hblk_ev, hhor_blk (n + 2)]
+        with k hkM2 hβk hm1k hdenk hkℓ2 hblkk hhor_n
+      have hmod_lt : Mseq k % ℓseq k < ℓseq k := Nat.mod_lt (Mseq k) (by omega)
+      have hdiv_eq : (Mseq k / ℓseq k) * ℓseq k + Mseq k % ℓseq k = Mseq k := by
+        rw [Nat.mul_comm]; exact Nat.div_add_mod (Mseq k) (ℓseq k)
+      have hnm_K : (n + 1) * mseq k ≤ (Mseq k / ℓseq k) * ℓseq k := by
+        have : (n + 1) * mseq k + ℓseq k ≤ (n + 2) * (mseq k + ℓseq k) := by
+          calc (n + 1) * mseq k + ℓseq k
+              ≤ (n + 1) * (mseq k + ℓseq k) + (mseq k + ℓseq k) := by
+                have := Nat.mul_le_mul_left (n + 1) (Nat.le_add_right (mseq k) (ℓseq k))
+                omega
+            _ = (n + 2) * (mseq k + ℓseq k) := by ring
+        omega
+      have hm_lt_K : mseq k < (Mseq k / ℓseq k) * ℓseq k := by
+        have : 2 * mseq k + ℓseq k ≤ (n + 2) * (mseq k + ℓseq k) := by
+          have h2 : 2 ≤ n + 2 := by omega
+          calc 2 * mseq k + ℓseq k ≤ 2 * (mseq k + ℓseq k) := by omega
+            _ ≤ (n + 2) * (mseq k + ℓseq k) := Nat.mul_le_mul_right _ h2
+        omega
+      exact (sliceConnectedCorrelator_positiveTimeOrigin_le_of_blockTransferContraction
+        (heven k) hkM2 (by omega : 1 ≤ ℓseq k) hm1k (le_of_lt hβk) hq_pos (le_of_lt hq_lt1) hblkk
+        (isZeroSliceSpatialObservable_zeroSliceCubicScalarPlaquette (xseq k))
+        (zeroSliceCubicScalarPlaquette_gaugeTransform (xseq k))
+        (continuous_zeroSliceCubicScalarPlaquette (xseq k))
+        hdenk hnm_K hm_lt_K).2
+    exact hφ_mono.tendsto_atTop.eventually hev_pt
+  -- Positive-time doubling `c₀ ≤ H 1`
+  have hc0_le_H1 : c₀ ≤ H 1 := by
+    refine ge_of_tendsto (hlim_sub 1) ?_
+    have hev : ∀ᶠ k in atTop,
+        c₀ ≤
+          sliceConnectedCorrelator N (Lseq k) (βseq k)
+              (zeroSliceCubicScalarPlaquette (xseq k)) ((1 + 1) * mseq k) /
+            sliceConnectedCorrelator N (Lseq k) (βseq k)
+              (zeroSliceCubicScalarPlaquette (xseq k)) (mseq k) := by
+      filter_upwards [hdoubling, hden_pos] with k hdk hdenk
+      rw [show (1 + 1) * mseq k = 2 * mseq k by ring, le_div_iff₀ hdenk]
+      exact hdk
+    exact hφ_mono.tendsto_atTop.eventually hev
+  have hH1_pos : 0 < H 1 := lt_of_lt_of_le hc_pos hc0_le_H1
+  have hupper_H0 : ∀ n : ℕ, H n ≤ H 0 * Real.exp (-m_phys * ((n : ℝ) * δ)) := by
+    intro n; rw [hH0_eq, one_mul]; exact hupper_H n
+  rcases continuumOSCorrelator_pos_and_twoSided_of_pos_one hOS hδ hupper_H0 hH1_pos with
+    ⟨_, htwo, _, ⟨m_gap, hm_gap_lb, hm_gap_ub0, hm_gap_lim⟩⟩
+  have hmeff0_le : continuumEffectiveMass δ H 0 ≤ (-Real.log c₀) / δ := by
+    unfold continuumEffectiveMass
+    rw [Nat.zero_add, hH0_eq, div_one]
+    have hlog_le : Real.log c₀ ≤ Real.log (H 1) := Real.log_le_log hc_pos hc0_le_H1
+    exact div_le_div_of_nonneg_right (by linarith) (le_of_lt hδ)
+  have hbounds_all : ∀ n : ℕ,
+      0 < c₀ ^ n ∧
+        c₀ ^ n ≤ H n ∧
+        H n ≤ Real.exp (-m_phys * ((n : ℝ) * δ)) := by
+    intro n
+    have hc_pow_pos : 0 < c₀ ^ n := pow_pos hc_pos n
+    have hlow_eff : Real.exp (-continuumEffectiveMass δ H 0 * ((n : ℝ) * δ)) ≤ H n := by
+      have h := (htwo n).1
+      rwa [hH0_eq, one_mul] at h
+    have hc_pow_eq : c₀ ^ n = Real.exp (-(((-Real.log c₀) / δ)) * ((n : ℝ) * δ)) := by
+      conv_lhs => rw [← Real.exp_log hc_pos]
+      rw [← Real.exp_nat_mul]
+      congr 1
+      field_simp [ne_of_gt hδ]
+    have hc_le_eff : c₀ ^ n ≤ Real.exp (-continuumEffectiveMass δ H 0 * ((n : ℝ) * δ)) := by
+      rw [hc_pow_eq]
+      apply Real.exp_le_exp.mpr
+      have hnδ_nn : 0 ≤ (n : ℝ) * δ := by positivity
+      have hm := mul_le_mul_of_nonneg_right hmeff0_le hnδ_nn
+      linarith
+    exact ⟨hc_pow_pos, le_trans hc_le_eff hlow_eff, hupper_H n⟩
+  exact ⟨φ, H, hφ_mono, hlim_sub, hH0_eq, hc0_le_H1, hst, hOS, hanti, hbounds_all,
+    ⟨m_gap, hm_phys_pos, hm_gap_lb, le_trans hm_gap_ub0 hmeff0_le, hm_gap_lim⟩⟩
+
+/-- **Macroscopic Physical-Volume (`D_phys ≤ L'_i a(β_k)`) Fixed-Physical-Thickness Continuum
+Mass-Gap Construction from Interior-Slab Conditional-Variance Poincaré Floor and Doubling**: -/
+theorem exists_subseq_positiveTimeOrigin_massGap_of_macroscopicPhysicalSlabConditionalVarianceFloor_and_doubling
+    {N : ℕ} (hN : 2 ≤ N) {Λ_L δ d_blk q₀ c₀ : ℝ}
+    (hΛ : 0 < Λ_L) (hδ : 0 < δ) (hd : 0 < d_blk)
+    (hq_pos : 0 < q₀) (hq_lt1 : q₀ < 1)
+    (hc_pos : 0 < c₀)
+    (Lseq : ℕ → Fin 4 → ℕ) [∀ k μ, NeZero (Lseq k μ)]
+    (Mseq : ℕ → ℕ) (heven : ∀ k, Lseq k 0 = 2 * Mseq k)
+    (βseq : ℕ → ℝ) (hβ_top : Tendsto βseq atTop atTop)
+    (hphys_vol : ∀ μ : Fin 4,
+      Tendsto (fun k => (Lseq k μ : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) atTop atTop)
+    (xseq : ∀ k, Site4D (Lseq k))
+    (mseq : ℕ → ℕ)
+    (hmesh : Tendsto (fun k => (mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k))
+      atTop (nhds δ))
+    (huv_log : Tendsto
+      (fun k =>
+        ((mseq k : ℝ) * Real.log
+          (sliceConnectedCorrelator N (Lseq k) (βseq k)
+              (zeroSliceCubicScalarPlaquette (xseq k)) 0 /
+            sliceConnectedCorrelator N (Lseq k) (βseq k)
+              (zeroSliceCubicScalarPlaquette (xseq k)) (mseq k))) /
+          (Mseq k : ℝ))
+      atTop (nhds 0))
+    (hmacro_floor : ∃ D_phys : ℝ, 0 < D_phys ∧ ∀ᶠ k in atTop,
+      ∀ (L' : Fin 4 → ℕ) [∀ μ, NeZero (L' μ)] (M' : ℕ),
+        L' 0 = 2 * M' →
+        (∀ i : Fin 3, D_phys ≤ (L' i.succ : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) →
+        HasGaugeInvariantSlabConditionalVarianceFloor N L' M'
+          (Nat.ceil (d_blk / twoLoopLatticeSpacing N Λ_L (βseq k))) (βseq k) q₀)
+    (hdoubling : ∀ᶠ k in atTop,
+      c₀ * sliceConnectedCorrelator N (Lseq k) (βseq k)
+          (zeroSliceCubicScalarPlaquette (xseq k)) (mseq k) ≤
+        sliceConnectedCorrelator N (Lseq k) (βseq k)
+          (zeroSliceCubicScalarPlaquette (xseq k)) (2 * mseq k)) :
+    ∃ (φ : ℕ → ℕ) (H : ℕ → ℝ),
+      StrictMono φ ∧
+      (∀ n : ℕ,
+        Tendsto
+          (fun j =>
+            sliceConnectedCorrelator N (Lseq (φ j)) (βseq (φ j))
+              (zeroSliceCubicScalarPlaquette (xseq (φ j))) ((n + 1) * mseq (φ j)) /
+            sliceConnectedCorrelator N (Lseq (φ j)) (βseq (φ j))
+              (zeroSliceCubicScalarPlaquette (xseq (φ j))) (mseq (φ j)))
+          atTop (nhds (H n))) ∧
+      H 0 = 1 ∧
+      c₀ ≤ H 1 ∧
+      IsStieltjesHankelPositiveCorrelator H ∧
+      IsContinuumOSCorrelator H ∧
+      Antitone H ∧
+      (∀ n : ℕ,
+        0 < c₀ ^ n ∧
+          c₀ ^ n ≤ H n ∧
+          H n ≤ Real.exp (-((-Real.log q₀) / d_blk) * ((n : ℝ) * δ))) ∧
+      (∃ m_gap : ℝ,
+        0 < (-Real.log q₀) / d_blk ∧
+          (-Real.log q₀) / d_blk ≤ m_gap ∧
+          m_gap ≤ (-Real.log c₀) / δ ∧
+          Tendsto (continuumEffectiveMass δ H) atTop (nhds m_gap)) := by
+  have hN1 : 1 ≤ N := by omega
+  rcases (tendsto_ceil_div_twoLoopLatticeSpacing_mul hN1 hΛ hd βseq hβ_top) with ⟨hℓ2_ev, _⟩
+  rcases hmacro_floor with ⟨D_phys, hD_pos, hfl_ev⟩
+  have hmacro_slab : ∃ D_phys' : ℝ, 0 < D_phys' ∧ ∀ᶠ k in atTop,
+      ∀ (L' : Fin 4 → ℕ) [∀ μ, NeZero (L' μ)] (M' : ℕ),
+        L' 0 = 2 * M' →
+        (∀ i : Fin 3, D_phys' ≤ (L' i.succ : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) →
+        HasCenteredGaugeInvariantSlabCovarianceDecay N L' M'
+          (Nat.ceil (d_blk / twoLoopLatticeSpacing N Λ_L (βseq k))) (βseq k) q₀ := by
+    refine ⟨D_phys, hD_pos, ?_⟩
+    filter_upwards [hfl_ev, hℓ2_ev] with k hk_fl hk_ℓ2
+    intro L' _ M' heven' hD'
+    have hblk := (hasBlockTransferContraction_iff_slabConditionalVarianceFloor
+      heven' hk_ℓ2 (βseq k) q₀).mpr (hk_fl L' M' heven' hD')
+    exact (hasBlockTransferContraction_iff_centeredGaugeInvariantSlabCovariance
+      heven' hk_ℓ2 (βseq k) q₀).mp hblk
+  exact exists_subseq_positiveTimeOrigin_massGap_of_macroscopicPhysicalSlab_and_doubling
+    hN hΛ hδ hd hq_pos hq_lt1 hc_pos Lseq Mseq heven βseq hβ_top hphys_vol xseq mseq
+    hmesh huv_log hmacro_slab hdoubling
+
 end TruthMines.YangMills4DMassGap

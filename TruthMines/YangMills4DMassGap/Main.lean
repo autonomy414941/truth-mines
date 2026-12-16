@@ -66,11 +66,15 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
      `sliceConnectedCorrelator_shiftedHankel_complex_nonneg`), all-time correlator non-negativity,
      unit-step three-point log-convexity, unit-step monotonicity, parity-free block-transfer decay
      (`sliceConnectedCorrelator_nonneg_all_times`, `sliceConnectedCorrelator_unit_logConvex`,
-     `sliceConnectedCorrelator_unit_antitone`,
-     `sliceConnectedCorrelator_unit_le_of_blockTransferContraction`), and strict all-coupling
-     (`β > 0`) positive-time non-vanishing on every even-time 4D torus
-     (`zeroSliceSpatialPlaquette_correlator_pos`,
-     `zeroSliceCubicScalarPlaquette_correlator_pos`), single-plane and `S₃`-symmetric cubic
+     `sliceConnectedCorrelator_unit_antitone`, `sliceConnectedCorrelator_ge_pow_unit_ratio`,
+     `sliceConnectedCorrelator_unit_le_of_blockTransferContraction`), strict all-coupling
+     (`β > 0`) positive-time non-vanishing on every even-time 4D torus (`L_0 = 2M`, `2 ≤ M`,
+     `∀ μ, 2 ≤ L μ`: `zeroSliceSpatialPlaquette_correlator_pos`,
+     `zeroSliceCubicScalarPlaquette_correlator_pos`), and **4D-volume-uniform all-coupling (`β > 0`)
+     localized mid-plane reflection-series unit-step lower bounds**
+     (`zeroSliceSpatialPlaquette_correlator_zero_sq_le_one`,
+     `zeroSliceCubicScalarPlaquette_correlator_zero_sq_le_one`: constants completely independent of
+     `L 0, L 1, L 2, L 3`), single-plane and `S₃`-symmetric cubic
      spatial-plaquette witnesses (`zeroSliceSpatialPlaquette`, `zeroSliceCubicScalarPlaquette`,
      `sliceConnectedCorrelator_zeroSliceCubicScalarPlaquette_spatialPerm`), exact `ℤ_N`
      center-neutrality `IsZeroSliceSpatialObservable.temporalCenterTwist_eq`, folded-slice
@@ -94,12 +98,17 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
      (`IsContinuumOSCorrelator.le_mul_exp_of_eventually_le`,
      `IsContinuumOSCorrelator.le_mul_pow_of_forall_lt`), **unconditional subsequential positive-time
      continuum correlator existence** (`exists_subseq_positiveTimeOrigin_cubicPlaquette_stieltjes`
-     via Tychonoff compactness of `[0, 1]^ℕ` with zero limit or contraction hypotheses),
-     **spatial-volume-uniform fixed-physical-thickness (`ℓ = ⌈d_blk / a⌉`,
-     `tendsto_ceil_div_twoLoopLatticeSpacing_mul`) subsequential continuum mass-gap construction**
-     (`exists_subseq_positiveTimeOrigin_massGap_of_uniformPhysicalSlab_and_doubling`,
+     via Tychonoff compactness of `[0, 1]^ℕ` with zero limit or contraction hypotheses; fixed-`δ`
+     single-observable limit), **macroscopic-physical-volume (`D_phys ≤ L'_i a(β_k)`) and
+     spatial-volume-uniform fixed-physical-thickness (`ℓ = ⌈d_blk / a⌉`,
+     `tendsto_ceil_div_twoLoopLatticeSpacing_mul`) subsequential single-channel continuum mass-gap
+     constructions** (`tendsto_uvContactHorizon_zero_of_correlator_zero_ge`,
+     `exists_subseq_positiveTimeOrigin_massGap_of_macroscopicPhysicalSlab_and_doubling`,
+     `exists_subseq_positiveTimeOrigin_massGap_of_macroscopicPhysicalSlabConditionalVarianceFloor_and_doubling`,
+     `exists_subseq_positiveTimeOrigin_massGap_of_uniformPhysicalSlab_and_doubling`,
      `exists_subseq_positiveTimeOrigin_massGap_of_uniformPhysicalSlabConditionalVarianceFloor_and_doubling`:
-     two-sided finite positive sandwich `0 < (-ln q₀) / d_blk ≤ m_gap ≤ (-ln c₀) / δ < +∞`),
+     two-sided finite positive single-channel effective-mass sandwich
+     `0 < (-ln q₀) / d_blk ≤ m_gap ≤ (-ln c₀) / δ < +∞`),
      conditional single-channel continuum bridges
      (`continuum_infinitePhysicalVolume_unit_massGap_of_blockTransferContraction`,
      `sliceConnectedCorrelator_positiveTimeOrigin_le_of_blockTransferContraction`,
@@ -117,17 +126,29 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
      and temporally weighted row contraction `weighted_dobrushin_row_sum_le` (`≤ 72 β e^γ`).
    - Finite-torus `C⁰` oscillation-weighted exponential clustering
      `abs_sliceConnectedCorrelator_le_volumeUniformDecay` (`72 β e^γ < 1`), cubic scalar-plaquette
-     exponential decay `zeroSliceCubicScalarPlaquette_volumeUniform_expDecay`, and volume-uniform
+     exponential decay `zeroSliceCubicScalarPlaquette_volumeUniform_expDecay`, volume-uniform
      zero-time variance lower bounds `zeroSliceSpatialPlaquette_correlator_zero_ge_volumeUniform`
-     and `zeroSliceCubicScalarPlaquette_correlator_zero_ge_volumeUniform`.
+     and `zeroSliceCubicScalarPlaquette_correlator_zero_ge_volumeUniform`, **all-coupling (`β > 0`)
+     4D-volume-uniform positive-time ratio lower bounds**
+     (`zeroSliceSpatialPlaquette_correlator_ratio_ge_volumeUniform`,
+     `zeroSliceCubicScalarPlaquette_correlator_ratio_ge_volumeUniform`), **unconditional discharge
+     of the continuum UV contact-term horizon (`huv_log`)** under `(m_k² β_k) / M_k → 0`
+     (`tendsto_cubicPlaquette_uvContactHorizon_zero`), and **`huv_log`-free two-hypothesis
+     macroscopic-physical-volume continuum mass-gap bridges**
+     (`exists_subseq_positiveTimeOrigin_massGap_of_macroscopicPhysicalSlab_and_doubling_uvDischarged`,
+     `exists_subseq_positiveTimeOrigin_massGap_of_macroscopicPhysicalSlabConditionalVarianceFloor_and_doubling_uvDischarged`).
    - Box-to-torus interior heat-bath intertwining `linkGibbsUpdate_restrictToBox`, finite-volume
      Dobrushin comparison `abs_wilsonExpectation_restrictToBox_sub_le`, universal `C⁰` local
      zero-slice observable convergence (`IsLocalZeroSliceBoxObservable`,
-     `tendsto_infiniteVolumeLocalCrossCorrelator_of_exhausting`), and **self-improved unit-prefactor
+     `tendsto_infiniteVolumeLocalCrossCorrelator_of_exhausting`), **self-improved unit-prefactor
      infinite-volume `L²(ℋ_OS)` contraction at the full doubled rate `-ln(72β) > 0`**
      (`infiniteVolumeLocalCorrelator_stieltjes_and_sharp_l2_massGap`,
      `abs_infiniteVolumeLocalCrossCorrelator_le_sharp_l2`,
      `unique_infiniteVolume_zeroSlicePlaquette_sharp_massGap`,
      `unique_infiniteVolume_zeroSliceCubicPlaquette_sharp_massGap`:
-     `0 ≤ G_Φ(τ) ≤ G_Φ(0) * (72 * β) ^ τ` across all `C⁰` local zero-slice observables on `ℤ⁴`).
+     `0 ≤ G_Φ(τ) ≤ G_Φ(0) * (72 * β) ^ τ` across all `C⁰` local zero-slice observables on `ℤ⁴`),
+     and **strict all-time infinite-volume `ℤ⁴` positive-time non-vanishing, explicit two-sided
+     exponential bounds, and `ℤ⁴` effective-mass convergence**
+     (`unique_infiniteVolume_zeroSlicePlaquette_twoSided_and_effectiveMass`,
+     `unique_infiniteVolume_zeroSliceCubicPlaquette_twoSided_and_effectiveMass`).
 -/

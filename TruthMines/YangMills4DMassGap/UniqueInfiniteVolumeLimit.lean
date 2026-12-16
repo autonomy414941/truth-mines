@@ -43,7 +43,12 @@ arbitrary 4D periodic tori `L` (`∀ μ, M ≤ L μ`), proving:
    `0 < e^{-12β} v_Haar(N) ≤ G_∞(0) ≤ 1`, **full all-order Osterwalder–Schrader Hankel reflection
    positivity** `IsHankelPositiveCorrelator G_∞` and `IsHankelPositiveCorrelator (fun t => G_∞ (2 * t))`,
    monotone even-time descent, three-point log-convexity, and exponential clustering at explicit
-   `N`-independent rate `dobrushinMassGap β = -(1/2) ln(72β) > 0`.
+   `N`-independent rate `dobrushinMassGap β = -(1/2) ln(72β) > 0` (self-improved to the sharp
+   unit-prefactor `L²(ℋ_OS)` rate `-ln(72β) > 0`, strict all-time positive-time non-vanishing
+   `0 < G_∞(τ)` for all `τ : ℕ`, explicit two-sided exponential bounds, and finite positive `ℤ⁴`
+   effective-mass convergence in
+   `unique_infiniteVolume_zeroSlicePlaquette_twoSided_and_effectiveMass` and
+   `unique_infiniteVolume_zeroSliceCubicPlaquette_twoSided_and_effectiveMass`).
 -/
 
 @[expose] public section
@@ -2864,5 +2869,181 @@ theorem unique_infiniteVolume_zeroSliceCubicPlaquette_sharp_massGap
         hN (fun _ => by dsimp [evenHypercubicTorus]; omega)
         (le_of_lt hβ_pos) (fun _ => 0)).2)
   exact ⟨hconv, hm_pos, hvar_pos, h0_lb, h0_ub, hst, hOS, hanti, hsharp⟩
+
+/-- **Strict All-Time Positivity, Explicit Two-Sided Exponential Sandwich, and Effective-Mass
+Convergence on Infinite Volume `ℤ⁴` for `infiniteVolumePlaquetteCorrelator` (`0 < β < 1 / 72`)**:
+Passes `zeroSliceSpatialPlaquette_correlator_ratio_ge_volumeUniform` to the unique `ℤ⁴`
+thermodynamic limit, proving `0 < G_∞(τ)` for **all** `τ : ℕ`, two-sided exponential bounds
+`G_∞(0) * r_P(N, β)^τ ≤ G_∞(τ) ≤ G_∞(0) * (72β)^τ`, and convergence of the `ℤ⁴` effective mass
+`continuumEffectiveMass 1 G_∞ τ = -log(G_∞(τ + 1) / G_∞(τ))` to a finite positive `ℤ⁴` spectral gap
+`-log(72β) ≤ m_Z4 ≤ -log r_P(N, β)`. -/
+theorem unique_infiniteVolume_zeroSlicePlaquette_twoSided_and_effectiveMass
+    {N : ℕ} (hN : 2 ≤ N) {β : ℝ} (hβ_pos : 0 < β) (hβ_lt : β < 1 / 72) :
+    let r_P : ℝ :=
+      haarTraceVariance N / (Real.exp (24 * β) * (2 + 768 * (N : ℝ) ^ 6 / β ^ 4))
+    0 < r_P ∧
+    (∀ τ : ℕ, 0 < infiniteVolumePlaquetteCorrelator N β τ) ∧
+    (∀ τ : ℕ,
+      infiniteVolumePlaquetteCorrelator N β 0 * r_P ^ τ ≤
+          infiniteVolumePlaquetteCorrelator N β τ ∧
+        infiniteVolumePlaquetteCorrelator N β τ ≤
+          infiniteVolumePlaquetteCorrelator N β 0 * (72 * β) ^ τ) ∧
+    (∃ m_Z4 : ℝ,
+      0 < -Real.log (72 * β) ∧
+        -Real.log (72 * β) ≤ m_Z4 ∧
+        m_Z4 ≤ -Real.log r_P ∧
+        Tendsto (continuumEffectiveMass 1 (infiniteVolumePlaquetteCorrelator N β))
+          atTop (nhds m_Z4)) := by
+  have hN1 : 1 ≤ N := by omega
+  let r_P : ℝ :=
+    haarTraceVariance N / (Real.exp (24 * β) * (2 + 768 * (N : ℝ) ^ 6 / β ^ 4))
+  have hr_pos : 0 < r_P :=
+    div_pos (haarTraceVariance_pos hN) (by positivity)
+  rcases unique_infiniteVolume_zeroSlicePlaquette_sharp_massGap hN hβ_pos hβ_lt with
+    ⟨hm_pos, h0_lb, _, hOS, _, hsharp⟩
+  have h0_pos : 0 < infiniteVolumePlaquetteCorrelator N β 0 :=
+    lt_of_lt_of_le (mul_pos (Real.exp_pos _) (haarTraceVariance_pos hN)) h0_lb
+  have hlow_all : ∀ τ : ℕ,
+      infiniteVolumePlaquetteCorrelator N β 0 * r_P ^ τ ≤
+        infiniteVolumePlaquetteCorrelator N β τ := by
+    intro τ
+    have hlim0 := tendsto_evenHypercubicTorus_infiniteVolumePlaquetteCorrelator hN1 hβ_pos hβ_lt 0
+    have hlimτ := tendsto_evenHypercubicTorus_infiniteVolumePlaquetteCorrelator hN1 hβ_pos hβ_lt τ
+    have hlim_lhs :
+        Tendsto
+          (fun k =>
+            sliceConnectedCorrelator N (evenHypercubicTorus k) β
+              (zeroSliceSpatialPlaquette (fun _ => 0)) 0 * r_P ^ τ)
+          atTop
+          (nhds (infiniteVolumePlaquetteCorrelator N β 0 * r_P ^ τ)) :=
+      hlim0.mul_const (r_P ^ τ)
+    refine le_of_tendsto_of_tendsto hlim_lhs hlimτ ?_
+    filter_upwards [eventually_ge_atTop (max 1 τ)] with k hk
+    have hM2 : 2 ≤ k + 1 := by omega
+    have hτ_le : τ ≤ k + 1 := by omega
+    have hL2 : ∀ μ : Fin 4, 2 ≤ evenHypercubicTorus k μ := fun _ => by
+      dsimp [evenHypercubicTorus]; omega
+    exact (zeroSliceSpatialPlaquette_correlator_ratio_ge_volumeUniform
+      hN (rfl : evenHypercubicTorus k 0 = 2 * (k + 1)) hM2 hL2 hβ_pos
+      (fun _ => 0) hτ_le).2
+  have hpos_all : ∀ τ : ℕ, 0 < infiniteVolumePlaquetteCorrelator N β τ := fun τ =>
+    lt_of_lt_of_le (mul_pos h0_pos (pow_pos hr_pos τ)) (hlow_all τ)
+  have h72_pos : 0 < 72 * β := by linarith
+  have hupper_exp : ∀ τ : ℕ,
+      infiniteVolumePlaquetteCorrelator N β τ ≤
+        infiniteVolumePlaquetteCorrelator N β 0 *
+          Real.exp (-(-Real.log (72 * β)) * ((τ : ℝ) * 1)) := by
+    intro τ
+    have hpow_eq : (72 * β) ^ τ = Real.exp (-(-Real.log (72 * β)) * ((τ : ℝ) * 1)) := by
+      conv_lhs => rw [← Real.exp_log h72_pos]
+      rw [← Real.exp_nat_mul]
+      congr 1; ring
+    rw [← hpow_eq]
+    exact (hsharp τ).2
+  rcases continuumOSCorrelator_pos_and_twoSided_of_pos_one hOS zero_lt_one hupper_exp (hpos_all 1)
+    with ⟨_, _, _, ⟨m_Z4, hm_lb, hm_ub0, hm_lim⟩⟩
+  have hmeff0_le :
+      continuumEffectiveMass 1 (infiniteVolumePlaquetteCorrelator N β) 0 ≤ -Real.log r_P := by
+    unfold continuumEffectiveMass
+    rw [Nat.zero_add, div_one]
+    have h1 := hlow_all 1
+    rw [pow_one] at h1
+    have hdiv : r_P ≤
+        infiniteVolumePlaquetteCorrelator N β 1 / infiniteVolumePlaquetteCorrelator N β 0 := by
+      rw [le_div_iff₀ h0_pos]; linarith
+    have hlog := Real.log_le_log hr_pos hdiv
+    linarith
+  exact ⟨hr_pos, hpos_all, fun τ => ⟨hlow_all τ, (hsharp τ).2⟩,
+    ⟨m_Z4, hm_pos, hm_lb, le_trans hm_ub0 hmeff0_le, hm_lim⟩⟩
+
+/-- **Strict All-Time Positivity, Explicit Two-Sided Exponential Sandwich, and Effective-Mass
+Convergence on Infinite Volume `ℤ⁴` for `infiniteVolumeCubicPlaquetteCorrelator` (`0 < β < 1 / 72`)**:
+Passes `zeroSliceCubicScalarPlaquette_correlator_ratio_ge_volumeUniform` to the unique `ℤ⁴`
+thermodynamic limit, proving `0 < G_{cubic, ∞}(τ)` for **all** `τ : ℕ`, two-sided exponential
+bounds `G_{cubic, ∞}(0) * r_C(N, β)^τ ≤ G_{cubic, ∞}(τ) ≤ G_{cubic, ∞}(0) * (72β)^τ`, and
+convergence of the `ℤ⁴` cubic scalar-plaquette effective mass to a finite positive `ℤ⁴` spectral
+gap `-log(72β) ≤ m_Z4 ≤ -log r_C(N, β)`. -/
+theorem unique_infiniteVolume_zeroSliceCubicPlaquette_twoSided_and_effectiveMass
+    {N : ℕ} (hN : 2 ≤ N) {β : ℝ} (hβ_pos : 0 < β) (hβ_lt : β < 1 / 72) :
+    let r_C : ℝ :=
+      haarTraceVariance N / (9 * Real.exp (48 * β) * (2 + 768 * (N : ℝ) ^ 6 / β ^ 4))
+    0 < r_C ∧
+    (∀ τ : ℕ, 0 < infiniteVolumeCubicPlaquetteCorrelator N β τ) ∧
+    (∀ τ : ℕ,
+      infiniteVolumeCubicPlaquetteCorrelator N β 0 * r_C ^ τ ≤
+          infiniteVolumeCubicPlaquetteCorrelator N β τ ∧
+        infiniteVolumeCubicPlaquetteCorrelator N β τ ≤
+          infiniteVolumeCubicPlaquetteCorrelator N β 0 * (72 * β) ^ τ) ∧
+    (∃ m_Z4 : ℝ,
+      0 < -Real.log (72 * β) ∧
+        -Real.log (72 * β) ≤ m_Z4 ∧
+        m_Z4 ≤ -Real.log r_C ∧
+        Tendsto (continuumEffectiveMass 1 (infiniteVolumeCubicPlaquetteCorrelator N β))
+          atTop (nhds m_Z4)) := by
+  let r_C : ℝ :=
+    haarTraceVariance N / (9 * Real.exp (48 * β) * (2 + 768 * (N : ℝ) ^ 6 / β ^ 4))
+  have hr_pos : 0 < r_C :=
+    div_pos (haarTraceVariance_pos hN) (by positivity)
+  rcases unique_infiniteVolume_zeroSliceCubicPlaquette_sharp_massGap hN hβ_pos hβ_lt with
+    ⟨hconv, hm_pos, hvar_pos, h0_lb, _, _, hOS, _, hsharp⟩
+  have h0_pos : 0 < infiniteVolumeCubicPlaquetteCorrelator N β 0 :=
+    lt_of_lt_of_le hvar_pos h0_lb
+  have hL_ev_top : ∀ μ : Fin 4, Tendsto (fun k => evenHypercubicTorus k μ) atTop atTop :=
+    fun _ => by
+      rw [Filter.tendsto_atTop_atTop]
+      intro B; refine ⟨B, fun k hk => ?_⟩; dsimp [evenHypercubicTorus]; omega
+  have hlow_all : ∀ τ : ℕ,
+      infiniteVolumeCubicPlaquetteCorrelator N β 0 * r_C ^ τ ≤
+        infiniteVolumeCubicPlaquetteCorrelator N β τ := by
+    intro τ
+    have hlim0 := hconv evenHypercubicTorus hL_ev_top (fun _ _ => 0) 0
+    have hlimτ := hconv evenHypercubicTorus hL_ev_top (fun _ _ => 0) τ
+    have hlim_lhs :
+        Tendsto
+          (fun k =>
+            sliceConnectedCorrelator N (evenHypercubicTorus k) β
+              (zeroSliceCubicScalarPlaquette (fun _ => 0)) 0 * r_C ^ τ)
+          atTop
+          (nhds (infiniteVolumeCubicPlaquetteCorrelator N β 0 * r_C ^ τ)) :=
+      hlim0.mul_const (r_C ^ τ)
+    refine le_of_tendsto_of_tendsto hlim_lhs hlimτ ?_
+    filter_upwards [eventually_ge_atTop (max 1 τ)] with k hk
+    have hM2 : 2 ≤ k + 1 := by omega
+    have hτ_le : τ ≤ k + 1 := by omega
+    have hL2 : ∀ μ : Fin 4, 2 ≤ evenHypercubicTorus k μ := fun _ => by
+      dsimp [evenHypercubicTorus]; omega
+    exact (zeroSliceCubicScalarPlaquette_correlator_ratio_ge_volumeUniform
+      hN (rfl : evenHypercubicTorus k 0 = 2 * (k + 1)) hM2 hL2 hβ_pos
+      (fun _ => 0) hτ_le).2
+  have hpos_all : ∀ τ : ℕ, 0 < infiniteVolumeCubicPlaquetteCorrelator N β τ := fun τ =>
+    lt_of_lt_of_le (mul_pos h0_pos (pow_pos hr_pos τ)) (hlow_all τ)
+  have h72_pos : 0 < 72 * β := by linarith
+  have hupper_exp : ∀ τ : ℕ,
+      infiniteVolumeCubicPlaquetteCorrelator N β τ ≤
+        infiniteVolumeCubicPlaquetteCorrelator N β 0 *
+          Real.exp (-(-Real.log (72 * β)) * ((τ : ℝ) * 1)) := by
+    intro τ
+    have hpow_eq : (72 * β) ^ τ = Real.exp (-(-Real.log (72 * β)) * ((τ : ℝ) * 1)) := by
+      conv_lhs => rw [← Real.exp_log h72_pos]
+      rw [← Real.exp_nat_mul]
+      congr 1; ring
+    rw [← hpow_eq]
+    exact (hsharp τ).2
+  rcases continuumOSCorrelator_pos_and_twoSided_of_pos_one hOS zero_lt_one hupper_exp (hpos_all 1)
+    with ⟨_, _, _, ⟨m_Z4, hm_lb, hm_ub0, hm_lim⟩⟩
+  have hmeff0_le :
+      continuumEffectiveMass 1 (infiniteVolumeCubicPlaquetteCorrelator N β) 0 ≤ -Real.log r_C := by
+    unfold continuumEffectiveMass
+    rw [Nat.zero_add, div_one]
+    have h1 := hlow_all 1
+    rw [pow_one] at h1
+    have hdiv : r_C ≤
+        infiniteVolumeCubicPlaquetteCorrelator N β 1 /
+          infiniteVolumeCubicPlaquetteCorrelator N β 0 := by
+      rw [le_div_iff₀ h0_pos]; linarith
+    have hlog := Real.log_le_log hr_pos hdiv
+    linarith
+  exact ⟨hr_pos, hpos_all, fun τ => ⟨hlow_all τ, (hsharp τ).2⟩,
+    ⟨m_Z4, hm_pos, hm_lb, le_trans hm_ub0 hmeff0_le, hm_lim⟩⟩
 
 end TruthMines.YangMills4DMassGap

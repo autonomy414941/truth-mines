@@ -54,6 +54,18 @@ target time slice `τ`, establishing:
    log-convexity, and exponential decay
    `|G(τ)| ≤ (64 √(72β) / (1 - √(72β))) * exp(-m_Dob(β) τ)` (`τ ≥ 1`) at explicit `N`-independent
    rate `m_Dob(β) = -(1/2) ln(72β) > 0`.
+5. **All-Coupling (`β > 0`) 4D-Volume-Uniform Positive-Time Ratio Lower Bounds and Unconditional
+   Discharge of the Continuum UV Contact-Term Horizon (`huv_log`)**
+   (`zeroSliceSpatialPlaquette_correlator_ratio_ge_volumeUniform`,
+   `zeroSliceCubicScalarPlaquette_correlator_ratio_ge_volumeUniform`,
+   `tendsto_cubicPlaquette_uvContactHorizon_zero`,
+   `exists_subseq_positiveTimeOrigin_massGap_of_macroscopicPhysicalSlab_and_doubling_uvDischarged`,
+   `exists_subseq_positiveTimeOrigin_massGap_of_macroscopicPhysicalSlabConditionalVarianceFloor_and_doubling_uvDischarged`):
+   Combining the localized mid-plane OS reflection-series unit-step bounds of
+   `LinkReflectionPositivity` with `haarTraceVariance N > 0` yields explicit closed-form
+   all-coupling (`β > 0`), 4D-volume-uniform lower bounds on `C(τ) / C(0)` (`τ ≤ M`), and
+   unconditionally discharges the UV contact-term horizon hypothesis `huv_log` across every
+   4D `SU(N)` (`N ≥ 2`) scaling sequence satisfying `(m_k² β_k) / M_k → 0`.
 -/
 
 @[expose] public section
@@ -1794,5 +1806,322 @@ theorem exists_infiniteVolume_zeroSlicePlaquette_massGap
     (fun _ _ => 0)
     hlim_pt
   exact ⟨φ, G, hφ_mono, hlim_pt, hprops⟩
+
+/-! ## Section 5: All-Coupling 4D-Volume-Uniform Positive-Time Lower Bounds and Unconditional Continuum UV Horizon Discharge -/
+
+/-- **All-Coupling (`β > 0`), 4D-Volume-Uniform Exponential Lower Bound for `zeroSliceSpatialPlaquette`**:
+For every `N ≥ 2`, even-time 4D periodic torus `L` (`L 0 = 2 * M`, `2 ≤ M`, `∀ μ, 2 ≤ L μ`),
+inverse coupling `0 < β`, site `x : Site4D L`, and Euclidean time `τ ≤ M`,
+`C_{P_{12}}(0) * (haarTraceVariance N / (e^{24β} (2 + 768 N⁶ / β⁴))) ^ τ ≤ C_{P_{12}}(τ)`,
+with base strictly positive and **completely independent of `L 0, L 1, L 2, L 3`**. -/
+theorem zeroSliceSpatialPlaquette_correlator_ratio_ge_volumeUniform
+    {N : ℕ} (hN : 2 ≤ N) {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M) (hL : ∀ μ, 2 ≤ L μ)
+    {β : ℝ} (hβ : 0 < β) (x : Site4D L) {τ : ℕ} (hτ : τ ≤ M) :
+    0 < (haarTraceVariance N /
+          (Real.exp (24 * β) * (2 + 768 * (N : ℝ) ^ 6 / β ^ 4))) ^ τ ∧
+      sliceConnectedCorrelator N L β (zeroSliceSpatialPlaquette x) 0 *
+        (haarTraceVariance N /
+          (Real.exp (24 * β) * (2 + 768 * (N : ℝ) ^ 6 / β ^ 4))) ^ τ ≤
+      sliceConnectedCorrelator N L β (zeroSliceSpatialPlaquette x) τ := by
+  have hN1 : 1 ≤ N := by omega
+  let C : ℕ → ℝ := sliceConnectedCorrelator N L β (zeroSliceSpatialPlaquette x)
+  let r₀ : ℝ := haarTraceVariance N /
+    (Real.exp (24 * β) * (2 + 768 * (N : ℝ) ^ 6 / β ^ 4))
+  have hv_pos : 0 < haarTraceVariance N := haarTraceVariance_pos hN
+  have hden_pos : 0 < Real.exp (24 * β) * (2 + 768 * (N : ℝ) ^ 6 / β ^ 4) := by positivity
+  have hr₀_pos : 0 < r₀ := div_pos hv_pos hden_pos
+  refine ⟨pow_pos hr₀_pos τ, ?_⟩
+  have hC0_pos : 0 < C 0 :=
+    zeroSliceSpatialPlaquette_correlator_pos hN heven hM2 hL hβ x 0
+  have hC0_lb : Real.exp (-12 * β) * haarTraceVariance N ≤ C 0 :=
+    (zeroSliceSpatialPlaquette_correlator_zero_ge_volumeUniform hN hL (le_of_lt hβ) x).1
+  have hsq : (C 0) ^ 2 ≤ Real.exp (12 * β) * (2 + 768 * (N : ℝ) ^ 6 / β ^ 4) * C 1 :=
+    zeroSliceSpatialPlaquette_correlator_zero_sq_le_one hN1 heven hM2 hβ x
+  have hK1_pos : 0 < Real.exp (12 * β) * (2 + 768 * (N : ℝ) ^ 6 / β ^ 4) := by positivity
+  have hr₀_le_unit : r₀ ≤ C 1 / C 0 := by
+    have h1 : C 0 / (Real.exp (12 * β) * (2 + 768 * (N : ℝ) ^ 6 / β ^ 4)) ≤ C 1 / C 0 := by
+      rw [div_le_div_iff₀ hK1_pos hC0_pos]
+      linarith [sq (C 0)]
+    have h2 : (Real.exp (-12 * β) * haarTraceVariance N) /
+        (Real.exp (12 * β) * (2 + 768 * (N : ℝ) ^ 6 / β ^ 4)) ≤
+        C 0 / (Real.exp (12 * β) * (2 + 768 * (N : ℝ) ^ 6 / β ^ 4)) :=
+      div_le_div_of_nonneg_right hC0_lb (le_of_lt hK1_pos)
+    have heq : (Real.exp (-12 * β) * haarTraceVariance N) /
+        (Real.exp (12 * β) * (2 + 768 * (N : ℝ) ^ 6 / β ^ 4)) = r₀ := by
+      dsimp only [r₀]
+      have hexp : Real.exp (24 * β) = Real.exp (12 * β) * Real.exp (12 * β) := by
+        rw [← Real.exp_add]; congr 1; ring
+      have hneg : Real.exp (-12 * β) = (Real.exp (12 * β))⁻¹ := by
+        rw [← Real.exp_neg]; congr 1; ring
+      rw [hexp, hneg]
+      have he12 : Real.exp (12 * β) ≠ 0 := ne_of_gt (Real.exp_pos _)
+      have hpoly : 2 + 768 * (N : ℝ) ^ 6 / β ^ 4 ≠ 0 := by positivity
+      field_simp [he12, hpoly]
+    rw [heq] at h2
+    exact le_trans h2 h1
+  have hpow_le : r₀ ^ τ ≤ (C 1 / C 0) ^ τ :=
+    pow_le_pow_left₀ (le_of_lt hr₀_pos) hr₀_le_unit τ
+  have hpow_C : C 0 * (C 1 / C 0) ^ τ ≤ C τ :=
+    sliceConnectedCorrelator_ge_pow_unit_ratio heven hM2 (le_of_lt hβ)
+      (isZeroSliceSpatialObservable_zeroSliceSpatialPlaquette x)
+      (zeroSliceSpatialPlaquette_gaugeTransform x)
+      (continuous_zeroSliceSpatialPlaquette x) hτ
+  exact le_trans (mul_le_mul_of_nonneg_left hpow_le (le_of_lt hC0_pos)) hpow_C
+
+/-- **All-Coupling (`β > 0`), 4D-Volume-Uniform Exponential Lower Bound for `zeroSliceCubicScalarPlaquette`**:
+For every `N ≥ 2`, even-time 4D periodic torus `L` (`L 0 = 2 * M`, `2 ≤ M`, `∀ μ, 2 ≤ L μ`),
+inverse coupling `0 < β`, site `x : Site4D L`, and Euclidean time `τ ≤ M`,
+`C_{P_{\mathrm{cubic}}}(0) * (haarTraceVariance N / (9 e^{48β} (2 + 768 N⁶ / β⁴))) ^ τ ≤ C_{P_{\mathrm{cubic}}}(τ)`,
+with base strictly positive and **completely independent of `L 0, L 1, L 2, L 3`**. -/
+theorem zeroSliceCubicScalarPlaquette_correlator_ratio_ge_volumeUniform
+    {N : ℕ} (hN : 2 ≤ N) {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M) (hL : ∀ μ, 2 ≤ L μ)
+    {β : ℝ} (hβ : 0 < β) (x : Site4D L) {τ : ℕ} (hτ : τ ≤ M) :
+    0 < (haarTraceVariance N /
+          (9 * Real.exp (48 * β) * (2 + 768 * (N : ℝ) ^ 6 / β ^ 4))) ^ τ ∧
+      sliceConnectedCorrelator N L β (zeroSliceCubicScalarPlaquette x) 0 *
+        (haarTraceVariance N /
+          (9 * Real.exp (48 * β) * (2 + 768 * (N : ℝ) ^ 6 / β ^ 4))) ^ τ ≤
+      sliceConnectedCorrelator N L β (zeroSliceCubicScalarPlaquette x) τ := by
+  have hN1 : 1 ≤ N := by omega
+  let C : ℕ → ℝ := sliceConnectedCorrelator N L β (zeroSliceCubicScalarPlaquette x)
+  let r₀ : ℝ := haarTraceVariance N /
+    (9 * Real.exp (48 * β) * (2 + 768 * (N : ℝ) ^ 6 / β ^ 4))
+  have hv_pos : 0 < haarTraceVariance N := haarTraceVariance_pos hN
+  have hden_pos : 0 < 9 * Real.exp (48 * β) * (2 + 768 * (N : ℝ) ^ 6 / β ^ 4) := by positivity
+  have hr₀_pos : 0 < r₀ := div_pos hv_pos hden_pos
+  refine ⟨pow_pos hr₀_pos τ, ?_⟩
+  have hC0_pos : 0 < C 0 :=
+    zeroSliceCubicScalarPlaquette_correlator_pos hN heven hM2 hL hβ x 0
+  have hC0_lb : (1 / 9 : ℝ) * Real.exp (-12 * β) * haarTraceVariance N ≤ C 0 :=
+    (zeroSliceCubicScalarPlaquette_correlator_zero_ge_volumeUniform hN hL (le_of_lt hβ) x).1
+  have hsq : (C 0) ^ 2 ≤ Real.exp (36 * β) * (2 + 768 * (N : ℝ) ^ 6 / β ^ 4) * C 1 :=
+    zeroSliceCubicScalarPlaquette_correlator_zero_sq_le_one hN1 heven hM2 hβ x
+  have hK1_pos : 0 < Real.exp (36 * β) * (2 + 768 * (N : ℝ) ^ 6 / β ^ 4) := by positivity
+  have hr₀_le_unit : r₀ ≤ C 1 / C 0 := by
+    have h1 : C 0 / (Real.exp (36 * β) * (2 + 768 * (N : ℝ) ^ 6 / β ^ 4)) ≤ C 1 / C 0 := by
+      rw [div_le_div_iff₀ hK1_pos hC0_pos]
+      linarith [sq (C 0)]
+    have h2 : ((1 / 9 : ℝ) * Real.exp (-12 * β) * haarTraceVariance N) /
+        (Real.exp (36 * β) * (2 + 768 * (N : ℝ) ^ 6 / β ^ 4)) ≤
+        C 0 / (Real.exp (36 * β) * (2 + 768 * (N : ℝ) ^ 6 / β ^ 4)) :=
+      div_le_div_of_nonneg_right hC0_lb (le_of_lt hK1_pos)
+    have heq : ((1 / 9 : ℝ) * Real.exp (-12 * β) * haarTraceVariance N) /
+        (Real.exp (36 * β) * (2 + 768 * (N : ℝ) ^ 6 / β ^ 4)) = r₀ := by
+      dsimp only [r₀]
+      have hexp : Real.exp (48 * β) = Real.exp (36 * β) * Real.exp (12 * β) := by
+        rw [← Real.exp_add]; congr 1; ring
+      have hneg : Real.exp (-12 * β) = (Real.exp (12 * β))⁻¹ := by
+        rw [← Real.exp_neg]; congr 1; ring
+      rw [hexp, hneg]
+      have he36 : Real.exp (36 * β) ≠ 0 := ne_of_gt (Real.exp_pos _)
+      have he12 : Real.exp (12 * β) ≠ 0 := ne_of_gt (Real.exp_pos _)
+      have hpoly : 2 + 768 * (N : ℝ) ^ 6 / β ^ 4 ≠ 0 := by positivity
+      field_simp [he36, he12, hpoly]
+    rw [heq] at h2
+    exact le_trans h2 h1
+  have hpow_le : r₀ ^ τ ≤ (C 1 / C 0) ^ τ :=
+    pow_le_pow_left₀ (le_of_lt hr₀_pos) hr₀_le_unit τ
+  have hpow_C : C 0 * (C 1 / C 0) ^ τ ≤ C τ :=
+    sliceConnectedCorrelator_ge_pow_unit_ratio heven hM2 (le_of_lt hβ)
+      (isZeroSliceSpatialObservable_zeroSliceCubicScalarPlaquette x)
+      (zeroSliceCubicScalarPlaquette_gaugeTransform x)
+      (continuous_zeroSliceCubicScalarPlaquette x) hτ
+  exact le_trans (mul_le_mul_of_nonneg_left hpow_le (le_of_lt hC0_pos)) hpow_C
+
+/-- **Unconditional 4D `SU(N)` (`N ≥ 2`) Vanishing of the Continuum UV Contact-Term Horizon (`huv_log`)**:
+Across **every** 4D `SU(N)` (`N ≥ 2`) infinite-physical-volume continuum scaling sequence
+(`β_k → +∞`, `L_k(μ) a_k → +∞` for all `μ`, `m_k a_k → δ > 0`), the geometric temporal-extent
+schedule `(m_k² β_k) / M_k → 0` (e.g., choosing physical temporal extent `T_k = 2 M_k a_k` such
+that `T_k / (δ² β_k / a_k) → +∞`) **unconditionally** forces
+`((m_k : ℝ) * log (C_k(0) / C_k(m_k))) / (M_k : ℝ) → 0` with zero dynamical hypotheses. -/
+theorem tendsto_cubicPlaquette_uvContactHorizon_zero
+    {N : ℕ} (hN : 2 ≤ N) {Λ_L δ : ℝ}
+    (hΛ : 0 < Λ_L) (hδ : 0 < δ)
+    (Lseq : ℕ → Fin 4 → ℕ) [∀ k μ, NeZero (Lseq k μ)]
+    (Mseq : ℕ → ℕ) (heven : ∀ k, Lseq k 0 = 2 * Mseq k)
+    (βseq : ℕ → ℝ) (hβ_top : Tendsto βseq atTop atTop)
+    (hphys_vol : ∀ μ : Fin 4,
+      Tendsto (fun k => (Lseq k μ : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) atTop atTop)
+    (xseq : ∀ k, Site4D (Lseq k))
+    (mseq : ℕ → ℕ)
+    (hmesh : Tendsto (fun k => (mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k))
+      atTop (nhds δ))
+    (htemp_sched : Tendsto
+      (fun k => ((mseq k : ℝ) ^ 2 * βseq k) / (Mseq k : ℝ))
+      atTop (nhds 0)) :
+    Tendsto
+      (fun k =>
+        ((mseq k : ℝ) * Real.log
+          (sliceConnectedCorrelator N (Lseq k) (βseq k)
+              (zeroSliceCubicScalarPlaquette (xseq k)) 0 /
+            sliceConnectedCorrelator N (Lseq k) (βseq k)
+              (zeroSliceCubicScalarPlaquette (xseq k)) (mseq k))) /
+          (Mseq k : ℝ))
+      atTop (nhds 0) := by
+  have hN1 : 1 ≤ N := by omega
+  have ha0 : Tendsto (fun k => twoLoopLatticeSpacing N Λ_L (βseq k)) atTop (nhds 0) :=
+    (tendsto_twoLoopLatticeSpacing_zero hN1 hΛ).comp hβ_top
+  have hL_top : ∀ μ : Fin 4, Tendsto (fun k => Lseq k μ) atTop atTop := by
+    intro μ
+    have hL_real : Tendsto (fun k => (Lseq k μ : ℝ)) atTop atTop := by
+      rw [Filter.tendsto_atTop]
+      intro B
+      filter_upwards [(hphys_vol μ).eventually_ge_atTop (max B 1),
+        (ha0.eventually (gt_mem_nhds zero_lt_one))] with k hkB hka1
+      have hle : max B 1 ≤ (Lseq k μ : ℝ) * 1 :=
+        le_trans hkB
+          (mul_le_mul_of_nonneg_left (le_of_lt hka1) (Nat.cast_nonneg (Lseq k μ)))
+      linarith [le_max_left B 1]
+    exact tendsto_natCast_atTop_iff.mp hL_real
+  have hL2_all : ∀ᶠ k in atTop, ∀ μ : Fin 4, 2 ≤ Lseq k μ := by
+    have h0 := (hL_top 0).eventually_ge_atTop 2
+    have h1 := (hL_top 1).eventually_ge_atTop 2
+    have h2 := (hL_top 2).eventually_ge_atTop 2
+    have h3 := (hL_top 3).eventually_ge_atTop 2
+    filter_upwards [h0, h1, h2, h3] with k hk0 hk1 hk2 hk3 μ
+    fin_cases μ
+    · exact hk0
+    · exact hk1
+    · exact hk2
+    · exact hk3
+  have hc_var : 0 < (1 / 9 : ℝ) * haarTraceVariance N :=
+    mul_pos (by norm_num) (haarTraceVariance_pos hN)
+  refine tendsto_uvContactHorizon_zero_of_correlator_zero_ge
+    hN hΛ hδ hc_var Lseq Mseq heven βseq hβ_top hphys_vol xseq mseq hmesh ?_ htemp_sched
+  filter_upwards [hL2_all, hβ_top.eventually_gt_atTop 0] with k hkL2 hβk
+  have hlb := (zeroSliceCubicScalarPlaquette_correlator_zero_ge_volumeUniform
+    hN hkL2 (le_of_lt hβk) (xseq k)).1
+  linarith [show (1 / 9 : ℝ) * haarTraceVariance N * Real.exp (-12 * βseq k) =
+    (1 / 9 : ℝ) * Real.exp (-12 * βseq k) * haarTraceVariance N by ring]
+
+/-- **Two-Hypothesis (`huv_log`-Free) Macroscopic-Physical-Volume Continuum Mass-Gap Construction
+from Centered Slab Covariance Contraction and Uniform Positive-Time Doubling**:
+Discharges `huv_log` **unconditionally** under the purely geometric temporal-extent choice
+`(m_k² β_k) / M_k → 0`, reducing construction of a non-trivial positive-time continuum
+`zeroSliceCubicScalarPlaquette` correlator `H : ℕ → ℝ` with finite positive single-channel
+effective mass `0 < (-log q₀) / d_blk ≤ m_gap ≤ (-log c₀) / δ` to **two** weak-coupling hypotheses:
+1. Macroscopic physical-volume (`D_phys ≤ L'_i a(β_k)`) fixed-physical-thickness
+   (`ℓ_k = ⌈d_blk / a(β_k)⌉`) centered two-region gauge-invariant slab covariance contraction
+   `q₀ ∈ (0, 1)`; and
+2. Uniform positive-time doubling `c₀ * C_k(m_k) ≤ C_k(2 m_k)` (`c₀ > 0`). -/
+theorem exists_subseq_positiveTimeOrigin_massGap_of_macroscopicPhysicalSlab_and_doubling_uvDischarged
+    {N : ℕ} (hN : 2 ≤ N) {Λ_L δ d_blk q₀ c₀ : ℝ}
+    (hΛ : 0 < Λ_L) (hδ : 0 < δ) (hd : 0 < d_blk)
+    (hq_pos : 0 < q₀) (hq_lt1 : q₀ < 1)
+    (hc_pos : 0 < c₀)
+    (Lseq : ℕ → Fin 4 → ℕ) [∀ k μ, NeZero (Lseq k μ)]
+    (Mseq : ℕ → ℕ) (heven : ∀ k, Lseq k 0 = 2 * Mseq k)
+    (βseq : ℕ → ℝ) (hβ_top : Tendsto βseq atTop atTop)
+    (hphys_vol : ∀ μ : Fin 4,
+      Tendsto (fun k => (Lseq k μ : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) atTop atTop)
+    (xseq : ∀ k, Site4D (Lseq k))
+    (mseq : ℕ → ℕ)
+    (hmesh : Tendsto (fun k => (mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k))
+      atTop (nhds δ))
+    (htemp_sched : Tendsto
+      (fun k => ((mseq k : ℝ) ^ 2 * βseq k) / (Mseq k : ℝ))
+      atTop (nhds 0))
+    (hmacro_slab : ∃ D_phys : ℝ, 0 < D_phys ∧ ∀ᶠ k in atTop,
+      ∀ (L' : Fin 4 → ℕ) [∀ μ, NeZero (L' μ)] (M' : ℕ),
+        L' 0 = 2 * M' →
+        (∀ i : Fin 3, D_phys ≤ (L' i.succ : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) →
+        HasCenteredGaugeInvariantSlabCovarianceDecay N L' M'
+          (Nat.ceil (d_blk / twoLoopLatticeSpacing N Λ_L (βseq k))) (βseq k) q₀)
+    (hdoubling : ∀ᶠ k in atTop,
+      c₀ * sliceConnectedCorrelator N (Lseq k) (βseq k)
+          (zeroSliceCubicScalarPlaquette (xseq k)) (mseq k) ≤
+        sliceConnectedCorrelator N (Lseq k) (βseq k)
+          (zeroSliceCubicScalarPlaquette (xseq k)) (2 * mseq k)) :
+    ∃ (φ : ℕ → ℕ) (H : ℕ → ℝ),
+      StrictMono φ ∧
+      (∀ n : ℕ,
+        Tendsto
+          (fun j =>
+            sliceConnectedCorrelator N (Lseq (φ j)) (βseq (φ j))
+              (zeroSliceCubicScalarPlaquette (xseq (φ j))) ((n + 1) * mseq (φ j)) /
+            sliceConnectedCorrelator N (Lseq (φ j)) (βseq (φ j))
+              (zeroSliceCubicScalarPlaquette (xseq (φ j))) (mseq (φ j)))
+          atTop (nhds (H n))) ∧
+      H 0 = 1 ∧
+      c₀ ≤ H 1 ∧
+      IsStieltjesHankelPositiveCorrelator H ∧
+      IsContinuumOSCorrelator H ∧
+      Antitone H ∧
+      (∀ n : ℕ,
+        0 < c₀ ^ n ∧
+          c₀ ^ n ≤ H n ∧
+          H n ≤ Real.exp (-((-Real.log q₀) / d_blk) * ((n : ℝ) * δ))) ∧
+      (∃ m_gap : ℝ,
+        0 < (-Real.log q₀) / d_blk ∧
+          (-Real.log q₀) / d_blk ≤ m_gap ∧
+          m_gap ≤ (-Real.log c₀) / δ ∧
+          Tendsto (continuumEffectiveMass δ H) atTop (nhds m_gap)) :=
+  exists_subseq_positiveTimeOrigin_massGap_of_macroscopicPhysicalSlab_and_doubling
+    hN hΛ hδ hd hq_pos hq_lt1 hc_pos Lseq Mseq heven βseq hβ_top hphys_vol xseq mseq hmesh
+    (tendsto_cubicPlaquette_uvContactHorizon_zero
+      hN hΛ hδ Lseq Mseq heven βseq hβ_top hphys_vol xseq mseq hmesh htemp_sched)
+    hmacro_slab hdoubling
+
+/-- **Two-Hypothesis (`huv_log`-Free) Macroscopic-Physical-Volume Continuum Mass-Gap Construction
+from Interior-Slab Conditional-Variance Poincaré Floor and Uniform Positive-Time Doubling**: -/
+theorem exists_subseq_positiveTimeOrigin_massGap_of_macroscopicPhysicalSlabConditionalVarianceFloor_and_doubling_uvDischarged
+    {N : ℕ} (hN : 2 ≤ N) {Λ_L δ d_blk q₀ c₀ : ℝ}
+    (hΛ : 0 < Λ_L) (hδ : 0 < δ) (hd : 0 < d_blk)
+    (hq_pos : 0 < q₀) (hq_lt1 : q₀ < 1)
+    (hc_pos : 0 < c₀)
+    (Lseq : ℕ → Fin 4 → ℕ) [∀ k μ, NeZero (Lseq k μ)]
+    (Mseq : ℕ → ℕ) (heven : ∀ k, Lseq k 0 = 2 * Mseq k)
+    (βseq : ℕ → ℝ) (hβ_top : Tendsto βseq atTop atTop)
+    (hphys_vol : ∀ μ : Fin 4,
+      Tendsto (fun k => (Lseq k μ : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) atTop atTop)
+    (xseq : ∀ k, Site4D (Lseq k))
+    (mseq : ℕ → ℕ)
+    (hmesh : Tendsto (fun k => (mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k))
+      atTop (nhds δ))
+    (htemp_sched : Tendsto
+      (fun k => ((mseq k : ℝ) ^ 2 * βseq k) / (Mseq k : ℝ))
+      atTop (nhds 0))
+    (hmacro_floor : ∃ D_phys : ℝ, 0 < D_phys ∧ ∀ᶠ k in atTop,
+      ∀ (L' : Fin 4 → ℕ) [∀ μ, NeZero (L' μ)] (M' : ℕ),
+        L' 0 = 2 * M' →
+        (∀ i : Fin 3, D_phys ≤ (L' i.succ : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) →
+        HasGaugeInvariantSlabConditionalVarianceFloor N L' M'
+          (Nat.ceil (d_blk / twoLoopLatticeSpacing N Λ_L (βseq k))) (βseq k) q₀)
+    (hdoubling : ∀ᶠ k in atTop,
+      c₀ * sliceConnectedCorrelator N (Lseq k) (βseq k)
+          (zeroSliceCubicScalarPlaquette (xseq k)) (mseq k) ≤
+        sliceConnectedCorrelator N (Lseq k) (βseq k)
+          (zeroSliceCubicScalarPlaquette (xseq k)) (2 * mseq k)) :
+    ∃ (φ : ℕ → ℕ) (H : ℕ → ℝ),
+      StrictMono φ ∧
+      (∀ n : ℕ,
+        Tendsto
+          (fun j =>
+            sliceConnectedCorrelator N (Lseq (φ j)) (βseq (φ j))
+              (zeroSliceCubicScalarPlaquette (xseq (φ j))) ((n + 1) * mseq (φ j)) /
+            sliceConnectedCorrelator N (Lseq (φ j)) (βseq (φ j))
+              (zeroSliceCubicScalarPlaquette (xseq (φ j))) (mseq (φ j)))
+          atTop (nhds (H n))) ∧
+      H 0 = 1 ∧
+      c₀ ≤ H 1 ∧
+      IsStieltjesHankelPositiveCorrelator H ∧
+      IsContinuumOSCorrelator H ∧
+      Antitone H ∧
+      (∀ n : ℕ,
+        0 < c₀ ^ n ∧
+          c₀ ^ n ≤ H n ∧
+          H n ≤ Real.exp (-((-Real.log q₀) / d_blk) * ((n : ℝ) * δ))) ∧
+      (∃ m_gap : ℝ,
+        0 < (-Real.log q₀) / d_blk ∧
+          (-Real.log q₀) / d_blk ≤ m_gap ∧
+          m_gap ≤ (-Real.log c₀) / δ ∧
+          Tendsto (continuumEffectiveMass δ H) atTop (nhds m_gap)) :=
+  exists_subseq_positiveTimeOrigin_massGap_of_macroscopicPhysicalSlabConditionalVarianceFloor_and_doubling
+    hN hΛ hδ hd hq_pos hq_lt1 hc_pos Lseq Mseq heven βseq hβ_top hphys_vol xseq mseq hmesh
+    (tendsto_cubicPlaquette_uvContactHorizon_zero
+      hN hΛ hδ Lseq Mseq heven βseq hβ_top hphys_vol xseq mseq hmesh htemp_sched)
+    hmacro_floor hdoubling
 
 end TruthMines.YangMills4DMassGap
