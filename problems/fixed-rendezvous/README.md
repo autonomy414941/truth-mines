@@ -32,7 +32,7 @@ For the two cycles X,Y of lengths a,b choose two short words with linearly indep
 
 [PR #603](https://github.com/tomato414941/truth-mines/pull/603) proves a power saving for every fixed number r of cycles. Average short words whose transition matrices form a basis, giving a stochastic P with entries at least 1/(r²n). A stationary distribution p has polynomial integer complexity by eliminating states. The sum of the cycle densities weighted by p is preserved in mean and admits a strict improving step.
 
-If one specified density stays at most K²/n through order n/K steps, minorization of P gives a bound O(r²K³/n) on the weighted sum at earlier times. Split at a large multiplicative gap in the p_i. All densities on the frequent cycles are now bounded by B/n for B proportional to r²K² divided by the smallest frequent mass. If any density exceeds 4rB/n, a second linear functional contracts. Its weights on the rare cycles have net outflows between one and two. They are bounded by 2Ar² n p_i by comparison with stationary inflow, where A is an upper bound on the reciprocal of a frequent mass. Contraction therefore takes order r² n times the largest rare mass, up to logarithmic factors. The large gap makes this cheap even repeated for every profile with counts at most 4rB. A strict improvement over the best such profile must eventually force a better bounded profile. This is independent of the number of profiles with a very large count on one rare cycle.
+If one specified density stays at most K²/n through order n/K steps, minorization of P gives a bound O(r²K³/n) on the weighted sum at earlier times. Split at a large multiplicative gap in the p_i. All densities on the frequent cycles are now bounded by B/n for B proportional to r²K³ divided by the smallest frequent mass. If any density exceeds 4rB/n, a second linear functional contracts. Its weights on the rare cycles have net outflows between one and two. They are bounded by 2Ar² n p_i by comparison with stationary inflow, where A is an upper bound on the reciprocal of a frequent mass. Contraction therefore takes order r² n times the largest rare mass, up to logarithmic factors. The large gap makes this cheap even repeated for every profile with counts at most 4rB. A strict improvement over the best such profile must eventually force a better bounded profile. This is independent of the number of profiles with a very large count on one rare cycle.
 
 The full proof passed Lean. For rare coordinates start with zero weights and repeatedly add one unit to a coordinate whose weight minus incoming weight is less than one. The stationary mass bounds the construction. At the end these differences are between one and two. This avoids an inverse matrix or any mixing assumption.
 
@@ -40,10 +40,12 @@ Use levels a₀=1, aᵢ₊₁=(R+1)(aᵢ+10) for R cycles. Take k to be the inte
 
 ## Next
 
-Return to the unrestricted rendezvous problem. Can the fractional accounting method survive disjoint pairs, or can one get a small effective number of profile coordinates without assuming a letter with few cycles?
+The log proves that if there is no k-rendezvous through a quadratic horizon and a (k−1)-rendezvous costs o(n²), some linear-size image R has the property that every Rw for |w|≤n induces a graph of maximum degree o(n) on the pairs merging within a smaller quadratic horizon. It also sketches a direct linear proof for fixed k and bounded letter defect and permutation orbit count.
+
+The sparse survivors do not yet handle disjoint high pairs. A non-rising pair at a slightly lower level can preserve almost the entire fee. Look for an aggregate charge that remembers several pair histories, or use the uniform sparsity in a different way.
 
 ## Branch / PR
 
 Branch `two-cycle-reset`, [merged PR #597](https://github.com/tomato414941/truth-mines/pull/597), head `5f54af4e`. All 11 changed Lean modules passed the compiled axiom audit and the static gate.
 
-Branch `bounded-cycle-reset`, [Ready PR #603](https://github.com/tomato414941/truth-mines/pull/603), head `4575cab5`. All 20 changed and 5 downstream modules passed the compiled audit. The general fixed-k target remains open. This is the first turn.
+Branch `bounded-cycle-reset`, [merged PR #603](https://github.com/tomato414941/truth-mines/pull/603), head `4575cab5`. All 20 changed and 5 downstream modules passed the compiled audit. The general fixed-k target remains open. This is the first turn.
