@@ -478,3 +478,59 @@ are covered, insufficient by Bernoulli's inequality under the stated
 condition. This structural argument applies to arbitrary dimension
 and is independent of the finite three-block certificate and the
 dimension-two hardness reduction.
+
+### Exact classification for the union of two intersecting flats
+
+For this special case, one can determine all minimum partitions, also over
+a finite field of size q not necessarily two. Let A,B have dimensions
+a>=b, meet in a k-dimensional affine flat K, and suppose k<b. After
+translation regard K as a linear subspace. The minimum count is
+`1+(q-1)(b-k)`. The cardinality is q^a+q^b-q^k; its base-q expansion
+has one digit at a and q-1 parts at each size q^k,...,q^(b-1).
+Numerically replacing any q equal powers by one next power strictly
+lowers the part count. Hence any minimum partition must have exactly
+these sizes, since the flag construction below attains the digit sum.
+
+For q>2 a flat lying in A union B must lie in one of A,B: otherwise its
+intersections with them would be two proper affine flats, each of size
+at most 1/q of the whole. For q=2, any flat that crosses has those
+intersections as two parallel disjoint hyperplanes in itself. Their
+common direction lies in the direction of K, so that crossing flat
+has dimension at most k+1. Except when q=2 and a=b=k+1, the largest
+piece of a minimum partition is therefore A, or either A or B if their
+dimensions tie. The remaining points form the smaller flat minus K.
+Any next largest piece in the remaining flat is a hyperplane coset
+avoiding K; its direction must contain K, since otherwise the defining
+linear functional is surjective on K. All q-1 of these cosets must be
+parallel, because affine hyperplanes of different directions meet.
+They fill the complement of one hyperplane containing K, leaving the
+same problem in that hyperplane. Repeating gives precisely a complete
+flag in the quotient of the smaller flat by K, lifted back to it.
+Consequently the number of optimum partitions is the number of complete
+flags in a (b-k)-dimensional q-space, times two if a=b. The flag count
+is the product over i=1,...,b-k of (q^i-1)/(q-1).
+In the binary exception the union is three cosets of K in an affine
+(k+2)-space, and any two can form the large piece. There are precisely
+three optimum partitions. This result is a written structured case of
+the minimization problem, independent of the NP-hardness reduction.
+
+The same flag argument classifies the largest and second-largest squared
+size sums for partitions of a punctured q-ary space of dimension n>=2.
+The numerical maximum is (q^(2n)-1)/(q+1), and every maximizer is a flag:
+the q-1 largest cosets are parallel hyperplanes and the residual
+is a punctured hyperplane. The next largest value is less by q(q-1).
+Indeed each numerical carry replacing q parts of size q^i raises the
+squared sum by q(q-1)q^(2i); the smallest positive deficit is attained
+by refining one size-q part of a flag into q singletons. Conversely,
+for exactly this deficit the sizes differ from the flag's only by
+that one refinement. Peel off all the dimension-at-least-two layers
+by the same parallel-hyperplane argument. In the residual punctured
+plane there are q-2 disjoint lines avoiding zero, all parallel if more
+than one, and all other pieces are singletons. Complete the parallel
+class with its missing nonzero coset and then refine that line to
+recover the partition. If q=2 there are no retained lines in this
+residual plane, and any of the three nonzero parallel-coset choices
+gives a flag whose refinement is the same partition. This
+classification is geometric, not a statement about equality in any
+external operational or analytic model where the squared-size
+objective appears.
