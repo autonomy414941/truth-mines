@@ -54,9 +54,10 @@ theorem indegree (x : ZMod n) :
 
 /-- In a balanced automaton, synchronization implies strong
 connectivity. A forward closed set is also closed under preimages. -/
-lemma connected (hs : (machine n).IsSynchronizing) : (machine n).IsStronglyConnected := by
+lemma connected_of_balanced {A : Automaton (ZMod n) Bool}
+    (hb : ∀ S, #(A.preimage S [false]) + #(A.preimage S [true]) = 2*#S)
+    (hs : A.IsSynchronizing) : A.IsStronglyConnected := by
   classical
-  let A := machine n
   obtain ⟨w,z,hw⟩ := hs
   let S := univ.filter (fun y => ∃ v, A.eval z v = y)
   have mem (y) : y ∈ S ↔ ∃ v, A.eval z v = y := by simp [S]
@@ -65,7 +66,7 @@ lemma connected (hs : (machine n).IsSynchronizing) : (machine n).IsStronglyConne
     obtain ⟨v,rfl⟩ := (mem x).mp hx
     exact A.mem_preimage.mpr ((mem _).mpr ⟨v++[b],A.eval_append ..⟩)
   have he (b) : A.preimage S [b] = S := by
-    have hh : #(A.preimage S [false]) + #(A.preimage S [true]) = 2*#S := balance S
+    have hh : #(A.preimage S [false]) + #(A.preimage S [true]) = 2*#S := hb S
     have ha := card_le_card (hl false)
     have hb := card_le_card (hl true)
     exact (eq_of_subset_of_card_le (hl b) (by cases b <;> omega)).symm
@@ -77,7 +78,10 @@ lemma connected (hs : (machine n).IsSynchronizing) : (machine n).IsStronglyConne
       rwa [he] at hh
   intro x y
   have hz : z ∈ S := (mem _).mpr ⟨[],rfl⟩
-  obtain ⟨v,hv⟩ := (mem y).mp (pull w y (by change (machine n).eval y w ∈ S; rwa [hw]))
+  obtain ⟨v,hv⟩ := (mem y).mp (pull w y (by rwa [hw]))
   exact ⟨w++v,by rw [Automaton.eval_append,hw]; exact hv⟩
+
+lemma connected (hs : (machine n).IsSynchronizing) : (machine n).IsStronglyConnected :=
+  connected_of_balanced balance hs
 
 end TruthMines.EulerianBinary
