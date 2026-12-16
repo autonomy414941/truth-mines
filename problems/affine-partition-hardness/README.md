@@ -2,6 +2,6 @@
 
 Status: open
 
-Latest outcome: Draft PR #540 now includes the compiled end-to-end theorem cubic_graph_to_boolean_table: in terms of the number M of graph-encoding points, the full truth table has length at most 12M + 24M^3, preserves the independent-set versus affine-partition decision threshold, and includes no three-dimensional flat. The output support is executable; a choice-based inverse is used only in proofs. Standard axioms only; submission gate passed at 9513fc00.
+Latest outcome: Draft PR #540 head d84c2c49 documents the checked cubic theorem and addresses the early review's requested distinctions. The README states the threshold shift after removing K4 components, gives explicit L-reduction constants, separates finite-script coverage from the formal proof, and gives a seven-point example separating cover and partition optima. Static gate passed. The PR body now matches the checked theorem. The latest search did not identify a directly matching disjoint reduction; it does not establish novelty.
 
-Remaining: draft review of framing, prior art and runtime/complexity statements. The theorem is a reduction for minimum disjoint affine partitions, not an unrestricted circuit lower bound.
+Remaining: verify whether earlier overlapping-cover reductions can achieve the disjoint restriction or give a concrete obstruction, and review the written bit-complexity bridge. Draft CI is skipped, not passed.
