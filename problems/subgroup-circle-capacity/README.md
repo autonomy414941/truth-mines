@@ -42,7 +42,7 @@ Shannon capacity exceeds 2 by Bohman and Holzman.
   They point to the Thue–Morse threshold for the symmetric hole of
   the doubling map, see [Sidorov](https://arxiv.org/abs/1204.1920).
 
-## Next
+## First approach
 
 Investigate a binary parity-check extension of a cyclic group of
 odd order m. Add a binary translation subgroup of codimension r
@@ -60,17 +60,42 @@ conjecture admits a new construction. Follow that on its own card.
 None.
 
 
-## Second turn strategy (argument in progress)
+## Second turn
 
-Consider an extension by dyadic coordinates. Each new coordinate y
-satisfies 2y = L, an integer combination of earlier coordinates and
-characters of the base group, modulo one. The two lifts double the
-group order. A nonzero kernel element has a first entry equal to
-one half. For nonzero base elements, avoiding the forbidden arc
-forces the small lift when L is near zero. Repeated forced divisions
-can evaluate real linear combinations of small signed residues.
-Try to organize these into checks with a common rank budget, or
-prove a structural obstruction from the alternatives of lifting.
-I will also test whether cyclic subgroups improve on simple doubling,
-using the covering formulation by multiplicative translates of
-initial odd residues.
+**Argument.** Consider any number of extra pivots with equations
+2y=L modulo one, for linear combinations L of base characters and
+earlier pivots. These double the order at each added coordinate.
+For ε<1/8, suppose one specified final linear check must hit within
+ε of one half on every pivot lift that has avoided all hits so far,
+for every input in S. Then it can be evaluated on S starting with
+characters, taking integer combinations and repeatedly halving
+centered values of norm uniformly at most 2ε. Indeed at the last
+pivot, an even coefficient can be eliminated, and an odd coefficient
+forces a unique choice. The same induction applies to all uniformly
+small forms, of norm at most 2ε. In particular for odd-order groups
+the check is impossible if all uniformly small characters vanish on S.
+
+**Argument.** For even r and m=2^r+1, take S to consist of the least
+positive representatives in each signed doubling orbit. Consecutive
+ratios in S are at most four, by constructing binary expansions with
+prescribed longest run and complementary shift by r. Also D=max(S)/m
+is at most 1/5. If 2ε<D the uniform smallness condition forces a
+character to vanish on S by induction along S. Thus arbitrary
+triangular dyadic extensions cannot beat the direct doubling
+distance 1/2−D/2 if the final checks retain their original
+responsibility for inputs where the next doubled residue is a
+minimum. For prime m the same obstruction applies to ANY set meeting
+every signed orbit. See the second turn log for proofs and scope.
+
+**Computation.** Verified the ratio bound for even r≤22 by orbit
+enumeration. A search for cyclic groups of odd order between 2^r
+and 2^(r+1) with r coordinates beating 27031/65537 was negative
+for r=4,5,6 and incomplete for 7,8. No certificates.
+
+## Next
+
+The obstruction allows checks that work only jointly, with different
+lifts of one base element requiring different final checks. Even two
+checks could exploit complementary choices. Alternatively seek a
+structural upper bound on the order independent of the form of the
+abelian group. Neither threshold question is resolved here.
