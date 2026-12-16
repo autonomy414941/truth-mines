@@ -88,3 +88,4 @@ The log records explicit Weil polynomials in characteristic 67 for a simple p-ra
 The log further records a written (not independently reviewed) obstruction for a generic genus-three support: its induced Jacobian isogeny to Y must be inseparable, and with a-number one its degree is divisible by p^2.
 
 
+
