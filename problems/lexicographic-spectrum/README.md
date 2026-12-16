@@ -30,9 +30,19 @@ Can we upgrade this to a statement about every spectral point?
 
 ## Next
 
-Explore graph substitutions, fractional auxiliary graph arguments
-and ordering of spectral points. A universal argument must account for
-nonminimal spectral points as well.
+An apparent counterexample to Problem 6.10 is under verification.
+Use the orthogonality graph D on 18 rays in four dimensions with
+nine orthogonal bases, each ray in two. Its independence number is
+at most four. Represent D∘K_d by tensoring each ray with its own
+basis of d clone vectors such that any d vectors among all 18d are
+independent. Root-of-unity Vandermonde vectors should suffice.
+For p<1 and (18d)^p ≤ d, any set of N words has span dimension at
+least N^p under the product representation, by keeping the d largest
+fibers. The d^n joined copies of D^n in (D∨K_d)^n each need at least
+(18/4)^n image words under any homomorphism, and their spans must
+be mutually orthogonal. For (18/4)^p>4 this appears to yield a
+strict asymptotic separation. Plan an algebraic maximal-order proof
+of the spectral implication as well. This does not yet answer 6.8.
 
 ## Branch / PR
 
