@@ -1,6 +1,6 @@
 # Lindström's uniquely decodable binary code pairs
 
-Status: open
+Status: parked
 
 ## Target
 
