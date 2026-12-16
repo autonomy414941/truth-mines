@@ -70,6 +70,6 @@ Author audit of the late moving-cusp charts checked the normalized projection de
 
 ## Boundary regimes for the six-body problem
 
-Draft 526 treats the positive binary boundary and all proper satellite supports near one primary on author inputs. The remaining distinct five-site angular system is isolated outside an algebraic exception bound and also near every four-equal one-outlier vector. In that family the equal-pair pole uses D=D' even at degenerate triplet points; equal-triplet regular poles use eight exact cubic discriminant gcds. Next use higher coefficients or critical-value constraints for genuinely unequal exceptional triplets. Interior remains open. Author proof and exact/static checks only; independent review pending.
+Draft 526 covers the binary boundary and proper normalized satellite supports near one primary on author inputs. Five distinct coorbital sites are finite outside a proper algebraic exceptional bound and near every four-equal one-outlier vector. Equal large pairs and equal small triplets are now excluded as pole groups even with arbitrary opposite masses; the latter uses exact resultant sign checks. Next address a genuinely unequal 2+3 split, first the two-valued (3+2 multiplicity) family by the one-variable stationary triplet and higher energy coefficients. Interior open. Author analytical and exact/static checks only; independent review pending.
 
 Status: open
