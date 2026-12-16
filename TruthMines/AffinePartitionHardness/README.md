@@ -65,3 +65,40 @@ A separate dependency-free implementation `check_sparse_compression.py` replayed
 Related models: [Bamberg, Filmus, Ihringer and Kurz](https://arxiv.org/abs/2211.16561) study partitions of the entire affine space with geometric constraints; [Gavinsky et al.](https://arxiv.org/abs/2401.11274) study unambiguous parity-query complexity. They do not address the explicit-input optimization classified here. The closest minimization theorem remains the overlap-allowed result of Hirahara, Oliveira and Santhanam.
 
 `Sparse.lean` now kernel-checks the specialized allocator and its cubic incidence bound. At every coordinate the executable allocator finds a palette value not prohibited by its local bucket, and later assignments preserve all previously processed constraints. For an ordered enumeration of pairs and quartets, not requiring removal of duplicates, a coordinate that occurs in at most three input points yields at most 6M+12M³ emitted constraints in its bucket. The combined theorem `cubic_palette_of_emission` supplies the cubic palette and all nonzero conditions when the emitter identifies the last active coordinate and its earlier support. `SparseEmitter.lean` supplies the exact executable emitter, `SparseGraph.lean` proves the occurrence bound on actual graph points, and `SparseLinear.lean`, `SparseImage.lean`, and `SparseVectors.lean` identify support evaluation with XOR of the bounded point images. Finally `SparseTable.lean` proves `cubic_graph_to_boolean_table`: the complete output table has length at most 12M+24M³, preserves every permitted decision threshold, and has no injective three-flat. The output is executable; the preimage used for transfer is only part of the proof. The local Lean 4.35.0 kernel audit finished without warnings and with standard axioms only. The formal result does not include machine-model time complexity, external NP/APX-hardness, or component preprocessing on general graphs.
+
+### Explicit running-time account for the reduction
+
+This is a construction bound, not a claim about Lean evaluator timing.
+First reindex the graph vertices and remove isolated K4 components in
+polynomial bit time in the graph encoding. Thereafter graph indices need
+only O(log M) bits. Construct the unit and vertex supports as sorted coordinate
+tuples of lengths 1 and 3. In O(M^4) word operations, enumerate ordered pairs
+and quartets, compute each exact XOR support (at most 12 coordinate indices)
+by merging the sorted lists and canceling even multiplicities, and append each
+nonempty result to the bucket of its largest coordinate. This step implements
+the same allowed-value constraints as the exact Lean emitter.
+
+For each coordinate, XOR the earlier assigned images for each bucket entry,
+marking the forbidden values in a reusable Boolean array of size K+1,
+where K=6M+12M^3. Values greater than K need not be marked because the search
+is over 0 through K. Select the first unmarked value, then clear the array
+before processing the next coordinate. There are O(M) coordinates, O(M^4)
+total bucket entries, at most 11 earlier indices per entry, and O(K) marking
+array entries per coordinate. Thus this phase also uses O(M^4) word operations.
+The chosen values and the XORs use O(log M) bits. The compressed point list
+requires XORing at most three images per point. A membership array over the
+2^t possible compressed vectors then yields the exact indicator table, where
+t is the width in the cubic theorem; enumerate its rows in the same order
+as `binaryRows` for the declared truth-table encoding. This final phase uses
+O(M + 2^t) word operations if the table is indexed in that order.
+
+The construction therefore uses O(M^4) operations and memory words after
+preprocessing on a RAM with O(log M)-bit words (the constant can accommodate
+addresses for polynomial storage). A multitape bit model can simulate each
+indexed access by scanning the polynomial-size memory, so the construction
+is deterministic polynomial bit time without any unit-cost assumption for
+unbounded integers. This argument analyzes the array implementation of the
+same construction, not the asymptotic execution of the Lean list/closure
+implementation. The Lean theorem checks the output-size and preservation
+properties; the source hardness theorem and this machine-model accounting
+remain external to Lean.
