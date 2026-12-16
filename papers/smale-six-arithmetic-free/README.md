@@ -158,6 +158,14 @@ positive primary triple off the equilateral determinant-zero
 locus, with no omitted scalar case. The determinant-zero locus
 itself requires the singular charts.
 
+The [nonsymmetric fold arc](nonsymmetric-fold-arc-addendum.md)
+continues the certified singular primary ratio into an actual
+analytic arc of distinct positive primary masses. Its fold charts
+no longer require a straight stiff critical graph. This supplies
+a portion of the equilateral determinant-zero locus for which
+the same small-light finiteness candidate applies, without an
+effective arc length or threshold.
+
 ## Requested initial review
 
 1. **Comparable-distance light triples:** the trace/determinant conic
