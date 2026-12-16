@@ -22,7 +22,10 @@ four-thirds conjecture.
 **Unbounded closure.** [Port insertion](port-insertion.md) enlarges any
 certified block indefinitely at a port carrying two half-edges and
 covers the entire feasible family whose residual half-edges form one
-cycle with noninterleaving prescribed unit chords. This is an
+cycle with noninterleaving prescribed unit chords. [Internal-slot
+insertion](interior-insertion.md) permits the same enlargement at a
+slot carrying a prescribed unit edge and two residual half-edges,
+even for an arbitrary real robust law. This is an
 analytical closure, not a larger finite enumeration.
 
 ## Reduction to local certificates

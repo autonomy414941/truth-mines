@@ -111,3 +111,10 @@ kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_port_insertion.py"]
 timeout_seconds = 60
 expect_stdout_contains = ["PASS port insertion and noncrossing placement checks"]
+
+[[claims.checks]]
+name = "internal-insertion-exact-mass-polytope"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_interior_insertion.py"]
+timeout_seconds = 60
+expect_stdout_contains = ["PASS internal insertion at all 13 exact mass-polytope vertices"]
