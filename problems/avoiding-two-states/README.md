@@ -17,7 +17,7 @@ Theorem 9 of that paper gives O(n²+n f(n)) for f(n) the one-state avoiding thre
 
 ## Next
 
-Try extending the protected output argument from [PR #576](https://github.com/tomato414941/truth-mines/pull/576). Each prefix produces a pair of outputs which every further prefix must hit. Track the vertex cover number of these pairs and the available rank. Steering both prescribed targets simultaneously may be expensive, even if each can be steered separately.
+Try extending the protected output argument from [PR #576](https://github.com/tomato414941/truth-mines/pull/576). Each prefix produces a pair of outputs which every further prefix must hit. Track the vertex cover number of these pairs and the available rank. Steering both prescribed targets simultaneously may be expensive, even if each can be steered separately. Also test lower constructions for the synchronizing variant (Conjecture 15). One potential route is a large subset which is hard to avoid even though a single transformation merges it to one point. The challenge is that using the same transformation earlier may allow a cheap shortcut.
 
 ## Branch / PR
 
