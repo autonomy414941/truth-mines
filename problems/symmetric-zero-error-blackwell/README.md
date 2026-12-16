@@ -22,3 +22,9 @@ Investigate the constraints on jointly reachable private history classes. The on
 ## Branch / PR
 
 No submission yet.
+
+## Disjoint-set approach
+
+The old free-correlation bound has a structural difficulty even when grouping steps. A product of adverse one-use distributions over pairs of active fractions is available to the adversary if the bound still allows arbitrary private-class correlations at the start of each block. This motivates returning to achievability.
+
+After one use per coordinate, with each party silencing m of the N positions, let U be the publicly observed union. On U the complements of the two silence sets are disjoint P,Q of equal sizes. Put p=|P|/|U|. The previous protocol spends min(1,(1−p)h₂(p/(1−p))/r) uses per coordinate to exchange these sets, either by testing for gaps everywhere or by list coloring at rate r. Improving this choice around p between 1/3 and 0.39 may close the gap. A numerical two-stage test with fresh independent local labels and a single common query rule for each coordinate did not improve the direct gap query at p=1/3. Investigate larger local trees and variable transcript lengths with weighted residual list bounds.
