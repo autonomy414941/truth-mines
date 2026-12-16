@@ -162,4 +162,5 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Gibbs-dual barrier for every h>=2 and a>1: on length n=2^d-1 simplex input the spatial average of output M2(k)=((h-2k)^2-h)/(h(h-1)) is >=-1/n (average over row pairs). The tilted fair-binomial marginal has m2<0, so no supported witness matches these marginals for n>1/|m2|. KL mismatch is at least n*(|m2|-1/n)^2/2. Not an optimality counterexample.
+
+Simplex Gibbs-dual barrier: permissible common marginals are shifted linear-code weight distributions' convex hull. Fair binomial is the exact limiting KL projection of its a-tilt: code Krawtchouk coefficients nonnegative, log binomial even Walsh coefficients negative. Minimum KL per coordinate = D(q||tilt(q))+O(1/n). Actual output decodes the input multiset by inverse Walsh; not an optimality counterexample.
