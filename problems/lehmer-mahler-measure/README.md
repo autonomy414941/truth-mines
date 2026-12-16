@@ -17,6 +17,8 @@ For degree d and Weil height h, the needed lower bound is d h(α)≥c. Dobrowols
 
 * **Argument (see log).** Low-discrepancy masks on products of Frobenius-congruent pairs with a universally nonvanishing lowest order fail even on X−1. They cannot save a positive multiple of their length in coefficient cost.
 
+* **Argument (see log).** This obstruction persists for actual real monic reciprocal polynomials of every sufficiently large even degree d. They have one positive reciprocal pair off the unit circle, otherwise simple unit-circle roots, and integer coefficients at both ends through distance ⌊d^0.01⌋. At log measure (9/4+ε)(log log d/log d)³ they simultaneously meet every single cyclotomic evaluation bound and the stated numerical pair bounds, including prime-power gains. The proof uses separation, prime multiples, sampling with controlled logarithmic errors and sine interpolation. The middle coefficients are real and the resultants themselves need not be integers. This is a limitation of the numerical tests, not a Lehmer counterexample.
+
 ## Current direction
 Use the [Alpöge–Anonymous–Claude proofs](https://math.mit.edu/~drew/alpoge-anon-claude/) as a source of methods, especially auxiliary-polynomial elimination, uniform prime selection and local Hilbert-space estimates. Compare the [annotated rational abc argument](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/main/RATIONAL_ABC.md). The decision to target the unrestricted problem supersedes any previous suggestion to pursue special families.
 
@@ -28,10 +30,10 @@ Use the [Alpöge–Anonymous–Claude proofs](https://math.mit.edu/~drew/alpoge-
 I moved from quadratic tests to first discrepancies of logarithmic derivatives. A multiscale choice of exceptional roots and a contractive filter now give a Lean-checked subexponential count for *all* integer polynomials of fixed bounded Mahler measure. See log for the argument and [Dubickas–Konyagin](https://matwbn.icm.edu.pl/ksiazki/aa/aa86/aa8643.pdf) for the exponential benchmark. This improves a published counting bound. It does not imply a positive gap on its own.
 
 ## Counting exponent
-**Lean.** The new argument using the minimum quadratic loss on successive prefixes proves log count = D^(1/2+o(1)) for every fixed cap and even degree exactly D and measure exactly a fixed positive integer. The upper bound is exp(O_T(√(D log D))). This reaches the exponent barrier identified by [Dubickas (2024), p. 830](https://nyjm.albany.edu/j/2024/30-37p.pdf#page=3), who had 2/3 up to log factors for exact integral levels. The proof uses the parallelogram law, resultant with the derivative and weighted partitions. See the log.
+**Lean.** The new argument using the minimum quadratic loss on successive prefixes proves log count = D^(1/2+o(1)) both for degree at most D under every fixed cap ≥1 and for degree exactly D at every fixed positive integral measure. The upper bound is exp(O_T(√(D log D))). This reaches the exponent barrier identified by [Dubickas (2024), p. 830](https://nyjm.albany.edu/j/2024/30-37p.pdf#page=3), who had 2/3 up to log factors for exact integral levels. The proof uses the parallelogram law, resultant with the derivative and weighted partitions. See the log.
 
 ## Next
-Return to the individual minimum. Study the joint effect of single cyclotomic evaluations and Frobenius correlations through the Ramanujan sum transform. Also consider first discrepancies of integral series built from Frobenius ratios. A counting result alone is compatible with a single exceptional polynomial.
+The Ramanujan transform and the discrete obstruction in the log point away from magnitude tests alone. Seek an auxiliary using simultaneous congruences on the complete coefficient sequence or integrality of combinations of the powered resultants before taking logarithms. A counting result alone is compatible with a single exceptional polynomial.
 
 ## Branch / PR
 [Merged PR #616](https://github.com/tomato414941/truth-mines/pull/616) on `bounded-mahler-count`, with a [proof guide](https://github.com/tomato414941/truth-mines/blob/main/TruthMines/MahlerCount/README.md).
