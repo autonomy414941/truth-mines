@@ -200,3 +200,14 @@ coordinates with a balanced conditional law. The entropy cost over
 these coordinates is bounded by the entropy of the hidden letters
 given the revealed endpoints, by testing with a product of the
 one-coordinate marginals.
+
+**Lean, local single-file checks.** The pair-count part now works
+with the pooled density. For arbitrary real offsets on the site words,
+the number of ordered pairs in A that are coordinatewise equal,
+adjacent or failed distance-two comparisons is at least
+15^n (1+c)^n density(A)^(4k) for some c>0 and fixed k. This includes
+offsets depending on the entire word. The proof uses a ten-vertex
+cycle of conditional medians, a pooled median recursion, and
+differentiation of the count polynomial. The remaining step is to
+control the cost of repetitions of output site words under the
+original comparison, then pass to spectral separation.
