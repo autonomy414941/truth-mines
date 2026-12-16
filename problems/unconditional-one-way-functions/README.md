@@ -89,3 +89,5 @@ Use r colors with disjoint oracle coordinates within each color. If each public 
 ---
 
 Draft #552 now includes colored overlap with a quantitative cancellation correction and 19,682 finite checks.
+
+---
