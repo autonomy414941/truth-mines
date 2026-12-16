@@ -115,3 +115,5 @@ See [approximate balance in independent blocks](ApproximateBlockBalance.md) for 
 See [posterior statistics under product mixtures](ProductMixtures.md) for a structured extension beyond a single product table law.
 
 See [regular dependent tables](DependentTables.md) for a scope boundary on the product and product-mixture theorems.
+
+See [average balance via planting](PlantingPosterior.md) for scalar inference without a worst-table envelope.
