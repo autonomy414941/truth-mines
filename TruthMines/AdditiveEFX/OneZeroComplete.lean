@@ -148,12 +148,18 @@ private theorem exists_b2_alpha_prio_base
       let x : Fin 4 → Fin 3 → ℕ := fun i k => y i k + if k = 2 then c i else 0
       let s₀ : Fin 4 := π.symm 0
       (IsTypeCountAlloc (fun k : Fin 3 => if k = 0 then 1 else if k = 1 then M₁ else M₂) x) ∧
+      (∑ i : Fin 4, c i = M₂) ∧
       (y s₀ = fun k => if k = 0 then 1 else if k = 1 then d₀ else 0) ∧
       (∀ i : Fin 4, i ≠ s₀ → y i 0 = 0 ∧ y i 2 = 0) ∧
       (∀ i j : Fin 4, i ≠ s₀ → j ≠ s₀ → β j < β i → y j 1 ≤ y i 1) ∧
+      (∀ τ : Equiv.Perm (Fin 4),
+        (∑ i : Fin 4, typeVal (w i) (y (τ i)) * σ i) ≤ ∑ i : Fin 4, typeVal (w i) (y i) * σ i) ∧
       (∀ i j : Fin 4, typeVal (w i) (y j) * σ i - P j ≤ typeVal (w i) (y i) * σ i - P i) ∧
       (∀ i : Fin 4, P i ≤ typeVal (w i) (y i) * σ i) ∧
       (∀ j : Fin 4, ∃ j₀ : Fin 4, typeVal (w j₀) (y j) * σ j₀ ≤ P j) ∧
+      (∀ i : Fin 4, ∃ ys : List (Fin 4), ys.Nodup ∧ i ∉ ys ∧
+        (∀ u ∈ ys, ¬(∀ l : Fin 4, typeVal (w l) (y u) * σ l = 0)) ∧
+        sellerOptWalkCost (fun r l => typeVal (w r) (y l) * σ r) ys i ≤ P i) ∧
       (∀ i j : Fin 4, 1 ≤ c j → P j + ((c j - 1 : ℕ) : ℤ) * D ≤ P i + (c i : ℤ) * D) ∧
       (∀ i j : Fin 4, w i 1 < w i 2 → w j 2 ≤ w j 1 → 1 ≤ c j →
         P j + ((c j - 1 : ℕ) : ℤ) * D + 1 ≤ P i + (c i : ℤ) * D) ∧
@@ -161,6 +167,7 @@ private theorem exists_b2_alpha_prio_base
         ((w i 1 < w i 2 ∧ w j 1 < w j 2) ∨ (w i 2 ≤ w i 1 ∧ w j 2 ≤ w j 1)) →
         α j < α i → 1 ≤ c j →
         P j + ((c j - 1 : ℕ) : ℤ) * D + 1 ≤ P i + (c i : ℤ) * D) ∧
+      (∀ i j : Fin 4, 1 ≤ c j → typeVal (w i) (x j) - w i 2 ≤ typeVal (w i) (x i)) ∧
       ((∀ i j : Fin 4, ∀ k : Fin 3,
           (c j = 0 → 1 ≤ y j k → typeVal (w i) (y j) - w i k ≤ typeVal (w i) (x i)) ∧
           (1 ≤ c j → k ≠ 2 → 1 ≤ y j k →
@@ -172,7 +179,8 @@ private theorem exists_b2_alpha_prio_base
   intro D σ α β y₀
   rcases exists_seller_optimal_waterfill_alpha_prio (w := w) 0 1 (b := 2)
     (fun i => hpos i 0) (fun i => hpos i 2) y₀ M₂ with
-    ⟨π, P, c, _, hx_alloc, hv_max, hwal, hsurp, hres, _, hc_water, hc_prio, hc_alpha, _, hefx_mk⟩
+    ⟨π, P, c, hc_sum, hx_alloc, hv_max, hwal, hsurp, hres, hwalk_nz, hc_water, hc_prio, hc_alpha,
+      hnum_efx, hefx_mk⟩
   have hzero : ∀ i : Fin 4, i ≠ π.symm 0 → y₀ (π i) 0 = 0 ∧ y₀ (π i) 2 = 0 := by
     intro i hi
     have hπi : π i ≠ 0 := fun h => hi (π.injective (by simpa using h))
@@ -181,7 +189,8 @@ private theorem exists_b2_alpha_prio_base
     · constructor <;> simp [y₀, h1]
     · constructor <;> simp [y₀, h2]
     · constructor <;> simp [y₀, h3]
-  refine ⟨π, P, c, ?_, ?_, hzero, ?_, hwal, hsurp, hres, hc_water, hc_prio, hc_alpha, hefx_mk⟩
+  refine ⟨π, P, c, ?_, hc_sum, ?_, hzero, ?_, hv_max, hwal, hsurp, hres, hwalk_nz, hc_water,
+    hc_prio, hc_alpha, hnum_efx, hefx_mk⟩
   · intro k
     have hk := hx_alloc k
     change (∑ i : Fin 4, (y₀ (π i) k + if k = 2 then c i else 0)) = _ at hk
@@ -493,6 +502,327 @@ private theorem isTypeCountEFX0_of_froz3_eq3
           change ((d r₂ : ℤ) * w₃ 2 1 + (c₃ r₂ : ℤ) * w₃ 2 2) - w₃ 2 1 ≤
             (d 2 : ℤ) * w₃ 2 1 + (c₃ 2 : ℤ) * w₃ 2 2
           linarith
+    · have hc_pos : 1 ≤ c₃ r₂ := by simpa [hx_u] using hxk
+      exact hnum₃ r₁ r₂ hc_pos
+
+/-- Walrasian triangle-inequality lower bound on `sellerOptWalkCost`: any price vector `P`
+satisfying individual rationality (`P i ≤ v i i`) and Walrasian incentive compatibility
+(`v i j - P j ≤ v i i - P i`) is bounded above by `sellerOptWalkCost v xs i` for every walk `xs`. -/
+private lemma le_sellerOptWalkCost_of_walrasian {ι : Type*}
+    {v : ι → ι → ℤ} {P : ι → ℤ}
+    (hsurp : ∀ i : ι, P i ≤ v i i)
+    (hwal : ∀ i j : ι, v i j - P j ≤ v i i - P i) :
+    ∀ (xs : List ι) (i : ι), P i ≤ sellerOptWalkCost v xs i
+  | [], i => by simpa [sellerOptWalkCost] using hsurp i
+  | j :: rest, i => by
+      have ih := le_sellerOptWalkCost_of_walrasian hsurp hwal rest j
+      have hw := hwal i j
+      simp only [sellerOptWalkCost]
+      linarith
+
+/-- Price-floor specialization of `isTypeCountEFX0_of_b2_0ov`: whenever `D ≤ P s₀` (on `1 ≤ c s₀`)
+and `(y j 1 : ℤ) * D ≤ P j` for every `j ≠ s₀` with `1 ≤ c j` and `1 ≤ y j 1`, full
+`IsTypeCountEFX0` of a `0`-overlap `b = 2` water-filling allocation reduces solely to the `c j = 0`
+obligations `hk1_cj0_s0` and `hk1_cj0_other`. -/
+private lemma isTypeCountEFX0_of_b2_0ov_price_floor
+    {w : Fin 4 → Fin 3 → ℤ} (hpos : IsPosTypeProfile w)
+    {y : Fin 4 → Fin 3 → ℕ} {P : Fin 4 → ℤ} {c : Fin 4 → ℕ}
+    (s₀ : Fin 4)
+    (hys0 : y s₀ = fun k => if k = 0 then 1 else 0)
+    (hy_other : ∀ i : Fin 4, i ≠ s₀ → y i 0 = 0 ∧ y i 2 = 0)
+    (hsurp : ∀ i : Fin 4,
+      P i ≤ typeVal (w i) (y i) * (∏ l ∈ (Finset.univ : Finset (Fin 4)).erase i, w l 2))
+    (hefx_mk : (∀ i j : Fin 4, ∀ k : Fin 3,
+      (c j = 0 → 1 ≤ y j k → typeVal (w i) (y j) - w i k ≤
+        typeVal (w i) (fun r => y i r + if r = 2 then c i else 0)) ∧
+      (1 ≤ c j → k ≠ 2 → 1 ≤ y j k →
+        w i 2 ≤ w i k ∨
+        (typeVal (w i) (y j) - w i k) * (∏ l ∈ (Finset.univ : Finset (Fin 4)).erase i, w l 2) +
+          (∏ l : Fin 4, w l 2) ≤
+          P j + (typeVal (w i) (y i) * (∏ l ∈ (Finset.univ : Finset (Fin 4)).erase i, w l 2) - P i) ∨
+        typeVal (w i) (fun r => y j r + if r = 2 then c j else 0) - w i k ≤
+          typeVal (w i) (fun r => y i r + if r = 2 then c i else 0))) →
+      IsTypeCountEFX0 w (fun i k => y i k + if k = 2 then c i else 0))
+    (hPs0_floor : 1 ≤ c s₀ → (∃ i : Fin 4, w i 0 < w i 2) → (∏ l : Fin 4, w l 2) ≤ P s₀)
+    (hPj_floor : ∀ j : Fin 4, j ≠ s₀ → 1 ≤ c j → 1 ≤ y j 1 →
+      (y j 1 : ℤ) * (∏ l : Fin 4, w l 2) ≤ P j)
+    (hk1_cj0_s0 : ∀ j : Fin 4, j ≠ s₀ → c j = 0 → 1 ≤ y j 1 →
+      ((y j 1 - 1 : ℕ) : ℤ) * w s₀ 1 ≤ w s₀ 0 + (c s₀ : ℤ) * w s₀ 2)
+    (hk1_cj0_other : ∀ i j : Fin 4, i ≠ s₀ → j ≠ s₀ → c j = 0 → 1 ≤ y j 1 →
+      ((y j 1 - 1 : ℕ) : ℤ) * w i 1 ≤ (y i 1 : ℤ) * w i 1 + (c i : ℤ) * w i 2) :
+    IsTypeCountEFX0 w (fun i k => y i k + if k = 2 then c i else 0) := by
+  refine isTypeCountEFX0_of_b2_0ov hpos s₀ hys0 hy_other hsurp hefx_mk
+    (fun i hcs0 hwi => Or.inl (hPs0_floor hcs0 ⟨i, hwi⟩))
+    hk1_cj0_s0 hk1_cj0_other (fun i j hjs0 hcj hyj1 hwi => Or.inl ?_)
+  let D : ℤ := ∏ l : Fin 4, w l 2
+  let σ : Fin 4 → ℤ := fun a => ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase a, w l 2
+  have hσ_pos : 0 < σ i :=
+    Finset.prod_induction _ (0 < ·) (fun _ _ => mul_pos) zero_lt_one (fun l _ => hpos l 2)
+  have hσD : w i 2 * σ i = D :=
+    Finset.mul_prod_erase (Finset.univ : Finset (Fin 4)) (fun l => w l 2) (Finset.mem_univ i)
+  have hβ_lt : w i 1 * σ i < D := by
+    rw [← hσD]; exact mul_lt_mul_of_pos_right hwi hσ_pos
+  have hmul : ((y j 1 - 1 : ℕ) : ℤ) * (w i 1 * σ i) ≤ ((y j 1 - 1 : ℕ) : ℤ) * D :=
+    mul_le_mul_of_nonneg_left (le_of_lt hβ_lt) (Nat.cast_nonneg _)
+  have hcast : ((y j 1 - 1 : ℕ) : ℤ) * D + D = (y j 1 : ℤ) * D := by
+    have : ((y j 1 - 1 : ℕ) : ℤ) = (y j 1 : ℤ) - 1 := by omega
+    rw [this]; ring
+  have hPj := hPj_floor j hjs0 hcj hyj1
+  have hsi := hsurp i
+  change ((y j 1 - 1 : ℕ) : ℤ) * w i 1 * σ i + D ≤
+    P j + (typeVal (w i) (y i) * σ i - P i)
+  linarith
+
+/-- Symmetric `1 ↔ 2` good-type swap transfer for `(1, M₁, M₂)`: an `IsTypeCountEFX0` allocation
+of `(1, M₂, M₁)` under the `1 ↔ 2`-swapped profile `w' i k = w i (if k = 0 then 0 else if k = 1 then 2 else 1)`
+transfers immediately to an `IsTypeCountEFX0 w` allocation of `(1, M₁, M₂)`. -/
+private lemma exists_one_zero_of_swap12
+    {w : Fin 4 → Fin 3 → ℤ} {M₁ M₂ : ℕ}
+    (hsw : ∃ y : Fin 4 → Fin 3 → ℕ,
+      IsTypeCountAlloc (fun k : Fin 3 => if k = 0 then 1 else if k = 1 then M₂ else M₁) y ∧
+      IsTypeCountEFX0
+        (fun i k => w i (if k = 0 then 0 else if k = 1 then 2 else 1)) y) :
+    ∃ x : Fin 4 → Fin 3 → ℕ,
+      IsTypeCountAlloc (fun k : Fin 3 => if k = 0 then 1 else if k = 1 then M₁ else M₂) x ∧
+      IsTypeCountEFX0 w x := by
+  rcases hsw with ⟨y, hy_alloc, hy_efx⟩
+  let sw : Fin 3 → Fin 3 := fun k => if k = 0 then 0 else if k = 1 then 2 else 1
+  have hsw_inv : ∀ k : Fin 3, sw (sw k) = k := by intro k; fin_cases k <;> rfl
+  let x : Fin 4 → Fin 3 → ℕ := fun i k => y i (sw k)
+  have hval : ∀ i j : Fin 4,
+      typeVal (w i) (x j) = typeVal (fun k => w i (sw k)) (y j) := by
+    intro i j; rw [typeVal_fin3, typeVal_fin3]; dsimp [x, sw]; ring
+  refine ⟨x, ?_, ?_⟩
+  · intro k
+    have hk := hy_alloc (sw k)
+    fin_cases k <;> simpa [x, sw] using hk
+  · intro i j k hxk
+    rw [hval i j, hval i i]
+    have h : typeVal (fun r => w i (sw r)) (y j) - w i (sw (sw k)) ≤
+        typeVal (fun r => w i (sw r)) (y i) := hy_efx i j (sw k) hxk
+    rwa [hsw_inv k] at h
+
+/-- **Three-Agent Frozen `b = 2` Two-Slot (`d 2 = 0`) `EFX₀` Closure**:
+Given `s_fr : Fin 4` and `u : Fin 3 → Fin 4` covering `Fin 4 \ {s_fr}` in nonincreasing
+`β₃`-order with `d 2 = 0`, `d 1 ≤ d 0`, `d 0 + d 1 = M₁`, and `u 0, u 1 ∈ A`
+(`w (u 0) 2 ≤ w (u 0) 1`, `w (u 1) 2 ≤ w (u 1) 1`), `exists_froz3_b2_waterfill` yields an
+`IsTypeCountEFX0` allocation of `(1, M₁, M₂)` whenever `s_fr` does not envy `u` and, in case
+`c₃ 0 = 0`, neither `u 1` nor `u 2` envies `u 0`'s `(0, d 0, 0)` bundle. -/
+private theorem isTypeCountEFX0_of_froz3_two_slot
+    {w : Fin 4 → Fin 3 → ℤ} (hpos : IsPosTypeProfile w)
+    (M₁ M₂ : ℕ)
+    (s_fr : Fin 4) (u : Fin 3 → Fin 4)
+    (hu_inj : Function.Injective u)
+    (hu_ne : ∀ r : Fin 3, u r ≠ s_fr)
+    {d₀ d₁ : ℕ}
+    (hd_le : d₁ ≤ d₀)
+    (hd_sum : d₀ + d₁ = M₁)
+    (hu0_A : w (u 0) 2 < w (u 0) 1)
+    (hu1_A : w (u 1) 2 < w (u 1) 1)
+    (hβ_ord :
+      w (u 2) 1 * (∏ r ∈ (Finset.univ : Finset (Fin 3)).erase 2, w (u r) 2) ≤
+        w (u 1) 1 * (∏ r ∈ (Finset.univ : Finset (Fin 3)).erase 1, w (u r) 2) ∧
+      w (u 1) 1 * (∏ r ∈ (Finset.univ : Finset (Fin 3)).erase 1, w (u r) 2) ≤
+        w (u 0) 1 * (∏ r ∈ (Finset.univ : Finset (Fin 3)).erase 0, w (u r) 2))
+    (hsfr_and_c0 : ∀ (c₃ : Fin 3 → ℕ),
+      (∑ r : Fin 3, c₃ r = M₂) →
+      (∀ r₁ r₂ : Fin 3, 1 ≤ c₃ r₂ →
+        (let w₃ : Fin 3 → Fin 3 → ℤ := fun r k => w (u r) k
+         let D₃ : ℤ := ∏ r : Fin 3, w₃ r 2
+         let σ₃ : Fin 3 → ℤ := fun r => ∏ l ∈ (Finset.univ : Finset (Fin 3)).erase r, w₃ l 2
+         let β₃ : Fin 3 → ℤ := fun r => w₃ r 1 * σ₃ r
+         let P₃ : Fin 3 → ℤ := fun r =>
+           if r = 2 then 0
+           else if r = 1 then (d₁ : ℤ) * β₃ 1
+           else (d₁ : ℤ) * β₃ 1 + ((d₀ : ℤ) - (d₁ : ℤ)) * β₃ 0
+         P₃ r₂ + ((c₃ r₂ - 1 : ℕ) : ℤ) * D₃ ≤ P₃ r₁ + (c₃ r₁ : ℤ) * D₃)) →
+      (∀ r : Fin 3,
+        (1 ≤ (if r = 0 then d₀ else if r = 1 then d₁ else 0) →
+          (((if r = 0 then d₀ else if r = 1 then d₁ else 0) - 1 : ℕ) : ℤ) * w s_fr 1 +
+            (c₃ r : ℤ) * w s_fr 2 ≤ w s_fr 0) ∧
+        (1 ≤ c₃ r →
+          ((if r = 0 then d₀ else if r = 1 then d₁ else 0 : ℕ) : ℤ) * w s_fr 1 +
+            ((c₃ r - 1 : ℕ) : ℤ) * w s_fr 2 ≤ w s_fr 0)) ∧
+      (c₃ 0 = 0 → 1 ≤ d₀ →
+        ((d₀ - 1 : ℕ) : ℤ) * w (u 1) 1 ≤ (d₁ : ℤ) * w (u 1) 1 + (c₃ 1 : ℤ) * w (u 1) 2 ∧
+        ((d₀ - 1 : ℕ) : ℤ) * w (u 2) 1 ≤ (c₃ 2 : ℤ) * w (u 2) 2) ∧
+      (c₃ 1 = 0 → 1 ≤ d₁ →
+        ((d₁ - 1 : ℕ) : ℤ) * w (u 2) 1 ≤ (c₃ 2 : ℤ) * w (u 2) 2)) :
+    ∃ x : Fin 4 → Fin 3 → ℕ,
+      IsTypeCountAlloc (fun k : Fin 3 => if k = 0 then 1 else if k = 1 then M₁ else M₂) x ∧
+      IsTypeCountEFX0 w x := by
+  have hw_nn : IsNonnegTypeProfile w := fun i k => le_of_lt (hpos i k)
+  let d : Fin 3 → ℕ := fun r => if r = 0 then d₀ else if r = 1 then d₁ else 0
+  have hd_ord : d 2 ≤ d 1 ∧ d 1 ≤ d 0 := ⟨by simp [d], by simpa [d] using hd_le⟩
+  have hd_sum3 : d 0 + d 1 + d 2 = M₁ := by simpa [d] using hd_sum
+  rcases exists_froz3_b2_waterfill hpos M₁ M₂ s_fr u hu_inj hu_ne hd_ord hd_sum3 hβ_ord with
+    ⟨c₃, hc₃_sum, hc₃_water, _, _, hnum₃, x, hx_alloc, hx_sfr, hx_u⟩
+  let w₃ : Fin 3 → Fin 3 → ℤ := fun r k => w (u r) k
+  let D₃ : ℤ := ∏ r : Fin 3, w₃ r 2
+  let σ₃ : Fin 3 → ℤ := fun r => ∏ l ∈ (Finset.univ : Finset (Fin 3)).erase r, w₃ l 2
+  let β₃ : Fin 3 → ℤ := fun r => w₃ r 1 * σ₃ r
+  let P₃ : Fin 3 → ℤ := fun r =>
+    if r = 2 then (d 2 : ℤ) * β₃ 2
+    else if r = 1 then (d 2 : ℤ) * β₃ 2 + ((d 1 : ℤ) - (d 2 : ℤ)) * β₃ 1
+    else (d 2 : ℤ) * β₃ 2 + ((d 1 : ℤ) - (d 2 : ℤ)) * β₃ 1 + ((d 0 : ℤ) - (d 1 : ℤ)) * β₃ 0
+  have hD₃_pos : 0 < D₃ :=
+    Finset.prod_induction _ (0 < ·) (fun _ _ => mul_pos) zero_lt_one (fun r _ => hpos (u r) 2)
+  have hσ₃_pos : ∀ r : Fin 3, 0 < σ₃ r := fun r =>
+    Finset.prod_induction _ (0 < ·) (fun _ _ => mul_pos) zero_lt_one (fun l _ => hpos (u l) 2)
+  have hσ₃D : ∀ r : Fin 3, w₃ r 2 * σ₃ r = D₃ := fun r =>
+    Finset.mul_prod_erase (Finset.univ : Finset (Fin 3)) (fun l => w₃ l 2) (Finset.mem_univ r)
+  have hβ1_gt : D₃ < β₃ 1 := by
+    rw [← hσ₃D 1]; exact mul_lt_mul_of_pos_right hu1_A (hσ₃_pos 1)
+  have hβ0_gt : D₃ < β₃ 0 := by
+    rw [← hσ₃D 0]; exact mul_lt_mul_of_pos_right hu0_A (hσ₃_pos 0)
+  have hc₃_water' : ∀ r₁ r₂ : Fin 3, 1 ≤ c₃ r₂ →
+      (if r₂ = 2 then 0
+       else if r₂ = 1 then (d₁ : ℤ) * β₃ 1
+       else (d₁ : ℤ) * β₃ 1 + ((d₀ : ℤ) - (d₁ : ℤ)) * β₃ 0) +
+        ((c₃ r₂ - 1 : ℕ) : ℤ) * D₃ ≤
+      (if r₁ = 2 then 0
+       else if r₁ = 1 then (d₁ : ℤ) * β₃ 1
+       else (d₁ : ℤ) * β₃ 1 + ((d₀ : ℤ) - (d₁ : ℤ)) * β₃ 0) +
+        (c₃ r₁ : ℤ) * D₃ := by
+    intro r₁ r₂ hc₂
+    have hw_step := hc₃_water r₁ r₂ hc₂
+    have hPeq : ∀ r : Fin 3, P₃ r =
+        (if r = 2 then 0
+         else if r = 1 then (d₁ : ℤ) * β₃ 1
+         else (d₁ : ℤ) * β₃ 1 + ((d₀ : ℤ) - (d₁ : ℤ)) * β₃ 0) := by
+      intro r; fin_cases r <;> simp [P₃, d]
+    change P₃ r₂ + ((c₃ r₂ - 1 : ℕ) : ℤ) * D₃ ≤ P₃ r₁ + (c₃ r₁ : ℤ) * D₃ at hw_step
+    rwa [hPeq r₂, hPeq r₁] at hw_step
+  rcases hsfr_and_c0 c₃ hc₃_sum hc₃_water' with ⟨hsfr_env, hc0_env, hc1_env⟩
+  have hcov : ∀ i : Fin 4, i = s_fr ∨ ∃ r : Fin 3, u r = i := by
+    let imgU : Finset (Fin 4) := Finset.univ.image u
+    have himg_card : imgU.card = 3 := by
+      rw [Finset.card_image_of_injective _ hu_inj]; simp
+    have hs_not : s_fr ∉ imgU := by
+      intro hm; rcases Finset.mem_image.mp hm with ⟨r, _, hEq⟩; exact hu_ne r hEq
+    have huniv_eq : insert s_fr imgU = (Finset.univ : Finset (Fin 4)) := by
+      apply Finset.eq_univ_of_card
+      rw [Finset.card_insert_of_notMem hs_not, himg_card]; rfl
+    intro i
+    have hi : i ∈ insert s_fr imgU := huniv_eq.symm ▸ Finset.mem_univ i
+    rcases Finset.mem_insert.mp hi with rfl | him
+    · exact Or.inl rfl
+    · rcases Finset.mem_image.mp him with ⟨r, _, hEq⟩; exact Or.inr ⟨r, hEq⟩
+  have hval_sfr : ∀ i : Fin 4, typeVal (w i) (x s_fr) = w i 0 := by
+    intro i; rw [typeVal_fin3]; simp [hx_sfr]
+  have hval_u : ∀ i : Fin 4, ∀ r : Fin 3,
+      typeVal (w i) (x (u r)) = (d r : ℤ) * w i 1 + (c₃ r : ℤ) * w i 2 := by
+    intro i r; rw [typeVal_fin3]; simp [hx_u]
+  refine ⟨x, hx_alloc, ?_⟩
+  intro i j k hxk
+  rcases hcov i with rfl | ⟨r₁, rfl⟩ <;> rcases hcov j with rfl | ⟨r₂, rfl⟩
+  · fin_cases k
+    · rw [hval_sfr]; have : w j ⟨0, by decide⟩ = w j 0 := rfl; linarith [hpos j 0]
+    · exfalso; simp [hx_sfr] at hxk
+    · exfalso; simp [hx_sfr] at hxk
+  · rw [hval_sfr, hval_u]
+    fin_cases k
+    · exfalso; simp [hx_u] at hxk
+    · have hd_pos : 1 ≤ d r₂ := by simpa [hx_u] using hxk
+      have hcast : ((d r₂ - 1 : ℕ) : ℤ) = (d r₂ : ℤ) - 1 := by omega
+      have hle := (hsfr_env r₂).1 hd_pos
+      dsimp [d] at hcast hle ⊢
+      rw [hcast] at hle
+      have h1 : w i ⟨1, by decide⟩ = w i 1 := rfl
+      linarith
+    · have hc_pos : 1 ≤ c₃ r₂ := by simpa [hx_u] using hxk
+      have hcast : ((c₃ r₂ - 1 : ℕ) : ℤ) = (c₃ r₂ : ℤ) - 1 := by omega
+      have hle := (hsfr_env r₂).2 hc_pos
+      dsimp [d] at hle ⊢
+      rw [hcast] at hle
+      have h2 : w i ⟨2, by decide⟩ = w i 2 := rfl
+      linarith
+  · have hk0 : k = 0 := by by_contra hne; simp [hx_sfr, hne] at hxk
+    subst hk0
+    rw [hval_sfr]
+    linarith [typeVal_nonneg (hw_nn (u r₁)) (x (u r₁))]
+  · rw [hval_u, hval_u]
+    fin_cases k
+    · exfalso; simp [hx_u] at hxk
+    · have hd_pos : 1 ≤ d r₂ := by simpa [hx_u] using hxk
+      have hr₂_ne2 : r₂ ≠ 2 := by intro h; subst h; simp [d] at hd_pos
+      have hw1_eq : w (u r₁) ⟨1, by decide⟩ = w (u r₁) 1 := rfl
+      rw [hw1_eq]
+      have hr₁_cases : r₁ = 0 ∨ r₁ = 1 ∨ r₁ = 2 := by fin_cases r₁ <;> simp
+      by_cases hc0 : c₃ r₂ = 0
+      · rw [hc0]; simp only [Nat.cast_zero, zero_mul, add_zero]
+        have hr₂_cases : r₂ = 0 ∨ r₂ = 1 := by fin_cases r₂ <;> simp at hr₂_ne2 ⊢
+        rcases hr₂_cases with rfl | rfl
+        · have hd0_pos : 1 ≤ d₀ := by simpa [d] using hd_pos
+          have hcast : ((d₀ - 1 : ℕ) : ℤ) = (d₀ : ℤ) - 1 := by omega
+          rcases hr₁_cases with rfl | rfl | rfl
+          · dsimp [d]
+            linarith [hpos (u 0) 1, mul_nonneg (Nat.cast_nonneg (c₃ 0)) (le_of_lt (hpos (u 0) 2))]
+          · have hle := (hc0_env hc0 hd0_pos).1
+            rw [hcast] at hle; dsimp [d]; linarith
+          · have hle := (hc0_env hc0 hd0_pos).2
+            rw [hcast] at hle; dsimp [d]; linarith
+        · have hd1_pos : 1 ≤ d₁ := by simpa [d] using hd_pos
+          have hcast : ((d₁ - 1 : ℕ) : ℤ) = (d₁ : ℤ) - 1 := by omega
+          rcases hr₁_cases with rfl | rfl | rfl
+          · have hm : ((d₁ : ℤ) - 1) * w (u 0) 1 ≤ (d₀ : ℤ) * w (u 0) 1 :=
+              mul_le_mul_of_nonneg_right (by omega) (le_of_lt (hpos (u 0) 1))
+            have hnn : 0 ≤ (c₃ 0 : ℤ) * w (u 0) 2 :=
+              mul_nonneg (Nat.cast_nonneg _) (le_of_lt (hpos (u 0) 2))
+            dsimp [d]; linarith
+          · dsimp [d]
+            linarith [hpos (u 1) 1, mul_nonneg (Nat.cast_nonneg (c₃ 1)) (le_of_lt (hpos (u 1) 2))]
+          · have hle := hc1_env hc0 hd1_pos
+            rw [hcast] at hle; dsimp [d]; linarith
+      · have hc_pos : 1 ≤ c₃ r₂ := by omega
+        rcases hr₁_cases with rfl | rfl | rfl
+        · have hn := hnum₃ 0 r₂ hc_pos
+          dsimp [w₃] at hn; linarith [hu0_A]
+        · have hn := hnum₃ 1 r₂ hc_pos
+          dsimp [w₃] at hn; linarith [hu1_A]
+        · -- `u 2` vs `u r₂` when `1 ≤ c₃ r₂`:
+          by_cases hu2_A : w (u 2) 2 ≤ w (u 2) 1
+          · have hn := hnum₃ 2 r₂ hc_pos
+            dsimp [w₃] at hn; linarith
+          · push Not at hu2_A
+            have hβ2_lt : β₃ 2 < D₃ := by
+              rw [← hσ₃D 2]; exact mul_lt_mul_of_pos_right hu2_A (hσ₃_pos 2)
+            have hws := hc₃_water' 2 r₂ hc_pos
+            simp only [↓reduceIte, zero_add] at hws
+            have hr₂_cases : r₂ = 0 ∨ r₂ = 1 := by fin_cases r₂ <;> simp at hr₂_ne2 ⊢
+            have hP_ge : (d r₂ : ℤ) * D₃ ≤
+                (if r₂ = 2 then 0
+                 else if r₂ = 1 then (d₁ : ℤ) * β₃ 1
+                 else (d₁ : ℤ) * β₃ 1 + ((d₀ : ℤ) - (d₁ : ℤ)) * β₃ 0) := by
+              rcases hr₂_cases with rfl | rfl
+              · have h02 : (0 : Fin 3) ≠ 2 := by decide
+                have h01 : (0 : Fin 3) ≠ 1 := by decide
+                simp only [h02, h01, ↓reduceIte, d]
+                have hd10 : (0 : ℤ) ≤ (d₀ : ℤ) - (d₁ : ℤ) := by omega
+                nlinarith [hβ1_gt, hβ0_gt]
+              · have h12 : (1 : Fin 3) ≠ 2 := by decide
+                have h10 : (1 : Fin 3) ≠ 0 := by decide
+                simp only [h12, h10, ↓reduceIte, d]
+                nlinarith [hβ1_gt]
+            have hmul : (((d r₂ : ℤ) * w₃ 2 1 + (c₃ r₂ : ℤ) * w₃ 2 2) - w₃ 2 1) * σ₃ 2 ≤
+                ((d 2 : ℤ) * w₃ 2 1 + (c₃ 2 : ℤ) * w₃ 2 2) * σ₃ 2 := by
+              have hcast_c : ((c₃ r₂ - 1 : ℕ) : ℤ) * D₃ = (c₃ r₂ : ℤ) * D₃ - D₃ := by
+                have : ((c₃ r₂ - 1 : ℕ) : ℤ) = (c₃ r₂ : ℤ) - 1 := by omega
+                rw [this]; ring
+              have hdm1 : 0 ≤ (d r₂ : ℤ) - 1 := by omega
+              have hβ_le : ((d r₂ : ℤ) - 1) * β₃ 2 + D₃ ≤ (d r₂ : ℤ) * D₃ := by
+                nlinarith [hβ2_lt]
+              have hd2_0 : d 2 = 0 := rfl
+              rw [hd2_0]; simp only [Nat.cast_zero, zero_mul, zero_add]
+              calc (((d r₂ : ℤ) * w₃ 2 1 + (c₃ r₂ : ℤ) * w₃ 2 2) - w₃ 2 1) * σ₃ 2
+                  = ((d r₂ : ℤ) - 1) * β₃ 2 + (c₃ r₂ : ℤ) * (w₃ 2 2 * σ₃ 2) := by
+                    dsimp [β₃]; ring
+                _ = ((d r₂ : ℤ) - 1) * β₃ 2 + (c₃ r₂ : ℤ) * D₃ := by rw [hσ₃D 2]
+                _ ≤ (d r₂ : ℤ) * D₃ + ((c₃ r₂ - 1 : ℕ) : ℤ) * D₃ := by linarith [hcast_c, hβ_le]
+                _ ≤ (c₃ 2 : ℤ) * D₃ := by linarith [hP_ge, hws]
+                _ = ((c₃ 2 : ℤ) * w₃ 2 2) * σ₃ 2 := by rw [mul_assoc, hσ₃D 2]
+            have hres := le_of_mul_le_mul_right hmul (hσ₃_pos 2)
+            dsimp [w₃] at hres; exact hres
     · have hc_pos : 1 ≤ c₃ r₂ := by simpa [hx_u] using hxk
       exact hnum₃ r₁ r₂ hc_pos
 
