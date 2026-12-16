@@ -10,13 +10,18 @@ Show that every finite total Boolean matrix of real rank r admits a deterministi
 
 The December upper bound is O(r^(1/3) log⁷(2r)). A Boolean pairing in real rank r is simultaneously an integral bilinear form taking only the values zero and one. Try to exploit the high tensor powers and place-dependent subspace costs in [Euclidean and arithmetic tensor geometry](https://github.com/openai/math/blob/main/CONTENTS.md#family-385) to find a large pair of orthogonal difference spaces. The goal is to force small description cost on one margin or a large rank drop after conditioning.
 
+For XOR functions, [Zhang §4](https://arxiv.org/pdf/2611.03452#page=24) asks whether the O(4^d log s) parity decision tree bound for binary degree d and Fourier sparsity s improves to O(2^d log s) or better. The top alternating d-tensor has binary contraction ranks at most 2^(d−2) log₂ s. At independent symbolic anchors the available comparison loses a further 2^(d−2). Contract instead along one formal Frobenius orbit. This costs a factor under four by two finite-field rank comparisons, proved in the log. It remains to recover a low-codimension vanishing subspace from this restricted rank test.
+
 ## Ruled out
 
 * Argument. The binary rank bound alone cannot imply the conjecture. Binary inner product on m bits has binary rank m and needs order m deterministic bits by the real rank of its sign matrix. It is essential to exploit the bounded integral lift.
 
+* Argument. The address-of-an-address matrix in the log has rank at most L² and small interactive cost, yet even constant-advantage simultaneous messages need order L bits under the product law. Its complete bipartite tensor products also have rank at least binom(L,k)^k for k≤L.
+* Argument. A cubic in Plücker coordinates can vanish to order k at every binary k-plane by stacking a generic matrix with its square, so generic rank cannot be compared by a naive uniform multiplicity bound at binary planes.
+
 ## Next
 
-Study the tensor estimates of Song and Zhang alongside the arithmetic filtration on evaluations of low-degree polynomials. Test higher tensorization and normalization under independent row and column restrictions.
+Study the radical of the Moore contraction. Its first derivative frees one anchor. Higher Hasse derivatives introduce carry terms in the Schur complement. Test algebraic cancellation or a mixed orbit and free-anchor construction.
 
 ## Branch / PR
 
