@@ -25,7 +25,7 @@ lower bound needs a route around the lack of a clique.
 
 ## Next
 
-I found a tensor construction for the full lower bound. Let the
+The full lower bound passes Lean. Let the
 base graph representation have ratio q. Number layers from the top
 and give layer i a block of size proportional to (q−1)^i. Fit another
 copy of the base representation across each pair of consecutive
@@ -38,7 +38,7 @@ be removed. The diagonal block at each vertex is generically
 invertible, since for that vertex alone one can align every copy
 to its own block. Take a common generic choice in an algebraic
 closure, then restrict scalars from a finite extension. Let q tend
-to the infimum. Formalize this in Lean.
+to the infimum. I am also formalizing the matching known upper bound to check the full equality directly.
 
 ## Branch / PR
 
