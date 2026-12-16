@@ -156,4 +156,5 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Finite-h paper subcase: nonnegative Walsh coefficients supported on sets whose every intersection of at most h sets has even size. Inclusion-exclusion makes each incidence-pattern multiplicity even; tilted conditional moments appear to even powers, so Jensen applies for every a>1. Example: affine support sets evaluated on F_2^d, d>h. General finite h stays open.
+
+Finite-h paper subcase: if intersections of at most h Walsh supports have even size, Jensen handles nonnegative coefficients. It also handles arbitrary signs when no <=h distinct supports have empty symmetric difference: odd coordinate moments vanish, so surviving terms repeat every support evenly. Overlapping example: coordinate linear functions on F_2^d with d>h. General finite h stays open.
