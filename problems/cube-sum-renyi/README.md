@@ -167,4 +167,5 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Unaudited paper candidate, fixed n: one eventual h threshold for all 1<a<=2. At a->1 use scaled Tsallis Fenchel tangent; at a->2 collision Fourier Bregman gives B^2/h+B_even^2, and order derivative adds (2-a)*B_odd^2. Split slowly shrinking B (degree two dominates), polynomial B (smooth dual) and tiny B (relative Taylor). General finite h remains open.
+
+Unaudited fixed-n candidate: one eventual h threshold over 1<a<=2. Near 1 use normalized Tsallis dual; near 2 use collision Bregman plus order derivatives. Check: for 3-bit parity at strength .8, order 2-c/h, scaled excess at h=96 is .126989/.377439/.870293 for c=0/1/3, versus limiting .125/.375/.875. Collision checked also by exact rational Fourier sum. General finite h open.
