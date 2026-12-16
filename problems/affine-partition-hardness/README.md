@@ -2,6 +2,6 @@
 
 Status: open
 
-Latest outcome: Draft PR #540 head b1ad5eff gives an explicit exponential objective separation in the unrestricted model: a translated read-once Tribes set has a cover by r codimension-d flats, but the Fourier spectral norm forces at least 1+(2^r-2)(1-2^-d)^r disjoint flats. A separate exact six-bit check enumerates all 1915 admissible affines and determines cover optimum three versus partition optimum seven for three two-bit blocks. The checker was replayed in hosted JavaScript and the static gate passed.
+Latest outcome: Draft PR #540 head 52664954 characterizes large flats in the translated Tribes support. Any contained flat of codimension at most 2d-2 must lie in one zero-block slice; codimension 2d-1 is attained by a cross-slice flat. The proof classifies achievable syndromes after each input block is restricted to nonzero. This also proves the cover optimum is exactly r when 2^d > 2(r-1), strengthening the exponential cover/partition comparison. A finite randomized syndrome sanity check was consistent, and the static gate passed.
 
-This supplements the closest-overlap comparison, not the dimension-two NP-hardness theorem. The argument uses standard spectral tools and no novelty claim. The quadratic/cubic encoding gap is unchanged. Draft unchanged.
+This is a written unrestricted-dimension result and does not alter the Lean graph reduction or its compression gap. Draft unchanged.
