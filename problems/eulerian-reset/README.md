@@ -12,12 +12,16 @@ Find an explicit description of the binary series and a shortest-word proof that
 
 ## Ruled out
 
-None yet.
+- **Computation.** The unrestricted-alphabet upper conjecture fails. Independently checked the [existing seven-state five-letter example](https://github.com/elder-plinius/v3r1t4s/pull/1124) by subset breadth-first search, total incoming degree counts and graph reachability. It has reset threshold 24 rather than the conjectured upper bound 23. This leaves the binary question untouched.
+
+## Construction
+
+Enumeration with complementary missing targets and one duplicated state per letter at n=5,7,9 recovered the extremal examples. Use reverse breadth-first search to identify a path of reachable two-point fibers and close it to a circle. In the new labeling, a maps x to 1−x mod n except 0 goes to 0. Letter b maps x to −1−x mod n except −1 goes to 1. Forward subset breadth-first search gives the predicted threshold through n=19 odd. This appears to reconstruct the unpublished series. Need no identification with it for a lower-bound theorem.
 
 ## Next
 
-Reconstruct the small extremal binary examples, infer the series and analyze its inverse subset dynamics. With both letters of defect one the missing and doubled points are interchanged between letters by the Eulerian condition.
+Prove the exact threshold for this explicit family. Inverse intervals reverse order, with endpoints sent to 2−x (letter a) or −x (letter b), except gap 1 goes to 0 for both letters. A length change therefore leaves a boundary at zero. Between length changes the motion is parameterized by k, the signed length of the alternating product of the two reflections, changing by one per letter. At either extreme of the allowable k-range a boundary reaches gap 1 and length changes by one. The resulting sign is determined by the old length parity. Thus every change after the first puts the other endpoint at a positive even residue, unless the interval has emptied or filled. Charge the first passage of each interval size.
 
 ## Branch / PR
 
-No submission. First turn.
+Local branch `binary-eulerian`. First turn.
