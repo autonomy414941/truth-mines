@@ -180,4 +180,5 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Finite h=4 single-Walsh parity: a=3/2 proved for arbitrary degree and strength. Cubic certificate also handles every 1<a<=2 for sufficiently high odd Walsh degree by uniform moment-ratio bounds; low odd degrees need continuous-order certification. Even degree is tangent Jensen; scalar known. Mixed Walsh inputs and general finite h open.
+
+Finite h=4 single-Walsh, degree >=2: all 1<a<=2 and strengths. Cubic lower certificate verified by outward BigInt intervals, 4096 order cells and odd degrees 3..31 (min margin >.1701); higher odd degrees by analytic moment ratios, even by Jensen. No Lean or independent review yet; degree 1 and mixed Walsh not claimed here.
