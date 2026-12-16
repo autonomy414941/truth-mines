@@ -926,47 +926,41 @@ noncomputable def polarAdjointMIBP (R : Spacetime4 → MetricTensor4) : ℝ :=
     (∫ s in (-1 : ℝ)..1, wb s * pr s) + (wbd 1 * pr 1 - wbd (-1) * pr (-1))
   -- ℓ = 0 projections (P₀(u) = 1)
   let m0 :=
-    pairTerm (fun s => (2 * s ^ 2 + 1) * (18 * s ^ 4 - 13 * s ^ 2 + 5) / 16) (fun _ => 0)
+    pairTerm (fun s => -(3 * s ^ 2 - 5) / 16) (fun _ => 0)
       (fun s => ∫ u in (-1 : ℝ)..1, r00 s u) +
-    pairTerm (fun s => s * (24 * s ^ 6 + 15 * s ^ 4 - 12 * s ^ 2 + 7) / 8) (fun _ => 0)
+    pairTerm (fun s => s * (3 * s ^ 4 - 8 * s ^ 2 + 11) / 8) (fun _ => 0)
       (fun s => ∫ u in (-1 : ℝ)..1, r01 s u) +
-    pairTerm (fun s => (48 * s ^ 6 - 12 * s ^ 4 - 3 * s ^ 2 + 5) / 16) (fun _ => 0)
+    pairTerm (fun s => -(3 * s ^ 2 - 13) / 16) (fun _ => 0)
       (fun s => ∫ u in (-1 : ℝ)..1, r11 s u) +
     pairTerm (fun s => 3 * (4 * s ^ 4 - 3 * s ^ 2 + 1) / 16) (fun _ => 0)
       (fun s => ∫ u in (-1 : ℝ)..1, rSphTr s u)
   -- ℓ = 2 projections (P₂(u), TF₂(u) = -(3/2)(1 - u²))
   let m2 :=
-    pairTerm (fun s => 5 * (93 * s ^ 4 + 17 * s ^ 2 - 8) / 84)
-      (fun s => -5 * s * (12 * s ^ 6 + 15 * s ^ 4 + 2 * s ^ 2 + 3) / 112)
+    pairTerm (fun s => -5 * (3 * s ^ 2 - 1) * (5 * s ^ 2 + 4) / 84) (fun _ => 0)
       (fun s => ∫ u in (-1 : ℝ)..1, r00 s u * legendreP2 u) +
-    pairTerm (fun s => 25 * s * (5 * s ^ 2 - 1) / 7)
-      (fun s => -5 * s ^ 2 * (3 * s ^ 4 + 22 * s ^ 2 - 9) / 28)
+    pairTerm (fun s => -5 * s * (5 * s ^ 2 - 1) / 7) (fun _ => 0)
       (fun s => ∫ u in (-1 : ℝ)..1, r01 s u * legendreP2 u) +
-    pairTerm (fun s => 5 * (279 * s ^ 4 + 8 * s ^ 2 + 5) / 168)
-      (fun s => -5 * s * (21 * s ^ 4 + 34 * s ^ 2 - 23) / 112)
+    pairTerm (fun s => -5 * (45 * s ^ 4 + 16 * s ^ 2 - 17) / 168) (fun _ => 0)
       (fun s => ∫ u in (-1 : ℝ)..1, r11 s u * legendreP2 u) +
-    pairTerm (fun s => -5 * (441 * s ^ 4 - 282 * s ^ 2 + 29) / 336)
-      (fun s => 5 * s * (63 * s ^ 4 - 54 * s ^ 2 + 7) / 336)
+    pairTerm (fun s => 5 * (99 * s ^ 4 - 78 * s ^ 2 - 17) / 336)
+      (fun s => 5 * s / 21)
       (fun s => ∫ u in (-1 : ℝ)..1, rSphTr s u * legendreP2 u) +
-    pairTerm (fun s => -5 * s ^ 2 * (27 * s ^ 2 - 13) / 168)
-      (fun s => 5 * s / 42)
+    pairTerm (fun s => 5 * (9 * s ^ 4 - s ^ 2 + 6) / 168)
+      (fun s => -5 * s / 42)
       (fun s => ∫ u in (-1 : ℝ)..1, (-3 / 2 : ℝ) * rSphTFBase s u)
   -- ℓ = 4 projections (P₄(u), TF₄(u) = -(15/4)(7 u² - 1)(1 - u²))
   let m4 :=
-    pairTerm (fun s => -(1700 * s ^ 4 - 579 * s ^ 2 - 17) / 560)
-      (fun s => s * (180 * s ^ 6 + 190 * s ^ 4 + 9 * s ^ 2 - 11) / 1120)
+    pairTerm (fun s => (10 * s ^ 4 + 63 * s ^ 2 - 89) / 560) (fun _ => 0)
       (fun s => ∫ u in (-1 : ℝ)..1, r00 s u * legendreP4 u) +
-    pairTerm (fun s => -s * (445 * s ^ 2 - 138) / 70)
-      (fun s => s ^ 2 * (45 * s ^ 4 + 400 * s ^ 2 - 261) / 280)
+    pairTerm (fun s => s * (5 * s ^ 2 + 6) / 70) (fun _ => 0)
       (fun s => ∫ u in (-1 : ℝ)..1, r01 s u * legendreP4 u) +
-    pairTerm (fun s => -(575 * s ^ 4 + 195 * s ^ 2 - 61) / 280)
-      (fun s => s * (490 * s ^ 4 + 419 * s ^ 2 - 541) / 1120)
+    pairTerm (fun s => -(80 * s ^ 4 - 75 * s ^ 2 - 24) / 280) (fun _ => 0)
       (fun s => ∫ u in (-1 : ℝ)..1, r11 s u * legendreP4 u) +
-    pairTerm (fun s => (1155 * s ^ 4 - 852 * s ^ 2 + 62) / 560)
-      (fun s => -s * (490 * s ^ 4 - 501 * s ^ 2 + 77) / 1120)
+    pairTerm (fun s => -3 * (65 * s ^ 4 - 72 * s ^ 2 + 8) / 560)
+      (fun s => -33 * s / 560)
       (fun s => ∫ u in (-1 : ℝ)..1, rSphTr s u * legendreP4 u) +
-    pairTerm (fun s => s ^ 2 * (30 * s ^ 2 - 37) / 560)
-      (fun s => -11 * s / 1680)
+    pairTerm (fun s => (60 * s ^ 4 - 51 * s ^ 2 - 2) / 560)
+      (fun s => 11 * s / 1680)
       (fun s => ∫ u in (-1 : ℝ)..1, (-15 / 4 : ℝ) * (7 * u ^ 2 - 1) * rSphTFBase s u)
   m0 + m2 + m4
 

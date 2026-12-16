@@ -769,7 +769,7 @@ def singlePairD2 (a b : Fin 4) (J : ScalarJet2) (μ ν α β : Fin 4) : ℝ :=
   if a = b then (if μ = a ∧ ν = a then hij else 0)
   else (if (μ = a ∧ ν = b) ∨ (μ = b ∧ ν = a) then hij else 0)
 
-private theorem decompose_H (H : Fin 4 → Fin 4 → ℝ) (D1 : Fin 4 → Fin 4 → Fin 4 → ℝ)
+theorem decompose_H (H : Fin 4 → Fin 4 → ℝ) (D1 : Fin 4 → Fin 4 → Fin 4 → ℝ)
     (D2 : Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ)
     (hsym : ∀ μ ν, H μ ν = H ν μ) (μ ν : Fin 4) :
     H μ ν =
@@ -787,7 +787,7 @@ private theorem decompose_H (H : Fin 4 → Fin 4 → ℝ) (D1 : Fin 4 → Fin 4 
     simp [singlePairH, extractScalarJet2] <;>
     exact hsym _ _
 
-private theorem decompose_D1 (H : Fin 4 → Fin 4 → ℝ) (D1 : Fin 4 → Fin 4 → Fin 4 → ℝ)
+theorem decompose_D1 (H : Fin 4 → Fin 4 → ℝ) (D1 : Fin 4 → Fin 4 → Fin 4 → ℝ)
     (D2 : Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ)
     (hsym : ∀ μ ν α, D1 μ ν α = D1 ν μ α) (μ ν α : Fin 4) :
     D1 μ ν α =
@@ -805,7 +805,7 @@ private theorem decompose_D1 (H : Fin 4 → Fin 4 → ℝ) (D1 : Fin 4 → Fin 4
     simp [singlePairD1, extractScalarJet2] <;>
     exact hsym _ _ _
 
-private theorem decompose_D2 (H : Fin 4 → Fin 4 → ℝ) (D1 : Fin 4 → Fin 4 → Fin 4 → ℝ)
+theorem decompose_D2 (H : Fin 4 → Fin 4 → ℝ) (D1 : Fin 4 → Fin 4 → Fin 4 → ℝ)
     (D2 : Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ)
     (hsym : ∀ μ ν α β, D2 μ ν α β = D2 ν μ α β)
     (hcomm : ∀ μ ν α β, D2 μ ν α β = D2 μ ν β α) (μ ν α β : Fin 4) :
@@ -824,13 +824,13 @@ private theorem decompose_D2 (H : Fin 4 → Fin 4 → ℝ) (D1 : Fin 4 → Fin 4
     simp [singlePairD2, extractScalarJet2] <;>
     first | exact hsym _ _ _ _ | exact hcomm _ _ _ _ | (rw [hsym]; exact hcomm _ _ _ _)
 
-private theorem bilJet_add (M₁ M₂ : Fin 4 → Fin 4 → ℝ) (v w : Spacetime4) :
+theorem bilJet_add (M₁ M₂ : Fin 4 → Fin 4 → ℝ) (v w : Spacetime4) :
     bilJet (fun μ ν => M₁ μ ν + M₂ μ ν) v w = bilJet M₁ v w + bilJet M₂ v w := by
   unfold bilJet
   simp only [Fin.sum_univ_four]
   ring
 
-private theorem linRicJet_add (D2₁ D2₂ : Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ) :
+theorem linRicJet_add (D2₁ D2₂ : Fin 4 → Fin 4 → Fin 4 → Fin 4 → ℝ) :
     linRicJet (fun μ ν σ τ => D2₁ μ ν σ τ + D2₂ μ ν σ τ) =
       fun α β => linRicJet D2₁ α β + linRicJet D2₂ α β := by
   funext α β
@@ -1653,7 +1653,7 @@ theorem jetRem23_eq_zero (s y1 y2 u : ℝ)
 
 /-! ## Part 3: Domain-Intrinsic `ConeJet1` Pullbacks, `(u, φ)`-Divergence Integration, and 4D `Λ_IBP` Annihilation -/
 
-private theorem eqOn_Icc_of_eqOn_Ioo {f g : ℝ → ℝ} {a b : ℝ} (hab : a < b)
+theorem eqOn_Icc_of_eqOn_Ioo {f g : ℝ → ℝ} {a b : ℝ} (hab : a < b)
     (hf : ContinuousOn f (Set.Icc a b)) (hg : ContinuousOn g (Set.Icc a b))
     (heq : Set.EqOn f g (Set.Ioo a b)) :
     Set.EqOn f g (Set.Icc a b) := by
@@ -1670,7 +1670,7 @@ private theorem eqOn_Icc_of_eqOn_Ioo {f g : ℝ → ℝ} {a b : ℝ} (hab : a < 
     eventually_nhdsWithin_of_forall fun y hy => heq hy
   exact tendsto_nhds_unique (h1.congr' hfeq) h2
 
-private theorem swap_intervalIntegral_of_continuousOn {f : ℝ → ℝ → ℝ} {a b c d : ℝ}
+theorem swap_intervalIntegral_of_continuousOn {f : ℝ → ℝ → ℝ} {a b c d : ℝ}
     (hab : a ≤ b) (hcd : c ≤ d)
     (hf : ContinuousOn (fun p : ℝ × ℝ => f p.1 p.2) (Set.Icc a b ×ˢ Set.Icc c d)) :
     (∫ x in a..b, ∫ y in c..d, f x y) = ∫ y in c..d, ∫ x in a..b, f x y := by
@@ -1681,29 +1681,29 @@ private theorem swap_intervalIntegral_of_continuousOn {f : ℝ → ℝ → ℝ} 
     (hf.integrableOn_compact (isCompact_Icc.prod isCompact_Icc)).mono_set hu
   exact intervalIntegral_intervalIntegral_swap hint
 
-private theorem intervalIntegrable_of_continuousOn_Icc {f : ℝ → ℝ} {a b : ℝ}
+theorem intervalIntegrable_of_continuousOn_Icc {f : ℝ → ℝ} {a b : ℝ}
     (hab : a ≤ b) (hf : ContinuousOn f (Set.Icc a b)) :
     IntervalIntegrable f volume a b := by
   refine (hf.mono ?_).intervalIntegrable
   rw [Set.uIcc_of_le hab]
 
-private theorem continuousOn_div_real {X : Type*} [TopologicalSpace X]
+theorem continuousOn_div_real {X : Type*} [TopologicalSpace X]
     {S : Set X} {f g : X → ℝ}
     (hf : ContinuousOn f S) (hg : ContinuousOn g S) (h0 : ∀ x ∈ S, g x ≠ 0) :
     ContinuousOn (fun x => f x / g x) S :=
   hf.div hg h0
 
-private theorem continuousOn_fst_slice {f : ℝ × ℝ → ℝ} {S T : Set ℝ} {y : ℝ}
+theorem continuousOn_fst_slice {f : ℝ × ℝ → ℝ} {S T : Set ℝ} {y : ℝ}
     (hy : y ∈ T) (hf : ContinuousOn f (S ×ˢ T)) :
     ContinuousOn (fun x => f (x, y)) S :=
   hf.comp (continuous_id.prodMk continuous_const).continuousOn fun _ hx => ⟨hx, hy⟩
 
-private theorem continuousOn_snd_slice {f : ℝ × ℝ → ℝ} {S T : Set ℝ} {x : ℝ}
+theorem continuousOn_snd_slice {f : ℝ × ℝ → ℝ} {S T : Set ℝ} {x : ℝ}
     (hx : x ∈ S) (hf : ContinuousOn f (S ×ˢ T)) :
     ContinuousOn (fun y => f (x, y)) T :=
   hf.comp (continuous_const.prodMk continuous_id).continuousOn fun _ hy => ⟨hx, hy⟩
 
-private theorem continuousOn_parametric_intervalIntegral {X : Type*} [TopologicalSpace X]
+theorem continuousOn_parametric_intervalIntegral {X : Type*} [TopologicalSpace X]
     {S : Set X} {f : X → ℝ → ℝ} {c d : ℝ} (hcd : c ≤ d)
     (hf : ContinuousOn (fun p : X × ℝ => f p.1 p.2) (S ×ˢ Set.Icc c d)) :
     ContinuousOn (fun x => ∫ y in c..d, f x y) S := by
@@ -1723,7 +1723,7 @@ private theorem continuousOn_parametric_intervalIntegral {X : Type*} [Topologica
   dsimp [g]
   rw [Set.projIcc_of_mem hcd hy]
 
-private theorem tendsto_endpoints_sub_of_continuousOn {G : ℝ → ℝ}
+theorem tendsto_endpoints_sub_of_continuousOn {G : ℝ → ℝ}
     (hG : ContinuousOn G (Set.Icc (-1 : ℝ) 1)) :
     Tendsto (fun δ : ℝ => G (1 - δ) - G (-1 + δ))
       (nhdsWithin 0 (Set.Ioi 0))
@@ -1756,7 +1756,7 @@ private theorem tendsto_endpoints_sub_of_continuousOn {G : ℝ → ℝ}
     ((hG (-1) ⟨le_rfl, by norm_num⟩).tendsto).comp ht2
   exact hp1.sub hp2
 
-private theorem tendsto_subintervalIntegral_of_continuousOn {f : ℝ → ℝ}
+theorem tendsto_subintervalIntegral_of_continuousOn {f : ℝ → ℝ}
     (hf : ContinuousOn f (Set.Icc (-1 : ℝ) 1)) :
     Tendsto (fun δ : ℝ => ∫ u in (-1 + δ)..(1 - δ), f u)
       (nhdsWithin 0 (Set.Ioi 0))
@@ -1791,23 +1791,23 @@ private theorem tendsto_subintervalIntegral_of_continuousOn {f : ℝ → ℝ}
 
 /-! ### Cube Continuity (`[-1, 1] × [-1, 1] × [0, 2π]`) and Spherical Averaging -/
 
-private def ContOnCube (F : ℝ → ℝ → ℝ → ℝ) : Prop :=
+def ContOnCube (F : ℝ → ℝ → ℝ → ℝ) : Prop :=
   ContinuousOn (fun p : (ℝ × ℝ) × ℝ => F p.1.1 p.1.2 p.2)
     ((Set.Icc (-1 : ℝ) 1 ×ˢ Set.Icc (-1 : ℝ) 1) ×ˢ Set.Icc 0 (2 * Real.pi))
 
-private def sphereAvg (F : ℝ → ℝ → ℝ → ℝ) (s : ℝ) : ℝ :=
+def sphereAvg (F : ℝ → ℝ → ℝ → ℝ) (s : ℝ) : ℝ :=
   ∫ u in (-1 : ℝ)..1, azimuthalAvg (fun φ => F s u φ)
 
-private theorem ContOnCube.const (c : ℝ) : ContOnCube (fun _ _ _ => c) :=
+theorem ContOnCube.const (c : ℝ) : ContOnCube (fun _ _ _ => c) :=
   continuousOn_const
 
-private theorem ContOnCube.s : ContOnCube (fun s _ _ => s) :=
+theorem ContOnCube.s : ContOnCube (fun s _ _ => s) :=
   (continuous_fst.comp continuous_fst).continuousOn
 
-private theorem ContOnCube.u : ContOnCube (fun _ u _ => u) :=
+theorem ContOnCube.u : ContOnCube (fun _ u _ => u) :=
   (continuous_snd.comp continuous_fst).continuousOn
 
-private theorem ContOnCube.embed {K : Spacetime4 → ℝ}
+theorem ContOnCube.embed {K : Spacetime4 → ℝ}
     (hK : ContinuousOn K SelfSimilarDoubleCone) :
     ContOnCube (fun s u φ => K (unitRadiusEmbed s u φ)) := by
   have hemb : Continuous (fun p : (ℝ × ℝ) × ℝ => unitRadiusEmbed p.1.1 p.1.2 p.2) :=
@@ -1818,37 +1818,37 @@ private theorem ContOnCube.embed {K : Spacetime4 → ℝ}
   intro p hp
   exact unitRadiusEmbed_mem_selfSimilarDoubleCone hp.1.1 hp.1.2 p.2
 
-private theorem ContOnCube.y1 : ContOnCube (fun s u φ => unitRadiusEmbed s u φ 1) :=
+theorem ContOnCube.y1 : ContOnCube (fun s u φ => unitRadiusEmbed s u φ 1) :=
   ContOnCube.embed (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 4 => ℝ) 1).continuous.continuousOn
 
-private theorem ContOnCube.y2 : ContOnCube (fun s u φ => unitRadiusEmbed s u φ 2) :=
+theorem ContOnCube.y2 : ContOnCube (fun s u φ => unitRadiusEmbed s u φ 2) :=
   ContOnCube.embed (ContinuousLinearMap.proj (R := ℝ) (φ := fun _ : Fin 4 => ℝ) 2).continuous.continuousOn
 
-private theorem ContOnCube.add {F G : ℝ → ℝ → ℝ → ℝ}
+theorem ContOnCube.add {F G : ℝ → ℝ → ℝ → ℝ}
     (hF : ContOnCube F) (hG : ContOnCube G) :
     ContOnCube (fun s u φ => F s u φ + G s u φ) :=
   ContinuousOn.add hF hG
 
-private theorem ContOnCube.sub {F G : ℝ → ℝ → ℝ → ℝ}
+theorem ContOnCube.sub {F G : ℝ → ℝ → ℝ → ℝ}
     (hF : ContOnCube F) (hG : ContOnCube G) :
     ContOnCube (fun s u φ => F s u φ - G s u φ) :=
   ContinuousOn.sub hF hG
 
-private theorem ContOnCube.neg {F : ℝ → ℝ → ℝ → ℝ} (hF : ContOnCube F) :
+theorem ContOnCube.neg {F : ℝ → ℝ → ℝ → ℝ} (hF : ContOnCube F) :
     ContOnCube (fun s u φ => -F s u φ) :=
   ContinuousOn.neg hF
 
-private theorem ContOnCube.mul {F G : ℝ → ℝ → ℝ → ℝ}
+theorem ContOnCube.mul {F G : ℝ → ℝ → ℝ → ℝ}
     (hF : ContOnCube F) (hG : ContOnCube G) :
     ContOnCube (fun s u φ => F s u φ * G s u φ) :=
   ContinuousOn.mul hF hG
 
-private theorem ContOnCube.pow {F : ℝ → ℝ → ℝ → ℝ}
+theorem ContOnCube.pow {F : ℝ → ℝ → ℝ → ℝ}
     (hF : ContOnCube F) (n : ℕ) :
     ContOnCube (fun s u φ => F s u φ ^ n) :=
   ContinuousOn.pow hF n
 
-private theorem ContOnCube.continuousOn_azimuthalAvg {F : ℝ → ℝ → ℝ → ℝ}
+theorem ContOnCube.continuousOn_azimuthalAvg {F : ℝ → ℝ → ℝ → ℝ}
     (hF : ContOnCube F) :
     ContinuousOn (fun p : ℝ × ℝ => azimuthalAvg (fun φ => F p.1 p.2 φ))
       (Set.Icc (-1 : ℝ) 1 ×ˢ Set.Icc (-1 : ℝ) 1) := by
@@ -1856,12 +1856,12 @@ private theorem ContOnCube.continuousOn_azimuthalAvg {F : ℝ → ℝ → ℝ �
   exact continuousOn_const.mul
     (continuousOn_parametric_intervalIntegral (by positivity) hF)
 
-private theorem ContOnCube.continuousOn_sphereAvg {F : ℝ → ℝ → ℝ → ℝ}
+theorem ContOnCube.continuousOn_sphereAvg {F : ℝ → ℝ → ℝ → ℝ}
     (hF : ContOnCube F) :
     ContinuousOn (sphereAvg F) (Set.Icc (-1 : ℝ) 1) :=
   continuousOn_parametric_intervalIntegral (by norm_num) hF.continuousOn_azimuthalAvg
 
-private theorem ContOnCube.continuousOn_u_phi {F : ℝ → ℝ → ℝ → ℝ}
+theorem ContOnCube.continuousOn_u_phi {F : ℝ → ℝ → ℝ → ℝ}
     (hF : ContOnCube F) {s : ℝ} (hs : s ∈ Set.Icc (-1 : ℝ) 1) :
     ContinuousOn (fun q : ℝ × ℝ => F s q.1 q.2)
       (Set.Icc (-1 : ℝ) 1 ×ˢ Set.Icc 0 (2 * Real.pi)) := by
@@ -1869,7 +1869,7 @@ private theorem ContOnCube.continuousOn_u_phi {F : ℝ → ℝ → ℝ → ℝ}
     (continuous_const.prodMk continuous_fst).prodMk continuous_snd
   exact hF.comp hm.continuousOn fun q hq => ⟨⟨hs, hq.1⟩, hq.2⟩
 
-private theorem ContOnCube.continuousOn_phi {F : ℝ → ℝ → ℝ → ℝ}
+theorem ContOnCube.continuousOn_phi {F : ℝ → ℝ → ℝ → ℝ}
     (hF : ContOnCube F) {s u : ℝ}
     (hs : s ∈ Set.Icc (-1 : ℝ) 1) (hu : u ∈ Set.Icc (-1 : ℝ) 1) :
     ContinuousOn (fun φ : ℝ => F s u φ) (Set.Icc 0 (2 * Real.pi)) := by
@@ -1877,7 +1877,7 @@ private theorem ContOnCube.continuousOn_phi {F : ℝ → ℝ → ℝ → ℝ}
     continuous_const.prodMk continuous_id
   exact hF.comp hm.continuousOn fun φ hφ => ⟨⟨hs, hu⟩, hφ⟩
 
-private theorem ContOnCube.continuousOn_s_phi {F : ℝ → ℝ → ℝ → ℝ}
+theorem ContOnCube.continuousOn_s_phi {F : ℝ → ℝ → ℝ → ℝ}
     (hF : ContOnCube F) {u : ℝ} (hu : u ∈ Set.Icc (-1 : ℝ) 1) :
     ContinuousOn (fun q : ℝ × ℝ => F q.1 u q.2)
       (Set.Icc (-1 : ℝ) 1 ×ˢ Set.Icc 0 (2 * Real.pi)) := by
@@ -1885,7 +1885,7 @@ private theorem ContOnCube.continuousOn_s_phi {F : ℝ → ℝ → ℝ → ℝ}
     (continuous_fst.prodMk continuous_const).prodMk continuous_snd
   exact hF.comp hm.continuousOn fun q hq => ⟨⟨hq.1, hu⟩, hq.2⟩
 
-private theorem ContOnCube.continuousOn_s {F : ℝ → ℝ → ℝ → ℝ}
+theorem ContOnCube.continuousOn_s {F : ℝ → ℝ → ℝ → ℝ}
     (hF : ContOnCube F) {u φ : ℝ}
     (hu : u ∈ Set.Icc (-1 : ℝ) 1) (hφ : φ ∈ Set.Icc 0 (2 * Real.pi)) :
     ContinuousOn (fun s : ℝ => F s u φ) (Set.Icc (-1 : ℝ) 1) := by
@@ -1893,7 +1893,7 @@ private theorem ContOnCube.continuousOn_s {F : ℝ → ℝ → ℝ → ℝ}
     (continuous_id.prodMk continuous_const).prodMk continuous_const
   exact hF.comp hm.continuousOn fun s hs => ⟨⟨hs, hu⟩, hφ⟩
 
-private theorem sphereAvg_s_mul (w : ℝ → ℝ) (F : ℝ → ℝ → ℝ → ℝ) (s : ℝ) :
+theorem sphereAvg_s_mul (w : ℝ → ℝ) (F : ℝ → ℝ → ℝ → ℝ) (s : ℝ) :
     sphereAvg (fun t u φ => w t * F t u φ) s = w s * sphereAvg F s := by
   unfold sphereAvg azimuthalAvg
   have h1 : ∀ u : ℝ,
@@ -1905,7 +1905,7 @@ private theorem sphereAvg_s_mul (w : ℝ → ℝ) (F : ℝ → ℝ → ℝ → �
   simp_rw [h1]
   rw [intervalIntegral.integral_const_mul]
 
-private theorem ContOnCube.sphereAvg_add {F G : ℝ → ℝ → ℝ → ℝ}
+theorem ContOnCube.sphereAvg_add {F G : ℝ → ℝ → ℝ → ℝ}
     (hF : ContOnCube F) (hG : ContOnCube G) {s : ℝ} (hs : s ∈ Set.Icc (-1 : ℝ) 1) :
     sphereAvg (fun t u φ => F t u φ + G t u φ) s = sphereAvg F s + sphereAvg G s := by
   have hle_phi : (0 : ℝ) ≤ 2 * Real.pi := by positivity
@@ -1934,7 +1934,7 @@ private theorem ContOnCube.sphereAvg_add {F G : ℝ → ℝ → ℝ → ℝ}
     (intervalIntegrable_of_continuousOn_Icc hle_u huF)
     (intervalIntegrable_of_continuousOn_Icc hle_u huG)
 
-private theorem ContOnCube.sphereAvg_sub {F G : ℝ → ℝ → ℝ → ℝ}
+theorem ContOnCube.sphereAvg_sub {F G : ℝ → ℝ → ℝ → ℝ}
     (hF : ContOnCube F) (hG : ContOnCube G) {s : ℝ} (hs : s ∈ Set.Icc (-1 : ℝ) 1) :
     sphereAvg (fun t u φ => F t u φ - G t u φ) s = sphereAvg F s - sphereAvg G s := by
   have hsub : (fun t u φ => F t u φ - G t u φ) = fun t u φ => F t u φ + (-1 : ℝ) * G t u φ := by
@@ -1943,7 +1943,7 @@ private theorem ContOnCube.sphereAvg_sub {F G : ℝ → ℝ → ℝ → ℝ}
     sphereAvg_s_mul (fun _ => (-1 : ℝ)) G s]
   ring
 
-private theorem ContOnCube.fix_s {F : ℝ → ℝ → ℝ → ℝ}
+theorem ContOnCube.fix_s {F : ℝ → ℝ → ℝ → ℝ}
     (hF : ContOnCube F) {s₀ : ℝ} (hs₀ : s₀ ∈ Set.Icc (-1 : ℝ) 1) :
     ContOnCube (fun _ u φ => F s₀ u φ) :=
   hF.comp
@@ -1951,7 +1951,7 @@ private theorem ContOnCube.fix_s {F : ℝ → ℝ → ℝ → ℝ}
       continuous_snd).continuousOn
     fun _ hp => ⟨⟨hs₀, hp.1.2⟩, hp.2⟩
 
-private theorem ContOnCube.integral_s {F : ℝ → ℝ → ℝ → ℝ}
+theorem ContOnCube.integral_s {F : ℝ → ℝ → ℝ → ℝ}
     (hF : ContOnCube F) :
     ContOnCube (fun _ u φ => ∫ s in (-1 : ℝ)..1, F s u φ) :=
   continuousOn_parametric_intervalIntegral (by norm_num)
@@ -1961,7 +1961,7 @@ private theorem ContOnCube.integral_s {F : ℝ → ℝ → ℝ → ℝ}
         (continuous_snd.comp continuous_fst)).continuousOn
       fun _ hq => ⟨⟨hq.2, hq.1.1.2⟩, hq.1.2⟩)
 
-private theorem ContOnCube.integral_sphereAvg_swap {F : ℝ → ℝ → ℝ → ℝ}
+theorem ContOnCube.integral_sphereAvg_swap {F : ℝ → ℝ → ℝ → ℝ}
     (hF : ContOnCube F) :
     (∫ s in (-1 : ℝ)..1, sphereAvg F s) =
       ∫ u in (-1 : ℝ)..1, azimuthalAvg (fun φ => ∫ s in (-1 : ℝ)..1, F s u φ) := by
@@ -1988,14 +1988,14 @@ def jetD2Within (h : Spacetime4 → MetricTensor4) (x : Spacetime4) (μ ν α β
   partialDerivWithin SelfSimilarDoubleCone
     (fun z => partialDerivWithin SelfSimilarDoubleCone (fun y => h y μ ν) α z) β x
 
-private theorem jetHWithin_symm {h : Spacetime4 → MetricTensor4}
+theorem jetHWithin_symm {h : Spacetime4 → MetricTensor4}
     (hsym : ∀ x ∈ SelfSimilarDoubleCone, (h x).IsSymm)
     {x : Spacetime4} (hx : x ∈ SelfSimilarDoubleCone) (μ ν : Fin 4) :
     jetHWithin h x μ ν = jetHWithin h x ν μ := by
   have h1 := congr_fun (congr_fun (hsym x hx) ν) μ
   simpa [jetHWithin, Matrix.transpose_apply] using h1
 
-private theorem jetD1Within_symm_on_interior {h : Spacetime4 → MetricTensor4}
+theorem jetD1Within_symm_on_interior {h : Spacetime4 → MetricTensor4}
     (hsym : ∀ x ∈ SelfSimilarDoubleCone, (h x).IsSymm)
     {x : Spacetime4} (hx : x ∈ SelfSimilarDoubleConeInterior) (μ ν α : Fin 4) :
     jetD1Within h x μ ν α = jetD1Within h x ν μ α := by
@@ -2007,7 +2007,7 @@ private theorem jetD1Within_symm_on_interior {h : Spacetime4 → MetricTensor4}
     exact jetHWithin_symm hsym (selfSimilarDoubleConeInterior_subset hy) μ ν
   rw [partialDeriv, partialDeriv, heq.fderiv_eq]
 
-private theorem jetD2Within_symm_on_interior {h : Spacetime4 → MetricTensor4}
+theorem jetD2Within_symm_on_interior {h : Spacetime4 → MetricTensor4}
     (hsym : ∀ x ∈ SelfSimilarDoubleCone, (h x).IsSymm)
     {x : Spacetime4} (hx : x ∈ SelfSimilarDoubleConeInterior) (μ ν α β : Fin 4) :
     jetD2Within h x μ ν α β = jetD2Within h x ν μ α β := by
@@ -2023,7 +2023,7 @@ private theorem jetD2Within_symm_on_interior {h : Spacetime4 → MetricTensor4}
     rw [partialDeriv, partialDeriv, h1.fderiv_eq]
   rw [partialDeriv, partialDeriv, heq.fderiv_eq]
 
-private theorem jetD2Within_comm_on_interior {h : Spacetime4 → MetricTensor4}
+theorem jetD2Within_comm_on_interior {h : Spacetime4 → MetricTensor4}
     (hC2 : ∀ μ ν : Fin 4, ContDiffOn ℝ 2 (fun x => h x μ ν) SelfSimilarDoubleCone)
     {x : Spacetime4} (hx : x ∈ SelfSimilarDoubleConeInterior) (μ ν α β : Fin 4) :
     jetD2Within h x μ ν α β = jetD2Within h x μ ν β α := by
@@ -2033,7 +2033,7 @@ private theorem jetD2Within_comm_on_interior {h : Spacetime4 → MetricTensor4}
   exact partialDeriv_comm_of_contDiffAt
     ((hC2 μ ν).contDiffAt (selfSimilarDoubleCone_mem_nhds_of_interior hx)) α β
 
-private theorem linearizedRicciWithin_eq_linRicJet_on_interior
+theorem linearizedRicciWithin_eq_linRicJet_on_interior
     {h : Spacetime4 → MetricTensor4}
     (hC2 : ∀ μ ν : Fin 4, ContDiffOn ℝ 2 (fun x => h x μ ν) SelfSimilarDoubleCone)
     {x : Spacetime4} (hx : x ∈ SelfSimilarDoubleConeInterior) (α β : Fin 4) :
@@ -2475,7 +2475,7 @@ private theorem phiU23_at_neg_one (s φ : ℝ)
 
 /-! ### Reusable `(u, φ)`-Divergence Annihilation Theorem on `S²` -/
 
-private theorem sphereAvg_eq_of_divergence {h : Spacetime4 → MetricTensor4}
+theorem sphereAvg_eq_of_divergence {h : Spacetime4 → MetricTensor4}
     {L A : ℝ → ℝ → ℝ → ℝ} (hL : ContOnCube L) (hA : ContOnCube A)
     (Phi Psi : ConeJet1 h)
     (hPhi1 : ∀ s ∈ Set.Ioo (-1 : ℝ) 1, ∀ φ : ℝ, (Phi.pj (unitRadiusEmbed s 1 φ)).val = 0)
@@ -3238,7 +3238,7 @@ theorem axialLambdaIBP_linearizedRicciWithin_eq_zero
   rw [h23_pt 1, h23_pt (-1)]
   exact axialAdjointPrimitiveExplicit_boundary_cancel dh₀ h₁ dh₁ dh₂ d2h₂
 
-private theorem axialLambdaIBP_congr_on_cone {R₁ R₂ : Spacetime4 → MetricTensor4}
+theorem axialLambdaIBP_congr_on_cone {R₁ R₂ : Spacetime4 → MetricTensor4}
     (heq : ∀ x ∈ SelfSimilarDoubleCone, R₁ x = R₂ x) :
     axialLambdaIBP R₁ = axialLambdaIBP R₂ := by
   have hle : (-1 : ℝ) ≤ 1 := by norm_num
