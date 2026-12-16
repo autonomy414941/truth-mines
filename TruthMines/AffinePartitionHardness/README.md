@@ -390,3 +390,48 @@ eight for the four-vertex star and four-vertex path, and seven for the
 triangle with a pendant edge and the four-cycle. Their pair-count bounds
 are one bit lower. These are finite separations, not an asymptotic lower
 bound or claims about embeddings allowed to destroy old planes.
+
+### Exponential separation between the cover and partition objectives
+
+The distinction from covering need not be a constant-size effect. On r
+independent d-bit blocks, let S be the points with at least one all-zero
+block (a translated read-once Tribes). There is a cover by r affine
+subspaces of codimension d, whereas the disjoint partition number is
+at least
+```text
+1 + (2^r - 2)(1 - 2^(-d))^r.
+```
+For fixed d>=2 this is exponential in r. This is a direct application
+of the standard Fourier spectral norm; see
+[Shpilka, Tal and Volk](https://eccc.weizmann.ac.il/report/2013/049/).
+For normalized Walsh coefficients the indicator of an affine flat has
+norm one, so any disjoint partition upper-bounds the indicator norm by
+the number of pieces. The complement of S is the product of r copies
+of h = 1 - 1_{0} on a d-bit block. The block norm is 2(1-2^(-d)) and
+its constant coefficient is 1-2^(-d). Norms multiply over disjoint
+blocks. Subtracting the complement from one changes only the magnitude
+at the constant coefficient relative to the complement's norm, giving
+the displayed lower bound. The simple partition by the first zero
+block, with each earlier nonzero block split according to its first
+nonzero coordinate, gives the upper bound 1+d+...+d^(r-1).
+This separation is in the unrestricted flat-dimension model, not the
+dimension-two restriction of the hardness theorem, and uses standard
+spectral tools rather than a new general circuit lower bound.
+
+For three two-bit blocks the partition number is exactly seven while
+the cover number is three. A full exact enumeration of affine pieces
+in this 37-point set appears in `check_tribes_three.cjs`. It builds
+all linear subspaces in dimension at most five by repeatedly adjoining
+one direction, then checks their translates. The six-dimensional flat
+is not contained. It finds that there is no four-piece disjoint packing
+of size-eight flats, no two disjoint size-eight flats outside any
+size-sixteen flat, and no packing outside a size-sixteen flat with one
+size-eight flat and three size-four flats. These facts exclude all
+partitions into at most six pieces: without a size-sixteen flat there
+can be at most 3*8+3*4=36 covered points; with one, the remaining 21
+points and five pieces require 8+4+4+4+1. Two size-sixteen pieces never
+occur disjointly because all three are the coordinate slices and meet
+at zero. The first-zero construction attains seven. The largest flat
+has size sixteen, so 37 points require at least three covering flats.
+The exhaustive check and the asymptotic argument are separate from the
+Lean formalization of the graph reduction.
