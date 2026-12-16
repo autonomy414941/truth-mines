@@ -18,4 +18,10 @@ Initial reading checked Definition 1, Theorem 2 and Section 1.1 of the paper. No
 
 Lean. A multiplication operator on arbitrary trace statistics pulls a geometric bit sum through the deletion expectation. Nodes (1+n⁻⁴)^j give norm growth at most n³ for j≤n. Linear combinations implement Lagrange weights on unknown variable positions with loss n^O(k). For each candidate face and target x, iteratively annihilate one of the two bit slices with a squared normalized affine factor. Each factor preserves the expected value at x and nonnegativity on every source. This leaves at most one word for the nonnegative single-word test from the sparse population argument. The resulting probe grows as exp(O((log n)^131 + k² log n)).
 
-Argument to finish. Index probes by candidate face and target. A probe for x bounds the mass deficit at x of any candidate fitting the empirical table. Sum over the true support, of size at most 2^k. Include independent Bernoulli coordinates explicitly in the theorem.
+## Result
+
+Lean. [Ready PR #707](https://github.com/tomato414941/truth-mines/pull/707) proves recovery to total coordinate error ε, and even TV error ε in the presence of arbitrary dependencies among the random sites, using at most ε⁻² exp(420((log n)^131 + k² log n)) traces and failure at most exp(−n). This holds for every fixed deletion probability, eventually uniformly in k and accuracy. The proof explicitly constructs the independent Bernoulli source. Index the probes by candidate face and target. Agreement bounds the mass deficit of each fitted population, summed over the true support of size at most 2^k.
+
+Argument. At constant accuracy the unrestricted exp(Ω(√n)) lower bound cannot persist if k=o(n^(1/4)/√(log n)). The exact transition, the small alphabet question, and fast decoding remain open.
+
+Computation. All 15 modules built and passed compiled verification with standard axioms only. Static checks passed. Both prior-art checks completed and no matching upper bound was found.
