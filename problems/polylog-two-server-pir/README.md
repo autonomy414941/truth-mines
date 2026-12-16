@@ -4,7 +4,7 @@ Status: open
 
 ## Target
 
-Retrieve a requested bit from two noncommunicating replicas of any N-bit database with one round, perfect marginal privacy for each server, zero error and total upload plus download (log N)^O(1). See [Ball–Podolskii–Prior, §1.4](https://arxiv.org/pdf/2612.15483#page=9) and [Ragavan, §12](https://hexagonmath.org/pdf/2612.01006v2#page=119).
+Retrieve a requested bit from two noncommunicating replicas of any N-bit database with one round, perfect marginal privacy for each server, zero error and total upload plus download (log N)^O(1). See [Ball–Podolskii–Prior, §1.4](https://arxiv.org/pdf/2612.15483#page=9) and [Ragavan, §12](https://hexagonmath.org/pdf/2612.01006v3#page=121).
 
 ## Central gap
 
@@ -19,9 +19,11 @@ A matching asymptotic lower bound for the whole Boolean design framework would s
 * Argument. The explicit Boolean dictionary route in [Wang's Theorem 1](https://hexagonmath.org/pdf/2612.01898v1#page=2) requires superpolynomial cost. This concerns a specific pair of dictionaries and a parity identity.
 * Argument. In [Ball–Podolskii–Prior, Remark 15](https://arxiv.org/pdf/2612.15483), the direct iteration pays polynomially many new pad bits per hidden bit each round and a full low-degree terminal list. Logarithmically many rounds incur a quasipolynomial cost.
 
+* Argument. The cyclic digit-gap reduction to Wang gives a covering set of selector intervals when query and decoder exponents are sparse. It only supplies the selector identity on masks vanishing at every absent shift component. Even the complete pair dictionary prevents imposing that vanishing condition on both sides of the subcube coupling. The log describes the missing step.
+
 ## Next
 
-Use the arithmetic tensor frequency decomposition to obtain a sharp obstruction or a smaller construction. A dyadic divisibility test detects small wrap counts but loses control at high multiplicity. See the log for the two thresholds.
+Use the arithmetic tensor frequency decomposition to obtain a sharp obstruction or a smaller construction. The log derives a locality bound for the conjugated dyadic projection. Try to preserve a usable residue constraint while alternating the two projections. For nonlinear retrieval the entropy argument gives small replacement lists but the moment-curve method still needs a linear representation.
 
 ## Branch / PR
 
