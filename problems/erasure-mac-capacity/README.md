@@ -17,3 +17,7 @@ The strict merge estimate and the exceptional triangle case have passed Lean. Th
 Characterize all maximizing product laws. For possibly different independent inputs, take the geometric mean of symbol probabilities across users. AM–GM gives a subprobability law with the same agreement masses. Complete it using an extra symbol, which splits the erasure event. This raises entropy strictly if the deficit and at least one original mass are positive. Thus every maximizer must be iid with two-point support.
 
 For binary mass x>1/2 write y=1−x, v=x/y, m=s−1, R=1−x^s−y^s. Critical points satisfy ln R/s = ln x + ln v/(v^m−1). For m≥2 the right side is increasing, using r=v^m and r ln r−r+1≤(r−1)²/(1+√r)≤y(r−1)². The left side decreases. The center ceases to maximize at s=3. This should give a unique optimal heavier mass for every s.
+
+## Resolution (Lean)
+
+[PR 701](https://github.com/tomato414941/truth-mines/pull/701) proves the conjecture and the full stronger characterization above with attainment, all s,q≥2. The unique heavier mass (1/2 at s=2) for s≥3 is exactly the unique root of the displayed critical equation on (1/2,1). The left side decreases and the right side is nondecreasing. Positivity of the derivative of entropy just to the right of 1/2 follows from ln(2^s−2)>3/2≥s/(s−1). At s=2 it is strictly negative on (1/2,1). All thirteen modules passed the scoped build, compiled and axiom checks and the static gate. No claim about the zero-error rate in equation (13).
