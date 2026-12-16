@@ -54,9 +54,9 @@ def cross(p, q):
 
 
 p = F(1, 8)
-lam = F(103, 500)
+lam = F(211, 1000)
 one = 1-lam
-target = F(471, 125)
+target = F(753, 200)
 a_hi = h(p)
 a_lo = p*down(1/p)+(1-p)*down(1/(1-p))
 b = entropy(F(13,16), *[F(1,16)]*3)
@@ -95,11 +95,23 @@ z = (t-p/2)/(1-p)
 f_t_upper = p+(1-p)*h(z)
 f_t_lower = p+(1-p)*(z*down(1/z)+(1-z)*down(1/(1-z)))
 require(t*up((1-z)/z) <= f_t_lower, 'high-row tangent check failed')
-pts["charged high coordinates"] = (1+lam)*f_t_upper/t
+B0 = f_t_upper/t
+tau = F(17,64)
+zz = (tau-p/2)/(1-p)
+ftau = p+(1-p)*h(zz)
+ftau_lower = p+(1-p)*(zz*down(1/zz)+(1-zz)*down(1/(1-zz)))
+require(tau*up((1-zz)/zz) <= ftau_lower, 'far high tangent check failed')
+B1 = max((1+lam)*ftau/tau, h(F(1,4))/F(1,4))
+Bpair = 4*(tau+F(3,4)*h(F(2,3)*tau))
+require(Bpair < B0, 'partner entropy is not an improvement')
+pts["far high coordinates"] = B1
+pts["near high partner ordering"] = (1+lam)*(B0+Bpair)/2
+pts["near high gated group"] = 3*(1+lam)
+pts["near/far high shared budget"] = (F(17,4)*(1+lam)*B0+B1)/F(21,4)
 
 # Joint singleton cross-entropy certificate. Alpha and beta are nonnegative
 # free dual levels bounded separately; gamma handles the first-moment budget.
-q2 = F(6759,100000)
+q2 = F(6769,100000)
 q = (F(1,2)+q2, F(3,8)-2*q2, q2)
 r = ((F(3,8)-q2)/3, 2*(F(3,8)-q2)/3, q2)
 w = (F(1,32), F(1,16), F(1,32))
@@ -117,7 +129,7 @@ pts["coupled singleton t2"] = (fix+F(3,8)*alpha+F(1,2)*beta+F(3,8)*gamma)/p
 for label, value in pts.items():
     require(value < target, f'{label} exceeds target: {float(value)}')
     print(f"{label}: {float(value):.9f}")
-print("All rational interval upper endpoints are below 471/125.")
+print("All rational interval upper endpoints are below 753/200.")
 
 c2_u, c2_v = F(379,400), F(337,400)
 terms = (1,2,1)
