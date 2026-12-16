@@ -70,6 +70,6 @@ Author audit of the late moving-cusp charts checked the normalized projection de
 
 ## Boundary regimes for the six-body problem
 
-Draft 526 has ratio-free positive binary boundary isolation and one-primary normalized satellite supports 2, 3 and 4. For support 2 all two-source test angles are simple and both radial and tangential nested weak triples are treated on author inputs. On support 5, coalescing sites are treated; distinct site angles reduce to 2+3 pole cases with a constrained triplet. Next close the one-positive normalized satellite vertex (four weak lights at simple one-source tests), and the five-distinct-site pole obstruction. Interior remains open. Author and static checks only; independent review of boundary claims pending.
+Draft 526 covers a positive binary neighbourhood and all proper normalized satellite-weight supports near one primary on author inputs. Equal five coorbital weights are complex-isolated by a mod-5 mixed-phase test and physical energy gap; this lifts to a simultaneous open neighbourhood of equal normalized satellite weights, including radial clusters. One-primary residual: arbitrary unequal five positive distinct angles, currently reduced to constrained 2+3 poles. Interior also open. Next extend the signed stationary-triple and energy obstruction beyond equal weights. Author and static checks only; independent audit of boundary charts pending.
 
 Status: open
