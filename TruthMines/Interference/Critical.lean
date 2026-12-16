@@ -27,7 +27,8 @@ open Cell
 variable {P D S U V : Type} [Fintype P] [DecidableEq P] [Fintype D] [DecidableEq U]
   {M : Protocol P D S U V} {R : Plan M} {k : ℕ}
 
-private theorem obstruction [LinearOrder D] [Nonempty D] (hs : M.Safe k)
+/-- A carrier moving the input boxes to terminal cells forces the decision bound. -/
+theorem carrier_bound [LinearOrder D] [Nonempty D] (hs : M.Safe k)
     (g : Carrier.CanMove R k) : Fintype.card D ≤ k := by
   classical
   let f := Carrier.result R (Carrier.route R)
@@ -85,7 +86,7 @@ theorem critical {r : ℕ} (cost : Budget R r) (hs : M.Safe k) (live : M.WaitFre
   have : Nonempty D := Fintype.card_pos_iff.mp (by omega)
   by_contra h
   apply many.not_ge
-  apply obstruction hs (R := R)
+  apply carrier_bound hs (R := R)
   intro B hb
   apply Cell.move live.bounded
   intro c hc hn
