@@ -1,6 +1,6 @@
 # Can swap-only bits beat 2n−1 for binary consensus?
 
-Status: open
+Status: parked
 
 [Ovens, The Space Complexity of Consensus from Swap, §6](https://arxiv.org/pdf/2305.06507v2#page=23) asks whether 2n−1 can be beaten with binary swaps. Target the model with no reads, distinguished explicitly in the proof guides for BitConsensus and SwapUpper. The separate binary-consensus-space card concerns readable swaps.
 
