@@ -307,6 +307,66 @@ argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_ternary_prism_obstruc
 timeout_seconds = 20
 expect_stdout_contains = ["PASS actual ternary prism obstructs fixed connected-interior lifting"]
 
+[[claims.inputs]]
+path = "thirteen-fourteen-laws.xz"
+sha256 = "4c93c27ea127245035e4b46727ce7550f46f7cb2bc089667759351e3e6a9bca5"
+
+[[claims.inputs]]
+path = "thirteen-fourteen-orbits.xz"
+sha256 = "2573f161cc14bfea51c14b08e8d6335c7ad15dcaa96ae000f15402f4b0f9fd0c"
+
+[[claims.inputs]]
+path = "ternary-boundary-orbits.xz"
+sha256 = "d8877c8ebcae4f8f704909045b62b1df7c4bd398e3d534ce9a4449f95359d117"
+
+[[claims.inputs]]
+path = "ternary-interior-laws.xz"
+sha256 = "3dd7ce09f76b86eaa7c66a4e4aae844e68b11859d7fef83dcaaea583d044d691"
+
+[[claims.inputs]]
+path = "ternary-hall-obstruction.json"
+sha256 = "099ba984631de70a92773daff7adfe71623c596b72f2e30df130b6668a62118e"
+
+[[claims.checks]]
+name = "thirteen-fourteen-residual"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_thirteen_fourteen.py"]
+timeout_seconds = 300
+expect_stdout_contains = ["PASS all 87404 thirteen-slot fourteen-edge orbits, 33961 exact irreducible laws"]
+
+[[claims.checks]]
+name = "reject-truncated-thirteen-fourteen-law"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_thirteen_fourteen.py", "--test-missing"]
+timeout_seconds = 300
+
+[[claims.checks]]
+name = "ternary-prism-complete-law"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_ternary_full.py"]
+timeout_seconds = 120
+expect_stdout_contains = ["PASS exact connected lifts at all 11652 ternary boundary orbit representatives"]
+
+[[claims.checks]]
+name = "reject-truncated-ternary-prism-law"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_ternary_full.py", "--test-missing"]
+timeout_seconds = 120
+
+[[claims.checks]]
+name = "ternary-attachment-hall-obstruction"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_ternary_hall.py"]
+timeout_seconds = 20
+expect_stdout_contains = ["PASS actual compressed robust law excludes every ternary attachment matching"]
+
+[[claims.checks]]
+name = "equal-prism-arities"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_equal_prism_arities.py"]
+timeout_seconds = 20
+expect_stdout_contains = ["PASS projected parity motifs and tree bounds for every k >= 4", "PASS nonuniform complete-column thresholds"]
+
 [[claims]]
 id = "eleven-fourteen-edge-complete-regeneration"
 summary = "Regenerate all maximal-support eleven-slot extrema and check exact equality with the verified law fixture."
@@ -328,3 +388,39 @@ name = "maximal-support-regeneration-reject-missing-orbit"
 kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_eleven_excess_three_release.py", "--test-missing"]
 timeout_seconds = 240
+
+[[claims]]
+id = "thirteen-fourteen-support-regeneration"
+summary = "Regenerate thirteen-slot fourteen-edge extreme points and match every representative."
+tier = "heavy"
+
+[[claims.checks]]
+name = "thirteen-fourteen-complete-regeneration"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_thirteen_fourteen.py", "--regenerate"]
+timeout_seconds = 3600
+expect_stdout_contains = ["PASS regenerated all 248048 normalized fourteen-edge presentations"]
+
+[[claims.checks]]
+name = "thirteen-fourteen-regeneration-reject-truncation"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_thirteen_fourteen.py", "--test-missing"]
+timeout_seconds = 300
+
+[[claims]]
+id = "ternary-boundary-regeneration"
+summary = "Regenerate the complete boundary polytope of the equal ternary prism and check exact orbit coverage."
+tier = "heavy"
+
+[[claims.checks]]
+name = "ternary-boundary-complete-regeneration"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_ternary_full.py", "--regenerate"]
+timeout_seconds = 7200
+expect_stdout_contains = ["PASS regenerated all 132972 ternary boundary vertices"]
+
+[[claims.checks]]
+name = "ternary-regeneration-reject-truncation"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_ternary_full.py", "--test-missing"]
+timeout_seconds = 120

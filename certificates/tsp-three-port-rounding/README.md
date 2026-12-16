@@ -150,6 +150,20 @@ preserving a fixed exterior law while keeping a connected interior,
 not a failure of local four-thirds rounding.
 
 
+[Thirteen slots through fourteen residual edges](thirteen-support-fourteen.md)
+are now covered at every real weight. The smaller-block cases,
+53,443 universal pair contractions, and 33,961 checked irreducible
+laws exhaust the 87,404 non-half-integral fourteen-edge orbits.
+
+[The full equal ternary prism criterion](ternary-prism-full.md)
+characterizes fixed-law connected lifts by the three exact
+exterior discrepancy bounds. It includes an actual Hall obstruction
+to choosing an attachment matching for an arbitrary fixed law.
+[Equal complete prisms of arity at least four](equal-prism-arity.md)
+instead permit every robust exterior law and iterate without a
+law-selection condition.
+
+
 ## Comparison and review question
 
 - [Boyd–Carr](https://doi.org/10.1016/j.disopt.2011.05.002) includes a
