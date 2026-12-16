@@ -16,7 +16,9 @@ Conditioning on a suitable auxiliary transcript splits the posterior into rectan
 
 ## Next
 
-Examine additional information-balance inequalities compatible with the optimal conditional split, and check stability of the candidate equality laws. Also consider converting the extremal law into an improved coding strategy.
+Prove and optimize a joint converse. Let U be the adaptive HW transcript, V the first sender’s past inputs with past outputs, and x the conditional probability of an active first input given V. Write (a,b) for the product probabilities given U. Conditioning additionally on U does not change x because V fixes all earlier local actions. Hence E[x|U]=a and the second input has probability E[b|V] given V. The first message needs rate at most E h(x) by disclosing the first input history. The second message needs rate at most E[x h(E[b|V])]. Use both constraints on the same coupling as HW, and symmetrize.
+
+Computation at the candidate three-atom optimizer: tightness of the direct tangent forces E[b|V]=0.66353 whenever x>0. Then all such local states must draw significant weight from the atom b=0.39816, which has a=0.96852 and hence very little inactive mass. This leaves only about 0.19 bits for E h(x). Seek a uniform certificate using a prediction for the other bit that depends on x.
 
 ## Branch / PR
 
