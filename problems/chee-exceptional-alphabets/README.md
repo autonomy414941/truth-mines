@@ -29,3 +29,7 @@ Computation: at n=6..10 the maximizing counts previously tabulated on the except
 ## Verification
 
 Lean checks the argument at n≥11 and q≥n+2 through the integer comparison (TwoLevel.profile_bound). A profile strictly beating the split is dominated by the trial with A=⌊(n−1)q/n⌋ and 0≤k≤A+1. Both neighboring integers are feasible. Still to assemble the remaining cases, attainment and classification.
+
+## Stronger target
+
+Lean also checks the short improving profiles, including two finite length-six bounds. New argument in progress: a closed formula with only two trials. Set a=A, b=q−a, r=n−1, D=(n−2)b−a and K₀=(a+D/r)D/r when D>0. For k≥0 write k=x(a+x) and let u=x/(a+x), d=(b−x)/(a+x). After scaling at this root the sign of the trial derivative is given by Q=(D−rx)(a+2x)+2x(b−x), up to a small alternating correction. The sign is positive for k≤K₀ and negative past K₀+1/2 by a≥r(b−1). Nonpositive higher coefficients let one bound the forward difference from above by the derivative at the midpoint. This should confine the optimum to floor(K₀) and its successor. At D≤0 the ordinary split suffices. Computation: tested neighboring integer candidates through length 65 under the threshold.
