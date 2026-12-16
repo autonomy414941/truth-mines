@@ -51,3 +51,6 @@ For example, in an isometry-invariant candidate with no ABA probability on suffi
  +2[2q_2(\sqrt7\,t)-q_2(2\sqrt7\,t)].
 \]
 Thus exact betweenness convexity and \(q_2(r)=c r+o(r^2)\) force \(q_3(t)=o(t^2)\). The disk test violates this because it has a positive quadratic rainbow term. No such expansion assumptions are needed for the linear cut in the general moment variables.
+
+
+[The convex-block expansion](convex-block-moments.md) uses the same cut to exclude Croft's tortoise and separated smooth convex blocks as sources of color marginals, by analyzing the pair and triangle areas to second order.
