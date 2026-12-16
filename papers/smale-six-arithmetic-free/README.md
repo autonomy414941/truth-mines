@@ -166,6 +166,14 @@ a portion of the equilateral determinant-zero locus for which
 the same small-light finiteness candidate applies, without an
 effective arc length or threshold.
 
+The [response-free simple-fold charts](response-free-simple-fold-addendum.md)
+remove both first-order mass-response assumptions. They cover any
+fixed positive primary triple whose equilateral restricted problem
+has one ordinary fold and otherwise regular simple sites. A strict
+log-gap convexity proves soft-pair isolation, and new resolved
+charts allow rather than exclude a short outer pair. No cusp
+classification or claim for unrestricted six-body masses follows.
+
 ## Requested initial review
 
 1. **Comparable-distance light triples:** the trace/determinant conic
