@@ -11,7 +11,7 @@ noncomputable section
 variable {F K I J O P Q L M : Type} [Field F] [Field K] [Algebra F K]
 variable [Fintype P] [Fintype Q] [DecidableEq P] [DecidableEq Q]
 
-private theorem recover_column {e : I ≃ P ⊕ L} {a : L → P → K} {u : P → K}
+theorem recover_column {e : I ≃ P ⊕ L} {a : L → P → K} {u : P → K}
     {p : P} (hu : u p ≠ 0) {S : Set K} (hx : range (rise e a u) ⊆ S)
     (ha : ∀ l i, i ≠ p → a l i ∈ S) (l : L) (i : P) :
     a l i ∈ (matroid F K).closure S := by

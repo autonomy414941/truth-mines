@@ -43,7 +43,7 @@ theorem ComplexOn.restrict (hd : ComplexOn s t D) {j : σ} {s' t' : Finset σ}
     simp [RingHom.mapMatrix_apply, hi', hl', hab]
 
 omit [DecidableEq ι] in
-private theorem lift_boundary {j : σ} (hD : D * D = 0) {z : ι → Poly σ K}
+theorem lift_boundary {j : σ} (hD : D * D = 0) {z : ι → Poly σ K}
     (hz : D *ᵥ z = (X j : Poly σ K) • v) {p : Poly σ K}
     (hb : Boundary (D.map (kill j)) (kill j p • (kill j ∘ z))) :
     Boundary D (p • v) := by

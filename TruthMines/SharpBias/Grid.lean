@@ -30,7 +30,7 @@ theorem stretch {x : A}
     | smul a b _ hb => rw [smul_mul_assoc, mul_smul_comm]; exact W.smul_mem a hb
   · intro a b ha hb; rw [mul_add]; exact W.add_mem ha hb
 
-private theorem bump [DecidableEq L] (z : L → A) (d : L → ℕ) (i : L) (n : ℕ) :
+theorem bump [DecidableEq L] (z : L → A) (d : L → ℕ) (i : L) (n : ℕ) :
     term z (fun l => d l + if l = i then n else 0) = term z d * z i ^ n := by
   simp only [term, pow_add, prod_mul_distrib]
   congr 1
