@@ -1,4 +1,4 @@
-# Four-Dimensional `SU(N)` Lattice Yang–Mills Theory: Non-Perturbative Bounds, Reflection Positivity, and Continuum Mass-Gap Bridge
+# Four-Dimensional `SU(N)` Lattice Yang–Mills Theory: Non-Perturbative Bounds, Reflection Positivity, Center-Neutral Transfer Contraction, and Continuum Mass-Gap Bridge
 
 This directory develops a machine-checked non-perturbative infrastructure in Lean 4 (`0 sorry`,
 standard axioms `{propext, Classical.choice, Quot.sound}` only) toward the Clay Mathematics
@@ -28,10 +28,10 @@ witnesses for every continuum/thermodynamic interface predicate.
   Borel Haar probability measure `sunHaar N` (left-, right-, and inversion-invariant, with
   `IsOpenPosMeasure`), and the `ℤ_N` center subgroup `centerPhase N k` satisfying
   $\sum_{k \in \mathbb{Z}_N} \omega^k = 0$ for all $N \ge 2$ (`sum_centerScalar_eq_zero`).
-- **[SUNCasimir.lean](SUNCasimir.lean)** constructs an explicit $N^2$-element skew-Hermitian
-  traceless generator family `suGenerator N α` of $\mathfrak{su}(N)$ whose left-invariant matrix
-  exponential paths `expPath` stay inside `SUN N` and satisfy the exact quadratic Casimir identity
-  (`sum_suGenerator_sq`, $N \ge 1$):
+- **[SUNCasimir.lean](SUNCasimir.lean)** constructs an explicit $N^2$-element **Hermitian**
+  traceless generator family `suGenerator N α` (`suGenerator_isHermitian`, `suGenerator_trace_eq_zero`)
+  whose unitary curves `sunExp B hB htr t = exp(i t B)` stay inside `SUN N` and satisfy the exact
+  quadratic Casimir identity (`sum_suGenerator_sq`, $N \ge 1$):
   $$\sum_{\alpha \in \mathrm{Fin}\,N \times \mathrm{Fin}\,N} (T_\alpha)^2 \;=\; \left(N - \frac{1}{N}\right) I_N.$$
 - **[Lattice4DWilson.lean](Lattice4DWilson.lean)** defines 4D sites `Site4D L`, directed links
   `Link4D L`, oriented plaquettes `Plaquette4D L`, product Haar probability measure `configHaar N L`,
@@ -45,10 +45,10 @@ witnesses for every continuum/thermodynamic interface predicate.
   (`4` distinct boundary links per plaquette, at most `6` incident plaquettes per link when
   $L_\mu \ge 2$) and the single-link perturbation trace formula via `rootedIncidentHolonomy`.
 - **[DysonSchwingerIdentity.lean](DysonSchwingerIdentity.lean)** differentiates left Haar
-  translations $U \mapsto \exp(t T_\alpha)_e U$ under the 4D `SU(N)` integral to prove the exact
+  translations $U \mapsto \exp(i t B)_e U$ under the 4D `SU(N)` integral to prove the exact
   single-link Schwinger–Dyson identity (`dysonSchwinger_link`):
-  $$\left\langle \big(D_{e, X} S_W(\beta, U)\big)^2 \right\rangle_{N, L, \beta}
-    \;=\; \left\langle D^2_{e, X} S_W(\beta, U) \right\rangle_{N, L, \beta}.$$
+  $$\left\langle \big(D_{e, B} S_W(\beta, U)\big)^2 \right\rangle_{N, L, \beta}
+    \;=\; \left\langle D^2_{e, B} S_W(\beta, U) \right\rangle_{N, L, \beta}.$$
 - **[CasimirPlaquetteScaling.lean](CasimirPlaquetteScaling.lean)** sums `dysonSchwinger_link` over
   all links and all $N^2$ generators `suGenerator N α` and combines Cauchy–Schwarz with incidence
   multiplicity `6` to establish **volume-uniform all-coupling bounds** for all $N \ge 2$ and $L_\mu \ge 2$:
@@ -64,45 +64,53 @@ witnesses for every continuum/thermodynamic interface predicate.
   threshold $\beta_0(N, \varepsilon) > 0$ independent of $L$ such that $0 \le 1 - u_p(N, L, \beta) \le \varepsilon$
   across all 4D periodic tori $L$ and all $\beta \ge \beta_0$.
 
-### 3. Multi-Slab `ℤ_N^R` Center-Vortex Decay, 4D OS Reflection Positivity, and Bachas Static-Potential Concavity
+### 3. Simon–Yaffe `ℤ_N^R` Perimeter-Type Decay, 4D OS Site-Reflection Positivity, and Unconditional Bachas Concavity
 - **[WilsonLoopDefs.lean](WilsonLoopDefs.lean)**, **[CenterVortexDecay.lean](CenterVortexDecay.lean)**,
   and **[HypercubicAxisSwap.lean](HypercubicAxisSwap.lean)** define gauge-invariant $R \times T$
   rectangular Wilson loops `rectWilsonLoop` ($|W_{R\times T}(U)| \le 1$) and prove an exact
   multi-slab $\mathbb{Z}_N^R$ conditional Haar factorization identity
   (`wilsonExpectationC_rectWilsonLoop_centerFactorization`) together with `(0 ↔ 1)` hypercubic
-  axis-swap symmetry (`wilsonExpectationC_rectWilsonLoop_swap01`), yielding the **all-coupling
-  isotropic non-Abelian exponential decay bound** (`norm_wilsonExpectationC_rectWilsonLoop_le_min`)
+  axis-swap symmetry (`wilsonExpectationC_rectWilsonLoop_swap01`), yielding an **all-coupling
+  isotropic non-Abelian perimeter-type decay bound** (`norm_wilsonExpectationC_rectWilsonLoop_le_min`,
+  formalizing on 4D `SU(N)` tori the perimeter-type center-disorder decay mechanism of
+  [Simon and Yaffe, *Phys. Lett. B* 115 (1982), 145–147](https://www.sciencedirect.com/science/article/pii/0370269382908152))
   for all $N \ge 2$, $\beta \ge 0$, $1 \le R < L_0$, and $1 \le T < L_1$:
   $$\left\|\langle W_{R\times T}\rangle_{N, L, \beta}\right\|
-    \;\le\; \min\!\left((1 - e^{-12\beta})^R,\; (1 - e^{-12\beta})^T\right).$$
+    \;\le\; \min\!\left((1 - e^{-12\beta})^R,\; (1 - e^{-12\beta})^T\right)
+    \;=\; (1 - e^{-12\beta})^{\max(R, T)}.$$
 - **[TimeReflectionAction.lean](TimeReflectionAction.lean)**,
   **[OSReflectionPositivity.lean](OSReflectionPositivity.lean)**, and
   **[WilsonLoopLogConvexity.lean](WilsonLoopLogConvexity.lean)** construct involutive 4D Euclidean
-  site reflection `siteReflectConfig` on even-period tori $L_0 = 2M$ (`M ≥ 1`), prove exact three-way
-  Wilson action splitting across `IsPosHalfPlaquette`, `IsNegHalfPlaquette`, and
-  `IsBoundaryPlaquette`, and apply Fubini factorization over `IsPosNonBoundary` vs. non-positive
-  link fibers to prove **full 4D Osterwalder–Seiler reflection positivity**
+  **site-hyperplane** reflection `siteReflectConfig` across $x_0 = 0$ and $x_0 = M$ on even-period
+  tori $L_0 = 2M$ (`M ≥ 1`), prove exact three-way Wilson action splitting across
+  `IsPosHalfPlaquette`, `IsNegHalfPlaquette`, and `IsBoundaryPlaquette` (with zero cross-terms),
+  and apply Fubini factorization over boundary, positive-half, and negative-half link fibers to
+  prove **4D Osterwalder–Seiler site-hyperplane reflection positivity**
   ([Osterwalder and Seiler, *Ann. Physics* 110 (1978), 440–471](https://doi.org/10.1016/0003-4916(78)90039-8))
-  (`wilsonExpectationC_mul_conj_siteReflect_re_nonneg`,
-  `wilsonExpectationC_sum_mul_conj_siteReflect_re_nonneg`), even-width Wilson-loop positivity,
-  reflection-positivity Cauchy–Schwarz, and three-point log-convexity along both loop axes.
+  (`wilsonExpectationC_siteReflect_pos`, `wilsonExpectationC_siteReflect_cauchy_schwarz`),
+  even-width Wilson-loop positivity, reflection-positivity Cauchy–Schwarz, and three-point
+  log-convexity along both loop axes.
 - **[StaticPotentialConfinement.lean](StaticPotentialConfinement.lean)** defines the finite-$T$
   static quark–antiquark potential $V_{N, L, \beta, T}(R) = -\frac{1}{T}\ln\operatorname{Re}\langle W_{R\times T}\rangle$
   and proves:
-  - Strict all-coupling confinement floor (`finiteStaticPotential_ge_centerRate`): for all $N \ge 2$,
-    $\beta > 0$, $1 \le R < L_0$, $1 \le T \le L_1$,
-    $V_{N, L, \beta, T}(R) \ge -\frac{R}{T}\ln(1 - e^{-12\beta}) > 0$;
+  - Strict all-coupling potential floor (`finiteStaticPotential_ge_centerRate`:
+    $V_{N, L, \beta, T}(R) \ge -\ln(1 - e^{-12\beta}) > 0$ for $1 \le R < L_0$, $1 \le T \le L_1$,
+    $\beta > 0$) and two-axis Simon–Yaffe perimeter-type lower bound
+    (`finiteStaticPotential_ge_max_centerRate`: for $1 \le R < L_0$ and $1 \le T < L_1$,
+    $V_{N, L, \beta, T}(R) \ge \max\!\big(1, \frac{R}{T}\big)\big(-\ln(1 - e^{-12\beta})\big)$);
   - **Single-hypothesis 4D `SU(N)` Bachas spatial concavity** (`finiteStaticPotential_concave_even`,
-    extending [Bachas, *Phys. Rev. D* 33 (1986), 2723](https://doi.org/10.1103/PhysRevD.33.2723)
-    to machine-checked 4D `SU(N)`): assuming only $0 < \operatorname{Re}\langle W_{(2r)\times T}\rangle$,
+    machine-checking [Bachas, *Phys. Rev. D* 33 (1986), 2723](https://doi.org/10.1103/PhysRevD.33.2723)
+    on 4D `SU(N)`): assuming only $0 < \operatorname{Re}\langle W_{(2r)\times T}\rangle$,
     strict positivity of both neighbor loops $(2(r-1))\times T$ and $(2(r+1))\times T$ is derived
     automatically via OS Cauchy–Schwarz and $|W| \le 1$, giving
     $2\,V_{N, L, \beta, T}(2r) \ge V_{N, L, \beta, T}(2(r-1)) + V_{N, L, \beta, T}(2(r+1))$;
   - Thermodynamic-limit profile inheritance (`isStaticPotentialProfile_of_tendsto_wilson`),
-    non-vacuous witness (`isStaticPotentialProfile_linearPlusPerimeter`), everywhere-attractive
-    monotonicity (`staticPotential_monotone`), subadditivity (`staticPotential_subadditive`), and
-    asymptotic string-tension convergence with global non-screening bound $V(r) \ge \sigma(V) r$
-    (`staticPotential_tendsto_stringTension_and_lowerBound`).
+    everywhere-attractive monotonicity (`staticPotential_monotone`), subadditivity
+    (`staticPotential_subadditive`), asymptotic string-tension convergence $V(r) \ge \sigma(V) r$
+    (`staticPotential_tendsto_stringTension_and_lowerBound`), and exact recovery
+    $\sigma(V) = \sigma$ on `isStaticPotentialProfile_linearPlusPerimeter`
+    (`asymptoticStringTension_linearPlusPerimeter_eq`, `asymptoticStringTension_linearPlusPerimeter_pos`),
+    distinguishing strictly confining ($\sigma > 0$) from screened perimeter ($\sigma = 0$) regimes.
 - **[UnconditionalLoopConfinement.lean](UnconditionalLoopConfinement.lean)** proves two-axis OS
   plaquette-to-loop domination $\|\langle W_{1\times 1}\rangle_\beta\|^{4 r t} \le \operatorname{Re}\langle W_{(2r)\times (2t)}\rangle_\beta$
   (`rectWilsonLoop_even_ge_plaquette_pow`) and hypercubic plaquette equidistribution on isotropic
@@ -111,16 +119,17 @@ witnesses for every continuum/thermodynamic interface predicate.
   - **Unconditional all-coupling Wilson-loop positivity** (`rectWilsonLoop_even_pos_all_couplings`):
     $0 < u_p(\beta)^{4 r t} \le \operatorname{Re}\langle W_{(2r)\times (2t)}\rangle_\beta$;
   - **Unconditional all-coupling 4D `SU(N)` Bachas spatial concavity**
-    (`finiteStaticPotential_concave_unconditional`, zero positivity hypotheses);
-  - **Unconditional all-coupling two-sided per-area lattice string-tension enclosure**
-    (`rectWilsonLoop_areaTension_twoSided_bounds`, for $1 \le r, t < M$):
+    (`finiteStaticPotential_concave_unconditional`) and unconditional two-axis Simon–Yaffe potential
+    floor (`finiteStaticPotential_ge_max_centerRate_unconditional`), both with zero positivity hypotheses;
+  - **Unconditional all-coupling two-sided finite-loop log-per-area enclosure**
+    (`rectWilsonLoop_logPerArea_twoSided_bounds`, for $1 \le r, t < M$):
     $$0 \;<\; \frac{-\ln(1 - e^{-12\beta})}{\min(2r, 2t)}
       \;\le\; \frac{-\ln\operatorname{Re}\langle W_{(2r)\times (2t)}\rangle_\beta}{(2r)(2t)}
       \;\le\; -\ln u_p(\beta);$$
-  - **Self-contained volume- and loop-size-uniform weak-coupling UV string-tension vanishing**
-    (`exists_beta_areaTension_le`) as $\beta \to \infty$, without external companion preprints.
+  - **Self-contained volume- and loop-size-uniform weak-coupling UV log-per-area vanishing**
+    (`exists_beta_logPerArea_le`) as $\beta \to \infty$, without external companion preprints.
 
-### 4. Glueball Slice-Correlator OS Hankel Positivity and Two-Loop RG Continuum Bridge
+### 4. Center-Neutral Conditional-Transfer Contraction, Glueball OS Hankel Positivity, and Two-Loop RG Continuum Bridge
 - **[TimeShiftAndZeroSlice.lean](TimeShiftAndZeroSlice.lean)** and
   **[SliceCorrelatorHankel.lean](SliceCorrelatorHankel.lean)** prove the dihedral reflection–shift
   relation `siteReflectConfig (timeShiftConfig τ U) = timeShiftConfig (-τ) (siteReflectConfig U)`
@@ -128,22 +137,49 @@ witnesses for every continuum/thermodynamic interface predicate.
   positive-semidefiniteness** (`sliceConnectedCorrelator_hankel_complex_nonneg`,
   `sliceConnectedCorrelator_hankel_real_nonneg`) for the connected two-point correlator
   $C_O(\tau) = \langle O(0) O(\tau)\rangle_\beta - \langle O\rangle_\beta^2$ of any zero-slice
-  spatial observable:
-  $$\sum_{j=0}^K \sum_{k=0}^K c_j c_k \, C_O(j + k) \;\ge\; 0 \qquad (j, k \le M = L_0 / 2),$$
-  together with the uniform variance ceiling $|C_O(\tau)| \le C_O(0)$ (`abs_sliceConnectedCorrelator_le_zero`),
+  spatial observable, together with $|C_O(\tau)| \le C_O(0)$ (`abs_sliceConnectedCorrelator_le_zero`),
   even-time log-convexity (`sliceConnectedCorrelator_even_logConvex`), and **strict zero-time
   positivity** $0 < C_{P_{12}}(0)$ (`zeroSliceSpatialPlaquette_correlator_zero_pos`) for the
   concrete local gauge-invariant $0^{++}$ spatial-plaquette observable `zeroSliceSpatialPlaquette`.
+- **[FoldedSliceDecomposition.lean](FoldedSliceDecomposition.lean)** and
+  **[CenterNeutralClusterGap.lean](CenterNeutralClusterGap.lean)** address center-neutral glueball
+  decay directly on 4D periodic `SU(N)` tori $L_0 = 2M$:
+  - Prove that **every** zero-slice spatial observable (including `zeroSliceSpatialPlaquette`) is
+    strictly invariant under all temporal hyperplane $\mathbb{Z}_N$ center twists
+    (`IsZeroSliceSpatialObservable.temporalCenterTwist_eq`,
+    `zeroSliceSpatialPlaquette_temporalCenterTwist`);
+  - Construct the folded-slice conditional Gibbs transfer operator `foldedTransfer M k β` across
+    nested link regions `IsPastFoldedLink M k` ($0 \le k < M$), proving continuity, support
+    advancement (`foldedTransfer_congr_succ`), the exact Fubini tower identity
+    (`wilsonExpectation_foldedTransfer_mul`), and the Doeblin $L^2$-variance contraction
+    $\langle (T_k h)^2\rangle_\beta \le (1 - e^{-12\beta L_1 L_2 L_3})\langle h^2\rangle_\beta$
+    (`wilsonExpectation_foldedTransfer_sq_le`);
+  - Deduce **unconditional full-spectrum exponential clustering across the entire zero-slice
+    spatial observable algebra** (`sliceConnectedCorrelator_sq_le_cylinderDecay`,
+    `abs_sliceConnectedCorrelator_le_foldedCylinderDecay`) across the full periodic time circle
+    $0 \le \tau \le 2M$ with $m_{\mathrm{cyl}}(L, \beta) = -\frac{1}{2}\ln(1 - e^{-12\beta L_1 L_2 L_3}) > 0$:
+    $$|C_O(\tau)| \;\le\; C_O(0)\,\exp\!\Big(-m_{\mathrm{cyl}}(L, \beta)\,\min(\tau,\, 2M - \tau)\Big),$$
+    and concrete 4D periodic `SU(N)` satisfiability (`zeroSliceSpatialPlaquette_centerNeutral_pos_and_expDecay`)
+    combining $0 < C_{P_{12}}(0)$ with OS-positive half-torus ($2t \le M$) exponential decay
+    $0 \le C_{P_{12}}(2t) \le C_{P_{12}}(0)\,e^{-m_{\mathrm{cyl}}(L, \beta)\,(2t)}$.
 - **[ContinuumMassGapBridge.lean](ContinuumMassGapBridge.lean)** formalizes the two-loop `SU(N)`
-  asymptotic-freedom spacing $a(\beta)$ with universal exponent $b_1 / (2 b_0^2) = 51 / 121$
-  (`twoLoopExponent_eq`, `tendsto_twoLoopLatticeSpacing_zero`), continuum OS correlators
+  asymptotic-freedom spacing
+  $$a(N, \Lambda_L, \beta) \;=\; \Lambda_L^{-1} \left(\frac{2 N b_0}{\beta}\right)^{-51/121}
+    \exp\!\left(-\frac{\beta}{4 N b_0}\right)
+    \;\propto\; \beta^{51/121} \exp\!\left(-\frac{12\pi^2}{11 N^2}\beta\right)$$
+  with universal exponent $b_1 / (2 b_0^2) = 51 / 121$ (`twoLoopExponent_eq`,
+  `inv_four_mul_betaCoeff0`, `tendsto_twoLoopLatticeSpacing_zero`), continuum OS correlators
   `IsContinuumOSCorrelator` (witnessed by `isContinuumOSCorrelator_expDecay`), unconditional
   monotone Euclidean-time decay (`continuumOSCorrelator_antitone`), monotone effective-mass descent
-  (`continuumEffectiveMass_nonneg_and_antitone`), RG-scaled continuum physical mass-gap transfer
-  (`continuum_sliceCorrelator_exponential_massGap`), and the exact UV limit
-  (`singleSlab_centerRate_div_twoLoopSpacing_tendsto_zero`, for all $N \ge 2$ and $\Lambda_L > 0$):
-  $$\lim_{\beta \to \infty} \frac{-\ln(1 - e^{-12\beta})}{a(N, \Lambda_L, \beta)} \;=\; 0,$$
-  stemming from the strict sub-criticality $\frac{1}{4 b_0(N)} = \frac{12\pi^2}{11 N^2} < 12$
+  (`continuumEffectiveMass_nonneg_and_antitone`), half-torus ($2t \le M_k$, avoiding periodic
+  wrap-around) RG-scaled physical mass-gap and thickness-$\ell_k$ block-collar contraction transfer
+  (`continuum_sliceCorrelator_exponential_massGap`, `continuum_massGap_of_blockCollarContraction`),
+  and the exact UV sub-criticality limits (`singleSlab_centerRate_div_twoLoopSpacing_tendsto_zero`,
+  `cylinderMassGap_div_twoLoopSpacing_tendsto_zero`, for all $N \ge 2$ and $\Lambda_L > 0$):
+  $$\lim_{\beta \to \infty} \frac{-\ln(1 - e^{-12\beta})}{a(N, \Lambda_L, \beta)} \;=\; 0,
+    \qquad
+    \lim_{\beta \to \infty} \frac{m_{\mathrm{cyl}}(L, \beta)}{a(N, \Lambda_L, \beta)} \;=\; 0,$$
+  stemming from $\frac{1}{4 N b_0(N)} = \frac{12\pi^2}{11 N^2} < 12 \le 12 L_1 L_2 L_3$
   (`inv_four_mul_betaCoeff0_lt_twelve`).
 
 ## Comparison with Public Benchmarks and Remaining Continuum Obstacle
@@ -161,8 +197,12 @@ witnesses for every continuum/thermodynamic interface predicate.
   arithmetic or ordered-field skeletons without `SU(N)` Haar integration, 4D Bochner expectations,
   matrix-exponential Dyson–Schwinger differentiation, or transcendental `exp`/`log` bounds.
 
-Our modules supply the full all-$\beta$ 4D `SU(N)` Haar-measure, Dyson–Schwinger, center-vortex,
-link-reflection-positivity, Bachas-concavity, and glueball Hankel-spectral foundation, and pinpoint
-the exact weak-coupling gap remaining toward the Millennium Problem: upgrading single-link
-$O(e^{-12\beta})$ center-disorder rates (which decay faster than $a(\beta) \propto \beta^{-51/121} e^{-\frac{12\pi^2}{11 N^2}\beta}$)
-to multi-scale thick-vortex / block-spin RG disorder bounds achieving $\Delta_{\mathrm{lat}}(\beta) \gtrsim c\,a(\beta)$ as $\beta \to \infty$.
+Our modules supply the all-$\beta$ 4D `SU(N)` Haar-measure, Dyson–Schwinger, Simon–Yaffe center
+disorder, OS site-reflection-positivity, unconditional Bachas-concavity, full-spectrum center-neutral
+conditional-transfer clustering, and glueball Hankel-spectral foundation, and isolate the exact
+weak-coupling gap remaining toward the Millennium Problem: upgrading single-link $O(e^{-12\beta})$
+and global-slice $O(e^{-12 L_1 L_2 L_3 \beta})$ Doeblin bounds (both decaying faster than
+$a(\beta) \propto \beta^{51/121} e^{-\frac{12\pi^2}{11 N^2}\beta}$) to spatially localized
+multi-scale block-collar RG contraction achieving
+$-\ln(q_k) / (\ell_k \, a(N, \Lambda_L, \beta_k)) \ge m_{\mathrm{phys}} > 0$ as $\beta_k \to \infty$
+and $L_k \to \infty$.

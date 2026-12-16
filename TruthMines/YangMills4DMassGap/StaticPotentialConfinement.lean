@@ -8,24 +8,29 @@ public import TruthMines.YangMills4DMassGap.HypercubicAxisSwap
 # Non-Perturbative All-`β` 4D `SU(N)` Static Quark–Antiquark Potential Positivity, Bachas Concavity & String Tension
 
 Proves across **all couplings `β > 0`** and all `N ≥ 2` in 4D `SU(N)` Wilson lattice gauge theory:
-1. **Strict All-Coupling Non-Abelian Static Potential Floor** (`finiteStaticPotential_ge_centerRate`):
-   Zero separation satisfies `finiteStaticPotential N L β x₀ 0 T = 0`, while every positive
-   finite-`T` Wilson loop (`1 ≤ R < L 0`, `1 ≤ T ≤ L 1`, `N ≥ 2`, `β > 0`) satisfies
-   `finiteStaticPotential N L β x₀ R T ≥ -log (1 - e^{-12β}) > 0`.
+1. **Strict All-Coupling Non-Abelian Static Potential Floor**
+   (`finiteStaticPotential_ge_centerRate`, `finiteStaticPotential_ge_max_centerRate`):
+   Zero separation satisfies `finiteStaticPotential N L β x₀ 0 T = 0`, every positive finite-`T`
+   Wilson loop (`1 ≤ R < L 0`, `1 ≤ T ≤ L 1`, `N ≥ 2`, `β > 0`) satisfies
+   `finiteStaticPotential N L β x₀ R T ≥ -log (1 - e^{-12β}) > 0`, and when `1 ≤ T < L 1` both
+   axes combine to give the Simon–Yaffe perimeter-type lower bound
+   `finiteStaticPotential N L β x₀ R T ≥ max 1 (R / T) * (-log (1 - e^{-12β}))`.
 2. **Exact 4D `SU(N)` Bachas Spatial Concavity** (`finiteStaticPotential_concave_even`):
    On even extent `L 0 = 2 * M`, the single positivity hypothesis `0 < (⟨W_{(2r)×T}⟩_{N, L, β}).re`
    (`1 ≤ r`, `r + 1 ≤ M`, `1 ≤ T`) automatically forces strict positivity of both neighbor loops
    `(2(r - 1)) × T` and `(2(r + 1)) × T` and establishes
    `2 * V_{N, L, β}(2r; T) ≥ V_{N, L, β}(2(r - 1); T) + V_{N, L, β}(2(r + 1); T)`.
-3. **Thermodynamic-Limit Monotonicity, Subadditivity & Non-Screening String Tension**
+3. **Thermodynamic-Limit Monotonicity, Subadditivity & Asymptotic String Tension**
    (`isStaticPotentialProfile_of_tendsto_wilson`, `staticPotential_monotone`,
    `staticPotential_slope_antitone`, `staticPotential_subadditive`,
-   `staticPotential_tendsto_stringTension_and_lowerBound`):
+   `staticPotential_tendsto_stringTension_and_lowerBound`,
+   `asymptoticStringTension_linearPlusPerimeter_eq`):
    Every thermodynamic/large-`T` limit `V : ℕ → ℝ` of `finiteStaticPotential` inherits `V 0 = 0`,
    `0 ≤ V r`, and concavity, which rigorously forces everywhere-attractive monotonicity
    `V r ≤ V (r + 1)`, subadditivity `V (a + b) ≤ V a + V b`, existence of the asymptotic string
-   tension `σ(V) = ⨅ r ≥ 1, V r / r = lim_{r → ∞} V r / r ≥ 0`, and global non-screening linear
-   confinement `V r ≥ σ(V) * r`.
+   tension `σ(V) = ⨅ r ≥ 1, V r / r = lim_{r → ∞} V r / r ≥ 0`, and `V r ≥ σ(V) * r` (covering both
+   strictly confining `σ > 0` and screened perimeter `σ = 0` profiles, witnessed explicitly by
+   `asymptoticStringTension_linearPlusPerimeter_eq`).
 -/
 
 @[expose] public section
@@ -112,6 +117,41 @@ theorem finiteStaticPotential_ge_centerRate {N : ℕ} (hN : 2 ≤ N)
   rw [le_div_iff₀ hT_pos]
   linarith
 
+/-- **Two-Axis Simon–Yaffe Perimeter-Type Lower Bound on the 4D `SU(N)` Finite-`T` Static Potential**:
+When both loop dimensions are non-winding (`1 ≤ R < L 0`, `1 ≤ T < L 1`, `N ≥ 2`, `β > 0`) and
+`0 < (⟨W_{R×T}⟩_{N, L, β}).re`, combining spatial and temporal `ℤ_N` center-vortex factorization
+yields `max 1 (R / T) * (-log (1 - e^{-12β})) ≤ finiteStaticPotential N L β x₀ R T`. -/
+theorem finiteStaticPotential_ge_max_centerRate {N : ℕ} (hN : 2 ≤ N)
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (x₀ : Site4D L) {R T : ℕ} (hR1 : 1 ≤ R) (hRL : R < L 0)
+    (hT1 : 1 ≤ T) (hTL : T < L 1) {β : ℝ} (hβ : 0 < β)
+    (hpos : 0 < (wilsonExpectationC N L β (rectWilsonLoop x₀ R T)).re) :
+    0 < -Real.log (1 - Real.exp (-12 * β)) ∧
+      max 1 ((R : ℝ) / (T : ℝ)) * (-Real.log (1 - Real.exp (-12 * β))) ≤
+        finiteStaticPotential N L β x₀ R T := by
+  have h1 := finiteStaticPotential_ge_centerRate hN x₀ hR1 hRL hT1 (le_of_lt hTL) hβ hpos
+  refine ⟨h1.1, ?_⟩
+  rw [max_mul_of_nonneg _ _ (le_of_lt h1.1), one_mul]
+  refine max_le h1.2 ?_
+  have hre_le_norm :
+      (wilsonExpectationC N L β (rectWilsonLoop x₀ R T)).re ≤
+        ‖wilsonExpectationC N L β (rectWilsonLoop x₀ R T)‖ :=
+    Complex.re_le_norm _
+  have hnorm_le := le_trans
+    (norm_wilsonExpectationC_rectWilsonLoop_le_min hN (le_of_lt hβ) x₀ hR1 hRL hT1 hTL)
+    (min_le_left _ _)
+  have hlog_le :
+      Real.log ((wilsonExpectationC N L β (rectWilsonLoop x₀ R T)).re) ≤
+        (R : ℝ) * Real.log (1 - Real.exp (-12 * β)) := by
+    calc Real.log ((wilsonExpectationC N L β (rectWilsonLoop x₀ R T)).re)
+        ≤ Real.log ((1 - Real.exp (-12 * β)) ^ R) :=
+          Real.log_le_log hpos (le_trans hre_le_norm hnorm_le)
+      _ = (R : ℝ) * Real.log (1 - Real.exp (-12 * β)) := Real.log_pow _ R
+  have hT_pos : (0 : ℝ) < (T : ℝ) := Nat.cast_pos.mpr (by omega)
+  unfold finiteStaticPotential
+  rw [div_mul_eq_mul_div, div_le_div_iff_of_pos_right hT_pos]
+  linarith
+
 /-- **Non-Perturbative All-`β` Bachas Spatial Concavity of the 4D `SU(N)` Static Potential**:
 On any 4D periodic torus with `L 0 = 2 * M`, for all `1 ≤ N`, `β ∈ ℝ`, `1 ≤ r` with `r + 1 ≤ M`,
 and `1 ≤ T`, the single positivity hypothesis `0 < (⟨W_{(2r)×T}⟩_{N, L, β}).re` automatically
@@ -176,8 +216,9 @@ structure IsStaticPotentialProfile (V : ℕ → ℝ) : Prop where
   nonneg : ∀ r : ℕ, 0 ≤ V r
   concave : ∀ r : ℕ, 1 ≤ r → V (r - 1) + V (r + 1) ≤ 2 * V r
 
-/-- Concrete linear-plus-perimeter confinement witness (`V(0) = 0`, `V(r) = σ r + c` for `r ≥ 1`
-with `σ, c ≥ 0`) certifying non-vacuity of `IsStaticPotentialProfile`. -/
+/-- Concrete linear-plus-perimeter potential profile (`V(0) = 0`, `V(r) = σ r + c` for `r ≥ 1`
+with `σ, c ≥ 0`), encompassing both strictly confining (`σ > 0`) and screened perimeter (`σ = 0`)
+concave regimes. -/
 theorem isStaticPotentialProfile_linearPlusPerimeter {σ c : ℝ} (hσ : 0 ≤ σ) (hc : 0 ≤ c) :
     IsStaticPotentialProfile (fun r : ℕ => if r = 0 then 0 else σ * (r : ℝ) + c) where
   zero_at_zero := by simp
@@ -385,5 +426,35 @@ theorem staticPotential_tendsto_stringTension_and_lowerBound
     have hle : asymptoticStringTension V ≤ V r / (r : ℝ) :=
       ciInf_le hbdd ⟨r, hr1⟩
     exact (le_div_iff₀ hr_pos).mp hle
+
+/-- Exact recovery `asymptoticStringTension V = σ` on the linear-plus-perimeter family
+`V(0) = 0`, `V(r) = σ r + c` (`σ, c ≥ 0`), witnessing both strictly confining (`σ > 0`) and
+screened (`σ = 0`) concave static-potential profiles. -/
+theorem asymptoticStringTension_linearPlusPerimeter_eq {σ c : ℝ} (hσ : 0 ≤ σ) (hc : 0 ≤ c) :
+    asymptoticStringTension (fun r : ℕ => if r = 0 then 0 else σ * (r : ℝ) + c) = σ := by
+  let V : ℕ → ℝ := fun r => if r = 0 then 0 else σ * (r : ℝ) + c
+  have hlim1 := (staticPotential_tendsto_stringTension_and_lowerBound
+    (isStaticPotentialProfile_linearPlusPerimeter hσ hc)).2.1
+  have hfn : (fun n : ℕ => V (n + 1) / ((n + 1 : ℕ) : ℝ)) =
+      fun n : ℕ => σ + c / ((n + 1 : ℕ) : ℝ) := by
+    funext n
+    have hne : n + 1 ≠ 0 := Nat.succ_ne_zero n
+    have hpos : ((n + 1 : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hne
+    dsimp only [V]
+    simp only [hne, ↓reduceIte]
+    field_simp [hpos]
+  have hdiv0 : Tendsto (fun n : ℕ => c / ((n + 1 : ℕ) : ℝ)) atTop (nhds 0) :=
+    tendsto_const_nhds.div_atTop
+      (tendsto_natCast_atTop_atTop.comp (tendsto_add_atTop_nat 1))
+  have hlim2 : Tendsto (fun n : ℕ => V (n + 1) / ((n + 1 : ℕ) : ℝ)) atTop (nhds σ) := by
+    rw [hfn]
+    simpa only [add_zero] using tendsto_const_nhds.add hdiv0
+  exact tendsto_nhds_unique hlim1 hlim2
+
+/-- Explicit strictly confining (`0 < asymptoticStringTension V`) witness for any `σ > 0`, `c ≥ 0`. -/
+theorem asymptoticStringTension_linearPlusPerimeter_pos {σ c : ℝ} (hσ : 0 < σ) (hc : 0 ≤ c) :
+    0 < asymptoticStringTension (fun r : ℕ => if r = 0 then 0 else σ * (r : ℝ) + c) := by
+  rw [asymptoticStringTension_linearPlusPerimeter_eq (le_of_lt hσ) hc]
+  exact hσ
 
 end TruthMines.YangMills4DMassGap

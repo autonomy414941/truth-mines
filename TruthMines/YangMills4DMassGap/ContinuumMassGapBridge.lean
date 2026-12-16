@@ -3,15 +3,16 @@ module
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 public import Mathlib.Analysis.SpecificLimits.Basic
+public import TruthMines.YangMills4DMassGap.CenterNeutralClusterGap
 public import TruthMines.YangMills4DMassGap.CenterVortexDecay
-public import TruthMines.YangMills4DMassGap.SliceCorrelatorHankel
 
 /-!
-# 4D `SU(N)` Continuum Correlator Monotonicity, RG-Scaled Physical Mass-Gap Transfer, and Two-Loop Asymptotic-Freedom Sub-Criticality of Single-Slab Center Disorder
+# 4D `SU(N)` Continuum Correlator Monotonicity, RG-Scaled Physical Mass-Gap Transfer, and Two-Loop Asymptotic-Freedom Sub-Criticality of Single-Slab & Global-Slice Doeblin Bounds
 
 Connects non-perturbative 4D `SU(N)` (`N ≥ 2`) lattice slice correlators `sliceConnectedCorrelator`
-and center-vortex decay rates directly to the ultraviolet / infinite-volume continuum scaling limit
-under the universal two-loop pure-Yang–Mills asymptotic-freedom spacing `twoLoopLatticeSpacing`:
+and center-vortex / folded-slice transfer rates directly to the ultraviolet / infinite-volume
+continuum scaling limit under the universal two-loop pure-Yang–Mills asymptotic-freedom spacing
+`twoLoopLatticeSpacing`:
 
 1. **Unconditional Continuum Correlator OS Positivity, Monotonicity & Effective-Mass Descent**
    (`continuum_sliceCorrelator_pos_monotone_logConvex`,
@@ -24,22 +25,27 @@ under the universal two-loop pure-Yang–Mills asymptotic-freedom spacing `twoLo
    - **everywhere monotone non-increasing Euclidean-time decay** `G(n + 1) ≤ G(n)` (`Antitone G`);
    - non-negative, non-increasing effective mass
      `0 ≤ m_eff(n) ≤ m_eff(n - 1)` approaching the physical spectral gap monotonically from above.
-2. **RG-Scaled Physical Mass-Gap Transfer to Continuum Exponential Clustering**
-   (`continuum_sliceCorrelator_exponential_massGap`):
-   Along any UV/thermodynamic scaling sequence with physical time mesh
-   `2 m_k * twoLoopLatticeSpacing N Λ_L β_k → δ > 0`, lattice spectral decay at rate
-   `Δ_lat(β_k) ≥ m_phys * twoLoopLatticeSpacing N Λ_L β_k` (`m_phys > 0`) transfers directly to
-   exact continuum exponential clustering `0 ≤ G(n) ≤ G(0) * exp(-m_phys * (n * δ))` for all `n : ℕ`.
-3. **Two-Loop Asymptotic-Freedom Sub-Criticality of Single-Slab `ℤ_N` Center Disorder for All `N ≥ 2`**
+2. **Half-Torus RG-Scaled Physical Mass-Gap & Block-Collar Contraction Transfer**
+   (`continuum_sliceCorrelator_exponential_massGap`,
+   `continuum_massGap_of_blockCollarContraction`):
+   Along any UV/thermodynamic scaling sequence (`β_k → ∞`, `2 m_k * a(β_k) → δ > 0`), half-torus
+   (`2 * t ≤ M_k`, avoiding periodic wrap-around `C(2 M_k) = C(0)`) lattice decay at rate
+   `Δ_lat(β_k) ≥ m_phys * a(β_k)` (`m_phys > 0`) — or block-collar contraction `q_k ∈ (0, 1)` across
+   thickness `ℓ_k` with `(-ln q_k) / (ℓ_k * a(β_k)) ≥ m_phys` — transfers directly to exact
+   continuum exponential clustering `0 ≤ G(n) ≤ G(0) * exp(-m_phys * (n * δ))` (with strict decay
+   `G(n) < G(0)` for `n ≥ 1` whenever `0 < G(0)`). Note that on every finite 4D periodic `SU(N)`
+   torus, `zeroSliceSpatialPlaquette_centerNeutral_pos_and_expDecay` in `CenterNeutralClusterGap`
+   concretely realizes simultaneous `0 < C_{P_{12}}(0)` and half-torus `2 * t ≤ M` exponential decay.
+3. **Two-Loop Asymptotic-Freedom Sub-Criticality of Single-Slab Center Disorder & Global-Slice Doeblin Rates**
    (`twoLoopExponent_eq`, `tendsto_twoLoopLatticeSpacing_zero`,
-   `singleSlab_centerRate_div_twoLoopSpacing_tendsto_zero`):
+   `singleSlab_centerRate_div_twoLoopSpacing_tendsto_zero`,
+   `cylinderMassGap_div_twoLoopSpacing_tendsto_zero`):
    Verifies `b₁ / (2 b₀²) = 51 / 121` and `1 / (4 N b₀) = 12 π² / (11 N²) < 12` for **every**
-   `N ≥ 2`, proving `twoLoopLatticeSpacing N Λ_L β → 0` while the exact single-link-slab `ℤ_N`
-   center rate `-log (1 - e^{-12β})` proved on 4D `SU(N)` in `CenterVortexDecay.lean` satisfies
-   `lim_{β → ∞} (-log (1 - e^{-12β})) / twoLoopLatticeSpacing N Λ_L β = 0` for all `N ≥ 2` and
-   `Λ_L > 0`. This establishes quantitatively on the genuine 4D `SU(N)` theory why a non-vanishing
-   continuum mass gap or string tension requires multi-scale thick-vortex / block renormalization
-   across scales `ℓ(β) ∝ a(β)⁻¹`.
+   `N ≥ 2`, proving `twoLoopLatticeSpacing N Λ_L β → 0` while both the single-link-slab `ℤ_N`
+   center rate `-log (1 - e^{-12β})` and the center-neutral global-slice Doeblin cylinder mass gap
+   `cylinderMassGap L β` vanish in physical two-loop units as `β → ∞`. This demonstrates on the
+   genuine 4D `SU(N)` theory why a non-vanishing continuum mass gap requires multi-scale spatial-block
+   renormalization across physical correlation scales `ℓ(β) ∝ a(β)⁻¹`.
 -/
 
 @[expose] public section
@@ -347,13 +353,17 @@ theorem continuum_sliceCorrelator_pos_monotone_logConvex
               ring }
   exact ⟨hOS, continuumOSCorrelator_antitone hOS⟩
 
-/-- **RG-Scaled Physical Mass-Gap Transfer Theorem for 4D `SU(N)` Slice Correlators**:
+/-- **Half-Torus RG-Scaled Physical Mass-Gap Transfer Theorem for 4D `SU(N)` Slice Correlators**:
 If `2 m_k * twoLoopLatticeSpacing N Λ_L β_k → δ > 0` and the 4D `SU(N)` slice correlators decay
-at lattice rate `Δ_lat(β_k) ≥ m_phys * twoLoopLatticeSpacing N Λ_L β_k` (`m_phys > 0`), then the
-continuum two-point correlator satisfies exact physical exponential clustering
-`0 ≤ G(n) ≤ G(0) * exp(-m_phys * (n * δ))` for every `n : ℕ`. -/
+on the non-wrap-around half-torus `2 * t ≤ M_k` (`L_k 0 = 2 M_k`) at lattice rate
+`Δ_lat(β_k) ≥ m_phys * twoLoopLatticeSpacing N Λ_L β_k` (`m_phys > 0`), then the continuum
+two-point correlator satisfies exact physical exponential clustering
+`0 ≤ G(n) ≤ G(0) * exp(-m_phys * (n * δ))` for every `n : ℕ` (with strict decay `G(n) < G(0)` for
+`n ≥ 1` whenever `0 < G(0)`). Note that on every finite 4D periodic `SU(N)` torus (`N ≥ 2`,
+`∀ μ, 2 ≤ L μ`, `β > 0`), `zeroSliceSpatialPlaquette_centerNeutral_pos_and_expDecay` concretely
+satisfies `0 < C_{P_{12}}(0)` together with half-torus `2 * t ≤ M` exponential decay. -/
 theorem continuum_sliceCorrelator_exponential_massGap
-    (N : ℕ) {Λ_L δ m_phys : ℝ}
+    (N : ℕ) {Λ_L δ m_phys : ℝ} (hδ : 0 < δ) (hm : 0 < m_phys)
     (Lseq : ℕ → Fin 4 → ℕ) [∀ k μ, NeZero (Lseq k μ)]
     (Mseq : ℕ → ℕ) (heven : ∀ k, Lseq k 0 = 2 * Mseq k)
     (βseq Zseq : ℕ → ℝ) (hZ : ∀ k, 0 ≤ Zseq k)
@@ -364,7 +374,7 @@ theorem continuum_sliceCorrelator_exponential_massGap
     (Oseq : ∀ k, GaugeConfig N (Lseq k) → ℝ)
     (hO : ∀ k, IsZeroSliceSpatialObservable (Oseq k))
     (hO_cont : ∀ k, Continuous (Oseq k))
-    (hdecay : ∀ᶠ k in atTop, ∀ t : ℕ, t ≤ Mseq k →
+    (hdecay : ∀ᶠ k in atTop, ∀ t : ℕ, 2 * t ≤ Mseq k →
       sliceConnectedCorrelator N (Lseq k) (βseq k) (Oseq k) (2 * t) ≤
         sliceConnectedCorrelator N (Lseq k) (βseq k) (Oseq k) 0 *
           Real.exp (-(m_phys * twoLoopLatticeSpacing N Λ_L (βseq k)) * ((2 * t : ℕ) : ℝ)))
@@ -373,31 +383,121 @@ theorem continuum_sliceCorrelator_exponential_massGap
       Tendsto (fun k =>
         Zseq k * sliceConnectedCorrelator N (Lseq k) (βseq k) (Oseq k) (2 * (n * mseq k)))
         atTop (nhds (G n))) :
-    ∀ n : ℕ, 0 ≤ G n ∧ G n ≤ G 0 * Real.exp (-m_phys * ((n : ℝ) * δ)) := by
+    (∀ n : ℕ, 0 ≤ G n ∧ G n ≤ G 0 * Real.exp (-m_phys * ((n : ℝ) * δ))) ∧
+      (0 < G 0 → ∀ n : ℕ, 1 ≤ n → G n < G 0) := by
   have hOS := (continuum_sliceCorrelator_pos_monotone_logConvex N Lseq Mseq heven
     βseq Zseq hZ mseq hhor Oseq hO hO_cont hlim).1
-  intro n
-  refine ⟨hOS.nonneg n, ?_⟩
-  have hG0 : Tendsto (fun k => Zseq k * sliceConnectedCorrelator N (Lseq k) (βseq k) (Oseq k) 0)
-      atTop (nhds (G 0)) := by
-    simpa using hlim 0
-  have hexp_tendsto :
+  have hmain : ∀ n : ℕ, 0 ≤ G n ∧ G n ≤ G 0 * Real.exp (-m_phys * ((n : ℝ) * δ)) := by
+    intro n
+    refine ⟨hOS.nonneg n, ?_⟩
+    have hG0 : Tendsto (fun k => Zseq k * sliceConnectedCorrelator N (Lseq k) (βseq k) (Oseq k) 0)
+        atTop (nhds (G 0)) := by
+      simpa using hlim 0
+    have hexp_tendsto :
+        Tendsto (fun k =>
+            Real.exp (-m_phys * ((n : ℝ) * (2 * (mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)))))
+          atTop (nhds (Real.exp (-m_phys * ((n : ℝ) * δ)))) :=
+      Real.continuous_exp.continuousAt.tendsto.comp
+        ((hmesh.const_mul (n : ℝ)).const_mul (-m_phys))
+    refine le_of_tendsto_of_tendsto (hlim n) (hG0.mul hexp_tendsto) ?_
+    filter_upwards [hhor (2 * n), hdecay] with k hkn hkdec
+    have h2t : 2 * (n * mseq k) ≤ Mseq k := by
+      simpa [Nat.mul_assoc] using hkn
+    have hstep := hkdec (n * mseq k) h2t
+    have hmul := mul_le_mul_of_nonneg_left hstep (hZ k)
+    have hexp_eq :
+        -(m_phys * twoLoopLatticeSpacing N Λ_L (βseq k)) * (((2 * (n * mseq k) : ℕ) : ℝ)) =
+          -m_phys * ((n : ℝ) * (2 * (mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k))) := by
+      push_cast
+      ring
+    rw [hexp_eq] at hmul
+    linarith
+  refine ⟨hmain, fun hG0_pos n hn1 => ?_⟩
+  have hn_pos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast (show 0 < n by omega)
+  have hprod : 0 < m_phys * ((n : ℝ) * δ) := by positivity
+  have harg_neg : -m_phys * ((n : ℝ) * δ) < 0 := by linarith
+  have hexp_lt1 : Real.exp (-m_phys * ((n : ℝ) * δ)) < 1 := Real.exp_lt_one_iff.mpr harg_neg
+  calc
+    G n ≤ G 0 * Real.exp (-m_phys * ((n : ℝ) * δ)) := (hmain n).2
+    _ < G 0 * 1 := mul_lt_mul_of_pos_left hexp_lt1 hG0_pos
+    _ = G 0 := mul_one _
+
+/-- **Thick-Collar / Block-Transfer Continuum Mass-Gap Criterion (`-ln(q_k) / (ℓ_k a(β_k)) ≥ m_phys`)**:
+Along an asymptotically free weak-coupling sequence (`β_k → ∞`, `0 < Λ_L`,
+`2 m_k * a(N, Λ_L, β_k) → δ > 0`), if thickness-`ℓ_k` (`1 ≤ ℓ_k`) transfer collars achieve
+contraction factor `q_k ∈ (0, 1)` on half-torus (`2 * t ≤ M_k`) center-neutral slice correlators
+`C_O(2t) ≤ C_O(0) * exp (-((-ln q_k) / ℓ_k) * (2t))` with physical block rate
+`m_phys ≤ (-ln q_k) / (ℓ_k * a(N, Λ_L, β_k))` (`m_phys > 0`), then `a(N, Λ_L, β_k) → 0` and every
+subsequential continuum correlator `G(n)` decays exponentially at physical rate `m_phys`. -/
+theorem continuum_massGap_of_blockCollarContraction
+    {N : ℕ} (hN : 1 ≤ N) {Λ_L δ m_phys : ℝ} (hΛ : 0 < Λ_L) (hδ : 0 < δ) (hm : 0 < m_phys)
+    (Lseq : ℕ → Fin 4 → ℕ) [∀ k μ, NeZero (Lseq k μ)]
+    (Mseq : ℕ → ℕ) (heven : ∀ k, Lseq k 0 = 2 * Mseq k)
+    (βseq Zseq : ℕ → ℝ) (hβ_top : Tendsto βseq atTop atTop) (hZ : ∀ k, 0 ≤ Zseq k)
+    (mseq ℓseq : ℕ → ℕ) (hℓ : ∀ k, 1 ≤ ℓseq k)
+    (qseq : ℕ → ℝ) (hq_pos : ∀ k, 0 < qseq k)
+    (hhor : ∀ n : ℕ, ∀ᶠ k in atTop, n * mseq k ≤ Mseq k)
+    (hmesh : Tendsto (fun k => 2 * (mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k))
+      atTop (nhds δ))
+    (Oseq : ∀ k, GaugeConfig N (Lseq k) → ℝ)
+    (hO : ∀ k, IsZeroSliceSpatialObservable (Oseq k))
+    (hO_cont : ∀ k, Continuous (Oseq k))
+    (hcollar : ∀ᶠ k in atTop, ∀ t : ℕ, 2 * t ≤ Mseq k →
+      sliceConnectedCorrelator N (Lseq k) (βseq k) (Oseq k) (2 * t) ≤
+        sliceConnectedCorrelator N (Lseq k) (βseq k) (Oseq k) 0 *
+          Real.exp (-((-Real.log (qseq k)) / (ℓseq k : ℝ)) * ((2 * t : ℕ) : ℝ)))
+    (hrate : ∀ᶠ k in atTop,
+      m_phys ≤ (-Real.log (qseq k)) /
+        ((ℓseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)))
+    {G : ℕ → ℝ}
+    (hlim : ∀ n : ℕ,
       Tendsto (fun k =>
-          Real.exp (-m_phys * ((n : ℝ) * (2 * (mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)))))
-        atTop (nhds (Real.exp (-m_phys * ((n : ℝ) * δ)))) :=
-    Real.continuous_exp.continuousAt.tendsto.comp
-      ((hmesh.const_mul (n : ℝ)).const_mul (-m_phys))
-  refine le_of_tendsto_of_tendsto (hlim n) (hG0.mul hexp_tendsto) ?_
-  filter_upwards [hhor n, hdecay] with k hkn hkdec
-  have hstep := hkdec (n * mseq k) hkn
-  have hmul := mul_le_mul_of_nonneg_left hstep (hZ k)
-  have hexp_eq :
-      -(m_phys * twoLoopLatticeSpacing N Λ_L (βseq k)) * (((2 * (n * mseq k) : ℕ) : ℝ)) =
-        -m_phys * ((n : ℝ) * (2 * (mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k))) := by
-    push_cast
-    ring
-  rw [hexp_eq] at hmul
-  linarith
+        Zseq k * sliceConnectedCorrelator N (Lseq k) (βseq k) (Oseq k) (2 * (n * mseq k)))
+        atTop (nhds (G n))) :
+    Tendsto (fun k => twoLoopLatticeSpacing N Λ_L (βseq k)) atTop (nhds 0) ∧
+      (∀ᶠ k in atTop, qseq k < 1) ∧
+      (∀ n : ℕ, 0 ≤ G n ∧ G n ≤ G 0 * Real.exp (-m_phys * ((n : ℝ) * δ))) ∧
+      (0 < G 0 → ∀ n : ℕ, 1 ≤ n → G n < G 0) := by
+  have ha_zero : Tendsto (fun k => twoLoopLatticeSpacing N Λ_L (βseq k)) atTop (nhds 0) :=
+    (tendsto_twoLoopLatticeSpacing_zero hN hΛ).comp hβ_top
+  have hq_lt1 : ∀ᶠ k in atTop, qseq k < 1 := by
+    filter_upwards [hβ_top.eventually_gt_atTop 0, hrate] with k hβk hratek
+    have ha_pos : 0 < twoLoopLatticeSpacing N Λ_L (βseq k) :=
+      twoLoopLatticeSpacing_pos hN hΛ hβk
+    have hℓ_pos : (0 : ℝ) < (ℓseq k : ℝ) := Nat.cast_pos.mpr (lt_of_lt_of_le Nat.zero_lt_one (hℓ k))
+    have hden_pos : 0 < (ℓseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) :=
+      mul_pos hℓ_pos ha_pos
+    have hlog_neg : Real.log (qseq k) < 0 := by
+      have := (le_div_iff₀ hden_pos).mp hratek
+      have : 0 < m_phys * ((ℓseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) :=
+        mul_pos hm hden_pos
+      linarith
+    rw [← Real.exp_log (hq_pos k)]
+    exact Real.exp_lt_one_iff.mpr hlog_neg
+  refine ⟨ha_zero, hq_lt1, continuum_sliceCorrelator_exponential_massGap N hδ hm Lseq Mseq heven
+    βseq Zseq hZ mseq hhor hmesh Oseq hO hO_cont ?_ hlim⟩
+  filter_upwards [hβ_top.eventually_gt_atTop 0, hcollar, hrate] with k hβk hcolk hratek
+  intro t h2t
+  have ha_pos : 0 < twoLoopLatticeSpacing N Λ_L (βseq k) :=
+    twoLoopLatticeSpacing_pos hN hΛ hβk
+  have hℓ_pos : (0 : ℝ) < (ℓseq k : ℝ) := Nat.cast_pos.mpr (lt_of_lt_of_le Nat.zero_lt_one (hℓ k))
+  have hden_pos : 0 < (ℓseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) :=
+    mul_pos hℓ_pos ha_pos
+  have hmul_rate : m_phys * ((ℓseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) ≤
+      -Real.log (qseq k) := (le_div_iff₀ hden_pos).mp hratek
+  have hdiv_rate : m_phys * twoLoopLatticeSpacing N Λ_L (βseq k) ≤
+      (-Real.log (qseq k)) / (ℓseq k : ℝ) := by
+    rw [le_div_iff₀ hℓ_pos]
+    linarith
+  have hC0_nn : 0 ≤ sliceConnectedCorrelator N (Lseq k) (βseq k) (Oseq k) 0 :=
+    le_trans (abs_nonneg _) (abs_sliceConnectedCorrelator_le_zero (βseq k) (hO_cont k) 0)
+  have hexp_le :
+      Real.exp (-((-Real.log (qseq k)) / (ℓseq k : ℝ)) * ((2 * t : ℕ) : ℝ)) ≤
+        Real.exp (-(m_phys * twoLoopLatticeSpacing N Λ_L (βseq k)) * ((2 * t : ℕ) : ℝ)) := by
+    apply Real.exp_le_exp.mpr
+    have ht_nn : (0 : ℝ) ≤ ((2 * t : ℕ) : ℝ) := Nat.cast_nonneg _
+    nlinarith
+  exact le_trans (hcolk t h2t) (mul_le_mul_of_nonneg_left hexp_le hC0_nn)
 
 /-! ## Section 3: Two-Loop Asymptotic-Freedom Sub-Criticality of Single-Slab `ℤ_N` Center Disorder -/
 
@@ -526,5 +626,44 @@ theorem singleSlab_centerRate_div_twoLoopSpacing_tendsto_zero
                 rw [mul_div_mul_comm]
             _ = (2 * Λ_L) * Real.exp (-(12 - α) * β) := by
                 rw [div_inv_eq_mul, hsub_exp]
+
+/-- **Two-Loop Asymptotic-Freedom Sub-Criticality of the Global-Slice Doeblin Cylinder Mass Gap**:
+For every `N ≥ 2`, non-degenerate 4D periodic torus `L`, and `Λ_L > 0`, the center-neutral
+global-slice Doeblin decay rate `cylinderMassGap L β` proved in `CenterNeutralClusterGap` satisfies
+`lim_{β → ∞} cylinderMassGap L β / twoLoopLatticeSpacing N Λ_L β = 0`, showing quantitatively why
+the continuum mass gap requires spatially localized multi-scale block renormalization across scales
+`ℓ(β) ∝ a(β)⁻¹` rather than uniform single-slice Doeblin minorization. -/
+theorem cylinderMassGap_div_twoLoopSpacing_tendsto_zero
+    {N : ℕ} (hN : 2 ≤ N) (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)] {Λ_L : ℝ} (hΛ : 0 < Λ_L) :
+    Tendsto (fun β : ℝ => cylinderMassGap L β / twoLoopLatticeSpacing N Λ_L β)
+      atTop (nhds 0) := by
+  have h1 : (1 : ℝ) ≤ ((L 1 * L 2 * L 3 : ℕ) : ℝ) := by
+    exact_mod_cast Nat.succ_le_of_lt
+      (Nat.mul_pos (Nat.mul_pos (Nat.pos_of_ne_zero (NeZero.ne (L 1)))
+        (Nat.pos_of_ne_zero (NeZero.ne (L 2)))) (Nat.pos_of_ne_zero (NeZero.ne (L 3))))
+  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds
+    (singleSlab_centerRate_div_twoLoopSpacing_tendsto_zero hN hΛ) ?_ ?_
+  · filter_upwards [Filter.eventually_gt_atTop 0] with β hβ
+    exact div_nonneg (le_of_lt (cylinderMassGap_pos hβ))
+      (le_of_lt (twoLoopLatticeSpacing_pos (by omega) hΛ hβ))
+  · filter_upwards [Filter.eventually_gt_atTop 0] with β hβ
+    have hexp_le : Real.exp (-12 * β * ((L 1 * L 2 * L 3 : ℕ) : ℝ)) ≤ Real.exp (-12 * β) :=
+      Real.exp_le_exp.mpr (by nlinarith)
+    have h1m_pos : 0 < 1 - Real.exp (-12 * β) := by
+      have : Real.exp (-12 * β) < 1 := Real.exp_lt_one_iff.mpr (by linarith)
+      linarith
+    have hlog_le : Real.log (1 - Real.exp (-12 * β)) ≤
+        Real.log (1 - Real.exp (-12 * β * ((L 1 * L 2 * L 3 : ℕ) : ℝ))) :=
+      Real.log_le_log h1m_pos (by linarith)
+    have hlogV_neg : Real.log (1 - Real.exp (-12 * β * ((L 1 * L 2 * L 3 : ℕ) : ℝ))) < 0 := by
+      have hpos : 0 < 1 - Real.exp (-12 * β * ((L 1 * L 2 * L 3 : ℕ) : ℝ)) := by linarith
+      have hlt1 : 1 - Real.exp (-12 * β * ((L 1 * L 2 * L 3 : ℕ) : ℝ)) < 1 := by
+        linarith [Real.exp_pos (-12 * β * ((L 1 * L 2 * L 3 : ℕ) : ℝ))]
+      exact Real.log_neg hpos hlt1
+    have hgap_le : cylinderMassGap L β ≤ -Real.log (1 - Real.exp (-12 * β)) := by
+      unfold cylinderMassGap
+      linarith
+    exact div_le_div_of_nonneg_right hgap_le
+      (le_of_lt (twoLoopLatticeSpacing_pos (by omega) hΛ hβ))
 
 end TruthMines.YangMills4DMassGap

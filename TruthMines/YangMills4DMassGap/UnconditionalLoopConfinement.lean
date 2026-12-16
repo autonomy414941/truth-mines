@@ -4,7 +4,7 @@ public import TruthMines.YangMills4DMassGap.PlaquetteThermodynamics
 public import TruthMines.YangMills4DMassGap.StaticPotentialConfinement
 
 /-!
-# Unconditional All-Coupling 4D `SU(N)` Wilson-Loop Positivity, Bachas Concavity, and Two-Sided String-Tension Enclosures
+# Unconditional All-Coupling 4D `SU(N)` Wilson-Loop Positivity, Bachas Concavity, and Two-Sided Log-Per-Area Enclosures
 
 Combines 4D Osterwalder–Seiler staple Cauchy–Schwarz and two-axis log-convexity with hypercubic
 plaquette equidistribution and `PlaquetteThermodynamics` (`avgPlaquette_pos`,
@@ -18,10 +18,11 @@ periodic tori `isoTorus (2 * M)` (`N ≥ 2`, `M ≥ 1`):
 - **Unconditional all-coupling strict positivity** `0 < (avgPlaquette N (isoTorus (2 * M)) β)^{4 r t} ≤ Re ⟨W_{(2r)×(2t)}(x₀)⟩`
   for every `N ≥ 2`, `M ≥ 1`, `β > 0`, `r ≤ M`, `t ≤ M` (`rectWilsonLoop_even_pos_all_couplings`);
 - **Unconditional all-coupling 4D `SU(N)` Bachas spatial concavity**
-  `finiteStaticPotential_concave_unconditional` with **zero positivity assumptions**;
-- **Unconditional all-coupling two-sided per-area lattice string-tension enclosure**
-  `rectWilsonLoop_areaTension_twoSided_bounds` and **self-contained volume- and loop-size-uniform
-  weak-coupling UV asymptotic-freedom vanishing** `exists_beta_areaTension_le`.
+  `finiteStaticPotential_concave_unconditional` and unconditional two-axis Simon–Yaffe potential floor
+  `finiteStaticPotential_ge_max_centerRate_unconditional` with **zero positivity assumptions**;
+- **Unconditional all-coupling two-sided finite-loop log-per-area enclosure**
+  `rectWilsonLoop_logPerArea_twoSided_bounds` and **self-contained volume- and loop-size-uniform
+  weak-coupling UV log-per-area vanishing** `exists_beta_logPerArea_le`.
 -/
 
 @[expose] public section
@@ -556,7 +557,7 @@ theorem wilsonExpectationC_rectWilsonLoop_one_one_re_eq_avgPlaquette {N K : ℕ}
     ne_of_gt (Nat.cast_pos.mpr (card_plaquette4D_pos (isoTorus K)))
   simp [Finset.sum_const, mul_div_cancel_left₀ _ hP_ne]
 
-/-! ## Section 3: Unconditional Positivity, Bachas Concavity, and Two-Sided String-Tension Bounds -/
+/-! ## Section 3: Unconditional Positivity, Bachas Concavity, and Two-Sided Log-Per-Area Bounds -/
 
 /-- **Unconditional All-Coupling Strict Positivity of Even-by-Even 4D `SU(N)` Wilson Loops**:
 For every `N ≥ 2`, `M ≥ 1`, `β > 0`, `x₀ : Site4D (isoTorus (2 * M))`, `r ≤ M`, and `t ≤ M`,
@@ -601,10 +602,29 @@ theorem finiteStaticPotential_concave_unconditional {N : ℕ} (hN : 2 ≤ N)
     (by omega) rfl β x₀ hr1 hrM (by omega : 1 ≤ 2 * t)
     (lt_of_lt_of_le hpos.1 hpos.2)).2.2
 
-/-- **Unconditional All-Coupling Two-Sided 4D `SU(N)` Per-Area Lattice String-Tension Enclosure**:
+/-- **Unconditional Two-Axis Simon–Yaffe Perimeter-Type Static-Potential Lower Bound**
+(zero positivity hypotheses): for every `N ≥ 2`, `β > 0`, `1 ≤ r < M`, `1 ≤ t < M`,
+`max 1 ((2r) / (2t)) * (-ln(1 - e^{-12β})) ≤ finiteStaticPotential N (isoTorus (2 * M)) β x₀ (2r) (2t)`. -/
+theorem finiteStaticPotential_ge_max_centerRate_unconditional {N : ℕ} (hN : 2 ≤ N)
+    {M : ℕ} {β : ℝ} (hβ : 0 < β)
+    (x₀ : Site4D (isoTorus (2 * M))) {r t : ℕ}
+    (hr1 : 1 ≤ r) (hrM : r < M) (ht1 : 1 ≤ t) (htM : t < M) :
+    haveI : NeZero (2 * M) := ⟨by omega⟩
+    max 1 (((2 * r : ℕ) : ℝ) / ((2 * t : ℕ) : ℝ)) *
+        (-Real.log (1 - Real.exp (-12 * β))) ≤
+      finiteStaticPotential N (isoTorus (2 * M)) β x₀ (2 * r) (2 * t) := by
+  have : NeZero (2 * M) := ⟨by omega⟩
+  have hpos := rectWilsonLoop_even_pos_all_couplings hN (by omega : 1 ≤ M) hβ x₀
+    (le_of_lt hrM) (le_of_lt htM)
+  exact (finiteStaticPotential_ge_max_centerRate hN (L := isoTorus (2 * M)) x₀
+    (by omega : 1 ≤ 2 * r) (show 2 * r < 2 * M by omega)
+    (by omega : 1 ≤ 2 * t) (show 2 * t < 2 * M by omega)
+    hβ (lt_of_lt_of_le hpos.1 hpos.2)).2
+
+/-- **Unconditional All-Coupling Two-Sided 4D `SU(N)` Finite-Loop Log-Per-Area Enclosure**:
 For every `N ≥ 2`, `M ≥ 2`, `β > 0`, `x₀ : Site4D (isoTorus (2 * M))`, `1 ≤ r < M`, and `1 ≤ t < M`,
 `0 < -ln(1 - e^{-12β}) / min(2r, 2t) ≤ -ln(Re ⟨W_{(2r)×(2t)}(x₀)⟩) / ((2r)(2t)) ≤ -ln u_p(β)`. -/
-theorem rectWilsonLoop_areaTension_twoSided_bounds {N : ℕ} (hN : 2 ≤ N)
+theorem rectWilsonLoop_logPerArea_twoSided_bounds {N : ℕ} (hN : 2 ≤ N)
     {M : ℕ} {β : ℝ} (hβ : 0 < β)
     (x₀ : Site4D (isoTorus (2 * M))) {r t : ℕ}
     (hr1 : 1 ≤ r) (hrM : r < M) (ht1 : 1 ≤ t) (htM : t < M) :
@@ -669,11 +689,11 @@ theorem rectWilsonLoop_areaTension_twoSided_bounds {N : ℕ} (hN : 2 ≤ N)
     linarith
 
 /-- **Self-Contained Volume- and Loop-Size-Uniform Weak-Coupling UV Vanishing of the 4D `SU(N)`
-Per-Area Lattice String Tension**:
+Finite-Loop Log-Per-Area Ratio**:
 For every `N ≥ 2` and `ε > 0`, there exists `β₀ > 0` (independent of `M`, `r`, `t`, `x₀`) such that
 for all `M ≥ 1`, `1 ≤ r ≤ M`, `1 ≤ t ≤ M`, `x₀ : Site4D (isoTorus (2 * M))`, and `β ≥ β₀`,
 `0 ≤ -ln(Re ⟨W_{(2r)×(2t)}(x₀)⟩) / ((2r)(2t)) ≤ ε`. -/
-theorem exists_beta_areaTension_le {N : ℕ} (hN : 2 ≤ N) {ε : ℝ} (hε : 0 < ε) :
+theorem exists_beta_logPerArea_le {N : ℕ} (hN : 2 ≤ N) {ε : ℝ} (hε : 0 < ε) :
     ∃ β₀ : ℝ, 0 < β₀ ∧
       ∀ {M : ℕ} (hM : 1 ≤ M) {r t : ℕ}, 1 ≤ r → r ≤ M → 1 ≤ t → t ≤ M →
         ∀ (x₀ : Site4D (isoTorus (2 * M))) {β : ℝ}, β₀ ≤ β →
