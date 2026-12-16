@@ -204,4 +204,4 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Draft #717 (41557876): fair odd interval. Global convexity route: mixed convolution Holder implies gauge triangle inequality. Necessary local tilted bound is B>=-(alpha-1)A on centered directions; verified at independent bits, open for correlated laws. Conditional coordinate monotonicity fails, not global conjecture.
+Draft #717 (41557876): fair odd interval. Exact integer-lattice counterexamples to both mixed Holder and gauge convexity at h=4 alpha=3/2. Binary coordinatewise model not refuted: carry collisions essential, with no injective order-four sum-preserving cube embedding for the counterexample support. A cube-specific proof is needed.
