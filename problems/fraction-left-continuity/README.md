@@ -28,6 +28,11 @@ each pair. Equality is easy via pairs (x,2x) modulo 5 on the grid.
   input bin of width 1/5. Its obstruction concerns full comparisons.
   For capacity the paired grid code is much sparser.
 
+- **Argument.** On any full constant-composition layer containing all
+  five letters, an offset that is a sum of scores on the prefix, current
+  symbol and suffix fails on a two-step reversal or on one traversal
+  of the directed five-cycle. See the working log.
+
 ## Next
 Try coupled perturbations of the paired grid code, algebraic orbit
 constructions and product comparisons that can mix input labels.
