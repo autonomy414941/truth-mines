@@ -1,39 +1,93 @@
-# A quadratic improvement for avoiding a state
+# Avoiding a state in at most $n^2/2+n$ letters
 
 In a complete deterministic automaton on $n$ states, let $q$ be any state
 that some word omits from the image of the whole automaton. There is a
 word omitting $q$ of length at most
 
 $$
-2(1-\log 2)n^2+3n+2.
+\left\lfloor n^2/2\right\rfloor+n.
 $$
 
-Here $\log$ denotes the natural logarithm. The leading coefficient is
-about $0.613706$. The alphabet is arbitrary. In particular the bound
-holds for every state of a strongly connected synchronizing automaton
-on at least two states. A reset followed by a path to any other state
-shows avoidability in this case. Without strong connectivity the
-qualification about avoidability matters, since a sink fixed by every
+The alphabet is arbitrary. In particular this holds for every state of a
+strongly connected synchronizing automaton on at least two states. A
+reset followed by a path to any other state shows avoidability in this
+case. The qualification matters in general, since a sink fixed by every
 letter is unavoidable.
 
-The two statements are `avoiding_word` and `avoiding_threshold` in
-[Bound.lean](Bound.lean), in the namespace `TruthMines.AvoidingThreshold`.
+The theorems are `avoiding_word_half` and `avoiding_threshold_half` in
+[Half.lean](Half.lean), in the namespace `TruthMines.AvoidingThreshold`.
 
 ## External problem and comparison
 
 [Szykuła, *Synchronizing Automata: Open Problems*](https://doi.org/10.4204/EPTCS.451.3)
-§2.2, Conjecture 2 asks for $2n-2$ in the synchronizing setting. The
-conjectured linear bound remains open even with strong connectivity.
-The same section gives $(n-1)(n-2)+2$ by iterating the
+§2.2, Conjecture 2 asks for $2n-2$ in the synchronizing setting.
+[Ferens, Szykuła and Vorel, Conjecture 13](https://doi.org/10.4230/LIPIcs.MFCS.2021.46)
+concerns the extremal one-state avoiding threshold for general automata.
+The conjectured linear order remains open even with strong connectivity
+and synchronization.
+
+The survey gives $(n-1)(n-2)+2$ by iterating the
 [avoid-or-compress lemma](https://doi.org/10.4230/LIPIcs.STACS.2018.56).
 The discussion following Corollary 20 on p. 45 improves this to
 $n^2-n\log_2 n+O(n)$. The [MathDiscoveries formalization](https://github.com/mathdiscoveries/cerny-synchronizing-automata/blob/main/CernyAutomata/fidelity.json)
 gives an explicit sum of this order in `strongly_connected_avoiding_threshold_le`
-and `avoidingBound_eq_sum`. Our bound reduces the leading coefficient
-by about 38.6%. The comparison is asymptotic. For small $n$ one can
-keep the earlier bound.
+and `avoidingBound_eq_sum`. The [earlier result in this directory](https://github.com/tomato414941/truth-mines/pull/480)
+gives $2(1-\log 2)n^2+3n+2$. The new bound reduces the leading coefficient
+from about $0.613706$ to $1/2$, an improvement of about $18.5\%$.
 
-## How comparing two images helps
+## Growing two counts together
+
+First assume strong connectivity. Suppose every word of length at most
+$T=\lfloor n^2/2\rfloor+n$ covers $q$. At time $t$ consider words of
+length at most $t$. Write $d$ for the largest defect $n-|Qv|$.
+For each word $w$, call an output **protected** if it belongs to
+$Quw$ for every prefix $u$ of length at most $T-t$. Write $p$ for the
+largest number of protected outputs. The two maxima may use different
+words. Protection persists as $t$ increases.
+
+[Protected.lean](Protected.lean) proves that if $d+p\ge k$ and $k+2\le n$,
+then the sum reaches at least $k+2$ at time $t+k+1$. Here is the argument
+when $d+p=k$.
+
+1. Choose $w$ with $p$ protected outputs. At most $d+p$ states map into
+   those outputs under $w$, since the other $|Qw|-p$ outputs each use at
+   least one input. Steer $q$ outside this preimage by a shortest path $a$,
+   of length at most $d+p$. The word $aw$ retains the old protected outputs
+   and also protects $qaw$, since every allowed prefix still covers $q$.
+2. Choose $v$ with defect $d$. If any suffix of length at most $k+1$
+   decreases its rank, the two gains suffice. Otherwise all these suffixes
+   are injective on $Qv$. At least $k+2$ states can reach $q$ in at most
+   $k+1$ letters, by strong connectivity. At least $k+2-d=p+2$ of them
+   belong to $Qv$. Each such $x$ is protected at the new time. Indeed,
+   choose a short suffix taking $x$ to $q$. After any allowed prefix the
+   resulting word still covers $q$, and $x$ is its unique possible source
+   within $Qv$.
+
+If the starting sum is $k+1$, just the first step suffices. The formal
+proof works directly with witnesses to the lower bound on the sum.
+
+At time zero we can start with $k=0$ or $1$, since $q$ is protected.
+The inequality $4t\le k^2$ is preserved by each step because
+$(k+2)^2-k^2=4(k+1)$. Choose the starting parity to reach $k=n$.
+Then $2t+n\le T$. By the affine span argument in [Images.lean](Images.lean),
+an image of minimum rank $Qv$ through time $t$ can shrink in at most $n$
+more letters. But every image through time $t+n$ has size at least
+$p\ge n-d=|Qv|$, since appending the word witnessing $p$ must cover all
+its protected outputs. This contradiction proves the bound.
+
+For general automata let $C$ be the terminal strongly connected component
+containing $q$, or the empty set if there is none. Clear all $m$ states
+outside $C$ that can reach $q$. Once outside these $m$ states a trajectory
+cannot return. With $r$ of them still occupied, a shortest exit from the
+occupied set costs at most $m-r+1$ letters. Clearing them costs at most
+$m(m+1)/2$. The remaining states that can reach $q$ lie in $C$. Apply
+the first result there if needed. The two costs sum to at most
+$n^2/2+n$ because $m+|C|\le n$.
+
+## Earlier proof by comparing two images
+
+The argument below gives the previous bound in `avoiding_word` and
+`avoiding_threshold` in [Bound.lean](Bound.lean).
 
 Let $P$ consist of the states that can reach $q$, and put
 $S(w)=Qw\cap P$ and $r(w)=|S(w)|$. A state outside $P$ cannot
