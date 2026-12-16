@@ -18,9 +18,11 @@ Conjectured correction −p² ln ln(q)/(q |ln(1−p)|). The receiver cannot reli
 
 Lean already checks the channel in run-length coordinates, the mutual information tests, and a fixed fractional saving on log q for each extra survivor in a run. Use a surrogate law that normally emits a singleton length but with probability 1/q draws the duration of a geometric number of survivors. Two-survivor runs get a strict discount thanks to a common atom with the singleton. The conditional cost of the collapsed trace is bounded by the mask cost plus a constant times geometrically discounted equal pairs. To charge the first flag, the only ambiguity after a deletion requires either the current symbol or the preceding retained symbol at the next retained position.
 
+The converse is complete in Lean. A sum of missing distinct-letter counts on all shorter prefixes pays for the exceptional case where a repeat already occurred inside the current window. For output lag weights r and t (1/2 ≤ r < t < 1), independent deletion replaces them on the input side by d+p r and d+p t, with common factor p². Split the input lags at ln ln q / |ln d|. Before the split, spend the log q saving on adjacent matches. After it, dominate the r score by the t score. The window coefficient can approach p/|ln d|.
+
 ## Next
 
-On prepending a letter, price matches with the preceding J letters and reward long-range matches by geometric weights t. Interpolate the output pair count discounted by r<t with the adjacent and t-discounted counts by thinning. For achievability, use a uniform source avoiding the preceding K letters. Guess the deletion mask and the hidden repeats from the collapsed trace. Fill deleted coordinates taking into account the known survivors on both sides. Bound overcounting from coincident letters in these windows.
+For achievability, use a uniform source avoiding the preceding K letters. Guess the deletion mask and the hidden repeats from the collapsed trace. Fill deleted coordinates taking into account the known survivors on both sides. A counter for each visible symbol records how many positions it can exclude. The only overlap to pay for is a repetition within distance 2K.
 
 ## Branch / PR
 
