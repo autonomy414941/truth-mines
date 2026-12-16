@@ -89,6 +89,10 @@ for side in (-1,1):
    lo1,hi1=expected[side,kind][n]
    need(contained(val,lo1,hi1))
    print("case",kind,"c bracket",lo1,hi1)
+   if kind=='horizontal':
+    need(contained(yy0,F('0.49369872754'),F('0.49369872755')))
+   elif kind=='vertical':
+    need(contained(yy0,F('0.14028515835'),F('0.14028515837')))
    rows.append((side,kind,val))
    u=I(F(1,2))
    D=yy0-I(3).sqrt()/2

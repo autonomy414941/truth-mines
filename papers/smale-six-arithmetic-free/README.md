@@ -75,6 +75,13 @@ independent list of equilateral reflection-axis Hessian events at
 `d=0`. The two replays are `verify-symmetric-primary-bands.py` and
 `verify-symmetric-axis-events.py`. Omitted bands are not claimed bad.
 
+The [singular-primary local analysis](singular-primary-local-addendum.md)
+addresses the two actual pitchfork/fold heavy triples, not just intervals
+that avoid them. The new integer replay certifies a unique singular
+restricted equilibrium at each. Local exclusion is partial: a dominant
+soft-gap triple or a pair of negligible total mass can still require
+a different argument; no full finiteness claim at either ratio.
+
 ## Requested initial review
 
 1. **Comparable-distance light triples:** the trace/determinant conic
