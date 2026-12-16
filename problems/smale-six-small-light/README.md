@@ -91,12 +91,9 @@ Author audit of the late moving-cusp charts checked the normalized projection de
 
 
 
+
 ## Separate 4+2 chamber
 
-Draft 526 now includes a separate count candidate: 4968 labelled direct-similarity configurations for four equal primaries and two positive masses sufficiently small in total, with arbitrary light ratios. Exact interval coverage of all four primary shapes and their 13/9/9/7 test sites passed, including ranks and Hessian inertia; the square centre's only scalar branch has eight roots of a nonzero fourth angular harmonic. The count is not the all-mass conjecture and requires independent review of the continuation and counting convention. Next: independently replay the certificate and check perturbing the four equal primaries, especially near the square scalar site.
-
-
-
-The 4+2 candidate now gives uniform finite fibres as the four primary masses move near equality. The square-centre obstruction is removed by orthogonality of harmonics 2, 1/3 and 4. On the two-pair path with primary deviation equal to the square root of total light mass, two square labellings lose four angular roots each, giving a separate exact-count candidate of 4960. Symbolic identities passed; independent analytic review and the competing-harmonic transition boundary remain.
+Draft 526 gives 4968 for four equal primaries and uniform finiteness near equality. For two equal primary pairs, an analytic boundary at deviation of order S^(2/3) separates counts 4968 and 4960, with 4960 at equality. Exact interval/algebra replays passed; independent analytic review remains. Next: symmetry-breaking perturbations.
 
 Status: open
