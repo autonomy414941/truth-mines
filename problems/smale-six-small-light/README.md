@@ -1,5 +1,3 @@
-Status: open
-
 # Small-light planar six-body finiteness
 
 Scope: physical fibres at fixed primaries, with three sufficiently small positive additional masses. Full Smale 6 remains open.
@@ -51,3 +49,8 @@ Draft PR 526 now removes both first-order mass-response hypotheses at a unique o
 ## Pointwise small-light candidate for every fixed primary triple
 
 Draft PR 526 now assembles the candidate for any fixed positive three primary masses and every sufficiently small positive triple of light masses, without restrictions on their ratios. The remaining order-three restricted site has been localized by exact two-variable dyadic intervals, using the published global restricted derivative and connectedness classification. The unique retained zero is the already treated symmetric pitchfork; a singular site at any other primary triple is an ordinary fold. The exact replay used 38,872 terminal boxes and a strict injectivity bound, and the static gate passed. The full analytic small-light proof still needs independent review. There is no effective uniform threshold, no result for arbitrary positive six-body mass vectors, and no priority claim over the historical many-small-mass literature.
+
+
+## A comparable soft triple with moving primaries
+
+Draft PR 526 now handles an actual moving-primary branch near a simple restricted fold. If the soft unfolding is at most the square root of the total trailing mass and all three lights have comparable soft outer distances, the scale is the fourth root of total light mass even at zero limiting fractions. The ordered quadratic central fibre is isolated by rational gap elimination; its squared term has a strict pole-order separation. A rationally verified nondegenerate model at positive equal light fractions gives an actual lifted branch for varying primaries. Exact symbolic replay and static gate passed. The existing fixed-primary candidate remains Draft and the moving result is only one window and chart: nested distances and outside-window rates are open. Next: use the quadratic model to resolve nested moving-fold limits, or independently audit the earlier scalar and cusp charts.
