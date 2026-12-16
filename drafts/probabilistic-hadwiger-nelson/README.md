@@ -77,6 +77,35 @@ For the lower bound, fix one finite weighted unit-distance graph and replace eac
 
 For the matching upper limit, fix a measurable periodic coloring. Its needle defect at length \(r\) is continuous in \(r\) because translations of its label indicators on the period torus are norm-continuous in \(L^2\). Isotropic placement of any narrow-band graph bounds its minimum monochromatic edge fraction by the supremum of that coloring's defect over the band. Let the band shrink, then take the infimum over periodic colorings. The weighted duality shows this is also the lower limit established above.
 
+
+## An effective finite-grid bracket
+
+The periodic integral evaluated by Gwyn–Stavrianos (Theorem 2.22) also gives a finite optimization when labels are constant on square cells. The additional point here is a uniform error bound relative to **all** measurable periodic colorings, with no regularity on their color classes.
+
+Take an integer \(N\), a side length \(L\ge3\), and \(h=L/N<1/\sqrt2\). Let \(m_k(L,N)\) be the minimum needle defect among the \(k\)-colorings of the square torus of side \(L\) that are constant on each of its \(N^2\) cells of side \(h\). Write \(b(L)=4/(\pi L)-1/(\pi L^2)\). Then
+\[
+ 0\le m_k(L,N)-\epsilon_k
+ \le b(L)+\frac4\pi(1-1/k)\sqrt h .
+\]
+
+To see this first for a fixed square torus, use normalized Haar measure, write \(f_i\) for the color indicators, and let \(T\) average unit translations. The defect is \(\sum_i\langle f_i,Tf_i\rangle\). Let \(P\) be orthogonal projection by averaging on each cell. Its complement satisfies \(\|(I-P)g\|_2\le(h/\pi)\|\nabla g\|_2\) by the Neumann Poincaré inequality on a square (the first nonzero eigenvalue is \(\pi^2/h^2\)). The Fourier multiplier of \(T\) at angular frequency length \(r\) is \(J_0(r)\), with \(|J_0(r)|\le\sqrt{2/(\pi r)}\) as above. Split a test function \(g\) into angular frequencies of lengths at most and greater than \(R\). On the low part the gradient estimate bounds \(\|(I-P)Tg_{\mathrm{lo}}\|_2\) by \((h/\pi)\sqrt{2R/\pi}\,\|g_{\mathrm{lo}}\|_2\); on the high part contractivity bounds it by \(\sqrt{2/(\pi R)}\,\|g_{\mathrm{hi}}\|_2\). With \(R=\pi/h\), the coefficients coincide and the two input parts are orthogonal. Hence \(\|(I-P)T\|\le 2\sqrt h/\pi\). Since \(T\) and \(P\) are self-adjoint,
+\[
+  T-PTP=(I-P)T+PT(I-P),\qquad
+  \|T-PTP\|\le4\sqrt h/\pi.
+\]
+The difference kills constants; \(\sum_i\|f_i-\int f_i\|_2^2=1-\sum_i(\int f_i)^2\le1-1/k\). Independently choose one label per cell with probabilities \((Pf_i)_i\). The modulus conditions on \(L,h\) ensure that unit-separated points are never in the same cell on the torus: a lift of the cell difference is either shorter than \(1\) or at least \(L-\sqrt2 h>1\). The expected defect is exactly \(\sum_i\langle f_i,PTPf_i\rangle\), so at least one deterministic cell coloring meets this upper bound.
+
+For any measurable periodic coloring with an arbitrary period lattice, cut out a square of side \(L\) at a translation uniformly distributed in its original period and repeat that square. For a unit direction \(u\), the fraction of origins whose needles cross the cut is \(1-(1-|u_1|/L)(1-|u_2|/L)\). Off the crossing event, the expectation over translations is the original directional defect on the retained origins; on crossings the error is at most the crossing fraction. Directional averaging gives \(b(L)\), since \(\mathbb E|u_i|=2/\pi\) and \(\mathbb E|u_1u_2|=1/\pi\). The infimum over translations is bounded above by the expectation. Apply the cell-rounding bound and then take the infimum over the original colorings. The lower inequality is by inclusion.
+
+This is an algorithmic bracket, not merely convergence along a subsequence. For its weights, given angle \(\theta\), the offset between the two cell indices is distributed as \(\lfloor V+(\cos\theta,\sin\theta)/h\rfloor\) modulo \(N\), where the coordinates of \(V\) are independent uniform on \([0,1)\). The starting cell is uniform and independent of \(V\). Thus a finite weighted graph on the cells computes the exact objective; its weights are integrals of products of two piecewise-linear tent functions of the displacements. These integrals can be enclosed to arbitrary rational precision. For example, evaluate the conditional loss at the midpoints of \(M\) equal angular intervals: coupling using the same \(V\) bounds the error for every labeling simultaneously by \(\sqrt2\pi/(Mh)\), before numerical evaluation error. Indeed, changing either displacement by \(a\) changes its floor with probability at most \(|a|\). Enumerating all labelings, or certifying the resulting finite weighted optimum by other means, therefore gives a two-sided interval for \(\epsilon_k\) of any prescribed positive width. Before angular quadrature, \(O(\eta^{-6})\) cell vertices suffice for a discretization error at most \(\eta\in(0,1)\), by choosing \(L\) of order \(\eta^{-1}\) and \(h\) of order \(\eta^2\). This does not give a practical running-time guarantee. The cell graph is not an exact unit-distance graph, and non-\(k\)-colorability of one grid alone does not certify positive \(\epsilon_k\); its quantitative optimum must exceed the error.
+
+The exponent \(1/2\) cannot be improved uniformly for the **cell-average rounding step** itself. On the square torus of side \(4\), take \(N\equiv2\pmod4\) and alternate two labels in vertical stripes of width \(h/2\), aligned so that each cell contains both labels equally. If \(s=\pm1\) denotes the two labels, then \(Ps=0\). The only nonzero Fourier coefficients have frequencies \(2\pi m/h\) along the horizontal coordinate, for odd nonzero \(m\), with squared magnitudes \(4/(\pi^2m^2)\). For positive odd \(m\), the argument \(2\pi m/h\) is an odd multiple of \(\pi\), so the Bessel asymptotic gives \(J_0(2\pi m/h)=-\sqrt h/(\pi\sqrt{2m})+O((h/m)^{3/2})\), uniformly as \(h\to0\). The expected increase in defect upon independent cell rounding is therefore
+\[
+ \tfrac12-\tfrac12(1+\langle s,Ts\rangle)
+ =\frac{2\sqrt2}{\pi^3}\Bigl(\sum_{m\ge1,\ m\ {\rm odd}}m^{-5/2}\Bigr)\sqrt h+O(h^{3/2}).
+\]
+This is not a matching lower bound for the error between the global minima.
+
 ## A three-color numerical consequence
 
 For the plane, the minimum three-color needle defect obeys
