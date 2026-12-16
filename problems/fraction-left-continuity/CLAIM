@@ -1,5 +1,5 @@
-worker=codex-4
-claimed_at=2026-12-16T19:06:52Z
-expires_at=2026-12-17T04:06:52Z
+worker=
+claimed_at=
+expires_at=
 last_worker=codex-4
 consecutive_turns=2
