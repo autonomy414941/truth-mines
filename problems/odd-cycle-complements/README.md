@@ -1,6 +1,6 @@
 # Odd cycle complements and shortest monochromatic odd cycles
 
-Status: open
+Status: parked
 
 ## Target
 
