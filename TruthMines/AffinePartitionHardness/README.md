@@ -648,3 +648,45 @@ dimension, and is zero if the dimension exceeds h. The checker
 `check_codim_two.cjs` verifies the three type counts in dimensions 2,
 3 and 4. This is a written classification with finite independent
 verification, not a Lean or operational equality claim.
+
+### Uniform-projection completion, including mixed sizes
+
+The binary completion step above has a field-independent replacement
+that works even for mixed-size pieces. Let a disjoint family of affine
+flats in F_q^n leave exactly q^d points uncovered, and suppose every
+used flat has dimension at least d. Then the uncovered set is itself
+a d-dimensional affine flat. In particular, a packing of q^k-1
+codimension-k affine flats uniquely completes to a full partition.
+This is a simple affine divisibility argument; for related divisibility
+background see
+[Honold, Kiermaier and Kurz, Section 3](https://epub.uni-bayreuth.de/id/eprint/3244/3/partial_spreads_and_vsp_rev_arxiv.pdf).
+
+Let Y be the uncovered set and let l be a linear functional from the
+ambient space to F_q. If l is nonzero, its fibers in the full space
+all have equal size. On each used flat, l is either uniform or
+constant. The uniform case subtracts the same count from each
+fiber; the constant case changes one count by a multiple of q^d.
+Consequently the counts of Y in the q fibers are all congruent
+modulo |Y|. Because they are nonnegative and sum to |Y|, either they
+are all equal or one equals |Y| and all others are zero. The zero
+functional already has the latter property.
+
+For completeness, the property that every linear functional is
+constant or uniform on a finite nonempty set characterizes affine
+flats. Let a be the dimension of its affine span. For a uniformly
+chosen linear functional (including zero), the probability of being
+constant on the set is q^(-a). Then for two independent uniform
+points X,Z of the set the probability that l(X)=l(Z) is
+1/q+(1-1/q)q^(-a). Counting instead conditional on X,Z gives
+1/q+(1-1/q)/|Y|, since a nonzero difference is annihilated with
+probability 1/q. Thus |Y|=q^a and the set fills its affine span.
+This proof avoids Fourier integrality and applies intact over
+nonprime fields.
+
+The dimension hypothesis on the used pieces matters. In three
+binary bits, remove the disjoint lines {0,1} and {2,4}; four points
+remain, but their XOR is nonzero, so they do not form a plane. The
+removed lines were smaller than the proposed two-dimensional hole.
+Finite-field replay of the completion condition on a fixed-seed set
+of greedy line packings in three dimensions agreed for q=2,3,4.
+This written completion lemma does not improve the compression bounds.
