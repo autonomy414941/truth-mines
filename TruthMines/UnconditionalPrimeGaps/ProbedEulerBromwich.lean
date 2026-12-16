@@ -21,17 +21,17 @@ namespace TruthMines.UnconditionalPrimeGaps
 private lemma one_le_one_add_sq_pow (m : ℕ) (τ : ℝ) : (1 : ℝ) ≤ (1 + τ ^ 2) ^ m :=
   one_le_pow₀ (by nlinarith [sq_nonneg τ])
 
-private lemma one_le_prod_one_add_sq_pow2 (τ₁ τ₂ : ℝ) :
+lemma one_le_prod_one_add_sq_pow2 (τ₁ τ₂ : ℝ) :
     (1 : ℝ) ≤ (1 + τ₁ ^ 2) ^ 2 * (1 + τ₂ ^ 2) ^ 2 := by
   simpa only [one_mul] using mul_le_mul (one_le_one_add_sq_pow 2 τ₁) (one_le_one_add_sq_pow 2 τ₂)
     zero_le_one (le_trans zero_le_one (one_le_one_add_sq_pow 2 τ₁))
 
-private def poly768 (τ : ℝ) : ℝ := (1 + |τ|) ^ 768
+def poly768 (τ : ℝ) : ℝ := (1 + |τ|) ^ 768
 
-private lemma one_le_poly768 (τ : ℝ) : 1 ≤ poly768 τ :=
+lemma one_le_poly768 (τ : ℝ) : 1 ≤ poly768 τ :=
   one_le_pow₀ (by linarith [abs_nonneg τ])
 
-private lemma poly768_nonneg (τ : ℝ) : 0 ≤ poly768 τ :=
+lemma poly768_nonneg (τ : ℝ) : 0 ≤ poly768 τ :=
   le_trans zero_le_one (one_le_poly768 τ)
 
 private def poly192 (x : ℝ) : ℝ := (1 + x) ^ 192
@@ -77,14 +77,14 @@ private lemma pow768_div_pow500_le (τ : ℝ) :
         have hne1 : (1 + τ ^ 2) ^ 498 ≠ 0 := by positivity
         rw [hsplit, ← div_div, mul_div_cancel_right₀ _ hne1]
 
-private noncomputable def bromwichDecayConst {n : ℕ} (A₁ A₂ : SmoothExpSimplexAtom n) : ℝ :=
+noncomputable def bromwichDecayConst {n : ℕ} (A₁ A₂ : SmoothExpSimplexAtom n) : ℝ :=
   Real.exp A₁.cutoff * Real.exp A₂.cutoff * (2 : ℝ) ^ 768
 
-private lemma bromwichDecayConst_pos {n : ℕ} (A₁ A₂ : SmoothExpSimplexAtom n) :
+lemma bromwichDecayConst_pos {n : ℕ} (A₁ A₂ : SmoothExpSimplexAtom n) :
     0 < bromwichDecayConst A₁ A₂ := by
   unfold bromwichDecayConst; positivity
 
-private lemma bromwich_weight_mul_poly768_le {n : ℕ} (A₁ A₂ : SmoothExpSimplexAtom n)
+lemma bromwich_weight_mul_poly768_le {n : ℕ} (A₁ A₂ : SmoothExpSimplexAtom n)
     (τ₁ τ₂ : ℝ) :
     ‖A₁.bromwichWeight 1 τ₁ * A₂.bromwichWeight 1 τ₂‖ *
       (poly768 τ₁ * poly768 τ₂) ≤
@@ -132,10 +132,10 @@ private lemma bromwich_weight_mul_poly768_le {n : ℕ} (A₁ A₂ : SmoothExpSim
         have h2pow : (2 : ℝ) ^ 384 * (2 : ℝ) ^ 384 = (2 : ℝ) ^ 768 := by rw [← pow_add]
         rw [mul_mul_mul_comm, h2pow]
 
-private noncomputable def atomRateScale {n : ℕ} (A : SmoothExpSimplexAtom n) : ℝ :=
+noncomputable def atomRateScale {n : ℕ} (A : SmoothExpSimplexAtom n) : ℝ :=
   2 + ∑ j : Fin n, A.rate j
 
-private lemma two_le_atomRateScale {n : ℕ} (A : SmoothExpSimplexAtom n) :
+lemma two_le_atomRateScale {n : ℕ} (A : SmoothExpSimplexAtom n) :
     2 ≤ atomRateScale A := by
   unfold atomRateScale
   have : 0 ≤ ∑ j : Fin n, A.rate j := Finset.sum_nonneg (fun j _ => A.rate_nonneg j)
@@ -160,7 +160,7 @@ private lemma one_add_norm_freq_le {n : ℕ} (A : SmoothExpSimplexAtom n) (τ : 
   nlinarith [abs_nonneg τ]
 
 
-private lemma norm_oneSitePrimeProd_crude_le (W N : ℕ) {logR : ℝ} (hlogR : 0 < logR)
+lemma norm_oneSitePrimeProd_crude_le (W N : ℕ) {logR : ℝ} (hlogR : 0 < logR)
     (ins : SiteInsertion) {s t u v : ℂ}
     (hs : 0 ≤ s.re) (ht : 0 ≤ t.re) (hu : 0 ≤ u.re) (hv : 0 ≤ v.re) :
     ‖oneSitePrimeProd W N logR ins s t u v‖ ≤ (8 : ℝ) ^ (primeUniverse W N).card := by
@@ -226,10 +226,10 @@ private lemma norm_oneSitePrimeProd_crude_le (W N : ℕ) {logR : ℝ} (hlogR : 0
     linarith
   linarith
 
-private noncomputable def siteOneProdConst {n : ℕ} (A₁ : SmoothExpSimplexAtom n) : ℝ :=
+noncomputable def siteOneProdConst {n : ℕ} (A₁ : SmoothExpSimplexAtom n) : ℝ :=
   (8 * Real.exp 1100 * (5 : ℝ) ^ 192) * (atomRateScale A₁) ^ 192
 
-private lemma eight_le_siteOneProdConst {n : ℕ} (A₁ : SmoothExpSimplexAtom n) :
+lemma eight_le_siteOneProdConst {n : ℕ} (A₁ : SmoothExpSimplexAtom n) :
     8 ≤ siteOneProdConst A₁ := by
   unfold siteOneProdConst
   have h1 : (1 : ℝ) ≤ Real.exp 1100 := Real.one_le_exp (by norm_num)
@@ -270,7 +270,7 @@ private lemma one_le_siteContLaplaceConst {n : ℕ} (cfg : Fin n → SiteInserti
     nlinarith
   nlinarith
 
-private lemma prod_oneSitePrimeProd_div_uW_le {n W ω_max w₀ : ℕ}
+lemma prod_oneSitePrimeProd_div_uW_le {n W ω_max w₀ : ℕ}
     (hW1 : 1 ≤ W) (hω : W.primeFactors.card ≤ ω_max) (hw₀ : 16 ≤ w₀)
     (hW_wheel : ∀ q : ℕ, Nat.Prime q → q ≤ w₀ → q ∣ W)
     {logR : ℝ} (hlogR : 2 ≤ logR) (N : ℕ)
@@ -495,7 +495,7 @@ private lemma prod_siteInsertionLaplace_le {n : ℕ} (cfg : Fin n → SiteInsert
         mul_le_mul_of_nonneg_left hpow_le
           (pow_nonneg (le_trans zero_le_one (one_le_siteContLaplaceConst cfg A₁ A₂)) n)
 
-private lemma decouple_box_tail_algebra {C_dec w : ℝ} (hC : 0 ≤ C_dec) (hw : 0 < w) :
+lemma decouple_box_tail_algebra {C_dec w : ℝ} (hC : 0 ≤ C_dec) (hw : 0 < w) :
     (1 / (2 * Real.pi)) ^ 2 *
       (Real.pi ^ 2 * ((C_dec / w) * (1 + (1 : ℝ) ^ 2) ^ 2 + (C_dec / w) / (1 + (1 : ℝ) ^ 2))) ≤
       2 * C_dec / w := by
