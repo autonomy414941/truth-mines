@@ -1,5 +1,7 @@
 # Tutte's 5-Flow Conjecture (`r_f = 3` Reduction & Unconditional Branch Elimination)
 
+Status: open
+
 - **PR:** Draft #464 (`tutte-five-flow-conjecture`, commit `a88b03753d`)
 - **Formalized in Lean 4 (0 `sorry`, 0 `native_decide`, standard axioms, Ready verification gates passing):**
   1. Unconditional $K_{1,3}$ hub-claw elimination on cyclically $6$-edge-connected cubic graphs (`hasNowhereZeroIntFlow_five_of_cyclicallySixConnected_hubClaw_intFourFlow`), plus cyclically $6$-edge-connected witness family `cycSixFlowSnark (2*m)` ($r_f = 3$, $\omega' = 4$, $\omega \ge m \to \infty$, girth $6$).
