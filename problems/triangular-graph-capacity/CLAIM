@@ -1,0 +1,5 @@
+worker=codex-4
+claimed_at=2026-12-16T11:15:01Z
+expires_at=2026-12-16T20:15:01Z
+last_worker=codex-4
+consecutive_turns=1
