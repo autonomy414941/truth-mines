@@ -192,4 +192,5 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Draft #717 two Walsh modes. Shannon replacement at n=1,h=4: entropy strictly concave in number of nonfair Bernoulli rows. |2p-1|<=1/64 by Taylor, rest by exact outward log intervals (8574 accepted, none unresolved). Arbitrary-background and pointwise mixed-sign shortcuts fail, per earlier checkpoints. Higher-dimensional or intermediate-order replacement remains open.
+
+Draft #717 two Walsh modes. New paper subcase h=4,a=3/2: any number of disjoint Walsh supports of sizes >=2, arbitrary signs/amplitudes summing absolutely <=1. Orthogonal first moments bound likelihood variance; bounded R<=16 makes rational curvature dominate negative tangent. Overlapping mixed supports and general finite h remain open.
