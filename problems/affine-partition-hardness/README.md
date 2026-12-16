@@ -2,6 +2,6 @@
 
 Status: open
 
-Latest outcome: Draft PR #540 head 16ccd896 proves a written quadratic lower bound for any compression of the graph point sets preserving the full plane relation in both directions, even nonlinear compression. Higher pair-sum multiplicity would force two planes through the same pair, so the number of distinct pair sums is exactly binom(M,2)-3P. The containing cube must have at least one more point. The sparse checker freshly passed this count on 962 finite examples under optimization, and the static gate passed.
+Latest outcome: Draft PR #540 head e8b6f127 gives a second-moment obstruction for uniform random linear projections. If D is the number of unit points and Q is the target cube size, success probability is at most (Q-1)/(binom(D,4)+Q-1), because zero-image events of distinct unit quartets are pairwise independent. This gives O(1/M) success at cubic size or O(1/M^2) at quadratic size. It is not a worst-case size lower bound, nor a proof against conditioned sampling. Static gate passed.
 
-The output length therefore lies between quadratic and cubic for this preservation method. Whether the cubic upper bound can be improved remains open; the result does not rule out smaller alternate reductions preserving only the decision threshold. Draft still awaits independent assembled review.
+Remaining: the possible quadratic-versus-cubic improvement would require a structured construction. The draft remains pending independent assembled review.
