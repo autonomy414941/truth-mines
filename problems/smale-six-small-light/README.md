@@ -70,6 +70,6 @@ Author audit of the late moving-cusp charts checked the normalized projection de
 
 ## Boundary regimes for the six-body problem
 
-Draft 526 excludes bad limits with at least three positive coordinates, subject to independent audit of its 3+3, 4+2 and 5+1 inputs. In comparable 2+4, author Gram convexity treats c<=a and b-axis inertia at least a-axis inertia; occurrence remains unchecked. In hierarchical 2+4, the update (h,k) to (3h,k-h) leaves Lagrange scalar resonances 4 and 13. At 13 the deepest pair has equal-mean quartic -x^4/32-3x^2*y^2/16 (fourth harmonic 5/256), author algebra only. Compare Xia (JDE 91, 1991) before claiming hierarchy novelty; audit coupled angular elimination and the three-body leaf at 4. Neither all of 2+4 nor the interior is closed.
+Draft 526 excludes bad limits with at least three positive coordinates on unaudited 3+3, 4+2 and 5+1 inputs. In 2+4 the hierarchy scalar resonances are 4 and 13. The deepest pair has a nonzero effective fourth harmonic. For a comparable scalar triple, the equilateral cubic moment is nonzero throughout the positive weight triangle. At an Euler zero cubic moment, the cubic force projects onto the higher inverse-cube eigenmode. Its longitudinal and transverse denominators have opposite signs, yielding a nonzero effective sixth harmonic at quartic order. These are author local calculations; next audit coupled error estimates and disappearing weights, and compare Xia (JDE 91, 1991) before claiming novelty. The comparable non-scalar four-light and interior problems remain.
 
 Status: open
