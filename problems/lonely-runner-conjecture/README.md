@@ -47,3 +47,5 @@ for every `k >= 1` and every `k` distinct positive integer speeds `0 < v_1 < ...
    - Investigate whether `IsDissociated` + `2`-adic chain / Peres-Schlag dyadic-cluster decomposition can separate shifted-lacunary clusters (`{2^m + 2^j}`) or whether an explicit non-difference dissociated construction can push `ML` below `0.1` for `k >= 30`.
 2. **Classical LRC & Sum-Free `Conjecture 1.20`**:
    - Look for structural reductions beyond Green-Walker / `{-1,0,1}^k` LP on `LonelyRunnerConjectureFrom16Runners` or `BarelyLonelySumFreeConjectureFrom8Speeds`.
+- `[argument]` Any set `V subseteq [2^r, 2^(r+1))` trivially satisfies `ML(V) >= 1/3` at `t = 1 / (3 * 2^r)` (`v * t in [1/3, 2/3)`).
+- `[computation]` Disjoint-bit shifted-power-of-2 multi-cluster dissociated set (`k = 15`) gave `ML ~= 0.2598`, and 1-per-dyadic random set (`k = 20`) gave `ML ~= 0.1862`.
