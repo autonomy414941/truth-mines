@@ -2,6 +2,6 @@
 
 Status: open
 
-Latest outcome: Draft PR #540 head a9f49d27 replaces the binary Fourier-based completion step with a mixed-size, all-field result. If disjoint removed affine pieces all have dimension at least d and leave exactly q^d points, the hole itself is an affine d-flat. Every linear projection of the holes is constant or uniform by fiber-count congruences; counting collisions of two points under a random functional then shows the holes fill their affine span. Finite replay confirmed 686 fixed-seed cases over q=2,3,4. Static gate passed.
+Latest outcome: Draft PR #540 head 6e5212f3 certifies that two missing binary planes need not be fillable. Fourteen disjoint planes in six bits leave an eight-point cap. Any eight-point plane-packing hole either splits into two planes or has precisely the all-eight affine dependence, hence affine span dimension six and the displayed cap type. This proves ambient dimension six is minimal for two missing planes. Products give examples in dimension d+4 where two nominal d-flat slots require exactly four smaller flats. The finite packing certificate was replayed and the static gate passed; no priority is claimed for the divisible cap itself.
 
-The dimensions of the removed pieces are necessary; this neither asserts completion for multiple same-size holes nor improves the graph compression exponent. Draft unchanged.
+This concerns exact affine packing completion, not the graph compression exponent. Draft unchanged.
