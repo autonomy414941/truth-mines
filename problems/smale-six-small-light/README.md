@@ -70,6 +70,6 @@ Author audit of the late moving-cusp charts checked the normalized projection de
 
 ## Boundary regimes for the six-body problem
 
-Draft 526 treats all proper normalized four-light weight supports near any positive binary on author inputs. Residual: a common triangular-site anisotropic four-light cluster. Author finite complex boundary analysis without full coordinate coincidences excludes graph leaves and the two-by-two isotropic grid; a pure three-clique requires a resonance in which one inverse square root of mass equals the sum of the others. Pure four-cliques, full coincidences and poles at infinity are open; audit these next. Collinear kernel is at most one but quartic sign is not uniform numerically. No independently reviewed isolation theorem for this model. The one-positive primary limit and interior remain.
+Draft 526 treats proper normalized light supports near a positive binary on author inputs. Residual: four comparable lights in one triangular anisotropic cluster. Constant physical energy excludes full fourfold finite collapse and a weak-axis 3+1 finite collapse with nonzero cross-distance. In a one-rate pure isotropic four-clique with noncollinear leading positions, rank-one stress reduces to nine root-of-unity templates and a finite system E y=(y_i^2/m_i^2), sum y_i^3/m_i^2=0; the singular-kernel case is excluded by positivity. Next audit nonsingular templates, mixed collisions and infinity. No full isolation claim or independent audit; one-positive primary boundary and interior remain.
 
 Status: open
