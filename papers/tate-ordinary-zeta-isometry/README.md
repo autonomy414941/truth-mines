@@ -28,6 +28,25 @@ Any Frobenius-equivariant linear isomorphism of the full \(H^2(1)\)'s must carry
 
 Every geometric algebraic correspondence of finite type descends to some finite extension of the common field of definition and commutes with Frobenius there. The foregoing excludes an algebraic isometric isogeny. It does not exclude a non-isometric algebraic correspondence.
 
+## Arbitrarily large equal-zeta families
+
+More generally, for every positive integer \(m\), there is a family of \(2^m\) ordinary Picard-18 K3 surfaces over a common finite field with the same zeta function, no two of which are geometrically isogenous in the isometric sense. For each pair there is a single auxiliary prime ruling out any Frobenius-equivariant similarity over every finite extension.
+
+Choose distinct primes \(\ell_1,\ldots,\ell_m\equiv11\bmod20\). Each splits in \(k\), and \(K/k\) is the unramified quadratic extension at both resulting places. At each \(\ell_j\), select a root \(s_j\) of 5 modulo \(\ell_j^2\) (Hensel's lemma). For each bit vector \(b\in\{0,1\}^m\), choose an integer \(a_b>\sqrt5\) by the Chinese remainder theorem so that
+\[
+a_b\equiv \begin{cases}
+0 & b_j=0,\\
+-s_j+\ell_j & b_j=1
+\end{cases}\pmod{\ell_j^2}.
+\]
+Use \(\lambda_b=\sqrt5(a_b+\sqrt5)\) with the same period embedding as above. Both real signs are unchanged, and the rational trace form diagonalizes to
+\[
+\langle 5,5,-5(a_b^2-5),-5(a_b^2-5)\rangle.
+\]
+To embed this in the rational K3 lattice, again use two hyperbolic planes for the positive lines and the two negative \(E_8\) summands for the negative lines. Lagrange's four-square theorem supplies the required vector of positive norm \(5(a_b^2-5)\) in each rational Euclidean \(8\)-space. Therefore the same period and descent argument gives all the complex K3 surfaces simultaneously. A common number field supports the finite set of models, so infinitely many \(p\) split in \(K\), avoid the chosen auxiliary primes, and give simultaneous good reduction. A common residue-field extension fixes all the divisor classes and kills all the norm-one unit discrepancies in the preceding CM argument.
+
+At \(\ell_j\), the pair of valuations of \(a_b+\sqrt5\) in the two branches \(+s_j,-s_j\) is \((0,0)\) when \(b_j=0\) and \((1,0)\) when \(b_j=1\). Given distinct bit vectors choose \(j\) where they differ. The ratio of the corresponding trace coefficients then has opposite valuation parity in the two branches above \(\ell_j\). The same centralizer and norm argument excludes every similarity at that \(\ell_j\), even after extending the ground field. The auxiliary prime is allowed to depend on the pair, and the common finite field may depend on \(m\).
+
 ## Scope and verification
 
 The arithmetic matrices, valuations, and embeddings are explicit; the geometric surfaces are obtained by existence theorems, not equations. The argument relies on the period theorem, CM descent and reciprocity, smooth proper base change, and the finite-field Tate theorem for divisors on K3 surfaces. It is a written proof, not machine formalized. The isometric version of the injectivity question is stated in [Auel–Petok, Problem 3.1(1)](https://arxiv.org/abs/2505.18104) concerns isogeny in the sense of isometric étale (and possibly crystalline) realizations, as opposed to an unpolarized correspondence. Neither that weaker existence question nor the higher-codimension Tate conjecture is decided here.
