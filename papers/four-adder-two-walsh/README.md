@@ -84,3 +84,114 @@ Finally put \(g(R)=2(R+2)/(R+3)^2\). By symmetry the linear part of \(R\) acts o
 Divide the resulting bound on the power gap by \(T\). For fixed \(x,\theta\), the positive term has derivative in \(y\) at most \(16[(26/27)^2-(8/9)^2]/(33/4)\), whereas the magnitude of the negative term increases at rate \(9(1+c^2)(b^3-b^5)\), strictly larger. This uses a positive lower bound for the projection norm; the verifier checks it at the adverse corner via the same interval formulas, and the bracket is also positive at \(y=0\) since the total error is at most \(6(.184)+4/9+1/27\). Thus the worst bound is at \(y=x\), which leaves only \(x,\theta\in[0,1]\). The script verifies the displayed rational comparisons and covers that square by \(512^2\) exact outward integer interval boxes. The norm calculations make no probabilistic or floating-point assumption. Run `python3 -B -O verify_fair_walsh_ball.py`. Expected output is 262144 boxes with positive margin greater than .01855.
 
 This density class includes the independent-support theorem above but does not include all nonnegative Walsh densities: the absolute sum of coefficients can exceed one. Removing that bound or allowing singleton supports is not claimed.
+
+## Fair complement-odd densities on an interval of orders
+
+For four iid summands, the uniform input uniquely maximizes output Rényi
+entropy among all densities \(p/u=1+g\) such that
+\(g(-x)=-g(x)\) in sign coordinates and \(\widehat g(\{i\})=0\) for every
+coordinate, for each \(\alpha\in[1.492,1.505]\). In particular there is no
+bound on the Fourier coefficient sum, degree, dimension, or variance.
+This advances the four-summand case of
+[Gu, Conjecture 5.4](https://arxiv.org/pdf/1809.07364#page=21) on a
+symmetry class, not for general inputs. Unlike the preceding sections, its
+hypotheses allow the Fourier absolute sum to grow without bound. For
+example, concatenate \(m\) three-coordinate parities on disjoint blocks,
+and use as \(g\) their majority sign for odd \(m\); the total of the
+original \(m\) parity coefficients alone grows on the order of \(\sqrt m\).
+
+Tilt the count columns by \(Q^\alpha\). For \(U=4^\alpha,\;V=6^\alpha,\;
+Z=2+2U+V\), the single-column moments are
+\[
+ A=\mathbb E M_1^2=(2+U/2)/Z,\quad B=\mathbb EM_2=(2-V/3)/Z,\quad b=-B,
+ \quad C=\mathbb EM_4=(2-2U+V)/Z,\quad D=\mathbb E M_1M_3=(2-U/2)/Z.
+\]
+Let \(t_j\) be the conditional mean of the product of \(g\) on \(j\)
+distinct ordered rows given the sum; \(R=1+4t_1+6t_2+4t_3+t_4\).
+Complement reversal changes the sign of odd \(t_j\).
+Set \(T=\mathbb E t_1^2=\sum_S A^{|S|}\widehat g(S)^2\).
+Every nonzero coefficient has odd degree at least three. Thus
+\(\mathbb E t_2=\sum_S(-b)^{|S|}\widehat g(S)^2\ge -(b/A)^3 T\).
+
+We also have \(\mathbb E t_4\ge0\). Group rows in two ordered pairs; the
+one-column transfer operator between pairs uses the common pair marginal.
+In the marginal-orthonormal basis
+\[
+1,\quad (x_1+x_2)/\sqrt{2(1+B)},\quad
+(x_1-x_2)/\sqrt{2(1-B)},\quad (x_1x_2-B)/\sqrt{1-B^2},
+\]
+its matrix is diagonal with entries
+\(1,\;2B/(1+B),\;0,\;(C-B^2)/(1-B^2)\).
+The scalar checker verifies \(C>B^2\). The only negative mode is odd,
+so the tensor operator is positive semidefinite on functions invariant
+under reversing every sign. The pair function \(g(x_1)g(x_2)\) is
+invariant, proving the inequality.
+
+For the projected cubic \(I=\mathbb E[t_1t_3]\), set \(q=-D/(Ab)\) and
+let the independent real coordinates \(W_i\) take values
+\(\pm\sqrt q\) with probability \(1/(2q)\) each and zero otherwise.
+For the multilinear Walsh polynomial let \(T_\lambda\) multiply its
+coefficient at \(S\) by \(\lambda^{|S|}\). Then
+\[
+ I=\mathbb E[(T_{-i A/\sqrt b}g)(W)(T_{i\sqrt b}g)(W)^3].
+\]
+Indeed the probe row defining \(t_1\) is sampled independently of the
+three specified rows *conditional on the sum*. In one coordinate the
+six two-sign moments are \(A\) for probe/row and \(B\) for row/row;
+the four-sign moment is \(D\), and odd moments vanish. The scaled
+latent moments match these values, and columns tensorize.
+
+In one coordinate the evaluation map from the uniform sign to \(W\)
+is a contraction \(L^2\to L^4\) at scale \(1/\sqrt3\) and \(L^2\to L^6\)
+at scale \(1/\sqrt5\). These follow by comparing the coefficients of the
+even powers in \(\mathbb E|a+\rho cW|^{2k}\) against
+\((|a|^2+|c|^2)^k\), using \(1<q<5\),
+\(\mathbb E W^4=q,\;\mathbb E W^6=q^2\). For complex coefficients use
+\(|\operatorname{Re}(a\bar c)|\le |a||c|\) in the paired expansion.
+Minkowski gives the product-space contractions. Interpolating the
+analytic family of degree multipliers between \(L^2\to L^2,L^4,L^6\)
+uses unitary imaginary degree phases on the domain. With Hölder
+exponents \(7/2,21/5,21/5,21/5\), it follows that
+\[
+ |I|\le \|T_{\lambda_p}g\|_2\|T_\lambda g\|_2^3,\quad
+ \lambda_p=3^{3/7}A/\sqrt b,\quad \lambda=3^{3/7}5^{1/14}\sqrt b .
+\]
+The interval checks give \(\lambda_p,\lambda<1\) and
+\(c=\lambda_p\lambda^3/A<1\). Use \(L^2\) interpolation exponent \(2/3\) for the three
+ordinary rows and zero for the probe. This works because
+\(\lambda\le A^{1/3}\) and \(\lambda_p<1\). Pull out the scale ratios
+to at least the third power (minimum degree three), then use
+\(\|T_{A^{1/3}}g\|_2\le\|T_{\sqrt A}g\|_2^{2/3}\|g\|_2^{1/3}\)
+by Hölder on Fourier coefficients.
+Since nonnegativity and antisymmetry imply \(|g|\le1\), this gives
+\(|I|\le c^3 T\).
+
+For \(\beta=\alpha/(\alpha-1)\), apply Fenchel's inequality
+\[
+ R^\alpha\ge \alpha(1+s t_1)R-(\alpha-1)(1+s t_1)^\beta,\qquad s=7/8.
+\]
+The argument \(1+s t_1\) is positive. By complement pairing,
+\(\mathbb E[R t_1]=4(T+I)\). For \(t\in[-1,1]\), the even part of
+\((1+s t)^\beta\) is at most
+\(1+s^2\beta(\beta-1)1.027\,t^2/2\).
+In its second derivative the average of the powers of \(1\pm s t\)
+with exponent \(\beta-2\) is at most one by concavity if that exponent
+is at most one. Otherwise bound each power by its linear factor times
+\((15/8)^{1/24}<1.027\), using \(\beta-2\le25/24\).
+The second-order bound follows by integrating twice. Thus
+\[
+ \mathbb E R^\alpha-1\ge T\left[
+ 4\alpha s(1-c^3)-6\alpha(b/A)^3
+ -(\alpha-1)s^2\beta(\beta-1)1.027/2\right].
+\]
+The bracket exceeds \(0.009\) by the exact interval certificate;
+\(T>0\) unless \(g=0\). As \(\alpha>1\), a larger power sum means
+strictly smaller output Rényi entropy.
+
+Run `python3 -E -B -O verify_complement_odd.py` in this
+directory. It checks 13 closed subintervals using integer exponentiation
+and rational arithmetic. The analytic reduction is not Lean-verified.
+
+Draft review request: please independently check the reflected-pair transfer
+operator, the conditional-probe moment identity, and the tensor interpolation
+used by the Fenchel test. No independent review of these steps is claimed.
