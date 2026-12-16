@@ -53,3 +53,22 @@ jointly across letters with different clique supports.
 ## Branch / PR
 
 No submission for 6.8.
+
+## Current strategy, second turn (argument in progress)
+
+Compare A=D∘KG(2d,2) with H=D∘K_d. A has a fractional map to H,
+using its two chosen tokens among 2d at each outer letter. The
+ordinary chromatic cost of KG(2d,2) exceeds d, but in high OR
+powers approaches d per letter. Thus any obstruction needs to show
+why coding in long blocks cannot always be shared between varying
+outer words. Try an outer D with both a small orthogonal rank and
+a larger fractional chromatic number, as in the eighteen-ray graph.
+
+For a putative map of A^n to subexponentially many joined copies
+of H^n, sample an independent box of H^n through an output word.
+At equality in the fractional chromatic bound, its preimage projects
+in most coordinates to maximum independent sets of A. In particular
+at each allowed outer letter all the two-subsets must contain a
+common token. Study how the choices of these tokens can depend on
+independent random clone labels in the output box. Different outer
+words read different labels, which may restrict long-block coding.
