@@ -146,3 +146,41 @@ an exponential loss even for mixed output sites by exploiting all
 roundings together, as opposed to constraining each site separately.
 This would address the spectrum distance, leaving open which spectral
 point witnesses any gap.
+
+## Candidate negative answer at 5/2 (argument, being checked)
+
+Take the circle of circumference 5. A strict output letter consists
+of a site in Z/5 and an offset in [0,1). Its confusable pairs include
+all identical and adjacent sites. For a forward difference of 2 the
+pair is also confusable if the offset fails to increase.
+
+First reduce any nearly full partial comparison on n input sites
+to one with distinct output site words on an exponentially large
+subset of rate 5. Use the positive pentagon kernel with weight
+β=(√5−1)/2 and the signed estimates of the fractional spectrum
+separation. Under the pulled kernel, input and output distances
+concentrate near 2β n/(1+2β). Repeated output site words force the
+support into a restricted set of input neighbors on every coordinate
+where their preimages vary. Counting those neighbors shows most of
+the mass comes from small fibers.
+
+On a set A of distinct output words of density exp(−o(n)), count
+all pairs that are coordinatewise confusable strictly. An injective
+inverse respecting confusability gives at most 15^n pairs. Aim to
+force exponentially more. For two subsets A,B put p equal to their
+joint mass under the product uniform close-pair law (same or adjacent).
+A binary-edge mixture gives p(A,A) ≥ density(A)^4. Forward
+hypercontractivity gives p ≤ (density(A)density(B))^η with η>1/2.
+
+When p is large enough, conditioning on A,B leaves most coordinate
+laws nearly unchanged given a random visible endpoint in every other
+coordinate. This follows by entropy contraction on the connected
+15-pair alphabet. On each such fiber, independent completions from
+the two sides admit a directed cycle of ten comparisons at distance 2,
+one of which must fail to increase the offset. Extract a rectangle
+using a threshold. A dyadic decomposition can pay for this extraction
+by tracking p divided by the product of the densities to an exponent
+strictly between 1/2 and η. Induct on the number of coordinates with
+a variable weight per new distance-2 failure and differentiate in this
+weight to count all placements. This targets the spectrum distance.
+It would not settle left continuity of Shannon capacity.
