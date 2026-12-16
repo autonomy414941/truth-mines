@@ -196,4 +196,5 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Draft #717 independent supports. New paper result h=4,a=3/2: no binary relations of length <=4, degrees >=2, coefficient l1<=1; arbitrary overlaps, including length-five dependencies. Weighted group Young bounds the new projection vector by sqrt(T)/27. Length-four relations affect the tangent itself and remain open; no draft expansion yet.
+
+Draft #717 independent supports. New paper result h=4,a=3/2: no three distinct supports XOR to zero, degrees >=2, coefficient l1<=1; arbitrary overlaps and longer dependencies. Weighted Cauchy-Schwarz curvature lower >1.145*T beats negative tangent <1.129*T. Length-three relations remain open, no draft expansion before review.
