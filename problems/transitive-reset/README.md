@@ -20,10 +20,14 @@ Fix a tuple of m points. Aim to approximate the uniform mean of a bounded additi
 
 With costs the indicator of the complement of a dense set, a sufficiently large fixed tuple must be movable to have two members in that set. Combined with a fast fixed-size merger in the bounded-defect regime (see the fixed-rendezvous card), this would give a subcubic bound for every subpolynomial defect, with no restriction on the group diameter.
 
+## Verified placement
+
+Lean proves that for fixed r and q, for sufficiently large n, any r-set F and any S with r|S|≥2n admit a positive permutation word of length ≤n²/q sending two F points into S. The proof groups maximal subsets I of F whose orbits are small, meaning ≤an for a fixed a chosen at an empty gap in the orbit sizes. Overlap of two such sets implies their union is also small by transitivity, so the maximal ones partition F. Use a large integer multiple of the miss count on each part. Every larger support receives only sparse penalties. Smoothing each term makes the total squared jump for every word of length ≤Un bounded by a constant depending on the mass allowance Un. At each expensive position a term can move to cost near its mean in ≤Un letters. New exceptional positions are limited to a constant per starting position and placed as penalties on strictly larger supports. This eliminates the terms in finitely many stages with total error less than a single miss.
+
 ## Next
 
-Study how a small tuple can be spread or moved to have two members in a dense set in subquadratic time. For a fixed source, the ordered pair orbit size is n times the subdegree. A small subdegree allows fast full enumeration. For high subdegree the goal is to avoid sparse exceptional pairs jointly. Also test direct growth of signed vectors of the nonpermutation letters.
+Prove the fixed-k bounded-defect merger from the fixed-rendezvous card. Count pairs by nonpermutation budget. The transitive action makes all row sizes equal at a given budget. If the rows fail to grow, synchronization implies they are already full. Shorten budget-respecting mergers by the number of short pairs. Then use placement for inverse generators to compress an arbitrary large subset.
 
 ## Branch / PR
 
-No submission. First turn.
+Local branch `transitive-placement`. First turn.
