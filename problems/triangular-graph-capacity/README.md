@@ -1,6 +1,6 @@
 # Triangular graph capacity and Kneser normalization
 
-Status: open
+Status: solved
 
 ## Target
 
@@ -38,17 +38,26 @@ with two or more exceptional letters at the top level and a fraction
 of the smaller problem's gap. Extra unused letters pair off for
 general n.
 
-## Next
+## Separation
 
-Separate unrestricted from connected boxes for every sufficiently
-large odd n. Target an error at most 1.2/n, below the Lovász loss
-for C_n. In a block of three axes, reserve all but a fixed number
+The strict comparison with odd cycles is also proved in Lean.
+For all sufficiently large odd n, Θ(C_n) < n/2 − 23/(20n) ≤ Θ(T_n).
+This advances [Jurkiewicz §8.4, Conjecture 8.4.1 and (8.37)](https://repozytorium.biblos.pk.edu.pl/redo/resources/25729/file/suwFiles/GancarzewiczG_SelectedTopics.pdf#page=126). In a block of three axes, reserve all but a fixed number
 of ordinary sum layers as the large recursive alphabet. A search
 found a pattern on eight letters plus the exceptional letter that
 packs every double exception and trades the resulting parity
-defects for short sides. Extend those short sides by switching
-pairs with nearby blocks. Prove the construction, the resulting
-constant recursion and the strict comparison in Lean.
+defects for short sides. The 96 short sides are extended by
+switching pairs with nearby blocks. This gives a coefficient
+improvement c ↦ (2c+1.1)/3 including rounding. Twenty applications
+suffice. The Lovász bound for C_n was proved directly as well.
+
+## Next
+
+Exact capacity remains open. Any further effort should aim for
+exact Kneser normalization or a qualitative advance in its asymptotic
+rate. In a local pattern with disjoint short pieces, each plane has
+even covered cardinality, so pushing this approach past order 1/n
+would require a new mechanism or unbounded block dimension.
 
 ## Branch / PR
 
@@ -57,3 +66,7 @@ constant recursion and the strict comparison in Lean.
 TruthMines.TriangularCapacity.triangular_capacity gives the lower
 bound n/2 − 128/n and upper bound n/2 using the strong-power
 definition of Shannon capacity.
+
+[Ready PR #615](https://github.com/tomato414941/truth-mines/pull/615),
+`cycle-capacity-separation`, commit 9ddad1b22bf8. Main theorem
+TruthMines.CycleSeparation.cycle_lt_triangular.
