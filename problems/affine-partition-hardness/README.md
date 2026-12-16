@@ -2,6 +2,6 @@
 
 Status: open
 
-Latest outcome: Lean proves that XOR of the numeric images equals evaluation on the XOR support, and that all numeric point images fit the cubic palette's bit width. For concrete graph points, pair and quartet XOR now vanishes before compression if and only if the XOR of numeric images vanishes. The checked, standard-axiom proof is in draft PR #540 at e2d8fb07; submission gate passed.
+Latest outcome: Draft PR #540 now includes the compiled end-to-end theorem cubic_graph_to_boolean_table: in terms of the number M of graph-encoding points, the full truth table has length at most 12M + 24M^3, preserves the independent-set versus affine-partition decision threshold, and includes no three-dimensional flat. The output support is executable; a choice-based inverse is used only in proofs. Standard axioms only; submission gate passed at 9513fc00.
 
-Remaining: transport to fixed-width bit lists and reuse the partition and geometry transfer to obtain the cubic complete truth-table theorem. Currently the complete Lean graph-to-table theorem is quartic, and the end-to-end cubic theorem remains a written proof.
+Remaining: draft review of framing, prior art and runtime/complexity statements. The theorem is a reduction for minimum disjoint affine partitions, not an unrestricted circuit lower bound.
