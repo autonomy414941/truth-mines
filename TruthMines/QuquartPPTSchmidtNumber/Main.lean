@@ -20,6 +20,7 @@ import TruthMines.QuquartPPTSchmidtNumber.HankelExtremalReduction
 import TruthMines.QuquartPPTSchmidtNumber.IrreducibleCramerAndThreeDimIntersection
 import TruthMines.QuquartPPTSchmidtNumber.LowMorseAndCoHankelReduction
 import TruthMines.QuquartPPTSchmidtNumber.FixedRangeDescentAndHyperplaneCurve
+import TruthMines.QuquartPPTSchmidtNumber.BordigaPolynomialAndAlicePencil
 
 /-!
 # Yang–Leung–Tang (2016) Question 3.9 (`3 ⊗ 4` PPT Schmidt Number): `3 ⊗ 4 → 2 ⊗ 4` Projection-Completion Schur-Graph Reduction, Hyperplane-Coupling Settlements, and Universal Lift Obstructions
