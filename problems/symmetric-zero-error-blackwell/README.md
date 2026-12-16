@@ -8,20 +8,22 @@ Determine if the symmetric point of Shannon's independent-input region, near 0.6
 
 ## Central gap
 
-[PR #579](https://github.com/tomato414941/truth-mines/pull/579) rules out the full region by an unequal point. For the symmetric question, [PR #575](https://github.com/tomato414941/truth-mines/pull/575) gives a universal 0.623 converse via path weights and history classes. [PR #593](https://github.com/tomato414941/truth-mines/pull/593) achieves 0.5972 by constant-weight silences and adaptive list refinement. [PR #600](https://github.com/tomato414941/truth-mines/pull/600) handles endpoint behavior only.
+[PR #579](https://github.com/tomato414941/truth-mines/pull/579) rules out the full region by an unequal point. For the symmetric question, [PR #575](https://github.com/tomato414941/truth-mines/pull/575) gives a universal 0.623 converse via path weights and history classes. [PR #593](https://github.com/tomato414941/truth-mines/pull/593) achieves 0.5972 by constant-weight silences and adaptive list refinement. [PR #600](https://github.com/tomato414941/truth-mines/pull/600) handles endpoint behavior only. The new lower bound is log₂ α ≈ 0.605380 for α³=α+2.
 
 ## Ruled out
 
 - Computation: symmetric optimization of a common one-step rule at fixed power 1.05 on a grid including 0.01 and 0.98 gives a bound near 0.633. Limiting constraints come from pairs of nearly deterministic private classes with one or both highly active. This is diagnostic evidence, not a continuous impossibility certificate.
 - Argument: restricting fixed zero sets as in cancellative pairs omits dependence on common output histories.
 
+- Argument with numerical estimates: the marking-and-list cost analysis below, even iterated, cannot reach 0.61. This obstruction concerns the cost formula alone.
+
 ## Next
 
-Investigate the constraints on jointly reachable private history classes. The one-step bound treats arbitrary correlations as free. Can temporal or structural constraints improve the bound enough to exclude the symmetric independent point? Also examine achievable rates using the disjoint-set exchange left by an initial constant-weight block.
+Investigate the constraints on jointly reachable private history classes. The one-step bound treats arbitrary correlations as free. Can temporal or structural constraints improve the bound enough to exclude the symmetric independent point? On the constructive side, seek a way to reuse positions in which both sides are silent. They survive every iteration of the current rule.
 
 ## Branch / PR
 
-No submission yet.
+[PR #605](https://github.com/tomato414941/truth-mines/pull/605) on zero-error-payload-exchange, merged after approval. All 14 affected modules passed the local build and compiled axiom audit.
 
 ## Disjoint-set approach
 
@@ -31,8 +33,18 @@ After one use per coordinate, with each party silencing m of the N positions, le
 
 ## Two rounds with an extra payload
 
-A promising construction predicts the lower bound log₂ α ≈ 0.605380, where α³ = α+2. The old lower bound had two mutually exclusive strategies, intersection or private labels. Here both are used in each hard branch.
+The new construction proves the lower bound log₂ α ≈ 0.605380, where α³ = α+2. The old lower bound had two mutually exclusive strategies, intersection or private labels. Here both are used in each hard branch.
 
 Each party selects m silences among n positions and has an additional n bits of payload. The first output gives the union, with size 2m−i where i counts shared silences. Inside it the complements are disjoint j-subsets with j=m−i. Let k=max(⌊m/2⌋−i,0). Mark j−k of the j positions by zeros, leaving k unmarked. Choosing the unmarked subset encodes up to binom(j,k) extra labels. One AND on each union position reveals all marked locations. Each terminal knows their ownership since the two j-sets are disjoint. The remaining list has at most binom(i+k,k) times the ceiling of 2ⁿ/binom(j,k) candidates. Resolve by the list coding argument of #593.
 
-The crucial ratio binom(i+k,k)/binom(j,k) is binom(m,i)/binom(m,i+k). Thus at price r in nats, writing x=exp r, the second-stage cost excluding the n-bit payload is at most m ln(x(x+1)/2)+O(ln m), including i above one half by AM–GM. Choosing m by averaging the binomial expansion of (1+2/(x(x+1)))ⁿ gives a strict upgrade for x³<x+2. The goal is the full cubic lower bound in Lean.
+The crucial ratio binom(i+k,k)/binom(j,k) is binom(m,i)/binom(m,i+k). Thus at price r in nats, writing x=exp r, the second-stage cost excluding the n-bit payload is at most m ln(x(x+1)/2)+O(ln m), including i above one half by AM–GM. Choosing m by averaging the binomial expansion of (1+2/(x(x+1)))ⁿ gives a strict upgrade for x³<x+2. The Lean theorem TruthMines.BMC.Payload.cubic_lower proves the full inequality, and zero_error_lower verifies the rounded bound 0.60538.
+
+## Repeated marking cost
+
+For this calculation all logs are base 2. Normalize m to one and put a=i/m, b=1−a. Charge r bits per use in each direction and h further whole marking rounds. After each round the marked positions are gone, while all a common silences remain. Let k be the remaining unmarked mass per user at the end. Write E(x,y)=(x+y)log(x+y)−x log x−y log y and S=∑_{d=1}^h 2^(−2rd). Minimizing over the distribution of times of first marking gives the cost
+
+    r h a − (b−k)log S − E(k,b−k) + 2r h k + E(a,k).
+
+Indeed, for each unit marked at time d one pays 2rd and credits entropy of the mark time. The Gibbs probabilities are proportional to 2^(−2rd). Final list resolution costs E(a,k). The derivative in k is log(S 2^(2rh)(a+k)/(b−k)).
+
+At r=.61 take a=.45. Zero rounds cost .992774, one optimized round .938274. With h≥2 the derivative is positive, so k=0 is optimal. Two rounds cost .936590, and each additional round adds at least .61a−b log(1+2^(−4r))>.14. All costs exceed −log(2^r−1)=.926155, the threshold even after optimizing the starting silence weight. The overlap a=.45 is feasible for every opening weight at most 1/1.55, in particular near the optimal opening weight. These are exploratory scalar evaluations, with no universal upper bound on protocols claimed.
