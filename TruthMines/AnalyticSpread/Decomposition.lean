@@ -19,11 +19,6 @@ open StanleyDeficit
 
 variable {W : Type}
 
-/-- Finite Stanley decomposition in the fine multigrading. -/
-def Decomposes (D : Set (W → ℕ)) (P : Finset (Space W)) : Prop :=
-  (∀ p ∈ P, ∀ x, p.contains x → x ∈ D) ∧
-  ∀ x ∈ D, ∃! p, p ∈ P ∧ p.contains x
-
 variable [Fintype W] {G : Finset (W → ℕ)} {δ : W → ℝ} {x : W → ℕ}
 
 private theorem many_free (hd : Perturbation G δ) {p : Pair W}

@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.AnalyticSpread.Generic
+public import TruthMines.AnalyticSpread.Spaces
 import Mathlib.Topology.Maps.Proper.Basic
 import Mathlib.Tactic.Linarith
 
@@ -48,10 +49,6 @@ theorem hull_box (G : Finset (W → ℕ)) :
   refine ⟨fun i => Nat.cast_nonneg _, fun i => Nat.cast_le.mpr ?_⟩
   exact Finset.le_sup_of_le (f := fun g : W → ℕ => Finset.univ.sup g) hg
     (Finset.le_sup (Finset.mem_univ _))
-
-theorem finite_box (M : ℕ) : {x : W → ℕ | ∀ i, x i ≤ M}.Finite := by
-  refine (finite_range (fun x : W → Fin (M + 1) => fun i => (x i).val)).subset ?_
-  exact fun x hx => ⟨fun i => ⟨x i, Nat.lt_succ_of_le (hx i)⟩, rfl⟩
 
 /-- All lattice memberships survive the same strictly positive translation. -/
 structure Perturbation (G : Finset (W → ℕ)) (δ : W → ℝ) : Prop where

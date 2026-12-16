@@ -42,7 +42,7 @@ basis for the quotient. A space $x^a K[Z]$ consists of linear combinations
 of monomials with exponent $b\ge a$ equal to $a$ outside $Z$.
 Containment of this whole translate ensures freeness, including in the
 quotient. Unique coverage is exactly the direct sum condition.
-[Decomposes](Decomposition.lean) checks both properties on all exponents
+[Decomposes](Spaces.lean) checks both properties on all exponents
 using [Space.contains](../StanleyDeficit/Spaces.lean). These identifications
 with the polynomial ring and the two algebraic formulas above are external.
 
