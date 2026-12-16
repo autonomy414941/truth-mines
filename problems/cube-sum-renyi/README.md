@@ -195,4 +195,5 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Draft #717 independent supports. New paper bridge: no binary relation of length <=5 and density <=2 suffices by same moments. Length-five relations also allowed if each coordinate occurs in <=2 supports, no shorter relation, and Walsh coefficient l1<=1: new projection error <=A^3 sqrt(T) by group Young. Triple overlap and shorter relations remain open; not added to draft.
+
+Draft #717 independent supports. New paper result h=4,a=3/2: no binary relations of length <=4, degrees >=2, coefficient l1<=1; arbitrary overlaps, including length-five dependencies. Weighted group Young bounds the new projection vector by sqrt(T)/27. Length-four relations affect the tangent itself and remain open; no draft expansion yet.
