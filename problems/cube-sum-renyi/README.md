@@ -182,4 +182,5 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Finite h=4, a=3/2: two Walsh supports (degrees >=2), each of three Venn cells <=5. All 181 shapes certified on full amplitude triangle by degree-12 Bernstein coefficients with outward BigInt sqrt(6); min nonstructural lower coefficient >3.94e-9. Single Walsh all orders separately proved on paper. Larger Venn cells and mixed families open; no Lean review yet.
+
+Finite h=4,a=3/2, two Walsh supports of degrees >=2: three Venn cells <=12 (2113 shapes). Entire amplitude triangle certified by degree-12 Bernstein coefficients using outward 75-digit BigInt intervals; min nonstructural lower bound >1.93e-19. Single Walsh all orders treated separately. No uniform Venn bound, mixed general theorem, or Lean review.
