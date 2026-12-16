@@ -28,6 +28,13 @@ slot carrying a prescribed unit edge and two residual half-edges,
 even for an arbitrary real robust law. This is an
 analytical closure, not a larger finite enumeration.
 
+**Unbounded crossing examples.** [Braided path blocks](braided-paths.md)
+have path-shaped chord intersection graphs of arbitrary length and are
+not reducible by single-slot insertion in reverse. Fixed-profile
+integer transfers cover all four specified end-gap placements. A
+36-city strict metric built from their base blocks has a unique
+half-integral optimum with a degree cut outside the two cited subclasses.
+
 ## Reduction to local certificates
 
 For a block, let an even port designation be chosen uniformly among

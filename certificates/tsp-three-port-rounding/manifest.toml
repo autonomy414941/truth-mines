@@ -118,3 +118,10 @@ kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_interior_insertion.py"]
 timeout_seconds = 60
 expect_stdout_contains = ["PASS internal insertion at all 13 exact mass-polytope vertices"]
+
+[[claims.checks]]
+name = "braided-path-fixed-profiles"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_braided_paths.py"]
+timeout_seconds = 60
+expect_stdout_contains = ["PASS all four braided path families", "PASS 36-city strict-metric witness has a JKW degree cut"]
