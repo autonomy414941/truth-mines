@@ -75,7 +75,9 @@ for x,y,z in product(range(6),repeat=3):
     n=(x,y,z)
     live=tuple(k>=4 for k in n)
     for C in checks:
-        assert check(C,n,live), (n,C)
+        if not check(C,n,live):
+            raise RuntimeError(("Bernstein coefficient failed", n, counts[any(live)], C))
         counts[any(live)]+=1
-assert counts[True]==12006
+if (counts[False], counts[True]) != (3741,12006):
+    raise RuntimeError(("unexpected verification counts", counts))
 print(dict(counts))
