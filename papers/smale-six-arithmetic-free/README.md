@@ -1,24 +1,26 @@
-# Planar six-body finiteness without arithmetic in an intermediate-mass regime
+# Planar six-body finiteness in a small-light regime
 
 **Draft candidate.** This submission asks for early scrutiny of a
 different route from the earlier resonant-mass arithmetic draft.
 No previous draft is required for the argument. Do not merge without
 independent review of the analytic and geometric bridges below.
 
-Fix arbitrary positive masses A,B. For all sufficiently small fixed c>0,
-the candidate gives finiteness of the physical planar central
-configurations for
+The [all-primary small-light orthant candidate](all-primary-small-light-orthant-addendum.md)
+fixes arbitrary positive primary masses A,B,C. For every
+sufficiently small positive light triple the physical planar
+six-body spectrum is then finite modulo translation, rotation
+and scaling. Here sufficiently small is pointwise in A,B,C,
+with no arithmetic or light mass-ratio hypothesis. This is
+not an effective bound, a count, or finiteness for unrestricted
+positive six-body masses. The analytic charts still require
+independent review.
 
-```text
-(A, B, c, mu1, mu2, mu3)
-```
-
-for **every** real positive light triple in a sufficiently small
-orthant (the threshold may depend on c). Here finiteness is modulo
-translation, rotation and scaling. There is no arithmetic assumption,
-nor a hypothesis on the relative ratios of the final three masses.
-In particular equal primaries A=B are covered; general positive
-mass vectors outside this small-mass regime are not claimed.
+The original binary-intermediate statement below is a starting
+regime for the argument. The new assembly identifies the sole
+order-three restricted site by a two-dimensional exact interval
+replay and combines it with published derivative and connected
+chart certificates, the Euler and scalar classifications, and
+the response-free ordinary-fold and exact pitchfork charts.
 
 Main argument: [binary-intermediate-arithmetic-free-candidate.md](binary-intermediate-arithmetic-free-candidate.md).
 The [exceptional binary addendum](exceptional-binary-hessian-addendum.md) removes the mass-ratio exception still written in the first manuscript.
