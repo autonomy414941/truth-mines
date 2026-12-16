@@ -1,4 +1,4 @@
-# A categorical product identity for the fractional Haemers bound
+# Categorical products and the fractional Haemers bound
 
 Let $h$ denote the complementary fractional Haemers bound over any
 one field. For every nonempty finite graph $G$ and every $m\ge1$,
@@ -26,10 +26,84 @@ complete-factor separation, at any size. In particular it applies
 when $h(G)\ge m$ but $G$ has no $m$-clique. A clique in $G$ alone
 can only certify a lower bound of $\min(\omega(G),m)$.
 
-The case of two arbitrary factors with both clique numbers strictly
-below the smaller bound remains open in this work.
+## Vertex-transitive factors
 
-## Proof
+For **all nonempty finite vertex-transitive graphs** $G,H$, over every field,
+
+$$h(G\times H)=\min(h(G),h(H)).$$
+
+This is `transitive_product` in [Transitive.lean](Transitive.lean).
+It treats Zhu's Question 6.7 on the full class for which
+[Zhang](https://arxiv.org/abs/1007.0797) proved the product identity for
+the fractional chromatic number via the independence ratio. The latter
+is an upper bound on $h$ and cannot provide the required lower bound.
+The proof below adapts the two directions of expansion in
+[Zhu's independent-set argument](https://www.cs.bme.hu/~tothagi/research/ucir.pdf#page=3)
+to arbitrary, possibly intersecting, vector spaces. It does not require
+either graph to have a large clique. The identity for unrestricted
+pairs remains open here.
+
+For context, take $C_5$ and the cube of odd dimension $m\ge 7$ with
+antipodal vertices identified. Both are vertex-transitive and triangle-free.
+Both contain odd cycles, so both bounds exceed two by the odd-cycle
+formula ([Csonka, Theorem 2](https://arxiv.org/abs/2507.09811) with
+two base vertices). Nor does either graph map to the other.
+An odd closed walk in the folded cube lifts to a walk between antipodes,
+of length at least $m$. In the opposite direction a map to $C_5$
+would give increments $\pm1$ on the ordinary cube. Their signed sum
+around any square is zero since it is divisible by five. Hence their
+integral along a path depends only on the endpoints, as bit flips can
+be interchanged and repeated flips cancelled. The resulting integer
+height changes by a constant under the antipodal involution, since
+increments are unchanged. This constant must be zero, impossible for
+vertices at odd distance. This illustration is separate from the Lean
+proof of the general vertex-transitive result.
+
+### Subspace expansion
+
+Write $X_v,S_v$ for two spaces per vertex with $X_v\subseteq S_w$
+on edges. Put $x_v=\dim X_v$, $s_v=\dim S_v$ and
+$b_v=\dim(X_v\cap S_v)$. For $t\le h(G)$ we prove
+
+$$ (t-2)\sum_v (x_v-b_v)\le \sum_v (s_v-x_v). $$
+
+[Expansion.lean](Expansion.lean) sums over all images of one vertex
+under automorphisms, with repetitions. Take the direct sum of the
+arrangements over these automorphisms. Transitivity makes all three
+dimensions constant, say $x,s,b$. Work over the algebraic closure.
+
+* [Slice.lean](Slice.lean) intersects the entire arrangement with a
+  common complement to the local intersections. Each pair becomes
+  disjoint with dimensions $x-b,s-b$.
+* [Project.lean](Project.lean) takes the quotient by a common
+  complement to the new local sums. Thus all those sums inject,
+  and the ambient dimension becomes $x+s-2b$. At each vertex choose
+  a basis of the first space and row functionals dual to this basis
+  vanishing on the second space. This gives a representation with
+  demand $x-b$. If this is zero the inequality follows from $s\ge b$.
+
+The inequality follows by rearrangement and restriction of scalars
+as in the complete-factor proof.
+
+### The two directions
+
+In an $(n,d)$-representation of $G\times H$, let $X$ be the column
+space at a cell, $T$ its row kernel and $S$ the sum of column spaces
+at its $G$-neighbors within the same $H$-label. Then $(X,S)$ satisfies
+the incidence condition along $G$ and $(S,T)$ along $H$.
+Since $X\cap T=0$, the intersections $X\cap S$ and $S\cap T$
+are disjoint in $S$. Consequently
+
+$$ (\dim X-\dim(X\cap S))+(\dim S-\dim(S\cap T))\ge d. $$
+
+Apply expansion in both directions with $t=\min(h(G),h(H))$.
+For $t\ge2$ the combined left side is at least $(t-2)d$ per cell
+and the right sides telescope to $n-2d$. Thus $td\le n$.
+[Fibres.lean](Fibres.lean) proves the local count and
+[Transitive.lean](Transitive.lean) sums it, handles $t<2$ by the
+edge bound and takes the infimum. Projection gives the reverse inequality.
+
+## Proof for a complete factor
 
 Theorems `complete_factor` and `clique_threshold` in
 `TruthMines.HaemersProduct` use the factorized definition
