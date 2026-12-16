@@ -58,21 +58,29 @@ theorem decoder (j : Slots s) {f : A → Word a} {g : A → Word b} (hc : Shared
   subst v
   rw [restore h2 h3]
 
-theorem packing (j : Slots s) {f : A → Word a} {g : A → Word b} (hc : Shared s f g)
-    (w : (Fin b → Count s) → ℝ) (hw : ∀ z, 0 ≤ w z) :
-    ∑ u ∈ simple s f, w (digit j g u) ≤ labels s * Fintype.card A * ∑ z, w z := by
+theorem packing_for_item (j : Slots s) {f : A → Word a} {g : A → Word b} (hc : Shared s f g)
+    (w : A → (Fin b → Count s) → ℝ) (hw : ∀ x z, 0 ≤ w x z) :
+    ∑ u ∈ simple s f, w (u j) (digit j g u) ≤ labels s * ∑ x, ∑ z, w x z := by
   let _ : Nonempty (Slots s) := ⟨j⟩
   let S := simple s f ×ˢ (univ : Finset (A → Slots s))
   let Y := (Fin b → Count s) × A × (A → Slots s) × (Slots s → Slots s)
   have he := sum_le_sum_of_subset_of_nonneg
     (subset_univ (S.image (record j g)))
-    (f := fun z : Y ↦ w z.1) (fun z _ _ ↦ hw z.1)
+    (f := fun z : Y ↦ w z.2.1 z.1) (fun z _ _ ↦ hw _ _)
   rw [sum_image (decoder j hc), sum_product, Fintype.sum_prod_type] at he
+  simp_rw [Fintype.sum_prod_type (α₁ := A)] at he
   simp only [record, sum_const, card_univ, nsmul_eq_mul, Fintype.card_prod,
     Nat.cast_mul, ← mul_sum] at he
   apply le_of_mul_le_mul_left _ (Nat.cast_pos.mpr
     (Fintype.card_pos (α := A → Slots s)) : (0:ℝ) < _)
   unfold labels
+  rw [sum_comm (s := (univ : Finset (Fin b → Count s))) (t := (univ : Finset A))] at he
   exact he.trans_eq (by ring)
+
+theorem packing (j : Slots s) {f : A → Word a} {g : A → Word b} (hc : Shared s f g)
+    (w : (Fin b → Count s) → ℝ) (hw : ∀ z, 0 ≤ w z) :
+    ∑ u ∈ simple s f, w (digit j g u) ≤ labels s * Fintype.card A * ∑ z, w z := by
+  have he := packing_for_item j hc (fun _ z ↦ w z) (fun _ z ↦ hw z)
+  rwa [sum_const, card_univ, nsmul_eq_mul, ← mul_assoc] at he
 
 end TruthMines.OddSums

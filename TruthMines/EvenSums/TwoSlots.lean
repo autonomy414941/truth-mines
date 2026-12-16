@@ -37,29 +37,37 @@ theorem remaining_norm (h : i ≠ j) (z : ℂ) :
     ‖remaining i j z‖ = ‖z‖^(2*s-2) := by
   simp only [remaining, norm_prod, norm_phase, prod_const, rest_card h]
 
-theorem two_slots (h : i ≠ j) (f : A → Word a) (t : Points s a) (w : A → ℝ) :
-    ∑ u, ((w (u i) * w (u j) : ℝ) : ℂ) * term f t u =
-    (∑ x, (w x : ℂ) * factor f t i x) * (∑ x, (w x : ℂ) * factor f t j x) *
-      remaining i j (amp f t) := by
+theorem factor_pair (h : i ≠ j) (z : A → ℂ) (w : A → ℝ) :
+    ∑ u : Tuple s A, ((w (u i) * w (u j) : ℝ) : ℂ) * (∏ k, phase k.1 (z (u k))) =
+    (∑ x, (w x : ℂ) * phase i.1 (z x)) * (∑ x, (w x : ℂ) * phase j.1 (z x)) *
+      remaining i j (∑ x, z x) := by
   let p (k : Slots s) (x : A) :=
-    if k = i ∨ k = j then (w x : ℂ) * factor f t k x else factor f t k x
-  have he (k : Slots s) (hk : k ∈ rest i j) (x : A) : p k x = factor f t k x := by
+    if k = i ∨ k = j then (w x : ℂ) * phase k.1 (z x) else phase k.1 (z x)
+  have he (k : Slots s) (hk : k ∈ rest i j) (x : A) : p k x = phase k.1 (z x) := by
     simp only [rest, mem_erase] at hk
     simp [p, hk.1, hk.2.1]
-  have hv (u : Tuple s A) : ((w (u i) * w (u j) : ℝ) : ℂ) * term f t u =
+  have hv (u : Tuple s A) : ((w (u i) * w (u j) : ℝ) : ℂ) * (∏ k, phase k.1 (z (u k))) =
       ∏ k, p k (u k) := by
-    rw [term, split_prod h, split_prod h (fun k ↦ p k (u k)),
+    rw [split_prod h, split_prod h (fun k ↦ p k (u k)),
       prod_congr (s₁ := rest i j) rfl (fun k hk ↦ he k hk (u k))]
     simp only [p, Complex.ofReal_mul, true_or, or_true, ite_true]
     ring
   simp_rw [hv]
   rw [← Fintype.prod_sum p, split_prod h]
-  have hr : ∏ k ∈ rest i j, ∑ x, p k x = remaining i j (amp f t) := by
+  have hr : ∏ k ∈ rest i j, ∑ x, p k x = remaining i j (∑ x, z x) := by
     apply prod_congr rfl
     intro k hk
-    simp_rw [he k hk, sum_factor]
+    simp_rw [he k hk]
+    unfold phase
+    split <;> simp
   rw [hr]
   simp [p]
+
+theorem two_slots (h : i ≠ j) (f : A → Word a) (t : Points s a) (w : A → ℝ) :
+    ∑ u, ((w (u i) * w (u j) : ℝ) : ℂ) * term f t u =
+    (∑ x, (w x : ℂ) * factor f t i x) * (∑ x, (w x : ℂ) * factor f t j x) *
+      remaining i j (amp f t) :=
+  factor_pair h (fun x ↦ char (f x) t) w
 
 def marked (f : A → Word a) (w : A → ℝ) (t : Points s a) :=
   ∑ x, (w x : ℂ) * char (f x) t
