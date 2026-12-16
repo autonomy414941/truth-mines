@@ -1,6 +1,6 @@
 # Deterministic Exact Matching
 
-Status: open
+Status: parked
 
 Can one decide in deterministic polynomial time whether a graph with red and blue edges has a perfect matching using exactly k red edges? An unconditional quasipolynomial algorithm even for the bipartite case would change the frontier.
 
@@ -11,3 +11,10 @@ Can one decide in deterministic polynomial time whether a graph with red and blu
 
 * Literature. [Silina](https://arxiv.org/abs/2511.03863) handles avoiding a single residue by the linear matching lattice. The abstract of [Shevtsov](https://doi.org/10.5281/zenodo.24951127) reports a classification and a polynomial algorithm for a prescribed residue modulo three on bipartite graphs. [Goel](https://arxiv.org/abs/2612.04427) identifies the first nonbinary group as a previously intractable target in general graphs. Check for newer claims on nonbipartite graphs.
 * Argument to test. Over the field of three elements the indicator of a prescribed residue of w·x is a quadratic polynomial in the matching vector x. The span of the second tensor powers of these vectors would suffice. Explore whether one can detect the missing rank-one quadratic by linear tests on faces, avoiding the seed-grid growth in a generic permanent-based reconstruction.
+
+## Current results
+
+* Argument. The multilinear hybrid with a degree-d generator permits reconstruction at a seed of support s from a failed test on supports through s+d, by Taylor inversion. This may cost d fresh positions at each edge; no quasipolynomial saving follows without simultaneous control.
+* Computation. For prescribed residue modulo three on general graphs, requiring symmetric second moments with each row in the span of matchings containing that edge, even with the target equality, is insufficient. A ten-vertex example in the log passes this relaxation with target 2 while only 0 and 1 occur. A 16-vertex cubic example also shows that a matching in a missing-residue instance need not have its residue fixed by any two of its edges.
+* Argument. Delete edges that force an unwanted residue. In the remaining graph test each edge e by forcing e. On that face an ordinary real linear lift of the 0/1 residues is recognizable by interpolating on a perfect matching lattice basis and optimizing. A lift or an empty result from further fixing-edge deletions permits deleting e globally. Finding just one eliminable edge in each no-instance suffices for a polynomial algorithm, since if no such edge remains one could infer a yes-instance. The structural assertion is open.
+* Computation. Both tests found an eliminable edge for all 8,328 qualifying binary residue patterns (modulo complement) over the graph ranges in the log, including all connected cubic graphs on 12, 14 and 16 vertices. The tests used explicit perfect matchings and exact elimination. A promising next step is to study how a non-liftable coloring can survive fixing each edge, using the structure of alternating cycles. No claim of a general algorithm.
