@@ -23,3 +23,5 @@ Lean. Translate the convolution of repeated short uniform boxes to preserve a la
 ## Branch / PR
 
 Branch average-trace-reconstruction.
+
+[Ready PR 665](https://github.com/tomato414941/truth-mines/pull/665). Lean checked all 73 modules, and the compiled audit and static checks passed. The main theorem uses only propext, Classical.choice and Quot.sound. Independent review pending.
