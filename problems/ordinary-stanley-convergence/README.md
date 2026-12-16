@@ -14,9 +14,12 @@ For normal ideals the lattice points of the Newton dilates give all exponents of
 
 * Argument. The normal case alone does not control the general limit. In $I=(u^2,v^2,uvJ)$ a slice of each power recovers $J$ as in [#590](https://github.com/tomato414941/truth-mines/pull/590), whereas the integral closure loses that information.
 
+* Argument. The occurrence of a fixed finite pattern of membership tests at translates of a common exponent stabilizes. Positive tests give a finite union of modules over the Rees semigroup. Negative tests persist on passing to divisors. See the accompanying log.
+* Argument. Parity in the support of an anchor slice alone is insufficient. In the first split of the four edges of a complete bipartite graph, a shift by one exposes the bad radical on odd as well as even powers.
+
 ## Next
 
-Analyze restrictions at translated faces of the semigroup. Test whether local partitions can be glued into global partitions at all large scales. Check for genuine periodic obstructions from codimension-one strata.
+Look for obstructions combining positive tests at infinity on different coordinate sets. For a positive proof try gluing decompositions on the distinct semigroup faces, taking care that genuine Stanley spaces extend to infinity.
 
 ## Branch / PR
 
