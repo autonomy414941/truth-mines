@@ -1,6 +1,6 @@
 # Sperner capacity of alternating odd cycles
 
-Status: open
+Status: solved
 
 ## Target
 
@@ -48,10 +48,12 @@ coordinates.
 
 ## Next
 
-Complete repository checks and submit. The same template does not
+The same template does not
 directly handle the generalized Mycielskian of a larger clique,
 because of Csonka and Simonyi's Proposition 15.
 
 ## Branch / PR
 
-Local proof complete.
+[Ready PR #628](https://github.com/tomato414941/truth-mines/pull/628) on
+`alternating-cycle-sperner`. The build, compiled proof and axiom checks
+and static submission checks all passed.
