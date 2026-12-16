@@ -24,3 +24,13 @@ Test whether the joint structure of all bit defects or an integral filtration av
 ## Branch / PR
 
 No submission. Pausing to examine an arithmetic tensor construction for private information retrieval.
+
+## Current strategy
+
+Attempt the unrestricted conjecture via a finite multiscale argument
+using all characters together. View the information revealed about
+a random frequency by noisy or partial input measurements as a
+function of scale. Seek a total bound paid for by the expected
+number of frequencies hit, exploiting the exact unit modulus of the
+sign function. Also check the unrestricted min-entropy problem,
+whose solution would itself directly answer an external open problem.
