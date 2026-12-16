@@ -95,8 +95,9 @@ Author audit of the late moving-cusp charts checked the normalized projection de
 
 
 
+
 ## Separate 4+2 chamber
 
-Draft 526 gives exact equal-primary count 4968, uniform candidate bounds 4936–4968 near equality, and contrast layers attaining 4944/4952/4960/4968. The symmetric two-pair threshold and an asymmetric fold are resolved: a horizontal odd split shifts the threshold at order S^(8/9), giving 4964 distinct classes at the fold. Exact odd primary response and cubic checks passed; independent analytic review and sharpness of the lower bound remain. Next: both odd modes and separate transition surfaces.
+Draft 526 has equal-primary count 4968, uniform candidate bounds 4936–4968 and three-contrast count layers. A horizontal odd split shifts the two-pair threshold by order S^(8/9). Adding the second odd split separates the two folds by order S and yields successive counts 4968/4966/4964/4962/4960, with the odd-stage boundary cases counted as distinct configurations. Exact coefficients and static checks passed; independent analytic review is pending. Next: sharp lower count and parameters away from the local transition.
 
 Status: open
