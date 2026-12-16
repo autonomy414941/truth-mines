@@ -1,6 +1,6 @@
 # Circle filling area
 
-Status: open
+Status: parked
 
 ## Target
 Gromov's filling area conjecture for the circle. An orientable isometric
