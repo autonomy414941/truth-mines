@@ -203,4 +203,5 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Draft #717 fair l1 ball. Complement-symmetric h=4 proof via two-block PSD for C>=B^2 (a>=a_* near 1.21). Below threshold this method genuinely fails on admissible products: explicit 4-bit complement-even f has m4<0 at a=17/16 (integer-root interval certificate). This does not refute optimality; need combined 6m2+4m3+m4 estimate.
+
+Draft #717 fair l1 ball. New paper result: h=4, complement-even density 0<=f<=2, all dimensions, near order 1. Complex latent moment representation + ordinary hypercontractivity bound |m3|,|m4| by m2; ratio |C|/(-B) tends below 1/9. Thus 6m2+4m3+m4 positive even though m4 can be negative. Middle-order gap and odd mixtures open.
