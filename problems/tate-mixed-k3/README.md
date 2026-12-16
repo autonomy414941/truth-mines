@@ -1,3 +1,5 @@
+Status: open
+
 # Mixed Tate for K3 surfaces over finite fields
 
 Goal: prove Tate surjectivity for mixed products. [Draft PR 569](https://github.com/tomato414941/truth-mines/pull/569) gives sharp minimum abelian realization dimensions and a first-correspondence projection obstruction for a primitive sextic example.
