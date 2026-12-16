@@ -39,6 +39,13 @@ center is handled by explicit angular terms rather than assumed simple.
 Its exact replays certify the restricted Hessians, the singleton-induced
 splitting, and the principal normal-mode identities.
 
+The [fixed-light-ratio extension](equal-primary-fixed-ratios-addendum.md)
+allows arbitrary positive light ratios with equal primaries, and a
+uniform smallness threshold on each compact subset of the positive
+ratio simplex. It does not give a uniform threshold up to zero light
+fractions. `python3 verify-fixed-light-ratios.py` checks the algebraic
+identities underlying the new angular terms.
+
 ## Requested initial review
 
 1. **Comparable-distance light triples:** the trace/determinant conic
