@@ -1,6 +1,6 @@
 # An upper bound for the multiscale affine singleton statistic
 
-Sebastian Ben Daniel, [ECCC TR26-201, Appendix A.2, (A.8)–(A.9)](https://eccc.weizmann.ac.il/report/2026/201/), asks whether the maximum of the sum of singleton-intersection probabilities over uniform affine flats of dimensions 0 through d tends to the Bernoulli-phase constant 1.4427093011… when d grows and d=o(N), where N is the ambient dimension. The paper gives an upper bound of 2. We give a limsup upper bound of 723/500 = 1.446. The precise constant remains open. This is not a result about circuit-reading isolation or general circuit lower bounds.
+Sebastian Ben Daniel, [ECCC TR26-201, Appendix A.2, (A.8)–(A.9)](https://eccc.weizmann.ac.il/report/2026/201/), asks whether the maximum of the sum of singleton-intersection probabilities over uniform affine flats of dimensions 0 through d tends to the Bernoulli-phase constant 1.4427093011… when d grows and d=o(N), where N is the ambient dimension. The paper gives an upper bound of 2. We give a limsup upper bound of 2891/2500 = 1.4455. The precise constant remains open. This is not a result about circuit-reading isolation or general circuit lower bounds.
 
 ## From the published statistic to a weighted score
 
@@ -44,17 +44,17 @@ For general $q$, once the nested process first reaches one point, that point sur
 
 The series identity used here follows by comparing coefficients in (1−z)F(z)=F(z/q) for F(z)=Σ_(j≥0) z^j/Q_j and iterating at z=q^(−1−rank). The nested independent-equation process, once it reaches one point, remains at one for an expected two steps including the first. Consequently σ(S)≤2H(S), where H(S) is the probability of ever reaching one point. Free lifts preserve σ(S) exactly by the preceding graph-lift argument.
 
-## Sharper two-moment bound \(C_2\le 723/500\)
+## Sharper two-moment bound \(C_2\le 2891/2500\)
 
 Let \(H(S)\) be the probability of reaching one point under independent random
 binary affine constraints, stopping at zero or one. As in Section 4 of the
-main note, \(\sigma(S)\le2H(S)\). Write \(\gamma=723/1000\) and \(a=1/20\).
+main note, \(\sigma(S)\le2H(S)\). Write \(\gamma=2891/4000\) and \(a=1/25\).
 The following superharmonic upper certificate has tail \(G(k)=\gamma-a/k\)
-for \(k\ge100\). Small values \(G(k)\) for \(2\le k<100\) are constructed by an
+for \(k\ge160\). Small values \(G(k)\) for \(2\le k<160\) are constructed by an
 upward-rounded exact two-moment recursion, with \(G(0)=0,G(1)=1\).
 For any initial configuration, \(E G(N_1)\le G(k)\).
 Together this implies the claim: freely lift any \(S\) until its cardinality
-is at least 100 without changing its score; then use
+is at least 160 without changing its score; then use
 \(\sigma(S)\le2H(S\times\mathbb F_2^b)\le2G(2^bk)<2\gamma\).
 
 ### Small and middle sizes
@@ -88,12 +88,12 @@ for the superharmonic inequality. The independent case uses the same
 division with \(\Pr[N=k]=2^{-k}\). The standalone grid script uses integer,
 upward-ceiled fixed-point binomial convolutions and rational hull
 interpolation. It picks each small-state value as the maximum upper bound and
-tests the exact rational tail values for all \(100\le k<384\).
-The minimum verified finite margin on that latter range exceeds 0.0001289.
+tests the exact rational tail values for all \(160\le k<512\).
+The minimum verified finite margin on that latter range exceeds 0.0000769.
 
-### Analytic tail from \(k=384\)
+### Analytic tail from \(k=512\)
 
-For \(k\ge384\) let \(p_0=2^{-(1+\dim\operatorname{aff}S)}\),
+For \(k\ge512\) let \(p_0=2^{-(1+\dim\operatorname{aff}S)}\),
 \(p_1=ep_0\), and \(p=p_0+p_1\). Freeze states 0 and 1, and write
 \(b_j=\max(0,G(j)-(\gamma-a/j))\) for \(j\ge2\); set \(b_0=b_1=0\).
 Cauchy--Schwarz and \(\mathbb EN=k/2\) give
@@ -104,7 +104,7 @@ Cauchy--Schwarz and \(\mathbb EN=k/2\) give
 \]
 For dependent sets \(p_0\le (2^{e+1}(k-e))^{-1}\) and \(k-e\ge4\).
 Therefore \(kp\le (e+1)(1+e/4)/2^{e+1}\le1\). For \(e\le20\) bound
-\(k/(k-e)\le384/364\), and for \(e>20\) bound \(k/(k-e)\le1+e/4\).
+\(k/(k-e)\le512/492\), and for \(e>20\) bound \(k/(k-e)\le1+e/4\).
 The resulting termwise estimates give
 \(k((1-\gamma)e-\gamma)_+p_0\le 13/1000\); in the second range the bound
 decreases by comparing consecutive terms. For the independent case both
@@ -113,14 +113,14 @@ exactly in the verifier.
 
 Finally \(\Pr[N\le M]\le k/(k-2M)^2\) for \(M<k/2\), by Chebyshev and
 \(\operatorname{Var}(N)=k/4\). Bound \(\mathbb E b_N\) by summing, over the
-groups \([2,8],[9,32],[33,64],[65,99]\), each group's verified maximum
+groups \([2,8],[9,32],[33,64],[65,110],[111,159]\), each group's verified maximum
 \(b_j\) times that tail probability at its upper endpoint \(M\).
-Multiplying by \(k\) and using \(k\ge384\) gives an upper bound independent
+Multiplying by \(k\) and using \(k\ge512\) gives an upper bound independent
 of \(k\). Subtracting this correction and \(13/1000\) from
-\(a[2(1-1/384)^2-1]\) leaves a positive certified margin greater than 0.0151.
+\(a[2(1-1/512)^2-1]\) leaves a positive certified margin greater than 0.00921.
 Thus the superharmonic test holds at every larger state, not just the grid.
 
 
 ## Reproduction and review
 
-Run `python3 -B -O certificates/affine-isolation-flag-bound/verify.py`. The verifier was run successfully with 8,853,659 admissible hull evaluations. This is an independent finite arithmetic check with an analytic bridge, not a Lean proof. Early review is requested specifically on the convex-hull transition relaxation and the transfer to the precise limit in (A.8). The repository certificate integration and Ready checks remain pending.
+Run `python3 -B -O certificates/affine-isolation-flag-bound/verify.py`. The verifier was run successfully with 21,278,555 admissible hull evaluations. This is an independent finite arithmetic check with an analytic bridge, not a Lean proof. Early review is requested specifically on the convex-hull transition relaxation and the transfer to the precise limit in (A.8). The repository certificate integration and Ready checks remain pending.

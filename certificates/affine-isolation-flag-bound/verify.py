@@ -5,10 +5,10 @@ from math import comb
 import sys
 
 SCALE=1<<52
-GAM=F(723,1000)
-AMT=F(1,20)
-SWITCH=100
-GRID=384
+GAM=F(2891,4000)
+AMT=F(1,25)
+SWITCH=160
+GRID=512
 
 def ceil_div(n,d):
     return -((-n)//d)
@@ -30,7 +30,7 @@ def certificate():
     # Grid entries store fixed-point upper approximations. A tail entry is
     # its actual rational value, rounded upward only for later hypotheses.
     vals=[0,SCALE]
-    maxb=[F(0)]*4
+    maxb=[F(0)]*5
     min_margin=None
     counts=0
     for k in range(2,GRID):
@@ -69,7 +69,7 @@ def certificate():
         if k<SWITCH:
             v=best
             bump=max(F(0),F(v,SCALE)-base)
-            bi=next(i for i,M in enumerate((8,32,64,SWITCH-1)) if k<=M)
+            bi=next(i for i,M in enumerate((8,32,64,110,SWITCH-1)) if k<=M)
             maxb[bi]=max(maxb[bi],bump)
         else:
             margin=base-F(best,SCALE)
@@ -92,7 +92,7 @@ def certificate():
     if F(26,25)*(1+y/(21*y-GAM))>=2: raise RuntimeError("monotonicity")
     if F(GRID*GRID,2**GRID)>=F(13,1000): raise RuntimeError("independent bound")
     # Scaled Chebyshev correction for the disjoint size groups.
-    bpen=sum(h*F(GRID,GRID-2*M)**2 for h,M in zip(maxb,(8,32,64,SWITCH-1)))
+    bpen=sum(h*F(GRID,GRID-2*M)**2 for h,M in zip(maxb,(8,32,64,110,SWITCH-1)))
     reserve=AMT*(2*(1-F(1,GRID))**2-1)-F(13,1000)-bpen
     if reserve<=0: raise RuntimeError("analytic tail reserve")
     print('moment-hull cases:',counts,'small-state patch:',SWITCH-2)

@@ -4,19 +4,19 @@ description = "Two-moment certificate for a multiscale singleton-intersection bo
 
 [[claims]]
 id = "binary-multiscale-singleton-upper"
-summary = "The asymptotic statistic in ECCC TR26-201 (A.8) has limsup at most 723/500, via the analytic bridge in README.md."
+summary = "The asymptotic statistic in ECCC TR26-201 (A.8) has limsup at most 2891/2000, via the analytic bridge in README.md."
 tier = "standard"
 
 [[claims.inputs]]
 path = "verify.py"
-sha256 = "bc0f145038390c6280032a86601a59f97575d0b6cbbf2cf1fccad593a36c4f4e"
+sha256 = "2d1bb6ca71ee1f2bec19f5584e2fa5ca8c5918f948b930f46fa116a0daf990f5"
 
 [[claims.checks]]
 name = "verify-moment-hull"
 kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "verify.py"]
-timeout_seconds = 180
-expect_stdout_contains = ["C_2 <= 723/500"]
+timeout_seconds = 300
+expect_stdout_contains = ["C_2 <= 2891/2000"]
 
 [[claims.checks]]
 name = "reject-tighter-potential"
