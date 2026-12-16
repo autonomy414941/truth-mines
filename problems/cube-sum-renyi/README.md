@@ -204,4 +204,4 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Draft #717 fair l1 ball. New paper result: h=4, complement-even density 0<=f<=2, all dimensions, near order 1. Complex latent moment representation + ordinary hypercontractivity bound |m3|,|m4| by m2; ratio |C|/(-B) tends below 1/9. Thus 6m2+4m3+m4 positive even though m4 can be negative. Middle-order gap and odd mixtures open.
+Draft #717 fair l1 ball. New paper result: h=4, alpha=3/2, all bounded odd homogeneous Walsh perturbations of degree r>=3, no l1 cap. Projection quartic = -A^r b^r E[g(Z)^4], E Z^4=1/(3b); derivative expansion bounds it below by -3^-r times the weighted square. Mixed degrees open. Independent review pending.
