@@ -58,3 +58,23 @@ filling the entire auxiliary rank at any chosen vertex.
 [Ready PR #637](https://github.com/tomato414941/truth-mines/pull/637),
 branch `hedetniemi-haemers`. Lean theorems `complete_factor` and
 `clique_threshold`. Build, compiled audit and static checks passed.
+
+## Current approach
+
+**Argument, pending formal verification.** Let X_v,S_v be subspaces
+of a common vector space with X_v ≤ S_w on edges. Write x,s,b
+for dimensions of X,S and their intersection. If these three
+dimensions are constant, a common generic slice of codimension b
+followed by a generic projection to x+s−2b dimensions gives
+a representation with demand x−b. Thus for t the bound,
+(t−2)(x−b) ≤ s−x. This inequality holds in sum for vertex-transitive
+graphs by taking direct sums across all automorphisms.
+
+For a representation of G × H with demand d in dimension n, let
+X be its columns, S the span of G-neighbor columns at fixed H-label,
+and T the kernel of its rows. Apply the inequality first to X,S
+on G, then to S,T on H. The two right sides sum to n−2d. The
+two demands sum to at least d since X intersects T trivially.
+Thus one expects the exact product identity when both graphs
+are vertex-transitive, without a clique assumption. Seek a dual
+weight version of the inequality for arbitrary graphs.
