@@ -25,6 +25,13 @@ The [exceptional binary addendum](exceptional-binary-hessian-addendum.md) remove
 Supporting sequence and Jacobian reduction:
 [arithmetic-free-local-jacobian.md](arithmetic-free-local-jacobian.md).
 
+The [quarter-resonance certificate](quarter-restricted-hessian-addendum.md)
+extends this candidate to each primary mass vector in the explicit box
+`|A-1|, |B-1|, |c-1/4| <= 1/500`. The integer-only replay proves
+that every restricted equilibrium of every primary shape has a regular,
+simple Hessian there; the final six-body conclusion still depends on
+the analytic proof under review.
+
 ## Requested initial review
 
 1. **Comparable-distance light triples:** the trace/determinant conic
