@@ -1,6 +1,6 @@
 # Generalized trace reconstruction with few random coordinates
 
-Status: open
+Status: solved
 
 ## External question
 
