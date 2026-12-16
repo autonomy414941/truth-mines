@@ -158,7 +158,7 @@ private theorem nonneg_pathDiff_self {ι : Type*} [Fintype ι] [DecidableEq ι]
   exact nonneg_cycle_diff_of_max_id hmax c
 
 /-- Seller-optimal shortest-path walk cost ending at `i` along intermediate predecessors `xs`. -/
-private def sellerOptWalkCost {ι : Type*} (v : ι → ι → ℤ) : List ι → ι → ℤ
+def sellerOptWalkCost {ι : Type*} (v : ι → ι → ℤ) : List ι → ι → ℤ
   | [], i => v i i
   | j :: rest, i => sellerOptWalkCost v rest j + v i i - v i j
 
@@ -174,6 +174,22 @@ private theorem sellerOptWalkCost_append_cons {ι : Type*} (v : ι → ι → �
       simp only [List.cons_append, sellerOptWalkCost, pathDiff,
         sellerOptWalkCost_append_cons v target suf rest a]
       ring
+
+/-- Terminal reservation bound along any duplicate-free walk `init ++ [j₀]` ending at `i`. -/
+theorem terminal_le_sellerOptWalkCost_of_nodup {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {v : ι → ι → ℤ}
+    (hmax : ∀ σ : Equiv.Perm ι, (∑ x : ι, v x (σ x)) ≤ ∑ x : ι, v x x)
+    (i j₀ : ι) (init : List ι) (hnd : (i :: (init ++ [j₀])).Nodup) :
+    v j₀ i ≤ sellerOptWalkCost v (init ++ [j₀]) i := by
+  have hcost_j₀ : sellerOptWalkCost v (init ++ [j₀]) i =
+      v j₀ j₀ + pathDiff v j₀ init i := by
+    simpa [sellerOptWalkCost] using sellerOptWalkCost_append_cons v j₀ [] init i
+  have hcyc_eq : pathDiff v i (init ++ [j₀]) i =
+      pathDiff v j₀ init i + (v j₀ j₀ - v j₀ i) :=
+    pathDiff_append_singleton v i j₀ init i
+  have hcyc_nn : 0 ≤ pathDiff v i (init ++ [j₀]) i :=
+    nonneg_pathDiff_self hmax i hnd
+  linarith
 
 /-- Simple-cycle pruning: every walk `(xs, i)` can be pruned to a duplicate-free walk `(ys, i)`
 with `i ∉ ys` and `sellerOptWalkCost v ys i ≤ sellerOptWalkCost v xs i`. -/
@@ -268,7 +284,8 @@ theorem exists_seller_optimal_walrasian_prices {ι : Type*} [Fintype ι] [Nonemp
     ∃ P : ι → ℤ,
       (∀ i j : ι, v i j - P j ≤ v i i - P i) ∧
       (∀ i : ι, P i ≤ v i i) ∧
-      (∀ i : ι, ∃ j₀ : ι, v j₀ i ≤ P i) := by
+      (∀ i : ι, ∃ j₀ : ι, v j₀ i ≤ P i) ∧
+      (∀ i : ι, ∃ ys : List ι, ys.Nodup ∧ i ∉ ys ∧ sellerOptWalkCost v ys i ≤ P i) := by
   let N : ℕ := Fintype.card ι
   let P : ι → ℤ := sellerOptBF v N
   have hfix : ∀ i : ι, sellerOptBF v (N + 1) i = P i := by
@@ -285,7 +302,12 @@ theorem exists_seller_optimal_walrasian_prices {ι : Type*} [Fintype ι] [Nonemp
     have hbf_le : P i ≤ sellerOptWalkCost v ys i :=
       le_trans (sellerOptBF_le_of_le v hlen_le i) (sellerOptBF_le_walkCost v ys i)
     linarith
-  refine ⟨P, ?_, ?_, ?_⟩
+  have hwalk : ∀ i : ι, ∃ ys : List ι, ys.Nodup ∧ i ∉ ys ∧ sellerOptWalkCost v ys i ≤ P i := by
+    intro i
+    rcases exists_walk_eq_sellerOptBF v N i with ⟨xs, _, hxs_eq⟩
+    rcases exists_nodup_sellerOptWalkCost_le hmax xs i with ⟨ys, hnd_ys, hi_not_ys, hys_le⟩
+    exact ⟨ys, hnd_ys, hi_not_ys, by linarith⟩
+  refine ⟨P, ?_, ?_, ?_, hwalk⟩
   · intro i j
     have hinf := Finset.inf'_le (s := (Finset.univ : Finset ι))
       (f := fun l : ι => P l + v i i - v i l) (Finset.mem_univ j)
@@ -295,24 +317,15 @@ theorem exists_seller_optimal_walrasian_prices {ι : Type*} [Fintype ι] [Nonemp
   · intro i
     exact sellerOptBF_le_of_le v (Nat.zero_le N) i
   · intro i
-    rcases exists_walk_eq_sellerOptBF v N i with ⟨xs, _, hxs_eq⟩
-    rcases exists_nodup_sellerOptWalkCost_le hmax xs i with ⟨ys, hnd_ys, hi_not_ys, hys_le⟩
+    rcases hwalk i with ⟨ys, hnd_ys, hi_not_ys, hys_le⟩
     rcases List.eq_nil_or_concat ys with rfl | ⟨init, j₀, hconcat⟩
     · refine ⟨i, ?_⟩
       simp only [sellerOptWalkCost] at hys_le
       linarith
     · rw [List.concat_eq_append] at hconcat
       subst hconcat
-      have hcost_j₀ : sellerOptWalkCost v (init ++ [j₀]) i =
-          v j₀ j₀ + pathDiff v j₀ init i := by
-        simpa [sellerOptWalkCost] using sellerOptWalkCost_append_cons v j₀ [] init i
-      have hcyc_eq : pathDiff v i (init ++ [j₀]) i =
-          pathDiff v j₀ init i + (v j₀ j₀ - v j₀ i) :=
-        pathDiff_append_singleton v i j₀ init i
       have hnd_i : (i :: (init ++ [j₀])).Nodup := List.nodup_cons.mpr ⟨hi_not_ys, hnd_ys⟩
-      have hcyc_nn : 0 ≤ pathDiff v i (init ++ [j₀]) i :=
-        nonneg_pathDiff_self hmax i hnd_i
-      exact ⟨j₀, by linarith⟩
+      exact ⟨j₀, le_trans (terminal_le_sellerOptWalkCost_of_nodup hmax i j₀ init hnd_i) hys_le⟩
 
 /-- **Multi-Item Seller-Optimal Water-Filling Verification & Existence Theorem**:
 Given any `t`-type nonnegative integer valuation profile `w : ι → Fin t → ℤ`, a numéraire good type
@@ -340,8 +353,13 @@ theorem exists_seller_optimal_waterfill_bundle {ι : Type*} [Fintype ι] [Nonemp
       let x : ι → Fin t → ℕ := fun i k => y i k + if k = b then c i else 0
       (∑ i : ι, c i = u) ∧
       (∀ k : Fin t, ∑ i : ι, x i k = (∑ i : ι, y₀ i k) + if k = b then u else 0) ∧
+      (∀ τ : Equiv.Perm ι,
+        (∑ i : ι, typeVal (w i) (y (τ i)) * σ i) ≤ ∑ i : ι, typeVal (w i) (y i) * σ i) ∧
+      (∀ i j : ι, typeVal (w i) (y j) * σ i - P j ≤ typeVal (w i) (y i) * σ i - P i) ∧
       (∀ i : ι, P i ≤ typeVal (w i) (y i) * σ i) ∧
       (∀ j : ι, ∃ j₀ : ι, typeVal (w j₀) (y j) * σ j₀ ≤ P j) ∧
+      (∀ i : ι, ∃ ys : List ι, ys.Nodup ∧ i ∉ ys ∧
+        sellerOptWalkCost (fun a l => typeVal (w a) (y l) * σ a) ys i ≤ P i) ∧
       (∀ i j : ι, 1 ≤ c j → typeVal (w i) (x j) - w i b ≤ typeVal (w i) (x i)) ∧
       ((∀ i j : ι, ∀ k : Fin t,
           (c j = 0 → 1 ≤ y j k → typeVal (w i) (y j) - w i k ≤ typeVal (w i) (x i)) ∧
@@ -362,7 +380,7 @@ theorem exists_seller_optimal_waterfill_bundle {ι : Type*} [Fintype ι] [Nonemp
   have hv_max : ∀ τ : Equiv.Perm ι, (∑ i : ι, v i (τ i)) ≤ ∑ i : ι, v i i := by
     intro τ
     exact hπ_max (τ.trans π)
-  rcases exists_seller_optimal_walrasian_prices hv_max with ⟨P, hwal, hsurp, hres⟩
+  rcases exists_seller_optimal_walrasian_prices hv_max with ⟨P, hwal, hsurp, hres, hwalk⟩
   rcases exists_discrete_waterfill P hD_pos u with ⟨c, hc_sum, hc_water⟩
   let x : ι → Fin t → ℕ := fun i k => y i k + if k = b then c i else 0
   have hx_val : ∀ i l : ι, typeVal (w i) (x l) = typeVal (w i) (y l) + (c l : ℤ) * w i b := by
@@ -386,7 +404,7 @@ theorem exists_seller_optimal_waterfill_bundle {ι : Type*} [Fintype ι] [Nonemp
         rw [this, sub_mul, one_mul]
       linarith
     exact le_of_mul_le_mul_right hmul (hσ_pos i)
-  refine ⟨π, P, c, hc_sum, ?_, hsurp, hres, hnum_efx, ?_⟩
+  refine ⟨π, P, c, hc_sum, ?_, hv_max, hwal, hsurp, hres, hwalk, hnum_efx, ?_⟩
   · intro k
     dsimp [x, y]
     rw [Finset.sum_add_distrib, Equiv.Perm.sum_comp π Finset.univ (fun l => y₀ l k) (by simp)]
