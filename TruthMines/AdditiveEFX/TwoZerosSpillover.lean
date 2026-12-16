@@ -474,7 +474,8 @@ private theorem exists_two_zeros_no_pure_axis_of_all_A_envy
     (hA_card : A.card = 2) (hB_card : B.card = 2)
     (hallA : ∀ a ∈ A,
       w a 0 < ((m 1 - m 1 / 2 : ℕ) : ℤ) * w a 1 + ((m 2 / 2 - 1 : ℕ) : ℤ) * w a 2) :
-    ∃ x : Fin 4 → Fin 3 → ℕ, IsTypeCountAlloc m x ∧ IsTypeCountEFX0 w x := by
+    ∃ x : Fin 4 → Fin 3 → ℕ,
+      IsTypeCountAlloc m x ∧ IsTypeCountEFX0 w x ∧ (∀ i : Fin 4, x i 0 ≤ 1) := by
   have hw_nn : IsNonnegTypeProfile w := fun i k => le_of_lt (hpos i k)
   let K₁ : ℕ := m 1 / 2
   let K₂ : ℕ := m 2 / 2
@@ -623,7 +624,10 @@ private theorem exists_two_zeros_no_pure_axis_of_all_A_envy
   -- Verify `hfrozen_noenvy` for `extendWithFrozenSingletons B 0 xA`:
   refine ⟨extendWithFrozenSingletons B 0 xA,
     isTypeCountAlloc_extendWithFrozenSingletons (by simp [hm0, hB_card]) hxA_alloc,
-    isTypeCountEFX0_extendWithFrozenSingletons hw_nn hxA_efx ?_⟩
+    isTypeCountEFX0_extendWithFrozenSingletons hw_nn hxA_efx ?_,
+    fun i => by
+      dsimp [extendWithFrozenSingletons, xA, twoAgentPairAlloc, b_hi, b_lo]
+      split_ifs <;> simp⟩
   intro s hsB a k hxk
   have hws12 : w s 1 < w s 2 := (hB_mem s).mp hsB
   have hnp_s1 := (hnopure s).1
@@ -684,7 +688,8 @@ theorem exists_typeCount_efx0_two_zeros_no_pure_axis
       (Finset.univ.filter (fun i : Fin 4 => ∀ k : Fin 3, w i c ≤ w i k)).card ≤ 2)
     (hm0 : m 0 = 2) (hm1 : 2 ≤ m 1) (hm2 : 2 ≤ m 2)
     (hnopure : ∀ i : Fin 4, (m 1 : ℤ) * w i 1 < w i 0 ∧ (m 2 : ℤ) * w i 2 < w i 0) :
-    ∃ x : Fin 4 → Fin 3 → ℕ, IsTypeCountAlloc m x ∧ IsTypeCountEFX0 w x := by
+    ∃ x : Fin 4 → Fin 3 → ℕ,
+      IsTypeCountAlloc m x ∧ IsTypeCountEFX0 w x ∧ (∀ i : Fin 4, x i 0 ≤ 1) := by
   have hw_nn : IsNonnegTypeProfile w := fun i k => le_of_lt (hpos i k)
   let N₀ : Finset (Fin 4) := Finset.univ.filter (fun i : Fin 4 => w i 1 < w i 0 ∧ w i 2 < w i 0)
   have hN₀_univ : N₀ = Finset.univ := by
@@ -836,7 +841,10 @@ theorem exists_typeCount_efx0_two_zeros_no_pure_axis
         intro k; have hk := ha k; fin_cases k <;> simpa [hm0, hF_card] using hk
       refine ⟨extendWithFrozenSingletons F 0 xA,
         isTypeCountAlloc_extendWithFrozenSingletons (by simp [hm0, hF_card]) hxA_alloc,
-        isTypeCountEFX0_extendWithFrozenSingletons hw_nn hxA_efx ?_⟩
+        isTypeCountEFX0_extendWithFrozenSingletons hw_nn hxA_efx ?_,
+        fun i => by
+          dsimp [extendWithFrozenSingletons, xA, twoAgentPairAlloc, b_A, b_B]
+          split_ifs <;> simp⟩
       intro s hsF a k hxk
       have hhalf : (K₁ : ℤ) * w s 1 + (K₂ : ℤ) * w s 2 < w s 0 := by
         have h1 : 2 * (K₁ : ℤ) ≤ (m 1 : ℤ) := by dsimp [K₁]; omega
@@ -912,11 +920,11 @@ theorem exists_typeCount_efx0_two_zeros_no_pure_axis
         linarith
       rcases exists_two_zeros_no_pure_axis_of_all_A_envy (m := m') hpos'
         (by simpa [m', sw] using hm0) hm2 hm1 hnopure'
-        hB_mem' hA_mem' hBA_part' hB_card hA_card hallB' with ⟨x', hx'_alloc, hx'_efx⟩
+        hB_mem' hA_mem' hBA_part' hB_card hA_card hallB' with ⟨x', hx'_alloc, hx'_efx, hx'_le1⟩
       let x : Fin 4 → Fin 3 → ℕ := fun i k => x' i (sw k)
       have hx_val : ∀ i j : Fin 4, typeVal (w i) (x j) = typeVal (w' i) (x' j) := by
         intro i j; rw [typeVal_fin3, typeVal_fin3]; simp [w', x, sw]; ring
-      refine ⟨x, ?_, ?_⟩
+      refine ⟨x, ?_, ?_, fun i => by simpa [x, sw] using hx'_le1 i⟩
       · intro k; have h := hx'_alloc (sw k); fin_cases k <;> simpa [x, m', sw] using h
       · intro i j k hxk
         rw [hx_val i j, hx_val i i]

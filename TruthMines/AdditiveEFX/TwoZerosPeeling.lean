@@ -43,121 +43,49 @@ namespace TruthMines.AdditiveEFX
 
 section TwoZerosPeeling
 
-/-- **`m 0 = 2` Sub-Favorite Peeling & Low-Surplus Dichotomy Theorem**:
-For four agents (`Fin 4`) with strict positive valuations `w`, `max_worst ≤ 2`, `m 0 = 2 < |N₀|`,
-and any peeling depth `p : ℕ` satisfying `p * |A| ≤ m 1`, `p * |B| ≤ m 2`, and
-`(m 1 - p * |A| ≤ 1 ∨ m 2 - p * |B| ≤ 1)`, either a complete `IsTypeCountEFX0 w` allocation of `m`
-exists, or `1 ≤ p` and there exists `iStar : Fin 4` with
-`((m 1 - p * |A| : ℕ) : ℤ) * w iStar 1 + ((m 2 - p * |B| : ℕ) : ℤ) * w iStar 2 +
-  max (w iStar 1) (w iStar 2) < 2 * w iStar 0`. -/
-theorem exists_typeCount_efx0_two_zeros_or_low_surplus
-    {w : Fin 4 → Fin 3 → ℤ} {m : Fin 3 → ℕ}
-    (hpos : IsPosTypeProfile w)
-    (hstrict : IsStrictTypeOrder w)
-    (hmw : ∀ c : Fin 3,
-      (Finset.univ.filter (fun i : Fin 4 => ∀ k : Fin 3, w i c ≤ w i k)).card ≤ 2)
-    (hm0 : m 0 = 2)
-    (hm0_lt : m 0 < (Finset.univ.filter (fun i : Fin 4 => w i 1 < w i 0 ∧ w i 2 < w i 0)).card)
-    (p : ℕ)
-    (hp1 : p * (Finset.univ.filter (fun i : Fin 4 => w i 2 < w i 1)).card ≤ m 1)
-    (hp2 : p * (Finset.univ.filter (fun i : Fin 4 => w i 1 < w i 2)).card ≤ m 2)
-    (hrem : m 1 - p * (Finset.univ.filter (fun i : Fin 4 => w i 2 < w i 1)).card ≤ 1 ∨
-            m 2 - p * (Finset.univ.filter (fun i : Fin 4 => w i 1 < w i 2)).card ≤ 1) :
-    (∃ x : Fin 4 → Fin 3 → ℕ, IsTypeCountAlloc m x ∧ IsTypeCountEFX0 w x) ∨
-    (1 ≤ p ∧ ∃ iStar : Fin 4,
-      ((m 1 - p * (Finset.univ.filter (fun i : Fin 4 => w i 2 < w i 1)).card : ℕ) : ℤ) * w iStar 1 +
-      ((m 2 - p * (Finset.univ.filter (fun i : Fin 4 => w i 1 < w i 2)).card : ℕ) : ℤ) * w iStar 2 +
-      max (w iStar 1) (w iStar 2) < 2 * w iStar 0) := by
-  let A : Finset (Fin 4) := Finset.univ.filter (fun i : Fin 4 => w i 2 < w i 1)
-  let B : Finset (Fin 4) := Finset.univ.filter (fun i : Fin 4 => w i 1 < w i 2)
-  by_cases hp0 : p = 0
-  · subst hp0
-    simp only [zero_mul, Nat.sub_zero] at hrem
-    rcases exists_typeCount_efx0_two_zeros_min_subfav_le_one hpos hstrict hmw hm0 hm0_lt hrem with
-      ⟨x, hx_alloc, hx_efx, _⟩
-    exact Or.inl ⟨x, hx_alloc, hx_efx⟩
-  have hp_pos : 1 ≤ p := by omega
-  let mR : Fin 3 → ℕ := fun k =>
-    if k = 0 then 2 else if k = 1 then m 1 - p * A.card else m 2 - p * B.card
-  rcases exists_typeCount_efx0_two_zeros_min_subfav_le_one hpos hstrict hmw (m := mR) rfl
-    (by simpa [mR, hm0] using hm0_lt) (by simpa [mR, A, B] using hrem) with
-    ⟨y, hy_alloc, hy_efx, hy_le1⟩
-  let f : Fin 4 → Fin 3 := fun i => if w i 2 < w i 1 then 1 else 2
-  let S12 : Set (Fin 3) := {k : Fin 3 | k = 1 ∨ k = 2}
-  have hfS : ∀ j : Fin 4, f j ∈ S12 := by
-    intro j; dsimp only [f, S12]; split_ifs <;> simp
-  have hfavS : ∀ i : Fin 4, ∀ k ∈ S12, w i k ≤ w i (f i) := by
-    intro i k hk
-    dsimp only [f]
-    rcases hk with rfl | rfl
-    · split_ifs with h <;> [exact le_refl _; exact le_of_not_gt h]
-    · split_ifs with h <;> [exact le_of_lt h; exact le_refl _]
-  have hw_f : ∀ i : Fin 4, w i (f i) = max (w i 1) (w i 2) := by
-    intro i; dsimp only [f]
-    split_ifs with h
-    · exact (max_eq_left (le_of_lt h)).symm
-    · exact (max_eq_right (le_of_not_gt h)).symm
-  have hf_card1 : (Finset.univ.filter (fun i : Fin 4 => f i = 1)).card = A.card := by
-    congr 1; ext i; simp only [Finset.mem_filter, Finset.mem_univ, true_and, f, A]
-    by_cases h : w i 2 < w i 1 <;> simp [h]
-  have hf_card2 : (Finset.univ.filter (fun i : Fin 4 => f i = 2)).card = B.card := by
-    congr 1; ext i
-    have hne : w i 1 ≠ w i 2 := hstrict i (by decide : (1 : Fin 3) ≠ 2)
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, f, B]
-    by_cases h : w i 2 < w i 1
-    · simp [h, not_lt_of_gt h]
-    · have hlt : w i 1 < w i 2 := lt_of_le_of_ne (le_of_not_gt h) hne
-      simp [h, hlt]
-  have hf_card0 : (Finset.univ.filter (fun i : Fin 4 => f i = 0)).card = 0 := by
-    rw [Finset.card_eq_zero, Finset.filter_eq_empty_iff]
-    intro i _; dsimp only [f]; split_ifs <;> decide
+/-- **Four-Agent `m 0 = 2` Post-Peeling Catch-Up & Low-Surplus Dichotomy Theorem**:
+For any complete `IsTypeCountEFX0 w` allocation `y : Fin 4 → Fin 3 → ℕ` of `(2, M₁, M₂)` with
+`∀ j : Fin 4, y j 0 ≤ 1` under `IsPosTypeProfile w`, either `y` satisfies the sub-favorite lifting
+catch-up bound `∀ i j, typeVal (w i) (y j) ≤ typeVal (w i) (y i) + max (w i 1) (w i 2)` or there
+exists `iStar ∈ N₀` with `(M₁ : ℤ) * w iStar 1 + (M₂ : ℤ) * w iStar 2 + max (w iStar 1) (w iStar 2) < 2 * w iStar 0`. -/
+theorem two_zeros_catch_dichotomy
+    {w : Fin 4 → Fin 3 → ℤ} (hpos : IsPosTypeProfile w)
+    {M₁ M₂ : ℕ} {y : Fin 4 → Fin 3 → ℕ}
+    (hy_alloc : IsTypeCountAlloc
+      (fun k : Fin 3 => if k = 0 then 2 else if k = 1 then M₁ else M₂) y)
+    (hy_efx : IsTypeCountEFX0 w y)
+    (hy_le1 : ∀ j : Fin 4, y j 0 ≤ 1) :
+    (∀ i j : Fin 4, typeVal (w i) (y j) ≤ typeVal (w i) (y i) + max (w i 1) (w i 2)) ∨
+    (∃ iStar ∈ Finset.univ.filter (fun i : Fin 4 => w i 1 < w i 0 ∧ w i 2 < w i 0),
+      (M₁ : ℤ) * w iStar 1 + (M₂ : ℤ) * w iStar 2 + max (w iStar 1) (w iStar 2) <
+        2 * w iStar 0) := by
   by_cases hcatch : ∀ i j : Fin 4, typeVal (w i) (y j) ≤ typeVal (w i) (y i) + max (w i 1) (w i 2)
-  · refine Or.inl ⟨fun i k => y i k + if k = f i then p else 0, ?_, ?_⟩
-    · have ha := isTypeCountAlloc_add_subfavRound_mul hy_alloc f p
-      intro k
-      fin_cases k
-      · have hk := ha 0
-        simpa [mR, hf_card0, hm0] using hk
-      · have hk := ha 1
-        dsimp only [mR] at hk
-        simp only [(by decide : (1 : Fin 3) ≠ 0), ↓reduceIte, hf_card1] at hk
-        exact hk.trans (Nat.sub_add_cancel hp1)
-      · have hk := ha 2
-        dsimp only [mR] at hk
-        simp only [(by decide : (2 : Fin 3) ≠ 0), (by decide : (2 : Fin 3) ≠ 1), ↓reduceIte,
-          hf_card2] at hk
-        exact hk.trans (Nat.sub_add_cancel hp2)
-    · refine isTypeCountEFX0_add_subfavRound_mul hfS hfavS hy_efx p (fun _ i j => ?_)
-      rw [hw_f i]
-      exact hcatch i j
+  · exact Or.inl hcatch
   · push Not at hcatch
     rcases hcatch with ⟨iStar, s₀, hfail⟩
-    refine Or.inr ⟨hp_pos, iStar, ?_⟩
     have hmax_pos : 0 < max (w iStar 1) (w iStar 2) := lt_max_of_lt_left (hpos iStar 1)
     have hmax_ge1 : w iStar 1 ≤ max (w iStar 1) (w iStar 2) := le_max_left _ _
     have hmax_ge2 : w iStar 2 ≤ max (w iStar 1) (w iStar 2) := le_max_right _ _
     have hw_nn : ∀ k : Fin 3, 0 ≤ w iStar k := fun k => le_of_lt (hpos iStar k)
-    -- `s₀` cannot hold any item of type `1` or `2`, otherwise `hy_efx iStar s₀ k` contradicts `hfail`:
     have hys₀_1 : y s₀ 1 = 0 := by
-      by_contra hne
-      have h1 : 1 ≤ y s₀ 1 := by omega
-      linarith [hy_efx iStar s₀ 1 h1]
+      by_contra hne; linarith [hy_efx iStar s₀ 1 (by omega)]
     have hys₀_2 : y s₀ 2 = 0 := by
-      by_contra hne
-      have h1 : 1 ≤ y s₀ 2 := by omega
-      linarith [hy_efx iStar s₀ 2 h1]
+      by_contra hne; linarith [hy_efx iStar s₀ 2 (by omega)]
     have hys₀_0 : y s₀ 0 = 1 := by
       have hle := hy_le1 s₀
       by_contra hne
       have h0 : y s₀ 0 = 0 := by omega
       have hval0 : typeVal (w iStar) (y s₀) = 0 := by
         rw [typeVal_fin3, h0, hys₀_1, hys₀_2]; simp
-      have hval_nn := typeVal_nonneg hw_nn (y iStar)
-      linarith
+      linarith [typeVal_nonneg hw_nn (y iStar)]
     have hval_s₀ : typeVal (w iStar) (y s₀) = w iStar 0 := by
       rw [typeVal_fin3, hys₀_0, hys₀_1, hys₀_2]; simp
     have hiStar_lt : typeVal (w iStar) (y iStar) + max (w iStar 1) (w iStar 2) < w iStar 0 := by
       linarith
+    have hiStar_N₀ : iStar ∈ Finset.univ.filter (fun i : Fin 4 => w i 1 < w i 0 ∧ w i 2 < w i 0) := by
+      have hv_nn := typeVal_nonneg hw_nn (y iStar)
+      exact Finset.mem_filter.mpr ⟨Finset.mem_univ iStar, by linarith, by linarith⟩
+    refine Or.inr ⟨iStar, hiStar_N₀, ?_⟩
     have hyi_0 : y iStar 0 = 0 := by
       by_contra hne
       have h1 : 1 ≤ y iStar 0 := by omega
@@ -170,7 +98,6 @@ theorem exists_typeCount_efx0_two_zeros_or_low_surplus
           mul_nonneg (Nat.cast_nonneg _) (hw_nn 2)
         nlinarith [hpos iStar 0]
       linarith
-    -- Every agent `j` with `y j 0 = 1` must also satisfy `y j 1 = 0 ∧ y j 2 = 0`:
     have hpure_zero : ∀ j : Fin 4, y j 0 = 1 → y j 1 = 0 ∧ y j 2 = 0 := by
       intro j hj0
       constructor
@@ -210,20 +137,18 @@ theorem exists_typeCount_efx0_two_zeros_or_low_surplus
           linarith [hpos iStar 0]
     -- Sum `typeVal (w iStar) (y j)` over `j : Fin 4`:
     have htot_sum : (∑ j : Fin 4, typeVal (w iStar) (y j)) =
-        2 * w iStar 0 +
-          ((m 1 - p * A.card : ℕ) : ℤ) * w iStar 1 +
-          ((m 2 - p * B.card : ℕ) : ℤ) * w iStar 2 := by
+        2 * w iStar 0 + (M₁ : ℤ) * w iStar 1 + (M₂ : ℤ) * w iStar 2 := by
       have hexp : ∀ j : Fin 4,
           typeVal (w iStar) (y j) =
             (y j 0 : ℤ) * w iStar 0 + (y j 1 : ℤ) * w iStar 1 + (y j 2 : ℤ) * w iStar 2 :=
         fun j => typeVal_fin3 (w iStar) (y j)
       simp_rw [hexp, Finset.sum_add_distrib, ← Finset.sum_mul]
-      have h0 : (∑ j : Fin 4, (y j 0 : ℤ)) = 2 := by
-        have := hy_alloc 0; dsimp only [mR] at this; exact_mod_cast this
-      have h1 : (∑ j : Fin 4, (y j 1 : ℤ)) = ((m 1 - p * A.card : ℕ) : ℤ) := by
-        have := hy_alloc 1; dsimp only [mR] at this; exact_mod_cast this
-      have h2 : (∑ j : Fin 4, (y j 2 : ℤ)) = ((m 2 - p * B.card : ℕ) : ℤ) := by
-        have := hy_alloc 2; dsimp only [mR] at this; exact_mod_cast this
+      have h00 : (∑ j : Fin 4, y j 0) = 2 := by simpa using hy_alloc 0
+      have h11 : (∑ j : Fin 4, y j 1) = M₁ := by simpa using hy_alloc 1
+      have h22 : (∑ j : Fin 4, y j 2) = M₂ := by simpa using hy_alloc 2
+      have h0 : (∑ j : Fin 4, (y j 0 : ℤ)) = 2 := by exact_mod_cast h00
+      have h1 : (∑ j : Fin 4, (y j 1 : ℤ)) = (M₁ : ℤ) := by exact_mod_cast h11
+      have h2 : (∑ j : Fin 4, (y j 2 : ℤ)) = (M₂ : ℤ) := by exact_mod_cast h22
       rw [h0, h1, h2]
     -- Also `∑ j : Fin 4, y j 0 = 2` with `y j 0 ∈ {0, 1}` and `y iStar 0 = 0`, `y s₀ 0 = 1`:
     -- Find the unique other agent `u₂ ≠ iStar` with `y u₂ 0 = 0`!
@@ -236,7 +161,7 @@ theorem exists_typeCount_efx0_two_zeros_or_low_surplus
       omega
     have hO_card : O.card = 2 := by
       have hsum0 : (∑ j : Fin 4, y j 0) = 2 := by
-        have := hy_alloc 0; simpa [mR] using this
+        simpa using hy_alloc 0
       have hEq : (∑ j : Fin 4, y j 0) = O.card := by
         rw [← Finset.sum_filter_add_sum_filter_not (s := Finset.univ) (p := fun j => y j 0 = 1)]
         have h1 : (∑ j ∈ O, y j 0) = O.card := by
@@ -294,7 +219,6 @@ theorem exists_typeCount_efx0_two_zeros_or_low_surplus
       rw [Finset.sum_congr rfl hc, Finset.sum_const, hO_card]
       ring
     have hu₂_lt : typeVal (w iStar) (y u₂) < w iStar 0 := hno0_lt u₂ hyu₂_0
-    dsimp only [A, B] at htot_sum
     linarith
 
 /-- Direct `q`-lifted frozen-singleton extension on `Fin 3`: every agent `s ∈ F` receives

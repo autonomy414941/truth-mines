@@ -443,6 +443,223 @@ theorem exists_seller_optimal_waterfill_bundle {ι : Type*} [Fintype ι] [Nonemp
             linarith
           exact le_of_mul_le_mul_right hmul (hσ_pos i)
 
+/-- Pruning zero-bundle nodes (`∀ l, v l e = 0`) from any duplicate-free walk `(i :: ys)`:
+whenever the identity maximizes `∑ x, v x x`, any walk `(i :: ys)` with `(i :: ys).Nodup` can be
+truncated before its first zero-bundle node to obtain a duplicate-free prefix `ys'` avoiding all
+zero-bundle nodes with `sellerOptWalkCost v ys' i ≤ sellerOptWalkCost v ys i`. -/
+theorem exists_nonzero_nodup_walk_le_walkCost {ι : Type*} [Fintype ι] [DecidableEq ι]
+    {v : ι → ι → ℤ}
+    (hmax : ∀ σ : Equiv.Perm ι, (∑ x : ι, v x (σ x)) ≤ ∑ x : ι, v x x) :
+    ∀ (ys : List ι) (i : ι),
+      (i :: ys).Nodup →
+      ∃ ys' : List ι, ys'.Sublist ys ∧ ys'.Nodup ∧ i ∉ ys' ∧
+        (∀ u ∈ ys', ¬(∀ l : ι, v l u = 0)) ∧
+        sellerOptWalkCost v ys' i ≤ sellerOptWalkCost v ys i
+  | [], i, _ => ⟨[], List.Sublist.slnil, List.nodup_nil, List.not_mem_nil,
+      fun _ h => False.elim (List.not_mem_nil h), le_refl _⟩
+  | j :: rest, i, hnd => by
+      have hi_not : i ∉ j :: rest := (List.nodup_cons.mp hnd).1
+      have hnd_j : (j :: rest).Nodup := (List.nodup_cons.mp hnd).2
+      by_cases hjz : ∀ l : ι, v l j = 0
+      · have hcost_j_nn : 0 ≤ sellerOptWalkCost v rest j := by
+          rcases List.eq_nil_or_concat rest with rfl | ⟨init, j₀, hconcat⟩
+          · simp [sellerOptWalkCost, hjz j]
+          · rw [List.concat_eq_append] at hconcat
+            subst hconcat
+            have hterm := terminal_le_sellerOptWalkCost_of_nodup hmax j j₀ init hnd_j
+            rwa [hjz j₀] at hterm
+        refine ⟨[], List.nil_sublist _, List.nodup_nil, List.not_mem_nil,
+          fun _ h => False.elim (List.not_mem_nil h), ?_⟩
+        simp only [sellerOptWalkCost, hjz i]
+        linarith
+      · rcases exists_nonzero_nodup_walk_le_walkCost hmax rest j hnd_j with
+          ⟨ys', hsub', hnd', hj_not', hnz', hle'⟩
+        have hsub_cons : (j :: ys').Sublist (j :: rest) := List.Sublist.cons_cons j hsub'
+        refine ⟨j :: ys', hsub_cons, List.nodup_cons.mpr ⟨hj_not', hnd'⟩,
+          fun hmem => hi_not (hsub_cons.subset hmem), ?_, ?_⟩
+        · intro u hu
+          rcases List.mem_cons.mp hu with rfl | hu'
+          · exact hjz
+          · exact hnz' u hu'
+        · simp only [sellerOptWalkCost]
+          linarith
+
+/-- **Explicit-Price Priority-Tiebroken Walrasian Water-Filling Theorem**:
+Given any base allocation `y : ι → Fin t → ℕ`, a primary non-numéraire type `a : Fin t`, a numéraire
+type `b : Fin t` (`∀ i, 0 < w i b`), and any integer price vector `P : ι → ℤ` satisfying nonnegative
+buyer surplus (`∀ i, P i ≤ typeVal (w i) (y i) * σ i`) and Walrasian optimality
+(`∀ i j, typeVal (w i) (y j) * σ i - P j ≤ typeVal (w i) (y i) * σ i - P i`), discrete water-filling
+of `u` copies of `b` with `b`-preferring priority tie-breaking
+(`P' i = 2 * P i + if w i b ≤ w i a then 1 else 0`) yields `c : ι → ℕ` satisfying `hc_water`,
+strict priority tie-breaking (`w i a < w i b → w j b ≤ w j a → 1 ≤ c j → P j + (c j - 1) * D + 1 ≤ P i + c i * D`),
+numéraire `EFX₀`, and multi-item `IsTypeCountEFX0 w`. -/
+theorem exists_explicit_walrasian_waterfill {ι : Type*} [Fintype ι] [Nonempty ι] [DecidableEq ι]
+    {t : ℕ} {w : ι → Fin t → ℤ}
+    (a : Fin t) {b : Fin t} (hwb_pos : ∀ i : ι, 0 < w i b)
+    (y : ι → Fin t → ℕ) (P : ι → ℤ) (u : ℕ)
+    (hsurp : ∀ i : ι, P i ≤ typeVal (w i) (y i) * (∏ l ∈ (Finset.univ : Finset ι).erase i, w l b))
+    (hwal : ∀ i j : ι,
+      typeVal (w i) (y j) * (∏ l ∈ (Finset.univ : Finset ι).erase i, w l b) - P j ≤
+      typeVal (w i) (y i) * (∏ l ∈ (Finset.univ : Finset ι).erase i, w l b) - P i) :
+    let D : ℤ := ∏ l : ι, w l b
+    let σ : ι → ℤ := fun i => ∏ l ∈ (Finset.univ : Finset ι).erase i, w l b
+    ∃ c : ι → ℕ,
+      let x : ι → Fin t → ℕ := fun i k => y i k + if k = b then c i else 0
+      (∑ i : ι, c i = u) ∧
+      (∀ k : Fin t, ∑ i : ι, x i k = (∑ i : ι, y i k) + if k = b then u else 0) ∧
+      (∀ i j : ι, 1 ≤ c j → P j + ((c j - 1 : ℕ) : ℤ) * D ≤ P i + (c i : ℤ) * D) ∧
+      (∀ i j : ι, w i a < w i b → w j b ≤ w j a → 1 ≤ c j →
+        P j + ((c j - 1 : ℕ) : ℤ) * D + 1 ≤ P i + (c i : ℤ) * D) ∧
+      (∀ i j : ι, 1 ≤ c j → typeVal (w i) (x j) - w i b ≤ typeVal (w i) (x i)) ∧
+      ((∀ i j : ι, ∀ k : Fin t,
+          (c j = 0 → 1 ≤ y j k → typeVal (w i) (y j) - w i k ≤ typeVal (w i) (x i)) ∧
+          (1 ≤ c j → k ≠ b → 1 ≤ y j k →
+            w i b ≤ w i k ∨
+            (typeVal (w i) (y j) - w i k) * σ i + D ≤
+              P j + (typeVal (w i) (y i) * σ i - P i) ∨
+            typeVal (w i) (x j) - w i k ≤ typeVal (w i) (x i))) →
+        IsTypeCountEFX0 w x) := by
+  intro D σ
+  have hprod_pos : ∀ s : Finset ι, 0 < ∏ l ∈ s, w l b := fun s =>
+    Finset.prod_induction _ (0 < ·) (fun _ _ => mul_pos) zero_lt_one (fun l _ => hwb_pos l)
+  have hD_pos : 0 < D := hprod_pos Finset.univ
+  have hσ_pos : ∀ i : ι, 0 < σ i := fun i => hprod_pos _
+  have hσD : ∀ i : ι, w i b * σ i = D := fun i =>
+    Finset.mul_prod_erase (Finset.univ : Finset ι) (fun l => w l b) (Finset.mem_univ i)
+  let bFlag : ι → ℤ := fun i => if w i b ≤ w i a then 1 else 0
+  let P2 : ι → ℤ := fun i => 2 * P i + bFlag i
+  have h2D_pos : 0 < 2 * D := by linarith
+  rcases exists_discrete_waterfill P2 h2D_pos u with ⟨c, hc_sum, hc_w2⟩
+  have hbFlag_bds : ∀ i : ι, 0 ≤ bFlag i ∧ bFlag i ≤ 1 := by
+    intro i; dsimp [bFlag]; split_ifs <;> omega
+  have hc_water : ∀ i j : ι, 1 ≤ c j → P j + ((c j - 1 : ℕ) : ℤ) * D ≤ P i + (c i : ℤ) * D := by
+    intro i j hcj
+    have hw2 := hc_w2 i j hcj
+    dsimp [P2] at hw2
+    have hbi := hbFlag_bds i
+    have hbj := hbFlag_bds j
+    have hid1 : ((c j - 1 : ℕ) : ℤ) * (2 * D) = 2 * (((c j - 1 : ℕ) : ℤ) * D) := by ring
+    have hid2 : (c i : ℤ) * (2 * D) = 2 * ((c i : ℤ) * D) := by ring
+    rw [hid1, hid2] at hw2
+    omega
+  have hc_prio : ∀ i j : ι, w i a < w i b → w j b ≤ w j a → 1 ≤ c j →
+      P j + ((c j - 1 : ℕ) : ℤ) * D + 1 ≤ P i + (c i : ℤ) * D := by
+    intro i j hi_lt hj_le hcj
+    have hw2 := hc_w2 i j hcj
+    have hfi : bFlag i = 0 := by dsimp [bFlag]; simp [not_le.mpr hi_lt]
+    have hfj : bFlag j = 1 := by dsimp [bFlag]; simp [hj_le]
+    dsimp [P2] at hw2
+    rw [hfi, hfj] at hw2
+    have hid1 : ((c j - 1 : ℕ) : ℤ) * (2 * D) = 2 * (((c j - 1 : ℕ) : ℤ) * D) := by ring
+    have hid2 : (c i : ℤ) * (2 * D) = 2 * ((c i : ℤ) * D) := by ring
+    rw [hid1, hid2] at hw2
+    omega
+  let x : ι → Fin t → ℕ := fun i k => y i k + if k = b then c i else 0
+  have hx_val : ∀ i l : ι, typeVal (w i) (x l) = typeVal (w i) (y l) + (c l : ℤ) * w i b := by
+    intro i l
+    change typeVal (w i) (fun k => y l k + if k = b then c l else 0) = _
+    rw [typeVal_add]; congr 1; unfold typeVal; simp
+  have hx_scaled : ∀ i l : ι,
+      typeVal (w i) (x l) * σ i = typeVal (w i) (y l) * σ i + (c l : ℤ) * D := by
+    intro i l; rw [hx_val i l, add_mul, mul_assoc, hσD i]
+  have hnum_efx : ∀ i j : ι, 1 ≤ c j → typeVal (w i) (x j) - w i b ≤ typeVal (w i) (x i) := by
+    intro i j hcj
+    have hw_step := hc_water i j hcj
+    have hwal_ij := hwal i j
+    change typeVal (w i) (y j) * σ i - P j ≤ typeVal (w i) (y i) * σ i - P i at hwal_ij
+    have hmul : (typeVal (w i) (x j) - w i b) * σ i ≤ typeVal (w i) (x i) * σ i := by
+      rw [sub_mul, hx_scaled i j, hx_scaled i i, hσD i]
+      have hcast : ((c j - 1 : ℕ) : ℤ) * D = (c j : ℤ) * D - D := by
+        have : ((c j - 1 : ℕ) : ℤ) = (c j : ℤ) - 1 := by omega
+        rw [this, sub_mul, one_mul]
+      linarith
+    exact le_of_mul_le_mul_right hmul (hσ_pos i)
+  refine ⟨c, hc_sum, ?_, hc_water, hc_prio, hnum_efx, ?_⟩
+  · intro k
+    dsimp [x]
+    rw [Finset.sum_add_distrib]
+    by_cases hkb : k = b
+    · subst hkb; simp [hc_sum]
+    · simp [hkb]
+  · intro hcond i j k hxk
+    by_cases hcj0 : c j = 0
+    · have hyjk : 1 ≤ y j k := by dsimp [x] at hxk; simp [hcj0] at hxk; exact hxk
+      have h0 := (hcond i j k).1 hcj0 hyjk
+      have hx_eq : x j = y j := by funext r; dsimp [x]; simp [hcj0]
+      change typeVal (w i) (x j) - w i k ≤ typeVal (w i) (x i)
+      rwa [hx_eq]
+    · have hcj_pos : 1 ≤ c j := by omega
+      by_cases hkb : k = b
+      · subst hkb; exact hnum_efx i j hcj_pos
+      · have hyjk : 1 ≤ y j k := by dsimp [x] at hxk; simp [hkb] at hxk; exact hxk
+        rcases (hcond i j k).2 hcj_pos hkb hyjk with hw_le | hprice_bd | hdirect
+        · linarith [hnum_efx i j hcj_pos]
+        · have hw_step := hc_water i j hcj_pos
+          have hmul : (typeVal (w i) (x j) - w i k) * σ i ≤ typeVal (w i) (x i) * σ i := by
+            rw [sub_mul, hx_scaled i j, hx_scaled i i]
+            have hcast : ((c j - 1 : ℕ) : ℤ) * D = (c j : ℤ) * D - D := by
+              have : ((c j - 1 : ℕ) : ℤ) = (c j : ℤ) - 1 := by omega
+              rw [this, sub_mul, one_mul]
+            linarith
+          exact le_of_mul_le_mul_right hmul (hσ_pos i)
+        · exact hdirect
+
+/-- **Priority-Tiebroken Multi-Item Seller-Optimal Water-Filling Theorem**:
+Combines `exists_max_scaled_welfare_perm`, `exists_seller_optimal_walrasian_prices`,
+`exists_nonzero_nodup_walk_le_walkCost`, and `exists_explicit_walrasian_waterfill`. -/
+theorem exists_seller_optimal_waterfill_prio {ι : Type*} [Fintype ι] [Nonempty ι] [DecidableEq ι]
+    {t : ℕ} {w : ι → Fin t → ℤ}
+    (a : Fin t) {b : Fin t} (hwb_pos : ∀ i : ι, 0 < w i b)
+    (y₀ : ι → Fin t → ℕ) (u : ℕ) :
+    let D : ℤ := ∏ l : ι, w l b
+    let σ : ι → ℤ := fun i => ∏ l ∈ (Finset.univ : Finset ι).erase i, w l b
+    ∃ (π : Equiv.Perm ι) (P : ι → ℤ) (c : ι → ℕ),
+      let y : ι → Fin t → ℕ := fun i => y₀ (π i)
+      let x : ι → Fin t → ℕ := fun i k => y i k + if k = b then c i else 0
+      (∑ i : ι, c i = u) ∧
+      (∀ k : Fin t, ∑ i : ι, x i k = (∑ i : ι, y₀ i k) + if k = b then u else 0) ∧
+      (∀ τ : Equiv.Perm ι,
+        (∑ i : ι, typeVal (w i) (y (τ i)) * σ i) ≤ ∑ i : ι, typeVal (w i) (y i) * σ i) ∧
+      (∀ i j : ι, typeVal (w i) (y j) * σ i - P j ≤ typeVal (w i) (y i) * σ i - P i) ∧
+      (∀ i : ι, P i ≤ typeVal (w i) (y i) * σ i) ∧
+      (∀ j : ι, ∃ j₀ : ι, typeVal (w j₀) (y j) * σ j₀ ≤ P j) ∧
+      (∀ i : ι, ∃ ys : List ι, ys.Nodup ∧ i ∉ ys ∧
+        (∀ u ∈ ys, ¬(∀ l : ι, typeVal (w l) (y u) * σ l = 0)) ∧
+        sellerOptWalkCost (fun r l => typeVal (w r) (y l) * σ r) ys i ≤ P i) ∧
+      (∀ i j : ι, 1 ≤ c j → P j + ((c j - 1 : ℕ) : ℤ) * D ≤ P i + (c i : ℤ) * D) ∧
+      (∀ i j : ι, w i a < w i b → w j b ≤ w j a → 1 ≤ c j →
+        P j + ((c j - 1 : ℕ) : ℤ) * D + 1 ≤ P i + (c i : ℤ) * D) ∧
+      (∀ i j : ι, 1 ≤ c j → typeVal (w i) (x j) - w i b ≤ typeVal (w i) (x i)) ∧
+      ((∀ i j : ι, ∀ k : Fin t,
+          (c j = 0 → 1 ≤ y j k → typeVal (w i) (y j) - w i k ≤ typeVal (w i) (x i)) ∧
+          (1 ≤ c j → k ≠ b → 1 ≤ y j k →
+            w i b ≤ w i k ∨
+            (typeVal (w i) (y j) - w i k) * σ i + D ≤
+              P j + (typeVal (w i) (y i) * σ i - P i) ∨
+            typeVal (w i) (x j) - w i k ≤ typeVal (w i) (x i))) →
+        IsTypeCountEFX0 w x) := by
+  intro D σ
+  let v₀ : ι → ι → ℤ := fun i l => typeVal (w i) (y₀ l) * σ i
+  rcases exists_max_scaled_welfare_perm v₀ with ⟨π, hπ_max⟩
+  let y : ι → Fin t → ℕ := fun i => y₀ (π i)
+  let v : ι → ι → ℤ := fun i j => typeVal (w i) (y j) * σ i
+  have hv_max : ∀ τ : Equiv.Perm ι, (∑ i : ι, v i (τ i)) ≤ ∑ i : ι, v i i :=
+    fun τ => hπ_max (τ.trans π)
+  rcases exists_seller_optimal_walrasian_prices hv_max with ⟨P, hwal, hsurp, hres, hwalk⟩
+  have hwalk_nz : ∀ i : ι, ∃ ys : List ι, ys.Nodup ∧ i ∉ ys ∧
+      (∀ u ∈ ys, ¬(∀ l : ι, v l u = 0)) ∧ sellerOptWalkCost v ys i ≤ P i := by
+    intro i
+    rcases hwalk i with ⟨ys, hnd_ys, hi_not_ys, hys_le⟩
+    rcases exists_nonzero_nodup_walk_le_walkCost hv_max ys i
+      (List.nodup_cons.mpr ⟨hi_not_ys, hnd_ys⟩) with ⟨ys', _, hnd', hi_not', hnz', hle'⟩
+    exact ⟨ys', hnd', hi_not', hnz', le_trans hle' hys_le⟩
+  rcases exists_explicit_walrasian_waterfill a hwb_pos y P u hsurp hwal with
+    ⟨c, hc_sum, hx_alloc_y, hc_water, hc_prio, hnum_efx, hefx_mk⟩
+  refine ⟨π, P, c, hc_sum, ?_, hv_max, hwal, hsurp, hres, hwalk_nz,
+    hc_water, hc_prio, hnum_efx, hefx_mk⟩
+  intro k
+  rw [hx_alloc_y k, Equiv.Perm.sum_comp π Finset.univ (fun l => y₀ l k) (by simp)]
+
 end SellerOptimalWaterfill
 
 end TruthMines.AdditiveEFX
