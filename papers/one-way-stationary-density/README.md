@@ -63,3 +63,5 @@ Finite sanity check (not a machine-checked theorem): at A=8, with two length-eig
 Review questions: do existing stationary-source or universal-density constructions already give this conjunction of restrictions? Are the random-phase tag recognition and larger-scale contamination bounds valid at the exact lengths used by the cryptographic reduction? Formalization or an independently checked proof certificate remains required before Ready.
 
 An [ergodic stationary variant](Ergodic.md) achieves the same characterization with positive entropy rate, using the same tagged mask and reductions.
+
+For the opposite endpoint, [binary one-dependent laws](OneDependent.md) always admit efficient relative density estimates on their own samples, even without stationarity.
