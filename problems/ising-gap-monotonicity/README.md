@@ -26,3 +26,26 @@ small graphs and degenerate couplings for a counterexample, including
 the possibility of a crossing from an almost disconnected graph.
 A comparison across arbitrary interacting graphs joined at a bridge
 may supply a first route beyond one-dimensional models.
+
+## Turn 1
+
+**Prior arguments checked.** [Soga, PC-651 #104](https://github.com/OpenRSI-Foundation/physics-commons/issues/104)
+already proves all bridges, hence all forests, and reduces to the
+sign of the gap derivative at deletion via quasiconcavity. Indeed
+the unnormalized Gibbs weights are affine in exp(−2J) after common
+rescaling, heat-bath conductances are concave in the two endpoint
+weights, and the variance of an odd function is linear. Flipping
+spins on one side makes the odd-sector gap even on a bridge.
+[Issue 34](https://github.com/OpenRSI-Foundation/physics-commons/issues/34)
+reports obstructions to single-endpoint signs, and [issue 199](https://github.com/OpenRSI-Foundation/physics-commons/issues/199)
+a comparison for identical external neighborhoods. Pivot to cyclic
+graphs, including arbitrary surrounding interactions and degrees.
+
+**Computation (exploratory).** Floating-point symmetric conjugation
+on the odd sector of 4000 random connected instances at each size
+4 to 10 found no positive derivative above 1e−10 on gaps above
+1e−9. Individual endpoint terms can be positive. With f the normalized
+slow odd eigenfunction and P_i the update projections, the derivative
+is the mean of σ_u σ_v times G=Σ(f−P_i f)²−γ f². On small examples
+G need not be submodular and f² need not be supermodular. Seek an
+averaged inequality or a sign comparison under frustrated bonds.
