@@ -30,7 +30,7 @@ theorem Degenerate.mono {d' : ℕ} (h : Degenerate G d) (le : d ≤ d') : Degene
   obtain ⟨x, hx, small⟩ := h W hw
   exact ⟨x, hx, small.trans le⟩
 
-private theorem Degenerate.rank (h : Degenerate G d) (W : Finset V) :
+theorem Degenerate.rank (h : Degenerate G d) (W : Finset V) :
     ∃ f : V → ℕ, (∀ x ∈ W, ∀ y ∈ W, G.Adj x y → f x ≠ f y) ∧
       ∀ x ∈ W, #(W.filter fun y => G.Adj x y ∧ f y < f x) ≤ d := by
   induction W using Finset.strongInductionOn with
