@@ -85,3 +85,33 @@ rational tenth powers. Avoid the unit-circle method. Instead examine
 the nonlinear functional in the conditional count variables, especially
 variational tests for a common input and tensorization in the coordinate
 dimension. No claim is made for a fixed additional h.
+
+## New obstruction for four summands (argument and exact computation)
+
+Write F=p^4, C=p³g, D=p²g² with powers by ordinary integer
+convolution, for a signed direction g supported by p. For a=3/2 put
+P=∑ C²/√F, Q=∑ D√F using pointwise products on the support. The
+second derivative of ∑F^a is 6(3Q+2P). For integer weights in order,
+
+    p=(1,3,100,100,1,1,20,50),
+    g=(8,−32,65,−95,100,−77,44,−14)
+
+give Q/P>1.60 by integer convolution and rational bounds on square
+roots. This ratio can be approximated arbitrarily closely on binary
+cubes. Give every word of weight K+j in dimension N the coefficient
+p_j (4K)^(−j/3) (K+j)! N^(−(K+j)/a), similarly for g. In either
+sum the terms with any output digit above one vanish in the limit
+N→∞. The others of total degree 4K+i have weight
+sqrt((4K+i)!/(4K)^i), which after common rescaling tends to 1
+as K→∞. See log for details.
+
+Ratios multiply on tensoring both arrays. Tensor with p'=(1,1),
+g'=(1,−1), ratio (2−2√6)/6<−0.48. This gives a negative second
+derivative at a law with an independent fair last bit in a direction
+preserving the entire marginal on the other bits. Both signs of the
+perturbation decrease the power sum. Thus neither global convexity
+nor monotonically replacing individual bits by fair bits is viable.
+Also, log-convexity in k of the a-power sum for the convolution of k
+copies of one law and 4−k of another fails locally (see log). All
+of these had passed numerous low-dimensional numerical tests. The
+example is far from uniform and does not disprove Gu.
