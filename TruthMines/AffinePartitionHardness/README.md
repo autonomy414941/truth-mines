@@ -583,3 +583,68 @@ directions are again distinct. This does not affect the earlier
 classification of the global second-largest value, which occurs
 at h=2. The stability calculation here is written and does not
 require a quantum-operational interpretation.
+
+### Complete equality classification at the binary incomplete tier
+
+For q=2 one can classify the sharp tier above without assuming parallelism.
+Its three largest pieces are disjoint codimension-two affine flats in the
+residual h-space. Their complement is always a fourth codimension-two
+flat, necessarily containing zero. Indeed the Fourier coefficients of
+its indicator are multiples of 1/4 (subtract the three flat indicators
+from one). Its density is 1/4, so every nonzero coefficient has magnitude
+exactly 1/4. By Parseval there are exactly four such coefficients, including
+the constant one. A coefficient of magnitude equal to the density is
+precisely a character constant on the complement; these characters form
+a two-dimensional subspace, forcing the complement into one of its
+annihilator cosets. Equal cardinality gives the entire coset. The
+remaining small pieces form a flag in this punctured fourth flat.
+
+Here is a three-type classification of partitions of F_2^h into four
+codimension-two flats, including their counts in fixed coordinates. For
+each part write W_i for its two-dimensional annihilator of directions.
+Every nonzero character occurs in an even number of W_i, since its
+signed 1/4 contributions sum to zero. If a W_i repeats, the possibilities
+are all equal or two repeated pairs. In the latter case the distinct
+annihilators must share a line: if disjoint, the two signs would have
+to be opposite on all three nonzero characters of a two-space, which
+is impossible for a linear character on that space. Their common line
+separates two halves of the cube, each split in a different direction.
+If all four W_i are distinct, no frequency can occur in all four,
+since the other eight occurrences could not pair up without making two
+spaces equal. So each of the six pairs of W_i intersects in a different
+line. W_1+W_2 has dimension three and contains both other W_i, each
+spanned by its intersections with W_1 and W_2. Thus the partition
+descends to a three-bit quotient with four pairwise different matching
+directions. This last type is the small tight irreducible geometry in
+the setting of [Bamberg et al., Section 4](https://epub.uni-bayreuth.de/id/eprint/6775/1/avsp.pdf);
+the statement here identifies its role in the punctured stability tier.
+
+The parallel type contributes one partition per two-dimensional dual
+span. For each fixed three-dimensional dual span, the two-pair type
+contributes 7*3*2=42 partitions: choose a common line, two distinct
+two-spaces through it, and assign them to the two halves. The all-distinct
+type contributes 56. In its three-bit quotient the four different edge
+directions XOR to zero (sum the eight endpoints), so they are one of
+seven affine planes avoiding zero. For each such plane, every edge crosses
+the corresponding two halves. Identify the halves with F_2^2; the
+matching is a permutation p such that x+p(x) is also a permutation.
+Every permutation of F_2^2 is affine, and its linear part must have
+order three (equivalently both it and its sum with identity are invertible).
+This gives two choices of linear part and four translations, hence eight
+matchings per direction plane.
+
+It follows that the number of equality cases in a *fixed* h-dimensional
+binary residual space is
+```text
+( GaussianBinomial(h,2;2) + 98*GaussianBinomial(h,3;2) )
+    * product_{i=1}^{h-2} (2^i - 1).
+```
+The four-part partition supplies the first factor and the flag inside
+its origin-containing part supplies the second. Every pair of choices
+recovers one distinct tier extremizer since the large pieces, their
+complement and the inner flag are determined by it. The Gaussian
+binomial counts fixed-coordinate linear subspaces of the indicated
+dimension, and is zero if the dimension exceeds h. The checker
+`check_codim_two.cjs` verifies the three type counts in dimensions 2,
+3 and 4. This is a written classification with finite independent
+verification, not a Lean or operational equality claim.
