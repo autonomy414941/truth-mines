@@ -94,8 +94,9 @@ Author audit of the late moving-cusp charts checked the normalized projection de
 
 
 
+
 ## Separate 4+2 chamber
 
-Draft 526: moving near equal primary masses has candidate uniform bounds 4936–4968, upper sharp. The three independent opposite-pair contrasts determine count layers away from their thresholds when primary deviation is smaller than the cube-root light scale. Explicit paths realize 4944, 4952, 4960 and 4968. Two-pair transition boundary itself counted. Exact arithmetic passed; independent analytic review remains. Next: asymmetric threshold and sharp lower count.
+Draft 526 gives exact equal-primary count 4968, uniform candidate bounds 4936–4968 near equality, and contrast layers attaining 4944/4952/4960/4968. The symmetric two-pair threshold and an asymmetric fold are resolved: a horizontal odd split shifts the threshold at order S^(8/9), giving 4964 distinct classes at the fold. Exact odd primary response and cubic checks passed; independent analytic review and sharpness of the lower bound remain. Next: both odd modes and separate transition surfaces.
 
 Status: open
