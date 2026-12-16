@@ -1,23 +1,29 @@
 # Reed's omega, Delta, chi coloring conjecture at small maximum degree
 
-Status: open
+Status: parked
 
 ## Target
 Settle the smallest open maximum-degree cases of Reed's coloring conjecture
 $\chi(G) \le \lceil (\Delta(G) + \omega(G) + 1)/2 \rceil$ (Reed 1998; King 2009/2010):
-1. $\Delta(G) \le 6, \omega(G) \le 3$ ($K_4$-free) $\implies \chi(G) \le 5$ (completing Reed's conjecture for all graphs of maximum degree $6$, since $\omega = 2$ was settled by Meloux 2026 and $\omega \ge 4$ follows from Brooks' theorem).
+1. $\Delta(G) \le 6, \omega(G) \le 3$ ($K_4$-free) $\implies \chi(G) \le 5$ (completing Reed's conjecture for all graphs of maximum degree $6$).
 2. $\Delta(G) \le 5, \omega(G) \le 2$ (triangle-free) $\implies \chi(G) \le 4$ (completing Reed's conjecture for all graphs of maximum degree $\le 5$).
 
 ## Central gap
-Analyze the $(3, 0, 0)$ Lovasz-Mozhan potential $\Phi(A, B_0, B_1) = e(A) + 4e(B_0) + 4e(B_1)$ on $K_4$-free graphs with $\Delta(G) \le 6$. At any lexicographic minimizer of $(\Phi, e(B_0)+e(B_1))$, unconditionally $e(B_0) = e(B_1) = 0$ ($B = B_0 \sqcup B_1$ is bipartite), $\Delta(G[A]) \le 4$, and every vertex $u \in A$ with $d_A(u) = 4$ has unique neighbours $y_0 \in B_0, y_1 \in B_1$ lying in the same connected component of $G[B]$ and admits zero-cost swaps $u \leftrightarrow y_0$ and $u \leftrightarrow y_1$. Across 6,196+ tested extremal $K_4$-free graphs of maximum degree $\le 6$ and gradient-guided simulated annealing on $(G, u)$ placement counts, 100% admit $(3, 0, 0)$ partitions ($\Delta(G[A]) \le 3$ and $G[B]$ bipartite).
+Both cases reduce to overcoming a $+1$ internal-edge barrier in asymmetric/symmetric Mozhan partitions:
+- **Exact $(3, 2)$-Mozhan reduction at $\Delta = 6, \omega \le 3$:** In a hypothetical $6$-critical $K_4$-free graph $G$ with $\Delta(G) = 6$, consider $(3, 2)$-Mozhan partitions $P = (P_1, P_2, j, v)$ minimizing $\sigma(P) = e(G[P_j \setminus \{v\}]) + e(G[P_{3-j}])$ and then $d_{P_j}(v) - r_j$.
+  1. $j(P) = 1$ ($r_1 = 3$) is impossible: shortest-path recoloring forces $\Delta(\mathcal{A}(P)) \le 3$ with $\chi(\mathcal{A}(P)) = 4$, which by Brooks' theorem requires $\mathcal{A}(P) \cong K_4$, contradicting $K_4$-freeness.
+  2. Hence $j(P) = 2$ ($r_2 = 2$) for every minimum $(3, 2)$-Mozhan partition: $\chi(G[P_1]) = 3$, $\mathcal{A}(P) = C$ is an isolated induced odd cycle in $G[P_2]$ with $G[P_2 \setminus V(C)]$ bipartite, and every $u \in V(C)$ has $d_{P_2}(u) = 2$ and $d_{P_1}(u) = 4$.
+  3. Under any $3$-coloring $\varphi : P_1 \to \{1, 2, 3\}$, $N_{P_1}(u) = \{x_1, x_2, x_3, x_4\}$ has color multiset $\{1, 1, 2, 3\}$; each unique-color neighbour $x \in \{x_3, x_4\}$ closes an odd cycle in $G[(P_2 \setminus \{u\}) \cup \{x\}]$, lies on both $(2,3)$- and $(1,c)$-Kempe paths in $G[P_1]$, and satisfies $2 \le d_{P_1}(x) \le 3$.
+  4. **Moser-spindle $+1$ barrier:** When $d_{P_1}(x) = 3$, swapping $u \leftrightarrow x$ preserves $\sigma(P') = \sigma(P)$ and yields a new minimum $(3, 2)$-Mozhan partition. However, when $d_{P_1}(x) = 2$ (realized locally when $G[P_1 \cup \{u\}]$ contains a $4$-critical $K_4$-free subgraph such as the Moser spindle $M_7$ with $u$ at its unique degree-$4$ vertex), swapping $u \leftrightarrow x$ gives $\Delta \sigma = 3 - 2 = +1 > 0$, while $x$ still has $6 - 2 - 1 = 3$ edges left to close an odd cycle in $P_2 \setminus \{u\}$.
+- **Computational confirmation of the stronger $(3, 0, 0)$ subcubic-plus-bipartite conjecture:** Minimizing $(e(A), -|B|)$ over all $V(G) = A \sqcup B$ with $G[B]$ bipartite (equivalent to minimizing $e(A) + 4e(B_0) + 4e(B_1)$) yields $\Delta(G[A]) \le 3$ on at least one optimum—and $\chi(G[A]) \le 3$ on *every* optimum—across 6,300+ tested extremal $K_4$-free graphs with $\Delta \le 6$ (including $\mathrm{Circ}(19; \{2,3,5\})$, where $(e(A), -|B|) = (15, -8)$ attains $|D_4(A)| \in \{0, 1, 2\}$ across 627 optima, coupled Moser spindles, coupled $5$-wheels, and coupled $(4,3)$-Ramsey graphs) and 10,975 forced-$A$ terminal tests. By a gadget-gluing equivalence, $(3, 0, 0)$ holds for all $K_4$-free graphs with $\Delta \le 6$ iff no $K_4$-free graph $H$ with $\Delta(H) \le 6$ has a vertex of degree $\le 5$ forced into $A$.
 
 ## Ruled out
-- **Unmodified global minimization of $W(A, B) = 2e(A) + 3e(B)$ at $\Delta = 6, \omega \le 3$** ($11$-vertex $6$-regular $K_4$-free counterexample with unique minimum $W = 21$ having $G[A] \cong C_6$ and $G[B] \cong K_3 \sqcup 2K_1$, because $3e(B)$ penalizes properly $2$-colored bipartite edges inside $B$).
-- **Extension of the two-bipartite-slice odd-cycle-forest + Haxell transversal method to $K_4$-free graphs at $\Delta = 6$** ($30$-vertex $K_4$-free conflict graph on $10$ triangle parts with zero independent transversals).
-- **Monotone internal-edge descent on 1-hole bipartite partitions at $\Delta = 5, \omega = 2$, and Mozhan $(3,3)$-colorable minimum-edge partitions at $\Delta = 6, \omega \le 3$.**
+- **Unmodified global minimization of $W(A, B) = 2e(A) + 3e(B)$** ($11$-vertex $6$-regular $K_4$-free counterexample with unique minimum $W = 21$ leaving $K_3$ in $B$).
+- **Two-bipartite-slice odd-cycle-forest + Haxell independent transversal extension to $K_4$-free $\Delta = 6$** ($30$-vertex $K_4$-free conflict graph on $10$ triangle parts with zero independent transversals).
+- **1-step monotone descent on $(3, 2)$-Mozhan $\sigma(P)$ (blocked at $d_{P_1}(x) = 2$ Moser-spindle attachments) and 1-hole bipartite $e(A)+e(B)$ at $\Delta = 5, \omega = 2$ (blocked at $d_B(w) = 1$ leaves).**
 
 ## Next
-Test and prove elimination of $4$-chromatic components (or degree-$4$ vertices) in $G[A]$ among minimizers of $\Phi(A, B_0, B_1) = e(A) + 4e(B_0) + 4e(B_1)$ via $(u \leftrightarrow y_0, y_1)$ Mozhan swaps and bipartite-component flips in $G[B_0 \cup B_1]$.
+Requires a multi-vertex discharging or coupled exchange across the $(2,3)$-Kempe component of $\{x_3, x_4\}$ when $d_{P_1}(x_3) = d_{P_1}(x_4) = 2$, or a direct proof that no degree-$\le 5$ vertex can be forced into $A$ in $(3, 0, 0)$-partitions of $K_4$-free graphs with $\Delta \le 6$.
 
 ## Branch / PR
 None.
