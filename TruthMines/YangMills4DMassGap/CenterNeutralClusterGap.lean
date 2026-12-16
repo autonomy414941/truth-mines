@@ -2614,4 +2614,126 @@ theorem hasGaugeInvariantSlabConditionalVarianceFloor_of_doeblin {N : ℕ} (hN :
   (hasBlockTransferContraction_iff_slabConditionalVarianceFloor heven hℓ β _).mp
     (hasBlockTransferContraction_of_doeblin hN heven ℓ hβ)
 
+private theorem blockFoldedTransfer_structural {N : ℕ}
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M k : ℕ} (heven : L 0 = 2 * M)
+    (β : ℝ) {h : GaugeConfig N L → ℝ} (hh : Continuous h)
+    (hsupp : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsPastFoldedLink M k e → U₁ e = U₂ e) → h U₁ = h U₂)
+    (hmean : wilsonExpectation N L β h = 0) :
+    ∀ j : ℕ, k + j ≤ M →
+      Continuous (blockFoldedTransfer M k β j h) ∧
+      wilsonExpectation N L β (blockFoldedTransfer M k β j h) = 0 ∧
+      (k + j < M → ∀ U₁ U₂ : GaugeConfig N L,
+        (∀ e : Link4D L, IsPastFoldedLink M (k + j) e → U₁ e = U₂ e) →
+          blockFoldedTransfer M k β j h U₁ = blockFoldedTransfer M k β j h U₂) := by
+  intro j
+  induction j with
+  | zero =>
+    intro _
+    exact ⟨hh, hmean, fun _ U₁ U₂ heq => hsupp U₁ U₂ (by simpa using heq)⟩
+  | succ r ih =>
+    intro hkr1
+    have hkr : k + r < M := by omega
+    obtain ⟨hcont_r, hmean_r, hsupp_r_imp⟩ := ih (le_of_lt hkr)
+    have hsupp_r := hsupp_r_imp hkr
+    refine ⟨continuous_foldedTransfer M (k + r) β hcont_r, ?_, fun _ U₁ U₂ heq => ?_⟩
+    · change wilsonExpectation N L β (foldedTransfer M (k + r) β (blockFoldedTransfer M k β r h)) = 0
+      rw [wilsonExpectation_foldedTransfer heven hkr β hcont_r hsupp_r, hmean_r]
+    · exact foldedTransfer_congr_succ heven hkr β _ (by simpa only [Nat.add_assoc] using heq)
+
+/-- **Exact Slab-Thickness Submultiplicative Amplification for `HasBlockTransferContraction`**:
+If thickness-`ℓ` block transfer contracts by `q` (`0 ≤ q`), then every integer multiple
+thickness `m * ℓ` (`1 ≤ m`) contracts by `q ^ m`. -/
+theorem hasBlockTransferContraction_mul {N : ℕ}
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M ℓ : ℕ}
+    (heven : L 0 = 2 * M) (hℓ : 1 ≤ ℓ) (β q : ℝ)
+    (hblk : HasBlockTransferContraction N L M ℓ β q)
+    (m : ℕ) :
+    HasBlockTransferContraction N L M (m * ℓ) β (q ^ m) := by
+  intro s hs h hh_cont hh_supp hh_mean
+  have hstep : ∀ j : ℕ, j ≤ m →
+      Continuous (blockFoldedTransfer M (s * (m * ℓ)) β (j * ℓ) h) ∧
+      wilsonExpectation N L β (blockFoldedTransfer M (s * (m * ℓ)) β (j * ℓ) h) = 0 ∧
+      (s * (m * ℓ) + j * ℓ < M → ∀ U₁ U₂ : GaugeConfig N L,
+        (∀ e : Link4D L, IsPastFoldedLink M (s * (m * ℓ) + j * ℓ) e → U₁ e = U₂ e) →
+          blockFoldedTransfer M (s * (m * ℓ)) β (j * ℓ) h U₁ =
+            blockFoldedTransfer M (s * (m * ℓ)) β (j * ℓ) h U₂) ∧
+      wilsonExpectation N L β (fun U => (blockFoldedTransfer M (s * (m * ℓ)) β (j * ℓ) h U) ^ 2) ≤
+        (q ^ j) ^ 2 * wilsonExpectation N L β (fun U => (h U) ^ 2) := by
+    intro j
+    induction j with
+    | zero =>
+      intro _
+      simp only [zero_mul, blockFoldedTransfer, pow_zero, one_pow, one_mul, add_zero]
+      exact ⟨hh_cont, hh_mean, fun _ U₁ U₂ heq => hh_supp U₁ U₂ heq, le_rfl⟩
+    | succ r ih =>
+      intro hr1
+      have hrm : s * (m * ℓ) + (r + 1) * ℓ ≤ M := by
+        have hmul : (r + 1) * ℓ ≤ m * ℓ := Nat.mul_le_mul_right ℓ hr1
+        have hsm : s * (m * ℓ) + m * ℓ = (s + 1) * (m * ℓ) := by rw [Nat.add_mul, one_mul]
+        exact le_trans (Nat.add_le_add_left hmul _) (by rw [hsm]; exact hs)
+      obtain ⟨hcont_r, hmean_r, hsupp_r_imp, hvar_r⟩ := ih (by omega)
+      have hsr_lt : s * (m * ℓ) + r * ℓ < M := by
+        have hlt_mul : r * ℓ < (r + 1) * ℓ := by nlinarith
+        omega
+      have hsupp_r := hsupp_r_imp hsr_lt
+      have hblk_idx : (s * m + r + 1) * ℓ ≤ M := by
+        have hrew : (s * m + r + 1) * ℓ = s * (m * ℓ) + (r + 1) * ℓ := by ring
+        rw [hrew]; exact hrm
+      have hidx_eq : s * (m * ℓ) + r * ℓ = (s * m + r) * ℓ := by ring
+      have hadd_eq : s * (m * ℓ) + (r + 1) * ℓ = s * (m * ℓ) + r * ℓ + ℓ := by ring
+      have hsupp_r' : ∀ U₁ U₂ : GaugeConfig N L,
+          (∀ e : Link4D L, IsPastFoldedLink M ((s * m + r) * ℓ) e → U₁ e = U₂ e) →
+            blockFoldedTransfer M (s * (m * ℓ)) β (r * ℓ) h U₁ =
+              blockFoldedTransfer M (s * (m * ℓ)) β (r * ℓ) h U₂ := by
+        simpa only [← hidx_eq] using hsupp_r
+      have hst := blockFoldedTransfer_structural (k := (s * m + r) * ℓ) heven β hcont_r
+        hsupp_r' hmean_r ℓ (by rw [← hidx_eq, ← hadd_eq]; exact hrm)
+      rw [← hidx_eq, ← blockFoldedTransfer_add, show r * ℓ + ℓ = (r + 1) * ℓ by ring] at hst
+      refine ⟨hst.1, hst.2.1, ?_, ?_⟩
+      · simpa only [← hadd_eq] using hst.2.2
+      have hcon := hblk (s * m + r) hblk_idx (blockFoldedTransfer M (s * (m * ℓ)) β (r * ℓ) h)
+        hcont_r hsupp_r' hmean_r
+      rw [← hidx_eq, ← blockFoldedTransfer_add, show r * ℓ + ℓ = (r + 1) * ℓ by ring] at hcon
+      calc
+        wilsonExpectation N L β
+            (fun U => (blockFoldedTransfer M (s * (m * ℓ)) β ((r + 1) * ℓ) h U) ^ 2)
+            ≤ q ^ 2 * wilsonExpectation N L β
+                (fun U => (blockFoldedTransfer M (s * (m * ℓ)) β (r * ℓ) h U) ^ 2) := hcon
+        _ ≤ q ^ 2 * ((q ^ r) ^ 2 * wilsonExpectation N L β (fun U => (h U) ^ 2)) :=
+              mul_le_mul_of_nonneg_left hvar_r (sq_nonneg q)
+        _ = (q ^ (r + 1)) ^ 2 * wilsonExpectation N L β (fun U => (h U) ^ 2) := by
+              rw [pow_succ']; ring
+  exact (hstep m le_rfl).2.2.2
+
+/-- **Exact Slab-Thickness Submultiplicative Amplification for
+`HasCenteredGaugeInvariantSlabCovarianceDecay` (`2 ≤ ℓ`, `1 ≤ m`)**: -/
+theorem hasCenteredGaugeInvariantSlabCovarianceDecay_mul_thickness {N : ℕ}
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M ℓ : ℕ}
+    (heven : L 0 = 2 * M) (hℓ : 2 ≤ ℓ) {β q : ℝ}
+    (hcov : HasCenteredGaugeInvariantSlabCovarianceDecay N L M ℓ β q)
+    {m : ℕ} (hm : 1 ≤ m) :
+    HasCenteredGaugeInvariantSlabCovarianceDecay N L M (m * ℓ) β (q ^ m) := by
+  have hmℓ : 2 ≤ m * ℓ := by nlinarith
+  exact (hasBlockTransferContraction_iff_centeredGaugeInvariantSlabCovariance heven hmℓ β _).mp
+    (hasBlockTransferContraction_mul heven (by omega) β q
+      ((hasBlockTransferContraction_iff_centeredGaugeInvariantSlabCovariance heven hℓ β q).mpr
+        hcov) m)
+
+/-- **Exact Slab-Thickness Submultiplicative Amplification for
+`HasGaugeInvariantSlabConditionalVarianceFloor` (`2 ≤ ℓ`, `1 ≤ m`)**:
+If conditioning across physical thickness `ℓ - 1` leaves at least fraction `1 - q²` of the variance
+for every gauge-invariant past observable, then conditioning across `m * ℓ - 1` leaves at least
+fraction `1 - (q ^ m)²` (amplifying any single-slab contraction `q < 1` exponentially in `m`). -/
+theorem hasGaugeInvariantSlabConditionalVarianceFloor_mul_thickness {N : ℕ}
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M ℓ : ℕ}
+    (heven : L 0 = 2 * M) (hℓ : 2 ≤ ℓ) {β q : ℝ}
+    (hfl : HasGaugeInvariantSlabConditionalVarianceFloor N L M ℓ β q)
+    {m : ℕ} (hm : 1 ≤ m) :
+    HasGaugeInvariantSlabConditionalVarianceFloor N L M (m * ℓ) β (q ^ m) := by
+  have hmℓ : 2 ≤ m * ℓ := by nlinarith
+  exact (hasBlockTransferContraction_iff_slabConditionalVarianceFloor heven hmℓ β _).mp
+    (hasBlockTransferContraction_mul heven (by omega) β q
+      ((hasBlockTransferContraction_iff_slabConditionalVarianceFloor heven hℓ β q).mpr hfl) m)
+
 end TruthMines.YangMills4DMassGap

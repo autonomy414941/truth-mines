@@ -205,6 +205,12 @@ witnesses for every continuum/thermodynamic interface predicate.
          gauge-invariant $h$ on `IsPastFoldedLink M (s * ℓ)` with $\langle h\rangle_\beta = 0$):
          $$(1 - q^2)\,\langle h^2\rangle_\beta \;\le\;
            \big\langle \big(h - \mathrm{foldedTransfer}_{M,\,s\ell + \ell - 1,\,\beta}(h)\big)^2\big\rangle_\beta.$$
+       - **Submultiplicative slab-thickness amplification**
+         (`hasBlockTransferContraction_mul`,
+         `hasCenteredGaugeInvariantSlabCovarianceDecay_mul_thickness`,
+         `hasGaugeInvariantSlabConditionalVarianceFloor_mul_thickness`): for $2 \le \ell$ and
+         $1 \le m$, thickness-$\ell$ contraction at rate $q$ amplifies automatically to thickness
+         $m\ell$ at rate $q^m$ (retaining conditional-variance fraction $1 - q^{2m}$).
 - **[LinkReflectionPositivity.lean](LinkReflectionPositivity.lean)** formalizes **exact 4D `SU(N)`
   link-hyperplane (mid-plane) Osterwalder–Seiler reflection positivity** across $x_0 = 1/2$ and
   $x_0 = M + 1/2$ (`linkReflectConfig`, `wilsonExpectationC_linkReflect_pos`) via conditional Haar
@@ -536,20 +542,29 @@ witnesses for every continuum/thermodynamic interface predicate.
     `osQuotientSpectralGap_sandwich_of_anchorChannel`,
     `exists_subseq_continuum_jointMultiChannel_osQuotient_contraction_of_seqSlab_and_osNormBound`,
     `exists_subseq_nonTrivial_continuum_osQuotient_spectralGap_of_seqSlab_and_halfIntervalRatio`,
+    `exists_subseq_nonTrivial_continuum_osQuotient_octahedralPlaquette_of_seqSlab_and_halfIntervalRatio`,
+    `exists_subseq_unified_octahedral_osQuotient_and_continuousTime_massGap`,
     `exists_subseq_nonTrivial_continuum_osQuotient_spectralGap_of_macroscopic4DSpacetimeSlab_and_halfIntervalRatio`):
     defines the operator norm $\|T_n\|_{\mathrm{op}} = \mathrm{osQuotientShiftOpNorm}\;h\Gamma\;h\mathrm{bd}\;n$
-    on `OSQuotientSpace hΓ`, combines submultiplicativity with self-adjoint Cauchy–Schwarz
+    on `OSQuotientSpace hΓ` (where "all-sector" refers specifically to the span of the chosen
+    finite observable family `ι` and anchor `none` inside `OSQuotientSpace hΓ`, not arbitrary
+    physical states outside that family), combines submultiplicativity with self-adjoint Cauchy–Schwarz
     log-convexity $\|T_n \Psi\|^2 = \langle T_{n-1}\Psi, T_{n+1}\Psi\rangle \le \|T_{n-1}\Psi\|\,\|T_{n+1}\Psi\|$
     to prove the **exact power identity** $\|T_n\|_{\mathrm{op}} = \|T_1\|_{\mathrm{op}}^n$ for every
     $n \in \mathbb{N}$ whenever $\exists \Psi_0 \ne 0$, decouples target-sequence slab contraction
     `hseq_slab` (requiring `HasCenteredGaugeInvariantSlabCovarianceDecay` only along the target
     sequence $(L_k, M_k)$ itself rather than uniformly across unrelated tori $L'$) from
-    `hmacro_4d_slab`, and establishes on the unified `Option ι` continuum quotient space both the
+    `hmacro_4d_slab`, establishes on the unified `Option ι` continuum quotient space both the
     **two-sided unit-step operator-norm sandwich**
     $$0 \;<\; c_{\mathrm{half}}^2 \;\le\; \|T_1\|_{\mathrm{op}} \;\le\; \exp\!\left(-\delta\,\frac{-\ln q_0}{d_{\mathrm{blk}}}\right) \;<\; 1$$
     and the **four-term all-sector spectral-gap vs. single-channel anchor effective-mass chain**
     $$0 \;<\; \frac{-\ln q_0}{d_{\mathrm{blk}}} \;\le\; \Delta_{\mathrm{OS}}(\delta) \;\le\; m_{\mathrm{gap}} \;\le\; \frac{2(-\ln c_{\mathrm{half}})}{\delta} \;<\; +\infty,$$
-    with uniform all-sector exponential decay $\|T_n \Psi\|_{\mathcal{H}_{\mathrm{OS}}}^2 \le \exp(-2 \Delta_{\mathrm{OS}}(\delta)\,n\delta)\,\|\Psi\|_{\mathcal{H}_{\mathrm{OS}}}^2$ across every $\Psi \in$ `OSQuotientSpace hΓ`;
+    with uniform exponential decay $\|T_n \Psi\|_{\mathcal{H}_{\mathrm{OS}}}^2 \le \exp(-2 \Delta_{\mathrm{OS}}(\delta)\,n\delta)\,\|\Psi\|_{\mathcal{H}_{\mathrm{OS}}}^2$ across every $\Psi \in$ `OSQuotientSpace hΓ`,
+    and (`exists_subseq_unified_octahedral_osQuotient_and_continuousTime_massGap`) extracts a
+    **single common subsequence $\varphi$** realizing both the $O_h$-anchored `Option ι` quotient
+    space `OSQuotientSpace hΓ` and the continuous-time limit $H_{\mathrm{cont}} : \mathbb{R} \to \mathbb{R}$
+    with exact discrete-time matching $\Gamma(\mathrm{none}, \mathrm{none}, n) = H_{\mathrm{cont}}(n\delta)$
+    for all $n \in \mathbb{N}$ and identical anchor effective mass $m_{\mathrm{gap}}$;
   - **Constructive spatial-reflection breaking of `zeroSliceCubicScalarPlaquette` and full 48-element signed octahedral ($O_h$, $0^{++} / A_{1g}^+$) 12-plaquette clover `zeroSliceOctahedralScalarPlaquette`**
     (`spatialReflectSite`, `spatialReflectConfig`, `measurePreserving_spatialReflectConfig`,
     `wilsonAction_spatialReflectConfig`, `wilsonExpectation_spatialReflectConfig`,
@@ -577,7 +592,7 @@ witnesses for every continuum/thermodynamic interface predicate.
       \frac{1}{144} e^{-12\beta}\,v_{\mathrm{Haar}}(N) \;\le\; C_{\mathrm{oct}}(0) \;\le\; 1$$
     ($L_0 \ge 2$, $L_1, L_2, L_3 \ge 3$), strict all-time positivity $0 < C_{\mathrm{oct}}(\tau)$,
     and unconditional UV contact-horizon discharge under $(m_k^2 \beta_k)/M_k \to 0$;
-  - **Lattice-spacing-uniform positive-time equicontinuity and mesh-independent continuous-time continuum limit $H_{\mathrm{cont}} : \mathbb{R} \to \mathbb{R}$**
+  - **Lattice-spacing-uniform positive-time asymptotic equicontinuity and mesh-independent continuous-time continuum limit $H_{\mathrm{cont}} : \mathbb{R} \to \mathbb{R}$**
     (`posTimeStepCorrelator`, `sliceConnectedCorrelator_posTime_uniform_step_and_equicontinuity`,
     `continuousTimeOSCorrelator_twoSided_and_meshIndependent_massGap`,
     `exists_subseq_continuousTime_positiveTimeOrigin_compactness_of_halfIntervalRatio`,
@@ -585,9 +600,11 @@ witnesses for every continuum/thermodynamic interface predicate.
     `exists_subseq_continuousTime_cubicPlaquette_massGap_of_seqSlab_and_halfIntervalRatio`,
     `exists_subseq_continuousTime_octahedralPlaquette_massGap_of_seqSlab_and_halfIntervalRatio`):
     upgrades the positive-time half-interval hypothesis $c_{\mathrm{half}}\,C_k(\lfloor m_k / 2\rfloor) \le C_k(m_k)$
-    via unit-step OS log-convexity directly to an $O(1/m_k)$ single-lattice-step floor and uniform
-    variation bound across all real times $0 \le s \le t$, extracting a single subsequence $\varphi$
-    along which `posTimeStepCorrelator` ($C_{\varphi(j)}(m_{\varphi(j)} + \lfloor t / a_{\varphi(j)}\rfloor) / C_{\varphi(j)}(m_{\varphi(j)})$
+    via unit-step OS log-convexity directly to an $O(1/m_k)$ single-lattice-step floor and an
+    asymptotic variation bound with additive $O(a_k)$ discretization error on each fixed compact
+    interval $[0, T]$ for sufficiently large $k$ (respecting the jump discontinuities of the
+    piecewise-constant finite-lattice step functions `posTimeStepCorrelator`), extracting a single
+    subsequence $\varphi$ along which `posTimeStepCorrelator` ($C_{\varphi(j)}(m_{\varphi(j)} + \lfloor t / a_{\varphi(j)}\rfloor) / C_{\varphi(j)}(m_{\varphi(j)})$
     for $t \ge 0$) converges **uniformly on every compact interval $[0, T]$** to a continuous,
     monotone, Lipschitz function $H_{\mathrm{cont}} : \mathbb{R} \to \mathbb{R}$ ($H_{\mathrm{cont}}(0) = 1$)
     satisfying fixed-step consistency $C((n+1)m)/C(m) \to H_{\mathrm{cont}}(n\delta)$, simultaneous
@@ -605,22 +622,26 @@ witnesses for every continuum/thermodynamic interface predicate.
 | **[Shen, Zhu, and Zhu (2023), `arXiv:2204.12737`](https://arxiv.org/abs/2204.12737)** (paper, Thm 1.2 & Cor 1.6; cf. [Osterwalder–Seiler 1978](https://doi.org/10.1016/0003-4916(78)90039-8), [ARR-2026-7AMMR2RJT19NSB7N](https://airr.science/papers/ARR-2026-7AMMR2RJT19NSB7N/)) | 4D `SU(N)` Wilson lattice gauge theory; unique $\mathbb{Z}^4$ Gibbs state (Thm 1.2) and exponential covariance *upper* decay (Cor 1.6) for smooth cylinder / gauge-invariant observables via Langevin Ricci curvature | Subsequence-free unique $\mathbb{Z}^4$ thermodynamic limit at fixed lattice spacing | None (strong coupling $\beta < N^2 / 48$, fixed lattice spacing) |
 | **[Eriksson (Nov 29, 2026), `ARR-2026-7Q0QKC6WC58YMAN6` v1](https://airr.science/papers/ARR-2026-7Q0QKC6WC58YMAN6/)** (paper + discrete combinatorics/22-entry table Lean 4 certs) | Rectangular Wilson-loop plaquette-power lower bound $d_\rho^{-1}\langle\chi_\rho(W_{R,T})\rangle \ge (d_\rho^{-1}\langle\chi_\rho(U_p)\rangle)^{RT}$ (Thm 3.2(1)/Thm 4, overlapping our `rectWilsonLoop_even_pos_all_couplings`) and variational glueball mass ceiling $m_G \le -\ln(\operatorname{Cov}_\beta(O_{p_0}, O_{p_1})/\operatorname{Var}_\beta(O_{p_0}))$ with strong-coupling Kotecký–Preiss 3-cube Haar + polymer lower bound on $\operatorname{Cov}_\beta(O_{p_0}, O_{p_1})$ (Thm 3.2(2)–(3)/Thm 5) | Finite periodic torus $T_L^d$ ($L \ge 2$, $1 \le R, T \le L - 1$); $\operatorname{Cov}_\beta(O_{p_0}, O_{p_1}) > 0$ certified quantitatively only for $\beta \in [10^{-10}, 10^{-4}]$ ($\le 2 \times 10^{-5}$ in 4D, importing companion polymer bounds) | None (loop bound gives string-tension *upper* ceiling; plaquette covariance positivity certified only in deep strong coupling $\beta \le 2 \times 10^{-5}$ in 4D, vs. our all-coupling $\beta > 0$ Haar + mid-plane OS proof) |
 | **[Eriksson (Nov 30, 2026), `ARR-2026-7QJ1HPN56J8JN92P`](https://airr.science/papers/ARR-2026-7QJ1HPN56J8JN92P/versions/v1/)** (paper + discrete table `rfl` certs) | Spatially averaged $0^{++}$ slice observable $O_t$ ($D \ge 3$ all-coupling spectral ceiling $M_{0^{++}}(N_s) \le 2\operatorname{arccoth}(\chi_{0^{++}}^{(\infty)}/G_0^{(\infty)})$), 2D `SU(2)`/`SU(3)` character variances, and 4D strong-coupling Bakry–Émery variance ceilings | Fixed finite $N_s$ after $N_\tau \to \infty$ (depends on infinite-time susceptibility ratio $\chi_{0^{++}}^{(\infty)}/G_0^{(\infty)}$); 4D LSI requires $\beta / N^2 < 1/48$ | None (fixed-$N_s$ mass-gap *upper* bound via susceptibility ratio; 4D variance ceilings restricted to $\beta < N^2/48$) |
+| **[Eriksson (Nov 30, 2026), `ARR-2026-0S6S760J5H85380B`](https://airr.science/papers/ARR-2026-0S6S760J5H85380B/)** (Lean 4) | Strong-coupling pure `SU(k)` Wilson string tension and plaquette-spectrum decay rates / spectral edges | Strong-coupling 4D Wilson lattice at fixed lattice spacing | None (strong-coupling regime only) |
 | **[Eriksson (Dec 11, 2026), `ARR-2026-2MF2AYPVBX9V5T7Y` v2](https://airr.science/papers/ARR-2026-2MF2AYPVBX9V5T7Y/)** (standalone zero-Mathlib `OrdField` Lean 4, retracting v1 4D continuum claim) | Abstract `OrdField` Rothaus linearization, abstract two-window variance inequality (Thm 4) under external cross-angle bound, finite-matrix Dobrushin $\ell^\infty$ power contraction (Thm 6), and Perron–Frobenius Doob $h$-transform on $2\times 2$/$3\times 3$ matrices & $(2+1)$D $\mathbb{Z}_2$ single-plaquette slabs (no continuous `SU(N)` Haar measure or 4D Wilson action) | Finite index sets (`Fin n`) and abstract `OrdField` Archimedean clustering-to-gap hypotheses | None (v2 explicitly retracts v1's 4D continuum Yang–Mills claim; discrete finite-state kernels only) |
 | **[Eriksson (Dec 13, 2026), `ARR-2026-3D3MXHMDWF9XV8G8`](https://airr.science/papers/ARR-2026-3D3MXHMDWF9XV8G8/)** (Lean 4) | 3+1D normalized `SU(k)` Wilson transfer operator ($k \ge 2$) on $(\mathbb{Z}/N\mathbb{Z})^3$ contracting $\Omega^\perp$ by $1/2$ per step | Spatial-volume-uniform across $(\mathbb{Z}/N\mathbb{Z})^3$ ($N \ge 2$); subsequential discrete-time thermodynamic limit | None (strong coupling $0 < \beta \le \frac{1}{4}\ln(393/392) \approx 6.37 \times 10^{-4}$, fixed lattice spacing) |
 | **[Palomar `PALOMAR-2026-12-12-000048`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-12-000048&version=1)** (`YMCollarReduction`, Lean 4) | Abstract Hilbert-space bounded self-adjoint operator $T$ and abstract trial words (no `SU(N)` Haar measure, 4D lattice configs, gauge group action, or Wilson action) | Abstract operator parameters (no 4D lattice torus or spatial volume) | None (abstract operator reduction only) |
 | **This Draft (`TruthMines.YangMills4DMassGap`, Lean 4)** | Concrete 4D periodic `SU(N)` Haar–Wilson Gibbs measure (`N ≥ 2`), all-order site + link + joint multi-channel OS Hankel positivity, complexified null-space quotient `OSQuotientSpace` (with exact self-adjoint power law `‖T_n‖_op = ‖T_1‖_op^n`, all-sector quotient spectral gap `0 < (-ln q₀)/d_blk ≤ Δ_OS(δ) ≤ m_gap ≤ 2(-ln c_half)/δ`, and non-trivial `Option ι` anchor `Γ none none 0 = 1`), full 48-element signed octahedral $O_h$ ($0^{++}$) 12-plaquette clover `zeroSliceOctahedralScalarPlaquette`, explicit $(\beta, N)$-only all-coupling 4D-volume-uniform local plaquette unit-step lower bounds (zero cluster expansion across all $\beta > 0$), centered two-region gauge-invariant slab covariance & interior-slab Poincaré floor (`ℓ ≥ 2`), and mesh-independent continuous-time limit $H_{\mathrm{cont}} : \mathbb{R} \to \mathbb{R}$ (`huv_log` discharged unconditionally) | Subsequence-free anisotropic $\mathbb{Z}^4$ limit & joint multi-channel quotient contraction at rate $-\ln(72\beta)$ with strict odd-parity non-degeneracy ($0 < \beta < 1/72$); unconditional subsequential fixed-$\delta$ continuum limit (`[0, 1]^ℕ` & Stage 1 OS-norm multi-channel `OSQuotientSpace`); target-sequence (`hseq_slab`) and 4D macroscopic-spacetime (`hmacro_4d_slab`: $M' a(\beta_k) \ge D_{\mathrm{time}} > d_{\mathrm{blk}}$, $L'_i a(\beta_k) \ge D_{\mathrm{phys}} > 0$) conditional unified non-trivial `OSQuotientSpace` all-sector spectral-gap sandwich & continuous-time limit $H_{\mathrm{cont}}$ | None unconditionally proved yet (**open target**: uniform $q_0 < 1$ in `HasCenteredGaugeInvariantSlabCovarianceDecay` at $\ell(\beta) = \lceil d_{\mathrm{blk}} / a(\beta)\rceil$ along $(L_k, M_k)$ (`hseq_slab`) or across macroscopic 4D tori (`hmacro_4d_slab`) as $\beta \to \infty$, plus positive-time step ceiling $e^{-K a_k} C_k(m_k) \le C_k(m_k + 1)$ or half-interval bound $c_{\mathrm{half}} C_k(\lfloor m_k/2\rfloor) \le C_k(m_k)$) |
 
-- **Strong-Coupling Context (`0 < β < 1/72` vs. Classical Literature):**
+- **Strong-Coupling Context (`0 < β < 1/72` vs. Classical Literature & `ARR-2026-0S6S760J5H85380B`):**
   Strong-coupling lattice mass-gap and uniqueness theorems at fixed lattice spacing are classical
   ([Osterwalder–Seiler 1978](https://doi.org/10.1016/0003-4916(78)90039-8); [Shen–Zhu–Zhu 2023, `arXiv:2204.12737`](https://arxiv.org/abs/2204.12737), Eq. (1.3), Theorem 1.2, Corollary 1.6 covering $\beta < N^2 / 48$).
   All fixed-$\beta$ theorems in Modules 23–26 operate strictly within that classical strong-coupling
   regime (providing a self-contained, zero-`sorry` Lean 4 proof directly from `SU(N)` Haar integration
   with unit-prefactor OS log-convex self-improvement at rate $-\ln(72\beta)$ across all local
   multi-time channels on $\mathcal{H}_{\mathrm{OS}}(\mathbb{Z}^4)$, strict odd-parity sector
-  non-degeneracy, and strict all-time positivity $G_\infty(\tau) > 0$ across arbitrary anisotropic
-  exhausting 4D tori) and are **not**
-  claimed as an advance beyond published strong-coupling results or as a solution to the
-  weak-coupling continuum Clay Millennium Problem.
+  non-degeneracy, and strict all-time positivity $G_\infty(\tau) > 0$ with explicit two-sided
+  exponential sandwich $r_C(N, \beta)^\tau \le G_\infty(\tau)/G_\infty(0) \le (72\beta)^\tau$ and
+  single-channel effective-mass convergence across arbitrary anisotropic exhausting 4D tori) and are **not**
+  claimed as an advance beyond published strong-coupling results (such as `Shen–Zhu–Zhu` Thm 1.2 / Cor 1.6
+  or [Eriksson, `ARR-2026-0S6S760J5H85380B`](https://airr.science/papers/ARR-2026-0S6S760J5H85380B/),
+  which establishes strong-coupling pure `SU(k)` string tension and plaquette-spectrum decay rates in Lean 4)
+  or as a solution to the weak-coupling continuum Clay Millennium Problem.
 - **Direct Comparison with Overlapping-Window / Doob-Repair / Dobrushin Transfer Formalization ([Eriksson, Dec 11, 2026, `ARR-2026-2MF2AYPVBX9V5T7Y` v2](https://airr.science/papers/ARR-2026-2MF2AYPVBX9V5T7Y/)):**
   1. *Concrete 4D `SU(N)` Haar–Wilson Gibbs measure vs. abstract `OrdField` / finite-state matrices*: `ARR-2026-2MF2AYPVBX9V5T7Y` v2 works in a zero-Mathlib `OrdField` algebra on finite index sets `Fin n` ($2\times 2$/$3\times 3$ matrices and $(2+1)$D $\mathbb{Z}_2$ single-plaquette slabs, taking analytic/probabilistic steps as external `OrdField` hypotheses and explicitly retracting v1's 4D continuum Yang–Mills claim), whereas our suite constructs the actual continuous 4D periodic `SU(N)` ($N \ge 2$) Haar–Wilson probability measure in Mathlib measure theory, proves the concrete `SU(N)` single-link Dobrushin row-sum bound $\le 72\beta e^\gamma$ (`weighted_dobrushin_row_sum_le`), and passes to the unique $\mathbb{Z}^4$ multi-channel OS quotient contraction (`infiniteVolume_jointMultiChannel_osQuotient_contraction`);
   2. *Exact conditional-Gibbs `foldedTransfer` vs. Perron–Frobenius Doob $h$-transform repair*: `ARR-2026-2MF2AYPVBX9V5T7Y` Section 4 repairs the failure of naive row-normalization on unnormalized slab transfer kernels $K$ via a Perron–Frobenius Doob transform $P_{\mathrm{Doob}} = \lambda_0^{-1}\Psi_0^{-1} K \Psi_0$ (requiring strict ground-state eigenvector control), and Theorem 4 proves an abstract two-window variance inequality $\mathbb{E}_\mu[\operatorname{Var}_A(f)] + \mathbb{E}_\mu[\operatorname{Var}_B(f)] \ge (1 - \varepsilon)\operatorname{Var}_\mu(f)$ assuming an external cross-angle mixing hypothesis $2\langle \mathbb{E}_A f, \mathbb{E}_B f\rangle_\mu \le \varepsilon(\|\mathbb{E}_A f\|^2 + \|\mathbb{E}_B f\|^2)$. By contrast, `foldedTransfer` and `blockFoldedTransfer` in `CenterNeutralClusterGap.lean` are already **exact $L^2(\mu_\beta)$ conditional expectations with respect to the full 4D periodic `SU(N)` Wilson Gibbs measure** (`wilsonExpectation_foldedTransfer_pythagoras`), eliminating row-normalization distortion without needing a Perron–Frobenius eigenvector $\Psi_0$, annihilating all pure-gauge zero modes at $\ell \ge 2$ (`blockFoldedTransfer_sub_pastGaugeProject_eq_zero`), and proving exact equivalence on the 4D `SU(N)` conditional Gibbs kernel between `HasBlockTransferContraction`, centered two-region gauge-invariant maximal correlation `HasCenteredGaugeInvariantSlabCovarianceDecay`, and the interior-slab conditional-variance Poincaré floor `HasGaugeInvariantSlabConditionalVarianceFloor`.
