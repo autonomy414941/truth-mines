@@ -17,7 +17,7 @@ Theorem 9 of that paper gives O(n²+n f(n)) for f(n) the one-state avoiding thre
 
 ## Next
 
-Study long sequences of rank decreases. Can one spread the cost of the same single-state suffix over many decreases, or exploit simultaneous restrictions on all short preimages of the two targets?
+Try extending the protected output argument from [PR #576](https://github.com/tomato414941/truth-mines/pull/576). Each prefix produces a pair of outputs which every further prefix must hit. Track the vertex cover number of these pairs and the available rank. Steering both prescribed targets simultaneously may be expensive, even if each can be steered separately.
 
 ## Branch / PR
 
