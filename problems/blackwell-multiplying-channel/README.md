@@ -8,13 +8,16 @@ Determine symmetric capacity of the common-output binary AND two-way channel wit
 
 ## Central gap
 
-Conditioning on a suitable auxiliary transcript splits the posterior into rectangles, while each terminal sees only its local message and common outputs. The two induced entropy upper bounds are optimized separately. Can the required mixture of rectangles be sustained by a causal protocol?
+Conditioning on a suitable auxiliary transcript splits the posterior into rectangles, while each terminal sees only its local message and common outputs. The two induced entropy upper bounds are optimized separately. The HW optimum cannot be sustained. The remaining operational gap is 0.631837 to 0.639083. Can near-extremal local history distributions be recycled by a causal code?
 
 ## Ruled out
 
 - Argument (prior work): plain dependence balance without an auxiliary output does not even improve Shannon's outer bound here. See Bloemen (1996), chapter 6.
 
-## Next
+- Lean: tightness of the adaptive HW bound is false. At sum rates at least 1.278166+2γ, 0<γ≤1, the probability of joint success is at most exp(−nγ²/1024). An explicit two-component HW witness gives at least 0.6404 per terminal.
+- Argument (literature check): do not claim priority for the five digits 0.63908. [Schalkwijk 1985, p. 187](https://kivi.nl/_Resources/Persistent/2/d/e/f/2def48b7375f4e0c4ede08a1eb06aa5aa79e4293/NERG%201985%20Deel%2050%20nr.%2005.pdf#page=37) printed that rounded figure via an unproved reduction. [Bloemen 1996, §§6.1 and 6.4](https://pure.tue.nl/ws/portalfiles/portal/1340998/463500.pdf) cites that paper and gives 0.64628 as the best upper bound.
+
+## Proof
 
 Use both actual input histories directly. The genie from the earlier exploration is unnecessary. Condition on a pair of local histories (past local inputs and past common outputs). This fixes a Cartesian product of message subsets. Let x,y be the next local probabilities of sending one. Predict both a sender’s own next bit (loss P_x) and, when active, the other bit (loss Q_x). The predictions use only x. A table should satisfy, for all x,y in [0,1],
 
@@ -22,7 +25,11 @@ Use both actual input histories directly. The genie from the earlier exploration
 
 where L averages the two natural log losses. Both types of sequential loss obey Kraft inequalities on correct decodings with the other message fixed. The own prediction uses the preceding own bits along with that fixed message to reconstruct the common history. The receiver prediction uses the common history and that same fixed message to predict the next output. No side information is added to the actual code. Bound an exponential moment conditionally on the Cartesian products for an exponential strong converse.
 
-Numerical optimization suggests η≈0.08231 and K/log 2≈0.639083. Prove a finite table by kernel arithmetic and interpolation, and prove the protocol bound using the repository’s Talk model.
+A 57-interval table is verified in Lean, with η=0.0823098. The local rule interpolates x times the receiving losses linearly between endpoints. A uniform reduction to four corner tests per rectangle follows.
+
+## Next
+
+Finish review and submission. Look for an achieving protocol or a stronger converse exploiting temporal constraints absent in single-step predictions. The numerical saddle for the static problem has pairs near (0.68909,0.68909), (0.01465,0.97520), its reverse and (0.97520,0.97520).
 
 ## Branch / PR
 
