@@ -199,4 +199,5 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Draft #717 independent supports. Separate paper extension h=4,a=3/2: arbitrary binary dependencies and overlaps if each Walsh degree >=3 and coefficient l1<=1. Weighted group Young and Cauchy-Schwarz give curvature >1.23*T versus tangent cost <1.14*T. Degree-two mixtures with heavy triangle relations remain open; independent review pending.
+
+Draft #717 independent supports. Separate h=4,a=3/2 paper extensions: with coefficient l1<=1, arbitrary dependencies if all degrees >=3, or all degrees >=2 with odd contribution <=1/4 of T=sum w_i^2*A^degree. Thus arbitrary all-even families, including degree two, covered. Strong odd/degree-two mixtures open; review pending.
