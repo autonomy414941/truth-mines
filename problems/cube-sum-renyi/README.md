@@ -204,4 +204,4 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Draft #717 (41557876) adds h=4, all fair complement-odd densities, all orders [1.492,1.505], no degree/variance/l1 bound. Fenchel and tensor interpolation; 13 exact rational boxes, margin >0.009051. Independent mathematical review requested. General densities and remaining orders open.
+Draft #717 (41557876): complement-odd interval. New paper result: f(x,z)=1+a(z)g(x), g balanced complement-even, a nonnegative; same interval holds if amplitudes are positive with ratio <=6, or if 0<=f<=2. Common conditional linear lower bound survives mixtures. Rank >1 open; independent review pending.
