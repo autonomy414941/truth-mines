@@ -65,3 +65,5 @@ Review questions: do existing stationary-source or universal-density constructio
 An [ergodic stationary variant](Ergodic.md) achieves the same characterization with positive entropy rate, using the same tagged mask and reductions.
 
 For the opposite endpoint, [binary one-dependent laws](OneDependent.md) always admit efficient relative density estimates on their own samples, even without stationarity.
+
+[A conditional nonstationary two-dependent counterpart](TwoDependent.md) gives density hardness under one-way permutations, contrasting with the unconditional binary one-dependent evaluator.
