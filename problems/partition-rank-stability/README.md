@@ -1,0 +1,12 @@
+# Partition rank over imperfect fields
+
+Status: open
+
+## Target
+
+Characterize the fields admitting a uniform comparison of partition rank with partition rank over the algebraic closure, for each fixed order d≥3. This is the field-by-field version of [Adiprasito–Kazhdan–Ziegler Conjecture 1.7](https://arxiv.org/pdf/2102.03659#page=3). [Chen and Ye](https://arxiv.org/pdf/2605.04859#page=13) prove stability over perfect infinite fields, with the [finite field case](https://arxiv.org/pdf/2611.30721v2#page=16) completing perfect fields. The earlier inseparable-slice-rank work concerned three factors and cubic-strength-stability concerned cubics. General partition terms can split into two blocks of size greater than one.
+
+## Plan
+
+Argument to test. Obtain a uniform comparison over each simple extension of an infinite field by interpolating a direct sum of copies of the input tensor in the extension multiplication and proving weak additivity through rational parametrizations. For a partition decomposition, orient the cuts away from one distinguished output. Solve the resulting scalar equations by pivoting sequentially in the last variable of each cut. Project the rational chart onto an inexpensive block and extract the full multilinear coefficient. Use a tower controlled by the number of generators over p-th powers. Conversely use the multiplication tensor of a purely inseparable field and choose nonzero inputs one at a time to kill any short decomposition. After scalar extension truncate by total degree. This plan has not yet been machine checked.
+
