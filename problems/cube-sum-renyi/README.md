@@ -204,4 +204,4 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Draft #717 fair l1 ball. New paper result: h=4, alpha=3/2, all bounded odd homogeneous Walsh perturbations of degree r>=3, no l1 cap. Projection quartic = -A^r b^r E[g(Z)^4], E Z^4=1/(3b); derivative expansion bounds it below by -3^-r times the weighted square. Mixed degrees open. Independent review pending.
+Draft #717 fair l1 ball. Paper result, h=4 alpha=3/2: all odd homogeneous perturbations of degree >=3, and all odd mixtures of minimum degree >=5, no l1 cap. Independent-coordinate quartic representation, uneven Holder exponents and tensor interpolation bound the mixed projection. Cubic/high-degree interference open; independent review pending.
