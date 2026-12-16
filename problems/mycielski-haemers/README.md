@@ -1,6 +1,6 @@
 # The complementary fractional Haemers bound of a Mycielskian
 
-Status: open
+Status: solved
 
 ## Target
 
@@ -23,13 +23,12 @@ lower bound needs a route around the lack of a clique.
   vertex. An isolated vertex alongside a clique gives a simple
   example, so the clique proof does not transfer vertex by vertex.
 
-## Next
+## Construction
 
-The full lower bound passes Lean. Let the
-base graph representation have ratio q. Number layers from the top
+Both bounds pass Lean. Let the base graph representation have ratio q. Number layers from the top
 and give layer i a block of size proportional to (q−1)^i. Fit another
 copy of the base representation across each pair of consecutive
-blocks with demand the smaller block. The bottom uses its own block
+blocks with demand the first block's dimension. The bottom uses its own block
 alone. Independently change basis on every pair. Tensor layer i with
 the corresponding copy. Edge blocks vanish since nonconsecutive
 supports are disjoint, consecutive layers are adjacent, and copies
@@ -38,8 +37,19 @@ be removed. The diagonal block at each vertex is generically
 invertible, since for that vertex alone one can align every copy
 to its own block. Take a common generic choice in an algebraic
 closure, then restrict scalars from a finite extension. Let q tend
-to the infimum. I am also formalizing the matching known upper bound to check the full equality directly.
+to the infimum. The matching construction uses direct sums of copies
+which switch between idle, full, and the original representation at
+a vertex. The demand balances across heights by the geometric ratio.
+
+## Next
+
+The formula is established for every nonempty finite graph, every
+field, and every positive number of layers. The null graph can have
+a vanishing denominator. The question in Csonka and Simonyi about
+all spectral points is separate.
 
 ## Branch / PR
 
-Local proof in development.
+[Ready PR #634](https://github.com/tomato414941/truth-mines/pull/634),
+branch `mycielski-haemers`. Lean theorem `MycielskiHaemers.csonka`.
+All 16 modules passed the build, compiled verification and static checks.
