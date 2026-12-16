@@ -250,3 +250,12 @@ correlation blocks $2 b_k \propto a(N, \Lambda_L, \beta_k)^{-1}$ achieving
 $-\ln(q_k) / ((2 b_k)\,a(N, \Lambda_L, \beta_k)) \ge m_{\mathrm{phys}} > 0$ together with
 non-collapsing positive-time renormalization $0 < G(1)$ as fed into
 `continuum_massGap_of_blockTransferContraction`.
+
+### Link-Hyperplane Reflection Positivity, Shifted OS Hankel Positivity, Unit-Step Log-Convexity, and Strict All-Coupling Positive-Time Non-Vanishing (`LinkReflectionPositivity.lean`)
+
+- **4D `SU(N)` Mid-Plane Reflection Positivity** (`linkReflectConfig`, `wilsonExpectationC_linkReflect_pos`):
+  Formalizes mid-plane reflection `t ↦ 1 - t (mod 2M)` across `x_0 = 1/2` and `x_0 = M + 1/2` on any 4D periodic torus with `L 0 = 2 * M` (`2 ≤ M`), conditional Haar gauge elimination of both crossing temporal link slabs, and real/imaginary `SU(N)` matrix-entry series factorization for `0 ≤ β`.
+- **Shifted OS Hankel Positivity, Unit-Step Log-Convexity, Monotonicity & Parity-Free Block-Transfer Decay** (`sliceConnectedCorrelator_shiftedHankel_sampled_complex_nonneg`, `sliceConnectedCorrelator_shiftedHankel_complex_nonneg`, `sliceConnectedCorrelator_nonneg_all_times`, `sliceConnectedCorrelator_unit_logConvex`, `sliceConnectedCorrelator_unit_antitone`, `sliceConnectedCorrelator_unit_le_of_blockTransferContraction`):
+  Establishes positive-semidefiniteness of all shifted Hankel matrices `C_O(τ_i + τ_j + 1)` (`0 ≤ T ≤ I`), non-negativity `0 ≤ C_O(τ)` at all odd and even Euclidean times, full unit-step three-point log-convexity `C_O(τ)² ≤ C_O(τ - 1) * C_O(τ + 1)` (`1 ≤ τ ≤ M`), unit-step monotonicity `C_O(τ₂) ≤ C_O(τ₁)` (`τ₁ ≤ τ₂ ≤ M`), and parity-free fractional-remainder block-transfer decay for arbitrary block thickness `1 ≤ ℓ`.
+- **Strict All-Coupling (`β > 0`) Positive-Time Non-Vanishing** (`zeroSliceSpatialPlaquette_correlator_pos`, `zeroSliceCubicScalarPlaquette_correlator_pos`):
+  Proves `0 < C_{P_{12}}(τ)` and `0 < C_{P_{\mathrm{cubic}}}(τ)` for every Euclidean separation `τ : ℕ` (odd and even), every `N ≥ 2`, every `β > 0`, and every even-time 4D periodic torus (`L 0 = 2 * M`, `2 ≤ M`, `∀ μ, 2 ≤ L μ`).

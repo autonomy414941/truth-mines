@@ -4,6 +4,7 @@ public import TruthMines.YangMills4DMassGap.CasimirPlaquetteScaling
 public import TruthMines.YangMills4DMassGap.StaticPotentialConfinement
 public import TruthMines.YangMills4DMassGap.UnconditionalLoopConfinement
 public import TruthMines.YangMills4DMassGap.FoldedSliceDecomposition
+public import TruthMines.YangMills4DMassGap.LinkReflectionPositivity
 public import TruthMines.YangMills4DMassGap.CenterNeutralClusterGap
 public import TruthMines.YangMills4DMassGap.ContinuumMassGapBridge
 public import TruthMines.YangMills4DMassGap.SingleLinkDobrushin
@@ -53,11 +54,21 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
      `asymptoticStringTension_linearPlusPerimeter_eq` (`σ > 0` confining vs `σ = 0` screened).
 
 4. **Center-Neutral Block-Transfer Contraction, All-Order OS Hankel Positivity, and Non-Collapsing Continuum Bridge**
-   (`TimeShiftAndZeroSlice`, `SliceCorrelatorHankel`, `FoldedSliceDecomposition`,
-   `CenterNeutralClusterGap`, `ContinuumMassGapBridge`):
+   (`TimeShiftAndZeroSlice`, `SliceCorrelatorHankel`, `LinkReflectionPositivity`,
+   `FoldedSliceDecomposition`, `CenterNeutralClusterGap`, `ContinuumMassGapBridge`):
    - Sampled and unit-step OS Hankel matrix positive-semidefiniteness
      (`sliceConnectedCorrelator_hankel_sampled_complex_nonneg`,
-     `sliceConnectedCorrelator_hankel_complex_nonneg`), single-plane and `S₃`-symmetric cubic
+     `sliceConnectedCorrelator_hankel_complex_nonneg`), exact 4D `SU(N)` link-hyperplane
+     (mid-plane) reflection positivity (`wilsonExpectationC_linkReflect_pos`), all-order shifted
+     OS Hankel positivity (`sliceConnectedCorrelator_shiftedHankel_sampled_complex_nonneg`,
+     `sliceConnectedCorrelator_shiftedHankel_complex_nonneg`), all-time correlator non-negativity,
+     unit-step three-point log-convexity, unit-step monotonicity, parity-free block-transfer decay
+     (`sliceConnectedCorrelator_nonneg_all_times`, `sliceConnectedCorrelator_unit_logConvex`,
+     `sliceConnectedCorrelator_unit_antitone`,
+     `sliceConnectedCorrelator_unit_le_of_blockTransferContraction`), and strict all-coupling
+     (`β > 0`) positive-time non-vanishing on every even-time 4D torus
+     (`zeroSliceSpatialPlaquette_correlator_pos`,
+     `zeroSliceCubicScalarPlaquette_correlator_pos`), single-plane and `S₃`-symmetric cubic
      spatial-plaquette witnesses (`zeroSliceSpatialPlaquette`, `zeroSliceCubicScalarPlaquette`,
      `sliceConnectedCorrelator_zeroSliceCubicScalarPlaquette_spatialPerm`), exact `ℤ_N`
      center-neutrality `IsZeroSliceSpatialObservable.temporalCenterTwist_eq`, folded-slice
