@@ -148,6 +148,16 @@ for any primary mass restriction on the collinear heavy limit
 of the local small-mass argument, but says nothing about the
 equilateral heavy limit.
 
+For the equilateral heavy limit, the
+[global scalar-site classification](lagrange-scalar-classification-addendum.md)
+shows that exactly the three scalar primary mass ratios treated
+above are possible. The proof eliminates three distinct distances
+via an octic and checks the unsquared force signs. Together with
+the Euler result, the candidate therefore covers each fixed
+positive primary triple off the equilateral determinant-zero
+locus, with no omitted scalar case. The determinant-zero locus
+itself requires the singular charts.
+
 ## Requested initial review
 
 1. **Comparable-distance light triples:** the trace/determinant conic
