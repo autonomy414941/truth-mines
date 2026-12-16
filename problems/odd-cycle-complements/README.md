@@ -55,3 +55,24 @@ leaving the binary cube.
 
 ## Branch / PR
 No submission. Finite tests are exploratory, without proof certificates.
+
+## Current approach (second turn, argument in progress)
+
+Shift the target to a polynomial-factor improvement in the excess over
+two, keeping Zhu's blocklength r. See the [reported constant-factor
+improvement](https://www.gokhanmergen.com/agentic-information-theory/problems/shannon-capacity-odd-cycle-complements.html)
+for comparison. In a pattern expose only the fixed letters, allowing
+arbitrary data in the other positions. The quantity to reduce is the
+expected number of fixed letters with probabilities 2^(−fixed).
+
+When splitting side m via bit b use x+2b on the left and 2x−b on the
+right. On the right keep a distinguished chain of left children with
+a signal from the last two right leaves. For inputs increasing by two,
+the high signal persists unless the patterns separate. The low signal
+persists for decreasing inputs. With b=1 and a high signal, at the
+next split of the left child keep just its lower left value and free
+its entire right subtree. With b=0 and a low signal do the reverse.
+Every layer with sufficiently long chain gets at least constant
+probability of such a saving, by pairing complementary chain choices.
+The construction recurses in all other subtrees. Formalization in
+progress, including the cost recurrence and its asymptotic consequence.
