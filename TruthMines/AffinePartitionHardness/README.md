@@ -352,3 +352,41 @@ This is an obstruction only to the specified shear and affine-subspace
 label sets; it does not apply to arbitrary nonlinear maps, arbitrary
 subsets of x-labels, or the preceding independent slope-coordinate
 construction. The argument uses a written character-sum estimate, not Lean.
+
+### Exact widths above the pair-count bound on five small graphs
+
+There is a separate obstruction for encodings preserving the full plane
+relation in both directions. Let D be the number of original unit points
+and let E be their even-parity difference space. The unit points are an
+affine basis of the odd-parity hyperplane. Any point map preserving the
+designated planes, even one not assumed to be affine, must agree on the
+whole point set with the affine map on that hyperplane determined by its
+unit images: the image of each marked vertex is forced to be the XOR of
+its three supported unit images.
+
+If every nonzero vector in E is a sum of two or four distinct points,
+the linear part of this affine map must be injective on E. Otherwise a
+nonzero kernel vector represented by a pair causes a point collision,
+or one represented by a quartet creates an unwanted plane. Thus the
+minimum width is exactly D-1; identifying the original hyperplane
+affinely with a (D-1)-cube attains it.
+
+For example, a single edge plus an isolated vertex produces two planes
+meeting at their common origin, with disjoint direction spaces U and V,
+and one plane c+Z in an independent affine position. Write W=U+V, so
+the difference space is W + Z + <c>, a direct sum of dimension seven.
+Every nonzero w in W is the sum of two distinct points of U union V.
+Every z!=0 in Z is a sum of two points of c+Z. This realizes every
+nonzero vector in W+Z by a pair or quartet. For the other coset, every w
+in W is a sum of one or three distinct points of U union V (use the
+origin as a third point if both components are nonzero). Add the point
+c+z to realize c+w+z. Thus seven output bits are necessary, whereas the
+pair-count lower bound alone gives six.
+
+The dependency-free checker `check_full_even_coverage.cjs` verifies all
+the required nonzero vectors directly in this and four more examples.
+The exact widths are seven for the single edge plus isolated vertex,
+eight for the four-vertex star and four-vertex path, and seven for the
+triangle with a pendant edge and the four-cycle. Their pair-count bounds
+are one bit lower. These are finite separations, not an asymptotic lower
+bound or claims about embeddings allowed to destroy old planes.
