@@ -154,4 +154,5 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Threshold uniform on compact order intervals in (1,2); moving endpoints not covered. Finite-h small intervals at 1 and 2 were proved separately (earlier checkpoints); the middle remains open.
+
+Threshold uniform on compact order intervals in (1,2). At the moving order a=1+delta, dithering and the Johnson-Vignat covariance bound give marginal biases and pair covariances O_n(delta+h^(-1/2)), since the optimal continuous entropy differs from Gaussian entropy by O_n(delta^2). Moving endpoints and general finite h remain open.
