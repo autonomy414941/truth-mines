@@ -32,7 +32,7 @@ Count pairs by singular-letter budget s. The transitive action makes all row siz
 
 ## Next
 
-The defect bound is used solely to build one fiber of each fixed size in subquadratic time. Try unrestricted defects using the fact that failure leaves every fiber of every short word bounded. The placement proof with a general additive cost gives approximate pointwise marginal control in total variation for a distribution on short translates of a fixed tuple, via minimax. Seek a way to turn the resulting near-preservation of maximal fibers into exact growth.
+The previous draft [#481](https://github.com/tomato414941/truth-mines/pull/481) proves that a set with quadratic charge per loss forces a nonnegative vector p and a nonempty proper fiber F of bounded size such that all short prefix preimages have p-mass within a small error of the same positive constant. The horizon can be chosen to be a small fixed fraction of n². Steering a single atom into F in n letters bounds p pointwise. Apply the placement proof to general additive weights approximating p and its complement. It should force the uniform mean times |F| to agree, within a small error, with the same positive constant. Do the same for every short preimage. A larger preimage only needs testing on a subset of size |F|+1, in one direction. Thus each preimage through time n must have exactly the same cardinality. The short span test in the draft rules this out. This would remove the defect restriction completely.
 
 ## Branch / PR
 
