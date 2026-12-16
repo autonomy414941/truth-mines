@@ -21,6 +21,19 @@ A dimension-free bound on (H(F)/I(F)) for nonconstant members of
 (A_delta), even with a constant depending on (delta), is
 equivalent to the full FEI conjecture.
 
+**Compatible-reference strengthening.** One can require the references to
+be the mixed derivatives of a single Boolean sign q throughout: for every
+nonempty set of coordinates B, require
+
+    ||D_B(F-q)||_2^2 <= delta ||D_B q||_2^2,
+
+where D_B is the product of the distinct-coordinate derivative operators.
+The reference can be chosen in the explicit family
+q = 1 - 1_A + 1_A chi, where A is an all-positive trigger on a block of bits
+and chi is parity on its entire complement. All first derivatives of q
+are signed affine-subspace indicators with the same squared norm r.
+This stronger class is also equivalent to FEI.
+
 ## Construction and proof
 
 Let (g) be an arbitrary nonconstant Boolean sign on (N) coordinates,
@@ -64,6 +77,58 @@ inequality for (A_delta). Dividing by (pt) and letting
 along an unbounded sequence, it gives (H(h)≤ 32 I(h)/delta).
 The reverse implication is restriction of a universal bound to a subclass.
 
+## A single exact reference for all derivative orders
+
+Keep g, N, u, p, r, and A as before, and take p <= delta/32. Implement
+each logical bit of G and each logical bit of R by majority on its own
+independent odd-sized block of fresh bits, rather than by one bit.
+An odd majority is fair, and its per-bit influence is the central
+binomial probability on the other inputs and tends to zero. Use a common
+block size large enough that every physical bit has logical toggle
+probability at most beta = delta*r/16. G and R remain independent with
+their original logical distributions. Let chi be parity on all bits
+outside A, including original, gate-majority and selector-majority inputs.
+Put q = 1 + 1_A*(chi-1), and set F = g(Ry) on G and F = q otherwise.
+
+For a direction outside A other than a gate or selector bit, the error
+bound remains 2p(u+r), by averaging the original derivatives over R.
+For a physical bit in a G block, a flip toggles G with probability at
+most beta: on these edges a derivative difference has magnitude at most
+2. On edges with G present at both endpoints, g(Ry) is unchanged, and
+the derivative error is just the negative derivative of q, with squared
+mean at most pr by independence from A. On edges with G absent at both
+endpoints the difference is zero. The total is at most 4 beta + pr.
+For a physical bit in an R block, the derivative difference is zero
+outside G and, inside G, is a difference of the selector derivative of
+g(Ry) and the corresponding derivative of q. Its squared mean is bounded
+by 2p(beta+r). These three upper bounds are below delta*r, while every
+first derivative of q has squared norm r. For a direction in A, F-q on G
+has derivative equal to minus that of q, so the squared error is pr.
+
+For higher derivatives, let B_A and B_C be the parts of B inside and
+outside A. If B_A is empty, the squared norm of D_B q is r for every
+nonempty B. Applying the other derivative operators is an L2 contraction,
+so the first-derivative bound suffices for any order. If B_A is nonempty,
+there are exact factorizations
+
+    D_B q       = (D_{B_A} 1_A) * D_{B_C}(chi-1),
+    D_B(F-q)    = -(D_{B_A} 1_A) * D_{B_C}[1_G*(chi-1)].
+
+The factors on the A coordinates cancel in the squared-norm ratio.
+The remaining denominator is 2 if B_C is empty and 1 otherwise, while
+the numerator is at most 4p by contraction. Thus every order has relative
+error at most delta. Also ||F-q||_2^2 <= 4p directly.
+
+Only the overhead changes in the entropy/influence reduction. The original
+directions still contribute p I(g)+(1-p)rN, and the Fourier marginal still
+has entropy at least p H(g). The number of auxiliary bits is
+O_{delta,u}(1+log N): the per-logical-bit block size can be bounded
+uniformly in the tensor repetition because u stays above I(h)/(2n) for
+the fixed input h. Hence the same amortization applies. The reference
+itself has mean 1-r, its nonempty Fourier coefficients all have modulus r,
+and its influence is r times its dimension. This is not just an arbitrary
+compatible Boolean reference.
+
 ## Vanishing errors along counterexample sequences
 
 The same estimates also give a sequential statement without choosing a rate
@@ -98,5 +163,9 @@ vanishing error rate as a function of the final dimension.
   follows from a published regularization, and independently audit the
   three types of auxiliary derivatives and the order of the limits.
   No priority, optimal constant, or resolution of FEI is claimed.
+
+The second finite check enumerates all 16 two-input signs and all mixed
+orders in a nine-bit toy model using exact integer Walsh sums; its large
+test gate probabilities do not implement the small asymptotic tolerance.
 
 Run the finite regression with `python3 -E -B check_reduction.py` from this directory.

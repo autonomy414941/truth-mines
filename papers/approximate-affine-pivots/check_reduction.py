@@ -65,3 +65,46 @@ if __name__ == "__main__":
     for table in range(0, 65536, 509):
         check(table)
     print("Checked 129 truth tables, nine derivative directions, and all 16 marginal labels.")
+
+
+def superset_sums(values):
+    result = list(values)
+    for i in range((len(result) - 1).bit_length()):
+        for a in range(len(result)):
+            if not a & (1 << i):
+                result[a] += result[a | (1 << i)]
+    return result
+
+
+def check_compatible(table):
+    # Two original bits, one A bit, and separate three-bit majorities for G,R.
+    f, q = [], []
+    for x in range(512):
+        y, a = x & 3, (x >> 2) & 1
+        gate = ((x >> 3) & 7).bit_count() >= 2
+        rotate = ((x >> 6) & 7).bit_count() >= 2
+        original = ((y >> 1) | (y << 1 & 3)) if rotate else y
+        q.append(parity(x & ~(1 << 2)) if a else 1)
+        f.append(1 - 2 * ((table >> original) & 1) if gate else q[-1])
+    err = superset_sums([v*v for v in walsh([a-b for a, b in zip(f, q)])])
+    ref = superset_sums([v*v for v in walsh(q)])
+    size = 512**2
+    p = r = beta = Fraction(1, 2)
+    u = Fraction(sum(((table >> y) ^ (table >> (y ^ (1 << j)))) & 1
+                     for y in range(4) for j in range(2)), 8)
+    first = [2*p*(u+r)]*2 + [p*r] + [4*beta+p*r]*3 + [2*p*(beta+r)]*3
+    for b in range(1, 512):
+        a_in_b = bool(b & (1 << 2))
+        c = b & ~(1 << 2)
+        norm = (r/2) * (1 if c else 2) if a_in_b else r
+        assert ref[b] == size * norm
+        if a_in_b:
+            assert err[b] <= size * (r/2) * 4*p
+        else:
+            assert err[b] <= size * min(first[i] for i in range(9) if b & (1 << i))
+
+
+if __name__ == "__main__":
+    for table in range(16):
+        check_compatible(table)
+    print("Checked 16 compatible-reference tables and all 511 nonempty mixed derivatives.")
