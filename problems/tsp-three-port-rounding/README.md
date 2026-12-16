@@ -1,4 +1,3 @@
-Status: open
 
 
 
@@ -23,3 +22,6 @@ The degree-space dimension-two enumeration for fifteen residual edges is now com
 
 
 The fifteen-edge direct-law batch has passed exact checks on more than 13,400 nonmergeable weighted orbits without an observed failure. A separate benchmark canonicalizes only the unweighted support and transports the laws back exactly; the first 600 yielded no deck-cache reuse, so relabeling is not a useful speedup for this part of the catalogue. The outstanding higher-dimensional generation is now also processed in descending shape order with atomic checkpoints.
+
+
+Direct exact replay now has no observed failure on 18,800 nonmergeable weighted orbits. An independent native state-deck enumerator produced exactly the same complete state sets as the Python version on all 64 trial supports, with measured deck-generation time 0.25s versus 2.13s for this sample. A further bounded batch uses the faster generator while retaining rational per-law replay. The fifteen-edge completeness claim remains open.
