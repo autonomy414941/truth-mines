@@ -101,6 +101,11 @@ orbit count is 1,250 extreme orbits. It also supplies 235 distinct
 non-half-integral unit-free extreme orbits, with strict-metric
 exposure on a cubic quotient. That latter search is not exhaustive.
 
+The [general local support bound](local-support-bound.md) gives at
+most n+m-1 positive residual edges at an extreme with m prescribed
+pairs. This limits unit-free eleven-slot supports to fourteen edges
+and removes any need to search larger supports.
+
 ## Comparison and review question
 
 - [Boyd–Carr](https://doi.org/10.1016/j.disopt.2011.05.002) includes a
