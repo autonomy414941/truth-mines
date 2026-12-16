@@ -46,6 +46,13 @@ ratio simplex. It does not give a uniform threshold up to zero light
 fractions. `python3 verify-fixed-light-ratios.py` checks the algebraic
 identities underlying the new angular terms.
 
+The [open-edge extension](equal-primary-open-edge-addendum.md) allows
+one light fraction to tend to zero at any rate, uniformly when the other
+two fractions are bounded below. Its new balanced Euler signs and
+noncollinear-edge derivative are replayed by
+`python3 verify-open-edge-angular.py`. Two vanishing fractions remain
+outside the candidate.
+
 ## Requested initial review
 
 1. **Comparable-distance light triples:** the trace/determinant conic
