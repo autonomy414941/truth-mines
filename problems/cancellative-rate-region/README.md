@@ -21,3 +21,11 @@ Study weighted support functions via scaled noisy masks with flexible odds. Look
 ## Branch / PR
 
 No submission yet.
+
+## Weighted induction
+
+Varying the odds of a single mask leaves a singular entropy derivative at the one-way endpoint. A different approach gives a finite linear slope directly. Let X and Y be the generating polynomials of the two families. Assume only that for each fixed b in the second family, a ∖ b determines a. Split at a coordinate into slices of weights u,v and w,z, deleting that coordinate. The two slices on the first side each cancel against the zero slice on the second. When the second one-slice is nonempty it cancels against the entire first family with this coordinate deleted, with no duplicates. Thus, for t≥1, M=max(u,v), S=u+v, induction gives Mᵗw ≤ K and Sᵗz ≤ K. By convex interpolation of the two ratios (u+xv)/M and (u+xv)/S at S/M=1,2 we get
+
+    X(x)^t Y(y) ≤ max(1+y, (1+x)^t(1+y/2^t))^n
+
+for 0≤x≤1 and y≥0, even with separate coordinate weights. Use t=7/4, x=449/1600, y=1 for factor 2. Now impose cancellation in the other direction, giving 2^|a| |ℬ| ≤ 2ⁿ for every a. As x^6 ≥ 2^(-11), this implies 42 log₂ |𝒜| ≤ 101 (n−log₂ |ℬ|). Goal is to check the entire bound in Lean.
