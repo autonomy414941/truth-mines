@@ -210,6 +210,15 @@ vertex collision can have a genuine mixed leading torque with a
 multiple zero, so fixed-scalar simple-root arguments do not give
 full neighbourhood uniformity there.
 
+The [moving-scalar multiple-root charts](moving-scalar-multiple-root-addendum.md)
+close the last tangential collision left by those earlier harmonic
+charts. The leading torque has order at most three, ordinary double
+roots admit log-gap isolation, and triple roots reduce to a cubic
+pair whose further subcollisions are simple or ordinary double roots.
+Together these are a uniform neighbourhood candidate at every
+scalar ratio. Uniformity at the moving restricted cusp remains
+separate.
+
 ## Requested initial review
 
 1. **Comparable-distance light triples:** the trace/determinant conic
