@@ -55,26 +55,27 @@ private lemma scale_powers (z : PadicAlgCl p) (n : ℕ) :
     rw [norm_mul, norm_inv, norm_pow, norm_pow, ← div_eq_mul_inv]
     exact div_le_one_of_le₀ (pow_le_pow_right₀ h hi) (by positivity)
 
-private lemma eval_bound (P : (PadicAlgCl p)[X]) (z : PadicAlgCl p) {B : ℝ} (hB : 0 ≤ B)
+private lemma eval_bound (k : ℕ) (P : (PadicAlgCl p)[X]) (z : PadicAlgCl p) {B : ℝ} (hB : 0 ≤ B)
     (hc : ∀ i, P.coeff i ∈ (algebraMap ℚ_[p] (PadicAlgCl p)).fieldRange)
     (hb : ∀ i, ‖P.coeff i‖ ≤ B) (hz : P.eval z = 0) :
-    ‖P.eval (z^p)‖ ≤ B * (1 / (p : ℝ)) * (max 1 ‖z‖ ^ P.natDegree)^p := by
+    ‖P.eval (z^(p^k))‖ ≤ B * (1 / (p : ℝ)) * (max 1 ‖z‖ ^ P.natDegree)^(p^k) := by
   obtain ⟨t,ht,ht'⟩ := scale_powers z P.natDegree
   rw [eval_eq_sum_range] at hz ⊢
-  have H := linear_frobenius (s := range (P.natDegree+1)) P.coeff (fun i ↦ z ^ i * t) hB
+  have H := linear_iterate k (s := range (P.natDegree+1)) P.coeff (fun i ↦ z ^ i * t) hB
     (fun i _ ↦ hc i) (fun i _ ↦ hb i)
     (fun i hi ↦ ht' i (Nat.le_of_lt_succ (mem_range.mp hi)))
     (by simp_rw [← mul_assoc]; rw [← sum_mul, hz, zero_mul])
-  simp_rw [mul_pow, pow_right_comm z _ p, ← mul_assoc] at H
+  simp_rw [mul_pow, pow_right_comm z _ (p^k), ← mul_assoc] at H
   rw [← sum_mul, norm_mul, norm_pow, ht, inv_pow, ← div_eq_mul_inv] at H
   exact (div_le_iff₀ (by positivity)).mp H
 
 end
 
-theorem local_gain (p : Nat.Primes) (σ : A →+* PadicAlgCl p.val) (x : A) :
-    ‖σ (∏ y ∈ conjugates p x, (x ^ p.val - y))‖ ≤
+/-- The projective p-adic gain for x raised to any iterated Frobenius power. -/
+theorem local_gain_iterate (k : ℕ) (p : Nat.Primes) (σ : A →+* PadicAlgCl p.val) (x : A) :
+    ‖σ (∏ y ∈ conjugates p x, (x ^ (p.val^k) - y))‖ ≤
       (∏ y ∈ conjugates p x, max 1 ‖σ y‖) * (1 / (p.val : ℝ)) *
-      (max 1 ‖σ x‖ ^ relativeDegree p x)^p.val := by
+      (max 1 ‖σ x‖ ^ relativeDegree p x)^(p.val^k) := by
   let f := σ.comp (algebraMap (totallyPadic p) A)
   let P := (minpoly (totallyPadic p) x).map f
   have he : P = ∏ y ∈ conjugates p x, (X - C (σ y)) := by
@@ -93,9 +94,15 @@ theorem local_gain (p : Nat.Primes) (σ : A →+* PadicAlgCl p.val) (x : A) :
     unfold P
     rw [coeff_map]
     exact mem_totallyPadic.mp (Subtype.property _) σ
-  have H := eval_bound P _ (B := ∏ y ∈ conjugates p x, max 1 ‖σ y‖)
+  have H := eval_bound k P _ (B := ∏ y ∈ conjugates p x, max 1 ‖σ y‖)
     (prod_nonneg fun _ _ ↦ by positivity) hc (fun i ↦ he ▸ coeff_le _ σ i) hz
   rw [hd, he] at H
   simpa only [map_prod, map_sub, map_pow, eval_prod, eval_sub, eval_X, eval_C] using H
+
+theorem local_gain (p : Nat.Primes) (σ : A →+* PadicAlgCl p.val) (x : A) :
+    ‖σ (∏ y ∈ conjugates p x, (x ^ p.val - y))‖ ≤
+      (∏ y ∈ conjugates p x, max 1 ‖σ y‖) * (1 / (p.val : ℝ)) *
+      (max 1 ‖σ x‖ ^ relativeDegree p x)^p.val := by
+  simpa only [pow_one] using local_gain_iterate 1 p σ x
 
 end TruthMines.TotallyPadic

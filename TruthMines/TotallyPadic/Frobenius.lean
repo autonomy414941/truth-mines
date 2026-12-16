@@ -58,9 +58,9 @@ private lemma frobenius_fixed {z : R p}
     rw [hu] at hh
     simpa using hh
 
-private lemma frobenius_dvd {ι : Type*} (s : Finset ι) (c a : ι → R p)
+private lemma frobenius_dvd (k : ℕ) {ι : Type*} (s : Finset ι) (c a : ι → R p)
     (hc : ∀ i ∈ s, (p : R p) ∣ c i ^ p - c i)
-    (he : ∑ i ∈ s, c i * a i = 0) : (p : R p) ∣ ∑ i ∈ s, c i * a i ^ p := by
+    (he : ∑ i ∈ s, c i * a i = 0) : (p : R p) ∣ ∑ i ∈ s, c i * a i ^ (p^k) := by
   let I := Ideal.span {(p : R p)}
   let f := Ideal.Quotient.mk I
   rw [← Ideal.mem_span_singleton, ← Ideal.Quotient.eq_zero_iff_mem]
@@ -74,11 +74,14 @@ private lemma frobenius_dvd {ι : Type*} (s : Finset ι) (c a : ι → R p)
   have hfix (i) (hi : i ∈ s) : f (c i) ^ p = f (c i) := by
     rw [← map_pow, ← sub_eq_zero, ← map_sub, Ideal.Quotient.eq_zero_iff_mem]
     exact Ideal.mem_span_singleton.mpr (hc i hi)
-  have hh := congrArg (frobenius (R p ⧸ I) p) (congrArg f he)
-  simp only [map_sum, map_mul, map_zero, frobenius_def] at hh
-  rw [map_sum, ← hh]
-  exact sum_congr rfl fun i hi ↦ by rw [map_mul, map_pow, hfix i hi]
-
+  induction k with
+  | zero => rw [pow_zero]; simp only [pow_one,he,map_zero]
+  | succ k ih =>
+    have hh := congrArg (frobenius (R p ⧸ I) p) ih
+    simp only [map_sum, map_mul, map_zero, map_pow, frobenius_def] at hh
+    rw [map_sum, ← hh]
+    exact sum_congr rfl fun i hi ↦ by
+      rw [map_mul,map_pow,hfix i hi,pow_succ',← pow_mul]
 
 private def liftInt (z : PadicAlgCl p) : R p :=
   if h : ‖z‖ ≤ 1 then ⟨z, (inside _).mpr h⟩ else 0
@@ -90,17 +93,17 @@ private lemma liftInt_eq {z : PadicAlgCl p} (hz : ‖z‖ ≤ 1) :
 
 variable {ι : Type*} {s : Finset ι}
 
-private lemma integral_frobenius (c a : ι → PadicAlgCl p)
+private lemma integral_frobenius (k : ℕ) (c a : ι → PadicAlgCl p)
     (hc : ∀ i ∈ s, c i ∈ (algebraMap ℚ_[p] (PadicAlgCl p)).fieldRange)
     (hb : ∀ i ∈ s, ‖c i‖ ≤ 1) (ha : ∀ i ∈ s, ‖a i‖ ≤ 1)
     (he : ∑ i ∈ s, c i * a i = 0) :
-    ‖∑ i ∈ s, c i * a i ^ p‖ ≤ 1 / (p : ℝ) := by
+    ‖∑ i ∈ s, c i * a i ^ (p^k)‖ ≤ 1 / (p : ℝ) := by
   let c' := fun i ↦ liftInt (c i)
   let a' := fun i ↦ liftInt (a i)
   have hc' (i) (hi : i ∈ s) : (R p).subtype (c' i) = c i := liftInt_eq (hb i hi)
   have ha' (i) (hi : i ∈ s) : (R p).subtype (a' i) = a i := liftInt_eq (ha i hi)
-  have hd : (p : R p) ∣ ∑ i ∈ s, c' i * a' i ^ p := by
-    refine frobenius_dvd s c' a' (fun i hi ↦ frobenius_fixed ?_) ?_
+  have hd : (p : R p) ∣ ∑ i ∈ s, c' i * a' i ^ (p^k) := by
+    refine frobenius_dvd k s c' a' (fun i hi ↦ frobenius_fixed ?_) ?_
     · change (R p).subtype (c' i) ∈ (algebraMap ℚ_[p] (PadicAlgCl p)).fieldRange
       rw [hc' i hi]
       exact hc i hi
@@ -110,19 +113,18 @@ private lemma integral_frobenius (c a : ι → PadicAlgCl p)
   obtain ⟨v,hv⟩ := hd
   have hh := congrArg (R p).subtype hv
   rw [map_sum, map_mul, map_natCast] at hh
-  have heq : ∑ i ∈ s, c i * a i ^ p = (p : PadicAlgCl p) * (R p).subtype v := by
+  have heq : ∑ i ∈ s, c i * a i ^ (p^k) = (p : PadicAlgCl p) * (R p).subtype v := by
     rw [← hh]
     exact sum_congr rfl fun i hi ↦ by rw [map_mul, map_pow, hc' i hi, ha' i hi]
   rw [heq, norm_mul, ← norm_prime p]
   exact mul_le_of_le_one_right (norm_nonneg _) ((inside _).mp v.property)
 
-/-- A projective form of the Frobenius estimate. The coefficients can
-have denominators. Only the arguments are required to lie in the unit ball. -/
-theorem linear_frobenius (c a : ι → PadicAlgCl p) {B : ℝ} (hB : 0 ≤ B)
+/-- The projective Frobenius estimate for any number of iterations. -/
+theorem linear_iterate (k : ℕ) (c a : ι → PadicAlgCl p) {B : ℝ} (hB : 0 ≤ B)
     (hc : ∀ i ∈ s, c i ∈ (algebraMap ℚ_[p] (PadicAlgCl p)).fieldRange)
     (hb : ∀ i ∈ s, ‖c i‖ ≤ B) (ha : ∀ i ∈ s, ‖a i‖ ≤ 1)
     (he : ∑ i ∈ s, c i * a i = 0) :
-    ‖∑ i ∈ s, c i * a i ^ p‖ ≤ B * (1 / (p : ℝ)) := by
+    ‖∑ i ∈ s, c i * a i ^ (p^k)‖ ≤ B * (1 / (p : ℝ)) := by
   by_cases hz : ∀ i ∈ s, c i = 0
   · rw [sum_eq_zero (fun i hi ↦ by rw [hz i hi, zero_mul]), norm_zero]
     positivity
@@ -130,7 +132,7 @@ theorem linear_frobenius (c a : ι → PadicAlgCl p) {B : ℝ} (hB : 0 ≤ B)
   obtain ⟨i,hi,hci⟩ := hz
   obtain ⟨j,hj,hmax⟩ := s.exists_max_image (fun l ↦ ‖c l‖) ⟨i,hi⟩
   have hjp := (norm_pos_iff.mpr hci).trans_le (hmax i hi)
-  have H := integral_frobenius (s := s) (fun l ↦ c l / c j) a
+  have H := integral_frobenius k (s := s) (fun l ↦ c l / c j) a
     (fun l hl ↦ Subfield.div_mem _ (hc l hl) (hc j hj))
     (fun l hl ↦ by rw [norm_div]; exact (div_le_one hjp).mpr (hmax l hl)) ha
     (by simp_rw [div_mul_eq_mul_div]; rw [← Finset.sum_div, he, zero_div])
@@ -140,5 +142,13 @@ theorem linear_frobenius (c a : ι → PadicAlgCl p) {B : ℝ} (hB : 0 ≤ B)
     rw [mul_comm]
     exact mul_le_mul_of_nonneg_right (hb j hj) (by positivity))
 
+/-- A projective form of the Frobenius estimate. The coefficients can
+have denominators. Only the arguments are required to lie in the unit ball. -/
+theorem linear_frobenius (c a : ι → PadicAlgCl p) {B : ℝ} (hB : 0 ≤ B)
+    (hc : ∀ i ∈ s, c i ∈ (algebraMap ℚ_[p] (PadicAlgCl p)).fieldRange)
+    (hb : ∀ i ∈ s, ‖c i‖ ≤ B) (ha : ∀ i ∈ s, ‖a i‖ ≤ 1)
+    (he : ∑ i ∈ s, c i * a i = 0) :
+    ‖∑ i ∈ s, c i * a i ^ p‖ ≤ B * (1 / (p : ℝ)) := by
+  simpa only [pow_one] using linear_iterate 1 c a hB hc hb ha he
 
 end TruthMines.TotallyPadic

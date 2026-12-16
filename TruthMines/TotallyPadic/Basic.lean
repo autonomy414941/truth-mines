@@ -90,11 +90,11 @@ private lemma injective_powers (h : Nontorsion x) :
   exact (h.2 a (Nat.pos_of_ne_zero ha) (mul_left_cancel₀ (pow_ne_zero i h.1)
     (he.symm.trans (mul_one _).symm))).elim
 
-private lemma collision {n : ℕ} (hd : relativeDegree p x = n) (h : x^p.val ∈ conjugates p x) :
-    ∃ i j : Fin (n+1), i ≠ j ∧ x^(p.val^i.val) = x^(p.val^j.val) := by
+private lemma collision (a : ℕ) {n : ℕ} (hd : relativeDegree p x = n) (h : x^a ∈ conjugates p x) :
+    ∃ i j : Fin (n+1), i ≠ j ∧ x^(a^i.val) = x^(a^j.val) := by
   have := IsGalois.tower_top_of_isGalois ℚ (totallyPadic p) A
   obtain ⟨σ,hσ⟩ := (mem_conjugates.mp h).symm.exists_algEquiv
-  have hin (i : ℕ) : x^(p.val^i) ∈ conjugates p x := by
+  have hin (i : ℕ) : x^(a^i) ∈ conjugates p x := by
     rw [mem_conjugates]
     induction i with
     | zero => simp [isConjRoot_def]
@@ -105,13 +105,17 @@ private lemma collision {n : ℕ} (hd : relativeDegree p x = n) (h : x^p.val ∈
     rw [card_conjugates, hd, card_univ, Fintype.card_fin]
     exact Nat.lt_succ_self _
   obtain ⟨i,_,j,_,hne,he⟩ := exists_ne_map_eq_of_card_lt_of_maps_to
-    (f := fun i : Fin (n+1) ↦ x^(p.val^i.val)) hc (fun i _ ↦ hin i.val)
+    (f := fun i : Fin (n+1) ↦ x^(a^i.val)) hc (fun i _ ↦ hin i.val)
   exact ⟨i,j,hne,he⟩
 
-lemma power_notMem (p : Nat.Primes) (h : Nontorsion x) : x^p.val ∉ conjugates p x := by
+lemma power_notMem_of_one_lt (p : Nat.Primes) (h : Nontorsion x) {a : ℕ} (ha : 1 < a) :
+    x^a ∉ conjugates p x := by
   intro hc
-  obtain ⟨i,j,hij,he⟩ := collision rfl hc
-  exact hij (Fin.ext ((pow_right_strictMono₀ p.property.one_lt).injective (injective_powers h he)))
+  obtain ⟨i,j,hij,he⟩ := collision a rfl hc
+  exact hij (Fin.ext ((pow_right_strictMono₀ ha).injective (injective_powers h he)))
+
+lemma power_notMem (p : Nat.Primes) (h : Nontorsion x) : x^p.val ∉ conjugates p x :=
+  power_notMem_of_one_lt p h p.property.one_lt
 
 /-- At fixed relative degree, only finitely many points can lose the
 Frobenius estimate through a zero of the auxiliary product. -/
@@ -132,7 +136,7 @@ theorem finite_collisions (p : Nat.Primes) (n : ℕ) :
     simp [IsRoot,hz]
   refine (Set.finite_iUnion fun i ↦ Set.finite_iUnion (hs i)).subset ?_
   rintro z ⟨hd,h⟩
-  obtain ⟨i,j,hij,he⟩ := collision hd h
+  obtain ⟨i,j,hij,he⟩ := collision p.val hd h
   exact Set.mem_iUnion.mpr ⟨i,Set.mem_iUnion.mpr ⟨j,hij,he⟩⟩
 
 

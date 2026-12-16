@@ -30,7 +30,7 @@ private lemma first_energy {f : O → ℂ} (h : ∀ x ∈ s, ‖f x‖ < 1) :
   simpa only [Complex.mul_conj,Complex.ofReal_re,Complex.normSq_eq_norm_sq,
     moment,pow_one,Nat.cast_one,div_one] using le_hasSum hn 1 h0
 
-private lemma kernel_self {D : ℝ} (hd : 0 < D) (x : ℂ) :
+lemma kernel_self {D : ℝ} (hd : 0 < D) (x : ℂ) :
     kernel (point (1/D) x) (point (1/D) x) ≤ log (D+1) := by
   let z := point (1/D) x
   have ht : 0 < 1/D := by positivity
