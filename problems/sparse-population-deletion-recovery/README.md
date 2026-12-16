@@ -13,3 +13,7 @@ Argument to test. Interpolation by multiplying centered separating functions cos
 ## Prior art
 
 Initial prior-art pass completed and located both papers. No earlier quasipolynomial sample result for arbitrary sparse populations found.
+
+## Stronger target
+
+Argument to test. Obtain a sample upper bound ε^(-2) exp(O(ℓ² (log n)^131)) using only empirical joint probabilities for the output length and O(ℓ (log n)^3) selected bits. Seek stability against every candidate distribution, including dense ones. Squared products of separating functions annihilate the positive side of a signed difference. Compress the opposite side to a bounded number of points while preserving all observed low-order statistics, then choose a point carrying significant mass. The decoder could use the whole probability simplex, eliminating subset search at the level of the feasibility problem. The quadratic dependence on support size in log samples remains a gap.
