@@ -1,3 +1,5 @@
+Status: open
+
 # Three-port rounding for the metric TSP subtour relaxation
 
 Goal: certify a uniform local four-thirds rounding law for three-port blocks with prescribed unit pairs, and glue them over bridgeless cubic quotients. This is a restricted family; the general metric TSP conjecture remains open.
