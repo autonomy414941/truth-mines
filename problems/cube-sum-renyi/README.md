@@ -164,4 +164,5 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Full-support Gibbs-dual barrier: perturb simplex inputs by independent epsilon bit noise. A witness matching tilted fair marginals needs expected flip fraction >=t=(|m2|-1/n)/4, by the M2 statistic. Conditional lifting and KL give D(witness||output)>=hn*d_Bern(t||epsilon). For small fixed epsilon the constrained dual loses linearly although true entropy is below uniform.
+
+Moving a->1 ultra-local result: fixed n, sufficiently large h, 1<a<=1+delta0, and ||p/u-1||inf<=c_n*h^(-n-3) imply strict optimality. Extend the relative power difference divided by a-1 to a=1; Walsh Hessian >=order h^(2-n), Taylor remainder O_n(h^4||p/u-1||inf^3). Moving endpoint outside this ball remains open. Earlier noisy Gibbs barriers are in history.
