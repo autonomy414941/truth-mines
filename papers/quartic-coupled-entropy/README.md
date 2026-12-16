@@ -1,11 +1,11 @@
-# A 3.749 bound for quartic Boolean phases
+# A 3.746 bound for quartic Boolean phases
 
 **Draft, conditional on the cited component bounds until independently
 reviewed.** For a Boolean polynomial P of algebraic degree at most four
 over the binary field, let f=(-1)^P, I be total influence on the fair cube,
 and H be its Fourier entropy in bits. The proposed bound is
 
-    H(f) <= (3749/1000) I(f) = 3.749 I(f).
+    H(f) <= (1873/500) I(f) = 3.746 I(f).
 
 [Mergen's December 8 quartic attempt, Claims 1–3](https://www.gokhanmergen.com/agentic-information-theory/problems/log-sobolev-hypercube-sharp.html)
 reports 3.795, and the four-coordinate point sign gives a lower bound of
@@ -83,13 +83,20 @@ by Z_T. The Maassen–Uffink inequality therefore gives
 H(E|W_L,W_R,C)+H(Z_T|Z_L,Z_R,C)>=d. Because the two measurements
 commute, ignoring C leaves the same mixed law used for E. Hence
 
-    I(W_L;E | W_R) <= d-H(E|W_L,W_R,C)
-                    <= H(Z_T|Z_L,Z_R,C).
+    I(W_L,W_R;E) <= d-H(E|W_L,W_R,C)
+                 <= H(Z_T|Z_L,Z_R,C).
 
-In the interpolation at lambda=93/400, the total budget is now the
+In particular, in the conditional budget one may subtract
+I(W_R;E), rather than discard it. Independent matched activation rows
+E_i give a sum of disjoint credits:
+I(W_R;E) >= sum_i I(W_R;E_i) >= sum_i I(K_i;E_i), even if probes
+K_i overlap. This follows from independence of the selected linear
+forms, conditional subadditivity, and data processing.
+
+In the interpolation at lambda=237/1000, the total budget is now the
 sum of H(Z_R), the interpolated low-component terms A_U/B_U,
 the original H(Z_J|Z_L,Z_R), and the *extra*
-lambda H(Z_T|Z_L,Z_R,C). For nonexceptional charged high directions
+lambda [H(Z_T|Z_L,Z_R,C)-I(W_R;E)]. For nonexceptional charged high directions
 we pessimistically keep the previous (1+lambda) multiplier; an
 exceptional high direction only pays it if selected in T.
 
@@ -236,7 +243,7 @@ assignment, the interpolated singleton cost is bounded by
 
     (1-lambda) H(V|K) + lambda H(V|K,E).
 
-Write z=681/10000, q*=(1/2+z,3/8-2z,z), and
+Write z=3409/50000, q*=(1/2+z,3/8-2z,z), and
 r*=((3/8-z)/3,2(3/8-z)/3,z). Use Bernoulli references
 w_j/(w_j+q*_j) and w_j/(w_j+r*_j) respectively. Cross-entropy
 makes the bound affine in r and s, with constant
@@ -252,10 +259,10 @@ For any gamma>=0 the affine upper bound is
        + (1/2) max_j(c_j-j gamma) + (3/8) gamma.
 
 The checker supplies a rational gamma close to c_1-c_0 and
-bounds the expression divided by p strictly below 3.748727.
+bounds the expression divided by p strictly below 3.745645.
 For comparison, leaving these two estimates independent at the same
-lambda yields approximately 3.752846 for this singleton instead of
-3.748727. The checker certifies both values to emphasize that the
+lambda yields approximately 3.749869 for this singleton instead of
+3.745645. The checker certifies both values to emphasize that the
 same-table constraint, not a change in rounding, drives the saving.
 No realization or optimality of the reference probabilities is claimed.
 
@@ -286,6 +293,73 @@ influence is below 3.612372 and bounds both the direct and slice
 costs by conditioning. This replaces the earlier separate-endpoint
 row near 3.752641.
 
+## Pooling the costly three-medium singletons
+
+A singleton with three independent medium columns can use any nonzero
+medium column as one member of a probe basis. If one such column has
+influence at most theta=31/125, the cited three-probe reference saves
+(1/4-theta) log2(125/108) bits relative to its c3 row. Assign every
+other such singleton to one of its adjacent medium coordinates j, all
+of which have influence above theta. Their joint Fourier marginal is
+the law of their vector of binary derivatives evaluated at uniform
+outside physical inputs: the phase is affine in any set of singleton
+low coordinates, so partial Walsh transformation on them is
+deterministic on each such physical slice.
+
+For the singletons assigned to one host j, let A_i denote the affine
+pivotal support of i (density 1/8) and B_i=A_i union its j-translate.
+These are codimension-two flats, independent of the assigned singleton
+bits. Their union has density at most 2 I_j <= 1/2: the exponent
+derivative at j depends affinely and nontrivially on at least one
+assigned singleton there, so is balanced on that part of the input.
+There are two cases.
+
+* If the B_i lie in a common affine hyperplane, the vector of
+  singleton inclusion bits is zero outside that half of the cube.
+  Conditional on the half, each marginal has probability 1/4.
+  For m>=16 this bounds their joint entropy by 1+(m/2)h(1/4),
+  which has the certified rate below 3.745113. For m<16 we put
+  them into the residual group below.
+* Otherwise the normal span has dimension at most six. To see this,
+  greedily add flats increasing the span. The first contributes
+  two normals and density 1/4. A flat contributing two new normals
+  adds at least 1/8 fresh union density, by independence. A flat
+  contributing one new normal imposes one previously measurable
+  hyperplane condition. Some family flat has density at least 1/8
+  outside that hyperplane, since there is no common hyperplane.
+  Thus the old union leaves at least 1/8 uncovered inside the
+  hyperplane, and the new independent bit fills exactly half of
+  that uncovered part. This adds at least 1/16, so at most four
+  additional normals fit under density 1/2. In any hyperplane of
+  the resulting quotient the union has density at most 3/8 in the
+  full cube. At most three of the B_i can be distinct flats within
+  that hyperplane: two cannot be disjoint, and two nonparallel
+  hyperplanes of this half-cube already cover density 3/8; exactly
+  three hyperplanes of the half-cube fit inside their union
+  (as seen in the two-bit quotient). Every codimension-two flat
+  has three containing hyperplanes with normals in the span.
+  Counting incidences gives at most 126 distinct B_i.
+
+  For a common B_i bucket, the A_i vector is zero off that
+  density-1/4 flat and is uniform on an affine image inside it.
+  If the image contains zero, the entropy is bounded by that of
+  zero-inflated uniform m bits; its entropy per bit decreases with
+  m by the chain rule and exchangeability. If the image excludes
+  zero, its rank is at most m-1, giving h(1/4)+(m-1)/4. In either
+  case for m>=4 the rate is no larger than the four-bit point
+  ratio. The buckets of size at most three leave at most 378
+  residual singletons at the host.
+
+For the residual group, use the old c3 rate and charge the host once
+at h(theta)/theta per unit. The residual influence divided by the
+host influence is at most 378 p/theta; the resulting weighted rate
+is below 3.745142. Groups are disjoint by assignment, and ordinary
+host charges are used only from H(Z_R), never from the high budget.
+The unconditional group entropies are valid for both conditional
+low budgets. A rank-three singleton has no activation row and hence
+none of these grouped coordinates carries an exceptional pivot
+assignment.
+
 ## Assigning exceptional pivots
 
 Choose the basis of N from original activation equations, keeping each
@@ -307,7 +381,11 @@ has its fair independent-probe law. For V=0 write b_k for
 Pr(K=k,Q=1,V=0), keeping r_k and q_k from the coupled singleton.
 The entire charged high cost and the singleton row are bounded by
 
-    (1-lambda)H(V|K)+lambda H(V|K,E_i)+(1+lambda)H(Q|V,K).
+    (1-lambda)H(V|K)+lambda H(V|K,E_i)+(1+lambda)H(Q|V,K)
+      + lambda H(E_i|K) - lambda.
+
+The final two terms use the disjoint mutual information credit above,
+since E_i is fair for the rank-two singleton.
 
 Here E_i is the singleton activation bit determined by E. It is enough
 for the high element of both entropy charges to use its own low
@@ -330,12 +408,12 @@ its cardinality. Thus the same nine entries are in the convex hull
 of 128 local tables. The certificate uses cross-entropy references
 and an affine majorant on every such point, with the constraints
 sum k*q_k<=3/8 and sum b_k=13/64. It bounds the whole pair cost
-divided by p+17/64 by 3.745448. This is a finite convex certificate,
+divided by p+17/64 by 3.728051. This is a finite convex certificate,
 not a claim that its optimizer is globally realizable.
 
 For any other component, the potential excess of an assigned
 exceptional pivot over its target influence share is at most the
-positive part of (1+lambda)b(17/64) - (3.749)(17/64).
+positive part of (1+lambda)b(17/64) - (3.746)(17/64).
 The certificate budgets that excess up to 3-t times per component.
 For a rank-one three-vertex component with t<3, within each active
 high syndrome the low component activates over the remaining inputs
@@ -349,12 +427,20 @@ paid in the joint row and incur no separate excess.
 
 ## Other component costs and verification
 
+For an active rank-one three-vertex component, the quadratic part is
+fixed. The linear coefficient vector is affine in the outside bits
+on the affine activation event: each pivotal support is an affine
+hyperplane fiber with fixed nonzero normal, whose offset is affine
+on the projection. The Fourier coset modulo the rank-two row space
+therefore either stays fixed or is uniform across the two cosets.
+The old arbitrary mixing parameter can only be 0, 1/2, or 1; the
+certificate takes the maximum of those exact three cases.
+
 The certificate copies the scalar costs of the remaining original
-component rows, including the rank-three medium singleton and the
-other interacting pairs. For larger components the marginal costs dominate
+component rows, including the other interacting pairs. For larger components the marginal costs dominate
 both the direct and slice bounds by partial Parseval and conditioning.
 The charge per unit of influence is at most the maximum over all rows,
-which is strictly below 3749/1000. The largest row is the unpaired rank-two singleton. The normalized
+which is strictly below 1873/500. The largest row is the unpaired rank-two singleton. The normalized
 bound also includes constant signs, for which H=I=0.
 
 Run the standard-library-only exact scalar certificate with
