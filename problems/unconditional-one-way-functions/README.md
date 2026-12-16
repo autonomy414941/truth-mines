@@ -2,7 +2,9 @@ Status: open
 
 # Unconditional existence of one-way functions
 
-**Status:** Open. The objective is average-case inversion hardness on uniform input against every classical probabilistic polynomial-time inverter, at all sufficiently large lengths.
+Status: open
+
+Open. The objective is average-case inversion hardness on uniform input against every classical probabilistic polynomial-time inverter, at all sufficiently large lengths.
 
 ## Verified partial progress
 
@@ -89,6 +91,8 @@ Use r colors with disjoint oracle coordinates within each color. If each public 
 ---
 
 Draft #552 now includes colored overlap with a quantitative cancellation correction and 19,682 finite checks.
+
+---
 
 ---
 
