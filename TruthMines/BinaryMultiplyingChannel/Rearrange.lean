@@ -28,7 +28,7 @@ theorem weight_comp [Fintype I] [Fintype J] (p : I → Prop) (e : J ≃ I) :
     weight (p ∘ e) = weight p :=
   Fintype.card_congr (e.subtypeEquiv (fun _ ↦ Iff.rfl))
 
-private theorem align [Fintype I] [Fintype J]
+theorem Rearrange.align [Fintype I] [Fintype J]
     {p : I → Prop} {q : J → Prop} (hc : Fintype.card I = Fintype.card J)
     (h : weight p = weight q) : ∃ e : I ≃ J, q ∘ e = p := by
   let a := Fintype.equivOfCardEq (show Fintype.card (Subtype p) = Fintype.card (Subtype q) from h)
@@ -55,10 +55,10 @@ namespace Rearrange
 
 variable (F : Ω → Prop) (T : (I → Prop) → Prop) (k : Fin (n + 1))
 
-private def valid (w : {w : Word Ω n // level F w = k}) (e : I ≃ Fin n) : Prop :=
+def valid (w : {w : Word Ω n // level F w = k}) (e : I ≃ Fin n) : Prop :=
   T ((F ∘ w.val) ∘ e)
 
-private theorem balanced [Fintype I] [DecidableEq I] (w v : {w : Word Ω n // level F w = k}) :
+theorem balanced [Fintype I] [DecidableEq I] (w v : {w : Word Ω n // level F w = k}) :
     Fintype.card {e // valid F T k w e} = Fintype.card {e // valid F T k v e} := by
   obtain ⟨p, hp⟩ := align (p := F ∘ w.val) (q := F ∘ v.val) rfl
     (by exact congrArg Fin.val (w.property.trans v.property.symm))
@@ -70,7 +70,7 @@ private theorem balanced [Fintype I] [DecidableEq I] (w v : {w : Word Ω n // le
 variable [Fintype I] (ht : ∀ b, T b → weight b = k.val)
 
 include ht in
-private def rearrange (e : I ≃ Fin n) :
+def rearrange (e : I ≃ Fin n) :
     {w // valid F T k w e} ≃ {w // template F T w} where
   toFun w := ⟨w.val.val ∘ e, w.property⟩
   invFun v := ⟨⟨v.val ∘ e.symm, by
@@ -84,7 +84,7 @@ private def rearrange (e : I ≃ Fin n) :
   right_inv v := by ext i; simp
 
 include ht in
-private theorem same (e : I ≃ Fin n) (x : Ω → X) :
+theorem same (e : I ≃ Fin n) (x : Ω → X) :
     Same (rearrange F T k ht e)
       (branch (fun w ↦ valid F T k w e) (piece (level F) k (block n x)))
       (branch (template F T) (atIndices I x)) := by

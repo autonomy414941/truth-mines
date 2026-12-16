@@ -28,9 +28,9 @@ namespace Cover
 
 variable {E : Ω → J → Prop} (e : ∀ w, K ≃ {j // E w j})
 
-private def flag (z : Ω × K) : J := (e z.1 z.2).val
+def flag (z : Ω × K) : J := (e z.1 z.2).val
 
-private def fibre (j : J) : {z // flag e z = j} ≃ {w // E w j} where
+def fibre (j : J) : {z // flag e z = j} ≃ {w // E w j} where
   toFun z := ⟨z.val.1, Eq.mp (congrArg (E z.val.1) z.property) (e z.val.1 z.val.2).property⟩
   invFun w := ⟨(w.val, (e w.val).symm ⟨j, w.property⟩), by simp [flag]⟩
   left_inv z := by
@@ -39,7 +39,7 @@ private def fibre (j : J) : {z // flag e z = j} ≃ {w // E w j} where
     exact (e z.val.1).symm_apply_eq.mpr (Subtype.ext z.property.symm)
   right_inv _ := rfl
 
-private theorem left (he : ∀ w v, x w = x v → ∀ k, flag e (w, k) = flag e (v, k))
+theorem left (he : ∀ w v, x w = x v → ∀ k, flag e (w, k) = flag e (v, k))
     (j : J) : Same (fibre e j) (piece (flag e) j (mark K x)) (branch (fun w ↦ E w j) x) := by
   rintro ⟨⟨w, k⟩, hw⟩ ⟨⟨v, l⟩, hv⟩
   change (x w, k) = (x v, l) ↔ x w = x v
