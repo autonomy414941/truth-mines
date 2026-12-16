@@ -1,3 +1,5 @@
+Status: open
+
 # Hadwiger–Nelson problem in the plane
 
 **Open.** Decide whether the Euclidean unit-distance graph has chromatic number six or seven.
