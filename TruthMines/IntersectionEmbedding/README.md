@@ -21,11 +21,10 @@ enlargement. Taking $F=\varnothing$ recovers ordinary intersection closure.
 Thus $k=34$ suffices for the stated contradiction. For an arbitrary
 candidate bound $f$, take $k$ greater than all four values $f(0),\ldots,f(3)$.
 
-The result concerns extensions that retain intersection closure, including
-after reorienting coordinates. The question of embedding into an arbitrary
-extremal class remains separate. In particular, this leaves open the weaker
-embedding conclusion in [Hanneke, COLT 2024, Corollary 27](https://proceedings.mlr.press/v247/hanneke24a/hanneke24a.pdf)
-and Open Question 1 of [Chase et al., COLT 2024](https://proceedings.mlr.press/v247/chase24a/chase24a.pdf).
+For arbitrary extremal extensions, see the separate
+[negative answer to Open Question 1 of Chase et al.](../ExtremalEmbedding/README.md).
+It uses a different induction and allows the extension to lose intersection
+closure entirely.
 
 ## How the proof works
 

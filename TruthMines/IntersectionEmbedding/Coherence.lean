@@ -58,11 +58,22 @@ theorem start_free (B : Type) : CrownFree (start B) := by
   · exact ((h 1 0).mpr (by decide)).2.2.2 (a d₀)
   · exact ((h 0 1).mpr (by decide)).2.2.2 (b d₁)
 
+/-- All the specified comparisons on a copy of the input table depend only
+on the three labels. Rows and columns with the same label can still have
+distinct vertices in that copy. -/
+def Stabilizes {U : Type} (A : Table B U) (Z : Table B V) (Q : Finset (Test B)) : Prop :=
+  ∀ c : Paint B V, ∃ (d : Test B → Bool) (r : Finset B → U → V) (x : B → U → V),
+    (∀ s u i v, Z (s, r s u) (i, x i v) ↔ A (s, u) (i, v)) ∧
+    ∀ s i j, (s, i, j) ∈ Q → ∀ u v w,
+      c (s, r s u) (i, x i v) (j, x j w) = d (s, i, j)
+
+variable {U : Type} {A : Table B U}
+
 private theorem more [Finite V] {Z : Table B V} (hz : Respects Z) (hf : CrownFree Z)
-    {Q : Finset (Test B)} (hc : Coherent Z Q) {s : Finset B} {i j : B}
+    {Q : Finset (Test B)} (hc : Stabilizes A Z Q) {s : Finset B} {i j : B}
     (hi : i ∈ s) (hj : j ∈ s) (hn : i ≠ j) [DecidableEq B] :
     ∃ (T : Type) (_ : Finite T) (Y : Table B T), Respects Y ∧ CrownFree Y ∧
-      Coherent Y (insert (s, i, j) Q) := by
+      Stabilizes A Y (insert (s, i, j) Q) := by
   obtain ⟨I, W, hI, hW, b, hb, hm⟩ := exists_clean_boxes V
   obtain ⟨h₁, h₂⟩ := glue_table hz hf hb hi hj
   refine ⟨Room I V W, inferInstance, _, h₁, h₂, ?_⟩
@@ -70,39 +81,37 @@ private theorem more [Finite V] {Z : Table B V} (hz : Respects Z) (hf : CrownFre
   obtain ⟨p, a, ha⟩ := hm fun u v w => c (s, .inl u) (i, .inl v) (j, .inl w)
   let f := move b (rowSlot s) p
   let g := move b (colSlot i j) p
-  obtain ⟨d, hd⟩ := hc fun r x y => c (f r) (g x) (g y)
-  refine ⟨fun q => if q = (s, i, j) then a else d q, fun L hL => ?_⟩
-  obtain ⟨r, x, he, ht⟩ := hd L hL
-  refine ⟨fun t => send b (rowSlot s) p t (r t),
-    fun k => send b (colSlot i j) p k (x k), ?_, ?_⟩
-  · intro t h k
-    exact (glued_iff (off_slot hz b hi hj) p (t, r t) (k, x k)).trans (he t h k)
-  · intro t h k l hq
+  obtain ⟨d, r, x, he, ht⟩ := hc fun r x y => c (f r) (g x) (g y)
+  refine ⟨fun q => if q = (s, i, j) then a else d q,
+    fun t u => send b (rowSlot s) p t (r t u),
+    fun k v => send b (colSlot i j) p k (x k v), ?_, ?_⟩
+  · intro t u k v
+    exact (glued_iff (off_slot hz b hi hj) p (t, r t u) (k, x k v)).trans (he t u k v)
+  · intro t k l hq u v w
     by_cases eq : (t, k, l) = (s, i, j)
     · obtain ⟨rfl, e⟩ := Prod.mk.inj eq
       obtain ⟨rfl, rfl⟩ := Prod.mk.inj e
-      simpa [send, rowSlot, colSlot, hn.symm] using ha (r t) (x k) (x l)
+      simpa [send, rowSlot, colSlot, hn.symm] using ha (r t u) (x k v) (x l w)
     · simp only [ite_eq_right eq]
-      exact ht t h k l ((mem_insert.mp hq).resolve_left eq)
+      exact ht t k l ((mem_insert.mp hq).resolve_left eq) u v w
 
-private theorem stage [Finite B] (Q : Finset (Test B)) (h : ∀ q ∈ Q, Valid q) :
+/-- Stabilize comparisons between pairs of zeros of any finite labeled
+table, preserving the absence of four-crowns. -/
+theorem stabilize [Finite U] (ha : Respects A) (hf : CrownFree A)
+    (Q : Finset (Test B)) (h : ∀ q ∈ Q, Valid q) :
     ∃ (T : Type) (_ : Finite T) (Y : Table B T),
-      Respects Y ∧ CrownFree Y ∧ Coherent Y Q := by
+      Respects Y ∧ CrownFree Y ∧ Stabilizes A Y Q := by
   classical
-  let := Fintype.ofFinite B
   induction Q using Finset.induction_on with
   | empty =>
-    refine ⟨Finset (Finset B), inferInstance, start B, ?_, start_free B, ?_⟩
-    · exact fun _ _ he => he.2.2.2
-    · intro c
-      refine ⟨fun _ => false, fun L hL => ⟨fun _ => L, fun _ => L, ?_, ?_⟩⟩
-      · exact fun _ ht _ => ⟨fun he => he.2.2.2, fun he => ⟨rfl, hL, ht, he⟩⟩
-      · exact fun _ _ _ _ he => (notMem_empty _ he).elim
+    refine ⟨U, inferInstance, A, ha, hf, fun _ =>
+      ⟨fun _ => false, fun _ => id, fun _ => id, fun _ _ _ _ => Iff.rfl, ?_⟩⟩
+    exact fun _ _ _ he => (notMem_empty _ he).elim
   | @insert q Q _ ih =>
     obtain ⟨s, i, j⟩ := q
     obtain ⟨hi, hj, hn⟩ := h (s, i, j) (mem_insert_self ..)
-    obtain ⟨V, hV, Z, hz, hf, hc⟩ := ih fun q hq => h q (mem_insert_of_mem hq)
-    exact more hz hf hc hi hj hn
+    obtain ⟨V, hV, Z, hz, hfree, hc⟩ := ih fun q hq => h q (mem_insert_of_mem hq)
+    exact more hz hfree hc hi hj hn
 
 /-- All two-colorings of row-wise comparisons induce a single template
 coloring that can be read on copies of every nested family. -/
@@ -115,8 +124,16 @@ theorem exists_coherent (B : Type) [Finite B] :
             c (s, r s) (i, x i) (j, x j) = d (s, i, j) := by
   classical
   let := Fintype.ofFinite B
-  obtain ⟨T, hT, Z, _, hf, hc⟩ :=
-    stage (univ.filter (Valid (B := B))) fun _ h => (mem_filter.mp h).2
+  let Q := univ.filter (Valid (B := B))
+  obtain ⟨T, hT, Z, _, hf, hs⟩ :=
+    stabilize (fun _ _ he => he.2.2.2) (start_free B) Q fun _ h => (mem_filter.mp h).2
+  have hc : Coherent Z Q := by
+    intro c
+    obtain ⟨d, r, x, he, ht⟩ := hs c
+    refine ⟨d, fun L hL => ⟨fun s => r s L, fun i => x i L, ?_, ?_⟩⟩
+    · intro s h i
+      exact (he s L i L).trans ⟨fun e => e.2.2.2, fun e => ⟨rfl, hL, h, e⟩⟩
+    exact fun s _ i j h => ht s i j h L L L
   refine ⟨T, hT, Z, hf, fun c => ?_⟩
   obtain ⟨d, hd⟩ := hc c
   refine ⟨d, fun L hL => ?_⟩

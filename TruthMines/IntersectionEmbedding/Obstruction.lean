@@ -22,7 +22,7 @@ open Finset
 variable {X : Type} [DecidableEq X] {D : Finset (Finset X)}
 
 /-- Flipping the labels at a fixed set of coordinates preserves shattering. -/
-private theorem unflip {s F : Finset X} (h : (D.image (symmDiff F)).Shatters s) :
+theorem unflip {s F : Finset X} (h : (D.image (symmDiff F)).Shatters s) :
     D.Shatters s := by
   intro t ht
   obtain ⟨v, hv, he⟩ := h (inter_subset_left (s₁ := s) (s₂ := symmDiff F t))

@@ -74,7 +74,8 @@ private theorem split_card (D : Finset (Finset X)) (i : X) :
   rw [← card_union_add_card_inter]
   exact hc
 
-private theorem fixed_sections (h : D.card = D.shatterer.card) (i : X) :
+/-- Both sections of an extremal class at a fixed coordinate are extremal. -/
+theorem fixed_sections (h : D.card = D.shatterer.card) (i : X) :
     (D.filter (fun t => i ∈ t)).card = (D.filter (fun t => i ∈ t)).shatterer.card ∧
     (D.filter (fun t => i ∉ t)).card = (D.filter (fun t => i ∉ t)).shatterer.card := by
   have h₁ := split_card D i

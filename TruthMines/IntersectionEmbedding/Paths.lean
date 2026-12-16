@@ -29,23 +29,31 @@ def Deletions (D : Finset (Finset X)) (b : Finset X) : Prop :=
 
 variable {D : Finset (Finset X)}
 
-private theorem priorities (h : CanGrow D) (s : Finset X) (hs : s ∈ D) :
-    ∃ w : X → ℕ, ∀ i ∉ s, ∃ t ∈ D, s ⊆ t ∧ i ∉ t ∧ ∀ j ≠ i, w j ≤ w i → j ∈ t := by
+/-- Order the missing coordinates by insertion time. Immediately before
+inserting i, earlier insertions are present and later ones still absent. -/
+theorem CanGrow.insertion_times (h : CanGrow D) (s : Finset X) (hs : s ∈ D) :
+    ∃ w : X → ℕ, ∀ i ∉ s, ∃ t ∈ D, s ⊆ t ∧ i ∉ t ∧ insert i t ∈ D ∧
+      (∀ j ≠ i, w j ≤ w i → j ∈ t) ∧ (∀ j ∉ s, w i ≤ w j → j ∉ t) := by
   by_cases hu : s = univ
   · subst s
     exact ⟨fun _ => 0, fun i hn => (hn (mem_univ i)).elim⟩
   obtain ⟨x, hx, ht⟩ := h s hs hu
-  obtain ⟨v, hv⟩ := priorities h (insert x s) ht
+  obtain ⟨v, hv⟩ := CanGrow.insertion_times h (insert x s) ht
   refine ⟨fun i => if i = x then 0 else v i + 1, fun i hi => ?_⟩
   by_cases he : i = x
   · subst i
-    refine ⟨s, hs, Subset.rfl, hx, fun j hj hj' => ?_⟩
+    refine ⟨s, hs, Subset.rfl, hx, ht, fun j hj hj' => ?_, fun _ hj _ => hj⟩
     simp [hj] at hj'
-  obtain ⟨t, h₁, h₂, h₃, h₄⟩ := hv i (by simp [he, hi])
-  refine ⟨t, h₁, (subset_insert _ _).trans h₂, h₃, fun j hj hj' => ?_⟩
-  by_cases ej : j = x
-  · exact h₂ (mem_insert.mpr (.inl ej))
-  exact h₄ j hj (by simpa [he, ej] using hj')
+  obtain ⟨t, h₁, h₂, h₃, h₄, early, late⟩ := hv i (by simp [he, hi])
+  refine ⟨t, h₁, (subset_insert _ _).trans h₂, h₃, h₄, ?_, ?_⟩
+  · intro j hj hj'
+    by_cases ej : j = x
+    · exact h₂ (mem_insert.mpr (.inl ej))
+    exact early j hj (by simpa [he, ej] using hj')
+  · intro j hj hj'
+    by_cases ej : j = x
+    · simp [he, ej] at hj'
+    exact late j (by simp [ej, hj]) (by simpa [he, ej] using hj')
 termination_by Fintype.card X - s.card
 decreasing_by
   have hc := card_lt_card (ssubset_univ_iff.mpr hu)
@@ -110,13 +118,13 @@ theorem exists_stars (k : ℕ) :
     exact row_mem_meets _
   intro E hsub h
   choose w hp using fun r : A =>
-    priorities h (row M (.inl r)) (hsub (row_mem_meets _))
+    h.insertion_times (row M (.inl r)) (hsub (row_mem_meets _))
   obtain ⟨e, he⟩ := hw w
   refine ⟨univ.map e, by simp, ?_⟩
   intro x hx
   obtain ⟨i, _, rfl⟩ := mem_map.mp hx
   obtain ⟨r, hr, hm⟩ := he i
-  obtain ⟨t, ht, hs, hn, hall⟩ := hp r (e i) fun h' => hr (mem_row.mp h')
+  obtain ⟨t, ht, hs, hn, _, hall, _⟩ := hp r (e i) fun h' => hr (mem_row.mp h')
   refine ⟨t, ht, hn, fun y hy hy' => ?_⟩
   obtain ⟨j, _, rfl⟩ := mem_map.mp hy
   by_cases h₁ : Z r (e j)
