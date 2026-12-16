@@ -44,7 +44,7 @@ private def countEquiv (k : Count h) :
     ext
     simp
 
-private theorem count_ways (k : Count h) (r : ℝ) :
+theorem count_ways (k : Count h) (r : ℝ) :
     ∑ b : Word h, (if count b = k then r else 0) = ways k * r := by
   rw [← sum_filter, sum_const, nsmul_eq_mul, ← Fintype.card_subtype,
     Fintype.card_congr (countEquiv k), Fintype.card_finset_len, Fintype.card_fin]
