@@ -24,4 +24,38 @@ This is nonnegative by the majority estimate; all other probabilities are nonneg
 
 For completeness, set \(f(x,y)=a_{\{x,y\}}\), using \(f(x,x)=1/k\). The \(k\times k\) matrix with entries \(\Pr(C_x=i,C_y=j)\) has diagonal \(f(x,y)\), off-diagonal entries \((1-k f(x,y))/(k(k-1))\), and eigenkernels \(1/k\) on the all-ones color direction and \(k(f(x,y)-1/k^2)/(k-1)\) on every color contrast direction. The latter kernel is a positive multiple of the covariance of \(1_I(x)\) and \(1_I(y)\), so each block is positive semidefinite across arbitrary finite point sets. Including the constant moment \(1\) also preserves positive semidefiniteness: subtracting the outer product of the label means removes the all-ones block and leaves only the covariance blocks.
 
-No four-point mixed moment consistency, higher-degree PSD, or compatible global law is proved.
+No four-point mixed moment consistency or compatible global law is supplied.
+
+## Non-extension to higher positive-semidefinite moments
+
+The particular family above fails already at moment degree \(4\) for \(k=5\) and at moment degree \(6\) for \(k=6\). More precisely, it has no extension to a normalized degree-\(2r\) pseudoexpectation, where \((k,r)=(5,2)\) or \((6,3)\), for one-hot label indicators \(X_{x,i}\). By this we mean a linear functional \(\mathcal E\) with \(\mathcal E[1]=1\), positive on squares of degree at most \(r\) before squaring, respecting \(X_{x,i}^2=X_{x,i}\) and \(\sum_iX_{x,i}=1\) when multiplied by any polynomial fitting the degree bound. No unit-distance constraints or prescribed moments of order higher than three are needed for this non-extension. The algebra is related to the classical nonintegral Boolean knapsack obstruction (see [Lee–Prakash–de Wolf–Yuen, Theorem 4.3](https://arxiv.org/abs/1601.02311)); the geometric feature here is that the prescribed three-point moments force binary large-scale densities in the positive-semidefinite limit.
+
+Take any finite collection \(F\) of sample points and set \(D_i=|F|^{-1}\sum_{x\in F}X_{x,i}\), \(Y_i=1-D_i/d\), \(R_i=Y_i^2-Y_i\), \(s=k-1/d\), and \(M=\max(1,1/d-1)\). Set \(\delta=\max_i\mathcal E[D_i(D_i-d)^2]\), a quantity determined by the moments through three points. The seminorm \(\|p\|_{\mathcal E}=\mathcal E[p^2]^{1/2}\) obeys Cauchy–Schwarz. For \(\deg q\le r-1\), Boolean reduction gives \(\|X_{x,i}q\|_{\mathcal E}^2=\mathcal E[X_{x,i}q^2]\ge0\) and the same identity and inequality for \(1-X_{x,i}\). Jensen's inequality in the seminorm gives
+\[
+ \|D_i q\|_{\mathcal E}^2\le\mathcal E[D_iq^2],
+ \qquad \|Y_iq\|_{\mathcal E}\le M\|q\|_{\mathcal E}.
+\]
+For the second bound average the operators \(1-X_{x,i}/d\); its square, modulo the Boolean identity, takes the values \(1\) and \((1-1/d)^2\), both at most \(M^2\), with nonnegative expectations after multiplying by \(q^2\). Taking \(q=D_i-d\) in the first bound yields \(\|R_i\|_{\mathcal E}\le\sqrt\delta/d^2\).
+
+For distinct \(i_1,\ldots,i_r\) put \(P=\prod_jY_{i_j}\). Expand \(P^2-P\) by replacing one square by a first power at a time. The terms have one factor \(R_i\) and products of \(Y\)'s of degrees running from \(r-1\) to \(2r-2\). To bound their expectations, put up to \(r-2\) of the latter factors with \(R_i\) so both sides of the Cauchy–Schwarz inequality have degree at most \(r\). The multiplication estimate therefore gives
+\[
+ \mathcal E[P]\ge-\frac{\sqrt\delta}{d^2}\sum_{j=r-1}^{2r-2}M^j.
+\]
+Indeed \(\mathcal E[P^2]\ge0\). This argument does not multiply a degree-\(r\) seminorm vector by another variable.
+
+The equation \(\sum_iY_i=s\) holds at the permitted degrees. Write \(U_j=\sum Y_{i_1}\cdots Y_{i_j}\), summed over ordered distinct indices. The identities
+\[
+ U_2=s(s-1)-\sum_i R_i,\qquad
+ U_3=s(s-1)(s-2)+(2-3s)\sum_i R_i+2\sum_i Y_iR_i
+\]
+hold after substitution of \(s\) under the pseudoexpectation. The second uses \(\sum_iY_i^3=\sum_i(Y_i+R_i+Y_iR_i)\). For \(k=5\), \(0<s<1\); for \(k=6\), \(1<s<2\). In either case \(s^{\underline r}=s(s-1)\cdots(s-r+1)<0\). Combining the bounds on \(U_r\) and the error terms proves
+\[
+ \delta\ \ge\ \left(\frac{d^2\,|s^{\underline r}|}{C_k}\right)^2,\qquad
+ \begin{cases}
+ C_5=5+5\cdot4(M+M^2),\\
+ C_6=6(|2-3s|+2M)+6\cdot5\cdot4(M^2+M^3+M^4).
+ \end{cases}
+\]
+These are strictly positive thresholds, about \(1.65\cdot10^{-9}\) and \(7.76\cdot10^{-13}\), respectively.
+
+In contrast, for the three-point laws above the same \(\mathcal E[D_i(D_i-d)^2]\) is exactly the actual expectation for the average of \(1_I\) at the sampled points, by expansion to order three and Boolean reduction of repeats. It is the same for every \(i\). Choose \(n\) independent uniform sample points in a square of side \(L\). Conditional on the active disk pattern, their empirical density has variance at most \(1/(4n)\), and its conditional mean differs from \(d\) by \(O(1/L)\) uniformly in orientations and translations: only lattice period cells meeting the square boundary contribute to this discrepancy. On the empty event the expression is zero. Since the empirical density is between zero and one, the sample-averaged value of the expression is \(O(L^{-2}+n^{-1})\). Some finite sample set has value at most this average. This contradicts the displayed strictly positive threshold for all sufficiently large \(L,n\). Thus even some finite restriction of the prescribed three-point data rules out the claimed positive-semidefinite extension. The conclusion is about this particular family and does not preclude other feasible moment assignments at either degree, or address extension to just four-point probability marginals without the global positivity constraints.
