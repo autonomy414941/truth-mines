@@ -26,7 +26,7 @@ def sent (p m : ℝ) := binEntropy p / 2 + p/4 * ahead m
 
 def received (p m : ℝ) := (1-p)*log 2 + p/4 * back m
 
-private theorem scale_entropy {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
+theorem scale_entropy {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     ent a b / (2*(a+b)) = binEntropy (a/(a+b)) / 2 := by
   have hc := add_pos ha hb
   have hh : 1 - a/(a+b) = b/(a+b) := by field_simp; ring
@@ -34,7 +34,7 @@ private theorem scale_entropy {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
   field_simp
   ring
 
-private theorem realize {X Y : Type} [Fintype X] [Fintype Y] [Nonempty X] [Nonempty Y]
+theorem realize {X Y : Type} [Fintype X] [Fintype Y] [Nonempty X] [Nonempty Y]
     {t r s : ℝ} (ht : 0 < t) (hr : 0 < r) (hs : 0 < s)
     (h : ∀ P : Point, Gain P (Prod.fst : X × Y → X) Prod.snd t r s) : Rates r s t := by
   let P : Point := ⟨r/t, s/t, div_pos hr ht, div_pos hs ht⟩
@@ -97,7 +97,7 @@ private theorem rational_rates {a b m : ℕ} (ha : 0 < a) (hb : 0 < b) (hm : 0 <
     linarith
   simpa only [mass,Fintype.card_fin] using alphabets (Fin a) (Fin b) (Fin m) ht
 
-private theorem inside {x y : ℝ} (hx : 0 ≤ x) (hxy : x < y) (hy : y ≤ 1) :
+theorem inside {x y : ℝ} (hx : 0 ≤ x) (hxy : x < y) (hy : y ≤ 1) :
     ∃ a b : ℕ, 0 < a ∧ 0 < b ∧ x < a/((a:ℝ)+b) ∧ a/((a:ℝ)+b) < y := by
   obtain ⟨n,hn⟩ := exists_nat_gt (1/(y-x))
   have hd : 0 < y-x := sub_pos.mpr hxy

@@ -35,7 +35,7 @@ theorem sum_parts (s : Finset A) (u : A → Bool) (f : A → ℝ) :
     (∑ a ∈ s, f a) = ∑ d : Bool, ∑ a ∈ part s u d, f a :=
   (sum_fiberwise s u f).symm
 
-private theorem sum_bits (s : Finset A) (u : A → Bool) (f : Bool → ℝ) :
+theorem sum_bits (s : Finset A) (u : A → Bool) (f : Bool → ℝ) :
     (∑ a ∈ s, f (u a)) = s.card * ((1 - freq s u) * f false + freq s u * f true) := by
   rcases s.eq_empty_or_nonempty with h | h
   · simp [h]

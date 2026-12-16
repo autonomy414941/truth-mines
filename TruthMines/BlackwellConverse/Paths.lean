@@ -45,8 +45,12 @@ private theorem Fits.restrict {s t : Finset A} {g : A → A} {z : A → ℝ}
   unfold kept
   split <;> positivity
 
+def Loss.Kraft (p : Loss) : Prop := exp (-p.zero) + exp (-p.one) ≤ 1
+
+def Forecast.Kraft (p : Forecast) : Prop := p.own.Kraft ∧ p.recv.Kraft
+
 private theorem Fits.splitInput {s : Finset A} {u : A → Bool} {p : Loss}
-    (hp : p.Valid) (guess : Bool → A → A) (z : Bool → A → ℝ) (cost : A → ℝ)
+    (hp : p.Kraft) (guess : Bool → A → A) (z : Bool → A → ℝ) (cost : A → ℝ)
     (hc : ∀ a ∈ s, cost a = p.atBit (u a))
     (h : ∀ d, Fits (part s u d) (guess d) (z d)) :
     Fits s (fun a ↦ guess (u a) a) (fun a ↦ cost a + z (u a) a) := by
@@ -67,7 +71,7 @@ private theorem Fits.splitInput {s : Finset A} {u : A → Bool} {p : Loss}
       _ ≤ _ := mul_le_of_le_one_right (exp_pos _).le (h d)
   apply (sum_le_sum (fun d _ ↦ hb d)).trans
   rw [Fintype.sum_bool, add_comm]
-  exact hp.kraft
+  exact hp
 
 structure Ledger (A B : Type) where
   own : A → B → ℝ
@@ -100,8 +104,8 @@ theorem describes_stop (i : A → I) (g : B → A) :
     Describes i (fun _ b ↦ g b) (blank A B) (blank B A) :=
   ⟨fun b _ ↦ Fits.stop _ (g b), fun b ↦ Fits.stop _ (g b)⟩
 
-theorem describes_step {i : A → I} {j : B → J} {P : I → Forecast} {Q : J → Forecast}
-    (hp : ∀ h, (P h).Valid) (hq : ∀ k, (Q k).Valid)
+theorem describes_step_kraft {i : A → I} {j : B → J} {P : I → Forecast} {Q : J → Forecast}
+    (hp : ∀ h, (P h).Kraft) (hq : ∀ k, (Q k).Kraft)
     (u : A → Bool) (v : B → Bool) (g : Bool → A → B → A)
     (S : Bool → Ledger A B) (T : Bool → Ledger B A)
     (h : ∀ d, Describes (extend i u) (g d) (S d) (T d)) :
@@ -124,5 +128,16 @@ theorem describes_step {i : A → I} {j : B → J} {P : I → Forecast} {Q : J �
       apply Fits.splitInput (u := u) (hq (j b)).2 (fun d a ↦ g d a b) (fun d ↦ (T d).recv b)
         (fun a ↦ (Q (j b)).recv.atBit (u a)) (fun _ _ ↦ rfl)
       exact fun d ↦ ((h d).2 b).restrict (subset_univ _)
+
+theorem describes_step {i : A → I} {j : B → J} {P : I → Forecast} {Q : J → Forecast}
+    (hp : ∀ h, (P h).Valid) (hq : ∀ k, (Q k).Valid)
+    (u : A → Bool) (v : B → Bool) (g : Bool → A → B → A)
+    (S : Bool → Ledger A B) (T : Bool → Ledger B A)
+    (h : ∀ d, Describes (extend i u) (g d) (S d) (T d)) :
+    Describes i (fun a b ↦ g (u a && v b) a b)
+      (advance u v (P ∘ i) S) (advance v u (Q ∘ j) T) :=
+  describes_step_kraft (P := P) (Q := Q)
+    (fun h ↦ ⟨(hp h).1.kraft,(hp h).2.kraft⟩) (fun k ↦ ⟨(hq k).1.kraft,(hq k).2.kraft⟩)
+    u v g S T h
 
 end TruthMines.BMC.Converse
