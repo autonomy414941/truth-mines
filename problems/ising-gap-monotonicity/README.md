@@ -49,3 +49,42 @@ slow odd eigenfunction and P_i the update projections, the derivative
 is the mean of σ_u σ_v times G=Σ(f−P_i f)²−γ f². On small examples
 G need not be submodular and f² need not be supermodular. Seek an
 averaged inequality or a sign comparison under frustrated bonds.
+
+## Uniform high-temperature route
+
+**Argument to check.** Seek one explicit condition, e.g.
+Δ max_i Σ_j J_ij ≤ 1/100 for background maximum degree Δ, with
+no size, minimum bond, connectivity or eigenvector assumptions,
+and the tested edge allowed all strengths. This would give a
+uniform high-temperature regime even on arbitrarily irregular
+cyclic graphs. Soga's ray argument needs a profile-dependent
+threshold, including inverse powers of Perron coordinates.
+
+Let f be the increasing odd gap eigenfunction at deletion,
+b_i=E[f σ_i], w_i=b_i+ε. For increasing g, E[fg]≥0 by the
+Dirichlet identity. Thus Jw≤2ρw for ρ the largest row sum,
+using m_i=tanh(Σ J_ij σ_j) and comparison of its discrete
+derivatives with J_ij. In particular with R_ij the larger
+of w_i/w_j and w_j/w_i, the row sums of J_ij R_ij are small
+uniformly in ε.
+
+On spin products χ_S construct a positive weight B(S) with
+B({i})=w_i and B(S△{i}△{j})≤R_ij B(S). Integrate parity of
+the labels above each threshold on a log-weight scale. For any
+weight with this pair-toggle bound, Fourier l1 multiplication
+by σ_i m_i has small norm via the product formula for the local
+Boltzmann factors. Multiplication by D_j m_i has norm ≤2J_ij
+using the tanh difference identity. The eigenfunction equation
+for E[f χ_S] and the first multiplier bound imply |E[f χ_S]|≤B(S)
+by a maximum principle on |S|≥2.
+
+Apply D_i to the eigenfunction equation and compare the Fourier
+mass of D_i f off the constant mode with its full mass, in both
+the flat weight and B(S△{j})/w_j. The first multiplier absorbs
+terms with two derivatives on f and the second controls transfer
+between sites. This should give K_i=E[f σ_j (1−m_i²)D_i f]
+within a small multiple of w_i w_j of γ b_i b_j. Let ε decrease
+to zero. These K_i are the negatives of the endpoint contributions
+to the derivative at deletion. Extend to arbitrary strengths by
+the odd-sector variational interpolation. No general-temperature
+proof yet.
