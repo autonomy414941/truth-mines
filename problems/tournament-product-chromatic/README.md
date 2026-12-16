@@ -57,3 +57,8 @@ ratio c=q/p the two matching costs in the score approach 3+c and
 [Ready PR #640](https://github.com/tomato414941/truth-mines/pull/640),
 branch `tournament-product-chromatic`. Theorem `tournament_bound`.
 All six files passed the build, compiled audit and static checks.
+
+
+## Lower-bound investigation
+
+**Argument.** View one color as a bipartite graph on rows and columns. If two rows share a column, every represented row distinguishing them must use that column exclusively. If a third row shares the column and the three form a cyclic triangle then all three rows must use that column exclusively. The same holds with the coordinates reversed. Consecutive rows that share a column and both have another neighbor occur in a fixed order. The intended approach is to exploit these interval constraints across colors when most color classes are nearly spanning forests. The switched constructions suggest a connection with cyclic order and longest common subsequences.
