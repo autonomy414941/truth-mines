@@ -21,3 +21,13 @@ Examine the freedom to tilt a joint distribution on the two families while keepi
 ## Branch / PR
 
 No submission yet.
+
+## Candidate improvement
+
+Let C be a random subset of the vacant coordinates, thinning each with probability s=13/20. Weight (A,B,C) proportionally to u_A v_B λ^|C| for λ=s/(1−s), with A,B disjoint from C. Matrix scaling of (1+λ)^|vacant| gives uniform A and B marginals. Given C they are independent. Let a,b be the conditional probabilities that a coordinate is absent from A,B respectively. Write R=log |𝒜||ℬ| and K=H(A|C)+H(B|C).
+
+1. Recoverability gives R+V ≤ H(A∖B)+H(B∖A), where V is the sum of the two conditional projection entropies H(B restricted to A | A,C) and its swap. For K−V, introduce a fresh A' given C. Since B∖A' recovers B, an encoder of B that has already sent B restricted to A needs only send the coordinates outside A and A'. Thus K−V ≤ ∑ E[a² h(b)+b² h(a)] by subadditivity. Likewise K ≤ ∑ E[a h(b)+b h(a)].
+2. R=2H(C)+K−H(C|A)−H(C|B). The conditional entropies subtracted here are bounded below by the sum of the single-coordinate entropies conditioned on all other coordinates and the indicated set. On i outside C this costs a φ(λ b)+b φ(λ a) in expectation, where φ(z)=(1+z)log(1+z)−z log z, using the odds of adding i to C.
+3. R ≤ H(C)+K+E|C| log λ−log(1+λ) ∑ Pr(i∉A)Pr(i∉B) by comparing the scaled law to independent uniform A,B.
+
+Mix the difference bound, the identity and the independent comparison with weights .212,.488,.300. Use entropy tangents at .195 for differences and .307 for C, and linearize the product at 2/3 using the difference entropy curvature to absorb asymmetry. A numerical scan puts the maximum of the resulting two-variable function near log(2.20853). Target an exact bound of 2.21ⁿ. No numerical optimization is needed for the eventual verification.
