@@ -102,3 +102,19 @@ available. This allows level-two weight of order L^(−2), requiring
 normalization by L^(3/2) times the improved level-two bound. Tune
 the exponential test for the large rows to cost sqrt(log(d+1)).
 These calculations are by argument until the complete proof checks.
+
+## Stronger prior art found in the pre-submission search
+
+Lean now checks the d²(1+log d)² proof for all complex inputs in
+the working branch. Do not submit this bound. A broader search found
+[Ivanisvili, 18 November draft](https://paatai.github.io/ai-proofs/bohnenblust-hille-degree-three-halves/bohnenblust-hille-degree-three-halves.pdf),
+which claims O(d^(3/2)) by tracking a band of levels under successive
+random restrictions. I read its argument. It also uses an imaginary
+product test and orientation at level two, with a different absorption
+estimate giving linear growth. No flaw identified. Even the
+[6 November draft](https://paatai.github.io/ai-proofs/boolean-bohnenblust-hille/boolean-bohnenblust-hille.pdf)
+claims a stronger logarithmic factor at exponent 2.
+
+New benchmark is exponent 3/2. Investigate sparse random restrictions,
+the influence barrier in the November draft and further information
+in the projected coefficients. Only pursue an unrestricted advance.
