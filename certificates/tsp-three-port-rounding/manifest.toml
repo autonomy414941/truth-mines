@@ -133,3 +133,27 @@ kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_braided_all_ports.py"]
 timeout_seconds = 60
 expect_stdout_contains = ["PASS 26 internal-third-port seeds", "PASS exact tail tables close", "PASS 16 near-leaf seeds"]
+
+[[claims.inputs]]
+path = "eleven-real-all-laws.json"
+sha256 = "24c3a2bad7465ae79d0582f1aea216d7c4880593bf77f550d89c9bc6f562f18a"
+
+[[claims.checks]]
+name = "eleven-unit-core-complete"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/count_unit_core_expansions.py", "{build_dir}/nine_poly_full"]
+timeout_seconds = 90
+expect_stdout_contains = ["PASS 1250 unit-containing eleven-slot extreme orbits"]
+
+[[claims.checks]]
+name = "eleven-nonhalf-sampled"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_eleven_real_samples.py"]
+timeout_seconds = 120
+expect_stdout_contains = ["PASS 235 non-half-integral eleven-slot extreme orbits"]
+
+[[claims.checks]]
+name = "reject-empty-eleven-slot-law"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_eleven_real_samples.py", "--test-empty"]
+timeout_seconds = 30

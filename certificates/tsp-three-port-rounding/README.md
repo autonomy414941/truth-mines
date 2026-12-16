@@ -12,7 +12,8 @@ internal edges and outer links may be independently subdivided into
 unit paths. Different block sizes may be mixed.
 
 **Result.** For every choice of real local weights satisfying the displayed
-conditions (half-integral weights for the eleven-, thirteen- and fifteen-slot blocks), there is a distribution of connected spanning Eulerian
+conditions (half-integral weights for the eleven-, thirteen- and fifteen-slot
+blocks, and the additional certified real eleven-slot cases below), there is a distribution of connected spanning Eulerian
 multigraphs with mean edge loads at most four thirds of the displayed
 subtour point, coordinate by coordinate. For a metric with an optimal
 subtour point of this form, shortcutting gives the four-thirds gap bound.
@@ -93,6 +94,12 @@ the others. It also gives the exact matroid-union test for coupling
 three fixed odd-edge states. [Thirteen- and fifteen-slot rounding](larger-half-proof.md)
 adds all half-integral blocks at those sizes. The mathematical reductions are written
 out, not Lean-formalized.
+
+[The real eleven-slot partial classification](eleven-real-progress.md)
+covers the complete region having a residual unit edge. Its integer
+orbit count is 1,250 extreme orbits. It also supplies 235 distinct
+non-half-integral unit-free extreme orbits, with strict-metric
+exposure on a cubic quotient. That latter search is not exhaustive.
 
 ## Comparison and review question
 

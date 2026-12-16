@@ -1,0 +1,117 @@
+# The real eleven-slot region with residual unit edges, and unit-free extremes
+
+All terminology is as in the README. A residual unit edge is an edge
+carrying weight one in y, in addition to the prescribed matching.
+This note gives a complete classification of the extreme points with
+at least one such edge, and direct certificates for 235 distinct
+non-half-integral unit-free extreme orbits. The latter enumeration is
+not complete.
+
+## Canonical unit-chain faces
+
+In any locally feasible point, consider the union of the prescribed
+matching and all residual unit edges. Every internal slot is incident
+to one prescribed edge and at most one residual unit, and every port
+to at most one residual unit. Its nontrivial components are therefore
+alternating chains and cycles. A cycle component would have no port
+and zero outgoing capacity; a chain with two port endpoints likewise
+has zero outgoing capacity but separates those ports from the third.
+Neither is feasible.
+
+An internal-to-internal chain starts and ends with prescribed edges,
+and an internal-to-port chain ends with a residual unit at the port.
+Replace the first kind of chain by a single prescribed unit edge on
+its two survivor slots, and replace the second kind by the relocated
+port at its surviving internal endpoint. An untouched port remains
+a port. The only residual coordinates not already fixed as zero or
+one are between survivors. There is no positive residual edge between
+the two survivors of a collapsed prescribed chain: the cut on all
+vertices of the chain has no ports and its capacity is exactly
+2 minus twice that residual entry. This also permits the collapse of
+all chains simultaneously without introducing parallel prescribed and
+residual edges.
+
+For a fixed saturated residual pattern, this is an affine
+correspondence of its face with the smaller region. Cuts of the
+smaller block lift by aligning deleted chain cities with their two
+survivor sides (a split chain crosses one unit edge); port separation
+is unchanged. Conversely, unit subdivision preserves the local
+threshold: cuts separating old vertices pick up at least the old
+capacity, and cuts separating only new cities cross at least two
+unit segments. Port relocation in reverse adds a unit stub and
+moves its port to the end. A cut whose port category changes crosses
+that stub and can increase its threshold by at most one. If all old
+cities are on one side, one cut segment suffices when the new port
+is separated, and otherwise a nontrivial cut of the stub crosses
+at least two segments. Thus expansions are feasible and invert the
+collapse. A face fixing unit coordinates is indeed a face because
+residual degrees one and nonnegativity bound every residual
+coordinate above by one. Vertices correspond under its affine
+bijection and are vertices of the entire larger region.
+
+In particular an eleven-slot point with a residual unit is covered
+by the complete smaller real theorems, using prescribed-unit
+subdivision and the port stubs of the existing reduction. Its
+canonical unit-free core has 3, 5, 7 or 9 slots. The triangle uses the two-edge path through the designated even
+port. For the unit-free five-slot base take half-cycle U,a,V,b,c
+and prescribed UV. The rows for even a,b,c in the half-edge order
+(Ua,aV,Vb,bc,cU), then UV, are 111010, 101101, 010111.
+They meet half caps two and the robust UV cap four with its absent
+even copy charged as two. The verifier checks this table directly.
+
+## Exact count
+
+For a given canonical unit-free core with p prescribed pairs, the
+unit-chain expansions are specified by a weak composition of the
+number of added pairs among p+3 sites (its prescribed edges and
+its ports). Expansion length is odd on an edge and even on a port
+stub. The canonical collapse implies two expansions are isomorphic
+exactly when a core automorphism carries their compositions to
+one another. The expansion stabilizer is precisely the composition
+stabilizer: an automorphism fixing the core pointwise fixes each
+chain, while an allowed reversal of a prescribed edge lifts uniquely
+by reversing its chain. The full slot symmetry group at eleven slots
+has size 3!*4!*2^4=2304. Dividing by stabilizer gives labeled counts.
+
+The verifier performs this orbit count for exact smaller unit-free
+cores and independently recovers the known direct seven- and nine-slot
+unit-containing orbit and labeled counts. For eleven slots it gives:
+
+| Denominator | Orbits with a residual unit | Labeled vertices |
+| --- | ---: | ---: |
+| 2 | 300 | 616,320 |
+| 4 | 800 | 1,814,400 |
+| 6 | 144 | 331,776 |
+| 8 | 6 | 13,824 |
+| **Total** | **1,250** | **2,776,320** |
+
+This does not count the remaining unit-free region.
+
+## Sampled irreducible fractional points
+
+The pinned finite data independently verifies 235 unit-free,
+non-half-integral eleven-slot extreme orbits (162 of denominator 4,
+66 of denominator 6, and 7 of denominator 8). They were discovered
+by optimizing sampled objective directions, both unrestricted and on
+randomly selected tight cut or zero-coordinate faces, and solving a
+finite integer local-state assignment. It is not an exhaustive
+search. The standard-library checker verifies all cuts up to
+complement, full support rank, distinct orbits, positive state
+masses, connectivity, parity and edgewise budgets. Among these
+235 examples, 230 have no prescribed pair whose two half-degree-two
+endpoints share a half neighbor; in particular single-slot insertion
+cannot be reversed at such a pair.
+
+These are genuine strict-metric examples if glued over K4. Each
+local rank certificate uses only residual degrees and tight cuts
+of unions of prescribed pairs. Those cuts are also global subtour
+cuts (they contain no port). Fix zero and unit coordinates by giving
+cost +1 to zero edges and -1 to unit edges, and add +1 to all
+crossing coordinates of each such tight global cut. Each term is
+minimized simultaneously by the constructed point. Any other
+minimum would have the same zeros and units and all these cuts tight,
+so the local rank certificates force equality. Finally add the same
+sufficiently large integer to every off-diagonal edge to obtain strict
+positive triangle inequalities without changing the optimum. This
+shows that the sampled real extensions are not merely
+non-optimal fractional decompositions.
