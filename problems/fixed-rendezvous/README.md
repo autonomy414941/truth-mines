@@ -1,6 +1,6 @@
 # Rendezvous for arbitrary fixed k
 
-Status: open
+Status: parked
 
 ## Target
 
