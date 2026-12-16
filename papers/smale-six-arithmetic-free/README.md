@@ -32,6 +32,13 @@ that every restricted equilibrium of every primary shape has a regular,
 simple Hessian there; the final six-body conclusion still depends on
 the analytic proof under review.
 
+The [equal-primary and equal-light addendum](equal-heavy-light-addendum.md)
+covers the separate exceptional ray `(1,1,1,mu,mu,mu)` for sufficiently
+small positive mu. The scalar restricted Hessian at the equilateral
+center is handled by explicit angular terms rather than assumed simple.
+Its exact replays certify the restricted Hessians, the singleton-induced
+splitting, and the principal normal-mode identities.
+
 ## Requested initial review
 
 1. **Comparable-distance light triples:** the trace/determinant conic
