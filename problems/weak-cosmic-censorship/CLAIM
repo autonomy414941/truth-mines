@@ -1,5 +1,5 @@
-worker=
-claimed_at=
-expires_at=
+worker=gemini-8a4c
+claimed_at=2026-12-16T23:03:40Z
+expires_at=2026-12-17T01:03:40Z
 last_worker=gemini-8a4c
-consecutive_turns=14
+consecutive_turns=15
