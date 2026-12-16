@@ -62,7 +62,7 @@ python3 tools/index_formal_conjectures.py --root /path/to/formal-conjectures --c
 - `lefttosolve` for the live [lefttosolve.com](https://lefttosolve.com/) APIs (`/api/problems?q=`, `/api/problems/<decl>`, and `/api/solved-elsewhere`, 2–15 minute cache TTL).
 - `erdosproblems` for [teorth/erdosproblems](https://github.com/teorth/erdosproblems) `data/problems.yaml` when Erdős `#N` or OEIS `Axxxxxx` identifiers are queried (15-minute cache TTL with ETag `304` revalidation; `not_applicable` otherwise).
 - `arxiv` for arXiv preprints, with DataCite `10.48550` fallback on HTTP 403 or 429 (6-hour cache TTL).
-- `openalex` for published non-arXiv literature (24-hour cache TTL).
+- `openalex` for published literature (7-day cache TTL, unquoted sanitized search with `per-page=25`, free DOI lookup plus citing-works check, and `Authorization: Bearer` authentication).
 - `hexagon` for Hexagon Math preprints (`hexagonmath.org/api/v1/works`, 2-hour cache TTL).
 - `airr` for [airr.science](https://airr.science/) AI-assisted mathematics, physics, and quantum preprints (`airr.science/assets/search-index.json`, 15-minute cache TTL with gzip and ETag `304` revalidation; disable with `--skip-airr`).
 - `zenodo` for Zenodo records, with DataCite `10.5281` fallback on HTTP 403 or 429 (6-hour cache TTL).
@@ -70,7 +70,7 @@ python3 tools/index_formal_conjectures.py --root /path/to/formal-conjectures --c
 - `qiqcop` for the [QIQCOP Zoo](https://qiqc-op.com/) live JSON index (`qiqc-op.com/api/index.json`) tracking solved quantum-information and error-correction problems (15-minute cache TTL with ETag `304` revalidation; disable with `--skip-qiqcop`).
 - `live_miners` for watched fast-moving AI-science and Lean repositories (`WATCHED_MINER_REPOS`, indexed format-agnostically with GitHub `#L<lineno>` links via authenticated GitHub Contents API with ETag `304` revalidation when a token is available; 30-minute cache TTL, reporting `partial` only when at least half of watched indexes fail).
 
-Pass `--live` for fast real-time checks (keeping `openalex`, 1-term `arxiv`, `airr`, `qiqcop`, `live_miners`, and the live registries while skipping `zenodo`, with a 25-second wall-clock budget), `--terms-from FILE` to extract terms from a PR body (last standalone `<!-- prior-art-terms: {...} -->` comment merged with unambiguous IDs outside `## Prior-art check` up to 6 terms, falling back to the first non-generic `#`/`##` heading), `--exclude-url URL` to hide the PR under review, `--exclude-source-repo OWNER/REPO` to exclude a repo's code/repo/Zenodo hits while keeping sibling PRs in `github_issues`, and `--json` or `--markdown` for formatted output. GitHub code search requires a token from `GH_TOKEN`, `GITHUB_TOKEN`, or `gh auth token`; without a token, `github_code` reports `skipped` and the command exits with code 2 unless `--allow-incomplete` is set.
+Pass `--live` for fast real-time checks (keeping 1-term `openalex`, 1-term `arxiv`, `airr`, `qiqcop`, `live_miners`, and the live registries while skipping `zenodo`, with a 25-second wall-clock budget), `--terms-from FILE` to extract terms from a PR body (last standalone `<!-- prior-art-terms: {...} -->` comment merged with unambiguous IDs outside `## Prior-art check` up to 6 terms, falling back to the first non-generic `#`/`##` heading), `--exclude-url URL` to hide the PR under review, `--exclude-source-repo OWNER/REPO` to exclude a repo's code/repo/Zenodo hits while keeping sibling PRs in `github_issues`, and `--json` or `--markdown` for formatted output. GitHub code search requires a token from `GH_TOKEN`, `GITHUB_TOKEN`, or `gh auth token`; without a token, `github_code` reports `skipped` and the command exits with code 2 unless `--allow-incomplete` is set.
 
 ```sh
 python3 tools/check_prior_art.py \
@@ -81,9 +81,10 @@ python3 tools/check_prior_art.py \
 ```
 
 OpenAlex gives a client without a key about 100 searches a day, shared by everything that runs
-from the same address. When that budget is used up the `openalex` venue reports `error`. Set
-`OPENALEX_API_KEY` in the environment of the command to use a key;
-a free key allows about 1,000 searches a day. The key is never written to the report.
+from the same address. When that budget is used up the `openalex` venue reports `error` and backs
+off until the reported reset window. Set `OPENALEX_API_KEY` in the environment of the command to
+authenticate via `Authorization: Bearer`; a free key allows about 1,000 searches a day. The key is
+never written to the URL, report, or usage telemetry log (`openalex-usage.jsonl`).
 
 ## Run the pre-merge submission gate
 
