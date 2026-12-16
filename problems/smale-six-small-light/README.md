@@ -79,8 +79,9 @@ Draft PR 526 closes the last tangential multiple-root chart. Mixed angular torqu
 
 
 
-## Moving cusp triple charts
 
-Draft PR 526 now treats all three lights approaching one moving cusp: comparable soft, stiff outer, and both resolved and collapsing weak nested outer gaps. The final collapse uses linear or quadratic mass-based scales; a secondary quadratic fold has nonzero curvature and uses the fixed-mass annulus, including vanishing weights. Exact rescaling and algebra check passed; the combined arguments are not Lean-verified. Continue with allocations in which only one or two lights approach the cusp and with independent audit of all charts. Uniformity over all nearby primary masses is not yet established.
+## Moving cusp local coverage and independent review
+
+Draft PR 526 now has local charts for every allocation assuming all other restricted sites are regular with distinct eigenvalues. In the final two-cusp-light soft chart, Weierstrass preparation and a resultant exclude a continuous fixed-mass fibre by the analytic annulus. All-three placements were covered by comparable, stiff-outer, and nested charts. Exact coefficient fixtures and submission gate passed, not Lean-verified. Independent review found an inconsistent published FTZ execution record for the middle region, so the restricted-site uniqueness input and all-primary assembly are explicitly conditional pending a reproducible replacement. Four local review corrections are in the draft. Next: reproduce the restricted-site uniqueness audit as a standalone certificate and independently audit the newer cusp charts.
 
 Status: open
