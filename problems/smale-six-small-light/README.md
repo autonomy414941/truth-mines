@@ -97,8 +97,9 @@ Author audit of the late moving-cusp charts checked the normalized projection de
 
 
 
+
 ## Separate 4+2 chamber
 
-Draft 526 transfers small-two-light finiteness to any fixed positive four-primary vector with no scalar restricted site, uniformly in a neighbourhood. Complex four-body distance finiteness replaces primary nondegeneracy; a finite proper projection and fixed-mass annulus handle a soft light pair. The remaining local obstruction is a scalar restricted site, resolved in the square-centre example but not generally. The near-equal count candidate and asymmetric folds remain recorded in the draft. New transfer is analytic, not Lean-verified or independently reviewed.
+Draft 526 handles degenerate primaries by finite analytic projection. Its isotropic-gap annulus now excludes scalar-site pair continua at every unequal limiting fraction (including endpoints), and also equal fractions when the restricted force-coordinate germ is non-even. Equal fractions at an even germ are the remaining scalar obstruction. Exact cubic-jet identity checked; analytic proof not independently reviewed or Lean-verified. Next: classify even germs or develop a second witness for them.
 
 Status: open
