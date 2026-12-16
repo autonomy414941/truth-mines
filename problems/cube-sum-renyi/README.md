@@ -187,4 +187,5 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Draft #717 two Walsh modes. Separate n=3,h=4,a=3/2 proof covers all fair marginals (BigInt interval). Obstruction to removing bias: p/u=1+b chi_1+(chi_23+chi_123)/5 has power-sum derivative at b=0 strictly negative (~-0.00007238), certified by integer convolution and sqrt brackets. Coordinate-bias projection with correlations frozen fails, not a conjecture counterexample.
+
+Draft #717 two Walsh modes. Separate finite h=4,a=3/2: all n=2 inputs, including biased marginals, certified by exact dyadic boxes. Lead single and lead pair charts visited 66867 and 35699 boxes, none unresolved. Radial rational lower near uniform, direct output sum lower away. Earlier n=3 fair marginals certified; full n=3 open. Reproduction packaging pending.
