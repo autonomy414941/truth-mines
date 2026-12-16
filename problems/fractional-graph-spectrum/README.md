@@ -12,7 +12,7 @@ is OR product.
 
 ## Central gap
 
-[PR #604](https://github.com/tomato414941/truth-mines/pull/604)
+[Merged PR #604](https://github.com/tomato414941/truth-mines/pull/604)
 disproves the stronger lexicographic identity, removing the proposed
 cancellation argument. A fractional homomorphism assigns a t-clique
 of H∘K_t to each letter, with adjacent letters assigned disjoint,
@@ -22,18 +22,33 @@ agree and only tags differed.
 
 ## Ruled out
 
-- **Argument.** Using only the number of joined copies of one
-  subgraph in G and their fractional chromatic costs is insufficient
-  for the direct rank obstruction of #604. Each copy needs at least
-  its fractional chromatic cost in total projected tag mass in H.
-  The mass at any one letter is shared fractionally across copies.
+- **Argument.** The dimension obstruction in #604 cannot refute
+  fractional monotonicity, even if seeking joined copies in high
+  powers. Put H=D∘K_d for the eighteen-letter graph D, d≥512^16.
+  If G has a fractional homomorphism to H and aD^n→bG^k, then
+  a(18/4)^(15n/16) ≤ b(4d)^k, exactly as if G mapped to H.
+  Scalars denote joins and powers denote OR powers.
+
+## Evidence
+
+For a t-fold fractional homomorphism use the representation of
+H∘K_t=D∘K_(dt) from #604. Give every input word its whole set
+of t^k token words. For any nonnegative dual fractional chromatic
+weight of total W on G^k, the vectors over its positive support
+span at least t^k W^(15/16) dimensions. Induct on k, passing the
+weights to suffixes separately for each first token. The masses
+are each ≤ W with sum tW, so retaining the dt largest gives the
+required exponent gain. Cancel t^k against the target dimension.
+The turn log gives the proof.
 
 ## Next
 
-Investigate whether OR powers can produce larger joined subgraphs
-than this single-copy argument sees. Alternatively, exploit the
-clique supports to round fractional homomorphisms with subexponential
-overhead.
+Try to distinguish integral simulation from a family of token
+words. For instance, at equality of fractional chromatic numbers,
+preimages of large independent boxes have to be nearly optimal
+on average. Study whether stability of these boxes forces an
+integral map on some class. A positive proof would need to round
+jointly across letters with different clique supports.
 
 ## Branch / PR
 
