@@ -184,6 +184,14 @@ that chart and gives an actual nondegenerate three-light branch.
 This is not a full uniform result across a fold neighbourhood;
 nested distances and other unfolding rates remain outside it.
 
+The [uniform moving-fold window](moving-fold-uniform-window-addendum.md)
+combines the comparable chart with the nested two-group reduction.
+It treats the positive unfolding side and any fixed lower bound
+on the negative unfolding in units of the square root of the total
+light mass. The secondary degeneracy is itself an ordinary fold
+and inherits log-gap isolation. This uniformity is restricted to
+a neighbourhood of an ordinary fold with other sites regular simple.
+
 ## Requested initial review
 
 1. **Comparable-distance light triples:** the trace/determinant conic
