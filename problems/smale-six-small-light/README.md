@@ -89,4 +89,8 @@ The nested weak-outer branch now has a proved mass-only scale: the dyadic unfold
 
 Resolved part of the nested weak-outer branch: if the outer gap survives the mass-only cusp scale and the short pair uses the stiff eigenvalue, the coupled fibre is isolated even at zero limiting group weights. The stiff equations eliminate analytically and the two outer cubic rows have no complex curve by the gap-pole argument. Exact scale factors passed; no Lean proof. Soft inner pairs and collapsing outer gaps remain. Draft PR 526.
 
+
+
+For a resolved outer gap and soft inner pair, the normalized effective stiffness is nonnegative. Positive stiffness isolates the coupled fibre even at a degenerate outer solution. Zero stiffness can only be a secondary fold, not a cusp; its coupled isolation and collapsing outer gaps remain. Exact algebra replay passed; no Lean proof. Draft PR 526.
+
 Status: open
