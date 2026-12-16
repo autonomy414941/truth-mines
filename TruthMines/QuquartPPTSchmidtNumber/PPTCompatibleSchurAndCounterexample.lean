@@ -1224,4 +1224,546 @@ theorem exists_inAliceKernelDualCone_not_decomposable :
     monomialCounterexampleCoupling).mpr (hnot monomialCounterexampleCoupling)
     singhTwoByFourState isPPT_singhTwoByFourState
 
+/-! ### Section 3: Full-rank perturbation refutes the unrestricted-rank `IsPPTCompatSchurCoupling` reduction -/
+
+theorem not_isSeparable_singhTwoByFourState : ¬ IsSeparable singhTwoByFourState := fun hsep =>
+  not_inSchmidtCone_two_schurGraphDilate_monomialCounterexample
+    (inSchmidtCone_two_schurGraphDilate_of_isSeparable monomialCounterexampleCoupling hsep)
+
+private theorem isPPT_one {m n : Type*} [Fintype m] [Fintype n] [DecidableEq m] [DecidableEq n] :
+    IsPPT (1 : Matrix (m × n) (m × n) ℂ) := by
+  refine ⟨Matrix.PosSemidef.one, ?_⟩
+  have hpt : partialTransposeB (1 : Matrix (m × n) (m × n) ℂ) = 1 := by
+    ext ⟨i₁, b₁⟩ ⟨i₂, b₂⟩
+    simp [partialTransposeB, Matrix.one_apply, Prod.mk.injEq, eq_comm]
+  rw [hpt]
+  exact Matrix.PosSemidef.one
+
+private theorem isPPT_smul_of_nonneg {m n : Type*} [Fintype m] [Fintype n]
+    {ρ : Matrix (m × n) (m × n) ℂ} (hρ : IsPPT ρ) {ε : ℝ} (hε : 0 ≤ ε) :
+    IsPPT ((ε : ℂ) • ρ) := by
+  refine ⟨hρ.1.smul (Complex.nonneg_iff.mpr ⟨by simpa using hε, by simp⟩), ?_⟩
+  have hpt : partialTransposeB ((ε : ℂ) • ρ) = (ε : ℂ) • partialTransposeB ρ := by
+    ext ⟨i₁, b₁⟩ ⟨i₂, b₂⟩; simp [partialTransposeB]
+  rw [hpt]
+  exact hρ.2.smul (Complex.nonneg_iff.mpr ⟨by simpa using hε, by simp⟩)
+
+private theorem not_hasOperatorRankAtMost_four_of_strictPos {Q : Matrix (Fin 2 × Fin 4) (Fin 2 × Fin 4) ℂ}
+    (hQ : ∀ v : Fin 2 × Fin 4 → ℂ, v ≠ 0 → 0 < (star v ⬝ᵥ Q.mulVec v).re) :
+    ¬ HasOperatorRankAtMost 4 Q := by
+  rintro ⟨u, v, hQeq⟩
+  let f : (Fin 2 × Fin 4 → ℂ) →ₗ[ℂ] (Fin 4 → ℂ) :=
+    { toFun := fun x a => ∑ j : Fin 2 × Fin 4, star (v a j) * x j
+      map_add' := fun x y => by ext a; simp [mul_add, Finset.sum_add_distrib]
+      map_smul' := fun c x => by
+        ext a
+        simp only [Pi.smul_apply, smul_eq_mul, RingHom.id_apply, Finset.mul_sum]
+        refine Finset.sum_congr rfl fun j _ => by ring }
+  have hlt : Module.finrank ℂ (Fin 4 → ℂ) < Module.finrank ℂ (Fin 2 × Fin 4 → ℂ) := by
+    simp [Fintype.card_prod]
+  have hker_ne : LinearMap.ker f ≠ ⊥ := by
+    intro hbot
+    have hinj : Function.Injective f := LinearMap.ker_eq_bot.mp hbot
+    have hle := LinearMap.finrank_le_finrank_of_injective hinj
+    omega
+  obtain ⟨x, hx_ker, hx_ne⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hker_ne
+  rw [LinearMap.mem_ker] at hx_ker
+  have hmul : Q.mulVec x = 0 := by
+    ext i
+    simp only [Matrix.mulVec, dotProduct, hQeq i, Finset.sum_mul, Pi.zero_apply]
+    rw [Finset.sum_comm]
+    refine Finset.sum_eq_zero fun a _ => ?_
+    have ha := congrFun hx_ker a
+    simp only [f, LinearMap.coe_mk, AddHom.coe_mk, Pi.zero_apply] at ha
+    calc (∑ j : Fin 2 × Fin 4, u a i * star (v a j) * x j)
+        = u a i * ∑ j : Fin 2 × Fin 4, star (v a j) * x j := by
+            rw [Finset.mul_sum]
+            refine Finset.sum_congr rfl fun j _ => by ring
+      _ = 0 := by rw [ha, mul_zero]
+  have hzero : (star x ⬝ᵥ Q.mulVec x).re = 0 := by simp [hmul]
+  exact (hQ x hx_ne).ne' hzero
+
+private lemma hermitian_dotProduct_mulVec_im {α : Type*} [Fintype α]
+    {H : Matrix α α ℂ} (hH : H.IsHermitian) (ψ : α → ℂ) :
+    (star ψ ⬝ᵥ H.mulVec ψ).im = 0 := by
+  have hconj : star (star ψ ⬝ᵥ H.mulVec ψ) = star ψ ⬝ᵥ H.mulVec ψ := by
+    simp only [dotProduct, Matrix.mulVec, star_sum, star_mul', Pi.star_apply, star_star,
+      Finset.mul_sum]
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun j _ => Finset.sum_congr rfl fun i _ => ?_
+    have hij : star (H i j) = H j i := congrFun (congrFun hH.eq j) i
+    rw [hij]
+    ring
+  exact Complex.conj_eq_iff_im.mp hconj
+
+private theorem posSemidef_fromBlocks_diag_shift
+    (P : Matrix (Fin 3 × Fin 4) (Fin 3 × Fin 4) ℂ) (hP : P.IsHermitian)
+    {ε : ℝ} (hε : 0 < ε)
+    (hA_lb : ∀ x : Fin 2 × Fin 4 → ℂ,
+      ε * (∑ q : Fin 2 × Fin 4, Complex.normSq (x q)) ≤
+        (∑ q₁ : Fin 2 × Fin 4, star (x q₁) *
+          ∑ q₂ : Fin 2 × Fin 4, P (q₁.1.castSucc, q₁.2) (q₂.1.castSucc, q₂.2) * x q₂).re) :
+    let B : Matrix (Fin 2 × Fin 4) (Fin 4) ℂ := fun q c => P (q.1.castSucc, q.2) (2, c)
+    let C : Matrix (Fin 4) (Fin 4) ℂ := fun b c => P (2, b) (2, c)
+    let M_B : ℝ := ∑ q : Fin 2 × Fin 4, ∑ c : Fin 4, Complex.normSq (B q c)
+    let M_C : ℝ := ∑ b : Fin 4, ∑ c : Fin 4, Complex.normSq (C b c)
+    let R : ℝ := 4 * M_B / ε + 4 * M_C + 1
+    Matrix.PosSemidef (Matrix.of fun p₁ p₂ : Fin 3 × Fin 4 =>
+      P p₁ p₂ + if p₁.1 = 2 ∧ p₂.1 = 2 then (if p₁.2 = p₂.2 then (R : ℂ) else 0) else 0) := by
+  intro B C M_B M_C R
+  let Q : Matrix (Fin 3 × Fin 4) (Fin 3 × Fin 4) ℂ := Matrix.of fun p₁ p₂ =>
+    P p₁ p₂ + if p₁.1 = 2 ∧ p₂.1 = 2 then (if p₁.2 = p₂.2 then (R : ℂ) else 0) else 0
+  change Matrix.PosSemidef Q
+  have hQ_herm : Q.IsHermitian := by
+    ext ⟨i₁, b₁⟩ ⟨i₂, b₂⟩
+    rw [Matrix.conjTranspose_apply]
+    dsimp only [Q, Matrix.of_apply]
+    rw [star_add]
+    have hPij : star (P (i₂, b₂) (i₁, b₁)) = P (i₁, b₁) (i₂, b₂) :=
+      congrFun (congrFun hP.eq (i₁, b₁)) (i₂, b₂)
+    rw [hPij]
+    by_cases h1 : i₁ = 2 <;> by_cases h2 : i₂ = 2 <;> by_cases hb : b₁ = b₂ <;>
+      simp [h1, h2, hb, eq_comm]
+  rw [Matrix.posSemidef_iff_dotProduct_mulVec]
+  refine ⟨hQ_herm, fun ψ => ?_⟩
+  rw [Complex.nonneg_iff]
+  refine ⟨?_, (hermitian_dotProduct_mulVec_im hQ_herm ψ).symm⟩
+  let x : Fin 2 × Fin 4 → ℂ := fun q => ψ (q.1.castSucc, q.2)
+  let y : Fin 4 → ℂ := fun b => ψ (2, b)
+  have hB_symm : ∀ (q : Fin 2 × Fin 4) (c : Fin 4),
+      P (2, c) (q.1.castSucc, q.2) = star (B q c) := fun q c =>
+    (congrFun (congrFun hP.eq (2, c)) (q.1.castSucc, q.2)).symm
+  have hsum_34 : ∀ f : Fin 3 × Fin 4 → ℂ,
+      (∑ p : Fin 3 × Fin 4, f p) =
+        (∑ q : Fin 2 × Fin 4, f (q.1.castSucc, q.2)) + ∑ b : Fin 4, f (2, b) := by
+    intro f
+    rw [Fintype.sum_prod_type, Fin.sum_univ_three, Fintype.sum_prod_type, Fin.sum_univ_two]
+    simp only [Fin.castSucc_zero, Fin.castSucc_one]
+  have hquad_split :
+      (star ψ ⬝ᵥ Q.mulVec ψ).re =
+        (∑ q₁ : Fin 2 × Fin 4, star (x q₁) *
+          ∑ q₂ : Fin 2 × Fin 4, P (q₁.1.castSucc, q₁.2) (q₂.1.castSucc, q₂.2) * x q₂).re +
+          2 * (∑ q : Fin 2 × Fin 4, ∑ c : Fin 4, (star (x q) * B q c * y c).re) +
+          (∑ b : Fin 4, ∑ c : Fin 4, (star (y b) * C b c * y c).re) +
+          R * ∑ b : Fin 4, Complex.normSq (y b) := by
+    have h1 : (∑ q₁ : Fin 2 × Fin 4,
+        (star (ψ (q₁.1.castSucc, q₁.2)) *
+          ((∑ q₂ : Fin 2 × Fin 4, Q (q₁.1.castSucc, q₁.2) (q₂.1.castSucc, q₂.2) *
+              ψ (q₂.1.castSucc, q₂.2)) +
+           ∑ c : Fin 4, Q (q₁.1.castSucc, q₁.2) (2, c) * ψ (2, c))).re) =
+        (∑ q₁ : Fin 2 × Fin 4, star (x q₁) *
+          ∑ q₂ : Fin 2 × Fin 4, P (q₁.1.castSucc, q₁.2) (q₂.1.castSucc, q₂.2) * x q₂).re +
+        (∑ q₁ : Fin 2 × Fin 4, ∑ c : Fin 4, (star (x q₁) * B q₁ c * y c).re) := by
+      rw [Complex.re_sum, ← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun q₁ _ => ?_
+      rw [mul_add, Complex.add_re]
+      congr 1
+      · refine congrArg Complex.re (congrArg (star (x q₁) * ·) ?_)
+        refine Finset.sum_congr rfl fun q₂ _ => ?_
+        simp only [Q, Matrix.of_apply, castSucc_ne_two, false_and, ↓reduceIte, add_zero, x]
+      · rw [Finset.mul_sum, Complex.re_sum]
+        refine Finset.sum_congr rfl fun c _ => ?_
+        simp only [Q, Matrix.of_apply, castSucc_ne_two, false_and, ↓reduceIte, add_zero, B, x, y,
+          mul_assoc]
+    have hcross : (∑ b : Fin 4, (star (ψ (2, b)) *
+        ∑ q : Fin 2 × Fin 4, Q (2, b) (q.1.castSucc, q.2) * ψ (q.1.castSucc, q.2)).re) =
+        ∑ q : Fin 2 × Fin 4, ∑ c : Fin 4, (star (x q) * B q c * y c).re := by
+      simp_rw [Finset.mul_sum, Complex.re_sum]
+      rw [Finset.sum_comm]
+      refine Finset.sum_congr rfl fun q _ => Finset.sum_congr rfl fun c _ => ?_
+      simp only [Q, Matrix.of_apply, castSucc_ne_two, and_false, ↓reduceIte, add_zero, hB_symm]
+      change (star (y c) * (star (B q c) * x q)).re = (star (x q) * B q c * y c).re
+      rw [← Complex.conj_re (star (y c) * (star (B q c) * x q))]
+      simp [mul_comm, mul_assoc, mul_left_comm]
+    have hdiag : (∑ b : Fin 4, (star (ψ (2, b)) *
+        ∑ c : Fin 4, Q (2, b) (2, c) * ψ (2, c)).re) =
+        (∑ b : Fin 4, ∑ c : Fin 4, (star (y b) * C b c * y c).re) +
+        R * ∑ b : Fin 4, Complex.normSq (y b) := by
+      have hsplit : ∀ b : Fin 4, (star (ψ (2, b)) *
+          ∑ c : Fin 4, Q (2, b) (2, c) * ψ (2, c)).re =
+          (∑ c : Fin 4, (star (y b) * C b c * y c).re) + R * Complex.normSq (y b) := by
+        intro b
+        rw [Finset.mul_sum, Complex.re_sum]
+        have hsub : (∑ c : Fin 4, (star (ψ (2, b)) * (Q (2, b) (2, c) * ψ (2, c))).re) =
+            ∑ c : Fin 4, ((star (y b) * C b c * y c).re +
+              if b = c then R * Complex.normSq (y b) else 0) := by
+          refine Finset.sum_congr rfl fun c _ => ?_
+          simp only [Q, Matrix.of_apply, ↓reduceIte, and_self, C, y]
+          by_cases hbc : b = c
+          · subst hbc
+            simp only [↓reduceIte]
+            have hmul_eq : star (y b) * ((P (2, b) (2, b) + (R : ℂ)) * y b) =
+                star (y b) * P (2, b) (2, b) * y b +
+                ((R * Complex.normSq (y b) : ℝ) : ℂ) := by
+              rw [add_mul, mul_add, Complex.ofReal_mul]
+              congr 1
+              · ring
+              · rw [Complex.star_def, ← mul_assoc, mul_comm ((starRingEnd ℂ) (y b)) (R : ℂ),
+                  mul_assoc, mul_comm ((starRingEnd ℂ) (y b)) (y b), Complex.mul_conj]
+            rw [hmul_eq, Complex.add_re, Complex.ofReal_re]
+          · simp [hbc, mul_assoc]
+        rw [hsub, Finset.sum_add_distrib, Finset.sum_ite_eq]
+        simp [Finset.mem_univ]
+      simp_rw [hsplit, Finset.sum_add_distrib, ← Finset.mul_sum]
+    have h2 : (∑ b : Fin 4,
+        (star (ψ (2, b)) *
+          ((∑ q : Fin 2 × Fin 4, Q (2, b) (q.1.castSucc, q.2) * ψ (q.1.castSucc, q.2)) +
+           ∑ c : Fin 4, Q (2, b) (2, c) * ψ (2, c))).re) =
+        (∑ q : Fin 2 × Fin 4, ∑ c : Fin 4, (star (x q) * B q c * y c).re) +
+        (∑ b : Fin 4, ∑ c : Fin 4, (star (y b) * C b c * y c).re) +
+        R * ∑ b : Fin 4, Complex.normSq (y b) := by
+      have h2sum : (∑ b : Fin 4, (star (ψ (2, b)) *
+          ((∑ q : Fin 2 × Fin 4, Q (2, b) (q.1.castSucc, q.2) * ψ (q.1.castSucc, q.2)) +
+           ∑ c : Fin 4, Q (2, b) (2, c) * ψ (2, c))).re) =
+          (∑ b : Fin 4, (star (ψ (2, b)) *
+            ∑ q : Fin 2 × Fin 4, Q (2, b) (q.1.castSucc, q.2) * ψ (q.1.castSucc, q.2)).re) +
+          (∑ b : Fin 4, (star (ψ (2, b)) *
+            ∑ c : Fin 4, Q (2, b) (2, c) * ψ (2, c)).re) := by
+        rw [← Finset.sum_add_distrib]
+        refine Finset.sum_congr rfl fun b _ => by rw [mul_add, Complex.add_re]
+      rw [h2sum, hcross, hdiag]
+      ring
+    simp only [dotProduct, Matrix.mulVec, Pi.star_apply, hsum_34, Complex.add_re, Complex.re_sum]
+    rw [h1, h2, Complex.re_sum]
+    ring
+  rw [hquad_split]
+  have hB_bound : 0 ≤ ε * (∑ q : Fin 2 × Fin 4, Complex.normSq (x q)) +
+      2 * (∑ q : Fin 2 × Fin 4, ∑ c : Fin 4, (star (x q) * B q c * y c).re) +
+      (4 * M_B / ε) * (∑ c : Fin 4, Complex.normSq (y c)) := by
+    have hptwise : ∀ (q : Fin 2 × Fin 4) (c : Fin 4),
+        0 ≤ (ε / 4) * Complex.normSq (x q) + 2 * (star (x q) * B q c * y c).re +
+          (4 / ε) * Complex.normSq (B q c) * Complex.normSq (y c) := by
+      intro q c
+      have hsq : 0 ≤ (4 / ε) * Complex.normSq (((ε / 2 : ℝ) : ℂ) * x q + ((2 : ℝ) : ℂ) * B q c * y c) :=
+        mul_nonneg (by positivity) (Complex.normSq_nonneg _)
+      have hid : (4 / ε) * Complex.normSq (((ε / 2 : ℝ) : ℂ) * x q + ((2 : ℝ) : ℂ) * B q c * y c) =
+          ε * Complex.normSq (x q) + 8 * (star (x q) * B q c * y c).re +
+            (16 / ε) * Complex.normSq (B q c) * Complex.normSq (y c) := by
+        have hid1 : Complex.normSq (((ε / 2 : ℝ) : ℂ) * x q + ((2 : ℝ) : ℂ) * B q c * y c) =
+            (ε / 2) * (ε / 2) * Complex.normSq (x q) +
+            2 * ε * (star (x q) * B q c * y c).re +
+            4 * Complex.normSq (B q c) * Complex.normSq (y c) := by
+          simp only [Complex.normSq_apply, Complex.add_re, Complex.add_im, Complex.mul_re,
+            Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, Complex.star_def,
+            Complex.conj_re, Complex.conj_im]
+          ring
+        rw [hid1]
+        field_simp [ne_of_gt hε]
+        ring
+      have h4 : 0 ≤ 4 * ((ε / 4) * Complex.normSq (x q) + 2 * (star (x q) * B q c * y c).re +
+          (4 / ε) * Complex.normSq (B q c) * Complex.normSq (y c)) := by
+        have heq : 4 * ((ε / 4) * Complex.normSq (x q) + 2 * (star (x q) * B q c * y c).re +
+            (4 / ε) * Complex.normSq (B q c) * Complex.normSq (y c)) =
+            (4 / ε) * Complex.normSq (((ε / 2 : ℝ) : ℂ) * x q + ((2 : ℝ) : ℂ) * B q c * y c) := by
+          rw [hid]; ring
+        rw [heq]; exact hsq
+      linarith
+    have hsum := Finset.sum_nonneg fun q (_ : q ∈ Finset.univ) =>
+      Finset.sum_nonneg fun c (_ : c ∈ Finset.univ) => hptwise q c
+    have h1 : (∑ q : Fin 2 × Fin 4, ∑ _c : Fin 4, (ε / 4) * Complex.normSq (x q)) =
+        ε * ∑ q : Fin 2 × Fin 4, Complex.normSq (x q) := by
+      refine (Finset.sum_congr rfl fun q _ => ?_).trans (Finset.mul_sum _ _ _).symm
+      simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, Nat.cast_ofNat]
+      ring
+    have h2 : (∑ q : Fin 2 × Fin 4, ∑ c : Fin 4, (4 / ε) * Complex.normSq (B q c) * Complex.normSq (y c)) ≤
+        (4 * M_B / ε) * ∑ c : Fin 4, Complex.normSq (y c) := by
+      rw [Finset.sum_comm]
+      have hsub : ∀ c : Fin 4,
+          (∑ q : Fin 2 × Fin 4, (4 / ε) * Complex.normSq (B q c) * Complex.normSq (y c)) ≤
+          (4 * M_B / ε) * Complex.normSq (y c) := by
+        intro c
+        have hle : (∑ q : Fin 2 × Fin 4, Complex.normSq (B q c)) ≤ M_B := by
+          have hle' : (∑ q : Fin 2 × Fin 4, Complex.normSq (B q c)) ≤
+              ∑ d : Fin 4, ∑ q : Fin 2 × Fin 4, Complex.normSq (B q d) :=
+            Finset.single_le_sum (f := fun d => ∑ q : Fin 2 × Fin 4, Complex.normSq (B q d))
+              (fun d _ => Finset.sum_nonneg fun q _ => Complex.normSq_nonneg _)
+              (Finset.mem_univ c)
+          rw [Finset.sum_comm] at hle'
+          exact hle'
+        calc (∑ q : Fin 2 × Fin 4, (4 / ε) * Complex.normSq (B q c) * Complex.normSq (y c))
+            = (4 / ε) * (∑ q : Fin 2 × Fin 4, Complex.normSq (B q c)) * Complex.normSq (y c) := by
+                rw [← Finset.sum_mul, ← Finset.mul_sum]
+          _ ≤ (4 / ε) * M_B * Complex.normSq (y c) :=
+                mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hle (by positivity))
+                  (Complex.normSq_nonneg _)
+          _ = (4 * M_B / ε) * Complex.normSq (y c) := by ring
+      calc (∑ c : Fin 4, ∑ q : Fin 2 × Fin 4, (4 / ε) * Complex.normSq (B q c) * Complex.normSq (y c))
+          ≤ ∑ c : Fin 4, (4 * M_B / ε) * Complex.normSq (y c) := Finset.sum_le_sum fun c _ => hsub c
+        _ = (4 * M_B / ε) * ∑ c : Fin 4, Complex.normSq (y c) := by rw [← Finset.mul_sum]
+    simp only [Finset.sum_add_distrib] at hsum
+    rw [h1] at hsum
+    have hmul2 : (∑ q : Fin 2 × Fin 4, ∑ c : Fin 4, 2 * (star (x q) * B q c * y c).re) =
+        2 * ∑ q : Fin 2 × Fin 4, ∑ c : Fin 4, (star (x q) * B q c * y c).re := by
+      simp_rw [← Finset.mul_sum]
+    rw [hmul2] at hsum
+    linarith
+  have hC_bound : 0 ≤ (∑ b : Fin 4, ∑ c : Fin 4, (star (y b) * C b c * y c).re) +
+      (4 * M_C + 1) * ∑ b : Fin 4, Complex.normSq (y b) := by
+    have hptwise : ∀ (b c : Fin 4),
+        0 ≤ (1 / 4 : ℝ) * Complex.normSq (y b) + (star (y b) * C b c * y c).re +
+          Complex.normSq (C b c) * Complex.normSq (y c) := by
+      intro b c
+      have hsq : 0 ≤ Complex.normSq ((1 / 2 : ℂ) * y b + C b c * y c) :=
+        Complex.normSq_nonneg _
+      have hid : Complex.normSq ((1 / 2 : ℂ) * y b + C b c * y c) =
+          (1 / 4 : ℝ) * Complex.normSq (y b) + (star (y b) * C b c * y c).re +
+            Complex.normSq (C b c) * Complex.normSq (y c) := by
+        simp only [Complex.normSq_apply, Complex.add_re, Complex.add_im, Complex.mul_re,
+          Complex.mul_im, Complex.div_ofNat_re, Complex.div_ofNat_im, Complex.one_re,
+          Complex.one_im, Complex.star_def, Complex.conj_re, Complex.conj_im]
+        ring
+      linarith
+    have hsum := Finset.sum_nonneg fun b (_ : b ∈ Finset.univ) =>
+      Finset.sum_nonneg fun c (_ : c ∈ Finset.univ) => hptwise b c
+    have h1 : (∑ b : Fin 4, ∑ _c : Fin 4, (1 / 4 : ℝ) * Complex.normSq (y b)) =
+        ∑ b : Fin 4, Complex.normSq (y b) := by
+      simp [Finset.sum_const, nsmul_eq_mul]
+    have h2 : (∑ b : Fin 4, ∑ c : Fin 4, Complex.normSq (C b c) * Complex.normSq (y c)) ≤
+        M_C * ∑ c : Fin 4, Complex.normSq (y c) := by
+      rw [Finset.sum_comm]
+      refine (Finset.sum_le_sum fun c _ => ?_).trans_eq (Finset.mul_sum _ _ _).symm
+      rw [← Finset.sum_mul]
+      refine mul_le_mul_of_nonneg_right ?_ (Complex.normSq_nonneg _)
+      have hle' : (∑ b : Fin 4, Complex.normSq (C b c)) ≤
+          ∑ d : Fin 4, ∑ b : Fin 4, Complex.normSq (C b d) :=
+        Finset.single_le_sum (f := fun d => ∑ b : Fin 4, Complex.normSq (C b d))
+          (fun d _ => Finset.sum_nonneg fun b _ => Complex.normSq_nonneg _) (Finset.mem_univ c)
+      rw [Finset.sum_comm] at hle'
+      exact hle'
+    have hMC_nn : 0 ≤ M_C := Finset.sum_nonneg fun b _ => Finset.sum_nonneg fun c _ =>
+      Complex.normSq_nonneg _
+    have hy_nn : 0 ≤ ∑ b : Fin 4, Complex.normSq (y b) :=
+      Finset.sum_nonneg fun b _ => Complex.normSq_nonneg _
+    simp only [Finset.sum_add_distrib] at hsum
+    rw [h1] at hsum
+    have h3 : M_C * ∑ b : Fin 4, Complex.normSq (y b) ≤
+        (4 * M_C) * ∑ b : Fin 4, Complex.normSq (y b) := by
+      nlinarith
+    linarith
+  have hA := hA_lb x
+  have hR_eq : R * ∑ b : Fin 4, Complex.normSq (y b) =
+      (4 * M_B / ε) * ∑ c : Fin 4, Complex.normSq (y c) +
+      (4 * M_C + 1) * ∑ b : Fin 4, Complex.normSq (y b) := by
+    dsimp [R]; ring
+  linarith
+
+private theorem isPPTCompatSchurCoupling_of_strictPosPT
+    (D : Fin 2 → Matrix (Fin 4) (Fin 4) ℂ)
+    {τ : Matrix (Fin 2 × Fin 4) (Fin 2 × Fin 4) ℂ} (hτ : IsPPT τ)
+    {ε : ℝ} (hε : 0 < ε)
+    (hPT_lb : ∀ x : Fin 2 × Fin 4 → ℂ,
+      ε * (∑ q : Fin 2 × Fin 4, Complex.normSq (x q)) ≤
+        (star x ⬝ᵥ (partialTransposeB τ).mulVec x).re) :
+    IsPPTCompatSchurCoupling D τ := by
+  let ρ₀ : Matrix (Fin 3 × Fin 4) (Fin 3 × Fin 4) ℂ := schurGraphDilate D τ
+  have hρ₀_psd : ρ₀.PosSemidef := by
+    unfold ρ₀ schurGraphDilate
+    exact hτ.1.mul_mul_conjTranspose_same (schurGraphMatrix D)
+  have hPT₀_herm : (partialTransposeB ρ₀).IsHermitian := by
+    ext ⟨i₁, b₁⟩ ⟨i₂, b₂⟩
+    exact congrFun (congrFun hρ₀_psd.1.eq (i₁, b₂)) (i₂, b₁)
+  have hA_lb : ∀ x : Fin 2 × Fin 4 → ℂ,
+      ε * (∑ q : Fin 2 × Fin 4, Complex.normSq (x q)) ≤
+        (∑ q₁ : Fin 2 × Fin 4, star (x q₁) *
+          ∑ q₂ : Fin 2 × Fin 4,
+            partialTransposeB ρ₀ (q₁.1.castSucc, q₁.2) (q₂.1.castSucc, q₂.2) * x q₂).re := by
+    intro x
+    have hτ_eq : ∀ q₁ q₂ : Fin 2 × Fin 4,
+        partialTransposeB ρ₀ (q₁.1.castSucc, q₁.2) (q₂.1.castSucc, q₂.2) =
+          partialTransposeB τ q₁ q₂ := by
+      intro ⟨i₁, b₁⟩ ⟨i₂, b₂⟩
+      exact congrFun (congrFun (schurGraphDilate_submatrix_splitEquiv34 D τ)
+        (Sum.inl (i₁, b₂))) (Sum.inl (i₂, b₁))
+    have hsum_eq : (∑ q₁ : Fin 2 × Fin 4, star (x q₁) *
+          ∑ q₂ : Fin 2 × Fin 4,
+            partialTransposeB ρ₀ (q₁.1.castSucc, q₁.2) (q₂.1.castSucc, q₂.2) * x q₂) =
+        star x ⬝ᵥ (partialTransposeB τ).mulVec x := by
+      simp only [dotProduct, Matrix.mulVec]
+      refine Finset.sum_congr rfl fun q₁ _ => ?_
+      refine congrArg (star (x q₁) * ·) ?_
+      refine Finset.sum_congr rfl fun q₂ _ => by rw [hτ_eq]
+    rw [hsum_eq]
+    exact hPT_lb x
+  let B_PT : Matrix (Fin 2 × Fin 4) (Fin 4) ℂ :=
+    fun q c => partialTransposeB ρ₀ (q.1.castSucc, q.2) (2, c)
+  let C_PT : Matrix (Fin 4) (Fin 4) ℂ :=
+    fun b c => partialTransposeB ρ₀ (2, b) (2, c)
+  let M_B : ℝ := ∑ q : Fin 2 × Fin 4, ∑ c : Fin 4, Complex.normSq (B_PT q c)
+  let M_C : ℝ := ∑ b : Fin 4, ∑ c : Fin 4, Complex.normSq (C_PT b c)
+  let R : ℝ := 4 * M_B / ε + 4 * M_C + 1
+  have hR_nn : 0 ≤ R := by
+    have hMB : 0 ≤ M_B := Finset.sum_nonneg fun q _ => Finset.sum_nonneg fun c _ =>
+      Complex.normSq_nonneg _
+    have hMC : 0 ≤ M_C := Finset.sum_nonneg fun b _ => Finset.sum_nonneg fun c _ =>
+      Complex.normSq_nonneg _
+    positivity
+  let Δ : Matrix (Fin 4) (Fin 4) ℂ := (R : ℂ) • (1 : Matrix (Fin 4) (Fin 4) ℂ)
+  have hΔ_psd : Δ.PosSemidef :=
+    Matrix.PosSemidef.one.smul (Complex.nonneg_iff.mpr ⟨by simpa using hR_nn, by simp⟩)
+  refine ⟨Δ, hΔ_psd, hρ₀_psd.add (inSchmidtCone_posSemidef (inSchmidtCone_two_aliceLastCorner34 hΔ_psd)), ?_⟩
+  have hPT_eq : partialTransposeB (ρ₀ + aliceLastCorner34 Δ) =
+      fun p₁ p₂ : Fin 3 × Fin 4 =>
+        partialTransposeB ρ₀ p₁ p₂ +
+          if p₁.1 = 2 ∧ p₂.1 = 2 then (if p₁.2 = p₂.2 then (R : ℂ) else 0) else 0 := by
+    ext ⟨i₁, b₁⟩ ⟨i₂, b₂⟩
+    simp only [partialTransposeB, Matrix.add_apply, aliceLastCorner34_apply, Δ,
+      Matrix.smul_apply, Matrix.one_apply, smul_eq_mul, mul_ite, mul_one, mul_zero, eq_comm]
+  rw [hPT_eq]
+  exact posSemidef_fromBlocks_diag_shift (partialTransposeB ρ₀) hPT₀_herm hε hA_lb
+
+private lemma isPPT_add_smul_one {m n : Type*} [Fintype m] [Fintype n]
+    [DecidableEq m] [DecidableEq n]
+    {σ : Matrix (m × n) (m × n) ℂ} (hσ : IsPPT σ) {ε : ℝ} (hε : 0 ≤ ε) :
+    IsPPT (σ + (ε : ℂ) • (1 : Matrix (m × n) (m × n) ℂ)) := by
+  have h1 : ((ε : ℂ) • (1 : Matrix (m × n) (m × n) ℂ)).PosSemidef :=
+    Matrix.PosSemidef.one.smul (Complex.nonneg_iff.mpr ⟨by simpa using hε, by simp⟩)
+  refine ⟨hσ.1.add h1, ?_⟩
+  have hpt : partialTransposeB (σ + (ε : ℂ) • (1 : Matrix (m × n) (m × n) ℂ)) =
+      partialTransposeB σ + (ε : ℂ) • (1 : Matrix (m × n) (m × n) ℂ) := by
+    ext ⟨i₁, b₁⟩ ⟨i₂, b₂⟩
+    simp only [partialTransposeB, Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply,
+      smul_eq_mul, mul_ite, mul_one, mul_zero, Prod.mk.injEq, eq_comm]
+  rw [hpt]
+  exact hσ.2.add h1
+
+private lemma strictPos_add_smul_one {α : Type*} [Fintype α] [DecidableEq α]
+    {Q : Matrix α α ℂ} (hQ : Q.PosSemidef) {ε : ℝ} (x : α → ℂ) :
+    ε * (∑ q : α, Complex.normSq (x q)) ≤
+      (star x ⬝ᵥ (Q + (ε : ℂ) • (1 : Matrix α α ℂ)).mulVec x).re := by
+  have h0 : 0 ≤ (star x ⬝ᵥ Q.mulVec x).re :=
+    (Complex.nonneg_iff.mp ((Matrix.posSemidef_iff_dotProduct_mulVec.mp hQ).2 x)).1
+  have h1 : (star x ⬝ᵥ ((ε : ℂ) • (1 : Matrix α α ℂ)).mulVec x).re =
+      ε * ∑ q : α, Complex.normSq (x q) := by
+    rw [Matrix.smul_mulVec, Matrix.one_mulVec]
+    simp only [dotProduct, Pi.star_apply, Pi.smul_apply, smul_eq_mul, Complex.re_sum]
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun q _ => ?_
+    rw [show star (x q) * ((ε : ℂ) * x q) = ((ε * Complex.normSq (x q) : ℝ) : ℂ) by
+      rw [Complex.star_def, ← mul_assoc, mul_comm ((starRingEnd ℂ) (x q)) (ε : ℂ),
+        mul_assoc, mul_comm ((starRingEnd ℂ) (x q)) (x q), Complex.mul_conj, Complex.ofReal_mul]]
+    rw [Complex.ofReal_re]
+  have hadd : (star x ⬝ᵥ (Q + (ε : ℂ) • (1 : Matrix α α ℂ)).mulVec x).re =
+      (star x ⬝ᵥ Q.mulVec x).re +
+        (star x ⬝ᵥ ((ε : ℂ) • (1 : Matrix α α ℂ)).mulVec x).re := by
+    rw [Matrix.add_mulVec, dotProduct_add, Complex.add_re]
+  linarith
+
+/-- **Full-Rank Perturbation Refutes the Unrestricted-Rank `IsPPTCompatSchurCoupling` Reduction**:
+even restricting `(D, τ)` to `IsPPTCompatSchurCoupling D τ` (with `¬ IsSeparable τ`,
+`rank(τ) > 4`, and `rank(τ^{T_B}) > 4`) is **insufficient** to force
+`InSchmidtCone 2 (schurGraphDilate D τ)`: for small `ε > 0`, `τ_ε = singhTwoByFourState + ε • 1`
+is `IsPPT`, entangled, full-rank `(8, 8)`, and satisfies `IsPPTCompatSchurCoupling` with
+`monomialCounterexampleCoupling` (via `Δ = R • 1`), yet `schurGraphDilate D_bad τ_ε ∉ InSchmidtCone 2`. -/
+theorem not_forall_isPPTCompat_twoByFour_schurGraphDilate_inSchmidtCone_two :
+    ¬ (∀ (D : Fin 2 → Matrix (Fin 4) (Fin 4) ℂ)
+        (τ : Matrix (Fin 2 × Fin 4) (Fin 2 × Fin 4) ℂ),
+        IsPPT τ → IsPPTCompatSchurCoupling D τ →
+        ¬ IsSeparable τ →
+        ¬ HasOperatorRankAtMost 4 τ →
+        ¬ HasOperatorRankAtMost 4 (partialTransposeB τ) →
+        InSchmidtCone 2 (schurGraphDilate D τ)) := by
+  intro hall
+  let dilMap : ℝ → ((Fin 3 × Fin 4) × (Fin 3 × Fin 4) → ℂ) := fun ε =>
+    toFlat (schurGraphDilate monomialCounterexampleCoupling
+      (singhTwoByFourState + (ε : ℂ) • (1 : Matrix (Fin 2 × Fin 4) (Fin 2 × Fin 4) ℂ)))
+  have hcont_dil : Continuous dilMap := by
+    refine continuous_pi fun ⟨p₁, p₂⟩ => ?_
+    let S := schurGraphMatrix monomialCounterexampleCoupling
+    have hval : (fun ε : ℝ => dilMap ε (p₁, p₂)) = fun ε : ℝ =>
+        ∑ q₂ : Fin 2 × Fin 4, ∑ q₁ : Fin 2 × Fin 4,
+          S p₁ q₁ * (singhTwoByFourState q₁ q₂ +
+            if q₁ = q₂ then (ε : ℂ) else 0) * star (S p₂ q₂) := by
+      ext ε
+      simp only [dilMap, toFlat, schurGraphDilate, Matrix.mul_apply, Matrix.conjTranspose_apply,
+        Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply, smul_eq_mul, mul_ite, mul_one,
+        mul_zero, Finset.sum_mul, S]
+    rw [hval]
+    refine continuous_finsetSum _ fun q₂ _ => continuous_finsetSum _ fun q₁ _ => ?_
+    refine Continuous.mul ?_ continuous_const
+    refine Continuous.mul continuous_const ?_
+    refine Continuous.add continuous_const ?_
+    by_cases hq : q₁ = q₂
+    · simp [hq]; exact Complex.continuous_ofReal
+    · simp [hq]; exact continuous_const
+  have hclosed_dil : IsClosed (dilMap ⁻¹' (toFlat ''
+      {ρ : Matrix (Fin 3 × Fin 4) (Fin 3 × Fin 4) ℂ | InSchmidtCone 2 ρ})) :=
+    (isClosed_inSchmidtConeFlat 2).preimage hcont_dil
+  have h0_dil : (0 : ℝ) ∉ dilMap ⁻¹' (toFlat ''
+      {ρ : Matrix (Fin 3 × Fin 4) (Fin 3 × Fin 4) ℂ | InSchmidtCone 2 ρ}) := by
+    rintro ⟨ρ, hρ, hEq⟩
+    have h1 : schurGraphDilate monomialCounterexampleCoupling singhTwoByFourState = ρ :=
+      toFlat_injective (by simpa [dilMap] using hEq.symm)
+    exact not_inSchmidtCone_two_schurGraphDilate_monomialCounterexample (h1 ▸ hρ)
+  obtain ⟨δ₁, hδ₁_pos, hδ₁⟩ := Metric.isOpen_iff.mp hclosed_dil.isOpen_compl 0 h0_dil
+  let sepMap : ℝ → ((Fin 2 × Fin 4) × (Fin 2 × Fin 4) → ℂ) := fun ε =>
+    toFlat (singhTwoByFourState + (ε : ℂ) • (1 : Matrix (Fin 2 × Fin 4) (Fin 2 × Fin 4) ℂ))
+  have hcont_sep : Continuous sepMap := by
+    refine continuous_pi fun ⟨q₁, q₂⟩ => ?_
+    have hval : (fun ε : ℝ => sepMap ε (q₁, q₂)) = fun ε : ℝ =>
+        singhTwoByFourState q₁ q₂ + if q₁ = q₂ then (ε : ℂ) else 0 := by
+      ext ε
+      simp only [sepMap, toFlat, Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply,
+        smul_eq_mul, mul_ite, mul_one, mul_zero]
+    rw [hval]
+    refine Continuous.add continuous_const ?_
+    by_cases hq : q₁ = q₂
+    · simp [hq]; exact Complex.continuous_ofReal
+    · simp [hq]; exact continuous_const
+  have hclosed_sep : IsClosed (sepMap ⁻¹' (toFlat ''
+      {τ : Matrix (Fin 2 × Fin 4) (Fin 2 × Fin 4) ℂ | IsSeparable τ})) :=
+    (isClosed_inSchmidtConeFlat 1).preimage hcont_sep
+  have h0_sep : (0 : ℝ) ∉ sepMap ⁻¹' (toFlat ''
+      {τ : Matrix (Fin 2 × Fin 4) (Fin 2 × Fin 4) ℂ | IsSeparable τ}) := by
+    rintro ⟨τ, hτ, hEq⟩
+    have h1 : singhTwoByFourState = τ :=
+      toFlat_injective (by simpa [sepMap] using hEq.symm)
+    exact not_isSeparable_singhTwoByFourState (h1 ▸ hτ)
+  obtain ⟨δ₂, hδ₂_pos, hδ₂⟩ := Metric.isOpen_iff.mp hclosed_sep.isOpen_compl 0 h0_sep
+  let ε : ℝ := min δ₁ δ₂ / 2
+  have hε_pos : 0 < ε := by positivity
+  have hε_d1 : dist ε 0 < δ₁ := by
+    rw [Real.dist_eq, sub_zero, abs_of_pos hε_pos]
+    exact lt_of_lt_of_le (half_lt_self (lt_min hδ₁_pos hδ₂_pos)) (min_le_left _ _)
+  have hε_d2 : dist ε 0 < δ₂ := by
+    rw [Real.dist_eq, sub_zero, abs_of_pos hε_pos]
+    exact lt_of_lt_of_le (half_lt_self (lt_min hδ₁_pos hδ₂_pos)) (min_le_right _ _)
+  let τ : Matrix (Fin 2 × Fin 4) (Fin 2 × Fin 4) ℂ :=
+    singhTwoByFourState + (ε : ℂ) • (1 : Matrix (Fin 2 × Fin 4) (Fin 2 × Fin 4) ℂ)
+  have hτ_PPT : IsPPT τ := isPPT_add_smul_one isPPT_singhTwoByFourState (le_of_lt hε_pos)
+  have hτ_lb : ∀ x : Fin 2 × Fin 4 → ℂ,
+      ε * (∑ q : Fin 2 × Fin 4, Complex.normSq (x q)) ≤ (star x ⬝ᵥ τ.mulVec x).re :=
+    fun x => strictPos_add_smul_one isPPT_singhTwoByFourState.1 x
+  have hτPT_lb : ∀ x : Fin 2 × Fin 4 → ℂ,
+      ε * (∑ q : Fin 2 × Fin 4, Complex.normSq (x q)) ≤
+        (star x ⬝ᵥ (partialTransposeB τ).mulVec x).re := by
+    intro x
+    have hpt : partialTransposeB τ = partialTransposeB singhTwoByFourState +
+        (ε : ℂ) • (1 : Matrix (Fin 2 × Fin 4) (Fin 2 × Fin 4) ℂ) := by
+      ext ⟨i₁, b₁⟩ ⟨i₂, b₂⟩
+      simp only [τ, partialTransposeB, Matrix.add_apply, Matrix.smul_apply, Matrix.one_apply,
+        smul_eq_mul, mul_ite, mul_one, mul_zero, Prod.mk.injEq, eq_comm]
+    rw [hpt]
+    exact strictPos_add_smul_one isPPT_singhTwoByFourState.2 x
+  have hCompat : IsPPTCompatSchurCoupling monomialCounterexampleCoupling τ :=
+    isPPTCompatSchurCoupling_of_strictPosPT monomialCounterexampleCoupling hτ_PPT hε_pos hτPT_lb
+  have hnot_sep : ¬ IsSeparable τ := fun hsep => hδ₂ hε_d2 ⟨τ, hsep, rfl⟩
+  have hr4 : ¬ HasOperatorRankAtMost 4 τ := by
+    refine not_hasOperatorRankAtMost_four_of_strictPos fun v hv => ?_
+    obtain ⟨q₀, hq₀⟩ : ∃ q₀, v q₀ ≠ 0 := by
+      by_contra hno; push Not at hno; exact hv (funext hno)
+    have hsum_pos : 0 < ∑ q : Fin 2 × Fin 4, Complex.normSq (v q) :=
+      Finset.sum_pos' (fun q _ => Complex.normSq_nonneg _)
+        ⟨q₀, Finset.mem_univ q₀, Complex.normSq_pos.mpr hq₀⟩
+    exact lt_of_lt_of_le (mul_pos hε_pos hsum_pos) (hτ_lb v)
+  have hpt4 : ¬ HasOperatorRankAtMost 4 (partialTransposeB τ) := by
+    refine not_hasOperatorRankAtMost_four_of_strictPos fun v hv => ?_
+    obtain ⟨q₀, hq₀⟩ : ∃ q₀, v q₀ ≠ 0 := by
+      by_contra hno; push Not at hno; exact hv (funext hno)
+    have hsum_pos : 0 < ∑ q : Fin 2 × Fin 4, Complex.normSq (v q) :=
+      Finset.sum_pos' (fun q _ => Complex.normSq_nonneg _)
+        ⟨q₀, Finset.mem_univ q₀, Complex.normSq_pos.mpr hq₀⟩
+    exact lt_of_lt_of_le (mul_pos hε_pos hsum_pos) (hτPT_lb v)
+  have hcone := hall monomialCounterexampleCoupling τ hτ_PPT hCompat hnot_sep hr4 hpt4
+  exact hδ₁ hε_d1 ⟨schurGraphDilate monomialCounterexampleCoupling τ, hcone, rfl⟩
+
 end TruthMines.QuquartPPTSchmidtNumber
