@@ -27,6 +27,8 @@ Lean now checks the full consequence of the paired comparison. For a Boolean pha
 
 * Argument. The real fourth moment gives a 1/(k+1) rank fraction for the determinant multiplier. It cannot transfer directly to binary rank, as the projective plane incidence example in the log demonstrates.
 
+* Argument. The grouped Frobenius calculation in the log reaches a common vanishing problem over the subfield of squares. A uniform descent bound for general trilinear slice rank fails over such fields by the independent square-root construction. See inseparable-slice-rank.
+
 ## Next
 
 Seek a dimension-free comparison or a route to polylogarithmic cost beyond binary degree O(log log r). Study the radical of the Moore contraction. Its first derivative frees one anchor. Higher Hasse derivatives introduce carry terms in the Schur complement. Test algebraic cancellation or a mixed orbit and free-anchor construction. Explore the determinant multiplication rank or an amplification of the filtration argument.
