@@ -20,7 +20,8 @@ variable {Q α : Type*} [Fintype Q] [DecidableEq Q] {A : Automaton Q α}
   {R : Finset Q} {t P h b e k : ℕ}
 
 private lemma cover_all (hR : R.Nonempty)
-    {J : Finset (List α)} (hP : J.card * Fintype.card Q < P)
+    {J : Finset (List α)} {q : ℕ} (hP : J.card * (Fintype.card Q - q) < P)
+    (hlarge : ∀ j ∈ J, q < #(A.image R j))
     (hrep : ∀ u : List α, u.length ≤ P → ∃ j ∈ J,
       hull A R t P k 0 (A.image R u) = hull A R t P k 0 (A.image R j))
     (hloss : ∀ w : List α, w.length ≤ 2*P → R.card ≤ #(A.image R w) + e) :
@@ -37,7 +38,12 @@ private lemma cover_all (hR : R.Nonempty)
       simp only [U, ite_eq_left ha, ite_eq_left ha']
       exact hull_step
     · simp [U, ha]
-  obtain ⟨i, hi, hstep⟩ := simultaneous_step J U hmono hP
+  have hsize (i : ℕ) (j : List α) (hj : j ∈ J) (hn : (U i j).Nonempty) : q < #(U i j) := by
+    by_cases ha : Active i j
+    · simp only [U, ite_eq_left ha]
+      exact lt_of_lt_of_le (hlarge j hj) (card_le_card subset_hull)
+    · simp [U, ha] at hn
+  obtain ⟨i, hi, hstep⟩ := simultaneous_step_above J U hmono hsize hP
   have cover (u : List α) (hu : u.length ≤ i+1) : ∃ j ∈ J, H (i+1) u = U i j := by
     obtain ⟨j, hj, he⟩ := hrep u (by omega)
     have hall (l : ℕ) : H l u = H l j := by
@@ -74,6 +80,48 @@ private lemma cover_all (hR : R.Nonempty)
     · simp only [U, ite_eq_right ha]
       exact fun _ _ _ => empty_subset _
 
+/-- Use a packing hypothesis and a bound on the actual number of seed edges.
+A lower bound on short image size reduces the time needed to stabilize. -/
+lemma reachable_count_of_packing {q cost N : ℕ} (hR : R.Nonempty)
+    (hP : N * (Fintype.card Q - q) < P)
+    (hlarge : ∀ w : List α, w.length ≤ P → q < #(A.image R w))
+    (hcost : ∀ w : List α, w.length ≤ P →
+      #(edges (A.AreMergedWithin (t+P)) (A.image R w) (A.image R w)) ≤ cost)
+    (hpack : ∀ S : Finset (List α), (∀ w ∈ S, w.length ≤ P) →
+      (∀ u ∈ S, ∀ v ∈ S, u ≠ v →
+        h^2 ≤ #(edges (A.AreMergedWithin (t+P)) (A.image R u) (A.image R v))) →
+      S.card ≤ N)
+    (hloss : ∀ w : List α, w.length ≤ 2*P → R.card ≤ #(A.image R w) + e)
+    (hd : ∀ w : List α, w.length ≤ P → ∀ x ∈ A.image R w,
+      #(neighbors (A.AreMergedWithin (t+P)) (A.image R w) x) ≤ e) :
+    #(edges (Reachable A R t) univ univ) ≤
+      (Fintype.card Q - (R.card - (h+2*e) - e) + 2)^2 + N * cost := by
+  let k := R.card - (h+2*e)
+  let H := fun u => hull A R t P k 0 (A.image R u)
+  have packing (S : Finset (List α)) (hs : ∀ w ∈ S, w.length ≤ P)
+      (hdiff : ∀ u ∈ S, ∀ v ∈ S, u ≠ v → ¬ H u = H v) : S.card ≤ N := by
+    apply hpack S hs
+    intro u hu v hv hne
+    refine le_of_not_gt fun hlt => ?_
+    exact hdiff u hu v hv hne (hull_eq_of_cross (hs _ hu) (hs _ hv) hloss hd hlt)
+  obtain ⟨J, hJ, hlen, hrep⟩ := exists_representatives (fun u : List α => u.length ≤ P)
+    (fun u v => H u = H v) (fun _ _ => rfl) (fun _ _ _ _ he => he.symm) packing
+  obtain ⟨U, hcover, hg⟩ := cover_all (t := t) (k := k) hR
+    ((Nat.mul_le_mul_right _ hJ).trans_lt hP) (fun j hj => hlarge j (hlen j hj)) hrep hloss
+  have hseed (j : List α) (hj : j ∈ J) :
+      #(edges (A.AreMergedWithin t) (A.image R j) (A.image R j)) ≤ cost :=
+    (card_le_card (edges_mono (fun _ _ => A.areMergedWithin_mono (Nat.le_add_right t P))
+      (subset_refl _) (subset_refl _))).trans (hcost j (hlen j hj))
+  have hu := generated_count_of_cost (S := edges (Reachable A R t) univ univ)
+    (A.not_areMergedWithin_self t) (fun _ _ => A.areMergedWithin_symm) hseed hg
+    (by rintro ⟨x,y⟩ he; exact (mem_edges.mp he).2.2.1)
+    (by
+      rintro ⟨x,y⟩ he
+      obtain ⟨w, hx, hy⟩ := (mem_edges.mp he).2.2.2
+      obtain ⟨j, hj, hs⟩ := hcover w
+      exact ⟨j, hj, hs hx, hs hy⟩)
+  exact hu.trans (Nat.add_le_add_left (Nat.mul_le_mul_right _ hJ) _)
+
 /-- Count all fast ordered pairs appearing together in any image of `R`,
 assuming only loss and degree bounds on short images. -/
 lemma sparse_reachable_count (hn : 0 < Fintype.card Q) (hR : R.Nonempty)
@@ -85,34 +133,15 @@ lemma sparse_reachable_count (hn : 0 < Fintype.card Q) (hR : R.Nonempty)
       #(neighbors (A.AreMergedWithin (t+P)) (A.image R w) x) ≤ e) :
     #(edges (Reachable A R t) univ univ) ≤
       (Fintype.card Q - (R.card - (h+2*e) - e) + 2)^2 + b^b * e * Fintype.card Q := by
-  let k := R.card - (h+2*e)
-  let H := fun u => hull A R t P k 0 (A.image R u)
-  have packing (S : Finset (List α)) (hs : ∀ w ∈ S, w.length ≤ P)
-      (hdiff : ∀ u ∈ S, ∀ v ∈ S, u ≠ v → ¬ H u = H v) : S.card ≤ b^b := by
-    apply packing_bound (X := A.image R) (E := A.AreMergedWithin (t+P)) hn hb herr S
-      (fun w hw => hd w (hs w hw))
-    intro u hu v hv hne
-    refine hsep.trans (Nat.mul_le_mul_left b (le_of_not_gt fun hlt => ?_))
-    exact hdiff u hu v hv hne (hull_eq_of_cross (hs _ hu) (hs _ hv) hloss hd hlt)
-  obtain ⟨J, hJ, hlen, hrep⟩ := exists_representatives (fun u : List α => u.length ≤ P)
-    (fun u v => H u = H v) (fun _ _ => rfl) (fun _ _ _ _ he => he.symm) packing
-  obtain ⟨U, hcover, hg⟩ := cover_all (t := t) (k := k) hR
-    ((Nat.mul_le_mul_right _ hJ).trans_lt hP) hrep hloss
-  have hdeg (j : List α) (hj : j ∈ J) (x : Q) (hx : x ∈ A.image R j) :
-      #(neighbors (A.AreMergedWithin t) (A.image R j) x) ≤ e := by
-    refine le_trans (card_le_card ?_) (hd j (hlen j hj) x hx)
-    intro y hy
-    obtain ⟨hy, he⟩ := mem_neighbors.mp hy
-    exact mem_neighbors.mpr ⟨hy, A.areMergedWithin_mono (Nat.le_add_right _ _) he⟩
-  have hu := generated_count (S := edges (Reachable A R t) univ univ)
-    (A.not_areMergedWithin_self t) (fun _ _ => A.areMergedWithin_symm) hdeg hg
-    (by rintro ⟨x,y⟩ he; exact (mem_edges.mp he).2.2.1)
-    (by
-      rintro ⟨x,y⟩ he
-      obtain ⟨w, hx, hy⟩ := (mem_edges.mp he).2.2.2
-      obtain ⟨j, hj, hs⟩ := hcover w
-      exact ⟨j, hj, hs hx, hs hy⟩)
-  exact hu.trans (Nat.add_le_add_left (Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ hJ)) _)
+  rw [mul_assoc (b^b)]
+  refine reachable_count_of_packing (q := 0) hR hP
+    (fun w _ => card_pos.mpr (A.image_nonempty hR w)) ?_ ?_ hloss hd
+  · intro w hw
+    rw [mul_comm e]
+    exact (count_le_of_degree (hd w hw)).trans (Nat.mul_le_mul_right _ (card_le_univ _))
+  · intro S hs hc
+    exact packing_bound hn hb herr S (fun w hw => hd w (hs w hw))
+      (fun u hu v hv hne => hsep.trans (Nat.mul_le_mul_left b (hc u hu v hv hne)))
 
 /-- Express the closure bound as the square of the corank plus the
 linear cost of the errors in degree and rank. -/

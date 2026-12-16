@@ -15,7 +15,8 @@ namespace TruthMines.AvoidingThreshold
 
 variable {Q α : Type*} [Fintype Q] [DecidableEq Q] {A : Automaton Q α} {q : Q} {T : ℕ}
 
-private lemma steer (A : Automaton Q α) (q : Q) (X : Finset Q)
+/-- A path from a set to a reachable target needs at most one step per missing state. -/
+lemma steer (A : Automaton Q α) (q : Q) (X : Finset Q)
     (hx : ∃ x ∈ X, ∃ u, A.eval x u = q) :
     ∃ u : List α, u.length + #X ≤ Fintype.card Q ∧ q ∈ A.image X u := by
   by_cases hq : q ∈ X

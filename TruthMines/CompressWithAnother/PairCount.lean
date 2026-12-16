@@ -149,20 +149,17 @@ private lemma separate (hi : ∀ x, ¬ E x x) (hs : ∀ ⦃x y⦄, E x y → E y
 
 /-- Count a family of fast ordered pairs covered by generated sets.
 The price for each seed is only its own internal fast edges. -/
-lemma generated_count (hi : ∀ x, ¬ E x x) (hs : ∀ ⦃x y⦄, E x y → E y x)
-    {I : Finset J} {X U : J → Finset Q} {e : ℕ}
-    (hdeg : ∀ j ∈ I, ∀ x ∈ X j, #(neighbors E (X j) x) ≤ e)
+lemma generated_count_of_cost (hi : ∀ x, ¬ E x x) (hs : ∀ ⦃x y⦄, E x y → E y x)
+    {I : Finset J} {X U : J → Finset Q} {cost : ℕ}
+    (hcost : ∀ j ∈ I, #(edges E (X j) (X j)) ≤ cost)
     (hg : ∀ j ∈ I, Generated E d (X j) (U j))
     (he : ∀ p ∈ S, E p.1 p.2)
     (hcover : ∀ p ∈ S, ∃ j ∈ I, p.1 ∈ U j ∧ p.2 ∈ U j) :
-    S.card ≤ (Fintype.card Q - d + 2)^2 + I.card * e * Fintype.card Q := by
+    S.card ≤ (Fintype.card Q - d + 2)^2 + I.card * cost := by
   let T := I.biUnion fun j => edges E (X j) (X j)
-  have ht : T.card ≤ I.card * e * Fintype.card Q := by
+  have ht : T.card ≤ I.card * cost := by
     refine card_biUnion_le.trans ?_
-    calc
-      _ ≤ ∑ _j ∈ I, Fintype.card Q * e := sum_le_sum fun j hj =>
-        (count_le_of_degree (hdeg j hj)).trans (Nat.mul_le_mul_right _ (card_le_univ _))
-      _ = _ := by simp; ring
+    simpa using sum_le_sum hcost
   let r := Fintype.card Q - (d+2)
   have hsep : CanSeparate (S \ T) r := by
     intro D hD hn
@@ -187,5 +184,19 @@ lemma generated_count (hi : ∀ x, ¬ E x x) (hs : ∀ ⦃x y⦄, E x y → E y 
   have hs' := card_sdiff_add_card_inter S T
   have := card_le_card (inter_subset_right (s₁ := S) (s₂ := T))
   omega
+
+/-- Specialize the seed cost to a uniform degree bound. -/
+lemma generated_count (hi : ∀ x, ¬ E x x) (hs : ∀ ⦃x y⦄, E x y → E y x)
+    {I : Finset J} {X U : J → Finset Q} {e : ℕ}
+    (hdeg : ∀ j ∈ I, ∀ x ∈ X j, #(neighbors E (X j) x) ≤ e)
+    (hg : ∀ j ∈ I, Generated E d (X j) (U j))
+    (he : ∀ p ∈ S, E p.1 p.2)
+    (hcover : ∀ p ∈ S, ∃ j ∈ I, p.1 ∈ U j ∧ p.2 ∈ U j) :
+    S.card ≤ (Fintype.card Q - d + 2)^2 + I.card * e * Fintype.card Q := by
+  rw [mul_assoc I.card]
+  apply generated_count_of_cost hi hs _ hg he hcover
+  intro j hj
+  rw [mul_comm e]
+  exact (count_le_of_degree (hdeg j hj)).trans (Nat.mul_le_mul_right _ (card_le_univ _))
 
 end TruthMines.CompressWithAnother

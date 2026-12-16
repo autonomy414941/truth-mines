@@ -60,21 +60,36 @@ lemma exists_representatives (P : I → Prop) (B : I → I → Prop) {K : ℕ}
   omega
 
 omit [DecidableEq Q] in
+/-- Once a set becomes nonempty it has more than `q` points, so only
+the last `n-q` increases (including activation) need to be counted. -/
+lemma simultaneous_step_above {q : ℕ} (J : Finset I) (U : ℕ → I → Finset Q)
+    (hmono : ∀ i j, U i j ⊆ U (i + 1) j)
+    (hlarge : ∀ i j, j ∈ J → (U i j).Nonempty → q < #(U i j))
+    {P : ℕ} (hP : J.card * (Fintype.card Q - q) < P) :
+    ∃ i < P, ∀ j ∈ J, U (i+1) j = U i j := by
+  let f := fun i => ∑ j ∈ J, (#(U i j) - q)
+  have hinc (i : ℕ) (j : I) : #(U i j) - q ≤ #(U (i+1) j) - q :=
+    Nat.sub_le_sub_right (card_le_card (hmono i j)) _
+  have hle (i : ℕ) : f i ≤ f (i+1) := sum_le_sum fun j _ => hinc i j
+  have hcap (i : ℕ) : f i ≤ J.card * (Fintype.card Q - q) := by
+    simpa [f] using (sum_le_sum fun j (_ : j ∈ J) =>
+      Nat.sub_le_sub_right (card_le_univ (U i j)) q)
+  obtain ⟨i, hi, hd⟩ := exists_calm_step hle hcap (by omega : 1 ≤ P) 0 1
+  simp only [zero_add, mul_one, Nat.div_eq_of_lt hP] at hd
+  have heq : f i = f (i+1) := by have := hle i; omega
+  have hcard := (sum_eq_sum_iff_of_le (s := J) (fun j _ => hinc i j)).mp heq
+  refine ⟨i, hi, fun j hj => (eq_of_subset_of_card_le (hmono i j) ?_).symm⟩
+  have := hcard j hj
+  by_contra! h
+  have := hlarge (i+1) j hj (card_pos.mp (by omega))
+  omega
+
+omit [DecidableEq Q] in
 lemma simultaneous_step (J : Finset I) (U : ℕ → I → Finset Q)
     (hmono : ∀ i j, U i j ⊆ U (i + 1) j)
     {P : ℕ} (hP : J.card * Fintype.card Q < P) :
     ∃ i < P, ∀ j ∈ J, U (i+1) j = U i j := by
-  let f := fun i => ∑ j ∈ J, #(U i j)
-  have hle (i : ℕ) : f i ≤ f (i+1) :=
-    sum_le_sum fun j _ => card_le_card (hmono i j)
-  have hcap (i : ℕ) : f i ≤ J.card * Fintype.card Q := by
-    simpa [f] using (sum_le_sum fun j (_ : j ∈ J) => card_le_univ (U i j))
-  obtain ⟨i, hi, hd⟩ := exists_calm_step hle hcap (by omega : 1 ≤ P) 0 1
-  simp only [zero_add, mul_one, Nat.div_eq_of_lt hP] at hd
-  have heq : f i = f (i+1) := by have := hle i; omega
-  have hcard := (sum_eq_sum_iff_of_le (s := J)
-    (fun j _ => card_le_card (hmono i j))).mp heq
-  exact ⟨i, hi, fun j hj => (eq_of_subset_of_card_le (hmono i j) (hcard j hj).ge).symm⟩
+  exact simultaneous_step_above (q := 0) J U hmono (fun _ _ _ h => card_pos.mpr h) hP
 
 variable (A : Automaton Q α)
 
