@@ -194,4 +194,5 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Draft #717 head 1faa9e8f extends h=4,a=3/2 to arbitrary independent Walsh supports (degree >=2, overlaps allowed); analytic Bessel/curvature proof and strict rational margin. Existing two-mode checker independently passes 15747 cases under Python -O. Metadata still lists two modes. Independent review, binary-dependent supports, and general h/order remain open.
+
+Draft #717 independent supports. New paper bridge: no binary relation of length <=5 and density <=2 suffices by same moments. Length-five relations also allowed if each coordinate occurs in <=2 supports, no shorter relation, and Walsh coefficient l1<=1: new projection error <=A^3 sqrt(T) by group Young. Triple overlap and shorter relations remain open; not added to draft.
