@@ -178,4 +178,5 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Finite certificate (integer aggregation and rational sqrt brackets, not Lean): h=4,a=3/2,n=3, all fair pairwise-independent inputs. Use cubic Taylor lower bound for R^1.5 at 1. Odd coefficients vanish; unnormalized even coefficients enclosed by (1076,1077),(407,408),(880,881),(11344,11345),(51,52),(-.022,-.021). Final term absorbed by quadratic. General finite h open.
+
+Finite h=4,a=3/2: all single-Walsh parity inputs, any dimension, any strength. For odd degree r>=3 cubic Taylor lower bound in likelihood ratio has positive coefficients of w^2 through w^10 and a tiny negative w^12 absorbed by w^2. Tilted one-column moment expressions to power r give uniform bounds; r=1 scalar, even r tangent Jensen. Mixed Walsh inputs open; paper argument, not Lean.
