@@ -12,23 +12,26 @@ and the recent small-cycle bounds.
 
 ## Central gap
 
-Need an integral basis matrix B of large determinant whose inverse
-has minimum sup norm at least b/n on nonzero integer vectors.
-Prove the required principal-minor certificate and convert to
-graphs without losing cardinality.
+The determinant recurrence and P0 condition have been checked locally
+in Lean, as has the subgroup order. The remaining steps are the
+specialization and the conversion to ordinary fraction graphs.
 
 ## Ruled out
 
-No new exclusions yet.
+No exclusions needed for this route.
 
 ## Next
 
-For n=bt+a, use diagonal t, upper entries −a b^(j−i−1) and lower
-entries floor(t/b^i)b^j (zero-based). Multiply on the right by
-I minus the subdiagonal shift divided by b. The result is lower
-bidiagonal except for its last column. A recurrence for mixed
-determinants should prove the principal-minor signs.
+For n=bt+a take B with diagonal t, upper entries −a b^(j−i−1) and lower
+entries floor(t/b^i)b^j (zero-based). The simpler transformation
+D=diag(b^(i+1)) B diag(b^(-j)) yields L−aJ where L is lower triangular
+with diagonal n and strict lower entries n−b(t mod b^i). Its determinant
+comes from a rank-one update. In place of mixed determinant recurrences
+use a sign argument on prefix sums and continuity of principal determinants.
+
+Prove the rounding lemma and the explicit Bohman specialization. For
+b dividing t and d≥2 the short vector follows from B(b,−1,0,…)ᵀ=n e₀.
 
 ## Branch / PR
 
-None.
+Local proof in development.
