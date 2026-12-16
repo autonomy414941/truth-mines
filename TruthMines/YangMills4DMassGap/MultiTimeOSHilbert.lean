@@ -65,14 +65,25 @@ multi-time Wilson loops, and odd-parity time-difference operators):
    `osCrossCorrelator_comm`, `osCrossCorrelator_jointHankel_sampled_complex_nonneg`,
    `osCrossCorrelator_jointShiftedHankel_sampled_complex_nonneg`,
    `exists_subseq_continuum_jointMultiChannel_osQuotient_contraction`,
-   `infiniteVolume_jointMultiChannel_osQuotient_contraction`):
+   `infiniteVolume_jointMultiChannel_osQuotient_contraction`,
+   `osCorrelator_pow_le_chord`,
+   `osCorrelator_rescaled_le_of_osNormBound`,
+   `osCorrelator_rescaled_le_of_osNormBound_and_blockTransfer`,
+   `IsJointMultiChannelOSGramFamily.stieltjes_diag`,
+   `exists_subseq_continuum_jointMultiChannel_osQuotient_of_osNormBound`,
+   `exists_subseq_continuum_jointMultiChannel_osQuotient_contraction_of_osNormBound`,
+   `exists_subseq_nonTrivial_continuum_osQuotient_massGap_of_macroscopic4DSpacetimeSlab_and_halfIntervalRatio`):
    Constructs the complexified multi-time formal vector space `OSFormalState ι = (ℕ × ι) →₀ ℂ`,
    quotients by the OS null space `𝒩 = {ψ | ⟨ψ, ψ⟩ = 0}` (`OSQuotientSpace hΓ`), proves well-defined
    self-adjoint time-shift semigroup action `osQuotientShift` with strict positive-definiteness
    (`osQuotientNormSq hΓ Ψ = 0 ↔ Ψ = 0`) and unit-prefactor exponential contraction across
-   arbitrary complex multi-channel superpositions, and extracts a **single common subsequence**
-   from the 4D `SU(N)` Wilson measure under `hmacro_4d_slab` (as well as subsequence-free `ℤ⁴`
-   multi-channel quotient contraction across `0 < β < 1 / 72`).
+   arbitrary complex multi-channel superpositions, separates all-coupling OS-norm-bounded
+   subsequential compactness from slab-contraction decay via the finite-torus OS log-convex chord
+   inequality (reconciling unit OS-norm renormalization with `t = 0` UV variance divergence), and
+   proves along a single common subsequence that adjoining the positive-time-shifted cubic-plaquette
+   channel `Option ι` yields a strictly non-trivial continuum quotient space (`‖Ψ₀‖² = 1`,
+   `c_half² ≤ Γ none none 1`, two-sided continuum mass-gap sandwich, and simultaneous all-sector
+   contraction; plus subsequence-free `ℤ⁴` multi-channel quotient contraction across `0 < β < 1 / 72`).
 -/
 
 @[expose] public section
@@ -5660,5 +5671,1814 @@ theorem infiniteVolume_jointMultiChannel_osQuotient_contraction
     hT0, hTcomp, hTsa, hTch,
     fun τ Ψ Ξ => by simpa only [hpow_eq τ] using hTcs τ Ψ Ξ,
     fun τ Ψ => by simpa only [hpow2_eq τ] using hTnorm τ Ψ⟩
+
+/-! ## Section 6: Finite-Torus OS Log-Convex Chord Inequality, OS-Norm-Bounded Multi-Channel Compactness vs. Contraction, and Non-Degenerate Continuum `OSQuotientSpace` -/
+
+private theorem eq_zero_of_nonneg_of_sq_nonpos {x : ℝ} (hx : 0 ≤ x) (h : x ^ 2 ≤ 0) : x = 0 := by
+  by_contra hne
+  have hp : 0 < x := lt_of_le_of_ne hx (Ne.symm hne)
+  have hsq : 0 < x ^ 2 := by rw [sq]; exact mul_pos hp hp
+  linarith
+
+private theorem logConvex_chord_pow_le_of_pos (f : ℕ → ℝ) {K : ℕ}
+    (hall_pos : ∀ t : ℕ, t ≤ K → 0 < f t)
+    (hlc : ∀ t : ℕ, 1 ≤ t → t < K → (f t) ^ 2 ≤ f (t - 1) * f (t + 1))
+    {τ : ℕ} (hτ_lt : τ < K) :
+    (f τ) ^ K ≤ (f 0) ^ (K - τ) * (f K) ^ τ := by
+  have hf0_pos : 0 < f 0 := hall_pos 0 (Nat.zero_le K)
+  have hfK_pos : 0 < f K := hall_pos K le_rfl
+  let g : ℕ → ℝ := fun t => Real.log (f t)
+  let Δ : ℕ → ℝ := fun i => g (i + 1) - g i
+  have hΔ_step : ∀ i : ℕ, i + 1 < K → Δ i ≤ Δ (i + 1) := by
+    intro i hi
+    have h1 := hlc (i + 1) (by omega) hi
+    have h2 : i + 1 + 1 = i + 2 := by omega
+    rw [Nat.add_sub_cancel, h2] at h1
+    have hfi1 : 0 < f (i + 1) := hall_pos (i + 1) (by omega)
+    have hfi0 : 0 < f i := hall_pos i (by omega)
+    have hfi2 : 0 < f (i + 2) := hall_pos (i + 2) (by omega)
+    have hlog := Real.log_le_log (sq_pos_of_pos hfi1) h1
+    rw [Real.log_pow, Nat.cast_ofNat, Real.log_mul (ne_of_gt hfi0) (ne_of_gt hfi2)] at hlog
+    dsimp only [Δ, g]
+    rw [h2]
+    linarith
+  have hΔ_mono : ∀ i j : ℕ, i ≤ j → j < K → Δ i ≤ Δ j := by
+    intro i j hij hjK
+    induction j with
+    | zero =>
+        have hi0 : i = 0 := by omega
+        subst hi0; exact le_rfl
+    | succ j ih =>
+        by_cases hij' : i ≤ j
+        · exact le_trans (ih hij' (by omega)) (hΔ_step j hjK)
+        · have heq : i = j + 1 := by omega
+          subst heq; exact le_rfl
+  have htele : ∀ n : ℕ, ∑ i ∈ Finset.range n, Δ i = g n - g 0 := by
+    intro n
+    induction n with
+    | zero => simp
+    | succ n ih =>
+        rw [Finset.sum_range_succ, ih]
+        dsimp only [Δ]; ring
+  have hsum_left : ∑ i ∈ Finset.range τ, Δ i = g τ - g 0 := htele τ
+  have hsum_right : ∑ j ∈ Finset.Ico τ K, Δ j = g K - g τ := by
+    have hsplit := Finset.sum_range_add_sum_Ico Δ (le_of_lt hτ_lt)
+    rw [hsum_left, htele K] at hsplit
+    linarith
+  have hdbl :
+      ∑ i ∈ Finset.range τ, ∑ j ∈ Finset.Ico τ K, Δ i ≤
+        ∑ i ∈ Finset.range τ, ∑ j ∈ Finset.Ico τ K, Δ j := by
+    refine Finset.sum_le_sum fun i hi => Finset.sum_le_sum fun j hj => ?_
+    have hi_lt : i < τ := Finset.mem_range.mp hi
+    have hj_mem := Finset.mem_Ico.mp hj
+    exact hΔ_mono i j (by omega) hj_mem.2
+  have hlhs_eq :
+      (∑ i ∈ Finset.range τ, ∑ _j ∈ Finset.Ico τ K, Δ i) =
+        ((K - τ : ℕ) : ℝ) * (g τ - g 0) := by
+    simp_rw [Finset.sum_const, Nat.card_Ico, nsmul_eq_mul]
+    rw [← Finset.mul_sum, hsum_left]
+  have hrhs_eq :
+      (∑ _i ∈ Finset.range τ, ∑ j ∈ Finset.Ico τ K, Δ j) =
+        (τ : ℝ) * (g K - g τ) := by
+    rw [Finset.sum_comm]
+    simp_rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+    rw [← Finset.mul_sum, hsum_right]
+  rw [hlhs_eq, hrhs_eq] at hdbl
+  have hK_split : ((K - τ : ℕ) : ℝ) + (τ : ℝ) = (K : ℝ) := by
+    exact_mod_cast Nat.sub_add_cancel (le_of_lt hτ_lt)
+  have hg_ineq : (K : ℝ) * g τ ≤ ((K - τ : ℕ) : ℝ) * g 0 + (τ : ℝ) * g K := by
+    have hrew : (K : ℝ) * g τ = (((K - τ : ℕ) : ℝ) + (τ : ℝ)) * g τ := by
+      rw [hK_split]
+    linarith
+  have hexp := Real.exp_le_exp.mpr hg_ineq
+  have hexp_lhs : Real.exp ((K : ℝ) * g τ) = (f τ) ^ K := by
+    dsimp only [g]
+    rw [Real.exp_nat_mul, Real.exp_log (hall_pos τ (le_of_lt hτ_lt))]
+  have hexp_rhs :
+      Real.exp (((K - τ : ℕ) : ℝ) * g 0 + (τ : ℝ) * g K) =
+        (f 0) ^ (K - τ) * (f K) ^ τ := by
+    dsimp only [g]
+    rw [Real.exp_add, Real.exp_nat_mul, Real.exp_nat_mul,
+      Real.exp_log hf0_pos, Real.exp_log hfK_pos]
+  rwa [hexp_lhs, hexp_rhs] at hexp
+
+private theorem logConvex_chord_pow_le (f : ℕ → ℝ) {K : ℕ} (hK : 1 ≤ K)
+    (hnn : ∀ t : ℕ, t ≤ K → 0 ≤ f t)
+    (hlc : ∀ t : ℕ, 1 ≤ t → t < K → (f t) ^ 2 ≤ f (t - 1) * f (t + 1))
+    {τ : ℕ} (hτ : τ ≤ K) :
+    (f τ) ^ K ≤ (f 0) ^ (K - τ) * (f K) ^ τ := by
+  by_cases hτ0 : τ = 0
+  · subst hτ0; simp
+  · by_cases hτK : τ = K
+    · subst hτK; simp
+    · have hτ1 : 1 ≤ τ := Nat.pos_of_ne_zero hτ0
+      have hτ_lt : τ < K := lt_of_le_of_ne hτ hτK
+      by_cases hex0 : ∃ t : ℕ, 1 ≤ t ∧ t < K ∧ f t ≤ 0
+      · rcases hex0 with ⟨t, ht1, htK, hft_le⟩
+        have hft0 : f t = 0 := le_antisymm hft_le (hnn t (le_of_lt htK))
+        have hfwd : ∀ d : ℕ, t + d < K → f (t + d) = 0 := by
+          intro d
+          induction d with
+          | zero => intro _; simpa using hft0
+          | succ d ih =>
+              intro htd
+              rw [← Nat.add_assoc] at htd ⊢
+              have h1 := hlc (t + d + 1) (by omega) htd
+              rw [Nat.add_sub_cancel, ih (by omega), zero_mul] at h1
+              exact eq_zero_of_nonneg_of_sq_nonpos (hnn (t + d + 1) (le_of_lt htd)) h1
+        have hbwd : ∀ d : ℕ, 1 ≤ t - d → d ≤ t → f (t - d) = 0 := by
+          intro d
+          induction d with
+          | zero => intro _ _; simpa using hft0
+          | succ d ih =>
+              intro h1_sub hd_le
+              have hs_lt : t - (d + 1) < K := by omega
+              have h1 := hlc (t - (d + 1)) h1_sub hs_lt
+              have hidx : t - (d + 1) + 1 = t - d := by omega
+              rw [hidx, ih (by omega) (by omega), mul_zero] at h1
+              exact eq_zero_of_nonneg_of_sq_nonpos (hnn (t - (d + 1)) (le_of_lt hs_lt)) h1
+        have hfτ0 : f τ = 0 := by
+          by_cases hcmp : t ≤ τ
+          · have h := hfwd (τ - t) (by omega)
+            rwa [Nat.add_sub_of_le hcmp] at h
+          · have h := hbwd (t - τ) (by omega) (by omega)
+            rwa [Nat.sub_sub_self (by omega)] at h
+        rw [hfτ0, zero_pow (by omega : K ≠ 0)]
+        exact mul_nonneg (pow_nonneg (hnn 0 (Nat.zero_le K)) _) (pow_nonneg (hnn K le_rfl) _)
+      · have hpos_int : ∀ t : ℕ, 1 ≤ t → t < K → 0 < f t := by
+          intro t ht1 htK
+          by_contra hnp
+          exact hex0 ⟨t, ht1, htK, not_lt.mp hnp⟩
+        have hf1_pos : 0 < f 1 := hpos_int 1 le_rfl (by omega)
+        have hfKm1_pos : 0 < f (K - 1) := hpos_int (K - 1) (by omega) (by omega)
+        have hf0_pos : 0 < f 0 := by
+          have h1 := hlc 1 le_rfl (by omega)
+          have hsq : 0 < (f 1) ^ 2 := sq_pos_of_pos hf1_pos
+          by_contra h0
+          have hf0_eq : f 0 = 0 := le_antisymm (not_lt.mp h0) (hnn 0 (Nat.zero_le K))
+          rw [Nat.sub_self, hf0_eq, zero_mul] at h1
+          linarith
+        have hfK_pos : 0 < f K := by
+          have h1 := hlc (K - 1) (by omega) (by omega)
+          have hsq : 0 < (f (K - 1)) ^ 2 := sq_pos_of_pos hfKm1_pos
+          rw [show K - 1 + 1 = K by omega] at h1
+          by_contra h0
+          have hfK_eq : f K = 0 := le_antisymm (not_lt.mp h0) (hnn K le_rfl)
+          rw [hfK_eq, mul_zero] at h1
+          linarith
+        have hall_pos : ∀ t : ℕ, t ≤ K → 0 < f t := by
+          intro t ht
+          by_cases ht0 : t = 0
+          · rwa [ht0]
+          · by_cases htK : t = K
+            · rwa [htK]
+            · exact hpos_int t (Nat.pos_of_ne_zero ht0) (lt_of_le_of_ne ht htK)
+        exact logConvex_chord_pow_le_of_pos f hall_pos hlc hτ_lt
+
+/-- **Finite-Torus Multi-Time OS Log-Convex Chord Inequality**:
+On any even-time 4D periodic torus `L 0 = 2 * M` (`2 ≤ M`, `0 ≤ β`), for any multi-time
+positive-window observable `IsMultiTimePosWindowObservable r F`, any endpoint `1 ≤ K` with
+`K + r ≤ M`, and any `τ ≤ K`,
+`(osCorrelator N L β F τ) ^ K ≤ (osCorrelator N L β F 0) ^ (K - τ) * (osCorrelator N L β F K) ^ τ`. -/
+theorem osCorrelator_pow_le_chord {N : ℕ}
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M r K : ℕ}
+    (heven : L 0 = 2 * M) (hM2 : 2 ≤ M) {β : ℝ} (hβ : 0 ≤ β)
+    {F : GaugeConfig N L → ℝ} (hF : IsMultiTimePosWindowObservable r F)
+    (hK1 : 1 ≤ K) (hKM : K + r ≤ M) {τ : ℕ} (hτ : τ ≤ K) :
+    (osCorrelator N L β F τ) ^ K ≤
+      (osCorrelator N L β F 0) ^ (K - τ) * (osCorrelator N L β F K) ^ τ :=
+  logConvex_chord_pow_le (osCorrelator N L β F) hK1
+    (fun t ht => osCorrelator_nonneg heven hM2 hβ hF (by omega) (by omega))
+    (fun t ht1 htK => osCorrelator_unit_logConvex heven hM2 hβ hF ht1 (by omega))
+    hτ
+
+/-- **All-Coupling Slab-Free OS-Norm Horizon Bound for Rescaled Multi-Time OS Correlators**:
+Bounds `Z² osCorrelator N L β F τ` purely in terms of the OS Hilbert-norm bound
+`Z² osCorrelator N L β F 0 ≤ B_os` and the sub-horizon exponent `(τ / (M - r)) ln(max 1 (Z² Var_β(F)))`
+(valid at **all** `β ≥ 0` with **zero** slab contraction hypothesis, reconciling unit OS-norm
+renormalization of positive-time-shifted states with `t = 0` UV variance divergence). -/
+theorem osCorrelator_rescaled_le_of_osNormBound {N : ℕ}
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M r : ℕ}
+    (heven : L 0 = 2 * M) (hM2 : 2 ≤ M) {β Z B_os : ℝ} (hβ : 0 ≤ β)
+    {F : GaugeConfig N L → ℝ} (hF : IsMultiTimePosWindowObservable r F)
+    (hrM : r < M) (hos0 : Z ^ 2 * osCorrelator N L β F 0 ≤ B_os)
+    {τ : ℕ} (hτ : τ ≤ M - r) :
+    Z ^ 2 * osCorrelator N L β F τ ≤
+      max B_os 1 *
+        Real.exp
+          (((τ : ℝ) / ((M - r : ℕ) : ℝ)) *
+            Real.log (max 1 (Z ^ 2 * wilsonVariance N L β F))) := by
+  set K : ℕ := M - r
+  have hK1 : 1 ≤ K := by dsimp only [K]; omega
+  have hKM : K + r ≤ M := by dsimp only [K]; omega
+  set B₁ : ℝ := max B_os 1
+  have hB₁_ge1 : 1 ≤ B₁ := le_max_right _ _
+  have hB₁_pos : 0 < B₁ := lt_of_lt_of_le zero_lt_one hB₁_ge1
+  set Mv : ℝ := max 1 (Z ^ 2 * wilsonVariance N L β F)
+  have hMv_ge1 : 1 ≤ Mv := le_max_left _ _
+  have hMv_pos : 0 < Mv := lt_of_lt_of_le zero_lt_one hMv_ge1
+  have hFτ_nn : 0 ≤ osCorrelator N L β F τ :=
+    osCorrelator_nonneg heven hM2 hβ hF (by omega) (by omega)
+  have hF0_nn : 0 ≤ osCorrelator N L β F 0 :=
+    osCorrelator_nonneg heven hM2 hβ hF (by omega) (by omega)
+  have hFK_nn : 0 ≤ osCorrelator N L β F K :=
+    osCorrelator_nonneg heven hM2 hβ hF (by omega) (by omega)
+  have hFK_le_var : osCorrelator N L β F K ≤ wilsonVariance N L β F := by
+    set μF := wilsonExpectation N L β F
+    let Ft : GaugeConfig N L → ℝ := fun U => F (siteReflectConfig U) - μF
+    let Gt : GaugeConfig N L → ℝ := fun U => F (timeShiftConfig (K : ZMod (L 0)) U) - μF
+    have hFt_c : Continuous Ft :=
+      (hF.continuous.comp continuous_siteReflectConfig).sub continuous_const
+    have hGt_c : Continuous Gt :=
+      (hF.continuous.comp (continuous_timeShiftConfig (K : ZMod (L 0)))).sub continuous_const
+    have hcs := wilsonExpectation_mul_sq_le_l2 β hFt_c hGt_c
+    have hcorr : osCorrelator N L β F K = wilsonExpectation N L β (fun U => Ft U * Gt U) := by
+      unfold osCorrelator osCrossCorrelator wilsonCovariance
+      rw [wilsonExpectation_siteReflectConfig β F, wilsonExpectation_timeShiftConfig β _ F]
+    have hv1 : wilsonExpectation N L β (fun U => (Ft U) ^ 2) = wilsonVariance N L β F := by
+      have h := wilsonVariance_siteReflectConfig β F
+      unfold wilsonVariance at h
+      rwa [wilsonExpectation_siteReflectConfig β F] at h
+    have hv2 : wilsonExpectation N L β (fun U => (Gt U) ^ 2) = wilsonVariance N L β F := by
+      have h := wilsonVariance_timeShiftConfig β (K : ZMod (L 0)) F
+      unfold wilsonVariance at h
+      rwa [wilsonExpectation_timeShiftConfig β _ F] at h
+    rw [← hcorr, hv1, hv2, ← sq] at hcs
+    have h := Real.sqrt_le_sqrt hcs
+    rwa [Real.sqrt_sq hFK_nn, Real.sqrt_sq (wilsonVariance_nonneg β F)] at h
+  have hZFK_le : Z ^ 2 * osCorrelator N L β F K ≤ Mv :=
+    le_trans (mul_le_mul_of_nonneg_left hFK_le_var (sq_nonneg Z)) (le_max_right _ _)
+  have hZ0_le : Z ^ 2 * osCorrelator N L β F 0 ≤ B₁ := le_trans hos0 (le_max_left _ _)
+  have hchord := osCorrelator_pow_le_chord heven hM2 hβ hF hK1 hKM hτ
+  have hpow_le :
+      (Z ^ 2 * osCorrelator N L β F τ) ^ K ≤
+        (B₁ * Real.exp (((τ : ℝ) / (K : ℝ)) * Real.log Mv)) ^ K := by
+    have hZpow : (Z ^ 2) ^ K = (Z ^ 2) ^ (K - τ) * (Z ^ 2) ^ τ := by
+      rw [← pow_add, Nat.sub_add_cancel hτ]
+    have hlhs :
+        (Z ^ 2 * osCorrelator N L β F τ) ^ K ≤
+          (Z ^ 2 * osCorrelator N L β F 0) ^ (K - τ) *
+            (Z ^ 2 * osCorrelator N L β F K) ^ τ := by
+      rw [mul_pow, mul_pow, mul_pow, hZpow]
+      have h := mul_le_mul_of_nonneg_left hchord (pow_nonneg (sq_nonneg Z) K)
+      rw [hZpow] at h
+      linarith [show ((Z ^ 2) ^ (K - τ) * (Z ^ 2) ^ τ) *
+          (osCorrelator N L β F 0 ^ (K - τ) * osCorrelator N L β F K ^ τ) =
+        ((Z ^ 2) ^ (K - τ) * osCorrelator N L β F 0 ^ (K - τ)) *
+          ((Z ^ 2) ^ τ * osCorrelator N L β F K ^ τ) by ring]
+    have hB_pow : (Z ^ 2 * osCorrelator N L β F 0) ^ (K - τ) ≤ B₁ ^ K :=
+      le_trans (pow_le_pow_left₀ (mul_nonneg (sq_nonneg Z) hF0_nn) hZ0_le _)
+        (pow_le_pow_right₀ hB₁_ge1 (Nat.sub_le K τ))
+    have hM_pow : (Z ^ 2 * osCorrelator N L β F K) ^ τ ≤ Mv ^ τ :=
+      pow_le_pow_left₀ (mul_nonneg (sq_nonneg Z) hFK_nn) hZFK_le τ
+    have hrhs_eq :
+        (B₁ * Real.exp (((τ : ℝ) / (K : ℝ)) * Real.log Mv)) ^ K = B₁ ^ K * Mv ^ τ := by
+      rw [mul_pow, ← Real.exp_nat_mul]
+      have hKr_ne : (K : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+      have harg : (K : ℝ) * (((τ : ℝ) / (K : ℝ)) * Real.log Mv) = (τ : ℝ) * Real.log Mv := by
+        field_simp [hKr_ne]
+      rw [harg, Real.exp_nat_mul, Real.exp_log hMv_pos]
+    rw [hrhs_eq]
+    exact le_trans hlhs
+      (mul_le_mul hB_pow hM_pow
+        (pow_nonneg (mul_nonneg (sq_nonneg Z) hFK_nn) _) (pow_nonneg (le_of_lt hB₁_pos) _))
+  exact le_of_pow_le_pow_left₀ (by omega : K ≠ 0)
+    (mul_nonneg (le_of_lt hB₁_pos) (le_of_lt (Real.exp_pos _))) hpow_le
+
+/-- **OS-Norm-Bounded Block-Transfer Exponential Decay via Finite-Torus Log-Convex Chord**:
+Under `HasBlockTransferContraction N L M ℓ β q₀` (`1 ≤ ℓ`, `0 < q₀ < 1`), bounds
+`Z² osCorrelator N L β F τ` at any `τ ≤ M - r` with **exact cancellation of `M - r` in the
+exponential decay rate** `((-ln q₀) / ℓ) * τ` while damping `Z² Var_β(F) * (q₀⁻¹)^{S_R}` by the
+sub-horizon power `τ / (M - r)`. -/
+theorem osCorrelator_rescaled_le_of_osNormBound_and_blockTransfer {N : ℕ}
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M ℓ r S_R : ℕ}
+    (heven : L 0 = 2 * M) (hM2 : 2 ≤ M) (hℓ1 : 1 ≤ ℓ) (hSR : 1 ≤ S_R)
+    {β q₀ Z B_os : ℝ} (hβ : 0 ≤ β) (hq_pos : 0 < q₀) (hq_lt1 : q₀ < 1)
+    (hblk : HasBlockTransferContraction N L M ℓ β q₀)
+    {F : GaugeConfig N L → ℝ} (hF : IsMultiTimePosWindowObservable r F)
+    (hrM : r < M) (hs₀ : (r + ℓ - 1) / ℓ ≤ S_R - 1)
+    (hos0 : Z ^ 2 * osCorrelator N L β F 0 ≤ B_os)
+    {τ : ℕ} (hτ : τ ≤ M - r) :
+    Z ^ 2 * osCorrelator N L β F τ ≤
+      max B_os 1 *
+        Real.exp
+          (((τ : ℝ) / ((M - r : ℕ) : ℝ)) *
+              Real.log (max 1 (Z ^ 2 * wilsonVariance N L β F) * (q₀⁻¹) ^ S_R) -
+            ((-Real.log q₀) / (ℓ : ℝ)) * (τ : ℝ)) := by
+  set K : ℕ := M - r
+  have hK1 : 1 ≤ K := by dsimp only [K]; omega
+  have hKM : K + r ≤ M := by dsimp only [K]; omega
+  set B₁ : ℝ := max B_os 1
+  have hB₁_ge1 : 1 ≤ B₁ := le_max_right _ _
+  have hB₁_pos : 0 < B₁ := lt_of_lt_of_le zero_lt_one hB₁_ge1
+  set Mv : ℝ := max 1 (Z ^ 2 * wilsonVariance N L β F)
+  have hMv_pos : 0 < Mv := lt_of_lt_of_le zero_lt_one (le_max_left _ _)
+  have hinv_ge1 : 1 ≤ (q₀⁻¹) ^ S_R :=
+    one_le_pow₀ (one_le_inv₀ hq_pos |>.mpr (le_of_lt hq_lt1))
+  have hinv_pos : 0 < (q₀⁻¹) ^ S_R := lt_of_lt_of_le zero_lt_one hinv_ge1
+  have hF0_nn : 0 ≤ osCorrelator N L β F 0 :=
+    osCorrelator_nonneg heven hM2 hβ hF (by omega) (by omega)
+  have hFK_nn : 0 ≤ osCorrelator N L β F K :=
+    osCorrelator_nonneg heven hM2 hβ hF (by omega) (by omega)
+  have hbd_K :
+      osCorrelator N L β F K ≤
+        wilsonVariance N L β F *
+          ((q₀⁻¹) ^ S_R * Real.exp (-((-Real.log q₀) / (ℓ : ℝ)) * (K : ℝ))) := by
+    have hraw := abs_osCrossCorrelator_le_of_blockTransferContraction
+      heven hℓ1 (le_of_lt hq_pos) hblk hF hF hK1 hKM
+    have h1 : osCorrelator N L β F K ≤ |osCrossCorrelator N L β F F K| := le_abs_self _
+    have hsqrt_var :
+        Real.sqrt (wilsonVariance N L β F * wilsonVariance N L β F) =
+          wilsonVariance N L β F := by
+      rw [← sq, Real.sqrt_sq (wilsonVariance_nonneg β F)]
+    rw [hsqrt_var] at hraw
+    set E : ℕ := K / ℓ - (r + ℓ - 1) / ℓ
+    have hqE :
+        q₀ ^ E ≤
+          (q₀⁻¹) ^ S_R * Real.exp (-((-Real.log q₀) / (ℓ : ℝ)) * (K : ℝ)) := by
+      have hdiv_le_ESR : K / ℓ + 1 ≤ E + S_R := by dsimp only [E]; omega
+      have hlt_mul : K < (K / ℓ + 1) * ℓ := by
+        have hdm := Nat.div_add_mod K ℓ
+        have hml := Nat.mod_lt K (by omega : 0 < ℓ)
+        rw [Nat.add_mul, Nat.one_mul, Nat.mul_comm (K / ℓ)]
+        omega
+      have hK_le : (K : ℝ) ≤ ((E + S_R : ℕ) : ℝ) * (ℓ : ℝ) := by
+        exact_mod_cast le_trans (le_of_lt hlt_mul) (Nat.mul_le_mul_right ℓ hdiv_le_ESR)
+      have hℓr_pos : (0 : ℝ) < (ℓ : ℝ) := Nat.cast_pos.mpr hℓ1
+      have hlog_neg : Real.log q₀ < 0 := Real.log_neg hq_pos hq_lt1
+      have hexp_ge :
+          q₀ ^ (E + S_R) ≤ Real.exp (-((-Real.log q₀) / (ℓ : ℝ)) * (K : ℝ)) := by
+        have hq_exp : q₀ ^ (E + S_R) = Real.exp (((E + S_R : ℕ) : ℝ) * Real.log q₀) := by
+          rw [Real.exp_nat_mul, Real.exp_log hq_pos]
+        rw [hq_exp]
+        apply Real.exp_le_exp.mpr
+        have hdiv : (K : ℝ) / (ℓ : ℝ) ≤ ((E + S_R : ℕ) : ℝ) := (div_le_iff₀ hℓr_pos).mpr hK_le
+        have hmul := mul_le_mul_of_nonpos_right hdiv (le_of_lt hlog_neg)
+        linarith [show -((-Real.log q₀) / (ℓ : ℝ)) * (K : ℝ) =
+          ((K : ℝ) / (ℓ : ℝ)) * Real.log q₀ by ring]
+      have hsplit : q₀ ^ E = (q₀⁻¹) ^ S_R * q₀ ^ (E + S_R) := by
+        rw [pow_add, inv_pow]
+        field_simp [ne_of_gt (pow_pos hq_pos S_R)]
+      rw [hsplit]
+      exact mul_le_mul_of_nonneg_left hexp_ge (le_of_lt hinv_pos)
+    exact le_trans h1
+      (le_trans hraw (mul_le_mul_of_nonneg_left hqE (wilsonVariance_nonneg β F)))
+  have hZFK_le :
+      Z ^ 2 * osCorrelator N L β F K ≤
+        (Mv * (q₀⁻¹) ^ S_R) * Real.exp (-((-Real.log q₀) / (ℓ : ℝ)) * (K : ℝ)) := by
+    have h1 := mul_le_mul_of_nonneg_left hbd_K (sq_nonneg Z)
+    have h2 : Z ^ 2 * wilsonVariance N L β F ≤ Mv := le_max_right _ _
+    calc
+      Z ^ 2 * osCorrelator N L β F K
+          ≤ (Z ^ 2 * wilsonVariance N L β F) *
+              ((q₀⁻¹) ^ S_R * Real.exp (-((-Real.log q₀) / (ℓ : ℝ)) * (K : ℝ))) := by
+            linarith
+      _ ≤ Mv * ((q₀⁻¹) ^ S_R * Real.exp (-((-Real.log q₀) / (ℓ : ℝ)) * (K : ℝ))) :=
+          mul_le_mul_of_nonneg_right h2
+            (mul_nonneg (le_of_lt hinv_pos) (le_of_lt (Real.exp_pos _)))
+      _ = (Mv * (q₀⁻¹) ^ S_R) * Real.exp (-((-Real.log q₀) / (ℓ : ℝ)) * (K : ℝ)) := by ring
+  have hZ0_le : Z ^ 2 * osCorrelator N L β F 0 ≤ B₁ := le_trans hos0 (le_max_left _ _)
+  have hchord := osCorrelator_pow_le_chord heven hM2 hβ hF hK1 hKM hτ
+  have hpow_le :
+      (Z ^ 2 * osCorrelator N L β F τ) ^ K ≤
+        (B₁ *
+          Real.exp
+            (((τ : ℝ) / (K : ℝ)) * Real.log (Mv * (q₀⁻¹) ^ S_R) -
+              ((-Real.log q₀) / (ℓ : ℝ)) * (τ : ℝ))) ^ K := by
+    have hZpow : (Z ^ 2) ^ K = (Z ^ 2) ^ (K - τ) * (Z ^ 2) ^ τ := by
+      rw [← pow_add, Nat.sub_add_cancel hτ]
+    have hlhs :
+        (Z ^ 2 * osCorrelator N L β F τ) ^ K ≤
+          (Z ^ 2 * osCorrelator N L β F 0) ^ (K - τ) *
+            (Z ^ 2 * osCorrelator N L β F K) ^ τ := by
+      rw [mul_pow, mul_pow, mul_pow, hZpow]
+      have h := mul_le_mul_of_nonneg_left hchord (pow_nonneg (sq_nonneg Z) K)
+      rw [hZpow] at h
+      linarith [show ((Z ^ 2) ^ (K - τ) * (Z ^ 2) ^ τ) *
+          (osCorrelator N L β F 0 ^ (K - τ) * osCorrelator N L β F K ^ τ) =
+        ((Z ^ 2) ^ (K - τ) * osCorrelator N L β F 0 ^ (K - τ)) *
+          ((Z ^ 2) ^ τ * osCorrelator N L β F K ^ τ) by ring]
+    have hB_pow : (Z ^ 2 * osCorrelator N L β F 0) ^ (K - τ) ≤ B₁ ^ K :=
+      le_trans (pow_le_pow_left₀ (mul_nonneg (sq_nonneg Z) hF0_nn) hZ0_le _)
+        (pow_le_pow_right₀ hB₁_ge1 (Nat.sub_le K τ))
+    have hM_pow :
+        (Z ^ 2 * osCorrelator N L β F K) ^ τ ≤
+          ((Mv * (q₀⁻¹) ^ S_R) * Real.exp (-((-Real.log q₀) / (ℓ : ℝ)) * (K : ℝ))) ^ τ :=
+      pow_le_pow_left₀ (mul_nonneg (sq_nonneg Z) hFK_nn) hZFK_le τ
+    have hrhs_eq :
+        (B₁ *
+          Real.exp
+            (((τ : ℝ) / (K : ℝ)) * Real.log (Mv * (q₀⁻¹) ^ S_R) -
+              ((-Real.log q₀) / (ℓ : ℝ)) * (τ : ℝ))) ^ K =
+          B₁ ^ K *
+            ((Mv * (q₀⁻¹) ^ S_R) * Real.exp (-((-Real.log q₀) / (ℓ : ℝ)) * (K : ℝ))) ^ τ := by
+      rw [mul_pow, mul_pow, ← Real.exp_nat_mul, ← Real.exp_nat_mul]
+      have hKr_ne : (K : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+      have harg :
+          (K : ℝ) *
+              (((τ : ℝ) / (K : ℝ)) * Real.log (Mv * (q₀⁻¹) ^ S_R) -
+                ((-Real.log q₀) / (ℓ : ℝ)) * (τ : ℝ)) =
+            (τ : ℝ) * Real.log (Mv * (q₀⁻¹) ^ S_R) +
+              (τ : ℝ) * (-((-Real.log q₀) / (ℓ : ℝ)) * (K : ℝ)) := by
+        field_simp [hKr_ne]; ring
+      rw [harg, Real.exp_add, Real.exp_nat_mul,
+        Real.exp_log (mul_pos hMv_pos hinv_pos)]
+    rw [hrhs_eq]
+    exact le_trans hlhs
+      (mul_le_mul hB_pow hM_pow
+        (pow_nonneg (mul_nonneg (sq_nonneg Z) hFK_nn) _) (pow_nonneg (le_of_lt hB₁_pos) _))
+  exact le_of_pow_le_pow_left₀ (by omega : K ≠ 0)
+    (mul_nonneg (le_of_lt hB₁_pos) (le_of_lt (Real.exp_pos _))) hpow_le
+
+/-- Every diagonal channel `Γ α α` of a joint multi-channel OS Gram family satisfies full all-order
+Stieltjes double-Hankel reflection positivity (`IsStieltjesHankelPositiveCorrelator (Γ α α)`). -/
+theorem IsJointMultiChannelOSGramFamily.stieltjes_diag
+    {ι : Type*} [Fintype ι] {Γ : ι → ι → ℕ → ℝ}
+    (hΓ : IsJointMultiChannelOSGramFamily Γ) (α : ι) :
+    IsStieltjesHankelPositiveCorrelator (Γ α α) := by
+  classical
+  constructor
+  · intro K c
+    let ce : Fin (K + 1) × ι → ℂ := fun p => if p.2 = α then c p.1 else 0
+    have h := hΓ.hankel_pos K ce
+    have hsum :
+        (∑ p : Fin (K + 1) × ι, ∑ q : Fin (K + 1) × ι,
+          star (ce p) * ce q * (Γ p.2 q.2 (p.1.1 + q.1.1) : ℂ)) =
+        ∑ i : Fin (K + 1), ∑ j : Fin (K + 1),
+          star (c i) * c j * (Γ α α (i.1 + j.1) : ℂ) := by
+      rw [Fintype.sum_prod_type]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      rw [Finset.sum_eq_single α
+        (fun β _ hβ => Finset.sum_eq_zero fun q _ => by simp [ce, hβ])
+        (fun h => absurd (Finset.mem_univ α) h)]
+      rw [Fintype.sum_prod_type]
+      refine Finset.sum_congr rfl fun j _ => ?_
+      rw [Finset.sum_eq_single α
+        (fun γ _ hγ => by simp [ce, hγ])
+        (fun h => absurd (Finset.mem_univ α) h)]
+      simp [ce]
+    rwa [hsum] at h
+  · intro K c
+    let ce : Fin (K + 1) × ι → ℂ := fun p => if p.2 = α then c p.1 else 0
+    have h := hΓ.shifted_hankel_pos K ce
+    have hsum :
+        (∑ p : Fin (K + 1) × ι, ∑ q : Fin (K + 1) × ι,
+          star (ce p) * ce q * (Γ p.2 q.2 (p.1.1 + q.1.1 + 1) : ℂ)) =
+        ∑ i : Fin (K + 1), ∑ j : Fin (K + 1),
+          star (c i) * c j * (Γ α α (i.1 + j.1 + 1) : ℂ) := by
+      rw [Fintype.sum_prod_type]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      rw [Finset.sum_eq_single α
+        (fun β _ hβ => Finset.sum_eq_zero fun q _ => by simp [ce, hβ])
+        (fun h => absurd (Finset.mem_univ α) h)]
+      rw [Fintype.sum_prod_type]
+      refine Finset.sum_congr rfl fun j _ => ?_
+      rw [Finset.sum_eq_single α
+        (fun γ _ hγ => by simp [ce, hγ])
+        (fun h => absurd (Finset.mem_univ α) h)]
+      simp [ce]
+    rwa [hsum] at h
+
+/-- **Stage 1 — All-Coupling OS-Norm-Bounded Multi-Channel Subsequential Compactness and
+Complexified Quotient Semigroup Construction (Zero Slab Contraction Hypothesis)**:
+Separates continuum multi-channel OS compactness from weak-coupling contraction rates: replacing
+the Euclidean `L²(μ_β)` variance bound `(Z_k α)² Var_β(F_k α) ≤ V_max` by an **OS Hilbert-norm
+bound** `(Z_k α)² osCorrelator(F_k α, 0) ≤ B_os` together with sub-horizon UV variance control
+`(m_k / M_k) ln(max 1 ((Z_k α)² Var_β(F_k α))) → 0` (which reconciles unit OS-norm renormalization
+of positive-time-shifted states with `t = 0` UV contact divergence), extracts a single common
+subsequence `φ` and a joint continuum OS Gram family `Γ` on `OSQuotientSpace hΓ` with strict
+positive-definiteness and non-expansive self-adjoint semigroup `osQuotientShift`. -/
+theorem exists_subseq_continuum_jointMultiChannel_osQuotient_of_osNormBound
+    {N : ℕ} (hN : 1 ≤ N) {Λ_L δ : ℝ}
+    (hΛ : 0 < Λ_L) (hδ : 0 < δ)
+    {ι : Type*} [Fintype ι]
+    (Lseq : ℕ → Fin 4 → ℕ) [∀ k μ, NeZero (Lseq k μ)]
+    (Mseq : ℕ → ℕ) (heven : ∀ k, Lseq k 0 = 2 * Mseq k)
+    (βseq : ℕ → ℝ) (hβ_top : Tendsto βseq atTop atTop)
+    (hphys_vol : ∀ μ : Fin 4,
+      Tendsto (fun k => (Lseq k μ : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) atTop atTop)
+    (mseq : ℕ → ℕ)
+    (hmesh : Tendsto (fun k => (mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k))
+      atTop (nhds δ))
+    (rseq : ℕ → ι → ℕ)
+    (hR_phys : ∃ R_phys : ℝ, 0 ≤ R_phys ∧ ∀ᶠ k in atTop,
+      ∀ α : ι, (rseq k α : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) ≤ R_phys)
+    (Fseq : ∀ k, ι → GaugeConfig N (Lseq k) → ℝ)
+    (hF : ∀ (k : ℕ) (α : ι), IsMultiTimePosWindowObservable (rseq k α) (Fseq k α))
+    (Zseq : ℕ → ι → ℝ)
+    (hos_bd : ∃ B_os : ℝ, 0 ≤ B_os ∧ ∀ᶠ k in atTop,
+      ∀ α : ι, (Zseq k α) ^ 2 * osCorrelator N (Lseq k) (βseq k) (Fseq k α) 0 ≤ B_os)
+    (huv_os : ∀ α : ι,
+      Tendsto
+        (fun k =>
+          ((mseq k : ℝ) *
+            Real.log (max 1 ((Zseq k α) ^ 2 * wilsonVariance N (Lseq k) (βseq k) (Fseq k α)))) /
+            (Mseq k : ℝ))
+        atTop (nhds 0)) :
+    ∃ (φ : ℕ → ℕ) (Γ : ι → ι → ℕ → ℝ)
+      (hΓ : IsJointMultiChannelOSGramFamily Γ)
+      (hbd : ∀ α γ : ι, ∃ B : ℝ, ∀ n : ℕ, |Γ α γ n| ≤ B),
+      StrictMono φ ∧
+      (∀ (α γ : ι) (n : ℕ),
+        Tendsto
+          (fun j =>
+            (Zseq (φ j) α * Zseq (φ j) γ) *
+              osCrossCorrelator N (Lseq (φ j)) (βseq (φ j))
+                (Fseq (φ j) α) (Fseq (φ j) γ) (n * mseq (φ j)))
+          atTop (nhds (Γ α γ n))) ∧
+      (∀ α : ι,
+        IsStieltjesHankelPositiveCorrelator (Γ α α) ∧
+          IsContinuumOSCorrelator (Γ α α) ∧
+          Antitone (Γ α α)) ∧
+      (∀ Ψ : OSQuotientSpace hΓ,
+        0 ≤ osQuotientNormSq hΓ Ψ ∧ (osQuotientNormSq hΓ Ψ = 0 ↔ Ψ = 0)) ∧
+      (∀ Ψ : OSQuotientSpace hΓ, osQuotientShift hΓ hbd 0 Ψ = Ψ) ∧
+      (∀ (τ₁ τ₂ : ℕ) (Ψ : OSQuotientSpace hΓ),
+        osQuotientShift hΓ hbd τ₁ (osQuotientShift hΓ hbd τ₂ Ψ) =
+          osQuotientShift hΓ hbd (τ₁ + τ₂) Ψ) ∧
+      (∀ (τ : ℕ) (Ψ Φ : OSQuotientSpace hΓ),
+        osQuotientInner hΓ (osQuotientShift hΓ hbd τ Ψ) Φ =
+          osQuotientInner hΓ Ψ (osQuotientShift hΓ hbd τ Φ)) ∧
+      (∀ (α γ : ι) (n : ℕ),
+        osQuotientInner hΓ (osChannelClass hΓ α)
+          (osQuotientShift hΓ hbd n (osChannelClass hΓ γ)) = (Γ α γ n : ℂ)) ∧
+      (∀ (n : ℕ) (Ψ Φ : OSQuotientSpace hΓ),
+        ‖osQuotientInner hΓ Ψ (osQuotientShift hΓ hbd n Φ)‖ ≤
+          Real.sqrt (osQuotientNormSq hΓ Ψ * osQuotientNormSq hΓ Φ)) ∧
+      (∀ (n : ℕ) (Ψ : OSQuotientSpace hΓ),
+        osQuotientNormSq hΓ (osQuotientShift hΓ hbd n Ψ) ≤
+          osQuotientNormSq hΓ Ψ) ∧
+      (∀ (α γ : ι) (n : ℕ),
+        |Γ α γ n| ≤ Real.sqrt (Γ α α 0 * Γ γ γ 0)) := by
+  rcases hos_bd with ⟨B_os, hBos_nn, hos_ev⟩
+  rcases hR_phys with ⟨R_phys, hR_nn, hR_ev⟩
+  set B₁ : ℝ := max B_os 1
+  have hB₁_pos : 0 < B₁ := lt_of_lt_of_le zero_lt_one (le_max_right _ _)
+  have hB₁_nn : 0 ≤ B₁ := le_of_lt hB₁_pos
+  have ha0 : Tendsto (fun k => twoLoopLatticeSpacing N Λ_L (βseq k)) atTop (nhds 0) :=
+    (tendsto_twoLoopLatticeSpacing_zero hN hΛ).comp hβ_top
+  have hM2_ev : ∀ᶠ k in atTop, 2 ≤ Mseq k := by
+    filter_upwards [(hphys_vol 0).eventually_ge_atTop 4,
+      ha0.eventually (gt_mem_nhds zero_lt_one)] with k hk0 hka1
+    have hle : (4 : ℝ) ≤ (Lseq k 0 : ℝ) * 1 :=
+      le_trans hk0 (mul_le_mul_of_nonneg_left (le_of_lt hka1) (Nat.cast_nonneg _))
+    have hL4 : 4 ≤ Lseq k 0 := by exact_mod_cast (show (4 : ℝ) ≤ (Lseq k 0 : ℝ) by linarith)
+    have he := heven k
+    omega
+  have hr_half_ev : ∀ᶠ k in atTop, ∀ α : ι, 2 * rseq k α + 2 ≤ Mseq k := by
+    filter_upwards [hR_ev,
+      (hphys_vol 0).eventually_ge_atTop (4 * (R_phys + 1)),
+      ha0.eventually (gt_mem_nhds zero_lt_one),
+      hβ_top.eventually_gt_atTop 0] with k hkR hk0 hka1 hβk α
+    have ha_pos : 0 < twoLoopLatticeSpacing N Λ_L (βseq k) :=
+      twoLoopLatticeSpacing_pos hN hΛ hβk
+    have hL0 : (Lseq k 0 : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) =
+        2 * ((Mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) := by
+      rw [heven k]; push_cast; ring
+    have hprod_lt :
+        ((2 * rseq k α + 2 : ℕ) : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) ≤
+          (Mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) := by
+      have hrew : ((2 * rseq k α + 2 : ℕ) : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) =
+          2 * ((rseq k α : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) +
+            2 * twoLoopLatticeSpacing N Λ_L (βseq k) := by push_cast; ring
+      have hRa := hkR α
+      linarith
+    exact_mod_cast le_of_mul_le_mul_right hprod_lt ha_pos
+  have hhor_ev : ∀ B : ℕ, ∀ᶠ k in atTop, ∀ α : ι, B * mseq k + rseq k α ≤ Mseq k := by
+    intro B
+    filter_upwards [hmesh.eventually (gt_mem_nhds (by linarith [hδ] : δ < 2 * δ)),
+      hR_ev,
+      (hphys_vol 0).eventually_ge_atTop (2 * ((B : ℝ) * (2 * δ) + R_phys + 1)),
+      hβ_top.eventually_gt_atTop 0] with k hkm hkR hk0 hβk α
+    have ha_pos : 0 < twoLoopLatticeSpacing N Λ_L (βseq k) :=
+      twoLoopLatticeSpacing_pos hN hΛ hβk
+    have hL0 : (Lseq k 0 : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) =
+        2 * ((Mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) := by
+      rw [heven k]; push_cast; ring
+    have hprod_lt :
+        ((B * mseq k + rseq k α : ℕ) : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) <
+          (Mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) := by
+      have hrew : ((B * mseq k + rseq k α : ℕ) : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) =
+          (B : ℝ) * ((mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) +
+            (rseq k α : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) := by push_cast; ring
+      have hBm : (B : ℝ) * ((mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) ≤
+          (B : ℝ) * (2 * δ) :=
+        mul_le_mul_of_nonneg_left (le_of_lt hkm) (Nat.cast_nonneg B)
+      have hRa := hkR α
+      linarith
+    exact le_of_lt (Nat.cast_lt.mp (lt_of_mul_lt_mul_right hprod_lt (le_of_lt ha_pos)))
+  let raw : ℕ → (ι × ι × ℕ → ℝ) := fun k p =>
+    (Zseq k p.1 * Zseq k p.2.1) *
+      osCrossCorrelator N (Lseq k) (βseq k) (Fseq k p.1) (Fseq k p.2.1) (p.2.2 * mseq k)
+  -- Pointwise eventual bound `|raw k (α, γ, n)| ≤ 2 * B₁` for every fixed `(α, γ, n)`
+  have hdiag_ub : ∀ (α : ι) (n : ℕ),
+      ∃ u : ℕ → ℝ, Tendsto u atTop (nhds B₁) ∧
+        ∀ᶠ k in atTop,
+          0 ≤ (Zseq k α) ^ 2 * osCorrelator N (Lseq k) (βseq k) (Fseq k α) (n * mseq k) ∧
+            (Zseq k α) ^ 2 * osCorrelator N (Lseq k) (βseq k) (Fseq k α) (n * mseq k) ≤ u k := by
+    intro α n
+    let qv : ℕ → ℝ := fun k =>
+      ((mseq k : ℝ) *
+        Real.log (max 1 ((Zseq k α) ^ 2 * wilsonVariance N (Lseq k) (βseq k) (Fseq k α)))) /
+        (Mseq k : ℝ)
+    let u : ℕ → ℝ := fun k => B₁ * Real.exp ((2 * (n : ℝ)) * qv k)
+    have hu_lim : Tendsto u atTop (nhds B₁) := by
+      have h1 : Tendsto (fun k => (2 * (n : ℝ)) * qv k) atTop (nhds 0) := by
+        simpa only [mul_zero] using (huv_os α).const_mul (2 * (n : ℝ))
+      have h2 := (Real.continuous_exp.continuousAt.tendsto.comp h1).const_mul B₁
+      simpa only [u, Function.comp_def, Real.exp_zero, mul_one] using h2
+    refine ⟨u, hu_lim, ?_⟩
+    filter_upwards [hos_ev, hM2_ev, hr_half_ev, hhor_ev n, hβ_top.eventually_gt_atTop 0]
+      with k hosk hM2k hr2k hhorn hβk
+    have hr_lt_M : rseq k α < Mseq k := by have := hr2k α; omega
+    have hτ_le : n * mseq k ≤ Mseq k - rseq k α := by have := hhorn α; omega
+    have hF_nn : 0 ≤ osCorrelator N (Lseq k) (βseq k) (Fseq k α) (n * mseq k) :=
+      osCorrelator_nonneg (heven k) hM2k (le_of_lt hβk) (hF k α)
+        (le_of_lt hr_lt_M) (by omega)
+    refine ⟨mul_nonneg (sq_nonneg _) hF_nn, ?_⟩
+    have hbd := osCorrelator_rescaled_le_of_osNormBound (heven k) hM2k (le_of_lt hβk)
+      (hF k α) hr_lt_M (hosk α) hτ_le
+    refine le_trans hbd (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) hB₁_nn)
+    have hlog_nn :
+        0 ≤ Real.log (max 1 ((Zseq k α) ^ 2 * wilsonVariance N (Lseq k) (βseq k) (Fseq k α))) :=
+      Real.log_nonneg (le_max_left _ _)
+    have hM_pos : (0 : ℝ) < (Mseq k : ℝ) := Nat.cast_pos.mpr (by omega)
+    have hsub_ge : (Mseq k : ℝ) / 2 ≤ ((Mseq k - rseq k α : ℕ) : ℝ) := by
+      have hnat : Mseq k ≤ 2 * (Mseq k - rseq k α) := by have := hr2k α; omega
+      have hreal : (Mseq k : ℝ) ≤ 2 * ((Mseq k - rseq k α : ℕ) : ℝ) := by exact_mod_cast hnat
+      linarith
+    have hdiv_le :
+        (((n * mseq k : ℕ) : ℝ) / ((Mseq k - rseq k α : ℕ) : ℝ)) ≤
+          (((n * mseq k : ℕ) : ℝ) / ((Mseq k : ℝ) / 2)) :=
+      div_le_div_of_nonneg_left (Nat.cast_nonneg _) (half_pos hM_pos) hsub_ge
+    have hmul := mul_le_mul_of_nonneg_right hdiv_le hlog_nn
+    have hrew :
+        (((n * mseq k : ℕ) : ℝ) / ((Mseq k : ℝ) / 2)) *
+            Real.log (max 1 ((Zseq k α) ^ 2 * wilsonVariance N (Lseq k) (βseq k) (Fseq k α))) =
+          (2 * (n : ℝ)) * qv k := by
+      dsimp only [qv]
+      push_cast
+      field_simp [ne_of_gt hM_pos]
+    linarith
+  have hraw_pt_ub : ∀ (α γ : ι) (n : ℕ),
+      ∃ w : ℕ → ℝ, Tendsto w atTop (nhds B₁) ∧
+        ∀ᶠ k in atTop, |raw k (α, γ, n)| ≤ w k := by
+    intro α γ n
+    rcases hdiag_ub α n with ⟨uα, huα_lim, huα_ev⟩
+    rcases hdiag_ub γ n with ⟨uγ, huγ_lim, huγ_ev⟩
+    let w : ℕ → ℝ := fun k => Real.sqrt (uα k * uγ k)
+    have hw_lim : Tendsto w atTop (nhds B₁) := by
+      have h1 := (Real.continuous_sqrt.continuousAt.tendsto).comp (huα_lim.mul huγ_lim)
+      simpa only [w, Function.comp_def, ← sq, Real.sqrt_sq hB₁_nn] using h1
+    refine ⟨w, hw_lim, ?_⟩
+    filter_upwards [huα_ev, huγ_ev, hM2_ev, hhor_ev n, hr_half_ev,
+      hβ_top.eventually_gt_atTop 0] with k ⟨hα_nn, hα_le⟩ ⟨hγ_nn, hγ_le⟩ hM2k hhorn hr2k hβk
+    have hτ_cs : (n * mseq k + 1) / 2 + max (rseq k α) (rseq k γ) ≤ Mseq k := by
+      have h1 := hhorn α
+      have h2 := hhorn γ
+      have h3 := hr2k α
+      have h4 := hr2k γ
+      rcases max_choice (rseq k α) (rseq k γ) with hmax | hmax <;> rw [hmax] <;> omega
+    have hcs := osCrossCorrelator_sq_le_mul (heven k) hM2k (le_of_lt hβk)
+      (hF k α) (hF k γ) hτ_cs
+    have hsq :
+        (raw k (α, γ, n)) ^ 2 ≤ uα k * uγ k := by
+      dsimp only [raw]
+      calc
+        ((Zseq k α * Zseq k γ) *
+            osCrossCorrelator N (Lseq k) (βseq k) (Fseq k α) (Fseq k γ) (n * mseq k)) ^ 2
+            = ((Zseq k α) ^ 2 * (Zseq k γ) ^ 2) *
+                (osCrossCorrelator N (Lseq k) (βseq k) (Fseq k α) (Fseq k γ) (n * mseq k)) ^ 2 := by
+              ring
+        _ ≤ ((Zseq k α) ^ 2 * (Zseq k γ) ^ 2) *
+              (osCorrelator N (Lseq k) (βseq k) (Fseq k α) (n * mseq k) *
+                osCorrelator N (Lseq k) (βseq k) (Fseq k γ) (n * mseq k)) :=
+            mul_le_mul_of_nonneg_left hcs (mul_nonneg (sq_nonneg _) (sq_nonneg _))
+        _ = ((Zseq k α) ^ 2 * osCorrelator N (Lseq k) (βseq k) (Fseq k α) (n * mseq k)) *
+              ((Zseq k γ) ^ 2 * osCorrelator N (Lseq k) (βseq k) (Fseq k γ) (n * mseq k)) := by
+            ring
+        _ ≤ uα k * uγ k := mul_le_mul hα_le hγ_le hγ_nn (le_trans hα_nn hα_le)
+    have h := Real.sqrt_le_sqrt hsq
+    rwa [Real.sqrt_sq_eq_abs] at h
+  let clampSeq : ℕ → (ι × ι × ℕ → ℝ) := fun k p => max (-(2 * B₁)) (min (2 * B₁) (raw k p))
+  let Kset : Set (ι × ι × ℕ → ℝ) := Set.univ.pi fun _ => Set.Icc (-(2 * B₁)) (2 * B₁)
+  have hK_compact : IsCompact Kset := isCompact_univ_pi fun _ => isCompact_Icc
+  have hclamp_mem : ∀ k : ℕ, clampSeq k ∈ Kset := by
+    intro k p _
+    dsimp only [clampSeq]
+    exact ⟨le_max_left (-(2 * B₁)) _, max_le (by linarith) (min_le_left (2 * B₁) _)⟩
+  obtain ⟨Γ_prod, _, φ, hφ_mono, hφ_lim⟩ := hK_compact.tendsto_subseq hclamp_mem
+  let Γ : ι → ι → ℕ → ℝ := fun α γ n => Γ_prod (α, γ, n)
+  have hclamp_pt : ∀ (α γ : ι) (n : ℕ),
+      Tendsto (fun j => clampSeq (φ j) (α, γ, n)) atTop (nhds (Γ α γ n)) :=
+    fun α γ n => tendsto_pi_nhds.mp hφ_lim (α, γ, n)
+  have hlim : ∀ (α γ : ι) (n : ℕ),
+      Tendsto (fun j => raw (φ j) (α, γ, n)) atTop (nhds (Γ α γ n)) := by
+    intro α γ n
+    rcases hraw_pt_ub α γ n with ⟨w, hw_lim, hw_ev⟩
+    have hev2 : ∀ᶠ k in atTop, |raw k (α, γ, n)| ≤ 2 * B₁ := by
+      filter_upwards [hw_ev, hw_lim.eventually (gt_mem_nhds (by linarith : B₁ < 2 * B₁))]
+        with k hk hwk
+      exact le_trans hk (le_of_lt hwk)
+    refine (hclamp_pt α γ n).congr' ?_
+    filter_upwards [hφ_mono.tendsto_atTop.eventually hev2] with j hj
+    have hbd_j := abs_le.mp hj
+    dsimp only [clampSeq]
+    rw [min_eq_right hbd_j.2, max_eq_right hbd_j.1]
+  have hΓ_le_B₁ : ∀ (α γ : ι) (n : ℕ), |Γ α γ n| ≤ B₁ := by
+    intro α γ n
+    rcases hraw_pt_ub α γ n with ⟨w, hw_lim, hw_ev⟩
+    exact le_of_tendsto_of_tendsto
+      (continuous_abs.continuousAt.tendsto.comp (hlim α γ n))
+      (hw_lim.comp hφ_mono.tendsto_atTop)
+      (hφ_mono.tendsto_atTop.eventually hw_ev)
+  have hΓ : IsJointMultiChannelOSGramFamily Γ := by
+    refine ⟨?_, ?_, ?_⟩
+    · intro α γ n
+      refine tendsto_nhds_unique (hlim α γ n) ((hlim γ α n).congr fun j => ?_)
+      dsimp only [raw]
+      rw [mul_comm (Zseq _ α), osCrossCorrelator_comm]
+    · intro K c
+      have hsum_lim :
+          Tendsto
+            (fun j => ∑ p : Fin (K + 1) × ι, ∑ q : Fin (K + 1) × ι,
+              star (c p) * c q * (raw (φ j) (p.2, q.2, p.1.1 + q.1.1) : ℂ))
+            atTop
+            (nhds (∑ p : Fin (K + 1) × ι, ∑ q : Fin (K + 1) × ι,
+              star (c p) * c q * (Γ p.2 q.2 (p.1.1 + q.1.1) : ℂ))) :=
+        tendsto_finsetSum _ fun p _ =>
+          tendsto_finsetSum _ fun q _ =>
+            tendsto_const_nhds.mul
+              (Complex.continuous_ofReal.continuousAt.tendsto.comp (hlim p.2 q.2 (p.1.1 + q.1.1)))
+      have hev_pos : ∀ᶠ j in atTop,
+          (∑ p : Fin (K + 1) × ι, ∑ q : Fin (K + 1) × ι,
+            star (c p) * c q * (raw (φ j) (p.2, q.2, p.1.1 + q.1.1) : ℂ)).im = 0 ∧
+          0 ≤ (∑ p : Fin (K + 1) × ι, ∑ q : Fin (K + 1) × ι,
+            star (c p) * c q * (raw (φ j) (p.2, q.2, p.1.1 + q.1.1) : ℂ)).re := by
+        filter_upwards [hφ_mono.tendsto_atTop.eventually (hhor_ev K)] with j hj
+        let cZ : Fin (K + 1) × ι → ℂ := fun p => (Zseq (φ j) p.2 : ℂ) * c p
+        let τs : Fin (K + 1) → ℕ := fun a => a.1 * mseq (φ j)
+        have hτs : ∀ (a : Fin (K + 1)) (α : ι), τs a + rseq (φ j) α ≤ Mseq (φ j) := by
+          intro a α
+          have ha_le : a.1 * mseq (φ j) ≤ K * mseq (φ j) :=
+            Nat.mul_le_mul_right _ (Nat.lt_succ_iff.mp a.2)
+          exact le_trans (Nat.add_le_add_right ha_le _) (hj α)
+        have hRP := osCrossCorrelator_jointHankel_sampled_complex_nonneg
+          (heven (φ j)) (βseq (φ j)) (Fseq (φ j)) (hF (φ j)) τs hτs cZ
+        have heq_sum :
+            (∑ p : Fin (K + 1) × ι, ∑ q : Fin (K + 1) × ι,
+              star (cZ p) * cZ q *
+                (osCrossCorrelator N (Lseq (φ j)) (βseq (φ j))
+                  (Fseq (φ j) p.2) (Fseq (φ j) q.2) (τs p.1 + τs q.1) : ℂ)) =
+            ∑ p : Fin (K + 1) × ι, ∑ q : Fin (K + 1) × ι,
+              star (c p) * c q * (raw (φ j) (p.2, q.2, p.1.1 + q.1.1) : ℂ) := by
+          refine Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun q _ => ?_
+          dsimp only [cZ, τs, raw]
+          have hZ_star : star (Zseq (φ j) p.2 : ℂ) = (Zseq (φ j) p.2 : ℂ) := by
+            rw [Complex.star_def, Complex.conj_ofReal]
+          rw [star_mul', hZ_star, ← Nat.add_mul, Complex.ofReal_mul, Complex.ofReal_mul]
+          ring
+        rwa [heq_sum] at hRP
+      have him_lim := Complex.continuous_im.continuousAt.tendsto.comp hsum_lim
+      have hre_lim := Complex.continuous_re.continuousAt.tendsto.comp hsum_lim
+      exact ⟨tendsto_nhds_unique him_lim
+          (tendsto_const_nhds.congr' (hev_pos.mono fun _ h => h.1.symm)),
+        ge_of_tendsto hre_lim (hev_pos.mono fun _ h => h.2)⟩
+    · intro K c
+      have hsum_lim :
+          Tendsto
+            (fun j => ∑ p : Fin (K + 1) × ι, ∑ q : Fin (K + 1) × ι,
+              star (c p) * c q * (raw (φ j) (p.2, q.2, p.1.1 + q.1.1 + 1) : ℂ))
+            atTop
+            (nhds (∑ p : Fin (K + 1) × ι, ∑ q : Fin (K + 1) × ι,
+              star (c p) * c q * (Γ p.2 q.2 (p.1.1 + q.1.1 + 1) : ℂ))) :=
+        tendsto_finsetSum _ fun p _ =>
+          tendsto_finsetSum _ fun q _ =>
+            tendsto_const_nhds.mul
+              (Complex.continuous_ofReal.continuousAt.tendsto.comp
+                (hlim p.2 q.2 (p.1.1 + q.1.1 + 1)))
+      have hev_pos : ∀ᶠ j in atTop,
+          (∑ p : Fin (K + 1) × ι, ∑ q : Fin (K + 1) × ι,
+            star (c p) * c q * (raw (φ j) (p.2, q.2, p.1.1 + q.1.1 + 1) : ℂ)).im = 0 ∧
+          0 ≤ (∑ p : Fin (K + 1) × ι, ∑ q : Fin (K + 1) × ι,
+            star (c p) * c q * (raw (φ j) (p.2, q.2, p.1.1 + q.1.1 + 1) : ℂ)).re := by
+        filter_upwards [hφ_mono.tendsto_atTop.eventually (hhor_ev (K + 1)),
+          hφ_mono.tendsto_atTop.eventually hM2_ev,
+          hφ_mono.tendsto_atTop.eventually (hβ_top.eventually_gt_atTop 0)]
+          with j hj hkM2 hβk
+        let cZ : Fin (K + 1) × ι → ℂ := fun p => (Zseq (φ j) p.2 : ℂ) * c p
+        rcases Nat.even_or_odd' (mseq (φ j)) with ⟨h, hm_ev | hm_odd⟩
+        · let τs : Fin (K + 1) → ℕ := fun a => a.1 * mseq (φ j) + h
+          have hτs : ∀ (a : Fin (K + 1)) (α : ι), τs a + rseq (φ j) α ≤ Mseq (φ j) := by
+            intro a α
+            have ha_le : a.1 * mseq (φ j) + h ≤ (K + 1) * mseq (φ j) := by
+              have h1 : a.1 ≤ K := Nat.lt_succ_iff.mp a.2
+              have h2 : a.1 * mseq (φ j) ≤ K * mseq (φ j) := Nat.mul_le_mul_right _ h1
+              rw [Nat.add_mul, Nat.one_mul]; omega
+            exact le_trans (Nat.add_le_add_right ha_le _) (hj α)
+          have hRP := osCrossCorrelator_jointHankel_sampled_complex_nonneg
+            (heven (φ j)) (βseq (φ j)) (Fseq (φ j)) (hF (φ j)) τs hτs cZ
+          have heq_sum :
+              (∑ p : Fin (K + 1) × ι, ∑ q : Fin (K + 1) × ι,
+                star (cZ p) * cZ q *
+                  (osCrossCorrelator N (Lseq (φ j)) (βseq (φ j))
+                    (Fseq (φ j) p.2) (Fseq (φ j) q.2) (τs p.1 + τs q.1) : ℂ)) =
+              ∑ p : Fin (K + 1) × ι, ∑ q : Fin (K + 1) × ι,
+                star (c p) * c q * (raw (φ j) (p.2, q.2, p.1.1 + q.1.1 + 1) : ℂ) := by
+            refine Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun q _ => ?_
+            dsimp only [cZ, τs, raw]
+            have hZ_star : star (Zseq (φ j) p.2 : ℂ) = (Zseq (φ j) p.2 : ℂ) := by
+              rw [Complex.star_def, Complex.conj_ofReal]
+            have htime : p.1.1 * mseq (φ j) + h + (q.1.1 * mseq (φ j) + h) =
+                (p.1.1 + q.1.1 + 1) * mseq (φ j) := by
+              rw [Nat.add_mul, Nat.add_mul, Nat.one_mul]; omega
+            rw [star_mul', hZ_star, htime, Complex.ofReal_mul, Complex.ofReal_mul]
+            ring
+          rwa [heq_sum] at hRP
+        · let τs : Fin (K + 1) → ℕ := fun a => a.1 * mseq (φ j) + h
+          have hτs : ∀ (a : Fin (K + 1)) (α : ι), τs a + 1 + rseq (φ j) α ≤ Mseq (φ j) := by
+            intro a α
+            have ha_le : a.1 * mseq (φ j) + h + 1 ≤ (K + 1) * mseq (φ j) := by
+              have h1 : a.1 ≤ K := Nat.lt_succ_iff.mp a.2
+              have h2 : a.1 * mseq (φ j) ≤ K * mseq (φ j) := Nat.mul_le_mul_right _ h1
+              rw [Nat.add_mul, Nat.one_mul]; omega
+            exact le_trans (Nat.add_le_add_right ha_le _) (hj α)
+          have hRP := osCrossCorrelator_jointShiftedHankel_sampled_complex_nonneg
+            (heven (φ j)) hkM2 (le_of_lt hβk) (Fseq (φ j)) (hF (φ j)) τs hτs cZ
+          have heq_sum :
+              (∑ p : Fin (K + 1) × ι, ∑ q : Fin (K + 1) × ι,
+                star (cZ p) * cZ q *
+                  (osCrossCorrelator N (Lseq (φ j)) (βseq (φ j))
+                    (Fseq (φ j) p.2) (Fseq (φ j) q.2) (τs p.1 + τs q.1 + 1) : ℂ)) =
+              ∑ p : Fin (K + 1) × ι, ∑ q : Fin (K + 1) × ι,
+                star (c p) * c q * (raw (φ j) (p.2, q.2, p.1.1 + q.1.1 + 1) : ℂ) := by
+            refine Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun q _ => ?_
+            dsimp only [cZ, τs, raw]
+            have hZ_star : star (Zseq (φ j) p.2 : ℂ) = (Zseq (φ j) p.2 : ℂ) := by
+              rw [Complex.star_def, Complex.conj_ofReal]
+            have htime : p.1.1 * mseq (φ j) + h + (q.1.1 * mseq (φ j) + h) + 1 =
+                (p.1.1 + q.1.1 + 1) * mseq (φ j) := by
+              rw [Nat.add_mul, Nat.add_mul, Nat.one_mul]; omega
+            rw [star_mul', hZ_star, htime, Complex.ofReal_mul, Complex.ofReal_mul]
+            ring
+          rwa [heq_sum] at hRP
+      have him_lim := Complex.continuous_im.continuousAt.tendsto.comp hsum_lim
+      have hre_lim := Complex.continuous_re.continuousAt.tendsto.comp hsum_lim
+      exact ⟨tendsto_nhds_unique him_lim
+          (tendsto_const_nhds.congr' (hev_pos.mono fun _ h => h.1.symm)),
+        ge_of_tendsto hre_lim (hev_pos.mono fun _ h => h.2)⟩
+  have hbd : ∀ α γ : ι, ∃ B : ℝ, ∀ n : ℕ, |Γ α γ n| ≤ B :=
+    fun α γ => ⟨B₁, fun n => hΓ_le_B₁ α γ n⟩
+  have hdec0 : ∀ α γ : ι, ∃ C₀ : ℝ, 0 ≤ C₀ ∧ ∀ n : ℕ,
+      |Γ α γ n| ≤ C₀ * Real.exp (-(0 : ℝ) * (n : ℝ)) := by
+    intro α γ
+    refine ⟨B₁, hB₁_nn, fun n => ?_⟩
+    simpa using hΓ_le_B₁ α γ n
+  rcases osQuotientShift_semigroup_and_contraction hΓ hbd (le_refl (0 : ℝ)) hdec0 with
+    ⟨hT0, hTcomp, hTsa, hTch, hTcs, hTnorm⟩
+  have hdiag_props : ∀ α : ι,
+      IsStieltjesHankelPositiveCorrelator (Γ α α) ∧
+        IsContinuumOSCorrelator (Γ α α) ∧
+        Antitone (Γ α α) := by
+    intro α
+    have hst := hΓ.stieltjes_diag α
+    rcases hst.isContinuumOSCorrelator_of_bddAbove ⟨B₁, fun n => le_trans (le_abs_self _) (hΓ_le_B₁ α α n)⟩
+      with ⟨hOS, hanti⟩
+    exact ⟨hst, hOS, hanti⟩
+  refine ⟨φ, Γ, hΓ, hbd, hφ_mono, hlim, hdiag_props,
+    fun Ψ => ⟨(osQuotientNormSq_nonneg_and_eq_zero_iff hΓ Ψ).2.1,
+      (osQuotientNormSq_nonneg_and_eq_zero_iff hΓ Ψ).2.2⟩,
+    hT0, hTcomp, hTsa, hTch,
+    fun n Ψ Φ => by simpa using hTcs n Ψ Φ,
+    fun n Ψ => by simpa using hTnorm n Ψ,
+    fun α γ n => ?_⟩
+  have hcs_ch := hTcs n (osChannelClass hΓ α) (osChannelClass hΓ γ)
+  rw [hTch α γ n, Complex.norm_real, Real.norm_eq_abs] at hcs_ch
+  have hnorm_eq : ∀ β : ι, osQuotientNormSq hΓ (osChannelClass hΓ β) = Γ β β 0 := by
+    intro β
+    unfold osQuotientNormSq
+    have h := hTch β β 0
+    rw [hT0] at h
+    rw [h, Complex.ofReal_re]
+  rw [hnorm_eq α, hnorm_eq γ] at hcs_ch
+  simpa using hcs_ch
+
+/-- **Stage 2 — OS-Norm-Bounded Multi-Channel Continuum Semigroup Contraction on `OSQuotientSpace`
+under 4D Macroscopic-Spacetime Slab Covariance Decay**:
+Combines Stage 1's all-coupling OS-norm-bounded multi-channel compactness with `hmacro_4d_slab`
+(`0 < q₀ < 1` at physical slab thickness `d_blk > 0`) via
+`osCorrelator_rescaled_le_of_osNormBound_and_blockTransfer` to prove universal unit-prefactor
+exponential contraction at physical rate `(-ln q₀) / d_blk > 0` across all `Ψ, Φ ∈ OSQuotientSpace hΓ`,
+with **no** uniform Euclidean `L²(μ_β)` variance bound required. -/
+theorem exists_subseq_continuum_jointMultiChannel_osQuotient_contraction_of_osNormBound
+    {N : ℕ} (hN : 1 ≤ N) {Λ_L δ d_blk q₀ : ℝ}
+    (hΛ : 0 < Λ_L) (hδ : 0 < δ) (hd : 0 < d_blk)
+    (hq_pos : 0 < q₀) (hq_lt1 : q₀ < 1)
+    {ι : Type*} [Fintype ι]
+    (Lseq : ℕ → Fin 4 → ℕ) [∀ k μ, NeZero (Lseq k μ)]
+    (Mseq : ℕ → ℕ) (heven : ∀ k, Lseq k 0 = 2 * Mseq k)
+    (βseq : ℕ → ℝ) (hβ_top : Tendsto βseq atTop atTop)
+    (hphys_vol : ∀ μ : Fin 4,
+      Tendsto (fun k => (Lseq k μ : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) atTop atTop)
+    (mseq : ℕ → ℕ)
+    (hmesh : Tendsto (fun k => (mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k))
+      atTop (nhds δ))
+    (hmacro_4d_slab : ∃ D_phys D_time : ℝ, 0 < D_phys ∧ 0 < D_time ∧ ∀ᶠ k in atTop,
+      ∀ (L' : Fin 4 → ℕ) [∀ μ, NeZero (L' μ)] (M' : ℕ),
+        L' 0 = 2 * M' →
+        D_time ≤ (M' : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) →
+        (∀ i : Fin 3, D_phys ≤ (L' i.succ : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) →
+        HasCenteredGaugeInvariantSlabCovarianceDecay N L' M'
+          (Nat.ceil (d_blk / twoLoopLatticeSpacing N Λ_L (βseq k))) (βseq k) q₀)
+    (rseq : ℕ → ι → ℕ)
+    (hR_phys : ∃ R_phys : ℝ, 0 ≤ R_phys ∧ ∀ᶠ k in atTop,
+      ∀ α : ι, (rseq k α : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) ≤ R_phys)
+    (Fseq : ∀ k, ι → GaugeConfig N (Lseq k) → ℝ)
+    (hF : ∀ (k : ℕ) (α : ι), IsMultiTimePosWindowObservable (rseq k α) (Fseq k α))
+    (Zseq : ℕ → ι → ℝ)
+    (hos_bd : ∃ B_os : ℝ, 0 ≤ B_os ∧ ∀ᶠ k in atTop,
+      ∀ α : ι, (Zseq k α) ^ 2 * osCorrelator N (Lseq k) (βseq k) (Fseq k α) 0 ≤ B_os)
+    (huv_os : ∀ α : ι,
+      Tendsto
+        (fun k =>
+          ((mseq k : ℝ) *
+            Real.log (max 1 ((Zseq k α) ^ 2 * wilsonVariance N (Lseq k) (βseq k) (Fseq k α)))) /
+            (Mseq k : ℝ))
+        atTop (nhds 0)) :
+    ∃ (φ : ℕ → ℕ) (Γ : ι → ι → ℕ → ℝ)
+      (hΓ : IsJointMultiChannelOSGramFamily Γ)
+      (hbd : ∀ α γ : ι, ∃ B : ℝ, ∀ n : ℕ, |Γ α γ n| ≤ B),
+      StrictMono φ ∧
+      0 < (-Real.log q₀) / d_blk ∧
+      (∀ (α γ : ι) (n : ℕ),
+        Tendsto
+          (fun j =>
+            (Zseq (φ j) α * Zseq (φ j) γ) *
+              osCrossCorrelator N (Lseq (φ j)) (βseq (φ j))
+                (Fseq (φ j) α) (Fseq (φ j) γ) (n * mseq (φ j)))
+          atTop (nhds (Γ α γ n))) ∧
+      (∀ α : ι,
+        IsStieltjesHankelPositiveCorrelator (Γ α α) ∧
+          IsContinuumOSCorrelator (Γ α α) ∧
+          Antitone (Γ α α)) ∧
+      (∀ Ψ : OSQuotientSpace hΓ,
+        0 ≤ osQuotientNormSq hΓ Ψ ∧ (osQuotientNormSq hΓ Ψ = 0 ↔ Ψ = 0)) ∧
+      (∀ Ψ : OSQuotientSpace hΓ, osQuotientShift hΓ hbd 0 Ψ = Ψ) ∧
+      (∀ (τ₁ τ₂ : ℕ) (Ψ : OSQuotientSpace hΓ),
+        osQuotientShift hΓ hbd τ₁ (osQuotientShift hΓ hbd τ₂ Ψ) =
+          osQuotientShift hΓ hbd (τ₁ + τ₂) Ψ) ∧
+      (∀ (τ : ℕ) (Ψ Φ : OSQuotientSpace hΓ),
+        osQuotientInner hΓ (osQuotientShift hΓ hbd τ Ψ) Φ =
+          osQuotientInner hΓ Ψ (osQuotientShift hΓ hbd τ Φ)) ∧
+      (∀ (α γ : ι) (n : ℕ),
+        osQuotientInner hΓ (osChannelClass hΓ α)
+          (osQuotientShift hΓ hbd n (osChannelClass hΓ γ)) = (Γ α γ n : ℂ)) ∧
+      (∀ (n : ℕ) (Ψ Φ : OSQuotientSpace hΓ),
+        ‖osQuotientInner hΓ Ψ (osQuotientShift hΓ hbd n Φ)‖ ≤
+          Real.sqrt (osQuotientNormSq hΓ Ψ * osQuotientNormSq hΓ Φ) *
+            Real.exp (-((-Real.log q₀) / d_blk) * ((n : ℝ) * δ))) ∧
+      (∀ (n : ℕ) (Ψ : OSQuotientSpace hΓ),
+        osQuotientNormSq hΓ (osQuotientShift hΓ hbd n Ψ) ≤
+          osQuotientNormSq hΓ Ψ *
+            Real.exp (-2 * ((-Real.log q₀) / d_blk) * ((n : ℝ) * δ))) ∧
+      (∀ (α γ : ι) (n : ℕ),
+        |Γ α γ n| ≤
+          Real.sqrt (Γ α α 0 * Γ γ γ 0) *
+            Real.exp (-((-Real.log q₀) / d_blk) * ((n : ℝ) * δ))) := by
+  -- Invoke Stage 1 directly for compactness and joint multi-channel OS Gram quotient structure
+  rcases exists_subseq_continuum_jointMultiChannel_osQuotient_of_osNormBound
+    hN hΛ hδ Lseq Mseq heven βseq hβ_top hphys_vol mseq hmesh rseq hR_phys Fseq hF Zseq
+    hos_bd huv_os with
+    ⟨φ, Γ, hΓ, hbd, hφ_mono, hlim, hdiag_props, hq_pd, _, _, _, _, _, _, hΓ_cs0⟩
+  rcases hos_bd with ⟨B_os, hBos_nn, hos_ev⟩
+  rcases hR_phys with ⟨R_phys, _, hR_ev⟩
+  rcases hmacro_4d_slab with ⟨D_phys, D_time, _, _, hmacro_ev⟩
+  let ℓseq : ℕ → ℕ := fun k => Nat.ceil (d_blk / twoLoopLatticeSpacing N Λ_L (βseq k))
+  rcases tendsto_ceil_div_twoLoopLatticeSpacing_mul hN hΛ hd βseq hβ_top with ⟨hℓ2_ev, hℓ_phys⟩
+  set m_phys : ℝ := (-Real.log q₀) / d_blk
+  have hm_pos : 0 < m_phys := div_pos (neg_pos.mpr (Real.log_neg hq_pos hq_lt1)) hd
+  set B₁ : ℝ := max B_os 1
+  have hB₁_nn : 0 ≤ B₁ := le_trans zero_le_one (le_max_right _ _)
+  have ha0 : Tendsto (fun k => twoLoopLatticeSpacing N Λ_L (βseq k)) atTop (nhds 0) :=
+    (tendsto_twoLoopLatticeSpacing_zero hN hΛ).comp hβ_top
+  have hM2_ev : ∀ᶠ k in atTop, 2 ≤ Mseq k := by
+    filter_upwards [(hphys_vol 0).eventually_ge_atTop 4,
+      ha0.eventually (gt_mem_nhds zero_lt_one)] with k hk0 hka1
+    have hle : (4 : ℝ) ≤ (Lseq k 0 : ℝ) * 1 :=
+      le_trans hk0 (mul_le_mul_of_nonneg_left (le_of_lt hka1) (Nat.cast_nonneg _))
+    have hL4 : 4 ≤ Lseq k 0 := by exact_mod_cast (show (4 : ℝ) ≤ (Lseq k 0 : ℝ) by linarith)
+    have he := heven k; omega
+  have hr_half_ev : ∀ᶠ k in atTop, ∀ α : ι, 2 * rseq k α + 2 ≤ Mseq k := by
+    filter_upwards [hR_ev,
+      (hphys_vol 0).eventually_ge_atTop (4 * (R_phys + 1)),
+      ha0.eventually (gt_mem_nhds zero_lt_one),
+      hβ_top.eventually_gt_atTop 0] with k hkR hk0 hka1 hβk α
+    have ha_pos : 0 < twoLoopLatticeSpacing N Λ_L (βseq k) :=
+      twoLoopLatticeSpacing_pos hN hΛ hβk
+    have hL0 : (Lseq k 0 : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) =
+        2 * ((Mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) := by
+      rw [heven k]; push_cast; ring
+    have hprod_lt :
+        ((2 * rseq k α + 2 : ℕ) : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) ≤
+          (Mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) := by
+      have hrew : ((2 * rseq k α + 2 : ℕ) : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) =
+          2 * ((rseq k α : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) +
+            2 * twoLoopLatticeSpacing N Λ_L (βseq k) := by push_cast; ring
+      have hRa := hkR α; linarith
+    exact_mod_cast le_of_mul_le_mul_right hprod_lt ha_pos
+  have hhor_ev : ∀ B : ℕ, ∀ᶠ k in atTop, ∀ α : ι, B * mseq k + rseq k α ≤ Mseq k := by
+    intro B
+    filter_upwards [hmesh.eventually (gt_mem_nhds (by linarith : δ < δ + 1)),
+      hR_ev,
+      (hphys_vol 0).eventually_ge_atTop (2 * ((B : ℝ) * (δ + 1) + R_phys + 1)),
+      hβ_top.eventually_gt_atTop 0] with k hkm hkR hk0 hβk α
+    have ha_pos : 0 < twoLoopLatticeSpacing N Λ_L (βseq k) :=
+      twoLoopLatticeSpacing_pos hN hΛ hβk
+    have hL0 : (Lseq k 0 : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) =
+        2 * ((Mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) := by
+      rw [heven k]; push_cast; ring
+    have hprod_lt :
+        ((B * mseq k + rseq k α : ℕ) : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) <
+          (Mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) := by
+      have hrew : ((B * mseq k + rseq k α : ℕ) : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) =
+          (B : ℝ) * ((mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) +
+            (rseq k α : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) := by push_cast; ring
+      have hBm : (B : ℝ) * ((mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) ≤
+          (B : ℝ) * (δ + 1) :=
+        mul_le_mul_of_nonneg_left (le_of_lt hkm) (Nat.cast_nonneg B)
+      have hRa := hkR α; linarith
+    exact le_of_lt (Nat.cast_lt.mp (lt_of_mul_lt_mul_right hprod_lt (le_of_lt ha_pos)))
+  have hDt_ev : ∀ᶠ k in atTop,
+      D_time ≤ (Mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) := by
+    filter_upwards [(hphys_vol 0).eventually_ge_atTop (2 * D_time)] with k hk0
+    have hL0 : (Lseq k 0 : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) =
+        2 * ((Mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) := by
+      rw [heven k]; push_cast; ring
+    linarith
+  have hDp_ev : ∀ᶠ k in atTop,
+      ∀ i : Fin 3, D_phys ≤ (Lseq k i.succ : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) := by
+    have h1 := (hphys_vol 1).eventually_ge_atTop D_phys
+    have h2 := (hphys_vol 2).eventually_ge_atTop D_phys
+    have h3 := (hphys_vol 3).eventually_ge_atTop D_phys
+    filter_upwards [h1, h2, h3] with k hk1 hk2 hk3 i
+    fin_cases i
+    · exact hk1
+    · exact hk2
+    · exact hk3
+  have hblk_ev : ∀ᶠ k in atTop,
+      HasBlockTransferContraction N (Lseq k) (Mseq k) (ℓseq k) (βseq k) q₀ := by
+    filter_upwards [hmacro_ev, hDt_ev, hDp_ev, hℓ2_ev] with k hk_m hk_Dt hk_Dp hk_ℓ2
+    exact (hasBlockTransferContraction_iff_centeredGaugeInvariantSlabCovariance
+      (heven k) hk_ℓ2 (βseq k) q₀).mpr (hk_m (Lseq k) (Mseq k) (heven k) hk_Dt hk_Dp)
+  let S_R : ℕ := Nat.ceil (R_phys / (d_blk / 2)) + 2
+  have hSR1 : 1 ≤ S_R := by dsimp only [S_R]; omega
+  have hs₀_ev : ∀ᶠ k in atTop, ∀ α : ι, (rseq k α + ℓseq k - 1) / ℓseq k ≤ S_R - 1 := by
+    filter_upwards [hR_ev,
+      hℓ_phys.eventually (lt_mem_nhds (by linarith : d_blk / 2 < d_blk)),
+      hβ_top.eventually_gt_atTop 0, hℓ2_ev] with k hkR hkℓ hβk hkℓ2 α
+    have hkℓ2' : 2 ≤ ℓseq k := hkℓ2
+    have ha_pos : 0 < twoLoopLatticeSpacing N Λ_L (βseq k) :=
+      twoLoopLatticeSpacing_pos hN hΛ hβk
+    have hceil_le : R_phys ≤ (Nat.ceil (R_phys / (d_blk / 2)) : ℝ) * (d_blk / 2) :=
+      (div_le_iff₀ (half_pos hd)).mp (Nat.le_ceil _)
+    have hr_le : (rseq k α : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) ≤
+        ((Nat.ceil (R_phys / (d_blk / 2)) : ℕ) : ℝ) *
+          ((ℓseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) := by
+      calc
+        (rseq k α : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) ≤ R_phys := hkR α
+        _ ≤ (Nat.ceil (R_phys / (d_blk / 2)) : ℝ) * (d_blk / 2) := hceil_le
+        _ ≤ (Nat.ceil (R_phys / (d_blk / 2)) : ℝ) *
+              ((ℓseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) :=
+            mul_le_mul_of_nonneg_left (le_of_lt hkℓ) (Nat.cast_nonneg _)
+    have hr_nat : rseq k α ≤ Nat.ceil (R_phys / (d_blk / 2)) * ℓseq k := by
+      have hmul : (rseq k α : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) ≤
+          ((Nat.ceil (R_phys / (d_blk / 2)) * ℓseq k : ℕ) : ℝ) *
+            twoLoopLatticeSpacing N Λ_L (βseq k) := by
+        simpa only [Nat.cast_mul, mul_assoc] using hr_le
+      exact_mod_cast le_of_mul_le_mul_right hmul ha_pos
+    have hnum_lt : rseq k α + ℓseq k - 1 < (Nat.ceil (R_phys / (d_blk / 2)) + 1) * ℓseq k := by
+      rw [Nat.add_mul, Nat.one_mul]; omega
+    have hdiv_lt : (rseq k α + ℓseq k - 1) / ℓseq k < Nat.ceil (R_phys / (d_blk / 2)) + 1 :=
+      (Nat.div_lt_iff_lt_mul (by omega : 0 < ℓseq k)).mpr hnum_lt
+    dsimp only [S_R]; omega
+  have hm_over_M : Tendsto (fun k => (mseq k : ℝ) / (Mseq k : ℝ)) atTop (nhds 0) := by
+    have hMa_top : Tendsto (fun k => (Mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k))
+        atTop atTop := by
+      rw [Filter.tendsto_atTop]
+      intro B
+      filter_upwards [(hphys_vol 0).eventually_ge_atTop (2 * B)] with k hk
+      have hL0 : (Lseq k 0 : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) =
+          2 * ((Mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) := by
+        rw [heven k]; push_cast; ring
+      linarith
+    have hinv0 : Tendsto (fun k => ((Mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k))⁻¹)
+        atTop (nhds 0) := tendsto_inv_atTop_zero.comp hMa_top
+    have hprod : Tendsto
+        (fun k => ((mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) *
+          ((Mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k))⁻¹)
+        atTop (nhds 0) := by
+      simpa only [mul_zero] using hmesh.mul hinv0
+    refine hprod.congr' ?_
+    filter_upwards [hβ_top.eventually_gt_atTop 0] with k hβk
+    have ha_ne : twoLoopLatticeSpacing N Λ_L (βseq k) ≠ 0 :=
+      ne_of_gt (twoLoopLatticeSpacing_pos hN hΛ hβk)
+    field_simp [ha_ne]
+  have hrate_lim : ∀ n : ℕ,
+      Tendsto
+        (fun k => -((-Real.log q₀) / (ℓseq k : ℝ)) * ((n * mseq k : ℕ) : ℝ))
+        atTop
+        (nhds (-m_phys * ((n : ℝ) * δ))) := by
+    intro n
+    have hquot :
+        Tendsto
+          (fun k =>
+            -(-Real.log q₀) *
+              (((mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) /
+                ((ℓseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k))) * (n : ℝ))
+          atTop
+          (nhds (-(-Real.log q₀) * (δ / d_blk) * (n : ℝ))) :=
+      ((hmesh.div hℓ_phys (ne_of_gt hd)).const_mul (-(-Real.log q₀))).mul_const (n : ℝ)
+    have harg_eq : -(-Real.log q₀) * (δ / d_blk) * (n : ℝ) = -m_phys * ((n : ℝ) * δ) := by
+      dsimp only [m_phys]; ring
+    rw [harg_eq] at hquot
+    refine hquot.congr' ?_
+    filter_upwards [hβ_top.eventually_gt_atTop 0, hℓ2_ev] with k hβk hkℓ2
+    have hkℓ2' : 2 ≤ ℓseq k := hkℓ2
+    have ha_ne : twoLoopLatticeSpacing N Λ_L (βseq k) ≠ 0 :=
+      ne_of_gt (twoLoopLatticeSpacing_pos hN hΛ hβk)
+    have hℓ_ne : (ℓseq k : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+    push_cast
+    field_simp [ha_ne, hℓ_ne]
+  have hdiag_dec : ∀ (α : ι) (n : ℕ),
+      ∃ u : ℕ → ℝ,
+        Tendsto u atTop (nhds (B₁ * Real.exp (-m_phys * ((n : ℝ) * δ)))) ∧
+        ∀ᶠ k in atTop,
+          0 ≤ (Zseq k α) ^ 2 * osCorrelator N (Lseq k) (βseq k) (Fseq k α) (n * mseq k) ∧
+            (Zseq k α) ^ 2 * osCorrelator N (Lseq k) (βseq k) (Fseq k α) (n * mseq k) ≤ u k := by
+    intro α n
+    have hinv_ge1 : 1 ≤ (q₀⁻¹) ^ S_R :=
+      one_le_pow₀ (one_le_inv₀ hq_pos |>.mpr (le_of_lt hq_lt1))
+    let qv : ℕ → ℝ := fun k =>
+      ((mseq k : ℝ) *
+        Real.log (max 1 ((Zseq k α) ^ 2 * wilsonVariance N (Lseq k) (βseq k) (Fseq k α)))) /
+        (Mseq k : ℝ)
+    let rem : ℕ → ℝ := fun k =>
+      (2 * (n : ℝ)) * qv k +
+        (2 * (n : ℝ) * Real.log ((q₀⁻¹) ^ S_R)) * ((mseq k : ℝ) / (Mseq k : ℝ))
+    let u : ℕ → ℝ := fun k =>
+      B₁ * Real.exp (rem k + (-((-Real.log q₀) / (ℓseq k : ℝ)) * ((n * mseq k : ℕ) : ℝ)))
+    have hrem0 : Tendsto rem atTop (nhds 0) := by
+      have h1 : Tendsto (fun k => (2 * (n : ℝ)) * qv k) atTop (nhds 0) := by
+        simpa only [mul_zero] using (huv_os α).const_mul (2 * (n : ℝ))
+      have h2 : Tendsto
+          (fun k => (2 * (n : ℝ) * Real.log ((q₀⁻¹) ^ S_R)) * ((mseq k : ℝ) / (Mseq k : ℝ)))
+          atTop (nhds 0) := by
+        simpa only [mul_zero] using hm_over_M.const_mul (2 * (n : ℝ) * Real.log ((q₀⁻¹) ^ S_R))
+      simpa only [add_zero] using h1.add h2
+    have hu_lim : Tendsto u atTop (nhds (B₁ * Real.exp (-m_phys * ((n : ℝ) * δ)))) := by
+      have hsum := hrem0.add (hrate_lim n)
+      rw [zero_add] at hsum
+      exact (Real.continuous_exp.continuousAt.tendsto.comp hsum).const_mul B₁
+    refine ⟨u, hu_lim, ?_⟩
+    filter_upwards [hos_ev, hM2_ev, hr_half_ev, hhor_ev n, hblk_ev, hℓ2_ev, hs₀_ev,
+      hβ_top.eventually_gt_atTop 0]
+      with k hosk hM2k hr2k hhorn hblkk hkℓ2 hsk hβk
+    have hkℓ2' : 2 ≤ ℓseq k := hkℓ2
+    have hr_lt_M : rseq k α < Mseq k := by have := hr2k α; omega
+    have hτ_le : n * mseq k ≤ Mseq k - rseq k α := by have := hhorn α; omega
+    have hF_nn : 0 ≤ osCorrelator N (Lseq k) (βseq k) (Fseq k α) (n * mseq k) :=
+      osCorrelator_nonneg (heven k) hM2k (le_of_lt hβk) (hF k α)
+        (le_of_lt hr_lt_M) (by omega)
+    refine ⟨mul_nonneg (sq_nonneg _) hF_nn, ?_⟩
+    have hbd := osCorrelator_rescaled_le_of_osNormBound_and_blockTransfer
+      (heven k) hM2k (by omega : 1 ≤ ℓseq k) hSR1 (le_of_lt hβk) hq_pos hq_lt1
+      hblkk (hF k α) hr_lt_M (hsk α) (hosk α) hτ_le
+    refine le_trans hbd (mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) hB₁_nn)
+    set Mv : ℝ := max 1 ((Zseq k α) ^ 2 * wilsonVariance N (Lseq k) (βseq k) (Fseq k α))
+    have hMv_pos : 0 < Mv := lt_of_lt_of_le zero_lt_one (le_max_left _ _)
+    have hinv_pos : 0 < (q₀⁻¹) ^ S_R := lt_of_lt_of_le zero_lt_one hinv_ge1
+    have hlog_prod_nn : 0 ≤ Real.log (Mv * (q₀⁻¹) ^ S_R) :=
+      Real.log_nonneg (one_le_mul_of_one_le_of_one_le (le_max_left _ _) hinv_ge1)
+    have hM_pos : (0 : ℝ) < (Mseq k : ℝ) := Nat.cast_pos.mpr (by omega)
+    have hsub_ge : (Mseq k : ℝ) / 2 ≤ ((Mseq k - rseq k α : ℕ) : ℝ) := by
+      have hnat : Mseq k ≤ 2 * (Mseq k - rseq k α) := by have := hr2k α; omega
+      have hreal : (Mseq k : ℝ) ≤ 2 * ((Mseq k - rseq k α : ℕ) : ℝ) := by exact_mod_cast hnat
+      linarith
+    have hdiv_le :
+        (((n * mseq k : ℕ) : ℝ) / ((Mseq k - rseq k α : ℕ) : ℝ)) ≤
+          (((n * mseq k : ℕ) : ℝ) / ((Mseq k : ℝ) / 2)) :=
+      div_le_div_of_nonneg_left (Nat.cast_nonneg _) (half_pos hM_pos) hsub_ge
+    have hmul := mul_le_mul_of_nonneg_right hdiv_le hlog_prod_nn
+    have hrew :
+        (((n * mseq k : ℕ) : ℝ) / ((Mseq k : ℝ) / 2)) * Real.log (Mv * (q₀⁻¹) ^ S_R) =
+          rem k := by
+      rw [Real.log_mul (ne_of_gt hMv_pos) (ne_of_gt hinv_pos)]
+      dsimp only [rem, qv, Mv]
+      push_cast
+      field_simp [ne_of_gt hM_pos]
+    linarith
+  have hdec : ∀ α γ : ι, ∃ C₀ : ℝ, 0 ≤ C₀ ∧ ∀ n : ℕ,
+      |Γ α γ n| ≤ C₀ * Real.exp (-(m_phys * δ) * (n : ℝ)) := by
+    intro α γ
+    refine ⟨B₁, hB₁_nn, fun n => ?_⟩
+    have harg : -(m_phys * δ) * (n : ℝ) = -m_phys * ((n : ℝ) * δ) := by ring
+    rw [harg]
+    rcases hdiag_dec α n with ⟨uα, huα_lim, huα_ev⟩
+    rcases hdiag_dec γ n with ⟨uγ, huγ_lim, huγ_ev⟩
+    let w : ℕ → ℝ := fun k => Real.sqrt (uα k * uγ k)
+    have htarget_nn : 0 ≤ B₁ * Real.exp (-m_phys * ((n : ℝ) * δ)) :=
+      mul_nonneg hB₁_nn (le_of_lt (Real.exp_pos _))
+    have hw_lim : Tendsto w atTop (nhds (B₁ * Real.exp (-m_phys * ((n : ℝ) * δ)))) := by
+      have h1 := (Real.continuous_sqrt.continuousAt.tendsto).comp (huα_lim.mul huγ_lim)
+      simpa only [w, Function.comp_def, ← sq, Real.sqrt_sq htarget_nn] using h1
+    have hev_w : ∀ᶠ k in atTop,
+        |(Zseq k α * Zseq k γ) *
+            osCrossCorrelator N (Lseq k) (βseq k) (Fseq k α) (Fseq k γ) (n * mseq k)| ≤ w k := by
+      filter_upwards [huα_ev, huγ_ev, hM2_ev, hhor_ev n, hr_half_ev,
+        hβ_top.eventually_gt_atTop 0] with k ⟨hα_nn, hα_le⟩ ⟨hγ_nn, hγ_le⟩ hM2k hhorn hr2k hβk
+      have hτ_cs : (n * mseq k + 1) / 2 + max (rseq k α) (rseq k γ) ≤ Mseq k := by
+        have h1 := hhorn α; have h2 := hhorn γ; have h3 := hr2k α; have h4 := hr2k γ
+        rcases max_choice (rseq k α) (rseq k γ) with hmax | hmax <;> rw [hmax] <;> omega
+      have hcs := osCrossCorrelator_sq_le_mul (heven k) hM2k (le_of_lt hβk)
+        (hF k α) (hF k γ) hτ_cs
+      have hsq :
+          ((Zseq k α * Zseq k γ) *
+              osCrossCorrelator N (Lseq k) (βseq k) (Fseq k α) (Fseq k γ) (n * mseq k)) ^ 2 ≤
+            uα k * uγ k := by
+        calc
+          ((Zseq k α * Zseq k γ) *
+              osCrossCorrelator N (Lseq k) (βseq k) (Fseq k α) (Fseq k γ) (n * mseq k)) ^ 2
+              = ((Zseq k α) ^ 2 * (Zseq k γ) ^ 2) *
+                  (osCrossCorrelator N (Lseq k) (βseq k) (Fseq k α) (Fseq k γ) (n * mseq k)) ^ 2 := by
+                ring
+          _ ≤ ((Zseq k α) ^ 2 * (Zseq k γ) ^ 2) *
+                (osCorrelator N (Lseq k) (βseq k) (Fseq k α) (n * mseq k) *
+                  osCorrelator N (Lseq k) (βseq k) (Fseq k γ) (n * mseq k)) :=
+              mul_le_mul_of_nonneg_left hcs (mul_nonneg (sq_nonneg _) (sq_nonneg _))
+          _ = ((Zseq k α) ^ 2 * osCorrelator N (Lseq k) (βseq k) (Fseq k α) (n * mseq k)) *
+                ((Zseq k γ) ^ 2 * osCorrelator N (Lseq k) (βseq k) (Fseq k γ) (n * mseq k)) := by
+              ring
+          _ ≤ uα k * uγ k := mul_le_mul hα_le hγ_le hγ_nn (le_trans hα_nn hα_le)
+      have h := Real.sqrt_le_sqrt hsq
+      rwa [Real.sqrt_sq_eq_abs] at h
+    exact le_of_tendsto_of_tendsto
+      (continuous_abs.continuousAt.tendsto.comp (hlim α γ n))
+      (hw_lim.comp hφ_mono.tendsto_atTop)
+      (hφ_mono.tendsto_atTop.eventually hev_w)
+  rcases osQuotientShift_semigroup_and_contraction hΓ hbd
+    (mul_nonneg (le_of_lt hm_pos) (le_of_lt hδ)) hdec with
+    ⟨hT0, hTcomp, hTsa, hTch, hTcs, hTnorm⟩
+  have hexp_rw1 : ∀ n : ℕ,
+      Real.exp (-(m_phys * δ) * (n : ℝ)) = Real.exp (-m_phys * ((n : ℝ) * δ)) :=
+    fun n => by congr 1; ring
+  have hexp_rw2 : ∀ n : ℕ,
+      Real.exp (-2 * (m_phys * δ) * (n : ℝ)) = Real.exp (-2 * m_phys * ((n : ℝ) * δ)) :=
+    fun n => by congr 1; ring
+  refine ⟨φ, Γ, hΓ, hbd, hφ_mono, hm_pos, hlim, hdiag_props, hq_pd, hT0, hTcomp, hTsa, hTch,
+    fun n Ψ Φ => by simpa only [hexp_rw1 n] using hTcs n Ψ Φ,
+    fun n Ψ => by simpa only [hexp_rw2 n] using hTnorm n Ψ,
+    fun α γ n => ?_⟩
+  have hcs_ch := hTcs n (osChannelClass hΓ α) (osChannelClass hΓ γ)
+  rw [hTch α γ n, Complex.norm_real, Real.norm_eq_abs, hexp_rw1 n] at hcs_ch
+  have hnorm_eq : ∀ β : ι, osQuotientNormSq hΓ (osChannelClass hΓ β) = Γ β β 0 := by
+    intro β
+    unfold osQuotientNormSq
+    have h := hTch β β 0
+    rw [hT0] at h
+    rw [h, Complex.ofReal_re]
+  rwa [hnorm_eq α, hnorm_eq γ] at hcs_ch
+
+/-- **Stage 3 — Unified Non-Degenerate Continuum `OSQuotientSpace` Construction with Unit-Norm
+Physical Cubic-Plaquette Anchor Channel (`Option ι`), Positive-Time Non-Collapse (`Γ none none 1 ≥ c_half²`),
+Two-Sided Continuum Mass-Gap Sandwich, and All-Sector Semigroup Contraction**:
+Given any finite auxiliary multi-time observable family `Fseq : ∀ k, ι → GaugeConfig N (Lseq k) → ℝ`
+satisfying `hos_bd` and `huv_os`, adjoins the canonical positive-time-shifted (`a_k = ⌈m_k / 2⌉`)
+`zeroSliceCubicScalarPlaquette` anchor channel `none : Option ι` normalized to unit OS Hilbert norm
+and manages the three continuum conditions independently:
+1. Geometric temporal-extent schedule `htemp_sched : ((m_k)² β_k) / M_k → 0` (which **unconditionally**
+   discharges `huv_os` for the physical `none` channel via `tendsto_cubicPlaquette_uvContactHorizon_zero`);
+2. Weak-coupling 4D macroscopic-spacetime slab contraction `hmacro_4d_slab` (`0 < q₀ < 1`);
+3. Weak-coupling macroscopic positive-time half-interval lower ratio
+   `hhalf_ratio : c_half * C_k(m_k / 2) ≤ C_k(m_k)` (`0 < c_half`).
+Extracts **one single common subsequence `φ`** and **one single `OSQuotientSpace hΓ`** (`Option ι`)
+on which `osChannelClass hΓ none` is a non-zero unit vector (`Γ none none 0 = 1`), survives for all
+positive continuum times (`0 < c_half² ≤ Γ none none 1`, `c_half^{4 n} ≤ ‖T_δ^n Ψ₀‖²`), obeys the
+two-sided effective-mass sandwich `0 < (-ln q₀) / d_blk ≤ m_gap ≤ (2 * (-ln c_half)) / δ`, and
+contracts jointly with all auxiliary channels `some α` at universal rate `(-ln q₀) / d_blk`. -/
+theorem exists_subseq_nonTrivial_continuum_osQuotient_massGap_of_macroscopic4DSpacetimeSlab_and_halfIntervalRatio
+    {N : ℕ} (hN : 2 ≤ N) {Λ_L δ d_blk q₀ c_half : ℝ}
+    (hΛ : 0 < Λ_L) (hδ : 0 < δ) (hd : 0 < d_blk)
+    (hq_pos : 0 < q₀) (hq_lt1 : q₀ < 1) (hc_pos : 0 < c_half)
+    {ι : Type*} [Fintype ι]
+    (Lseq : ℕ → Fin 4 → ℕ) [∀ k μ, NeZero (Lseq k μ)]
+    (Mseq : ℕ → ℕ) (heven : ∀ k, Lseq k 0 = 2 * Mseq k)
+    (βseq : ℕ → ℝ) (hβ_top : Tendsto βseq atTop atTop)
+    (hphys_vol : ∀ μ : Fin 4,
+      Tendsto (fun k => (Lseq k μ : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) atTop atTop)
+    (xseq : ∀ k, Site4D (Lseq k))
+    (mseq : ℕ → ℕ)
+    (hmesh : Tendsto (fun k => (mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k))
+      atTop (nhds δ))
+    (htemp_sched : Tendsto
+      (fun k => ((mseq k : ℝ) ^ 2 * βseq k) / (Mseq k : ℝ))
+      atTop (nhds 0))
+    (hmacro_4d_slab : ∃ D_phys D_time : ℝ, 0 < D_phys ∧ 0 < D_time ∧ ∀ᶠ k in atTop,
+      ∀ (L' : Fin 4 → ℕ) [∀ μ, NeZero (L' μ)] (M' : ℕ),
+        L' 0 = 2 * M' →
+        D_time ≤ (M' : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) →
+        (∀ i : Fin 3, D_phys ≤ (L' i.succ : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) →
+        HasCenteredGaugeInvariantSlabCovarianceDecay N L' M'
+          (Nat.ceil (d_blk / twoLoopLatticeSpacing N Λ_L (βseq k))) (βseq k) q₀)
+    (hhalf_ratio : ∀ᶠ k in atTop,
+      c_half * sliceConnectedCorrelator N (Lseq k) (βseq k)
+          (zeroSliceCubicScalarPlaquette (xseq k)) (mseq k / 2) ≤
+        sliceConnectedCorrelator N (Lseq k) (βseq k)
+          (zeroSliceCubicScalarPlaquette (xseq k)) (mseq k))
+    (rseq : ℕ → ι → ℕ)
+    (hR_phys : ∃ R_phys : ℝ, 0 ≤ R_phys ∧ ∀ᶠ k in atTop,
+      ∀ α : ι, (rseq k α : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) ≤ R_phys)
+    (Fseq : ∀ k, ι → GaugeConfig N (Lseq k) → ℝ)
+    (hF : ∀ (k : ℕ) (α : ι), IsMultiTimePosWindowObservable (rseq k α) (Fseq k α))
+    (Zseq : ℕ → ι → ℝ)
+    (hos_bd : ∃ B_os : ℝ, 0 ≤ B_os ∧ ∀ᶠ k in atTop,
+      ∀ α : ι, (Zseq k α) ^ 2 * osCorrelator N (Lseq k) (βseq k) (Fseq k α) 0 ≤ B_os)
+    (huv_os : ∀ α : ι,
+      Tendsto
+        (fun k =>
+          ((mseq k : ℝ) *
+            Real.log (max 1 ((Zseq k α) ^ 2 * wilsonVariance N (Lseq k) (βseq k) (Fseq k α)))) /
+            (Mseq k : ℝ))
+        atTop (nhds 0)) :
+    let aseq : ℕ → ℕ := fun k => min ((mseq k + 1) / 2) (Lseq k 0 - 1)
+    let Fext : ∀ k, Option ι → GaugeConfig N (Lseq k) → ℝ := fun k o =>
+      match o with
+      | none => fun U =>
+          zeroSliceCubicScalarPlaquette (xseq k)
+            (timeShiftConfig ((aseq k : ℕ) : ZMod (Lseq k 0)) U)
+      | some α => Fseq k α
+    let Zext : ℕ → Option ι → ℝ := fun k o =>
+      match o with
+      | none =>
+          (Real.sqrt (osCorrelator N (Lseq k) (βseq k) (Fext k none) 0))⁻¹
+      | some α => Zseq k α
+    c_half ≤ 1 ∧
+      ∃ (φ : ℕ → ℕ) (Γ : Option ι → Option ι → ℕ → ℝ)
+        (hΓ : IsJointMultiChannelOSGramFamily Γ)
+        (hbd : ∀ o₁ o₂ : Option ι, ∃ B : ℝ, ∀ n : ℕ, |Γ o₁ o₂ n| ≤ B),
+        StrictMono φ ∧
+        0 < (-Real.log q₀) / d_blk ∧
+        (∀ (o₁ o₂ : Option ι) (n : ℕ),
+          Tendsto
+            (fun j =>
+              (Zext (φ j) o₁ * Zext (φ j) o₂) *
+                osCrossCorrelator N (Lseq (φ j)) (βseq (φ j))
+                  (Fext (φ j) o₁) (Fext (φ j) o₂) (n * mseq (φ j)))
+            atTop (nhds (Γ o₁ o₂ n))) ∧
+        Γ none none 0 = 1 ∧
+        0 < c_half ^ 2 ∧
+        c_half ^ 2 ≤ Γ none none 1 ∧
+        osChannelClass hΓ none ≠ 0 ∧
+        osQuotientNormSq hΓ (osChannelClass hΓ none) = 1 ∧
+        (∀ n : ℕ,
+          osQuotientShift hΓ hbd n (osChannelClass hΓ none) ≠ 0 ∧
+            (c_half ^ 2) ^ (2 * n) ≤
+              osQuotientNormSq hΓ (osQuotientShift hΓ hbd n (osChannelClass hΓ none)) ∧
+            (c_half ^ 2) ^ n ≤ Γ none none n ∧
+            Γ none none n ≤ Real.exp (-((-Real.log q₀) / d_blk) * ((n : ℝ) * δ))) ∧
+        (∃ m_gap : ℝ,
+          (-Real.log q₀) / d_blk ≤ m_gap ∧
+            m_gap ≤ (2 * (-Real.log c_half)) / δ ∧
+            Tendsto (continuumEffectiveMass δ (Γ none none)) atTop (nhds m_gap)) ∧
+        (∀ Ψ : OSQuotientSpace hΓ,
+          0 ≤ osQuotientNormSq hΓ Ψ ∧ (osQuotientNormSq hΓ Ψ = 0 ↔ Ψ = 0)) ∧
+        (∀ (n : ℕ) (Ψ Φ : OSQuotientSpace hΓ),
+          ‖osQuotientInner hΓ Ψ (osQuotientShift hΓ hbd n Φ)‖ ≤
+            Real.sqrt (osQuotientNormSq hΓ Ψ * osQuotientNormSq hΓ Φ) *
+              Real.exp (-((-Real.log q₀) / d_blk) * ((n : ℝ) * δ))) ∧
+        (∀ (n : ℕ) (Ψ : OSQuotientSpace hΓ),
+          osQuotientNormSq hΓ (osQuotientShift hΓ hbd n Ψ) ≤
+            osQuotientNormSq hΓ Ψ *
+              Real.exp (-2 * ((-Real.log q₀) / d_blk) * ((n : ℝ) * δ))) := by
+  intro aseq Fext Zext
+  have hN1 : 1 ≤ N := by omega
+  have ha0 : Tendsto (fun k => twoLoopLatticeSpacing N Λ_L (βseq k)) atTop (nhds 0) :=
+    (tendsto_twoLoopLatticeSpacing_zero hN1 hΛ).comp hβ_top
+  have hL_top : ∀ μ : Fin 4, Tendsto (fun k => Lseq k μ) atTop atTop := by
+    intro μ
+    have hL_real : Tendsto (fun k => (Lseq k μ : ℝ)) atTop atTop := by
+      rw [Filter.tendsto_atTop]
+      intro B
+      filter_upwards [(hphys_vol μ).eventually_ge_atTop (max B 1),
+        ha0.eventually (gt_mem_nhds zero_lt_one)] with k hkB hka1
+      have hle : max B 1 ≤ (Lseq k μ : ℝ) * 1 :=
+        le_trans hkB (mul_le_mul_of_nonneg_left (le_of_lt hka1) (Nat.cast_nonneg _))
+      linarith [le_max_left B 1]
+    exact tendsto_natCast_atTop_iff.mp hL_real
+  have hL2_all : ∀ᶠ k in atTop, ∀ μ : Fin 4, 2 ≤ Lseq k μ := by
+    have h0 := (hL_top 0).eventually_ge_atTop 2
+    have h1 := (hL_top 1).eventually_ge_atTop 2
+    have h2 := (hL_top 2).eventually_ge_atTop 2
+    have h3 := (hL_top 3).eventually_ge_atTop 2
+    filter_upwards [h0, h1, h2, h3] with k hk0 hk1 hk2 hk3 μ
+    fin_cases μ
+    · exact hk0
+    · exact hk1
+    · exact hk2
+    · exact hk3
+  have hm2 : ∀ᶠ k in atTop, 2 ≤ mseq k := by
+    filter_upwards [hmesh.eventually (lt_mem_nhds (by linarith : δ / 2 < δ)),
+      ha0.eventually (gt_mem_nhds (div_pos (half_pos hδ) (by norm_num : (0 : ℝ) < 2))),
+      hβ_top.eventually_gt_atTop 0]
+      with k hkm hka hβk
+    have ha_pos : 0 < twoLoopLatticeSpacing N Λ_L (βseq k) :=
+      twoLoopLatticeSpacing_pos hN1 hΛ hβk
+    by_contra hlt
+    have hm_le1 : (mseq k : ℝ) ≤ 1 := by exact_mod_cast (show mseq k ≤ 1 by omega)
+    have hprod : (mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) ≤ (δ / 2) / 2 := by
+      calc (mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)
+          ≤ 1 * twoLoopLatticeSpacing N Λ_L (βseq k) :=
+            mul_le_mul_of_nonneg_right hm_le1 (le_of_lt ha_pos)
+        _ ≤ (δ / 2) / 2 := by linarith
+    linarith
+  have h3m_M : ∀ᶠ k in atTop, 3 * mseq k + 2 ≤ Mseq k := by
+    filter_upwards [hmesh.eventually (gt_mem_nhds (by linarith : δ < δ + 1)),
+      (hphys_vol 0).eventually_ge_atTop (2 * (3 * (δ + 1) + 3)),
+      ha0.eventually (gt_mem_nhds zero_lt_one),
+      hβ_top.eventually_gt_atTop 0] with k hkm hk0 hka1 hβk
+    have ha_pos : 0 < twoLoopLatticeSpacing N Λ_L (βseq k) :=
+      twoLoopLatticeSpacing_pos hN1 hΛ hβk
+    have hL0 : (Lseq k 0 : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) =
+        2 * ((Mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) := by
+      rw [heven k]; push_cast; ring
+    have hprod :
+        ((3 * mseq k + 2 : ℕ) : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) ≤
+          (Mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) := by
+      have hrew : ((3 * mseq k + 2 : ℕ) : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) =
+          3 * ((mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) +
+            2 * twoLoopLatticeSpacing N Λ_L (βseq k) := by push_cast; ring
+      linarith
+    exact_mod_cast le_of_mul_le_mul_right hprod ha_pos
+  -- Step A: Deduce `c_half ≤ 1`, unit OS norm `= 1`, and `c_half² ≤ raw_none(1)` eventually
+  have hnone_ev : ∀ᶠ k in atTop,
+      c_half ≤ 1 ∧
+        aseq k = (mseq k + 1) / 2 ∧
+        (Zext k none) ^ 2 * osCorrelator N (Lseq k) (βseq k) (Fext k none) 0 = 1 ∧
+        c_half ^ 2 ≤ (Zext k none) ^ 2 * osCorrelator N (Lseq k) (βseq k) (Fext k none) (mseq k) ∧
+        (Zext k none) ^ 2 * wilsonVariance N (Lseq k) (βseq k) (Fext k none) ≤
+          (c_half ^ 2)⁻¹ *
+            (sliceConnectedCorrelator N (Lseq k) (βseq k)
+                (zeroSliceCubicScalarPlaquette (xseq k)) 0 /
+              sliceConnectedCorrelator N (Lseq k) (βseq k)
+                (zeroSliceCubicScalarPlaquette (xseq k)) (mseq k)) := by
+    filter_upwards [hL2_all, hm2, h3m_M, hβ_top.eventually_gt_atTop 0, hhalf_ratio]
+      with k hkL2 hmk2 h3mk hβk hhalfk
+    have hM2k : 2 ≤ Mseq k := by omega
+    have ha_eq : aseq k = (mseq k + 1) / 2 := by
+      dsimp only [aseq]
+      apply min_eq_left
+      have he := heven k
+      omega
+    let P₀ : GaugeConfig N (Lseq k) → ℝ := zeroSliceCubicScalarPlaquette (xseq k)
+    let Ck : ℕ → ℝ := sliceConnectedCorrelator N (Lseq k) (βseq k) P₀
+    have hChalf_pos : 0 < Ck (mseq k / 2) :=
+      zeroSliceCubicScalarPlaquette_correlator_pos hN (heven k) hM2k hkL2 hβk (xseq k) (mseq k / 2)
+    have hC2a_pos : 0 < Ck (2 * aseq k) :=
+      zeroSliceCubicScalarPlaquette_correlator_pos hN (heven k) hM2k hkL2 hβk (xseq k) (2 * aseq k)
+    rcases sliceConnectedCorrelator_posTime_step_and_doubling_of_halfInterval_ratio
+      (heven k) hM2k (le_of_lt hβk)
+      (isZeroSliceSpatialObservable_zeroSliceCubicScalarPlaquette (xseq k))
+      (zeroSliceCubicScalarPlaquette_gaugeTransform (xseq k))
+      (continuous_zeroSliceCubicScalarPlaquette (xseq k))
+      hmk2 (by omega : 2 * mseq k ≤ Mseq k) hc_pos hChalf_pos hhalfk with
+      ⟨hc_le1, hCm_pos, hstep_m, _⟩
+    have hos_eq : ∀ τ : ℕ,
+        osCorrelator N (Lseq k) (βseq k) (Fext k none) τ = Ck (2 * aseq k + τ) := by
+      intro τ
+      dsimp only [Fext, osCorrelator]
+      rw [osCrossCorrelator_timeShift, show aseq k + aseq k + τ = 2 * aseq k + τ by omega]
+      exact osCorrelator_eq_sliceConnectedCorrelator (heven k) (βseq k)
+        (isZeroSliceSpatialObservable_zeroSliceCubicScalarPlaquette (xseq k))
+        (continuous_zeroSliceCubicScalarPlaquette (xseq k)) _
+    have hnorm1 : (Zext k none) ^ 2 * osCorrelator N (Lseq k) (βseq k) (Fext k none) 0 = 1 := by
+      dsimp only [Zext]
+      rw [hos_eq 0, Nat.add_zero, inv_pow, Real.sq_sqrt (le_of_lt hC2a_pos),
+        inv_mul_cancel₀ (ne_of_gt hC2a_pos)]
+    set d : ℕ := mseq k - mseq k / 2
+    set r_st : ℝ := Real.exp (-((-Real.log c_half) / (d : ℝ)))
+    have hr_pos : 0 < r_st := Real.exp_pos _
+    have hm_le_2a : mseq k ≤ 2 * aseq k := by rw [ha_eq]; omega
+    have h2a_le_m1 : 2 * aseq k ≤ mseq k + 1 := by rw [ha_eq]; omega
+    -- Unit-step lower bound `r_st` propagates from `m_k` to `2 * a_k` (`∈ {m_k, m_k + 1}`)
+    have hstep_2a : r_st * Ck (2 * aseq k) ≤ Ck (2 * aseq k + 1) := by
+      have hprop := sliceConnectedCorrelator_ge_pow_posTime_unit_ratio
+        (heven k) hM2k (le_of_lt hβk)
+        (isZeroSliceSpatialObservable_zeroSliceCubicScalarPlaquette (xseq k))
+        (zeroSliceCubicScalarPlaquette_gaugeTransform (xseq k))
+        (continuous_zeroSliceCubicScalarPlaquette (xseq k))
+        hr_pos hCm_pos hstep_m (2 * aseq k - mseq k) (by omega)
+      have hidx : mseq k + (2 * aseq k - mseq k) = 2 * aseq k := by omega
+      have hs := hprop.2.1 (by omega)
+      rwa [hidx] at hs
+    -- Telescope `m_k` steps from `2 * a_k` to `2 * a_k + m_k`
+    have hpow_2a : r_st ^ (mseq k) * Ck (2 * aseq k) ≤ Ck (2 * aseq k + mseq k) :=
+      (sliceConnectedCorrelator_ge_pow_posTime_unit_ratio
+        (heven k) hM2k (le_of_lt hβk)
+        (isZeroSliceSpatialObservable_zeroSliceCubicScalarPlaquette (xseq k))
+        (zeroSliceCubicScalarPlaquette_gaugeTransform (xseq k))
+        (continuous_zeroSliceCubicScalarPlaquette (xseq k))
+        hr_pos hC2a_pos hstep_2a (mseq k) (by omega)).2.2
+    have hdr_ne : (d : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by dsimp only [d]; omega)
+    have hr_d : r_st ^ d = c_half := by
+      dsimp only [r_st]
+      rw [← Real.exp_nat_mul]
+      have harg : (d : ℝ) * (-((-Real.log c_half) / (d : ℝ))) = Real.log c_half := by
+        field_simp [hdr_ne]
+      rw [harg, Real.exp_log hc_pos]
+    have hr_le1 : r_st ≤ 1 := by
+      by_contra hgt
+      push Not at hgt
+      have h1 : 1 < r_st ^ d := one_lt_pow₀ hgt (by dsimp only [d]; omega)
+      linarith
+    have hc2_le_rm : c_half ^ 2 ≤ r_st ^ (mseq k) := by
+      have hm_le_2d : mseq k ≤ 2 * d := by dsimp only [d]; omega
+      calc
+        c_half ^ 2 = (r_st ^ d) ^ 2 := by rw [hr_d]
+        _ = r_st ^ (2 * d) := by rw [← pow_mul, Nat.mul_comm]
+        _ ≤ r_st ^ (mseq k) := pow_le_pow_of_le_one (le_of_lt hr_pos) hr_le1 hm_le_2d
+    have hrat_1 :
+        c_half ^ 2 ≤ (Zext k none) ^ 2 * osCorrelator N (Lseq k) (βseq k) (Fext k none) (mseq k) := by
+      dsimp only [Zext]
+      rw [hos_eq 0, hos_eq (mseq k), Nat.add_zero, inv_pow, Real.sq_sqrt (le_of_lt hC2a_pos),
+        inv_mul_eq_div, le_div_iff₀ hC2a_pos]
+      exact le_trans (mul_le_mul_of_nonneg_right hc2_le_rm (le_of_lt hC2a_pos)) hpow_2a
+    -- UV variance ratio control: `Ck 0 / Ck (2 * a_k) ≤ (c_half²)⁻¹ * (Ck 0 / Ck m_k)`
+    have hC2a_ge : c_half ^ 2 * Ck (mseq k) ≤ Ck (2 * aseq k) := by
+      have hanti_2a : Ck (mseq k + 1) ≤ Ck (2 * aseq k) :=
+        sliceConnectedCorrelator_unit_antitone (heven k) hM2k (le_of_lt hβk)
+          (isZeroSliceSpatialObservable_zeroSliceCubicScalarPlaquette (xseq k))
+          (zeroSliceCubicScalarPlaquette_gaugeTransform (xseq k))
+          (continuous_zeroSliceCubicScalarPlaquette (xseq k)) h2a_le_m1 (by omega)
+      have hc2_le_r : c_half ^ 2 ≤ r_st := by
+        have h2d : 1 ≤ 2 * d := by dsimp only [d]; omega
+        calc
+          c_half ^ 2 = r_st ^ (2 * d) := by rw [← hr_d, ← pow_mul, Nat.mul_comm]
+          _ ≤ r_st ^ 1 := pow_le_pow_of_le_one (le_of_lt hr_pos) hr_le1 h2d
+          _ = r_st := pow_one r_st
+      exact le_trans (mul_le_mul_of_nonneg_right hc2_le_r (le_of_lt hCm_pos))
+        (le_trans hstep_m hanti_2a)
+    have hvar_eq : wilsonVariance N (Lseq k) (βseq k) (Fext k none) = Ck 0 := by
+      dsimp only [Fext, Ck, P₀]
+      rw [wilsonVariance_timeShiftConfig]
+      unfold wilsonVariance sliceConnectedCorrelator
+      congr 1; funext U
+      have h0 : timeShiftConfig ((0 : ℕ) : ZMod (Lseq k 0)) U = U := by
+        rw [Nat.cast_zero, timeShiftConfig_zero]
+      rw [h0, sq]
+    have hC0_nn : 0 ≤ Ck 0 := by
+      rw [← hvar_eq]; exact wilsonVariance_nonneg _ _
+    have hvar_rat :
+        (Zext k none) ^ 2 * wilsonVariance N (Lseq k) (βseq k) (Fext k none) ≤
+          (c_half ^ 2)⁻¹ * (Ck 0 / Ck (mseq k)) := by
+      dsimp only [Zext]
+      rw [hos_eq 0, Nat.add_zero, hvar_eq, inv_pow, Real.sq_sqrt (le_of_lt hC2a_pos),
+        inv_mul_eq_div]
+      have hpos_prod : 0 < c_half ^ 2 * Ck (mseq k) := mul_pos (sq_pos_of_pos hc_pos) hCm_pos
+      calc
+        Ck 0 / Ck (2 * aseq k)
+            ≤ Ck 0 / (c_half ^ 2 * Ck (mseq k)) :=
+              div_le_div_of_nonneg_left hC0_nn hpos_prod hC2a_ge
+        _ = (c_half ^ 2)⁻¹ * (Ck 0 / Ck (mseq k)) := by ring
+    exact ⟨hc_le1, ha_eq, hnorm1, hrat_1, hvar_rat⟩
+  obtain ⟨k₀, hk₀⟩ := hnone_ev.exists
+  have hc_le1 : c_half ≤ 1 := hk₀.1
+  -- Step B: Verify `IsMultiTimePosWindowObservable`, `hR_phys`, `hos_bd`, and `huv_os` on `Option ι`
+  let rext : ℕ → Option ι → ℕ := fun k o =>
+    match o with
+    | none => aseq k
+    | some α => rseq k α
+  have hFext : ∀ (k : ℕ) (o : Option ι), IsMultiTimePosWindowObservable (rext k o) (Fext k o) := by
+    intro k o
+    cases o with
+    | none =>
+        have hL0_pos : 1 ≤ Lseq k 0 := Nat.pos_of_ne_zero (NeZero.ne (Lseq k 0))
+        have ha_lt : aseq k + 0 < Lseq k 0 := by
+          dsimp only [aseq]
+          have := min_le_right ((mseq k + 1) / 2) (Lseq k 0 - 1)
+          omega
+        simpa only [rext, Fext, Nat.add_zero] using
+          (isMultiTimePosWindowObservable_of_zeroSlice
+            (isZeroSliceSpatialObservable_zeroSliceCubicScalarPlaquette (xseq k))
+            (continuous_zeroSliceCubicScalarPlaquette (xseq k))
+            (zeroSliceCubicScalarPlaquette_gaugeTransform (xseq k))).timeShift (aseq k) ha_lt
+    | some α => exact hF k α
+  have hRext : ∃ R_ext : ℝ, 0 ≤ R_ext ∧ ∀ᶠ k in atTop,
+      ∀ o : Option ι, (rext k o : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) ≤ R_ext := by
+    rcases hR_phys with ⟨R_phys, hR_nn, hR_ev⟩
+    refine ⟨max R_phys (δ + 1), le_trans hR_nn (le_max_left _ _), ?_⟩
+    filter_upwards [hR_ev, hmesh.eventually (gt_mem_nhds (by linarith : δ < δ + 1)),
+      hm2, hβ_top.eventually_gt_atTop 0] with k hkR hkm hmk2 hβk o
+    cases o with
+    | none =>
+        have ha_nn : 0 ≤ twoLoopLatticeSpacing N Λ_L (βseq k) :=
+          le_of_lt (twoLoopLatticeSpacing_pos hN1 hΛ hβk)
+        have hle_m : aseq k ≤ mseq k :=
+          le_trans (min_le_left _ _) (by omega)
+        have h1 : (aseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) ≤
+            (mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) :=
+          mul_le_mul_of_nonneg_right (by exact_mod_cast hle_m) ha_nn
+        exact le_trans h1 (le_trans (le_of_lt hkm) (le_max_right _ _))
+    | some α => exact le_trans (hkR α) (le_max_left _ _)
+  have hos_ext : ∃ B_ext : ℝ, 0 ≤ B_ext ∧ ∀ᶠ k in atTop,
+      ∀ o : Option ι, (Zext k o) ^ 2 * osCorrelator N (Lseq k) (βseq k) (Fext k o) 0 ≤ B_ext := by
+    rcases hos_bd with ⟨B_os, hBos_nn, hos_ev⟩
+    refine ⟨max B_os 1, le_trans hBos_nn (le_max_left _ _), ?_⟩
+    filter_upwards [hos_ev, hnone_ev] with k hosk hnonek o
+    cases o with
+    | none =>
+        rw [hnonek.2.2.1]
+        exact le_max_right _ _
+    | some α => exact le_trans (hosk α) (le_max_left _ _)
+  have hm_over_M : Tendsto (fun k => (mseq k : ℝ) / (Mseq k : ℝ)) atTop (nhds 0) := by
+    have hMa_top : Tendsto (fun k => (Mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k))
+        atTop atTop := by
+      rw [Filter.tendsto_atTop]
+      intro B
+      filter_upwards [(hphys_vol 0).eventually_ge_atTop (2 * B)] with k hk
+      have hL0 : (Lseq k 0 : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) =
+          2 * ((Mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) := by
+        rw [heven k]; push_cast; ring
+      linarith
+    have hprod : Tendsto
+        (fun k => ((mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) *
+          ((Mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k))⁻¹)
+        atTop (nhds 0) := by
+      have hinv0 : Tendsto (fun k => ((Mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k))⁻¹)
+          atTop (nhds 0) := tendsto_inv_atTop_zero.comp hMa_top
+      simpa only [mul_zero] using hmesh.mul hinv0
+    refine hprod.congr' ?_
+    filter_upwards [hβ_top.eventually_gt_atTop 0] with k hβk
+    have ha_ne : twoLoopLatticeSpacing N Λ_L (βseq k) ≠ 0 :=
+      ne_of_gt (twoLoopLatticeSpacing_pos hN1 hΛ hβk)
+    field_simp [ha_ne]
+  have huv_ext : ∀ o : Option ι,
+      Tendsto
+        (fun k =>
+          ((mseq k : ℝ) *
+            Real.log (max 1 ((Zext k o) ^ 2 * wilsonVariance N (Lseq k) (βseq k) (Fext k o)))) /
+            (Mseq k : ℝ))
+        atTop (nhds 0) := by
+    intro o
+    cases o with
+    | some α => exact huv_os α
+    | none =>
+        have huv_cub := tendsto_cubicPlaquette_uvContactHorizon_zero
+          hN hΛ hδ Lseq Mseq heven βseq hβ_top hphys_vol xseq mseq hmesh htemp_sched
+        have hconst_lim :
+            Tendsto
+              (fun k =>
+                Real.log ((c_half ^ 2)⁻¹) * ((mseq k : ℝ) / (Mseq k : ℝ)) +
+                  ((mseq k : ℝ) * Real.log
+                    (sliceConnectedCorrelator N (Lseq k) (βseq k)
+                        (zeroSliceCubicScalarPlaquette (xseq k)) 0 /
+                      sliceConnectedCorrelator N (Lseq k) (βseq k)
+                        (zeroSliceCubicScalarPlaquette (xseq k)) (mseq k))) /
+                    (Mseq k : ℝ))
+              atTop (nhds 0) := by
+          have h1 : Tendsto
+              (fun k => Real.log ((c_half ^ 2)⁻¹) * ((mseq k : ℝ) / (Mseq k : ℝ)))
+              atTop (nhds 0) := by
+            simpa only [mul_zero] using hm_over_M.const_mul (Real.log ((c_half ^ 2)⁻¹))
+          simpa only [add_zero] using h1.add huv_cub
+        refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hconst_lim ?_ ?_
+        · exact Filter.Eventually.of_forall fun k =>
+            div_nonneg
+              (mul_nonneg (Nat.cast_nonneg _) (Real.log_nonneg (le_max_left _ _)))
+              (Nat.cast_nonneg _)
+        · filter_upwards [hnone_ev, hL2_all, hm2, h3m_M, hβ_top.eventually_gt_atTop 0]
+            with k hnonek hkL2 hmk2 h3mk hβk
+          have hM2k : 2 ≤ Mseq k := by omega
+          let Ck : ℕ → ℝ :=
+            sliceConnectedCorrelator N (Lseq k) (βseq k) (zeroSliceCubicScalarPlaquette (xseq k))
+          have hCm_pos : 0 < Ck (mseq k) :=
+            zeroSliceCubicScalarPlaquette_correlator_pos hN (heven k) hM2k hkL2 hβk (xseq k) (mseq k)
+          have hCm_le_C0 : Ck (mseq k) ≤ Ck 0 :=
+            sliceConnectedCorrelator_unit_antitone (heven k) hM2k (le_of_lt hβk)
+              (isZeroSliceSpatialObservable_zeroSliceCubicScalarPlaquette (xseq k))
+              (zeroSliceCubicScalarPlaquette_gaugeTransform (xseq k))
+              (continuous_zeroSliceCubicScalarPlaquette (xseq k)) (Nat.zero_le _) (by omega)
+          have hrat_ge1 : 1 ≤ Ck 0 / Ck (mseq k) := (one_le_div hCm_pos).mpr hCm_le_C0
+          have hc2_le1 : c_half ^ 2 ≤ 1 := by nlinarith
+          have hinv_ge1 : 1 ≤ (c_half ^ 2)⁻¹ :=
+            (one_le_inv₀ (sq_pos_of_pos hc_pos)).mpr hc2_le1
+          have hmax_le :
+              max 1 ((Zext k none) ^ 2 * wilsonVariance N (Lseq k) (βseq k) (Fext k none)) ≤
+                (c_half ^ 2)⁻¹ * (Ck 0 / Ck (mseq k)) :=
+            max_le (one_le_mul_of_one_le_of_one_le hinv_ge1 hrat_ge1) hnonek.2.2.2.2
+          have hlog_le :
+              Real.log (max 1 ((Zext k none) ^ 2 * wilsonVariance N (Lseq k) (βseq k) (Fext k none))) ≤
+                Real.log ((c_half ^ 2)⁻¹) + Real.log (Ck 0 / Ck (mseq k)) := by
+            have h := Real.log_le_log (lt_of_lt_of_le zero_lt_one (le_max_left _ _)) hmax_le
+            rwa [Real.log_mul (ne_of_gt (lt_of_lt_of_le zero_lt_one hinv_ge1))
+              (ne_of_gt (lt_of_lt_of_le zero_lt_one hrat_ge1))] at h
+          have hmul := mul_le_mul_of_nonneg_left hlog_le (Nat.cast_nonneg (mseq k))
+          have hdiv := div_le_div_of_nonneg_right hmul (Nat.cast_nonneg (Mseq k))
+          linarith [show ((mseq k : ℝ) * (Real.log ((c_half ^ 2)⁻¹) + Real.log (Ck 0 / Ck (mseq k)))) /
+              (Mseq k : ℝ) =
+            Real.log ((c_half ^ 2)⁻¹) * ((mseq k : ℝ) / (Mseq k : ℝ)) +
+              ((mseq k : ℝ) * Real.log (Ck 0 / Ck (mseq k))) / (Mseq k : ℝ) by
+            rw [mul_add, add_div, mul_comm (mseq k : ℝ) (Real.log ((c_half ^ 2)⁻¹)),
+              mul_div_assoc]]
+  -- Step C: Apply Stage 2 on `Option ι` and verify non-triviality + two-sided mass-gap sandwich
+  rcases exists_subseq_continuum_jointMultiChannel_osQuotient_contraction_of_osNormBound
+    hN1 hΛ hδ hd hq_pos hq_lt1 Lseq Mseq heven βseq hβ_top hphys_vol mseq hmesh
+    hmacro_4d_slab rext hRext Fext hFext Zext hos_ext huv_ext with
+    ⟨φ, Γ, hΓ, hbd, hφ_mono, hm_pos, hlim, hdiag_props, hq_pd, hT0, hTcomp, hTsa, hTch,
+      hTcs, hTnorm, hΓ_dec⟩
+  have hΓ0_eq1 : Γ none none 0 = 1 := by
+    refine tendsto_nhds_unique (hlim none none 0) ?_
+    refine tendsto_const_nhds.congr' ?_
+    filter_upwards [hφ_mono.tendsto_atTop.eventually hnone_ev] with j hj
+    simpa only [osCorrelator, Nat.zero_mul, ← sq] using hj.2.2.1.symm
+  have hc2_pos : 0 < c_half ^ 2 := sq_pos_of_pos hc_pos
+  have hc2_le_Γ1 : c_half ^ 2 ≤ Γ none none 1 := by
+    refine ge_of_tendsto (hlim none none 1) ?_
+    filter_upwards [hφ_mono.tendsto_atTop.eventually hnone_ev] with j hj
+    simpa only [osCorrelator, Nat.one_mul, ← sq] using hj.2.2.2.1
+  have hnorm_none : osQuotientNormSq hΓ (osChannelClass hΓ none) = 1 := by
+    unfold osQuotientNormSq
+    have h := hTch none none 0
+    rw [hT0] at h
+    rw [h, hΓ0_eq1, Complex.ofReal_one, Complex.one_re]
+  have hnone_ne0 : osChannelClass hΓ none ≠ 0 := by
+    intro h0
+    have h := (hq_pd (osChannelClass hΓ none)).2.mpr h0
+    linarith
+  have hOS_none : IsContinuumOSCorrelator (Γ none none) := (hdiag_props none).2.1
+  have hupper_none : ∀ n : ℕ,
+      Γ none none n ≤ Γ none none 0 * Real.exp (-((-Real.log q₀) / d_blk) * ((n : ℝ) * δ)) := by
+    intro n
+    have h := le_trans (le_abs_self _) (hΓ_dec none none n)
+    rw [hΓ0_eq1, mul_one, Real.sqrt_one, one_mul] at h
+    rw [hΓ0_eq1, one_mul]
+    exact h
+  have hΓ1_pos : 0 < Γ none none 1 := lt_of_lt_of_le hc2_pos hc2_le_Γ1
+  rcases continuumOSCorrelator_pos_and_twoSided_of_pos_one hOS_none hδ hupper_none hΓ1_pos with
+    ⟨hpos_all, htwo_all, _, ⟨m_gap, hm_lb, hm_ub0, hm_lim⟩⟩
+  have hmeff0_le :
+      continuumEffectiveMass δ (Γ none none) 0 ≤ (2 * (-Real.log c_half)) / δ := by
+    unfold continuumEffectiveMass
+    rw [Nat.zero_add, hΓ0_eq1, div_one]
+    have hlog_le : Real.log (c_half ^ 2) ≤ Real.log (Γ none none 1) :=
+      Real.log_le_log hc2_pos hc2_le_Γ1
+    rw [Real.log_pow, Nat.cast_ofNat] at hlog_le
+    exact div_le_div_of_nonneg_right (by linarith) (le_of_lt hδ)
+  have hc2_pow_le : ∀ n : ℕ, (c_half ^ 2) ^ n ≤ Γ none none n := by
+    intro n
+    have hlow_eff : Real.exp (-continuumEffectiveMass δ (Γ none none) 0 * ((n : ℝ) * δ)) ≤
+        Γ none none n := by
+      have h := (htwo_all n).1
+      rwa [hΓ0_eq1, one_mul] at h
+    have hc_pow_eq :
+        (c_half ^ 2) ^ n =
+          Real.exp (-((2 * (-Real.log c_half)) / δ) * ((n : ℝ) * δ)) := by
+      conv_lhs => rw [← Real.exp_log hc2_pos]
+      rw [← Real.exp_nat_mul, Real.log_pow, Nat.cast_ofNat]
+      congr 1
+      field_simp [ne_of_gt hδ]
+    refine le_trans ?_ hlow_eff
+    rw [hc_pow_eq]
+    apply Real.exp_le_exp.mpr
+    have hnδ_nn : 0 ≤ (n : ℝ) * δ := by positivity
+    have hm := mul_le_mul_of_nonneg_right hmeff0_le hnδ_nn
+    linarith
+  have hshift_props : ∀ n : ℕ,
+      osQuotientShift hΓ hbd n (osChannelClass hΓ none) ≠ 0 ∧
+        (c_half ^ 2) ^ (2 * n) ≤
+          osQuotientNormSq hΓ (osQuotientShift hΓ hbd n (osChannelClass hΓ none)) ∧
+        (c_half ^ 2) ^ n ≤ Γ none none n ∧
+        Γ none none n ≤ Real.exp (-((-Real.log q₀) / d_blk) * ((n : ℝ) * δ)) := by
+    intro n
+    have hnorm_n :
+        osQuotientNormSq hΓ (osQuotientShift hΓ hbd n (osChannelClass hΓ none)) =
+          Γ none none (2 * n) := by
+      unfold osQuotientNormSq
+      rw [hTsa n, hTcomp n n, show n + n = 2 * n by omega, hTch none none (2 * n),
+        Complex.ofReal_re]
+    have hlb_2n : (c_half ^ 2) ^ (2 * n) ≤
+        osQuotientNormSq hΓ (osQuotientShift hΓ hbd n (osChannelClass hΓ none)) := by
+      rw [hnorm_n]; exact hc2_pow_le (2 * n)
+    have hne0 : osQuotientShift hΓ hbd n (osChannelClass hΓ none) ≠ 0 := by
+      intro h0
+      have hz := (hq_pd _).2.mpr h0
+      have hp : 0 < (c_half ^ 2) ^ (2 * n) := pow_pos hc2_pos (2 * n)
+      linarith
+    have hub_n : Γ none none n ≤ Real.exp (-((-Real.log q₀) / d_blk) * ((n : ℝ) * δ)) := by
+      have h := hupper_none n
+      rwa [hΓ0_eq1, one_mul] at h
+    exact ⟨hne0, hlb_2n, hc2_pow_le n, hub_n⟩
+  exact ⟨hc_le1, φ, Γ, hΓ, hbd, hφ_mono, hm_pos, hlim, hΓ0_eq1, hc2_pos, hc2_le_Γ1,
+    hnone_ne0, hnorm_none, hshift_props,
+    ⟨m_gap, hm_lb, le_trans hm_ub0 hmeff0_le, hm_lim⟩,
+    hq_pd, hTcs, hTnorm⟩
 
 end TruthMines.YangMills4DMassGap

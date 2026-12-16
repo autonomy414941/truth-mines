@@ -196,13 +196,24 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
      `0 < (1 - 72 β)² e^{-12β} haarTraceVariance N ≤ ‖P_{Ω^⊥} D_P‖_{ℋ_OS(ℤ⁴)}²`).
    - Joint multi-channel OS block-Hankel Gram families (`IsJointMultiChannelOSGramFamily`,
      `isJointMultiChannelOSGramFamily_expDecay_witness`,
+     `IsJointMultiChannelOSGramFamily.stieltjes_diag`,
      `osCrossCorrelator_jointHankel_sampled_complex_nonneg`,
      `osCrossCorrelator_jointShiftedHankel_sampled_complex_nonneg`), complexified multi-time
      null-space quotient pre-Hilbert space `OSQuotientSpace hΓ = ((ℕ × ι) →₀ ℂ) ⧸ 𝒩` with
      strict positive-definiteness (`osQuotientNormSq_nonneg_and_eq_zero_iff`) and self-adjoint
-     quotient semigroup contraction (`osQuotientShift_semigroup_and_contraction`), **common-subsequence
-     4D `SU(N)` continuum multi-channel quotient contraction** under `hmacro_4d_slab`
-     (`exists_subseq_continuum_jointMultiChannel_osQuotient_contraction`), and **subsequence-free
-     `ℤ⁴` joint multi-channel quotient contraction** across `0 < β < 1 / 72`
+     quotient semigroup contraction (`osQuotientShift_semigroup_and_contraction`), finite-torus
+     multi-time OS log-convex chord bounds (`osCorrelator_pow_le_chord`,
+     `osCorrelator_rescaled_le_of_osNormBound`,
+     `osCorrelator_rescaled_le_of_osNormBound_and_blockTransfer`), **two-stage OS-norm-bounded
+     common-subsequence 4D `SU(N)` continuum compactness vs. contraction**
+     (`exists_subseq_continuum_jointMultiChannel_osQuotient_of_osNormBound`,
+     `exists_subseq_continuum_jointMultiChannel_osQuotient_contraction_of_osNormBound`,
+     `exists_subseq_continuum_jointMultiChannel_osQuotient_contraction`), **unified non-trivial
+     continuum `OSQuotientSpace` construction** adjoining the positive-time-shifted cubic-plaquette
+     anchor channel `Option ι` (`Γ none none 0 = 1`, `c_half² ≤ Γ none none 1`, two-sided continuum
+     mass-gap sandwich, and all-sector contraction under `htemp_sched`, `hmacro_4d_slab`, and
+     `hhalf_ratio`:
+     `exists_subseq_nonTrivial_continuum_osQuotient_massGap_of_macroscopic4DSpacetimeSlab_and_halfIntervalRatio`),
+     and **subsequence-free `ℤ⁴` joint multi-channel quotient contraction** across `0 < β < 1 / 72`
      (`infiniteVolume_jointMultiChannel_osQuotient_contraction`).
 -/
