@@ -6,4 +6,4 @@ Decide whether the Euclidean unit-distance graph has chromatic number six or sev
 
 [Truth Mines draft PR #518](https://github.com/tomato414941/truth-mines/pull/518) records probabilistic formulations and restricted variants, not a solution.
 
-Current candidate: examine ordinary six-colorability of exact finite subgraphs of the second reflected heptagon module. An actual ordinary obstruction would settle the plane problem without measurability. The first dense closures below are six-colorable.
+The current finite candidate is the second reflected heptagon module M2 with deliberate translates of G449. A certified ordinary seven-chromatic subgraph there would settle the real-plane problem without measurability. No such subgraph is known from these tests.
