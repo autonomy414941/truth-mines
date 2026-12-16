@@ -2,6 +2,6 @@
 
 Status: open
 
-Latest outcome: Draft PR #540 head 32413969 completes the geometric equality classification at every first-incomplete binary flag tier. The three largest pieces have an affine codimension-two complement by Fourier integrality and Parseval; the smaller pieces are a flag inside that complement punctured at zero. The four equal-size flats split into parallel, two-pair, and distinct-direction quotient types. The exact count at fixed residual dimension h is ([h choose 2]_2 + 98[h choose 3]_2) times the number of complete flags in dimension h-2. Exact coordinate enumeration confirmed all three counts through dimension four; static gate passed.
+Latest outcome: Draft PR #540 head a9f49d27 replaces the binary Fourier-based completion step with a mixed-size, all-field result. If disjoint removed affine pieces all have dimension at least d and leave exactly q^d points, the hole itself is an affine d-flat. Every linear projection of the holes is constant or uniform by fiber-count congruences; counting collisions of two points under a random functional then shows the holes fill their affine span. Finite replay confirmed 686 fixed-seed cases over q=2,3,4. Static gate passed.
 
-This is a separate geometric counting result and not an operational equality or a narrowing of the graph compression exponent gap. Draft unchanged.
+The dimensions of the removed pieces are necessary; this neither asserts completion for multiple same-size holes nor improves the graph compression exponent. Draft unchanged.
