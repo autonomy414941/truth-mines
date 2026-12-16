@@ -189,4 +189,5 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Draft #717 two Walsh modes. Separate h=4,a=3/2 all n=2 inputs certified. Toward unrestricted inputs: last-row uniform replacement holds globally for fixed n,h in a left neighborhood of a=2 (Fourier Holder gap >= collision optimality gap/h, then quadratic perturbation); locally for h=4 throughout (1,2]. Middle-order global replacement remains open.
+
+Draft #717 two Walsh modes; all n=2,h=4,a=3/2 separate certificate. Shannon replacement log-convexity cannot use arbitrary background Z: for n=1 and N repeats of (0,1,1) normalized, its local coefficient is 1/3+log(2/3)+(1-log 2)/N<0 for N>=5. This Z is outside the Bernoulli convolution background; use that structure rather than an arbitrary-background lemma.
