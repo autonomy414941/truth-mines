@@ -1,0 +1,34 @@
+# A proper algebraic exceptional set for five positive coorbital weights
+
+**Draft candidate.** For five positive coorbital weights outside a proper algebraic subset of the normalized mass simplex, the signed complex angular fibre modulo common rotation is finite. In particular the physical six-body problem has a uniform small-total-satellite finite neighbourhood at every such fixed positive normalized weight vector of five satellites near one primary. The exceptional set here is an upper bound on where the pole method can fail, not an assertion of counterexamples. This does not settle all positive five-site weights.
+
+The preceding [five-site pole reduction](coorbital-five-site-intermediate-pole-obstruction.md) leaves only a two-label large group with weights A_1,A_2 and an all-distinct three-label small group with weights B_1,B_2,B_3 (or vice versa, after inversion). Its small group lies at a stationary point of the signed intratriplet direct potential on the weighted line sum B_j w_j=0, where w_j=1/b_j are the reciprocal leading positions. There are finitely many such shapes for every positive triplet. The leading cross energy must vanish:
+```
+i A_1 sum B_j sigma_j sqrt(b_j)
+ + A_2^(3/2)/sqrt(A_1) sum B_j tau_j sqrt(b_j)=0 .
+```
+For a fixed signed critical triplet, this excludes all but at most one positive large-pair weight ratio unless *both* signed sums vanish. We first show that the latter obstruction is itself algebraically exceptional in the triplet weights.
+
+## A witnessed nonzero resultant for the simultaneous cancellation
+
+If both three-term signed sums vanish, their sign lists must be proportional: up to a global change, two different lists of three signs differ in exactly one entry, whose nonzero term would be forced zero on subtraction. Absorb the common list into the square roots. Put their projective coordinates at (1,T,-(B_1+B_2 T)/B_3), using the vanishing weighted sum. The weighted reciprocal-square moment then forces
+```
+p_B(T) = (B_1 T²+B_2)(B_1+B_2 T)²+B_3³ T² = 0.
+```
+The constrained direct triplet stationarity has an explicit sign-free necessary polynomial. Set w_1=1, w_2=v=T^-2, w_3=-(B_1+B_2 v)/B_3. For each of the three edges let
+```
+X_ij=(w_i+w_j)^2/(w_i w_j (w_i-w_j)^4).
+```
+These are the squared direct-potential derivatives along v up to a *common* nonzero factor: differentiating sqrt(w_i w_j)/(w_i-w_j) gives its numerator (w_i+w_j)(w_i w_j'-w_i' w_j), and multiplying the three Wronskians respectively by B_i B_j gives ±B_1 B_2 for every edge. Thus the weights in the individual derivatives do not result in different factors in this test. Vanishing of a signed derivative sum implies
+```
+(X_12+X_13+X_23)^2-4(X_12 X_13+X_12 X_23+X_13 X_23)=0.
+```
+Retain only the nonzero distinct w patch. Substitute v=T^-2 and clear denominators to obtain a polynomial F_B(T); for instance clear the displayed three edge denominators first, then the monomial denominators from T and B_3. The resultant of p_B and F_B is not identically zero. At B=(1,1,2), p_B is T^4+2T³+10T²+2T+1. Reduce the calculation modulo 5 using the monic p_B; T and all three edge denominators are units and the cleared edge numerator has remainder 3+3T+2T², coprime to p_B. The extra clearing factors from T and B_3 are units as well. This is reproduced in [the verifier](verify-coorbital-generic-triplet-witness.py). Hence the two rational-specialization polynomials are coprime in characteristic zero, by monicity and Gauss's lemma. The resultant and any leading-coefficient convention therefore specify a proper algebraic triplet exception. At every positive triplet outside it no stationary triplet makes both signed sums vanish.
+
+## From the witness to the five-weight statement
+
+For each of the finitely many ordered 2+3 splittings of five labels, split off the pullback of that proper triplet exception. Off it the algebraic family of constrained stationary triplet shapes has finite fibres, using the distinct-position and signed-distance equations and their nonzero denominators. In characteristic zero the finite-fibre statement also holds for generic complex triplet weights: the derivative of the direct potential on every nonconstant finite signed cover of the weighted line cannot vanish identically because the collision w_1=w_2 has a unique simple pole of that potential, with the third source distinct when the triplet total is nonzero. One can therefore work either over the function field of the three triplet weights or with a constructible finite projection on an open subset. On this family impose the cross coefficient equation above, adjoining a square root of the large-pair ratio if needed. Since its two sums cannot both vanish over the generic field (the witnessed resultant rules this out), it is a nontrivial linear condition in the three-halves power of that ratio. It leaves only finitely many ratios over every generic triplet. Taking the algebraic closure of this incidence projection thus gives a proper exceptional subset in the five-weight space; the pair's common mass scale remains a free parameter. Equivalently, a product of the finitely many nonzero ratio polynomials over the generic triplet field descends after taking algebraic norms and clearing denominators. The cleared denominators and leading-coefficient exceptional sets can be included in the same proper algebraic subset. The argument is homogeneous in the original weights and so also gives a proper subset in the weight simplex. A finite union over the possible splittings is still proper.
+
+Outside this subset no surviving 2+3 pole has vanishing leading cross energy, and all other pole types were excluded in the preceding notes. An algebraic component with nonconstant positions must have a pole of a position ratio somewhere once rotation is fixed; keeping the signed distances gives finite fibres over those positions. Hence the whole angular fibre there is zero-dimensional. In particular all physical angular points are complex-isolated. For five limiting distinct circle sites use the radial-singleton analytic transfer. If any sites coalesce use the previous [up-to-four-site treatment](one-primary-coorbital-four-site-author-addendum.md), which is algebraically unrestricted in those positive aggregate weights. The finite-ball compactness argument gives a common small-mass threshold and normalized weight neighbourhood around each tested positive generic weight.
+
+This removes only a proper algebraic exceptional set bound for the coorbital question. The remaining subset need not support a physical curve; in particular the earlier equal-weight isolation uses a separate argument. No inference is made for arbitrary fixed positive six-body masses. Author algebra, an exact modular witness and a static submission check are distinct from an independent review or Lean verification.
