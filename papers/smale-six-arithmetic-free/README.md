@@ -176,6 +176,14 @@ log-gap convexity proves soft-pair isolation, and new resolved
 charts allow rather than exclude a short outer pair. No cusp
 classification or claim for unrestricted six-body masses follows.
 
+The [moving fold comparable-triple chart](moving-fold-comparable-triple-addendum.md)
+allows varying primary masses in the window where the restricted
+soft unfolding is of order at most the square root of the total
+light mass. It isolates all comparable soft-outer triple limits in
+that chart and gives an actual nondegenerate three-light branch.
+This is not a full uniform result across a fold neighbourhood;
+nested distances and other unfolding rates remain outside it.
+
 ## Requested initial review
 
 1. **Comparable-distance light triples:** the trace/determinant conic
