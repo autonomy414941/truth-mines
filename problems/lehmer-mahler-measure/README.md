@@ -22,8 +22,11 @@ Use the [Alpöge–Anonymous–Claude proofs](https://math.mit.edu/~drew/alpoge-
 * Checked all 41 statement headings, the specific height and Lang–Silverman statements (abelian varieties, polynomial degree dependence), and the [OpenAI manuscript catalogue](https://github.com/openai/math/blob/main/CONTENTS.md). No absolute Lehmer solution found. The geometric Mahler conjectures are different.
 * The [October congruence work](https://arxiv.org/abs/2610.33631) and [recent residue-period investigations](https://github.com/sashakolpakov/lehmer) do not cover general reciprocal units. Checked the public board and open and merged submissions. In particular #498, #502, #506 concern sparsity and #527, #535, #539 concern relative fields.
 
+## Trace strategy
+I moved from quadratic tests to first discrepancies of logarithmic derivatives. A multiscale choice of exceptional roots and a contractive filter seem to give a subexponential count for *all* integer polynomials of fixed bounded Mahler measure. See log for the argument and [Dubickas–Konyagin](https://matwbn.icm.edu.pl/ksiazki/aa/aa86/aa8643.pdf) for the exponential benchmark. This would be independently significant. It does not imply a positive gap on its own.
+
 ## Next
-Seek extra constraints on the Fourier traces, or a stronger local divisibility estimate. The full quadratic optimization already has a sharp obstruction.
+Formalize this counting step and seek a rigidity argument for the small measure regime.
 
 ## Branch / PR
 None.
