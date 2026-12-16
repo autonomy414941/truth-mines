@@ -1,6 +1,6 @@
 # Reset thresholds without involutions
 
-Status: parked
+Status: open
 
 ## Target
 
@@ -32,7 +32,7 @@ Does a strongly connected example reach n? The first target for arbitrary automa
 
 If n=p^r and the permutation words include a full cycle, I obtain rt ≤ (n−1)/(p−1). This is unformalized. See the second-turn log for the full argument and a candidate matching series. Identify states with a cyclic group. A terminal component of ordered distinct pairs gives a translation-invariant oriented graph with directions D. Every edge is on a shortest directed cycle, and every word maps that cycle to another shortest cycle or to a point. Once a cycle collapses, compare its translations by the outgoing step and the negative incoming step at a vertex. The two translated edges at their common corner would map to opposite edges unless both also collapse. Iterating shows that merging a d-edge collapses its entire coset of ⟨d⟩. The direction subgroups are nested, so counting their cosets bounds the length of a shortest merger of an edge generating a weak component. Induct on the quotient.
 
-## Next
+## Earlier plan (superseded)
 
 First check the prime-power proof and prove sharpness of the proposed recursive series. Then try to reach n for strongly connected examples outside this class. A useful test is that no ordered pair of distinct states reaches its reverse under any word, equivalent to A8. A different direction is an absolute common period bound of 3.
 
@@ -59,4 +59,10 @@ The first target was solved by [merged PR #627](https://github.com/tomato414941/
   1. *Strong All-or-Nothing and Berge-Cycle Dependence (argument):* Merging *any* two distinct vertices (not merely an adjacent edge) of a shortest $m$-cycle $C$ splits the image closed walk into two closed walks of length $< m$ unless $|C \cdot w| = 1$. Hence $|V(C_1) \cap V(C_2)| \ge 2 \implies \mathrm{Syn}(C_1) = \mathrm{Syn}(C_2)$, difference-space inclusion $D(C_0) \subseteq \sum_{i=1}^k D(C_i)$ in $\mathbb{Q}^Q$ implies $\bigcap_{i=1}^k \mathrm{Syn}(C_i) \subseteq \mathrm{Syn}(C_0)$, and any Berge cycle $C_{i_1}, \dots, C_{i_k}$ satisfies $\bigcap_{j \ne r} \mathrm{Syn}(C_{i_j}) \subseteq \mathrm{Syn}(C_{i_r})$.
   2. *Short-Return Closure (argument):* Any word collapsing $S \subseteq Q$ to a singleton also collapses every vertex on any directed walk in $G_M$ of length $< m$ from $S$ back to $S$; this explains why collapsing a single line on $\mathbb{Z}_3^2$ ($n = 9$) or $\mathbb{Z}_3^3$ ($n = 27$) in the presence of coordinate rotation or orthogonal single-line collapse forces an involution, while collapsing all lines in $d - 1$ directions and one line in the last direction on $\mathbb{Z}_3^d$ ($d = 2, 3, 4$, $n = 9, 27, 81$) is involution-free and drops the terminal SCC to $n/3$ disjoint $3$-cycles ($d = n/3$, $2d \le n - 1$).
   3. *Twin-free $\mathrm{Syn}$-antichain refutation (computation):* Even without twin states, $n = 5$, $L_0 = [1,1,2,4,4]$, $L_1 = [3,2,3,3,0]$ has $3$-cycles $C_1 = \{1,2,4\}$ and $C_2 = \{0,2,3\}$ with $\mathrm{Syn}(C_1) \subsetneq \mathrm{Syn}(C_2)$ ($|C_1 \cap C_2| = 1$, $d = 2$, $d(m-1) = 4 = n - 1$).
-* **Concrete next step (handed off as `parked`).** Even the weaker bound $d \le n - 1$ (without the $m - 1$ factor) suffices in $(r - 1) + 1 + d \lfloor (|R_0| - m)/(m - 1) \rfloor \le \frac{n(n-1) - r(r-1)}{2}$ (using $m \ge 3$ and $|R_0| \le n - 3(r - 1)$ when no singleton fiber exists) to establish a complete Lean 4 proof of $\mathrm{rt}(A) \le n(n-1)/2$ for all synchronizing automata without involutions, halving the $(n-1)^2$ bound in [Volkov, A8](https://arxiv.org/abs/2508.15655). Attack $d \le n - 1$ directly via short-return closure or algebraic dimension descent rather than assuming $\{\mathrm{Syn}(C)\}$ is an antichain.
+## Fifth turn, refutation of the proposed linear count
+
+Recheck by computation: the two five-state generators above give 18 transformations including the identity. None interchanges two points, their six oriented triangle edges form a terminal pair component, and the second generator alone kills C₂ while preserving C₁. I chose this question over improvements to recovering-set constants because a proof of the proposed bound would halve the leading coefficient in the full A8 problem.
+
+Argument: d ≤ n−1 for a terminal oriented component is false. Use h=3s coordinates over F₃ and, for each nonzero binary h-vector v, include three states C_v(t) with coordinate j equal to v_j(t−j) modulo 3, t=0,1,2. Equal states are identified. For each v,j,b allow the letter x ↦ C_v(x_j+b). These maps are closed under composition, including the resulting constants. On its image triangle a nonconstant letter is either constant or a rotation, so there is no involution. This is strongly connected and synchronizing. All directed edges C_v(t) → C_v(t+1) form a terminal ordered-pair component since any such edge can be sent to any other by reading a nonzero coordinate. The three edges of each triangle have the same collapsing words, and reading j separates the languages of v and w whenever v_j≠w_j. Thus d=2^(3s)−1. For fixed t the states run over a binary choice in the other two coordinate blocks, with one block identically zero. Inclusion-exclusion gives n=3·4^s−3·2^s+1. Computation enumerated vertices and edges at s=1,2,3,4, obtaining (n,d)=(10,7),(46,63),(190,511),(766,4095). This refutes the proposed count, not the threshold bound, as the example resets quickly.
+
+New direction: bound the length to drop rank directly, using the interaction of many collapse languages with the ranks of available words. Target an unrestricted A8 bound or the full strong-connectivity question.
