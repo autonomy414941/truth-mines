@@ -174,4 +174,5 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Fixed-n candidate unaudited; finite h open. Compact dual notch filter: A=|Fourier(residue representatives)|^2, Khat=Pr[Bin(2M-1,A)>=M]. Multiplier in [0,1]; flat to order 2M at origin and vanishing to order M at other dual lattice points. Polynomial degree 2M-1 is optimal for these endpoint orders as a function of A; support radius O(M).
+
+Fixed-n candidate unaudited; finite h open. Uniform quantitative prefilter: Shannon dithering bounds the least covariance eigenvalue below away from zero for violations. Gaussian Tsallis dual, bounded third test derivatives, and Lindeberg then force marginal bias and pair covariance O_n(h^-1/4), uniformly in 1<a<=2. This makes weighted Walsh B polynomially small; explicit eventual h threshold still uncomputed.
