@@ -153,4 +153,5 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Finite-h paper results: explicit (small) strict-optimality intervals near orders 1 and 2. Near 1: invert convolution on positive PGF grid {1,2}^n, use Pinsker and an explicit strong concavity bound for binomial Shannon entropy, then bound the Tsallis perturbation in C^2 near uniform and C^0 away. Near 2: lower-bound Fourier Hessian by a low-frequency Gram matrix and use Young's inequality. Middle orders remain open.
+
+Threshold uniform on compact order intervals in (1,2); moving endpoints not covered. Finite-h small intervals at 1 and 2 were proved separately (earlier checkpoints); the middle remains open.
