@@ -7175,4 +7175,278 @@ theorem twinPrimeConjecture_at_39_200_of_iwaniecWellFactorable_motohashiConvBV11
     linarith only [hsieve, hiw_main, hdisc_strong, hT_hi, hliouv, hb1, hb2, hnet_w, hW_nn]
   exact (hfreq.and_eventually hev_all).mono fun _ ⟨hN, hi⟩ => hi hN
 
+/-- **Fixed-`ε_P` Discretization-Sound Primary `TwinPrimeConjecture` Master Theorem (`O(ε_P)`
+Main-Term Loss Absorbed, Automatic `(ε_P, m₀, K_geom)` Selection)**:
+At any fixed `ε_P > 0`, Iwaniec–Lichtman's parity-coupled geometric-slab weights
+(`iwaniecBaseLowerWeight`, `iwaniecCollarProductWeight`) incur an `O(ε_P) * W` main-term
+discretization shift relative to `pascadiGeomDiscreteBuchstabDensity ε_P m₀ K_geom * W` (from
+dividing `D₀` and `D_col j` by `D_pre = ⌊N^{ε_P / 2}⌋₊`, rounding inner primes to `G(m + 1)`, and
+truncating `< G(0)` primes at ratio `1 / (2 ε_P)`), which is constant in `N` rather than `o_N(W)`.
+Given **any** fixed discretization loss constant `C_main ≥ 0`, this theorem automatically selects
+`ε_P = min (1 / 5000) (10 / (1000 * (C_main + 1)))` and `(m₀, K_geom)` via
+`exists_pascadiTheorem54_geometric_collar_indices`, absorbs `C_main * ε_P * W ≤ (10 / 1000) * W`
+inside the `(12 / 1000) * W` net surplus (retaining `c₀ = 2 / 1000 > 0`), and requires only a
+genuinely `o_N(W)` remainder `E_iwaniec_main` at that fixed `ε_P`. -/
+theorem twinPrimeConjecture_at_39_200_of_iwaniecWellFactorable_epsPLoss_motohashiConvBV116_and_dyadicPrimeVariance
+    {C_main C_BV C_ms C_var C_conv : ℝ}
+    (hCmain : 0 ≤ C_main) (hCBV : 0 ≤ C_BV) (hCms : 0 ≤ C_ms)
+    (hCvar : 0 ≤ C_var) (hCconv : 0 ≤ C_conv)
+    (hmoto116 : MotohashiPrimeBoundedConvolutionBV 116 C_conv)
+    (M_BV : ℕ → ℕ → ℝ)
+    (hM_nn : ∀ X d : ℕ, 0 ≤ M_BV X d)
+    (hM_ap : ∀ X A d r : ℕ, 1 ≤ d →
+      ∀ K ∈ Finset.Ioc A X,
+        |∑ k ∈ apIoc A K d r, (liouvilleSign k : ℝ)| ≤ M_BV X d)
+    (hbv49 : ∀ᶠ X : ℕ in Filter.atTop,
+      (∑ d ∈ (Finset.Icc 1 X).filter (fun d : ℕ => (d : ℝ) ≤ (X : ℝ) ^ (49 / 100 : ℝ)), M_BV X d) ≤
+        C_BV * (X : ℝ) / (Real.log (X : ℝ)) ^ 4)
+    (hregime : ∀ (ε_P : ℝ) (m₀ K_geom : ℕ),
+      0 < ε_P → ε_P ≤ 1 / 5000 →
+      1 ≤ m₀ → 1 ≤ K_geom →
+      (1 / 7 : ℝ) ≤ pascadiTheorem54Exp ε_P m₀ →
+      pascadiTheorem54Exp ε_P m₀ ≤ (1 / 7 : ℝ) * (1 + ε_P ^ 9) →
+      (27 / 100 : ℝ) ≤ pascadiTheorem54Exp ε_P (m₀ + K_geom) →
+      pascadiTheorem54Exp ε_P (m₀ + K_geom) ≤ (27 / 100 : ℝ) * (1 + ε_P ^ 9) →
+      ∃ E_iwaniec_main : ℕ → ℝ,
+        Tendsto (fun N : ℕ => |E_iwaniec_main N| / twinSieveScale twinPrimeConstantC2 N)
+          atTop (nhds 0) ∧
+        Tendsto (fun N : ℕ =>
+          let z := ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊
+          let G := iwaniecGeomSlabEndpoint ε_P N
+          let M_top := m₀ + K_geom
+          let P := fun j => G (m₀ + j)
+          let D_pre := iwaniecPreSieveLevel ε_P N
+          let D₀ := pascadiBaseLevel ε_P N
+          let D_col := pascadiGeomCollarLevel ε_P m₀ N
+          (|pascadiBaseSignedDiscrepancy D₀ z N
+              (iwaniecBaseLowerWeight G M_top (P 0) D_pre D₀)| +
+            ∑ j ∈ Finset.range K_geom,
+              |pascadiProductSignedIntervalDiscrepancy (D_col j) (P j) (P (j + 1)) z N
+                (iwaniecCollarProductWeight G M_top (P j) (P (j + 1)) D_pre (D_col j))|) /
+            twinSieveScale twinPrimeConstantC2 N) atTop (nhds 0) ∧
+        ∃ᶠ N : ℕ in Filter.atTop,
+          let z := ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊
+          let E₀ := R_scale (39 / 200) N
+          let G := iwaniecGeomSlabEndpoint ε_P N
+          let M_top := m₀ + K_geom
+          let P := fun j => G (m₀ + j)
+          let D_pre := iwaniecPreSieveLevel ε_P N
+          let D₀ := pascadiBaseLevel ε_P N
+          let D_col := pascadiGeomCollarLevel ε_P m₀ N
+          ((pascadiGeomDiscreteBuchstabDensity ε_P m₀ K_geom - C_main * ε_P) *
+              twinSieveScale twinPrimeConstantC2 N - E_iwaniec_main N) ≤
+            ((∑ d ∈ pascadiBaseSupport D₀,
+                iwaniecBaseLowerWeight G M_top (P 0) D_pre D₀ d * pascadiTotientMainTerm z N d) -
+              ∑ j ∈ Finset.range K_geom,
+                ∑ p₁ ∈ (Finset.Ico (P j) (P (j + 1))).filter Nat.Prime,
+                  ∑ c ∈ pascadiQuotientSupport (D_col j) p₁,
+                    iwaniecCollarProductWeight G M_top (P j) (P (j + 1)) D_pre (D_col j)
+                      (p₁ * c) * pascadiTotientMainTerm z N (p₁ * c)) ∧
+          weightedLongInnerTwoPointSqSum39_200 z E₀ N ≤
+            C_ms * (N : ℝ) / (1 + Real.log (N : ℝ)) ^ 21 ∧
+          (∀ k ∈ Finset.range (bilinearR12NumDyadicBlocks z E₀ N),
+            bilinearR12DyadicPrimeVariance twinPrimeConstantC2 z E₀ z N k ≤
+              C_var * (N : ℝ) ^ 2 /
+                ((((2 ^ k * E₀ : ℕ) : ℝ)) * (1 + Real.log (N : ℝ)) ^ 11)) ∧
+          -(1 / 1000 : ℝ) * twinSieveScale twinPrimeConstantC2 N ≤
+            centeredRegimeIZeroSliceDiscrepancy twinPrimeConstantC2 z E₀ z N) :
+    TwinPrimeConjecture := by
+  let ε_P : ℝ := min (1 / 5000 : ℝ) (10 / (1000 * (C_main + 1)))
+  have hεP_pos : 0 < ε_P := lt_min (by norm_num) (by positivity)
+  have hεP_hi : ε_P ≤ 1 / 5000 := min_le_left _ _
+  have hCmain_eps : C_main * ε_P ≤ 10 / 1000 := by
+    have hle : ε_P ≤ 10 / (1000 * (C_main + 1)) := min_le_right _ _
+    have hden_pos : 0 < 1000 * (C_main + 1) := by positivity
+    calc C_main * ε_P
+        ≤ C_main * (10 / (1000 * (C_main + 1))) := mul_le_mul_of_nonneg_left hle hCmain
+      _ ≤ (C_main + 1) * (10 / (1000 * (C_main + 1))) :=
+          mul_le_mul_of_nonneg_right (by linarith only [hCmain]) (by positivity)
+      _ = 10 / 1000 := by field_simp [hden_pos.ne']
+  rcases exists_pascadiTheorem54_geometric_collar_indices hεP_pos
+    (hεP_hi.trans (by norm_num : (1 / 5000 : ℝ) ≤ 1 / 100)) with
+    ⟨m₀, K_geom, hm₀_pos, hK, hm₀_lo, hm₀_hi, hK_lo, hK_hi⟩
+  rcases hregime ε_P m₀ K_geom hεP_pos hεP_hi hm₀_pos hK hm₀_lo hm₀_hi hK_lo hK_hi with
+    ⟨E_iwaniec_main, hoW_iwaniec_main, hoW_iwaniec_disc, hfreq⟩
+  have hC₂ : 0 < twinPrimeConstantC2 := twinPrimeConstantC2_pos
+  let Dfn : ℕ → ℕ := fun N => ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊
+  have hr27 : Tendsto (fun N : ℕ => (N : ℝ) ^ (27 / 100 : ℝ)) atTop atTop :=
+    (tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 27 / 100)).comp tendsto_natCast_atTop_atTop
+  have hr_gap_R : Tendsto (fun N : ℕ => (N : ℝ) ^ (275 / 10000 : ℝ)) atTop atTop :=
+    (tendsto_rpow_atTop (by norm_num : (0 : ℝ) < 275 / 10000)).comp tendsto_natCast_atTop_atTop
+  have hdisc_ge := pascadiBuchstabDensity_sub_eighteen_epsP_le_geomDiscreteBuchstabDensity
+    hK hεP_pos hεP_hi hm₀_lo hm₀_hi hK_lo hK_hi
+  have hnet_pos := pascadiSubBV484QuarterRoughNetBudget_with_liouvilleGain_gt_pos
+    (θ_switch := (485 / 1000 : ℝ)) (ε := (1 / 1000 : ℝ)) (ε_P := ε_P)
+    (by norm_num) (by norm_num) (by norm_num) hεP_pos.le hεP_hi
+  have hev1 := hoW_iwaniec_main.eventually (gt_mem_nhds (by norm_num : (0 : ℝ) < 1 / 2000))
+  have hev2 := hoW_iwaniec_disc.eventually (gt_mem_nhds (by norm_num : (0 : ℝ) < 1 / 2000))
+  refine twinPrimeConjecture_of_macroScale_quarterRough_liouville
+    (β := 27 / 100) (c₀ := 2 / 1000) (C₂ := twinPrimeConstantC2)
+    (by norm_num) (by norm_num) hC₂ ?_
+  have hev_all : ∀ᶠ N : ℕ in atTop,
+      (let z := ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊
+      let E₀ := R_scale (39 / 200) N
+      let G := iwaniecGeomSlabEndpoint ε_P N
+      let M_top := m₀ + K_geom
+      let P := fun j => G (m₀ + j)
+      let D_pre := iwaniecPreSieveLevel ε_P N
+      let D₀ := pascadiBaseLevel ε_P N
+      let D_col := pascadiGeomCollarLevel ε_P m₀ N
+      ((pascadiGeomDiscreteBuchstabDensity ε_P m₀ K_geom - C_main * ε_P) *
+          twinSieveScale twinPrimeConstantC2 N - E_iwaniec_main N) ≤
+        ((∑ d ∈ pascadiBaseSupport D₀,
+            iwaniecBaseLowerWeight G M_top (P 0) D_pre D₀ d * pascadiTotientMainTerm z N d) -
+          ∑ j ∈ Finset.range K_geom,
+            ∑ p₁ ∈ (Finset.Ico (P j) (P (j + 1))).filter Nat.Prime,
+              ∑ c ∈ pascadiQuotientSupport (D_col j) p₁,
+                iwaniecCollarProductWeight G M_top (P j) (P (j + 1)) D_pre (D_col j) (p₁ * c) *
+                  pascadiTotientMainTerm z N (p₁ * c)) ∧
+      weightedLongInnerTwoPointSqSum39_200 z E₀ N ≤
+        C_ms * (N : ℝ) / (1 + Real.log (N : ℝ)) ^ 21 ∧
+      (∀ k ∈ Finset.range (bilinearR12NumDyadicBlocks z E₀ N),
+        bilinearR12DyadicPrimeVariance twinPrimeConstantC2 z E₀ z N k ≤
+          C_var * (N : ℝ) ^ 2 /
+            ((((2 ^ k * E₀ : ℕ) : ℝ)) * (1 + Real.log (N : ℝ)) ^ 11)) ∧
+      -(1 / 1000 : ℝ) * twinSieveScale twinPrimeConstantC2 N ≤
+        centeredRegimeIZeroSliceDiscrepancy twinPrimeConstantC2 z E₀ z N) →
+      (2 / 1000 : ℝ) * twinSieveScale twinPrimeConstantC2 N ≤
+        ((siftedTwinCandidates ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊ ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊ N).card : ℝ) -
+          2 * ((siftedTriprimeShifts ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊ ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊ N).card : ℝ) -
+          ((∑ p ∈ siftedTwinCandidates ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊ ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊ N,
+            liouvilleSign (p + 2) : ℤ) : ℝ) := by
+    filter_upwards [Filter.eventually_ge_atTop 16,
+      eventually_iwaniecGeomSlab_and_preSieve_levels_valid
+        hK hεP_pos hεP_hi hm₀_lo hm₀_hi hK_lo hK_hi,
+      (hr27.eventually_ge_atTop (3 : ℕ)).mono fun _ h => Nat.le_floor h,
+      hr_gap_R.eventually_ge_atTop 4,
+      eventually_selbergTriprimeMainTerm_le_at_twinPrimeConstantC2,
+      eventually_triprimeShortPrimeUncovered_card_lt
+        (C₂ := twinPrimeConstantC2) (ε₀ := (1 / 4000 : ℝ)) hC₂ (by norm_num),
+      eventually_triprimeSubTopBoxes_triples_card_lt
+        (C₂ := twinPrimeConstantC2) (ε₀ := (1 / 4000 : ℝ)) hC₂ (by norm_num) Dfn Dfn,
+      eventually_triprimeTopBandBoxes_selbergPolylog42_of_motohashiConvolutionBV
+        hCconv hmoto116,
+      eventually_sum_triprimeTopBandBoxes_maynardIIPolylog_lt_twinSieveScale
+        (C₂ := twinPrimeConstantC2) (C_M2 := 2 * Real.sqrt C_conv) (ε₀ := (1 / 2000 : ℝ))
+        1 (by norm_num : 41 ≤ 42) hC₂ (by positivity) (by norm_num),
+      eventually_abs_centeredBilinearR12Discrepancy_lt_of_dyadicPrimeVariance
+        (C₂ := twinPrimeConstantC2) (C_var := C_var) (ε₀ := (1 / 4000 : ℝ)) hC₂ hCvar (by norm_num),
+      eventually_sum_siftedTwinCandidates_liouville_le_neg_82_div_1000_of_centeredBilinearR12_le
+        hC₂ hCBV hCms M_BV hM_nn hM_ap hbv49,
+      hev1, hev2]
+      with N hN16
+        ⟨_, hG_mono, hDpre_1, hG0_sq, hGm0_3, hz_le_PK, hD0_1, hD0_div_1, hGm0_sq, hcol_lvl⟩
+        hz3 hr_gap_4 hsw_main htri_unc htri_sub hbv_pr hbv_boxes hdyad_imp hliouv_imp ho1 ho2
+        ⟨hiw_main, hw2sq, hvarN, hregI0_lo⟩
+    dsimp only at ho1 ho2 hsw_main hbv_pr hdyad_imp hliouv_imp hiw_main hw2sq hvarN hregI0_lo ⊢
+    set z := ⌊(N : ℝ) ^ (27 / 100 : ℝ)⌋₊
+    set G := iwaniecGeomSlabEndpoint ε_P N
+    set D_pre := iwaniecPreSieveLevel ε_P N
+    set D₀ := pascadiBaseLevel ε_P N
+    set D_col := pascadiGeomCollarLevel ε_P m₀ N
+    set R_sw := ⌊(N : ℝ) ^ (2425 / 10000 : ℝ)⌋₊
+    set D_sw := ⌊(N : ℝ) ^ (485 / 1000 : ℝ)⌋₊
+    have hN_pos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr (by omega)
+    have hN1_r : (1 : ℝ) ≤ (N : ℝ) := Nat.one_le_cast.mpr (by omega)
+    have hlog_pos : 0 < Real.log (N : ℝ) :=
+      Real.log_pos (by exact_mod_cast (show 1 < N by omega))
+    have hW_pos : 0 < twinSieveScale twinPrimeConstantC2 N := by
+      unfold twinSieveScale; positivity
+    have hW_nn : 0 ≤ twinSieveScale twinPrimeConstantC2 N := hW_pos.le
+    have hcol_sq : ∀ j ∈ Finset.range K_geom,
+        ∀ p₁ ∈ (Finset.Ico (G (m₀ + j)) (G (m₀ + (j + 1)))).filter Nat.Prime,
+          p₁ ^ 2 ≤ D_col j / D_pre :=
+      fun j hj p₁ hp₁ => (hcol_lvl j hj).2 p₁ hp₁
+    have hsieve := siftedTwinCandidates_ge_of_pascadiGeom_iwaniecWeights
+      (D := z) (N := N) G hG_mono (by omega : 2 ≤ z) hD0_1 hDpre_1 hG0_sq hD0_div_1
+      hGm0_sq hGm0_3 hz_le_PK D_col hcol_sq
+    have hR1 : 1 ≤ R_sw :=
+      Nat.le_floor (by simpa using Real.one_le_rpow hN1_r (by norm_num : (0 : ℝ) ≤ 2425 / 10000))
+    have hDs1 : 1 ≤ D_sw :=
+      Nat.le_floor (by simpa using Real.one_le_rpow hN1_r (by norm_num : (0 : ℝ) ≤ 485 / 1000))
+    have hRD : R_sw ^ 2 ≤ D_sw := by
+      refine Nat.le_floor ?_
+      have hflR : (R_sw : ℝ) ≤ (N : ℝ) ^ (2425 / 10000 : ℝ) := Nat.floor_le (by positivity)
+      calc ((R_sw ^ 2 : ℕ) : ℝ) = (R_sw : ℝ) ^ 2 := by push_cast; ring
+        _ ≤ ((N : ℝ) ^ (2425 / 10000 : ℝ)) ^ (2 : ℕ) :=
+            pow_le_pow_left₀ (Nat.cast_nonneg _) hflR 2
+        _ = (N : ℝ) ^ (485 / 1000 : ℝ) := by
+            rw [← Real.rpow_natCast, ← Real.rpow_mul hN_pos.le]; congr 1; norm_num
+    have hRz : R_sw < z := by
+      have hflR : (R_sw : ℝ) ≤ (N : ℝ) ^ (2425 / 10000 : ℝ) := Nat.floor_le (by positivity)
+      have hflz := Nat.lt_floor_add_one ((N : ℝ) ^ (27 / 100 : ℝ))
+      have hsp : (N : ℝ) ^ (27 / 100 : ℝ) =
+          (N : ℝ) ^ (275 / 10000 : ℝ) * (N : ℝ) ^ (2425 / 10000 : ℝ) := by
+        rw [← Real.rpow_add hN_pos]; congr 1; norm_num
+      have hr_ge1 : (1 : ℝ) ≤ (N : ℝ) ^ (2425 / 10000 : ℝ) :=
+        Real.one_le_rpow hN1_r (by norm_num)
+      have hgap : (R_sw : ℝ) + 2 ≤ (N : ℝ) ^ (27 / 100 : ℝ) := by
+        rw [hsp]
+        have hmul4 : 4 * (N : ℝ) ^ (2425 / 10000 : ℝ) ≤
+            (N : ℝ) ^ (275 / 10000 : ℝ) * (N : ℝ) ^ (2425 / 10000 : ℝ) :=
+          mul_le_mul_of_nonneg_right hr_gap_4 (Real.rpow_nonneg hN_pos.le _)
+        linarith only [hflR, hr_ge1, hmul4]
+      have hlt_r : (R_sw : ℝ) < (z : ℝ) := by dsimp [z] at hflz ⊢; linarith only [hgap, hflz]
+      exact_mod_cast hlt_r
+    have hT_dec := siftedTriprimeShifts_card_le_topBandMain_add_discrepancy
+      (z := z) (D := z) (N := N) (by omega : 1 ≤ z) hDs1
+      (selbergTriprimeLambda R_sw)
+      (sum_Icc_selbergTriprimeLambda_nonneg hRD)
+      (fun p hp hzp =>
+        sum_Icc_selbergTriprimeLambda_ge_one_of_prime_gt hR1 hRD p hp (lt_trans hRz hzp))
+    have hsw_rem :
+        |(∑ d ∈ Finset.Icc 1 D_sw,
+            selbergTriprimeLambda R_sw d *
+              ∑ b ∈ triprimeTopBandBoxes z z N, triprimeShortPrimeDiscrepancy z N b d)| ≤
+          (1 / 2000 : ℝ) * twinSieveScale twinPrimeConstantC2 N := by
+      simp_rw [Finset.mul_sum]
+      rw [Finset.sum_comm]
+      refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+      have hbox_le : ∀ b ∈ triprimeTopBandBoxes z z N,
+          |∑ d ∈ Finset.Icc 1 D_sw,
+            selbergTriprimeLambda R_sw d * triprimeShortPrimeDiscrepancy z N b d| ≤
+          maynardIIBoxPolylogBound (2 * Real.sqrt C_conv) 42 N b :=
+        fun b hb => (Finset.abs_sum_le_sum_abs _ _).trans (hbv_pr b hb)
+      refine (Finset.sum_le_sum hbox_le).trans ?_
+      push_cast at hbv_boxes
+      linarith only [hbv_boxes]
+    have hT_hi :
+        ((siftedTriprimeShifts z z N).card : ℝ) ≤
+          (2 / (484 / 1000 : ℝ)) *
+            (triprimeSimpsonAntideriv (1 / 3) - triprimeSimpsonAntideriv (27 / 100)) *
+            twinSieveScale twinPrimeConstantC2 N +
+          (1 / 1000 : ℝ) * twinSieveScale twinPrimeConstantC2 N := by
+      have hrem1 := (le_abs_self _).trans hsw_rem
+      dsimp [Dfn, z] at htri_sub ⊢
+      linarith only [hT_dec, htri_unc, htri_sub, hsw_main, hrem1]
+    have hbilin_hi :
+        centeredBilinearR12Discrepancy twinPrimeConstantC2 z (R_scale (39 / 200) N) z N ≤
+          (1 / 4000 : ℝ) * twinSieveScale twinPrimeConstantC2 N :=
+      (le_abs_self _).trans (hdyad_imp hvarN).le
+    have hliouv := hliouv_imp ⟨hw2sq, hbilin_hi, hregI0_lo⟩
+    have hb1 : E_iwaniec_main N ≤ (1 / 2000 : ℝ) * twinSieveScale twinPrimeConstantC2 N :=
+      (le_abs_self _).trans ((div_lt_iff₀ hW_pos).mp ho1).le
+    have hb2 := ((div_lt_iff₀ hW_pos).mp ho2).le
+    have hdisc_strong :
+        (pascadiBuchstabDensity (27 / 100 : ℝ) - 18 * ε_P - 4 * (1 / 1000 : ℝ) - 10 / 1000) *
+          twinSieveScale twinPrimeConstantC2 N ≤
+        (pascadiGeomDiscreteBuchstabDensity ε_P m₀ K_geom - C_main * ε_P) *
+          twinSieveScale twinPrimeConstantC2 N := by
+      have : pascadiBuchstabDensity (27 / 100 : ℝ) - 18 * ε_P - 4 * (1 / 1000 : ℝ) - 10 / 1000 ≤
+          pascadiGeomDiscreteBuchstabDensity ε_P m₀ K_geom - C_main * ε_P := by
+        linarith only [hdisc_ge, hCmain_eps]
+      exact mul_le_mul_of_nonneg_right this hW_nn
+    have hnet_w :
+        (15 / 1000 : ℝ) * twinSieveScale twinPrimeConstantC2 N <
+          ((pascadiBuchstabDensity (27 / 100 : ℝ) - 18 * ε_P - 4 * (1 / 1000 : ℝ)) + (82 / 1000 : ℝ) -
+            (4 / ((485 / 1000 : ℝ) - (1 / 1000 : ℝ))) *
+              (triprimeSimpsonAntideriv (1 / 3) - triprimeSimpsonAntideriv (27 / 100))) *
+            twinSieveScale twinPrimeConstantC2 N :=
+      mul_lt_mul_of_pos_right hnet_pos hW_pos
+    have h484_eq :
+        (4 / ((485 / 1000 : ℝ) - (1 / 1000 : ℝ))) = 2 * (2 / (484 / 1000 : ℝ)) := by norm_num
+    rw [h484_eq] at hnet_w
+    linarith only [hsieve, hiw_main, hdisc_strong, hT_hi, hliouv, hb1, hb2, hnet_w, hW_nn]
+  exact (hfreq.and_eventually hev_all).mono fun _ ⟨hN, hi⟩ => hi hN
+
 end TruthMines.TwinPrimeParityBarrier
