@@ -19,3 +19,15 @@ Draft [#482](https://github.com/tomato414941/truth-mines/pull/482) on `fork/line
 ## Next
 
 Study the weighted criterion using all messages including unshattered ones. A candidate obstruction to the stronger fractional representation criterion would also answer [Adiprasito's signed-measure problem for triangulated balls](https://mathoverflow.net/questions/454551/signed-measures-and-poset-inequalities). The next step is to verify the argument. For the linear problem, continue conditional resampling at growing depth and investigate noncommuting updates.
+
+## Ruled out
+
+* Argument. The fourteen implications of #543 alone only bound a marginal by one half. Reversing the central label in a second copy permits equality in both of those bounds. A fractional obstruction needs more constraints.
+
+## Current strategy
+
+Use three disjoint copies, with the central label counted in the right block. At the common mask containing all three left blocks, require at most one right block to differ from a baseline with central bit one. Each cycle needs mass at least one half away from this baseline. Investigate converting the resulting relative obstruction to a signed witness on the whole fan of ample classes, charging the common subcomplex only once.
+
+## Branch / PR
+
+[#482](https://github.com/tomato414941/truth-mines/pull/482) is the general compression draft. Signed measures are under investigation.
