@@ -180,3 +180,11 @@ Download the [pinned input JSON](https://raw.githubusercontent.com/decalion89/ch
 ## Local color consistency versus global moment positivity
 
 [The three-point obstruction](three-point-obstruction.md) gives explicit consistent local laws on all sets of at most four planar points, with zero unit-distance agreement and a globally positive-semidefinite labeled two-point kernel for every \(k\ge5\). These same three-point marginals do not admit global positive-semidefinite extensions at moment degree four for five colors or degree six for six colors. The results are about the specified family, not global proper colorings.
+
+### A separate directional six-colouring
+
+See [Six colours for the second reflected heptagon module](heptagon-m2-six.md)
+for a constructive ordinary six-colouring for the 105 antipodal unit-direction
+pairs of Fang's module M2. An integer-only checker verifies the wave-profile
+constraints. This excludes all seven-chromatic witnesses within that module
+and does not colour the full unit-distance graph of the plane.
