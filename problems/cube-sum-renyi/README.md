@@ -170,4 +170,5 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Unaudited fixed-n candidate: common eventual h threshold over 1<a<=2; finite h open. Two-peak parity benchmark: if h(1-w) tends to lambda for odd Walsh parity degree >=3, the power-sum ratio tends to ((1+exp(-lambda))^a+(1-exp(-lambda))^a)/2 for fixed a>1. Both Fourier peaks give the same Gaussian, the second weighted by parity and w^h.
+
+Fixed-n candidate unaudited; finite h open. General lattice benchmark: index m of full-rank limiting support lattice; actual moving residue law pi_h. Local leading mass is h^(-n/2)*m*pi_h(c)*Gaussian(z), hence scaled power sum is m^(a-1)*sum(pi_h^a)*Gaussian power integral+o(1). Bounded h escape yields compound Poisson pi. Small corrections in the mixed regime are not determined.
