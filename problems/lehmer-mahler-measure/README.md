@@ -27,8 +27,11 @@ Use the [Alpöge–Anonymous–Claude proofs](https://math.mit.edu/~drew/alpoge-
 ## Trace strategy
 I moved from quadratic tests to first discrepancies of logarithmic derivatives. A multiscale choice of exceptional roots and a contractive filter now give a Lean-checked subexponential count for *all* integer polynomials of fixed bounded Mahler measure. See log for the argument and [Dubickas–Konyagin](https://matwbn.icm.edu.pl/ksiazki/aa/aa86/aa8643.pdf) for the exponential benchmark. This improves a published counting bound. It does not imply a positive gap on its own.
 
+## Counting exponent
+**Lean.** The new argument using the minimum quadratic loss on successive prefixes proves log count = D^(1/2+o(1)) for every fixed cap and even degree exactly D and measure exactly a fixed positive integer. The upper bound is exp(O_T(√(D log D))). This reaches the exponent barrier identified by [Dubickas (2024), p. 830](https://nyjm.albany.edu/j/2024/30-37p.pdf#page=3), who had 2/3 up to log factors for exact integral levels. The proof uses the parallelogram law, resultant with the derivative and weighted partitions. See the log.
+
 ## Next
-A new sequential comparison replaces the discretization of the exceptional roots by a penalized Hilbert-space minimum on prefixes. A first discrepancy costs an increase of order n in that minimum by the parallelogram identity. Aim for exp(O_T(√(d log d))) via the discriminant and weighted partitions, and seek rigidity from the new comparison theorem at small measure. One route is to construct a comparison with a common low-order prefix and small residuals. Another is to amplify a single hypothetical small unit into a family saturating a counting bound.
+Return to the individual minimum. Study first discrepancies of integral series built from Frobenius ratios and the interaction of simultaneous congruences with the prefix estimate. A counting result alone is compatible with a single exceptional polynomial.
 
 ## Branch / PR
 [Merged PR #616](https://github.com/tomato414941/truth-mines/pull/616) on `bounded-mahler-count`, with a [proof guide](https://github.com/tomato414941/truth-mines/blob/main/TruthMines/MahlerCount/README.md).
