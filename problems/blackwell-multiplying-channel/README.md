@@ -29,8 +29,8 @@ A 57-interval table is verified in Lean, with η=0.0823098. The local rule inter
 
 ## Next
 
-Finish review and submission. Look for an achieving protocol or a stronger converse exploiting temporal constraints absent in single-step predictions. The numerical saddle for the static problem has pairs near (0.68909,0.68909), (0.01465,0.97520), its reverse and (0.97520,0.97520).
+The converse has been submitted. Look for an achieving protocol or a stronger converse exploiting temporal constraints absent in single-step predictions. The numerical saddle for the static problem has pairs near (0.68909,0.68909), (0.01465,0.97520), its reverse and (0.97520,0.97520).
 
 ## Branch / PR
 
-blackwell-input-history-converse (in progress).
+[PR #549](https://github.com/tomato414941/truth-mines/pull/549), blackwell-input-history-converse, Ready for independent review.
