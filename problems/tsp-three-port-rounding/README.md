@@ -1,4 +1,3 @@
-Status: open
 
 
 # Three-port rounding for the metric TSP subtour relaxation
@@ -15,3 +14,6 @@ The fifteen-edge case has 803 uncolored supports: 667 of degree-space dimension 
 
 
 The balanced and one-vertex-unbalanced bipartite-prism proof and its independent small-motif checker are staged for the same draft PR. The valid motifs passed under optimized execution, a deliberately disconnected motif was rejected, and the submission gate passed. The full standard suite is running before the update can be published.
+
+
+The degree-space dimension-two enumeration for fifteen residual edges is now complete: 607,343 relevant weighted orbits among its 667 uncolored shapes. A first universal contraction works on 382,929; 224,414 need a direct law or a stronger reduction. The dimension-three/four shards are still partial. A bounded second direct-law batch is now running from the 4,800 already checked states of the orbit search.
