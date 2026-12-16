@@ -728,3 +728,50 @@ most d-1. The cardinality therefore forces at least four; pairing
 the cap points and taking products gives four. This does not claim
 minimal ambient dimension for general d, or a bound for arbitrary
 two-slot holes.
+
+### The two-slot bound in every binary dimension
+
+The previous product example is worst possible for exactly two slots.
+Let a disjoint packing of binary affine flats of dimensions at least d
+leave exactly 2^(d+1) points, with d>=1. The minimum number of affine
+pieces needed to fill the hole is either two or four. In the two-piece
+case both have dimension d. In the four-piece case the hole contains
+no d-flat, all four optimal pieces have dimension d-1, and the
+affine span of the hole has dimension exactly d+4. In particular, for
+d>=2 the first possible ambient dimension of a noncompletable
+two-slot packing is d+4, matching the product construction above.
+
+This follows by applying [Xie, Xu and Xu, Theorem 1.4](https://arxiv.org/pdf/2103.16811#page=4)
+to the hole indicator, and then using the packing premise. Let A be
+the affine span of the hole H, of dimension h, and translate its
+origin to a point of H. Each ambient unnormalized Walsh coefficient
+of 1_H is an integer multiple of 2^d: subtract the indicators of the
+removed flats from the entire cube, and the contribution of a flat
+of dimension e is zero or signed 2^e. Each linear functional on the
+direction of A extends to the ambient space, so its unnormalized
+coefficient on the hole inherits the same divisibility, up to sign.
+The normalized coefficients on A therefore belong to
+{0, +-2^(-(h-d)), +-2*2^(-(h-d))}. The constant coefficient is
+2*2^(-(h-d)), and on A the hole spans affinely, so its indicator is
+irreducible in the paper's sense. If H=A, split it into two
+parallel d-flats directly. Otherwise apply Theorem 1.4 with its
+n=h, k=h-d: it gives either two d-flats or four (d-1)-flats, and
+the latter alternative can arise only at k=4.
+
+If H contains even one d-flat, add that flat to the original packing.
+The remainder has size 2^d, and the single-slot completion result
+above shows it is another d-flat. Therefore a noncompletable hole
+has no piece of size 2^d or larger. The four-piece upper bound from
+the Fourier theorem is thus tight. Unlike a classification of all
+divisible sets, the step excluding even one large flat uses that H
+is the complement of an actual packing. The Fourier theorem is
+prior work and is an explicit dependency; this corollary is not
+Lean-checked.
+
+For d=1 any hole of four points splits into two lines. For d>=2 the
+six-bit certificate times a (d-2)-space attains the exception in
+dimension d+4; in higher dimensions tile all other cosets of that
+ambient (d+4)-space with d-flats. As an independent finite sanity
+check, 2500 fixed-seed complete six-piece greedy packings were
+tested in each of five and six bits (d=2 and d=3, respectively,
+ambient dimension d+3), and all left two completable pieces.
