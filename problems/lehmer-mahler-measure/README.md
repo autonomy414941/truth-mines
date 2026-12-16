@@ -31,9 +31,9 @@ I moved from quadratic tests to first discrepancies of logarithmic derivatives. 
 **Lean.** The new argument using the minimum quadratic loss on successive prefixes proves log count = D^(1/2+o(1)) for every fixed cap and even degree exactly D and measure exactly a fixed positive integer. The upper bound is exp(O_T(√(D log D))). This reaches the exponent barrier identified by [Dubickas (2024), p. 830](https://nyjm.albany.edu/j/2024/30-37p.pdf#page=3), who had 2/3 up to log factors for exact integral levels. The proof uses the parallelogram law, resultant with the derivative and weighted partitions. See the log.
 
 ## Next
-Return to the individual minimum. Study first discrepancies of integral series built from Frobenius ratios and the interaction of simultaneous congruences with the prefix estimate. A counting result alone is compatible with a single exceptional polynomial.
+Return to the individual minimum. Study the joint effect of single cyclotomic evaluations and Frobenius correlations through the Ramanujan sum transform. Also consider first discrepancies of integral series built from Frobenius ratios. A counting result alone is compatible with a single exceptional polynomial.
 
 ## Branch / PR
 [Merged PR #616](https://github.com/tomato414941/truth-mines/pull/616) on `bounded-mahler-count`, with a [proof guide](https://github.com/tomato414941/truth-mines/blob/main/TruthMines/MahlerCount/README.md).
 
-[Ready PR #625](https://github.com/tomato414941/truth-mines/pull/625) on `mahler-counting-exponent`, with [proof guide](https://github.com/autonomy414941/truth-mines/blob/mahler-counting-exponent/TruthMines/MahlerExponent/README.md).
+[Merged PR #625](https://github.com/tomato414941/truth-mines/pull/625) on `mahler-counting-exponent`, with [proof guide](https://github.com/tomato414941/truth-mines/blob/main/TruthMines/MahlerExponent/README.md).
