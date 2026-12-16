@@ -85,3 +85,7 @@ Draft #552 now contains the approximate independent-block posterior theorem and 
 ## Colored overlapping blocks
 
 Use r colors with disjoint oracle coordinates within each color. If each public hit sum U of a color and the complementary sum V are positively quadrant dependent, then E|U-EU|<=E|U+V-E(U+V)|: mixed differences of |u+v-E(U+V)| are nonnegative, so replacing V with independent V' cannot increase its expectation; apply conditional Jensen. Coordinatewise monotone public counts with a common orientation per x suffice by association. Private counts need not be monotone. Estimating each color separately gives average error O(r tau+sqrt(L/t)) with t draws per color. Opposite counts B and 1-B show the deviation comparison can fail without the dependence condition; this is not an estimation lower bound. Draft unchanged pending check.
+
+---
+
+Draft #552 now includes colored overlap with a quantitative cancellation correction and 19,682 finite checks.
