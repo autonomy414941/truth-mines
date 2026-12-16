@@ -13,10 +13,10 @@ give continuity and explicit extremizers.
 ## Central gap
 For Farey neighbors Q/P with qP−pQ=±1, the known trigonometric
 extremizer F(k) has zeros at ±q j modulo Q for 1≤j<P. Its ratio for
-a step q telescopes to a quotient of four sines. Use its decay for
-the right derivative. For the left derivative the highest Fourier
-coefficient is a perturbed sine product. Compare it to the uniform
-grid by pairing residues.
+a step q telescopes to a quotient of four sines. Its Fourier side differences obey a related one-step sine ratio,
+which can control both derivatives. Bound this ratio by two
+telescoping products via log-concavity. A single finite interpolation
+identity should compare both neighbors to the fixed rational.
 
 ## Ruled out
 - **Argument.** Monotonicity and continuity of theta alone cannot
