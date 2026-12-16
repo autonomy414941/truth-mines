@@ -20,7 +20,7 @@ Draft [#482](https://github.com/tomato414941/truth-mines/pull/482) on `fork/line
 
 ## Next
 
-Study the [Chepoi–Knauer–Philibert partial cube questions](https://arxiv.org/pdf/2007.12527#page=2). Can the matrices of #505 be enlarged to isometric classes of bounded VC? Use a common order of sites and close under adjoining prefixes, which preserves shortest paths. For sparsely glued copies, control paths to shared rows and between copies without allowing an unbounded increase of VC.
+Study the [Chepoi–Knauer–Philibert partial cube questions](https://arxiv.org/pdf/2007.12527#page=2). For the additive question amplify a five-site partial cube of VC three requiring ample VC four. Use the incidence labeling of #567, one copy per line. Each point reads a row on every incident line. Add paths to the line copies by traversing prefixes of the ordered line blocks with at most one later nonempty block, using a local chain within each. Two points have at most one common line and two lines at most one common point, controlling paths and shattering respectively. For a product with the previous class, color each point by a shattered mask in its section of an ample completion. A monochromatic copy forces the sum of the previous cost and four. The multiplicative question would require a further idea.
 
 Study unrestricted unlabeled compression on ample classes. Can a construction force unshattered messages to be unusable? Investigate both exact size VC and the weighted criterion for powers. For the linear problem, continue conditional resampling at growing depth and investigate noncommuting updates.
 
