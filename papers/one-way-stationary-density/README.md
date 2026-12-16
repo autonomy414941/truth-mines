@@ -61,3 +61,5 @@ The estimator does not know the good L. On each synthetic digest it tries the fi
 Finite sanity check (not a machine-checked theorem): at A=8, with two length-eight toy tags of the stated form containing one Manchester bit, we enumerated all 256 masks and 16 phases per tag. The 4,096 distinct prefixes each had exactly two phase/mask representations and never represented both tags; all 32 phases at the next scale read distinct mask coordinates for their first sixteen bits.
 
 Review questions: do existing stationary-source or universal-density constructions already give this conjunction of restrictions? Are the random-phase tag recognition and larger-scale contamination bounds valid at the exact lengths used by the cryptographic reduction? Formalization or an independently checked proof certificate remains required before Ready.
+
+An [ergodic stationary variant](Ergodic.md) achieves the same characterization with positive entropy rate, using the same tagged mask and reductions.
