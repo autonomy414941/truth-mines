@@ -70,6 +70,6 @@ Author audit of the late moving-cusp charts checked the normalized projection de
 
 ## Boundary regimes for the six-body problem
 
-Draft 526 treats proper normalized supports near a binary on author inputs. Residual: four comparable lights in one triangular anisotropic cluster. Unequal maximal isotropic position poles are now excluded using torque and constant energy; finite singular places reduce to inverse-root resonance triangles or constrained ordinary compression. Next classify equal maximal poles by leading coordinate partitions and balances. No independent audit, full isolation claim, or advance on the one-positive primary limit and interior.
+Draft 526 treats proper normalized supports near a binary. Residual: four comparable lights in one triangular anisotropic cluster. Unequal maximal poles are excluded; equal maximal poles of rectangular-grid and three-cell-plus-isolate types are excluded by the first long-edge energy coefficient. Next use the second energy coefficient on the four-cell path and treat repeated joint leading coordinates and larger row/column classes. The one-positive primary limit and interior remain. Author argument and static checks only; no independent audit or full isolation claim.
 
 Status: open
