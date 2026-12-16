@@ -204,4 +204,4 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Draft #717 (41557876): fair odd interval. Gauge convexity holds at product bits; independent blocks compose only under the two-sided normalized PSD interval. Coordinatewise conditional comparison fails for density 1+eps*chi123 at first two sums (2,2); unconditional conjecture unaffected. Global gauge convexity remains open.
+Draft #717 (41557876): fair odd interval. Global convexity route: mixed convolution Holder implies gauge triangle inequality. Necessary local tilted bound is B>=-(alpha-1)A on centered directions; verified at independent bits, open for correlated laws. Conditional coordinate monotonicity fails, not global conjecture.
