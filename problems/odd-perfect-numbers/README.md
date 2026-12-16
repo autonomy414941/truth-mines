@@ -18,3 +18,8 @@ Can an odd perfect number exist? Seek an obstruction via adelic height inequalit
 
 * Lean. The common-height bounds, two-precision comparison, individual concentration lemma, and the dyadic grouping of pure rows by order are checked in isolation. For large R this gives an≤4D, n≥R/(5b) outside the exceptional rows, and at most twice the maximum a in any fixed such length n+1. The crude version that splits at R=2^(1024b) is also checked through the resulting dichotomy on D.
 * Argument, in progress. Replace that split by a polynomial threshold in b. The product of prime lengths l=n+1 in (X,2X] divides the central binomial coefficient, so these rows together contribute O(D/log X). Only O(log b) such intervals cover R/(5b)≤n<R, and n≥R is handled by the product dividing r−1. Thus R≫b^C forces most supply into exceptional rows too. This should give the stronger q³ exp(c(log N)^δ) ≪ N, equivalent to log N bounded by a polynomial in 1+log(8N/q³).
+
+## Checked headline
+
+* Lean. The full integer theorem now compiles from oddness and σ(N)=2N, with no imported conjectures. For any prime divisor q and k≥0 with (512k)^31 ≤ floor(log₂ N), we have q³ 2^k ≤ 8192 N. This beats every fixed logarithmic saving asymptotically. The constant makes it ineffective at ordinary sizes. Verification and a fresh literature check for review are next.
+* Lean. In the proof, R≤(40b)^6 gives D≪b^25. For the other range the large-base estimate is sharpened to 4an≤9D, and the factor-sixteen grouping gives 15 sum a≤16 max a. Prime lengths in intervals then leave 1/25 of the supply for exceptional rows. Their contributions force D≪b^5 and hence R≪b^12. No classification of Nagell–Ljunggren solutions is used.
