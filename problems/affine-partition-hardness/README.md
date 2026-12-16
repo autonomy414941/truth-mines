@@ -1,7 +1,7 @@
 # Minimum disjoint binary affine partition
 
-Status: open
+Status: open for external review. See [Truth Mines draft #540](https://github.com/tomato414941/truth-mines/pull/540). Prior OR–AND–MOD minimization allows overlap; this problem requires disjoint blocks.
 
-Latest outcome: specialized deterministic compression reduces the explicit truth table from quartic to cubic size in the number of encoded points. Each graph coordinate is present in at most three points; sorting constraints by the last active coordinate yields at most three times the number of pairs and quartets containing one fixed point. Assigning the coordinate image to avoid the corresponding finite list completes the proof. The independent implementation preserved every quartet relation in 962 finite graph examples, also with Python optimization. Static submission check passed; draft head 0003bdf2. The Lean theorem still uses the earlier quartic bound, while the strengthened cubic bound is a written proof.
+Latest outcome: Lean checks the deterministic sparse allocator, including existence of a legal bounded palette value, persistence of completed nonzero XOR constraints, and a cubic upper bound on each bucket from coordinate occurrence frequency at most three. The combined theorem applies to an emitter with an exact preceding support and final-coordinate record. The specialized 962-example checker and the written sparse-encoding proof remain in the draft. Static gate and local kernel audit passed, head 81557e42.
 
-Remaining: external review of the exact disjoint complexity result and whether to kernel-formalize the sparse cubic refinement. No result on general Boolean circuits is asserted.
+Remaining: instantiate the generic sparse guarantee with the exact XOR-support emitter and join it to the existing end-to-end graph-to-table theorem. The linked complete Lean theorem still gives quartic output length; the cubic end-to-end bound remains a written result. No general circuit claim.
