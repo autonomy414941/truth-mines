@@ -173,4 +173,5 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Fixed-n candidate unaudited; finite h open. Signed finite dual filter: for symmetric residue averaging Fourier A, take Khat=1-(1-A^M)^M. It is flat to order 2M at the origin and vanishes to order M at other dual lattice points. This preserves low-frequency terms without the positive output-smoothing baseline cost. Integrating it into the full dual proof is not yet checked.
+
+Fixed-n candidate unaudited; finite h open. Compact dual notch filter: A=|Fourier(residue representatives)|^2, Khat=Pr[Bin(2M-1,A)>=M]. Multiplier in [0,1]; flat to order 2M at origin and vanishing to order M at other dual lattice points. Polynomial degree 2M-1 is optimal for these endpoint orders as a function of A; support radius O(M).
