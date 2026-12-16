@@ -21,7 +21,7 @@ attribute [local instance] primes_fact
 
 variable {p : Nat.Primes} {x y : A}
 
-private lemma pair_eq (σ : A →+* PadicAlgCl p.val) (hne : x ≠ y) :
+lemma pair_eq (σ : A →+* PadicAlgCl p.val) (hne : x ≠ y) :
     pair x y ⟨some p,σ⟩ = -log (chord (σ x) (σ y)) := by
   rw [pair,local_eq,local_eq]
   have hn := norm_ne_zero_iff.mpr (sub_ne_zero.mpr (σ.injective.ne hne))
@@ -51,7 +51,7 @@ private lemma prime_lower (hx : Nontorsion x)
   have H := sum_le_sum (s := conjugates p x) fun _ hy ↦ prime_row hx hy σ h
   rwa [sum_const,card_conjugates,nsmul_eq_mul] at H
 
-private lemma sum_succ (m : ℕ) :
+lemma sum_succ (m : ℕ) :
     ∑ j ∈ range m, ((j:ℝ)+1) = m*(m+1:ℝ)/2 := by
   induction m with
   | zero => simp

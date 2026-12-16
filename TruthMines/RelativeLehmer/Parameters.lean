@@ -16,7 +16,7 @@ namespace TruthMines.RelativeLehmer
 
 open Real Finset
 
-private lemma log_small {x : ℝ} (hx : 0 < x) :
+lemma log_small {x : ℝ} (hx : 0 < x) :
     log x ≤ 7/5 + x/4 - 1 := by
   have H := log_le_sub_one_of_pos (show 0 < x/4 by positivity)
   have he : log 4 = 2*log 2 := by
@@ -37,7 +37,7 @@ private lemma cover {p n m t : ℝ} (hp : 2 ≤ p) (hn : 1 ≤ n) (ht : 0 ≤ t)
   have h4 := mul_le_mul h3 hl (by norm_num) (by nlinarith)
   linarith
 
-private lemma geometric {p : ℝ} (hp : 2 ≤ p) (m : ℕ) :
+lemma geometric {p : ℝ} (hp : 2 ≤ p) (m : ℕ) :
     ∑ i ∈ range (m+1), p^i ≤ 2*p^m := by
   induction m with
   | zero => norm_num

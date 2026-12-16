@@ -36,7 +36,7 @@ theorem relative_lehmer_bound (p : Nat.Primes) {x : A} (hx : Nontorsion x) :
   rw [div_le_iff₀ (by positivity)]
   linarith [H.trans hh]
 
-private lemma root_bound {a b ε : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (he : 0 < ε) :
+lemma root_bound {a b ε : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (he : 0 < ε) :
     √(3*a*b) ≤ 3*a/(4*ε) + ε*b := by
   rw [sqrt_le_left (by positivity)]
   have h : 3*a*b = 4*(3*a/(4*ε))*(ε*b) := by field_simp

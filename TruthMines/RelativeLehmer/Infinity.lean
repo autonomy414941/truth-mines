@@ -37,7 +37,7 @@ private lemma arch_pair (σ : A →+* ℂ) {D : ℝ} (hd : 0 < D)
   rw [map_sub]
   linarith
 
-private lemma joint_bound (σ : A →+* ℂ) {s : Finset ι} (hs : 0 < #s)
+lemma joint_bound (σ : A →+* ℂ) {s : Finset ι} (hs : 0 < #s)
     (f : ι → A) (hf : Set.InjOn f s) :
     -(#s:ℝ) * (1 + log (#s + 1 : ℝ)) ≤
       ∑ i ∈ s, ∑ j ∈ s, pair (f i) (f j) ⟨none,σ⟩ := by

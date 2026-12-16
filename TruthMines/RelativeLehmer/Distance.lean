@@ -68,12 +68,12 @@ private lemma integral_step {x y : PadicAlgCl p} (hx : ‖x‖ ≤ 1) (hy : ‖y
   exact mul_le_mul_of_nonneg_left (H.trans (max_le_max
     (mul_le_of_le_one_right (by positivity) (pow_le_one₀ (norm_nonneg _) hy)) h)) (norm_nonneg _)
 
-private lemma normalize (x : PadicAlgCl p) : ∃ t : PadicAlgCl p, ‖t‖ = max 1 ‖x‖ := by
+lemma normalize (x : PadicAlgCl p) : ∃ t : PadicAlgCl p, ‖t‖ = max 1 ‖x‖ := by
   rcases le_total ‖x‖ 1 with h|h
   · exact ⟨1,by rw [max_eq_left h,norm_one]⟩
   · exact ⟨x,(max_eq_right h).symm⟩
 
-private lemma max_power (x : PadicAlgCl p) (n : ℕ) : max 1 ‖x^n‖ = max 1 ‖x‖ ^ n := by
+lemma max_power (x : PadicAlgCl p) (n : ℕ) : max 1 ‖x^n‖ = max 1 ‖x‖ ^ n := by
   rw [norm_pow]
   rcases le_total ‖x‖ 1 with h|h
   · rw [max_eq_left h, max_eq_left (pow_le_one₀ (norm_nonneg _) h),one_pow]

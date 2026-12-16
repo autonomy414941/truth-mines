@@ -20,7 +20,7 @@ open scoped Classical
 
 variable {p : Nat.Primes} {x : A}
 
-private lemma two_places {f : Emb A → ℝ} (hf : light f) {P B : ℝ}
+lemma two_places {f : Emb A → ℝ} (hf : light f) {P B : ℝ}
     (hp : ∀ v : Emb A, v.base = some p → P ≤ f v)
     (ha : ∀ v : Emb A, v.base = none → B ≤ f v)
     (hu : ∀ v : Emb A, v.base ≠ none → 0 ≤ f v) :

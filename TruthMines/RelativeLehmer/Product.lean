@@ -19,7 +19,7 @@ open scoped Classical
 
 variable {ι : Type*} {p : ℕ} [hp : Fact p.Prime]
 
-private lemma truncate {u : ℝ} (hu : 0 ≤ u) (hu' : u ≤ 1) (s : Finset ι) (d : ι → ℝ)
+lemma truncate {u : ℝ} (hu : 0 ≤ u) (hu' : u ≤ 1) (s : Finset ι) (d : ι → ℝ)
     (hd : ∀ i ∈ s, d i ≤ 1) (h : ∏ i ∈ s, d i ≤ u) :
     ∏ i ∈ s, max u (d i) ≤ u := by
   by_cases H : ∀ i ∈ s, u ≤ d i

@@ -22,7 +22,7 @@ section
 
 variable {p : ℕ} [Fact p.Prime]
 
-private lemma coeff_le {ι : Type*} (s : Finset ι) (f : ι → PadicAlgCl p) (j : ℕ) :
+lemma coeff_le {ι : Type*} (s : Finset ι) (f : ι → PadicAlgCl p) (j : ℕ) :
     ‖(∏ i ∈ s, (X - C (f i))).coeff j‖ ≤ ∏ i ∈ s, max 1 ‖f i‖ := by
   induction s using Finset.induction_on generalizing j with
   | empty => simp [coeff_one]; split <;> simp
@@ -45,7 +45,7 @@ private lemma coeff_le {ι : Type*} (s : Finset ι) (f : ι → PadicAlgCl p) (j
       · rw [norm_neg]
         exact hr _
 
-private lemma scale_powers (z : PadicAlgCl p) (n : ℕ) :
+lemma scale_powers (z : PadicAlgCl p) (n : ℕ) :
     ∃ t : PadicAlgCl p, ‖t‖ = (max 1 ‖z‖ ^ n)⁻¹ ∧ ∀ i ≤ n, ‖z ^ i * t‖ ≤ 1 := by
   rcases le_total ‖z‖ 1 with h|h
   · refine ⟨1,by simp [max_eq_left h], fun i _ ↦ ?_⟩
