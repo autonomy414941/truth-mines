@@ -16,8 +16,8 @@ The bound n−|A| and matching binary constructions for the conjectured formula 
 
 ## Next
 
-Explore a core with an input from a long occupied queue. Keeping a state in the queue protected is then cheap, but repeated entry must preserve injectivity on S. Search for long collision times in this model and examine the structure of extremizers.
+Formalize a general upper bound with coefficient 1/3 in the quadratic term (previously 1/2). Counterexample searches with an occupied queue have not beaten the known binary examples. For n much larger than m, choose a short word v with stable defect d≤m. Two proposed bounds on compression time are d²/2+o(m²) and m²−d²+o(m²). The first uses Gu-style closures but sparsity, packing and growth must be controlled in terms of m independently of n. The second uses Hajnal's inequality for intersections of maximum independent sets and Szykuła's avoidance lemma at each defect above d.
 
 ## Branch / PR
 
-None.
+Work in progress on dense-avoid-compress. No submission yet.
