@@ -204,4 +204,4 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Draft #717 (41557876): fair odd interval. For eventual alpha=3/2 moment signs, effective vertical contour bounds replace weak zero limits: Hadamard/Jensen for deficit<=0.6h, spectral interlacing and endpoint derivative otherwise. Horizontal/saddle finite estimates and all h open. Independent review pending.
+Draft #717 (41557876): fair odd interval. Eventual alpha=3/2 sign proof: finite vertical bounds and Chebyshev trace estimate (4k^3+6k^2+4k)/h give effective O(1/h) horizontal curvature on fixed-height strips. Constants too large for all-h verification yet; low heights, effective thresholds and independent review remain.
