@@ -42,44 +42,59 @@ color graphs. It raises the odd girth and preserves the per-position
 rate up to arbitrarily small losses by taking n large. Repeat for
 any prescribed odd girth.
 
-## Exact threshold candidate at six (argument to check in Lean)
+## Exact threshold six
 
-[Zeiss, Section 6](https://arxiv.org/pdf/2610.41977#page=15)
-separately asks whether failure is possible at smaller factor
-capacity exactly 3, 4, 5 or 6. The first existing complete-factor
-example has threshold seven. Aim for a strict counterexample at six.
+**Lean** in [PR #704](https://github.com/tomato414941/truth-mines/pull/704),
+theorem `TruthMines.Switching.threshold_six`. A finite simple G
+satisfies C(G)>6=C(K₆) and C(G×K₆)<6. This answers the case six in
+[Zeiss, Section 6](https://arxiv.org/pdf/2610.41977#page=15).
+All 14 modules passed the selected build and compiled audit.
+This new argument uses a lift of the binary orthogonality graph U
+on 32 odd vectors of length six. Pairing U with D, its complement
+joined to one extra vertex, gives 38 messages in two positions.
+The original U contains K₆ so that replacing U is essential.
 
-Take U on the 32 odd-weight binary words of length six with
-orthogonality adjacency. Set D to the complement joined to one extra
-vertex. Then U has a binary rank-six fit and D has a real handle
-of cost five by Zeiss's Appendix E. Their OR product has 38 pairwise
-distinguishable words, the 32 diagonal words and six unit vectors
-paired with the extra vertex. The problem is the equality at six
-for the rank bound.
+Lift long sequences of the 38 messages by Steiner's palette idea.
+Keep a large class in which distinct position sets for the same
+letter differ in many positions on each side, at polynomial cost.
+At the highest letter with distinct position sets, hat guessing
+between the sides picks a difference where the lower letter is
+predicted. Use this position in one of the two graph components.
+Keep D unchanged.
 
-Lift long sequences of these 38 words by Steiner's palette idea.
-Restrict to a class with each two distinct position sets for the same
-letter differing in many coordinates on each side, at polynomial
-cost. At the highest letter with distinct position sets, binary
-hat guessing between the two sides picks one position of difference
-where the lower letter is predicted. Use only this position, in one
-of the two component graphs. Keep D unchanged.
+The lifted U has vertices (i,x) with i a position in the word x.
+For a chosen vertex z of label a, discard vertices of higher label.
+Among lower labels every edge preserves the position set of a.
+Within each block of constant position set, z sees only a single
+label. A separate binary orthogonal change of coordinates per block
+fixes the top vector at the first basis vector and puts the predicted
+neighbor's next three entries equal. This permits an extra row and
+column at z. Average the demands (2 at z, 0 above a, 1 elsewhere)
+with weights (N+1)^a for N lift vertices. Each mean exceeds one by
+at least the reciprocal of the total weight.
 
-In each lifted U-coordinate the highest letter gives an independent
-set of top vertices. Remaining vertices lie in separate blocks
-according to position sets, with no edges between blocks. Any fixed
-top vertex sees only a single U-label in each block. Hence over the
-binary field one can double demand at that vertex in dimension six:
-change the fit independently in each block, fixing the top label,
-and send each selected neighbor label to the same basis vector.
-Average these fits with an inductive fit giving zero demand at
-the top and expected demand strictly above one elsewhere. This
-gives a strict bound below six for the lifted rank component.
+Combine the resulting tensor rank bound on the product with the
+real orthogonality bound of cost 5 on D. The other factor provides
+trivial cost 6 for the opposite sides in each bound. Their weighted
+comparison bounds the squared code size at all lengths.
 
-In the product with the complete graph on six vertices, combine
-the variable demands with the trivial rank fit on the D side, and
-the real handle with the trivial handle on the U side. Two weighted
-code bounds and Cauchy–Schwarz should give a strict upper bound
-below six, while 38>36 pays for the rate loss in the lower bound.
-This is a finite threshold result. The divergence question remains
-open.
+## Next
+
+**Argument.** The strict improvement of this lift is far too small
+for an immediate iteration. In the proof it is inverse polynomial
+in the order of the lifted graph even for fixed alphabet, while the
+loss in log rate from taking a color class is bounded by a constant
+times (log n)/n for word length n. One needs simultaneous nontrivial
+demand on many vertices, or a new construction. A top vertex gets
+its own choice of coordinate change per lower block. Doing this for
+several vertices would require accommodating multiple predictions
+simultaneously. It would be useful to find a hat rule with structured
+prediction sets, or a lift compatible with uniform rank reduction.
+
+The exact smaller thresholds 3, 4, 5 and Conjecture 2 are left open.
+**Computation (exploratory).** I tested the 27 single deletions of
+the ternary list of Zeiss Appendix F (the graph B). The smallest
+numerical complementary theta of the 26-vertex D side was around
+5.1029 in an SDP solver. Simply deleting one vertex appears
+insufficient to reuse this method for threshold five. No certified
+lower bound on theta is claimed.
