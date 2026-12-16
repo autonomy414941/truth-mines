@@ -87,7 +87,13 @@ addresses both remaining local regimes at the exact pitchfork value and
 gives the candidate for the full positive trailing orthant there. Replay
 `verify-pitchfork-singleton-response.py` and
 `verify-pitchfork-tiny-pair.py` for the integer interval and symbolic
-checks. The fold value has not been completed.
+checks. The fold value is treated separately below.
+
+The [fold-ratio completion candidate](fold-primary-finiteness-addendum.md)
+covers the remaining soft-outer triple and negligible-pair regimes at
+the exact fold primary ratio, giving a separate full small-light-orthant
+candidate there. Its replays are `verify-fold-response.py` and
+`verify-fold-tiny-pair.py`. Both exceptional ratios remain Draft.
 
 ## Requested initial review
 
