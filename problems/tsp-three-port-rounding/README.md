@@ -20,7 +20,6 @@ Next: package the exact free-boundary checker, compare closest primary literatur
 
 
 
-After absorbing pure seams, normalize the disjoint seam to (I,(012)). The second pair differs by a transposition, so there are 18 ordered possibilities. All cuts (doubled scale) give exactly six feasible ordered cases; below, the three words per case are equiprobable witnesses independently checked for connectivity, degree parity, original edge loads and all six rail-unit budgets. This proves four-thirds with at most one overlapping seam for arbitrary length and real weights. It is not yet published. Next test multiple overlap seams, where one trace may have multiple wildcard positions; test genuine non-half-integral obstructions before attempting a uniform proof.
 
 
 
@@ -141,3 +140,6 @@ Return to constructive law generation. Carr-Vempala fundamental points suffice (
 
 
 Fundamental-point obstruction to preserving heavy B cycles. On 0..31, M pairs i with i xor 1, B pairs 1-2,3-4,5-6,7-0 in each consecutive block of eight. Partner array A=12,26,11,30,31,20,23,29,16,27,18,2,0,24,22,17,8,15,10,25,5,28,14,6,13,19,1,9,21,7,3,4. Exact replay: A+B and M+A are each 32-cycles, M+B four 8-cycles, A quotient mincut 8. Thus a=1/4 is feasible. If all B edges are retained then budget forces them each always one; parity at M endpoints forces every A multiplicity to have common parity via M+A. Odd needs 16 A copies, even needs >=6 to join the four blocks. But the A budget is 16/3. Every 4/3 law must sometimes drop B. Quantitatively all states use >=3 A, so probability some B differs from one is >=2/9; expected omission count >=1/9 by the B edge budgets. This is an obstruction to the B-preserving construction, not to arbitrary tours. Next try quotient Hamilton states with paired deletion/doubling on a path between their two ports in each block.
+
+
+Constructive repair of the 32-city B-preserving obstruction: use Hamilton cycles of the A quotient and inside each M+B cycle choose a path between the two A ports; delete one path edge, double every other path edge, keep the complementary path. All cities/ports connected and even. Column-generation over 144 quotient choices found 17 states. Independently checked positive integer weights summing to 1,000,000, every state connected Euler, maximum respective A/B/M loads 0.331916/0.995736/1.327643, strictly below 1/3,1,4/3. Certificate retained privately for packaging, not a universal law. For each fixed quotient Hamilton state Q, exact nonnegative cost is w(M+B)+w(Q)+sum_cycles min_{two paths P between ports}(w(P)-2 max_{e in P} w_e); optimize this turn-cost objective, or seek a stronger explicit sufficient law. Real weights a in [1/4,0.253198] also covered by same strict certificate. Main carrier remains open.
