@@ -4,20 +4,20 @@ Status: open
 
 ## Target
 
-Determine the additive large-q asymptotics of C_q(d) for the i.i.d. q-ary deletion channel at each fixed 0<d<1. The erasure rate (1-d) log q and the uniform-input lower rate (1-d) log q - h(d) differ by a constant. Compare Mercier–Tarokh–Labeau (2012), Rahmati–Duman (2015) and Tavakoli–Nguyen–Bose (arXiv:2607.19559). The reverse order of limits (d to one first) is treated by Mergen (Dec. 2026).
+Determine the additive large-q asymptotics of C_q(d) for the i.i.d. q-ary deletion channel at each fixed 0<d<1. Set s=1-d and H(d)=-d log d-s log s, in nats. Compare Mercier–Tarokh–Labeau (2012), Cheraghchi–Ribeiro (arXiv:1910.07199, eq. 19), Rahmati–Duman (arXiv:1301.6599) and Tavakoli–Nguyen–Bose (arXiv:2607.19559). The reverse order of limits (d to one first) is treated by Mergen (Dec. 2026).
 
 ## Central gap
 
-Control conditional entropy of deletion positions for arbitrary highly correlated inputs without losing a constant in the output entropy estimate.
+The fixed-d constant and sharp order are proved in #554. The remaining question is the exact coefficient of the correction above s log q-H(d). Write p,r for the probabilities the trace of x has given letter a at its first and second positions. The ambiguity L of the first flag in input ax is bounded by the mass-weighted entropy of dp,s. An induction bounds -p log p by -p log s-(d log d/s)r. Charging these two terms to equal pairs at distances 1,2 in the output gives a Gibbs converse uniform over input laws, with partition sum at most q+O_d(1) per symbol. Adjacent equal input letters give the lower order.
 
 ## Ruled out
 
-None yet.
+- Lean: corrections larger than O_d(1/q) or smaller than Ω_d(1/q) for any fixed d in (0,1), by the explicit two-sided bound in #554.
 
 ## Next
 
-Condition on prior deletion flags and the next output symbol. Charge the resulting ambiguity at each repeated letter to equal-symbol pairs at lags one and two in the trace, and use an order-two output prediction law. Aim first for an O(1/q) upper correction, then identify the leading coefficient.
+Test the prediction q(C_q(d)-s log q+H(d)) → s(exp(2d log 2/s)-1). For a single isolated duplicate at input distance k, swapping the two letters with the interior deleted earns 2sd^k log 2 in ambiguity. The corresponding adjacent equal output pair has probability s² d^(k-1). Need a uniform upper bound for nearby multiple coincidences and rare long skips, and a symmetric Markov source realizing the corresponding output tilt.
 
 ## Branch / PR
 
-None.
+[Ready PR #554](https://github.com/tomato414941/truth-mines/pull/554), branch large-alphabet-deletion. The infimum of normalized block information suprema is the definition of capacity in Lean.
