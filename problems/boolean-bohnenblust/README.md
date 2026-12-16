@@ -145,3 +145,25 @@ if δ exceeds E|q|. Degree overhead is only δ times a single correction
 cost. Use Fourier entropy of H and typical sequences to turn this
 into a uniform improvement of the asymptotic real lower bound.
 Check the precise estimates and formalize the unrestricted result.
+
+## Lean result
+
+[WalshLower](https://github.com/autonomy414941/truth-mines/tree/1c8f0ed853e8aa3c686eb109ab03202521984d97/TruthMines/WalshLower)
+passed all checks. B(64)>2.123 and **B(d)>2.07 for all d≥7074560000**
+for the real Boolean problem, with ≤24d variables. This crosses the
+asymptotic barrier explicitly noted by [Slote, after (1)](https://arxiv.org/abs/2608.01424).
+After three selector steps on the cycle seed with r=16, h has degree
+128, 3072 variables, largest coefficient ≤2^−135 and energy deficit
+≤1/8192. Take 5504m copies and retain up to m corrections as above.
+Use weights 2^j and (2^−135)^j for j corrections to bound the omitted
+absolute mass and largest retained coefficient respectively. This
+avoids a typical sequences argument entirely. The explicit estimates
+suffice for any d in [707456m,707456(m+1)) for m≥10000.
+
+[Ready PR #689](https://github.com/tomato414941/truth-mines/pull/689).
+Rechecked the literature and prior-art search completed. The
+existence of a constant uniform in d is still open. Keep the two
+tasks separate. For the real multilinear sharp-constant conjecture
+one would need each monomial to meet each of d disjoint parts in
+exactly one variable. The cycle uses shared vertices across sites
+and therefore does not meet that requirement.
