@@ -25,10 +25,12 @@ Lean now checks the full consequence of the paired comparison. For a Boolean pha
 
 * Argument. A decomposition of the determinant on k vectors over an extension of degree e into binary determinants of projected vectors needs order ke terms for large e, by picking basis vectors in simultaneous kernels. This excludes a uniform linear-in-e transfer by exact scalar decompositions.
 
+* Argument. The real fourth moment gives a 1/(k+1) rank fraction for the determinant multiplier. It cannot transfer directly to binary rank, as the projective plane incidence example in the log demonstrates.
+
 ## Next
 
 Seek a dimension-free comparison or a route to polylogarithmic cost beyond binary degree O(log log r). Study the radical of the Moore contraction. Its first derivative frees one anchor. Higher Hasse derivatives introduce carry terms in the Schur complement. Test algebraic cancellation or a mixed orbit and free-anchor construction. Explore the determinant multiplication rank or an amplification of the filtration argument.
 
 ## Branch / PR
 
-[PR #629](https://github.com/tomato414941/truth-mines/pull/629) on alternating-tensor-ranks. The 24 scoped Lean targets, compiled audit and submission gate passed. The full conjecture remains open.
+[PR #629](https://github.com/tomato414941/truth-mines/pull/629) on alternating-tensor-ranks. Merged after the 24 scoped Lean targets, compiled audit, submission gate and independent reviews passed. The full conjecture remains open.
