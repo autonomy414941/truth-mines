@@ -1,0 +1,36 @@
+# Left continuity on fraction graphs
+
+Status: open
+
+## Target
+
+[De Boer, Buys and Zuiddam, Problem 7.1](https://arxiv.org/abs/2404.16763)
+asks whether the asymptotic spectrum distance to E(p/q) tends to zero
+along rational parameters increasing to p/q. Target the first
+noninteger case p/q=5/2. In particular determine whether Shannon
+capacity is left continuous there, a special case of the question
+in [Polak, Chapter 9](https://ir.cwi.nl/pub/30367/30367.pdf).
+
+## Central gap
+
+Right continuity and continuity at irrational and integer parameters
+are known. The unrestricted comparison would send n letters from
+E(p/q) into n+o(n) letters on the circle with strict separation >q/p.
+For Shannon capacity at the pentagon it suffices to find 5^(n−o(n))
+words with 2n circle coordinates and some strict separation >2/5 for
+each pair. Equality is easy via pairs (x,2x) modulo 5 on the grid.
+
+## Ruled out
+
+- **Argument.** The [Oli Research window method](https://github.com/skishore23/Oli-Research/blob/HEAD/conjectures/graph-spectrum-accumulation/LEFT-CONTINUITY.md)
+  gives at most 4^n words retained by a partial comparison into n
+  circle coordinates if every coordinate stays in the corresponding
+  input bin of width 1/5. Its obstruction concerns full comparisons.
+  For capacity the paired grid code is much sparser.
+
+## Next
+Try coupled perturbations of the paired grid code, algebraic orbit
+constructions and product comparisons that can mix input labels.
+
+## Branch / PR
+No submission.
