@@ -67,3 +67,5 @@ An [ergodic stationary variant](Ergodic.md) achieves the same characterization w
 For the opposite endpoint, [binary one-dependent laws](OneDependent.md) always admit efficient relative density estimates on their own samples, even without stationarity.
 
 [A conditional nonstationary two-dependent counterpart](TwoDependent.md) gives density hardness under one-way permutations, contrasting with the unconditional binary one-dependent evaluator.
+
+[A nearly exponentially mixing variant](NearExponentialMixing.md) gives conditional hardness under one-way permutations for seven symbols at inverse-polynomial accuracy.
