@@ -1,6 +1,6 @@
 # An upper bound for the multiscale affine singleton statistic
 
-Sebastian Ben Daniel, [ECCC TR26-201, Appendix A.2, (A.8)–(A.9)](https://eccc.weizmann.ac.il/report/2026/201/), asks whether the maximum of the sum of singleton-intersection probabilities over uniform affine flats of dimensions 0 through d tends to the Bernoulli-phase constant 1.4427093011… when d grows and d=o(N), where N is the ambient dimension. The paper gives an upper bound of 2. We give a limsup upper bound of 2891/2500 = 1.4455. The precise constant remains open. This is not a result about circuit-reading isolation or general circuit lower bounds.
+Sebastian Ben Daniel, [ECCC TR26-201, Appendix A.2, (A.8)–(A.9)](https://eccc.weizmann.ac.il/report/2026/201/), asks whether the maximum of the sum of singleton-intersection probabilities over uniform affine flats of dimensions 0 through d tends to the Bernoulli-phase constant 1.4427093011… when d grows and d=o(N), where N is the ambient dimension. The paper gives an upper bound of 2. We give a limsup upper bound of 2891/2000 = 1.4455. The precise constant remains open. This is not a result about circuit-reading isolation or general circuit lower bounds.
 
 ## From the published statistic to a weighted score
 
@@ -44,7 +44,7 @@ For general $q$, once the nested process first reaches one point, that point sur
 
 The series identity used here follows by comparing coefficients in (1−z)F(z)=F(z/q) for F(z)=Σ_(j≥0) z^j/Q_j and iterating at z=q^(−1−rank). The nested independent-equation process, once it reaches one point, remains at one for an expected two steps including the first. Consequently σ(S)≤2H(S), where H(S) is the probability of ever reaching one point. Free lifts preserve σ(S) exactly by the preceding graph-lift argument.
 
-## Sharper two-moment bound \(C_2\le 2891/2500\)
+## Sharper two-moment bound \(C_2\le 2891/2000\)
 
 Let \(H(S)\) be the probability of reaching one point under independent random
 binary affine constraints, stopping at zero or one. As in Section 4 of the
