@@ -34,15 +34,24 @@ smooth fillings.
   This resolves the threshold asked for in
   [Cossarini §14.1](https://arxiv.org/abs/2009.02415).
 
+- **Computation (integer inequalities, no Lean).** In the same
+  bipartite hull, a 27-square single-copy filling at length 16
+  is impossible even though the rational LP gives about 26.64286.
+  See the working log for the dual certificates conditioned on the
+  presence of one boundary square. This isolated finite step is not
+  a submission.
+
 ## Next
-Examine the geometry of the multiplicity-two saving, and test
-single-copy fillings beyond the linear relaxation. At length 16
-the numerical rational bound is below 27, so integer rounding
-alone no longer certifies the conjectured 28.
+Find a scalable version of the conditional dual method or exploit the
+topology of integral fillings. In the 14-cycle example the doubled
+boundary lifts to one 28-step disk boundary, not two disconnected
+14-step boundaries. Look for an uncrossing argument controlling the
+extra freedoms on a surface with handles. No proof for arbitrary
+lengths at multiplicity one is known here.
 
 ## Branch / PR
 Draft [#483](https://github.com/tomato414941/truth-mines/pull/483)
 on `circle-filling-area`. Its conditional reductions are not a solution.
 
-[PR #564](https://github.com/tomato414941/truth-mines/pull/564)
+[Merged PR #564](https://github.com/tomato414941/truth-mines/pull/564)
 on `discrete-circle-threshold` resolves the first rational saving.
