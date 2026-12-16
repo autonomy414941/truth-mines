@@ -62,12 +62,19 @@ private theorem colors {A C : Type} [Fintype A] [Nonempty A] [Fintype C] [Nonemp
   linarith only [ha',hd',mul_le_mul_of_nonneg_left hc (Nat.cast_nonneg (α := ℝ) K),
     mul_le_mul_of_nonneg_right hn log_two.le,log_two]
 
-theorem resolve {A : Type} [Fintype A] [Nonempty A]
+/-- Exchange a function of each message with a list indexed by the
+receiver's whole message. The length is uniform in both maps. -/
+def ResolveLabels (A : Type) (D t : ℕ) :=
+  ∀ (label : A → A) (s : A → Finset A), (∀ a, (s a).card ≤ D) →
+    ∃ f g : A → A → A, Talk t f g ∧
+      ∀ a b, label b ∈ s a → label a ∈ s b → f a b = label b ∧ g a b = label a
+
+theorem resolve_labels {A : Type} [Fintype A] [Nonempty A]
     (hK : 0 < K) (hw : Width K t l)
     (hA : Fintype.card A ≤ 2^(2*(K*t))) (hd : 0 < D) (hD : D ≤ 2^(2*(K*t)+1))
     (hr : 0 < r) (hr' : r ≤ log 2) (hl : 0 < l) (ha : 0 < a)
     (hc : r*l ≤ log a) (hx : Exact (Fin a) l) :
-    ∃ u : ℕ, r*u ≤ log D + 11*t*log 2 ∧ Resolve A D u := by
+    ∃ u : ℕ, r*u ≤ log D + 11*t*log 2 ∧ ResolveLabels A D u := by
   let : NeZero a := ⟨ha.ne'⟩
   have ht := hw.pos
   let : NeZero (2*(K*t)) := ⟨by positivity⟩
@@ -91,10 +98,21 @@ theorem resolve {A : Type} [Fintype A] [Nonempty A]
     push_cast
     linarith only [h₂,mul_le_mul hr' hh (by positivity) log_two.le,
       mul_le_mul_of_nonneg_right hr' (Nat.cast_nonneg (α := ℝ) t)]
-  intro s hs
+  intro label s hs
   obtain ⟨e⟩ := Function.Embedding.nonempty_of_card_le (α := A) (β := Word Bool (2*(K*t)))
     (by simpa [Word] using hA)
-  exact by_bins e e.injective s hs (colors hK ht hA hd hD h₁) (hx.repeat b) hw.request hw.answer
+  exact by_labels e e.injective label s hs (colors hK ht hA hd hD h₁) (hx.repeat b) hw.request hw.answer
+
+theorem resolve {A : Type} [Fintype A] [Nonempty A]
+    (hK : 0 < K) (hw : Width K t l)
+    (hA : Fintype.card A ≤ 2^(2*(K*t))) (hd : 0 < D) (hD : D ≤ 2^(2*(K*t)+1))
+    (hr : 0 < r) (hr' : r ≤ log 2) (hl : 0 < l) (ha : 0 < a)
+    (hc : r*l ≤ log a) (hx : Exact (Fin a) l) :
+    ∃ u : ℕ, r*u ≤ log D + 11*t*log 2 ∧ Resolve A D u := by
+  obtain ⟨u,hu,h⟩ := resolve_labels hK hw hA hd hD hr hr' hl ha hc hx
+  refine ⟨u,hu,fun s hs ↦ ?_⟩
+  obtain ⟨f,g,ht,he⟩ := h id s hs
+  exact ⟨f,g,ht,fun a b hh ↦ he a b hh.1 hh.2⟩
 
 
 end TruthMines.BMC.Payload

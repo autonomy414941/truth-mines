@@ -23,7 +23,7 @@ open Feedback
 
 variable {A : Type} {n m t : ℕ}
 
-private theorem announce (E : A → A → Prop) (Z : SetOf n) (p : A → SetOf n)
+theorem announce (E : A → A → Prop) (Z : SetOf n) (p : A → SetOf n)
     (hs : ∀ a, p a ⊆ Z)
     (h : ∀ U, On (fun a b ↦ E a b ∧ p a ∪ p b = U) t) :
     On E (Z.card+t) := by
