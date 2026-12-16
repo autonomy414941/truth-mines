@@ -263,3 +263,15 @@ exp(-O(M)) when Q is a sufficiently large constant times M^3.
 Together these bounds give exp(-Theta(M)) success in that regime.
 They concern independent uniform sampling, not structured or adaptive
 sampling and not a size lower bound for individual compressions.
+
+The sharper constant is now also kernel-checked. In `PairSharp.lean`,
+`sharp_graph_reencoding_bound` states
+M(M-1)+2 <= 2*2^t+6P, or equivalently 2^t >= 1+binom(M,2)-3P
+with integer arithmetic, for M distinct points from the graph encoding
+and P designated vertices. Its proof charges only repeated sums, covers
+those pairs by the six pairs of each designated plane, and excludes zero
+from the palette. The theorem does not assume linearity, and requires
+only injectivity and that zero output quartets were already zero in the
+source. This checks the sharp bound, not the exact enumeration of all
+double fibers. Lean 4.35.0 passed without warnings and with standard
+axioms only.
