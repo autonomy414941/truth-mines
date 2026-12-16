@@ -34,3 +34,9 @@ The converse has been submitted. Look for an achieving protocol or a stronger co
 ## Branch / PR
 
 [PR #549](https://github.com/tomato414941/truth-mines/pull/549), blackwell-input-history-converse, Ready for independent review.
+
+## Directional boundary
+
+The [December attempts on the problem page](https://www.gokhanmergen.com/agentic-information-theory/problems/binary-multiplier-two-way-channel.html) ask how much feedback helps near a one-way corner. At reverse rate 1−d the HW ceiling is h₂(d)/2+d^(3/2)/ln 2+o(d^(3/2)), while independent signaling gains only order d² log(1/d) over h₂(d)/2. Investigating the sharp order and coefficient via the same hidden input histories.
+
+After an opening with left silence probability t≈d and fair right bits, in the zero outputs the right ones B form a subset of the left silences A. Group with exactly two A in a triple by disclosing a permutation using private labels. Arrange A to include a fixed pole ordinarily, to miss it with probability α≈√d/2. When |B|=1 the right sends one iff B misses the pole and the left sends one iff A contains the pole. Reverse entropy is 1−α bits, forward entropy is (1+α)h₂(2α/(1+α))/2. This suggests an order d^(3/2) gain. For a sharp coefficient try larger groups with a polynomial disclosure that lets the left learn the right subset with a small probability hidden from the right. Need an operational asymmetric accounting argument and sharp estimates.
