@@ -222,3 +222,44 @@ words must belong to the code, and can overlap. Thus neither the usual
 distance guarantee nor the disjoint-group construction supplies a general
 quadratic compression. The equivalence above isolates a possible structured
 coding route; it does not improve the graph-to-table size bounds.
+
+### Exponentially small success of independent random restarts
+
+The second moment bound above can be strengthened enough to rule out a
+polynomial number of independent uniform restarts at cubic size. For the
+N = binom(D,4) all-unit quartet events, use the graph joining different
+quartets that share a unit. This is a dependency graph in the strong
+sense: two families with no edges between them depend on disjoint
+collections of independent basis images. Its degree L is at most
+4 binom(D-1,3). Adjacent events still have intersection probability
+1/Q^2 by linear independence of their two distinct nonzero input sums.
+Thus the parameters of
+[Janson's Suen inequality, Theorem 6(10)](https://www2.math.uu.se/~svantejs/papers/sj126.pdf#page=4)
+are mean N/Q, unordered intersection sum NL/(2Q^2), and maximum
+neighbor probability sum L/Q. Substitution gives
+
+```text
+Pr[success] <= exp(-min(N/(2Q), N/(6L)))
+            <= exp(-min(N/(2Q), D/96)).
+```
+
+The term with L=0 is interpreted as infinite. The last inequality uses
+N = D binom(D-1,3)/4. Since D >= 3M/5, at any Q = O(M^3) this probability
+is at most exp(-c M) for a positive constant c depending on the size
+constant in Q. In particular polynomially many independent uniform
+restarts still fail with probability tending to one.
+
+For a sufficiently large constant times M^3, the exponential scale is
+also attainable for the full preservation event under the same sampling
+model. Let R be the number of nonzero two-/four-point candidate supports.
+Each support has at most 12 coordinates; the frequency-three argument
+bounds the number of supports using any fixed coordinate by
+3[(M-1)+binom(M-1,3)]. Thus the bad-event dependency graph has degree
+at most L' = 36[(M-1)+binom(M-1,3)]. For Q >= 4 max(1,L'), the
+quantitative [Lovasz local lemma](https://users.renyi.hu/~p_erdos/1975-34.pdf)
+with x=2/Q applies: x(1-x)^L' >= 1/Q by Bernoulli's inequality.
+Its product bound is (1-2/Q)^R >= exp(-4R/Q). As R=O(M^4), this gives
+exp(-O(M)) when Q is a sufficiently large constant times M^3.
+Together these bounds give exp(-Theta(M)) success in that regime.
+They concern independent uniform sampling, not structured or adaptive
+sampling and not a size lower bound for individual compressions.
