@@ -101,8 +101,9 @@ Author audit of the late moving-cusp charts checked the normalized projection de
 
 
 
-## General 4+2 boundary regime
 
-Draft 526 now has a candidate uniform finite-fibre theorem near every fixed positive four-primary vector with sufficiently small total light mass and arbitrary positive light ratio. The last collinear scalar obstruction is closed by central-source polynomial coprimality and six isolated antipodal pole intervals; all four admissible restricted Hessians were proved nonscalar. Exact replays and static checks passed. Independent review of the complex projections and analytic gluing is pending. This does not cover arbitrary six masses away from the small-two-light boundary.
+## Boundary regimes for the six-body problem
+
+Draft 526 includes the unrestricted positive 4+2 primary boundary candidate with exact collinear checks. The 5+1 transfer uses Liu–Liu's stated physical-point complex isolation, not just five-body real finiteness. Together with the 3+3 uniform chart candidate, these exclude bad mass limits with three or more positive coordinates. Semialgebraic power separation gives a sufficient region m6 < c*m3^N in ordered normalized masses on those inputs. Independent audit is pending; next main open regimes are one or two positive limiting masses and the interior.
 
 Status: open
