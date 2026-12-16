@@ -1,17 +1,21 @@
-# Partition rank over imperfect fields
+# Partition and Schmidt rank over imperfect fields
 
-Status: open
+Status: solved
 
-## Target
+## Result and provenance
 
-Characterize the fields admitting a uniform comparison of partition rank with partition rank over the algebraic closure, for each fixed order d≥3. This is the field-by-field version of [Adiprasito–Kazhdan–Ziegler Conjecture 1.7](https://arxiv.org/pdf/2102.03659#page=3). [Chen and Ye](https://arxiv.org/pdf/2605.04859#page=13) prove stability over perfect infinite fields, with the [finite field case](https://arxiv.org/pdf/2611.30721v2#page=16) completing perfect fields. The earlier inseparable-slice-rank work concerned three factors and cubic-strength-stability concerned cubics. General partition terms can split into two blocks of size greater than one.
+Lean. [PR #662](https://github.com/tomato414941/truth-mines/pull/662) answers [Adiprasito–Kazhdan–Ziegler Conjecture 1.7](https://arxiv.org/pdf/2102.03659#page=2) and the [Chen–Ye formulation](https://arxiv.org/pdf/2605.04859#page=3) negatively in every order d ≥ 3 and every prime characteristic p. For each infinite field of that characteristic, linear comparison to rank over the algebraic closure, allowing a constant depending on K and d, holds iff K is generated over its p-th powers by a finite list. One counterexample field per prime suffices for all orders and proposed constants, namely rational functions in countably many variables. The Lean entry points in `TruthMines.PartitionStability` are `classification`, `counterexample`, `schmidt_classification` and `akz`. All 25 modules built and 78 compiled declarations passed the audit.
 
-## Plan
+Lean. Write n=d−1. For a generating list of length r the partition factor is 2^n n^(r+1). For fields without such a list, for any m the side N=p^(3m) construction has partition rank at least N over K and at most 3N(27/32)^m over the closure. The proofs use all cuts, with the factor away from a distinguished output indexed by a nonempty mask. They check Schmidt ≤ partition ≤ 2^d Schmidt for the associated multilinear polynomial, allowing arbitrary lower-degree polynomial products. Formal statements have equal-sized input coordinate sets and an independent output set. Extension to arbitrary rectangular arrays by zero padding is an argument in the README.
 
-Argument to test. Obtain a uniform comparison over each simple extension of an infinite field by interpolating a direct sum of copies of the input tensor in the extension multiplication and proving weak additivity through rational parametrizations. For a partition decomposition, orient the cuts away from one distinguished output. Solve the resulting scalar equations by pivoting sequentially in the last variable of each cut. Project the rational chart onto an inexpensive block and extract the full multilinear coefficient. Use a tower controlled by the number of generators over p-th powers. Conversely use the multiplication tensor of a purely inseparable field and choose nonzero inputs one at a time to kill any short decomposition. After scalar extension truncate by total degree. This plan has not yet been machine checked.
+## Methods
 
-## Progress
+Lean. For descent combine Lagrange weights up a bounded tower of simple extensions. Each partition cut gives an equation linear in its last slot. Expand in extension coordinates, solve all rows by polynomial elimination with at most one pivot per row and select a copy with few pivots. A translated tensor times the product of the scales lies in the ideal of pivot errors. Raise the multiplier to the p-th power and normalize its value. Mixed derivatives then give the desired partition terms with no factorial denominators.
 
-Lean checked the positive comparison for n+1 slots over an infinite field of positive characteristic p with r generators over the p-th powers. The factor is 2^n n^(r+1). The argument was improved by composing the interpolation weights across the whole tower before extracting a partition decomposition. A common denominator raised to the p-th power lets all mixed derivatives land on the translated tensor. The remaining task is the converse over every infinite-imperfection field, using a multiplication tensor.
+Lean. For failure pair products in a purely inseparable field with a linear functional. Fewer than N cuts allow nonzero inputs in every slot by the same ordered elimination. Their product in a field has an inverse, contradicting zero contraction. Over the closure the high-degree subspace in the shifted nilpotent algebra has zero triple products. Telescoping three factors suffices regardless of the order.
 
-Lean checked both directions for partition rank, including the fixed rational-function field witness for each prime. The next step is a formal bridge to the exact Schmidt definition in Adiprasito–Kazhdan–Ziegler Definition 1.1. It allows arbitrary lower-degree polynomial products. The partition version of the question is as stated by Chen–Ye Conjecture 1.3. Additional prior art is [Baily–Lampert Theorem 2.3](https://arxiv.org/pdf/2410.00248v3#page=4), which handles infinite fields of finite absolute transcendence degree.
+Computation. Convolution and inclusion-exclusion independently agreed on the digit count and verified its tail bound for m from 0 to 14 and p in {2,3,5,7,11,23,101}. The general bound is in Lean.
+
+## Closest prior results
+
+[Baily–Lampert Theorem 2.3](https://arxiv.org/pdf/2410.00248v3#page=4) is effective in finite absolute transcendence degree. [Chen–Ye Theorem 4.9](https://arxiv.org/pdf/2605.04859#page=12) and [Corollary 7.4](https://arxiv.org/pdf/2611.30721v2#page=16) cover perfect fields. [Bik et al. Theorem 1.14](https://arxiv.org/pdf/2502.10007v2#page=5) gives a polynomial bound in terms of border partition rank. Earlier repository results addressed three-legged slice rank and cubic strength. The new comparison includes imperfect fields of finite imperfection degree and infinite transcendence degree and resolves every higher order.
