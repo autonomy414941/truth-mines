@@ -1,0 +1,115 @@
+"""Standard-library rational certificate for the quartic entropy budget."""
+from fractions import Fraction as F
+from functools import lru_cache
+
+
+def ln_bounds(x):
+    """Enclose ln(x) for 1 <= x <= 2 by the positive atanh series."""
+    assert 1 <= x <= 2
+    u = (x - 1) / (x + 1)
+    terms = 17
+    lo = 2 * sum(u ** (2 * j + 1) / (2 * j + 1) for j in range(terms))
+    return lo, lo + 2 * u ** (2 * terms + 1) / ((2 * terms + 1) * (1 - u*u))
+
+
+@lru_cache(None)
+def log_bounds(x):
+    assert x > 0
+    if x < 1:
+        lo, hi = log_bounds(1/x)
+        return -hi, -lo
+    shift = 0
+    while x >= 2:
+        x /= 2
+        shift += 1
+    lo, hi = ln_bounds(x)
+    d_lo, d_hi = ln_bounds(F(2))
+    return shift + lo/d_hi, shift + hi/d_lo
+
+
+def up(x):
+    return log_bounds(x)[1]
+
+
+def down(x):
+    return log_bounds(x)[0]
+
+
+def entropy(*p):
+    assert sum(p) == 1
+    return sum(x * up(1/x) for x in p if x)
+
+
+def h(p):
+    return entropy(p, 1-p)
+
+
+def cross(p, q):
+    return sum(x * up(1/y) for x, y in zip(p, q) if x)
+
+
+p = F(1, 8)
+lam = F(103, 500)
+one = 1-lam
+target = F(471, 125)
+a_hi = h(p)
+a_lo = p*down(1/p)+(1-p)*down(1/(1-p))
+b = entropy(F(13,16), *[F(1,16)]*3)
+
+
+def c(k, u, v, counts):
+    return ((1-p)*up(1/u) + k*(F(1,4)-p/2)*up(1/v)
+            + p*sum(w*up(1/(1-u*v**j)) for j,w in enumerate(counts))/2**k)
+
+
+c1 = c(1, F(11,12), F(9,11), (1,1))
+c2 = c(2, F(379,400), F(337,400), (1,2,1))
+c3 = c(3, F(969,1000), F(108,125), (1,3,3,1))
+pts = {
+    "ordinary coordinates": h(F(3,16))/F(3,16),
+    "singleton t0": one*a_hi/p,
+    "singleton t1": (one*c1 + lam*F(1,4))/p,
+    "singleton t3": c3/p,
+    "isolated pair": (one*b+lam*F(1,2))/(2*p),
+    "pair t<=2 with medium neighbor": (
+        one*(b-a_lo+c1)+lam*entropy(F(5,8), *[F(1,8)]*3)/2)/(2*p),
+    "pair t3": (b-a_lo+c2)/(2*p),
+    "rank two component": entropy(F(25,32), *[F(1,32)]*7)/(3*p),
+    "rank three component": entropy(F(49,64), *[F(1,64)]*15)/(4*p),
+    "rank one >=4": (h(F(1,4))+1)/(4*p),
+}
+u = F(23,32)
+ref = (F(3,4)+(1-u)/16,) + ((1-u)/16,)*3 + (u/16,)*4
+active0 = (F(13,16),)+(F(1,16),)*3+(F(0),)*4
+active1 = (F(3,4),)+(F(0),)*3+(F(1,16),)*4
+pts["rank one three vertices"] = max(cross(active0,ref), cross(active1,ref))/(3*p)
+
+# Tangent majorant for the charged high-coordinate conditional entropy.
+t = F(1,4)
+z = (t-p/2)/(1-p)
+f_t_upper = p+(1-p)*h(z)
+f_t_lower = p+(1-p)*(z*down(1/z)+(1-z)*down(1/(1-z)))
+assert t*up((1-z)/z) <= f_t_lower
+pts["charged high coordinates"] = (1+lam)*f_t_upper/t
+
+# Joint singleton cross-entropy certificate. Alpha and beta are nonnegative
+# free dual levels bounded separately; gamma handles the first-moment budget.
+q2 = F(6759,100000)
+q = (F(1,2)+q2, F(3,8)-2*q2, q2)
+r = ((F(3,8)-q2)/3, 2*(F(3,8)-q2)/3, q2)
+w = (F(1,32), F(1,16), F(1,32))
+# To avoid selecting a noncertified slope, use the interval midpoint of c[1]-c[0].
+gamma_lo = one*(down(1+w[1]/q[1])-up(1+w[0]/q[0]))
+gamma_hi = one*(up(1+w[1]/q[1])-down(1+w[0]/q[0]))
+gamma = (gamma_lo+gamma_hi)/2
+assert gamma >= 0
+c0 = [one*up(1+x/y) for x,y in zip(w,q)]
+d0 = [v+lam*up(1+x/y) for v,x,y in zip(c0,w,r)]
+alpha = max(x-j*gamma for j,x in enumerate(d0))
+beta = max(x-j*gamma for j,x in enumerate(c0))
+fix = sum(x*(one*up(1+y/x)+lam*up(1+z/x)) for x,y,z in zip(w,q,r))
+pts["coupled singleton t2"] = (fix+F(3,8)*alpha+F(1,2)*beta+F(3,8)*gamma)/p
+for label, value in pts.items():
+    assert value < target, (label, float(value))
+    print(f"{label}: {float(value):.9f}")
+print("All rational interval upper endpoints are below 471/125.")
