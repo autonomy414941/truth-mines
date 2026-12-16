@@ -204,4 +204,4 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Draft #717 (41557876): fair odd interval. Conditional phase cone: top tilted moment threshold at alpha=3/2 is a de Bruijn Ch.6 rederivation. Paper extension to even deficits h-r=o(sqrt(h)) via normalized Krawtchouk recurrence; intermediate r unresolved. Subcritical branch obstructs conditional witness, not entropy; independent review pending.
+Draft #717 (41557876): fair odd interval. Paper extension: alpha=3/2 expected tilted moment signs uniformly for even r>=0.99h as even h grows, using a shifted saddle and real Krawtchouk zeros. Top degree overlaps de Bruijn Ch.6. Intermediate degrees, all finite h, and general entropy open. Independent review pending.
