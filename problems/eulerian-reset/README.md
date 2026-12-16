@@ -32,6 +32,8 @@ Independent computation by reverse subset breadth-first search and forward repla
 
 Seek an upper bound improving Kari’s n²−3n+3, including in the unrestricted Eulerian class. The obstruction is tight single-set extension time n−1 in Szykuła and Vorel’s examples. Test whether high delays can repeat across many distinct sizes using growth and dimensional constraints on preimage indicator vectors.
 
+Candidate general upper bound. Let L=n−m. All subsets whose preimages do not grow in L letters have indicator in a common subspace of dimension at most m, since Eulerian averaging forces exact equality on short words and the short-word kernels drop strictly until stable. Count at most 2^m such subsets. On each shortest extension, charge L letters plus one for each initial position that still has more than L left to go. These positions are distinct subsets even across extensions, since the current size grows strictly between them. Taking m near log₂ n would give an unbounded-factor improvement in the deficit below n².
+
 ## Branch / PR
 
-First turn. Odd orders merged in [#613](https://github.com/tomato414941/truth-mines/pull/613) on `binary-eulerian`. Even orders submitted in [#617](https://github.com/tomato414941/truth-mines/pull/617) on `even-eulerian`.
+First turn. Odd orders merged in [#613](https://github.com/tomato414941/truth-mines/pull/613) on `binary-eulerian`. Even orders submitted in [#617](https://github.com/tomato414941/truth-mines/pull/617) on `even-eulerian`. General upper bound in progress on `eulerian-delay`.
