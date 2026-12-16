@@ -1,6 +1,6 @@
 # Erasure MAC capacity
 
-Status: open
+Status: solved
 
 [D’yachkov, Polyanskii, Vorobyev and Shchukin §III.C](https://arxiv.org/pdf/1701.06085#page=5) conjecture that C(eras)(s,q)=C(eras)(s,2) for every s,q≥2. The capacity here is the maximum iid single-letter output entropy divided by s in equation (18). The channel reports the common symbol if all s inputs agree and an erasure otherwise. For an input law p the output has masses p_i^s and 1−∑p_i^s.
 
