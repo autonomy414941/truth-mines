@@ -58,3 +58,19 @@ conjecture admits a new construction. Follow that on its own card.
 ## Branch / PR
 
 None.
+
+
+## Second turn strategy (argument in progress)
+
+Consider an extension by dyadic coordinates. Each new coordinate y
+satisfies 2y = L, an integer combination of earlier coordinates and
+characters of the base group, modulo one. The two lifts double the
+group order. A nonzero kernel element has a first entry equal to
+one half. For nonzero base elements, avoiding the forbidden arc
+forces the small lift when L is near zero. Repeated forced divisions
+can evaluate real linear combinations of small signed residues.
+Try to organize these into checks with a common rank budget, or
+prove a structural obstruction from the alternatives of lifting.
+I will also test whether cyclic subgroups improve on simple doubling,
+using the covering formulation by multiplicative translates of
+initial odd residues.
