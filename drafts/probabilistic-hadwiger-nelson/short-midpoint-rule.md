@@ -49,3 +49,6 @@ Here \(p(1)\) is the unit-distance defect (the probability of agreement at unit 
 
 
 [The interval-to-midpoint transfer](interval-midpoint-transfer.md) gives a constructive recipe for finite witnesses at radii above one, including a bounded recipe at radius 33/25 from Exoo's finite graph.
+
+
+[The positive-measure ABA inequality](positive-measure-aba.md) spreads the midpoint tests over an interval of scales and an interval of ratios while controlling the unit-distance defect uniformly.
