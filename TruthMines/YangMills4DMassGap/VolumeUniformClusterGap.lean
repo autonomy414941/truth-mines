@@ -982,7 +982,7 @@ theorem zeroSliceSpatialPlaquette_correlator_zero_ge_volumeUniform
     have hμP_sq_nn : 0 ≤ μP ^ 2 := sq_nonneg μP
     nlinarith
 
-/-- **Volume-Uniform `S₃`-Symmetric `0++` Cubic Scalar Plaquette Zero-Time Variance Lower Bound**:
+/-- **Volume-Uniform `S₃`-Symmetric Spatial Plaquette Zero-Time Variance Lower Bound**:
 Conditioning on all links outside the single spatial link `e₁ = (shiftSite (update x 0 0) 1, 2)`
 (which lies on the boundary of `P_{12}` and is disjoint from both `P_{13}` and `P_{23}` whenever
 `∀ μ, 2 ≤ L μ`) proves

@@ -50,6 +50,19 @@ as `zeroSliceSpatialPlaquette` and `zeroSliceCubicScalarPlaquette`) on 4D period
    endpoint contraction with 4D `SU(N)` OS reflection log-convexity eliminates remainder loss
    completely, yielding exact fractional decay `C_O(2t) ≤ C_O(0) * exp(-((-ln q) / (2b)) * (2t))`
    for all `0 ≤ t ≤ (M / (2b)) * b`.
+5. **Direct Multiscale Slab Collapse, Elitzur Pure-Gauge Annihilation, and Two-Region Gauge-Invariant Slab Covariance Equivalence**
+   (`foldedTransfer_gaugeTransform`, `blockFoldedTransfer_eq_foldedTransfer_last`,
+   `pastGaugeProject`, `blockFoldedTransfer_pastGaugeProject_eq`,
+   `blockFoldedTransfer_sub_pastGaugeProject_eq_zero`,
+   `HasGaugeInvariantBlockTransferContraction`, `hasBlockTransferContraction_iff_gaugeInvariant`,
+   `HasGaugeInvariantSlabCovarianceDecay`,
+   `hasBlockTransferContraction_iff_gaugeInvariantSlabCovariance`):
+   Collapses the `ℓ`-fold iterated block operator `blockFoldedTransfer M k β ℓ h` identically to
+   the single direct slab conditional expectation `foldedTransfer M (k + ℓ - 1) β h`, proves exact
+   annihilation (`= 0`) of all pure-gauge fluctuations `h - pastGaugeProject M k h` for `2 ≤ ℓ` at
+   all couplings `β ∈ ℝ`, and establishes the exact equivalence between `HasBlockTransferContraction`
+   and two-region `L²` covariance decay of globally `SU(N)` gauge-invariant observables separated
+   by a buffer slab of thickness `ℓ - 1`.
 -/
 
 @[expose] public section
@@ -1481,5 +1494,883 @@ theorem sliceConnectedCorrelator_even_le_of_blockTransferContraction {N : ℕ}
     exact le_of_pow_le_pow_left₀ (by omega : K ≠ 0)
       (mul_nonneg (hf_nn 0 (by omega)) (le_of_lt (Real.exp_pos _)))
       hpow_comb
+
+/-! ## Section 6: Direct Multiscale Slab Reduction, Elitzur Pure-Gauge Annihilation, and Two-Region Gauge-Invariant Slab Covariance Equivalence -/
+
+/-- Folded site slab `x_0 ∈ [0, k] ∪ [2M - k, 2M - 1]` containing both endpoints of every link in
+`IsPastFoldedLink M k`. -/
+def IsPastFoldedSite (M k : ℕ) {L : Fin 4 → ℕ} (x : Site4D L) : Prop :=
+  (x 0).val ≤ k ∨ 2 * M - k ≤ (x 0).val
+
+instance instDecidablePredIsPastFoldedSite (M k : ℕ) {L : Fin 4 → ℕ} :
+    DecidablePred (IsPastFoldedSite M k (L := L)) := by
+  intro x; unfold IsPastFoldedSite; infer_instance
+
+abbrev PastSiteSub (M k : ℕ) (L : Fin 4 → ℕ) :=
+  { x : Site4D L // IsPastFoldedSite M k x }
+
+/-- Extension of a folded-past site gauge transformation `gP : PastSiteSub M k L → SUN N` by the
+identity `1 ∈ SU(N)` outside `IsPastFoldedSite M k`. -/
+def extendPastSiteGauge {N M k : ℕ} {L : Fin 4 → ℕ}
+    (gP : PastSiteSub M k L → SUN N) (x : Site4D L) : SUN N :=
+  if hx : IsPastFoldedSite M k x then gP ⟨x, hx⟩ else 1
+
+noncomputable def pastSiteHaar (M k N : ℕ) (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)] :
+    Measure (PastSiteSub M k L → SUN N) :=
+  Measure.pi fun _ => sunHaar N
+
+instance instIsProbabilityMeasurePastSiteHaar (M k N : ℕ) (L : Fin 4 → ℕ)
+    [∀ μ, NeZero (L μ)] :
+    IsProbabilityMeasure (pastSiteHaar M k N L) := by
+  unfold pastSiteHaar; infer_instance
+
+/-- **Folded-Past Haar Gauge-Orbit Projection (`pastGaugeProject M k`)**:
+Averages an observable `h : GaugeConfig N L → ℝ` over all local `SU(N)` gauge transformations
+supported on `IsPastFoldedSite M k`. -/
+noncomputable def pastGaugeProject {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (M k : ℕ) (h : GaugeConfig N L → ℝ) (U : GaugeConfig N L) : ℝ :=
+  ∫ gP : (PastSiteSub M k L → SUN N),
+    h (gaugeTransform (extendPastSiteGauge gP) U)
+    ∂(pastSiteHaar M k N L)
+
+private theorem zmod_val_shiftSite_zero {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] (y : Site4D L) :
+    ((shiftSite y 0) 0).val = if (y 0).val + 1 < L 0 then (y 0).val + 1 else 0 := by
+  simp only [shiftSite, Function.update_self]
+  have hlt : (y 0).val < L 0 := ZMod.val_lt (y 0)
+  have hcast : y 0 + 1 = (((y 0).val + 1 : ℕ) : ZMod (L 0)) := by
+    rw [Nat.cast_add, Nat.cast_one, ZMod.natCast_zmod_val]
+  rw [hcast]
+  split_ifs with h
+  · exact ZMod.val_natCast_of_lt h
+  · have heq : (y 0).val + 1 = L 0 := by omega
+    rw [heq, ZMod.natCast_self, ZMod.val_zero]
+
+private theorem endpoints_isPastFoldedSite_of_isPastFoldedLink {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    {M k : ℕ} (heven : L 0 = 2 * M) (hkM : k ≤ M) {e : Link4D L}
+    (he : IsPastFoldedLink M k e) :
+    IsPastFoldedSite M k e.1 ∧ IsPastFoldedSite M k (shiftSite e.1 e.2) := by
+  rcases e with ⟨y, μ⟩
+  dsimp only
+  have hlt : (y 0).val < 2 * M := by rw [← heven]; exact ZMod.val_lt (y 0)
+  unfold IsPastFoldedLink at he
+  dsimp only at he
+  by_cases hμ : μ = 0
+  · subst hμ
+    simp only [↓reduceIte] at he
+    refine ⟨?_, ?_⟩
+    · unfold IsPastFoldedSite; omega
+    · unfold IsPastFoldedSite
+      rw [zmod_val_shiftSite_zero]
+      split_ifs with h <;> omega
+  · simp only [hμ, ↓reduceIte] at he
+    refine ⟨he, ?_⟩
+    unfold IsPastFoldedSite
+    simpa [shiftSite, Function.update_of_ne (Ne.symm hμ)] using he
+
+private theorem endpoints_not_isPastFoldedSite_of_not_isPastFoldedLink_succ
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    {M k : ℕ} (heven : L 0 = 2 * M) (hk1M : k + 1 ≤ M) {e : Link4D L}
+    (he : ¬IsPastFoldedLink M (k + 1) e) :
+    ¬IsPastFoldedSite M k e.1 ∧ ¬IsPastFoldedSite M k (shiftSite e.1 e.2) := by
+  rcases e with ⟨y, μ⟩
+  dsimp only
+  have hlt : (y 0).val < 2 * M := by rw [← heven]; exact ZMod.val_lt (y 0)
+  unfold IsPastFoldedLink at he
+  dsimp only at he
+  by_cases hμ : μ = 0
+  · subst hμ
+    simp only [↓reduceIte] at he
+    refine ⟨?_, ?_⟩
+    · unfold IsPastFoldedSite; omega
+    · unfold IsPastFoldedSite
+      rw [zmod_val_shiftSite_zero]
+      have hlt2 : (y 0).val + 1 < L 0 := by omega
+      simp only [hlt2, ↓reduceIte]
+      omega
+  · simp only [hμ, ↓reduceIte] at he
+    refine ⟨?_, ?_⟩
+    · unfold IsPastFoldedSite; omega
+    · unfold IsPastFoldedSite
+      simp only [shiftSite, Function.update_of_ne (Ne.symm hμ)]
+      omega
+
+private theorem continuous_pastGaugeTransform_uncurry (M k N : ℕ) (L : Fin 4 → ℕ) :
+    Continuous (fun q : GaugeConfig N L × (PastSiteSub M k L → SUN N) =>
+      gaugeTransform (extendPastSiteGauge q.2) q.1) := by
+  refine continuous_pi fun ⟨y, μ⟩ => ?_
+  dsimp only [gaugeTransform]
+  have hc1 : Continuous (fun q : GaugeConfig N L × (PastSiteSub M k L → SUN N) =>
+      extendPastSiteGauge q.2 y) := by
+    unfold extendPastSiteGauge
+    by_cases hy : IsPastFoldedSite M k y
+    · simp only [hy, ↓reduceDIte]
+      exact (continuous_apply (⟨y, hy⟩ : PastSiteSub M k L)).comp continuous_snd
+    · simp only [hy, ↓reduceDIte]; exact continuous_const
+  have hc2 : Continuous (fun q : GaugeConfig N L × (PastSiteSub M k L → SUN N) =>
+      q.1 (y, μ)) :=
+    (continuous_apply (y, μ)).comp continuous_fst
+  have hc3 : Continuous (fun q : GaugeConfig N L × (PastSiteSub M k L → SUN N) =>
+      (extendPastSiteGauge q.2 (shiftSite y μ))⁻¹) := by
+    refine Continuous.inv ?_
+    unfold extendPastSiteGauge
+    by_cases hs : IsPastFoldedSite M k (shiftSite y μ)
+    · simp only [hs, ↓reduceDIte]
+      exact (continuous_apply (⟨shiftSite y μ, hs⟩ : PastSiteSub M k L)).comp continuous_snd
+    · simp only [hs, ↓reduceDIte]; exact continuous_const
+  exact (hc1.mul hc2).mul hc3
+
+private theorem continuous_pastGaugeTransform_right {N : ℕ} {L : Fin 4 → ℕ}
+    (M k : ℕ) (U : GaugeConfig N L) :
+    Continuous (fun gP : PastSiteSub M k L → SUN N =>
+      gaugeTransform (extendPastSiteGauge gP) U) := by
+  refine continuous_pi fun ⟨y, μ⟩ => ?_
+  dsimp only [gaugeTransform]
+  have hc1 : Continuous (fun gP : PastSiteSub M k L → SUN N => extendPastSiteGauge gP y) := by
+    unfold extendPastSiteGauge
+    by_cases hy : IsPastFoldedSite M k y
+    · simp only [hy, ↓reduceDIte]; exact continuous_apply (⟨y, hy⟩ : PastSiteSub M k L)
+    · simp only [hy, ↓reduceDIte]; exact continuous_const
+  have hc3 : Continuous (fun gP : PastSiteSub M k L → SUN N =>
+      (extendPastSiteGauge gP (shiftSite y μ))⁻¹) := by
+    refine Continuous.inv ?_
+    unfold extendPastSiteGauge
+    by_cases hs : IsPastFoldedSite M k (shiftSite y μ)
+    · simp only [hs, ↓reduceDIte]
+      exact continuous_apply (⟨shiftSite y μ, hs⟩ : PastSiteSub M k L)
+    · simp only [hs, ↓reduceDIte]; exact continuous_const
+  exact (hc1.mul continuous_const).mul hc3
+
+theorem continuous_pastGaugeProject {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (M k : ℕ) {h : GaugeConfig N L → ℝ} (hh : Continuous h) :
+    Continuous (pastGaugeProject M k h) := by
+  have hc := continuous_parametric_integral_of_continuous
+    (μ := pastSiteHaar M k N L)
+    (f := fun (U : GaugeConfig N L) (gP : PastSiteSub M k L → SUN N) =>
+      h (gaugeTransform (extendPastSiteGauge gP) U))
+    (hh.comp (continuous_pastGaugeTransform_uncurry M k N L))
+    (s := Set.univ) isCompact_univ
+  unfold pastGaugeProject
+  simpa only [Measure.restrict_univ] using hc
+
+theorem pastGaugeProject_congr_past {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (M k : ℕ) {h : GaugeConfig N L → ℝ}
+    (hsupp : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsPastFoldedLink M k e → U₁ e = U₂ e) → h U₁ = h U₂)
+    {U₁ U₂ : GaugeConfig N L}
+    (heq : ∀ e : Link4D L, IsPastFoldedLink M k e → U₁ e = U₂ e) :
+    pastGaugeProject M k h U₁ = pastGaugeProject M k h U₂ := by
+  unfold pastGaugeProject
+  congr 1; funext gP
+  refine hsupp _ _ fun e he => ?_
+  dsimp only [gaugeTransform]
+  rw [heq e he]
+
+/-- **Global 4D `SU(N)` Gauge Invariance of `pastGaugeProject M k h`**:
+For any observable `h` supported on `IsPastFoldedLink M k` (`k ≤ M`, `L 0 = 2 * M`), averaging over
+`PastSiteSub M k L → SUN N` produces an observable invariant under **all** 4D torus gauge
+transformations `g : Site4D L → SUN N`. -/
+theorem pastGaugeProject_gaugeTransform {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    {M k : ℕ} (heven : L 0 = 2 * M) (hkM : k ≤ M)
+    {h : GaugeConfig N L → ℝ}
+    (hsupp : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsPastFoldedLink M k e → U₁ e = U₂ e) → h U₁ = h U₂)
+    (g : Site4D L → SUN N) (U : GaugeConfig N L) :
+    pastGaugeProject M k h (gaugeTransform g U) = pastGaugeProject M k h U := by
+  let μG : Measure (PastSiteSub M k L → SUN N) := Measure.pi fun _ => sunHaar N
+  let Rg : (PastSiteSub M k L → SUN N) ≃ᵐ (PastSiteSub M k L → SUN N) :=
+    { toEquiv :=
+        { toFun := fun gP x => gP x * g x.1
+          invFun := fun gP x => gP x * (g x.1)⁻¹
+          left_inv := fun gP => by funext x; simp [mul_assoc]
+          right_inv := fun gP => by funext x; simp [mul_assoc] }
+      measurable_toFun :=
+        Measurable.of_eval fun x => (measurable_pi_apply x).mul measurable_const
+      measurable_invFun :=
+        Measurable.of_eval fun x => (measurable_pi_apply x).mul measurable_const }
+  have hmp : MeasurePreserving Rg μG μG := by
+    refine measurePreserving_pi
+      (μ := fun _ : PastSiteSub M k L => sunHaar N)
+      (ν := fun _ : PastSiteSub M k L => sunHaar N)
+      (f := fun (x : PastSiteSub M k L) (w : SUN N) => w * g x.1) fun x => ?_
+    exact measurePreserving_mul_right (sunHaar N) (g x.1)
+  have hpt : ∀ gP : PastSiteSub M k L → SUN N,
+      h (gaugeTransform (extendPastSiteGauge gP) (gaugeTransform g U)) =
+        h (gaugeTransform (extendPastSiteGauge (Rg gP)) U) := by
+    intro gP
+    refine hsupp _ _ fun e he => ?_
+    rcases endpoints_isPastFoldedSite_of_isPastFoldedLink heven hkM he with ⟨hy, hs⟩
+    rcases e with ⟨y, μ⟩
+    dsimp only [gaugeTransform, extendPastSiteGauge, Rg, MeasurableEquiv.coe_mk, Equiv.coe_fn_mk]
+    simp only [hy, hs, ↓reduceDIte]
+    group
+  unfold pastGaugeProject pastSiteHaar
+  change (∫ gP, h (gaugeTransform (extendPastSiteGauge gP) (gaugeTransform g U)) ∂μG) =
+    ∫ gP, h (gaugeTransform (extendPastSiteGauge gP) U) ∂μG
+  simp_rw [hpt]
+  exact hmp.integral_comp' (fun gP => h (gaugeTransform (extendPastSiteGauge gP) U))
+
+theorem wilsonExpectation_pastGaugeProject {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (M k : ℕ) (β : ℝ) {h : GaugeConfig N L → ℝ} (hh : Continuous h) :
+    wilsonExpectation N L β (pastGaugeProject M k h) = wilsonExpectation N L β h := by
+  unfold wilsonExpectation
+  congr 1
+  let F : GaugeConfig N L × (PastSiteSub M k L → SUN N) → ℝ := fun q =>
+    h (gaugeTransform (extendPastSiteGauge q.2) q.1) * boltzmannWeight β q.1
+  have hF_cont : Continuous F :=
+    (hh.comp (continuous_pastGaugeTransform_uncurry M k N L)).mul
+      ((continuous_boltzmannWeight β).comp continuous_fst)
+  have hF_int : Integrable F ((configHaar N L).prod (pastSiteHaar M k N L)) :=
+    hF_cont.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+  have hlhs :
+      (∫ U : GaugeConfig N L, pastGaugeProject M k h U * boltzmannWeight β U ∂(configHaar N L)) =
+        ∫ U : GaugeConfig N L, (∫ gP, F (U, gP) ∂(pastSiteHaar M k N L)) ∂(configHaar N L) := by
+    refine integral_congr_ae (Filter.Eventually.of_forall fun U => ?_)
+    dsimp only [pastGaugeProject, F]
+    rw [mul_comm _ (boltzmannWeight β U), ← integral_const_mul]
+    exact integral_congr_ae (Filter.Eventually.of_forall fun _ => mul_comm _ _)
+  rw [hlhs, integral_integral_swap hF_int]
+  have hconst : ∀ gP : PastSiteSub M k L → SUN N,
+      (∫ U : GaugeConfig N L, F (U, gP) ∂(configHaar N L)) =
+        ∫ U : GaugeConfig N L, h U * boltzmannWeight β U ∂(configHaar N L) := by
+    intro gP
+    have hfun : (fun U : GaugeConfig N L => F (U, gP)) =
+        fun U => (fun W => h W * boltzmannWeight β W) (gaugeTransform (extendPastSiteGauge gP) U) := by
+      funext U; simp [F, boltzmannWeight, wilsonAction_gaugeTransform]
+    rw [hfun]
+    exact integral_gaugeTransform_eq_self (extendPastSiteGauge gP)
+      (fun W => h W * boltzmannWeight β W)
+  simp_rw [hconst, integral_const]
+  have h1 : (pastSiteHaar M k N L).real Set.univ = 1 := by simp [Measure.real]
+  rw [h1, one_smul]
+
+theorem wilsonExpectation_pastGaugeProject_sq_le {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (M k : ℕ) (β : ℝ) {h : GaugeConfig N L → ℝ} (hh : Continuous h) :
+    wilsonExpectation N L β (fun U => (pastGaugeProject M k h U) ^ 2) ≤
+      wilsonExpectation N L β (fun U => (h U) ^ 2) := by
+  have hpt : ∀ U : GaugeConfig N L,
+      (pastGaugeProject M k h U) ^ 2 ≤ pastGaugeProject M k (fun W => (h W) ^ 2) U := by
+    intro U
+    let f : (PastSiteSub M k L → SUN N) → ℝ := fun gP =>
+      h (gaugeTransform (extendPastSiteGauge gP) U)
+    have hf_cont : Continuous f := hh.comp (continuous_pastGaugeTransform_right M k U)
+    have hf_int : Integrable f (pastSiteHaar M k N L) :=
+      hf_cont.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+    have hf2_int : Integrable (fun gP => (f gP) ^ 2) (pastSiteHaar M k N L) :=
+      (hf_cont.pow 2).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+    set c : ℝ := ∫ gP, f gP ∂(pastSiteHaar M k N L)
+    have hnn : 0 ≤ ∫ gP, (f gP - c) ^ 2 ∂(pastSiteHaar M k N L) :=
+      integral_nonneg fun _ => sq_nonneg _
+    have hexp : (fun gP => (f gP - c) ^ 2) =
+        fun gP => ((f gP) ^ 2 + (-2 * c) * f gP) + c ^ 2 := by
+      funext gP; ring
+    have heval : (∫ gP, (f gP - c) ^ 2 ∂(pastSiteHaar M k N L)) =
+        (∫ gP, (f gP) ^ 2 ∂(pastSiteHaar M k N L)) - c ^ 2 := by
+      rw [hexp,
+        integral_add
+          (f := fun gP => (f gP) ^ 2 + (-2 * c) * f gP)
+          (g := fun _ => c ^ 2)
+          (hf2_int.add (hf_int.const_mul (-2 * c))) (integrable_const (c ^ 2)),
+        integral_add
+          (f := fun gP => (f gP) ^ 2)
+          (g := fun gP => (-2 * c) * f gP)
+          hf2_int (hf_int.const_mul (-2 * c)),
+        integral_const_mul, integral_const]
+      have h1 : (pastSiteHaar M k N L).real Set.univ = 1 := by simp [Measure.real]
+      rw [h1, smul_eq_mul, one_mul]
+      change (∫ gP, (f gP) ^ 2 ∂(pastSiteHaar M k N L)) + (-2 * c) * c + c ^ 2 = _
+      ring
+    rw [heval] at hnn
+    unfold pastGaugeProject
+    change c ^ 2 ≤ ∫ gP, (f gP) ^ 2 ∂(pastSiteHaar M k N L)
+    linarith
+  have hmono :
+      wilsonExpectation N L β (fun U => (pastGaugeProject M k h U) ^ 2) ≤
+        wilsonExpectation N L β (pastGaugeProject M k (fun W => (h W) ^ 2)) := by
+    have hZ_pos : 0 < partitionFunction N L β := partitionFunction_pos N L β
+    unfold wilsonExpectation
+    refine div_le_div_of_nonneg_right ?_ (le_of_lt hZ_pos)
+    refine integral_mono
+      ((((continuous_pastGaugeProject M k hh).pow 2).mul
+        (continuous_boltzmannWeight β)).integrable_of_hasCompactSupport
+        (HasCompactSupport.of_compactSpace _))
+      (((continuous_pastGaugeProject M k (hh.pow 2)).mul
+        (continuous_boltzmannWeight β)).integrable_of_hasCompactSupport
+        (HasCompactSupport.of_compactSpace _))
+      fun U => mul_le_mul_of_nonneg_right (hpt U) (le_of_lt (boltzmannWeight_pos β U))
+  exact le_trans hmono (le_of_eq (wilsonExpectation_pastGaugeProject M k β (hh.pow 2)))
+
+private theorem foldedTransfer_congr_comp {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (M k : ℕ) (β : ℝ) (h : GaugeConfig N L → ℝ) {U₁ U₂ : GaugeConfig N L}
+    (heq : ∀ e : Link4D L, ¬IsPastFoldedLink M k e → U₁ e = U₂ e) :
+    foldedTransfer M k β h U₁ = foldedTransfer M k β h U₂ := by
+  have hext : extractCompCfg (M := M) (k := k) U₁ = extractCompCfg (M := M) (k := k) U₂ := by
+    funext ec; exact heq ec.1 ec.2
+  unfold foldedTransfer
+  rw [hext]
+
+private theorem eq_zero_of_wilsonExpectation_sq_eq_zero {N : ℕ}
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] (β : ℝ)
+    {ψ : GaugeConfig N L → ℝ} (hψ : Continuous ψ)
+    (hzero : wilsonExpectation N L β (fun U => (ψ U) ^ 2) = 0) :
+    ∀ U : GaugeConfig N L, ψ U = 0 := by
+  intro U₀
+  by_contra hne
+  have hZ_ne : partitionFunction N L β ≠ 0 := ne_of_gt (partitionFunction_pos N L β)
+  unfold wilsonExpectation at hzero
+  have hint0 : (∫ U : GaugeConfig N L, (ψ U) ^ 2 * boltzmannWeight β U ∂(configHaar N L)) = 0 :=
+    (div_eq_zero_iff.mp hzero).resolve_right hZ_ne
+  let g : GaugeConfig N L → ℝ := fun U => (ψ U) ^ 2 * boltzmannWeight β U
+  have hg_cont : Continuous g := (hψ.pow 2).mul (continuous_boltzmannWeight β)
+  have hg_nn : 0 ≤ g := fun U => mul_nonneg (sq_nonneg _) (le_of_lt (boltzmannWeight_pos β U))
+  have hg_ne : g U₀ ≠ 0 :=
+    ne_of_gt (mul_pos (sq_pos_of_ne_zero hne) (boltzmannWeight_pos β U₀))
+  have hpos : 0 < ∫ U : GaugeConfig N L, g U ∂(configHaar N L) :=
+    hg_cont.integral_pos_of_hasCompactSupport_nonneg_nonzero
+      (HasCompactSupport.of_compactSpace _) hg_nn hg_ne
+  linarith
+
+private theorem continuous_gaugeTransform_fixed {N : ℕ} {L : Fin 4 → ℕ}
+    (g : Site4D L → SUN N) :
+    Continuous (gaugeTransform g : GaugeConfig N L → GaugeConfig N L) :=
+  continuous_pi fun ⟨y, μ⟩ =>
+    (continuous_const.mul (continuous_apply (y, μ))).mul continuous_const
+
+private theorem gaugeTransform_inv_cancel {N : ℕ} {L : Fin 4 → ℕ}
+    (g : Site4D L → SUN N) (U : GaugeConfig N L) :
+    gaugeTransform (fun x => (g x)⁻¹) (gaugeTransform g U) = U := by
+  funext ⟨y, μ⟩
+  dsimp only [gaugeTransform]
+  group
+
+/-- **Global 4D `SU(N)` Gauge-Invariance Preservation by `foldedTransfer`**:
+Whenever `h` is continuous, supported on `IsPastFoldedLink M k` (`k < M`, `L 0 = 2 * M`), and
+invariant under all 4D torus gauge transformations, `foldedTransfer M k β h` is likewise invariant
+under all 4D torus gauge transformations at every coupling `β ∈ ℝ`. -/
+theorem foldedTransfer_gaugeTransform {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    {M k : ℕ} (heven : L 0 = 2 * M) (hk : k < M) (β : ℝ)
+    {h : GaugeConfig N L → ℝ} (hh : Continuous h)
+    (hsupp : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsPastFoldedLink M k e → U₁ e = U₂ e) → h U₁ = h U₂)
+    (hgauge : ∀ (g : Site4D L → SUN N) (U : GaugeConfig N L), h (gaugeTransform g U) = h U)
+    (g : Site4D L → SUN N) (U : GaugeConfig N L) :
+    foldedTransfer M k β h (gaugeTransform g U) = foldedTransfer M k β h U := by
+  let Th := foldedTransfer M k β h
+  have hTh_cont : Continuous Th := continuous_foldedTransfer M k β hh
+  let Thg : GaugeConfig N L → ℝ := fun W => Th (gaugeTransform g W)
+  have hThg_cont : Continuous Thg := hTh_cont.comp (continuous_gaugeTransform_fixed g)
+  let ψ : GaugeConfig N L → ℝ := fun W => Thg W - Th W
+  have hψ_cont : Continuous ψ := hThg_cont.sub hTh_cont
+  have hψ_comp : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, ¬IsPastFoldedLink M k e → U₁ e = U₂ e) → ψ U₁ = ψ U₂ := by
+    intro U₁ U₂ heq
+    have heqg : ∀ e : Link4D L, ¬IsPastFoldedLink M k e →
+        gaugeTransform g U₁ e = gaugeTransform g U₂ e := by
+      intro ⟨y, μ⟩ he
+      dsimp only [gaugeTransform]
+      rw [heq (y, μ) he]
+    dsimp only [ψ, Thg, Th]
+    rw [foldedTransfer_congr_comp M k β h heqg, foldedTransfer_congr_comp M k β h heq]
+  let ginv : Site4D L → SUN N := fun x => (g x)⁻¹
+  let ψinv : GaugeConfig N L → ℝ := fun W => ψ (gaugeTransform ginv W)
+  have hψinv_cont : Continuous ψinv := hψ_cont.comp (continuous_gaugeTransform_fixed ginv)
+  have hψinv_comp : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, ¬IsPastFoldedLink M k e → U₁ e = U₂ e) → ψinv U₁ = ψinv U₂ := by
+    intro U₁ U₂ heq
+    refine hψ_comp _ _ fun ⟨y, μ⟩ he => ?_
+    dsimp only [gaugeTransform]
+    rw [heq (y, μ) he]
+  have h1 :
+      wilsonExpectation N L β (fun W => Thg W * ψ W) =
+        wilsonExpectation N L β (fun W => h W * ψ W) := by
+    have hrew1 : (fun W : GaugeConfig N L => Thg W * ψ W) =
+        fun W => (fun V => Th V * ψinv V) (gaugeTransform g W) := by
+      funext W; dsimp only [Thg, ψinv]; rw [gaugeTransform_inv_cancel g W]
+    have hrew2 : (fun W : GaugeConfig N L => (fun V => h V * ψinv V) (gaugeTransform g W)) =
+        fun W => h W * ψ W := by
+      funext W; dsimp only [ψinv]; rw [hgauge g W, gaugeTransform_inv_cancel g W]
+    rw [hrew1, wilsonExpectation_of_gaugeInvariant β g (fun V => Th V * ψinv V),
+      wilsonExpectation_foldedTransfer_mul heven hk β hh hψinv_cont hsupp hψinv_comp,
+      ← wilsonExpectation_of_gaugeInvariant β g (fun V => h V * ψinv V), hrew2]
+  have h2 :
+      wilsonExpectation N L β (fun W => Th W * ψ W) =
+        wilsonExpectation N L β (fun W => h W * ψ W) :=
+    wilsonExpectation_foldedTransfer_mul heven hk β hh hψ_cont hsupp hψ_comp
+  have hsq0 : wilsonExpectation N L β (fun W => (ψ W) ^ 2) = 0 := by
+    have hsplit : (fun W : GaugeConfig N L => (ψ W) ^ 2) =
+        fun W => Thg W * ψ W + (-1 : ℝ) * (Th W * ψ W) := by
+      funext W; dsimp only [ψ]; ring
+    rw [hsplit,
+      wilsonExpectation_add β
+        (f := fun W => Thg W * ψ W)
+        (g := fun W => (-1 : ℝ) * (Th W * ψ W))
+        (hThg_cont.mul hψ_cont) (continuous_const.mul (hTh_cont.mul hψ_cont)),
+      wilsonExpectation_const_mul, h1, h2]
+    ring
+  have h0 := eq_zero_of_wilsonExpectation_sq_eq_zero β hψ_cont hsq0 U
+  dsimp only [ψ, Thg, Th] at h0
+  linarith
+
+/-- **Direct Multiscale Slab Collapse of `blockFoldedTransfer` (`blockFoldedTransfer_eq_foldedTransfer_last`)**:
+For every block thickness `1 ≤ ℓ` (`k + ℓ ≤ M`, `L 0 = 2 * M`) and every continuous observable `h`
+supported on `IsPastFoldedLink M k`, the `ℓ`-fold iterated conditional transfer
+`blockFoldedTransfer M k β ℓ h` collapses **identically** to the single direct slab conditional
+expectation `foldedTransfer M (k + ℓ - 1) β h` across the interior buffer slab of thickness `ℓ - 1`. -/
+theorem blockFoldedTransfer_eq_foldedTransfer_last {N : ℕ}
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M k ℓ : ℕ}
+    (heven : L 0 = 2 * M) (hℓ : 1 ≤ ℓ) (hkM : k + ℓ ≤ M) (β : ℝ)
+    {h : GaugeConfig N L → ℝ} (hh : Continuous h)
+    (hsupp : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsPastFoldedLink M k e → U₁ e = U₂ e) → h U₁ = h U₂) :
+    blockFoldedTransfer M k β ℓ h = foldedTransfer M (k + ℓ - 1) β h := by
+  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le' hℓ
+  rw [show k + (d + 1) - 1 = k + d by omega]
+  induction d with
+  | zero =>
+    simp [blockFoldedTransfer]
+  | succ r ih =>
+    have hkr_lt : k + r < M := by omega
+    have hkr1_lt : k + (r + 1) < M := by omega
+    have hprev : blockFoldedTransfer M k β (r + 1) h = foldedTransfer M (k + r) β h :=
+      ih (by omega) (by omega)
+    change foldedTransfer M (k + (r + 1)) β (blockFoldedTransfer M k β (r + 1) h) =
+      foldedTransfer M (k + (r + 1)) β h
+    rw [hprev]
+    let Tr := foldedTransfer M (k + r) β h
+    have hTr_cont : Continuous Tr := continuous_foldedTransfer M (k + r) β hh
+    have hTr_supp : ∀ U₁ U₂ : GaugeConfig N L,
+        (∀ e : Link4D L, IsPastFoldedLink M (k + (r + 1)) e → U₁ e = U₂ e) →
+          Tr U₁ = Tr U₂ := by
+      intro U₁ U₂ heq
+      rw [show k + (r + 1) = (k + r) + 1 by omega] at heq
+      exact foldedTransfer_congr_succ heven hkr_lt β h heq
+    have hh_supp_r : ∀ U₁ U₂ : GaugeConfig N L,
+        (∀ e : Link4D L, IsPastFoldedLink M (k + r) e → U₁ e = U₂ e) → h U₁ = h U₂ :=
+      fun U₁ U₂ heq => hsupp U₁ U₂ fun e he0 =>
+        heq e (IsPastFoldedLink.mono (by omega : k ≤ k + r) he0)
+    have hh_supp_r1 : ∀ U₁ U₂ : GaugeConfig N L,
+        (∀ e : Link4D L, IsPastFoldedLink M (k + (r + 1)) e → U₁ e = U₂ e) → h U₁ = h U₂ :=
+      fun U₁ U₂ heq => hsupp U₁ U₂ fun e he0 =>
+        heq e (IsPastFoldedLink.mono (by omega : k ≤ k + (r + 1)) he0)
+    let A := foldedTransfer M (k + (r + 1)) β Tr
+    let B := foldedTransfer M (k + (r + 1)) β h
+    have hA_cont : Continuous A := continuous_foldedTransfer M (k + (r + 1)) β hTr_cont
+    have hB_cont : Continuous B := continuous_foldedTransfer M (k + (r + 1)) β hh
+    let ψ : GaugeConfig N L → ℝ := fun U => A U - B U
+    have hψ_cont : Continuous ψ := hA_cont.sub hB_cont
+    have hψ_comp1 : ∀ U₁ U₂ : GaugeConfig N L,
+        (∀ e : Link4D L, ¬IsPastFoldedLink M (k + (r + 1)) e → U₁ e = U₂ e) →
+          ψ U₁ = ψ U₂ := by
+      intro U₁ U₂ heq
+      dsimp only [ψ, A, B]
+      rw [foldedTransfer_congr_comp M (k + (r + 1)) β Tr heq,
+        foldedTransfer_congr_comp M (k + (r + 1)) β h heq]
+    have hψ_comp0 : ∀ U₁ U₂ : GaugeConfig N L,
+        (∀ e : Link4D L, ¬IsPastFoldedLink M (k + r) e → U₁ e = U₂ e) → ψ U₁ = ψ U₂ :=
+      fun U₁ U₂ heq => hψ_comp1 U₁ U₂ fun e he1 =>
+        heq e fun he0 => he1 (IsPastFoldedLink.mono (by omega : k + r ≤ k + (r + 1)) he0)
+    have hA_mul :
+        wilsonExpectation N L β (fun U => A U * ψ U) =
+          wilsonExpectation N L β (fun U => h U * ψ U) := by
+      rw [wilsonExpectation_foldedTransfer_mul heven hkr1_lt β hTr_cont hψ_cont hTr_supp hψ_comp1,
+        wilsonExpectation_foldedTransfer_mul heven hkr_lt β hh hψ_cont hh_supp_r hψ_comp0]
+    have hB_mul :
+        wilsonExpectation N L β (fun U => B U * ψ U) =
+          wilsonExpectation N L β (fun U => h U * ψ U) :=
+      wilsonExpectation_foldedTransfer_mul heven hkr1_lt β hh hψ_cont hh_supp_r1 hψ_comp1
+    have hsq0 : wilsonExpectation N L β (fun U => (ψ U) ^ 2) = 0 := by
+      have hsplit : (fun U : GaugeConfig N L => (ψ U) ^ 2) =
+          fun U => A U * ψ U + (-1 : ℝ) * (B U * ψ U) := by
+        funext U; dsimp only [ψ]; ring
+      rw [hsplit,
+        wilsonExpectation_add β
+          (f := fun U => A U * ψ U)
+          (g := fun U => (-1 : ℝ) * (B U * ψ U))
+          (hA_cont.mul hψ_cont) (continuous_const.mul (hB_cont.mul hψ_cont)),
+        wilsonExpectation_const_mul, hA_mul, hB_mul]
+      ring
+    funext U
+    have h0 := eq_zero_of_wilsonExpectation_sq_eq_zero β hψ_cont hsq0 U
+    dsimp only [ψ, A, B] at h0
+    linarith
+
+private theorem blockFoldedTransfer_add {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (M k : ℕ) (β : ℝ) (a b : ℕ) (h : GaugeConfig N L → ℝ) :
+    blockFoldedTransfer M k β (a + b) h =
+      blockFoldedTransfer M (k + a) β b (blockFoldedTransfer M k β a h) := by
+  induction b with
+  | zero => rfl
+  | succ j ih =>
+    change foldedTransfer M (k + (a + j)) β (blockFoldedTransfer M k β (a + j) h) =
+      foldedTransfer M ((k + a) + j) β
+        (blockFoldedTransfer M (k + a) β j (blockFoldedTransfer M k β a h))
+    rw [ih, Nat.add_assoc]
+
+/-- **Exact Two-Step Invariance of `blockFoldedTransfer` Under Folded-Past Gauge Projection**:
+For every block thickness `2 ≤ ℓ` (`k + ℓ ≤ M`, `L 0 = 2 * M`), coupling `β ∈ ℝ` (arbitrary weak
+or strong coupling!), and continuous observable `h` supported on `IsPastFoldedLink M k`,
+`blockFoldedTransfer M k β ℓ (pastGaugeProject M k h) = blockFoldedTransfer M k β ℓ h`. -/
+theorem blockFoldedTransfer_pastGaugeProject_eq {N : ℕ}
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M k ℓ : ℕ}
+    (heven : L 0 = 2 * M) (hℓ : 2 ≤ ℓ) (hkM : k + ℓ ≤ M) (β : ℝ)
+    {h : GaugeConfig N L → ℝ} (hh : Continuous h)
+    (hsupp : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsPastFoldedLink M k e → U₁ e = U₂ e) → h U₁ = h U₂) :
+    blockFoldedTransfer M k β ℓ (pastGaugeProject M k h) =
+      blockFoldedTransfer M k β ℓ h := by
+  have hk_lt : k < M := by omega
+  have hk1_lt : k + 1 < M := by omega
+  have h2_eq :
+      blockFoldedTransfer M k β 2 (pastGaugeProject M k h) =
+        blockFoldedTransfer M k β 2 h := by
+    let hP := pastGaugeProject M k h
+    have hhP_cont : Continuous hP := continuous_pastGaugeProject M k hh
+    have hhP_supp : ∀ U₁ U₂ : GaugeConfig N L,
+        (∀ e : Link4D L, IsPastFoldedLink M k e → U₁ e = U₂ e) → hP U₁ = hP U₂ :=
+      fun _ _ heq => pastGaugeProject_congr_past M k hsupp heq
+    let T2P := blockFoldedTransfer M k β 2 hP
+    let T2 := blockFoldedTransfer M k β 2 h
+    have hT2P_cont : Continuous T2P :=
+      continuous_foldedTransfer M (k + 1) β (continuous_foldedTransfer M k β hhP_cont)
+    have hT2_cont : Continuous T2 :=
+      continuous_foldedTransfer M (k + 1) β (continuous_foldedTransfer M k β hh)
+    let ψ : GaugeConfig N L → ℝ := fun U => T2P U - T2 U
+    have hψ_cont : Continuous ψ := hT2P_cont.sub hT2_cont
+    have hψ_comp1 : ∀ U₁ U₂ : GaugeConfig N L,
+        (∀ e : Link4D L, ¬IsPastFoldedLink M (k + 1) e → U₁ e = U₂ e) → ψ U₁ = ψ U₂ := by
+      intro U₁ U₂ heq
+      dsimp only [ψ, T2P, T2, blockFoldedTransfer]
+      rw [foldedTransfer_congr_comp M (k + 1) β _ heq,
+        foldedTransfer_congr_comp M (k + 1) β _ heq]
+    have hψ_comp0 : ∀ U₁ U₂ : GaugeConfig N L,
+        (∀ e : Link4D L, ¬IsPastFoldedLink M k e → U₁ e = U₂ e) → ψ U₁ = ψ U₂ :=
+      fun U₁ U₂ heq => hψ_comp1 U₁ U₂ fun e he1 =>
+        heq e fun he0 => he1 (IsPastFoldedLink.mono (Nat.le_succ k) he0)
+    have hT2P_mul :
+        wilsonExpectation N L β (fun U => T2P U * ψ U) =
+          wilsonExpectation N L β (fun U => hP U * ψ U) := by
+      change wilsonExpectation N L β
+          (fun U => foldedTransfer M (k + 1) β (foldedTransfer M k β hP) U * ψ U) = _
+      rw [wilsonExpectation_foldedTransfer_mul heven hk1_lt β
+          (continuous_foldedTransfer M k β hhP_cont) hψ_cont
+          (fun _ _ heq => foldedTransfer_congr_succ heven hk_lt β hP heq) hψ_comp1,
+        wilsonExpectation_foldedTransfer_mul heven hk_lt β hhP_cont hψ_cont hhP_supp hψ_comp0]
+    have hT2_mul :
+        wilsonExpectation N L β (fun U => T2 U * ψ U) =
+          wilsonExpectation N L β (fun U => h U * ψ U) := by
+      change wilsonExpectation N L β
+          (fun U => foldedTransfer M (k + 1) β (foldedTransfer M k β h) U * ψ U) = _
+      rw [wilsonExpectation_foldedTransfer_mul heven hk1_lt β
+          (continuous_foldedTransfer M k β hh) hψ_cont
+          (fun _ _ heq => foldedTransfer_congr_succ heven hk_lt β h heq) hψ_comp1,
+        wilsonExpectation_foldedTransfer_mul heven hk_lt β hh hψ_cont hsupp hψ_comp0]
+    have hψ_gauge : ∀ (gP : PastSiteSub M k L → SUN N) (U : GaugeConfig N L),
+        ψ (gaugeTransform (extendPastSiteGauge gP) U) = ψ U := by
+      intro gP U
+      refine hψ_comp1 _ _ fun e he => ?_
+      rcases endpoints_not_isPastFoldedSite_of_not_isPastFoldedLink_succ
+        heven (by omega : k + 1 ≤ M) he with ⟨hy, hs⟩
+      rcases e with ⟨y, μ⟩
+      dsimp only [gaugeTransform, extendPastSiteGauge]
+      simp [hy, hs]
+    have hhP_ψ_eq :
+        wilsonExpectation N L β (fun U => hP U * ψ U) =
+          wilsonExpectation N L β (fun U => h U * ψ U) := by
+      have habsorb :
+          (fun U : GaugeConfig N L => hP U * ψ U) =
+            pastGaugeProject M k (fun W => h W * ψ W) := by
+        funext U
+        dsimp only [hP, pastGaugeProject]
+        rw [mul_comm _ (ψ U), ← integral_const_mul]
+        refine integral_congr_ae (Filter.Eventually.of_forall fun gP => ?_)
+        dsimp only
+        rw [hψ_gauge gP U, mul_comm]
+      rw [habsorb]
+      exact wilsonExpectation_pastGaugeProject M k β (hh.mul hψ_cont)
+    have hsq_zero : wilsonExpectation N L β (fun U => (ψ U) ^ 2) = 0 := by
+      have hsplit : (fun U : GaugeConfig N L => (ψ U) ^ 2) =
+          fun U => T2P U * ψ U + (-1 : ℝ) * (T2 U * ψ U) := by
+        funext U; dsimp only [ψ]; ring
+      rw [hsplit,
+        wilsonExpectation_add β
+          (f := fun U => T2P U * ψ U)
+          (g := fun U => (-1 : ℝ) * (T2 U * ψ U))
+          (hT2P_cont.mul hψ_cont) (continuous_const.mul (hT2_cont.mul hψ_cont)),
+        wilsonExpectation_const_mul, hT2P_mul, hT2_mul, hhP_ψ_eq]
+      ring
+    funext U
+    have h0 := eq_zero_of_wilsonExpectation_sq_eq_zero β hψ_cont hsq_zero U
+    dsimp only [ψ] at h0
+    linarith
+  have hℓ_split : ℓ = 2 + (ℓ - 2) := by omega
+  rw [hℓ_split, blockFoldedTransfer_add, blockFoldedTransfer_add, h2_eq]
+
+/-- **Elitzur Pure-Gauge Zero-Mode Annihilation by `blockFoldedTransfer` (`ℓ ≥ 2`, All `β ∈ ℝ`)**:
+For every block thickness `2 ≤ ℓ` (`k + ℓ ≤ M`, `L 0 = 2 * M`) and **every** inverse coupling
+`β ∈ ℝ` (including arbitrarily large weak coupling `β → ∞` and arbitrary spatial volume), the
+pure-gauge fluctuation component `h - pastGaugeProject M k h` is **identically annihilated**
+(`= 0`, exact contraction eigenvalue `q_gauge = 0`) by `blockFoldedTransfer M k β ℓ`. -/
+theorem blockFoldedTransfer_sub_pastGaugeProject_eq_zero {N : ℕ}
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M k ℓ : ℕ}
+    (heven : L 0 = 2 * M) (hℓ : 2 ≤ ℓ) (hkM : k + ℓ ≤ M) (β : ℝ)
+    {h : GaugeConfig N L → ℝ} (hh : Continuous h)
+    (hsupp : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsPastFoldedLink M k e → U₁ e = U₂ e) → h U₁ = h U₂)
+    (U : GaugeConfig N L) :
+    blockFoldedTransfer M k β ℓ (fun W => h W - pastGaugeProject M k h W) U = 0 := by
+  let hP := pastGaugeProject M k h
+  have hhP_cont : Continuous hP := continuous_pastGaugeProject M k hh
+  have hhP_supp : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsPastFoldedLink M k e → U₁ e = U₂ e) → hP U₁ = hP U₂ :=
+    fun _ _ heq => pastGaugeProject_congr_past M k hsupp heq
+  have hidem : pastGaugeProject M k (fun W => h W - hP W) = fun _ => 0 := by
+    funext W
+    have hP_inv : ∀ gP : PastSiteSub M k L → SUN N,
+        hP (gaugeTransform (extendPastSiteGauge gP) W) = hP W :=
+      fun gP => pastGaugeProject_gaugeTransform heven (by omega : k ≤ M) hsupp
+        (extendPastSiteGauge gP) W
+    unfold pastGaugeProject
+    have hpt : (fun gP : PastSiteSub M k L → SUN N =>
+        h (gaugeTransform (extendPastSiteGauge gP) W) -
+          hP (gaugeTransform (extendPastSiteGauge gP) W)) =
+        fun gP => h (gaugeTransform (extendPastSiteGauge gP) W) - hP W := by
+      funext gP; rw [hP_inv gP]
+    rw [hpt]
+    have hf_cont : Continuous (fun gP : PastSiteSub M k L → SUN N =>
+        h (gaugeTransform (extendPastSiteGauge gP) W)) :=
+      hh.comp (continuous_pastGaugeTransform_right M k W)
+    change (∫ gP, (h (gaugeTransform (extendPastSiteGauge gP) W) - hP W) ∂(pastSiteHaar M k N L)) = 0
+    rw [integral_sub
+        (hf_cont.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
+        (integrable_const (hP W)),
+      integral_const]
+    have h1 : (pastSiteHaar M k N L).real Set.univ = 1 := by simp [Measure.real]
+    rw [h1, smul_eq_mul, one_mul]
+    dsimp only [hP, pastGaugeProject, pastSiteHaar]
+    ring
+  have hdiff_supp : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsPastFoldedLink M k e → U₁ e = U₂ e) →
+        (h U₁ - hP U₁) = (h U₂ - hP U₂) := by
+    intro U₁ U₂ heq; rw [hsupp U₁ U₂ heq, hhP_supp U₁ U₂ heq]
+  change blockFoldedTransfer M k β ℓ (fun W => h W - hP W) U = 0
+  rw [← blockFoldedTransfer_pastGaugeProject_eq (h := fun W => h W - hP W)
+      heven hℓ hkM β (hh.sub hhP_cont) hdiff_supp,
+    hidem]
+  have hzero_blk : ∀ (j m : ℕ),
+      blockFoldedTransfer (N := N) (L := L) M m β j (fun _ => (0 : ℝ)) = fun _ => 0 := by
+    intro j
+    induction j with
+    | zero => intro _; rfl
+    | succ r ih =>
+      intro m
+      change foldedTransfer M (m + r) β (blockFoldedTransfer M m β r (fun _ => 0)) = fun _ => 0
+      rw [ih m]
+      funext V
+      unfold foldedTransfer
+      simp
+  exact congrFun (hzero_blk ℓ k) U
+
+/-- **Gauge-Invariant Thickness-`ℓ` Block Conditional-Transfer `L²`-Variance Contraction**:
+Restricts `HasBlockTransferContraction` solely to globally `SU(N)` gauge-invariant continuous
+mean-zero observables `h` (`∀ g U, h (gaugeTransform g U) = h U`), excluding pure-gauge flat-valley
+degrees of freedom. -/
+def HasGaugeInvariantBlockTransferContraction (N : ℕ) (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)]
+    (M ℓ : ℕ) (β q : ℝ) : Prop :=
+  ∀ (s : ℕ), (s + 1) * ℓ ≤ M →
+    ∀ (h : GaugeConfig N L → ℝ), Continuous h →
+      (∀ (g : Site4D L → SUN N) (U : GaugeConfig N L), h (gaugeTransform g U) = h U) →
+      (∀ U₁ U₂ : GaugeConfig N L,
+        (∀ e : Link4D L, IsPastFoldedLink M (s * ℓ) e → U₁ e = U₂ e) → h U₁ = h U₂) →
+      wilsonExpectation N L β h = 0 →
+      wilsonExpectation N L β (fun U => (blockFoldedTransfer M (s * ℓ) β ℓ h U) ^ 2) ≤
+        q ^ 2 * wilsonExpectation N L β (fun U => (h U) ^ 2)
+
+/-- Concrete finite-torus 4D `SU(N)` satisfiability witness for
+`HasGaugeInvariantBlockTransferContraction` at every block thickness `ℓ : ℕ` and `β ≥ 0`. -/
+theorem hasGaugeInvariantBlockTransferContraction_of_doeblin {N : ℕ} (hN : 1 ≤ N)
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M : ℕ} (heven : L 0 = 2 * M)
+    (ℓ : ℕ) {β : ℝ} (hβ : 0 ≤ β) :
+    HasGaugeInvariantBlockTransferContraction N L M ℓ β
+      (Real.sqrt (1 - Real.exp (-12 * β * ((L 1 * L 2 * L 3 : ℕ) : ℝ))) ^ ℓ) :=
+  fun s hs h hh _ hsupp hmean =>
+    hasBlockTransferContraction_of_doeblin hN heven ℓ hβ s hs h hh hsupp hmean
+
+/-- **Exact Elitzur Equivalence Between All-Observable and Gauge-Invariant Block-Transfer Contraction (`ℓ ≥ 2`)**:
+On any even-time 4D `SU(N)` periodic torus `L 0 = 2 * M`, for every block thickness `2 ≤ ℓ`,
+inverse coupling `β ∈ ℝ` (weak or strong!), and contraction factor `q : ℝ`,
+`HasBlockTransferContraction N L M ℓ β q` holds across **all** continuous observables `h` **if and
+only if** `HasGaugeInvariantBlockTransferContraction N L M ℓ β q` holds across globally `SU(N)`
+gauge-invariant observables. -/
+theorem hasBlockTransferContraction_iff_gaugeInvariant {N : ℕ}
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M ℓ : ℕ}
+    (heven : L 0 = 2 * M) (hℓ : 2 ≤ ℓ) (β q : ℝ) :
+    HasBlockTransferContraction N L M ℓ β q ↔
+      HasGaugeInvariantBlockTransferContraction N L M ℓ β q := by
+  constructor
+  · intro hblk s hs h hh _ hsupp hmean
+    exact hblk s hs h hh hsupp hmean
+  · intro hgi s hs h hh hsupp hmean
+    have hk_add : s * ℓ + ℓ ≤ M := by
+      have : s * ℓ + ℓ = (s + 1) * ℓ := by ring
+      omega
+    have hkM : s * ℓ ≤ M := by omega
+    let hP := pastGaugeProject M (s * ℓ) h
+    have hhP_cont : Continuous hP := continuous_pastGaugeProject M (s * ℓ) hh
+    have hhP_gauge : ∀ (g : Site4D L → SUN N) (U : GaugeConfig N L),
+        hP (gaugeTransform g U) = hP U :=
+      fun g U => pastGaugeProject_gaugeTransform heven hkM hsupp g U
+    have hhP_supp : ∀ U₁ U₂ : GaugeConfig N L,
+        (∀ e : Link4D L, IsPastFoldedLink M (s * ℓ) e → U₁ e = U₂ e) → hP U₁ = hP U₂ :=
+      fun _ _ heq => pastGaugeProject_congr_past M (s * ℓ) hsupp heq
+    have hhP_mean : wilsonExpectation N L β hP = 0 := by
+      rw [wilsonExpectation_pastGaugeProject M (s * ℓ) β hh, hmean]
+    have hblk_eq :
+        blockFoldedTransfer M (s * ℓ) β ℓ hP = blockFoldedTransfer M (s * ℓ) β ℓ h :=
+      blockFoldedTransfer_pastGaugeProject_eq heven hℓ hk_add β hh hsupp
+    calc
+      wilsonExpectation N L β (fun U => (blockFoldedTransfer M (s * ℓ) β ℓ h U) ^ 2)
+          = wilsonExpectation N L β (fun U => (blockFoldedTransfer M (s * ℓ) β ℓ hP U) ^ 2) := by
+            rw [hblk_eq]
+      _ ≤ q ^ 2 * wilsonExpectation N L β (fun U => (hP U) ^ 2) :=
+            hgi s hs hP hhP_cont hhP_gauge hhP_supp hhP_mean
+      _ ≤ q ^ 2 * wilsonExpectation N L β (fun U => (h U) ^ 2) :=
+            mul_le_mul_of_nonneg_left
+              (wilsonExpectation_pastGaugeProject_sq_le M (s * ℓ) β hh)
+              (sq_nonneg q)
+
+/-- **Two-Region Gauge-Invariant Buffer-Slab `L²` Covariance Decay Across Thickness `ℓ - 1`**:
+Across every folded block `[s * ℓ, s * ℓ + ℓ - 1]` (`(s + 1) * ℓ ≤ M`), every pair of continuous
+**globally `SU(N)` gauge-invariant** observables `(h, g)`—with `h` mean-zero on
+`IsPastFoldedLink M (s * ℓ)` and `g` supported on `¬IsPastFoldedLink M (s * ℓ + ℓ - 1)` across the
+interior buffer slab of thickness `ℓ - 1`—obeys
+`⟨h * g⟩_β² ≤ q² * ⟨h²⟩_β * ⟨g²⟩_β`. -/
+def HasGaugeInvariantSlabCovarianceDecay (N : ℕ) (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)]
+    (M ℓ : ℕ) (β q : ℝ) : Prop :=
+  ∀ (s : ℕ), (s + 1) * ℓ ≤ M →
+    ∀ (h g : GaugeConfig N L → ℝ), Continuous h → Continuous g →
+      (∀ (γ : Site4D L → SUN N) (U : GaugeConfig N L), h (gaugeTransform γ U) = h U) →
+      (∀ (γ : Site4D L → SUN N) (U : GaugeConfig N L), g (gaugeTransform γ U) = g U) →
+      (∀ U₁ U₂ : GaugeConfig N L,
+        (∀ e : Link4D L, IsPastFoldedLink M (s * ℓ) e → U₁ e = U₂ e) → h U₁ = h U₂) →
+      (∀ U₁ U₂ : GaugeConfig N L,
+        (∀ e : Link4D L, ¬IsPastFoldedLink M (s * ℓ + ℓ - 1) e → U₁ e = U₂ e) → g U₁ = g U₂) →
+      wilsonExpectation N L β h = 0 →
+      (wilsonExpectation N L β (fun U => h U * g U)) ^ 2 ≤
+        q ^ 2 * wilsonExpectation N L β (fun U => (h U) ^ 2) *
+          wilsonExpectation N L β (fun U => (g U) ^ 2)
+
+/-- **Exact Multiscale Equivalence Between All-Observable Block-Transfer Contraction and Two-Region
+Gauge-Invariant Slab Covariance Decay (`ℓ ≥ 2`)**:
+Combines `blockFoldedTransfer_eq_foldedTransfer_last`, `foldedTransfer_gaugeTransform`, and
+`hasBlockTransferContraction_iff_gaugeInvariant`: for `2 ≤ ℓ` on `L 0 = 2 * M`, single-slice
+iteration and pure-gauge flat directions are both eliminated simultaneously, reducing
+`HasBlockTransferContraction N L M ℓ β q` **if and only if** to two-region `L²` mixing of globally
+`SU(N)` gauge-invariant observables separated across a buffer slab of thickness `ℓ - 1`. -/
+theorem hasBlockTransferContraction_iff_gaugeInvariantSlabCovariance {N : ℕ}
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M ℓ : ℕ}
+    (heven : L 0 = 2 * M) (hℓ : 2 ≤ ℓ) (β q : ℝ) :
+    HasBlockTransferContraction N L M ℓ β q ↔
+      HasGaugeInvariantSlabCovarianceDecay N L M ℓ β q := by
+  rw [hasBlockTransferContraction_iff_gaugeInvariant heven hℓ β q]
+  constructor
+  · intro hgi s hs h g hh hg hhg hgg hsupp_h hsupp_g hmean
+    have hk_add : s * ℓ + ℓ ≤ M := by
+      have : s * ℓ + ℓ = (s + 1) * ℓ := by ring
+      omega
+    have hm_lt : s * ℓ + ℓ - 1 < M := by omega
+    have hh_supp_m : ∀ U₁ U₂ : GaugeConfig N L,
+        (∀ e : Link4D L, IsPastFoldedLink M (s * ℓ + ℓ - 1) e → U₁ e = U₂ e) → h U₁ = h U₂ :=
+      fun U₁ U₂ heq => hsupp_h U₁ U₂ fun e he0 =>
+        heq e (IsPastFoldedLink.mono (by omega : s * ℓ ≤ s * ℓ + ℓ - 1) he0)
+    have hcollapse := blockFoldedTransfer_eq_foldedTransfer_last
+      heven (by omega : 1 ≤ ℓ) hk_add β hh hsupp_h
+    have hcov :
+        wilsonExpectation N L β (fun U => h U * g U) =
+          wilsonExpectation N L β
+            (fun U => blockFoldedTransfer M (s * ℓ) β ℓ h U * g U) := by
+      rw [hcollapse]
+      exact (wilsonExpectation_foldedTransfer_mul heven hm_lt β hh hg hh_supp_m hsupp_g).symm
+    have hblk_cont : Continuous (blockFoldedTransfer M (s * ℓ) β ℓ h) := by
+      rw [hcollapse]
+      exact continuous_foldedTransfer M (s * ℓ + ℓ - 1) β hh
+    have hcs := wilsonExpectation_mul_sq_le β hblk_cont hg
+    have hvar_g_nn : 0 ≤ wilsonExpectation N L β (fun U => (g U) ^ 2) := by
+      unfold wilsonExpectation
+      exact div_nonneg
+        (integral_nonneg fun U =>
+          mul_nonneg (sq_nonneg _) (le_of_lt (boltzmannWeight_pos β U)))
+        (le_of_lt (partitionFunction_pos N L β))
+    calc
+      (wilsonExpectation N L β (fun U => h U * g U)) ^ 2
+          = (wilsonExpectation N L β
+              (fun U => blockFoldedTransfer M (s * ℓ) β ℓ h U * g U)) ^ 2 := by rw [hcov]
+      _ ≤ wilsonExpectation N L β
+            (fun U => (blockFoldedTransfer M (s * ℓ) β ℓ h U) ^ 2) *
+          wilsonExpectation N L β (fun U => (g U) ^ 2) := hcs
+      _ ≤ (q ^ 2 * wilsonExpectation N L β (fun U => (h U) ^ 2)) *
+          wilsonExpectation N L β (fun U => (g U) ^ 2) :=
+            mul_le_mul_of_nonneg_right
+              (hgi s hs h hh hhg hsupp_h hmean) hvar_g_nn
+      _ = q ^ 2 * wilsonExpectation N L β (fun U => (h U) ^ 2) *
+          wilsonExpectation N L β (fun U => (g U) ^ 2) := by ring
+  · intro hslab s hs h hh hhg hsupp_h hmean
+    have hk_add : s * ℓ + ℓ ≤ M := by
+      have : s * ℓ + ℓ = (s + 1) * ℓ := by ring
+      omega
+    set m : ℕ := s * ℓ + ℓ - 1
+    have hm_lt : m < M := by dsimp [m]; omega
+    have hh_supp_m : ∀ U₁ U₂ : GaugeConfig N L,
+        (∀ e : Link4D L, IsPastFoldedLink M m e → U₁ e = U₂ e) → h U₁ = h U₂ :=
+      fun U₁ U₂ heq => hsupp_h U₁ U₂ fun e he0 =>
+        heq e (IsPastFoldedLink.mono (by dsimp [m]; omega : s * ℓ ≤ m) he0)
+    have hcollapse : blockFoldedTransfer M (s * ℓ) β ℓ h = foldedTransfer M m β h :=
+      blockFoldedTransfer_eq_foldedTransfer_last heven (by omega : 1 ≤ ℓ) hk_add β hh hsupp_h
+    rw [hcollapse]
+    let g := foldedTransfer M m β h
+    have hg_cont : Continuous g := continuous_foldedTransfer M m β hh
+    have hg_gauge : ∀ (γ : Site4D L → SUN N) (U : GaugeConfig N L),
+        g (gaugeTransform γ U) = g U :=
+      fun γ U => foldedTransfer_gaugeTransform heven hm_lt β hh hh_supp_m hhg γ U
+    have hg_comp : ∀ U₁ U₂ : GaugeConfig N L,
+        (∀ e : Link4D L, ¬IsPastFoldedLink M m e → U₁ e = U₂ e) → g U₁ = g U₂ :=
+      fun _ _ heq => foldedTransfer_congr_comp M m β h heq
+    have hself :
+        wilsonExpectation N L β (fun U => h U * g U) =
+          wilsonExpectation N L β (fun U => (g U) ^ 2) := by
+      have ht := wilsonExpectation_foldedTransfer_mul heven hm_lt β hh hg_cont hh_supp_m hg_comp
+      simpa only [g, sq] using ht.symm
+    have hbound := hslab s hs h g hh hg_cont hhg hg_gauge hsupp_h hg_comp hmean
+    rw [hself] at hbound
+    set Vg : ℝ := wilsonExpectation N L β (fun U => (g U) ^ 2)
+    have hVg_nn : 0 ≤ Vg := by
+      dsimp only [Vg]
+      unfold wilsonExpectation
+      exact div_nonneg
+        (integral_nonneg fun U =>
+          mul_nonneg (sq_nonneg _) (le_of_lt (boltzmannWeight_pos β U)))
+        (le_of_lt (partitionFunction_pos N L β))
+    have hVh_nn : 0 ≤ wilsonExpectation N L β (fun U => (h U) ^ 2) := by
+      unfold wilsonExpectation
+      exact div_nonneg
+        (integral_nonneg fun U =>
+          mul_nonneg (sq_nonneg _) (le_of_lt (boltzmannWeight_pos β U)))
+        (le_of_lt (partitionFunction_pos N L β))
+    by_cases hVg0 : Vg = 0
+    · change Vg ≤ _
+      rw [hVg0]
+      exact mul_nonneg (sq_nonneg q) hVh_nn
+    · have hVg_pos : 0 < Vg := lt_of_le_of_ne hVg_nn (Ne.symm hVg0)
+      change Vg ^ 2 ≤ (q ^ 2 * wilsonExpectation N L β (fun U => (h U) ^ 2)) * Vg at hbound
+      rw [sq] at hbound
+      exact le_of_mul_le_mul_right hbound hVg_pos
+
+/-- Concrete finite-torus 4D `SU(N)` satisfiability witness for
+`HasGaugeInvariantSlabCovarianceDecay` at every block thickness `2 ≤ ℓ` and `β ≥ 0`. -/
+theorem hasGaugeInvariantSlabCovarianceDecay_of_doeblin {N : ℕ} (hN : 1 ≤ N)
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M ℓ : ℕ} (heven : L 0 = 2 * M)
+    (hℓ : 2 ≤ ℓ) {β : ℝ} (hβ : 0 ≤ β) :
+    HasGaugeInvariantSlabCovarianceDecay N L M ℓ β
+      (Real.sqrt (1 - Real.exp (-12 * β * ((L 1 * L 2 * L 3 : ℕ) : ℝ))) ^ ℓ) :=
+  (hasBlockTransferContraction_iff_gaugeInvariantSlabCovariance heven hℓ β _).mp
+    (hasBlockTransferContraction_of_doeblin hN heven ℓ hβ)
 
 end TruthMines.YangMills4DMassGap

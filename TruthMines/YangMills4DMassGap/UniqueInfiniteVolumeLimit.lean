@@ -1403,7 +1403,7 @@ theorem tendsto_evenHypercubicTorus_infiniteVolumePlaquetteCorrelator
   change Tendsto u atTop (nhds (limUnder atTop u))
   rwa [hg.limUnder_eq]
 
-/-- **Exponential Finite-Volume Error Bound to the Infinite-Volume `ℤ⁴` Glueball Correlator**:
+/-- **Exponential Finite-Volume Error Bound to the Infinite-Volume `ℤ⁴` Spatial-Plaquette Correlator**:
 On every finite 4D periodic torus `L` satisfying `∀ μ, 2 * R + τ + 3 ≤ L μ` (`R ≥ 1`,
 `0 < β < 1 / 72`, `N ≥ 1`) and at every site `x : Site4D L`,
 `|C_{P_{12}}^{(L, x)}(τ) - infiniteVolumePlaquetteCorrelator N β τ| ≤
@@ -1541,7 +1541,7 @@ theorem unique_infiniteVolume_zeroSlicePlaquette_massGap
 Captures any `C⁰` continuous `SU(N)` gauge-invariant zero-slice (`t = 0`) spatial observable
 supported strictly inside a finite spatial box of side `S` without periodic boundary wrap-around
 (`(e.1 e.2).val + 1 < S`). Requires **zero differentiability**, accommodating arbitrary continuous
-class functions, multi-plaquette spatial Wilson loops, and finite-box zero-momentum glueball
+class functions, multi-plaquette spatial Wilson loops, and finite-box spatial-plaquette
 wavepackets of arbitrary spatial extent `S`. -/
 structure IsLocalZeroSliceBoxObservable {N S : ℕ} [NeZero S]
     (Φ : GaugeConfig N (Lbox S) → ℝ) : Prop where
@@ -1665,7 +1665,7 @@ theorem liftLocalZeroSliceObservable_spatialPlaquette_eq {N : ℕ}
   rw [embedBoxSite_shiftSite (Function.update x 0 0) hy_lt 1,
     embedBoxSite_shiftSite (Function.update x 0 0) hy_lt 2, hemb0]
 
-/-- Concrete witness 2: `S₃`-symmetric `0++` cubic scalar plaquette on `Lbox 2`. -/
+/-- Concrete witness 2: `S₃`-symmetric spatial plaquette on `Lbox 2`. -/
 theorem isLocalZeroSliceBoxObservable_cubicScalarPlaquette (N : ℕ) :
     IsLocalZeroSliceBoxObservable
       (zeroSliceCubicScalarPlaquette (N := N) (0 : Site4D (Lbox 2))) where
@@ -2798,12 +2798,12 @@ theorem unique_infiniteVolume_zeroSlicePlaquette_sharp_massGap
   rw [heq_fn] at h0_lb ⊢
   exact ⟨hm_pos, h0_lb, hst, hOS, hanti, hsharp⟩
 
-/-- **Canonical Infinite-Volume 4D `SU(N)` `ℤ⁴` `S₃`-Symmetric `0++` Cubic Scalar Glueball Correlator**: -/
+/-- **Canonical Infinite-Volume 4D `SU(N)` `ℤ⁴` `S₃`-Symmetric Spatial Plaquette Correlator**: -/
 noncomputable def infiniteVolumeCubicPlaquetteCorrelator (N : ℕ) (β : ℝ) (τ : ℕ) : ℝ :=
   infiniteVolumeLocalCorrelator N β
     (zeroSliceCubicScalarPlaquette (N := N) (0 : Site4D (Lbox 2))) τ
 
-/-- **Unique Infinite-Volume 4D `SU(N)` (`N ≥ 2`) `ℤ⁴` `S₃`-Symmetric `0++` Cubic Scalar Glueball Correlator,
+/-- **Unique Infinite-Volume 4D `SU(N)` (`N ≥ 2`) `ℤ⁴` `S₃`-Symmetric Spatial Plaquette Correlator,
 Full Stieltjes Double-Hankel Reflection Positivity, and Sharp Unit-Prefactor `L²(ℋ_OS)` Decay (`0 < β < 1 / 72`)**: -/
 theorem unique_infiniteVolume_zeroSliceCubicPlaquette_sharp_massGap
     {N : ℕ} (hN : 2 ≤ N) {β : ℝ} (hβ_pos : 0 < β) (hβ_lt : β < 1 / 72) :

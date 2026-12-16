@@ -78,17 +78,26 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
      `blockFoldedTransfer` (`HasBlockTransferContraction`,
      `sliceConnectedCorrelator_le_of_blockTransferContraction`,
      `sliceConnectedCorrelator_even_le_of_blockTransferContraction` via OS log-convex endpoint
-     interpolation `logConvex_pow_le_endpoints`).
+     interpolation `logConvex_pow_le_endpoints`), direct multiscale slab collapse
+     `blockFoldedTransfer_eq_foldedTransfer_last`, Elitzur pure-gauge zero-mode annihilation
+     `blockFoldedTransfer_sub_pastGaugeProject_eq_zero` (`2 ≤ ℓ`, all `β ∈ ℝ`), and exact
+     two-region gauge-invariant slab covariance equivalence
+     `hasBlockTransferContraction_iff_gaugeInvariantSlabCovariance`.
    - Two-loop `SU(N)` asymptotic-freedom exponent `51 / 121` (`twoLoopExponent_eq`), full all-order
      Stieltjes double-Hankel reflection positivity `IsStieltjesHankelPositiveCorrelator`
-     (`continuum_sliceCorrelator_stieltjesHankelPositive`), log-convex prefactor self-improvement
+     (`continuum_sliceCorrelator_stieltjesHankelPositive`,
+     `continuum_positiveTimeOrigin_stieltjesHankelPositive`), log-convex prefactor self-improvement
      (`IsContinuumOSCorrelator.le_mul_exp_of_eventually_le`,
      `IsContinuumOSCorrelator.le_mul_pow_of_forall_lt`), conditional single-channel continuum
      bridges including infinite-physical-4-volume parity-free block-transfer scaling
-     (`continuum_infinitePhysicalVolume_unit_massGap_of_blockTransferContraction`,
-     `continuum_cubicPlaquette_renormalized_massGap_of_blockTransferContraction` with unconditional
-     finite-torus denominator positivity), and UV sub-criticality limits
-     `singleSlab_centerRate_div_twoLoopSpacing_tendsto_zero` and
+     (`continuum_infinitePhysicalVolume_unit_massGap_of_blockTransferContraction`) and UV-safe
+     positive-time-origin continuum scaling (`H(n) = lim C_k((n + 1) m_k) / C_k(m_k)`, avoiding
+     `t = 0` UV contact-term divergence:
+     `sliceConnectedCorrelator_positiveTimeOrigin_le_of_blockTransferContraction`,
+     `continuum_positiveTimeOrigin_massGap_of_blockTransferContraction`,
+     `continuum_positiveTimeOrigin_cubicPlaquette_massGap`,
+     `continuum_positiveTimeOrigin_cubicPlaquette_massGap_of_gaugeInvariantSlabCovariance`), and
+     UV sub-criticality limits `singleSlab_centerRate_div_twoLoopSpacing_tendsto_zero` and
      `cylinderMassGap_div_twoLoopSpacing_tendsto_zero`.
 
 5. **Strong-Coupling Single-Link Dobrushin Contraction and Self-Improved Unit-Prefactor `L²(ℋ_OS)` Spectral Gap on `ℤ⁴` (`0 < β < 1 / 72`)**
