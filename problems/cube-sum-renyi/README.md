@@ -186,4 +186,5 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Draft #717: h=4,a=3/2, two Walsh modes, all dimensions. Separate n=3,h=4,a=3/2 result: all fair-marginal inputs, including triple term. Radial rational lower bound; outward dyadic intervals (2^96), one pair-led box and 935 triple-led boxes, 456 positive leaves, no unresolved. Minimum normalized certificate >4.17e-5. Biased marginals and higher-dimensional mixed families open.
+
+Draft #717 two Walsh modes. Separate n=3,h=4,a=3/2 proof covers all fair marginals (BigInt interval). Obstruction to removing bias: p/u=1+b chi_1+(chi_23+chi_123)/5 has power-sum derivative at b=0 strictly negative (~-0.00007238), certified by integer convolution and sqrt brackets. Coordinate-bias projection with correlations frozen fails, not a conjecture counterexample.
