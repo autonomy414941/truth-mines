@@ -134,3 +134,32 @@ describe compressions that preserve the whole plane relation, not arbitrary
 reductions preserving only the optimum. The sparse finite checker verifies
 the exact pair-sum count on all 962 examples. This counting argument is
 written and is not part of the Lean theorem.
+
+### Barrier for unconditioned random linear compression
+
+The gap between the quadratic counting lower bound and the cubic
+constructive upper bound is not closed by taking a single uniformly random
+linear map. Let D be the number of unit points in the original encoding,
+and take a uniformly random linear map to a binary cube of size Q. There
+are N = binom(D,4) different nonzero input sums of four units. Let X count
+how many map to zero. Each has probability 1/Q to map to zero. Any two
+distinct nonzero input vectors are linearly independent over the binary
+field, so their respective images are independent and the events are
+pairwise independent. Thus E[X] = N/Q and Var(X) = (N/Q)(1-1/Q).
+For D >= 4, the second moment inequality gives
+
+```text
+Pr[the map is injective on the points and preserves all planes]
+    <= Pr[X=0] <= (Q-1)/(N+Q-1).
+```
+
+Indeed E[X]^2 <= E[X^2] Pr[X>0] by Cauchy--Schwarz. The first
+inequality uses both requirements: four distinct unit points with zero
+image XOR either have an image collision or become a spurious plane. Since
+D >= 3M/5 for the subcubic construction, N grows as M^4. Thus an
+unconditioned draw at a cubic table size succeeds with probability at
+most O(1/M), and at a quadratic size at most O(1/M^2). This does not
+exclude successful particular maps, polynomially many rejection samples
+where success is possible, or other distributions. The sparse greedy
+construction is not an unconditioned draw. This is a written
+obstruction, not a lower bound on the optimal size.
