@@ -1,3 +1,5 @@
+Status: open
+
 # Additive EFX0 for Four Agents and Three Types of Goods (PR #487)
 
 ## Target
