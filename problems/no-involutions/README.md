@@ -1,6 +1,6 @@
 # Reset thresholds without involutions
 
-Status: open
+Status: solved
 
 ## Target
 
@@ -8,24 +8,24 @@ Improve the lower bound for automata without involutions, [Volkov, A8](https://a
 
 ## Central gap
 
-Can an odd-order group on the surviving states give superlinear cost? Can strong connectivity coexist with reset thresholds above n−1?
+The general lower bound is quadratic even under a logarithmic common period restriction. Strong connectivity is a separate open question.
 
 ## Ruled out
 
-No exclusions yet.
+**Argument.** A first quadratic construction using a simple odd cycle and a tail matches a lower bound implicit in [Pribavkina](https://arxiv.org/abs/0907.4576). Her examples at odd p have p levels on living paths, all reaching a common root within p steps. On any nonempty word cycle points have distinct levels, so their period divides p. Proposition 4 gives n²/4+n/2−1 on 2p states. Every constant letter has a p-cycle. Thus quadratic growth alone is already implicit there.
 
-## Preliminary observation
+**Argument.** The higher binary sink bound in [Ananichev and Vorel](https://jalc.de/issues/2019/issue_24_2-4/abs-153.pdf) does not give A8 examples, since appending the tail exchanges the pre-sink and old sink. This is a forbidden two-cycle.
 
-Start with a fixed sink, one odd cycle and an idempotent killing one point. Test higher-degree actions on blocks and partial maps with no reversal of a surviving pair. For the strongly connected case use the equivalent ordered pair graph condition that no ordered pair reaches its reverse.
+## Lean result
 
-An odd cycle on p positions with one position replaced by a tail of k states and a fixed sink gives threshold p(k+1)−1 at n=p+k. One letter moves every token around the cycle and the other only steps down the tail. Computation for n=4 through 20 shows full agreement and no reversible pair. However, the sink constructions of [Ananichev and Vorel](https://arxiv.org/abs/1701.07954) and [Pribavkina](https://arxiv.org/abs/0907.4576) are close. In particular Pribavkina’s automata at odd k already have only odd cycles by their k cyclic levels and common root.
+Take d=3^r, p=3^d, n=2p. Use positions indexed by ternary vectors of dimension d. A rotates coordinates and advances a path of length p at the zero vector, B translates by a basis vector e and resets progress to zero. The end of the path is a sink. The induced position actions have exponent dividing 3d. Ordering the points at zero by progress and placing the sink above all states lifts this bound to periodic points, since no distinct comparable points can be successive on a cycle of an order-preserving map.
+
+Lean proves threshold ≥ n²/4+3n/4−5/2, above the unbordered-word series by (p−3)/2. Start a point at each position. In addition to two units per remaining path step and two to enter the path, charge one for every position outside the span of e. Rotate this span with progress at position zero, reverting to the original axis when the path empties. At most two units can be lost per letter. All eight Lean files passed compiled verification.
 
 ## Next
 
-The initial construction and its period, cost and reachability lemmas pass individual Lean checking. Aim for quadratic cost even when every cyclic period of every word divides a single O(log n) odd number. Use positions indexed by ternary vectors of odd dimension d. Letter a rotates coordinates and advances the tail at the zero vector, letter b translates by a basis vector and puts incoming positions at the top of the tail. These actions on surviving positions have exponent dividing 3d. Every initial vector must occupy position zero through a whole tail traversal, and only one can do so at a time. Take tail length 3^d, giving n=2·3^d states.
-
-For d a power of 3 the path length k=3^d is divisible by d. Now seeking a stronger lower bound of n²/4+3n/4−5/2, above the unbordered-word series. In addition to two units per remaining path step and two to enter the path, charge one for every position outside the span of the translating vector. Rotate this span with progress at position zero, reverting to the original axis when the path empties. At most two units can be lost per letter.
+Try to reach n for strongly connected examples. A useful test is that no ordered pair of distinct states reaches its reverse under any word, equivalent to A8. A different direction is an absolute common period bound of 3.
 
 ## Branch / PR
 
-First turn. No submission yet.
+First turn. [Ready PR #627](https://github.com/tomato414941/truth-mines/pull/627) on `odd-period-reset`.
