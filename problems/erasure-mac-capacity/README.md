@@ -7,3 +7,13 @@ Status: open
 ## Strategy (argument to check)
 
 Merge the two smallest positive input masses x,y into c=x+y. For s≥3 there is a third mass ≥c/2, so the erasure probability R after merging exceeds c^s. With Δ=c^s−x^s−y^s the entropy gain is at least Δ(1+ln(R/c^s))−s(x^s ln(c/x)+y^s ln(c/y)). The one-minority-letter terms of Δ alone control the negative term. For s=2 and c≤1/2 we have R≥2c², and ln u≤(u−1/u)/2 for u≥1 should suffice. This leaves s=2 and three positive masses all ≤1/2. Tangency at erasure probability 1/2 and a quadratic bound on x(1−ln 2−2ln x) give a cubic inequality related to Schur. Aim for a full Lean proof.
+
+## Reduction completed (Lean, individual modules)
+
+The strict merge estimate and the exceptional triangle case have passed Lean. The common estimate is x ln x ≥ (x²−1)/2 for 0≤x≤1. For three probabilities x≤y≤z≤1/2, tangency for the erasure event and this estimate give an upper bound ln 2+(1+ln 2)∑x²−2∑x³. Schur’s cubic inequality gives 6∑x³≥5∑x²−1. Since ∑x²<1/2, the output entropy is strictly less than the fair binary value.
+
+## Strong form in progress (argument)
+
+Characterize all maximizing product laws. For possibly different independent inputs, take the geometric mean of symbol probabilities across users. AM–GM gives a subprobability law with the same agreement masses. Complete it using an extra symbol, which splits the erasure event. This raises entropy strictly if the deficit and at least one original mass are positive. Thus every maximizer must be iid with two-point support.
+
+For binary mass x>1/2 write y=1−x, v=x/y, m=s−1, R=1−x^s−y^s. Critical points satisfy ln R/s = ln x + ln v/(v^m−1). For m≥2 the right side is increasing, using r=v^m and r ln r−r+1≤(r−1)²/(1+√r)≤y(r−1)². The left side decreases. The center ceases to maximize at s=3. This should give a unique optimal heavier mass for every s.
