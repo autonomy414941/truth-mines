@@ -33,9 +33,15 @@ each pair. Equality is easy via pairs (x,2x) modulo 5 on the grid.
   symbol and suffix fails on a two-step reversal or on one traversal
   of the directed five-cycle. See the working log.
 
+- **Argument.** The direct generalization of the integer orbit to
+  modulus (5^n+1)/2 with pairs (5^i,2·5^i) fails on difference 1.
+  The last normalized power is between 3/10 and 2/5, and all earlier
+  ones are less than 1/5.
+
 ## Next
-Try coupled perturbations of the paired grid code, algebraic orbit
-constructions and product comparisons that can mix input labels.
+Investigate nonlinear perturbations of the paired grid code or
+product comparisons with genuinely mixed output bins. A related
+question on the theta function is being pursued separately.
 
 ## Branch / PR
 No submission.
