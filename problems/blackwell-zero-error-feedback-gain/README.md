@@ -21,3 +21,7 @@ For a fixed k-use pair of strategy alphabets and nonnegative weights on each sid
 ## Branch / PR
 
 No submission yet.
+
+## New approach
+
+Small-block optimization did not improve on 1.5^k. Instead use all sets of m silences in a word of length 3m. The output shows their union, with size 2m−u where u is the intersection size. If u≥wm, spend at most (2−w)m further queries on union coordinates, testing both silences to reveal their intersection. Otherwise each terminal has at most binom(m,u) possible opposite messages. If a perfect code has rate r>h₂(w)/(2−w), repeat it to send a random bin label of more than h₂(w)m bits. A union bound over all neighbor lists and labels gives a deterministic choice reducing every candidate list to constant size. Disambiguate by sending a bounded number of coordinate indices and replying with bits, adding only O(log m) channel uses. This yields rate 3 h₂(1/3)/(5−w). Starting at time division r=.5, iterate w=.27,.365,.383,.386 to cross .597. Aim to check the no-feedback comparison too.
