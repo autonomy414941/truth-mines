@@ -16,8 +16,8 @@ Split off a polylogarithmic prefix before the next unknown bit by a stopping rul
 
 ## Next
 
-Seek a one-scale stopping alignment for the deletion-only model. Allow polylogarithmic block lengths, with a much smaller but still polylogarithmic spread. Try to absorb the shift by adding known padding before the target in a local worst-case separation theorem. Check the quantitative loss needed for an unconditional upper bound.
+Prove a finite transfer to ordinary, unshifted tests on short trace windows. Score a candidate marker by the cosine of the walk discrepancy on each chunk. Scan for the first acceptable window wholly inside a known prefix, with small probability of matching before the marker. From the prefix alone the residual shift J has a known law. For S the average over advances by J and A(k) an expected test after skipping k outputs, (I−S)^m A is small by allocating one independent binomial smoothing block per difference. This should transfer any ordinary late-window gap to an observable test. Control simultaneous tests by counting local candidates per true word. Compare the finite premise with the support of the separating statistics in Burudgunte, Valiant and Wang, especially Eq. (22).
 
 ## Branch / PR
 
-None.
+Branch average-trace-reconstruction under development.
