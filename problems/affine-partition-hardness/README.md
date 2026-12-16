@@ -2,6 +2,6 @@
 
 Status: open
 
-Latest outcome: Lean now proves that every input coordinate occurs in at most three graph points (its unit label and up to two vertex labels), and specializes exact pair and quartet XOR preservation to the graph point list. The bounded numeric basis assignment and its exact support property are checked with standard axioms only at draft PR #540 head bd5f5103. Submission gate passed.
+Latest outcome: Lean proves that XOR of the numeric images equals evaluation on the XOR support, and that all numeric point images fit the cubic palette's bit width. For concrete graph points, pair and quartet XOR now vanishes before compression if and only if the XOR of numeric images vanishes. The checked, standard-axiom proof is in draft PR #540 at e2d8fb07; submission gate passed.
 
-Remaining: identify evaluation of original XOR support with XOR of the numeric point images, transfer to fixed-width bitlists, and connect to the table and geometry. The complete graph-to-table Lean theorem remains quartic; the cubic theorem is still a written proof. No unrestricted circuit lower bound is claimed.
+Remaining: transport to fixed-width bit lists and reuse the partition and geometry transfer to obtain the cubic complete truth-table theorem. Currently the complete Lean graph-to-table theorem is quartic, and the end-to-end cubic theorem remains a written proof.
