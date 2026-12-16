@@ -1,5 +1,3 @@
-Status: open
-
 # Small-light planar six-body finiteness
 
 Scope: physical fibres at fixed primaries, with three sufficiently small positive additional masses. Full Smale 6 remains open.
@@ -61,3 +59,8 @@ Draft PR 526 now handles an actual moving-primary branch near a simple restricte
 ## A uniform one-sided window near an ordinary fold
 
 Draft PR 526 now treats all three-light allocations near a fixed ordinary restricted fold with otherwise regular simple sites, uniformly for primary masses with unfolding g bounded below by minus a fixed constant times the square root of total light mass. In nested soft outer clusters the group scale remains the fourth root of total light mass. The only vanishing inner soft derivative gives a secondary ordinary fold with curvature four times the primary quadratic coefficient; strict log-gap convexity then isolates the pair. A projected mean bound excludes all fold clusters at large positive unfolding. Exact algebra replays and static gate passed; analytic proof remains Draft. The deep negative regime, where the two new restricted sites separate much farther than the fourth-root light scale, is the next unresolved moving-primary regime. The live screen was incomplete at the code-search venue; published primary sources were compared.
+
+
+## Uniform neighbourhood of an ordinary fold
+
+Draft PR 526 now treats the deep-negative unfolding left by the one-sided window. The lights split into at most two restricted branches; the positive branch has a regular one-dimensional linear soft limit at its new mass scale, and the negative branch has only stiff relative charts. The nested effective soft derivative cannot vanish on the positive branch. Combined with the earlier window, this supplies a common small-light threshold for a whole neighbourhood of a primary triple with one ordinary restricted fold and otherwise regular simple sites, without a light-ratio restriction. Both exact scale and normal-matrix replays and the static gate passed. The analytic proof remains Draft; the live prior-art screen was incomplete because of GitHub search limits. Moving cusp and moving scalar-Hessian cases are separate, and no all-positive-six-mass claim is made.
