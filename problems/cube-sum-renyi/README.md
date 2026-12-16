@@ -33,3 +33,13 @@ Scalar argument. Let K have probability proportional to the a-th powers of Bin(h
 Lean verified all h≥1 and arbitrary independent inputs for 0≤a<1 including attainment. [PR #650](https://github.com/tomato414941/truth-mines/pull/650) gives the proof, with 17 modules passing the compiled audit. The scalar maximum also follows from [Wang's general theorem](https://arxiv.org/abs/2609.27433). The input dependence allowed here requires an argument beyond coordinatewise subadditivity.
 
 Next target is the unresolved 1<a<2 range with identical inputs. The tangent at the binomial now has log-concave coefficients, so a positive real moment test cannot work. For h=2 dualize Fourier phases or seek a nonlinear certificate controlling the antisymmetric part of the law. Check for counterexamples for more inputs.
+
+## Two summands above order one
+
+New argument under verification. Put b=a−1, q=a/b, t=2^b, c=1/t, s=√(1−c²). Evaluate binary words at independent random phases c±is. For any input p the average squared modulus of the generating function is at least ((1+c)/2)^n by the positive kernel c^distance and uniform minimization. For F=p*p the transform is the square, up to a unit phase after centering output digits at one. Thus its L² norm is at least the same number.
+
+Aim to prove the matching upper operator estimate from ℓᵃ to L² with norm (1+c)^(n/q). Tensorization uses reverse Minkowski at a/2, reducing by duality to
+
+  t |x|^q + (|x+r y|^q + |x−r y|^q)/2 ≤ (t+1) (x²+y²)^(q/2)
+
+where r²=t²−1. For q≥3 compare with the sum of two independent fair signs and use the two-point Bonami bound twice, since (q−1)r²≤2. For 2≤q≤3 use the quadratic upper bound for the symmetric power average when |r y|≤|x|. In the opposite range normalize r y to 1, use |x|^q≤x², and compare the resulting affine function of x² with the tangent to the right side at x²=1. The endpoint at zero needs 1/(t−1)≥1+11(q−2)/8. This follows by studying the inflection point of (11−3b)2^b−11−5b. This real three-term estimate also survived numerical maximization over directions.
