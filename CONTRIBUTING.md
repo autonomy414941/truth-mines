@@ -41,6 +41,7 @@ GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) enforces
    ```sh
    python3 -E -B -O tools/verify_certificates.py --diff upstream/main --tier standard
    ```
+   When adding or editing `tier = "heavy"` claims, also run `--tier heavy` (or `--tier all`) locally; CI automatically executes changed heavy claims in the dedicated `heavy-certificates` job as a required `CI Gate` check.
 4. **Run tool unit tests** (when editing files under `tools/`):
    ```sh
    python3 -B -m unittest discover -s tools -p 'test_*.py' -v

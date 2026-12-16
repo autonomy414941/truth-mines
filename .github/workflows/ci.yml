@@ -34,6 +34,7 @@ jobs:
       head_sha: ${{ steps.resolve.outputs.head_sha }}
       checkout_ref: ${{ steps.resolve.outputs.checkout_ref }}
       run_lean: ${{ steps.classify.outputs.run_lean }}
+      run_heavy_certificates: ${{ steps.certs-standard.outputs.run_heavy_certificates == 'true' && 'true' || 'false' }}
       run_real_lean_tool_tests: ${{ steps.classify.outputs.run_real_lean_tool_tests }}
       lean_config_changed: ${{ steps.classify.outputs.lean_config_changed }}
     steps:
@@ -185,11 +186,64 @@ jobs:
           BASE_SHA: ${{ steps.resolve.outputs.base_sha }}
         run: python3 -E -B -O tools/check_submission.py --diff "$BASE_SHA"
 
-      - name: Verify changed certificate families
+      - name: Verify changed certificate families (standard tier)
+        id: certs-standard
         if: steps.classify.outputs.run_certificates == 'true'
         env:
           BASE_SHA: ${{ steps.resolve.outputs.base_sha }}
-        run: python3 -E -B -O tools/verify_certificates.py --diff "$BASE_SHA" --tier standard
+        run: |
+          set -euo pipefail
+          python3 -B - <<'PY'
+          import json, os, subprocess, sys
+
+          proc = subprocess.run(
+              [
+                  sys.executable,
+                  "-E",
+                  "-B",
+                  "-O",
+                  "tools/verify_certificates.py",
+                  "--diff",
+                  os.environ["BASE_SHA"],
+                  "--tier",
+                  "standard",
+                  "--json",
+              ],
+              stdout=subprocess.PIPE,
+              stderr=subprocess.PIPE,
+              text=True,
+              check=False,
+          )
+          if proc.stderr:
+              sys.stderr.write(proc.stderr)
+          try:
+              report = json.loads(proc.stdout)
+          except json.JSONDecodeError:
+              if proc.stdout:
+                  sys.stdout.write(proc.stdout)
+              with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+                  fh.write("run_heavy_certificates=false\n")
+              sys.exit(proc.returncode or 1)
+
+          deferred = report.get("deferred_heavy", [])
+          status = "PASS" if report.get("passed") else "FAIL"
+          print(
+              f"Certificate verification (standard): {status} "
+              f"(families={len(report.get('families', []))}, claims={len(report.get('claims', []))}, "
+              f"deferred_heavy={len(deferred)}, errors={len(report.get('errors', []))})"
+          )
+          for err in report.get("errors", []):
+              print(f"  ERROR: {err}")
+          for claim in report.get("claims", []):
+              print(f"  [{claim['status']}] {claim['family']}/{claim['claim_id']} (tier={claim['tier']})")
+              for err in claim.get("errors", []):
+                  print(f"    ERROR: {err}")
+
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as fh:
+              fh.write(f"run_heavy_certificates={'true' if deferred else 'false'}\n")
+          if proc.returncode != 0 or not report.get("passed"):
+              sys.exit(proc.returncode or 1)
+          PY
 
       - name: Run tools unit tests
         if: steps.classify.outputs.run_tools_tests == 'true'
@@ -418,9 +472,67 @@ jobs:
         if: needs.static-checks.outputs.run_real_lean_tool_tests == 'true'
         run: python3 -B -m unittest discover -s tools -p 'test_*.py' -v
 
+  heavy-certificates:
+    name: Verify heavy certificate families
+    needs: static-checks
+    if: needs.static-checks.outputs.run_heavy_certificates == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    permissions:
+      contents: read
+    steps:
+      - *checkout
+
+      - name: Resolve target commit
+        id: resolve
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          CHECKOUT_REF: ${{ needs.static-checks.outputs.checkout_ref }}
+          EXPECTED_BASE_SHA: ${{ needs.static-checks.outputs.base_sha }}
+          EXPECTED_HEAD_SHA: ${{ needs.static-checks.outputs.head_sha }}
+        run: |
+          set -euo pipefail
+          base_sha="$EXPECTED_BASE_SHA"
+          if [ "$EVENT_NAME" = "workflow_dispatch" ] && [ "$CHECKOUT_REF" != "dispatch/head" ]; then
+            [[ "$CHECKOUT_REF" =~ ^refs/pull/[1-9][0-9]*/(merge|head)$ ]] || { echo "ERROR: unexpected checkout_ref."; exit 1; }
+            default_base="$(git rev-parse --verify -q origin/main || git rev-parse HEAD)"
+            git fetch --no-tags origin "$CHECKOUT_REF"
+            git checkout --detach FETCH_HEAD
+            if [ "$(git rev-parse HEAD)" != "$EXPECTED_HEAD_SHA" ]; then
+              base_sha="$([[ "$CHECKOUT_REF" == */merge ]] && git rev-parse --verify -q HEAD^2 >/dev/null && git rev-parse HEAD^1 || git merge-base "$default_base" HEAD)"
+            fi
+          fi
+          head_sha="$(git rev-parse HEAD)"
+          if [ "$CHECKOUT_REF" = "pull_request/merge" ] || [[ "$CHECKOUT_REF" == */merge ]]; then
+            pr_head_sha="$(git rev-parse --verify -q HEAD^2 || echo "$head_sha")"
+          else
+            pr_head_sha="$head_sha"
+          fi
+          echo "Using base_sha=$base_sha head_sha=$head_sha pr_head_sha=$pr_head_sha"
+          echo "base_sha=$base_sha" >> "$GITHUB_OUTPUT"
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: tools/verifier-requirements.txt
+
+      - name: Install system and Python verifier dependencies
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends libgmp-dev
+          python3 -m pip install --no-deps --only-binary=:all: --disable-pip-version-check -r tools/verifier-requirements.txt
+
+      - name: Verify changed heavy certificate families
+        env:
+          BASE_SHA: ${{ steps.resolve.outputs.base_sha }}
+        run: python3 -E -B -O tools/verify_certificates.py --diff "$BASE_SHA" --tier heavy
+
   ci-gate:
     name: CI Gate
-    needs: [static-checks, lean-verify]
+    needs: [static-checks, lean-verify, heavy-certificates]
     if: always() && !cancelled() && (github.event_name != 'pull_request' || !github.event.pull_request.draft)
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -431,9 +543,11 @@ jobs:
           STATIC_RESULT: ${{ needs.static-checks.result }}
           RUN_LEAN: ${{ needs.static-checks.outputs.run_lean }}
           LEAN_RESULT: ${{ needs.lean-verify.result }}
+          RUN_HEAVY_CERTS: ${{ needs.static-checks.outputs.run_heavy_certificates }}
+          HEAVY_CERTS_RESULT: ${{ needs.heavy-certificates.result }}
         run: |
           set -euo pipefail
-          echo "static-checks=${STATIC_RESULT} run_lean=${RUN_LEAN} lean-verify=${LEAN_RESULT}"
+          echo "static-checks=${STATIC_RESULT} run_lean=${RUN_LEAN} lean-verify=${LEAN_RESULT} run_heavy_certificates=${RUN_HEAVY_CERTS} heavy-certificates=${HEAVY_CERTS_RESULT}"
           if [ "$STATIC_RESULT" != "success" ]; then
             echo "ERROR: static-checks did not succeed (${STATIC_RESULT})."
             exit 1
@@ -450,6 +564,20 @@ jobs:
             fi
           else
             echo "ERROR: unexpected run_lean output '${RUN_LEAN}' (expected 'true' or 'false')."
+            exit 1
+          fi
+          if [ "$RUN_HEAVY_CERTS" = "true" ]; then
+            if [ "$HEAVY_CERTS_RESULT" != "success" ]; then
+              echo "ERROR: heavy-certificates was required (run_heavy_certificates=true) but ended with '${HEAVY_CERTS_RESULT}'."
+              exit 1
+            fi
+          elif [ "$RUN_HEAVY_CERTS" = "false" ]; then
+            if [ "$HEAVY_CERTS_RESULT" != "skipped" ] && [ "$HEAVY_CERTS_RESULT" != "success" ]; then
+              echo "ERROR: unexpected heavy-certificates result '${HEAVY_CERTS_RESULT}'."
+              exit 1
+            fi
+          else
+            echo "ERROR: unexpected run_heavy_certificates output '${RUN_HEAVY_CERTS}' (expected 'true' or 'false')."
             exit 1
           fi
           echo "CI Gate passed."
