@@ -20,11 +20,15 @@ Draft [#482](https://github.com/tomato414941/truth-mines/pull/482) on `fork/line
 
 ## Next
 
+Investigate the [Moran–Warmuth covering proposal](https://arxiv.org/pdf/1506.00165#page=22) for general sample compression. Randomly label point–line incidences in a finite affine plane by rows of the obstruction in #505. A large subset of points should realize every obstruction label along some line, forcing bounded-dimensional extremal classes to cover only a vanishing fraction of the rows.
+
 Study unrestricted unlabeled compression on ample classes. Can a construction force unshattered messages to be unusable? Investigate both exact size VC and the weighted criterion for powers. For the linear problem, continue conditional resampling at growing depth and investigate noncommuting updates.
 
 ## Ruled out
 
 * Argument. The fourteen implications of #543 alone only bound a marginal by one half. Reversing the central label in a second copy permits equality in both of those bounds. A fractional obstruction needs more constraints.
+
+* Argument. On a domain of size VC plus one missing just one pattern, an optimal decoder must use every proper submask. In a product of circuits with a common rank-$r$ lower class, forcing predictions at a mask by this method may require a rank-$r+1$ intermediate ample class realizing that mask. In the gap-two construction this intermediate already propagates the lower and upper pair constraints through its cubes. Computation. For the seven-coordinate gadget of #543, no rank-three ample intermediate between the two base classes contains the cube on the left triple with the central bit one and all right bits zero. A Boolean satisfiability check required a cube or a missing trace at every mask. This blocks the proposed product with two copies imposing opposite central values.
 
 ## Fractional obstruction
 
