@@ -2,6 +2,6 @@
 
 Status: open
 
-Latest outcome: Draft PR #540 head fbca42de now kernel-checks the sharper finite lower bound 2^t >= 1+binom(M,2)-3P for any injective reencoding of the binary graph points that creates no new affine planes. Each repeated-sum pair is charged to a designated plane, its six pairs are enumerated in the global order, and the palette excludes zero. Nonlinearity is allowed, and the forward preservation of old planes is not required. The theorem proves the sharp counting lower bound, while the exact enumeration of double fibers remains written. Lean 4.35.0 standard-axiom and static audits passed.
+Latest outcome: Draft PR #540 head 47725946 gives exact minimum widths for one through six disjoint prescribed binary planes: 2, 5, 6, 7, 8, 9. The checked counting lower bound matches explicit linear reencodings built from Sidon block labels and pairwise disjoint direction subspaces. An independent finite-field replay enumerated all quartets in all six witnesses. The same positive route also gives an explicit cubic-size family for arbitrary edgeless graphs, but not a subcubic exponent. Static gate passed.
 
-The cubic constructive upper bound remains unchanged. Closing the quadratic/cubic gap, rather than adding another counting variant, is the mathematical question. Draft still awaits independent assembled review.
+Remaining: a method for connected graph encodings or a subcubic-size structured family. The optimal widths are written with finite replay, not a new Lean construction. Draft unchanged.
