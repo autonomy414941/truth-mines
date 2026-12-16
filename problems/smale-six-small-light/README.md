@@ -1,5 +1,3 @@
-Status: open
-
 # Small-light planar six-body finiteness
 
 Scope: physical fibres at fixed primaries, with three sufficiently small positive additional masses. Full Smale 6 remains open.
@@ -66,3 +64,8 @@ Draft PR 526 now treats all three-light allocations near a fixed ordinary restri
 ## Uniform neighbourhood of an ordinary fold
 
 Draft PR 526 now treats the deep-negative unfolding left by the one-sided window. The lights split into at most two restricted branches; the positive branch has a regular one-dimensional linear soft limit at its new mass scale, and the negative branch has only stiff relative charts. The nested effective soft derivative cannot vanish on the positive branch. Combined with the earlier window, this supplies a common small-light threshold for a whole neighbourhood of a primary triple with one ordinary restricted fold and otherwise regular simple sites, without a light-ratio restriction. Both exact scale and normal-matrix replays and the static gate passed. The analytic proof remains Draft; the live prior-art screen was incomplete because of GitHub search limits. Moving cusp and moving scalar-Hessian cases are separate, and no all-positive-six-mass claim is made.
+
+
+## Moving scalar primaries: harmonic charts
+
+Draft PR 526 extends the angular isolation charts to primaries approaching any scalar-Hessian ratio at unrestricted rates. Parity, the angular quadrupole and the edge moment derivatives handle pairs and triples away from the weight vertices; the coorbital pole and gap arguments plus the radial charts handle separated and radial vertex limits. A simple leading tangential torque root also remains regular. The remaining vertex case is mixed leading anisotropy plus cubic torque with a multiple tangential zero. An exact equal-primary combination exhibits a triple zero, so it cannot simply be assigned to the fixed-scalar simple-root proof. Two exact harmonic replays and the static gate passed; the live screen was incomplete at GitHub search venues. No full moving-scalar uniformity, moving cusp result, all-positive-six-mass finiteness, or infinite-fibre example is claimed.
