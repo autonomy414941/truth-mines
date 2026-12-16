@@ -17,11 +17,18 @@ The greatest-extension construction in
 the least extension by finite induced subgraphs force both envelopes to
 agree on any limit of finite graphs.
 
-A possible obstruction would be a Cauchy sequence of finite graphs
-with Lovász theta tending to two and fractional clique-cover numbers
-bounded away from two. In the distinguishability convention every
-nonbipartite graph contains a finite odd cycle with complementary theta
-strictly above two. A bipartite graph maps to two colours.
+Candidate counterexample uses infinite tails in the distinguishability
+convention. Take a disjoint union of finite components K3 times a shift
+graph on increasing d-tuples, with categorical product. Choose d growing
+fast, and the alphabet large enough to force chromatic number going to
+infinity for the shift factors. Every tail has global palette cost three
+by the profile argument. A random ordering of each alphabet gives a
+partial two-colouring by the parity of the minimum's position, dropping
+at most the two endpoints. This gives local fractional cost tending to
+two. Successive tails differ by one finite component, allowing a finite
+cover by maps to the next tail of cost 1+O(1/d). Summability gives Cauchy.
+At a limit the finite-subgraph cost would be at most two, implying
+bipartiteness and contradicting the global cost.
 
 ## Ruled out
 - **Argument.** Approximating a fixed finite graph by a one-letter
@@ -31,9 +38,7 @@ strictly above two. A bipartite graph maps to two colours.
   two. A Cauchy construction of this kind would need block maps.
 
 ## Next
-Study whether a uniform construction of Cauchy high-girth profiles is
-possible, or whether the spectral points force a quantitative form of
-the bipartiteness test on every Cauchy sequence.
+Verify the infinite-tail construction and the distance comparison in Lean.
 
 ## Branch / PR
 No submission.
