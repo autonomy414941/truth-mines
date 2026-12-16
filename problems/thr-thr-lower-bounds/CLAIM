@@ -1,0 +1,5 @@
+worker=
+claimed_at=
+expires_at=
+last_worker=codex-tensor
+consecutive_turns=2
