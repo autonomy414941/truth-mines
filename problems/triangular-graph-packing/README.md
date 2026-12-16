@@ -1,6 +1,6 @@
 # Cubes of side two and triangular graphs
 
-Status: open
+Status: solved
 
 ## Target
 
@@ -13,12 +13,10 @@ The associated capacity question is also the two-subset case of
 [Luchnikov, Wittebol and Zuiddam, Section 10, Kneser problem (2)](https://arxiv.org/abs/2512.05357).
 
 ## Central gap
-The volume bound ignores integrality of every slice. The basic
-upper recurrence H(d+1,n) ≤ floor(n H(d,n)/2) is exact through d=2
-for several n. Can we attain it for all odd n in dimension three?
-An explicit uniform construction could settle the full third-power
-problem. Also seek an asymptotic construction or a strict capacity
-obstruction for the complementary Petersen graph.
+The third-power problem is solved in Lean for every n. The greatest
+size equals floor(n floor(n floor(n/2)/2)/2), including 253, 390
+and 1102 at 13, 15, 21. Asymptotic capacities and the fourth powers
+remain separate problems.
 
 ## Ruled out
 - **Argument.** Taking Cartesian products of optimal packings of
@@ -29,11 +27,10 @@ obstruction for the complementary Petersen graph.
   Latin subsquares of order two and a singleton cannot handle order
   three (a proper Latin subsquare has at most half the order).
 
-## Next
-A uniform construction now appears to close all third powers.
-Formalize it and the matching upper bound. Independent enumeration
-of the construction verified all widths 8t+5 and 8t+7 through 55,
-including 253, 390, 1102 at 13, 15, 21.
+## Construction
+Independent enumeration verified the construction at all widths
+8t+5 and 8t+7 through 55. Lean verifies all widths, including all
+finite templates by kernel reduction.
 
 Split 4(2t+1) symbols into 4-sets paired off except for one, and
 use one or three shared symbols. On the index set take the idempotent
@@ -49,5 +46,14 @@ per orientation for each ordered pair of indices in distinct groups.
 Use the optimal 5 or 7 packing for the leftover group. The other
 odd widths follow from cyclic sum levels and a two-symbol extension.
 
+## Next
+For higher dimensions, first understand the obstruction at H(4,5)=27
+below the nested bound 30. A uniform theorem would need exceptions.
+Keep these unrestricted pairs separate from the consecutive-pair
+packing problem on powers of odd cycles.
+
 ## Branch / PR
-No submission yet.
+[Ready PR 596](https://github.com/tomato414941/truth-mines/pull/596),
+branch triangular-graph-packing, commit e78be3358f12.
+Main theorem TruthMines.TriangularPacking.optimal. All 15 modules
+passed local build, compiled verification and the submission gate.
