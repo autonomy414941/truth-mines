@@ -2,6 +2,6 @@
 
 Status: open
 
-Latest outcome: Draft PR #540 head 59ef767b proves exact stratified stability for the squared-size geometric flag objective. If the first incomplete outer layer leaves dimension h, the sharp minimum deficit is q(q-1)q^(2(h-2)), so some complete flag agrees outside a residual set of O_q(sqrt(Delta)) points. For q>=3, all tier extremizers split one outer coset into parallel pieces and leave a flag in the punctured coset. A four-edge matching in three bits, directly checked, gives binary tier extremizers not obtained by this refinement for h>=3. Static gate passed.
+Latest outcome: Draft PR #540 head 32413969 completes the geometric equality classification at every first-incomplete binary flag tier. The three largest pieces have an affine codimension-two complement by Fourier integrality and Parseval; the smaller pieces are a flag inside that complement punctured at zero. The four equal-size flats split into parallel, two-pair, and distinct-direction quotient types. The exact count at fixed residual dimension h is ([h choose 2]_2 + 98[h choose 3]_2) times the number of complete flags in dimension h-2. Exact coordinate enumeration confirmed all three counts through dimension four; static gate passed.
 
-This remains a written geometric result and does not assert an operational equality statement. The quadratic/cubic encoding gap is unchanged. Draft unchanged.
+This is a separate geometric counting result and not an operational equality or a narrowing of the graph compression exponent gap. Draft unchanged.
