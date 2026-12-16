@@ -29,7 +29,7 @@ lemma apply_succ (A W : ℕ → ℝ) (j : ℕ) :
     applySeq A W (j+1) = (∑ i ∈ Icc 1 j, A i * W (j+1-i)) + A (j+1) * W 0 := by
   rw [applySeq, sum_Icc_succ_top (by omega), Nat.sub_self]
 
-private lemma interchange (A E W : ℕ → ℝ) (m : ℕ) :
+lemma interchange (A E W : ℕ → ℝ) (m : ℕ) :
     applySeq A (applySeq E W) m = applySeq E (applySeq A W) m := by
   unfold applySeq
   simp_rw [mul_sum]

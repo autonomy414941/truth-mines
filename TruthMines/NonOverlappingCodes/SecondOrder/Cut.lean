@@ -24,7 +24,7 @@ variable {A B W : ℕ → ℝ} {c d t : ℝ} {q n h : ℕ}
 def layer (n : ℕ) (A B : ℕ → ℝ) (m : ℕ) : ℝ :=
   ∑ i ∈ Icc (m-n/2) (min (n/2) (m-1)), A i * B (m-i)
 
-private lemma layers (hn : 4 ≤ n) (f : Segment (n/2) A B d)
+lemma layers (hn : 4 ≤ n) (f : Segment (n/2) A B d)
     (he : rest A (n/2) * rest B (n/2) = 0) :
     ∑ m ∈ Icc (n/2+1) n, layer n A B m = d := by
   refine Eq.trans ?_ (f.beyond (by omega) he)
@@ -72,7 +72,7 @@ private lemma middle (hn : 4 ≤ n) (f : Capped (n/2) A B c d)
   · rw [layer, Icc_eq_empty_of_lt (by omega), sum_empty, mul_zero]
     exact sq_nonneg _
 
-private lemma layer_nonneg (f : Segment (n/2) A B d) (m : ℕ) :
+lemma layer_nonneg (f : Segment (n/2) A B d) (m : ℕ) :
     0 ≤ layer n A B m :=
   sum_nonneg fun _ _ => mul_nonneg (f.left _) (f.right _)
 
@@ -94,7 +94,7 @@ private lemma total_bound (hn : 4 ≤ n) (f : Capped (n/2) A B c d)
   linarith only [hmain, middle hn f he,
     mul_le_mul_of_nonneg_right hu (layer_nonneg f.toSegment n)]
 
-private lemma dp_identity (F : FeasibleProfile q n) (t : ℝ) :
+lemma dp_identity (F : FeasibleProfile q n) (t : ℝ) :
     (halfHorizonDP n F.l F.r : ℝ) * t^n =
       ∑ m ∈ Icc (n/2+1) n,
         scaled (halfHorizonWeight F.l F.r) t (n-m) * layer n (scaled F.l t) (scaled F.r t) m := by
