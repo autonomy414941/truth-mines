@@ -1,0 +1,35 @@
+schema_version = 1
+family = "tsp-three-port-rounding"
+description = "Exact local Eulerian rounding certificates for three-port subtour blocks."
+
+[[claims]]
+id = "three-port-local-rounding"
+summary = "Verify complete real seven-slot and half-integral nine-slot boundary laws, plus a sixth-integral example."
+tier = "standard"
+
+[[claims.checks]]
+name = "real-seven-slot"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_three_port_seven_full.py"]
+timeout_seconds = 60
+expect_stdout_contains = ["PASS 384 labeled vertices, 13 robust orbits"]
+
+[[claims.checks]]
+name = "half-integral-nine-slot"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_three_port_nine_half.py"]
+timeout_seconds = 60
+expect_stdout_contains = ["failed 0"]
+
+[[claims.checks]]
+name = "sixth-integral-nine-slot"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_three_port_nine_sixth.py"]
+timeout_seconds = 30
+expect_stdout_contains = ["PASS: extreme rank 10"]
+
+[[claims.checks]]
+name = "reject-factor-one"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_three_port_seven_full.py", "--test-impossible"]
+timeout_seconds = 60
