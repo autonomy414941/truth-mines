@@ -6,4 +6,4 @@ Decide whether the Euclidean unit-distance graph has chromatic number six or sev
 
 [Truth Mines draft PR #518](https://github.com/tomato414941/truth-mines/pull/518) records probabilistic formulations and restricted variants, not a solution.
 
-Current finite candidate: the 28,704-point second reflected heptagon configuration. Best checked trial: 99 monochromatic edges with six labels. The graph's ordinary six-colorability remains unknown.
+The 28,704-point M2 stress configuration is now eliminated as a seven-color witness by an explicit ordinary six-coloring. A new real-plane candidate must exceed the size thresholds proved by O'Neill–Kirkby et al., not merely be hard for a numerical optimizer.
