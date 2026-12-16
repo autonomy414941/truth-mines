@@ -33,19 +33,3 @@ and proves unconditionally from Mathlib's `AddSubmonoid ℕ`:
 | `zhaiF`, `zhaiF_eq_half_of_dim_two`, `zhai_limit_exists_and_ge`, `zhai_limit_ne_inv` | **Zhai's Limit Question (Zhai §5, Question 1):** $F(M, 2) = 1/2$ for all $M$, while for every $e \ge 3$ the limit $L = \lim_{M \to \infty} F(M, e)$ exists and satisfies $L \ge \frac{1}{e} + b_e > \frac{1}{e}$, so $L \ne \frac{1}{e}$. |
 
 [`Questions.lean`](Questions.lean) registers two `@[open_question]` propositions for `#frontier`: `FiniteWilfCounterexamplesAtFixedEmbeddingDim`, settled by `finiteWilfCounterexamplesAtFixedEmbeddingDim_proved`, and `ZhaiLimitingDensityEqualsInverseEmbeddingDim`, refuted by `zhaiLimitingDensityEqualsInverseEmbeddingDim_refuted`. The exact value of $\lim_{M \to \infty} F(M, e)$ for $e \ge 3$ and Wilf's conjecture itself stay open.
-
-## Verification
-
-From a full Lake build workspace:
-
-```sh
-lake build TruthMines.WilfKunzCertificates.Questions
-python3 tools/verify_lean.py --compiled TruthMines/WilfKunzCertificates/*.lean
-```
-
-Against the standalone prebuilt Mathlib environment:
-
-```sh
-lean-mathlib TruthMines/WilfKunzCertificates/Main.lean
-check-lean-claim --standalone TruthMines/WilfKunzCertificates/Main.lean
-```

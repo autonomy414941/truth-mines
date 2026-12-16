@@ -1,6 +1,6 @@
 # Conway's 99-Graph Problem and the 27 Partial-Pair Bound
 
-Conway's 99-graph problem ([OEIS A248380](https://oeis.org/A248380/a248380.pdf)) asks whether there exists a simple graph $G$ on $99$ vertices in which every adjacent vertex pair shares a unique common neighbor ($\lambda = 1$) and every distinct non-adjacent vertex pair shares two common neighbors ($\mu = 2$). Every edge of such a graph lies in a unique triangle ($231$ triangles in total), motivating the study of partitions of $V(G)$ into $33$ pairwise vertex-disjoint triangles. For any $33$-triangle partition $T$, two distinct triangles meet in $0, 1, 2,$ or $3$ edges; an unordered pair of triangles joined by $1$ or $2$ edges is a **partial pair**, and an isolated vertex of the partial-pair graph (meeting every other triangle in $0$ or $3$ edges) is a **pure triangle**.
+Conway's 99-graph problem ([Conway, *Five $1,000 Problems*](https://oeis.org/A248380/a248380.pdf)) asks whether there exists a simple graph $G$ on $99$ vertices in which every adjacent vertex pair shares a unique common neighbor ($\lambda = 1$) and every distinct non-adjacent vertex pair shares two common neighbors ($\mu = 2$). Every edge of such a graph lies in a unique triangle ($231$ triangles in total), motivating the study of partitions of $V(G)$ into $33$ pairwise vertex-disjoint triangles. For any $33$-triangle partition $T$, two distinct triangles meet in $0, 1, 2,$ or $3$ edges; an unordered pair of triangles joined by $1$ or $2$ edges is a **partial pair**, and an isolated vertex of the partial-pair graph (meeting every other triangle in $0$ or $3$ edges) is a **pure triangle**.
 
 Yi Yu ([Zenodo 24803909](https://zenodo.org/records/24803909), December 3, 2026) gave an unformalized proof that every $33$-triangle partition of a putative Conway 99-graph has at least $26$ partial pairs. This package establishes the strict improvement **$p \ge 27$ partial pairs** (`TrianglePartition.partialPairCount_ge_27`) and **$p_0 \le 21$ pure triangles** (`TrianglePartition.card_pureTriangles_le_21`), together with foundational local, spectral, and second-neighborhood structure theorems for $G$.
 
@@ -23,13 +23,3 @@ Yi Yu ([Zenodo 24803909](https://zenodo.org/records/24803909), December 3, 2026)
 - `PureTriangleObstruction.lean` — Minimum non-binary weight classification `cubicKMatrix_range_small_bad` and `pure_binary_factorization_card_le_21`.
 - `TrianglePartition.lean` — `TrianglePartition`, `interEdgeCount`, `partialPairGraph`, `partialPairCount`, `card_pureTriangles_le_21`, and `partialPairCount_ge_27`.
 - `Questions.lean` — `@[open_question, search_keys ...]` frontier declarations and settlement theorems.
-
-## Verification
-
-From the repository root:
-
-```sh
-lake build TruthMines.Conway99Graph.Questions
-check-lean-claim --standalone TruthMines/Conway99Graph/*.lean
-python3 -E -B tools/check_submission.py --diff main --run-verifiers
-```

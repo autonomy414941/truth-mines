@@ -34,12 +34,3 @@ Compared with the prior work above, our Lean 4 formalization lowers `linearScale
 5. `Below7Over48.lean`: single sub-bin fixed-strip lemma, 23-step (`118`-sub-bin) adaptive-width moderate-corank schedule (`Automaton.resetThreshold_le_moderate_corank_schedule`), above-half Pin–Frankl tail, all-$n$ quadratic-remainder bounds (`Automaton.stronglyConnected_resetThreshold_le`, `Automaton.general_resetThreshold_le_with_quad`), and main asymptotic theorem `exists_threshold_resetThreshold_le_sub_10_pow_13`.
 6. `ExplicitSmallRemainderBound.lean`: parametric AP-bin + Pin–Frankl crossover prefix bound `Automaton.minCorankLength_half_le_crossover`, above-half gap sum `Automaton.sum_corankGap_half_to_top_le`, single-shot and strip-assisted word-level closure lemmas, 103-leaf strongly connected all-$n$ theorem `Automaton.stronglyConnected_resetThreshold_le_41_over_250`, general all-$n$ theorem `Automaton.resetThreshold_le_41_over_250`, and comparison theorems `explicit_bound_lt_borisov_for_all_pos`, `explicit_bound_lt_pin_frankl`, `explicit_bound_lt_shitov_leading`, and `explicit_bound_lt_hong_leading`.
 7. `Questions.lean`: `@[open_question]` and `@[search_keys]` frontier declarations (`SubSevenFortyEightTenPowThirteenResetBound`, `ExplicitAllStateFortyOneTwoFiftyResetBound`, `SourceDefectAndFiberMultiplicityCorankGapBounds`, `CernyQuadraticResetConjecture`, and `BinaryThirteenStateCernyConjecture`).
-
-## Verification
-
-Audit all seven modules with the standalone Lean 4 kernel claim checker and submission gate:
-
-```bash
-check-lean-claim --standalone TruthMines/CernyCubicResetBound/*.lean
-python3 -E -B tools/check_submission.py --diff main --run-verifiers
-```
