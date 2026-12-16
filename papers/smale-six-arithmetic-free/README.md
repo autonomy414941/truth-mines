@@ -5,8 +5,7 @@ different route from the earlier resonant-mass arithmetic draft.
 No previous draft is required for the argument. Do not merge without
 independent review of the analytic and geometric bridges below.
 
-Fix positive masses A,B satisfying
-`A B/(A+B)^2 != 16/75`. For all sufficiently small fixed c>0,
+Fix arbitrary positive masses A,B. For all sufficiently small fixed c>0,
 the candidate gives finiteness of the physical planar central
 configurations for
 
@@ -19,9 +18,10 @@ orthant (the threshold may depend on c). Here finiteness is modulo
 translation, rotation and scaling. There is no arithmetic assumption,
 nor a hypothesis on the relative ratios of the final three masses.
 In particular equal primaries A=B are covered; general positive
-masses and the excluded binary ratio are not claimed.
+mass vectors outside this small-mass regime are not claimed.
 
 Main argument: [binary-intermediate-arithmetic-free-candidate.md](binary-intermediate-arithmetic-free-candidate.md).
+The [exceptional binary addendum](exceptional-binary-hessian-addendum.md) removes the mass-ratio exception still written in the first manuscript.
 Supporting sequence and Jacobian reduction:
 [arithmetic-free-local-jacobian.md](arithmetic-free-local-jacobian.md).
 
@@ -62,5 +62,7 @@ disjointness from earlier sufficient conditions is asserted.
 
 `python3 verify-angular-and-binary.py` (SymPy) verifies the exact
 third/fourth angular coefficients and the restricted binary Hessian.
+`python3 verify-exceptional-binary.py` checks the nonzero first-order
+off-diagonal coefficient at the formerly excluded binary ratio.
 The structural analytic arguments are not machine-checked and are
 the reason this is Draft rather than Ready.

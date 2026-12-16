@@ -4,6 +4,9 @@
 of the finite-place arguments in the resonant-mass draft. It is not a
 solution for arbitrary positive masses or a Lean formalization.
 
+The [exceptional binary addendum](exceptional-binary-hessian-addendum.md) removes
+the restriction on A,B in the initial theorem below.
+
 ## Statement and closest comparison
 
 Fix positive masses A,B with
