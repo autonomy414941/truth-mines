@@ -1,5 +1,7 @@
 # Unconditional Prime Gaps: BoundedPrimeGapAtMost 1 242
 
+Status: open
+
 ## Target
 Prove `BoundedPrimeGapAtMost 1 242` (`< 246`, advancing the peer-reviewed unconditional Polymath8b record `H_1 <= 246`) unconditionally in Lean 4 from the standard three Lean axioms `[propext, Classical.choice, Quot.sound]` only (`DHL 49 2` and `DHL 50 2`).
 
