@@ -81,13 +81,37 @@ summing over the hidden matching states before squaring. A six-letter
 two-colour example with all cross-intersections nonempty has decay
 ratio 8/9.
 
-**Next argument.** Advance from potential trees to actual finite
-random matchings. Expose one of the finite tests adaptively by
-requesting simultaneous steps to unused vertices of specified types.
-While a positive fraction of every type remains, permutation switching
-bounds each conditional success probability below by a uniform
-constant. Repeat linearly many times for exponentially small failure.
-A realized test should force its total to vanish if all synchronized
-components balance, by telescoping the flow. This would exclude even
-type weightings selected after seeing the whole matching, with an
-error small enough to handle subexponential conditioning.
+**Lean, primary result.** [PR 716](https://github.com/tomato414941/truth-mines/pull/716),
+`TruthMines.PairedTrees.rare_cancellation`, passed the selected
+build and compiled and static audits. In the actual independent
+uniform matching model there is a constant K depending only on the two
+reference models. If every type in each population of size n has
+at least ρn+2mK+1 copies, 0<ρ≤1, the exceptional fraction is at most
+J(1−(ρ²)^K)^m. Here J counts root pairs plus pairs of ports of
+each generator. Exceptional means some pair of nonzero complex type
+weightings balances *every* connected component of simultaneous
+steps. The functions may be chosen after seeing both matchings and
+can have zero entries. The reference distributions certify observed
+word decay and need not equal actual proportions.
+
+**Lean, proof of the probability bound.** Expose one test adaptively.
+Each request for a common step to a fresh pair of prescribed types
+has conditional probability at least ρ² by a switching injection.
+A successful exposure forces the test to vanish under any balancing
+by telescoping the flow. Repetition and a union bound over the
+finite tests work simultaneously for all complex coefficient choices.
+For fixed positive type proportions this gives an exponential bound
+in the smaller population. The consequence for conditioning of
+subexponential cost follows by ordinary division (argument).
+
+## Remaining questions
+
+The central characteristic-zero conjecture is open. The proof
+leaves room for exceptional configurations, extra product
+identifications in the quotient, or separate coefficients at
+individual copies of a type. In particular it does not give a new
+zero-divisor-free group. A promising separate question is whether
+the cone quotient has sufficiently few additional product
+identifications for an imbalance witness to survive. No such
+control was used in the theorem.
+
