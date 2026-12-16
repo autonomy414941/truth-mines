@@ -129,3 +129,20 @@ Allow nonadditive updates or a relation between states that depends
 on both states separately. Noncausal scores depending on the entire
 word need no state interpretation. No bound here rules out a strict
 code of rate √5, even in the paired bins.
+
+
+## Current investigation
+
+**Computation.** Independently checked the failed difference one in the
+(5^n+1)/2 cyclic construction with exact rational arithmetic for n from
+1 through 150. The geometric bounds in the earlier card also give it
+for every n.
+
+**Argument to explore.** Aim at the full spectrum comparison for 5/2,
+using positive input and output pentagon kernels and a signed dual.
+Every rounding of a strict circle word by a site partition yields
+a pentagon word. To rule out an almost rate-one map, try to prove
+an exponential loss even for mixed output sites by exploiting all
+roundings together, as opposed to constraining each site separately.
+This would address the spectrum distance, leaving open which spectral
+point witnesses any gap.
