@@ -1,6 +1,6 @@
 # Binary consensus space complexity
 
-Status: solved for the original threshold on binary objects.
+Status: solved
 
 ## Result
 For every n ≥ 2, deterministic anonymous obstruction-free binary consensus is possible with 2n−2 **readable binary swaps**. See [#538](https://github.com/tomato414941/truth-mines/pull/538) and the proof guide in TruthMines/BitConsensus. This beats the 2n−1 upper bound in [Ovens, Table 1](https://arxiv.org/pdf/2305.06507v2#page=4). The algorithm uses individual reads and swaps, with equal consecutive collections replacing an atomic snapshot.
