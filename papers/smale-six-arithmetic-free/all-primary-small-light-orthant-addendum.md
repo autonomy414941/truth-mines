@@ -13,54 +13,29 @@ pointwise sufficiently-small-mass result, not an effective uniform
 threshold, a count, or finiteness for all positive six-body masses.
 The analytic small-light charts across this Draft still require
 independent review; the certificate below checks the remaining
-order-three restricted-site calculation, not the full classification or
-continuation theorem. The all-primary assembly remains conditional on
-the uniqueness and root-order input below.
+restricted-site classification, not the full continuation theorem.
 
-## Published input and the precise missing test
+## Restricted-site classification
 
-The degenerate restricted equilibria of the equilateral primary
-shape lie inside the primary triangle, by
+The position-space simple closed analytic curve of degenerate
+equilateral restricted sites follows from
 [Barros–Leandro (2011)](https://doi.org/10.1137/100789701).
-We use the published computer-assisted classification of
-[Figueras–Tucker–Zgliczyński (2024)](https://doi.org/10.1007/s10884-022-10230-6)
-as follows. Sections 3 and 7.2–7.3 confine degeneracies to the
-ordered normalized mass region
-\[
-m_1=st,\quad m_2=(1-s)t,\quad m_3=1-t,\quad
-0\le s\le\tfrac12,\quad .55\le t\le .58.
-\]
-The first run of Section 7.3 excludes the part \(s\le .2\)
-(the inner lists there are only the no-root or regular cases).
-Thus any degeneracy has normalized primary masses in
-\([.11,.45]\), with at least one mass at least \(.42\).
-We do not use any additional numerical location of the
-bifurcation curve in mass space.
+The [discriminant arc addendum](restricted-discriminant-arc-addendum.md)
+uses that result with a reproducible dyadic computation to prove that
+each labelled positive primary mass vector has at most one degenerate
+restricted site. It checks radial transversality and strict mass
+ordering, and excludes all kernel-cubic zeros outside the independently
+certified symmetric cusp neighbourhood. It also verifies the needed
+mass bounds on the retained cubic boxes, so the classification no longer
+depends on the intended middle-region FTZ run in Section 7.3. The local
+contraction below completes the uniqueness of the cubic site, and
+the nonzero reduced quartic there distinguishes cubic from quadratic
+reduced force.
 
-**Outstanding reproducibility issue.** The middle-region record in
-FTZ Section 7.3 describes the intended interval for s as [0.20,0.25],
-but the published execution image repeats [0.25,0.50]. The cusp ratio
-lies in the affected region. This is not evidence that the theorem is
-false, but the displayed record does not independently establish the
-derivative and connectedness input used here. The following step is
-conditional on a corrected record or a reproducible replacement.
-
-Section 6.5 and the intended exhaustive lists in Section 7.3 would
-give at most one singular restricted equilibrium
-for each fixed primary triple, and its reduced force has root order
-two or three. In the **s210** type only one connected reduction
-graph can have a multiple root and the second derivative is
-nonzero there. In the **s300** type all candidates lie on a
-single reduction graph with nonzero third derivative. The other
-exhaustive list types have no multiple roots. Rolle's argument
-in Lemma 14 applies with multiplicities: two distinct double
-roots on a connected interval force a zero of the third derivative
-between them. A triple root together with a second multiple root
-is likewise impossible. The associated regular elimination
-and nonsingular coordinate changes preserve root order.
-This uses the derivative and connectedness certificates reported
-in the paper, rather than inferring local types solely from the
-count of eight, nine, or ten distinct roots.
+The independent audit found that the published FTZ middle-region image
+repeats the neighbouring interval. We do not interpret that as a
+mathematical counterexample; the replacement above removes the
+derivative and connectedness certification from the dependency list.
 
 The existing response-free result covers root order two. The
 missing test is to identify **all** order-three sites. In
