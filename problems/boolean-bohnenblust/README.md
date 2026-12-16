@@ -81,3 +81,24 @@ large absorb failures of balance. The strict gain pays for the
 omitted levels zero, one and two using the base estimate. The
 factor r+1 in the potential saves half a degree power in the
 final estimate.
+
+## Uniform refinement in progress
+
+Lean has checked the quadratic bound with a logarithmic loss,
+the tensorized noise estimate, the weighted entropy inequality and
+the single-complement estimate. For the sharper target d² log²(d+1)
+use L about 1000(1+log d), β=3/2+100/L, A=200. At size r≥3 keep
+just the colorings with no block exceeding half. With t_j the
+multiplicities, summing the projection lower bounds gives each
+retained set coefficient at least
+
+    L(r+1) + 200r/L + 392 − (4/r)∑ t_j²
+
+after summing the entropy terms. Bad colorings are paid for by
+subtracting (32 L/r²)∑(t_j³−t_j) for every coloring. The unweighted
+third factorial moment counts triples, giving expectation at most
+32r/L+96 for this penalty. Hence (L+1/L)(r+1) in expectation is
+available. This allows level-two weight of order L^(−2), requiring
+normalization by L^(3/2) times the improved level-two bound. Tune
+the exponential test for the large rows to cost sqrt(log(d+1)).
+These calculations are by argument until the complete proof checks.
