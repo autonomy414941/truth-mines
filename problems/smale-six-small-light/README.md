@@ -70,6 +70,6 @@ Author audit of the late moving-cusp charts checked the normalized projection de
 
 ## Boundary regimes for the six-body problem
 
-Draft 526 has a uniform arbitrary-terminal-ratio intermediate wedge near every positive binary. For genuinely comparable lights it now gives 3192 labelled configurations near equal primary and equal normalized light weights, counting all five site allocations using the published Moczurad–Zgliczynski PHU inputs. Arithmetic replay is author-side, and PHU and continuation are not independently reviewed here. Earlier 3+3, 4+2 and 5+1 exclude limits with at least three positive coordinates on their candidate inputs. Next attack anisotropic four-light complex isolation beyond this equal-weight neighbourhood using Gram and inverse-cube Laplacian constraints. One-positive boundary and interior remain.
+Draft 526 treats the one-positive normalized four-light weight vertex (uniform intermediate wedge) and every three-positive open face at any fixed positive binary. The face proof uses a complex pole obstruction for an anisotropic fixed-source test. It also counts 3192 near four comparable equal lights and equal primaries using the published PHU inputs. Author and static checks only; independent audit pending. Next test the two-positive edges: two vanishing labels may collide at an anisotropic two-source test point. The general four-positive region, one-positive primary boundary and mass-simplex interior remain.
 
 Status: open
