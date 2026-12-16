@@ -1,4 +1,3 @@
-import Mathlib.Analysis.Calculus.FDeriv.Comp
 import TruthMines.SelfSimilarVacuumTwist.ThirdOrderEvaluation
 import TruthMines.SelfSimilarVacuumTwist.PolarAdjointIBP
 
@@ -2089,8 +2088,9 @@ theorem abs_quarticRicciRemWithin_le
           42614784 * BK ^ 4 := by
         have := abs_mul_le' (hGge2 γ a1 b1) (hChr b1 a2 b2) (by positivity); nlinarith
       linarith [abs_add_le' (abs_add_le' u1 u2) u3]
-    have hrho : ∀ ρ : Fin 4, _ ≤ 90000000 * BK ^ 4 := fun ρ => by
-      linarith [abs_sub_le' (hrho_half γ ρ α β) (hrho_half β ρ α γ)]
+    have hrho := fun ρ : Fin 4 =>
+      le_trans (abs_sub_le' (hrho_half γ ρ α β) (hrho_half β ρ α γ))
+        (by linarith : 45000000 * BK ^ 4 + 45000000 * BK ^ 4 ≤ 90000000 * BK ^ 4)
     linarith [abs_add_le' (abs_fin4_sum_le hdelta) (abs_fin4_sum_le hrho)]
   linarith [abs_fin4_sum_le hgamma]
 
@@ -2537,7 +2537,8 @@ theorem abs_polarAdjointMIBP_sub_axialLambdaIBP_le
       have c2 : |(5 / 48 : ℝ) * 3 *
           bilinearEval (R₂ x) ![0, -x 3 * x 1, -x 3 * x 2, 1 - x 3 ^ 2]
             (azimuthalKillingVec x)| ≤ 5 * M₂ := by
-        rw [abs_mul]; norm_num; linarith
+        have h516 : |(5 / 48 : ℝ) * 3| = 5 / 16 := by norm_num
+        rw [abs_mul, h516]; linarith only [hg23]
       linarith [abs_mul_le' c1 c2 (by norm_num)]
     have hwbd1 : |(5 / 21 : ℝ) * legendreP2 u - (33 / 560 : ℝ) * legendreP4 u| ≤ 2 := by
       have c1 : |(5 / 21 : ℝ) * legendreP2 u| ≤ 10 / 21 := by
@@ -2564,7 +2565,8 @@ theorem abs_polarAdjointMIBP_sub_axialLambdaIBP_le
       have b3 : |(5 / 48 : ℝ) * 3 *
           bilinearEval (R₂ x) ![0, -x 3 * x 1, -x 3 * x 2, 1 - x 3 ^ 2]
             (azimuthalKillingVec x)| ≤ 5 * M₂ := by
-        rw [abs_mul]; norm_num; linarith
+        have h516 : |(5 / 48 : ℝ) * 3| = 5 / 16 := by norm_num
+        rw [abs_mul, h516]; linarith only [hg23]
       linarith [abs_add_le' (abs_add_le' b1 b2) b3]
   have hSphBulk : ∀ s ∈ Set.Icc (-1 : ℝ) 1,
       |sphereAvg (polarBulkDiffFn R₁ R₂) s| ≤ 2 * (2620 * M₁ + 50 * M₂) :=
@@ -2692,7 +2694,7 @@ theorem biConeFeffermanGrahamFiniteEpsObstruction :
         partialDerivWithin_cone_const_mul ε hx hdf α]
     simp only [hpdZ, Fin.sum_univ_four] at hg_hom hf_hom ⊢
     dsimp only [Z, F, Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
-    linarith
+    linear_combination hg_hom - ε * hf_hom
   -- Rpow / algebraic scale bounds on a = |ε|
   let a : ℝ := |ε|
   have ha_pos : 0 < a := hε_pos
@@ -2707,12 +2709,13 @@ theorem biConeFeffermanGrahamFiniteEpsObstruction :
     norm_num
   have hs_le : s_half ≤ (1 / 10 ^ 30 : ℝ) := by
     have hsq_le : s_half ^ 2 ≤ (1 / 10 ^ 30 : ℝ) ^ 2 := by
-      rw [hs_sq]; linarith
-    nlinarith
+      rw [hs_sq]; linarith only [ha_le]
+    nlinarith only [hs_nonneg, hsq_le]
   have hrpow32 : a ^ ((3 : ℝ) / 2) = a * s_half := by
     have hsplit : ((3 : ℝ) / 2) = (1 : ℝ) + ((1 : ℝ) / 2) := by norm_num
     rw [hsplit, Real.rpow_add ha_pos, Real.rpow_one]
   let BZ : ℝ := (1 / 10000 : ℝ) * a ^ ((3 : ℝ) / 2)
+  have hZB : BoundedC2WithinOnUnitSlice Z BZ := hZ_bound
   have hBZ_eq : BZ = (1 / 10000 : ℝ) * a * s_half := by
     dsimp only [BZ]; rw [hrpow32]; ring
   have hBZ0 : 0 ≤ BZ := by
@@ -2723,14 +2726,22 @@ theorem biConeFeffermanGrahamFiniteEpsObstruction :
         (1 / 100000000 : ℝ) * a ^ 2 * (s_half ^ 2) := by ring
     rw [this, hs_sq]; ring
   have hBZ_le : BZ ≤ (1 / 10 ^ 34 : ℝ) * a := by
-    rw [hBZ_eq]; nlinarith
+    calc BZ = (1 / 10000 : ℝ) * a * s_half := hBZ_eq
+      _ ≤ (1 / 10000 : ℝ) * a * (1 / 10 ^ 30 : ℝ) :=
+          mul_le_mul_of_nonneg_left hs_le (by positivity)
+      _ = (1 / 10 ^ 34 : ℝ) * a := by ring
+  have hBZ_const : BZ ≤ (1 / 10 ^ 94 : ℝ) :=
+    le_trans hBZ_le
+      (le_trans (mul_le_mul_of_nonneg_left ha_le (by norm_num)) (by norm_num))
   let BK : ℝ := a * 1200 + BZ
   have hFB : BoundedC2WithinOnUnitSlice F 1200 :=
     boundedC2WithinOnUnitSlice_fgAxialQuadrupoleWave
   have hKB : BoundedC2WithinOnUnitSlice K BK :=
-    boundedC2WithinOnUnitSlice_add_smul ε hFC2 hZC2 hFB hZ_bound
-  have hBK_le_a : BK ≤ 1201 * a := by dsimp only [BK]; linarith
-  have hBK_small : BK ≤ (1 / 16 : ℝ) := by linarith
+    boundedC2WithinOnUnitSlice_add_smul ε hFC2 hZC2 hFB hZB
+  have hBK_le_a : BK ≤ 1201 * a := by
+    dsimp only [BK]; linarith only [hBZ_le, ha_pos]
+  have hBK_small : BK ≤ (1 / 16 : ℝ) := by
+    linarith only [hBK_le_a, ha_le]
   -- Define continuous polynomial error tensors E_Lambda and E_M on Spacetime4
   let RlinZ := linearizedRicciWithin SelfSimilarDoubleCone Z
   let R2FF := quadraticRicciBilinWithin SelfSimilarDoubleCone F F
@@ -2783,7 +2794,8 @@ theorem biConeFeffermanGrahamFiniteEpsObstruction :
         (-1 : ℝ) • ((1 : ℝ) • (((1 : ℝ) • RlinZ x + (ε ^ 2) • R2FF x) + ε • R2FZ x) +
           (ε ^ 3) • R3F x) + (0 : ℝ) • RlinZ x := by
       funext x; ext α β
-      simp [E_Lambda]
+      simp only [E_Lambda, Matrix.neg_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
+      ring
     rw [hrew,
       axialLambdaIBP_linear (-1) 0
         (fun α β => by
@@ -2846,15 +2858,15 @@ theorem biConeFeffermanGrahamFiniteEpsObstruction :
         quarticRicciRemWithin SelfSimilarDoubleCone K x α β := by
       have ht_ab := congr_fun (congr_fun htaylor α) β
       rw [hlinK, hquadK] at ht_ab
-      simp only [E_Lambda, R3F, Matrix.neg_apply, Matrix.add_apply, Matrix.sub_apply,
-        Matrix.smul_apply, smul_eq_mul] at ht_ab ⊢
-      linarith
+      simp only [E_Lambda, R3F, Matrix.zero_apply, Matrix.neg_apply, Matrix.add_apply,
+        Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul] at ht_ab ⊢
+      linarith only [ht_ab]
     have b_zz : |quadraticRicciBilinWithin SelfSimilarDoubleCone Z Z x α β| ≤
         (256 / 100000000 : ℝ) * a ^ 3 := by
-      have := abs_quadraticRicciBilinWithin_le hZ_bound hZ_bound hx α β
-      have hsq : 256 * BZ * BZ = 256 * BZ ^ 2 := by ring
-      rw [hsq, hBZ_sq] at this
-      linarith
+      calc |quadraticRicciBilinWithin SelfSimilarDoubleCone Z Z x α β|
+          ≤ 256 * BZ * BZ := abs_quadraticRicciBilinWithin_le hZB hZB hx α β
+        _ = 256 * BZ ^ 2 := by ring
+        _ = (256 / 100000000 : ℝ) * a ^ 3 := by rw [hBZ_sq]; ring
     have b_cub : |(cubicRicciWithin SelfSimilarDoubleCone K x - (ε ^ 3) • R3F x) α β| ≤
         (1 / 1000000 : ℝ) * a ^ 3 := by
       dsimp only [K, R3F]
@@ -2866,63 +2878,91 @@ theorem biConeFeffermanGrahamFiniteEpsObstruction :
           cubicRicciTrilinWithin SelfSimilarDoubleCone Z F F x α β)| ≤
           7741440000 * a ^ 2 * BZ := by
         rw [abs_mul, hε2]
-        have s1 := abs_cubicRicciTrilinWithin_le hFB hFB hZ_bound hx α β
-        have s2 := abs_cubicRicciTrilinWithin_le hFB hZ_bound hFB hx α β
-        have s3 := abs_cubicRicciTrilinWithin_le hZ_bound hFB hFB hx α β
+        have s1 := abs_cubicRicciTrilinWithin_le hFB hFB hZB hx α β
+        have s2 := abs_cubicRicciTrilinWithin_le hFB hZB hFB hx α β
+        have s3 := abs_cubicRicciTrilinWithin_le hZB hFB hFB hx α β
         have ssum : |cubicRicciTrilinWithin SelfSimilarDoubleCone F F Z x α β +
             cubicRicciTrilinWithin SelfSimilarDoubleCone F Z F x α β +
             cubicRicciTrilinWithin SelfSimilarDoubleCone Z F F x α β| ≤
             7741440000 * BZ := by
-          linarith [abs_add_le' (abs_add_le' s1 s2) s3]
-        nlinarith [sq_nonneg a]
+          have h123 := abs_add_le' (abs_add_le' s1 s2) s3
+          linarith only [h123]
+        calc a ^ 2 * |cubicRicciTrilinWithin SelfSimilarDoubleCone F F Z x α β +
+              cubicRicciTrilinWithin SelfSimilarDoubleCone F Z F x α β +
+              cubicRicciTrilinWithin SelfSimilarDoubleCone Z F F x α β|
+            ≤ a ^ 2 * (7741440000 * BZ) := mul_le_mul_of_nonneg_left ssum (sq_nonneg a)
+          _ = 7741440000 * a ^ 2 * BZ := by ring
       have t_fzz : |ε * (cubicRicciTrilinWithin SelfSimilarDoubleCone F Z Z x α β +
           cubicRicciTrilinWithin SelfSimilarDoubleCone Z F Z x α β +
           cubicRicciTrilinWithin SelfSimilarDoubleCone Z Z F x α β)| ≤
           6451200 * a * BZ ^ 2 := by
         rw [abs_mul]
-        have s1 := abs_cubicRicciTrilinWithin_le hFB hZ_bound hZ_bound hx α β
-        have s2 := abs_cubicRicciTrilinWithin_le hZ_bound hFB hZ_bound hx α β
-        have s3 := abs_cubicRicciTrilinWithin_le hZ_bound hZ_bound hFB hx α β
+        have s1 : |cubicRicciTrilinWithin SelfSimilarDoubleCone F Z Z x α β| ≤ 2150400 * BZ ^ 2 :=
+          le_trans (abs_cubicRicciTrilinWithin_le hFB hZB hZB hx α β) (le_of_eq (by ring))
+        have s2 : |cubicRicciTrilinWithin SelfSimilarDoubleCone Z F Z x α β| ≤ 2150400 * BZ ^ 2 :=
+          le_trans (abs_cubicRicciTrilinWithin_le hZB hFB hZB hx α β) (le_of_eq (by ring))
+        have s3 : |cubicRicciTrilinWithin SelfSimilarDoubleCone Z Z F x α β| ≤ 2150400 * BZ ^ 2 :=
+          le_trans (abs_cubicRicciTrilinWithin_le hZB hZB hFB hx α β) (le_of_eq (by ring))
         have ssum : |cubicRicciTrilinWithin SelfSimilarDoubleCone F Z Z x α β +
             cubicRicciTrilinWithin SelfSimilarDoubleCone Z F Z x α β +
             cubicRicciTrilinWithin SelfSimilarDoubleCone Z Z F x α β| ≤
             6451200 * BZ ^ 2 := by
-          linarith [abs_add_le' (abs_add_le' s1 s2) s3]
-        have : a * (6451200 * BZ ^ 2) = 6451200 * a * BZ ^ 2 := by ring
-        rw [← this]
-        exact mul_le_mul_of_nonneg_left ssum (le_of_lt ha_pos)
+          have h123 := abs_add_le' (abs_add_le' s1 s2) s3
+          linarith only [h123]
+        calc a * |cubicRicciTrilinWithin SelfSimilarDoubleCone F Z Z x α β +
+              cubicRicciTrilinWithin SelfSimilarDoubleCone Z F Z x α β +
+              cubicRicciTrilinWithin SelfSimilarDoubleCone Z Z F x α β|
+            ≤ a * (6451200 * BZ ^ 2) := mul_le_mul_of_nonneg_left ssum (le_of_lt ha_pos)
+          _ = 6451200 * a * BZ ^ 2 := by ring
       have t_zzz : |cubicRicciTrilinWithin SelfSimilarDoubleCone Z Z Z x α β| ≤
-          1792 * BZ ^ 3 := by
-        have := abs_cubicRicciTrilinWithin_le hZ_bound hZ_bound hZ_bound hx α β
-        linarith [show 1792 * BZ * BZ * BZ = 1792 * BZ ^ 3 by ring]
+          1792 * BZ ^ 3 :=
+        le_trans (abs_cubicRicciTrilinWithin_le hZB hZB hZB hx α β) (le_of_eq (by ring))
       have p1 : 7741440000 * a ^ 2 * BZ ≤ (1 / 10 ^ 20 : ℝ) * a ^ 3 := by
-        have := mul_le_mul_of_nonneg_left hBZ_le (show 0 ≤ 7741440000 * a ^ 2 by positivity)
-        have ha3 : 0 ≤ a ^ 3 := by positivity
-        nlinarith
+        calc 7741440000 * a ^ 2 * BZ
+            ≤ 7741440000 * a ^ 2 * ((1 / 10 ^ 34 : ℝ) * a) :=
+              mul_le_mul_of_nonneg_left hBZ_le (by positivity)
+          _ = (7741440000 / 10 ^ 34 : ℝ) * a ^ 3 := by ring
+          _ ≤ (1 / 10 ^ 20 : ℝ) * a ^ 3 :=
+              mul_le_mul_of_nonneg_right (by norm_num) (by positivity)
       have p2 : 6451200 * a * BZ ^ 2 ≤ (1 / 10 ^ 20 : ℝ) * a ^ 3 := by
         rw [hBZ_sq]
-        have ha3 : 0 ≤ a ^ 3 := by positivity
-        nlinarith
+        calc 6451200 * a * ((1 / 100000000 : ℝ) * a ^ 3)
+            = ((6451200 / 100000000 : ℝ) * a) * a ^ 3 := by ring
+          _ ≤ ((6451200 / 100000000 : ℝ) * (1 / 10 ^ 60 : ℝ)) * a ^ 3 :=
+              mul_le_mul_of_nonneg_right
+                (mul_le_mul_of_nonneg_left ha_le (by norm_num)) (by positivity)
+          _ ≤ (1 / 10 ^ 20 : ℝ) * a ^ 3 :=
+              mul_le_mul_of_nonneg_right (by norm_num) (by positivity)
       have p3 : 1792 * BZ ^ 3 ≤ (1 / 10 ^ 20 : ℝ) * a ^ 3 := by
-        have : BZ ^ 3 = BZ * BZ ^ 2 := by ring
-        rw [this, hBZ_sq]
-        have ha3 : 0 ≤ a ^ 3 := by positivity
-        have hBZ1 : BZ ≤ 1 := by nlinarith
-        nlinarith
-      linarith [abs_add_le' (abs_add_le' t_ffz t_fzz) t_zzz]
+        calc 1792 * BZ ^ 3 = (1792 * BZ) * BZ ^ 2 := by ring
+          _ ≤ (1792 * (1 / 10 ^ 94 : ℝ)) * ((1 / 100000000 : ℝ) * a ^ 3) := by
+              rw [hBZ_sq]
+              exact mul_le_mul_of_nonneg_right
+                (mul_le_mul_of_nonneg_left hBZ_const (by norm_num)) (by positivity)
+          _ = (1792 / 10 ^ 102 : ℝ) * a ^ 3 := by ring
+          _ ≤ (1 / 10 ^ 20 : ℝ) * a ^ 3 :=
+              mul_le_mul_of_nonneg_right (by norm_num) (by positivity)
+      have ha3_nn : 0 ≤ a ^ 3 := by positivity
+      have hsum3 := abs_add_le' (abs_add_le' t_ffz t_fzz) t_zzz
+      linarith only [hsum3, p1, p2, p3, ha3_nn]
     have b_rem : |quarticRicciRemWithin SelfSimilarDoubleCone K x α β| ≤
         (1 / 1000000 : ℝ) * a ^ 3 := by
       have h1 := abs_quarticRicciRemWithin_le hKB hBK_small hx α β
       have hpow : BK ^ 4 ≤ (1201 * a) ^ 4 :=
         pow_le_pow_left₀ (le_trans (abs_nonneg _) (hKB x hx 0 0).1) hBK_le_a 4
-      have h2 : 3000000000 * BK ^ 4 ≤ (3000000000 * 1201 ^ 4 * a) * a ^ 3 := by
-        nlinarith
-      have ha3 : 0 ≤ a ^ 3 := by positivity
-      have h3 : 3000000000 * 1201 ^ 4 * a ≤ (1 / 1000000 : ℝ) := by linarith
-      have h4 := mul_le_mul_of_nonneg_right h3 ha3
-      linarith
+      calc |quarticRicciRemWithin SelfSimilarDoubleCone K x α β|
+          ≤ 3000000000 * BK ^ 4 := h1
+        _ ≤ 3000000000 * (1201 * a) ^ 4 := mul_le_mul_of_nonneg_left hpow (by norm_num)
+        _ = ((3000000000 * 1201 ^ 4 : ℝ) * a) * a ^ 3 := by ring
+        _ ≤ ((3000000000 * 1201 ^ 4 : ℝ) * (1 / 10 ^ 60 : ℝ)) * a ^ 3 :=
+            mul_le_mul_of_nonneg_right
+              (mul_le_mul_of_nonneg_left ha_le (by norm_num)) (by positivity)
+        _ ≤ (1 / 1000000 : ℝ) * a ^ 3 :=
+            mul_le_mul_of_nonneg_right (by norm_num) (by positivity)
     rw [hEL_pt]
-    linarith [abs_add_le' (abs_add_le' b_zz b_cub) b_rem]
+    have ha3_nn : 0 ≤ a ^ 3 := by positivity
+    have hsumEL := abs_add_le' (abs_add_le' b_zz b_cub) b_rem
+    linarith only [hsumEL, ha3_nn]
   have hEpsEM_bound : ∀ x ∈ UnitRadiusDoubleConeSlice, ∀ α β : Fin 4,
       |(ε • E_M x) α β| ≤ (1 / 10000000 : ℝ) * a ^ 3 := by
     intro x hx α β
@@ -2948,64 +2988,88 @@ theorem biConeFeffermanGrahamFiniteEpsObstruction :
         quarticRicciRemWithin SelfSimilarDoubleCone K x α β := by
       have ht_ab := congr_fun (congr_fun htaylor α) β
       rw [hlinK, hquadK] at ht_ab
-      simp only [E_M, Matrix.neg_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
-        at ht_ab ⊢
-      linarith
+      simp only [E_M, Matrix.zero_apply, Matrix.neg_apply, Matrix.add_apply,
+        Matrix.smul_apply, smul_eq_mul] at ht_ab ⊢
+      linarith only [ht_ab]
     have b_fz : |ε * R2FZ x α β| ≤ (1 / 10 ^ 25 : ℝ) * a ^ 2 := by
       rw [abs_mul]
-      have s1 := abs_quadraticRicciBilinWithin_le hFB hZ_bound hx α β
-      have s2 := abs_quadraticRicciBilinWithin_le hZ_bound hFB hx α β
+      have s1 := abs_quadraticRicciBilinWithin_le hFB hZB hx α β
+      have s2 := abs_quadraticRicciBilinWithin_le hZB hFB hx α β
       have s12 : |R2FZ x α β| ≤ 614400 * BZ := by
         dsimp only [R2FZ, quadraticRicciSymWithin]
         simp only [Matrix.add_apply]
-        linarith [abs_add_le' s1 s2]
-      have p1 := mul_le_mul_of_nonneg_left s12 (le_of_lt ha_pos)
-      have p2 := mul_le_mul_of_nonneg_left hBZ_le (show 0 ≤ 614400 * a by positivity)
-      have ha2 : 0 ≤ a ^ 2 := sq_nonneg a
-      nlinarith
+        have h12 := abs_add_le' s1 s2
+        linarith only [h12]
+      calc a * |R2FZ x α β| ≤ a * (614400 * BZ) :=
+            mul_le_mul_of_nonneg_left s12 (le_of_lt ha_pos)
+        _ ≤ a * (614400 * ((1 / 10 ^ 34 : ℝ) * a)) :=
+            mul_le_mul_of_nonneg_left
+              (mul_le_mul_of_nonneg_left hBZ_le (by norm_num)) (le_of_lt ha_pos)
+        _ = (614400 / 10 ^ 34 : ℝ) * a ^ 2 := by ring
+        _ ≤ (1 / 10 ^ 25 : ℝ) * a ^ 2 :=
+            mul_le_mul_of_nonneg_right (by norm_num) (sq_nonneg a)
     have b_zz : |quadraticRicciBilinWithin SelfSimilarDoubleCone Z Z x α β| ≤
         (1 / 10 ^ 25 : ℝ) * a ^ 2 := by
-      have := abs_quadraticRicciBilinWithin_le hZ_bound hZ_bound hx α β
-      have hsq : 256 * BZ * BZ = 256 * BZ ^ 2 := by ring
-      rw [hsq, hBZ_sq] at this
-      have ha2 : 0 ≤ a ^ 2 := sq_nonneg a
-      nlinarith
+      calc |quadraticRicciBilinWithin SelfSimilarDoubleCone Z Z x α β|
+          ≤ 256 * BZ * BZ := abs_quadraticRicciBilinWithin_le hZB hZB hx α β
+        _ = 256 * BZ ^ 2 := by ring
+        _ = ((256 / 100000000 : ℝ) * a) * a ^ 2 := by rw [hBZ_sq]; ring
+        _ ≤ ((256 / 100000000 : ℝ) * (1 / 10 ^ 60 : ℝ)) * a ^ 2 :=
+            mul_le_mul_of_nonneg_right
+              (mul_le_mul_of_nonneg_left ha_le (by norm_num)) (sq_nonneg a)
+        _ ≤ (1 / 10 ^ 25 : ℝ) * a ^ 2 :=
+            mul_le_mul_of_nonneg_right (by norm_num) (sq_nonneg a)
     have b_cubK : |cubicRicciWithin SelfSimilarDoubleCone K x α β| ≤
         (1 / 10 ^ 25 : ℝ) * a ^ 2 := by
-      have h1 := abs_cubicRicciTrilinWithin_le hKB hKB hKB hx α β
+      have h1 : |cubicRicciWithin SelfSimilarDoubleCone K x α β| ≤ 1792 * BK ^ 3 :=
+        le_trans (abs_cubicRicciTrilinWithin_le hKB hKB hKB hx α β) (le_of_eq (by ring))
       have hpow : BK ^ 3 ≤ (1201 * a) ^ 3 :=
         pow_le_pow_left₀ (le_trans (abs_nonneg _) (hKB x hx 0 0).1) hBK_le_a 3
-      have h2 : 1792 * BK * BK * BK ≤ (1792 * 1201 ^ 3 * a) * a ^ 2 := by nlinarith
-      have ha2 : 0 ≤ a ^ 2 := sq_nonneg a
-      have h3 : 1792 * 1201 ^ 3 * a ≤ (1 / 10 ^ 25 : ℝ) := by linarith
-      have h4 := mul_le_mul_of_nonneg_right h3 ha2
-      unfold cubicRicciWithin
-      linarith
+      calc |cubicRicciWithin SelfSimilarDoubleCone K x α β|
+          ≤ 1792 * BK ^ 3 := h1
+        _ ≤ 1792 * (1201 * a) ^ 3 := mul_le_mul_of_nonneg_left hpow (by norm_num)
+        _ = ((1792 * 1201 ^ 3 : ℝ) * a) * a ^ 2 := by ring
+        _ ≤ ((1792 * 1201 ^ 3 : ℝ) * (1 / 10 ^ 60 : ℝ)) * a ^ 2 :=
+            mul_le_mul_of_nonneg_right
+              (mul_le_mul_of_nonneg_left ha_le (by norm_num)) (sq_nonneg a)
+        _ ≤ (1 / 10 ^ 25 : ℝ) * a ^ 2 :=
+            mul_le_mul_of_nonneg_right (by norm_num) (sq_nonneg a)
     have b_rem : |quarticRicciRemWithin SelfSimilarDoubleCone K x α β| ≤
         (1 / 10 ^ 25 : ℝ) * a ^ 2 := by
       have h1 := abs_quarticRicciRemWithin_le hKB hBK_small hx α β
       have hpow : BK ^ 4 ≤ (1201 * a) ^ 4 :=
         pow_le_pow_left₀ (le_trans (abs_nonneg _) (hKB x hx 0 0).1) hBK_le_a 4
-      have h2 : 3000000000 * BK ^ 4 ≤ (3000000000 * 1201 ^ 4 * a ^ 2) * a ^ 2 := by nlinarith
-      have ha2 : 0 ≤ a ^ 2 := sq_nonneg a
-      have ha_sq_le : a ^ 2 ≤ (1 / 10 ^ 60 : ℝ) := by nlinarith
-      have h3 : 3000000000 * 1201 ^ 4 * a ^ 2 ≤ (1 / 10 ^ 25 : ℝ) := by linarith
-      have h4 := mul_le_mul_of_nonneg_right h3 ha2
-      linarith
+      have ha_sq_le : a ^ 2 ≤ (1 / 10 ^ 120 : ℝ) := by
+        calc a ^ 2 = a * a := sq a
+          _ ≤ (1 / 10 ^ 60 : ℝ) * (1 / 10 ^ 60 : ℝ) :=
+              mul_le_mul ha_le ha_le (le_of_lt ha_pos) (by norm_num)
+          _ = (1 / 10 ^ 120 : ℝ) := by norm_num
+      calc |quarticRicciRemWithin SelfSimilarDoubleCone K x α β|
+          ≤ 3000000000 * BK ^ 4 := h1
+        _ ≤ 3000000000 * (1201 * a) ^ 4 := mul_le_mul_of_nonneg_left hpow (by norm_num)
+        _ = ((3000000000 * 1201 ^ 4 : ℝ) * a ^ 2) * a ^ 2 := by ring
+        _ ≤ ((3000000000 * 1201 ^ 4 : ℝ) * (1 / 10 ^ 120 : ℝ)) * a ^ 2 :=
+            mul_le_mul_of_nonneg_right
+              (mul_le_mul_of_nonneg_left ha_sq_le (by norm_num)) (sq_nonneg a)
+        _ ≤ (1 / 10 ^ 25 : ℝ) * a ^ 2 :=
+            mul_le_mul_of_nonneg_right (by norm_num) (sq_nonneg a)
     have hEM_le : |E_M x α β| ≤ (4 / 10 ^ 25 : ℝ) * a ^ 2 := by
       rw [hEM_pt]
-      linarith [abs_add_le' (abs_add_le' (abs_add_le' b_fz b_zz) b_cubK) b_rem]
+      have hsumEM := abs_add_le' (abs_add_le' (abs_add_le' b_fz b_zz) b_cubK) b_rem
+      linarith only [hsumEM]
     simp only [Matrix.smul_apply, smul_eq_mul, abs_mul]
-    have hprod := mul_le_mul_of_nonneg_left hEM_le (le_of_lt ha_pos)
-    have ha3 : 0 ≤ a ^ 3 := by positivity
-    nlinarith
+    calc a * |E_M x α β| ≤ a * ((4 / 10 ^ 25 : ℝ) * a ^ 2) :=
+          mul_le_mul_of_nonneg_left hEM_le (le_of_lt ha_pos)
+      _ = (4 / 10 ^ 25 : ℝ) * a ^ 3 := by ring
+      _ ≤ (1 / 10000000 : ℝ) * a ^ 3 :=
+          mul_le_mul_of_nonneg_right (by norm_num) (by positivity)
   -- Combine exact third-order identity (16 / 33) * ε^3 with sup-norm upper bound
   have hComb := abs_polarAdjointMIBP_sub_axialLambdaIBP_le hEpsEM_cont hEL_cont
     (by positivity) (by positivity) hEpsEM_bound hEL_bound
   rw [hExactId, abs_mul, abs_pow, show |(16 / 33 : ℝ)| = 16 / 33 by norm_num] at hComb
   have ha3_pos : 0 < a ^ 3 := pow_pos ha_pos 3
   dsimp only [a] at ha3_pos hComb
-  linarith
+  linarith only [ha3_pos, hComb]
 
 /-- **Main Theorem 2 (One-Parameter `o(|ε|^(3/2))` Bi-Cone Rigidity Corollary)**:
 No one-parameter family `(g ε)_{0 < ε < ε₀}` of `C²` `(1, 3)`-Lorentzian homothetic self-similar
