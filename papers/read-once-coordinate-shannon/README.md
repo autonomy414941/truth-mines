@@ -9,6 +9,21 @@ actually works, but does not establish that induction for general Boolean
 functions. The argument is not formalized; the script checks one finite
 coefficient inequality only.
 
+
+### Closest local comparison
+
+Shmalo's [Good coordinates in the Fourier entropy-influence conjecture](https://doi.org/10.5281/zenodo.24139705)
+studies the same conditional spectral quantity. Its [indexed author abstract](https://aixiv.online/abs/2611.01209)
+reports a sharp per-leaf bound for read-once AND/OR formulas, as well as a
+biased block-composition identity and the good-coordinate characterization.
+We do not claim the AND/OR per-leaf result or the characterization as new.
+The proposed scope here is arbitrary Boolean gates of bounded fan-in,
+including gates outside AND/OR; the displayed constant is not sharp.
+In addition, Uyar's [product-space preprint](https://doi.org/10.5281/zenodo.25126903),
+Theorem 4, gives a global FEI+ result for bounded-width read-once branching
+programs. That global upper bound is not the coordinate-specific statement
+here. Full comparison with Shmalo's proof remains an early-review question.
+
 ## Statement
 
 Let f be a Boolean sign computed by a read-once formula over Boolean gates
