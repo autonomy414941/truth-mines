@@ -660,6 +660,336 @@ theorem exists_seller_optimal_waterfill_prio {ι : Type*} [Fintype ι] [Nonempty
   intro k
   rw [hx_alloc_y k, Equiv.Perm.sum_comp π Finset.univ (fun l => y₀ l k) (by simp)]
 
+/-- Lower bound on `sellerOptWalkCost v ys i` for any duplicate-free walk `(i :: ys)` on `Fin 4`
+whose tail nodes lie in `S : Finset (Fin 4)` (of length at most `3`). -/
+theorem le_sellerOptWalkCost_fin4_of_subset {v : Fin 4 → Fin 4 → ℤ}
+    {S : Finset (Fin 4)} {i : Fin 4} {X : ℤ} {ys : List (Fin 4)}
+    (hnd : (i :: ys).Nodup) (hmem : ∀ u ∈ ys, u ∈ S)
+    (h0 : X ≤ v i i)
+    (h1 : ∀ j ∈ S, j ≠ i → X ≤ v j j + v i i - v i j)
+    (h2 : ∀ j ∈ S, ∀ k ∈ S, j ≠ i → k ≠ i → k ≠ j →
+      X ≤ v k k + v j j - v j k + v i i - v i j)
+    (h3 : ∀ j ∈ S, ∀ k ∈ S, ∀ l ∈ S,
+      j ≠ i → k ≠ i → l ≠ i → k ≠ j → l ≠ j → l ≠ k →
+      X ≤ v l l + v k k - v k l + v j j - v j k + v i i - v i j) :
+    X ≤ sellerOptWalkCost v ys i := by
+  rcases ys with _ | ⟨j, _ | ⟨k, _ | ⟨l, _ | ⟨m, rest⟩⟩⟩⟩
+  · simpa [sellerOptWalkCost] using h0
+  · have hni := (List.nodup_cons.mp hnd).1
+    have hj_ne : j ≠ i := fun h => hni (h ▸ List.mem_cons_self)
+    have hjS : j ∈ S := hmem j List.mem_cons_self
+    simpa [sellerOptWalkCost] using h1 j hjS hj_ne
+  · have hni := (List.nodup_cons.mp hnd).1
+    have hnj := (List.nodup_cons.mp (List.nodup_cons.mp hnd).2).1
+    have hj_ne : j ≠ i := fun h => hni (h ▸ List.mem_cons_self)
+    have hk_ne_i : k ≠ i := fun h => hni (h ▸ List.mem_cons_of_mem j List.mem_cons_self)
+    have hk_ne_j : k ≠ j := fun h => hnj (h ▸ List.mem_cons_self)
+    have hjS : j ∈ S := hmem j List.mem_cons_self
+    have hkS : k ∈ S := hmem k (List.mem_cons_of_mem j List.mem_cons_self)
+    have hb := h2 j hjS k hkS hj_ne hk_ne_i hk_ne_j
+    simp only [sellerOptWalkCost]
+    linarith
+  · have hni := (List.nodup_cons.mp hnd).1
+    have hnd1 := (List.nodup_cons.mp hnd).2
+    have hnj := (List.nodup_cons.mp hnd1).1
+    have hnk := (List.nodup_cons.mp (List.nodup_cons.mp hnd1).2).1
+    have hj_ne : j ≠ i := fun h => hni (h ▸ List.mem_cons_self)
+    have hk_ne_i : k ≠ i := fun h => hni (h ▸ List.mem_cons_of_mem j List.mem_cons_self)
+    have hl_ne_i : l ≠ i := fun h =>
+      hni (h ▸ List.mem_cons_of_mem j (List.mem_cons_of_mem k List.mem_cons_self))
+    have hk_ne_j : k ≠ j := fun h => hnj (h ▸ List.mem_cons_self)
+    have hl_ne_j : l ≠ j := fun h => hnj (h ▸ List.mem_cons_of_mem k List.mem_cons_self)
+    have hl_ne_k : l ≠ k := fun h => hnk (h ▸ List.mem_cons_self)
+    have hjS : j ∈ S := hmem j List.mem_cons_self
+    have hkS : k ∈ S := hmem k (List.mem_cons_of_mem j List.mem_cons_self)
+    have hlS : l ∈ S :=
+      hmem l (List.mem_cons_of_mem j (List.mem_cons_of_mem k List.mem_cons_self))
+    have hb := h3 j hjS k hkS l hlS hj_ne hk_ne_i hl_ne_i hk_ne_j hl_ne_j hl_ne_k
+    simp only [sellerOptWalkCost]
+    linarith
+  · exfalso
+    have hc := hnd.length_le_card
+    simp only [List.length_cons, Fintype.card_fin] at hc
+    omega
+
+/-- Discrete water-step integer count bound under strict price gap `P i - P j < k * D`. -/
+theorem waterfill_count_le_of_lt {D Pi Pj : ℤ} {ci cj : ℕ} {k : ℤ}
+    (hD : 0 < D)
+    (hw : Pj + ((cj - 1 : ℕ) : ℤ) * D ≤ Pi + (ci : ℤ) * D)
+    (hcj : 1 ≤ cj)
+    (hgap : Pi - Pj < k * D) :
+    (cj : ℤ) ≤ (ci : ℤ) + k := by
+  by_contra hgt
+  push Not at hgt
+  have hle : (ci : ℤ) + k ≤ ((cj - 1 : ℕ) : ℤ) := by omega
+  have hm : ((ci : ℤ) + k) * D ≤ ((cj - 1 : ℕ) : ℤ) * D :=
+    mul_le_mul_of_nonneg_right hle (le_of_lt hD)
+  rw [add_mul] at hm
+  linarith
+
+/-- Discrete water-step integer count bound under strict priority tie-break
+`Pj + (cj - 1) * D + 1 ≤ Pi + ci * D` and weak price gap `Pi - Pj ≤ k * D`. -/
+theorem waterfill_count_le_of_strict {D Pi Pj : ℤ} {ci cj : ℕ} {k : ℤ}
+    (hD : 0 < D)
+    (hstrict : Pj + ((cj - 1 : ℕ) : ℤ) * D + 1 ≤ Pi + (ci : ℤ) * D)
+    (hcj : 1 ≤ cj)
+    (hgap : Pi - Pj ≤ k * D) :
+    (cj : ℤ) ≤ (ci : ℤ) + k := by
+  by_contra hgt
+  push Not at hgt
+  have hle : (ci : ℤ) + k ≤ ((cj - 1 : ℕ) : ℤ) := by omega
+  have hm : ((ci : ℤ) + k) * D ≤ ((cj - 1 : ℕ) : ℤ) * D :=
+    mul_le_mul_of_nonneg_right hle (le_of_lt hD)
+  rw [add_mul] at hm
+  linarith
+
+/-- **3-Level `(P, bFlag, -α)` Priority-Tiebroken Explicit Walrasian Water-Filling Theorem**:
+Refines `exists_explicit_walrasian_waterfill` by breaking equal-`(P, bFlag)` ties toward higher
+primary-good scaled valuation `α i = w i f0 * σ i`, yielding strict priority both when `i` prefers
+`b` over `a` while `j` weakly prefers `a` over `b`, and when `i, j` share the same `b`-vs-`a`
+preference flag with `α j < α i`. -/
+theorem exists_alpha_prio_walrasian_waterfill {ι : Type*} [Fintype ι] [Nonempty ι] [DecidableEq ι]
+    {t : ℕ} {w : ι → Fin t → ℤ}
+    (f0 a : Fin t) {b : Fin t}
+    (hwf0_pos : ∀ i : ι, 0 < w i f0)
+    (hwb_pos : ∀ i : ι, 0 < w i b)
+    (y : ι → Fin t → ℕ) (P : ι → ℤ) (u : ℕ)
+    (hsurp : ∀ i : ι, P i ≤ typeVal (w i) (y i) * (∏ l ∈ (Finset.univ : Finset ι).erase i, w l b))
+    (hwal : ∀ i j : ι,
+      typeVal (w i) (y j) * (∏ l ∈ (Finset.univ : Finset ι).erase i, w l b) - P j ≤
+      typeVal (w i) (y i) * (∏ l ∈ (Finset.univ : Finset ι).erase i, w l b) - P i) :
+    let D : ℤ := ∏ l : ι, w l b
+    let σ : ι → ℤ := fun i => ∏ l ∈ (Finset.univ : Finset ι).erase i, w l b
+    let α : ι → ℤ := fun i => w i f0 * σ i
+    ∃ c : ι → ℕ,
+      let x : ι → Fin t → ℕ := fun i k => y i k + if k = b then c i else 0
+      (∑ i : ι, c i = u) ∧
+      (∀ k : Fin t, ∑ i : ι, x i k = (∑ i : ι, y i k) + if k = b then u else 0) ∧
+      (∀ i j : ι, 1 ≤ c j → P j + ((c j - 1 : ℕ) : ℤ) * D ≤ P i + (c i : ℤ) * D) ∧
+      (∀ i j : ι, w i a < w i b → w j b ≤ w j a → 1 ≤ c j →
+        P j + ((c j - 1 : ℕ) : ℤ) * D + 1 ≤ P i + (c i : ℤ) * D) ∧
+      (∀ i j : ι,
+        ((w i a < w i b ∧ w j a < w j b) ∨ (w i b ≤ w i a ∧ w j b ≤ w j a)) →
+        α j < α i → 1 ≤ c j →
+        P j + ((c j - 1 : ℕ) : ℤ) * D + 1 ≤ P i + (c i : ℤ) * D) ∧
+      (∀ i j : ι, 1 ≤ c j → typeVal (w i) (x j) - w i b ≤ typeVal (w i) (x i)) ∧
+      ((∀ i j : ι, ∀ k : Fin t,
+          (c j = 0 → 1 ≤ y j k → typeVal (w i) (y j) - w i k ≤ typeVal (w i) (x i)) ∧
+          (1 ≤ c j → k ≠ b → 1 ≤ y j k →
+            w i b ≤ w i k ∨
+            (typeVal (w i) (y j) - w i k) * σ i + D ≤
+              P j + (typeVal (w i) (y i) * σ i - P i) ∨
+            typeVal (w i) (x j) - w i k ≤ typeVal (w i) (x i))) →
+        IsTypeCountEFX0 w x) := by
+  intro D σ α
+  have hprod_pos : ∀ s : Finset ι, 0 < ∏ l ∈ s, w l b := fun s =>
+    Finset.prod_induction _ (0 < ·) (fun _ _ => mul_pos) zero_lt_one (fun l _ => hwb_pos l)
+  have hD_pos : 0 < D := hprod_pos Finset.univ
+  have hσ_pos : ∀ i : ι, 0 < σ i := fun i => hprod_pos _
+  have hσD : ∀ i : ι, w i b * σ i = D := fun i =>
+    Finset.mul_prod_erase (Finset.univ : Finset ι) (fun l => w l b) (Finset.mem_univ i)
+  have hα_pos : ∀ i : ι, 0 < α i := fun i => mul_pos (hwf0_pos i) (hσ_pos i)
+  let L : ℤ := 1 + ∑ l : ι, α l
+  have hα_lt_L : ∀ i : ι, α i < L := by
+    intro i
+    have hle : α i ≤ ∑ l : ι, α l :=
+      Finset.single_le_sum (f := α) (fun l _ => le_of_lt (hα_pos l)) (Finset.mem_univ i)
+    dsimp [L]; linarith
+  have hL_pos : 0 < L := by
+    rcases ‹Nonempty ι› with ⟨i₀⟩
+    linarith [hα_pos i₀, hα_lt_L i₀]
+  let bFlag : ι → ℤ := fun i => if w i b ≤ w i a then 1 else 0
+  have hbFlag_bds : ∀ i : ι, 0 ≤ bFlag i ∧ bFlag i ≤ 1 := by
+    intro i; dsimp [bFlag]; split_ifs <;> omega
+  let Pkey : ι → ℤ := fun i => (2 * P i + bFlag i) * L + (L - α i)
+  let Dkey : ℤ := 2 * D * L
+  have hDkey_pos : 0 < Dkey := mul_pos (by linarith) hL_pos
+  rcases exists_discrete_waterfill Pkey hDkey_pos u with ⟨c, hc_sum, hc_wk⟩
+  have hrem_bds : ∀ i : ι, 1 ≤ L - α i ∧ L - α i ≤ L - 1 := by
+    intro i; have := hα_pos i; have := hα_lt_L i; omega
+  have hc_water : ∀ i j : ι, 1 ≤ c j → P j + ((c j - 1 : ℕ) : ℤ) * D ≤ P i + (c i : ℤ) * D := by
+    intro i j hcj
+    have hwk := hc_wk i j hcj
+    dsimp [Pkey, Dkey] at hwk
+    have hri := hrem_bds i; have hrj := hrem_bds j
+    have hbi := hbFlag_bds i; have hbj := hbFlag_bds j
+    let qj : ℤ := 2 * (P j + ((c j - 1 : ℕ) : ℤ) * D) + bFlag j
+    let qi : ℤ := 2 * (P i + (c i : ℤ) * D) + bFlag i
+    have hmulL : (qj - qi) * L ≤ L - 2 := by
+      have hid : (qj - qi) * L =
+          ((2 * P j + bFlag j) * L + ((c j - 1 : ℕ) : ℤ) * (2 * D * L)) -
+          ((2 * P i + bFlag i) * L + (c i : ℤ) * (2 * D * L)) := by
+        dsimp [qj, qi]; ring
+      linarith
+    have hq_le : qj ≤ qi := by
+      by_contra hgt; push Not at hgt
+      have h1 : 1 * L ≤ (qj - qi) * L := mul_le_mul_of_nonneg_right (by omega) (le_of_lt hL_pos)
+      linarith
+    dsimp [qj, qi] at hq_le
+    omega
+  have hc_prio : ∀ i j : ι, w i a < w i b → w j b ≤ w j a → 1 ≤ c j →
+      P j + ((c j - 1 : ℕ) : ℤ) * D + 1 ≤ P i + (c i : ℤ) * D := by
+    intro i j hi_lt hj_le hcj
+    have hwk := hc_wk i j hcj
+    have hfi : bFlag i = 0 := by dsimp [bFlag]; simp [not_le.mpr hi_lt]
+    have hfj : bFlag j = 1 := by dsimp [bFlag]; simp [hj_le]
+    dsimp [Pkey, Dkey] at hwk
+    rw [hfi, hfj] at hwk
+    have hri := hrem_bds i; have hrj := hrem_bds j
+    let qj : ℤ := 2 * (P j + ((c j - 1 : ℕ) : ℤ) * D) + 1
+    let qi : ℤ := 2 * (P i + (c i : ℤ) * D)
+    have hmulL : (qj - qi) * L ≤ L - 2 := by
+      have hid : (qj - qi) * L =
+          ((2 * P j + 1) * L + ((c j - 1 : ℕ) : ℤ) * (2 * D * L)) -
+          ((2 * P i + 0) * L + (c i : ℤ) * (2 * D * L)) := by
+        dsimp [qj, qi]; ring
+      linarith
+    have hq_le : qj ≤ qi := by
+      by_contra hgt; push Not at hgt
+      have h1 : 1 * L ≤ (qj - qi) * L := mul_le_mul_of_nonneg_right (by omega) (le_of_lt hL_pos)
+      linarith
+    dsimp [qj, qi] at hq_le
+    omega
+  have hc_alpha : ∀ i j : ι,
+      ((w i a < w i b ∧ w j a < w j b) ∨ (w i b ≤ w i a ∧ w j b ≤ w j a)) →
+      α j < α i → 1 ≤ c j →
+      P j + ((c j - 1 : ℕ) : ℤ) * D + 1 ≤ P i + (c i : ℤ) * D := by
+    intro i j hsame hα_lt hcj
+    have hwk := hc_wk i j hcj
+    have hfeq : bFlag i = bFlag j := by
+      rcases hsame with ⟨hi, hj⟩ | ⟨hi, hj⟩
+      · dsimp [bFlag]; simp [not_le.mpr hi, not_le.mpr hj]
+      · dsimp [bFlag]; simp [hi, hj]
+    dsimp [Pkey, Dkey] at hwk
+    rw [hfeq] at hwk
+    let δ : ℤ := (P j + ((c j - 1 : ℕ) : ℤ) * D) - (P i + (c i : ℤ) * D)
+    have hmulL : 2 * δ * L ≤ -1 := by
+      have hid : 2 * δ * L =
+          ((2 * P j + bFlag j) * L + ((c j - 1 : ℕ) : ℤ) * (2 * D * L)) -
+          ((2 * P i + bFlag j) * L + (c i : ℤ) * (2 * D * L)) := by
+        dsimp [δ]; ring
+      linarith
+    have hδ_neg : δ ≤ -1 := by
+      by_contra hnn; push Not at hnn
+      have h0 : 0 ≤ 2 * δ * L :=
+        mul_nonneg (mul_nonneg (by norm_num) (by omega)) (le_of_lt hL_pos)
+      linarith
+    dsimp [δ] at hδ_neg
+    omega
+  let x : ι → Fin t → ℕ := fun i k => y i k + if k = b then c i else 0
+  have hx_val : ∀ i l : ι, typeVal (w i) (x l) = typeVal (w i) (y l) + (c l : ℤ) * w i b := by
+    intro i l
+    change typeVal (w i) (fun k => y l k + if k = b then c l else 0) = _
+    rw [typeVal_add]; congr 1; unfold typeVal; simp
+  have hx_scaled : ∀ i l : ι,
+      typeVal (w i) (x l) * σ i = typeVal (w i) (y l) * σ i + (c l : ℤ) * D := by
+    intro i l; rw [hx_val i l, add_mul, mul_assoc, hσD i]
+  have hnum_efx : ∀ i j : ι, 1 ≤ c j → typeVal (w i) (x j) - w i b ≤ typeVal (w i) (x i) := by
+    intro i j hcj
+    have hw_step := hc_water i j hcj
+    have hwal_ij := hwal i j
+    change typeVal (w i) (y j) * σ i - P j ≤ typeVal (w i) (y i) * σ i - P i at hwal_ij
+    have hmul : (typeVal (w i) (x j) - w i b) * σ i ≤ typeVal (w i) (x i) * σ i := by
+      rw [sub_mul, hx_scaled i j, hx_scaled i i, hσD i]
+      have hcast : ((c j - 1 : ℕ) : ℤ) * D = (c j : ℤ) * D - D := by
+        have : ((c j - 1 : ℕ) : ℤ) = (c j : ℤ) - 1 := by omega
+        rw [this, sub_mul, one_mul]
+      linarith
+    exact le_of_mul_le_mul_right hmul (hσ_pos i)
+  refine ⟨c, hc_sum, ?_, hc_water, hc_prio, hc_alpha, hnum_efx, ?_⟩
+  · intro k
+    dsimp [x]
+    rw [Finset.sum_add_distrib]
+    by_cases hkb : k = b
+    · subst hkb; simp [hc_sum]
+    · simp [hkb]
+  · intro hcond i j k hxk
+    by_cases hcj0 : c j = 0
+    · have hyjk : 1 ≤ y j k := by dsimp [x] at hxk; simp [hcj0] at hxk; exact hxk
+      have h0 := (hcond i j k).1 hcj0 hyjk
+      have hx_eq : x j = y j := by funext r; dsimp [x]; simp [hcj0]
+      change typeVal (w i) (x j) - w i k ≤ typeVal (w i) (x i)
+      rwa [hx_eq]
+    · have hcj_pos : 1 ≤ c j := by omega
+      by_cases hkb : k = b
+      · subst hkb; exact hnum_efx i j hcj_pos
+      · have hyjk : 1 ≤ y j k := by dsimp [x] at hxk; simp [hkb] at hxk; exact hxk
+        rcases (hcond i j k).2 hcj_pos hkb hyjk with hw_le | hprice_bd | hdirect
+        · linarith [hnum_efx i j hcj_pos]
+        · have hw_step := hc_water i j hcj_pos
+          have hmul : (typeVal (w i) (x j) - w i k) * σ i ≤ typeVal (w i) (x i) * σ i := by
+            rw [sub_mul, hx_scaled i j, hx_scaled i i]
+            have hcast : ((c j - 1 : ℕ) : ℤ) * D = (c j : ℤ) * D - D := by
+              have : ((c j - 1 : ℕ) : ℤ) = (c j : ℤ) - 1 := by omega
+              rw [this, sub_mul, one_mul]
+            linarith
+          exact le_of_mul_le_mul_right hmul (hσ_pos i)
+        · exact hdirect
+
+/-- **3-Level `(P, bFlag, -α)` Seller-Optimal Water-Filling Theorem**:
+Combines `exists_max_scaled_welfare_perm`, `exists_seller_optimal_walrasian_prices`,
+`exists_nonzero_nodup_walk_le_walkCost`, and `exists_alpha_prio_walrasian_waterfill`. -/
+theorem exists_seller_optimal_waterfill_alpha_prio
+    {ι : Type*} [Fintype ι] [Nonempty ι] [DecidableEq ι]
+    {t : ℕ} {w : ι → Fin t → ℤ}
+    (f0 a : Fin t) {b : Fin t}
+    (hwf0_pos : ∀ i : ι, 0 < w i f0)
+    (hwb_pos : ∀ i : ι, 0 < w i b)
+    (y₀ : ι → Fin t → ℕ) (u : ℕ) :
+    let D : ℤ := ∏ l : ι, w l b
+    let σ : ι → ℤ := fun i => ∏ l ∈ (Finset.univ : Finset ι).erase i, w l b
+    let α : ι → ℤ := fun i => w i f0 * σ i
+    ∃ (π : Equiv.Perm ι) (P : ι → ℤ) (c : ι → ℕ),
+      let y : ι → Fin t → ℕ := fun i => y₀ (π i)
+      let x : ι → Fin t → ℕ := fun i k => y i k + if k = b then c i else 0
+      (∑ i : ι, c i = u) ∧
+      (∀ k : Fin t, ∑ i : ι, x i k = (∑ i : ι, y₀ i k) + if k = b then u else 0) ∧
+      (∀ τ : Equiv.Perm ι,
+        (∑ i : ι, typeVal (w i) (y (τ i)) * σ i) ≤ ∑ i : ι, typeVal (w i) (y i) * σ i) ∧
+      (∀ i j : ι, typeVal (w i) (y j) * σ i - P j ≤ typeVal (w i) (y i) * σ i - P i) ∧
+      (∀ i : ι, P i ≤ typeVal (w i) (y i) * σ i) ∧
+      (∀ j : ι, ∃ j₀ : ι, typeVal (w j₀) (y j) * σ j₀ ≤ P j) ∧
+      (∀ i : ι, ∃ ys : List ι, ys.Nodup ∧ i ∉ ys ∧
+        (∀ u ∈ ys, ¬(∀ l : ι, typeVal (w l) (y u) * σ l = 0)) ∧
+        sellerOptWalkCost (fun r l => typeVal (w r) (y l) * σ r) ys i ≤ P i) ∧
+      (∀ i j : ι, 1 ≤ c j → P j + ((c j - 1 : ℕ) : ℤ) * D ≤ P i + (c i : ℤ) * D) ∧
+      (∀ i j : ι, w i a < w i b → w j b ≤ w j a → 1 ≤ c j →
+        P j + ((c j - 1 : ℕ) : ℤ) * D + 1 ≤ P i + (c i : ℤ) * D) ∧
+      (∀ i j : ι,
+        ((w i a < w i b ∧ w j a < w j b) ∨ (w i b ≤ w i a ∧ w j b ≤ w j a)) →
+        α j < α i → 1 ≤ c j →
+        P j + ((c j - 1 : ℕ) : ℤ) * D + 1 ≤ P i + (c i : ℤ) * D) ∧
+      (∀ i j : ι, 1 ≤ c j → typeVal (w i) (x j) - w i b ≤ typeVal (w i) (x i)) ∧
+      ((∀ i j : ι, ∀ k : Fin t,
+          (c j = 0 → 1 ≤ y j k → typeVal (w i) (y j) - w i k ≤ typeVal (w i) (x i)) ∧
+          (1 ≤ c j → k ≠ b → 1 ≤ y j k →
+            w i b ≤ w i k ∨
+            (typeVal (w i) (y j) - w i k) * σ i + D ≤
+              P j + (typeVal (w i) (y i) * σ i - P i) ∨
+            typeVal (w i) (x j) - w i k ≤ typeVal (w i) (x i))) →
+        IsTypeCountEFX0 w x) := by
+  intro D σ α
+  let v₀ : ι → ι → ℤ := fun i l => typeVal (w i) (y₀ l) * σ i
+  rcases exists_max_scaled_welfare_perm v₀ with ⟨π, hπ_max⟩
+  let y : ι → Fin t → ℕ := fun i => y₀ (π i)
+  let v : ι → ι → ℤ := fun i j => typeVal (w i) (y j) * σ i
+  have hv_max : ∀ τ : Equiv.Perm ι, (∑ i : ι, v i (τ i)) ≤ ∑ i : ι, v i i :=
+    fun τ => hπ_max (τ.trans π)
+  rcases exists_seller_optimal_walrasian_prices hv_max with ⟨P, hwal, hsurp, hres, hwalk⟩
+  have hwalk_nz : ∀ i : ι, ∃ ys : List ι, ys.Nodup ∧ i ∉ ys ∧
+      (∀ u ∈ ys, ¬(∀ l : ι, v l u = 0)) ∧ sellerOptWalkCost v ys i ≤ P i := by
+    intro i
+    rcases hwalk i with ⟨ys, hnd_ys, hi_not_ys, hys_le⟩
+    rcases exists_nonzero_nodup_walk_le_walkCost hv_max ys i
+      (List.nodup_cons.mpr ⟨hi_not_ys, hnd_ys⟩) with ⟨ys', _, hnd', hi_not', hnz', hle'⟩
+    exact ⟨ys', hnd', hi_not', hnz', le_trans hle' hys_le⟩
+  rcases exists_alpha_prio_walrasian_waterfill f0 a hwf0_pos hwb_pos y P u hsurp hwal with
+    ⟨c, hc_sum, hx_alloc_y, hc_water, hc_prio, hc_alpha, hnum_efx, hefx_mk⟩
+  refine ⟨π, P, c, hc_sum, ?_, hv_max, hwal, hsurp, hres, hwalk_nz,
+    hc_water, hc_prio, hc_alpha, hnum_efx, hefx_mk⟩
+  intro k
+  rw [hx_alloc_y k, Equiv.Perm.sum_comp π Finset.univ (fun l => y₀ l k) (by simp)]
+
 end SellerOptimalWaterfill
 
 end TruthMines.AdditiveEFX
