@@ -115,3 +115,11 @@ Also, log-convexity in k of the a-power sum for the convolution of k
 copies of one law and 4−k of another fails locally (see log). All
 of these had passed numerous low-dimensional numerical tests. The
 example is far from uniform and does not disprove Gu.
+
+## Next
+
+Any successful variational argument should use the global size of
+the original power sum relative to the uniform value. The sparse
+lift obstructs methods requiring a gain at every input. An alternative
+is to examine simultaneous symmetrization of many coordinates or
+a lower bound on the deficit via the global row correlations.
