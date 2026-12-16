@@ -217,7 +217,7 @@ witnesses for every continuum/thermodynamic interface predicate.
          thickness amplification amplifies an already uniform $q_0 < 1$ at physical scale
          $\ell = \lceil d_{\mathrm{blk}} / a\rceil$ across macroscopic multiples rather than
          rescuing a contraction factor that approaches $1$ too rapidly as $\beta \to \infty$).
-       - **Exact 4D `SU(N)` temporal-crown axial gauge elimination, Markov 3D spatial-boundary-slice projection, and separation-`ℓ` if-and-only-if reduction of `HasCenteredGaugeInvariantSlabCovarianceDecay`**
+       - **Exact 4D `SU(N)` temporal-crown axial gauge elimination, Markov 3D spatial-boundary-slice projection, separation-`ℓ` if-and-only-if reduction, and single-collar conditional-fluctuation variance-ratio floor**
          (`IsFoldedBoundarySpatialLink`, `isFoldedBoundarySpatialLink_midpoint_iff`,
          `singleSliceGaugeTransform`, `isFoldedBoundarySpatialLink_singleSliceGaugeTransform`,
          `gaugeInvariant_congr_comp_and_boundary_of_not_past_pred`,
@@ -228,23 +228,34 @@ witnesses for every continuum/thermodynamic interface predicate.
          `hasSpatialBoundarySliceCovarianceDecay_of_centeredSlabCovariance`,
          `hasCenteredGaugeInvariantSlabCovarianceDecay_iff_spatialBoundarySlices`,
          `hasSpatialBoundarySliceCovarianceDecay_of_doeblin`,
-         `hasSpatialBoundarySliceCovarianceDecay_zero_coupling`): gauges away both pendant outer
+         `hasSpatialBoundarySliceCovarianceDecay_zero_coupling`,
+         `wilsonVariance_foldedTransfer_pythagoras`,
+         `blockFoldedTransfer_congr_spatialBoundarySlice`,
+         `HasSpatialCollarConditionalVarianceFloor`,
+         `hasSpatialBoundarySliceCovarianceDecay_iff_spatialCollarVarianceFloor`,
+         `hasCenteredGaugeInvariantSlabCovarianceDecay_iff_spatialCollarVarianceFloor`): gauges away both pendant outer
          temporal-link crowns $k_2 - 1 \to k_2$ and $2M - k_2 \to 2M - k_2 + 1$ simultaneously on
          `¬IsPastFoldedLink M (k₂ - 1)` for every $2 \le k_2 \le M$ (collapsing the endpoint case
-         $k_2 = M$ directly onto the single midpoint 3D spatial slice $x_0 = M$) and projects bulk
-         configurations via global-gauge-invariance-preserving Markov conditional Gibbs kernels onto
-         `IsFoldedBoundarySpatialLink M k`, proving **exact equivalence (`↔`) at identical separation
-         $\ell$** ($2 \le \ell$) between full 4D bulk `HasCenteredGaugeInvariantSlabCovarianceDecay N L M ℓ β q`
-         and pure 3D spatial-boundary-slice `HasSpatialBoundarySliceCovarianceDecay N L M (s * ℓ) ((s + 1) * ℓ) β q`
-         across all $(s + 1)\ell \le M$ (eliminating 100% of temporal-link observables and 4D bulk
-         links outside the boundary collars; note that at $k = 0$ and $k = M$ the collar is a single
-         3D spatial slice, whereas at interior radii $1 \le k < M$ it consists of the two disjoint 3D
-         spatial slices $x_0 = k$ and $x_0 = 2M - k$ carrying decoupled $G_{\mathrm{3D}} \times G_{\mathrm{3D}}$
-         slice gauge invariance `isFoldedBoundarySpatialLink_singleSliceGaugeTransform`, on which
-         observables may depend **jointly** under the 4D Wilson Gibbs measure; and while
-         `hasSpatialBoundarySliceCovarianceDecay_of_doeblin` now directly witnesses the exact
-         sufficient and necessary separation-$\ell$ condition on every finite torus, its Doeblin
-         contraction factor approaches $1$ in the weak-coupling / large-volume limit).
+         $k_2 = M$ directly onto the single midpoint 3D spatial slice $x_0 = M$), proves that
+         `blockFoldedTransfer M k β ℓ h` ($2 \le \ell$, $k + \ell \le M$) maps every continuous
+         globally `SU(N)` gauge-invariant past observable $h$ **directly** onto a pure 3D
+         spatial-collar observable on `IsFoldedBoundarySpatialLink M (k + ℓ)`
+         (`blockFoldedTransfer_congr_spatialBoundarySlice`), and proves **three-way exact equivalence (`↔`) at identical separation $\ell$** ($2 \le \ell$) between:
+         1. Full 4D bulk `HasCenteredGaugeInvariantSlabCovarianceDecay N L M ℓ β q`;
+         2. Two-collar 3D spatial-boundary-slice `HasSpatialBoundarySliceCovarianceDecay N L M (s * ℓ) ((s + 1) * ℓ) β q` across all $(s + 1)\ell \le M$; and
+         3. The **single-observable 3D spatial-collar conditional-fluctuation variance-ratio floor** `HasSpatialCollarConditionalVarianceFloor N L M (s * ℓ) ℓ β q`:
+            $$(1 - q^2)\,\operatorname{Var}_\beta(h) \;\le\; \left\langle \big(h - \mathrm{blockFoldedTransfer}_{M, s\ell, \beta, \ell}(h)\big)^2 \right\rangle_\beta$$
+            across every single continuous gauge-invariant joint two-slice 3D collar observable $h$
+            supported on `IsFoldedBoundarySpatialLink M (s * ℓ)` (with **no** second observable $g$ and
+            100% of temporal-link and 4D bulk observables eliminated; note that at $k = 0$ and $k = M$
+            the collar is a single 3D spatial slice, whereas at interior radii $1 \le k < M$ it consists
+            of the two disjoint 3D spatial slices $x_0 = k$ and $x_0 = 2M - k$ carrying decoupled
+            $G_{\mathrm{3D}} \times G_{\mathrm{3D}}$ slice gauge invariance
+            `isFoldedBoundarySpatialLink_singleSliceGaugeTransform`, on which $h$ may depend **jointly**
+            under the 4D Wilson Gibbs measure; and because the equivalence preserves the exact
+            contraction rate $q$, the finite-torus Doeblin witness approaches $1$ in the
+            weak-coupling / large-volume limit while the $\beta = 0$ witness $q = 0$ does not yield a
+            uniform $q_0 < 1$ as $\beta_k \to \infty$).
 - **[LinkReflectionPositivity.lean](LinkReflectionPositivity.lean)** formalizes **exact 4D `SU(N)`
   link-hyperplane (mid-plane) Osterwalder–Seiler reflection positivity** across $x_0 = 1/2$ and
   $x_0 = M + 1/2$ (`linkReflectConfig`, `wilsonExpectationC_linkReflect_pos`) via conditional Haar
@@ -564,11 +575,12 @@ witnesses for every continuum/thermodynamic interface predicate.
     $$0 \;<\; (1 - 72\beta)^2 e^{-12\beta}\,v_{\mathrm{Haar}}(N)
       \;\le\; G_{D_P}(0).$$
 
-### 7. Exact Quotient Operator-Norm Spectral Gap `Δ_OS(δ)`, Full 48-Element Octahedral (`O_h`) Clover Plaquette, and Mesh-Independent Continuous-Time Continuum Limit
+### 7. Exact Quotient Operator-Norm Spectral Gap `Δ_OS(δ)`, Full 48-Element Semidirect-Product Octahedral (`O_h × ℤ_2^{(C)}`, Lattice `A_1^{++}`) Clover Plaquette, and Mesh-Independent Continuous-Time Continuum Limit
 - **[ContinuumSpectralAndOctahedral.lean](ContinuumSpectralAndOctahedral.lean)** resolves three
   structural distinctions between single-channel and all-sector continuum spectral gaps, between
-  $S_3$ axis-permutation symmetry and full $48$-element signed octahedral $O_h$ ($0^{++} / A_{1g}^+$)
-  symmetry, and between discrete fixed-mesh ratios $H : \mathbb{N} \to \mathbb{R}$ and mesh-independent
+  $S_3$ axis-permutation symmetry and full $48$-element signed octahedral $O_h \cong S_3 \ltimes (\mathbb{Z}/2\mathbb{Z})^3$
+  plus $C = +1$ charge-conjugation lattice $A_1^{++}$ symmetry (explicitly distinguished from
+  continuum $SO(3)$ spin $J^{PC} = 0^{++}$), and between discrete fixed-mesh ratios $H : \mathbb{N} \to \mathbb{R}$ and mesh-independent
   continuous-time correlators $H_{\mathrm{cont}} : \mathbb{R} \to \mathbb{R}$:
   - **Self-adjoint quotient time-shift operator-norm power identity, all-sector spectral gap $\Delta_{\mathrm{OS}}(\delta)$ vs. single-channel anchor effective mass $m_{\mathrm{gap}}$, and sequence-specific `hseq_slab` decoupling**
     (`osQuotientShiftOpNormSq`, `osQuotientShiftOpNorm`, `osQuotientSpectralGap`,
@@ -599,7 +611,7 @@ witnesses for every continuum/thermodynamic interface predicate.
     space `OSQuotientSpace hΓ` and the continuous-time limit $H_{\mathrm{cont}} : \mathbb{R} \to \mathbb{R}$
     with exact discrete-time matching $\Gamma(\mathrm{none}, \mathrm{none}, n) = H_{\mathrm{cont}}(n\delta)$
     for all $n \in \mathbb{N}$ and identical anchor effective mass $m_{\mathrm{gap}}$;
-  - **Constructive spatial-reflection breaking of `zeroSliceCubicScalarPlaquette` and full 48-element signed octahedral ($O_h$, $0^{++} / A_{1g}^+$) 12-plaquette clover `zeroSliceOctahedralScalarPlaquette`**
+  - **Constructive spatial-reflection breaking of `zeroSliceCubicScalarPlaquette`, genuine 48-element semidirect-product $O_h \cong S_3 \ltimes (\mathbb{Z}/2\mathbb{Z})^3$ group action, and $C = +1$ charge-conjugation lattice-$A_1^{++}$ 12-plaquette clover `zeroSliceOctahedralScalarPlaquette`**
     (`spatialReflectSite`, `spatialReflectConfig`, `measurePreserving_spatialReflectConfig`,
     `wilsonAction_spatialReflectConfig`, `wilsonExpectation_spatialReflectConfig`,
     `timeShiftConfig_spatialReflectConfig`,
@@ -609,7 +621,15 @@ witnesses for every continuum/thermodynamic interface predicate.
     `sliceConnectedCorrelator_zeroSliceOctahedralScalarPlaquette_spatialReflect`,
     `zeroSliceOctahedralScalarPlaquette_pullSpatialPerm`,
     `sliceConnectedCorrelator_zeroSliceOctahedralScalarPlaquette_spatialPerm`, `spIsoTorus`,
-    `OctahedralGroup48`, `card_octahedralGroup48`, `octahedralActSite_injective`,
+    `OctahedralGroup48`, `card_octahedralGroup48`, `instGroupOctahedralGroup48`,
+    `octahedralActSite_one`, `octahedralActSite_mul`, `instMulActionOctahedralGroup48Site`,
+    `octahedralActSite_injective`, `octahedralToPermHom_injective`,
+    `octahedralActConfig_one`, `octahedralActConfig_mul`,
+    `sunChargeConj`, `chargeConjConfig`, `chargeConjConfig_involutive`,
+    `wilsonAction_chargeConjConfig`, `wilsonExpectation_chargeConjConfig`,
+    `zeroSliceOctahedralScalarPlaquette_chargeConjConfig`,
+    `chargeConjConfig_octahedralActConfig`,
+    `osCrossCorrelator_eq_zero_of_chargeConj_even_odd`,
     `zeroSliceOctahedralScalarPlaquette_octahedralAct`,
     `zeroSliceOctahedralScalarPlaquette_correlator_zero_sq_le_one`,
     `zeroSliceOctahedralScalarPlaquette_correlator_zero_ge_volumeUniform`,
@@ -618,10 +638,20 @@ witnesses for every continuum/thermodynamic interface predicate.
     proves constructively for all $N \ge 2$ and $L_1 \ge 3$ that `zeroSliceCubicScalarPlaquette 0`
     is **not** invariant under spatial reflection $x_1 \mapsto -x_1$, constructs the $12$-plaquette
     vertex-sharing spatial clover `zeroSliceOctahedralScalarPlaquette x` averaging all $4$ spatial
-    quadrants in each of the $3$ spatial planes, proves exact invariance under all $2^3 = 8$ spatial
-    reflections, all $3! = 6$ spatial axis permutations, and all $48$ elements of `OctahedralGroup48`
-    ($O_h \cong S_3 \ltimes (\mathbb{Z}/2\mathbb{Z})^3$, faithful on `spIsoTorus L₀ L_s` for
-    $L_s \ge 3$), and proves 4D-volume-uniform all-coupling bounds separating equal-time variance
+    quadrants in each of the $3$ spatial planes, formalizes `OctahedralGroup48` as an explicit
+    48-element semidirect-product `Group` (`(π₁, ε₁) * (π₂, ε₂) = (π₁ * π₂, fun k => bne (ε₁ (π₂ k)) (ε₂ k))`)
+    with genuine left `MulAction` on `Site4D (spIsoTorus L₀ L_s)`, **injective group homomorphism**
+    `MulAction.toPermHom OctahedralGroup48 (Site4D (spIsoTorus L₀ L_s))` for $L_s \ge 3$
+    (`octahedralToPermHom_injective`), and **contravariant configuration pullback**
+    `octahedralActConfig (g * h) U = octahedralActConfig h (octahedralActConfig g U)`
+    (`octahedralActConfig_mul`), proves invariance under entrywise link complex conjugation
+    `chargeConjConfig` ($W \mapsto W^*$, $C = +1$) commuting with `OctahedralGroup48` and enforcing
+    exact $\mathcal{H}_{\mathrm{OS}}$ orthogonality (`osCrossCorrelator = 0`) against every $C = -1$
+    observable—thereby machine-certifying **lattice $A_1^{++}$ quantum numbers** under
+    $O_h \times \mathbb{Z}_2^{(C)}$ (explicitly distinct from continuum $SO(3)$ spin $J^{PC} = 0^{++}$,
+    because the trivial cubic representation $A_1$ also subduces higher continuum spins
+    $J = 4, 6, \dots$; see [Athenodorou and Teper 2021, `arXiv:2106.00364`](https://arxiv.org/abs/2106.00364))—and
+    proves 4D-volume-uniform all-coupling bounds separating equal-time variance
     from even-torus mid-plane reflection bounds:
     - **Equal-time variance enclosure** (`zeroSliceOctahedralScalarPlaquette_correlator_zero_ge_volumeUniform`,
       requiring only $L_0 \ge 2$, $L_1, L_2, L_3 \ge 3$, and $\beta \ge 0$, with no parity condition on $L_0$):
@@ -636,12 +666,13 @@ witnesses for every continuum/thermodynamic interface predicate.
       which unconditionally discharges the UV contact horizon `huv_log` under $(m_k^2 \beta_k)/M_k \to 0$
       (`tendsto_octahedralPlaquette_uvContactHorizon_zero`), while its $e^{-156\beta}$ per-step factor
       vanishes at fixed physical lag $m_k a_k \to \delta > 0$ and therefore cannot discharge `hhalf_ratio`;
-  - **Finite-torus and continuum `(q₀, d_blk, c_half, δ)` mutual compatibility gates, exact separation-`ℓ_k` pure 3D spatial-boundary-slice substitution for `hseq_slab`, and spatially isotropic (`spIsoTorus`) 48-element `O_h`-certified continuum mass-gap theorem**
+  - **Finite-torus and continuum `(q₀, d_blk, c_half, δ)` mutual compatibility gates, exact separation-`ℓ_k` 3D spatial-collar variance-floor substitution for `hseq_slab`, and spatially isotropic (`spIsoTorus`) lattice-`A_1^{++}`-certified continuum mass-gap theorem**
     (`halfIntervalRatio_sq_le_of_centeredSlabCovariance`,
     `octahedralPlaquette_halfIntervalRatio_sq_le_of_centeredSlabCovariance`,
     `continuum_slab_and_halfInterval_compatibility_of_octahedralPlaquette`,
     `exists_subseq_unified_octahedral_osQuotient_and_continuousTime_massGap_of_spatialBoundarySlices`,
-    `exists_subseq_spIso_octahedralCertified_osQuotient_and_continuousTime_massGap_of_spatialBoundarySlices`):
+    `exists_subseq_spIso_octahedralCertified_osQuotient_and_continuousTime_massGap_of_spatialBoundarySlices`,
+    `exists_subseq_spIso_A1ppCertified_osQuotient_and_continuousTime_massGap_of_spatialCollarVarianceFloor`):
     proves on every single finite even-time 4D torus ($L_0 = 2M$, $M \ge 2$, $\ell \ge 2$, $m \ge 2$,
     $2m \le \lfloor M/\ell\rfloor \ell$) the explicit compatibility inequality
     $$c_{\mathrm{half}}^2 \;\le\; \exp\!\left(-\frac{-\ln q}{\ell}\,m + \frac{m^2\,\ln\!\big(144\,e^{156\beta}(2 + 768 N^6/\beta^4)/v_{\mathrm{Haar}}(N)\big)}{\lfloor M/\ell\rfloor\ell - m}\right),$$
@@ -650,15 +681,21 @@ witnesses for every continuum/thermodynamic interface predicate.
     $c_{\mathrm{half}}^2 \le \exp(-\delta(-\ln q_0)/d_{\mathrm{blk}}) < 1$ (forcing strict
     $c_{\mathrm{half}} < 1$ and $0 < (-\ln q_0)/d_{\mathrm{blk}} \le 2(-\ln c_{\mathrm{half}})/\delta$),
     replaces the 4D bulk slab-contraction hypothesis `hseq_slab` in the unified `OSQuotientSpace` +
-    continuous-time $H_{\mathrm{cont}}$ theorem by exact separation-$\ell_k$ pure 3D
-    spatial-boundary-slice covariance decay `HasSpatialBoundarySliceCovarianceDecay` across
-    $(s\ell_k, (s + 1)\ell_k)$ (while explicitly retaining the temporal horizon schedule
-    `htemp_sched`, positive-time half-interval lower ratio `hhalf_ratio`, and auxiliary-channel
+    continuous-time $H_{\mathrm{cont}}$ theorem directly by the **single-observable 3D spatial-collar
+    conditional-fluctuation variance-ratio floor** `HasSpatialCollarConditionalVarianceFloor` at
+    separation $\ell_k = \lceil d_{\mathrm{blk}} / a_k\rceil$ (or two-collar
+    `HasSpatialBoundarySliceCovarianceDecay`, while explicitly retaining as conditional inputs the
+    temporal horizon schedule `htemp_sched`, positive-time half-interval lower ratio `hhalf_ratio`
+    needed for the finite mass ceiling $2(-\ln c_{\mathrm{half}})/\delta$, and auxiliary-channel
     OS-norm / UV bounds `hos_bd`, `huv_os`), and proves on spatially isotropic 4D torus sequences
-    `spIsoTorus (2 * Mseq k) (Ls_seq k)` ($L_{s,k} \ge 3$) faithful 48-element cubic/octahedral $O_h$
-    ($0^{++}$ / $A_{1g}^+$) point-group invariance at every lattice step alongside the continuum
-    spectral-gap sandwich (whereas general anisotropic sequences $L_k$ carry 8-element $(\mathbb{Z}/2\mathbb{Z})^3$
-    spatial-reflection symmetry, and full continuum Euclidean $SO(4)$ restoration remains open);
+    `spIsoTorus (2 * Mseq k) (Ls_seq k)` ($L_{s,k} \ge 3$) genuine faithful 48-element
+    semidirect-product $O_h$ group action (`octahedralToPermHom_injective`), contravariant
+    configuration pullback (`octahedralActConfig_mul`), and $C = +1$ charge conjugation
+    (`osCrossCorrelator` orthogonality to every $C = -1$ sector)—certifying **lattice $A_1^{++}$**
+    invariance at every lattice step alongside the continuum spectral-gap sandwich (whereas general
+    anisotropic sequences $L_k$ carry 8-element $(\mathbb{Z}/2\mathbb{Z})^3$ spatial-reflection
+    symmetry, and full continuum Euclidean $SO(4)$ restoration and $J = 0$ vs. $J \ge 4$ spin
+    decoupling remain open);
   - **Lattice-spacing-uniform positive-time asymptotic equicontinuity and mesh-independent continuous-time continuum limit $H_{\mathrm{cont}} : \mathbb{R} \to \mathbb{R}$**
     (`posTimeStepCorrelator`, `sliceConnectedCorrelator_posTime_uniform_step_and_equicontinuity`,
     `continuousTimeOSCorrelator_twoSided_and_meshIndependent_massGap`,
@@ -687,26 +724,28 @@ witnesses for every continuum/thermodynamic interface predicate.
 | Work | Model & Observable Scope | Volume Quantification | Weak-Coupling ($\beta \to \infty$) Rate Achieved |
 | :--- | :--- | :--- | :--- |
 | **[Shen, Zhu, and Zhu (2023), `arXiv:2204.12737`](https://arxiv.org/abs/2204.12737)** (paper, Thm 1.2 & Cor 1.6; cf. [Osterwalder–Seiler 1978](https://doi.org/10.1016/0003-4916(78)90039-8), [ARR-2026-7AMMR2RJT19NSB7N](https://airr.science/papers/ARR-2026-7AMMR2RJT19NSB7N/)) | 4D `SU(N)` Wilson lattice gauge theory; unique $\mathbb{Z}^4$ Gibbs state (Thm 1.2) and exponential covariance *upper* decay (Cor 1.6) for smooth cylinder / gauge-invariant observables via Langevin Ricci curvature | Subsequence-free unique $\mathbb{Z}^4$ thermodynamic limit at fixed lattice spacing | None (strong coupling $\beta < N^2 / 48$, fixed lattice spacing) |
+| **[Lee (Nov 12, 2026), `10.5281/zenodo.24150425`](https://doi.org/10.5281/zenodo.24150425)** (paper, extending [`10.5281/zenodo.23855157`](https://doi.org/10.5281/zenodo.23855157)) | 4D `SU(2)` periodic Wilson lattice ($L_\mu \ge 4$); Loewner coercivity lower bound $H(\lambda) \succeq c_*(1 + |\lambda|_\infty)^{-2} I$ on the full static plaquette-coupling covariance Hessian matrix (giving sharp $O(\beta^{-2})$ **equal-time** single-plaquette variance lower bounds) | Volume-uniform on 4D `SU(2)` periodic tori ($L_\mu \ge 4$) across all signed/inhomogeneous real couplings |Sharp $O(\beta^{-2})$ equal-time variance coercivity for `SU(2)` (strictly stronger as $\beta \to \infty$ than our $e^{-12\beta}$ general-`SU(N)` equal-time variance floor; does not bound off-diagonal positive-time $\tau \ge 1$ two-point correlators $\operatorname{Cov}_\beta(P(0), P(\tau)) > 0$ or mass gap) |
 | **[Eriksson (Nov 29, 2026), `ARR-2026-7Q0QKC6WC58YMAN6` v1](https://airr.science/papers/ARR-2026-7Q0QKC6WC58YMAN6/)** (paper + discrete combinatorics/22-entry table Lean 4 certs) | Rectangular Wilson-loop plaquette-power lower bound $d_\rho^{-1}\langle\chi_\rho(W_{R,T})\rangle \ge (d_\rho^{-1}\langle\chi_\rho(U_p)\rangle)^{RT}$ (Thm 3.2(1)/Thm 4, overlapping our `rectWilsonLoop_even_pos_all_couplings`) and variational glueball mass ceiling $m_G \le -\ln(\operatorname{Cov}_\beta(O_{p_0}, O_{p_1})/\operatorname{Var}_\beta(O_{p_0}))$ with strong-coupling Kotecký–Preiss 3-cube Haar + polymer lower bound on $\operatorname{Cov}_\beta(O_{p_0}, O_{p_1})$ (Thm 3.2(2)–(3)/Thm 5) | Finite periodic torus $T_L^d$ ($L \ge 2$, $1 \le R, T \le L - 1$); $\operatorname{Cov}_\beta(O_{p_0}, O_{p_1}) > 0$ certified quantitatively only for $\beta \in [10^{-10}, 10^{-4}]$ ($\le 2 \times 10^{-5}$ in 4D, importing companion polymer bounds) | None (loop bound gives string-tension *upper* ceiling; plaquette covariance positivity certified only in deep strong coupling $\beta \le 2 \times 10^{-5}$ in 4D, vs. our all-coupling $\beta > 0$ Haar + mid-plane OS proof) |
 | **[Eriksson (Nov 30, 2026), `ARR-2026-7QJ1HPN56J8JN92P`](https://airr.science/papers/ARR-2026-7QJ1HPN56J8JN92P/versions/v1/)** (paper + discrete table `rfl` certs) | Spatially averaged $0^{++}$ slice observable $O_t$ ($D \ge 3$ all-coupling spectral ceiling $M_{0^{++}}(N_s) \le 2\operatorname{arccoth}(\chi_{0^{++}}^{(\infty)}/G_0^{(\infty)})$), 2D `SU(2)`/`SU(3)` character variances, and 4D strong-coupling Bakry–Émery variance ceilings | Fixed finite $N_s$ after $N_\tau \to \infty$ (depends on infinite-time susceptibility ratio $\chi_{0^{++}}^{(\infty)}/G_0^{(\infty)}$); 4D LSI requires $\beta / N^2 < 1/48$ | None (fixed-$N_s$ mass-gap *upper* bound via susceptibility ratio; 4D variance ceilings restricted to $\beta < N^2/48$) |
 | **[Eriksson (Nov 30, 2026), `ARR-2026-1EQBV0JWTX83Q8V4`](https://airr.science/papers/ARR-2026-1EQBV0JWTX83Q8V4/)** (`10.5281/zenodo.24731186`) | Spatially averaged $0^{++}$ vs. $2^{++}$ channels on $T_{N_\tau}\times T_{N_s}^3$ ($O_h$ orthogonality, $G_\alpha(T) \ge 0$, log-convexity, $\beta = 0$ Haar variance; Thm 1), isolated 6-face 3D `SU(2)` single-cube Bessel series $\operatorname{Cov}(p_1, p_2) > 0$ (Thm 2), and dynamical 4D LSI ($\kappa_{\mathrm{QCD}} > 0$) variance *upper* ceilings $\le 16/(N\kappa_{\mathrm{QCD}})$ (Thm 3) | 4D spatially averaged non-negativity $G_\alpha(T) \ge 0$ (no strict $> 0$ 4D positive-time lower bound); strict covariance $> 0$ only on an isolated 12-edge 3D `SU(2)` cube; 4D variance ceilings require LSI $\kappa_{\mathrm{QCD}} > 0$ | None (4D ceilings require strong-coupling LSI; 3D single-cube identity has no 4D lattice or continuum limit) |
 | **[Eriksson (Nov 30, 2026), `ARR-2026-0S6S760J5H85380B`](https://airr.science/papers/ARR-2026-0S6S760J5H85380B/)** (Lean 4) | Strong-coupling pure `SU(k)` Wilson string tension and plaquette-spectrum decay rates / spectral edges | Strong-coupling 4D Wilson lattice at fixed lattice spacing | None (strong-coupling regime only) |
 | **[Eriksson (Dec 11, 2026), `ARR-2026-2MF2AYPVBX9V5T7Y` v2](https://airr.science/papers/ARR-2026-2MF2AYPVBX9V5T7Y/)** (standalone zero-Mathlib `OrdField` Lean 4, retracting v1 4D continuum claim) | Abstract `OrdField` Rothaus linearization, abstract two-window variance inequality (Thm 4) under external cross-angle bound, finite-matrix Dobrushin $\ell^\infty$ power contraction (Thm 6), and Perron–Frobenius Doob $h$-transform on $2\times 2$/$3\times 3$ matrices & $(2+1)$D $\mathbb{Z}_2$ single-plaquette slabs (no continuous `SU(N)` Haar measure or 4D Wilson action) | Finite index sets (`Fin n`) and abstract `OrdField` Archimedean clustering-to-gap hypotheses | None (v2 explicitly retracts v1's 4D continuum Yang–Mills claim; discrete finite-state kernels only) |
-| **[Eriksson (Dec 13, 2026), `ARR-2026-3D3MXHMDWF9XV8G8`](https://airr.science/papers/ARR-2026-3D3MXHMDWF9XV8G8/)** (Lean 4) | 3+1D normalized `SU(k)` Wilson transfer operator ($k \ge 2$) on $(\mathbb{Z}/N\mathbb{Z})^3$ contracting $\Omega^\perp$ by $1/2$ per step | Spatial-volume-uniform across $(\mathbb{Z}/N\mathbb{Z})^3$ ($N \ge 2$); subsequential discrete-time thermodynamic limit | None (strong coupling $0 < \beta \le \frac{1}{4}\ln(393/392) \approx 6.37 \times 10^{-4}$, fixed lattice spacing) |
+| **[Eriksson (Dec 13, 2026), `ARR-2026-3D3MXHMDWF9XV8G8`](https://airr.science/papers/ARR-2026-3D3MXHMDWF9XV8G8/)** (Lean 4; cf. $\mathbb{Z}_2$ cylinder [`ARR-2026-2TTA0WSQBT89X964`](https://airr.science/papers/ARR-2026-2TTA0WSQBT89X964/)) | 3+1D normalized `SU(k)` Wilson transfer operator ($k \ge 2$) on $(\mathbb{Z}/N\mathbb{Z})^3$ contracting $\Omega^\perp$ by $1/2$ per step (and discrete spatial $\mathbb{Z}_2$ cylinder boundary-dressed transfer bridge in `ARR-2026-2TTA0WSQBT89X964`) | Spatial-volume-uniform across $(\mathbb{Z}/N\mathbb{Z})^3$ ($N \ge 2$); subsequential discrete-time thermodynamic limit | None (strong coupling $0 < \beta \le \frac{1}{4}\ln(393/392) \approx 6.37 \times 10^{-4}$, fixed lattice spacing) |
 | **[Palomar `PALOMAR-2026-12-12-000048`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-12-000048&version=1)** (`YMCollarReduction`, Lean 4) | Abstract Hilbert-space bounded self-adjoint operator $T$ and abstract trial words (no `SU(N)` Haar measure, 4D lattice configs, gauge group action, or Wilson action) | Abstract operator parameters (no 4D lattice torus or spatial volume) | None (abstract operator reduction only) |
-| **This Draft (`TruthMines.YangMills4DMassGap`, Lean 4)** | Concrete 4D periodic `SU(N)` Haar–Wilson Gibbs measure (`N ≥ 2`), all-order site + link + joint multi-channel OS Hankel positivity, complexified null-space quotient `OSQuotientSpace` (exact self-adjoint power law `‖T_n‖_op = ‖T_1‖_op^n`, all-sector quotient spectral gap `0 < (-ln q₀)/d_blk ≤ Δ_OS(δ) ≤ m_gap ≤ 2(-ln c_half)/δ`), full 48-element signed octahedral $O_h$ ($0^{++}$) 12-plaquette clover `zeroSliceOctahedralScalarPlaquette` on `spIsoTorus`, explicit $(\beta, N)$-only all-coupling 4D-volume-uniform unaveraged local plaquette / $O_h$-clover unit-step lower bounds, exact separation-$\ell$ `↔` equivalence between 4D centered slab covariance and pure 3D spatial-boundary-slice covariance `HasSpatialBoundarySliceCovarianceDecay`, finite/continuum `(q₀, d_blk, c_half, δ)` compatibility gates, and mesh-independent continuous-time limit $H_{\mathrm{cont}} : \mathbb{R} \to \mathbb{R}$ (`huv_log` discharged unconditionally) | Subsequence-free anisotropic $\mathbb{Z}^4$ limit & joint multi-channel quotient contraction at rate $-\ln(72\beta)$ with strict odd-parity non-degeneracy ($0 < \beta < 1/72$); unconditional subsequential fixed-$\delta$ continuum limit (`[0, 1]^ℕ` & Stage 1 OS-norm multi-channel `OSQuotientSpace`); conditional unified `OSQuotientSpace` + $H_{\mathrm{cont}}$ spectral-gap sandwich (including faithful 48-element $O_h$-certified `spIsoTorus` version) | None unconditionally proved yet (**open target**: uniform $q_0 < 1$ in `HasSpatialBoundarySliceCovarianceDecay` at exact slice separation $\ell(\beta) = \lceil d_{\mathrm{blk}} / a(\beta)\rceil$ across all joint two-slice 3D collar gauge-invariant observables as $\beta \to \infty$, plus positive-time half-interval bound $c_{\mathrm{half}} C_k(\lfloor m_k/2\rfloor) \le C_k(m_k)$) |
+| **This Draft (`TruthMines.YangMills4DMassGap`, Lean 4)** | Concrete 4D periodic `SU(N)` Haar–Wilson Gibbs measure (`N ≥ 2`), all-order site + link + joint multi-channel OS Hankel positivity, complexified null-space quotient `OSQuotientSpace` (exact self-adjoint power law `‖T_n‖_op = ‖T_1‖_op^n`, all-sector quotient spectral gap `0 < (-ln q₀)/d_blk ≤ Δ_OS(δ) ≤ m_gap ≤ 2(-ln c_half)/δ`), genuine 48-element semidirect-product $O_h \times \mathbb{Z}_2^{(C)}$ lattice-$A_1^{++}$ 12-plaquette clover `zeroSliceOctahedralScalarPlaquette` on `spIsoTorus` (`octahedralToPermHom_injective`, `octahedralActConfig_mul`, $C = +1$ vs. $C = -1$ `osCrossCorrelator` orthogonality; subducing continuum $J = 0, 4, 6, \dots$ per [`arXiv:2106.00364`](https://arxiv.org/abs/2106.00364)), explicit $(\beta, N)$-only all-coupling 4D-volume-uniform unaveraged local plaquette / $O_h$-clover unit-step lower bounds, exact separation-$\ell$ three-way `↔` equivalence between 4D centered slab covariance, two-collar 3D covariance `HasSpatialBoundarySliceCovarianceDecay`, and single-collar conditional-fluctuation variance floor `HasSpatialCollarConditionalVarianceFloor`, finite/continuum `(q₀, d_blk, c_half, δ)` compatibility gates, and mesh-independent continuous-time limit $H_{\mathrm{cont}} : \mathbb{R} \to \mathbb{R}$ (`huv_log` discharged unconditionally) | Subsequence-free anisotropic $\mathbb{Z}^4$ limit & joint multi-channel quotient contraction at rate $-\ln(72\beta)$ with strict odd-parity non-degeneracy ($0 < \beta < 1/72$); unconditional subsequential fixed-$\delta$ continuum limit (`[0, 1]^ℕ` & Stage 1 OS-norm multi-channel `OSQuotientSpace`); conditional unified `OSQuotientSpace` + $H_{\mathrm{cont}}$ spectral-gap sandwich (including lattice-$A_1^{++}$-certified `spIsoTorus` version) | None unconditionally proved yet (**open target**: uniform $q_0 < 1$ in `HasSpatialCollarConditionalVarianceFloor` at exact slice separation $\ell(\beta) = \lceil d_{\mathrm{blk}} / a(\beta)\rceil$ across single joint two-slice 3D collar gauge-invariant observables as $\beta \to \infty$, plus positive-time half-interval bound $c_{\mathrm{half}} C_k(\lfloor m_k/2\rfloor) \le C_k(m_k)$) |
 
-- **Focused Unconditional Novelty Scope (4D Periodic Torus, Zero Spatial Averaging, All $\beta > 0$, Volume-Independent Explicit Lower Bounds vs. `arXiv:2204.12737`, `ARR-2026-7QJ1HPN56J8JN92P`, & `ARR-2026-1EQBV0JWTX83Q8V4`):**
-  Comparing on aligned criteria—**(i) full 4D periodic Wilson torus $T_{2M} \times T_{L_1} \times T_{L_2} \times T_{L_3}$ for arbitrary `SU(N)` ($N \ge 2$), (ii) unaveraged local single-plaquette and single-vertex 12-plaquette $O_h$-clover observables, (iii) all couplings $\beta > 0$ with zero cluster expansion, and (iv) closed-form $(\beta, N)$-only strictly positive lower bounds completely independent of $L_0, L_1, L_2, L_3$**—our theorems
+- **Focused Unconditional Novelty Scope (4D Periodic Torus, Off-Diagonal Positive-Time $\tau \ge 1$ Local Correlators, Zero Spatial Averaging, All $\beta > 0$, Volume-Independent Explicit Lower Bounds vs. `arXiv:2204.12737`, `10.5281/zenodo.24150425`, `ARR-2026-7QJ1HPN56J8JN92P`, & `ARR-2026-1EQBV0JWTX83Q8V4`):**
+  Comparing on aligned criteria—**(i) full 4D periodic Wilson torus $T_{2M} \times T_{L_1} \times T_{L_2} \times T_{L_3}$ for arbitrary `SU(N)` ($N \ge 2$), (ii) off-diagonal positive-time ($\tau \ge 1$) two-point correlators of unaveraged local single-plaquette and single-vertex 12-plaquette $O_h$-clover observables, (iii) all couplings $\beta > 0$ with zero cluster expansion, and (iv) closed-form $(\beta, N)$-only strictly positive lower bounds completely independent of $L_0, L_1, L_2, L_3$**—our theorems
   `plaquetteAvg_correlator_zero_sq_le_one`,
   `zeroSliceOctahedralScalarPlaquette_correlator_zero_sq_le_one`, and
   `zeroSliceOctahedralScalarPlaquette_correlator_pos_and_ratio_ge` address a regime distinct from
   [Shen–Zhu–Zhu (`arXiv:2204.12737`)](https://arxiv.org/abs/2204.12737) (strong-coupling $\beta < N^2 / 48$ covariance *upper* decay),
+  [Lee (`10.5281/zenodo.24150425`)](https://doi.org/10.5281/zenodo.24150425) (4D `SU(2)` volume-uniform Loewner Hessian coercivity $H(\lambda) \succeq c_*(1 + |\lambda|_\infty)^{-2} I$, which gives the optimal $O(\beta^{-2})$ **equal-time** plaquette variance lower bound for `SU(2)`—strictly stronger as $\beta \to \infty$ than our $e^{-12\beta}$ general-`SU(N)` equal-time floor—but allows zero off-diagonal covariance and does not establish positive-time $\tau \ge 1$ two-point correlator positivity $\operatorname{Cov}_\beta(P(0), P(\tau)) > 0$),
   [Eriksson `ARR-2026-7Q0QKC6WC58YMAN6`](https://airr.science/papers/ARR-2026-7Q0QKC6WC58YMAN6/) (4D local plaquette covariance $> 0$ certified only for $\beta \le 2 \times 10^{-5}$ via Kotecký–Preiss polymer remainder),
   [Eriksson `ARR-2026-7QJ1HPN56J8JN92P`](https://airr.science/papers/ARR-2026-7QJ1HPN56J8JN92P/) (spatially averaged fixed-$N_s$ spectral *upper* ceiling via the uncomputed infinite-time susceptibility ratio $\chi_{0^{++}}^{(\infty)} / G_0^{(\infty)}$), and
   [Eriksson `ARR-2026-1EQBV0JWTX83Q8V4`](https://airr.science/papers/ARR-2026-1EQBV0JWTX83Q8V4/) (spatially averaged 4D non-negativity $G_\alpha(T) \ge 0$ in Thm 1, isolated 12-edge 3D `SU(2)` single-cube positivity in Thm 2, and strong-coupling LSI variance *upper* ceilings in Thm 3),
-  alongside our exact separation-$\ell$ temporal-crown + Markov equivalence
-  `hasCenteredGaugeInvariantSlabCovarianceDecay_iff_spatialBoundarySlices`. At the same time,
+  alongside our exact separation-$\ell$ temporal-crown + Markov three-way equivalence
+  `hasCenteredGaugeInvariantSlabCovarianceDecay_iff_spatialCollarVarianceFloor`. At the same time,
   because our explicit per-step lower ratio decays as $e^{-O(\beta)}$ ($e^{-156\beta}$ for the
   12-plaquette $O_h$ clover), it vanishes in the weak-coupling limit $\beta_k \to \infty$ at fixed
   physical time $m_k a(\beta_k) \to \delta > 0$: its rigorous role in the continuum program is
@@ -770,7 +809,7 @@ positive-time single-observable continuum correlator $H : \mathbb{N} \to [0, 1]$
 **unconditionally discharge the UV contact-term horizon `huv_log`** under the geometric
 temporal-extent choice $(m_k^2 \beta_k) / M_k \to 0$, constructing quantum Yang–Mills theory on
 $\mathbb{R}^4$ with a finite positive mass gap requires resolving four open steps:
-1. **Weak-coupling ($\beta_k \to \infty$) fixed-physical-thickness slab contraction (`hseq_slab` / `hmacro_4d_slab` / `hmacro_4d_floor`)**: proving `HasCenteredGaugeInvariantSlabCovarianceDecay` (or `HasGaugeInvariantSlabConditionalVarianceFloor`) at physical block thickness $\ell(\beta_k) = \lceil d_{\mathrm{blk}} / a(N, \Lambda_L, \beta_k)\rceil$ with a uniform $q_0 \in (0, 1)$ along the infinite-physical-4-volume target sequence $(L_k, M_k)$ (`hseq_slab`) or across all 4D macroscopic physical tori $M' a(\beta_k) \ge D_{\mathrm{time}} > d_{\mathrm{blk}}$, $L'_1 a(\beta_k), L'_2 a(\beta_k), L'_3 a(\beta_k) \ge D_{\mathrm{phys}} > 0$ (`hmacro_4d_slab`, independent of single-slice Doeblin iteration, whose physical rate vanishes as $\beta_k \to \infty$ by `cylinderMassGap_div_twoLoopSpacing_tendsto_zero`);
-2. **Positive-time single-step effective-mass ceiling (`hpos_step_ceiling`) / macroscopic half-interval bound (`hhalf_ratio`, ruling out infinite-mass collapse $H = \mathbf{1}_{n=0}$)**: proving $e^{-K a(\beta_k)} C_k(m_k) \le C_k(m_k + 1)$ ($K \ge 0$), or $c_{\mathrm{half}}\,C_k(\lfloor m_k/2\rfloor) \le C_k(m_k)$ ($c_{\mathrm{half}} > 0$), at positive physical lag $m_k a_k \to \delta > 0$ as $a_k \to 0$ (bypassing the $t = 0$ UV contact singularity where $r_C(\beta_k)^{m_k} \to 0$), so that $0 < (- \ln q_0) / d_{\mathrm{blk}} \le \Delta_{\mathrm{OS}}(\delta) \le m_{\mathrm{gap}} < +\infty$;
+1. **Weak-coupling ($\beta_k \to \infty$) fixed-physical-thickness 3D collar variance-ratio floor (`HasSpatialCollarConditionalVarianceFloor` / `hseq_slab` / `hmacro_4d_slab`)**: proving the single-observable 3D spatial-collar conditional-fluctuation floor $(1 - q_0^2)\operatorname{Var}_{\beta_k}(h) \le \langle (h - \mathrm{blockFoldedTransfer}_{M_k, s\ell_k, \beta_k, \ell_k}(h))^2\rangle_{\beta_k}$ across joint two-slice 3D collar gauge-invariant observables $h$ at physical block thickness $\ell(\beta_k) = \lceil d_{\mathrm{blk}} / a(N, \Lambda_L, \beta_k)\rceil$ with a uniform $q_0 \in (0, 1)$ along the infinite-physical-4-volume target sequence $(L_k, M_k)$ (equivalently `HasSpatialBoundarySliceCovarianceDecay` or `HasCenteredGaugeInvariantSlabCovarianceDecay`, independent of single-slice Doeblin iteration, whose physical rate vanishes as $\beta_k \to \infty$ by `cylinderMassGap_div_twoLoopSpacing_tendsto_zero`);
+2. **Positive-time single-step effective-mass ceiling (`hpos_step_ceiling`) / macroscopic half-interval bound (`hhalf_ratio`, ruling out infinite-mass collapse $H = \mathbf{1}_{n=0}$)**: proving $e^{-K a(\beta_k)} C_k(m_k) \le C_k(m_k + 1)$ ($K \ge 0$), or $c_{\mathrm{half}}\,C_k(\lfloor m_k/2\rfloor) \le C_k(m_k)$ ($c_{\mathrm{half}} > 0$), at positive physical lag $m_k a_k \to \delta > 0$ as $a_k \to 0$ (bypassing the $t = 0$ UV contact singularity where $r_C(\beta_k)^{m_k} \to 0$ and the $e^{-156\beta}$ per-step decay of the all-coupling local bound), so that $0 < (- \ln q_0) / d_{\mathrm{blk}} \le \Delta_{\mathrm{OS}}(\delta) \le m_{\mathrm{gap}} \le 2(-\ln c_{\mathrm{half}})/\delta < +\infty$;
 3. **Subsequence and regularization uniqueness of the continuum scaling limit**: while `exists_subseq_continuousTime_positiveTimeOrigin_massGap_of_seqSlab_and_uvHorizon` eliminates discrete mesh-$\Delta t$ dependence along an extracted continuous-time limit $H_{\mathrm{cont}} : \mathbb{R} \to \mathbb{R}$ (proving $(-\ln H_{\mathrm{cont}}(t))/t \to m_{\mathrm{gap}}$ and `continuumEffectiveMass Δt (fun n => H_cont (n * Δt)) → m_gap` for every $\Delta t > 0$ under `hhalf_ratio` and `hseq_slab`), upgrading subsequential compactness convergence (`StrictMono φ`) to a unique continuum limit independent of the chosen subsequence $\varphi$ and lattice regularization remains open;
-4. **Full $\mathbb{R}^4$ Osterwalder–Schrader reconstruction and continuum rotational/Lorentz axioms**: establishing full $SO(4)$ Euclidean invariance and Wightman/OS Schwinger-function axioms on $\mathbb{R}^4$ ([Jaffe and Witten, p. 6](https://www.claymath.org/wp-content/uploads/2022/06/yangmills.pdf#page=6)) beyond UV-regularized lattice-window states and finite-dimensional spatial octahedral $O_h$ invariance (`zeroSliceOctahedralScalarPlaquette_octahedralAct`).
+4. **Full $\mathbb{R}^4$ Osterwalder–Schrader reconstruction, continuum $SO(4)$ rotational restoration, and $J = 0^{++}$ spin isolation**: establishing full $SO(4)$ Euclidean invariance, decoupling continuum spin $J^{PC} = 0^{++}$ from higher spins $J = 4, 6, \dots$ subduced into the lattice $A_1^{++}$ representation ([Athenodorou and Teper 2021, `arXiv:2106.00364`](https://arxiv.org/abs/2106.00364)), and verifying the Wightman/OS Schwinger-function axioms on $\mathbb{R}^4$ ([Jaffe and Witten, p. 6](https://www.claymath.org/wp-content/uploads/2022/06/yangmills.pdf#page=6)).

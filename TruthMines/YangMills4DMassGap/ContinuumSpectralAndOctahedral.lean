@@ -34,14 +34,19 @@ Extends the four-dimensional `SU(N)` (`N ≥ 2`) lattice-to-continuum infrastruc
      and the **four-term all-sector spectral-gap vs. single-channel effective-mass chain**
      `0 < (-log q₀) / d_blk ≤ osQuotientSpectralGap hΓ hbd δ ≤ m_gap ≤ (2 * (-log c_half)) / δ`.
 
-2. **Full 48-Element Signed Octahedral (`O_h`, `0++` / `A_{1g}^+`) 12-Plaquette Clover Scalar
-   Observable `zeroSliceOctahedralScalarPlaquette`**:
+2. **Full 48-Element Signed Octahedral (`O_h ≅ S₃ ⋊ (ℤ/2ℤ)³`) & Charge-Conjugation (`C = +1`,
+   Lattice `A_1^{++}`) 12-Plaquette Clover Scalar Observable `zeroSliceOctahedralScalarPlaquette`**:
    - Proves that the 3-plaquette positive-quadrant observable `zeroSliceCubicScalarPlaquette 0` is
      **not** invariant under spatial axis reflections (`exists_zeroSliceCubicScalarPlaquette_spatialReflectConfig_ne`),
      and constructs the 12-plaquette vertex-sharing spatial clover `zeroSliceOctahedralScalarPlaquette x`
      invariant under all `3! = 6` spatial axis permutations (`pullSpatialPerm`), all `2³ = 8` spatial
-     coordinate reflections (`spatialReflectConfig`), and the full `48`-element signed octahedral
-     group `OctahedralGroup48` on spatially isotropic 4D tori `spIsoTorus L₀ L_s`, while preserving
+     coordinate reflections (`spatialReflectConfig`), the full `48`-element semidirect-product signed
+     octahedral group `OctahedralGroup48` (`instGroupOctahedralGroup48`, faithful homomorphism
+     `octahedralToPermHom_injective` on `spIsoTorus L₀ L_s` for `3 ≤ L_s`, contravariant pullback
+     `octahedralActConfig_mul`), and entrywise link complex conjugation `chargeConjConfig` (`C = +1`,
+     `zeroSliceOctahedralScalarPlaquette_chargeConjConfig`, `osCrossCorrelator_eq_zero_of_chargeConj_even_odd`;
+     certifying lattice `A_1^{++}` quantum numbers, distinct from continuum `SO(3)` spin `J = 0^{++}`
+     since cubic `A_1` subduces `J = 0, 4, 6, ...`), while preserving
      the 4D-volume-uniform all-coupling (`β > 0`) unit-step lower bound, zero-time variance floor,
      all-time positivity, and unconditional UV contact-horizon discharge.
 
@@ -2607,10 +2612,52 @@ instance instNeZeroSpIsoTorus {L₀ L_s : ℕ} [h0 : NeZero L₀] [hs : NeZero L
   | zero => exact h0
   | succ k => exact hs
 
-/-- The full 48-element 3D signed cubic/octahedral point group `O_h ≅ S₃ ⋊ (ℤ/2ℤ)³`. -/
-abbrev OctahedralGroup48 : Type := Equiv.Perm (Fin 3) × (Fin 3 → Bool)
+/-- The full 48-element 3D signed cubic/octahedral point group `O_h ≅ S₃ ⋊ (ℤ/2ℤ)³`, represented
+as pairs `(perm, sign)` equipped with the semidirect-product group law
+`(π₁, ε₁) * (π₂, ε₂) = (π₁ * π₂, fun k => bne (ε₁ (π₂ k)) (ε₂ k))`. -/
+@[ext]
+structure OctahedralGroup48 where
+  perm : Equiv.Perm (Fin 3)
+  sign : Fin 3 → Bool
+  deriving DecidableEq
 
-theorem card_octahedralGroup48 : Fintype.card OctahedralGroup48 = 48 := by decide
+/-- Canonical bijection with `Equiv.Perm (Fin 3) × (Fin 3 → Bool)` (`6 × 8 = 48` elements). -/
+def octahedralGroup48EquivProd : OctahedralGroup48 ≃ Equiv.Perm (Fin 3) × (Fin 3 → Bool) where
+  toFun g := (g.perm, g.sign)
+  invFun p := ⟨p.1, p.2⟩
+  left_inv g := by cases g; rfl
+  right_inv p := by cases p; rfl
+
+instance instFintypeOctahedralGroup48 : Fintype OctahedralGroup48 :=
+  Fintype.ofEquiv (Equiv.Perm (Fin 3) × (Fin 3 → Bool)) octahedralGroup48EquivProd.symm
+
+theorem card_octahedralGroup48 : Fintype.card OctahedralGroup48 = 48 := by
+  rw [Fintype.card_congr octahedralGroup48EquivProd]
+  decide
+
+/-- Exact semidirect-product group structure `O_h ≅ S₃ ⋊ (ℤ/2ℤ)³` on `OctahedralGroup48`. -/
+instance instGroupOctahedralGroup48 : Group OctahedralGroup48 where
+  mul g h := ⟨g.perm * h.perm, fun k => bne (g.sign (h.perm k)) (h.sign k)⟩
+  one := ⟨1, fun _ => false⟩
+  inv g := ⟨g.perm⁻¹, fun k => g.sign (g.perm.symm k)⟩
+  mul_assoc a b c := by
+    refine OctahedralGroup48.ext (mul_assoc a.perm b.perm c.perm) (funext fun k => ?_)
+    change bne (bne (a.sign (b.perm (c.perm k))) (b.sign (c.perm k))) (c.sign k) =
+      bne (a.sign (b.perm (c.perm k))) (bne (b.sign (c.perm k)) (c.sign k))
+    cases a.sign (b.perm (c.perm k)) <;> cases b.sign (c.perm k) <;> cases c.sign k <;> rfl
+  one_mul a := by
+    refine OctahedralGroup48.ext (one_mul a.perm) (funext fun k => ?_)
+    change bne false (a.sign k) = a.sign k
+    cases a.sign k <;> rfl
+  mul_one a := by
+    refine OctahedralGroup48.ext (mul_one a.perm) (funext fun k => ?_)
+    change bne (a.sign k) false = a.sign k
+    cases a.sign k <;> rfl
+  inv_mul_cancel a := by
+    refine OctahedralGroup48.ext (inv_mul_cancel a.perm) (funext fun k => ?_)
+    change bne (a.sign (a.perm.symm (a.perm k))) (a.sign k) = false
+    rw [a.perm.symm_apply_apply]
+    cases a.sign k <;> rfl
 
 /-- Spatial axis permutation action on `Site4D (spIsoTorus L₀ L_s)` (cast-free, reducing by `rfl`
 on `0` and `i.succ`). -/
@@ -2650,13 +2697,13 @@ def spatialSignReflectConfig {N : ℕ} {L : Fin 4 → ℕ} (ε : Fin 3 → Bool)
 /-- Full 48-element signed octahedral `O_h` site action on `Site4D (spIsoTorus L₀ L_s)`. -/
 def octahedralActSite {L₀ L_s : ℕ} (g : OctahedralGroup48)
     (x : Site4D (spIsoTorus L₀ L_s)) : Site4D (spIsoTorus L₀ L_s) :=
-  spIsoPermSite g.1 (spatialSignReflectSite g.2 x)
+  spIsoPermSite g.perm (spatialSignReflectSite g.sign x)
 
 /-- Full 48-element signed octahedral `O_h` configuration action on
 `GaugeConfig N (spIsoTorus L₀ L_s)`. -/
 def octahedralActConfig {N L₀ L_s : ℕ} (g : OctahedralGroup48)
     (U : GaugeConfig N (spIsoTorus L₀ L_s)) : GaugeConfig N (spIsoTorus L₀ L_s) :=
-  spatialSignReflectConfig g.2 (spIsoPullPerm N g.1 U)
+  spatialSignReflectConfig g.sign (spIsoPullPerm N g.perm U)
 
 theorem spatialSignReflectSite_apply {L : Fin 4 → ℕ} (ε : Fin 3 → Bool) (x : Site4D L) :
     spatialSignReflectSite ε x 0 = x 0 ∧
@@ -2676,10 +2723,10 @@ theorem octahedralActSite_zero {L₀ L_s : ℕ} (g : OctahedralGroup48) :
   ext ρ
   refine Fin.cases ?_ (fun i => ?_) ρ
   · unfold octahedralActSite
-    exact (spatialSignReflectSite_apply g.2 _).1
+    exact (spatialSignReflectSite_apply g.sign _).1
   · unfold octahedralActSite
-    rw [spIsoPermSite_succ, (spatialSignReflectSite_apply g.2 _).2 (g.1.symm i)]
-    cases g.2 (g.1.symm i) <;> simp
+    rw [spIsoPermSite_succ, (spatialSignReflectSite_apply g.sign _).2 (g.perm.symm i)]
+    cases g.sign (g.perm.symm i) <;> simp
 
 /-- **Faithfulness of the 48-Element Signed Octahedral `O_h` Action on Spatially Isotropic 4D Tori**:
 Whenever `3 ≤ L_s` (`[NeZero L₀]`, `[NeZero L_s]`), distinct elements `g₁ ≠ g₂` of
@@ -2733,7 +2780,7 @@ theorem octahedralActSite_injective {L₀ L_s : ℕ} [NeZero L₀] [NeZero L_s] 
     cases hε1 : ε₁ a <;> cases hε2 : ε₂ (π₂.symm (π₁ a)) <;>
       { simp [hε1, hε2] at hpt; exact h1_ne_0 hpt }
   subst hπ_eq
-  refine Prod.ext rfl (funext fun a => ?_)
+  refine OctahedralGroup48.ext rfl (funext fun a => ?_)
   let ea := mkBasis a
   have hpt := congrArg (fun f => f ea (π₁ a).succ) heq
   unfold octahedralActSite at hpt
@@ -2748,6 +2795,544 @@ theorem octahedralActSite_injective {L₀ L_s : ℕ} [NeZero L₀] [NeZero L_s] 
   · simp [h1, h2] at hpt; exact absurd hpt.symm hneg1_ne_1
   · simp [h1, h2] at hpt; exact absurd hpt hneg1_ne_1
   · rfl
+
+theorem octahedralActSite_one {L₀ L_s : ℕ} (x : Site4D (spIsoTorus L₀ L_s)) :
+    octahedralActSite (1 : OctahedralGroup48) x = x := by
+  have h1 : (1 : OctahedralGroup48) = ⟨1, fun _ => false⟩ := rfl
+  rw [h1]
+  ext ρ
+  refine Fin.cases ?_ (fun i => ?_) ρ
+  · unfold octahedralActSite
+    rw [spIsoPermSite_zero]
+    exact (spatialSignReflectSite_apply (fun _ => false) x).1
+  · unfold octahedralActSite
+    rw [spIsoPermSite_succ, (spatialSignReflectSite_apply (fun _ => false) x).2]
+    rfl
+
+/-- **Semidirect-Product `O_h` Site Action Composition Law**:
+`octahedralActSite (g * h) x = octahedralActSite g (octahedralActSite h x)` for all
+`g, h : OctahedralGroup48`. -/
+theorem octahedralActSite_mul {L₀ L_s : ℕ} (g h : OctahedralGroup48)
+    (x : Site4D (spIsoTorus L₀ L_s)) :
+    octahedralActSite (g * h) x = octahedralActSite g (octahedralActSite h x) := by
+  ext ρ
+  refine Fin.cases ?_ (fun i => ?_) ρ
+  · unfold octahedralActSite
+    rw [spIsoPermSite_zero, (spatialSignReflectSite_apply (g * h).sign x).1,
+      spIsoPermSite_zero, (spatialSignReflectSite_apply g.sign _).1,
+      spIsoPermSite_zero, (spatialSignReflectSite_apply h.sign x).1]
+  · unfold octahedralActSite
+    rw [spIsoPermSite_succ, (spatialSignReflectSite_apply (g * h).sign x).2,
+      spIsoPermSite_succ, (spatialSignReflectSite_apply g.sign _).2,
+      spIsoPermSite_succ, (spatialSignReflectSite_apply h.sign x).2]
+    have hsymm : (g * h).perm.symm i = h.perm.symm (g.perm.symm i) := rfl
+    rw [hsymm]
+    set k : Fin 3 := h.perm.symm (g.perm.symm i)
+    have hmul_sign : (g * h).sign k = bne (g.sign (g.perm.symm i)) (h.sign k) := by
+      change bne (g.sign (h.perm k)) (h.sign k) = _
+      rw [h.perm.apply_symm_apply]
+    rw [hmul_sign]
+    cases g.sign (g.perm.symm i) <;> cases h.sign k <;> simp
+
+instance instMulActionOctahedralGroup48Site {L₀ L_s : ℕ} :
+    MulAction OctahedralGroup48 (Site4D (spIsoTorus L₀ L_s)) where
+  smul := octahedralActSite
+  one_smul := octahedralActSite_one
+  mul_smul := octahedralActSite_mul
+
+/-- **Genuine Faithful 48-Element `O_h` Group Action Homomorphism (`3 ≤ L_s`)**:
+The induced group homomorphism
+`MulAction.toPermHom OctahedralGroup48 (Site4D (spIsoTorus L₀ L_s)) : OctahedralGroup48 →* Equiv.Perm (Site4D (spIsoTorus L₀ L_s))`
+is injective whenever `3 ≤ L_s`. -/
+theorem octahedralToPermHom_injective {L₀ L_s : ℕ} [NeZero L₀] [NeZero L_s] (hLs : 3 ≤ L_s) :
+    Function.Injective
+      (MulAction.toPermHom OctahedralGroup48 (Site4D (spIsoTorus L₀ L_s))) := by
+  intro g₁ g₂ hperm
+  refine octahedralActSite_injective (L₀ := L₀) hLs (funext fun x => ?_)
+  exact Equiv.congr_fun hperm x
+
+/-- Reflected link base site for `(x, j.succ)` under `spatialSignReflectConfig ε` on
+`spIsoTorus L₀ L_s`. -/
+def spatialSignReflectLinkSite {L₀ L_s : ℕ} (ε : Fin 3 → Bool) (j : Fin 3)
+    (x : Site4D (spIsoTorus L₀ L_s)) : Site4D (spIsoTorus L₀ L_s)
+  | ⟨0, _⟩ => x 0
+  | ⟨k + 1, hk⟩ =>
+      let i : Fin 3 := ⟨k, Nat.lt_of_succ_lt_succ hk⟩
+      let v : ZMod L_s := x ⟨k + 1, hk⟩
+      if i = j then (if ε i then -v - 1 else v)
+      else (if ε i then -v else v)
+
+private theorem spatialSignReflectLinkSite_apply {L₀ L_s : ℕ} (ε : Fin 3 → Bool)
+    (j : Fin 3) (x : Site4D (spIsoTorus L₀ L_s)) :
+    spatialSignReflectLinkSite ε j x 0 = x 0 ∧
+      ∀ i : Fin 3, spatialSignReflectLinkSite ε j x i.succ =
+        if i = j then (if ε j then -x i.succ - 1 else x i.succ)
+        else (if ε i then -x i.succ else x i.succ) := by
+  refine ⟨rfl, fun i => ?_⟩
+  change (if i = j then (if ε i then -x i.succ - 1 else x i.succ)
+      else (if ε i then -x i.succ else x i.succ)) = _
+  by_cases h : i = j
+  · subst h; rfl
+  · simp [h]
+
+private theorem spatialReflectStep_zero {N L₀ L_s : ℕ} (b : Bool) (k : Fin 3)
+    (V : GaugeConfig N (spIsoTorus L₀ L_s)) (y : Site4D (spIsoTorus L₀ L_s)) :
+    (if b then spatialReflectConfig k else id) V (y, 0) =
+      V ((if b then spatialReflectSite k else id) y, 0) := by
+  cases b
+  · rfl
+  · have hne : (0 : Fin 4) ≠ k.succ := (Fin.succ_ne_zero k).symm
+    simp [spatialReflectConfig, spatialReflectPartnerLink, hne]
+
+private theorem spatialReflectStep_ne {N L₀ L_s : ℕ} (b : Bool) {k j : Fin 3} (hne : j ≠ k)
+    (V : GaugeConfig N (spIsoTorus L₀ L_s)) (y : Site4D (spIsoTorus L₀ L_s)) :
+    (if b then spatialReflectConfig k else id) V (y, j.succ) =
+      V ((if b then spatialReflectSite k else id) y, j.succ) := by
+  cases b
+  · rfl
+  · have hne4 : j.succ ≠ k.succ := fun h => hne (Fin.succ_inj.mp h)
+    simp [spatialReflectConfig, spatialReflectPartnerLink, hne4]
+
+private theorem spatialReflectStep_self {N L₀ L_s : ℕ} (b : Bool) (k : Fin 3)
+    (V : GaugeConfig N (spIsoTorus L₀ L_s)) (y : Site4D (spIsoTorus L₀ L_s)) :
+    (if b then spatialReflectConfig k else id) V (y, k.succ) =
+      if b then (V (spatialReflectShift k y, k.succ))⁻¹ else V (y, k.succ) := by
+  cases b
+  · rfl
+  · simp [spatialReflectConfig, spatialReflectPartnerLink]
+
+theorem spatialSignReflectConfig_apply {N L₀ L_s : ℕ} (ε : Fin 3 → Bool)
+    (V : GaugeConfig N (spIsoTorus L₀ L_s)) (x : Site4D (spIsoTorus L₀ L_s)) :
+    spatialSignReflectConfig ε V (x, 0) = V (spatialSignReflectSite ε x, 0) ∧
+      ∀ j : Fin 3, spatialSignReflectConfig ε V (x, j.succ) =
+        if ε j then (V (spatialSignReflectLinkSite ε j x, j.succ))⁻¹
+        else V (spatialSignReflectSite ε x, j.succ) := by
+  refine ⟨?_, fun j => ?_⟩
+  · unfold spatialSignReflectConfig spatialSignReflectSite
+    rw [spatialReflectStep_zero, spatialReflectStep_zero, spatialReflectStep_zero]
+  · have hj_cases : j = 0 ∨ j = 1 ∨ j = 2 := by fin_cases j <;> simp
+    rcases hj_cases with rfl | rfl | rfl
+    · unfold spatialSignReflectConfig
+      rw [spatialReflectStep_self (ε 0) 0]
+      cases h0 : ε 0
+      · simp only [Bool.false_eq_true, ↓reduceIte]
+        rw [spatialReflectStep_ne (ε 1) (by decide : (0 : Fin 3) ≠ 1),
+          spatialReflectStep_ne (ε 2) (by decide : (0 : Fin 3) ≠ 2)]
+        apply congrArg (fun z => V (z, (0 : Fin 3).succ))
+        unfold spatialSignReflectSite; rw [h0]; rfl
+      · simp only [↓reduceIte]
+        rw [spatialReflectStep_ne (ε 1) (by decide : (0 : Fin 3) ≠ 1),
+          spatialReflectStep_ne (ε 2) (by decide : (0 : Fin 3) ≠ 2)]
+        apply congrArg (fun z => (V (z, (0 : Fin 3).succ))⁻¹)
+        ext ρ; refine Fin.cases ?_ (fun i => ?_) ρ
+        · cases ε 2 <;> cases ε 1 <;> simp [spatialReflectSite, spatialReflectShift,
+            (spatialSignReflectLinkSite_apply ε 0 x).1]
+        · rw [(spatialSignReflectLinkSite_apply ε 0 x).2 i]
+          have hi : i = 0 ∨ i = 1 ∨ i = 2 := by fin_cases i <;> simp
+          rcases hi with rfl | rfl | rfl <;>
+            { cases ε 2 <;> cases ε 1 <;> simp [h0, spatialReflectSite, spatialReflectShift] }
+    · unfold spatialSignReflectConfig
+      rw [spatialReflectStep_ne (ε 0) (by decide : (1 : Fin 3) ≠ 0),
+        spatialReflectStep_self (ε 1) 1]
+      cases h1 : ε 1
+      · simp only [Bool.false_eq_true, ↓reduceIte]
+        rw [spatialReflectStep_ne (ε 2) (by decide : (1 : Fin 3) ≠ 2)]
+        apply congrArg (fun z => V (z, (1 : Fin 3).succ))
+        unfold spatialSignReflectSite; rw [h1]; rfl
+      · simp only [↓reduceIte]
+        rw [spatialReflectStep_ne (ε 2) (by decide : (1 : Fin 3) ≠ 2)]
+        apply congrArg (fun z => (V (z, (1 : Fin 3).succ))⁻¹)
+        ext ρ; refine Fin.cases ?_ (fun i => ?_) ρ
+        · cases ε 2 <;> cases ε 0 <;> simp [spatialReflectSite, spatialReflectShift,
+            (spatialSignReflectLinkSite_apply ε 1 x).1]
+        · rw [(spatialSignReflectLinkSite_apply ε 1 x).2 i]
+          have hi : i = 0 ∨ i = 1 ∨ i = 2 := by fin_cases i <;> simp
+          rcases hi with rfl | rfl | rfl <;>
+            { cases ε 2 <;> cases ε 0 <;> simp [h1, spatialReflectSite, spatialReflectShift] }
+    · unfold spatialSignReflectConfig
+      rw [spatialReflectStep_ne (ε 0) (by decide : (2 : Fin 3) ≠ 0),
+        spatialReflectStep_ne (ε 1) (by decide : (2 : Fin 3) ≠ 1),
+        spatialReflectStep_self (ε 2) 2]
+      cases h2 : ε 2
+      · simp only [Bool.false_eq_true, ↓reduceIte]
+        apply congrArg (fun z => V (z, (2 : Fin 3).succ))
+        unfold spatialSignReflectSite; rw [h2]; rfl
+      · simp only [↓reduceIte]
+        apply congrArg (fun z => (V (z, (2 : Fin 3).succ))⁻¹)
+        ext ρ; refine Fin.cases ?_ (fun i => ?_) ρ
+        · cases ε 1 <;> cases ε 0 <;> simp [spatialReflectSite, spatialReflectShift,
+            (spatialSignReflectLinkSite_apply ε 2 x).1]
+        · rw [(spatialSignReflectLinkSite_apply ε 2 x).2 i]
+          have hi : i = 0 ∨ i = 1 ∨ i = 2 := by fin_cases i <;> simp
+          rcases hi with rfl | rfl | rfl <;>
+            { cases ε 1 <;> cases ε 0 <;> simp [h2, spatialReflectSite, spatialReflectShift] }
+
+theorem octahedralActConfig_one {N L₀ L_s : ℕ}
+    (U : GaugeConfig N (spIsoTorus L₀ L_s)) :
+    octahedralActConfig (1 : OctahedralGroup48) U = U := by
+  funext ⟨x, μ⟩
+  have h1 : (1 : OctahedralGroup48) = ⟨1, fun _ => false⟩ := rfl
+  rw [h1]
+  unfold octahedralActConfig spatialSignReflectConfig spIsoPullPerm
+  dsimp only [Bool.false_eq_true, ↓reduceIte, id_eq]
+  apply congrArg U
+  refine Prod.ext ?_ ?_
+  · exact octahedralActSite_one x
+  · cases μ using Fin.cases <;> rfl
+
+/-- **Contravariant Configuration Pullback Composition Law for `OctahedralGroup48`**:
+Because `octahedralActConfig g` pulls link fields back along `octahedralActSite g`, group
+multiplication reverses composition order on configurations:
+`octahedralActConfig (g * h) U = octahedralActConfig h (octahedralActConfig g U)`. -/
+theorem octahedralActConfig_mul {N L₀ L_s : ℕ} (g h : OctahedralGroup48)
+    (U : GaugeConfig N (spIsoTorus L₀ L_s)) :
+    octahedralActConfig (g * h) U = octahedralActConfig h (octahedralActConfig g U) := by
+  funext ⟨x, μ⟩
+  refine Fin.cases ?_ (fun j => ?_) μ
+  · unfold octahedralActConfig
+    rw [(spatialSignReflectConfig_apply (g * h).sign _ x).1,
+      (spatialSignReflectConfig_apply h.sign _ x).1]
+    unfold spIsoPullPerm
+    change U (octahedralActSite (g * h) x, 0) =
+      spatialSignReflectConfig g.sign (spIsoPullPerm N g.perm U) (octahedralActSite h x, 0)
+    rw [(spatialSignReflectConfig_apply g.sign _ (octahedralActSite h x)).1]
+    unfold spIsoPullPerm
+    change U (octahedralActSite (g * h) x, 0) =
+      U (octahedralActSite g (octahedralActSite h x), 0)
+    rw [octahedralActSite_mul]
+  · unfold octahedralActConfig
+    rw [(spatialSignReflectConfig_apply (g * h).sign _ x).2 j,
+      (spatialSignReflectConfig_apply h.sign _ x).2 j]
+    have hmul_j : (g * h).sign j = bne (g.sign (h.perm j)) (h.sign j) := rfl
+    rw [hmul_j]
+    have hax_h : spatialAxisPerm h.perm j.succ = (h.perm j).succ := rfl
+    have hax_g : spatialAxisPerm g.perm (h.perm j).succ = ((g.perm * h.perm) j).succ := rfl
+    have hax_gh : spatialAxisPerm (g * h).perm j.succ = ((g.perm * h.perm) j).succ := rfl
+    cases hb1 : g.sign (h.perm j) <;> cases hb2 : h.sign j
+    · have hb : bne false false = false := rfl
+      rw [hb]
+      simp only [Bool.false_eq_true, ↓reduceIte, spIsoPullPerm, hax_h, hax_gh]
+      rw [(spatialSignReflectConfig_apply g.sign _ _).2 (h.perm j)]
+      simp only [hb1, Bool.false_eq_true, ↓reduceIte, spIsoPullPerm, hax_g]
+      change U (octahedralActSite (g * h) x, _) = U (octahedralActSite g (octahedralActSite h x), _)
+      rw [octahedralActSite_mul]
+    · have hb : bne false true = true := rfl
+      rw [hb]
+      simp only [↓reduceIte, spIsoPullPerm, hax_h, hax_gh]
+      rw [(spatialSignReflectConfig_apply g.sign _ _).2 (h.perm j)]
+      simp only [hb1, Bool.false_eq_true, ↓reduceIte, spIsoPullPerm, hax_g]
+      apply congrArg (fun z => (U (z, ((g.perm * h.perm) j).succ))⁻¹)
+      ext ρ; refine Fin.cases ?_ (fun i => ?_) ρ
+      · rw [spIsoPermSite_zero, (spatialSignReflectLinkSite_apply (g * h).sign j x).1,
+          spIsoPermSite_zero, (spatialSignReflectSite_apply g.sign _).1,
+          spIsoPermSite_zero, (spatialSignReflectLinkSite_apply h.sign j x).1]
+      · rw [spIsoPermSite_succ, (spatialSignReflectLinkSite_apply (g * h).sign j x).2,
+          spIsoPermSite_succ, (spatialSignReflectSite_apply g.sign _).2,
+          spIsoPermSite_succ, (spatialSignReflectLinkSite_apply h.sign j x).2]
+        have hsymm : (g * h).perm.symm i = h.perm.symm (g.perm.symm i) := rfl
+        rw [hsymm]
+        set k : Fin 3 := h.perm.symm (g.perm.symm i)
+        by_cases hkj : k = j
+        · subst hkj
+          have hgk : g.perm.symm i = h.perm k := by
+            dsimp [k]; rw [h.perm.apply_symm_apply]
+          rw [hgk, hb1, hmul_j, hb1, hb2]
+          simp
+        · have hmul_k : (g * h).sign k = bne (g.sign (g.perm.symm i)) (h.sign k) := by
+            change bne (g.sign (h.perm k)) (h.sign k) = _
+            rw [h.perm.apply_symm_apply]
+          rw [hmul_k]
+          simp only [hkj, ↓reduceIte]
+          cases g.sign (g.perm.symm i) <;> cases h.sign k <;> simp
+    · have hb : bne true false = true := rfl
+      rw [hb]
+      simp only [Bool.false_eq_true, ↓reduceIte, spIsoPullPerm, hax_h, hax_gh]
+      rw [(spatialSignReflectConfig_apply g.sign _ _).2 (h.perm j)]
+      simp only [hb1, ↓reduceIte, spIsoPullPerm, hax_g]
+      apply congrArg (fun z => (U (z, ((g.perm * h.perm) j).succ))⁻¹)
+      ext ρ; refine Fin.cases ?_ (fun i => ?_) ρ
+      · rw [spIsoPermSite_zero, (spatialSignReflectLinkSite_apply (g * h).sign j x).1,
+          spIsoPermSite_zero, (spatialSignReflectLinkSite_apply g.sign (h.perm j) _).1,
+          spIsoPermSite_zero, (spatialSignReflectSite_apply h.sign x).1]
+      · rw [spIsoPermSite_succ, (spatialSignReflectLinkSite_apply (g * h).sign j x).2,
+          spIsoPermSite_succ, (spatialSignReflectLinkSite_apply g.sign (h.perm j) _).2,
+          spIsoPermSite_succ, (spatialSignReflectSite_apply h.sign x).2]
+        have hsymm : (g * h).perm.symm i = h.perm.symm (g.perm.symm i) := rfl
+        rw [hsymm]
+        set k : Fin 3 := h.perm.symm (g.perm.symm i)
+        by_cases hkj : k = j
+        · subst hkj
+          have hgk : g.perm.symm i = h.perm k := by
+            dsimp [k]; rw [h.perm.apply_symm_apply]
+          rw [hgk, hmul_j, hb1, hb2]
+          simp
+        · have hg_ne : g.perm.symm i ≠ h.perm j := fun hc => hkj (by
+            dsimp [k]; rw [hc, h.perm.symm_apply_apply])
+          have hmul_k : (g * h).sign k = bne (g.sign (g.perm.symm i)) (h.sign k) := by
+            change bne (g.sign (h.perm k)) (h.sign k) = _
+            rw [h.perm.apply_symm_apply]
+          rw [hmul_k]
+          simp only [hkj, hg_ne, ↓reduceIte]
+          cases g.sign (g.perm.symm i) <;> cases h.sign k <;> simp
+    · have hb : bne true true = false := rfl
+      rw [hb]
+      simp only [Bool.false_eq_true, ↓reduceIte, spIsoPullPerm, hax_h, hax_gh]
+      rw [(spatialSignReflectConfig_apply g.sign _ _).2 (h.perm j)]
+      simp only [hb1, ↓reduceIte, inv_inv, spIsoPullPerm, hax_g]
+      apply congrArg (fun z => U (z, ((g.perm * h.perm) j).succ))
+      ext ρ; refine Fin.cases ?_ (fun i => ?_) ρ
+      · rw [spIsoPermSite_zero, (spatialSignReflectSite_apply (g * h).sign x).1,
+          spIsoPermSite_zero, (spatialSignReflectLinkSite_apply g.sign (h.perm j) _).1,
+          spIsoPermSite_zero, (spatialSignReflectLinkSite_apply h.sign j x).1]
+      · rw [spIsoPermSite_succ, (spatialSignReflectSite_apply (g * h).sign x).2,
+          spIsoPermSite_succ, (spatialSignReflectLinkSite_apply g.sign (h.perm j) _).2,
+          spIsoPermSite_succ, (spatialSignReflectLinkSite_apply h.sign j x).2]
+        have hsymm : (g * h).perm.symm i = h.perm.symm (g.perm.symm i) := rfl
+        rw [hsymm]
+        set k : Fin 3 := h.perm.symm (g.perm.symm i)
+        by_cases hkj : k = j
+        · subst hkj
+          have hgk : g.perm.symm i = h.perm k := by
+            dsimp [k]; rw [h.perm.apply_symm_apply]
+          rw [hgk, hmul_j, hb1, hb2]
+          simp only [↓reduceIte]
+          have hb_tt : (true != true) = false := rfl
+          rw [hb_tt]
+          simp only [Bool.false_eq_true, ↓reduceIte]
+          ring
+        · have hg_ne : g.perm.symm i ≠ h.perm j := fun hc => hkj (by
+            dsimp [k]; rw [hc, h.perm.symm_apply_apply])
+          have hmul_k : (g * h).sign k = bne (g.sign (g.perm.symm i)) (h.sign k) := by
+            change bne (g.sign (h.perm k)) (h.sign k) = _
+            rw [h.perm.apply_symm_apply]
+          rw [hmul_k]
+          simp only [hkj, hg_ne, ↓reduceIte]
+          cases g.sign (g.perm.symm i) <;> cases h.sign k <;> simp
+
+/-! ### Exact `SU(N)` Charge Conjugation (`C = +1`) Involution (`W ↦ W^*`) -/
+
+def matrixEntryConj {N : ℕ} (A : Matrix (Fin N) (Fin N) ℂ) : Matrix (Fin N) (Fin N) ℂ :=
+  A.map star
+
+theorem matrixEntryConj_involutive {N : ℕ} (A : Matrix (Fin N) (Fin N) ℂ) :
+    matrixEntryConj (matrixEntryConj A) = A := by
+  ext i j; simp [matrixEntryConj]
+
+theorem matrixEntryConj_one (N : ℕ) :
+    matrixEntryConj (1 : Matrix (Fin N) (Fin N) ℂ) = 1 := by
+  ext i j; by_cases h : i = j <;> simp [matrixEntryConj, Matrix.one_apply, h]
+
+theorem matrixEntryConj_mul {N : ℕ} (A B : Matrix (Fin N) (Fin N) ℂ) :
+    matrixEntryConj (A * B) = matrixEntryConj A * matrixEntryConj B := by
+  ext i j
+  simp only [matrixEntryConj, Matrix.map_apply, Matrix.mul_apply, star_sum, star_mul']
+
+theorem conjTranspose_matrixEntryConj {N : ℕ} (A : Matrix (Fin N) (Fin N) ℂ) :
+    (matrixEntryConj A)ᴴ = matrixEntryConj (Aᴴ) := by
+  ext i j; rfl
+
+theorem det_matrixEntryConj {N : ℕ} (A : Matrix (Fin N) (Fin N) ℂ) :
+    (matrixEntryConj A).det = star A.det := by
+  have h : matrixEntryConj A = (starRingEnd ℂ).mapMatrix A := by ext i j; rfl
+  rw [h, ← RingHom.map_det]
+  rfl
+
+theorem continuous_matrixEntryConj (N : ℕ) :
+    Continuous (matrixEntryConj (N := N)) :=
+  continuous_pi fun i => continuous_pi fun j =>
+    continuous_star.comp ((continuous_apply j).comp (continuous_apply i))
+
+theorem matrixEntryConj_mem_sun {N : ℕ} (W : SUN N) :
+    matrixEntryConj W.1 ∈ SUN N := by
+  rcases Matrix.mem_specialUnitaryGroup_iff.mp W.2 with ⟨hU, hdet⟩
+  rw [Matrix.mem_specialUnitaryGroup_iff]
+  refine ⟨?_, ?_⟩
+  · rw [Matrix.mem_unitaryGroup_iff'] at hU ⊢
+    rw [Matrix.star_eq_conjTranspose, conjTranspose_matrixEntryConj, ← matrixEntryConj_mul,
+      ← Matrix.star_eq_conjTranspose, hU, matrixEntryConj_one]
+  · rw [det_matrixEntryConj, hdet, star_one]
+
+/-- Exact `SU(N)` charge conjugation `W ↦ W^*` (entrywise complex conjugation) as an involutive
+continuous group automorphism `SUN N ≃ₜ* SUN N`. -/
+noncomputable def sunChargeConj (N : ℕ) : SUN N ≃ₜ* SUN N where
+  toFun W := ⟨matrixEntryConj W.1, matrixEntryConj_mem_sun W⟩
+  invFun W := ⟨matrixEntryConj W.1, matrixEntryConj_mem_sun W⟩
+  left_inv W := Subtype.ext (matrixEntryConj_involutive W.1)
+  right_inv W := Subtype.ext (matrixEntryConj_involutive W.1)
+  map_mul' W₁ W₂ := Subtype.ext (matrixEntryConj_mul W₁.1 W₂.1)
+  continuous_toFun :=
+    Continuous.subtype_mk ((continuous_matrixEntryConj N).comp continuous_subtype_val) _
+  continuous_invFun :=
+    Continuous.subtype_mk ((continuous_matrixEntryConj N).comp continuous_subtype_val) _
+
+@[simp]
+theorem coe_sunChargeConj {N : ℕ} (W : SUN N) :
+    (sunChargeConj N W).1 = matrixEntryConj W.1 := rfl
+
+/-- Charge conjugation `U^C(e) = (U(e))^*` on 4D `SU(N)` lattice gauge configurations. -/
+noncomputable def chargeConjConfig {N : ℕ} {L : Fin 4 → ℕ}
+    (U : GaugeConfig N L) : GaugeConfig N L :=
+  fun e => sunChargeConj N (U e)
+
+/-- `chargeConjConfig` as a `MeasurableEquiv` on `GaugeConfig N L`. -/
+noncomputable def chargeConjMeasurableEquiv (N : ℕ) (L : Fin 4 → ℕ) :
+    GaugeConfig N L ≃ᵐ GaugeConfig N L :=
+  MeasurableEquiv.piCongrRight fun _ => (sunChargeConj N).toHomeomorph.toMeasurableEquiv
+
+theorem chargeConjConfig_involutive {N : ℕ} {L : Fin 4 → ℕ}
+    (U : GaugeConfig N L) :
+    chargeConjConfig (chargeConjConfig U) = U := by
+  funext e
+  exact (sunChargeConj N).left_inv (U e)
+
+theorem plaquetteHolonomy_chargeConjConfig_re_trace {N : ℕ} {L : Fin 4 → ℕ}
+    (U : GaugeConfig N L) (p : Plaquette4D L) :
+    (plaquetteHolonomy (chargeConjConfig U) p).1.trace.re =
+      (plaquetteHolonomy U p).1.trace.re := by
+  have hhol : plaquetteHolonomy (chargeConjConfig U) p =
+      sunChargeConj N (plaquetteHolonomy U p) := by
+    unfold plaquetteHolonomy chargeConjConfig
+    simp only [map_mul, map_inv]
+  rw [hhol, coe_sunChargeConj]
+  unfold Matrix.trace Matrix.diag
+  simp [matrixEntryConj]
+
+theorem wilsonAction_chargeConjConfig {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (β : ℝ) (U : GaugeConfig N L) :
+    wilsonAction β (chargeConjConfig U) = wilsonAction β U := by
+  unfold wilsonAction
+  apply congrArg (β * ·)
+  simp_rw [plaquetteHolonomy_chargeConjConfig_re_trace]
+
+/-- **Exact `C = +1` Charge-Conjugation Invariance of `zeroSliceOctahedralScalarPlaquette`**:
+Entrywise link complex conjugation `chargeConjConfig` preserves the real trace of every spatial
+plaquette in the 12-plaquette clover, certifying positive charge-conjugation parity `C = +1`
+(lattice quantum numbers `A_1^{++}` alongside `O_h` invariance; distinct from continuum `SO(3)` spin
+`J = 0^{++}`, as the trivial cubic irrep `A_1` subduces continuum `J = 0, 4, 6, ...`). -/
+theorem zeroSliceOctahedralScalarPlaquette_chargeConjConfig {N : ℕ} {L : Fin 4 → ℕ}
+    (x : Site4D L) (U : GaugeConfig N L) :
+    zeroSliceOctahedralScalarPlaquette x (chargeConjConfig U) =
+      zeroSliceOctahedralScalarPlaquette x U := by
+  unfold zeroSliceOctahedralScalarPlaquette
+  congr 1
+  refine Finset.sum_congr rfl fun c _ => ?_
+  exact plaquetteHolonomy_chargeConjConfig_re_trace U _
+
+/-- Charge conjugation commutes with every element of `OctahedralGroup48` (`O_h × ℤ_2^{(C)}`). -/
+theorem chargeConjConfig_octahedralActConfig {N L₀ L_s : ℕ}
+    (g : OctahedralGroup48) (U : GaugeConfig N (spIsoTorus L₀ L_s)) :
+    chargeConjConfig (octahedralActConfig g U) =
+      octahedralActConfig g (chargeConjConfig U) := by
+  funext ⟨x, μ⟩
+  refine Fin.cases ?_ (fun j => ?_) μ
+  · unfold octahedralActConfig
+    change sunChargeConj N
+        (spatialSignReflectConfig g.sign (spIsoPullPerm N g.perm U) (x, 0)) =
+      spatialSignReflectConfig g.sign (spIsoPullPerm N g.perm (chargeConjConfig U)) (x, 0)
+    rw [(spatialSignReflectConfig_apply g.sign _ x).1,
+      (spatialSignReflectConfig_apply g.sign _ x).1]
+    rfl
+  · unfold octahedralActConfig
+    change sunChargeConj N
+        (spatialSignReflectConfig g.sign (spIsoPullPerm N g.perm U) (x, j.succ)) =
+      spatialSignReflectConfig g.sign (spIsoPullPerm N g.perm (chargeConjConfig U)) (x, j.succ)
+    rw [(spatialSignReflectConfig_apply g.sign _ x).2 j,
+      (spatialSignReflectConfig_apply g.sign _ x).2 j]
+    by_cases hgj : g.sign j
+    · simp only [hgj, ↓reduceIte, spIsoPullPerm]
+      exact map_inv (sunChargeConj N) _
+    · simp only [hgj, Bool.false_eq_true, ↓reduceIte, spIsoPullPerm]
+      rfl
+
+theorem measurePreserving_chargeConjConfig (N : ℕ) (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)] :
+    MeasurePreserving (chargeConjMeasurableEquiv N L) (configHaar N L) (configHaar N L) := by
+  have hmp_link : MeasurePreserving (sunChargeConj N) (sunHaar N) (sunHaar N) := by
+    refine ⟨(map_continuous (sunChargeConj N)).measurable, ?_⟩
+    have h1 := MeasureTheory.mulEquivHaarChar_smul_map (sunHaar N) (sunChargeConj N)
+    rw [MeasureTheory.mulEquivHaarChar_eq_one_of_compactSpace (sunChargeConj N), one_smul] at h1
+    exact h1
+  unfold configHaar chargeConjMeasurableEquiv
+  exact measurePreserving_pi
+    (μ := fun _ : Link4D L => sunHaar N)
+    (ν := fun _ : Link4D L => sunHaar N)
+    (f := fun (_ : Link4D L) (g : SUN N) => (sunChargeConj N).toHomeomorph.toMeasurableEquiv g)
+    (fun _ => hmp_link)
+
+theorem wilsonExpectation_chargeConjConfig {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (β : ℝ) (f : GaugeConfig N L → ℝ) :
+    wilsonExpectation N L β (fun U => f (chargeConjConfig U)) =
+      wilsonExpectation N L β f := by
+  have hmp := measurePreserving_chargeConjConfig N L
+  unfold wilsonExpectation
+  congr 1
+  calc
+    ∫ U, f (chargeConjConfig U) * boltzmannWeight β U ∂(configHaar N L)
+        = ∫ U, f (chargeConjConfig U) *
+            boltzmannWeight β (chargeConjConfig U) ∂(configHaar N L) := by
+          refine integral_congr_ae (Filter.Eventually.of_forall fun U => ?_)
+          dsimp only; unfold boltzmannWeight; rw [wilsonAction_chargeConjConfig]
+    _ = ∫ U, f (chargeConjMeasurableEquiv N L U) *
+            boltzmannWeight β (chargeConjMeasurableEquiv N L U) ∂(configHaar N L) := rfl
+    _ = ∫ U, f U * boltzmannWeight β U ∂(configHaar N L) :=
+          hmp.integral_comp' (fun U => f U * boltzmannWeight β U)
+
+theorem siteReflectConfig_chargeConjConfig {N : ℕ} {L : Fin 4 → ℕ}
+    (U : GaugeConfig N L) :
+    siteReflectConfig (chargeConjConfig U) = chargeConjConfig (siteReflectConfig U) := by
+  funext e
+  dsimp only [siteReflectConfig, chargeConjConfig]
+  by_cases h : e.2 = 0 <;> simp [h, map_inv]
+
+theorem timeShiftConfig_chargeConjConfig {N : ℕ} {L : Fin 4 → ℕ}
+    (τ : ZMod (L 0)) (U : GaugeConfig N L) :
+    timeShiftConfig τ (chargeConjConfig U) = chargeConjConfig (timeShiftConfig τ U) := by
+  funext ⟨x, μ⟩
+  rw [timeShiftConfig_apply]
+  dsimp only [chargeConjConfig]
+  rw [timeShiftConfig_apply]
+
+/-- **Exact `ℋ_OS` Orthogonality Between `C = +1` (`A_1^{++}`) and `C = -1` (`A_1^{+-}`) Sectors**:
+At every coupling `β ∈ ℝ`, on every 4D periodic torus `L`, and at every Euclidean time lag `τ : ℕ`,
+every `C = +1` observable `F` (`F(U^C) = F(U)`, such as `zeroSliceOctahedralScalarPlaquette x`)
+is strictly orthogonal in `osCrossCorrelator` to every `C = -1` observable `G` (`G(U^C) = -G(U)`),
+and `⟨G⟩_β = 0`. -/
+theorem osCrossCorrelator_eq_zero_of_chargeConj_even_odd {N : ℕ}
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] (β : ℝ)
+    {F G : GaugeConfig N L → ℝ}
+    (hFC : ∀ U : GaugeConfig N L, F (chargeConjConfig U) = F U)
+    (hGC : ∀ U : GaugeConfig N L, G (chargeConjConfig U) = -G U)
+    (τ : ℕ) :
+    wilsonExpectation N L β G = 0 ∧ osCrossCorrelator N L β F G τ = 0 := by
+  have hG_mean : wilsonExpectation N L β G = 0 := by
+    have h1 := wilsonExpectation_chargeConjConfig β G
+    have h2 : (fun U : GaugeConfig N L => G (chargeConjConfig U)) = fun U => (-1 : ℝ) * G U := by
+      funext U; rw [hGC U]; ring
+    rw [h2, wilsonExpectation_const_mul] at h1
+    linarith
+  refine ⟨hG_mean, ?_⟩
+  let A : GaugeConfig N L → ℝ := fun U => F (siteReflectConfig U) -
+    wilsonExpectation N L β (fun V => F (siteReflectConfig V))
+  let B : GaugeConfig N L → ℝ := fun U => G (timeShiftConfig (τ : ZMod (L 0)) U) -
+    wilsonExpectation N L β (fun V => G (timeShiftConfig (τ : ZMod (L 0)) V))
+  have hB_mean : wilsonExpectation N L β (fun V => G (timeShiftConfig (τ : ZMod (L 0)) V)) = 0 := by
+    have h1 := wilsonExpectation_chargeConjConfig β
+      (fun V => G (timeShiftConfig (τ : ZMod (L 0)) V))
+    have h2 : (fun U : GaugeConfig N L =>
+        G (timeShiftConfig (τ : ZMod (L 0)) (chargeConjConfig U))) =
+        fun U => (-1 : ℝ) * G (timeShiftConfig (τ : ZMod (L 0)) U) := by
+      funext U; rw [timeShiftConfig_chargeConjConfig, hGC]; ring
+    rw [h2, wilsonExpectation_const_mul] at h1
+    linarith
+  have hAB_odd : (fun U : GaugeConfig N L => A (chargeConjConfig U) * B (chargeConjConfig U)) =
+      fun U => (-1 : ℝ) * (A U * B U) := by
+    funext U
+    dsimp only [A, B]
+    rw [siteReflectConfig_chargeConjConfig, hFC, timeShiftConfig_chargeConjConfig, hGC, hB_mean]
+    ring
+  change wilsonExpectation N L β (fun U => A U * B U) = 0
+  have h1 := wilsonExpectation_chargeConjConfig β (fun U => A U * B U)
+  rw [hAB_odd, wilsonExpectation_const_mul] at h1
+  linarith
 
 /-- **Exact Full 48-Element Signed Octahedral (`O_h`) Covariance and Origin Invariance of
 `zeroSliceOctahedralScalarPlaquette`**:
@@ -2914,8 +3499,8 @@ theorem zeroSliceOctahedralScalarPlaquette_octahedralAct {N L₀ L_s : ℕ}
     simp_rw [hterm]
     exact Fintype.sum_equiv (permCloverIdx π) _ _ (fun _ => rfl)
   have hcov : ∀ (z : Site4D (spIsoTorus L₀ L_s)),
-      zeroSliceOctahedralScalarPlaquette z (octahedralActConfig (π, ε) U) =
-        zeroSliceOctahedralScalarPlaquette (octahedralActSite (π, ε) z) U := by
+      zeroSliceOctahedralScalarPlaquette z (octahedralActConfig ⟨π, ε⟩ U) =
+        zeroSliceOctahedralScalarPlaquette (octahedralActSite ⟨π, ε⟩ z) U := by
     intro z
     unfold octahedralActConfig octahedralActSite
     rw [hsign_obs, hperm_obs]
@@ -6791,13 +7376,14 @@ theorem exists_subseq_unified_octahedral_osQuotient_and_continuousTime_massGap_o
 /-- **Spatially Isotropic (`spIsoTorus`) 48-Element `O_h`-Certified Unified `OSQuotientSpace` &
 Continuous-Time Continuum Mass-Gap Theorem**:
 Along a spatially isotropic 4D torus sequence `spIsoTorus (2 * Mseq k) (Ls_seq k)` (`3 ≤ Ls_seq k`),
-certifies faithful 48-element signed cubic/octahedral (`O_h`, `0++` / `A_{1g}^+`) point-group
+certifies faithful 48-element signed cubic/octahedral (`O_h`, lattice `A_1^{++}`, distinct from
+continuum `SO(3)` spin `J = 0^{++}`) point-group
 invariance of the origin anchor observable `zeroSliceOctahedralScalarPlaquette 0` and `O_h`-orbit
 invariance of `sliceConnectedCorrelator` at **every** lattice approximation `k`, together with the
 unified `OSQuotientSpace` four-term spectral-gap sandwich and continuous-time limit `H_cont`
 conditional on `htemp_sched`, exact separation-`ℓ_k` pure 3D spatial-boundary-slice covariance decay
 `hseq_spatial`, `hhalf_ratio`, `hos_bd`, and `huv_os` (full continuum Euclidean `SO(4)` rotational
-restoration remains open). -/
+restoration and `J = 0` vs. `J ≥ 4` continuum spin decoupling remain open). -/
 theorem exists_subseq_spIso_octahedralCertified_osQuotient_and_continuousTime_massGap_of_spatialBoundarySlices
     {N : ℕ} (hN : 2 ≤ N) {Λ_L δ d_blk q₀ c_half : ℝ}
     (hΛ : 0 < Λ_L) (hδ : 0 < δ) (hd : 0 < d_blk)
@@ -6940,5 +7526,194 @@ theorem exists_subseq_spIso_octahedralCertified_osQuotient_and_continuousTime_ma
     (fun k => spIsoTorus (2 * Mseq k) (Ls_seq k)) Mseq (fun _ => rfl)
     βseq hβ_top hphys_vol (fun _ => 0) mseq hmesh htemp_sched
     hseq_spatial hhalf_ratio rseq hR_phys Fseq hF Zseq hos_bd huv_os
+
+/-- **Spatially Isotropic (`spIsoTorus`) Semidirect-Product `O_h × ℤ_2^{(C)}` Lattice-`A_1^{++}`-Certified
+Unified `OSQuotientSpace` & Continuous-Time Continuum Mass-Gap Theorem from Single-Collar 3D
+Conditional-Fluctuation Variance-Ratio Floor**:
+Along `spIsoTorus (2 * Mseq k) (Ls_seq k)` (`3 ≤ Ls_seq k`), combines:
+1. Genuine faithful 48-element semidirect-product group homomorphism
+   `MulAction.toPermHom OctahedralGroup48 (Site4D (spIsoTorus (2 * Mseq k) (Ls_seq k)))`,
+   contravariant configuration pullback `octahedralActConfig (g * h) U = octahedralActConfig h (octahedralActConfig g U)`,
+   and exact `C = +1` charge conjugation `chargeConjConfig` commuting with `OctahedralGroup48` and
+   enforcing `osCrossCorrelator` orthogonality against every `C = -1` observable (certifying lattice
+   `A_1^{++}` symmetry at every approximation `k`; distinct from continuum `SO(3)` spin `J = 0^{++}`,
+   as cubic `A_1` subduces continuum `J = 0, 4, 6, ...`);
+2. The single-observable 3D spatial-collar conditional-fluctuation variance-ratio floor
+   `HasSpatialCollarConditionalVarianceFloor` across thickness `ℓ_k = ⌈d_blk / a_k⌉` (with **no**
+   second observable `g` and **no** 4D bulk observables), together with `htemp_sched`, `hhalf_ratio`,
+   `hos_bd`, and `huv_os`,
+to construct the unified `OSQuotientSpace` four-term spectral-gap sandwich and continuous-time
+limit `H_cont : ℝ → ℝ`. -/
+theorem exists_subseq_spIso_A1ppCertified_osQuotient_and_continuousTime_massGap_of_spatialCollarVarianceFloor
+    {N : ℕ} (hN : 2 ≤ N) {Λ_L δ d_blk q₀ c_half : ℝ}
+    (hΛ : 0 < Λ_L) (hδ : 0 < δ) (hd : 0 < d_blk)
+    (hq_pos : 0 < q₀) (hq_lt1 : q₀ < 1) (hc_pos : 0 < c_half)
+    {ι : Type*} [Fintype ι]
+    (Mseq Ls_seq : ℕ → ℕ) [∀ k, NeZero (2 * Mseq k)] [∀ k, NeZero (Ls_seq k)]
+    (hLs3 : ∀ k, 3 ≤ Ls_seq k)
+    (βseq : ℕ → ℝ) (hβ_top : Tendsto βseq atTop atTop)
+    (hphys_time : Tendsto
+      (fun k => ((2 * Mseq k : ℕ) : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) atTop atTop)
+    (hphys_space : Tendsto
+      (fun k => (Ls_seq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) atTop atTop)
+    (mseq : ℕ → ℕ)
+    (hmesh : Tendsto (fun k => (mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k))
+      atTop (nhds δ))
+    (htemp_sched : Tendsto
+      (fun k => ((mseq k : ℝ) ^ 2 * βseq k) / (Mseq k : ℝ))
+      atTop (nhds 0))
+    (hseq_collar_floor : ∀ᶠ k in atTop, ∀ s : ℕ,
+      (s + 1) * Nat.ceil (d_blk / twoLoopLatticeSpacing N Λ_L (βseq k)) ≤ Mseq k →
+      HasSpatialCollarConditionalVarianceFloor N
+        (spIsoTorus (2 * Mseq k) (Ls_seq k)) (Mseq k)
+        (s * Nat.ceil (d_blk / twoLoopLatticeSpacing N Λ_L (βseq k)))
+        (Nat.ceil (d_blk / twoLoopLatticeSpacing N Λ_L (βseq k)))
+        (βseq k) q₀)
+    (hhalf_ratio : ∀ᶠ k in atTop,
+      c_half *
+        sliceConnectedCorrelator N (spIsoTorus (2 * Mseq k) (Ls_seq k)) (βseq k)
+          (zeroSliceOctahedralScalarPlaquette 0) (mseq k / 2) ≤
+      sliceConnectedCorrelator N (spIsoTorus (2 * Mseq k) (Ls_seq k)) (βseq k)
+        (zeroSliceOctahedralScalarPlaquette 0) (mseq k))
+    (rseq : ℕ → ι → ℕ)
+    (hR_phys : ∃ R_phys : ℝ, 0 ≤ R_phys ∧ ∀ᶠ k in atTop, ∀ α : ι,
+      (rseq k α : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) ≤ R_phys)
+    (Fseq : ∀ k, ι → GaugeConfig N (spIsoTorus (2 * Mseq k) (Ls_seq k)) → ℝ)
+    (hF : ∀ k α, IsMultiTimePosWindowObservable (rseq k α) (Fseq k α))
+    (Zseq : ℕ → ι → ℝ)
+    (hos_bd : ∃ B_os : ℝ, 0 ≤ B_os ∧ ∀ᶠ k in atTop, ∀ α : ι,
+      (Zseq k α) ^ 2 *
+        osCorrelator N (spIsoTorus (2 * Mseq k) (Ls_seq k)) (βseq k) (Fseq k α) 0 ≤ B_os)
+    (huv_os : ∀ α : ι,
+      Tendsto
+        (fun k =>
+          ((mseq k : ℝ) *
+            Real.log (max 1 ((Zseq k α) ^ 2 *
+              wilsonVariance N (spIsoTorus (2 * Mseq k) (Ls_seq k)) (βseq k) (Fseq k α)))) /
+          (Mseq k : ℝ))
+        atTop (nhds 0)) :
+    let Lseq : ℕ → Fin 4 → ℕ := fun k => spIsoTorus (2 * Mseq k) (Ls_seq k)
+    let aseq : ℕ → ℕ := fun k => min ((mseq k + 1) / 2) (Lseq k 0 - 1)
+    let Fext : ∀ k, Option ι → GaugeConfig N (Lseq k) → ℝ := fun k o =>
+      match o with
+      | none => fun U => zeroSliceOctahedralScalarPlaquette (0 : Site4D (Lseq k))
+          (timeShiftConfig ((aseq k : ℕ) : ZMod (Lseq k 0)) U)
+      | some α => Fseq k α
+    let Zext : ℕ → Option ι → ℝ := fun k o =>
+      match o with
+      | none => (Real.sqrt (osCorrelator N (Lseq k) (βseq k) (Fext k none) 0))⁻¹
+      | some α => Zseq k α
+    Fintype.card OctahedralGroup48 = 48 ∧
+      (∀ k : ℕ, Function.Injective
+        (MulAction.toPermHom OctahedralGroup48
+          (Site4D (spIsoTorus (2 * Mseq k) (Ls_seq k))))) ∧
+      (∀ (k : ℕ) (g h : OctahedralGroup48)
+        (U : GaugeConfig N (spIsoTorus (2 * Mseq k) (Ls_seq k))),
+        octahedralActConfig (g * h) U =
+          octahedralActConfig h (octahedralActConfig g U)) ∧
+      (∀ (k : ℕ) (g : OctahedralGroup48)
+        (U : GaugeConfig N (spIsoTorus (2 * Mseq k) (Ls_seq k))),
+        zeroSliceOctahedralScalarPlaquette (0 : Site4D (spIsoTorus (2 * Mseq k) (Ls_seq k)))
+          (octahedralActConfig g U) =
+          zeroSliceOctahedralScalarPlaquette 0 U ∧
+        zeroSliceOctahedralScalarPlaquette (0 : Site4D (spIsoTorus (2 * Mseq k) (Ls_seq k)))
+          (chargeConjConfig U) =
+          zeroSliceOctahedralScalarPlaquette 0 U ∧
+        chargeConjConfig (octahedralActConfig g U) =
+          octahedralActConfig g (chargeConjConfig U)) ∧
+      (∀ (k : ℕ) (G : GaugeConfig N (spIsoTorus (2 * Mseq k) (Ls_seq k)) → ℝ) (τ : ℕ),
+        (∀ U, G (chargeConjConfig U) = -G U) →
+          osCrossCorrelator N (spIsoTorus (2 * Mseq k) (Ls_seq k)) (βseq k)
+            (zeroSliceOctahedralScalarPlaquette 0) G τ = 0) ∧
+      (∀ (k : ℕ) (g : OctahedralGroup48)
+        (x : Site4D (spIsoTorus (2 * Mseq k) (Ls_seq k))) (τ : ℕ),
+        sliceConnectedCorrelator N (spIsoTorus (2 * Mseq k) (Ls_seq k)) (βseq k)
+          (zeroSliceOctahedralScalarPlaquette (octahedralActSite g x)) τ =
+        sliceConnectedCorrelator N (spIsoTorus (2 * Mseq k) (Ls_seq k)) (βseq k)
+          (zeroSliceOctahedralScalarPlaquette x) τ) ∧
+      c_half ≤ 1 ∧
+      ∃ (φ : ℕ → ℕ) (Γ : Option ι → Option ι → ℕ → ℝ)
+        (hΓ : IsJointMultiChannelOSGramFamily Γ)
+        (hbd : ∀ o₁ o₂ : Option ι, ∃ B : ℝ, ∀ n : ℕ, |Γ o₁ o₂ n| ≤ B)
+        (H_cont : ℝ → ℝ),
+        StrictMono φ ∧
+        (∀ (o₁ o₂ : Option ι) (n : ℕ),
+          Tendsto
+            (fun j =>
+              (Zext (φ j) o₁ * Zext (φ j) o₂) *
+                osCrossCorrelator N (Lseq (φ j)) (βseq (φ j))
+                  (Fext (φ j) o₁) (Fext (φ j) o₂) (n * mseq (φ j)))
+            atTop (nhds (Γ o₁ o₂ n))) ∧
+        Γ none none 0 = 1 ∧
+        osChannelClass hΓ none ≠ 0 ∧
+        osQuotientNormSq hΓ (osChannelClass hΓ none) = 1 ∧
+        0 < c_half ^ 2 ∧
+        c_half ^ 2 ≤ osQuotientShiftOpNorm hΓ hbd 1 ∧
+        osQuotientShiftOpNorm hΓ hbd 1 ≤ Real.exp (-δ * ((-Real.log q₀) / d_blk)) ∧
+        Real.exp (-δ * ((-Real.log q₀) / d_blk)) < 1 ∧
+        (∀ n : ℕ, osQuotientShiftOpNorm hΓ hbd n = (osQuotientShiftOpNorm hΓ hbd 1) ^ n) ∧
+        (∀ (n : ℕ) (Ψ : OSQuotientSpace hΓ),
+          osQuotientNormSq hΓ (osQuotientShift hΓ hbd n Ψ) ≤
+            Real.exp (-2 * osQuotientSpectralGap hΓ hbd δ * ((n : ℝ) * δ)) *
+              osQuotientNormSq hΓ Ψ) ∧
+        Continuous H_cont ∧
+        H_cont 0 = 1 ∧
+        (∀ {s t : ℝ}, 0 ≤ s → s ≤ t →
+          0 ≤ H_cont s - H_cont t ∧
+            H_cont s - H_cont t ≤ ((2 * (-Real.log c_half)) / δ) * (t - s)) ∧
+        (∀ T : ℝ, 0 ≤ T → ∀ ε : ℝ, 0 < ε → ∀ᶠ j in atTop,
+          ∀ t ∈ Set.Icc (0 : ℝ) T,
+            |posTimeStepCorrelator N (Lseq (φ j)) (βseq (φ j))
+              (zeroSliceOctahedralScalarPlaquette 0) (mseq (φ j))
+              (twoLoopLatticeSpacing N Λ_L (βseq (φ j))) t - H_cont t| < ε) ∧
+        (∀ n : ℕ, Γ none none n = H_cont ((n : ℝ) * δ)) ∧
+        (∀ Δt : ℝ, 0 < Δt →
+          IsStieltjesHankelPositiveCorrelator (fun n : ℕ => H_cont ((n : ℝ) * Δt)) ∧
+            IsContinuumOSCorrelator (fun n : ℕ => H_cont ((n : ℝ) * Δt))) ∧
+        (∀ t : ℝ, 0 ≤ t →
+          0 < H_cont t ∧
+            Real.exp (-((2 * (-Real.log c_half)) / δ) * t) ≤ H_cont t ∧
+            H_cont t ≤ Real.exp (-((-Real.log q₀) / d_blk) * t)) ∧
+        (∃ m_gap : ℝ,
+          0 < (-Real.log q₀) / d_blk ∧
+          (-Real.log q₀) / d_blk ≤ osQuotientSpectralGap hΓ hbd δ ∧
+          osQuotientSpectralGap hΓ hbd δ ≤ m_gap ∧
+          m_gap ≤ (2 * (-Real.log c_half)) / δ ∧
+          Tendsto (continuumEffectiveMass δ (Γ none none)) atTop (nhds m_gap) ∧
+          Tendsto (fun t : ℝ => (-Real.log (H_cont t)) / t) atTop (nhds m_gap) ∧
+          ∀ Δt : ℝ, 0 < Δt →
+            Tendsto (continuumEffectiveMass Δt (fun n : ℕ => H_cont ((n : ℝ) * Δt)))
+              atTop (nhds m_gap)) := by
+  have hN1 : 1 ≤ N := by omega
+  rcases tendsto_ceil_div_twoLoopLatticeSpacing_mul hN1 hΛ hd βseq hβ_top with ⟨hℓ2_ev, _⟩
+  have hseq_spatial : ∀ᶠ k in atTop, ∀ s : ℕ,
+      (s + 1) * Nat.ceil (d_blk / twoLoopLatticeSpacing N Λ_L (βseq k)) ≤ Mseq k →
+      HasSpatialBoundarySliceCovarianceDecay N
+        (spIsoTorus (2 * Mseq k) (Ls_seq k)) (Mseq k)
+        (s * Nat.ceil (d_blk / twoLoopLatticeSpacing N Λ_L (βseq k)))
+        ((s + 1) * Nat.ceil (d_blk / twoLoopLatticeSpacing N Λ_L (βseq k)))
+        (βseq k) q₀ := by
+    filter_upwards [hseq_collar_floor, hℓ2_ev] with k hfl hkℓ2 s hs
+    set ℓ : ℕ := Nat.ceil (d_blk / twoLoopLatticeSpacing N Λ_L (βseq k))
+    have hadd : s * ℓ + ℓ = (s + 1) * ℓ := (Nat.succ_mul s ℓ).symm
+    have hle : s * ℓ + ℓ ≤ Mseq k := by omega
+    rw [← hadd]
+    exact (hasSpatialBoundarySliceCovarianceDecay_iff_spatialCollarVarianceFloor
+      (L := spIsoTorus (2 * Mseq k) (Ls_seq k)) rfl hkℓ2 hle (βseq k) q₀).mpr (hfl s hs)
+  have hbase :=
+    exists_subseq_spIso_octahedralCertified_osQuotient_and_continuousTime_massGap_of_spatialBoundarySlices
+      hN hΛ hδ hd hq_pos hq_lt1 hc_pos Mseq Ls_seq hLs3 βseq hβ_top
+      hphys_time hphys_space mseq hmesh htemp_sched hseq_spatial hhalf_ratio
+      rseq hR_phys Fseq hF Zseq hos_bd huv_os
+  refine ⟨card_octahedralGroup48,
+    fun k => octahedralToPermHom_injective (hLs3 k),
+    fun _ g h U => octahedralActConfig_mul g h U,
+    fun k g U => ⟨hbase.2.2.1 k g U,
+      zeroSliceOctahedralScalarPlaquette_chargeConjConfig 0 U,
+      chargeConjConfig_octahedralActConfig g U⟩,
+    fun k G τ hGC =>
+      (osCrossCorrelator_eq_zero_of_chargeConj_even_odd (βseq k)
+        (zeroSliceOctahedralScalarPlaquette_chargeConjConfig 0) hGC τ).2,
+    hbase.2.2.2.1, hbase.2.2.2.2⟩
 
 end TruthMines.YangMills4DMassGap

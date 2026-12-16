@@ -237,10 +237,16 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
      `zeroSliceCubicScalarPlaquette 0` breaks spatial reflection symmetry
      (`exists_zeroSliceCubicScalarPlaquette_spatialReflectConfig_ne`), and construction of the
      12-plaquette vertex-sharing spatial clover `zeroSliceOctahedralScalarPlaquette` (`card_cloverIdx = 12`)
-     invariant under all `2³ = 8` spatial reflections, all `3! = 6` spatial axis permutations, and
-     all `48` elements of `OctahedralGroup48` (`card_octahedralGroup48 = 48`, faithful on
-     `spIsoTorus L₀ L_s` for `3 ≤ L_s` via `octahedralActSite_injective`,
-     `zeroSliceOctahedralScalarPlaquette_octahedralAct`), together with its 4D-volume-uniform
+     invariant under all `2³ = 8` spatial reflections, all `3! = 6` spatial axis permutations, all
+     `48` elements of the semidirect-product signed octahedral group `OctahedralGroup48`
+     (`card_octahedralGroup48 = 48`, `instGroupOctahedralGroup48`, genuine `MulAction`
+     `instMulActionOctahedralGroup48Site`, injective group homomorphism `octahedralToPermHom_injective`
+     on `spIsoTorus L₀ L_s` for `3 ≤ L_s`, contravariant pullback `octahedralActConfig_mul`,
+     `zeroSliceOctahedralScalarPlaquette_octahedralAct`), and entrywise link complex conjugation
+     `chargeConjConfig` (`C = +1`, `zeroSliceOctahedralScalarPlaquette_chargeConjConfig`,
+     `osCrossCorrelator_eq_zero_of_chargeConj_even_odd`; certifying lattice `A_1^{++}` quantum
+     numbers, distinct from continuum `SO(3)` spin `J = 0^{++}` since cubic `A_1` subduces
+     `J = 0, 4, 6, ...`), together with its 4D-volume-uniform
      all-coupling (`β > 0`) unit-step lower bound
      `zeroSliceOctahedralScalarPlaquette_correlator_zero_sq_le_one` (via
      `plaquetteAvg_correlator_zero_sq_le_one`), zero-time variance floor
@@ -264,11 +270,18 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
      (`halfIntervalRatio_sq_le_of_centeredSlabCovariance`,
      `octahedralPlaquette_halfIntervalRatio_sq_le_of_centeredSlabCovariance`,
      `continuum_slab_and_halfInterval_compatibility_of_octahedralPlaquette`), exact temporal-crown
-     axial gauge elimination and separation-`ℓ` if-and-only-if 3D spatial-boundary-slice Markov
-     reduction (`gaugeInvariant_congr_comp_and_boundary_of_not_past_pred`,
+     axial gauge elimination, separation-`ℓ` if-and-only-if 3D spatial-boundary-slice Markov
+     reduction, and single-collar conditional-fluctuation variance-ratio floor
+     (`gaugeInvariant_congr_comp_and_boundary_of_not_past_pred`,
      `gaugeInvariant_congr_midpointSpatialSlice_of_not_past_pred`,
      `hasCenteredGaugeInvariantSlabCovarianceDecay_iff_spatialBoundarySlices`,
+     `blockFoldedTransfer_congr_spatialBoundarySlice`,
+     `HasSpatialCollarConditionalVarianceFloor`,
+     `hasSpatialBoundarySliceCovarianceDecay_iff_spatialCollarVarianceFloor`,
+     `hasCenteredGaugeInvariantSlabCovarianceDecay_iff_spatialCollarVarianceFloor`,
      `exists_subseq_unified_octahedral_osQuotient_and_continuousTime_massGap_of_spatialBoundarySlices`),
-     and spatially isotropic (`spIsoTorus`) 48-element `O_h`-certified continuum mass-gap sandwich
-     (`exists_subseq_spIso_octahedralCertified_osQuotient_and_continuousTime_massGap_of_spatialBoundarySlices`).
+     and spatially isotropic (`spIsoTorus`) 48-element `O_h` / lattice-`A_1^{++}`-certified continuum
+     mass-gap sandwiches
+     (`exists_subseq_spIso_octahedralCertified_osQuotient_and_continuousTime_massGap_of_spatialBoundarySlices`,
+     `exists_subseq_spIso_A1ppCertified_osQuotient_and_continuousTime_massGap_of_spatialCollarVarianceFloor`).
 -/
