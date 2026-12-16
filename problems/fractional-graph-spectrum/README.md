@@ -54,21 +54,39 @@ jointly across letters with different clique supports.
 
 No submission for 6.8.
 
-## Current strategy, second turn (argument in progress)
+## Current strategy (second turn, argument, formalization in progress)
 
-Compare A=D∘KG(2d,2) with H=D∘K_d. A has a fractional map to H,
-using its two chosen tokens among 2d at each outer letter. The
-ordinary chromatic cost of KG(2d,2) exceeds d, but in high OR
-powers approaches d per letter. Thus any obstruction needs to show
-why coding in long blocks cannot always be shared between varying
-outer words. Try an outer D with both a small orthogonal rank and
-a larger fractional chromatic number, as in the eighteen-ray graph.
+Candidate negative answer. Use D=C5 with ±2 representing edges and
+±1 representing distinct nonedges. Let A=D∘KG(2d,2), H=D∘K_d.
+The two tokens of the input subset give a fractional map immediately.
+Aim to exclude A^n → bH^n unless b grows exponentially, for large d.
 
-For a putative map of A^n to subexponentially many joined copies
-of H^n, sample an independent box of H^n through an output word.
-At equality in the fractional chromatic bound, its preimage projects
-in most coordinates to maximum independent sets of A. In particular
-at each allowed outer letter all the two-subsets must contain a
-common token. Study how the choices of these tokens can depend on
-independent random clone labels in the output box. Different outer
-words read different labels, which may restrict long-block coding.
+For β=(√5−1)/2 the matrix on H with diagonal 1, entry β/d on distinct
+outer nonedges and zero elsewhere is positive semidefinite. Pull
+back its tensor power, putting zero across different copies, and
+average over uniform independent input words. The average is at least
+((1+2β)/(5d))^n / b. Write l and k for the two outer Hamming distances
+in the output and input, respectively. Weighting by a^(−l) for a
+just above 1 gives an upper bound ((1+2β/a)/(5d))^n by comparison
+of normalized kernels with the independent-set kernel at 1/2.
+Weighting by a^k gives the upper bound ((1+2βa)/(5d))^n using the
+signed theta dual on outer inputs, after averaging the subset
+choices for each fixed outer word. The latter average has squared
+norm at most d^(−n) by partitioning the two-subsets into cliques.
+
+At each fixed input outer word and output word, each projected
+inner family is intersecting. Unless very small it is a star, and
+any other family that intersects all its members also contains
+its center in each member. Thus for two words with positive kernel
+value, at each equal input outer letter the chosen centers agree
+apart from small projections. Small projections are costly by
+counting. After weighting the kernel by (d/β)^(k−l), the contribution
+of different input outer letters is just β/d. The rest reduces to
+choosing one of two tokens for each input pair. On oriented pairs,
+the kernel testing equality of the first token plus the constant
+2β/d is bounded above by a matrix on pairs with only the diagonal
+and the reversal nonzero. Its diagonal can be made strictly smaller
+than (2d−1)(1+2β). This gives an exponential saving since only one
+orientation per pair is chosen. A small intersection penalty covers
+the exceptions. Combine the three moment bounds by Hölder with
+a^m=d/β and m large. The first two costs cancel to first order.
