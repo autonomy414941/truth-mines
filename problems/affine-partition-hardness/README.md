@@ -1,7 +1,7 @@
 # Minimum disjoint binary affine partition
 
-Status: open
+Status: open for external review. See [Truth Mines draft #540](https://github.com/tomato414941/truth-mines/pull/540). The related OR–AND–MOD theorem allows overlap; the present model is minimum disjoint partition.
 
-Latest outcome: executable deterministic conditional-expectation row selection is kernel-checked. It halves nonzero survivors per row, guarantees separation with logarithmically many rows, and is wired into the concrete graph-to-Boolean-table correctness theorem. The exact partition threshold, polynomial table length and absence of compressed three-frames therefore hold for that specified output, not only an existential choice. The scan-charge model bounds row selection by 4 M d(d+1) for M constraints of width d. Commit 9673cd2b passed the local kernel audit and the static gate.
+Latest outcome: specialized deterministic compression reduces the explicit truth table from quartic to cubic size in the number of encoded points. Each graph coordinate is present in at most three points; sorting constraints by the last active coordinate yields at most three times the number of pairs and quartets containing one fixed point. Assigning the coordinate image to avoid the corresponding finite list completes the proof. The independent implementation preserved every quartet relation in 962 finite graph examples, also with Python optimization. Static submission check passed; draft head 0003bdf2. The Lean theorem still uses the earlier quartic bound, while the strengthened cubic bound is a written proof.
 
-Remaining: external novelty/formal review and the ordinary runtime account for candidate generation, integer arithmetic, and table output. The scan model is not a verified evaluator-runtime bound; the source independent-set NP/APX theorem is cited.
+Remaining: external review of the exact disjoint complexity result and whether to kernel-formalize the sparse cubic refinement. No result on general Boolean circuits is asserted.
