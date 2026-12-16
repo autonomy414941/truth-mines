@@ -158,4 +158,5 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Finite-h paper subcase: intersections of <=h Walsh supports even. Near a=1, arbitrary signs now allowed, with width depending on h only: |m_2j| derivatives are Stieltjes moments supported on (0,1), giving a positive-definite truncated Hausdorff sequence and a symmetric latent bias in [-1,1]. Jensen applies to the nonnegative multilinear extension. General finite h remains open.
+
+Finite-h paper subcase near a=1: arbitrary signs, width only h, when every <=h support multiset with empty symmetric difference has even union. Then all surviving terms allow m_2j -> |m_2j|; truncated Hausdorff latent bias and Jensen conclude. Without short binary relations, <=floor(h/2)-wise intersection parity suffices, weaker than h-wise parity. General finite h open.
