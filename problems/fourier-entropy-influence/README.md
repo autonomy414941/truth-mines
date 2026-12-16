@@ -14,9 +14,12 @@ On high tensor powers, almost all spectral mass lies on about 2^(mH) labels of w
 
 * Argument. The percolation paper [Shmalo](https://arxiv.org/abs/2609.15388) concerns special crossing events despite a general solution tag in one index. [Uyar](https://github.com/aliuyar1234/fourier-entropy-influence-lean4) covers threshold functions and disjoint compositions. [Potapov](https://arxiv.org/abs/2609.21563) treats flat nonzero spectra. None gives a bound for unrestricted Boolean signs.
 
+* Argument. Small spectral tail mass is insufficient to control the derivative matrix. On weight-d derivative rows a frequency of weight j occurs in binom(j,d) rows, amplifying the squared Frobenius error.
+* Argument. The Walsh conjugate U of the sign diagonal has normalized entry entropy log₂ N + H and moving bit tests through U costs total commutator rank N I. A rank-only inequality for arbitrary involutions fails. Mix two equal blocks of coordinate unit vectors by off-diagonal normalized Hadamard matrices and fix their complement. Each bit test has commutator rank two but the sum of row entropies grows like dimension times log dimension.
+
 ## Next
 
-Study 2-adic filtrations of the Walsh matrix and use tensor concentration to look for an approximate version of the granularity argument. Check whether rank comparison or geometric prices of shared labels can control leakage into high levels.
+Test whether the joint structure of all bit defects or an integral filtration avoids the separate rank obstruction. In particular the initial projections of all commutators are simultaneously diagonal in Walsh coordinates.
 
 ## Branch / PR
 
