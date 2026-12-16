@@ -29,6 +29,12 @@ Lean now checks the full consequence of the paired comparison. For a Boolean pha
 
 * Argument. The grouped Frobenius calculation in the log reaches a common vanishing problem over the subfield of squares. A uniform descent bound for general trilinear slice rank fails over such fields by the independent square-root construction. See inseparable-slice-rank.
 
+## Second turn
+
+* Computation. Elimination over the binary field gives ρ₁ = 1/2, ρ₂ = 6/16, ρ₃ = 156/512 and ρ₄ = 17216/65536. The rows are indexed by subsets S of the k by k grid and have support on the unions of S with a perfect matching disjoint from S. The first Frobenius splitting number of the generic determinantal hypersurface is the same unnormalized rank by the colon ideal formula, but [Huang et al.](https://arxiv.org/abs/2609.32955) bound the asymptotic signature and their lower bound decays exponentially.
+* Argument. Mixed vanishing on a subspace and its Frobenius twists would suffice. All the twists have the same residual subspace in the binary power-series descent. For a Moore contraction with generic x put R = ker M(x). Under x → x + ty, y in R, the first-order term annihilates R by the tangent condition and symmetry. The Schur complement on R therefore starts to receive correction terms only at order four. The coefficient at order three frees the first two anchors simultaneously along y, y². Whether higher carry terms can be controlled is open.
+* Plan. Test amplification of the exterior-algebra comparison, including the ideal of maximal minors in a slightly wider rectangle. Also test whether cheaper evaluations of the top derivative can bypass the generic rank comparison.
+
 ## Next
 
 Seek a dimension-free comparison or a route to polylogarithmic cost beyond binary degree O(log log r). Study the radical of the Moore contraction. Its first derivative frees one anchor. Higher Hasse derivatives introduce carry terms in the Schur complement. Test algebraic cancellation or a mixed orbit and free-anchor construction. Explore the determinant multiplication rank or an amplification of the filtration argument.
