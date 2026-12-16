@@ -204,4 +204,4 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Draft #717 (41557876): fair odd interval. For eventual alpha=3/2 moment signs, normalized Jacobi resolvent has explicit right-edge Green correction and O(h^-3/2) residual on fixed-height compact bands (paper derivation); finite constants and low heights remain. Known Krawtchouk strong asymptotics require comparison; independent review pending.
+Draft #717 (41557876): fair odd interval. New direct route: h=4, alpha=3/2 convolution gauge Hessian is positive in every nonscaling direction at arbitrary strictly positive product input. Simultaneous tilted binary diagonalization; exact odds polynomial. Global gauge convexity would imply Gu by reflection averaging; not established.
