@@ -7,3 +7,17 @@ For real weights w on n fair independent bits, write S for the set of possible s
 ## Strategy
 
 Search for an inequality comparing the count of distinct representatives to the density of a largest fiber. A fiber is a family of binary words with no nonzero weighted difference from a pair of words of distinct sums. Try a tensorized functional inequality, entropy transport or a direct injection from two fiber representatives and one arbitrary sum into a pair of binary words.
+
+## 2026-12-16. Candidate dimension-independent bound (argument, no machine verification yet)
+
+A proof of H₀ ≤ 10000 H∞ for arbitrary weights seems to work. See the accompanying log for all details. This would remove the logarithmic loss in Li's theorem. The factor 2 remains open. Main external input is [Letwin, Reis and Rothvoss, v2](https://arxiv.org/abs/2610.29238v2) (LRR), Corollaries 1.5 and 4.4. No formalization of these inputs located yet.
+
+- Choose K among sublattices of the integer relation lattice L maximizing 10^rank / covolume. All sublattices of 10K* and of (L/K)/10 have determinant at least one.
+- Distinct binary representatives modulo K give disjoint unit cubes in ℝⁿ/K. The complementary zonotope and integral minors give |S| ≤ 2^r det(K)^2 where r = n−rank K.
+- For independent fair binary words X,Y write M = −log Pr(X−Y∈K). Cauchy, subgaussian tails and the LRR theta bound for the sparse quotient give M ≤ 5H∞. Also r log 2 ≤ M.
+- If p is the law of X mod K then q=p²/‖p‖₂² has entropy at most M, and the sum of squared differences of √q over coordinate steps is ≤4M by the Fourier product for p. Interpolate q on unit cubes with cosine weights. This increases entropy by ≤4M and gives ∫|∇√f|² ≤ π²M. LRR log-Sobolev on span(K)/K and the Euclidean log-Sobolev inequality give log det K + r ≤ h(f) + (100e/π) ∫|∇√f|². This gives the claimed absolute bound.
+
+## Failed stronger estimates (computation)
+
+- Average the split collision bound ρ² ≤ coll(I) coll(Iᶜ) over all bipartitions. The average U is the return probability of the planar walk adding zero with probability 1/2 or any signed coordinate unit vector scaled by wᵢ with probability 1/8 each. On adding w, U becomes (U+V)/2 where V is its mass at (w,0). Monotonicity of |S|U would require |S∩(S+w)|/|S| ≥ 2V/(U+V). For eight ones and two twos then w=1, V/U = 2401448/2792901 and the difference is −105460/67526537. Even in sorted order use the same initial ten, then 200 copies of 100 and finally 101. The overlap ratio gets multiplied by 200/201 and V/U by A₁/A₀, where Aⱼ sums binom(200,k) binom(k,⌊k/2⌋)² 4^(200−k) for k≡j mod 2. Exact rational comparison gives a gap below −0.00118.
+- For a symmetric split with identical halves having law g, bounding the reciprocal-probability cost in Li's coupling separately at each split would require (∑ g²) ∑ g(u)²/(g*g)(2u) ≤ 1 over u in the support. Each half with weights 1,4,5,5 gives exactly 70/69 by convolution.
