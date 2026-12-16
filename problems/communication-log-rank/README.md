@@ -12,6 +12,8 @@ The December upper bound is O(r^(1/3) log⁷(2r)). A Boolean pairing in real ran
 
 For XOR functions, [Zhang §4](https://arxiv.org/pdf/2611.03452#page=24) asks whether the O(4^d log s) parity decision tree bound for binary degree d and Fourier sparsity s improves to O(2^d log s) or better. The top alternating d-tensor has binary contraction ranks at most 2^(d−2) log₂ s. At independent symbolic anchors the available comparison loses a further 2^(d−2). Contract instead along one formal Frobenius orbit. This costs a factor under four by two finite-field rank comparisons, proved in the log. It remains to recover a low-codimension vanishing subspace from this restricted rank test.
 
+A second rank test works at fully generic independent anchors. Filtering the algebra of functions of the binary entries gives the commutative square-zero algebra. A generic basis change and a second filtration reduce the comparison to the normalized rank ρ_k of multiplying by a k by k determinant in that algebra. See the log for proof. Even ρ_2=3/8 and diagonal blocks improve the exponential loss, but the asymptotics are unclear.
+
 ## Ruled out
 
 * Argument. The binary rank bound alone cannot imply the conjecture. Binary inner product on m bits has binary rank m and needs order m deterministic bits by the real rank of its sign matrix. It is essential to exploit the bounded integral lift.
@@ -21,7 +23,7 @@ For XOR functions, [Zhang §4](https://arxiv.org/pdf/2611.03452#page=24) asks wh
 
 ## Next
 
-Study the radical of the Moore contraction. Its first derivative frees one anchor. Higher Hasse derivatives introduce carry terms in the Schur complement. Test algebraic cancellation or a mixed orbit and free-anchor construction.
+Study the radical of the Moore contraction. Its first derivative frees one anchor. Higher Hasse derivatives introduce carry terms in the Schur complement. Test algebraic cancellation or a mixed orbit and free-anchor construction. Explore the determinant multiplication rank or an amplification of the filtration argument.
 
 ## Branch / PR
 
