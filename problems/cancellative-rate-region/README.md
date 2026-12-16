@@ -22,7 +22,7 @@ The nonadaptive corner is linear up to constants. The sharp coefficient and the 
 
 ## Branch / PR
 
-`cancellative-rate-region`, [PR #595](https://github.com/tomato414941/truth-mines/pull/595) Ready. All six scoped modules passed local build and compiled audit, static gate passed.
+`cancellative-rate-region`, [PR #595](https://github.com/tomato414941/truth-mines/pull/595) merged. All six scoped modules passed local build and compiled audit, static gate passed.
 
 ## Weighted induction
 
@@ -31,3 +31,11 @@ Varying the odds of a single mask leaves a singular entropy derivative at the on
     X(x)^t Y(y) ≤ max(1+y, (1+x)^t(1+y/2^t))^n
 
 for 0≤x≤1 and y≥0, even with separate coordinate weights. Use t=7/4, x=449/1600, y=1 for factor 2. Now impose cancellation in the other direction, giving 2^|a| |ℬ| ≤ 2ⁿ for every a. As x^6 ≥ 2^(-11), this implies 42 log₂ |𝒜| ≤ 101 (n−log₂ |ℬ|). Checked in Lean as `TruthMines.Cancellative.Decodes.weighted`, `corner_bound_nat` and `no_feedback_corner`.
+
+## Fixed weight and weighted partition functions
+
+Another major part of the rate question is the maximal product when both parties have exactly k silences among n positions. [Janzer (2018), Figure 1 and Uniform constructions](https://arxiv.org/abs/1708.02833) compares the known lower bound from Tolhuizen with upper bounds for arbitrary pairs. For symmetric families the correct exponential rate is already known by Frankl–Füredi. The current goal is the entire density curve for different families as well.
+
+New strategy. For each coordinate use a common weight w for presence on either side, and weights x,y for absence on the two sides. Normalize w+x+y=2, all weights nonnegative, w≤1. Claim the product of the two partition functions is at most 1. At all w=1 this follows by assigning probability x of absence in the first projected word and y in the reverse projection. For each fixed opposite set the projected words have total probability at most one by injectivity. The two probabilities multiply to the product of the individual message weights because x+y=1. Use Cauchy–Schwarz.
+
+For a coordinate with w<1, write the product as (wA+xB)(wC+yD). By induction BD≤1 and (A+tB)(C+(1−t)D)≤1 for every t in [0,1]. These are the boundary values and imply the same for all allowed w,x,y by interpolating along a line keeping one factor constant. This gives a fully elementary proof. Taking common inclusion activity z between 0 and 2 would yield the sharp upper bound (1+z/2)^(2n), and optimizing for k-uniform families matches Tolhuizen to subexponential factors.
