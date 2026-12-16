@@ -2,6 +2,6 @@
 
 Status: open
 
-Latest outcome: Draft PR #540 head 9f9fb1a6 checks uniqueness of plane completion for the concrete graph geometry. Two different designated planes can share at most one label, so two distinct shared points force the same plane and the same remaining unordered pair. In particular, no XOR of two distinct graph points has three unordered representatives. Compiled in Lean 4.35.0 without warnings, standard axioms only; static gate passed.
+Latest outcome: Draft PR #540 head f0f462b5 now kernel-checks the quadratic lower bound M(M-1) <= 4*2^t for injective graph-point encodings into t bits reflecting all zero four-point XORs. This includes nonlinear encodings. Canonical pair enumeration, bounded fiber counting and the nonlinear transfer all passed Lean 4.35.0 with standard axioms and no warnings; the static gate passed. The sharper constant counting three double fibers per plane remains in the written proof. The cubic constructive upper bound is already checked.
 
-The remaining formal step for the written quadratic bound is the global count connecting double fibers to three splittings per designated plane and bounding the total number of available nonzero sums. The cubic output theorem is already complete. Draft unchanged.
+The unresolved research question is whether there is a structured general encoding that improves the cubic upper exponent. Draft still awaits independent assembled review.
