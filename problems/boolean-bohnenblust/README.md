@@ -31,3 +31,53 @@ auxiliary restriction of the polynomial class is intended.
 ## Branch / PR
 
 No submission.
+
+## Revised route, by argument, awaiting formalization
+
+Target O_ε(d^(2+ε)) for each ε>0. Restrict to real polynomials and
+split real and imaginary parts at the end. Write p_r=2r/(r+1).
+
+1. The key base improvement is an O(d sqrt(log(d+1))) estimate for
+the ℓ^(4/3) norm of level two. Split coordinates into two sets, test
+the crossing matrix against a matrix B of entrywise fourth moment
+one. Orient each entry toward the smaller row or column fourth
+moment. For the row part the sum of squares in every row is at most
+one by Cauchy, and the column part is symmetric. For each fixed y in
+the other block the sum over i of absolute linear coefficients f_i(y)
+in the first block is O(d) by the univariate interior estimate.
+
+The large entries of B, above d^(−K) in magnitude, meet at most
+d^(4K) rows, so the expected maximum of their absolute linear forms
+is O(sqrt(log(d+1))). For the small entries test f_i against the
+imaginary part of ∏_j (1 + ι B_ij y_j). This is uniformly bounded
+by exp(1/2), and two dilations cancel degree three. Its correlation
+with f_i is the analogous evaluation of the multilinear polynomial
+for f_i at imaginary arguments. If m_i is the maximum absolute
+entry of row i, all terms of degree ≥5 cost O((d m_i)^5) by
+complex univariate Bernstein estimates. These errors are summable
+because ∑ m_i^4 ≤ 1 and K can be arbitrarily large.
+
+2. To propagate this estimate, set β=3/2+η, V_r=r^β exp(−A/r)
+and w_S=(|f̂(S)|/V_r)^p_r at size r≥2. Aim for ∑ (r+1)w_S ≤ 1
+by scaling the sup by a large constant times d^(1+η). At a
+hypothetical violation scale to equality, or use induction on
+the number of free coordinates. Randomly color coordinates with
+L colors and restrict one color with random signs. For good S
+each complement T has size s≥2, and r−s ≤ δ r for large r.
+For small r just demand injective coloring or balanced classes.
+Let m_T be the sum of w_S over good S projecting to T.
+By hypercontractivity on the removed coordinates, weighted
+log-sum and exp(x)≥1+x, the expected potential for each color
+dominates the sum over good S of w_S times
+
+    s+1 + (s/r)log w_S − log m_T
+        + s(2 log(V_r/V_s)+(r−s)log((s−1)/(s+1))).
+
+The two entropy terms sum to a nonnegative quantity by Shearer
+for the L complements. The last line is at least (1+c_η)(r−s)
+when δ is small, and can be made arbitrarily large per deleted
+coordinate for bounded r by choosing A. Binomial tails and L
+large absorb failures of balance. The strict gain pays for the
+omitted levels zero, one and two using the base estimate. The
+factor r+1 in the potential saves half a degree power in the
+final estimate.
