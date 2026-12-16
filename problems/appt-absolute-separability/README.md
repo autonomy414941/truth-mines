@@ -1,32 +1,20 @@
-# Absolute PPT vs. Absolute Separability (Open Quantum Problem 15)
-
+# appt-absolute-separability
 Status: open
 
-## Target
-Unconditional resolution of Open Quantum Problem 15 (Arunachalam, Johnston, Russo 2015, `arXiv:1405.5853`; Johnston & Patterson 2018, *Linear Algebra Appl.* 550:1-27): determine whether every absolutely PPT quantum state is absolutely separable ($\mathrm{APPT}_{m,n} = \mathrm{ASEP}_{m,n}$), starting with an unconditional equivalence proof in the minimal open dimension $3 \otimes 3$ (`IsAbsolutelyPPT ρ ↔ ∀ U ∈ unitaryGroup, IsSeparableState (unitaryConj U ρ)` for `ρ : Matrix (Fin 3 × Fin 3) (Fin 3 × Fin 3) ℂ`), which automatically settles $3 \otimes 3$ Werner states on $[-\frac{1}{2}, -\frac{1}{3})$.
+## 現在の到達点
+- **問題焦点**: 3⊗3 における無条件の APPT = ASEP（`IsAbsolutelyPPT ρ ↔ ∀ U, IsSeparableState (unitaryConj U ρ)`）の完全な紙上証明を構築中（部分的サブ問題の PR や未完成の Lean ファイルは作成しない方針）。
+- **確立済みの主要結果**:
+  1. [議論] 全次元 Hildebrand-free スペクトル双対性（12行）: 任意の $m,n \ge 2$ で $W \in (\mathrm{APPT}_{m,n})^* \iff (S_1(W),\dots,S_{mn-1}(W)) \in \operatorname{conv}_s \{\Sigma(s)\} + \mathbb{R}_{\ge 0}^{mn-1}$。
+  2. [議論] $3\otimes 3$ の $L_1(\lambda), L_2(\lambda)$ は factor-width $\le 2$ の対称 PSD M行列であり、$\mathrm{Pos}(\mathbb{R}^3)^2$ と $\mathrm{DNN}_3^2$ は同一の双対錐 $\mathcal{H}_{3,3}^*$ を定める。
+  3. [計算] 144部分空間 2-qubit ($2\otimes 2$) 4-MUB 錐 $\mathcal{P}_{\mathrm{4MUB}}^{2\otimes 2}(3,3) \subseteq \mathrm{SEP}_{3,3}$ は、8-seed × 7-step の同時双線形交互最小化で最小値 `+5.521e-10 >= 0` を達成し、全厳密代数 $U(9)$ 境界（$k=1,2,4,5,6,7,8$ およびアローヘッド状態）で反例ゼロ。2-design 逆写像 $D = \frac{25}{64}W + \frac{5}{64}(I_3 \otimes W_B + W_A \otimes I_3) + \frac{1}{64}I_9 \in \mathrm{DEC}_1(3,3)$ と $4096\operatorname{Tr}(D^2) \le 1444$ が成立。
+  4. [計算] 探索不要の単一閉形式写像 $s_*(\mu(W)) \in S^2_{\ge 0}$ が $\mathcal{K}_{144}^{2\otimes 2}$ の全40端点（`-7.77e-16`）および $\mathcal{K}_{12}$ / $\mathrm{BP}_1(3,3)$ の214+端点すべてで `0` 失敗。$\mu_9 \ge \frac{1}{2}$ かつ $m_1^2+m_2^2 \le \mu_9(1-\mu_9)$ の下で $k=1,2,8,9$ は自動的に閉じる（[議論]）。
+  5. [議論] 任意の $|\psi\rangle \in S(\mathbb{C}^3\otimes\mathbb{C}^3)$ に対する $I_9 + 2|\psi\rangle\langle\psi| \in \mathrm{SEP}_{3,3}$ の5行 $\mathbb{Z}_4$ 証明（$(1+2x)(1+2y) \ge 16xy$）、$I_9 - |u_9\rangle\langle u_9|$ の18積ベクトル分解、および $u_9^\perp$ 上の Horn–Johnson ゼロ対角3積ベクトル分解。
+  6. [計算] $t=1$（$m_1^2+m_2^2 \le \frac{1}{4}$）について、任意の3次根 $|\psi_1\rangle \in \operatorname{span}\{u_1,u_2\}$ に Alice 基底を合わせると 3-pair $2\otimes 3$ 錐に収まる（`+2.74e-10` / $k=2$: `+3.14e-8`）。
+- **否定・棄却済みの経路**:
+  - [計算] 純度 $\frac{1}{8}$ 超の裸の L2 球分離および線形スペクトル多面体緩和（`min_{\Pi_3}(W_{15}) = -2.422e-3 < 0`）。
+  - [計算] Bob の $\Gamma_B$ を落とした $2\otimes 3$ スペクトル緩和 $\mathcal{K}_{12}^{\mathrm{spec}}$（$k=8,7,5,1$ で反例）、単一3次根の9ブロック $2\otimes 2$ 分解（`-9.784e-3`）、$U_A = \mathrm{SVD}_A(u_9)$ の3-pair $2\otimes 3$（$k=5$ で `-1.188e-2`）、および $k=1,2,8$ + 純度・トレースノルム・$\mu_4 \ge 0$ のみからの $k=7$ 導出（`-0.0195`）。
 
-## Verified foundations & active proof routes
-Baseline modules (`Defs.lean`, `Questions.lean`, `HildebrandLMI.lean`, `FrobeniusWitnessBound.lean`, `WernerStatesAPPT.lean`, `CovarianceMatrixAPPT.lean`) are compiled on `main` [verified: Lean].
-
-1. **144-Subspace Two-Qubit ($2 \otimes 2$) 4-MUB Cone Architecture $\mathrm{APPT}_{3,3} \subseteq \mathcal{P}_{\mathrm{4MUB}}^{2 \otimes 2}(3,3) \subseteq \mathrm{SEP}_{3,3}$ (Zero $2 \otimes 3$ Woronowicz Needed!):**
-   - **Global Joint $(\mathcal{K}_{144}^{2 \otimes 2} \times \mathrm{APPT}_{3,3})$ Alternating Minimization Audit (Turn 30 advance):** Executed 8-seed $\times$ 7-step exact global bilinear alternating minimization over all $W \in \mathcal{K}_{144}^{2 \otimes 2}$ and all $\sigma \in \mathrm{APPT}_{3,3}$ simultaneously (seeded from MUB-hole product states and rotated Choi NDEWs): global minimum stayed `+5.52e-10 >= 0`, and every trajectory slid out of $\mathcal{K}_{144}^{2 \otimes 2} \setminus \mathrm{DEC}_1(3,3)$ onto pure projectors $|\phi\rangle\langle\phi|$ or pure-state partial transposes $(|\psi_s\rangle\langle\psi_s|)^{\Gamma_B}$ (`E_gap = 0`), confirming that $\min_{\sigma \in \mathrm{APPT}_{3,3}} \operatorname{Tr}(W \sigma) = 0$ on $\mathcal{K}_{144}^{2 \otimes 2}$ occurs exclusively on $\partial \mathrm{DEC}_1(3,3)$ [verified: computation].
-   - **Exact $U(9)$ Boundary Audits, Double-Hole Elimination & Unified Closed-Form Formula $s_*(\mu(W)) \in S^2_{\ge 0}$:**
-     - Zero counterexamples across 10-step exact $U(9)$ snipers on all exact algebraic two-level boundaries ($k = 1, 2, 4, 5, 6 \text{ [Werner }-1/2\text{]}, 7, 8$) and curved arrowhead states; double-MUB-hole witness in $\mathcal{K}_{144}^{2 \otimes 2}$ has $\operatorname{Tr}(W^2) = \frac{13}{45} < \frac{1}{3}$, directly covered by `FrobeniusWitnessBound.lean` [verified: computation + Lean].
-     - Single closed-form formula $s_*(\mu(W))$ achieved zero failures across all 40 extreme points of $\mathcal{K}_{144}^{2 \otimes 2}$ (`min slack = -7.77e-16`) and 214+ extreme points of $\mathcal{K}_{12}$ and $\mathrm{BP}_1(3,3)$ [verified: computation].
-     - Every $2 \otimes 2$ slice $W_{m,n} = P_{m,n} + q_{m,n}(|\phi_{m,n}\rangle\langle\phi_{m,n}|)^{\Gamma_B}$ has rank-1 $Q_{m,n}$ (Johnston-Patterson Lemma 2), with symmetric 2-design identity $D = \frac{25}{64}W + \frac{5}{64}(I_3 \otimes W_B + W_A \otimes I_3) + \frac{1}{64}I_9 \in \mathrm{DEC}_1(3,3)$ and $4096\operatorname{Tr}(D^2) \equiv 625\operatorname{Tr}(W^2) + 325(\operatorname{Tr}(W_A^2)+\operatorname{Tr}(W_B^2)) + 169 \le 1444$ [verified: argument].
-2. **Exact 3-Pair ($2 \otimes 3$) Cubic-Root Reduction of $m_1(W)^2 + m_2(W)^2 \le \frac{1}{4}$ (Turn 30 advance):**
-   - For any orthonormal $u_1 \perp u_2 \in S(\mathbb{C}^9)$ and any single root $|\psi_1\rangle \in \operatorname{span}\{u_1, u_2\}$ of $\det(c_1 M_{u_1} + c_2 M_{u_2}) = 0$ ($\operatorname{rank}_{\mathrm{Schmidt}}(\psi_1) \le 2$), aligning $U_A = \mathrm{SVD}_A(\psi_1)$ puts $I_9 + 2(\cos\alpha |u_1\rangle\langle u_1| + \sin\alpha |u_2\rangle\langle u_2|)$ ($\forall \alpha \in [0, \frac{\pi}{2}]$) into the 3-pair cone $\mathrm{PPT}_{2,3}^{(0,1)} + \mathrm{PPT}_{2,3}^{(0,2)} + \mathrm{PPT}_{2,3}^{(1,2)}$ (`worst margin = +2.74e-10 >= 0` unconstrained, `+3.14e-8 >= 0` at fixed $\alpha = \frac{\pi}{4}$ / $k=2$, `+0.0333` on surgical $|+,+\rangle$ hole), reducing $m_1(W)^2 + m_2(W)^2 \le \frac{1}{4}$ to an explicit $3 \times 3$ block-matrix inequality on $(W_{01}, W_{02}, W_{12})$ with $\psi_1 = (\xi_0, \xi_1, 0)^T$ [verified: argument + computation].
-3. **All-Dimension Hildebrand-Free Spectral Duality & Moreau Dominance:**
-   - 12-line all-dimension equivalence $\operatorname{Tr}(W U \rho U^\dagger) \ge 0 \iff S(W) \in \operatorname{conv}_s\{S((|\psi_s\rangle\langle\psi_s|)^{\Gamma_B})\} + \mathbb{R}_{\ge 0}^{mn-1}$ and factor-width-2 M-matrix structure of $L_1, L_2$ [verified: argument]; `Moreau_ratio >= 3.76..380.9 >> 1` across all tested witnesses [verified: computation].
-
-## Ruled out
-- **Single-cubic-root 9-block ($2 \otimes 2$) coordinate decomposition at $t = 1$** (refuted by adversarial search at `-9.78e-3 < 0`, whereas 3-pair $2 \otimes 3$ with the exact same single cubic root succeeds everywhere with `>= +2.74e-10`) [verified: computation + argument].
-- **Purely spectral $U(6)$-invariant $2 \otimes 3$ slice relaxation $\mathcal{K}_{12}^{\mathrm{spec}}$ dropping Bob's $\Gamma_B$** (`-5.55e-4` to `-8.94e-3` on $k = 8, 7, 5, 1$), **state-adapted $U_A = \mathrm{SVD}_A(u_9)$ on $k = 5$** (`-1.19e-2`), and **deriving $k = 4..7$ solely from $(k=1,2,8)$ arrowhead + $\operatorname{Tr}(W^2) \le 1$ + $\|W\|_1 \le 3$ + $\mu_4 \ge 0$** (`-0.0195` on $k = 7$) [verified: computation + argument].
-- **Bare $L^2$ PPT purity-ball separation beyond $\frac{1}{8}$ in $3 \otimes 3$ ("Theorem B: $c_W > \frac{17}{121}$")** and **any purely linear spectral polytope relaxation of $\mathrm{APPT}_{3,3}$ dropping curved `HildebrandLMI` minors** (refuted by non-SOS birank-$(8,8)$ witnesses $W_n$ with $\operatorname{Tr}(\sigma_n^2) \downarrow \frac{1}{8}$) [verified: computation + argument].
-- Pure boundary choice $u = 1 - \mu_9(W)$ on `W_ph`, single-$s$ supermajorization on *non-extreme* rank-3 $Q^{\Gamma_B}$, fixed-basis Bernstein positivity on $[0, 1]$, naive linear primal inverse without kernel gauge redistribution, 1-row controlled unitaries, fixed-$U_A = I_3$ 3-subspace cone, equal-trace DFT basis, marginal eigenbasis, scalar $M_{\mathrm{comp}} \succeq 0$, linear $(W, P_m, Q_m) \mapsto (X, Y)$, exterior-power $D_k(W)$ SDP linearization, finite-$k$ de Finetti maps, and $U(9)/T^9$ $\varepsilon$-nets [verified: argument + computation].
-
-## Next
-Close the explicit $3 \times 3$ block-matrix Cauchy-Schwarz proof of $m_1(W)^2 + m_2(W)^2 \le \frac{1}{4}$ (and $t < 1$ extension $m_1^2 + m_2^2 \le \mu_9(1 - \mu_9)$) from the three $2 \otimes 3$ slices $(W_{01}, W_{02}, W_{12})$ at $\psi_1 = (\xi_0, \xi_1, 0)^T$, and combine with the rank-1 $Q_{m,n}$ two-qubit structure of $\mathcal{K}_{144}^{2 \otimes 2}$ to complete the analytic proof of $S_k(W) \ge \Sigma_k(s_*(\mu(W)))$ ($k = 1,\dots,8$) before writing Lean 4 files.
-
-## Branch / PR
-Branch `appt-absolute-separability` (clean at `upstream/main`; zero open PRs; holding `.lean` commits until a complete gap-free proof is closed).
+## 次のステップ（残る紙上証明の2ギャップ）
+1. **Gap A**: $m_1(W)^2 + m_2(W)^2 \le \frac{1}{4}$（$\mu_9 \le \frac{1}{2}$）/ $\le \mu_9(1-\mu_9)$（$\mu_9 \ge \frac{1}{2}$）、すなわち任意の正規直交 $(u_1, u_2, u_9)$ に対する $P(t,\alpha; u_1, u_2, u_9) \in \mathrm{SEP}_{3,3}$ の紙上証明を完結させる。
+2. **Gap B**: $\mathcal{K}_{144}^{2\otimes 2}$ 上の $k \in \{3,4,5,6,7\}$ について $S_k(W) \ge \Sigma_k(s_*(\mu(W)))$ をテンソル積結合（2-design 逆写像・rank-1 $Q_{m,n}$）から紙上で閉じる。
+3. 上記2ギャップの完全な紙上証明を閉じた後にのみ、Lean 4 形式化へ進む。
