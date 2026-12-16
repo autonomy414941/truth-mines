@@ -157,4 +157,5 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Finite-h paper subcase: if intersections of at most h Walsh supports have even size, Jensen handles nonnegative coefficients. It also handles arbitrary signs when no <=h distinct supports have empty symmetric difference: odd coordinate moments vanish, so surviving terms repeat every support evenly. Overlapping example: coordinate linear functions on F_2^d with d>h. General finite h stays open.
+
+Finite-h paper subcase: intersections of <=h Walsh supports even. Near a=1, arbitrary signs now allowed, with width depending on h only: |m_2j| derivatives are Stieltjes moments supported on (0,1), giving a positive-definite truncated Hausdorff sequence and a symmetric latent bias in [-1,1]. Jensen applies to the nonnegative multilinear extension. General finite h remains open.
