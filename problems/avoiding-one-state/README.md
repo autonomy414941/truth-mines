@@ -27,4 +27,4 @@ Examine conditions for near equality in *both* directions of steering. A slow in
 
 ## Branch / PR
 
-[PR #576](https://github.com/tomato414941/truth-mines/pull/576), branch `avoiding-rank-growth`. The main Lean statements are `avoiding_word_half` and `avoiding_threshold_half`.
+[PR #576](https://github.com/tomato414941/truth-mines/pull/576), merged as `8945b53f`. The main Lean statements are `avoiding_word_half` and `avoiding_threshold_half`.
