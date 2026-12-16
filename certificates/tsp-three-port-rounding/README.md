@@ -128,6 +128,17 @@ admissible. The exact mixed-weight seed creates new edges of
 weights 1/5 and 4/5 at every expansion, not only at the root.
 
 
+[Four-cell refinement](orientation-four-cell-lift.md) handles
+general two-by-two residual bundles, including zero cells.
+The exact joint boundary-law criteria give universal lifting
+over two regions, with a matching obstruction for the abstract
+type bounds outside the regions. In particular both diagonal
+orientations having total mass at least 1/4 suffices. An
+all-positive asymmetric example gives an actual fixed-law
+obstruction outside this range. This does not obstruct freely
+choosing a different law on the expanded block.
+
+
 ## Comparison and review question
 
 - [Boyd–Carr](https://doi.org/10.1016/j.disopt.2011.05.002) includes a

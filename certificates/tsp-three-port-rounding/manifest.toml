@@ -248,6 +248,41 @@ argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_diagonal_dual_rays.py
 timeout_seconds = 20
 expect_stdout_contains = ["PASS 11 separating rays and every diagonal-lift resource coefficient"]
 
+[[claims.inputs]]
+path = "orientation-four-cell-certificates.json"
+sha256 = "0bdc3dc7a9f8a167d6646b23b6ba754d741b4d272cac16b1385fb118cc84b0e9"
+
+[[claims.inputs]]
+path = "sparse-four-cell-certificates.json"
+sha256 = "1bf8871663e827ffcabf0117264356452f683b05b75cdc9ade736817ae20c30b"
+
+[[claims.checks]]
+name = "four-cell-orientation-region"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_orientation_four_cell.py"]
+timeout_seconds = 240
+expect_stdout_contains = ["PASS all 216 joint boundary and four-cell bundle vertices"]
+
+[[claims.checks]]
+name = "four-cell-sparse-region"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_sparse_four_cell.py"]
+timeout_seconds = 240
+expect_stdout_contains = ["PASS all 85 joint boundary and four-cell bundle vertices"]
+
+[[claims.checks]]
+name = "reject-missing-four-cell-vertex"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_orientation_four_cell.py", "--test-missing"]
+timeout_seconds = 240
+
+[[claims.checks]]
+name = "asymmetric-actual-fixed-law-obstruction"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_asymmetric_bundle_obstruction.py"]
+timeout_seconds = 20
+expect_stdout_contains = ["PASS asymmetric positive bundle obstructs fixed exterior law"]
+
 [[claims]]
 id = "eleven-fourteen-edge-complete-regeneration"
 summary = "Regenerate all maximal-support eleven-slot extrema and check exact equality with the verified law fixture."
