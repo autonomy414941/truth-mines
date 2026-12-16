@@ -1,11 +1,11 @@
-# A 3.746 bound for quartic Boolean phases
+# A 3.744 bound for quartic Boolean phases
 
 **Draft, conditional on the cited component bounds until independently
 reviewed.** For a Boolean polynomial P of algebraic degree at most four
 over the binary field, let f=(-1)^P, I be total influence on the fair cube,
 and H be its Fourier entropy in bits. The proposed bound is
 
-    H(f) <= (1873/500) I(f) = 3.746 I(f).
+    H(f) <= (468/125) I(f) = 3.744 I(f).
 
 [Mergen's December 8 quartic attempt, Claims 1–3](https://www.gokhanmergen.com/agentic-information-theory/problems/log-sobolev-hypercube-sharp.html)
 reports 3.795, and the four-coordinate point sign gives a lower bound of
@@ -93,7 +93,7 @@ I(W_R;E) >= sum_i I(W_R;E_i) >= sum_i I(K_i;E_i), even if probes
 K_i overlap. This follows from independence of the selected linear
 forms, conditional subadditivity, and data processing.
 
-In the interpolation at lambda=237/1000, the total budget is now the
+In the interpolation at lambda=2399/10000, the total budget is now the
 sum of H(Z_R), the interpolated low-component terms A_U/B_U,
 the original H(Z_J|Z_L,Z_R), and the *extra*
 lambda [H(Z_T|Z_L,Z_R,C)-I(W_R;E)]. For nonexceptional charged high directions
@@ -172,7 +172,7 @@ derivative bound. Concavity in t therefore gives a charge at most
 per unit influence. This improves the two-bit partner charge by
 keeping the low witness in the conditioning.
 
-Fix eta=13/40. Order charged coordinates outside V before V.
+Fix eta=823/2500. Order charged coordinates outside V before V.
 Split V into three disjoint groups, in this priority order:
 
 * If a factor coordinate k lies outside V and has I_k<=eta, put j in
@@ -243,7 +243,7 @@ assignment, the interpolated singleton cost is bounded by
 
     (1-lambda) H(V|K) + lambda H(V|K,E).
 
-Write z=3409/50000, q*=(1/2+z,3/8-2z,z), and
+Write z=853/12500, q*=(1/2+z,3/8-2z,z), and
 r*=((3/8-z)/3,2(3/8-z)/3,z). Use Bernoulli references
 w_j/(w_j+q*_j) and w_j/(w_j+r*_j) respectively. Cross-entropy
 makes the bound affine in r and s, with constant
@@ -259,10 +259,10 @@ For any gamma>=0 the affine upper bound is
        + (1/2) max_j(c_j-j gamma) + (3/8) gamma.
 
 The checker supplies a rational gamma close to c_1-c_0 and
-bounds the expression divided by p strictly below 3.745645.
+bounds the expression divided by p strictly below 3.743709.
 For comparison, leaving these two estimates independent at the same
-lambda yields approximately 3.749869 for this singleton instead of
-3.745645. The checker certifies both values to emphasize that the
+lambda yields approximately 3.747951 for this singleton instead of
+3.743709. The checker certifies both values to emphasize that the
 same-table constraint, not a change in rounding, drives the saving.
 No realization or optimality of the reference probabilities is claimed.
 
@@ -297,7 +297,7 @@ row near 3.752641.
 
 A singleton with three independent medium columns can use any nonzero
 medium column as one member of a probe basis. If one such column has
-influence at most theta=31/125, the cited three-probe reference saves
+influence at most theta=99/400, the cited three-probe reference saves
 (1/4-theta) log2(125/108) bits relative to its c3 row. Assign every
 other such singleton to one of its adjacent medium coordinates j, all
 of which have influence above theta. Their joint Fourier marginal is
@@ -317,28 +317,46 @@ There are two cases.
 * If the B_i lie in a common affine hyperplane, the vector of
   singleton inclusion bits is zero outside that half of the cube.
   Conditional on the half, each marginal has probability 1/4.
-  For m>=16 this bounds their joint entropy by 1+(m/2)h(1/4),
-  which has the certified rate below 3.745113. For m<16 we put
+  For m>=17 this bounds their joint entropy by 1+(m/2)h(1/4),
+  which has the certified rate below 3.715701. For m<17 we put
   them into the residual group below.
-* Otherwise the normal span has dimension at most six. To see this,
-  greedily add flats increasing the span. The first contributes
-  two normals and density 1/4. A flat contributing two new normals
-  adds at least 1/8 fresh union density, by independence. A flat
-  contributing one new normal imposes one previously measurable
-  hyperplane condition. Some family flat has density at least 1/8
-  outside that hyperplane, since there is no common hyperplane.
-  Thus the old union leaves at least 1/8 uncovered inside the
-  hyperplane, and the new independent bit fills exactly half of
-  that uncovered part. This adds at least 1/16, so at most four
-  additional normals fit under density 1/2. In any hyperplane of
-  the resulting quotient the union has density at most 3/8 in the
-  full cube. At most three of the B_i can be distinct flats within
-  that hyperplane: two cannot be disjoint, and two nonparallel
-  hyperplanes of this half-cube already cover density 3/8; exactly
-  three hyperplanes of the half-cube fit inside their union
-  (as seen in the two-bit quotient). Every codimension-two flat
-  has three containing hyperplanes with normals in the span.
-  Counting incidences gives at most 126 distinct B_i.
+* Otherwise the normal span has dimension at most four. Choose a
+  first flat, then choose a second that enlarges the normal span
+  if there is one. At any step a rank-two addition is independent
+  of previous normal bits. A rank-one addition lies in a shared
+  hyperplane H given by the old normal, and occupies half of
+  every old-normal fiber contained in H. The full union meets
+  any hyperplane in density at most 3/8, since some family flat
+  has density at least 1/8 outside it.
+  - If the second flat adds two normals, their union has density
+    7/16 and meets any hyperplane in density at most 5/16. In
+    fact disjoint normal spans prevent a hyperplane containing
+    both flats; if it contains one, its intersection with the
+    other contributes 1/8 minus their intersection 1/16, and if
+    it contains neither it meets each in at most 1/8. Any further
+    rank-one addition therefore adds at least 3/32, exceeding
+    the total density cap 1/2; the independent rank-two addition
+    also exceeds it.
+  - If the second flat adds one normal and conflicts with the
+    first on the common normal, their union already has density
+    1/2. Any additional rank-one flat adds positive density,
+    since its shared hyperplane has at least 1/8 uncovered
+    density, and a rank-two addition also adds positive density.
+  - Otherwise the first two flats have union of density 3/8 in
+    the common hyperplane. An additional rank-one flat using that
+    hyperplane would force its coverage above 3/8, impossible.
+    In a different shared hyperplane the previous union covers at
+    most 1/4, so the addition costs at least 1/8 and reaches the
+    full cap (normal dimension four). A rank-two addition again
+    exceeds the cap.
+
+  Work in the quotient by the resulting normal span, padding the
+  quotient to four bits if necessary by taking a product with free
+  coordinates. The union has at most eight of the sixteen points and
+  is not contained in a hyperplane. The included finite verifier
+  enumerates the 140 affine two-flats and the 30 affine hyperplanes,
+  then checks all 33,896 eligible point sets; each contains at most
+  seven affine two-flats. This bounds the number of distinct B_i.
 
   For a common B_i bucket, the A_i vector is zero off that
   density-1/4 flat and is uniform on an affine image inside it.
@@ -347,13 +365,13 @@ There are two cases.
   m by the chain rule and exchangeability. If the image excludes
   zero, its rank is at most m-1, giving h(1/4)+(m-1)/4. In either
   case for m>=4 the rate is no larger than the four-bit point
-  ratio. The buckets of size at most three leave at most 378
+  ratio. The buckets of size at most three leave at most 21
   residual singletons at the host.
 
 For the residual group, use the old c3 rate and charge the host once
 at h(theta)/theta per unit. The residual influence divided by the
-host influence is at most 378 p/theta; the resulting weighted rate
-is below 3.745142. Groups are disjoint by assignment, and ordinary
+host influence is at most 21 p/theta; the resulting weighted rate
+is below 3.705829. Groups are disjoint by assignment, and ordinary
 host charges are used only from H(Z_R), never from the high budget.
 The unconditional group entropies are valid for both conditional
 low budgets. A rank-three singleton has no activation row and hence
@@ -408,12 +426,12 @@ its cardinality. Thus the same nine entries are in the convex hull
 of 128 local tables. The certificate uses cross-entropy references
 and an affine majorant on every such point, with the constraints
 sum k*q_k<=3/8 and sum b_k=13/64. It bounds the whole pair cost
-divided by p+17/64 by 3.728051. This is a finite convex certificate,
+divided by p+17/64 by 3.740814. This is a finite convex certificate,
 not a claim that its optimizer is globally realizable.
 
 For any other component, the potential excess of an assigned
 exceptional pivot over its target influence share is at most the
-positive part of (1+lambda)b(17/64) - (3.746)(17/64).
+positive part of (1+lambda)b(17/64) - (3.744)(17/64).
 The certificate budgets that excess up to 3-t times per component.
 For a rank-one three-vertex component with t<3, within each active
 high syndrome the low component activates over the remaining inputs
@@ -440,7 +458,7 @@ The certificate copies the scalar costs of the remaining original
 component rows, including the other interacting pairs. For larger components the marginal costs dominate
 both the direct and slice bounds by partial Parseval and conditioning.
 The charge per unit of influence is at most the maximum over all rows,
-which is strictly below 1873/500. The largest row is the unpaired rank-two singleton. The normalized
+which is strictly below 468/125. The largest row is the near-high internal partner charge. The normalized
 bound also includes constant signs, for which H=I=0.
 
 Run the standard-library-only exact scalar certificate with

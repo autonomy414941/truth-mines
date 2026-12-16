@@ -55,9 +55,9 @@ def cross(p, q):
 
 
 p = F(1, 8)
-lam = F(237,1000)
+lam = F(2399,10000)
 one = 1-lam
-target = F(1873,500)
+target = F(468,125)
 a_hi = h(p)
 a_lo = p*down(1/p)+(1-p)*down(1/(1-p))
 b = entropy(F(13,16), *[F(1,16)]*3)
@@ -76,7 +76,7 @@ pts = {
     "singleton t0": one*a_hi/p,
     "singleton t1": (one*c1 + lam*F(1,4))/p,
     "singleton t3 with a lower-influence probe":
-        (c3-(F(1,4)-F(31,125))*down(F(125,108)))/p,
+        (c3-(F(1,4)-F(99,400))*down(F(125,108)))/p,
     "isolated pair": (one*b+lam*F(1,2))/(2*p),
     "pair t<=2 with medium neighbor": (
         one*(b-a_lo+c1)+lam*entropy(F(5,8), *[F(1,8)]*3)/2)/(2*p),
@@ -89,11 +89,29 @@ active1 = (F(3,4),)+(F(0),)*3+(F(1,16),)*4
 activehalf = tuple((a+b)/2 for a,b in zip(active0,active1))
 pts["rank one three vertices"] = max(entropy(*a) for a in (active0,active1,activehalf))/(3*p)
 
-host_min = F(31,125)
+def verify_affine_flat_incidence():
+    # F2^4: all affine codimension-two flats and affine hyperplanes.
+    planes = {(1<<x)|(1<<(x^a))|(1<<(x^b))|(1<<(x^a^b))
+              for x in range(16) for a in range(1,16) for b in range(a+1,16)}
+    hyperplanes = {sum(1<<x for x in range(16) if (x&a).bit_count()%2 == p0)
+                   for a in range(1,16) for p0 in (0,1)}
+    require(len(planes) == 140 and len(hyperplanes) == 30, 'flat enumeration mismatch')
+    count = maximum = 0
+    for u in range(1<<16):
+        if u.bit_count()>8 or any(u & a == u for a in hyperplanes):
+            continue
+        count += 1
+        maximum = max(maximum, sum((u & a)==a for a in planes))
+    require(count == 33896 and maximum == 7, 'unexpected incidence bound')
+    print(f'Affine incidence: {count} candidate unions, maximum {maximum} flats.')
+
+
+verify_affine_flat_incidence()
+host_min = F(99,400)
 host_rate = h(host_min)/host_min
-ratio = 378*p/host_min
+ratio = 21*p/host_min
 pts["three-medium residual plus its host"] = (ratio*c3/p + host_rate)/(1+ratio)
-pts["three-medium common hyperplane"] = (F(1,16) + h(F(1,4))/2)/p
+pts["three-medium common hyperplane"] = (F(1,17) + h(F(1,4))/2)/p
 # Common codimension-two flat, at least four singleton labels.
 pts["three-medium repeated flat"] = max(
     entropy(F(49,64), *[F(1,64)]*15)/(4*p),
@@ -110,7 +128,7 @@ B0 = high_reference(F(1,4))
 tau = F(9,32)
 exceptional = F(17,64)
 B_exceptional = high_reference(exceptional)
-eta = F(13,40)
+eta = F(823,2500)
 def partner(v):
     b, c = v-p/2, 1-v-p/2
     a = F(1,4)-p/2
@@ -147,7 +165,7 @@ pts["rank one three vertices with exceptional pivots"] = (
 
 # Joint singleton cross-entropy certificate. Alpha and beta are nonnegative
 # free dual levels bounded separately; gamma handles the first-moment budget.
-q2 = F(3409,50000)
+q2 = F(853,12500)
 q = (F(1,2)+q2, F(3,8)-2*q2, q2)
 r = ((F(3,8)-q2)/3, 2*(F(3,8)-q2)/3, q2)
 w = (F(1,32), F(1,16), F(1,32))
@@ -192,7 +210,7 @@ pts["singleton t2 matched exceptional pivot"] = (
 for label, value in pts.items():
     require(value < target, f'{label} exceeds target: {float(value)}')
     print(f"{label}: {float(value):.9f}")
-print("All rational interval upper endpoints are below 3.746.")
+print("All rational interval upper endpoints are below 3.744.")
 
 c2_u, c2_v = F(379,400), F(337,400)
 terms = (1,2,1)
