@@ -8,7 +8,9 @@ Resolve [Adiprasito, Kazhdan and Ziegler Conjecture 1.16](https://arxiv.org/pdf/
 
 ## Central gap
 
-The theorem uses an extension comparison for G-stable rank which assumes a perfect field. Use the tensor product of independent quadratic field multiplications, with the ground field in characteristic two. Over the algebraic closure, change each factor to a square-zero variable. The three-leg weight filtration predicts exponentially smaller slice rank there. Certify the unbounded ratio and the field extension in Lean.
+Lean disproves the arbitrary-field bound over one fixed field, the binary rational function field in countably many variables. Each position is a quadratic multiplication with its own parameter. In 3m positions every nonzero first contraction has full rank, since after permutation it squares to a scalar proved nonzero via clearing denominators and applying Euler derivations. The ground-field slice rank is at least 8^m. Over the algebraic closure each position becomes a square-zero multiplication, and a common three-leg weight filtration gives cost at most 3(27/4)^m.
+
+Chen–Ye's proof invokes (22), citing [Derksen](https://arxiv.org/pdf/2002.08435#page=2) who explicitly assumes a perfect field. The failure concerns the arbitrary-field statement. No perfect-field bound is challenged.
 
 ## Ruled out
 
@@ -16,8 +18,8 @@ The theorem uses an extension comparison for G-stable rank which assumes a perfe
 
 ## Next
 
-Prove anisotropy of the diagonal square sum over a rational function field, then certify the slice-rank lower bound and filtration after scalar extension.
+Investigate the exact field boundary in characteristic two. A finite list generating the ground field over its squares should bound the number of simple extensions required to accommodate any finite set of algebraic coefficients. For a single simple extension, use the low powers of the generator and project to leading coefficients.
 
 ## Branch / PR
 
-None yet.
+[PR #639](https://github.com/tomato414941/truth-mines/pull/639) on inseparable-slice-rank. Nine scoped targets, compiled audit and submission gate passed. The main theorem is unbounded_loss.
