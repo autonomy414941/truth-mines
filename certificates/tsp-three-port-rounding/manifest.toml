@@ -181,3 +181,31 @@ name = "reject-missing-twelve-edge-orbit"
 kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_eleven_excess_one.py", "--test-missing"]
 timeout_seconds = 180
+
+[[claims.inputs]]
+path = "eleven-excess-two-laws.json.gz"
+sha256 = "3416e07ba1e001741ac501f66157304748adf0cbc63c225aa39d0ab4c8d6826d"
+
+[[claims.checks]]
+name = "eleven-real-support-thirteen"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_eleven_excess_two_release.py"]
+timeout_seconds = 240
+expect_stdout_contains = ["PASS replay 8727 / 8727"]
+
+[[claims.checks]]
+name = "reject-missing-thirteen-edge-orbit"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_eleven_excess_two_release.py", "--test-missing"]
+timeout_seconds = 240
+
+[[claims.inputs]]
+path = "fourteen-port-triangle-example.json"
+sha256 = "0db7f2a382b281bc8d04d0cae8e4efcee253ccb8e83c8e4b3aaecc95fb372a3b"
+
+[[claims.checks]]
+name = "fourteen-edge-positive-port-triangle"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_fourteen_port_triangle_example.py"]
+timeout_seconds = 20
+expect_stdout_contains = ["PASS fourteen-edge positive port triangle with saturated rounding"]

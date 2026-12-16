@@ -142,3 +142,7 @@ does not cover every unit-free eleven-slot support.
 
 [The twelve-edge enumeration](eleven-excess-one-enumeration.md) also
 settles the entire real residual support-size-at-most-twelve region.
+
+[The thirteen-edge enumeration](eleven-excess-two-enumeration.md)
+also completes support size thirteen. The original sample set includes
+some of these points and should not be added to that exhaustive count.

@@ -108,11 +108,17 @@ most n+m-1 positive residual edges at an extreme with m >= 1 prescribed
 pairs. This limits unit-free eleven-slot supports to fourteen edges
 and removes any need to search larger supports.
 
-[The complete twelve-edge enumeration](eleven-excess-one-enumeration.md)
-covers 2,803 additional unit-free extreme orbits and completes the
-real support-at-most-twelve eleven-slot region. The remaining open
-slice is non-half-integral, unit-free extrema on thirteen or fourteen
-edges, apart from the independently sampled orbits.
+[The twelve-edge enumeration](eleven-excess-one-enumeration.md)
+covers 2,803 unit-free extreme orbits. [The thirteen-edge
+enumeration](eleven-excess-two-enumeration.md) verifies all 8,727
+unit-free extreme orbits with thirteen positive residual edges. Together
+with the preceding results this covers every real eleven-slot region
+with at most thirteen positive residual edges. The remaining unsolved
+slice consists only of unit-free non-half-integral extrema on fourteen
+edges, apart from individually verified samples. An [explicit maximal
+support example](fourteen-port-triangle-example.md) has all three
+port-triangle edges positive and exactly saturates the rounding budget.
+
 
 ## Comparison and review question
 
