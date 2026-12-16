@@ -49,7 +49,9 @@ theorem one_word (hk : Complex K) {w z : Word K} {u : Finset (Ground K)}
 
 variable {P : Set (Finset (Ground K) × Finset (Ground K))}
 
-theorem trapped (hk : Complex K) (hp : Partitions (ideal (ambient K) (generators K)) P) :
+/-- The counting argument only uses disjointness of the intervals.
+It applies even if the partition covers just part of each filter. -/
+theorem trapped_on (hk : Complex K) {D : Set (Finset (Ground K))} (hp : Partitions D P) :
     ∃ w : Word K, ∀ p ∈ P, p.1 ∈ ambient K → piece w ⊆ p.1 → p.2 ∈ ambient K := by
   by_contra! h
   choose q hq hmem hsub hout using h
@@ -65,17 +67,27 @@ theorem trapped (hk : Complex K) (hp : Partitions (ideal (ambient K) (generators
     ⟨hq w, hw.2.2, Subset.rfl⟩ ⟨hq z, htop.symm ▸ hz.2.2, htop.subset⟩
   exact one_word hk (hmem w) (hsub w) (hq'.symm ▸ hsub z)
 
-theorem below_piece (hk : Complex K) (hp : Partitions (ideal (ambient K) (generators K)) P)
+theorem trapped (hk : Complex K) (hp : Partitions (ideal (ambient K) (generators K)) P) :
+    ∃ w : Word K, ∀ p ∈ P, p.1 ∈ ambient K → piece w ⊆ p.1 → p.2 ∈ ambient K :=
+  trapped_on hk hp
+
+theorem below_piece_of_mem (hk : Complex K)
     {w : Word K} {s : Finset V} (hs : s ∈ K)
-    {p : Finset (Ground K) × Finset (Ground K)} (h : p ∈ P)
-    (hl : p.1 ⊆ liftSet (label w) s) : p.1 ∈ ambient K ∧ piece w ⊆ p.1 := by
+    {t : Finset (Ground K)} (h : t ∈ ideal (ambient K) (generators K))
+    (hl : t ⊆ liftSet (label w) s) : t ∈ ambient K ∧ piece w ⊆ t := by
   have hm : liftSet (label w) s ∈ ambient K := by
     change full Prod.fst _ ∈ K
     rwa [full_lift]
   have hb := (ambient_complex hk).2 _ hm _ hl
-  obtain ⟨g, hg, hg'⟩ := Or.resolve_left (hp.1 _ h).1 (not_not.mpr hb)
+  obtain ⟨g, hg, hg'⟩ := Or.resolve_left h (not_not.mpr hb)
   obtain ⟨z, _, rfl⟩ := mem_image.mp hg
   have he : w = z := one_word hk hm (cut_subset (label w) s) (hg'.trans hl)
   exact ⟨hb, he.symm ▸ hg'⟩
+
+theorem below_piece (hk : Complex K) (hp : Partitions (ideal (ambient K) (generators K)) P)
+    {w : Word K} {s : Finset V} (hs : s ∈ K)
+    {p : Finset (Ground K) × Finset (Ground K)} (h : p ∈ P)
+    (hl : p.1 ⊆ liftSet (label w) s) : p.1 ∈ ambient K ∧ piece w ⊆ p.1 :=
+  below_piece_of_mem hk hs (hp.1 _ h).1 hl
 
 end TruthMines.StanleyIdeal
