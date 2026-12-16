@@ -104,3 +104,10 @@ kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_large_half.py", "{build_dir}/fifteen_half", "15"]
 timeout_seconds = 300
 expect_stdout_contains = ["PASS 118876 half-integral witnesses for 15 slots"]
+
+[[claims.checks]]
+name = "port-insertion-and-small-noncrossing-checks"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_port_insertion.py"]
+timeout_seconds = 60
+expect_stdout_contains = ["PASS port insertion and noncrossing placement checks"]

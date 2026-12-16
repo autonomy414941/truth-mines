@@ -19,6 +19,12 @@ subtour point of this form, shortcutting gives the four-thirds gap bound.
 This neither bounds all half-integral points nor decides the general
 four-thirds conjecture.
 
+**Unbounded closure.** [Port insertion](port-insertion.md) enlarges any
+certified block indefinitely at a port carrying two half-edges and
+covers the entire feasible family whose residual half-edges form one
+cycle with noninterleaving prescribed unit chords. This is an
+analytical closure, not a larger finite enumeration.
+
 ## Reduction to local certificates
 
 For a block, let an even port designation be chosen uniformly among
