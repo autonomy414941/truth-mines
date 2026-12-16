@@ -70,6 +70,6 @@ Author audit of the late moving-cusp charts checked the normalized projection de
 
 ## Boundary regimes for the six-body problem
 
-Draft 526 excludes bad limits with at least three positive coordinates on unaudited 3+3, 4+2 and 5+1 inputs. It now also treats (A,B,t,s,s,s) for small t and s/t near fixed binary Lagrange stiffness ratio not 4. Equal anisotropic triple completeness follows from inverse-cube Laplacian and distance Gram commutation; the ratio 12/5 is complex isolated despite a one-dimensional kernel. This terminal triple lies in Tomar's exceptional locus. Author argument and static gate only. Next audit the finite normalized force charts, including scalar ratio 4 via the existing scalar machinery, and attempt nearby terminal weights or comparable four-light strata. The one-positive boundary and interior remain.
+Draft 526 treats a uniform two-primary wedge: for fixed binary stiffness ratio not 4, t and the terminal total mass/t can be uniformly small with arbitrary ratios among the three terminal masses. This strengthens fixed-t separate thresholds and includes the Tomar-exceptional equal terminal triple. Author proof and static gate only; audit the normalized ancestor elimination and short-pair angular envelope. Next transfer the scalar triple charts at the binary ratio 4, then treat genuinely comparable four-light shapes. Earlier 3+3, 4+2 and 5+1 candidates exclude bad limits with at least three positive coordinates, pending independent audit. The one-positive boundary and interior remain.
 
 Status: open
