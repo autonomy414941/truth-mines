@@ -80,7 +80,14 @@ addresses the two actual pitchfork/fold heavy triples, not just intervals
 that avoid them. The new integer replay certifies a unique singular
 restricted equilibrium at each. Local exclusion is partial: a dominant
 soft-gap triple or a pair of negligible total mass can still require
-a different argument; no full finiteness claim at either ratio.
+a different argument; this first note is intentionally partial.
+
+The [pitchfork-ratio completion candidate](pitchfork-primary-finiteness-addendum.md)
+addresses both remaining local regimes at the exact pitchfork value and
+gives the candidate for the full positive trailing orthant there. Replay
+`verify-pitchfork-singleton-response.py` and
+`verify-pitchfork-tiny-pair.py` for the integer interval and symbolic
+checks. The fold value has not been completed.
 
 ## Requested initial review
 
