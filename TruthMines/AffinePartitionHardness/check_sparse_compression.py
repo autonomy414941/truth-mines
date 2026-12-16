@@ -62,6 +62,11 @@ def test(n,edges):
     for quartet in combinations(points,4):
         if (reduce(xor,quartet)==0)!=(reduce(xor,[img[p] for p in quartet])==0):
             raise RuntimeError("spurious or lost plane")
+    pair_sums = {img[a] ^ img[b] for a, b in combinations(points, 2)}
+    if len(pair_sums) != comb(len(points), 2) - 3*n:
+        raise RuntimeError("compressed distinct pair-sum count disagrees with the incidence formula")
+    if (1<<t) < len(pair_sums)+1:
+        raise RuntimeError("table universe smaller than zero plus all distinct pair sums")
     if (1<<t)>2*(3*(comb(len(points)-1,1)+comb(len(points)-1,3))+1):
         raise RuntimeError("table length exceeds the cubic guarantee")
     return 1

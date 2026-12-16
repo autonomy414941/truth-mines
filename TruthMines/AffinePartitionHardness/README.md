@@ -110,3 +110,27 @@ same construction, not the asymptotic execution of the Lean list/closure
 implementation. The Lean theorem checks the output-size and preservation
 properties; the source hardness theorem and this machine-model accounting
 remain external to Lean.
+
+### Quadratic lower bound for any plane-preserving compression
+
+For M distinct binary points, group the unordered pairs by their nonzero XOR.
+Different pairs in a single group have no common point. Every collision of
+two pairs gives one affine plane, and every plane gives exactly three
+collisions, one for each splitting into two pairs. In the graph construction,
+two distinct planes intersect in at most one point. A pair-sum group therefore
+has size at most two: three pairs in a group would yield two distinct planes
+containing the same pair of points. Consequently, if P is the number of
+planes, exactly 3P groups have size two, and there are binom(M,2)-3P distinct
+pair sums.
+
+This count applies unchanged to any injective encoding preserving the
+four-point plane relation in both directions, whether or not the encoding
+is linear. The containing binary cube must therefore have at least
+1+binom(M,2)-3P points (including zero), giving that lower bound on the length
+of its complete indicator table. Here P is the number of source vertices and
+P <= 2M/5, since M = 4P minus the subcubic graph's edge count. The lower bound
+is quadratic in M; the construction gives a cubic upper bound. These bounds
+describe compressions that preserve the whole plane relation, not arbitrary
+reductions preserving only the optimum. The sparse finite checker verifies
+the exact pair-sum count on all 962 examples. This counting argument is
+written and is not part of the Lean theorem.
