@@ -1,7 +1,7 @@
 # Three-port subtour rounding over cubic quotient graphs
 
 **Scope.** Let Q be a finite simple connected bridgeless cubic graph.
-Replace a vertex by a block with three distinct ports and four, six or eight
+Replace a vertex by a block with three distinct ports and four, six, eight, ten or twelve
 internal slots, paired by prescribed unit edges. Each block has a
 nonnegative residual vector y of degree one on every slot and zero on
 the prescribed edges. Its internal LP vector x is y plus the prescribed
@@ -12,7 +12,7 @@ internal edges and outer links may be independently subdivided into
 unit paths. Different block sizes may be mixed.
 
 **Result.** For every choice of real local weights satisfying the displayed
-conditions (half-integral weights for the eleven-slot blocks), there is a distribution of connected spanning Eulerian
+conditions (half-integral weights for the eleven-, thirteen- and fifteen-slot blocks), there is a distribution of connected spanning Eulerian
 multigraphs with mean edge loads at most four thirds of the displayed
 subtour point, coordinate by coordinate. For a metric with an optimal
 subtour point of this form, shortcutting gives the four-thirds gap bound.
@@ -73,7 +73,8 @@ integer laws, including the [eighth-integral example](three-port-nine-eighth.md)
 [Eleven-slot half-integral rounding](eleven-half-proof.md) treats all
 585 eligible unit-free orbits, with residual-unit contraction covering
 the others. It also gives the exact matroid-union test for coupling
-three fixed odd-edge states. The mathematical reductions are written
+three fixed odd-edge states. [Thirteen- and fifteen-slot rounding](larger-half-proof.md)
+adds all half-integral blocks at those sizes. The mathematical reductions are written
 out, not Lean-formalized.
 
 ## Comparison and review question

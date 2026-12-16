@@ -4,7 +4,7 @@ description = "Exact local Eulerian rounding certificates for three-port subtour
 
 [[claims]]
 id = "three-port-local-rounding"
-summary = "Verify all real seven-slot and nine-slot laws and all half-integral eleven-slot laws."
+summary = "Verify all real seven-slot and nine-slot laws and all half-integral eleven-, thirteen- and fifteen-slot laws."
 tier = "standard"
 
 [[claims.checks]]
@@ -80,3 +80,27 @@ name = "reject-empty-nine-slot-law"
 kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_nine_full.py", "{build_dir}/nine_poly_full", "--test-empty"]
 timeout_seconds = 30
+
+[[claims.build]]
+name = "compile-thirteen-half"
+argv = ["g++", "-std=c++20", "-O3", "-DSLOT_COUNT=13", "{family_dir}/half_slot_geometry.cpp", "-o", "{build_dir}/thirteen_half"]
+timeout_seconds = 60
+
+[[claims.build]]
+name = "compile-fifteen-half"
+argv = ["g++", "-std=c++20", "-O3", "-DSLOT_COUNT=15", "{family_dir}/half_slot_geometry.cpp", "-o", "{build_dir}/fifteen_half"]
+timeout_seconds = 60
+
+[[claims.checks]]
+name = "half-integral-thirteen-slots"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_large_half.py", "{build_dir}/thirteen_half", "13"]
+timeout_seconds = 180
+expect_stdout_contains = ["PASS 7565 half-integral witnesses for 13 slots"]
+
+[[claims.checks]]
+name = "half-integral-fifteen-slots"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_large_half.py", "{build_dir}/fifteen_half", "15"]
+timeout_seconds = 300
+expect_stdout_contains = ["PASS 118876 half-integral witnesses for 15 slots"]
