@@ -184,3 +184,19 @@ strictly between 1/2 and η. Induct on the number of coordinates with
 a variable weight per new distance-2 failure and differentiate in this
 weight to count all placements. This targets the spectrum distance.
 It would not settle left continuity of Shannon capacity.
+
+
+## Second turn strategy
+
+**Argument to check in Lean.** Keep both stages of the proposed
+spectrum separation. For the pair count use the pooled density
+w = (density(A) + density(B))/2 and potential (p/w^r)^K for r
+slightly larger than one. Splitting at a median of the pooled offsets
+leaves two strictly smaller subproblems with at most half the mass
+each, while cross pairs give a rectangle of failures. The same
+one-letter entropy loss on revealing a random endpoint should prove
+both the small-set estimate p ≤ w^(1+δ) and the existence of many
+coordinates with a balanced conditional law. The entropy cost over
+these coordinates is bounded by the entropy of the hidden letters
+given the revealed endpoints, by testing with a product of the
+one-coordinate marginals.
