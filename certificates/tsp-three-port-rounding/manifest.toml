@@ -575,3 +575,26 @@ name = "binary-three-rail-negative"
 kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_binary_three_rail.py", "--negative"]
 timeout_seconds = 30
+
+[[claims]]
+id = "two-overlap-three-rail-rings"
+summary = "Check the bounded-overlap vertex reduction for two shared-edge seams."
+tier = "standard"
+
+[[claims.build]]
+name = "compile-two-overlap"
+argv = ["g++", "-std=c++20", "-O2", "{family_dir}/verify_two_overlap_rings.cpp", "-o", "{build_dir}/two_overlap"]
+timeout_seconds = 30
+
+[[claims.checks]]
+name = "all-two-overlap-configurations"
+kind = "positive"
+argv = ["{build_dir}/two_overlap"]
+timeout_seconds = 30
+expect_stdout_contains = ["PASS 594 configurations, 5976 vertices, no all-nonpure vertex"]
+
+[[claims.checks]]
+name = "reject-missing-two-overlap-cuts"
+kind = "negative"
+argv = ["{build_dir}/two_overlap", "--negative"]
+timeout_seconds = 30
