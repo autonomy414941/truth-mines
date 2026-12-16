@@ -1,6 +1,6 @@
 # Asymmetric nonadaptive zero-error region of the binary multiplying channel
 
-Status: open
+Status: parked
 
 ## Target
 
@@ -8,7 +8,7 @@ Determine the nonadaptive zero-error region for Blackwell's binary multiplying c
 
 ## Central gap
 
-The product bound |𝒜| |ℬ| ≤ 2.25ⁿ settles the symmetric rate. The known inner bound uses weight p and q families cut by qn and pn independent parity checks, respectively, and time sharing. This leaves an asymmetric tradeoff open. The linear order as one rate tends to one is now settled, with the coefficient still between the inner bound and 101/42.
+The product bound |𝒜| |ℬ| ≤ 2.25ⁿ settles the symmetric rate. The known inner bound uses weight p and q families cut by qn and pn independent parity checks, respectively, and time sharing. This leaves an asymmetric tradeoff open. The linear order as one rate tends to one is now settled, with the coefficient still between the inner bound and 101/42. At maximum sum the rate pair is unique and the loss under small required imbalance is quadratic up to constants.
 
 ## Ruled out
 
@@ -16,9 +16,11 @@ The product bound |𝒜| |ℬ| ≤ 2.25ⁿ settles the symmetric rate. The known
 
 - Lean: a logarithmically divergent ratio of the first rate to the deficit of the second is impossible without feedback. The linear estimate holds even before taking the closure.
 
+- Lean: a segment of unequal rates with maximal sum is impossible. The optimal loss for small prescribed imbalance d in nats is between d²/8 and 3d²/4, with the upper estimate on loss attained at every sufficiently large length.
+
 ## Next
 
-The nonadaptive corner is linear up to constants. The sharp coefficient and the full region remain open. Consider a joint induction that uses the second decoding condition throughout. The one-sided generating polynomial upper bound also appears to have a matching asymptotic construction using random linear codes and their information sets.
+The sharp endpoint coefficient, exact curvature at maximum sum and full region remain open. Consider a joint induction that uses the second decoding condition throughout. The one-sided generating polynomial upper bound also appears to have a matching asymptotic construction using random linear codes and their information sets.
 
 ## Branch / PR
 
@@ -44,6 +46,10 @@ For a coordinate with w<1, write the product as (wA+xB)(wC+yD). By induction BD�
 
 ## Asymmetry near the maximum product
 
-Now study the support function H(s) of the nonadaptive zero-error region with weights 1+s,1−s, in nats. The product theorem fixes H(0)=ln(9/4), but leaves open whether distinct asymmetric rates could attain it. The aim is H(s)−H(0) of order s² by a stability argument for the noisy-union inequality, with a matching order from unequal parity-check layers. The coordinate remainders for absence probability x are expected to control x(1−2x)². This should exclude a linear segment at maximal sum and determine the local order of the loss for a prescribed imbalance.
+[PR #611](https://github.com/tomato414941/truth-mines/pull/611) on cancellative-rate-stability is Ready. All 13 affected modules passed local build and compiled audit, static gate passed. In Lean, TruthMines.Cancellative.Stability.quadratic_imbalance treats both directions. The precise constants here are for 0<d≤1/25 in natural units.
+
+Use the noisy union at odds 2. At a coordinate absent from the random mask let a,b be the conditional probabilities that the coordinate is absent from the respective sets. Define φ(t)=(1+t)ln(1+t)−t ln t and g(t)=φ(2t)−h(t)−2t ln 2. In addition to a common mask term, the first direction contributes U(a,b)=b h(a)−a φ(2b)+2ab ln 2. Then U(a,b)+U(b,a)=−b g(a)−a g(b). Differentiating g(t)/t gives g(t)≥3t(1−2t)²/8. Another estimate gives U(a,b)≤b g(a)+2ab ln 2 (|1−2a|+|1−2b|).
+
+For 0≤s≤1/25, completing squares and taking the quadratic upper tangent to mask entropy at 1/3 now gives (1+s)x+(1−s)y≤ln(9/4)+2s² for the two rates x,y. For x−y≥d take s=d/4. The other direction uses the unequal parity-check construction with p=1/3+3d/8 and q=1/3−3d/8. The first rate alone beats ln(3/2)+d/2, so the sharp product bound forces imbalance at least d.
 
 Computation: a search over affine inner codes of at most five bits, followed by random parity checks charged for the shortfall in projection rank, gave no gain at the sampled weights over time division and the Tolhuizen curve. Numerical support maximization via one-step weighted projections matches the unoptimized-in-time noisy-union approach at the tested weights, with a gap of order s² above Tolhuizen.
