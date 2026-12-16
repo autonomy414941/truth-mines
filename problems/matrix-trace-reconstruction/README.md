@@ -1,6 +1,6 @@
 # Worst-case matrix trace reconstruction
 
-Status: open
+Status: solved
 
 ## Question
 
@@ -8,7 +8,7 @@ Reconstruct an arbitrary n by n binary matrix from independent traces formed by 
 
 ## Plan
 
-Argument to test. Find a bounded scalar column statistic distinguishing the first unequal row. Apply a latest-anchor induction along the row direction using the scalar as a symbol. Track the polynomial degree and coefficient cost through the row inverse. Each monomial then needs the expectation of a product of column statistics over the same surviving columns. Try a joint triangular inverse with the angular parameter and damping reduced by a polylogarithmic factor. Independent column masks on different rows would change the channel and cannot be assumed.
+Argument, now checked in Lean with triangular coefficients instead of a monomial expansion. Find a bounded scalar column statistic distinguishing the first unequal row. Apply a latest-anchor induction along the row direction using the scalar as a symbol. Track the polynomial degree and coefficient cost through the row inverse. Each monomial then needs the expectation of a product of column statistics over the same surviving columns. Try a joint triangular inverse with the angular parameter and damping reduced by a polylogarithmic factor. Independent column masks on different rows would change the channel and cannot be assumed.
 
 ## Progress
 
@@ -18,4 +18,10 @@ Lean, checked locally. The scalar triangular states, deletion and inverse now wo
 
 Lean, checked locally. A row state can carry column states as its constant coefficients, all evaluated on a common list of indices. Under products, both the row and column ranks add. Applying a normalized column inverse at a fixed width recovers a scalar row state. The resulting two-axis inverse costs at most the product of the two rank bounds. This avoids explicit polynomial expansion.
 
-Next, prove this class is preserved in the latest-anchor induction and budget for a small initial scalar gap. Use the reduced aperture from the circular reconstruction proof on the inner dimension.
+Lean. A scaled column statistic on the first unequal row gives a bounded symbol. The generalized latest-anchor induction accepts it with a separate loss factor paying for its small gap. At row rank r we can charge Rr column rank, where R is the polylogarithmic rank cap. The aperture in the inner direction is reduced by the factor R. The rank bound survives products, including simultaneous updates on the same row, and histories.
+
+Lean. For each fixed deletion probability in (0,1), at all sufficiently large n, matrix_trace_reconstruction gives a deterministic decoder from at most exp(25 (log n)^266) independent traces. For every n by n binary matrix, failure probability is at most exp(-n²). All 48 changed and 77 downstream modules passed the compiled audit. Static checks passed. This is a sample bound only.
+
+## Branch / PR
+
+[Ready PR 674](https://github.com/tomato414941/truth-mines/pull/674)
