@@ -70,6 +70,6 @@ Author audit of the late moving-cusp charts checked the normalized projection de
 
 ## Boundary regimes for the six-body problem
 
-Draft 526 treats the positive binary boundary and proper normalized satellite supports near one primary on author inputs. The residual five-distinct coorbital angular model is now finite outside a proper algebraic weight subset, by constrained triplet stationarity plus a mod-5 nonzero resultant witness; equal weights also have a separate complex-isolation proof. Next audit and use the second energy coefficient at the exceptional 2+3 poles, including degenerate constrained triplets. Interior remains open. Author and static checks only, no independent audit or Lean.
+Draft 526 treats the positive binary boundary and all proper satellite supports near one primary on author inputs. The remaining distinct five-site angular system is isolated outside an algebraic exception bound and also near every four-equal one-outlier vector. In that family the equal-pair pole uses D=D' even at degenerate triplet points; equal-triplet regular poles use eight exact cubic discriminant gcds. Next use higher coefficients or critical-value constraints for genuinely unequal exceptional triplets. Interior remains open. Author proof and exact/static checks only; independent review pending.
 
 Status: open
