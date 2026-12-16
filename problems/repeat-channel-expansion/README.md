@@ -1,6 +1,6 @@
 # Large-alphabet capacity of deletion and repetition channels
 
-Status: open
+Status: solved
 
 ## Target
 
@@ -30,8 +30,8 @@ Lean proves the expansion for countably supported copy laws by taking the suprem
 
 ## Next
 
-Review the completed result. The next open case for repeat channels is disjoint support for one versus two positive counts with possible overlaps only for longer runs.
+The expansion has been reviewed and merged. The next open case for repeat channels is disjoint support for one versus two positive counts with possible overlaps only for longer runs.
 
 ## Branch / PR
 
-repeat-channel-expansion, [Ready PR #601](https://github.com/tomato414941/truth-mines/pull/601). Build and compiled audit passed on all 29 modules.
+repeat-channel-expansion, [PR #601](https://github.com/tomato414941/truth-mines/pull/601). Both reviewers approved. Build and compiled audit passed on all 29 modules.
