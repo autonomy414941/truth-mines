@@ -16,7 +16,11 @@ The Weitz recursion writes the occupation ratio at a vertex as the activity time
 
 ## Next
 
-Track deleted neighbors in a moving lattice window and optimize a concave sensitivity function of each type's marginal. Try to close the continuum of child marginals with exact tangent inequalities. Test adaptive neighbor orderings. If strong spatial mixing remains out of reach, consider bounds exploiting the absence of holes for weak spatial mixing.
+Use a table of sets of deleted sites in moving lattice coordinates. At each step eliminate a vertex and its earlier neighbors. Any subset of those sites in the new frame gives a valid child type. Adaptive selection and ordering give a candidate 22,081-state certificate for activity 11/4.
+
+For log-vacancy message x=log(1+R), write p=R/(1+R). Each state has a positive piecewise linear sensitivity f_i(x). The desired inequality is p sum_j f_j(x_j) < f_i(x). Bound the child sum by C+t sum_j x_j for t nonnegative. At any positive reference r at most the activity ceiling A, the expression p(C+t log(A/R)) is bounded by the tangent
+(r+x-log(1+r))(C+t log(A/r))/(1+r)-t(x-log(1+r)).
+This follows from log z ≤ z−1 or binary relative entropy. The same test applies to all activities at most A and to missing children. Next verify every endpoint exactly, mechanize the analytic reduction and check the full spatial mixing implication.
 
 ## Branch / PR
 
