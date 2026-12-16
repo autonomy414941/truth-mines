@@ -43,3 +43,19 @@ The argument still permits arbitrary symplectic identifications over the binary 
 For each non-pivot column v of D, or column ratio (D_i−D_j)/(1+qD_j) with i≠j, sum v=−q and sum v²/(1+qv)=−2. Therefore (sum v³)/q=(sum v²+2)/d+sum v⁴/(1+qv) reduces to e₂(x), where x is the binary reduction and e₂ is the second elementary symmetric function. This uses sum v²=d−2 e₂(v), and d/2 odd. Expanding v=x+te shows x·e=0 mod t, hence x·e² vanishes in the residue field and x·(v−x)/q reduces to e₂(x). For x_i,x_j the two binary columns the last identity for their ratio gives
   x_i·E_j+x_j·E_i = 0 mod the maximal ideal times t.
 Indeed the extra term from the denominator reduces to (x_i+x_j)·((x_i+x_j)x_j)=x_i·x_j, cancelling the cross term of e₂. On the other hand D_i·(D_j/(1+qD_j))=−1−δᵢⱼ by orthogonality. After expanding and dividing the difference by q we get E_i·E_j = x_i·x_j in the residue field. Thus the E_i are another symplectic simplex. The linear map taking x_i to the reduction of E_i preserves the form, is self-adjoint and squares to 1. Its contraction with the form gives an alternating bilinear form. This last assertion uses x_i·E_i=0. This forces a nonzero second layer of the same rank for every pair, with no analogue of an unramified binary lift.
+
+6. **Incompatibility at the next order (argument).** This appears to rule out the normalization hypothesis altogether. Details below, with heavy use of characteristic two up to but excluding valuation 1. Bars denote reduction mod the maximal ideal. In the following o(t^a) means valuation strictly greater than a/4.
+
+For an external pair j,k in different groups, write X_k/X_j=1+t h with first coordinate 1, R=(sum(1+t h))/q=1+t c. Put s=bar h, a nonzero binary simplex difference. Repeat step 3 with this quotient, varying k to k' via the column ratio 1+qD. Now bar u=s+bar c and sum u^5 reduces to zero since s has even weight and d is even. Expanding one more term gives sum u³=t+o(t²) and the same for u'. Cubing the numerator of u' in (3) and comparing gives
+  0=t(e²+sum u²D)+t² sum[(u²+e²)uD+(u+e)D²]+o(t²).
+Here e=sum uD−t exactly. Put x=bar D, E=(D−x)/t as in (5), using literal binary lifts. Division by t² and reduction give
+  s·bar E = (1+bar c+bar c²)(s·x).
+Indeed bar e=s·x is binary. As k' varies this makes s an eigenvector of the adjoint of the involution in (5), so bar c²+bar c=0. As the other external group varies, the s span W. Thus E reduces to x and every dephased pair has D=(1+t)x+o(t).
+
+7. **Final comparison (argument).** Vary j and k separately via ratios 1+qD and 1+qF, with reductions x,y. Write a=s·x, b=s·y, and let Z be the normalized cross-ratio (cross-ratio minus 1 divided by q) in (4). Put D'=−D/(1+qD). With P=(h·D'−t)/R, Q=(h·F−t)/R, exact multiplication gives
+  Z=[sum((1+t h)D'F)/R−PQ]/[(1+tP)(1+tQ)].
+For literal binary lifts this expands to
+  Z=x·y+(h·x)(h·y)+t[c(x·y)+sum(sxy)+a+b+(a+b)(x·y)]+o(t).
+By (6) Z=(1+t)(x·y+ab)+o(t). Choose x with a=1 and sum both identities over the simplex y weighted by b. The binary sums satisfy sum b=0 and sum b y=s. The result is (h·x)(h·s)=t c+o(t), hence h·s=t c+o(t). Also the expansion modulo t gives (h·x)(h·y)=ab mod t for all x,y. This implies h²=s mod t by bilinearity on W, since sum h=tR−t³. Therefore sum h³=h·s+o(t), by separating h−s in (h²−s)·h and using (h·s)²=0 mod t². On the other hand sum h²/(1+t h)=R+1/R−2q, sum h²=t²+o(t²) and sum h⁴ reduces to 0. So sum h³=t(1+c²)+o(t). This contradicts bar c²+bar c=0.
+
+**Gap.** None of this yet rules out non-unit or shallow transitions. In particular arbitrary rescaling cannot set all cross overlaps to 1 mod t. The condition in this argument is intrinsic if imposed on all cycle products, since rescaling along a spanning tree then gives the required representatives.
