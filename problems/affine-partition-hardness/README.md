@@ -1,6 +1,6 @@
 # Minimum disjoint binary affine partition
 
-Status: open for formalization and review.
+Status: open
 
 Target: explicit-point and total-truth-table minimum disjoint affine partition. The graph reduction and finite checks are tracked in [Truth Mines draft #540](https://github.com/tomato414941/truth-mines/pull/540). The known OR–AND–MOD minimization result allows overlap, unlike this target. The present reduction passes through simple subcubic independent set.
 
