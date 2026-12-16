@@ -12,4 +12,10 @@ Argument to test. Represent a trace by applying independent ordered sublists of 
 
 ## Progress
 
-Literature and registry check in progress.
+Literature. The prior-art survey agrees with the comparison above and returned no competing bound in general dimension. OpenAlex rate limited the registry search.
+
+Lean. A tensor is a nested list terminating in a bit. A mask is a tuple of ordered index lists, with a product deletion distribution. The joint inverse on masks is unbiased. It can be evaluated from the visible array alone. The key alignment identity handles an empty axis by observing that every subsequent test is constant for all deeper masks.
+
+Lean. The matrix triangular recurrence now accepts a graded family of coefficient functions closed under rank enlargement, conjugation and multiplication. Iterating this gives admissible functions of an entire tuple of masks. For an incoming product count M, the next axis receives RM with R of order (log n)^3. The aperture decreases by R at each step. An improved scale inequality removes any need for M to be bounded by n.
+
+Argument to test. Induct on dimension for the norm of the joint inverse using a normalized inner linear functional, then again for an initial distinction at bounded degree. The target log cost is polynomial of degree O(d²) in log n uniformly for all d.
