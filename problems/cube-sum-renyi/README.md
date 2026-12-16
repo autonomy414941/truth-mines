@@ -19,3 +19,9 @@ Two bounds suffice by weighted AM–GM. First Eμ B^(a/(1−a)) ≤ (1+ε)^(a/(1
 Lean checked the full two-vector assertion including order zero and attainment. A second literature search found [Zixuan He, Dec 14](https://doi.org/10.5281/zenodo.25193387), whose DataCite abstract states the whole result and the same retained-agreement channel via KL contraction. This settles the priority question. The geometric-mean proof is a reusable derivation of known work. No submission of that result alone.
 
 Next target is Gu 5.4 for h≥3. Try a latent-bias mixture representing the tilted binomial law, and seek a contraction bound that pays for all but one of the inputs in the mask argument. Also investigate orders between one and two by duality.
+
+## All h, new argument under verification
+
+For 0<a<1 set Z equal to the a-power sum of Bin(h,1/2). Slice the output mass by the first coordinate k, with slices F_k. Write z_k = (∑ F_k^a / Z^(n−1))^(1/a). Reverse Minkowski and induction, with each input tilted according to its first bit, give ∑ z_k x^k y^(h−k) ≤ ∏ (p_i x+(1−p_i)y) ≤ (p x+(1−p)y)^h for all x,y>0, where p_i are the first-bit means and p their average.
+
+This polynomial comparison implies ∑ z_k^a ≤ ∑ b_k^a for b the Bin(h,p) masses. Apply the tangent at b. Its coefficient b_k^(a−1) is a positive moment sequence, since for d=1−a>0 both (k!)^d and ((h−k)!)^d are. One can prove this directly from the Laplace integral for (m+k)^(−d) and the finite products m^k ∏_{j=1}^m j/(j+k) → k!. Scalar binomial Rényi maximization at the fair coin then closes the induction. This would give all h with arbitrary distinct independent input laws and arbitrary dependence within each input. The sign of Minkowski reverses at order one.
