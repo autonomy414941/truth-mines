@@ -78,7 +78,15 @@ zero. Compare odd Rayleigh quotients with fixed update predictors
 using the affine tilt by the spin pair, including a quantitative
 version of the superlevel interpolation.
 
-**New argument to check.** Remove d entirely. Seek positive B with
+**Lean, superseding the degree bound.** [PR 725](https://github.com/tomato414941/truth-mines/pull/725)
+proves the same quantitative drop and strict comparison under
+the sole background smallness condition max_i Σ_j tanh J_ij ≤
+1/1024, uniformly over degrees as well. See gap_drop, gap_antitone
+and gap_strictAnti in TruthMines.IsingGap.Monotonicity. All 33
+Lean modules build and pass the compiled audit. Only the standard
+three axioms occur in the comparison proofs.
+
+The new positive weights B satisfy
 w_i ≤ B({i}) ≤ 7w_i/5 and Σ_j T_ij B(S△{i,j})≤B(S)/17 for every
 i,S. Starting from x, allow a history E of undirected toggles
 ending at S. Charge all simple paths starting at x weighted by
@@ -90,6 +98,15 @@ has cost ≤7w_x/5 if ρ≤1/1024 by Tw≤8ρw. Summing the cost of
 adjoining ij over j with weights T_ij costs at most ρ+2/36
 times the current cost. Indeed a path can use a newly marked
 edge at most once and pass through i at most once, so at most
-two incident edges can carry the mark. Adapt multiplier proof
-to summed norms. The resulting target is a dimension- and
-degree-free high-temperature theorem. General strengths open.
+two incident edges can carry the mark. The
+multiplier proof uses the sum of norms on a common input.
+No eigenvector overlap lower bound is needed.
+
+**Remaining obstruction (argument).** The absolute Fourier
+multiplier estimates require genuine smallness, and a single
+endpoint can have the wrong sign on arbitrary backgrounds.
+A new route is needed to control the sum of both responses
+there. One possibility is to exploit orthogonality of both
+endpoint projections on disjoint conditional fibers at deletion,
+seeking cancellation before any absolute values are taken.
+The conjecture for general backgrounds remains open.
