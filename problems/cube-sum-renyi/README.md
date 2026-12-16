@@ -161,4 +161,5 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Finite-h Gibbs-dual barrier: h=2 and uniform input on the length n=2^d-1 binary simplex code. Output has at most (n+1)/2 ones; a-tilted uniform-reference marginals demand n*2^a/(2+2^a). For any fixed a>1 and large n these marginals are infeasible, despite fair pairwise-independent input. The resulting KL mismatch is linear in n; this is not a counterexample to finite-h optimality.
+
+Gibbs-dual barrier for every h>=2 and a>1: on length n=2^d-1 simplex input the spatial average of output M2(k)=((h-2k)^2-h)/(h(h-1)) is >=-1/n (average over row pairs). The tilted fair-binomial marginal has m2<0, so no supported witness matches these marginals for n>1/|m2|. KL mismatch is at least n*(|m2|-1/n)^2/2. Not an optimality counterexample.
