@@ -55,14 +55,14 @@ theorem residual_code (hy : Recovers Y X) (p : Law B) (a a' : A) :
   intro i _
   by_cases ha : i ∈ X.set a <;> by_cases hb : i ∈ X.set a' <;> simp [s,off,ha,hb]
 
-private theorem direct_code (hy : Recovers Y X) (p : Law B) (a : A) :
+private theorem direct_code (hy : ∀ a, Function.Injective (fun b ↦ cut Y X b a)) (p : Law B) (a : A) :
     p.entropy ≤ ∑ i, off i (X.set a) * binEntropy (p.absent Y.set i) := by
   let s := (X.set a)ᶜ
   have hi : Function.Injective (Law.proj Y.set s) := by
     intro b b' he
-    apply hy b a b' a
+    apply hy a
     ext i
-    simpa [Law.proj,s] using Finset.ext_iff.mp he i
+    simpa [Law.proj,s,cut] using Finset.ext_iff.mp he i
   rw [← p.info_injective _ hi]
   refine (p.info_project Y.set s).trans_eq ?_
   have hs : s = univ.filter (fun i ↦ i ∈ s) := by ext; simp
@@ -89,7 +89,7 @@ theorem two_draws (hy : Recovers Y X) (p : Law A) (q : Law B) :
 
 namespace Scaled
 
-variable [Nonempty A] [Nonempty B] (h : Scaled X Y)
+variable [Nonempty A] [Nonempty B] {t : ℝ} (h : Scaled X Y t)
 
 /-- Conditional entropy of the second family given the vacant mask. -/
 def hidden := h.mask.mean (fun c ↦ (Y.given c).entropy)
@@ -98,7 +98,7 @@ def hidden := h.mask.mean (fun c ↦ (Y.given c).entropy)
 when the mask and first set are known. -/
 def shown := h.mask.mean (fun c ↦ (X.given c).mean (fun a ↦ (Y.given c).info (cut X Y a)))
 
-theorem direct (hy : Recovers Y X) :
+theorem direct_injective (hy : ∀ a, Function.Injective (fun b ↦ cut Y X b a)) :
     h.hidden ≤ ∑ i, h.slice i (fun a b ↦ a * binEntropy b) := by
   have h₀ (c : Finset I) : (Y.given c).entropy ≤
       ∑ i, X.missing c i * binEntropy (Y.missing c i) := by
@@ -108,6 +108,10 @@ theorem direct (hy : Recovers Y X) :
   refine (h.mask.mono (fun c _ ↦ h₀ c)).trans_eq ?_
   rw [Law.sum_mean]
   exact sum_congr rfl fun i _ ↦ (h.slice_of_zero i (fun a b ↦ a * binEntropy b) (by simp)).symm
+
+theorem direct (hy : Recovers Y X) :
+    h.hidden ≤ ∑ i, h.slice i (fun a b ↦ a * binEntropy b) :=
+  h.direct_injective fun a b b' he ↦ hy b a b' a he
 
 theorem residual (hy : Recovers Y X) :
     h.hidden - h.shown ≤ ∑ i, h.slice i (fun a b ↦ a^2 * binEntropy b) := by

@@ -28,12 +28,12 @@ theorem odds_pos : 0 < odds := by norm_num [odds]
 
 def vacant [Fintype I] (x y : Finset I) := (x ∪ y)ᶜ
 
-def kernel [Fintype I] (x y : Finset I) : ℝ := (1+odds)^(vacant x y).card
+def kernel [Fintype I] (x y : Finset I) (t : ℝ := odds) : ℝ := (1+t)^(vacant x y).card
 
-theorem kernel_ge [Fintype I] (x y : Finset I) : 1 ≤ kernel x y :=
-  one_le_pow₀ (le_add_of_nonneg_right odds_pos.le)
+theorem kernel_ge [Fintype I] {t : ℝ} (ht : 0 < t) (x y : Finset I) : 1 ≤ kernel x y t :=
+  one_le_pow₀ (le_add_of_nonneg_right ht.le)
 
-theorem kernel_symm [Fintype I] (x y : Finset I) : kernel x y = kernel y x := by
+theorem kernel_symm [Fintype I] {t : ℝ} (x y : Finset I) : kernel x y t = kernel y x t := by
   simp only [kernel,vacant,union_comm x y]
 
 def restrict (x c : Finset I) (r : ℝ) : ℝ := if Disjoint c x then r else 0

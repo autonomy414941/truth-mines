@@ -55,7 +55,7 @@ private theorem independent :
   have he (a : A) (b : B) : -log (h.joint.w (a,b)) =
       -log (X.wt a) + -log (Y.wt b) - log (1+odds) * ∑ i, off i (X.set a) * off i (Y.set b) := by
     simp only [joint]
-    rw [log_mul (mul_pos (X.pos _) (Y.pos _)).ne' (zero_lt_one.trans_le (kernel_ge ..)).ne',
+    rw [log_mul (mul_pos (X.pos _) (Y.pos _)).ne' (zero_lt_one.trans_le (kernel_ge odds_pos _ _)).ne',
       log_mul (X.pos _).ne' (Y.pos _).ne',log_kernel]
     ring
   simp only [he,Law.sub,Law.add,Law.const,Law.mul,Law.sum_mean,Law.rmul]

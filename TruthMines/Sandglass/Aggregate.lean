@@ -53,7 +53,7 @@ private theorem local_sum (hy : Recovers Y X) :
   linarith only [h.direct hy,h.residual hy,h.noise_bound]
 
 omit [Nonempty B] in
-theorem mask_upper : h.mask.entropy ≤ ∑ i, binEntropy (h.masked i) := by
+theorem mask_upper {t : ℝ} (h : Scaled X Y t) : h.mask.entropy ≤ ∑ i, binEntropy (h.masked i) := by
   have hh := h.mask.info_le_bits id
   rw [h.mask.info_injective id Function.injective_id] at hh
   refine hh.trans_eq ?_

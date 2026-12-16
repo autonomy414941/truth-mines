@@ -27,7 +27,7 @@ def Side.marginal (X : Side I A) (i : I) := (Law.uniform A).absent X.set i
 
 namespace Scaled
 
-variable {X : Side I A} {Y : Side I B} (h : Scaled X Y)
+variable {X : Side I A} {Y : Side I B} {t : ℝ} (h : Scaled X Y t)
 
 def slice (i : I) (f : ℝ → ℝ → ℝ) :=
   h.mask.mean (fun c ↦ off i c * f (X.missing c i) (Y.missing c i))
@@ -75,7 +75,7 @@ theorem masked_nonneg (i : I) : 0 ≤ h.masked i := h.mask.mean_nonneg fun _ ↦
 omit [Nonempty B] in
 theorem masked_le (i : I) : h.masked i ≤ 1 := h.mask.mean_le fun _ _ ↦ hit_le ..
 
-theorem masked_eq (i : I) : h.masked i = h.slice i (fun a b ↦ odds * a * b) := by
+theorem masked_eq (i : I) : h.masked i = h.slice i (fun a b ↦ t * a * b) := by
   unfold masked slice Law.mean
   rw [split_sum i,split_sum i (fun c ↦ h.mask.w c * (off i c * _))]
   apply sum_congr rfl
@@ -86,7 +86,7 @@ theorem masked_eq (i : I) : h.masked i = h.slice i (fun a b ↦ odds * a * b) :=
     Side.Z_insert]
   ring
 
-theorem slice_norm (i : I) : h.slice i (fun a b ↦ 1 + odds * a * b) = 1 := by
+theorem slice_norm (i : I) : h.slice i (fun a b ↦ 1 + t * a * b) = 1 := by
   rw [slice_add,← h.masked_eq]
   simp only [slice,masked,hit,Law.sub,Law.const,mul_one]
   ring
@@ -115,7 +115,7 @@ theorem diff_le (i : I) : h.diff i ≤ 1 := by
   exact h.joint.mean_le fun _ _ ↦ hit_le ..
 
 theorem first_marginal (i : I) :
-    X.marginal i = h.slice i (fun a b ↦ a + odds * a * b) := by
+    X.marginal i = h.slice i (fun a b ↦ a + t * a * b) := by
   rw [slice_add,← h.masked_eq,Side.marginal,Law.absent,← h.given_mean]
   unfold masked slice
   rw [← Law.add]
@@ -128,7 +128,7 @@ theorem first_marginal (i : I) :
   · simp [hit,off,hi]
 
 theorem second_marginal (i : I) :
-    Y.marginal i = h.slice i (fun a b ↦ b + odds * a * b) := by
+    Y.marginal i = h.slice i (fun a b ↦ b + t * a * b) := by
   rw [h.flip.first_marginal,h.slice_flip]
   unfold slice
   apply h.mask.congr

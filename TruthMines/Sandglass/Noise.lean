@@ -23,7 +23,7 @@ open scoped Classical
 namespace Scaled
 
 variable {I A B : Type} [Fintype I] [Fintype A] [Fintype B] [Nonempty A] [Nonempty B]
-variable {X : Side I A} {Y : Side I B} (h : Scaled X Y)
+variable {X : Side I A} {Y : Side I B} {t : ℝ} (h : Scaled X Y t)
 
 private theorem normalize_row (a : A) :
     h.mask.mean (fun c ↦ (X.given c).w a) = (Fintype.card A : ℝ)⁻¹ := by
@@ -42,7 +42,7 @@ def rowMask (a : A) : Law (Finset I) where
     rw [h.normalize_row,inv_mul_cancel₀ (by positivity)]
 
 private theorem row_value (a : A) (c : Finset I) :
-    (h.rowMask a).w c = odds^c.card * X.raw c a * Y.Z c * Fintype.card A := by
+    (h.rowMask a).w c = t^c.card * X.raw c a * Y.Z c * Fintype.card A := by
   rw [← X.recover_raw]
   simp only [rowMask,mask]
   ring
@@ -63,22 +63,22 @@ def noise := (Law.uniform A).mean (fun a ↦ (h.rowMask a).entropy)
 
 private theorem row_odds (a : A) (i : I) (c : Finset I) (hi : i ∉ c) :
     (h.rowMask a).w (insert i c) =
-      (h.rowMask a).w c * (odds * off i (X.set a) * Y.missing c i) := by
+      (h.rowMask a).w c * (t * off i (X.set a) * Y.missing c i) := by
   rw [h.row_value,h.row_value,card_insert_of_notMem hi,pow_succ,Y.Z_insert]
   simp only [Side.raw,restrict_insert]
   ring
 
 theorem noise_bound :
-    (∑ i, h.slice i (fun a b ↦ a * phi (odds * b))) ≤ h.noise := by
+    (∑ i, h.slice i (fun a b ↦ a * phi (t * b))) ≤ h.noise := by
   have hh (a : A) := (h.rowMask a).odds_lower
-    (fun i c ↦ odds * off i (X.set a) * Y.missing c i)
-    (fun i c ↦ mul_nonneg (mul_nonneg odds_pos.le (off_nonneg ..)) (Y.missing_nonneg ..))
+    (fun i c ↦ t * off i (X.set a) * Y.missing c i)
+    (fun i c ↦ mul_nonneg (mul_nonneg h.pos.le (off_nonneg ..)) (Y.missing_nonneg ..))
     (h.row_odds a)
   refine le_trans (le_of_eq ?_) ((Law.uniform A).mono (fun a _ ↦ hh a))
   rw [Law.sum_mean]
   apply sum_congr rfl
   intro i _
-  rw [h.exchange (fun a c ↦ off i c * phi (odds * off i (X.set a) * Y.missing c i))]
+  rw [h.exchange (fun a c ↦ off i c * phi (t * off i (X.set a) * Y.missing c i))]
   apply h.mask.congr
   intro c _
   dsimp only [Side.missing,Law.absent]
