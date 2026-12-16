@@ -1,5 +1,3 @@
-Status: open
-
 # Small-light planar six-body finiteness
 
 Scope: physical fibres at fixed primaries, with three sufficiently small positive additional masses. Full Smale 6 remains open.
@@ -21,3 +19,8 @@ Draft PR 526 now has an independent rational replacement for the monodromy step.
 ## Sharp two-positive/one-test boundary count
 
 Draft PR 526 now sharpens the positive-definite anisotropic zero-weight boundary chart. Normalize binary separation and axial stiffness to one. At a nonaxial test point the inverse-cube distances are affine in x; the distance-difference equation has a third derivative of strict sign, so there are at most three nonaxial abscissae, hence at most nine physical test positions with the axial three. Equal binary and transverse stiffness two attain nine, certified by rational comparisons. The balanced pair counts are five, nine, seven with thresholds at its exterior-axis inverse-cube sum and at eight. Local complex isolation holds even when an axial Hessian is singular. This is not a bound for finite positive six-body masses. Exact witness replay and static gate passed, prior-art scan complete with no upstream match; no priority claim. Remaining routes: effective isosceles tails, unrelated unequal primaries, or review of the aggregate six-body charts.
+
+
+## Exact unequal-weight test thresholds
+
+Draft PR 526 now gives the full physical count for the anisotropic two-positive/one-test boundary, for all positive source weight and stiffness ratios. The three axis inverse-cube sums W_L,W_M,W_R determine the exact count 3+2[eta>W_L]+2[eta<W_M]+2[eta>W_R]. Both exterior sums are strictly between one and four; the middle sum is greater than four and at most eight. Thus stiffness ratio four has nine test positions for every positive binary mass ratio. All off-axis sites have nonsingular Hessian, and the exterior threshold is higher on the lighter-source side. Exact rational replay and static gate passed; prior-art report returned two unrelated numbered-reference matches. No result about the number of full six-body configurations or new overall mass coverage is claimed.
