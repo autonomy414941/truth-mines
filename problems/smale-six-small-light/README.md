@@ -1,5 +1,3 @@
-Status: open
-
 # Small-light planar six-body finiteness
 
 Scope: physical fibres at fixed primaries, with three sufficiently small positive additional masses. Full Smale 6 remains open.
@@ -76,3 +74,8 @@ Draft PR 526 extends the angular isolation charts to primaries approaching any s
 ## Uniform neighbourhoods of the scalar restricted sites
 
 Draft PR 526 closes the last tangential multiple-root chart. Mixed angular torque has zeros of order at most three, by exact unequal-primary coefficient bounds and the curvature identity for the second harmonic. Double roots use log-gap coercivity. Triple roots use a mass-based cubic scale and a degree-fifteen eliminant at nonzero gap; further subcollisions have only simple or double roots by the maximal normalization. Together the charts give a common small-light threshold near each of the three scalar primary ratios, without relative light-mass hypotheses. Exact replays and the static gate passed, and the live prior-art screen completed. The analytic proof remains Draft. Uniformity is now a candidate on compact positive primary sets excluding the moving restricted cusp; the moving cusp itself and unrestricted positive six-body masses remain open.
+
+
+## Moving cusp: comparable soft triple central fibre
+
+In the ordered inverse-square three-particle central equations with a common nonconstant polynomial on-site force, the collision-free complex fibre is finite for every fixed normalized nonnegative mass triple and every interaction coefficient. The proof takes a zero of a nonconstant gap ratio on the normalized projective curve. A pole or a zero of the larger gap contradicts weighted force cancellation, and a finite nonzero larger gap leaves a nonzero pair pole. The constant-ratio case excludes a pole of the remaining gap directly. This proves complex isolation for the noncolliding central triple of the moving cusp, including vanishing limiting fractions. Exact rational identities replayed; no Lean proof and no priority claim. This does not establish the required physical scale or the charts with a collapsing scaled gap. See Draft PR 526.
