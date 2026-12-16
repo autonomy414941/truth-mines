@@ -11,6 +11,7 @@ public import TruthMines.YangMills4DMassGap.SingleLinkDobrushin
 public import TruthMines.YangMills4DMassGap.VolumeUniformClusterGap
 public import TruthMines.YangMills4DMassGap.UniqueInfiniteVolumeLimit
 public import TruthMines.YangMills4DMassGap.MultiTimeOSHilbert
+public import TruthMines.YangMills4DMassGap.ContinuumSpectralAndOctahedral
 
 /-!
 # 4D `SU(N)` Lattice Yang–Mills Theory: Non-Perturbative Bounds, All-Order OS Hankel Reflection Positivity, Block-Transfer Contraction, Strong-Coupling `ℤ⁴` Dobrushin Limit, and Continuum Bridge
@@ -216,4 +217,47 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
      `exists_subseq_nonTrivial_continuum_osQuotient_massGap_of_macroscopic4DSpacetimeSlab_and_halfIntervalRatio`),
      and **subsequence-free `ℤ⁴` joint multi-channel quotient contraction** across `0 < β < 1 / 72`
      (`infiniteVolume_jointMultiChannel_osQuotient_contraction`).
+
+7. **Exact Quotient Operator-Norm Spectral Gap `Δ_OS(δ)`, Full 48-Element Octahedral (`O_h`) Clover Plaquette, and Mesh-Independent Continuous-Time Continuum Limit**
+   (`ContinuumSpectralAndOctahedral`):
+   - Self-adjoint quotient time-shift operator norm `osQuotientShiftOpNorm` and all-sector quotient
+     spectral gap `osQuotientSpectralGap` (`Δ_OS(δ) = (-ln ‖T_1‖_op) / δ`) on `OSQuotientSpace hΓ`,
+     exact power identity `osQuotientShiftOpNorm_eq_pow` (`‖T_n‖_op = ‖T_1‖_op ^ n` whenever
+     `∃ Ψ₀ ≠ 0`), two-sided unit-step operator-norm sandwich
+     `0 < c_half ^ 2 ≤ osQuotientShiftOpNorm hΓ hbd 1 ≤ exp(-δ * ((-ln q₀) / d_blk)) < 1`, and
+     explicit four-term separation between the all-sector quotient spectral gap and the
+     single-channel anchor effective mass
+     `0 < (-ln q₀) / d_blk ≤ osQuotientSpectralGap hΓ hbd δ ≤ m_gap ≤ (2 * (-ln c_half)) / δ`,
+     decoupling target-sequence slab contraction (`hseq_slab` in
+     `exists_subseq_continuum_jointMultiChannel_osQuotient_contraction_of_seqSlab_and_osNormBound`
+     and `exists_subseq_nonTrivial_continuum_osQuotient_spectralGap_of_seqSlab_and_halfIntervalRatio`)
+     from uniform macroscopic-torus slab contraction
+     (`exists_subseq_nonTrivial_continuum_osQuotient_spectralGap_of_macroscopic4DSpacetimeSlab_and_halfIntervalRatio`).
+   - Spatial coordinate reflections `spatialReflectConfig` preserving `configHaar` and
+     `wilsonAction`, constructive proof that the 3-plaquette positive-quadrant observable
+     `zeroSliceCubicScalarPlaquette 0` breaks spatial reflection symmetry
+     (`exists_zeroSliceCubicScalarPlaquette_spatialReflectConfig_ne`), and construction of the
+     12-plaquette vertex-sharing spatial clover `zeroSliceOctahedralScalarPlaquette` (`card_cloverIdx = 12`)
+     invariant under all `2³ = 8` spatial reflections, all `3! = 6` spatial axis permutations, and
+     all `48` elements of `OctahedralGroup48` (`card_octahedralGroup48 = 48`, faithful on
+     `spIsoTorus L₀ L_s` for `3 ≤ L_s` via `octahedralActSite_injective`,
+     `zeroSliceOctahedralScalarPlaquette_octahedralAct`), together with its 4D-volume-uniform
+     all-coupling (`β > 0`) unit-step lower bound
+     `zeroSliceOctahedralScalarPlaquette_correlator_zero_sq_le_one` (via
+     `plaquetteAvg_correlator_zero_sq_le_one`), zero-time variance floor
+     `zeroSliceOctahedralScalarPlaquette_correlator_zero_ge_volumeUniform`, all-time positivity
+     `zeroSliceOctahedralScalarPlaquette_correlator_pos_and_ratio_ge`, and unconditional UV
+     contact-horizon discharge `tendsto_octahedralPlaquette_uvContactHorizon_zero`.
+   - Lattice-spacing-uniform positive-time single-step floor and equicontinuity
+     (`posTimeStepCorrelator`, `sliceConnectedCorrelator_posTime_uniform_step_and_equicontinuity`),
+     continuous-time two-sided exponential sandwich and complete mesh independence
+     (`continuousTimeOSCorrelator_twoSided_and_meshIndependent_massGap`), and two-stage continuous-time
+     subsequential compactness and mass-gap theorems (`H_cont : ℝ → ℝ` with uniform convergence on
+     every `[0, T]`, `IsStieltjesHankelPositiveCorrelator` on every real mesh `Δt > 0`, and
+     `(-ln H_cont(t)) / t → m_gap` alongside `continuumEffectiveMass Δt (fun n => H_cont(n Δt)) → m_gap`
+     for every `Δt > 0`) in
+     `exists_subseq_continuousTime_positiveTimeOrigin_compactness_of_halfIntervalRatio`,
+     `exists_subseq_continuousTime_positiveTimeOrigin_massGap_of_seqSlab_and_uvHorizon`,
+     `exists_subseq_continuousTime_cubicPlaquette_massGap_of_seqSlab_and_halfIntervalRatio`, and
+     `exists_subseq_continuousTime_octahedralPlaquette_massGap_of_seqSlab_and_halfIntervalRatio`.
 -/

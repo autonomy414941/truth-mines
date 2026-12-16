@@ -3566,7 +3566,14 @@ private theorem correlator_zero_and_one_localized_bounds {N : ℕ} (hN : 1 ≤ N
     rw [← hpair]
     exact Finset.sum_le_sum_of_subset_of_nonneg hsub fun m _ _ => hterm_nn m
 
-private theorem plaquetteAvg_correlator_zero_sq_le_one {N : ℕ} (hN : 1 ≤ N)
+/-- **General 4D-Volume-Uniform All-Coupling (`β > 0`) Unit-Step Positive-Time Lower Bound for Finite Zero-Slice Spatial Plaquette Averages**:
+For any nonempty finite family `p : ι → Plaquette4D L` of zero-slice spatial plaquettes
+(`(p r).1.1 0 = 0` and `(p r).1.2.1 ≠ 0`) on an even-time 4D periodic torus (`L 0 = 2 * M`, `2 ≤ M`)
+at coupling `0 < β` and `1 ≤ N`, the normalized average
+`O(U) = (∑ r : ι, Re Tr(U_{p r})) / (|ι| * N)` satisfies
+`(C_O(0))² ≤ e^{12 |ι| β} (2 + 768 N⁶ / β⁴) C_O(1)`
+with constants completely independent of the 4D torus dimensions `L 0, L 1, L 2, L 3`. -/
+theorem plaquetteAvg_correlator_zero_sq_le_one {N : ℕ} (hN : 1 ≤ N)
     {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M)
     {β : ℝ} (hβ : 0 < β) {ι : Type*} [Fintype ι] [DecidableEq ι] [Nonempty ι]
     (p : ι → Plaquette4D L) (hp0 : ∀ r, (p r).1.1 0 = 0) (hpμ : ∀ r, (p r).1.2.1 ≠ 0) :
