@@ -38,7 +38,7 @@
 
 \title{Sharp Payne--P{\'o}lya--Weinberger Eigenvalue Sum Inequalities in Two and Three Dimensions}
 
-\author{Toru Tanaka\thanks{Human sponsor, project administrator, and submitter. No human authorship of the mathematical proof, Lean~4 formalization, numerical certificates, or exposition is claimed, and none of the technical content has been verified or understood by a human at submission time. AI systems (OpenAI Codex, Google Gemini, and Anthropic Claude) were used across proof discovery, Lean~4 formalization, certificate construction, manuscript drafting, and pre-submission cross-vendor auditing (per-commit model identifiers were not logged in the upstream repository). The analytical reductions from finite rational certificate predicates to Theorems~\ref{thm:main-2d} and~\ref{thm:main-3d} are machine-checked in Lean~4 (\texttt{v4.35.0}) in the public repository pinned at commit \texttt{0e2cddb0db242aac47ae8b07b32b0bf5e278ffe0}, and both finite certificate predicates are discharged by dual independent interval-arithmetic verifiers packaged in \texttt{anc/}; see Section~\ref{sec:formalization}.}\\
+\author{Toru Tanaka\thanks{Human sponsor, project administrator, and submitter. No human authorship of the mathematical proof, Lean~4 formalization, numerical certificates, or exposition is claimed, and none of the technical content has been verified or understood by a human at submission time. AI systems (OpenAI Codex, Google Gemini, and Anthropic Claude) were used across proof discovery, Lean~4 formalization, certificate construction, manuscript drafting, and pre-submission cross-vendor auditing (per-commit model identifiers were not logged in the upstream repository). The analytical reductions from finite rational certificate predicates to Theorems~\ref{thm:main-2d} and~\ref{thm:main-3d} are machine-checked in Lean~4 (\texttt{v4.35.0}) in the public repository pinned at commit \texttt{0e2cddb0db242aac47ae8b07b32b0bf5e278ffe0}, and both finite certificate predicates are discharged by standalone Python interval-arithmetic verifiers packaged in \texttt{anc/} and independently cross-checked by C++20 directed-rounding verifiers archived at the same pinned commit; see Section~\ref{sec:formalization}.}\\
 \small ORCID: \href{https://orcid.org/0009-0000-1892-9641}{\nolinkurl{0009-0000-1892-9641}}}
 
 \date{December 2026}
@@ -63,7 +63,7 @@ The proof introduces a unified variational--topological--Barta method that requi
 For any bounded open $\Omega \subset \R^d$, a topological fixed-point argument on the trace-$d$ spectrahedron (via an explicit matrix-disk parameterization in $\R^2$ and a five-dimensional Brouwer fixed-point theorem with boundary repulsion in $\R^3$) produces an affine transformation $y = \sigma T x - b$ ($\det T > 0$, $\tr(T T^\top) = d$) that simultaneously centers the $C^1$ Ashbaugh--Benguria Bessel trial vector field $F(y) = \psi_d(|y|^2) y$ and renders its $u_1^2$-weighted covariance matrix isotropic.
 Rotating to principal axes reduces the sharp eigenvalue-sum inequality to an anisotropic Barta / divergence-flux energy bound parameterized solely by the eigenvalues of $T T^\top$: a single scalar anisotropy parameter $h \in [0, 1)$ in $\R^2$, and an ordered two-dimensional simplex $p, q \ge 0,\; p + q < 1$ in $\R^3$.
 We discharge this continuum energy bound by piecewise-smooth Barta weight-and-flux witnesses across $9$ rational slabs in $\R^2$ and $73$ rational regions in $\R^3$, using an $O(h^2)$-divided perturbation near isotropy and elongated outer-ellipse/ellipsoid witnesses near degenerate anisotropy.
-The complete analytical reductions (19 Lean~4 modules, $30{,}014$ lines, using only standard axioms) are machine-checked in Lean~4, while the finite rational certificate inequalities are verified by dual independent interval-arithmetic programs in \texttt{anc/} (C++20 IEEE-754 outward rounding and 128-bit FLINT/Arb in 2D; C++20 IEEE-754 outward rounding and pure-Python 160-bit dyadic integer arithmetic in 3D).
+The complete analytical reductions (19 Lean~4 modules, $30{,}014$ lines, using only standard axioms) are machine-checked in Lean~4, while the finite rational certificate inequalities are verified by dual independent interval-arithmetic programs (128-bit FLINT/Arb in 2D and pure-Python 160-bit dyadic integer arithmetic in 3D packaged in \texttt{anc/}, cross-checked against C++20 IEEE-754 outward-rounding verifiers at the pinned companion commit).
 \end{abstract}
 
 \noindent\textbf{MSC 2020:} Primary 35P15; Secondary 49R05, 35J05, 68V20.\\
@@ -664,7 +664,7 @@ The entire analytical proof of Sections~\ref{sec:framework}--\ref{sec:cert-3d}--
 \begin{center}
 \url{https://github.com/tomato414941/truth-mines/tree/0e2cddb0db242aac47ae8b07b32b0bf5e278ffe0}
 \end{center}
-The companion ancillary directory \texttt{anc/} packaged with this manuscript contains the exact byte-identical certificate data files, both independent verifiers for each dimension, and their declarative SHA-256 manifests.
+The companion ancillary directory \texttt{anc/} packaged with this manuscript contains the exact byte-identical rational certificate data files and standalone Python interval verifiers for both dimensions together with a SHA-256 manifest (\texttt{anc/manifest.yaml}), while the dual C++20 verifiers and declarative TOML manifests are archived at the pinned commit above.
 
 \subsection{Lean~4 architecture, codebase metrics, and axiom audit}
 \label{sec:lean-arch}
@@ -699,38 +699,40 @@ Direct \texttt{\#print axioms} inspection on all three main theorems (\texttt{pl
 \subsection{Ancillary certificate bundle, SHA-256 checksums, and verification runs}
 \label{sec:anc-bundle}
 
-The ancillary directory \texttt{anc/} packaged with this manuscript contains the eight self-contained certificate data, verifier, and manifest files for both dimensions---byte-identical to the corresponding files in \nolinkurl{certificates/ppw-eigenvalue-sum-conjecture/} and \nolinkurl{certificates/ppw-eigenvalue-sum-conjecture-3d/} at pinned commit \nolinkurl{0e2cddb0db242aac47ae8b07b32b0bf5e278ffe0}---together with a standalone \texttt{anc/README.txt}.
-Table~\ref{tab:sha256} lists every verified input file and its SHA-256 digest.
+The ancillary directory \texttt{anc/} packaged with this manuscript contains the four JSON certificate data and Python verifier files (\texttt{anc/2d/certificate\us data.json}, \texttt{anc/2d/verify\us arb.py}, \texttt{anc/3d/certificate\us data.json}, and \texttt{anc/3d/verify\us dyadic.py}) together with \texttt{anc/manifest.yaml}; all four data and script files are byte-identical to the corresponding files under \nolinkurl{certificates/ppw-eigenvalue-sum-conjecture/} and \nolinkurl{certificates/ppw-eigenvalue-sum-conjecture-3d/} at pinned commit \nolinkurl{0e2cddb0db242aac47ae8b07b32b0bf5e278ffe0}.
+The companion C++20 verifiers (\texttt{verify.cpp}) and declarative \texttt{manifest.toml} files reside at the same pinned commit (omitted from \texttt{anc/} to match Hexagon's accepted ancillary file-type policy).
+Table~\ref{tab:sha256} lists all six verified data and verifier files with their locations and SHA-256 digests.
 
 \begin{table}[htbp]
 \centering
-\caption{SHA-256 digests of all certificate data and verifier files in \texttt{anc/}.}
+\caption{SHA-256 digests of the certificate data and verifier files (in \texttt{anc/} and at the pinned commit).}
 \label{tab:sha256}
 \scriptsize
-\begin{tabular}{@{}ll@{}}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lll@{}}
 \toprule
-File path in \texttt{anc/} & SHA-256 digest \\
+File path & Location & SHA-256 digest \\
 \midrule
-\texttt{anc/2d/certificate\us data.json} & \texttt{24320059113332f3ebedfc990ce9e5252b9b6ff3915c99ec1fea9f6c73eba296} \\
-\texttt{anc/2d/verify.cpp} & \texttt{3055917cbd5fb458f5abb528c8c0d5f29acb521366049219c2168fa620041c50} \\
-\texttt{anc/2d/verify\us arb.py} & \texttt{c2c0d3c9674f57c8275f1f9a4bc0091420ed6a3a99af278cdb27d39a4ac38099} \\
-\texttt{anc/3d/certificate\us data.json} & \texttt{ab338d3ef99a863e906af3bcb4bbd54b6c7ff806d48f73f88565cd82a12cfaba} \\
-\texttt{anc/3d/verify.cpp} & \texttt{341007b4d8cf97cca76b6cceea2dbba4ccb1147ffe1fcee51047bcd90d8ec17f} \\
-\texttt{anc/3d/verify\us dyadic.py} & \texttt{6b5c485a70eb4c62e08142d4006864bce743594aa10e2de66d4813287e4e348f} \\
+\texttt{anc/2d/certificate\us data.json} & \texttt{anc/} & \texttt{24320059113332f3ebedfc990ce9e5252b9b6ff3915c99ec1fea9f6c73eba296} \\
+\texttt{anc/2d/verify\us arb.py} & \texttt{anc/} & \texttt{c2c0d3c9674f57c8275f1f9a4bc0091420ed6a3a99af278cdb27d39a4ac38099} \\
+\texttt{2d/verify.cpp} & pinned commit & \texttt{3055917cbd5fb458f5abb528c8c0d5f29acb521366049219c2168fa620041c50} \\
+\texttt{anc/3d/certificate\us data.json} & \texttt{anc/} & \texttt{ab338d3ef99a863e906af3bcb4bbd54b6c7ff806d48f73f88565cd82a12cfaba} \\
+\texttt{anc/3d/verify\us dyadic.py} & \texttt{anc/} & \texttt{6b5c485a70eb4c62e08142d4006864bce743594aa10e2de66d4813287e4e348f} \\
+\texttt{3d/verify.cpp} & pinned commit & \texttt{341007b4d8cf97cca76b6cceea2dbba4ccb1147ffe1fcee51047bcd90d8ec17f} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 Both certificate families pass end-to-end under \texttt{tools/verify\us certificates.py --tier standard} ($23/23$ checks passed: $4$ positive continuum certifications and $19$ negative tamper controls, zero errors):
 \begin{itemize}
-\item \textbf{2D (\texttt{anc/2d/}):}
-  \texttt{verify.cpp} (compiled with \texttt{g++ -std=c++20 -O3 -frounding-math -ffp-contract=off -Wall -Wextra -Werror}) certifies the full $9$-slab cover $[0, 1]$ and rejects $5/5$ tampered inputs (overclaimed $\Delta_2$, dropped slab, and zeroed vector fields on Slabs~0, 4, and~8).
-  \texttt{verify\us arb.py} (executed under \texttt{python3 -E -B -O} with \texttt{python-flint}, containing zero \texttt{assert} statements) independently certifies the full $9$-slab cover and rejects $4/4$ tampered inputs.
-\item \textbf{3D (\texttt{anc/3d/}):}
-  \texttt{verify.cpp} (same strict C++20 directed-rounding flags) certifies all $73$ regions and rejects $5/5$ tampered inputs (overclaimed $\Delta_3$, dropped triangle, and zeroed flux fields on Regime~I, ball triangle~0, and outer triangle~65).
-  \texttt{verify\us dyadic.py} (executed under \texttt{python3 -E -B -O}, pure Python standard library, containing zero \texttt{assert} statements) independently certifies all $73$ regions and rejects $5/5$ tampered inputs.
+\item \textbf{2D:}
+  \texttt{anc/2d/verify\us arb.py} (packaged in \texttt{anc/}, executed under \texttt{python3 -E -B -O} with \texttt{python-flint}, containing zero \texttt{assert} statements) independently certifies the full $9$-slab cover $[0, 1]$ and rejects $4/4$ tampered inputs.
+  \texttt{verify.cpp} (at the pinned commit, compiled with \texttt{g++ -std=c++20 -O3 -frounding-math -ffp-contract=off -Wall -Wextra -Werror}) independently certifies the same $9$-slab cover and rejects $5/5$ tampered inputs (overclaimed $\Delta_2$, dropped slab, and zeroed vector fields on Slabs~0, 4, and~8).
+\item \textbf{3D:}
+  \texttt{anc/3d/verify\us dyadic.py} (packaged in \texttt{anc/}, executed under \texttt{python3 -E -B -O}, pure Python standard library, containing zero \texttt{assert} statements) independently certifies all $73$ regions and rejects $5/5$ tampered inputs.
+  \texttt{verify.cpp} (at the pinned commit, same strict C++20 directed-rounding flags) independently certifies all $73$ regions and rejects $5/5$ tampered inputs (overclaimed $\Delta_3$, dropped triangle, and zeroed flux fields on Regime~I, ball triangle~0, and outer triangle~65).
 \end{itemize}
-Exact standalone replay commands for all four verifiers are documented in \texttt{anc/README.txt}.
+Exact standalone replay commands for all four verifiers are documented in \texttt{anc/manifest.yaml}.
 
 \subsection{Explicit trust boundary and provenance}
 \label{sec:trust-boundary}
@@ -738,7 +740,7 @@ Exact standalone replay commands for all four verifiers are documented in \textt
 For complete transparency, the machine-checked proof of Theorems~\ref{thm:main-2d} and~\ref{thm:main-3d} consists of two cleanly separated layers:
 \begin{enumerate}[label=\textup{(\arabic*)}]
 \item \emph{Lean~4 kernel layer:} Every analytical reduction---from the weak Dirichlet spectral axioms (Definition~\ref{def:weak-spec}) through the Bessel/spherical-Bessel $C^1$ calculus, topological isotropic-mass existence, $SO(d)$ diagonalization, piecewise Barta calculus, and exact rational coefficient lookup to the finite pointwise certificate predicates \texttt{PlanarPPWBartaCoverHolds} ($d = 2$) and \texttt{ThreeDimPPWBartaCoverHolds} ($d = 3$)---is verified inside the Lean~4 kernel using only standard axioms.
-\item \emph{External interval-arithmetic certificate layer:} The two predicates \texttt{PlanarPPWBartaCoverHolds} and \texttt{ThreeDimPPWBartaCoverHolds} are \emph{hypotheses} to the Lean main theorems rather than reduced inside the Lean kernel; they are discharged externally by the two independent continuum interval-arithmetic verifiers in \texttt{anc/2d/} and the two independent continuum interval-arithmetic verifiers in \texttt{anc/3d/}, each audited against negative tamper controls and pinned by SHA-256 digests matching the rational arrays embedded in \texttt{CertificateData.lean} and \texttt{CertificateData3D.lean}.
+\item \emph{External interval-arithmetic certificate layer:} The two predicates \texttt{PlanarPPWBartaCoverHolds} and \texttt{ThreeDimPPWBartaCoverHolds} are \emph{hypotheses} to the Lean main theorems rather than reduced inside the Lean kernel; they are discharged externally by dual independent continuum interval-arithmetic verifiers for each dimension (the standalone Python verifiers \texttt{anc/2d/verify\us arb.py} and \texttt{anc/3d/verify\us dyadic.py} packaged with the rational certificate data in \texttt{anc/}, cross-checked against the C++20 directed-rounding verifiers at the pinned commit), each audited against negative tamper controls and pinned by SHA-256 digests matching the rational arrays embedded in \texttt{CertificateData.lean} and \texttt{CertificateData3D.lean}.
 \end{enumerate}
 
 Finally, regarding attribution: Toru Tanaka acts solely as the human sponsor, project administrator, and submitter of this work.
