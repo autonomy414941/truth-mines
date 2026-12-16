@@ -22,3 +22,7 @@ Look for additional restrictions on ranks and mandatory preimage sets. A word wi
 ## Branch / PR
 
 No submission yet.
+
+## Current approach
+
+**Argument, formalization in progress.** While all words through T cover q in a strongly connected automaton, track two maxima at time t. Let d be the largest defect and p the largest number of outputs of a word w of length at most t which remain hit after *every* prefix of length at most T−t. The two words may be different. For k=d+p≤n−2, spend k+1 steps. From the second word steer q outside the inverse image of the protected outputs and prepend that path to protect one new output. From the first word, either the rank drops or at least p+2 outputs become protected because all points at distance at most k+1 from q can reach it injectively. Thus d+p grows by at least two at cost k+1. Reaching n costs at most n²/4, after which an affine rank decrease produces a contradiction if T accommodates twice this plus n.
