@@ -68,7 +68,7 @@ theorem finite_bounds (hn : 0 < n) (hk : 2*k ≤ n) :
   push_cast at h₂
   linarith only [h₂]
 
-private theorem negligible :
+theorem negligible :
     Tendsto (fun n : ℕ ↦ 2*log (4*((n:ℝ)+1))/n) atTop (𝓝 0) := by
   have hu : Tendsto (fun n : ℕ ↦ (n:ℝ)) atTop atTop := tendsto_natCast_atTop_atTop
   have hh := isLittleO_log_id_atTop.tendsto_div_nhds_zero.comp

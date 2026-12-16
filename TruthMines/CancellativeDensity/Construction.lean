@@ -26,7 +26,7 @@ private theorem self_add (v : Label k) : v+v=0 := by
   change v i + v i = 0
   rw [← two_mul,show (2 : ZMod 2) = 0 by decide,zero_mul]
 
-private theorem decode {f : I → Label k} {a b c : Finset I}
+theorem decode {f : I → Label k} {a b c : Finset I}
     (hc : Free f c) (hs : ∑ i ∈ a, f i = ∑ i ∈ b, f i) (hd : a \ c = b \ c) :
     a = b := by
   have he : ∑ i ∈ a \ b, f i = ∑ i ∈ b \ a, f i := by
@@ -45,7 +45,7 @@ private theorem decode {f : I → Label k} {a b c : Finset I}
   exact Subset.antisymm hf.1 hf.2
 
 omit [DecidableEq I] in
-private theorem large_fiber (F : Family I) (f : I → Label k) :
+theorem large_fiber (F : Family I) (f : I → Label k) :
     ∃ G ⊆ F, F.card ≤ 2^(k+1)*G.card ∧
       ∀ a ∈ G, ∀ b ∈ G, ∑ i ∈ a, f i = ∑ i ∈ b, f i := by
   let g (a : Finset I) := ∑ i ∈ a, f i
@@ -60,7 +60,7 @@ private theorem large_fiber (F : Family I) (f : I → Label k) :
 
 variable [Fintype I]
 
-private theorem many_free (S : Family I) (hk : ∀ a ∈ S, a.card = k) :
+theorem many_free (S : Family I) (hk : ∀ a ∈ S, a.card = k) :
     ∃ f : I → Label k, S.card ≤ 2*(S.filter (Free f)).card := by
   let L (f : I → Label k) := (S.filter (Free f)).card
   let V := I → Label k
