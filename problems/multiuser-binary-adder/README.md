@@ -18,6 +18,14 @@ Second bound. Excluding the marking orientation alone works at h=3, but beyond t
 
 Tilt by tG, write S=Σ exp(tG) and d=E G/n−q under the tilt. Choose an initial global orientation with uniform mean G≥nq so ln M/n ≤ ln S/n−tq for product size M. The second bound gives ln S/n−tq ≤ H−(δ−t)d. Mark each constant column in the tilt with probability p=1−exp(−t), with weight β=exp t−1 for each marked sign. Conditional on the marks with signs, the words are independent and the remaining code is uniquely decodable. Give each mark orientation budget β q/2 relative to the unmarked budget. Jensen's inequality for the joint measure gives
 
-    ln S/n−tq ≤ H + ln(1+β q) − tq − p q [λ(1−q)−L] + (λ(1−p)+p L)d.
+    ln S/n−tq ≤ H + ln(1+β q) − tq − p q [λ(1−q)−L] + (λ(1−p)+p(L+λ q))d.
 
-For sufficiently small positive t the intercept is strictly below H since the bracket is positive. Take t<δ and combine the bounds to get a uniform strict gap. The next step is formal verification.
+For sufficiently small positive t the intercept is strictly below H since the bracket is positive. Take t<δ and combine the bounds to get a uniform strict gap. The argument is now formalized as follows.
+
+## Verified result
+
+Lean. [PR #673](https://github.com/tomato414941/truth-mines/pull/673) proves a strictly positive gap ε_h, uniformly in block length, for every h≥3. All 18 changed modules and four downstream modules passed the local build and compiled axiom audit, and the static gate passed. In the proof δ is the reciprocal of the uniform mean of 1+2^(−h) times the sum over nontrivial even v of 2(1−χᵥ)/cᵥ, with cᵥ the absolute value of the respective Fourier coefficient. Put Δ=λ(1−q)−L, β=min(δ,Δ)/2 and t=ln(1+β). The gap formula is
+
+    ε_h=(δ−t)(Δp q−ln(1+β q)+tq)/(δ−t+λ−pΔ).
+
+This resolves the strict gap question. The exact zero-error rates remain unknown. The formula can give very small gaps at large h. The direct comparison for h≥3 is [Balogh et al., equation (1) and Table 1](https://arxiv.org/pdf/2312.11723#page=2). For h=2 the stronger separate bound in #671 merged after review.
