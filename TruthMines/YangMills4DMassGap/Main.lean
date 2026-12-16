@@ -2,6 +2,7 @@ module
 
 public import TruthMines.YangMills4DMassGap.CasimirPlaquetteScaling
 public import TruthMines.YangMills4DMassGap.StaticPotentialConfinement
+public import TruthMines.YangMills4DMassGap.UnconditionalLoopConfinement
 public import TruthMines.YangMills4DMassGap.ContinuumMassGapBridge
 
 /-!

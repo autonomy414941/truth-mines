@@ -56,6 +56,13 @@ witnesses for every continuum/thermodynamic interface predicate.
   - `avgPlaquette_le_casimir_ratio` and `plaquetteDefect_ge_casimir_ratio` (for all $\beta > 0$):
     $$u_p(N, L, \beta) \;\le\; \frac{12\beta}{(N^2 - 1) + 12\beta}, \qquad
       1 - u_p(N, L, \beta) \;\ge\; \frac{N^2 - 1}{(N^2 - 1) + 12\beta}.$$
+- **[PlaquetteThermodynamics.lean](PlaquetteThermodynamics.lean)** establishes infinite-temperature
+  vanishing (`avgPlaquette_zero`), **strict all-coupling positivity and sub-uniticity**
+  $0 < u_p(N, L, \beta) < 1$ for every $N \ge 2$, $L_\mu \ge 2$, and $\beta > 0$ (`avgPlaquette_pos`,
+  `avgPlaquette_lt_one`), and **self-contained volume-uniform weak-coupling UV ordering**
+  (`exists_beta_plaquetteDefect_le`): for every $N \ge 1$ and $\varepsilon > 0$, there exists a
+  threshold $\beta_0(N, \varepsilon) > 0$ independent of $L$ such that $0 \le 1 - u_p(N, L, \beta) \le \varepsilon$
+  across all 4D periodic tori $L$ and all $\beta \ge \beta_0$.
 
 ### 3. Multi-Slab `ℤ_N^R` Center-Vortex Decay, 4D OS Reflection Positivity, and Bachas Static-Potential Concavity
 - **[WilsonLoopDefs.lean](WilsonLoopDefs.lean)**, **[CenterVortexDecay.lean](CenterVortexDecay.lean)**,
@@ -96,6 +103,22 @@ witnesses for every continuum/thermodynamic interface predicate.
     monotonicity (`staticPotential_monotone`), subadditivity (`staticPotential_subadditive`), and
     asymptotic string-tension convergence with global non-screening bound $V(r) \ge \sigma(V) r$
     (`staticPotential_tendsto_stringTension_and_lowerBound`).
+- **[UnconditionalLoopConfinement.lean](UnconditionalLoopConfinement.lean)** proves two-axis OS
+  plaquette-to-loop domination $\|\langle W_{1\times 1}\rangle_\beta\|^{4 r t} \le \operatorname{Re}\langle W_{(2r)\times (2t)}\rangle_\beta$
+  (`rectWilsonLoop_even_ge_plaquette_pow`) and hypercubic plaquette equidistribution on isotropic
+  even tori `isoTorus (2 * M)`, eliminating **all** loop-positivity hypotheses across every
+  $N \ge 2$, $M \ge 1$, and $\beta > 0$:
+  - **Unconditional all-coupling Wilson-loop positivity** (`rectWilsonLoop_even_pos_all_couplings`):
+    $0 < u_p(\beta)^{4 r t} \le \operatorname{Re}\langle W_{(2r)\times (2t)}\rangle_\beta$;
+  - **Unconditional all-coupling 4D `SU(N)` Bachas spatial concavity**
+    (`finiteStaticPotential_concave_unconditional`, zero positivity hypotheses);
+  - **Unconditional all-coupling two-sided per-area lattice string-tension enclosure**
+    (`rectWilsonLoop_areaTension_twoSided_bounds`, for $1 \le r, t < M$):
+    $$0 \;<\; \frac{-\ln(1 - e^{-12\beta})}{\min(2r, 2t)}
+      \;\le\; \frac{-\ln\operatorname{Re}\langle W_{(2r)\times (2t)}\rangle_\beta}{(2r)(2t)}
+      \;\le\; -\ln u_p(\beta);$$
+  - **Self-contained volume- and loop-size-uniform weak-coupling UV string-tension vanishing**
+    (`exists_beta_areaTension_le`) as $\beta \to \infty$, without external companion preprints.
 
 ### 4. Glueball Slice-Correlator OS Hankel Positivity and Two-Loop RG Continuum Bridge
 - **[TimeShiftAndZeroSlice.lean](TimeShiftAndZeroSlice.lean)** and
