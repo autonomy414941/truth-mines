@@ -1,0 +1,51 @@
+schema_version = 1
+family = "robbins-rank-lower"
+description = "Deterministic lower bound on the limiting expected rank in Robbins' full-information stopping problem."
+
+[[claims]]
+id = "robbins-rank-above-228"
+summary = "The limiting optimal expected rank is strictly greater than 57/25."
+tier = "standard"
+lean_reduction = ["TruthMines.RobbinsRank.Tails"]
+
+[[claims.inputs]]
+path = "grid.txt"
+sha256 = "f4ca5ce577a1b07eec3ec2497b3b95e052b539290a66c39fecabd8d1a74b4e7d"
+
+[[claims.inputs]]
+path = "coarse.txt"
+sha256 = "89ee138029ac26e30b773414e7e00cf759adcd9b426c84d97bd5886401a4f297"
+
+[[claims.inputs]]
+path = "weak.txt"
+sha256 = "0f23ada64d0671862297b27190e675639cd25aae754eae6e23f20db9c5bdabdd"
+
+[[claims.build]]
+name = "compile-replay"
+argv = ["g++", "-std=c++20", "-O3", "-Wall", "-Wextra", "-Wshadow",
+    "-fsanitize=signed-integer-overflow", "-fno-sanitize-recover=all",
+    "{family_dir}/replay.cpp", "-o", "{build_dir}/replay"]
+timeout_seconds = 60
+
+[[claims.checks]]
+name = "integrated-residual"
+kind = "positive"
+argv = ["{build_dir}/replay", "{family_dir}/grid.txt"]
+timeout_seconds = 590
+expect_stdout_contains = ["Total upper numerator 43732294691", "Verified expected rank above 57/25."]
+
+[[claims.checks]]
+name = "over-budget-first-band"
+kind = "negative"
+argv = ["{build_dir}/replay", "{family_dir}/coarse.txt"]
+timeout_seconds = 10
+expect_exit = 1
+expect_stderr_contains = ["band over budget"]
+
+[[claims.checks]]
+name = "insufficient-overall-accuracy"
+kind = "negative"
+argv = ["{build_dir}/replay", "{family_dir}/weak.txt"]
+timeout_seconds = 30
+expect_exit = 1
+expect_stderr_contains = ["insufficient lower bound"]
