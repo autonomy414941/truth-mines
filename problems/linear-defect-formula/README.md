@@ -10,13 +10,17 @@ Resolve [Wang and Dong, Conjecture 13](https://arxiv.org/abs/2610.39833v2), part
 
 Wang and Dong prove the matching binary lower bound and equality at defects 4 and 5. Their [further notes](https://github.com/dongxuelian2/cerny-direct-attack/pull/35) reduce each remaining defect to a finite test and give sufficient matching and rotation conditions. The unproved range is m≥6 and n−|B|≥3m.
 
-[Ready PR #568](https://github.com/tomato414941/truth-mines/pull/568) proves an upper bound min(n−|B|,(1/3+ε)m²) for all sufficiently large m, uniformly over the other parameters. It holds for arbitrary S. Pure compression suffices when n≥C(ε)m and m is large. The previous defect term was the Frankl–Pin binomial (m+2 choose 2). The gap in order of growth remains open.
+[Merged PR #568](https://github.com/tomato414941/truth-mines/pull/568) proves an upper bound min(n−|B|,(1/3+ε)m²) for all sufficiently large m, uniformly over the other parameters. It holds for arbitrary S. Pure compression suffices when n≥C(ε)m and m is large. The previous defect term was the Frankl–Pin binomial (m+2 choose 2). The gap in order of growth remains open.
 
 ## Ruled out
 
 - **Lean.** If the shortest compression time is at least βm² and n/m tends to infinity, a short word v chosen at a stable rank scale as in #568 has defect d with 2β−o(1) ≤ (d/m)² ≤ 1−β+o(1). In particular neither negligible short defect nor short defect m−o(m) supports a positive quadratic coefficient. This follows by taking the precision in `tradeoff` arbitrarily high.
 - **Argument.** An isolated slow core without strong connectivity cannot certify a violation. Reservoir states must have a way to enter the core, which may cause a much earlier collision.
-- **Computation.** Searching a cyclic core with a long full queue reproduced the sharp 3m−1 examples. The candidate delays of at least 3m checked so far came from nonsynchronizing automata, as verified by reverse breadth-first search on pairs. Timed out cases carry no information.
+- **Computation.** Searching a cyclic core with a long full queue reproduced the sharp 3m−1 examples. The candidate delays of at least 3m among the returned models came from nonsynchronizing automata, as verified by reverse breadth-first search on pairs. Timed out cases carry no information.
+
+## Connection to prescribed-state compression
+
+The turn log gives an argument, still unformalized, relating subquadratic growth for this problem to subquadratic growth of the worst prescribed-state merger f(k) in [Szykuła, Conjecture 6](https://arxiv.org/abs/2608.24245). A quadratic delay forces an early merge graph with only O(m) nonisolated states, by applying Hajnal with bounded slack on a suitable m-step interval. Shortening the isolated reservoir then gives an O(m)-state example with a prescribed-state delay Ω(m²). In reverse, padding a prescribed state by a path of adjacent swaps gives a reachable example at defect k−1 with delay at least f(k)+2, so the exact linear defect formula would imply f(k)≤3k−6 for k≥5.
 
 ## Next
 
@@ -24,4 +28,4 @@ Study whether the remaining positive intermediate ratios d/m force faster compre
 
 ## Branch / PR
 
-`dense-avoid-compress`, [#568](https://github.com/tomato414941/truth-mines/pull/568), commit `72632faf`, Ready for independent review. The scoped build and compiled proof audit passed for 10 changed modules and 38 downstream importers.
+`dense-avoid-compress`, [#568](https://github.com/tomato414941/truth-mines/pull/568), commit `72632faf`, merged after unanimous independent review and successful CI. The scoped build and compiled proof audit passed for 10 changed modules and 38 downstream importers.
