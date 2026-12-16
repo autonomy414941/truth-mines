@@ -1,5 +1,3 @@
-Status: open
-
 # Small-light planar six-body finiteness
 
 Scope: physical fibres at fixed primaries, with three sufficiently small positive additional masses. Full Smale 6 remains open.
@@ -16,3 +14,8 @@ This was not submitted as a new theorem: Palmore's related continuation count is
 ## Positive-weight anisotropic triple
 
 Draft PR 526 now has an independent rational replacement for the monodromy step. For two distinct positive stiffness eigenvalues and three fixed positive weights, the trace/determinant conic has Laurent coordinates s_e and commutator coefficients g_e. Put A_e=g_e^3/s_e^2. The necessary equation (sum A_e)^3-27 times the product A_e=0 is nonzero by a pole at an edge-coordinate zero; its total pole order is at most 42. This bounds the labeled physical limiting triples by 168 noncollinear, 180 with collinear. It proves complex isolation for the relevant branch but does not bound the full six-body fibre. Replayed the symbolic identity and submission gate. The prior-art scan was partial; no sharpness or priority claim. Next: extend this exact simplification to the zero-weight charts or pursue the remaining effective primary tails.
+
+
+## Sharp two-positive/one-test boundary count
+
+Draft PR 526 now sharpens the positive-definite anisotropic zero-weight boundary chart. Normalize binary separation and axial stiffness to one. At a nonaxial test point the inverse-cube distances are affine in x; the distance-difference equation has a third derivative of strict sign, so there are at most three nonaxial abscissae, hence at most nine physical test positions with the axial three. Equal binary and transverse stiffness two attain nine, certified by rational comparisons. The balanced pair counts are five, nine, seven with thresholds at its exterior-axis inverse-cube sum and at eight. Local complex isolation holds even when an axial Hessian is singular. This is not a bound for finite positive six-body masses. Exact witness replay and static gate passed, prior-art scan complete with no upstream match; no priority claim. Remaining routes: effective isosceles tails, unrelated unequal primaries, or review of the aggregate six-body charts.
