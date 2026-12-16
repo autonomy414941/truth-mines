@@ -100,8 +100,9 @@ Author audit of the late moving-cusp charts checked the normalized projection de
 
 
 
-## Separate 4+2 chamber
 
-Draft 526 handles degenerate primaries and scalar sites whose force-coordinate germ is not even, plus all unequal limiting light fractions. Higher complex pole coefficients exclude even germs in both remaining noncollinear four-primary symmetry classes (centred equilateral triangle and equal-opposite rhombus). The remaining general obstruction is a scalar restricted site at a collinear primary limit with equal light fractions. Exact pole algebra replay passed; independent review remains.
+## General 4+2 boundary regime
+
+Draft 526 now has a candidate uniform finite-fibre theorem near every fixed positive four-primary vector with sufficiently small total light mass and arbitrary positive light ratio. The last collinear scalar obstruction is closed by central-source polynomial coprimality and six isolated antipodal pole intervals; all four admissible restricted Hessians were proved nonscalar. Exact replays and static checks passed. Independent review of the complex projections and analytic gluing is pending. This does not cover arbitrary six masses away from the small-two-light boundary.
 
 Status: open
