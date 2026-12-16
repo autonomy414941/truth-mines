@@ -7527,8 +7527,9 @@ theorem exists_subseq_spIso_octahedralCertified_osQuotient_and_continuousTime_ma
     βseq hβ_top hphys_vol (fun _ => 0) mseq hmesh htemp_sched
     hseq_spatial hhalf_ratio rseq hR_phys Fseq hF Zseq hos_bd huv_os
 
-/-- **Spatially Isotropic (`spIsoTorus`) Semidirect-Product `O_h × ℤ_2^{(C)}` Lattice-`A_1^{++}`-Certified
-Unified `OSQuotientSpace` & Continuous-Time Continuum Mass-Gap Theorem from Single-Collar 3D
+/-- **Spatially Isotropic (`spIsoTorus`) 48-Element Semidirect-Product `O_h` Plus Charge-Conjugation
+`ℤ_2^{(C)}` (96-Element Direct-Product `O_h × ℤ_2^{(C)}`) Lattice-`A_1^{++}`-Certified Unified
+`OSQuotientSpace` & Continuous-Time Continuum Mass-Gap Theorem from Single-Collar 3D
 Conditional-Fluctuation Variance-Ratio Floor**:
 Along `spIsoTorus (2 * Mseq k) (Ls_seq k)` (`3 ≤ Ls_seq k`), combines:
 1. Genuine faithful 48-element semidirect-product group homomorphism
@@ -7715,5 +7716,856 @@ theorem exists_subseq_spIso_A1ppCertified_osQuotient_and_continuousTime_massGap_
       (osCrossCorrelator_eq_zero_of_chargeConj_even_odd (βseq k)
         (zeroSliceOctahedralScalarPlaquette_chargeConjConfig 0) hGC τ).2,
     hbase.2.2.2.1, hbase.2.2.2.2⟩
+
+/-! ## Section 12: Volume-Uniform Single-Block Clover Contraction, 96-Element `O_h × ℤ_2^{(C)}`
+Direct Product (`C = +1` Kernel Analysis), and Half-Interval Log-Step-Ratio Sum Formulation -/
+
+/-- **Pointwise Single-Link `SU(N)` Haar Variance Floor for `zeroSliceOctahedralScalarPlaquette`**:
+For `x : Site4D L` (`2 ≤ L 0`, `∀ i : Fin 3, 3 ≤ L i.succ`), resampling the single spatial link
+`e₁ = plaquetteBoundaryLinks (zeroSliceCloverPlaquette x ((0, 1), false, false)) 1` on slice
+`x_0 = 0` yields `linkHaarVariance e₁ (zeroSliceOctahedralScalarPlaquette x) U ≥ (1 / 144) * haarTraceVariance N`
+uniformly across all configurations `U` and all 4D torus sizes `L`. -/
+theorem linkHaarVariance_zeroSliceOctahedralScalarPlaquette_ge
+    {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (hL0 : 2 ≤ L 0) (hLs : ∀ i : Fin 3, 3 ≤ L i.succ)
+    (x : Site4D L) (U : GaugeConfig N L) :
+    (1 / 144 : ℝ) * haarTraceVariance N ≤
+      linkHaarVariance
+        (plaquetteBoundaryLinks
+          (zeroSliceCloverPlaquette x (⟨(0, 1), by decide⟩, false, false)) 1)
+        (zeroSliceOctahedralScalarPlaquette x) U := by
+  have hL : ∀ μ : Fin 4, 2 ≤ L μ := by
+    intro μ; refine Fin.cases hL0 (fun i => le_trans (by decide : 2 ≤ 3) (hLs i)) μ
+  let c0 : CloverIdx := (⟨(0, 1), by decide⟩, false, false)
+  let p₀ : Plaquette4D L := zeroSliceCloverPlaquette x c0
+  let e₁ : Link4D L := plaquetteBoundaryLinks p₀ 1
+  let P : GaugeConfig N L → ℝ := zeroSliceOctahedralScalarPlaquette x
+  have hz_add1_ne : ∀ (i : Fin 3) (z : ZMod (L i.succ)), z + 1 ≠ z := by
+    intro i z hc
+    have h10 : (1 : ZMod (L i.succ)) = 0 := by
+      have := congrArg (· - z) hc; ring_nf at this; exact this
+    have hv := congrArg ZMod.val h10
+    have hLi := hLs i
+    rw [ZMod.val_one_eq_one_mod, Nat.mod_eq_of_lt (by omega), ZMod.val_zero] at hv
+    omega
+  have hz_sub1_ne_add1 : ∀ (i : Fin 3) (z : ZMod (L i.succ)), z - 1 ≠ z + 1 := by
+    intro i z hc
+    have h20 : (2 : ZMod (L i.succ)) = 0 := by
+      have := congrArg (fun w => (z + 1) - w) hc
+      have h1 : (z + 1) - (z - 1) = (2 : ZMod (L i.succ)) := by ring
+      have h2 : (z + 1) - (z + 1) = (0 : ZMod (L i.succ)) := by ring
+      rw [h1, h2] at this
+      exact this
+    have hv := congrArg ZMod.val h20
+    have hLi := hLs i
+    have hv2 : ((2 : ℕ) : ZMod (L i.succ)).val = 2 := ZMod.val_natCast_of_lt (by omega)
+    rw [ZMod.val_zero] at hv
+    exact absurd (hv2.symm.trans hv) (by omega)
+  have hnot_mem_other : ∀ c : CloverIdx, c ≠ c0 →
+      e₁ ∉ boundaryFinset (zeroSliceCloverPlaquette x c) := by
+    rintro ⟨⟨⟨a, b⟩, hab⟩, b₁, b₂⟩ hne hmem
+    rcases Finset.mem_image.mp hmem with ⟨j, _, hj⟩
+    have he₁_def : e₁ = (shiftSite (Function.update x 0 0) 1, (2 : Fin 4)) := rfl
+    rw [he₁_def] at hj
+    fin_cases a <;> fin_cases b
+    · exact absurd hab (by decide)
+    · fin_cases j
+      · have hd := congrArg Prod.snd hj
+        dsimp [plaquetteBoundaryLinks, zeroSliceCloverPlaquette] at hd
+        exact absurd hd (by decide)
+      · have hs1 := congrArg (fun e : Link4D L => e.1 ((0 : Fin 3).succ)) hj
+        have hs2 := congrArg (fun e : Link4D L => e.1 ((1 : Fin 3).succ)) hj
+        dsimp [plaquetteBoundaryLinks, zeroSliceCloverPlaquette, shiftSite, unshiftSiteIf] at hs1 hs2
+        cases hb1 : b₁
+        · cases hb2 : b₂
+          · exact hne (by subst hb1 hb2; rfl)
+          · subst hb1 hb2
+            simp only [↓reduceIte, Bool.false_eq_true, Function.update_self,
+              Function.update_of_ne (by decide : (2 : Fin 4) ≠ 1)] at hs2
+            have hs2' : (Function.update x 0 0) ((1 : Fin 3).succ) - 1 =
+                (Function.update x 0 0) ((1 : Fin 3).succ) := hs2
+            exact hz_add1_ne 1 ((Function.update x 0 0) ((1 : Fin 3).succ) - 1) (by
+              calc ((Function.update x 0 0) ((1 : Fin 3).succ) - 1) + 1
+                  = (Function.update x 0 0) ((1 : Fin 3).succ) := by ring
+                _ = (Function.update x 0 0) ((1 : Fin 3).succ) - 1 := hs2'.symm)
+        · subst hb1
+          cases hb2 : b₂ <;>
+            { subst hb2
+              simp only [↓reduceIte, Bool.false_eq_true, Function.update_self,
+                Function.update_of_ne (by decide : (1 : Fin 4) ≠ 2)] at hs1
+              have hsub : ((Function.update x 0 0) 1 - 1) + 1 = (Function.update x 0 0) 1 := by ring
+              rw [hsub] at hs1
+              exact hz_add1_ne 0 ((Function.update x 0 0) 1) hs1.symm }
+      · have hd := congrArg Prod.snd hj
+        dsimp [plaquetteBoundaryLinks, zeroSliceCloverPlaquette] at hd
+        exact absurd hd (by decide)
+      · have hs1 := congrArg (fun e : Link4D L => e.1 ((0 : Fin 3).succ)) hj
+        dsimp [plaquetteBoundaryLinks, zeroSliceCloverPlaquette, shiftSite, unshiftSiteIf] at hs1
+        cases hb1 : b₁ <;> cases hb2 : b₂ <;>
+          { subst hb1 hb2
+            simp only [↓reduceIte, Bool.false_eq_true, Function.update_self,
+              Function.update_of_ne (by decide : (1 : Fin 4) ≠ 2)] at hs1
+            first
+            | exact hz_add1_ne 0 ((Function.update x 0 0) 1) hs1.symm
+            | exact hz_sub1_ne_add1 0 ((Function.update x 0 0) 1) hs1 }
+    · fin_cases j <;>
+        { have hd := congrArg Prod.snd hj
+          dsimp [plaquetteBoundaryLinks, zeroSliceCloverPlaquette] at hd
+          exact absurd hd (by decide) }
+    · exact absurd hab (by decide)
+    · exact absurd hab (by decide)
+    · fin_cases j <;>
+        { have hs1 := congrArg (fun e : Link4D L => e.1 ((0 : Fin 3).succ)) hj
+          dsimp [plaquetteBoundaryLinks, zeroSliceCloverPlaquette, shiftSite, unshiftSiteIf] at hs1
+          cases hb1 : b₁ <;> cases hb2 : b₂ <;>
+            { subst hb1 hb2
+              simp only [↓reduceIte, Bool.false_eq_true, Function.update_self,
+                Function.update_of_ne (by decide : (1 : Fin 4) ≠ 2),
+                Function.update_of_ne (by decide : (1 : Fin 4) ≠ 3)] at hs1
+              exact hz_add1_ne 0 ((Function.update x 0 0) 1) hs1.symm } }
+    · exact absurd hab (by decide)
+    · exact absurd hab (by decide)
+    · exact absurd hab (by decide)
+  have hinj := plaquetteBoundaryLinks_injective hL p₀
+  have hne0 : plaquetteBoundaryLinks p₀ 0 ≠ e₁ := fun h =>
+    absurd (hinj h) (show (0 : Fin 4) ≠ 1 by decide)
+  have hne2 : plaquetteBoundaryLinks p₀ 2 ≠ e₁ := fun h =>
+    absurd (hinj h) (show (2 : Fin 4) ≠ 1 by decide)
+  have hne3 : plaquetteBoundaryLinks p₀ 3 ≠ e₁ := fun h =>
+    absurd (hinj h) (show (3 : Fin 4) ≠ 1 by decide)
+  let W : SUN N :=
+    (U (plaquetteBoundaryLinks p₀ 2))⁻¹ *
+      (U (plaquetteBoundaryLinks p₀ 3))⁻¹ *
+      U (plaquetteBoundaryLinks p₀ 0)
+  let c_rest : ℝ :=
+    (∑ c ∈ (Finset.univ : Finset CloverIdx).erase c0,
+      (plaquetteHolonomy U (zeroSliceCloverPlaquette x c)).1.trace.re) / (12 * (N : ℝ))
+  have hPU_eq : ∀ V : SUN N,
+      P (Function.update U e₁ V) =
+        c_rest + (1 / 12 : ℝ) * ((V * W).1.trace.re / (N : ℝ)) := by
+    intro V
+    dsimp only [P, zeroSliceOctahedralScalarPlaquette, c_rest]
+    rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ c0)]
+    have hother_eq :
+        (∑ c ∈ (Finset.univ : Finset CloverIdx).erase c0,
+          (plaquetteHolonomy (Function.update U e₁ V)
+            (zeroSliceCloverPlaquette x c)).1.trace.re) =
+        ∑ c ∈ (Finset.univ : Finset CloverIdx).erase c0,
+          (plaquetteHolonomy U (zeroSliceCloverPlaquette x c)).1.trace.re := by
+      refine Finset.sum_congr rfl fun c hc => ?_
+      rw [plaquetteHolonomy_update_of_not_mem_boundaryFinset
+        (hnot_mem_other c (Finset.ne_of_mem_erase hc))]
+    rw [hother_eq]
+    have hhol12 :
+        (plaquetteHolonomy (Function.update U e₁ V) p₀).1.trace = (V * W).1.trace := by
+      have hmul : plaquetteHolonomy (Function.update U e₁ V) p₀ =
+          U (plaquetteBoundaryLinks p₀ 0) * V *
+            (U (plaquetteBoundaryLinks p₀ 2))⁻¹ *
+            (U (plaquetteBoundaryLinks p₀ 3))⁻¹ := by
+        change Function.update U e₁ V (plaquetteBoundaryLinks p₀ 0) *
+            Function.update U e₁ V e₁ *
+            (Function.update U e₁ V (plaquetteBoundaryLinks p₀ 2))⁻¹ *
+            (Function.update U e₁ V (plaquetteBoundaryLinks p₀ 3))⁻¹ = _
+        rw [Function.update_of_ne hne0, Function.update_self,
+          Function.update_of_ne hne2, Function.update_of_ne hne3]
+      rw [hmul]
+      change ((U (plaquetteBoundaryLinks p₀ 0)).1 * V.1 *
+          ((U (plaquetteBoundaryLinks p₀ 2))⁻¹).1 *
+          ((U (plaquetteBoundaryLinks p₀ 3))⁻¹).1).trace =
+        (V.1 * (((U (plaquetteBoundaryLinks p₀ 2))⁻¹).1 *
+          ((U (plaquetteBoundaryLinks p₀ 3))⁻¹).1 *
+          (U (plaquetteBoundaryLinks p₀ 0)).1)).trace
+      have hassoc :
+          (U (plaquetteBoundaryLinks p₀ 0)).1 * V.1 *
+            ((U (plaquetteBoundaryLinks p₀ 2))⁻¹).1 *
+            ((U (plaquetteBoundaryLinks p₀ 3))⁻¹).1 =
+          (U (plaquetteBoundaryLinks p₀ 0)).1 *
+            (V.1 * (((U (plaquetteBoundaryLinks p₀ 2))⁻¹).1 *
+              ((U (plaquetteBoundaryLinks p₀ 3))⁻¹).1)) := by
+        simp only [Matrix.mul_assoc]
+      rw [hassoc, Matrix.trace_mul_comm]
+      simp only [Matrix.mul_assoc]
+    change ((plaquetteHolonomy (Function.update U e₁ V) p₀).1.trace.re + _) / (12 * (N : ℝ)) = _
+    rw [hhol12]
+    ring
+  calc
+    (1 / 144 : ℝ) * haarTraceVariance N
+        ≤ (1 / 144 : ℝ) *
+            ∫ V : SUN N,
+              ((V * W).1.trace.re / (N : ℝ) - 12 * (linkHaarMean e₁ P U - c_rest)) ^ 2
+              ∂(sunHaar N) :=
+          mul_le_mul_of_nonneg_left
+            (haarTraceVariance_le_mul_right_sq_oct W (12 * (linkHaarMean e₁ P U - c_rest)))
+            (by positivity)
+    _ = ∫ V : SUN N,
+          (1 / 144 : ℝ) *
+            ((V * W).1.trace.re / (N : ℝ) - 12 * (linkHaarMean e₁ P U - c_rest)) ^ 2
+          ∂(sunHaar N) := (integral_const_mul _ _).symm
+    _ = linkHaarVariance e₁ P U := by
+          unfold linkHaarVariance
+          refine integral_congr_ae (Filter.Eventually.of_forall fun V => ?_)
+          dsimp only
+          rw [hPU_eq V]
+          ring
+
+/-- **4D-Volume-Uniform Single-Block Variance Contraction of `zeroSliceOctahedralScalarPlaquette`
+(`1 ≤ ℓ ≤ M`, `β ≥ 0`)**:
+Applies `exp_neg_twelve_mul_linkHaarVariance_le_blockFoldedTransfer_fluct` to eliminate the
+full-slice Doeblin spatial-volume loss `exp(-12 β L_1 L_2 L_3)` for the `O_h` clover observable:
+`Var_β(blockFoldedTransfer M 0 β ℓ P) ≤ (1 - (1 / 144) e^{-12 β} haarTraceVariance N) Var_β(P)`
+across **all** spatial torus extents `L_1, L_2, L_3 ≥ 3` and temporal half-extents `M ≥ ℓ ≥ 1`
+(note that extending this fixed-`β` single-observable contraction to arbitrary delocalized two-slice
+gauge-invariant collar observables and to uniform `q₀ < 1` as `β → ∞` remains open). -/
+theorem wilsonVariance_blockFoldedTransfer_octahedralPlaquette_le_volumeUniform
+    {N : ℕ} (hN : 2 ≤ N) {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    {M ℓ : ℕ} (heven : L 0 = 2 * M) (hℓ : 1 ≤ ℓ) (hℓM : ℓ ≤ M)
+    (hLs : ∀ i : Fin 3, 3 ≤ L i.succ) {β : ℝ} (hβ : 0 ≤ β) (x : Site4D L) :
+    0 < (1 / 144 : ℝ) * Real.exp (-12 * β) * haarTraceVariance N ∧
+      1 - (1 / 144 : ℝ) * Real.exp (-12 * β) * haarTraceVariance N < 1 ∧
+      wilsonVariance N L β
+          (blockFoldedTransfer M 0 β ℓ (zeroSliceOctahedralScalarPlaquette x)) ≤
+        (1 - (1 / 144 : ℝ) * Real.exp (-12 * β) * haarTraceVariance N) *
+          wilsonVariance N L β (zeroSliceOctahedralScalarPlaquette x) := by
+  have hN1 : 1 ≤ N := by omega
+  have hL0 : 2 ≤ L 0 := by omega
+  let P : GaugeConfig N L → ℝ := zeroSliceOctahedralScalarPlaquette x
+  have hP_cont : Continuous P := continuous_zeroSliceOctahedralScalarPlaquette x
+  have hP_zero : IsZeroSliceSpatialObservable P :=
+    isZeroSliceSpatialObservable_zeroSliceOctahedralScalarPlaquette x
+  have hP_supp0 : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsPastFoldedLink M 0 e → U₁ e = U₂ e) → P U₁ = P U₂ :=
+    fun U₁ U₂ heq => hP_zero U₁ U₂ fun ⟨y, μ⟩ hμ hy0 =>
+      heq (y, μ) ((isPastFoldedLink_zero_iff heven (y, μ)).mpr ⟨hμ, hy0⟩)
+  let c0 : CloverIdx := (⟨(0, 1), by decide⟩, false, false)
+  let e₁ : Link4D L := plaquetteBoundaryLinks (zeroSliceCloverPlaquette x c0) 1
+  have he₁_def : e₁ = (shiftSite (Function.update x 0 0) 1, (2 : Fin 4)) := rfl
+  have he₁_past0 : IsPastFoldedLink M 0 e₁ := by
+    rw [isPastFoldedLink_zero_iff heven, he₁_def]
+    exact ⟨show (2 : Fin 4) ≠ 0 by decide, by simp [shiftSite]⟩
+  have he₁_pastm : IsPastFoldedLink M (0 + ℓ - 1) e₁ :=
+    IsPastFoldedLink.mono (Nat.zero_le _) he₁_past0
+  have hfluct_ge :
+      (1 / 144 : ℝ) * Real.exp (-12 * β) * haarTraceVariance N ≤
+        wilsonExpectation N L β (fun U => (P U - blockFoldedTransfer M 0 β ℓ P U) ^ 2) := by
+    have hhaar_ge : (1 / 144 : ℝ) * haarTraceVariance N ≤
+        wilsonExpectation N L β (linkHaarVariance e₁ P) := by
+      have hconst := (wilsonExpectation_const (N := N) (L := L) β
+        ((1 / 144 : ℝ) * haarTraceVariance N)).symm
+      rw [hconst]
+      unfold wilsonExpectation
+      refine div_le_div_of_nonneg_right ?_ (le_of_lt (partitionFunction_pos N L β))
+      exact integral_mono
+        ((continuous_const.mul (continuous_boltzmannWeight β)).integrable_of_hasCompactSupport
+          (HasCompactSupport.of_compactSpace _))
+        (((continuous_linkHaarVariance e₁ hP_cont).mul
+          (continuous_boltzmannWeight β)).integrable_of_hasCompactSupport
+          (HasCompactSupport.of_compactSpace _))
+        fun U => mul_le_mul_of_nonneg_right
+          (linkHaarVariance_zeroSliceOctahedralScalarPlaquette_ge hL0 hLs x U)
+          (le_of_lt (boltzmannWeight_pos β U))
+    have h1 := exp_neg_twelve_mul_linkHaarVariance_le_blockFoldedTransfer_fluct
+      hN1 heven hℓ (by omega : 0 + ℓ ≤ M) hβ he₁_pastm hP_cont hP_supp0
+    have h2 : (1 / 144 : ℝ) * Real.exp (-12 * β) * haarTraceVariance N ≤
+        Real.exp (-12 * β) * wilsonExpectation N L β (linkHaarVariance e₁ P) := by
+      calc
+        (1 / 144 : ℝ) * Real.exp (-12 * β) * haarTraceVariance N
+            = Real.exp (-12 * β) * ((1 / 144 : ℝ) * haarTraceVariance N) := by ring
+        _ ≤ Real.exp (-12 * β) * wilsonExpectation N L β (linkHaarVariance e₁ P) :=
+              mul_le_mul_of_nonneg_left hhaar_ge (le_of_lt (Real.exp_pos _))
+    exact le_trans h2 h1
+  have hVP_eq : wilsonVariance N L β P = sliceConnectedCorrelator N L β P 0 := by
+    unfold wilsonVariance sliceConnectedCorrelator
+    have hcast : ((0 : ℕ) : ZMod (L 0)) = 0 := Nat.cast_zero
+    simp_rw [hcast, timeShiftConfig_zero, sq]
+  have hVP_le1 : wilsonVariance N L β P ≤ 1 := by
+    rw [hVP_eq]
+    exact (zeroSliceOctahedralScalarPlaquette_correlator_zero_ge_volumeUniform
+      hN hL0 hLs hβ x).2
+  set c_fl : ℝ := (1 / 144 : ℝ) * Real.exp (-12 * β) * haarTraceVariance N
+  have hc_pos : 0 < c_fl :=
+    mul_pos (by positivity) (haarTraceVariance_pos hN)
+  have hfluct_var :
+      c_fl * wilsonVariance N L β P ≤
+        wilsonExpectation N L β (fun U => (P U - blockFoldedTransfer M 0 β ℓ P U) ^ 2) := by
+    calc
+      c_fl * wilsonVariance N L β P ≤ c_fl * 1 :=
+        mul_le_mul_of_nonneg_left hVP_le1 (le_of_lt hc_pos)
+      _ = c_fl := mul_one _
+      _ ≤ wilsonExpectation N L β (fun U => (P U - blockFoldedTransfer M 0 β ℓ P U) ^ 2) :=
+        hfluct_ge
+  have hcollapse : blockFoldedTransfer M 0 β ℓ P = foldedTransfer M (ℓ - 1) β P := by
+    simpa only [zero_add] using
+      blockFoldedTransfer_eq_foldedTransfer_last heven hℓ (by omega : 0 + ℓ ≤ M) β hP_cont hP_supp0
+  have hP_suppm : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsPastFoldedLink M (ℓ - 1) e → U₁ e = U₂ e) → P U₁ = P U₂ :=
+    fun _ _ heq => hP_supp0 _ _ fun e he => heq e (IsPastFoldedLink.mono (Nat.zero_le _) he)
+  have hpyth : wilsonExpectation N L β (fun U => (P U - blockFoldedTransfer M 0 β ℓ P U) ^ 2) +
+      wilsonVariance N L β (blockFoldedTransfer M 0 β ℓ P) =
+    wilsonVariance N L β P := by
+    rw [hcollapse]
+    exact wilsonVariance_foldedTransfer_pythagoras heven (by omega : ℓ - 1 < M) β hP_cont hP_suppm
+  refine ⟨hc_pos, by linarith, ?_⟩
+  linarith
+
+/-- **96-Element Direct-Product `O_h × ℤ_2^{(C)}` Group (`OctahedralChargeGroup96`)**:
+Combines the 48-element spatial octahedral semidirect product `OctahedralGroup48 ≅ S₃ ⋊ (ℤ/2ℤ)³`
+with the commuting 2-element charge-conjugation involution `ℤ_2^{(C)}`. -/
+@[ext]
+structure OctahedralChargeGroup96 where
+  oct : OctahedralGroup48
+  charge : Bool
+
+def octahedralChargeGroup96EquivProd :
+    OctahedralChargeGroup96 ≃ OctahedralGroup48 × Bool where
+  toFun g := (g.oct, g.charge)
+  invFun p := ⟨p.1, p.2⟩
+  left_inv g := by cases g; rfl
+  right_inv p := by cases p; rfl
+
+instance instFintypeOctahedralChargeGroup96 : Fintype OctahedralChargeGroup96 :=
+  Fintype.ofEquiv (OctahedralGroup48 × Bool) octahedralChargeGroup96EquivProd.symm
+
+theorem card_octahedralChargeGroup96 : Fintype.card OctahedralChargeGroup96 = 96 := by
+  rw [Fintype.card_congr octahedralChargeGroup96EquivProd, Fintype.card_prod,
+    card_octahedralGroup48, Fintype.card_bool]
+
+instance instGroupOctahedralChargeGroup96 : Group OctahedralChargeGroup96 where
+  mul a b := ⟨a.oct * b.oct, xor a.charge b.charge⟩
+  one := ⟨1, false⟩
+  inv a := ⟨a.oct⁻¹, a.charge⟩
+  mul_assoc a b c := OctahedralChargeGroup96.ext (mul_assoc a.oct b.oct c.oct)
+    (Bool.bne_assoc a.charge b.charge c.charge)
+  one_mul a := OctahedralChargeGroup96.ext (one_mul a.oct) (Bool.false_bne a.charge)
+  mul_one a := OctahedralChargeGroup96.ext (mul_one a.oct) (Bool.bne_false a.charge)
+  inv_mul_cancel a := by
+    rcases a with ⟨ao, false | true⟩
+    · exact OctahedralChargeGroup96.ext (inv_mul_cancel ao) rfl
+    · exact OctahedralChargeGroup96.ext (inv_mul_cancel ao) rfl
+
+/-- Contravariant configuration action of the 96-element direct product `O_h × ℤ_2^{(C)}`. -/
+noncomputable def octahedralChargeActConfig {N L₀ L_s : ℕ}
+    (gc : OctahedralChargeGroup96)
+    (U : GaugeConfig N (spIsoTorus L₀ L_s)) : GaugeConfig N (spIsoTorus L₀ L_s) :=
+  if gc.charge then chargeConjConfig (octahedralActConfig gc.oct U)
+  else octahedralActConfig gc.oct U
+
+theorem octahedralChargeActConfig_one {N L₀ L_s : ℕ}
+    [NeZero L₀] [NeZero L_s]
+    (U : GaugeConfig N (spIsoTorus L₀ L_s)) :
+    octahedralChargeActConfig (1 : OctahedralChargeGroup96) U = U := by
+  change (if false then _ else octahedralActConfig (1 : OctahedralGroup48) U) = U
+  simp [octahedralActConfig_one]
+
+theorem octahedralChargeActConfig_mul {N L₀ L_s : ℕ}
+    [NeZero L₀] [NeZero L_s]
+    (a b : OctahedralChargeGroup96)
+    (U : GaugeConfig N (spIsoTorus L₀ L_s)) :
+    octahedralChargeActConfig (a * b) U =
+      octahedralChargeActConfig b (octahedralChargeActConfig a U) := by
+  change (if xor a.charge b.charge then chargeConjConfig (octahedralActConfig (a.oct * b.oct) U)
+    else octahedralActConfig (a.oct * b.oct) U) = _
+  unfold octahedralChargeActConfig
+  cases ha : a.charge <;> cases hb : b.charge
+  · simp [octahedralActConfig_mul]
+  · simp [octahedralActConfig_mul]
+  · simp [octahedralActConfig_mul, chargeConjConfig_octahedralActConfig]
+  · simp [octahedralActConfig_mul, chargeConjConfig_octahedralActConfig,
+      chargeConjConfig_involutive]
+
+theorem zeroSliceOctahedralScalarPlaquette_octahedralChargeActConfig
+    {N L₀ L_s : ℕ} [NeZero L₀] [NeZero L_s]
+    (gc : OctahedralChargeGroup96)
+    (U : GaugeConfig N (spIsoTorus L₀ L_s)) :
+    zeroSliceOctahedralScalarPlaquette (0 : Site4D (spIsoTorus L₀ L_s))
+        (octahedralChargeActConfig gc U) =
+      zeroSliceOctahedralScalarPlaquette 0 U := by
+  unfold octahedralChargeActConfig
+  cases gc.charge
+  · simp [(zeroSliceOctahedralScalarPlaquette_octahedralAct gc.oct 0 U 0 0).2.1]
+  · simp [zeroSliceOctahedralScalarPlaquette_chargeConjConfig,
+      (zeroSliceOctahedralScalarPlaquette_octahedralAct gc.oct 0 U 0 0).2.1]
+
+/-- The pure charge-conjugation generator `(1, true)` of order `2` inside `OctahedralChargeGroup96`. -/
+def chargeConjElem96 : OctahedralChargeGroup96 := ⟨1, true⟩
+
+/-- **Explicit Kernel vs. Configuration Action of `ℤ_2^{(C)}` Inside `OctahedralChargeGroup96`**:
+`chargeConjElem96 ≠ 1` has order `2` (`chargeConjElem96 * chargeConjElem96 = 1`) and acts
+non-trivially on raw `SU(N)` link configurations `GaugeConfig N (spIsoTorus L₀ L_s)` (`N ≥ 2`),
+yet lies in the kernel of the induced action on **every** `C = +1` observable `F` (so faithfulness
+of the 48-element spatial `OctahedralGroup48` site action does **not** extend to a faithful action
+of the 96-element direct product `O_h × ℤ_2^{(C)}` on the `C = +1` observable sector). -/
+theorem octahedralChargeActConfig_chargeConj_kernel_on_C_even
+    {N L₀ L_s : ℕ} [NeZero L₀] [NeZero L_s] (hN : 2 ≤ N) :
+    chargeConjElem96 ≠ (1 : OctahedralChargeGroup96) ∧
+      chargeConjElem96 * chargeConjElem96 = 1 ∧
+      (∃ U : GaugeConfig N (spIsoTorus L₀ L_s),
+        octahedralChargeActConfig chargeConjElem96 U ≠ U) ∧
+      ∀ (F : GaugeConfig N (spIsoTorus L₀ L_s) → ℝ),
+        (∀ U, F (chargeConjConfig U) = F U) →
+        ∀ U, F (octahedralChargeActConfig chargeConjElem96 U) = F U := by
+  have hne : chargeConjElem96 ≠ (1 : OctahedralChargeGroup96) := fun h =>
+    Bool.noConfusion (congrArg OctahedralChargeGroup96.charge h)
+  have hsq : chargeConjElem96 * chargeConjElem96 = 1 :=
+    OctahedralChargeGroup96.ext (one_mul 1) rfl
+  let k0 : Fin N := ⟨0, by omega⟩
+  let k1 : Fin N := ⟨1, by omega⟩
+  have hk10 : k1 ≠ k0 := fun h => by
+    have hv := congrArg Fin.val h; dsimp [k0, k1] at hv; omega
+  let d : Fin N → ℂ := fun k =>
+    if k = k0 then Complex.I else if k = k1 then -Complex.I else 1
+  have hd_unit : Matrix.diagonal d ∈ Matrix.unitaryGroup (Fin N) ℂ := by
+    rw [Matrix.mem_unitaryGroup_iff, Matrix.star_eq_conjTranspose,
+      Matrix.diagonal_conjTranspose, Matrix.diagonal_mul_diagonal]
+    have hprod1 : (fun i : Fin N => d i * (star d) i) = fun _ => (1 : ℂ) := by
+      funext i
+      dsimp only [d, Pi.star_apply]
+      by_cases h0 : i = k0
+      · subst h0; simp
+      · by_cases h1 : i = k1
+        · subst h1; simp [hk10]
+        · simp [h0, h1]
+    rw [hprod1, Matrix.diagonal_one]
+  have hd_det : (Matrix.diagonal d).det = 1 := by
+    rw [Matrix.det_diagonal]
+    rw [← Finset.mul_prod_erase Finset.univ d (Finset.mem_univ k0)]
+    have hk1_mem : k1 ∈ (Finset.univ : Finset (Fin N)).erase k0 :=
+      Finset.mem_erase.mpr ⟨hk10, Finset.mem_univ k1⟩
+    rw [← Finset.mul_prod_erase _ d hk1_mem]
+    have hrest : ∏ x ∈ ((Finset.univ : Finset (Fin N)).erase k0).erase k1, d x = 1 := by
+      refine Finset.prod_eq_one fun x hx => ?_
+      have hx1 : x ≠ k1 := (Finset.mem_erase.mp hx).1
+      have hx0 : x ≠ k0 := (Finset.mem_erase.mp (Finset.mem_erase.mp hx).2).1
+      simp [d, hx0, hx1]
+    rw [hrest, mul_one]
+    simp [d, hk10]
+  let W₀ : SUN N := ⟨Matrix.diagonal d, Matrix.mem_specialUnitaryGroup_iff.mpr ⟨hd_unit, hd_det⟩⟩
+  let U₀ : GaugeConfig N (spIsoTorus L₀ L_s) := fun _ => W₀
+  have hU₀_ne : octahedralChargeActConfig chargeConjElem96 U₀ ≠ U₀ := by
+    intro hc
+    have heval := congrFun hc ((0 : Site4D (spIsoTorus L₀ L_s)), (0 : Fin 4))
+    unfold octahedralChargeActConfig chargeConjElem96 at heval
+    simp only [↓reduceIte, octahedralActConfig_one] at heval
+    have hmat := congrArg (fun M : SUN N => M.1 k0 k0) heval
+    change star (W₀.1 k0 k0) = W₀.1 k0 k0 at hmat
+    have hW00 : W₀.1 k0 k0 = Complex.I := by simp [W₀, d]
+    rw [hW00, Complex.star_def, Complex.conj_I] at hmat
+    have him := congrArg Complex.im hmat
+    norm_num at him
+  refine ⟨hne, hsq, ⟨U₀, hU₀_ne⟩, fun F hFC U => ?_⟩
+  unfold octahedralChargeActConfig chargeConjElem96
+  simp only [↓reduceIte, octahedralActConfig_one, hFC U]
+
+/-- **Half-Interval Telescopic Logarithmic Step-Ratio Sum (`[m / 2, m]`)**:
+Sums the single-step logarithmic effective masses `log (C (m / 2 + d) / C (m / 2 + d + 1))`
+across the positive-time half-interval `d ∈ {0, ..., m - m / 2 - 1}`. -/
+noncomputable def halfIntervalLogStepSum (C : ℕ → ℝ) (m : ℕ) : ℝ :=
+  ∑ d ∈ Finset.range (m - m / 2), Real.log (C (m / 2 + d) / C (m / 2 + d + 1))
+
+theorem telescoping_sum_log_div_eq (C : ℕ → ℝ) (a K : ℕ)
+    (hpos : ∀ d ≤ K, 0 < C (a + d)) :
+    (∑ d ∈ Finset.range K, Real.log (C (a + d) / C (a + d + 1))) =
+      Real.log (C a / C (a + K)) := by
+  induction K with
+  | zero =>
+      simp [div_self (ne_of_gt (by simpa using hpos 0 le_rfl))]
+  | succ K ih =>
+      rw [Finset.sum_range_succ, ih (fun d hd => hpos d (Nat.le_succ_of_le hd))]
+      have h0 : 0 < C a := by simpa using hpos 0 (Nat.zero_le _)
+      have hK : 0 < C (a + K) := hpos K (Nat.le_succ K)
+      have hK1 : 0 < C (a + (K + 1)) := hpos (K + 1) le_rfl
+      have hEq1 : a + K + 1 = a + (K + 1) := by omega
+      rw [hEq1, ← Real.log_mul (ne_of_gt (div_pos h0 hK)) (ne_of_gt (div_pos hK hK1))]
+      congr 1
+      field_simp [ne_of_gt hK, ne_of_gt hK1]
+
+theorem halfIntervalLogStepSum_eq_log_div (C : ℕ → ℝ) (m : ℕ)
+    (hpos : ∀ d ≤ m - m / 2, 0 < C (m / 2 + d)) :
+    halfIntervalLogStepSum C m = Real.log (C (m / 2) / C m) := by
+  unfold halfIntervalLogStepSum
+  rw [telescoping_sum_log_div_eq C (m / 2) (m - m / 2) hpos]
+  have hm_eq : m / 2 + (m - m / 2) = m := by omega
+  rw [hm_eq]
+
+/-- **Exact Equivalence Between Uniform Half-Interval Log-Step-Ratio Sum Upper Bound `B_half` and
+Positive-Time Half-Interval Lower Ratio `exp(-B_half) * C(m / 2) ≤ C(m)`**: -/
+theorem halfIntervalLogStepSum_le_iff_exp_neg_mul_le (C : ℕ → ℝ) (m : ℕ)
+    (hpos : ∀ d ≤ m - m / 2, 0 < C (m / 2 + d)) (B_half : ℝ) :
+    halfIntervalLogStepSum C m ≤ B_half ↔
+      Real.exp (-B_half) * C (m / 2) ≤ C m := by
+  rw [halfIntervalLogStepSum_eq_log_div C m hpos]
+  have h0 : 0 < C (m / 2) := by simpa using hpos 0 (Nat.zero_le _)
+  have hm : 0 < C m := by
+    have h1 := hpos (m - m / 2) le_rfl
+    have hm_eq : m / 2 + (m - m / 2) = m := by omega
+    rwa [hm_eq] at h1
+  constructor
+  · intro hle
+    have hexp_le : C (m / 2) / C m ≤ Real.exp B_half := by
+      rw [← Real.exp_log (div_pos h0 hm)]
+      exact Real.exp_le_exp.mpr hle
+    have hmul1 : C (m / 2) ≤ Real.exp B_half * C m :=
+      (div_le_iff₀ hm).mp hexp_le
+    calc
+      Real.exp (-B_half) * C (m / 2)
+          ≤ Real.exp (-B_half) * (Real.exp B_half * C m) :=
+            mul_le_mul_of_nonneg_left hmul1 (le_of_lt (Real.exp_pos _))
+      _ = (Real.exp (-B_half) * Real.exp B_half) * C m := by ring
+      _ = C m := by rw [← Real.exp_add, neg_add_cancel, Real.exp_zero, one_mul]
+  · intro hle
+    have hmul1 : C (m / 2) ≤ Real.exp B_half * C m := by
+      calc
+        C (m / 2) = (Real.exp B_half * Real.exp (-B_half)) * C (m / 2) := by
+          rw [← Real.exp_add, add_neg_cancel, Real.exp_zero, one_mul]
+        _ = Real.exp B_half * (Real.exp (-B_half) * C (m / 2)) := by ring
+        _ ≤ Real.exp B_half * C m :=
+          mul_le_mul_of_nonneg_left hle (le_of_lt (Real.exp_pos _))
+    have hdiv : C (m / 2) / C m ≤ Real.exp B_half := (div_le_iff₀ hm).mpr hmul1
+    have hlog := Real.log_le_log (div_pos h0 hm) hdiv
+    rwa [Real.log_exp] at hlog
+
+/-- On any even-time 4D periodic torus (`L 0 = 2 * M`, `2 ≤ M`, `m ≤ M`, `∀ i, 3 ≤ L i.succ`,
+`N ≥ 2`, `β > 0`), `zeroSliceOctahedralScalarPlaquette x` has strictly positive, non-negative-log
+step summands across `[m / 2, m]`, and `halfIntervalLogStepSum C m ≤ B_half` is strictly equivalent
+to `exp(-B_half) * C(m / 2) ≤ C(m)`. -/
+theorem halfIntervalLogStepSum_octahedralPlaquette_nonneg_and_iff
+    {N : ℕ} (hN : 2 ≤ N) {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    {M m : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M) (hmM : m ≤ M)
+    (hLs : ∀ i : Fin 3, 3 ≤ L i.succ) {β : ℝ} (hβ : 0 < β)
+    (x : Site4D L) (B_half : ℝ) :
+    let C := sliceConnectedCorrelator N L β (zeroSliceOctahedralScalarPlaquette x)
+    (∀ d ∈ Finset.range (m - m / 2),
+      0 ≤ Real.log (C (m / 2 + d) / C (m / 2 + d + 1))) ∧
+      0 ≤ halfIntervalLogStepSum C m ∧
+      (halfIntervalLogStepSum C m ≤ B_half ↔ Real.exp (-B_half) * C (m / 2) ≤ C m) := by
+  let C := sliceConnectedCorrelator N L β (zeroSliceOctahedralScalarPlaquette x)
+  have hall_pos : ∀ τ : ℕ, 0 < C τ :=
+    (zeroSliceOctahedralScalarPlaquette_correlator_pos_and_ratio_ge
+      hN heven hM2 hLs hβ x).1
+  have hO := isZeroSliceSpatialObservable_zeroSliceOctahedralScalarPlaquette (N := N) x
+  have hO_gauge := zeroSliceOctahedralScalarPlaquette_gaugeTransform (N := N) x
+  have hO_cont := continuous_zeroSliceOctahedralScalarPlaquette (N := N) x
+  have hterm_nn : ∀ d ∈ Finset.range (m - m / 2),
+      0 ≤ Real.log (C (m / 2 + d) / C (m / 2 + d + 1)) := by
+    intro d hd
+    have hd_lt : d < m - m / 2 := Finset.mem_range.mp hd
+    have hanti : C (m / 2 + d + 1) ≤ C (m / 2 + d) :=
+      sliceConnectedCorrelator_unit_antitone heven hM2 (le_of_lt hβ) hO hO_gauge hO_cont
+        (Nat.le_succ (m / 2 + d)) (by omega)
+    exact Real.log_nonneg ((one_le_div (hall_pos (m / 2 + d + 1))).mpr hanti)
+  refine ⟨hterm_nn, Finset.sum_nonneg hterm_nn,
+    halfIntervalLogStepSum_le_iff_exp_neg_mul_le C m (fun d _ => hall_pos _) B_half⟩
+
+/-- **Asymptotic Continuum Compatibility Cross-Check Between Single-Collar Variance Floor
+`(q₀, d_blk)` and Half-Interval Logarithmic Step-Ratio Sum Bound `(B_half, δ)`**:
+Whenever `HasSpatialCollarConditionalVarianceFloor` (`q₀ ∈ (0, 1)`, `d_blk > 0`) and
+`halfIntervalLogStepSum C_k m_k ≤ B_half` hold eventually along a 4D continuum scaling sequence,
+`c_half := exp(-B_half)` satisfies `exp(-2 B_half) ≤ exp(-δ (-ln q₀) / d_blk) < 1`, forcing strict
+positivity `0 < (δ (-ln q₀) / d_blk) / 2 ≤ B_half` and
+`0 < (-ln q₀) / d_blk ≤ (2 * B_half) / δ`. -/
+theorem continuum_collarFloor_and_halfIntervalLogStepSum_compatibility_of_octahedralPlaquette
+    {N : ℕ} (hN : 2 ≤ N) {Λ_L δ d_blk q₀ B_half : ℝ}
+    (hΛ : 0 < Λ_L) (hδ : 0 < δ) (hd : 0 < d_blk)
+    (hq_pos : 0 < q₀) (hq_lt1 : q₀ < 1)
+    (Lseq : ℕ → Fin 4 → ℕ) [∀ k μ, NeZero (Lseq k μ)]
+    (Mseq : ℕ → ℕ) (heven : ∀ k, Lseq k 0 = 2 * Mseq k)
+    (βseq : ℕ → ℝ) (hβ_top : Tendsto βseq atTop atTop)
+    (hphys_vol : ∀ μ : Fin 4,
+      Tendsto (fun k => (Lseq k μ : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) atTop atTop)
+    (xseq : ∀ k, Site4D (Lseq k))
+    (mseq : ℕ → ℕ)
+    (hmesh : Tendsto (fun k => (mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k))
+      atTop (nhds δ))
+    (htemp_sched : Tendsto
+      (fun k => ((mseq k : ℝ) ^ 2 * βseq k) / (Mseq k : ℝ))
+      atTop (nhds 0))
+    (hseq_collar_floor : ∀ᶠ k in atTop, ∀ s : ℕ,
+      (s + 1) * Nat.ceil (d_blk / twoLoopLatticeSpacing N Λ_L (βseq k)) ≤ Mseq k →
+      HasSpatialCollarConditionalVarianceFloor N (Lseq k) (Mseq k)
+        (s * Nat.ceil (d_blk / twoLoopLatticeSpacing N Λ_L (βseq k)))
+        (Nat.ceil (d_blk / twoLoopLatticeSpacing N Λ_L (βseq k)))
+        (βseq k) q₀)
+    (hlog_step_sum : ∀ᶠ k in atTop,
+      halfIntervalLogStepSum
+        (sliceConnectedCorrelator N (Lseq k) (βseq k)
+          (zeroSliceOctahedralScalarPlaquette (xseq k)))
+        (mseq k) ≤ B_half) :
+    (Real.exp (-B_half)) ^ 2 ≤ Real.exp (-δ * ((-Real.log q₀) / d_blk)) ∧
+      Real.exp (-2 * B_half) ≤ Real.exp (-δ * ((-Real.log q₀) / d_blk)) ∧
+      0 < (δ * ((-Real.log q₀) / d_blk)) / 2 ∧
+      (δ * ((-Real.log q₀) / d_blk)) / 2 ≤ B_half ∧
+      0 < B_half ∧
+      0 < (-Real.log q₀) / d_blk ∧
+      (-Real.log q₀) / d_blk ≤ (2 * B_half) / δ := by
+  have hN1 : 1 ≤ N := by omega
+  have ha0 : Tendsto (fun k => twoLoopLatticeSpacing N Λ_L (βseq k)) atTop (nhds 0) :=
+    (tendsto_twoLoopLatticeSpacing_zero hN1 hΛ).comp hβ_top
+  have hL_top : ∀ μ : Fin 4, Tendsto (fun k => Lseq k μ) atTop atTop := by
+    intro μ
+    have hL_real : Tendsto (fun k => (Lseq k μ : ℝ)) atTop atTop := by
+      rw [Filter.tendsto_atTop]
+      intro B
+      filter_upwards [(hphys_vol μ).eventually_ge_atTop (max B 1),
+        ha0.eventually (gt_mem_nhds zero_lt_one)] with k hkB hka1
+      have hle := le_trans hkB
+        (mul_le_mul_of_nonneg_left (le_of_lt hka1) (Nat.cast_nonneg (Lseq k μ)))
+      linarith [le_max_left B 1]
+    exact tendsto_natCast_atTop_iff.mp hL_real
+  rcases tendsto_ceil_div_twoLoopLatticeSpacing_mul hN1 hΛ hd βseq hβ_top with ⟨hℓ2_ev, _⟩
+  have hseq_slab : ∀ᶠ k in atTop,
+      HasCenteredGaugeInvariantSlabCovarianceDecay N (Lseq k) (Mseq k)
+        (Nat.ceil (d_blk / twoLoopLatticeSpacing N Λ_L (βseq k))) (βseq k) q₀ := by
+    filter_upwards [hseq_collar_floor, hℓ2_ev] with k hfl hkℓ2
+    exact (hasCenteredGaugeInvariantSlabCovarianceDecay_iff_spatialCollarVarianceFloor
+      (heven k) hkℓ2 (βseq k) q₀).mpr hfl
+  have hhalf_ratio : ∀ᶠ k in atTop,
+      Real.exp (-B_half) *
+        sliceConnectedCorrelator N (Lseq k) (βseq k)
+          (zeroSliceOctahedralScalarPlaquette (xseq k)) (mseq k / 2) ≤
+      sliceConnectedCorrelator N (Lseq k) (βseq k)
+        (zeroSliceOctahedralScalarPlaquette (xseq k)) (mseq k) := by
+    filter_upwards [hlog_step_sum, (hL_top 0).eventually_ge_atTop 4,
+      (hL_top 1).eventually_ge_atTop 3, (hL_top 2).eventually_ge_atTop 3,
+      (hL_top 3).eventually_ge_atTop 3, hβ_top.eventually_gt_atTop 0]
+      with k hsum hk0 hk1 hk2 hk3 hβk
+    have hkM2 : 2 ≤ Mseq k := by have := heven k; omega
+    have hkLs3 : ∀ i : Fin 3, 3 ≤ Lseq k i.succ := fun i => by
+      fin_cases i
+      · exact hk1
+      · exact hk2
+      · exact hk3
+    have hall_pos : ∀ τ : ℕ,
+        0 < sliceConnectedCorrelator N (Lseq k) (βseq k)
+          (zeroSliceOctahedralScalarPlaquette (xseq k)) τ :=
+      (zeroSliceOctahedralScalarPlaquette_correlator_pos_and_ratio_ge
+        hN (heven k) hkM2 hkLs3 hβk (xseq k)).1
+    exact (halfIntervalLogStepSum_le_iff_exp_neg_mul_le _ (mseq k)
+      (fun d _ => hall_pos _) B_half).mp hsum
+  rcases continuum_slab_and_halfInterval_compatibility_of_octahedralPlaquette
+    hN hΛ hδ hd hq_pos hq_lt1 (Real.exp_pos (-B_half))
+    Lseq Mseq heven βseq hβ_top hphys_vol xseq mseq hmesh htemp_sched
+    hseq_slab hhalf_ratio with
+    ⟨hc2_le, _, _, hm_pos, hm_le⟩
+  have hexp_sq : (Real.exp (-B_half)) ^ 2 = Real.exp (-2 * B_half) := by
+    rw [sq, ← Real.exp_add]
+    congr 1
+    ring
+  have hexp2_le : Real.exp (-2 * B_half) ≤ Real.exp (-δ * ((-Real.log q₀) / d_blk)) := by
+    rwa [← hexp_sq]
+  have hexp_arg_le : -2 * B_half ≤ -δ * ((-Real.log q₀) / d_blk) :=
+    Real.exp_le_exp.mp hexp2_le
+  have hhalf_pos : 0 < (δ * ((-Real.log q₀) / d_blk)) / 2 := by positivity
+  have hB_ge : (δ * ((-Real.log q₀) / d_blk)) / 2 ≤ B_half := by linarith
+  have hB_pos : 0 < B_half := lt_of_lt_of_le hhalf_pos hB_ge
+  have hlog_c : -Real.log (Real.exp (-B_half)) = B_half := by
+    rw [Real.log_exp, neg_neg]
+  rw [hlog_c] at hm_le
+  exact ⟨hc2_le, hexp2_le, hhalf_pos, hB_ge, hB_pos, hm_pos, hm_le⟩
+
+/-- **Spatially Isotropic (`spIsoTorus`) Lattice-`A_1^{++}` Continuum `OSQuotientSpace` &
+Continuous-Time Mass-Gap Sandwich Formulated Directly via `HasSpatialCollarConditionalVarianceFloor`
+and `halfIntervalLogStepSum ≤ B_half`**:
+Certifies both the 48-element faithful spatial `OctahedralGroup48` site action and the 96-element
+direct-product `OctahedralChargeGroup96 = O_h × ℤ_2^{(C)}` configuration symmetry (with explicit
+`ℤ_2^{(C)}` kernel on the `C = +1` sector) alongside the continuum mass-gap sandwich
+`0 < (-ln q₀) / d_blk ≤ osQuotientSpectralGap hΓ hbd δ ≤ m_gap ≤ (2 * B_half) / δ`. -/
+theorem exists_subseq_spIso_A1ppCertified_osQuotient_and_continuousTime_massGap_of_spatialCollarVarianceFloor_and_logStepSum
+    {N : ℕ} (hN : 2 ≤ N) {Λ_L δ d_blk q₀ B_half : ℝ}
+    (hΛ : 0 < Λ_L) (hδ : 0 < δ) (hd : 0 < d_blk)
+    (hq_pos : 0 < q₀) (hq_lt1 : q₀ < 1)
+    {ι : Type*} [Fintype ι]
+    (Mseq Ls_seq : ℕ → ℕ) [∀ k, NeZero (2 * Mseq k)] [∀ k, NeZero (Ls_seq k)]
+    (hLs3 : ∀ k, 3 ≤ Ls_seq k)
+    (βseq : ℕ → ℝ) (hβ_top : Tendsto βseq atTop atTop)
+    (hphys_time : Tendsto
+      (fun k => ((2 * Mseq k : ℕ) : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) atTop atTop)
+    (hphys_space : Tendsto
+      (fun k => (Ls_seq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) atTop atTop)
+    (mseq : ℕ → ℕ)
+    (hmesh : Tendsto (fun k => (mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k))
+      atTop (nhds δ))
+    (htemp_sched : Tendsto
+      (fun k => ((mseq k : ℝ) ^ 2 * βseq k) / (Mseq k : ℝ))
+      atTop (nhds 0))
+    (hseq_collar_floor : ∀ᶠ k in atTop, ∀ s : ℕ,
+      (s + 1) * Nat.ceil (d_blk / twoLoopLatticeSpacing N Λ_L (βseq k)) ≤ Mseq k →
+      HasSpatialCollarConditionalVarianceFloor N
+        (spIsoTorus (2 * Mseq k) (Ls_seq k)) (Mseq k)
+        (s * Nat.ceil (d_blk / twoLoopLatticeSpacing N Λ_L (βseq k)))
+        (Nat.ceil (d_blk / twoLoopLatticeSpacing N Λ_L (βseq k)))
+        (βseq k) q₀)
+    (hlog_step_sum : ∀ᶠ k in atTop,
+      halfIntervalLogStepSum
+        (sliceConnectedCorrelator N (spIsoTorus (2 * Mseq k) (Ls_seq k)) (βseq k)
+          (zeroSliceOctahedralScalarPlaquette 0))
+        (mseq k) ≤ B_half)
+    (rseq : ℕ → ι → ℕ)
+    (hR_phys : ∃ R_phys : ℝ, 0 ≤ R_phys ∧ ∀ᶠ k in atTop, ∀ α : ι,
+      (rseq k α : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) ≤ R_phys)
+    (Fseq : ∀ k, ι → GaugeConfig N (spIsoTorus (2 * Mseq k) (Ls_seq k)) → ℝ)
+    (hF : ∀ k α, IsMultiTimePosWindowObservable (rseq k α) (Fseq k α))
+    (Zseq : ℕ → ι → ℝ)
+    (hos_bd : ∃ B_os : ℝ, 0 ≤ B_os ∧ ∀ᶠ k in atTop, ∀ α : ι,
+      (Zseq k α) ^ 2 *
+        osCorrelator N (spIsoTorus (2 * Mseq k) (Ls_seq k)) (βseq k) (Fseq k α) 0 ≤ B_os)
+    (huv_os : ∀ α : ι,
+      Tendsto
+        (fun k =>
+          ((mseq k : ℝ) *
+            Real.log (max 1 ((Zseq k α) ^ 2 *
+              wilsonVariance N (spIsoTorus (2 * Mseq k) (Ls_seq k)) (βseq k) (Fseq k α)))) /
+          (Mseq k : ℝ))
+        atTop (nhds 0)) :
+    let Lseq : ℕ → Fin 4 → ℕ := fun k => spIsoTorus (2 * Mseq k) (Ls_seq k)
+    let aseq : ℕ → ℕ := fun k => min ((mseq k + 1) / 2) (Lseq k 0 - 1)
+    let Fext : ∀ k, Option ι → GaugeConfig N (Lseq k) → ℝ := fun k o =>
+      match o with
+      | none => fun U => zeroSliceOctahedralScalarPlaquette (0 : Site4D (Lseq k))
+          (timeShiftConfig ((aseq k : ℕ) : ZMod (Lseq k 0)) U)
+      | some α => Fseq k α
+    let Zext : ℕ → Option ι → ℝ := fun k o =>
+      match o with
+      | none => (Real.sqrt (osCorrelator N (Lseq k) (βseq k) (Fext k none) 0))⁻¹
+      | some α => Zseq k α
+    Fintype.card OctahedralGroup48 = 48 ∧
+      Fintype.card OctahedralChargeGroup96 = 96 ∧
+      (∀ k : ℕ, Function.Injective
+        (MulAction.toPermHom OctahedralGroup48
+          (Site4D (spIsoTorus (2 * Mseq k) (Ls_seq k))))) ∧
+      (∀ (k : ℕ) (a b : OctahedralChargeGroup96)
+        (U : GaugeConfig N (spIsoTorus (2 * Mseq k) (Ls_seq k))),
+        octahedralChargeActConfig (a * b) U =
+          octahedralChargeActConfig b (octahedralChargeActConfig a U) ∧
+        zeroSliceOctahedralScalarPlaquette 0 (octahedralChargeActConfig a U) =
+          zeroSliceOctahedralScalarPlaquette 0 U) ∧
+      (∀ (k : ℕ) (G : GaugeConfig N (spIsoTorus (2 * Mseq k) (Ls_seq k)) → ℝ) (τ : ℕ),
+        (∀ U, G (chargeConjConfig U) = -G U) →
+          osCrossCorrelator N (spIsoTorus (2 * Mseq k) (Ls_seq k)) (βseq k)
+            (zeroSliceOctahedralScalarPlaquette 0) G τ = 0) ∧
+      (δ * ((-Real.log q₀) / d_blk)) / 2 ≤ B_half ∧
+      0 < B_half ∧
+      ∃ (φ : ℕ → ℕ) (Γ : Option ι → Option ι → ℕ → ℝ)
+        (hΓ : IsJointMultiChannelOSGramFamily Γ)
+        (hbd : ∀ o₁ o₂ : Option ι, ∃ B : ℝ, ∀ n : ℕ, |Γ o₁ o₂ n| ≤ B)
+        (H_cont : ℝ → ℝ),
+        StrictMono φ ∧
+        (∀ (o₁ o₂ : Option ι) (n : ℕ),
+          Tendsto
+            (fun j =>
+              (Zext (φ j) o₁ * Zext (φ j) o₂) *
+                osCrossCorrelator N (Lseq (φ j)) (βseq (φ j))
+                  (Fext (φ j) o₁) (Fext (φ j) o₂) (n * mseq (φ j)))
+            atTop (nhds (Γ o₁ o₂ n))) ∧
+        Γ none none 0 = 1 ∧
+        osChannelClass hΓ none ≠ 0 ∧
+        osQuotientNormSq hΓ (osChannelClass hΓ none) = 1 ∧
+        Real.exp (-2 * B_half) ≤ osQuotientShiftOpNorm hΓ hbd 1 ∧
+        osQuotientShiftOpNorm hΓ hbd 1 ≤ Real.exp (-δ * ((-Real.log q₀) / d_blk)) ∧
+        Real.exp (-δ * ((-Real.log q₀) / d_blk)) < 1 ∧
+        (∀ n : ℕ, osQuotientShiftOpNorm hΓ hbd n = (osQuotientShiftOpNorm hΓ hbd 1) ^ n) ∧
+        (∀ (n : ℕ) (Ψ : OSQuotientSpace hΓ),
+          osQuotientNormSq hΓ (osQuotientShift hΓ hbd n Ψ) ≤
+            Real.exp (-2 * osQuotientSpectralGap hΓ hbd δ * ((n : ℝ) * δ)) *
+              osQuotientNormSq hΓ Ψ) ∧
+        Continuous H_cont ∧
+        H_cont 0 = 1 ∧
+        (∀ {s t : ℝ}, 0 ≤ s → s ≤ t →
+          0 ≤ H_cont s - H_cont t ∧
+            H_cont s - H_cont t ≤ ((2 * B_half) / δ) * (t - s)) ∧
+        (∀ T : ℝ, 0 ≤ T → ∀ ε : ℝ, 0 < ε → ∀ᶠ j in atTop,
+          ∀ t ∈ Set.Icc (0 : ℝ) T,
+            |posTimeStepCorrelator N (Lseq (φ j)) (βseq (φ j))
+              (zeroSliceOctahedralScalarPlaquette 0) (mseq (φ j))
+              (twoLoopLatticeSpacing N Λ_L (βseq (φ j))) t - H_cont t| < ε) ∧
+        (∀ n : ℕ, Γ none none n = H_cont ((n : ℝ) * δ)) ∧
+        (∀ Δt : ℝ, 0 < Δt →
+          IsStieltjesHankelPositiveCorrelator (fun n : ℕ => H_cont ((n : ℝ) * Δt)) ∧
+            IsContinuumOSCorrelator (fun n : ℕ => H_cont ((n : ℝ) * Δt))) ∧
+        (∀ t : ℝ, 0 ≤ t →
+          0 < H_cont t ∧
+            Real.exp (-((2 * B_half) / δ) * t) ≤ H_cont t ∧
+            H_cont t ≤ Real.exp (-((-Real.log q₀) / d_blk) * t)) ∧
+        (∃ m_gap : ℝ,
+          0 < (-Real.log q₀) / d_blk ∧
+          (-Real.log q₀) / d_blk ≤ osQuotientSpectralGap hΓ hbd δ ∧
+          osQuotientSpectralGap hΓ hbd δ ≤ m_gap ∧
+          m_gap ≤ (2 * B_half) / δ ∧
+          Tendsto (continuumEffectiveMass δ (Γ none none)) atTop (nhds m_gap) ∧
+          Tendsto (fun t : ℝ => (-Real.log (H_cont t)) / t) atTop (nhds m_gap) ∧
+          ∀ Δt : ℝ, 0 < Δt →
+            Tendsto (continuumEffectiveMass Δt (fun n : ℕ => H_cont ((n : ℝ) * Δt)))
+              atTop (nhds m_gap)) := by
+  have hphys_vol : ∀ μ : Fin 4,
+      Tendsto (fun k => ((spIsoTorus (2 * Mseq k) (Ls_seq k) μ : ℕ) : ℝ) *
+        twoLoopLatticeSpacing N Λ_L (βseq k)) atTop atTop := by
+    intro μ
+    rcases μ with ⟨m, hm⟩
+    cases m with
+    | zero => exact hphys_time
+    | succ _ => exact hphys_space
+  rcases continuum_collarFloor_and_halfIntervalLogStepSum_compatibility_of_octahedralPlaquette
+    hN hΛ hδ hd hq_pos hq_lt1
+    (fun k => spIsoTorus (2 * Mseq k) (Ls_seq k)) Mseq (fun _ => rfl)
+    βseq hβ_top hphys_vol (fun _ => 0) mseq hmesh htemp_sched
+    hseq_collar_floor hlog_step_sum with
+    ⟨_, _, _, hB_ge, hB_pos, _, _⟩
+  have hN1 : 1 ≤ N := by omega
+  have ha0 : Tendsto (fun k => twoLoopLatticeSpacing N Λ_L (βseq k)) atTop (nhds 0) :=
+    (tendsto_twoLoopLatticeSpacing_zero hN1 hΛ).comp hβ_top
+  have hL0_top : Tendsto (fun k => 2 * Mseq k) atTop atTop := by
+    have hL_real : Tendsto (fun k => ((2 * Mseq k : ℕ) : ℝ)) atTop atTop := by
+      rw [Filter.tendsto_atTop]
+      intro B
+      filter_upwards [hphys_time.eventually_ge_atTop (max B 1),
+        ha0.eventually (gt_mem_nhds zero_lt_one)] with k hkB hka1
+      have hle := le_trans hkB
+        (mul_le_mul_of_nonneg_left (le_of_lt hka1) (Nat.cast_nonneg (2 * Mseq k)))
+      linarith [le_max_left B 1]
+    exact tendsto_natCast_atTop_iff.mp hL_real
+  have hhalf_ratio : ∀ᶠ k in atTop,
+      Real.exp (-B_half) *
+        sliceConnectedCorrelator N (spIsoTorus (2 * Mseq k) (Ls_seq k)) (βseq k)
+          (zeroSliceOctahedralScalarPlaquette 0) (mseq k / 2) ≤
+      sliceConnectedCorrelator N (spIsoTorus (2 * Mseq k) (Ls_seq k)) (βseq k)
+        (zeroSliceOctahedralScalarPlaquette 0) (mseq k) := by
+    filter_upwards [hlog_step_sum, hL0_top.eventually_ge_atTop 4,
+      hβ_top.eventually_gt_atTop 0] with k hsum hk0 hβk
+    have hkM2 : 2 ≤ Mseq k := by omega
+    have hkLs3 : ∀ i : Fin 3, 3 ≤ spIsoTorus (2 * Mseq k) (Ls_seq k) i.succ :=
+      fun _ => hLs3 k
+    have hall_pos : ∀ τ : ℕ,
+        0 < sliceConnectedCorrelator N (spIsoTorus (2 * Mseq k) (Ls_seq k)) (βseq k)
+          (zeroSliceOctahedralScalarPlaquette 0) τ :=
+      (zeroSliceOctahedralScalarPlaquette_correlator_pos_and_ratio_ge
+        (L := spIsoTorus (2 * Mseq k) (Ls_seq k)) hN rfl hkM2 hkLs3 hβk 0).1
+    exact (halfIntervalLogStepSum_le_iff_exp_neg_mul_le _ (mseq k)
+      (fun d _ => hall_pos _) B_half).mp hsum
+  have hmain :=
+    exists_subseq_spIso_A1ppCertified_osQuotient_and_continuousTime_massGap_of_spatialCollarVarianceFloor
+      hN hΛ hδ hd hq_pos hq_lt1 (Real.exp_pos (-B_half))
+      Mseq Ls_seq hLs3 βseq hβ_top hphys_time hphys_space mseq hmesh htemp_sched
+      hseq_collar_floor hhalf_ratio rseq hR_phys Fseq hF Zseq hos_bd huv_os
+  rcases hmain with ⟨h48, hinj, _, _, horth, _, _, φ, Γ, hΓ, hbd, H_cont, hφ, hconv,
+    hΓ0, hne0, hnorm1, _, hc2_op, hop_ub, hub_lt1, hpow, hshift, hH_cont, hH0, hH_lip,
+    hH_unif, hΓH, hH_st, hH_sand, ⟨m_gap, hm_pos, hm_lb, hm_mid, hm_ub, hm1, hm2, hm3⟩⟩
+  have hexp_sq : (Real.exp (-B_half)) ^ 2 = Real.exp (-2 * B_half) := by
+    rw [sq, ← Real.exp_add]
+    congr 1
+    ring
+  have hlog_c : -Real.log (Real.exp (-B_half)) = B_half := by
+    rw [Real.log_exp, neg_neg]
+  rw [hexp_sq] at hc2_op
+  rw [hlog_c] at hm_ub
+  refine ⟨h48, card_octahedralChargeGroup96, hinj,
+    fun k a b U => ⟨octahedralChargeActConfig_mul a b U,
+      zeroSliceOctahedralScalarPlaquette_octahedralChargeActConfig a U⟩,
+    horth, hB_ge, hB_pos, φ, Γ, hΓ, hbd, H_cont, hφ, hconv, hΓ0, hne0, hnorm1,
+    hc2_op, hop_ub, hub_lt1, hpow, hshift, hH_cont, hH0, ?_, hH_unif, hΓH, hH_st, ?_,
+    ⟨m_gap, hm_pos, hm_lb, hm_mid, hm_ub, hm1, hm2, hm3⟩⟩
+  · intro s t hs hst
+    have h := hH_lip hs hst
+    rwa [hlog_c] at h
+  · intro t ht
+    have h := hH_sand t ht
+    rwa [hlog_c] at h
 
 end TruthMines.YangMills4DMassGap

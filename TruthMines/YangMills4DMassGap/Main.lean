@@ -91,7 +91,15 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
      with spatial-volume-uniform witness `hasCenteredGaugeInvariantSlabCovarianceDecay_zero_coupling`,
      and interior-slab conditional-variance Poincaré floor
      `hasBlockTransferContraction_iff_slabConditionalVarianceFloor` via
-     `wilsonExpectation_foldedTransfer_pythagoras`).
+     `wilsonExpectation_foldedTransfer_pythagoras`), together with two-replica inner conditional
+     resampling `foldedCondVariance` (`foldedCondVariance_eq_foldedTransfer_sub_sq`, outer 3D collar
+     localization `foldedCondVariance_congr_spatialBoundarySlice`,
+     `hasSpatialCollarConditionalVarianceFloor_iff_twoReplica`), exact outer-rung disjointness
+     `actionRung_update_of_isPastFoldedLink`, and the volume-free single-link / multi-link Glauber
+     orthogonal telescope (`linkHaarVariance`, `linkHaarVariance_eq_half_twoReplica`,
+     `wilsonExpectation_foldedCondVariance_eq_pastLinkGibbsFluctSum`,
+     `exp_neg_twelve_mul_pastLinkHaarVarSum_le_foldedCondVariance`,
+     `exp_neg_twelve_mul_linkHaarVariance_le_blockFoldedTransfer_fluct`).
    - Two-loop `SU(N)` asymptotic-freedom exponent `51 / 121` (`twoLoopExponent_eq`), full all-order
      Stieltjes double-Hankel reflection positivity `IsStieltjesHankelPositiveCorrelator`
      (`continuum_sliceCorrelator_stieltjesHankelPositive`,
@@ -244,13 +252,18 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
      on `spIsoTorus L₀ L_s` for `3 ≤ L_s`, contravariant pullback `octahedralActConfig_mul`,
      `zeroSliceOctahedralScalarPlaquette_octahedralAct`), and entrywise link complex conjugation
      `chargeConjConfig` (`C = +1`, `zeroSliceOctahedralScalarPlaquette_chargeConjConfig`,
-     `osCrossCorrelator_eq_zero_of_chargeConj_even_odd`; certifying lattice `A_1^{++}` quantum
-     numbers, distinct from continuum `SO(3)` spin `J = 0^{++}` since cubic `A_1` subduces
-     `J = 0, 4, 6, ...`), together with its 4D-volume-uniform
+     `osCrossCorrelator_eq_zero_of_chargeConj_even_odd`; forming the 96-element direct product
+     `OctahedralChargeGroup96 = OctahedralGroup48 × ℤ_2^{(C)}` with `card_octahedralChargeGroup96 = 96`,
+     `octahedralChargeActConfig_mul`, and `octahedralChargeActConfig_chargeConj_kernel_on_C_even`
+     separating the faithful 48-element spatial `O_h` site action from the `ℤ_2^{(C)}` kernel on
+     `C = +1` states, certifying lattice `A_1^{++}` quantum numbers as distinct from continuum
+     `SO(3)` spin `J = 0^{++}` since cubic `A_1` subduces `J = 0, 4, 6, ...`), together with its 4D-volume-uniform
      all-coupling (`β > 0`) unit-step lower bound
      `zeroSliceOctahedralScalarPlaquette_correlator_zero_sq_le_one` (via
      `plaquetteAvg_correlator_zero_sq_le_one`), zero-time variance floor
-     `zeroSliceOctahedralScalarPlaquette_correlator_zero_ge_volumeUniform`, all-time positivity
+     `zeroSliceOctahedralScalarPlaquette_correlator_zero_ge_volumeUniform`, volume-uniform
+     single-block variance contraction
+     `wilsonVariance_blockFoldedTransfer_octahedralPlaquette_le_volumeUniform`, all-time positivity
      `zeroSliceOctahedralScalarPlaquette_correlator_pos_and_ratio_ge`, and unconditional UV
      contact-horizon discharge `tendsto_octahedralPlaquette_uvContactHorizon_zero`.
    - Lattice-spacing-uniform positive-time single-step floor and equicontinuity
@@ -280,8 +293,12 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
      `hasSpatialBoundarySliceCovarianceDecay_iff_spatialCollarVarianceFloor`,
      `hasCenteredGaugeInvariantSlabCovarianceDecay_iff_spatialCollarVarianceFloor`,
      `exists_subseq_unified_octahedral_osQuotient_and_continuousTime_massGap_of_spatialBoundarySlices`),
-     and spatially isotropic (`spIsoTorus`) 48-element `O_h` / lattice-`A_1^{++}`-certified continuum
-     mass-gap sandwiches
-     (`exists_subseq_spIso_octahedralCertified_osQuotient_and_continuousTime_massGap_of_spatialBoundarySlices`,
-     `exists_subseq_spIso_A1ppCertified_osQuotient_and_continuousTime_massGap_of_spatialCollarVarianceFloor`).
+     and spatially isotropic (`spIsoTorus`) 48-element `O_h` / 96-element `O_h × ℤ_2^{(C)}`
+     lattice-`A_1^{++}`-certified continuum mass-gap sandwiches and half-interval logarithmic
+     step-ratio sum reformulations (`halfIntervalLogStepSum`,
+     `halfIntervalLogStepSum_le_iff_exp_neg_mul_le`,
+     `continuum_collarFloor_and_halfIntervalLogStepSum_compatibility_of_octahedralPlaquette`,
+     `exists_subseq_spIso_octahedralCertified_osQuotient_and_continuousTime_massGap_of_spatialBoundarySlices`,
+     `exists_subseq_spIso_A1ppCertified_osQuotient_and_continuousTime_massGap_of_spatialCollarVarianceFloor`,
+     `exists_subseq_spIso_A1ppCertified_osQuotient_and_continuousTime_massGap_of_spatialCollarVarianceFloor_and_logStepSum`).
 -/

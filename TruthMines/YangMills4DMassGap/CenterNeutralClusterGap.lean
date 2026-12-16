@@ -4,6 +4,7 @@ public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.MeasureTheory.Integral.Prod
 public import TruthMines.YangMills4DMassGap.FoldedSliceDecomposition
+public import TruthMines.YangMills4DMassGap.SingleLinkDobrushin
 public import TruthMines.YangMills4DMassGap.SliceCorrelatorHankel
 
 /-!
@@ -4308,5 +4309,831 @@ theorem hasCenteredGaugeInvariantSlabCovarianceDecay_iff_spatialCollarVarianceFl
     rw [← hadd]
     exact (hasSpatialBoundarySliceCovarianceDecay_iff_spatialCollarVarianceFloor
       heven hℓ hle β q).mpr (hfl s hs)
+
+/-! ## Section 11: Two-Replica Inner Conditional Resampling and Volume-Free Single-Link Glauber Telescope -/
+
+/-- **Two-Replica Conditional Variance Across Folded Rung `m`**:
+Half the expected squared difference of `h` evaluated on two inner configurations `(uP₁, uP₂)`
+independently resampled from `rungKernel M m β · (extractCompCfg U)` given the same fixed outer
+configuration `extractCompCfg U`. -/
+noncomputable def foldedCondVariance {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (M m : ℕ) (β : ℝ) (h : GaugeConfig N L → ℝ) (U : GaugeConfig N L) : ℝ :=
+  (1 / (2 * (rungDenom M m β (extractCompCfg U)) ^ 2)) *
+    ∫ uP₁, ∫ uP₂,
+      (h (pastOnlyCfg uP₁) - h (pastOnlyCfg uP₂)) ^ 2 *
+        rungKernel M m β uP₁ (extractCompCfg U) *
+        rungKernel M m β uP₂ (extractCompCfg U)
+      ∂(pastHaar M m N L) ∂(pastHaar M m N L)
+
+theorem foldedCondVariance_nonneg {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (M m : ℕ) (β : ℝ) (h : GaugeConfig N L → ℝ) (U : GaugeConfig N L) :
+    0 ≤ foldedCondVariance M m β h U := by
+  unfold foldedCondVariance
+  have hZ : 0 < rungDenom M m β (extractCompCfg (M := M) (k := m) U) :=
+    rungDenom_pos M m β (extractCompCfg U)
+  refine mul_nonneg (by positivity) (integral_nonneg fun uP₁ => integral_nonneg fun uP₂ => ?_)
+  exact mul_nonneg
+    (mul_nonneg (sq_nonneg _) (le_of_lt (rungKernel_pos M m β uP₁ (extractCompCfg U))))
+    (le_of_lt (rungKernel_pos M m β uP₂ (extractCompCfg U)))
+
+/-- **Exact Two-Replica Conditional Variance Identity**:
+Half the expected squared difference of two independently resampled inner configurations given the
+same outer configuration equals the conditional expectation of `(h - foldedTransfer M m β h U)²`. -/
+theorem foldedCondVariance_eq_foldedTransfer_sub_sq {N : ℕ}
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] (M m : ℕ) (β : ℝ)
+    {h : GaugeConfig N L → ℝ} (hh : Continuous h) (U : GaugeConfig N L) :
+    foldedCondVariance M m β h U =
+      foldedTransfer M m β (fun W => (h W - foldedTransfer M m β h U) ^ 2) U := by
+  let uC : CompSub M m L → SUN N := extractCompCfg U
+  let ν : Measure (PastSub M m L → SUN N) := pastHaar M m N L
+  let Z : ℝ := rungDenom M m β uC
+  have hZ : 0 < Z := rungDenom_pos M m β uC
+  have hZ_ne : Z ≠ 0 := ne_of_gt hZ
+  let K : (PastSub M m L → SUN N) → ℝ := fun uP => rungKernel M m β uP uC
+  have hK_cont : Continuous K := continuous_rungKernel_left M m β uC
+  let f : (PastSub M m L → SUN N) → ℝ := fun uP => h (pastOnlyCfg uP)
+  have hf_cont : Continuous f := hh.comp (continuous_pastOnlyCfg M m N L)
+  set μ : ℝ := foldedTransfer M m β h U
+  let g : (PastSub M m L → SUN N) → ℝ := fun uP => f uP - μ
+  have hg_cont : Continuous g := hf_cont.sub continuous_const
+  have hint_K : ∫ uP, K uP ∂ν = Z := rfl
+  have hint_fK : ∫ uP, f uP * K uP ∂ν = μ * Z := by
+    have hμ : μ = (∫ uP, f uP * K uP ∂ν) / Z := rfl
+    rw [hμ, div_mul_cancel₀ _ hZ_ne]
+  have hint_gK : ∫ uP, g uP * K uP ∂ν = 0 := by
+    have hexp : (fun uP => g uP * K uP) = fun uP => f uP * K uP - μ * K uP := by
+      funext uP; dsimp only [g]; ring
+    rw [hexp,
+      integral_sub (f := fun uP => f uP * K uP) (g := fun uP => μ * K uP)
+        ((hf_cont.mul hK_cont).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
+        ((continuous_const.mul hK_cont).integrable_of_hasCompactSupport
+          (HasCompactSupport.of_compactSpace _)),
+      integral_const_mul, hint_fK, hint_K, sub_self]
+  set I₂ : ℝ := ∫ uP, (g uP) ^ 2 * K uP ∂ν
+  have hinner : ∀ uP₁ : PastSub M m L → SUN N,
+      ∫ uP₂, (f uP₁ - f uP₂) ^ 2 * K uP₁ * K uP₂ ∂ν =
+        Z * ((g uP₁) ^ 2 * K uP₁) + I₂ * K uP₁ := by
+    intro uP₁
+    have hexp : (fun uP₂ => (f uP₁ - f uP₂) ^ 2 * K uP₁ * K uP₂) =
+        fun uP₂ =>
+          (((g uP₁) ^ 2 * K uP₁) * K uP₂ - (2 * g uP₁ * K uP₁) * (g uP₂ * K uP₂)) +
+            K uP₁ * ((g uP₂) ^ 2 * K uP₂) := by
+      funext uP₂; dsimp only [g]; ring
+    rw [hexp,
+      integral_add
+        (f := fun uP₂ => ((g uP₁) ^ 2 * K uP₁) * K uP₂ - (2 * g uP₁ * K uP₁) * (g uP₂ * K uP₂))
+        (g := fun uP₂ => K uP₁ * ((g uP₂) ^ 2 * K uP₂))
+        (((continuous_const.mul hK_cont).sub
+          (continuous_const.mul (hg_cont.mul hK_cont))).integrable_of_hasCompactSupport
+          (HasCompactSupport.of_compactSpace _))
+        ((continuous_const.mul ((hg_cont.pow 2).mul hK_cont)).integrable_of_hasCompactSupport
+          (HasCompactSupport.of_compactSpace _)),
+      integral_sub
+        (f := fun uP₂ => ((g uP₁) ^ 2 * K uP₁) * K uP₂)
+        (g := fun uP₂ => (2 * g uP₁ * K uP₁) * (g uP₂ * K uP₂))
+        ((continuous_const.mul hK_cont).integrable_of_hasCompactSupport
+          (HasCompactSupport.of_compactSpace _))
+        ((continuous_const.mul (hg_cont.mul hK_cont)).integrable_of_hasCompactSupport
+          (HasCompactSupport.of_compactSpace _)),
+      integral_const_mul, integral_const_mul, integral_const_mul,
+      hint_K, hint_gK]
+    dsimp only [I₂]
+    ring
+  have houter :
+      ∫ uP₁, (∫ uP₂, (f uP₁ - f uP₂) ^ 2 * K uP₁ * K uP₂ ∂ν) ∂ν = 2 * Z * I₂ := by
+    simp_rw [hinner]
+    rw [integral_add
+      (f := fun uP₁ => Z * ((g uP₁) ^ 2 * K uP₁))
+      (g := fun uP₁ => I₂ * K uP₁)
+      ((continuous_const.mul ((hg_cont.pow 2).mul hK_cont)).integrable_of_hasCompactSupport
+        (HasCompactSupport.of_compactSpace _))
+      ((continuous_const.mul hK_cont).integrable_of_hasCompactSupport
+        (HasCompactSupport.of_compactSpace _)),
+      integral_const_mul, integral_const_mul, hint_K]
+    dsimp only [I₂]
+    ring
+  change (1 / (2 * Z ^ 2)) *
+      (∫ uP₁, (∫ uP₂, (f uP₁ - f uP₂) ^ 2 * K uP₁ * K uP₂ ∂ν) ∂ν) = I₂ / Z
+  rw [houter]
+  field_simp [hZ_ne]
+
+/-- Second-moment expansion `foldedCondVariance M m β h U = T_m(h²)(U) - (T_m h(U))²`. -/
+theorem foldedCondVariance_eq_sub_sq {N : ℕ}
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] (M m : ℕ) (β : ℝ)
+    {h : GaugeConfig N L → ℝ} (hh : Continuous h) (U : GaugeConfig N L) :
+    foldedCondVariance M m β h U =
+      foldedTransfer M m β (fun W => (h W) ^ 2) U - (foldedTransfer M m β h U) ^ 2 := by
+  rw [foldedCondVariance_eq_foldedTransfer_sub_sq M m β hh U]
+  let uC : CompSub M m L → SUN N := extractCompCfg U
+  let ν : Measure (PastSub M m L → SUN N) := pastHaar M m N L
+  let Z : ℝ := rungDenom M m β uC
+  have hZ_ne : Z ≠ 0 := ne_of_gt (rungDenom_pos M m β uC)
+  let K : (PastSub M m L → SUN N) → ℝ := fun uP => rungKernel M m β uP uC
+  have hK_cont : Continuous K := continuous_rungKernel_left M m β uC
+  let f : (PastSub M m L → SUN N) → ℝ := fun uP => h (pastOnlyCfg uP)
+  have hf_cont : Continuous f := hh.comp (continuous_pastOnlyCfg M m N L)
+  set μ : ℝ := foldedTransfer M m β h U
+  have hint_K : ∫ uP, K uP ∂ν = Z := rfl
+  have hint_fK : ∫ uP, f uP * K uP ∂ν = μ * Z := by
+    have hμ : μ = (∫ uP, f uP * K uP ∂ν) / Z := rfl
+    rw [hμ, div_mul_cancel₀ _ hZ_ne]
+  change (∫ uP, (f uP - μ) ^ 2 * K uP ∂ν) / Z =
+    (∫ uP, (f uP) ^ 2 * K uP ∂ν) / Z - μ ^ 2
+  have hexp : (fun uP => (f uP - μ) ^ 2 * K uP) =
+      fun uP => ((f uP) ^ 2 * K uP - (2 * μ) * (f uP * K uP)) + μ ^ 2 * K uP := by
+    funext uP; ring
+  rw [hexp,
+    integral_add
+      (f := fun uP => (f uP) ^ 2 * K uP - (2 * μ) * (f uP * K uP))
+      (g := fun uP => μ ^ 2 * K uP)
+      ((((hf_cont.pow 2).mul hK_cont).sub
+        (continuous_const.mul (hf_cont.mul hK_cont))).integrable_of_hasCompactSupport
+        (HasCompactSupport.of_compactSpace _))
+      ((continuous_const.mul hK_cont).integrable_of_hasCompactSupport
+        (HasCompactSupport.of_compactSpace _)),
+    integral_sub
+      (f := fun uP => (f uP) ^ 2 * K uP)
+      (g := fun uP => (2 * μ) * (f uP * K uP))
+      (((hf_cont.pow 2).mul hK_cont).integrable_of_hasCompactSupport
+        (HasCompactSupport.of_compactSpace _))
+      ((continuous_const.mul (hf_cont.mul hK_cont)).integrable_of_hasCompactSupport
+        (HasCompactSupport.of_compactSpace _)),
+    integral_const_mul, integral_const_mul, hint_fK, hint_K]
+  field_simp [hZ_ne]
+  ring
+
+theorem continuous_foldedCondVariance {N : ℕ}
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] (M m : ℕ) (β : ℝ)
+    {h : GaugeConfig N L → ℝ} (hh : Continuous h) :
+    Continuous (foldedCondVariance M m β h) := by
+  have hfn : foldedCondVariance M m β h =
+      fun U => foldedTransfer M m β (fun W => (h W) ^ 2) U - (foldedTransfer M m β h U) ^ 2 :=
+    funext (foldedCondVariance_eq_sub_sq M m β hh)
+  rw [hfn]
+  exact (continuous_foldedTransfer M m β (hh.pow 2)).sub
+    ((continuous_foldedTransfer M m β hh).pow 2)
+
+/-- **Outer 3D Spatial-Collar Localization of Two-Replica Conditional Variance (`2 ≤ ℓ`, `k + ℓ ≤ M`)**:
+For any continuous globally `SU(N)` gauge-invariant observable `h` supported on `IsPastFoldedLink M k`,
+half the expected squared difference `foldedCondVariance M (k + ℓ - 1) β h U` of two inner
+configurations independently resampled given the outer configuration depends **exclusively** on the
+pure 3D outer spatial boundary collar `IsFoldedBoundarySpatialLink M (k + ℓ)`. -/
+theorem foldedCondVariance_congr_spatialBoundarySlice {N : ℕ}
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M k ℓ : ℕ}
+    (heven : L 0 = 2 * M) (hℓ : 2 ≤ ℓ) (hkℓ : k + ℓ ≤ M) (β : ℝ)
+    {h : GaugeConfig N L → ℝ} (hh : Continuous h)
+    (hhg : ∀ (γ : Site4D L → SUN N) (U : GaugeConfig N L), h (gaugeTransform γ U) = h U)
+    (hsupp : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsPastFoldedLink M k e → U₁ e = U₂ e) → h U₁ = h U₂)
+    {U₁ U₂ : GaugeConfig N L}
+    (heq : ∀ e : Link4D L, IsFoldedBoundarySpatialLink M (k + ℓ) e → U₁ e = U₂ e) :
+    foldedCondVariance M (k + ℓ - 1) β h U₁ = foldedCondVariance M (k + ℓ - 1) β h U₂ := by
+  rw [foldedCondVariance_eq_sub_sq M (k + ℓ - 1) β hh U₁,
+    foldedCondVariance_eq_sub_sq M (k + ℓ - 1) β hh U₂]
+  have hh2_cont : Continuous (fun W : GaugeConfig N L => (h W) ^ 2) := hh.pow 2
+  have hh2_g : ∀ (γ : Site4D L → SUN N) (U : GaugeConfig N L),
+      (h (gaugeTransform γ U)) ^ 2 = (h U) ^ 2 :=
+    fun γ U => congrArg (· ^ 2) (hhg γ U)
+  have hh2_supp : ∀ V₁ V₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsPastFoldedLink M k e → V₁ e = V₂ e) → (h V₁) ^ 2 = (h V₂) ^ 2 :=
+    fun V₁ V₂ hV => congrArg (· ^ 2) (hsupp V₁ V₂ hV)
+  have hcol1 := blockFoldedTransfer_eq_foldedTransfer_last
+    heven (by omega : 1 ≤ ℓ) hkℓ β hh hsupp
+  have hcol2 := blockFoldedTransfer_eq_foldedTransfer_last
+    heven (by omega : 1 ≤ ℓ) hkℓ β hh2_cont hh2_supp
+  rw [← hcol1, ← hcol2,
+    blockFoldedTransfer_congr_spatialBoundarySlice heven hℓ hkℓ β hh hhg hsupp heq,
+    blockFoldedTransfer_congr_spatialBoundarySlice heven hℓ hkℓ β hh2_cont hh2_g hh2_supp heq]
+
+/-- **Law of Total Conditional Expectation for Two-Replica Resampling**:
+`⟨foldedCondVariance M m β h⟩_β = ⟨(h - foldedTransfer M m β h)²⟩_β` for every continuous `h`
+supported on `IsPastFoldedLink M m` (`m < M`, `L 0 = 2 * M`). -/
+theorem wilsonExpectation_foldedCondVariance_eq {N : ℕ}
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M m : ℕ}
+    (heven : L 0 = 2 * M) (hm : m < M) (β : ℝ)
+    {h : GaugeConfig N L → ℝ} (hh : Continuous h)
+    (hsupp : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsPastFoldedLink M m e → U₁ e = U₂ e) → h U₁ = h U₂) :
+    wilsonExpectation N L β (foldedCondVariance M m β h) =
+      wilsonExpectation N L β (fun U => (h U - foldedTransfer M m β h U) ^ 2) := by
+  let T := foldedTransfer M m β h
+  have hT_cont : Continuous T := continuous_foldedTransfer M m β hh
+  have hT_comp : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, ¬IsPastFoldedLink M m e → U₁ e = U₂ e) → T U₁ = T U₂ :=
+    fun _ _ heq => foldedTransfer_congr_comp M m β h heq
+  have hh2_supp : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsPastFoldedLink M m e → U₁ e = U₂ e) → (h U₁) ^ 2 = (h U₂) ^ 2 :=
+    fun U₁ U₂ heq => congrArg (· ^ 2) (hsupp U₁ U₂ heq)
+  have hTh2 : wilsonExpectation N L β (foldedTransfer M m β (fun W => (h W) ^ 2)) =
+      wilsonExpectation N L β (fun U => (h U) ^ 2) :=
+    wilsonExpectation_foldedTransfer heven hm β (hh.pow 2) hh2_supp
+  have hproj : wilsonExpectation N L β (fun U => T U * T U) =
+      wilsonExpectation N L β (fun U => h U * T U) :=
+    wilsonExpectation_foldedTransfer_mul heven hm β hh hT_cont hsupp hT_comp
+  have hlhs_fn : foldedCondVariance M m β h =
+      fun U => foldedTransfer M m β (fun W => (h W) ^ 2) U + (-1 : ℝ) * (T U) ^ 2 := by
+    funext U
+    rw [foldedCondVariance_eq_sub_sq M m β hh U]
+    dsimp only [T]
+    ring
+  have hrhs_fn : (fun U : GaugeConfig N L => (h U - T U) ^ 2) =
+      fun U => ((h U) ^ 2 + (-2 : ℝ) * (h U * T U)) + (T U * T U) := by
+    funext U; ring
+  rw [hlhs_fn, hrhs_fn,
+    wilsonExpectation_add β
+      (f := foldedTransfer M m β (fun W => (h W) ^ 2))
+      (g := fun U => (-1 : ℝ) * (T U) ^ 2)
+      (continuous_foldedTransfer M m β (hh.pow 2))
+      (continuous_const.mul (hT_cont.pow 2)),
+    wilsonExpectation_const_mul, hTh2,
+    wilsonExpectation_add β
+      (f := fun U => (h U) ^ 2 + (-2 : ℝ) * (h U * T U))
+      (g := fun U => T U * T U)
+      ((hh.pow 2).add (continuous_const.mul (hh.mul hT_cont)))
+      (hT_cont.mul hT_cont),
+    wilsonExpectation_add β
+      (f := fun U => (h U) ^ 2)
+      (g := fun U => (-2 : ℝ) * (h U * T U))
+      (hh.pow 2)
+      (continuous_const.mul (hh.mul hT_cont)),
+    wilsonExpectation_const_mul, ← hproj]
+  have hTsq : (fun U : GaugeConfig N L => (T U) ^ 2) = fun U => T U * T U := by
+    funext U; ring
+  rw [hTsq]
+  ring
+
+/-- **Exact Two-Replica Reformulation of `HasSpatialCollarConditionalVarianceFloor`**:
+`HasSpatialCollarConditionalVarianceFloor` holds at thickness `ℓ` (`1 ≤ ℓ`, `k + ℓ ≤ M`) if and
+only if half the expected squared difference `foldedCondVariance M (k + ℓ - 1) β h` of two
+independently resampled inner configurations controls `(1 - q²) Var_β(h)`. -/
+theorem hasSpatialCollarConditionalVarianceFloor_iff_twoReplica {N : ℕ}
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M k ℓ : ℕ}
+    (heven : L 0 = 2 * M) (hℓ : 1 ≤ ℓ) (hkℓ : k + ℓ ≤ M) (β q : ℝ) :
+    HasSpatialCollarConditionalVarianceFloor N L M k ℓ β q ↔
+      ∀ (h : GaugeConfig N L → ℝ), Continuous h →
+        (∀ (γ : Site4D L → SUN N) (U : GaugeConfig N L), h (gaugeTransform γ U) = h U) →
+        (∀ U₁ U₂ : GaugeConfig N L,
+          (∀ e : Link4D L, IsFoldedBoundarySpatialLink M k e → U₁ e = U₂ e) → h U₁ = h U₂) →
+        (1 - q ^ 2) * wilsonVariance N L β h ≤
+          wilsonExpectation N L β (foldedCondVariance M (k + ℓ - 1) β h) := by
+  set m : ℕ := k + ℓ - 1
+  have hm_lt : m < M := by omega
+  constructor
+  · intro hfl h hh hhg hh_bd
+    have hh_past : ∀ U₁ U₂ : GaugeConfig N L,
+        (∀ e : Link4D L, IsPastFoldedLink M k e → U₁ e = U₂ e) → h U₁ = h U₂ :=
+      fun _ _ heq => hh_bd _ _ fun e he => heq e he.isPastFoldedLink
+    have hh_supp_m : ∀ U₁ U₂ : GaugeConfig N L,
+        (∀ e : Link4D L, IsPastFoldedLink M m e → U₁ e = U₂ e) → h U₁ = h U₂ :=
+      fun _ _ heq => hh_past _ _ fun e he0 =>
+        heq e (IsPastFoldedLink.mono (by omega : k ≤ m) he0)
+    rw [wilsonExpectation_foldedCondVariance_eq heven hm_lt β hh hh_supp_m,
+      ← blockFoldedTransfer_eq_foldedTransfer_last heven hℓ hkℓ β hh hh_past]
+    exact hfl h hh hhg hh_bd
+  · intro hrep h hh hhg hh_bd
+    have hh_past : ∀ U₁ U₂ : GaugeConfig N L,
+        (∀ e : Link4D L, IsPastFoldedLink M k e → U₁ e = U₂ e) → h U₁ = h U₂ :=
+      fun _ _ heq => hh_bd _ _ fun e he => heq e he.isPastFoldedLink
+    have hh_supp_m : ∀ U₁ U₂ : GaugeConfig N L,
+        (∀ e : Link4D L, IsPastFoldedLink M m e → U₁ e = U₂ e) → h U₁ = h U₂ :=
+      fun _ _ heq => hh_past _ _ fun e he0 =>
+        heq e (IsPastFoldedLink.mono (by omega : k ≤ m) he0)
+    rw [blockFoldedTransfer_eq_foldedTransfer_last heven hℓ hkℓ β hh hh_past,
+      ← wilsonExpectation_foldedCondVariance_eq heven hm_lt β hh hh_supp_m]
+    exact hrep h hh hhg hh_bd
+
+/-- **Exact Rung-Plaquette Disjointness Across Thickness `2 ≤ ℓ` (`k + ℓ ≤ M`)**:
+Every link `e₀` in `IsPastFoldedLink M k` (in particular, every spatial link on the inner 3D collar
+`IsFoldedBoundarySpatialLink M k`) is completely disjoint from all `6 L_1 L_2 L_3` outer rung
+plaquettes `IsRungPlaquette M (k + ℓ - 1)`, so resampling `e₀` incurs **zero** outer-rung penalty
+`actionRung M (k + ℓ - 1)`. -/
+theorem not_mem_boundaryFinset_of_isRungPlaquette_of_isPastFoldedLink
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M k ℓ : ℕ}
+    (heven : L 0 = 2 * M) (hℓ : 2 ≤ ℓ) (hkℓ : k + ℓ ≤ M)
+    {e₀ : Link4D L} (he₀ : IsPastFoldedLink M k e₀)
+    {p : Plaquette4D L} (hp : IsRungPlaquette M (k + ℓ - 1) p) :
+    e₀ ∉ boundaryFinset p := by
+  intro hmem
+  set m : ℕ := k + ℓ - 1
+  rcases p with ⟨⟨x, μ, ν⟩, hlt⟩
+  rcases hp with ⟨hμ0, hx0⟩
+  dsimp only at hlt hμ0 hx0
+  have hν0 : ν ≠ 0 := ne_of_gt (lt_of_le_of_lt (Fin.zero_le μ) hlt)
+  subst hμ0
+  rcases Finset.mem_image.mp hmem with ⟨i, _, hi⟩
+  subst hi
+  have hx_lt2M : (x 0).val < 2 * M := by rw [← heven]; exact ZMod.val_lt (x 0)
+  fin_cases i
+  · unfold plaquetteBoundaryLinks IsPastFoldedLink at he₀
+    dsimp only at he₀
+    simp only [↓reduceIte] at he₀
+    omega
+  · unfold plaquetteBoundaryLinks IsPastFoldedLink at he₀
+    dsimp only at he₀
+    simp only [hν0, ↓reduceIte, shiftSite, Function.update_self] at he₀
+    have hadd_lt : (x 0).val + 1 < L 0 := by omega
+    have hcast : x 0 + 1 = (((x 0).val + 1 : ℕ) : ZMod (L 0)) := by
+      rw [Nat.cast_add, Nat.cast_one, ZMod.natCast_zmod_val]
+    rw [hcast, ZMod.val_natCast_of_lt hadd_lt] at he₀
+    omega
+  · unfold plaquetteBoundaryLinks IsPastFoldedLink at he₀
+    dsimp only at he₀
+    have hsh : shiftSite x ν 0 = x 0 := by
+      unfold shiftSite; exact Function.update_of_ne hν0.symm _ x
+    simp only [↓reduceIte, hsh] at he₀
+    omega
+  · unfold plaquetteBoundaryLinks IsPastFoldedLink at he₀
+    dsimp only at he₀
+    simp only [hν0, ↓reduceIte] at he₀
+    omega
+
+theorem actionRung_update_of_isPastFoldedLink {N : ℕ}
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M k ℓ : ℕ}
+    (heven : L 0 = 2 * M) (hℓ : 2 ≤ ℓ) (hkℓ : k + ℓ ≤ M) (β : ℝ)
+    {e₀ : Link4D L} (he₀ : IsPastFoldedLink M k e₀)
+    (U : GaugeConfig N L) (V : SUN N) :
+    actionRung M (k + ℓ - 1) β (Function.update U e₀ V) =
+      actionRung M (k + ℓ - 1) β U := by
+  unfold actionRung
+  apply congrArg (β * ·)
+  refine Finset.sum_congr rfl fun p hp => ?_
+  have hpR : IsRungPlaquette M (k + ℓ - 1) p := (Finset.mem_filter.mp hp).2
+  rw [plaquetteHolonomy_update_of_not_mem_boundaryFinset
+    (not_mem_boundaryFinset_of_isRungPlaquette_of_isPastFoldedLink heven hℓ hkℓ he₀ hpR)]
+
+/-- Single-link `SU(N)` Haar mean of `F` holding all links `≠ e₀` fixed. -/
+noncomputable def linkHaarMean {N : ℕ} {L : Fin 4 → ℕ}
+    (e₀ : Link4D L) (F : GaugeConfig N L → ℝ) (U : GaugeConfig N L) : ℝ :=
+  ∫ V : SUN N, F (Function.update U e₀ V) ∂(sunHaar N)
+
+/-- Single-link `SU(N)` Haar conditional variance of `F` holding all links `≠ e₀` fixed. -/
+noncomputable def linkHaarVariance {N : ℕ} {L : Fin 4 → ℕ}
+    (e₀ : Link4D L) (F : GaugeConfig N L → ℝ) (U : GaugeConfig N L) : ℝ :=
+  ∫ V : SUN N, (F (Function.update U e₀ V) - linkHaarMean e₀ F U) ^ 2 ∂(sunHaar N)
+
+private theorem continuous_update_pair_local {N : ℕ} {L : Fin 4 → ℕ} (e₀ : Link4D L) :
+    Continuous (fun q : GaugeConfig N L × SUN N => Function.update q.1 e₀ q.2) := by
+  refine continuous_pi fun e => ?_
+  by_cases h : e = e₀
+  · subst h
+    have hfn : (fun q : GaugeConfig N L × SUN N => Function.update q.1 e q.2 e) =
+        fun q => q.2 := funext fun q => Function.update_self e q.2 q.1
+    rw [hfn]; exact continuous_snd
+  · have hfn : (fun q : GaugeConfig N L × SUN N => Function.update q.1 e₀ q.2 e) =
+        fun q => q.1 e := funext fun q => Function.update_of_ne h q.2 q.1
+    rw [hfn]; exact (continuous_apply e).comp continuous_fst
+
+private theorem continuous_update_right_local {N : ℕ} {L : Fin 4 → ℕ}
+    (e₀ : Link4D L) (U : GaugeConfig N L) :
+    Continuous (fun V : SUN N => Function.update U e₀ V) := by
+  refine continuous_pi fun e => ?_
+  by_cases h : e = e₀
+  · subst h
+    have hfn : (fun V : SUN N => Function.update U e V e) = id :=
+      funext fun V => Function.update_self e V U
+    rw [hfn]; exact continuous_id
+  · have hfn : (fun V : SUN N => Function.update U e₀ V e) = fun _ => U e :=
+      funext fun V => Function.update_of_ne h V U
+    rw [hfn]; exact continuous_const
+
+theorem continuous_linkHaarMean {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (e₀ : Link4D L) {F : GaugeConfig N L → ℝ} (hF : Continuous F) :
+    Continuous (linkHaarMean e₀ F) := by
+  have hc := continuous_parametric_integral_of_continuous
+    (μ := sunHaar N)
+    (f := fun (U : GaugeConfig N L) (V : SUN N) => F (Function.update U e₀ V))
+    (hF.comp (continuous_update_pair_local e₀)) (s := Set.univ) isCompact_univ
+  unfold linkHaarMean
+  simpa only [Measure.restrict_univ] using hc
+
+theorem continuous_linkHaarVariance {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (e₀ : Link4D L) {F : GaugeConfig N L → ℝ} (hF : Continuous F) :
+    Continuous (linkHaarVariance e₀ F) := by
+  have hunc : Continuous (fun q : GaugeConfig N L × SUN N =>
+      (F (Function.update q.1 e₀ q.2) - linkHaarMean e₀ F q.1) ^ 2) :=
+    ((hF.comp (continuous_update_pair_local e₀)).sub
+      ((continuous_linkHaarMean e₀ hF).comp continuous_fst)).pow 2
+  have hc := continuous_parametric_integral_of_continuous
+    (μ := sunHaar N)
+    (f := fun (U : GaugeConfig N L) (V : SUN N) =>
+      (F (Function.update U e₀ V) - linkHaarMean e₀ F U) ^ 2)
+    hunc (s := Set.univ) isCompact_univ
+  unfold linkHaarVariance
+  simpa only [Measure.restrict_univ] using hc
+
+theorem linkHaarVariance_nonneg {N : ℕ} {L : Fin 4 → ℕ}
+    (e₀ : Link4D L) (F : GaugeConfig N L → ℝ) (U : GaugeConfig N L) :
+    0 ≤ linkHaarVariance e₀ F U :=
+  integral_nonneg fun _ => sq_nonneg _
+
+/-- Exact two-replica Haar representation
+`linkHaarVariance e₀ F U = (1 / 2) ∫ V₁, ∫ V₂, (F(update U e₀ V₁) - F(update U e₀ V₂))²`. -/
+theorem linkHaarVariance_eq_half_twoReplica {N : ℕ} {L : Fin 4 → ℕ}
+    (e₀ : Link4D L) {F : GaugeConfig N L → ℝ} (hF : Continuous F) (U : GaugeConfig N L) :
+    linkHaarVariance e₀ F U =
+      (1 / 2 : ℝ) *
+        ∫ V₁ : SUN N, ∫ V₂ : SUN N,
+          (F (Function.update U e₀ V₁) - F (Function.update U e₀ V₂)) ^ 2
+        ∂(sunHaar N) ∂(sunHaar N) := by
+  let f : SUN N → ℝ := fun V => F (Function.update U e₀ V)
+  have hf_cont : Continuous f := hF.comp (continuous_update_right_local e₀ U)
+  set μ : ℝ := linkHaarMean e₀ F U
+  let g : SUN N → ℝ := fun V => f V - μ
+  have hg_cont : Continuous g := hf_cont.sub continuous_const
+  have hint_g : ∫ V : SUN N, g V ∂(sunHaar N) = 0 := by
+    have hexp : g = fun V => f V - μ := rfl
+    rw [hexp,
+      integral_sub (f := f) (g := fun _ => μ)
+        (hf_cont.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
+        (integrable_const μ),
+      integral_const]
+    have hreal : (sunHaar N).real Set.univ = 1 := by simp [Measure.real]
+    rw [hreal, one_smul]
+    change linkHaarMean e₀ F U - μ = 0
+    ring
+  set I₂ : ℝ := ∫ V : SUN N, (g V) ^ 2 ∂(sunHaar N)
+  have hinner : ∀ V₁ : SUN N,
+      ∫ V₂ : SUN N, (f V₁ - f V₂) ^ 2 ∂(sunHaar N) = (g V₁) ^ 2 + I₂ := by
+    intro V₁
+    have hexp : (fun V₂ : SUN N => (f V₁ - f V₂) ^ 2) =
+        fun V₂ => ((g V₁) ^ 2 - (2 * g V₁) * g V₂) + (g V₂) ^ 2 := by
+      funext V₂; dsimp only [g]; ring
+    rw [hexp,
+      integral_add
+        (f := fun V₂ => (g V₁) ^ 2 - (2 * g V₁) * g V₂)
+        (g := fun V₂ => (g V₂) ^ 2)
+        ((continuous_const.sub (continuous_const.mul hg_cont)).integrable_of_hasCompactSupport
+          (HasCompactSupport.of_compactSpace _))
+        ((hg_cont.pow 2).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)),
+      integral_sub
+        (f := fun _ => (g V₁) ^ 2)
+        (g := fun V₂ => (2 * g V₁) * g V₂)
+        (integrable_const ((g V₁) ^ 2))
+        ((continuous_const.mul hg_cont).integrable_of_hasCompactSupport
+          (HasCompactSupport.of_compactSpace _)),
+      integral_const, integral_const_mul, hint_g]
+    have hreal : (sunHaar N).real Set.univ = 1 := by simp [Measure.real]
+    rw [hreal, one_smul]
+    dsimp only [I₂]
+    ring
+  have houter :
+      ∫ V₁ : SUN N, (∫ V₂ : SUN N, (f V₁ - f V₂) ^ 2 ∂(sunHaar N)) ∂(sunHaar N) = 2 * I₂ := by
+    simp_rw [hinner]
+    rw [integral_add
+      (f := fun V₁ => (g V₁) ^ 2)
+      (g := fun _ => I₂)
+      ((hg_cont.pow 2).integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
+      (integrable_const I₂),
+      integral_const]
+    have hreal : (sunHaar N).real Set.univ = 1 := by simp [Measure.real]
+    rw [hreal, one_smul]
+    dsimp only [I₂]
+    ring
+  change I₂ = (1 / 2 : ℝ) *
+    (∫ V₁ : SUN N, (∫ V₂ : SUN N, (f V₁ - f V₂) ^ 2 ∂(sunHaar N)) ∂(sunHaar N))
+  rw [houter]
+  ring
+
+theorem linkHaarVariance_le_sub_const_sq {N : ℕ} {L : Fin 4 → ℕ}
+    (e₀ : Link4D L) {F : GaugeConfig N L → ℝ} (hF : Continuous F)
+    (U : GaugeConfig N L) (c : ℝ) :
+    linkHaarVariance e₀ F U ≤
+      ∫ V : SUN N, (F (Function.update U e₀ V) - c) ^ 2 ∂(sunHaar N) := by
+  let f : SUN N → ℝ := fun V => F (Function.update U e₀ V)
+  have hf_cont : Continuous f := hF.comp (continuous_update_right_local e₀ U)
+  set μ : ℝ := linkHaarMean e₀ F U
+  have hint_diff : ∫ V : SUN N, (f V - μ) ∂(sunHaar N) = 0 := by
+    rw [integral_sub (f := f) (g := fun _ => μ)
+      (hf_cont.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
+      (integrable_const μ),
+      integral_const]
+    have hreal : (sunHaar N).real Set.univ = 1 := by simp [Measure.real]
+    rw [hreal, one_smul]
+    change linkHaarMean e₀ F U - μ = 0
+    ring
+  have hexp : (fun V : SUN N => (f V - c) ^ 2) =
+      fun V => ((f V - μ) ^ 2 + (2 * (μ - c)) * (f V - μ)) + (μ - c) ^ 2 := by
+    funext V; ring
+  change ∫ V : SUN N, (f V - μ) ^ 2 ∂(sunHaar N) ≤ ∫ V : SUN N, (f V - c) ^ 2 ∂(sunHaar N)
+  rw [hexp,
+    integral_add
+      (f := fun V => (f V - μ) ^ 2 + (2 * (μ - c)) * (f V - μ))
+      (g := fun _ => (μ - c) ^ 2)
+      ((((hf_cont.sub continuous_const).pow 2).add
+        (continuous_const.mul (hf_cont.sub continuous_const))).integrable_of_hasCompactSupport
+        (HasCompactSupport.of_compactSpace _))
+      (integrable_const ((μ - c) ^ 2)),
+    integral_add
+      (f := fun V => (f V - μ) ^ 2)
+      (g := fun V => (2 * (μ - c)) * (f V - μ))
+      (((hf_cont.sub continuous_const).pow 2).integrable_of_hasCompactSupport
+        (HasCompactSupport.of_compactSpace _))
+      ((continuous_const.mul (hf_cont.sub continuous_const)).integrable_of_hasCompactSupport
+        (HasCompactSupport.of_compactSpace _)),
+    integral_const_mul, hint_diff, integral_const]
+  have hreal : (sunHaar N).real Set.univ = 1 := by simp [Measure.real]
+  rw [hreal, one_smul]
+  linarith [sq_nonneg (μ - c)]
+
+/-- **Volume-Free Single-Link 6-Plaquette Heat-Bath Conditional Variance Floor (`β ≥ 0`)**:
+Because `linkLocalKernel e₀ β` depends exclusively on the `≤ 6` 4D plaquettes incident to `e₀`
+(with **zero** `L_1 L_2 L_3` spatial-volume factor), the single-link conditional variance dominates
+`e^{-12 β} * linkHaarVariance e₀ F U` pointwise across all 4D tori `L`. -/
+theorem exp_neg_twelve_mul_linkHaarVariance_le_linkGibbsUpdate {N : ℕ} (hN : 1 ≤ N)
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] (e₀ : Link4D L) {β : ℝ} (hβ : 0 ≤ β)
+    {F : GaugeConfig N L → ℝ} (hF : Continuous F) (U : GaugeConfig N L) :
+    Real.exp (-12 * β) * linkHaarVariance e₀ F U ≤
+      linkGibbsUpdate e₀ β (fun W => (F W - linkGibbsUpdate e₀ β F W) ^ 2) U := by
+  have hNr_pos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr hN
+  let Q : GaugeConfig N L → ℝ := linkGibbsUpdate e₀ β F
+  have hQ_cont : Continuous Q := continuous_linkGibbsUpdate e₀ β hF
+  let H : GaugeConfig N L → ℝ := fun W => (F W - Q W) ^ 2
+  have hH_cont : Continuous H := (hF.sub hQ_cont).pow 2
+  have hcU : Continuous (fun V : SUN N => Function.update U e₀ V) :=
+    continuous_update_right_local e₀ U
+  have hHU_eq : ∀ V : SUN N, H (Function.update U e₀ V) =
+      (F (Function.update U e₀ V) - Q U) ^ 2 := by
+    intro V
+    dsimp only [H, Q]
+    rw [linkGibbsUpdate_update_self]
+  have hker_bounds : ∀ V : SUN N,
+      Real.exp (-12 * β) ≤ linkLocalKernel e₀ β U V ∧ linkLocalKernel e₀ β U V ≤ 1 := by
+    intro V
+    have hsum_bounds :
+        0 ≤ ∑ p ∈ incidentPlaquettes e₀,
+            (1 - ((plaquetteHolonomy (Function.update U e₀ V) p).1.trace.re) / (N : ℝ)) ∧
+          ∑ p ∈ incidentPlaquettes e₀,
+            (1 - ((plaquetteHolonomy (Function.update U e₀ V) p).1.trace.re) / (N : ℝ)) ≤ 12 := by
+      refine ⟨Finset.sum_nonneg fun p _ => ?_, ?_⟩
+      · have habs := abs_re_trace_le_dim_of_mem_unitaryGroup
+          ((Matrix.mem_specialUnitaryGroup_iff.mp
+            (plaquetteHolonomy (Function.update U e₀ V) p).2).1)
+        have hle : ((plaquetteHolonomy (Function.update U e₀ V) p).1.trace.re) / (N : ℝ) ≤ 1 :=
+          (div_le_one hNr_pos).mpr (abs_le.mp habs).2
+        linarith
+      · calc
+          ∑ p ∈ incidentPlaquettes e₀,
+              (1 - ((plaquetteHolonomy (Function.update U e₀ V) p).1.trace.re) / (N : ℝ))
+              ≤ ∑ _p ∈ incidentPlaquettes e₀, (2 : ℝ) := by
+                refine Finset.sum_le_sum fun p _ => ?_
+                have habs := abs_re_trace_le_dim_of_mem_unitaryGroup
+                  ((Matrix.mem_specialUnitaryGroup_iff.mp
+                    (plaquetteHolonomy (Function.update U e₀ V) p).2).1)
+                have hge : (-1 : ℝ) ≤
+                    ((plaquetteHolonomy (Function.update U e₀ V) p).1.trace.re) / (N : ℝ) := by
+                  rw [le_div_iff₀ hNr_pos]
+                  linarith [(abs_le.mp habs).1]
+                linarith
+          _ = ((incidentPlaquettes e₀).card : ℝ) * 2 := by simp
+          _ ≤ 6 * 2 := by
+              have h6 : ((incidentPlaquettes e₀).card : ℝ) ≤ 6 := by
+                exact_mod_cast card_incidentPlaquettes_le_six e₀
+              linarith
+          _ = 12 := by norm_num
+    unfold linkLocalKernel linkLocalAction
+    refine ⟨Real.exp_le_exp.mpr (by nlinarith [hsum_bounds.2]),
+      Real.exp_le_one_iff.mpr (by nlinarith [hsum_bounds.1])⟩
+  have hden_pos : 0 < linkLocalDenom e₀ β U := linkLocalDenom_pos e₀ β U
+  have hden_le1 : linkLocalDenom e₀ β U ≤ 1 := by
+    unfold linkLocalDenom
+    calc
+      ∫ V : SUN N, linkLocalKernel e₀ β U V ∂(sunHaar N)
+          ≤ ∫ _V : SUN N, (1 : ℝ) ∂(sunHaar N) :=
+            integral_mono
+              ((continuous_linkLocalKernel_right e₀ β U).integrable_of_hasCompactSupport
+                (HasCompactSupport.of_compactSpace _))
+              (integrable_const 1) fun V => (hker_bounds V).2
+      _ = 1 := by simp [Measure.real]
+  have hnum_ge :
+      Real.exp (-12 * β) * linkHaarVariance e₀ F U ≤
+        ∫ V : SUN N, H (Function.update U e₀ V) * linkLocalKernel e₀ β U V ∂(sunHaar N) := by
+    calc
+      Real.exp (-12 * β) * linkHaarVariance e₀ F U
+          ≤ Real.exp (-12 * β) *
+              ∫ V : SUN N, (F (Function.update U e₀ V) - Q U) ^ 2 ∂(sunHaar N) :=
+            mul_le_mul_of_nonneg_left (linkHaarVariance_le_sub_const_sq e₀ hF U (Q U))
+              (le_of_lt (Real.exp_pos _))
+      _ = ∫ V : SUN N,
+            Real.exp (-12 * β) * (F (Function.update U e₀ V) - Q U) ^ 2 ∂(sunHaar N) :=
+            (integral_const_mul _ _).symm
+      _ ≤ ∫ V : SUN N, H (Function.update U e₀ V) * linkLocalKernel e₀ β U V ∂(sunHaar N) := by
+            refine integral_mono
+              ((continuous_const.mul (((hF.comp hcU).sub continuous_const).pow 2)).integrable_of_hasCompactSupport
+                (HasCompactSupport.of_compactSpace _))
+              (((hH_cont.comp hcU).mul (continuous_linkLocalKernel_right e₀ β U)).integrable_of_hasCompactSupport
+                (HasCompactSupport.of_compactSpace _)) fun V => ?_
+            rw [hHU_eq V, mul_comm (Real.exp (-12 * β))]
+            exact mul_le_mul_of_nonneg_left (hker_bounds V).1 (sq_nonneg _)
+  have hnum_nn : 0 ≤ Real.exp (-12 * β) * linkHaarVariance e₀ F U :=
+    mul_nonneg (le_of_lt (Real.exp_pos _)) (linkHaarVariance_nonneg e₀ F U)
+  change Real.exp (-12 * β) * linkHaarVariance e₀ F U ≤ linkGibbsUpdate e₀ β H U
+  unfold linkGibbsUpdate
+  calc
+    Real.exp (-12 * β) * linkHaarVariance e₀ F U
+        = (Real.exp (-12 * β) * linkHaarVariance e₀ F U) / 1 := (div_one _).symm
+    _ ≤ (Real.exp (-12 * β) * linkHaarVariance e₀ F U) / linkLocalDenom e₀ β U :=
+        div_le_div_of_nonneg_left hnum_nn hden_pos hden_le1
+    _ ≤ (∫ V : SUN N, H (Function.update U e₀ V) * linkLocalKernel e₀ β U V ∂(sunHaar N)) /
+          linkLocalDenom e₀ β U :=
+        div_le_div_of_nonneg_right hnum_ge (le_of_lt hden_pos)
+
+theorem exp_neg_twelve_mul_wilsonExpectation_linkHaarVariance_le {N : ℕ} (hN : 1 ≤ N)
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] (e₀ : Link4D L) {β : ℝ} (hβ : 0 ≤ β)
+    {F : GaugeConfig N L → ℝ} (hF : Continuous F) :
+    Real.exp (-12 * β) * wilsonExpectation N L β (linkHaarVariance e₀ F) ≤
+      wilsonExpectation N L β (fun U => (F U - linkGibbsUpdate e₀ β F U) ^ 2) := by
+  let H : GaugeConfig N L → ℝ := fun W => (F W - linkGibbsUpdate e₀ β F W) ^ 2
+  have hH_cont : Continuous H := (hF.sub (continuous_linkGibbsUpdate e₀ β hF)).pow 2
+  have hHV_cont : Continuous (linkHaarVariance e₀ F) := continuous_linkHaarVariance e₀ hF
+  rw [← wilsonExpectation_const_mul, ← wilsonExpectation_linkGibbsUpdate e₀ β hH_cont]
+  unfold wilsonExpectation
+  refine div_le_div_of_nonneg_right ?_ (le_of_lt (partitionFunction_pos N L β))
+  exact integral_mono
+    (((continuous_const.mul hHV_cont).mul (continuous_boltzmannWeight β)).integrable_of_hasCompactSupport
+      (HasCompactSupport.of_compactSpace _))
+    (((continuous_linkGibbsUpdate e₀ β hH_cont).mul
+      (continuous_boltzmannWeight β)).integrable_of_hasCompactSupport
+      (HasCompactSupport.of_compactSpace _))
+    fun U => mul_le_mul_of_nonneg_right
+      (exp_neg_twelve_mul_linkHaarVariance_le_linkGibbsUpdate hN e₀ hβ hF U)
+      (le_of_lt (boltzmannWeight_pos β U))
+
+/-- Sequential single-link Gibbs heat-bath sweep across an ordered list of links. -/
+noncomputable def pastLinkGibbsSweep {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] :
+    List (Link4D L) → ℝ → (GaugeConfig N L → ℝ) → GaugeConfig N L → ℝ
+  | [], _, F => F
+  | e :: es, β, F => pastLinkGibbsSweep es β (linkGibbsUpdate e β F)
+
+/-- Telescoping sum of single-link `L²(μ_β)` conditional-fluctuation variances along `es`. -/
+noncomputable def pastLinkGibbsFluctSum (N : ℕ) (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)] :
+    List (Link4D L) → ℝ → (GaugeConfig N L → ℝ) → ℝ
+  | [], _, _ => 0
+  | e :: es, β, F =>
+      wilsonExpectation N L β (fun U => (F U - linkGibbsUpdate e β F U) ^ 2) +
+        pastLinkGibbsFluctSum N L es β (linkGibbsUpdate e β F)
+
+/-- Telescoping sum of expected single-link `SU(N)` Haar conditional variances along `es`. -/
+noncomputable def pastLinkHaarVarSum (N : ℕ) (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)] :
+    List (Link4D L) → ℝ → (GaugeConfig N L → ℝ) → ℝ
+  | [], _, _ => 0
+  | e :: es, β, F =>
+      wilsonExpectation N L β (linkHaarVariance e F) +
+        pastLinkHaarVarSum N L es β (linkGibbsUpdate e β F)
+
+theorem continuous_pastLinkGibbsSweep {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (es : List (Link4D L)) (β : ℝ) {F : GaugeConfig N L → ℝ} (hF : Continuous F) :
+    Continuous (pastLinkGibbsSweep es β F) := by
+  induction es generalizing F with
+  | nil => exact hF
+  | cons e es ih => exact ih (continuous_linkGibbsUpdate e β hF)
+
+private theorem wilsonExpectation_sub_sq_eq_pastLinkGibbsFluctSum_add {N : ℕ}
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M m : ℕ}
+    (es : List (Link4D L)) (hes : ∀ e ∈ es, IsPastFoldedLink M m e) (β : ℝ)
+    {F T : GaugeConfig N L → ℝ} (hF : Continuous F) (hT : Continuous T)
+    (hT_comp : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, ¬IsPastFoldedLink M m e → U₁ e = U₂ e) → T U₁ = T U₂) :
+    wilsonExpectation N L β (fun U => (F U - T U) ^ 2) =
+      pastLinkGibbsFluctSum N L es β F +
+        wilsonExpectation N L β (fun U => (pastLinkGibbsSweep es β F U - T U) ^ 2) := by
+  induction es generalizing F with
+  | nil =>
+      dsimp only [pastLinkGibbsFluctSum, pastLinkGibbsSweep]
+      ring
+  | cons e es ih =>
+      have he_past : IsPastFoldedLink M m e := hes e List.mem_cons_self
+      have hes_rest : ∀ e' ∈ es, IsPastFoldedLink M m e' :=
+        fun e' he' => hes e' (List.mem_cons_of_mem e he')
+      let F' : GaugeConfig N L → ℝ := linkGibbsUpdate e β F
+      have hF' : Continuous F' := continuous_linkGibbsUpdate e β hF
+      have hT_indep : ∀ (U : GaugeConfig N L) (V : SUN N), T (Function.update U e V) = T U := by
+        intro U V
+        refine hT_comp _ _ fun e' he'_np => ?_
+        have hne : e' ≠ e := fun h => he'_np (h ▸ he_past)
+        exact Function.update_of_ne hne V U
+      have hcross :
+          wilsonExpectation N L β (fun U => F' U * (F' U - T U)) =
+            wilsonExpectation N L β (fun U => F U * (F' U - T U)) :=
+        wilsonExpectation_linkGibbsUpdate_mul e β hF (hF'.sub hT) fun U V => by
+          dsimp only [F']
+          rw [linkGibbsUpdate_update_self, hT_indep]
+      have hstep :
+          wilsonExpectation N L β (fun U => (F U - T U) ^ 2) =
+            wilsonExpectation N L β (fun U => (F U - F' U) ^ 2) +
+              wilsonExpectation N L β (fun U => (F' U - T U) ^ 2) := by
+        have hexp : (fun U : GaugeConfig N L => (F U - T U) ^ 2) =
+            fun U => ((F U - F' U) ^ 2 + (F' U - T U) ^ 2) +
+              (2 * (F U * (F' U - T U)) + (-2 : ℝ) * (F' U * (F' U - T U))) := by
+          funext U; ring
+        rw [hexp,
+          wilsonExpectation_add β
+            (f := fun U => (F U - F' U) ^ 2 + (F' U - T U) ^ 2)
+            (g := fun U => 2 * (F U * (F' U - T U)) + (-2 : ℝ) * (F' U * (F' U - T U)))
+            (((hF.sub hF').pow 2).add ((hF'.sub hT).pow 2))
+            ((continuous_const.mul (hF.mul (hF'.sub hT))).add
+              (continuous_const.mul (hF'.mul (hF'.sub hT)))),
+          wilsonExpectation_add β
+            (f := fun U => (F U - F' U) ^ 2)
+            (g := fun U => (F' U - T U) ^ 2)
+            ((hF.sub hF').pow 2) ((hF'.sub hT).pow 2),
+          wilsonExpectation_add β
+            (f := fun U => 2 * (F U * (F' U - T U)))
+            (g := fun U => (-2 : ℝ) * (F' U * (F' U - T U)))
+            (continuous_const.mul (hF.mul (hF'.sub hT)))
+            (continuous_const.mul (hF'.mul (hF'.sub hT))),
+          wilsonExpectation_const_mul, wilsonExpectation_const_mul, hcross]
+        ring
+      dsimp only [pastLinkGibbsFluctSum, pastLinkGibbsSweep]
+      rw [hstep, ih hes_rest hF']
+      ring
+
+/-- **Exact Multi-Link Glauber Orthogonal Decomposition of Two-Replica Conditional Variance**:
+For any list `es` of links in `IsPastFoldedLink M m` (in particular, any ordering of links on the
+inner 3D collar `IsFoldedBoundarySpatialLink M k` when `m = k + ℓ - 1`, `1 ≤ ℓ`, `k + ℓ ≤ M`),
+`⟨foldedCondVariance M m β h⟩_β` decomposes exactly into the telescoping sum of single-link
+conditional-fluctuation variances `pastLinkGibbsFluctSum N L es β h` plus the non-negative
+residual variance after sweeping `es`. -/
+theorem wilsonExpectation_foldedCondVariance_eq_pastLinkGibbsFluctSum {N : ℕ}
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M m : ℕ}
+    (heven : L 0 = 2 * M) (hm : m < M)
+    (es : List (Link4D L)) (hes : ∀ e ∈ es, IsPastFoldedLink M m e) (β : ℝ)
+    {h : GaugeConfig N L → ℝ} (hh : Continuous h)
+    (hsupp : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsPastFoldedLink M m e → U₁ e = U₂ e) → h U₁ = h U₂) :
+    wilsonExpectation N L β (foldedCondVariance M m β h) =
+      pastLinkGibbsFluctSum N L es β h +
+        wilsonExpectation N L β
+          (fun U => (pastLinkGibbsSweep es β h U - foldedTransfer M m β h U) ^ 2) := by
+  rw [wilsonExpectation_foldedCondVariance_eq heven hm β hh hsupp]
+  exact wilsonExpectation_sub_sq_eq_pastLinkGibbsFluctSum_add es hes β hh
+    (continuous_foldedTransfer M m β hh)
+    (fun _ _ heq => foldedTransfer_congr_comp M m β h heq)
+
+theorem exp_neg_twelve_mul_pastLinkHaarVarSum_le_pastLinkGibbsFluctSum {N : ℕ} (hN : 1 ≤ N)
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] (es : List (Link4D L)) {β : ℝ} (hβ : 0 ≤ β)
+    {F : GaugeConfig N L → ℝ} (hF : Continuous F) :
+    Real.exp (-12 * β) * pastLinkHaarVarSum N L es β F ≤
+      pastLinkGibbsFluctSum N L es β F := by
+  induction es generalizing F with
+  | nil =>
+      dsimp only [pastLinkHaarVarSum, pastLinkGibbsFluctSum]
+      simp
+  | cons e es ih =>
+      dsimp only [pastLinkHaarVarSum, pastLinkGibbsFluctSum]
+      have h1 := exp_neg_twelve_mul_wilsonExpectation_linkHaarVariance_le hN e hβ hF
+      have h2 := ih (continuous_linkGibbsUpdate e β hF)
+      linarith
+
+/-- **Volume-Free Multi-Link Haar Variance Lower Bound on Two-Replica Conditional Variance**:
+Eliminates the full-slice Doeblin exponential loss `exp(-12 * β * L_1 * L_2 * L_3)` by lower-bounding
+`⟨foldedCondVariance M m β h⟩_β` directly by `exp(-12 * β) * pastLinkHaarVarSum N L es β h`
+across any list `es` of links in `IsPastFoldedLink M m` (`β ≥ 0`). -/
+theorem exp_neg_twelve_mul_pastLinkHaarVarSum_le_foldedCondVariance {N : ℕ} (hN : 1 ≤ N)
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M m : ℕ}
+    (heven : L 0 = 2 * M) (hm : m < M)
+    (es : List (Link4D L)) (hes : ∀ e ∈ es, IsPastFoldedLink M m e) {β : ℝ} (hβ : 0 ≤ β)
+    {h : GaugeConfig N L → ℝ} (hh : Continuous h)
+    (hsupp : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsPastFoldedLink M m e → U₁ e = U₂ e) → h U₁ = h U₂) :
+    Real.exp (-12 * β) * pastLinkHaarVarSum N L es β h ≤
+      wilsonExpectation N L β (foldedCondVariance M m β h) := by
+  rw [wilsonExpectation_foldedCondVariance_eq_pastLinkGibbsFluctSum heven hm es hes β hh hsupp]
+  have hrem_nn : 0 ≤ wilsonExpectation N L β
+      (fun U => (pastLinkGibbsSweep es β h U - foldedTransfer M m β h U) ^ 2) := by
+    unfold wilsonExpectation
+    exact div_nonneg
+      (integral_nonneg fun U => mul_nonneg (sq_nonneg _) (le_of_lt (boltzmannWeight_pos β U)))
+      (le_of_lt (partitionFunction_pos N L β))
+  linarith [exp_neg_twelve_mul_pastLinkHaarVarSum_le_pastLinkGibbsFluctSum hN es hβ hh]
+
+/-- **Volume-Free Single-Link Haar Variance Lower Bound on Block Conditional Fluctuation
+(`1 ≤ ℓ`, `k + ℓ ≤ M`, `β ≥ 0`)**:
+For every link `e₀ ∈ IsPastFoldedLink M (k + ℓ - 1)` (in particular, any spatial link `e₀` on the
+inner 3D collar `IsFoldedBoundarySpatialLink M k`),
+`e^{-12 β} ⟨linkHaarVariance e₀ h⟩_β ≤ ⟨(h - blockFoldedTransfer M k β ℓ h)²⟩_β`, completely
+free of `L_0, L_1, L_2, L_3`. -/
+theorem exp_neg_twelve_mul_linkHaarVariance_le_blockFoldedTransfer_fluct {N : ℕ} (hN : 1 ≤ N)
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M k ℓ : ℕ}
+    (heven : L 0 = 2 * M) (hℓ : 1 ≤ ℓ) (hkℓ : k + ℓ ≤ M) {β : ℝ} (hβ : 0 ≤ β)
+    {e₀ : Link4D L} (he₀ : IsPastFoldedLink M (k + ℓ - 1) e₀)
+    {h : GaugeConfig N L → ℝ} (hh : Continuous h)
+    (hsupp : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsPastFoldedLink M k e → U₁ e = U₂ e) → h U₁ = h U₂) :
+    Real.exp (-12 * β) * wilsonExpectation N L β (linkHaarVariance e₀ h) ≤
+      wilsonExpectation N L β (fun U => (h U - blockFoldedTransfer M k β ℓ h U) ^ 2) := by
+  set m : ℕ := k + ℓ - 1
+  have hm_lt : m < M := by omega
+  have hh_supp_m : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsPastFoldedLink M m e → U₁ e = U₂ e) → h U₁ = h U₂ :=
+    fun _ _ heq => hsupp _ _ fun e he =>
+      heq e (IsPastFoldedLink.mono (by omega : k ≤ m) he)
+  have h1 := exp_neg_twelve_mul_pastLinkHaarVarSum_le_foldedCondVariance
+    hN heven hm_lt [e₀] (by intro e he; simp only [List.mem_singleton] at he; subst he; exact he₀)
+    hβ hh hh_supp_m
+  dsimp only [pastLinkHaarVarSum] at h1
+  rw [add_zero] at h1
+  rw [blockFoldedTransfer_eq_foldedTransfer_last heven hℓ hkℓ β hh hsupp,
+    ← wilsonExpectation_foldedCondVariance_eq heven hm_lt β hh hh_supp_m]
+  exact h1
 
 end TruthMines.YangMills4DMassGap
