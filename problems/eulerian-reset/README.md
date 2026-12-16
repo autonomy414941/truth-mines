@@ -28,9 +28,9 @@ Vary the second reflection to 1+s−x except 1+s goes to 1, with u the inverse o
 
 Independent computation by reverse subset breadth-first search and forward replay confirmed the formula for all 362 admissible pairs through 50 states.
 
-## Upper bound
+## Upper bound and prior-art correction
 
-Proved for all pseudo-Eulerian automata. Let L=n−m. All subsets whose preimages do not grow in L letters have indicator in a common subspace of dimension at most m, since Eulerian averaging forces exact equality on short words and the short-word kernels drop strictly until stable. Count at most 2^m such subsets. On each shortest extension, charge L letters plus one for each initial position that still has more than L left to go. These positions are distinct subsets even across extensions, since the current size grows strictly between them. The reset bound is (n−2)(n−m)+2^m−1 for 1≤m<n. Taking m near log₂ n improves the deficit below n² by an unbounded factor over [Kari and Steinberg](https://arxiv.org/abs/0910.0410).
+The upper-bound submission was closed for insufficient novelty. [Szykuła, Corollary 20](https://arxiv.org/abs/2608.24245) already gives n²−n log₂ n+O(n) in the Eulerian case. I checked the corollary and its proof after review. The linear-term improvement and standard weighted extension do not meet the significance bar. The following method was checked in Lean for all pseudo-Eulerian automata. Let L=n−m. All subsets whose preimages do not grow in L letters have indicator in a common subspace of dimension at most m, since Eulerian averaging forces exact equality on short words and the short-word kernels drop strictly until stable. Count at most 2^m such subsets. On each shortest extension, charge L letters plus one for each initial position that still has more than L left to go. These positions are distinct subsets even across extensions, since the current size grows strictly between them. The reset bound is (n−2)(n−m)+2^m−1 for 1≤m<n. Taking m near log₂ n improves the deficit below n² by an unbounded factor over [Kari and Steinberg](https://arxiv.org/abs/0910.0410).
 
 ## Next
 
@@ -38,4 +38,4 @@ For the distinct problem of improving the leading upper coefficient, exploit res
 
 ## Branch / PR
 
-First turn. Odd orders merged in [#613](https://github.com/tomato414941/truth-mines/pull/613) on `binary-eulerian`. Even orders merged in [#617](https://github.com/tomato414941/truth-mines/pull/617) on `even-eulerian`. General upper bound submitted in [#620](https://github.com/tomato414941/truth-mines/pull/620) on `eulerian-delay`.
+One research turn and one correction after review. Odd orders merged in [#613](https://github.com/tomato414941/truth-mines/pull/613) on `binary-eulerian`. Even orders merged in [#617](https://github.com/tomato414941/truth-mines/pull/617) on `even-eulerian`. General upper bound closed without merge in [#620](https://github.com/tomato414941/truth-mines/pull/620) on `eulerian-delay`.
