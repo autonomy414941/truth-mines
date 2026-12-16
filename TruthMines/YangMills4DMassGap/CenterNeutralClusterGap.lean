@@ -1119,8 +1119,12 @@ def HasBlockTransferContraction (N : ℕ) (L : Fin 4 → ℕ) [∀ μ, NeZero (L
       wilsonExpectation N L β (fun U => (blockFoldedTransfer M (s * ℓ) β ℓ h U) ^ 2) ≤
         q ^ 2 * wilsonExpectation N L β (fun U => (h U) ^ 2)
 
-/-- Concrete 4D `SU(N)` satisfiability witness for `HasBlockTransferContraction` at every block
-thickness `ℓ : ℕ` and coupling `β ≥ 0` via iterated Doeblin conditional-transfer contraction. -/
+/-- Concrete finite-torus 4D `SU(N)` satisfiability witness for `HasBlockTransferContraction` at
+every block thickness `ℓ : ℕ` and coupling `β ≥ 0` via iterated Doeblin conditional-transfer
+contraction (`q = (1 - exp(-12 β V))^(ℓ / 2)`). Note: because `ℓ` cancels out of `-ln(q) / (ℓ a)`,
+this witness certifies non-vacuity of `HasBlockTransferContraction` at fixed `(L, β)` and does not
+by itself discharge the weak-coupling (`β → ∞`, `a L → ∞`) continuum rate hypothesis (see
+`cylinderMassGap_div_twoLoopSpacing_tendsto_zero`). -/
 theorem hasBlockTransferContraction_of_doeblin {N : ℕ} (hN : 1 ≤ N)
     {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M : ℕ} (heven : L 0 = 2 * M)
     (ℓ : ℕ) {β : ℝ} (hβ : 0 ≤ β) :

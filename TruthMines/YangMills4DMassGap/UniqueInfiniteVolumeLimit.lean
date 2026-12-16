@@ -1535,4 +1535,1334 @@ theorem unique_infiniteVolume_zeroSlicePlaquette_massGap
     tendsto_infiniteVolumePlaquetteCorrelator_of_exhausting hN1 hβ_pos hβ_lt Lseq hL_top xseq τ,
     hprops⟩
 
+/-! ## Section 5: Universal `C⁰` Local Zero-Slice Observables on `ℤ⁴` and Self-Improved Unit-Prefactor `L²(ℋ_OS)` Spectral-Gap Contraction (`m(β) = -ln(72β)`) -/
+
+/-- **Continuous Gauge-Invariant Local Zero-Slice Spatial Box Observable on `Lbox S`**:
+Captures any `C⁰` continuous `SU(N)` gauge-invariant zero-slice (`t = 0`) spatial observable
+supported strictly inside a finite spatial box of side `S` without periodic boundary wrap-around
+(`(e.1 e.2).val + 1 < S`). Requires **zero differentiability**, accommodating arbitrary continuous
+class functions, multi-plaquette spatial Wilson loops, and finite-box zero-momentum glueball
+wavepackets of arbitrary spatial extent `S`. -/
+structure IsLocalZeroSliceBoxObservable {N S : ℕ} [NeZero S]
+    (Φ : GaugeConfig N (Lbox S) → ℝ) : Prop where
+  continuous : Continuous Φ
+  gaugeInvariant : ∀ (g : Site4D (Lbox S) → SUN N) (W : GaugeConfig N (Lbox S)),
+    Φ (gaugeTransform g W) = Φ W
+  zeroSliceNonWrap : ∀ W₁ W₂ : GaugeConfig N (Lbox S),
+    (∀ e : Link4D (Lbox S), e.1 0 = 0 → e.2 ≠ 0 → (e.1 e.2).val + 1 < S → W₁ e = W₂ e) →
+      Φ W₁ = Φ W₂
+
+theorem IsLocalZeroSliceBoxObservable.add {N S : ℕ} [NeZero S]
+    {Φ Ψ : GaugeConfig N (Lbox S) → ℝ}
+    (hΦ : IsLocalZeroSliceBoxObservable Φ) (hΨ : IsLocalZeroSliceBoxObservable Ψ) :
+    IsLocalZeroSliceBoxObservable (fun W => Φ W + Ψ W) where
+  continuous := hΦ.continuous.add hΨ.continuous
+  gaugeInvariant g W := by rw [hΦ.gaugeInvariant g W, hΨ.gaugeInvariant g W]
+  zeroSliceNonWrap W₁ W₂ h := by
+    rw [hΦ.zeroSliceNonWrap W₁ W₂ h, hΨ.zeroSliceNonWrap W₁ W₂ h]
+
+theorem IsLocalZeroSliceBoxObservable.const_mul {N S : ℕ} [NeZero S]
+    (c : ℝ) {Φ : GaugeConfig N (Lbox S) → ℝ} (hΦ : IsLocalZeroSliceBoxObservable Φ) :
+    IsLocalZeroSliceBoxObservable (fun W => c * Φ W) where
+  continuous := continuous_const.mul hΦ.continuous
+  gaugeInvariant g W := by rw [hΦ.gaugeInvariant g W]
+  zeroSliceNonWrap W₁ W₂ h := by rw [hΦ.zeroSliceNonWrap W₁ W₂ h]
+
+/-- Canonical lift of a finite-box zero-slice observable `Φ : GaugeConfig N (Lbox S) → ℝ` to an
+ambient 4D periodic torus `L` anchored at `(0, x₁, x₂, x₃)`. -/
+def liftLocalZeroSliceObservable {N S : ℕ} {L : Fin 4 → ℕ}
+    (Φ : GaugeConfig N (Lbox S) → ℝ) (x : Site4D L) (U : GaugeConfig N L) : ℝ :=
+  Φ (restrictToBox (Function.update x 0 0) U)
+
+theorem continuous_liftLocalZeroSliceObservable {N S : ℕ} [NeZero S]
+    {L : Fin 4 → ℕ} {Φ : GaugeConfig N (Lbox S) → ℝ}
+    (hΦ : IsLocalZeroSliceBoxObservable Φ) (x : Site4D L) :
+    Continuous (liftLocalZeroSliceObservable Φ x) :=
+  hΦ.continuous.comp (continuous_restrictToBox (Function.update x 0 0))
+
+private theorem embedBoxSite_shiftSite_dir {S : ℕ} [NeZero S]
+    {L : Fin 4 → ℕ} (x₀ : Site4D L) {y : Site4D (Lbox S)} {μ : Fin 4}
+    (hyμ : (y μ).val + 1 < S) :
+    embedBoxSite L x₀ (shiftSite y μ) = shiftSite (embedBoxSite L x₀ y) μ := by
+  ext ρ
+  by_cases h : ρ = μ
+  · subst h
+    simp only [embedBoxSite, shiftSite, Function.update_self]
+    have hval : (y ρ + 1).val = (y ρ).val + 1 := by
+      have hcast : y ρ + 1 = (((y ρ).val + 1 : ℕ) : ZMod S) := by
+        rw [Nat.cast_add, Nat.cast_one, ZMod.natCast_zmod_val]
+      rw [hcast]
+      exact ZMod.val_natCast_of_lt hyμ
+    rw [hval, Nat.cast_add, Nat.cast_one, add_assoc]
+  · simp [embedBoxSite, shiftSite, h]
+
+theorem isZeroSliceSpatialObservable_liftLocalZeroSliceObservable {N S : ℕ} [NeZero S]
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {Φ : GaugeConfig N (Lbox S) → ℝ}
+    (hΦ : IsLocalZeroSliceBoxObservable Φ) (x : Site4D L) :
+    IsZeroSliceSpatialObservable (liftLocalZeroSliceObservable Φ x) := by
+  intro U₁ U₂ heq
+  unfold liftLocalZeroSliceObservable
+  refine hΦ.zeroSliceNonWrap _ _ fun e he0 heμ _ => ?_
+  dsimp only [restrictToBox, embedBoxLink]
+  refine heq _ heμ ?_
+  simp only [embedBoxSite, he0, ZMod.val_zero, Nat.cast_zero, Function.update_self, add_zero]
+
+theorem liftLocalZeroSliceObservable_gaugeTransform {N S : ℕ} [NeZero S]
+    {L : Fin 4 → ℕ} {Φ : GaugeConfig N (Lbox S) → ℝ}
+    (hΦ : IsLocalZeroSliceBoxObservable Φ) (x : Site4D L)
+    (g : Site4D L → SUN N) (U : GaugeConfig N L) :
+    liftLocalZeroSliceObservable Φ x (gaugeTransform g U) =
+      liftLocalZeroSliceObservable Φ x U := by
+  unfold liftLocalZeroSliceObservable
+  let x₀ : Site4D L := Function.update x 0 0
+  let gBox : Site4D (Lbox S) → SUN N := fun y => g (embedBoxSite L x₀ y)
+  rw [← hΦ.gaugeInvariant gBox (restrictToBox x₀ U)]
+  refine hΦ.zeroSliceNonWrap _ _ fun ⟨y, μ⟩ _ _ hyμ => ?_
+  dsimp only [restrictToBox, embedBoxLink, gaugeTransform, gBox]
+  rw [embedBoxSite_shiftSite_dir x₀ hyμ]
+
+/-- Concrete witness 1: single-plane `(1, 2)` zero-slice spatial plaquette on `Lbox 2`. -/
+theorem isLocalZeroSliceBoxObservable_spatialPlaquette (N : ℕ) :
+    IsLocalZeroSliceBoxObservable
+      (zeroSliceSpatialPlaquette (N := N) (0 : Site4D (Lbox 2))) where
+  continuous := continuous_zeroSliceSpatialPlaquette 0
+  gaugeInvariant g W := zeroSliceSpatialPlaquette_gaugeTransform 0 g W
+  zeroSliceNonWrap W₁ W₂ h := by
+    unfold zeroSliceSpatialPlaquette zeroSlicePlaquette12 plaquetteHolonomy
+    dsimp only
+    have h0 : Function.update (0 : Site4D (Lbox 2)) 0 0 = 0 := by
+      ext ρ; by_cases hρ : ρ = 0 <;> simp [hρ]
+    rw [h0]
+    have hl1 : W₁ (0, 1) = W₂ (0, 1) :=
+      h (0, 1) rfl (by decide) (by change (0 : ZMod 2).val + 1 < 2; decide)
+    have hl2 : W₁ (shiftSite 0 1, 2) = W₂ (shiftSite 0 1, 2) :=
+      h (shiftSite 0 1, 2) (by simp [shiftSite]) (by decide)
+        (by change (0 : ZMod 2).val + 1 < 2; decide)
+    have hl3 : W₁ (shiftSite 0 2, 1) = W₂ (shiftSite 0 2, 1) :=
+      h (shiftSite 0 2, 1) (by simp [shiftSite]) (by decide)
+        (by change (0 : ZMod 2).val + 1 < 2; decide)
+    have hl4 : W₁ (0, 2) = W₂ (0, 2) :=
+      h (0, 2) rfl (by decide) (by change (0 : ZMod 2).val + 1 < 2; decide)
+    rw [hl1, hl2, hl3, hl4]
+
+theorem liftLocalZeroSliceObservable_spatialPlaquette_eq {N : ℕ}
+    {L : Fin 4 → ℕ} (x : Site4D L) :
+    liftLocalZeroSliceObservable
+      (zeroSliceSpatialPlaquette (N := N) (0 : Site4D (Lbox 2))) x =
+      zeroSliceSpatialPlaquette x := by
+  funext U
+  unfold liftLocalZeroSliceObservable zeroSliceSpatialPlaquette zeroSlicePlaquette12
+    plaquetteHolonomy restrictToBox embedBoxLink
+  dsimp only
+  have h0 : Function.update (0 : Site4D (Lbox 2)) 0 0 = 0 := by
+    ext ρ; by_cases hρ : ρ = 0 <;> simp [hρ]
+  rw [h0]
+  have hemb0 : embedBoxSite L (Function.update x 0 0) (0 : Site4D (Lbox 2)) =
+      Function.update x 0 0 := by
+    ext ρ; simp [embedBoxSite]
+  have hy_lt : ∀ ρ : Fin 4, ((0 : Site4D (Lbox 2)) ρ).val + 1 < 2 := fun _ => by
+    change (0 : ZMod 2).val + 1 < 2; decide
+  rw [embedBoxSite_shiftSite (Function.update x 0 0) hy_lt 1,
+    embedBoxSite_shiftSite (Function.update x 0 0) hy_lt 2, hemb0]
+
+/-- Concrete witness 2: `S₃`-symmetric `0++` cubic scalar plaquette on `Lbox 2`. -/
+theorem isLocalZeroSliceBoxObservable_cubicScalarPlaquette (N : ℕ) :
+    IsLocalZeroSliceBoxObservable
+      (zeroSliceCubicScalarPlaquette (N := N) (0 : Site4D (Lbox 2))) where
+  continuous := continuous_zeroSliceCubicScalarPlaquette 0
+  gaugeInvariant g W := zeroSliceCubicScalarPlaquette_gaugeTransform 0 g W
+  zeroSliceNonWrap W₁ W₂ h := by
+    unfold zeroSliceCubicScalarPlaquette
+    congr 1
+    refine Finset.sum_congr rfl fun ⟨⟨a, b⟩, hab⟩ _ => ?_
+    unfold zeroSliceSpatialPlanePlaquette plaquetteHolonomy
+    dsimp only
+    have h0 : Function.update (0 : Site4D (Lbox 2)) 0 0 = 0 := by
+      ext ρ; by_cases hρ : ρ = 0 <;> simp [hρ]
+    rw [h0]
+    have hne_ab : a.succ ≠ b.succ := ne_of_lt (Fin.succ_lt_succ_iff.mpr hab)
+    have hl1 : W₁ (0, a.succ) = W₂ (0, a.succ) :=
+      h (0, a.succ) rfl (Fin.succ_ne_zero a) (by change (0 : ZMod 2).val + 1 < 2; decide)
+    have hl2 : W₁ (shiftSite 0 a.succ, b.succ) = W₂ (shiftSite 0 a.succ, b.succ) :=
+      h (shiftSite 0 a.succ, b.succ)
+        (by simp [shiftSite, Function.update_of_ne (Fin.succ_ne_zero a).symm])
+        (Fin.succ_ne_zero b)
+        (by
+          simp only [shiftSite, Function.update_of_ne hne_ab.symm]
+          change (0 : ZMod 2).val + 1 < 2; decide)
+    have hl3 : W₁ (shiftSite 0 b.succ, a.succ) = W₂ (shiftSite 0 b.succ, a.succ) :=
+      h (shiftSite 0 b.succ, a.succ)
+        (by simp [shiftSite, Function.update_of_ne (Fin.succ_ne_zero b).symm])
+        (Fin.succ_ne_zero a)
+        (by
+          simp only [shiftSite, Function.update_of_ne hne_ab]
+          change (0 : ZMod 2).val + 1 < 2; decide)
+    have hl4 : W₁ (0, b.succ) = W₂ (0, b.succ) :=
+      h (0, b.succ) rfl (Fin.succ_ne_zero b) (by change (0 : ZMod 2).val + 1 < 2; decide)
+    rw [hl1, hl2, hl3, hl4]
+
+theorem liftLocalZeroSliceObservable_cubicScalarPlaquette_eq {N : ℕ}
+    {L : Fin 4 → ℕ} (x : Site4D L) :
+    liftLocalZeroSliceObservable
+      (zeroSliceCubicScalarPlaquette (N := N) (0 : Site4D (Lbox 2))) x =
+      zeroSliceCubicScalarPlaquette x := by
+  funext U
+  unfold liftLocalZeroSliceObservable zeroSliceCubicScalarPlaquette
+  congr 1
+  refine Finset.sum_congr rfl fun q _ => ?_
+  unfold zeroSliceSpatialPlanePlaquette plaquetteHolonomy restrictToBox embedBoxLink
+  dsimp only
+  have h0 : Function.update (0 : Site4D (Lbox 2)) 0 0 = 0 := by
+    ext ρ; by_cases hρ : ρ = 0 <;> simp [hρ]
+  rw [h0]
+  have hemb0 : embedBoxSite L (Function.update x 0 0) (0 : Site4D (Lbox 2)) =
+      Function.update x 0 0 := by
+    ext ρ; simp [embedBoxSite]
+  have hy_lt : ∀ ρ : Fin 4, ((0 : Site4D (Lbox 2)) ρ).val + 1 < 2 := fun _ => by
+    change (0 : ZMod 2).val + 1 < 2; decide
+  rw [embedBoxSite_shiftSite (Function.update x 0 0) hy_lt q.1.1.succ,
+    embedBoxSite_shiftSite (Function.update x 0 0) hy_lt q.1.2.succ, hemb0]
+
+/-- Supremum norm `sup_W |Φ W|` and total link oscillation sum `∑_{e₀} linkOsc e₀ Φ` on `Lbox S`. -/
+noncomputable def localBoxSupNorm {N S : ℕ} (Φ : GaugeConfig N (Lbox S) → ℝ) : ℝ :=
+  sSup (Set.range fun W => |Φ W|)
+
+noncomputable def localBoxOscSum {N S : ℕ} [NeZero S] (Φ : GaugeConfig N (Lbox S) → ℝ) : ℝ :=
+  ∑ e₀ : Link4D (Lbox S), linkOsc e₀ Φ
+
+private theorem abs_le_localBoxSupNorm {N S : ℕ}
+    {Φ : GaugeConfig N (Lbox S) → ℝ} (hΦ : Continuous Φ) (W : GaugeConfig N (Lbox S)) :
+    |Φ W| ≤ localBoxSupNorm Φ :=
+  le_csSup (isCompact_range hΦ.abs).bddAbove ⟨W, rfl⟩
+
+private theorem localBoxSupNorm_nonneg {N S : ℕ}
+    {Φ : GaugeConfig N (Lbox S) → ℝ} (hΦ : Continuous Φ) :
+    0 ≤ localBoxSupNorm Φ :=
+  le_trans (abs_nonneg (Φ (fun _ => 1))) (abs_le_localBoxSupNorm hΦ (fun _ => 1))
+
+private theorem localBoxOscSum_nonneg {N S : ℕ} [NeZero S]
+    {Φ : GaugeConfig N (Lbox S) → ℝ} (hΦ : Continuous Φ) :
+    0 ≤ localBoxOscSum Φ :=
+  Finset.sum_nonneg fun e₀ _ => linkOsc_nonneg e₀ hΦ
+
+private theorem sum_linkOsc_liftLocalZeroSliceObservable_le {N S : ℕ} [NeZero S]
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] (hSL : ∀ μ, S ≤ L μ)
+    {Φ : GaugeConfig N (Lbox S) → ℝ} (hΦ : IsLocalZeroSliceBoxObservable Φ) (x : Site4D L) :
+    ∑ e ∈ sliceSpatialLinks L 0, linkOsc e (liftLocalZeroSliceObservable Φ x) ≤
+      localBoxOscSum Φ := by
+  let x₀ : Site4D L := Function.update x 0 0
+  have hc_lift : Continuous (liftLocalZeroSliceObservable Φ x) :=
+    continuous_liftLocalZeroSliceObservable hΦ x
+  have hinj : Function.Injective (embedBoxLink (M := S) L x₀) :=
+    embedBoxLink_injective x₀ hSL
+  let Im : Finset (Link4D L) := Finset.univ.image (embedBoxLink (M := S) L x₀)
+  have hzero_out : ∀ e : Link4D L, e ∉ Im → linkOsc e (liftLocalZeroSliceObservable Φ x) = 0 := by
+    intro e he_not
+    refine linkOsc_eq_zero_of_indep e hc_lift fun U V₁ V₂ => ?_
+    unfold liftLocalZeroSliceObservable
+    congr 1
+    funext e₀
+    have hne : embedBoxLink L x₀ e₀ ≠ e := fun h =>
+      he_not (Finset.mem_image.mpr ⟨e₀, Finset.mem_univ e₀, h⟩)
+    simp [restrictToBox, x₀, hne]
+  have hle_im : ∀ e₀ : Link4D (Lbox S),
+      linkOsc (embedBoxLink L x₀ e₀) (liftLocalZeroSliceObservable Φ x) ≤ linkOsc e₀ Φ := by
+    intro e₀
+    rw [linkOsc_le_iff _ hc_lift (linkOsc_nonneg e₀ hΦ.continuous)]
+    intro U V₁ V₂
+    unfold liftLocalZeroSliceObservable
+    change |Φ (restrictToBox x₀ (Function.update U (embedBoxLink L x₀ e₀) V₁)) -
+        Φ (restrictToBox x₀ (Function.update U (embedBoxLink L x₀ e₀) V₂))| ≤ _
+    rw [restrictToBox_update x₀ hSL U e₀ V₁, restrictToBox_update x₀ hSL U e₀ V₂]
+    exact abs_sub_update_le_linkOsc e₀ hΦ.continuous (restrictToBox x₀ U) V₁ V₂
+  calc
+    ∑ e ∈ sliceSpatialLinks L 0, linkOsc e (liftLocalZeroSliceObservable Φ x)
+        ≤ ∑ e : Link4D L, linkOsc e (liftLocalZeroSliceObservable Φ x) :=
+          Finset.sum_le_univ_sum_of_nonneg fun e => linkOsc_nonneg e hc_lift
+    _ = ∑ e ∈ Im, linkOsc e (liftLocalZeroSliceObservable Φ x) := by
+          refine (Finset.sum_subset (Finset.subset_univ Im) fun e _ he => ?_).symm
+          exact hzero_out e he
+    _ = ∑ e₀ : Link4D (Lbox S),
+          linkOsc (embedBoxLink L x₀ e₀) (liftLocalZeroSliceObservable Φ x) :=
+          Finset.sum_image fun a _ b _ hab => hinj hab
+    _ ≤ ∑ e₀ : Link4D (Lbox S), linkOsc e₀ Φ :=
+          Finset.sum_le_sum fun e₀ _ => hle_im e₀
+
+/-- Connected two-point slice cross-correlator `Cov_{N, L, β}(O₁, O₂ ∘ θ_τ)`. -/
+noncomputable def sliceConnectedCrossCorrelator (N : ℕ) (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)]
+    (β : ℝ) (O₁ O₂ : GaugeConfig N L → ℝ) (τ : ℕ) : ℝ :=
+  wilsonExpectation N L β (fun U =>
+    (O₁ U - wilsonExpectation N L β O₁) *
+      (O₂ (timeShiftConfig (τ : ZMod (L 0)) U) - wilsonExpectation N L β O₂))
+
+theorem sliceConnectedCrossCorrelator_self (N : ℕ) (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)]
+    (β : ℝ) (O : GaugeConfig N L → ℝ) (τ : ℕ) :
+    sliceConnectedCrossCorrelator N L β O O τ = sliceConnectedCorrelator N L β O τ :=
+  rfl
+
+private theorem sliceConnectedCrossCorrelator_eq_sub_mul {N : ℕ}
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] (β : ℝ)
+    {O₁ O₂ : GaugeConfig N L → ℝ} (hO₁ : Continuous O₁) (hO₂ : Continuous O₂) (τ : ℕ) :
+    sliceConnectedCrossCorrelator N L β O₁ O₂ τ =
+      wilsonExpectation N L β (fun U => O₁ U * O₂ (timeShiftConfig (τ : ZMod (L 0)) U)) -
+        wilsonExpectation N L β O₁ * wilsonExpectation N L β O₂ := by
+  set μ₁ := wilsonExpectation N L β O₁
+  set μ₂ := wilsonExpectation N L β O₂
+  have hO₂t : Continuous (fun U : GaugeConfig N L => O₂ (timeShiftConfig (τ : ZMod (L 0)) U)) :=
+    hO₂.comp (continuous_timeShiftConfig _)
+  have hexp :
+      (fun U : GaugeConfig N L =>
+        (O₁ U - μ₁) * (O₂ (timeShiftConfig (τ : ZMod (L 0)) U) - μ₂)) =
+      fun U =>
+        (O₁ U * O₂ (timeShiftConfig (τ : ZMod (L 0)) U) + (-μ₂) * O₁ U) +
+          ((-μ₁) * O₂ (timeShiftConfig (τ : ZMod (L 0)) U) + μ₁ * μ₂) := by
+    funext U; ring
+  unfold sliceConnectedCrossCorrelator
+  change wilsonExpectation N L β
+    (fun U => (O₁ U - μ₁) * (O₂ (timeShiftConfig (τ : ZMod (L 0)) U) - μ₂)) = _
+  rw [hexp,
+    wilsonExpectation_add β
+      (f := fun U => O₁ U * O₂ (timeShiftConfig (τ : ZMod (L 0)) U) + (-μ₂) * O₁ U)
+      (g := fun U => (-μ₁) * O₂ (timeShiftConfig (τ : ZMod (L 0)) U) + μ₁ * μ₂)
+      ((hO₁.mul hO₂t).add (continuous_const.mul hO₁))
+      ((continuous_const.mul hO₂t).add continuous_const),
+    wilsonExpectation_add β
+      (f := fun U => O₁ U * O₂ (timeShiftConfig (τ : ZMod (L 0)) U))
+      (g := fun U => (-μ₂) * O₁ U)
+      (hO₁.mul hO₂t) (continuous_const.mul hO₁),
+    wilsonExpectation_add β
+      (f := fun U => (-μ₁) * O₂ (timeShiftConfig (τ : ZMod (L 0)) U))
+      (g := fun _ => μ₁ * μ₂)
+      (continuous_const.mul hO₂t) continuous_const,
+    wilsonExpectation_const_mul, wilsonExpectation_const_mul,
+    wilsonExpectation_const, wilsonExpectation_timeShiftConfig]
+  ring
+
+private theorem sliceConnectedCrossCorrelator_even_symm {N : ℕ}
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M : ℕ} (heven : L 0 = 2 * M) (β : ℝ)
+    {O₁ O₂ : GaugeConfig N L → ℝ}
+    (hO₁ : IsZeroSliceSpatialObservable O₁) (hO₂ : IsZeroSliceSpatialObservable O₂) (τ : ℕ) :
+    sliceConnectedCrossCorrelator N L β O₁ O₂ τ =
+      sliceConnectedCrossCorrelator N L β O₂ O₁ τ := by
+  set μ₁ := wilsonExpectation N L β O₁
+  set μ₂ := wilsonExpectation N L β O₂
+  let f : GaugeConfig N L → ℝ := fun U =>
+    (O₁ U - μ₁) * (O₂ (timeShiftConfig (τ : ZMod (L 0)) U) - μ₂)
+  have hrefl_int :
+      wilsonExpectation N L β f = wilsonExpectation N L β (fun U => f (siteReflectConfig U)) := by
+    unfold wilsonExpectation
+    congr 1
+    have hmp := measurePreserving_siteReflectConfig N L
+    rw [← hmp.integral_comp' (fun U => f U * boltzmannWeight β U)]
+    refine integral_congr_ae (Filter.Eventually.of_forall fun U => ?_)
+    change f (siteReflectConfig U) * Real.exp (-wilsonAction β (siteReflectConfig U)) =
+      f (siteReflectConfig U) * Real.exp (-wilsonAction β U)
+    rw [wilsonAction_siteReflectConfig]
+  have hrefl_pt :
+      (fun U : GaugeConfig N L => f (siteReflectConfig U)) =
+        fun U => (O₁ U - μ₁) * (O₂ (timeShiftConfig (-(τ : ZMod (L 0))) U) - μ₂) := by
+    funext U
+    dsimp only [f]
+    have hshift :
+        timeShiftConfig (τ : ZMod (L 0)) (siteReflectConfig U) =
+          siteReflectConfig (timeShiftConfig (-(τ : ZMod (L 0))) U) := by
+      rw [siteReflectConfig_timeShiftConfig, neg_neg]
+    rw [hO₁.siteReflectConfig_eq heven U, hshift,
+      hO₂.siteReflectConfig_eq heven (timeShiftConfig (-(τ : ZMod (L 0))) U)]
+  unfold sliceConnectedCrossCorrelator
+  change wilsonExpectation N L β f = _
+  rw [hrefl_int, hrefl_pt,
+    ← wilsonExpectation_timeShiftConfig β (τ : ZMod (L 0))
+      (fun U => (O₁ U - μ₁) * (O₂ (timeShiftConfig (-(τ : ZMod (L 0))) U) - μ₂))]
+  congr 1
+  funext U
+  rw [timeShiftConfig_add, add_neg_cancel, timeShiftConfig_zero, mul_comm]
+
+private theorem linkOsc_mul_le_weighted {N M : ℕ} [NeZero M]
+    (e : Link4D (Lbox M)) {f g : GaugeConfig N (Lbox M) → ℝ}
+    (hf : Continuous f) (hg : Continuous g)
+    {Bf Bg : ℝ} (hBf : ∀ W, |f W| ≤ Bf) (hBg : ∀ W, |g W| ≤ Bg) :
+    linkOsc e (fun W => f W * g W) ≤ Bg * linkOsc e f + Bf * linkOsc e g := by
+  have hBf_nn : 0 ≤ Bf := le_trans (abs_nonneg (f (fun _ => 1))) (hBf _)
+  have hBg_nn : 0 ≤ Bg := le_trans (abs_nonneg (g (fun _ => 1))) (hBg _)
+  rw [linkOsc_le_iff e (F := fun W => f W * g W) (hf.mul hg)
+    (add_nonneg (mul_nonneg hBg_nn (linkOsc_nonneg e hf))
+      (mul_nonneg hBf_nn (linkOsc_nonneg e hg)))]
+  intro W V₁ V₂
+  let W₁ := Function.update W e V₁
+  let W₂ := Function.update W e V₂
+  calc
+    |f W₁ * g W₁ - f W₂ * g W₂|
+        = |(f W₁ - f W₂) * g W₁ + f W₂ * (g W₁ - g W₂)| := by ring_nf
+    _ ≤ |(f W₁ - f W₂) * g W₁| + |f W₂ * (g W₁ - g W₂)| := abs_add_le _ _
+    _ = |g W₁| * |f W₁ - f W₂| + |f W₂| * |g W₁ - g W₂| := by
+        rw [abs_mul, abs_mul, mul_comm |f W₁ - f W₂|]
+    _ ≤ Bg * linkOsc e f + Bf * linkOsc e g :=
+        add_le_add
+          (mul_le_mul (hBg W₁) (abs_sub_update_le_linkOsc e hf W V₁ V₂) (abs_nonneg _) hBg_nn)
+          (mul_le_mul (hBf W₂) (abs_sub_update_le_linkOsc e hg W V₁ V₂) (abs_nonneg _) hBf_nn)
+
+private def yLocalAnchor (R S τ δt : ℕ) : Site4D (Lbox (2 * R + S + τ + 2)) :=
+  Function.update (fun _ : Fin 4 => ((R + 1 : ℕ) : ZMod (2 * R + S + τ + 2)))
+    0 (((R + 1 + δt : ℕ) : ZMod (2 * R + S + τ + 2)))
+
+private theorem localBoxEmbed_osc_bounds {N S : ℕ} [NeZero S]
+    (R τ δt : ℕ) (hR : 1 ≤ R) (hδt : δt ≤ τ)
+    {Φ : GaugeConfig N (Lbox S) → ℝ} (hΦ : IsLocalZeroSliceBoxObservable Φ)
+    {γ : ℝ} (hγ_nn : 0 ≤ γ) :
+    haveI : NeZero (2 * R + S + τ + 2) := ⟨by omega⟩
+    let f : GaugeConfig N (Lbox (2 * R + S + τ + 2)) → ℝ :=
+      fun W => Φ (restrictToBox (yLocalAnchor R S τ δt) W)
+    (∑ b ∈ (Finset.univ : Finset (Link4D (Lbox (2 * R + S + τ + 2)))).filter
+        (fun e => ¬IsInteriorBoxLink e), linkOsc b f = 0) ∧
+    (∑ e ∈ (Finset.univ : Finset (Link4D (Lbox (2 * R + S + τ + 2)))).filter
+        (fun e => IsInteriorBoxLink e),
+        Real.exp (-γ * (boxBoundaryDist e.1 : ℝ)) * linkOsc e f ≤
+      localBoxOscSum Φ * Real.exp (-γ * (R : ℝ))) := by
+  have : NeZero (2 * R + S + τ + 2) := ⟨by omega⟩
+  have hS1 : 1 ≤ S := Nat.pos_of_ne_zero (NeZero.ne S)
+  set M : ℕ := 2 * R + S + τ + 2
+  let yA : Site4D (Lbox M) := yLocalAnchor R S τ δt
+  let f : GaugeConfig N (Lbox M) → ℝ := fun W => Φ (restrictToBox yA W)
+  have hf_cont : Continuous f := hΦ.continuous.comp (continuous_restrictToBox yA)
+  have hSM : ∀ μ : Fin 4, S ≤ Lbox M μ := fun _ => by dsimp [Lbox, M]; omega
+  have hinj : Function.Injective (embedBoxLink (M := S) (Lbox M) yA) :=
+    embedBoxLink_injective yA hSM
+  let S0 : Finset (Link4D (Lbox S)) :=
+    Finset.univ.filter fun e₀ : Link4D (Lbox S) => e₀.1 0 = 0 ∧ e₀.2 ≠ 0
+  let Im : Finset (Link4D (Lbox M)) := S0.image (embedBoxLink (M := S) (Lbox M) yA)
+  have hzero_out : ∀ e : Link4D (Lbox M), e ∉ Im → linkOsc e f = 0 := by
+    intro e he_not
+    refine linkOsc_eq_zero_of_indep e hf_cont fun W V₁ V₂ => ?_
+    dsimp only [f]
+    refine hΦ.zeroSliceNonWrap _ _ fun e₀ he₀0 he₀μ _ => ?_
+    have hmem : e₀ ∈ S0 := Finset.mem_filter.mpr ⟨Finset.mem_univ e₀, he₀0, he₀μ⟩
+    have hne : embedBoxLink (Lbox M) yA e₀ ≠ e := fun h =>
+      he_not (Finset.mem_image.mpr ⟨e₀, hmem, h⟩)
+    simp [restrictToBox, hne]
+  have hdist : ∀ e ∈ Im, R ≤ boxBoundaryDist e.1 := by
+    intro e he
+    rcases Finset.mem_image.mp he with ⟨e₀, he₀, rfl⟩
+    rcases (Finset.mem_filter.mp he₀).2 with ⟨he₀0, _⟩
+    unfold boxBoundaryDist
+    rw [Finset.le_inf'_iff]
+    intro ρ _
+    by_cases hρ : ρ = 0
+    · subst hρ
+      have hv : (embedBoxSite (Lbox M) yA e₀.1 0).val = R + 1 + δt := by
+        simp only [embedBoxSite, yA, yLocalAnchor, Function.update_self, he₀0, ZMod.val_zero,
+          Nat.cast_zero, add_zero]
+        exact ZMod.val_natCast_of_lt (by omega : R + 1 + δt < M)
+      dsimp only [embedBoxLink]; rw [hv]; dsimp [M]; omega
+    · have he₀_lt : (e₀.1 ρ).val < S := ZMod.val_lt (e₀.1 ρ)
+      have hv : (embedBoxSite (Lbox M) yA e₀.1 ρ).val = R + 1 + (e₀.1 ρ).val := by
+        simp only [embedBoxSite, yA, yLocalAnchor, Function.update_of_ne hρ, ← Nat.cast_add]
+        exact ZMod.val_natCast_of_lt (by omega : R + 1 + (e₀.1 ρ).val < M)
+      dsimp only [embedBoxLink]; rw [hv]; dsimp [M]; omega
+  have hIm_int : ∀ e ∈ Im, IsInteriorBoxLink e := fun e he =>
+    (isInteriorBoxLink_iff_pos_boxBoundaryDist e).mpr (le_trans hR (hdist e he))
+  have hle_im : ∀ e₀ : Link4D (Lbox S),
+      linkOsc (embedBoxLink (Lbox M) yA e₀) f ≤ linkOsc e₀ Φ := by
+    intro e₀
+    rw [linkOsc_le_iff _ hf_cont (linkOsc_nonneg e₀ hΦ.continuous)]
+    intro W V₁ V₂
+    dsimp only [f]
+    rw [restrictToBox_update yA hSM W e₀ V₁, restrictToBox_update yA hSM W e₀ V₂]
+    exact abs_sub_update_le_linkOsc e₀ hΦ.continuous (restrictToBox yA W) V₁ V₂
+  refine ⟨?_, ?_⟩
+  · refine Finset.sum_eq_zero fun b hb => hzero_out b fun hmem => ?_
+    exact (Finset.mem_filter.mp hb).2 (hIm_int b hmem)
+  · have hsub : Im ⊆
+        (Finset.univ : Finset (Link4D (Lbox M))).filter (fun e => IsInteriorBoxLink e) :=
+      fun e he => Finset.mem_filter.mpr ⟨Finset.mem_univ e, hIm_int e he⟩
+    rw [← Finset.sum_subset hsub]
+    · calc
+        ∑ e ∈ Im, Real.exp (-γ * (boxBoundaryDist e.1 : ℝ)) * linkOsc e f
+            ≤ ∑ e ∈ Im, Real.exp (-γ * (R : ℝ)) * linkOsc e f := by
+              refine Finset.sum_le_sum fun e he => ?_
+              have hdr : (R : ℝ) ≤ (boxBoundaryDist e.1 : ℝ) := by exact_mod_cast hdist e he
+              exact mul_le_mul_of_nonneg_right
+                (Real.exp_le_exp.mpr (by nlinarith))
+                (linkOsc_nonneg e hf_cont)
+        _ = Real.exp (-γ * (R : ℝ)) * ∑ e ∈ Im, linkOsc e f := (Finset.mul_sum _ _ _).symm
+        _ = Real.exp (-γ * (R : ℝ)) *
+              ∑ e₀ ∈ S0, linkOsc (embedBoxLink (Lbox M) yA e₀) f := by
+            rw [Finset.sum_image fun a _ b _ hab => hinj hab]
+        _ ≤ Real.exp (-γ * (R : ℝ)) * ∑ e₀ ∈ S0, linkOsc e₀ Φ :=
+            mul_le_mul_of_nonneg_left
+              (Finset.sum_le_sum fun e₀ _ => hle_im e₀)
+              (le_of_lt (Real.exp_pos _))
+        _ ≤ Real.exp (-γ * (R : ℝ)) * localBoxOscSum Φ :=
+            mul_le_mul_of_nonneg_left
+              (Finset.sum_le_univ_sum_of_nonneg fun e₀ => linkOsc_nonneg e₀ hΦ.continuous)
+              (le_of_lt (Real.exp_pos _))
+        _ = localBoxOscSum Φ * Real.exp (-γ * (R : ℝ)) := mul_comm _ _
+    · intro e _ he_not
+      rw [hzero_out e he_not, mul_zero]
+
+private theorem localBoxEmbed_restrict_eq {N S : ℕ} [NeZero S]
+    (R τ : ℕ) {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    {Φ : GaugeConfig N (Lbox S) → ℝ} (hΦ : IsLocalZeroSliceBoxObservable Φ)
+    (x : Site4D L) (U : GaugeConfig N L) :
+    haveI : NeZero (2 * R + S + τ + 2) := ⟨by have := Nat.pos_of_ne_zero (NeZero.ne S); omega⟩
+    Φ (restrictToBox (yLocalAnchor R S τ 0) (restrictToBox (boxAnchor R x) U)) =
+      liftLocalZeroSliceObservable Φ x U ∧
+    Φ (restrictToBox (yLocalAnchor R S τ τ) (restrictToBox (boxAnchor R x) U)) =
+      liftLocalZeroSliceObservable Φ x (timeShiftConfig (τ : ZMod (L 0)) U) := by
+  have hS1 : 1 ≤ S := Nat.pos_of_ne_zero (NeZero.ne S)
+  have : NeZero (2 * R + S + τ + 2) := ⟨by omega⟩
+  set M : ℕ := 2 * R + S + τ + 2
+  refine ⟨?_, ?_⟩
+  · unfold liftLocalZeroSliceObservable
+    refine hΦ.zeroSliceNonWrap _ _ fun ⟨z, μ⟩ hz0 _ _ => ?_
+    dsimp only at hz0
+    dsimp only [restrictToBox, embedBoxLink]
+    congr 1; refine Prod.ext ?_ rfl; ext ρ
+    by_cases hρ : ρ = 0
+    · subst hρ
+      simp only [embedBoxSite, boxAnchor, yLocalAnchor, Function.update_self, hz0,
+        ZMod.val_zero, Nat.cast_zero, add_zero]
+      rw [ZMod.val_natCast_of_lt (by omega : R + 1 < M)]
+      ring
+    · have hz_lt : (z ρ).val < S := ZMod.val_lt (z ρ)
+      simp only [embedBoxSite, boxAnchor, yLocalAnchor, Function.update_of_ne hρ]
+      have hv : (((R + 1 : ℕ) : ZMod M) + ((z ρ).val : ZMod M)).val = R + 1 + (z ρ).val := by
+        rw [← Nat.cast_add, ZMod.val_natCast_of_lt (by omega : R + 1 + (z ρ).val < M)]
+      rw [hv]
+      push_cast; ring
+  · unfold liftLocalZeroSliceObservable
+    refine hΦ.zeroSliceNonWrap _ _ fun ⟨z, μ⟩ hz0 _ _ => ?_
+    dsimp only at hz0
+    dsimp only [restrictToBox, embedBoxLink]
+    rw [timeShiftConfig_apply]
+    congr 1; refine Prod.ext ?_ rfl; ext ρ
+    by_cases hρ : ρ = 0
+    · subst hρ
+      simp only [embedBoxSite, boxAnchor, yLocalAnchor, timeShiftSite, Function.update_self, hz0,
+        ZMod.val_zero, Nat.cast_zero, add_zero]
+      rw [ZMod.val_natCast_of_lt (by omega : R + 1 + τ < M)]
+      push_cast; ring
+    · have hz_lt : (z ρ).val < S := ZMod.val_lt (z ρ)
+      simp only [embedBoxSite, boxAnchor, yLocalAnchor, timeShiftSite, Function.update_of_ne hρ]
+      have hv : (((R + 1 : ℕ) : ZMod M) + ((z ρ).val : ZMod M)).val = R + 1 + (z ρ).val := by
+        rw [← Nat.cast_add, ZMod.val_natCast_of_lt (by omega : R + 1 + (z ρ).val < M)]
+      rw [hv]
+      push_cast; ring
+
+/-- Explicit finite-volume Cauchy prefactor for a pair of `C⁰` local zero-slice observables `Φ, Ψ`. -/
+noncomputable def localCrossCauchyConst {N S : ℕ} [NeZero S] (β : ℝ)
+    (Φ Ψ : GaugeConfig N (Lbox S) → ℝ) : ℝ :=
+  (4 * (localBoxSupNorm Ψ * localBoxOscSum Φ + localBoxSupNorm Φ * localBoxOscSum Ψ) *
+    Real.sqrt (72 * β)) / (1 - Real.sqrt (72 * β))
+
+/-- **Universal Finite-Volume Dobrushin Cauchy Bound for Arbitrary `C⁰` Local Zero-Slice Cross-Correlators**:
+For every `N ≥ 1`, `0 < β < 1 / 72`, `S ≥ 1`, `τ : ℕ`, `R ≥ 1`, continuous local zero-slice
+observables `Φ, Ψ` on `Lbox S`, and **any two** 4D periodic tori `L₁, L₂` with
+`∀ μ, 2 * R + S + τ + 2 ≤ L₁ μ, L₂ μ` and sites `x₁, x₂`,
+`|Cov_{L₁}(Φ_{x₁}, θ_τ Ψ_{x₁}) - Cov_{L₂}(Φ_{x₂}, θ_τ Ψ_{x₂})| ≤
+  localCrossCauchyConst β Φ Ψ * exp(-dobrushinMassGap β * R)`. -/
+theorem abs_sliceConnectedCrossCorrelator_liftLocal_sub_le
+    {N S : ℕ} [NeZero S] (hN : 1 ≤ N)
+    {β : ℝ} (hβ_pos : 0 < β) (hβ_lt : β < 1 / 72)
+    {Φ Ψ : GaugeConfig N (Lbox S) → ℝ}
+    (hΦ : IsLocalZeroSliceBoxObservable Φ) (hΨ : IsLocalZeroSliceBoxObservable Ψ)
+    (τ : ℕ) {R : ℕ} (hR : 1 ≤ R)
+    {L₁ L₂ : Fin 4 → ℕ} [∀ μ, NeZero (L₁ μ)] [∀ μ, NeZero (L₂ μ)]
+    (hML₁ : ∀ μ, 2 * R + S + τ + 2 ≤ L₁ μ) (hML₂ : ∀ μ, 2 * R + S + τ + 2 ≤ L₂ μ)
+    (x₁ : Site4D L₁) (x₂ : Site4D L₂) :
+    |sliceConnectedCrossCorrelator N L₁ β
+        (liftLocalZeroSliceObservable Φ x₁) (liftLocalZeroSliceObservable Ψ x₁) τ -
+      sliceConnectedCrossCorrelator N L₂ β
+        (liftLocalZeroSliceObservable Φ x₂) (liftLocalZeroSliceObservable Ψ x₂) τ| ≤
+      localCrossCauchyConst β Φ Ψ * Real.exp (-dobrushinMassGap β * (R : ℝ)) := by
+  have hS1 : 1 ≤ S := Nat.pos_of_ne_zero (NeZero.ne S)
+  set M : ℕ := 2 * R + S + τ + 2
+  have : NeZero M := ⟨by dsimp [M]; omega⟩
+  set γ : ℝ := dobrushinMassGap β
+  have hγ_pos : 0 < γ := dobrushinMassGap_pos hβ_pos hβ_lt
+  have hρ_eq : 72 * β * Real.exp γ = Real.sqrt (72 * β) := by
+    dsimp only [γ]
+    set u : ℝ := 72 * β
+    have hu_pos : 0 < u := by dsimp [u]; linarith
+    have hsqrt_pos : 0 < Real.sqrt u := Real.sqrt_pos.mpr hu_pos
+    have hsq : (Real.sqrt u) ^ 2 = u := Real.sq_sqrt (le_of_lt hu_pos)
+    have hlog_sqrt : Real.log (Real.sqrt u) = (1 / 2 : ℝ) * Real.log u := by
+      have h2 := Real.log_pow (Real.sqrt u) 2
+      rw [hsq] at h2; push_cast at h2; linarith
+    have hd : dobrushinMassGap β = -Real.log (Real.sqrt u) := by
+      unfold dobrushinMassGap; change -(1 / 2 : ℝ) * Real.log u = _; linarith
+    rw [hd, Real.exp_neg, Real.exp_log hsqrt_pos]
+    calc u * (Real.sqrt u)⁻¹ = (Real.sqrt u) ^ 2 * (Real.sqrt u)⁻¹ := by rw [hsq]
+      _ = Real.sqrt u := by field_simp [ne_of_gt hsqrt_pos]
+  have hsqrt_pos : 0 < Real.sqrt (72 * β) := Real.sqrt_pos.mpr (by linarith)
+  have hsqrt_lt1 : Real.sqrt (72 * β) < 1 := by
+    rw [← Real.sqrt_one]; exact Real.sqrt_lt_sqrt (by linarith) (by linarith)
+  have hρ_lt1 : 72 * β * Real.exp γ < 1 := by rw [hρ_eq]; exact hsqrt_lt1
+  have hratio_nn : 0 ≤ (72 * β * Real.exp γ) / (1 - 72 * β * Real.exp γ) := by
+    rw [hρ_eq]; exact div_nonneg (le_of_lt hsqrt_pos) (by linarith)
+  let f₀ : GaugeConfig N (Lbox M) → ℝ := fun W => Φ (restrictToBox (yLocalAnchor R S τ 0) W)
+  let gτ : GaugeConfig N (Lbox M) → ℝ := fun W => Ψ (restrictToBox (yLocalAnchor R S τ τ) W)
+  have hf₀_cont : Continuous f₀ := hΦ.continuous.comp (continuous_restrictToBox _)
+  have hgτ_cont : Continuous gτ := hΨ.continuous.comp (continuous_restrictToBox _)
+  rcases localBoxEmbed_osc_bounds R τ 0 hR (Nat.zero_le τ) hΦ (le_of_lt hγ_pos) with ⟨hf₀_B, hf₀_A⟩
+  rcases localBoxEmbed_osc_bounds R τ τ hR le_rfl hΨ (le_of_lt hγ_pos) with ⟨hgτ_B, hgτ_A⟩
+  have hμΦ_diff :
+      |wilsonExpectation N L₁ β (liftLocalZeroSliceObservable Φ x₁) -
+          wilsonExpectation N L₂ β (liftLocalZeroSliceObservable Φ x₂)| ≤
+        ((2 * localBoxOscSum Φ * Real.sqrt (72 * β)) / (1 - Real.sqrt (72 * β))) *
+          Real.exp (-γ * (R : ℝ)) := by
+    have heq1 : (fun U : GaugeConfig N L₁ => f₀ (restrictToBox (boxAnchor R x₁) U)) =
+        liftLocalZeroSliceObservable Φ x₁ :=
+      funext fun U => (localBoxEmbed_restrict_eq R τ hΦ x₁ U).1
+    have heq2 : (fun U : GaugeConfig N L₂ => f₀ (restrictToBox (boxAnchor R x₂) U)) =
+        liftLocalZeroSliceObservable Φ x₂ :=
+      funext fun U => (localBoxEmbed_restrict_eq R τ hΦ x₂ U).1
+    rw [← heq1, ← heq2]
+    have hcmp := abs_wilsonExpectation_restrictToBox_sub_le (N := N) (M := M) hN
+      (boxAnchor R x₁) (boxAnchor R x₂) hML₁ hML₂
+      (le_of_lt hβ_pos) (le_of_lt hγ_pos) hρ_lt1 hf₀_cont
+    calc
+      |wilsonExpectation N L₁ β (fun U => f₀ (restrictToBox (boxAnchor R x₁) U)) -
+          wilsonExpectation N L₂ β (fun U => f₀ (restrictToBox (boxAnchor R x₂) U))|
+          ≤ 2 * (0 + ((72 * β * Real.exp γ) / (1 - 72 * β * Real.exp γ)) *
+              (localBoxOscSum Φ * Real.exp (-γ * (R : ℝ)))) := by
+            refine le_trans hcmp ?_
+            rw [hf₀_B]
+            exact mul_le_mul_of_nonneg_left
+              (add_le_add le_rfl (mul_le_mul_of_nonneg_left hf₀_A hratio_nn)) (by norm_num)
+      _ = ((2 * localBoxOscSum Φ * Real.sqrt (72 * β)) / (1 - Real.sqrt (72 * β))) *
+            Real.exp (-γ * (R : ℝ)) := by rw [hρ_eq]; ring
+  have hμΨ_diff :
+      |wilsonExpectation N L₁ β (liftLocalZeroSliceObservable Ψ x₁) -
+          wilsonExpectation N L₂ β (liftLocalZeroSliceObservable Ψ x₂)| ≤
+        ((2 * localBoxOscSum Ψ * Real.sqrt (72 * β)) / (1 - Real.sqrt (72 * β))) *
+          Real.exp (-γ * (R : ℝ)) := by
+    have heq1 : (fun U : GaugeConfig N L₁ => gτ (restrictToBox (boxAnchor R x₁) U)) =
+        fun U => liftLocalZeroSliceObservable Ψ x₁ (timeShiftConfig (τ : ZMod (L₁ 0)) U) :=
+      funext fun U => (localBoxEmbed_restrict_eq R τ hΨ x₁ U).2
+    have heq2 : (fun U : GaugeConfig N L₂ => gτ (restrictToBox (boxAnchor R x₂) U)) =
+        fun U => liftLocalZeroSliceObservable Ψ x₂ (timeShiftConfig (τ : ZMod (L₂ 0)) U) :=
+      funext fun U => (localBoxEmbed_restrict_eq R τ hΨ x₂ U).2
+    rw [← wilsonExpectation_timeShiftConfig β (τ : ZMod (L₁ 0)) (liftLocalZeroSliceObservable Ψ x₁),
+      ← wilsonExpectation_timeShiftConfig β (τ : ZMod (L₂ 0)) (liftLocalZeroSliceObservable Ψ x₂),
+      ← heq1, ← heq2]
+    have hcmp := abs_wilsonExpectation_restrictToBox_sub_le (N := N) (M := M) hN
+      (boxAnchor R x₁) (boxAnchor R x₂) hML₁ hML₂
+      (le_of_lt hβ_pos) (le_of_lt hγ_pos) hρ_lt1 hgτ_cont
+    calc
+      |wilsonExpectation N L₁ β (fun U => gτ (restrictToBox (boxAnchor R x₁) U)) -
+          wilsonExpectation N L₂ β (fun U => gτ (restrictToBox (boxAnchor R x₂) U))|
+          ≤ 2 * (0 + ((72 * β * Real.exp γ) / (1 - 72 * β * Real.exp γ)) *
+              (localBoxOscSum Ψ * Real.exp (-γ * (R : ℝ)))) := by
+            refine le_trans hcmp ?_
+            rw [hgτ_B]
+            exact mul_le_mul_of_nonneg_left
+              (add_le_add le_rfl (mul_le_mul_of_nonneg_left hgτ_A hratio_nn)) (by norm_num)
+      _ = ((2 * localBoxOscSum Ψ * Real.sqrt (72 * β)) / (1 - Real.sqrt (72 * β))) *
+            Real.exp (-γ * (R : ℝ)) := by rw [hρ_eq]; ring
+  have hprod_diff :
+      |wilsonExpectation N L₁ β
+          (fun U => liftLocalZeroSliceObservable Φ x₁ U *
+            liftLocalZeroSliceObservable Ψ x₁ (timeShiftConfig (τ : ZMod (L₁ 0)) U)) -
+        wilsonExpectation N L₂ β
+          (fun U => liftLocalZeroSliceObservable Φ x₂ U *
+            liftLocalZeroSliceObservable Ψ x₂ (timeShiftConfig (τ : ZMod (L₂ 0)) U))| ≤
+        ((2 * (localBoxSupNorm Ψ * localBoxOscSum Φ + localBoxSupNorm Φ * localBoxOscSum Ψ) *
+          Real.sqrt (72 * β)) / (1 - Real.sqrt (72 * β))) * Real.exp (-γ * (R : ℝ)) := by
+    let fp : GaugeConfig N (Lbox M) → ℝ := fun W => f₀ W * gτ W
+    have hfp_cont : Continuous fp := hf₀_cont.mul hgτ_cont
+    have heq1 : (fun U : GaugeConfig N L₁ => fp (restrictToBox (boxAnchor R x₁) U)) =
+        fun U => liftLocalZeroSliceObservable Φ x₁ U *
+          liftLocalZeroSliceObservable Ψ x₁ (timeShiftConfig (τ : ZMod (L₁ 0)) U) := by
+      funext U
+      dsimp only [fp, f₀, gτ]
+      rw [(localBoxEmbed_restrict_eq R τ hΦ x₁ U).1, (localBoxEmbed_restrict_eq R τ hΨ x₁ U).2]
+    have heq2 : (fun U : GaugeConfig N L₂ => fp (restrictToBox (boxAnchor R x₂) U)) =
+        fun U => liftLocalZeroSliceObservable Φ x₂ U *
+          liftLocalZeroSliceObservable Ψ x₂ (timeShiftConfig (τ : ZMod (L₂ 0)) U) := by
+      funext U
+      dsimp only [fp, f₀, gτ]
+      rw [(localBoxEmbed_restrict_eq R τ hΦ x₂ U).1, (localBoxEmbed_restrict_eq R τ hΨ x₂ U).2]
+    rw [← heq1, ← heq2]
+    have hfp_osc : ∀ e : Link4D (Lbox M),
+        linkOsc e fp ≤ localBoxSupNorm Ψ * linkOsc e f₀ + localBoxSupNorm Φ * linkOsc e gτ :=
+      fun e => linkOsc_mul_le_weighted e hf₀_cont hgτ_cont
+        (fun W => abs_le_localBoxSupNorm hΦ.continuous _)
+        (fun W => abs_le_localBoxSupNorm hΨ.continuous _)
+    have hfp_B :
+        ∑ b ∈ (Finset.univ : Finset (Link4D (Lbox M))).filter (fun e => ¬IsInteriorBoxLink e),
+          linkOsc b fp ≤ 0 := by
+      calc
+        ∑ b ∈ (Finset.univ : Finset (Link4D (Lbox M))).filter (fun e => ¬IsInteriorBoxLink e),
+            linkOsc b fp
+            ≤ ∑ b ∈ (Finset.univ : Finset (Link4D (Lbox M))).filter (fun e => ¬IsInteriorBoxLink e),
+                (localBoxSupNorm Ψ * linkOsc b f₀ + localBoxSupNorm Φ * linkOsc b gτ) :=
+              Finset.sum_le_sum fun b _ => hfp_osc b
+        _ = 0 := by
+            rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum, hf₀_B, hgτ_B]
+            ring
+    have hfp_A :
+        ∑ e ∈ (Finset.univ : Finset (Link4D (Lbox M))).filter (fun e => IsInteriorBoxLink e),
+          Real.exp (-γ * (boxBoundaryDist e.1 : ℝ)) * linkOsc e fp ≤
+          (localBoxSupNorm Ψ * localBoxOscSum Φ + localBoxSupNorm Φ * localBoxOscSum Ψ) *
+            Real.exp (-γ * (R : ℝ)) := by
+      calc
+        ∑ e ∈ (Finset.univ : Finset (Link4D (Lbox M))).filter (fun e => IsInteriorBoxLink e),
+            Real.exp (-γ * (boxBoundaryDist e.1 : ℝ)) * linkOsc e fp
+            ≤ ∑ e ∈ (Finset.univ : Finset (Link4D (Lbox M))).filter (fun e => IsInteriorBoxLink e),
+                (localBoxSupNorm Ψ * (Real.exp (-γ * (boxBoundaryDist e.1 : ℝ)) * linkOsc e f₀) +
+                  localBoxSupNorm Φ * (Real.exp (-γ * (boxBoundaryDist e.1 : ℝ)) * linkOsc e gτ)) := by
+              refine Finset.sum_le_sum fun e _ => ?_
+              have hmul := mul_le_mul_of_nonneg_left (hfp_osc e)
+                (le_of_lt (Real.exp_pos (-γ * (boxBoundaryDist e.1 : ℝ))))
+              linarith
+        _ ≤ localBoxSupNorm Ψ * (localBoxOscSum Φ * Real.exp (-γ * (R : ℝ))) +
+              localBoxSupNorm Φ * (localBoxOscSum Ψ * Real.exp (-γ * (R : ℝ))) := by
+            rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum]
+            exact add_le_add
+              (mul_le_mul_of_nonneg_left hf₀_A (localBoxSupNorm_nonneg hΨ.continuous))
+              (mul_le_mul_of_nonneg_left hgτ_A (localBoxSupNorm_nonneg hΦ.continuous))
+        _ = (localBoxSupNorm Ψ * localBoxOscSum Φ + localBoxSupNorm Φ * localBoxOscSum Ψ) *
+              Real.exp (-γ * (R : ℝ)) := by ring
+    have hcmp := abs_wilsonExpectation_restrictToBox_sub_le (N := N) (M := M) hN
+      (boxAnchor R x₁) (boxAnchor R x₂) hML₁ hML₂
+      (le_of_lt hβ_pos) (le_of_lt hγ_pos) hρ_lt1 hfp_cont
+    calc
+      |wilsonExpectation N L₁ β (fun U => fp (restrictToBox (boxAnchor R x₁) U)) -
+          wilsonExpectation N L₂ β (fun U => fp (restrictToBox (boxAnchor R x₂) U))|
+          ≤ 2 * (0 + ((72 * β * Real.exp γ) / (1 - 72 * β * Real.exp γ)) *
+              ((localBoxSupNorm Ψ * localBoxOscSum Φ + localBoxSupNorm Φ * localBoxOscSum Ψ) *
+                Real.exp (-γ * (R : ℝ)))) := by
+            refine le_trans hcmp ?_
+            exact mul_le_mul_of_nonneg_left
+              (add_le_add hfp_B (mul_le_mul_of_nonneg_left hfp_A hratio_nn)) (by norm_num)
+      _ = ((2 * (localBoxSupNorm Ψ * localBoxOscSum Φ + localBoxSupNorm Φ * localBoxOscSum Ψ) *
+            Real.sqrt (72 * β)) / (1 - Real.sqrt (72 * β))) * Real.exp (-γ * (R : ℝ)) := by
+            rw [hρ_eq]; ring
+  have hmean_le : ∀ {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+      {Θ : GaugeConfig N (Lbox S) → ℝ} (hΘ : IsLocalZeroSliceBoxObservable Θ) (x : Site4D L),
+      |wilsonExpectation N L β (liftLocalZeroSliceObservable Θ x)| ≤ localBoxSupNorm Θ := by
+    intro L _ Θ hΘ x
+    have hZ_pos : 0 < partitionFunction N L β := partitionFunction_pos N L β
+    unfold wilsonExpectation
+    rw [abs_div, abs_of_pos hZ_pos, div_le_iff₀ hZ_pos]
+    calc
+      |∫ U : GaugeConfig N L,
+          liftLocalZeroSliceObservable Θ x U * boltzmannWeight β U ∂(configHaar N L)|
+          ≤ ∫ U : GaugeConfig N L,
+              |liftLocalZeroSliceObservable Θ x U * boltzmannWeight β U| ∂(configHaar N L) := by
+            simpa only [Real.norm_eq_abs] using
+              norm_integral_le_integral_norm (μ := configHaar N L)
+                (fun U => liftLocalZeroSliceObservable Θ x U * boltzmannWeight β U)
+      _ ≤ ∫ U : GaugeConfig N L, localBoxSupNorm Θ * boltzmannWeight β U ∂(configHaar N L) := by
+            refine integral_mono
+              ((((continuous_liftLocalZeroSliceObservable hΘ x).mul
+                (continuous_boltzmannWeight β)).abs).integrable_of_hasCompactSupport
+                (HasCompactSupport.of_compactSpace _))
+              ((continuous_const.mul (continuous_boltzmannWeight β)).integrable_of_hasCompactSupport
+                (HasCompactSupport.of_compactSpace _)) fun U => ?_
+            rw [abs_mul, abs_of_pos (boltzmannWeight_pos β U)]
+            exact mul_le_mul_of_nonneg_right
+              (abs_le_localBoxSupNorm hΘ.continuous _)
+              (le_of_lt (boltzmannWeight_pos β U))
+      _ = localBoxSupNorm Θ * partitionFunction N L β := by
+            rw [integral_const_mul]; rfl
+  rw [sliceConnectedCrossCorrelator_eq_sub_mul β
+      (continuous_liftLocalZeroSliceObservable hΦ x₁)
+      (continuous_liftLocalZeroSliceObservable hΨ x₁) τ,
+    sliceConnectedCrossCorrelator_eq_sub_mul β
+      (continuous_liftLocalZeroSliceObservable hΦ x₂)
+      (continuous_liftLocalZeroSliceObservable hΨ x₂) τ]
+  set μΦ₁ := wilsonExpectation N L₁ β (liftLocalZeroSliceObservable Φ x₁)
+  set μΦ₂ := wilsonExpectation N L₂ β (liftLocalZeroSliceObservable Φ x₂)
+  set μΨ₁ := wilsonExpectation N L₁ β (liftLocalZeroSliceObservable Ψ x₁)
+  set μΨ₂ := wilsonExpectation N L₂ β (liftLocalZeroSliceObservable Ψ x₂)
+  set E₁ := wilsonExpectation N L₁ β
+    (fun U => liftLocalZeroSliceObservable Φ x₁ U *
+      liftLocalZeroSliceObservable Ψ x₁ (timeShiftConfig (τ : ZMod (L₁ 0)) U))
+  set E₂ := wilsonExpectation N L₂ β
+    (fun U => liftLocalZeroSliceObservable Φ x₂ U *
+      liftLocalZeroSliceObservable Ψ x₂ (timeShiftConfig (τ : ZMod (L₂ 0)) U))
+  have hμ_prod : |μΦ₂ * μΨ₂ - μΦ₁ * μΨ₁| ≤
+      localBoxSupNorm Ψ * |μΦ₁ - μΦ₂| + localBoxSupNorm Φ * |μΨ₁ - μΨ₂| := by
+    have hsplit : μΦ₂ * μΨ₂ - μΦ₁ * μΨ₁ =
+        μΨ₂ * (μΦ₂ - μΦ₁) + μΦ₁ * (μΨ₂ - μΨ₁) := by ring
+    rw [hsplit]
+    calc
+      |μΨ₂ * (μΦ₂ - μΦ₁) + μΦ₁ * (μΨ₂ - μΨ₁)|
+          ≤ |μΨ₂ * (μΦ₂ - μΦ₁)| + |μΦ₁ * (μΨ₂ - μΨ₁)| := abs_add_le _ _
+      _ = |μΨ₂| * |μΦ₁ - μΦ₂| + |μΦ₁| * |μΨ₁ - μΨ₂| := by
+          rw [abs_mul, abs_mul, abs_sub_comm μΦ₂ μΦ₁, abs_sub_comm μΨ₂ μΨ₁]
+      _ ≤ localBoxSupNorm Ψ * |μΦ₁ - μΦ₂| + localBoxSupNorm Φ * |μΨ₁ - μΨ₂| :=
+          add_le_add
+            (mul_le_mul_of_nonneg_right (hmean_le hΨ x₂) (abs_nonneg _))
+            (mul_le_mul_of_nonneg_right (hmean_le hΦ x₁) (abs_nonneg _))
+  calc
+    |(E₁ - μΦ₁ * μΨ₁) - (E₂ - μΦ₂ * μΨ₂)|
+        = |(E₁ - E₂) + (μΦ₂ * μΨ₂ - μΦ₁ * μΨ₁)| := by ring_nf
+    _ ≤ |E₁ - E₂| + |μΦ₂ * μΨ₂ - μΦ₁ * μΨ₁| := abs_add_le _ _
+    _ ≤ |E₁ - E₂| + (localBoxSupNorm Ψ * |μΦ₁ - μΦ₂| + localBoxSupNorm Φ * |μΨ₁ - μΨ₂|) :=
+        add_le_add le_rfl hμ_prod
+    _ ≤ ((2 * (localBoxSupNorm Ψ * localBoxOscSum Φ + localBoxSupNorm Φ * localBoxOscSum Ψ) *
+          Real.sqrt (72 * β)) / (1 - Real.sqrt (72 * β))) * Real.exp (-γ * (R : ℝ)) +
+        (localBoxSupNorm Ψ *
+          (((2 * localBoxOscSum Φ * Real.sqrt (72 * β)) / (1 - Real.sqrt (72 * β))) *
+            Real.exp (-γ * (R : ℝ))) +
+        localBoxSupNorm Φ *
+          (((2 * localBoxOscSum Ψ * Real.sqrt (72 * β)) / (1 - Real.sqrt (72 * β))) *
+            Real.exp (-γ * (R : ℝ)))) :=
+        add_le_add hprod_diff
+          (add_le_add
+            (mul_le_mul_of_nonneg_left hμΦ_diff (localBoxSupNorm_nonneg hΨ.continuous))
+            (mul_le_mul_of_nonneg_left hμΨ_diff (localBoxSupNorm_nonneg hΦ.continuous)))
+    _ = localCrossCauchyConst β Φ Ψ * Real.exp (-dobrushinMassGap β * (R : ℝ)) := by
+        unfold localCrossCauchyConst
+        dsimp only [γ]
+        ring
+
+/-- **Canonical Infinite-Volume 4D `SU(N)` `ℤ⁴` Connected Local Cross-Correlator and Auto-Correlator**:
+Defined directly (with zero choice of subsequence) as the Cauchy limit of
+`sliceConnectedCrossCorrelator` along `evenHypercubicTorus k = (2(k + 1))⁴`. -/
+noncomputable def infiniteVolumeLocalCrossCorrelator (N : ℕ) {S : ℕ} [NeZero S]
+    (β : ℝ) (Φ Ψ : GaugeConfig N (Lbox S) → ℝ) (τ : ℕ) : ℝ :=
+  limUnder atTop fun k : ℕ =>
+    sliceConnectedCrossCorrelator N (evenHypercubicTorus k) β
+      (liftLocalZeroSliceObservable Φ (fun _ => 0))
+      (liftLocalZeroSliceObservable Ψ (fun _ => 0)) τ
+
+noncomputable def infiniteVolumeLocalCorrelator (N : ℕ) {S : ℕ} [NeZero S]
+    (β : ℝ) (Φ : GaugeConfig N (Lbox S) → ℝ) (τ : ℕ) : ℝ :=
+  infiniteVolumeLocalCrossCorrelator N β Φ Φ τ
+
+theorem tendsto_evenHypercubicTorus_infiniteVolumeLocalCrossCorrelator
+    {N S : ℕ} [NeZero S] (hN : 1 ≤ N) {β : ℝ} (hβ_pos : 0 < β) (hβ_lt : β < 1 / 72)
+    {Φ Ψ : GaugeConfig N (Lbox S) → ℝ}
+    (hΦ : IsLocalZeroSliceBoxObservable Φ) (hΨ : IsLocalZeroSliceBoxObservable Ψ) (τ : ℕ) :
+    Tendsto
+      (fun k : ℕ =>
+        sliceConnectedCrossCorrelator N (evenHypercubicTorus k) β
+          (liftLocalZeroSliceObservable Φ (fun _ => 0))
+          (liftLocalZeroSliceObservable Ψ (fun _ => 0)) τ)
+      atTop
+      (nhds (infiniteVolumeLocalCrossCorrelator N β Φ Ψ τ)) := by
+  let u : ℕ → ℝ := fun k =>
+    sliceConnectedCrossCorrelator N (evenHypercubicTorus k) β
+      (liftLocalZeroSliceObservable Φ (fun _ => 0))
+      (liftLocalZeroSliceObservable Ψ (fun _ => 0)) τ
+  set C : ℝ := localCrossCauchyConst β Φ Ψ
+  set m : ℝ := dobrushinMassGap β
+  have hm_pos : 0 < m := dobrushinMassGap_pos hβ_pos hβ_lt
+  have hexp0 : Tendsto (fun R : ℕ => Real.exp (-m * (R : ℝ))) atTop (nhds 0) :=
+    Real.tendsto_exp_atBot.comp
+      (Filter.Tendsto.const_mul_atTop_of_neg (by linarith) tendsto_natCast_atTop_atTop)
+  have hCexp0 : Tendsto (fun R : ℕ => C * Real.exp (-m * (R : ℝ))) atTop (nhds 0) := by
+    simpa only [mul_zero] using (tendsto_const_nhds (x := C)).mul hexp0
+  have hcauchy : CauchySeq u := by
+    rw [Metric.cauchySeq_iff]
+    intro ε hε
+    obtain ⟨R₀, hR₀⟩ := (Metric.tendsto_atTop.mp hCexp0) ε hε
+    let R : ℕ := max R₀ 1
+    have hR1 : 1 ≤ R := Nat.le_max_right R₀ 1
+    have hR_lt : C * Real.exp (-m * (R : ℝ)) < ε := by
+      have hdist := hR₀ R (Nat.le_max_left R₀ 1)
+      rw [Real.dist_eq, sub_zero] at hdist
+      exact lt_of_le_of_lt (le_abs_self _) hdist
+    refine ⟨R + S + τ + 1, fun k₁ hk₁ k₂ hk₂ => ?_⟩
+    rw [Real.dist_eq]
+    have hML₁ : ∀ μ : Fin 4, 2 * R + S + τ + 2 ≤ evenHypercubicTorus k₁ μ := fun _ => by
+      dsimp [evenHypercubicTorus]; omega
+    have hML₂ : ∀ μ : Fin 4, 2 * R + S + τ + 2 ≤ evenHypercubicTorus k₂ μ := fun _ => by
+      dsimp [evenHypercubicTorus]; omega
+    exact lt_of_le_of_lt
+      (abs_sliceConnectedCrossCorrelator_liftLocal_sub_le
+        hN hβ_pos hβ_lt hΦ hΨ τ hR1 hML₁ hML₂ (fun _ => 0) (fun _ => 0))
+      hR_lt
+  obtain ⟨g, hg⟩ := cauchySeq_tendsto_of_complete hcauchy
+  unfold infiniteVolumeLocalCrossCorrelator
+  change Tendsto u atTop (nhds (limUnder atTop u))
+  rwa [hg.limUnder_eq]
+
+/-- **Universal Torus-Geometry-Independent Thermodynamic Convergence for Arbitrary `C⁰` Local Zero-Slice Cross-Correlators on `ℤ⁴`**: -/
+theorem tendsto_infiniteVolumeLocalCrossCorrelator_of_exhausting
+    {N S : ℕ} [NeZero S] (hN : 1 ≤ N)
+    {β : ℝ} (hβ_pos : 0 < β) (hβ_lt : β < 1 / 72)
+    {Φ Ψ : GaugeConfig N (Lbox S) → ℝ}
+    (hΦ : IsLocalZeroSliceBoxObservable Φ) (hΨ : IsLocalZeroSliceBoxObservable Ψ)
+    (Lseq : ℕ → Fin 4 → ℕ) [∀ k μ, NeZero (Lseq k μ)]
+    (hL_top : ∀ μ : Fin 4, Tendsto (fun k => Lseq k μ) atTop atTop)
+    (xseq : ∀ k, Site4D (Lseq k)) (τ : ℕ) :
+    Tendsto
+      (fun k =>
+        sliceConnectedCrossCorrelator N (Lseq k) β
+          (liftLocalZeroSliceObservable Φ (xseq k))
+          (liftLocalZeroSliceObservable Ψ (xseq k)) τ)
+      atTop
+      (nhds (infiniteVolumeLocalCrossCorrelator N β Φ Ψ τ)) := by
+  set C : ℝ := localCrossCauchyConst β Φ Ψ
+  set m : ℝ := dobrushinMassGap β
+  have hm_pos : 0 < m := dobrushinMassGap_pos hβ_pos hβ_lt
+  have hexp0 : Tendsto (fun R : ℕ => Real.exp (-m * (R : ℝ))) atTop (nhds 0) :=
+    Real.tendsto_exp_atBot.comp
+      (Filter.Tendsto.const_mul_atTop_of_neg (by linarith) tendsto_natCast_atTop_atTop)
+  have hCexp0 : Tendsto (fun R : ℕ => C * Real.exp (-m * (R : ℝ))) atTop (nhds 0) := by
+    simpa only [mul_zero] using (tendsto_const_nhds (x := C)).mul hexp0
+  rw [Metric.tendsto_atTop]
+  intro ε hε
+  obtain ⟨R₀, hR₀⟩ := (Metric.tendsto_atTop.mp hCexp0) ε hε
+  let R : ℕ := max R₀ 1
+  have hR1 : 1 ≤ R := Nat.le_max_right R₀ 1
+  have hR_lt : C * Real.exp (-m * (R : ℝ)) < ε := by
+    have hdist := hR₀ R (Nat.le_max_left R₀ 1)
+    rw [Real.dist_eq, sub_zero] at hdist
+    exact lt_of_le_of_lt (le_abs_self _) hdist
+  have hev : ∀ᶠ k in atTop, ∀ μ : Fin 4, 2 * R + S + τ + 2 ≤ Lseq k μ :=
+    Filter.eventually_all.mpr fun μ => (hL_top μ).eventually_ge_atTop (2 * R + S + τ + 2)
+  have hlim_ref :=
+    tendsto_evenHypercubicTorus_infiniteVolumeLocalCrossCorrelator hN hβ_pos hβ_lt hΦ hΨ τ
+  obtain ⟨K₀, hK₀⟩ := Filter.eventually_atTop.mp hev
+  refine ⟨K₀, fun k hk => ?_⟩
+  rw [Real.dist_eq]
+  have hdiff_le :
+      |sliceConnectedCrossCorrelator N (Lseq k) β
+          (liftLocalZeroSliceObservable Φ (xseq k))
+          (liftLocalZeroSliceObservable Ψ (xseq k)) τ -
+        infiniteVolumeLocalCrossCorrelator N β Φ Ψ τ| ≤
+        C * Real.exp (-m * (R : ℝ)) := by
+    refine le_of_tendsto ((tendsto_const_nhds.sub hlim_ref).abs) ?_
+    filter_upwards [eventually_ge_atTop (R + S + τ + 1)] with j hj
+    have hML₂ : ∀ μ : Fin 4, 2 * R + S + τ + 2 ≤ evenHypercubicTorus j μ := fun _ => by
+      dsimp [evenHypercubicTorus]; omega
+    exact abs_sliceConnectedCrossCorrelator_liftLocal_sub_le
+      hN hβ_pos hβ_lt hΦ hΨ τ hR1 (hK₀ k hk) hML₂ (xseq k) (fun _ => 0)
+  exact lt_of_le_of_lt hdiff_le hR_lt
+
+/-- **Self-Improved Unit-Prefactor Infinite-Volume `L²(ℋ_OS)` Spectral-Gap Theorem on `ℤ⁴` (`0 < β < 1 / 72`)**:
+Combining `C⁰` Dobrushin single-link clustering (`VolumeUniformClusterGap`) with 4D `SU(N)` site-
+and link-hyperplane Osterwalder–Seiler reflection positivity (`LinkReflectionPositivity`) and
+log-convex endpoint self-improvement (`IsContinuumOSCorrelator.le_mul_pow_of_forall_lt`) eliminates
+both the observable-dependent Lipschitz/oscillation prefactor `(∑_e osc_e(Φ))²` and the spatial
+box-volume factor `S³`, proving that **every** `C⁰` continuous gauge-invariant finite-box zero-slice
+spatial observable `Φ` on `ℤ⁴` satisfies:
+1. Universal subsequence-free convergence along every exhausting 4D torus sequence `Lseq → ∞⁴`;
+2. Full all-order Stieltjes double-Hankel positivity `IsStieltjesHankelPositiveCorrelator`,
+   unit-step `IsContinuumOSCorrelator`, and unit-step `Antitone`;
+3. **Exact unit-prefactor `L²(ℋ_OS)` contraction at the full doubled rate `m(β) = -ln(72β) > 0`**:
+   `∀ τ : ℕ, 0 ≤ G_Φ(τ) ∧ G_Φ(τ) ≤ G_Φ(0) * (72 * β) ^ τ`, completely independent of `N`, `S`, and
+   `localBoxOscSum Φ / G_Φ(0)`. -/
+theorem infiniteVolumeLocalCorrelator_stieltjes_and_sharp_l2_massGap
+    {N S : ℕ} [NeZero S] (hN : 1 ≤ N)
+    {β : ℝ} (hβ_pos : 0 < β) (hβ_lt : β < 1 / 72)
+    {Φ : GaugeConfig N (Lbox S) → ℝ} (hΦ : IsLocalZeroSliceBoxObservable Φ) :
+    (∀ (Lseq : ℕ → Fin 4 → ℕ) [∀ k μ, NeZero (Lseq k μ)],
+      (∀ μ : Fin 4, Tendsto (fun k => Lseq k μ) atTop atTop) →
+      ∀ (xseq : ∀ k, Site4D (Lseq k)) (τ : ℕ),
+        Tendsto
+          (fun k =>
+            sliceConnectedCorrelator N (Lseq k) β (liftLocalZeroSliceObservable Φ (xseq k)) τ)
+          atTop
+          (nhds (infiniteVolumeLocalCorrelator N β Φ τ))) ∧
+    0 < -Real.log (72 * β) ∧
+    IsStieltjesHankelPositiveCorrelator (infiniteVolumeLocalCorrelator N β Φ) ∧
+    IsContinuumOSCorrelator (infiniteVolumeLocalCorrelator N β Φ) ∧
+    Antitone (infiniteVolumeLocalCorrelator N β Φ) ∧
+    (∀ τ : ℕ,
+      0 ≤ infiniteVolumeLocalCorrelator N β Φ τ ∧
+        infiniteVolumeLocalCorrelator N β Φ τ ≤
+          infiniteVolumeLocalCorrelator N β Φ 0 * (72 * β) ^ τ) := by
+  have hconv :
+      ∀ (Lseq : ℕ → Fin 4 → ℕ) [∀ k μ, NeZero (Lseq k μ)],
+        (∀ μ : Fin 4, Tendsto (fun k => Lseq k μ) atTop atTop) →
+        ∀ (xseq : ∀ k, Site4D (Lseq k)) (τ : ℕ),
+          Tendsto
+            (fun k =>
+              sliceConnectedCorrelator N (Lseq k) β (liftLocalZeroSliceObservable Φ (xseq k)) τ)
+            atTop
+            (nhds (infiniteVolumeLocalCorrelator N β Φ τ)) :=
+    fun Lseq _ hL_top xseq τ =>
+      tendsto_infiniteVolumeLocalCrossCorrelator_of_exhausting hN hβ_pos hβ_lt hΦ hΦ Lseq hL_top xseq τ
+  have h72_pos : 0 < 72 * β := by linarith
+  have h72_lt1 : 72 * β < 1 := by linarith
+  have hm_full_pos : 0 < -Real.log (72 * β) := neg_pos.mpr (Real.log_neg h72_pos h72_lt1)
+  let Lref : ℕ → Fin 4 → ℕ := fun k => evenHypercubicTorus (k + 1)
+  have hLref_top : ∀ μ : Fin 4, Tendsto (fun k => Lref k μ) atTop atTop := fun _ => by
+    rw [Filter.tendsto_atTop_atTop]
+    intro B; refine ⟨B, fun k hk => ?_⟩; dsimp [Lref, evenHypercubicTorus]; omega
+  have hlim_ref : ∀ n : ℕ,
+      Tendsto
+        (fun k =>
+          (1 : ℝ) * sliceConnectedCorrelator N (Lref k) β
+            (liftLocalZeroSliceObservable Φ (fun _ => 0)) (n * 1))
+        atTop
+        (nhds (infiniteVolumeLocalCorrelator N β Φ n)) := fun n => by
+    simpa only [one_mul, mul_one] using hconv Lref hLref_top (fun _ _ => 0) n
+  rcases continuum_sliceCorrelator_stieltjesHankelPositive N Lref
+    (fun k => k + 2)
+    (fun _ => rfl)
+    (Filter.Eventually.of_forall fun k => by omega)
+    (fun _ => β) (fun _ => 1)
+    (Filter.Eventually.of_forall fun _ => le_of_lt hβ_pos)
+    (fun _ => zero_le_one)
+    (fun _ => 1)
+    (fun K => by
+      filter_upwards [eventually_ge_atTop K] with k hk
+      omega)
+    (fun k => liftLocalZeroSliceObservable Φ (fun _ => 0))
+    (fun k => isZeroSliceSpatialObservable_liftLocalZeroSliceObservable hΦ (fun _ => 0))
+    (fun k g U => liftLocalZeroSliceObservable_gaugeTransform hΦ (fun _ => 0) g U)
+    (fun k => continuous_liftLocalZeroSliceObservable hΦ (fun _ => 0))
+    hlim_ref with ⟨hst, hOS, hanti⟩
+  have hsharp : ∀ τ : ℕ,
+      infiniteVolumeLocalCorrelator N β Φ τ ≤
+        infiniteVolumeLocalCorrelator N β Φ 0 * (72 * β) ^ τ := by
+    refine hOS.le_mul_pow_of_forall_lt h72_pos h72_lt1 ?_
+    intro γ hγ_pos hγ_lt
+    have hρ_lt1 : 72 * β * Real.exp γ < 1 := by
+      have hexp_lt : Real.exp γ < (72 * β)⁻¹ := by
+        rw [← Real.exp_log h72_pos, ← Real.exp_neg]
+        exact Real.exp_lt_exp.mpr hγ_lt
+      calc 72 * β * Real.exp γ < 72 * β * (72 * β)⁻¹ :=
+          mul_lt_mul_of_pos_left hexp_lt h72_pos
+        _ = 1 := mul_inv_cancel₀ (ne_of_gt h72_pos)
+    have hratio_nn : 0 ≤ (72 * β * Real.exp γ) / (1 - 72 * β * Real.exp γ) :=
+      div_nonneg (by positivity) (by linarith)
+    refine ⟨((72 * β * Real.exp γ) / (1 - 72 * β * Real.exp γ)) * (localBoxOscSum Φ) ^ 2, ?_⟩
+    filter_upwards [eventually_ge_atTop 1] with K hK1
+    have hlimK := hconv Lref hLref_top (fun _ _ => 0) K
+    refine le_of_tendsto hlimK ?_
+    filter_upwards [eventually_ge_atTop (max S K)] with k hk
+    have hSK : S ≤ k ∧ K ≤ k := max_le_iff.mp hk
+    have hSL : ∀ μ : Fin 4, S ≤ Lref k μ := fun _ => by
+      dsimp [Lref, evenHypercubicTorus]; omega
+    have hKL : K < Lref k 0 := by dsimp [Lref, evenHypercubicTorus]; omega
+    have hmin_eq : min K (Lref k 0 - K) = K :=
+      Nat.min_eq_left (by dsimp [Lref, evenHypercubicTorus]; omega)
+    have hbd := abs_sliceConnectedCorrelator_le_volumeUniformDecay hN
+      (le_of_lt hβ_pos) (le_of_lt hγ_pos) hρ_lt1
+      (isZeroSliceSpatialObservable_liftLocalZeroSliceObservable hΦ (fun _ => 0))
+      (continuous_liftLocalZeroSliceObservable hΦ (fun _ => 0))
+      hK1 hKL
+    rw [hmin_eq] at hbd
+    have hosc_le := sum_linkOsc_liftLocalZeroSliceObservable_le hSL hΦ (fun _ : Fin 4 => 0)
+    have hosc_sq :
+        (∑ e ∈ sliceSpatialLinks (Lref k) 0,
+          linkOsc e (liftLocalZeroSliceObservable Φ (fun _ => 0))) ^ 2 ≤
+          (localBoxOscSum Φ) ^ 2 :=
+      pow_le_pow_left₀
+        (Finset.sum_nonneg fun e _ =>
+          linkOsc_nonneg e (continuous_liftLocalZeroSliceObservable hΦ (fun _ => 0)))
+        hosc_le 2
+    exact le_trans (le_abs_self _)
+      (le_trans hbd
+        (mul_le_mul_of_nonneg_right
+          (mul_le_mul_of_nonneg_left hosc_sq hratio_nn)
+          (le_of_lt (Real.exp_pos _))))
+  exact ⟨hconv, hm_full_pos, hst, hOS, hanti, fun τ => ⟨hOS.nonneg τ, hsharp τ⟩⟩
+
+/-- **Bilinear Infinite-Volume `L²(ℋ_OS)` Cross-Correlator Contraction on `ℤ⁴` (`0 < β < 1 / 72`)**:
+For **any two** `C⁰` continuous gauge-invariant local zero-slice spatial observables `Φ, Ψ` on
+`Lbox S` and every Euclidean separation `τ : ℕ` (odd or even),
+`|infiniteVolumeLocalCrossCorrelator N β Φ Ψ τ| ≤
+  (72 * β) ^ τ * Real.sqrt (G_Φ(0) * G_Ψ(0))`! -/
+theorem abs_infiniteVolumeLocalCrossCorrelator_le_sharp_l2
+    {N S : ℕ} [NeZero S] (hN : 1 ≤ N)
+    {β : ℝ} (hβ_pos : 0 < β) (hβ_lt : β < 1 / 72)
+    {Φ Ψ : GaugeConfig N (Lbox S) → ℝ}
+    (hΦ : IsLocalZeroSliceBoxObservable Φ) (hΨ : IsLocalZeroSliceBoxObservable Ψ) (τ : ℕ) :
+    |infiniteVolumeLocalCrossCorrelator N β Φ Ψ τ| ≤
+      (72 * β) ^ τ *
+        Real.sqrt (infiniteVolumeLocalCorrelator N β Φ 0 *
+          infiniteVolumeLocalCorrelator N β Ψ 0) := by
+  have h72_nn : 0 ≤ (72 * β) ^ τ := pow_nonneg (by linarith) τ
+  rcases (infiniteVolumeLocalCorrelator_stieltjes_and_sharp_l2_massGap
+    hN hβ_pos hβ_lt hΦ).2.2.2.2.2 τ with ⟨hΦτ_nn, hΦτ_le⟩
+  rcases (infiniteVolumeLocalCorrelator_stieltjes_and_sharp_l2_massGap
+    hN hβ_pos hβ_lt hΨ).2.2.2.2.2 τ with ⟨hΨτ_nn, hΨτ_le⟩
+  have hΦ0_nn := ((infiniteVolumeLocalCorrelator_stieltjes_and_sharp_l2_massGap
+    hN hβ_pos hβ_lt hΦ).2.2.2.2.2 0).1
+  have hΨ0_nn := ((infiniteVolumeLocalCorrelator_stieltjes_and_sharp_l2_massGap
+    hN hβ_pos hβ_lt hΨ).2.2.2.2.2 0).1
+  -- Quadratic non-negativity `0 ≤ G_{Φ + t Ψ}(τ) = G_Φ(τ) + 2 t G_{Φ, Ψ}(τ) + t² G_Ψ(τ)` for all `t ∈ ℝ`
+  have hquad : ∀ t : ℝ,
+      0 ≤ infiniteVolumeLocalCorrelator N β Φ τ +
+        2 * t * infiniteVolumeLocalCrossCorrelator N β Φ Ψ τ +
+        t ^ 2 * infiniteVolumeLocalCorrelator N β Ψ τ := by
+    intro t
+    have hcomb : IsLocalZeroSliceBoxObservable (fun W => Φ W + t * Ψ W) :=
+      hΦ.add (hΨ.const_mul t)
+    have hnn := ((infiniteVolumeLocalCorrelator_stieltjes_and_sharp_l2_massGap
+      hN hβ_pos hβ_lt hcomb).2.2.2.2.2 τ).1
+    have hlim_comb := tendsto_evenHypercubicTorus_infiniteVolumeLocalCrossCorrelator
+      hN hβ_pos hβ_lt hcomb hcomb τ
+    have hlim_Φ := tendsto_evenHypercubicTorus_infiniteVolumeLocalCrossCorrelator
+      hN hβ_pos hβ_lt hΦ hΦ τ
+    have hlim_Ψ := tendsto_evenHypercubicTorus_infiniteVolumeLocalCrossCorrelator
+      hN hβ_pos hβ_lt hΨ hΨ τ
+    have hlim_ΦΨ := tendsto_evenHypercubicTorus_infiniteVolumeLocalCrossCorrelator
+      hN hβ_pos hβ_lt hΦ hΨ τ
+    have hlim_rhs :
+        Tendsto
+          (fun k =>
+            sliceConnectedCrossCorrelator N (evenHypercubicTorus k) β
+              (liftLocalZeroSliceObservable Φ (fun _ => 0))
+              (liftLocalZeroSliceObservable Φ (fun _ => 0)) τ +
+            2 * t * sliceConnectedCrossCorrelator N (evenHypercubicTorus k) β
+              (liftLocalZeroSliceObservable Φ (fun _ => 0))
+              (liftLocalZeroSliceObservable Ψ (fun _ => 0)) τ +
+            t ^ 2 * sliceConnectedCrossCorrelator N (evenHypercubicTorus k) β
+              (liftLocalZeroSliceObservable Ψ (fun _ => 0))
+              (liftLocalZeroSliceObservable Ψ (fun _ => 0)) τ)
+          atTop
+          (nhds (infiniteVolumeLocalCorrelator N β Φ τ +
+            2 * t * infiniteVolumeLocalCrossCorrelator N β Φ Ψ τ +
+            t ^ 2 * infiniteVolumeLocalCorrelator N β Ψ τ)) :=
+      (hlim_Φ.add (hlim_ΦΨ.const_mul (2 * t))).add (hlim_Ψ.const_mul (t ^ 2))
+    have hpt_eq :
+        ∀ k : ℕ,
+          sliceConnectedCrossCorrelator N (evenHypercubicTorus k) β
+            (liftLocalZeroSliceObservable (fun W => Φ W + t * Ψ W) (fun _ => 0))
+            (liftLocalZeroSliceObservable (fun W => Φ W + t * Ψ W) (fun _ => 0)) τ =
+          sliceConnectedCrossCorrelator N (evenHypercubicTorus k) β
+            (liftLocalZeroSliceObservable Φ (fun _ => 0))
+            (liftLocalZeroSliceObservable Φ (fun _ => 0)) τ +
+          2 * t * sliceConnectedCrossCorrelator N (evenHypercubicTorus k) β
+            (liftLocalZeroSliceObservable Φ (fun _ => 0))
+            (liftLocalZeroSliceObservable Ψ (fun _ => 0)) τ +
+          t ^ 2 * sliceConnectedCrossCorrelator N (evenHypercubicTorus k) β
+            (liftLocalZeroSliceObservable Ψ (fun _ => 0))
+            (liftLocalZeroSliceObservable Ψ (fun _ => 0)) τ := by
+      intro k
+      -- Keep uniform Site4D typing:
+      let x0 : Site4D (evenHypercubicTorus k) := fun _ => 0
+      let O₁ := liftLocalZeroSliceObservable Φ x0
+      let O₂ := liftLocalZeroSliceObservable Ψ x0
+      have hO₁_cont := continuous_liftLocalZeroSliceObservable hΦ x0
+      have hO₂_cont := continuous_liftLocalZeroSliceObservable hΨ x0
+      have hlift_lin : liftLocalZeroSliceObservable (fun W => Φ W + t * Ψ W) x0 =
+          fun U => O₁ U + t * O₂ U := rfl
+      have hmean_lin :
+          wilsonExpectation N (evenHypercubicTorus k) β (fun U => O₁ U + t * O₂ U) =
+            wilsonExpectation N (evenHypercubicTorus k) β O₁ +
+              t * wilsonExpectation N (evenHypercubicTorus k) β O₂ := by
+        rw [wilsonExpectation_add β (f := O₁) (g := fun U => t * O₂ U)
+            hO₁_cont (continuous_const.mul hO₂_cont),
+          wilsonExpectation_const_mul]
+      have hsymm :
+          sliceConnectedCrossCorrelator N (evenHypercubicTorus k) β O₂ O₁ τ =
+            sliceConnectedCrossCorrelator N (evenHypercubicTorus k) β O₁ O₂ τ :=
+        (sliceConnectedCrossCorrelator_even_symm (M := k + 1) rfl β
+          (isZeroSliceSpatialObservable_liftLocalZeroSliceObservable hΦ x0)
+          (isZeroSliceSpatialObservable_liftLocalZeroSliceObservable hΨ x0) τ).symm
+      change sliceConnectedCrossCorrelator N (evenHypercubicTorus k) β
+          (liftLocalZeroSliceObservable (fun W => Φ W + t * Ψ W) x0)
+          (liftLocalZeroSliceObservable (fun W => Φ W + t * Ψ W) x0) τ =
+        sliceConnectedCrossCorrelator N (evenHypercubicTorus k) β O₁ O₁ τ +
+          2 * t * sliceConnectedCrossCorrelator N (evenHypercubicTorus k) β O₁ O₂ τ +
+          t ^ 2 * sliceConnectedCrossCorrelator N (evenHypercubicTorus k) β O₂ O₂ τ
+      rw [hlift_lin]
+      unfold sliceConnectedCrossCorrelator at hsymm ⊢
+      rw [hmean_lin]
+      set m1 := wilsonExpectation N (evenHypercubicTorus k) β O₁
+      set m2 := wilsonExpectation N (evenHypercubicTorus k) β O₂
+      let d1 : GaugeConfig N (evenHypercubicTorus k) → ℝ := fun U => O₁ U - m1
+      let d2 : GaugeConfig N (evenHypercubicTorus k) → ℝ := fun U => O₂ U - m2
+      let d1t : GaugeConfig N (evenHypercubicTorus k) → ℝ :=
+        fun U => O₁ (timeShiftConfig (τ : ZMod (evenHypercubicTorus k 0)) U) - m1
+      let d2t : GaugeConfig N (evenHypercubicTorus k) → ℝ :=
+        fun U => O₂ (timeShiftConfig (τ : ZMod (evenHypercubicTorus k 0)) U) - m2
+      have hd1 : Continuous d1 := hO₁_cont.sub continuous_const
+      have hd2 : Continuous d2 := hO₂_cont.sub continuous_const
+      have hd1t : Continuous d1t := (hO₁_cont.comp (continuous_timeShiftConfig _)).sub continuous_const
+      have hd2t : Continuous d2t := (hO₂_cont.comp (continuous_timeShiftConfig _)).sub continuous_const
+      have hexp_quad :
+          (fun U => ((O₁ U + t * O₂ U) - (m1 + t * m2)) *
+            ((O₁ (timeShiftConfig (τ : ZMod (evenHypercubicTorus k 0)) U) +
+              t * O₂ (timeShiftConfig (τ : ZMod (evenHypercubicTorus k 0)) U)) - (m1 + t * m2))) =
+          fun U =>
+            ((d1 U * d1t U + t * (d1 U * d2t U)) + t * (d2 U * d1t U)) +
+              t ^ 2 * (d2 U * d2t U) := by
+        funext U; dsimp only [d1, d2, d1t, d2t]; ring
+      rw [hexp_quad,
+        wilsonExpectation_add β
+          (f := fun U => (d1 U * d1t U + t * (d1 U * d2t U)) + t * (d2 U * d1t U))
+          (g := fun U => t ^ 2 * (d2 U * d2t U))
+          (((hd1.mul hd1t).add (continuous_const.mul (hd1.mul hd2t))).add
+            (continuous_const.mul (hd2.mul hd1t)))
+          (continuous_const.mul (hd2.mul hd2t)),
+        wilsonExpectation_add β
+          (f := fun U => d1 U * d1t U + t * (d1 U * d2t U))
+          (g := fun U => t * (d2 U * d1t U))
+          ((hd1.mul hd1t).add (continuous_const.mul (hd1.mul hd2t)))
+          (continuous_const.mul (hd2.mul hd1t)),
+        wilsonExpectation_add β
+          (f := fun U => d1 U * d1t U)
+          (g := fun U => t * (d1 U * d2t U))
+          (hd1.mul hd1t) (continuous_const.mul (hd1.mul hd2t)),
+        wilsonExpectation_const_mul, wilsonExpectation_const_mul, wilsonExpectation_const_mul]
+      change (wilsonExpectation N (evenHypercubicTorus k) β (fun U => d1 U * d1t U) +
+          t * wilsonExpectation N (evenHypercubicTorus k) β (fun U => d1 U * d2t U) +
+          t * wilsonExpectation N (evenHypercubicTorus k) β (fun U => d2 U * d1t U)) +
+          t ^ 2 * wilsonExpectation N (evenHypercubicTorus k) β (fun U => d2 U * d2t U) = _
+      rw [hsymm]
+      ring
+    have heq_lim :
+        infiniteVolumeLocalCorrelator N β (fun W => Φ W + t * Ψ W) τ =
+          infiniteVolumeLocalCorrelator N β Φ τ +
+            2 * t * infiniteVolumeLocalCrossCorrelator N β Φ Ψ τ +
+            t ^ 2 * infiniteVolumeLocalCorrelator N β Ψ τ :=
+      tendsto_nhds_unique hlim_comb (hlim_rhs.congr fun k => (hpt_eq k).symm)
+    rwa [heq_lim] at hnn
+  have hcs_sq :
+      (infiniteVolumeLocalCrossCorrelator N β Φ Ψ τ) ^ 2 ≤
+        infiniteVolumeLocalCorrelator N β Φ τ * infiniteVolumeLocalCorrelator N β Ψ τ := by
+    set a := infiniteVolumeLocalCorrelator N β Ψ τ
+    set b := infiniteVolumeLocalCrossCorrelator N β Φ Ψ τ
+    set c := infiniteVolumeLocalCorrelator N β Φ τ
+    by_cases ha0 : a = 0
+    · by_cases hb0 : b = 0
+      · simp [ha0, hb0]
+      · have hq := hquad (-((c + 1) / (2 * b)))
+        rw [ha0] at hq
+        have hlin : 2 * (-((c + 1) / (2 * b))) * b = -(c + 1) := by field_simp [hb0]
+        linarith
+    · have ha_pos : 0 < a := lt_of_le_of_ne hΨτ_nn (Ne.symm ha0)
+      have hq := hquad (-b / a)
+      have hmul : 0 ≤ a * (c + 2 * (-b / a) * b + (-b / a) ^ 2 * a) :=
+        mul_nonneg (le_of_lt ha_pos) hq
+      have hsimp : a * (c + 2 * (-b / a) * b + (-b / a) ^ 2 * a) = a * c - b ^ 2 := by
+        field_simp [ha0]; ring
+      linarith
+  have hprod_le :
+      (infiniteVolumeLocalCrossCorrelator N β Φ Ψ τ) ^ 2 ≤
+        ((72 * β) ^ τ *
+          Real.sqrt (infiniteVolumeLocalCorrelator N β Φ 0 *
+            infiniteVolumeLocalCorrelator N β Ψ 0)) ^ 2 := by
+    calc
+      (infiniteVolumeLocalCrossCorrelator N β Φ Ψ τ) ^ 2
+          ≤ infiniteVolumeLocalCorrelator N β Φ τ * infiniteVolumeLocalCorrelator N β Ψ τ := hcs_sq
+      _ ≤ (infiniteVolumeLocalCorrelator N β Φ 0 * (72 * β) ^ τ) *
+            (infiniteVolumeLocalCorrelator N β Ψ 0 * (72 * β) ^ τ) :=
+          mul_le_mul hΦτ_le hΨτ_le hΨτ_nn (mul_nonneg hΦ0_nn h72_nn)
+      _ = ((72 * β) ^ τ) ^ 2 *
+            (infiniteVolumeLocalCorrelator N β Φ 0 *
+              infiniteVolumeLocalCorrelator N β Ψ 0) := by ring
+      _ = ((72 * β) ^ τ *
+            Real.sqrt (infiniteVolumeLocalCorrelator N β Φ 0 *
+              infiniteVolumeLocalCorrelator N β Ψ 0)) ^ 2 := by
+          rw [mul_pow ((72 * β) ^ τ), Real.sq_sqrt (mul_nonneg hΦ0_nn hΨ0_nn)]
+  have hrhs_nn :
+      0 ≤ (72 * β) ^ τ *
+        Real.sqrt (infiniteVolumeLocalCorrelator N β Φ 0 *
+          infiniteVolumeLocalCorrelator N β Ψ 0) :=
+    mul_nonneg h72_nn (Real.sqrt_nonneg _)
+  have hsqrt_le := Real.sqrt_le_sqrt hprod_le
+  rwa [Real.sqrt_sq_eq_abs, Real.sqrt_sq hrhs_nn] at hsqrt_le
+
+/-- Identification of `infiniteVolumePlaquetteCorrelator N β` with `infiniteVolumeLocalCorrelator`
+on `zeroSliceSpatialPlaquette (0 : Site4D (Lbox 2))`. -/
+theorem infiniteVolumePlaquetteCorrelator_eq_local
+    {N : ℕ} (hN : 1 ≤ N) {β : ℝ} (hβ_pos : 0 < β) (hβ_lt : β < 1 / 72) (τ : ℕ) :
+    infiniteVolumePlaquetteCorrelator N β τ =
+      infiniteVolumeLocalCorrelator N β
+        (zeroSliceSpatialPlaquette (N := N) (0 : Site4D (Lbox 2))) τ := by
+  have h1 := tendsto_evenHypercubicTorus_infiniteVolumePlaquetteCorrelator hN hβ_pos hβ_lt τ
+  have h2 := tendsto_evenHypercubicTorus_infiniteVolumeLocalCrossCorrelator hN hβ_pos hβ_lt
+    (isLocalZeroSliceBoxObservable_spatialPlaquette N)
+    (isLocalZeroSliceBoxObservable_spatialPlaquette N) τ
+  refine tendsto_nhds_unique h1 (h2.congr fun k => ?_)
+  rw [sliceConnectedCrossCorrelator_self, liftLocalZeroSliceObservable_spatialPlaquette_eq]
+
+/-- **Sharp Unit-Prefactor Infinite-Volume 4D `SU(N)` (`N ≥ 2`) `ℤ⁴` Spatial-Plaquette Spectral-Gap Bound**:
+Upgrades `unique_infiniteVolume_zeroSlicePlaquette_massGap` to full Stieltjes double-Hankel
+reflection positivity, full unit-step three-point log-convexity & monotonicity across all odd and
+even times, and the prefactor-free doubled-rate bound `0 ≤ G(τ) ≤ G(0) * (72 * β) ^ τ` for all `τ : ℕ`. -/
+theorem unique_infiniteVolume_zeroSlicePlaquette_sharp_massGap
+    {N : ℕ} (hN : 2 ≤ N) {β : ℝ} (hβ_pos : 0 < β) (hβ_lt : β < 1 / 72) :
+    0 < -Real.log (72 * β) ∧
+    Real.exp (-12 * β) * haarTraceVariance N ≤ infiniteVolumePlaquetteCorrelator N β 0 ∧
+    IsStieltjesHankelPositiveCorrelator (infiniteVolumePlaquetteCorrelator N β) ∧
+    IsContinuumOSCorrelator (infiniteVolumePlaquetteCorrelator N β) ∧
+    Antitone (infiniteVolumePlaquetteCorrelator N β) ∧
+    (∀ τ : ℕ,
+      0 ≤ infiniteVolumePlaquetteCorrelator N β τ ∧
+        infiniteVolumePlaquetteCorrelator N β τ ≤
+          infiniteVolumePlaquetteCorrelator N β 0 * (72 * β) ^ τ) := by
+  have hN1 : 1 ≤ N := by omega
+  have heq_fn :
+      infiniteVolumePlaquetteCorrelator N β =
+        infiniteVolumeLocalCorrelator N β
+          (zeroSliceSpatialPlaquette (N := N) (0 : Site4D (Lbox 2))) :=
+    funext (infiniteVolumePlaquetteCorrelator_eq_local hN1 hβ_pos hβ_lt)
+  rcases infiniteVolumeLocalCorrelator_stieltjes_and_sharp_l2_massGap hN1 hβ_pos hβ_lt
+    (isLocalZeroSliceBoxObservable_spatialPlaquette N) with ⟨_, hm_pos, hst, hOS, hanti, hsharp⟩
+  have h0_lb := (unique_infiniteVolume_zeroSlicePlaquette_massGap hN hβ_pos hβ_lt).2.2.2.1
+  rw [heq_fn] at h0_lb ⊢
+  exact ⟨hm_pos, h0_lb, hst, hOS, hanti, hsharp⟩
+
+/-- **Canonical Infinite-Volume 4D `SU(N)` `ℤ⁴` `S₃`-Symmetric `0++` Cubic Scalar Glueball Correlator**: -/
+noncomputable def infiniteVolumeCubicPlaquetteCorrelator (N : ℕ) (β : ℝ) (τ : ℕ) : ℝ :=
+  infiniteVolumeLocalCorrelator N β
+    (zeroSliceCubicScalarPlaquette (N := N) (0 : Site4D (Lbox 2))) τ
+
+/-- **Unique Infinite-Volume 4D `SU(N)` (`N ≥ 2`) `ℤ⁴` `S₃`-Symmetric `0++` Cubic Scalar Glueball Correlator,
+Full Stieltjes Double-Hankel Reflection Positivity, and Sharp Unit-Prefactor `L²(ℋ_OS)` Decay (`0 < β < 1 / 72`)**: -/
+theorem unique_infiniteVolume_zeroSliceCubicPlaquette_sharp_massGap
+    {N : ℕ} (hN : 2 ≤ N) {β : ℝ} (hβ_pos : 0 < β) (hβ_lt : β < 1 / 72) :
+    (∀ (Lseq : ℕ → Fin 4 → ℕ) [∀ k μ, NeZero (Lseq k μ)],
+      (∀ μ : Fin 4, Tendsto (fun k => Lseq k μ) atTop atTop) →
+      ∀ (xseq : ∀ k, Site4D (Lseq k)) (τ : ℕ),
+        Tendsto
+          (fun k =>
+            sliceConnectedCorrelator N (Lseq k) β (zeroSliceCubicScalarPlaquette (xseq k)) τ)
+          atTop
+          (nhds (infiniteVolumeCubicPlaquetteCorrelator N β τ))) ∧
+    0 < -Real.log (72 * β) ∧
+    0 < (1 / 9 : ℝ) * Real.exp (-12 * β) * haarTraceVariance N ∧
+    (1 / 9 : ℝ) * Real.exp (-12 * β) * haarTraceVariance N ≤
+      infiniteVolumeCubicPlaquetteCorrelator N β 0 ∧
+    infiniteVolumeCubicPlaquetteCorrelator N β 0 ≤ 1 ∧
+    IsStieltjesHankelPositiveCorrelator (infiniteVolumeCubicPlaquetteCorrelator N β) ∧
+    IsContinuumOSCorrelator (infiniteVolumeCubicPlaquetteCorrelator N β) ∧
+    Antitone (infiniteVolumeCubicPlaquetteCorrelator N β) ∧
+    (∀ τ : ℕ,
+      0 ≤ infiniteVolumeCubicPlaquetteCorrelator N β τ ∧
+        infiniteVolumeCubicPlaquetteCorrelator N β τ ≤
+          infiniteVolumeCubicPlaquetteCorrelator N β 0 * (72 * β) ^ τ) := by
+  have hN1 : 1 ≤ N := by omega
+  rcases infiniteVolumeLocalCorrelator_stieltjes_and_sharp_l2_massGap hN1 hβ_pos hβ_lt
+    (isLocalZeroSliceBoxObservable_cubicScalarPlaquette N)
+    with ⟨hconv_lift, hm_pos, hst, hOS, hanti, hsharp⟩
+  have hconv :
+      ∀ (Lseq : ℕ → Fin 4 → ℕ) [∀ k μ, NeZero (Lseq k μ)],
+        (∀ μ : Fin 4, Tendsto (fun k => Lseq k μ) atTop atTop) →
+        ∀ (xseq : ∀ k, Site4D (Lseq k)) (τ : ℕ),
+          Tendsto
+            (fun k =>
+              sliceConnectedCorrelator N (Lseq k) β (zeroSliceCubicScalarPlaquette (xseq k)) τ)
+            atTop
+            (nhds (infiniteVolumeCubicPlaquetteCorrelator N β τ)) := by
+    intro Lseq _ hL_top xseq τ
+    unfold infiniteVolumeCubicPlaquetteCorrelator
+    have hl := hconv_lift Lseq hL_top xseq τ
+    simpa only [liftLocalZeroSliceObservable_cubicScalarPlaquette_eq] using hl
+  have hL_ev_top : ∀ μ : Fin 4, Tendsto (fun k => evenHypercubicTorus k μ) atTop atTop :=
+    fun _ => by
+      rw [Filter.tendsto_atTop_atTop]
+      intro B; refine ⟨B, fun k hk => ?_⟩; dsimp [evenHypercubicTorus]; omega
+  have hlim0 := hconv evenHypercubicTorus hL_ev_top (fun _ _ => 0) 0
+  have hvar_pos : 0 < (1 / 9 : ℝ) * Real.exp (-12 * β) * haarTraceVariance N :=
+    mul_pos (by positivity) (haarTraceVariance_pos hN)
+  have h0_lb :
+      (1 / 9 : ℝ) * Real.exp (-12 * β) * haarTraceVariance N ≤
+        infiniteVolumeCubicPlaquetteCorrelator N β 0 :=
+    ge_of_tendsto hlim0 (Filter.Eventually.of_forall fun k =>
+      (zeroSliceCubicScalarPlaquette_correlator_zero_ge_volumeUniform
+        hN (fun _ => by dsimp [evenHypercubicTorus]; omega)
+        (le_of_lt hβ_pos) (fun _ => 0)).1)
+  have h0_ub : infiniteVolumeCubicPlaquetteCorrelator N β 0 ≤ 1 :=
+    le_of_tendsto hlim0 (Filter.Eventually.of_forall fun k =>
+      (zeroSliceCubicScalarPlaquette_correlator_zero_ge_volumeUniform
+        hN (fun _ => by dsimp [evenHypercubicTorus]; omega)
+        (le_of_lt hβ_pos) (fun _ => 0)).2)
+  exact ⟨hconv, hm_pos, hvar_pos, h0_lb, h0_ub, hst, hOS, hanti, hsharp⟩
+
 end TruthMines.YangMills4DMassGap

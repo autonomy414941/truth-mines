@@ -982,6 +982,337 @@ theorem zeroSliceSpatialPlaquette_correlator_zero_ge_volumeUniform
     have hμP_sq_nn : 0 ≤ μP ^ 2 := sq_nonneg μP
     nlinarith
 
+/-- **Volume-Uniform `S₃`-Symmetric `0++` Cubic Scalar Plaquette Zero-Time Variance Lower Bound**:
+Conditioning on all links outside the single spatial link `e₁ = (shiftSite (update x 0 0) 1, 2)`
+(which lies on the boundary of `P_{12}` and is disjoint from both `P_{13}` and `P_{23}` whenever
+`∀ μ, 2 ≤ L μ`) proves
+`(1 / 9 : ℝ) * Real.exp (-12 * β) * haarTraceVariance N ≤
+  sliceConnectedCorrelator N L β (zeroSliceCubicScalarPlaquette x) 0 ≤ 1`
+uniformly across all 4D periodic tori `L` (`∀ μ, 2 ≤ L μ`), `N ≥ 2`, and `β ≥ 0`. -/
+theorem zeroSliceCubicScalarPlaquette_correlator_zero_ge_volumeUniform
+    {N : ℕ} (hN : 2 ≤ N) {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] (hL : ∀ μ, 2 ≤ L μ)
+    {β : ℝ} (hβ : 0 ≤ β) (x : Site4D L) :
+    (1 / 9 : ℝ) * Real.exp (-12 * β) * haarTraceVariance N ≤
+        sliceConnectedCorrelator N L β (zeroSliceCubicScalarPlaquette x) 0 ∧
+      sliceConnectedCorrelator N L β (zeroSliceCubicScalarPlaquette x) 0 ≤ 1 := by
+  have hN1 : 1 ≤ N := by omega
+  have hNr_pos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr (by omega)
+  let P : GaugeConfig N L → ℝ := zeroSliceCubicScalarPlaquette x
+  have hP_cont : Continuous P := continuous_zeroSliceCubicScalarPlaquette x
+  set μP : ℝ := wilsonExpectation N L β P
+  have hcorr0 :
+      sliceConnectedCorrelator N L β P 0 =
+        wilsonExpectation N L β (fun U => (P U - μP) ^ 2) := by
+    unfold sliceConnectedCorrelator
+    have hcast : ((0 : ℕ) : ZMod (L 0)) = 0 := Nat.cast_zero
+    simp_rw [hcast, timeShiftConfig_zero, sq]
+    rfl
+  have habs_P_le1 : ∀ U : GaugeConfig N L, |P U| ≤ 1 := by
+    intro U
+    dsimp only [P, zeroSliceCubicScalarPlaquette]
+    rw [abs_div, abs_of_pos (by positivity : (0 : ℝ) < 3 * (N : ℝ)),
+      div_le_one (by positivity : (0 : ℝ) < 3 * (N : ℝ))]
+    calc
+      |∑ q : { q : Fin 3 × Fin 3 // q.1 < q.2 },
+          (plaquetteHolonomy U (zeroSliceSpatialPlanePlaquette x q)).1.trace.re|
+          ≤ ∑ q : { q : Fin 3 × Fin 3 // q.1 < q.2 },
+              |(plaquetteHolonomy U (zeroSliceSpatialPlanePlaquette x q)).1.trace.re| :=
+            Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ _q : { q : Fin 3 × Fin 3 // q.1 < q.2 }, (N : ℝ) :=
+            Finset.sum_le_sum fun q _ =>
+              abs_re_trace_le_dim_of_mem_unitaryGroup
+                ((Matrix.mem_specialUnitaryGroup_iff.mp
+                  (plaquetteHolonomy U (zeroSliceSpatialPlanePlaquette x q)).2).1)
+      _ = (Fintype.card { q : Fin 3 × Fin 3 // q.1 < q.2 } : ℝ) * (N : ℝ) := by simp
+      _ = 3 * (N : ℝ) := by
+            have hcard : Fintype.card { q : Fin 3 × Fin 3 // q.1 < q.2 } = 3 := by decide
+            rw [hcard]; norm_num
+  refine ⟨?_, ?_⟩
+  · let q12 : { q : Fin 3 × Fin 3 // q.1 < q.2 } := ⟨(0, 1), by decide⟩
+    let p₀ : Plaquette4D L := zeroSliceSpatialPlanePlaquette x q12
+    let e₁ : Link4D L := plaquetteBoundaryLinks p₀ 1
+    let Q : GaugeConfig N L → ℝ := linkGibbsUpdate e₁ β P
+    have hQ_cont : Continuous Q := continuous_linkGibbsUpdate e₁ β hP_cont
+    let H : GaugeConfig N L → ℝ := fun U => (P U - Q U) ^ 2
+    have hH_cont : Continuous H := (hP_cont.sub hQ_cont).pow 2
+    have hcross_eq :
+        wilsonExpectation N L β (fun U => Q U * (Q U - μP)) =
+          wilsonExpectation N L β (fun U => P U * (Q U - μP)) :=
+      wilsonExpectation_linkGibbsUpdate_mul e₁ β hP_cont (hQ_cont.sub continuous_const)
+        fun U V => congrArg (· - μP) (linkGibbsUpdate_update_self e₁ β P U V)
+    have htot_var :
+        wilsonExpectation N L β H ≤ sliceConnectedCorrelator N L β P 0 := by
+      rw [hcorr0]
+      have hdecomp :
+          (fun U => (P U - μP) ^ 2) =
+            fun U =>
+              (H U + (Q U - μP) ^ 2) +
+                (2 * (P U * (Q U - μP)) + (-2) * (Q U * (Q U - μP))) := by
+        funext U; dsimp only [H]; ring
+      rw [hdecomp,
+        wilsonExpectation_add β
+          (f := fun U => H U + (Q U - μP) ^ 2)
+          (g := fun U => 2 * (P U * (Q U - μP)) + -2 * (Q U * (Q U - μP)))
+          (hH_cont.add ((hQ_cont.sub continuous_const).pow 2))
+          ((continuous_const.mul (hP_cont.mul (hQ_cont.sub continuous_const))).add
+            (continuous_const.mul (hQ_cont.mul (hQ_cont.sub continuous_const)))),
+        wilsonExpectation_add β
+          (f := H) (g := fun U => (Q U - μP) ^ 2)
+          hH_cont ((hQ_cont.sub continuous_const).pow 2),
+        wilsonExpectation_add β
+          (f := fun U => 2 * (P U * (Q U - μP)))
+          (g := fun U => -2 * (Q U * (Q U - μP)))
+          (continuous_const.mul (hP_cont.mul (hQ_cont.sub continuous_const)))
+          (continuous_const.mul (hQ_cont.mul (hQ_cont.sub continuous_const))),
+        wilsonExpectation_const_mul, wilsonExpectation_const_mul, hcross_eq]
+      have hQsq_nn : 0 ≤ wilsonExpectation N L β (fun U => (Q U - μP) ^ 2) := by
+        have h0 : (0 : ℝ) = wilsonExpectation N L β (fun _ => (0 : ℝ)) := by
+          rw [wilsonExpectation_const]
+        rw [h0]
+        exact wilsonExpectation_mono β continuous_const
+          ((hQ_cont.sub continuous_const).pow 2) fun _ => sq_nonneg _
+      linarith
+    have htower : wilsonExpectation N L β H =
+        wilsonExpectation N L β (linkGibbsUpdate e₁ β H) :=
+      (wilsonExpectation_linkGibbsUpdate e₁ β hH_cont).symm
+    have hnot_mem_other : ∀ q : { q : Fin 3 × Fin 3 // q.1 < q.2 }, q ≠ q12 →
+        e₁ ∉ boundaryFinset (zeroSliceSpatialPlanePlaquette x q) := by
+      rintro ⟨⟨a, b⟩, hab⟩ hne hmem
+      rcases Finset.mem_image.mp hmem with ⟨j, _, hj⟩
+      have he₁_def : e₁ = (shiftSite (Function.update x 0 0) 1, (2 : Fin 4)) := rfl
+      rw [he₁_def] at hj
+      fin_cases a <;> fin_cases b
+      · exact absurd hab (by decide)
+      · exact hne rfl
+      · -- `(a, b) = (0, 2)`: directions `1` and `3`, neither is `2`
+        fin_cases j <;>
+          { have hd := congrArg Prod.snd hj
+            dsimp [plaquetteBoundaryLinks, zeroSliceSpatialPlanePlaquette] at hd
+            exact absurd hd (by decide) }
+      · exact absurd hab (by decide)
+      · exact absurd hab (by decide)
+      · -- `(a, b) = (1, 2)`: directions `2` and `3`; all 4 base sites have coord `1` equal to `x 1`
+        have h1_ne : (shiftSite (Function.update x 0 0) 1) 1 ≠ (Function.update x 0 0) 1 := by
+          intro hc
+          refine shiftSite_ne_self hL (Function.update x 0 0) 1 ?_
+          ext ρ
+          by_cases hρ : ρ = 1
+          · subst hρ; exact hc
+          · simp [shiftSite, Function.update_of_ne hρ]
+        fin_cases j <;>
+          { have hs := congrArg (fun e : Link4D L => e.1 1) hj
+            dsimp [plaquetteBoundaryLinks, zeroSliceSpatialPlanePlaquette] at hs
+            simp only [shiftSite, Function.update_of_ne (by decide : (1 : Fin 4) ≠ 2),
+              Function.update_of_ne (by decide : (1 : Fin 4) ≠ 3)] at hs
+            exact h1_ne hs.symm }
+      · exact absurd hab (by decide)
+      · exact absurd hab (by decide)
+      · exact absurd hab (by decide)
+    have hpt_lb : ∀ U : GaugeConfig N L,
+        (1 / 9 : ℝ) * Real.exp (-12 * β) * haarTraceVariance N ≤ linkGibbsUpdate e₁ β H U := by
+      intro U
+      have hker_bounds : ∀ V : SUN N,
+          Real.exp (-12 * β) ≤ linkLocalKernel e₁ β U V ∧
+            linkLocalKernel e₁ β U V ≤ 1 := by
+        intro V
+        have hsum_bounds :
+            0 ≤ ∑ p ∈ incidentPlaquettes e₁,
+                (1 - ((plaquetteHolonomy (Function.update U e₁ V) p).1.trace.re) / (N : ℝ)) ∧
+              ∑ p ∈ incidentPlaquettes e₁,
+                (1 - ((plaquetteHolonomy (Function.update U e₁ V) p).1.trace.re) / (N : ℝ)) ≤
+                12 := by
+          refine ⟨Finset.sum_nonneg fun p _ => ?_, ?_⟩
+          · have habs := abs_re_trace_le_dim_of_mem_unitaryGroup
+              ((Matrix.mem_specialUnitaryGroup_iff.mp
+                (plaquetteHolonomy (Function.update U e₁ V) p).2).1)
+            have hle : ((plaquetteHolonomy (Function.update U e₁ V) p).1.trace.re) / (N : ℝ) ≤ 1 :=
+              (div_le_one hNr_pos).mpr (abs_le.mp habs).2
+            linarith
+          · calc
+              ∑ p ∈ incidentPlaquettes e₁,
+                  (1 - ((plaquetteHolonomy (Function.update U e₁ V) p).1.trace.re) / (N : ℝ))
+                  ≤ ∑ _p ∈ incidentPlaquettes e₁, (2 : ℝ) := by
+                    refine Finset.sum_le_sum fun p _ => ?_
+                    have habs := abs_re_trace_le_dim_of_mem_unitaryGroup
+                      ((Matrix.mem_specialUnitaryGroup_iff.mp
+                        (plaquetteHolonomy (Function.update U e₁ V) p).2).1)
+                    have hge : (-1 : ℝ) ≤
+                        ((plaquetteHolonomy (Function.update U e₁ V) p).1.trace.re) / (N : ℝ) := by
+                      rw [le_div_iff₀ hNr_pos]
+                      linarith [(abs_le.mp habs).1]
+                    linarith
+              _ = ((incidentPlaquettes e₁).card : ℝ) * 2 := by simp
+              _ ≤ 6 * 2 := by
+                  have h6 : ((incidentPlaquettes e₁).card : ℝ) ≤ 6 := by
+                    exact_mod_cast card_incidentPlaquettes_le_six e₁
+                  linarith
+              _ = 12 := by norm_num
+        unfold linkLocalKernel linkLocalAction
+        refine ⟨Real.exp_le_exp.mpr (by nlinarith [hsum_bounds.2]),
+          Real.exp_le_one_iff.mpr (by nlinarith [hsum_bounds.1])⟩
+      have hden_pos : 0 < linkLocalDenom e₁ β U := linkLocalDenom_pos e₁ β U
+      have hden_le1 : linkLocalDenom e₁ β U ≤ 1 := by
+        unfold linkLocalDenom
+        calc
+          ∫ V : SUN N, linkLocalKernel e₁ β U V ∂(sunHaar N)
+              ≤ ∫ _V : SUN N, (1 : ℝ) ∂(sunHaar N) :=
+                integral_mono
+                  ((continuous_linkLocalKernel_right e₁ β U).integrable_of_hasCompactSupport
+                    (HasCompactSupport.of_compactSpace _))
+                  (integrable_const 1) fun V => (hker_bounds V).2
+          _ = 1 := by simp [Measure.real]
+      have hcU : Continuous (fun V : SUN N => Function.update U e₁ V) := by
+        refine continuous_pi fun e => ?_
+        by_cases h : e = e₁
+        · rw [h]
+          have hfn : (fun V : SUN N => Function.update U e₁ V e₁) = id :=
+            funext fun V => Function.update_self e₁ V U
+          rw [hfn]; exact continuous_id
+        · have hfn : (fun V : SUN N => Function.update U e₁ V e) = fun _ => U e :=
+            funext fun V => Function.update_of_ne h V U
+          rw [hfn]; exact continuous_const
+      have hHU_eq : ∀ V : SUN N,
+          H (Function.update U e₁ V) = (P (Function.update U e₁ V) - Q U) ^ 2 := by
+        intro V; dsimp only [H, Q]; rw [linkGibbsUpdate_update_self]
+      have hinj := plaquetteBoundaryLinks_injective hL p₀
+      have hne0 : plaquetteBoundaryLinks p₀ 0 ≠ e₁ := fun h =>
+        absurd (hinj h) (show (0 : Fin 4) ≠ 1 by decide)
+      have hne2 : plaquetteBoundaryLinks p₀ 2 ≠ e₁ := fun h =>
+        absurd (hinj h) (show (2 : Fin 4) ≠ 1 by decide)
+      have hne3 : plaquetteBoundaryLinks p₀ 3 ≠ e₁ := fun h =>
+        absurd (hinj h) (show (3 : Fin 4) ≠ 1 by decide)
+      let W : SUN N :=
+        (U (plaquetteBoundaryLinks p₀ 2))⁻¹ *
+          (U (plaquetteBoundaryLinks p₀ 3))⁻¹ *
+          U (plaquetteBoundaryLinks p₀ 0)
+      let c_rest : ℝ :=
+        (∑ q ∈ (Finset.univ : Finset { q : Fin 3 × Fin 3 // q.1 < q.2 }).erase q12,
+          (plaquetteHolonomy U (zeroSliceSpatialPlanePlaquette x q)).1.trace.re) / (3 * (N : ℝ))
+      have hPU_eq : ∀ V : SUN N,
+          P (Function.update U e₁ V) =
+            c_rest + (1 / 3 : ℝ) * ((V * W).1.trace.re / (N : ℝ)) := by
+        intro V
+        dsimp only [P, zeroSliceCubicScalarPlaquette, c_rest]
+        rw [← Finset.add_sum_erase Finset.univ _ (Finset.mem_univ q12)]
+        have hother_eq :
+            (∑ q ∈ (Finset.univ : Finset { q : Fin 3 × Fin 3 // q.1 < q.2 }).erase q12,
+              (plaquetteHolonomy (Function.update U e₁ V)
+                (zeroSliceSpatialPlanePlaquette x q)).1.trace.re) =
+            ∑ q ∈ (Finset.univ : Finset { q : Fin 3 × Fin 3 // q.1 < q.2 }).erase q12,
+              (plaquetteHolonomy U (zeroSliceSpatialPlanePlaquette x q)).1.trace.re := by
+          refine Finset.sum_congr rfl fun q hq => ?_
+          rw [plaquetteHolonomy_update_of_not_mem_boundaryFinset
+            (hnot_mem_other q (Finset.ne_of_mem_erase hq))]
+        rw [hother_eq]
+        have hhol12 :
+            (plaquetteHolonomy (Function.update U e₁ V) p₀).1.trace = (V * W).1.trace := by
+          have hmul : plaquetteHolonomy (Function.update U e₁ V) p₀ =
+              U (plaquetteBoundaryLinks p₀ 0) * V *
+                (U (plaquetteBoundaryLinks p₀ 2))⁻¹ *
+                (U (plaquetteBoundaryLinks p₀ 3))⁻¹ := by
+            change Function.update U e₁ V (plaquetteBoundaryLinks p₀ 0) *
+                Function.update U e₁ V e₁ *
+                (Function.update U e₁ V (plaquetteBoundaryLinks p₀ 2))⁻¹ *
+                (Function.update U e₁ V (plaquetteBoundaryLinks p₀ 3))⁻¹ = _
+            rw [Function.update_of_ne hne0, Function.update_self,
+              Function.update_of_ne hne2, Function.update_of_ne hne3]
+          rw [hmul]
+          change ((U (plaquetteBoundaryLinks p₀ 0)).1 * V.1 *
+              ((U (plaquetteBoundaryLinks p₀ 2))⁻¹).1 *
+              ((U (plaquetteBoundaryLinks p₀ 3))⁻¹).1).trace =
+            (V.1 * (((U (plaquetteBoundaryLinks p₀ 2))⁻¹).1 *
+              ((U (plaquetteBoundaryLinks p₀ 3))⁻¹).1 *
+              (U (plaquetteBoundaryLinks p₀ 0)).1)).trace
+          have hassoc :
+              (U (plaquetteBoundaryLinks p₀ 0)).1 * V.1 *
+                ((U (plaquetteBoundaryLinks p₀ 2))⁻¹).1 *
+                ((U (plaquetteBoundaryLinks p₀ 3))⁻¹).1 =
+              (U (plaquetteBoundaryLinks p₀ 0)).1 *
+                (V.1 * (((U (plaquetteBoundaryLinks p₀ 2))⁻¹).1 *
+                  ((U (plaquetteBoundaryLinks p₀ 3))⁻¹).1)) := by
+            simp only [Matrix.mul_assoc]
+          rw [hassoc, Matrix.trace_mul_comm]
+          simp only [Matrix.mul_assoc]
+        change ((plaquetteHolonomy (Function.update U e₁ V) p₀).1.trace.re + _) / (3 * (N : ℝ)) = _
+        rw [hhol12]
+        ring
+      have hnum_ge :
+          (1 / 9 : ℝ) * Real.exp (-12 * β) * haarTraceVariance N ≤
+            ∫ V : SUN N, H (Function.update U e₁ V) * linkLocalKernel e₁ β U V ∂(sunHaar N) := by
+        calc
+          (1 / 9 : ℝ) * Real.exp (-12 * β) * haarTraceVariance N
+              = (Real.exp (-12 * β) * (1 / 9 : ℝ)) * haarTraceVariance N := by ring
+          _ ≤ (Real.exp (-12 * β) * (1 / 9 : ℝ)) *
+                ∫ V : SUN N,
+                  ((V * W).1.trace.re / (N : ℝ) - 3 * (Q U - c_rest)) ^ 2 ∂(sunHaar N) :=
+              mul_le_mul_of_nonneg_left
+                (haarTraceVariance_le_mul_right_sq W (3 * (Q U - c_rest)))
+                (by positivity)
+          _ = ∫ V : SUN N,
+                Real.exp (-12 * β) * (P (Function.update U e₁ V) - Q U) ^ 2 ∂(sunHaar N) := by
+                rw [← integral_const_mul]
+                refine integral_congr_ae (Filter.Eventually.of_forall fun V => ?_)
+                dsimp only
+                rw [hPU_eq V]
+                ring
+          _ ≤ ∫ V : SUN N, H (Function.update U e₁ V) * linkLocalKernel e₁ β U V ∂(sunHaar N) := by
+                refine integral_mono
+                  ((continuous_const.mul (((hP_cont.comp hcU).sub continuous_const).pow 2)).integrable_of_hasCompactSupport
+                    (HasCompactSupport.of_compactSpace _))
+                  (((hH_cont.comp hcU).mul (continuous_linkLocalKernel_right e₁ β U)).integrable_of_hasCompactSupport
+                    (HasCompactSupport.of_compactSpace _)) fun V => ?_
+                rw [hHU_eq V, mul_comm (Real.exp (-12 * β))]
+                exact mul_le_mul_of_nonneg_left (hker_bounds V).1 (sq_nonneg _)
+      unfold linkGibbsUpdate
+      have hnum_nn : 0 ≤ (1 / 9 : ℝ) * Real.exp (-12 * β) * haarTraceVariance N :=
+        mul_nonneg (by positivity) (le_of_lt (haarTraceVariance_pos hN))
+      calc
+        (1 / 9 : ℝ) * Real.exp (-12 * β) * haarTraceVariance N
+            = ((1 / 9 : ℝ) * Real.exp (-12 * β) * haarTraceVariance N) / 1 := (div_one _).symm
+        _ ≤ ((1 / 9 : ℝ) * Real.exp (-12 * β) * haarTraceVariance N) / linkLocalDenom e₁ β U :=
+            div_le_div_of_nonneg_left hnum_nn hden_pos hden_le1
+        _ ≤ (∫ V : SUN N, H (Function.update U e₁ V) * linkLocalKernel e₁ β U V ∂(sunHaar N)) /
+              linkLocalDenom e₁ β U :=
+            div_le_div_of_nonneg_right hnum_ge (le_of_lt hden_pos)
+    calc
+      (1 / 9 : ℝ) * Real.exp (-12 * β) * haarTraceVariance N
+          = wilsonExpectation N L β
+              (fun _ => (1 / 9 : ℝ) * Real.exp (-12 * β) * haarTraceVariance N) :=
+            (wilsonExpectation_const β _).symm
+      _ ≤ wilsonExpectation N L β (linkGibbsUpdate e₁ β H) :=
+          wilsonExpectation_mono β continuous_const
+            (continuous_linkGibbsUpdate e₁ β hH_cont) hpt_lb
+      _ = wilsonExpectation N L β H := htower.symm
+      _ ≤ sliceConnectedCorrelator N L β P 0 := htot_var
+  · rw [hcorr0]
+    have hvar_split :
+        (fun U => (P U - μP) ^ 2) =
+          fun U => ((P U) ^ 2 + (-2 * μP) * P U) + μP ^ 2 := by
+      funext U; ring
+    rw [hvar_split,
+      wilsonExpectation_add β
+        (f := fun U => (P U) ^ 2 + (-2 * μP) * P U)
+        (g := fun _ => μP ^ 2)
+        ((hP_cont.pow 2).add (continuous_const.mul hP_cont))
+        continuous_const,
+      wilsonExpectation_add β
+        (f := fun U => (P U) ^ 2)
+        (g := fun U => (-2 * μP) * P U)
+        (hP_cont.pow 2) (continuous_const.mul hP_cont),
+      wilsonExpectation_const_mul, wilsonExpectation_const]
+    have hPsq_le1 : wilsonExpectation N L β (fun U => (P U) ^ 2) ≤ 1 := by
+      calc
+        wilsonExpectation N L β (fun U => (P U) ^ 2)
+            ≤ wilsonExpectation N L β (fun _ => (1 : ℝ)) :=
+              wilsonExpectation_mono β (hP_cont.pow 2) continuous_const fun U => by
+                have habs := habs_P_le1 U
+                have hsq : |P U| ^ 2 ≤ 1 ^ 2 :=
+                  pow_le_pow_left₀ (abs_nonneg _) habs 2
+                simpa only [sq_abs, one_pow] using hsq
+        _ = 1 := wilsonExpectation_const β 1
+    have hμP_sq_nn : 0 ≤ μP ^ 2 := sq_nonneg μP
+    nlinarith
+
 /-- Uniform linkwise oscillation bound `∑ e ∈ sliceSpatialLinks L 0, linkOsc e (zeroSliceSpatialPlaquette x) ≤ 8`
 across all `N ≥ 1`, all 4D periodic tori `L`, and all sites `x : Site4D L`. -/
 theorem sum_linkOsc_zeroSliceSpatialPlaquette_le_eight
