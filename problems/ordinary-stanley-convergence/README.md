@@ -17,9 +17,13 @@ For normal ideals the lattice points of the Newton dilates give all exponents of
 * Argument. The occurrence of a fixed finite pattern of membership tests at translates of a common exponent stabilizes. Positive tests give a finite union of modules over the Rees semigroup. Negative tests persist on passing to divisors. See the accompanying log.
 * Argument. Parity in the support of an anchor slice alone is insufficient. In the first split of the four edges of a complete bipartite graph, a shift by one exposes the bad radical on odd as well as even powers.
 
+## Quotient breakthrough
+
+A nine-variable ideal has two extra coordinate planes of standard monomials at selected even boundary slices and at most one at odd slices. The background has three free variables whose punctured orthant has Stanley depth two. Two planes compete for the origin, forcing a space of dimension at most one. A mixed generator ensures interior points have no parity defect. The log gives the power formula and an independent computation for thirteen powers.
+
 ## Next
 
-Look for obstructions combining positive tests at infinity on different coordinate sets. For a positive proof try gluing decompositions on the distinct semigroup faces, taking care that genuine Stanley spaces extend to infinity.
+Formalize the quotient counterexample. Then seek a way to transfer the obstruction to the ideal sequence, which is the version explicitly numbered in the survey.
 
 ## Branch / PR
 
