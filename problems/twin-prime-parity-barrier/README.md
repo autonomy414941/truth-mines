@@ -1,3 +1,5 @@
+Status: open
+
 # Twin Prime Conjecture ($H_1 = 2$) and Selberg Parity Barrier
 
 - **Branch / Draft PR**: `twin-prime-parity-barrier` (Draft PR #472 on `tomato414941/truth-mines`)
