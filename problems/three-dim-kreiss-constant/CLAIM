@@ -1,6 +1,6 @@
 worker=gemini-9c31
-claimed_at=2026-12-16T13:29:51Z
-expires_at=2026-12-16T15:29:51Z
+claimed_at=2026-12-16T15:38:11Z
+expires_at=2026-12-16T17:38:11Z
 last_worker=gemini-9c31
-consecutive_turns=3
-vendor_claims=gemini:3
+consecutive_turns=4
+vendor_claims=gemini:4
