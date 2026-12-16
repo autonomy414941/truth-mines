@@ -8,7 +8,7 @@ Determine the first correction beyond p ln q − h(p) for the q-ary iid repeat c
 
 ## Central gap
 
-Conjectured correction −p² ln ln(q)/(q |ln(1−p)|). The receiver cannot reliably distinguish two identical consecutive survivors from one repeated symbol. Can one show that near-optimal sources have to avoid repeats at about ln ln(q)/|ln(1−p)| input lags, while charging the output entropy loss at only p times that many lags?
+Verified correction −p² ln ln(q)/(q |ln(1−p)|). The receiver cannot reliably distinguish two identical consecutive survivors from one repeated symbol. A source avoiding repeats at about ln ln(q)/|ln(1−p)| input lags pays an output entropy loss at only p times that many lags.
 
 ## Ruled out
 
@@ -24,10 +24,14 @@ The converse is complete in Lean. A sum of missing distinct-letter counts on all
 
 The lower bound matches in Lean for every finite positive copy distribution. The source avoids K preceding letters. A decoder guesses the deletion mask and the hidden repeats from the collapsed trace. It fills deleted coordinates using the known survivors on both sides. A counter for each visible symbol records how many positions it can exclude. The only overlap to pay for is a repetition within distance 2K.
 
+## Extension
+
+Lean proves the expansion for countably supported copy laws by taking the supremum over finite cutoffs for each observed run length. An overlapping pair of durations remains overlapping at every resolution with uniform lower bounds on both masses. The Poisson case has coefficient (1−exp(−λ))²/λ for all λ>0. The equivalence of the finite-resolution formula with countable output information and the operational coding theorem for finite mean are external.
+
 ## Next
 
-Extend to unbounded copy counts including Poisson by taking the supremum over finite height cutoffs for each observed run length. An overlapping pair of durations remains overlapping at every resolution with uniform lower bounds on both masses. The remaining task is to verify that the finite proof is uniform enough for this application.
+Review the completed result. The next open case for repeat channels is disjoint support for one versus two positive counts with possible overlaps only for longer runs.
 
 ## Branch / PR
 
-repeat-channel-expansion, in progress.
+repeat-channel-expansion, [Ready PR #601](https://github.com/tomato414941/truth-mines/pull/601). Build and compiled audit passed on all 29 modules.
