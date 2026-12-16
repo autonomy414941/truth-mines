@@ -152,4 +152,5 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Finite-h paper result: strict uniform optimality persists near orders 1 and 2 for fixed (n,h). Near 2, an explicit width is lambda/[6(h^2+h(h-1)2^n)], where r=1/(2n) and lambda=2h*2^(2-2h)*[(r-sin r)/pi]^n. Fourier Hessian is bounded below by lambda via the low-frequency Gram matrix; Young's inequality bounds loss in the Hessian when lowering the order. This does not cover the middle.
+
+Finite-h paper results: explicit (small) strict-optimality intervals near orders 1 and 2. Near 1: invert convolution on positive PGF grid {1,2}^n, use Pinsker and an explicit strong concavity bound for binomial Shannon entropy, then bound the Tsallis perturbation in C^2 near uniform and C^0 away. Near 2: lower-bound Fourier Hessian by a low-frequency Gram matrix and use Young's inequality. Middle orders remain open.
