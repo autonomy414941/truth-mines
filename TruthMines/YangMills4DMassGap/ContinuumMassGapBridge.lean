@@ -3241,18 +3241,18 @@ theorem tendsto_uvContactHorizon_zero_of_correlator_zero_ge
       _ = C_slope * (((mseq k : ℝ) ^ 2 * βseq k) / (Mseq k : ℝ)) :=
             mul_div_assoc _ _ _
 
-/-- **Subsequential Positive-Time Continuum Mass-Gap Construction from Macroscopic Physical-Volume
-(`D_phys ≤ L'_i a(β_k)`) Fixed-Physical-Thickness (`ℓ_k = ⌈d_blk / a_k⌉`) Centered Slab Covariance
-Contraction and Uniform Positive-Time Doubling**:
-Refines `exists_subseq_positiveTimeOrigin_massGap_of_uniformPhysicalSlab_and_doubling` by requiring
-uniform slab covariance contraction `q₀ ∈ (0, 1)` **only** across 4D periodic tori `L'` of
-macroscopic physical spatial width `D_phys ≤ (L' i.succ : ℝ) * a(N, Λ_L, β_k)` (`D_phys > 0`),
-avoiding femtoscopic small-physical-torus (`a_k L_min → 0`) deconfinement regimes while still
-covering every infinite-physical-4-volume scaling sequence `(L_k μ : ℝ) * a_k → +∞`. Note that
+/-- **Subsequential Positive-Time Continuum Mass-Gap Construction from 4D Macroscopic Physical-Spacetime
+(`D_time ≤ M' a(β_k)`, `D_phys ≤ L'_i a(β_k)`) Fixed-Physical-Thickness (`ℓ_k = ⌈d_blk / a_k⌉`)
+Centered Slab Covariance Contraction and Uniform Positive-Time Doubling**:
+Requires uniform slab covariance contraction `q₀ ∈ (0, 1)` **only** across 4D periodic tori `L'`
+with **both** macroscopic physical temporal half-period `D_time ≤ (M' : ℝ) * a(N, Λ_L, β_k)`
+(`D_time > 0`, excluding short thermal tori `M' ≈ ℓ_k` of physical temporal circumference `≈ 2 d_blk`)
+and macroscopic physical spatial width `D_phys ≤ (L' i.succ : ℝ) * a(N, Λ_L, β_k)` (`D_phys > 0`),
+while covering every infinite-physical-4-volume scaling sequence `(L_k μ : ℝ) * a_k → +∞`. Note that
 `m_gap` here is the fixed-step (`δ > 0`) continuum effective-mass limit in the single
 `zeroSliceCubicScalarPlaquette` channel, distinct from the full all-sector Hamiltonian spectral gap
 on `Ω^⊥` over `ℝ⁴`. -/
-theorem exists_subseq_positiveTimeOrigin_massGap_of_macroscopicPhysicalSlab_and_doubling
+theorem exists_subseq_positiveTimeOrigin_massGap_of_macroscopic4DSpacetimeSlab_and_doubling
     {N : ℕ} (hN : 2 ≤ N) {Λ_L δ d_blk q₀ c₀ : ℝ}
     (hΛ : 0 < Λ_L) (hδ : 0 < δ) (hd : 0 < d_blk)
     (hq_pos : 0 < q₀) (hq_lt1 : q₀ < 1)
@@ -3275,9 +3275,10 @@ theorem exists_subseq_positiveTimeOrigin_massGap_of_macroscopicPhysicalSlab_and_
               (zeroSliceCubicScalarPlaquette (xseq k)) (mseq k))) /
           (Mseq k : ℝ))
       atTop (nhds 0))
-    (hmacro_slab : ∃ D_phys : ℝ, 0 < D_phys ∧ ∀ᶠ k in atTop,
+    (hmacro_4d_slab : ∃ D_phys D_time : ℝ, 0 < D_phys ∧ 0 < D_time ∧ ∀ᶠ k in atTop,
       ∀ (L' : Fin 4 → ℕ) [∀ μ, NeZero (L' μ)] (M' : ℕ),
         L' 0 = 2 * M' →
+        D_time ≤ (M' : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) →
         (∀ i : Fin 3, D_phys ≤ (L' i.succ : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) →
         HasCenteredGaugeInvariantSlabCovarianceDecay N L' M'
           (Nat.ceil (d_blk / twoLoopLatticeSpacing N Λ_L (βseq k))) (βseq k) q₀)
@@ -3319,8 +3320,15 @@ theorem exists_subseq_positiveTimeOrigin_massGap_of_macroscopicPhysicalSlab_and_
   rcases exists_subseq_positiveTimeOrigin_cubicPlaquette_stieltjes
       hN hΛ hδ Lseq Mseq heven βseq hβ_top hphys_vol xseq mseq hmesh with
     ⟨φ, H, hφ_mono, hlim_sub, hH0_eq, _, hst, hOS, hanti⟩
-  -- Apply `hmacro_slab` along the target sequence `Lseq k` (`a_k L_k(i+1) ≥ D_phys` eventually)
-  rcases hmacro_slab with ⟨D_phys, _, hmacro_ev⟩
+  -- Apply `hmacro_4d_slab` along the target sequence `Lseq k` (`M_k a_k ≥ D_time`, `L_k(i+1) a_k ≥ D_phys`)
+  rcases hmacro_4d_slab with ⟨D_phys, D_time, _, _, hmacro_ev⟩
+  have hDt_ev : ∀ᶠ k in atTop,
+      D_time ≤ (Mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) := by
+    filter_upwards [(hphys_vol 0).eventually_ge_atTop (2 * D_time)] with k hk0
+    have hL0 : (Lseq k 0 : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) =
+        2 * ((Mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) := by
+      rw [heven k]; push_cast; ring
+    linarith
   have hD_ev : ∀ᶠ k in atTop,
       ∀ i : Fin 3, D_phys ≤ (Lseq k i.succ : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) := by
     have h1 := (hphys_vol 1).eventually_ge_atTop D_phys
@@ -3333,8 +3341,8 @@ theorem exists_subseq_positiveTimeOrigin_massGap_of_macroscopicPhysicalSlab_and_
     · exact hk3
   have hblk_ev : ∀ᶠ k in atTop,
       HasBlockTransferContraction N (Lseq k) (Mseq k) (ℓseq k) (βseq k) q₀ := by
-    filter_upwards [hmacro_ev, hD_ev, hℓ2_ev] with k hk_macro hk_D hk_ℓ2
-    have hcent := hk_macro (Lseq k) (Mseq k) (heven k) hk_D
+    filter_upwards [hmacro_ev, hDt_ev, hD_ev, hℓ2_ev] with k hk_macro hk_Dt hk_D hk_ℓ2
+    have hcent := hk_macro (Lseq k) (Mseq k) (heven k) hk_Dt hk_D
     exact (hasBlockTransferContraction_iff_centeredGaugeInvariantSlabCovariance
       (heven k) hk_ℓ2 (βseq k) q₀).mpr hcent
   have hhor_blk : ∀ B : ℕ, ∀ᶠ k in atTop, B * (mseq k + ℓseq k) ≤ Mseq k := by
@@ -3631,6 +3639,74 @@ theorem exists_subseq_positiveTimeOrigin_massGap_of_macroscopicPhysicalSlab_and_
     exact ⟨hc_pow_pos, le_trans hc_le_eff hlow_eff, hupper_H n⟩
   exact ⟨φ, H, hφ_mono, hlim_sub, hH0_eq, hc0_le_H1, hst, hOS, hanti, hbounds_all,
     ⟨m_gap, hm_phys_pos, hm_gap_lb, le_trans hm_gap_ub0 hmeff0_le, hm_gap_lim⟩⟩
+
+/-- **Spatial-Only Macroscopic Physical-Volume Specialization (`D_phys ≤ L'_i a(β_k)` for all `M'`)**:
+Follows immediately from `exists_subseq_positiveTimeOrigin_massGap_of_macroscopic4DSpacetimeSlab_and_doubling`
+by taking `D_time = 1`. -/
+theorem exists_subseq_positiveTimeOrigin_massGap_of_macroscopicPhysicalSlab_and_doubling
+    {N : ℕ} (hN : 2 ≤ N) {Λ_L δ d_blk q₀ c₀ : ℝ}
+    (hΛ : 0 < Λ_L) (hδ : 0 < δ) (hd : 0 < d_blk)
+    (hq_pos : 0 < q₀) (hq_lt1 : q₀ < 1)
+    (hc_pos : 0 < c₀)
+    (Lseq : ℕ → Fin 4 → ℕ) [∀ k μ, NeZero (Lseq k μ)]
+    (Mseq : ℕ → ℕ) (heven : ∀ k, Lseq k 0 = 2 * Mseq k)
+    (βseq : ℕ → ℝ) (hβ_top : Tendsto βseq atTop atTop)
+    (hphys_vol : ∀ μ : Fin 4,
+      Tendsto (fun k => (Lseq k μ : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) atTop atTop)
+    (xseq : ∀ k, Site4D (Lseq k))
+    (mseq : ℕ → ℕ)
+    (hmesh : Tendsto (fun k => (mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k))
+      atTop (nhds δ))
+    (huv_log : Tendsto
+      (fun k =>
+        ((mseq k : ℝ) * Real.log
+          (sliceConnectedCorrelator N (Lseq k) (βseq k)
+              (zeroSliceCubicScalarPlaquette (xseq k)) 0 /
+            sliceConnectedCorrelator N (Lseq k) (βseq k)
+              (zeroSliceCubicScalarPlaquette (xseq k)) (mseq k))) /
+          (Mseq k : ℝ))
+      atTop (nhds 0))
+    (hmacro_slab : ∃ D_phys : ℝ, 0 < D_phys ∧ ∀ᶠ k in atTop,
+      ∀ (L' : Fin 4 → ℕ) [∀ μ, NeZero (L' μ)] (M' : ℕ),
+        L' 0 = 2 * M' →
+        (∀ i : Fin 3, D_phys ≤ (L' i.succ : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) →
+        HasCenteredGaugeInvariantSlabCovarianceDecay N L' M'
+          (Nat.ceil (d_blk / twoLoopLatticeSpacing N Λ_L (βseq k))) (βseq k) q₀)
+    (hdoubling : ∀ᶠ k in atTop,
+      c₀ * sliceConnectedCorrelator N (Lseq k) (βseq k)
+          (zeroSliceCubicScalarPlaquette (xseq k)) (mseq k) ≤
+        sliceConnectedCorrelator N (Lseq k) (βseq k)
+          (zeroSliceCubicScalarPlaquette (xseq k)) (2 * mseq k)) :
+    ∃ (φ : ℕ → ℕ) (H : ℕ → ℝ),
+      StrictMono φ ∧
+      (∀ n : ℕ,
+        Tendsto
+          (fun j =>
+            sliceConnectedCorrelator N (Lseq (φ j)) (βseq (φ j))
+              (zeroSliceCubicScalarPlaquette (xseq (φ j))) ((n + 1) * mseq (φ j)) /
+            sliceConnectedCorrelator N (Lseq (φ j)) (βseq (φ j))
+              (zeroSliceCubicScalarPlaquette (xseq (φ j))) (mseq (φ j)))
+          atTop (nhds (H n))) ∧
+      H 0 = 1 ∧
+      c₀ ≤ H 1 ∧
+      IsStieltjesHankelPositiveCorrelator H ∧
+      IsContinuumOSCorrelator H ∧
+      Antitone H ∧
+      (∀ n : ℕ,
+        0 < c₀ ^ n ∧
+          c₀ ^ n ≤ H n ∧
+          H n ≤ Real.exp (-((-Real.log q₀) / d_blk) * ((n : ℝ) * δ))) ∧
+      (∃ m_gap : ℝ,
+        0 < (-Real.log q₀) / d_blk ∧
+          (-Real.log q₀) / d_blk ≤ m_gap ∧
+          m_gap ≤ (-Real.log c₀) / δ ∧
+          Tendsto (continuumEffectiveMass δ H) atTop (nhds m_gap)) := by
+  rcases hmacro_slab with ⟨D_phys, hD_pos, hmacro_ev⟩
+  exact exists_subseq_positiveTimeOrigin_massGap_of_macroscopic4DSpacetimeSlab_and_doubling
+    hN hΛ hδ hd hq_pos hq_lt1 hc_pos Lseq Mseq heven βseq hβ_top hphys_vol xseq mseq hmesh huv_log
+    ⟨D_phys, 1, hD_pos, zero_lt_one,
+      hmacro_ev.mono fun _ hk L' _ M' hev _ hD => hk L' M' hev hD⟩
+    hdoubling
 
 /-- **Macroscopic Physical-Volume (`D_phys ≤ L'_i a(β_k)`) Fixed-Physical-Thickness Continuum
 Mass-Gap Construction from Interior-Slab Conditional-Variance Poincaré Floor and Doubling**: -/

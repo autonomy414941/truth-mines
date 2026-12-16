@@ -10,6 +10,7 @@ public import TruthMines.YangMills4DMassGap.ContinuumMassGapBridge
 public import TruthMines.YangMills4DMassGap.SingleLinkDobrushin
 public import TruthMines.YangMills4DMassGap.VolumeUniformClusterGap
 public import TruthMines.YangMills4DMassGap.UniqueInfiniteVolumeLimit
+public import TruthMines.YangMills4DMassGap.MultiTimeOSHilbert
 
 /-!
 # 4D `SU(N)` Lattice Yang–Mills Theory: Non-Perturbative Bounds, All-Order OS Hankel Reflection Positivity, Block-Transfer Contraction, Strong-Coupling `ℤ⁴` Dobrushin Limit, and Continuum Bridge
@@ -99,10 +100,12 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
      `IsContinuumOSCorrelator.le_mul_pow_of_forall_lt`), **unconditional subsequential positive-time
      continuum correlator existence** (`exists_subseq_positiveTimeOrigin_cubicPlaquette_stieltjes`
      via Tychonoff compactness of `[0, 1]^ℕ` with zero limit or contraction hypotheses; fixed-`δ`
-     single-observable limit), **macroscopic-physical-volume (`D_phys ≤ L'_i a(β_k)`) and
+     single-observable limit), **4D-macroscopic-physical-spacetime (`D_time ≤ M' a(β_k)`,
+     `D_phys ≤ L'_i a(β_k)`), macroscopic-physical-volume (`D_phys ≤ L'_i a(β_k)`), and
      spatial-volume-uniform fixed-physical-thickness (`ℓ = ⌈d_blk / a⌉`,
      `tendsto_ceil_div_twoLoopLatticeSpacing_mul`) subsequential single-channel continuum mass-gap
      constructions** (`tendsto_uvContactHorizon_zero_of_correlator_zero_ge`,
+     `exists_subseq_positiveTimeOrigin_massGap_of_macroscopic4DSpacetimeSlab_and_doubling`,
      `exists_subseq_positiveTimeOrigin_massGap_of_macroscopicPhysicalSlab_and_doubling`,
      `exists_subseq_positiveTimeOrigin_massGap_of_macroscopicPhysicalSlabConditionalVarianceFloor_and_doubling`,
      `exists_subseq_positiveTimeOrigin_massGap_of_uniformPhysicalSlab_and_doubling`,
@@ -125,7 +128,8 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
      `L`- and `N`-independent 4D hypercubic shared-plaquette degree `sum_sharedIncidentPlaquettes_le_eighteen`,
      and temporally weighted row contraction `weighted_dobrushin_row_sum_le` (`≤ 72 β e^γ`).
    - Finite-torus `C⁰` oscillation-weighted exponential clustering
-     `abs_sliceConnectedCorrelator_le_volumeUniformDecay` (`72 β e^γ < 1`), cubic scalar-plaquette
+     `abs_sliceConnectedCorrelator_le_volumeUniformDecay` and disjoint-support covariance decay
+     `abs_wilsonCovariance_le_volumeUniformDecay` (`72 β e^γ < 1`), cubic scalar-plaquette
      exponential decay `zeroSliceCubicScalarPlaquette_volumeUniform_expDecay`, volume-uniform
      zero-time variance lower bounds `zeroSliceSpatialPlaquette_correlator_zero_ge_volumeUniform`
      and `zeroSliceCubicScalarPlaquette_correlator_zero_ge_volumeUniform`, **all-coupling (`β > 0`)
@@ -133,9 +137,13 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
      (`zeroSliceSpatialPlaquette_correlator_ratio_ge_volumeUniform`,
      `zeroSliceCubicScalarPlaquette_correlator_ratio_ge_volumeUniform`), **unconditional discharge
      of the continuum UV contact-term horizon (`huv_log`)** under `(m_k² β_k) / M_k → 0`
-     (`tendsto_cubicPlaquette_uvContactHorizon_zero`), and **`huv_log`-free two-hypothesis
-     macroscopic-physical-volume continuum mass-gap bridges**
-     (`exists_subseq_positiveTimeOrigin_massGap_of_macroscopicPhysicalSlab_and_doubling_uvDischarged`,
+     (`tendsto_cubicPlaquette_uvContactHorizon_zero`), **positive-time single-step OS log-convexity
+     telescoping** (`sliceConnectedCorrelator_ge_pow_posTime_unit_ratio`), and **`huv_log`-free
+     4D-macroscopic-spacetime (`D_time ≤ M' a_k`, `D_phys ≤ L'_i a_k`) continuum mass-gap
+     sandwiches from positive-time unit-step effective-mass ceilings**
+     (`exists_subseq_positiveTimeOrigin_massGap_of_macroscopic4DSpacetimeSlab_and_posTimeStepCeiling_uvDischarged`,
+     `exists_subseq_positiveTimeOrigin_massGap_of_macroscopic4DSpacetimeSlabConditionalVarianceFloor_and_posTimeStepCeiling_uvDischarged`,
+     `exists_subseq_positiveTimeOrigin_massGap_of_macroscopicPhysicalSlab_and_doubling_uvDischarged`,
      `exists_subseq_positiveTimeOrigin_massGap_of_macroscopicPhysicalSlabConditionalVarianceFloor_and_doubling_uvDischarged`).
    - Box-to-torus interior heat-bath intertwining `linkGibbsUpdate_restrictToBox`, finite-volume
      Dobrushin comparison `abs_wilsonExpectation_restrictToBox_sub_le`, universal `C⁰` local
@@ -148,7 +156,38 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
      `unique_infiniteVolume_zeroSliceCubicPlaquette_sharp_massGap`:
      `0 ≤ G_Φ(τ) ≤ G_Φ(0) * (72 * β) ^ τ` across all `C⁰` local zero-slice observables on `ℤ⁴`),
      and **strict all-time infinite-volume `ℤ⁴` positive-time non-vanishing, explicit two-sided
-     exponential bounds, and `ℤ⁴` effective-mass convergence**
+     exponential bounds, and single-channel `ℤ⁴` effective-mass convergence**
      (`unique_infiniteVolume_zeroSlicePlaquette_twoSided_and_effectiveMass`,
      `unique_infiniteVolume_zeroSliceCubicPlaquette_twoSided_and_effectiveMass`).
+
+6. **All-Sector Multi-Time Osterwalder–Schrader Hilbert-Space (`ℋ_OS` / `Ω^⊥`) Semigroup Contraction**
+   (`MultiTimeOSHilbert`):
+   - Automatic `IsContinuumOSCorrelator` and `Antitone` upgrade from bounded Stieltjes double-Hankel
+     positivity (`IsStieltjesHankelPositiveCorrelator.isContinuumOSCorrelator_of_bddAbove`,
+     requiring no periodic-torus mirror symmetry `F ∘ siteReflectConfig = F`).
+   - Multi-time positive-window gauge-invariant observables `IsMultiTimePosWindowObservable r F`
+     (supporting both temporal and spatial links in `IsClosedPosHalfLink r`), vacuum-subtracted OS
+     sesquilinear inner product `osCrossCorrelator` and diagonal matrix element `osCorrelator`,
+     unshifted and shifted OS Hankel positive-semidefiniteness, unit-step log-convexity, parity-free
+     all-sector OS Cauchy–Schwarz (`osCrossCorrelator_sq_le_mul`), UV-regularized time-shifted states
+     `IsMultiTimePosWindowObservable.timeShift` (`osCrossCorrelator_timeShift`), and non-zero-slice
+     witnesses `temporalPlaquette01` (temporal-spatial electric plaquette `F_{01}`,
+     `not_isZeroSliceSpatialObservable_temporalPlaquette01`) and `twoSlicePlaquetteDiff` (odd-parity
+     two-slice difference `P_{12}(1) - P_{12}(0)` with `twoSlicePlaquetteDiff_linkReflectConfig` and
+     `osCorrelator_twoSlicePlaquetteDiff_zero_eq`).
+   - Finite-torus, zero-temperature, and continuum all-sector `Ω^⊥` OS Hilbert-norm semigroup
+     contraction (`abs_osCrossCorrelator_le_of_blockTransferContraction`,
+     `zeroTemp_allSector_osHilbert_contraction_of_centeredSlabCovariance`,
+     `continuum_allSector_osHilbert_contraction_of_physicalSlabRate`: unit-prefactor decay at rate
+     `(-ln q₀) / d_blk > 0` across every multi-time channel `(F, G)`, eliminating `Var_β(F) / ‖P_{Ω^⊥} F‖²`
+     and annihilating OS null vectors).
+   - Subsequence-free infinite-volume `ℤ⁴` convergence and self-improved unit-prefactor operator-norm
+     contraction across all `C⁰` local multi-time box observables (`IsLocalMultiTimeBoxObservable`,
+     `tendsto_infiniteVolumeOSCrossCorrelator_of_exhausting`,
+     `infiniteVolumeOSCorrelator_stieltjes_and_sharp_massGap`,
+     `abs_infiniteVolumeOSCrossCorrelator_le_sharp`: `|⟨P_{Ω^⊥} Φ, T_{ℤ⁴}^τ P_{Ω^⊥} Ψ⟩_{ℋ_OS}| ≤
+     (72 * β)^τ ‖P_{Ω^⊥} Φ‖ ‖P_{Ω^⊥} Ψ‖`), together with strict non-degeneracy of the odd-parity
+     multi-time sector `twoSlicePlaquetteDiff` in `ℋ_OS(ℤ⁴)` across the entire Dobrushin regime
+     `0 < β < 1 / 72`, `N ≥ 2` (`infiniteVolumeOSCorrelator_twoSlicePlaquetteDiff_zero_pos`:
+     `0 < (1 - 72 β)² e^{-12β} haarTraceVariance N ≤ ‖P_{Ω^⊥} D_P‖_{ℋ_OS(ℤ⁴)}²`).
 -/

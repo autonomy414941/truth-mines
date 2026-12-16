@@ -229,6 +229,11 @@ witnesses for every continuum/thermodynamic interface predicate.
       C_{P_{\mathrm{cubic}}}(0)^2 \;\le\; e^{36\beta}\!\left(2 + \frac{768 N^6}{\beta^4}\right) C_{P_{\mathrm{cubic}}}(1),$$
     and $C_O(0)\,(C_O(1)/C_O(0))^\tau \le C_O(\tau)$ for all $0 \le \tau \le M$ — with constants
     **completely independent of all four torus dimensions $L_0, L_1, L_2, L_3$**.
+  - **Direct comparison against existing all-coupling reflection-positivity bounds ([Eriksson 2026, `ARR-2026-7QJ1HPN56J8JN92P`](https://airr.science/papers/ARR-2026-7QJ1HPN56J8JN92P/versions/v1/) Theorem 2.1) and strong-coupling covariance bounds ([Shen–Zhu–Zhu 2023, `arXiv:2204.12737`](https://arxiv.org/pdf/2204.12737#page=7) Corollary 1.6):**
+    1. *Local unaveraged vs. spatially averaged observables*: `ARR-2026-7QJ1HPN56J8JN92P` Theorem 2.1 bounds the zero-momentum spatially averaged slice operator $O_t$ at fixed spatial size $N_s$, whereas `zeroSliceSpatialPlaquette_correlator_zero_sq_le_one` and `zeroSliceCubicScalarPlaquette_correlator_zero_sq_le_one` bound point-localized single and cubic spatial plaquettes $P_{12}(x)$ and $P_{\mathrm{cubic}}(x)$ with zero spatial averaging;
+    2. *Uniformity across finite temporal extent $L_0$ and arbitrary 4D volume*: `ARR-2026-7QJ1HPN56J8JN92P` Eq. (6) takes the $N_\tau \to \infty$ limit at fixed finite $N_s$, whereas the localized mid-plane reflection-series bound holds uniformly on **every** finite even-time 4D torus ($L_0 = 2M \ge 4$, $L_1, L_2, L_3 \ge 2$) and passes unchanged to $\mathbb{Z}^4$ (`UniqueInfiniteVolumeLimit.lean`);
+    3. *Explicit closed-form $(\beta, N)$-only constants vs. susceptibility ratios*: `ARR-2026-7QJ1HPN56J8JN92P` bounds $M_{0^{++}}(N_s) \le 2\operatorname{arccoth}(\chi_{0^{++}}^{(\infty)} / G_0^{(\infty)})$ in terms of the uncomputed infinite-time integrated susceptibility ratio $\chi_{0^{++}}^{(\infty)} / G_0^{(\infty)}$, whereas our ratio $r_C(N, \beta) = v_{\mathrm{Haar}}(N) / (9 e^{48\beta}(2 + 768 N^6 / \beta^4))$ is an explicit closed-form function of $(\beta, N)$ alone with zero susceptibility dependence (and [Shen–Zhu–Zhu Corollary 1.6](https://arxiv.org/pdf/2204.12737#page=7) establishes strong-coupling $\beta < N^2/48$ covariance *upper* bounds rather than all-coupling correlator *lower* bounds);
+    4. *Role in continuum scaling ($t = 0$ UV contact horizon vs. $t = m_k$ positive-time doubling)*: because $r_C(N, \beta) \asymp c_N e^{-48\beta}$ at fixed $N$ as $\beta \to \infty$, $\ln(C_k(0)/C_k(1)) = O(\beta_k)$ suffices to discharge the UV contact-term horizon $(m_k \ln(C_k(0)/C_k(m_k))) / M_k \to 0$ unconditionally under $(m_k^2 \beta_k) / M_k \to 0$ (`tendsto_cubicPlaquette_uvContactHorizon_zero`), whereas $r_C(N, \beta_k)^{m_k} \to 0$ at physical lag $m_k a(\beta_k) \to \delta > 0$ (reflecting the $t = 0$ UV contact divergence $C_k(0)/C_k(m_k) \to +\infty$) and therefore cannot supply `hdoubling`—motivating the positive-time single-step reduction `sliceConnectedCorrelator_ge_pow_posTime_unit_ratio` at $t = m_k$ below.
 - **[ContinuumMassGapBridge.lean](ContinuumMassGapBridge.lean)** connects 4D `SU(N)` block-transfer
   contraction and double-Hankel positivity to the two-loop asymptotic-freedom spacing
   `twoLoopLatticeSpacing N Λ_L β` ($b_1 / (2 b_0^2) = 51 / 121$, `twoLoopExponent_eq`,
@@ -260,9 +265,10 @@ witnesses for every continuum/thermodynamic interface predicate.
        (never requiring $C_k(0) / C_k(m_k)$ to converge finitely; by itself this fixed-$\delta$
        single-observable compactness limit permits both massless $H \equiv 1$ and infinite-mass
        collapse $H(n) = \mathbf{1}_{n=0}$);
-    2. *Macroscopic-physical-volume (`D_phys ≤ L'_i a(β_k)`) and spatial-volume-uniform fixed-physical-thickness (`ℓ = ⌈d_blk / a⌉`) non-collapsing two-sided single-channel continuum mass-gap construction*
+    2. *4D macroscopic-physical-spacetime (`D_time ≤ M' a(β_k)`, `D_phys ≤ L'_i a(β_k)`), macroscopic-physical-volume, and spatial-volume-uniform fixed-physical-thickness (`ℓ = ⌈d_blk / a⌉`) non-collapsing two-sided single-channel continuum mass-gap construction*
        (`tendsto_ceil_div_twoLoopLatticeSpacing_mul`,
        `tendsto_uvContactHorizon_zero_of_correlator_zero_ge`,
+       `exists_subseq_positiveTimeOrigin_massGap_of_macroscopic4DSpacetimeSlab_and_doubling`,
        `exists_subseq_positiveTimeOrigin_massGap_of_macroscopicPhysicalSlab_and_doubling`,
        `exists_subseq_positiveTimeOrigin_massGap_of_macroscopicPhysicalSlabConditionalVarianceFloor_and_doubling`,
        `exists_subseq_positiveTimeOrigin_massGap_of_uniformPhysicalSlab_and_doubling`,
@@ -271,10 +277,12 @@ witnesses for every continuum/thermodynamic interface predicate.
        so $\ell(\beta_k) \ge 2$ eventually and $\ell(\beta_k)\,a(\beta_k) \to d_{\mathrm{blk}}$), if a
        single contraction constant $q_0 \in (0, 1)$ satisfies
        `HasCenteredGaugeInvariantSlabCovarianceDecay` (equivalently
-       `HasGaugeInvariantSlabConditionalVarianceFloor`) **uniformly across all 4D periodic tori $L'$
-       ($L'_0 = 2M'$) of macroscopic physical spatial width $L'_1 a(\beta_k), L'_2 a(\beta_k), L'_3 a(\beta_k) \ge D_{\mathrm{phys}} > 0$**
-       (avoiding femtoscopic $a_k L_{\min} \to 0$ tori while covering every infinite-physical-4-volume
-       sequence $L_k(\mu)\,a(\beta_k) \to \infty$), together with sub-horizon UV log growth
+       `HasGaugeInvariantSlabConditionalVarianceFloor`) **uniformly across 4D periodic tori $L'$
+       ($L'_0 = 2M'$) of macroscopic physical temporal half-period $M' a(\beta_k) \ge D_{\mathrm{time}} > 0$
+       and macroscopic physical spatial width $L'_1 a(\beta_k), L'_2 a(\beta_k), L'_3 a(\beta_k) \ge D_{\mathrm{phys}} > 0$**
+       (excluding both femtoscopic spatial deconfinement tori $a_k L_{\min} \to 0$ and short thermal
+       temporal periods $M' \approx \ell_k$ of physical circumference $\approx 2 d_{\mathrm{blk}}$, while
+       still covering every infinite-physical-4-volume target sequence $L_k(\mu)\,a(\beta_k) \to \infty$), together with sub-horizon UV log growth
        $(m_k \ln(C_k(0)/C_k(m_k))) / M_k \to 0$ (**discharged unconditionally** under
        $(m_k^2 \beta_k) / M_k \to 0$ in `VolumeUniformClusterGap.lean` below) and **uniform
        positive-time doubling** $c_0\,C_k(m_k) \le C_k(2 m_k)$ ($c_0 > 0$, ruling out
@@ -320,11 +328,22 @@ witnesses for every continuum/thermodynamic interface predicate.
     $0 \le \tau \le M$, where $r_C(N,\beta) = v_{\mathrm{Haar}}(N) / (9 e^{48\beta}(2 + 768 N^6 / \beta^4)) > 0$;
     `tendsto_cubicPlaquette_uvContactHorizon_zero`: **unconditionally discharges `huv_log`** across
     every 4D `SU(N)` ($N \ge 2$) scaling sequence under the purely geometric temporal-extent choice
-    $(m_k^2 \beta_k) / M_k \to 0$, yielding the **`huv_log`-free two-hypothesis continuum mass-gap
-    theorems**
+    $(m_k^2 \beta_k) / M_k \to 0$;
+    `sliceConnectedCorrelator_ge_pow_posTime_unit_ratio`,
+    `exists_subseq_positiveTimeOrigin_massGap_of_macroscopic4DSpacetimeSlab_and_posTimeStepCeiling_uvDischarged`,
+    and
+    `exists_subseq_positiveTimeOrigin_massGap_of_macroscopic4DSpacetimeSlabConditionalVarianceFloor_and_posTimeStepCeiling_uvDischarged`:
+    propagates a **single-lattice-step positive-time effective-mass ceiling**
+    $e^{-K a(\beta_k)} C_k(m_k) \le C_k(m_k + 1)$ ($K \ge 0$, evaluated at $t = m_k$ where
+    $m_k a(\beta_k) \to \delta > 0$, completely free of the $t = 0$ UV contact singularity) via
+    unit-step OS log-convexity to $e^{-K m_k a(\beta_k)} C_k(m_k) \le C_k(2 m_k)$, discharging both
+    `huv_log` and `hdoubling` and yielding the $\delta$-exact continuum sandwich
+    $e^{-K n\delta} \le H(n) \le \exp(-\frac{-\ln q_0}{d_{\mathrm{blk}}}\,n\delta)$ and
+    $0 < \frac{-\ln q_0}{d_{\mathrm{blk}}} \le m_{\mathrm{gap}} \le K$, alongside
     `exists_subseq_positiveTimeOrigin_massGap_of_macroscopicPhysicalSlab_and_doubling_uvDischarged`
     and
-    `exists_subseq_positiveTimeOrigin_massGap_of_macroscopicPhysicalSlabConditionalVarianceFloor_and_doubling_uvDischarged`).
+    `exists_subseq_positiveTimeOrigin_massGap_of_macroscopicPhysicalSlabConditionalVarianceFloor_and_doubling_uvDischarged`,
+    plus general disjoint-support covariance decay `abs_wilsonCovariance_le_volumeUniformDecay`).
 - **[UniqueInfiniteVolumeLimit.lean](UniqueInfiniteVolumeLimit.lean)** embeds finite 4D boxes
   `Lbox S` into arbitrary 4D periodic tori $L$, proves interior heat-bath intertwining
   (`linkGibbsUpdate_restrictToBox`) and finite-volume comparison (`abs_wilsonExpectation_restrictToBox_sub_le`),
@@ -343,7 +362,7 @@ witnesses for every continuum/thermodynamic interface predicate.
     volume $S^3$, proving for **all** $C^0$ local zero-slice observables $\Phi, \Psi$ and **all** $\tau \in \mathbb{N}$:
     $$0 \le G_\Phi(\tau) \le G_\Phi(0)\,(72\beta)^\tau, \qquad
       |G_{\Phi, \Psi}(\tau)| \le (72\beta)^\tau \sqrt{G_\Phi(0)\,G_\Psi(0)};$$
-  - **Strict all-time positive-time non-vanishing, explicit two-sided exponential bounds, and effective-mass convergence on infinite volume $\mathbb{Z}^4$**
+  - **Strict all-time positive-time non-vanishing, explicit two-sided exponential bounds, and single-observable effective-mass convergence on infinite volume $\mathbb{Z}^4$**
     (`unique_infiniteVolume_zeroSlicePlaquette_sharp_massGap`,
     `unique_infiniteVolume_zeroSliceCubicPlaquette_sharp_massGap`,
     `unique_infiniteVolume_zeroSlicePlaquette_twoSided_and_effectiveMass`,
@@ -352,44 +371,101 @@ witnesses for every continuum/thermodynamic interface predicate.
     $0 < G_\infty(\tau)$ and $0 < G_{\mathrm{cubic}, \infty}(\tau)$ for **all** $\tau \in \mathbb{N}$
     ($0 < \beta < 1/72$, $N \ge 2$), explicit two-sided exponential bounds
     $G_{\mathrm{cubic}, \infty}(0)\,r_C(N, \beta)^\tau \le G_{\mathrm{cubic}, \infty}(\tau) \le G_{\mathrm{cubic}, \infty}(0)(72\beta)^\tau$,
-    and convergence of the $\mathbb{Z}^4$ effective mass $-\ln(G_{\mathrm{cubic}, \infty}(\tau+1)/G_{\mathrm{cubic}, \infty}(\tau))$
-    to a finite positive $\mathbb{Z}^4$ spectral gap $m_{\mathbb{Z}^4} \in [-\ln(72\beta), -\ln r_C(N, \beta)]$
-    (note that `SliceCorrelatorHankel.lean` proves invariance under spatial axis permutations $S_3$
-    rather than full signed octahedral $O_h$ representation projection).
+    and convergence of the **single-observable channel effective mass**
+    $-\ln(G_{\mathrm{cubic}, \infty}(\tau+1)/G_{\mathrm{cubic}, \infty}(\tau))$ (and $-\frac{1}{\tau}\ln(G_{\mathrm{cubic}, \infty}(\tau)/G_{\mathrm{cubic}, \infty}(0))$)
+    to a finite positive single-channel decay rate $m_{\mathrm{cubic}, \mathbb{Z}^4} \in [-\ln(72\beta), -\ln r_C(N, \beta)]$
+    (distinct from claiming that `zeroSliceCubicScalarPlaquette` overlaps the absolute lowest
+    excitation of the full Hilbert space $\mathcal{H}_{\mathrm{OS}}(\mathbb{Z}^4)$, whereas the
+    **universal decay-rate lower bound $-\ln(72\beta)$** across **all** local observables is proved
+    in the preceding bullet and extended to all multi-time local observables in Section 6 below;
+    note also that `SliceCorrelatorHankel.lean` proves invariance under spatial axis permutations
+    $S_3$ rather than full signed octahedral $O_h$ representation projection).
+
+### 6. All-Sector Multi-Time Osterwalder–Schrader Hilbert-Space (`ℋ_OS` / `Ω^⊥`) Semigroup Contraction
+- **[MultiTimeOSHilbert.lean](MultiTimeOSHilbert.lean)** extends the reflection-positive transfer
+  calculus and $\mathbb{Z}^4$ Hilbert-space contraction from zero-slice spatial observables
+  `IsZeroSliceSpatialObservable` (where $F \circ \Theta_s = F$) to **arbitrary multi-time
+  positive-window gauge-invariant observables** `IsMultiTimePosWindowObservable r F` supported on
+  both temporal and spatial links in `IsClosedPosHalfLink r` ($t \in [0, r]$):
+  - **Bounded Stieltjes double-Hankel automatic monotonicity**
+    (`IsStieltjesHankelPositiveCorrelator.isContinuumOSCorrelator_of_bddAbove`): every bounded-above
+    sequence $G : \mathbb{N} \to \mathbb{R}$ satisfying unshifted and shifted Hankel positivity
+    automatically obeys `IsContinuumOSCorrelator G` and `Antitone G` (in particular $G(n) \le G(0)$),
+    eliminating finite-torus periodic-mirror symmetry hypotheses when $F \circ \Theta_s \ne F$;
+  - **Multi-time OS sesquilinear inner product, all-order Hankel positivity, parity-free OS Cauchy–Schwarz, and genuine $r = 1$ witnesses**
+    (`osCrossCorrelator`, `osCorrelator`, `osCorrelator_hankel_sampled_complex_nonneg`,
+    `osCorrelator_shiftedHankel_sampled_complex_nonneg`, `osCorrelator_unit_logConvex`,
+    `osCrossCorrelator_sq_le_mul`, `IsMultiTimePosWindowObservable.timeShift`,
+    `osCrossCorrelator_timeShift`): defines $\langle P_{\Omega^\perp} F, T^\tau P_{\Omega^\perp} G\rangle_{\mathcal{H}_{\mathrm{OS}}} := \operatorname{Cov}_\beta(F \circ \Theta_s, G \circ T_\tau)$,
+    proves UV-regularized finite-norm time-shifted semigroup consistency
+    $\langle P_{\Omega^\perp}(F \circ T_a), T^\tau P_{\Omega^\perp}(G \circ T_b)\rangle = \langle P_{\Omega^\perp} F, T^{a+b+\tau} P_{\Omega^\perp} G\rangle$,
+    and constructs two concrete non-zero-slice $r = 1$ witnesses:
+    1. `temporalPlaquette01` (temporal-spatial electric plaquette $\frac{1}{N}\operatorname{Re}\operatorname{Tr}(U_{x,01})$, `not_isZeroSliceSpatialObservable_temporalPlaquette01`);
+    2. `twoSlicePlaquetteDiff` (odd-parity two-slice difference $D_P(x) = P_{12}(x + e_0) - P_{12}(x)$ satisfying $D_P \circ \Theta_\ell = -D_P$ in `twoSlicePlaquetteDiff_linkReflectConfig` and $\|P_{\Omega^\perp} D_P\|_{\mathcal{H}_{\mathrm{OS}}}^2 = C_P(0) - 2 C_P(1) + C_P(2)$ in `osCorrelator_twoSlicePlaquetteDiff_zero_eq`);
+  - **Unit-prefactor all-sector $\Omega^\perp$ semigroup contraction in zero-temperature and continuum limits**
+    (`abs_osCrossCorrelator_le_of_blockTransferContraction`,
+    `zeroTemp_allSector_osHilbert_contraction_of_centeredSlabCovariance`,
+    `continuum_allSector_osHilbert_contraction_of_physicalSlabRate`): proves that centered
+    two-region gauge-invariant slab covariance contraction at physical slab thickness $d_{\mathrm{blk}} > 0$
+    contracts **every** multi-time channel $(F, G)$ at the universal physical rate $(-\ln q_0) / d_{\mathrm{blk}} > 0$
+    with **unit prefactor** in the OS Hilbert norm (completely eliminating $\operatorname{Var}_\beta(F) / \|P_{\Omega^\perp} F\|_{\mathcal{H}_{\mathrm{OS}}}^2$
+    via log-convex self-improvement and annihilating OS null vectors $\|P_{\Omega^\perp} F\|_{\mathcal{H}_{\mathrm{OS}}} = 0$);
+  - **Subsequence-free $\mathbb{Z}^4$ multi-time operator-norm spectral gap and strict odd-parity sector non-degeneracy across `0 < β < 1/72`**
+    (`IsLocalMultiTimeBoxObservable`, `tendsto_infiniteVolumeOSCrossCorrelator_of_exhausting`,
+    `infiniteVolumeOSCorrelator_stieltjes_and_sharp_massGap`,
+    `abs_infiniteVolumeOSCrossCorrelator_le_sharp`,
+    `infiniteVolumeOSCorrelator_twoSlicePlaquetteDiff_zero_pos`): proves subsequence-free $\mathbb{Z}^4$
+    convergence and unit-prefactor contraction
+    $$|\langle P_{\Omega^\perp}\Phi, T_{\mathbb{Z}^4}^\tau P_{\Omega^\perp}\Psi\rangle_{\mathcal{H}_{\mathrm{OS}}(\mathbb{Z}^4)}|
+      \;\le\; (72\beta)^\tau \|P_{\Omega^\perp}\Phi\|_{\mathcal{H}_{\mathrm{OS}}(\mathbb{Z}^4)}\,\|P_{\Omega^\perp}\Psi\|_{\mathcal{H}_{\mathrm{OS}}(\mathbb{Z}^4)}$$
+    for **all** $C^0$ local multi-time gauge-invariant box observables $\Phi, \Psi$ and all $\tau \in \mathbb{N}$,
+    and combines unit-step OS log-convexity $G_P(1)^2 \le G_P(0) G_P(2)$ with $G_P(1) \le 72\beta\,G_P(0)$
+    to prove strict non-degeneracy of the odd-parity sector `twoSlicePlaquetteDiff` in $\mathcal{H}_{\mathrm{OS}}(\mathbb{Z}^4)$
+    across the **entire** Dobrushin regime $0 < \beta < 1/72$, $N \ge 2$:
+    $$0 \;<\; (1 - 72\beta)^2 e^{-12\beta}\,v_{\mathrm{Haar}}(N)
+      \;\le\; \|P_{\Omega^\perp} D_P\|_{\mathcal{H}_{\mathrm{OS}}(\mathbb{Z}^4)}^2.$$
 
 ## Comparison with Prior Literature, Public Benchmarks, and Remaining Continuum Obstacles
 
 | Work | Model & Observable Scope | Volume Quantification | Weak-Coupling ($\beta \to \infty$) Rate Achieved |
 | :--- | :--- | :--- | :--- |
 | **[Shen, Zhu, and Zhu (2023), `arXiv:2204.12737`](https://arxiv.org/abs/2204.12737)** (paper; cf. [Osterwalder–Seiler 1978](https://doi.org/10.1016/0003-4916(78)90039-8), [ARR-2026-7AMMR2RJT19NSB7N](https://airr.science/papers/ARR-2026-7AMMR2RJT19NSB7N/)) | 4D `SU(N)` Wilson lattice gauge theory; smooth cylinder / gauge-invariant observables via Langevin Ricci curvature | Subsequence-free unique $\mathbb{Z}^4$ thermodynamic limit at fixed lattice spacing | None (strong coupling $\beta < N^2 / 48$, fixed lattice spacing) |
+| **[Eriksson (Nov 30, 2026), `ARR-2026-7QJ1HPN56J8JN92P`](https://airr.science/papers/ARR-2026-7QJ1HPN56J8JN92P/versions/v1/)** (paper + discrete table `rfl` certs) | Spatially averaged $0^{++}$ slice observable $O_t$ ($D \ge 3$ all-coupling spectral ceiling $M_{0^{++}}(N_s) \le 2\operatorname{arccoth}(\chi_{0^{++}}^{(\infty)}/G_0^{(\infty)})$), 2D `SU(2)`/`SU(3)` character variances, and 4D strong-coupling Bakry–Émery variance ceilings | Fixed finite $N_s$ after $N_\tau \to \infty$ (depends on infinite-time susceptibility ratio $\chi_{0^{++}}^{(\infty)}/G_0^{(\infty)}$); 4D LSI requires $\beta / N^2 < 1/48$ | None (fixed-$N_s$ mass-gap *upper* bound via susceptibility ratio; 4D variance ceilings restricted to $\beta < N^2/48$) |
 | **[Eriksson (Dec 13, 2026), `ARR-2026-3D3MXHMDWF9XV8G8`](https://airr.science/papers/ARR-2026-3D3MXHMDWF9XV8G8/)** (Lean 4) | 3+1D normalized `SU(k)` Wilson transfer operator ($k \ge 2$) on $(\mathbb{Z}/N\mathbb{Z})^3$ contracting $\Omega^\perp$ by $1/2$ per step | Spatial-volume-uniform across $(\mathbb{Z}/N\mathbb{Z})^3$ ($N \ge 2$); subsequential discrete-time thermodynamic limit | None (strong coupling $0 < \beta \le \frac{1}{4}\ln(393/392) \approx 6.37 \times 10^{-4}$, fixed lattice spacing) |
 | **[Palomar `PALOMAR-2026-12-12-000048`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-12-000048&version=1)** (`YMCollarReduction`, Lean 4) | Abstract Hilbert-space bounded self-adjoint operator $T$ and abstract trial words (no `SU(N)` Haar measure, 4D lattice configs, gauge group action, or Wilson action) | Abstract operator parameters (no 4D lattice torus or spatial volume) | None (abstract operator reduction only) |
-| **This Draft (`TruthMines.YangMills4DMassGap`, Lean 4)** | Concrete 4D periodic `SU(N)` Haar–Wilson Gibbs measure (`N ≥ 2`), all-order site + link OS Hankel positivity, all-coupling 4D-volume-uniform positive-time lower bounds, centered two-region gauge-invariant slab covariance & interior-slab Poincaré floor (`ℓ ≥ 2`), UV-safe positive-time-origin continuum ratio $H(n)$ (`huv_log` discharged unconditionally), and $C^0$ local zero-slice observables on $\mathbb{Z}^4$ | Subsequence-free anisotropic $\mathbb{Z}^4$ limit with strict all-time $G_\infty(\tau) > 0$ ($0 < \beta < 1/72$); unconditional subsequential fixed-$\delta$ continuum limit $[0, 1]^{\mathbb{N}}$; macroscopic physical-volume ($\forall i,\; L'_i a(\beta_k) \ge D_{\mathrm{phys}} > 0$) fixed-physical-thickness ($\ell = \lceil d_{\mathrm{blk}} / a(\beta)\rceil$) single-channel continuum mass-gap bridge | None unconditionally proved yet (**open target**: uniform $q_0 < 1$ in `HasCenteredGaugeInvariantSlabCovarianceDecay` at $\ell(\beta) = \lceil d_{\mathrm{blk}} / a(\beta)\rceil$ across macroscopic spatial widths $L'_i a(\beta) \ge D_{\mathrm{phys}}$ as $\beta \to \infty$, plus positive-time doubling $c_0 > 0$) |
+| **This Draft (`TruthMines.YangMills4DMassGap`, Lean 4)** | Concrete 4D periodic `SU(N)` Haar–Wilson Gibbs measure (`N ≥ 2`), all-order site + link OS Hankel positivity, explicit $(\beta, N)$-only all-coupling 4D-volume-uniform local plaquette unit-step lower bounds (zero spatial averaging or susceptibility factors), centered two-region gauge-invariant slab covariance & interior-slab Poincaré floor (`ℓ ≥ 2`), UV-safe positive-time-origin continuum ratio $H(n)$ (`huv_log` discharged unconditionally), and all-sector $C^0$ local multi-time observables on $\mathcal{H}_{\mathrm{OS}}(\mathbb{Z}^4)$ | Subsequence-free anisotropic $\mathbb{Z}^4$ limit across all local multi-time channels with unit-prefactor rate $-\ln(72\beta)$ and strict odd-parity non-degeneracy ($0 < \beta < 1/72$); unconditional subsequential fixed-$\delta$ continuum limit $[0, 1]^{\mathbb{N}}$; 4D macroscopic-spacetime ($M' a(\beta_k) \ge D_{\mathrm{time}} > 0$, $L'_i a(\beta_k) \ge D_{\mathrm{phys}} > 0$) fixed-physical-thickness ($\ell = \lceil d_{\mathrm{blk}} / a(\beta)\rceil$) continuum mass-gap bridge + all-sector $\Omega^\perp$ continuum contraction | None unconditionally proved yet (**open target**: uniform $q_0 < 1$ in `HasCenteredGaugeInvariantSlabCovarianceDecay` at $\ell(\beta) = \lceil d_{\mathrm{blk}} / a(\beta)\rceil$ across macroscopic 4D tori $M' a(\beta) \ge D_{\mathrm{time}}$, $L'_i a(\beta) \ge D_{\mathrm{phys}}$ as $\beta \to \infty$, plus positive-time step ceiling $e^{-K a_k} C_k(m_k) \le C_k(m_k + 1)$ at $t = m_k$) |
 
 - **Strong-Coupling Context (`0 < β < 1/72` vs. Classical Literature):**
   Strong-coupling lattice mass-gap and uniqueness theorems at fixed lattice spacing are classical
   ([Osterwalder–Seiler 1978](https://doi.org/10.1016/0003-4916(78)90039-8); [Shen–Zhu–Zhu 2023, `arXiv:2204.12737`](https://arxiv.org/abs/2204.12737), Eq. (1.3), Theorem 1.2, Corollary 1.6 covering $\beta < N^2 / 48$).
-  All fixed-$\beta$ theorems in Modules 23–25 operate strictly within that classical strong-coupling
+  All fixed-$\beta$ theorems in Modules 23–26 operate strictly within that classical strong-coupling
   regime (providing a self-contained, zero-`sorry` Lean 4 proof directly from `SU(N)` Haar integration
-  with unit-prefactor OS log-convex self-improvement at rate $-\ln(72\beta)$ and strict all-time
-  positivity $G_\infty(\tau) > 0$ across arbitrary anisotropic exhausting 4D tori) and are **not**
+  with unit-prefactor OS log-convex self-improvement at rate $-\ln(72\beta)$ across all local
+  multi-time channels on $\mathcal{H}_{\mathrm{OS}}(\mathbb{Z}^4)$, strict odd-parity sector
+  non-degeneracy, and strict all-time positivity $G_\infty(\tau) > 0$ across arbitrary anisotropic
+  exhausting 4D tori) and are **not**
   claimed as an advance beyond published strong-coupling results or as a solution to the
   weak-coupling continuum Clay Millennium Problem.
-- **Target Open Weak-Coupling Estimate Isolated by Sections 6, 9 & 10:**
+- **Target Open Weak-Coupling Estimate Isolated by Sections 6, 9, 10 & Module 26:**
   Unlike `PALOMAR-2026-12-12-000048` (which works on an abstract Hilbert space without `SU(N)` gauge
   fields) and fixed-spacing strong-coupling formalizations (`ARR-2026-3D3MXHMDWF9XV8G8`), Sections 6,
-  9, and 10 of `CenterNeutralClusterGap.lean`, `ContinuumMassGapBridge.lean`, and
-  `VolumeUniformClusterGap.lean` isolate a concrete, purely gauge-invariant 4D `SU(N)` weak-coupling
-  target directly on the Wilson Haar-Gibbs measure with **`huv_log` already discharged
-  unconditionally** under $(m_k^2 \beta_k) / M_k \to 0$: proving
+  9, and 10 of `CenterNeutralClusterGap.lean`, `ContinuumMassGapBridge.lean`,
+  `VolumeUniformClusterGap.lean`, and `MultiTimeOSHilbert.lean` isolate a concrete, purely
+  gauge-invariant 4D `SU(N)` weak-coupling target directly on the Wilson Haar-Gibbs measure with
+  **`huv_log` already discharged unconditionally** under $(m_k^2 \beta_k) / M_k \to 0$: proving
   `HasCenteredGaugeInvariantSlabCovarianceDecay N L' M' ⌈d_blk / a(β)⌉ β q₀` (equivalently the
   interior-slab conditional-variance Poincaré floor
   `HasGaugeInvariantSlabConditionalVarianceFloor N L' M' ⌈d_blk / a(β)⌉ β q₀`) with a single
-  $q_0 \in (0, 1)$ uniformly across all macroscopic physical spatial widths
+  $q_0 \in (0, 1)$ uniformly across all **4D macroscopic physical tori**
+  $M' a(\beta) \ge D_{\mathrm{time}} > 0$ and
   $L'_1 a(\beta), L'_2 a(\beta), L'_3 a(\beta) \ge D_{\mathrm{phys}} > 0$ as $\beta \to \infty$
-  (avoiding femtoscopic $a(\beta) L_{\min} \to 0$ deconfinement tori, with pure-gauge zero modes
-  already eliminated at $\ell \ge 2$ by `blockFoldedTransfer_sub_pastGaugeProject_eq_zero`), paired
-  with uniform positive-time doubling $c_0\,C_k(m_k) \le C_k(2 m_k)$ ($c_0 > 0$).
+  (excluding both femtoscopic $a(\beta) L_{\min} \to 0$ spatial deconfinement tori and short thermal
+  temporal periods $M' \approx \ell_k$, with pure-gauge zero modes already eliminated at $\ell \ge 2$
+  by `blockFoldedTransfer_sub_pastGaugeProject_eq_zero`, and automatically yielding unit-prefactor
+  contraction across all multi-time channels on $\Omega^\perp$ via
+  `continuum_allSector_osHilbert_contraction_of_physicalSlabRate`), paired with a **positive-time
+  single-lattice-step effective-mass ceiling** $e^{-K a(\beta_k)} C_k(m_k) \le C_k(m_k + 1)$ ($K \ge 0$)
+  at $t = m_k$ ($m_k a(\beta_k) \to \delta > 0$).
 
 **Independent Open Obstacles Remaining for the 4D Yang–Mills Continuum Millennium Problem:**
 While `exists_subseq_positiveTimeOrigin_cubicPlaquette_stieltjes` proves **unconditional
@@ -400,7 +476,7 @@ positive-time single-observable continuum correlator $H : \mathbb{N} \to [0, 1]$
 horizon `huv_log`** under the geometric temporal-extent choice $(m_k^2 \beta_k) / M_k \to 0$,
 constructing quantum Yang–Mills theory on $\mathbb{R}^4$ with a finite positive mass gap requires
 resolving four open steps:
-1. **Weak-coupling ($\beta_k \to \infty$) macroscopic-physical-volume fixed-physical-thickness slab contraction (`hmacro_slab` / `hmacro_floor`)**: proving `HasCenteredGaugeInvariantSlabCovarianceDecay` (or `HasGaugeInvariantSlabConditionalVarianceFloor`) at physical block thickness $\ell(\beta_k) = \lceil d_{\mathrm{blk}} / a(N, \Lambda_L, \beta_k)\rceil$ with a uniform $q_0 \in (0, 1)$ across all macroscopic physical spatial widths $L'_1 a(\beta_k), L'_2 a(\beta_k), L'_3 a(\beta_k) \ge D_{\mathrm{phys}} > 0$ (independent of single-slice Doeblin iteration, whose physical rate vanishes as $\beta_k \to \infty$ by `cylinderMassGap_div_twoLoopSpacing_tendsto_zero`);
-2. **Uniform positive-time doubling (`hdoubling`, ruling out infinite-mass collapse $H = \mathbf{1}_{n=0}$)**: proving a uniform positive-time lower ratio $c_0\,C_k(m_k) \le C_k(2 m_k)$ ($c_0 > 0$) at physical lag $m_k a_k \to \delta > 0$ as $a_k \to 0$, so that $0 < (- \ln q_0) / d_{\mathrm{blk}} \le m_{\mathrm{gap}} \le (-\ln c_0) / \delta < +\infty$;
+1. **Weak-coupling ($\beta_k \to \infty$) 4D macroscopic-spacetime fixed-physical-thickness slab contraction (`hmacro_4d_slab` / `hmacro_4d_floor`)**: proving `HasCenteredGaugeInvariantSlabCovarianceDecay` (or `HasGaugeInvariantSlabConditionalVarianceFloor`) at physical block thickness $\ell(\beta_k) = \lceil d_{\mathrm{blk}} / a(N, \Lambda_L, \beta_k)\rceil$ with a uniform $q_0 \in (0, 1)$ across all 4D macroscopic physical tori $M' a(\beta_k) \ge D_{\mathrm{time}} > 0$, $L'_1 a(\beta_k), L'_2 a(\beta_k), L'_3 a(\beta_k) \ge D_{\mathrm{phys}} > 0$ (independent of single-slice Doeblin iteration, whose physical rate vanishes as $\beta_k \to \infty$ by `cylinderMassGap_div_twoLoopSpacing_tendsto_zero`);
+2. **Positive-time single-step effective-mass ceiling (`hpos_step_ceiling`) / uniform positive-time doubling (`hdoubling`, ruling out infinite-mass collapse $H = \mathbf{1}_{n=0}$)**: proving $e^{-K a(\beta_k)} C_k(m_k) \le C_k(m_k + 1)$ ($K \ge 0$, or $c_0\,C_k(m_k) \le C_k(2 m_k)$ with $c_0 > 0$) at positive physical lag $m_k a_k \to \delta > 0$ as $a_k \to 0$ (bypassing the $t = 0$ UV contact singularity where $r_C(\beta_k)^{m_k} \to 0$), so that $0 < (- \ln q_0) / d_{\mathrm{blk}} \le m_{\mathrm{gap}} \le K < +\infty$;
 3. **Uniqueness (subsequence and mesh-$\delta$ independence) of the continuum scaling limit**: upgrading fixed-$\delta$ subsequential compactness convergence (`StrictMono φ`) to a unique continuous-time continuum limit independent of the chosen subsequence and lattice regularization;
-4. **Full $\mathbb{R}^4$ Osterwalder–Schrader reconstruction and all-sector Hamiltonian spectral gap**: establishing full $SO(4)$ Euclidean invariance, Wightman/OS axioms on $\mathbb{R}^4$, and a uniform spectral gap across the entire vacuum-orthogonal Hilbert space $\Omega^\perp$ ([Jaffe and Witten, p. 6](https://www.claymath.org/wp-content/uploads/2022/06/yangmills.pdf#page=6)) beyond single zero-slice correlator channels.
+4. **Full $\mathbb{R}^4$ Osterwalder–Schrader reconstruction and continuum rotational/Lorentz axioms**: establishing full $SO(4)$ Euclidean invariance and Wightman/OS Schwinger-function axioms on $\mathbb{R}^4$ ([Jaffe and Witten, p. 6](https://www.claymath.org/wp-content/uploads/2022/06/yangmills.pdf#page=6)) beyond UV-regularized lattice-window states (for which `continuum_allSector_osHilbert_contraction_of_physicalSlabRate` already transfers `HasCenteredGaugeInvariantSlabCovarianceDecay` with unit prefactor across every multi-time channel on $\Omega^\perp$).
