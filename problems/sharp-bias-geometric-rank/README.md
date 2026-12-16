@@ -15,3 +15,13 @@ Computation. Exhaustive checks of the moments and the bias bound on all 397,442 
 ## Next target
 
 Argument to test. For order d seek bias ≤ (1−(1−1/q)^(d−1))^r with equality for the diagonal. Investigate simultaneous elimination along flags in the d−2 free blocks. The required kth moment bound on the remaining matrix would have a factor (1−(1−1/q)^(d−2))^k in place of q^(−k). A direct attempt to condition on the geometric rank of just one contracted block appears to encounter pencils with more exceptional values than their expected codimension.
+
+Computation. One candidate inequality for iterating the pencil proof fails. Take a binary 6 by 3 pencil on five variables, with coefficient matrices given by rows
+    000 000 000 000 000 000
+    000 000 000 011 100 000
+    100 000 000 000 000 100
+    000 000 001 000 100 000
+    010 000 001 000 000 100
+The sum of matrix ranks over all 32 points is 68. For j from 1 to 5 restrict to 6−j generic variables and consider multiplication on polynomial vectors from degree j−1 to j. Computation over the field of 256 elements witnessed rank lower bounds 5,19,27,15,3 summing to 69. Thus the sum of ranks cannot always pay for these interpolation spaces. This leaves the conjectured sharp bias open.
+
+Argument to test. Aim first at the order of growth in the exponent. Seek a uniform GR/AR bound of 2^O(d), improving exp(O(d log log d)) from [Moshkovitz–Zhu](https://arxiv.org/pdf/2411.03412) and the large-field estimate, and matching the binary diagonal on this scale. Use multiplicity interpolation of products on a small extension. Evaluate all slots at one common ground-field vector, allowing up to a 1/q fraction to vary recursively. Low-order vanishing on the grid then forces polynomial identity. Simultaneous zero probability can only increase under slotwise linear restrictions. For large fields use homogeneous Koszul descent and Frobenius counting as in the trilinear proof.
