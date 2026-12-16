@@ -97,27 +97,20 @@ Combining with the diamond inequality gives the stated rational lower bound. By 
 
 To replay the finite rational comparison: `node drafts/probabilistic-hadwiger-nelson/verify-three-color-bound.cjs`. This is not a Lean formalization.
 
-### A stronger bound from two spindles sharing a diamond
+### A stronger bound from a four-diamond chain
 
-Weighting every pair of a ten-point configuration improves the preceding estimate to
+A 13-point configuration consisting of four rotated diamonds with a common tip gives
 \[
- \epsilon_3\ge \frac{7151}{74997}>0.09535.
+ \epsilon_3\ge \frac{14393}{150000}=0.09595333\ldots.
 \]
-The ten points are two Moser spindles sharing one diamond, with their other diamonds twisted in opposite directions. The companion checker lists their exact coordinates in the basis \((a\sqrt3+b\sqrt{11},c+d\sqrt{33})/12\) and a signed integer weight for each unordered pair. It checks that the weighted sum of monochromatic indicators is at least 13703 for all \(3^{10}=59049\) assignments, and classifies the pairwise distances exactly before summing weights in each length class.
+Start with the origin and the three nonzero vertices of the unit diamond, and rotate the three nonzero vertices through the successive angles \(0,\theta,2\theta,3\theta\), where \(\cos\theta=5/6\) and \(\sin\theta=\sqrt{11}/6\). The checker gives the exact coordinates in the basis \((a\sqrt3+b\sqrt{11},c+d\sqrt{33})/432\), and a signed weight for each of the 78 unordered pairs. It checks that the weighted sum of same-color indicators is at least 139883 on each of the 265721 partitions into at most three colors. Color names are irrelevant, so canonical partitions suffice.
 
-For \(p=P(1)\), the resulting inequality is
+Let \(w_d\) denote the sum of signed weights of pairs at distance \(d\); the checker derives all distance classes in the basis \(\{1,\sqrt{33}\}\). In particular, \(w_1=897607\). For \(p=P(1)\) we have
 \[
- 93974p+17154 P(\sqrt3)-\sum_{d}w_dP(d)\ge13703.
+ 897607p+\sum_{d\ne1} w_dP(d)\ge139883.
 \]
-The positive weights \(w_d\) at squared lengths \(d^2\) are
-\[
- \begin{array}{c|cccc}
- d^2 & 1/3 & (7-\sqrt{33})/6 & (7+\sqrt{33})/6 & (29-5\sqrt{33})/18\\
- w_d & 66 & 3450 & 1172 & 2279 .
- \end{array}
-\]
-Set \(D(r)=17154J_0(\sqrt3r)-6022J_0(r)-\sum_d w_dJ_0(dr)\). Then \(D(0)=4165\) and \(D(r)\le4170\) everywhere. To verify the latter, for \(r\ge40\) the coefficient of \(\sqrt{2/(\pi r)}\) in the absolute bound is below 32100. On \([0,40]\), the checker uses order-128 and order-127 alternating Bessel bounds on an adaptive covering of dyadic subintervals with endpoints on the \(1/65536\) grid. These bounds are valid because the squared argument divided by four is at most 1200. Substituting the lower rational approximation \(5744562646538/10^{12}\) for \(\sqrt{33}\) changes the resulting function by less than \(0.01\): the corresponding squared lengths change by at most \(40/(144\cdot10^{12})\), their minimum is greater than \(0.015\), and \(\lvert J_0'\rvert\le1\). The substituted function is 49000-Lipschitz, since the relevant lengths are at most \(\sqrt3\) and \((17154+6967)\sqrt3+6022<49000\). The interval covering then bounds the substituted function by \(4169.99\).
+Define \(D(r)=-102393J_0(r)+\sum_{d\ne1} w_dJ_0(dr)\). Then \(D(0)=43789\), and \(D(r)\le44000\) for all \(r\ge0\). For the tail \(r\ge60\), the checker bounds the sum of the absolute coefficients divided by the square roots of their argument multipliers by 426000, which gives \(426000\sqrt{2/(60\pi)}<44000\). On \([0,60]\), it uses order-256/255 alternating rational series and a certified 510000-Lipschitz bound for the substituted expression, with adaptive intervals on a \(1/65536\) grid. The largest argument magnitude divided by two is at most 80, so the alternating tails decrease at these orders. The substitution \(5744562646538/10^{12}\) for \(\sqrt {33}\) changes the weighted sum by less than \(0.01\): the squared distances have error at most \(60000/(432^2\cdot10^{12})\), their minimum exceeds \(0.015\), the sum of absolute coefficients is below 500000, and \(\lvert J_0'\rvert\le1\). The checker bounds the substituted expression above by \(43999.99\).
 
-As the radial spectral measure has an atom of mass at least \(1/3\) at zero, the integral of \(D\) is at most \((4165+2\cdot4170)/3\). The weighted pair inequality becomes \(13703\le99996p+\int D\,d\nu\), proving the stated result.
+Since the radial spectral measure has mass at least \(1/3\) at zero, \(\int D\,d\nu\le(43789+2\cdot44000)/3\). Combining with the weighted pair inequality gives \(139883\le10^6 p+(43789+2\cdot44000)/3\), as claimed.
 
-Replay with `node drafts/probabilistic-hadwiger-nelson/verify-spindle-needle-bound.cjs`. The bound concerns three colors; it does not settle the six-color question.
+Replay with `node drafts/probabilistic-hadwiger-nelson/verify-spindle-needle-bound.cjs`. This is a bound for three colors, not an obstruction to six.
