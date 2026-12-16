@@ -1,5 +1,3 @@
-Status: open
-
 # Small-light planar six-body finiteness
 
 Scope: physical fibres at fixed primaries, with three sufficiently small positive additional masses. Full Smale 6 remains open.
@@ -71,3 +69,8 @@ Draft PR 526 now treats the deep-negative unfolding left by the one-sided window
 ## Moving scalar primaries: harmonic charts
 
 Draft PR 526 extends the angular isolation charts to primaries approaching any scalar-Hessian ratio at unrestricted rates. Parity, the angular quadrupole and the edge moment derivatives handle pairs and triples away from the weight vertices; the coorbital pole and gap arguments plus the radial charts handle separated and radial vertex limits. A simple leading tangential torque root also remains regular. The remaining vertex case is mixed leading anisotropy plus cubic torque with a multiple tangential zero. An exact equal-primary combination exhibits a triple zero, so it cannot simply be assigned to the fixed-scalar simple-root proof. Two exact harmonic replays and the static gate passed; the live screen was incomplete at GitHub search venues. No full moving-scalar uniformity, moving cusp result, all-positive-six-mass finiteness, or infinite-fibre example is claimed.
+
+
+## Uniform neighbourhoods of the scalar restricted sites
+
+Draft PR 526 closes the last tangential multiple-root chart. Mixed angular torque has zeros of order at most three, by exact unequal-primary coefficient bounds and the curvature identity for the second harmonic. Double roots use log-gap coercivity. Triple roots use a mass-based cubic scale and a degree-fifteen eliminant at nonzero gap; further subcollisions have only simple or double roots by the maximal normalization. Together the charts give a common small-light threshold near each of the three scalar primary ratios, without relative light-mass hypotheses. Exact replays and the static gate passed, and the live prior-art screen completed. The analytic proof remains Draft. Uniformity is now a candidate on compact positive primary sets excluding the moving restricted cusp; the moving cusp itself and unrestricted positive six-body masses remain open.
