@@ -52,39 +52,44 @@ averaged inequality or a sign comparison under frustrated bonds.
 
 ## Uniform high-temperature route
 
-**Argument to check.** Seek one explicit condition, e.g.
-Δ max_i Σ_j J_ij ≤ 1/100 for background maximum degree Δ, with
-no size, minimum bond, connectivity or eigenvector assumptions,
-and the tested edge allowed all strengths. This would give a
-uniform high-temperature regime even on arbitrarily irregular
-cyclic graphs. Soga's ray argument needs a profile-dependent
-threshold, including inverse powers of Perron coordinates.
+**Lean.** Verified quantitative comparison for any additional
+couplings 0≤s≤t on one edge in all finite models with
+max row sum of tanh J at most 1/(256d) in the background,
+d a positive degree bound. With unit-variance increasing odd slow
+mode f in the background and b_i=E[fσ_i], the drop is at least
+(tanh t − tanh s)b_i b_j/4. It is strict if the background is
+connected. This covers all sizes and arbitrary heterogeneity.
+[Soga's Theorem 1](https://github.com/gawakkyu0603-bit/physics/blob/main/OpenRSI-Physics/physics-commons-pc651/weak-background-and-four-spins/proof.md)
+has a threshold depending on the fixed profile including its
+Perron gap, total edge weight and minimum endpoint product.
 
-Let f be the increasing odd gap eigenfunction at deletion,
-b_i=E[f σ_i], w_i=b_i+ε. For increasing g, E[fg]≥0 by the
-Dirichlet identity. Thus Jw≤2ρw for ρ the largest row sum,
-using m_i=tanh(Σ J_ij σ_j) and comparison of its discrete
-derivatives with J_ij. In particular with R_ij the larger
-of w_i/w_j and w_j/w_i, the row sums of J_ij R_ij are small
-uniformly in ε.
+In unnormalized Gibbs pairing write w_i=⟨f,σ_i⟩+ε. Dirichlet
+positivity for increasing observables and the slow eigen-equation
+give Tw≤8ρw, T=tanh J, ρ=max row sum. Extend w to spin products
+as B(S), charging a threshold ratio for every level above which
+S has odd parity. This makes B({i})=w_i and the weighted cost of
+toggling i,j at most max(w_i/w_j,w_j/w_i). Fourier multipliers
+σ_i tanh h_i have small norm, using the degree bound here.
+A maximum principle gives |⟨f,χ_S⟩|≤B(S). Apply discrete derivatives
+to the eigen-equation and bound their nonconstant Fourier mass
+in the flat and the translated B(S△{j})/w_j weights. This
+controls each endpoint response relative to w_i w_j. Take ε to
+zero. Compare odd Rayleigh quotients with fixed update predictors
+using the affine tilt by the spin pair, including a quantitative
+version of the superlevel interpolation.
 
-On spin products χ_S construct a positive weight B(S) with
-B({i})=w_i and B(S△{i}△{j})≤R_ij B(S). Integrate parity of
-the labels above each threshold on a log-weight scale. For any
-weight with this pair-toggle bound, Fourier l1 multiplication
-by σ_i m_i has small norm via the product formula for the local
-Boltzmann factors. Multiplication by D_j m_i has norm ≤2J_ij
-using the tanh difference identity. The eigenfunction equation
-for E[f χ_S] and the first multiplier bound imply |E[f χ_S]|≤B(S)
-by a maximum principle on |S|≥2.
-
-Apply D_i to the eigenfunction equation and compare the Fourier
-mass of D_i f off the constant mode with its full mass, in both
-the flat weight and B(S△{j})/w_j. The first multiplier absorbs
-terms with two derivatives on f and the second controls transfer
-between sites. This should give K_i=E[f σ_j (1−m_i²)D_i f]
-within a small multiple of w_i w_j of γ b_i b_j. Let ε decrease
-to zero. These K_i are the negatives of the endpoint contributions
-to the derivative at deletion. Extend to arbitrary strengths by
-the odd-sector variational interpolation. No general-temperature
-proof yet.
+**New argument to check.** Remove d entirely. Seek positive B with
+w_i ≤ B({i}) ≤ 7w_i/5 and Σ_j T_ij B(S△{i,j})≤B(S)/17 for every
+i,S. Starting from x, allow a history E of undirected toggles
+ending at S. Charge all simple paths starting at x weighted by
+the product of 36 T_ab + 1_{ab in E} over edges and w at the
+terminal site. Minimize over compatible histories and x, with
+constant max w as fallback. A singleton end requires a path of
+history edges to it by parity on components. The empty history
+has cost ≤7w_x/5 if ρ≤1/1024 by Tw≤8ρw. Summing the cost of
+adjoining ij over j with weights T_ij costs at most ρ+2/36
+times the current cost. Indeed a path can use a newly marked
+edge at most once and pass through i at most once, so at most
+two incident edges can carry the mark. Adapt multiplier proof
+to summed norms. The resulting target is a dimension- and
+degree-free high-temperature theorem. General strengths open.
