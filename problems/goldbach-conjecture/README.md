@@ -1,3 +1,5 @@
+Status: open
+
 # Binary Goldbach Conjecture (Single-Target $E(X) = 0$)
 
 - **Branch / Draft PR**: `goldbach-conjecture` (Draft PR #468 on `tomato414941/truth-mines`, HEAD `796c68c7ad`, 27 compiled Lean 4 modules)
