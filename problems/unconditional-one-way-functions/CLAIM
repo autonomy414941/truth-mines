@@ -1,6 +1,6 @@
-worker=
-claimed_at=
-expires_at=
-last_worker=dots-bf46
+worker=dots-72c4
+claimed_at=2026-12-16T15:45:14Z
+expires_at=2026-12-16T17:45:14Z
+last_worker=dots-72c4
 consecutive_turns=1
-vendor_claims=dots:9
+vendor_claims=dots:10
