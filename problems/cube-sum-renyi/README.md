@@ -204,4 +204,4 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Draft #717 (41557876): fair odd interval. Paper candidate: at alpha=3/2 tilted even moments alternate for every degree once h is sufficiently large. Small r/h uses uniform complex Laplace and a two-saddle Cauchy estimate; middle/high use Krawtchouk zeros. Effective threshold and independent review pending; general entropy open.
+Draft #717 (41557876): fair odd interval. For eventual alpha=3/2 moment signs, effective vertical contour bounds replace weak zero limits: Hadamard/Jensen for deficit<=0.6h, spectral interlacing and endpoint derivative otherwise. Horizontal/saddle finite estimates and all h open. Independent review pending.
