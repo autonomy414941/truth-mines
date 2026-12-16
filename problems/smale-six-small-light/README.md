@@ -70,6 +70,6 @@ Author audit of the late moving-cusp charts checked the normalized projection de
 
 ## Boundary regimes for the six-body problem
 
-Draft 526 treats the binary boundary and proper satellite supports near one primary on author inputs. Both common and mixed five-site positive-weight exceptions now lie in a finite set. Mixed-phase stationarity and energy reality on the reflected shape give two eliminants; boundary valuation factors divide universally, and mod 101 degree-preserving gcd witnesses cut all four signed stationary curves to points. Exact replay and static gate passed, independent review pending. The remaining finite candidates are not computed: next isolate real shape solutions using the divided resultants and test the higher critical-value coefficients, or audit the generic valuation bounds independently. Interior untouched.
+Draft 526 treats the binary boundary and proper satellite supports near one primary on author inputs. All common-phase physical poles are now excluded: real simplex coordinates give strict thin-boundary inequalities, and a 150681-box outward search plus local Hessian and injectivity certificates reduces to already excluded equal-weight cases. Only finitely many mixed-phase weights remain uncomputed. Exact algebraic and interval replay and static gate passed; independent review pending. Next isolate mixed candidates by the divided resultants, or use the real frame with its modulus condition to parameterize a three-dimensional interval problem and bound thin faces. Interior untouched.
 
 Status: open
