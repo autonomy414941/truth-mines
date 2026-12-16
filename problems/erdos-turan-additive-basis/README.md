@@ -1,6 +1,6 @@
 # Erdős–Turán on additive bases of order two
 
-Status: open
+Status: parked
 
 Does a set A of nonnegative integers with A+A cofinite necessarily have unbounded ordered two-term representation counts? [Erdős #28](https://www.erdosproblems.com/28).
 
