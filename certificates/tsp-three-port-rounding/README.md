@@ -29,13 +29,11 @@ even for an arbitrary real robust law. This is an
 analytical closure, not a larger finite enumeration.
 
 **Unbounded crossing examples.** [Braided path blocks](braided-paths.md)
-have path-shaped chord intersection graphs of arbitrary length and are
-not reducible by single-slot insertion in reverse. Fixed-profile
-integer transfers cover all four specified end-gap placements.
-[Bidirectional transfers](braided-internal-port.md) also put the
-third port in every central gap for family members with at least
-six chords. A
-36-city strict metric built from their base blocks has a unique
+have path-shaped chord intersection graphs of arbitrary length; the
+padded examples are not reducible by single-slot insertion in reverse.
+[Bidirectional transfers and leaf reversal](braided-internal-port.md)
+cover every feasible port placement on the standard braided word.
+A 36-city strict metric built from their base blocks has a unique
 half-integral optimum with a degree cut outside the two cited subclasses.
 
 ## Reduction to local certificates

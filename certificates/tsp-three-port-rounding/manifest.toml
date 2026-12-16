@@ -126,9 +126,10 @@ argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_braided_paths.py"]
 timeout_seconds = 60
 expect_stdout_contains = ["PASS all four braided path families", "PASS 36-city strict-metric witness has a JKW degree cut"]
 
+
 [[claims.checks]]
-name = "braided-bidirectional-internal-port"
+name = "braided-all-port-placements"
 kind = "positive"
-argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_braided_internal_port.py"]
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_braided_all_ports.py"]
 timeout_seconds = 60
-expect_stdout_contains = ["PASS 26 internal-third-port seeds", "PASS exact tail tables close"]
+expect_stdout_contains = ["PASS 26 internal-third-port seeds", "PASS exact tail tables close", "PASS 16 near-leaf seeds"]

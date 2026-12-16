@@ -74,3 +74,30 @@ shift from zero through 2(k-6). Those translated intervals overlap
 and yield exactly the ranges claimed. The printed seed checks plus
 the finite invariant tables are an unbounded induction, not an
 extrapolation from the additional finite bidirectional replays.
+
+## Completing all port placements on this word
+
+The near-left gaps 0, 1, 2 require only the right transfer; reflection
+gives the three near-right gaps. The verifier contains sixteen
+three-chord seeds: every choice of the left and right padding gaps
+and each of the three near-left gaps, including both orders when two
+ports share a gap. The right profile is fixed or two-periodic, and
+growing it leaves the near-left gap and port order unchanged. Together
+with the central intervals above, this covers every third-port gap
+when both leaf arcs contain a port. For shorter chains one may also
+use the already proved seven-, nine-, eleven- and thirteen-slot results.
+
+If the short arc of an end chord contains no port, delete its two
+endpoints and preserve the intervening internal slot. This is the
+reverse of [internal-slot insertion](interior-insertion.md).
+The reduced cut rule follows by lifting a union-of-pairs cut with
+the deleted pair on the side of the intervening slot, leaving its
+capacity unchanged. Removing an end chord of this specific word
+leaves the same word with one fewer chord. Repeat until both short
+leaf arcs contain ports or the remaining block is one of the small
+proved cases (a single chord, when feasible, is noncrossing).
+The insertion theorem lifts the final law back. Hence **every
+feasible placement of three ports on the standard braided path
+word** has a robust four-thirds law at any length. This does not
+identify that word with all chord diagrams whose intersection graph
+is a path.
