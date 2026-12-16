@@ -30,16 +30,20 @@ For the two cycles X,Y of lengths a,b choose two short words with linearly indep
 
 ## Any fixed number of cycles
 
-A prospective power saving for every fixed number r of cycles uses the following argument. Average short words whose transition matrices form a basis, giving a stochastic P with entries at least 1/(r²n). A stationary distribution p has polynomial integer complexity by eliminating states. The sum of the cycle densities weighted by p is preserved in mean and admits a strict improving step.
+[PR #603](https://github.com/tomato414941/truth-mines/pull/603) proves a power saving for every fixed number r of cycles. Average short words whose transition matrices form a basis, giving a stochastic P with entries at least 1/(r²n). A stationary distribution p has polynomial integer complexity by eliminating states. The sum of the cycle densities weighted by p is preserved in mean and admits a strict improving step.
 
-If one specified density stays O(K/n) through order n/K steps, minorization of P gives a bound O(r²K²/n) on the weighted sum at earlier times. Split at a large multiplicative gap in the p_i. All densities on the frequent cycles are now bounded by B/n for B proportional to r²K² divided by the smallest frequent mass. If any density exceeds 2rB/n, a second linear functional contracts. Its weights on the rare cycles are the expected visit counts before hitting the frequent set, starting with unit mass on each rare cycle. They are at most O(r² n p_i) by comparison with stationary inflow. Contraction therefore takes order r² n times the largest rare mass, up to logarithmic factors. The large gap makes this cheap even repeated for every profile with counts at most 2rB. A strict improvement over the best such profile must eventually force a better bounded profile. This is independent of the number of profiles with a very large count on one rare cycle.
+If one specified density stays at most K²/n through order n/K steps, minorization of P gives a bound O(r²K³/n) on the weighted sum at earlier times. Split at a large multiplicative gap in the p_i. All densities on the frequent cycles are now bounded by B/n for B proportional to r²K² divided by the smallest frequent mass. If any density exceeds 4rB/n, a second linear functional contracts. Its weights on the rare cycles have net outflows between one and two. They are bounded by 2Ar² n p_i by comparison with stationary inflow, where A is an upper bound on the reciprocal of a frequent mass. Contraction therefore takes order r² n times the largest rare mass, up to logarithmic factors. The large gap makes this cheap even repeated for every profile with counts at most 4rB. A strict improvement over the best such profile must eventually force a better bounded profile. This is independent of the number of profiles with a very large count on one rare cycle.
+
+The full proof passed Lean. For rare coordinates start with zero weights and repeatedly add one unit to a coordinate whose weight minus incoming weight is less than one. The stationary mass bounds the construction. At the end these differences are between one and two. This avoids an inverse matrix or any mixing assumption.
+
+Use levels a₀=1, aᵢ₊₁=(R+1)(aᵢ+10) for R cycles. Take k to be the integer root of n of order a_R. Some gap between k^(−aᵢ) and k^(−aᵢ₊₁) works. The result gives a uniform reset bound O_R(n^(3−1/a_R)) by forcing a specified density above k²/n in 2 floor(n/k) blocks. This yields o(n³) even for R log(R+1) ≤ (1−ε) log log n, for fixed ε>0.
 
 ## Next
 
-The abstract argument has passed Lean. For rare coordinates start with zero weights and repeatedly add one unit to a coordinate whose weight minus incoming weight is less than one. The stationary mass bounds the construction. At the end these differences are between one and two. This avoids an inverse matrix or any mixing assumption.
-
-Use levels a₀=1, aᵢ₊₁=(R+1)(aᵢ+10) for R cycles. Take k to be the integer root of n of order a_R. Some gap between k^(−aᵢ) and k^(−aᵢ₊₁) works. The current goal is a uniform reset bound O_R(n^(3−1/a_R)) by forcing a specified density above k²/n in 2 floor(n/k) blocks. Next connect the abstract process to arbitrary cycle systems and prove the rank summation.
+Return to the unrestricted rendezvous problem. Can the fractional accounting method survive disjoint pairs, or can one get a small effective number of profile coordinates without assuming a letter with few cycles?
 
 ## Branch / PR
 
-Branch `two-cycle-reset`, [merged PR #597](https://github.com/tomato414941/truth-mines/pull/597), head `5f54af4e`. All 11 changed Lean modules passed the compiled axiom audit and the static gate. The general fixed-k target remains open. This is the first turn.
+Branch `two-cycle-reset`, [merged PR #597](https://github.com/tomato414941/truth-mines/pull/597), head `5f54af4e`. All 11 changed Lean modules passed the compiled axiom audit and the static gate.
+
+Branch `bounded-cycle-reset`, [Ready PR #603](https://github.com/tomato414941/truth-mines/pull/603), head `4575cab5`. All 20 changed and 5 downstream modules passed the compiled audit. The general fixed-k target remains open. This is the first turn.
