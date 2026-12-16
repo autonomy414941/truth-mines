@@ -6653,12 +6653,21 @@ theorem continuum_slab_and_halfInterval_compatibility_of_octahedralPlaquette
   have hc_lt1 : c_half < 1 := by nlinarith
   exact ⟨hc2_le, hexp_lt1, hc_lt1, hm_pos, le_trans hm_lb hm_ub⟩
 
-/-- **Unified `O_h` Clover `OSQuotientSpace` & Continuous-Time Mass-Gap Sandwich Reduced Solely to
-Pure 3D Spatial-Boundary-Slice Covariance Decay**:
-Combines `hasCenteredGaugeInvariantSlabCovarianceDecay_of_spatialBoundarySlices` with
-`exists_subseq_unified_octahedral_osQuotient_and_continuousTime_massGap`, eliminating all
-temporal-link observables and all 4D bulk degrees of freedom outside the two 3D spatial boundary
-slices `IsFoldedBoundarySpatialLink` from the slab-contraction hypothesis. -/
+/-- **Unified `O_h` Clover `OSQuotientSpace` & Continuous-Time Mass-Gap Sandwich with `hseq_slab`
+Replaced by Exact Separation-`ℓ_k` Pure 3D Spatial-Boundary-Slice Covariance Decay**:
+Combines `hasCenteredGaugeInvariantSlabCovarianceDecay_of_spatialBoundarySlices` (at exact slice
+separation `ℓ_k = ⌈d_blk / a(β_k)⌉`, via `crownAxialGauge` temporal-link elimination and Markov
+conditional Gibbs boundary projection) with
+`exists_subseq_unified_octahedral_osQuotient_and_continuousTime_massGap`. This replaces the 4D bulk
+slab-contraction hypothesis `hseq_slab` by pure 3D spatial-boundary-slice covariance decay
+`hseq_spatial` across `(s * ℓ_k, (s + 1) * ℓ_k)`, while retaining the temporal horizon schedule
+`htemp_sched`, the positive-time half-interval lower ratio `hhalf_ratio`, and the auxiliary-channel
+OS-norm and UV bounds `hos_bd`, `huv_os`. (On general anisotropic tori `Lseq k`,
+`zeroSliceOctahedralScalarPlaquette` enjoys 8-element `(ℤ/2ℤ)³` signed spatial-reflection
+invariance; see
+`exists_subseq_spIso_octahedralCertified_osQuotient_and_continuousTime_massGap_of_spatialBoundarySlices`
+below for spatially isotropic sequences `spIsoTorus (2 * Mseq k) (Ls_seq k)` carrying faithful
+48-element `O_h` symmetry at every lattice step.) -/
 theorem exists_subseq_unified_octahedral_osQuotient_and_continuousTime_massGap_of_spatialBoundarySlices
     {N : ℕ} (hN : 2 ≤ N) {Λ_L δ d_blk q₀ c_half : ℝ}
     (hΛ : 0 < Λ_L) (hδ : 0 < δ) (hd : 0 < d_blk)
@@ -6680,8 +6689,7 @@ theorem exists_subseq_unified_octahedral_osQuotient_and_continuousTime_massGap_o
       (s + 1) * Nat.ceil (d_blk / twoLoopLatticeSpacing N Λ_L (βseq k)) ≤ Mseq k →
       HasSpatialBoundarySliceCovarianceDecay N (Lseq k) (Mseq k)
         (s * Nat.ceil (d_blk / twoLoopLatticeSpacing N Λ_L (βseq k)))
-        (s * Nat.ceil (d_blk / twoLoopLatticeSpacing N Λ_L (βseq k)) +
-          Nat.ceil (d_blk / twoLoopLatticeSpacing N Λ_L (βseq k)) - 1)
+        ((s + 1) * Nat.ceil (d_blk / twoLoopLatticeSpacing N Λ_L (βseq k)))
         (βseq k) q₀)
     (hhalf_ratio : ∀ᶠ k in atTop,
       c_half *
@@ -6779,5 +6787,158 @@ theorem exists_subseq_unified_octahedral_osQuotient_and_continuousTime_massGap_o
   exact exists_subseq_unified_octahedral_osQuotient_and_continuousTime_massGap
     hN hΛ hδ hd hq_pos hq_lt1 hc_pos Lseq Mseq heven βseq hβ_top hphys_vol xseq mseq
     hmesh htemp_sched hseq_slab hhalf_ratio rseq hR_phys Fseq hF Zseq hos_bd huv_os
+
+/-- **Spatially Isotropic (`spIsoTorus`) 48-Element `O_h`-Certified Unified `OSQuotientSpace` &
+Continuous-Time Continuum Mass-Gap Theorem**:
+Along a spatially isotropic 4D torus sequence `spIsoTorus (2 * Mseq k) (Ls_seq k)` (`3 ≤ Ls_seq k`),
+certifies faithful 48-element signed cubic/octahedral (`O_h`, `0++` / `A_{1g}^+`) point-group
+invariance of the origin anchor observable `zeroSliceOctahedralScalarPlaquette 0` and `O_h`-orbit
+invariance of `sliceConnectedCorrelator` at **every** lattice approximation `k`, together with the
+unified `OSQuotientSpace` four-term spectral-gap sandwich and continuous-time limit `H_cont`
+conditional on `htemp_sched`, exact separation-`ℓ_k` pure 3D spatial-boundary-slice covariance decay
+`hseq_spatial`, `hhalf_ratio`, `hos_bd`, and `huv_os` (full continuum Euclidean `SO(4)` rotational
+restoration remains open). -/
+theorem exists_subseq_spIso_octahedralCertified_osQuotient_and_continuousTime_massGap_of_spatialBoundarySlices
+    {N : ℕ} (hN : 2 ≤ N) {Λ_L δ d_blk q₀ c_half : ℝ}
+    (hΛ : 0 < Λ_L) (hδ : 0 < δ) (hd : 0 < d_blk)
+    (hq_pos : 0 < q₀) (hq_lt1 : q₀ < 1) (hc_pos : 0 < c_half)
+    {ι : Type*} [Fintype ι]
+    (Mseq Ls_seq : ℕ → ℕ) [∀ k, NeZero (2 * Mseq k)] [∀ k, NeZero (Ls_seq k)]
+    (hLs3 : ∀ k, 3 ≤ Ls_seq k)
+    (βseq : ℕ → ℝ) (hβ_top : Tendsto βseq atTop atTop)
+    (hphys_time : Tendsto
+      (fun k => ((2 * Mseq k : ℕ) : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) atTop atTop)
+    (hphys_space : Tendsto
+      (fun k => (Ls_seq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) atTop atTop)
+    (mseq : ℕ → ℕ)
+    (hmesh : Tendsto (fun k => (mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k))
+      atTop (nhds δ))
+    (htemp_sched : Tendsto
+      (fun k => ((mseq k : ℝ) ^ 2 * βseq k) / (Mseq k : ℝ))
+      atTop (nhds 0))
+    (hseq_spatial : ∀ᶠ k in atTop, ∀ s : ℕ,
+      (s + 1) * Nat.ceil (d_blk / twoLoopLatticeSpacing N Λ_L (βseq k)) ≤ Mseq k →
+      HasSpatialBoundarySliceCovarianceDecay N
+        (spIsoTorus (2 * Mseq k) (Ls_seq k)) (Mseq k)
+        (s * Nat.ceil (d_blk / twoLoopLatticeSpacing N Λ_L (βseq k)))
+        ((s + 1) * Nat.ceil (d_blk / twoLoopLatticeSpacing N Λ_L (βseq k)))
+        (βseq k) q₀)
+    (hhalf_ratio : ∀ᶠ k in atTop,
+      c_half *
+        sliceConnectedCorrelator N (spIsoTorus (2 * Mseq k) (Ls_seq k)) (βseq k)
+          (zeroSliceOctahedralScalarPlaquette 0) (mseq k / 2) ≤
+      sliceConnectedCorrelator N (spIsoTorus (2 * Mseq k) (Ls_seq k)) (βseq k)
+        (zeroSliceOctahedralScalarPlaquette 0) (mseq k))
+    (rseq : ℕ → ι → ℕ)
+    (hR_phys : ∃ R_phys : ℝ, 0 ≤ R_phys ∧ ∀ᶠ k in atTop, ∀ α : ι,
+      (rseq k α : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) ≤ R_phys)
+    (Fseq : ∀ k, ι → GaugeConfig N (spIsoTorus (2 * Mseq k) (Ls_seq k)) → ℝ)
+    (hF : ∀ k α, IsMultiTimePosWindowObservable (rseq k α) (Fseq k α))
+    (Zseq : ℕ → ι → ℝ)
+    (hos_bd : ∃ B_os : ℝ, 0 ≤ B_os ∧ ∀ᶠ k in atTop, ∀ α : ι,
+      (Zseq k α) ^ 2 *
+        osCorrelator N (spIsoTorus (2 * Mseq k) (Ls_seq k)) (βseq k) (Fseq k α) 0 ≤ B_os)
+    (huv_os : ∀ α : ι,
+      Tendsto
+        (fun k =>
+          ((mseq k : ℝ) *
+            Real.log (max 1 ((Zseq k α) ^ 2 *
+              wilsonVariance N (spIsoTorus (2 * Mseq k) (Ls_seq k)) (βseq k) (Fseq k α)))) /
+          (Mseq k : ℝ))
+        atTop (nhds 0)) :
+    let Lseq : ℕ → Fin 4 → ℕ := fun k => spIsoTorus (2 * Mseq k) (Ls_seq k)
+    let aseq : ℕ → ℕ := fun k => min ((mseq k + 1) / 2) (Lseq k 0 - 1)
+    let Fext : ∀ k, Option ι → GaugeConfig N (Lseq k) → ℝ := fun k o =>
+      match o with
+      | none => fun U => zeroSliceOctahedralScalarPlaquette (0 : Site4D (Lseq k))
+          (timeShiftConfig ((aseq k : ℕ) : ZMod (Lseq k 0)) U)
+      | some α => Fseq k α
+    let Zext : ℕ → Option ι → ℝ := fun k o =>
+      match o with
+      | none => (Real.sqrt (osCorrelator N (Lseq k) (βseq k) (Fext k none) 0))⁻¹
+      | some α => Zseq k α
+    Fintype.card OctahedralGroup48 = 48 ∧
+      (∀ k : ℕ, Function.Injective (octahedralActSite (L₀ := 2 * Mseq k) (L_s := Ls_seq k))) ∧
+      (∀ (k : ℕ) (g : OctahedralGroup48)
+        (U : GaugeConfig N (spIsoTorus (2 * Mseq k) (Ls_seq k))),
+        zeroSliceOctahedralScalarPlaquette (0 : Site4D (spIsoTorus (2 * Mseq k) (Ls_seq k)))
+          (octahedralActConfig g U) =
+        zeroSliceOctahedralScalarPlaquette 0 U) ∧
+      (∀ (k : ℕ) (g : OctahedralGroup48)
+        (x : Site4D (spIsoTorus (2 * Mseq k) (Ls_seq k))) (τ : ℕ),
+        sliceConnectedCorrelator N (spIsoTorus (2 * Mseq k) (Ls_seq k)) (βseq k)
+          (zeroSliceOctahedralScalarPlaquette (octahedralActSite g x)) τ =
+        sliceConnectedCorrelator N (spIsoTorus (2 * Mseq k) (Ls_seq k)) (βseq k)
+          (zeroSliceOctahedralScalarPlaquette x) τ) ∧
+      c_half ≤ 1 ∧
+      ∃ (φ : ℕ → ℕ) (Γ : Option ι → Option ι → ℕ → ℝ)
+        (hΓ : IsJointMultiChannelOSGramFamily Γ)
+        (hbd : ∀ o₁ o₂ : Option ι, ∃ B : ℝ, ∀ n : ℕ, |Γ o₁ o₂ n| ≤ B)
+        (H_cont : ℝ → ℝ),
+        StrictMono φ ∧
+        (∀ (o₁ o₂ : Option ι) (n : ℕ),
+          Tendsto
+            (fun j =>
+              (Zext (φ j) o₁ * Zext (φ j) o₂) *
+                osCrossCorrelator N (Lseq (φ j)) (βseq (φ j))
+                  (Fext (φ j) o₁) (Fext (φ j) o₂) (n * mseq (φ j)))
+            atTop (nhds (Γ o₁ o₂ n))) ∧
+        Γ none none 0 = 1 ∧
+        osChannelClass hΓ none ≠ 0 ∧
+        osQuotientNormSq hΓ (osChannelClass hΓ none) = 1 ∧
+        0 < c_half ^ 2 ∧
+        c_half ^ 2 ≤ osQuotientShiftOpNorm hΓ hbd 1 ∧
+        osQuotientShiftOpNorm hΓ hbd 1 ≤ Real.exp (-δ * ((-Real.log q₀) / d_blk)) ∧
+        Real.exp (-δ * ((-Real.log q₀) / d_blk)) < 1 ∧
+        (∀ n : ℕ, osQuotientShiftOpNorm hΓ hbd n = (osQuotientShiftOpNorm hΓ hbd 1) ^ n) ∧
+        (∀ (n : ℕ) (Ψ : OSQuotientSpace hΓ),
+          osQuotientNormSq hΓ (osQuotientShift hΓ hbd n Ψ) ≤
+            Real.exp (-2 * osQuotientSpectralGap hΓ hbd δ * ((n : ℝ) * δ)) *
+              osQuotientNormSq hΓ Ψ) ∧
+        Continuous H_cont ∧
+        H_cont 0 = 1 ∧
+        (∀ {s t : ℝ}, 0 ≤ s → s ≤ t →
+          0 ≤ H_cont s - H_cont t ∧
+            H_cont s - H_cont t ≤ ((2 * (-Real.log c_half)) / δ) * (t - s)) ∧
+        (∀ T : ℝ, 0 ≤ T → ∀ ε : ℝ, 0 < ε → ∀ᶠ j in atTop,
+          ∀ t ∈ Set.Icc (0 : ℝ) T,
+            |posTimeStepCorrelator N (Lseq (φ j)) (βseq (φ j))
+              (zeroSliceOctahedralScalarPlaquette 0) (mseq (φ j))
+              (twoLoopLatticeSpacing N Λ_L (βseq (φ j))) t - H_cont t| < ε) ∧
+        (∀ n : ℕ, Γ none none n = H_cont ((n : ℝ) * δ)) ∧
+        (∀ Δt : ℝ, 0 < Δt →
+          IsStieltjesHankelPositiveCorrelator (fun n : ℕ => H_cont ((n : ℝ) * Δt)) ∧
+            IsContinuumOSCorrelator (fun n : ℕ => H_cont ((n : ℝ) * Δt))) ∧
+        (∀ t : ℝ, 0 ≤ t →
+          0 < H_cont t ∧
+            Real.exp (-((2 * (-Real.log c_half)) / δ) * t) ≤ H_cont t ∧
+            H_cont t ≤ Real.exp (-((-Real.log q₀) / d_blk) * t)) ∧
+        (∃ m_gap : ℝ,
+          0 < (-Real.log q₀) / d_blk ∧
+          (-Real.log q₀) / d_blk ≤ osQuotientSpectralGap hΓ hbd δ ∧
+          osQuotientSpectralGap hΓ hbd δ ≤ m_gap ∧
+          m_gap ≤ (2 * (-Real.log c_half)) / δ ∧
+          Tendsto (continuumEffectiveMass δ (Γ none none)) atTop (nhds m_gap) ∧
+          Tendsto (fun t : ℝ => (-Real.log (H_cont t)) / t) atTop (nhds m_gap) ∧
+          ∀ Δt : ℝ, 0 < Δt →
+            Tendsto (continuumEffectiveMass Δt (fun n : ℕ => H_cont ((n : ℝ) * Δt)))
+              atTop (nhds m_gap)) := by
+  have hphys_vol : ∀ μ : Fin 4,
+      Tendsto (fun k => ((spIsoTorus (2 * Mseq k) (Ls_seq k) μ : ℕ) : ℝ) *
+        twoLoopLatticeSpacing N Λ_L (βseq k)) atTop atTop := by
+    intro μ
+    rcases μ with ⟨m, hm⟩
+    cases m with
+    | zero => exact hphys_time
+    | succ _ => exact hphys_space
+  refine ⟨card_octahedralGroup48, fun k => octahedralActSite_injective (hLs3 k),
+    fun k g U => (zeroSliceOctahedralScalarPlaquette_octahedralAct g 0 U (βseq k) 0).2.1,
+    fun k g x τ => (zeroSliceOctahedralScalarPlaquette_octahedralAct g x
+      (fun _ => (1 : SUN N)) (βseq k) τ).2.2, ?_⟩
+  exact exists_subseq_unified_octahedral_osQuotient_and_continuousTime_massGap_of_spatialBoundarySlices
+    hN hΛ hδ hd hq_pos hq_lt1 hc_pos
+    (fun k => spIsoTorus (2 * Mseq k) (Ls_seq k)) Mseq (fun _ => rfl)
+    βseq hβ_top hphys_vol (fun _ => 0) mseq hmesh htemp_sched
+    hseq_spatial hhalf_ratio rseq hR_phys Fseq hF Zseq hos_bd huv_os
 
 end TruthMines.YangMills4DMassGap

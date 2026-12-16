@@ -3557,12 +3557,277 @@ theorem wilsonCovariance_past_comp_boundaryTransfer_eq {N : ℕ}
   rw [hμh, hμg]
   exact hstep1.trans hstep2
 
+/-- One-sided past boundary projection preserves Gibbs covariance whenever `g` has no dependence on
+the strict past interior `IsPastFoldedLink M k₁ \ IsFoldedBoundarySpatialLink M k₁` (`k₁ < M`,
+including when `g` lives at the midpoint `x_0 = M`). -/
+theorem wilsonCovariance_pastBoundaryTransfer_left_eq {N : ℕ}
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M k₁ : ℕ}
+    (heven : L 0 = 2 * M) (hk1 : k₁ < M) (β : ℝ)
+    {h g : GaugeConfig N L → ℝ} (hh : Continuous h) (hg : Continuous g)
+    (hg_supp : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L,
+        (¬IsPastFoldedLink M k₁ e ∨ IsFoldedBoundarySpatialLink M k₁ e) → U₁ e = U₂ e) →
+      g U₁ = g U₂) :
+    wilsonCovariance N L β (pastBoundaryTransfer M k₁ β h) g =
+      wilsonCovariance N L β h g := by
+  let hB := pastBoundaryTransfer M k₁ β h
+  have hhB_cont : Continuous hB := continuous_pastBoundaryTransfer M k₁ β hh
+  have hμh : wilsonExpectation N L β hB = wilsonExpectation N L β h :=
+    wilsonExpectation_pastBoundaryTransfer heven hk1 β hh
+  set μh : ℝ := wilsonExpectation N L β h
+  set μg : ℝ := wilsonExpectation N L β g
+  let gm : GaugeConfig N L → ℝ := fun U => g U - μg
+  have hgm_cont : Continuous gm := hg.sub continuous_const
+  have hgm_supp : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L,
+        (¬IsPastFoldedLink M k₁ e ∨ IsFoldedBoundarySpatialLink M k₁ e) → U₁ e = U₂ e) →
+      gm U₁ = gm U₂ := fun U₁ U₂ heq => by
+    dsimp only [gm]; rw [hg_supp U₁ U₂ heq]
+  have ht := wilsonExpectation_pastBoundaryTransfer_mul heven hk1 β hh
+    (ψ := gm) hgm_cont hgm_supp
+  unfold wilsonCovariance
+  rw [hμh]
+  change wilsonExpectation N L β (fun U => (hB U - μh) * gm U) =
+    wilsonExpectation N L β (fun U => (h U - μh) * gm U)
+  have hexpL : (fun U : GaugeConfig N L => (hB U - μh) * gm U) =
+      fun U => hB U * gm U + (-μh) * gm U := by funext U; ring
+  have hexpR : (fun U : GaugeConfig N L => (h U - μh) * gm U) =
+      fun U => h U * gm U + (-μh) * gm U := by funext U; ring
+  rw [hexpL, hexpR,
+    wilsonExpectation_add β
+      (f := fun U => hB U * gm U) (g := fun U => (-μh) * gm U)
+      (hhB_cont.mul hgm_cont) (continuous_const.mul hgm_cont),
+    wilsonExpectation_add β
+      (f := fun U => h U * gm U) (g := fun U => (-μh) * gm U)
+      (hh.mul hgm_cont) (continuous_const.mul hgm_cont),
+    ht]
+
+/-- One-sided complement boundary projection preserves Gibbs covariance with any past-supported `φ`
+(`k₂ < M`), requiring **no** support restriction on `g`. -/
+theorem wilsonCovariance_compBoundaryTransfer_right_eq {N : ℕ}
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M k₂ : ℕ}
+    (heven : L 0 = 2 * M) (hk2 : k₂ < M) (β : ℝ)
+    {φ g : GaugeConfig N L → ℝ} (hφ : Continuous φ) (hg : Continuous g)
+    (hφ_supp : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsPastFoldedLink M k₂ e → U₁ e = U₂ e) → φ U₁ = φ U₂) :
+    wilsonCovariance N L β φ (compBoundaryTransfer M k₂ β g) =
+      wilsonCovariance N L β φ g := by
+  let gB := compBoundaryTransfer M k₂ β g
+  have hgB_cont : Continuous gB := continuous_compBoundaryTransfer M k₂ β hg
+  have hμg : wilsonExpectation N L β gB = wilsonExpectation N L β g :=
+    wilsonExpectation_compBoundaryTransfer heven hk2 β hg
+  set μφ : ℝ := wilsonExpectation N L β φ
+  set μg : ℝ := wilsonExpectation N L β g
+  let φm : GaugeConfig N L → ℝ := fun U => φ U - μφ
+  have hφm_cont : Continuous φm := hφ.sub continuous_const
+  have hφm_supp : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsPastFoldedLink M k₂ e → U₁ e = U₂ e) → φm U₁ = φm U₂ :=
+    fun U₁ U₂ heq => by dsimp only [φm]; rw [hφ_supp U₁ U₂ heq]
+  have ht := wilsonExpectation_compBoundaryTransfer_mul heven hk2 β hg
+    (ψ := φm) hφm_cont hφm_supp
+  unfold wilsonCovariance
+  rw [hμg]
+  change wilsonExpectation N L β (fun U => φm U * (gB U - μg)) =
+    wilsonExpectation N L β (fun U => φm U * (g U - μg))
+  have hexpL : (fun U : GaugeConfig N L => φm U * (gB U - μg)) =
+      fun U => gB U * φm U + (-μg) * φm U := by funext U; ring
+  have hexpR : (fun U : GaugeConfig N L => φm U * (g U - μg)) =
+      fun U => g U * φm U + (-μg) * φm U := by funext U; ring
+  rw [hexpL, hexpR,
+    wilsonExpectation_add β
+      (f := fun U => gB U * φm U) (g := fun U => (-μg) * φm U)
+      (hgB_cont.mul hφm_cont) (continuous_const.mul hφm_cont),
+    wilsonExpectation_add β
+      (f := fun U => g U * φm U) (g := fun U => (-μg) * φm U)
+      (hg.mul hφm_cont) (continuous_const.mul hφm_cont),
+    ht]
+
+/-- At the torus midpoint `k = M` (`L 0 = 2 * M`), `IsPastFoldedLink M M` covers all 4D links
+(`¬IsPastFoldedLink M M` is empty). -/
+theorem isPastFoldedLink_self {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    {M : ℕ} (heven : L 0 = 2 * M) (e : Link4D L) :
+    IsPastFoldedLink M M e := by
+  have hlt : (e.1 0).val < 2 * M := by rw [← heven]; exact ZMod.val_lt (e.1 0)
+  unfold IsPastFoldedLink
+  split_ifs <;> omega
+
+/-- At the torus midpoint `k = M`, the folded spatial boundary `IsFoldedBoundarySpatialLink M M`
+collapses to the single 3D spatial slice `(e.1 0).val = M` (`e.2 ≠ 0`). -/
+theorem isFoldedBoundarySpatialLink_midpoint_iff {M : ℕ} {L : Fin 4 → ℕ} (e : Link4D L) :
+    IsFoldedBoundarySpatialLink M M e ↔ (e.2 ≠ 0 ∧ (e.1 0).val = M) := by
+  unfold IsFoldedBoundarySpatialLink
+  constructor
+  · rintro ⟨hμ, h⟩; refine ⟨hμ, ?_⟩; omega
+  · rintro ⟨hμ, h⟩; exact ⟨hμ, Or.inl h⟩
+
+/-- Single-slice 3D spatial `SU(N)` gauge action acting solely on spatial links at Euclidean time
+`(e.1 0).val = t` and leaving all other spatial slices and all temporal links untouched. -/
+def singleSliceGaugeTransform {N : ℕ} {L : Fin 4 → ℕ}
+    (t : ℕ) (γs : Site4D L → SUN N) (U : GaugeConfig N L) : GaugeConfig N L :=
+  fun e =>
+    if e.2 ≠ 0 ∧ (e.1 0).val = t then
+      γs e.1 * U e * (γs (shiftSite e.1 e.2))⁻¹
+    else U e
+
+/-- **Decoupled Two-Slice `G_3D × G_3D` Gauge Invariance on Folded Spatial Boundary Collars**:
+Every globally `SU(N)` gauge-invariant observable `f` supported on `IsFoldedBoundarySpatialLink M k`
+is **independently** invariant under 3D spatial gauge transformations acting on a single slice `t`
+(holding the complementary slice of the folded collar fixed when `1 ≤ k < M`), although `f` may
+still be a nonlinear joint function of both slices `(x_0 = k, x_0 = 2M - k)` evaluated under the
+full 4D Wilson Gibbs measure. -/
+theorem isFoldedBoundarySpatialLink_singleSliceGaugeTransform {N : ℕ} {L : Fin 4 → ℕ}
+    {M k t : ℕ} {f : GaugeConfig N L → ℝ}
+    (hfg : ∀ (γ : Site4D L → SUN N) (U : GaugeConfig N L), f (gaugeTransform γ U) = f U)
+    (hf_supp : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsFoldedBoundarySpatialLink M k e → U₁ e = U₂ e) → f U₁ = f U₂)
+    (γs : Site4D L → SUN N) (U : GaugeConfig N L) :
+    f (singleSliceGaugeTransform t γs U) = f U := by
+  let γ : Site4D L → SUN N := fun x => if (x 0).val = t then γs x else 1
+  have hcong : f (singleSliceGaugeTransform t γs U) = f (gaugeTransform γ U) := by
+    refine hf_supp _ _ fun ⟨x, μ⟩ he => ?_
+    have hμ : μ ≠ 0 := he.1
+    have hsh0 : shiftSite x μ 0 = x 0 := by
+      unfold shiftSite; exact Function.update_of_ne hμ.symm _ x
+    unfold singleSliceGaugeTransform gaugeTransform
+    dsimp only [γ]
+    rw [hsh0]
+    by_cases hxt : (x 0).val = t
+    · simp [hμ, hxt]
+    · simp [hxt]
+  rw [hcong, hfg γ U]
+
+private def prevTimeSite {L : Fin 4 → ℕ} (x : Site4D L) : Site4D L :=
+  Function.update x 0 (x 0 - 1)
+
+private theorem prevTimeSite_shiftSite_zero {L : Fin 4 → ℕ} (x : Site4D L) :
+    prevTimeSite (shiftSite x 0) = x := by
+  ext μ
+  unfold prevTimeSite shiftSite
+  by_cases hμ : μ = 0
+  · subst hμ; simp
+  · simp [Function.update_of_ne hμ]
+
+private def crownAxialGauge (M m : ℕ) {N : ℕ} {L : Fin 4 → ℕ}
+    (U : GaugeConfig N L) (x : Site4D L) : SUN N :=
+  if (x 0).val = m then (U (x, 0))⁻¹
+  else if (x 0).val + m = 2 * M then U (prevTimeSite x, 0)
+  else 1
+
+/-- **Temporal-Crown Local Axial Gauge Elimination (`2 ≤ k₂ ≤ M`)**:
+Because `¬IsPastFoldedLink M (k₂ - 1)` contains **no** spatial links on the outer slices
+`x_0 = k₂ - 1` and `x_0 = 2M - k₂ + 1` (which are disjoint whenever `2 ≤ k₂ ≤ M`), all temporal
+links connecting `k₂ - 1 → k₂` and `2M - k₂ → 2M - k₂ + 1` meet degree-1 pendant vertices in the
+support of `¬IsPastFoldedLink M (k₂ - 1)` and are simultaneously gauged to `1` by `crownAxialGauge`.
+Consequently, **every** globally `SU(N)` gauge-invariant observable `g` supported on
+`¬IsPastFoldedLink M (k₂ - 1)` depends exclusively on
+`(¬IsPastFoldedLink M k₂) ∪ IsFoldedBoundarySpatialLink M k₂`. -/
+theorem gaugeInvariant_congr_comp_and_boundary_of_not_past_pred {N : ℕ}
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M k₂ : ℕ}
+    (heven : L 0 = 2 * M) (hk2_ge : 2 ≤ k₂) (hk2_le : k₂ ≤ M)
+    {g : GaugeConfig N L → ℝ}
+    (hgg : ∀ (γ : Site4D L → SUN N) (U : GaugeConfig N L), g (gaugeTransform γ U) = g U)
+    (hg_supp : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, ¬IsPastFoldedLink M (k₂ - 1) e → U₁ e = U₂ e) → g U₁ = g U₂)
+    {U₁ U₂ : GaugeConfig N L}
+    (heq : ∀ e : Link4D L,
+      (¬IsPastFoldedLink M k₂ e ∨ IsFoldedBoundarySpatialLink M k₂ e) → U₁ e = U₂ e) :
+    g U₁ = g U₂ := by
+  set m : ℕ := k₂ - 1
+  have hm1 : 1 ≤ m := by omega
+  have hmM : m < M := by omega
+  have hmk2 : m + 1 = k₂ := by omega
+  rw [← hgg (crownAxialGauge M m U₁) U₁, ← hgg (crownAxialGauge M m U₂) U₂]
+  refine hg_supp _ _ fun ⟨x, μ⟩ he => ?_
+  have hx_lt : (x 0).val < 2 * M := by rw [← heven]; exact ZMod.val_lt (x 0)
+  by_cases hμ : μ = 0
+  · subst hμ
+    have he_bounds : m ≤ (x 0).val ∧ (x 0).val + m < 2 * M := by
+      unfold IsPastFoldedLink at he
+      simp only [↓reduceIte] at he
+      omega
+    have hsh_val : (shiftSite x 0 0).val = (x 0).val + 1 := by
+      have hlt1 : (x 0).val + 1 < L 0 := by omega
+      simp only [shiftSite, Function.update_self, zmod_val_add_one_boundary, hlt1, ↓reduceIte]
+    have hval_crown : ∀ U : GaugeConfig N L,
+        gaugeTransform (crownAxialGauge M m U) U (x, 0) =
+          if (x 0).val = m ∨ (x 0).val + m + 1 = 2 * M then 1 else U (x, 0) := by
+      intro U
+      by_cases hxm : (x 0).val = m
+      · have hsh_ne1 : (shiftSite x 0 0).val ≠ m := by omega
+        have hsh_ne2 : (shiftSite x 0 0).val + m ≠ 2 * M := by omega
+        simp [gaugeTransform, crownAxialGauge, hxm, hsh_ne1, hsh_ne2]
+      · by_cases hx2 : (x 0).val + m + 1 = 2 * M
+        · have hx_ne2 : (x 0).val + m ≠ 2 * M := by omega
+          have hsh_ne1 : (shiftSite x 0 0).val ≠ m := by omega
+          have hsh_eq2 : (shiftSite x 0 0).val + m = 2 * M := by omega
+          simp [gaugeTransform, crownAxialGauge, hxm, hx2, hx_ne2, hsh_ne1, hsh_eq2,
+            prevTimeSite_shiftSite_zero]
+        · have hx_ne2 : (x 0).val + m ≠ 2 * M := by omega
+          have hsh_ne1 : (shiftSite x 0 0).val ≠ m := by omega
+          have hsh_ne2 : (shiftSite x 0 0).val + m ≠ 2 * M := by omega
+          simp [gaugeTransform, crownAxialGauge, hxm, hx2, hx_ne2, hsh_ne1, hsh_ne2]
+    rw [hval_crown U₁, hval_crown U₂]
+    split_ifs with hcrown
+    · rfl
+    · refine heq (x, 0) (Or.inl ?_)
+      rw [← hmk2]
+      unfold IsPastFoldedLink
+      simp only [↓reduceIte]
+      omega
+  · have he_bounds : m < (x 0).val ∧ (x 0).val + m < 2 * M := by
+      unfold IsPastFoldedLink at he
+      simp only [hμ, ↓reduceIte] at he
+      omega
+    have hsh0 : shiftSite x μ 0 = x 0 := by
+      unfold shiftSite; exact Function.update_of_ne (Ne.symm hμ) _ x
+    have hx_ne1 : (x 0).val ≠ m := by omega
+    have hx_ne2 : (x 0).val + m ≠ 2 * M := by omega
+    have hval_sp : ∀ U : GaugeConfig N L,
+        gaugeTransform (crownAxialGauge M m U) U (x, μ) = U (x, μ) := by
+      intro U
+      unfold gaugeTransform crownAxialGauge
+      dsimp only
+      rw [hsh0]
+      simp [hx_ne1, hx_ne2]
+    rw [hval_sp U₁, hval_sp U₂]
+    refine heq (x, μ) ?_
+    rw [← hmk2]
+    by_cases hbd : (x 0).val = m + 1 ∨ (x 0).val + (m + 1) = 2 * M
+    · exact Or.inr ⟨hμ, hbd⟩
+    · refine Or.inl ?_
+      unfold IsPastFoldedLink
+      simp only [hμ, ↓reduceIte]
+      omega
+
+/-- **Midpoint Endpoint Reduction (`k₂ = M`, `2 ≤ M`)**:
+At the torus midpoint `k₂ = M` (`L 0 = 2 * M`), every globally `SU(N)` gauge-invariant observable `g`
+supported on `¬IsPastFoldedLink M (M - 1)` depends **exclusively** on the single midpoint 3D spatial
+slice `IsFoldedBoundarySpatialLink M M` (`x_0 = M`), with all `2 * L 1 * L 2 * L 3` adjacent
+temporal links (`M - 1 → M` and `M → M + 1`) gauged away simultaneously. -/
+theorem gaugeInvariant_congr_midpointSpatialSlice_of_not_past_pred {N : ℕ}
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M : ℕ}
+    (heven : L 0 = 2 * M) (hM : 2 ≤ M)
+    {g : GaugeConfig N L → ℝ}
+    (hgg : ∀ (γ : Site4D L → SUN N) (U : GaugeConfig N L), g (gaugeTransform γ U) = g U)
+    (hg_supp : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, ¬IsPastFoldedLink M (M - 1) e → U₁ e = U₂ e) → g U₁ = g U₂)
+    {U₁ U₂ : GaugeConfig N L}
+    (heq : ∀ e : Link4D L, IsFoldedBoundarySpatialLink M M e → U₁ e = U₂ e) :
+    g U₁ = g U₂ := by
+  refine gaugeInvariant_congr_comp_and_boundary_of_not_past_pred heven hM le_rfl hgg hg_supp
+    fun e he => ?_
+  rcases he with hnp | hbd
+  · exact absurd (isPastFoldedLink_self heven e) hnp
+  · exact heq e hbd
+
 /-- **Pure 3D Spatial-Boundary-Slice Gauge-Invariant Covariance–Variance Decay**:
-Bounds `Cov_β(h, g)² ≤ q² * Var_β(h) * Var_β(g)` **exclusively** for continuous globally `SU(N)`
-gauge-invariant observables `(h, g)` supported on the two pure 3D spatial boundary slices
-`IsFoldedBoundarySpatialLink M k₁` (`x_0 ∈ {k₁, 2M - k₁}`) and
-`IsFoldedBoundarySpatialLink M k₂` (`x_0 ∈ {k₂, 2M - k₂}`), eliminating all temporal-link
-observables and all 4D bulk degrees of freedom outside those two 3D spatial collars. -/
+Bounds `Cov_β(h, g)² ≤ q² * Var_β(h) * Var_β(g)` under the 4D `SU(N)` Wilson measure **exclusively**
+for continuous globally `SU(N)` gauge-invariant observables `(h, g)` supported on the two pure 3D
+spatial boundary collars `IsFoldedBoundarySpatialLink M k₁` and `IsFoldedBoundarySpatialLink M k₂`,
+eliminating all temporal-link observables and all 4D bulk degrees of freedom outside those collars.
+(Note: at `k = 0` and `k = M`, `IsFoldedBoundarySpatialLink M k` is a single 3D spatial slice
+`x_0 = 0` or `x_0 = M`; at interior radii `1 ≤ k < M`, it consists of the two spatial slices
+`x_0 = k` and `x_0 = 2M - k`, and `h` or `g` may depend jointly on both slices of its collar.) -/
 def HasSpatialBoundarySliceCovarianceDecay (N : ℕ) (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)]
     (M k₁ k₂ : ℕ) (β q : ℝ) : Prop :=
   ∀ (h g : GaugeConfig N L → ℝ), Continuous h → Continuous g →
@@ -3575,69 +3840,111 @@ def HasSpatialBoundarySliceCovarianceDecay (N : ℕ) (L : Fin 4 → ℕ) [∀ μ
     (wilsonCovariance N L β h g) ^ 2 ≤
       q ^ 2 * wilsonVariance N L β h * wilsonVariance N L β g
 
-/-- **Exact Sufficiency of Pure 3D Spatial-Boundary-Slice Covariance Decay for Full 4D Bulk
-`HasCenteredGaugeInvariantSlabCovarianceDecay` (`ℓ ≥ 2`)**:
-If pure 3D spatial-slice gauge-invariant observables on `IsFoldedBoundarySpatialLink M (s * ℓ)` and
-`IsFoldedBoundarySpatialLink M (s * ℓ + ℓ - 1)` obey covariance decay with factor `q` across each
-block `(s + 1) * ℓ ≤ M`, then `HasCenteredGaugeInvariantSlabCovarianceDecay N L M ℓ β q` holds across
-**all** 4D past/future bulk gauge-invariant observables (both spatial and temporal). -/
+/-- **Exact Sufficiency of Pure 3D Spatial-Boundary-Slice Covariance Decay at Full Separation `ℓ`
+for 4D Bulk `HasCenteredGaugeInvariantSlabCovarianceDecay` (`ℓ ≥ 2`)**:
+Combining `crownAxialGauge` temporal-link elimination on `¬IsPastFoldedLink M ((s + 1) * ℓ - 1)`
+with Markov conditional Gibbs projections (`pastBoundaryTransfer`, and `compBoundaryTransfer` when
+`(s + 1) * ℓ < M` or direct midpoint collapse when `(s + 1) * ℓ = M`) upgrades pure 3D
+spatial-boundary-slice covariance decay at **full separation `ℓ`** (`s * ℓ` to `(s + 1) * ℓ`)
+directly to `HasCenteredGaugeInvariantSlabCovarianceDecay N L M ℓ β q`. -/
 theorem hasCenteredGaugeInvariantSlabCovarianceDecay_of_spatialBoundarySlices {N : ℕ}
     {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M ℓ : ℕ}
     (heven : L 0 = 2 * M) (hℓ : 2 ≤ ℓ) (β q : ℝ)
     (hspatial : ∀ s : ℕ, (s + 1) * ℓ ≤ M →
-      HasSpatialBoundarySliceCovarianceDecay N L M (s * ℓ) (s * ℓ + ℓ - 1) β q) :
+      HasSpatialBoundarySliceCovarianceDecay N L M (s * ℓ) ((s + 1) * ℓ) β q) :
     HasCenteredGaugeInvariantSlabCovarianceDecay N L M ℓ β q := by
   intro s hs h g hh hg hhg hgg hh_supp hg_supp
   set k₁ : ℕ := s * ℓ
-  set k₂ : ℕ := s * ℓ + ℓ - 1
-  have hk12 : k₁ ≤ k₂ := by dsimp [k₁, k₂]; omega
-  have hk2 : k₂ < M := by
-    have : (s + 1) * ℓ = s * ℓ + ℓ := Nat.succ_mul s ℓ
-    dsimp [k₂]; omega
-  have hk1 : k₁ < M := lt_of_le_of_lt hk12 hk2
+  set k₂ : ℕ := (s + 1) * ℓ
+  have hk2_eq : k₂ = s * ℓ + ℓ := Nat.succ_mul s ℓ
+  have hk2_pred : k₂ - 1 = s * ℓ + ℓ - 1 := by rw [hk2_eq]
+  have hk2_ge : 2 ≤ k₂ := by omega
+  have hk1_lt_M : k₁ < M := by omega
+  have hk1_le_pred : k₁ ≤ s * ℓ + ℓ - 1 := by omega
   let hB := pastBoundaryTransfer M k₁ β h
-  let gB := compBoundaryTransfer M k₂ β g
   have hhB_cont : Continuous hB := continuous_pastBoundaryTransfer M k₁ β hh
-  have hgB_cont : Continuous gB := continuous_compBoundaryTransfer M k₂ β hg
   have hhB_gauge : ∀ (γ : Site4D L → SUN N) (U : GaugeConfig N L),
       hB (gaugeTransform γ U) = hB U :=
-    pastBoundaryTransfer_gaugeTransform heven hk1 β hh hhg
-  have hgB_gauge : ∀ (γ : Site4D L → SUN N) (U : GaugeConfig N L),
-      gB (gaugeTransform γ U) = gB U :=
-    compBoundaryTransfer_gaugeTransform heven hk2 β hg hgg
+    pastBoundaryTransfer_gaugeTransform heven hk1_lt_M β hh hhg
   have hhB_bd : ∀ U₁ U₂ : GaugeConfig N L,
       (∀ e : Link4D L, IsFoldedBoundarySpatialLink M k₁ e → U₁ e = U₂ e) → hB U₁ = hB U₂ :=
-    fun _ _ heq => pastBoundaryTransfer_congr_boundary heven hk1 β hh_supp heq
-  have hgB_bd : ∀ U₁ U₂ : GaugeConfig N L,
-      (∀ e : Link4D L, IsFoldedBoundarySpatialLink M k₂ e → U₁ e = U₂ e) → gB U₁ = gB U₂ :=
-    fun _ _ heq =>
-      compBoundaryTransfer_congr_boundary heven hk2 β
-        (fun U₁ U₂ hcond => hg_supp U₁ U₂ fun e he => hcond e (Or.inl he)) heq
-  have hcov_eq :=
-    wilsonCovariance_past_comp_boundaryTransfer_eq heven hk12 hk2 β hh hg hh_supp hg_supp
-  have hvar_h := wilsonVariance_pastBoundaryTransfer_le heven hk1 β hh
-  have hvar_g := wilsonVariance_compBoundaryTransfer_le heven hk2 β hg
+    fun _ _ heq => pastBoundaryTransfer_congr_boundary heven hk1_lt_M β hh_supp heq
+  have hg_supp_k1 : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L,
+        (¬IsPastFoldedLink M k₁ e ∨ IsFoldedBoundarySpatialLink M k₁ e) → U₁ e = U₂ e) →
+      g U₁ = g U₂ := fun U₁ U₂ heq =>
+    hg_supp U₁ U₂ fun e he2 =>
+      heq e (Or.inl fun he1 => he2 (IsPastFoldedLink.mono hk1_le_pred he1))
+  have hcov_past : wilsonCovariance N L β hB g = wilsonCovariance N L β h g :=
+    wilsonCovariance_pastBoundaryTransfer_left_eq heven hk1_lt_M β hh hg hg_supp_k1
+  have hvar_h : wilsonVariance N L β hB ≤ wilsonVariance N L β h :=
+    wilsonVariance_pastBoundaryTransfer_le heven hk1_lt_M β hh
   have hVhB_nn : 0 ≤ wilsonVariance N L β hB := by
     unfold wilsonVariance wilsonExpectation
     exact div_nonneg
       (integral_nonneg fun U => mul_nonneg (sq_nonneg _) (le_of_lt (boltzmannWeight_pos β U)))
       (le_of_lt (partitionFunction_pos N L β))
-  have hVgB_nn : 0 ≤ wilsonVariance N L β gB := by
+  have hVg_nn : 0 ≤ wilsonVariance N L β g := by
     unfold wilsonVariance wilsonExpectation
     exact div_nonneg
       (integral_nonneg fun U => mul_nonneg (sq_nonneg _) (le_of_lt (boltzmannWeight_pos β U)))
       (le_of_lt (partitionFunction_pos N L β))
   have hVh_nn : 0 ≤ wilsonVariance N L β h := le_trans hVhB_nn hvar_h
-  calc
-    (wilsonCovariance N L β h g) ^ 2
-        = (wilsonCovariance N L β hB gB) ^ 2 := by rw [hcov_eq]
-    _ ≤ q ^ 2 * wilsonVariance N L β hB * wilsonVariance N L β gB :=
-          hspatial s hs hB gB hhB_cont hgB_cont hhB_gauge hgB_gauge hhB_bd hgB_bd
-    _ ≤ q ^ 2 * wilsonVariance N L β h * wilsonVariance N L β gB :=
-          mul_le_mul_of_nonneg_right
-            (mul_le_mul_of_nonneg_left hvar_h (sq_nonneg q)) hVgB_nn
-    _ ≤ q ^ 2 * wilsonVariance N L β h * wilsonVariance N L β g :=
-          mul_le_mul_of_nonneg_left hvar_g (mul_nonneg (sq_nonneg q) hVh_nn)
+  have hg_pred : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, ¬IsPastFoldedLink M (k₂ - 1) e → U₁ e = U₂ e) → g U₁ = g U₂ := by
+    simpa only [hk2_pred] using hg_supp
+  by_cases hk2_lt : k₂ < M
+  · have hk12 : k₁ ≤ k₂ := by omega
+    let gB := compBoundaryTransfer M k₂ β g
+    have hgB_cont : Continuous gB := continuous_compBoundaryTransfer M k₂ β hg
+    have hgB_gauge : ∀ (γ : Site4D L → SUN N) (U : GaugeConfig N L),
+        gB (gaugeTransform γ U) = gB U :=
+      compBoundaryTransfer_gaugeTransform heven hk2_lt β hg hgg
+    have hg_crown : ∀ U₁ U₂ : GaugeConfig N L,
+        (∀ e : Link4D L,
+          (¬IsPastFoldedLink M k₂ e ∨ IsFoldedBoundarySpatialLink M k₂ e) → U₁ e = U₂ e) →
+        g U₁ = g U₂ := fun _ _ heq =>
+      gaugeInvariant_congr_comp_and_boundary_of_not_past_pred heven hk2_ge hs hgg hg_pred heq
+    have hgB_bd : ∀ U₁ U₂ : GaugeConfig N L,
+        (∀ e : Link4D L, IsFoldedBoundarySpatialLink M k₂ e → U₁ e = U₂ e) → gB U₁ = gB U₂ :=
+      fun _ _ heq => compBoundaryTransfer_congr_boundary heven hk2_lt β hg_crown heq
+    have hhB_past_k2 : ∀ U₁ U₂ : GaugeConfig N L,
+        (∀ e : Link4D L, IsPastFoldedLink M k₂ e → U₁ e = U₂ e) → hB U₁ = hB U₂ :=
+      fun _ _ heq => hhB_bd _ _ fun e he => heq e (IsPastFoldedLink.mono hk12 he.isPastFoldedLink)
+    have hcov_comp : wilsonCovariance N L β hB gB = wilsonCovariance N L β hB g :=
+      wilsonCovariance_compBoundaryTransfer_right_eq heven hk2_lt β hhB_cont hg hhB_past_k2
+    have hvar_g : wilsonVariance N L β gB ≤ wilsonVariance N L β g :=
+      wilsonVariance_compBoundaryTransfer_le heven hk2_lt β hg
+    have hVgB_nn : 0 ≤ wilsonVariance N L β gB := by
+      unfold wilsonVariance wilsonExpectation
+      exact div_nonneg
+        (integral_nonneg fun U => mul_nonneg (sq_nonneg _) (le_of_lt (boltzmannWeight_pos β U)))
+        (le_of_lt (partitionFunction_pos N L β))
+    calc
+      (wilsonCovariance N L β h g) ^ 2
+          = (wilsonCovariance N L β hB gB) ^ 2 := by rw [← hcov_past, ← hcov_comp]
+      _ ≤ q ^ 2 * wilsonVariance N L β hB * wilsonVariance N L β gB :=
+            hspatial s hs hB gB hhB_cont hgB_cont hhB_gauge hgB_gauge hhB_bd hgB_bd
+      _ ≤ q ^ 2 * wilsonVariance N L β h * wilsonVariance N L β gB :=
+            mul_le_mul_of_nonneg_right
+              (mul_le_mul_of_nonneg_left hvar_h (sq_nonneg q)) hVgB_nn
+      _ ≤ q ^ 2 * wilsonVariance N L β h * wilsonVariance N L β g :=
+            mul_le_mul_of_nonneg_left hvar_g (mul_nonneg (sq_nonneg q) hVh_nn)
+  · have hk2_eqM : k₂ = M := by omega
+    have hM2 : 2 ≤ M := by omega
+    have hg_mid : ∀ U₁ U₂ : GaugeConfig N L,
+        (∀ e : Link4D L, IsFoldedBoundarySpatialLink M k₂ e → U₁ e = U₂ e) → g U₁ = g U₂ := by
+      intro U₁ U₂ heq
+      rw [hk2_eqM] at hg_pred heq
+      exact gaugeInvariant_congr_midpointSpatialSlice_of_not_past_pred heven hM2 hgg hg_pred heq
+    calc
+      (wilsonCovariance N L β h g) ^ 2
+          = (wilsonCovariance N L β hB g) ^ 2 := by rw [← hcov_past]
+      _ ≤ q ^ 2 * wilsonVariance N L β hB * wilsonVariance N L β g :=
+            hspatial s hs hB g hhB_cont hg hhB_gauge hgg hhB_bd hg_mid
+      _ ≤ q ^ 2 * wilsonVariance N L β h * wilsonVariance N L β g :=
+            mul_le_mul_of_nonneg_right
+              (mul_le_mul_of_nonneg_left hvar_h (sq_nonneg q)) hVg_nn
 
 /-- **Exact Necessity of Pure 3D Spatial-Boundary-Slice Covariance Decay at Separation `ℓ`**:
 Conversely, `HasCenteredGaugeInvariantSlabCovarianceDecay N L M ℓ β q` (`2 ≤ ℓ`, `L 0 = 2 * M`)
@@ -3661,8 +3968,21 @@ theorem hasSpatialBoundarySliceCovarianceDecay_of_centeredSlabCovariance {N : �
   rw [← heq_pred]
   exact he.not_isPastFoldedLink_pred heven h1 hs
 
-/-- Concrete finite-torus 4D `SU(N)` satisfiability witness for
-`HasSpatialBoundarySliceCovarianceDecay` at every `(s + 1) * ℓ ≤ M` (`2 ≤ ℓ`, `β ≥ 0`). -/
+/-- **Exact If-And-Only-If Equivalence Between Full 4D Centered Slab Covariance Decay and Pure 3D
+Spatial-Boundary-Slice Covariance Decay at Identical Separation `ℓ` (`2 ≤ ℓ`)**: -/
+theorem hasCenteredGaugeInvariantSlabCovarianceDecay_iff_spatialBoundarySlices {N : ℕ}
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M ℓ : ℕ}
+    (heven : L 0 = 2 * M) (hℓ : 2 ≤ ℓ) (β q : ℝ) :
+    HasCenteredGaugeInvariantSlabCovarianceDecay N L M ℓ β q ↔
+      (∀ s : ℕ, (s + 1) * ℓ ≤ M →
+        HasSpatialBoundarySliceCovarianceDecay N L M (s * ℓ) ((s + 1) * ℓ) β q) :=
+  ⟨hasSpatialBoundarySliceCovarianceDecay_of_centeredSlabCovariance heven hℓ,
+   hasCenteredGaugeInvariantSlabCovarianceDecay_of_spatialBoundarySlices heven hℓ β q⟩
+
+/-- Concrete finite-torus 4D `SU(N)` satisfiability witness directly satisfying the exact sufficient
+and necessary condition `(s * ℓ)` to `((s + 1) * ℓ)` (`2 ≤ ℓ`, `β ≥ 0`). Note that the Doeblin
+contraction factor `(1 - exp(-12 β L_1 L_2 L_3))^{ℓ / 2}` approaches `1` in the weak-coupling or
+large-spatial-volume limit and serves solely as a finite-torus non-vacuity witness. -/
 theorem hasSpatialBoundarySliceCovarianceDecay_of_doeblin {N : ℕ} (hN : 1 ≤ N)
     {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M ℓ : ℕ} (heven : L 0 = 2 * M)
     (hℓ : 2 ≤ ℓ) {β : ℝ} (hβ : 0 ≤ β) :
@@ -3671,5 +3991,15 @@ theorem hasSpatialBoundarySliceCovarianceDecay_of_doeblin {N : ℕ} (hN : 1 ≤ 
         (Real.sqrt (1 - Real.exp (-12 * β * ((L 1 * L 2 * L 3 : ℕ) : ℝ))) ^ ℓ) :=
   hasSpatialBoundarySliceCovarianceDecay_of_centeredSlabCovariance heven hℓ
     (hasCenteredGaugeInvariantSlabCovarianceDecay_of_doeblin hN heven hℓ hβ)
+
+/-- Spatial-volume-uniform `β = 0` satisfiability witness (`q = 0 < 1` across all 4D tori `L` and
+all `2 ≤ ℓ`) directly for the exact sufficient and necessary condition `(s * ℓ)` to `((s + 1) * ℓ)`. -/
+theorem hasSpatialBoundarySliceCovarianceDecay_zero_coupling {N : ℕ} (hN : 1 ≤ N)
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M ℓ : ℕ} (heven : L 0 = 2 * M)
+    (hℓ : 2 ≤ ℓ) :
+    ∀ s : ℕ, (s + 1) * ℓ ≤ M →
+      HasSpatialBoundarySliceCovarianceDecay N L M (s * ℓ) ((s + 1) * ℓ) 0 0 :=
+  hasSpatialBoundarySliceCovarianceDecay_of_centeredSlabCovariance heven hℓ
+    (hasCenteredGaugeInvariantSlabCovarianceDecay_zero_coupling hN heven hℓ)
 
 end TruthMines.YangMills4DMassGap

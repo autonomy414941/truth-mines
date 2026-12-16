@@ -263,8 +263,12 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
      finite-torus and continuum `(q₀, d_blk, c_half, δ)` compatibility gates
      (`halfIntervalRatio_sq_le_of_centeredSlabCovariance`,
      `octahedralPlaquette_halfIntervalRatio_sq_le_of_centeredSlabCovariance`,
-     `continuum_slab_and_halfInterval_compatibility_of_octahedralPlaquette`), and pure 3D
-     spatial-boundary-slice Markov reduction
-     (`hasCenteredGaugeInvariantSlabCovarianceDecay_of_spatialBoundarySlices`,
-     `exists_subseq_unified_octahedral_osQuotient_and_continuousTime_massGap_of_spatialBoundarySlices`).
+     `continuum_slab_and_halfInterval_compatibility_of_octahedralPlaquette`), exact temporal-crown
+     axial gauge elimination and separation-`ℓ` if-and-only-if 3D spatial-boundary-slice Markov
+     reduction (`gaugeInvariant_congr_comp_and_boundary_of_not_past_pred`,
+     `gaugeInvariant_congr_midpointSpatialSlice_of_not_past_pred`,
+     `hasCenteredGaugeInvariantSlabCovarianceDecay_iff_spatialBoundarySlices`,
+     `exists_subseq_unified_octahedral_osQuotient_and_continuousTime_massGap_of_spatialBoundarySlices`),
+     and spatially isotropic (`spIsoTorus`) 48-element `O_h`-certified continuum mass-gap sandwich
+     (`exists_subseq_spIso_octahedralCertified_osQuotient_and_continuousTime_massGap_of_spatialBoundarySlices`).
 -/
