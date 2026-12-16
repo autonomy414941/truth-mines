@@ -92,8 +92,9 @@ Author audit of the late moving-cusp charts checked the normalized projection de
 
 
 
+
 ## Separate 4+2 chamber
 
-Draft 526 gives 4968 for four equal primaries and uniform finiteness near equality. For two equal primary pairs, an analytic boundary at deviation of order S^(2/3) separates counts 4968 and 4960, with 4960 at equality. Exact interval/algebra replays passed; independent analytic review remains. Next: symmetry-breaking perturbations.
+Draft 526 gives the exact four-equal-primary count 4968 and sharp uniform upper bound 4968 in its moving-primary neighbourhood. The general lower estimate is 4932, not claimed sharp. The two-pair slice has an analytic threshold separating 4968 and 4960 with 4960 on the boundary. Interval and algebra replays passed for inputs; angular multiplicity bound uses analytic convergence and Rolle, not Lean or independent review. Next: independently audit the chamber and improve the lower bound or classify asymmetric count transitions.
 
 Status: open
