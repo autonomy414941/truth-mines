@@ -1,0 +1,132 @@
+schema_version = 1
+family = "ppw-eigenvalue-sum-conjecture-3d"
+description = "Dual independent standard-tier interval-arithmetic certificates (C++20 IEEE-754 FE_UPWARD directed rounding and pure Python 3.12 stdlib 160-bit dyadic integer interval arithmetic) covering the full 2D ordered anisotropy simplex 0 <= p + q < 1 across 73 rational Barta regions (1 Regime I O(h^2)-divided unit-ball corner triangle + 42 unit-ball trapezoid triangles + 30 two-zone outer-ellipsoid trapezoid triangles) for the three-dimensional Payne-Polya-Weinberger eigenvalue sum conjecture (lambda_2 + lambda_3 + lambda_4) / lambda_1 <= 3 * j_{3/2,1}^2 / pi^2."
+
+[[claims]]
+id = "three-dim-ppw-barta-cover"
+summary = "Certifies ThreeDimPPWBartaCoverHolds across all 73 rational regions partitioning the ordered 3D anisotropy simplex {(p, q) : p >= 0, q >= 0, p + q < 1} (Regime I corner 0 <= p + q <= 1/8 via O(h^2)-divided unit-ball perturbation and 72 piecewise-affine trapezoid mesh triangles covering 1/8 <= p + q < 1 across 42 unit-ball witnesses and 30 two-zone outer-ellipsoid witnesses) via two independent verifiers (C++20 IEEE-754 FE_UPWARD outward rounding and pure-Python 160-bit dyadic integer interval + Bernstein subdivision arithmetic), discharging three_dim_ppw_eigenvalue_sum_conjecture."
+tier = "standard"
+lean_reduction = [
+  "TruthMines.PPWEigenvalueSumConjecture3D.CertificateData3D.ThreeDimPPWBartaCoverHolds",
+  "TruthMines.PPWEigenvalueSumConjecture3D.AnisotropicBartaReduction3D.three_dim_barta_family_of_certificate",
+  "TruthMines.PPWEigenvalueSumConjecture3D.Main.three_dim_ppw_eigenvalue_sum_conjecture",
+]
+
+[[claims.inputs]]
+path = "certificate_data.json"
+sha256 = "ab338d3ef99a863e906af3bcb4bbd54b6c7ff806d48f73f88565cd82a12cfaba"
+
+[[claims.inputs]]
+path = "verify.cpp"
+sha256 = "341007b4d8cf97cca76b6cceea2dbba4ccb1147ffe1fcee51047bcd90d8ec17f"
+
+[[claims.inputs]]
+path = "verify_dyadic.py"
+sha256 = "6b5c485a70eb4c62e08142d4006864bce743594aa10e2de66d4813287e4e348f"
+
+[[claims.build]]
+name = "compile-cpp-ieee754-verifier"
+argv = ["g++", "-std=c++20", "-O3", "-frounding-math", "-ffp-contract=off", "-Wall", "-Wextra", "-Werror", "{family_dir}/verify.cpp", "-o", "{build_dir}/verify"]
+timeout_seconds = 60
+
+[[claims.checks]]
+name = "cpp-ieee754-certify-full-cover"
+kind = "positive"
+argv = ["{build_dir}/verify", "{family_dir}/certificate_data.json"]
+timeout_seconds = 180
+expect_stdout_contains = [
+  "Regime I PASSED continuum verification!",
+  "ALL CERTIFICATES PASSED CONTINUUM VERIFICATION!",
+  "CPP_IEEE754_CERTIFIED: ThreeDimPPW <= 3*j_{3/2,1}^2/pi^2 (regions=73)",
+]
+
+[[claims.checks]]
+name = "python-dyadic160-certify-full-cover"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_dyadic.py", "{family_dir}/certificate_data.json"]
+timeout_seconds = 540
+expect_stdout_contains = [
+  "Regime I PASSED continuum verification!",
+  "ALL CERTIFICATES PASSED CONTINUUM VERIFICATION!",
+  "DYADIC_160BIT_CERTIFIED: ThreeDimPPW <= 3*j_{3/2,1}^2/pi^2 (regions=73)",
+]
+
+[[claims.checks]]
+name = "cpp-reject-overclaimed-delta"
+kind = "negative"
+argv = ["{build_dir}/verify", "{family_dir}/certificate_data.json", "--tamper-overclaim-delta", "1/10"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["VERIFICATION FAILED:"]
+
+[[claims.checks]]
+name = "cpp-reject-dropped-triangle"
+kind = "negative"
+argv = ["{build_dir}/verify", "{family_dir}/certificate_data.json", "--tamper-drop-triangle", "10"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["VERIFICATION FAILED:"]
+
+[[claims.checks]]
+name = "cpp-reject-zeroed-flux-regime1"
+kind = "negative"
+argv = ["{build_dir}/verify", "{family_dir}/certificate_data.json", "--tamper-zero-flux", "regime1"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["VERIFICATION FAILED:"]
+
+[[claims.checks]]
+name = "cpp-reject-zeroed-flux-ball-tri0"
+kind = "negative"
+argv = ["{build_dir}/verify", "{family_dir}/certificate_data.json", "--tamper-zero-flux", "0"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["VERIFICATION FAILED:"]
+
+[[claims.checks]]
+name = "cpp-reject-zeroed-flux-outer-tri65"
+kind = "negative"
+argv = ["{build_dir}/verify", "{family_dir}/certificate_data.json", "--tamper-zero-flux", "65"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["VERIFICATION FAILED:"]
+
+[[claims.checks]]
+name = "python-reject-overclaimed-delta"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_dyadic.py", "{family_dir}/certificate_data.json", "--tamper-overclaim-delta", "1/10"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["VERIFICATION FAILED:"]
+
+[[claims.checks]]
+name = "python-reject-dropped-triangle"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_dyadic.py", "{family_dir}/certificate_data.json", "--tamper-drop-triangle", "10"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["VERIFICATION FAILED:"]
+
+[[claims.checks]]
+name = "python-reject-zeroed-flux-regime1"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_dyadic.py", "{family_dir}/certificate_data.json", "--tamper-zero-flux", "regime1"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["VERIFICATION FAILED:"]
+
+[[claims.checks]]
+name = "python-reject-zeroed-flux-ball-tri0"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_dyadic.py", "{family_dir}/certificate_data.json", "--tamper-zero-flux", "0"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["VERIFICATION FAILED:"]
+
+[[claims.checks]]
+name = "python-reject-zeroed-flux-outer-tri65"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_dyadic.py", "{family_dir}/certificate_data.json", "--tamper-zero-flux", "65"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["VERIFICATION FAILED:"]
