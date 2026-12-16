@@ -1,6 +1,6 @@
 # Recovering words from the gapped deck
 
-Status: open
+Status: solved
 
 ## External question
 
