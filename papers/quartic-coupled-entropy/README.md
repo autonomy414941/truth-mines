@@ -1,11 +1,11 @@
-# A 3.765 bound for quartic Boolean phases
+# A 3.755 bound for quartic Boolean phases
 
 **Draft, conditional on the cited component bounds until independently
 reviewed.** For a Boolean polynomial P of algebraic degree at most four
 over the binary field, let f=(-1)^P, I be total influence on the fair cube,
 and H be its Fourier entropy in bits. The proposed bound is
 
-    H(f) <= (753/200) I(f) = 3.765 I(f).
+    H(f) <= (751/200) I(f) = 3.755 I(f).
 
 [Mergen's December 8 quartic attempt, Claims 1–3](https://www.gokhanmergen.com/agentic-information-theory/problems/log-sobolev-hypercube-sharp.html)
 reports 3.795, and the four-coordinate point sign gives a lower bound of
@@ -59,7 +59,7 @@ in the cited Claim 3 gives
 
     I(W_L;Y_J | W_R) <= H(Z_J | Z_L,Z_R).
 
-Interpolate at lambda=211/1000 between bounding H(Z_U|Z_R) directly and
+Interpolate at lambda=2247/10000 between bounding H(Z_U|Z_R) directly and
 bounding H(W_U|W_R,Y_J) on physical slices. By subadditivity across low
 components and the preceding uncertainty inequality, the total budget
 is the sum of H(Z_R), the interpolated low-component terms, and
@@ -105,46 +105,66 @@ Pr(Z_j=Z_k=1)>=I_j/2: on any spatial two-coordinate fiber with mixed
 binary derivative one, the sign's four squared Walsh coefficients
 are all 1/4.
 
-Split V into U, whose chosen factors involve only coordinates outside V,
-and V minus U. Let O be all the original high coordinates outside V,
-including uncharged ones retained in R. All factors for U depend on O,
-by the influence inequality just proved. Conditional on the whole
-outside-U physical input, any j in U with ell_j=0 is a dummy input in
-the restriction. Consequently the partially transformed Fourier bits
-on U are zero in such directions, and their full marginal is the
-mixture over those restrictions. Encoding the factor vector first gives
+To use an earlier factor coordinate k, suppose I_j=t and I_k=v, with
+1/4<=t<=v<=beta<=1/2. The joint inclusion lower bound implies
 
-    H(Z_U) <= |O| + sum_{j in U} (1/2) h(2 I_j) <= |O| + |U|/2.
+    H(Z_j | Z_k) <= v h(t/(2v)) + (1-v) h(t/(2(1-v))).
 
-If |U|>=4 |O|, the resulting contribution per unit of U influence,
-including 1+lambda, is at most 3(1+lambda). Otherwise the total
-U influence is at most (17/4) times the total O influence. A charged
-coordinate in O has t>=tau and hence charge at most
-B1=(1+lambda) b(tau)/tau, using the same tangent inequality at tau.
-An uncharged O coordinate is already charged only its marginal
-entropy in R, no larger than B1 per influence. Budget U and O together
-at at most ((17/4)(1+lambda) B0+B1)/(21/4) per influence, or B1 when
-there is no U cost.
+The right hand side is the conditional entropy at joint mass t/2;
+raising the joint mass can only decrease it, since t/2>=tv. For fixed v,
+the right hand side divided by t decreases with t by concavity and its
+zero value at t=0. For fixed t, the right hand side increases with v up
+to 1/2 by concavity in v and symmetry around 1/2. Thus the ratio is at
+most
 
-For j in V minus U, choose one factor coordinate k in V. Order U
-first and then the remaining V coordinates by nonincreasing influence,
-breaking ties uniformly at random. The chosen k is earlier with
-probability at least one half, since its influence is not smaller.
-Given such a neighbor, the joint inclusion lower bound and
-t_j,t_k in [1/4,tau] imply
+    G(beta) = 4[beta h(1/(8 beta))+(1-beta)h(1/(8(1-beta)))].
 
-    H(Z_j | Z_k) <= tau + (3/4) h(2 tau/3).
+Fix eta=2971/10000. Order charged coordinates outside V before V.
+Split V into three disjoint groups, in this priority order:
 
-Indeed for joint mass w>=t_j/2 this conditional entropy is maximized
-at the lower endpoint w=t_j/2, since w is above the independent joint
-mass. Then the t_k term is at most tau, and the other term is of the
-form x h(a/x) with x<=3/4 and a<=tau/2, giving the displayed bound.
-The other orderings use the original low witness and rate B0. Averaging
-the chain-rule budget over the orders gives the per-influence bound
-(1+lambda)(B0+4[tau+(3/4)h(2 tau/3)])/2 on V minus U. All these
-comparisons are in the accompanying rational certificate. Nothing
-requires pairwise disjoint chosen partners or assumes independence
-between different Fourier bits.
+* If a factor coordinate k lies outside V and has I_k<=eta, put j in
+  the external-partner group. That k is either in R, already
+  conditioned on, or is ordered before V. The charge is at most
+  (1+lambda)G(eta) per unit influence.
+* Among the remaining j, put those with any factor coordinate in V in
+  the internal-partner group. Order the other two groups before this
+  group, then order this one by decreasing influence with random ties.
+  The chosen factor coordinate k in V is earlier with probability at
+  least one half because I_k>=I_j. Averaging the chain rule gives a
+  charge at most (1+lambda)(B0+G(tau))/2 per unit influence.
+* For the remaining group U all factor coordinates lie outside V and
+  have influence greater than eta. Let O be all original high
+  coordinates outside V with I_k>eta, including any such coordinates
+  already retained in R. The rank of the factor vector for U is at
+  most |O|. Given the outside-U physical input, any j in U with its
+  factor zero is a dummy in the restriction. By partial Parseval the
+  Fourier marginal on U is the mixture over those restrictions.
+  Encoding the factor vector first gives
+
+      H(Z_U) <= |O| + sum_{j in U} (1/2) h(2 I_j)
+             <= I(O)/eta + 2 I(U).
+
+  We can also use H(Z_U|Z_L,Z_R) <= B0 I(U) by the original individual
+  low-witness bounds under the conditioning. Take the minimum of
+  these two costs. Let B_eta be the larger of h(eta)/eta and
+  (1+lambda)b(eta)/eta. The former suffices for O stored in R; the
+  latter suffices for O in J by the same tangent inequality at eta.
+  Thus the combined charge for U and O divided by their total influence,
+  writing x=I(U)/I(O), is at most
+
+      [ (1+lambda) min(B0*x, 1/eta+2*x) + B_eta ]/(1+x).
+
+  Its maximum is at the crossover x=1/(eta*(B0-2)); the scalar
+  certificate checks both slope signs. If O is empty then U is empty
+  because each affine factor is nonconstant. O is removed from every
+  other budget. The ordinary high directions outside O retain their
+  usual charge at most max(h(1/4)/(1/4),(1+lambda)b(tau)/tau) per unit
+  influence as appropriate.
+
+This grouping does not require independence of Fourier bits, distinct
+partners, or one factor-coordinate choice that works for more than one
+near-threshold direction. The entropy chain order is used only for
+charged high coordinates; retained coordinates are already conditioned on.
 
 ## Coupled singleton with two independent retained probes
 
@@ -170,7 +190,7 @@ assignment, the interpolated singleton cost is bounded by
 
     (1-lambda) H(V|K) + lambda H(V|K,E).
 
-Write z=6769/100000, q*=(1/2+z,3/8-2z,z), and
+Write z=17/250, q*=(1/2+z,3/8-2z,z), and
 r*=((3/8-z)/3,2(3/8-z)/3,z). Use Bernoulli references
 w_j/(w_j+q*_j) and w_j/(w_j+r*_j) respectively. Cross-entropy
 makes the bound affine in r and s, with constant
@@ -186,10 +206,10 @@ For any gamma>=0 the affine upper bound is
        + (1/2) max_j(c_j-j gamma) + (3/8) gamma.
 
 The checker supplies a rational gamma close to c_1-c_0 and
-bounds the expression divided by p strictly below 3.763265.
+bounds the expression divided by p strictly below 3.754294.
 For comparison, leaving these two estimates independent at the same
-lambda yields approximately 3.76708 for this singleton instead of
-3.76327. The checker certifies both values to emphasize that the
+lambda yields approximately 3.75801 for this singleton instead of
+3.75430. The checker certifies both values to emphasize that the
 same-table constraint, not a change in rounding, drives the saving.
 No realization or optimality of the reference probabilities is claimed.
 
@@ -200,7 +220,7 @@ component rows, including the rank-three medium singleton and the
 interacting pairs. For larger components the marginal costs dominate
 both the direct and slice bounds by partial Parseval and conditioning.
 The charge per unit of influence is at most the maximum over all rows,
-which is strictly below 753/200. The largest row is the grouped near-threshold high budget. The normalized
+which is strictly below 751/200. The largest rows are a partner-prediction row and the coupled singleton. The normalized
 bound also includes constant signs, for which H=I=0.
 
 Run the standard-library-only exact scalar certificate with

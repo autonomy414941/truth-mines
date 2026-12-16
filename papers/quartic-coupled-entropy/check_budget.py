@@ -54,9 +54,9 @@ def cross(p, q):
 
 
 p = F(1, 8)
-lam = F(211, 1000)
+lam = F(2247, 10000)
 one = 1-lam
-target = F(753, 200)
+target = F(751, 200)
 a_hi = h(p)
 a_lo = p*down(1/p)+(1-p)*down(1/(1-p))
 b = entropy(F(13,16), *[F(1,16)]*3)
@@ -102,16 +102,27 @@ ftau = p+(1-p)*h(zz)
 ftau_lower = p+(1-p)*(zz*down(1/zz)+(1-zz)*down(1/(1-zz)))
 require(tau*up((1-zz)/zz) <= ftau_lower, 'far high tangent check failed')
 B1 = max((1+lam)*ftau/tau, h(F(1,4))/F(1,4))
-Bpair = 4*(tau+F(3,4)*h(F(2,3)*tau))
-require(Bpair < B0, 'partner entropy is not an improvement')
-pts["far high coordinates"] = B1
-pts["near high partner ordering"] = (1+lam)*(B0+Bpair)/2
-pts["near high gated group"] = 3*(1+lam)
-pts["near/far high shared budget"] = (F(17,4)*(1+lam)*B0+B1)/F(21,4)
+eta = F(2971,10000)
+def partner(v):
+    return 4*(v*h(1/(8*v))+(1-v)*h(1/(8*(1-v))))
+
+ze = (eta-p/2)/(1-p)
+feta = p+(1-p)*h(ze)
+feta_lower = p+(1-p)*(ze*down(1/ze)+(1-ze)*down(1/(1-ze)))
+require(eta*up((1-ze)/ze) <= feta_lower, 'outer high tangent check failed')
+B_eta = max((1+lam)*feta/eta, h(eta)/eta)
+require(B0 > 2, 'invalid crossover')
+require((1+lam)*B0 >= B_eta, 'shared budget increasing-side slope failed')
+require(2*(1+lam) <= (1+lam)/eta+B_eta, 'shared budget decreasing-side slope failed')
+x_cross = 1/(eta*(B0-2))
+pts["far high coordinates not in gate budget"] = B1
+pts["near high external partner"] = (1+lam)*partner(eta)
+pts["near high internal partner"] = (1+lam)*(B0+partner(tau))/2
+pts["near/far high shared budget"] = ((1+lam)*B0*x_cross+B_eta)/(1+x_cross)
 
 # Joint singleton cross-entropy certificate. Alpha and beta are nonnegative
 # free dual levels bounded separately; gamma handles the first-moment budget.
-q2 = F(6769,100000)
+q2 = F(17,250)
 q = (F(1,2)+q2, F(3,8)-2*q2, q2)
 r = ((F(3,8)-q2)/3, 2*(F(3,8)-q2)/3, q2)
 w = (F(1,32), F(1,16), F(1,32))
@@ -129,7 +140,7 @@ pts["coupled singleton t2"] = (fix+F(3,8)*alpha+F(1,2)*beta+F(3,8)*gamma)/p
 for label, value in pts.items():
     require(value < target, f'{label} exceeds target: {float(value)}')
     print(f"{label}: {float(value):.9f}")
-print("All rational interval upper endpoints are below 753/200.")
+print("All rational interval upper endpoints are below 751/200.")
 
 c2_u, c2_v = F(379,400), F(337,400)
 terms = (1,2,1)
