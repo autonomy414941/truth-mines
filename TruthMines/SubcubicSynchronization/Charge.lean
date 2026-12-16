@@ -38,7 +38,7 @@ private lemma time {k n : ℕ} (hk : 0 < k) (hn : period k ≤ n) :
   have hx : 0 ≤ variationBound k * t := Nat.zero_le _
   constructor <;> linarith only [hh,hz,hx]
 
-private lemma accuracy {n D v L V : ℕ} {a b : ℝ} (hn : 0 < n) (hv : v ≤ L)
+lemma accuracy {n D v L V : ℕ} {a b : ℝ} (hn : 0 < n) (hv : v ≤ L)
     (ht : D^2 * V * (L+1) ≤ n^2)
     (hh : (n:ℝ)^2 * (a-b)^2 ≤ V * ((v:ℝ)+1)) :
     (D:ℝ)*b-1 ≤ D*a ∧ (D:ℝ)*a ≤ D*b+1 := by

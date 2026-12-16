@@ -58,15 +58,20 @@ private lemma pay (hs : A.IsSynchronizing)
   exact ⟨[],by simp,by simpa using Nat.le_of_lt_succ (lt_of_not_ge hm)⟩
 termination_by #S
 
-theorem at_onset (h : Transitive A) (hs : A.IsSynchronizing)
-    (hk : 0 < k) (hn : onset k ≤ Fintype.card Q) :
+lemma bound_of_no_slow (hs : A.IsSynchronizing)
+    (h : ∀ S : Finset Q, Fintype.card Q ≤ k*#S → ¬ Slow A k S) :
     k*A.resetThreshold ≤ 2*Fintype.card Q^3 := by
-  obtain ⟨w,hw,hz⟩ := pay hs (fun _ => no_charge h hs hk hn) univ
+  obtain ⟨w,hw,hz⟩ := pay hs h univ
   rw [card_univ] at hw
   refine (Nat.mul_le_mul_left k (A.resetThreshold_le_of_card_image_le_one hz)).trans
     (hw.trans ?_)
   refine (Nat.mul_le_mul_right _ (Nat.add_le_add_left (min_le_right ..) _)).trans ?_
   exact le_of_eq (by ring)
+
+theorem at_onset (h : Transitive A) (hs : A.IsSynchronizing)
+    (hk : 0 < k) (hn : onset k ≤ Fintype.card Q) :
+    k*A.resetThreshold ≤ 2*Fintype.card Q^3 :=
+  bound_of_no_slow hs (fun _ => no_charge h hs hk hn)
 
 end
 
