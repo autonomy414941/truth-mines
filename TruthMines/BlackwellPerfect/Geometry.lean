@@ -1,7 +1,6 @@
 module
 
-public import Mathlib.Analysis.MeanInequalities
-public import Mathlib.Tactic.LinearCombination
+public import TruthMines.BlackwellPerfect.Support
 
 /-!
 # A polygon below the two power masses
@@ -36,32 +35,12 @@ theorem mass_nonneg {x : ℝ} (h : 0 ≤ x) : 0 ≤ mass x := Real.rpow_nonneg h
 theorem mass_mul {x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
     mass (x * y) = mass x * mass y := Real.mul_rpow hx hy
 
-private theorem young {x a : ℝ} (hx : 0 ≤ x) (ha : 0 < a) :
-    17 * x ≤ 16 * (a * mass x) + (a⁻¹)^16 := by
-  have h := Real.geom_mean_le_arith_mean2_weighted
-    (by norm_num : (0 : ℝ) ≤ 16/17) (by norm_num : (0 : ℝ) ≤ 1/17)
-    (mul_nonneg ha.le (mass_nonneg hx)) (by positivity : 0 ≤ (a⁻¹)^16) (by norm_num)
-  rw [Real.mul_rpow ha.le (mass_nonneg hx), mass, ← Real.rpow_mul hx,
-    ← Real.rpow_natCast_mul (inv_nonneg.mpr ha.le), Real.inv_rpow ha.le] at h
-  norm_num at h
-  rw [mul_right_comm, mul_inv_cancel₀ (by positivity), one_mul] at h
-  rw [inv_pow,mass]
-  linarith
-
 theorem support {x D C M Q : ℝ} (hx : 0 ≤ x) (hx' : x ≤ 1)
     (hd : 0 < D) (hc : 0 < C) (hm : 0 < M) (hq : 0 < Q)
     (h : M^16 * (D^16 + C^16) ≤ (D * C * Q)^16) :
     M ≤ D * (Q * mass (1-x)) + C * (Q * mass x) := by
-  have he : ((D * Q / M)⁻¹)^16 + ((C * Q / M)⁻¹)^16 ≤ 1 := by
-    rw [inv_div, inv_div, div_pow, div_pow, div_add_div _ _ (by positivity) (by positivity),
-      div_le_iff₀ (by positivity)]
-    simp only [mul_pow] at h ⊢
-    linear_combination Q^16 * h
-  have h1 := young (sub_nonneg.mpr hx') (show 0 < D * Q / M by positivity)
-  have h2 := young hx (show 0 < C * Q / M by positivity)
-  have h3 : 1 ≤ D * Q / M * mass (1-x) + C * Q / M * mass x := by linarith
-  field_simp at h3
-  linarith
+  convert power_support (k := 16) (by decide) hx hx' hd hc hm hq h using 1
+  norm_num [mass]
 
 structure Point where
   c : ℝ
