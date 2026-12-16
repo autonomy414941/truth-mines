@@ -62,22 +62,27 @@ theorem square_sum [CharP K 2] (t : Fin n → K) (x : Word n → K)
         smul_mul_assoc, mul_smul_comm, operator_square, add_smul, pow_two,
         mul_smul, mul_smul]
 
-theorem contraction_injective (x : Word n → Ground) (hx : x ≠ 0) :
-    Function.Injective (contraction (tensor param) x).mulVecLin := by
-  let A := contraction (tensor param) x
-  let S := box (fun _ : Fin n => swapBit Ground)
-  let c := ∑ a, x a ^ 2 * weight param a
-  have hc : c ≠ 0 := anisotropic x hx
+/-- The nonzero scalar-square test works with any parameters. -/
+theorem injective_of_scalar [CharP K 2] (t : Fin n → K) (x : Word n → K)
+    (hc : ∑ a, x a ^ 2 * weight t a ≠ 0) :
+    Function.Injective (contraction (tensor t) x).mulVecLin := by
+  let A := contraction (tensor t) x
+  let S := box (fun _ : Fin n => swapBit K)
+  let c := ∑ a, x a ^ 2 * weight t a
   have hh : S * A * (S * A) = c • 1 := by
     unfold S A
     rw [multiply, square_sum]
-  have hv (z : Word n → Ground) : S *ᵥ (A *ᵥ (S *ᵥ (A *ᵥ z))) = c • z := by
+  have hv (z : Word n → K) : S *ᵥ (A *ᵥ (S *ᵥ (A *ᵥ z))) = c • z := by
     rw [mulVec_mulVec, mulVec_mulVec, mulVec_mulVec, mul_assoc (S * A) S A, hh,
       smul_mulVec, one_mulVec]
   intro y z h
   change A *ᵥ y = A *ᵥ z at h
   have he : c • y = c • z := by rw [← hv, ← hv, h]
   exact (smul_right_injective _ hc) he
+
+theorem contraction_injective (x : Word n → Ground) (hx : x ≠ 0) :
+    Function.Injective (contraction (tensor param) x).mulVecLin := by
+  exact injective_of_scalar param x (anisotropic x hx)
 
 theorem ground_bound (n : ℕ) :
     2 ^ n ≤ sliceRank (tensor (param (n := n))) := by
