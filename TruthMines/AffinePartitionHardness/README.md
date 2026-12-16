@@ -312,3 +312,43 @@ cubic, so the construction meets the finite counting bound only in
 the six cases above and does not close the exponent gap. Neither the
 six-case upper bounds nor this special-family construction are Lean
 claims.
+
+### Obstruction to merging the labels and the slopes by a cubic shear
+
+A tempting quadratic-size variant for the edgeless family keeps the cluster
+coordinate x and the cubic coordinate x^3, perturbing the latter instead
+of storing the direction in a separate field coordinate. Over F_q of
+characteristic two, take clusters indexed by an affine binary subspace
+S = x0 + W of size P, and use points (x,u,x^3 + ux), with u in a fixed
+two-dimensional binary subspace U. The second coordinate uses only two
+bits. Each cluster is an affine plane. Nevertheless this design cannot
+achieve quadratic size for large P.
+
+Fix any nonzero w in U. If W contains nonzero a,b with ab=w and a!=b,
+select the four cluster labels x0, x0+a, x0+b, x0+a+b with tags 0,w,w,0
+respectively. Their three coordinate sums are zero: the cubic sum on a
+parallelogram is ab(a+b), and the shear sum is w(a+b). These are four
+different clusters, so the map creates an unwanted plane.
+
+Write q=2^s, c=codim W, and use the trace pairing over the binary field.
+The number of ordered representations of w as ab with a,b in W and
+a,b nonzero is
+```text
+2^(-2c) sum_{lambda,mu in W^perp} sum_{a != 0}
+                    (-1)^Tr(lambda*a + mu*w/a).
+```
+The term lambda=mu=0 contributes (q-1)/2^(2c); the exactly-one-zero
+terms are -1, and the others have absolute value at most 2 sqrt(q)
+by the [Kloosterman bound in even characteristic](https://doi.org/10.1016/S0022-314X(02)00011-2).
+Consequently the representation count is at least
+P^2/q - 2 sqrt(q) - 1. At most one representation has a=b by
+injectivity of squaring. If this shear creates no extra plane, it
+therefore must satisfy P^2/q <= 2 sqrt(q)+2, yielding
+q = Omega(P^(4/3)) and ambient cube size 4q^2 = Omega(P^(8/3)).
+In particular one cannot take the cluster labels from an affine
+subspace of bounded codimension and obtain quadratic size this way.
+
+This is an obstruction only to the specified shear and affine-subspace
+label sets; it does not apply to arbitrary nonlinear maps, arbitrary
+subsets of x-labels, or the preceding independent slope-coordinate
+construction. The argument uses a written character-sum estimate, not Lean.
