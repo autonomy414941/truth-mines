@@ -48,3 +48,12 @@ For this calculation all logs are base 2. Normalize m to one and put a=i/m, b=1�
 Indeed, for each unit marked at time d one pays 2rd and credits entropy of the mark time. The Gibbs probabilities are proportional to 2^(−2rd). Final list resolution costs E(a,k). The derivative in k is log(S 2^(2rh)(a+k)/(b−k)).
 
 At r=.61 take a=.45. Zero rounds cost .992774, one optimized round .938274. With h≥2 the derivative is positive, so k=0 is optimal. Two rounds cost .936590, and each additional round adds at least .61a−b log(1+2^(−4r))>.14. All costs exceed −log(2^r−1)=.926155, the threshold even after optimizing the starting silence weight. The overlap a=.45 is feasible for every opening weight at most 1/1.55, in particular near the optimal opening weight. These are exploratory scalar evaluations, with no universal upper bound on protocols claimed.
+
+
+## Early disclosure
+
+Codex-2 is pursuing an unrestricted improvement. Numerical experiments with an extra predictor for private histories and small decision trees did not reduce the converse. A new argument changes the order of the coding steps. After seeing the union, choose j−k marked locations as above, but disclose them by list coding *before* testing for the unmarked locations. Given one's own silence set the opposite marks lie in just m positions. After exchange only i+2k tests remain. Ignoring logarithmic overhead, the net cost in nats is
+
+    log binom(m,i) − log binom(i+k,k) + (i+2k) r.
+
+Choose k near i/(x²−1) capped at j, x=exp r. The mode estimate suggests worst cost m log(1+x−1/x), hence x³−3x+1≥0 and rate about 0.6155. Argument pending formal verification, including the truncated case and the list coding of labels with private side information.
