@@ -204,4 +204,4 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Draft #717 (41557876): fair odd interval. New direct route: h=4, alpha=3/2 convolution gauge Hessian is positive in every nonscaling direction at arbitrary strictly positive product input. Simultaneous tilted binary diagonalization; exact odds polynomial. Global gauge convexity would imply Gu by reflection averaging; not established.
+Draft #717 (41557876): fair odd interval. Gauge convexity holds at product bits; independent blocks compose only under the two-sided normalized PSD interval. Coordinatewise conditional comparison fails for density 1+eps*chi123 at first two sums (2,2); unconditional conjecture unaffected. Global gauge convexity remains open.
