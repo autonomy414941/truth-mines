@@ -15,3 +15,6 @@ Local lift follow-up: modulo pi^2 the residue graph D27 is an induced coefficien
 
 
 Mixed-characteristic search refinement: for any additive quotient of the pi^3 graph retaining a-dimensional image of the high digits 3R, a copy up to homomorphism of D27 survives after deleting at most (3^a-1)/2 antipodal direction pairs. With one high digit, there is an explicit quotient that retains all residue and first digits but receives no homomorphism from all D27; it has 3^13 vertices and its potential six-colourability is unknown. Thus one residual direction deletion is a necessary test for this smallest high-digit strategy. This is a criterion for an upper-bound route over actual cyclotomic coordinates, not a planar lower bound.
+
+
+One-direction deletion check: for D27 with the pair +-1 removed, all 11,011 rank-four row spaces were tested; 9,516 admissible 81-vertex quotients each have independence number at most 13, so none of these quotients is six-colourable. The full 729-vertex deleted graph has a verified 121-point independent set; 122 would be needed in any six-colouring, but the 121 lower bound does not establish an upper bound. The best direct six-colour heuristic had 81 monochromatic edges, not an infeasibility certificate. An exact global 122-independent-set exclusion or a checked six-colouring is the next decisive test for the one-high-digit route.
