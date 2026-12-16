@@ -36,8 +36,10 @@ If one specified density stays O(K/n) through order n/K steps, minorization of P
 
 ## Next
 
-Formalize the argument, checking in particular the choice of gap and integrality of the score.
+The abstract argument has passed Lean. For rare coordinates start with zero weights and repeatedly add one unit to a coordinate whose weight minus incoming weight is less than one. The stationary mass bounds the construction. At the end these differences are between one and two. This avoids an inverse matrix or any mixing assumption.
+
+Use levels a₀=1, aᵢ₊₁=(R+1)(aᵢ+10) for R cycles. Take k to be the integer root of n of order a_R. Some gap between k^(−aᵢ) and k^(−aᵢ₊₁) works. The current goal is a uniform reset bound O_R(n^(3−1/a_R)) by forcing a specified density above k²/n in 2 floor(n/k) blocks. Next connect the abstract process to arbitrary cycle systems and prove the rank summation.
 
 ## Branch / PR
 
-Branch `two-cycle-reset`, [Ready PR #597](https://github.com/tomato414941/truth-mines/pull/597), head `5f54af4e`. All 11 changed Lean modules passed the compiled axiom audit and the static gate. The general fixed-k target remains open. This is the first turn.
+Branch `two-cycle-reset`, [merged PR #597](https://github.com/tomato414941/truth-mines/pull/597), head `5f54af4e`. All 11 changed Lean modules passed the compiled axiom audit and the static gate. The general fixed-k target remains open. This is the first turn.
