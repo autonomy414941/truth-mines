@@ -19,6 +19,26 @@ noncomputable section
 
 /-! ## Part 2: Exact Third-Order Evaluations on `fgAxialQuadrupoleWave` (`16 / 33`) -/
 
+private lemma bilinearEval_eq_sum (R : MetricTensor4) (v w : Spacetime4) :
+    bilinearEval R v w =
+      v 0 * R 0 0 * w 0 + v 0 * R 0 1 * w 1 + v 0 * R 0 2 * w 2 + v 0 * R 0 3 * w 3 +
+      v 1 * R 1 0 * w 0 + v 1 * R 1 1 * w 1 + v 1 * R 1 2 * w 2 + v 1 * R 1 3 * w 3 +
+      v 2 * R 2 0 * w 0 + v 2 * R 2 1 * w 1 + v 2 * R 2 2 * w 2 + v 2 * R 2 3 * w 3 +
+      v 3 * R 3 0 * w 0 + v 3 * R 3 1 * w 1 + v 3 * R 3 2 * w 2 + v 3 * R 3 3 * w 3 := by
+  unfold bilinearEval
+  simp only [Fin.sum_univ_four]
+  ring
+
+private lemma vec4_zero (a b c d : ℝ) : (![a, b, c, d] : Spacetime4) 0 = a := rfl
+private lemma vec4_one (a b c d : ℝ) : (![a, b, c, d] : Spacetime4) 1 = b := rfl
+private lemma vec4_two (a b c d : ℝ) : (![a, b, c, d] : Spacetime4) 2 = c := rfl
+private lemma vec4_three (a b c d : ℝ) : (![a, b, c, d] : Spacetime4) 3 = d := rfl
+
+private lemma azim_zero (x : Spacetime4) : azimuthalKillingVec x 0 = 0 := rfl
+private lemma azim_one (x : Spacetime4) : azimuthalKillingVec x 1 = -x 2 := rfl
+private lemma azim_two (x : Spacetime4) : azimuthalKillingVec x 2 = x 1 := rfl
+private lemma azim_three (x : Spacetime4) : azimuthalKillingVec x 3 = 0 := rfl
+
 private theorem azimuthalAvg_const (c : ℝ) : azimuthalAvg (fun _ => c) = c := by
   unfold azimuthalAvg
   rw [intervalIntegral.integral_const, smul_eq_mul]
@@ -62,17 +82,17 @@ theorem axialLambdaIBP_quadraticRicci_fg_eq_zero :
             ![0, unitRadiusEmbed s u φ 1, unitRadiusEmbed s u φ 2, unitRadiusEmbed s u φ 3]
             (azimuthalKillingVec (unitRadiusEmbed s u φ)) = 0 := by
         intro φ
-        unfold bilinearEval
-        simp only [Fin.sum_univ_four, quadraticRicci_fg_unitRadius hs hu φ]
+        repeat rw [bilinearEval_eq_sum]
+        repeat (first | rw [vec4_zero] | rw [vec4_one] | rw [vec4_two] | rw [vec4_three] | rw [azim_zero] | rw [azim_one] | rw [azim_two] | rw [azim_three])
+        simp only [quadraticRicci_fg_unitRadius hs hu φ]
         refine eq_of_sub_eq_mul_hsph
           (Q := (let y1 := unitRadiusEmbed s u φ 1; let y2 := unitRadiusEmbed s u φ 2; (855 / 8 : ℝ) * s ^ 6 * y1 * y2 * u ^ 4 - (45 : ℝ) * s ^ 6 * y1 * y2 * u ^ 2 + (9 / 8 : ℝ) * s ^ 6 * y1 * y2 - (225 : ℝ) * s ^ 4 * y1 * y2 * u ^ 4 + (279 / 4 : ℝ) * s ^ 4 * y1 * y2 * u ^ 2 + (9 / 4 : ℝ) * s ^ 4 * y1 * y2 + (891 / 8 : ℝ) * s ^ 2 * y1 * y2 * u ^ 4 - (27 / 2 : ℝ) * s ^ 2 * y1 * y2 * u ^ 2 + (9 / 8 : ℝ) * s ^ 2 * y1 * y2 - (27 / 4 : ℝ) * y1 * y2 * u ^ 4 - (9 / 4 : ℝ) * y1 * y2 * u ^ 2))
           (sphere_rel_unitRadiusEmbed s hu φ) ?_
         have h3 : unitRadiusEmbed s u φ 3 = u := rfl
         dsimp only [azimuthalKillingVec, fgR2Fast, fgR2Fast_s0, fgR2Fast_s0_e0, fgR2Fast_s0_e1, fgR2Fast_s0_e2, fgR2Fast_s0_e3, fgR2Fast_s1, fgR2Fast_s1_e0, fgR2Fast_s1_e1, fgR2Fast_s1_e2, fgR2Fast_s1_e3, fgR2Fast_s2, fgR2Fast_s2_e0, fgR2Fast_s2_e1, fgR2Fast_s2_e2, fgR2Fast_s2_e3, fgR2Fast_s3, fgR2Fast_s3_e0, fgR2Fast_s3_e1, fgR2Fast_s3_e2, fgR2Fast_s3_e3, h3, fin4R, fin4R2, fin4R3, fin4R4, fin4Select_zero, fin4Select_one, fin4Select_two, fin4Select_three]
-        simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three]
         try rw [h3]
         ring
-      simp_rw [hphi, azimuthalAvg_const, mul_zero]
+      rw [funext hphi, azimuthalAvg_const, mul_zero]
     rw [intervalIntegral.integral_congr hu_zero, intervalIntegral.integral_zero, mul_zero]
   have hr23 : ∀ s ∈ Set.Icc (-1 : ℝ) 1,
       ((5 / 48 : ℝ) * ∫ u in (-1 : ℝ)..1,
@@ -103,17 +123,17 @@ theorem axialLambdaIBP_quadraticRicci_fg_eq_zero :
               1 - unitRadiusEmbed s u φ 3 ^ 2]
             (azimuthalKillingVec (unitRadiusEmbed s u φ)) = 0 := by
         intro φ
-        unfold bilinearEval
-        simp only [Fin.sum_univ_four, quadraticRicci_fg_unitRadius hs hu φ]
+        repeat rw [bilinearEval_eq_sum]
+        repeat (first | rw [vec4_zero] | rw [vec4_one] | rw [vec4_two] | rw [vec4_three] | rw [azim_zero] | rw [azim_one] | rw [azim_two] | rw [azim_three])
+        simp only [quadraticRicci_fg_unitRadius hs hu φ]
         refine eq_of_sub_eq_mul_hsph
           (Q := (let y1 := unitRadiusEmbed s u φ 1; let y2 := unitRadiusEmbed s u φ 2; -((855 / 8 : ℝ) * s ^ 6 * y1 * y2 * u ^ 5) + (45 : ℝ) * s ^ 6 * y1 * y2 * u ^ 3 - (9 / 8 : ℝ) * s ^ 6 * y1 * y2 * u + (225 : ℝ) * s ^ 4 * y1 * y2 * u ^ 5 - (279 / 4 : ℝ) * s ^ 4 * y1 * y2 * u ^ 3 - (9 / 4 : ℝ) * s ^ 4 * y1 * y2 * u - (891 / 8 : ℝ) * s ^ 2 * y1 * y2 * u ^ 5 + (27 / 2 : ℝ) * s ^ 2 * y1 * y2 * u ^ 3 - (9 / 8 : ℝ) * s ^ 2 * y1 * y2 * u + (27 / 4 : ℝ) * y1 * y2 * u ^ 5 + (9 / 4 : ℝ) * y1 * y2 * u ^ 3))
           (sphere_rel_unitRadiusEmbed s hu φ) ?_
         have h3 : unitRadiusEmbed s u φ 3 = u := rfl
         dsimp only [azimuthalKillingVec, fgR2Fast, fgR2Fast_s0, fgR2Fast_s0_e0, fgR2Fast_s0_e1, fgR2Fast_s0_e2, fgR2Fast_s0_e3, fgR2Fast_s1, fgR2Fast_s1_e0, fgR2Fast_s1_e1, fgR2Fast_s1_e2, fgR2Fast_s1_e3, fgR2Fast_s2, fgR2Fast_s2_e0, fgR2Fast_s2_e1, fgR2Fast_s2_e2, fgR2Fast_s2_e3, fgR2Fast_s3, fgR2Fast_s3_e0, fgR2Fast_s3_e1, fgR2Fast_s3_e2, fgR2Fast_s3_e3, h3, fin4R, fin4R2, fin4R3, fin4R4, fin4Select_zero, fin4Select_one, fin4Select_two, fin4Select_three]
-        simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three]
         try rw [h3]
         ring
-      simp_rw [hphi, azimuthalAvg_const, mul_zero]
+      rw [funext hphi, azimuthalAvg_const, mul_zero]
     rw [intervalIntegral.integral_congr hu_zero, intervalIntegral.integral_zero, mul_zero]
   unfold axialLambdaIBP
   dsimp only []
@@ -214,17 +234,17 @@ theorem axialLambdaIBP_cubicRicci_fg_eq :
             (azimuthalKillingVec (unitRadiusEmbed s u φ)) =
           ((243 / 16 : ℝ) * s ^ 8 * u ^ 7 - (81 / 2 : ℝ) * s ^ 8 * u ^ 5 + (405 / 16 : ℝ) * s ^ 8 * u ^ 3 + (135 / 2 : ℝ) * s ^ 6 * u ^ 7 - (243 / 4 : ℝ) * s ^ 6 * u ^ 5 - (27 / 4 : ℝ) * s ^ 6 * u ^ 3 - (837 / 8 : ℝ) * s ^ 4 * u ^ 7 + (459 / 4 : ℝ) * s ^ 4 * u ^ 5 - (81 / 8 : ℝ) * s ^ 4 * u ^ 3 + (54 : ℝ) * s ^ 2 * u ^ 7 - (297 / 4 : ℝ) * s ^ 2 * u ^ 5 + (81 / 4 : ℝ) * s ^ 2 * u ^ 3 - (81 / 16 : ℝ) * u ^ 7 + (27 / 4 : ℝ) * u ^ 5 - (27 / 16 : ℝ) * u ^ 3) := by
         intro φ
-        unfold bilinearEval
-        simp only [Fin.sum_univ_four, cubicRicci_fg_unitRadius hs hu φ]
+        repeat rw [bilinearEval_eq_sum]
+        repeat (first | rw [vec4_zero] | rw [vec4_one] | rw [vec4_two] | rw [vec4_three] | rw [azim_zero] | rw [azim_one] | rw [azim_two] | rw [azim_three])
+        simp only [cubicRicci_fg_unitRadius hs hu φ]
         refine eq_of_sub_eq_mul_hsph
           (Q := (let y1 := unitRadiusEmbed s u φ 1; let y2 := unitRadiusEmbed s u φ 2; -((405 / 8 : ℝ) * s ^ 8 * y2 ^ 2 * u ^ 5) + (567 / 8 : ℝ) * s ^ 8 * y2 ^ 2 * u ^ 3 - (243 / 16 : ℝ) * s ^ 8 * u ^ 5 + (405 / 16 : ℝ) * s ^ 8 * u ^ 3 - (81 / 4 : ℝ) * s ^ 6 * y2 ^ 2 * u ^ 5 - (513 / 4 : ℝ) * s ^ 6 * y2 ^ 2 * u ^ 3 - (135 / 2 : ℝ) * s ^ 6 * u ^ 5 - (27 / 4 : ℝ) * s ^ 6 * u ^ 3 + (135 / 2 : ℝ) * s ^ 4 * y2 ^ 2 * u ^ 5 + (243 / 2 : ℝ) * s ^ 4 * y2 ^ 2 * u ^ 3 + (837 / 8 : ℝ) * s ^ 4 * u ^ 5 - (81 / 8 : ℝ) * s ^ 4 * u ^ 3 - (243 / 4 : ℝ) * s ^ 2 * y2 ^ 2 * u ^ 5 - (27 / 4 : ℝ) * s ^ 2 * y2 ^ 2 * u ^ 3 - (54 : ℝ) * s ^ 2 * u ^ 5 + (81 / 4 : ℝ) * s ^ 2 * u ^ 3 + (81 / 8 : ℝ) * y2 ^ 2 * u ^ 5 - (27 / 8 : ℝ) * y2 ^ 2 * u ^ 3 + (81 / 16 : ℝ) * u ^ 5 - (27 / 16 : ℝ) * u ^ 3))
           (sphere_rel_unitRadiusEmbed s hu φ) ?_
         have h3 : unitRadiusEmbed s u φ 3 = u := rfl
         dsimp only [azimuthalKillingVec, fgR3Fast, fgR3Fast_s0, fgR3Fast_s0_e1, fgR3Fast_s0_e2, fgR3Fast_s1, fgR3Fast_s1_e0, fgR3Fast_s1_e1, fgR3Fast_s1_e2, fgR3Fast_s1_e3, fgR3Fast_s2, fgR3Fast_s2_e0, fgR3Fast_s2_e1, fgR3Fast_s2_e2, fgR3Fast_s2_e3, fgR3Fast_s3, fgR3Fast_s3_e1, fgR3Fast_s3_e2, h3, fin4R, fin4R2, fin4R3, fin4R4, fin4Select_zero, fin4Select_one, fin4Select_two, fin4Select_three]
-        simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three]
         try rw [h3]
         ring
-      simp_rw [hphi, azimuthalAvg_const]
+      rw [funext hphi, azimuthalAvg_const]
       ring
     rw [intervalIntegral.integral_congr hu_eq, fgR3_u_int_13 s]
   have hr23 : ∀ s ∈ Set.Icc (-1 : ℝ) 1,
@@ -255,17 +275,17 @@ theorem axialLambdaIBP_cubicRicci_fg_eq :
             (azimuthalKillingVec (unitRadiusEmbed s u φ)) =
           ((81 / 8 : ℝ) * s ^ 8 * u ^ 8 - (243 / 8 : ℝ) * s ^ 8 * u ^ 6 + (243 / 8 : ℝ) * s ^ 8 * u ^ 4 - (81 / 8 : ℝ) * s ^ 8 * u ^ 2 - (459 / 8 : ℝ) * s ^ 6 * u ^ 8 + (1377 / 8 : ℝ) * s ^ 6 * u ^ 6 - (1377 / 8 : ℝ) * s ^ 6 * u ^ 4 + (459 / 8 : ℝ) * s ^ 6 * u ^ 2 + (567 / 8 : ℝ) * s ^ 4 * u ^ 8 - (1701 / 8 : ℝ) * s ^ 4 * u ^ 6 + (1701 / 8 : ℝ) * s ^ 4 * u ^ 4 - (567 / 8 : ℝ) * s ^ 4 * u ^ 2 - (189 / 8 : ℝ) * s ^ 2 * u ^ 8 + (567 / 8 : ℝ) * s ^ 2 * u ^ 6 - (567 / 8 : ℝ) * s ^ 2 * u ^ 4 + (189 / 8 : ℝ) * s ^ 2 * u ^ 2) := by
         intro φ
-        unfold bilinearEval
-        simp only [Fin.sum_univ_four, cubicRicci_fg_unitRadius hs hu φ]
+        repeat rw [bilinearEval_eq_sum]
+        repeat (first | rw [vec4_zero] | rw [vec4_one] | rw [vec4_two] | rw [vec4_three] | rw [azim_zero] | rw [azim_one] | rw [azim_two] | rw [azim_three])
+        simp only [cubicRicci_fg_unitRadius hs hu φ]
         refine eq_of_sub_eq_mul_hsph
           (Q := (let y1 := unitRadiusEmbed s u φ 1; let y2 := unitRadiusEmbed s u φ 2; (405 / 8 : ℝ) * s ^ 8 * y2 ^ 2 * u ^ 6 - (567 / 8 : ℝ) * s ^ 8 * y2 ^ 2 * u ^ 4 - (81 / 8 : ℝ) * s ^ 8 * u ^ 6 + (81 / 4 : ℝ) * s ^ 8 * u ^ 4 - (81 / 8 : ℝ) * s ^ 8 * u ^ 2 + (81 / 4 : ℝ) * s ^ 6 * y2 ^ 2 * u ^ 6 + (513 / 4 : ℝ) * s ^ 6 * y2 ^ 2 * u ^ 4 + (459 / 8 : ℝ) * s ^ 6 * u ^ 6 - (459 / 4 : ℝ) * s ^ 6 * u ^ 4 + (459 / 8 : ℝ) * s ^ 6 * u ^ 2 - (135 / 2 : ℝ) * s ^ 4 * y2 ^ 2 * u ^ 6 - (243 / 2 : ℝ) * s ^ 4 * y2 ^ 2 * u ^ 4 - (567 / 8 : ℝ) * s ^ 4 * u ^ 6 + (567 / 4 : ℝ) * s ^ 4 * u ^ 4 - (567 / 8 : ℝ) * s ^ 4 * u ^ 2 + (243 / 4 : ℝ) * s ^ 2 * y2 ^ 2 * u ^ 6 + (27 / 4 : ℝ) * s ^ 2 * y2 ^ 2 * u ^ 4 + (189 / 8 : ℝ) * s ^ 2 * u ^ 6 - (189 / 4 : ℝ) * s ^ 2 * u ^ 4 + (189 / 8 : ℝ) * s ^ 2 * u ^ 2 - (81 / 8 : ℝ) * y2 ^ 2 * u ^ 6 + (27 / 8 : ℝ) * y2 ^ 2 * u ^ 4))
           (sphere_rel_unitRadiusEmbed s hu φ) ?_
         have h3 : unitRadiusEmbed s u φ 3 = u := rfl
         dsimp only [azimuthalKillingVec, fgR3Fast, fgR3Fast_s0, fgR3Fast_s0_e1, fgR3Fast_s0_e2, fgR3Fast_s1, fgR3Fast_s1_e0, fgR3Fast_s1_e1, fgR3Fast_s1_e2, fgR3Fast_s1_e3, fgR3Fast_s2, fgR3Fast_s2_e0, fgR3Fast_s2_e1, fgR3Fast_s2_e2, fgR3Fast_s2_e3, fgR3Fast_s3, fgR3Fast_s3_e1, fgR3Fast_s3_e2, h3, fin4R, fin4R2, fin4R3, fin4R4, fin4Select_zero, fin4Select_one, fin4Select_two, fin4Select_three]
-        simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three]
         try rw [h3]
         ring
-      simp_rw [hphi, azimuthalAvg_const]
+      rw [funext hphi, azimuthalAvg_const]
       ring
     rw [intervalIntegral.integral_congr hu_eq, fgR3_u_int_23 s]
   unfold axialLambdaIBP
@@ -702,13 +722,13 @@ private lemma fgR2_proj_r00 {s u : ℝ} (hs : s ∈ Set.Icc (-1 : ℝ) 1)
         ![1, 0, 0, 0] ![1, 0, 0, 0] =
       ((45 / 8 : ℝ) * s ^ 6 * u ^ 4 - (9 / 4 : ℝ) * s ^ 6 * u ^ 2 + (9 / 8 : ℝ) * s ^ 6 + (81 : ℝ) * s ^ 4 * u ^ 4 - (297 / 4 : ℝ) * s ^ 4 * u ^ 2 + (9 / 4 : ℝ) * s ^ 4 - (567 / 8 : ℝ) * s ^ 2 * u ^ 4 + (297 / 4 : ℝ) * s ^ 2 * u ^ 2 + (9 / 8 : ℝ) * s ^ 2 + (63 / 4 : ℝ) * u ^ 4 - (63 / 4 : ℝ) * u ^ 2) := by
     intro φ
-    unfold bilinearEval
-    simp only [Fin.sum_univ_four, quadraticRicci_fg_unitRadius hs hu φ]
+    repeat rw [bilinearEval_eq_sum]
+    repeat (first | rw [vec4_zero] | rw [vec4_one] | rw [vec4_two] | rw [vec4_three])
+    simp only [quadraticRicci_fg_unitRadius hs hu φ]
     refine eq_of_sub_eq_mul_hsph (Q := 0) (sphere_rel_unitRadiusEmbed s hu φ) ?_
     dsimp only [fgR2Fast, fgR2Fast_s0, fgR2Fast_s0_e0, fgR2Fast_s0_e1, fgR2Fast_s0_e2, fgR2Fast_s0_e3, fgR2Fast_s1, fgR2Fast_s1_e0, fgR2Fast_s1_e1, fgR2Fast_s1_e2, fgR2Fast_s1_e3, fgR2Fast_s2, fgR2Fast_s2_e0, fgR2Fast_s2_e1, fgR2Fast_s2_e2, fgR2Fast_s2_e3, fgR2Fast_s3, fgR2Fast_s3_e0, fgR2Fast_s3_e1, fgR2Fast_s3_e2, fgR2Fast_s3_e3, fin4R, fin4R2, fin4R3, fin4R4, fin4Select_zero, fin4Select_one, fin4Select_two, fin4Select_three]
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three]
     ring
-  simp_rw [hphi, azimuthalAvg_const]
+  rw [funext hphi, azimuthalAvg_const]
 
 private lemma fgR2_proj_r01 {s u : ℝ} (hs : s ∈ Set.Icc (-1 : ℝ) 1)
     (hu : u ∈ Set.Icc (-1 : ℝ) 1) :
@@ -727,17 +747,17 @@ private lemma fgR2_proj_r01 {s u : ℝ} (hs : s ∈ Set.Icc (-1 : ℝ) 1)
         ![0, unitRadiusEmbed s u φ 1, unitRadiusEmbed s u φ 2, unitRadiusEmbed s u φ 3] =
       (-((513 / 8 : ℝ) * s ^ 5 * u ^ 4) + (54 : ℝ) * s ^ 5 * u ^ 2 - (27 / 8 : ℝ) * s ^ 5 + (153 / 4 : ℝ) * s ^ 3 * u ^ 4 - (45 : ℝ) * s ^ 3 * u ^ 2 - (9 / 4 : ℝ) * s ^ 3 - (45 / 8 : ℝ) * s * u ^ 4 + (9 : ℝ) * s * u ^ 2 + (9 / 8 : ℝ) * s) := by
     intro φ
-    unfold bilinearEval
-    simp only [Fin.sum_univ_four, quadraticRicci_fg_unitRadius hs hu φ]
+    repeat rw [bilinearEval_eq_sum]
+    repeat (first | rw [vec4_zero] | rw [vec4_one] | rw [vec4_two] | rw [vec4_three])
+    simp only [quadraticRicci_fg_unitRadius hs hu φ]
     refine eq_of_sub_eq_mul_hsph
       (Q := -((945 / 8 : ℝ) * s ^ 5 * u ^ 4) + (297 / 4 : ℝ) * s ^ 5 * u ^ 2 - (27 / 8 : ℝ) * s ^ 5 + (621 / 4 : ℝ) * s ^ 3 * u ^ 4 - (189 / 2 : ℝ) * s ^ 3 * u ^ 2 - (9 / 4 : ℝ) * s ^ 3 - (405 / 8 : ℝ) * s * u ^ 4 + (117 / 4 : ℝ) * s * u ^ 2 + (9 / 8 : ℝ) * s)
       (sphere_rel_unitRadiusEmbed s hu φ) ?_
     have h3 : unitRadiusEmbed s u φ 3 = u := rfl
     dsimp only [fgR2Fast, fgR2Fast_s0, fgR2Fast_s0_e0, fgR2Fast_s0_e1, fgR2Fast_s0_e2, fgR2Fast_s0_e3, fgR2Fast_s1, fgR2Fast_s1_e0, fgR2Fast_s1_e1, fgR2Fast_s1_e2, fgR2Fast_s1_e3, fgR2Fast_s2, fgR2Fast_s2_e0, fgR2Fast_s2_e1, fgR2Fast_s2_e2, fgR2Fast_s2_e3, fgR2Fast_s3, fgR2Fast_s3_e0, fgR2Fast_s3_e1, fgR2Fast_s3_e2, fgR2Fast_s3_e3, fin4R, fin4R2, fin4R3, fin4R4, fin4Select_zero, fin4Select_one, fin4Select_two, fin4Select_three]
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three]
     try rw [h3]
     ring
-  simp_rw [hphi, azimuthalAvg_const]
+  rw [funext hphi, azimuthalAvg_const]
 
 private lemma fgR2_proj_r11 {s u : ℝ} (hs : s ∈ Set.Icc (-1 : ℝ) 1)
     (hu : u ∈ Set.Icc (-1 : ℝ) 1) :
@@ -757,17 +777,17 @@ private lemma fgR2_proj_r11 {s u : ℝ} (hs : s ∈ Set.Icc (-1 : ℝ) 1)
         ![0, unitRadiusEmbed s u φ 1, unitRadiusEmbed s u φ 2, unitRadiusEmbed s u φ 3] =
       ((117 / 4 : ℝ) * s ^ 6 * u ^ 4 - (117 / 4 : ℝ) * s ^ 6 * u ^ 2 + (189 / 8 : ℝ) * s ^ 4 * u ^ 4 + (27 / 4 : ℝ) * s ^ 4 * u ^ 2 + (81 / 8 : ℝ) * s ^ 4 - (63 / 2 : ℝ) * s ^ 2 * u ^ 4 + (45 / 4 : ℝ) * s ^ 2 * u ^ 2 - (27 / 4 : ℝ) * s ^ 2 + (81 / 8 : ℝ) * u ^ 4 - (27 / 4 : ℝ) * u ^ 2 + (9 / 8 : ℝ)) := by
     intro φ
-    unfold bilinearEval
-    simp only [Fin.sum_univ_four, quadraticRicci_fg_unitRadius hs hu φ]
+    repeat rw [bilinearEval_eq_sum]
+    repeat (first | rw [vec4_zero] | rw [vec4_one] | rw [vec4_two] | rw [vec4_three])
+    simp only [quadraticRicci_fg_unitRadius hs hu φ]
     refine eq_of_sub_eq_mul_hsph
       (Q := (let y2 := unitRadiusEmbed s u φ 2; (855 / 8 : ℝ) * s ^ 6 * y2 ^ 2 * u ^ 4 - (45 : ℝ) * s ^ 6 * y2 ^ 2 * u ^ 2 + (9 / 8 : ℝ) * s ^ 6 * y2 ^ 2 + (855 / 8 : ℝ) * s ^ 6 * u ^ 6 - (45 : ℝ) * s ^ 6 * u ^ 4 - (225 / 8 : ℝ) * s ^ 6 * u ^ 2 - (225 : ℝ) * s ^ 4 * y2 ^ 2 * u ^ 4 + (279 / 4 : ℝ) * s ^ 4 * y2 ^ 2 * u ^ 2 + (9 / 4 : ℝ) * s ^ 4 * y2 ^ 2 - (225 : ℝ) * s ^ 4 * u ^ 6 + (1665 / 8 : ℝ) * s ^ 4 * u ^ 4 + (9 : ℝ) * s ^ 4 * u ^ 2 + (81 / 8 : ℝ) * s ^ 4 + (891 / 8 : ℝ) * s ^ 2 * y2 ^ 2 * u ^ 4 - (27 / 2 : ℝ) * s ^ 2 * y2 ^ 2 * u ^ 2 + (9 / 8 : ℝ) * s ^ 2 * y2 ^ 2 + (891 / 8 : ℝ) * s ^ 2 * u ^ 6 - (567 / 4 : ℝ) * s ^ 2 * u ^ 4 + (99 / 8 : ℝ) * s ^ 2 * u ^ 2 - (27 / 4 : ℝ) * s ^ 2 - (27 / 4 : ℝ) * y2 ^ 2 * u ^ 4 - (9 / 4 : ℝ) * y2 ^ 2 * u ^ 2 - (27 / 4 : ℝ) * u ^ 6 + (153 / 8 : ℝ) * u ^ 4 - (27 / 4 : ℝ) * u ^ 2 + (9 / 8 : ℝ)))
       (sphere_rel_unitRadiusEmbed s hu φ) ?_
     have h3 : unitRadiusEmbed s u φ 3 = u := rfl
     dsimp only [fgR2Fast, fgR2Fast_s0, fgR2Fast_s0_e0, fgR2Fast_s0_e1, fgR2Fast_s0_e2, fgR2Fast_s0_e3, fgR2Fast_s1, fgR2Fast_s1_e0, fgR2Fast_s1_e1, fgR2Fast_s1_e2, fgR2Fast_s1_e3, fgR2Fast_s2, fgR2Fast_s2_e0, fgR2Fast_s2_e1, fgR2Fast_s2_e2, fgR2Fast_s2_e3, fgR2Fast_s3, fgR2Fast_s3_e0, fgR2Fast_s3_e1, fgR2Fast_s3_e2, fgR2Fast_s3_e3, fin4R, fin4R2, fin4R3, fin4R4, fin4Select_zero, fin4Select_one, fin4Select_two, fin4Select_three]
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three]
     try rw [h3]
     ring
-  simp_rw [hphi, azimuthalAvg_const]
+  rw [funext hphi, azimuthalAvg_const]
 
 private lemma fgR2_proj_rSphTr {s u : ℝ} (hs : s ∈ Set.Icc (-1 : ℝ) 1)
     (hu : u ∈ Set.Icc (-1 : ℝ) 1) :
@@ -786,17 +806,17 @@ private lemma fgR2_proj_rSphTr {s u : ℝ} (hs : s ∈ Set.Icc (-1 : ℝ) 1)
       (-((18 : ℝ) * s ^ 6 * u ^ 4) + (63 / 4 : ℝ) * s ^ 6 * u ^ 2 - (9 / 4 : ℝ) * s ^ 6 + (261 / 2 : ℝ) * s ^ 4 * u ^ 4 - (459 / 4 : ℝ) * s ^ 4 * u ^ 2 + (63 / 4 : ℝ) * s ^ 4 - (117 : ℝ) * s ^ 2 * u ^ 4 + (405 / 4 : ℝ) * s ^ 2 * u ^ 2 - (63 / 4 : ℝ) * s ^ 2 + (45 / 2 : ℝ) * u ^ 4 - (81 / 4 : ℝ) * u ^ 2 + (9 / 4 : ℝ)) := by
     intro φ
     dsimp only []
-    unfold bilinearEval
-    simp only [Fin.sum_univ_four, quadraticRicci_fg_unitRadius hs hu φ]
+    repeat rw [bilinearEval_eq_sum]
+    repeat (first | rw [vec4_zero] | rw [vec4_one] | rw [vec4_two] | rw [vec4_three])
+    simp only [quadraticRicci_fg_unitRadius hs hu φ]
     refine eq_of_sub_eq_mul_hsph
       (Q := (let y2 := unitRadiusEmbed s u φ 2; -((855 / 8 : ℝ) * s ^ 6 * y2 ^ 2 * u ^ 4) + (45 : ℝ) * s ^ 6 * y2 ^ 2 * u ^ 2 - (9 / 8 : ℝ) * s ^ 6 * y2 ^ 2 - (855 / 8 : ℝ) * s ^ 6 * u ^ 6 + (45 : ℝ) * s ^ 6 * u ^ 4 + (225 / 8 : ℝ) * s ^ 6 * u ^ 2 + (225 : ℝ) * s ^ 4 * y2 ^ 2 * u ^ 4 - (279 / 4 : ℝ) * s ^ 4 * y2 ^ 2 * u ^ 2 - (9 / 4 : ℝ) * s ^ 4 * y2 ^ 2 + (225 : ℝ) * s ^ 4 * u ^ 6 - (1665 / 8 : ℝ) * s ^ 4 * u ^ 4 - (9 : ℝ) * s ^ 4 * u ^ 2 - (81 / 8 : ℝ) * s ^ 4 - (891 / 8 : ℝ) * s ^ 2 * y2 ^ 2 * u ^ 4 + (27 / 2 : ℝ) * s ^ 2 * y2 ^ 2 * u ^ 2 - (9 / 8 : ℝ) * s ^ 2 * y2 ^ 2 - (891 / 8 : ℝ) * s ^ 2 * u ^ 6 + (567 / 4 : ℝ) * s ^ 2 * u ^ 4 - (99 / 8 : ℝ) * s ^ 2 * u ^ 2 + (27 / 4 : ℝ) * s ^ 2 + (27 / 4 : ℝ) * y2 ^ 2 * u ^ 4 + (9 / 4 : ℝ) * y2 ^ 2 * u ^ 2 + (27 / 4 : ℝ) * u ^ 6 - (153 / 8 : ℝ) * u ^ 4 + (27 / 4 : ℝ) * u ^ 2 - (9 / 8 : ℝ)))
       (sphere_rel_unitRadiusEmbed s hu φ) ?_
     have h3 : unitRadiusEmbed s u φ 3 = u := rfl
     dsimp only [fgR2Fast, fgR2Fast_s0, fgR2Fast_s0_e0, fgR2Fast_s0_e1, fgR2Fast_s0_e2, fgR2Fast_s0_e3, fgR2Fast_s1, fgR2Fast_s1_e0, fgR2Fast_s1_e1, fgR2Fast_s1_e2, fgR2Fast_s1_e3, fgR2Fast_s2, fgR2Fast_s2_e0, fgR2Fast_s2_e1, fgR2Fast_s2_e2, fgR2Fast_s2_e3, fgR2Fast_s3, fgR2Fast_s3_e0, fgR2Fast_s3_e1, fgR2Fast_s3_e2, fgR2Fast_s3_e3, fin4R, fin4R2, fin4R3, fin4R4, fin4Select_zero, fin4Select_one, fin4Select_two, fin4Select_three]
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three]
     try rw [h3]
     ring
-  simp_rw [hphi, azimuthalAvg_const]
+  rw [funext hphi, azimuthalAvg_const]
 
 private lemma fgR2_proj_rSphTF {s u : ℝ} (hs : s ∈ Set.Icc (-1 : ℝ) 1)
     (hu : u ∈ Set.Icc (-1 : ℝ) 1) :
@@ -818,17 +838,17 @@ private lemma fgR2_proj_rSphTF {s u : ℝ} (hs : s ∈ Set.Icc (-1 : ℝ) 1)
       ((117 / 4 : ℝ) * s ^ 6 * u ^ 6 - (117 / 2 : ℝ) * s ^ 6 * u ^ 4 + (117 / 4 : ℝ) * s ^ 6 * u ^ 2 - (459 / 4 : ℝ) * s ^ 4 * u ^ 6 + (459 / 2 : ℝ) * s ^ 4 * u ^ 4 - (459 / 4 : ℝ) * s ^ 4 * u ^ 2 + (387 / 4 : ℝ) * s ^ 2 * u ^ 6 - (387 / 2 : ℝ) * s ^ 2 * u ^ 4 + (387 / 4 : ℝ) * s ^ 2 * u ^ 2 - (45 / 4 : ℝ) * u ^ 6 + (45 / 2 : ℝ) * u ^ 4 - (45 / 4 : ℝ) * u ^ 2) := by
     intro φ
     dsimp only []
-    unfold bilinearEval
-    simp only [Fin.sum_univ_four, quadraticRicci_fg_unitRadius hs hu φ]
+    repeat rw [bilinearEval_eq_sum]
+    repeat (first | rw [vec4_zero] | rw [vec4_one] | rw [vec4_two] | rw [vec4_three] | rw [azim_zero] | rw [azim_one] | rw [azim_two] | rw [azim_three])
+    simp only [quadraticRicci_fg_unitRadius hs hu φ]
     refine eq_of_sub_eq_mul_hsph
       (Q := (let y2 := unitRadiusEmbed s u φ 2; (855 / 8 : ℝ) * s ^ 6 * y2 ^ 2 * u ^ 6 + (495 / 8 : ℝ) * s ^ 6 * y2 ^ 2 * u ^ 4 - (351 / 8 : ℝ) * s ^ 6 * y2 ^ 2 * u ^ 2 + (9 / 8 : ℝ) * s ^ 6 * y2 ^ 2 + (855 / 8 : ℝ) * s ^ 6 * u ^ 8 - (1035 / 4 : ℝ) * s ^ 6 * u ^ 6 + (675 / 4 : ℝ) * s ^ 6 * u ^ 4 - (18 : ℝ) * s ^ 6 * u ^ 2 + (9 / 8 : ℝ) * s ^ 6 - (225 : ℝ) * s ^ 4 * y2 ^ 2 * u ^ 6 - (621 / 4 : ℝ) * s ^ 4 * y2 ^ 2 * u ^ 4 + (72 : ℝ) * s ^ 4 * y2 ^ 2 * u ^ 2 + (9 / 4 : ℝ) * s ^ 4 * y2 ^ 2 - (225 : ℝ) * s ^ 4 * u ^ 8 + (5265 / 8 : ℝ) * s ^ 4 * u ^ 6 - (3951 / 8 : ℝ) * s ^ 4 * u ^ 4 + (549 / 8 : ℝ) * s ^ 4 * u ^ 2 - (63 / 8 : ℝ) * s ^ 4 + (891 / 8 : ℝ) * s ^ 2 * y2 ^ 2 * u ^ 6 + (783 / 8 : ℝ) * s ^ 2 * y2 ^ 2 * u ^ 4 - (99 / 8 : ℝ) * s ^ 2 * y2 ^ 2 * u ^ 2 + (9 / 8 : ℝ) * s ^ 2 * y2 ^ 2 + (891 / 8 : ℝ) * s ^ 2 * u ^ 8 - (729 / 2 : ℝ) * s ^ 2 * u ^ 6 + (279 : ℝ) * s ^ 2 * u ^ 4 - (135 / 4 : ℝ) * s ^ 2 * u ^ 2 + (63 / 8 : ℝ) * s ^ 2 - (27 / 4 : ℝ) * y2 ^ 2 * u ^ 6 - (9 : ℝ) * y2 ^ 2 * u ^ 4 - (9 / 4 : ℝ) * y2 ^ 2 * u ^ 2 - (27 / 4 : ℝ) * u ^ 8 + (261 / 8 : ℝ) * u ^ 6 - (243 / 8 : ℝ) * u ^ 4 + (45 / 8 : ℝ) * u ^ 2 - (9 / 8 : ℝ)))
       (sphere_rel_unitRadiusEmbed s hu φ) ?_
     have h3 : unitRadiusEmbed s u φ 3 = u := rfl
     dsimp only [azimuthalKillingVec, fgR2Fast, fgR2Fast_s0, fgR2Fast_s0_e0, fgR2Fast_s0_e1, fgR2Fast_s0_e2, fgR2Fast_s0_e3, fgR2Fast_s1, fgR2Fast_s1_e0, fgR2Fast_s1_e1, fgR2Fast_s1_e2, fgR2Fast_s1_e3, fgR2Fast_s2, fgR2Fast_s2_e0, fgR2Fast_s2_e1, fgR2Fast_s2_e2, fgR2Fast_s2_e3, fgR2Fast_s3, fgR2Fast_s3_e0, fgR2Fast_s3_e1, fgR2Fast_s3_e2, fgR2Fast_s3_e3, fin4R, fin4R2, fin4R3, fin4R4, fin4Select_zero, fin4Select_one, fin4Select_two, fin4Select_three]
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two, Matrix.cons_val_three]
     try rw [h3]
     ring
-  simp_rw [hphi, azimuthalAvg_const]
+  rw [funext hphi, azimuthalAvg_const]
 
 theorem polarAdjointMIBP_quadraticRicci_fg_eq :
     polarAdjointMIBP
