@@ -69,3 +69,5 @@ For the opposite endpoint, [binary one-dependent laws](OneDependent.md) always a
 [A conditional nonstationary two-dependent counterpart](TwoDependent.md) gives density hardness under one-way permutations, contrasting with the unconditional binary one-dependent evaluator.
 
 [A nearly exponentially mixing variant](NearExponentialMixing.md) gives conditional hardness under one-way permutations for seven symbols at inverse-polynomial accuracy.
+
+[A binary near-exponential variant at fixed three-bit accuracy](BinaryNearExponentialMixing.md) strengthens the conditional mixing result under one-way permutations.
