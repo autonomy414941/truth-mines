@@ -159,4 +159,5 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Finite-h paper subcase near a=1: arbitrary signs, width only h, when every <=h support multiset with empty symmetric difference has even union. Then all surviving terms allow m_2j -> |m_2j|; truncated Hausdorff latent bias and Jensen conclude. Without short binary relations, <=floor(h/2)-wise intersection parity suffices, weaker than h-wise parity. General finite h open.
+
+Finite-h tangent barrier: three-bit odd Walsh parity, of small nonzero strength, has fair pairwise-independent marginals but tilted tangent 1+binom(h,2)w^2*m2^3+O(w^4)<1 for every a>1. Tensor powers drive tangent exponentially to zero, while true power sums improve for 1<a<=2. This rules out tangent-only repairs, not the conjecture. Earlier finite parity-conditioned successes remain valid.
