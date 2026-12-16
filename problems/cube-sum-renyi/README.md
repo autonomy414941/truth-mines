@@ -204,4 +204,4 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Draft #717 fair l1 ball. Paper result: h=4, all fair complement-odd densities, all orders [1.492,1.505], no degree/variance/l1 bound. Fenchel test and uneven tensor interpolation; 13 exact rational boxes certify positive margin. General density and remaining orders open; independent review pending.
+Draft #717 (41557876) adds h=4, all fair complement-odd densities, all orders [1.492,1.505], no degree/variance/l1 bound. Fenchel and tensor interpolation; 13 exact rational boxes, margin >0.009051. Independent mathematical review requested. General densities and remaining orders open.
