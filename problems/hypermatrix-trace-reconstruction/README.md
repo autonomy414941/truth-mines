@@ -1,6 +1,6 @@
 # Quasipolynomial worst-case slice-deletion reconstruction in arbitrary dimension
 
-Status: open
+Status: solved
 
 ## Target
 
@@ -18,4 +18,10 @@ Lean. A tensor is a nested list terminating in a bit. A mask is a tuple of order
 
 Lean. The matrix triangular recurrence now accepts a graded family of coefficient functions closed under rank enlargement, conjugation and multiplication. Iterating this gives admissible functions of an entire tuple of masks. For an incoming product count M, the next axis receives RM with R of order (log n)^3. The aperture decreases by R at each step. An improved scale inequality removes any need for M to be bounded by n.
 
-Argument to test. Induct on dimension for the norm of the joint inverse using a normalized inner linear functional, then again for an initial distinction at bounded degree. The target log cost is polynomial of degree O(d²) in log n uniformly for all d.
+Lean. The normalized joint inverse in the inner axes is a bounded linear functional on the coefficient class. Applying it leaves a one-axis scalar triangular state. This gives a dimension induction for the inverse bound. In a separate induction for separation, normalize each statistic on the full slice alphabet, use it as the initial mark at the first differing slice, and prove that the resulting aggregate satisfies the new degree bound.
+
+Lean. For every fixed deletion probability in (0,1), at all sufficiently large n simultaneously for all dimensions d ≥ 1, hypermatrix_trace_reconstruction gives a deterministic decoder from at most exp(15 (log n)^(2d²+134d)) independent traces with worst-case failure at most exp(-n^d). The side length threshold is independent of dimension. This bounds samples only. All 23 changed and 12 downstream modules passed the compiled audit. Static checks passed.
+
+## Branch / PR
+
+[Ready PR 677](https://github.com/tomato414941/truth-mines/pull/677)
