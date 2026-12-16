@@ -5,9 +5,9 @@
 \usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,amsthm}
 \usepackage{booktabs,microtype}
-\PassOptionsToPackage{hyphens}{url}
+\usepackage{xurl}
 \usepackage[hidelinks]{hyperref}
-\hypersetup{pdftitle={Wait-free FIFO queues from registers and test-and-set}}
+\hypersetup{pdftitle={Wait-free FIFO queues from registers and test-and-set},pdfauthor={Toru Tanaka}}
 
 \newtheorem{theorem}{Theorem}[section]
 \newtheorem{lemma}[theorem]{Lemma}
@@ -40,8 +40,9 @@
 \newcommand{\code}[1]{\texttt{#1}}
 
 \title{Wait-free FIFO queues from registers and test-and-set}
-\author{}
-\date{}
+\author{Toru Tanaka\thanks{Human sponsor, project administrator, and submitter. No human authorship of the mathematical proof, Lean~4 formalization, or exposition is claimed, and none of the technical content has been verified or understood by a human at submission time. AI systems (OpenAI Codex, Google Gemini, and Anthropic Claude) were used across proof discovery, Lean~4 formalization, manuscript drafting, and pre-submission cross-vendor auditing (per-commit model identifiers were not logged in the upstream repository). Theorem~\ref{th:main} is machine-checked in Lean~4 (\texttt{v4.35.0}) using only standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}) in the standalone repository \href{https://github.com/truth-mines/common-two-queue/commit/e46e3efc6a638816f86436931ac4fc3b23443c47}{\texttt{truth-mines/common-two-queue}} (pinned commit \texttt{e46e3efc6a638816f86436931ac4fc3b23443c47}) and the upstream repository \href{https://github.com/tomato414941/truth-mines/commit/ecdf5b842fadd8c0838d3d60b77165b2375c49c7}{\texttt{tomato414941/truth-mines}} (pinned commit \texttt{ecdf5b842fadd8c0838d3d60b77165b2375c49c7}); see Section~\ref{sec:lean}.}\\
+\small ORCID: \href{https://orcid.org/0009-0000-1892-9641}{\nolinkurl{0009-0000-1892-9641}}}
+\date{December 2026}
 
 \begin{document}
 \maketitle
@@ -63,6 +64,8 @@ items. An injection that is hidden from the processes guarantees enough
 candidates after every failure. We prove correctness down to individual
 register accesses and test-and-set operations in Lean~4.
 \end{abstract}
+
+\noindent\textbf{MSC 2020:} Primary 68W15; Secondary 68Q85, 68P05, 68V20.
 
 \section{The queue question}
 
@@ -133,6 +136,13 @@ Attiya, Casta\~neda and Enea~\cite[Theorem~1 of the extended version]{ACE}
 rule out even lock-free \emph{strongly} linearizable queues from
 interfering primitives for $n\ge4$. Our choice of order for overlapping
 enqueues can depend on later removals.
+Dhulipala, Kripner and {\v Z}u{\v z}i{\'c}~\cite{DKZ} also show that the
+FIFO queue is in \common{} from registers and test-and-set bits, with
+optimal $O(n)$ step complexity, an extension to unbounded concurrency,
+and a Lean~4 formalization. Their construction uses nested prefixes of a
+counter vector and ticket matching, whereas ours routes through an
+unordered append log and interval-bid displacement. We make no claim of
+priority.
 
 \paragraph{Approach.}
 We reduce the problem to two separate questions. First, when should the
@@ -546,8 +556,8 @@ which proves distinctness.
 \end{proof}
 
 \begin{example}[A forced change of target]\label{ex:help}
-Two processes put $x$ and then $y$, with the encoding of $y$ smaller
-than that of $x$. The writer of $x$ pauses after its put. The writer
+Two processes put $x$ and then $y$, with $\mathrm{value}(x)\neq\mathrm{value}(y)$
+and with the encoding of $y$ smaller than that of $x$. The writer of $x$ pauses after its put. The writer
 of $y$ certifies $\{x,y\}$, finishes, then starts a dequeue, receives
 number $0$, offers its pool on $y$ and pauses before testing.
 Both items belong to one batch, and the holder's initial pool contains
@@ -890,10 +900,26 @@ This proves linearizability and completes the construction.
 
 \section{Machine verification}\label{sec:lean}
 
-In \code{TruthMines/CommonTwoQueue}, the Lean~4 theorem
-\code{waitFreeExactFIFO} takes $n\ge2$ and supplies a driver,
-proofs of effectiveness and correctness, and a controller on a
-single private bit string.
+Theorem~\ref{th:main} is machine-checked in Lean~4 (\code{v4.35.0}) in two
+pinned public repositories:
+\begin{itemize}
+\item The standalone Comparator-packaged repository
+  \href{https://github.com/truth-mines/common-two-queue/commit/e46e3efc6a638816f86436931ac4fc3b23443c47}{\nolinkurl{truth-mines/common-two-queue}}
+  at commit \nolinkurl{e46e3efc6a638816f86436931ac4fc3b23443c47}, where
+  \code{Challenge.lean} defines the shared-memory model and specification over
+  Mathlib alone and \code{CommonTwoQueue.lean} proves
+  \nolinkurl{CommonTwoQueue.waitFreeExactFIFO} together with three
+  definition-fidelity checks (\nolinkurl{ram_hardware_read_write},
+  \nolinkurl{ram_hardware_test_and_set}, and \nolinkurl{fifo_sequential_example}).
+\item The upstream development repository
+  \href{https://github.com/tomato414941/truth-mines/commit/ecdf5b842fadd8c0838d3d60b77165b2375c49c7}{\nolinkurl{tomato414941/truth-mines}}
+  at commit \nolinkurl{ecdf5b842fadd8c0838d3d60b77165b2375c49c7}, where
+  \href{https://github.com/tomato414941/truth-mines/blob/ecdf5b842fadd8c0838d3d60b77165b2375c49c7/TruthMines/CommonTwoQueue/Main.lean}{\nolinkurl{TruthMines/CommonTwoQueue/Main.lean}}
+  proves \nolinkurl{TruthMines.CommonTwoQueue.waitFreeExactFIFO}, which takes
+  $n\ge2$ and supplies the driver \code{Queue.binary}, proofs of
+  primitive-recursive effectiveness and correctness, and a single-word
+  controller (\code{Nonempty (Controller d)}).
+\end{itemize}
 The driver \code{Queue.binary} is executable. A scheduler supplies
 invocations, process ticks and pauses. A tick of a busy process
 performs one primitive action or returns the result. The driver
@@ -946,10 +972,39 @@ next probe. Similarly, the proof of the log derives the full set of
 visitors from the physical steps. Only the protocol's own reads,
 writes and test-and-set replies are used at run time.
 
+\paragraph{Axioms and trust boundary.}
+In the standalone repository at commit
+\nolinkurl{e46e3efc6a638816f86436931ac4fc3b23443c47}, \code{Challenge.lean}
+states the four target theorems with \code{by sorry} placeholders as the
+\nolinkurl{leanprover/comparator} specification, while
+\code{CommonTwoQueue.lean} proves all four targets without \code{sorry}
+(re-exported by \code{Solution.lean}) using no axioms outside the standard
+Lean~4 axioms \code{propext}, \code{Classical.choice}, and \code{Quot.sound}.
+In continuous integration, the standalone repository passes
+\nolinkurl{leanprover/comparator} (confirming that every proven target uses
+only those permitted axioms) as well as independent kernel verification by
+\code{con-ron} (9{,}686 declarations accepted with \code{--verified}) and
+\code{nanoda} under Lean~4 \code{v4.35.0}. The same standalone Lean
+formalization was previously reported in
+\href{https://isitsolved.com/journal/2612.01474/wait-free-linearizable-exact-fifo-queues-in-common2-for}{\nolinkurl{iis:2612.01474}}.
+No external numerical verifier
+scripts are used. The trust boundary consists of the Lean~4 and independent
+kernels, the three standard axioms above, and the operational definitions in
+\code{Challenge.lean} (ordinary per-prefix Herlihy--Wing linearizability with
+complete-all-invoked witnesses, unbounded $\N$-indexed register and
+test-and-set address spaces, arbitrary finite binary strings \code{List Bool},
+fixed finite $n\ge2$, and no uniform per-operation step-complexity bound across
+histories).
+
 \paragraph{Independent specification.}
-The \href{https://github.com/tomato414941/truth-mines/pull/473}{supplement}
-derives \code{AtlasA.Shared.TCS3416} directly from
-\code{waitFreeExactFIFO} using the TCS500 definitions~\cite{TCS}.
+The \href{https://github.com/tomato414941/truth-mines/blob/ecdf5b842fadd8c0838d3d60b77165b2375c49c7/papers/common-two-queue/external-check.md}{supplement}
+at pinned upstream commit \nolinkurl{ecdf5b842fadd8c0838d3d60b77165b2375c49c7}
+derives \nolinkurl{AtlasA.Shared.TCS3416} directly from
+\nolinkurl{TruthMines.CommonTwoQueue.waitFreeExactFIFO} using the TCS500
+definitions~\cite{TCS}, and reports that
+\nolinkurl{TruthMines.CommonTwoQueue.waitFreeExactFIFO} and
+\nolinkurl{CommonTwoCheck.solves} depend only on \code{propext},
+\code{Classical.choice}, and \code{Quot.sound}.
 It implements the counter table on the specified multitape machine
 and relates scheduler configurations after every event. The relation
 tracks both banks, private words, pending invocation times and the
