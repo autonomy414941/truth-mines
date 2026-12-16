@@ -204,4 +204,4 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Draft #717 (41557876): fair odd interval. Paper extension: alpha=3/2 expected tilted moment signs uniformly for even r>=0.99h as even h grows, using a shifted saddle and real Krawtchouk zeros. Top degree overlaps de Bruijn Ch.6. Intermediate degrees, all finite h, and general entropy open. Independent review pending.
+Draft #717 (41557876): fair odd interval. Paper result: alpha=3/2 expected tilted signs for r/h in compact subsets of (0,1), from Krawtchouk zero measure and dominant center saddle. Exact 1710-box curvature check. Remaining r growing sublinearly, finite h, general entropy. Independent review pending.
