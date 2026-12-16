@@ -185,4 +185,5 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Draft #717: h=4,a=3/2, two Walsh modes, all dimensions (exact dominance certificate). Independent next result: n=3 and fair marginals, arbitrary three pair-Walsh coefficients with no triple term. Rational lower bound for R^1.5, divide radial difference by r^2, certify the whole cube chart by BigInt interval arithmetic; normalized lower >.04565. General three-mode case open.
+
+Draft #717: h=4,a=3/2, two Walsh modes, all dimensions. Separate n=3,h=4,a=3/2 result: all fair-marginal inputs, including triple term. Radial rational lower bound; outward dyadic intervals (2^96), one pair-led box and 935 triple-led boxes, 456 positive leaves, no unresolved. Minimum normalized certificate >4.17e-5. Biased marginals and higher-dimensional mixed families open.
