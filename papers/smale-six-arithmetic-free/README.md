@@ -112,6 +112,15 @@ Replay `verify-isosceles-gap-bridges.py` and
 masses and no connection beyond the endpoints of the explicit range
 are claimed.
 
+The [wide isosceles range](wide-isosceles-tails-addendum.md)
+extends the explicit continuous interval to `1/65536 <= c <= 262144`.
+The two new tails contain only regular-simple restricted sites.
+Dominant-centered torque and rotated Hessian checks avoid cancellation
+in the interval tests; the equal-endpoint Euler shape has a separate
+analytic proof for every positive ratio. Replay
+`verify-wide-isosceles-tails.py`. No uniform or effective trailing
+threshold is asserted.
+
 ## Requested initial review
 
 1. **Comparable-distance light triples:** the trace/determinant conic
