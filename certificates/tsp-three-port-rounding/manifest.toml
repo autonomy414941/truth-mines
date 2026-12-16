@@ -419,6 +419,32 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_cycle_prism_quotient.py", "--test-forced-three-cycle-diagonal"]
 timeout_seconds = 20
 
+[[claims.checks]]
+name = "articulation-prism-recoupling"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_articulation_prism.py"]
+timeout_seconds = 30
+expect_stdout_contains = ["PASS exact articulation-chain recoupling and mincut, including a diamond internal block"]
+
+[[claims.checks]]
+name = "reject-forced-same-end-articulation-coupling"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_articulation_prism.py", "--test-same-end"]
+timeout_seconds = 10
+
+[[claims.checks]]
+name = "mixed-path-calibration"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_mixed_path_calibration.py"]
+timeout_seconds = 40
+expect_stdout_contains = ["PASS auxiliary path cuts, parity cost extremes, and exact mixed laws"]
+
+[[claims.checks]]
+name = "reject-bad-calibrator-cap-parity"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_mixed_path_calibration.py", "--test-bad-cap"]
+timeout_seconds = 10
+
 [[claims]]
 id = "eleven-fourteen-edge-complete-regeneration"
 summary = "Regenerate all maximal-support eleven-slot extrema and check exact equality with the verified law fixture."

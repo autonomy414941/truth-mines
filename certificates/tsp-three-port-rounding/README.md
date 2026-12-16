@@ -220,6 +220,18 @@ A single Euler traversal synchronizes the seam labels even at
 branching and revisited atoms. The starting quotient Euler-law
 hypothesis is essential and does not resolve the general gap.
 
+## Articulation chains and a mixed-path formulation
+
+[Articulation recoupling](articulation-prism-recoupling.md) rounds
+a class of noncycle prisms via their block chain, including every
+subtour-feasible cactus prism with an articulation. The internal
+blocks need a mixture of path and Euler modes rather than a
+pure path approximation.
+[The mixed-path equivalence](mixed-path-four-thirds-equivalence.md)
+shows that the universal form of that two-terminal condition is
+equivalent to the four-thirds conjecture. The standard two-rail
+pure-path lower-bound instance itself has the required mixed law.
+
 ## Replay
 
 From the repository root:
