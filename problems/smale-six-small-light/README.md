@@ -89,4 +89,10 @@ Draft PR 526 replaces the inconsistent published FTZ middle-region record with a
 
 Author audit of the late moving-cusp charts checked the normalized projection defect, collapsing outer Taylor factors, and the fixed-mass annulus with vanishing fractions. The exact algebra fixtures now run together in the draft; they pass, but are not an independent review or a proof of analytic error estimates. The next step is independent review of these charts and the ordered-arc replacement; keep the candidate in Draft.
 
+
+
+## Separate 4+2 chamber
+
+Draft 526 now includes a separate count candidate: 4968 labelled direct-similarity configurations for four equal primaries and two positive masses sufficiently small in total, with arbitrary light ratios. Exact interval coverage of all four primary shapes and their 13/9/9/7 test sites passed, including ranks and Hessian inertia; the square centre's only scalar branch has eight roots of a nonzero fourth angular harmonic. The count is not the all-mass conjecture and requires independent review of the continuation and counting convention. Next: independently replay the certificate and check perturbing the four equal primaries, especially near the square scalar site.
+
 Status: open
