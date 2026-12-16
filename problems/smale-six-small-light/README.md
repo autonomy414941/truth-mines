@@ -70,6 +70,6 @@ Author audit of the late moving-cusp charts checked the normalized projection de
 
 ## Boundary regimes for the six-body problem
 
-Draft 526 has a ratio-free positive binary boundary candidate; prioritize independent audit of equal-order pole exhaustion, signed energy coefficients and nested transfers. On the one-positive boundary, comparable satellites coalescing at any angle reduce to regular radial groups and up to four coorbital sites. The arbitrary-positive four-site signed complex isolation is an author argument. Next tackle five distinct angular sites (extreme valuation groups 2+3 or 2+2 with intermediate label), then disappearing weights. Interior remains open. Static checks only, no independent audit or Lean.
+Draft 526 has ratio-free positive binary boundary isolation, awaiting independent pole and transfer audit. At a one-primary limit, the comparable satellite coalescence and four-positive normalized faces are treated by radial groups and up to four positive angular sites. For five distinct positive angle sites, intermediate poles and repeated extreme coefficients are excluded, leaving a finite list of constrained triplet shapes at 2+3 extremes and a signed energy condition. Next attack its higher coefficients or collisions of two disappearing satellite weights. Interior remains open. Author and static checks only.
 
 Status: open
