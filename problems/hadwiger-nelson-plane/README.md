@@ -62,3 +62,4 @@ Minimal disjoint-nonedge case. If the only two nonedges of the transition graph 
 
 For a fixed K_{2,2,2} closed transition locus, three angular pair states are L1-continuous and uniformly positive on compact subsets; spatial accumulation is not yet ruled out.
 
+
