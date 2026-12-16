@@ -197,4 +197,5 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Draft #717 independent supports. New paper result h=4,a=3/2: no three distinct supports XOR to zero, degrees >=2, coefficient l1<=1; arbitrary overlaps and longer dependencies. Weighted Cauchy-Schwarz curvature lower >1.145*T beats negative tangent <1.129*T. Length-three relations remain open, no draft expansion before review.
+
+Draft #717 independent supports. Separate paper result h=4,a=3/2, degrees >=2, coefficient l1<=1: allow binary relations of any length when total coefficient l1 on supports participating in length-three relations <=1/80. Weighted projection curvature exceeds tangent cost even after explicit triangle error. Large triangle mass and general h/order remain open; no draft expansion before review.
