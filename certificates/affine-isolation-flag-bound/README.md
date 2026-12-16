@@ -123,4 +123,4 @@ Thus the superharmonic test holds at every larger state, not just the grid.
 
 ## Reproduction and review
 
-Run `python3 -B -O certificates/AffineIsolationFlagBound/verify.py`. The verifier was run successfully with 8,853,659 admissible hull evaluations. This is an independent finite arithmetic check with an analytic bridge, not a Lean proof. Early review is requested specifically on the convex-hull transition relaxation and the transfer to the precise limit in (A.8). The repository certificate integration and Ready checks remain pending.
+Run `python3 -B -O certificates/affine-isolation-flag-bound/verify.py`. The verifier was run successfully with 8,853,659 admissible hull evaluations. This is an independent finite arithmetic check with an analytic bridge, not a Lean proof. Early review is requested specifically on the convex-hull transition relaxation and the transfer to the precise limit in (A.8). The repository certificate integration and Ready checks remain pending.

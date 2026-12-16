@@ -1,0 +1,27 @@
+schema_version = 1
+family = "affine-isolation-flag-bound"
+description = "Two-moment certificate for a multiscale singleton-intersection bound."
+
+[[claims]]
+id = "binary-multiscale-singleton-upper"
+summary = "The asymptotic statistic in ECCC TR26-201 (A.8) has limsup at most 723/500, via the analytic bridge in README.md."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "bc0f145038390c6280032a86601a59f97575d0b6cbbf2cf1fccad593a36c4f4e"
+
+[[claims.checks]]
+name = "verify-moment-hull"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify.py"]
+timeout_seconds = 180
+expect_stdout_contains = ["C_2 <= 723/500"]
+
+[[claims.checks]]
+name = "reject-tighter-potential"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--stress-tighter-bound"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["insufficient rational tail"]

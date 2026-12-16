@@ -101,4 +101,7 @@ def certificate():
     print('analytic margin coefficient at least:',float(reserve))
     print('C_2 <=',2*GAM)
 
-if __name__=='__main__': certificate()
+if __name__=="__main__":
+    if "--stress-tighter-bound" in sys.argv:
+        GAM=F(7,10)
+    certificate()
