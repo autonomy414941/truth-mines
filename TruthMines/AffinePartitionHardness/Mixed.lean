@@ -282,6 +282,164 @@ theorem sorted_zero_xor_classified {n : Nat} (G : GraphCoordinates n)
       (hthree _ (by simp) u rfl) (hthree _ (by simp) v rfl)
       (hthree _ (by simp) w rfl) (hthree _ (by simp) x rfl) hzero)).elim
 
+
+def LabelOrder {n : Nat} (a b : PointLabel n) : Prop :=
+  vertexLabel b = true → vertexLabel a = true
+
+theorem pairwise_of_uniform {α : Type} (R : α → α → Prop) (xs : List α)
+    (h : ∀ a ∈ xs, ∀ b ∈ xs, R a b) : xs.Pairwise R := by
+  induction xs with
+  | nil => simp
+  | cons a xs ih =>
+    apply List.pairwise_cons.mpr
+    exact ⟨fun b hb => h a (by simp) b (by simp [hb]),
+      ih (fun x hx y hy => h x (by simp [hx]) y (by simp [hy]))⟩
+
+theorem filtered_labels_ordered {n : Nat} (xs : List (PointLabel n)) :
+    (xs.filter vertexLabel ++ xs.filter (fun x => !vertexLabel x)).Pairwise LabelOrder := by
+  apply List.pairwise_append.mpr
+  refine ⟨pairwise_of_uniform _ _ ?_, pairwise_of_uniform _ _ ?_, ?_⟩
+  · intro a ha _ _ _
+    exact (List.mem_filter.mp ha).2
+  · intro _ _ b hb ht
+    have hh := (List.mem_filter.mp hb).2
+    simp [ht] at hh
+  · intro a ha _ _ _
+    exact (List.mem_filter.mp ha).2
+
+theorem length_four_rep {α : Type} (xs : List α) (h : xs.length = 4) :
+    ∃ a b c d, xs = [a,b,c,d] := by
+  rcases xs with _ | ⟨a,xs⟩
+  · simp at h
+  rcases xs with _ | ⟨b,xs⟩
+  · simp at h
+  rcases xs with _ | ⟨c,xs⟩
+  · simp at h
+  rcases xs with _ | ⟨d,xs⟩
+  · simp at h
+  rcases xs with _ | ⟨e,xs⟩
+  · exact ⟨a,b,c,d,rfl⟩
+  · simp at h
+
+theorem sortedFour_of_pairwise {n : Nat} (a b c d : PointLabel n)
+    (h : [a,b,c,d].Pairwise LabelOrder) : SortedFour a b c d := by
+  obtain ⟨h1,h⟩ := List.pairwise_cons.mp h
+  obtain ⟨h2,h⟩ := List.pairwise_cons.mp h
+  obtain ⟨h3,_⟩ := List.pairwise_cons.mp h
+  exact ⟨h1 b (by simp),h2 c (by simp),h3 d (by simp)⟩
+
+theorem distinctFour_of_nodup {α : Type} (a b c d : α) (h : [a,b,c,d].Nodup) :
+    FourDistinct a b c d := by
+  simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, List.nodup_nil,
+    and_true, not_or] at h
+  exact ⟨h.1.1,h.1.2.1,h.1.2.2,h.2.1.1,h.2.1.2,h.2.2.1⟩
+
+/-- Plane classification for an arbitrary order of four distinct labels.
+The hypotheses are only the vertex support weight and absence of a K4. -/
+theorem zero_xor_labels_classified {n : Nat} (G : GraphCoordinates n)
+    (xs : List (PointLabel n)) (hlen : xs.length = 4) (hn : xs.Nodup)
+    (hthree : ∀ p ∈ xs, ∀ v, p = .vertex v → rowCount (vertexPoint G v) = 3)
+    (hno : NoCliqueFour G) (hz : xorLabels G xs = zeroVec) :
+    ∃ v i j k, xs.Perm [.vertex v,.unit i,.unit j,.unit k] ∧
+      ∀ z, vertexPoint G v z = true ↔ z = i ∨ z = j ∨ z = k := by
+  let ys := xs.filter vertexLabel ++ xs.filter (fun x => !vertexLabel x)
+  have hp : ys.Perm xs := segregate_labels vertexLabel xs
+  have hy : ys.length = 4 := hp.length_eq.trans hlen
+  obtain ⟨a,b,c,d,he⟩ := length_four_rep ys hy
+  have ht : [a,b,c,d].Pairwise LabelOrder := by
+    rw [← he]
+    exact filtered_labels_ordered xs
+  have hn' : [a,b,c,d].Nodup := by
+    rw [← he]
+    exact hp.nodup_iff.mpr hn
+  have hthree' : ∀ p ∈ [a,b,c,d], ∀ v, p = .vertex v → rowCount (vertexPoint G v) = 3 := by
+    intro p hh v hv
+    rw [← he] at hh
+    exact hthree p (hp.mem_iff.mp hh) v hv
+  have hz' : xor4 (point G a) (point G b) (point G c) (point G d) = zeroVec := by
+    rw [← xorLabels_four, ← he, xorLabels_perm G hp]
+    exact hz
+  obtain ⟨v,i,j,k,ha,hb,hc,hd,hw⟩ := sorted_zero_xor_classified G a b c d
+    (sortedFour_of_pairwise a b c d ht) (distinctFour_of_nodup a b c d hn')
+    hthree' hno hz'
+  exact ⟨v,i,j,k,hp.symm.trans (by rw [he,ha,hb,hc,hd]),hw⟩
+
+
+def ValidLabel {n : Nat} (V : Nat → Prop) (p : PointLabel n) : Prop :=
+  ∀ v, p = .vertex v → V v
+
+def encodedSupport {n : Nat} (G : GraphCoordinates n) (V : Nat → Prop) (x : Vec n) : Prop :=
+  ∃ p, ValidLabel V p ∧ point G p = x
+
+noncomputable def markedPoint {n : Nat} (G : GraphCoordinates n) (V : Nat → Prop) (x : Vec n) :
+    Bool := by
+  classical
+  exact decide (∃ v, V v ∧ vertexPoint G v = x)
+
+theorem markedAtLabel {n : Nat} (G : GraphCoordinates n) (V : Nat → Prop)
+    (hthree : ∀ v, V v → rowCount (vertexPoint G v) = 3)
+    (p : PointLabel n) (hp : ValidLabel V p) :
+    markedPoint G V (point G p) = vertexLabel p := by
+  classical
+  cases p with
+  | vertex v =>
+    exact decide_eq_true ⟨v,hp v rfl,rfl⟩
+  | unit i =>
+    apply decide_eq_false_iff_not.mpr
+    rintro ⟨v,hv,he⟩
+    have he' := encoded_points_distinct G V hthree (.vertex v) (.unit i)
+      (fun u hu => by cases hu; exact hv) hp he
+    contradiction
+
+theorem every_plane_one_vertex {n : Nat} (G : GraphCoordinates n) (V : Nat → Prop)
+    (hthree : ∀ v, V v → rowCount (vertexPoint G v) = 3)
+    (hno : NoCliqueFour G)
+    (a b c d : Vec n)
+    (ha : encodedSupport G V a) (hb : encodedSupport G V b)
+    (hc : encodedSupport G V c) (hd : encodedSupport G V d)
+    (hne : FourDistinct a b c d) (hz : xor4 a b c d = zeroVec) :
+    tag (markedPoint G V a) + tag (markedPoint G V b) +
+      tag (markedPoint G V c) + tag (markedPoint G V d) = 1 := by
+  obtain ⟨a,ha,rfl⟩ := ha
+  obtain ⟨b,hb,rfl⟩ := hb
+  obtain ⟨c,hc,rfl⟩ := hc
+  obtain ⟨d,hd,rfl⟩ := hd
+  have hn : [a,b,c,d].Nodup := by
+    obtain ⟨h1,h2,h3,h4,h5,h6⟩ := hne
+    simp only [List.nodup_cons,List.mem_cons,List.not_mem_nil,or_false,List.nodup_nil,and_true,not_or]
+    exact ⟨⟨fun h => h1 (congrArg (point G) h),fun h => h2 (congrArg (point G) h),
+      fun h => h3 (congrArg (point G) h)⟩,
+      ⟨fun h => h4 (congrArg (point G) h),fun h => h5 (congrArg (point G) h)⟩,
+      ⟨fun h => h6 (congrArg (point G) h), by simp⟩⟩
+  have hw : ∀ p ∈ [a,b,c,d], ∀ v, p = .vertex v → rowCount (vertexPoint G v) = 3 := by
+    intro p hp v hv
+    simp only [List.mem_cons,List.not_mem_nil,or_false] at hp
+    rcases hp with rfl|rfl|rfl|rfl
+    · exact hthree v (ha v hv)
+    · exact hthree v (hb v hv)
+    · exact hthree v (hc v hv)
+    · exact hthree v (hd v hv)
+  rw [← xorLabels_four] at hz
+  obtain ⟨v,i,j,k,hperm,_⟩ := zero_xor_labels_classified G [a,b,c,d] rfl hn hw hno hz
+  have hcnt := hperm.countP_eq vertexLabel
+  rw [markedAtLabel G V hthree a ha, markedAtLabel G V hthree b hb,
+    markedAtLabel G V hthree c hc, markedAtLabel G V hthree d hd]
+  simp [List.countP_cons, vertexLabel] at hcnt
+  simp only [tag, vertexLabel]
+  omega
+
+theorem no_three_flat_in_encoded_support {n : Nat} (G : GraphCoordinates n)
+    (V : Nat → Prop)
+    (hthree : ∀ v, V v → rowCount (vertexPoint G v) = 3)
+    (hno : NoCliqueFour G) (o u v w : Vec n)
+    (hin : ∀ s, encodedSupport G V (atFrame o u v w s))
+    (injective : ∀ ⦃a b⦄, atFrame o u v w a = atFrame o u v w b → a = b) : False :=
+  no_injective_three_frame o u v w (markedPoint G V) (encodedSupport G V) hin
+    (every_plane_one_vertex G V hthree hno) injective
+
+#print axioms no_three_flat_in_encoded_support
+#print axioms every_plane_one_vertex
+#print axioms zero_xor_labels_classified
 #print axioms sorted_zero_xor_classified
 #print axioms vertex_ordering_preserves
 #print axioms xorLabels_four
