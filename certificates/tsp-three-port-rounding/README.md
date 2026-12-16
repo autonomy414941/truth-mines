@@ -1,7 +1,7 @@
 # Three-port subtour rounding over cubic quotient graphs
 
 **Scope.** Let Q be a finite simple connected bridgeless cubic graph.
-Replace a vertex by a block with three distinct ports and four or six
+Replace a vertex by a block with three distinct ports and four, six or eight
 internal slots, paired by prescribed unit edges. Each block has a
 nonnegative residual vector y of degree one on every slot and zero on
 the prescribed edges. Its internal LP vector x is y plus the prescribed
@@ -12,7 +12,7 @@ internal edges and outer links may be independently subdivided into
 unit paths. Different block sizes may be mixed.
 
 **Result.** For every choice of real local weights satisfying the displayed
-conditions, there is a distribution of connected spanning Eulerian
+conditions (half-integral weights for the eleven-slot blocks), there is a distribution of connected spanning Eulerian
 multigraphs with mean edge loads at most four thirds of the displayed
 subtour point, coordinate by coordinate. For a metric with an optimal
 subtour point of this form, shortcutting gives the four-thirds gap bound.
@@ -70,27 +70,34 @@ labeled extremes across 240 orbits. It uses the earlier
 [half-integral replay](nine-half-proof.md),
 [unit contraction](nine-extra-proof.md), and 158 pinned direct
 integer laws, including the [eighth-integral example](three-port-nine-eighth.md).
-The mathematical reductions are written out, not Lean-formalized.
+[Eleven-slot half-integral rounding](eleven-half-proof.md) treats all
+585 eligible unit-free orbits, with residual-unit contraction covering
+the others. It also gives the exact matroid-union test for coupling
+three fixed odd-edge states. The mathematical reductions are written
+out, not Lean-formalized.
 
 ## Comparison and review question
 
 - [Boyd–Carr](https://doi.org/10.1016/j.disopt.2011.05.002) includes a
   four-thirds theorem for triangle points. The printed local classes
   here also have half pentagons and heptagons, and quarter-integral
-  examples; this is not a claim that the full instance classes are
-  disjoint.
+  examples. A concrete unique LP optimum with half edges forming
+  7-cycles lies outside the triangle-point theorem.
 - [Jin–Klein–Williamson](https://arxiv.org/abs/2211.04639) proves
   four-thirds for half-integral cycle-cut instances and asks about
   extending the class. The proof here uses a cubic quotient and a
   three-port parity interface, rather than assuming an all-cycle-cut
-  hierarchy. It applies to the stated real seven-slot points.
+  hierarchy. It applies to the stated real seven- and nine-slot points.
+  [Two 28-city strict metric witnesses](literature-separation.md)
+  establish separation from the two cited subclasses, including a
+  unique half-integral optimum whose hierarchy has a degree cut.
 - [Cook–Hougardy–Petrich v5](https://arxiv.org/html/2603.12995v5#S3)
   verifies finite-size bounds up to 16 cities generally and 18 cities
   for half-integral extreme points; our computations are local and are
   glued into graphs with no bound on total city count.
 
-Early review is requested specifically on the external class inclusion
-relative to Boyd–Carr and Jin–Klein–Williamson, and on whether the
+Early review is requested on whether the explicit subclass separation
+and the
 exact local real-weight theorem with robust subdivision advances that
 literature enough to meet the repository's per-result significance bar.
 No priority or strict separation claim is made here.

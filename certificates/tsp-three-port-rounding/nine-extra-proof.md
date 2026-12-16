@@ -11,7 +11,10 @@ neighbors. It cannot join two ports: that would isolate the two-port
 cut. If it joins two internal slots, it joins different prescribed
 pairs and hence makes a three-edge unit chain between the two opposite
 terminals. Contract that chain into one prescribed unit edge, removing
-two slots. If it joins a port and an internal slot, move the port to
+two slots. The original four chain vertices have no ports; their
+cut has capacity 2-2y(ab) where a,b are the two surviving terminals.
+The lower bound 2 forces y(ab)=0, so the new prescribed edge never
+duplicates a positive residual edge. If it joins a port and an internal slot, move the port to
 the internal slot's prescribed partner, removing the original port and
 the saturated internal slot. This last chain can be traversed once in
 the mode in which the moved port is odd, and twice in its even mode.

@@ -4,7 +4,7 @@ description = "Exact local Eulerian rounding certificates for three-port subtour
 
 [[claims]]
 id = "three-port-local-rounding"
-summary = "Verify all real seven-slot and nine-slot boundary laws."
+summary = "Verify all real seven-slot and nine-slot laws and all half-integral eleven-slot laws."
 tier = "standard"
 
 [[claims.checks]]
@@ -55,3 +55,28 @@ name = "reject-missing-nine-slot-orbit"
 kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_nine_full.py", "{build_dir}/nine_poly_full", "--test-missing"]
 timeout_seconds = 120
+
+[[claims.build]]
+name = "compile-eleven-half"
+argv = ["g++", "-std=c++20", "-O3", "{family_dir}/eleven_half.cpp", "-o", "{build_dir}/eleven_half"]
+timeout_seconds = 60
+
+[[claims.checks]]
+name = "half-integral-eleven-slots"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_eleven_half.py", "{build_dir}/eleven_half"]
+timeout_seconds = 120
+expect_stdout_contains = ["PASS 585 distinct eleven-slot half-integral orbits"]
+
+[[claims.checks]]
+name = "literature-subclass-separation"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/separation_examples.py"]
+timeout_seconds = 60
+expect_stdout_contains = ["PASS two strict-metric fixtures and a JKW degree cut"]
+
+[[claims.checks]]
+name = "reject-empty-nine-slot-law"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_nine_full.py", "{build_dir}/nine_poly_full", "--test-empty"]
+timeout_seconds = 30

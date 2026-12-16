@@ -27,4 +27,4 @@ forcing saturation. Edge 07 therefore has aggregate multiplicity
 4k/8, which requires even k. Six equally weighted states are optimal.
 This does not assert that a non-uniform law requires six distinct
 states, nor does it settle the full real nine-slot polytope. Replay
-with Python standard library only via verify_three_port_nine_eighth.py.
+with Python standard library only via the pinned full nine-slot verifier in this family.

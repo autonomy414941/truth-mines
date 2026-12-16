@@ -21,12 +21,17 @@ def orbit(a):
     return {tuple(a[j] for j in order) for order in action}
 
 def check_cert(C):
+    for a,b,w in C['support']:
+        if type(a) is not int or type(b) is not int or not 0<=a<b<9:
+            raise ValueError('unordered or invalid edge')
     y={(a,b):F(w) for a,b,w in C['support']}
     if any(w<=0 or w>=1 for w in y.values()):raise ValueError('unit-free positive support')
     if len(y)!=len(C['support']) or not y.keys()<=I.keys():raise ValueError('certificate support')
     d=lcm(*(w.denominator for w in y.values()))
     if d not in (4,6,8) or d!=C['denominator']:raise ValueError('denominator')
-    k=C['k']; H=y|{g:F(1) for g in sorted(U)}
+    k=C['k']
+    if type(k) is not int or k<=0 or not C['states']:raise ValueError('empty or invalid law')
+    H=y|{g:F(1) for g in sorted(U)}
     mass=[0]*3
     load={g:0 for g in H}
     for z,s,w in C['states']:
@@ -70,6 +75,9 @@ def check_vertex(d,a):
     if r!=len(G):raise ValueError('not extreme')
 
 cases=json.loads(Path(__file__).with_name('nine-slot-full-nonhalf.json').read_text())
+if '--test-empty' in argv:
+    cases[0]['k']=0
+    cases[0]['states']=[]
 C={check_cert(c) for c in cases}
 if len(C)!=len(cases) or len(C)!=158:raise ValueError('certificate count')
 if '--test-missing' in argv:C.remove(min(C))

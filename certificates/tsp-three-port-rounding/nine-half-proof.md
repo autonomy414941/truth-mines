@@ -11,7 +11,7 @@ quotient as in three-port-five-slot-gadget.md; no optimality of
 arbitrary nominal costs is inferred automatically.
 
 When y has a unit edge, use the unit-contraction argument in
-three-port-nine-slot.md and the seven-slot full theorem. Otherwise the
+nine-extra-proof.md and the seven-slot full theorem. Otherwise the
 half-edge support has degree two at every slot, and is a disjoint
 union of ordinary cycles. Its component length multiset can only be
 {9}, {3,6}, {4,5}, or {3,3,3}. This last list includes the even-cycle
