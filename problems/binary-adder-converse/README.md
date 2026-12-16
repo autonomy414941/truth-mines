@@ -37,3 +37,23 @@ A separate question for larger alphabets is whether a strict zero-error gap hold
 ## A new strategy for the sum rate
 
 Argument in progress. Yu's successive sections at disagreement coordinates reduce to codes conditional on a common word. To saturate the independent-bit entropy bound J(q) with q<1/2, those subcodes must have biases of magnitude √(1−2q) in the same direction. Apply a second projection argument to each subcode in the opposite orientation. Align the biases by flipping both inputs, and keep track of their average signed sum, including the labels of the projected agreement coordinates. The conditional entropy bound for the difference should lose an extra term for the residual common bias. This could feed back into the first projection argument.
+
+## A continuous tilt and a bias correction
+
+Argument in progress. The numerical prediction is a new sum-rate bound near 1.47991. Use natural logarithms and L=ln 2. G counts disagreements and c_i=X_i−Y_i is signed disagreement. For t≥0 consider the estimate, uniform in all real fields b_i,
+
+    log ∑ exp(t G + w(t) ∑(2 b_i c_i−b_i²)) ≤ n A(t).
+
+Write S for the partition sum. At a maximum in t of log S−n A(t), the expectation of G+w'(t)∑(2 b_i c_i−b_i²) equals n A'(t) (≤ at the initial endpoint). Thus it suffices to upper bound log S by n a(t)+D(t) (log S)' with D≥0, and exhibit A≥a+D A' up to a terminal point T where w(T)=0 and A(T)≥log(2+exp T) by counting.
+
+Tilt by tG, marking each disagreement independently with probability p=1−exp(−t), recording its orientation. Each mark has raw factor β=exp t−1. Conditioned on all marks and orientations the two input words are independent. In an unmarked coordinate of such a rectangle let g=Pr[X≠Y], c=E(X−Y) and y=1−E(X+Y). Then y²=1−2g+c². Holding y fixed, the law of the sum has entropy H at most the value at c=0 minus L c²/2 by the tangent there. The value at zero is 2h((1+y)/2)−L(1−y²)/2. Majorize 2h by its even Taylor polynomial and take a tangent in y² at R. With C=1+R/3+R²/5+… this gives
+
+    H ≤ B + λ g − C c²,   λ=2C−L.
+
+For arbitrary r≥0, the field 2r b_i c costs at most r² b_i²/C by completing the square. For marked coordinates, summing over orientations gives 2 cosh(2r b_i). Set ν=L−log q−B, D=(1−p)λ+pν and a=B+log(1+β q). Here q is free, ideally (1−R)/2. The marked fraction in the budget is s=β q/(1+β q). The remaining scalar inequality is
+
+    (1−s)exp(r² b_i²/C)+s cosh(2r b_i) ≤ exp(r b_i²),
+
+which holds if 1≤C≤3/2 and 0≤r≤1/(2s+(1−s)/C). Use cosh x ≤ (1+x²/3) exp(x²/6), increase the Gaussian variance to 1/(2C) adjusting the linear factor, and apply 1+u≤exp u. Taking r=w−D w' proves the required log derivative bound. This avoids restrictions on the distribution of biases across coordinates.
+
+Use this biased theorem down to t₀ about 0.116 nats. Then apply it to the reflected code on the unmarked coordinates in a second tilt argument over 0≤t≤t₀, now with no fields. Gibbs and the choice b_i=E(X+Y−1) for the reflected code give the improved entropy line on independent rectangles with B=A(t₀)−t₀−w(t₀), λ=t₀+2w(t₀), by y²≥1−2g. Propagate this line to t=0. The remaining work is a sharp polynomial certificate for both stages and a formal Lean proof.
