@@ -198,4 +198,5 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Draft #717 independent supports. Separate paper result h=4,a=3/2, degrees >=2, coefficient l1<=1: allow binary relations of any length when total coefficient l1 on supports participating in length-three relations <=1/80. Weighted projection curvature exceeds tangent cost even after explicit triangle error. Large triangle mass and general h/order remain open; no draft expansion before review.
+
+Draft #717 independent supports. Separate paper extension h=4,a=3/2: arbitrary binary dependencies and overlaps if each Walsh degree >=3 and coefficient l1<=1. Weighted group Young and Cauchy-Schwarz give curvature >1.23*T versus tangent cost <1.14*T. Degree-two mixtures with heavy triangle relations remain open; independent review pending.
