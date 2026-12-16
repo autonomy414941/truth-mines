@@ -31,4 +31,4 @@ Seek a dimension-free comparison or a route to polylogarithmic cost beyond binar
 
 ## Branch / PR
 
-The paired comparison and parity tree proof are on alternating-tensor-ranks. Verification for submission is in progress.
+[PR #629](https://github.com/tomato414941/truth-mines/pull/629) on alternating-tensor-ranks. The 24 scoped Lean targets, compiled audit and submission gate passed. The full conjecture remains open.
