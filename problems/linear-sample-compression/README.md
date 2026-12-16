@@ -21,6 +21,8 @@ Draft [#482](https://github.com/tomato414941/truth-mines/pull/482) on `fork/line
 
 ## Next
 
+Investigate [Hanneke and Shaeiri, Open Question 4](https://arxiv.org/pdf/2612.23478#page=7) on quadratic stable compression. Try to totalize the sparse incidence construction for partial sample clashes in the working log. A stable learner with kernels of size $k$ cannot have conflicting samples with both kernels contained in their common part.
+
 Explore [Chernikov, Problem 3.16](https://arxiv.org/pdf/2611.40502#page=11) on polynomial proper compression. For fixed landmarks, use a partial predictor defined only where a strict majority of trace weight forces the same bit. Penalize traces failing to force a correct bit on the sample. When it covers the sample but fails on a disagreement test from Lemma 3.2, penalize only traces forcing the incorrect bit there. Each such test is describable by ten sample points and $O(d)$ bits given the current predictor. Multiplicative updates need a comparator distribution forcing on the sample and rarely forcing a mistake on the tests. The difficulty is that adding test points as landmarks generates new tests whose descriptions depend on the earlier choices.
 
 Continue the linear problem via balanced updates and weighted coverage. For the related multiplicative question for partial cubes, can one arrange many compatible shortest-path completions of a nonisometric core with almost disjoint large shattered masks? The product of #570 has a fixed ratio.
