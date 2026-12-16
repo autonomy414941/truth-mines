@@ -283,6 +283,30 @@ argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_asymmetric_bundle_obs
 timeout_seconds = 20
 expect_stdout_contains = ["PASS asymmetric positive bundle obstructs fixed exterior law"]
 
+[[claims.inputs]]
+path = "thirteen-two-factor-laws.json.gz"
+sha256 = "576da99a10f2dc6896ee4268b67367661fd06b04b9a03dd1c5bf3026d652ae80"
+
+[[claims.checks]]
+name = "thirteen-real-two-factor"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_thirteen_two_factor.py"]
+timeout_seconds = 240
+expect_stdout_contains = ["PASS replay 176 / 176"]
+
+[[claims.checks]]
+name = "reject-missing-thirteen-two-factor-orbit"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_thirteen_two_factor.py", "--test-missing"]
+timeout_seconds = 240
+
+[[claims.checks]]
+name = "ternary-prism-connected-interior-obstruction"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_ternary_prism_obstruction.py"]
+timeout_seconds = 20
+expect_stdout_contains = ["PASS actual ternary prism obstructs fixed connected-interior lifting"]
+
 [[claims]]
 id = "eleven-fourteen-edge-complete-regeneration"
 summary = "Regenerate all maximal-support eleven-slot extrema and check exact equality with the verified law fixture."

@@ -139,6 +139,17 @@ obstruction outside this range. This does not obstruct freely
 choosing a different law on the expanded block.
 
 
+[Thirteen-slot two-factor residual supports](thirteen-two-factor.md)
+are covered for all real weights. The additional 176 non-half-integral
+extreme orbits are quarter-integral and have exact three-state laws.
+[The maximal-support hierarchy](maximal-support-merge-tree.md)
+gives a binary tree of tight whole-pair unions at every maximal
+support. Near maximal support it bounds the arity of the merges
+when the projected forest mass is full. An actual [ternary prism obstruction](ternary-prism-obstruction.md) shows a failure of
+preserving a fixed exterior law while keeping a connected interior,
+not a failure of local four-thirds rounding.
+
+
 ## Comparison and review question
 
 - [Boyd–Carr](https://doi.org/10.1016/j.disopt.2011.05.002) includes a
