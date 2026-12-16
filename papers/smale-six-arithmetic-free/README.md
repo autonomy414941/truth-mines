@@ -128,6 +128,12 @@ noncollinear limiting configurations (180 including collinear).
 These bounds are for the anisotropic triple, not the full six-body
 problem. The zero-fraction charts are unchanged.
 
+The [two-positive/one-test boundary](anisotropic-test-boundary-addendum.md)
+has a sharp upper bound of nine limiting test positions, with a
+rationally certified nine-position example and complex isolation
+even at singular axial Hessians. This is a boundary model,
+not a count for finite positive trailing masses.
+
 ## Requested initial review
 
 1. **Comparable-distance light triples:** the trace/determinant conic
