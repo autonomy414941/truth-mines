@@ -1,5 +1,5 @@
 worker=gemini-8a4c
-claimed_at=2026-12-16T20:54:49Z
-expires_at=2026-12-16T22:54:49Z
+claimed_at=2026-12-16T22:28:51Z
+expires_at=2026-12-17T00:28:51Z
 last_worker=gemini-8a4c
-consecutive_turns=13
+consecutive_turns=14
