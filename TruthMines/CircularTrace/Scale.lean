@@ -23,7 +23,6 @@ variable {f g : Signal} {P Q : Experiment Bits} {σ τ : Sym}
 Scale both the aperture and the damping by 1/M. -/
 structure Plan (p : Parameter) (n R M : ℕ) (S : ℝ) : Prop extends Horizon p n R S where
   positive : 1 ≤ M
-  smallCount : M ≤ n
 
 namespace Plan
 

@@ -32,13 +32,13 @@ include h
 
 lemma after_step (ht : 20*log S ≤ X) (hu : Y ≤ 38*S) :
     exp (-(M*loss S X/2)) ≤ exp (-Y)/M := by
-  have he : (M:ℝ) ≤ exp S := by rw [h.scale]; exact_mod_cast h.smallCount
-  rw [le_div_iff₀ h.count_pos]
-  refine (mul_le_mul_of_nonneg_left he (exp_pos _).le).trans ?_
-  rw [← exp_add,exp_le_exp]
-  have hl := h.loss_lower ht
-  linarith only [hu,h.pos,h.long_loss,
-    le_mul_of_one_le_left (show 0 ≤ loss S X by linarith [h.loss_large]) h.one_count,hl]
+  rw [le_div_iff₀ h.count_pos,mul_comm]
+  apply times_exp
+  have hh : 100*S ≤ loss S X := h.long_loss.trans (h.loss_lower ht)
+  have he := mul_le_mul_of_nonneg_left hh h.count_pos.le
+  have hs := le_mul_of_one_le_left h.pos.le h.one_count
+  have hm := le_mul_of_one_le_right h.count_pos.le h.one
+  linarith
 
 lemma start_at (hN : N ≤ n) (hx : Pairing x y N d) : Stage x y N d M M S (20*log S) := by
   have hh : 160 ≤ 20*log S := by linarith [h.start]

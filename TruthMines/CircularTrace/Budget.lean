@@ -27,9 +27,7 @@ lemma choices (h : Horizon p n R S) :
     have hh : 1 ≤ exp (S/3) := one_le_exp_iff.mpr (by linarith [h.pos])
     exact (Nat.ceil_lt_add_one (exp_pos _).le).le.trans (by linarith)
   have hk : 0 < k := by exact_mod_cast (exp_pos _).trans_le he
-  refine ⟨k,⟨h,by omega,?_⟩,hk,?_,?_⟩
-  · have hh : 4*exp (S/3) ≤ exp S := times_exp (by linarith [h.large])
-    exact_mod_cast (show 2*(k:ℝ) ≤ n by linarith [h.scale])
+  refine ⟨k,⟨h,by omega⟩,hk,?_,?_⟩
   · have hh := pow_le_pow_left₀ (exp_pos _).le he 3
     rw [← exp_nat_mul,Nat.cast_ofNat,show 3*(S/3) = S by ring,h.scale] at hh
     exact_mod_cast hh
@@ -47,18 +45,23 @@ lemma count_bound (hL : 1 ≤ L) : (count L:ℝ) ≤ exp (5*L) := by
   have hh : 1 ≤ exp (4*L) := one_le_exp_iff.mpr (by linarith)
   exact he.trans ((show exp (4*L)+1 ≤ 2*exp (4*L) by linarith).trans (times_exp (by linarith)))
 
-lemma risk_bound (h : Horizon p n R S) (hL : S ≤ L) :
+lemma finite_risk (hn : 10 ≤ (n:ℝ)) (hL : 100 ≤ L) (hs : (n:ℝ) ≤ exp L) :
     ((2:ℝ)^n*2^n)*(2*exp (-(exp (-L)^2)*count L/8)) ≤ exp (-(n:ℝ)) := by
   have hb : 80*(n:ℝ) ≤ exp (-L)^2*count L := by
     refine le_trans ?_ (mul_le_mul_of_nonneg_left (Nat.le_ceil _) (sq_nonneg _))
-    rw [sq,← exp_add,← exp_add,← h.scale]
-    exact times_exp (by linarith [h.large])
+    rw [sq,← exp_add,← exp_add]
+    exact (mul_le_mul_of_nonneg_left hs (by norm_num : (0:ℝ) ≤ 80)).trans (times_exp (by linarith))
   have ht := power_exp 2 (by norm_num) n
   rw [mul_comm (2^n*2^n) _,mul_assoc]
   refine le_trans (b := 2*(exp (-(exp (-L)^2)*count L/8)*(exp (n*2)*exp (n*2))))
     (by gcongr) ?_
   rw [← exp_add,← exp_add]
-  exact times_exp (by linarith [h.large,h.self])
+  exact times_exp (by linarith)
+
+lemma risk_bound (h : Horizon p n R S) (hL : S ≤ L) :
+    ((2:ℝ)^n*2^n)*(2*exp (-(exp (-L)^2)*count L/8)) ≤ exp (-(n:ℝ)) :=
+  finite_risk (by linarith [h.large,h.self]) (by linarith [h.large])
+    (h.scale.ge.trans (exp_le_exp.mpr hL))
 
 def exponent (p : Parameter) (n : ℕ) :=
   1600000 / rate p * (n:ℝ)^((2:ℝ)/3) * (log n)^131

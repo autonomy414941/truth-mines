@@ -22,11 +22,11 @@ open Finset Real LargeAlphabetDeletion RepeatChannel MultiTrace AverageTrace
 
 variable {n m D r : ℕ} {δ ε B L : ℝ} {p : Parameter} {F : Probe} {U : Grid}
 
-variable {A : Surface n}
+variable {ι κ : Type} {Γ : Grades κ} {A : Surface ι κ}
 
-lemma Layer.apply (hA : Layer n δ ε D r A) (L : (Mask n → ℂ) → ℂ)
+lemma Layer.apply (hA : Layer Γ δ ε D r A) (L : (κ → ℂ) → ℂ)
     (hl : ∀ f g α β, L (fun I => α*f I+β*g I) = α*L f+β*L g)
-    (hb : ∀ u, State 0 ε D u → ‖L (fun I => u I.val)‖ ≤ 1) :
+    (hb : ∀ u, Γ.valid ε D u → ‖L u‖ ≤ 1) :
     State 0 δ r (fun U => L (A U)) := by
   induction hA with
   | coeff hu => exact .scalar (hb _ hu)
@@ -56,7 +56,7 @@ lemma cap_eq (hm : m ≤ n) (p : Parameter) (u : List ℕ → ℂ) :
 def normal (n : ℕ) (p : Parameter) (m : ℕ) (B : ℝ) (u : Mask n → ℂ) :=
   invTest p (fun I => u (cap n I)) (List.range m) / B
 
-lemma Layer.undo_state (hA : Layer n δ ε D r (fun U I => F (columns U I.val)))
+lemma Layer.undo_state (hA : Layer (singles n) δ ε D r (fun U I => F (columns U I.val)))
     (H : Room p 1 ε D n B) (hm : m ≤ n) :
     State 0 δ r (fun U => undo p F m U / (B:ℂ)^D) := by
   have hB := H.base
@@ -65,7 +65,7 @@ lemma Layer.undo_state (hA : Layer n δ ε D r (fun U I => F (columns U I.val)))
     unfold normal
     rw [inv_mix p (fun I => f (cap n I)) (fun I => g (cap n I))]
     ring) (by
-      intro u hu
+      rintro _ ⟨u,hu,rfl⟩
       unfold normal
       rw [cap_eq hm,norm_div,Complex.norm_real,Real.norm_eq_abs,abs_of_pos (by positivity),
         div_le_one (by positivity)]
@@ -79,7 +79,7 @@ lemma inv_div {ι : Type} (p : Parameter) (g : List ι → ℂ) (U : List ι) (z
     invTest p (fun y => g y/z) U = invTest p g U/z := by
   simpa [div_eq_inv_mul] using inv_mix p g g U z⁻¹ 0
 
-lemma Layer.recover_bound (hA : Layer n δ ε D r (fun U I => F (columns U I.val)))
+lemma Layer.recover_bound (hA : Layer (singles n) δ ε D r (fun U I => F (columns U I.val)))
     (H : Room p 1 ε D n B) (H' : Room p 1 δ r n L)
     (hu : U.length ≤ n) (hw : width U ≤ n) :
     ‖recover p F U‖ ≤ L^r * B^D := by

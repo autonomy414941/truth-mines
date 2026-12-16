@@ -24,18 +24,19 @@ open Finset Real LargeAlphabetDeletion RepeatChannel MultiTrace AverageTrace Cir
 variable {p : Parameter} {n R : ℕ} {S : ℝ} {U V : Grid}
 
 lemma separate (h : Horizon p n R S) (hu : Square n U) (hv : Square n V) (hne : U ≠ V) :
-    ∃ F : Probe, Layer n (angular S/(↑(1:ℕ):ℝ)) (angular S/R) (R*R) R
+    ∃ F : Probe, Layer (singles n) (angular S/(↑(1:ℕ):ℝ)) (angular S/R) (R*R) R
       (fun U I => F (columns U I.val)) ∧ exp (-(initialLoss R S*S^131)) ≤ ‖F U-F V‖ := by
   obtain ⟨d,hd,hs⟩ := split_exists hu.1 hv.1 hne
   have hp : Pairing U V n d := ⟨hu.1,hv.1,hd,hs⟩
   obtain ⟨x,y,hx,hy,hxy,he⟩ := first_row hp hu hv
   obtain ⟨f,hf,hb,hg⟩ := seed h hx hy hxy
-  let _ := gridMarks n R (inner h).aperture
+  let _ := gridMarks (singles n) (fun I => pick I.val) R (inner h).aperture
   have ht : ∀ a δ, Live a δ 1 (columnMark n f) := fun _ _ => column_valid hf hb
-  have hh := start h hp (initial_one h) ht (column_diff hb U V) (by rwa [he])
+  have hh := start (outer h) hp (initial_one h) ht (column_diff hb U V) (by rwa [he])
+  simp only [Nat.cast_one,one_mul] at hh
   obtain ⟨r,P,z,hr,hP,hz,hgap⟩ := (outer h).amplify le_rfl hp
     (by simpa using initial_one h : (↑(1:ℕ):ℝ) ≤ initialLoss R S) hh
-  have hP' : Balanced n R (angular S/R) 0 (angular S/(↑(1:ℕ):ℝ)) r P := hP
+  have hP' : Balanced (singles n) (fun I => pick I.val) R (angular S/R) 0 (angular S/(↑(1:ℕ):ℝ)) r P := hP
   exact ⟨totalMark z P,hP'.total (inner h).aperture (outer h).aperture hz hr,hgap⟩
 
 lemma size_bound (h : Horizon p n R S) :

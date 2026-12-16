@@ -31,10 +31,11 @@ The grid and every allowed restriction have width at most n. -/
 def columnMark (n : ℕ) (f : Signal) : MarkOn Bits := fun x _ => f (x.take n)
 
 lemma column_valid (hf : State 0 ε D f) (hb : ∀ x : Bits, x.length ≤ n → ‖f x‖ ≤ 1) :
-    Balanced n D ε a δ 1 (columnMark n f) := by
+    Balanced (singles n) (fun I => pick I.val) D ε a δ 1 (columnMark n f) := by
   refine ⟨fun x => .scalar (hb _ (by simp)),fun x => ?_⟩
   rw [Nat.mul_one]
-  convert Layer.coeff (n := n) (δ := δ) (r := 1) (relabel hf (entry x)) using 1
+  convert Layer.coeff (Γ := singles n) (δ := δ) (ε := ε) (D := D) (r := 1) (ι := Bits)
+    (u := fun I => f (I.val.map (entry x))) ⟨_,relabel hf (entry x),rfl⟩ using 1
   funext U I
   simp only [restricted,columnMark,pick,List.take_of_length_le
     (by simpa using I.property : (I.val.map (entry x)).length ≤ n)]

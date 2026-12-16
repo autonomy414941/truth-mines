@@ -18,15 +18,16 @@ noncomputable section
 
 open Finset Real LargeAlphabetDeletion RepeatChannel MultiTrace AverageTrace
 
-variable {n D T r s : ℕ} {δ ε : ℝ} {α β γ z v : ℂ}
+variable {ι κ : Type} {Γ : Grades κ}
+variable {D T r s : ℕ} {δ ε : ℝ} {α β γ z v : ℂ}
 
 namespace Layer
 
-variable {A B C : Surface n}
+variable {A B C : Surface ι κ}
 
-lemma add3 (hA : Layer n δ ε D r A) (hB : Layer n δ ε D r B) (hC : Layer n δ ε D r C)
+lemma add3 (hA : Layer Γ δ ε D r A) (hB : Layer Γ δ ε D r B) (hC : Layer Γ δ ε D r C)
     (hu : ‖α‖ ≤ 1/4) (hv : ‖β‖ ≤ 1/4) (hw : ‖γ‖ ≤ 1/4) :
-    Layer n δ ε D r (fun U I => α*A U I + β*B U I + γ*C U I) := by
+    Layer Γ δ ε D r (fun U I => α*A U I + β*B U I + γ*C U I) := by
   have ha : ‖2*α‖+‖2*β‖ ≤ 1 := by rw [norm_mul,norm_mul]; norm_num; linarith
   have hb : ‖(1/2:ℂ)‖+‖γ‖ ≤ 1 := by norm_num; linarith
   convert (hA.mix hB ha).mix hC hb using 1
@@ -35,13 +36,13 @@ lemma add3 (hA : Layer n δ ε D r A) (hB : Layer n δ ε D r B) (hC : Layer n �
 
 private lemma joint (hz : Disk 0 δ (r+1) z) (hv : Disk 0 δ (s+1) v)
     (hδ : 0 ≤ δ) (he : 0 ≤ ε) (h0 : ∀ I, A [] I = 0)
-    (h₁ : ∀ x, Layer n δ ε D (r+(s+1)) (fun U I =>
+    (h₁ : ∀ x, Layer Γ δ ε D (r+(s+1)) (fun U I =>
       (A (U++[x]) I - z*A U I)/4^r * B U I))
-    (h₂ : ∀ x, Layer n δ ε D (r+1+s) (fun U I =>
+    (h₂ : ∀ x, Layer Γ δ ε D (r+1+s) (fun U I =>
       A U I * ((B (U++[x]) I - v*B U I)/4^s)))
-    (h₃ : ∀ x, Layer n δ ε D (r+s) (fun U I =>
+    (h₃ : ∀ x, Layer Γ δ ε D (r+s) (fun U I =>
       (A (U++[x]) I - z*A U I)/4^r * ((B (U++[x]) I - v*B U I)/4^s))) :
-    Layer n δ ε D (r+1+(s+1)) (fun U I => A U I*B U I) := by
+    Layer Γ δ ε D (r+1+(s+1)) (fun U I => A U I*B U I) := by
   have hh := hz.mul hv le_rfl hδ
   rw [show r+1+(s+1)=r+s+1+1 by omega] at hh ⊢
   refine step hh (by simp [h0]) fun x => ?_
@@ -56,8 +57,8 @@ private lemma joint (hz : Disk 0 δ (r+1) z) (hv : Disk 0 δ (s+1) v)
   field_simp
   ring
 
-lemma mul (hA : Layer n δ ε D r A) (hB : Layer n δ ε T s B) (hδ : 0 ≤ δ) (he : 0 ≤ ε) :
-    Layer n δ ε (D+T) (r+s) (fun U I => A U I*B U I) := by
+lemma mul (hA : Layer Γ δ ε D r A) (hB : Layer Γ δ ε T s B) (hδ : 0 ≤ δ) (he : 0 ≤ ε) :
+    Layer Γ δ ε (D+T) (r+s) (fun U I => A U I*B U I) := by
   induction hA generalizing s B with
   | @coeff r u hu =>
     exact (coeff_mul hu hB he).widen hδ he le_rfl (Nat.le_add_left _ r)

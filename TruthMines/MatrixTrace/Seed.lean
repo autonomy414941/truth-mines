@@ -15,18 +15,15 @@ noncomputable section
 
 open Finset Real LargeAlphabetDeletion RepeatChannel MultiTrace AverageTrace CircularTrace
 
-variable {p : Parameter} {n R d : ℕ} {S K : ℝ} {x y : Bits}
+variable {p : Parameter} {n R d M : ℕ} {S K : ℝ} {x y : Bits}
 
 def initialLoss (R : ℕ) (S : ℝ) := 2*(R*S^131)
 
 lemma inner (h : Horizon p n R S) : Plan p n R R S := by
-  refine ⟨h,?_,?_⟩
-  · have hh : (1:ℝ) ≤ R := (one_le_pow₀ (by linarith [h.one] : 1 ≤ 40*S)).trans h.rank
-    exact_mod_cast hh
-  exact_mod_cast (show (R:ℝ) ≤ n from (show (R:ℝ) ≤ S^4 by linarith [h.cost_rank]).trans
-    ((h.power (by decide : 4 ≤ 131)).trans h.samples))
+  have hh : (1:ℝ) ≤ R := (one_le_pow₀ (by linarith [h.one] : 1 ≤ 40*S)).trans h.rank
+  exact ⟨h,by exact_mod_cast hh⟩
 
-lemma outer (h : Horizon p n R S) : Plan p n R 1 S := ⟨h,le_rfl,h.spos⟩
+lemma outer (h : Horizon p n R S) : Plan p n R 1 S := ⟨h,le_rfl⟩
 
 lemma initial_one (h : Horizon p n R S) : 1 ≤ initialLoss R S := by
   unfold initialLoss
@@ -53,10 +50,10 @@ lemma seed (h : Horizon p n R S) (hx : x.length = n) (hy : y.length = n) (hne : 
     (mul_le_mul_of_nonneg_left hg (exp_pos _).le)
 
 lemma start {ι : Type} [Inhabited ι] [Marks ι] {x y : List ι} {P : MarkOn ι}
-    (h : Horizon p n R S) (hp : Pairing x y n d) (hk : 1 ≤ K)
+    (h : Plan p n R M S) (hp : Pairing x y n d) (hk : 1 ≤ K)
     (hp' : ∀ a δ, Live a δ 1 P) (hu : ∀ i, ‖diff P x y i‖ ≤ 2)
     (hg : exp (-K) ≤ ‖diff P x y d‖) :
-    Stage x y n d 1 K S (20*log S) := by
+    Stage x y n d M (M*K) S (20*log S) := by
   have ht : 160 ≤ 20*log S := by linarith [h.start]
   have hl : 20*log S ≤ 38*S := by linarith [log_le_sub_one_of_pos h.pos,h.pos]
   have ha := h.small (le_refl (20*log S))
@@ -66,12 +63,15 @@ lemma start {ι : Type} [Inhabited ι] [Marks ι] {x y : List ι} {P : MarkOn ι
   refine ⟨le_rfl,hl,1,?_,seed_pivot hp ?_ ?_ (hs.trans he) ?_ ?_ (hp' _ _) hu ?_⟩
   · rw [Nat.cast_one]
     linarith [pow_le_pow_left₀ (by norm_num : (0:ℝ) ≤ 160) ht 3]
-  · positivity
-  · simpa using ha.trans (by norm_num : (1:ℝ)/100 ≤ 1)
+  · exact div_pos (exp_pos _) h.count_pos
+  · exact (div_le_self (exp_pos _).le h.one_count).trans (ha.trans (by norm_num))
   · have hn : (n:ℝ) ≤ localLength n := by exact_mod_cast Plan.short (le_refl n)
     exact le_trans (by linarith [h.length,Nat.cast_nonneg (α := ℝ) n]) (exp_le_exp.mpr he)
-  · rw [Nat.cast_one,div_one,mul_left_comm, mul_div_assoc]
-    exact mul_le_mul_of_nonneg_left h.allowance (zero_le_one.trans hk)
+  · have hp := mul_le_mul_of_nonneg_left
+      (mul_le_mul_of_nonneg_left h.allowance (zero_le_one.trans hk)) h.count_pos.le
+    refine le_trans (le_of_eq ?_) (hp.trans_eq (mul_assoc _ _ _).symm)
+    rw [div_div_eq_mul_div]
+    ring
   exact (exp_le_exp.mpr (neg_le_neg he')).trans hg
 
 end
