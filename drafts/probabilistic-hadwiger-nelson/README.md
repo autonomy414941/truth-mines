@@ -76,3 +76,23 @@ The weighted conclusion also determines the limit of the *unweighted* finite opt
 For the lower bound, fix one finite weighted unit-distance graph and replace each vertex by \(N\) distinct points in a ball of radius \(\delta/4\) about it. Across a pair of fibers corresponding to an original edge \(e\), keep each of the \(N^2\) edges independently with probability \(w_e/\max_f w_f\); ignore all other pairs. All retained edges have allowed lengths. For any labeling of all the fiber points, the expected number of retained monochromatic edges is at least \(N^2 b_k(G,w)/\max_f w_f\): independently drawing one point from each fiber gives a random original-graph labeling. For a fixed labeling the sampled count concentrates at scale \(any fixed positive multiple of \(N^2\)\), and a union bound over the \(k^{N|V(G)|}\) labelings makes the lower bound uniform to within any preset error times \(N^2\). The total sampled edge count concentrates about \(N^2/\max_f w_f\) (assuming the original weights sum to one). Thus a simple unweighted narrow-band graph attains the original weighted value to arbitrary accuracy.
 
 For the matching upper limit, fix a measurable periodic coloring. Its needle defect at length \(r\) is continuous in \(r\) because translations of its label indicators on the period torus are norm-continuous in \(L^2\). Isotropic placement of any narrow-band graph bounds its minimum monochromatic edge fraction by the supremum of that coloring's defect over the band. Let the band shrink, then take the infimum over periodic colorings. The weighted duality shows this is also the lower limit established above.
+
+## A three-color numerical consequence
+
+For the plane, the minimum three-color needle defect obeys
+\[
+  \epsilon_3 \ge \frac{75253}{825270} > \frac1{11}.
+\]
+Here \(1/11\) is the Moser-spindle lower bound reported in Bourgeat et al., Section 4.3, and in the table in Gwyn–Stavrianos, Section 2.6. The calculation uses the four-point diamond (two equilateral unit triangles sharing an edge), rather than enumerating three-colorings of a larger unit-distance graph.
+
+Let \(P(t)\) be the agreement probability at distance \(t\), averaged over translations and direction for a measurable periodic three-coloring, and put \(p=P(1)\). If the two tips of the diamond have different colors, at least one of its five unit edges must agree. Therefore \(5p+P(\sqrt3)\ge1\).
+
+Write \(P(t)=\int J_0(rt)\,d\nu(r)\) by Fourier expansion on the period torus, collapsing the three indicator spectra onto their frequency lengths. The measure has mass one, and its mass at zero is at least \(1/3\) (the sum of squares of the three color densities). Set \(a=2509/5000\). The companion checker verifies \(J_0(\sqrt3 r)-aJ_0(r)<49837/100000\) for all \(r\ge0\). On \([0,5]\) the grid step is \(1/40000\): even/odd alternating Bessel series truncations give exact rational comparisons at each grid point, and the derived function has Lipschitz constant less than \(9/4\) by the cosine integral for \(J_0\). Beyond 5, the bound \(|J_0(r)|\le\sqrt{2/(\pi r)}\) suffices. For completeness, let \(w(r)=\sqrt r J_0(r)\) and \(q(r)=1+1/(4r^2)\). The Bessel equation gives \(w''+q w=0\), and \(w^2+(w')^2/q\) is nondecreasing since \(q'<0\). Its limit is \(2/\pi\) by the real asymptotics of \(J_0\) and \(J_1=-J_0'\) (NIST DLMF 10.7.8, 10.6.3), giving the bound.
+
+At zero the tested Bessel difference is \(1-a<49837/100000\). Hence
+\[
+ P(\sqrt3)-ap\le(1-a)/3+(2/3)(49837/100000).
+\]
+Combining with the diamond inequality gives the stated rational lower bound. By the planar duality, finite simple unit-distance graphs with strictly larger minimum monochromatic edge fraction than \(1/11\) exist; no specific such graph is supplied here.
+
+To replay the finite rational comparison: `node drafts/probabilistic-hadwiger-nelson/verify-three-color-bound.cjs`. This is not a Lean formalization.
