@@ -38,9 +38,9 @@ theorem NoFeedback.protocol [Nonempty A] [Nonempty B]
   simpa only [hf,hg] using (show Talk n (fun a b ↦ f a (output (u a) (v b)))
     (fun a b ↦ g b (output (u a) (v b))) from (talk_word n u v).post f g)
 
-private def silent (w : Word Bool n) := univ.filter (fun i ↦ w i = false)
+def silent (w : Word Bool n) := univ.filter (fun i ↦ w i = false)
 
-private theorem cancel {x y z : Word Bool n} (e : silent y \ silent x = silent z \ silent x) :
+theorem cancel {x y z : Word Bool n} (e : silent y \ silent x = silent z \ silent x) :
     output x y = output x z := by
   funext i
   have hh := Finset.ext_iff.mp e i
