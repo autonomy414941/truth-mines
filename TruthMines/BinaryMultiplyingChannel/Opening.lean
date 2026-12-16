@@ -26,9 +26,9 @@ variable {U T D K : Type}
 
 namespace Opening
 
-private abbrev Rect (U T D K : Type) := (Letter U T D × K) × Letter U T D
+abbrev Rect (U T D K : Type) := (Letter U T D × K) × Letter U T D
 
-private def test (z : Rect U T D K) := !central z.1.1 && !central z.2
+def test (z : Rect U T D K) := !central z.1.1 && !central z.2
 
 private def edge (z : Elbow U T D × K) : Rect U T D K := ((lx z.1, z.2), ly z.1)
 
@@ -64,9 +64,16 @@ private def offLeft (z : ((D ⊕ T) × K) × U) : Rect U T D K :=
 private def offRight (z : ((D ⊕ T) × K) × U) : Rect U T D K :=
   ((.inr (.inr z.2), z.1.2), put z.1.1)
 
+theorem zero_views : ∃ e : Elbow U T D × K ≃ {z : Rect U T D K // test z = false},
+    Same e (mark K lx) (piece test false Prod.fst) ∧
+    Same e (forget K ly) (piece test false Prod.snd) := by
+  let e : Elbow U T D × K ≃ {z : Rect U T D K // test z = false} :=
+    branchEquiv edge (joint_elbow.marked _) test_edge covers
+  exact ⟨e,fun _ _ ↦ Iff.rfl,fun _ _ ↦ Iff.rfl⟩
+
 variable [Fintype U] [Fintype T] [Fintype D] [Fintype K] [Nonempty U] [Nonempty D]
 
-private theorem left_info :
+theorem left_info :
     mass ((D ⊕ T) × K) * ent (mass (D ⊕ T)) (mass U) ≤
       info (test : Rect U T D K → _) Prod.fst := by
   apply info_learn test Prod.fst (onLeft U) offLeft (fun z ↦ (put z.1, z.2))
@@ -77,7 +84,7 @@ private theorem left_info :
   · intro z; simp [test, onLeft, central_put]
   all_goals intro z; first | rfl | simp [test, offLeft, central]
 
-private theorem right_info :
+theorem right_info :
     mass ((D ⊕ T) × K) * ent (mass (D ⊕ T)) (mass U) ≤
       info (test : Rect U T D K → _) Prod.snd := by
   apply info_learn test Prod.snd (onRight U) offRight (fun z ↦ put z.1)
@@ -94,11 +101,10 @@ def bill (u t d : ℝ) : ℝ :=
 theorem cap (L : Labels) :
     credit (mark L.type (lx : Elbow U T D → _)) (forget L.type ly) ≤
       bill (mass U) (mass T) (mass D) / mass (Elbow U T D) := by
-  let e : Elbow U T D × L.type ≃ {z : Rect U T D L.type // test z = false} :=
-    branchEquiv edge (joint_elbow.marked _) test_edge covers
+  obtain ⟨e,hl,hr⟩ := zero_views (U := U) (T := T) (D := D) (K := L.type)
   have he : total (mark L.type (lx : Elbow U T D → _)) (forget L.type ly) =
       total (piece test false (Prod.fst : Rect U T D L.type → _)) (piece test false Prod.snd) :=
-    total_congr e (fun _ _ ↦ Iff.rfl) (fun _ _ ↦ Iff.rfl)
+    total_congr e hl hr
   have hh := (joint_rectangle (Letter U T D × L.type) (Letter U T D)).paid_keep test
     (fun z ↦ !central z.1) (fun z ↦ !central z) (fun _ ↦ rfl) false left_info right_info
   rw [← he, total, total, rectangle_credit, mul_zero] at hh

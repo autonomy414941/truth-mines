@@ -68,11 +68,7 @@ private theorem zero_achievable : SymmetricAchievable 0 := by
     ind_false (not_or.mpr ⟨not_not.mpr (Subsingleton.elim ..), not_not.mpr (Subsingleton.elim ..)⟩)
   simpa only [error, h, avg_const] using hε.le
 
-/-- Blackwell's symmetric capacity is at most 0.639083 bits per use. -/
-theorem symmetricCapacity_le : symmetricCapacity ≤ 0.639083 := by
-  apply csSup_le ⟨0, zero_achievable⟩
-  intro r hr
-  change SymmetricAchievable r at hr
+theorem SymmetricAchievable.le {r : ℝ} (hr : SymmetricAchievable r) : r ≤ 0.639083 := by
   by_contra! h
   let γ := min ((r - 0.639083)/2) (1/2)
   have hγ : 0 < γ := lt_min (by linarith) (by norm_num)
@@ -95,5 +91,9 @@ theorem symmetricCapacity_le : symmetricCapacity ≤ 0.639083 := by
     exact one_div_lt_one_div_of_lt (by norm_num)
       ((show 2 < (n : ℝ) * γ^2 / 1024 + 1 by linarith).trans_le (add_one_le_exp _))
   linarith
+
+/-- Blackwell's symmetric capacity is at most 0.639083 bits per use. -/
+theorem symmetricCapacity_le : symmetricCapacity ≤ 0.639083 := by
+  exact csSup_le ⟨0, zero_achievable⟩ (fun _ hr ↦ SymmetricAchievable.le hr)
 
 end TruthMines.BMC
