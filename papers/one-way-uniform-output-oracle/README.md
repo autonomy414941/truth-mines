@@ -48,10 +48,42 @@ W_q = sum_{k<q} binom(q,k) W_k <= 2^q q! .
 ```
 The inequality follows by induction from sum_{j>=1} 2^-j/j! < 1. Each sampled path makes O(q^2) actual table queries before evaluation of the statistic; each enumeration uses polynomial space on explicit coins and reply lists. A bounded statistic times the sign and W_q is an unbiased estimator with magnitude at most W_q in the exact arithmetic analysis. For a requested inverse-polynomial additive error, polynomially more draws and sufficiently fine rational sampling (accounting for W_q and the recursion depth) give the claimed polynomial evaluator at q=O(log n/log log n). This applies directly to a hidden binary label, whose value can be computed from the recovered coins by additional table queries. In the random-oracle plus fixed TQBF model it rules out the claimed exact-uniform hidden-label primitive at that public-stage query bound, even with exponential fibers.
 
+## Stability of the multicover argument under average approximate balance
+
+The polynomial-fiber argument also admits a variance-controlled form. Here the output law may vary with the table. Let R be a uniform coin string with S possible values, let K_x(O) be the fiber size at table O, and let
+```text
+V = S^-1 sum_x Var_O K_x(O),
+J = S^-1 sum_x E_O[K_x(O)^2].
+```
+The averages are over the product oracle. For any integer B>=1, T greedy queries yield mean distributional inversion error at most
+```text
+2 B q^2 / T + J/B + 2V.
+```
+The mean is over random O followed by a sample x from its output distribution. With a global fiber upper bound K_max one can instead use 2 K_max q^2/T + 2V, without the J/B term.
+
+To prove the bound, fix a possible x and a query history h. Write m_h and v_h for the conditional product-completion mean and variance of its fiber multiplicity. Posterior cylinders have weights mu(C)/m_h because choosing x reweights a full table by its fiber size. On a history of nonzero posterior probability, m_h>0. The normalized compatible surplus minus the incompatible mass now equals v_h/m_h^2, instead of zero. The diagonal surplus gives
+```text
+u_h <= 2 m_h q w_h + 2 v_h/m_h,
+```
+where u_h is the posterior unresolved mass and w_h is the largest posterior inclusion probability of an unread coordinate. Under the actual posterior, revealing a maximizer still lowers the expected remaining-query potential by w_h. The expected variance term obeys E_post[v_h/m_h] <= v_0/m_0, since the history law is reweighted from its product probability by m_h/m_0 and the law of total variance bounds E_product v_h by v_0. When m_h>B, use u_h<=1 instead; the posterior probability of this condition is at most E_product[m_h^2]/(m_0 B) <= E[K_x^2]/(m_0 B). Averaging over the learning times, using the pathwise monotonicity of the unresolved fraction in the actual fiber, and then weighting output x by m_0/S yields the bound. With K_max use m_h<=K_max directly. The QBF implementation is unchanged; neither K_x nor the entire table is needed as input to the learner.
+
+Writing P_O for the output law and P_bar for its oracle average, V=S E||P_O-P_bar||_2^2. Under a global K_max bound one consequently has
+```text
+V <= 2 K_max E TV(P_O,P_bar)
+  <= 4 K_max E TV(P_O,nu)
+```
+for any fixed reference law nu. Thus polynomial fiber size and negligible mean TV from a table-independent reference law suffice for the randomized-oracle separation, not only exact balance. The same all-sufficient-length conclusion follows by taking parameters with summable exceptional probabilities; the almost-sure step assumes the numerical error bounds at those lengths.
+
+## Why signed query-set interpolation is not automatically stable
+
+The preceding stability does not carry over by simply substituting approximate balance in the signed interpolation proof. Consider two disjoint sets of M=2^m binary oracle cells u_i and v_j. Choose (i,j) uniformly and output the sign (-1)^{<i,j>} u_i v_j. For **every** table, its output bias is at most M^-1/2 by the spectral norm of the Walsh–Hadamard matrix, so its output is within M^-1/2/2 of uniform in TV. In the k=0 and k=1 chronological wrappers, conditional on the queried address set the output is exactly fair. In the k=2 original sampler it is deterministic given that set and the table. At either fixed sign x, the L1 sum over query sets of the top Bernstein remainder b_2-(2b_1-b_0) is exactly 1/2. Approximate balance of the visible output alone therefore does not force small absolute signed errors after refining by query set. This is a barrier to that proof strategy, not an inversion lower bound; this example is itself easy to condition on by rejection.
+
+Finite checks: for a four-cell, two-query adaptive sampler with variable fibers, enumeration of 62 reachable histories across the two outputs verified the posterior variance reweighting and diagonal inequalities; all ten tested history-layer/output combinations respected the variance budget. For M=8, enumeration of all 65,536 pairs of Hadamard-side sign tables verified the 1/2 query-set remainder and a signed sum bounded by M^1.5. These do not replace a formal proof.
+
 ## Evidence, limits, and review
 
 - [Rudich's thesis](https://www2.eecs.berkeley.edu/Pubs/TechRpts/1988/6060.html), [Kahn–Saks–Smyth, The Dual BKR Inequality and Rudich's Conjecture](https://sites.math.rutgers.edu/~jkahn/Rudich.pdf), and [Bitansky–Paneth, The Curious Case of Non-Interactive Commitments](https://eprint.iacr.org/2012/523) give the context for familiar oracle separations involving one-way permutations. The Kahn–Saks–Smyth theorem concerns near-unique cylinder coverage; the elementary diagonal surplus here uses an exact K-fold cover and allows posterior sampling of a polynomial-size fiber.
-- The assumption of exact all-table balance is indispensable to both proofs as written. For variable cylinder multiplicity, the variance of the multiplicity consumes the diagonal surplus. In particular independent hash thinning has a variance term of the same scale as the expected diagonal gain. The arguments do not justify claims about statistical closeness to uniform, oracle-dependent exceptional lengths, or unrestricted transformations based on OWFs.
+- Exact all-table balance is indispensable to the stated signed interpolation. The multicover stability above covers small variance and some approximate laws, but not unrestricted approximate balance with large fibers. In particular independent hash thinning has a variance term of the same scale as the expected diagonal gain. No argument covers unrestricted transformations based on OWFs.
 - The elementary adaptive toy check used five binary cells, all 32 real tables, all chronological k-slot masks, exact fake-reply enumeration, two outputs, and a branching three-query transducer. Every wrapper had the same output law, and the 256 query-set/output/table checks satisfied b_3=b_0-3b_1+3b_2. This is finite algebra sanity checking only.
 
 Review the scope against existing oracle separations, especially whether known multicover inversion or query-censoring lemmas already imply either bound. Please independently check total-mass normalization for the signed wrappers and Borel–Cantelli's quantifiers in the polynomial-fiber result. No formal proof certificate is included. Neither barrier is a proof or disproof of ordinary one-way-function existence.
