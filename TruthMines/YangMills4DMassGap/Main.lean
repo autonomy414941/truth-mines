@@ -81,18 +81,27 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
      interpolation `logConvex_pow_le_endpoints`), direct multiscale slab collapse
      `blockFoldedTransfer_eq_foldedTransfer_last`, Elitzur pure-gauge zero-mode annihilation
      `blockFoldedTransfer_sub_pastGaugeProject_eq_zero` (`2 ≤ ℓ`, all `β ∈ ℝ`), and exact
-     two-region gauge-invariant slab covariance equivalence
-     `hasBlockTransferContraction_iff_gaugeInvariantSlabCovariance`.
+     two-region gauge-invariant equivalences (`hasBlockTransferContraction_iff_gaugeInvariantSlabCovariance`,
+     centered covariance–variance `hasBlockTransferContraction_iff_centeredGaugeInvariantSlabCovariance`
+     with spatial-volume-uniform witness `hasCenteredGaugeInvariantSlabCovarianceDecay_zero_coupling`,
+     and interior-slab conditional-variance Poincaré floor
+     `hasBlockTransferContraction_iff_slabConditionalVarianceFloor` via
+     `wilsonExpectation_foldedTransfer_pythagoras`).
    - Two-loop `SU(N)` asymptotic-freedom exponent `51 / 121` (`twoLoopExponent_eq`), full all-order
      Stieltjes double-Hankel reflection positivity `IsStieltjesHankelPositiveCorrelator`
      (`continuum_sliceCorrelator_stieltjesHankelPositive`,
      `continuum_positiveTimeOrigin_stieltjesHankelPositive`), log-convex prefactor self-improvement
      (`IsContinuumOSCorrelator.le_mul_exp_of_eventually_le`,
-     `IsContinuumOSCorrelator.le_mul_pow_of_forall_lt`), conditional single-channel continuum
-     bridges including infinite-physical-4-volume parity-free block-transfer scaling
-     (`continuum_infinitePhysicalVolume_unit_massGap_of_blockTransferContraction`) and UV-safe
-     positive-time-origin continuum scaling (`H(n) = lim C_k((n + 1) m_k) / C_k(m_k)`, avoiding
-     `t = 0` UV contact-term divergence:
+     `IsContinuumOSCorrelator.le_mul_pow_of_forall_lt`), **unconditional subsequential positive-time
+     continuum correlator existence** (`exists_subseq_positiveTimeOrigin_cubicPlaquette_stieltjes`
+     via Tychonoff compactness of `[0, 1]^ℕ` with zero limit or contraction hypotheses),
+     **spatial-volume-uniform fixed-physical-thickness (`ℓ = ⌈d_blk / a⌉`,
+     `tendsto_ceil_div_twoLoopLatticeSpacing_mul`) subsequential continuum mass-gap construction**
+     (`exists_subseq_positiveTimeOrigin_massGap_of_uniformPhysicalSlab_and_doubling`,
+     `exists_subseq_positiveTimeOrigin_massGap_of_uniformPhysicalSlabConditionalVarianceFloor_and_doubling`:
+     two-sided finite positive sandwich `0 < (-ln q₀) / d_blk ≤ m_gap ≤ (-ln c₀) / δ < +∞`),
+     conditional single-channel continuum bridges
+     (`continuum_infinitePhysicalVolume_unit_massGap_of_blockTransferContraction`,
      `sliceConnectedCorrelator_positiveTimeOrigin_le_of_blockTransferContraction`,
      `continuum_positiveTimeOrigin_massGap_of_blockTransferContraction`,
      `continuum_positiveTimeOrigin_cubicPlaquette_massGap`,
