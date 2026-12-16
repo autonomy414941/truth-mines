@@ -1,8 +1,6 @@
-Status: obstructed
-
 # Unconditional existence of one-way functions
 
-Status: obstructed
+Status: parked
 
 Open. The objective is average-case inversion hardness on uniform input against every classical probabilistic polynomial-time inverter, at all sufficiently large lengths.
 

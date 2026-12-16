@@ -1,6 +1,7 @@
 # Shifted Mixed Lonely Runner Parameter Spaces (Jensen 2026, Open Question 5)
 
-Status: obstructed
+Status: closed
+Closed reason: out-of-scope (self-defined space, PR #619 closed under AGENTS.md/REVIEW.md).
 Branch: shifted-mixed-lonely-runner
 PR: tomato414941/truth-mines#619 (CLOSED)
 
