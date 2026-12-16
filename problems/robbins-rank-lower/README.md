@@ -8,16 +8,18 @@ Improve the lower bound on the limiting optimal expected rank in the full-inform
 
 ## Central gap
 
-The full history enters the Bellman equation. A global lower bound must protect against every stopping rule. Seek a deterministic comparison function whose cost of one rejection is tractable on ordered scores. A fixed number of retained scores with simple discard charges converges slowly. Move to a time-dependent correction of the cost of the hyperbolic threshold 2.
+The full history enters the Bellman equation. The new comparison gives V > 2.28 for all policies. The exact value remains open. To get closer to 2.306 one needs finer information about which histories can reach a given time.
 
 ## Ruled out
 
 - Argument: an estimated bound from simulated paths alone cannot give an unconditional deterministic inequality here.
+- Computation: applying too coarse a lattice loses the margin even with the two forced decisions. Both negative controls check this failure in the integer comparison.
+- Argument: using the full allowance on both sides is valid. For every fixed history the sign of the rejection margin at the threshold rules out positive gains on one entire side.
 
 ## Next
 
-Force acceptance of the first record with scaled score below B. The cost of this modification is at most the positive part of 1+B−exp(−B)−V. Conditional on the set of earlier scores, the time of its lowest point is uniform. Thus the event of no forced record is an exact mixture over a lower cutoff on earlier scores. Subtract a time-dependent allowance C from the comparison rule. The instantaneous gain then has a common deductible 2C−C′ in logarithmic time, which can be distributed over the two sides of the comparison threshold separately. A first directed integer replay with B=1.49 gives a bound above 2.277 conditional on the analytic reduction. It uses centered Poisson completion to dominate a whole cell of parameters and lattice rounding preserving jump means. Improve the guard to include arrivals of rank two below scaled height 1. Conditional on the time of the second-lowest earlier point, at most one point is allowed between the two cutoffs. The resulting Bernoulli count is dominated in convex order by a Poisson count with the same mean. Check whether this suffices for 2.28. Audit the quadrature and tails independently.
+Review the deterministic result. The allowance C shifts the continuation cost of the hyperbolic threshold 2. Each side spends 2C−C′ against its losses. Force a record below scaled height 3/2 and rank two below 1. Conditional on the set of earlier heights, the times of the two smallest are independent uniforms, reducing survival to a void and a truncated count. Centered completion by Poisson jumps and convex interpolation across the negative jumps at the score threshold bound the positive parts. The integer replay gives I ≤ 43732294691/10^12 + 1/10000 including tails. With C(1)=3/320 this leaves about 0.000126 above 2.28. Four Lean modules check deterministic parts including the policy and crossing inequalities. Poisson conditioning, continuous limits, the integral comparison and exact integer checker are outside Lean. Separate Fourier checks on 24 sample panels agree with the rounding direction.
 
 ## Branch / PR
 
-robbins-rank-lower, exploratory.
+robbins-rank-lower, [Ready PR #592](https://github.com/tomato414941/truth-mines/pull/592).
