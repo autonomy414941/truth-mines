@@ -25,8 +25,9 @@ No light converges to a heavy and p* is a restricted equilibrium,
 by the cited compactness/limit results; these can also be obtained
 by the direct positive mass-weighted projection cuts. Let P_n(p)
 be the residual force field from the position term and all masses
-outside the cluster, so that its derivative converges uniformly
-locally to the real symmetric restricted Hessian H. It is smooth
+outside the cluster, so that its derivative converges uniformly on a fixed local neighbourhood
+to the derivative of the restricted field. On line segments shrinking to p*,
+it therefore converges uniformly to the real symmetric restricted Hessian H. It is smooth
 over a fixed neighbourhood of p*, even if the other light cluster
 collapses elsewhere. Write T(e)=I-3ee^t for unit e, and
 g(z)=z/|z|^3, whose derivative is T(e)/|z|^3.

@@ -47,9 +47,8 @@ derivative. Exact contraction with the two unit directions gives
          = 2 sqrt(11)/15 != 0.
 
 This follows from the third derivative of 1/r at r=1; the symbolic
-companion verifies the eigenvectors, eigenvalues and both signs of
-the possible labels (the displayed representative suffices by
-isometry).
+companion verifies the displayed representative's eigenvectors and
+eigenvalues. The other label order follows by symmetry.
 
 ## Splitting the repeated limiting Hessian
 

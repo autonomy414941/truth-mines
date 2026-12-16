@@ -13,7 +13,9 @@ pointwise sufficiently-small-mass result, not an effective uniform
 threshold, a count, or finiteness for all positive six-body masses.
 The analytic small-light charts across this Draft still require
 independent review; the certificate below checks the remaining
-restricted-case classification, not the full continuation theorem.
+order-three restricted-site calculation, not the full classification or
+continuation theorem. The all-primary assembly remains conditional on
+the uniqueness and root-order input below.
 
 ## Published input and the precise missing test
 
@@ -35,8 +37,16 @@ Thus any degeneracy has normalized primary masses in
 We do not use any additional numerical location of the
 bifurcation curve in mass space.
 
-For completeness, the same paper's Section 6.5 and the exhaustive
-lists in Section 7.3 give at most one singular restricted equilibrium
+**Outstanding reproducibility issue.** The middle-region record in
+FTZ Section 7.3 describes the intended interval for s as [0.20,0.25],
+but the published execution image repeats [0.25,0.50]. The cusp ratio
+lies in the affected region. This is not evidence that the theorem is
+false, but the displayed record does not independently establish the
+derivative and connectedness input used here. The following step is
+conditional on a corrected record or a reproducible replacement.
+
+Section 6.5 and the intended exhaustive lists in Section 7.3 would
+give at most one singular restricted equilibrium
 for each fixed primary triple, and its reduced force has root order
 two or three. In the **s210** type only one connected reduction
 graph can have a multiple root and the second derivative is

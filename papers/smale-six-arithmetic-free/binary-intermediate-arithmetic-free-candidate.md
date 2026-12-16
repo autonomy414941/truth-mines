@@ -240,7 +240,13 @@ potential
 
     phi(q,rho,X)=[G_q(p*(q)+rho X)-G_q(p*(q))]/rho^2,
 
-with its Taylor value at rho=0. Here
+with its Taylor value at rho=0. Before using this chart, the dominant
+singleton's equation places it at the moving restricted centre up to
+O(rho w): its forcing by the short pair is O(S w/rho^2)=O(rho w),
+since their gap is comparable to rho, and the restricted field has a
+uniformly invertible derivative near p*(q). Hence z=O(w) tends to zero.
+Together with the outer relative limit this gives x tending to
+lambda^(-1/3) e, as required by the following implicit solve. Here
 G_q(p)=|p|^2/2+sum_heavy m_j/|p-q_j|. Put
 psi(x)=phi(x)+(1-w)/|x-z| (suppress q,rho,z,w arguments).
 At outer scale the full potential is

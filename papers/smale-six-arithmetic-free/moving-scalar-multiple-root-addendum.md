@@ -159,7 +159,7 @@ the positive \(N\) is locally an analytic function of
 analytic after solving the midpoint. The two log derivatives
 of \(F\) have leading quadratic
 \[
- \frac{9\Theta_0^2 N^2}{K}-2\ell\Theta_0 N d+K d^2.
+ \frac{9\Theta_0^2 N^2}{K}+2\ell\Theta_0 N d+K d^2.
 \]
 It is definite with the sign of \(K\), uniformly for
 \(|\ell|\le1\). The small error terms preserve strict
