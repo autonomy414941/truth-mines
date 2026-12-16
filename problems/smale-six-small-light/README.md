@@ -77,20 +77,9 @@ Draft PR 526 closes the last tangential multiple-root chart. Mixed angular torqu
 
 
 
+
 ## Moving cusp triple charts
 
-Analytic results in Draft PR 526: the comparable soft branch is isolated, including primary double-root collapse and zero limiting weights, by mass-only scales and a pole proof for the ordered polynomial-force central fibre. The whole stiff-outer triple branch is also isolated, including a nested short pair whose mass fraction vanishes: its effective stiffness has eigenvalues -h and 3h, with h the outer stiff eigenvalue. Exact symbolic coefficients and static submission checks passed; these arguments are not Lean-verified. The weak-outer nested branch remains, and the passage to uniform finiteness for every nearby primary triple is not yet established. Continue with that branch and independent audit of the existing draft.
-
-
-
-The nested weak-outer branch now has a proved mass-only scale: the dyadic unfolding Jacobian is invertible and the projected groups give alpha > 0 and X^2 + M/R^3 bounded by a multiple of alpha, even for vanishing pair weights. This is a reduction only: the coupled outer and inner local fibres remain to be isolated. Exact intervals and static checks passed; not Lean-verified. Draft PR 526.
-
-
-
-Resolved part of the nested weak-outer branch: if the outer gap survives the mass-only cusp scale and the short pair uses the stiff eigenvalue, the coupled fibre is isolated even at zero limiting group weights. The stiff equations eliminate analytically and the two outer cubic rows have no complex curve by the gap-pole argument. Exact scale factors passed; no Lean proof. Soft inner pairs and collapsing outer gaps remain. Draft PR 526.
-
-
-
-For a resolved outer gap and soft inner pair, the normalized effective stiffness is nonnegative. Positive stiffness isolates the coupled fibre even at a degenerate outer solution. Zero stiffness can only be a secondary fold, not a cusp; its coupled isolation and collapsing outer gaps remain. Exact algebra replay passed; no Lean proof. Draft PR 526.
+Draft PR 526 proves isolation in comparable soft and all stiff-outer charts, including vanishing light ratios. Exact unfolding verification and group projection estimates bound the nested weak-outer chart at a mass-only scale. If the gap survives that scale, both stiff and soft inner branches are isolated. At a secondary fold, normalize gap and mutual coefficient independently, eliminate two rows, then use the identity theorem on the fixed-mass annulus; this includes a simultaneous singleton double root. Exact algebra and static checks passed, not Lean-verified. Continue with nested weak-outer collapse of the normalized gap, other cusp allocations, and independent audit; uniformity near the whole cusp has not yet been proved.
 
 Status: open
