@@ -14,10 +14,14 @@ Conjectured correction −p² ln ln(q)/(q |ln(1−p)|). The receiver cannot reli
 
 - Argument: revealing every positive copy count as a separate block would give the pure deletion channel with a positive order 1/q correction and would lose the ambiguity in the problem.
 
+## Approach
+
+Lean already checks the channel in run-length coordinates, the mutual information tests, and a fixed fractional saving on log q for each extra survivor in a run. Use a surrogate law that normally emits a singleton length but with probability 1/q draws the duration of a geometric number of survivors. Two-survivor runs get a strict discount thanks to a common atom with the singleton. The conditional cost of the collapsed trace is bounded by the mask cost plus a constant times geometrically discounted equal pairs. To charge the first flag, the only ambiguity after a deletion requires either the current symbol or the preceding retained symbol at the next retained position.
+
 ## Next
 
-For the converse use the collapsed trace and a reference law on the actual run lengths, with a penalty proportional to ln q for adjacent equal survivors. Interpolate two geometrically discounted match counts with that penalty. For the lower bound generate a uniform input avoiding a short window of letters. Count completions of the missing positions conditional on visible letters, accounting for collisions between opposite sides of each gap.
+On prepending a letter, price matches with the preceding J letters and reward long-range matches by geometric weights t. Interpolate the output pair count discounted by r<t with the adjacent and t-discounted counts by thinning. For achievability, use a uniform source avoiding the preceding K letters. Guess the deletion mask and the hidden repeats from the collapsed trace. Fill deleted coordinates taking into account the known survivors on both sides. Bound overcounting from coincident letters in these windows.
 
 ## Branch / PR
 
-No submission yet.
+repeat-channel-expansion, in progress.
