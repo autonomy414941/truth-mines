@@ -211,6 +211,15 @@ incidences, and identifies exactly when a fixed rotation-invariant
 law can be lifted. An explicit nonrotation witness shows why the
 total-cost test without the edgewise constraints is insufficient.
 
+## Simultaneous coupling on a quotient Euler tour
+
+[Quotient coupling](cycle-prism-quotient-coupling.md) transfers an
+edgewise four-thirds Euler law from a quotient to mixed-size
+two-column cycle atoms with arbitrary rectangular seam transports.
+A single Euler traversal synchronizes the seam labels even at
+branching and revisited atoms. The starting quotient Euler-law
+hypothesis is essential and does not resolve the general gap.
+
 ## Replay
 
 From the repository root:
