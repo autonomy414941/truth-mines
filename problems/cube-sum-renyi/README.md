@@ -176,4 +176,5 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Fixed-n candidate unaudited; finite h open. Quantitative prefilter uniform in 1<a<=2: Gaussian Tsallis dual has even test. Third-order Lindeberg term is odd, so a second replacement bounds its expectation by O_n(h^-1/2); total dual error O_n(1/h). This forces bias and pair covariance O_n(h^-1/2) and weighted Walsh B of the same order.
+
+Fixed-n candidate unaudited. Quantitative order budget: prefilter B=O_n(h^-1/2) permits degree-4 convolution expansion. For B>=h^-D, D=2n+10, use more than n+4D+10 lattice differences; both residuals o(B^2/h). Smaller B uses full relative Taylor of order two. Explicit constants/eventual threshold and general finite h remain open.
