@@ -690,3 +690,41 @@ removed lines were smaller than the proposed two-dimensional hole.
 Finite-field replay of the completion condition on a fixed-seed set
 of greedy line packings in three dimensions agreed for q=2,3,4.
 This written completion lemma does not improve the compression bounds.
+
+### Two missing planes: the first obstruction in binary space
+
+Completing one missing piece is not the same as completing two. The
+certificate `check_two_holes.cjs` packs 14 disjoint binary affine
+planes into six bits and leaves exactly the eight points
+{0,e_1,e_2,e_3,e_4,e_5,e_6,e_1+...+e_6}. These eight points contain
+no plane, so they cannot fill the remaining two plane slots. This is
+about an actual affine packing, not just a point set satisfying the
+necessary divisibility conditions. For the related broader
+classification of divisible sets of this size, see
+[Kurz, Divisible Codes, Sections 5 and 11](https://arxiv.org/abs/2112.11763);
+no priority is claimed for the divisible cap itself.
+
+Six is the smallest ambient dimension for such an obstruction with
+two missing binary planes. For any packing of planes leaving eight
+points in dimension at least three, the XOR of the holes is zero
+(each removed plane has zero XOR, as does the whole cube). If there
+is a plane among the holes, the other four distinct points also have
+XOR zero and form the second plane. Otherwise the only affine
+dependence of the eight points is the sum of them all: a dependence
+has even size, two is impossible for distinct points, four is ruled
+out by hypothesis, and a dependence of size six would yield a
+two-point dependence by subtracting from the total. Hence their
+affine rank is six: the matrix of eight lifted point columns with a
+common leading 1 has rank seven. This also shows every noncompletable
+eight-point hole set of such a packing is affinely equivalent to the
+displayed cap, even in a larger ambient space.
+
+For every d>=2, taking the product with the full (d-2)-dimensional
+binary space gives a packing of 14 d-flats in dimension d+4 with a
+hole of size 2^(d+1) that requires exactly four pieces rather than
+two. Any affine piece in that hole projects into the cap, so its
+projected dimension is at most one and its total dimension is at
+most d-1. The cardinality therefore forces at least four; pairing
+the cap points and taking products gives four. This does not claim
+minimal ambient dimension for general d, or a bound for arbitrary
+two-slot holes.
