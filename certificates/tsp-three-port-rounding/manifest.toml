@@ -380,6 +380,19 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_bipartite_prism.py", "--test-bad-motif"]
 timeout_seconds = 20
 
+[[claims.checks]]
+name = "bipartite-deletion-switches"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_bipartite_deletions.py"]
+timeout_seconds = 40
+expect_stdout_contains = ["PASS 3600 trees, 86400 repair switches, and exact deletion thresholds"]
+
+[[claims.checks]]
+name = "reject-corrupted-bipartite-deletion-switch"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_bipartite_deletions.py", "--test-bad-switch"]
+timeout_seconds = 20
+
 [[claims]]
 id = "eleven-fourteen-edge-complete-regeneration"
 summary = "Regenerate all maximal-support eleven-slot extrema and check exact equality with the verified law fixture."

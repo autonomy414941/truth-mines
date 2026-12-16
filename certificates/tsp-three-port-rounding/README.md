@@ -198,7 +198,9 @@ each part and one-vertex-unbalanced columns with at least four vertices
 in their larger part, including specified nonuniform real horizontal
 weights. Its projected connected parity laws use prescribed-degree
 bipartite trees and exactly checked small motifs. The resulting feasible
-supports need not be extreme points.
+supports need not be extreme points. The [bounded-deletion refinement](bipartite-prism-deletions.md)
+uses degree-preserving swaps in spanning trees to retain each edge budget
+when the complete bipartite columns have a bounded-degree forbidden graph.
 
 ## Replay
 
