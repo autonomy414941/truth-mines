@@ -46,7 +46,7 @@ of the Mycielski proof works simultaneously over the algebraic
 closure, followed by restriction of scalars. This gives
 t ≤ bn/(kd), with t the bound of G. Let b/a tend to t.
 
-## Next
+## Alternative construction
 
 Both clique numbers can be strictly below the smaller fractional
 Haemers bound. To extend this approach one needs simultaneous
@@ -59,9 +59,9 @@ filling the entire auxiliary rank at any chosen vertex.
 branch `hedetniemi-haemers`. Lean theorems `complete_factor` and
 `clique_threshold`. Build, compiled audit and static checks passed.
 
-## Current approach
+## Vertex-transitive factors
 
-**Lean** in [Ready PR #647](https://github.com/tomato414941/truth-mines/pull/647), branch `transitive-haemers`. `transitive_product` passed the scoped build, compiled proof audit and static checks.  Let X_v,S_v be subspaces
+**Lean** in [Merged PR #647](https://github.com/tomato414941/truth-mines/pull/647), branch `transitive-haemers`. `transitive_product` passed the scoped build, compiled proof audit and static checks.  Let X_v,S_v be subspaces
 of a common vector space with X_v ≤ S_w on edges. Write x,s,b
 for dimensions of X,S and their intersection. If these three
 dimensions are constant, a common generic slice of codimension b
@@ -76,5 +76,35 @@ and T the kernel of its rows. Apply the inequality first to X,S
 on G, then to S,T on H. The two right sides sum to n−2d. The
 two demands sum to at least d since X intersects T trivially.
 This proves the exact product identity when both graphs
-are vertex-transitive, without a clique assumption. Seek a dual
-weight version of the inequality for arbitrary graphs.
+are vertex-transitive, without a clique assumption.
+
+## Next
+
+**Argument.** It would suffice to find a probability distribution
+on the vertices of each graph making the expansion inequality valid
+in expectation for every subspace assignment. Take their product to
+telescope the two inequalities just as in the transitive case. Since
+the set of vectors (t−2)(x−b)+x−s is additive under direct sums,
+finite-dimensional separation from the open positive orthant makes
+this equivalent to excluding a single assignment giving strict
+violations at every vertex (approximate finite convex coefficients by
+rationals, then clear denominators). For t≥2 replacing S by the
+actual sum of neighbor spaces can only increase the violation.
+Thus with f(A) the dimension of the span of all X indexed by A
+and N the open neighborhood of v, one needs some vertex satisfying
+
+    f(N) − f({v}) ≥ (t−2)(f(N∪{v}) − f(N)).
+
+**Computation, exploratory.** I maximized the minimum violation over
+all monotone submodular f with f(∅)=0 and f(V)=1. No positive
+violation above 1e−8 on C5, M₂(K3), M₂(K4), M₃(K3), M₂(C5),
+the wheels on C5 and C7, or the join of two C5s, using known values
+of t. Sixty further random instances on 7–9 vertices used the
+polymatroid lower bound for t. See the log. This is neither a proof
+nor a test of every linear rank inequality.
+
+**Argument.** A generic common slice can cut b and x,s by the same
+amount at all vertices as long as it does not cut below the smallest
+b. Cutting more can lose useful directions at the small-b vertices.
+The dual operation by projection has the same obstruction. A positive
+proof needs a way to handle nonuniform intersections and dimensions.
