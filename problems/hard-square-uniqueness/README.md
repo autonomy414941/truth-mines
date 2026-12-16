@@ -25,11 +25,22 @@ For log-vacancy message x=log(1+R), write p=R/(1+R). Each state has a positive p
 (r+x-log(1+r))(C+t log(A/r))/(1+r)-t(x-log(1+r)).
 This follows from log z ≤ z−1 or binary relative entropy. The same test applies to all activities at most A and to missing children. Lean now proves the full finite-volume implication for arbitrary bounded site activities. All endpoint inequalities and geometry checks pass in exact arithmetic.
 
-## Next
+## Other routes ruled out
+
+- Computation: a path coupling on the alternating sublattice dynamics gives estimated growth 2.117 at activity 2.9 using disagreement weights on 3-by-3 neighborhoods and a uniformly random discrepancy order. In this test, every exterior continuation can be chosen adversarially at each step. This is too loose.
+- Computation: replacing the unknown true average of the two extremal laws by an equal mixture with two free finite boundaries makes a likelihood-ratio relaxation incorrectly suggest uniqueness even at activity 10. Only rigorous bounds on that distribution would be usable.
+
+## Second approach
 
 A different approach uses stochastic ordering of the even and odd extremal Gibbs laws. On a diamond patch pick a test function symmetric under the odd reflection (x,y) ↦ (1-x,-y). Its expectation is the same in both laws. Average its rotations and take the conditional expectation given occupations on an outer diamond shell. If this function of the blocked sites just inside the shell is strictly monotone under every visible exterior flip, domination forces equality of the two laws on the interior.
 
-For a central radius-three diamond, take the boundary of the overlap with its unit translate as test support. A floating-point linear program finds strict margins at activity 2.58 using an outer radius of six. Use the local pattern of adjacent blocked sites on each face to contract the annular transfer operators and examine larger radii. Any submission would require exact verification on a whole interval.
+For a central radius-three diamond, take the boundary of the overlap with its unit translate as test support. In addition, the even reflection across x+y=1 yields antisymmetric tests on the overlap with the diagonal translate. Always average each type over all rotations before quotienting by the dihedral group. Condition on the next shell. Each occupied exterior site blocks either a single corner or two consecutive sites. Along one side of the diamond, a mask of blocked sites can have no isolated interior one. Transfer from radius k-1 to k amounts to a product of four side matrices with one bit carried between adjacent sides. Small cases agree with subset summation.
+
+Floating-point inequalities hold at activity 2.75 with test radius three and outer radius seven, and at activity 2.7 with test radius four and outer radius six. The latter reduces 6,480 test columns to numerical rank 1,135. This method uses homogeneity and can only give a uniqueness result.
+
+## Next
+
+Examine larger radii. A valid bound would need exact verification over the whole interval. The tests can involve heavy cancellation, so numerical success alone would not justify a submission.
 
 ## Branch / PR
 
