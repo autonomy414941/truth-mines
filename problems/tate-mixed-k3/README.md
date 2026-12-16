@@ -1,3 +1,5 @@
+Status: open
+
 # Mixed Tate for K3 surfaces over finite fields
 
 Goal: prove Tate surjectivity for mixed products. The rank-16 primitive-sextic repeated-spectrum case still needs a first algebraic correspondence outside known multiplier classes.
