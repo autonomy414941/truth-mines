@@ -1,5 +1,7 @@
 # Inverse Galois Problem over Q — SL_2(F_17)
 
+Status: open
+
 ## Target
 Construct an explicit degree-4896 Galois extension M / Q and formalize unconditionally in Lean 4 (v4.35.0, Mathlib v4.35.0) that `IsGalois ℚ M` and `Nonempty ((M ≃ₐ[ℚ] M) ≃* Matrix.SpecialLinearGroup (Fin 2) (ZMod 17))`.
 
