@@ -1,6 +1,6 @@
 # Odd cycles of cliques and Hedetniemi's conjecture
 
-Status: open
+Status: parked
 
 ## Target
 
@@ -68,6 +68,29 @@ k more colors and can use ordinary compression. This excludes the
 previous first residual instance d=2, m=5, k=2. This observation is
 outside the formal theorem.
 
+## Two-palette obstruction (second turn, argument)
+
+For d=2 call the rows A,B,C,D,E, in order. Even restricting to E
+constant t after A through D are clean, there is an obstruction.
+When t lies in B, compress against C,D into k colors. When t lies
+in C, compress against A,B into a disjoint k colors. Each works on
+its own class. But even **arbitrary** lookup tables L(C,D,t) and
+R(A,B,t) for these two classes require at least max(1,k−3) extra
+colors for the remaining vertices when k≥3. This rules out the
+scheme within the actual budget if 2m−2k < 3k−3.
+
+For A=C and B=D, the k omitted t's give a clique. Each table is
+bijective on those t's by varying one position of the opposite middle
+row to t. Varying one C position over the k+1 available letters,
+each left color must be assigned to at least two different omitted
+letters. Hence at most two of these k+1 choices leave that color
+usable on the central clique: for every other choice, a neighboring
+forced vertex blocks it. Average over both sides to leave at most
+4k/(k+1) colors. Equality at k=3 would force protection of a color
+to be invariant under all swaps of t with a C entry. For fixed D,
+the pairs of remaining holes giving such protection must be disjoint,
+which contradicts equality. The turn log gives the details.
+
 ## Next
 
 The last step is the bottleneck. If the preceding 2d rows are clean,
@@ -79,11 +102,14 @@ labels in common can have different positions in their respective rows.
 Deleting one row may destroy injectivity of the second. For d=2,
 k=3, m=7 one needs two extra positions. The common-label method can
 supply one per disjoint block of (d−1)k+1 indices of row 1, but here
-that would require 8 indices. Seek a way to share the spare index
-without losing compatibility.
+that would require 8 indices. The two-table barrier does not apply
+to a rule that uses all four rows even when t belongs to B or C.
+Try such a rule, or find a way to share the spare index in selecting
+the two extra positions without losing compatibility.
 
 ## Branch / PR
 
-[Ready PR #644](https://github.com/tomato414941/truth-mines/pull/644),
+[Merged PR #644](https://github.com/tomato414941/truth-mines/pull/644),
 branch `odd-cycle-clique-blowups`. Six Lean modules in `CycleBlowup`.
 Scoped build, compiled proof and axiom checks, and static checks passed.
+
