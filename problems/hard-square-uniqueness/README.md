@@ -40,7 +40,9 @@ Floating-point inequalities hold at activity 2.75 with test radius three and out
 
 ## Next
 
-Examine larger radii. A valid bound would need exact verification over the whole interval. The tests can involve heavy cancellation, so numerical success alone would not justify a submission.
+Radius eight has 1,429,516 dihedral classes of blocked masks and 21,887,887 strict comparisons. Add local events on this blocked shell. The event that none of a set of inner sites is blocked is the vacancy event on their exterior neighbors. For short windows this set of exterior neighbors is an isometric translate of a subset of the central radius-three shell. These translate between colors, so add the two vacancy indicators with the same coefficient. At activity 2.88 these additions permit positive numerical margins with radius-three tests.
+
+Computation: freezing the test at activity 2.88 fails at 2.8799. To continue it smoothly, match its conditional expectation on the radius-five shell by least squares at nearby activities, then interpolate the coefficients. Four polynomial witnesses now pass sampled values throughout 2.75 to 2.88. An integer interval replay is in progress. It must bound the Taylor tail, rounding costs and parameter dependence over each entire band. The low activity certificate is used up to 2.75.
 
 ## Branch / PR
 
