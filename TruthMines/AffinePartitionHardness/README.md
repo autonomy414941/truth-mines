@@ -775,3 +775,30 @@ ambient (d+4)-space with d-flats. As an independent finite sanity
 check, 2500 fixed-seed complete six-piece greedy packings were
 tested in each of five and six bits (d=2 and d=3, respectively,
 ambient dimension d+3), and all left two completable pieces.
+
+On the noncompletable side, the explicit exceptional spectrum in
+[Xie, Xu and Xu, Section 4.3, Construction 4.2 and Claim 4.3](https://arxiv.org/pdf/2103.16811#page=16)
+also identifies the geometry up to affine equivalence. Its spectrum
+is supported on six coordinates, so the hole is the product of a
+(d-2)-dimensional binary space with the eight-point cap consisting of
+zero, the six unit vectors and their sum. The weight-five version
+of the cap in their construction becomes this one under the
+invertible map sending each e_i to e_i plus the all-ones vector.
+Every largest affine piece in that product projects onto a line of
+the cap and must contain the whole fiber over each of the two
+points. Thus the optimal four-piece partitions correspond exactly
+to perfect matchings of the cap, giving 7*5*3=105 choices.
+
+For a completable hole A union B, let c be the dimension of the
+intersection of the directions of the disjoint d-flats A and B.
+Any additional d-flat crossing both has two parallel (d-1)-dimensional
+intersection flats, so c >= d-1 is necessary. For c <= d-2 the
+partition is unique. For c=d-1, quotient by the common direction:
+the two original lines give four affinely independent points, and
+every crossing d-flat is the lift of a line between two of them.
+There are exactly three matchings. For c=d, A and B are parallel
+and their union is a (d+1)-flat, with 2^(d+1)-1 choices of a
+hyperplane direction giving the two pieces. This classifies the
+geometry and counts of all optimal two-slot fillings. The
+exceptional-support classification is prior Fourier work; its
+application to completions is the claim here.
