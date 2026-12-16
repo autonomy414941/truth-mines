@@ -1,6 +1,6 @@
 # Exceptional alphabets for non-overlapping codes
 
-Status: open
+Status: solved
 
 ## Target
 
