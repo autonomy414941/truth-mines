@@ -155,4 +155,5 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Threshold uniform on compact order intervals in (1,2). At the moving order a=1+delta, dithering and the Johnson-Vignat covariance bound give marginal biases and pair covariances O_n(delta+h^(-1/2)), since the optimal continuous entropy differs from Gaussian entropy by O_n(delta^2). Moving endpoints and general finite h remain open.
+
+Finite-h paper subcase: nonnegative Walsh coefficients supported on sets whose every intersection of at most h sets has even size. Inclusion-exclusion makes each incidence-pattern multiplicity even; tilted conditional moments appear to even powers, so Jensen applies for every a>1. Example: affine support sets evaluated on F_2^d, d>h. General finite h stays open.
