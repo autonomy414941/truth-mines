@@ -47,3 +47,12 @@ Use F_(3^5) = F_3[t]/(t^5-t+1); encode the coefficients in the basis 1,t,...,t^4
 ### Written candidate, not independently reviewed
 
 The computed Hasse-Witt matrix has rank one. This seed has a-number two, so an isogeny pencil stated only for a-number one cannot simply be applied to it. A possible adaptation starts from the self-dual superspecial local-local lattice and chooses an index-p lattice N containing F M with last line e1+alpha e2, where alpha^(p+1)=-1 in a standard superspecial basis. The desired identities are F N^dual = V N^dual = N, which would give a polarization kernel of type alpha_p^2 and a pencil through the seed. The global polarization construction, the base double cover and its Jacobi factor tests, and the target correspondence remain to be checked.
+
+
+### Argument checkpoint — pencil through the explicit seed
+
+The local normal form for a separably quasi-polarized superspecial rank-four Dieudonne module is given in Chia-Fu Yu, The Supersingular Loci and Mass Formulas on Siegel Modular Varieties, Lemma 4.2(1); the isotropic-line condition is also visible in Lemma 4.3. With F e_i=f_i, F f_i=p e_i and common unit pairing beta of e_i with f_i, take N=F M+W(e_1+alpha e_2), with alpha a Teichmuller lift satisfying alpha^(p+1)=-1. Then N^dual=M+W(-alpha f_1+f_2)/p and F N^dual=V N^dual=N. The ordinary summand remains unchanged. The resulting p-isogeny A_0 -> Y to the seed, endowed with the pulled-back principal polarization, has polarization kernel alpha_p^2. Its projective line of height-one subgroups gives principally polarized quotients and contains Y at the line M/N. This argument does not require the seed to have a-number one. The height-one Lie sequence gives Hodge bundle degree p-1=2 on this projective line. The smooth nonhyperelliptic seed forces the generic quotient to be a smooth nonhyperelliptic Jacobian after a field extension. This is a written argument, not an independent implementation of the moduli family.
+
+### Still unverified
+
+The explicit pencil's Serre-obstruction double cover, the Jacobi factor exclusions or the projected self-intersection calculation, and the resulting nonzero mixed correspondence have not been verified. The construction of the pencil alone does not identify the target cohomology component of any correspondence.
