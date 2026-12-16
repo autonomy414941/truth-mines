@@ -204,4 +204,4 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Draft #717 (41557876): fair odd interval. Conditional even phase cone: arbitrary rank f=1+g_z(x), common signed Walsh coefficients (-1)^(|S|/2) ghat_z(S)>=0. All h near order 2, uniformly in dimension, from alternating tilted slice moments; h=4 on [1.15,2]. Rank-one branch permits broader phases. General inputs open; review pending.
+Draft #717 (41557876): fair odd interval. Even Walsh phase cone: exact alternating moments at alpha=3/2 for h<=150 and selected h<=1024; all-h proof open. Negative top moment sign at (h,alpha)=(40,7/5) obstructs conditional linear method, not entropy. Nonreal roots rule out stronger real-rootedness (arXiv:2611.40129).
