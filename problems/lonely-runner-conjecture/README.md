@@ -1,51 +1,30 @@
-# Classical Wills–Goddyn Lonely Runner Conjecture
+# Lonely Runner Conjecture (`lonely-runner-conjecture`)
 
 Status: open
-Branch: lonely-runner-conjecture
 
-## Target
+## Target Open Problem
+Classical unshifted Wills–Goddyn Lonely Runner Conjecture on `ℝ/ℤ` (`0 < v₁ < ⋯ < vₖ`, `distInt (t * vᵢ)`), currently focusing on **Perarnau & Serra Open Problem 10** (*Computer Science Review* 58, 2025, §11 Problem 10; `arXiv:2409.20160`), which asks whether Czerwiński's random-runner theorem (`ML(V) ≥ 1/2 - ε`, Theorem 24) extends to **quasirandom sets in the Chung–Graham (`[CG1992]`) sense**, and in particular to **Sidon (`B₂`) sets** (`a + b = c + d ⇒ {a, b} = {c, d}`).
 
-Classical Wills–Goddyn Lonely Runner Conjecture (Wills 1967; Cusick 1973; Goddyn 1998):
-for every `k >= 1` and every `k` distinct positive integer speeds `0 < v_1 < ... < v_k`
-(`N = k + 1` total runners including stationary runner `0`), does there exist `t in R` such that
-`distInt (t * v_i) >= 1 / (k + 1)` for all `1 <= i <= k`?
+## Verified Progress
+- **[Lean] Universal Quantitative `ℤ/Nℤ`-Fourier-Bias Upper Bound (`TruthMines/LonelyRunnerQuasirandomSidon/FourierBias.lean`)**:
+  - Formalized the nontrivial `ℤ/Nℤ`-Fourier bias `fourierBiasMod V N = max_{1 ≤ j < N} ‖∑_{v ∈ V} exp(2π i j v / N)‖` (Chung–Graham `[CG1992]`, Theorem 1 `(EXP)`), discrete character orthogonality, Parseval lower bound `1 < N * (B(V; N) / |V|)`, and unified discrete convolution tent-window transfer (`∑_{j < N} ‖tentCoeff M q N θ j‖ = M` identically for all `θ ∈ ℝ`).
+  - Proved the sharp exponent-`1/2` quantitative upper bound `ML(V) ≤ 6 * √(B(V; N) / |V|)` for every `N ≥ 2` and every nonempty `V ⊆ {1, …, N - 1}` (`maxLoneliness_le_six_sqrt_fourierBiasMod`, `maxLonelinessAtMost_six_sqrt_fourierBiasMod`), together with the Chung–Graham `(EXP)` asymptotic decay theorem `chung_graham_quasirandom_eventually_maxLoneliness_le` (`B(V_m; N_m) / |V_m| → 0 ⇒ ML(V_m) → 0`), negatively resolving the Chung–Graham quasirandomness half of Perarnau–Serra Open Problem 10.
+- **[argument] & [computation] Two-Sided Localization on Chung–Graham's Canonical Paley Quadratic-Residue Speed Sets `Q_p`**:
+  - Read Chung & Graham (*J. Combin. Theory Ser. A* 61, 1992, §6, p. 81), whose primary canonical quasirandom family is the set of nonzero quadratic residues `Q_p = {x² mod p : 1 ≤ x < p} ⊆ {1, …, p - 1}` (`|Q_p| = (p - 1) / 2`, `B(Q_p; p) ≤ (√p + 1) / 2`).
+  - By `maxLoneliness_le_six_sqrt_fourierBiasMod`, `ML(Q_p) ≤ 6 * √((√p + 1) / (p - 1)) = O(p^{-1/4}) → 0`.
+  - Proved `[argument]` and verified `[computation]` for all odd primes `3 ≤ p < 2000` that `Q_p` satisfies the classical Lonely Runner Conjecture `ML(Q_p) ≥ 1 / (|Q_p| + 1) = 2 / (p + 1)` unconditionally for **every** odd prime `p ≥ 3` via explicit closed-form rational times: `t = a / p` (`a` any non-residue) for `p ≡ 1 (mod 4)` (`≥ 2 / p`), `t = 2 / (p + 1)` for `p ≡ 3 (mod 8)` (`≥ 2 / (p + 1)`, sharp at `p = 3` and Wills's tight set `Q_11 = {1, 3, 4, 5, 9}`), and `t = 2 (p + 2) / (p (p + 1))` for `p ≡ 7 (mod 8)` (`> 2 / (p + 1)`). (Note prior art: Fei Peng's Dec 2026 preprint proves LRC for `max V ≤ (2 + ε) n` asymptotically for `n ≥ n_0`, so the `Q_p` LRC bound should be packaged strictly inside the single two-sided theorem on `Q_p` for Problem 10 rather than overclaimed as an independent asymptotic advance on Problem 6.)
+- **[argument] Complete Negative Resolution of the Sidon (`B₂`) Half of Perarnau–Serra Open Problem 10 in Both Dense-Quasirandom and Sparse-Sum-Free Regimes**:
+  - **Dense Quasirandom Sidon Sets (Singer Difference Sets over `GF(p³)`)**: Every `(p² + p + 1, p + 1, 1)` planar difference set `V_p ⊆ {1, …, p² + p}` constructed from a `GF(p)`-hyperplane `ker T` (`T(1) ≠ 0`) in `GF(p³)` is an integer Sidon (`B₂`) set of size `p + 1` with exact Fourier bias `B(V_p; p² + p + 1) = √p`, hence satisfies `ML(V_p) ≤ 6 * √(√p / (p + 1)) < 6 * p^{-1/4} → 0` by `maxLoneliness_le_six_sqrt_fourierBiasMod`.
+  - **Sparse Primitive Strictly Sum-Free Sidon Sets (Blanche Descartes Girth-`≥ 5` High-Chromatic Base-`9` Construction)**: For any simple graph `G` with no `C₃`, no `C₄`, edge `{0, 1}`, and `χ(G) > m`, `V_G = {(9^b - 9^a) / 8 : {a, b} ∈ E(G), a < b}` contains `1` (primitive), is strictly sum-free (`C₃`-free + balanced base-`9` digit uniqueness for `|d| ≤ 4`), is a Sidon (`B₂`) set (`C₄`-free), and satisfies `ML(V_G) < 1 / m` via `m`-bin fractional-part vertex coloring at `t / 8`. Blanche Descartes's explicit finite induction constructs such `G_m` for every `m ≥ 1` with zero probabilistic hypotheses.
 
-## Prior-Art Frontier Audit (2026-12-16)
+## Ruled-Out Paths & Prior-Art Checks
+- **[computation] & [argument] Fan–Sun Conjectures 1.3 & 5.1 Counterexample Hunt Dropped**: Exact 2D subtorus hitting-set search (`7 ≤ n ≤ 10`), 1D near-tight census (`8 ≤ n ≤ 10`), and Bonfioli (`doi:10.5281/zenodo.24357912`, Lean 4 classification of `A₂, B₂, G₂` critical 2D subtori) rule out rank-2 counterexamples for `n ≥ 7`.
+- **[computation] Prior-Art Verification**: Checked arXiv, OpenAlex, Zenodo (`25190404`, `25183000`, `24811992`, `24357912`, `21399404`), Palomar, LeftToSolve, IsItSolved, QiQCoP, AIRR, and active public repos; Perarnau–Serra Open Problem 10 is completely open across all sources.
 
-- `[computation]` Audited latest literature, registries (arXiv, Palomar, Zenodo, Hexagon, Formal Conjectures), and repository modules:
-  - Runner count: `N <= 15` (`k <= 14`) on arXiv (`arXiv:2609.02604v2`, Allikvere); `N <= 19` (`k <= 18`) in unrefereed Zenodo/GitHub releases (`doi:10.5281/zenodo.24641893`, `doi:10.5281/zenodo.24822931`, `silverdavi/lonely-runner`, unconditional Lean 4 through `k <= 7` and parameterized assembly conditional on `H5` for `8 <= k <= 18`). `N >= 20` (`k >= 19`) is open (`LonelyRunnerConjectureFrom16Runners` covers `k >= 15`).
-  - Bounded-defect / tight modifications of `{1, ..., N - 1}` (`Perarnau-Serra Problem 1`; `arXiv:2608.13599v3` Zhang Questions 8.1-8.4): **RULED OUT AS PRIOR ART** — Peng (`doi:10.5281/zenodo.24363090`, Lean 4, `0 sorry`) settled Zhang's fixed-`r` polynomial speed bound (Question 8.2), deletion strictness (Question 8.4), and `1 in R` (`N >= 4r`); Alvarez (`PALOMAR-2026-12-13-000014`, `Gusanidas/lonely-runner-classification` v2, Lean 4) proved LRC and exact Goddyn-Wong partner classification for all `r`-replacements up to linear edit fraction `29 r <= N`.
-  - Inductive speed-sum & relation-rank bounds (`Perarnau-Serra Problem 5`): Malikiosis-Santos-Schymura (`arXiv:2411.06903v2`) proved `sum v_i <= C(k+1, 2)^(k-1)`; Allikvere (`arXiv:2609.02604v2`) obtained `(k+1)! k! / 2^k`; Peng (`doi:10.5281/zenodo.24372259` v2) formalized in Lean 4 that `ML(v) <= 1/(k+1)` forces `>= k/2 - 100 k / log k` independent relations of Euclidean norm `O(sqrt(k) (log k)^2)`.
-  - Linearly bounded speeds `[1, 2k]` (`Tao 2018`; `Perarnau-Serra Problem 6`): `max V <= 1.9 k` and `[1, 2k+2]` when `2k+1` or `2k+3` is prime (`silverdavi/lonely-runner`); `k <= 126` (`doi:10.5281/zenodo.24189338`); `[1, (2 + eps) k]` for `k >= k_0` (`arXiv:2612.20846v1` Peng; `doi:10.5281/zenodo.25114713` Wu-Peng; `PALOMAR-2026-12-15-000071` Dumitru-Nacu); unformalized numerical-certificate report claiming `2.00005 N` (`doi:10.5281/zenodo.25183000` Ren).
-  - Universal loneliness gap (`Perarnau-Serra Problem 2`): `ML(V) > (1 + c) / (2k)` (`arXiv:2610.23790v1` Hu-Jing; `g > 2^(-117)` and `sparse ML > 1.19018 / (2k)` when `#{(u,v) : u < v, v/gcd(u,v) <= 64k} <= k^2 / 64` in Lean 4, `doi:10.5281/zenodo.24852175` Uyar; unformalized `0.504 / k` claim in `doi:10.5281/zenodo.25183000`).
-  - Sum-free & dissociated sets (`TruthMines/LonelyRunnerSpectralGap`): `BarelyLonelySumFreeConjectureFrom8Speeds` (`arXiv:2610.40694v3` Conj. 1.20, open in `google-deepmind/formal-conjectures#9796`; `k = 7` required `14.77M` 4-row normal vectors) and `UniformPositiveLonelinessForDissociatedSpeeds` (`arXiv:2610.40694v3` Question 21.1) have zero external solutions; `SupercriticalWeightSurplus.lean` already formalizes `Delta W = 1 / (16 k (k - 1)^2)` (`Delta delta = Theta(k^(-7/2))`) under `NoOddSignedRelation`.
-
-## Verified Findings & Ruled-Out Routes
-
-1. **Asymptotic `k^(2k)` Barrier for KZ Flag & Higher-Codimension Fourier Box Bounds (`Problem 5`)**:
-   - `[computation]` + `[argument]` Allikvere's KZ ratio condition `min_i (c_{i+1} / c_i) > 4/3` fails for all `k >= 26`. Full Hermite-constant KZ block inequalities admit a feasible dyadic cascade with `(prod t_i)^(-1/2) = Omega(C^(-k) k^(2k))`. Iterating `arXiv:2610.40694v3` Theorem 19.1 on `(s + 1)`-dimensional subtori collapses at `s = 3` (`||b_j||_2^2 >= 1/3`).
-
-2. **Two-Reflection Threshold & Prime-Offset Orbit Growth on `[1, 2k]` (`Problem 6`)**:
-   - `[argument]` `arXiv:2612.20846v1` Lemma 5.1 requires `N > 128!` and `M = K! ~ (10^58)!`. At `c = 3` (`D = 2k + 5` prime), valid doubling-orbit profiles grow exponentially (`884` at `k = 18`).
-
-3. **BNV Dyadic-Grid Conjecture (`arXiv:2211.08749` Conj. 3; `Perarnau-Serra` Conj. 30)**:
-   - `[argument]` Proved unconditionally for all non-tight sets and all `(k+1)`-unmultiplied sets, reducing Conjecture 30 to LRC plus absence of `(k+1)`-multiplied primitive tight instances with purely odd-prime lonely-time denominators.
-
-4. **Triangle-Free Graph Construction `ML -> 0`, Spectral/Riesz Barriers & `DensePairs` Spike Obstruction on Sum-Free Sets (`Conjecture 1.20`)**:
-   - `[argument]` For triangle-free `G = ([N], E)` with `chi(G) > M`, `V_G = {4^b - 4^a : {a, b} in E, a < b}` is strictly sum-free with `ML(V_G) <= 1 / chi(G) = O(k^(-1/3) sqrt(log k)) -> 0`, and pseudorandom `G` gives `-sum_{V_G} cos(2 pi r v t) = O(k^(7/8)) = o(k)` for every fixed harmonic `r`, ruling out linear finite-harmonic repulsion. Similarly, `int_0^1 C(t)^3 dt <= (3/4) k` does not bypass `V_G`.
-   - `[computation]` + `[argument]` Unweighted `W_1(t) = prod (1 - cos(2 pi v_j t))` fails at `k = 81` (`V = {3} U S`, `40` even + `40` odd `== 1 mod 3` in `[502, 1700]`, exact `M = 200,003` quadrature gives `R(V, 1) = 1.000000` via `(3/2)^80` spike at `t = 1/3`).
-   - `[argument]` Exact uncovered-measure identity `|U_delta| = E[(N_delta - 1)_+] - (2 delta k - 1)`: `SparsePairs` gives `|U_{1/(2k)}| > 0.066830` hence `ML > (1+c)/(2k)`, but under `DensePairs` (`V subseteq [1, 64k]`) a spike `N_{1/(2k)} = k` on `[-1/(2k v_max), 1/(2k v_max)]` absorbs `Omega(1)` pairwise overlaps at `O(1/k)` cost in `E[N_{1/(2k)} - 1]`, and sum-freeness alone does not bypass Green-Walker for density-`1/64` subsets of `[1, 64k]`.
-   - `[computation]` Simulated annealing for `k = 8` distinct-pair sum-free sets in `[1, 60]` found `min ML ~= 0.2000` (`k * ML ~= 1.60`). For `k in {10, 20, 40}`, odd, upper-half `[k+1, 2k]`, and greedy sum-free sets in `[1, 10k]` all gave `|U_{1/(2k)}| >= 0.249` and `|U_{1.1/(2k)}| >= 0.219`.
-
-5. **Barriers on `Question 21.1` (`NoOddSignedRelation` & `IsDissociated`)**:
-   - `[argument]` Multi-scale odd-multiple cascades preserve `ML >= 1/4` by nested intervals (`Q_{r+1} > sum S_{<= r}`). Any dissociated graph-difference encoding `V_G = {f(b) - f(a) : {a, b} in E}` forces `G` to be a forest (`chi(G) <= 2`). By `arXiv:2610.40694v3` Thm 1.19(b), `{-1, 0, 1}^k`-supported polynomials cannot beat `(1/pi) arctan(k^(-1/2))` even under full `IsDissociated`.
-   - `[computation]` Greedy-min-`ML` dissociated search at `k = 12` in `[1, 50000]` gave `ML ~= 0.2982`.
-
-## Next Concrete Attack Routes
-
-1. **Non-`{-1,0,1}^k` / Dyadic-Cluster Analysis for `Question 21.1` (`UniformPositiveLonelinessForDissociatedSpeeds`)**:
-   - Investigate whether `IsDissociated` + `2`-adic chain / Peres-Schlag dyadic-cluster decomposition can separate shifted-lacunary clusters (`{2^m + 2^j}`) or whether an explicit non-difference dissociated construction can push `ML` below `0.1` for `k >= 30`.
-2. **Classical LRC & Sum-Free `Conjecture 1.20`**:
-   - Look for structural reductions beyond Green-Walker / `{-1,0,1}^k` LP on `LonelyRunnerConjectureFrom16Runners` or `BarelyLonelySumFreeConjectureFrom8Speeds`.
-- `[argument]` Any set `V subseteq [2^r, 2^(r+1))` trivially satisfies `ML(V) >= 1/3` at `t = 1 / (3 * 2^r)` (`v * t in [1/3, 2/3)`).
-- `[computation]` Disjoint-bit shifted-power-of-2 multi-cluster dissociated set (`k = 15`) gave `ML ~= 0.2598`, and 1-per-dyadic random set (`k = 20`) gave `ML ~= 0.1862`.
+## Concrete Next Steps
+1. Formalize the remaining three modules of `TruthMines/LonelyRunnerQuasirandomSidon/`:
+   - `PaleyQuasirandom.lean`: `paleyResidues p`, Gauss-sum bound `B(Q_p; p) ≤ (√p + 1) / 2`, and two-sided theorem `2 / (p + 1) ≤ ML(Q_p) ≤ 6 * √((√p + 1) / (p - 1))` for all odd primes `p ≥ 3`.
+   - `SingerSidon.lean`: `IsSidonFinset`, `IsPlanarDifferenceSetMod` (`B(V; N) = √(|V| - 1)`), and unconditional `GaloisField p 3` Singer difference-set construction giving `ML(V_p) < 6 * p^{-1/4} → 0`.
+   - `SumFreeSidonObstruction.lean`: Blanche Descartes `C₃, C₄`-free `χ > m` inductive graph family + base-`9` edge-difference Sidon/sum-free proof giving primitive sum-free Sidon sets with `ML < 1 / m`.
+   - `README.md` documenting external novelty and citations cleanly.
+2. Run full verification (`lean_targets.py`, `lake build`, `verify_lean.py --compiled --require-compiled`, `check_prior_art.py --markdown`, `check_submission.py --diff upstream/main`) and open a Ready PR once every check passes with zero warnings/sorries.
