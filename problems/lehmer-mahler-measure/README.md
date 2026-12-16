@@ -13,6 +13,8 @@ For degree d and Weil height h, the needed lower bound is d h(α)≥c. Dobrowols
 * **Argument.** For any fixed finite exponent pool, take the cyclotomic polynomial Φ_N with N divisible by the square of every exponent. Its n-th power transform is Φ_{N/n}^n. These transforms at different levels are coprime, have zero log measure, and obey all ordinary Frobenius congruences. This defeats the proposed finite-pool auxiliary with a nonzero witness based solely on cross-level coprimality. It does not simulate squarefreeness of the transforms.
 * **Argument.** Replacing the order loss by a discriminant deficit alone runs into [Matveev's existing refinement](https://mathoverflow.net/questions/314703/is-this-a-possible-strengthening-of-the-lehmer-conjecture). Need an independent control of that deficit or a new estimate.
 
+* **Argument (see log).** Even arbitrary mixtures of the basic cyclotomic resultant gains and positive Fourier energy tests have the same sharp asymptotic constant 9/4 in the usual Dobrowolski scale. This obstruction covers signs from Möbius inversion and positivity imposed only on the joint quadratic form. The log spells out the family, prime-power truncation, Gram projection and optimization. It does not bound other methods or exclude stronger arithmetic gains.
+
 ## Current direction
 Use the [Alpöge–Anonymous–Claude proofs](https://math.mit.edu/~drew/alpoge-anon-claude/) as a source of methods, especially auxiliary-polynomial elimination, uniform prime selection and local Hilbert-space estimates. Compare the [annotated rational abc argument](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/main/RATIONAL_ABC.md). The decision to target the unrestricted problem supersedes any previous suggestion to pursue special families.
 
@@ -21,7 +23,7 @@ Use the [Alpöge–Anonymous–Claude proofs](https://math.mit.edu/~drew/alpoge-
 * The [October congruence work](https://arxiv.org/abs/2610.33631) and [recent residue-period investigations](https://github.com/sashakolpakov/lehmer) do not cover general reciprocal units. Checked the public board and open and merged submissions. In particular #498, #502, #506 concern sparsity and #527, #535, #539 concern relative fields.
 
 ## Next
-Test a joint system sensitive to the simplicity of the images, using the monotonicity of the discriminant along full-degree power chains and the archimedean energies of their Fourier coefficients.
+Seek extra constraints on the Fourier traces, or a stronger local divisibility estimate. The full quadratic optimization already has a sharp obstruction.
 
 ## Branch / PR
 None.
