@@ -1,4 +1,3 @@
-Status: open
 
 
 
@@ -19,3 +18,6 @@ The balanced and one-vertex-unbalanced bipartite-prism proof and its independent
 
 
 The degree-space dimension-two enumeration for fifteen residual edges is now complete: 607,343 relevant weighted orbits among its 667 uncolored shapes. A first universal contraction works on 382,929; 224,414 need a direct law or a stronger reduction. The dimension-three/four shards are still partial. A bounded second direct-law batch is now running from the 4,800 already checked states of the orbit search.
+
+
+The fifteen-edge direct-law batch has passed exact checks on more than 13,400 nonmergeable weighted orbits without an observed failure. A separate benchmark canonicalizes only the unweighted support and transports the laws back exactly; the first 600 yielded no deck-cache reuse, so relabeling is not a useful speedup for this part of the catalogue. The outstanding higher-dimensional generation is now also processed in descending shape order with atomic checkpoints.
