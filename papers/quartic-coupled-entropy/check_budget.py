@@ -3,9 +3,14 @@ from fractions import Fraction as F
 from functools import lru_cache
 
 
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
 def ln_bounds(x):
     """Enclose ln(x) for 1 <= x <= 2 by the positive atanh series."""
-    assert 1 <= x <= 2
+    require(1 <= x <= 2, 'atanh argument outside its certified range')
     u = (x - 1) / (x + 1)
     terms = 17
     lo = 2 * sum(u ** (2 * j + 1) / (2 * j + 1) for j in range(terms))
@@ -14,7 +19,7 @@ def ln_bounds(x):
 
 @lru_cache(None)
 def log_bounds(x):
-    assert x > 0
+    require(x > 0, 'log argument must be positive')
     if x < 1:
         lo, hi = log_bounds(1/x)
         return -hi, -lo
@@ -36,7 +41,7 @@ def down(x):
 
 
 def entropy(*p):
-    assert sum(p) == 1
+    require(sum(p) == 1 and all(x >= 0 for x in p), 'invalid entropy law')
     return sum(x * up(1/x) for x in p if x)
 
 
@@ -89,7 +94,7 @@ t = F(1,4)
 z = (t-p/2)/(1-p)
 f_t_upper = p+(1-p)*h(z)
 f_t_lower = p+(1-p)*(z*down(1/z)+(1-z)*down(1/(1-z)))
-assert t*up((1-z)/z) <= f_t_lower
+require(t*up((1-z)/z) <= f_t_lower, 'high-row tangent check failed')
 pts["charged high coordinates"] = (1+lam)*f_t_upper/t
 
 # Joint singleton cross-entropy certificate. Alpha and beta are nonnegative
@@ -102,7 +107,7 @@ w = (F(1,32), F(1,16), F(1,32))
 gamma_lo = one*(down(1+w[1]/q[1])-up(1+w[0]/q[0]))
 gamma_hi = one*(up(1+w[1]/q[1])-down(1+w[0]/q[0]))
 gamma = (gamma_lo+gamma_hi)/2
-assert gamma >= 0
+require(gamma >= 0, 'negative moment multiplier')
 c0 = [one*up(1+x/y) for x,y in zip(w,q)]
 d0 = [v+lam*up(1+x/y) for v,x,y in zip(c0,w,r)]
 alpha = max(x-j*gamma for j,x in enumerate(d0))
@@ -110,6 +115,17 @@ beta = max(x-j*gamma for j,x in enumerate(c0))
 fix = sum(x*(one*up(1+y/x)+lam*up(1+z/x)) for x,y,z in zip(w,q,r))
 pts["coupled singleton t2"] = (fix+F(3,8)*alpha+F(1,2)*beta+F(3,8)*gamma)/p
 for label, value in pts.items():
-    assert value < target, (label, float(value))
+    require(value < target, f'{label} exceeds target: {float(value)}')
     print(f"{label}: {float(value):.9f}")
 print("All rational interval upper endpoints are below 471/125.")
+
+c2_u, c2_v = F(379,400), F(337,400)
+terms = (1,2,1)
+old_a_lo = ((1-p)*down(1/c2_u) + 2*(F(1,4)-p/2)*down(1/c2_v)
+            + p*sum(w*down(1/(1-c2_u*c2_v**j))
+                    for j,w in enumerate(terms))/4)
+old_b_lo = F(1,2)*(F(1,4)*down(F(4))+F(3,4)*down(F(4,3)))
+old_lo = (one*old_a_lo+lam*old_b_lo)/p
+old_hi = (one*c2+lam*h(F(1,4))/2)/p
+require(old_lo > pts['coupled singleton t2'], 'coupling does not strictly improve old row')
+print(f'Uncoupled t2 interval: [{float(old_lo):.9f}, {float(old_hi):.9f}].')

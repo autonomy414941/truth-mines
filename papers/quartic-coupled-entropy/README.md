@@ -33,19 +33,24 @@ constant on the support. Thus Fourier bits corresponding to independent
 columns of the support equations are conditionally fair and independent.
 
 Let J be only those coordinates of J0 having a nonzero mixed difference
-with some coordinate in L. Put R=M union (J0 minus J). The derivatives
-of P in L are independent of all coordinates in R minus M. Consequently
-tangent ranks in the low components when fixing J are the same as when
-fixing J0, and all independent medium probes in the original component
-proof can still be chosen in M. Ordinary retained high coordinates
-appear in no such probe. The bounds for a low component U from the
-cited proof still apply with R in place of M in the conditioning:
-additional Fourier conditioning cannot raise the entropy, and for the
-physical slices the low derivative support equations have unchanged
-rank and activation probabilities. In detail, the full spectral
-bounds use only unconditional component marginals or probes in M;
-the slice bounds use those marginals or the rank and activation of
-the derivative support after fixing J, unchanged by the omission.
+with some coordinate in L. Put R=M union (J0 minus J). Every coordinate
+in R minus M is a zero column in every low derivative's affine support
+equations: translates of an affine flat by a coordinate are identical
+exactly when that column is zero, and otherwise are disjoint. Thus
+omitting those input restrictions changes none of the derivative support
+ranks, activating events, or medium probe choices. For a low pair i,k
+with nonzero mixed difference, the union of the support of D_i P and
+its k-translate is the same as the union of the support of D_k P and
+its i-translate. Projecting the union onto J gives the same activation
+event for both. The two endpoint support ranks in an active slice agree
+because both endpoint influences are p and the two activation
+probabilities coincide. If the common rank is t, each endpoint has
+active-slice influence 2^(-t); the k column of the i support is nonzero
+and remains so in the slice, giving conditional Fourier inclusion
+probability 1/2 for k given i. Thus their simultaneous inclusion
+probability is 2^(-t-1), the value needed in the original pair estimates.
+Additional Fourier conditioning on R minus M only decreases entropy;
+the ordinary retained high directions are not used as medium probes.
 
 Let Z be the full squared Fourier law and (W_L,W_R,Y_J) the mixed
 Walsh/physical law with J in the original basis. Partial Parseval gives
@@ -72,7 +77,7 @@ above gives Pr(Z_j=1|Z_i=1)=1/2. At t=I_j,
 The contribution to H(Z_J|Z_L,Z_R) is at most the sum of these bounds.
 There is no assumption that the chosen low neighbors are distinct:
 this is the chain-rule upper bound for different high bits, each
-conditioned on the whole low vector. On the valid domain t>=1/4,
+conditioned on the whole low vector. On the valid domain 1/4<=t<=1-p/2=15/16,
 concavity of b and (1/4)b'(1/4)<=b(1/4) give
 b(t)/t <= 4 b(1/4). The certificate checks the slope inequality. The
 charged high term is thus below 3.767042 times its influence.
@@ -118,6 +123,10 @@ For any gamma>=0 the affine upper bound is
 
 The checker supplies a rational gamma close to c_1-c_0 and
 bounds the expression divided by p strictly below 3.766614.
+For comparison, leaving these two estimates independent at the same
+lambda yields approximately 3.77041 for this singleton instead of
+3.76662. The checker certifies both values to emphasize that the
+same-table constraint, not a change in rounding, drives the saving.
 No realization or optimality of the reference probabilities is claimed.
 
 ## Other component costs and verification
