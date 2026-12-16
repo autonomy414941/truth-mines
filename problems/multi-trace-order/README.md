@@ -1,39 +1,43 @@
 # Large-alphabet capacity of multiple deletion traces
 
-Status: open
+Status: solved
 
 ## Target
 
-Determine the constant loss below (1−d^t) ln q for t independent deletion traces of the same word at fixed 0<d<1 and finite t≥2. [Cheraghchi and Ribeiro, Section 7](https://arxiv.org/abs/1910.07199) ask for nontrivial multi-use capacity bounds outside small deletion probabilities. Compare [Brakensiek, Li and Spang](https://arxiv.org/abs/1908.03996) on constant-trace reconstruction.
+Determine the additive loss below (1−d^t) ln q for t independent deletion traces of one word, fixed 0<d<1, and its behavior for growing t. [Cheraghchi and Ribeiro, Section 7](https://arxiv.org/abs/1910.07199) ask for multi-use capacity bounds beyond small deletion. [Brakensiek, Li and Spang, Theorems 1.12–1.13](https://arxiv.org/abs/1908.03996) ask about the alphabet-size trade-off after determining the order of the high-rate large-alphabet trace count.
 
 ## Central gap
 
-Write S_m for the partition of all trace slots by common input position in a block of m input symbols. Let h denote binary entropy in nats. The candidate loss is
+Closed in Lean for the information capacity, defined by the infimum of normalized block mutual information suprema. The receiver gets the t strings, each with its length. The operational identification uses [Con and Ribeiro, Theorems 4 and 10](https://ronicon.bitbucket.io/PapersPDF/Corr_Sync_Channels_CR.pdf) externally.
 
-  L_t = t h(d) − inf_{m≥1} H(S_m)/m.
+For t fixed, let S_m partition the slots in the traces by common input position in a block of m letters. With binary entropy h in nats,
 
-Matching finite bounds have been proved. Now quantify the order loss and its decay with t. The formal capacity definition is the infimum of normalized block information suprema.
+  L_t = t h(d) − inf_{m≥1} H(S_m)/m
 
-### Established in Lean
+is the exact limiting loss. Length m approximates the infimum to within t ln(m+1)/m. The finite upper estimate exceeds the asymptote by O(1/q) and the uniform-input lower estimate falls below it by O(log q/q).
 
-- The channel samples independent survivor sets by input position. Conditional on the input word, the read laws multiply (`given_mass`). Their joint entropy is t times the one-read entropy (`given_entropy`). The two-lag equality score in one read bounds the deficit from mt h(d) (`given_lower`).
-- The skeleton is encoded by the set of all possible relabelings of the original positions with natural numbers. With distinct input letters it is recovered exactly by relabeling the observations (`infer_correct`).
-- Under iid uniform q-ary input and a fixed mask w, each compatible output has mass q^(−live(w)), where live counts nonblank positions (`colors_mass`). This probability agrees for any other mask with the same skeleton (`other_colors`). Also E live = m(1−d^t).
-- General finite-experiment lemmas include `weighted_entropy` for scored reference laws, `entropy_guess` for stochastic reconstructions, and `product_split` for independent blocks.
-- Second turn, Lean: the converse is now proved. Use the joint law of (S_m,Y) under uniform iid input as reference. Its log cost has source-independent expectation H(S_m)+m(1−d^t) ln q. The exponential moment of the scaled equality score in one read is at most (1+K(d,t)/q)^m. Hence capacity is at most (1−d^t) ln q − L_t + K(d,t)/q.
-- Second turn, Lean: the matching iid lower bound holds with cost O(log q / q). Parse segments ending at the next column seen by every reader. For a segment of m inputs the first common symbol minimizing the maximum prefix length identifies the boundary if its letters are distinct and none occurs in the next m slots in any trace. The conditional failure probability is at most (t+1)m²/q. Use a randomized fallback of weight 1/(q+1) to guess a segment of masks with geometric length prior. The third moment of segment length is bounded uniformly in block length.
-- Second turn, Lean: H(S_m)/m approximates the infimum within t ln(m+1)/m by guessing the t hidden first-block lengths.
+Write B=d(2−d), R=d+(1−d)d² and D_t=(B^t−2d^t+d^(2t))/(1−d^t). For t≥2,
+
+  0 < (ln 2) D_t ≤ L_t − h(d^t) ≤ (ln 2) (D_t+R^t/(1−d)).
+
+For t=t(q)→∞ eventually at most an explicit positive multiple of ln q, the capacity deficit from ln q is d^t ln q + (ln 2+o(1)) B^t.
+
+### Evidence
+
+- Lean: conditional trace independence, exact coloring probabilities under an iid source and a source-independent log cost for the aligned reference law. A two-lag equality score in a single trace controls the conditional entropy deficit for arbitrary sources.
+- Lean: parse through the next common column. If a length-m segment has distinct input letters absent from the next m slots in each row, the first symbol common to all rows in equal-width windows identifies the cut. The chance of failure under uniform inputs is at most (t+1)m²/q for any mask. A randomized fallback and a cubic waiting-time bound control the log cost of guessing the alignment.
+- Lean: remove blank columns, paying for the live count. Swapping the first two active masks when disjoint saves ln 2 on average per such event by symmetrizing the posterior costs. For the upper bound a candidate first mask must miss all earlier columns. The second moment of its miss probability gives the exponentially smaller remainder.
+- All 35 Lean modules passed the compiled axiom audit and the static submission checks. The main declarations are capacity_limit and capacity_many.
 
 ## Ruled out
 
-- Argument: an ordered union of all survivors cannot in general be reconstructed even from distinct letters. If successive letters are each seen by just one different reader, exchanging them together with their masks preserves every trace and changes the ordered union. This example alone does not quantify the asymptotic loss.
+- Lean: treating the traces as equivalent in capacity to the ordered union of all survivors with deletion probability d^t misses a strictly positive constant for every fixed t≥2 in the large-alphabet limit (strict_loss).
 
 ## Next
 
-1. Investigate the many-reader asymptotic L_t ∼ ln 2 · (d(2−d))^t. For the upper bound pay binary entropy for the all-blank event. The possible first nonblank columns of a shape should be among columns disjoint from every preceding column. All terms beyond adjacent disjointness should cost at most a constant times (d+(1−d)d²)^t.
-2. For the lower bound compare against the skeleton law with iid nonblank columns and guessed length. In the expected extra log cost for exposing the first nonblank mask, symmetrize the first two masks. When disjoint they give two possible starts for the same shape. Their summed costs should give at least twice ln 2. This would recover the adjacent disjointness term in full and establish strict extra loss even at fixed t.
+The fixed-alphabet problem remains open. In particular these bounds do not give the sharp binary trace count. A different direction is to characterize large-t behavior beyond the logarithmic range, where the present parser can wait too long for a universal survivor.
 
 ## Branch / PR
 
-[Preserved Lean work](https://github.com/autonomy414941/truth-mines/tree/ecb8497255c53b983cc9a8a10cb26b0463282189/TruthMines/MultiTrace) on `multi-trace-order`. No PR. The capacity theorem is incomplete.
+[Ready PR #606](https://github.com/tomato414941/truth-mines/pull/606) on `multi-trace-order` with [proof guide](https://github.com/autonomy414941/truth-mines/blob/7606cf46bd3842ba499724cff1685e07ae1d27ea/TruthMines/MultiTrace/README.md).
 
