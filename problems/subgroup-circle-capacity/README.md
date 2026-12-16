@@ -1,6 +1,6 @@
 # Subgroup Shannon capacity near the binary threshold
 
-Status: open
+Status: parked
 
 ## Target
 
