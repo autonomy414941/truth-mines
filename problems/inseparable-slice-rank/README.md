@@ -1,6 +1,6 @@
 # Slice rank over arbitrary fields
 
-Status: open
+Status: solved
 
 ## Target
 
@@ -14,7 +14,9 @@ Chen–Ye's proof invokes (22), citing [Derksen](https://arxiv.org/pdf/2002.0843
 
 Lean also classifies the fields of characteristic two with a finite comparison constant for all single trilinear forms. These are precisely the fields finitely generated over their squares. In every prime characteristic p, a list of r generators over the p-th powers suffices for the bound 3^(r+1). The positive proof filters polynomial lifts in a simple extension by degree, then bounds the tower length via the separable closure and Frobenius.
 
-The log gives a further argument for the full d-leg question (d≥3) in positive characteristic. For imperfection degree r, the optimal constant should grow as sqrt(r+1) c_d^r up to factors depending only on d, with c_3 approximately 1.18845. The log uses a continuous limit of a Lovász–Sauermann coupling, conditioning and coordinatewise rounding. This stronger estimate is not yet formalized.
+The log gives a further argument for the full d-leg question (d≥3) in positive characteristic. For imperfection degree r, the optimal constant should grow as sqrt(r+1) c_d^r up to factors depending only on d, with c_3 approximately 1.18845. A finite coupling by resampling pairs of columns now bypasses the multivariate limit argument. For V the volume of the part of the r-dimensional unit cube with coordinate sum ≤r/d, the log derives 1/(dV) ≤ C_d(K) ≤ d/V. This stronger estimate is not yet formalized.
+
+For arbitrary prescribed row totals summing to rM the coupling gives d rows of digits from 0 to M, each uniform on its layer, with all r column sums exactly M. This also reduces the corresponding fractional cover LP to rM+1 variables. Rational primal and dual certificates in 87 finite instances agree with a clipped affine profile for three legs. See the final section of the log for proof and computational scope.
 
 ## Ruled out
 
@@ -22,10 +24,10 @@ The log gives a further argument for the full d-leg question (d≥3) in positive
 
 ## Next
 
-Check the sharp estimate independently, especially the conditional small-ball step. The multivariate leading coefficient comparison and the independent truncated-algebra construction reduce the estimate to a coupling problem.
+The original question and the characteristic-two classification are resolved. Independently check the stronger volume bounds in the log, particularly the finite coupling, then formalize the full d-leg comparison. The clipped affine profile is a separate question.
 
 ## Branch / PR
 
 [PR #639](https://github.com/tomato414941/truth-mines/pull/639) on inseparable-slice-rank. Merged with unanimous approval. Nine scoped targets, compiled audit and submission gate passed. The main theorem is unbounded_loss.
 
-[PR #641](https://github.com/tomato414941/truth-mines/pull/641) on slice-field-boundary. Twelve scoped targets, compiled audit and submission gate passed. The main theorems are classification and uniform.
+[PR #641](https://github.com/tomato414941/truth-mines/pull/641) on slice-field-boundary. Merged with unanimous approval. Twelve scoped targets, compiled audit and submission gate passed. The main theorems are classification and uniform.
