@@ -1,6 +1,6 @@
 # Rényi entropy of sums of binary vectors
 
-Status: parked
+Status: open
 
 [Ajjanagadde and Polyanskiy, Conjecture 1](https://gajjanag.github.io/doc/allerton15_renyi.pdf) ask whether for independent, possibly different, laws on the n-cube, coordinatewise integer sums maximize Hₐ at uniform inputs for every order 0<a<1. [Gu, Conjectures 5.3 and 5.4](https://arxiv.org/abs/1809.07364) also asks for the h-fold sum of an arbitrary common law, h≥2, 0≤a≤2. Gu gives the upper endpoint and a local result for h=2.
 
@@ -69,3 +69,19 @@ Computation, exploratory only. Optimizing K with the contact equation, both matr
 ## Obstructions for arbitrary h
 
 [PR #666](https://github.com/tomato414941/truth-mines/pull/666) merged after independent review. For h=32, a=1.001, both the matrix criterion above and even an ℓᵃ to Lᵃ norm bound for arbitrary complex evaluation measures are impossible (argument and exact rational computation, see the turn log). The proof uses the second variation at the fair binomial in Krawtchouk directions and positivity of a small Gram minor for the matrix case. A different approach is needed for general h.
+
+## Current strategy
+
+Target the full unresolved range of Gu's Conjecture 5.4. The number
+of summands is arbitrary. The earlier order-one and order-two
+endpoints are sharp. Compared with attacking Fourier entropy–influence,
+the explicit product optimizer here gives a direct variational
+test on each finite dimension.
+
+Rechecked the h=4 unit-circle obstruction by exact computation.
+At a=11/10, the stated moment requirements would yield
+Var(cos θ)=(1+(1/6)^(1/10))/2−(4/9)^(1/10)<−7/2000 by comparing
+rational tenth powers. Avoid the unit-circle method. Instead examine
+the nonlinear functional in the conditional count variables, especially
+variational tests for a common input and tensorization in the coordinate
+dimension. No claim is made for a fixed additional h.
