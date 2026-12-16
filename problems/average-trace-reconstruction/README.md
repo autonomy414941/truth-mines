@@ -1,6 +1,6 @@
 # Average-case trace reconstruction at quasipolynomial cost in log n
 
-Status: parked
+Status: open
 
 ## Target
 
@@ -25,3 +25,9 @@ The first quantitative comparison now checks in Lean with s ≥ log n, m ≤ s, 
 ## Branch / PR
 
 Branch average-trace-reconstruction under development.
+
+## Second turn
+
+Argument and independent computation. For binomial mass b_L, b_L(i)−b_L(i−1) equals b_{L+1}(i) times ((L+1)p−i)/((L+1)p(1−p)). Cauchy–Schwarz bounds the sum of absolute differences by 1/sqrt((L+1)p(1−p)). Telescoping R shifts contracts by at least a factor two under Lp(1−p)≥4R². Exact rational checks at (p,L,R)=(1/2,16,1),(1/2,64,2),(1/3,72,2),(3/5,150,3),(1/5,400,4) also verified the contraction through four convolutions.
+
+Argument to test. Rather than pursue further short-overlap results after the exact comparison question, invest in the missing upper bound here. The earlier finite reduction already gives a common pair for all cuts, so the main remaining issue is to close the analytic induction. Adapt the [latest-anchor argument](https://github.com/openai/math/tree/main/preprints/A-latest-anchor-induction-with-spectrally-compact-masks-for-worst-case-trace-reconstruction-October-5-2026) with a larger log power. Try translated packets made of repeated finite box convolutions, a short frequency phase test via simultaneous large values, and damping at the next scale to put the resulting generating functions directly in the retention disk. Keep the final root small enough for the starting distance while using the long available suffix to suppress truncation errors.
