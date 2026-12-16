@@ -1,72 +1,55 @@
 'use strict';
-// Algebraic coordinates in the basis (a sqrt(3)+b sqrt(11), c+d sqrt(33))/12.
-const points = [
-  [0,0,0,0], [12,0,0,0], [6,0,6,0], [6,0,-6,0],
-  [10,0,0,2], [5,-1,5,1], [5,1,-5,1],
-];
-const pairs = [], multiplicities = new Map();
-for (let i=0;i<7;i++) for (let j=0;j<i;j++) {
-  const [a,b,c,d] = points[i].map((x,k)=>x-points[j][k]);
-  // The pairwise squared distance is (u+v sqrt(33))/6.
-  const u = (3*a*a+11*b*b+c*c+33*d*d)/24, v=2*(a*b+c*d)/24;
-  if (!Number.isInteger(u) || !Number.isInteger(v)) throw Error('Distance denominator');
-  const key = u+','+v, unit = u===6 && v===0;
-  pairs.push([i,j,unit]);
-  multiplicities.set(key, (multiplicities.get(key) || 0)+1);
+// Coordinates in (a sqrt(3)+b sqrt(11), c+d sqrt(33))/12.
+const P=[[0,0,0,0],[12,0,0,0],[6,0,6,0],[6,0,-6,0],
+         [10,0,0,-2],[5,1,5,-1],[5,-1,-5,-1],
+         [10,0,0,2],[5,-1,5,1],[5,1,-5,1]];
+const weights=[1172,1172,2344,1172,2344,2344,7991,586,0,0,7991,0,553,
+               -1725,8577,7991,0,-586,-586,8577,8577,7991,586,0,0,0,0,
+               0,7991,0,-586,-586,0,0,0,8577,7991,0,-1725,553,0,-2279,0,8577,8577];
+const Z=[],classWeights=new Map();
+for(let i=1;i<10;i++)for(let j=0;j<i;j++){
+  const [a,b,c,d]=P[i].map((x,l)=>x-P[j][l]);
+  const u=3*a*a+11*b*b+c*c+33*d*d,v=2*(a*b+c*d),key=u+','+v,k=Z.length;
+  Z.push([i,j]);classWeights.set(key,(classWeights.get(key)||0)+weights[k]);
 }
-const type = [[7,-1,1,150],[2,0,2,132],[9,-1,2,117],
-              [7,1,1,84],[9,1,2,81],[18,0,2,76]];
-if (multiplicities.size!==7 || multiplicities.get('6,0')!==11 ||
-    type.some(([a,b,m])=>multiplicities.get(a+','+b)!==m)) throw Error('Distance table');
-const weights=[90,94,99,95,100,99,5,5,-4,-5,10,-5,-9,-10,15,9,-4,-9,-9,14,14];
-for (let k=0;k<2187;k++) {
-  let j=k, colors=[];
-  for(let i=0;i<7;i++){colors.push(j%3);j=Math.floor(j/3);}
-  let value=0;
-  for (let i=0;i<pairs.length;i++) {
-    const [a,b]=pairs[i];
-    if(colors[a]===colors[b]) value+=weights[i];
-  }
-  if(value<81) throw Error('Weighted Moser inequality');
+const pairs=[...classWeights].filter(([,w])=>w!==0);
+const target=[['432,0',17154],['144,0',93974],['48,0',-66],['168,-24',-3450],
+              ['168,24',-1172],['232,-40',-2279]];
+if(pairs.length!==target.length||target.some(([k,w])=>classWeights.get(k)!==w))throw Error('Length class');
+const colors=[];
+for(let j=0;j<59049;j++){
+  let q=j;for(let i=0;i<10;i++){colors[i]=q%3;q=Math.floor(q/3);}
+  let score=0;
+  for(let k=0;k<Z.length;k++)if(colors[Z[k][0]]===colors[Z[k][1]])score+=weights[k];
+  if(score<13703)throw Error('Color score');
 }
-
-const C=1_000_000_000_000n,U=65536n,T=6n*C,D=4n*T*U*U,K=5744562646538n;
+const C=10n**12n,U=65536n,T=144n*C,D=4n*T*U*U,K=5744562646538n,F=[1n];
 if (!(K*K<33n*C*C && (K+1n)**2n>33n*C*C)) throw Error('Square root interval');
-// If s is the squared distance, approximate it by d/T.
-// Recheck the length-class weight sums in the proof.
-const classWeights=new Map();
-for(let i=0;i<pairs.length;i++){
-  const [j,k]=pairs[i], [a,b,p,q]=points[j].map((x,l)=>x-points[k][l]);
-  const key=((3*a*a+11*b*b+p*p+33*q*q)/24)+','+(2*(a*b+p*q)/24);
-  classWeights.set(key,(classWeights.get(key)||0)+weights[i]);
+for(let i=1;i<=128;i++)F.push(F.at(-1)*BigInt(i));
+const poly=m=>Array.from({length:m+1},(_,i)=>(i%2?-1n:1n)*D**BigInt(m-i)*(F[m]/F[i])**2n);
+const A=poly(128),B=poly(127),DA=D**128n*F[128]**2n,DB=D**127n*F[127]**2n,W=DA*DB;
+function H(C,z){let s=0n;for(let i=C.length-1;i>=0;i--)s=s*z+C[i];return s;}
+const negative=pairs.filter(([,w])=>w<0).map(([k,w])=>{const [a,b]=k.split(',').map(BigInt);return [a*C+b*K,BigInt(-w)];});
+negative.push([T,6022n]);
+const caps=[132n,150n,84n,290n,100n];
+let tail=17154n*77n;
+if (3n*77n**4n<=100n**4n) throw Error('Positive tail coefficient');
+for(let i=0;i<negative.length;i++){
+  const [d,w]=negative[i],cap=caps[i];
+  if((d-40n)*cap**4n<=T*100n**4n&&d!==T)throw Error('Negative tail coefficient');
+  tail+=w*cap;
 }
-const expected=[['6,0',554],['18,0',95],['7,-1',-9],['2,0',-18],
-                ['9,-1',-8],['7,1',-10],['9,1',-10]];
-if (classWeights.size!==7 || expected.some(([d,w])=>classWeights.get(d)!==w)) {
-  throw Error('Length-class weight sums');
+if(tail>=32100n*100n||32100n**2n>=4170n**2n*60n)throw Error('Tail comparison');
+function Q(j){
+  const z=j*j;let v=0n;for(const [d,w] of negative)v+=w*H(B,d*z);
+  return 17154n*DB*H(A,3n*T*z)-DA*v;
 }
-const dist=[[7n*C-K,9n],[2n*C,18n],[9n*C-K,8n],[7n*C+K,10n],[9n*C+K,10n]];
-// Ignoring cancellation, tail coefficient is below 168.
-if (3n*77n**4n<=100n**4n || (T/5n)*150n**4n<=T*100n**4n ||
-    dist.some(([d])=>5n*(d-1n)<=T) || 168n**2n*100n**2n>=2823n**2n*48n) {
-  throw Error('Tail comparison');
-}
-const fact=[1n];for(let i=1;i<=100;i++)fact.push(fact.at(-1)*BigInt(i));
-const F=m=>Array.from({length:m+1},(_,i)=>(i%2?-1n:1n)*D**BigInt(m-i)*(fact[m]/fact[i])**2n);
-const A=F(100),B=F(99),DA=D**100n*fact[100]**2n,DB=D**99n*fact[99]**2n,W=5n*DA*DB;
-function H(A,z){let v=0n;for(let i=A.length-1;i>=0;i--)v=v*z+A[i];return v;}
-function upper(j){
-  const z=j*j;let w=59n*H(B,T*z);
-  for(const [d,m] of dist) w+=5n*m*H(B,d*z);
-  return 475n*DB*H(A,3n*T*z)-DA*w;
-}
-const stack=[[0n,32n*U]];let count=0;
+const stack=[[0n,40n*U]];let intervals=0;
 while(stack.length){
-  const [a,b]=stack.pop(),m=(a+b)/2n,r=b-m,v=upper(m);count++;
-  // Normalized target 28.229999; 1e-6 slack for squared distance substitution.
-  if(1_000_000n*U*v+275n*1_000_000n*r*W<=28_229_999n*U*W)continue;
-  if(b-a<=1n)throw Error('Bessel covering interval at '+m);
+  const [a,b]=stack.pop(),m=(a+b)/2n,r=b-m;intervals++;
+  if(100n*U*Q(m)+49000n*100n*r*W<=416999n*U*W)continue;
+  if(b-a<=1n)throw Error('Bessel interval at '+m);
   stack.push([a,m],[m,b]);
 }
-if(2639n*4213n<=392n*28290n) throw Error('Final rational comparison');
-console.log('PASS: 2187 colorings and '+count+' exact Bessel interval checks.');
+if(7151n*28290n<=2639n*74997n)throw Error('Final rational improvement');
+console.log('PASS: 59049 colorings and '+intervals+' exact Bessel interval checks.');
