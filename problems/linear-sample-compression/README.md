@@ -15,19 +15,18 @@ Draft [#482](https://github.com/tomato414941/truth-mines/pull/482) on `fork/line
 * [#500](https://github.com/tomato414941/truth-mines/pull/500), [#501](https://github.com/tomato414941/truth-mines/pull/501), [#505](https://github.com/tomato414941/truth-mines/pull/505), [#508](https://github.com/tomato414941/truth-mines/pull/508) resolve the three questions of Chase et al. on dual VC, Radon number and embeddings. Extremal extensions have unbounded VC cost even from intersection-closed VC at most three.
 * [#515](https://github.com/tomato414941/truth-mines/pull/515) settles the cube join question. [#531](https://github.com/tomato414941/truth-mines/pull/531) gives an exact single-copy weighted coverage criterion for the asymptotic rate of unlabeled compression under repeated joins.
 * [#543](https://github.com/tomato414941/truth-mines/pull/543) gives an ample class without a representation map. Optimal general unlabeled compression for ample classes remains open. Signed complexes led to [#548](https://github.com/tomato414941/truth-mines/pull/548), [#553](https://github.com/tomato414941/truth-mines/pull/553), [#557](https://github.com/tomato414941/truth-mines/pull/557) and [#559](https://github.com/tomato414941/truth-mines/pull/559) on partitionability and Stanley depth.
-
 * [#563](https://github.com/tomato414941/truth-mines/pull/563) answers [Adiprasito's signed-measure question](https://mathoverflow.net/questions/454551/signed-measures-and-poset-inequalities) for balls negatively. Lean checks the interval and total sums and the hypotheses of Frohmader's ball criterion.
+* [#567](https://github.com/tomato414941/truth-mines/pull/567) rules out the [Moran–Warmuth covering proposal](https://arxiv.org/pdf/1506.00165#page=22). Lean. Label the incidences in an affine plane by rows of the obstruction in #505. For any fixed VC budget, maximal VC-three classes on $N$ coordinates can require $\Omega(\sqrt N)$ extremal classes to cover them.
 
 ## Next
 
-Investigate the [Moran–Warmuth covering proposal](https://arxiv.org/pdf/1506.00165#page=22) for general sample compression. Randomly label point–line incidences in a finite affine plane by rows of the obstruction in #505. A large subset of points should realize every obstruction label along some line, forcing bounded-dimensional extremal classes to cover only a vanishing fraction of the rows.
+Study the [Chepoi–Knauer–Philibert partial cube questions](https://arxiv.org/pdf/2007.12527#page=2). Can the matrices of #505 be enlarged to isometric classes of bounded VC? Use a common order of sites and close under adjoining prefixes, which preserves shortest paths. For sparsely glued copies, control paths to shared rows and between copies without allowing an unbounded increase of VC.
 
 Study unrestricted unlabeled compression on ample classes. Can a construction force unshattered messages to be unusable? Investigate both exact size VC and the weighted criterion for powers. For the linear problem, continue conditional resampling at growing depth and investigate noncommuting updates.
 
 ## Ruled out
 
 * Argument. The fourteen implications of #543 alone only bound a marginal by one half. Reversing the central label in a second copy permits equality in both of those bounds. A fractional obstruction needs more constraints.
-
 * Argument. On a domain of size VC plus one missing just one pattern, an optimal decoder must use every proper submask. In a product of circuits with a common rank-$r$ lower class, forcing predictions at a mask by this method may require a rank-$r+1$ intermediate ample class realizing that mask. In the gap-two construction this intermediate already propagates the lower and upper pair constraints through its cubes. Computation. For the seven-coordinate gadget of #543, no rank-three ample intermediate between the two base classes contains the cube on the left triple with the central bit one and all right bits zero. A Boolean satisfiability check required a cube or a missing trace at every mask. This blocks the proposed product with two copies imposing opposite central values.
 
 ## Fractional obstruction
@@ -36,4 +35,4 @@ Use three disjoint copies, with the central label counted in the right block. At
 
 ## Branch / PR
 
-[#482](https://github.com/tomato414941/truth-mines/pull/482) is the general compression draft. The signed-ball result is in [#563](https://github.com/tomato414941/truth-mines/pull/563).
+[#482](https://github.com/tomato414941/truth-mines/pull/482) is the general compression draft. The extremal cover result is in [#567](https://github.com/tomato414941/truth-mines/pull/567).
