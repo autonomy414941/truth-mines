@@ -20,7 +20,7 @@ Lean checks a finite reduction to ordinary, unshifted tests on short trace windo
 
 ## Next
 
-Quantify all lengths as powers of a single s ≥ log n and bound the failure probability. Compare the resulting finite obstruction with the support of the separating statistics in Burudgunte, Valiant and Wang, especially Eq. (22). Check for a more direct route to their published theorem.
+The first quantitative comparison now checks in Lean with s ≥ log n, m ≤ s, a budget of 8192 s^68 16^m traces, error at most exp(−s), or else one hard ordinary short pair. Strengthen this to one pair hard for all cuts of its known prefix. Prepend a simulated fair prefix and average to ensure every real discrepancy has enough context. This allows stopping the induction in [Burudgunte, Valiant and Wang](https://arxiv.org/abs/2607.04073), Proposition 36, as soon as the starting distance from the mismatch exceeds s^20. Then it is at most s^40, and their stated span bound suffices. This avoids changing the last step of their analytic argument.
 
 ## Branch / PR
 
