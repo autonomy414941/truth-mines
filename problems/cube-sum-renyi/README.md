@@ -201,4 +201,5 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Draft #717 independent supports. New h=4,a=3/2: all fair-marginal Walsh mixtures with coefficient l1<=1, arbitrary dependencies and overlaps. Parity-split Young and curvature bounds certified on 512^2 exact interval boxes (margin >.01855). Beyond l1<=1 and biased marginals remain open. Reproduction packaging and independent review pending.
+
+Draft #717 fair l1 ball. Separate paper result: h=4, all complement-symmetric input laws, no coefficient or density bound, for a>=a_* through 2, a_* in (1.2,1.25) defined by (4/9)^a-(4/3)6^(-a)=2/9. Two-row block operator PSD on global-even functions yields m3^2<=m2*m4. Prior in-project a>=1.5 covered; below threshold and odd mixtures open.
