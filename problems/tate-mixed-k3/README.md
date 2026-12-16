@@ -1,3 +1,5 @@
+Status: open
+
 # Mixed Tate for K3 surfaces over finite fields
 
 Goal: prove Tate surjectivity for mixed products. [PR 542](https://github.com/tomato414941/truth-mines/pull/542) and [PR 537](https://github.com/tomato414941/truth-mines/pull/537) give partial results. Earlier card revisions give a sharp minimum abelian target and restrictions on degree-five maps.
