@@ -33,8 +33,9 @@ so the opposite strict inequality would be impossible.
   [Kripner et al., §1.3](https://hexagonmath.org/2610.00268v1)
   distinguish this question from their equality of Shannon capacities.
   The latter concerns a minimum over spectral points.
-* The argument leaves Fritz's Problem 6.8 on monotonicity under
-  fractional homomorphisms open.
+* For the separate question of monotonicity under fractional
+  homomorphisms (Fritz's Problem 6.8), see the
+  [pentagon counterexample](../FractionalSpectrum/README.md).
 
 ## Why the product conversion fails
 
