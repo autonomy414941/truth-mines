@@ -80,7 +80,7 @@ any other family that intersects all its members also contains
 its center in each member. Thus for two words with positive kernel
 value, at each equal input outer letter the chosen centers agree
 apart from small projections. Small projections are costly by
-counting. After weighting the kernel by (d/β)^(k−l), the contribution
+counting. After weighting the kernel by (d/β)^(l−k), the contribution
 of different input outer letters is just β/d. The rest reduces to
 choosing one of two tokens for each input pair. On oriented pairs,
 the kernel testing equality of the first token plus the constant
@@ -90,3 +90,12 @@ than (2d−1)(1+2β). This gives an exponential saving since only one
 orientation per pair is chosen. A small intersection penalty covers
 the exceptions. Combine the three moment bounds by Hölder with
 a^m=d/β and m large. The first two costs cancel to first order.
+
+Correction to the third weight. On support the pulled kernel equals
+(β/d)^l. To obtain (β/d)^k the multiplier is (d/β)^(l−k).
+Its product with the m-th powers of the other two multipliers is 1.
+
+Lean so far checks the fractional map (two orders per subset as
+nonadjacent twins), signed bounds on the pentagon, the normalized
+kernel comparison and tensorization. The estimates on pairs and
+the separation argument are still in progress.
