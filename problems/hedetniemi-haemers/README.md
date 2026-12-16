@@ -55,13 +55,13 @@ filling the entire auxiliary rank at any chosen vertex.
 
 ## Branch / PR
 
-[Ready PR #637](https://github.com/tomato414941/truth-mines/pull/637),
+[Merged PR #637](https://github.com/tomato414941/truth-mines/pull/637),
 branch `hedetniemi-haemers`. Lean theorems `complete_factor` and
 `clique_threshold`. Build, compiled audit and static checks passed.
 
 ## Current approach
 
-**Argument, pending formal verification.** Let X_v,S_v be subspaces
+**Lean** in [Ready PR #647](https://github.com/tomato414941/truth-mines/pull/647), branch `transitive-haemers`. `transitive_product` passed the scoped build, compiled proof audit and static checks.  Let X_v,S_v be subspaces
 of a common vector space with X_v ≤ S_w on edges. Write x,s,b
 for dimensions of X,S and their intersection. If these three
 dimensions are constant, a common generic slice of codimension b
@@ -75,6 +75,6 @@ X be its columns, S the span of G-neighbor columns at fixed H-label,
 and T the kernel of its rows. Apply the inequality first to X,S
 on G, then to S,T on H. The two right sides sum to n−2d. The
 two demands sum to at least d since X intersects T trivially.
-Thus one expects the exact product identity when both graphs
+This proves the exact product identity when both graphs
 are vertex-transitive, without a clique assumption. Seek a dual
 weight version of the inequality for arbitrary graphs.
