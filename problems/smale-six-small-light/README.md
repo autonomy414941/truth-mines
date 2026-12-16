@@ -70,6 +70,6 @@ Author audit of the late moving-cusp charts checked the normalized projection de
 
 ## Boundary regimes for the six-body problem
 
-Draft 526: the 4+2 candidate, 5+1 transfer (Liu–Liu physical-point complex isolation), and 3+3 candidate exclude bad limits with at least three positive coordinates, subject to independent audit. Next, in the comparable 2+4 cluster let a<b be the coordinate Laplacian eigenvalues and c the remaining eigenvalue. If b-axis inertia is at least a-axis inertia and c<=a, the rank-two Gram matrix uniquely minimizes the strictly convex distance potential plus (a trace G+(b-a) largest-eigenvalue G)/2. Author argument also excludes a Jacobian kernel via the negative rotational block, or its cross-Gram pairing at tied inertia. Next verify occurrence of this branch, then other orderings and disappearing fractions. Compare Moczurad–Zgliczynski 2109.09110 Theorem 11 and Section 7.4.2.
+Draft 526 excludes bad limits with at least three positive coordinates, subject to independent audit of its 3+3, 4+2 and 5+1 inputs. In comparable 2+4, author Gram convexity treats c<=a and b-axis inertia at least a-axis inertia; occurrence remains unchecked. In hierarchical 2+4, the update (h,k) to (3h,k-h) leaves Lagrange scalar resonances 4 and 13. At 13 the deepest pair has equal-mean quartic -x^4/32-3x^2*y^2/16 (fourth harmonic 5/256), author algebra only. Compare Xia (JDE 91, 1991) before claiming hierarchy novelty; audit coupled angular elimination and the three-body leaf at 4. Neither all of 2+4 nor the interior is closed.
 
 Status: open
