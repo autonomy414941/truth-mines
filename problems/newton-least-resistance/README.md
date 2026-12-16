@@ -65,3 +65,11 @@ M≤1/10000, J(u)≥π(1−M+M²/2−10M³). The interior deficit bound
 and dilation integration above work with the total Fréchet
 derivative, without any smoothness assumption. The next steps
 are sharp radial comparison and the nonradial competitors.
+
+**Lean (turn 1).** Admissible.radial_saving in NewtonResistance.RadialBound
+proves B=π−J≤π(L−L³/3+4L⁴) for radial u at M=L+L²/2, L≤1/100.
+Use a one-sided difference of the radial trace in the dual bound,
+integrating over radii away from a vanishing boundary layer.
+For the rim perturbation the selected scalar is ε=1/1000, and
+5≤nL≤6. Plan to control the angular Taylor remainder by telescoping
+the nth power of the unit complex ratio between the two directions.
