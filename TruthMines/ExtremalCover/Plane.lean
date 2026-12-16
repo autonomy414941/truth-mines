@@ -30,7 +30,7 @@ variable {K R X : Type} [Field K]
 /-- A line is recorded by its slope and intercept. -/
 def through (i : Point K × K) : Point K := (i.2, i.1.2 - i.2 * i.1.1)
 
-private theorem unique_line {x y l l' : Point K} (hne : x ≠ y)
+theorem unique_line {x y l l' : Point K} (hne : x ≠ y)
     (hx : through (x,l.1) = l) (hy : through (y,l.1) = l)
     (hx' : through (x,l'.1) = l') (hy' : through (y,l'.1) = l') : l = l' := by
   have intercept (z t : Point K) (h : through (z,t.1) = t) :
