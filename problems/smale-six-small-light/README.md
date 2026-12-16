@@ -70,6 +70,6 @@ Author audit of the late moving-cusp charts checked the normalized projection de
 
 ## Boundary regimes for the six-body problem
 
-Draft 526 covers the binary boundary and proper normalized satellite supports near one primary on author inputs. Five distinct coorbital sites are finite outside a proper algebraic exceptional bound and near every four-equal one-outlier vector. Equal large pairs and equal small triplets are now excluded as pole groups even with arbitrary opposite masses; the latter uses exact resultant sign checks. Next address a genuinely unequal 2+3 split, first the two-valued (3+2 multiplicity) family by the one-variable stationary triplet and higher energy coefficients. Interior open. Author analytical and exact/static checks only; independent review pending.
+Draft 526 treats the binary boundary and proper satellite supports near one primary on author inputs. Five distinct sites remain only at an exceptional weight bound with unequal 2+3 pole groups. For (1,1,1,r,r), exact algebra excludes the common-phase subcase of (1,r)|(1,1,r): the reciprocal stationary polynomial in q=(1+v)^2/v modulo q^2+(2r^3-4)q+r^6 has remainder coefficient gcd (r-1)(r+2), excluding r>1. Exact real-root counts leave one r in (0.9627678,0.9627679); q<1 selects the small branch, giving limiting energy below 4.78 against the physical lower bound 4.84. Next two mixed-phase patterns, via physical energy or second energy coefficient. No PR advance, no independent review; interior untouched.
 
 Status: open
