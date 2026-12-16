@@ -70,6 +70,6 @@ Author audit of the late moving-cusp charts checked the normalized projection de
 
 ## Boundary regimes for the six-body problem
 
-Draft 526 treats the binary boundary and proper satellite supports near one primary on author inputs. The remaining physical five-site weights lie in curves and points (dimension at most one in the normalized four-simplex). Mixed-phase D-prime zero forces a unit triplet; exact gcd leaves only the regular triangle, incompatible with mixed phases. The second critical-value coefficient fixes pair scale, and in the common phase its reality gives finitely many ratios per triplet by parity. Exact verifier and static gate passed; independent review pending. Next use the cubic critical-value coefficient or a physical-energy inequality to exclude a component of the remaining algebraic curve, not another numerical family. Interior untouched.
+Draft 526 treats the binary boundary and proper satellite supports near one primary on author inputs. Physical five-site exceptions lie in curves and points. New: no conjugation-equivariant 2+3 triplet pole is possible; when the small triplet has two equal weights this excludes the whole common-phase branch, including for arbitrary opposite pair ratio. The cubic critical-value coefficient is derived for general remaining poles, but its effect on their curves is unverified. Static gate passed; independent review pending. Next use the cubic coefficient on an entire residual component or use real critical values to test the remaining asymmetric triplets. Interior untouched.
 
 Status: open
