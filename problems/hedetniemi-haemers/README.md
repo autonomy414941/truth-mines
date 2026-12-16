@@ -6,7 +6,8 @@ Status: open
 
 Is the complementary fractional Haemers bound over a fixed field
 of a categorical product always the smaller of the two bounds?
-See [Simonyi, §3](https://www.renyi.hu/~simonyi/shedextrev.pdf)
+See [Zhu, Question 6.7](https://arxiv.org/abs/2502.16078),
+[Simonyi, §3](https://arxiv.org/abs/1911.00944)
 and [Csonka and Simonyi, §4.3 and Problem 5](https://arxiv.org/abs/2312.09224)
 on spectral points and the Hedetniemi property.
 
@@ -20,16 +21,31 @@ Haemers bound over one fixed field.
 
 ## Ruled out
 
-None yet.
+- **Argument.** Taking just the overlap in a single fiber can lose
+  almost all of the demand. Take m labels, each with d−1 private
+  directions and one common direction. Their total span has dimension
+  m(d−1)+1 < md yet every overlap with all other labels is a line.
 
 ## Next
 
-Study a representation of the product one fiber at a time. Vectors in
-one label's column space that are also sums of neighboring columns in
-the same fiber are killed by rows at the original label in adjacent
-fibers. Test whether tensoring auxiliary representations as in the
-Mycielski problem can turn these overlaps into a sharp inequality.
+I have a proof for every product with a complete factor, the
+family of Zeiss's Theorem 1 and spectral counterexamples. This rules
+out every fixed-field fractional Haemers parameter as a witness on
+all such products. Formalize the statement and compare with general
+factors.
+
+For a G representation of size (b,a), take m copies in parallel
+and keep k=min(b,ma) columns per vertex, in ambient bm. Independently
+change basis for each label of K_m. Tensor with the (n,d) factors
+of a representation of G × K_m at that label. Concatenate over m
+labels. Off-diagonal label pairs on edges vanish by the product
+and equal labels by the auxiliary G representation. At a fixed
+vertex the m auxiliary k-spaces can occupy disjoint blocks since
+mk≤bm, making the diagonal invertible. The determinant argument
+of the Mycielski proof works simultaneously over the algebraic
+closure, followed by restriction of scalars. This gives
+t ≤ bn/(kd), with t the bound of G. Let b/a tend to t.
 
 ## Branch / PR
 
-None.
+Local proof in development.
