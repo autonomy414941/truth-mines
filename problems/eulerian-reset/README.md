@@ -8,7 +8,7 @@ Prove the binary Eulerian lower bound (n²−5)/2 for odd n in the unpublished s
 
 ## Central gap
 
-Find an explicit description of the binary series and a shortest-word proof that works for all odd orders. No proof for these automata appears in the cited survey. Test the sharp general upper conjecture as well.
+The odd target is now proved. Extend to even orders, for which the cited conjecture gives an upper target n²/2−3, stated to be unattainable at 6 and 10. The upper bound itself is open in the binary case.
 
 ## Ruled out
 
@@ -18,10 +18,14 @@ Find an explicit description of the binary series and a shortest-word proof that
 
 Enumeration with complementary missing targets and one duplicated state per letter at n=5,7,9 recovered the extremal examples. Use reverse breadth-first search to identify a path of reachable two-point fibers and close it to a circle. In the new labeling, a maps x to 1−x mod n except 0 goes to 0. Letter b maps x to −1−x mod n except −1 goes to 1. Forward subset breadth-first search gives the predicted threshold through n=19 odd. This appears to reconstruct the unpublished series. Need no identification with it for a lower-bound theorem.
 
+## Odd proof
+
+Proved the exact threshold for this explicit family. Inverse intervals reverse order, with endpoints sent to 2−x (letter a) or −x (letter b), except gap 1 goes to 0 for both letters. A length change therefore leaves a boundary at zero. Between length changes the motion is parameterized by k, the signed length of the alternating product of the two reflections, changing by one per letter. At either extreme of the allowable k-range a boundary reaches gap 1 and length changes by one. The resulting sign is determined by the old length parity. Thus every change after the first puts the other endpoint at a positive even residue, unless the interval has emptied or filled. Charge the first passage of each interval size.
+
 ## Next
 
-Prove the exact threshold for this explicit family. Inverse intervals reverse order, with endpoints sent to 2−x (letter a) or −x (letter b), except gap 1 goes to 0 for both letters. A length change therefore leaves a boundary at zero. Between length changes the motion is parameterized by k, the signed length of the alternating product of the two reflections, changing by one per letter. At either extreme of the allowable k-range a boundary reaches gap 1 and length changes by one. The resulting sign is determined by the old length parity. Thus every change after the first puts the other endpoint at a positive even residue, unless the interval has emptied or filled. Charge the first passage of each interval size.
+Vary the second reflection to 1+s−x except 1+s goes to 1, with u the inverse of s modulo n. Tests for all units through 30 states support a threshold 2(u+1)(n−u−1)−3 for 1≤u and 2u+2≤n. Choosing u=n/2−1 or n/2−2 according to parity would give n²/2−3 on multiples of four and n²/2−5 at n≡2 mod 4, respectively. Scale the left gap position by u. The two ordinary reflections then give adjacent steps on a path split in two at twice the residue of ud for interval size d. Charge the nearer endpoint for growth, allowing arbitrary directions of arrival after a shrink.
 
 ## Branch / PR
 
-Local branch `binary-eulerian`. First turn.
+First turn. Odd orders merged in [#613](https://github.com/tomato414941/truth-mines/pull/613) on `binary-eulerian`. Even extension in progress on `even-eulerian`.
