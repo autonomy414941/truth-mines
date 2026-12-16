@@ -1,6 +1,6 @@
 # Chromatic number of products of tournaments
 
-Status: open
+Status: parked
 
 ## Target
 
