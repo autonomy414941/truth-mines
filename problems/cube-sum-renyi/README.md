@@ -143,11 +143,9 @@ a lower bound on the deficit via the global row correlations.
 
 
 
+
 ## Independent Dots: moving-support asymptotics
 
-Proved on paper, not in Lean. For fixed dimension and order a>1, every limit p0 of large-h violating input laws must have fair pairwise-independent coordinates. Indeed, the centered scaled sum converges weakly to N(0,Cov p0) by the bounded triangular-array CLT. Jensen in spatial boxes bounds the liminf of the scaled power sum below by the Gaussian density's a-integral (infinite if singular: cover a positive-mass compact subset of the limiting plane with arbitrarily small volume). The uniform benchmark converges by its local CLT. Hadamard forces Cov p0=I/4.
+Paper argument, not Lean. Fixed n and 1<a<2: any convergent large-h violating sequence has a fair pairwise-independent limit (triangular CLT, box Jensen, Hadamard). If its support differences generate all Z^n, there is no such violation: expand about the product of the moving marginals, using centered normalized Bernoulli products of degrees >=2. Tilted binomial log power sum equals const-(a-1)/2 log(b(1-b))+O(1/h) uniformly in C^2 near fair b, by smooth Stirling-Laplace and Poisson summation; the first correction of order h^(-1/2) is odd. Thus the one-row conditional mean under the tilt is O(|b-1/2|/h), the linear term is absorbed by the quadratic marginal deficit, and the weighted quadratic form converges to the positive diagonal fair coefficient. Fourier remainders use the common spectral gap given by the full-lattice limit, not an atom floor.
 
-If the support-difference lattice L of p0 has index m>1, also h*p_h(outside x0+L) must diverge. Otherwise pass to a subsequence of bounded escape rate; conditional on the rare outside steps, the remaining steps give the same Gaussian limit independently of the sum residue. The residue limit pi on Z^n/L is not uniform: each character coefficient has modulus at least exp(-4M) when h times escape probability is bounded by M. Apply box Jensen separately by residue, with 1/m the lattice site density; the lower bound is multiplied by m^(a-1)*sum(pi^a)>1. This does not settle rapid escape, biased inputs near degeneracy, or finite h. Prior target: Gu arXiv:1809.07364, Conj. 5.4.
-
-
-Quantitative paper check: for each nontrivial quotient character, a violating sequence needs h times its escape probability > (log h)/32. Smooth Gaussian L^a duality with a phase-aligned character perturbation gives gain at least order exp(-8h times escape probability); conditional Lindeberg and lattice summation cost O(polylog(h)/sqrt(h)) below that threshold. Rapid mixing remains open.
+For proper support lattice, every nontrivial quotient character must have h times escape probability >(log h)/32 by Gaussian duality with phase-matched character perturbation (see previous checkpoint). Rapid mixing in that boundary and general finite h remain open. Prior target: Gu arXiv:1809.07364; scalar asymptotic context: Knessl (1998).
