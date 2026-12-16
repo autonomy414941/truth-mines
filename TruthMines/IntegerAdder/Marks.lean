@@ -97,7 +97,7 @@ theorem raw_total (z : A × B) : ∑ w, raw X Y w z = tilt X Y z := by
   rw [← Fintype.prod_sum (fun i ↦ factor (X z.1 i) (Y z.2 i)),mul_sum,exp_sum]
   exact prod_congr rfl fun _ _ ↦ factor_exp ..
 
-private theorem moment {J : Type} [Fintype J] (f : I → J → ℝ) (g : J → ℝ) (h : I → ℝ)
+theorem moment {J : Type} [Fintype J] (f : I → J → ℝ) (g : J → ℝ) (h : I → ℝ)
     (e : ∀ i, ∑ j, f i j * g j = (∑ j, f i j) * h i) (i : I) :
     ∑ w : I → J, (∏ k, f k (w k)) * g (w i) = (∑ w : I → J, ∏ k, f k (w k)) * h i := by
   let f' (k : I) (j : J) := f k j * (if k = i then g j else 1)
