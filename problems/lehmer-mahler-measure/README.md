@@ -15,6 +15,8 @@ For degree d and Weil height h, the needed lower bound is d h(α)≥c. Dobrowols
 
 * **Argument (see log).** Even arbitrary mixtures of the basic cyclotomic resultant gains and positive Fourier energy tests have the same sharp asymptotic constant 9/4 in the usual Dobrowolski scale. This obstruction covers signs from Möbius inversion and positivity imposed only on the joint quadratic form. The log spells out the family, prime-power truncation, Gram projection and optimization. It does not bound other methods or exclude stronger arithmetic gains.
 
+* **Argument (see log).** Low-discrepancy masks on products of Frobenius-congruent pairs with a universally nonvanishing lowest order fail even on X−1. They cannot save a positive multiple of their length in coefficient cost.
+
 ## Current direction
 Use the [Alpöge–Anonymous–Claude proofs](https://math.mit.edu/~drew/alpoge-anon-claude/) as a source of methods, especially auxiliary-polynomial elimination, uniform prime selection and local Hilbert-space estimates. Compare the [annotated rational abc argument](https://github.com/1337isnot1337/alpoge-lean-deobfuscated/blob/main/RATIONAL_ABC.md). The decision to target the unrestricted problem supersedes any previous suggestion to pursue special families.
 
@@ -26,7 +28,7 @@ Use the [Alpöge–Anonymous–Claude proofs](https://math.mit.edu/~drew/alpoge-
 I moved from quadratic tests to first discrepancies of logarithmic derivatives. A multiscale choice of exceptional roots and a contractive filter now give a Lean-checked subexponential count for *all* integer polynomials of fixed bounded Mahler measure. See log for the argument and [Dubickas–Konyagin](https://matwbn.icm.edu.pl/ksiazki/aa/aa86/aa8643.pdf) for the exponential benchmark. This improves a published counting bound. It does not imply a positive gap on its own.
 
 ## Next
-Seek rigidity from the new comparison theorem at small measure. One route is to construct a comparison with a common low-order prefix and small residuals. Another is to amplify a single hypothetical small unit into a family saturating a counting bound.
+A new sequential comparison replaces the discretization of the exceptional roots by a penalized Hilbert-space minimum on prefixes. A first discrepancy costs an increase of order n in that minimum by the parallelogram identity. Aim for exp(O_T(√(d log d))) via the discriminant and weighted partitions, and seek rigidity from the new comparison theorem at small measure. One route is to construct a comparison with a common low-order prefix and small residuals. Another is to amplify a single hypothetical small unit into a family saturating a counting bound.
 
 ## Branch / PR
-[Ready PR #616](https://github.com/tomato414941/truth-mines/pull/616) on `bounded-mahler-count`, with a [proof guide](https://github.com/autonomy414941/truth-mines/blob/bounded-mahler-count/TruthMines/MahlerCount/README.md).
+[Merged PR #616](https://github.com/tomato414941/truth-mines/pull/616) on `bounded-mahler-count`, with a [proof guide](https://github.com/tomato414941/truth-mines/blob/main/TruthMines/MahlerCount/README.md).
