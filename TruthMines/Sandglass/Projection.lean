@@ -31,7 +31,7 @@ def cut (X : Side I A) (Y : Side I B) (a : A) (b : B) := X.set a \ Y.set b
 
 variable [Fintype I] [Fintype B]
 
-private theorem residual_code (hy : Recovers Y X) (p : Law B) (a a' : A) :
+theorem residual_code (hy : Recovers Y X) (p : Law B) (a a' : A) :
     p.entropy - p.info (cut X Y a) ≤
       ∑ i, off i (X.set a) * off i (X.set a') * binEntropy (p.absent Y.set i) := by
   let s := (X.set a ∪ X.set a')ᶜ

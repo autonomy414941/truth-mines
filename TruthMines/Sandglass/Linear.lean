@@ -31,14 +31,14 @@ private theorem mask_tangent {z : ℝ} (hz : 0 ≤ z) (hz1 : z ≤ 1) :
   have hh := tangent (y := 0.307) hz hz1 (by norm_num) (by norm_num)
   linarith only [hh,mask_intercept,mul_le_mul_of_nonneg_right mask_slope hz,sq_nonneg (z-0.307)]
 
-private theorem product {p q z u v : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v)
+theorem product_at (r : ℝ) {p q z u v : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v)
     (hd : u-v = q-p) (hs : u+v = p+q+40/13*z) :
-    1.049822 * (2/3*(p+q+40/13*z) - 4/9 - ((p-0.195)^2+(q-0.195)^2)/2) ≤
+    1.049822 * (2/3*(p+q+40/13*z) - 4/9 - ((p-r)^2+(q-r)^2)/2) ≤
       log (1+odds) * (u*v) := by
   apply le_trans _ (mul_le_mul_of_nonneg_right base_lower (mul_nonneg hu hv))
   apply mul_le_mul_of_nonneg_left _ (by norm_num)
   have he : (u-v)^2 = (q-p)^2 := by rw [hd]
-  linarith only [hs,he,sq_nonneg (u+v-4/3),sq_nonneg (p+q-2*0.195)]
+  linarith only [hs,he,sq_nonneg (u+v-4/3),sq_nonneg (p+q-2*r)]
 
 theorem global_linear {p q z u v : ℝ}
     (hp : 0 ≤ p) (hp1 : p ≤ 1) (hq : 0 ≤ q) (hq1 : q ≤ 1) (hz : 0 ≤ z) (hz1 : z ≤ 1)
@@ -46,7 +46,7 @@ theorem global_linear {p q z u v : ℝ}
     globalCost p q z u v ≤ 0.699890 + 0.090619*(p+q) + 0.578565*z := by
   unfold globalCost
   linarith only [hp,hq,hz,diff_tangent hp hp1,diff_tangent hq hq1,mask_tangent hz hz1,
-    mul_le_mul_of_nonneg_left odds_upper hz,product hu hv hd hs,
+    mul_le_mul_of_nonneg_left odds_upper hz,product_at 0.195 hu hv hd hs,
     sq_nonneg (p-0.195),sq_nonneg (q-0.195)]
 
 namespace Scaled

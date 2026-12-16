@@ -54,8 +54,13 @@ def Recovering (A B : Finset (Finset I)) : Prop :=
   ∀ a ∈ A, ∀ b ∈ B, ∀ a' ∈ A, ∀ b' ∈ B,
     (a \ b = a' \ b' → a = a') ∧ (b \ a = b' \ a' → b = b')
 
-theorem recovering_pair_bound {A B : Finset (Finset I)} (h : Recovering A B) :
-    (A.card : ℝ) * B.card ≤ (2.209 : ℝ) ^ Fintype.card I := by
+/-- Transfer a uniform log estimate for scaled families to a cardinality bound. -/
+theorem Recovering.of_scaled {A B : Finset (Finset I)} (h : Recovering A B)
+    {d : ℝ} (hd : 0 < d)
+    (bound : ∀ [Nonempty ↥A] [Nonempty ↥B] {X : Side I ↥A} {Y : Side I ↥B},
+      Scaled X Y → Recovers X Y → Recovers Y X →
+      log (Fintype.card ↥A) + log (Fintype.card ↥B) ≤ Fintype.card I * log d) :
+    (A.card : ℝ) * B.card ≤ d ^ Fintype.card I := by
   rcases A.eq_empty_or_nonempty with he|ha
   · rw [he,card_empty,Nat.cast_zero,zero_mul]
     positivity
@@ -74,12 +79,16 @@ theorem recovering_pair_bound {A B : Finset (Finset I)} (h : Recovering A B) :
     rw [Recovers,hx,hy]
     exact fun b a b' a' e ↦ Subtype.ext ((h _ a.property _ b.property _
       a'.property _ b'.property).2 e)
-  have hh := hs.log_bound h₁ h₂
+  have hh := bound hs h₁ h₂
   rw [Fintype.card_coe,Fintype.card_coe] at hh
   have hA := Nat.cast_pos (α := ℝ) |>.mpr ha.card_pos
   have hB := Nat.cast_pos (α := ℝ) |>.mpr hb.card_pos
   rw [← log_le_log_iff (by positivity) (by positivity),log_mul hA.ne' hB.ne',log_pow]
   exact hh
+
+theorem recovering_pair_bound {A B : Finset (Finset I)} (h : Recovering A B) :
+    (A.card : ℝ) * B.card ≤ (2.209 : ℝ) ^ Fintype.card I :=
+  h.of_scaled (by norm_num) (fun hs ↦ hs.log_bound)
 
 /-- The same bound cleared of denominators, on the standard n-element set. -/
 theorem recovering_pair_bound_nat {n : ℕ} {A B : Finset (Finset (Fin n))} (h : Recovering A B) :
