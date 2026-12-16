@@ -1,17 +1,11 @@
-Status: open
-
-
 # Three-port rounding for the metric TSP subtour relaxation
 
-Restricted objective: construct robust local four-thirds laws for three-port blocks with prescribed unit pairs, and glue them over bridgeless cubic quotients. The general metric TSP conjecture remains open.
+Restricted objective: robust four-thirds laws for three-port blocks with prescribed unit pairs, glued over bridgeless cubic quotients. The general metric TSP conjecture remains open.
 
-[Draft PR 519](https://github.com/tomato414941/truth-mines/pull/519), head a6b7c237, contains complete real eleven-slot coverage and real thirteen-slot two-factor supports, diagonal and four-cell refinements, maximal/near-maximal hierarchy, and a realizable ternary connected-interior obstruction. Static and standard checks passed for that head.
+[Draft PR 519](https://github.com/tomato414941/truth-mines/pull/519), head 57b27e6b, now includes all real thirteen-slot points with at most fourteen positive residual edges, along with the previous complete eleven-slot results and diagonal and four-cell refinement regions. The fourteen-edge catalogue contains 87,404 relevant extreme orbits, of which 53,443 reduce universally and 33,961 have exact direct laws. Full catalogue regeneration, the submission gate, and the standard suite passed.
 
-A further staged update covers all real thirteen-slot points with at most fourteen positive residual edges (87,404 relevant extreme orbits; 53,443 universal contractions and 33,961 direct laws), the exact equal-ternary-prism criterion and real Hall obstruction, and equal/near-uniform complete-column prisms of all arities at least four. Exact packaged replay passed locally, including complete regeneration of the thirteen-slot catalogue. Transfer and submission checks passed; standard verification is still running before publication.
+The same update gives the exact equal-ternary-prism criterion (each matched disagreement probability at least 2/9), a realizable Hall obstruction to rematching, and uniform and specified nonuniform complete-column prism lifts for every arity at least four.
 
-A newer analytic family uses sparse complete-bipartite columns. Balanced K_{r,r} works for every r>=2, and one-vertex-unbalanced K_{r,r-1} works for r>=4 with exterior mass on the larger part. The proofs build projected connected parity laws using prescribed-degree bipartite trees and a finite small-motif table, then apply the same fair column complement. Equal-degree and nonuniform column versions have been documented; the finite table passed exact replay. These results concern feasible prism supports, not general extreme points.
+Sparse complete-bipartite column proofs remain a separate next contribution: balanced K_{r,r} for r>=2 and K_{r,r-1} for r>=4 with exterior mass on the larger part. Their small exact motif checker passed. They concern feasible prism supports, not general extreme points.
 
-The remaining fifteen-edge thirteen-slot case has 803 uncolored support shapes after exact quotienting: 667 degree-space dimension two, 133 dimension three, and three dimension four. A partial checkpoint of 591 shapes yielded 415,422 distinct weighted orbits, of which 147,525 had no first universal two-pair merge. Dimension three and four generation has started; the integer four-dimensional intersection code passed direct substitution of 999 nonsingular systems. No completeness or infeasibility is asserted for fifteen-edge supports. Next: complete enumeration and test direct robust local laws for the unmerged orbits.
-
-
-Latest fifteen-edge exploratory replay: 134 hash-selected, nonmergeable orbits across available denominators each yielded an exact robust law of connected states. This is only a stratified scout, not a full positivity certificate. Both exact orbit-generation shards continue.
+The fifteen-edge case has 803 uncolored supports: 667 of degree-space dimension two, 133 of dimension three, and three of dimension four. Enumeration continues. A stratified scout found exact laws on all 134 selected nonmergeable weighted orbits; this is not completeness. A bounded follow-up uses cached topology decks to search additional nonmergeable weighted orbits and verifies each discovered law rationally. Next: complete enumeration and formalize the checked bipartite-prism contribution.
