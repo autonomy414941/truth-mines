@@ -1,5 +1,3 @@
-Status: open
-
 # Small-light planar six-body finiteness
 
 Scope: physical fibres at fixed primaries, with three sufficiently small positive additional masses. Full Smale 6 remains open.
@@ -46,3 +44,8 @@ Draft PR 526 extends the certified symmetric primary fold along a real-analytic 
 ## Ordinary folds without response conditions
 
 Draft PR 526 now removes both first-order mass-response hypotheses at a unique ordinary restricted fold whose other sites are regular simple. The soft pair with a separated singleton is isolated by strict convexity in log gap after subtracting its two force equations. When all lights approach the fold, a short outlying pair is allowed and resolved in two scales instead of excluded by positivity. The inner dominant-pair case also needs no sign. Exact algebra and scale replays and static gate passed, but the analytic preprint remains Draft. This is a criterion for each fixed qualifying primary triple, not a new restricted cusp classification or an all-positive-six-mass result. The next step is to match all remaining cubic restricted cases to the certified symmetric pitchfork or construct a sign-independent cubic chart.
+
+
+## Pointwise small-light candidate for every fixed primary triple
+
+Draft PR 526 now assembles the candidate for any fixed positive three primary masses and every sufficiently small positive triple of light masses, without restrictions on their ratios. The remaining order-three restricted site has been localized by exact two-variable dyadic intervals, using the published global restricted derivative and connectedness classification. The unique retained zero is the already treated symmetric pitchfork; a singular site at any other primary triple is an ordinary fold. The exact replay used 38,872 terminal boxes and a strict injectivity bound, and the static gate passed. The full analytic small-light proof still needs independent review. There is no effective uniform threshold, no result for arbitrary positive six-body mass vectors, and no priority claim over the historical many-small-mass literature.
