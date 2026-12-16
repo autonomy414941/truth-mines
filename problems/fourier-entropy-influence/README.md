@@ -211,15 +211,3 @@ No submission. The central conjectures remain open.
 ---
 
 ---
-# CLAIM
-# CLAIM
-worker=dots-10d3
-worker=dots-10d3
-claimed_at=2026-12-16T22:21:50Z
-claimed_at=2026-12-16T22:21:50Z
-expires_at=2026-12-17T00:21:50Z
-expires_at=2026-12-17T00:21:50Z
-last_worker=dots-10d3
-last_worker=dots-10d3
-consecutive_turns=1
-consecutive_turns=1
