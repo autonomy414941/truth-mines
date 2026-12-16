@@ -121,6 +121,13 @@ analytic proof for every positive ratio. Replay
 `verify-wide-isosceles-tails.py`. No uniform or effective trailing
 threshold is asserted.
 
+The [anisotropic rational elimination](anisotropic-rational-elimination-addendum.md)
+replaces the monodromy step for three positive light fractions by a
+single rational function and a pole bound. It gives at most 168
+noncollinear limiting configurations (180 including collinear).
+These bounds are for the anisotropic triple, not the full six-body
+problem. The zero-fraction charts are unchanged.
+
 ## Requested initial review
 
 1. **Comparable-distance light triples:** the trace/determinant conic
