@@ -1,6 +1,6 @@
 # Countable universality of polynomial pointwise order
 
-Status: open
+Status: solved
 
 ## Target
 [Luchnikov, Wittebol and Zuiddam, Section 10, polynomial problem (1)](https://arxiv.org/abs/2512.05357)
@@ -12,25 +12,30 @@ rational coefficients on (0,1) was stated by
 The proposed polynomial route would avoid the graph maximum operation.
 
 ## Central gap
-Every finite order embeds. For the countable question, test a fixed
-countable family of subsets containing singletons, their complements,
-all finite subsets, a bipartition and the full set. Pointwise
-representation would force polynomial differences with arbitrarily
-many alternations while keeping a fixed gap at one point. Nonnegative
-coefficients bound the entire complex disk by the value at the right
-endpoint.
+Closed in Lean. The answer is negative even with arbitrary
+nonnegative real coefficients on all intervals 0≤s<t. An explicit
+countable partial order fails to embed. Its elements are the finite
+and cofinite subsets of two rows of atoms, together with the rows.
+
+Singleton/co-singleton comparisons force a strict gap at a witness
+for each atom. The two rows force infinitely many witnesses into
+[0,u] for some u<t by a finite root argument. Finite subsets and
+complements can force arbitrarily many sign alternations there and
+a uniform gap at a fixed extra witness. Reflecting the roots in the
+circle and applying the maximum modulus principle forces unbounded
+modulus on the circle. Nonnegative coefficients bound that modulus
+by the value of the top polynomial at t.
 
 ## Ruled out
-- **Argument.** On intervals with t>1 and the specified coefficient
-  set, every principal ideal has bounded degree since t^d is bounded
-  by the top value. Arbitrarily long alternating patterns cannot fit.
-  This degree argument does not handle arbitrary nonnegative real
-  coefficients or all positive intervals.
+- **Lean.** Countable universality of this polynomial order fails
+  even without the coefficient gap or any degree bound. This rules
+  out the proposed alternative polynomial route to graph universality.
+  The graph theorem using maxima and the Kneser question are separate.
 
 ## Next
-Prove the stronger analytic obstruction for all nonnegative real
-coefficients on every nonnegative interval. Use a fixed bipartition
-to retain witnesses away from the boundary and use a disk zero estimate.
+Review the submitted proof. Signed coefficients are outside the
+obstruction, consistent with the earlier universality statement.
 
 ## Branch / PR
-No submission yet.
+[polynomial-order-universality, Ready PR #588](https://github.com/tomato414941/truth-mines/pull/588).
+All four modules passed compiled verification and the submission checks.
