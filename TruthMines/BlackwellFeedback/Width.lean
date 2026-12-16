@@ -28,19 +28,23 @@ private theorem sq_pow {v : ℕ} (h : 4 ≤ v) : v^2 ≤ 2^v := by
     rw [pow_succ (2:ℕ) n,Nat.succ_eq_add_one]
     nlinarith
 
-theorem width {l D : ℕ} (hl : 0 < l) (hd : 0 < D) :
-    ∃ t : ℕ, l ∣ t ∧ D ≤ t ∧ 3*(100000000*t)+1 ≤ 2^t ∧
-      (3*(100000000*t))^D ≤ 2^t := by
-  let v := l*(300000000*D+4)
-  have hv : 300000000*D+4 ≤ v := Nat.le_mul_of_pos_left _ hl
-  have he : 3*(100000000*(v*D))+1 ≤ 2^v := by
+theorem width_at {l D : ℕ} (M : ℕ) (hl : 0 < l) (hd : 0 < D) :
+    ∃ t : ℕ, l ∣ t ∧ D ≤ t ∧ M*t+1 ≤ 2^t ∧ (M*t)^D ≤ 2^t := by
+  let v := l*(M*D+4)
+  have hv : M*D+4 ≤ v := Nat.le_mul_of_pos_left _ hl
+  have he : M*(v*D)+1 ≤ 2^v := by
     refine le_trans ?_ (sq_pow (by omega))
-    nlinarith only [hv,Nat.zero_le D,Nat.mul_le_mul_right v hv]
+    nlinarith only [hv,Nat.zero_le (M*D),Nat.mul_le_mul_right v hv]
   have hv' : v ≤ v*D := Nat.le_mul_of_pos_right _ hd
   refine ⟨v*D,dvd_mul_of_dvd_left (dvd_mul_right ..) _,Nat.le_mul_of_pos_left _ (by omega),
     he.trans (Nat.pow_le_pow_right (by decide) hv'),?_⟩
   rw [pow_mul]
   exact Nat.pow_le_pow_left (by omega) _
+
+theorem width {l D : ℕ} (hl : 0 < l) (hd : 0 < D) :
+    ∃ t : ℕ, l ∣ t ∧ D ≤ t ∧ 3*(100000000*t)+1 ≤ 2^t ∧
+      (3*(100000000*t))^D ≤ 2^t := by
+  simpa only [mul_assoc] using width_at (3*100000000) hl hd
 
 def Realized (r : ℝ) : Prop :=
   ∃ l a : ℕ, 0 < l ∧ 0 < a ∧ r*l*log 2 ≤ log a ∧ Exact (Fin a) l
