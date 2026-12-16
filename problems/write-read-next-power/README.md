@@ -1,0 +1,7 @@
+# The set agreement power of unrestricted write-and-read-next objects
+
+Status: open
+
+[Daian, Losa, Afek and Gafni, DISC 2018, §§3,7](https://drops.dagstuhl.de/storage/00lipics/lipics-vol121-disc2018/LIPIcs.DISC.2018.17/LIPIcs.DISC.2018.17.pdf#page=5) introduce WRN_d and give a grouping protocol. [Zhu, OPODIS 2025, pp. 2 and 17](https://drops.dagstuhl.de/storage/00lipics/lipics-vol361-opodis2025/LIPIcs.OPODIS.2025.4/LIPIcs.OPODIS.2025.4.pdf#page=2) notes the gap for unrestricted reuse of the indices and values. Aim at the exact task hierarchy, for every system size n, distinguishing all d by a matching impossibility theorem. The reverse direction of general object implementation is a separate issue.
+
+Argument to check. More generally consider a primitive writing one location and returning the contents of another, with allowed pairs prescribed by a loop-free digraph of directed girth d. For a batch of size <d, one write has no dependency among the written slots. Choose the last writer to that slot. It has a stable reply and persists under refinements. Thus every batch freezes at most d/(d−1) processes per dimension, extending the execution complex in Interference. All pending operations are compatible so a cone supplies the necessary fillings. Expect n(d−1)≤dk for wait-free k-set agreement. Conversely, use disjoint groups of size d on copies of a shortest cycle. No theorem checked yet.
