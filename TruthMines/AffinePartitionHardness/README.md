@@ -163,3 +163,17 @@ exclude successful particular maps, polynomially many rejection samples
 where success is possible, or other distributions. The sparse greedy
 construction is not an unconditioned draw. This is a written
 obstruction, not a lower bound on the optimal size.
+
+### Lean-checked quadratic lower bound
+
+`PairSums.lean` and `PairGraph.lean` prove that distinct unordered pairs
+with equal sum are disjoint, and that more than two representatives
+would contradict unique plane completion in the graph encoding.
+`PairCount.lean` and `PairCapacity.lean` formalize the canonical pair
+enumeration and the bounded-fiber lower bound. In particular
+`quadratic_bound_for_graph_reencoding` proves M(M-1) <= 4*2^t
+for any injective graph-point encoding into t bits that reflects zero
+four-point XORs. The map need not be linear. This verifies the quadratic
+order, with a weaker constant than the sharper written count above,
+which identifies exactly three double fibers per plane. The Lean 4.35.0
+audit passed with standard axioms only and no warnings.
