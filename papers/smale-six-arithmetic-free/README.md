@@ -1,0 +1,66 @@
+# Planar six-body finiteness without arithmetic in an intermediate-mass regime
+
+**Draft candidate.** This submission asks for early scrutiny of a
+different route from the earlier resonant-mass arithmetic draft.
+No previous draft is required for the argument. Do not merge without
+independent review of the analytic and geometric bridges below.
+
+Fix positive masses A,B satisfying
+`A B/(A+B)^2 != 16/75`. For all sufficiently small fixed c>0,
+the candidate gives finiteness of the physical planar central
+configurations for
+
+```text
+(A, B, c, mu1, mu2, mu3)
+```
+
+for **every** real positive light triple in a sufficiently small
+orthant (the threshold may depend on c). Here finiteness is modulo
+translation, rotation and scaling. There is no arithmetic assumption,
+nor a hypothesis on the relative ratios of the final three masses.
+In particular equal primaries A=B are covered; general positive
+masses and the excluded binary ratio are not claimed.
+
+Main argument: [binary-intermediate-arithmetic-free-candidate.md](binary-intermediate-arithmetic-free-candidate.md).
+Supporting sequence and Jacobian reduction:
+[arithmetic-free-local-jacobian.md](arithmetic-free-local-jacobian.md).
+
+## Requested initial review
+
+1. **Comparable-distance light triples:** the trace/determinant conic
+   for the weighted Laplacian and monodromy of the three signed distance
+   powers give complex local isolation, including possibly degenerate
+   real anisotropic equilibria. Confirm the transfer from complex
+   isolated central fibre to nearby physical finite fibres.
+2. **Nested light triples:** when the limiting Hessian eigenvalue
+   ratio is four, check the analytic normalization of the short
+   pair before eliminating its angle. The limiting cubic harmonic
+   when the pair is unequal or the balanced quartic harmonic after
+   centre elimination should be nonzero for every relative rate.
+3. **Mass regime:** check that the regular simple restricted Hessian
+   condition holds for all heavy configurations after taking a
+   sufficiently small fixed c near the given binary, and is enough
+   for a full real orthant of last-three masses, including vanishing
+   relative mass fractions.
+
+## Prior work and exact checks
+
+The target is the planar six-body case of
+[Smale's sixth problem](https://doi.org/10.1007/BF03025291).
+[Corbera–Cors–Llibre–Moeckel, introduction p. 2](https://www-users.cse.umn.edu/~rmoeckel/research/Bifurcations1%2B3BP.9.pdf#page=2)
+describe [Xia's small-mass theorem](https://doi.org/10.1016/0022-0396(91)90137-X)
+as imposing sequentially small additional masses; the full original
+theorem text was not available in the consulted publisher record.
+[Moczurad–Zgliczyński §§4–7](https://arxiv.org/html/2109.09110v1)
+derive the physical cluster limit and continue nondegenerate
+anisotropic solutions at fixed positive light ratios; their
+numerical listings concern selected equal-light cases. The proof
+candidate here replaces that nondegeneracy input by complex local
+isolation or a scale-sensitive angle argument and covers arbitrary
+relative small-light rates within its mass regime. No priority or
+disjointness from earlier sufficient conditions is asserted.
+
+`python3 verify-angular-and-binary.py` (SymPy) verifies the exact
+third/fourth angular coefficients and the restricted binary Hessian.
+The structural analytic arguments are not machine-checked and are
+the reason this is Draft rather than Ready.
