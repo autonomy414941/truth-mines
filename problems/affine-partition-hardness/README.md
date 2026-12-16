@@ -1,7 +1,7 @@
 # Minimum disjoint binary affine partition
 
-Status: open
+Status: open for formalization and review. See [Truth Mines draft #540](https://github.com/tomato414941/truth-mines/pull/540). The prior OR–AND–MOD minimization theorem allows overlapping terms and is not the disjoint partition problem.
 
-The kernel-checked development covers the graph encoding, incidence and plane classification, three-flat obstruction on the original support, the point-list threshold theorem, and polynomial-size truth-table compression. This session added an explicit two-way transport of partitions into singleton, line, and plane blocks. The inverse is used only on compressed support points, where the preserved pair tests give injectivity. The same compressed table now preserves every small-flat cost threshold simultaneously. Commit a0568a0b passed the local Lean audit with standard axioms and no warnings, and the static submission gate.
+This turn closes the no-new-three-flat bridge. Pulling the marked vertex designation back from the original support along preimages gives exactly one marked point on every compressed plane, because quartet tests preserve zero XOR and compressed distinctness implies original distinctness. The kernel-checked three-frame theorem excludes all compressed 3-flats. A single combined theorem now gives the polynomial table length, all small-flat partition cost thresholds, and the absence of three-frames after compression. The local kernel and static submission checks passed. Draft head: 70177215.
 
-Remaining: carry the exclusion of three-flats across the compression and connect this block-cost theorem to ordinary affine partition and the deterministic row selection runtime. The NP/APX theorem for the source graph problem is an external dependency.
+Remaining: consolidate the linked graph-input threshold and compressed table statements in an end-to-end presentation; deterministic row selection runtime and the external source NP/APX theorem remain outside the kernel-checked claim. None of these results proves a general Boolean circuit lower bound.
