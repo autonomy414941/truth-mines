@@ -200,4 +200,5 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Draft #717 independent supports. Separate h=4,a=3/2 paper extensions: with coefficient l1<=1, arbitrary dependencies if all degrees >=3, or all degrees >=2 with odd contribution <=1/4 of T=sum w_i^2*A^degree. Thus arbitrary all-even families, including degree two, covered. Strong odd/degree-two mixtures open; review pending.
+
+Draft #717 independent supports. New h=4,a=3/2: all fair-marginal Walsh mixtures with coefficient l1<=1, arbitrary dependencies and overlaps. Parity-split Young and curvature bounds certified on 512^2 exact interval boxes (margin >.01855). Beyond l1<=1 and biased marginals remain open. Reproduction packaging and independent review pending.
