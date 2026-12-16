@@ -66,16 +66,14 @@ the branches are disjoint, independent of (y), and have influences (I(g)),
 (N), and (0), respectively. The auxiliary contribution is at most the
 number of auxiliary bits, (O(log N+log(1/u)+log(1/p))).
 
-For a nonconstant sign (h) on (n) coordinates, take a product of (t)
-independent copies and pad to the next power of two (N). The product sign
-has (H(g)=tH(h)), (I(g)=tI(h)), and
-(I(h)/(2n)≤ u ≤ I(h)/n). If (u>delta/32), the trivial bound
-(H(g)≤ N) suffices. Otherwise apply the construction and the assumed
-inequality for (A_delta). Dividing by (pt) and letting
-(t) grow along this case, the auxiliary overhead tends to zero, and
-(H(h)≤ C_delta(1+16/delta) I(h)). If the trivial case occurs instead
-along an unbounded sequence, it gives (H(h)≤ 32 I(h)/delta).
-The reverse implication is restriction of a universal bound to a subclass.
+For a fixed nonconstant sign h, first pad its input to a power-of-two
+dimension m with I(h)/m <= delta/32. Take t independent copies with
+t a power of two. The product has N = mt, H(g) = t H(h), I(g) = t I(h),
+and u = I(h)/m independent of t. Choose p and r once. Under the assumed
+class inequality H(F) <= C_delta I(F), division by pt and passage to
+infinity give H(h) <= C_delta(1+16/delta) I(h), since the auxiliary
+overhead is O(log t). The reverse implication is just restriction of
+a universal bound to a subclass.
 
 ## A single exact reference for all derivative orders
 
@@ -148,7 +146,15 @@ vanishing error rate as a function of the final dimension.
 
 * [Shmalo, *Fourier entropy of threshold functions and their compositions*,
   Section 8.4](https://arxiv.org/html/2610.16069v1) uses rare activation to
-  preserve the FEI ratio. Here rare activation is not presented as new. The
+  preserve the FEI ratio (Proposition 8.9 and Corollary 8.10). Here rare
+  activation is not presented as new. It does not itself imply even the
+  first-derivative condition: each pivotal support of five-bit majority
+  has six points. Under a one-point trigger its size remains six. Under
+  tensoring with signs on disjoint blocks it is multiplied by a power of
+  two. Its symmetric difference from a set of power-of-two size is at
+  least the difference in their sizes; divided by the latter size this
+  gives relative squared error at least 1/4 for any affine indicator.
+  A character sign cannot reduce this support error. The
   extra assertion is relative affine approximation in **every** derivative:
   cyclic balancing regularizes the masked derivative cost, the independent
   parity pedestal gives each derivative an affine reference, and auxiliary
@@ -158,7 +164,11 @@ vanishing error rate as a function of the final dimension.
   positive result for plateaued functions. The condition here is on
   physical-space derivatives, not on every Fourier magnitude. In particular,
   this is not a claim about global Fourier-amplitude stability of plateaued
-  signs.
+  signs. The common reference q in our construction does have perfectly
+  flat nonempty Fourier magnitudes. The reduction shows that relative
+  approximation to such a reference in every coordinate mixed-derivative
+  norm, even simultaneously, cannot by itself give a stability proof of
+  a dimension-free entropy bound without proving all of FEI.
 * Please check whether the per-coordinate approximation conclusion already
   follows from a published regularization, and independently audit the
   three types of auxiliary derivatives and the order of the limits.
