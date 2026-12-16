@@ -61,7 +61,7 @@ discarded tail per logarithm before multiplying by e is below
 
 ## Unrestricted order-zero bound (Lean)
 
-[Ready PR #670](https://github.com/tomato414941/truth-mines/pull/670)
+[Merged PR #670](https://github.com/tomato414941/truth-mines/pull/670)
 proves Nρ^512 ≤ 1 for arbitrary weights in **any abelian group**, and
 H₀(S) ≤ (256/δ) H∞(S) for independent variables of arbitrary finite
 support with all positive input probabilities ≥ δ, 0<δ≤1/2.
@@ -147,3 +147,35 @@ Since J_m is of order 1/√m by Wallis, the exponential error does not
 affect this two-step increase for large m. At least one of the two
 successive one-step increases is strict, as needed. This rules out
 a deletion scheme even for ordinary integer weights.
+
+### Local encodings of two fiber words fail (argument)
+
+For each distinct sum choose one binary representative A. A possible
+route to N|B|²≤4^n for the largest fiber B would put mutually
+orthogonal copies of span(B×B) in (ℂ^4)^{⊗ n}. Take the image for
+representative A under the tensor product of local unitaries U_{i,A_i}.
+Even classical coordinatewise reversible encodings are included.
+This particular construction is impossible, whatever representatives
+one chooses.
+
+Take n even and sufficiently large with all weights one, B the middle
+slice. For each i, the matrix U_{i,0}* U_{i,1} has a permutation π_i
+of four labels along which every entry is nonzero, by the determinant.
+Partition the coordinates by these at most 24 permutations. Among
+representatives with ≤n/4 ones, choose two distinct A,A' for which
+the number of ones in each class agrees mod 12. This is possible
+once n/4 exceeds 12^24. At each disagreement use a nonzero matrix
+entry on the selected permutation in the direction 0→1 or the
+reverse entry in the opposite direction. Pair opposite disagreements
+within each class and take the same entry in reverse, preserving
+the counts of each of the four labels. The unpaired disagreements
+come in multiples of 12, so use complete cycles of the permutation
+(one cycle of length dividing 12 suffices, repeated). This again
+preserves the counts. At most n/2 positions disagree. On the other
+positions use identical labels on both sides to bring both bit
+columns to weight n/2. Hence a pair of basis tensors from B×B has
+nonzero inner product between the two images, a contradiction.
+
+Future work on 2 should allow operations mixing coordinates or
+nonorthogonal linear independence. The dimension-free question itself
+is settled by #670. Neither obstruction rules out the sharp factor.
