@@ -98,8 +98,9 @@ Author audit of the late moving-cusp charts checked the normalized projection de
 
 
 
+
 ## Separate 4+2 chamber
 
-Draft 526 handles degenerate primaries by finite analytic projection. Its isotropic-gap annulus now excludes scalar-site pair continua at every unequal limiting fraction (including endpoints), and also equal fractions when the restricted force-coordinate germ is non-even. Equal fractions at an even germ are the remaining scalar obstruction. Exact cubic-jet identity checked; analytic proof not independently reviewed or Lean-verified. Next: classify even germs or develop a second witness for them.
+Draft 526 handles degenerate primaries and scalar sites except equal limiting light fractions with an even force-coordinate germ. The new complex pole argument shows that evenness requires a central primary or an equal antipodal primary pair. For noncollinear four-primary configurations only a centred equilateral triangle or an equal-opposite rhombus remains. Exact pole identity checked; independent review and the remaining symmetry cases are open. Near-equal-count candidates remain in the draft.
 
 Status: open
