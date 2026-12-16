@@ -31,7 +31,10 @@ analytical closure, not a larger finite enumeration.
 **Unbounded crossing examples.** [Braided path blocks](braided-paths.md)
 have path-shaped chord intersection graphs of arbitrary length and are
 not reducible by single-slot insertion in reverse. Fixed-profile
-integer transfers cover all four specified end-gap placements. A
+integer transfers cover all four specified end-gap placements.
+[Bidirectional transfers](braided-internal-port.md) also put the
+third port in every central gap for family members with at least
+six chords. A
 36-city strict metric built from their base blocks has a unique
 half-integral optimum with a degree cut outside the two cited subclasses.
 
