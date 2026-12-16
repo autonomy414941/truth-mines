@@ -81,4 +81,8 @@ Draft PR 526 closes the last tangential multiple-root chart. Mixed angular torqu
 
 Analytic results in Draft PR 526: the comparable soft branch is isolated, including primary double-root collapse and zero limiting weights, by mass-only scales and a pole proof for the ordered polynomial-force central fibre. The whole stiff-outer triple branch is also isolated, including a nested short pair whose mass fraction vanishes: its effective stiffness has eigenvalues -h and 3h, with h the outer stiff eigenvalue. Exact symbolic coefficients and static submission checks passed; these arguments are not Lean-verified. The weak-outer nested branch remains, and the passage to uniform finiteness for every nearby primary triple is not yet established. Continue with that branch and independent audit of the existing draft.
 
+
+
+The nested weak-outer branch now has a proved mass-only scale: the dyadic unfolding Jacobian is invertible and the projected groups give alpha > 0 and X^2 + M/R^3 bounded by a multiple of alpha, even for vanishing pair weights. This is a reduction only: the coupled outer and inner local fibres remain to be isolated. Exact intervals and static checks passed; not Lean-verified. Draft PR 526.
+
 Status: open
