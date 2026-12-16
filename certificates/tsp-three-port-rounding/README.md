@@ -241,6 +241,16 @@ cores of arbitrary arm length and can therefore glue across tight
 path cuts. Independent replay checks the shortened building blocks;
 the structural reductions restore arbitrarily long mandatory runs.
 
+## A cycle-rank three canonical family
+
+[The K4 core extension](canonical-mixed-k4.md) permits one
+arbitrarily subdivided arm with nonunit weights and arbitrary
+unit subdivisions on all other arms. The theorem uses exact
+aggregate deficit vertices and respects every unit core edge
+in every certified state. A fully positive counterexample
+shows why the simpler core-Hamilton decomposition does not
+suffice even with one subdivision.
+
 ## Replay
 
 From the repository root:

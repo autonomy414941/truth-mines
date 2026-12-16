@@ -466,6 +466,23 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_canonical_theta.py", "--test-missing"]
 timeout_seconds = 120
 
+[[claims.inputs]]
+path = "canonical-k4-single-laws.xz"
+sha256 = "e101fde8300493f34c55d155e3e80c441fbed2f1bbcb7daa9f2e9c2f619a9f9e"
+
+[[claims.checks]]
+name = "canonical-k4-single-subdivision"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_canonical_k4_single.py"]
+timeout_seconds = 180
+expect_stdout_contains = ["PASS all 6596 exact K4 canonical laws with every unit core edge mandatory"]
+
+[[claims.checks]]
+name = "reject-truncated-k4-single-subdivision"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_canonical_k4_single.py", "--test-missing"]
+timeout_seconds = 30
+
 [[claims]]
 id = "eleven-fourteen-edge-complete-regeneration"
 summary = "Regenerate all maximal-support eleven-slot extrema and check exact equality with the verified law fixture."
