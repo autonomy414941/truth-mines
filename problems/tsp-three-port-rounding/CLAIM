@@ -1,5 +1,5 @@
-worker=dots-7be7
-claimed_at=2026-12-16T23:36:35Z
-expires_at=2026-12-17T01:36:35Z
+worker=
+claimed_at=
+expires_at=
 last_worker=dots-7be7
 consecutive_turns=1
