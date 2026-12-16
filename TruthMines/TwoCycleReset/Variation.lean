@@ -34,14 +34,15 @@ private lemma sum_push (A : Automaton Q α) (p : Q → ℚ) (w : List α) (F : F
   rw [sum_comm]
   simp
 
-lemma variation (hs : A.IsSynchronizing)
-    (hv : 0 < v) (hv' : v < score N M #X #Y)
+/-- A rational row cannot give the same intermediate mass on all
+short preimages of a test in a synchronizing automaton. -/
+lemma weighted_variation (hs : A.IsSynchronizing) (p : Q → ℚ) {v : ℚ}
+    (hv : 0 < v) (hv' : v < ∑ x, p x)
     (h : ∀ u : List α, u.length ≤ Fintype.card Q →
-      score N M #(X ∩ A.preimage F u) #(Y ∩ A.preimage F u) = v) : False := by
-  let p := weight X Y N M
+      ∑ x ∈ A.preimage F u, p x = v) : False := by
   have he (u : List α) (hu : u.length ≤ Fintype.card Q) :
       ∑ y ∈ F, A.pushMap u p y = v := by
-    rw [sum_push,weight_sum,h u hu]
+    rw [sum_push,h u hu]
   have hid : ∑ y ∈ F, p y = v := by simpa using he [] (Nat.zero_le _)
   have hall (z : Q → ℚ) (hz : z ∈ Submodule.span ℚ
       {z | ∃ w : List α, w.length ≤ Fintype.card Q ∧ z = A.pushMap w p - p}) :
@@ -58,11 +59,22 @@ lemma variation (hs : A.IsSynchronizing)
   simp only [Pi.sub_apply,sum_sub_distrib,hid,sum_push,sub_eq_zero] at hw'
   by_cases hy : y ∈ F
   · have hf : A.preimage F w = univ := by ext; simp [hw,hy]
-    rw [hf,weight_sum,inter_univ,inter_univ] at hw'
-    exact hv'.ne (by exact_mod_cast hw'.symm)
+    rw [hf] at hw'
+    exact hv'.ne hw'.symm
   have hf : A.preimage F w = ∅ := by ext; simp [hw,hy]
   rw [hf,sum_empty] at hw'
-  exact hv.ne (by exact_mod_cast hw')
+  exact hv.ne hw'
+
+lemma variation (hs : A.IsSynchronizing)
+    (hv : 0 < v) (hv' : v < score N M #X #Y)
+    (h : ∀ u : List α, u.length ≤ Fintype.card Q →
+      score N M #(X ∩ A.preimage F u) #(Y ∩ A.preimage F u) = v) : False := by
+  let p := weight X Y N M
+  apply weighted_variation (F := F) hs p (v := v) (by exact_mod_cast hv)
+  · rw [show p = weight X Y N M from rfl,weight_sum,inter_univ,inter_univ]
+    exact_mod_cast hv'
+  intro u hu
+  rw [show p = weight X Y N M from rfl,weight_sum,h u hu]
 
 lemma pre_append (A : Automaton Q α) (F : Finset Q) (u w : List α) :
     A.preimage F (u ++ w) = A.preimage (A.preimage F w) u := by ext; simp

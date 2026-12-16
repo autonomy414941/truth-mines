@@ -16,7 +16,7 @@ namespace TruthMines.TwoCycleReset
 variable {Q α : Type*} [Fintype Q] [DecidableEq Q] {A : Automaton Q α}
     {c : α} {S X Y : Finset Q} {m n K D E L : ℕ}
 
-private lemma rotate (H : Cycle A c X) {w : List α} {y : Q}
+lemma rotate (H : Cycle A c X) {w : List α} {y : Q}
     (h : #X < #(S ∩ X) * #(X ∩ A.preimage {y} w)) :
     ∃ z, z.length ≤ Fintype.card Q + w.length ∧ #(A.image S z) < #S := by
   let T := S ∩ X

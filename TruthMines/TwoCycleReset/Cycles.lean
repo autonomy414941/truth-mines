@@ -97,7 +97,7 @@ lemma Cycle.sum_turn {R : Type*} [AddCommMonoid R] (H : Cycle A c X)
   exact (sum_image hi).symm.trans (congrArg (fun S : Finset Q => ∑ y ∈ S, f y) (H.cover hx))
 
 omit [DecidableEq Q] in
-private lemma extract_cycle (H : Closed A c X) : ∃ Y ⊆ X, Cycle A c Y := by
+lemma extract_cycle (H : Closed A c X) : ∃ Y ⊆ X, Cycle A c Y := by
   classical
   let S := X.powerset.filter (Closed A c)
   have he : S.Nonempty := ⟨X,mem_filter.mpr ⟨mem_powerset.mpr (Subset.refl _),H⟩⟩
@@ -109,7 +109,7 @@ private lemma extract_cycle (H : Closed A c X) : ∃ Y ⊆ X, Cycle A c Y := by
 
 variable [Fintype Q]
 
-private lemma enters (H : Closed A c X) (h : ∀ Y, Closed A c Y → Disjoint X Y → False)
+lemma enters (H : Closed A c X) (h : ∀ Y, Closed A c Y → Disjoint X Y → False)
     (x : Q) : turn A c x (Fintype.card Q) ∈ X := by
   let n := Fintype.card Q
   by_contra hn
