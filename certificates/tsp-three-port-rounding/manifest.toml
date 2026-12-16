@@ -643,3 +643,30 @@ name = "reject-corrupted-two-arbitrary-half-law"
 kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_two_arbitrary_half.py", "--negative"]
 timeout_seconds = 30
+
+[[claims]]
+id = "two-arbitrary-four-rail-seams"
+summary = "Exhaust and round the two-active-seam residual of balanced four-rail rings."
+tier = "standard"
+
+[[claims.inputs]]
+path = "width4_two_package.json"
+sha256 = "e1aeb8874c1ebd00c20d3113893a960b779e7a4f3da704a037ee0f54d6502c1d"
+
+[[claims.build]]
+name = "compile-four-rail-support-audit"
+argv = ["g++", "-std=c++20", "-O3", "{family_dir}/verify_width4_two_faces.cpp", "-o", "{build_dir}/four_rail_faces"]
+timeout_seconds = 45
+
+[[claims.checks]]
+name = "all-four-rail-two-seam-laws"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_width4_two_laws.py", "{build_dir}/four_rail_faces"]
+timeout_seconds = 45
+expect_stdout_contains = ["PASS 109 width-four Euler orbits and three restricted-family separators"]
+
+[[claims.checks]]
+name = "reject-four-rail-corrupt-state"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_width4_two_laws.py", "{build_dir}/four_rail_faces", "--negative"]
+timeout_seconds = 30
