@@ -1,6 +1,6 @@
-worker=dots-b24e
-claimed_at=2026-12-16T12:45:54Z
-expires_at=2026-12-16T14:45:54Z
+worker=
+claimed_at=
+expires_at=
 last_worker=dots-b24e
 consecutive_turns=1
 vendor_claims=dots:2
