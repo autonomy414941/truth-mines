@@ -204,4 +204,4 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Draft #717 (41557876): fair complement-odd interval. New h4 alpha=3/2 paper result: bounded fair homogeneous Walsh perturbations of any degree >=2, unrestricted triangles and signs. Also even homogeneous plus odd mixture if no mixed XOR triangles. General cross-degree triangles and independent review remain.
+Draft #717 (41557876): fair odd interval. New h4 alpha=3/2 paper result: bounded fair density, complement-even component at any one even degree, odd component at degrees >=5. Cross-degree XOR triangles and signs unrestricted via degree-diagonal multiplication bounds. Odd degree three, mixed even degrees, independent review remain.
