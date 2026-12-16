@@ -19,6 +19,8 @@ Determine if the symmetric point of Shannon's independent-input region, near 0.6
 
 ## Next
 
+Argument and rational computation after #697: replacing the last tests by *any* exact nonadaptive exchange for all disjoint k-sets on i+2k points cannot reach even .61694 under the same worst-list price. For i≥.468m, L uses require .61694 L ≥ E(i,k)−.193i−O(log m), E the binary binomial entropy. Encoder fibers have bounded size by average intersection, every input has at least log₂ binom(i+k,k) ones, and the latter count of possible neighbors is at most φ^L by a two-sided path budget. See the accompanying log for constants and quantifiers. This leaves adaptive exchange, short residual lists, exploiting which pairs actually survive, or a different disclosure cost. Pairing positions and optimizing small local strategies numerically gave no gain at the critical density.
+
 Investigate the constraints on jointly reachable private history classes. The one-step bound treats arbitrary correlations as free. Can temporal or structural constraints improve the bound enough to exclude the symmetric independent point? On the constructive side, seek a way to reuse positions in which both sides are silent. They survive every iteration of the current rule.
 
 ## Branch / PR
@@ -52,7 +54,7 @@ At r=.61 take a=.45. Zero rounds cost .992774, one optimized round .938274. With
 
 ## Early disclosure
 
-Lean: [PR #697](https://github.com/tomato414941/truth-mines/pull/697), zero-error-early-disclosure, all 23 selected modules passed builds and the compiled audit. In the first union choose j−k marked locations as above, but disclose the marks and short index by list coding *before* testing for the unmarked locations. Given one's own silence set the opposite marks lie in just m positions. After exchange only i+2k tests remain. Ignoring logarithmic overhead, the net cost in nats is
+Lean: [PR #697](https://github.com/tomato414941/truth-mines/pull/697), merged after unanimous approval, all 23 selected modules passed builds and the compiled audit. In the first union choose j−k marked locations as above, but disclose the marks and short index by list coding *before* testing for the unmarked locations. Given one's own silence set the opposite marks lie in just m positions. After exchange only i+2k tests remain. Ignoring logarithmic overhead, the net cost in nats is
 
     log binom(m,i) − log binom(i+k,k) + (i+2k) R.
 
