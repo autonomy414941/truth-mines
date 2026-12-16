@@ -8,19 +8,21 @@ Determine the nonadaptive zero-error region for Blackwell's binary multiplying c
 
 ## Central gap
 
-The product bound |𝒜| |ℬ| ≤ 2.25ⁿ settles the symmetric rate. The known inner bound uses weight p and q families cut by qn and pn independent parity checks, respectively, and time sharing. This leaves an asymmetric tradeoff open. Even the endpoint behavior as one rate tends to one is of interest.
+The product bound |𝒜| |ℬ| ≤ 2.25ⁿ settles the symmetric rate. The known inner bound uses weight p and q families cut by qn and pn independent parity checks, respectively, and time sharing. This leaves an asymmetric tradeoff open. The linear order as one rate tends to one is now settled, with the coefficient still between the inner bound and 101/42.
 
 ## Ruled out
 
 - Argument: closing the sum-rate bound alone does not determine the asymmetric region. At the endpoint with |ℬ| = 2ⁿ every coordinate must be visible to family ℬ, forcing |𝒜| = 1.
 
+- Lean: a logarithmically divergent ratio of the first rate to the deficit of the second is impossible without feedback. The linear estimate holds even before taking the closure.
+
 ## Next
 
-Study weighted support functions via scaled noisy masks with flexible odds. Look especially at the behavior near one-way communication and at equality conditions in the symmetric bound.
+The nonadaptive corner is linear up to constants. The sharp coefficient and the full region remain open. Consider a joint induction that uses the second decoding condition throughout. The one-sided generating polynomial upper bound also appears to have a matching asymptotic construction using random linear codes and their information sets.
 
 ## Branch / PR
 
-No submission yet.
+`cancellative-rate-region`, [PR #595](https://github.com/tomato414941/truth-mines/pull/595) Ready. All six scoped modules passed local build and compiled audit, static gate passed.
 
 ## Weighted induction
 
@@ -28,4 +30,4 @@ Varying the odds of a single mask leaves a singular entropy derivative at the on
 
     X(x)^t Y(y) ≤ max(1+y, (1+x)^t(1+y/2^t))^n
 
-for 0≤x≤1 and y≥0, even with separate coordinate weights. Use t=7/4, x=449/1600, y=1 for factor 2. Now impose cancellation in the other direction, giving 2^|a| |ℬ| ≤ 2ⁿ for every a. As x^6 ≥ 2^(-11), this implies 42 log₂ |𝒜| ≤ 101 (n−log₂ |ℬ|). Goal is to check the entire bound in Lean.
+for 0≤x≤1 and y≥0, even with separate coordinate weights. Use t=7/4, x=449/1600, y=1 for factor 2. Now impose cancellation in the other direction, giving 2^|a| |ℬ| ≤ 2ⁿ for every a. As x^6 ≥ 2^(-11), this implies 42 log₂ |𝒜| ≤ 101 (n−log₂ |ℬ|). Checked in Lean as `TruthMines.Cancellative.Decodes.weighted`, `corner_bound_nat` and `no_feedback_corner`.
