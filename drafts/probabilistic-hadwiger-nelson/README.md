@@ -177,3 +177,6 @@ Integrating the source's Bessel inequality against this color's radial spectral 
 Sum over the four colors and use \(\sum\delta=1\). The source certificate gives \(1-4\psi_T=21005781132/2^{40}\) and \(\psi_0=503458390936/2^{40}\), producing the displayed fraction.
 
 Download the [pinned input JSON](https://raw.githubusercontent.com/decalion89/chromatic-number-of-the-plane/cb660f322dce47a773f347d39818ffc46e6ca72c/data/forbidden_distances/m1/certificates/m1_x26.json), and run `node drafts/probabilistic-hadwiger-nelson/verify-four-color-bound.cjs <certificate.json>`. The checker validates the pinned input blob; the external Bessel and congruence checks remain upstream.
+## A limitation of three-point constraints
+
+[The three-point obstruction](three-point-obstruction.md) gives explicit consistent local laws on all sets of at most three planar points, with zero unit-distance agreement and a globally positive-semidefinite labeled two-point kernel for every \(k\ge5\). These laws are not global colorings; the argument isolates what this low-order joint relaxation cannot detect.
