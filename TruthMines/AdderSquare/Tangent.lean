@@ -76,7 +76,7 @@ private theorem right_end :
   have hu : v.q-1 ≤ (v.t+1) * v.D := by linarith [v.D_bound, v.q_ge]
   linarith only [h, mul_le_mul_of_nonneg_left hu v.q_pos.le]
 
-private theorem tangent_power {x y m : ℝ} (hx : 0 < x) (hy : 0 ≤ y) (hm : 1 ≤ m) :
+theorem tangent_power {x y m : ℝ} (hx : 0 < x) (hy : 0 ≤ y) (hm : 1 ≤ m) :
     x^m + m * x^(m-1) * (y-x) ≤ y^m := by
   have he : -1 ≤ (y-x)/x := (le_div_iff₀ hx).mpr (by linarith)
   have hh := mul_le_mul_of_nonneg_right (one_add_mul_self_le_rpow_one_add he hm)

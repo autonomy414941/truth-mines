@@ -29,7 +29,7 @@ theorem size_nonneg (f : Ω → ℝ) : 0 ≤ v.size f := lp_nonneg _ (fun _ ↦ 
 theorem size_power (f : Ω → ℝ) : v.size f ^ v.a = ∑ x, |f x|^v.a :=
   lp_power v.a_pos (fun _ ↦ abs_nonneg _)
 
-private theorem size_two (f : Ω → ℝ) :
+theorem size_two (f : Ω → ℝ) :
     v.size f ^ 2 = lp (v.a/2) (fun x ↦ f x ^ 2) := by
   have hh : 0 ≤ ∑ x, |f x|^v.a := by positivity
   simp only [size, lp, sq_power, ← rpow_mul_natCast hh, Nat.cast_ofNat]

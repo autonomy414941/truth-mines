@@ -18,7 +18,7 @@ open scoped Classical
 
 def avg (q z : ℝ) : ℝ := ((1+z)^q + (1-z)^q)/2
 
-private def grad (q z : ℝ) : ℝ := q * ((1+z)^(q-1) - (1-z)^(q-1))/2
+def grad (q z : ℝ) : ℝ := q * ((1+z)^(q-1) - (1-z)^(q-1))/2
 
 variable {q d z : ℝ}
 
@@ -27,7 +27,7 @@ theorem avg_pos (q : ℝ) (hz : 0 ≤ z) (hu : z < 1) : 0 < avg q z := by
   unfold avg
   positivity
 
-private theorem diff_avg (q : ℝ) (hz : 0 ≤ z) (hu : z < 1) :
+theorem diff_avg (q : ℝ) (hz : 0 ≤ z) (hu : z < 1) :
     HasDerivAt (avg q) (grad q z) z := by
   convert ((((hasDerivAt_id' z).const_add 1).rpow_const (p := q) (.inl (by positivity))).add
     (((hasDerivAt_id' z).const_sub 1).rpow_const (p := q)
@@ -36,7 +36,7 @@ private theorem diff_avg (q : ℝ) (hz : 0 ≤ z) (hu : z < 1) :
   unfold grad
   ring
 
-private theorem diff_grad (q : ℝ) (hz : 0 ≤ z) (hu : z < 1) :
+theorem diff_grad (q : ℝ) (hz : 0 ≤ z) (hu : z < 1) :
     HasDerivAt (grad q) (q * (q-1) * avg (q-2) z) z := by
   convert (((((hasDerivAt_id' z).const_add 1).rpow_const (p := q-1) (.inl (by positivity))).sub
     (((hasDerivAt_id' z).const_sub 1).rpow_const (p := q-1)

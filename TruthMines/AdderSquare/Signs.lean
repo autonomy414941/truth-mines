@@ -20,7 +20,7 @@ variable {m q x y d : ℝ}
 theorem sq_power (q x : ℝ) : (x^2) ^ (q/2) = |x|^q := by
   rw [← sq_abs, ← rpow_two, ← rpow_mul (abs_nonneg _), mul_div_cancel₀ _ (by norm_num : (2:ℝ) ≠ 0)]
 
-private theorem shift_mean (hm : 1 ≤ m) (hx : 0 ≤ x) (hy : 0 ≤ y) (hd : 0 ≤ d) :
+theorem shift_mean (hm : 1 ≤ m) (hx : 0 ≤ x) (hy : 0 ≤ y) (hd : 0 ≤ d) :
     (((x+d)^m + (y+d)^m)/2) ^ m⁻¹ ≤ ((x^m + y^m)/2) ^ m⁻¹ + d := by
   have hh := Real.Lp_add_le_of_nonneg (univ : Finset Bool) (f := fun b ↦ if b then x else y)
     (g := fun _ ↦ d) hm (by intro i _; split <;> assumption) (fun _ _ ↦ hd)
