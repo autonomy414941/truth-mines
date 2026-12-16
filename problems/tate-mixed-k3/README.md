@@ -11,3 +11,23 @@ For the primitive sextic pair with field F(sqrt(-(12-theta))), where theta satis
 The adjoint product is a totally positive integer lambda of F, all conjugates at most the degree product by the two orthogonal projections. Over the complex numbers this uses the integral cohomology graph actions and Hodge metric. In the finite-field Galois case, the two deck groups act on the transcendental part of a common minimal model; every word acts with finite order by Esnault–Srinivas, so Schur's theorem makes the generated linear group finite. Integral group-ring actions and a group-invariant positive metric then give integrality and the same bound.
 
 Norm valuation parity at the degree-one nonsplit branches theta=62 modulo 67 and theta=582 modulo 881 forces lambda divisible on both, since r has valuation one on each. If the projection product is at most 78, Lagrange interpolation bounds the integer coefficients of lambda=a+b theta+c theta^2 by |a|,|b|<=390 and |c|<=78. CRT with exact rational interval evaluation finds zero possible candidates. The independent checker was added to PR 542 and passed, as did the static gate. The first nonzero correspondence and arbitrary non-Galois projections in finite characteristic remain open.
+
+## Recovered research checkpoint
+
+### Argument — mixed-height D4 block, awaiting independent proof review
+
+The proposed reduction for ordinary and almost ordinary CM abelian surfaces isolates a four-dimensional exceptional codimension-two component on A x B^2. The other minimal relations in degree six should follow from its exterior products and polarization contractions. The four lines of this component all need to be covered; nonvanishing on an arbitrary single local eigenline is not asserted to suffice.
+
+A candidate route uses a curve correspondence on B x E, with B almost ordinary and E supersingular, and asks for nonzero projection to the primitive H^2(B) tensor H^1(E) component. A Frobenius polynomial in the B factor isolates the proposed target for a projected self-intersection calculation. A nonzero self-intersection on the full primitive cohomology, without this projection, is insufficient. Factorwise CM lifting of the odd-degree target via an elliptic curve is obstructed by the imaginary quadratic character. The withdrawn version of arXiv:2609.27916 is not a proof or an input here.
+
+### Computation — finite-field candidate
+
+For the genus-two curve y^2 = x^5 + x^3 + x^2 + 2, exact point counts are 3 over F_3 and 15 over F_9, including the point at infinity. An independent finite-field enumeration reproduced both counts. They give the genus-two Frobenius polynomial x^4 - x^3 + 3x^2 - 3x + 9 over F_3; its Newton slopes are 0, 1/2, 1/2, 1. The proposed ordinary companion over F_9 has polynomial x^4 - x^3 + x^2 - 9x + 81; its role in the construction is part of the written candidate, not an independently verified correspondence.
+
+### Unverified next step
+
+Construct the characteristic-three curve family and compute the target-projected intersection. One proposed sufficient route is to verify positive Gross–Schoen height together with ordinarity of the Jacobian of the base double cover, or to prove directly that the base has no nonzero homomorphisms to the unwanted factors. Neither the candidate family's required properties nor existence of the missing algebraic correspondence has been established. No new PR or Lean proof is claimed.
+
+### Separate written obstructions, not independently reviewed
+
+The work after PR #542 explores unbounded degree requirements for correspondences between same-spectrum non-scalar K3 pairs at fixed characteristic (with the finite field allowed to vary), and necessary conditions on a common surface, including geometric genus at least two. These are written candidates, not a construction of a correspondence. In the degree arguments distinguish projection-degree products (with a common Galois cover or the stated positivity inputs in finite characteristic) from cycle degree in a fixed projective model.
