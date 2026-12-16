@@ -1,6 +1,6 @@
 # Strong spatial mixing and uniqueness of the square-lattice hard-core gas
 
-Status: open
+Status: solved
 
 ## Target
 
@@ -15,7 +15,7 @@ The Weitz recursion writes the occupation ratio at a vertex as the activity time
 - Argument: an endpoint-only proof of uniqueness is insufficient for the threshold, since monotonicity of uniqueness in uniform activity is open. The recent numerical work involving Peierls contours addresses the coexistence side.
 
 - Computation: on 1,000 adaptively sampled masks at activity 2.85, eliminating a diagonal pair of sites gave estimated contraction factor 1.032 or worse across eight order choices versus 1.017 for single-site elimination. This discourages this choice of block but does not disprove block contraction.
-- Computation: a 22,081-state certificate reaches 2.75 with factor 4999/5000 but is superseded. Checked exact arithmetic, re-read the newer Left to Solve submissions directly and confirmed higher claims. No submission of this value.
+- Computation: a 22,081-state certificate reaches 2.75 with factor 4999/5000 but is superseded. Checked exact arithmetic, re-read the newer Left to Solve submissions directly and confirmed higher claims. This is used only as the bottom part of the full interval.
 
 ## First approach
 
@@ -38,12 +38,18 @@ For a central radius-three diamond, take the boundary of the overlap with its un
 
 Floating-point inequalities hold at activity 2.75 with test radius three and outer radius seven, and at activity 2.7 with test radius four and outer radius six. The latter reduces 6,480 test columns to numerical rank 1,135. This method uses homogeneity and can only give a uniqueness result.
 
-## Next
+## Interval proof
 
 Radius eight has 1,429,516 dihedral classes of blocked masks and 21,887,887 strict comparisons. Add local events on this blocked shell. The event that none of a set of inner sites is blocked is the vacancy event on their exterior neighbors. For short windows this set of exterior neighbors is an isometric translate of a subset of the central radius-three shell. These translate between colors, so add the two vacancy indicators with the same coefficient. At activity 2.88 these additions permit positive numerical margins with radius-three tests.
 
-Computation: freezing the test at activity 2.88 fails at 2.8799. To continue it smoothly, match its conditional expectation on the radius-five shell by least squares at nearby activities, then interpolate the coefficients. Four polynomial witnesses now pass sampled values throughout 2.75 to 2.88. An integer interval replay is in progress. It must bound the Taylor tail, rounding costs and parameter dependence over each entire band. The low activity certificate is used up to 2.75.
+Computation: freezing the test at activity 2.88 fails at 2.8799. To continue it smoothly, match its conditional expectation on the radius-five shell by least squares at nearby activities, then interpolate the coefficients. Four polynomial witnesses cover [2.75,2.79], [2.79,2.82], [2.82,2.85] and [2.85,2.88]. An exact integer replay of all 87,551,548 strict comparisons has passed. The verifier propagates Taylor polynomials with 18 coefficients and a uniform remainder through the transfer and comparisons. A second replay verifies 2,826,496 tangent inequalities for the low-activity contraction. Both are outside Lean.
+
+Lean proves the reduction from the cylinder formulation of the Gibbs laws. The strict comparison on all visible flips permits a small perturbation adding the conditional marginal at the origin. Ordering the phases then forces the opposite inequality on this marginal as well. Translation by a lattice step exchanges the phases, so their one-site marginals agree everywhere and ordering forces equality of the laws. This argument only needs strict comparisons when the inner blocked mask changes.
+
+## Next
+
+The target of exceeding 2.864 is met at 2.88. The exact threshold and extension of strong spatial mixing to the same activity are open. Larger shells grow rapidly. A possible alternative is to add short translates of tests in several disjoint windows and reduce the constraints by lifting the transfer through a smaller separator.
 
 ## Branch / PR
 
-square-lattice-spatial-mixing, in progress.
+[square-lattice-spatial-mixing, PR 573](https://github.com/tomato414941/truth-mines/pull/573).
