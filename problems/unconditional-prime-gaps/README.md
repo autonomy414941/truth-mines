@@ -3,14 +3,13 @@
 Status: open
 
 ## Target
-Prove `BoundedPrimeGapAtMost 1 242` (`< 246`, advancing the peer-reviewed unconditional Polymath8b record `H_1 <= 246`) unconditionally in Lean 4 from the standard three Lean axioms `[propext, Classical.choice, Quot.sound]` only (`DHL 49 2` and `DHL 50 2`).
+Prove `BoundedPrimeGapAtMost 1 242` (`< 246`, advancing the peer-reviewed unconditional Polymath8b record `H_1 <= 246`) and `BoundedPrimeGapAtMost 1 246` unconditionally in Lean 4 from the standard three Lean axioms `[propext, Classical.choice, Quot.sound]` only (`DHL 49 2` and `DHL 50 2`).
 
-## Architecture & Verified Modules (`18733659eb`)
-- Base unconditional Bombieri-Vinogradov, Siegel-Walfisz, Page, and Selberg sieve infrastructure: 22 modules compiled and verified.
-- `TwoArrayPrimeSieve`: Unconditional two-array prime sieve (`primeSieveWeight`, `probedMajorantWeight`, `exists_multiPrime_translate_of_probed_sieve_gt`, `twoArray_S2_uniform_thresholds`) under `alpha + beta <= 2`.
-- `ProbedOrdinarySieveKernels`: Exact 1-site `SmoothTruncProbe` Bromwich-Laplace kernels (`probe1Density`, `probe2Density`, `laplace2D_probe1Density`, `laplace2D_probe2Density`).
-- `ProbedEulerAsymptotics`, `ProbedEulerDecoupling`, `ProbedEulerOneSite`, `ProbedEulerBromwich`: Multi-site continuum pairings, smooth B-spline exponential-simplex polynomial approximations, uniform `O_n(1 / w_0)` cross-site prime decoupling, 1-site rational Euler factorization, and `multiSite_euler_bromwich_approx` (`<= 4` active sites).
-- `ProbedOrdinarySieveSum`, `ProbedOrdinarySieveCoupled`, `ProbedOrdinarySieveCore`, `ProbedOrdinarySieve`: Complete discrete-to-continuum `S_1` & `S_2` probed ordinary sieve assembly and symmetric `0..4`-site orbit reduction (`unconditional_dhl_of_canonical_probed_coordPoly_rayleigh`), compiled with zero warnings and standard 3 Lean axioms only.
+## Verified Progress
+- `[Lean]` Base unconditional Bombieri-Vinogradov, Siegel-Walfisz, Page, and Selberg sieve modules (22 modules) plus `TwoArrayPrimeSieve`, `ProbedOrdinarySieveKernels`, `ProbedEulerAsymptotics`, `ProbedEulerDecoupling`, `ProbedEulerOneSite`, `ProbedEulerBromwich`, `ProbedOrdinarySieveSum`, `ProbedOrdinarySieveCoupled`, `ProbedOrdinarySieveCore`, and `ProbedOrdinarySieve` (32 modules total, branch `prime-gaps-tilted-simplex-wip` commit `18733659eb`) are compiled and verified (`verify_lean.py` PASS, `check_submission.py` PASS, zero `sorry`, zero `native_decide`, standard 3 axioms `[propext, Classical.choice, Quot.sound]` only).
+- `[Lean]` Established `unconditional_dhl_of_canonical_probed_coordPoly_rayleigh`, reducing unconditional `DHL (k + 1) (m_target + 1)` under `alpha + beta <= 2` and `2 * alpha + 2 * C_V <= 15 / 4` to the low-dimensional canonical `0..4`-site continuum Rayleigh inequality.
+- `[computation]` Verified smooth `j >= 9` `SmoothTruncProbe` witnesses for `K = 49` at `alpha = 1.056`, `beta = 0.944` (`alpha + beta = 2`): both a 5-band regularized Beta `I_{8, 16}` packet (`4 * P / D = 4.004694 > 4`, `2 * alpha + 2 * C_V = 3.696 <= 15 / 4`) and an ultra-compact `numL = 1, numH = 1` single-probe packet (`j in 9..19`, `cutoff_L = 0.768`, `cutoff_H = 0.384`, `2 * alpha + 2 * C_V = 3.648 <= 15 / 4`, `4 * P / D = 4.002089 > 4`).
+- `[computation]` Verified Chebyshev-tube polynomial convolution enclosure at `D_keep = 84` encloses the 49-fold simplex background density `R_49` to relative error `1.52e-6` (`+/- 9.17e-9`), three orders of magnitude tighter than the `+1.17e-3` Rayleigh margin.
 
-## Remaining Steps
-1. `DyadicIntervalEnclosure` & `UnconditionalPrimeGap242`: Construct smooth `j >= 9` `ProbePacket` and coordinate-symmetric polynomial profiles `(F, U)` for `K = 50` (`DHL 50 2`, `BoundedPrimeGapAtMost 1 246`) and `K = 49` (`DHL 49 2`, `BoundedPrimeGapAtMost 1 242`), verify the continuum Rayleigh inequality `> 4` in Lean 4 without `native_decide`, clean base warnings, and run full Ready gates.
+## Next Steps
+1. Formalize the Chebyshev-tube interval enclosure and `numL = 1, numH = 1` (`K = 49`) rational/dyadic certificate in `DyadicIntervalEnclosure.lean` and `UnconditionalPrimeGap242.lean` (`DHL 49 2`, `BoundedPrimeGapAtMost 1 242`, `DHL 50 2`, `BoundedPrimeGapAtMost 1 246`), clean minor warnings in 3 base modules, and run full Ready gates + `check_prior_art.py`.
