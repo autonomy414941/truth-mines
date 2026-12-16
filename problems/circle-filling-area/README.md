@@ -24,11 +24,18 @@ smooth fillings.
   rational chains of the same mass would contradict the rational
   examples reported by [Peng and Wu](https://doi.org/10.5281/zenodo.25225595).
   This does not decide the integral problem.
+- **Computation.** A sharp rational lower bound in the bipartite
+  injective hull fails already on the 14-cycle. An exact integer
+  check found 41 oriented squares with boundary twice that cycle.
+  On the same graph integer edge weights of square circulation at
+  most 8 have boundary circulation 164. Thus the rational minimum
+  appears to be 41/2 while a single circuit costs 21.
 
 ## Next
-Look for a global counting argument on the bipartite double cover,
-or exploit the specific signed boundary condition on squares.
-Track odd-cycle distances together with the cost of changing a cut.
+Certify the first strict gap in [Cossarini §14.1](https://arxiv.org/abs/2009.02415)
+in Lean, including sharp lower bounds through the 12-cycle and
+propagation to larger cycles. Examine how the integral 14-cycle
+obstruction can be used beyond the linear relaxation.
 
 ## Branch / PR
 Draft [#483](https://github.com/tomato414941/truth-mines/pull/483)
