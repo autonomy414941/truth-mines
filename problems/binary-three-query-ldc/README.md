@@ -1,6 +1,6 @@
 # Polynomial-length binary three-query locally decodable codes
 
-Status: open
+Status: parked
 
 Do there exist binary codes of dimension n and length N polynomial in n, with three queries, tolerating a fixed positive corruption fraction at a fixed positive decoding advantage?
 
