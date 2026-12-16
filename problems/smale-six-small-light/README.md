@@ -70,6 +70,6 @@ Author audit of the late moving-cusp charts checked the normalized projection de
 
 ## Boundary regimes for the six-body problem
 
-Draft 526 treats the one-positive normalized four-light weight vertex (uniform intermediate wedge) and every three-positive open face at any fixed positive binary. The face proof uses a complex pole obstruction for an anisotropic fixed-source test. It also counts 3192 near four comparable equal lights and equal primaries using the published PHU inputs. Author and static checks only; independent audit pending. Next test the two-positive edges: two vanishing labels may collide at an anisotropic two-source test point. The general four-positive region, one-positive primary boundary and mass-simplex interior remain.
+Draft 526 now treats all proper normalized four-light weight supports at any fixed positive binary. At a two-positive edge the only new coincident test pair uses the prior local projection and an anisotropic complex pole proof of non-evenness. Author argument and static check only. The residual binary boundary is four positive normalized weights in a common triangular-site anisotropic four-body cluster; 3192 is known in the equal neighbourhood on the cited PHU inputs. Next attack complex isolation of this last limiting model. Earlier 3+3, 4+2 and 5+1 transfers, the one-positive primary limit and interior remain distinct audit or research targets.
 
 Status: open
