@@ -1,6 +1,6 @@
 # One-Dimensional and Finite Cyclic Fuglede Conjecture
 
-Status: parked
+Status: open
 
 ## Target
 Prove or refute Fuglede's spectral-set conjecture in dimension one: a bounded measurable set $\Omega \subset \mathbb{R}$ of positive Lebesgue measure is spectral if and only if it tiles $\mathbb{R}$ by translations (equivalently, by Dutkay–Lai 2014 and Fu–Song `arXiv:2607.19858`, prove or refute the spectral-to-tiling direction $S\text{-}T(\mathbb{Z}_N)$ for all finite cyclic groups $\mathbb{Z}_N$).
@@ -35,8 +35,14 @@ Excluding the mixed outer-cut state ($\dim \mathcal{D} > 0$ and $\dim \mathcal{K
 - **[Lean + Literature] Positive-definite weak-tiling LP relaxation (`1_A * f = 1`, $f \ge 0, \widehat{f} \ge 0$):** Ruled out by the $60$-element cyclic lonely PD-tile in $\mathbb{Z}_{1800}$ (`Pullagurla` `zenodo.24881465`; `Fan–Kiss` `arXiv:2612.15147`; formalized in `TruthMines.FugledeLonelyPdTiles`).
 - **[Computation] Local single-block cyclic row-Gram exclusion of $r_{t, u} > 0$, unmatched-digit compression prior to reflection, & direct multi-prime Song–Wang Lemma 2.2:** Blocked respectively by $\mathbb{Z}_{1729}$ ($k=222$), $J_p(A)=J_p(B)=\{2\}$ at $n=2, v=1$, and $\mathbb{Z}_{15}$ cross-order partition.
 
+## Current direction
+**[Computation]** Rechecked the outer rank congruence at order 360, size 15 by enumerating the pairs of five-part partitions. Besides the two cases above it permits (11,1,1,1,1) opposite (3,3,3,3,3), which is impossible since odd size forces injection into the odd part, of capacity 9 per slice.
+
+**[Argument, exploratory]** Target the full spectral-to-tiling implication. Test what can be recovered by replacing cyclic Fourier digits with independent local character bases, and by exploiting arithmetic constraints on the resulting projections. In particular test whether an odd-size pair always projects to the odd part and whether exceptional outer ranks can coexist across distinct primes.
+
 ## Next
 Close the $n = 1$ binary-slice `MIXED = 0` exclusion on $\mathbb{C}_r \times \mathbb{C}_{p^n q^a}$ ($r$ odd prime, beginning with $k \in \{15, 30\}$ on $\mathbb{Z}_{360} \cong \mathbb{C}_5 \times \mathbb{C}_{72}$ and proving full odd-$k$ $2$-Sylow projection $\mathbb{C}_M \times \mathbb{C}_{2^a} \to \mathbb{C}_M$) to settle unrestricted $\mathbb{Z}_{p^n q^a m}$ (removing Uyar's $p > 2^a$ and $p > \gcd(2, m) q^{a-1}$ bounds) or extend binary-slice Galois upgrading across all $\mathbb{C}_b$.
 
 ## Branch / PR
 None (exploratory analysis only).
+
