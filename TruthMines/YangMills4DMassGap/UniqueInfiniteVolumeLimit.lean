@@ -4,10 +4,10 @@ public import Mathlib.Topology.MetricSpace.Cauchy
 public import TruthMines.YangMills4DMassGap.VolumeUniformClusterGap
 
 /-!
-# Uniqueness and Universal Aspect-Ratio-Independent Convergence of the Infinite-Volume 4D `SU(N)` `ℤ⁴` Glueball Limit
+# Uniqueness and Universal Aspect-Ratio-Independent Convergence of the Infinite-Volume 4D `SU(N)` `ℤ⁴` Connected Spatial-Plaquette Correlator (`0 < β < 1 / 72`)
 
 Eliminates Tychonoff subsequential compactness from the 4D `SU(N)` thermodynamic limit in the
-non-perturbative Dobrushin regime `0 < β < 1 / 72` by coupling finite boxes `Lbox M` directly into
+strong-coupling Dobrushin regime `0 < β < 1 / 72` by coupling finite boxes `Lbox M` directly into
 arbitrary 4D periodic tori `L` (`∀ μ, M ≤ L μ`), proving:
 
 1. **Box-to-Torus Interior Heat-Bath Intertwining**
@@ -20,15 +20,15 @@ arbitrary 4D periodic tori `L` (`∀ μ, M ≤ L μ`), proving:
    operator:
    `linkGibbsUpdate (embedBoxLink L x₀ e₀) β (F ∘ restrictToBox x₀) U =
      linkGibbsUpdate e₀ β F (restrictToBox x₀ U)`.
-2. **4D Dobrushin Finite-Volume Comparison for Arbitrary Local Box Observables**
+2. **4D Dobrushin Finite-Volume Comparison for Arbitrary Continuous Local Box Observables**
    (`boxBoundaryDist`, `abs_wilsonExpectation_restrictToBox_sub_le`):
    Weighting box links by `exp(-γ * boxBoundaryDist e.1)` and sweeping `linkGibbsUpdate` across
-   all interior box links proves that for **every** continuous box observable `F` and **every** pair
-   of 4D periodic tori `L₁, L₂` (`∀ μ, M ≤ L₁ μ, L₂ μ`) and anchors `x₁, x₂` (`72 β e^γ < 1`),
-   `|⟨F ∘ restrict_{x₁}⟩_{N, L₁, β} - ⟨F ∘ restrict_{x₂}⟩_{N, L₂, β}|` is bounded exponentially in
-   the distance from the support of `F` to the box boundary, completely independent of the sizes or
-   aspect ratios of `L₁` and `L₂`.
-3. **Exponential Finite-Volume Cauchy Bound and Unique Canonical Infinite-Volume `ℤ⁴` Glueball Correlator**
+   all interior box links proves that for **every** continuous (`C⁰`) box observable `F` and
+   **every** pair of 4D periodic tori `L₁, L₂` (`∀ μ, M ≤ L₁ μ, L₂ μ`) and anchors `x₁, x₂`
+   (`72 β e^γ < 1`), `|⟨F ∘ restrict_{x₁}⟩_{N, L₁, β} - ⟨F ∘ restrict_{x₂}⟩_{N, L₂, β}|` is bounded
+   exponentially in the distance from the support of `F` to the box boundary, completely independent
+   of the sizes or aspect ratios of `L₁` and `L₂`.
+3. **Exponential Finite-Volume Cauchy Bound and Unique Canonical Infinite-Volume `ℤ⁴` Spatial-Plaquette Correlator**
    (`abs_sliceConnectedCorrelator_zeroSliceSpatialPlaquette_sub_le`,
    `infiniteVolumePlaquetteCorrelator`,
    `abs_sliceConnectedCorrelator_sub_infiniteVolume_le`,
@@ -36,12 +36,14 @@ arbitrary 4D periodic tori `L` (`∀ μ, M ≤ L μ`), proving:
    `unique_infiniteVolume_zeroSlicePlaquette_massGap`):
    Proves `|C_{P_{12}}^{(L₁, x₁)}(τ) - C_{P_{12}}^{(L₂, x₂)}(τ)| ≤ (64 √(72β) / (1 - √(72β))) e^{-m_Dob(β) R}`
    whenever `∀ μ, 2 R + τ + 3 ≤ L₁ μ, L₂ μ`, constructs the **unique canonical** infinite-volume
-   4D `SU(N)` (`N ≥ 2`) `0^{++}` glueball two-point function `infiniteVolumePlaquetteCorrelator N β : ℕ → ℝ`
-   without passing to any subsequence, proves convergence along **every** exhausting 4D torus
-   sequence `Lseq` (`∀ μ, Lseq k μ → ∞`, arbitrary anisotropic aspect ratios, even or odd extents!),
-   and establishes `0 < e^{-12β} v_Haar(N) ≤ G_∞(0) ≤ 1`, Osterwalder–Schrader reflection positivity,
-   monotone descent, three-point log-convexity, and exponential clustering at rate
-   `dobrushinMassGap β = -(1/2) ln(72β) > 0`.
+   4D `SU(N)` (`N ≥ 2`) connected spatial-plaquette two-point correlator
+   `infiniteVolumePlaquetteCorrelator N β : ℕ → ℝ` without passing to any subsequence, proves
+   convergence along **every** exhausting 4D torus sequence `Lseq` (`∀ μ, Lseq k μ → ∞`, arbitrary
+   anisotropic aspect ratios, even or odd extents!), and establishes
+   `0 < e^{-12β} v_Haar(N) ≤ G_∞(0) ≤ 1`, **full all-order Osterwalder–Schrader Hankel reflection
+   positivity** `IsHankelPositiveCorrelator G_∞` and `IsHankelPositiveCorrelator (fun t => G_∞ (2 * t))`,
+   monotone even-time descent, three-point log-convexity, and exponential clustering at explicit
+   `N`-independent rate `dobrushinMassGap β = -(1/2) ln(72β) > 0`.
 -/
 
 @[expose] public section
@@ -1347,9 +1349,9 @@ theorem abs_sliceConnectedCorrelator_zeroSliceSpatialPlaquette_sub_le
           Real.exp (-dobrushinMassGap β * (R : ℝ)) := by
         dsimp only [γ]; ring
 
-/-! ## Section 4: Unique Canonical Infinite-Volume 4D `SU(N)` `ℤ⁴` Glueball Two-Point Function -/
+/-! ## Section 4: Unique Canonical Infinite-Volume 4D `SU(N)` `ℤ⁴` Connected Spatial-Plaquette Two-Point Correlator -/
 
-/-- **Canonical Infinite-Volume 4D `SU(N)` `ℤ⁴` `0^{++}` Glueball Two-Point Correlator**:
+/-- **Canonical Infinite-Volume 4D `SU(N)` `ℤ⁴` Connected Spatial-Plaquette Two-Point Correlator**:
 Defined directly (with zero choice of subsequence) as the Cauchy limit of `sliceConnectedCorrelator`
 along `evenHypercubicTorus k = (2(k + 1))⁴`. -/
 noncomputable def infiniteVolumePlaquetteCorrelator (N : ℕ) (β : ℝ) (τ : ℕ) : ℝ :=
@@ -1438,7 +1440,7 @@ theorem abs_sliceConnectedCorrelator_sub_infiniteVolume_le
 Along **every** sequence of 4D periodic tori `Lseq : ℕ → Fin 4 → ℕ` whose four extents diverge
 (`∀ μ : Fin 4, Tendsto (fun k => Lseq k μ) atTop atTop` — regardless of anisotropic aspect ratios
 or even/odd parity!) and **every** site sequence `xseq : ∀ k, Site4D (Lseq k)`, the finite-volume
-glueball correlators converge (with no subsequence needed) to the unique canonical limit
+connected spatial-plaquette correlators converge (with no subsequence needed) to the unique canonical limit
 `infiniteVolumePlaquetteCorrelator N β τ`. -/
 theorem tendsto_infiniteVolumePlaquetteCorrelator_of_exhausting
     {N : ℕ} (hN : 1 ≤ N)
@@ -1477,19 +1479,21 @@ theorem tendsto_infiniteVolumePlaquetteCorrelator_of_exhausting
       hN hβ_pos hβ_lt τ hR1 (hK₀ k hk) (xseq k))
     hR_lt
 
-/-- **Unique Infinite-Volume 4D `SU(N)` (`N ≥ 2`) `ℤ⁴` Glueball Existence, Convergence, OS Positivity,
-and Mass-Gap Theorem (`0 < β < 1 / 72`)**:
+/-- **Unique Infinite-Volume 4D `SU(N)` (`N ≥ 2`) `ℤ⁴` Connected Spatial-Plaquette Correlator,
+All-Order OS Hankel Reflection Positivity, and Exponential Decay (`0 < β < 1 / 72`)**:
 For every non-Abelian gauge rank `N ≥ 2` and inverse coupling `0 < β < 1 / 72`, the canonical
-infinite-volume 4D `SU(N)` `0^{++}` glueball two-point function
+infinite-volume 4D `SU(N)` connected spatial-plaquette two-point correlator
 `G := infiniteVolumePlaquetteCorrelator N β` on `ℤ⁴` satisfies:
 1. **Universal aspect-ratio-independent thermodynamic convergence (uniqueness)**: along **every**
    exhausting 4D torus sequence `Lseq` (`∀ μ, Lseq k μ → ∞`) and site sequence `xseq`,
    `C_{P_{12}}^{(Lseq k, xseq k)}(τ) → G(τ)` without passing to any subsequence;
-2. **Strictly positive volume- and `N`-independent mass gap**: `0 < dobrushinMassGap β`;
-3. **Non-degenerate infinite-volume variance**:
+2. **Strictly positive volume- and `N`-independent decay rate**: `0 < dobrushinMassGap β`;
+3. **Non-degenerate infinite-volume zero-time variance**:
    `0 < e^{-12β} * haarTraceVariance N ≤ G(0) ≤ 1`;
-4. **Infinite-volume Osterwalder–Schrader reflection positivity, monotone decay, and three-point
-   log-convexity**: `IsContinuumOSCorrelator (fun t => G (2 * t)) ∧ Antitone (fun t => G (2 * t))`;
+4. **Full all-order Osterwalder–Schrader Hankel reflection positivity, monotone even-time decay,
+   and three-point log-convexity**: `IsHankelPositiveCorrelator G`,
+   `IsHankelPositiveCorrelator (fun t => G (2 * t))`, `IsContinuumOSCorrelator (fun t => G (2 * t))`,
+   and `Antitone (fun t => G (2 * t))`;
 5. **Exponential clustering across all Euclidean separations `τ ≥ 1`**:
    `∀ τ ≥ 1, |G(τ)| ≤ (64 √(72β) / (1 - √(72β))) * exp(-dobrushinMassGap β * τ)`, and
    `Tendsto G atTop (nhds 0)`. -/
@@ -1506,6 +1510,8 @@ theorem unique_infiniteVolume_zeroSlicePlaquette_massGap
     0 < Real.exp (-12 * β) * haarTraceVariance N ∧
     Real.exp (-12 * β) * haarTraceVariance N ≤ infiniteVolumePlaquetteCorrelator N β 0 ∧
     infiniteVolumePlaquetteCorrelator N β 0 ≤ 1 ∧
+    IsHankelPositiveCorrelator (infiniteVolumePlaquetteCorrelator N β) ∧
+    IsHankelPositiveCorrelator (fun t => infiniteVolumePlaquetteCorrelator N β (2 * t)) ∧
     IsContinuumOSCorrelator (fun t => infiniteVolumePlaquetteCorrelator N β (2 * t)) ∧
     Antitone (fun t => infiniteVolumePlaquetteCorrelator N β (2 * t)) ∧
     (∀ τ : ℕ, 1 ≤ τ →

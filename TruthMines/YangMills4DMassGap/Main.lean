@@ -11,7 +11,7 @@ public import TruthMines.YangMills4DMassGap.VolumeUniformClusterGap
 public import TruthMines.YangMills4DMassGap.UniqueInfiniteVolumeLimit
 
 /-!
-# 4D `SU(N)` Lattice Yang–Mills Theory: Non-Perturbative Bounds, Reflection Positivity, Center-Neutral Transfer Contraction, Infinite-Volume `ℤ⁴` Mass Gap, and Continuum Bridge
+# 4D `SU(N)` Lattice Yang–Mills Theory: Non-Perturbative Bounds, All-Order OS Hankel Reflection Positivity, Block-Transfer Contraction, Strong-Coupling `ℤ⁴` Dobrushin Limit, and Continuum Bridge
 
 Umbrella entry module re-exporting the machine-checked four-dimensional `SU(N)` Wilson lattice
 gauge theory suite (`TruthMines.YangMills4DMassGap`):
@@ -52,38 +52,45 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
      `rectWilsonLoop_logPerArea_twoSided_bounds`, and asymptotic string-tension recovery
      `asymptoticStringTension_linearPlusPerimeter_eq` (`σ > 0` confining vs `σ = 0` screened).
 
-4. **Center-Neutral Conditional-Transfer Contraction, Glueball OS Hankel Positivity, and Two-Loop RG Continuum Bridge**
+4. **Center-Neutral Block-Transfer Contraction, All-Order OS Hankel Positivity, and Non-Collapsing Continuum Bridge**
    (`TimeShiftAndZeroSlice`, `SliceCorrelatorHankel`, `FoldedSliceDecomposition`,
    `CenterNeutralClusterGap`, `ContinuumMassGapBridge`):
-   - Exact `ℤ_N` center-neutrality `IsZeroSliceSpatialObservable.temporalCenterTwist_eq`, folded-slice
-     conditional Gibbs transfer operator `foldedTransfer` with Doeblin `L²` contraction
-     `wilsonExpectation_foldedTransfer_sq_le`, full-spectrum all-observable periodic wrap-around
-     clustering `abs_sliceConnectedCorrelator_le_foldedCylinderDecay`, and concrete 4D periodic
-     `SU(N)` `0^{++}` spatial-plaquette glueball witness
-     `zeroSliceSpatialPlaquette_centerNeutral_pos_and_expDecay` (`0 < C_{P_{12}}(0)` and half-torus
-     `2 * t ≤ M` exponential decay).
-   - Two-loop `SU(N)` asymptotic-freedom exponent `51 / 121` (`twoLoopExponent_eq`), continuum OS
-     effective-mass descent (`continuumEffectiveMass_nonneg_and_antitone`), half-torus RG-scaled
-     physical mass-gap and block-collar contraction transfer
-     (`continuum_sliceCorrelator_exponential_massGap`, `continuum_massGap_of_blockCollarContraction`),
-     and exact UV sub-criticality limits `singleSlab_centerRate_div_twoLoopSpacing_tendsto_zero`
-     and `cylinderMassGap_div_twoLoopSpacing_tendsto_zero`.
+   - Sampled and unit-step OS Hankel matrix positive-semidefiniteness
+     (`sliceConnectedCorrelator_hankel_sampled_complex_nonneg`,
+     `sliceConnectedCorrelator_hankel_complex_nonneg`), single-plane and `S₃`-symmetric cubic
+     spatial-plaquette witnesses (`zeroSliceSpatialPlaquette`, `zeroSliceCubicScalarPlaquette`,
+     `sliceConnectedCorrelator_zeroSliceCubicScalarPlaquette_spatialPerm`), exact `ℤ_N`
+     center-neutrality `IsZeroSliceSpatialObservable.temporalCenterTwist_eq`, folded-slice
+     conditional Gibbs transfer `foldedTransfer`, and thickness-`ℓ` block transfer
+     `blockFoldedTransfer` (`HasBlockTransferContraction`,
+     `sliceConnectedCorrelator_le_of_blockTransferContraction`,
+     `sliceConnectedCorrelator_even_le_of_blockTransferContraction` via OS log-convex endpoint
+     interpolation `logConvex_pow_le_endpoints`).
+   - Two-loop `SU(N)` asymptotic-freedom exponent `51 / 121` (`twoLoopExponent_eq`), full all-order
+     continuum Hankel reflection positivity `IsHankelPositiveCorrelator`
+     (`continuum_sliceCorrelator_hankelPositive`), non-collapsing positive-time (`0 < G 1`)
+     two-sided exponential clustering and effective-mass convergence
+     (`continuumOSCorrelator_pos_and_twoSided_of_pos_one`), true block-transfer continuum mass-gap
+     scaling (`continuum_massGap_of_blockTransferContraction`), and UV sub-criticality limits
+     `singleSlab_centerRate_div_twoLoopSpacing_tendsto_zero` and
+     `cylinderMassGap_div_twoLoopSpacing_tendsto_zero`.
 
-5. **Volume-Uniform Dobrushin Contraction and Unique Infinite-Volume `ℤ⁴` Glueball Mass Gap**
+5. **Strong-Coupling Single-Link Dobrushin Contraction and Unique Infinite-Volume `ℤ⁴` Spatial-Plaquette Correlator (`0 < β < 1 / 72`)**
    (`SingleLinkDobrushin`, `VolumeUniformClusterGap`, `UniqueInfiniteVolumeLimit`):
    - Single-link `SU(N)` heat-bath operator `linkGibbsUpdate` with self-oscillation annihilation
      `linkOsc_linkGibbsUpdate_self`, neighbor Dobrushin bound `linkOsc_linkGibbsUpdate_ne_le`,
      `L`- and `N`-independent 4D hypercubic shared-plaquette degree `sum_sharedIncidentPlaquettes_le_eighteen`,
      and temporally weighted row contraction `weighted_dobrushin_row_sum_le` (`≤ 72 β e^γ`).
-   - Volume- and `N`-uniform all-observable exponential clustering
-     `abs_sliceConnectedCorrelator_le_volumeUniformDecay` (`72 β e^γ < 1`) and volume-uniform
+   - Volume- and `N`-uniform `C⁰` all-observable exponential clustering
+     `abs_sliceConnectedCorrelator_le_volumeUniformDecay` (`72 β e^γ < 1`), cubic scalar-plaquette
+     exponential decay `zeroSliceCubicScalarPlaquette_volumeUniform_expDecay`, and volume-uniform
      zero-time variance lower bound `zeroSliceSpatialPlaquette_correlator_zero_ge_volumeUniform`
      (`0 < e^{-12β} * haarTraceVariance N ≤ C_{P_{12}}(0) ≤ 1`).
    - Box-to-torus interior heat-bath intertwining `linkGibbsUpdate_restrictToBox`, finite-volume
-     Dobrushin comparison `abs_wilsonExpectation_restrictToBox_sub_le` for arbitrary local box
-     observables, exponential Cauchy bound `abs_sliceConnectedCorrelator_zeroSliceSpatialPlaquette_sub_le`,
-     and **unique canonical infinite-volume 4D `SU(N)` (`N ≥ 2`) `ℤ⁴` glueball existence, universal
-     aspect-ratio-independent convergence, OS positivity, and mass-gap theorem**
-     `unique_infiniteVolume_zeroSlicePlaquette_massGap` (`infiniteVolumePlaquetteCorrelator N β`,
-     `0 < β < 1 / 72`, `0 < dobrushinMassGap β = -(1/2) ln(72β)`).
+     Dobrushin comparison `abs_wilsonExpectation_restrictToBox_sub_le`, exponential Cauchy bound
+     `abs_sliceConnectedCorrelator_zeroSliceSpatialPlaquette_sub_le`, and unique subsequence-free
+     infinite-volume `ℤ⁴` connected spatial-plaquette two-point correlator
+     `infiniteVolumePlaquetteCorrelator N β` (`unique_infiniteVolume_zeroSlicePlaquette_massGap`,
+     with full all-order `IsHankelPositiveCorrelator` and exponential decay at rate
+     `dobrushinMassGap β = -(1/2) ln(72β) > 0` for `0 < β < 1 / 72`).
 -/

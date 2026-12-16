@@ -8,17 +8,20 @@ public import TruthMines.YangMills4DMassGap.TimeShiftAndZeroSlice
 
 Establishes across **all couplings `β ∈ ℝ`** and all `N` on even-time 4D periodic tori `L 0 = 2 * M`:
 - **Connected Slice-Correlator OS Hankel Matrix Positivity**
-  (`sliceConnectedCorrelator_hankel_complex_nonneg`, `sliceConnectedCorrelator_hankel_real_nonneg`):
-  `0 ≤ (∑ i, ∑ j, star (c i) * c j * (C_O(i + j) : ℂ)).re` for all `K ≤ M` and `c : Fin (K + 1) → ℂ`;
+  (`sliceConnectedCorrelator_hankel_sampled_complex_nonneg`,
+  `sliceConnectedCorrelator_hankel_complex_nonneg`, `sliceConnectedCorrelator_hankel_real_nonneg`):
+  `0 ≤ (∑ i, ∑ j, star (c i) * c j * (C_O(τ i + τ j) : ℂ)).re` for all `K : ℕ`, time samples
+  `τ : Fin (K + 1) → ℕ` with `∀ j, τ j ≤ M`, and `c : Fin (K + 1) → ℂ`;
 - **Uniform Zero-Time Gibbs Variance Ceiling & Even-Time Spectral Positivity**
   (`abs_sliceConnectedCorrelator_le_zero`, `sliceConnectedCorrelator_even_nonneg`):
   `|C_O(τ)| ≤ C_O(0)` for all `τ : ℕ`, and `0 ≤ C_O(2t) ≤ C_O(0)` for all `t ≤ M`;
 - **Two-Point Hankel Cauchy–Schwarz & Three-Point Log-Convexity**
   (`sliceConnectedCorrelator_hankel_cauchy_schwarz`, `sliceConnectedCorrelator_even_logConvex`):
   `C_O(a + b)² ≤ C_O(2a) * C_O(2b)` (`a, b ≤ M`) and `C_O(2t)² ≤ C_O(2(t - 1)) * C_O(2(t + 1))`;
-- **Non-Vacuous Gauge-Invariant Zero-Slice Spatial Plaquette Witness**
-  (`zeroSliceSpatialPlaquette`, `zeroSliceSpatialPlaquette_gaugeTransform`,
-  `isZeroSliceSpatialObservable_zeroSliceSpatialPlaquette`, `zeroSliceSpatialPlaquette_nonconstant`).
+- **Gauge-Invariant Single-Plane and Cubic-Rotation-Symmetric Zero-Slice Spatial Plaquette Witnesses**
+  (`zeroSliceSpatialPlaquette`, `zeroSliceCubicScalarPlaquette`,
+  `zeroSliceCubicScalarPlaquette_pullSpatialPerm`,
+  `sliceConnectedCorrelator_zeroSliceCubicScalarPlaquette_spatialPerm`).
 -/
 
 @[expose] public section
@@ -77,24 +80,26 @@ private theorem wilsonExpectationC_reflect_shifted_eq_correlator {N : ℕ}
     rw [timeShiftConfig_add, Nat.cast_add]
   rw [h1, h2]
 
-/-- **All-`β` Connected Slice-Correlator OS Hankel Matrix Positivity (Complex Form)**:
+/-- **All-`β` Sampled Connected Slice-Correlator OS Hankel Matrix Positivity (Complex Form)**:
 For every continuous zero-slice spatial observable `O` on an even-time 4D torus `L 0 = 2 * M`,
-every horizon `K ≤ M`, and every `c : Fin (K + 1) → ℂ`,
-`0 ≤ (∑ i, ∑ j, star (c i) * c j * (sliceConnectedCorrelator N L β O (i + j) : ℂ)).re`
+every order `K : ℕ`, every time-sample family `τ : Fin (K + 1) → ℕ` with `∀ j, τ j ≤ M`, and every
+weight vector `c : Fin (K + 1) → ℂ`,
+`0 ≤ (∑ i, ∑ j, star (c i) * c j * (sliceConnectedCorrelator N L β O (τ i + τ j) : ℂ)).re`
 and the imaginary part vanishes. -/
-theorem sliceConnectedCorrelator_hankel_complex_nonneg {N : ℕ}
+theorem sliceConnectedCorrelator_hankel_sampled_complex_nonneg {N : ℕ}
     {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M : ℕ} (heven : L 0 = 2 * M)
     (β : ℝ) {O : GaugeConfig N L → ℝ} (hO : IsZeroSliceSpatialObservable O)
-    (hO_cont : Continuous O) {K : ℕ} (hKM : K ≤ M) (c : Fin (K + 1) → ℂ) :
+    (hO_cont : Continuous O) {K : ℕ} (τ : Fin (K + 1) → ℕ) (hτM : ∀ j, τ j ≤ M)
+    (c : Fin (K + 1) → ℂ) :
     (∑ i : Fin (K + 1), ∑ j : Fin (K + 1),
-        star (c i) * c j * (sliceConnectedCorrelator N L β O (i.1 + j.1) : ℂ)).im = 0 ∧
+        star (c i) * c j * (sliceConnectedCorrelator N L β O (τ i + τ j) : ℂ)).im = 0 ∧
       0 ≤ (∑ i : Fin (K + 1), ∑ j : Fin (K + 1),
-        star (c i) * c j * (sliceConnectedCorrelator N L β O (i.1 + j.1) : ℂ)).re := by
+        star (c i) * c j * (sliceConnectedCorrelator N L β O (τ i + τ j) : ℂ)).re := by
   let Otilde : GaugeConfig N L → ℝ := fun U => O U - wilsonExpectation N L β O
   have hOtilde : IsZeroSliceSpatialObservable Otilde := hO.sub_const _
   have hOtilde_cont : Continuous Otilde := hO_cont.sub continuous_const
   let F : GaugeConfig N L → ℂ := fun U =>
-    ∑ j : Fin (K + 1), c j * ((Otilde (timeShiftConfig (j.1 : ZMod (L 0)) U) : ℝ) : ℂ)
+    ∑ j : Fin (K + 1), c j * ((Otilde (timeShiftConfig (τ j : ZMod (L 0)) U) : ℝ) : ℂ)
   have hF_cont : Continuous F := by
     refine continuous_finsetSum _ fun j _ => ?_
     exact continuous_const.mul
@@ -103,17 +108,17 @@ theorem sliceConnectedCorrelator_hankel_complex_nonneg {N : ℕ}
       (∀ e : Link4D L, IsClosedPosHalfLink M e → U₁ e = U₂ e) → F U₁ = F U₂ := by
     intro U₁ U₂ heq
     refine Finset.sum_congr rfl fun j _ => ?_
-    rw [hOtilde.shifted_congr_closedPosHalf heven (by omega : j.1 ≤ M) heq]
+    rw [hOtilde.shifted_congr_closedPosHalf heven (hτM j) heq]
   have hRP := wilsonExpectationC_siteReflect_pos heven β hF_cont hF_supp
   have hexpand :
       wilsonExpectationC N L β (fun U => star (F (siteReflectConfig U)) * F U) =
         ∑ i : Fin (K + 1), ∑ j : Fin (K + 1),
-          star (c i) * c j * (sliceConnectedCorrelator N L β O (i.1 + j.1) : ℂ) := by
+          star (c i) * c j * (sliceConnectedCorrelator N L β O (τ i + τ j) : ℂ) := by
     have hpt : (fun U : GaugeConfig N L => star (F (siteReflectConfig U)) * F U) =
         fun U => ∑ i : Fin (K + 1), ∑ j : Fin (K + 1),
           (star (c i) * c j) *
-            (((Otilde (timeShiftConfig (i.1 : ZMod (L 0)) (siteReflectConfig U)) : ℝ) : ℂ) *
-              ((Otilde (timeShiftConfig (j.1 : ZMod (L 0)) U) : ℝ) : ℂ)) := by
+            (((Otilde (timeShiftConfig (τ i : ZMod (L 0)) (siteReflectConfig U)) : ℝ) : ℂ) *
+              ((Otilde (timeShiftConfig (τ j : ZMod (L 0)) U) : ℝ) : ℂ)) := by
       funext U
       dsimp only [F]
       rw [star_sum, Finset.sum_mul]
@@ -127,7 +132,7 @@ theorem sliceConnectedCorrelator_hankel_complex_nonneg {N : ℕ}
       rw [wilsonExpectationC_finsetSum]
       · refine Finset.sum_congr rfl fun j _ => ?_
         rw [wilsonExpectationC_const_mul,
-          wilsonExpectationC_reflect_shifted_eq_correlator heven β hO i.1 j.1]
+          wilsonExpectationC_reflect_shifted_eq_correlator heven β hO (τ i) (τ j)]
       · intro j _
         exact continuous_const.mul
           ((Complex.continuous_ofReal.comp
@@ -140,6 +145,22 @@ theorem sliceConnectedCorrelator_hankel_complex_nonneg {N : ℕ}
             (hOtilde_cont.comp ((continuous_timeShiftConfig _).comp continuous_siteReflectConfig))).mul
           (Complex.continuous_ofReal.comp (hOtilde_cont.comp (continuous_timeShiftConfig _))))
   rwa [hexpand] at hRP
+
+/-- **All-`β` Connected Slice-Correlator OS Hankel Matrix Positivity (Complex Form)**:
+For every continuous zero-slice spatial observable `O` on an even-time 4D torus `L 0 = 2 * M`,
+every horizon `K ≤ M`, and every `c : Fin (K + 1) → ℂ`,
+`0 ≤ (∑ i, ∑ j, star (c i) * c j * (sliceConnectedCorrelator N L β O (i + j) : ℂ)).re`
+and the imaginary part vanishes. -/
+theorem sliceConnectedCorrelator_hankel_complex_nonneg {N : ℕ}
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M : ℕ} (heven : L 0 = 2 * M)
+    (β : ℝ) {O : GaugeConfig N L → ℝ} (hO : IsZeroSliceSpatialObservable O)
+    (hO_cont : Continuous O) {K : ℕ} (hKM : K ≤ M) (c : Fin (K + 1) → ℂ) :
+    (∑ i : Fin (K + 1), ∑ j : Fin (K + 1),
+        star (c i) * c j * (sliceConnectedCorrelator N L β O (i.1 + j.1) : ℂ)).im = 0 ∧
+      0 ≤ (∑ i : Fin (K + 1), ∑ j : Fin (K + 1),
+        star (c i) * c j * (sliceConnectedCorrelator N L β O (i.1 + j.1) : ℂ)).re :=
+  sliceConnectedCorrelator_hankel_sampled_complex_nonneg heven β hO hO_cont
+    (fun j => j.1) (fun j => le_trans (Nat.le_of_lt_succ j.2) hKM) c
 
 /-- **All-`β` Connected Slice-Correlator OS Hankel Matrix Positivity (Real Form)**:
 `0 ≤ ∑ i, ∑ j, w i * w j * sliceConnectedCorrelator N L β O (i + j)` for all `w : Fin (K + 1) → ℝ`. -/
@@ -489,9 +510,9 @@ theorem sliceConnectedCorrelator_zero_pos_of_nonconstant {N : ℕ}
   exact hg_cont.integral_pos_of_hasCompactSupport_nonneg_nonzero
     (HasCompactSupport.of_compactSpace _) hg_nn hg_ne
 
-/-- **Non-Degenerate All-`β` 4D `SU(N)` Spatial-Plaquette Glueball Variance (`C_{P_{12}}(0) > 0`)**:
+/-- **Non-Degenerate All-`β` 4D `SU(N)` Spatial-Plaquette Variance (`C_{P_{12}}(0) > 0`)**:
 For every `N ≥ 2`, 4D periodic torus with `∀ μ, 2 ≤ L μ`, `β ∈ ℝ`, and spatial site `x`,
-the connected zero-slice `0^{++}` spatial-plaquette correlator has strictly positive zero-time
+the connected zero-slice `(1, 2)`-plane spatial-plaquette correlator has strictly positive zero-time
 variance `0 < sliceConnectedCorrelator N L β (zeroSliceSpatialPlaquette x) 0`. -/
 theorem zeroSliceSpatialPlaquette_correlator_zero_pos {N : ℕ} (hN : 2 ≤ N)
     {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] (hL : ∀ μ, 2 ≤ L μ) (β : ℝ) (x : Site4D L) :
@@ -499,5 +520,483 @@ theorem zeroSliceSpatialPlaquette_correlator_zero_pos {N : ℕ} (hN : 2 ≤ N)
   sliceConnectedCorrelator_zero_pos_of_nonconstant β
     (continuous_zeroSliceSpatialPlaquette x)
     (zeroSliceSpatialPlaquette_nonconstant hN hL x)
+
+/-! ## Section 5: Cubic-Axis-Symmetric Zero-Slice Spatial Scalar Plaquette Observable -/
+
+/-- Oriented `(i.succ, j.succ)`-plane spatial plaquette (`0 ≤ i < j < 3`) anchored at
+`(0, x_1, x_2, x_3)` in the `x_0 = 0` Euclidean time slice. -/
+def zeroSliceSpatialPlanePlaquette {L : Fin 4 → ℕ} (x : Site4D L)
+    (q : { q : Fin 3 × Fin 3 // q.1 < q.2 }) : Plaquette4D L :=
+  ⟨(Function.update x 0 0, (q.1.1.succ, q.1.2.succ)), Fin.succ_lt_succ_iff.mpr q.2⟩
+
+/-- **Cubic-Axis-Symmetric Zero-Slice Spatial Scalar Plaquette Observable**:
+Normalized real trace averaged equally across all three oriented spatial planes
+`{(1, 2), (1, 3), (2, 3)}` at `(0, x_1, x_2, x_3)`. Invariant under local `SU(N)` gauge
+transformations, temporal `ℤ_N` center twists, OS site reflection, and all `3! = 6` permutations of
+the spatial axes `{1, 2, 3}`. -/
+noncomputable def zeroSliceCubicScalarPlaquette {N : ℕ} {L : Fin 4 → ℕ}
+    (x : Site4D L) (U : GaugeConfig N L) : ℝ :=
+  (∑ q : { q : Fin 3 × Fin 3 // q.1 < q.2 },
+    (plaquetteHolonomy U (zeroSliceSpatialPlanePlaquette x q)).1.trace.re) / (3 * (N : ℝ))
+
+theorem continuous_zeroSliceCubicScalarPlaquette {N : ℕ} {L : Fin 4 → ℕ} (x : Site4D L) :
+    Continuous (zeroSliceCubicScalarPlaquette (N := N) x) := by
+  unfold zeroSliceCubicScalarPlaquette
+  refine (continuous_finsetSum _ fun q _ => ?_).div_const _
+  exact Complex.continuous_re.comp
+    ((continuous_plaquetteHolonomy _).subtype_val.matrix_trace)
+
+theorem zeroSliceCubicScalarPlaquette_gaugeTransform {N : ℕ} {L : Fin 4 → ℕ}
+    (x : Site4D L) (g : Site4D L → SUN N) (U : GaugeConfig N L) :
+    zeroSliceCubicScalarPlaquette x (gaugeTransform g U) = zeroSliceCubicScalarPlaquette x U := by
+  unfold zeroSliceCubicScalarPlaquette
+  congr 1
+  refine Finset.sum_congr rfl fun q _ => ?_
+  rw [trace_plaquetteHolonomy_gaugeTransform]
+
+theorem isZeroSliceSpatialObservable_zeroSliceCubicScalarPlaquette {N : ℕ} {L : Fin 4 → ℕ}
+    (x : Site4D L) :
+    IsZeroSliceSpatialObservable (zeroSliceCubicScalarPlaquette (N := N) x) := by
+  intro U₁ U₂ heq
+  unfold zeroSliceCubicScalarPlaquette
+  congr 1
+  refine Finset.sum_congr rfl fun q _ => ?_
+  unfold zeroSliceSpatialPlanePlaquette plaquetteHolonomy
+  have hμ : q.1.1.succ ≠ (0 : Fin 4) := Fin.succ_ne_zero _
+  have hν : q.1.2.succ ≠ (0 : Fin 4) := Fin.succ_ne_zero _
+  have h1 : U₁ (Function.update x 0 0, q.1.1.succ) = U₂ (Function.update x 0 0, q.1.1.succ) :=
+    heq _ hμ (by simp)
+  have h2 : U₁ (shiftSite (Function.update x 0 0) q.1.1.succ, q.1.2.succ) =
+      U₂ (shiftSite (Function.update x 0 0) q.1.1.succ, q.1.2.succ) :=
+    heq _ hν (by simp [shiftSite, hμ.symm])
+  have h3 : U₁ (shiftSite (Function.update x 0 0) q.1.2.succ, q.1.1.succ) =
+      U₂ (shiftSite (Function.update x 0 0) q.1.2.succ, q.1.1.succ) :=
+    heq _ hμ (by simp [shiftSite, hν.symm])
+  have h4 : U₁ (Function.update x 0 0, q.1.2.succ) = U₂ (Function.update x 0 0, q.1.2.succ) :=
+    heq _ hν (by simp)
+  dsimp only
+  rw [h1, h2, h3, h4]
+
+/-- Embeds a 3D spatial axis permutation `π : Equiv.Perm (Fin 3)` into `Equiv.Perm (Fin 4)`
+fixing Euclidean time axis `0` and permuting spatial axes `{1, 2, 3}` via `i.succ ↦ (π i).succ`. -/
+def spatialAxisPerm (π : Equiv.Perm (Fin 3)) : Equiv.Perm (Fin 4) where
+  toFun := Fin.cases 0 (fun i => (π i).succ)
+  invFun := Fin.cases 0 (fun i => (π.symm i).succ)
+  left_inv μ := by refine Fin.cases rfl (fun i => ?_) μ; simp
+  right_inv μ := by refine Fin.cases rfl (fun i => ?_) μ; simp
+
+/-- Torus side-length tuple after permuting the three spatial axes `{1, 2, 3}` by `π`. -/
+abbrev spatialPermDim (π : Equiv.Perm (Fin 3)) (L : Fin 4 → ℕ) : Fin 4 → ℕ :=
+  fun μ => L ((spatialAxisPerm π).symm μ)
+
+instance instNeZeroSpatialPermDim (π : Equiv.Perm (Fin 3))
+    {L : Fin 4 → ℕ} [h : ∀ μ, NeZero (L μ)] (μ : Fin 4) :
+    NeZero (spatialPermDim π L μ) :=
+  h ((spatialAxisPerm π).symm μ)
+
+/-- Coordinate equivalence `Site4D L ≃ Site4D (spatialPermDim π L)` permuting spatial axes by `π`. -/
+def spatialPermSiteEquiv (π : Equiv.Perm (Fin 3)) (L : Fin 4 → ℕ) :
+    Site4D L ≃ Site4D (spatialPermDim π L) :=
+  Equiv.piCongrLeft' (fun μ : Fin 4 => ZMod (L μ)) (spatialAxisPerm π)
+
+/-- Link equivalence `Link4D L ≃ Link4D (spatialPermDim π L)` permuting spatial axes by `π`. -/
+def spatialPermLinkEquiv (π : Equiv.Perm (Fin 3)) (L : Fin 4 → ℕ) :
+    Link4D L ≃ Link4D (spatialPermDim π L) :=
+  Equiv.prodCongr (spatialPermSiteEquiv π L) (spatialAxisPerm π)
+
+/-- Pullback measurable equivalence `GaugeConfig N (spatialPermDim π L) ≃ᵐ GaugeConfig N L`
+under spatial axis permutation `π : Equiv.Perm (Fin 3)`. -/
+noncomputable def pullSpatialPerm (N : ℕ) (π : Equiv.Perm (Fin 3)) (L : Fin 4 → ℕ) :
+    GaugeConfig N (spatialPermDim π L) ≃ᵐ GaugeConfig N L :=
+  MeasurableEquiv.piCongrLeft (fun _ : Link4D L => SUN N) (spatialPermLinkEquiv π L).symm
+
+private theorem pullSpatialPerm_apply {N : ℕ} (π : Equiv.Perm (Fin 3)) {L : Fin 4 → ℕ}
+    (U' : GaugeConfig N (spatialPermDim π L)) (x : Site4D L) (μ : Fin 4) :
+    pullSpatialPerm N π L U' (x, μ) =
+      U' (spatialPermSiteEquiv π L x, spatialAxisPerm π μ) := by
+  simp only [pullSpatialPerm, MeasurableEquiv.coe_piCongrLeft, Equiv.piCongrLeft_apply,
+    Equiv.symm_symm, spatialPermLinkEquiv, Equiv.prodCongr_apply, Prod.map_apply, eqRec_eq_cast,
+    cast_eq]
+
+private theorem spatialPermSiteEquiv_apply (π : Equiv.Perm (Fin 3)) {L : Fin 4 → ℕ}
+    (x : Site4D L) (ρ : Fin 4) :
+    spatialPermSiteEquiv π L x ρ = x ((spatialAxisPerm π).symm ρ) := rfl
+
+private theorem spatialPermSiteEquiv_shiftSite (π : Equiv.Perm (Fin 3)) {L : Fin 4 → ℕ}
+    (x : Site4D L) (μ : Fin 4) :
+    spatialPermSiteEquiv π L (shiftSite x μ) =
+      shiftSite (spatialPermSiteEquiv π L x) (spatialAxisPerm π μ) := by
+  ext ρ
+  rw [spatialPermSiteEquiv_apply]
+  unfold shiftSite
+  by_cases h : (spatialAxisPerm π).symm ρ = μ
+  · subst h
+    rw [Equiv.apply_symm_apply, Function.update_self, Function.update_self,
+      spatialPermSiteEquiv_apply]
+  · have h' : ρ ≠ spatialAxisPerm π μ := fun heq =>
+      h ((Equiv.symm_apply_eq (spatialAxisPerm π)).mpr heq)
+    rw [Function.update_of_ne h, Function.update_of_ne h', spatialPermSiteEquiv_apply]
+
+private theorem spatialPermSiteEquiv_update_zero (π : Equiv.Perm (Fin 3)) {L : Fin 4 → ℕ}
+    (x : Site4D L) :
+    spatialPermSiteEquiv π L (Function.update x 0 0) =
+      Function.update (spatialPermSiteEquiv π L x) 0 0 := by
+  ext ρ
+  rw [spatialPermSiteEquiv_apply]
+  refine Fin.cases ?_ (fun i => ?_) ρ
+  · rw [Function.update_self]
+    exact Function.update_self 0 0 x
+  · have hne : (spatialAxisPerm π).symm i.succ ≠ 0 := by
+      change (π.symm i).succ ≠ 0
+      exact Fin.succ_ne_zero _
+    rw [Function.update_of_ne hne, Function.update_of_ne (Fin.succ_ne_zero _),
+      spatialPermSiteEquiv_apply]
+
+private def permOrientedPair {k : ℕ} (σ : Equiv.Perm (Fin k)) :
+    { q : Fin k × Fin k // q.1 < q.2 } ≃ { q : Fin k × Fin k // q.1 < q.2 } where
+  toFun q :=
+    ⟨(min (σ q.1.1) (σ q.1.2), max (σ q.1.1) (σ q.1.2)),
+      min_lt_max.mpr (σ.injective.ne (ne_of_lt q.2))⟩
+  invFun q' :=
+    ⟨(min (σ.symm q'.1.1) (σ.symm q'.1.2), max (σ.symm q'.1.1) (σ.symm q'.1.2)),
+      min_lt_max.mpr (σ.symm.injective.ne (ne_of_lt q'.2))⟩
+  left_inv q := by
+    rcases q with ⟨⟨a, b⟩, hab⟩
+    ext1
+    dsimp only
+    rcases lt_trichotomy (σ a) (σ b) with hlt | heq | hgt
+    · rw [min_eq_left (le_of_lt hlt), max_eq_right (le_of_lt hlt),
+        σ.symm_apply_apply, σ.symm_apply_apply,
+        min_eq_left (le_of_lt hab), max_eq_right (le_of_lt hab)]
+    · exact absurd (σ.injective heq) (ne_of_lt hab)
+    · rw [min_eq_right (le_of_lt hgt), max_eq_left (le_of_lt hgt),
+        σ.symm_apply_apply, σ.symm_apply_apply,
+        min_eq_right (le_of_lt hab), max_eq_left (le_of_lt hab)]
+  right_inv q' := by
+    rcases q' with ⟨⟨a, b⟩, hab⟩
+    ext1
+    dsimp only
+    rcases lt_trichotomy (σ.symm a) (σ.symm b) with hlt | heq | hgt
+    · rw [min_eq_left (le_of_lt hlt), max_eq_right (le_of_lt hlt),
+        σ.apply_symm_apply, σ.apply_symm_apply,
+        min_eq_left (le_of_lt hab), max_eq_right (le_of_lt hab)]
+    · exact absurd (σ.symm.injective heq) (ne_of_lt hab)
+    · rw [min_eq_right (le_of_lt hgt), max_eq_left (le_of_lt hgt),
+        σ.apply_symm_apply, σ.apply_symm_apply,
+        min_eq_right (le_of_lt hab), max_eq_left (le_of_lt hab)]
+
+private theorem mul_four_inv_orient {G : Type*} [Group G] (a b c d : G) :
+    a * b * c⁻¹ * d⁻¹ = (d * c * b⁻¹ * a⁻¹)⁻¹ := by
+  group
+
+/-- **Exact 3D Spatial Axis-Permutation Invariance (`S₃`) of `zeroSliceCubicScalarPlaquette`**:
+For every `π : Equiv.Perm (Fin 3)`, pulling back a configuration by `pullSpatialPerm N π L` maps
+`zeroSliceCubicScalarPlaquette x` identically to
+`zeroSliceCubicScalarPlaquette (spatialPermSiteEquiv π L x)`. -/
+theorem zeroSliceCubicScalarPlaquette_pullSpatialPerm {N : ℕ}
+    (π : Equiv.Perm (Fin 3)) {L : Fin 4 → ℕ} (x : Site4D L)
+    (U' : GaugeConfig N (spatialPermDim π L)) :
+    zeroSliceCubicScalarPlaquette x (pullSpatialPerm N π L U') =
+      zeroSliceCubicScalarPlaquette (spatialPermSiteEquiv π L x) U' := by
+  have hinv_re : ∀ W : SUN N, (W⁻¹).1.trace.re = W.1.trace.re := fun W => by
+    rw [coe_inv_sun, Matrix.trace_conjTranspose, Complex.star_def, Complex.conj_re]
+  unfold zeroSliceCubicScalarPlaquette
+  apply congrArg (· / (3 * (N : ℝ)))
+  have hterm : ∀ q : { q : Fin 3 × Fin 3 // q.1 < q.2 },
+      (plaquetteHolonomy (pullSpatialPerm N π L U') (zeroSliceSpatialPlanePlaquette x q)).1.trace.re =
+        (plaquetteHolonomy U'
+          (zeroSliceSpatialPlanePlaquette (spatialPermSiteEquiv π L x)
+            (permOrientedPair π q))).1.trace.re := by
+    intro q
+    rcases q with ⟨⟨i, j⟩, hij⟩
+    have hy0 := spatialPermSiteEquiv_update_zero π x
+    rcases lt_trichotomy (π i) (π j) with hlt | heq | hgt
+    · have hhol :
+          plaquetteHolonomy (pullSpatialPerm N π L U')
+              (zeroSliceSpatialPlanePlaquette x ⟨(i, j), hij⟩) =
+            plaquetteHolonomy U'
+              (zeroSliceSpatialPlanePlaquette (spatialPermSiteEquiv π L x)
+                (permOrientedPair π ⟨(i, j), hij⟩)) := by
+        unfold zeroSliceSpatialPlanePlaquette plaquetteHolonomy
+        rw [pullSpatialPerm_apply, pullSpatialPerm_apply,
+          pullSpatialPerm_apply, pullSpatialPerm_apply,
+          spatialPermSiteEquiv_shiftSite, spatialPermSiteEquiv_shiftSite, hy0]
+        have h1 : ((permOrientedPair π ⟨(i, j), hij⟩).1.1).succ = (π i).succ :=
+          congrArg Fin.succ (min_eq_left (le_of_lt hlt))
+        have h2 : ((permOrientedPair π ⟨(i, j), hij⟩).1.2).succ = (π j).succ :=
+          congrArg Fin.succ (max_eq_right (le_of_lt hlt))
+        dsimp only
+        rw [h1, h2]
+        rfl
+      rw [hhol]
+    · exact absurd (π.injective heq) (ne_of_lt hij)
+    · have hhol :
+          plaquetteHolonomy (pullSpatialPerm N π L U')
+              (zeroSliceSpatialPlanePlaquette x ⟨(i, j), hij⟩) =
+            (plaquetteHolonomy U'
+              (zeroSliceSpatialPlanePlaquette (spatialPermSiteEquiv π L x)
+                (permOrientedPair π ⟨(i, j), hij⟩)))⁻¹ := by
+        unfold zeroSliceSpatialPlanePlaquette plaquetteHolonomy
+        rw [pullSpatialPerm_apply, pullSpatialPerm_apply,
+          pullSpatialPerm_apply, pullSpatialPerm_apply,
+          spatialPermSiteEquiv_shiftSite, spatialPermSiteEquiv_shiftSite, hy0]
+        have h1 : ((permOrientedPair π ⟨(i, j), hij⟩).1.1).succ = (π j).succ :=
+          congrArg Fin.succ (min_eq_right (le_of_lt hgt))
+        have h2 : ((permOrientedPair π ⟨(i, j), hij⟩).1.2).succ = (π i).succ :=
+          congrArg Fin.succ (max_eq_left (le_of_lt hgt))
+        dsimp only
+        rw [h1, h2]
+        exact mul_four_inv_orient _ _ _ _
+      rw [hhol, hinv_re]
+  simp_rw [hterm]
+  exact Fintype.sum_equiv (permOrientedPair π) _ _ (fun _ => rfl)
+
+private def spatialPlaquetteEquiv (π : Equiv.Perm (Fin 3)) (L : Fin 4 → ℕ) :
+    Plaquette4D L ≃ Plaquette4D (spatialPermDim π L) where
+  toFun p :=
+    let q' := permOrientedPair (spatialAxisPerm π) ⟨p.1.2, p.2⟩
+    ⟨(spatialPermSiteEquiv π L p.1.1, q'.1), q'.2⟩
+  invFun p' :=
+    let q := (permOrientedPair (spatialAxisPerm π)).symm ⟨p'.1.2, p'.2⟩
+    ⟨((spatialPermSiteEquiv π L).symm p'.1.1, q.1), q.2⟩
+  left_inv p := by
+    rcases p with ⟨⟨x, pair⟩, h⟩
+    ext1
+    simp only [Prod.mk.injEq, Equiv.symm_apply_apply, true_and]
+    exact congrArg Subtype.val ((permOrientedPair (spatialAxisPerm π)).left_inv ⟨pair, h⟩)
+  right_inv p' := by
+    rcases p' with ⟨⟨x', pair'⟩, h'⟩
+    ext1
+    simp only [Prod.mk.injEq, Equiv.apply_symm_apply, true_and]
+    exact congrArg Subtype.val ((permOrientedPair (spatialAxisPerm π)).right_inv ⟨pair', h'⟩)
+
+private theorem wilsonAction_pullSpatialPerm {N : ℕ} (π : Equiv.Perm (Fin 3))
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] (β : ℝ)
+    (U' : GaugeConfig N (spatialPermDim π L)) :
+    wilsonAction β (pullSpatialPerm N π L U') = wilsonAction β U' := by
+  have hinv_re : ∀ W : SUN N, (W⁻¹).1.trace.re = W.1.trace.re := fun W => by
+    rw [coe_inv_sun, Matrix.trace_conjTranspose, Complex.star_def, Complex.conj_re]
+  unfold wilsonAction
+  apply congrArg (β * ·)
+  have htr : ∀ p : Plaquette4D L,
+      (plaquetteHolonomy (pullSpatialPerm N π L U') p).1.trace.re =
+        (plaquetteHolonomy U' (spatialPlaquetteEquiv π L p)).1.trace.re := by
+    intro p
+    rcases p with ⟨⟨x, ⟨μ, ν⟩⟩, hμν⟩
+    rcases lt_trichotomy (spatialAxisPerm π μ) (spatialAxisPerm π ν) with hlt | heq | hgt
+    · have hhol : plaquetteHolonomy (pullSpatialPerm N π L U') ⟨(x, (μ, ν)), hμν⟩ =
+          plaquetteHolonomy U' (spatialPlaquetteEquiv π L ⟨(x, (μ, ν)), hμν⟩) := by
+        unfold plaquetteHolonomy
+        rw [pullSpatialPerm_apply, pullSpatialPerm_apply,
+          pullSpatialPerm_apply, pullSpatialPerm_apply,
+          spatialPermSiteEquiv_shiftSite, spatialPermSiteEquiv_shiftSite]
+        have hp1 : (spatialPlaquetteEquiv π L ⟨(x, (μ, ν)), hμν⟩).1.1 =
+            spatialPermSiteEquiv π L x := rfl
+        have hp2 : (spatialPlaquetteEquiv π L ⟨(x, (μ, ν)), hμν⟩).1.2.1 =
+            spatialAxisPerm π μ := min_eq_left (le_of_lt hlt)
+        have hp3 : (spatialPlaquetteEquiv π L ⟨(x, (μ, ν)), hμν⟩).1.2.2 =
+            spatialAxisPerm π ν := max_eq_right (le_of_lt hlt)
+        rw [hp1, hp2, hp3]
+      rw [hhol]
+    · exact absurd ((spatialAxisPerm π).injective heq) (ne_of_lt hμν)
+    · have hhol : plaquetteHolonomy (pullSpatialPerm N π L U') ⟨(x, (μ, ν)), hμν⟩ =
+          (plaquetteHolonomy U' (spatialPlaquetteEquiv π L ⟨(x, (μ, ν)), hμν⟩))⁻¹ := by
+        unfold plaquetteHolonomy
+        rw [pullSpatialPerm_apply, pullSpatialPerm_apply,
+          pullSpatialPerm_apply, pullSpatialPerm_apply,
+          spatialPermSiteEquiv_shiftSite, spatialPermSiteEquiv_shiftSite]
+        have hp1 : (spatialPlaquetteEquiv π L ⟨(x, (μ, ν)), hμν⟩).1.1 =
+            spatialPermSiteEquiv π L x := rfl
+        have hp2 : (spatialPlaquetteEquiv π L ⟨(x, (μ, ν)), hμν⟩).1.2.1 =
+            spatialAxisPerm π ν := min_eq_right (le_of_lt hgt)
+        have hp3 : (spatialPlaquetteEquiv π L ⟨(x, (μ, ν)), hμν⟩).1.2.2 =
+            spatialAxisPerm π μ := max_eq_left (le_of_lt hgt)
+        rw [hp1, hp2, hp3]
+        exact mul_four_inv_orient _ _ _ _
+      rw [hhol, hinv_re]
+  simp_rw [htr]
+  exact Fintype.sum_equiv (spatialPlaquetteEquiv π L) _ _ (fun _ => rfl)
+
+private theorem wilsonExpectation_pullSpatialPerm {N : ℕ} (π : Equiv.Perm (Fin 3))
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] (β : ℝ) (f : GaugeConfig N L → ℝ) :
+    wilsonExpectation N L β f =
+      wilsonExpectation N (spatialPermDim π L) β (fun U' => f (pullSpatialPerm N π L U')) := by
+  have hmp : MeasurePreserving (pullSpatialPerm N π L)
+      (configHaar N (spatialPermDim π L)) (configHaar N L) :=
+    measurePreserving_piCongrLeft (fun _ : Link4D L => sunHaar N)
+      (spatialPermLinkEquiv π L).symm
+  have hZ : partitionFunction N L β = partitionFunction N (spatialPermDim π L) β := by
+    unfold partitionFunction
+    rw [← hmp.integral_comp' (boltzmannWeight β)]
+    refine integral_congr_ae (Filter.Eventually.of_forall fun U' => ?_)
+    dsimp only; unfold boltzmannWeight; rw [wilsonAction_pullSpatialPerm]
+  unfold wilsonExpectation
+  rw [hZ, ← hmp.integral_comp' (fun U => f U * boltzmannWeight β U)]
+  congr 1
+  refine integral_congr_ae (Filter.Eventually.of_forall fun U' => ?_)
+  dsimp only; unfold boltzmannWeight; rw [wilsonAction_pullSpatialPerm]
+
+/-- **3D Cubic Spatial-Permutation Invariance of the Connected Correlator of
+`zeroSliceCubicScalarPlaquette`**:
+At every coupling `β ∈ ℝ` and Euclidean time lag `τ : ℕ`, permuting the spatial axes `{1, 2, 3}`
+by any `π : Equiv.Perm (Fin 3)` leaves the connected two-point correlator of
+`zeroSliceCubicScalarPlaquette` invariant. -/
+theorem sliceConnectedCorrelator_zeroSliceCubicScalarPlaquette_spatialPerm {N : ℕ}
+    (π : Equiv.Perm (Fin 3)) {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (β : ℝ) (x : Site4D L) (τ : ℕ) :
+    sliceConnectedCorrelator N L β (zeroSliceCubicScalarPlaquette x) τ =
+      sliceConnectedCorrelator N (spatialPermDim π L) β
+        (zeroSliceCubicScalarPlaquette (spatialPermSiteEquiv π L x)) τ := by
+  have hshift : ∀ (U' : GaugeConfig N (spatialPermDim π L)),
+      timeShiftConfig (τ : ZMod (L 0)) (pullSpatialPerm N π L U') =
+        pullSpatialPerm N π L (timeShiftConfig (τ : ZMod (spatialPermDim π L 0)) U') := by
+    intro U'
+    funext ⟨y, μ⟩
+    rw [timeShiftConfig_apply, pullSpatialPerm_apply, pullSpatialPerm_apply, timeShiftConfig_apply]
+    apply congrArg (fun z => U' (z, spatialAxisPerm π μ))
+    ext ρ
+    rw [spatialPermSiteEquiv_apply]
+    unfold timeShiftSite
+    refine Fin.cases ?_ (fun i => ?_) ρ
+    · rw [Function.update_self]
+      exact Function.update_self 0 (y 0 + (τ : ZMod (L 0))) y
+    · have hne : (spatialAxisPerm π).symm i.succ ≠ 0 := by
+        change (π.symm i).succ ≠ 0
+        exact Fin.succ_ne_zero _
+      rw [Function.update_of_ne hne, Function.update_of_ne (Fin.succ_ne_zero _),
+        spatialPermSiteEquiv_apply]
+  have hmean :
+      wilsonExpectation N L β (zeroSliceCubicScalarPlaquette x) =
+        wilsonExpectation N (spatialPermDim π L) β
+          (zeroSliceCubicScalarPlaquette (spatialPermSiteEquiv π L x)) := by
+    rw [wilsonExpectation_pullSpatialPerm π β]
+    have hfn : (fun U' => zeroSliceCubicScalarPlaquette x (pullSpatialPerm N π L U')) =
+        zeroSliceCubicScalarPlaquette (spatialPermSiteEquiv π L x) := by
+      funext U'; exact zeroSliceCubicScalarPlaquette_pullSpatialPerm π x U'
+    rw [hfn]
+  unfold sliceConnectedCorrelator
+  rw [wilsonExpectation_pullSpatialPerm π β, hmean]
+  apply congrArg (wilsonExpectation N (spatialPermDim π L) β)
+  funext U'
+  rw [hshift U', zeroSliceCubicScalarPlaquette_pullSpatialPerm π x U',
+    zeroSliceCubicScalarPlaquette_pullSpatialPerm π x _]
+
+/-- Non-constancy of `zeroSliceCubicScalarPlaquette x` (`N ≥ 2`, `∀ μ, 2 ≤ L μ`). -/
+theorem zeroSliceCubicScalarPlaquette_nonconstant {N : ℕ} (hN : 2 ≤ N)
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] (hL : ∀ μ, 2 ≤ L μ) (x : Site4D L) :
+    ∃ U₁ U₂ : GaugeConfig N L,
+      zeroSliceCubicScalarPlaquette x U₁ ≠ zeroSliceCubicScalarPlaquette x U₂ := by
+  have : NeZero N := ⟨by omega⟩
+  have hNr_pos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr (by omega)
+  have hNr : (N : ℝ) ≠ 0 := ne_of_gt hNr_pos
+  let U₁ : GaugeConfig N L := fun _ => 1
+  have hU₁ : zeroSliceCubicScalarPlaquette x U₁ = 1 := by
+    unfold zeroSliceCubicScalarPlaquette
+    have h1 : ∀ q : { q : Fin 3 × Fin 3 // q.1 < q.2 },
+        (plaquetteHolonomy U₁ (zeroSliceSpatialPlanePlaquette x q)).1.trace.re = (N : ℝ) := by
+      intro q
+      have hp1 : plaquetteHolonomy U₁ (zeroSliceSpatialPlanePlaquette x q) = 1 := by
+        unfold plaquetteHolonomy; simp [U₁]
+      rw [hp1]
+      change ((1 : Matrix (Fin N) (Fin N) ℂ).trace).re = (N : ℝ)
+      simp [Matrix.trace_one]
+    simp_rw [h1]
+    have hcard : Fintype.card { q : Fin 3 × Fin 3 // q.1 < q.2 } = 3 := by decide
+    simp [Finset.sum_const, Finset.card_univ, hcard, hNr]
+  let e₀ : Link4D L := (Function.update x 0 0, 1)
+  let U₂ : GaugeConfig N L := fun e => if e = e₀ then centerPhase N 1 else 1
+  have hre_lt1 : (centerScalar N 1).re < 1 := by
+    by_contra hge
+    have hnorm := norm_centerScalar N 1
+    have hle1 : (centerScalar N 1).re ≤ 1 := by
+      calc (centerScalar N 1).re ≤ ‖centerScalar N 1‖ := Complex.re_le_norm _
+        _ = 1 := hnorm
+    have heq1 : (centerScalar N 1).re = 1 := le_antisymm hle1 (not_lt.mp hge)
+    have hsq : (centerScalar N 1).re ^ 2 + (centerScalar N 1).im ^ 2 = 1 := by
+      have hns : Complex.normSq (centerScalar N 1) = 1 := by
+        rw [Complex.normSq_eq_norm_sq, hnorm, one_pow]
+      rwa [Complex.normSq_apply, ← sq, ← sq] at hns
+    have him : (centerScalar N 1).im = 0 :=
+      sq_eq_zero_iff.mp (by rw [heq1] at hsq; linarith)
+    have hc1 : centerScalar N 1 = 1 := Complex.ext heq1 (by simp [him])
+    unfold centerScalar at hc1
+    rw [Complex.exp_eq_one_iff] at hc1
+    rcases hc1 with ⟨m, hm⟩
+    have hval : ((1 : ZMod N).val : ℂ) = (1 : ℂ) := by
+      have hv : ((1 : ℕ) : ZMod N).val = 1 := ZMod.val_natCast_of_lt (by omega : 1 < N)
+      simpa using congrArg (Nat.cast (R := ℂ)) hv
+    rw [hval] at hm
+    have hN_neC : (N : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+    have hmul : (2 * (Real.pi : ℂ) * Complex.I) =
+        (m : ℂ) * (N : ℂ) * (2 * (Real.pi : ℂ) * Complex.I) := by
+      have h1 : (2 * (Real.pi : ℂ) * Complex.I * 1 / (N : ℂ)) * (N : ℂ) =
+          ((m : ℂ) * (2 * (Real.pi : ℂ) * Complex.I)) * (N : ℂ) :=
+        congrArg (· * (N : ℂ)) hm
+      rw [div_mul_cancel₀ _ hN_neC] at h1
+      linear_combination h1
+    have h2piI_ne : (2 * (Real.pi : ℂ) * Complex.I) ≠ 0 :=
+      mul_ne_zero (mul_ne_zero two_ne_zero (Complex.ofReal_ne_zero.mpr Real.pi_ne_zero))
+        Complex.I_ne_zero
+    have h1_eq : (1 : ℂ) = (m : ℂ) * (N : ℂ) :=
+      mul_right_cancel₀ h2piI_ne (by simpa using hmul)
+    have h1_int : (1 : ℤ) = m * (N : ℤ) := by exact_mod_cast h1_eq
+    have hle : (N : ℤ) ≤ 1 := Int.le_of_dvd zero_lt_one ⟨m, by linarith⟩
+    omega
+  have hU₂_lt1 : zeroSliceCubicScalarPlaquette x U₂ < 1 := by
+    unfold zeroSliceCubicScalarPlaquette
+    rw [div_lt_one (by positivity : (0 : ℝ) < 3 * (N : ℝ))]
+    let q12 : { q : Fin 3 × Fin 3 // q.1 < q.2 } := ⟨(0, 1), by decide⟩
+    have hle_N : ∀ q : { q : Fin 3 × Fin 3 // q.1 < q.2 },
+        (plaquetteHolonomy U₂ (zeroSliceSpatialPlanePlaquette x q)).1.trace.re ≤ (N : ℝ) := by
+      intro q
+      have habs := abs_re_trace_le_dim_of_mem_unitaryGroup
+        ((Matrix.mem_specialUnitaryGroup_iff.mp
+          (plaquetteHolonomy U₂ (zeroSliceSpatialPlanePlaquette x q)).2).1)
+      exact le_trans (le_abs_self _) habs
+    have hlt_q12 :
+        (plaquetteHolonomy U₂ (zeroSliceSpatialPlanePlaquette x q12)).1.trace.re < (N : ℝ) := by
+      have hpl_eq : zeroSliceSpatialPlanePlaquette x q12 = zeroSlicePlaquette12 x := rfl
+      rw [hpl_eq]
+      have hinj := plaquetteBoundaryLinks_injective hL (zeroSlicePlaquette12 x)
+      have h0_eq : plaquetteBoundaryLinks (zeroSlicePlaquette12 x) 0 = e₀ := rfl
+      have hne01 : plaquetteBoundaryLinks (zeroSlicePlaquette12 x) 1 ≠ e₀ := fun h =>
+        absurd (hinj (h.trans h0_eq.symm)) (by decide)
+      have hne02 : plaquetteBoundaryLinks (zeroSlicePlaquette12 x) 2 ≠ e₀ := fun h =>
+        absurd (hinj (h.trans h0_eq.symm)) (by decide)
+      have hne03 : plaquetteBoundaryLinks (zeroSlicePlaquette12 x) 3 ≠ e₀ := fun h =>
+        absurd (hinj (h.trans h0_eq.symm)) (by decide)
+      have hhol : plaquetteHolonomy U₂ (zeroSlicePlaquette12 x) = centerPhase N 1 := by
+        change U₂ (plaquetteBoundaryLinks (zeroSlicePlaquette12 x) 0) *
+            U₂ (plaquetteBoundaryLinks (zeroSlicePlaquette12 x) 1) *
+            (U₂ (plaquetteBoundaryLinks (zeroSlicePlaquette12 x) 2))⁻¹ *
+            (U₂ (plaquetteBoundaryLinks (zeroSlicePlaquette12 x) 3))⁻¹ = centerPhase N 1
+        rw [h0_eq]
+        simp only [U₂, ↓reduceIte, hne01, hne02, hne03, mul_one, inv_one]
+      rw [hhol]
+      change ((centerScalar N 1 • (1 : Matrix (Fin N) (Fin N) ℂ)).trace).re < (N : ℝ)
+      simp only [Matrix.trace_smul, Matrix.trace_one, Fintype.card_fin, smul_eq_mul,
+        Complex.mul_re, Complex.natCast_re, Complex.natCast_im, mul_zero, sub_zero]
+      nlinarith
+    have hsum_lt :
+        (∑ q : { q : Fin 3 × Fin 3 // q.1 < q.2 },
+          (plaquetteHolonomy U₂ (zeroSliceSpatialPlanePlaquette x q)).1.trace.re) <
+        ∑ _q : { q : Fin 3 × Fin 3 // q.1 < q.2 }, (N : ℝ) :=
+      Finset.sum_lt_sum (fun q _ => hle_N q) ⟨q12, Finset.mem_univ _, hlt_q12⟩
+    have hcard : Fintype.card { q : Fin 3 × Fin 3 // q.1 < q.2 } = 3 := by decide
+    have hrhs : (∑ _q : { q : Fin 3 × Fin 3 // q.1 < q.2 }, (N : ℝ)) = 3 * (N : ℝ) := by
+      simp [Finset.sum_const, Finset.card_univ, hcard]
+    rwa [hrhs] at hsum_lt
+  exact ⟨U₁, U₂, by linarith⟩
+
+/-- **Non-Degenerate All-`β` Variance of the Cubic-Symmetric Spatial Scalar Plaquette
+(`0 < C_{P_{\mathrm{cubic}}}(0)`)**:
+For every `N ≥ 2`, 4D periodic torus with `∀ μ, 2 ≤ L μ`, `β ∈ ℝ`, and spatial site `x`,
+`0 < sliceConnectedCorrelator N L β (zeroSliceCubicScalarPlaquette x) 0`. -/
+theorem zeroSliceCubicScalarPlaquette_correlator_zero_pos {N : ℕ} (hN : 2 ≤ N)
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] (hL : ∀ μ, 2 ≤ L μ) (β : ℝ) (x : Site4D L) :
+    0 < sliceConnectedCorrelator N L β (zeroSliceCubicScalarPlaquette x) 0 :=
+  sliceConnectedCorrelator_zero_pos_of_nonconstant β
+    (continuous_zeroSliceCubicScalarPlaquette x)
+    (zeroSliceCubicScalarPlaquette_nonconstant hN hL x)
 
 end TruthMines.YangMills4DMassGap

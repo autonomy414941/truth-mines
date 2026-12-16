@@ -7,45 +7,50 @@ public import TruthMines.YangMills4DMassGap.CenterNeutralClusterGap
 public import TruthMines.YangMills4DMassGap.CenterVortexDecay
 
 /-!
-# 4D `SU(N)` Continuum Correlator Monotonicity, RG-Scaled Physical Mass-Gap Transfer, and Two-Loop Asymptotic-Freedom Sub-Criticality of Single-Slab & Global-Slice Doeblin Bounds
+# 4D `SU(N)` Continuum Correlator All-Order Hankel Reflection Positivity, True Block-Transfer Mass-Gap Scaling, Non-Collapsing Effective-Mass Convergence, and Two-Loop Asymptotic-Freedom Sub-Criticality
 
 Connects non-perturbative 4D `SU(N)` (`N ≥ 2`) lattice slice correlators `sliceConnectedCorrelator`
-and center-vortex / folded-slice transfer rates directly to the ultraviolet / infinite-volume
+and center-vortex / folded-slice block-transfer rates directly to the ultraviolet / infinite-volume
 continuum scaling limit under the universal two-loop pure-Yang–Mills asymptotic-freedom spacing
 `twoLoopLatticeSpacing`:
 
-1. **Unconditional Continuum Correlator OS Positivity, Monotonicity & Effective-Mass Descent**
-   (`continuum_sliceCorrelator_pos_monotone_logConvex`,
+1. **Unconditional Continuum All-Order Hankel Reflection Positivity, Monotonicity & Effective-Mass Descent**
+   (`IsHankelPositiveCorrelator`, `isHankelPositiveCorrelator_expDecay`,
+   `continuum_sliceCorrelator_hankelPositive`,
+   `continuum_sliceCorrelator_pos_monotone_logConvex`,
    `continuumEffectiveMass_nonneg_and_antitone`):
    Every subsequential continuum / infinite-volume limit
    `G(n) = lim_{k → ∞} Z_k * sliceConnectedCorrelator N (L_k) (β_k) (O_k) (2 n m_k)`
    (with `L_k 0 = 2 M_k`, `Z_k ≥ 0`, and `M_k / m_k → ∞`) **unconditionally** satisfies:
-   - `0 ≤ G(n) ≤ G(0)` for all `n : ℕ`;
-   - three-point continuum log-convexity `G(n)² ≤ G(n - 1) * G(n + 1)` (`n ≥ 1`);
+   - **full all-order OS Hankel reflection positivity** `IsHankelPositiveCorrelator G` across every
+     matrix order `K : ℕ` and complex weight vector `c : Fin (K + 1) → ℂ` (strictly stronger than
+     three-point log-convexity `IsContinuumOSCorrelator G`);
+   - `0 ≤ G(n) ≤ G(0)` and three-point log-convexity `G(n)² ≤ G(n - 1) * G(n + 1)` (`n ≥ 1`);
    - **everywhere monotone non-increasing Euclidean-time decay** `G(n + 1) ≤ G(n)` (`Antitone G`);
-   - non-negative, non-increasing effective mass
-     `0 ≤ m_eff(n) ≤ m_eff(n - 1)` approaching the physical spectral gap monotonically from above.
-2. **Half-Torus RG-Scaled Physical Mass-Gap & Block-Collar Contraction Transfer**
+   - non-negative, non-increasing effective mass `0 ≤ m_eff(n) ≤ m_eff(n - 1)`.
+2. **True Block-Transfer Continuum Mass-Gap Scaling & Non-Collapsing Positive-Time Effective-Mass Limit**
    (`continuum_sliceCorrelator_exponential_massGap`,
-   `continuum_massGap_of_blockCollarContraction`):
-   Along any UV/thermodynamic scaling sequence (`β_k → ∞`, `2 m_k * a(β_k) → δ > 0`), half-torus
-   (`2 * t ≤ M_k`, avoiding periodic wrap-around `C(2 M_k) = C(0)`) lattice decay at rate
-   `Δ_lat(β_k) ≥ m_phys * a(β_k)` (`m_phys > 0`) — or block-collar contraction `q_k ∈ (0, 1)` across
-   thickness `ℓ_k` with `(-ln q_k) / (ℓ_k * a(β_k)) ≥ m_phys` — transfers directly to exact
-   continuum exponential clustering `0 ≤ G(n) ≤ G(0) * exp(-m_phys * (n * δ))` (with strict decay
-   `G(n) < G(0)` for `n ≥ 1` whenever `0 < G(0)`). Note that on every finite 4D periodic `SU(N)`
-   torus, `zeroSliceSpatialPlaquette_centerNeutral_pos_and_expDecay` in `CenterNeutralClusterGap`
-   concretely realizes simultaneous `0 < C_{P_{12}}(0)` and half-torus `2 * t ≤ M` exponential decay.
+   `continuumOSCorrelator_pos_and_twoSided_of_pos_one`,
+   `continuum_massGap_of_blockTransferContraction`):
+   Starting directly from **actual `L²` variance contraction**
+   `HasBlockTransferContraction N (L_k) (M_k) (2 * b_k) (β_k) (q_k)` of the 4D `SU(N)` block
+   conditional-transfer operator `blockFoldedTransfer` (eliminating incomplete-block remainder loss
+   via 4D `SU(N)` OS reflection log-convexity `sliceConnectedCorrelator_even_le_of_blockTransferContraction`
+   rather than assuming fractional `q_k^{(2t)/ℓ_k}`), physical block rate
+   `(-ln q_k) / ((2 b_k) * a(β_k)) ≥ m_phys > 0` transfers to continuum exponential clustering
+   `0 ≤ G(n) ≤ G(0) * exp(-m_phys * (n * δ))`. Furthermore, whenever the renormalized unit-step
+   positive-time correlation is non-vanishing (`0 < G(1)`), **all** positive-time correlations are
+   strictly non-collapsing (`∀ n : ℕ, 0 < G(n)`), satisfy the two-sided exponential bracket
+   `G(0) * exp(-m_eff(0) * (n * δ)) ≤ G(n) ≤ G(0) * exp(-m_phys * (n * δ))`, and have monotone
+   effective masses `continuumEffectiveMass δ G n` converging to an exact asymptotic physical gap
+   `m_gap ∈ [m_phys, m_eff(0)]`.
 3. **Two-Loop Asymptotic-Freedom Sub-Criticality of Single-Slab Center Disorder & Global-Slice Doeblin Rates**
    (`twoLoopExponent_eq`, `tendsto_twoLoopLatticeSpacing_zero`,
    `singleSlab_centerRate_div_twoLoopSpacing_tendsto_zero`,
    `cylinderMassGap_div_twoLoopSpacing_tendsto_zero`):
    Verifies `b₁ / (2 b₀²) = 51 / 121` and `1 / (4 N b₀) = 12 π² / (11 N²) < 12` for **every**
-   `N ≥ 2`, proving `twoLoopLatticeSpacing N Λ_L β → 0` while both the single-link-slab `ℤ_N`
-   center rate `-log (1 - e^{-12β})` and the center-neutral global-slice Doeblin cylinder mass gap
-   `cylinderMassGap L β` vanish in physical two-loop units as `β → ∞`. This demonstrates on the
-   genuine 4D `SU(N)` theory why a non-vanishing continuum mass gap requires multi-scale spatial-block
-   renormalization across physical correlation scales `ℓ(β) ∝ a(β)⁻¹`.
+   `N ≥ 2`, proving `twoLoopLatticeSpacing N Λ_L β → 0` while both `-log (1 - e^{-12β})` and
+   `cylinderMassGap L β` vanish in physical two-loop units as `β → ∞`.
 -/
 
 @[expose] public section
@@ -156,10 +161,55 @@ theorem tendsto_twoLoopLatticeSpacing_zero {N : ℕ} (hN : 1 ≤ N)
       _ = (2 * Λ_L⁻¹) * ((β / (2 * c)) ^ (1 : ℕ) * Real.exp (-(β / (2 * c)))) := by
           rw [pow_one, h2, hc_def]; ring
 
-/-! ## Section 2: Continuum Correlator OS Monotonicity & RG-Scaled Physical Mass-Gap Transfer -/
+/-! ## Section 2: All-Order OS Hankel Reflection Positivity, Three-Point Log-Convexity & Non-Collapsing Continuum Mass-Gap Transfer -/
 
-/-- Structural OS spectral properties of a continuum Euclidean two-point correlator `G : ℕ → ℝ`
-sampled on a uniform physical time grid `t_n = n δ`. -/
+/-- **Full All-Order Osterwalder–Schrader Hankel Reflection Positivity**:
+Every finite `(K + 1) × (K + 1)` Hankel matrix `(G (i + j))_{0 ≤ i, j ≤ K}` of a real Euclidean
+two-point correlator `G : ℕ → ℝ` has real, non-negative Hermitian quadratic forms across all
+`K : ℕ` and complex weight vectors `c : Fin (K + 1) → ℂ`. -/
+def IsHankelPositiveCorrelator (G : ℕ → ℝ) : Prop :=
+  ∀ (K : ℕ) (c : Fin (K + 1) → ℂ),
+    (∑ i : Fin (K + 1), ∑ j : Fin (K + 1),
+        star (c i) * c j * (G (i.1 + j.1) : ℂ)).im = 0 ∧
+      0 ≤ (∑ i : Fin (K + 1), ∑ j : Fin (K + 1),
+        star (c i) * c j * (G (i.1 + j.1) : ℂ)).re
+
+/-- Concrete exponentially decaying correlator witness `G(n) = A * exp(-m * n δ)` (`A ≥ 0`)
+certifying non-vacuity of `IsHankelPositiveCorrelator` via `A * |∑_j c_j exp(-m j δ)|² ≥ 0`. -/
+theorem isHankelPositiveCorrelator_expDecay {A : ℝ} (hA : 0 ≤ A) (m δ : ℝ) :
+    IsHankelPositiveCorrelator (fun n : ℕ => A * Real.exp (-m * ((n : ℝ) * δ))) := by
+  intro K c
+  let S : ℂ := ∑ j : Fin (K + 1), c j * (Real.exp (-m * ((j.1 : ℝ) * δ)) : ℂ)
+  have hfac :
+      (∑ i : Fin (K + 1), ∑ j : Fin (K + 1),
+          star (c i) * c j *
+            ((A * Real.exp (-m * (((i.1 + j.1 : ℕ) : ℝ) * δ)) : ℝ) : ℂ)) =
+        ((A * Complex.normSq S : ℝ) : ℂ) := by
+    have hS : (A : ℂ) * (star S * S) = ((A * Complex.normSq S : ℝ) : ℂ) := by
+      rw [mul_comm (star S) S, Complex.star_def, Complex.mul_conj', ← Complex.ofReal_pow,
+        ← Complex.ofReal_mul, Complex.normSq_eq_norm_sq]
+    rw [← hS]
+    dsimp only [S]
+    rw [star_sum, Finset.sum_mul, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun i _ => ?_
+    rw [Finset.mul_sum, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun j _ => ?_
+    have hexp :
+        Real.exp (-m * (((i.1 + j.1 : ℕ) : ℝ) * δ)) =
+          Real.exp (-m * ((i.1 : ℝ) * δ)) * Real.exp (-m * ((j.1 : ℝ) * δ)) := by
+      rw [← Real.exp_add]
+      congr 1
+      push_cast
+      ring
+    rw [hexp, star_mul', Complex.star_def, Complex.conj_ofReal, ← Complex.star_def]
+    push_cast
+    ring
+  rw [hfac, Complex.ofReal_im, Complex.ofReal_re]
+  exact ⟨rfl, mul_nonneg hA (Complex.normSq_nonneg S)⟩
+
+/-- Three-point discrete log-convexity and zero-time variance ceiling of a non-negative Euclidean
+two-point correlator `G : ℕ → ℝ` sampled on a uniform grid `t_n = n δ` (implied on even steps by OS
+reflection positivity, though strictly weaker than full all-order `IsHankelPositiveCorrelator`). -/
 structure IsContinuumOSCorrelator (G : ℕ → ℝ) : Prop where
   nonneg : ∀ n : ℕ, 0 ≤ G n
   le_zero : ∀ n : ℕ, G n ≤ G 0
@@ -289,12 +339,94 @@ theorem continuumEffectiveMass_nonneg_and_antitone
     rw [hsub]
     exact div_le_div_of_nonneg_right (by linarith) (le_of_lt hδ)
 
-/-- **Unconditional Inheritance of OS Positivity, Monotonicity & Log-Convexity in the 4D `SU(N)`
-Continuum / Thermodynamic Limit**:
+/-- **Unconditional All-Order OS Hankel Reflection Positivity in Thermodynamic / Continuum Limits**:
+Along any sequence of even-time 4D `SU(N)` periodic tori `L_k 0 = 2 M_k` with `Z_k ≥ 0` and integer
+time-sampling step `τ_step k` (`∀ K : ℕ, ∀ᶠ k in atTop, K * τ_step k ≤ M_k`), every pointwise limit
+`G(n) = lim_{k → ∞} Z_k * sliceConnectedCorrelator N (L_k) (β_k) (O_k) (n * τ_step k)` satisfies
+full all-order Hankel reflection positivity `IsHankelPositiveCorrelator G`. -/
+theorem continuum_sliceCorrelator_hankelPositive
+    (N : ℕ)
+    (Lseq : ℕ → Fin 4 → ℕ) [∀ k μ, NeZero (Lseq k μ)]
+    (Mseq : ℕ → ℕ) (heven : ∀ k, Lseq k 0 = 2 * Mseq k)
+    (βseq Zseq : ℕ → ℝ) (hZ : ∀ k, 0 ≤ Zseq k)
+    (τ_step : ℕ → ℕ)
+    (hhor_step : ∀ K : ℕ, ∀ᶠ k in atTop, K * τ_step k ≤ Mseq k)
+    (Oseq : ∀ k, GaugeConfig N (Lseq k) → ℝ)
+    (hO : ∀ k, IsZeroSliceSpatialObservable (Oseq k))
+    (hO_cont : ∀ k, Continuous (Oseq k))
+    {G : ℕ → ℝ}
+    (hlim : ∀ n : ℕ,
+      Tendsto (fun k =>
+        Zseq k * sliceConnectedCorrelator N (Lseq k) (βseq k) (Oseq k) (n * τ_step k))
+        atTop (nhds (G n))) :
+    IsHankelPositiveCorrelator G := by
+  intro K c
+  have hsum_lim :
+      Tendsto
+        (fun k : ℕ =>
+          ∑ i : Fin (K + 1), ∑ j : Fin (K + 1),
+            star (c i) * c j *
+              ((Zseq k *
+                sliceConnectedCorrelator N (Lseq k) (βseq k) (Oseq k)
+                  ((i.1 + j.1) * τ_step k) : ℝ) : ℂ))
+        atTop
+        (nhds (∑ i : Fin (K + 1), ∑ j : Fin (K + 1),
+          star (c i) * c j * (G (i.1 + j.1) : ℂ))) := by
+    refine tendsto_finsetSum _ fun i _ => ?_
+    refine tendsto_finsetSum _ fun j _ => ?_
+    exact tendsto_const_nhds.mul (Complex.continuous_ofReal.continuousAt.tendsto.comp (hlim (i.1 + j.1)))
+  have him_lim := Complex.continuous_im.continuousAt.tendsto.comp hsum_lim
+  have hre_lim := Complex.continuous_re.continuousAt.tendsto.comp hsum_lim
+  have hev : ∀ᶠ k in atTop,
+      (∑ i : Fin (K + 1), ∑ j : Fin (K + 1),
+          star (c i) * c j *
+            ((Zseq k *
+              sliceConnectedCorrelator N (Lseq k) (βseq k) (Oseq k)
+                ((i.1 + j.1) * τ_step k) : ℝ) : ℂ)).im = 0 ∧
+        0 ≤ (∑ i : Fin (K + 1), ∑ j : Fin (K + 1),
+          star (c i) * c j *
+            ((Zseq k *
+              sliceConnectedCorrelator N (Lseq k) (βseq k) (Oseq k)
+                ((i.1 + j.1) * τ_step k) : ℝ) : ℂ)).re := by
+    filter_upwards [hhor_step K] with k hkM
+    let τk : Fin (K + 1) → ℕ := fun j => j.1 * τ_step k
+    have hτk : ∀ j : Fin (K + 1), τk j ≤ Mseq k := fun j =>
+      le_trans (Nat.mul_le_mul_right (τ_step k) (Nat.le_of_lt_succ j.2)) hkM
+    have hhk := sliceConnectedCorrelator_hankel_sampled_complex_nonneg
+      (heven k) (βseq k) (hO k) (hO_cont k) τk hτk c
+    have hfactor :
+        (∑ i : Fin (K + 1), ∑ j : Fin (K + 1),
+            star (c i) * c j *
+              ((Zseq k *
+                sliceConnectedCorrelator N (Lseq k) (βseq k) (Oseq k)
+                  ((i.1 + j.1) * τ_step k) : ℝ) : ℂ)) =
+          (Zseq k : ℂ) *
+            (∑ i : Fin (K + 1), ∑ j : Fin (K + 1),
+              star (c i) * c j *
+                (sliceConnectedCorrelator N (Lseq k) (βseq k) (Oseq k)
+                  (τk i + τk j) : ℂ)) := by
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun i _ => ?_
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun j _ => ?_
+      have hadd : (i.1 + j.1) * τ_step k = τk i + τk j := Nat.add_mul i.1 j.1 (τ_step k)
+      rw [hadd]
+      push_cast
+      ring
+    rw [hfactor, Complex.mul_im, Complex.ofReal_re, Complex.ofReal_im, hhk.1, mul_zero, zero_mul,
+      add_zero, Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
+    exact ⟨rfl, mul_nonneg (hZ k) hhk.2⟩
+  refine ⟨?_, ?_⟩
+  · exact tendsto_nhds_unique him_lim
+      (tendsto_const_nhds.congr' (hev.mono fun _ hk => hk.1.symm))
+  · exact ge_of_tendsto hre_lim (hev.mono fun _ hk => hk.2)
+
+/-- **Unconditional Inheritance of All-Order Hankel Reflection Positivity, Monotonicity &
+Log-Convexity in the 4D `SU(N)` Continuum / Thermodynamic Limit**:
 Every subsequential UV / infinite-volume limit
 `G(n) = lim_{k → ∞} Z_k * sliceConnectedCorrelator N (L_k) (β_k) (O_k) (2 n m_k)`
 (with `L_k 0 = 2 M_k`, `Z_k ≥ 0`, and `∀ n, ∀ᶠ k, n * m_k ≤ M_k`) satisfies
-`IsContinuumOSCorrelator G` and `Antitone G`. -/
+`IsHankelPositiveCorrelator G`, `IsContinuumOSCorrelator G`, and `Antitone G`. -/
 theorem continuum_sliceCorrelator_pos_monotone_logConvex
     (N : ℕ)
     (Lseq : ℕ → Fin 4 → ℕ) [∀ k μ, NeZero (Lseq k μ)]
@@ -310,7 +442,24 @@ theorem continuum_sliceCorrelator_pos_monotone_logConvex
       Tendsto (fun k =>
         Zseq k * sliceConnectedCorrelator N (Lseq k) (βseq k) (Oseq k) (2 * (n * mseq k)))
         atTop (nhds (G n))) :
-    IsContinuumOSCorrelator G ∧ Antitone G := by
+    IsHankelPositiveCorrelator G ∧ IsContinuumOSCorrelator G ∧ Antitone G := by
+  have hhankel : IsHankelPositiveCorrelator G :=
+    continuum_sliceCorrelator_hankelPositive N Lseq Mseq heven βseq Zseq hZ
+      (fun k => 2 * mseq k)
+      (fun K => by
+        filter_upwards [hhor (2 * K)] with k hk
+        simpa [Nat.mul_assoc, Nat.mul_left_comm, Nat.mul_comm] using hk)
+      Oseq hO hO_cont
+      (fun n => by
+        have hfn : (fun k =>
+            Zseq k * sliceConnectedCorrelator N (Lseq k) (βseq k) (Oseq k) (n * (2 * mseq k))) =
+          fun k =>
+            Zseq k * sliceConnectedCorrelator N (Lseq k) (βseq k) (Oseq k) (2 * (n * mseq k)) := by
+          funext k
+          congr 2
+          ring
+        rw [hfn]
+        exact hlim n)
   have hOS : IsContinuumOSCorrelator G :=
     { nonneg := fun n => by
         refine ge_of_tendsto (hlim n) ?_
@@ -351,7 +500,7 @@ theorem continuum_sliceCorrelator_pos_monotone_logConvex
               (Zseq k *
                 sliceConnectedCorrelator N (Lseq k) (βseq k) (Oseq k) (2 * ((n + 1) * mseq k))) := by
               ring }
-  exact ⟨hOS, continuumOSCorrelator_antitone hOS⟩
+  exact ⟨hhankel, hOS, continuumOSCorrelator_antitone hOS⟩
 
 /-- **Half-Torus RG-Scaled Physical Mass-Gap Transfer Theorem for 4D `SU(N)` Slice Correlators**:
 If `2 m_k * twoLoopLatticeSpacing N Λ_L β_k → δ > 0` and the 4D `SU(N)` slice correlators decay
@@ -386,7 +535,7 @@ theorem continuum_sliceCorrelator_exponential_massGap
     (∀ n : ℕ, 0 ≤ G n ∧ G n ≤ G 0 * Real.exp (-m_phys * ((n : ℝ) * δ))) ∧
       (0 < G 0 → ∀ n : ℕ, 1 ≤ n → G n < G 0) := by
   have hOS := (continuum_sliceCorrelator_pos_monotone_logConvex N Lseq Mseq heven
-    βseq Zseq hZ mseq hhor Oseq hO hO_cont hlim).1
+    βseq Zseq hZ mseq hhor Oseq hO hO_cont hlim).2.1
   have hmain : ∀ n : ℕ, 0 ≤ G n ∧ G n ≤ G 0 * Real.exp (-m_phys * ((n : ℝ) * δ)) := by
     intro n
     refine ⟨hOS.nonneg n, ?_⟩
@@ -422,33 +571,188 @@ theorem continuum_sliceCorrelator_exponential_massGap
     _ < G 0 * 1 := mul_lt_mul_of_pos_left hexp_lt1 hG0_pos
     _ = G 0 := mul_one _
 
-/-- **Thick-Collar / Block-Transfer Continuum Mass-Gap Criterion (`-ln(q_k) / (ℓ_k a(β_k)) ≥ m_phys`)**:
+/-- **Non-Collapsing Positive-Time Continuum Correlators (`0 < G(1)`): Two-Sided Exponential
+Clustering & Asymptotic Physical Effective-Mass Convergence**:
+If a continuum OS correlator `G` (`IsContinuumOSCorrelator G`) satisfies the physical exponential
+upper bound `G(n) ≤ G(0) * exp(-m_phys * (n * δ))` (`δ > 0`, `m_phys > 0`) and has **non-vanishing
+unit-step positive-time correlation** `0 < G(1)`, then:
+1. Every positive-time correlator is strictly non-collapsing: `∀ n : ℕ, 0 < G(n)`;
+2. `G` obeys the two-sided physical exponential bracket
+   `G(0) * exp(-m_eff(0) * (n * δ)) ≤ G(n) ≤ G(0) * exp(-m_phys * (n * δ))` for all `n : ℕ`;
+3. Every effective mass is bracketed by `m_phys ≤ m_eff(n) ≤ m_eff(0)`;
+4. `continuumEffectiveMass δ G` converges monotonically as `n → ∞` to an asymptotic physical gap
+   `m_gap ∈ [m_phys, m_eff(0)]`. -/
+theorem continuumOSCorrelator_pos_and_twoSided_of_pos_one
+    {G : ℕ → ℝ} (hG : IsContinuumOSCorrelator G) {δ m_phys : ℝ} (hδ : 0 < δ)
+    (hupper : ∀ n : ℕ, G n ≤ G 0 * Real.exp (-m_phys * ((n : ℝ) * δ)))
+    (hG1_pos : 0 < G 1) :
+    (∀ n : ℕ, 0 < G n) ∧
+      (∀ n : ℕ,
+        G 0 * Real.exp (-continuumEffectiveMass δ G 0 * ((n : ℝ) * δ)) ≤ G n ∧
+          G n ≤ G 0 * Real.exp (-m_phys * ((n : ℝ) * δ))) ∧
+      (∀ n : ℕ,
+        m_phys ≤ continuumEffectiveMass δ G n ∧
+          continuumEffectiveMass δ G n ≤ continuumEffectiveMass δ G 0) ∧
+      (∃ m_gap : ℝ,
+        m_phys ≤ m_gap ∧
+          m_gap ≤ continuumEffectiveMass δ G 0 ∧
+          Tendsto (continuumEffectiveMass δ G) atTop (nhds m_gap)) := by
+  have hanti : Antitone G := continuumOSCorrelator_antitone hG
+  have hG0_pos : 0 < G 0 := lt_of_lt_of_le hG1_pos (hanti (Nat.zero_le 1))
+  set r₀ : ℝ := G 1 / G 0
+  have hr₀_pos : 0 < r₀ := div_pos hG1_pos hG0_pos
+  have hprop : ∀ n : ℕ, 0 < G n ∧ G 0 * r₀ ^ n ≤ G n ∧ r₀ * G n ≤ G (n + 1) := by
+    intro n
+    induction n with
+    | zero =>
+      refine ⟨hG0_pos, by simp, ?_⟩
+      dsimp only [r₀]
+      rw [div_mul_cancel₀ _ (ne_of_gt hG0_pos)]
+    | succ k ih =>
+      rcases ih with ⟨hpos_k, hpow_k, hstep_k⟩
+      have hpos_k1 : 0 < G (k + 1) := lt_of_lt_of_le (mul_pos hr₀_pos hpos_k) hstep_k
+      have hpow_k1 : G 0 * r₀ ^ (k + 1) ≤ G (k + 1) := by
+        rw [pow_succ, ← mul_assoc]
+        calc G 0 * r₀ ^ k * r₀
+            = r₀ * (G 0 * r₀ ^ k) := by ring
+          _ ≤ r₀ * G k := mul_le_mul_of_nonneg_left hpow_k (le_of_lt hr₀_pos)
+          _ ≤ G (k + 1) := hstep_k
+      have hstep_k1 : r₀ * G (k + 1) ≤ G (k + 1 + 1) := by
+        have hlc := hG.logConvex (k + 1) (by omega)
+        simp only [Nat.add_sub_cancel] at hlc
+        have hmul1 : (r₀ * G k) * G (k + 1) ≤ (G (k + 1)) ^ 2 := by
+          rw [sq]
+          exact mul_le_mul_of_nonneg_right hstep_k (le_of_lt hpos_k1)
+        have hmul2 : G k * (r₀ * G (k + 1)) ≤ G k * G (k + 1 + 1) := by
+          calc G k * (r₀ * G (k + 1))
+              = (r₀ * G k) * G (k + 1) := by ring
+            _ ≤ (G (k + 1)) ^ 2 := hmul1
+            _ ≤ G k * G (k + 1 + 1) := hlc
+        exact le_of_mul_le_mul_left hmul2 hpos_k
+      exact ⟨hpos_k1, hpow_k1, hstep_k1⟩
+  have hpos_all : ∀ n : ℕ, 0 < G n := fun n => (hprop n).1
+  have htwo_sided : ∀ n : ℕ,
+      G 0 * Real.exp (-continuumEffectiveMass δ G 0 * ((n : ℝ) * δ)) ≤ G n ∧
+        G n ≤ G 0 * Real.exp (-m_phys * ((n : ℝ) * δ)) := by
+    intro n
+    refine ⟨?_, hupper n⟩
+    have hexp_eq : Real.exp (-continuumEffectiveMass δ G 0 * ((n : ℝ) * δ)) = r₀ ^ n := by
+      unfold continuumEffectiveMass
+      have harg2 : -(-Real.log (G (0 + 1) / G 0) / δ) * ((n : ℝ) * δ) =
+          (n : ℝ) * Real.log r₀ := by
+        dsimp only [r₀]; simp only [Nat.zero_add]; field_simp [ne_of_gt hδ]
+      rw [harg2, Real.exp_nat_mul, Real.exp_log hr₀_pos]
+    rw [hexp_eq]
+    exact (hprop n).2.1
+  have hm_anti : Antitone (continuumEffectiveMass δ G) :=
+    antitone_nat_of_succ_le fun n =>
+      (continuumEffectiveMass_nonneg_and_antitone hG hδ (n := n + 1) (by omega)
+        (hpos_all (n + 2))).2.2.2
+  have hm_ge : ∀ n : ℕ, m_phys ≤ continuumEffectiveMass δ G n := by
+    intro n
+    by_contra hnot
+    have hlt : continuumEffectiveMass δ G n < m_phys := lt_of_not_ge hnot
+    set rn : ℝ := G (n + 1) / G n
+    have hrn_pos : 0 < rn := div_pos (hpos_all (n + 1)) (hpos_all n)
+    have htail : ∀ m : ℕ, G n * rn ^ m ≤ G (n + m) ∧ rn * G (n + m) ≤ G (n + m + 1) := by
+      intro m
+      induction m with
+      | zero =>
+        refine ⟨by simp, ?_⟩
+        dsimp only [rn]
+        simp only [Nat.add_zero]
+        rw [div_mul_cancel₀ _ (ne_of_gt (hpos_all n))]
+      | succ k ih =>
+        rcases ih with ⟨hpow_k, hstep_k⟩
+        have hpow_k1 : G n * rn ^ (k + 1) ≤ G (n + (k + 1)) := by
+          rw [← Nat.add_assoc, pow_succ, ← mul_assoc]
+          calc G n * rn ^ k * rn
+              = rn * (G n * rn ^ k) := by ring
+            _ ≤ rn * G (n + k) := mul_le_mul_of_nonneg_left hpow_k (le_of_lt hrn_pos)
+            _ ≤ G (n + k + 1) := hstep_k
+        have hstep_k1 : rn * G (n + (k + 1)) ≤ G (n + (k + 1) + 1) := by
+          have hlc := hG.logConvex (n + k + 1) (by omega)
+          simp only [Nat.add_sub_cancel] at hlc
+          rw [← Nat.add_assoc]
+          have hmul1 : (rn * G (n + k)) * G (n + k + 1) ≤ (G (n + k + 1)) ^ 2 := by
+            rw [sq]
+            exact mul_le_mul_of_nonneg_right hstep_k (le_of_lt (hpos_all (n + k + 1)))
+          have hmul2 : G (n + k) * (rn * G (n + k + 1)) ≤ G (n + k) * G (n + k + 1 + 1) := by
+            calc G (n + k) * (rn * G (n + k + 1))
+                = (rn * G (n + k)) * G (n + k + 1) := by ring
+              _ ≤ (G (n + k + 1)) ^ 2 := hmul1
+              _ ≤ G (n + k) * G (n + (k + 1) + 1) := hlc
+              _ = G (n + k) * G (n + k + 1 + 1) := by rw [← Nat.add_assoc]
+          exact le_of_mul_le_mul_left hmul2 (hpos_all (n + k))
+        exact ⟨hpow_k1, hstep_k1⟩
+    set ε : ℝ := m_phys * δ + Real.log rn
+    have hε_pos : 0 < ε := by
+      unfold continuumEffectiveMass at hlt
+      have h1 : -Real.log rn < m_phys * δ := (div_lt_iff₀ hδ).mp hlt
+      dsimp only [ε]
+      linarith
+    set C : ℝ := Real.log (G 0) - Real.log (G n) - m_phys * ((n : ℝ) * δ)
+    obtain ⟨m, hm_gt⟩ := exists_nat_gt (C / ε)
+    have hC_lt : C < (m : ℝ) * ε := (div_lt_iff₀ hε_pos).mp hm_gt
+    have hbd_m : G n * rn ^ m ≤ G 0 * Real.exp (-m_phys * (((n + m : ℕ) : ℝ) * δ)) :=
+      le_trans (htail m).1 (hupper (n + m))
+    have hlog_le := Real.log_le_log (mul_pos (hpos_all n) (pow_pos hrn_pos m)) hbd_m
+    rw [Real.log_mul (ne_of_gt (hpos_all n)) (ne_of_gt (pow_pos hrn_pos m)),
+      Real.log_pow,
+      Real.log_mul (ne_of_gt hG0_pos) (ne_of_gt (Real.exp_pos _)),
+      Real.log_exp] at hlog_le
+    push_cast at hlog_le
+    have hC_ge : (m : ℝ) * ε ≤ C := by
+      dsimp only [ε, C]
+      linarith
+    linarith
+  have hm_bracket : ∀ n : ℕ,
+      m_phys ≤ continuumEffectiveMass δ G n ∧
+        continuumEffectiveMass δ G n ≤ continuumEffectiveMass δ G 0 :=
+    fun n => ⟨hm_ge n, hm_anti (Nat.zero_le n)⟩
+  have hbdd : BddBelow (Set.range (continuumEffectiveMass δ G)) :=
+    ⟨m_phys, by rintro _ ⟨n, rfl⟩; exact hm_ge n⟩
+  refine ⟨hpos_all, htwo_sided, hm_bracket,
+    ⟨⨅ n : ℕ, continuumEffectiveMass δ G n,
+      le_ciInf hm_ge,
+      ciInf_le hbdd 0,
+      tendsto_atTop_ciInf hm_anti hbdd⟩⟩
+
+/-- **True Block-Transfer Continuum Mass-Gap Scaling & Non-Collapsing Effective-Mass Limit
+(`HasBlockTransferContraction` Across Even Blocks `ℓ_k = 2 b_k`)**:
 Along an asymptotically free weak-coupling sequence (`β_k → ∞`, `0 < Λ_L`,
-`2 m_k * a(N, Λ_L, β_k) → δ > 0`), if thickness-`ℓ_k` (`1 ≤ ℓ_k`) transfer collars achieve
-contraction factor `q_k ∈ (0, 1)` on half-torus (`2 * t ≤ M_k`) center-neutral slice correlators
-`C_O(2t) ≤ C_O(0) * exp (-((-ln q_k) / ℓ_k) * (2t))` with physical block rate
-`m_phys ≤ (-ln q_k) / (ℓ_k * a(N, Λ_L, β_k))` (`m_phys > 0`), then `a(N, Λ_L, β_k) → 0` and every
-subsequential continuum correlator `G(n)` decays exponentially at physical rate `m_phys`. -/
-theorem continuum_massGap_of_blockCollarContraction
+`2 m_k * a(N, Λ_L, β_k) → δ > 0`), if even-thickness `2 * b_k` (`1 ≤ b_k`) folded block transfer
+operators satisfy **actual `L²` variance contraction**
+`HasBlockTransferContraction N (L_k) (M_k) (2 * b_k) (β_k) (q_k)` (`0 < q_k`) on the 4D `SU(N)`
+Wilson measure with physical block rate
+`m_phys ≤ (-ln q_k) / ((2 b_k) * a(N, Λ_L, β_k))` (`m_phys > 0`) and half-torus horizon
+`∀ n, ∀ᶠ k, 2 * (n * m_k) + 2 * b_k ≤ M_k`, then:
+1. `a(N, Λ_L, β_k) → 0` and `∀ᶠ k, q_k < 1`;
+2. `G` satisfies **full all-order OS Hankel reflection positivity** `IsHankelPositiveCorrelator G`,
+   `IsContinuumOSCorrelator G`, and `Antitone G`;
+3. `0 ≤ G(n) ≤ G(0) * exp(-m_phys * (n * δ))` for every `n : ℕ` (with `G(n) < G(0)` for `n ≥ 1`
+   whenever `0 < G(0)`);
+4. Whenever the renormalized positive-time correlator is non-vanishing at one step (`0 < G(1)`),
+   `G(n) > 0` for **all** `n : ℕ`, obeys the two-sided physical exponential bracket, and has
+   monotone effective masses converging to an asymptotic gap `m_gap ∈ [m_phys, m_eff(0)]`. -/
+theorem continuum_massGap_of_blockTransferContraction
     {N : ℕ} (hN : 1 ≤ N) {Λ_L δ m_phys : ℝ} (hΛ : 0 < Λ_L) (hδ : 0 < δ) (hm : 0 < m_phys)
     (Lseq : ℕ → Fin 4 → ℕ) [∀ k μ, NeZero (Lseq k μ)]
     (Mseq : ℕ → ℕ) (heven : ∀ k, Lseq k 0 = 2 * Mseq k)
     (βseq Zseq : ℕ → ℝ) (hβ_top : Tendsto βseq atTop atTop) (hZ : ∀ k, 0 ≤ Zseq k)
-    (mseq ℓseq : ℕ → ℕ) (hℓ : ∀ k, 1 ≤ ℓseq k)
+    (mseq bseq : ℕ → ℕ) (hb : ∀ k, 1 ≤ bseq k)
     (qseq : ℕ → ℝ) (hq_pos : ∀ k, 0 < qseq k)
-    (hhor : ∀ n : ℕ, ∀ᶠ k in atTop, n * mseq k ≤ Mseq k)
+    (hhor_blk : ∀ n : ℕ, ∀ᶠ k in atTop, 2 * (n * mseq k) + 2 * bseq k ≤ Mseq k)
     (hmesh : Tendsto (fun k => 2 * (mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k))
       atTop (nhds δ))
     (Oseq : ∀ k, GaugeConfig N (Lseq k) → ℝ)
     (hO : ∀ k, IsZeroSliceSpatialObservable (Oseq k))
     (hO_cont : ∀ k, Continuous (Oseq k))
-    (hcollar : ∀ᶠ k in atTop, ∀ t : ℕ, 2 * t ≤ Mseq k →
-      sliceConnectedCorrelator N (Lseq k) (βseq k) (Oseq k) (2 * t) ≤
-        sliceConnectedCorrelator N (Lseq k) (βseq k) (Oseq k) 0 *
-          Real.exp (-((-Real.log (qseq k)) / (ℓseq k : ℝ)) * ((2 * t : ℕ) : ℝ)))
+    (hblk : ∀ᶠ k in atTop,
+      HasBlockTransferContraction N (Lseq k) (Mseq k) (2 * bseq k) (βseq k) (qseq k))
     (hrate : ∀ᶠ k in atTop,
       m_phys ≤ (-Real.log (qseq k)) /
-        ((ℓseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)))
+        (((2 * bseq k : ℕ) : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)))
     {G : ℕ → ℝ}
     (hlim : ∀ n : ℕ,
       Tendsto (fun k =>
@@ -456,48 +760,110 @@ theorem continuum_massGap_of_blockCollarContraction
         atTop (nhds (G n))) :
     Tendsto (fun k => twoLoopLatticeSpacing N Λ_L (βseq k)) atTop (nhds 0) ∧
       (∀ᶠ k in atTop, qseq k < 1) ∧
+      IsHankelPositiveCorrelator G ∧
+      IsContinuumOSCorrelator G ∧
+      Antitone G ∧
       (∀ n : ℕ, 0 ≤ G n ∧ G n ≤ G 0 * Real.exp (-m_phys * ((n : ℝ) * δ))) ∧
-      (0 < G 0 → ∀ n : ℕ, 1 ≤ n → G n < G 0) := by
+      (0 < G 0 → ∀ n : ℕ, 1 ≤ n → G n < G 0) ∧
+      (0 < G 1 →
+        (∀ n : ℕ, 0 < G n) ∧
+        (∀ n : ℕ,
+          G 0 * Real.exp (-continuumEffectiveMass δ G 0 * ((n : ℝ) * δ)) ≤ G n ∧
+            G n ≤ G 0 * Real.exp (-m_phys * ((n : ℝ) * δ))) ∧
+        (∃ m_gap : ℝ,
+          m_phys ≤ m_gap ∧
+            m_gap ≤ continuumEffectiveMass δ G 0 ∧
+            Tendsto (continuumEffectiveMass δ G) atTop (nhds m_gap))) := by
   have ha_zero : Tendsto (fun k => twoLoopLatticeSpacing N Λ_L (βseq k)) atTop (nhds 0) :=
     (tendsto_twoLoopLatticeSpacing_zero hN hΛ).comp hβ_top
+  have hhor : ∀ n : ℕ, ∀ᶠ k in atTop, n * mseq k ≤ Mseq k := fun n =>
+    (hhor_blk n).mono fun k hk => by omega
   have hq_lt1 : ∀ᶠ k in atTop, qseq k < 1 := by
     filter_upwards [hβ_top.eventually_gt_atTop 0, hrate] with k hβk hratek
     have ha_pos : 0 < twoLoopLatticeSpacing N Λ_L (βseq k) :=
       twoLoopLatticeSpacing_pos hN hΛ hβk
-    have hℓ_pos : (0 : ℝ) < (ℓseq k : ℝ) := Nat.cast_pos.mpr (lt_of_lt_of_le Nat.zero_lt_one (hℓ k))
-    have hden_pos : 0 < (ℓseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) :=
+    have hℓ_pos : (0 : ℝ) < ((2 * bseq k : ℕ) : ℝ) := by
+      have : 0 < 2 * bseq k := by have := hb k; omega
+      exact Nat.cast_pos.mpr this
+    have hden_pos : 0 < ((2 * bseq k : ℕ) : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) :=
       mul_pos hℓ_pos ha_pos
     have hlog_neg : Real.log (qseq k) < 0 := by
       have := (le_div_iff₀ hden_pos).mp hratek
-      have : 0 < m_phys * ((ℓseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) :=
+      have : 0 < m_phys * (((2 * bseq k : ℕ) : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) :=
         mul_pos hm hden_pos
       linarith
     rw [← Real.exp_log (hq_pos k)]
     exact Real.exp_lt_one_iff.mpr hlog_neg
-  refine ⟨ha_zero, hq_lt1, continuum_sliceCorrelator_exponential_massGap N hδ hm Lseq Mseq heven
-    βseq Zseq hZ mseq hhor hmesh Oseq hO hO_cont ?_ hlim⟩
-  filter_upwards [hβ_top.eventually_gt_atTop 0, hcollar, hrate] with k hβk hcolk hratek
-  intro t h2t
-  have ha_pos : 0 < twoLoopLatticeSpacing N Λ_L (βseq k) :=
-    twoLoopLatticeSpacing_pos hN hΛ hβk
-  have hℓ_pos : (0 : ℝ) < (ℓseq k : ℝ) := Nat.cast_pos.mpr (lt_of_lt_of_le Nat.zero_lt_one (hℓ k))
-  have hden_pos : 0 < (ℓseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) :=
-    mul_pos hℓ_pos ha_pos
-  have hmul_rate : m_phys * ((ℓseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) ≤
-      -Real.log (qseq k) := (le_div_iff₀ hden_pos).mp hratek
-  have hdiv_rate : m_phys * twoLoopLatticeSpacing N Λ_L (βseq k) ≤
-      (-Real.log (qseq k)) / (ℓseq k : ℝ) := by
-    rw [le_div_iff₀ hℓ_pos]
+  obtain ⟨hhankel, hOS, hanti⟩ :=
+    continuum_sliceCorrelator_pos_monotone_logConvex N Lseq Mseq heven
+      βseq Zseq hZ mseq hhor Oseq hO hO_cont hlim
+  have hmain : ∀ n : ℕ, 0 ≤ G n ∧ G n ≤ G 0 * Real.exp (-m_phys * ((n : ℝ) * δ)) := by
+    intro n
+    refine ⟨hOS.nonneg n, ?_⟩
+    have hG0 : Tendsto (fun k => Zseq k * sliceConnectedCorrelator N (Lseq k) (βseq k) (Oseq k) 0)
+        atTop (nhds (G 0)) := by
+      simpa using hlim 0
+    have hexp_tendsto :
+        Tendsto (fun k =>
+            Real.exp (-m_phys * ((n : ℝ) * (2 * (mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)))))
+          atTop (nhds (Real.exp (-m_phys * ((n : ℝ) * δ)))) :=
+      Real.continuous_exp.continuousAt.tendsto.comp
+        ((hmesh.const_mul (n : ℝ)).const_mul (-m_phys))
+    refine le_of_tendsto_of_tendsto (hlim n) (hG0.mul hexp_tendsto) ?_
+    filter_upwards [hβ_top.eventually_gt_atTop 0, hhor_blk n, hblk, hrate] with
+      k hβk hkn hblkk hratek
+    have ht_div : n * mseq k ≤ (Mseq k / (2 * bseq k)) * bseq k := by
+      have hdiv_mod := Nat.div_add_mod (Mseq k) (2 * bseq k)
+      have hmod_lt : Mseq k % (2 * bseq k) < 2 * bseq k :=
+        Nat.mod_lt (Mseq k) (by have := hb k; omega)
+      have hmul_comm : (2 * bseq k) * (Mseq k / (2 * bseq k)) =
+          2 * ((Mseq k / (2 * bseq k)) * bseq k) := by ring
+      omega
+    have hstep_blk := (sliceConnectedCorrelator_even_le_of_blockTransferContraction
+      (heven k) (hb k) (hq_pos k) hblkk (hO k) (hO_cont k) ht_div).2
+    have ha_pos : 0 < twoLoopLatticeSpacing N Λ_L (βseq k) :=
+      twoLoopLatticeSpacing_pos hN hΛ hβk
+    have hℓ_pos : (0 : ℝ) < ((2 * bseq k : ℕ) : ℝ) :=
+      Nat.cast_pos.mpr (by have := hb k; omega)
+    have hden_pos : 0 < ((2 * bseq k : ℕ) : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k) :=
+      mul_pos hℓ_pos ha_pos
+    have hmul_rate : m_phys * (((2 * bseq k : ℕ) : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k)) ≤
+        -Real.log (qseq k) := (le_div_iff₀ hden_pos).mp hratek
+    have hdiv_rate : m_phys * twoLoopLatticeSpacing N Λ_L (βseq k) ≤
+        (-Real.log (qseq k)) / ((2 * bseq k : ℕ) : ℝ) := by
+      rw [le_div_iff₀ hℓ_pos]; linarith
+    have hC0_nn : 0 ≤ sliceConnectedCorrelator N (Lseq k) (βseq k) (Oseq k) 0 :=
+      le_trans (abs_nonneg _) (abs_sliceConnectedCorrelator_le_zero (βseq k) (hO_cont k) 0)
+    have hexp_le :
+        Real.exp (-((-Real.log (qseq k)) / ((2 * bseq k : ℕ) : ℝ)) *
+            ((2 * (n * mseq k) : ℕ) : ℝ)) ≤
+          Real.exp (-(m_phys * twoLoopLatticeSpacing N Λ_L (βseq k)) *
+            ((2 * (n * mseq k) : ℕ) : ℝ)) := by
+      apply Real.exp_le_exp.mpr
+      have ht_nn : (0 : ℝ) ≤ ((2 * (n * mseq k) : ℕ) : ℝ) := Nat.cast_nonneg _
+      nlinarith
+    have hstep := le_trans hstep_blk (mul_le_mul_of_nonneg_left hexp_le hC0_nn)
+    have hmul := mul_le_mul_of_nonneg_left hstep (hZ k)
+    have hexp_eq :
+        -(m_phys * twoLoopLatticeSpacing N Λ_L (βseq k)) * (((2 * (n * mseq k) : ℕ) : ℝ)) =
+          -m_phys * ((n : ℝ) * (2 * (mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k))) := by
+      push_cast; ring
+    rw [hexp_eq] at hmul
     linarith
-  have hC0_nn : 0 ≤ sliceConnectedCorrelator N (Lseq k) (βseq k) (Oseq k) 0 :=
-    le_trans (abs_nonneg _) (abs_sliceConnectedCorrelator_le_zero (βseq k) (hO_cont k) 0)
-  have hexp_le :
-      Real.exp (-((-Real.log (qseq k)) / (ℓseq k : ℝ)) * ((2 * t : ℕ) : ℝ)) ≤
-        Real.exp (-(m_phys * twoLoopLatticeSpacing N Λ_L (βseq k)) * ((2 * t : ℕ) : ℝ)) := by
-    apply Real.exp_le_exp.mpr
-    have ht_nn : (0 : ℝ) ≤ ((2 * t : ℕ) : ℝ) := Nat.cast_nonneg _
-    nlinarith
-  exact le_trans (hcolk t h2t) (mul_le_mul_of_nonneg_left hexp_le hC0_nn)
+  have hstrict : 0 < G 0 → ∀ n : ℕ, 1 ≤ n → G n < G 0 := by
+    intro hG0_pos n hn1
+    have hn_pos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast (show 0 < n by omega)
+    have hprod : 0 < m_phys * ((n : ℝ) * δ) := by positivity
+    have hexp_lt1 : Real.exp (-m_phys * ((n : ℝ) * δ)) < 1 :=
+      Real.exp_lt_one_iff.mpr (by linarith)
+    calc
+      G n ≤ G 0 * Real.exp (-m_phys * ((n : ℝ) * δ)) := (hmain n).2
+      _ < G 0 * 1 := mul_lt_mul_of_pos_left hexp_lt1 hG0_pos
+      _ = G 0 := mul_one _
+  refine ⟨ha_zero, hq_lt1, hhankel, hOS, hanti, hmain, hstrict, fun hG1_pos => ?_⟩
+  obtain ⟨hpos_all, htwo_sided, _, hgap⟩ :=
+    continuumOSCorrelator_pos_and_twoSided_of_pos_one hOS hδ (fun n => (hmain n).2) hG1_pos
+  exact ⟨hpos_all, htwo_sided, hgap⟩
 
 /-! ## Section 3: Two-Loop Asymptotic-Freedom Sub-Criticality of Single-Slab `ℤ_N` Center Disorder -/
 

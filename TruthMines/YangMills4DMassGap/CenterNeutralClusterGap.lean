@@ -10,15 +10,16 @@ public import TruthMines.YangMills4DMassGap.SliceCorrelatorHankel
 # Center-Neutral `SU(N)` Conditional-Transfer Contraction and All-Observable Cylinder Exponential Clustering
 
 Establishes unconditional exponential clustering across the **entire algebra of continuous
-zero-slice spatial observables** (including `ℤ_N`-center-neutral glueball operators such as
-`zeroSliceSpatialPlaquette`) on 4D periodic `SU(N)` tori `L 0 = 2 * M`:
+zero-slice spatial observables** (including `ℤ_N`-center-neutral spatial plaquette observables such
+as `zeroSliceSpatialPlaquette` and `zeroSliceCubicScalarPlaquette`) on 4D periodic `SU(N)` tori
+`L 0 = 2 * M`:
 
 1. **Exact Temporal `ℤ_N` Center-Neutrality of Zero-Slice Spatial Observables**
    (`IsZeroSliceSpatialObservable.temporalCenterTwist_eq`,
    `zeroSliceSpatialPlaquette_temporalCenterTwist`):
    Every zero-slice spatial observable is strictly invariant under all temporal hyperplane `ℤ_N`
    center twists `temporalCenterTwist t₀ k`, explaining directly on 4D `SU(N)` why `ℤ_N` center
-   symmetry alone cannot disorder glueball slice correlators.
+   symmetry alone cannot disorder spatial-plaquette slice correlators.
 2. **Folded-Slice Conditional Gibbs Transfer Operator & Doeblin `L²`-Contraction**
    (`foldedTransfer`, `continuous_foldedTransfer`, `foldedTransfer_congr_succ`,
    `wilsonExpectation_foldedTransfer_mul`, `wilsonExpectation_foldedTransfer_sq_le`):
@@ -38,7 +39,17 @@ zero-slice spatial observables** (including `ℤ_N`-center-neutral glueball oper
    decay `|C_O(τ)| ≤ C_O(0) * exp(-m_cyl(L, β) * min(τ, 2M - τ))` across the full periodic circle
    `0 ≤ τ ≤ 2M` with `m_cyl(L, β) = -(1/2) ln(1 - e^{-12 β L_1 L_2 L_3}) > 0`, and simultaneous
    `0 < C_{P_{12}}(0)` plus OS-positive exponential decay `0 ≤ C_{P_{12}}(2t) ≤ C_{P_{12}}(0) e^{-2 m_cyl t}`
-   on the half-torus `2 * t ≤ M` for the `0^{++}` spatial plaquette observable.
+   on the half-torus `2 * t ≤ M` for the zero-slice spatial plaquette observable.
+4. **Thickness-`ℓ` Block Conditional-Transfer Contraction, Remainder Control & OS Log-Convex Endpoint Interpolation**
+   (`blockFoldedTransfer`, `HasBlockTransferContraction`, `hasBlockTransferContraction_of_doeblin`,
+   `sliceConnectedCorrelator_le_of_blockTransferContraction`, `logConvex_pow_le_endpoints`,
+   `sliceConnectedCorrelator_even_le_of_blockTransferContraction`):
+   Iterating thickness-`ℓ` block transfer operators yields the integer-floor half-torus bound
+   `|C_O(τ)| ≤ C_O(0) * q ^ (τ / ℓ)` across arbitrary `0 ≤ τ ≤ M` (handling incomplete remainder
+   blocks automatically via conditional tower orthogonality), and combining even-block (`ℓ = 2 b`)
+   endpoint contraction with 4D `SU(N)` OS reflection log-convexity eliminates remainder loss
+   completely, yielding exact fractional decay `C_O(2t) ≤ C_O(0) * exp(-((-ln q) / (2b)) * (2t))`
+   for all `0 ≤ t ≤ (M / (2b)) * b`.
 -/
 
 @[expose] public section
@@ -63,7 +74,7 @@ theorem IsZeroSliceSpatialObservable.temporalCenterTwist_eq {N : ℕ} [NeZero N]
   dsimp only [Pi.mul_apply]
   simp [hμ]
 
-/-- The local `SU(N)` gauge-invariant `0^{++}` spatial plaquette observable `zeroSliceSpatialPlaquette`
+/-- The local `SU(N)` gauge-invariant spatial plaquette observable `zeroSliceSpatialPlaquette`
 is strictly neutral under every temporal hyperplane `ℤ_N` center twist. -/
 theorem zeroSliceSpatialPlaquette_temporalCenterTwist {N : ℕ} [NeZero N]
     {L : Fin 4 → ℕ} (x : Site4D L) (t₀ : ZMod (L 0)) (k : ZMod N) (U : GaugeConfig N L) :
@@ -755,7 +766,7 @@ theorem wilsonExpectation_foldedTransfer_sq_le {N : ℕ} (hN : 1 ≤ N)
   have hμ0_nn : 0 ≤ ε * μ0 ^ 2 := mul_nonneg (le_of_lt hε_pos) (sq_nonneg μ0)
   linarith
 
-/-! ## Section 4: Full-Spectrum Cylinder Exponential Clustering & `0^{++}` Glueball Witness -/
+/-! ## Section 4: Full-Spectrum Cylinder Exponential Clustering & Spatial-Plaquette Witness -/
 
 /-- Iterated folded conditional transfer `h_0 = h`, `h_{m + 1} = foldedTransfer M m β h_m`. -/
 noncomputable def iterFoldedTransfer {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
@@ -1049,10 +1060,10 @@ theorem sliceConnectedCorrelator_even_pos_and_expDecay {N : ℕ} (hN : 1 ≤ N)
   have habs := abs_sliceConnectedCorrelator_le_cylinderDecay hN heven hβ hO hO_cont ht
   exact ⟨hnn, le_trans (le_abs_self _) habs⟩
 
-/-- **Concrete 4D Periodic `SU(N)` Center-Neutral `0^{++}` Glueball Satisfiability & Exponential
+/-- **Concrete 4D Periodic `SU(N)` Center-Neutral Spatial-Plaquette Satisfiability & Exponential
 Clustering Theorem**:
 For every `N ≥ 2`, 4D periodic torus `L` (`∀ μ, 2 ≤ L μ`, `L 0 = 2 * M`), `β > 0`, and spatial site
-`x : Site4D L`, the local gauge-invariant, `ℤ_N`-center-neutral `0^{++}` spatial plaquette observable
+`x : Site4D L`, the local gauge-invariant, `ℤ_N`-center-neutral spatial plaquette observable
 `zeroSliceSpatialPlaquette x` simultaneously satisfies:
 1. `0 < cylinderMassGap L β`;
 2. `0 < sliceConnectedCorrelator N L β (zeroSliceSpatialPlaquette x) 0` (non-degenerate variance);
@@ -1072,5 +1083,399 @@ theorem zeroSliceSpatialPlaquette_centerNeutral_pos_and_expDecay
     fun _ ht => sliceConnectedCorrelator_even_pos_and_expDecay (by omega) heven hβ
       (isZeroSliceSpatialObservable_zeroSliceSpatialPlaquette x)
       (continuous_zeroSliceSpatialPlaquette x) ht⟩
+
+/-! ## Section 5: Thickness-`ℓ` Block Conditional-Transfer Contraction, Remainder Control & OS Log-Convex Endpoint Interpolation -/
+
+/-- Thickness-`ℓ` block folded conditional-transfer operator advancing from folded slice `k` across
+`ℓ` consecutive rungs (`k, k + 1, ..., k + ℓ - 1`). -/
+noncomputable def blockFoldedTransfer {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (M k : ℕ) (β : ℝ) : ℕ → (GaugeConfig N L → ℝ) → GaugeConfig N L → ℝ
+  | 0, h => h
+  | j + 1, h => foldedTransfer M (k + j) β (blockFoldedTransfer M k β j h)
+
+private theorem iterFoldedTransfer_add {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (M : ℕ) (β : ℝ) (h : GaugeConfig N L → ℝ) (k j : ℕ) :
+    iterFoldedTransfer M β h (k + j) =
+      blockFoldedTransfer M k β j (iterFoldedTransfer M β h k) := by
+  induction j with
+  | zero => rfl
+  | succ r ih =>
+    change foldedTransfer M (k + r) β (iterFoldedTransfer M β h (k + r)) =
+      foldedTransfer M (k + r) β (blockFoldedTransfer M k β r (iterFoldedTransfer M β h k))
+    rw [ih]
+
+/-- **Thickness-`ℓ` Block Conditional-Transfer `L²`-Variance Contraction**:
+Across every complete thickness-`ℓ` folded block `[s * ℓ, (s + 1) * ℓ]` (`(s + 1) * ℓ ≤ M`) on an
+even-time 4D `SU(N)` periodic torus `L 0 = 2 * M`, `blockFoldedTransfer M (s * ℓ) β ℓ` contracts
+the Wilson `L²` variance of every continuous mean-zero observable supported on
+`IsPastFoldedLink M (s * ℓ)` by factor `q ^ 2`. -/
+def HasBlockTransferContraction (N : ℕ) (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)]
+    (M ℓ : ℕ) (β q : ℝ) : Prop :=
+  ∀ (s : ℕ), (s + 1) * ℓ ≤ M →
+    ∀ (h : GaugeConfig N L → ℝ), Continuous h →
+      (∀ U₁ U₂ : GaugeConfig N L,
+        (∀ e : Link4D L, IsPastFoldedLink M (s * ℓ) e → U₁ e = U₂ e) → h U₁ = h U₂) →
+      wilsonExpectation N L β h = 0 →
+      wilsonExpectation N L β (fun U => (blockFoldedTransfer M (s * ℓ) β ℓ h U) ^ 2) ≤
+        q ^ 2 * wilsonExpectation N L β (fun U => (h U) ^ 2)
+
+/-- Concrete 4D `SU(N)` satisfiability witness for `HasBlockTransferContraction` at every block
+thickness `ℓ : ℕ` and coupling `β ≥ 0` via iterated Doeblin conditional-transfer contraction. -/
+theorem hasBlockTransferContraction_of_doeblin {N : ℕ} (hN : 1 ≤ N)
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M : ℕ} (heven : L 0 = 2 * M)
+    (ℓ : ℕ) {β : ℝ} (hβ : 0 ≤ β) :
+    HasBlockTransferContraction N L M ℓ β
+      (Real.sqrt (1 - Real.exp (-12 * β * ((L 1 * L 2 * L 3 : ℕ) : ℝ))) ^ ℓ) := by
+  set ρ : ℝ := 1 - Real.exp (-12 * β * ((L 1 * L 2 * L 3 : ℕ) : ℝ))
+  have hρ_nn : 0 ≤ ρ := by
+    dsimp only [ρ]
+    have hnn : 0 ≤ 12 * β * ((L 1 * L 2 * L 3 : ℕ) : ℝ) := by positivity
+    have : Real.exp (-12 * β * ((L 1 * L 2 * L 3 : ℕ) : ℝ)) ≤ 1 :=
+      Real.exp_le_one_iff.mpr (by linarith)
+    linarith
+  intro s hsM h hh_cont hh_supp hh_mean
+  have hstep : ∀ j : ℕ, j ≤ ℓ →
+      Continuous (blockFoldedTransfer M (s * ℓ) β j h) ∧
+      wilsonExpectation N L β (blockFoldedTransfer M (s * ℓ) β j h) = 0 ∧
+      (s * ℓ + j < M → ∀ U₁ U₂ : GaugeConfig N L,
+        (∀ e : Link4D L, IsPastFoldedLink M (s * ℓ + j) e → U₁ e = U₂ e) →
+          blockFoldedTransfer M (s * ℓ) β j h U₁ =
+            blockFoldedTransfer M (s * ℓ) β j h U₂) ∧
+      wilsonExpectation N L β (fun U => (blockFoldedTransfer M (s * ℓ) β j h U) ^ 2) ≤
+        ρ ^ j * wilsonExpectation N L β (fun U => (h U) ^ 2) := by
+    intro j
+    induction j with
+    | zero =>
+      intro _
+      refine ⟨hh_cont, hh_mean, ?_, by simp [blockFoldedTransfer]⟩
+      intro _ U₁ U₂ heq
+      exact hh_supp U₁ U₂ (by simpa using heq)
+    | succ r ih =>
+      intro hr1
+      have hrM : s * ℓ + r < M := by
+        have : (s + 1) * ℓ = s * ℓ + ℓ := Nat.succ_mul s ℓ
+        omega
+      obtain ⟨hcont_r, hmean_r, hsupp_r_imp, hvar_r⟩ := ih (by omega)
+      have hsupp_r := hsupp_r_imp hrM
+      refine ⟨continuous_foldedTransfer M (s * ℓ + r) β hcont_r, ?_, ?_, ?_⟩
+      · change wilsonExpectation N L β
+          (foldedTransfer M (s * ℓ + r) β (blockFoldedTransfer M (s * ℓ) β r h)) = 0
+        rw [wilsonExpectation_foldedTransfer heven hrM β hcont_r hsupp_r, hmean_r]
+      · intro _ U₁ U₂ heq
+        exact foldedTransfer_congr_succ heven hrM β _
+          (by simpa only [Nat.add_assoc] using heq)
+      · calc
+          wilsonExpectation N L β
+              (fun U => (foldedTransfer M (s * ℓ + r) β (blockFoldedTransfer M (s * ℓ) β r h) U) ^ 2)
+              ≤ ρ * wilsonExpectation N L β
+                  (fun U => (blockFoldedTransfer M (s * ℓ) β r h U) ^ 2) :=
+                wilsonExpectation_foldedTransfer_sq_le hN heven hrM hβ hcont_r hsupp_r hmean_r
+          _ ≤ ρ * (ρ ^ r * wilsonExpectation N L β (fun U => (h U) ^ 2)) :=
+                mul_le_mul_of_nonneg_left hvar_r hρ_nn
+          _ = ρ ^ (r + 1) * wilsonExpectation N L β (fun U => (h U) ^ 2) := by
+                rw [pow_succ']; ring
+  have hfinal := (hstep ℓ le_rfl).2.2.2
+  have hsq_eq : (Real.sqrt ρ ^ ℓ) ^ 2 = ρ ^ ℓ := by
+    rw [← pow_mul, Nat.mul_comm, pow_mul, Real.sq_sqrt hρ_nn]
+  rwa [hsq_eq]
+
+private theorem iterFoldedTransfer_structural {N : ℕ}
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M : ℕ} (heven : L 0 = 2 * M)
+    (β : ℝ) {O : GaugeConfig N L → ℝ}
+    (hO : IsZeroSliceSpatialObservable O) (hO_cont : Continuous O) :
+    let Otilde : GaugeConfig N L → ℝ := fun U => O U - wilsonExpectation N L β O
+    ∀ m : ℕ, m ≤ M →
+      Continuous (iterFoldedTransfer M β Otilde m) ∧
+      wilsonExpectation N L β (iterFoldedTransfer M β Otilde m) = 0 ∧
+      (m < M → ∀ U₁ U₂ : GaugeConfig N L,
+        (∀ e : Link4D L, IsPastFoldedLink M m e → U₁ e = U₂ e) →
+          iterFoldedTransfer M β Otilde m U₁ = iterFoldedTransfer M β Otilde m U₂) ∧
+      (∀ τ : ℕ, m ≤ τ → τ ≤ M → 1 ≤ τ →
+        wilsonExpectation N L β
+            (fun U => iterFoldedTransfer M β Otilde m U *
+              Otilde (timeShiftConfig (τ : ZMod (L 0)) U)) =
+          sliceConnectedCorrelator N L β O τ) := by
+  intro Otilde m
+  induction m with
+  | zero =>
+    intro _
+    have hOt_cont : Continuous Otilde := hO_cont.sub continuous_const
+    have hOt_mean : wilsonExpectation N L β Otilde = 0 := by
+      dsimp only [Otilde]
+      have hpt : (fun U => O U - wilsonExpectation N L β O) =
+          fun U => O U + (-wilsonExpectation N L β O) := by funext U; ring
+      rw [hpt, wilsonExpectation_add β hO_cont continuous_const, wilsonExpectation_const]
+      ring
+    have hOt_supp : ∀ U₁ U₂ : GaugeConfig N L,
+        (∀ e : Link4D L, IsPastFoldedLink M 0 e → U₁ e = U₂ e) → Otilde U₁ = Otilde U₂ := by
+      intro U₁ U₂ heq
+      refine (hO.sub_const _) U₁ U₂ fun e hμ hx0 => heq e ?_
+      exact (isPastFoldedLink_zero_iff heven e).mpr ⟨hμ, hx0⟩
+    exact ⟨hOt_cont, hOt_mean, fun _ => hOt_supp, fun _ _ _ _ => rfl⟩
+  | succ k ih =>
+    intro hk1M
+    have hkM : k < M := by omega
+    obtain ⟨hcont_k, hmean_k, hsupp_k_imp, hcorr_k⟩ := ih (le_of_lt hkM)
+    have hsupp_k := hsupp_k_imp hkM
+    refine ⟨continuous_foldedTransfer M k β hcont_k, ?_,
+      fun _ _ _ heq => foldedTransfer_congr_succ heven hkM β _ heq, ?_⟩
+    · change wilsonExpectation N L β (foldedTransfer M k β (iterFoldedTransfer M β Otilde k)) = 0
+      rw [wilsonExpectation_foldedTransfer heven hkM β hcont_k hsupp_k, hmean_k]
+    · intro τ hk1τ hτM hτ1
+      have hOt_shift_cont : Continuous (fun U => Otilde (timeShiftConfig (τ : ZMod (L 0)) U)) :=
+        (hO_cont.sub continuous_const).comp (continuous_timeShiftConfig _)
+      have hOt_shift_supp : ∀ U₁ U₂ : GaugeConfig N L,
+          (∀ e : Link4D L, ¬IsPastFoldedLink M k e → U₁ e = U₂ e) →
+            Otilde (timeShiftConfig (τ : ZMod (L 0)) U₁) =
+              Otilde (timeShiftConfig (τ : ZMod (L 0)) U₂) := by
+        intro U₁ U₂ heq
+        refine (hO.sub_const _).timeShift_congr_not_isPastFoldedLink heven hτ1 hτM fun e hnot => ?_
+        exact heq e fun hk_in => hnot (IsPastFoldedLink.mono (by omega : k ≤ τ - 1) hk_in)
+      change wilsonExpectation N L β
+          (fun U => foldedTransfer M k β (iterFoldedTransfer M β Otilde k) U *
+            Otilde (timeShiftConfig (τ : ZMod (L 0)) U)) = _
+      rw [wilsonExpectation_foldedTransfer_mul heven hkM β hcont_k hOt_shift_cont
+        hsupp_k hOt_shift_supp]
+      exact hcorr_k τ (by omega) hτM hτ1
+
+/-- **Half-Torus Integer-Floor Decay Derived from Actual Block-Transfer Contraction (`0 ≤ τ ≤ M`)**:
+If thickness-`ℓ` (`1 ≤ ℓ`) block conditional-transfer operators satisfy
+`HasBlockTransferContraction N L M ℓ β q` (`0 ≤ q`) on an even-time 4D `SU(N)` torus `L 0 = 2 * M`,
+then **every** continuous zero-slice spatial observable `O` obeys
+`|sliceConnectedCorrelator N L β O τ| ≤ sliceConnectedCorrelator N L β O 0 * q ^ (τ / ℓ)`
+across all `0 ≤ τ ≤ M` (handling the incomplete remainder interval `[⌊τ/ℓ⌋ ℓ, τ]` automatically
+via conditional tower orthogonality). -/
+theorem sliceConnectedCorrelator_le_of_blockTransferContraction {N : ℕ}
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M ℓ : ℕ} (heven : L 0 = 2 * M) (hℓ : 1 ≤ ℓ)
+    {β q : ℝ} (hq_nn : 0 ≤ q)
+    (hblk : HasBlockTransferContraction N L M ℓ β q)
+    {O : GaugeConfig N L → ℝ} (hO : IsZeroSliceSpatialObservable O) (hO_cont : Continuous O)
+    {τ : ℕ} (hτ : τ ≤ M) :
+    |sliceConnectedCorrelator N L β O τ| ≤
+      sliceConnectedCorrelator N L β O 0 * q ^ (τ / ℓ) := by
+  have hC0_nn : 0 ≤ sliceConnectedCorrelator N L β O 0 :=
+    le_trans (abs_nonneg _) (abs_sliceConnectedCorrelator_le_zero β hO_cont 0)
+  by_cases hτ0 : τ = 0
+  · subst hτ0
+    simp [abs_of_nonneg hC0_nn]
+  · have hτ1 : 1 ≤ τ := by omega
+    let Otilde : GaugeConfig N L → ℝ := fun U => O U - wilsonExpectation N L β O
+    have h0_eq : wilsonExpectation N L β (fun U => (Otilde U) ^ 2) =
+        sliceConnectedCorrelator N L β O 0 := by
+      unfold sliceConnectedCorrelator
+      simp [Otilde, sq, timeShiftConfig_zero]
+    have hvar_blocks : ∀ s : ℕ, s * ℓ ≤ M →
+        wilsonExpectation N L β (fun U => (iterFoldedTransfer M β Otilde (s * ℓ) U) ^ 2) ≤
+          (q ^ s) ^ 2 * sliceConnectedCorrelator N L β O 0 := by
+      intro s
+      induction s with
+      | zero =>
+        intro _
+        simpa [iterFoldedTransfer] using le_of_eq h0_eq
+      | succ r ih =>
+        intro hr1M
+        have hrM : r * ℓ < M := by
+          have : (r + 1) * ℓ = r * ℓ + ℓ := Nat.succ_mul r ℓ
+          omega
+        obtain ⟨hcont_r, hmean_r, hsupp_r_imp, _⟩ :=
+          iterFoldedTransfer_structural heven β hO hO_cont (r * ℓ) (le_of_lt hrM)
+        have hstep := hblk r hr1M _ hcont_r (hsupp_r_imp hrM) hmean_r
+        have hcomp : iterFoldedTransfer M β Otilde ((r + 1) * ℓ) =
+            blockFoldedTransfer M (r * ℓ) β ℓ (iterFoldedTransfer M β Otilde (r * ℓ)) := by
+          rw [Nat.succ_mul, iterFoldedTransfer_add]
+        rw [← hcomp] at hstep
+        calc
+          wilsonExpectation N L β
+              (fun U => (iterFoldedTransfer M β Otilde ((r + 1) * ℓ) U) ^ 2)
+              ≤ q ^ 2 * wilsonExpectation N L β
+                  (fun U => (iterFoldedTransfer M β Otilde (r * ℓ) U) ^ 2) := hstep
+          _ ≤ q ^ 2 * ((q ^ r) ^ 2 * sliceConnectedCorrelator N L β O 0) :=
+                mul_le_mul_of_nonneg_left (ih (le_of_lt hrM)) (sq_nonneg q)
+          _ = (q ^ (r + 1)) ^ 2 * sliceConnectedCorrelator N L β O 0 := by
+                rw [pow_succ']; ring
+    set s : ℕ := τ / ℓ
+    have hsτ : s * ℓ ≤ τ := Nat.div_mul_le_self τ ℓ
+    have hsM : s * ℓ ≤ M := le_trans hsτ hτ
+    obtain ⟨hcont_s, _, _, hcorr_s⟩ :=
+      iterFoldedTransfer_structural heven β hO hO_cont (s * ℓ) hsM
+    have hOt_shift_cont : Continuous (fun U => Otilde (timeShiftConfig (τ : ZMod (L 0)) U)) :=
+      (hO_cont.sub continuous_const).comp (continuous_timeShiftConfig _)
+    have hshift_eq :
+        wilsonExpectation N L β (fun U => (Otilde (timeShiftConfig (τ : ZMod (L 0)) U)) ^ 2) =
+          sliceConnectedCorrelator N L β O 0 := by
+      rw [wilsonExpectation_timeShiftConfig β (τ : ZMod (L 0)) (fun U => (Otilde U) ^ 2), h0_eq]
+    have hcs := wilsonExpectation_mul_sq_le β hcont_s hOt_shift_cont
+    rw [hcorr_s τ hsτ hτ hτ1, hshift_eq] at hcs
+    have hsq_le :
+        (sliceConnectedCorrelator N L β O τ) ^ 2 ≤
+          (sliceConnectedCorrelator N L β O 0 * q ^ s) ^ 2 := by
+      calc
+        (sliceConnectedCorrelator N L β O τ) ^ 2
+            ≤ wilsonExpectation N L β
+                (fun U => (iterFoldedTransfer M β Otilde (s * ℓ) U) ^ 2) *
+              sliceConnectedCorrelator N L β O 0 := hcs
+        _ ≤ ((q ^ s) ^ 2 * sliceConnectedCorrelator N L β O 0) *
+              sliceConnectedCorrelator N L β O 0 :=
+              mul_le_mul_of_nonneg_right (hvar_blocks s hsM) hC0_nn
+        _ = (sliceConnectedCorrelator N L β O 0 * q ^ s) ^ 2 := by ring
+    exact abs_le_of_sq_le_sq hsq_le (mul_nonneg hC0_nn (pow_nonneg hq_nn s))
+
+/-- **Discrete Three-Point Log-Convex Endpoint Interpolation**:
+For any non-negative sequence `f : ℕ → ℝ` on `[0, K]` (`1 ≤ K`) satisfying three-point log-convexity
+`(f j)² ≤ f (j - 1) * f (j + 1)` (`1 ≤ j`, `j + 1 ≤ K`), every interior or boundary point `t ≤ K`
+obeys `(f t) ^ K ≤ (f 0) ^ (K - t) * (f K) ^ t`. -/
+theorem logConvex_pow_le_endpoints {f : ℕ → ℝ} {K : ℕ} (hK : 1 ≤ K)
+    (hnn : ∀ j, j ≤ K → 0 ≤ f j)
+    (hlc : ∀ j, 1 ≤ j → j + 1 ≤ K → (f j) ^ 2 ≤ f (j - 1) * f (j + 1)) :
+    ∀ {t : ℕ}, t ≤ K → (f t) ^ K ≤ (f 0) ^ (K - t) * (f K) ^ t := by
+  induction K with
+  | zero => omega
+  | succ m ih =>
+    rcases eq_or_lt_of_le (Nat.zero_le m) with hm0 | hm_pos
+    · subst hm0
+      intro t ht
+      interval_cases t <;> simp
+    · have hm1 : 1 ≤ m := hm_pos
+      have ih_m : ∀ {t : ℕ}, t ≤ m → (f t) ^ m ≤ (f 0) ^ (m - t) * (f m) ^ t :=
+        ih hm1
+          (fun j hj => hnn j (Nat.le_succ_of_le hj))
+          (fun j hj1 hjK => hlc j hj1 (Nat.le_succ_of_le hjK))
+      have hend : (f m) ^ (m + 1) ≤ f 0 * (f (m + 1)) ^ m := by
+        rcases eq_or_lt_of_le (hnn m (Nat.le_succ m)) with hfm0 | hfm_pos
+        · rw [← hfm0, zero_pow (by omega)]
+          exact mul_nonneg (hnn 0 (by omega)) (pow_nonneg (hnn (m + 1) le_rfl) m)
+        · have hlc_m := hlc m hm1 le_rfl
+          have hpow_m : ((f m) ^ 2) ^ m ≤ (f (m - 1)) ^ m * (f (m + 1)) ^ m := by
+            rw [← mul_pow]
+            exact pow_le_pow_left₀ (sq_nonneg _) hlc_m m
+          have hprev := ih_m (t := m - 1) (Nat.sub_le m 1)
+          rw [show m - (m - 1) = 1 by omega, pow_one] at hprev
+          have hcomb : ((f m) ^ 2) ^ m ≤
+              (f m) ^ (m - 1) * (f 0 * (f (m + 1)) ^ m) := by
+            calc
+              ((f m) ^ 2) ^ m ≤ (f (m - 1)) ^ m * (f (m + 1)) ^ m := hpow_m
+              _ ≤ (f 0 * (f m) ^ (m - 1)) * (f (m + 1)) ^ m :=
+                    mul_le_mul_of_nonneg_right hprev (pow_nonneg (hnn (m + 1) le_rfl) m)
+              _ = (f m) ^ (m - 1) * (f 0 * (f (m + 1)) ^ m) := by ring
+          have hlhs : ((f m) ^ 2) ^ m = (f m) ^ (m - 1) * (f m) ^ (m + 1) := by
+            rw [← pow_mul, ← pow_add]
+            congr 1
+            omega
+          rw [hlhs] at hcomb
+          exact le_of_mul_le_mul_left hcomb (pow_pos hfm_pos (m - 1))
+      intro t ht
+      by_cases htm1 : t = m + 1
+      · subst htm1; simp
+      · have htm : t ≤ m := by omega
+        have ht_ih := ih_m htm
+        have hpow1 : ((f t) ^ (m + 1)) ^ m ≤
+            ((f 0) ^ (m - t) * (f m) ^ t) ^ (m + 1) := by
+          have hl : ((f t) ^ (m + 1)) ^ m = ((f t) ^ m) ^ (m + 1) := by
+            rw [← pow_mul, ← pow_mul, Nat.mul_comm]
+          rw [hl]
+          exact pow_le_pow_left₀ (pow_nonneg (hnn t (by omega)) m) ht_ih (m + 1)
+        have hpow2 : ((f 0) ^ (m - t) * (f m) ^ t) ^ (m + 1) ≤
+            ((f 0) ^ (m + 1 - t) * (f (m + 1)) ^ t) ^ m := by
+          have hr1 : ((f 0) ^ (m - t) * (f m) ^ t) ^ (m + 1) =
+              (f 0) ^ ((m - t) * (m + 1)) * ((f m) ^ (m + 1)) ^ t := by
+            rw [mul_pow, ← pow_mul, ← pow_mul, Nat.mul_comm t (m + 1), pow_mul (f m) (m + 1) t]
+          rw [hr1]
+          have hstep : ((f m) ^ (m + 1)) ^ t ≤ (f 0 * (f (m + 1)) ^ m) ^ t :=
+            pow_le_pow_left₀ (pow_nonneg (hnn m (Nat.le_succ m)) (m + 1)) hend t
+          have hexp_eq : (m - t) * (m + 1) + t = (m + 1 - t) * m := by
+            have hsub : m + 1 - t = (m - t) + 1 := by omega
+            have hadd : (m - t) + t = m := Nat.sub_add_cancel htm
+            calc (m - t) * (m + 1) + t
+                = (m - t) * m + ((m - t) + t) := by ring
+              _ = (m - t) * m + m := by rw [hadd]
+              _ = ((m - t) + 1) * m := by ring
+              _ = (m + 1 - t) * m := by rw [hsub]
+          calc
+            (f 0) ^ ((m - t) * (m + 1)) * ((f m) ^ (m + 1)) ^ t
+                ≤ (f 0) ^ ((m - t) * (m + 1)) * (f 0 * (f (m + 1)) ^ m) ^ t :=
+                  mul_le_mul_of_nonneg_left hstep (pow_nonneg (hnn 0 (by omega)) _)
+            _ = ((f 0) ^ ((m - t) * (m + 1)) * (f 0) ^ t) * ((f (m + 1)) ^ m) ^ t := by
+                  rw [mul_pow]; ring
+            _ = (f 0) ^ ((m - t) * (m + 1) + t) * (f (m + 1)) ^ (t * m) := by
+                  rw [← pow_add, ← pow_mul, Nat.mul_comm m t]
+            _ = ((f 0) ^ (m + 1 - t) * (f (m + 1)) ^ t) ^ m := by
+                  rw [mul_pow, ← pow_mul, ← pow_mul, hexp_eq]
+        exact le_of_pow_le_pow_left₀ (by omega : m ≠ 0)
+          (mul_nonneg (pow_nonneg (hnn 0 (by omega)) _) (pow_nonneg (hnn (m + 1) le_rfl) _))
+          (le_trans hpow1 hpow2)
+
+/-- **Exact Fractional Even-Time Half-Torus Decay from Even-Block Transfer Contraction (`ℓ = 2 * b`)**:
+Combining `HasBlockTransferContraction N L M (2 * b) β q` (`1 ≤ b`, `0 < q`) with 4D `SU(N)`
+Osterwalder–Seiler reflection log-convexity (`sliceConnectedCorrelator_even_logConvex`) eliminates
+the incomplete-block remainder factor completely: for every continuous zero-slice spatial observable
+`O` and every `t ≤ (M / (2 * b)) * b`,
+`0 ≤ C_O(2t) ≤ C_O(0) * exp(-((-ln q) / (2b)) * (2t))`. -/
+theorem sliceConnectedCorrelator_even_le_of_blockTransferContraction {N : ℕ}
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M b : ℕ} (heven : L 0 = 2 * M) (hb : 1 ≤ b)
+    {β q : ℝ} (hq_pos : 0 < q)
+    (hblk : HasBlockTransferContraction N L M (2 * b) β q)
+    {O : GaugeConfig N L → ℝ} (hO : IsZeroSliceSpatialObservable O) (hO_cont : Continuous O)
+    {t : ℕ} (ht : t ≤ (M / (2 * b)) * b) :
+    0 ≤ sliceConnectedCorrelator N L β O (2 * t) ∧
+      sliceConnectedCorrelator N L β O (2 * t) ≤
+        sliceConnectedCorrelator N L β O 0 *
+          Real.exp (-((-Real.log q) / ((2 * b : ℕ) : ℝ)) * ((2 * t : ℕ) : ℝ)) := by
+  set S : ℕ := M / (2 * b)
+  have h2K_le_M : 2 * (S * b) ≤ M := by
+    calc 2 * (S * b) = S * (2 * b) := by ring
+      _ ≤ M := Nat.div_mul_le_self M (2 * b)
+  have htM : t ≤ M := le_trans ht (by omega)
+  have hnn_t : 0 ≤ sliceConnectedCorrelator N L β O (2 * t) :=
+    (sliceConnectedCorrelator_even_nonneg heven β hO hO_cont htM).1
+  refine ⟨hnn_t, ?_⟩
+  rcases eq_or_lt_of_le (Nat.zero_le S) with hS0 | hS_pos
+  · have ht0 : t = 0 := by rw [← hS0, zero_mul] at ht; omega
+    subst ht0
+    simp
+  · set K : ℕ := S * b
+    have hK_pos : 1 ≤ K := by
+      have : 1 ≤ S := hS_pos
+      exact Nat.le_mul_of_pos_left b (by omega) |> le_trans hb
+    let f : ℕ → ℝ := fun j => sliceConnectedCorrelator N L β O (2 * j)
+    have hf_nn : ∀ j, j ≤ K → 0 ≤ f j := fun j hj =>
+      (sliceConnectedCorrelator_even_nonneg heven β hO hO_cont (by omega : j ≤ M)).1
+    have hf_lc : ∀ j, 1 ≤ j → j + 1 ≤ K → (f j) ^ 2 ≤ f (j - 1) * f (j + 1) :=
+      fun j hj1 hjK => sliceConnectedCorrelator_even_logConvex heven β hO hO_cont hj1 (by omega)
+    have hinterp := logConvex_pow_le_endpoints hK_pos hf_nn hf_lc ht
+    have hend_raw := sliceConnectedCorrelator_le_of_blockTransferContraction
+      heven (by omega : 1 ≤ 2 * b) (le_of_lt hq_pos) hblk hO hO_cont h2K_le_M
+    have hdiv_eq : (2 * K) / (2 * b) = S := by
+      rw [show 2 * K = S * (2 * b) by dsimp only [K]; ring]
+      exact Nat.mul_div_cancel S (by omega : 0 < 2 * b)
+    rw [hdiv_eq] at hend_raw
+    have hend_le : f K ≤ f 0 * q ^ S := le_trans (le_abs_self _) hend_raw
+    have hpow_end : (f K) ^ t ≤ (f 0 * q ^ S) ^ t :=
+      pow_le_pow_left₀ (hf_nn K le_rfl) hend_le t
+    have hpow_comb : (f t) ^ K ≤ (f 0) ^ K * q ^ (S * t) := by
+      calc
+        (f t) ^ K ≤ (f 0) ^ (K - t) * (f K) ^ t := hinterp
+        _ ≤ (f 0) ^ (K - t) * (f 0 * q ^ S) ^ t :=
+              mul_le_mul_of_nonneg_left hpow_end (pow_nonneg (hf_nn 0 (by omega)) _)
+        _ = ((f 0) ^ (K - t) * (f 0) ^ t) * (q ^ S) ^ t := by rw [mul_pow]; ring
+        _ = (f 0) ^ K * q ^ (S * t) := by
+              rw [← pow_add, Nat.sub_add_cancel ht, ← pow_mul]
+    have h2b_ne : ((2 * b : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+    have hq_pow_eq :
+        q ^ (S * t) =
+          (Real.exp (-((-Real.log q) / ((2 * b : ℕ) : ℝ)) * ((2 * t : ℕ) : ℝ))) ^ K := by
+      conv_lhs => rw [← Real.exp_log hq_pos]
+      rw [← Real.exp_nat_mul, ← Real.exp_nat_mul]
+      congr 1
+      dsimp only [K]
+      push_cast
+      field_simp [h2b_ne]
+    have hrhs_pow :
+        (f 0) ^ K * q ^ (S * t) =
+          (f 0 * Real.exp (-((-Real.log q) / ((2 * b : ℕ) : ℝ)) * ((2 * t : ℕ) : ℝ))) ^ K := by
+      rw [mul_pow, hq_pow_eq]
+    rw [hrhs_pow] at hpow_comb
+    exact le_of_pow_le_pow_left₀ (by omega : K ≠ 0)
+      (mul_nonneg (hf_nn 0 (by omega)) (le_of_lt (Real.exp_pos _)))
+      hpow_comb
 
 end TruthMines.YangMills4DMassGap

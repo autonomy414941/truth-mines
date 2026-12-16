@@ -8,12 +8,12 @@ public import TruthMines.YangMills4DMassGap.ContinuumMassGapBridge
 public import TruthMines.YangMills4DMassGap.SingleLinkDobrushin
 
 /-!
-# Volume-Uniform 4D `SU(N)` Exponential Clustering and Infinite-Volume `ℤ⁴` Glueball Mass Gap
+# Volume-Uniform 4D `SU(N)` Strong-Coupling Exponential Clustering and Subsequential Infinite-Volume `ℤ⁴` Spatial-Plaquette Correlator Decay
 
 Eliminates the spatial cross-section dependence `L_1 L_2 L_3` of the global folded-slice Doeblin
-rate `cylinderMassGap L β` in the non-perturbative `0 < β < 1 / 72` regime by iterating sequential
-single-link `SU(N)` heat-bath sweeps (`gibbsComplementSweep`) across the complement of a target
-time slice `τ`, establishing:
+rate `cylinderMassGap L β` in the strong-coupling Dobrushin regime `0 < β < 1 / 72` by iterating
+sequential single-link `SU(N)` heat-bath sweeps (`gibbsComplementSweep`) across the complement of a
+target time slice `τ`, establishing:
 
 1. **Sequential Gibbs Complement Sweep & Weighted Dobrushin Contraction**
    (`sliceSpatialLinks`, `gibbsListSweep`, `gibbsComplementSweep`):
@@ -24,29 +24,36 @@ time slice `τ`, establishing:
 2. **Volume-Uniform All-Observable Exponential Clustering on Arbitrary 4D Periodic Tori**
    (`abs_sliceConnectedCorrelator_le_volumeUniformDecay`):
    For **every** `N ≥ 1`, **every** 4D periodic torus `L` (`[∀ μ, NeZero (L μ)]`), **every**
-   `β ≥ 0, γ ≥ 0` with `72 β e^γ < 1`, **every** continuous zero-slice spatial observable `O`, and
-   **every** `1 ≤ τ < L_0`,
+   `β ≥ 0, γ ≥ 0` with `72 β e^γ < 1`, **every** continuous zero-slice spatial observable `O` (with
+   no differentiability assumed), and **every** `1 ≤ τ < L_0`,
    `|C_O(τ)| ≤ (72 β e^γ / (1 - 72 β e^γ)) * (∑_{e ∈ B_0} δ_e(O))² * exp(-γ min(τ, L_0 - τ))` —
    completely independent of `L_0, L_1, L_2, L_3` and gauge rank `N`.
-3. **Volume-Independent `SU(N)` Spatial-Plaquette Variance Lower Bound & Oscillation Bound**
+3. **Volume-Independent `SU(N)` Spatial-Plaquette Variance Lower Bound & Single-Plane / Cubic-Scalar Oscillation Bounds**
    (`haarTraceVariance`, `haarTraceVariance_pos`,
    `zeroSliceSpatialPlaquette_correlator_zero_ge_volumeUniform`,
-   `sum_linkOsc_zeroSliceSpatialPlaquette_le_eight`):
+   `sum_linkOsc_zeroSliceSpatialPlaquette_le_eight`,
+   `sum_linkOsc_zeroSliceCubicScalarPlaquette_le_eight`,
+   `zeroSliceCubicScalarPlaquette_volumeUniform_expDecay`):
    Via single-link conditional total variance and right-invariance of `sunHaar N`, proves
    `0 < e^{-12β} * haarTraceVariance N ≤ C_{P_{12}}(0) ≤ 1` for all `N ≥ 2`, `∀ μ, 2 ≤ L μ`,
-   and `β ≥ 0` uniformly in volume, alongside `∑_{e ∈ B_0} δ_e(P_{12}) ≤ 8`.
-4. **Infinite-Volume 4D `SU(N)` (`N ≥ 2`) `ℤ⁴` Glueball Existence, Non-Triviality & Mass Gap**
+   and `β ≥ 0` uniformly in volume, alongside `∑_{e ∈ B_0} δ_e(O) ≤ 8` and volume-uniform
+   exponential clustering for both `zeroSliceSpatialPlaquette` and the `S₃`-symmetric cubic scalar
+   plaquette `zeroSliceCubicScalarPlaquette`.
+4. **Subsequential Infinite-Volume `ℤ⁴` Connected Spatial-Plaquette Correlator, All-Order Hankel Positivity & Exponential Decay**
    (`dobrushinMassGap`, `dobrushinMassGap_pos`,
    `zeroSliceSpatialPlaquette_volumeUniform_expDecay`,
    `infiniteVolume_zeroSlicePlaquette_massGap_of_tendsto`,
    `exists_infiniteVolume_zeroSlicePlaquette_massGap`):
    Along the exhausting 4D hypercubic sequence `L_k = (2(k+1), 2(k+1), 2(k+1), 2(k+1)) → ∞⁴`,
-   Tychonoff compactness constructs a subsequential infinite-volume `0^{++}` glueball two-point
-   function `G : ℕ → ℝ` on `ℤ⁴` for every `N ≥ 2` and `0 < β < 1 / 72` satisfying
-   `0 < e^{-12β} v_Haar(N) ≤ G(0)`, Osterwalder–Schrader reflection positivity, monotone descent,
-   and three-point log-convexity on even Euclidean times, and exponential clustering
-   `|G(τ)| ≤ (64 √(72β) / (1 - √(72β))) * exp(-m_Dob(β) τ)` (`τ ≥ 1`) with strictly positive
-   volume- and `N`-independent mass gap `m_Dob(β) = -(1/2) ln(72β) > 0`.
+   Tychonoff compactness constructs a subsequential infinite-volume connected spatial-plaquette
+   two-point correlator `G : ℕ → ℝ` on `ℤ⁴` for every `N ≥ 2` and `0 < β < 1 / 72` (upgraded to a
+   unique subsequence-free limit in `UniqueInfiniteVolumeLimit`) satisfying
+   `0 < e^{-12β} v_Haar(N) ≤ G(0) ≤ 1`, **full all-order Osterwalder–Schrader Hankel reflection
+   positivity** `IsHankelPositiveCorrelator G` (across all integer lags) and
+   `IsHankelPositiveCorrelator (fun t => G (2 * t))`, monotone even-time descent, three-point
+   log-convexity, and exponential decay
+   `|G(τ)| ≤ (64 √(72β) / (1 - √(72β))) * exp(-m_Dob(β) τ)` (`τ ≥ 1`) at explicit `N`-independent
+   rate `m_Dob(β) = -(1/2) ln(72β) > 0`.
 -/
 
 @[expose] public section
@@ -1073,7 +1080,7 @@ private theorem mul_exp_dobrushinMassGap {β : ℝ} (hβ_pos : 0 < β) :
     u * (Real.sqrt u)⁻¹ = (Real.sqrt u) ^ 2 * (Real.sqrt u)⁻¹ := by rw [hsq]
     _ = Real.sqrt u := by field_simp [hsqrt_ne]
 
-/-- **Volume- & `N`-Uniform Exponential Decay of the 4D `SU(N)` `0^{++}` Spatial Plaquette Correlator**:
+/-- **Volume- & `N`-Uniform Exponential Decay of the 4D `SU(N)` Connected Spatial-Plaquette Correlator**:
 For **every** `N ≥ 1`, **every** 4D periodic torus `L : Fin 4 → ℕ` (`[∀ μ, NeZero (L μ)]`),
 **every** `0 < β < 1 / 72`, **every** site `x : Site4D L`, and **every** `1 ≤ τ < L 0`,
 `|C_{P_{12}}(τ)| ≤ (64 * √(72β) / (1 - √(72β))) * exp(-dobrushinMassGap β * min(τ, L_0 - τ))`. -/
@@ -1123,14 +1130,176 @@ theorem zeroSliceSpatialPlaquette_volumeUniform_expDecay
     _ = (64 * Real.sqrt (72 * β) / (1 - Real.sqrt (72 * β))) *
           Real.exp (-dobrushinMassGap β * ((min τ (L 0 - τ) : ℕ) : ℝ)) := by ring
 
-/-- **Infinite-Volume 4D `SU(N)` (`N ≥ 2`) Thermodynamic-Limit Glueball Mass Gap**:
+/-- Uniform linkwise oscillation bound `∑ e ∈ sliceSpatialLinks L 0, linkOsc e (zeroSliceCubicScalarPlaquette x) ≤ 8`
+for the `S₃`-symmetric cubic spatial scalar plaquette across all `N ≥ 1`, 4D periodic tori `L`,
+and sites `x : Site4D L`. -/
+theorem sum_linkOsc_zeroSliceCubicScalarPlaquette_le_eight
+    {N : ℕ} (hN : 1 ≤ N) {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] (x : Site4D L) :
+    ∑ e ∈ sliceSpatialLinks L 0, linkOsc e (zeroSliceCubicScalarPlaquette (N := N) x) ≤ 8 := by
+  have hNr_pos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr (by omega)
+  let Pq : { q : Fin 3 × Fin 3 // q.1 < q.2 } → GaugeConfig N L → ℝ := fun q U =>
+    (plaquetteHolonomy U (zeroSliceSpatialPlanePlaquette x q)).1.trace.re / (N : ℝ)
+  have hPq_cont : ∀ q, Continuous (Pq q) := fun q =>
+    (Complex.continuous_re.comp
+      ((continuous_plaquetteHolonomy _).subtype_val.matrix_trace)).div_const _
+  have hPq_abs : ∀ q U, |Pq q U| ≤ 1 := fun q U => by
+    dsimp only [Pq]
+    rw [abs_div, abs_of_pos hNr_pos, div_le_one hNr_pos]
+    exact abs_re_trace_le_dim_of_mem_unitaryGroup
+      ((Matrix.mem_specialUnitaryGroup_iff.mp
+        (plaquetteHolonomy U (zeroSliceSpatialPlanePlaquette x q)).2).1)
+  have hPq_sum_le8 : ∀ q : { q : Fin 3 × Fin 3 // q.1 < q.2 },
+      ∑ e ∈ sliceSpatialLinks L 0, linkOsc e (Pq q) ≤ 8 := by
+    intro q
+    let p₀ : Plaquette4D L := zeroSliceSpatialPlanePlaquette x q
+    have hzero_out : ∀ e : Link4D L, e ∉ boundaryFinset p₀ → linkOsc e (Pq q) = 0 := by
+      intro e he
+      refine linkOsc_eq_zero_of_indep e (hPq_cont q) fun U V₁ V₂ => ?_
+      dsimp only [Pq]
+      rw [plaquetteHolonomy_update_of_not_mem_boundaryFinset he,
+        plaquetteHolonomy_update_of_not_mem_boundaryFinset he]
+    have hle_two : ∀ e : Link4D L, linkOsc e (Pq q) ≤ 2 := by
+      intro e
+      rw [linkOsc_le_iff e (hPq_cont q) (by norm_num)]
+      intro U V₁ V₂
+      calc
+        |Pq q (Function.update U e V₁) - Pq q (Function.update U e V₂)|
+            ≤ |Pq q (Function.update U e V₁)| + |Pq q (Function.update U e V₂)| := abs_sub _ _
+        _ ≤ 1 + 1 := add_le_add (hPq_abs q _) (hPq_abs q _)
+        _ = 2 := by norm_num
+    have hrestrict :
+        ∑ e ∈ sliceSpatialLinks L 0, linkOsc e (Pq q) =
+          ∑ e ∈ (sliceSpatialLinks L 0).filter (fun e => e ∈ boundaryFinset p₀),
+            linkOsc e (Pq q) := by
+      rw [← Finset.sum_subset
+        (Finset.filter_subset (fun e => e ∈ boundaryFinset p₀) (sliceSpatialLinks L 0))]
+      intro e he_sl he_not_filt
+      exact hzero_out e fun hbd => he_not_filt (Finset.mem_filter.mpr ⟨he_sl, hbd⟩)
+    rw [hrestrict]
+    calc
+      ∑ e ∈ (sliceSpatialLinks L 0).filter (fun e => e ∈ boundaryFinset p₀), linkOsc e (Pq q)
+          ≤ ∑ _e ∈ (sliceSpatialLinks L 0).filter (fun e => e ∈ boundaryFinset p₀), (2 : ℝ) :=
+            Finset.sum_le_sum fun e _ => hle_two e
+      _ = (((sliceSpatialLinks L 0).filter (fun e => e ∈ boundaryFinset p₀)).card : ℝ) * 2 := by
+            simp
+      _ ≤ ((boundaryFinset p₀).card : ℝ) * 2 := by
+            have hsub : (sliceSpatialLinks L 0).filter (fun e => e ∈ boundaryFinset p₀) ⊆
+                boundaryFinset p₀ := fun e he => (Finset.mem_filter.mp he).2
+            have hcard :
+                (((sliceSpatialLinks L 0).filter (fun e => e ∈ boundaryFinset p₀)).card : ℝ) ≤
+                  ((boundaryFinset p₀).card : ℝ) := by
+              exact_mod_cast Finset.card_le_card hsub
+            linarith
+      _ ≤ 4 * 2 := by
+            have hcard4 : (boundaryFinset p₀).card ≤ 4 := by
+              unfold boundaryFinset
+              exact le_trans Finset.card_image_le (by simp)
+            have hcard4r : ((boundaryFinset p₀).card : ℝ) ≤ 4 := by exact_mod_cast hcard4
+            linarith
+      _ = 8 := by norm_num
+  have hpoint : ∀ e : Link4D L,
+      linkOsc e (zeroSliceCubicScalarPlaquette (N := N) x) ≤
+        (∑ q : { q : Fin 3 × Fin 3 // q.1 < q.2 }, linkOsc e (Pq q)) / 3 := by
+    intro e
+    have hrhs_nn : 0 ≤ (∑ q : { q : Fin 3 × Fin 3 // q.1 < q.2 }, linkOsc e (Pq q)) / 3 :=
+      div_nonneg (Finset.sum_nonneg fun q _ => linkOsc_nonneg e (hPq_cont q)) (by norm_num)
+    rw [linkOsc_le_iff e (continuous_zeroSliceCubicScalarPlaquette x) hrhs_nn]
+    intro U V₁ V₂
+    have heq_avg : ∀ W : GaugeConfig N L,
+        zeroSliceCubicScalarPlaquette x W =
+          (∑ q : { q : Fin 3 × Fin 3 // q.1 < q.2 }, Pq q W) / 3 := by
+      intro W
+      unfold zeroSliceCubicScalarPlaquette
+      dsimp only [Pq]
+      rw [← Finset.sum_div, div_div, mul_comm (N : ℝ) 3]
+    rw [heq_avg, heq_avg, ← sub_div, ← Finset.sum_sub_distrib, abs_div,
+      abs_of_pos (by norm_num : (0 : ℝ) < 3)]
+    refine div_le_div_of_nonneg_right ?_ (by norm_num)
+    exact le_trans (Finset.abs_sum_le_sum_abs _ _)
+      (Finset.sum_le_sum fun q _ => abs_sub_update_le_linkOsc e (hPq_cont q) U V₁ V₂)
+  calc
+    ∑ e ∈ sliceSpatialLinks L 0, linkOsc e (zeroSliceCubicScalarPlaquette (N := N) x)
+        ≤ ∑ e ∈ sliceSpatialLinks L 0,
+            ((∑ q : { q : Fin 3 × Fin 3 // q.1 < q.2 }, linkOsc e (Pq q)) / 3) :=
+          Finset.sum_le_sum fun e _ => hpoint e
+    _ = (∑ q : { q : Fin 3 × Fin 3 // q.1 < q.2 },
+          ∑ e ∈ sliceSpatialLinks L 0, linkOsc e (Pq q)) / 3 := by
+          rw [← Finset.sum_div, Finset.sum_comm]
+    _ ≤ (∑ _q : { q : Fin 3 × Fin 3 // q.1 < q.2 }, (8 : ℝ)) / 3 := by
+          refine div_le_div_of_nonneg_right (Finset.sum_le_sum fun q _ => hPq_sum_le8 q)
+            (by norm_num)
+    _ = 8 := by
+          have hcard : Fintype.card { q : Fin 3 × Fin 3 // q.1 < q.2 } = 3 := by decide
+          simp [Finset.sum_const, Finset.card_univ, hcard]
+
+/-- **Volume- & `N`-Uniform Exponential Decay & Cubic `S₃` Rotational Symmetry of
+`zeroSliceCubicScalarPlaquette`**:
+For every `N ≥ 2`, 4D periodic torus `L` (`∀ μ, 2 ≤ L μ`), `0 < β < 1 / 72`, site `x : Site4D L`,
+and `1 ≤ τ < L 0`, the cubic-axis-symmetric zero-slice spatial scalar plaquette correlator is
+invariant under all `3! = 6` spatial axis permutations `π : Equiv.Perm (Fin 3)`, has strictly
+positive zero-time variance `0 < C_{P_{\mathrm{cubic}}}(0)`, and decays exponentially at rate
+`dobrushinMassGap β` uniformly in `L` and `N`. -/
+theorem zeroSliceCubicScalarPlaquette_volumeUniform_expDecay
+    {N : ℕ} (hN : 2 ≤ N) {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] (hL : ∀ μ, 2 ≤ L μ)
+    {β : ℝ} (hβ_pos : 0 < β) (hβ_lt : β < 1 / 72)
+    (x : Site4D L) {τ : ℕ} (hτ_pos : 1 ≤ τ) (hτ_lt : τ < L 0) :
+    0 < sliceConnectedCorrelator N L β (zeroSliceCubicScalarPlaquette x) 0 ∧
+      (∀ π : Equiv.Perm (Fin 3),
+        sliceConnectedCorrelator N L β (zeroSliceCubicScalarPlaquette x) τ =
+          sliceConnectedCorrelator N (spatialPermDim π L) β
+            (zeroSliceCubicScalarPlaquette (spatialPermSiteEquiv π L x)) τ) ∧
+      |sliceConnectedCorrelator N L β (zeroSliceCubicScalarPlaquette x) τ| ≤
+        (64 * Real.sqrt (72 * β) / (1 - Real.sqrt (72 * β))) *
+          Real.exp (-dobrushinMassGap β * ((min τ (L 0 - τ) : ℕ) : ℝ)) := by
+  have hN1 : 1 ≤ N := by omega
+  have hm_pos : 0 < dobrushinMassGap β := dobrushinMassGap_pos hβ_pos hβ_lt
+  have hρ_eq : 72 * β * Real.exp (dobrushinMassGap β) = Real.sqrt (72 * β) :=
+    mul_exp_dobrushinMassGap hβ_pos
+  have hsqrt_pos : 0 < Real.sqrt (72 * β) := Real.sqrt_pos.mpr (by linarith)
+  have hsqrt_lt1 : Real.sqrt (72 * β) < 1 := by
+    rw [← Real.sqrt_one]; exact Real.sqrt_lt_sqrt (by linarith) (by linarith)
+  have hρ_lt1 : 72 * β * Real.exp (dobrushinMassGap β) < 1 := by rw [hρ_eq]; exact hsqrt_lt1
+  have hgen := abs_sliceConnectedCorrelator_le_volumeUniformDecay hN1
+    (le_of_lt hβ_pos) (le_of_lt hm_pos) hρ_lt1
+    (isZeroSliceSpatialObservable_zeroSliceCubicScalarPlaquette x)
+    (continuous_zeroSliceCubicScalarPlaquette x) hτ_pos hτ_lt
+  rw [hρ_eq] at hgen
+  have hosc_le8 := sum_linkOsc_zeroSliceCubicScalarPlaquette_le_eight hN1 x
+  have hosc_nn : 0 ≤ ∑ e ∈ sliceSpatialLinks L 0,
+      linkOsc e (zeroSliceCubicScalarPlaquette (N := N) x) :=
+    Finset.sum_nonneg fun e _ => linkOsc_nonneg e (continuous_zeroSliceCubicScalarPlaquette x)
+  have hsq_le64 : (∑ e ∈ sliceSpatialLinks L 0,
+      linkOsc e (zeroSliceCubicScalarPlaquette (N := N) x)) ^ 2 ≤ 64 := by nlinarith
+  have hratio_nn : 0 ≤ Real.sqrt (72 * β) / (1 - Real.sqrt (72 * β)) :=
+    div_nonneg (le_of_lt hsqrt_pos) (by linarith)
+  have hexp_nn : 0 ≤ Real.exp (-dobrushinMassGap β * ((min τ (L 0 - τ) : ℕ) : ℝ)) :=
+    le_of_lt (Real.exp_pos _)
+  refine ⟨zeroSliceCubicScalarPlaquette_correlator_zero_pos hN hL β x,
+    fun π => sliceConnectedCorrelator_zeroSliceCubicScalarPlaquette_spatialPerm π β x τ, ?_⟩
+  calc
+    |sliceConnectedCorrelator N L β (zeroSliceCubicScalarPlaquette x) τ|
+        ≤ (Real.sqrt (72 * β) / (1 - Real.sqrt (72 * β))) *
+            (∑ e ∈ sliceSpatialLinks L 0,
+              linkOsc e (zeroSliceCubicScalarPlaquette (N := N) x)) ^ 2 *
+            Real.exp (-dobrushinMassGap β * ((min τ (L 0 - τ) : ℕ) : ℝ)) := hgen
+    _ ≤ (Real.sqrt (72 * β) / (1 - Real.sqrt (72 * β))) * 64 *
+          Real.exp (-dobrushinMassGap β * ((min τ (L 0 - τ) : ℕ) : ℝ)) :=
+        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hsq_le64 hratio_nn) hexp_nn
+    _ = (64 * Real.sqrt (72 * β) / (1 - Real.sqrt (72 * β))) *
+          Real.exp (-dobrushinMassGap β * ((min τ (L 0 - τ) : ℕ) : ℝ)) := by ring
+
+/-- **Infinite-Volume 4D `SU(N)` (`N ≥ 2`) Connected Spatial-Plaquette Correlator Limit, All-Order
+OS Hankel Positivity, and Exponential Decay (`0 < β < 1 / 72`)**:
 Along any sequence of 4D even-time periodic tori `Lseq k` (`∀ k μ, 2 ≤ Lseq k μ`,
-`Lseq k 0 = 2 * Mseq k`, `Mseq k → ∞`, with completely arbitrary spatial growth `Lseq k 1, Lseq k 2, Lseq k 3`),
+`Lseq k 0 = 2 * Mseq k`, `Mseq k → ∞`, with arbitrary spatial growth `Lseq k 1, Lseq k 2, Lseq k 3`),
 every pointwise limit `G(τ) = lim_{k → ∞} C_{P_{12}}^{(k)}(τ)` for `0 < β < 1 / 72` satisfies:
 1. `0 < dobrushinMassGap β`;
-2. Non-degenerate infinite-volume variance `0 < e^{-12β} * haarTraceVariance N ≤ G(0) ≤ 1`;
-3. Osterwalder–Schrader reflection positivity, monotone descent, and three-point log-convexity on
-   even Euclidean times (`IsContinuumOSCorrelator (fun t => G (2 * t)) ∧ Antitone (fun t => G (2 * t))`);
+2. Non-degenerate infinite-volume zero-time variance
+   `0 < e^{-12β} * haarTraceVariance N ≤ G(0) ≤ 1`;
+3. **Full all-order Osterwalder–Schrader Hankel reflection positivity** on both unit Euclidean steps
+   (`IsHankelPositiveCorrelator G`) and even Euclidean steps
+   (`IsHankelPositiveCorrelator (fun t => G (2 * t))`), together with even-time monotone descent and
+   three-point log-convexity (`IsContinuumOSCorrelator (fun t => G (2 * t)) ∧ Antitone (fun t => G (2 * t))`);
 4. Exponential clustering `|G(τ)| ≤ (64 √(72β) / (1 - √(72β))) * exp(-dobrushinMassGap β * τ)`
    for all `τ ≥ 1`, and `Tendsto G atTop (nhds 0)`. -/
 theorem infiniteVolume_zeroSlicePlaquette_massGap_of_tendsto
@@ -1149,6 +1318,8 @@ theorem infiniteVolume_zeroSlicePlaquette_massGap_of_tendsto
     0 < Real.exp (-12 * β) * haarTraceVariance N ∧
     Real.exp (-12 * β) * haarTraceVariance N ≤ G 0 ∧
     G 0 ≤ 1 ∧
+    IsHankelPositiveCorrelator G ∧
+    IsHankelPositiveCorrelator (fun t => G (2 * t)) ∧
     IsContinuumOSCorrelator (fun t => G (2 * t)) ∧
     Antitone (fun t => G (2 * t)) ∧
     (∀ τ : ℕ, 1 ≤ τ →
@@ -1166,16 +1337,22 @@ theorem infiniteVolume_zeroSlicePlaquette_massGap_of_tendsto
     le_of_tendsto (hlim 0) (Filter.Eventually.of_forall fun k =>
       (zeroSliceSpatialPlaquette_correlator_zero_ge_volumeUniform
         hN (hL k) (le_of_lt hβ_pos) (xseq k)).2)
-  have hOS_pair : IsContinuumOSCorrelator (fun t => G (2 * t)) ∧ Antitone (fun t => G (2 * t)) := by
-    refine continuum_sliceCorrelator_pos_monotone_logConvex N Lseq Mseq heven
+  have hhankel_unit : IsHankelPositiveCorrelator G :=
+    continuum_sliceCorrelator_hankelPositive N Lseq Mseq heven
       (fun _ => β) (fun _ => 1) (fun _ => zero_le_one) (fun _ => 1)
-      (fun n => by
-        simpa only [mul_one] using hM_top.eventually_ge_atTop n)
+      (fun K => by simpa only [mul_one] using hM_top.eventually_ge_atTop K)
       (fun k => zeroSliceSpatialPlaquette (xseq k))
       (fun k => isZeroSliceSpatialObservable_zeroSliceSpatialPlaquette (xseq k))
       (fun k => continuous_zeroSliceSpatialPlaquette (xseq k))
-      (fun n => by
-        simpa only [one_mul, mul_one] using hlim (2 * n))
+      (fun n => by simpa only [one_mul, mul_one] using hlim n)
+  obtain ⟨hhankel_even, hOS, hanti⟩ :=
+    continuum_sliceCorrelator_pos_monotone_logConvex N Lseq Mseq heven
+      (fun _ => β) (fun _ => 1) (fun _ => zero_le_one) (fun _ => 1)
+      (fun n => by simpa only [mul_one] using hM_top.eventually_ge_atTop n)
+      (fun k => zeroSliceSpatialPlaquette (xseq k))
+      (fun k => isZeroSliceSpatialObservable_zeroSliceSpatialPlaquette (xseq k))
+      (fun k => continuous_zeroSliceSpatialPlaquette (xseq k))
+      (fun n => by simpa only [one_mul, mul_one] using hlim (2 * n))
   have hdecay : ∀ τ : ℕ, 1 ≤ τ →
       |G τ| ≤ (64 * Real.sqrt (72 * β) / (1 - Real.sqrt (72 * β))) *
         Real.exp (-dobrushinMassGap β * (τ : ℝ)) := by
@@ -1207,7 +1384,7 @@ theorem infiniteVolume_zeroSlicePlaquette_massGap_of_tendsto
     filter_upwards [eventually_ge_atTop 1] with τ hτ
     rw [Real.norm_eq_abs]
     exact hdecay τ hτ
-  exact ⟨hm_pos, hvar_pos, hG0_lb, hG0_ub, hOS_pair.1, hOS_pair.2, hdecay, hG_zero⟩
+  exact ⟨hm_pos, hvar_pos, hG0_lb, hG0_ub, hhankel_unit, hhankel_even, hOS, hanti, hdecay, hG_zero⟩
 
 /-- Exhausting 4D even-extent hypercubic torus sequence `L_k = (2(k + 1), 2(k + 1), 2(k + 1), 2(k + 1))`. -/
 def evenHypercubicTorus (k : ℕ) : Fin 4 → ℕ := fun _ => 2 * (k + 1)
@@ -1216,20 +1393,21 @@ instance instNeZeroEvenHypercubicTorus (k : ℕ) (μ : Fin 4) :
     NeZero (evenHypercubicTorus k μ) :=
   ⟨by dsimp [evenHypercubicTorus]; omega⟩
 
-/-- **Unconditional Infinite-Volume 4D `SU(N)` (`N ≥ 2`) `ℤ⁴` Glueball Existence and Mass-Gap Theorem**:
+/-- **Subsequential Infinite-Volume 4D `SU(N)` (`N ≥ 2`) `ℤ⁴` Connected Spatial-Plaquette Correlator
+Limit & Exponential Decay (`0 < β < 1 / 72`)**:
 For every non-Abelian gauge rank `N ≥ 2` and inverse coupling `0 < β < 1 / 72`, along the
-4D hypercubic exhausting sequence `L_k = (2(k + 1), 2(k + 1), 2(k + 1), 2(k + 1)) → ∞⁴` (where all
-four Euclidean space-time extents diverge simultaneously), **there unconditionally exists** a
-strictly increasing subsequence `φ : ℕ → ℕ` and an infinite-volume 4D `SU(N)` `0^{++}` glueball
-two-point function `G : ℕ → ℝ` on `ℤ⁴` satisfying:
+4D hypercubic exhausting sequence `L_k = (2(k + 1), 2(k + 1), 2(k + 1), 2(k + 1)) → ∞⁴`, there
+exists a strictly increasing subsequence `φ : ℕ → ℕ` and an infinite-volume connected
+spatial-plaquette two-point correlator `G : ℕ → ℝ` on `ℤ⁴` (upgraded to a unique subsequence-free
+limit across arbitrary exhausting 4D tori in `UniqueInfiniteVolumeLimit`) satisfying:
 1. Pointwise thermodynamic convergence
    `∀ τ : ℕ, Tendsto (fun k => C_{N, (2(φ(k)+1))⁴, β, P_{12}}(τ)) atTop (nhds (G τ))`;
-2. Strictly positive infinite-volume variance
+2. Strictly positive infinite-volume zero-time variance
    `0 < e^{-12β} * haarTraceVariance N ≤ G(0) ≤ 1`;
-3. Infinite-volume Osterwalder–Schrader reflection positivity, monotone decay, and three-point
-   log-convexity (`IsContinuumOSCorrelator (fun t => G (2 * t)) ∧ Antitone (fun t => G (2 * t))`);
-4. Strictly positive volume- and `N`-independent mass gap `0 < dobrushinMassGap β` with
-   exponential clustering
+3. **Full all-order Osterwalder–Schrader Hankel reflection positivity**
+   `IsHankelPositiveCorrelator G` and `IsHankelPositiveCorrelator (fun t => G (2 * t))`, together
+   with even-time monotone decay and three-point log-convexity;
+4. Strictly positive volume- and `N`-independent decay rate `0 < dobrushinMassGap β` with
    `∀ τ ≥ 1, |G(τ)| ≤ (64 √(72β) / (1 - √(72β))) * exp(-dobrushinMassGap β * τ)`
    and `Tendsto G atTop (nhds 0)`. -/
 theorem exists_infiniteVolume_zeroSlicePlaquette_massGap
@@ -1246,6 +1424,8 @@ theorem exists_infiniteVolume_zeroSlicePlaquette_massGap
       0 < Real.exp (-12 * β) * haarTraceVariance N ∧
       Real.exp (-12 * β) * haarTraceVariance N ≤ G 0 ∧
       G 0 ≤ 1 ∧
+      IsHankelPositiveCorrelator G ∧
+      IsHankelPositiveCorrelator (fun t => G (2 * t)) ∧
       IsContinuumOSCorrelator (fun t => G (2 * t)) ∧
       Antitone (fun t => G (2 * t)) ∧
       (∀ τ : ℕ, 1 ≤ τ →

@@ -1,4 +1,4 @@
-# Four-Dimensional `SU(N)` Lattice Yang–Mills Theory: Non-Perturbative Bounds, Reflection Positivity, Center-Neutral Transfer Contraction, Infinite-Volume `ℤ⁴` Mass Gap, and Continuum Bridge
+# Four-Dimensional `SU(N)` Lattice Yang–Mills Theory: Non-Perturbative Bounds, All-Order OS Hankel Reflection Positivity, Block-Transfer Contraction, Strong-Coupling `ℤ⁴` Dobrushin Limit, and Continuum Bridge
 
 This directory develops a machine-checked non-perturbative infrastructure in Lean 4 (`0 sorry`,
 standard axioms `{propext, Classical.choice, Quot.sound}` only) toward the Clay Mathematics
@@ -101,164 +101,152 @@ witnesses for every continuum/thermodynamic interface predicate.
   - **Single-hypothesis 4D `SU(N)` Bachas spatial concavity** (`finiteStaticPotential_concave_even`,
     machine-checking [Bachas, *Phys. Rev. D* 33 (1986), 2723](https://doi.org/10.1103/PhysRevD.33.2723)
     on 4D `SU(N)`): assuming only $0 < \operatorname{Re}\langle W_{(2r)\times T}\rangle$,
-    strict positivity of both neighbor loops $(2(r-1))\times T$ and $(2(r+1))\times T$ is derived
-    automatically via OS Cauchy–Schwarz and $|W| \le 1$, giving
     $2\,V_{N, L, \beta, T}(2r) \ge V_{N, L, \beta, T}(2(r-1)) + V_{N, L, \beta, T}(2(r+1))$;
   - Thermodynamic-limit profile inheritance (`isStaticPotentialProfile_of_tendsto_wilson`),
-    everywhere-attractive monotonicity (`staticPotential_monotone`), subadditivity
-    (`staticPotential_subadditive`), asymptotic string-tension convergence $V(r) \ge \sigma(V) r$
+    monotonicity (`staticPotential_monotone`), subadditivity (`staticPotential_subadditive`),
+    asymptotic string-tension convergence $V(r) \ge \sigma(V) r$
     (`staticPotential_tendsto_stringTension_and_lowerBound`), and exact recovery
     $\sigma(V) = \sigma$ on `isStaticPotentialProfile_linearPlusPerimeter`
-    (`asymptoticStringTension_linearPlusPerimeter_eq`, `asymptoticStringTension_linearPlusPerimeter_pos`),
-    distinguishing strictly confining ($\sigma > 0$) from screened perimeter ($\sigma = 0$) regimes.
+    (`asymptoticStringTension_linearPlusPerimeter_eq`, `asymptoticStringTension_linearPlusPerimeter_pos`).
 - **[UnconditionalLoopConfinement.lean](UnconditionalLoopConfinement.lean)** proves two-axis OS
   plaquette-to-loop domination $\|\langle W_{1\times 1}\rangle_\beta\|^{4 r t} \le \operatorname{Re}\langle W_{(2r)\times (2t)}\rangle_\beta$
-  (`rectWilsonLoop_even_ge_plaquette_pow`) and hypercubic plaquette equidistribution on isotropic
-  even tori `isoTorus (2 * M)`, eliminating **all** loop-positivity hypotheses across every
-  $N \ge 2$, $M \ge 1$, and $\beta > 0$:
-  - **Unconditional all-coupling Wilson-loop positivity** (`rectWilsonLoop_even_pos_all_couplings`):
-    $0 < u_p(\beta)^{4 r t} \le \operatorname{Re}\langle W_{(2r)\times (2t)}\rangle_\beta$;
-  - **Unconditional all-coupling 4D `SU(N)` Bachas spatial concavity**
-    (`finiteStaticPotential_concave_unconditional`) and unconditional two-axis Simon–Yaffe potential
-    floor (`finiteStaticPotential_ge_max_centerRate_unconditional`), both with zero positivity hypotheses;
-  - **Unconditional all-coupling two-sided finite-loop log-per-area enclosure**
-    (`rectWilsonLoop_logPerArea_twoSided_bounds`, for $1 \le r, t < M$):
-    $$0 \;<\; \frac{-\ln(1 - e^{-12\beta})}{\min(2r, 2t)}
-      \;\le\; \frac{-\ln\operatorname{Re}\langle W_{(2r)\times (2t)}\rangle_\beta}{(2r)(2t)}
-      \;\le\; -\ln u_p(\beta);$$
-  - **Self-contained volume- and loop-size-uniform weak-coupling UV log-per-area vanishing**
-    (`exists_beta_logPerArea_le`) as $\beta \to \infty$, without external companion preprints.
+  (`rectWilsonLoop_even_ge_plaquette_pow`) on isotropic even tori `isoTorus (2 * M)`, eliminating
+  all loop-positivity hypotheses across every $N \ge 2$, $M \ge 1$, and $\beta > 0$:
+  - `rectWilsonLoop_even_pos_all_couplings`: $0 < u_p(\beta)^{4 r t} \le \operatorname{Re}\langle W_{(2r)\times (2t)}\rangle_\beta$;
+  - `finiteStaticPotential_concave_unconditional` and `finiteStaticPotential_ge_max_centerRate_unconditional`;
+  - `rectWilsonLoop_logPerArea_twoSided_bounds` (for $1 \le r, t < M$) and `exists_beta_logPerArea_le`.
 
-### 4. Center-Neutral Conditional-Transfer Contraction, Glueball OS Hankel Positivity, and Two-Loop RG Continuum Bridge
+### 4. Center-Neutral Block-Transfer Contraction, All-Order OS Hankel Positivity, and Non-Collapsing Continuum Bridge
 - **[TimeShiftAndZeroSlice.lean](TimeShiftAndZeroSlice.lean)** and
   **[SliceCorrelatorHankel.lean](SliceCorrelatorHankel.lean)** prove the dihedral reflection–shift
   relation `siteReflectConfig (timeShiftConfig τ U) = timeShiftConfig (-τ) (siteReflectConfig U)`
-  (`siteReflectConfig_timeShiftConfig`) and establish **all-$\beta$ 4D `SU(N)` OS Hankel matrix
-  positive-semidefiniteness** (`sliceConnectedCorrelator_hankel_complex_nonneg`,
-  `sliceConnectedCorrelator_hankel_real_nonneg`) for the connected two-point correlator
-  $C_O(\tau) = \langle O(0) O(\tau)\rangle_\beta - \langle O\rangle_\beta^2$ of any zero-slice
-  spatial observable, together with $|C_O(\tau)| \le C_O(0)$ (`abs_sliceConnectedCorrelator_le_zero`),
-  even-time log-convexity (`sliceConnectedCorrelator_even_logConvex`), and **strict zero-time
-  positivity** $0 < C_{P_{12}}(0)$ (`zeroSliceSpatialPlaquette_correlator_zero_pos`) for the
-  concrete local gauge-invariant $0^{++}$ spatial-plaquette observable `zeroSliceSpatialPlaquette`.
+  (`siteReflectConfig_timeShiftConfig`) and establish **all-$\beta$ 4D `SU(N)` sampled and unit-step
+  OS Hankel matrix positive-semidefiniteness**
+  (`sliceConnectedCorrelator_hankel_sampled_complex_nonneg`,
+  `sliceConnectedCorrelator_hankel_complex_nonneg`, `sliceConnectedCorrelator_hankel_real_nonneg`)
+  for the connected two-point correlator $C_O(\tau) = \langle O(0) O(\tau)\rangle_\beta - \langle O\rangle_\beta^2$
+  of any continuous zero-slice spatial observable, together with $|C_O(\tau)| \le C_O(0)$
+  (`abs_sliceConnectedCorrelator_le_zero`), even-time log-convexity
+  (`sliceConnectedCorrelator_even_logConvex`), and strict zero-time positivity for both the
+  single-plane spatial plaquette `zeroSliceSpatialPlaquette`
+  (`zeroSliceSpatialPlaquette_correlator_zero_pos`) and the **`S₃`-symmetric cubic-axis-averaged
+  zero-slice spatial scalar plaquette**
+  `zeroSliceCubicScalarPlaquette` $= \frac{1}{3}(P_{12} + P_{13} + P_{23})$
+  (`zeroSliceCubicScalarPlaquette_pullSpatialPerm`,
+  `sliceConnectedCorrelator_zeroSliceCubicScalarPlaquette_spatialPerm`,
+  `zeroSliceCubicScalarPlaquette_correlator_zero_pos`).
 - **[FoldedSliceDecomposition.lean](FoldedSliceDecomposition.lean)** and
-  **[CenterNeutralClusterGap.lean](CenterNeutralClusterGap.lean)** address center-neutral glueball
-  decay directly on 4D periodic `SU(N)` tori $L_0 = 2M$:
-  - Prove that **every** zero-slice spatial observable (including `zeroSliceSpatialPlaquette`) is
-    strictly invariant under all temporal hyperplane $\mathbb{Z}_N$ center twists
-    (`IsZeroSliceSpatialObservable.temporalCenterTwist_eq`,
-    `zeroSliceSpatialPlaquette_temporalCenterTwist`);
-  - Construct the folded-slice conditional Gibbs transfer operator `foldedTransfer M k β` across
-    nested link regions `IsPastFoldedLink M k` ($0 \le k < M$), proving continuity, support
-    advancement (`foldedTransfer_congr_succ`), the exact Fubini tower identity
-    (`wilsonExpectation_foldedTransfer_mul`), and the Doeblin $L^2$-variance contraction
-    $\langle (T_k h)^2\rangle_\beta \le (1 - e^{-12\beta L_1 L_2 L_3})\langle h^2\rangle_\beta$
-    (`wilsonExpectation_foldedTransfer_sq_le`);
-  - Deduce **unconditional full-spectrum exponential clustering across the entire zero-slice
-    spatial observable algebra** (`sliceConnectedCorrelator_sq_le_cylinderDecay`,
-    `abs_sliceConnectedCorrelator_le_foldedCylinderDecay`) across the full periodic time circle
-    $0 \le \tau \le 2M$ with $m_{\mathrm{cyl}}(L, \beta) = -\frac{1}{2}\ln(1 - e^{-12\beta L_1 L_2 L_3}) > 0$:
-    $$|C_O(\tau)| \;\le\; C_O(0)\,\exp\!\Big(-m_{\mathrm{cyl}}(L, \beta)\,\min(\tau,\, 2M - \tau)\Big),$$
-    and concrete 4D periodic `SU(N)` satisfiability (`zeroSliceSpatialPlaquette_centerNeutral_pos_and_expDecay`)
-    combining $0 < C_{P_{12}}(0)$ with OS-positive half-torus ($2t \le M$) exponential decay
-    $0 \le C_{P_{12}}(2t) \le C_{P_{12}}(0)\,e^{-m_{\mathrm{cyl}}(L, \beta)\,(2t)}$.
-- **[ContinuumMassGapBridge.lean](ContinuumMassGapBridge.lean)** formalizes the two-loop `SU(N)`
-  asymptotic-freedom spacing
-  $$a(N, \Lambda_L, \beta) \;=\; \Lambda_L^{-1} \left(\frac{2 N b_0}{\beta}\right)^{-51/121}
-    \exp\!\left(-\frac{\beta}{4 N b_0}\right)
-    \;\propto\; \beta^{51/121} \exp\!\left(-\frac{12\pi^2}{11 N^2}\beta\right)$$
-  with universal exponent $b_1 / (2 b_0^2) = 51 / 121$ (`twoLoopExponent_eq`,
-  `inv_four_mul_betaCoeff0`, `tendsto_twoLoopLatticeSpacing_zero`), continuum OS correlators
-  `IsContinuumOSCorrelator` (witnessed by `isContinuumOSCorrelator_expDecay`), unconditional
-  monotone Euclidean-time decay (`continuumOSCorrelator_antitone`), monotone effective-mass descent
-  (`continuumEffectiveMass_nonneg_and_antitone`), half-torus ($2t \le M_k$, avoiding periodic
-  wrap-around) RG-scaled physical mass-gap and thickness-$\ell_k$ block-collar contraction transfer
-  (`continuum_sliceCorrelator_exponential_massGap`, `continuum_massGap_of_blockCollarContraction`),
-  and the exact UV sub-criticality limits (`singleSlab_centerRate_div_twoLoopSpacing_tendsto_zero`,
-  `cylinderMassGap_div_twoLoopSpacing_tendsto_zero`, for all $N \ge 2$ and $\Lambda_L > 0$):
-  $$\lim_{\beta \to \infty} \frac{-\ln(1 - e^{-12\beta})}{a(N, \Lambda_L, \beta)} \;=\; 0,
-    \qquad
-    \lim_{\beta \to \infty} \frac{m_{\mathrm{cyl}}(L, \beta)}{a(N, \Lambda_L, \beta)} \;=\; 0,$$
-  stemming from $\frac{1}{4 N b_0(N)} = \frac{12\pi^2}{11 N^2} < 12 \le 12 L_1 L_2 L_3$
-  (`inv_four_mul_betaCoeff0_lt_twelve`).
+  **[CenterNeutralClusterGap.lean](CenterNeutralClusterGap.lean)** construct single-rung and
+  thickness-$\ell$ block conditional Gibbs transfer operators directly on 4D periodic `SU(N)` tori
+  $L_0 = 2M$:
+  - Prove exact temporal $\mathbb{Z}_N$ center-neutrality of all zero-slice spatial observables
+    (`IsZeroSliceSpatialObservable.temporalCenterTwist_eq`), construct `foldedTransfer M k β` with
+    Doeblin $L^2$-variance contraction $1 - e^{-12\beta L_1 L_2 L_3}$
+    (`wilsonExpectation_foldedTransfer_sq_le`), and deduce full-circle periodic wrap-around
+    exponential clustering (`abs_sliceConnectedCorrelator_le_foldedCylinderDecay`);
+  - Construct the thickness-$\ell$ block folded transfer operator `blockFoldedTransfer M k β ℓ` and
+    formalize genuine block $L^2$-variance contraction `HasBlockTransferContraction N L M ℓ β q`
+    (witnessed on 4D `SU(N)` tori by `hasBlockTransferContraction_of_doeblin`), proving:
+    1. **Integer-floor half-torus decay with automatic remainder control**
+       (`sliceConnectedCorrelator_le_of_blockTransferContraction`): $|C_O(\tau)| \le C_O(0)\,q^{\lfloor \tau / \ell \rfloor}$
+       for all $0 \le \tau \le M$ via conditional tower orthogonality on the incomplete block $[\lfloor\tau/\ell\rfloor\ell, \tau]$;
+    2. **Exact fractional even-time half-torus decay without remainder loss**
+       (`logConvex_pow_le_endpoints`, `sliceConnectedCorrelator_even_le_of_blockTransferContraction`):
+       combining even-block ($\ell = 2b$) endpoint contraction at $2K = \lfloor M / (2b)\rfloor (2b)$
+       with 4D `SU(N)` OS reflection log-convexity yields
+       $$0 \;\le\; C_O(2t) \;\le\; C_O(0)\,\exp\!\left(-\frac{-\ln q}{2b}\,(2t)\right)
+         \qquad \forall\; 0 \le t \le \lfloor M / (2b)\rfloor b.$$
+- **[ContinuumMassGapBridge.lean](ContinuumMassGapBridge.lean)** connects 4D `SU(N)` block-transfer
+  contraction and OS Hankel positivity to the two-loop asymptotic-freedom spacing
+  `twoLoopLatticeSpacing N Λ_L β` ($b_1 / (2 b_0^2) = 51 / 121$, `twoLoopExponent_eq`,
+  `tendsto_twoLoopLatticeSpacing_zero`):
+  - Distinguishes **full all-order OS Hankel reflection positivity** `IsHankelPositiveCorrelator G`
+    (witnessed by `isHankelPositiveCorrelator_expDecay` and proved for every continuum/thermodynamic
+    limit in `continuum_sliceCorrelator_hankelPositive`) from three-point discrete log-convexity
+    `IsContinuumOSCorrelator G`, proving that every continuum limit inherits **both** alongside
+    `Antitone G` (`continuum_sliceCorrelator_pos_monotone_logConvex`);
+  - Proves **true block-transfer continuum mass-gap scaling**
+    (`continuum_massGap_of_blockTransferContraction`) directly from
+    `HasBlockTransferContraction N (L_k) (M_k) (2 * b_k) (β_k) (q_k)` (with no assumed fractional
+    correlator bound) and **non-collapsing positive-time effective-mass convergence**
+    (`continuumOSCorrelator_pos_and_twoSided_of_pos_one`): whenever $0 < G(1)$, every positive-time
+    correlator is strictly positive ($\forall n \in \mathbb{N},\; 0 < G(n)$), satisfies the two-sided
+    physical exponential bracket
+    $G(0) e^{-m_{\mathrm{eff}}(0)(n\delta)} \le G(n) \le G(0) e^{-m_{\mathrm{phys}}(n\delta)}$, and
+    has monotone effective masses `continuumEffectiveMass δ G n` converging to an asymptotic physical
+    gap $m_{\mathrm{gap}} \in [m_{\mathrm{phys}}, m_{\mathrm{eff}}(0)]$;
+  - Proves exact UV sub-criticality (`singleSlab_centerRate_div_twoLoopSpacing_tendsto_zero`,
+    `cylinderMassGap_div_twoLoopSpacing_tendsto_zero`) from $\frac{1}{4 N b_0(N)} = \frac{12\pi^2}{11 N^2} < 12$.
 
-### 5. Volume-Uniform Dobrushin Contraction and Unique Infinite-Volume `ℤ⁴` Glueball Mass Gap (`0 < β < 1/72`)
-- **[SingleLinkDobrushin.lean](SingleLinkDobrushin.lean)** develops a link-local Dobrushin–Glauber
+### 5. Strong-Coupling Single-Link Dobrushin Contraction and Unique Infinite-Volume `ℤ⁴` Connected Spatial-Plaquette Correlator (`0 < β < 1/72`)
+- **[SingleLinkDobrushin.lean](SingleLinkDobrushin.lean)** formalizes a link-local Dobrushin
   heat-bath calculus ([Dobrushin, *Funct. Anal. Appl.* 2 (1968), 302–312](https://doi.org/10.1007/BF01075682))
-  on compact 4D `SU(N)` lattice gauge fields:
-  - Defines linkwise oscillation semi-norms $\delta_e(F) = \sup_{U, V_1, V_2} |F(U_{e \leftarrow V_1}) - F(U_{e \leftarrow V_2})|$,
-    proving telescoping total-oscillation domination (`abs_sub_le_sum_linkOsc`) and Gibbs covariance
-    domination $|\langle (H - \langle H\rangle)(G - \langle G\rangle)\rangle_\beta| \le (\sum_{b \in B} \delta_b(G))(\sum_e \delta_e(H))$
-    (`abs_wilsonCovariance_le_mul_sum_linkOsc`);
-  - Constructs the single-link `SU(N)` conditional heat-bath operator `linkGibbsUpdate e₀ β`, proving
-    Gibbs stationarity (`wilsonExpectation_linkGibbsUpdate_mul`), self-oscillation annihilation
-    $\delta_{e_0}(\Gamma_{e_0} F) = 0$ (`linkOsc_linkGibbsUpdate_self`), the neighbor Dobrushin bound
-    $\delta_{e'}(\Gamma_{e_0} F) \le \delta_{e'}(F) + (1 - e^{-4\beta m(e_0, e')})\delta_{e_0}(F)$
-    (`linkOsc_linkGibbsUpdate_ne_le`), the `L`- and `N`-independent 4D hypercubic shared-plaquette
-    degree $\sum_{e' \ne e_0} m(e_0, e') \le 18$ (`sum_sharedIncidentPlaquettes_le_eighteen`), and the
-    exponentially weighted Dobrushin row-sum bound $\le 72 \beta e^\gamma$
-    (`weighted_dobrushin_row_sum_le`).
+  directly on the 4D `SU(N)` Wilson Haar-Gibbs measure (`linkOsc`, `linkGibbsUpdate`,
+  `linkOsc_linkGibbsUpdate_self`, `linkOsc_linkGibbsUpdate_ne_le`,
+  `sum_sharedIncidentPlaquettes_le_eighteen`, `weighted_dobrushin_row_sum_le` $\le 72 \beta e^\gamma$).
 - **[VolumeUniformClusterGap.lean](VolumeUniformClusterGap.lean)** iterates sequential complement
-  heat-bath sweeps `gibbsComplementSweep` across $(Link4D\ L) \setminus B_\tau$ to eliminate all
-  spatial cross-section dependence $L_1 L_2 L_3$ in the strong-coupling regime $0 < \beta < 1/72$:
-  - **Volume- and `N`-uniform all-observable exponential clustering**
-    (`abs_sliceConnectedCorrelator_le_volumeUniformDecay`): for **every** $N \ge 1$, **every** 4D
-    periodic torus $L$ (`[∀ μ, NeZero (L μ)]`), **every** $\beta, \gamma \ge 0$ with $72\beta e^\gamma < 1$,
-    **every** continuous zero-slice spatial observable $O$, and **every** $1 \le \tau < L_0$,
-    $$|C_O(\tau)| \;\le\; \frac{72\beta e^\gamma}{1 - 72\beta e^\gamma}
-      \left(\sum_{e \in B_0} \delta_e(O)\right)^2
-      \exp\!\Big(-\gamma \min(\tau,\, L_0 - \tau)\Big);$$
+  heat-bath sweeps `gibbsComplementSweep` across $(Link4D\ L) \setminus B_\tau$ in the strong-coupling
+  regime $0 < \beta < 1/72$:
+  - **Volume- and `N`-uniform $C^0$ all-observable exponential clustering**
+    (`abs_sliceConnectedCorrelator_le_volumeUniformDecay`, for all $N \ge 1$, arbitrary $L$,
+    $72\beta e^\gamma < 1$, and arbitrary continuous zero-slice spatial observables $O$ with zero
+    differentiability assumptions), applied to both `zeroSliceSpatialPlaquette`
+    (`zeroSliceSpatialPlaquette_volumeUniform_expDecay`) and the `S₃`-symmetric cubic scalar
+    plaquette `zeroSliceCubicScalarPlaquette`
+    (`zeroSliceCubicScalarPlaquette_volumeUniform_expDecay`);
   - **Volume-uniform zero-time variance lower bound**
-    (`zeroSliceSpatialPlaquette_correlator_zero_ge_volumeUniform`, `haarTraceVariance_pos`): via
-    single-link conditional total variance and right-invariance of `sunHaar N`, proves
+    (`zeroSliceSpatialPlaquette_correlator_zero_ge_volumeUniform`, `haarTraceVariance_pos`):
     $0 < e^{-12\beta}\,v_{\mathrm{Haar}}(N) \le C_{P_{12}}(0) \le 1$ across all $N \ge 2$,
-    $L_\mu \ge 2$, and $\beta \ge 0$ uniformly in volume, alongside $\sum_{e \in B_0} \delta_e(P_{12}) \le 8$
-    (`sum_linkOsc_zeroSliceSpatialPlaquette_le_eight`), yielding subsequential thermodynamic
-    existence and exponential decay (`exists_infiniteVolume_zeroSlicePlaquette_massGap`).
-- **[UniqueInfiniteVolumeLimit.lean](UniqueInfiniteVolumeLimit.lean)** eliminates subsequential
-  compactness entirely by embedding finite 4D boxes `Lbox M` into arbitrary ambient 4D periodic tori
-  $L$ ($\forall \mu,\; M \le L_\mu$):
-  - Proves exact box-to-torus single-link heat-bath intertwining on interior links
-    (`linkGibbsUpdate_restrictToBox`) and the **4D Dobrushin finite-volume comparison inequality
-    for arbitrary continuous local box observables** (`abs_wilsonExpectation_restrictToBox_sub_le`);
-  - Deduces the **exponential finite-volume Cauchy bound**
-    (`abs_sliceConnectedCorrelator_zeroSliceSpatialPlaquette_sub_le`,
-    `abs_sliceConnectedCorrelator_sub_infiniteVolume_le`): whenever
-    $\forall \mu,\; 2R + \tau + 3 \le L^{(1)}_\mu, L^{(2)}_\mu$ ($R \ge 1$, $0 < \beta < 1/72$),
-    $$\left|C_{P_{12}}^{(L^{(1)}, x_1)}(\tau) - C_{P_{12}}^{(L^{(2)}, x_2)}(\tau)\right|
-      \;\le\; \frac{64\sqrt{72\beta}}{1 - \sqrt{72\beta}}\,\exp\!\big(-m_{\mathrm{Dob}}(\beta)\,R\big);$$
-  - Constructs the **unique canonical infinite-volume 4D `SU(N)` ($N \ge 2$) $\mathbb{Z}^4$
-    $0^{++}$ glueball two-point function** `infiniteVolumePlaquetteCorrelator N β : ℕ → ℝ` (with
-    zero choice of subsequence) and proves (`unique_infiniteVolume_zeroSlicePlaquette_massGap`,
-    `tendsto_infiniteVolumePlaquetteCorrelator_of_exhausting`) that **every** exhausting 4D torus
-    sequence $L^{(k)} \to \infty^4$ (regardless of anisotropic aspect ratios or even/odd parity!)
-    converges to $G_\infty(\tau) = \mathrm{infiniteVolumePlaquetteCorrelator}\ N\ \beta\ \tau$,
-    with $0 < e^{-12\beta}\,v_{\mathrm{Haar}}(N) \le G_\infty(0) \le 1$, Osterwalder–Schrader
-    reflection positivity, monotone descent, three-point log-convexity, and exponential clustering
-    $|G_\infty(\tau)| \le \frac{64\sqrt{72\beta}}{1 - \sqrt{72\beta}} e^{-m_{\mathrm{Dob}}(\beta)\tau}$
-    ($\tau \ge 1$) at rate $m_{\mathrm{Dob}}(\beta) = -\frac{1}{2}\ln(72\beta) > 0$.
+    $L_\mu \ge 2$, and $\beta \ge 0$, yielding subsequential thermodynamic limits with full all-order
+    `IsHankelPositiveCorrelator` (`exists_infiniteVolume_zeroSlicePlaquette_massGap`).
+- **[UniqueInfiniteVolumeLimit.lean](UniqueInfiniteVolumeLimit.lean)** embeds finite 4D boxes
+  `Lbox M` into arbitrary 4D periodic tori $L$ ($\forall \mu,\; M \le L_\mu$), proves interior
+  heat-bath intertwining (`linkGibbsUpdate_restrictToBox`) and the 4D Dobrushin finite-volume
+  comparison inequality (`abs_wilsonExpectation_restrictToBox_sub_le`), deduces the exponential
+  Cauchy bound (`abs_sliceConnectedCorrelator_zeroSliceSpatialPlaquette_sub_le`), and constructs the
+  **unique subsequence-free infinite-volume 4D `SU(N)` ($N \ge 2$) $\mathbb{Z}^4$ connected
+  spatial-plaquette two-point correlator** `infiniteVolumePlaquetteCorrelator N β : ℕ → ℝ`
+  (`unique_infiniteVolume_zeroSlicePlaquette_massGap`,
+  `tendsto_infiniteVolumePlaquetteCorrelator_of_exhausting`): along **every** exhausting 4D torus
+  sequence $L^{(k)} \to \infty^4$ (arbitrary anisotropic aspect ratios, even or odd!),
+  $C_{P_{12}}^{(L^{(k)}, x_k)}(\tau) \to G_\infty(\tau)$, satisfying
+  $0 < e^{-12\beta}\,v_{\mathrm{Haar}}(N) \le G_\infty(0) \le 1$, **full all-order OS Hankel
+  reflection positivity** `IsHankelPositiveCorrelator G_∞` and
+  `IsHankelPositiveCorrelator (fun t => G_∞ (2 * t))`, monotone even-time descent, three-point
+  log-convexity, and $|G_\infty(\tau)| \le \frac{64\sqrt{72\beta}}{1 - \sqrt{72\beta}} e^{-m_{\mathrm{Dob}}(\beta)\tau}$
+  ($\tau \ge 1$) at explicit $N$-independent rate $m_{\mathrm{Dob}}(\beta) = -\frac{1}{2}\ln(72\beta) > 0$.
 
-## Comparison with Public Benchmarks and Remaining Continuum Obstacle
+## Comparison with Prior Literature, Public Benchmarks, and Remaining Continuum Obstacle
 
+- **Strong-Coupling Infinite-Volume Uniqueness and Exponential Decay — [Shen, Zhu, and Zhu, *Commun. Math. Phys.* 400 (2023), 805–851 (`arXiv:2204.12737`)](https://arxiv.org/abs/2204.12737) (Eq. (1.2), Theorem 1.2, Corollary 1.6) and [Osterwalder and Seiler (1978)](https://doi.org/10.1016/0003-4916(78)90039-8):**
+  Infinite-volume uniqueness and exponential correlation decay on $\mathbb{Z}^4$ at fixed lattice
+  spacing are **known theorems** at strong coupling; Phase 5–6 (`SingleLinkDobrushin.lean`,
+  `VolumeUniformClusterGap.lean`, `UniqueInfiniteVolumeLimit.lean`) is a machine-checked Lean 4
+  formalization of the discrete single-link Dobrushin heat-bath route (remarked as an alternative at
+  small coupling in Shen–Zhu–Zhu §1.2, p. 810), **not** an extension of the strong-coupling range:
+  1. *Coupling normalization*: Shen–Zhu–Zhu Eq. (1.2) use `'t Hooft` scaling $-N \beta_{\mathrm{SZZ}} \sum_p \operatorname{Re}\operatorname{Tr}(Q_p)$, whereas `Lattice4DWilson.lean` uses conventional Wilson coupling $\beta_{\mathrm{PR}} = 2N / g_0^2$, so $\beta_{\mathrm{SZZ}} = \beta_{\mathrm{PR}} / N^2$.
+  2. *Admissible 4D domain*: Shen–Zhu–Zhu's 4D condition $|\beta_{\mathrm{SZZ}}| < \frac{1}{16(d-1)} = \frac{1}{48}$ corresponds to $\beta_{\mathrm{PR}} < N^2 / 48$ (exploiting the $O(N)$ Bakry–Émery Ricci curvature of $SU(N)$ under Langevin diffusion; see also [Shen (2026), `arXiv:2611.39042`](https://arxiv.org/abs/2611.39042) for anisotropic semi-strong couplings), which strictly contains our total-variation Dobrushin regime $0 < \beta_{\mathrm{PR}} < 1 / 72$ for every $N \ge 2$.
+  3. *Observable class & method*: Shen–Zhu–Zhu Corollary 1.6 bounds smooth $C^1$ local cylinder functions in Riemannian gradient semi-norms via Wasserstein coupling of the continuous-time $SU(N)$ Langevin SDE, whereas `abs_sliceConnectedCorrelator_le_volumeUniformDecay` and `abs_wilsonExpectation_restrictToBox_sub_le` hold for **all $C^0$ continuous** local observables via discrete single-link heat-bath total-variation oscillation $\delta_e(F)$ with zero differentiability required, and additionally verify full all-order OS Hankel reflection positivity `IsHankelPositiveCorrelator` and explicit zero-time variance lower bounds $e^{-12\beta_{\mathrm{PR}}} v_{\mathrm{Haar}}(N) > 0$ in Lean 4.
+  4. *`N`-dependence*: At fixed conventional Wilson coupling $0 < \beta_{\mathrm{PR}} < 1 / 72$, our explicit rate $m_{\mathrm{Dob}}(\beta_{\mathrm{PR}}) = -\frac{1}{2}\ln(72\beta_{\mathrm{PR}})$ and prefactor $\frac{64\sqrt{72\beta_{\mathrm{PR}}}}{1 - \sqrt{72\beta_{\mathrm{PR}}}}$ are strictly independent of $N$ across all $N \ge 1$, whereas Shen–Zhu–Zhu achieve `'t Hooft`-scaled $N$-uniformity across $\beta_{\mathrm{PR}} < N^2 / 48$.
+  Note also that $G_\infty(0) > 0$ together with an exponential upper bound and `IsHankelPositiveCorrelator` establishes exponential decay of the connected spatial-plaquette two-point correlator, but does not by itself establish a positive-time lower bound $G_\infty(\tau) > 0$ ($\tau \ge 1$), an isolated one-particle glueball eigenstate, or a continuum $\mathbb{R}^4$ limit.
 - **OpenAI / Yang–Mills Group Assessment ([Nov 25, 2026](https://github.com/yang-mills-group/submissions/blob/main/docs/assessments/november-4-assessment.pdf)):**
   verifies fixed-volume UV scaling and subsequential infinite-volume Wightman distributions, while
-  explicitly noting that neither a mass gap nor a unique infinite-volume limit is established.
+  explicitly noting that neither a continuum mass gap nor a unique continuum infinite-volume limit is established.
 - **Palomar Registry `PALOMAR-2026-12-12-000048` ([Dec 12, 2026](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-12-000048&version=1)):**
   proves abstract Hilbert-space operator inequalities reducing a transfer-matrix spectral gap to
   assumed collar-decay hypotheses without formalizing `SU(N)` Haar integration, the 4D Wilson action,
   reflection positivity, Wilson loops, or slice correlators.
-- **AIRR Lattice Yang–Mills Records ([ARR-2026-5X5WNY29FY9HD9T9](https://airr.science/papers/ARR-2026-5X5WNY29FY9HD9T9/), [ARR-2026-6XR934XYNJ9V1B0P](https://airr.science/papers/ARR-2026-6XR934XYNJ9V1B0P/), [ARR-2026-3D3MXHMDWF9XV8G8](https://airr.science/papers/ARR-2026-3D3MXHMDWF9XV8G8/)):**
-  prove prose fixed-lattice upper bounds, obligation-DAG audits, and strong-coupling ($\beta \ll 1$)
-  expansions whose accompanying zero-Mathlib Lean 4 files formalize only finite integer/rational
-  arithmetic or ordered-field skeletons without `SU(N)` Haar integration, 4D Bochner expectations,
-  matrix-exponential Dyson–Schwinger differentiation, or transcendental `exp`/`log` bounds.
+- **AIRR & Zenodo Lattice Yang–Mills Preprints ([ARR-2026-5X5WNY29FY9HD9T9](https://airr.science/papers/ARR-2026-5X5WNY29FY9HD9T9/), [ARR-2026-7QJ1HPN56J8JN92P](https://airr.science/papers/ARR-2026-7QJ1HPN56J8JN92P/), [ARR-2026-3D3MXHMDWF9XV8G8](https://airr.science/papers/ARR-2026-3D3MXHMDWF9XV8G8/), [Zenodo 24210329](https://doi.org/10.5281/zenodo.24210329)):**
+  study fixed-lattice reflection-positivity bounds, strong-coupling transfer gaps, or conditional
+  one-cube Dobrushin–Shlosman reductions; the accompanying zero-Mathlib AIRR Lean 4 files formalize
+  finite rational/ordered-field skeletons rather than `SU(N)` Haar integration, 4D Bochner
+  expectations, matrix-exponential Dyson–Schwinger identities, or transcendental `exp`/`log` bounds.
 
-Our modules supply the all-$\beta$ 4D `SU(N)` Haar-measure, Dyson–Schwinger, Simon–Yaffe center
-disorder, OS site-reflection-positivity, unconditional Bachas-concavity, full-spectrum center-neutral
-conditional-transfer clustering, glueball Hankel-spectral foundation, and unconditional
-infinite-volume $\mathbb{Z}^4$ glueball mass-gap theorem ($0 < \beta < 1/72$), and isolate the exact
-weak-coupling ultraviolet gap remaining toward the Millennium Problem on $\mathbb{R}^4$: extending
-volume-uniform exponential clustering from the strong-coupling regime $\beta < 1/72$ across
-multi-scale block-collar RG steps achieving
-$-\ln(q_k) / (\ell_k \, a(N, \Lambda_L, \beta_k)) \ge m_{\mathrm{phys}} > 0$ as $\beta_k \to \infty$
-and $L_k \to \infty$.
+**Remaining Obstacle to the 4D Yang–Mills Millennium Problem (`open-problems.md` #4):**
+Bridging from fixed-spacing lattice Yang–Mills to the non-trivial four-dimensional continuum theory
+on $\mathbb{R}^4$ requires proving **weak-coupling ($\beta_k \to \infty$) multi-scale block-transfer
+contraction** `HasBlockTransferContraction N (L_k) (M_k) (2 * b_k) (β_k) (q_k)` across physical
+correlation blocks $2 b_k \propto a(N, \Lambda_L, \beta_k)^{-1}$ achieving
+$-\ln(q_k) / ((2 b_k)\,a(N, \Lambda_L, \beta_k)) \ge m_{\mathrm{phys}} > 0$ together with
+non-collapsing positive-time renormalization $0 < G(1)$ as fed into
+`continuum_massGap_of_blockTransferContraction`.
