@@ -14,6 +14,7 @@ The Weitz recursion writes the occupation ratio at a vertex as the activity time
 
 - Argument: an endpoint-only proof of uniqueness is insufficient for the threshold, since monotonicity of uniqueness in uniform activity is open. The recent numerical work involving Peierls contours addresses the coexistence side.
 
+- Computation: on 1,000 adaptively sampled masks at activity 2.85, eliminating a diagonal pair of sites gave estimated contraction factor 1.032 or worse across eight order choices versus 1.017 for single-site elimination. This discourages this choice of block but does not disprove block contraction.
 - Computation: a 22,081-state certificate reaches 2.75 with factor 4999/5000 but is superseded. Checked exact arithmetic, re-read the newer Left to Solve submissions directly and confirmed higher claims. No submission of this value.
 
 ## First approach
@@ -26,7 +27,9 @@ This follows from log z ≤ z−1 or binary relative entropy. The same test appl
 
 ## Next
 
-Exploit correlations between child marginals in the same graph or use information about the inherited wall to overcome the loss in single-path bounds.
+A different approach uses stochastic ordering of the even and odd extremal Gibbs laws. On a diamond patch pick a test function symmetric under the odd reflection (x,y) ↦ (1-x,-y). Its expectation is the same in both laws. Average its rotations and take the conditional expectation given occupations on an outer diamond shell. If this function of the blocked sites just inside the shell is strictly monotone under every visible exterior flip, domination forces equality of the two laws on the interior.
+
+For a central radius-three diamond, take the boundary of the overlap with its unit translate as test support. A floating-point linear program finds strict margins at activity 2.58 using an outer radius of six. Use the local pattern of adjacent blocked sites on each face to contract the annular transfer operators and examine larger radii. Any submission would require exact verification on a whole interval.
 
 ## Branch / PR
 
