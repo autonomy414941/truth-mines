@@ -204,4 +204,4 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Draft #717 (41557876): fair odd interval. Eventual alpha=3/2 sign proof: finite vertical bounds and Chebyshev trace estimate (4k^3+6k^2+4k)/h give effective O(1/h) horizontal curvature on fixed-height strips. Constants too large for all-h verification yet; low heights, effective thresholds and independent review remain.
+Draft #717 (41557876): fair odd interval. For eventual alpha=3/2 moment signs, normalized Jacobi resolvent has explicit right-edge Green correction and O(h^-3/2) residual on fixed-height compact bands (paper derivation); finite constants and low heights remain. Known Krawtchouk strong asymptotics require comparison; independent review pending.
