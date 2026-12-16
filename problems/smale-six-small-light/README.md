@@ -70,6 +70,6 @@ Author audit of the late moving-cusp charts checked the normalized projection de
 
 ## Boundary regimes for the six-body problem
 
-Draft 526 treats the binary boundary and proper satellite supports near one primary on author inputs. Physical five-site exceptions lie in curves and points. New: no conjugation-equivariant 2+3 triplet pole is possible; when the small triplet has two equal weights this excludes the whole common-phase branch, including for arbitrary opposite pair ratio. The cubic critical-value coefficient is derived for general remaining poles, but its effect on their curves is unverified. Static gate passed; independent review pending. Next use the cubic coefficient on an entire residual component or use real critical values to test the remaining asymmetric triplets. Interior untouched.
+Draft 526 treats the binary boundary and proper satellite supports near one primary on author inputs. Physical five-site exceptions lie in curves and points. All poles with two equal small weights are now excluded, completing the one-primary neighbourhood for (1,1,1,r,u), any positive r,u. A degree-564 discriminant leaves two positive parameters other than the equal case; rational Rouche disks show only negative repeated squared critical values at both. Exact replay and static gate passed; independent review pending. The remaining three-distinct-triplet curves need the critical-value coincidence test in the full two-dimensional triplet parameter space or the cubic coefficient. Interior untouched.
 
 Status: open
