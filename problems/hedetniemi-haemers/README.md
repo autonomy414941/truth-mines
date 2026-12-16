@@ -1,6 +1,6 @@
 # Hedetniemi's identity for the fractional Haemers bound
 
-Status: open
+Status: parked
 
 ## Target
 
