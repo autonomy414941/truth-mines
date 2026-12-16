@@ -45,3 +45,8 @@ question on the theta function is being pursued separately.
 
 ## Branch / PR
 No submission.
+
+
+## New approach
+
+**Argument to explore.** Use a state updated after each letter of a base-five word. At a transition with input s the two positions are near s/5 and 2s/5. For pairs not yet separated require distinct states whose difference lies in a fixed allowed set. For the directed edge s→s+d (d=1,2), the score in the relevant coordinate must increase whenever the state difference would escape or hit zero. If the forced comparison graph is acyclic then a final-state class gives a strict code. Finite regular state graphs with permutations for the transitions fail, since the current closed neighborhood is larger than the next open neighborhood and every transition has a forced outgoing comparison. Try a state graph growing only polynomially in length, for example cumulative integer scores with directed drift on comparison cycles.
