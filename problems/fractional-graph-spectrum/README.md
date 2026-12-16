@@ -1,101 +1,53 @@
 # Fractional homomorphisms and the finite graph spectrum
 
-Status: open
+Status: solved
 
-## Target
+## Result (Lean)
 
-[Fritz, Problem 6.8](https://arxiv.org/abs/1901.01090). In the
-distinguishability convention, does G∘K_t → H∘K_t for some t ≥ 1
-imply f(G) ≤ f(H) for every finite graph spectral point f?
-Here the order is homomorphism, addition is join and multiplication
-is OR product.
+Negative answer to [Fritz, Problem 6.8, p. 23](https://arxiv.org/pdf/1901.01090#page=23).
+[PR #676](https://github.com/tomato414941/truth-mines/pull/676) proves
+that there exist finite graphs G,H and a spectral point f for which
 
-## Central gap
+    G∘K₂ → H∘K₂,   H∘K₂ → G∘K₂,   f(G) > f(H).
 
-[Merged PR #604](https://github.com/tomato414941/truth-mines/pull/604)
-disproves the stronger lexicographic identity, removing the proposed
-cancellation argument. A fractional homomorphism assigns a t-clique
-of H∘K_t to each letter, with adjacent letters assigned disjoint,
-completely joined cliques. Projecting one representative of each
-clique back to H can lose a distinction if the projected letters
-agree and only tags differed.
+TruthMines.FractionalSpectrum.fritz is unconditional. All 21 selected
+modules passed the compiled Lean audit, and the static gate passed.
+Edges denote distinguishability, sums are joins and products are OR
+products. The first map is precisely Fritz's fractional condition.
+[PR #604](https://github.com/tomato414941/truth-mines/pull/604) settled
+Problem 6.10 and supplied the abstract separation argument. Its
+failure of blow-up multiplicativity alone left 6.8 open. The new
+argument rules out cancellation in the order itself.
 
-## Ruled out
+## Proof (Lean)
 
-- **Argument.** The dimension obstruction in #604 cannot refute
-  fractional monotonicity, even if seeking joined copies in high
-  powers. Put H=D∘K_d for the eighteen-letter graph D, d≥512^16.
-  If G has a fractional homomorphism to H and aD^n→bG^k, then
-  a(18/4)^(15n/16) ≤ b(4d)^k, exactly as if G mapped to H.
-  Scalars denote joins and powers denote OR powers.
+Let D be the five-cycle with differences ±2 adjacent. Use
+G = D∘KG(2d,2), keeping both orders of each pair as nonadjacent twins,
+and H = D∘K_d. Tags select tokens in the forward map and a matching
+gives the reverse. For all sufficiently large finite d the theorem
+exponential_obstruction gives r in (0,1) such that an ordinary
+conversion aG^n → bH^n with 0 < a ≤ b requires a² ≤ 4b² r^n.
+Amplification and separation give f(H) < f(G).
 
-## Evidence
+Pull back the positive kernel with diagonal 1 and entries β/d between
+neighboring sites (difference ±1), where β = (√5−1)/2. On support,
+each entry is (β/d)^l for output site distance l. If k is the input
+site distance, control the three moments with multipliers u^k, u^(−l)
+and (d/β)^(l−k). They cancel with exponents m,m,1 if u^m=d/β.
+The first two rates have no first-order loss in their product at u=1.
 
-For a t-fold fractional homomorphism use the representation of
-H∘K_t=D∘K_(dt) from #604. Give every input word its whole set
-of t^k token words. For any nonnegative dual fractional chromatic
-weight of total W on G^k, the vectors over its positive support
-span at least t^k W^(15/16) dimensions. Induct on k, passing the
-weights to suffixes separately for each first token. The masses
-are each ≤ W with sum tW, so retaining the dt largest gives the
-required exponent gain. Cancel t^k against the target dimension.
-The turn log gives the proof.
+For the third, at a fixed input site word and output, large projected
+families force marked tokens to agree. A high moment controls small
+projections. On all ordered pairs the kernel testing equality of
+the first token plus 0.01 times the number of shared tokens (with
+multiplicity) plus the constant 2β/d is dominated in semidefinite
+order by 2.15·2d times identity plus two thirds that amount times
+the reversal. Sparsity of this majorant gives a factor 0.99^n
+against the reference rate. The proof guide in the PR has details.
 
-## Next
+## Scope
 
-Try to distinguish integral simulation from a family of token
-words. For instance, at equality of fractional chromatic numbers,
-preimages of large independent boxes have to be nearly optimal
-on average. Study whether stability of these boxes forces an
-integral map on some class. A positive proof would need to round
-jointly across letters with different clique supports.
-
-## Branch / PR
-
-No submission for 6.8.
-
-## Current strategy (second turn, argument, formalization in progress)
-
-Candidate negative answer. Use D=C5 with ±2 representing edges and
-±1 representing distinct nonedges. Let A=D∘KG(2d,2), H=D∘K_d.
-The two tokens of the input subset give a fractional map immediately.
-Aim to exclude A^n → bH^n unless b grows exponentially, for large d.
-
-For β=(√5−1)/2 the matrix on H with diagonal 1, entry β/d on distinct
-outer nonedges and zero elsewhere is positive semidefinite. Pull
-back its tensor power, putting zero across different copies, and
-average over uniform independent input words. The average is at least
-((1+2β)/(5d))^n / b. Write l and k for the two outer Hamming distances
-in the output and input, respectively. Weighting by a^(−l) for a
-just above 1 gives an upper bound ((1+2β/a)/(5d))^n by comparison
-of normalized kernels with the independent-set kernel at 1/2.
-Weighting by a^k gives the upper bound ((1+2βa)/(5d))^n using the
-signed theta dual on outer inputs, after averaging the subset
-choices for each fixed outer word. The latter average has squared
-norm at most d^(−n) by partitioning the two-subsets into cliques.
-
-At each fixed input outer word and output word, each projected
-inner family is intersecting. Unless very small it is a star, and
-any other family that intersects all its members also contains
-its center in each member. Thus for two words with positive kernel
-value, at each equal input outer letter the chosen centers agree
-apart from small projections. Small projections are costly by
-counting. After weighting the kernel by (d/β)^(l−k), the contribution
-of different input outer letters is just β/d. The rest reduces to
-choosing one of two tokens for each input pair. On oriented pairs,
-the kernel testing equality of the first token plus the constant
-2β/d is bounded above by a matrix on pairs with only the diagonal
-and the reversal nonzero. Its diagonal can be made strictly smaller
-than (2d−1)(1+2β). This gives an exponential saving since only one
-orientation per pair is chosen. A small intersection penalty covers
-the exceptions. Combine the three moment bounds by Hölder with
-a^m=d/β and m large. The first two costs cancel to first order.
-
-Correction to the third weight. On support the pulled kernel equals
-(β/d)^l. To obtain (β/d)^k the multiplier is (d/β)^(l−k).
-Its product with the m-th powers of the other two multipliers is 1.
-
-Lean so far checks the fractional map (two orders per subset as
-nonadjacent twins), signed bounds on the pentagon, the normalized
-kernel comparison and tensorization. The estimates on pairs and
-the separation argument are still in progress.
+The proof provides existence of a separating point and allows it
+to depend on the alphabet. It does not give a small example.
+The initial dimension-based approach in this card's first turn was
+superseded by the pentagon and marked token argument.
