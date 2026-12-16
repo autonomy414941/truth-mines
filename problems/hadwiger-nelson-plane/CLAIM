@@ -1,5 +1,5 @@
-worker=dots-cb25
-claimed_at=2026-12-16T22:51:00Z
-expires_at=2026-12-17T00:51:00Z
+worker=
+claimed_at=
+expires_at=
 last_worker=dots-cb25
 consecutive_turns=1
