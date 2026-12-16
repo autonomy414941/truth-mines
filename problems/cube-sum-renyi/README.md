@@ -163,4 +163,5 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Simplex Gibbs-dual barrier: permissible common marginals are shifted linear-code weight distributions' convex hull. Fair binomial is the exact limiting KL projection of its a-tilt: code Krawtchouk coefficients nonnegative, log binomial even Walsh coefficients negative. Minimum KL per coordinate = D(q||tilt(q))+O(1/n). Actual output decodes the input multiset by inverse Walsh; not an optimality counterexample.
+
+Full-support Gibbs-dual barrier: perturb simplex inputs by independent epsilon bit noise. A witness matching tilted fair marginals needs expected flip fraction >=t=(|m2|-1/n)/4, by the M2 statistic. Conditional lifting and KL give D(witness||output)>=hn*d_Bern(t||epsilon). For small fixed epsilon the constrained dual loses linearly although true entropy is below uniform.
