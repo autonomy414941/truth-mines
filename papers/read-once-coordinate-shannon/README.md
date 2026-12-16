@@ -109,3 +109,67 @@ This checks the integer-cleared one-gate coefficient inequality for all
 256 three-input sign gates, two independent biases from 1/8 through 7/8,
 and all nonempty sibling labels (37,632 cases). It does not check the
 asymptotic proof.
+
+## Sharp range for a stronger derivative moment
+
+A standard way to try to dominate the Shannon logarithm is by a positive
+power of the ratio of paired Fourier magnitudes. For a coordinate of
+positive influence and 0 < alpha < 2, define
+
+    M_alpha = sum_{T: d_T != 0} |a_T|^alpha |d_T|^(2-alpha) / I_i.
+
+For each fixed maximum gate arity, the moment is bounded independently of
+depth at every active coordinate for 0 < alpha < 1, but there is no such
+bound, even for the best coordinate, for 1 <= alpha < 2. The divergence of
+the best possible bound as alpha tends to 1 from below is of order
+1/(1-alpha) for arity at most twelve. This is an endpoint statement for this
+particular proxy; it does not refute the Shannon good-coordinate criterion.
+The local composition comparisons above remain relevant; this is not a
+claim about other moments or Shmalo's exact entropy-composition identity.
+
+**Upper estimate.** At a path gate with k' sibling variables, the one-gate
+estimate bounds the derivative-conditioned alpha moment of the local ratio
+by (6 * 2^k')^alpha times sum_T u_T^(1-alpha), at most
+(6 * 4^k')^alpha. The deepest nonempty label argument gives
+|a_T/d_T| <= (1+r_t)/Q_t. For 0 < alpha < 1 use
+(1+r_t)^alpha <= 1+r_t^alpha. Conditional on that deepest index, the
+local distribution is the derivative-weighted nonempty distribution as
+above, with a zero local ratio by convention at index zero. The CDF
+bound gives E Q_t^(-alpha) <= 1/(1-alpha). Consequently
+
+    M_alpha <= [1 + (6 * 4^(k-1))^alpha] / (1-alpha).
+
+**Endpoint and lower rate.** In any disjoint substitution of a balanced
+sign g into block i of G, denote the selected inner coordinate by j.
+At pairs with nonempty remainder in this block, both outer labels must
+activate the block, giving the inner moment sum multiplied by I_i(G).
+At empty remainder, balance of g makes the bit-zero branch correspond
+to inactive outer labels, whereas the bit-one branch carries the
+singleton coefficient of g. Thus
+
+    M_alpha(G composed with g at block i, j)
+      = M_alpha(g,j)
+        + |hat g({j})|^(2-alpha)/I_j(g) * M_alpha(G,i).
+
+The formula also holds when other blocks are replaced by disjoint balanced
+gates, since the paired labels use identical expansions in those blocks.
+For monotone g, the singleton has magnitude I_j(g). Choose a balanced,
+monotone, cyclically invariant gate on twelve bits: return +1 above
+weight six and -1 below, and at weight six choose the orbit of
+111000111000 plus the first 38 length-twelve cyclic orbits by least
+numeric representative. This selects exactly 462 of 924 middle inputs.
+Its integer Walsh coefficients have magnitudes 924 at the singleton bit
+zero and 152 at the pair of bits zero and one, hence M_alpha(g,0)>0.
+Cyclic symmetry makes the singleton influence a common value v=924/4096
+and the local moments equal. Iterating g on disjoint inputs gives a
+transitive read-once family whose moment at every coordinate is
+
+    M_alpha(g,0) * (1 + v^(1-alpha) + ... + v^((depth-1)*(1-alpha))).
+
+This grows with depth at and above alpha=1, while the preceding Shannon
+bound holds uniformly. Below alpha=1 its supremum is
+M_alpha(g,0)/(1-v^(1-alpha)); continuity and positivity at alpha=1
+give the stated lower rate. The separate gate script checks the finite
+orbit and Fourier data, not the general analytic argument.
+
+Run `python3 -B papers/read-once-coordinate-shannon/check_endpoint_gate.py`.
