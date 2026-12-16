@@ -4,7 +4,7 @@ description = "Exact local Eulerian rounding certificates for three-port subtour
 
 [[claims]]
 id = "three-port-local-rounding"
-summary = "Verify complete real seven-slot and half-integral nine-slot boundary laws, plus a sixth-integral example."
+summary = "Verify complete real seven-slot and half-integral nine-slot boundary laws, plus 55 certified non-half-integral nine-slot orbits."
 tier = "standard"
 
 [[claims.checks]]
@@ -33,3 +33,14 @@ name = "reject-factor-one"
 kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_three_port_seven_full.py", "--test-impossible"]
 timeout_seconds = 60
+
+[[claims.inputs]]
+path = "nine-slot-nonhalf-samples.json"
+sha256 = "23908d77fa2b44bb9b7ec54c7f23d4c8823a1a77158158c394fac4e9aa0b33bb"
+
+[[claims.checks]]
+name = "nonhalf-nine-slot-batch"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_three_port_nine_nonhalf_batch.py"]
+timeout_seconds = 60
+expect_stdout_contains = ["PASS 55 exact certificates"]

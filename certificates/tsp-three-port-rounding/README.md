@@ -13,8 +13,8 @@ unit paths. Different block sizes may be mixed.
 
 **Result.** Suppose every four-internal-slot block satisfies the
 above conditions, and every six-internal-slot block is half-integral
-or is a convex combination of certified local points (the saved
-sixth-integral example is also certified). Then there is a distribution
+or is a convex combination of certified local points (55 saved
+non-half-integral orbits are also certified). Then there is a distribution
 of connected spanning Eulerian multigraphs with mean edge loads at
 most four thirds of the displayed subtour point, coordinate by
 coordinate. For a metric with an optimal subtour point of this
@@ -73,6 +73,19 @@ local weights with two prescribed pairs.
 local points with three prescribed pairs, using
 [unit contraction and the independent sixth-integral example](nine-extra-proof.md).
 The mathematical reductions are written out, not Lean-formalized.
+
+
+The pinned [supplementary certificate data](nine-slot-nonhalf-samples.json)
+contains 55 distinct non-half-integral local extreme orbits with no
+unit residual edge: 43 of denominator 4, 11 of denominator 6, and one
+of denominator 8. These were found by exploratory LP objectives
+rather than a complete enumeration. The verifier independently checks
+all cuts, extreme-point ranks, support symmetry, parity, connectivity,
+and coordinate loads. The [eighth-integral example](three-port-nine-eighth.md)
+needs at least six equally weighted states, and six suffice. For further
+enumeration, the [nine-slot cut reduction](three-port-nine-cut-reduction.md)
+reduces the full local cut rule to 40 inequalities in addition to
+the degree constraints.
 
 ## Comparison and review question
 
