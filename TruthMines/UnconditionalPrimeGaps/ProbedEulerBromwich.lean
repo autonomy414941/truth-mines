@@ -517,13 +517,15 @@ the normalized `n`-site joint prime Euler-Bromwich contour integral converges to
 analytic pairing `multiSitePairing n cfg (fun x y => A₁.evalOrth x * A₂.evalOrth y)`,
 uniformly across all wheel moduli `W` with `ω(W) ≤ ω_max` and `q ≤ w₀ ⟹ q ∣ W`. -/
 theorem multiSite_euler_bromwich_approx
-    (n ω_max : ℕ) (cfg : Fin n → SiteInsertion)
+    (n : ℕ) (cfg : Fin n → SiteInsertion)
     (hactive : (Finset.univ.filter fun i : Fin n => cfg i ≠ SiteInsertion.none).card ≤ 4)
     (A₁ A₂ : SmoothExpSimplexAtom n) {ε : ℝ} (hε : 0 < ε) :
-    ∃ (w₀_min J_min : ℕ) (R_min uW_min : ℝ),
+    ∃ (w₀_min J_min : ℕ) (R_min : ℝ),
       max 16 (12000 * (n + 1) ^ 2) ≤ w₀_min ∧ 1 ≤ J_min ∧ 2 ≤ R_min ∧
-      totientLogErrConst ω_max 0 + 1 ≤ uW_min ∧
-      ∀ {W w₀ N : ℕ} {logR : ℝ},
+      ∀ (ω_max : ℕ),
+        ∃ uW_min : ℝ,
+          totientLogErrConst ω_max 0 + 1 ≤ uW_min ∧
+          ∀ {W w₀ N : ℕ} {logR : ℝ},
         1 ≤ W → W.primeFactors.card ≤ ω_max →
         w₀_min ≤ w₀ → (∀ q : ℕ, Nat.Prime q → q ≤ w₀ → q ∣ W) →
         R_min ≤ logR → Real.exp ((J_min : ℝ) * logR) ≤ (N : ℝ) →
@@ -597,43 +599,32 @@ theorem multiSite_euler_bromwich_approx
       mul_pos (by positivity) (pow_pos (lt_of_lt_of_le zero_lt_one hMsite_ge1) (n + 1))
     dsimp [ε₁]; exact div_pos hδ_box2_pos this
   -- Choose 1-site thresholds across all `i : Fin n`
-  have hsite_ex : ∀ i : Fin n,
-      ∃ (w_i J_i : ℕ) (R_i u_i : ℝ),
-        16 ≤ w_i ∧ 1 ≤ J_i ∧ 2 ≤ R_i ∧
-        totientLogErrConst ω_max 0 + 1 ≤ u_i ∧
-        ∀ {W w₀ N : ℕ} {logR : ℝ},
-          1 ≤ W → W.primeFactors.card ≤ ω_max →
-          w_i ≤ w₀ → (∀ q : ℕ, Nat.Prime q → q ≤ w₀ → q ∣ W) →
-          R_i ≤ logR → Real.exp ((J_i : ℝ) * logR) ≤ (N : ℝ) →
-          u_i ≤ ((W.totient : ℝ) / (W : ℝ)) * logR →
-          ∀ {s t : ℂ},
-            1 ≤ s.re → 1 ≤ t.re → ‖s‖ ≤ B_freq → ‖t‖ ≤ B_freq →
-            let u_W : ℝ := ((W.totient : ℝ) / (W : ℝ)) * logR
-            ‖siteInsertionPrimeLaplace W N logR (cfg i) s t / (u_W : ℂ) -
-              siteInsertionLaplace (cfg i) s t‖ ≤ ε₁ :=
-    fun i => siteInsertionPrimeLaplace_div_uW_approx (cfg i) ω_max hB_ge2 hε₁_pos
-  choose w_site J_site R_site u_site hw_site hJ_site hR_site hu_site h_site_approx using hsite_ex
+  have hsite_ex := fun i : Fin n =>
+    siteInsertionPrimeLaplace_div_uW_approx (cfg i) hB_ge2 hε₁_pos
+  choose w_site J_site R_site hw_site hJ_site hR_site h_site_ω using hsite_ex
   let w₀_dec : ℕ := ⌈2 * C_dec / (ε / 2)⌉₊ + 1
   let w₀_min : ℕ := max (max 16 (12000 * (n + 1) ^ 2)) (w₀_dec + ∑ i : Fin n, w_site i)
   let J_min : ℕ := 1 + ∑ i : Fin n, J_site i
   let R_min : ℝ := 2 + ∑ i : Fin n, R_site i
-  have hCtot_nn : 0 ≤ totientLogErrConst ω_max 0 := by
-    have h0 := sum_totient_inv_log_pow_approx (W := 1) (ω_max := ω_max) le_rfl (by simp) 0 (Z := 1) le_rfl
-    simp only [Real.log_one, zero_pow (by omega : 0 + 1 ≠ 0), zero_div, mul_zero, sub_zero,
-      add_zero, pow_zero, mul_one] at h0
-    exact le_trans (abs_nonneg _) h0
-  let uW_min : ℝ := (totientLogErrConst ω_max 0 + 1) + ∑ i : Fin n, u_site i
   have hw₀_base : max 16 (12000 * (n + 1) ^ 2) ≤ w₀_min := le_max_left _ _
   have hJ_ge1 : 1 ≤ J_min := by dsimp [J_min]; omega
   have hR_ge2 : 2 ≤ R_min := by
     have : 0 ≤ ∑ i : Fin n, R_site i :=
       Finset.sum_nonneg (fun i _ => le_trans (by norm_num) (hR_site i))
     dsimp [R_min]; linarith
+  refine ⟨w₀_min, J_min, R_min, hw₀_base, hJ_ge1, hR_ge2, fun ω_max => ?_⟩
+  choose u_site hu_site h_site_approx using fun i => h_site_ω i ω_max
+  have hCtot_nn : 0 ≤ totientLogErrConst ω_max 0 := by
+    have h0 := sum_totient_inv_log_pow_approx (W := 1) (ω_max := ω_max) le_rfl (by simp) 0 (Z := 1) le_rfl
+    simp only [Real.log_one, zero_pow (by omega : 0 + 1 ≠ 0), zero_div, mul_zero, sub_zero,
+      add_zero, pow_zero, mul_one] at h0
+    exact le_trans (abs_nonneg _) h0
+  let uW_min : ℝ := (totientLogErrConst ω_max 0 + 1) + ∑ i : Fin n, u_site i
   have huW_ge_base : totientLogErrConst ω_max 0 + 1 ≤ uW_min := by
     have : 0 ≤ ∑ i : Fin n, u_site i :=
       Finset.sum_nonneg (fun i _ => le_trans (by linarith) (hu_site i))
     dsimp [uW_min]; linarith
-  refine ⟨w₀_min, J_min, R_min, uW_min, hw₀_base, hJ_ge1, hR_ge2, huW_ge_base, ?_⟩
+  refine ⟨uW_min, huW_ge_base, ?_⟩
   intro W w₀ N logR hW1 hω hw₀ hW_wheel hlogR hNJ huW u_W
   have hw₀16 : 16 ≤ w₀ := le_trans (le_trans (le_max_left 16 _) hw₀_base) hw₀
   have hw₀_12k : 12000 * (n + 1) ^ 2 ≤ w₀ :=

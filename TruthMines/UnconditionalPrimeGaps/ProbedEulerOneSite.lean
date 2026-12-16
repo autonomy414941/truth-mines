@@ -994,11 +994,13 @@ lemma totientRatio_div_uW_approx {k W ω_max N J : ℕ}
 /-- Combined existential threshold lemma for `oneSitePrimeProd / u_W` against its rational
 limit `(∏ (1 / num_w r)) / (∏ (1 / den_w r))`, uniform across all wheel moduli `W`. -/
 lemma oneSitePrimeProd_div_uW_limit_approx
-    (k ω_max : ℕ) {M_w : ℝ} (hMw : 2 ≤ M_w) {δ_target : ℝ} (hδ : 0 < δ_target) :
-    ∃ (w₀_min J_min : ℕ) (R_min uW_min : ℝ),
+    (k : ℕ) {M_w : ℝ} (hMw : 2 ≤ M_w) {δ_target : ℝ} (hδ : 0 < δ_target) :
+    ∃ (w₀_min J_min : ℕ) (R_min : ℝ),
       16 ≤ w₀_min ∧ 1 ≤ J_min ∧ M_w ≤ R_min ∧
-      totientLogErrConst ω_max 0 + 1 ≤ uW_min ∧
-      ∀ {W w₀ N : ℕ} {logR : ℝ},
+      ∀ (ω_max : ℕ),
+        ∃ uW_min : ℝ,
+          totientLogErrConst ω_max 0 + 1 ≤ uW_min ∧
+          ∀ {W w₀ N : ℕ} {logR : ℝ},
         1 ≤ W → W.primeFactors.card ≤ ω_max →
         w₀_min ≤ w₀ → (∀ q : ℕ, Nat.Prime q → q ≤ w₀ → q ∣ W) →
         R_min ≤ logR → Real.exp ((J_min : ℝ) * logR) ≤ (N : ℝ) →
@@ -1028,6 +1030,8 @@ lemma oneSitePrimeProd_div_uW_limit_approx
   let w₀_min : ℕ := max (max 16 (4000 * (k + 2) ^ 2)) (⌈C_w / (δ_target / 2)⌉₊ + 1)
   let J_min : ℕ := ⌈48 / (δ_Z / 2)⌉₊ + 1
   have hJ_ge1 : 1 ≤ J_min := by dsimp [J_min]; omega
+  refine ⟨w₀_min, J_min, M_w,
+    le_trans (le_max_left 16 _) (le_max_left _ _), hJ_ge1, le_rfl, fun ω_max => ?_⟩
   have hCtot_nn : 0 ≤ totientLogErrConst ω_max 0 := by
     have h0 := sum_totient_inv_log_pow_approx (W := 1) (ω_max := ω_max) le_rfl (by simp) 0 (Z := 1) le_rfl
     simp only [Real.log_one, zero_pow (by omega : 0 + 1 ≠ 0), zero_div, mul_zero, sub_zero,
@@ -1036,8 +1040,7 @@ lemma oneSitePrimeProd_div_uW_limit_approx
   let C_u : ℝ := (4 + 4 * (J_min : ℝ) * M_w) * (totientLogErrConst ω_max 0 + 2)
   have hCu_pos : 0 < C_u := by dsimp [C_u]; positivity
   let uW_min : ℝ := max (totientLogErrConst ω_max 0 + 1) (C_u / (δ_Z / 2))
-  refine ⟨w₀_min, J_min, M_w, uW_min,
-    le_trans (le_max_left 16 _) (le_max_left _ _), hJ_ge1, le_rfl, le_max_left _ _, ?_⟩
+  refine ⟨uW_min, le_max_left _ _, ?_⟩
   intro W w₀ N logR hW1 hω hw₀ hW_wheel hlogR hNJ huW ins s t u v hs ht hu hv
     num_w den_w hnum hden h_cancel u_W
   have hlogR_pos : 0 < logR := lt_of_lt_of_le hMw_pos hlogR
@@ -1307,12 +1310,14 @@ set_option maxHeartbeats 800000 in
 /-- Uniform bounded-frequency convergence of `siteInsertionPrimeLaplace / u_W` to
 `siteInsertionLaplace`, completely uniform across all wheel moduli `W` with `ω(W) ≤ ω_max`. -/
 theorem siteInsertionPrimeLaplace_div_uW_approx
-    (ins : SiteInsertion) (ω_max : ℕ) {B_freq : ℝ} (hB : 2 ≤ B_freq)
+    (ins : SiteInsertion) {B_freq : ℝ} (hB : 2 ≤ B_freq)
     {ε₁ : ℝ} (hε₁ : 0 < ε₁) :
-    ∃ (w₀_min J_min : ℕ) (R_min uW_min : ℝ),
+    ∃ (w₀_min J_min : ℕ) (R_min : ℝ),
       16 ≤ w₀_min ∧ 1 ≤ J_min ∧ 2 ≤ R_min ∧
-      totientLogErrConst ω_max 0 + 1 ≤ uW_min ∧
-      ∀ {W w₀ N : ℕ} {logR : ℝ},
+      ∀ (ω_max : ℕ),
+        ∃ uW_min : ℝ,
+          totientLogErrConst ω_max 0 + 1 ≤ uW_min ∧
+          ∀ {W w₀ N : ℕ} {logR : ℝ},
         1 ≤ W → W.primeFactors.card ≤ ω_max →
         w₀_min ≤ w₀ → (∀ q : ℕ, Nat.Prime q → q ≤ w₀ → q ∣ W) →
         R_min ≤ logR → Real.exp ((J_min : ℝ) * logR) ≤ (N : ℝ) →
@@ -1324,10 +1329,12 @@ theorem siteInsertionPrimeLaplace_div_uW_approx
             siteInsertionLaplace ins s t‖ ≤ ε₁ := by
   cases ins with
   | none =>
-    rcases oneSitePrimeProd_div_uW_limit_approx 0 ω_max
+    rcases oneSitePrimeProd_div_uW_limit_approx 0
       (M_w := 2 * B_freq) (by linarith) hε₁ with
-      ⟨w₀_min, J_min, R_min, uW_min, hw₀, hJ, hR, huW_m, hlim⟩
-    refine ⟨w₀_min, J_min, R_min, uW_min, hw₀, hJ, by linarith, huW_m, ?_⟩
+      ⟨w₀_min, J_min, R_min, hw₀, hJ, hR, hlim_ω⟩
+    refine ⟨w₀_min, J_min, R_min, hw₀, hJ, by linarith, fun ω_max => ?_⟩
+    rcases hlim_ω ω_max with ⟨uW_min, huW_m, hlim⟩
+    refine ⟨uW_min, huW_m, ?_⟩
     intro W w₀ N logR hW1 hω hw₀_le hW_wheel hlogR hNJ huW s t hs ht hsn htn u_W
     have hlogR_pos : 0 < logR := by linarith
     have hnum : ∀ r : Fin 1, 1 ≤ ((fun _ : Fin 1 => s + t) r).re ∧
@@ -1370,9 +1377,11 @@ theorem siteInsertionPrimeLaplace_div_uW_approx
     have hδ_box_pos : 0 < δ_box := by dsimp [δ_box]; positivity
     let M_w : ℝ := 2 * B_freq + 2 + T₁
     have hMw_ge2 : 2 ≤ M_w := by dsimp [M_w]; linarith
-    rcases oneSitePrimeProd_div_uW_limit_approx 2 ω_max hMw_ge2 hδ_box_pos with
-      ⟨w₀_min, J_min, R_min, uW_min, hw₀, hJ, hR, huW_m, hlim⟩
-    refine ⟨w₀_min, J_min, R_min, uW_min, hw₀, hJ, le_trans hMw_ge2 hR, huW_m, ?_⟩
+    rcases oneSitePrimeProd_div_uW_limit_approx 2 hMw_ge2 hδ_box_pos with
+      ⟨w₀_min, J_min, R_min, hw₀, hJ, hR, hlim_ω⟩
+    refine ⟨w₀_min, J_min, R_min, hw₀, hJ, le_trans hMw_ge2 hR, fun ω_max => ?_⟩
+    rcases hlim_ω ω_max with ⟨uW_min, huW_m, hlim⟩
+    refine ⟨uW_min, huW_m, ?_⟩
     intro W w₀ N logR hW1 hω hw₀_le hW_wheel hlogR hNJ huW s t hs ht hsn htn u_W
     have hlogR2 : 2 ≤ logR := le_trans (le_trans hMw_ge2 hR) hlogR
     have hlogR_pos : 0 < logR := by linarith
@@ -1596,9 +1605,11 @@ theorem siteInsertionPrimeLaplace_div_uW_approx
     have hδ_box_pos : 0 < δ_box := by dsimp [δ_box]; positivity
     let M_w : ℝ := 2 * B_freq + 4 + 2 * T₁
     have hMw_ge2 : 2 ≤ M_w := by dsimp [M_w]; linarith
-    rcases oneSitePrimeProd_div_uW_limit_approx 6 ω_max hMw_ge2 hδ_box_pos with
-      ⟨w₀_min, J_min, R_min, uW_min, hw₀, hJ, hR, huW_m, hlim⟩
-    refine ⟨w₀_min, J_min, R_min, uW_min, hw₀, hJ, le_trans hMw_ge2 hR, huW_m, ?_⟩
+    rcases oneSitePrimeProd_div_uW_limit_approx 6 hMw_ge2 hδ_box_pos with
+      ⟨w₀_min, J_min, R_min, hw₀, hJ, hR, hlim_ω⟩
+    refine ⟨w₀_min, J_min, R_min, hw₀, hJ, le_trans hMw_ge2 hR, fun ω_max => ?_⟩
+    rcases hlim_ω ω_max with ⟨uW_min, huW_m, hlim⟩
+    refine ⟨uW_min, huW_m, ?_⟩
     intro W w₀ N logR hW1 hω hw₀_le hW_wheel hlogR hNJ huW s t hs ht hsn htn u_W
     have hlogR2 : 2 ≤ logR := le_trans (le_trans hMw_ge2 hR) hlogR
     have hlogR_pos : 0 < logR := by linarith

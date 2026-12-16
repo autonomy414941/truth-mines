@@ -1579,17 +1579,19 @@ exponent budget `γ₁ + γ₂ + ∑_i (cfg i).cutoff ≤ 15 / 4`, and any two s
 `(X, 2X] ∩ {m ≡ v₀ (mod W₀)}` converges to `(u_{W'})^{k + 1} * multiSitePairing (k + 1) cfg (A₁.evalOrth * A₂.evalOrth)`
 within `(u_{W'})^{k + 1} * ε + C_X * W₀ / X^{1/32}`, uniformly across all wheel moduli `W₀ ∣ W'`. -/
 theorem probedSieve_atoms_config_asymptotic
-    (k ω_max : ℕ) (cfg : Fin (k + 1) → SiteInsertion)
+    (k : ℕ) (cfg : Fin (k + 1) → SiteInsertion)
     (hactive : (Finset.univ.filter fun i : Fin (k + 1) => cfg i ≠ SiteInsertion.none).card ≤ 4)
     {γ₁ γ₂ : ℝ} (hγ₁ : 0 ≤ γ₁) (hγ₂ : 0 ≤ γ₂)
     (hbudget : γ₁ + γ₂ + (∑ i : Fin (k + 1), (cfg i).cutoff) ≤ 15 / 4)
     (A₁ A₂ : SmoothExpSimplexAtom (k + 1))
     (hcut₁ : A₁.cutoff ≤ γ₁) (hcut₂ : A₂.cutoff ≤ γ₂)
     {ε : ℝ} (hε : 0 < ε) :
-    ∃ (w₀_min J_min : ℕ) (R_min uW_min C_X : ℝ),
+    ∃ (w₀_min J_min : ℕ) (R_min : ℝ),
       max 16 (15000 * (k + 2) ^ 2) ≤ w₀_min ∧ 1 ≤ J_min ∧ 2 ≤ R_min ∧
-      totientLogErrConst ω_max 0 + 1 ≤ uW_min ∧ 0 < C_X ∧
-      ∀ {W₀ v₀ W' w₀ N X : ℕ} {R : ℝ} {h_vec : Fin (k + 1) → ℕ},
+      ∀ (ω_max : ℕ),
+        ∃ (uW_min C_X : ℝ),
+          totientLogErrConst ω_max 0 + 1 ≤ uW_min ∧ 0 < C_X ∧
+          ∀ {W₀ v₀ W' w₀ N X : ℕ} {R : ℝ} {h_vec : Fin (k + 1) → ℕ},
         1 ≤ X → 1 ≤ W₀ → W₀ ∣ W' → 1 ≤ W' → W'.primeFactors.card ≤ ω_max →
         w₀_min ≤ w₀ →
         (∀ q : ℕ, Nat.Prime q → q ≤ w₀ → q ∣ W₀) →
@@ -1613,18 +1615,15 @@ theorem probedSieve_atoms_config_asymptotic
           (u_W' ^ (k + 1)) * ε + (C_X * (W₀ : ℝ)) / thirtySecondRoot (X : ℝ) := by
   classical
   let n : ℕ := k + 1
-  -- Step 1: Progression duality constant `C_X`
   let M₁ : ℝ := A₁.cutoff ^ A₁.order
   let M₂ : ℝ := A₂.cutoff ^ A₂.order
   have hM₁_nn : 0 ≤ M₁ := pow_nonneg A₁.cutoff_nonneg _
   have hM₂_nn : 0 ≤ M₂ := pow_nonneg A₂.cutoff_nonneg _
-  rcases abs_probedSieveBilinear_sub_universeAvg_le k ω_max cfg hγ₁ hγ₂ hbudget hM₁_nn hM₂_nn
-    with ⟨C_X, hCX_pos, h_duality⟩
-  -- Step 2: `multiSite_euler_bromwich_approx` at `ε / 2`
+  -- Step 1: `multiSite_euler_bromwich_approx` at `ε / 2` (independent of `ω_max`)
   have hε2 : 0 < ε / 2 := half_pos hε
-  rcases multiSite_euler_bromwich_approx n ω_max cfg hactive A₁ A₂ hε2
-    with ⟨w_eb, J_eb, R_eb, uW_eb, hw_eb, hJ_eb, hR_eb, huW_eb, h_eb⟩
-  -- Step 3: Coupled-vs-joint Bromwich decoupling threshold `w_cj`
+  rcases multiSite_euler_bromwich_approx n cfg hactive A₁ A₂ hε2
+    with ⟨w_eb, J_eb, R_eb, hw_eb, hJ_eb, hR_eb, h_eb_ω⟩
+  -- Step 2: Coupled-vs-joint Bromwich decoupling threshold `w_cj` (independent of `ω_max`)
   let W_L1 : ℝ := ∏ i : Fin n, siteFreqL1Weight (cfg i)
   have hWL1_nn : 0 ≤ W_L1 := Finset.prod_nonneg (fun i _ => siteFreqL1Weight_nonneg (cfg i))
   let C_cj : ℝ :=
@@ -1642,9 +1641,14 @@ theorem probedSieve_atoms_config_asymptotic
   let w₀_min : ℕ := max (max 16 (15000 * (k + 2) ^ 2)) (max w_eb w_cj)
   let J_min : ℕ := max J_eb 4
   let R_min : ℝ := R_eb
+  refine ⟨w₀_min, J_min, R_min, le_max_left _ _,
+    le_trans hJ_eb (le_max_left _ _), hR_eb, fun ω_max => ?_⟩
+  -- Step 3: Instantiate `ω_max`-dependent progression duality and totient thresholds
+  rcases abs_probedSieveBilinear_sub_universeAvg_le k ω_max cfg hγ₁ hγ₂ hbudget hM₁_nn hM₂_nn
+    with ⟨C_X, hCX_pos, h_duality⟩
+  rcases h_eb_ω ω_max with ⟨uW_eb, huW_eb, h_eb⟩
   let uW_min : ℝ := uW_eb
-  refine ⟨w₀_min, J_min, R_min, uW_min, C_X, le_max_left _ _,
-    le_trans hJ_eb (le_max_left _ _), hR_eb, huW_eb, hCX_pos, ?_⟩
+  refine ⟨uW_min, C_X, huW_eb, hCX_pos, ?_⟩
   intro W₀ v₀ W' w₀ N X R h_vec hX hW₀ hW_dvd hW' hω' hw₀ hW₀_wheel hinj hh_le
     hR1 hlogR hR_le hNJ huW logR u_W' Z₁ Z₂ y₁ y₂
   have hW'_wheel : ∀ q : ℕ, Nat.Prime q → q ≤ w₀ → q ∣ W' :=
