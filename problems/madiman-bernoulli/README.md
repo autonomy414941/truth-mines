@@ -65,3 +65,71 @@ Study all additive relations together via a measure concentrated
 on dual characters where the squared phase errors have small sum.
 Seek an entropy cost for changing its quadratic form, or a finite
 substitute for lattice smoothing.
+## A finite multiscale proof of the order-zero comparison (argument)
+
+This is a new route to a universal constant, without the analytic
+lattice inputs. It does not prove the conjectured constant two.
+Take the weights in any abelian group. By the structure theorem for
+finitely generated abelian groups, reduce to a finite group by reducing
+the free coordinates modulo a sufficiently large number to preserve
+the finite set of sums. Let G be its dual, m=|G|, χ_i the character
+on G given by weight i. Write η_i(x)=|χ_i(x)−1| and h=−ln ρ.
+
+1. Choose p on G proportional to exp(−∑η_i(x)²/4), set b_i=E_p η_i²
+   and H=ln m−H(p). The mean of the exponential under uniform
+   measure dominates the collision probability of the sum by
+   orthogonality and |(1+χ_i)/2|²=1−η_i²/4. Thus H+∑ b_i/4≤2h.
+   Here all b_i>0 after discarding zero weights.
+
+2. A nonnegative distortion d(x−y) is covered at price R if there
+   is a finite probability q on labels a and costs f(a,x) with
+   d(x−y)≤f(a,x)+f(a,y) and E_p[−ln E_q exp(−f(a,x))]≤R.
+   Sum distortions by taking independent label laws. Averaging over
+   x,y and applying Jensen yields
+       −ln E_uniform exp(−d) ≤ 2(H+R).
+   Indeed for each a, E_uniform exp(−d) ≥ (E_uniform exp(−f(a,·)))².
+
+3. For any positive c_i, orthogonality gives
+       N E_uniform exp(−∑η_i²/c_i) ≤ ∏(1+c_i)
+   for N distinct sums. For one representative A per sum and
+   χ_A=∏_{i∈A}χ_i, expand 1=χ_A∏_{i∈A}(1+(conj χ_i−1)).
+   Sum over A, apply weighted Cauchy with weights ∏_{i∈T} c_i for
+   each term indexed by T⊆A. The first square factor is bounded
+   by exp(∑η_i²/c_i). In the second the mean of
+   |∑_{A⊇T}χ_A|² is the number of such A. Thus it suffices to
+   cover d=∑η_i²/c_i cheaply.
+
+4. Noisy observation with multiplier l and noise law q on G.
+   Let u be the law of lX+Y for independent X~p,Y~q. The labels
+   are five independent copies from u. Index a set I of directions
+   and fix D≥2. The distortion ∑_{i∈I} λ_i 1[η_i(l(x−y))>1/D]
+   is covered at price
+       5(H(u)−H(q)) + 10∑_{i∈I}λ_i (4D² E_q η_i²)^3.
+   For each i charge λ_i if at least three observed residues a_j−lx
+   have η_i>1/(2D). One of x,y must be charged on a bad pair.
+   In the exponential average change measure from u to the law
+   of lx+Y on each of five factors. Jensen gives the entropy
+   difference plus the actual average charges, bounded by Markov
+   and a union over triples.
+
+5. Put D_j=2^(2^j). For b_i≤1/64 assign a scale D=D_j with
+   64 D^−24 ≤ b_i ≤ 64 D^−12. For r=0,...,24 measure D^r x.
+   If all 25 phases of the difference have η≤1/D then η_i(x−y)
+   ≤ D^−24. Indeed for unit z, a=|1−z|≤1/D and a'=|1−z^D|,
+   a' ≥ D a/(1+D a/2) by summing real parts of 1,z,...,z^(D−1).
+   Iterate 1/a' ≤ 1/(D a)+1/2. If any phase vanishes the same
+   conclusion follows by the first inequality.
+
+6. For each fixed r and j modulo 5, process scales upwards.
+   Start the noise law q=p and replace q by u after each scale,
+   with multiplier D^r. Thus entropy prices telescope to ≤5H
+   per sequence. At scale D, E_q η_i² ≤ D² b_i/4 for every i by
+   induction, using the triangle inequality and the next scale
+   D^32. Thus 4D² E_q η_i² ≤ D^4 b_i. With λ_i=4/c_i the 25
+   possible failures cost in total ≤1000 D^12 b_i³/c_i
+   ≤64000 b_i²/c_i. Allow b_i²/c_i for the small residual.
+   If b_i>1/64, even 4/c_i≤16384 b_i²/c_i. With c_i=360 b_i
+   these estimates give ln N ≤ 6000 h.
+
+Implementation and further checking in progress. No claim of
+machine verification yet.
