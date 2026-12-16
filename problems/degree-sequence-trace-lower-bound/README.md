@@ -13,3 +13,9 @@ Argument to test. Two unions of cliques can have equal size and distinct degree 
 ## Prior art
 
 Initial prior-art pass completed and located the external problem. No stronger lower bound found in the initial search.
+
+## Proof design
+
+Lean. Moment matching through degree d implies equality of the mixed binomial weights of every ordered assignment of difference orders of total at most d, without replacement. The proof multiplies by a power sum and subtracts the choices colliding with each existing position.
+
+Argument to test. Interpolate the expectation of any bounded function of the histogram in successive clique-size offsets. Stop at total order d. Forward differences in the size are smoothed by disjoint chunks of the common baseline. Induct on the number of components with a weighted remainder bound, so the baseline need only pay for d differences in any one component.
