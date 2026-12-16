@@ -21,3 +21,43 @@ Use finite-dimensionality for its homogeneous components, with
 lowering by a partial Laplacian. Seek a constraint on the
 potential in this gauge, then exploit the fixed sign of |h|²
 to exclude quadratic growth. Check nongradient drifts carefully.
+
+## Turn 1
+
+**Prior argument checked.** [He, Theorem 1](https://doi.org/10.5281/zenodo.24666523)
+already gives the all-rank weak result. The radial conjugation
+produces a partial Euler action. Appendix B excludes drift
+components of weight ≥2 by order doubling, using zero partial
+momentum or a maximizer on the angular unit cosphere. The final
+annular test uses the quartic observation square. This term does
+not exist for a quadratic multiplier obtained only via brackets.
+
+**New target.** The full Mitter conjecture says *every* multiplication
+operator in E is affine. Levine's conjecture says every element has
+order ≤2. See [Yau et al., Principles of Nonlinear Filtering Theory,
+§6.1, p.171](https://bimsa.net/doc/publication/10236.pdf#page=182).
+[Kang–Dong–Yau §2.2](https://arxiv.org/abs/2612.24645)
+assume both a single second-order direction modulo first-order
+operators and scalar brackets of first-order operators.
+
+**Argument to check.** Prove that for affine observations, Levine's
+order bound by itself implies solvability, hence full Mitter in all
+ranks, quite generally for arbitrary lower order coefficients.
+If x is an affine multiplier in E, then ad_x cubed vanishes under
+the order bound. For Y in E, D=ad_x² Y is a multiplier and commutes
+with [L,x] by applying ad_x³ to [L,Y], since ad_x² L is scalar.
+Thus D is constant along the gradient of x.
+
+Modulo the solvable radical, x is in the image of ad_x² by the
+nondegenerate Killing form and nilpotence. On the other hand every
+multiplier in the radical is affine. Indeed the third directional
+derivatives vanish by triple commutation of ad_L³ with linear
+multipliers. Squaring the gradient norm maps multipliers in each
+solvable ideal to its derived ideal. Descend back using the fact
+that a nonnegative affine function is constant and a quadratic
+with bounded gradient is affine. Now choose an affine x with slope
+orthogonal to the slopes of radical multipliers. If x equals D
+modulo the radical then D is affine of perpendicular slope, forcing
+x constant. This puts all affine multipliers in the radical.
+Since only L and affine multipliers generate, the algebra is
+solvable. No argument yet without the order assumption.
