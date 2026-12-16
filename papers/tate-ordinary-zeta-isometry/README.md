@@ -81,6 +81,32 @@ The canonical lifts already have smooth proper models over the Witt ring; there 
 
 The same proof covers ordinary Picard rank 20 (the two-dimensional positive space embeds in \(U^2\)). It also covers any fixed ordinary rank for which the canonical transcendental rational forms of **all** the given surfaces satisfy the embedding hypothesis of Floccari's Theorem 5.11. In particular this gives a conditional-on-the-locus, but otherwise unconditional, version in Picard rank 16; rank six alone is not an assertion that the embedding exists.
 
+## Equal transcendental rational forms do not restore isometric injectivity
+
+There is also such a pair in ordinary Picard rank 16 for which the rational transcendental quadratic spaces, **with Frobenius forgotten**, are isometric. More strongly, in the construction their characteristic-zero rational transcendental forms are already isometric. Thus comparison of the quadratic space and the Frobenius spectrum separately does not recover the quadratic space *with* Frobenius.
+
+Let \(\theta=2\cos(2\pi/7)\), \(k=\mathbb Q(\theta)\), \(K=k(i)\), and \(f(t)=t^3+t^2-2t-1\). The field \(k\) is cyclic cubic, with generator \(\sigma(\theta)=\theta^2-2\). Put
+\[
+\lambda_0=-1/f'(\theta),\qquad
+\pi=1+2\theta^2,\qquad r=\pi\sigma(\pi),\qquad
+\lambda_1=r\lambda_0.
+\]
+Both coefficients have just one positive real embedding in \(k\), at the middle root of \(f\), since \(r\) is totally positive. Use the same embedding of \(K\) over that real place for the Hodge line of the two rank-one CM structures. Write \(q_j(x,y)=\operatorname{Tr}_{K/\mathbb Q}(\lambda_j x\bar y)\).
+
+The interpolation identity \(\sum_{f(\theta')=0}\theta'^j/f'(\theta')=0,0,1\) for \(j=0,1,2\), followed by the recurrence from \(f\), shows that the matrix of \(\operatorname{Tr}_{k/\mathbb Q}(\lambda_0 xy)\) in the basis \(1,\theta,\theta^2\) is
+\[
+\begin{pmatrix}0&0&-1\\0&-1&1\\-1&1&-3\end{pmatrix}.
+\]
+It is \(U\oplus\langle-1\rangle\) over \(\mathbb Q\): the first basis vector and a modification of the last by the first span a hyperbolic plane, and the middle vector made orthogonal to it still has norm \(-1\). Passing to \(K=k(i)\) gives two copies of twice this form, so \(q_0\cong U^2\oplus\langle-2,-2\rangle\).
+
+Multiplication by \(\pi\) on \(k\) has determinant \(43\) (its columns in that basis are \((1,0,2),(2,5,-2),(-2,-2,7)\) with the last column obtained by reduction modulo \(f\)). The prime \(43\) splits in \(k\): the roots modulo \(43\) are \(8,15,19\), and \(\pi\) vanishes on the first while \(\sigma(\pi)\) vanishes on the second. Thus \(r\) has valuations \((1,1,0)\) at these three places. All three local factors of \(K/k\) over \(43\) are unramified quadratic, since \(43\equiv 3\bmod4\).
+
+At every odd rational prime different from \(43\), \(r\) is a unit and \(K/k\) is split or unramified, so \(r\) is a norm locally. At \(2\), the cubic \(f\) is irreducible modulo \(2\) and there is one place of \(k\) above \(2\). There the norm quotient for \(k_2(i)/k_2\) has order at most two; \(\sigma\) preserves the quotient and acts trivially on it. Hence \(\pi\sigma(\pi)\) is a norm at \(2\) as well. At every infinite place \(r\) is positive. Consequently \(q_0\) and \(q_1\) are locally isometric away from \(43\). At \(43\), the three underlying binary spaces for \(q_0\) are unit multiples of the unramified quadratic norm form \(N=x^2+y^2\); here \(f'\) is a unit at every branch. Every unit scalar is absorbed into this norm form. The first two planes of \(q_1\) are both then isometric to \(43N\), while the corresponding two planes of \(q_0\) are \(N\oplus N\). Both sums are split, since \(-1\) is a norm unit and \(N\oplus(-N)\) is hyperbolic. The third planes agree. This proves local isometry at \(43\) too and hence global rational isometry by Hasse–Minkowski.
+
+The common rational form embeds in both the rational K3 lattice and \(U^3\oplus\langle-2\rangle\) (put a vector of norm \(-2\) in the unused hyperbolic plane). The period, CM descent, and ordinary reduction argument above gives two surfaces of geometric Picard rank 16 with equal zeta functions after some common finite extension, for infinitely many rational primes \(p\ne43\) splitting in \(K\). Indeed the negative and positive valuation places of the normalized Frobenius are again a common conjugate pair, with the other four slopes zero; regular Galois action on the six split places keeps the six eigenvalues distinct at every power. The isometry of the transcendental rational forms specializes to an isometry of their underlying \(\ell\)-adic spaces for every \(\ell\ne p\) with Frobenius forgotten.
+
+Any Frobenius-equivariant similarity at \(43\) would have to act on the transcendental space by multiplication by \(u\in (K\otimes\mathbb Q_{43})^\times\), as the Frobenius multiplier generates \(K\) even after any further power. It would require \(r u\bar u\) to be a scalar in \(\mathbb Q_{43}^\times\). Its valuation parities in the three branches are \((1,1,0)\), unchanged by \(u\bar u\), but a scalar has the same valuation in all three. This excludes similarity at every finite extension. On the other hand, as the two **chosen** characteristic-zero lifts have the same rank-one CM Hodge structure and both forms embed in the Floccari locus, the common spin-torus proof applies directly to them. Specialization supplies the unpolarized algebraic isomorphism, and the Tate conjecture for all mixed powers follows from the ordinary self-power result and normalized descent as above.
+
 ## Scope and verification
 
 The arithmetic matrices, valuations, and embeddings are explicit; the geometric surfaces are obtained by existence theorems, not equations. The argument relies on the period theorem, CM descent and reciprocity, smooth proper base change, and the finite-field Tate theorem for divisors on K3 surfaces. It is a written proof, not machine formalized. The isometric version of the injectivity question is stated in [Auel–Petok, Problem 3.1(1)](https://arxiv.org/abs/2505.18104) concerns isogeny in the sense of isometric étale (and possibly crystalline) realizations, as opposed to an unpolarized correspondence. The weaker existence question is settled affirmatively for all ordinary Picard-18 families with shared stable spectrum, but the corresponding universal statement and the general higher-codimension Tate conjecture are not decided here.
