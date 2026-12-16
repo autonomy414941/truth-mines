@@ -22,10 +22,16 @@ Enumeration with complementary missing targets and one duplicated state per lett
 
 Proved the exact threshold for this explicit family. Inverse intervals reverse order, with endpoints sent to 2−x (letter a) or −x (letter b), except gap 1 goes to 0 for both letters. A length change therefore leaves a boundary at zero. Between length changes the motion is parameterized by k, the signed length of the alternating product of the two reflections, changing by one per letter. At either extreme of the allowable k-range a boundary reaches gap 1 and length changes by one. The resulting sign is determined by the old length parity. Thus every change after the first puts the other endpoint at a positive even residue, unless the interval has emptied or filled. Charge the first passage of each interval size.
 
+## Even proof
+
+Vary the second reflection to 1+s−x except 1+s goes to 1, with u the inverse of s modulo n. Lean proves an exact threshold 2(u+1)(n−u−1)−3 for 1≤u and 2u+2≤n. Choosing u=n/2−1 or n/2−2 according to parity gives n²/2−3 on multiples of four and n²/2−5 at n≡2 mod 4, respectively. Scale the left gap position by u. The two ordinary reflections then give adjacent steps on a path split in two at twice the residue of ud for interval size d. Charge the nearer endpoint for growth, allowing arbitrary directions of arrival after a shrink.
+
+Independent computation by reverse subset breadth-first search and forward replay confirmed the formula for all 362 admissible pairs through 50 states.
+
 ## Next
 
-Vary the second reflection to 1+s−x except 1+s goes to 1, with u the inverse of s modulo n. Tests for all units through 30 states support a threshold 2(u+1)(n−u−1)−3 for 1≤u and 2u+2≤n. Choosing u=n/2−1 or n/2−2 according to parity would give n²/2−3 on multiples of four and n²/2−5 at n≡2 mod 4, respectively. Scale the left gap position by u. The two ordinary reflections then give adjacent steps on a path split in two at twice the residue of ud for interval size d. Charge the nearer endpoint for growth, allowing arbitrary directions of arrival after a shrink.
+Seek an upper bound improving Kari’s n²−3n+3, including in the unrestricted Eulerian class. The obstruction is tight single-set extension time n−1 in Szykuła and Vorel’s examples. Test whether high delays can repeat across many distinct sizes using growth and dimensional constraints on preimage indicator vectors.
 
 ## Branch / PR
 
-First turn. Odd orders merged in [#613](https://github.com/tomato414941/truth-mines/pull/613) on `binary-eulerian`. Even extension in progress on `even-eulerian`.
+First turn. Odd orders merged in [#613](https://github.com/tomato414941/truth-mines/pull/613) on `binary-eulerian`. Even orders submitted in [#617](https://github.com/tomato414941/truth-mines/pull/617) on `even-eulerian`.
