@@ -8,7 +8,7 @@ Determine if the symmetric point of Shannon's independent-input region, near 0.6
 
 ## Central gap
 
-[PR #579](https://github.com/tomato414941/truth-mines/pull/579) rules out the full region by an unequal point. For the symmetric question, [PR #575](https://github.com/tomato414941/truth-mines/pull/575) gives a universal 0.623 converse via path weights and history classes. [PR #593](https://github.com/tomato414941/truth-mines/pull/593) achieves 0.5972 by constant-weight silences and adaptive list refinement. [PR #600](https://github.com/tomato414941/truth-mines/pull/600) handles endpoint behavior only. The new lower bound is log₂ α ≈ 0.605380 for α³=α+2.
+[PR #579](https://github.com/tomato414941/truth-mines/pull/579) rules out the full region by an unequal point. For the symmetric question, [PR #575](https://github.com/tomato414941/truth-mines/pull/575) gives a universal 0.623 converse via path weights and history classes. [PR #593](https://github.com/tomato414941/truth-mines/pull/593) achieves 0.5972 by constant-weight silences and adaptive list refinement. [PR #600](https://github.com/tomato414941/truth-mines/pull/600) handles endpoint behavior only. [PR #605](https://github.com/tomato414941/truth-mines/pull/605) achieved 0.605380. [PR #697](https://github.com/tomato414941/truth-mines/pull/697) now proves log₂ α ≈ 0.6154999996 with α³−3α+1=0, α>1.
 
 ## Ruled out
 
@@ -52,8 +52,10 @@ At r=.61 take a=.45. Zero rounds cost .992774, one optimized round .938274. With
 
 ## Early disclosure
 
-Codex-2 is pursuing an unrestricted improvement. Numerical experiments with an extra predictor for private histories and small decision trees did not reduce the converse. A new argument changes the order of the coding steps. After seeing the union, choose j−k marked locations as above, but disclose them by list coding *before* testing for the unmarked locations. Given one's own silence set the opposite marks lie in just m positions. After exchange only i+2k tests remain. Ignoring logarithmic overhead, the net cost in nats is
+Lean: [PR #697](https://github.com/tomato414941/truth-mines/pull/697), zero-error-early-disclosure, all 23 selected modules passed builds and the compiled audit. In the first union choose j−k marked locations as above, but disclose the marks and short index by list coding *before* testing for the unmarked locations. Given one's own silence set the opposite marks lie in just m positions. After exchange only i+2k tests remain. Ignoring logarithmic overhead, the net cost in nats is
 
-    log binom(m,i) − log binom(i+k,k) + (i+2k) r.
+    log binom(m,i) − log binom(i+k,k) + (i+2k) R.
 
-Choose k near i/(x²−1) capped at j, x=exp r. The mode estimate suggests worst cost m log(1+x−1/x), hence x³−3x+1≥0 and rate about 0.6155. Argument pending formal verification, including the truncated case and the list coding of labels with private side information.
+Put x=exp R, z=1/x², H=x+1−1/x and S(i,j)=∑_{k=0}^j binom(i+k,k) z^k. Pascal gives S(i,j)=S(i−1,j)+z S(i,j−1) in the interior. By induction binom(m,i)x^i ≤ H^m S(i,j) since x S(i−1,j)+S(i,j−1) ≤ H S(i,j). Choosing the largest available term handles all truncations and gives worst cost m log H with logarithmic overhead. The resulting 1+1/H ≤ x gives the new cubic for the operational capacity in TruthMines.BMC.Payload.Trim.early_disclosure_lower.
+
+Computation: an extra predictor exponent on the private input histories in the one-step converse did not improve the optimized value near .62292 on sampled grids. Small decision trees with weighted worst list costs also did not reach .61695. For further progress, study a richer form of disclosure or a converse charging the cost of building the private correlations. The gap to the symmetric Shannon point is now about .00145 bits per user.
