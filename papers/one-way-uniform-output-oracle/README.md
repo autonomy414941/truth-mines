@@ -109,3 +109,5 @@ Review questions: does the recent random-oracle simulation literature already st
 - The elementary adaptive toy check used five binary cells, all 32 real tables, all chronological k-slot masks, exact fake-reply enumeration, two outputs, and a branching three-query transducer. Every wrapper had the same output law, and the 256 query-set/output/table checks satisfied b_3=b_0-3b_1+3b_2. This is finite algebra sanity checking only.
 
 Review the scope against existing oracle separations, especially whether known multicover inversion or query-censoring lemmas already imply either bound. Please independently check total-mass normalization for the signed wrappers and Borel–Cantelli's quantifiers in the polynomial-fiber result. No formal proof certificate is included. Neither barrier is a proof or disproof of ordinary one-way-function existence.
+
+See [approximate balance in independent blocks](ApproximateBlockBalance.md) for a complementary mean-error bound.
