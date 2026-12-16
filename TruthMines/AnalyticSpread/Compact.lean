@@ -16,7 +16,7 @@ namespace TruthMines.AnalyticSpread
 
 variable {W : Type} {G : Finset (W → ℕ)} {P F : Set (W → ℝ)}
 
-private theorem from_generators (hP : Convex ℝ P) (hG : hull G ⊆ P)
+theorem from_generators (hP : Convex ℝ P) (hG : hull G ⊆ P)
     (hF : IsExtreme ℝ P F) (h : F ⊆ hull G) :
     F ⊆ convexHull ℝ ((point '' (G : Set (W → ℕ))) ∩ F) := by
   let S := (point '' (G : Set (W → ℕ))) ∩ F
