@@ -483,6 +483,19 @@ kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_canonical_k4_single.py", "--test-missing"]
 timeout_seconds = 30
 
+[[claims.checks]]
+name = "canonical-hamilton-core-construction"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_canonical_hamilton.py"]
+timeout_seconds = 120
+expect_stdout_contains = ["PASS explicit canonical two-path law for 5912 independent permutations"]
+
+[[claims.checks]]
+name = "reject-canonical-hamilton-bad-parity"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_canonical_hamilton.py", "--test-bad-parity"]
+timeout_seconds = 30
+
 [[claims]]
 id = "eleven-fourteen-edge-complete-regeneration"
 summary = "Regenerate all maximal-support eleven-slot extrema and check exact equality with the verified law fixture."

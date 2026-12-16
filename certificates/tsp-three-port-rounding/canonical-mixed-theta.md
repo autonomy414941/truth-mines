@@ -100,15 +100,12 @@ probability alpha_i/Gamma_i for S. As above the S-count=1 slice
 of the mixing simplex reduces to single properly flagged paths or
 equal mixtures of an all-S path and an all-T path.
 
-In the latter case all fractional or absent arm edges are incident
-with junctions. Collapse each arm's internal unit run to a single
-unit edge if that run exists. Its positivity must be enforced in
-every certified state to allow re-expansion. The shortened arms
-have length two or three; there are 8 length choices and 36 ordered
-omission patterns, giving 282 distinct graph/weight/required-edge
-cases after duplicate elimination. Each has an exact canonical
-law in the data; subdividing each required unit edge preserves
-edge load, parity and connectivity.
+The [Hamilton-core theorem](canonical-mixed-hamilton.md) now gives
+an explicit law for all these pairs without shortening or bounding
+the arms. The independently checked 282 non-direct shortened cases
+are retained as a regression suite; the proof does not depend on
+them. The direct-edge case below does need the non-Hamilton
+deficit analysis.
 
 ## Theta with a direct junction edge
 

@@ -33,27 +33,12 @@ edge directions and original path neighbors are unchanged
 until each such star is removed. Thus the degree-constrained
 core is a convex combination of Hamilton paths.
 
-Colour sampled endpoints S or T as in the theta proof, using
-the given marginal assignment among the total deficit at each
-vertex. The total S-mass-one section reduces to full paths
-with one endpoint of each colour or half-and-half mixtures
-of an all-S path and an all-T path. If the two paths share
-any edge, the union has cactus or theta core. Their canonical laws follow from the cactus/theta result.
-If a unit core edge in an unsubdivided point is required in
-every state, first subdivide it once, use the unit-retaining
-one-arm theorem below, and then suppress the extra vertex.
-The positive multiplicities on its two sides agree by parity
-and the cap of two on individual states. If the two paths are complementary, recolour
-the K4 vertices as two red (S) and two blue (T) endpoints.
-Each edge is half weight. In odd mode use a red-red-blue-blue
-Hamilton path, independently randomizing the order within
-each colour; attach the terminals to its endpoints. In even
-mode use the alternating red-blue cycle and double the two
-terminal edges chosen uniformly within their colour pairs.
-Each same-colour edge has expected load 2/3 and each cross
-edge 1/2. The terminal loads have the required labels in
-each mode and respect the half-edge budgets. The independent
-checker audits this explicit complementary case as well.
+The [Hamilton-core theorem](canonical-mixed-hamilton.md) therefore
+gives a canonical law, retaining every unit edge. Its proof
+does not require a special complementary-pair argument. The
+independent checker also audits the elementary complementary K4
+atom, using a red-red-blue-blue Hamilton path in odd mode and a
+red-blue alternating cycle in even mode.
 
 ## One subdivided arm
 

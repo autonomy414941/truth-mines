@@ -251,6 +251,16 @@ in every certified state. A fully positive counterexample
 shows why the simpler core-Hamilton decomposition does not
 suffice even with one subdivision.
 
+## Canonical Hamilton-core laws and exact core pricing
+
+[The Hamilton-core theorem](canonical-mixed-hamilton.md) gives an
+explicit exact law for every path point whose terminal-deleted core
+is a convex combination of Hamilton paths. The two-path construction
+has no exchange-distance bound and covers every unit edge in every
+state. [Core pricing](canonical-mixed-pricing.md) gives a necessary
+and sufficient cost inequality beyond this class, and shows that
+simple narrow-cut requirements never obstruct its labels.
+
 ## Replay
 
 From the repository root:
