@@ -51,24 +51,29 @@ private theorem product_data (r : Multiset ℂ) (d : ℕ) (hr : r.card = d) :
     ∃ z : Fin d → ℂ,
       (↑((r.map (fun x => Polynomial.X - Polynomial.C x)).prod.reverse) : Series) =
         ∏ i, ray (z i) ∧
-      (r.map (fun x => max 1 ‖x‖)).prod = ∏ i, max 1 ‖z i‖ := by
+      (r.map (fun x => max 1 ‖x‖)).prod = (∏ i, max 1 ‖z i‖) ∧
+      univ.val.map z = r := by
   induction r using Multiset.induction_on generalizing d with
   | empty =>
     simp at hr
     subst d
     have hone : (1 : Polynomial ℂ).reverse = 1 := by
       simpa using Polynomial.reverse_C (1 : ℂ)
-    exact ⟨fun _ => 0, by simp [hone], by simp⟩
+    exact ⟨fun _ => 0, by simp [hone], by simp, by simp⟩
   | @cons a r ih =>
     rw [Multiset.card_cons] at hr
     subst d
-    obtain ⟨z, h, h'⟩ := ih _ rfl
-    refine ⟨Fin.cons a z, ?_, ?_⟩
+    obtain ⟨z, h, h', hz⟩ := ih _ rfl
+    refine ⟨Fin.cons a z, ?_, ?_, ?_⟩
     · rw [Multiset.map_cons, Multiset.prod_cons, Polynomial.reverse_mul_of_domain,
         Polynomial.coe_mul, linear_reverse, h, Fin.prod_univ_succ]
       simp
     · rw [Multiset.map_cons, Multiset.prod_cons, h', Fin.prod_univ_succ]
       simp
+    · rw [Fin.univ_succ]
+      change (a ::ₘ ((univ.val.map (Fin.succ : Fin _ → Fin _)).map (Fin.cons a z))) = _
+      rw [Multiset.map_map]
+      simpa [Function.comp_def] using congrArg (fun s => a ::ₘ s) hz
 
 theorem euler_prod {ι : Type*} (s : Finset ι) (f m : ι → Series)
     (h : ∀ i ∈ s, f i * m i = -euler (f i)) :
@@ -90,20 +95,17 @@ structure RootData (d : ℕ) (T : ℝ) (p : Polynomial ℤ) where
   budget : ∏ i, max 1 ‖z i‖ ≤ T
   trace_eq : reciprocal p * powers z = -euler (reciprocal p)
 
-theorem root_data {d : ℕ} {T : ℝ} {p : Polynomial ℤ} (hd : 0 < d)
+theorem root_data_with_roots {d : ℕ} {T : ℝ} {p : Polynomial ℤ} (hn : p ≠ 0)
     (hp : p.natDegree = d) (hT : (overC p).mahlerMeasure ≤ T) :
-    Nonempty (RootData d T p) := by
-  have hl : p.leadingCoeff ≠ 0 := Polynomial.leadingCoeff_ne_zero.mpr (by
-    rintro rfl
-    simp at hp
-    omega)
+    ∃ P : RootData d T p, univ.val.map P.z = (overC p).roots := by
+  have hl : p.leadingCoeff ≠ 0 := Polynomial.leadingCoeff_ne_zero.mpr hn
   have hc : 1 ≤ ‖(overC p).leadingCoeff‖ := by
     rw [overC_lead, Complex.norm_intCast]
     exact_mod_cast Int.one_le_abs hl
   have hs := IsAlgClosed.splits (overC p)
-  obtain ⟨z, hpoly, hprod⟩ := product_data (overC p).roots d
+  obtain ⟨z, hpoly, hprod, hz⟩ := product_data (overC p).roots d
     (hs.natDegree_eq_card_roots.symm.trans ((overC_degree p).trans hp))
-  refine ⟨⟨z, hp, hl, ?_, ?_, ?_⟩⟩
+  refine ⟨⟨z, hp, hl, ?_, ?_, ?_⟩, hz⟩
   · rw [← overC_lead]
     exact (Polynomial.leadingCoeff_le_mahlerMeasure _).trans hT
   · rw [← hprod]
@@ -115,5 +117,15 @@ theorem root_data {d : ℕ} {T : ℝ} {p : Polynomial ℤ} (hd : 0 < d)
         Polynomial.coe_C, hpoly]
     rw [hform, mul_assoc, powers, euler_prod _ _ _ (fun i _ => ray_log (z i)), euler_mul]
     simp [euler]
+
+theorem root_data {d : ℕ} {T : ℝ} {p : Polynomial ℤ} (hd : 0 < d)
+    (hp : p.natDegree = d) (hT : (overC p).mahlerMeasure ≤ T) :
+    Nonempty (RootData d T p) := by
+  have hn : p ≠ 0 := by
+    rintro rfl
+    simp at hp
+    omega
+  obtain ⟨P,_⟩ := root_data_with_roots hn hp hT
+  exact ⟨P⟩
 
 end TruthMines.MahlerCount
