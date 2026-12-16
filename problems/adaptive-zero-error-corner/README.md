@@ -22,3 +22,9 @@ Look for an amortized quantity accounting for the creation of a missing rectangl
 ## Branch / PR
 
 No submission yet.
+
+## Matching strategy
+
+Lower candidate. Send one of L columns by marking it with a zero until acknowledged. The reverse sender has an arbitrary T-by-L bit matrix with no column entirely zero, and T ordinary r-bit tags excluding one reserved word. In each round it sends a row, compares with output and replaces exactly the first successful tag by the reserved word. The first sender then stops marking. Resend the displaced tag at the end. At the single successful round the marked bit was a one. Before that it was zero. This permits perfect decoding, in T(L+r)+r uses. Choose T about log₂ L and r about log₂ T. The loss is only r+O(1) bits. Time sharing with one-way communication handles intermediate deficits.
+
+Converse candidate. Combine the two path likelihoods with exponents 1−1/k, 1/k and a right history size raised to 1+1/k. The left prediction is fair when active. At right active fraction y use output-zero amplitude u chosen as 16/k if |y−1/2|≤1/k and 3/4 otherwise. Output-one amplitude 1−u^k suffices. For a silent left bit, (1−y)^(1+1/k)+u y^(1+1/k) ≥ 1/2. For an active bit the slack in (1−y)^(1+1/k)+y^(1+1/k) ≥ 2^(−1/k)(1+(y−1/2)^2/k) pays for (3/4)^k off center. The loss at the center is at most (16/k)^k. Hölder should give log |A| ≤ k(n ln 2−log |B|) + O(nk(16/k)^k), enough with k ~ ln(1/d)/ln ln(1/d) to match the lower bound. Aim at the exact limit in Lean.
