@@ -124,3 +124,6 @@ Indeed, for distinct labels \(i,j\), first replace \(D_i^2D_j^2\) by \(d^2D_iD_j
 
 
 [Mixed cluster tests](cluster-moment-tests.md) keep one pair or triple fixed. They rule out any common rescaling of the three split capacities and give a split-dependent rule that passes the one-cluster limits but fails with two short, widely separated pairs.
+
+
+[The six-point betweenness test](six-point-betweenness.md) rules out any genuine probability extension of the same triple data on an explicit six-point set, without imposing PSD. In fact two agreeing five-point laws already fail; the four-point result is sharp for this restriction-consistency hierarchy. Feasibility on each five-point set separately, without overlap consistency, is not determined.
