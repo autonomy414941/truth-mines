@@ -14,6 +14,8 @@ For XOR functions, [Zhang §4](https://arxiv.org/pdf/2611.03452#page=24) asks wh
 
 A second rank test works at fully generic independent anchors. Filtering the algebra of functions of the binary entries gives the commutative square-zero algebra. A generic basis change and a second filtration reduce the comparison to the normalized rank ρ_k of multiplying by a k by k determinant in that algebra. See the log for proof. Even ρ_2=3/8 and diagonal blocks improve the exponential loss, but the asymptotics are unclear.
 
+Lean now checks the full consequence of the paired comparison. For a Boolean phase of degree at most k+2 with real XOR sign rank r there is a parity decision tree of depth at most 1+2(32/3)^floor(k/2) 4^(k mod 2) ceil(log₂ r). This replaces 4^d by (√(32/3))^d up to absolute constants. The binary mean-rank constant for a pair of alternating slots is optimal by the scalar two-by-two determinant. A one-parameter rank argument gives the radical property, and reduction of binary power series descends the subspace.
+
 ## Ruled out
 
 * Argument. The binary rank bound alone cannot imply the conjecture. Binary inner product on m bits has binary rank m and needs order m deterministic bits by the real rank of its sign matrix. It is essential to exploit the bounded integral lift.
@@ -25,8 +27,8 @@ A second rank test works at fully generic independent anchors. Filtering the alg
 
 ## Next
 
-Check the alternating tensor rank comparison in Lean via square-zero substitutions, then seek sharper dimension-free bounds. Study the radical of the Moore contraction. Its first derivative frees one anchor. Higher Hasse derivatives introduce carry terms in the Schur complement. Test algebraic cancellation or a mixed orbit and free-anchor construction. Explore the determinant multiplication rank or an amplification of the filtration argument.
+Seek a dimension-free comparison or a route to polylogarithmic cost beyond binary degree O(log log r). Study the radical of the Moore contraction. Its first derivative frees one anchor. Higher Hasse derivatives introduce carry terms in the Schur complement. Test algebraic cancellation or a mixed orbit and free-anchor construction. Explore the determinant multiplication rank or an amplification of the filtration argument.
 
 ## Branch / PR
 
-No submission yet.
+The paired comparison and parity tree proof are on alternating-tensor-ranks. Verification for submission is in progress.
