@@ -30,8 +30,8 @@ private lemma first_energy {f : O → ℂ} (h : ∀ x ∈ s, ‖f x‖ < 1) :
   simpa only [Complex.mul_conj,Complex.ofReal_re,Complex.normSq_eq_norm_sq,
     moment,pow_one,Nat.cast_one,div_one] using le_hasSum hn 1 h0
 
-lemma kernel_self {D : ℝ} (hd : 0 < D) (x : ℂ) :
-    kernel (point (1/D) x) (point (1/D) x) ≤ log (D+1) := by
+lemma kernel_bound {D : ℝ} (hd : 0 < D) (x y : ℂ) :
+    kernel (point (1/D) x) (point (1/D) y) ≤ log (D+1) := by
   let z := point (1/D) x
   have ht : 0 < 1/D := by positivity
   have hu : ‖z‖ ≤ 1 / (1 + 1/D) := by
@@ -41,15 +41,19 @@ lemma kernel_self {D : ℝ} (hd : 0 < D) (x : ℂ) :
       ((norm_le_size x).trans (le_self_pow₀ (size_one x) (by decide)))
       (norm_nonneg _) (exp_pos _).le
   have he : 1 / (D+1) = 1 - 1 / (1 + 1/D) := by field_simp; ring
-  have hdist : 1 / (D+1) ≤ ‖1 - z * conj z‖ := by
-    have h := norm_sub_norm_le (1 : ℂ) (z * conj z)
+  have hdist : 1 / (D+1) ≤ ‖1 - z * conj (point (1/D) y)‖ := by
+    have h := norm_sub_norm_le (1 : ℂ) (z * conj (point (1/D) y))
     rw [norm_one, norm_mul, Complex.norm_conj] at h
     rw [he]
     exact le_trans (sub_le_sub_left ((mul_le_of_le_one_right (norm_nonneg z)
-      (point_inside ht x).le).trans hu) _) h
+      (point_inside ht y).le).trans hu) _) h
   have hh := log_le_log (by positivity) hdist
   rw [one_div, log_inv] at hh
   exact neg_le.mp hh
+
+lemma kernel_self {D : ℝ} (hd : 0 < D) (x : ℂ) :
+    kernel (point (1/D) x) (point (1/D) x) ≤ log (D+1) :=
+  kernel_bound hd x x
 
 /-- The discriminant controls the full logarithmic energy at any
 smoothing radius. The first moment estimate takes D equal to the degree. -/

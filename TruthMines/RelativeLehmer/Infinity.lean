@@ -20,7 +20,7 @@ open scoped Classical
 
 variable {ι : Type*}
 
-private lemma arch_pair (σ : A →+* ℂ) {D : ℝ} (hd : 0 < D)
+lemma arch_pair (σ : A →+* ℂ) {D : ℝ} (hd : 0 < D)
     {s : Finset ι} {f : ι → A} (hf : Set.InjOn f s)
     {i j : ι} (hi : i ∈ s) (hj : j ∈ s) :
     kernel (point (1/D) (σ (f i))) (point (1/D) (σ (f j))) ≤
