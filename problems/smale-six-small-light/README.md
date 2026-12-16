@@ -1,5 +1,3 @@
-Status: open
-
 # Small-light planar six-body finiteness
 
 Scope: physical fibres at fixed primaries, with three sufficiently small positive additional masses. Full Smale 6 remains open.
@@ -41,3 +39,8 @@ Draft PR 526 proves that a scalar restricted equilibrium of positive equilateral
 ## Actual nonsymmetric fold arc
 
 Draft PR 526 extends the certified symmetric primary fold along a real-analytic arc of distinct positive masses. A curved stiff critical graph is allowed: a mass-weighted quadratic estimate absorbs the relative stiff displacement even at vanishing pair fractions, and monomial stiff test scales keep the far soft-pair equations analytic. The soft outer triple argument uses weighted pair means and the positive coalesced response. Both exact algebraic replays and the static gate passed; the full analytic draft still needs review. The result is pointwise on an arc germ, not the full determinant-zero locus or the all-positive-mass six-body problem. A next route is to replace the soft-pair response sign conditions by strict log-gap convexity after solving the force difference for the unweighted midpoint; this route is not yet proved.
+
+
+## Ordinary folds without response conditions
+
+Draft PR 526 now removes both first-order mass-response hypotheses at a unique ordinary restricted fold whose other sites are regular simple. The soft pair with a separated singleton is isolated by strict convexity in log gap after subtracting its two force equations. When all lights approach the fold, a short outlying pair is allowed and resolved in two scales instead of excluded by positivity. The inner dominant-pair case also needs no sign. Exact algebra and scale replays and static gate passed, but the analytic preprint remains Draft. This is a criterion for each fixed qualifying primary triple, not a new restricted cusp classification or an all-positive-six-mass result. The next step is to match all remaining cubic restricted cases to the certified symmetric pitchfork or construct a sign-independent cubic chart.
