@@ -93,8 +93,9 @@ Author audit of the late moving-cusp charts checked the normalized projection de
 
 
 
+
 ## Separate 4+2 chamber
 
-Draft 526 gives the exact four-equal-primary count 4968 and sharp uniform upper bound 4968 in its moving-primary neighbourhood. The general lower estimate is 4932, not claimed sharp. The two-pair slice has an analytic threshold separating 4968 and 4960 with 4960 on the boundary. Interval and algebra replays passed for inputs; angular multiplicity bound uses analytic convergence and Rolle, not Lean or independent review. Next: independently audit the chamber and improve the lower bound or classify asymmetric count transitions.
+Draft 526: moving near equal primary masses has candidate uniform bounds 4936–4968, upper sharp. The three independent opposite-pair contrasts determine count layers away from their thresholds when primary deviation is smaller than the cube-root light scale. Explicit paths realize 4944, 4952, 4960 and 4968. Two-pair transition boundary itself counted. Exact arithmetic passed; independent analytic review remains. Next: asymmetric threshold and sharp lower count.
 
 Status: open
