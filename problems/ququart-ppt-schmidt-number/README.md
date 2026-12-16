@@ -1,3 +1,5 @@
+Status: open
+
 # Qutrit-Ququart PPT Schmidt Number (Yang-Leung-Tang Question 3.9)
 
 ## External Problem
