@@ -70,6 +70,6 @@ Author audit of the late moving-cusp charts checked the normalized projection de
 
 ## Boundary regimes for the six-body problem
 
-Draft 526 treats any fixed positive two-primary limit with one dominant light t and terminal total mass/t uniformly small, including binary stiffness ratio 4 through a scalar monopole transfer. Terminal weight ratios are arbitrary. Author proof and static gate only; the transferred scalar charts and scaled exterior elimination need independent audit. Earlier 3+3, 4+2 and 5+1 exclude bad limits with at least three positive coordinates on their candidate inputs. Next attack a comparable four-light cluster at a binary triangular point via anisotropic Gram and inverse-cube spectra. The one-positive boundary and interior remain.
+Draft 526 has a uniform arbitrary-terminal-ratio intermediate wedge near every positive binary. For genuinely comparable lights it now gives 3192 labelled configurations near equal primary and equal normalized light weights, counting all five site allocations using the published Moczurad–Zgliczynski PHU inputs. Arithmetic replay is author-side, and PHU and continuation are not independently reviewed here. Earlier 3+3, 4+2 and 5+1 exclude limits with at least three positive coordinates on their candidate inputs. Next attack anisotropic four-light complex isolation beyond this equal-weight neighbourhood using Gram and inverse-cube Laplacian constraints. One-positive boundary and interior remain.
 
 Status: open
