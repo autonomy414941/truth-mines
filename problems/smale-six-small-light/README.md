@@ -1,5 +1,3 @@
-Status: open
-
 # Small-light planar six-body finiteness
 
 Scope: physical fibres at fixed primaries, with three sufficiently small positive additional masses. Full Smale 6 remains open.
@@ -26,3 +24,8 @@ Draft PR 526 now sharpens the positive-definite anisotropic zero-weight boundary
 ## Exact unequal-weight test thresholds
 
 Draft PR 526 now gives the full physical count for the anisotropic two-positive/one-test boundary, for all positive source weight and stiffness ratios. The three axis inverse-cube sums W_L,W_M,W_R determine the exact count 3+2[eta>W_L]+2[eta<W_M]+2[eta>W_R]. Both exterior sums are strictly between one and four; the middle sum is greater than four and at most eight. Thus stiffness ratio four has nine test positions for every positive binary mass ratio. All off-axis sites have nonsingular Hessian, and the exterior threshold is higher on the lighter-source side. Exact rational replay and static gate passed; prior-art report returned two unrelated numbered-reference matches. No result about the number of full six-body configurations or new overall mass coverage is claimed.
+
+
+## All positive Euler primary triples
+
+Draft PR 526 now proves that every restricted equilibrium of any three positive Euler primaries has a regular Hessian with distinct eigenvalues. Off-axis, the scalar hypothesis fixes the first two inverse-fifth weighted moments; the exact horizontal equation equates two different weighted barycenters. In one range a covariance sign contradicts that equation, and in the other the Euler gap multiplier is strictly too small. Two integer polynomial coefficient replays cover all admissible parameters, including seams. On-axis, the mass-zero gap matrix comparison gives the strict transverse sign. Exact replay and static gate passed; live prior-art hits were unrelated and no priority claim is made. This isolates the Euler heavy limit within the small-light candidate, not the full six-body problem. Equilateral heavy limits remain a separate branch.
