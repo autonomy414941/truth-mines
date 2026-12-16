@@ -121,3 +121,6 @@ For \(n\) sampled locations the average \(\delta\) in the prescribed triple data
  \bigl[k(k-1)(1+d)+kd^2\bigr]\sqrt{(16/L)^2+1/(4n)}+6/n.
 \]
 Indeed, for distinct labels \(i,j\), first replace \(D_i^2D_j^2\) by \(d^2D_iD_j\) with error at most \((1+d)\sqrt{\delta}\); then sum over ordered pairs and use \(\sum_{i\ne j}D_iD_j=1-\sum_iD_i^2\). Replacing the squares there costs at most \(k\sqrt\delta\); the \(6/n\) term accounts for repeated sample indices. For \(n=60{,}000, L=10^9\) and \(k=5,6\), the two error bounds sum to less than \(0.08\), whereas \(d(1-d)^2-d^2(1-d)>0.08\) from \(1/5<d<23/100\). Consequently not all samples of \(60{,}000\) points have the claimed extension.
+
+
+[Mixed cluster tests](cluster-moment-tests.md) keep one pair or triple fixed. They rule out any common rescaling of the three split capacities and give a split-dependent rule that passes the one-cluster limits but fails with two short, widely separated pairs.
