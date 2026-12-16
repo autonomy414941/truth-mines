@@ -10,8 +10,17 @@ A critical pair of operations must fail to give the two callers enough informati
 ## Ruled out
 * **Lean.** By [the simultaneous contention bound](https://github.com/tomato414941/truth-mines/pull/571), globally commuting or overwriting updates alone cannot suffice for arbitrary process counts.
 
+* **Argument.** A one-call direct selector cannot handle four distinct proposals. Make an arc from a to b when b after a selects a. Both directions on any pair would solve two-process consensus. Each a must have at least two out-neighbors, since with two non-neighbors b,c after a, a third proposal forces both b and c to change their solo-after-a replies when preceded by the other. This gives consensus from the state after a as well. Eight arcs cannot fit in six pairs.
+
+## Progress
+A construction using blind pulses. Before the first pulse, record the first two marks (possibly repeated) in order, ignoring further marks. On the first pulse with argument u, seal the object with two choices. F is the first mark, or fixed default if no marks. M is the minimum of the two marks if both present, otherwise u. One pulse exposes no value, two pulses expose F, then each pulse toggles between F and M. Reads are passive. Marks and pulses always have a constant reply.
+
+Each caller marks its input, pulses twice with its input, and reads once. At the seal at least one mark is present and both answers are valid. Every reader sees one of those two answers.
+
+For consensus number one, start from a critical pair with opposite first-step valencies and no count yet. With two marks, run both in opposite orders and keep M visible if starting empty, F otherwise. With a mark and pulse, keep M visible when empty (the same u is used) and F otherwise. With two pulses F is identical, and is the current view after both orders. Any pure read or no-op is dealt with by deleting its step, any other pair on a sealed state commutes. To keep the chosen projection visible, when necessary first perform a single pulse before any answer is visible. Thereafter run both processes up to their next pulse in tandem between the two runs, executing those pulses back to back with no intervening observation. A process deciding before reaching the next pulse would decide identically in opposite worlds. While still unsealed, further marks cannot change the matching projection for the initial two-mark pair. Arbitrary unrelated intervening steps are permitted. This works from every initial state.
+
 ## Next
-Investigate whether ambiguous pairs allow higher-dimensional fillings, and try to construct a type whose ambiguities cannot be made coherent on triples.
+Formalize the construction and lower bound in Lean, with arbitrary type instances, repeated unrestricted operations, and a single fixed type answering all process counts.
 
 ## Branch / PR
 None.
