@@ -204,4 +204,4 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Draft #717 (41557876): fair complement-odd interval. New paper result h=4 alpha=3/2: all fair densities odd under ANY nonempty coordinate-flip mask, including mixed global parity and degree two. Fourth latent bound plus weighted projected quartic and Fenchel; rational margins positive. Independent review pending; general laws open.
+Draft #717 (41557876): fair complement-odd interval. New h4 alpha=3/2 paper result: bounded fair homogeneous Walsh perturbations of any degree >=2, unrestricted triangles and signs. Also even homogeneous plus odd mixture if no mixed XOR triangles. General cross-degree triangles and independent review remain.
