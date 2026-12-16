@@ -22,11 +22,20 @@ A much faster way of making all the coordinates long is needed.
   each coordinate has at most 2^r words, by recording position parities.
   Some coordinate of a larger code must use the full alphabet.
 
+- **Computation.** A Boolean satisfiability encoding found no
+  one-input three-output expansion of a into three sides a+3 for
+  a=3,5,7,10 with four words per fiber. Each consecutive pair of
+  fibers uses all eight parity vectors exactly once. Up to output
+  reflections and permutations and reversal of the input, the first
+  fiber has six possible parity sets, all tested. Also negative for
+  unequal alternating fiber sizes at a=3,6,9. This only tests those
+  finite parameters.
+
 ## Next
-Study higher dimensional expansions of the boundary codes in Zhu,
-and constructions coupling several input coordinates. Test whether a
-fixed number of new coordinates can lengthen every output by a factor
-bounded away from one.
+Move beyond small fixed-size expansions. Explore coupling several
+input coordinates and codes that reuse auxiliary coordinates across
+stages. Compare with the Erdős 609 bounds and distinguish the
+arbitrary-colouring problem from cyclic word codes.
 
 ## Branch / PR
 No submission yet.
