@@ -204,4 +204,4 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Draft #717 (41557876): complement-odd interval. New paper result: f(x,z)=1+a(z)g(x), g balanced complement-even, a nonnegative; same interval holds if amplitudes are positive with ratio <=6, or if 0<=f<=2. Common conditional linear lower bound survives mixtures. Rank >1 open; independent review pending.
+Draft #717 (41557876): fair odd interval. Conditional even phase cone: arbitrary rank f=1+g_z(x), common signed Walsh coefficients (-1)^(|S|/2) ghat_z(S)>=0. All h near order 2, uniformly in dimension, from alternating tilted slice moments; h=4 on [1.15,2]. Rank-one branch permits broader phases. General inputs open; review pending.
