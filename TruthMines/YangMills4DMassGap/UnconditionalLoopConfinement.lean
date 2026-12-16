@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Topology.Sequences
 public import TruthMines.YangMills4DMassGap.PlaquetteThermodynamics
 public import TruthMines.YangMills4DMassGap.StaticPotentialConfinement
 
@@ -31,8 +32,8 @@ set_option autoImplicit false
 
 namespace TruthMines.YangMills4DMassGap
 
-open MeasureTheory Set Finset Matrix
-open scoped BigOperators Matrix
+open MeasureTheory Set Finset Matrix Filter
+open scoped BigOperators Matrix Topology
 
 /-! ## Section 1: Two-Axis OS Log-Convexity Induction and Plaquette-to-Loop Domination -/
 
@@ -761,5 +762,108 @@ theorem exists_beta_logPerArea_le {N : ℕ} (hN : 2 ≤ N) {ε : ℝ} (hε : 0 <
   rw [Real.log_exp] at hlog_up
   rw [div_le_iff₀ harea_pos]
   nlinarith
+
+/-- **Genuine 4D `SU(N)` Wilson-Measure Thermodynamic/Large-`T` Satisfiability Witness for
+`IsStaticPotentialProfile`**:
+For every `N ≥ 2`, there exists `β₀ > 0` such that at every coupling `β ≥ β₀`, the 4D `SU(N)`
+Wilson `finiteStaticPotential` sequence on `isoTorus (2 * (k + 2))` at temporal height
+`2 * (k + 1)` admits a strictly increasing subsequence `φ : ℕ → ℕ` converging pointwise for all
+even spatial separations `2 * r` (`r : ℕ`) to a genuine Wilson-measure static potential profile
+`V : ℕ → ℝ` satisfying `IsStaticPotentialProfile V` and
+`0 < -log(1 - e^{-12β}) ≤ V r` for all `r ≥ 1`. -/
+theorem exists_subseq_wilson_staticPotentialProfile {N : ℕ} (hN : 2 ≤ N) :
+    ∃ β₀ : ℝ, 0 < β₀ ∧ ∀ {β : ℝ}, β₀ ≤ β →
+      ∃ (φ : ℕ → ℕ) (V : ℕ → ℝ),
+        StrictMono φ ∧
+        IsStaticPotentialProfile V ∧
+        (∀ r : ℕ,
+          Tendsto
+            (fun j : ℕ =>
+              have : NeZero (2 * (φ j + 2)) := ⟨by omega⟩
+              finiteStaticPotential N (isoTorus (2 * (φ j + 2))) β 0 (2 * r) (2 * (φ j + 1)))
+            atTop (nhds (V r))) ∧
+        (∀ r : ℕ, 1 ≤ r → -Real.log (1 - Real.exp (-12 * β)) ≤ V r) := by
+  obtain ⟨β₀, hβ₀_pos, hβ₀⟩ := exists_beta_logPerArea_le hN zero_lt_one
+  refine ⟨β₀, hβ₀_pos, fun {β} hβ => ?_⟩
+  have hβ_pos : 0 < β := lt_of_lt_of_le hβ₀_pos hβ
+  let Mseq : ℕ → ℕ := fun k => k + 2
+  let Lseq : ℕ → Fin 4 → ℕ := fun k => isoTorus (2 * Mseq k)
+  have hNeZero : ∀ k μ, NeZero (Lseq k μ) := fun k _ => ⟨by dsimp [Lseq, isoTorus, Mseq]; omega⟩
+  let Tseq : ℕ → ℕ := fun k => 2 * (k + 1)
+  let raw : ℕ → ℕ → ℝ := fun k r =>
+    finiteStaticPotential N (Lseq k) β 0 (2 * r) (Tseq k)
+  let clampSeq : ℕ → (ℕ → ℝ) := fun k r => max 0 (min (2 * (r : ℝ)) (raw k r))
+  let Kset : Set (ℕ → ℝ) := Set.univ.pi fun r : ℕ => Set.Icc (0 : ℝ) (2 * (r : ℝ))
+  have hK_compact : IsCompact Kset := isCompact_univ_pi fun _ => isCompact_Icc
+  have hclamp_mem : ∀ k : ℕ, clampSeq k ∈ Kset := by
+    intro k r _
+    dsimp only [clampSeq]
+    exact ⟨le_max_left 0 _, max_le (by positivity) (min_le_left _ _)⟩
+  obtain ⟨V, _, φ, hφ_mono, hφ_lim⟩ := hK_compact.tendsto_subseq hclamp_mem
+  have hclamp_pt : ∀ r : ℕ, Tendsto (fun j => clampSeq (φ j) r) atTop (nhds (V r)) :=
+    tendsto_pi_nhds.mp hφ_lim
+  have hraw_bds : ∀ r : ℕ, ∀ᶠ k in atTop, 0 ≤ raw k r ∧ raw k r ≤ 2 * (r : ℝ) := by
+    intro r
+    by_cases hr0 : r = 0
+    · subst hr0
+      refine Filter.Eventually.of_forall fun k => ?_
+      have h0 : raw k 0 = 0 := by
+        simpa [raw] using finiteStaticPotential_zero_width (by omega : 1 ≤ N) β (0 : Site4D (Lseq k)) (Tseq k)
+      simp [h0]
+    · have hr1 : 1 ≤ r := by omega
+      filter_upwards [eventually_ge_atTop r] with k hkr
+      have hrM : r ≤ Mseq k := by dsimp [Mseq]; omega
+      have ht1 : 1 ≤ k + 1 := by omega
+      have htM : k + 1 ≤ Mseq k := by dsimp [Mseq]; omega
+      have hb := hβ₀ (M := Mseq k) (by dsimp [Mseq]; omega) hr1 hrM ht1 htM (0 : Site4D (Lseq k)) hβ
+      have hT_pos : (0 : ℝ) < (Tseq k : ℝ) := by dsimp [Tseq]; positivity
+      have h2r_pos : (0 : ℝ) < (2 * r : ℝ) := by positivity
+      have hrew :
+          (-Real.log ((wilsonExpectationC N (Lseq k) β
+              (rectWilsonLoop (0 : Site4D (Lseq k)) (2 * r) (Tseq k))).re)) /
+            ((2 * r : ℝ) * (2 * (k + 1 : ℕ) : ℝ)) =
+          raw k r / (2 * (r : ℝ)) := by
+        dsimp only [raw, finiteStaticPotential, Tseq]
+        rw [mul_comm (2 * (r : ℝ)), ← div_div]
+        congr 2
+        push_cast
+        ring
+      rw [hrew] at hb
+      refine ⟨?_, ?_⟩
+      · have := mul_nonneg hb.1 (le_of_lt h2r_pos)
+        rwa [div_mul_cancel₀ _ (ne_of_gt h2r_pos)] at this
+      · exact (div_le_one h2r_pos).mp hb.2 |> fun h => by linarith
+  have hlim_φ : ∀ r : ℕ, Tendsto (fun j => raw (φ j) r) atTop (nhds (V r)) := by
+    intro r
+    refine (hclamp_pt r).congr' ?_
+    filter_upwards [hφ_mono.tendsto_atTop.eventually (hraw_bds r)] with j ⟨h0, h2r⟩
+    dsimp only [clampSeq]
+    rw [min_eq_right h2r, max_eq_right h0]
+  have hMφ_top : Tendsto (fun j => Mseq (φ j)) atTop atTop :=
+    (tendsto_add_atTop_nat 2).comp hφ_mono.tendsto_atTop
+  have hpos_φ : ∀ r : ℕ, 1 ≤ r → ∀ᶠ j in atTop,
+      0 < (wilsonExpectationC N (Lseq (φ j)) β
+        (rectWilsonLoop (0 : Site4D (Lseq (φ j))) (2 * r) (Tseq (φ j)))).re := by
+    intro r _
+    filter_upwards [hMφ_top.eventually_ge_atTop r] with j hjr
+    have hM1 : 1 ≤ Mseq (φ j) := by dsimp [Mseq]; omega
+    have htM : φ j + 1 ≤ Mseq (φ j) := by dsimp [Mseq]; omega
+    have hp := rectWilsonLoop_even_pos_all_couplings hN hM1 hβ_pos
+      (0 : Site4D (Lseq (φ j))) hjr htM
+    exact lt_of_lt_of_le hp.1 hp.2
+  have hprof : IsStaticPotentialProfile V :=
+    isStaticPotentialProfile_of_tendsto_wilson hN
+      (fun j => Lseq (φ j)) (fun j => Mseq (φ j)) (fun _ => rfl) hMφ_top β hβ_pos
+      (fun j => (0 : Site4D (Lseq (φ j)))) (fun j => Tseq (φ j))
+      (fun j => by dsimp [Tseq]; omega)
+      (fun j => by dsimp [Tseq, Lseq, isoTorus, Mseq]; omega)
+      hpos_φ hlim_φ
+  refine ⟨φ, V, hφ_mono, hprof, hlim_φ, fun r hr1 => ?_⟩
+  refine ge_of_tendsto (hlim_φ r) ?_
+  filter_upwards [hMφ_top.eventually_ge_atTop (r + 1), hpos_φ r hr1] with j hjM hjpos
+  have hRL : 2 * r < Lseq (φ j) 0 := by dsimp [Lseq, isoTorus]; omega
+  exact (finiteStaticPotential_ge_centerRate hN (0 : Site4D (Lseq (φ j)))
+    (by omega : 1 ≤ 2 * r) hRL (by dsimp [Tseq]; omega)
+    (by dsimp [Tseq, Lseq, isoTorus, Mseq]; omega) hβ_pos hjpos).2
 
 end TruthMines.YangMills4DMassGap

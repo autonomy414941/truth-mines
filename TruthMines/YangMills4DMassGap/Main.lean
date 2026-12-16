@@ -52,10 +52,9 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
      unconditional 4D `SU(N)` Bachas spatial concavity `finiteStaticPotential_concave_unconditional`,
      unconditional two-axis Simon–Yaffe static-potential floor
      `finiteStaticPotential_ge_max_centerRate_unconditional`, two-sided log-per-area bounds
-     `rectWilsonLoop_logPerArea_twoSided_bounds`, and asymptotic string-tension recovery
-     `asymptoticStringTension_linearPlusPerimeter_eq` (on abstract `IsStaticPotentialProfile V`,
-     permitting both confining `σ > 0` and screened `σ = 0` profiles; conditional on pointwise
-     `finiteStaticPotential` convergence in `isStaticPotentialProfile_of_tendsto_wilson`).
+     `rectWilsonLoop_logPerArea_twoSided_bounds`, and thermodynamic/large-`T` Wilson-measure
+     subsequential static-potential limit `exists_subseq_wilson_staticPotentialProfile`
+     (witnessing `IsStaticPotentialProfile V` directly from 4D `SU(N)` Wilson-loop expectations).
 
 4. **Center-Neutral Block-Transfer Contraction, All-Order OS Hankel Positivity, and Non-Collapsing Continuum Bridge**
    (`TimeShiftAndZeroSlice`, `SliceCorrelatorHankel`, `LinkReflectionPositivity`,
@@ -258,6 +257,14 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
      for every `Δt > 0`) in
      `exists_subseq_continuousTime_positiveTimeOrigin_compactness_of_halfIntervalRatio`,
      `exists_subseq_continuousTime_positiveTimeOrigin_massGap_of_seqSlab_and_uvHorizon`,
-     `exists_subseq_continuousTime_cubicPlaquette_massGap_of_seqSlab_and_halfIntervalRatio`, and
-     `exists_subseq_continuousTime_octahedralPlaquette_massGap_of_seqSlab_and_halfIntervalRatio`.
+     `exists_subseq_continuousTime_cubicPlaquette_massGap_of_seqSlab_and_halfIntervalRatio`,
+     `exists_subseq_continuousTime_octahedralPlaquette_massGap_of_seqSlab_and_halfIntervalRatio`,
+     `exists_subseq_unified_octahedral_osQuotient_and_continuousTime_massGap`,
+     finite-torus and continuum `(q₀, d_blk, c_half, δ)` compatibility gates
+     (`halfIntervalRatio_sq_le_of_centeredSlabCovariance`,
+     `octahedralPlaquette_halfIntervalRatio_sq_le_of_centeredSlabCovariance`,
+     `continuum_slab_and_halfInterval_compatibility_of_octahedralPlaquette`), and pure 3D
+     spatial-boundary-slice Markov reduction
+     (`hasCenteredGaugeInvariantSlabCovarianceDecay_of_spatialBoundarySlices`,
+     `exists_subseq_unified_octahedral_osQuotient_and_continuousTime_massGap_of_spatialBoundarySlices`).
 -/

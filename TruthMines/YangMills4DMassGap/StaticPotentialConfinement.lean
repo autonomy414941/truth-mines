@@ -23,14 +23,11 @@ Proves across **all couplings `β > 0`** and all `N ≥ 2` in 4D `SU(N)` Wilson 
 3. **Thermodynamic-Limit Monotonicity, Subadditivity & Asymptotic String Tension**
    (`isStaticPotentialProfile_of_tendsto_wilson`, `staticPotential_monotone`,
    `staticPotential_slope_antitone`, `staticPotential_subadditive`,
-   `staticPotential_tendsto_stringTension_and_lowerBound`,
-   `asymptoticStringTension_linearPlusPerimeter_eq`):
+   `staticPotential_tendsto_stringTension_and_lowerBound`):
    Every thermodynamic/large-`T` limit `V : ℕ → ℝ` of `finiteStaticPotential` inherits `V 0 = 0`,
    `0 ≤ V r`, and concavity, which rigorously forces everywhere-attractive monotonicity
    `V r ≤ V (r + 1)`, subadditivity `V (a + b) ≤ V a + V b`, existence of the asymptotic string
-   tension `σ(V) = ⨅ r ≥ 1, V r / r = lim_{r → ∞} V r / r ≥ 0`, and `V r ≥ σ(V) * r` (covering both
-   strictly confining `σ > 0` and screened perimeter `σ = 0` profiles, witnessed explicitly by
-   `asymptoticStringTension_linearPlusPerimeter_eq`).
+   tension `σ(V) = ⨅ r ≥ 1, V r / r = lim_{r → ∞} V r / r ≥ 0`, and `V r ≥ σ(V) * r`.
 -/
 
 @[expose] public section
@@ -215,26 +212,6 @@ structure IsStaticPotentialProfile (V : ℕ → ℝ) : Prop where
   zero_at_zero : V 0 = 0
   nonneg : ∀ r : ℕ, 0 ≤ V r
   concave : ∀ r : ℕ, 1 ≤ r → V (r - 1) + V (r + 1) ≤ 2 * V r
-
-/-- Concrete linear-plus-perimeter potential profile (`V(0) = 0`, `V(r) = σ r + c` for `r ≥ 1`
-with `σ, c ≥ 0`), encompassing both strictly confining (`σ > 0`) and screened perimeter (`σ = 0`)
-concave regimes. -/
-theorem isStaticPotentialProfile_linearPlusPerimeter {σ c : ℝ} (hσ : 0 ≤ σ) (hc : 0 ≤ c) :
-    IsStaticPotentialProfile (fun r : ℕ => if r = 0 then 0 else σ * (r : ℝ) + c) where
-  zero_at_zero := by simp
-  nonneg r := by
-    split_ifs with h
-    · exact le_rfl
-    · positivity
-  concave r hr := by
-    by_cases hr1 : r = 1
-    · subst hr1
-      simp
-      linarith
-    · have hr_ne : r ≠ 0 := by omega
-      have hsub_ne : r - 1 ≠ 0 := by omega
-      simp [hr_ne, hsub_ne, Nat.cast_sub hr]
-      linarith
 
 /-- Pointwise thermodynamic / large-`T` limits of 4D `SU(N)` `finiteStaticPotential` profiles
 automatically satisfy `IsStaticPotentialProfile`. -/
@@ -426,35 +403,5 @@ theorem staticPotential_tendsto_stringTension_and_lowerBound
     have hle : asymptoticStringTension V ≤ V r / (r : ℝ) :=
       ciInf_le hbdd ⟨r, hr1⟩
     exact (le_div_iff₀ hr_pos).mp hle
-
-/-- Exact recovery `asymptoticStringTension V = σ` on the linear-plus-perimeter family
-`V(0) = 0`, `V(r) = σ r + c` (`σ, c ≥ 0`), witnessing both strictly confining (`σ > 0`) and
-screened (`σ = 0`) concave static-potential profiles. -/
-theorem asymptoticStringTension_linearPlusPerimeter_eq {σ c : ℝ} (hσ : 0 ≤ σ) (hc : 0 ≤ c) :
-    asymptoticStringTension (fun r : ℕ => if r = 0 then 0 else σ * (r : ℝ) + c) = σ := by
-  let V : ℕ → ℝ := fun r => if r = 0 then 0 else σ * (r : ℝ) + c
-  have hlim1 := (staticPotential_tendsto_stringTension_and_lowerBound
-    (isStaticPotentialProfile_linearPlusPerimeter hσ hc)).2.1
-  have hfn : (fun n : ℕ => V (n + 1) / ((n + 1 : ℕ) : ℝ)) =
-      fun n : ℕ => σ + c / ((n + 1 : ℕ) : ℝ) := by
-    funext n
-    have hne : n + 1 ≠ 0 := Nat.succ_ne_zero n
-    have hpos : ((n + 1 : ℕ) : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hne
-    dsimp only [V]
-    simp only [hne, ↓reduceIte]
-    field_simp [hpos]
-  have hdiv0 : Tendsto (fun n : ℕ => c / ((n + 1 : ℕ) : ℝ)) atTop (nhds 0) :=
-    tendsto_const_nhds.div_atTop
-      (tendsto_natCast_atTop_atTop.comp (tendsto_add_atTop_nat 1))
-  have hlim2 : Tendsto (fun n : ℕ => V (n + 1) / ((n + 1 : ℕ) : ℝ)) atTop (nhds σ) := by
-    rw [hfn]
-    simpa only [add_zero] using tendsto_const_nhds.add hdiv0
-  exact tendsto_nhds_unique hlim1 hlim2
-
-/-- Explicit strictly confining (`0 < asymptoticStringTension V`) witness for any `σ > 0`, `c ≥ 0`. -/
-theorem asymptoticStringTension_linearPlusPerimeter_pos {σ c : ℝ} (hσ : 0 < σ) (hc : 0 ≤ c) :
-    0 < asymptoticStringTension (fun r : ℕ => if r = 0 then 0 else σ * (r : ℝ) + c) := by
-  rw [asymptoticStringTension_linearPlusPerimeter_eq (le_of_lt hσ) hc]
-  exact hσ
 
 end TruthMines.YangMills4DMassGap

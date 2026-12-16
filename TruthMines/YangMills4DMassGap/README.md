@@ -108,13 +108,12 @@ witnesses for every continuum/thermodynamic interface predicate.
     $2\,V_{N, L, \beta, T}(2r) \ge V_{N, L, \beta, T}(2(r-1)) + V_{N, L, \beta, T}(2(r+1))$;
   - Conditional thermodynamic-limit profile inheritance (`isStaticPotentialProfile_of_tendsto_wilson`,
     assuming pointwise convergence of `finiteStaticPotential`), monotonicity (`staticPotential_monotone`),
-    subadditivity (`staticPotential_subadditive`), conditional Fekete string-tension convergence
+    subadditivity (`staticPotential_subadditive`), and conditional Fekete string-tension convergence
     $V(r) \ge \sigma(V) r$ (`staticPotential_tendsto_stringTension_and_lowerBound` on abstract
     `IsStaticPotentialProfile V`, which permits both confining $\sigma > 0$ and screened $\sigma = 0$
-    profiles and does not claim unconditional existence of the $T \to \infty$ static potential or
-    $\sigma > 0$ from the Wilson measure), and exact recovery $\sigma(V) = \sigma$ on
-    `isStaticPotentialProfile_linearPlusPerimeter`
-    (`asymptoticStringTension_linearPlusPerimeter_eq`, `asymptoticStringTension_linearPlusPerimeter_pos`).
+    profiles and does not claim $\sigma > 0$ from the Wilson measure; witnessed directly from 4D
+    `SU(N)` Wilson-loop expectations by `exists_subseq_wilson_staticPotentialProfile` in
+    `UnconditionalLoopConfinement.lean`).
 - **[UnconditionalLoopConfinement.lean](UnconditionalLoopConfinement.lean)** proves two-axis OS
   plaquette-to-loop domination $\|\langle W_{1\times 1}\rangle_\beta\|^{4 r t} \le \operatorname{Re}\langle W_{(2r)\times (2t)}\rangle_\beta$
   (`rectWilsonLoop_even_ge_plaquette_pow`) on isotropic even tori `isoTorus (2 * M)`, eliminating
@@ -127,7 +126,10 @@ witnesses for every continuum/thermodynamic interface predicate.
   Wilson-loop positivity hypotheses rather than claimed as an independent mathematical novelty):
   - `rectWilsonLoop_even_pos_all_couplings`: $0 < u_p(\beta)^{4 r t} \le \operatorname{Re}\langle W_{(2r)\times (2t)}\rangle_\beta$;
   - `finiteStaticPotential_concave_unconditional` and `finiteStaticPotential_ge_max_centerRate_unconditional`;
-  - `rectWilsonLoop_logPerArea_twoSided_bounds` (for $1 \le r, t < M$) and `exists_beta_logPerArea_le`.
+  - `rectWilsonLoop_logPerArea_twoSided_bounds` (for $1 \le r, t < M$), `exists_beta_logPerArea_le`,
+    and `exists_subseq_wilson_staticPotentialProfile` (subsequential thermodynamic/large-$T$
+    Wilson-measure static-potential witness satisfying `IsStaticPotentialProfile V` and
+    $V(r) \ge -\ln(1 - e^{-12\beta}) > 0$ for all $r \ge 1$ across $\beta \ge \beta_0$).
 
 ### 4. Center-Neutral Block-Transfer Contraction, All-Order OS Hankel Positivity, and Non-Collapsing Continuum Bridge
 - **[TimeShiftAndZeroSlice.lean](TimeShiftAndZeroSlice.lean)** and
@@ -209,8 +211,26 @@ witnesses for every continuum/thermodynamic interface predicate.
          (`hasBlockTransferContraction_mul`,
          `hasCenteredGaugeInvariantSlabCovarianceDecay_mul_thickness`,
          `hasGaugeInvariantSlabConditionalVarianceFloor_mul_thickness`): for $2 \le \ell$ and
-         $1 \le m$, thickness-$\ell$ contraction at rate $q$ amplifies automatically to thickness
-         $m\ell$ at rate $q^m$ (retaining conditional-variance fraction $1 - q^{2m}$).
+         $1 \le m$, thickness-$\ell$ contraction at rate $q$ amplifies to thickness $m\ell$ at rate
+         $q^m$ (retaining conditional-variance fraction $1 - q^{2m}$; note that the physical decay
+         rate $(-\ln(q^m)) / (m\ell a) = (-\ln q)/(\ell a)$ is invariant under $m$-fold stacking, so
+         thickness amplification amplifies an already uniform $q_0 < 1$ at physical scale
+         $\ell = \lceil d_{\mathrm{blk}} / a\rceil$ across macroscopic multiples rather than
+         rescuing a contraction factor that approaches $1$ too rapidly as $\beta \to \infty$).
+       - **Exact 4D `SU(N)` Markov 3D spatial-boundary-slice projection and reduction of `HasCenteredGaugeInvariantSlabCovarianceDecay`**
+         (`IsFoldedBoundarySpatialLink`, `compBoundaryTransfer`, `pastBoundaryTransfer`,
+         `wilsonCovariance_past_comp_boundaryTransfer_eq`, `HasSpatialBoundarySliceCovarianceDecay`,
+         `hasCenteredGaugeInvariantSlabCovarianceDecay_of_spatialBoundarySlices`,
+         `hasSpatialBoundarySliceCovarianceDecay_of_centeredSlabCovariance`): constructs exact
+         global-gauge-invariance-preserving Markov conditional Gibbs projections onto the pure 3D
+         spatial boundary slices `IsFoldedBoundarySpatialLink M k` ($x_0 \in \{k, 2M - k\}$) with
+         $\operatorname{Cov}_\beta(h, g) = \operatorname{Cov}_\beta(h_\partial, g_\partial)$,
+         $\operatorname{Var}_\beta(h_\partial) \le \operatorname{Var}_\beta(h)$, and
+         $\operatorname{Var}_\beta(g_\partial) \le \operatorname{Var}_\beta(g)$, proving that
+         covariance decay between pure 3D spatial-slice gauge-orbit functionals at slice separation
+         $\ell - 1$ (`s * ℓ` to `s * ℓ + ℓ - 1`) **suffices** for full 4D bulk
+         `HasCenteredGaugeInvariantSlabCovarianceDecay N L M ℓ β q` across all spatial and temporal
+         observables (and at slice separation $\ell$ is **necessary**).
 - **[LinkReflectionPositivity.lean](LinkReflectionPositivity.lean)** formalizes **exact 4D `SU(N)`
   link-hyperplane (mid-plane) Osterwalder–Seiler reflection positivity** across $x_0 = 1/2$ and
   $x_0 = M + 1/2$ (`linkReflectConfig`, `wilsonExpectationC_linkReflect_pos`) via conditional Haar
@@ -587,11 +607,36 @@ witnesses for every continuum/thermodynamic interface predicate.
     quadrants in each of the $3$ spatial planes, proves exact invariance under all $2^3 = 8$ spatial
     reflections, all $3! = 6$ spatial axis permutations, and all $48$ elements of `OctahedralGroup48`
     ($O_h \cong S_3 \ltimes (\mathbb{Z}/2\mathbb{Z})^3$, faithful on `spIsoTorus L₀ L_s` for
-    $L_s \ge 3$), and proves 4D-volume-uniform all-coupling ($\beta > 0$) bounds
-    $$C_{\mathrm{oct}}(0)^2 \;\le\; e^{144\beta}\!\left(2 + \frac{768 N^6}{\beta^4}\right) C_{\mathrm{oct}}(1), \qquad
-      \frac{1}{144} e^{-12\beta}\,v_{\mathrm{Haar}}(N) \;\le\; C_{\mathrm{oct}}(0) \;\le\; 1$$
-    ($L_0 \ge 2$, $L_1, L_2, L_3 \ge 3$), strict all-time positivity $0 < C_{\mathrm{oct}}(\tau)$,
-    and unconditional UV contact-horizon discharge under $(m_k^2 \beta_k)/M_k \to 0$;
+    $L_s \ge 3$), and proves 4D-volume-uniform all-coupling bounds separating equal-time variance
+    from even-torus mid-plane reflection bounds:
+    - **Equal-time variance enclosure** (`zeroSliceOctahedralScalarPlaquette_correlator_zero_ge_volumeUniform`,
+      requiring only $L_0 \ge 2$, $L_1, L_2, L_3 \ge 3$, and $\beta \ge 0$, with no parity condition on $L_0$):
+      $$\frac{1}{144} e^{-12\beta}\,v_{\mathrm{Haar}}(N) \;\le\; C_{\mathrm{oct}}(0) \;\le\; 1;$$
+    - **Unit-step mid-plane reflection lower bound and strict all-time positivity**
+      (`zeroSliceOctahedralScalarPlaquette_correlator_zero_sq_le_one` on even temporal extent
+      $L_0 = 2M$ with $M \ge 2$ and $\beta > 0$ for arbitrary $L_1, L_2, L_3 \ge 1$; and
+      `zeroSliceOctahedralScalarPlaquette_correlator_pos_and_ratio_ge` when additionally
+      $L_1, L_2, L_3 \ge 3$):
+      $$C_{\mathrm{oct}}(0)^2 \;\le\; e^{144\beta}\!\left(2 + \frac{768 N^6}{\beta^4}\right) C_{\mathrm{oct}}(1), \qquad
+        0 < C_{\mathrm{oct}}(0)\!\left(\frac{v_{\mathrm{Haar}}(N)}{144\,e^{156\beta}(2 + 768 N^6/\beta^4)}\right)^\tau \le C_{\mathrm{oct}}(\tau) \quad (\tau \le M),$$
+      which unconditionally discharges the UV contact horizon `huv_log` under $(m_k^2 \beta_k)/M_k \to 0$
+      (`tendsto_octahedralPlaquette_uvContactHorizon_zero`), while its $e^{-156\beta}$ per-step factor
+      vanishes at fixed physical lag $m_k a_k \to \delta > 0$ and therefore cannot discharge `hhalf_ratio`;
+  - **Finite-torus and continuum `(q₀, d_blk, c_half, δ)` mutual compatibility gates & pure 3D spatial-boundary-slice mass-gap reduction**
+    (`halfIntervalRatio_sq_le_of_centeredSlabCovariance`,
+    `octahedralPlaquette_halfIntervalRatio_sq_le_of_centeredSlabCovariance`,
+    `continuum_slab_and_halfInterval_compatibility_of_octahedralPlaquette`,
+    `exists_subseq_unified_octahedral_osQuotient_and_continuousTime_massGap_of_spatialBoundarySlices`):
+    proves on every single finite even-time 4D torus ($L_0 = 2M$, $M \ge 2$, $\ell \ge 2$, $m \ge 2$,
+    $2m \le \lfloor M/\ell\rfloor \ell$) the explicit compatibility inequality
+    $$c_{\mathrm{half}}^2 \;\le\; \exp\!\left(-\frac{-\ln q}{\ell}\,m + \frac{m^2\,\ln\!\big(144\,e^{156\beta}(2 + 768 N^6/\beta^4)/v_{\mathrm{Haar}}(N)\big)}{\lfloor M/\ell\rfloor\ell - m}\right),$$
+    proves along any continuum scaling sequence ($(m_k^2 \beta_k)/M_k \to 0$, $m_k a_k \to \delta > 0$)
+    that candidate constants $(q_0, d_{\mathrm{blk}})$ and $(c_{\mathrm{half}}, \delta)$ must obey
+    $c_{\mathrm{half}}^2 \le \exp(-\delta(-\ln q_0)/d_{\mathrm{blk}}) < 1$ (forcing strict
+    $c_{\mathrm{half}} < 1$ and $0 < (-\ln q_0)/d_{\mathrm{blk}} \le 2(-\ln c_{\mathrm{half}})/\delta$),
+    and derives the entire unified $O_h$ clover `OSQuotientSpace` + continuous-time $H_{\mathrm{cont}}$
+    mass-gap theorem solely from pure 3D spatial-boundary-slice covariance decay
+    `HasSpatialBoundarySliceCovarianceDecay` across $(s\ell_k, s\ell_k + \ell_k - 1)$;
   - **Lattice-spacing-uniform positive-time asymptotic equicontinuity and mesh-independent continuous-time continuum limit $H_{\mathrm{cont}} : \mathbb{R} \to \mathbb{R}$**
     (`posTimeStepCorrelator`, `sliceConnectedCorrelator_posTime_uniform_step_and_equicontinuity`,
     `continuousTimeOSCorrelator_twoSided_and_meshIndependent_massGap`,
@@ -628,6 +673,20 @@ witnesses for every continuum/thermodynamic interface predicate.
 | **[Palomar `PALOMAR-2026-12-12-000048`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-12-000048&version=1)** (`YMCollarReduction`, Lean 4) | Abstract Hilbert-space bounded self-adjoint operator $T$ and abstract trial words (no `SU(N)` Haar measure, 4D lattice configs, gauge group action, or Wilson action) | Abstract operator parameters (no 4D lattice torus or spatial volume) | None (abstract operator reduction only) |
 | **This Draft (`TruthMines.YangMills4DMassGap`, Lean 4)** | Concrete 4D periodic `SU(N)` Haar–Wilson Gibbs measure (`N ≥ 2`), all-order site + link + joint multi-channel OS Hankel positivity, complexified null-space quotient `OSQuotientSpace` (with exact self-adjoint power law `‖T_n‖_op = ‖T_1‖_op^n`, all-sector quotient spectral gap `0 < (-ln q₀)/d_blk ≤ Δ_OS(δ) ≤ m_gap ≤ 2(-ln c_half)/δ`, and non-trivial `Option ι` anchor `Γ none none 0 = 1`), full 48-element signed octahedral $O_h$ ($0^{++}$) 12-plaquette clover `zeroSliceOctahedralScalarPlaquette`, explicit $(\beta, N)$-only all-coupling 4D-volume-uniform local plaquette unit-step lower bounds (zero cluster expansion across all $\beta > 0$), centered two-region gauge-invariant slab covariance & interior-slab Poincaré floor (`ℓ ≥ 2`), and mesh-independent continuous-time limit $H_{\mathrm{cont}} : \mathbb{R} \to \mathbb{R}$ (`huv_log` discharged unconditionally) | Subsequence-free anisotropic $\mathbb{Z}^4$ limit & joint multi-channel quotient contraction at rate $-\ln(72\beta)$ with strict odd-parity non-degeneracy ($0 < \beta < 1/72$); unconditional subsequential fixed-$\delta$ continuum limit (`[0, 1]^ℕ` & Stage 1 OS-norm multi-channel `OSQuotientSpace`); target-sequence (`hseq_slab`) and 4D macroscopic-spacetime (`hmacro_4d_slab`: $M' a(\beta_k) \ge D_{\mathrm{time}} > d_{\mathrm{blk}}$, $L'_i a(\beta_k) \ge D_{\mathrm{phys}} > 0$) conditional unified non-trivial `OSQuotientSpace` all-sector spectral-gap sandwich & continuous-time limit $H_{\mathrm{cont}}$ | None unconditionally proved yet (**open target**: uniform $q_0 < 1$ in `HasCenteredGaugeInvariantSlabCovarianceDecay` at $\ell(\beta) = \lceil d_{\mathrm{blk}} / a(\beta)\rceil$ along $(L_k, M_k)$ (`hseq_slab`) or across macroscopic 4D tori (`hmacro_4d_slab`) as $\beta \to \infty$, plus positive-time step ceiling $e^{-K a_k} C_k(m_k) \le C_k(m_k + 1)$ or half-interval bound $c_{\mathrm{half}} C_k(\lfloor m_k/2\rfloor) \le C_k(m_k)$) |
 
+- **Focused Unconditional Novelty Scope (Unaveraged 4D-Volume-Uniform All-Coupling Local Correlator Lower Bounds vs. `arXiv:2204.12737` & `ARR-2026-7QJ1HPN56J8JN92P`):**
+  Among the unconditional theorems proved in this Draft, the distinct non-perturbative advance over
+  prior literature is specifically the **unaveraged, 4D-volume-uniform all-coupling ($\beta > 0$)
+  local plaquette and 48-element $O_h$-clover connected correlator lower bounds**
+  (`plaquetteAvg_correlator_zero_sq_le_one`,
+  `zeroSliceOctahedralScalarPlaquette_correlator_zero_sq_le_one`,
+  `zeroSliceOctahedralScalarPlaquette_correlator_pos_and_ratio_ge`), with closed-form $(\beta, N)$-only
+  constants independent of $L_0, L_1, L_2, L_3$ and zero cluster expansion: in contrast,
+  [Shen–Zhu–Zhu (`arXiv:2204.12737`)](https://arxiv.org/abs/2204.12737) establishes uniqueness and
+  covariance *upper* decay in the strong-coupling regime $\beta < N^2 / 48$, while
+  [Eriksson (`ARR-2026-7QJ1HPN56J8JN92P`)](https://airr.science/papers/ARR-2026-7QJ1HPN56J8JN92P/)
+  derives an all-coupling mass *upper* ceiling for **spatially averaged** zero-momentum slice
+  observables in terms of the uncomputed fixed-$N_s$ infinite-time susceptibility ratio
+  $\chi_{0^{++}}^{(\infty)} / G_0^{(\infty)}$.
 - **Strong-Coupling Context (`0 < β < 1/72` vs. Classical Literature & `ARR-2026-0S6S760J5H85380B`):**
   Strong-coupling lattice mass-gap and uniqueness theorems at fixed lattice spacing are classical
   ([Osterwalder–Seiler 1978](https://doi.org/10.1016/0003-4916(78)90039-8); [Shen–Zhu–Zhu 2023, `arXiv:2204.12737`](https://arxiv.org/abs/2204.12737), Eq. (1.3), Theorem 1.2, Corollary 1.6 covering $\beta < N^2 / 48$).
