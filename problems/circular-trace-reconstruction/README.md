@@ -10,6 +10,14 @@ Give a subexponential sample bound at every length for worst-case binary trace r
 
 Argument to test. Sample a source position at a uniform cut and identify a rare short context. If context counts differ, use a test localized at the cut. For identical counts, the continuations after the chosen context form two small disjoint populations. Use products of separating tests, conditional on the same hidden start, to separate the two populations. Bound both the cost of extracting source contexts from deletion traces and the cost of products at decreasing retention rates. Also examine cyclic invariant tests if the anchor method loses too much precision. The law of a uniformly rotated output needs special care, since uniform input cuts bias the first survivor by the preceding gap.
 
+## Progress
+
+Lean, checked locally. A short context leaves few distinct rotations in the union of the two orbits. A failure of injectivity at length m yields a pair witnessing strict growth of context counts at each length up to m, by shifting a first difference. Thus some prefix has at most 2 ceil(n/m) possibilities. We can isolate a single continuation on this set at log cost O(M² (log n)^131) for M possible continuations. Scale the damping, aperture and log loss in the linear source induction by 1/M, 1/M and M respectively. The centered product of the resulting triangular statistics vanishes on all competitors and has a stable joint inverse on one trace.
+
+Lean, checked locally. Summing over all retained starting positions and mixing the two decisions on the first surviving bit represents a sum over all source cuts exactly. An embedding polynomial records skipped letters before matching a given prefix and scores the remaining suffix. Its constant coefficient is exact prefix selection, and a short arc gives an observable value with controlled loss.
+
+Remaining argument. Combine these facts at m near n^(2/3). The first cut identity applies to uniformly rotated outputs without assuming that input and output cuts have identical distributions. Aim for exp(O(n^(2/3) (log n)^131)) samples and exponentially small error.
+
 ## Branch / PR
 
 No submission yet.
