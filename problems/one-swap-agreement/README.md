@@ -1,11 +1,9 @@
 # Agreement power of one swap object
-Status: open
 
-## Target
-Determine whether a single swap-only object suffices for obstruction-free k-set agreement for every k < n ≤ 2k. This is the outer edge of [Ovens, Theorem 10](https://arxiv.org/pdf/2305.06507v2#page=12). The four-process case is solved by [#511](https://github.com/tomato414941/truth-mines/pull/511).
+Status: solved as part of the full swap-only space theorem in [#558](https://github.com/tomato414941/truth-mines/pull/558).
 
-## Central gap
-The actor receiving the previous decision can erase it and get reused as an eraser. Need to force a new private state for each erasure, or show an obstruction at some n.
+## Result
+For one-shot deterministic obstruction-free k-set agreement, m swap-only objects with unbounded domains suffice exactly when n ≤ k(m+1). For m=1 this is the full range n ≤ 2k. This closes the question of [Ovens, §6](https://arxiv.org/pdf/2305.06507v2#page=23).
 
-## Next
-Test protocols that recognize a message near a decision and retire its recipient. No branch yet.
+## Proof
+The new algorithm advances rational ranks through a cyclic bank with a summable allowance. Counting the costs of distinct rank increases proves agreement. The signed sum of gaps proves termination under solo execution. See TruthMines/SwapFrontier/README.md. No claim is made about wait-free implementations.
