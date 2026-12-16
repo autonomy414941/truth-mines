@@ -182,7 +182,7 @@ witnesses for every continuum/thermodynamic interface predicate.
   stemming from $\frac{1}{4 N b_0(N)} = \frac{12\pi^2}{11 N^2} < 12 \le 12 L_1 L_2 L_3$
   (`inv_four_mul_betaCoeff0_lt_twelve`).
 
-### 5. Volume-Uniform Single-Link Dobrushin Contraction and Infinite-Volume `ℤ⁴` Glueball Mass Gap (`0 < β < 1/72`)
+### 5. Volume-Uniform Dobrushin Contraction and Unique Infinite-Volume `ℤ⁴` Glueball Mass Gap (`0 < β < 1/72`)
 - **[SingleLinkDobrushin.lean](SingleLinkDobrushin.lean)** develops a link-local Dobrushin–Glauber
   heat-bath calculus ([Dobrushin, *Funct. Anal. Appl.* 2 (1968), 302–312](https://doi.org/10.1007/BF01075682))
   on compact 4D `SU(N)` lattice gauge fields:
@@ -213,20 +213,30 @@ witnesses for every continuum/thermodynamic interface predicate.
     single-link conditional total variance and right-invariance of `sunHaar N`, proves
     $0 < e^{-12\beta}\,v_{\mathrm{Haar}}(N) \le C_{P_{12}}(0) \le 1$ across all $N \ge 2$,
     $L_\mu \ge 2$, and $\beta \ge 0$ uniformly in volume, alongside $\sum_{e \in B_0} \delta_e(P_{12}) \le 8$
-    (`sum_linkOsc_zeroSliceSpatialPlaquette_le_eight`);
-  - **Unconditional infinite-volume 4D `SU(N)` ($N \ge 2$) $\mathbb{Z}^4$ glueball existence and
-    mass-gap theorem** (`exists_infiniteVolume_zeroSlicePlaquette_massGap`,
-    `infiniteVolume_zeroSlicePlaquette_massGap_of_tendsto`): for every $N \ge 2$ and
-    $0 < \beta < 1/72$, along the exhausting 4D hypercubic sequence
-    $L_k = (2(k+1), 2(k+1), 2(k+1), 2(k+1)) \to \infty^4$, Tychonoff compactness constructs a
-    subsequential infinite-volume $0^{++}$ glueball two-point function $G : \mathbb{N} \to \mathbb{R}$
-    on $\mathbb{Z}^4$ satisfying $0 < e^{-12\beta}\,v_{\mathrm{Haar}}(N) \le G(0) \le 1$
-    (strictly ruling out trivial collapse $G \equiv 0$), Osterwalder–Schrader reflection positivity,
-    monotone descent, and three-point log-convexity on even Euclidean times, and exponential
-    clustering across all $\tau \ge 1$ with explicit positive volume- and $N$-independent mass gap
-    $m_{\mathrm{Dob}}(\beta) = -\frac{1}{2}\ln(72\beta) > 0$:
-    $$|G(\tau)| \;\le\; \frac{64\sqrt{72\beta}}{1 - \sqrt{72\beta}}\,
-      \exp\!\big(-m_{\mathrm{Dob}}(\beta)\,\tau\big).$$
+    (`sum_linkOsc_zeroSliceSpatialPlaquette_le_eight`), yielding subsequential thermodynamic
+    existence and exponential decay (`exists_infiniteVolume_zeroSlicePlaquette_massGap`).
+- **[UniqueInfiniteVolumeLimit.lean](UniqueInfiniteVolumeLimit.lean)** eliminates subsequential
+  compactness entirely by embedding finite 4D boxes `Lbox M` into arbitrary ambient 4D periodic tori
+  $L$ ($\forall \mu,\; M \le L_\mu$):
+  - Proves exact box-to-torus single-link heat-bath intertwining on interior links
+    (`linkGibbsUpdate_restrictToBox`) and the **4D Dobrushin finite-volume comparison inequality
+    for arbitrary continuous local box observables** (`abs_wilsonExpectation_restrictToBox_sub_le`);
+  - Deduces the **exponential finite-volume Cauchy bound**
+    (`abs_sliceConnectedCorrelator_zeroSliceSpatialPlaquette_sub_le`,
+    `abs_sliceConnectedCorrelator_sub_infiniteVolume_le`): whenever
+    $\forall \mu,\; 2R + \tau + 3 \le L^{(1)}_\mu, L^{(2)}_\mu$ ($R \ge 1$, $0 < \beta < 1/72$),
+    $$\left|C_{P_{12}}^{(L^{(1)}, x_1)}(\tau) - C_{P_{12}}^{(L^{(2)}, x_2)}(\tau)\right|
+      \;\le\; \frac{64\sqrt{72\beta}}{1 - \sqrt{72\beta}}\,\exp\!\big(-m_{\mathrm{Dob}}(\beta)\,R\big);$$
+  - Constructs the **unique canonical infinite-volume 4D `SU(N)` ($N \ge 2$) $\mathbb{Z}^4$
+    $0^{++}$ glueball two-point function** `infiniteVolumePlaquetteCorrelator N β : ℕ → ℝ` (with
+    zero choice of subsequence) and proves (`unique_infiniteVolume_zeroSlicePlaquette_massGap`,
+    `tendsto_infiniteVolumePlaquetteCorrelator_of_exhausting`) that **every** exhausting 4D torus
+    sequence $L^{(k)} \to \infty^4$ (regardless of anisotropic aspect ratios or even/odd parity!)
+    converges to $G_\infty(\tau) = \mathrm{infiniteVolumePlaquetteCorrelator}\ N\ \beta\ \tau$,
+    with $0 < e^{-12\beta}\,v_{\mathrm{Haar}}(N) \le G_\infty(0) \le 1$, Osterwalder–Schrader
+    reflection positivity, monotone descent, three-point log-convexity, and exponential clustering
+    $|G_\infty(\tau)| \le \frac{64\sqrt{72\beta}}{1 - \sqrt{72\beta}} e^{-m_{\mathrm{Dob}}(\beta)\tau}$
+    ($\tau \ge 1$) at rate $m_{\mathrm{Dob}}(\beta) = -\frac{1}{2}\ln(72\beta) > 0$.
 
 ## Comparison with Public Benchmarks and Remaining Continuum Obstacle
 
