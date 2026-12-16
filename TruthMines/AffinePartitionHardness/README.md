@@ -177,3 +177,48 @@ four-point XORs. The map need not be linear. This verifies the quadratic
 order, with a weaker constant than the sharper written count above,
 which identifies exactly three double fibers per plane. The Lean 4.35.0
 audit passed with standard axioms only and no warnings.
+
+### Coding-theoretic formulation of the compression gap
+
+Let B be the binary matrix whose M columns are the original points. The A
+unit columns form an identity block. For each graph vertex, form the weight-four
+word supported on its designated plane. These words lie in ker B and are
+independent, since each has its own vertex-point coordinate and no other
+vertex-point coordinate. Their number is M-A, so they form a basis of K=ker B.
+
+A candidate compressed matrix H is induced by a linear compression exactly
+when K is contained in ker H: the map B is surjective onto the original
+coordinate space, so H factors through B if and only if it vanishes on K.
+If we augment H by the common parity-check row (all entries one), producing
+H+, that addition does not change any two- or four-point condition and costs
+at most one extra bit. The exact preservation condition is then that every
+word in ker H+ outside K has weight at least six, with an empty difference
+allowed. All of K has even weight, odd words cannot be in ker H+, and weight
+two and four are precisely the forbidden new even dependencies. Conversely
+any low-codimension binary code C containing K with this relative distance
+condition gives the desired compression by taking a parity check for C.
+If C contains odd words of weight at least seven they cause no problem,
+and adding the parity row is optional in that direction. This is a
+relative-distance requirement with a *prescribed* subcode, not the minimum
+distance of C, which contains the required weight-four words.
+
+In particular, a standard distance-six code does not directly solve this
+problem. One cannot simply use its parity-check columns because they
+forbid the prescribed weight-four words; nor does taking a distance-six
+code and then adjoining K preserve the needed relative distance. As an
+illustration of the latter issue, for a uniformly random t-row matrix H0,
+the restriction to the fixed P-dimensional K is a uniform linear map.
+The probability that H0(K) is not the full syndrome space is at most
+(2^t-1)2^(-P), by a union bound over nonzero syndrome functionals.
+If H0(K) is full, ker H0 + K is the whole coordinate space. This last
+calculation is for unconditioned random matrices, not all high-distance
+codes. It explains the need to enforce the prescribed checks when
+designing the compression, rather than add the corresponding words later.
+
+[Optimal binary locally repairable codes with disjoint repair groups](https://arxiv.org/abs/1711.07138)
+constructs ordinary distance-six binary codes with disjoint local groups;
+in that model the local constraints are parity checks, whereas our plane
+words must belong to the code, and can overlap. Thus neither the usual
+distance guarantee nor the disjoint-group construction supplies a general
+quadratic compression. The equivalence above isolates a possible structured
+coding route; it does not improve the graph-to-table size bounds.
