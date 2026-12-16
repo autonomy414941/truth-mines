@@ -28,7 +28,7 @@ private lemma discrete {p : ℕ} [Fact p.Prime] {a : ℚ_[p]} (ha : ‖a‖ < 1)
   rw [hv, norm_mul, PadicInt.norm_p]
   exact mul_le_of_le_one_right (by positivity) (PadicInt.norm_le_one v)
 
-private lemma power_degree (σ : A →+* PadicAlgCl p.val) (hb : b ∈ totallyPadic p)
+lemma power_degree (σ : A →+* PadicAlgCl p.val) (hb : b ∈ totallyPadic p)
     (hu : ‖σ b‖ = (p.val : ℝ)⁻¹) (hn : 0 < n) (hx : x^n = b) :
     relativeDegree p x = n := by
   let c : totallyPadic p := ⟨b,hb⟩

@@ -79,7 +79,7 @@ private lemma Good.back (hb : Good p b) (hz : z^p.val = z + p.val*b) : Good p z 
     simpa only [map_pow, map_add, map_mul, map_natCast] using congrArg σ hz
   bound v := backward_bound hz v (hb.bound v)
 
-private lemma lift_branch (σ : A →+* PadicAlgCl p.val) (b : A) {u : PadicAlgCl p.val}
+lemma lift_branch (σ : A →+* PadicAlgCl p.val) (b : A) {u : PadicAlgCl p.val}
     (hu : u^p.val = u + p.val * σ b) :
     ∃ z : A, z^p.val = z + p.val*b ∧ σ z = u := by
   let P := fiberPoly p.val b

@@ -35,24 +35,24 @@ lemma fiber_ne {R : Type*} [CommRing R] [Nontrivial R] (b : R) : fiberPoly p b �
   rw [h, natDegree_zero] at H
   exact hp.out.ne_zero H.symm
 
-private lemma small_iff (z : ℤ_[p]) : ‖z‖ < 1 ↔ PadicInt.toZMod z = 0 := by
+lemma norm_lt_one_iff_residue_zero (z : ℤ_[p]) : ‖z‖ < 1 ↔ PadicInt.toZMod z = 0 := by
   rw [PadicInt.norm_lt_one_iff_dvd, ← Ideal.mem_span_singleton,
     ← PadicInt.maximalIdeal_eq_span_p, ← PadicInt.ker_toZMod, RingHom.mem_ker]
 
-private lemma norm_one {z : ℤ_[p]} (h : PadicInt.toZMod z ≠ 0) : ‖z‖ = 1 :=
-  le_antisymm (PadicInt.norm_le_one z) (le_of_not_gt (mt (small_iff _).mp h))
+lemma norm_one_of_residue {z : ℤ_[p]} (h : PadicInt.toZMod z ≠ 0) : ‖z‖ = 1 :=
+  le_antisymm (PadicInt.norm_le_one z) (le_of_not_gt (mt (norm_lt_one_iff_residue_zero _).mp h))
 
-private lemma lift_residue (b : ℤ_[p]) (r : ZMod p) :
+lemma lift_residue (b : ℤ_[p]) (r : ZMod p) :
     ∃ z : ℤ_[p], z ^ p = z + p * b ∧ PadicInt.toZMod z = r := by
   let a := (r.val : ℤ_[p])
   have hd : ‖aeval a (derivative (fiberPoly p b))‖ = 1 := by
-    apply norm_one
+    apply norm_one_of_residue
     simp [fiberPoly, derivative_X_pow]
   have he : ‖aeval a (fiberPoly p b)‖ < ‖aeval a (derivative (fiberPoly p b))‖ ^ 2 := by
-    rw [hd, one_pow, small_iff]
+    rw [hd, one_pow, norm_lt_one_iff_residue_zero]
     simp [fiberPoly, ZMod.pow_card]
   obtain ⟨z,hz,hza,_⟩ := hensels_lemma he
-  rw [hd, small_iff, map_sub, sub_eq_zero] at hza
+  rw [hd, norm_lt_one_iff_residue_zero, map_sub, sub_eq_zero] at hza
   refine ⟨z, ?_, ?_⟩
   · simpa [fiberPoly, sub_eq_zero] using hz
   · rw [hza]
@@ -93,14 +93,14 @@ theorem split_fiber (b : ℤ_[p]) {z : PadicAlgCl p} (hz : z^p = z + p * include
 theorem unit_lift (b : ℤ_[p]) :
     ∃ z : ℤ_[p], z^p = z + p*b ∧ ‖z‖ = 1 := by
   obtain ⟨z,hz,he⟩ := lift_residue b 1
-  exact ⟨z,hz,norm_one (he ▸ one_ne_zero)⟩
+  exact ⟨z,hz,norm_one_of_residue (he ▸ one_ne_zero)⟩
 
 theorem uniformizer_lift {b : ℤ_[p]} (hb : ‖b‖ = 1) :
     ∃ z : ℤ_[p], z^p = z + p*b ∧ ‖z‖ = (p : ℝ)⁻¹ := by
   obtain ⟨z,hz,he⟩ := lift_residue b 0
   refine ⟨z,hz,?_⟩
   have h1 : ‖z^(p-1) - 1‖ = 1 := by
-    apply norm_one
+    apply norm_one_of_residue
     have hp1 := Nat.sub_pos_of_lt hp.out.one_lt
     rw [map_sub, map_pow, he, zero_pow hp1.ne', map_one, zero_sub]
     exact neg_ne_zero.mpr one_ne_zero
