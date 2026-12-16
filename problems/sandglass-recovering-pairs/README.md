@@ -20,7 +20,7 @@ Explore constraints on the residual uncertainty that can be obtained by choosing
 
 ## Branch / PR
 
-[PR #583](https://github.com/tomato414941/truth-mines/pull/583) on sandglass-noisy-union, Ready. The full inequality, including empty families, is checked in Lean as TruthMines.Sandglass.recovering_pair_bound.
+[PR #583](https://github.com/tomato414941/truth-mines/pull/583) on sandglass-noisy-union, merged. The full inequality, including empty families, is checked in Lean as TruthMines.Sandglass.recovering_pair_bound.
 
 ## Verified bound
 
