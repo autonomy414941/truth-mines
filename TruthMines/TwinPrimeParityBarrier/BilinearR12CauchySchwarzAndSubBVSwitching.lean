@@ -52,8 +52,10 @@ This module establishes four unconditional structural reductions on top of the c
    - Certifies `triprimeTopBandBoxes_localScale_subBV49`: for every `N ≥ 1` and every
      `b ∈ triprimeTopBandBoxes z D N`, every modulus `d ≤ ⌊N^{485/1000}⌋₊` satisfies
      `(d : ℝ) ≤ x_b^{49/100} < x_b^{1/2}` in the box's own local product scale
-     `x_b = triQ₂ N b * triL₂ N b`, allowing classical `< 1/2` Bombieri–Vinogradov for primes in
-     progressions to replace `IsOddSplitWellFactorable`, box-adaptive convolution splits, and
+     `x_b = triQ₂ N b * triL₂ N b`, allowing unconditional `< 1/2` Motohashi / Iwaniec–Kowalski
+     (Theorem 17.4) bilinear convolution Bombieri–Vinogradov on `q₁ * m₂₃` (formalized and
+     discharged box-by-box in `ExplicitRosserIwaniecWeightsAndDiscreteBuchstabBridge.lean`) to
+     replace `IsOddSplitWellFactorable`, box-adaptive convolution splits, and
      BFI / Maynard-II `> 1/2` Type-II estimates in both the `∀ᶠ N` quantitative lower bound
      (`≥ (5 / 1000) * W`,
      `eventually_twinPrimesInWindow_ge_at_39_200_subBVSwitch_of_pascadi_and_primeOffDiagCovariance`)
@@ -1065,8 +1067,11 @@ and End-to-End Sub-BV-Switched Master Theorems -/
 100% of `triprimeTopBandBoxes`**:
 For every `N ≥ 1`, every `θ_switch ≤ 485 / 1000`, every `b ∈ triprimeTopBandBoxes z D N`, and
 every `d ≤ ⌊(N : ℝ) ^ θ_switch⌋₊`, `(d : ℝ) ≤ ((triQ₂ N b * triL₂ N b : ℕ) : ℝ) ^ (49 / 100 : ℝ)`.
-Thus classical `< 1/2` Bombieri–Vinogradov for primes in arithmetic progressions applies directly
-in every top-band box's own local scale `x_b = triQ₂ N b * triL₂ N b`. -/
+Together with the non-degenerate factor margins `x_b^{1/4} ≤ triQ₂ N b, triL₂ N b ≤ x_b^{3/4}`,
+`x_b^{1/5} ≤ triprimeShortPrimeLo z N b`, and `0 ≤ triprimeUpperSemiprimeCoeff N b m₂₃ ≤ 1`, this
+places every top-band box inside the `< 1/2` Motohashi / Iwaniec–Kowalski (Theorem 17.4) bilinear
+convolution Bombieri–Vinogradov regime (not single-prime BV on `q₁` alone, since `d` exceeds
+`q₁^{1/2}`; see `MotohashiPrimeBoundedConvolutionBV` in Module #46). -/
 theorem triprimeTopBandBoxes_localScale_subBV49
     {z D N : ℕ} (hN : 1 ≤ N) {θ_switch : ℝ} (hθ_hi : θ_switch ≤ 485 / 1000)
     {b : ℕ} (hb : b ∈ triprimeTopBandBoxes z D N)
