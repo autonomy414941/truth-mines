@@ -21,6 +21,7 @@ import TruthMines.QuquartPPTSchmidtNumber.IrreducibleCramerAndThreeDimIntersecti
 import TruthMines.QuquartPPTSchmidtNumber.LowMorseAndCoHankelReduction
 import TruthMines.QuquartPPTSchmidtNumber.FixedRangeDescentAndHyperplaneCurve
 import TruthMines.QuquartPPTSchmidtNumber.BordigaPolynomialAndAlicePencil
+import TruthMines.QuquartPPTSchmidtNumber.AlicePullbackConeAndCommonKernel
 
 /-!
 # Yang–Leung–Tang (2016) Question 3.9 (`3 ⊗ 4` PPT Schmidt Number): `3 ⊗ 4 → 2 ⊗ 4` Projection-Completion Schur-Graph Reduction, Hyperplane-Coupling Settlements, and Universal Lift Obstructions
@@ -531,6 +532,29 @@ theorem qutritQuquartQuestion39_denseLowMorse_reduction
   obtain ⟨hdec, hcone⟩ :=
     qutritQuquartQuestion39_of_dense_lowMorse_hankel_and_strictCoHankel
       hU₅ U₆ hU₆ hhankel_low hcoHankel_low
+  exact ⟨hdec, (not_exists_densityState_isPPT_not_inSchmidtCone_iff 2).mpr hcone⟩
+
+theorem qutritQuquartQuestion39_aliceKernelDualCone_reduction
+    (hdual : ∀ (D : Fin 2 → Matrix (Fin 4) (Fin 4) ℂ)
+      (C : Matrix (Fin 2 × Fin 4) (Fin 2 × Fin 4) ℂ),
+      InAliceKernelDualCone D C →
+      ∃ P Q : Matrix (Fin 2 × Fin 4) (Fin 2 × Fin 4) ℂ,
+        P.PosSemidef ∧ Q.PosSemidef ∧ C = P + partialTransposeB Q) :
+    QutritQuquartTwoPositiveMapsDecomposable ∧ ¬ QutritQuquartPPTSchmidtNumberThree := by
+  obtain ⟨hdec, hcone⟩ := qutritQuquartQuestion39_of_aliceKernelDualCone_decomposable hdual
+  exact ⟨hdec, (not_exists_densityState_isPPT_not_inSchmidtCone_iff 2).mpr hcone⟩
+
+theorem qutritQuquartQuestion39_offDiagBlockCommonKernel_reduction
+    (hkern : ∀ ρ : Matrix (Fin 3 × Fin 4) (Fin 3 × Fin 4) ℂ,
+      IsPPT ρ →
+      (∀ (u : Fin 3 → ℂ) (w : Fin 4 → ℂ), u ≠ 0 → w ≠ 0 → ρ.mulVec (vecTensor u w) ≠ 0) →
+      ∃ (u v : Fin 3 → ℂ) (w : Fin 4 → ℂ),
+        (∀ a b : ℂ, a • u + b • v = 0 → a = 0 ∧ b = 0) ∧
+        w ≠ 0 ∧
+        (offDiagBlock ρ u v).mulVec w = 0 ∧
+        (offDiagBlock ρ v u).mulVec w = 0) :
+    QutritQuquartTwoPositiveMapsDecomposable ∧ ¬ QutritQuquartPPTSchmidtNumberThree := by
+  obtain ⟨hdec, hcone⟩ := qutritQuquartQuestion39_of_forall_offDiagBlock_common_kernel hkern
   exact ⟨hdec, (not_exists_densityState_isPPT_not_inSchmidtCone_iff 2).mpr hcone⟩
 
 end TruthMines.QuquartPPTSchmidtNumber
