@@ -1,6 +1,6 @@
 # Qubit depolarizing channel capacity
 
-Status: open
+Status: parked
 
 Determine the threshold for positive unassisted quantum capacity of the memoryless qubit depolarizing channel ([Open Quantum Problems C11](https://openquantumproblems.com/p/C11)), using total nonidentity Pauli probability q and Bloch multiplier t=1−4q/3. Is the threshold 1/4?
 
