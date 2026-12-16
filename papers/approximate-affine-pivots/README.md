@@ -64,6 +64,21 @@ inequality for (A_delta). Dividing by (pt) and letting
 along an unbounded sequence, it gives (H(h)≤ 32 I(h)/delta).
 The reverse implication is restriction of a universal bound to a subclass.
 
+## Vanishing errors along counterexample sequences
+
+The same estimates also give a sequential statement without choosing a rate
+in terms of dimension. If FEI were false, take Boolean signs with ratios
+R_j = H(h_j)/I(h_j) tending to infinity, and set delta_j = 1/sqrt(R_j)
+for sufficiently large j. The tensor-padded signs have
+u <= 1/R_j from H(g) <= N, so they eventually satisfy u <= delta_j/32.
+For each j choose the tensor repetition large enough that the auxiliary
+influence overhead is at most p I(g). The construction then gives
+H(F_j)/I(F_j) >= R_j/(2+16/delta_j) >= sqrt(R_j)/18 while the maximum
+relative squared derivative error is at most delta_j. Thus even the
+assertion that **every** sequence with vanishing maximum error has bounded
+FEI ratios is equivalent to FEI. This does not give any preassigned
+vanishing error rate as a function of the final dimension.
+
 ## Comparison and review questions
 
 * [Shmalo, *Fourier entropy of threshold functions and their compositions*,
