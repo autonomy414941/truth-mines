@@ -190,6 +190,16 @@ exact local real-weight theorem with robust subdivision advances that
 literature enough to meet the repository's per-result significance bar.
 No priority or strict separation claim is made here.
 
+## Sparse complete-bipartite column refinements
+
+[The bipartite-prism argument](bipartite-prism.md) extends the arbitrary-law
+lift to balanced complete-bipartite columns with at least two vertices in
+each part and one-vertex-unbalanced columns with at least four vertices
+in their larger part, including specified nonuniform real horizontal
+weights. Its projected connected parity laws use prescribed-degree
+bipartite trees and exactly checked small motifs. The resulting feasible
+supports need not be extreme points.
+
 ## Replay
 
 From the repository root:

@@ -367,6 +367,19 @@ argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_equal_prism_arities.p
 timeout_seconds = 20
 expect_stdout_contains = ["PASS projected parity motifs and tree bounds for every k >= 4", "PASS nonuniform complete-column thresholds"]
 
+[[claims.checks]]
+name = "complete-bipartite-prism-motifs"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_bipartite_prism.py"]
+timeout_seconds = 20
+expect_stdout_contains = ["PASS exact bipartite prism motifs and projected edge caps", "PASS four-cycle projected parity laws"]
+
+[[claims.checks]]
+name = "reject-bad-bipartite-prism-motif"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_bipartite_prism.py", "--test-bad-motif"]
+timeout_seconds = 20
+
 [[claims]]
 id = "eleven-fourteen-edge-complete-regeneration"
 summary = "Regenerate all maximal-support eleven-slot extrema and check exact equality with the verified law fixture."
