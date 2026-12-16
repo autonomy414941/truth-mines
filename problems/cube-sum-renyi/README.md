@@ -179,4 +179,5 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Finite h=4,a=3/2: all single-Walsh parity inputs, any dimension, any strength. For odd degree r>=3 cubic Taylor lower bound in likelihood ratio has positive coefficients of w^2 through w^10 and a tiny negative w^12 absorbed by w^2. Tilted one-column moment expressions to power r give uniform bounds; r=1 scalar, even r tangent Jensen. Mixed Walsh inputs open; paper argument, not Lean.
+
+Finite h=4 single-Walsh parity: a=3/2 proved for arbitrary degree and strength. Cubic certificate also handles every 1<a<=2 for sufficiently high odd Walsh degree by uniform moment-ratio bounds; low odd degrees need continuous-order certification. Even degree is tangent Jensen; scalar known. Mixed Walsh inputs and general finite h open.
