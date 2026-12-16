@@ -1,6 +1,6 @@
 # Decidability of strict stability under arbitrary switching
 
-Status: open
+Status: solved
 
 **Question.** Is there a decision procedure for uniform exponential decay of all products from a finite family of rational matrices of common dimension, equivalently joint spectral radius < 1?
 
