@@ -20,10 +20,10 @@ namespace TruthMines.SetRendezvous
 variable {Q α : Type*} [Fintype Q] [DecidableEq Q] {A : Automaton Q α}
 
 /-- Ordered pairs still distinct after every word of length at most `t`. -/
-private def Slow (A : Automaton Q α) (t : ℕ) (x y : Q) : Prop :=
+def Slow (A : Automaton Q α) (t : ℕ) (x y : Q) : Prop :=
   x ≠ y ∧ ¬ A.AreMergedWithin t x y
 
-private lemma slow_bound (hsync : A.IsSynchronizing) (t : ℕ) :
+lemma slow_bound (hsync : A.IsSynchronizing) (t : ℕ) :
     #(edges (Slow A t) univ univ) ≤ Fintype.card Q * (Fintype.card Q - 1) - 2*t := by
   let S := edges (Slow A t) univ univ
   rcases eq_empty_or_nonempty S with hs | ⟨⟨x, y⟩, hxy⟩
@@ -52,7 +52,7 @@ private lemma slow_bound (hsync : A.IsSynchronizing) (t : ℕ) :
   change S.card ≤ _
   omega
 
-private lemma merged_all (hsync : A.IsSynchronizing) {t : ℕ}
+lemma merged_all (hsync : A.IsSynchronizing) {t : ℕ}
     (ht : Fintype.card Q * (Fintype.card Q - 1) ≤ 2*t)
     {x y : Q} (hne : x ≠ y) : A.AreMergedWithin t x y := by
   by_contra hl

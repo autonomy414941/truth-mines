@@ -368,50 +368,32 @@ lemma frankl_two_uniform_skew_bound {Q : Type*} [Fintype Q] [DecidableEq Q]
       · rw [(hPolyEvalZeroIff low (rightPt high)).mpr hInR, mul_zero])
   simpa [card_upperIndexPair] using hCountLe
 
-/-- **Pin–Frankl corank-gap theorem**: every consecutive corank gap satisfies
-`δ(r) ≤ (r + 2).choose 2`. -/
-theorem Automaton.corankGap_le_choose_add_two {Q α : Type*} [Fintype Q] [DecidableEq Q]
+/-- **Pin–Frankl compression bound** for an arbitrary set of corank `r`.
+The argument applies independently of how the set was obtained. -/
+lemma Automaton.exists_compression_le_choose {Q α : Type*} [Fintype Q] [DecidableEq Q]
     [Nonempty Q] (A : Automaton Q α) (hSync : A.IsSynchronizing)
-    {r : ℕ} (hr : r + 1 < Fintype.card Q) :
-    A.corankGap r ≤ (r + 2).choose 2 := by
-  by_cases hZeroGap : A.corankGap r = 0
-  · rw [hZeroGap]
-    exact Nat.zero_le _
-  have hGapPos : 0 < A.corankGap r := Nat.pos_of_ne_zero hZeroGap
-  rcases A.exists_word_minCorankLength hSync (Nat.lt_of_succ_lt hr) with
-    ⟨baseWord, hBaseLen, hBaseCard⟩
-  have hBaseExact : (A.image Finset.univ baseWord).card = Fintype.card Q - r := by
-    by_contra hNe
-    have hStrict : (A.image Finset.univ baseWord).card + (r + 1) ≤ Fintype.card Q := by omega
-    have hNextLe := A.minCorankLength_le_of_card_add_le hStrict
-    have hEqAdd := A.minCorankLength_succ_eq_add_corankGap hSync hr
-    omega
-  -- Find a shortest suffix `extWord` extending `baseWord` to corank ≥ r + 1.
+    {r : ℕ} (hr : r + 1 < Fintype.card Q) (S : Finset Q)
+    (hBaseExact : S.card = Fintype.card Q - r) :
+    ∃ w : List α, w.length ≤ (r + 2).choose 2 ∧
+      (A.image S w).card + (r + 1) ≤ Fintype.card Q := by
   let extSet : Set ℕ :=
     {len : ℕ | ∃ ext : List α,
       ext.length = len ∧
-      (A.image (A.image Finset.univ baseWord) ext).card + (r + 1) ≤ Fintype.card Q}
+      (A.image S ext).card + (r + 1) ≤ Fintype.card Q}
   have hExtNonempty : extSet.Nonempty := by
     rcases hSync with ⟨resetW, hReset⟩
     have hResetCard : (A.image Finset.univ resetW).card ≤ 1 :=
       (A.isResetWord_iff_card_image_univ_le_one resetW).mp hReset
-    have hSub : A.image (A.image Finset.univ baseWord) resetW ⊆ A.image Finset.univ resetW :=
+    have hSub : A.image S resetW ⊆ A.image Finset.univ resetW :=
       A.image_subset_image (Finset.subset_univ _) resetW
-    have hLeOne : (A.image (A.image Finset.univ baseWord) resetW).card ≤ 1 :=
+    have hLeOne : (A.image S resetW).card ≤ 1 :=
       (Finset.card_le_card hSub).trans hResetCard
     exact ⟨resetW.length, resetW, rfl, by omega⟩
   rcases Nat.sInf_mem hExtNonempty with ⟨extWord, hExtLen, hExtCard⟩
-  have hGapLeExt : A.corankGap r ≤ extWord.length := by
-    have hComb : (A.image Finset.univ (baseWord ++ extWord)).card + (r + 1) ≤ Fintype.card Q := by
-      simpa [A.image_append] using hExtCard
-    have hNextLe := A.minCorankLength_le_of_card_add_le hComb
-    have hEqAdd := A.minCorankLength_succ_eq_add_corankGap hSync hr
-    rw [List.length_append, hBaseLen] at hNextLe
-    omega
-  refine hGapLeExt.trans ?_
+  refine ⟨extWord, ?_, hExtCard⟩
   set stepCount := extWord.length
   let stateSet : Fin stepCount → Finset Q :=
-    fun idx => A.image (A.image Finset.univ baseWord) (extWord.take idx.val)
+    fun idx => A.image S (extWord.take idx.val)
   have hStateSetCard : ∀ idx : Fin stepCount, (stateSet idx).card = Fintype.card Q - r := by
     intro idx
     have hLe : (stateSet idx).card ≤ Fintype.card Q - r :=
@@ -439,7 +421,7 @@ theorem Automaton.corankGap_le_choose_add_two {Q α : Type*} [Fintype Q] [Decida
     intro idx
     have hAfterEq :
         A.image (stateSet idx) (extWord.drop idx.val) =
-          A.image (A.image Finset.univ baseWord) extWord := by
+          A.image S extWord := by
       dsimp [stateSet]
       rw [← A.image_append, List.take_append_drop]
     have hAfterLt : (A.image (stateSet idx) (extWord.drop idx.val)).card < (stateSet idx).card := by
@@ -493,7 +475,7 @@ theorem Automaton.corankGap_le_choose_add_two {Q α : Type*} [Fintype Q] [Decida
       exact lt_of_le_of_lt
         ((Finset.card_le_card hSubErase).trans (A.card_image_le _ _)) hEraseLt
     have hSplicedCard :
-        (A.image (A.image Finset.univ baseWord) spliced).card + (r + 1) ≤ Fintype.card Q := by
+        (A.image S spliced).card + (r + 1) ≤ Fintype.card Q := by
       dsimp [spliced]
       rw [A.image_append]
       change (A.image (stateSet low) (extWord.drop high.val)).card + (r + 1) ≤ Fintype.card Q
@@ -501,6 +483,35 @@ theorem Automaton.corankGap_le_choose_add_two {Q α : Type*} [Fintype Q] [Decida
       omega
     have hMinLe : sInf extSet ≤ spliced.length := Nat.sInf_le ⟨spliced, rfl, hSplicedCard⟩
     omega
+
+/-- **Pin–Frankl corank-gap theorem**: every consecutive corank gap satisfies
+`δ(r) ≤ (r + 2).choose 2`. -/
+theorem Automaton.corankGap_le_choose_add_two {Q α : Type*} [Fintype Q] [DecidableEq Q]
+    [Nonempty Q] (A : Automaton Q α) (hSync : A.IsSynchronizing)
+    {r : ℕ} (hr : r + 1 < Fintype.card Q) :
+    A.corankGap r ≤ (r + 2).choose 2 := by
+  by_cases hZeroGap : A.corankGap r = 0
+  · rw [hZeroGap]
+    exact Nat.zero_le _
+  have hGapPos : 0 < A.corankGap r := Nat.pos_of_ne_zero hZeroGap
+  rcases A.exists_word_minCorankLength hSync (Nat.lt_of_succ_lt hr) with
+    ⟨baseWord, hBaseLen, hBaseCard⟩
+  have hBaseExact : (A.image Finset.univ baseWord).card = Fintype.card Q - r := by
+    by_contra hNe
+    have hStrict : (A.image Finset.univ baseWord).card + (r + 1) ≤ Fintype.card Q := by omega
+    have hNextLe := A.minCorankLength_le_of_card_add_le hStrict
+    have hEqAdd := A.minCorankLength_succ_eq_add_corankGap hSync hr
+    omega
+  obtain ⟨extWord, hLen, hExtCard⟩ :=
+    A.exists_compression_le_choose hSync hr _ hBaseExact
+  have hGapLeExt : A.corankGap r ≤ extWord.length := by
+    have hComb : (A.image Finset.univ (baseWord ++ extWord)).card + (r + 1) ≤ Fintype.card Q := by
+      simpa [A.image_append] using hExtCard
+    have hNextLe := A.minCorankLength_le_of_card_add_le hComb
+    have hEqAdd := A.minCorankLength_succ_eq_add_corankGap hSync hr
+    rw [List.length_append, hBaseLen] at hNextLe
+    omega
+  exact hGapLeExt.trans hLen
 
 /-- Classical Pin–Frankl cubic upper bound `6 * rt(A) ≤ n^3 - n` for every synchronizing DFA. -/
 theorem Automaton.six_mul_resetThreshold_le_cube_sub {Q α : Type*} [Fintype Q] [DecidableEq Q]
