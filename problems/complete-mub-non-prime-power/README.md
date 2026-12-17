@@ -37,3 +37,9 @@ Suppose 2 divides d exactly once and an odd prime p≥5 divides d to odd order. 
 3. For any second ray C, let γ_B=b(A,B)b(B,C)b(C,A) at common neighbors. Thus sum γ_B^r=0 for all such r. Fourier inversion implies the multiset of γ_B² is invariant under multiplication by pth roots. Lift every such orbit to one p-cycle of roots with arbitrary signs. Each cycle sum is twice an algebraic integer because p is odd. But by summing the basis expansions, sum γ_B=(d−1)√d, which is not twice an algebraic integer. This rules out the constellation.
 
 The fourth roots of d argument alone would not have imposed this obstruction. The Galois calculation uses the volume rigidity of a saturated row in a Hilbert-space contraction and a prime filter on transition tensors. No exclusion for unrestricted phases follows yet.
+
+## Shorter proof without Fourier inversion (argument)
+
+Only r=4 needs the sign switch. For r=2 the ordinary symmetric tensor Gram identity works for the complete bases and the extra ray, or the same sign switch suffices. If z are the triangle phases, S_j the sums of jth powers, S₂=S₄=0 imply that S₁⁴ is eight times an algebraic integer. Indeed S₁²=2 times the sum over unordered pairs z_i z_j. The sum of squares of those pair terms vanishes since 2 times that sum is S₂²−S₄. Square once again. This is the first two levels of a Witt-type divisibility argument. It conflicts with S₁⁴=(d−1)⁴d².
+
+For r=2 and r=4 one can choose two decompositions without explicit Gauss sums. Work in a cyclotomic field containing all phases and the 24th roots. Unless d is 1,2,3 or 6 times a square there is a field automorphism fixing the 24th roots and negating √d. Let its exponent be a=1 mod 24. Choose a unit k so that (k+1)/r and (ak+1)/r are both units, taking k=r−1 mod 2r and k=1 mod 3 and avoiding 0,−1,−1/a at primes ≥5. Solve u=kv and u+v=r mod N. Repeat with ak in place of k. The signs in the two products are opposite since v² acts trivially on √d.
