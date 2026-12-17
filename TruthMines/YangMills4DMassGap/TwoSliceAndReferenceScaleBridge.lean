@@ -8089,4 +8089,1589 @@ theorem weakCoupling_extensive_zeroMomentum_octahedralClover_inv_beta_cube
   have h1 := hratio_var.trans hfluct_le_block
   linarith
 
+/-! ## Section 5: Sharp `Ω(β⁻²)` Fourth-Moment Dyson–Schwinger Coercivity, Zero-Momentum
+Susceptibility Spatial-Sum Identity, and Time-Evolved Per-Rung Variance-Loss Tracking -/
+
+/-- **Exact Non-Perturbative Fourth-Moment Dyson–Schwinger Identity**:
+At every inverse coupling `β ∈ ℝ`, link `e₀ : Link4D L`, and traceless Hermitian generator
+`B ∈ 𝔰𝔲(N)`, applying first-variation Haar integration by parts to
+`(actionFirstVar β e₀ B)³ · exp(-S_W(β, U))` yields:
+`⟨(actionFirstVar β e₀ B)⁴⟩_{N, L, β} = 3 · ⟨(actionFirstVar β e₀ B)² · actionSecondVar β e₀ B⟩_{N, L, β}`. -/
+theorem wilsonExpectation_pow_four_firstVar_eq_three_mul
+    {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (hL : ∀ μ, 2 ≤ L μ) (β : ℝ) (e₀ : Link4D L)
+    {B : Matrix (Fin N) (Fin N) ℂ} (hBH : B.IsHermitian) (hBtr : B.trace = 0) :
+    wilsonExpectation N L β (fun U => (actionFirstVar β e₀ B U) ^ 4) =
+      3 * wilsonExpectation N L β
+        (fun U => (actionFirstVar β e₀ B U) ^ 2 * actionSecondVar β e₀ B U) := by
+  let S : ℝ → GaugeConfig N L → ℝ := dsActionCurve_p20 β e₀ B hBH hBtr
+  let S1 : ℝ → GaugeConfig N L → ℝ := dsActionCurve1_p20 β e₀ B
+  let S2 : ℝ → GaugeConfig N L → ℝ := dsActionCurve2_p20 β e₀ B
+  let G : ℝ → GaugeConfig N L → ℝ := fun t U => (S1 t U) ^ 3 * Real.exp (-S t U)
+  let G' : ℝ → GaugeConfig N L → ℝ := fun t U =>
+    (3 * (S1 t U) ^ 2 * S2 t U - (S1 t U) ^ 4) * Real.exp (-S t U)
+  have hexp_cont : ∀ t : ℝ, Continuous (fun U : GaugeConfig N L => Real.exp (-S t U)) :=
+    fun t => (continuous_boltzmannWeight β).comp (continuous_const.mul continuous_id)
+  have hs1_cont : ∀ t : ℝ, Continuous (S1 t) := by
+    intro t; unfold S1 dsActionCurve1_p20
+    refine continuous_const.mul (continuous_finsetSum _ fun p _ => ?_)
+    have hc : Continuous (fun U : GaugeConfig N L =>
+        B * TruthMines.Core.unitaryExpCurve (rootedIncidentHolonomy U e₀ p).1 B t) :=
+      continuous_const.matrix_mul
+        ((continuous_rootedIncidentHolonomy e₀ p).matrix_mul continuous_const)
+    unfold Matrix.trace Matrix.diag
+    refine Complex.continuous_im.comp (continuous_finsetSum _ fun a _ => ?_)
+    have he : Continuous (fun M : Matrix (Fin N) (Fin N) ℂ => M a a) := by
+      change Continuous (fun M : Fin N → Fin N → ℂ => M a a)
+      exact (continuous_apply a).comp (continuous_apply a)
+    exact he.comp hc
+  have hs2_cont0 : Continuous (S2 0) := by
+    unfold S2 dsActionCurve2_p20
+    refine continuous_const.mul (continuous_finsetSum _ fun p _ => ?_)
+    have hc : Continuous (fun U : GaugeConfig N L =>
+        B ^ 2 * TruthMines.Core.unitaryExpCurve (rootedIncidentHolonomy U e₀ p).1 B 0) :=
+      continuous_const.matrix_mul
+        ((continuous_rootedIncidentHolonomy e₀ p).matrix_mul continuous_const)
+    unfold Matrix.trace Matrix.diag
+    refine Complex.continuous_re.comp (continuous_finsetSum _ fun a _ => ?_)
+    have he : Continuous (fun M : Matrix (Fin N) (Fin N) ℂ => M a a) := by
+      change Continuous (fun M : Fin N → Fin N → ℂ => M a a)
+      exact (continuous_apply a).comp (continuous_apply a)
+    exact he.comp hc
+  have hG_cont : ∀ t : ℝ, Continuous (G t) := fun t => ((hs1_cont t).pow 3).mul (hexp_cont t)
+  have hG'_cont0 : Continuous (G' 0) :=
+    (((continuous_const.mul ((hs1_cont 0).pow 2)).mul hs2_cont0).sub
+      ((hs1_cont 0).pow 4)).mul (hexp_cont 0)
+  have hexp_bdd : ∃ B0 : ℝ, 0 ≤ B0 ∧ ∀ (t : ℝ) (U : GaugeConfig N L),
+      |Real.exp (-S t U)| ≤ B0 := by
+    refine ⟨Real.exp (|β| * (2 * (Fintype.card (Plaquette4D L) : ℝ))),
+      le_of_lt (Real.exp_pos _), fun t U => ?_⟩
+    rw [abs_of_pos (Real.exp_pos _)]
+    apply Real.exp_le_exp.mpr
+    let Ut := singleLinkMultiplier e₀ (sunExp B hBH hBtr t) * U
+    calc
+      -S t U ≤ |S t U| := neg_le_abs _
+      _ = |β| * |∑ p : Plaquette4D L,
+            (1 - ((plaquetteHolonomy Ut p).1.trace.re) / (N : ℝ))| := by
+            unfold S dsActionCurve_p20 wilsonAction; exact abs_mul _ _
+      _ ≤ |β| * (2 * (Fintype.card (Plaquette4D L) : ℝ)) := by
+            refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg β)
+            calc
+              |∑ p : Plaquette4D L, (1 - ((plaquetteHolonomy Ut p).1.trace.re) / (N : ℝ))|
+                  ≤ ∑ p : Plaquette4D L,
+                      |1 - ((plaquetteHolonomy Ut p).1.trace.re) / (N : ℝ)| :=
+                    Finset.abs_sum_le_sum_abs _ _
+              _ ≤ ∑ _p : Plaquette4D L, (2 : ℝ) := by
+                    refine Finset.sum_le_sum fun p _ => ?_
+                    by_cases hN0 : N = 0
+                    · subst hN0; norm_num
+                    · have hNr : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hN0)
+                      have habs : |((plaquetteHolonomy Ut p).1.trace.re) / (N : ℝ)| ≤ 1 := by
+                        rw [abs_div, abs_of_pos hNr, div_le_one hNr]
+                        exact abs_re_trace_le_dim_of_mem_unitaryGroup
+                          ((Matrix.mem_specialUnitaryGroup_iff.mp (plaquetteHolonomy Ut p).2).1)
+                      have htri := abs_sub (1 : ℝ) (((plaquetteHolonomy Ut p).1.trace.re) / (N : ℝ))
+                      norm_num at htri; linarith
+              _ = 2 * (Fintype.card (Plaquette4D L) : ℝ) := by simp [mul_comm (2 : ℝ)]
+  have hs1_bdd : ∃ C1 : ℝ, 0 ≤ C1 ∧ ∀ (t : ℝ) (U : GaugeConfig N L), |S1 t U| ≤ C1 := by
+    let CB : ℝ := ∑ i : Fin N, ∑ j : Fin N, ‖B i j‖
+    have hCB : 0 ≤ CB := Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => norm_nonneg _
+    refine ⟨(|β| / (N : ℝ)) * (6 * CB), by positivity, fun t U => ?_⟩
+    unfold S1 dsActionCurve1_p20
+    rw [abs_mul, abs_div, show |(N : ℝ)| = (N : ℝ) from abs_of_nonneg (Nat.cast_nonneg N)]
+    refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+    calc
+      |∑ p ∈ incidentPlaquettes e₀,
+          ((B * TruthMines.Core.unitaryExpCurve (rootedIncidentHolonomy U e₀ p).1 B t).trace).im|
+          ≤ ∑ p ∈ incidentPlaquettes e₀,
+              |((B * TruthMines.Core.unitaryExpCurve (rootedIncidentHolonomy U e₀ p).1 B t).trace).im| :=
+            Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ _p ∈ incidentPlaquettes e₀, CB := by
+            refine Finset.sum_le_sum fun p _ => ?_
+            have hW := TruthMines.Core.unitaryExpCurve_mem_unitaryGroup
+              ((Matrix.mem_specialUnitaryGroup_iff.mp (rootedIncidentHolonomy U e₀ p).2).1) hBH t
+            refine (Complex.abs_im_le_norm _).trans ((norm_matrix_trace_mul_le_p20 _ _).trans ?_)
+            dsimp only [CB]
+            exact Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ =>
+              mul_le_of_le_one_right (norm_nonneg _) (entry_norm_le_one_of_mem_unitaryGroup hW j i)
+      _ ≤ 6 * CB := by
+            rw [Finset.sum_const, nsmul_eq_mul]
+            exact mul_le_mul_of_nonneg_right (by exact_mod_cast card_incidentPlaquettes_le_six e₀) hCB
+  have hs2_bdd : ∃ C2 : ℝ, 0 ≤ C2 ∧ ∀ (t : ℝ) (U : GaugeConfig N L), |S2 t U| ≤ C2 := by
+    let CB2 : ℝ := ∑ i : Fin N, ∑ j : Fin N, ‖(B ^ 2) i j‖
+    have hCB2 : 0 ≤ CB2 := Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => norm_nonneg _
+    refine ⟨(|β| / (N : ℝ)) * (6 * CB2), by positivity, fun t U => ?_⟩
+    unfold S2 dsActionCurve2_p20
+    rw [abs_mul, abs_div, show |(N : ℝ)| = (N : ℝ) from abs_of_nonneg (Nat.cast_nonneg N)]
+    refine mul_le_mul_of_nonneg_left ?_ (by positivity)
+    calc
+      |∑ p ∈ incidentPlaquettes e₀,
+          (((B ^ 2) * TruthMines.Core.unitaryExpCurve (rootedIncidentHolonomy U e₀ p).1 B t).trace).re|
+          ≤ ∑ p ∈ incidentPlaquettes e₀,
+              |(((B ^ 2) * TruthMines.Core.unitaryExpCurve (rootedIncidentHolonomy U e₀ p).1 B t).trace).re| :=
+            Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ _p ∈ incidentPlaquettes e₀, CB2 := by
+            refine Finset.sum_le_sum fun p _ => ?_
+            have hW := TruthMines.Core.unitaryExpCurve_mem_unitaryGroup
+              ((Matrix.mem_specialUnitaryGroup_iff.mp (rootedIncidentHolonomy U e₀ p).2).1) hBH t
+            refine (Complex.abs_re_le_norm _).trans ((norm_matrix_trace_mul_le_p20 _ _).trans ?_)
+            dsimp only [CB2]
+            exact Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ =>
+              mul_le_of_le_one_right (norm_nonneg _) (entry_norm_le_one_of_mem_unitaryGroup hW j i)
+      _ ≤ 6 * CB2 := by
+            rw [Finset.sum_const, nsmul_eq_mul]
+            exact mul_le_mul_of_nonneg_right (by exact_mod_cast card_incidentPlaquettes_le_six e₀) hCB2
+  rcases hexp_bdd with ⟨B0, hB0_nn, hB0⟩
+  rcases hs1_bdd with ⟨C1, hC1_nn, hC1⟩
+  rcases hs2_bdd with ⟨C2, hC2_nn, hC2⟩
+  have hG'_bdd : ∃ C : ℝ, ∀ (t : ℝ) (U : GaugeConfig N L), |G' t U| ≤ C := by
+    refine ⟨(3 * C1 ^ 2 * C2 + C1 ^ 4) * B0, fun t U => ?_⟩
+    dsimp only [G']
+    rw [abs_mul]
+    refine mul_le_mul ?_ (hB0 t U) (abs_nonneg _) (by positivity)
+    calc
+      |3 * (S1 t U) ^ 2 * S2 t U - (S1 t U) ^ 4|
+          ≤ |3 * (S1 t U) ^ 2 * S2 t U| + |(S1 t U) ^ 4| := abs_sub _ _
+      _ = 3 * |S1 t U| ^ 2 * |S2 t U| + |S1 t U| ^ 4 := by
+            rw [abs_mul, abs_mul, abs_of_nonneg (by norm_num : (0 : ℝ) ≤ 3), abs_pow, abs_pow]
+      _ ≤ 3 * C1 ^ 2 * C2 + C1 ^ 4 := by
+            refine add_le_add ?_ (pow_le_pow_left₀ (abs_nonneg _) (hC1 t U) 4)
+            have hsq := pow_le_pow_left₀ (abs_nonneg _) (hC1 t U) 2
+            exact mul_le_mul (mul_le_mul_of_nonneg_left hsq (by norm_num))
+              (hC2 t U) (abs_nonneg _) (by positivity)
+  have hG_deriv : ∀ (U : GaugeConfig N L) (t : ℝ),
+      HasDerivAt (fun r => G r U) (G' t U) t := by
+    intro U t
+    have hds := hasDerivAt_dsAction_and_dsObs_p20 hL β e₀
+      (ι := Empty) Empty.elim Empty.elim 0 B hBH hBtr
+    have hS : HasDerivAt (fun r => S r U) (S1 t U) t := hds.1 U t
+    have hS1 : HasDerivAt (fun r => S1 r U) (S2 t U) t := hds.2.1 U t
+    have hpow : HasDerivAt (fun r => (S1 r U) ^ 3) (3 * (S1 t U) ^ 2 * S2 t U) t := by
+      have hd := hS1.pow 3
+      exact hd.congr_deriv (by ring)
+    have hexp : HasDerivAt (fun r => Real.exp (-S r U)) (-(S1 t U) * Real.exp (-S t U)) t := by
+      have hd := (Real.hasDerivAt_exp (-S t U)).comp t hS.fun_neg
+      exact hd.congr_deriv (by ring)
+    exact (hpow.mul hexp).congr_deriv (by dsimp only [G']; ring)
+  have hI_const : ∀ t : ℝ,
+      ∫ U : GaugeConfig N L, G t U ∂(configHaar N L) =
+        ∫ U : GaugeConfig N L, (actionFirstVar β e₀ B U) ^ 3 * boltzmannWeight β U ∂(configHaar N L) := by
+    intro t
+    let Φ : GaugeConfig N L → ℝ := fun W => (actionFirstVar β e₀ B W) ^ 3 * boltzmannWeight β W
+    have hfn : (fun U : GaugeConfig N L => G t U) =
+        fun U => Φ (singleLinkMultiplier e₀ (sunExp B hBH hBtr t) * U) := by
+      funext U
+      have hs1_eq : S1 t U =
+          actionFirstVar β e₀ B (singleLinkMultiplier e₀ (sunExp B hBH hBtr t) * U) := by
+        unfold S1 dsActionCurve1_p20 actionFirstVar
+        refine congrArg ((β / (N : ℝ)) * ·) (Finset.sum_congr rfl fun p hp => ?_)
+        have hmem : e₀ ∈ boundaryFinset p := (Finset.mem_filter.mp hp).2
+        refine congrArg Complex.im ?_
+        rw [rootedIncidentHolonomy_singleLinkMultiplier_mem hL U e₀ (sunExp B hBH hBtr t) hmem]
+        set W := (rootedIncidentHolonomy U e₀ p).1
+        change (B * (W * TruthMines.Core.unitaryExp B t)).trace =
+          (B * (TruthMines.Core.unitaryExp B t * W)).trace
+        calc
+          (B * (W * TruthMines.Core.unitaryExp B t)).trace
+              = ((B * W) * TruthMines.Core.unitaryExp B t).trace := by rw [Matrix.mul_assoc]
+          _ = (TruthMines.Core.unitaryExp B t * (B * W)).trace := Matrix.trace_mul_comm _ _
+          _ = ((TruthMines.Core.unitaryExp B t * B) * W).trace := by rw [Matrix.mul_assoc]
+          _ = ((B * TruthMines.Core.unitaryExp B t) * W).trace := by
+                rw [unitaryExp_comm_self_p20 B t]
+          _ = (B * (TruthMines.Core.unitaryExp B t * W)).trace := by rw [Matrix.mul_assoc]
+      dsimp only [G, Φ]
+      rw [hs1_eq]
+      rfl
+    rw [hfn]
+    exact integral_mul_left_eq_self (μ := configHaar N L) Φ
+      (singleLinkMultiplier e₀ (sunExp B hBH hBtr t))
+  have hd_val := hasDerivAt_integral_compact_prob_p20 G G' 0 hG_cont hG'_cont0 hG'_bdd hG_deriv
+  have hd_zero : HasDerivAt
+      (fun t => ∫ U : GaugeConfig N L, G t U ∂(configHaar N L)) 0 0 := by
+    simp_rw [hI_const]
+    exact hasDerivAt_const 0 _
+  have hzero : ∫ U : GaugeConfig N L, G' 0 U ∂(configHaar N L) = 0 := hd_val.unique hd_zero
+  have hUt0 : ∀ U : GaugeConfig N L,
+      singleLinkMultiplier e₀ (sunExp B hBH hBtr 0) * U = U := by
+    intro U
+    have hsun0 : sunExp B hBH hBtr 0 = 1 := Subtype.ext (TruthMines.Core.unitaryExp_zero B)
+    have h1 : singleLinkMultiplier e₀ (sunExp B hBH hBtr 0) = 1 := by
+      rw [hsun0]; funext e; unfold singleLinkMultiplier; split_ifs <;> rfl
+    rw [h1, one_mul]
+  have hG'0 : ∀ U : GaugeConfig N L,
+      G' 0 U = (3 * ((actionFirstVar β e₀ B U) ^ 2 * actionSecondVar β e₀ B U) -
+          (actionFirstVar β e₀ B U) ^ 4) * boltzmannWeight β U := by
+    intro U
+    dsimp only [G', S, S1, S2]
+    unfold dsActionCurve_p20 dsActionCurve1_p20 dsActionCurve2_p20
+      actionFirstVar actionSecondVar boltzmannWeight
+    rw [hUt0 U]
+    simp_rw [TruthMines.Core.unitaryExpCurve_zero]
+    ring
+  simp_rw [hG'0] at hzero
+  have hc_a : Continuous (fun U : GaugeConfig N L =>
+      3 * ((actionFirstVar β e₀ B U) ^ 2 * actionSecondVar β e₀ B U) * boltzmannWeight β U) := by
+    have h1 : ∀ U, actionFirstVar β e₀ B U = S1 0 U := fun U => by
+      unfold S1 dsActionCurve1_p20 actionFirstVar
+      simp_rw [TruthMines.Core.unitaryExpCurve_zero]
+    have h2 : ∀ U, actionSecondVar β e₀ B U = S2 0 U := fun U => by
+      unfold S2 dsActionCurve2_p20 actionSecondVar
+      simp_rw [TruthMines.Core.unitaryExpCurve_zero]
+    simp_rw [h1, h2]
+    exact ((continuous_const.mul (((hs1_cont 0).pow 2).mul hs2_cont0)).mul
+      (continuous_boltzmannWeight β))
+  have hc_b : Continuous (fun U : GaugeConfig N L =>
+      (actionFirstVar β e₀ B U) ^ 4 * boltzmannWeight β U) := by
+    have h1 : ∀ U, actionFirstVar β e₀ B U = S1 0 U := fun U => by
+      unfold S1 dsActionCurve1_p20 actionFirstVar
+      simp_rw [TruthMines.Core.unitaryExpCurve_zero]
+    simp_rw [h1]
+    exact ((hs1_cont 0).pow 4).mul (continuous_boltzmannWeight β)
+  have hsub_eq : (fun U : GaugeConfig N L =>
+      (3 * ((actionFirstVar β e₀ B U) ^ 2 * actionSecondVar β e₀ B U) -
+          (actionFirstVar β e₀ B U) ^ 4) * boltzmannWeight β U) =
+      fun U =>
+        3 * ((actionFirstVar β e₀ B U) ^ 2 * actionSecondVar β e₀ B U) * boltzmannWeight β U -
+          (actionFirstVar β e₀ B U) ^ 4 * boltzmannWeight β U := by
+    funext U; ring
+  rw [hsub_eq, integral_sub
+      (hc_a.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))
+      (hc_b.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _))] at hzero
+  have heq_int : ∫ U : GaugeConfig N L,
+      (actionFirstVar β e₀ B U) ^ 4 * boltzmannWeight β U ∂(configHaar N L) =
+      3 * ∫ U : GaugeConfig N L,
+        ((actionFirstVar β e₀ B U) ^ 2 * actionSecondVar β e₀ B U) * boltzmannWeight β U
+          ∂(configHaar N L) := by
+    have hmul3 : ∫ U : GaugeConfig N L,
+        3 * ((actionFirstVar β e₀ B U) ^ 2 * actionSecondVar β e₀ B U) * boltzmannWeight β U
+          ∂(configHaar N L) =
+        3 * ∫ U : GaugeConfig N L,
+          ((actionFirstVar β e₀ B U) ^ 2 * actionSecondVar β e₀ B U) * boltzmannWeight β U
+            ∂(configHaar N L) := by
+      rw [← integral_const_mul]
+      refine integral_congr_ae (Filter.Eventually.of_forall fun U => by ring)
+    linarith
+  unfold wilsonExpectation
+  rw [heq_int, mul_div_assoc]
+
+private theorem trace_re_suGenerator_sq_le_one {N : ℕ} (hN : 1 ≤ N) (α : Fin N × Fin N) :
+    (((suGenerator N α) ^ 2).trace).re ≤ 1 := by
+  set E := TruthMines.Core.hermitianBasis N α
+  have hE_herm : E.IsHermitian := TruthMines.Core.hermitianBasis_isHermitian N α
+  have hE2_tr : (E ^ 2).trace = 1 := by
+    have hhs := TruthMines.Core.hsInner_hermitianBasis N α α
+    unfold TruthMines.Core.hsInner at hhs
+    rw [hE_herm.eq, ← sq] at hhs
+    simpa [E] using hhs
+  have hB2_eq : (suGenerator N α) ^ 2 =
+      E ^ 2 - ((2 * E.trace / (N : ℂ))) • E + ((E.trace ^ 2 / ((N : ℂ) ^ 2))) • (1 : Matrix (Fin N) (Fin N) ℂ) := by
+    have hdef : suGenerator N α = E - (E.trace / (N : ℂ)) • (1 : Matrix (Fin N) (Fin N) ℂ) := rfl
+    rw [hdef, sq, sub_mul, mul_sub, mul_sub, Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one,
+      Matrix.one_mul, Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul, smul_smul]
+    ext i j
+    simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul, sq]
+    ring
+  rw [hB2_eq, Matrix.trace_add, Matrix.trace_sub, Matrix.trace_smul, Matrix.trace_smul,
+    hE2_tr, Matrix.trace_one, Fintype.card_fin, smul_eq_mul, smul_eq_mul]
+  have hNc : (N : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr (by omega)
+  have htrE : E.trace = if α.1 = α.2 then 1 else 0 := trace_hermitianBasis N α
+  rw [htrE]
+  split_ifs
+  · have hsimp : (1 : ℂ) - 2 * 1 / (N : ℂ) * 1 + 1 ^ 2 / (N : ℂ) ^ 2 * (N : ℂ) =
+        1 - 1 / (N : ℂ) := by field_simp [hNc]; ring
+    rw [hsimp]
+    simp only [Complex.sub_re, Complex.one_re]
+    have hre : (1 / (N : ℂ)).re = 1 / (N : ℝ) := by
+      rw [one_div, one_div, ← Complex.ofReal_natCast, ← Complex.ofReal_inv, Complex.ofReal_re]
+    rw [hre]
+    have hpos : (0 : ℝ) ≤ 1 / (N : ℝ) := by positivity
+    linarith
+  · simp
+
+private theorem abs_re_trace_suGenerator_sq_mul_le_one {N : ℕ} (hN : 1 ≤ N)
+    (α : Fin N × Fin N) {W : Matrix (Fin N) (Fin N) ℂ}
+    (hW : W ∈ Matrix.unitaryGroup (Fin N) ℂ) :
+    |(((suGenerator N α) ^ 2 * W).trace).re| ≤ 1 := by
+  set B := suGenerator N α
+  have hBH : B.IsHermitian := suGenerator_isHermitian N α
+  let U : Matrix (Fin N) (Fin N) ℂ := (hBH.eigenvectorUnitary : Matrix (Fin N) (Fin N) ℂ)
+  have hU_mem : U ∈ Matrix.unitaryGroup (Fin N) ℂ := hBH.eigenvectorUnitary.2
+  have hUhU : Uᴴ * U = 1 := Matrix.mem_unitaryGroup_iff'.mp hU_mem
+  let lam : Fin N → ℝ := hBH.eigenvalues
+  have hB_spec : B = U * Matrix.diagonal (Complex.ofReal ∘ lam) * Uᴴ := by
+    simpa [U, lam, Unitary.conjStarAlgAut_apply, Matrix.star_eq_conjTranspose] using hBH.spectral_theorem
+  have hB2_spec : B ^ 2 = U * Matrix.diagonal (fun k => ((lam k ^ 2 : ℝ) : ℂ)) * Uᴴ := by
+    rw [sq, hB_spec]
+    calc
+      U * Matrix.diagonal (Complex.ofReal ∘ lam) * Uᴴ *
+          (U * Matrix.diagonal (Complex.ofReal ∘ lam) * Uᴴ)
+          = U * Matrix.diagonal (Complex.ofReal ∘ lam) * (Uᴴ * U) *
+              Matrix.diagonal (Complex.ofReal ∘ lam) * Uᴴ := by simp only [Matrix.mul_assoc]
+      _ = U * (Matrix.diagonal (Complex.ofReal ∘ lam) *
+              Matrix.diagonal (Complex.ofReal ∘ lam)) * Uᴴ := by
+            rw [hUhU, Matrix.mul_one]; simp only [Matrix.mul_assoc]
+      _ = U * Matrix.diagonal (fun k => ((lam k ^ 2 : ℝ) : ℂ)) * Uᴴ := by
+            rw [Matrix.diagonal_mul_diagonal]
+            congr 2; ext k; simp [sq]
+  let V : Matrix (Fin N) (Fin N) ℂ := Uᴴ * W * U
+  have hV_mem : V ∈ Matrix.unitaryGroup (Fin N) ℂ := by
+    have hUh_mem : Uᴴ ∈ Matrix.unitaryGroup (Fin N) ℂ :=
+      Matrix.mem_unitaryGroup_iff.mpr
+        (by rw [Matrix.star_eq_conjTranspose, Matrix.conjTranspose_conjTranspose]; exact hUhU)
+    exact Submonoid.mul_mem _ (Submonoid.mul_mem _ hUh_mem hW) hU_mem
+  have htr_eq : (B ^ 2 * W).trace = ∑ k : Fin N, ((lam k ^ 2 : ℝ) : ℂ) * V k k := by
+    rw [hB2_spec]
+    calc
+      (U * Matrix.diagonal (fun k => ((lam k ^ 2 : ℝ) : ℂ)) * Uᴴ * W).trace
+          = (U * (Matrix.diagonal (fun k => ((lam k ^ 2 : ℝ) : ℂ)) * (Uᴴ * W))).trace := by
+              simp only [Matrix.mul_assoc]
+      _ = (Matrix.diagonal (fun k => ((lam k ^ 2 : ℝ) : ℂ)) * (Uᴴ * W) * U).trace :=
+            Matrix.trace_mul_comm _ _
+      _ = (Matrix.diagonal (fun k => ((lam k ^ 2 : ℝ) : ℂ)) * V).trace := by
+            dsimp only [V]; simp only [Matrix.mul_assoc]
+      _ = ∑ k : Fin N, ((lam k ^ 2 : ℝ) : ℂ) * V k k := by
+            unfold Matrix.trace Matrix.diag
+            refine Finset.sum_congr rfl fun k _ => ?_
+            rw [Matrix.diagonal_mul]
+  have hsum_lam2 : (∑ k : Fin N, lam k ^ 2) = ((B ^ 2).trace).re := by
+    have htrB2 : (B ^ 2).trace = ∑ k : Fin N, ((lam k ^ 2 : ℝ) : ℂ) := by
+      rw [hB2_spec]
+      calc
+        (U * Matrix.diagonal (fun k => ((lam k ^ 2 : ℝ) : ℂ)) * Uᴴ).trace
+            = (Uᴴ * (U * Matrix.diagonal (fun k => ((lam k ^ 2 : ℝ) : ℂ)))).trace :=
+                Matrix.trace_mul_comm _ _
+        _ = ((Uᴴ * U) * Matrix.diagonal (fun k => ((lam k ^ 2 : ℝ) : ℂ))).trace := by
+              simp only [Matrix.mul_assoc]
+        _ = (Matrix.diagonal (fun k => ((lam k ^ 2 : ℝ) : ℂ))).trace := by
+              rw [hUhU, Matrix.one_mul]
+        _ = ∑ k : Fin N, ((lam k ^ 2 : ℝ) : ℂ) := Matrix.trace_diagonal _
+    rw [htrB2]
+    change _ = Complex.reAddGroupHom (∑ k : Fin N, ((lam k ^ 2 : ℝ) : ℂ))
+    rw [map_sum Complex.reAddGroupHom]
+    refine Finset.sum_congr rfl fun k _ => ?_
+    exact (Complex.ofReal_re (lam k ^ 2)).symm
+  calc
+    |((B ^ 2 * W).trace).re| ≤ ‖(B ^ 2 * W).trace‖ := Complex.abs_re_le_norm _
+    _ = ‖∑ k : Fin N, ((lam k ^ 2 : ℝ) : ℂ) * V k k‖ := by rw [htr_eq]
+    _ ≤ ∑ k : Fin N, ‖((lam k ^ 2 : ℝ) : ℂ) * V k k‖ := norm_sum_le _ _
+    _ ≤ ∑ k : Fin N, lam k ^ 2 := by
+          refine Finset.sum_le_sum fun k _ => ?_
+          rw [norm_mul, Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
+          exact mul_le_of_le_one_right (sq_nonneg _)
+            (entry_norm_le_one_of_mem_unitaryGroup hV_mem k k)
+    _ = ((B ^ 2).trace).re := hsum_lam2
+    _ ≤ 1 := trace_re_suGenerator_sq_le_one hN α
+
+/-- **Sharp Pointwise Second-Variation Bound Along Individual `𝔰𝔲(N)` Generators**:
+For every `N ≥ 1`, `β ≥ 0`, link `e₀`, and generator `α : Fin N × Fin N`,
+`|actionSecondVar β e₀ (suGenerator N α) U| ≤ 6 * β / N` uniformly in `U` and `L`. -/
+theorem abs_actionSecondVar_suGenerator_le
+    {N : ℕ} (hN : 1 ≤ N) {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    {β : ℝ} (hβ : 0 ≤ β) (e₀ : Link4D L) (α : Fin N × Fin N) (U : GaugeConfig N L) :
+    |actionSecondVar β e₀ (suGenerator N α) U| ≤ 6 * β / (N : ℝ) := by
+  unfold actionSecondVar
+  have hNr_pos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr (by omega)
+  rw [abs_mul, abs_of_nonneg (div_nonneg hβ (le_of_lt hNr_pos))]
+  calc
+    (β / (N : ℝ)) * |∑ p ∈ incidentPlaquettes e₀,
+        (((suGenerator N α) ^ 2 * (rootedIncidentHolonomy U e₀ p).1).trace).re|
+        ≤ (β / (N : ℝ)) * ∑ p ∈ incidentPlaquettes e₀,
+            |(((suGenerator N α) ^ 2 * (rootedIncidentHolonomy U e₀ p).1).trace).re| :=
+          mul_le_mul_of_nonneg_left (Finset.abs_sum_le_sum_abs _ _) (by positivity)
+    _ ≤ (β / (N : ℝ)) * ∑ _p ∈ incidentPlaquettes e₀, (1 : ℝ) :=
+          mul_le_mul_of_nonneg_left
+            (Finset.sum_le_sum fun p _ =>
+              abs_re_trace_suGenerator_sq_mul_le_one hN α
+                ((Matrix.mem_specialUnitaryGroup_iff.mp (rootedIncidentHolonomy U e₀ p).2).1))
+            (by positivity)
+    _ ≤ (β / (N : ℝ)) * 6 := by
+          rw [Finset.sum_const, nsmul_eq_mul, mul_one]
+          exact mul_le_mul_of_nonneg_left
+            (by exact_mod_cast card_incidentPlaquettes_le_six e₀) (by positivity)
+    _ = 6 * β / (N : ℝ) := by ring
+
+/-- **Sharp `Ω(β⁻²)` All-`SU(N)` (`N ≥ 2`), 4D-Volume-Uniform, `N`-Uniform Conditional-Gibbs
+Dyson–Schwinger Coercivity Bound**:
+Upgrades `linkGibbsUpdate_fluct_indexedPlaquette_ge_inv_beta_cube` from `Ω(β⁻³)` to sharp
+**`Ω(β⁻²)`** (matching Lee `10.5281/zenodo.24150425`'s `SU(2)` exponent across all `SU(N)` and
+directly on conditional Gibbs variance) by bounding `⟨(∑_α X_α²)²⟩_β ≤ N² ∑_α ⟨X_α⁴⟩_β = 3 N² ∑_α ⟨X_α² Y_α⟩_β ≤ 108 (N² - 1) β²`
+via `wilsonExpectation_pow_four_firstVar_eq_three_mul` and `abs_actionSecondVar_suGenerator_le`.
+For every `N ≥ 2`, `β > 0`, `∀ μ, 2 ≤ L μ`, link `e₀`, and finite linear plaquette functional
+`F(U) = ∑ i : ι, w(i) * ((1 / N) Re Tr(U_{ps(i)})) + c₀`:
+`((N² - 1) * (∑_{i : e₀ ∈ boundaryFinset(ps i)} w(i) * ⟨P_{ps(i)}⟩_β)²) / (288 * N² * β²)
+  ≤ ⟨(F - linkGibbsUpdate e₀ β F)²⟩_{N, L, β}`. -/
+theorem linkGibbsUpdate_fluct_indexedPlaquette_ge_inv_beta_sq
+    {N : ℕ} (hN : 2 ≤ N) {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (hL : ∀ μ, 2 ≤ L μ) {β : ℝ} (hβ : 0 < β) (e₀ : Link4D L)
+    {ι : Type*} [Fintype ι] (ps : ι → Plaquette4D L) (w : ι → ℝ) (c₀ : ℝ) :
+    let F : GaugeConfig N L → ℝ := fun U =>
+      (∑ i : ι, w i * (((plaquetteHolonomy U (ps i)).1.trace.re) / (N : ℝ))) + c₀
+    (((N : ℝ) ^ 2 - 1) *
+        (∑ i ∈ Finset.univ.filter (fun i => e₀ ∈ boundaryFinset (ps i)),
+          w i * wilsonExpectation N L β
+            (fun U => ((plaquetteHolonomy U (ps i)).1.trace.re) / (N : ℝ))) ^ 2) /
+        (288 * (N : ℝ) ^ 2 * β ^ 2) ≤
+      wilsonExpectation N L β (fun U => (F U - linkGibbsUpdate e₀ β F U) ^ 2) := by
+  intro F
+  have hN1 : 1 ≤ N := by omega
+  have hNr_pos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr (by omega)
+  have hNr : (N : ℝ) ≠ 0 := ne_of_gt hNr_pos
+  have hN2_sub_pos : (0 : ℝ) < (N : ℝ) ^ 2 - 1 := by
+    have h2 : (2 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN
+    nlinarith
+  let A : GaugeConfig N L → ℝ := fun U =>
+    ∑ α : Fin N × Fin N, (actionFirstVar β e₀ (suGenerator N α) U) ^ 2
+  let D : GaugeConfig N L → ℝ := fun U =>
+    ∑ α : Fin N × Fin N, actionSecondVar β e₀ (suGenerator N α) U
+  let K_ds : GaugeConfig N L → ℝ := fun U =>
+    ∑ α : Fin N × Fin N,
+      ((actionFirstVar β e₀ (suGenerator N α) U) ^ 2 -
+        actionSecondVar β e₀ (suGenerator N α) U)
+  let Δ : GaugeConfig N L → ℝ := fun U => F U - linkGibbsUpdate e₀ β F U
+  have hK_eq : ∀ U : GaugeConfig N L, K_ds U = A U - D U := fun U =>
+    Finset.sum_sub_distrib _ _
+  have hc1 : ∀ α : Fin N × Fin N,
+      Continuous (fun U : GaugeConfig N L => actionFirstVar β e₀ (suGenerator N α) U) := by
+    intro α; unfold actionFirstVar
+    refine continuous_const.mul (continuous_finsetSum _ fun p _ => ?_)
+    have hc : Continuous (fun U : GaugeConfig N L =>
+        suGenerator N α * (rootedIncidentHolonomy U e₀ p).1) :=
+      continuous_const.matrix_mul (continuous_rootedIncidentHolonomy e₀ p)
+    unfold Matrix.trace Matrix.diag
+    refine Complex.continuous_im.comp (continuous_finsetSum _ fun a _ => ?_)
+    have he : Continuous (fun M : Matrix (Fin N) (Fin N) ℂ => M a a) := by
+      change Continuous (fun M : Fin N → Fin N → ℂ => M a a)
+      exact (continuous_apply a).comp (continuous_apply a)
+    exact he.comp hc
+  have hc2 : ∀ α : Fin N × Fin N,
+      Continuous (fun U : GaugeConfig N L => actionSecondVar β e₀ (suGenerator N α) U) := by
+    intro α; unfold actionSecondVar
+    refine continuous_const.mul (continuous_finsetSum _ fun p _ => ?_)
+    have hc : Continuous (fun U : GaugeConfig N L =>
+        (suGenerator N α) ^ 2 * (rootedIncidentHolonomy U e₀ p).1) :=
+      continuous_const.matrix_mul (continuous_rootedIncidentHolonomy e₀ p)
+    unfold Matrix.trace Matrix.diag
+    refine Complex.continuous_re.comp (continuous_finsetSum _ fun a _ => ?_)
+    have he : Continuous (fun M : Matrix (Fin N) (Fin N) ℂ => M a a) := by
+      change Continuous (fun M : Fin N → Fin N → ℂ => M a a)
+      exact (continuous_apply a).comp (continuous_apply a)
+    exact he.comp hc
+  have hA_cont : Continuous A := continuous_finsetSum _ fun α _ => (hc1 α).pow 2
+  have hD_cont : Continuous D := continuous_finsetSum _ fun α _ => hc2 α
+  have hK_cont : Continuous K_ds := by
+    have hfn : K_ds = fun U => A U - D U := funext hK_eq
+    rw [hfn]; exact hA_cont.sub hD_cont
+  have hF_cont : Continuous F :=
+    (continuous_finsetSum _ fun i _ =>
+      continuous_const.mul
+        ((Complex.continuous_re.comp
+          ((continuous_plaquetteHolonomy (ps i)).subtype_val.matrix_trace)).div_const _)).add
+      continuous_const
+  have hΔ_cont : Continuous Δ := hF_cont.sub (continuous_linkGibbsUpdate e₀ β hF_cont)
+  have hexp_mono : ∀ {f₁ f₂ : GaugeConfig N L → ℝ},
+      Continuous f₁ → Continuous f₂ → (∀ U, f₁ U ≤ f₂ U) →
+      wilsonExpectation N L β f₁ ≤ wilsonExpectation N L β f₂ := by
+    intro f₁ f₂ hf₁ hf₂ hle
+    unfold wilsonExpectation
+    refine div_le_div_of_nonneg_right ?_ (le_of_lt (partitionFunction_pos N L β))
+    exact integral_mono
+      ((hf₁.mul (continuous_boltzmannWeight β)).integrable_of_hasCompactSupport
+        (HasCompactSupport.of_compactSpace _))
+      ((hf₂.mul (continuous_boltzmannWeight β)).integrable_of_hasCompactSupport
+        (HasCompactSupport.of_compactSpace _))
+      fun U => mul_le_mul_of_nonneg_right (hle U) (le_of_lt (boltzmannWeight_pos β U))
+  have hD_abs : ∀ U : GaugeConfig N L, |D U| ≤ 6 * β * (((N : ℝ) ^ 2 - 1) / (N : ℝ)) := by
+    intro U
+    have hD_val : D U = β * (((N : ℝ) ^ 2 - 1) / (N : ℝ)) *
+        ∑ p ∈ incidentPlaquettes e₀, (((plaquetteHolonomy U p).1.trace.re) / (N : ℝ)) := by
+      dsimp only [D]
+      unfold actionSecondVar
+      rw [← Finset.mul_sum, Finset.sum_comm]
+      have hterm : ∀ p ∈ incidentPlaquettes e₀,
+          (∑ α : Fin N × Fin N,
+            (((suGenerator N α) ^ 2 * (rootedIncidentHolonomy U e₀ p).1).trace).re) =
+            ((N : ℝ) - 1 / (N : ℝ)) * ((plaquetteHolonomy U p).1.trace.re) := by
+        intro p _
+        have hsum_re : (∑ α : Fin N × Fin N,
+            (((suGenerator N α) ^ 2 * (rootedIncidentHolonomy U e₀ p).1).trace).re) =
+            ((∑ α : Fin N × Fin N,
+              ((suGenerator N α) ^ 2 * (rootedIncidentHolonomy U e₀ p).1).trace)).re := by
+          change _ = Complex.reAddGroupHom (∑ α : Fin N × Fin N, _)
+          exact (map_sum Complex.reAddGroupHom _ _).symm
+        rw [hsum_re, ← Matrix.trace_sum, ← Finset.sum_mul, sum_suGenerator_sq hN1,
+          Matrix.smul_mul, Matrix.one_mul, Matrix.trace_smul, smul_eq_mul]
+        have hre_mul : (((((N : ℝ) - 1 / (N : ℝ) : ℝ) : ℂ) *
+            (rootedIncidentHolonomy U e₀ p).1.trace).re) =
+            ((N : ℝ) - 1 / (N : ℝ)) * ((rootedIncidentHolonomy U e₀ p).1.trace).re := by
+          rw [Complex.mul_re, Complex.ofReal_re, Complex.ofReal_im, zero_mul, sub_zero]
+        rw [hre_mul, re_trace_rootedIncidentHolonomy]
+      rw [Finset.sum_congr rfl hterm, ← Finset.mul_sum]
+      have hsd : (∑ p ∈ incidentPlaquettes e₀, ((plaquetteHolonomy U p).1.trace.re) / (N : ℝ)) =
+          (∑ p ∈ incidentPlaquettes e₀, (plaquetteHolonomy U p).1.trace.re) / (N : ℝ) :=
+        (Finset.sum_div (incidentPlaquettes e₀)
+          (fun p => (plaquetteHolonomy U p).1.trace.re) (N : ℝ)).symm
+      rw [hsd]
+      field_simp [hNr]
+    have hcoeff_nn : 0 ≤ β * (((N : ℝ) ^ 2 - 1) / (N : ℝ)) := by positivity
+    rw [hD_val, abs_mul, abs_of_nonneg hcoeff_nn,
+      show 6 * β * (((N : ℝ) ^ 2 - 1) / (N : ℝ)) = β * (((N : ℝ) ^ 2 - 1) / (N : ℝ)) * 6 by ring]
+    refine mul_le_mul_of_nonneg_left ?_ hcoeff_nn
+    calc
+      |∑ p ∈ incidentPlaquettes e₀, ((plaquetteHolonomy U p).1.trace.re) / (N : ℝ)|
+          ≤ ∑ p ∈ incidentPlaquettes e₀, |((plaquetteHolonomy U p).1.trace.re) / (N : ℝ)| :=
+            Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ _p ∈ incidentPlaquettes e₀, (1 : ℝ) := by
+            refine Finset.sum_le_sum fun p _ => ?_
+            rw [abs_div, abs_of_pos hNr_pos, div_le_one hNr_pos]
+            exact abs_re_trace_le_dim_of_mem_unitaryGroup
+              ((Matrix.mem_specialUnitaryGroup_iff.mp (plaquetteHolonomy U p).2).1)
+      _ ≤ 6 := by
+            rw [Finset.sum_const, nsmul_eq_mul, mul_one]
+            exact_mod_cast card_incidentPlaquettes_le_six e₀
+  have hED_le : wilsonExpectation N L β D ≤ 6 * β * (((N : ℝ) ^ 2 - 1) / (N : ℝ)) := by
+    have h := hexp_mono hD_cont continuous_const fun U => (le_abs_self (D U)).trans (hD_abs U)
+    rwa [wilsonExpectation_const] at h
+  have hED2_le : wilsonExpectation N L β (fun U => (D U) ^ 2) ≤
+      36 * ((N : ℝ) ^ 2 - 1) * β ^ 2 := by
+    have h := hexp_mono (hD_cont.pow 2) continuous_const fun U => by
+      have habs := hD_abs U
+      have hsq : |D U| ^ 2 ≤ (6 * β * (((N : ℝ) ^ 2 - 1) / (N : ℝ))) ^ 2 :=
+        pow_le_pow_left₀ (abs_nonneg _) habs 2
+      rw [sq_abs] at hsq
+      have hrat : (((N : ℝ) ^ 2 - 1) / (N : ℝ)) ^ 2 ≤ (N : ℝ) ^ 2 - 1 := by
+        have h1 : (N : ℝ) ^ 2 - 1 ≤ (N : ℝ) ^ 2 := by linarith
+        have h2 : ((N : ℝ) ^ 2 - 1) / (N : ℝ) ^ 2 ≤ 1 :=
+          (div_le_one (sq_pos_of_pos hNr_pos)).mpr h1
+        calc
+          (((N : ℝ) ^ 2 - 1) / (N : ℝ)) ^ 2
+              = ((N : ℝ) ^ 2 - 1) * (((N : ℝ) ^ 2 - 1) / (N : ℝ) ^ 2) := by ring
+          _ ≤ ((N : ℝ) ^ 2 - 1) * 1 :=
+                mul_le_mul_of_nonneg_left h2 (le_of_lt hN2_sub_pos)
+          _ = (N : ℝ) ^ 2 - 1 := mul_one _
+      calc
+        (D U) ^ 2 ≤ (6 * β * (((N : ℝ) ^ 2 - 1) / (N : ℝ))) ^ 2 := hsq
+        _ = 36 * β ^ 2 * (((N : ℝ) ^ 2 - 1) / (N : ℝ)) ^ 2 := by ring
+        _ ≤ 36 * β ^ 2 * ((N : ℝ) ^ 2 - 1) :=
+              mul_le_mul_of_nonneg_left hrat (by positivity)
+        _ = 36 * ((N : ℝ) ^ 2 - 1) * β ^ 2 := by ring
+    rwa [wilsonExpectation_const] at h
+  -- Fourth-moment Casimir bound: `E[A²] ≤ N² ∑_α E[X_α⁴] ≤ 108 (N² - 1) β²`
+  have hEA2_le : wilsonExpectation N L β (fun U => (A U) ^ 2) ≤
+      108 * ((N : ℝ) ^ 2 - 1) * β ^ 2 := by
+    have hpt_cs : ∀ U : GaugeConfig N L,
+        (A U) ^ 2 ≤ ((N : ℝ) ^ 2) *
+          ∑ α : Fin N × Fin N, (actionFirstVar β e₀ (suGenerator N α) U) ^ 4 := by
+      intro U
+      dsimp only [A]
+      set s : Finset (Fin N × Fin N) := Finset.univ
+      set a : Fin N × Fin N → ℝ := fun α => (actionFirstVar β e₀ (suGenerator N α) U) ^ 2
+      have hcard : (s.card : ℝ) = (N : ℝ) ^ 2 := by
+        simp [s, Fintype.card_prod, sq]
+      have hnn : 0 ≤ ∑ α ∈ s, ∑ γ ∈ s, (a α - a γ) ^ 2 :=
+        Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => sq_nonneg _
+      have hexp : (∑ α ∈ s, ∑ γ ∈ s, (a α - a γ) ^ 2) =
+          2 * ((s.card : ℝ) * ∑ α ∈ s, (a α) ^ 2 - (∑ α ∈ s, a α) ^ 2) := by
+        have hsub : ∀ α γ : Fin N × Fin N,
+            (a α - a γ) ^ 2 = (a α) ^ 2 - 2 * a α * a γ + (a γ) ^ 2 := fun _ _ => by ring
+        simp_rw [hsub, Finset.sum_add_distrib, Finset.sum_sub_distrib]
+        have h1 : (∑ α ∈ s, ∑ _γ ∈ s, (a α) ^ 2) = (s.card : ℝ) * ∑ α ∈ s, (a α) ^ 2 := by
+          simp [Finset.mul_sum]
+        have h2 : (∑ _α ∈ s, ∑ γ ∈ s, (a γ) ^ 2) = (s.card : ℝ) * ∑ γ ∈ s, (a γ) ^ 2 := by
+          rw [Finset.sum_const, nsmul_eq_mul]
+        have hmid : (∑ α ∈ s, ∑ γ ∈ s, 2 * a α * a γ) = 2 * (∑ α ∈ s, a α) ^ 2 := by
+          rw [sq, Finset.sum_mul, Finset.mul_sum]
+          refine Finset.sum_congr rfl fun α _ => ?_
+          rw [Finset.mul_sum, Finset.mul_sum]
+          exact Finset.sum_congr rfl fun γ _ => by ring
+        rw [h1, h2, hmid]; ring
+      have hpow4 : ∀ α : Fin N × Fin N, (a α) ^ 2 = (actionFirstVar β e₀ (suGenerator N α) U) ^ 4 :=
+        fun α => by dsimp only [a]; ring
+      simp_rw [hpow4] at hexp
+      rw [hcard] at hexp
+      linarith
+    have hE_le_sum4 : wilsonExpectation N L β (fun U => (A U) ^ 2) ≤
+        ((N : ℝ) ^ 2) * ∑ α : Fin N × Fin N,
+          wilsonExpectation N L β (fun U => (actionFirstVar β e₀ (suGenerator N α) U) ^ 4) := by
+      have h1 := hexp_mono (f₁ := fun U => (A U) ^ 2)
+        (f₂ := fun U => ((N : ℝ) ^ 2) *
+          ∑ α : Fin N × Fin N, (actionFirstVar β e₀ (suGenerator N α) U) ^ 4)
+        (hA_cont.pow 2)
+        (continuous_const.mul (continuous_finsetSum _ fun α _ => (hc1 α).pow 4)) hpt_cs
+      rw [wilsonExpectation_const_mul] at h1
+      have hsum_eq : wilsonExpectation N L β
+          (fun U => ∑ α : Fin N × Fin N, (actionFirstVar β e₀ (suGenerator N α) U) ^ 4) =
+          ∑ α : Fin N × Fin N,
+            wilsonExpectation N L β (fun U => (actionFirstVar β e₀ (suGenerator N α) U) ^ 4) := by
+        unfold wilsonExpectation
+        rw [← Finset.sum_div]
+        apply congrArg (· / partitionFunction N L β)
+        simp_rw [Finset.sum_mul]
+        exact integral_finsetSum (f := fun (α : Fin N × Fin N) (U : GaugeConfig N L) =>
+            (actionFirstVar β e₀ (suGenerator N α) U) ^ 4 * boltzmannWeight β U)
+          Finset.univ fun α _ =>
+          (((hc1 α).pow 4).mul (continuous_boltzmannWeight β)).integrable_of_hasCompactSupport
+            (HasCompactSupport.of_compactSpace _)
+      rwa [hsum_eq] at h1
+    have h4_le_2 : ∀ α : Fin N × Fin N,
+        wilsonExpectation N L β (fun U => (actionFirstVar β e₀ (suGenerator N α) U) ^ 4) ≤
+          (18 * β / (N : ℝ)) *
+            wilsonExpectation N L β (fun U => (actionFirstVar β e₀ (suGenerator N α) U) ^ 2) := by
+      intro α
+      rw [wilsonExpectation_pow_four_firstVar_eq_three_mul hL β e₀
+          (suGenerator_isHermitian N α) (suGenerator_trace_eq_zero hN1 α)]
+      have hle := hexp_mono
+        (f₁ := fun U => (actionFirstVar β e₀ (suGenerator N α) U) ^ 2 *
+          actionSecondVar β e₀ (suGenerator N α) U)
+        (f₂ := fun U => (6 * β / (N : ℝ)) * (actionFirstVar β e₀ (suGenerator N α) U) ^ 2)
+        (((hc1 α).pow 2).mul (hc2 α))
+        (continuous_const.mul ((hc1 α).pow 2)) fun U => by
+        have hY := (le_abs_self _).trans
+          (abs_actionSecondVar_suGenerator_le hN1 (le_of_lt hβ) e₀ α U)
+        have h := mul_le_mul_of_nonneg_left hY (sq_nonneg (actionFirstVar β e₀ (suGenerator N α) U))
+        linarith
+      rw [wilsonExpectation_const_mul] at hle
+      have hmul := mul_le_mul_of_nonneg_left hle (by norm_num : (0 : ℝ) ≤ 3)
+      exact hmul.trans (le_of_eq (by ring))
+    have hsum_sq_eq_ED : (∑ α : Fin N × Fin N,
+        wilsonExpectation N L β (fun U => (actionFirstVar β e₀ (suGenerator N α) U) ^ 2)) =
+        wilsonExpectation N L β D := by
+      have hstep : ∀ α : Fin N × Fin N,
+          wilsonExpectation N L β (fun U => (actionFirstVar β e₀ (suGenerator N α) U) ^ 2) =
+          wilsonExpectation N L β (fun U => actionSecondVar β e₀ (suGenerator N α) U) :=
+        fun α => wilsonExpectation_sq_firstVar_eq_secondVar hL β e₀
+          (suGenerator_isHermitian N α) (suGenerator_trace_eq_zero hN1 α)
+      simp_rw [hstep]
+      unfold wilsonExpectation D
+      rw [← Finset.sum_div]
+      apply congrArg (· / partitionFunction N L β)
+      simp_rw [Finset.sum_mul]
+      exact (integral_finsetSum (f := fun (α : Fin N × Fin N) (U : GaugeConfig N L) =>
+          actionSecondVar β e₀ (suGenerator N α) U * boltzmannWeight β U)
+        Finset.univ fun α _ =>
+        ((hc2 α).mul (continuous_boltzmannWeight β)).integrable_of_hasCompactSupport
+          (HasCompactSupport.of_compactSpace _)).symm
+    calc
+      wilsonExpectation N L β (fun U => (A U) ^ 2)
+          ≤ ((N : ℝ) ^ 2) * ∑ α : Fin N × Fin N,
+              (18 * β / (N : ℝ)) *
+                wilsonExpectation N L β (fun U => (actionFirstVar β e₀ (suGenerator N α) U) ^ 2) :=
+            hE_le_sum4.trans (mul_le_mul_of_nonneg_left
+              (Finset.sum_le_sum fun α _ => h4_le_2 α) (sq_nonneg _))
+      _ = ((N : ℝ) ^ 2) * ((18 * β / (N : ℝ)) * wilsonExpectation N L β D) := by
+            rw [← Finset.mul_sum, hsum_sq_eq_ED]
+      _ ≤ ((N : ℝ) ^ 2) * ((18 * β / (N : ℝ)) * (6 * β * (((N : ℝ) ^ 2 - 1) / (N : ℝ)))) :=
+            mul_le_mul_of_nonneg_left
+              (mul_le_mul_of_nonneg_left hED_le (by positivity)) (sq_nonneg _)
+      _ = 108 * ((N : ℝ) ^ 2 - 1) * β ^ 2 := by field_simp [hNr]; ring
+  let W_upper : ℝ := 288 * ((N : ℝ) ^ 2 - 1) * β ^ 2
+  have hW_pos : 0 < W_upper := by positivity
+  have hEK2_le : wilsonExpectation N L β (fun U => (K_ds U) ^ 2) ≤ W_upper := by
+    have hpt_K2 : ∀ U : GaugeConfig N L, (K_ds U) ^ 2 ≤ 2 * (A U) ^ 2 + 2 * (D U) ^ 2 := by
+      intro U
+      have hnn : 0 ≤ (A U + D U) ^ 2 := sq_nonneg _
+      have hid : 2 * (A U) ^ 2 + 2 * (D U) ^ 2 - (K_ds U) ^ 2 = (A U + D U) ^ 2 := by
+        rw [hK_eq U]; ring
+      linarith
+    have hK2 := hexp_mono (f₁ := fun U => (K_ds U) ^ 2)
+      (f₂ := fun U => (2 : ℝ) * (A U) ^ 2 + (2 : ℝ) * (D U) ^ 2)
+      (hK_cont.pow 2)
+      ((continuous_const.mul (hA_cont.pow 2)).add (continuous_const.mul (hD_cont.pow 2))) hpt_K2
+    rw [wilsonExpectation_add β
+        (f := fun U => (2 : ℝ) * (A U) ^ 2) (g := fun U => (2 : ℝ) * (D U) ^ 2)
+        (continuous_const.mul (hA_cont.pow 2)) (continuous_const.mul (hD_cont.pow 2)),
+      wilsonExpectation_const_mul, wilsonExpectation_const_mul] at hK2
+    have hcomb : 2 * (108 * ((N : ℝ) ^ 2 - 1) * β ^ 2) +
+        2 * (36 * ((N : ℝ) ^ 2 - 1) * β ^ 2) = W_upper := by dsimp only [W_upper]; ring
+    exact hK2.trans ((add_le_add
+      (mul_le_mul_of_nonneg_left hEA2_le (by norm_num))
+      (mul_le_mul_of_nonneg_left hED2_le (by norm_num))).trans (le_of_eq hcomb))
+  -- Quadratic Cauchy–Schwarz with `t₀ = -m_val / W_upper`
+  set m_val : ℝ := wilsonExpectation N L β (fun U => Δ U * K_ds U)
+  set t₀ : ℝ := -m_val / W_upper
+  have hquad_nn : 0 ≤ wilsonExpectation N L β (fun U => (t₀ * K_ds U + Δ U) ^ 2) := by
+    unfold wilsonExpectation
+    exact div_nonneg
+      (integral_nonneg fun U => mul_nonneg (sq_nonneg _) (le_of_lt (boltzmannWeight_pos β U)))
+      (le_of_lt (partitionFunction_pos N L β))
+  have hquad_exp : wilsonExpectation N L β (fun U => (t₀ * K_ds U + Δ U) ^ 2) =
+      t₀ ^ 2 * wilsonExpectation N L β (fun U => (K_ds U) ^ 2) +
+        (2 * t₀) * m_val + wilsonExpectation N L β (fun U => (Δ U) ^ 2) := by
+    have hpt : (fun U : GaugeConfig N L => (t₀ * K_ds U + Δ U) ^ 2) =
+        fun U => (t₀ ^ 2 * (K_ds U) ^ 2 + (2 * t₀) * (Δ U * K_ds U)) + (Δ U) ^ 2 := by
+      funext U; ring
+    rw [hpt,
+      wilsonExpectation_add β
+        (f := fun U => t₀ ^ 2 * (K_ds U) ^ 2 + (2 * t₀) * (Δ U * K_ds U))
+        (g := fun U => (Δ U) ^ 2)
+        ((continuous_const.mul (hK_cont.pow 2)).add
+          (continuous_const.mul (hΔ_cont.mul hK_cont)))
+        (hΔ_cont.pow 2),
+      wilsonExpectation_add β
+        (f := fun U => t₀ ^ 2 * (K_ds U) ^ 2)
+        (g := fun U => (2 * t₀) * (Δ U * K_ds U))
+        (continuous_const.mul (hK_cont.pow 2))
+        (continuous_const.mul (hΔ_cont.mul hK_cont)),
+      wilsonExpectation_const_mul, wilsonExpectation_const_mul]
+  rw [hquad_exp] at hquad_nn
+  have ht2_le : t₀ ^ 2 * wilsonExpectation N L β (fun U => (K_ds U) ^ 2) ≤ t₀ ^ 2 * W_upper :=
+    mul_le_mul_of_nonneg_left hEK2_le (sq_nonneg t₀)
+  have ht_alg : t₀ ^ 2 * W_upper + (2 * t₀) * m_val = -(m_val ^ 2 / W_upper) := by
+    dsimp only [t₀]; field_simp [ne_of_gt hW_pos]; ring
+  have hcs_final : m_val ^ 2 / W_upper ≤ wilsonExpectation N L β (fun U => (Δ U) ^ 2) := by
+    linarith
+  have hm_eq : m_val = -(((N : ℝ) ^ 2 - 1) / (N : ℝ)) *
+      ∑ i ∈ Finset.univ.filter (fun i => e₀ ∈ boundaryFinset (ps i)),
+        w i * wilsonExpectation N L β
+          (fun U => ((plaquetteHolonomy U (ps i)).1.trace.re) / (N : ℝ)) :=
+    (dysonSchwinger_linkGibbsUpdate_secondVar_indexedPlaquette hN1 hL β e₀ ps w c₀).symm
+  have hrat_eq : m_val ^ 2 / W_upper =
+      (((N : ℝ) ^ 2 - 1) *
+        (∑ i ∈ Finset.univ.filter (fun i => e₀ ∈ boundaryFinset (ps i)),
+          w i * wilsonExpectation N L β
+            (fun U => ((plaquetteHolonomy U (ps i)).1.trace.re) / (N : ℝ))) ^ 2) /
+        (288 * (N : ℝ) ^ 2 * β ^ 2) := by
+    rw [hm_eq]
+    dsimp only [W_upper]
+    have hN2_ne : ((N : ℝ) ^ 2 - 1) ≠ 0 := ne_of_gt hN2_sub_pos
+    have hβ_ne : β ≠ 0 := ne_of_gt hβ
+    field_simp [hNr, hN2_ne, hβ_ne]
+  rwa [hrat_eq] at hcs_final
+
+/-- **Sharp `Ω(β⁻²)` All-`SU(N)` (`N ≥ 2`), 4D-Volume-Uniform, `N`-Uniform Single-Plaquette
+Conditional-Gibbs & Variance Coercivity**:
+For every `N ≥ 2`, there exists `β₀ > 0` (independent of `L`) such that for all `β ≥ β₀`, all
+4D tori `L` (`∀ μ, 2 ≤ L μ`), every plaquette `p₀`, and every boundary link `e₀ ∈ boundaryFinset p₀`:
+`((N² - 1) / (1152 * N² * β²)) ≤ ⟨(P_{p₀} - linkGibbsUpdate e₀ β P_{p₀})²⟩_{N, L, β} ≤ wilsonVariance N L β P_{p₀}`.
+Matches Lee (`10.5281/zenodo.24150425`)'s sharp `Ω(β⁻²)` exponent across **all `SU(N)` (`N ≥ 2`)**
+with an `N`-uniform prefactor `(N² - 1) / (1152 N²) ≥ 1 / 1536` and directly bounds the conditional
+Gibbs fluctuation variance. -/
+theorem weakCoupling_inv_beta_sq_coercivity_singlePlaquette
+    {N : ℕ} (hN : 2 ≤ N) :
+    ∃ β₀ : ℝ, 0 < β₀ ∧
+      ∀ (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)],
+        (∀ μ, 2 ≤ L μ) →
+          ∀ {β : ℝ}, β₀ ≤ β →
+            ∀ (p₀ : Plaquette4D L) (e₀ : Link4D L),
+              e₀ ∈ boundaryFinset p₀ →
+                let P : GaugeConfig N L → ℝ :=
+                  fun U => ((plaquetteHolonomy U p₀).1.trace.re) / (N : ℝ)
+                ((N : ℝ) ^ 2 - 1) / (1152 * (N : ℝ) ^ 2 * β ^ 2) ≤
+                  wilsonExpectation N L β (fun U => (P U - linkGibbsUpdate e₀ β P U) ^ 2) ∧
+                wilsonExpectation N L β (fun U => (P U - linkGibbsUpdate e₀ β P U) ^ 2) ≤
+                  wilsonVariance N L β P := by
+  have hN1 : 1 ≤ N := by omega
+  rcases exists_beta_individualPlaquette_ge_half (N := N) hN1 with ⟨β₀, hβ₀_pos, hhalf⟩
+  refine ⟨β₀, hβ₀_pos, fun L _ hL β hβ p₀ e₀ hmem => ?_⟩
+  dsimp only
+  let P : GaugeConfig N L → ℝ :=
+    fun U => ((plaquetteHolonomy U p₀).1.trace.re) / (N : ℝ)
+  have hβ_pos : 0 < β := lt_of_lt_of_le hβ₀_pos hβ
+  have hNr_pos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr (by omega)
+  have hN2_pos : (0 : ℝ) < (N : ℝ) ^ 2 - 1 := by
+    have h2 : (2 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN
+    nlinarith
+  have hds := linkGibbsUpdate_fluct_indexedPlaquette_ge_inv_beta_sq hN hL hβ_pos e₀
+    (ι := Unit) (fun _ => p₀) (fun _ => (1 : ℝ)) 0
+  have hF_eq : (fun U : GaugeConfig N L =>
+      (∑ _ : Unit, (1 : ℝ) * (((plaquetteHolonomy U p₀).1.trace.re) / (N : ℝ))) + 0) = P := by
+    funext U; simp [P]
+  rw [hF_eq] at hds
+  have hfilt : (Finset.univ.filter (fun _ : Unit => e₀ ∈ boundaryFinset p₀)) = {()} := by
+    ext u; simp [hmem]
+  rw [hfilt, Finset.sum_singleton, one_mul] at hds
+  have hP_ge : (1 / 2 : ℝ) ≤ wilsonExpectation N L β P := (hhalf L hβ p₀).1
+  have hsq : (1 / 4 : ℝ) ≤ (wilsonExpectation N L β P) ^ 2 := by nlinarith
+  have hlb : ((N : ℝ) ^ 2 - 1) / (1152 * (N : ℝ) ^ 2 * β ^ 2) ≤
+      wilsonExpectation N L β (fun U => (P U - linkGibbsUpdate e₀ β P U) ^ 2) := by
+    calc
+      ((N : ℝ) ^ 2 - 1) / (1152 * (N : ℝ) ^ 2 * β ^ 2)
+          = (((N : ℝ) ^ 2 - 1) * (1 / 4 : ℝ)) / (288 * (N : ℝ) ^ 2 * β ^ 2) := by ring
+      _ ≤ (((N : ℝ) ^ 2 - 1) * (wilsonExpectation N L β P) ^ 2) /
+            (288 * (N : ℝ) ^ 2 * β ^ 2) :=
+          div_le_div_of_nonneg_right
+            (mul_le_mul_of_nonneg_left hsq (le_of_lt hN2_pos)) (by positivity)
+      _ ≤ wilsonExpectation N L β (fun U => (P U - linkGibbsUpdate e₀ β P U) ^ 2) := hds
+  have hP_cont : Continuous P :=
+    (Complex.continuous_re.comp
+      ((continuous_plaquetteHolonomy p₀).subtype_val.matrix_trace)).div_const _
+  have hub : wilsonExpectation N L β (fun U => (P U - linkGibbsUpdate e₀ β P U) ^ 2) ≤
+      wilsonVariance N L β P :=
+    wilsonExpectation_sub_linkGibbsUpdate_sq_le_wilsonVariance e₀ β hP_cont
+  exact ⟨hlb, hub⟩
+
+/-- **Exact 3D Spatial-Translation Identity for the Zero-Momentum `A_1^{++}` Susceptibility**:
+By 3D spatial translation invariance of the 4D periodic Wilson measure, the variance of the
+spatial-volume-normalized zero-momentum `O_h`-clover slice observable
+`O_zm(τ) = (L_1 L_2 L_3)^{-1/2} ∑_{y ∈ Λ_3} P_oct(τ, y)` equals the exact 3D spatial sum of
+equal-time connected `O_h`-clover correlators:
+`wilsonVariance N L β (sliceZeroMomentumOctahedralClover τ) =
+  ∑ y : ZMod (L 1) × ZMod (L 2) × ZMod (L 3),
+    wilsonCovariance N L β (sliceOctahedralScalarPlaquette τ (embedZeroSliceSite 0))
+      (sliceOctahedralScalarPlaquette τ (embedZeroSliceSite y))`. -/
+theorem wilsonVariance_sliceZeroMomentumOctahedralClover_eq_sum_spatialCov
+    {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (β : ℝ) (τ : ZMod (L 0)) :
+    wilsonVariance N L β (sliceZeroMomentumOctahedralClover τ) =
+      ∑ y : ZMod (L 1) × ZMod (L 2) × ZMod (L 3),
+        wilsonCovariance N L β
+          (sliceOctahedralScalarPlaquette τ (embedZeroSliceSite 0))
+          (sliceOctahedralScalarPlaquette τ (embedZeroSliceSite y)) := by
+  let V3 : ℕ := L 1 * L 2 * L 3
+  have hV3_pos : (0 : ℝ) < (V3 : ℝ) := by
+    have h1 : 0 < L 1 := NeZero.pos (L 1)
+    have h2 : 0 < L 2 := NeZero.pos (L 2)
+    have h3 : 0 < L 3 := NeZero.pos (L 3)
+    exact_mod_cast Nat.mul_pos (Nat.mul_pos h1 h2) h3
+  have hcard3 : (Fintype.card (Spatial3D L) : ℝ) = (V3 : ℝ) := by
+    simp [Spatial3D, V3, Fintype.card_prod, ZMod.card, Nat.mul_assoc]
+  let P : Spatial3D L → GaugeConfig N L → ℝ :=
+    fun y => sliceOctahedralScalarPlaquette τ (embedZeroSliceSite y)
+  have hP_cont : ∀ y : Spatial3D L, Continuous (P y) := fun y =>
+    (continuous_zeroSliceOctahedralScalarPlaquette (N := N) (embedZeroSliceSite y)).comp
+      (continuous_timeShiftConfig τ)
+  have hP_shift : ∀ (x y : Spatial3D L) (U : GaugeConfig N L),
+      P (x + y) U = P y (configTranslate4D (embedZeroSliceSite x) U) := by
+    intro x y U
+    dsimp only [P]
+    unfold sliceOctahedralScalarPlaquette zeroSliceOctahedralScalarPlaquette
+    apply congrArg (· / (12 * (N : ℝ)))
+    refine Finset.sum_congr rfl fun c _ => ?_
+    apply congrArg Complex.re
+    apply congrArg Matrix.trace
+    apply congrArg Subtype.val
+    rw [plaquetteHolonomy_timeShiftConfig_zm, plaquetteHolonomy_timeShiftConfig_zm,
+      plaquetteHolonomy_configTranslate4D]
+    congr 1
+    apply Subtype.ext
+    refine Prod.ext ?_ rfl
+    have hupd_tr : ∀ (a s : Site4D L) (ν : Fin 4) (b : Bool),
+        unshiftSiteIf (siteTranslate4D a s) ν b = siteTranslate4D a (unshiftSiteIf s ν b) := by
+      intro a s ν b
+      cases b
+      · rfl
+      · funext ρ
+        unfold unshiftSiteIf siteTranslate4D
+        by_cases hρ : ρ = ν
+        · subst hρ; simp [Function.update_self]; ring
+        · simp [Function.update_of_ne hρ]
+    have hemb_add : embedZeroSliceSite (x + y) =
+        siteTranslate4D (embedZeroSliceSite x) (embedZeroSliceSite y) := by
+      funext ρ; fin_cases ρ <;> simp [embedZeroSliceSite, siteTranslate4D, add_comm]
+    have hzero_tr : ∀ s : Site4D L,
+        Function.update (siteTranslate4D (embedZeroSliceSite x) s) 0 0 =
+        siteTranslate4D (embedZeroSliceSite x) (Function.update s 0 0) := by
+      intro s; funext ρ
+      by_cases hρ : ρ = 0
+      · subst hρ; simp [Function.update_self, siteTranslate4D, embedZeroSliceSite]
+      · simp [Function.update_of_ne hρ, siteTranslate4D]
+    have hts_tr : ∀ s : Site4D L,
+        timeShiftSite τ (siteTranslate4D (embedZeroSliceSite x) s) =
+        siteTranslate4D (embedZeroSliceSite x) (timeShiftSite τ s) := by
+      intro s; funext ρ
+      by_cases hρ : ρ = 0
+      · subst hρ; simp [timeShiftSite, siteTranslate4D, embedZeroSliceSite]
+      · simp [timeShiftSite, siteTranslate4D, hρ]
+    change timeShiftSite τ
+        (unshiftSiteIf (unshiftSiteIf (Function.update (embedZeroSliceSite (x + y)) 0 0)
+          c.1.1.1.succ c.2.1) c.1.1.2.succ c.2.2) =
+      siteTranslate4D (embedZeroSliceSite x)
+        (timeShiftSite τ (unshiftSiteIf (unshiftSiteIf (Function.update (embedZeroSliceSite y) 0 0)
+          c.1.1.1.succ c.2.1) c.1.1.2.succ c.2.2))
+    rw [hemb_add, hzero_tr, hupd_tr, hupd_tr, hts_tr]
+  have hcov_shift : ∀ (x y : Spatial3D L),
+      wilsonCovariance N L β (P x) (P (x + y)) = wilsonCovariance N L β (P 0) (P y) := by
+    intro x y
+    have hx_eq : P x = fun U => P 0 (configTranslate4D (embedZeroSliceSite x) U) := by
+      funext U; simpa [add_zero] using hP_shift x 0 U
+    have hxy_eq : P (x + y) = fun U => P y (configTranslate4D (embedZeroSliceSite x) U) := by
+      funext U; exact hP_shift x y U
+    have h2 : wilsonExpectation N L β (P x) = wilsonExpectation N L β (P 0) := by
+      rw [hx_eq]; exact wilsonExpectation_configTranslate4D (embedZeroSliceSite x) β (P 0)
+    have h3 : wilsonExpectation N L β (P (x + y)) = wilsonExpectation N L β (P y) := by
+      rw [hxy_eq]; exact wilsonExpectation_configTranslate4D (embedZeroSliceSite x) β (P y)
+    unfold wilsonCovariance
+    rw [h2, h3]
+    have hfn : (fun U : GaugeConfig N L =>
+        (P x U - wilsonExpectation N L β (P 0)) * (P (x + y) U - wilsonExpectation N L β (P y))) =
+        fun U =>
+          (P 0 (configTranslate4D (embedZeroSliceSite x) U) - wilsonExpectation N L β (P 0)) *
+            (P y (configTranslate4D (embedZeroSliceSite x) U) - wilsonExpectation N L β (P y)) := by
+      funext U; rw [hx_eq, hxy_eq]
+    rw [hfn]
+    exact wilsonExpectation_configTranslate4D (embedZeroSliceSite x) β
+      (fun U => (P 0 U - wilsonExpectation N L β (P 0)) *
+        (P y U - wilsonExpectation N L β (P y)))
+  -- Expand `wilsonVariance` of `(1 / √V3) * ∑_x P x`
+  let S : GaugeConfig N L → ℝ := fun U => ∑ x : Spatial3D L, P x U
+  have hS_cont : Continuous S := continuous_finsetSum _ fun x _ => hP_cont x
+  have hO_eq : sliceZeroMomentumOctahedralClover (N := N) τ =
+      fun U => (1 / Real.sqrt (V3 : ℝ)) * S U := rfl
+  have hvar_scale : wilsonVariance N L β (sliceZeroMomentumOctahedralClover τ) =
+      (1 / (V3 : ℝ)) * wilsonVariance N L β S := by
+    rw [hO_eq]
+    unfold wilsonVariance
+    rw [wilsonExpectation_const_mul]
+    have hsq_eq : (fun U : GaugeConfig N L =>
+        ((1 / Real.sqrt (V3 : ℝ)) * S U -
+          (1 / Real.sqrt (V3 : ℝ)) * wilsonExpectation N L β S) ^ 2) =
+        fun U => (1 / (V3 : ℝ)) * (S U - wilsonExpectation N L β S) ^ 2 := by
+      funext U
+      have hsq : (1 / Real.sqrt (V3 : ℝ)) ^ 2 = 1 / (V3 : ℝ) := by
+        rw [div_pow, one_pow, Real.sq_sqrt (le_of_lt hV3_pos)]
+      calc
+        ((1 / Real.sqrt (V3 : ℝ)) * S U -
+            (1 / Real.sqrt (V3 : ℝ)) * wilsonExpectation N L β S) ^ 2
+            = (1 / Real.sqrt (V3 : ℝ)) ^ 2 * (S U - wilsonExpectation N L β S) ^ 2 := by ring
+        _ = (1 / (V3 : ℝ)) * (S U - wilsonExpectation N L β S) ^ 2 := by rw [hsq]
+    rw [hsq_eq, wilsonExpectation_const_mul]
+  have hES : wilsonExpectation N L β S = ∑ x : Spatial3D L, wilsonExpectation N L β (P x) := by
+    unfold wilsonExpectation S
+    rw [← Finset.sum_div]
+    apply congrArg (· / partitionFunction N L β)
+    simp_rw [Finset.sum_mul]
+    exact integral_finsetSum (f := fun (x : Spatial3D L) (U : GaugeConfig N L) =>
+        P x U * boltzmannWeight β U)
+      Finset.univ fun x _ =>
+      ((hP_cont x).mul (continuous_boltzmannWeight β)).integrable_of_hasCompactSupport
+        (HasCompactSupport.of_compactSpace _)
+  have hvarS : wilsonVariance N L β S =
+      ∑ x : Spatial3D L, ∑ z : Spatial3D L, wilsonCovariance N L β (P x) (P z) := by
+    unfold wilsonVariance
+    have hpt : (fun U : GaugeConfig N L => (S U - wilsonExpectation N L β S) ^ 2) =
+        fun U => ∑ x : Spatial3D L, ∑ z : Spatial3D L,
+          (P x U - wilsonExpectation N L β (P x)) *
+            (P z U - wilsonExpectation N L β (P z)) := by
+      funext U
+      dsimp only [S]
+      rw [hES, ← Finset.sum_sub_distrib, sq, Finset.sum_mul]
+      refine Finset.sum_congr rfl fun x _ => ?_
+      rw [Finset.mul_sum]
+    rw [hpt]
+    have hint_term : ∀ x z : Spatial3D L,
+        Integrable (fun U : GaugeConfig N L =>
+          (P x U - wilsonExpectation N L β (P x)) *
+            (P z U - wilsonExpectation N L β (P z)) * boltzmannWeight β U) (configHaar N L) := by
+      intro x z
+      exact ((((hP_cont x).sub continuous_const).mul
+        ((hP_cont z).sub continuous_const)).mul
+        (continuous_boltzmannWeight β)).integrable_of_hasCompactSupport
+        (HasCompactSupport.of_compactSpace _)
+    have hterm_cov : ∀ x z : Spatial3D L,
+        wilsonExpectation N L β (fun U =>
+          (P x U - wilsonExpectation N L β (P x)) *
+            (P z U - wilsonExpectation N L β (P z))) =
+        wilsonCovariance N L β (P x) (P z) := fun _ _ => rfl
+    simp_rw [← hterm_cov]
+    let g : Spatial3D L → Spatial3D L → GaugeConfig N L → ℝ := fun x z U =>
+      (P x U - wilsonExpectation N L β (P x)) *
+        (P z U - wilsonExpectation N L β (P z)) * boltzmannWeight β U
+    change (∫ U : GaugeConfig N L,
+        (∑ x : Spatial3D L, ∑ z : Spatial3D L,
+          (P x U - wilsonExpectation N L β (P x)) *
+            (P z U - wilsonExpectation N L β (P z))) * boltzmannWeight β U ∂(configHaar N L)) /
+          partitionFunction N L β =
+        ∑ x : Spatial3D L, ∑ z : Spatial3D L,
+          (∫ U : GaugeConfig N L, g x z U ∂(configHaar N L)) / partitionFunction N L β
+    simp_rw [← Finset.sum_div]
+    apply congrArg (· / partitionFunction N L β)
+    have hfn_g : (fun U : GaugeConfig N L =>
+        (∑ x : Spatial3D L, ∑ z : Spatial3D L,
+          (P x U - wilsonExpectation N L β (P x)) *
+            (P z U - wilsonExpectation N L β (P z))) * boltzmannWeight β U) =
+        fun U => ∑ x : Spatial3D L, ∑ z : Spatial3D L, g x z U := by
+      funext U; simp_rw [Finset.sum_mul]; rfl
+    rw [hfn_g, integral_finsetSum (f := fun x U => ∑ z : Spatial3D L, g x z U)
+      Finset.univ fun x _ => integrable_finsetSum Finset.univ fun z _ => hint_term x z]
+    refine Finset.sum_congr rfl fun x _ =>
+      integral_finsetSum (f := fun z U => g x z U) Finset.univ fun z _ => hint_term x z
+  rw [hvar_scale, hvarS]
+  have hreindex : ∀ x : Spatial3D L,
+      (∑ z : Spatial3D L, wilsonCovariance N L β (P x) (P z)) =
+        ∑ y : Spatial3D L, wilsonCovariance N L β (P 0) (P y) := by
+    intro x
+    rw [← Equiv.sum_comp (Equiv.addLeft x)]
+    refine Finset.sum_congr rfl fun y _ => hcov_shift x y
+  simp_rw [hreindex, Finset.sum_const, nsmul_eq_mul, Finset.card_univ, hcard3]
+  have hcancel : (1 / (V3 : ℝ)) * ((V3 : ℝ) *
+      ∑ y : Spatial3D L, wilsonCovariance N L β (P 0) (P y)) =
+      ∑ y : Spatial3D L, wilsonCovariance N L β (P 0) (P y) := by
+    field_simp [ne_of_gt hV3_pos]
+  exact hcancel
+
+private theorem subGrid_fluct_zeroMomentum_inv_beta_sq_p21 {N : ℕ} (hN : 2 ≤ N)
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {β₀ β : ℝ}
+    (hhalf : ∀ (L' : Fin 4 → ℕ) [∀ μ, NeZero (L' μ)] {β' : ℝ}, β₀ ≤ β' →
+      ∀ (p : Plaquette4D L'),
+        (1 / 2 : ℝ) ≤ wilsonExpectation N L' β'
+          (fun U => ((plaquetteHolonomy U p).1.trace.re) / (N : ℝ)) ∧
+        wilsonExpectation N L' β'
+          (fun U => ((plaquetteHolonomy U p).1.trace.re) / (N : ℝ)) ≤ 1)
+    (hL0 : 2 ≤ L 0) (hLs : ∀ i : Fin 3, 3 ≤ L i.succ)
+    (hβ_pos : 0 < β) (hβ : β₀ ≤ β) (τ : ZMod (L 0)) (c_zm c₀ : ℝ) :
+    let eqSub : SubGrid3D L ≃ Fin (Fintype.card (SubGrid3D L)) := Fintype.equivFin (SubGrid3D L)
+    let links : Fin (Fintype.card (SubGrid3D L)) → Link4D L :=
+      fun a => subGridAnchorLink τ (eqSub.symm a)
+    let H : GaugeConfig N L → ℝ :=
+      fun U => c_zm * sliceZeroMomentumOctahedralClover τ U + c₀
+    (((N : ℝ) ^ 2 - 1) * c_zm ^ 2) / (1492992 * (N : ℝ) ^ 2 * β ^ 2) ≤
+      pastLinkGibbsFluctSum N L (List.ofFn links) β H := by
+  intro eqSub links H
+  have hNr_pos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr (by omega)
+  have hNr : (N : ℝ) ≠ 0 := ne_of_gt hNr_pos
+  have hN2_sub_pos : (0 : ℝ) < (N : ℝ) ^ 2 - 1 := by
+    have h2 : (2 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN
+    nlinarith
+  have hL : ∀ μ : Fin 4, 2 ≤ L μ :=
+    fun μ => Fin.cases hL0 (fun i => le_trans (by decide : 2 ≤ 3) (hLs i)) μ
+  let r : ℕ := Fintype.card (SubGrid3D L)
+  have hL1_ge : 3 ≤ L 1 := hLs 0
+  have hL2_ge : 3 ≤ L 2 := hLs 1
+  have hL3_ge : 3 ≤ L 3 := hLs 2
+  have hcard_r : r = (L 1 / 2) * (L 2 * (L 3 / 2)) := by
+    dsimp only [r, SubGrid3D]; simp [Fintype.card_prod]
+  have hvol_le : L 1 * L 2 * L 3 ≤ 9 * r := by
+    rw [hcard_r]
+    have h1 : L 1 ≤ 3 * (L 1 / 2) := by omega
+    have h3 : L 3 ≤ 3 * (L 3 / 2) := by omega
+    calc
+      L 1 * L 2 * L 3 ≤ (3 * (L 1 / 2)) * L 2 * (3 * (L 3 / 2)) :=
+        Nat.mul_le_mul (Nat.mul_le_mul_right (L 2) h1) h3
+      _ = 9 * ((L 1 / 2) * (L 2 * (L 3 / 2))) := by ring
+  let V3_nat : ℕ := L 1 * L 2 * L 3
+  let V3 : ℝ := (V3_nat : ℝ)
+  have hV3_pos : 0 < V3 := by
+    dsimp only [V3, V3_nat]; positivity
+  have hsqrt_pos : 0 < Real.sqrt V3 := Real.sqrt_pos.mpr hV3_pos
+  have hlinks_disj : ∀ a b : Fin r, a ≠ b →
+      links a ≠ links b ∧ sharedIncidentPlaquettes (links a) (links b) = ∅ := by
+    intro a b hab
+    exact subGridAnchorLink_plaquetteDisjoint τ (fun h => hab (eqSub.symm.injective h))
+  let Idx := Spatial3D L × CloverIdx
+  let ps : Idx → Plaquette4D L := fun yc =>
+    timeShiftPlaquette_zm τ (zeroSliceCloverPlaquette (embedZeroSliceSite yc.1) yc.2)
+  let w₀ : ℝ := 1 / (12 * Real.sqrt V3)
+  let S : Fin r → Finset Idx := fun a =>
+    Finset.univ.filter (fun yc : Idx => links a ∈ boundaryFinset (ps yc))
+  have hS_disj : ∀ a b : Fin r, a ≠ b → Disjoint (S a) (S b) := by
+    intro a b hab
+    rw [Finset.disjoint_left]
+    intro yc hyca hycb
+    rw [Finset.mem_filter] at hyca hycb
+    have hmem : ps yc ∈ sharedIncidentPlaquettes (links a) (links b) := by
+      rw [sharedIncidentPlaquettes, Finset.mem_filter, incidentPlaquettes, Finset.mem_filter]
+      exact ⟨⟨Finset.mem_univ _, hyca.2⟩, hycb.2⟩
+    rw [(hlinks_disj a b hab).2] at hmem
+    exact Finset.notMem_empty _ hmem
+  let S_rem : Finset Idx := Finset.univ \ (Finset.univ.biUnion S)
+  let fs : Fin r → GaugeConfig N L → ℝ := fun a U =>
+    c_zm * ∑ yc ∈ S a, w₀ * (((plaquetteHolonomy U (ps yc)).1.trace.re) / (N : ℝ))
+  let f₀ : GaugeConfig N L → ℝ := fun U =>
+    c_zm * (∑ yc ∈ S_rem, w₀ * (((plaquetteHolonomy U (ps yc)).1.trace.re) / (N : ℝ))) + c₀
+  have hfs_cont : ∀ a : Fin r, Continuous (fs a) := fun a =>
+    continuous_const.mul (continuous_finsetSum _ fun yc _ =>
+      continuous_const.mul
+        ((Complex.continuous_re.comp
+          ((continuous_plaquetteHolonomy (ps yc)).subtype_val.matrix_trace)).div_const _))
+  have hf₀_cont : Continuous f₀ :=
+    (continuous_const.mul (continuous_finsetSum _ fun yc _ =>
+      continuous_const.mul
+        ((Complex.continuous_re.comp
+          ((continuous_plaquetteHolonomy (ps yc)).subtype_val.matrix_trace)).div_const _))).add
+      continuous_const
+  have hplaq_upd_notMem : ∀ (p : Plaquette4D L) (e : Link4D L), e ∉ boundaryFinset p →
+      ∀ (U : GaugeConfig N L) (V : SUN N),
+        plaquetteHolonomy (Function.update U e V) p = plaquetteHolonomy U p := by
+    intro p e hnot U V
+    have hnot0 : (p.1.1, p.1.2.1) ≠ e := fun h =>
+      hnot (Finset.mem_image.mpr ⟨0, Finset.mem_univ 0, h⟩)
+    have hnot1 : (shiftSite p.1.1 p.1.2.1, p.1.2.2) ≠ e := fun h =>
+      hnot (Finset.mem_image.mpr ⟨1, Finset.mem_univ 1, h⟩)
+    have hnot2 : (shiftSite p.1.1 p.1.2.2, p.1.2.1) ≠ e := fun h =>
+      hnot (Finset.mem_image.mpr ⟨2, Finset.mem_univ 2, h⟩)
+    have hnot3 : (p.1.1, p.1.2.2) ≠ e := fun h =>
+      hnot (Finset.mem_image.mpr ⟨3, Finset.mem_univ 3, h⟩)
+    unfold plaquetteHolonomy
+    rw [Function.update_of_ne hnot0, Function.update_of_ne hnot1,
+      Function.update_of_ne hnot2, Function.update_of_ne hnot3]
+  have hfs_indep : ∀ a b : Fin r, a ≠ b →
+      ∀ (U : GaugeConfig N L) (V : SUN N), fs a (Function.update U (links b) V) = fs a U := by
+    intro a b hab U V
+    dsimp only [fs]; refine congrArg (c_zm * ·) (Finset.sum_congr rfl fun yc hyc => ?_)
+    have hnotb : yc ∉ S b := Finset.disjoint_left.mp (hS_disj a b hab) hyc
+    have hnot_mem : links b ∉ boundaryFinset (ps yc) :=
+      fun hm => hnotb (Finset.mem_filter.mpr ⟨Finset.mem_univ yc, hm⟩)
+    rw [hplaq_upd_notMem (ps yc) (links b) hnot_mem U V]
+  have hf₀_indep : ∀ b : Fin r,
+      ∀ (U : GaugeConfig N L) (V : SUN N), f₀ (Function.update U (links b) V) = f₀ U := by
+    intro b U V
+    dsimp only [f₀]; refine congrArg (fun t => c_zm * t + c₀) (Finset.sum_congr rfl fun yc hyc => ?_)
+    rw [Finset.mem_sdiff, Finset.mem_biUnion] at hyc
+    have hnot_mem : links b ∉ boundaryFinset (ps yc) := fun hm =>
+      hyc.2 ⟨b, Finset.mem_univ b, Finset.mem_filter.mpr ⟨Finset.mem_univ yc, hm⟩⟩
+    rw [hplaq_upd_notMem (ps yc) (links b) hnot_mem U V]
+  have hH_sum : (fun U : GaugeConfig N L => (∑ a : Fin r, fs a U) + f₀ U) = H := by
+    funext U
+    dsimp only [fs, f₀, H, sliceZeroMomentumOctahedralClover, sliceOctahedralScalarPlaquette,
+      zeroSliceOctahedralScalarPlaquette]
+    have hbi : (∑ a : Fin r,
+        ∑ yc ∈ S a, w₀ * (((plaquetteHolonomy U (ps yc)).1.trace.re) / (N : ℝ))) =
+        ∑ yc ∈ Finset.univ.biUnion S,
+          w₀ * (((plaquetteHolonomy U (ps yc)).1.trace.re) / (N : ℝ)) :=
+      (Finset.sum_biUnion fun a _ b _ hab => hS_disj a b hab).symm
+    rw [← Finset.mul_sum, hbi]
+    have htot : (∑ yc ∈ Finset.univ.biUnion S,
+          w₀ * (((plaquetteHolonomy U (ps yc)).1.trace.re) / (N : ℝ))) +
+        (∑ yc ∈ S_rem,
+          w₀ * (((plaquetteHolonomy U (ps yc)).1.trace.re) / (N : ℝ))) =
+        ∑ yc : Idx, w₀ * (((plaquetteHolonomy U (ps yc)).1.trace.re) / (N : ℝ)) := by
+      dsimp only [S_rem]; rw [add_comm]; exact Finset.sum_sdiff (Finset.subset_univ _)
+    have hlin : c_zm * (∑ yc ∈ Finset.univ.biUnion S,
+          w₀ * (((plaquetteHolonomy U (ps yc)).1.trace.re) / (N : ℝ))) +
+        (c_zm * (∑ yc ∈ S_rem,
+          w₀ * (((plaquetteHolonomy U (ps yc)).1.trace.re) / (N : ℝ))) + c₀) =
+        c_zm * (∑ yc : Idx, w₀ * (((plaquetteHolonomy U (ps yc)).1.trace.re) / (N : ℝ))) + c₀ := by
+      rw [← htot]; ring
+    rw [hlin]
+    refine congrArg (fun t => c_zm * t + c₀) ?_
+    rw [Fintype.sum_prod_type]
+    dsimp only [ps]
+    simp_rw [← plaquetteHolonomy_timeShiftConfig_zm]
+    have hpt : ∀ y : Spatial3D L,
+        (∑ x : CloverIdx, w₀ *
+          (((plaquetteHolonomy (timeShiftConfig τ U)
+            (zeroSliceCloverPlaquette (embedZeroSliceSite y) x)).1.trace.re) / (N : ℝ))) =
+        (1 / Real.sqrt V3) *
+          ((∑ c : CloverIdx,
+            ((plaquetteHolonomy (timeShiftConfig τ U)
+              (zeroSliceCloverPlaquette (embedZeroSliceSite y) c)).1.trace.re)) /
+            (12 * (N : ℝ))) := by
+      intro y
+      rw [← Finset.mul_sum, ← Finset.sum_div]
+      dsimp only [w₀]
+      field_simp [hNr, ne_of_gt hsqrt_pos]
+    rw [Finset.sum_congr rfl (fun y _ => hpt y), ← Finset.mul_sum]
+  have hadd := pastLinkGibbsFluctSum_eq_sum_of_plaquetteDisjoint links fs f₀ β
+    hfs_cont hf₀_cont hlinks_disj hfs_indep hf₀_indep
+  rw [hH_sum] at hadd
+  let den_β : ℝ := 288 * (N : ℝ) ^ 2 * β ^ 2
+  have hden_pos : 0 < den_β := by dsimp only [den_β]; positivity
+  have hlink_ge : ∀ a : Fin r,
+      (((N : ℝ) ^ 2 - 1) * c_zm ^ 2) / (576 * V3 * den_β) ≤
+        wilsonExpectation N L β
+          (fun U => (fs a U - linkGibbsUpdate (links a) β (fs a) U) ^ 2) := by
+    intro a
+    let w_a : Idx → ℝ := fun yc => if links a ∈ boundaryFinset (ps yc) then c_zm * w₀ else 0
+    have hfs_eq : (fun U : GaugeConfig N L =>
+        (∑ yc : Idx, w_a yc * (((plaquetteHolonomy U (ps yc)).1.trace.re) / (N : ℝ))) + 0) =
+        fs a := by
+      funext U
+      dsimp only [w_a, fs]
+      rw [add_zero, Finset.mul_sum]
+      simp_rw [ite_mul, zero_mul]
+      rw [← Finset.sum_filter]
+      exact Finset.sum_congr rfl fun _ _ => mul_assoc _ _ _
+    have hds := linkGibbsUpdate_fluct_indexedPlaquette_ge_inv_beta_sq
+      hN hL hβ_pos (links a) ps w_a 0
+    dsimp only at hds
+    have hrhs_eq : (fun U : GaugeConfig N L =>
+        ((∑ yc : Idx, w_a yc * (((plaquetteHolonomy U (ps yc)).1.trace.re) / (N : ℝ))) + 0 -
+          linkGibbsUpdate (links a) β
+            (fun W => (∑ yc : Idx,
+              w_a yc * (((plaquetteHolonomy W (ps yc)).1.trace.re) / (N : ℝ))) + 0) U) ^ 2) =
+        fun U => (fs a U - linkGibbsUpdate (links a) β (fs a) U) ^ 2 := by
+      funext U
+      rw [hfs_eq, ← congrFun hfs_eq U]
+    rw [hrhs_eq] at hds
+    let y₀ : Spatial3D L := subGridToSpatial3D (eqSub.symm a)
+    let c₀_cl : CloverIdx := (⟨(0, 1), by decide⟩, false, false)
+    let yc₀ : Idx := (y₀, c₀_cl)
+    have hyc₀_mem : yc₀ ∈ S a := by
+      refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
+      exact anchor_mem_c0_zm τ (embedZeroSliceSite y₀)
+    have hsum_w : (∑ yc ∈ Finset.univ.filter (fun yc : Idx => links a ∈ boundaryFinset (ps yc)),
+        w_a yc * wilsonExpectation N L β
+          (fun U => ((plaquetteHolonomy U (ps yc)).1.trace.re) / (N : ℝ))) =
+        (c_zm * w₀) * ∑ yc ∈ S a,
+          wilsonExpectation N L β
+            (fun U => ((plaquetteHolonomy U (ps yc)).1.trace.re) / (N : ℝ)) := by
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun yc hyc => ?_
+      have hm : links a ∈ boundaryFinset (ps yc) := (Finset.mem_filter.mp hyc).2
+      simp [w_a, hm]
+    have hsum_ge_half : (1 / 2 : ℝ) ≤ ∑ yc ∈ S a,
+        wilsonExpectation N L β
+          (fun U => ((plaquetteHolonomy U (ps yc)).1.trace.re) / (N : ℝ)) := by
+      calc
+        (1 / 2 : ℝ) ≤ wilsonExpectation N L β
+            (fun U => ((plaquetteHolonomy U (ps yc₀)).1.trace.re) / (N : ℝ)) :=
+          (hhalf L hβ (ps yc₀)).1
+        _ ≤ ∑ yc ∈ S a, wilsonExpectation N L β
+            (fun U => ((plaquetteHolonomy U (ps yc)).1.trace.re) / (N : ℝ)) :=
+          Finset.single_le_sum
+            (f := fun yc => wilsonExpectation N L β
+              (fun U => ((plaquetteHolonomy U (ps yc)).1.trace.re) / (N : ℝ)))
+            (fun yc _ => le_trans (by norm_num : (0 : ℝ) ≤ 1 / 2) (hhalf L hβ (ps yc)).1)
+            hyc₀_mem
+    have hsq_ge : c_zm ^ 2 / (576 * V3) ≤
+        (∑ yc ∈ Finset.univ.filter (fun yc : Idx => links a ∈ boundaryFinset (ps yc)),
+          w_a yc * wilsonExpectation N L β
+            (fun U => ((plaquetteHolonomy U (ps yc)).1.trace.re) / (N : ℝ))) ^ 2 := by
+      rw [hsum_w, mul_pow]
+      have hw0_sq : (c_zm * w₀) ^ 2 = c_zm ^ 2 / (144 * V3) := by
+        dsimp only [w₀]; rw [mul_pow, div_pow, one_pow, mul_pow, Real.sq_sqrt (le_of_lt hV3_pos)]
+        ring
+      rw [hw0_sq]
+      have hhalf_sq : (1 / 4 : ℝ) ≤
+          (∑ yc ∈ S a, wilsonExpectation N L β
+            (fun U => ((plaquetteHolonomy U (ps yc)).1.trace.re) / (N : ℝ))) ^ 2 := by
+        nlinarith
+      calc
+        c_zm ^ 2 / (576 * V3) = (c_zm ^ 2 / (144 * V3)) * (1 / 4 : ℝ) := by ring
+        _ ≤ (c_zm ^ 2 / (144 * V3)) * (∑ yc ∈ S a, wilsonExpectation N L β
+              (fun U => ((plaquetteHolonomy U (ps yc)).1.trace.re) / (N : ℝ))) ^ 2 :=
+            mul_le_mul_of_nonneg_left hhalf_sq (by positivity)
+    have hfrac_le :
+        (((N : ℝ) ^ 2 - 1) * c_zm ^ 2) / (576 * V3 * den_β) ≤
+          (((N : ℝ) ^ 2 - 1) *
+            (∑ yc ∈ Finset.univ.filter (fun yc : Idx => links a ∈ boundaryFinset (ps yc)),
+              w_a yc * wilsonExpectation N L β
+                (fun U => ((plaquetteHolonomy U (ps yc)).1.trace.re) / (N : ℝ))) ^ 2) / den_β := by
+      have h1 : (((N : ℝ) ^ 2 - 1) * c_zm ^ 2) / (576 * V3 * den_β) =
+          (((N : ℝ) ^ 2 - 1) * (c_zm ^ 2 / (576 * V3))) / den_β := by
+        field_simp [ne_of_gt hV3_pos, ne_of_gt hden_pos]
+      rw [h1]
+      exact div_le_div_of_nonneg_right
+        (mul_le_mul_of_nonneg_left hsq_ge (le_of_lt hN2_sub_pos)) (le_of_lt hden_pos)
+    exact hfrac_le.trans hds
+  rw [hadd]
+  have hsum_r : (r : ℝ) * ((((N : ℝ) ^ 2 - 1) * c_zm ^ 2) / (576 * V3 * den_β)) ≤
+      ∑ a : Fin r,
+        wilsonExpectation N L β
+          (fun U => (fs a U - linkGibbsUpdate (links a) β (fs a) U) ^ 2) := by
+    simpa [nsmul_eq_mul] using Finset.sum_le_sum fun a (_ : a ∈ Finset.univ) => hlink_ge a
+  have hv_real : V3 ≤ 9 * (r : ℝ) := by
+    dsimp only [V3, V3_nat]; exact_mod_cast hvol_le
+  have hr_pos : (0 : ℝ) < (r : ℝ) := by linarith
+  have hcancel : (((N : ℝ) ^ 2 - 1) * c_zm ^ 2) / (1492992 * (N : ℝ) ^ 2 * β ^ 2) ≤
+      (r : ℝ) * ((((N : ℝ) ^ 2 - 1) * c_zm ^ 2) / (576 * V3 * den_β)) := by
+    have h1 : (((N : ℝ) ^ 2 - 1) * c_zm ^ 2) / (576 * (9 * (r : ℝ)) * den_β) ≤
+        (((N : ℝ) ^ 2 - 1) * c_zm ^ 2) / (576 * V3 * den_β) := by
+      by_cases hcz : c_zm = 0
+      · subst hcz; simp
+      · have hnum_pos : 0 < ((N : ℝ) ^ 2 - 1) * c_zm ^ 2 :=
+          mul_pos hN2_sub_pos (sq_pos_of_ne_zero hcz)
+        exact div_le_div_of_nonneg_left (le_of_lt hnum_pos) (by positivity)
+          (mul_le_mul_of_nonneg_right
+            (mul_le_mul_of_nonneg_left hv_real (by norm_num)) (le_of_lt hden_pos))
+    calc
+      (((N : ℝ) ^ 2 - 1) * c_zm ^ 2) / (1492992 * (N : ℝ) ^ 2 * β ^ 2)
+          = (r : ℝ) * ((((N : ℝ) ^ 2 - 1) * c_zm ^ 2) / (576 * (9 * (r : ℝ)) * den_β)) := by
+            dsimp only [den_β]; field_simp [ne_of_gt hr_pos, hNr, ne_of_gt hβ_pos]; ring
+      _ ≤ (r : ℝ) * ((((N : ℝ) ^ 2 - 1) * c_zm ^ 2) / (576 * V3 * den_β)) :=
+            mul_le_mul_of_nonneg_left h1 (le_of_lt hr_pos)
+  exact hcancel.trans hsum_r
+
+/-- **Sharp `Ω(β⁻²)` All-`SU(N)` (`N ≥ 2`), 4D-Volume-Uniform, `N`-Uniform, `1 / (L_1 L_2 L_3)`-Free
+Conditional-Gibbs, One- and Multi-Rung Folded-Transfer, and Equal-Time Spatial Connected-Correlator
+Susceptibility Coercivity for the Zero-Momentum (`p = 0`, `A_1^{++}`) `O_h`-Clover Slice Observable**:
+Upgrades `weakCoupling_extensive_zeroMomentum_octahedralClover_inv_beta_cube` from `Ω(β⁻³)` to
+sharp **`Ω(β⁻²)`** via `linkGibbsUpdate_fluct_indexedPlaquette_ge_inv_beta_sq` and expresses the
+required susceptibility upper bound explicitly via
+`wilsonVariance_sliceZeroMomentumOctahedralClover_eq_sum_spatialCov` as the 3D spatial sum of
+equal-time connected `O_h`-clover correlators
+`χ_{A_1^{++}}(N, L, β) = ∑_{y ∈ Λ_3} Cov_β(P_oct(0, 0), P_oct(0, y))`:
+1. Unconditional absolute lower bound (no `e^{-12β}`, no `1 / V_3`, `N`-uniform prefactor):
+   `((N² - 1) * c_zm²) / (1492992 * N² * β²) ≤ pastLinkGibbsFluctSum N L es_sub β H ≤
+    ⟨(H - blockFoldedTransfer M k β ℓ H)²⟩_β ≤ Var_β(H) = c_zm² * ∑_y Cov_β(P_oct(0, 0), P_oct(0, y))`;
+2. Conditional variance-ratio contraction: whenever the equal-time connected-correlator sum obeys
+   `∑_y Cov_β(P_oct(0, 0), P_oct(0, y)) ≤ χ_max` (`χ_max > 0`),
+   `((N² - 1) / (1492992 * N² * χ_max * β²)) * Var_β(H) ≤ pastLinkGibbsFluctSum N L es_sub β H ≤
+    ⟨(H - blockFoldedTransfer M k β ℓ H)²⟩_β`. -/
+theorem weakCoupling_extensive_zeroMomentum_octahedralClover_inv_beta_sq
+    {N : ℕ} (hN : 2 ≤ N) :
+    ∃ β₀ : ℝ, 0 < β₀ ∧
+      ∀ (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)] {M k ℓ : ℕ},
+        L 0 = 2 * M → 1 ≤ ℓ → k + ℓ ≤ M → (∀ i : Fin 3, 3 ≤ L i.succ) →
+          ∀ {β : ℝ}, β₀ ≤ β →
+            ∀ (c_zm c₀ : ℝ),
+              let τ : ZMod (L 0) := ((k : ℕ) : ZMod (L 0))
+              let H : GaugeConfig N L → ℝ :=
+                fun U => c_zm * sliceZeroMomentumOctahedralClover τ U + c₀
+              ∃ es_sub : List (Link4D L),
+                (∀ e ∈ es_sub, IsFoldedBoundarySpatialLink M k e) ∧
+                L 1 * L 2 * L 3 ≤ 9 * es_sub.length ∧
+                (((N : ℝ) ^ 2 - 1) * c_zm ^ 2) / (1492992 * (N : ℝ) ^ 2 * β ^ 2) ≤
+                  pastLinkGibbsFluctSum N L es_sub β H ∧
+                pastLinkGibbsFluctSum N L es_sub β H ≤
+                  wilsonExpectation N L β
+                    (fun U => (H U - blockFoldedTransfer M k β ℓ H U) ^ 2) ∧
+                wilsonExpectation N L β
+                    (fun U => (H U - blockFoldedTransfer M k β ℓ H U) ^ 2) ≤
+                  wilsonVariance N L β H ∧
+                wilsonVariance N L β H =
+                  c_zm ^ 2 * ∑ y : ZMod (L 1) × ZMod (L 2) × ZMod (L 3),
+                    wilsonCovariance N L β
+                      (sliceOctahedralScalarPlaquette (0 : ZMod (L 0)) (embedZeroSliceSite 0))
+                      (sliceOctahedralScalarPlaquette (0 : ZMod (L 0)) (embedZeroSliceSite y)) ∧
+                (∀ {χ_max : ℝ}, 0 < χ_max →
+                  (∑ y : ZMod (L 1) × ZMod (L 2) × ZMod (L 3),
+                    wilsonCovariance N L β
+                      (sliceOctahedralScalarPlaquette (0 : ZMod (L 0)) (embedZeroSliceSite 0))
+                      (sliceOctahedralScalarPlaquette (0 : ZMod (L 0)) (embedZeroSliceSite y))) ≤ χ_max →
+                    (((N : ℝ) ^ 2 - 1) / (1492992 * (N : ℝ) ^ 2 * χ_max * β ^ 2)) *
+                      wilsonVariance N L β H ≤
+                        pastLinkGibbsFluctSum N L es_sub β H ∧
+                    wilsonVariance N L β (blockFoldedTransfer M k β ℓ H) ≤
+                      (1 - ((N : ℝ) ^ 2 - 1) / (1492992 * (N : ℝ) ^ 2 * χ_max * β ^ 2)) *
+                        wilsonVariance N L β H) := by
+  have hN1 : 1 ≤ N := by omega
+  have hNr_pos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr (by omega)
+  have hN2_sub_pos : (0 : ℝ) < (N : ℝ) ^ 2 - 1 := by
+    have h2 : (2 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN
+    nlinarith
+  rcases exists_beta_individualPlaquette_ge_half (N := N) hN1 with ⟨β₀, hβ₀_pos, hhalf⟩
+  refine ⟨β₀, hβ₀_pos, ?_⟩
+  intro L _ M k ℓ heven hℓ hkℓ hLs β hβ c_zm c₀ τ H
+  have hL0 : 2 ≤ L 0 := by omega
+  have hβ_pos : 0 < β := lt_of_lt_of_le hβ₀_pos hβ
+  have hτ_val : τ.val = k := ZMod.val_natCast_of_lt (by omega)
+  let eqSub : SubGrid3D L ≃ Fin (Fintype.card (SubGrid3D L)) := Fintype.equivFin (SubGrid3D L)
+  let r : ℕ := Fintype.card (SubGrid3D L)
+  let links : Fin r → Link4D L := fun a => subGridAnchorLink τ (eqSub.symm a)
+  let es_sub : List (Link4D L) := List.ofFn links
+  have hes_len : es_sub.length = r := List.length_ofFn
+  have hL1_ge : 3 ≤ L 1 := hLs 0
+  have hL2_ge : 3 ≤ L 2 := hLs 1
+  have hL3_ge : 3 ≤ L 3 := hLs 2
+  have hcard_r : r = (L 1 / 2) * (L 2 * (L 3 / 2)) := by
+    dsimp only [r, SubGrid3D]; simp [Fintype.card_prod]
+  have hvol_le : L 1 * L 2 * L 3 ≤ 9 * es_sub.length := by
+    rw [hes_len, hcard_r]
+    have h1 : L 1 ≤ 3 * (L 1 / 2) := by omega
+    have h3 : L 3 ≤ 3 * (L 3 / 2) := by omega
+    calc
+      L 1 * L 2 * L 3 ≤ (3 * (L 1 / 2)) * L 2 * (3 * (L 3 / 2)) :=
+        Nat.mul_le_mul (Nat.mul_le_mul_right (L 2) h1) h3
+      _ = 9 * ((L 1 / 2) * (L 2 * (L 3 / 2))) := by ring
+  have hes_bd : ∀ e ∈ es_sub, IsFoldedBoundarySpatialLink M k e := by
+    intro e he
+    rcases List.mem_ofFn.mp he with ⟨a, rfl⟩
+    rcases subGridAnchorLink_apply τ (eqSub.symm a) with ⟨hd, h0, _, _, _⟩
+    refine ⟨by rw [hd]; decide, Or.inl ?_⟩
+    rw [h0, hτ_val]
+  have hfluct_ge :
+      (((N : ℝ) ^ 2 - 1) * c_zm ^ 2) / (1492992 * (N : ℝ) ^ 2 * β ^ 2) ≤
+        pastLinkGibbsFluctSum N L es_sub β H :=
+    subGrid_fluct_zeroMomentum_inv_beta_sq_p21 hN hhalf hL0 hLs hβ_pos hβ τ c_zm c₀
+  have hO_cont : ∀ σ : ZMod (L 0), Continuous (sliceZeroMomentumOctahedralClover (N := N) σ) := by
+    intro σ
+    unfold sliceZeroMomentumOctahedralClover
+    refine continuous_const.mul (continuous_finsetSum _ fun y _ => ?_)
+    exact (continuous_zeroSliceOctahedralScalarPlaquette _).comp (continuous_timeShiftConfig σ)
+  have hH_cont : Continuous H := (continuous_const.mul (hO_cont τ)).add continuous_const
+  have hH_past : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsPastFoldedLink M k e → U₁ e = U₂ e) → H U₁ = H U₂ := by
+    intro U₁ U₂ heq
+    dsimp only [H]
+    refine congrArg (fun t => c_zm * t + c₀) ?_
+    unfold sliceZeroMomentumOctahedralClover
+    refine congrArg ((1 / Real.sqrt ((L 1 * L 2 * L 3 : ℕ) : ℝ)) * ·)
+      (Finset.sum_congr rfl fun y _ => ?_)
+    unfold sliceOctahedralScalarPlaquette
+    refine isZeroSliceSpatialObservable_zeroSliceOctahedralScalarPlaquette _ _ _ ?_
+    intro ⟨z, μ⟩ hμ hz0
+    dsimp only at hμ hz0
+    rw [timeShiftConfig_apply, timeShiftConfig_apply]
+    refine heq (timeShiftSite τ z, μ) (IsFoldedBoundarySpatialLink.isPastFoldedLink ⟨hμ, Or.inl ?_⟩)
+    dsimp only; simp [timeShiftSite, hz0, hτ_val]
+  set m : ℕ := k + ℓ - 1
+  have hm_lt : m < M := by omega
+  have hH_suppm : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsPastFoldedLink M m e → U₁ e = U₂ e) → H U₁ = H U₂ :=
+    fun _ _ heq => hH_past _ _ fun e he => heq e (IsPastFoldedLink.mono (by omega : k ≤ m) he)
+  have hes_m : ∀ e ∈ es_sub, IsPastFoldedLink M m e :=
+    fun e he => IsPastFoldedLink.mono (by omega : k ≤ m) (hes_bd e he).isPastFoldedLink
+  have hdecomp := wilsonExpectation_foldedCondVariance_eq_pastLinkGibbsFluctSum
+    heven hm_lt es_sub hes_m β hH_cont hH_suppm
+  rw [wilsonExpectation_foldedCondVariance_eq heven hm_lt β hH_cont hH_suppm,
+    ← blockFoldedTransfer_eq_foldedTransfer_last heven hℓ hkℓ β hH_cont hH_past] at hdecomp
+  have hres_nn : 0 ≤ wilsonExpectation N L β
+      (fun U => (pastLinkGibbsSweep es_sub β H U - blockFoldedTransfer M k β ℓ H U) ^ 2) := by
+    unfold wilsonExpectation
+    exact div_nonneg
+      (integral_nonneg fun U =>
+        mul_nonneg (sq_nonneg _) (le_of_lt (boltzmannWeight_pos β U)))
+      (le_of_lt (partitionFunction_pos N L β))
+  have hfluct_le_block :
+      pastLinkGibbsFluctSum N L es_sub β H ≤
+        wilsonExpectation N L β (fun U => (H U - blockFoldedTransfer M k β ℓ H U) ^ 2) := by
+    rw [hdecomp]; exact le_add_of_nonneg_right hres_nn
+  have hpyth : wilsonExpectation N L β (fun U => (H U - blockFoldedTransfer M k β ℓ H U) ^ 2) +
+      wilsonVariance N L β (blockFoldedTransfer M k β ℓ H) =
+      wilsonVariance N L β H := by
+    rw [blockFoldedTransfer_eq_foldedTransfer_last heven hℓ hkℓ β hH_cont hH_past]
+    exact wilsonVariance_foldedTransfer_pythagoras heven hm_lt β hH_cont hH_suppm
+  have hvar_T_nn : 0 ≤ wilsonVariance N L β (blockFoldedTransfer M k β ℓ H) := by
+    unfold wilsonVariance wilsonExpectation
+    exact div_nonneg
+      (integral_nonneg fun U => mul_nonneg (sq_nonneg _) (le_of_lt (boltzmannWeight_pos β U)))
+      (le_of_lt (partitionFunction_pos N L β))
+  have hblock_le_var :
+      wilsonExpectation N L β (fun U => (H U - blockFoldedTransfer M k β ℓ H U) ^ 2) ≤
+        wilsonVariance N L β H := by linarith
+  have hO_shift : sliceZeroMomentumOctahedralClover (N := N) τ =
+      fun U => sliceZeroMomentumOctahedralClover (0 : ZMod (L 0)) (timeShiftConfig τ U) := by
+    funext U
+    unfold sliceZeroMomentumOctahedralClover sliceOctahedralScalarPlaquette
+    simp only [timeShiftConfig_zero]
+  have hvar_Oτ : wilsonVariance N L β (sliceZeroMomentumOctahedralClover τ) =
+      wilsonVariance N L β (sliceZeroMomentumOctahedralClover (0 : ZMod (L 0))) := by
+    rw [hO_shift]
+    exact wilsonVariance_timeShiftConfig β τ (sliceZeroMomentumOctahedralClover (0 : ZMod (L 0)))
+  have hvar_H_eq : wilsonVariance N L β H =
+      c_zm ^ 2 * ∑ y : ZMod (L 1) × ZMod (L 2) × ZMod (L 3),
+        wilsonCovariance N L β
+          (sliceOctahedralScalarPlaquette (0 : ZMod (L 0)) (embedZeroSliceSite 0))
+          (sliceOctahedralScalarPlaquette (0 : ZMod (L 0)) (embedZeroSliceSite y)) := by
+    have hmeanH : wilsonExpectation N L β H =
+        c_zm * wilsonExpectation N L β (sliceZeroMomentumOctahedralClover τ) + c₀ := by
+      have hfn : H = fun U => c_zm * sliceZeroMomentumOctahedralClover τ U + c₀ := rfl
+      rw [hfn, wilsonExpectation_add β
+          (f := fun U => c_zm * sliceZeroMomentumOctahedralClover τ U) (g := fun _ => c₀)
+          (continuous_const.mul (hO_cont τ)) continuous_const,
+        wilsonExpectation_const_mul, wilsonExpectation_const]
+    have hbase : wilsonVariance N L β H =
+        c_zm ^ 2 * wilsonVariance N L β (sliceZeroMomentumOctahedralClover τ) := by
+      unfold wilsonVariance
+      rw [hmeanH, ← wilsonExpectation_const_mul (c := c_zm ^ 2)]
+      refine congrArg (wilsonExpectation N L β) (funext fun U => ?_)
+      dsimp only [H]; ring
+    rw [hbase, hvar_Oτ, wilsonVariance_sliceZeroMomentumOctahedralClover_eq_sum_spatialCov β 0]
+  refine ⟨es_sub, hes_bd, hvol_le, hfluct_ge, hfluct_le_block, hblock_le_var, hvar_H_eq, ?_⟩
+  intro χ_max hχ_pos hχ_bd
+  have hvar_H_le : wilsonVariance N L β H ≤ χ_max * c_zm ^ 2 := by
+    rw [hvar_H_eq, mul_comm]
+    exact mul_le_mul_of_nonneg_right hχ_bd (sq_nonneg c_zm)
+  have hratio_var :
+      (((N : ℝ) ^ 2 - 1) / (1492992 * (N : ℝ) ^ 2 * χ_max * β ^ 2)) * wilsonVariance N L β H ≤
+        pastLinkGibbsFluctSum N L es_sub β H := by
+    calc
+      (((N : ℝ) ^ 2 - 1) / (1492992 * (N : ℝ) ^ 2 * χ_max * β ^ 2)) * wilsonVariance N L β H
+          ≤ (((N : ℝ) ^ 2 - 1) / (1492992 * (N : ℝ) ^ 2 * χ_max * β ^ 2)) * (χ_max * c_zm ^ 2) :=
+            mul_le_mul_of_nonneg_left hvar_H_le (by positivity)
+      _ = (((N : ℝ) ^ 2 - 1) * c_zm ^ 2) / (1492992 * (N : ℝ) ^ 2 * β ^ 2) := by
+            field_simp [ne_of_gt hχ_pos, ne_of_gt hNr_pos, ne_of_gt hβ_pos]
+      _ ≤ pastLinkGibbsFluctSum N L es_sub β H := hfluct_ge
+  refine ⟨hratio_var, ?_⟩
+  have h1 := hratio_var.trans hfluct_le_block
+  linarith
+
+/-- **Time-Evolved Iterated-Rung Variance-Loss Product & Exact UV-vs-IR Per-Rung Retention**:
+Tracks the variance of `blockFoldedTransfer M k β j h` across rungs `0 ≤ j < ℓ` using the
+orthogonal rung decomposition and one-step Pythagoras identity:
+1. Exact additive variance-drop telescoping:
+   `Var_β(T_ℓ h) + ∑_{j=0}^{ℓ-1} ⟨(T_j h - T_{j+1} h)²⟩_β = Var_β(h)`, with each rung loss
+   lower-bounded with prefactor `1` by `pastLinkGibbsFluctSum N L (es_j) β (T_j h)` for any
+   `es_j ⊆ IsPastFoldedLink M (k + j)`;
+2. Rung-dependent multiplicative contraction: if each rung `j < ℓ` obeys a (possibly rung-dependent)
+   floor `η j * Var_β(T_j h) ≤ pastLinkGibbsFluctSum N L (es_j) β (T_j h)` (`0 ≤ η j ≤ 1`), then
+   `Var_β(T_ℓ h) ≤ (∏_{j=0}^{ℓ-1} (1 - η j)) * Var_β(h)`, cleanly separating the `j = 0` equal-time
+   UV rung (`η 0 = Ω((1 + β)⁻²)`) from the `j ≥ 1` time-evolved IR rungs `T_j h`. -/
+theorem blockFoldedTransfer_iterated_rungLoss_product
+    {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M k ℓ : ℕ}
+    (heven : L 0 = 2 * M) (hkℓ : k + ℓ ≤ M) (β : ℝ)
+    {h : GaugeConfig N L → ℝ} (hh_cont : Continuous h)
+    (hh_past : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsPastFoldedLink M k e → U₁ e = U₂ e) → h U₁ = h U₂)
+    (es_rung : ℕ → List (Link4D L))
+    (hes_rung : ∀ j < ℓ, ∀ e ∈ es_rung j, IsPastFoldedLink M (k + j) e) :
+    let T : ℕ → GaugeConfig N L → ℝ := fun j => blockFoldedTransfer M k β j h
+    wilsonVariance N L β (T ℓ) +
+        ∑ j ∈ Finset.range ℓ, wilsonExpectation N L β (fun U => (T j U - T (j + 1) U) ^ 2) =
+      wilsonVariance N L β h ∧
+    (∀ j < ℓ,
+      pastLinkGibbsFluctSum N L (es_rung j) β (T j) ≤
+        wilsonExpectation N L β (fun U => (T j U - T (j + 1) U) ^ 2)) ∧
+    (∀ η : ℕ → ℝ,
+      (∀ j < ℓ, 0 ≤ η j ∧ η j ≤ 1 ∧
+        η j * wilsonVariance N L β (T j) ≤ pastLinkGibbsFluctSum N L (es_rung j) β (T j)) →
+      wilsonVariance N L β (T ℓ) ≤
+        (∏ j ∈ Finset.range ℓ, (1 - η j)) * wilsonVariance N L β h) := by
+  intro T
+  have hT_struct : ∀ j : ℕ, k + j ≤ M →
+      Continuous (T j) ∧
+      (k + j < M → ∀ U₁ U₂ : GaugeConfig N L,
+        (∀ e : Link4D L, IsPastFoldedLink M (k + j) e → U₁ e = U₂ e) → T j U₁ = T j U₂) := by
+    intro j
+    induction j with
+    | zero =>
+      intro _
+      exact ⟨hh_cont, fun _ U₁ U₂ heq => hh_past U₁ U₂ (by simpa using heq)⟩
+    | succ r ih =>
+      intro hkr1
+      have hkr : k + r < M := by omega
+      obtain ⟨hcont_r, _⟩ := ih (le_of_lt hkr)
+      refine ⟨continuous_foldedTransfer M (k + r) β hcont_r, fun _ U₁ U₂ heq => ?_⟩
+      exact foldedTransfer_congr_succ heven hkr β _ (by simpa only [Nat.add_assoc] using heq)
+  have hT_cont : ∀ j ≤ ℓ, Continuous (T j) := fun j hj => (hT_struct j (by omega)).1
+  have hT_past : ∀ j < ℓ, ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsPastFoldedLink M (k + j) e → U₁ e = U₂ e) → T j U₁ = T j U₂ :=
+    fun j hj => (hT_struct j (by omega)).2 (by omega)
+  have hstep_pyth : ∀ j < ℓ,
+      wilsonExpectation N L β (fun U => (T j U - T (j + 1) U) ^ 2) +
+          wilsonVariance N L β (T (j + 1)) =
+        wilsonVariance N L β (T j) := fun j hj =>
+    wilsonVariance_foldedTransfer_pythagoras heven (by omega) β
+      (hT_cont j (le_of_lt hj)) (hT_past j hj)
+  have htele : ∀ n ≤ ℓ,
+      wilsonVariance N L β (T n) +
+        ∑ j ∈ Finset.range n, wilsonExpectation N L β (fun U => (T j U - T (j + 1) U) ^ 2) =
+      wilsonVariance N L β h := by
+    intro n hn
+    induction n with
+    | zero => simp [T, blockFoldedTransfer]
+    | succ m ih =>
+      have hp := hstep_pyth m (by omega)
+      have hih := ih (by omega)
+      rw [Finset.sum_range_succ]
+      linarith
+  have hrung_lb : ∀ j < ℓ,
+      pastLinkGibbsFluctSum N L (es_rung j) β (T j) ≤
+        wilsonExpectation N L β (fun U => (T j U - T (j + 1) U) ^ 2) := by
+    intro j hj
+    have hdecomp := wilsonExpectation_foldedCondVariance_eq_pastLinkGibbsFluctSum
+      heven (by omega : k + j < M) (es_rung j) (hes_rung j hj) β
+      (hT_cont j (le_of_lt hj)) (hT_past j hj)
+    rw [wilsonExpectation_foldedCondVariance_eq heven (by omega : k + j < M) β
+      (hT_cont j (le_of_lt hj)) (hT_past j hj)] at hdecomp
+    have hres_nn : 0 ≤ wilsonExpectation N L β
+        (fun U => (pastLinkGibbsSweep (es_rung j) β (T j) U - T (j + 1) U) ^ 2) := by
+      unfold wilsonExpectation
+      exact div_nonneg
+        (integral_nonneg fun U => mul_nonneg (sq_nonneg _) (le_of_lt (boltzmannWeight_pos β U)))
+        (le_of_lt (partitionFunction_pos N L β))
+    change pastLinkGibbsFluctSum N L (es_rung j) β (T j) ≤
+      wilsonExpectation N L β (fun U => (T j U - foldedTransfer M (k + j) β (T j) U) ^ 2)
+    rw [hdecomp]
+    exact le_add_of_nonneg_right hres_nn
+  refine ⟨htele ℓ le_rfl, hrung_lb, ?_⟩
+  intro η hη
+  have hprod : ∀ n ≤ ℓ,
+      wilsonVariance N L β (T n) ≤
+        (∏ j ∈ Finset.range n, (1 - η j)) * wilsonVariance N L β h := by
+    intro n hn
+    induction n with
+    | zero => simp [T, blockFoldedTransfer]
+    | succ m ih =>
+      have hm : m < ℓ := by omega
+      rcases hη m hm with ⟨_, hη_le1, hη_lb⟩
+      have hfluct := hη_lb.trans (hrung_lb m hm)
+      have hstep_le : wilsonVariance N L β (T (m + 1)) ≤
+          (1 - η m) * wilsonVariance N L β (T m) := by
+        have hp := hstep_pyth m hm
+        linarith
+      rw [Finset.prod_range_succ, mul_comm (∏ j ∈ Finset.range m, (1 - η j)), mul_assoc]
+      exact hstep_le.trans (mul_le_mul_of_nonneg_left (ih (by omega)) (by linarith))
+  exact hprod ℓ le_rfl
+
 end TruthMines.YangMills4DMassGap

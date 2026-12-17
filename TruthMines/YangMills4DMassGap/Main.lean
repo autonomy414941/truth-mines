@@ -386,9 +386,20 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
      `pastLinkGibbsFluctSum_eq_sum_of_plaquetteDisjoint`,
      `allCoupling_polynomial_coercivity_octahedralClover_and_twoSliceLinear`,
      `sliceZeroMomentumOctahedralClover`,
-     `weakCoupling_extensive_zeroMomentum_octahedralClover_inv_beta_cube`: eliminating
-     `1 / (L_1 L_2 L_3)` spatial-volume dilution across extensive 3D zero-momentum `O_h`-clover
-     slice sums via a `≥ (L_1 L_2 L_3) / 9` plaquette-disjoint boundary sublattice).
+     `weakCoupling_extensive_zeroMomentum_octahedralClover_inv_beta_cube`), upgraded to **sharp
+     `Ω(β⁻²)`**, 4D-volume-uniform, **`N`-uniform** conditional-Gibbs and extensive zero-momentum
+     `A_1^{++}` coercivity via the exact non-perturbative fourth-moment Dyson–Schwinger identity
+     (`wilsonExpectation_pow_four_firstVar_eq_three_mul`, `abs_actionSecondVar_suGenerator_le`,
+     `linkGibbsUpdate_fluct_indexedPlaquette_ge_inv_beta_sq`,
+     `weakCoupling_inv_beta_sq_coercivity_singlePlaquette`,
+     `wilsonVariance_sliceZeroMomentumOctahedralClover_eq_sum_spatialCov` rewriting `Var_β(O_zm(τ))`
+     as the exact 3D spatial sum `∑_y Cov_β(P_oct(τ, 0), P_oct(τ, y))`,
+     `weakCoupling_extensive_zeroMomentum_octahedralClover_inv_beta_sq` giving unconditional
+     `1 / V_3`-free `((N² - 1) c_zm²) / (1492992 N² β²)` absolute fluctuation bounds and
+     `χ_max`-conditional variance-ratio contraction whenever `∑_y Cov_β(P_oct(0, 0), P_oct(0, y)) ≤ χ_max`,
+     and `blockFoldedTransfer_iterated_rungLoss_product` tracking exact per-rung variance loss and
+     rung-dependent multiplicative contraction `Var_β(T_ℓ h) ≤ (∏_{j=0}^{ℓ-1} (1 - η j)) Var_β(h)`
+     across time-evolved states `T_j h`).
    - Common-subsequence `δ` vs. `2δ` continuous-time shift-ratio identity, quantitative floor
      `exp(-B_step) ≤ H_δ(δ)`, and physical effective-mass equality
      `exists_subseq_spIso_singleStep_delta_and_twoDelta_shiftIdentity_and_same_massGap`:

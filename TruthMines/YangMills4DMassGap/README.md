@@ -1015,18 +1015,29 @@ witnesses for every continuum/thermodynamic interface predicate.
        any 4D torus ($L_\mu \ge 2$, $N \ge 2$, $\beta > 0$) and link $e_0$,
        $$\frac{(N^2 - 1)\,\big(\sum_{i : e_0 \in \partial ps(i)} w_i \langle P_{ps(i)}\rangle_{N,L,\beta}\big)^2}{1728\,\beta^3 + 72(N^2 - 1)\beta^2}
            \;\le\; \left\langle \big(F - \mathrm{linkGibbsUpdate}_{e_0,\beta}(F)\big)^2 \right\rangle_{N,L,\beta};$$
-    2. *4D-volume-uniform individual-plaquette weak-coupling positivity and all-`SU(N)` single-plaquette $\Omega(\beta^{-3})$ coercivity*:
+    2. *Sharp $\Omega(\beta^{-2})$ fourth-moment Dyson–Schwinger upgrade (all $N \ge 2$, 4D-volume-uniform, **$N$-uniform**)*:
+       integrating by parts on $X_\alpha^3$ ($X_\alpha = \partial_{e_0,\alpha} S$) yields the exact
+       non-perturbative fourth-moment identity
+       $\mathbb{E}[X_\alpha^4] = 3\,\mathbb{E}[X_\alpha^2\,\partial_{e_0,\alpha}^2 S]$
+       (`wilsonExpectation_pow_four_firstVar_eq_three_mul`). Combined with the spectral-theorem
+       pointwise bound $|\partial_{e_0,\alpha}^2 S| \le 6\beta / N$
+       (`abs_actionSecondVar_suGenerator_le`) and $\mathbb{E}[X_\alpha^2] = \mathbb{E}[\partial_{e_0,\alpha}^2 S]$,
+       this bounds $\mathbb{E}[A^2] \le 108(N^2 - 1)\beta^2$ and $\mathbb{E}[K_{\mathrm{ds}}^2] \le 288(N^2 - 1)\beta^2$,
+       upgrading the denominator from $O(\beta^3)$ to **sharp $O(\beta^2)$**
+       (`linkGibbsUpdate_fluct_indexedPlaquette_ge_inv_beta_sq`):
+       $$\frac{(N^2 - 1)\,\big(\sum_{i : e_0 \in \partial ps(i)} w_i \langle P_{ps(i)}\rangle_{N,L,\beta}\big)^2}{288\,N^2\,\beta^2}
+           \;\le\; \left\langle \big(F - \mathrm{linkGibbsUpdate}_{e_0,\beta}(F)\big)^2 \right\rangle_{N,L,\beta};$$
+    3. *4D-volume-uniform individual-plaquette weak-coupling positivity and all-`SU(N)` single-plaquette sharp $\Omega(\beta^{-2})$ coercivity*:
        4D site-translation invariance gives $0 \le 1 - \langle P_{p_0}\rangle_{N,L,\beta} \le 6(1 - u_p(N,L,\beta))$
        for every individual plaquette $p_0$, yielding a 4D-volume-uniform threshold $\beta_0(N) > 0$
        with $1/2 \le \langle P_{p_0}\rangle_{N,L,\beta} \le 1$ for all $\beta \ge \beta_0(N)$ and hence
-       $$\frac{N^2 - 1}{4\big(1728\,\beta^3 + 72(N^2 - 1)\beta^2\big)}
+       (`weakCoupling_inv_beta_sq_coercivity_singlePlaquette`, sharpening
+       `weakCoupling_inv_beta_cube_coercivity_singlePlaquette`):
+       $$\frac{N^2 - 1}{1152\,N^2\,\beta^2}
            \;\le\; \left\langle \big(P_{p_0} - \mathrm{linkGibbsUpdate}_{e_0,\beta}(P_{p_0})\big)^2 \right\rangle_{N,L,\beta}
            \;\le\; \operatorname{Var}_{N,L,\beta}(P_{p_0})$$
-       across **all $N \ge 2$** (extending [Lee `10.5281/zenodo.24150425`](https://doi.org/10.5281/zenodo.24150425)'s
-       paper `SU(2)`-only polynomial plaquette variance lower bound—with $\Omega(\beta^{-3})$ vs.
-       Lee's `SU(2)` $\Omega(\beta^{-2})$—to arbitrary `SU(N)` while bounding conditional Gibbs
-       variance directly);
-    3. *All-coupling ($\forall \beta \ge 0$) polynomial one- and multi-rung variance-ratio coercivity $\gg a(\beta)^p$ ($\forall p > 0$)*:
+       across **all $N \ge 2$** with an **$N$-uniform** prefactor $(N^2 - 1)/(1152\,N^2) \ge 1/1536$;
+    4. *All-coupling ($\forall \beta \ge 0$) polynomial one- and multi-rung variance-ratio coercivity $\gg a(\beta)^p$ ($\forall p > 0$)*:
        combining multi-link plaquette-disjoint fluctuation additivity
        `pastLinkGibbsFluctSum_eq_sum_of_plaquetteDisjoint` with $[0, \beta_0(N)]$ compactness gives
        a single color-only constant $c_{\mathrm{poly}}(N) \in (0, 1)$ (4D-volume-uniform and
@@ -1039,32 +1050,56 @@ witnesses for every continuum/thermodynamic interface predicate.
        $$\frac{c_{\mathrm{poly}}(N)}{2(1 + \beta)^3}\,\operatorname{Var}_\beta(H)
            \;\le\; \mathrm{pastLinkGibbsFluctSum}(es, \beta, H)
            \;\le\; \left\langle \big(H - \mathrm{blockFoldedTransfer}_{M,k,\beta,\ell}(H)\big)^2 \right\rangle_\beta;$$
-    4. *Elimination of $1 / (L_1 L_2 L_3)$ spatial-volume dilution on extensive 3D zero-momentum ($\mathbf{p} = \mathbf{0}$, $A_1^{++}$) slice sums*:
-       for the full spatial-volume-normalized zero-momentum $O_h$-clover slice observable
-       $O_{\mathrm{zm}}(\tau) = (L_1 L_2 L_3)^{-1/2} \sum_{\mathbf{y} \in \Lambda_3} P_{\mathrm{oct}}(\tau, \mathbf{y})$
-       (`sliceZeroMomentumOctahedralClover`), `weakCoupling_extensive_zeroMomentum_octahedralClover_inv_beta_cube`
-       constructs an explicit pairwise plaquette-disjoint 3D boundary-collar sublattice $es_{\mathrm{sub}}$
-       of extensive size $(L_1 / 2) L_2 (L_3 / 2) \ge (L_1 L_2 L_3) / 9$ across which the per-link
-       $(L_1 L_2 L_3)^{-1}$ normalization cancels $100\%$ against $|es_{\mathrm{sub}}|$, proving for
-       all $N \ge 2$, $\beta \ge \beta_0(N)$, $L_0 = 2M \ge 2$, $L_1, L_2, L_3 \ge 3$, and
-       $0 \le k$, $1 \le \ell$, $k + \ell \le M$ (including one rung $\ell = 1$ and $k = 0$) that
-       $$\frac{(N^2 - 1)\,c_{\mathrm{zm}}^2}{5184\big(1728\,\beta^3 + 72(N^2 - 1)\beta^2\big)}
-           \;\le\; \mathrm{pastLinkGibbsFluctSum}(es_{\mathrm{sub}}, \beta, H)
-           \;\le\; \left\langle \big(H - \mathrm{blockFoldedTransfer}_{M,k,\beta,\ell}(H)\big)^2 \right\rangle_\beta
-           \;\le\; \operatorname{Var}_\beta(H)$$
-       for $H = c_{\mathrm{zm}} O_{\mathrm{zm}}(k) + c_0$ (simultaneously lower-bounding the 3D
-       zero-momentum $A_1^{++}$ susceptibility $\chi_{A_1^{++}}(N, L, \beta) = \operatorname{Var}_\beta(O_{\mathrm{zm}}(0))$
-       uniformly in 4D volume, and yielding variance-normalized contraction
-       $\frac{N^2 - 1}{5184\,\chi_{\max}\,(1728\beta^3 + 72(N^2-1)\beta^2)}\operatorname{Var}_\beta(H) \le \langle (H - \mathrm{blockFoldedTransfer}_{M,k,\beta,\ell}(H))^2\rangle_\beta$
-       whenever $\operatorname{Var}_\beta(O_{\mathrm{zm}}(0)) \le \chi_{\max}$);
-    5. *Transparent UV-vs-IR physical scope*: both local $O_h$-clover combinations and equal-time
-       zero-momentum slice operators $O_{\mathrm{zm}}(k)$ carry large overlap with high-frequency
-       lattice **UV** modes (achieving one-rung fluctuation $\Omega(\beta^{-3}) \gg a(\beta)^p$
-       rather than $O(a(\beta))$). Extending $e^{-12\beta}$-free variance-ratio floors (together
-       with an unconditional weak-coupling susceptibility upper bound $\chi_{A_1^{++}} \le \chi_{\max}$)
-       from equal-time UV slice operators to macroscopic-time-projected **IR** glueball states
-       $T_j h$ across all $\ell_k = \lceil d_{\mathrm{blk}} / a(\beta_k)\rceil$ interior-slab
-       rungs remains the core open weak-coupling continuum problem.
+    5. *Exact 3D spatial-sum susceptibility identity & sharp $\Omega(\beta^{-2})$ $1 / (L_1 L_2 L_3)$-free extensive zero-momentum ($A_1^{++}$) bounds*:
+       by 3D spatial translation invariance, `wilsonVariance_sliceZeroMomentumOctahedralClover_eq_sum_spatialCov`
+       proves the exact identity
+       $$\operatorname{Var}_\beta\!\big(O_{\mathrm{zm}}(\tau)\big)
+           \;=\; \sum_{\mathbf{y} \in \Lambda_3}
+             \operatorname{Cov}_\beta\!\big(P_{\mathrm{oct}}(\tau, \mathbf{0}),\, P_{\mathrm{oct}}(\tau, \mathbf{y})\big)$$
+       for $O_{\mathrm{zm}}(\tau) = (L_1 L_2 L_3)^{-1/2} \sum_{\mathbf{y} \in \Lambda_3} P_{\mathrm{oct}}(\tau, \mathbf{y})$
+       (`sliceZeroMomentumOctahedralClover`). Pairing this with the explicit pairwise
+       plaquette-disjoint 3D boundary-collar sublattice $es_{\mathrm{sub}}$ of size
+       $(L_1 / 2) L_2 (L_3 / 2) \ge (L_1 L_2 L_3) / 9$,
+       `weakCoupling_extensive_zeroMomentum_octahedralClover_inv_beta_sq` proves for all $N \ge 2$,
+       $\beta \ge \beta_0(N)$, $L_0 = 2M \ge 2$, $L_1, L_2, L_3 \ge 3$, and $0 \le k$, $1 \le \ell$,
+       $k + \ell \le M$:
+       - **Unconditional** $1 / V_3$-free, $N$-uniform **absolute** lower bound:
+         $$\frac{(N^2 - 1)\,c_{\mathrm{zm}}^2}{1492992\,N^2\,\beta^2}
+             \;\le\; \mathrm{pastLinkGibbsFluctSum}(es_{\mathrm{sub}}, \beta, H)
+             \;\le\; \left\langle \big(H - \mathrm{blockFoldedTransfer}_{M,k,\beta,\ell}(H)\big)^2 \right\rangle_\beta
+             \;\le\; \operatorname{Var}_\beta(H)
+             \;=\; c_{\mathrm{zm}}^2 \sum_{\mathbf{y} \in \Lambda_3}
+               \operatorname{Cov}_\beta\!\big(P_{\mathrm{oct}}(0, \mathbf{0}),\, P_{\mathrm{oct}}(0, \mathbf{y})\big);$$
+       - **Conditional** **variance-ratio** contraction (explicitly requiring a volume-uniform
+         upper bound $\chi_{\max}$ on the 3D spatial sum of equal-time connected correlators):
+         whenever $\sum_{\mathbf{y} \in \Lambda_3} \operatorname{Cov}_\beta(P_{\mathrm{oct}}(0, \mathbf{0}), P_{\mathrm{oct}}(0, \mathbf{y})) \le \chi_{\max}$,
+         $$\frac{N^2 - 1}{1492992\,N^2\,\chi_{\max}\,\beta^2}\,\operatorname{Var}_\beta(H)
+             \;\le\; \mathrm{pastLinkGibbsFluctSum}(es_{\mathrm{sub}}, \beta, H)
+             \;\le\; \left\langle \big(H - \mathrm{blockFoldedTransfer}_{M,k,\beta,\ell}(H)\big)^2 \right\rangle_\beta;$$
+    6. *Time-evolved per-rung variance-loss tracking & transparent UV-vs-IR physical scope*:
+       `blockFoldedTransfer_iterated_rungLoss_product` proves exact additive telescoping
+       $\operatorname{Var}_\beta(T_\ell h) + \sum_{j=0}^{\ell-1} \langle (T_j h - T_{j+1} h)^2 \rangle_\beta = \operatorname{Var}_\beta(h)$
+       with per-rung lower bounds $\mathrm{pastLinkGibbsFluctSum}(es_j, \beta, T_j h) \le \langle (T_j h - T_{j+1} h)^2\rangle_\beta$
+       and rung-dependent multiplicative contraction
+       $\operatorname{Var}_\beta(T_\ell h) \le \big(\prod_{j=0}^{\ell-1} (1 - \eta_j)\big)\operatorname{Var}_\beta(h)$
+       whenever $\eta_j \operatorname{Var}_\beta(T_j h) \le \mathrm{pastLinkGibbsFluctSum}(es_j, \beta, T_j h)$.
+       This cleanly separates the equal-time ($j = 0$) UV rung—where our sharp $\Omega(\beta^{-2})$
+       bounds apply to specific linear/clover/zero-momentum combinations—from the time-evolved
+       ($j \ge 1$) IR rungs $T_j h$ and general continuous gauge-invariant boundary observables.
+       Both main continuum hypotheses (`HasSpatialCollarConditionalVarianceFloor` and `hsingle_step`),
+       as well as a volume-uniform weak-coupling upper bound $\chi_{\max}$ on
+       $\sum_{\mathbf{y}} \operatorname{Cov}_\beta(P_{\mathrm{oct}}(0,\mathbf{0}), P_{\mathrm{oct}}(0,\mathbf{y}))$,
+       remain independently open.
+
+    *Direct side-by-side comparison with [Lee (`10.5281/zenodo.24150425`)](https://doi.org/10.5281/zenodo.24150425) (metadata-only comparison; Lee's full PDF was not independently verified against our Lean proofs):*
+
+    | Dimension | [Lee (Nov 2026), `10.5281/zenodo.24150425`](https://doi.org/10.5281/zenodo.24150425) | This Suite (`TwoSliceAndReferenceScaleBridge.lean`) |
+    | :--- | :--- | :--- |
+    | **Gauge group** | `SU(2)` | All `SU(N)` (`N ≥ 2`), with **$N$-uniform** prefactor $(N^2 - 1)/(C N^2)$ |
+    | **Coupling / coefficient freedom** | Arbitrary signed/inhomogeneous real plaquette couplings $\lambda_p$ (full Loewner Hessian $H(\lambda) \succeq c_*(1 + \|\lambda\|_\infty)^{-2} I$ for arbitrary real linear combinations of plaquettes) | Uniform positive Wilson coupling $\beta > 0$ (`β ≥ β₀(N)` or all `β ≥ 0` on clovers); arbitrary non-negative / single-sign-incident weights $w_i$ on plaquette linear combinations, plus $O_h$-clover two-slice/zero-slice linear combinations and extensive 3D zero-momentum sums |
+    | **Variance target** | Unconditional global covariance matrix / variance $\operatorname{Var}_\lambda(\sum_p w_p P_p)$ | **Conditional** single-link / multi-link Gibbs fluctuation variance $\langle (F - \mathrm{linkGibbsUpdate}_{e_0,\beta} F)^2 \rangle_\beta$ and folded-transfer rung loss $\langle (H - \mathrm{blockFoldedTransfer}_{M,k,\beta,\ell} H)^2 \rangle_\beta \le \operatorname{Var}_\beta(H)$ |
+    | **Weak-coupling $\beta$ exponent** | Sharp $\Omega(\beta^{-2})$ (all-coupling $(1 + \|\lambda\|_\infty)^{-2}$) | Sharp **$\Omega(\beta^{-2})$** (`weakCoupling_inv_beta_sq_coercivity_singlePlaquette`, `weakCoupling_extensive_zeroMomentum_octahedralClover_inv_beta_sq`), plus $\Omega((1 + \beta)^{-3})$ all-coupling clover variance-ratio floor |
+    | **Role in the 4D Mass-Gap program** | Static equal-time variance coercivity (rules out UV variance collapse; does not bound $\tau \ge 1$ correlators or transfer contraction) | Feeds directly into the exact conditional-Gibbs / folded-transfer rung-loss pipeline (`pastLinkGibbsFluctSum ≤ ⟨(H - T_ℓ H)²⟩_β`), removing $e^{-12\beta}$ and $1 / V_3$ dilution on the $j = 0$ equal-time UV rung; does **not** yet close `HasSpatialCollarConditionalVarianceFloor` on time-evolved $j \ge 1$ IR states $T_j h$ or arbitrary continuous boundary observables, nor `hsingle_step` or $\chi_{\max}$ |
   - **Common-subsequence $\delta$ vs. $2\delta$ continuous-time shift-ratio identity $H_{2\delta}(t) = H_\delta(t + \delta) / H_\delta(\delta)$, quantitative floor $\exp(-B_{\mathrm{step}}) \le H_\delta(\delta)$, and identical physical effective mass $m_{\mathrm{gap}}(2\delta) = m_{\mathrm{gap}}(\delta)$**
     (`exists_subseq_spIso_singleStep_delta_and_twoDelta_shiftIdentity_and_same_massGap`):
     under the single-step ceiling $m_k \ln(C_k(m_k)/C_k(m_k + 1)) \le B_{\mathrm{step}}$ at
