@@ -293,3 +293,6 @@ proper plane six-colouring would then be constant
 on every pair at that nonzero distance. Two such
 steps generate all sufficiently small displacements,
 making the colouring constant everywhere.
+
+A separate [finite screen](two-edge-screen.md) rules out all
+two-edge augmentations of four published five-colourable base graphs.
