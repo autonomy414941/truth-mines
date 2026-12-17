@@ -1,6 +1,6 @@
 # Separable codes for the compositional multiple-access channel
 
-Status: open
+Status: parked
 
 [D’yachkov, Polyanskii, Vorobyev and Shchukin §III.F](https://arxiv.org/pdf/1701.06085#page=5) challenge the entropy bound on the rate of h-separable q-ary codes for the B–MAC at fixed q and large h. Every h-subset of items has a different vector of histograms over q symbols. The entropy upper bound is H(Multinomial(h,uniform q))/h in nats. The paper’s general graph bound improves it for large q and fixed h, a different regime.
 
@@ -23,3 +23,12 @@ Aim for a fully checked gap uniformly at q≥10000. For P retain only profiles w
 [PR 705](https://github.com/tomato414941/truth-mines/pull/705) proves the stated formula and checks a stronger uniform gap than targeted. For every q≥10000, at order 2q, the multinomial entropy bound exceeds 0.80 nats per test while the asymptotic code rate is at most 0.74. P≤1.272q uses the profiles above. S≤1.767q uses t=ln(9/7) and a geometric tail on the discrete Gaussian. The benchmark comparison uses the generating sum at 5 as planned. All 48 changed and downstream modules passed scoped build and compiled checks, and static checks passed.
 
 Computation. At q=3, h=4,10,40 with t=q/(2h), the upper rates in nats are roughly 0.508442, 0.294146 and 0.108236 versus entropy 0.620281, 0.346675 and 0.121858. Computed by conditioning the collision count on the last letter multiplicity, and by summing Gaussian prices with a running total for the zero-sum constraint. The fixed-q local CLT calculation and the small examples are explanatory, outside the formal proof. The leading factor-of-two asymptotic gap for large h at fixed q remains open.
+
+## All-order Vandermonde bounds and fixed-q separation from entropy (Lean)
+
+[PR 796](https://github.com/tomato414941/truth-mines/pull/796) (`TruthMines/CompositionVandermonde/`) replaces the even-order discrete-Gaussian suffix with q-ary multi-band Vandermonde suffix kernels across both even and odd orders h≥3, and formalizes the fixed-q Local-CLT asymptotic comparison against `Composition.benchmark q h`:
+
+- **Closed-form even and odd rate bounds (Lean):** `even_compositional_vandermonde_rate` (h=2s≥4) and `odd_compositional_vandermonde_rate` (h=2s−1≥3) prove finite-parameter upper rates `compEvenBound q s m` and `compOddBound q s m` for all q≥2, s≥2, m≥1 in terms of exact histogram collision exponents P_q(k)=ln(q^(2k)/T_q(k)), together with strict monotonicity (`inverseChance_strictMono`) and strict submultiplicativity (`inverseChance_add_lt_mul`).
+- **Fixed-q, all-order separation below `Composition.benchmark q h` (Lean):** By induction on q via 1D binomial projections with Robbins–Stirling bounds, Hoeffding window concentration, and a zero-MeasureTheory Gaussian grid sum, `log_inverseChance_asymptotic` and `benchmark_asymptotic_lower` formalize the Local-CLT expansions. Choosing m(s)=(⌊√s⌋+1)(⌊s^(1/4)⌋+1)≍s^(3/4), `compVandermondeRate_asymptotic`, `compVandermondeRate_beats_benchmark`, and `separates_rate_below_benchmark` prove that for every fixed q≥2 and ε>0, for all sufficiently large h (both even and odd), the asymptotic rate is at most `Composition.benchmark q h − ((q − 1) − ε) / (2 h)` nats per test—eliminating the entire +(q−1)/(2h) second-order constant of the multinomial entropy benchmark and doubling the (q−1)/(4h) second-order gain predicted by the discrete-Gaussian suffix.
+- **Certified small-alphabet bounds (Lean):** `SmallAlphabets.lean` certifies `0.633801` (q=3, h=3), `0.507715` (q=3, h=4, vs `0.508442`), `0.456699` (q=3, h=5), `0.281005` (q=3, h=10, vs `0.294146`), `0.100659` (q=3, h=40, vs `0.108236`), `0.458605` (q=4, h=8, vs `0.470467`), `0.559333` (q=8, h=16, vs `0.580745`), and `0.620965` (q=16, h=32, vs `0.646505`) nats per test, improving every entry in the `TruthMines/Composition/README.md` table.
+- **Remaining gap:** Improving the leading factor-of-two constant `(q − 1) / (2 h) ln h` toward the `(q − 1) / (4 h) ln h` random-coding lower bound at fixed q as h → ∞ remains open.
