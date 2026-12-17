@@ -3643,7 +3643,18 @@ theorem b2_s0A_dichotomy
         (P b₁ + ((d₁ : ℤ) - (d₂ : ℤ)) * (w ap 1 * σ ap) +
           w s₀ 0 * σ s₀ - (d₁ : ℤ) * (w s₀ 1 * σ s₀)) ≤ P s₀ ∧
       P s₀ ≤ w s₀ 0 * σ s₀ ∧
+      w b₂ 0 * σ b₂ ≤ P s₀ ∧
+      P s₀ ≤ P b₁ + w s₀ 0 * σ s₀ - (d₂ : ℤ) * (w s₀ 1 * σ s₀) ∧
+      P s₀ ≤ P b₂ + w s₀ 0 * σ s₀ - (d₃ : ℤ) * (w s₀ 1 * σ s₀) ∧
       P ap ≤ P b₁ + ((d₁ : ℤ) - (d₂ : ℤ)) * (w ap 1 * σ ap) ∧
+      P ap ≤ P s₀ + (d₁ : ℤ) * (w ap 1 * σ ap) - w ap 0 * σ ap ∧
+      w ap 0 * σ ap + (d₁ : ℤ) * (w s₀ 1 * σ s₀) ≤
+        w s₀ 0 * σ s₀ + (d₁ : ℤ) * (w ap 1 * σ ap) ∧
+      (∀ b : Fin 4, (b = 2 ∨ b = 3) →
+        w b 0 * σ b + (d₁ : ℤ) * (w 0 1 * σ 0) + (d₂ : ℤ) * (w 1 1 * σ 1) +
+          (d₃ : ℤ) * (w (if b = 2 then 3 else 2) 1 * σ (if b = 2 then 3 else 2)) ≤
+        w s₀ 0 * σ s₀ + (d₁ : ℤ) * (w ap 1 * σ ap) +
+          (d₂ : ℤ) * (w b₁ 1 * σ b₁) + (d₃ : ℤ) * (w b₂ 1 * σ b₂)) ∧
       (∀ i j : Fin 4, 1 ≤ c j → P j + ((c j - 1 : ℕ) : ℤ) * D ≤ P i + (c i : ℤ) * D) ∧
       (∀ i j : Fin 4, w i 1 < w i 2 → w j 2 ≤ w j 1 → 1 ≤ c j →
         P j + ((c j - 1 : ℕ) : ℤ) * D + 1 ≤ P i + (c i : ℤ) * D) ∧
@@ -3933,9 +3944,45 @@ theorem b2_s0A_dichotomy
       have h1 := hPstar_le s₀; simpa [Pstar] using h1
     have hPs0_ub : P s₀ ≤ α s₀ := by
       have h := hsurp s₀; rwa [hv_s0 s₀] at h
+    have hPs0_ge_αb2 : α b₂ ≤ P s₀ := by
+      have hw_b2_s0 := hwal b₂ s₀
+      rw [hv_s0 b₂, hv_b2 b₂, hPb2_eq] at hw_b2_s0
+      dsimp [pb2] at hw_b2_s0; linarith
+    have hPs0_ub_b1 : P s₀ ≤ P b₁ + α s₀ - (d₂ : ℤ) * β s₀ := by
+      have hw_s0_b1' := hwal s₀ b₁
+      rw [hv_b1 s₀, hv_s0 s₀] at hw_s0_b1'; linarith
+    have hPs0_ub_b2 : P s₀ ≤ P b₂ + α s₀ - (d₃ : ℤ) * β s₀ := by
+      have hw_s0_b2' := hwal s₀ b₂
+      rw [hv_b2 s₀, hv_s0 s₀] at hw_s0_b2'; linarith
     have hPap_ub : P ap ≤ P b₁ + ((d₁ : ℤ) - (d₂ : ℤ)) * β ap := by
       have hw_ap_b1 := hwal ap b₁
       rw [hv_b1 ap, hv_ap ap] at hw_ap_b1; linarith
+    have hPap_ub_s0 : P ap ≤ P s₀ + (d₁ : ℤ) * β ap - α ap := by
+      have hw_ap_s0 := hwal ap s₀
+      rw [hv_s0 ap, hv_ap ap] at hw_ap_s0; linarith
+    have hW_B_le : ∀ b : Fin 4, (b = 2 ∨ b = 3) →
+        α b + (d₁ : ℤ) * β 0 + (d₂ : ℤ) * β 1 +
+          (d₃ : ℤ) * β (if b = 2 then 3 else 2) ≤
+        α s₀ + (d₁ : ℤ) * β ap + (d₂ : ℤ) * β b₁ + (d₃ : ℤ) * β b₂ := by
+      intro b hb
+      rcases hs0_A with hs | hs <;> rcases hb_pair with ⟨hb1, hb2⟩ | ⟨hb1, hb2⟩ <;>
+        rcases hb with rfl | rfl
+      · have hap1 : ap = 1 := by dsimp [ap]; rw [hs]; rfl
+        have h := hw_cyc_b1; rw [hs, hap1, hb1] at h; rw [hs, hap1, hb1, hb2]; dsimp; linarith
+      · have hap1 : ap = 1 := by dsimp [ap]; rw [hs]; rfl
+        have h := hw_4cyc_b2; rw [hs, hap1, hb1, hb2] at h ⊢; dsimp; linarith
+      · have hap1 : ap = 1 := by dsimp [ap]; rw [hs]; rfl
+        have h := hw_4cyc_b2; rw [hs, hap1, hb1, hb2] at h ⊢; dsimp; linarith
+      · have hap1 : ap = 1 := by dsimp [ap]; rw [hs]; rfl
+        have h := hw_cyc_b1; rw [hs, hap1, hb1] at h; rw [hs, hap1, hb1, hb2]; dsimp; linarith
+      · have hap0 : ap = 0 := by dsimp [ap]; rw [hs]; decide
+        have h := hw_s0_b1; rw [hs, hb1] at h; rw [hs, hap0, hb1, hb2]; dsimp; linarith
+      · have hap0 : ap = 0 := by dsimp [ap]; rw [hs]; decide
+        have h := hw_cyc_b2; rw [hs, hb1, hb2] at h; rw [hs, hap0, hb1, hb2]; dsimp; linarith
+      · have hap0 : ap = 0 := by dsimp [ap]; rw [hs]; decide
+        have h := hw_cyc_b2; rw [hs, hb1, hb2] at h; rw [hs, hap0, hb1, hb2]; dsimp; linarith
+      · have hap0 : ap = 0 := by dsimp [ap]; rw [hs]; decide
+        have h := hw_s0_b1; rw [hs, hb1] at h; rw [hs, hap0, hb1, hb2]; dsimp; linarith
     have hc_sum4 : c s₀ + c ap + c b₁ + c b₂ = M₂ := by
       have h := hsum4 (fun i => (c i : ℤ))
       have hcz : (∑ i : Fin 4, (c i : ℤ)) = (M₂ : ℤ) := by exact_mod_cast hc_sum
@@ -3967,7 +4014,8 @@ theorem b2_s0A_dichotomy
       have hb1_pb1 : pb1 = P b₁ := by dsimp [pb1]; rw [← hPb2_eq, hPb1_eq]
       dsimp [ps0] at hPs0_lb; rwa [hb1_pb1] at hPs0_lb
     exact ⟨s₀, ap, b₁, b₂, P, c, hs0_A, rfl, hb_pair, hβ_b21, hc_sum4, hPb2_eq, hPb1_eq,
-      hPap_gap, hPs0_lb', hPs0_ub, hPap_ub, hc_water, hc_prio, hobs_or⟩
+      hPap_gap, hPs0_lb', hPs0_ub, hPs0_ge_αb2, hPs0_ub_b1, hPs0_ub_b2,
+      hPap_ub, hPap_ub_s0, hw_s0_ap, hW_B_le, hc_water, hc_prio, hobs_or⟩
   · -- `s₀ ∈ {2, 3}`:
     right; left
     have hs0_B : s₀ = 2 ∨ s₀ = 3 := by
