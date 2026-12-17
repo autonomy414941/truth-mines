@@ -31,8 +31,9 @@ DB(6,6,0): base CNF alone UNSAT (0 learned; cnf sha = manifest base).
   in core; 320 core instances (LLLL 17, LLLS 199, LLSS 104); spans
   {2:40,3:14,4:42,5:59,6:77,7:64,8:24}. Core pairs file:
   results/turn2/DB_6_12_0_full.corepairs.json.
-- DB(6,12,0) W7 fresh: CEGAR UNSAT iter122/10,429 pairs, static verify
-  running at log time => W*(6,12)=7 pending static VERIFIED.
+- DB(6,12,0) W7 fresh: UNSAT-VERIFIED (122 iters/10,429 pairs; static
+  UNSAT 1646.3s; cnf 8c29161e...6766, drat 52af6dc3...fa3f 119MB)
+  => W*(6,12)=7 exactly. Pairs: results/turn2/DB_6_12_0_w7.learned.json.
 - DB(8,10,0) seeded: CEGAR UNSAT iter94/6,504 new pairs, static verify
   running at log time.
 - (pending at checkpoint 17:30) DB(6,12,0) seeded iter47/3951 pairs,
@@ -62,8 +63,8 @@ Question: does base + span<=W 4K2 clauses already refute DB(6,2q)?
   (pending W=5 static verify at draft time).
 - DB(6,12,0) W=6: SAT at iter 85 (allowed 770/1063), survivor genus 1,
   violates 0 base clauses and only span-7 (4/216) + span-8 (4/74) instances.
-  So W*(6,12) >= 7; W=7 run launched (pending). Threshold sequence
-  W*: C8->2, C10->5, C12->=7 grows with cycle length: bounded-window
+  So W*(6,12) >= 7; W=7 UNSAT-VERIFIED (above) => W*(6,12)=7. Threshold
+  sequence W*: C8->2, C10->5, C12->7 grows with cycle length: bounded-window
   automaton route via 4K2 arc-span is effectively ruled out as stated;
   any uniform proof must use genuinely global coupling (consistent with
   Filkovic's frontier remark).
