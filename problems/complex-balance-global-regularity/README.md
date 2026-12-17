@@ -1,0 +1,8 @@
+# Classical regularity of complex-balanced reaction–diffusion systems
+
+Status: open
+
+On a smooth bounded domain, for smooth compatible strictly positive data and positive species-dependent constant diffusion coefficients with no flux, do deterministic complex-balanced mass-action systems always have a global classical solution? The dimension and the finite reaction orders are unrestricted.
+
+* Source checks. [Agresti, Kniely and Tang](https://arxiv.org/abs/2608.13332) identify global classical existence as open and obtain a result under transport noise. [The December boundary barrier](https://hexagonmath.org/abs/2612.01565v1) concerns convergence of conservative renormalized solutions. [OpenAI family 149](https://github.com/openai/math/blob/main/CONTENTS.md) treats the spatially homogeneous problem. None supplies the deterministic a priori estimate in question.
+* Plan (argument to test). Adapt the auxiliary-polynomial and weighted Gram estimates of Alpöge–Anonymous–Claude to construct high-moment Lyapunov densities compatible with arbitrary unequal diffusion, or establish which properties prevent such a construction. Compare against entropy estimates and intermediate sums. Target a dimension- and degree-independent resolution or a substantial class for which no continuation estimate is known.
