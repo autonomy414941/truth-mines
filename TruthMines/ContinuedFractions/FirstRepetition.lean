@@ -1,8 +1,7 @@
 module
 
 public import TruthMines.ContinuedFractions.Prefix
-public import TruthMines.MahlerPeriods.Repetitions
-public import TruthMines.MahlerPeriods.LinearComplexity
+public import TruthMines.Core.Combinatorics.Words.SubwordComplexity
 
 /-!
 # The first repeated block in a continued fraction
@@ -17,7 +16,7 @@ noncomputable section
 
 namespace TruthMines.ContinuedFractions
 
-open Filter MahlerPeriods MahlerPeriods.Digits Core.NumberTheory.Transcendence.CurvePeriods
+open Filter MahlerPeriods Core.Combinatorics.Words Core.NumberTheory.Transcendence.CurvePeriods
 
 variable {b n H : ℕ} {d : ℕ → ℤ} {x : ℕ → ℝ}
 

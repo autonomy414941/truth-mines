@@ -15,7 +15,7 @@ noncomputable section
 
 namespace TruthMines.BetaExpansions
 
-open Core.NumberTheory.Transcendence.CurvePeriods MahlerPeriods.Digits Filter IntermediateField
+open Core.NumberTheory.Transcendence.CurvePeriods Core.Combinatorics.Words Filter IntermediateField
 open scoped Classical
 
 variable {β x : ℝ}

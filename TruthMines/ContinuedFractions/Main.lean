@@ -3,7 +3,7 @@ module
 public import TruthMines.ContinuedFractions.Disjoint
 public import TruthMines.ContinuedFractions.FirstRepetition
 public import TruthMines.ContinuedFractions.Lagrange
-public import TruthMines.MahlerPeriods.AutomaticWords
+public import TruthMines.Core.Combinatorics.Words.SubwordComplexity
 
 /-!
 # Complexity of continued fractions over two transcendental fields
@@ -20,7 +20,7 @@ noncomputable section
 
 namespace TruthMines.ContinuedFractions
 
-open Filter MahlerPeriods MahlerPeriods.Digits Core.NumberTheory.Transcendence
+open Filter MahlerPeriods Core.Combinatorics.Words Core.NumberTheory.Transcendence
 
 variable {b q : ℕ} {d : ℕ → ℤ} {K : IntermediateField qbar ℂ}
 

@@ -1,8 +1,7 @@
 module
 
 public import TruthMines.ContinuedFractions.Runs
-public import TruthMines.MahlerPeriods.ForcedPaths
-import TruthMines.MahlerPeriods.Overlaps
+public import TruthMines.Core.Combinatorics.Words.RauzyMarking
 
 /-!
 # A finite table of continued-fraction transitions
@@ -20,7 +19,7 @@ noncomputable section
 
 namespace TruthMines.ContinuedFractions
 
-open MahlerPeriods.Digits
+open Core.Combinatorics.Words
 
 variable {d : ℕ → ℤ} {b p H m K : ℕ}
 

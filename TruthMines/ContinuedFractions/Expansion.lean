@@ -20,7 +20,7 @@ noncomputable section
 
 namespace TruthMines.ContinuedFractions
 
-open Set Filter Matrix MahlerPeriods.Digits
+open Set Filter Matrix Core.Combinatorics.Words
 
 variable {d : ℕ → ℤ} {b : ℕ} {x y : ℕ → ℝ}
 

@@ -19,7 +19,7 @@ namespace TruthMines.IndependentBases
 open Core.NumberTheory Arith MahlerPeriods Cobham PadicDynamics Filter Real Topology
 open scoped Classical
 
-open MahlerPeriods.Digits
+open Core.Combinatorics.Words
 
 variable {a b K L : ℕ} {x : ℝ}
 

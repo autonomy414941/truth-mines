@@ -20,7 +20,7 @@ namespace TruthMines.LowComplexityNumbers
 open Core.NumberTheory Arith Transcendence IndependentBases DigitIndependence MahlerPeriods Cobham PadicDynamics Filter Real Topology
 open scoped Classical
 
-open MahlerPeriods.Digits
+open Core.Combinatorics.Words
 
 variable {I : Type} [Fintype I] {i : I} {x : I → ℝ} {a : I → ℕ}
 

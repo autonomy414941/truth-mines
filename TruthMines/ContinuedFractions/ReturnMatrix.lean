@@ -20,7 +20,7 @@ noncomputable section
 
 namespace TruthMines.ContinuedFractions
 
-open Matrix MahlerPeriods MahlerPeriods.Digits
+open Matrix MahlerPeriods Core.Combinatorics.Words
 
 def ret (d : ℕ → ℤ) (i j : ℕ) := word d 0 j * (word d 0 i).adjugate
 

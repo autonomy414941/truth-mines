@@ -19,7 +19,7 @@ noncomputable section
 
 namespace TruthMines.PadicDynamics.Lattice
 
-open Core.NumberTheory Arith MahlerPeriods Digits Filter Real
+open Core.NumberTheory Arith MahlerPeriods Core.Combinatorics.Words Filter Real
 open scoped Classical
 
 variable {p : ℕ} [Fact p.Prime] {r t : ℤ → ℚ} {d u : ℕ → ℤ}

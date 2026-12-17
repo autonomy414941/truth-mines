@@ -16,7 +16,7 @@ noncomputable section
 
 namespace TruthMines.PadicDynamics
 
-open Core.NumberTheory Arith MahlerPeriods Digits Cobham Filter Real Finset
+open Core.NumberTheory Arith MahlerPeriods Core.Combinatorics.Words Cobham Filter Real Finset
 open scoped Classical
 
 variable {K : Type} [Field K] (r t : ℤ → K) (d : ℕ → ℤ)

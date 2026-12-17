@@ -20,7 +20,7 @@ noncomputable section
 
 namespace TruthMines.ContinuedFractions
 
-open Filter MahlerPeriods MahlerPeriods.Digits Matrix
+open Filter MahlerPeriods Core.Combinatorics.Words Matrix
   Core.NumberTheory.Transcendence.CurvePeriods
 open scoped Topology
 

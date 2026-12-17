@@ -19,7 +19,7 @@ open TruthMines.ContinuedFractions
 open Filter Finset
 open scoped Classical Topology
 
-open TruthMines.MahlerPeriods.Digits
+open TruthMines.Core.Combinatorics.Words
 
 variable {u : ℕ → ℕ} {a : ℤ} {d : ℕ → ℤ}
 

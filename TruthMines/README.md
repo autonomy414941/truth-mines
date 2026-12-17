@@ -97,6 +97,13 @@ For an example, see the [12D profile](UnitDistanceDensity12D/SphericalTwelveProf
 | [Core/InformationTheory/FiniteEntropy.lean](Core/InformationTheory/FiniteEntropy.lean) | Finite probability laws (`Law`), expectation calculus, discrete Shannon entropy in nats, finite Gibbs variational inequality (`Law.gibbs`), pushforward observations (`Law.observe`, `Law.info`), conditional code comparisons (`Law.code`, `Law.code_cond`), and subadditivity / conditioning monotonicity (`Law.subadd`, `Law.marginal_gain`) |
 | [Core/InformationTheory/SubsetEntropy.lean](Core/InformationTheory/SubsetEntropy.lean) | Random finite subset coordinate indicators (`off`, `hit`), coordinatewise upper and conditional lower entropy bounds (`Law.info_project`, `Law.info_le_bits`, `Law.project_lower`, `Law.lower_bits`), tilted insertion-odds potential `phi` and perspective concavity (`phi_mix`), and edge-insertion entropy bounds (`Law.edge`, `Law.odds_lower`) |
 
+### Subword complexity and automatic sequences
+
+| Module | Role |
+| --- | --- |
+| [Core/Combinatorics/Words/SubwordComplexity.lean](Core/Combinatorics/Words/SubwordComplexity.lean) | Free ultrafilter scale sampling (`Sampling`, `standardSampling`, `along`, `sampling_of_frequently`), subword blocks and branching factor complexity (`block`, `words`, `branches`, `count_branches`, `words_mono`, `few_branches`), repetition spreading and sublinear-ratio scale extraction (`spread`, `complexity_of_first_repetition`, `few_at_multiples`, `few_blocks_of_not_growth`), radix-$b$ fractional expansions and finite prefix padding (`pref`, `tail`, `code`, `digit`, `complexity`, `LinearBound`, `PrefixBound`, `PrefixBound.padded`, `PrefixBound.extend`), monotone dyadic window selection (`dyadic_window`), and finite $q$-kernel automatic sequences (`kernel`, `IsAutomatic`, `IsAutomatic.finite_range`, `IsAutomatic.words_le`, `IsAutomatic.linearBound`) |
+| [Core/Combinatorics/Words/RauzyMarking.lean](Core/Combinatorics/Words/RauzyMarking.lean) | Short-transition Fine–Wilf overlap links and affine-cocycle commutation (`Links`, `Links.overlap`, `Links.commute_cocycle`, `Links.commute`, `Links.extend`), Rauzy branching markings and forced deterministic gap bounds (`Marking`, `marking`, `Marking.Gap`, `Marking.split`, `Marking.propagate`, `Marking.gap_bound`, `Marking.gap_word`), tag-pair short-transition links (`Marking.tagRel`, `Marking.tagLinks`, `Marking.tagRel_sub`), and bounded forced-gap lookup tables (`Marking.forced_table`) |
+
 ### Analysis, probability and algebra
 
 | Module | Role |

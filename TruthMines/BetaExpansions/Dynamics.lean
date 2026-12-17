@@ -15,7 +15,7 @@ noncomputable section
 
 namespace TruthMines.BetaExpansions
 
-open Core.NumberTheory.Transcendence.CurvePeriods MahlerPeriods.Digits Filter
+open Core.NumberTheory.Transcendence.CurvePeriods Core.Combinatorics.Words Filter
 open scoped Classical
 
 /-- Some suffix has a positive period. -/
