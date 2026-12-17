@@ -1,0 +1,5 @@
+spec=('DB', 6, 12, 0) core_clauses=221428 pairs=8666 core_pairs=1522 core_insts=526 seed_in_core=0
+composition: {'LLLL': 31, 'LLLS': 313, 'LLSS': 182}
+long-arc spans: {2: 64, 3: 28, 4: 64, 5: 95, 6: 140, 7: 118, 8: 17}
+far instances (span>8): [] 
+core template clauses: [(32, 25), (386, 24), (4818, 20), (118, 19), (68, 18), (267, 17), (1111, 17), (599, 17), (556, 17), (4907, 15)]

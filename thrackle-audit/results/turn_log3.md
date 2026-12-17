@@ -100,3 +100,11 @@ vs their 4.33.1, Mathlib-free standalone) is future work, not attempted.
   >95 min; dump at iter1/233 new pairs over 25,655 seeds preserved in run
   dir) and DB(6,16,0) TWOSPAN=4 (redundant next to TWOSPAN=5 for the
   q-3 prediction) to free cores for 614_t4/616_t5/K3W2/wedges/full 8_12+6_16.
+
+## Update 21:32 UTC [computation]
+Cores extracted for both DB(6,12,0) verified runs (drat-trim -c):
+- TWOSPAN=3: 221,428 core clauses; 1,522 core pairs / 526 instances
+  (LLLL 31, LLLS 313, LLSS 182), spans {2:64,3:28,4:64,5:95,6:140,7:118,8:17}.
+- K3W2: 228,629 core clauses; 1,660 core pairs / 574 instances
+  (LLLL 32, LLLS 354, LLSS 188), spans {2:62,3:27,4:72,5:106,6:150,7:120,8:37}.
+Core pair files: results/turn3/DB_6_12_0_{t3,k32}.corepairs.json.
