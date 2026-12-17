@@ -135,4 +135,4 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-#717 finite ULC, h4 (b71f470d).
+#717 block ULC h4 (865a5f08).
