@@ -1,4 +1,3 @@
-#include <tuple>
 // Rigorous IEEE-754 FE_UPWARD outward-rounded interval verifier for
 // BoundedCubicResolventCoverHolds (C(3) = 27/4 = 6.75).
 //
@@ -572,9 +571,6 @@ inline double dpq_sinc_hi(double ya, double vp0, double vp1, double vq0, double 
                                     dn_div_pos(dpq0_sq, up_mul_nn(4.0, up_mul_nn(kh, kh)))));
     vm_lo = std::max(vm_lo, dn_mul_nn(kh, dn_sub(1.0, up_sqrt(rm_sq_hi))));
     alpha_hi = up_div_pos(static_cast<double>((k_hi - 1) * (k_hi - 2)), dn_mul_nn(6.0, dn_mul_nn(kh, kh)));
-  } else {
-    double rp_hi = up_sub(1.0, 0.0);
-    (void)rp_hi;
   }
   double c_lo = dn_mul_nn(0.25, dn_mul_nn(alpha_lo, dn_mul_nn(dpq0, dpq0)));
   double c_hi = up_mul_nn(0.25, up_mul_nn(alpha_hi, dpq1_sq));
@@ -1608,8 +1604,7 @@ bool check_T2_box(double u0, double u1, double vx0, double vx1, double dv0, doub
                                                up_mul_nn(up_div_pos(z2c, dbc0), d_ya_dd)))));
         double psi23_lag = up_add(up_mul_nn(ya, up_mul_nn(r2a, r3a)),
                            up_add(up_mul_nn(yx, up_mul_nn(up_div_pos(wb, db_min), up_div_pos(z3b, dbc0))),
-                                  up_mul_nn(yy, up_mul_nn(up_add(1.0, up_div_pos(up_add(dbc1, wb), db_min)),
-                                                          up_div_pos(wc, dbc0)))));
+                                  up_mul_nn(yy, up_mul_nn(up_div_pos(wc, db_min), up_div_pos(z2c, dbc0)))));
         double psi13_dd = up_add(yx, up_add(up_mul_nn(wc, dbc_dd),
                           up_mul_nn(wa, up_add(up_mul_nn(up_div_pos(wc, db_min), dbc_dd),
                                                up_mul_nn(r3a, d_xa_dd)))));
@@ -1684,8 +1679,8 @@ bool check_T2_box(double u0, double u1, double vx0, double vx1, double dv0, doub
                          up_mul_nn(wy, up_add(up_mul_nn(up_div_pos(wx, dbc0), d_xa_dd),
                                               up_mul_nn(up_div_pos(z2y, dbc0), d_ya_dd)))));
         double psi23_lag = up_add(up_mul_nn(ya, up_mul_nn(r2a, r3a)),
-                           up_add(up_mul_nn(yx, up_mul_nn(up_div_pos(wx, dbc0), up_mul_nn(r3a, ratio_xy))),
-                                  up_mul_nn(yy, up_mul_nn(up_div_pos(z2y, dbc0), up_mul_nn(r2a, ratio_xy)))));
+                           up_add(up_mul_nn(yx, up_mul_nn(up_div_pos(wx, dbc0), up_div_pos(z3x, db_min))),
+                                  up_mul_nn(yy, up_mul_nn(up_div_pos(z2y, dbc0), up_div_pos(wy, db_min)))));
         if (up_add(std::min(psi23_a, psi23_lag), up_add(p3_R2, p2_R3)) <= target_lo) return true;
       }
     }
@@ -2248,8 +2243,6 @@ inline double min_gap_lo(double z_re, double z_im, double u1, int /*k_lo*/, int 
   }
   return dn_sub(z_re, u1);
 }
-
-[[maybe_unused]] int dummy_unit_anchor = 0;
 
 struct ZetaPt {
   double re;

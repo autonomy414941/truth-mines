@@ -553,7 +553,7 @@ def cubic_three_point_envelope_hi(
 
 def verify_exact_benchmark_envelopes(target: Fraction) -> tuple[int, Fraction]:
     """Evaluates Lean's exact `cubicTwoPointEnvelope` and `cubicThreePointEnvelope`
-    in `Q(i)` across 24 representative extremal, coalescent, 2+1, boundary-spread,
+    in `Q(i)` across 42 representative extremal, coalescent, 2+1, boundary-spread,
     and large-u configurations."""
     cases: list[tuple[str, int, Fraction, QComplex, QComplex]] = []
 
