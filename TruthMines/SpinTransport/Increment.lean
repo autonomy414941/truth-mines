@@ -17,7 +17,7 @@ open Axis
 
 variable {n p m l r : ℕ} {b t w : ℝ}
 
-private lemma expand_step (n p m l : ℕ) (t : ℝ) :
+theorem expand_step (n p m l : ℕ) (t : ℝ) :
     step (generator n) t (tail n p m l) =
       (∑ j ∈ range m, step (generator n) t (box n x p j l) *
         flow (generator n) t (block n y (p+j) l)) +

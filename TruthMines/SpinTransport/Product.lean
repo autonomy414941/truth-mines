@@ -42,7 +42,7 @@ private lemma box_action (n : ℕ) (a : Axis) (p m l : ℕ) (B : Chain n) :
   intro j _
   exact (size_unit_left (spin_unit ..) B).le
 
-private lemma box_step_action (n : ℕ) (a : Axis) (p m l : ℕ) (t : ℝ) (B : Chain n) :
+theorem box_step_action (n : ℕ) (a : Axis) (p m l : ℕ) (t : ℝ) (B : Chain n) :
     size (step (generator n) t (box n a p m l) * B) ≤ 2*m*l * size B := by
   let G := generator n
   have h (i : ℕ) : size (flow G t (spin n a i) * B) = size B := by
@@ -57,6 +57,7 @@ private lemma box_step_action (n : ℕ) (a : Axis) (p m l : ℕ) (t : ℝ) (B : 
   rw [step, sub_mul]
   exact (size_sub _ _).trans ((add_le_add h' (box_action n a p m l B)).trans_eq (by ring))
 
+omit [Nonempty ι] in
 private lemma flow_pow (G A : Op ι) (s : ℝ) (k : ℕ) :
     (flow G s A)^k = flow G s (A^k) := by
   induction k with
@@ -85,16 +86,16 @@ theorem gain_large (hr : 100 ≤ r) : 4 ≤ gain r := by
     have hr' : (100:ℝ) ≤ r := by exact_mod_cast hr
     linarith
 
-private lemma gain_pow (hr : 100 ≤ r) (he : b = 2^r) {d : ℕ} (hd : r ≤ d) :
-    2*b^20 ≤ ((2:ℝ)^22)^d := by
+private lemma gain_pow (he : b = 2^r) {d : ℕ} (hd : r < d) :
+    2*b^22 ≤ ((2:ℝ)^22)^d := by
   rw [he, ← pow_mul, ← pow_mul, ← pow_succ']
   apply pow_le_pow_right₀ (by norm_num)
   omega
 
-/-- At the two chosen scales a factor logarithmic in the time horizon
-pays for multiplication by the normalized block. The two times may differ. -/
-theorem step_product (a c : Axis) (hr : 100 ≤ r) (he : b = 2^r)
-    (hm : (m:ℝ) ≤ b^12) (hl : (l:ℝ) = b^8) (hq : q+l < n)
+/-- The wider range of lengths used for the signed second moment.
+The two times may differ. -/
+theorem step_product_wide (a c : Axis) (hr : 100 ≤ r) (he : b = 2^r)
+    (hm : (m:ℝ) ≤ b^14) (hl : (l:ℝ) = b^8) (hq : q+l < n)
     {w : ℝ} (hw : 1 ≤ w) (s : ℝ)
     (ha : size (step (generator n) t (box n a p m l)) ≤ gain r * b^4 * w) :
     size (step (generator n) t (box n a p m l) * flow (generator n) s (block n c q l))
@@ -104,7 +105,7 @@ theorem step_product (a c : Axis) (hr : 100 ≤ r) (he : b = 2^r)
   have hu := one_le_mul_of_one_le_of_one_le (one_le_mul_of_one_le_of_one_le hg
     (one_le_pow₀ (n := 4) hb)) hw
   let d := 2^(r.log2+1)
-  have hd : r ≤ d := Nat.lt_log2_self.le
+  have hd : r < d := Nat.lt_log2_self
   have hd' : d ≤ r*2 := by
     unfold d
     rw [pow_succ]
@@ -125,8 +126,8 @@ theorem step_product (a c : Axis) (hr : 100 ≤ r) (he : b = 2^r)
       (mul_le_mul_of_nonneg_left hm (by norm_num : (0:ℝ) ≤ 2)) (by positivity : 0 ≤ b^8))
       hB (size_nn _) (by positivity)).trans ?_
     calc
-      _ = 2*b^20 * (4*r*b^4)^d := by ring
-      _ ≤ ((2:ℝ)^22)^d * (4*r*b^4)^d := by gcongr; exact gain_pow hr he hd
+      _ = 2*b^22 * (4*r*b^4)^d := by ring
+      _ ≤ ((2:ℝ)^22)^d * (4*r*b^4)^d := by gcongr; exact gain_pow he hd
       _ = (2^24*r*b^4)^d := by rw [← mul_pow]; congr 1; ring
       _ ≤ _ := le_mul_of_one_le_left (by positivity) hu
   have hh := interpolate (A := step (generator n) t (box n a p m l))
@@ -138,6 +139,17 @@ theorem step_product (a c : Axis) (hr : 100 ≤ r) (he : b = 2^r)
   calc
     _ = (gain r * (2^24*r)) * b^8 * w := by ring
     _ = _ := by rw [gain_mul hr he]; ring
+
+/-- At the two chosen scales a factor logarithmic in the time horizon
+pays for multiplication by the normalized block. The two times may differ. -/
+theorem step_product (a c : Axis) (hr : 100 ≤ r) (he : b = 2^r)
+    (hm : (m:ℝ) ≤ b^12) (hl : (l:ℝ) = b^8) (hq : q+l < n)
+    {w : ℝ} (hw : 1 ≤ w) (s : ℝ)
+    (ha : size (step (generator n) t (box n a p m l)) ≤ gain r * b^4 * w) :
+    size (step (generator n) t (box n a p m l) * flow (generator n) s (block n c q l))
+      ≤ b^9 * w := by
+  have hb : 1 ≤ b := by rw [he]; exact one_le_pow₀ (by norm_num)
+  exact step_product_wide a c hr he (hm.trans (pow_le_pow_right₀ hb (by norm_num))) hl hq hw s ha
 
 theorem product_step (a c : Axis) (hr : 100 ≤ r) (he : b = 2^r)
     (hm : (m:ℝ) ≤ b^12) (hl : (l:ℝ) = b^8) (hq : q+l < n)
