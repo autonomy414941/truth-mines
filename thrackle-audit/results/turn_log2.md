@@ -49,6 +49,10 @@ the whole C6 vee C_{2q} family looks unlikely via 4K2 spans alone unless
 W* stabilises at larger q. Window survivors are genus-1 patterns, consistent
 with bipartite generalised thrackles existing (paper ref CN00): the planar
 obstruction is not a parity/genus<=1 phenomenon at these windows.
+Survivor audit (model_violations.py): both genus-1 models violate 0 base
+clauses; DB(6,10,0) W4 survivor violates only span-5 (4/129) and span-6
+(4/106) instances — exactly the excluded ranges; DB(6,8,0) W1 survivor
+violates spans {2:4/48, 4:2/60, 5:2/36}.
 
 ## (T)(K) completeness probe [computation, pending verdicts]
 Filkovic arXiv:2612.01414 leaves open whether every C4-free
