@@ -385,11 +385,17 @@ measures of the two bad-height sets. Necessarily
 with \(r,C,H\) defined above. In particular at \(\rho=L/4\)
 one has \(C=r\), and \(\Delta_\rho/(2H)
 =4\sqrt{1-(L/2)^2}-3/2\), about \(3.268\%\).
-Averaging over horizontal origins shows that at least
-this fraction of horizontal intervals of length \(L/4\),
-under uniform torus translation, must fail to be
-almost everywhere monochromatic. This condition alone
-does not exclude all six-colourings.
+The assertion is local in the horizontal origin: it holds
+for each specified pair of wall intervals, not only on
+average. On averaging over horizontal origins this gives
+the same fraction of mixed intervals of length \(L/4\),
+but that averaged assertion is weaker than the elementary
+horizontal unit-edge obstruction: three overlapping
+intervals of length \(L/4\) cover a horizontal unit
+segment in their union's interior, and cannot all be
+monochromatic in a proper density representative.
+The fixed-origin condition does not by itself exclude
+all six-colourings.
 
 Indeed, count just the good heights on each wall, and
 all heights on the central line. On a good wall
