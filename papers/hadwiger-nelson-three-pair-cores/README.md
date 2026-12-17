@@ -1923,3 +1923,66 @@ six-colouring has a saturated triple centre. The compact
 circle-convolution input is consistent with the spectral rigidity
 methods of [158]; the angular tensor limit supplies the additional
 conditional obstruction here.
+
+**Purity on the angular circle.** In the same setting,
+put \(S=\{b>0\}\), \(\kappa=\pi/3\), and
+\(O=S\cap(S+\kappa)=\{0<b<1\}\), up to null sets. Then
+\[
+ |O\cap(O+\delta)|=0,\qquad \delta=\arccos(5/6),
+\]
+where angular lengths use unnormalized Lebesgue measure. In
+particular each of \(\{b=0\}\) and \(\{b=1\}\) has measure
+strictly greater than \(\pi/2\).
+
+Indeed \(b(\theta+\kappa)=1-b(\theta)\) almost everywhere,
+so \(S\) is \(2\kappa\)-periodic and \(O\) is \(\kappa\)-periodic.
+The set \(\{H>0\}\) is \(D_S\) up to a planar null set. At
+any nondegenerate point whose one inverse angle is a density point
+of \(S\), the local two-angle change of coordinates shows that the
+point is a planar density point of \(D_S\): preimages of small
+balls are contained in rectangles of comparable side lengths, and
+the Jacobian is bounded above and below there. The origin is also
+a density point. On the circle of radius \(r\), the angular measure
+missing from \(D_S\) is bounded by
+\(\|\mathbf{1}_S(\cdot+2\arccos(r/2)-\pi)-\mathbf{1}_S\|_1\),
+using \(S\cup(S+\pi)=S^1\) almost everywhere; the bound tends
+uniformly to zero as \(r\downarrow 0\), and can be integrated in
+polar coordinates.
+
+If \(\theta+\pi/6\) is a density point of \(O\), consider the diamond
+whose near tip is the origin, whose side vertices are the two unit
+vectors with arguments \(\theta\pm\pi/6\), and whose far tip is their
+sum, of radius \(\sqrt{3}\). Each side vertex has inverse angles
+obtained from its direction by adding and subtracting \(\kappa\);
+the inverse angles of the far tip are precisely the two side
+directions. Thus all inverse angles required here are at integer
+multiples of \(\kappa\) from the given density point and are density
+points of \(S\). All four vertices are density points of \(D_S\).
+If \(O\cap(O+\delta)\) has positive measure, take such a diamond
+together with a second one rotated by \(\delta\). Their far tips
+have unit distance and the resulting graph is the Moser spindle.
+These finitely many density-one conditions imply that sufficiently
+small common translations have positive measure with every vertex
+in \(D_S\), contradicting the proposition's finite-graph argument.
+
+Since \(2\cos\delta=5/3\) is not an algebraic integer,
+\(\delta/\pi\) is irrational. The disjointness gives \(|O|\le\pi\);
+equality would force the shift by \(\delta\) to complement \(O\)
+almost everywhere, and the irrational shift by \(2\delta\) to fix
+it. This contradicts its measure \(\pi\). The involution
+\(\theta\mapsto\theta+\kappa\) exchanges the two pure sets, so
+each has length \((2\pi-|O|)/2>\pi/2\).
+
+Moreover for each fixed \(0<\epsilon\le 1/2\) there is a uniform
+\(c_\epsilon>0\) such that
+\(|\{\epsilon\le b\le1-\epsilon\}|\le\pi-c_\epsilon\) throughout
+the weak-* closure of the class. Otherwise put \(E_j=\{\epsilon\le
+b_j\le1-\epsilon\}\) along a sequence approaching length \(\pi\).
+Each \(E_j\) is disjoint from its shift by \(\delta\); hence
+\(\mathbf{1}_{E_j}+\mathbf{1}_{E_j+\delta}\to1\) in \(L^1\).
+Irrationality shows, by taking Fourier coefficients, that
+\(\mathbf{1}_{E_j}\) converges weak-* to \(1/2\). Any subsequential
+limit of \(b_j\) then satisfies \(b\ge\epsilon/2\) almost everywhere.
+The weak-* closure is compact and metrizable on the bounded set in
+question, so this contradicts the proposition. These necessary
+conditions do not rule out mixed limits with small mixed sets.
