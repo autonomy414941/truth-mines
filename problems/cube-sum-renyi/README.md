@@ -131,4 +131,4 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 #717 updated (7b1c55a7): two-row dual proves finite four-adder at order 3/2 for small damped Fourier-l1, even with all XOR relations. Exact 128 column-moment checks and static gate passed; independent proof review and unrestricted correlated inputs remain open.
 
 
-#717 updated: global convexity window has an explicit exponential lower width and O(1/n) upper width for 3 or 4 rows. Entropy maximization itself is unaffected.
+#717 updated: independent bit noise is exactly a product Ehrenfest flow. Strict entropy improvement holds at Shannon and in a fixed-dimension interval above it. Order 3/2 remains open.
