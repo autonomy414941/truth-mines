@@ -1133,6 +1133,40 @@ witnesses for every continuum/thermodynamic interface predicate.
        bridging the unshifted-$\delta$ single-channel theorem and the doubled-reference $2\delta$
        finite-channel-family `OSQuotientSpace` quotient spectral-gap chain
        $$0 \;<\; \frac{-\ln q_0}{d_{\mathrm{blk}}} \;\le\; \Delta_{\mathrm{OS}}(2\delta) \;\le\; m_{\mathrm{gap}} \;\le\; \frac{B_{\mathrm{step}}}{\delta} \;<\; +\infty.$$
+- **[ActionSusceptibilityAndThermodynamics.lean](ActionSusceptibilityAndThermodynamics.lean)**
+  proves the exact 4D $SU(N)$ fluctuation–dissipation theorem, a volume-uniform weak-coupling
+  specific-heat floor, and exact `blockFoldedTransfer` covariance self-adjointness and zero-slice
+  Casimir-kernel intertwining:
+  - *Exact 4D fluctuation–dissipation theorem & Cauchy–Schwarz response bound*
+    (`hasDerivAt_wilsonExpectation`, `hasDerivAt_avgPlaquette`,
+    `deriv_wilsonExpectation_sq_le_plaquetteSusceptibility4D_mul_variance`,
+    `intervalIntegral_plaquetteSusceptibility4D_eq`, `exists_beta_plaquetteSusceptibility4D_le`):
+    for every continuous $F : \mathrm{GaugeConfig}\,N\,L \to \mathbb{R}$,
+    $\frac{d}{d\beta}\langle F\rangle_\beta = \operatorname{Cov}_\beta(F, P_{\mathrm{tot}})$ and
+    $\frac{d}{d\beta}\mathrm{avgPlaquette}(N, L, \beta) = \chi_{\mathrm{plaq}}^{4D}(N, L, \beta) := \operatorname{Var}_\beta(P_{\mathrm{tot}}) / |\mathrm{Plaq}(L)|$,
+    yielding $(\frac{d}{d\beta}\langle F\rangle_\beta)^2 \le |\mathrm{Plaq}(L)|\,\chi_{\mathrm{plaq}}^{4D}(\beta)\,\operatorname{Var}_\beta(F)$
+    and $\int_{\beta_1}^{\beta_2} \chi_{\mathrm{plaq}}^{4D}(\beta)\,d\beta = \mathrm{avgPlaquette}(\beta_2) - \mathrm{avgPlaquette}(\beta_1)$.
+  - *Volume-uniform sharp $\Omega(\beta^{-2})$ plaquette-susceptibility lower bound & weak-coupling
+    specific-heat floor* (`wilsonVariance_eq_linkGibbsUpdate_fluct_add`,
+    `pastLinkGibbsFluctSum_le_wilsonVariance`, `wilsonCovariance_totalPlaquetteSum_dsCasimirKernel`,
+    `plaquetteSusceptibility4D_ge_inv_beta_sq`, `plaquetteSusceptibility4D_pos`,
+    `avgPlaquette_strictMonoOn_Ioi`, `specificHeat4D_ge_const_of_weakCoupling`): combining exact
+    multi-link Gibbs telescoping with $S_4$ axis-permutation symmetry and a 4D plaquette-disjoint
+    sublattice of density $\ge 1/27$ yields, for all $N \ge 2$, $L_\mu \ge 2$, and $\beta > 0$,
+    $$\frac{N^2 - 1}{1296\,N^2\,\beta^2}\,\mathrm{avgPlaquette}(N, L, \beta)^2 \;\le\; \chi_{\mathrm{plaq}}^{4D}(N, L, \beta),$$
+    strict monotonicity of $\beta \mapsto \mathrm{avgPlaquette}(N, L, \beta)$ on $(0, \infty)$, and
+    a volume-uniform weak-coupling specific-heat floor
+    $(N^2 - 1)/(5184\,N^2) \le C_v^{4D}(N, L, \beta) := \beta^2 \chi_{\mathrm{plaq}}^{4D}(N, L, \beta)$
+    for all $\beta \ge \beta_0(N)$ and all $L_\mu \ge 2$.
+  - *Exact `foldedTransfer` / `blockFoldedTransfer` covariance self-adjointness & zero-slice
+    Casimir-kernel intertwining* (`wilsonCovariance_foldedTransfer_left`,
+    `wilsonCovariance_blockFoldedTransfer_left`, `dsCasimirKernel_congr_isPastFoldedLink_of_zeroSlice`,
+    `wilsonCovariance_blockFoldedTransfer_zeroSlice_dsCasimirKernel`):
+    $\operatorname{Cov}_\beta(T_j F, G) = \operatorname{Cov}_\beta(F, T_j G)$, and for every
+    spatial link $e_0$ on the $t = 0$ slice, `dsCasimirKernel β e₀` depends only on
+    `IsPastFoldedLink M m` ($1 \le m < M$), yielding
+    $\operatorname{Cov}_\beta(T_j h, K_{\mathrm{DS}}(e_0)) = \operatorname{Cov}_\beta(h, \mathrm{foldedTransfer}_{M, j-1, \beta}(K_{\mathrm{DS}}(e_0)))$
+    for every rung $2 \le j \le M$ and every continuous zero-slice observable $h$.
 
 ## Comparison with Prior Literature, Public Benchmarks, and Remaining Continuum Obstacles
 

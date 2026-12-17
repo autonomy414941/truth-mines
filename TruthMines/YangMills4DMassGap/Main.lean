@@ -15,6 +15,7 @@ public import TruthMines.YangMills4DMassGap.ContinuumSpectralAndOctahedral
 public import TruthMines.YangMills4DMassGap.TwoSliceAndReferenceScaleBridge
 public import TruthMines.YangMills4DMassGap.GeneralObservableCoercivity
 public import TruthMines.YangMills4DMassGap.HypercubicSymmetryAndRungCoercivity
+public import TruthMines.YangMills4DMassGap.ActionSusceptibilityAndThermodynamics
 
 /-!
 # 4D `SU(N)` Lattice Yang–Mills Theory: Non-Perturbative Bounds, All-Order OS Hankel Reflection Positivity, Block-Transfer Contraction, Strong-Coupling `ℤ⁴` Dobrushin Limit, and Continuum Bridge
@@ -447,6 +448,30 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
        `((L 1 * L 2 * L 3) / 9) * (Cov_β(T_j h, dsCasimirKernel β e_j)² / (288 (N² - 1) β²)) ≤ Δ_j`
        for every spatially translation-invariant continuous observable `h` and every rung `j < M`
        (`blockFoldedTransfer_rungFluct_extensive_inv_beta_sq_of_spatialInvariant`).
+   - **Exact 4D `SU(N)` Fluctuation–Dissipation Theorem, Sharp `Ω(β⁻²)` Specific-Heat Floor,
+     and `blockFoldedTransfer` Covariance Self-Adjointness** (`ActionSusceptibilityAndThermodynamics`):
+     - Exact β-differentiation under the 4D Haar integral (`hasDerivAt_integral_mul_boltzmannWeight`,
+       `hasDerivAt_partitionFunction`, `hasDerivAt_wilsonExpectation`: `d/dβ ⟨F⟩_β = Cov_β(F, P_tot)`),
+       exact fluctuation–dissipation identity `hasDerivAt_avgPlaquette`
+       (`d/dβ avgPlaquette N L β = plaquetteSusceptibility4D N L β = Var_β(P_tot) / |Plaq(L)|`),
+       universal Cauchy–Schwarz response bound `deriv_wilsonExpectation_sq_le_plaquetteSusceptibility4D_mul_variance`,
+       exact FTC integral identity `intervalIntegral_plaquetteSusceptibility4D_eq`, and MVT upper
+       bound `exists_beta_plaquetteSusceptibility4D_le`.
+     - Exact single-link conditional-variance Pythagoras (`wilsonVariance_eq_linkGibbsUpdate_fluct_add`),
+       arbitrary-list multi-link telescope (`pastLinkGibbsFluctSum_le_wilsonVariance`), exact
+       action–Casimir covariance identity (`wilsonCovariance_totalPlaquetteSum_dsCasimirKernel`),
+       volume-uniform sharp `Ω(β⁻²)` plaquette-susceptibility lower bound
+       `plaquetteSusceptibility4D_ge_inv_beta_sq`
+       (`((N² - 1) / (1296 N² β²)) * avgPlaquette(β)² ≤ χ_plaq^{4D}(β)`), strict positivity
+       `plaquetteSusceptibility4D_pos`, strict monotonicity `avgPlaquette_strictMonoOn_Ioi`, and
+       volume-uniform weak-coupling specific-heat floor `specificHeat4D_ge_const_of_weakCoupling`
+       (`(N² - 1) / (5184 N²) ≤ C_v^{4D}(N, L, β)` for all `β ≥ β₀` and all `L_μ ≥ 2`).
+     - Exact `L²(μ_β)` self-adjointness of `foldedTransfer` and `blockFoldedTransfer` inside
+       `wilsonCovariance` (`wilsonCovariance_foldedTransfer_left`,
+       `wilsonCovariance_blockFoldedTransfer_left`), and zero-slice Casimir-kernel intertwining
+       `wilsonCovariance_blockFoldedTransfer_zeroSlice_dsCasimirKernel`:
+       `Cov_β(T_j h, K_DS(e₀)) = Cov_β(h, foldedTransfer M (j - 1) β (K_DS(e₀)))` for every spatial
+       link `e₀` at `t = 0`.
    - Common-subsequence `δ` vs. `2δ` continuous-time shift-ratio identity, quantitative floor
      `exp(-B_step) ≤ H_δ(δ)`, and physical effective-mass equality
      `exists_subseq_spIso_singleStep_delta_and_twoDelta_shiftIdentity_and_same_massGap`:

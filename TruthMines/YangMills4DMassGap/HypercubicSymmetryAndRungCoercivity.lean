@@ -1254,7 +1254,7 @@ private theorem siteTranslate_inj {L : Fin 4 → ℕ} (z : Site4D L) :
   have hν := congrFun h ν
   simpa [siteTranslate] using hν
 
-private theorem dsCasimirKernel_configTranslate {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+theorem dsCasimirKernel_configTranslate {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     (z : Site4D L) (β : ℝ) (e₀ : Link4D L) (U : GaugeConfig N L) :
     dsCasimirKernel β e₀ (configTranslate z U) =
       dsCasimirKernel β (linkTranslateEquiv L z e₀) U := by
