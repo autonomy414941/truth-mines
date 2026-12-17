@@ -416,6 +416,131 @@ one family, so the two-sign transport proof gives uniform
 separation, and the finite union is locally finite. This controls
 these spanning cores only, not all graphs containing a cycle.
 
+## Nonspanning cores: local labels and a countable cone subclass
+
+The spanning-core arguments do not control a centre at which some
+labels are locally absent. In fact, at any centre x the labels of
+positive area in every neighbourhood belong to a single connected
+component of its transition graph. To prove this, fix a component
+and its complement. For every pair crossing this cut, absence of
+the transition edge gives a neighbourhood in which its translated
+crossing mass is o(|h|). Intersect these finitely many neighbourhoods
+and sum the estimates. The indicator of the union of the labels in
+the component has translation difference o(|h|) there in local
+L1. Testing difference quotients against compactly supported smooth
+functions gives zero distributional gradient. The indicator is thus
+constant almost everywhere on a smaller ball. Applying this to every
+component shows that precisely one of them is locally active.
+Every vertex in a nontrivial component is an endpoint of an edge,
+so every such label has positive area in every neighbourhood of x.
+
+Fix an open ball U in which the colouring uses only labels from a
+fixed set I, almost everywhere. Consider centres x in U and a
+label i in I. Impose the following two conditions:
+
+* The union of the palettes at a direction and its antipode covers
+  I minus i on a set of directions of positive angular measure.
+* The angular set D(x,i) on which the palette contains i has positive
+  measure.
+
+The set of these centres is countable. This applies for instance
+to an active three- or four-label centre with two different angular
+palettes each containing all but one of its locally active labels.
+No regularity of the angular states or continuity in the centre
+parameter is assumed.
+
+Here is the proof. First, two palette states whose union contains I
+cannot have essential supports close to antipodal. Pick independent
+nonparallel directions from those supports, as close as desired to
+such an opposite pair. If their sum lies in U after adding x,
+independent-angle transfer excludes all of I there. The sum map is
+locally invertible, so positive angular product measure would give
+positive spatial measure in U, a contradiction. In particular the
+home list after removing both antipodal palettes from I is exactly
+the singleton i almost everywhere on the angle set in the first
+condition.
+
+Stratify the proposed centres by a positive lower bound 1/m on
+the measure of D(x,i); show relative isolation in each stratum.
+If y_n in this stratum tends to a fixed x in the stratum, put
+d_n=|y_n−x| and pass to a subsequence with (y_n−x)/d_n converging
+to a unit vector H. The indicators of D(y_n,i) have a weak-star
+limit f with positive integral. On the rescaled bounded plane
+patches, the colours at x+d_n z equal i on the singleton home
+directions about x, except on a set of measure tending to zero.
+Indeed the two inverse summand angles are the polar angle plus
+or minus arccos(d_n|z|/2). The fixed angular palette indicators
+are continuous in L1 under rotations, so as d_n tends to zero
+the exact exclusions converge in measure to those from the two
+antipodal palettes. All points on the bounded patches lie in U
+for large n, and the transverse sum map gives the exact
+restrictions off a plane null set.
+
+On the other hand, if one inverse summand direction about y_n
+lies in D(y_n,i), independent-angle transfer forbids colour i at
+that rescaled spatial point. Choose an angular density direction
+of the singleton home sector of x, and a density direction of
+a positive superlevel set of f rotated by 90 degrees. They can
+be chosen nonparallel to each other and to H. The home sector
+is antipodally symmetric; both signs of the second direction
+can be used, by taking the appropriate inverse summand branch.
+Choose signs so that the rays from 0 and H in the two selected
+directions intersect at positive radii. Around this intersection,
+use as local coordinates the polar direction about x and the chosen
+inverse summand angle about y_n. The angle-pair map converges in
+C1 on a sufficiently small patch to a local diffeomorphism:
+the limiting polar rays are not parallel and neither radius
+vanishes. Choose a fixed small product of angular intervals
+contained in the images for all large n. The Jacobians of the
+inverse maps are bounded below on this product. The first
+interval has positive measure of singleton home directions;
+the second has integrals of the D(y_n,i) indicators bounded
+away from zero by weak-star convergence. Thus on a uniformly
+positive area of this patch both the home requirement and the
+forbidden-colour condition apply, apart from the vanishing
+home approximation error and the spatial null sets for transfer.
+This contradiction proves relative isolation. Each stratum is
+a discrete subspace of the plane, hence countable. Countably
+many rational active-only balls suffice to cover all centres
+at which a locally active set is specified.
+
+### A purely local obstruction for nonspanning triangles
+
+The above result does not treat a triangle of locally active
+labels whose angular palettes are wholly outside those labels.
+That case cannot be ruled out by merely using a small disk and
+its immediate unit shell. There is a pointwise proper six-colouring
+on the disconnected open domain consisting of the disk |z|<.01
+and the annulus .98<|z|<1.02, with an uncountable set of triangle
+transition centres in the disk. The circle palettes at those
+centres use only the three annular colours.
+
+For the disk, take a scaled middle-third Cantor set in the horizontal
+coordinate. On the vertical strip of each complementary gap assign
+the four consecutive sub-strips colours 0,1,2,0, all of positive
+width, with arbitrary values on the residual vertical lines. For
+any point over the Cantor set in the open disk, every small ball
+contains a positive-height rectangle through all four sub-strips
+of some gap. For small horizontal h each consecutive interface
+has crossing area at least a positive constant times |h| in that
+ball. Therefore the local transition graph contains all three
+triangle edges at every such point. No pair inside the disk
+has unit distance.
+
+In the annulus use the other three labels on nine consecutive
+half-open sectors of width 40 degrees, repeating the three
+labels. Two points in one sector have squared distance at most
+.04²+4(1.02)² sin²(20 degrees)<1. In different sectors of the
+same label their angular separation is at least 80 degrees,
+giving distance at least 2(.98) sin(40 degrees)>1. Across the
+two open regions the labels are disjoint. Every circle sampling
+with centre tending to a point of the disk and radius tending
+to one lies entirely in the annulus once sufficiently close.
+Thus no active disk label enters its angular palette. The
+example is not a six-colouring of the full plane: it identifies
+the need for a further spatial input in controlling these
+nonspanning centres.
+
 ## Countability suffices for common-exclusion extraction
 
 Let a weak measurable proper colouring use any fixed finite number
