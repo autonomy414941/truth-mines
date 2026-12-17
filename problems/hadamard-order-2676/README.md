@@ -77,12 +77,23 @@ Kumar's repository already covers most routes to 669:
   - Why: the elements of Stab(K̄) have orders in {1, 2, 3, 6}. So a power (γ', m') of (γ, m) has m' of order exactly 9 and γ' equal to 1 or of order 3.
   - Every order-3 element fixes K̄ pointwise and is conjugate, inside Stab(K̄), to the γ used above.
   - The Parseval argument also excludes a kernel of order 12.
-  - Still open: groups whose Z_37-projection has order dividing 12, apart from that kernel case.
+  - Also excluded (argument): U containing (γ, m) with γ fixing K̄ pointwise and ord(m) = 12. Each of the 24 coset-0 fibres then has y = f + 12·(odd), so |y| ≥ 11 and Σy² ≥ 24·121 = 2904 > 2232.
+  - **Census (exact computation).** Every multiplier group U ≤ Stab_{Aut Q}(K̄) × Z_37^* was examined: 80 groups for Q = Z_18, and all 308 subgroups of B × Z_36 for Q = Z_2×Z_3², with B the Borel subgroup of order 12.
+    - For each U the census takes the Q-orbits and the fibre granularity F_q = |Z_37-projection of Stab_U(q)|. Then y is constant on Q-orbits, with y = f + F_q·(sum of 36/F_q signs).
+    - It applies Parseval, the coset rule and the PSD filter, and then an exact integer-PAF join over 4 blocks whenever the stage-1 space has at most 3·10⁸ points.
+    - Z_18: 15 Parseval-dead, 15 covered by the arguments above, 16 duplicate structures, 14 exact-dead (stage-1 spaces up to 1.2·10⁹), 20 too large.
+    - Z_2×Z_3²: 75 Parseval-dead, 56 covered, 31 duplicates, 19 exact-dead, 127 too large.
+    - **No multiplier group has a live stage 1.** Among the decided cases are B × ⟨m⟩ with ord(m) ∈ {2, 3, 4, 6} (|U| up to 72), and every structure with 6 Q-orbits up to 1.1·10⁹ points.
+    - Still open (stage 1 too large): the largest such |U| is 24, with F = 4 on 8 Q-orbits (about 1.6–4·10⁹), or F = 2 on 6 Q-orbits (6·10⁸, run pending). Then come |U| = 18 (F = 3 or 6, 8–10 Q-orbits) and all smaller groups.
 - **Checks (computation).**
   - Border existence: all 56 unordered Z_3-compression patterns admit a border (K, E, F of order 12). A complete small example (G = Z_6, n = 36) assembles to H Hᵀ = 36I.
   - The same budget/coset method on Kumar's 537 structure (Q = Z_6, F = 11) finds the two-spike ±23 stage-1 solutions.
   - The join recovers planted targets.
   - The canonical (translated) one-pair list has the same 15,273 PSD keys as full enumeration.
+
+**R4b (argument). Extensions to other symmetric routes.**
+- Theorem 5 at length 668: any U ≤ Aut(G) containing an element whose Z_167-part has order 83 or 166 has a power acting only on Z_167 with order 83. That case is R4, so it is empty. What remains is multipliers of order ≤ 2 on Z_167 (at least 336 orbits per sequence).
+- EKLO Theorem 7 with k = 2 (v = 668, b = 4; PAF −4 on S∖0, +4 off S): with an order-83 multiplier on Z_167, every row sum lies in {0, ±2, ±4}. Orbits of size 83 contribute in pairs, so their total is 83·(even), and 83·2 is already too large. This contradicts Σs² = 2676.
 
 **R6 (computation; heuristic). Local search calibration.** Tabu search and annealing over U-invariant T-matrices:
 - Easy: they reproduce T(t) for t ≤ 61, t = 101 (u = 5) and t = 163 (u = 9). All of these were verified by an independent PAF check.
