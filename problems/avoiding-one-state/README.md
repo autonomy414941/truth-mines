@@ -1,6 +1,6 @@
 # Avoiding one prescribed state
 
-Status: open
+Status: parked
 
 ## Target
 
@@ -49,7 +49,7 @@ the existing lower family.
 
 ## Ring-permutation subclass
 
-[Ready PR #790](https://github.com/tomato414941/truth-mines/pull/790)
+[Closed PR #790](https://github.com/tomato414941/truth-mines/pull/790)
 proves the proposed 2n−2 bound when one binary letter fixes the prescribed
 state and cycles all other states, and the other letter has rank n−1.
 The target need only be avoidable. The established lower-bound family in
@@ -164,8 +164,8 @@ Here d₂ is the distance in the unordered-pair graph whose moves are the permut
 - If q is reachable from m in D, then thr(q) ≤ r ≤ n.
 - Otherwise q is avoidable only if z ∉ R and x, y ∈ R. Then a shortest D-path from z to q lies outside R, and thr(q) ≤ T + n − r.
 - Call the data (R, the generators restricted to R, x, y, m, e, γ = c on R∖{x,y}) an *R-system*. Here e is the unique point of R∖{m} not in c(R∖{x,y}), and every point of R must be reachable from m.
-- Conjecture 2 for this entire class (any alphabet, any group, synchronizing or not) is **equivalent** to the bound T ≤ 2r−1 for every R-system.
-- For the converse direction, add one state q fixed by the permutations, and set c(x) = c(y) = q and c(q) = e. This automaton has threshold T + 1 at q and n = r + 1 states.
+- Conjecture 2 for this entire class (any alphabet, any group, synchronizing or not) reduces to the bound T ≤ 2r−1 for every R-system with finite T.
+- For the converse direction, add one state q fixed by the permutations, and set c(x) = c(y) = q and c(q) = e. If T is finite, this automaton has threshold T + 1 at q and n = r + 1 states; otherwise q is unavoidable.
 
 PR #790's class corresponds to the R-systems whose single generator is an r-cycle. The ternary n = 6 example gives T = 9 = 2r−1, so the bound would be sharp.
 
@@ -233,3 +233,11 @@ Equality T = 2r−1 occurs only for r ≤ 5. For r ≥ 6 the maximum is 2r−2 (
 2. Extend the R-system census only if it informs the proof. A single R-system with T ≥ 2r refutes Conjecture 2.
 
 **Code.** Exploratory tools (census, R-system census, reduction checks, idempotent search) are on fork branch `avoiding-one-state-census`, commit `2f95a1d`. There is no PR and no certificate.
+
+## Single corank-one letter: exact obstruction and quantitative cases (argument)
+
+The reduced time T is exactly pair avoidance on R after completing the partial injection by x,y -> e and omitting m. Thus [Open/Ready #792](https://github.com/tomato414941/truth-mines/pull/792) already gives T<=3r when the permutations are transitive on R; do not count this as new. T can be infinite even with all single-hole positions reachable (the even antipodal matching with idempotent partial action).
+
+Let B be the one-hole forward reachable set from e and F=R minus B. Unavoidability (T=infinity) is equivalent to both endpoints x,y lying in B and the restricted system on B admitting an invariant perfect matching pairing the sources and pairing the endpoints. The sources are e and s, where s=m if B=R and otherwise s is the end of the unique gamma arc leaving F. The matching must be preserved by the permutations and the completion x->s,y->e. Equivalently, deny undefined transitions and accept {x,y} in the restricted partial automaton: its right languages at s,e are equal. In the proof, F is exactly the region present in every maximum-cardinality hole set. Independent forward-subset BFS confirmed the characterization in 46,851 valid systems (845 infinite, 415 with F nonempty); no Lean check.
+
+The exact T<=2r-1 follows if either endpoint is outside B, if a shortest m-versus-e acceptance discriminator is m-positive, or if the permutations act regularly with at least two distinct nonidentity restricted letters. The log gives the arguments and finite checks. The generic doubly blocked e-positive case with both endpoints in B remains open. No new PR; reopen with a bound converting a broken matching into a short m-positive capture, not another isolated special subclass.
