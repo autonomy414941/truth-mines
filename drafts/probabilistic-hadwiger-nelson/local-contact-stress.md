@@ -866,7 +866,7 @@ measurable map which preserves each direction in \(D_0\) at
 almost every starting point, but it does not give the category
 conclusion. Replace relative continuity by approximate
 continuity at a conull set of points. If \(x,y\) in this set
-are at unit distance, choose rational-direction displacements
+are at unit distance, choose unit displacements
 \(u_n\in D_0\) with \(u_n\to y-x\) close enough that two small
 balls around \(x\) and \(y-u_n\) overlap in a fixed positive
 fraction of their area. In that overlap discard the small
@@ -887,3 +887,48 @@ that set by a chosen shift. Such a modification on a null
 set is Lebesgue measurable and preserves the rational
 direction edges, but the Baire statement proves that it
 cannot be Baire-measurable.
+
+**Exact counterexample for the angular safety criterion.**
+A proper measurable colour class can have essential support
+equal to the entire plane. To construct one, fix a countable
+dense set \(Q\), enumerate a basis of open balls of diameter
+less than one, and at step \(n\) put a positive-area compact
+set \(K_n\) in the \(n\)-th ball. Require \(K_n\) to avoid all
+unit circles centred in \(Q\), and all earlier sets
+\(K_j+S^1\). The earlier sets are finitely many compact
+nowhere dense sets (each misses \(Q\)), so they leave an open
+subball. Deleting the circles centred in \(Q\) is a null
+deletion, and inner regularity gives \(K_n\) of positive area
+in the remaining subball. The union of the \(K_n\) is proper:
+a within-piece distance is less than one, and cross-piece
+unit distances were prohibited at the later step. It has
+positive area in every open ball. Thus its angle-average
+\(g\) vanishes almost everywhere on the class, but by the
+essential-support identity it cannot vanish almost everywhere
+on *any* open ball. This example uses an actual unit-circle
+convolution of a proper measurable label, not just an
+arbitrary function of similar Sobolev regularity.
+
+The same construction gives a proper, conull, countable
+colouring in which *every* label has full essential support.
+All compact pieces in the construction avoid the fixed null
+union of circles, and hence are nowhere dense themselves.
+Interleave two types of finite steps. For coverage, visit
+each basis ball infinitely often, introduce a fresh label,
+and assign a compact subset of at least half of the
+unassigned area in that ball (still avoiding the fixed null
+set). For density, schedule every pair of an already
+introduced label and a basis ball. Add a positive-area
+compact piece inside that ball, avoiding the finitely many
+pieces previously assigned to any label and all the earlier
+Minkowski sums of pieces of the *same* label. They are all
+nowhere dense, so a subball remains. Each piece has diameter
+less than one, and the same-label cross constraints are
+preserved. Residual area in each basis ball tends to zero
+on coverage visits; each label acquires positive area in
+every basis ball on density visits. This example does not
+give a finite-colour counterexample: the coverage steps use
+unboundedly many fresh labels. Any positive argument using
+angular safety for six colours must use interactions between
+the finitely many labels, not just the good behaviour of an
+individual proper class or countably many such classes.
