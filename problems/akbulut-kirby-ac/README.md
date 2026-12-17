@@ -1,6 +1,6 @@
 # The Akbulut–Kirby obstruction to Andrews–Curtis
 
-Status: open
+Status: parked
 
 For n≥3 can (xyx(yxy)⁻¹, xⁿ y⁻⁽ⁿ⁺¹⁾) be transformed to (x,y) by ordinary Andrews–Curtis moves? In particular AK(3) is the outstanding rank-two length-13 case. Also test what survives stabilization.
 
