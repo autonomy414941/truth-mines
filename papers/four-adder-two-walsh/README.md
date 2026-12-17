@@ -304,3 +304,10 @@ The latent dimension, bounded latent law, and bias scale are arbitrary
 but fixed before the binary replication limit. Please review the
 two-replica covariance argument and the binary-to-Gaussian passage.
 This is not a finite-dimensional general theorem.
+
+For a complementary exchangeable limit, the
+[log-concave Hamming-weight tilt argument](gaussian_logconcave_exchangeable.md)
+does not assume a positive mixture of biased products. It uses the OU
+generator and negative posterior score covariance to prove an eventual
+finite result for fixed log-concave tilts. It does not claim a result
+for arbitrary exchangeable laws or non-asymptotic dimensions.
