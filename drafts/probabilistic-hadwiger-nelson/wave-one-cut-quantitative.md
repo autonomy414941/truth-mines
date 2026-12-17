@@ -142,9 +142,11 @@ differ from the corresponding ideal ones by at most
 \(4h/3+b/2\) (use the complementary gap for the third),
 and actual ends differ by at most \(11h/3+b/2\).
 
-Use the 24 ideal test heights at offsets \(i/16\),
-\(0\le i<24\), from the anchor, choosing the nearest
-sampled grid index to each. Their actual points differ
+Use the 24 ideal test heights at offsets \((i+4)/16\),
+\(0\le i<24\), from the anchor modulo \(H\), choosing the
+nearest sampled grid index to each. Thus the indexing
+starts at the centre of the first ideal band, rather
+than at its left boundary. Their actual points differ
 from the ideal by at most \(h/2+b/2\). Thus at a test
 point \(i\), \(M_L\) is at least its ideal lower estimate
 \[
