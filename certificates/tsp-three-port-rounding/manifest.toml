@@ -727,3 +727,21 @@ name = "reject-corrupted-cycle-law"
 kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_fundamental_cycle_law.py", "--negative"]
 timeout_seconds = 30
+
+[[claims]]
+id = "mixed-block-visits"
+summary = "Replay mixed-visit local bounds, a single-visit separation, and cubic quotient arithmetic."
+tier = "standard"
+
+[[claims.checks]]
+name = "mixed-block-visit-certificates"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_mixed_block_visits.py"]
+timeout_seconds = 30
+expect_stdout_contains = ["PASS mixed block local counts, exact obstruction, and quotient arithmetic"]
+
+[[claims.checks]]
+name = "reject-overstated-obstruction-dual"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_mixed_block_visits.py", "--negative"]
+timeout_seconds = 30
