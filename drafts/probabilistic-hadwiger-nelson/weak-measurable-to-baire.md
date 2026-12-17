@@ -369,3 +369,56 @@ The mesh is arbitrary. This rules out deriving a
 macroscopic safe ball from a single label's saturation;
 it does not address whether such a seed extends inside
 a six-colour model.
+
+## An exceptional unit pair can avoid all individual chamber closures
+
+Even saturation does not make \(\overline U\) a union of closures
+of the individual chambers. It can preserve a unit pair both of
+whose endpoints are limits of chambers but belong to no individual
+chamber closure. The example is single-label, not a global
+six-colouring.
+
+Put \(p=(0,0)\), \(q=(1,0)\), and fix a small
+\(\epsilon>0\). Take centres \((a,0)\) for all
+\(a\in\{\pm\epsilon4^{-n}:n\ge1\}\), and \((1+b,0)\) for all
+\(b\in\{\pm2\epsilon4^{-n}:n\ge1\}\).
+For each centre take a positive ball radius less than
+one quarter of the distance from its offset to the other
+offset set, and less than \(\epsilon\). The distance to the
+other offset set is positive because the sets are disjoint
+and each has only the limit point zero, not an offset.
+Inside either cluster all distances are less than one.
+For a cross pair of centres the gap of the distance from
+one is \(|a-b|\), strictly larger than the sum of their
+radii, so their balls have no unit edge. Their union is
+therefore a proper open seed for one label.
+
+Both \(p,q\) belong to the support of this seed, are at
+unit distance, and admit both signs of a contact: use
+opposite signed offsets from the two clusters, tending to
+zero, to obtain lengths both above and below one. In
+particular this supports the elementary directly cancelling
+stress on the geometric pair.
+
+Let \(U\) be any open independent extension of the seed,
+for example any saturated extension. If a connected component
+\(G\) of \(U\) had \(p\in\overline G\), then for each
+centre \((1+b,0)\) the distance to that centre on the whole
+connected \(G\) would be strictly on the same side of one
+as the limiting distance \(1+b\) at \(p\).
+Sending positive and negative \(b\) to zero would force
+every point of \(G\) to lie on \(C(q)\), a contradiction
+to openness. Likewise if \(q\in\overline G\), use the two
+signs of \(a\) and the limiting distance \(1-a\) at \(q\)
+to force \(G\subset C(p)\). Thus neither endpoint lies in
+the closure of any individual component even after
+saturating the colour.
+
+This conclusion is compatible with the preceding finite
+component-boundary bound. It also gives genuine component
+accumulation in any neighbourhood of either endpoint:
+if only finitely many components met such a neighbourhood,
+at least one would have the endpoint in its closure.
+It shows why bounds per chamber alone cannot eliminate the
+exceptional-unit-pair obstruction in a finite-palette model;
+one must use how the other labels fill around these points.
