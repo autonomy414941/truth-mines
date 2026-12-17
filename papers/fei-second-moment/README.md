@@ -113,3 +113,46 @@ physical restriction. It cannot be applied to a general real
 waveform via normalization alone. Draft review is sought on the
 dimension-free comparison to earlier moment bounds and on the
 restriction-cost bookkeeping.
+
+
+## Iteration improves the bound to logarithmic moment dependence
+
+Apply the one-step restriction comparison at t=1/2:
+
+    H(p_f) <= 2 E H(p_child) + 2 I(f).
+
+The children are Boolean, so repeat this comparison on every child,
+without applying the second-moment estimate until the last stage.
+After j stages the average influence is 2^-j I. The outer factor 2^j
+therefore makes each recursive entropy loss equal to 2I. After L0
+stages one has
+
+    H(p_f) <= 2 L0 I + 2^L0 E H(p_last).
+
+The last-stage projected degree is conditionally Binomial(D,2^-L0)
+given the original degree D; this follows by independently retaining
+each surviving coordinate with probability 1/2 at each stage and
+freezing the rest uniformly. The first-level estimate H<=C M2 at the
+leaves now gives
+
+    H(p_f) <= 2 L0 I + C (I+2^-L0 M2).
+
+With L0=ceil(log_2(M2/I)) this proves the stronger universal bound
+
+    H(p_f) <= C' I ln(e M2/I).
+
+For example, M2=O(I^2) implies H=O(I ln(e I)) for I>=1. This
+is a Shannon entropy statement with a moment hypothesis, not a
+claim about unrestricted Fourier min-entropy bounds. The logarithm
+argument is >=1 whenever I>0; constants are handled separately.
+
+Likewise the same recursion with H<=C I+C E min(D^2,D ln(en))
+at the leaves proves
+
+    H(p_f) <= C' [I ln(e + E[D^2 1_{D<=r}]/I)
+                  + ln(en) E[D 1_{D>r}]].
+
+The bound is dimension-free only when the second term is omitted
+by taking the full second moment. The earlier square-root bound is
+retained to distinguish the one-step comparison against prior moment
+estimates from the successive-restriction improvement.
