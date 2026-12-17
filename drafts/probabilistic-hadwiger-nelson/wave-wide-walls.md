@@ -367,3 +367,76 @@ The weak-compactness and support rounding argument
 already given for the wall architecture then gives a
 uniform positive mean defect. This proof is qualitative
 and still assumes the two fixed wall strips.
+
+## A necessary horizontal mixing condition without an architecture
+
+The three-line count also gives a necessary condition for
+any hypothetical measurable six-colouring of the wave
+torus of zero average defect; we no longer assume
+monochromatic wall slices. Fix any horizontal origin.
+For a given width \(\rho\in(\rho_*,2/3]\), call a wall
+height bad when its horizontal wall interval fails to be
+almost everywhere one colour. Let \(b_L,b_R\) be the
+measures of the two bad-height sets. Necessarily
+\[
+ b_L+b_R\ \ge\ \Delta_\rho
+   :=3H-3r-3\max(r,C)>0 ,
+\]
+with \(r,C,H\) defined above. In particular at \(\rho=L/4\)
+one has \(C=r\), and \(\Delta_\rho/(2H)
+=4\sqrt{1-(L/2)^2}-3/2\), about \(3.268\%\).
+Averaging over horizontal origins shows that at least
+this fraction of horizontal intervals of length \(L/4\),
+under uniform torus translation, must fail to be
+almost everywhere monochromatic. This condition alone
+does not exclude all six-colourings.
+
+Indeed, count just the good heights on each wall, and
+all heights on the central line. On a good wall
+height in the density set of its assigned label, all
+interior points of the wall interval are planar density
+points of that colour: the small horizontal window
+stays inside the wall and the fraction of missing
+vertical good heights tends to zero. The mutual
+wall-distance and adjacent-column tests apply to
+these retained wall points. Choose a central line
+within \(e\) of the middle with density points at
+almost every height. On the finite shifted cyclic
+grid the labelwise bounds are therefore unchanged,
+except that \(r\) can be replaced by \(2D_e\) and some
+wall heights are uncounted. Each grid's uniform phase
+average of the uncounted wall-height count is exactly
+\(b_L+b_R\); null phases with missing density
+representatives do not contribute. Average the
+counting inequality over the shifts, let \(h\) tend
+to zero, and then let \(e\) tend to zero. This proves
+the claimed inequality. For the horizontal-origin
+average, each of the two wall intervals has the
+same probability of being mixed under Haar
+translation, even though the coordinate chart is
+skew, so divide by \(2H\).
+
+There is also a uniform positive defect for any
+six-colour family satisfying \(b_L+b_R\le\beta\) with
+\(\beta<\Delta_\rho\) at a given origin. If a sequence
+in this class had defect tending to zero, take weak
+\(L^2\) limits of the colour indicators and also of
+the wall-height flags: for each wall and label the
+flag is one if that whole wall slice is almost
+everywhere that label, and zero otherwise. The
+total integral of the flags in the limit is at
+least \(2H-\beta\), and each limiting flag lies below
+its corresponding colour probability almost
+everywhere on that entire wall, by weak closedness
+of these linear inequalities. For each wall height
+with a positive flag, choose a positive-flag label
+for the whole slice; elsewhere select any positive
+colour-probability label pointwise. Compact circle
+convolution and nonnegativity, as in the preceding
+proof, guarantee that this support rounding has
+zero average defect. The rounded layout has at least
+\(2H-\beta\) total good wall height (the flags sum to
+at most one per wall). This contradicts the inequality
+just proved. Thus the partial-wall result also
+excludes approximate sequences, without any
+regularity assumption on their unmarked regions.
