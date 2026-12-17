@@ -48,3 +48,12 @@ both strips, including the exact real boundary. Reflection gives
 the corresponding lower strips. This does not assert coverage
 in the central interval between the two strips, which contains
 the original degree drop.
+
+## Lower connected band
+
+The interval between the two real-axis connections is also
+covered down to imaginary part .0001: the same algorithm checks
+the entire closed rectangle with real part in [-.432,-.420] and
+imaginary part in [.0001,.001], and its conjugate. This leaves
+only the central strip below .0001 inside the local sector,
+except the previously certified small degree-drop box.
