@@ -66,4 +66,4 @@ Local reduction (checked against [158] §7; conditional on Draft #735): change a
 
 Local BV obstruction: in a disk of diameter <1 put summable-radius disjoint two-color split disks accumulating on a positive-area closed nowhere-dense set F, with a third exterior color. Finite perimeter holds, and the three interfaces at each diameter endpoint give a transition triangle. Closedness makes F a subset of its accumulation locus. This rules out local BV alone, not a global weak six-coloring.
 
-BV: summable split disks show triangle accumulation can have positive area locally. Globally, a fixed color has opposite half-plane blow-up normals at exact unit distance (fixed-shift disjointness), so its reduced-boundary unit-distance graph is bipartite. No forced odd cycle there is known.
+BV: split disks allow positive-area triangle accumulation locally. Globally, rotating exact unit shifts forces half-plane blow-up normals of a fixed color to be opposite and parallel to a unit chord. Its reduced-boundary unit graph has only straight integer paths; no forcing lemma from transition supports.
