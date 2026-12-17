@@ -1,6 +1,6 @@
 # Hadwiger's covering conjecture in general dimension
 
-Status: open
+Status: parked
 
 **Target.** For any convex body K in real dimension d, cover K by at most 2^d smaller positive homothets, with strict improvement unless K is a parallelotope. Equivalently find directions meeting all open inward tangent cones. Aim for the full conjecture or a substantial general improvement.
 
