@@ -509,9 +509,7 @@ inline double zx_y_ov_zx_zy_hi(double sx, double sy, double vy0, double vy1,
   // Let num = u + 2*sx - sy + vy + ((u + sx)^2 + (u + sy)*vy)/k:
   double usx_hi = up_add(u1, sx);
   double q_hi = up_div_pos(up_add(up_mul_nn(usx_hi, usx_hi), up_mul_nn(up_add(u1, sy), vy1)), kl);
-  double lin_hi = dn_sub(up_add(u1, up_add(up_mul_nn(2.0, sx), vy1)), sy);
-  // Wait: use up_sub for upper bound!
-  lin_hi = up_sub(up_add(u1, up_add(up_mul_nn(2.0, sx), vy1)), sy);
+  double lin_hi = up_sub(up_add(u1, up_add(up_mul_nn(2.0, sx), vy1)), sy);
   double num_hi = up_add(lin_hi, q_hi);
   double cd_lo = dn_mul_nn(c_xy_lo, D_min);
   double cd2_lo = dn_mul_nn(cd_lo, cd_lo);
@@ -559,8 +557,8 @@ inline double dpq_sinc_hi(double ya, double vp0, double vp1, double vq0, double 
   double rp_lo = dn_sub(1.0, up_div_pos(std::min(vp1, kl), kl));
   double rq_lo = dn_sub(1.0, up_div_pos(std::min(vq1, kl), kl));
   double dpq1_sq = up_mul_nn(dpq1, dpq1);
-  double rm_sq_lo = std::max(0.01, dn_sub(dn_mul_nn(0.5, dn_add(dn_mul_nn(rp_lo, rp_lo), dn_mul_nn(rq_lo, rq_lo))),
-                                          up_div_pos(dpq1_sq, dn_mul_nn(4.0, dn_mul_nn(kl, kl)))));
+  double rm_sq_lo = std::max(0.0, dn_sub(dn_mul_nn(0.5, dn_add(dn_mul_nn(rp_lo, rp_lo), dn_mul_nn(rq_lo, rq_lo))),
+                                         up_div_pos(dpq1_sq, dn_mul_nn(4.0, dn_mul_nn(kl, kl)))));
   double rm_sq_hi = 1.0;
   double vm_lo = dn_mul_nn(0.5, dn_add(vp0, vq0));
   double alpha_lo = dn_div_pos(static_cast<double>((k_lo - 1) * (k_lo - 2)), dn_mul_nn(6.0, dn_mul_nn(kl, kl)));
@@ -601,7 +599,7 @@ inline double pq_cancel_pyth_hi(double ya, double yb, double vb0, double vb1,
   double y_target = is_b_probe ? ya : yb;
   double fallback = up_add(y_target, up_mul_nn(wv_hi, dab_dd));
   double kl = static_cast<double>(k_lo);
-  if (vx1 >= dn_sub(kl, 0.2)) return fallback;
+  if (k_lo < 5 || vx1 >= dn_sub(kl, 0.2)) return fallback;
 
   double rat_hi = up_div_pos(up_mul_nn(kl, wv_hi), dn_sub(kl, vx1));
   double rat_lo = (k_hi > 0)
@@ -656,10 +654,11 @@ inline double pq_cancel_pyth_hi(double ya, double yb, double vb0, double vb1,
   double db1_sq = up_mul_nn(db1, db1);
   double db1_3 = up_mul_nn(db1_sq, db1);
   double db1_4 = up_mul_nn(db1_sq, db1_sq);
+  double zeta_z_hi = up_add(wv_hi, up_mul_nn(0.5, db1));
   double rem = up_add(
       up_mul_nn(0.125, up_mul_nn(db1_sq, up_mul_nn(l1, ym2))),
       up_mul_nn(ya, up_add(up_div_pos(db1_4, 384.0),
-                    up_add(up_div_pos(up_mul_nn(rat_hi, db1_4), 1920.0),
+                    up_add(up_div_pos(up_mul_nn(zeta_z_hi, db1_4), 1920.0),
                            up_div_pos(up_mul_nn(up_add(1.0, beta_hi), db1_3), 48.0)))));
   return std::min(fallback, up_add(up_mul_nn(mod_z_hi, ym1), rem));
 }
@@ -920,7 +919,7 @@ bool check_T3_box(double u0, double u1, double wb0, double wb1, double wc0, doub
           double z3b_23 = zx_y_ov_zx_zy_hi(s, s, wb0, wb1, dbc_min, c23, u0, u1, kl_sub, k_hi, up_div_pos(r3b, c23));
           double psi23 = up_add(up_mul_nn(ya, up_mul_nn(r2a, r3a)),
                          up_add(up_mul_nn(yb, up_mul_nn(up_div_pos(wb, db_min), r3b)),
-                                up_mul_nn(yc, up_mul_nn(r2c, up_div_pos(wc, dbc_min)))));
+                                up_mul_nn(yc, up_mul_nn(r2c, up_div_pos(wc, D0)))));
           double psi13 = up_add(up_mul_nn(ya, up_mul_nn(up_div_pos(wa, db_min), r3a)),
                          up_add(up_mul_nn(yb, up_mul_nn(r1b, r3b)),
                                 up_mul_nn(yc, up_mul_nn(r1c, up_div_pos(wc, dbc_min)))));
@@ -989,7 +988,7 @@ bool check_T3_box(double u0, double u1, double wb0, double wb1, double wc0, doub
           double z1c_13 = zx_y_ov_zx_zy_hi(sa, sc, wc0, wc1, D0, c13, u0, u1, kl_sub, k_hi, up_div_pos(r1c, c13));
           double z3a_13 = zx_y_ov_zx_zy_hi(sc, sa, 0.0, 0.0, D0, c13, u0, u1, kl_sub, k_hi, up_div_pos(r3a, c13));
           double z3b_ov_db_dc = up_add(up_div_pos(1.0, D0), up_div_pos(r3a, db_min));
-          double wc_z1b_ov_dc_dbc = up_mul_nn(r1c, up_div_pos(wc, dbc_min));
+          double wc_z1b_ov_dc_dbc = up_mul_nn(up_add(1.0, up_div_pos(wa, D0)), up_div_pos(wc, dbc_min));
           double psi13 = up_add(up_mul_nn(ya, up_mul_nn(up_div_pos(wa, db_min), r3a)),
                          up_add(up_mul_nn(yb, up_mul_nn(r1b, r3b)),
                                 up_mul_nn(yc, up_mul_nn(r1c, up_div_pos(wc, dbc_min)))));
@@ -1071,8 +1070,9 @@ bool check_T1_box(double u0, double u1, double vb0, double vb1, double eb0, doub
   double rb_lo = dn_sub(1.0, up_div_pos(std::min(vb1, kl), kl));
   double rm_lo_sq = dn_sub(dn_mul_nn(0.5, dn_add(1.0, dn_mul_nn(rb_lo, rb_lo))),
                            up_div_pos(up_mul_nn(db1, db1), dn_mul_nn(4.0, dn_mul_nn(kl, kl))));
-  double rm_lo = dn_sqrt(std::max(0.0025, rm_lo_sq));
-  double vm_hi = up_mul_nn(kl, up_sub(1.0, rm_lo));
+  const bool m_ab_ok = (k_eff >= 5 && rm_lo_sq > 0.0025);
+  double rm_lo = m_ab_ok ? dn_sqrt(rm_lo_sq) : 0.0;
+  double vm_hi = m_ab_ok ? up_mul_nn(kl, up_sub(1.0, rm_lo)) : kl;
   double vm_lo = dn_mul_nn(0.5, vb0);
   if (k_hi > 0) {
     double kh = static_cast<double>(k_hi);
@@ -1090,7 +1090,7 @@ bool check_T1_box(double u0, double u1, double vb0, double vb1, double eb0, doub
   double db1_4 = up_mul_nn(db1_sq, db1_sq);
 
   // 1) Midpoint M1 (z_m on m = (a+b)/2, z_c on c)
-  if (c_valid && vm_hi < kl - 0.2) {
+  if (m_ab_ok && c_valid && vm_hi < kl - 0.2) {
     double sm_opt = std::max(0.10, (1.0 - 0.5 * (vm_lo + vm_hi) / kl) - 0.5 * (u0 + u1) - 0.5 * (vm_lo + vm_hi));
     const std::array<double, 7> sm_list = {sm_opt, 0.25, 0.45, 0.65, 0.85, 1.2, 1.7};
     for (double sm : sm_list) {
@@ -1106,11 +1106,12 @@ bool check_T1_box(double u0, double u1, double vb0, double vb1, double eb0, doub
           ? up_mul_nn(up_div_pos(static_cast<double>(k_hi - 2), dn_mul_nn(3.0, static_cast<double>(k_hi))), rat_hi)
           : up_div_pos(rat_hi, 3.0);
       double l1_fac = std::max({up_sub(1.0, l1_lo), up_sub(l1_hi, 1.0), 0.0});
+      double zeta_zm_hi = up_add(wm_hi, up_div_pos(db1, 12.0));
       double Cm_tay = up_add(
           up_mul_nn(c_lin, ym_pow),
           up_add(up_mul_nn(0.125, up_mul_nn(db1_sq, up_mul_nn(l1_fac, ym2))),
                  up_add(up_mul_nn(up_div_pos(db1_4, 384.0), ya),
-                        up_mul_nn(up_div_pos(up_mul_nn(rat_hi, db1_4), 1920.0), ya))));
+                        up_mul_nn(up_div_pos(up_mul_nn(zeta_zm_hi, db1_4), 1920.0), ya))));
       double Cm = std::min(up_add(up_mul_nn(wm_hi, dab_dd), yab_avg), Cm_tay);
       double dmr_min = dn_sub(D0, up_mul_nn(0.5, db1));
       double dmr_ov_dc = up_add(1.0, up_div_pos(up_mul_nn(0.5, db1), D0));
@@ -1326,7 +1327,7 @@ bool check_T1_box(double u0, double u1, double vb0, double vb1, double eb0, doub
   }
 
   // 5) MSYM around m = (a + b)/2 (valid for ALL wc, even !c_valid!)
-  if (vm_hi < kl - 0.2) {
+  if (m_ab_ok && vm_hi < kl - 0.2) {
     for (double sm : {0.4, 0.75, 1.2, 1.8}) {
       for (double tau : {0.45, 0.85, 1.4, 2.1}) {
         double wm_hi = up_add(u1, up_add(vm_hi, sm));
@@ -1348,12 +1349,12 @@ bool check_T1_box(double u0, double u1, double vb0, double vb1, double eb0, doub
                      up_div_pos(tau, 3.0)),
             up_hypot(std::max(up_sub(up_mul_nn(r_hi, 1.0 / 3.0), 1.0), up_sub(1.0, dn_mul_nn(k23, r_lo))),
                      up_mul_nn(1.0 / 3.0, std::max(t_hi_s, t_lo_s)))});
-        double wjm_rat_hi = up_div_pos(up_mul_nn(kl, wjm_hi), kl_m_vh);
+        double zeta_zj_hi = up_add(wjm_hi, up_div_pos(db1, 12.0));
         double Cj_tay = up_add(
             up_mul_nn(c_lin, ym_pow),
             up_add(up_mul_nn(0.125, up_mul_nn(db1_sq, up_mul_nn(l1_ms, ym2))),
                    up_add(up_mul_nn(up_div_pos(db1_4, 384.0), ya),
-                          up_mul_nn(up_div_pos(up_mul_nn(wjm_rat_hi, db1_4), 1920.0), ya))));
+                          up_mul_nn(up_div_pos(up_mul_nn(zeta_zj_hi, db1_4), 1920.0), ya))));
         double Cj = std::min(up_add(up_mul_nn(wjm_hi, dab_dd), yab_avg), Cj_tay);
         double dmr_ov_dc = up_add(1.0, up_div_pos(up_mul_nn(0.5, db1), D0));
         double zjr_ov_dc = up_add(dmr_ov_dc, up_div_pos(wjm_hi, D0));
@@ -1412,8 +1413,12 @@ bool check_T2_box(double u0, double u1, double vx0, double vx1, double dv0, doub
   double dbc1_4 = up_mul_nn(dbc1_sq, dbc1_sq);
   double rm_lo_sq = dn_sub(dn_mul_nn(0.5, dn_add(dn_mul_nn(rx_lo, rx_lo), dn_mul_nn(ry_lo, ry_lo))),
                            up_div_pos(dbc1_sq, dn_mul_nn(4.0, dn_mul_nn(kl, kl))));
-  double rm_lo = dn_sqrt(std::max(0.0025, rm_lo_sq));
-  double vm_hi = up_mul_nn(kl, up_sub(1.0, rm_lo));
+  double dmr_sq_lo = dn_sub(dn_mul_nn(0.5, dn_add(dn_mul_nn(db_min, db_min),
+                                                  dn_mul_nn(D0, D0))),
+                            up_mul_nn(0.25, dbc1_sq));
+  const bool m_bc_ok = (k_eff >= 5 && rm_lo_sq > 0.0025 && dmr_sq_lo > 0.01);
+  double rm_lo = m_bc_ok ? dn_sqrt(rm_lo_sq) : 0.0;
+  double vm_hi = m_bc_ok ? up_mul_nn(kl, up_sub(1.0, rm_lo)) : kl;
   double vm_lo = dn_mul_nn(0.5, dn_add(vx0, vy0));
   if (k_hi > 0) {
     double kh = static_cast<double>(k_hi);
@@ -1428,12 +1433,10 @@ bool check_T2_box(double u0, double u1, double vx0, double vx1, double dv0, doub
   double ym2 = up_mul_nn(ya, dec_band_hi(vm_lo, k_eff, k_hi, 2));
   double yx4 = up_mul_nn(ya, dec_band_hi(vx0, k_eff, k_hi, 4));
   double yx5 = up_mul_nn(ya, dec_band_hi(vx0, k_eff, k_hi, 5));
-  double dmr_min = dn_sqrt(std::max(0.01, dn_sub(dn_mul_nn(0.5, dn_add(dn_mul_nn(db_min, db_min),
-                                                                       dn_mul_nn(D0, D0))),
-                                                 up_mul_nn(0.25, dbc1_sq))));
+  double dmr_min = m_bc_ok ? dn_sqrt(dmr_sq_lo) : 0.0;
 
   // 1) M1 on m = (b + c)/2 and a
-  if (vm_hi < kl - 0.2) {
+  if (m_bc_ok && vm_hi < kl - 0.2) {
     double sm_opt = std::max(0.10, (1.0 - 0.5 * (vm_lo + vm_hi) / kl) - 0.5 * (u0 + u1) - 0.5 * (vm_lo + vm_hi));
     for (double sm : {sm_opt, 0.25, 0.45, 0.65, 0.85, 1.2, 1.7}) {
       double wm_hi = up_add(u1, up_add(vm_hi, sm));
@@ -1448,11 +1451,12 @@ bool check_T2_box(double u0, double u1, double vx0, double vx1, double dv0, doub
           ? up_mul_nn(up_div_pos(static_cast<double>(k_hi - 2), dn_mul_nn(3.0, static_cast<double>(k_hi))), rat_hi)
           : up_div_pos(rat_hi, 3.0);
       double l1_fac = std::max({up_sub(1.0, l1_lo), up_sub(l1_hi, 1.0), 0.0});
+      double zeta_zm_hi = up_add(wm_hi, up_div_pos(dbc1, 12.0));
       double Cm_tay = up_add(
           up_mul_nn(c_lin, ym_pow),
           up_add(up_mul_nn(0.125, up_mul_nn(dbc1_sq, up_mul_nn(l1_fac, ym2))),
                  up_add(up_mul_nn(up_div_pos(dbc1_4, 384.0), yx4),
-                        up_mul_nn(up_div_pos(up_mul_nn(rat_hi, dbc1_4), 1920.0), yx5))));
+                        up_mul_nn(up_div_pos(up_mul_nn(zeta_zm_hi, dbc1_4), 1920.0), yx5))));
       double Cm = std::min(up_add(up_mul_nn(wm_hi, dbc_dd), ypq_avg), Cm_tay);
       double zmx_hi = midpoint_ray_p_hi(wm_lo, wm_hi, dbc1, dv0);
       double zmb_zmc_hi = midpoint_ray_prod_hi(wm_lo, wm_hi, dbc1, dv0);
@@ -1484,8 +1488,8 @@ bool check_T2_box(double u0, double u1, double vx0, double vx1, double dv0, doub
           double p_m_Ra = up_mul_nn(
               up_add(up_mul_nn(up_add(Cm, mid_err), r1far_cma), up_mul_nn(zm_zma, up_mul_nn(r1_far, ya))),
               up_mul_nn(r1_near, up_div_pos(wa, sa)));
-          double phi_a = up_add(up_mul_nn(r1_near, dbc_dd),
-                                up_mul_nn(up_div_pos(wa, db_min), up_div_pos(up_add(ya, ypq_avg), D0)));
+          double phi_a = up_add(up_mul_nn(r1_far, dbc_dd),
+                                up_mul_nn(up_div_pos(wa, db_min), up_div_pos(up_add(ya, yx), D0)));
           double p_a_Rm = up_mul_nn(phi_a, up_mul_nn(up_div_pos(zmb_zmc_hi, sm), zm_zma));
           // In psi = L_{bc}(z_m) + (z_m - b)(z_m - c) ((z_a - m) f[b,c] + ...):
           // Using Newton on (x, y, a): P(z_a, z_m): Psi(z_a, z_m) = L_{xy}(z_m) + ... wait:
@@ -1608,13 +1612,13 @@ bool check_T2_box(double u0, double u1, double vx0, double vx1, double dv0, doub
                                                           up_div_pos(wc, dbc0)))));
         double psi13_dd = up_add(yx, up_add(up_mul_nn(wc, dbc_dd),
                           up_mul_nn(wa, up_add(up_mul_nn(up_div_pos(wc, db_min), dbc_dd),
-                                               up_mul_nn(r3a, up_div_pos(up_add(ya, yx), D0))))));
+                                               up_mul_nn(r3a, d_xa_dd)))));
         double psi13_lag = up_add(up_mul_nn(ya, up_mul_nn(up_div_pos(wa, db_min), r3a)),
                            up_add(up_mul_nn(yx, up_mul_nn(r1b, up_div_pos(z3b, dbc0))),
                                   up_mul_nn(yy, up_mul_nn(r1c, up_div_pos(wc, dbc0)))));
         double psi12_dd = up_add(yy, up_add(up_mul_nn(wb, dbc_dd),
                           up_mul_nn(wa, up_add(up_mul_nn(up_div_pos(wb, db_min), dbc_dd),
-                                               up_mul_nn(r2a, up_div_pos(up_add(ya, yy), D0))))));
+                                               up_mul_nn(r2a, d_ya_dd)))));
         double psi12_lag = up_add(up_mul_nn(ya, up_mul_nn(up_div_pos(wa, db_min), r2a)),
                            up_add(up_mul_nn(yx, up_mul_nn(r1b, up_div_pos(wb, dbc0))),
                                   up_mul_nn(yy, up_mul_nn(r1c, up_div_pos(z2c, dbc0)))));
@@ -1688,7 +1692,7 @@ bool check_T2_box(double u0, double u1, double vx0, double vx1, double dv0, doub
   }
 
   // 5) MSYM around m = (b + c)/2
-  if (vm_hi < kl - 0.2) {
+  if (m_bc_ok && vm_hi < kl - 0.2) {
     for (double sm : {0.4, 0.8, 1.4, 2.2}) {
       for (double tau : {0.5, 0.9, 1.5, 2.3}) {
         double wm_hi = up_add(u1, up_add(vm_hi, sm));
@@ -1710,12 +1714,12 @@ bool check_T2_box(double u0, double u1, double vx0, double vx1, double dv0, doub
                      up_div_pos(tau, 3.0)),
             up_hypot(std::max(up_sub(up_mul_nn(r_hi, 1.0 / 3.0), 1.0), up_sub(1.0, dn_mul_nn(k23, r_lo))),
                      up_mul_nn(1.0 / 3.0, std::max(t_hi_s, t_lo_s)))});
-        double wjm_rat_hi = up_div_pos(up_mul_nn(kl, wjm_hi), kl_m_vh);
+        double zeta_zj_hi = up_add(wjm_hi, up_div_pos(dbc1, 12.0));
         double Cj_tay = up_add(
             up_mul_nn(c_lin, ym_pow),
             up_add(up_mul_nn(0.125, up_mul_nn(dbc1_sq, up_mul_nn(l1_ms, ym2))),
                    up_add(up_mul_nn(up_div_pos(dbc1_4, 384.0), yx4),
-                          up_mul_nn(up_div_pos(up_mul_nn(wjm_rat_hi, dbc1_4), 1920.0), yx5))));
+                          up_mul_nn(up_div_pos(up_mul_nn(zeta_zj_hi, dbc1_4), 1920.0), yx5))));
         double Cj = std::min(up_add(up_mul_nn(wjm_hi, dbc_dd), ypq_avg), Cj_tay);
         // Note |m - a| <= dc + 0.5*dbc1, and db * dc >= db_min * D0!
         double dmr_ov_dc = up_add(1.0, up_div_pos(up_mul_nn(0.5, dbc1), D0));
@@ -1820,7 +1824,7 @@ bool metric_compact_box_hi(double u0, double u1,
         double psi23 = std::min(
             up_add(up_mul_nn(ya, up_mul_nn(r2a, r3a)),
                    up_add(up_mul_nn(yb, up_mul_nn(up_div_pos(wb, db0), r3b)),
-                          up_mul_nn(yc, up_mul_nn(r2c, up_div_pos(wc, dbc0))))),
+                          up_mul_nn(yc, up_mul_nn(r2c, up_div_pos(wc, dc0))))),
             up_add(ba_z2, up_mul_nn(wc, up_add(up_mul_nn(up_div_pos(wb, dbc0), dab_dd),
                                                up_mul_nn(r2c, dac_dd)))));
         double psi13 = std::min(
@@ -1830,7 +1834,7 @@ bool metric_compact_box_hi(double u0, double u1,
             up_add(ab_z1, up_mul_nn(wc, up_add(up_mul_nn(up_div_pos(wa, dc0), dab_dd),
                                                up_mul_nn(r1c, dbc_dd)))));
         double psi12 = std::min(
-            up_add(up_mul_nn(ya, up_mul_nn(up_div_pos(wa, db0), r2a)),
+            up_add(up_mul_nn(ya, up_mul_nn(up_div_pos(wa, dc0), r2a)),
                    up_add(up_mul_nn(yb, up_mul_nn(r1b, up_div_pos(wb, dbc0))),
                           up_mul_nn(yc, up_mul_nn(r1c, r2c)))),
             up_add(yc, up_add(up_mul_nn(wa, dac_dd),
@@ -1853,10 +1857,13 @@ bool metric_compact_box_hi(double u0, double u1,
     double yp, yq, yr, dpq_dd, dpr_dd, dqr_dd;
     bool is_a_first;
   };
+  const PSpec spec_bc = (vc1 < vb0)
+      ? PSpec{vc0, vc1, vb0, vb1, 0.0, 0.0, dbc0, dbc1, dc0, dc1, db0, db1, yc, yb, ya, dbc_dd, dac_dd, dab_dd, false}
+      : PSpec{vb0, vb1, vc0, vc1, 0.0, 0.0, dbc0, dbc1, db0, db1, dc0, dc1, yb, yc, ya, dbc_dd, dab_dd, dac_dd, false};
   const std::array<PSpec, 3> specs = {{
       {0.0, 0.0, vb0, vb1, vc0, vc1, db0, db1, dc0, dc1, dbc0, dbc1, ya, yb, yc, dab_dd, dac_dd, dbc_dd, true},
       {0.0, 0.0, vc0, vc1, vb0, vb1, dc0, dc1, db0, db1, dbc0, dbc1, ya, yc, yb, dac_dd, dab_dd, dbc_dd, true},
-      {vb0, vb1, vc0, vc1, 0.0, 0.0, dbc0, dbc1, db0, db1, dc0, dc1, yb, yc, ya, dbc_dd, dab_dd, dac_dd, false}}};
+      spec_bc}};
 
   for (const auto& S : specs) {
     // 2A) 2-RAY on (p, q)
@@ -1914,12 +1921,12 @@ bool metric_compact_box_hi(double u0, double u1,
                             up_mul_nn(up_mul_nn(r2r, r1r), S.yr)))});
           double phi1_z2r = std::min({
               up_add(up_mul_nn(wp, up_mul_nn(z2r_dpr, S.dpq_dd)), up_mul_nn(up_mul_nn(r1r, r2r), up_add(S.yq, S.yr))),
-              up_mul_nn(up_add(up_mul_nn(z1q, up_mul_nn(up_div_pos(S.dpr1, S.dqr0), S.dpq_dd)),
+              up_mul_nn(up_add(up_mul_nn(z1q, S.dpq_dd),
                                up_mul_nn(r1r, up_add(S.yp, S.yr))), r2r),
               up_add(up_mul_nn(pq_z1, z2r_dpr),
                      up_add(up_mul_nn(up_div_pos(z1q, S.dqr0), up_mul_nn(z2r_dpr, S.yq)),
                             up_mul_nn(up_mul_nn(r1r, r2r), S.yr)))});
-          double psi_lag = up_add(up_mul_nn(S.yp, up_mul_nn(up_div_pos(wp, S.dpq0), z2r_dpr)),
+          double psi_lag = up_add(up_mul_nn(S.yp, up_mul_nn(up_div_pos(wp, S.dpq0), up_div_pos(z2p, S.dpr0))),
                            up_add(up_mul_nn(S.yq, up_mul_nn(up_div_pos(z1q, S.dpq0), up_div_pos(wq, S.dqr0))),
                                   up_mul_nn(S.yr, up_mul_nn(r1r, r2r))));
           double psi_pq = up_add(pq_z1, up_add(up_mul_nn(z2r_dpr, up_mul_nn(wp, S.dpq_dd)),
@@ -1984,13 +1991,16 @@ bool metric_compact_box_hi(double u0, double u1,
                   ? up_mul_nn(up_div_pos(static_cast<double>(k_hi - 2), dn_mul_nn(3.0, static_cast<double>(k_hi))), rat_hi)
                   : up_div_pos(rat_hi, 3.0);
               double l1_f = std::max({up_sub(1.0, l1_lo), up_sub(l1_hi, 1.0), 0.0});
+              double zeta_zm_hi = up_add(wm_hi, up_div_pos(S.dpq1, 12.0));
               double Cm = std::min(
                   up_add(up_mul_nn(wm_hi, S.dpq_dd), ypq_avg),
                   up_add(up_mul_nn(c_lin, ym_pow),
                          up_add(up_mul_nn(0.125, up_mul_nn(dpq1_sq, up_mul_nn(l1_f, ym2))),
                                 up_add(up_mul_nn(up_div_pos(dpq1_4, 384.0), ypq4),
-                                       up_mul_nn(up_div_pos(up_mul_nn(rat_hi, dpq1_4), 1920.0), ypq5)))));
-              double zmp = midpoint_ray_p_hi(wm_lo, wm_hi, S.dpq1, dv_p_le_q);
+                                       up_mul_nn(up_div_pos(up_mul_nn(zeta_zm_hi, dpq1_4), 1920.0), ypq5)))));
+              double zmp = (S.vp1 <= S.vq0)
+                  ? midpoint_ray_p_hi(wm_lo, wm_hi, S.dpq1, dv_p_le_q)
+                  : up_add(wm_hi, up_mul_nn(0.5, S.dpq1));
               double zmp_zmq = midpoint_ray_prod_hi(wm_lo, wm_hi, S.dpq1, dv_pq_abs_lo);
               double r_mr_dpr = up_add(dmr_ov_dpr, up_div_pos(wm_hi, S.dpr0));
               for (double sr : {0.45, 0.95, 1.7, 2.8}) {
@@ -2041,13 +2051,13 @@ bool metric_compact_box_hi(double u0, double u1,
                            up_div_pos(tau, 3.0)),
                   up_hypot(std::max(up_sub(up_mul_nn(r_hi, 1.0 / 3.0), 1.0), up_sub(1.0, dn_mul_nn(k23, r_lo))),
                            up_mul_nn(1.0 / 3.0, std::max(t_hi_s, t_lo_s)))});
-              double wjm_rat = up_div_pos(up_mul_nn(kl, wjm_hi), kl_m_vh);
+              double zeta_zj_hi = up_add(wjm_hi, up_div_pos(S.dpq1, 12.0));
               double Cj = std::min(
                   up_add(up_mul_nn(wjm_hi, S.dpq_dd), ypq_avg),
                   up_add(up_mul_nn(c_lin, ym_pow),
                          up_add(up_mul_nn(0.125, up_mul_nn(dpq1_sq, up_mul_nn(l1_ms, ym2))),
                                 up_add(up_mul_nn(up_div_pos(dpq1_4, 384.0), ypq4),
-                                       up_mul_nn(up_div_pos(up_mul_nn(wjm_rat, dpq1_4), 1920.0), ypq5)))));
+                                       up_mul_nn(up_div_pos(up_mul_nn(zeta_zj_hi, dpq1_4), 1920.0), ypq5)))));
               double zjr_dpr = up_add(dmr_ov_dpr, up_div_pos(wjm_hi, S.dpr0));
               double zjr_dqr = up_add(dmr_ov_dqr, up_div_pos(wjm_hi, S.dqr0));
               double mid_err = up_div_pos(up_add(up_mul_nn(wjm_hi, ypq_avg),
@@ -3216,6 +3226,9 @@ uint64_t verify_compact_range(const GridData& g, size_t idx_begin, size_t idx_en
 
       double db0 = dn_sqrt(db0_sq), db1 = up_hypot(xb1, yb_hi_abs);
       double dc0 = dn_sqrt(dc0_sq), dc1 = up_sqrt(dc1_sq);
+      // Enforce the domain ordering |w_b| <= |w_c| of BoundedCubicResolventCoverHolds:
+      db1 = std::min(db1, dc1);
+      dc0 = std::max(dc0, db0);
       double dx_lo = (xb1 < xc0) ? dn_sub(xc0, xb1) : ((xc1 < xb0) ? dn_sub(xb0, xc1) : 0.0);
       double dy_lo = (yb1 < yc0) ? dn_sub(yc0, yb1) : ((yc1 < yb0) ? dn_sub(yb0, yc1) : 0.0);
       double dbc0 = dn_hypot(dx_lo, dy_lo);

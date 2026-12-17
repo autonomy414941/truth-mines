@@ -23,15 +23,16 @@ arbitrary-norm Kreiss constant (`arbitraryNormKreissConstant d`) are defined as
 $$C_{\|\cdot\|}(E) := \sup_{\mathcal{K}(A) < \infty} \frac{M(A)}{\mathcal{K}(A)}, \qquad
 C(d) := \sup_{\dim_{\mathbb{C}} E = d} C_{\|\cdot\|}(E).$$
 
-- **LeVeque and Trefethen (1984, pp. 584–587)**, working in the spectral (Euclidean) norm on
-  $\mathbb{C}^d$, proved the upper bound $2 e d$, established asymptotic sharpness of $e d$ via
-  index-$d$ nilpotent Jordan blocks, and conjectured the sharp $e d$ bound.
-- **Spijker (1991, pp. 551–552)** proved the LeVeque–Trefethen $e d$ conjecture via his
-  rational-curve arc-length theorem. Because Spijker's arc-length proof applies verbatim to any
-  induced operator norm on $\mathbb{C}^d$, it yields the universal arbitrary-norm bound
-  $C(d) \le e d$ (`3e ≈ 8.154845` at $d = 3$). Following the repository's 2D arbitrary-norm
-  resolution `TruthMines.ArbitraryNormQuadraticKreiss` ($C(2) = 4$), the exact finite-$d$
-  arbitrary-norm constants $C(d)$ for $d \ge 3$ remained open.
+- **LeVeque and Trefethen (1984, *BIT* 24, 584–591; Theorem 2 and Conjecture, pp. 584–587)**,
+  working in the spectral (Euclidean) norm on $\mathbb{C}^d$, proved the upper bound $2 e d$,
+  established asymptotic sharpness of $e d$ via index-$d$ nilpotent Jordan blocks, and conjectured
+  the sharp $e d$ bound.
+- **Spijker (1991, *BIT* 31, 551–555; Lemma and Theorem, pp. 551–555)** proved the
+  LeVeque–Trefethen $e d$ conjecture via his rational-curve arc-length lemma. Because Spijker's
+  arc-length proof applies verbatim to any induced operator norm on $\mathbb{C}^d$, it yields the
+  universal arbitrary-norm bound $C(d) \le e d$ (`3e ≈ 8.154845` at $d = 3$). Following the
+  repository's 2D arbitrary-norm resolution `TruthMines.ArbitraryNormQuadraticKreiss` ($C(2) = 4$),
+  the exact finite-$d$ arbitrary-norm constants $C(d)$ for $d \ge 3$ remained open.
 
 ## Main Results
 
@@ -88,9 +89,12 @@ C(d) := \sup_{\dim_{\mathbb{C}} E = d} C_{\|\cdot\|}(E).$$
    `reflProbe` for separated triples.
 4. **Bounded regime $0 < u < 28$, $k \ge 3$ (`certificates/three-dim-kreiss-constant/`)**:
    Discharged across both the unbounded-chord exterior $d_c = k\|a - c\|/\rho \ge 14$ ($k \ge 7$)
-   and the compact core $d_c \le 14$ ($k \ge 3$, including $[681, \infty)$ via first-order Taylor
-   jets in $(w_b, w_c, t = 1/k)$) by IEEE-754 `FE_UPWARD` directed-rounding interval arithmetic
-   and exact rational spot/boundary validation.
+   and the compact core $d_c \le 14$ ($k \ge 3$, including $[681, \infty)$, via a four-branch
+   scalar metric pre-filter `metric_compact_box_hi` and first-order complex Taylor models `TM1` in
+   $(w_b, w_c)$ at $k_{\mathrm{ref}}$ with `EBandBounds::m012` mean-value remainder bounds in
+   $t = 1/k$) by IEEE-754 `FE_UPWARD` directed-rounding interval arithmetic, together with exact
+   rational verification of `grid.json`, all 2,610 `DeepInterior` cells, and 42 $\mathbb{Q}(i)$
+   benchmark envelopes.
 
 ## Verification
 

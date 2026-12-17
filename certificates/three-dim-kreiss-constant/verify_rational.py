@@ -657,11 +657,8 @@ def verify_exact_benchmark_envelopes(target: Fraction) -> tuple[int, Fraction]:
 
 def verify_sharp_constants_rational() -> None:
     """Exact rational verification of `27/4 < 3*e` (strict improvement over Spijker 1991)
-    and exact `k = 2` nilpotent contour optimization `inf_{r > 1} r^2 / (r - 1)^3`?
-    No: `r / (r - 1)`? Wait: for `A^3 = 0`, `(z I - A)^{-1} = z^{-1} I + z^{-2} A + z^{-3} A^2`,
-    and on the `l_1`-weighted nilpotent family (`NilpotentLowerBounds.lean`),
-    `sup_{|z| > 1} (|z| - 1) ||(z I - A)^{-1}|| = 4/27 * ||A^2||`, achieved at `|z| = 3`:
-    `(|z| - 1) / |z|^3 = 2 / 27` (times factor 2 = 4/27, reciprocal = 27/4)."""
+    and exact `k = 2` nilpotent resolvent kernel optimization `sup_{r > 1} (r - 1) / r^3 = 4/27`
+    (achieved at `r = 3/2`, reciprocal `27/4`), matching `NilpotentLowerBounds.lean`."""
     # Verify exact maximum of (r - 1) / r^3 for r > 1 at r = 3/2:
     # At r = 3/2: (3/2 - 1) / (3/2)^3 = (1/2) / (27/8) = 4 / 27, reciprocal = 27 / 4!
     r_opt = Fraction(3, 2)
