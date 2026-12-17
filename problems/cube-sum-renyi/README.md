@@ -115,4 +115,11 @@ Next: formalize `Regime2c.lean` on `[3/2, 7/4]` via the 3-band analytic reductio
 
 [Argument + exact arithmetic, not Lean] Draft [#717](https://github.com/tomato414941/truth-mines/pull/717) at 4c026e6b extends the all-dimensional iid result to h=15 at order 4/3 and an unspecified open neighborhood. All seven even moments match; preconditioning was used in the numerical search only, and 687 quartic coefficients and 77 positive Bareiss pivots were checked with exact outward integer arithmetic. Independent review remains pending.
 
-[Unresolved] h=16 and h=17 pass full contact and local covariance; h=18 and h=19 pass full contact, local covariance and individual count-row screens in reduced phase models. These are necessary tests, not global norm certificates. Full order intervals and general h remain open.
+### Fixed-order finite-arity track: parked
+
+[Argument + exact arithmetic, not Lean] Draft #717 records h=16 (caf7e00f) and h=17 (e746cef1) for arbitrary dimension and iid common input at order 4/3 and a non-explicit neighborhood. These are backups, not claims ready for merge under the current significance rule. The h=17 proof uses a reduced Gram with a rigorously bounded weak-coordinate lift. No independent review yet.
+
+[Computation] Full contact and local positivity exist for h=18 and h=19, but Gram searches did not certify the global inequality. The nontangential translated-binomial near contact is the obstruction, not a counterexample to Gu. No ongoing computation.
+
+Reopen the fixed-order track only with an arity-uniform positive inequality controlling translation directions, or an iid-specific bridge that excludes them quantitatively and yields a substantial new range. The separate four-adder Lean effort remains active and this shared card stays open.
+
