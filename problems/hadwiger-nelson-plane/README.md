@@ -65,3 +65,5 @@ For a fixed K_{2,2,2} closed transition locus, three angular pair states are L1-
 Local reduction (checked against [158] §7; conditional on Draft #735): change alpha < 1/k. A square of side >2 with finitely many nearby cyclic centers yields a common-exclusion cycle (mesh 1+o(1)). Thus a hypothetical weak six-coloring has a short common-exclusion cycle (3–5), or its cyclic-center accumulation set meets every open square of side >2. Neither branch is eliminated.
 
 Local BV obstruction: in a disk of diameter <1 put summable-radius disjoint two-color split disks accumulating on a positive-area closed nowhere-dense set F, with a third exterior color. Finite perimeter holds, and the three interfaces at each diameter endpoint give a transition triangle. Closedness makes F a subset of its accumulation locus. This rules out local BV alone, not a global weak six-coloring.
+
+Local BV obstruction: summable split disks with third exterior color give finite perimeter and triangle endpoints accumulating on a positive-area nowhere-dense closed set. This diameter<1 model is not a global coloring.
