@@ -1,12 +1,22 @@
+# Weak Cosmic Censorship Conjecture (4D Vacuum) — Shlapentokh-Rothman Question 1
+
 Status: open
-Approach: Lean + computation + argument — full 3+1D machine-checked negative resolution of Shlapentokh-Rothman Question 1 (Commun. Math. Phys. 401 (2023), 2269-2325, Section 1.3; arXiv:2205.11715v2) on branch fg-question1-disproof, remediating all adjudication items from closed PR #578.
+Tags: Lean
+PR: https://github.com/tomato414941/truth-mines/pull/787 (Ready, branch `fg-question1-disproof`)
 
-Progress (commit 8e1e1cf059 on fg-question1-disproof, BUILD_OK=0):
-- [Lean] Compiled and verified (0 errors, 0 warnings, standard axioms [propext, Classical.choice, Quot.sound]) 5 core modules pushed to fork/fg-question1-disproof: AzimuthalPullback.lean, VDNSeedModel.lean, DoubleNullGaugeAndData.lean, SphereSO3Calculus.lean, and LinearizedDoubleNullIdentities.lean (5,926 lines, full 3+1D non-axisymmetric double-null linearized Ricci identities on UnitRadiusDoubleConeSlice).
-- [Lean] Implemented Parts 1-2 of IncomingConeVanishing.lean (~1,300 lines): arbitrary-order C^k(W_1) norm algebra (BoundedCkWithinOnUnitSlice, BoundedCkWithinRec Leibniz product and reciprocal bounds, W_1 compactness), 0-homogeneous radial ray constancy, non-perturbative eikonal tangent representation of dnQvv, and universal C^7(W_1) / C^5(W_1) O(B^2) quadratic bounds on dnQvv R and linearizedRicciWithin R.
-- [computation + argument] Verified in SymPy the complete coordinate-free tensor proof of non-perturbative IncomingNullCone 1-jet vanishing (R = 0 and partial^W R = 0 on IncomingNullCone via the exact identity sum_a L_-(x)_a preChristoffel(K_g)_{delta a gamma} = (1/2)(dv_gamma B_delta - dv_delta B_gamma) and (Ric(g) - DRic(K_g))|_{IncomingNullCone} = (1/4) tr((eta M)^2) dv otimes dv).
+## Current State
 
-Next steps:
-1. Finish IncomingConeVanishing.lean Part 3 (non-perturbative IncomingNullCone 1-jet vanishing and OutgoingNullCone shift vanishing).
-2. Implement DoubleNullPersistence.lean: 1D Hardy/Poincare inequalities, full 3+1D L^2(W_1) O((C_0 |eps|)^4) persistence cascade, 3D Monge-patch L^2-C^7 interpolation (|eps|^{27/17} << |eps|^{3/2}), and final theorem shlapentokhRothman_question1_negative via biConeVDNLinearFiniteEpsObstruction.
-3. Cap peak RSS of LinearizedDoubleNullIdentities.lean (< 4.5 GiB for 7 GiB CI), strip unused 1D 32/99 declarations, align docstrings/README, pass all submission gates, and open Ready PR.
+Submitted Ready PR #787 providing a complete, machine-checked negative resolution in Lean 4 of Question 1 of Yakov Shlapentokh-Rothman (*Twisted Self-Similarity and the Einstein Vacuum Equations*, *Commun. Math. Phys.* 401(2) (2023), 2269–2325, §1.3, pp. 9–10; `arXiv:2205.11715v2`).
+
+### Main Theorems (`TruthMines/SelfSimilarVacuumTwist/Question1Disproof.lean`)
+- `shlapentokhRothman_question1_negative`: For every $C_0 > 0$, there exists $\epsilon_0 > 0$ such that for every $0 < |\epsilon| < \epsilon_0$, no $C^7(\mathcal{W})$ $(1,3)$-Lorentzian homothetic self-similar 4D Einstein vacuum metric in $v$-shift double-null gauge (`IsVShiftDoubleNullVacuumMetric`) with incoming Fefferman–Graham axial-quadrupole data (`HasIncomingFGQuadrupoleData g ε`) and untwisted Fefferman–Graham outgoing geometry (`HasOutgoingFGGeometry g`) can satisfy $\|g - \eta\|_{C^7(\mathcal{W}_1)} \le C_0 |\epsilon|$.
+- `shlapentokhRothman_question1_hypotheses_nonvacuous`: Minkowski spacetime $g \equiv \eta$ satisfies every hypothesis at $\epsilon = 0$.
+- `exists_remainder_w1L2Sq_quartic_bound`: Unconditional $O(B^4)$ $L^2(\mathcal{W}_1)$ remainder bound across all five pole-free double-null sectors, upgraded via 3D $L^2$–$C^7$ interpolation (`W1Interpolation.lean`) to trigger the non-perturbative third-order $C^2$ adjoint obstruction (`vdn_biCone_finiteEps_obstruction`, exact third-order invariant `16 / 33 != 0`).
+
+### Verification & Prior-Art Status
+- All 28 Lean modules under `TruthMines/SelfSimilarVacuumTwist/` are transitively imported by `Question1Disproof.lean` (0 unused modules), build cleanly with 0 errors and 0 warnings (peak RSS `4.02 GiB` < `4.5 GiB`), and pass compiled verification with 0 `sorry` and standard axioms `[propext, Classical.choice, Quot.sound]` only.
+- Submission gate passes against `upstream/main` with 0 errors and 0 warnings.
+- Prior-art check (`2026-12-17T13:46:34Z`) confirmed zero prior resolutions of Shlapentokh-Rothman's Question 1 across all checked venues.
+
+## Next Steps
+- Monitor CI checks and reviewer feedback on PR #787 and address any review comments promptly.
