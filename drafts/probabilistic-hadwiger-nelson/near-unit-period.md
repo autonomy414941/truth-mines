@@ -232,33 +232,63 @@ Unlike the basic edit bound this proves that
 nearly every point must change colour uniformly as
 the displacement approaches unit length.
 
-One application is a finite witness criterion.
-Take a finite graph drawn in the plane such that all
-but \(m\ge1\) of its edges have length exactly one,
-and the remaining \(m\) have length within
-\(2^{-180m-7}\) of one. If its ordinary chromatic
-number exceeds six, then the plane has no weak
-measurable six-colouring, and hence no unrestricted
-six-colouring by
-[Theorem 1.3 of OpenAI result 158](https://github.com/openai/math/blob/main/preprints/The-Euclidean-plane-is-not-five-colorable-September-23-2026/build/sections/transfer.tex).
-To see this, assume a weak measurable six-colouring
-and translate the finite drawing uniformly over a
-large square. The monochromatic probability of every
-exact unit edge is zero: the localized correlation
-is continuous in direction and vanishes almost
-everywhere on the unit circle. For a nonexact edge
-take \(M=90m\); shifting its start rather than the
-origin changes its large-square probability only by
-a boundary error. The union bound gives total
-probability at most \(90m/(90m+15)+o(1)<1\) that any
-edge is monochromatic. A proper six-colouring of the
-drawing then exists, a contradiction.
+## A finite witness with a quadratic error tolerance
 
-The criterion counts only nonexact edges; it does not
-give a candidate graph. The
-[forbidden-interval theorem of Voronov](https://arxiv.org/abs/2304.10163)
-does not by itself give the necessary combination of
-tiny distance error and a small number of nonexact edges.
+Allowing a random rotation as well as a translation, rather than requiring
+the preceding fixed-displacement estimate, improves the finite witness
+tolerance from exponential to quadratic. Let a finite graph be drawn in the
+plane with edge lengths \(r_e\). Assume \(|r_e-1|\le 1/2\) for every edge. If
+\[
+                 3\sum_e\sqrt{|r_e-1|}<1
+\]
+and the graph is not six-colourable, then \(\chi(\mathbb R^2)=7\). In
+particular, if only \(m\ge1\) lengths are nonunit, it suffices that every
+length error be at most \(1/(10m^2)\). This is a certificate criterion;
+no graph satisfying the non-six-colourability and error tests is asserted.
+
+**Proof.** Suppose the plane has a proper six-colouring. Apply
+[Theorem 1.3 of OpenAI result 158](https://github.com/openai/math/blob/main/preprints/The-Euclidean-plane-is-not-five-colorable-September-23-2026/build/sections/transfer.tex)
+to obtain a weak measurable six-colouring, with class indicators \(a_i\).
+Let \(Q_R=[-R,R]^2\), set \(f_{i,R}=1_{Q_R}a_i\), and define the cut-off
+agreement
+\[
+ F_R(s)= |Q_R|^{-1}\sum_i\int_{S^1}\int_{\mathbb R^2}
+           f_{i,R}(x)f_{i,R}(x+s\omega)\,dx\,d\sigma(\omega),
+\]
+with normalized circle measure. Nonnegativity and the weak unit constraint
+give \(F_R(1)=0\), without a pointwise assumption on the colours. Plancherel
+and the circle multiplier give \(F_R(s)=\int J_0(s\rho)\,d\nu_R(\rho)\):
+\(\nu_R\) is the pushforward under \(\xi\mapsto 2\pi|\xi|\) of
+\(|Q_R|^{-1}\sum_i|\widehat f_{i,R}(\xi)|^2d\xi\). Its mass is one, since
+the colour classes partition \(Q_R\). The
+[uniform two-point modulus](positive-measure-aba.md#a-uniform-two-point-modulus)
+is a bound on the multipliers themselves, so it gives
+\(F_R(s)\le3\sqrt{|s-1|}\) for \(s\in[1/2,3/2]\), without periodicity.
+
+Put all drawing vertices in a fixed disk of radius \(D\) about the origin.
+Choose a uniform rotation and independently choose the translate uniformly
+in \(Q_{R-D}\), with \(R>D\). For each rotation, changing the translation
+variable to the location of one endpoint puts the integration set inside
+\(Q_R\), and both endpoints are in \(Q_R\). The integrand is nonnegative;
+extending the integration to the full cut-off correlation and averaging
+over rotations therefore bounds the monochromatic probability of an edge
+by \((|Q_R|/|Q_{R-D}|)F_R(r_e)\). The unit direction is uniform under this
+rotation regardless of that edge's original orientation. For all large
+\(R\), the sum of the edge failure probabilities is less than one. Some
+copy of the drawing is thus properly six-coloured, a contradiction.
+The standard seven-colour upper bound finishes the proof.
+
+The same argument allows nonnegative edge weights \(w_e\). Under a
+hypothetical six-colouring of the plane, the minimum monochromatic weight
+over all six-labellings of the finite graph is at most
+\(3\sum_e w_e\sqrt{|r_e-1|}\); take \(R\) to infinity after bounding the
+expected monochromatic weight. This can use a robust finite obstruction
+instead of merely detecting non-six-colourability. The circle/Bessel
+representation is the standard one used in
+[Oliveira Filho and Vallentin, 2010](https://ir.cwi.nl/pub/17059/17059D.pdf);
+the estimate here combines the existing multiplier modulus with a finite
+rotated-copy argument. It does not resolve the fixed-direction estimate
+above or produce a near-unit witness from a forbidden-interval theorem.
 
 The [two-exceptional-edge criterion](two-exceptional-edges.md) gives
 a different route to a finite witness under circle-rotation hypotheses,
