@@ -259,3 +259,7 @@ give a candidate graph. The
 [forbidden-interval theorem of Voronov](https://arxiv.org/abs/2304.10163)
 does not by itself give the necessary combination of
 tiny distance error and a small number of nonexact edges.
+
+The [two-exceptional-edge criterion](two-exceptional-edges.md) gives
+a different route to a finite witness under circle-rotation hypotheses,
+with no near-unit precision requirement.
