@@ -135,4 +135,4 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-#717 corrected L2 (f3af8231).
+#717 all h local (d04ade70).
