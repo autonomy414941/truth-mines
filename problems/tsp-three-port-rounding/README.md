@@ -40,6 +40,6 @@ Virtual Q6 4-sum and unbounded-degree two-parity templates public in #519. Effec
 
 Rooted reductions, overlap, weighted subdivisions and earlier weighted ring fixtures remain in #519.
 
-Public #519 head 7dae614c: separated winding-two bundle continuation, 968 open cores including collisions, 5440 simple ring checks, 29 standard PASS with 3 existing heavy deferred. Previous full unoriented two-factor theorem remains included.
+Public #519 7dae614c separated winding-two and earlier two-factor theorems; standard 29 PASS. Staged f13c6125: 388 uniform local types through winding four, 45 product reset types, exact forced-path dual barriers. Static PASS; standard running.
 
-New f13c6125 static PASS, standard running: 388 exact local types winding<=4 including mark collisions and 45 both-mode product reset types. Chain can close through a mixed bundle, a distinct-mark factor with both bounds simple, or two product reset factors (one resets correlations; other closes). Exact grouped fixed-singleton and alternating fixed-joint obstructions 13/9 and 25/18 in compulsory-path model. Next analytic bound on general local types and new closure invariant when none of the three conditions holds. No general metric gap claim.
+New distinct-mark phase closure with no reset: any winding-two ring (14 local laws, two-bit phase, 4096 exact 3-bundle wirings); any winding-three ring q>=4 (24 local laws, six-state phase). For q=3 winding-three, identity and transpositions work, 3-cycle obstructs fixed-reversal method only. Nine simple-to-long types with singleton reset allow one ordinary simple bundle as closure when both ends qualify. Next mixed phases, repetitions, or repairing q=3 twist. No general metric gap claim.
