@@ -2,8 +2,10 @@
 """Exact rational verifier for the three-dimensional Kreiss constant certificate.
 
 Uses only the Python 3 standard library (`fractions.Fraction` and `math.isqrt`),
-with zero floating-point arithmetic and zero `assert` statements, so all checks
-execute identically under `python3 -E -B -O`.
+with exact rational arithmetic for all acceptance bounds and comparisons
+(converting rationals to `float` solely for diagnostic summary printing) and
+zero `assert` statements, so all checks execute identically under
+`python3 -E -B -O`.
 
 Verifies:
 1. Complete `grid.json` schema and domain-partition invariants covering

@@ -1460,23 +1460,19 @@ bool check_T2_box(double u0, double u1, double vx0, double vx1, double dv0, doub
         double wa = up_add(u1, sa);
         double c_ma = chord_lo_band(0.0, 0.0, vm_lo, vm_hi, dmr_min, u0, u1, sa, sm, k_eff, k_hi);
         if (c_ma > 0.05) {
-          // Careful: dx, dy in [db_min, dc], max(dx,dy) = dc >= D0, min(dx,dy) >= db_min!
-          // Let p = shallower root x, q = deeper root y? No, we don't know which of {b, c} has dc >= D0!
-          // Wait: {dx, dy} = {db, dc}, so ONE of {dx, dy} is >= D0 and the OTHER is >= db_min!
-          // Notice |z_a - b|/|a - b| * |z_a - c|/|a - c| <= ray_dist(db_min, vx1_or_vy1) * ray_dist(D0, vy1)!
-          // Because ray_dist_rho_hi is INCREASING in vy1 and DECREASING in D_min, using vy1 >= vx1 for BOTH
-          // gives ray_dist(wa, 0, vy1, db_min) * ray_dist(wa, 0, vy1, D0) >= true product for EITHER ordering!
+          // Order {b, c} = {r_near, r_far} by distance from a = rho: |r_far - a| = (rho/k)*dc >= (rho/k)*D0
+          // and |r_near - a| = (rho/k)*db >= (rho/k)*db_min, while both radial dampings satisfy v <= vy1.
+          // Monotonicity of ray_dist_rho_hi in vy1 and D_min bounds (|z_a - b|/|a - b|)*(|z_a - c|/|a - c|)
+          // by r1_near * r1_far across either ordering of {x, y}.
           double r1_near = ray_dist_rho_hi(wa, 0.0, vy1, db_min, k_eff);
           double r1_far = ray_dist_rho_hi(wa, 0.0, vy1, D0, k_eff);
           double r_ma_dm = ray_dist_rho_hi(wm_hi, vm_hi, 0.0, dmr_min, k_eff);
           double zm_zma = zx_y_ov_zx_zy_hi(sm, sa, 0.0, 0.0, dmr_min, c_ma, u0, u1, k_eff, k_hi, up_div_pos(r_ma_dm, c_ma));
           double za_m_zma = zx_y_ov_zx_zy_hi(sa, sm, vm_lo, vm_hi, dmr_min, c_ma, u0, u1, k_eff, k_hi,
                                              up_div_pos(up_add(1.0, up_div_pos(wa, dmr_min)), c_ma));
-          // Note |z_a - q| / |z_a - z_m| <= (|z_a - m| + 0.5*dbc1) / (c_ma * dmr_min), while we divide by |a - q| >= db_min (or D0 if q=c)!
-          // Wait: in M1 around m = (b+c)/2 with basepoint x (shallower root):
-          // L_{bc}(a) = f(x) + (a - x) f[x, y]? No, centered at m: L_{bc}(zeta) = ypq_avg + (zeta - m) f[b, c],
-          // and (zeta - b)(zeta - c) = (zeta - m)^2 - h^2, so f[a, b, c] = (a^k - ypq_avg - (a - m) f[b,c]) / ((a - b)(a - c))!
-          // Since |a - b| * |a - c| = db * dc >= db_min * D0 and |a - m| <= dc, |a - m| / (db * dc) <= 1 / db_min!
+          // Midpoint interpolation identity centered at m = (b + c)/2:
+          // L_{bc}(a) = (b^k + c^k)/2 + (a - m)*D_k(b, c) and (a - b)(a - c) = (a - m)^2 - ((c - b)/2)^2,
+          // with |a - b|*|a - c| = (rho/k)^2 * db * dc >= (rho/k)^2 * db_min * D0 and |a - m|/|a - c| <= dmr_ov_dc_max.
           double dmr_ov_dc_max = up_add(1.0, up_div_pos(up_mul_nn(0.5, dbc1), D0));
           double r1far_cma = std::min(up_div_pos(r1_far, c_ma),
               up_mul_nn(dmr_ov_dc_max, up_add(za_m_zma, up_div_pos(up_mul_nn(0.5, dbc1), dn_mul_nn(c_ma, dmr_min)))));
@@ -1484,26 +1480,14 @@ bool check_T2_box(double u0, double u1, double vx0, double vx1, double dv0, doub
           double p_m_Ra = up_mul_nn(
               up_add(up_mul_nn(up_add(Cm, mid_err), r1far_cma), up_mul_nn(zm_zma, up_mul_nn(r1_far, ya))),
               up_mul_nn(r1_near, up_div_pos(wa, sa)));
+          // Expanding Phi_k(z_a) = [r_near, r_far, a; (zeta - z_a)*zeta^k] with (zeta - z_a) = (zeta - a) + (a - z_a)
+          // gives Phi_k(z_a) = ((r_far - z_a)/(r_far - a))*D_k(b, c) + ((a - z_a)/(r_near - a))*D_k(a, r_far),
+          // where |r_far - z_a|/|r_far - a| <= r1_far and |D_k(a, r_far)| <= (ya + yx)/|r_far - a| (since |r_far|^k <= rho^k*yx).
           double phi_a = up_add(up_mul_nn(r1_far, dbc_dd),
                                 up_mul_nn(up_div_pos(wa, db_min), up_div_pos(up_add(ya, yx), D0)));
           double p_a_Rm = up_mul_nn(phi_a, up_mul_nn(up_div_pos(zmb_zmc_hi, sm), zm_zma));
-          // In psi = L_{bc}(z_m) + (z_m - b)(z_m - c) ((z_a - m) f[b,c] + ...):
-          // Using Newton on (x, y, a): P(z_a, z_m): Psi(z_a, z_m) = L_{xy}(z_m) + ... wait:
-          // Check exact Newton identity on nodes (x, y, a) for Psi(z_a, z_m):
-          //   Psi(z_a, z_m) = y_x + ... or centered at m:
-          //   Psi(z_a, z_m) = [x, y, a; (zeta - z_a)(zeta - z_m) zeta^k]!
-          //   At zeta = x, y: (x - z_a) * (x - z_m) x^k. Better:
-          //   Write (zeta - z_a) = (zeta - a) + (a - z_a):
-          //   [x, y, a; (zeta - a)(zeta - z_m) zeta^k] + (a - z_a) [x, y, a; (zeta - z_m) zeta^k]
-          //   First term vanishes at zeta = a, so [x, y, a; (zeta - a)(zeta - z_m) zeta^k] = [x, y; (zeta - z_m) zeta^k] = L_{xy}(z_m) (bounded by Cm)!!
-          //   Second term is (a - z_a) * (-Phi(z_m))!
-          //   And Phi(z_m) = -[x, y, a; (zeta - z_m) zeta^k]: write (zeta - z_m) = (zeta - x) + (x - z_m):
-          //   [x, y, a; (zeta - x) zeta^k] + (x - z_m) [x, y, a; zeta^k]
-          //     = [y, a; zeta^k] + (x - z_m) * (([x, y; zeta^k] - [y, a; zeta^k]) / (x - a))
-          //     = ((x - z_m)/(x - a)) [x, y; zeta^k] + ((z_m - a)/(x - a)) [y, a; zeta^k]!
-          //   Since |x - a| >= db_min, |y - a| >= db_min, and |x - a|*|y - a| = db * dc >= db_min * D0:
-          //   |(a - z_a) * ((z_m - a)/((x - a)(y - a))) (a^k - y^k)| <= (wa / db_min) * ((|a - m| + wm_hi)/D0) * (ya + yy)
-          //   <= (wa / db_min) * (1 + (0.5*dbc1 + wm_hi)/D0) * (ya + yy)!!
+          // Exact Newton split on (x, y, a): Psi_k(z_a, z_m) = [x, y; (zeta - z_m)*zeta^k] - (a - z_a)*Phi_k(z_m),
+          // with Phi_k(z_m) = ((z_m - x)/(x - a))*D_k(x, y) + ((a - z_m)/(x - a))*D_k(y, a) and |x - a|*|y - a| >= (rho/k)^2*db_min*D0.
           double zm_a_ov_D0 = up_add(1.0, up_div_pos(up_add(up_mul_nn(0.5, dbc1), wm_hi), D0));
           double psi = up_add(Cm, up_add(
               up_mul_nn(up_div_pos(wa, db_min), up_mul_nn(zmx_hi, dbc_dd)),

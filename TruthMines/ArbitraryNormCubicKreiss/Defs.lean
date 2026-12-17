@@ -168,11 +168,6 @@ theorem dividedDiff3_zero (a b c : ℂ) : dividedDiff3 a b c 0 = 0 := by
 theorem dividedDiff3_one (a b c : ℂ) : dividedDiff3 a b c 1 = 0 := by
   simp [dividedDiff3]
 
-@[simp]
-theorem dividedDiff3_two (a b c : ℂ) : dividedDiff3 a b c 2 = 1 := by
-  unfold dividedDiff3 dividedDiff
-  simp [Finset.sum_range_succ]
-
 theorem dividedDiff3_succ (a b c : ℂ) (k : ℕ) :
     dividedDiff3 a b c (k + 1) = a * dividedDiff3 a b c k + dividedDiff b c k := by
   unfold dividedDiff3

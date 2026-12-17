@@ -28,11 +28,14 @@ C(d) := \sup_{\dim_{\mathbb{C}} E = d} C_{\|\cdot\|}(E).$$
   $2 e d$, established asymptotic sharpness of $e d$ via index-$d$ nilpotent Jordan blocks, and
   conjectured the sharp $e d$ bound.
 - **Spijker (1991, *BIT* 31, 551–555; Lemma and Theorem, pp. 551–555)** proved the
-  LeVeque–Trefethen $e d$ conjecture via his rational-curve arc-length lemma. Because Spijker's
-  arc-length proof applies verbatim to any induced operator norm on $\mathbb{C}^d$, it yields the
-  universal arbitrary-norm bound $C(d) \le e d$ (`3e ≈ 8.154845` at $d = 3$). Following the
-  repository's 2D arbitrary-norm resolution `TruthMines.ArbitraryNormQuadraticKreiss` ($C(2) = 4$),
-  the exact finite-$d$ arbitrary-norm constants $C(d)$ for $d \ge 3$ remained open.
+  LeVeque–Trefethen $e d$ conjecture via his rational-curve arc-length lemma. By Hahn–Banach norm
+  duality, for any unit vector $\|x\| = 1$ and unit functional $\|\phi\| = 1$,
+  $z \mapsto \phi((zI - A)^{-1} x)$ is a scalar rational function of degree at most $d$ bounded by
+  $\mathcal{K}(A)/(|z| - 1)$ on $|z| > 1$, so Spijker's scalar contour-integral bound gives
+  $|\phi(A^k x)| \le e d\,\mathcal{K}(A)$ and hence the universal arbitrary-norm bound
+  $C(d) \le e d$ (`3e ≈ 8.154845` at $d = 3$). Following the repository's 2D arbitrary-norm
+  resolution `TruthMines.ArbitraryNormQuadraticKreiss` ($C(2) = 4$), the exact finite-$d$
+  arbitrary-norm constants $C(d)$ for $d \ge 3$ remained open.
 
 ## Main Results
 

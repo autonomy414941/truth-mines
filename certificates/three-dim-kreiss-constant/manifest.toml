@@ -17,11 +17,11 @@ sha256 = "5b508b7c1b5ee55c67832ee5e372f7484aa3e141c0af98e29bcd6315dd7c0198"
 
 [[claims.inputs]]
 path = "verify.cpp"
-sha256 = "bbdf780805520439880d21f5c18f7ef5ff9fbcf2396d437171d88dd8d70f75d9"
+sha256 = "91744ef0c34a14f0bb67797c4e95f7825a35ffeab579afc737c7ea2c5a10bc99"
 
 [[claims.inputs]]
 path = "verify_rational.py"
-sha256 = "cf770606108a5b46ae7a16a42d4adb00bd98011457eeedf2a8684ab53f48a651"
+sha256 = "6ad44869a571cba34b7cf945aad7abc0bda92dd54b3e5f2f8964d189daff6f0e"
 
 [[claims.build]]
 name = "compile-cpp-ieee754-verifier"
@@ -140,7 +140,7 @@ sha256 = "5b508b7c1b5ee55c67832ee5e372f7484aa3e141c0af98e29bcd6315dd7c0198"
 
 [[claims.inputs]]
 path = "verify.cpp"
-sha256 = "bbdf780805520439880d21f5c18f7ef5ff9fbcf2396d437171d88dd8d70f75d9"
+sha256 = "91744ef0c34a14f0bb67797c4e95f7825a35ffeab579afc737c7ea2c5a10bc99"
 
 [[claims.build]]
 name = "compile-cpp-ieee754-verifier-compact"
