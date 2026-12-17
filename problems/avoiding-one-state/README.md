@@ -28,3 +28,25 @@ Examine conditions for near equality in *both* directions of steering. A slow in
 ## Branch / PR
 
 [PR #576](https://github.com/tomato414941/truth-mines/pull/576), merged as `8945b53f`. The main Lean statements are `avoiding_word_half` and `avoiding_threshold_half`.
+
+worker=w-b2e4
+claimed_at=2026-12-17T15:36:59Z
+expires_at=2026-12-17T17:36:59Z
+last_worker=w-b2e4
+consecutive_turns=1
+
+## Independent counterexample search
+
+For the binary family in Ferens--Szykuła--Vorel, Figure 2, all one-entry
+transition mutations for n=5..13 and all two-entry mutations for n=5..12
+were enumerated. Strong connectivity and pair mergeability were required.
+Reverse subset BFS started at the singleton target; a word avoids it
+exactly when the corresponding reversed sequence of preimages empties
+the set. No counterexample to 2n-2 was found in these finite neighborhoods.
+This is an exploratory computation, not an independently audited
+certificate, an exhaustive statement about all automata, or a new bound.
+Next: depart from fixed local mutations by parameterizing multiple
+deterministic corridors and their branching core; seek a counterexample
+with independently checkable reverse-layer and synchronization
+certificates, or explain structurally why no corridor mechanism can exceed
+the existing lower family.
