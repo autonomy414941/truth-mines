@@ -433,7 +433,7 @@ and each resulting class has the Baire property since the
 uncoloured remainder was nowhere dense.
 
 Compare also the equal-palette bichromatic obstruction in
-[Sokolov–Voronov, Section 3](https://arxiv.org/html/2502.01958v1#S3);
+[Sokolov–Voronov, Lemma 1](https://arxiv.org/html/2502.01958v1#S4);
 that local obstruction alone does not give the exceptional pair
 or its bounded-disk localization.
 
@@ -443,3 +443,115 @@ cannot replace all exceptional unit contacts. It does not show
 that an arbitrary six-colouring can be chosen to have the
 Baire property, nor does it exclude the exceptional contacts
 inside that model.
+
+## The two-colour interface need not be differentiable
+
+Call a boundary point binary-regular if it has a local Jordan
+chart: one embedded topological arc separates the chart into two
+connected open sides with distinct constant labels, and both
+sides accumulate on the arc. No smoothness, rectifiability or
+tangent is required. Interior points are regular as before.
+The exceptional set in the preceding radius-\(R>4\) conclusion
+can be taken to exclude all these points. In particular the
+unit-distance exceptional pair with a common original support
+cannot be explained just by corners or other nonsmooth points
+of locally binary Jordan interfaces.
+
+Here is the stress proof without differentiation of the
+interfaces. Orient each stress pair both ways with equal mass
+and write a contact as \((p,q,\sigma,i)\), with \(i\) its label.
+Let \(\rho\) be its first-endpoint marginal. Disintegrate the
+positive probability measure by \(p\), obtaining conditional
+probability kernels \(\nu_p\) on the remaining contact data.
+The vector-balance identity gives
+\[
+             \int \sigma(q-p)\,d\nu_p=0
+             \quad\text{for }\rho\text{-almost every }p.
+\]
+Use a symmetric orientation throughout; reversing the
+endpoint convention would only negate this identity.
+
+At a binary-regular point \(p\), fix a small Jordan chart in
+which the two sides \(A,B\) are connected and the diameter is
+less than one. If \(q\) is in the closure of the label of a
+contact, then \(C(q)\) avoids that open side. The sign for a
+fixed label is unique: choose any fixed point of that side in
+the chart. Its distance to \(q\) is strictly above or below
+one; this also holds for sufficiently close same-labelled
+centres \(q_n\), and connectedness makes all points in the
+chart side have that same distance sign for \(q_n\). Thus the
+sign equals the side of \(C(q)\) containing the open label
+in the chart.
+
+First suppose both local labels occur with positive
+conditional mass at \(p\). A contact circle avoiding \(A\)
+and a contact circle avoiding \(B\) cannot cross transversely
+there. Indeed the component of the first circle through \(p\)
+in the small chart is a crosscut: it has distinct endpoints
+on the Jordan boundary, because the small chart cannot
+contain the unit circle. Its two sides separate the chart.
+The other circle lies in the closure of \(A\) in the chart;
+if transverse, its two local branches lie in the different
+crosscut components. Open \(A\) points then occur in both,
+while connectedness of \(A\) and its avoidance of the
+crosscut prohibit this. Consequently any pair of incident
+contacts drawn from different labels is collinear with
+\(p\). Fixing one contact of each label gives a common line
+for the entire conditional measure.
+
+If just one label occurs, choose a limit unit direction \(w\)
+of points of that side approaching \(p\), which exists by
+compactness of the unit circle. For a near contact of this
+label, the whole local side lies in the open unit disk about
+\(q\), so \(w\cdot(q-p)\ge0\); for a far contact, the opposite
+inequality holds. Thus every signed force
+\(\sigma(q-p)\) has nonpositive scalar product with \(w\).
+Conditional balance concentrates the forces on \(w^\perp\),
+again a single line. No measurable choice of \(w\) is needed
+for this pointwise argument after disintegration.
+
+Now form the net signed measure on ordered geometric pairs
+by forgetting the remaining data and integrating the sign.
+Its conditional signed measure relative to \(\rho\) is
+\(m_p(A)=\int 1_{\{q\in A\}}\sigma\,d\nu_p\). At an interior
+point there are no contacts. At a binary-regular point, the
+preceding argument gives at most the two possible partners
+\(p+u,p-u\) on one line. Balance implies their net
+coefficients are equal. These coefficients cannot be
+negative: both partners would then have near contacts, and
+their open unit disks are disjoint. If the same label
+provided both near contacts, its nonempty open side could
+not lie in both disks. For distinct labels, both connected
+sides lie in the respective tangent open disks; those two
+disks miss an open region in every neighbourhood of their
+point of tangency \(p\). This contradicts the local dense
+two-side model.
+
+The negative part of the net measure therefore has no
+regular endpoint, using symmetry for the second endpoint.
+Indeed the ordered net measure has a Radon–Nikodym density with
+respect to the unsigned geometric marginal of the stress, and
+its conditional density at each endpoint is the corresponding
+Radon–Nikodym density of the signed kernel. Taking the negative
+part therefore commutes with integrating the kernels.
+If nonzero, it gives an exceptional pair sharing its near
+label. If the net measure is nonzero it must have a
+negative part by its zero total signed mass, using the
+dilation test. If the net measure is zero, the two opposite
+sign marginals have a common geometric pair by compactness.
+The earlier direct cancellation argument works for these
+topological interfaces: when one endpoint is binary, its
+two labels are uniquely assigned opposite signs, and the
+other endpoint is in both supports. Its circle therefore
+coincides with the binary interface locally, making the
+germ smooth. Cancellation at two binary endpoints is
+impossible by the equal-palette argument. A regular
+cancelling partner thus supplies the same circular germ,
+and its continuation now ends at a topologically exceptional
+point or leads to the same full-circle contradiction.
+
+This uses a local topological interface hypothesis only
+to *remove* points from the possible exceptional set. It
+makes no assertion that a proper Baire colouring is locally
+binary away from any prescribed small set. In particular it
+does not reduce arbitrary proper colourings to Jordan maps.
