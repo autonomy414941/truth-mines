@@ -1229,6 +1229,7 @@ bool check_T1_box(double u0, double u1, double vb0, double vb1, double eb0, doub
         double r1c = ray_dist_rho_hi(wa, 0.0, wc1, D0, k_eff);
         double r3a = ray_dist_rho_hi(wc_v, wc1, 0.0, D0, k_eff);
         double r3b = ray_dist_rho_hi(wc_v, wc1, vb1, dbc_min, k_eff);
+        double z1c_13 = zx_y_ov_zx_zy_hi(sa, sc, wc0, wc1, D0, c13, u0, u1, k_eff, k_hi, up_div_pos(r1c, c13));
         double z3a_13 = zx_y_ov_zx_zy_hi(sc, sa, 0.0, 0.0, D0, c13, u0, u1, k_eff, k_hi, up_div_pos(r3a, c13));
         double z1b = std::min(up_add(db1, wa),
             up_sqrt(up_add(up_mul_nn(up_add(1.0, up_div_pos(wa, kl)), db1_sq),
@@ -1236,11 +1237,10 @@ bool check_T1_box(double u0, double u1, double vb0, double vb1, double eb0, doub
         double ab_z1 = std::min(up_add(yb, up_mul_nn(wa, dab_dd)), up_add(ya, up_mul_nn(z1b, dab_dd)));
         double c0_bnd = up_add(ab_z1, up_mul_nn(wc_v, up_add(up_mul_nn(up_div_pos(wa, D0), dab_dd),
                                                              up_mul_nn(r1c, dbc_dd))));
-        double c1_R1 = up_div_pos(
-            up_mul_nn(up_div_pos(wa, sa),
-                      up_add(up_mul_nn(r3b, up_mul_nn(z1b, dab_dd)),
-                             up_mul_nn(up_div_pos(wc_v, dbc_min), up_mul_nn(z1b, dac_dd)))),
-            c13);
+        double c1_R1 = up_mul_nn(
+            up_mul_nn(up_div_pos(wa, sa), z1c_13),
+            up_add(up_mul_nn(r3b, up_mul_nn(z1b, dab_dd)),
+                   up_mul_nn(up_div_pos(wc_v, dbc_min), up_mul_nn(z1b, dac_dd))));
         double c3_R3 = up_mul_nn(
             up_mul_nn(up_div_pos(wc_v, sc), z3a_13),
             up_add(up_mul_nn(wa, up_mul_nn(up_add(1.0, up_div_pos(up_add(db1, wc_v), D0)), dab_dd)),
@@ -3165,6 +3165,9 @@ uint64_t verify_compact_range(const GridData& g, size_t idx_begin, size_t idx_en
 
   auto run_band = [&](size_t bi) -> uint64_t {
     auto [kl, kh] = g.compact_k_bands[bi];
+    if (kh != kl && static_cast<double>(kl) <= D0) {
+      fail("non-singleton compact_k_bands entry must satisfy k_lo > D0");
+    }
     double x_max = (kh > 0) ? std::min(D0, 2.0 * static_cast<double>(kh)) : D0;
     double y_max = (kh > 0) ? std::min(D0, static_cast<double>(kh)) : D0;
     const std::array<double, 4> sc = {x_max, 2.0 * y_max, x_max, y_max};

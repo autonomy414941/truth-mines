@@ -23,10 +23,10 @@ arbitrary-norm Kreiss constant (`arbitraryNormKreissConstant d`) are defined as
 $$C_{\|\cdot\|}(E) := \sup_{\mathcal{K}(A) < \infty} \frac{M(A)}{\mathcal{K}(A)}, \qquad
 C(d) := \sup_{\dim_{\mathbb{C}} E = d} C_{\|\cdot\|}(E).$$
 
-- **LeVeque and Trefethen (1984, *BIT* 24, 584–591; Theorem 2 and Conjecture, pp. 584–587)**,
-  working in the spectral (Euclidean) norm on $\mathbb{C}^d$, proved the upper bound $2 e d$,
-  established asymptotic sharpness of $e d$ via index-$d$ nilpotent Jordan blocks, and conjectured
-  the sharp $e d$ bound.
+- **LeVeque and Trefethen (1984, *BIT* 24, 584–591; Theorem 1 and Conjecture, pp. 584–587)**,
+  working in the spectral (Euclidean) norm on $\mathbb{C}^d$, proved the discrete power upper bound
+  $2 e d$, established asymptotic sharpness of $e d$ via index-$d$ nilpotent Jordan blocks, and
+  conjectured the sharp $e d$ bound.
 - **Spijker (1991, *BIT* 31, 551–555; Lemma and Theorem, pp. 551–555)** proved the
   LeVeque–Trefethen $e d$ conjecture via his rational-curve arc-length lemma. Because Spijker's
   arc-length proof applies verbatim to any induced operator norm on $\mathbb{C}^d$, it yields the
@@ -36,10 +36,6 @@ C(d) := \sup_{\dim_{\mathbb{C}} E = d} C_{\|\cdot\|}(E).$$
 
 ## Main Results
 
-- **All-dimension Banach second-power Kreiss bound** (`norm_sq_le_twentySeven_div_four_mul_of_banach`
-  in `SecondPower.lean`): on any complete complex normed space $E$, every operator $A$ satisfying
-  `IsKreissBounded A K` ($1 \le K$) obeys the unconditional sharp bound
-  $$\|A^2\| \le \frac{27}{4} K.$$
 - **Universal asymptotic index-3 nilpotent shift lower bound**
   (`twentySeven_div_four_le_normKreissMultiplier_of_three_le_finrank` in
   `NilpotentLowerBounds.lean`): on every finite-dimensional complex normed space $E$ with
@@ -47,11 +43,13 @@ C(d) := \sup_{\dim_{\mathbb{C}} E = d} C_{\|\cdot\|}(E).$$
   $A_b = b N$ as $b \to \infty$ via $\sup_{r > 1} (r - 1) r^{-3} = \frac{4}{27}$ (attained at
   $r = \frac{3}{2}$) establishes the supremum lower bound
   $$\frac{27}{4} \le C_{\|\cdot\|}(E).$$
-- **Pure-analytic large-$u$ Banach power bound** (`norm_pow_le_of_large_u` in `LargeU.lean`): on
-  any complete complex normed space $E$, every operator $A$ annihilated by
-  $(A - aI)(A - bI)(A - cI) = 0$ with $a = \rho \in (0, 1)$, $\|b\| \le \rho$, $\|c\| \le \rho$,
-  $\|a - b\| \le \|a - c\|$, `IsKreissBounded A K` ($1 \le K$), $k \ge 3$, and
-  $u := k(1 - \rho)/\rho \ge 28$ satisfies $\|A^k\| \le \frac{27}{4} K$.
+- **Low-power Cauchy base step and pure-analytic large-$u$ Banach power bound**
+  (`norm_sq_le_twentySeven_div_four_mul_of_banach` in `SecondPower.lean`, via the classical Cauchy
+  resolvent integral at radius $r = 3/2$ giving $\|A^2\| \le \frac{27}{4} K$; and
+  `norm_pow_le_of_large_u` in `LargeU.lean`): on any complete complex normed space $E$, every
+  operator $A$ annihilated by $(A - aI)(A - bI)(A - cI) = 0$ with $a = \rho \in (0, 1)$,
+  $\|b\| \le \rho$, $\|c\| \le \rho$, $\|a - b\| \le \|a - c\|$, `IsKreissBounded A K` ($1 \le K$),
+  $k \ge 3$, and $u := k(1 - \rho)/\rho \ge 28$ satisfies $\|A^k\| \le \frac{27}{4} K$.
 - **Sharp arbitrary-dimension Banach cubic power bound**
   (`norm_pow_le_twentySeven_div_four_mul_banach_cubic` in `CubicSharpBanach.lean`): given
   `hCert : BoundedCubicResolventCoverHolds`, every operator $A$ on an arbitrary complex Banach space
