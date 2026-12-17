@@ -1762,6 +1762,89 @@ requirement needed for a common-translation extraction.
 This is a limitation on anchoring, not a restriction on
 translations away from the centre.
 
+## Every measurable saturated mask contains a balanced diamond
+
+Let B be any measurable 60-degree alternating angular set, and
+let D_B consist of the points in the punctured radius-two disk
+with at least one inverse unit direction in B. There is a
+positive-measure set of rotations of the following diamond
+with all four vertices in D_B. This imposes no bound on the
+number of angular switches. It does not yet give a
+four-chromatic configuration: the two tips of a diamond
+are forced to agree in any proper three-colouring.
+
+Take the diamond with tips at ±√3/2 on the horizontal axis
+and the other vertices at ±i/2. Translate it by
+`t=(√6+3i√2)/4`. Its four squared radii are
+`(9±3√2)/4` and `(7±3√2)/4`, paired to sum four.
+If the angular difference of the inverse summands is γ,
+the probability under uniform rotation that a vertex is
+missing from D_B is the autocorrelation of the complement
+of B at shift γ. On the mirror radius this shift is π−γ.
+Since antipodal angles reverse membership, the two missing
+probabilities have sum one half. Thus the expected number of
+missing vertices is exactly one.
+
+Suppose there is no set of successful rotations of positive
+measure. Exactly one vertex must then be missing almost
+everywhere, because the missing number is an integer at least
+one with mean one. Apply this also after rotating by κ=π/3.
+The original missing count is the number of inverse-angle
+pairs with both membership bits zero; the shifted count is
+the number with both bits one. Equality of the two counts
+implies that the sum of the eight original membership bits
+is four almost everywhere. If u₁,…,u₈ are the exact inverse
+unit directions, Fourier expansion gives
+`b̂(n) Σ_j u_j^n=0` at each nonzero frequency, where b=1_B.
+The nonconstant part of b has only frequencies n≡3 mod 6.
+
+Here the power sum is nonzero for every odd n≥3, by a
+31-adic calculation. Write z for a vertex, X=z·bar(z) for
+its squared radius. Its two inverse directions have sum z
+and product P=z/bar(z), by the unit-circle quadratic.
+Among our four squared radii, the two numerators 7±3√2 have
+norm 31 in Q(√2), whereas the two numerators 9±3√2 have norm
+63. Choose a place over 31 where the selected side radius
+X=(7+3√2)/4 has valuation one, normalized by v(31)=1.
+All other squared radii are units at this place. Such a
+place exists because the two factors 7±3√2 sum to a unit
+and their product is 31; extend the valuation to a common
+field containing all the directions. Both z and bar(z)
+are integral there. At least one is a unit, as their sum
+at this side vertex is √6/2, a unit. By replacing the
+place with its complex conjugate if necessary, assume
+v(z)=0 and v(bar(z))=1. Therefore v(P)=−1 at this vertex.
+The inverse directions of all other vertices are integral,
+being roots of monic quadratics with integral coefficients.
+
+For n=2k+1 the sum of the nth powers of the two directions
+of the exceptional vertex is
+`Σ_{j=0}^k (−1)^j [n/(n−j)] binom(n−j,j) z^(n−2j) P^j`.
+For example this follows by taking the nth coefficient of
+`−log(1−z t+P t²)` and multiplying by n.
+The term j=k has valuation v(n)−k. For j=k−l with l≥1
+the coefficient is n times (k+l)! divided by
+(k−l)! (2l+1)!, so the term has valuation at least
+`v(n)−k+l−v((2l+1)!) > v(n)−k`;
+use `v((2l+1)!) ≤ (2l+1)/30 < l`.
+The uniquely lowest valuation is negative as 31^k>2k+1
+for k≥1. Hence this power sum cannot cancel the integral
+contributions of the other vertices. Since b has a nonzero
+positive admissible Fourier coefficient, the identity
+obtained from exactly one missing vertex was impossible.
+
+The chosen angles can also be taken to be density directions
+for all eight memberships, by deleting a null set of rotations.
+Transverse inverse-angle coordinates then make all four
+vertices spatial density-one in D_B. In a weak six-colouring
+with the corresponding saturated triple palette, a common
+small translation gives a properly coloured diamond on its
+three complementary labels, using palette transfer as above.
+Thus equality of the two tips follows for this extracted
+configuration. Connecting such equalities to a unit edge,
+or extracting an appropriate saturated palette from a
+general weak six-colouring, remains open.
+
 ## Reference
 
 [158] OpenAI, [The Euclidean plane is not five-colorable](https://github.com/openai/math/tree/main/preprints/The-Euclidean-plane-is-not-five-colorable-September-23-2026), 23 September 2026, especially Sections 5 and 6.
