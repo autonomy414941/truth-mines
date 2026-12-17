@@ -145,3 +145,17 @@ inequality or seek codes violating the matching conditions.
 - **Argument and computation (Cauchy-Schwarz SOS equivalence and direct-sum subspace invariant).** Optimizing over v_1 >= 0 shows (sum_{x in C} prod_{i=1}^k v_i(x_i))^2 <= prod_{i=1}^k ||v_i||_2^2 is equivalent to sum_{a in [m_1]} W(C_a)^2 <= prod_{i=2}^k ||v_i||_2^2. Same-slice switch subspaces U_a = span{W'(u',v') : u',v' in C_a} form an exact direct sum (dim(sum_a U_a) = sum_a |C_a|^2 <= prod_{i=2}^k m_i) with 0 failures across C_5 (48/48) and 1,050 greedy codes on [3]^4, [4]x[3]^3, [3]^5, [4]^2x[3]^2, [2]^5, [6]x[3]^3, [8]x[2]^4.
 - **Ruled out (argument and computation).** (1) Weighted single-slice W(C_a) W(pi(C)) <= prod_{i=2}^k ||v_i||_2^2 fails (ratio 1.3382 on C_3, 1.3040 on C_5). (2) Hybrid-hull disjointness R_a cap R_b = empty fails for k >= 4 (4-word code in [2]^5), and 2-coord subspace slicing fails on D_2^3 in [2]^6 (32 > 16). (3) Binary encoding phi : [4] -> {0,1}^2 (00,01,10,11) fails strong cancellativity on {(1,3,3),(2,0,3),(3,2,0)} in [4]^3; constant-composition single-anchor shell counting saturates at exp((ln(3)/3 + h(1/3)/3) K) ~ 1.78313^K > sqrt(3)^K; on non-cancellative antichains in [3]^4 and [2]^5, rank(W) can drop strictly below maximum matching size nu(G_S) (31 < 32).
 
+
+
+## Local switch obstruction
+
+**Exact finite check.** On C=(120,201,111,012), all 512 deterministic
+antipodal local switches (one pick-side bit per coordinate and
+unordered distinct letter pair) fail to inject the 16 ordered pairs.
+Nevertheless the six lexicographically ordered nonself pairs can be
+assigned complementary hybrids 221/100, 121/110, 122/010, 211/101,
+212/001, 112/011. Together with the self pairs these are distinct.
+Thus choosing direction locally, even after inspecting the local
+unordered letters and the whole code, is too restrictive; the Hall
+claim itself survives. Next test nonlocal switches by exchanging
+outputs along collision blocks. No exponent or PR.
