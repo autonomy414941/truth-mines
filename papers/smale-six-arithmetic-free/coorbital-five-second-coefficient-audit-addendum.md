@@ -79,3 +79,16 @@ orientation of the signed triplet energy: lambda and H
 are those of the same orientation, and B_+ does not change.
 This does not justify applying the strict sign to x=1 or
 skipping an orientation in a computational replay.
+
+## Orientation correction and replay
+
+The earlier real-axis fallback and the secondary local box
+explicitly looped only over the opposite pair sign. This did not
+also cover the triplet orientation: lambda and H both reverse,
+whereas B_+ stays unchanged. Both checkers now loop independently
+over the two triplet orientations and the two pair signs. The
+corrected real-axis driver again completed 510 tube tests and
+four explicit branch transfers with no unresolved interval; the
+secondary box also replayed successfully at its original radius.
+Thus the earlier omission is repaired in these two computational
+certificates without narrowing their certified real-axis regions.

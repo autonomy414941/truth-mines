@@ -220,8 +220,10 @@ function positiveFilters(t){
   const a=n2(cs(unit,k)),b=n2(ca(unit,k)),root=A(cb([Math.max(0,a[0]),a[1]]),cb([Math.max(0,b[0]),b[1]]));
   if(root[0]<=0)return 0;
   const G=D(rad(M(a,b)),M(Q(root),root));
-  for(const s of [-1,1]){
-   const N0=cs(csca(cs(csca(l,[2,2]),Bp),M([s/2,s/2],G)),l), R=cm(N0,fac);
+  for(const o of [-1,1])for(const s of [-1,1]){
+   const lam=csca(l,[o,o]), orientedFac=csca(fac,[o,o]);
+   const N0=cs(csca(cs(csca(lam,[2,2]),Bp),M([s/2,s/2],G)),lam);
+   const R=cm(N0,orientedFac);
    if(has(R[1]) && M(k[0],R[0])[0]<0)return 0;
   }
  }

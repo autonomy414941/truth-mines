@@ -97,9 +97,10 @@ function filt(t,B,k,ss){
   const lam=ca(ca(normm[0],a>0?cn(normm[1]):normm[1]),b>0?normm[2]:cn(normm[2]));
   const H=ca(ca(normh[0],a>0?cn(normh[1]):normh[1]),b>0?normh[2]:cn(normh[2]));
   const C=cm(expr,H);
-  for(const sA of [-1,1]){
-   const L=cs(cscale(cs(cscale(lam,[2,2]),Bp),M([sA/2,sA/2],g)),lam);
-   const W=cm(L,C);
+  for(const o of [-1,1])for(const sA of [-1,1]){
+   const lam0=cscale(lam,[o,o]);
+   const L=cs(cscale(cs(cscale(lam0,[2,2]),Bp),M([sA/2,sA/2],g)),lam0);
+   const W=cm(L,cscale(C,[o,o]));
    if(has(W[1]) && M(W[0],k[0])[0]<0)return false;
   }
  }
