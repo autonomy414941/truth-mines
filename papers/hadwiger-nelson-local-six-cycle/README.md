@@ -227,6 +227,90 @@ preserves the list and both interior exclusions in the preceding
 argument and gives a forbidden common translation of $AB$.
 No bound on errors away from the stated balls and sectors is needed.
 
+## An obstruction using just two exclusion continua and palettes
+
+Here the prescribed interior coloring can be dropped altogether. Keep
+only the prescribed unit-circle palettes at zero and suppose a weak
+plane coloring has common exclusion continua $K_4,K_5$ for the label
+pairs $\{3,4\}$ and $\{4,5\}$, respectively. Require both continua to
+contain zero and require points $q_4\in K_4$, $q_5\in K_5$ such that
+$$
+|v_1-q_4|>1>|v_2-q_4|,\qquad |v_1-q_5|>1,
+\qquad v_j=e^{ijk}.
+$$
+These are strict requirements on two points; nothing is assumed about
+the rest of either continuum beyond connectedness and common
+exclusion. In particular they hold for the two circular interfaces
+constructed above, however short. For $K_4$, $v_1=-v_4$, so
+$|v_1-q_4|^2=5-4\cos \tau>1$ at the arc point
+$q_4=v_4(1-e^{i\tau})$. Also the initial tangent points toward the
+half-plane containing $v_2$, giving $|v_2-q_4|<1$ for small positive
+$\tau$. The initial tangent for $K_5$ points strictly away from $v_1$.
+
+Here is a family of nonlocal unit-edge configurations that contradicts
+these assumptions. Let $t\downarrow0$, choose a small fixed $c>0$, and
+put $a=1+t$, $b=\sqrt3-ct^2$ and
+$\omega(b)=\arccos((b^2-3)/(2b))$. Select $y$ as the midpoint of
+$(2k-\omega(b),e(b))$ and set $x=d(a,b)-y$. Then the exterior points
+$A=a e^{-ix}$ and $B=b e^{iy}$ have distance 1. The selection is valid
+because $\omega-\beta-k$ and its first derivative vanish at $\sqrt3$,
+while its second derivative there is $4/\sqrt3$. Thus the interval
+has width of order $t^4$. On the other hand
+$$
+e(a)+e(b)-d(a,b)>0
+$$
+has order $t^2$: at $b=\sqrt3$ the squared distance of the two
+outer-band endpoints, minus 1, is $2[2\sin e(a)]^2$, by the
+outer-band formula above. Moving $b$ by $-ct^2$ preserves this
+strict order for small fixed $c$. It follows that $0<x<e(a)$,
+and also $0<y<e(b)$. Both exterior points therefore have the
+two-sector palette list $\{2,5\}$ as before.
+
+Find two inner neighbors as follows:
+
+- Let $C$ be the point on the ray at angle $k$, near $v_1$,
+  at distance 1 from $A$. It lies strictly inside the unit disk:
+  $|v_1-A|>1$ and the radial derivative of squared distance to
+  $A$ is positive near $v_1$. Along this ray the resulting point
+  also has distance less than 1 to both $v_0$ and $v_2$.
+- Let $D$ be the point on the unit circle of $B$ closest to
+  $v_2$. Since $y>2k-\omega(b)$, $|B-v_2|<2$, so
+  $|D-v_2|<1$. The chosen angle is
+  $y=k/2-ct^2+O(t^4)$; hence
+  $B=v_0+v_1-2ict^2+O(t^4)$ and
+  $D=v_1-ict^2+O(t^4)$. At $v_1$ this small downward displacement
+  strictly decreases distance to both zero and $v_0$.
+  Thus $D$ also lies inside all three unit disks.
+
+Both $C,D$ approach $v_1$. Each lies in the open lens just specified,
+so its two summand directions are in sectors 5 and 2. Their palettes
+exclude $\{0,3\}$. The strict conditions on $q_4,q_5$ imply that both
+points are in $\Delta(K_4)\cap\Delta(K_5)$ for sufficiently small $t$,
+so labels 4 and 5 are also excluded. Each inner point is thus
+restricted to $\{1,2\}$.
+
+Finally, the unit circle about each of $C,D$ intersects the ray at
+angle $2k$ at a point just outside radius 1, since $v_2$ is strictly
+inside that circle and the derivative of squared distance along the
+ray at the limiting intersection is positive. Move each intersection
+slightly clockwise along the unit circle to obtain $E,F$ just below
+angle $2k$, still outside radius 1. The displacement can be small
+enough that their summand angles are in sectors 1 and 2. These
+palettes leave $\{1,4\}$. Since $E,F$ approach $v_2$ from outside
+the unit disk, $|v_2-q_4|<1$ implies $E,F\in\Delta(K_4)$; label 4
+is excluded. Hence $E,F$ force $C,D$ to use 2,
+and then $C,D$ force $A,B$ to use 5 on their common unit edge.
+
+All sector and distance conditions used here are strict for a fixed
+sufficiently small $t$, so as before the finite configuration admits
+common small translations satisfying the measurable palette transfers
+and all the unit constraints almost everywhere. This is a contradiction
+in a weak coloring, not just in a pointwise interpretation of traces.
+The essential remaining question is whether the six-cycle extraction
+must produce the regular palettes and the indicated strict conditions
+on the two continua. These are not consequences of merely prescribing
+the tangent directions.
+
 ## An exact obstruction to extending this particular coloring
 
 The local coloring is not itself extensible to the plane. Let
