@@ -348,3 +348,5 @@ this particular recursion, not an entropy counterexample.
 - [Bounded density without restrictions on the marginals](bounded_any_marginal.md)
 
 - [Signed-comparison obstruction at order 3/2](signed_comparison_15.md): the ordinary-vs-balanced route fails at this fixed order; not a uniform-extremum counterexample.
+
+- [Finite weak-bias product mixtures without replicated blocks](finite_weak_bias_dimension_free.md): a dimension-uniform sufficient concentration criterion for all interior orders.
