@@ -311,6 +311,44 @@ must produce the regular palettes and the indicated strict conditions
 on the two continua. These are not consequences of merely prescribing
 the tangent directions.
 
+### Corollary: elimination of the regular tangent-and-palette branch
+
+Assume a global weak six-coloring has common exclusion continua
+$K_l$ for the consecutive labels $l-1,l$, all containing zero, with
+sequences approaching zero in the respective limiting directions
+$-i v_l$. Assume the regular palettes $\{j+1,j+4\}$ on each open
+sector $(jk,(j+1)k)$ almost everywhere. No geometric regularity of
+the continua or coloring is required. These assumptions are
+inconsistent.
+
+In this tangent configuration the inner allowable labels are
+$\{j+1,j+2\}$ and the outer allowable labels are $\{j+4,j+5\}$
+by the one-sided strip argument in the cited preprint. Locally
+inside the circle away from sector endpoints, such strips have
+some positive width and use only the inner allowable labels.
+Consequently a trace obtained by typical radii tending to one from
+below is supported on the intersection of the inner list and the
+palette, hence consists entirely of label $j+1$ on that sector.
+
+For any $q\in K_4$ one then has $|v_4-q|\le1$. Otherwise one
+could take a sufficiently short angular interval in sector 3
+near its upper endpoint $v_4$ on which all unit-circle points
+have distance greater than 1 from $q$. The thin open inner strip
+there would lie in $\Delta(K_4)$ (zero is the point at distance
+less than 1), contradicting its limiting inner trace of label 4.
+Since $v_1=-v_4$, every nonzero such $q$ has $|v_1-q|>1$:
+the two unit disks centered at these antipodal points only meet
+at zero. Take $q_4$ sufficiently far down the specified tangent
+sequence in $K_4$. The direction $-i v_4$ points strictly toward
+$v_2$, giving $|v_2-q_4|<1$. The direction $-i v_5$ points
+strictly away from $v_1$, so a small point $q_5$ in the
+corresponding sequence likewise has $|v_1-q_5|>1$. This supplies
+all the strict conditions for the two-continuum obstruction.
+
+This is a global exclusion of one specified six-cycle branch,
+not a deduction that arbitrary extracted tangent directions or
+palettes must realize that branch.
+
 ## An exact obstruction to extending this particular coloring
 
 The local coloring is not itself extensible to the plane. Let
