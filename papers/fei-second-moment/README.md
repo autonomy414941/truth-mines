@@ -156,3 +156,99 @@ The bound is dimension-free only when the second term is omitted
 by taking the full second moment. The earlier square-root bound is
 retained to distinguish the one-step comparison against prior moment
 estimates from the successive-restriction improvement.
+
+
+## A local-moment bound with no global degree cutoff
+
+One can strengthen the logarithmic moment conclusion to
+
+    H(p_f) <= C E[D ln(1+D)] <= C' E_x[s_f(x) ln(1+s_f(x))],
+
+where s_f(x) is the number of sensitive coordinates at x. The first
+bound also holds with D ln D, setting the contributions at D=0,1
+to zero. This replaces a logarithm of a *global* moment ratio by
+a logarithm of the local scale. In particular, a very large sensitivity
+on a low-measure subset need not be charged to every input. Gopalan,
+Servedio, Tal and Wigderson give a bound in terms of maximum sensitivity
+in [Degree and Sensitivity: tails of two distributions, Section 6](https://arxiv.org/abs/1604.07432).
+No improvement in the leading constant for a worst-case sensitivity
+bound is asserted here.
+
+### Low-degree stability removes the singleton charge
+
+Write T2(f)=E[D 1_{D>=2}]. In the entropy-cost estimate in Section 2,
+each nonempty row A has frozen Dirichlet contributions only from
+frequencies meeting both the free and frozen sets, hence only at
+degree at least 2. These rows cost at most 2 T2(f) altogether.
+
+For the empty row g0=E_free f, put mu=E_z g0^2. Its entropy is at most
+-mu ln mu <= 1-mu, since |g0|<=1. We show it is O(T2(f)) uniformly
+over the choice of the free set. Put epsilon=Pr(D>=2). If epsilon
+is bounded below by an absolute constant, the entropy is bounded
+and T2(f)>=2 epsilon. Otherwise the
+[Friedgut–Kalai–Naor theorem](https://arxiv.org/abs/2105.03246)
+gives a constant or signed dictator g disagreeing with f on a set
+of measure alpha<=C_FKN epsilon. Choose the preceding absolute
+threshold so small that alpha is in the small-measure regime below.
+
+If g is constant, or g is a dictator on a frozen bit, all of g's
+mass is in the empty row. Thus 1-mu<=||f-g||_2^2=4 alpha.
+If g is a dictator on a free bit, it has no empty-row mass, so
+mu<=4 alpha. In this case write h=fg, a sign with minority
+measure alpha. Edge isoperimetry gives I(h)>=2 alpha log_2(1/alpha).
+The influence of the dictator bit in h is at most 2 alpha, and
+other influences equal those in f. The total degree-1 Fourier
+mass of f on all other bits is at most 4 alpha since f-g has squared
+norm 4 alpha. Therefore T2(f)>=I(h)-6 alpha, and for sufficiently
+small alpha this controls alpha ln(1/alpha). It follows that
+-mu ln mu=O(T2(f)) in the remaining case too. Identically matching
+g has zero empty-row entropy and is included.
+
+Consequently the half-retention inequality improves to
+
+    H(f)<=2 E H(child)+C T2(f).
+
+Indeed, H(S_J)+H(S_{J^c})>=H(S) for complementary halves, and the
+upgraded row estimate controls the physical mixing loss for either
+half. After j stages, the cost of T2 at that stage, multiplied by
+2^j to count it in the original entropy, is
+
+    E[D (1-(1-2^(-j))^(D-1))],
+
+with degree zero and one contributing zero. This follows from the
+retained binomial degree and deleting its singleton contribution.
+Summing in j gives O(E[D ln D]) by the bound
+1-(1-v)^(D-1)<=min(1,(D-1)v). The limiting leaf term vanishes:
+with zero or one retained bit a Boolean sign has zero spectral
+entropy; for fixed original n, having at least two retained
+bits has probability O(n^2 2^(-2j)), and each entropy is bounded
+by n ln 2. This proves the local spectral bound.
+
+### A sensitivity resolvent comparison
+
+Let L be the cube Laplacian with eigenvalues |S| and let
+A=diag(f) L diag(f). In the uniform inner product A1=s_f=s.
+For t>0, the unique maximizer of
+2<s,u>-<u,(A+t)u> is
+
+    u=(A+t)^(-1)s=1-t f (L+t)^(-1) f.
+
+The positivity and sup norm contraction of the cube heat operator,
+integrated in its resolvent, imply 0<=u<=2 pointwise. Consequently
+we can bound the variational value using the quadratic form only
+on nonnegative vectors. For v>=0, every sensitive edge contributes
+a squared sum rather than a squared difference to <v,Av>, and
+(v(x)+v(y))^2>=v(x)^2+v(y)^2. Accounting for directed edges gives
+<v,Av> >= E[s v^2]/2. Optimizing the resulting pointwise quadratic,
+
+    E[D^2/(D+t)] = <s,(A+t)^(-1)s>
+                  <= E[s^2/(t+s/2)].
+
+The spectral identity on the left uses the spectral measure of
+A in vector 1, equivalently of L in vector f, and s=A1.
+Integrating dt/t from 1 to infinity yields
+E[D ln(1+D)]<=2E[s ln(1+s/2)].
+The same comparison, integrated against t^(q-2) dt on (0,infinity),
+gives E D^q <= 2^(2-q) E s^q for 1<q<2. It does not settle the
+robust sensitivity conjecture on high moments. Constant functions
+are immediate in all of these estimates.

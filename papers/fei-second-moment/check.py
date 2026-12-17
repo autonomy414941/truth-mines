@@ -2,6 +2,7 @@
 """Integer checks of derivative and physical restriction identities."""
 
 from random import Random
+from fractions import Fraction
 
 
 def embed(index, positions):
@@ -51,8 +52,23 @@ def check(f):
     return derivative_count, projection_count
 
 
+def check_resolvent(f):
+    n = len(f).bit_length()-1
+    sensitivity = [sum(f[x] != f[x ^ (1 << j)] for j in range(n))
+                   for x in range(len(f))]
+    w = weights(f)
+    checks = 0
+    for t in (Fraction(1,8), Fraction(1,2), Fraction(1), Fraction(5), Fraction(16)):
+        lhs = sum(Fraction(a*s.bit_count()**2, len(f)**2)/(t+s.bit_count())
+                  for s,a in enumerate(w))
+        rhs = sum(Fraction(s*s,len(f))/(t+Fraction(s,2)) for s in sensitivity)
+        assert lhs <= rhs
+        checks += 1
+    return checks
+
+
 if __name__ == "__main__":
-    counts = [0,0,0]
+    counts = [0,0,0,0]
     for n in (1,2,3,4,5):
         rng = Random(819+n)
         cases = (range(1 << (1 << n)) if n <= 3
@@ -63,4 +79,5 @@ if __name__ == "__main__":
             counts[0] += 1
             counts[1] += derivative
             counts[2] += projection
-    print("Boolean signs / derivative inequalities / restriction identities:", *counts)
+            counts[3] += check_resolvent(f)
+    print("Boolean signs / derivative inequalities / restriction identities / resolvent checks:", *counts)
