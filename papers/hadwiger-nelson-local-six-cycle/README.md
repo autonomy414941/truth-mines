@@ -575,6 +575,58 @@ without any assumption on the family of transition cycles
 away from those centers. It does not rule out the short cycles
 or assert that an arbitrary six-coloring has an initial cycle.
 
+### A simultaneous-switch model on a disk and an annulus
+
+The origin and all six simultaneous-switch centers can coexist
+on an open domain, even imposing every unit edge between its
+two components. Take the disk $|x|<1/10$ and the annulus
+$99/100<|x|<101/100$. Omit the origin and radius-one circle for
+the weak coloring. In the disk assign the point to the label
+$\ell$ whose direction $(\ell-1)k$ is nearest, breaking ties
+arbitrarily. In the annular sectors $jk+s$, $0<s<k$, use inner
+offsets $1,2$ and outer offsets $5,4$, both switching at
+$s=k/2$. All bounds below hold on closed angular intervals,
+so the angular endpoints may be assigned by either lateral
+limit on their respective radial side.
+
+For a label $\ell$, the inner angular arc has length $k$ and
+is centered at $(\ell-1)k$. The outer arcs are
+$[(\ell-5)k,(\ell-5)k+k/2]$ and
+$[(\ell-4)k+k/2,(\ell-3)k]$. Each has length $k/2$; their
+gap is $k$, and their minimum angular separation from the inner
+arc is $3k/2$. Two inner points of this label have squared
+distance at most $r^2+s^2-rs<1$: writing $r\le s$ uses
+$r(r-s)\le0$ and $s<1$. Two outer points in different arcs
+have distance larger than 1 since their angular separation
+is at least $k$ and $rs>1$. Within one outer arc the chord
+squared is bounded above by
+$(2/100)^2+(101/100)^2(2-\sqrt3)<1$.
+Crossing from the inner to the outer annulus with the same
+label has squared distance at least $2(99/100)^2>1$.
+
+The maximal angular separation between a disk point and a
+same-label inner point is $k$. For disk radius $0<\rho<1/10$
+and inner radius $r$, the squared distance is at most
+$r^2+\rho^2-r\rho<1$. All same-label outer points have angular
+separation at least $3k/2$ from the disk point, so their
+distance is strictly larger than 1. The disk alone has
+diameter less than 1. These checks prove proper unit avoidance
+off the declared null set.
+
+There are precisely six regular sector interfaces at the
+origin and the six four-color switches of the local descent
+on its unit circle. Short straight sector interfaces and the
+short switch interfaces have the stated common-exclusion
+property relative to this domain, by the same transverse
+crossing argument (for a straight segment a strict straddle
+cannot be tangential). The example concerns a disconnected
+domain, not the whole plane or a full disk through the annulus.
+An obstruction to this simultaneous-switch branch must use
+more than the unit edges internal to these two neighborhoods.
+In particular it cannot follow merely from the four-cycle
+centers, their six unit adjacencies, and the adjacencies to
+the original six-cycle center.
+
 ### Complementary connections at the common intersection
 
 When the two thresholds are distinct and interior, opposite slots
