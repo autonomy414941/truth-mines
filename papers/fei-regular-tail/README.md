@@ -71,7 +71,8 @@ For the payload, the moment at scale (W) of the data-degree sum is at most \(\ex
 For every fixed \(\delta>0\), the same implication holds if the class is
 further required to satisfy
 $
- I(F)\le(\ln 2+\delta)\log_2 n.
+ I(F)\le(\ln 2+\delta)\log_2 n,\qquad
+ \max_i I_i(F)\le(\ln 2+\delta)\frac{\log_2 n}{n}.
 $
 The fraction of the original ratio retained and the constants in the
 other bounds may depend on \(\delta\). The number \(\ln 2\) here is the
@@ -109,19 +110,25 @@ is still \(\Theta(Mkb)\): the selector needs \(O((Mb/q)\log M)\)
 bits, and \(\theta\le\epsilon\). Individual influences retain the
 \(O((\log n)/n)\) profile.
 
-We balance with an independent sign \(G\), as follows. Take width \(w\),
-\(p=2^{-w}\), and \(m=\lfloor\ln(1/2)/\ln(1-p)\rfloor\) disjoint
-tribes. The all-failure probability \(b_1=(1-p)^m\) satisfies
-\(1/2\le b_1<1/[2(1-p)]\). Add a separate lexicographic initial-segment
-success test of probability \(\tau_L\), the lower \(L\)-bit dyadic
-approximation to \(1-1/(2b_1)\in[0,p]\). The remaining bias in the
-probability of either sign is at most \(2^{-L}\). Change just enough
-points of the majority sign on the enlarged cube to obtain exact
-balance. The required number is an integer, and the relative number
-changed is at most \(2^{-L}\).
+We balance with an independent sign \(G\), as follows. For width \(w\),
+put \(p=2^{-w}\). From the two consecutive counts of disjoint tribes
+whose failure probabilities bracket \(1/2\), choose the count \(m\)
+whose failure probability \(b_1=(1-p)^m\) is closer. The bracketing
+probabilities differ by at most \(p/[2(1-p)]\). Hence
+\(\left|b_1-1/2\right|\le p/[4(1-p)]\). Independently test whether an
+\(L\)-bit address lies in a lexicographic initial segment with
+probability the lower \(L\)-bit dyadic approximation \(\tau_L\) to
+$$
+ \tau=\frac{|b_1-1/2|}{\max(b_1,1-b_1)}\le \frac{p}{2(1-p)}.
+$$
+On success, force the sign to the less probable sign of the original
+tribes. The remaining absolute bias in either sign probability is
+at most \(2^{-L}\). Change just enough majority-sign points on the
+enlarged cube to obtain exact balance. The required number is an
+integer, and the relative number changed is at most \(2^{-L}\).
 
 Put \(N_0=mw\) and \(L=\lceil C N_0/\ln N_0\rceil\) for a sufficiently
-large absolute \(C\). Choose \(w\) so that \(N_0\) is comparable to the
+large absolute \(C\). Choose \(w\) so that \(N_0\) is between a large fixed multiple \(K\) and \(3K\) times the
 number of bits of \(A_\theta\). The correction changes each influence
 by at most \(2^{1-L}\). Each lexicographic bit has test influence at most
 \(\min(2\tau_L,2^{1-i})\), since a pivotal input either lies in the
@@ -130,7 +137,10 @@ with the cut. The total added influence is
 \(O(\tau_L\ln(e/\tau_L))\). Ordinary tribes have influence
 \(2mw p(1-p)^{m-1}\sim w\ln2\), so
 \(I(G)/\log_2(N_0+L)\to\ln2\), and the largest individual influence
-is \(O((\log N_0)/N_0)\).
+is at most \((1+o(1))p\): the ordinary tribe influence is
+\(2p(1-p)^{m-1}\), forcing the sign cannot increase it, and each
+lexicographic bit costs at most \(2\tau\).
+In particular \(N_0\max_i I_i(G)/\log_2 N_0\le\ln2+o(1)\).
 
 For completeness, these balance corrections preserve the Fourier moment
 at weight \(z=e^{c/\ln N_0}\). The ordinary tribe failure product has
@@ -140,13 +150,16 @@ and the other is a smaller lexicographic indicator \(v\).
 Writing \(\|\cdot\|_z^2=\sum_S z^{|S|}\widehat{\cdot}(S)^2\), the
 recursion is at most \((1+z)(a^2+\|v\|_z^2)/4\): the cross term
 \((1-z)a\mathbb E v/2\) is nonpositive. This gives a universal bound
-when \(1\le z\le2\). Products on disjoint blocks multiply these moments.
+when \(1\le z\le2\). Products on disjoint blocks multiply these moments. Forcing either sign is a product of independent indicators or one minus such a product, both bounded in weighted norm.
 The final sign correction contributes squared weighted norm at most
 \(4\cdot2^{-L}z^{N_0+L}\), bounded for the stated choice of \(L\).
 Therefore \(\Psi=G A_\theta\), with disjoint inputs, is exactly balanced
 and still satisfies the exponential moment and maximum-influence
-requirements. Choose \(\epsilon,\theta\) small in terms of \(\delta\).
-Its total influence is at most \((\ln2+\delta)\log_2 n\) for large \(k\),
+requirements. Choose \(K\) large in terms of \(\delta\), then \(\epsilon,\theta\)
+small in terms of \(K,\delta\). The dimension factor \(n/N_0\) is at
+most \(1+1/K+o(1)\). For the embedded portion, multiplying its maximum
+influence by \(n/\log_2 n\) gives \(O(K\epsilon)\).
+Thus both bounds at the start of this refinement hold for large \(k\),
 while \(H(\Psi)\ge\theta kH(f)\) and \(I(\Psi)=O_\delta(\theta kq)\).
 This proves the refined test-class implication. In addition, its squared
 law is at total variation distance \(1-\mu^2\) from that of \(G\)

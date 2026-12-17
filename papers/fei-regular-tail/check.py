@@ -124,11 +124,15 @@ def check_balance_counts():
             b *= 1 - p
             m += 1
         require(Q(1, 2) <= b < Q(1, 2) / (1 - p))
-        tau = 1 - Q(1, 2) / b
-        require(0 <= tau <= p)
+        other = b * (1 - p)
+        if Q(1, 2) - other < b - Q(1, 2):
+            b, m = other, m + 1
+        majority = max(b, 1 - b)
+        tau = abs(b - Q(1, 2)) / majority
+        require(0 <= tau <= p / (2 * (1 - p)))
         for length in range(1, 31):
             lower = Q(int(tau * (1 << length)), 1 << length)
-            diff = b * (1 - lower) - Q(1, 2)
+            diff = majority * (1 - lower) - Q(1, 2)
             require(0 <= diff <= Q(1, 1 << length))
             require((diff * (1 << (m * w + length))).denominator == 1)
             checks += 1
