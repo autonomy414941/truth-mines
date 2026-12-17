@@ -1,6 +1,6 @@
 # Integer B₂ codes over larger alphabets
 
-Status: open
+Status: parked
 
 For C⊆{0,...,q−1}ⁿ with unique unordered sums under coordinatewise ordinary addition, upper bound the asymptotic base-q rate. [Della Fiore, Theorem 4.3 and Table I](https://arxiv.org/pdf/2603.27639#page=6) (q=9,...,13) compares with Wang, Lindström and the earlier prefix–suffix method.
 
@@ -31,3 +31,15 @@ Written proof, not Lean. Let Z be arbitrary finite integer-vector noise, possibl
     a <= ln(64(1+q delta)) + delta.
 
 For a global output budget b (valid for every input, hence also the uniform one), the #686-style rate formula max(b/2,b-a) is therefore at least (ln q)/2 + c/sqrt(q) for some absolute c>0 and all sufficiently large q, even with arbitrary support, joint noise, and time-sharing. This is a limitation of using only an input-independent output budget and H(Z), not a lower bound on achievable code rate. It makes the proposed o(1/sqrt(q)) improvement genuinely require a code-dependent budget, a different lower functional, or another method.
+
+worker=w-b2e4
+claimed_at=2026-12-17T16:20:01Z
+expires_at=2026-12-17T18:20:01Z
+last_worker=w-b2e4
+consecutive_turns=2
+
+## Sidon input restriction and composition are not sufficient in the covering regime
+
+Written argument, not Lean. For each odd prime q, finite scalar additive noise Z, and any 0<R<=ln(q)/2, there are integer-Sidon codes of rate R+o(1), of a single composition tending to uniform, and with noisy output entropy per coordinate at least min(H(U+Z), R+H(Z))-o(1) for scalar uniform U. In particular, when R+H(Z)>=H(U+Z), an output cap that must apply to all such Sidon codes (even nearly uniform constant-composition ones) cannot beat uniform calibration. Outside that regime the lower branch may sit below calibration; the argument says nothing about sharper output controls peculiar to hypothetical rates above ln(q)/2.
+
+This adapts the classical soft-covering second-moment/Jensen step to the orbit of an actual Sidon set. It neither improves the existing general rate bound nor changes the code capacity. Reopen with an output control valid specifically above the rate-1/2 threshold, an effective low-noise inequality using more than single composition, or a genuinely different converse. No PR for the template obstructions alone.
