@@ -84,3 +84,49 @@ verify_parity_gated_bias.py checks the scalar constants using
 exact rational arithmetic; the factorization and dimension-free
 argument here are a prose proof that has not yet been independently
 reviewed.
+
+## Arbitrary fair marginals with a common reversing mask
+
+There is a separate larger result if a common sign reversal is
+available. Let p/U=1+g with no singleton Walsh coefficients, and
+suppose a fixed binary mask sends g to -g. No restriction on the
+Fourier support, short XOR relations or Fourier-l1 now applies.
+Nonnegativity of p and its reflected density implies |g|<=1.
+This includes the common-reversal subcase of the multiple-gate
+theorem above, but allows arbitrary short even XOR relations.
+It also generalizes the earlier globally complement-odd comparison
+at order 3/2; unlike that earlier result, no interval of orders
+is claimed here.
+
+Write T_2 for the degree-two contribution to T=||T_sqrt(A)g||_2^2,
+and y=T_2/T for nonzero g. Pair expectation comes from diagonal
+Walsh terms. Thus E t_2/T >= (b/A)^2 y-(b/A)^3(1-y).
+In the probe bound
+|I|<=||T_(lambda_p)g||_2 ||T_lambda g||_2^3,
+the first factor is <=lambda_p^2||g||_2. For the second,
+apply Holder to the Fourier sum with factors
+[(lambda/A^(1/3))^(3r) A^r |g_hat|^2]^(2/3)
+and |g_hat|^(2/3), then raise to power 3/2. Hence
+|I|/T <= .680 y+.566(1-y): the normalized degree-r
+coefficients are bounded by lambda_p^2 (lambda/A^(1/3))^(3r),
+a decreasing sequence in r. The inequality uses ||g||_2<=1.
+Similarly the four-equal complex scales give
+|E t_4|<=||T_sqrt(3b)g||_2^4, so Cauchy on the Fourier
+sum bounds |E t_4|/T by .386^2 y+.386^3(1-y), since
+(3b)^2/A<.386.
+
+Under the tilted fair law the full mask reflection preserves the
+measure and reverses t_j exactly when j is odd. Thus the same
+Fenchel test 1+s t_1, now s=22/25, proves the following normalized
+lower bound:
+
+    6s [1-.680 y-.566(1-y)] - (3/2)s^2
+    +9 [.483^2 y-.484^3(1-y)]
+    -(3/2)[.386^2 y+.386^3(1-y)].
+
+It is affine in y and strictly positive at both endpoints.
+The exact constant verifier checks this and the damping ratios.
+The proof permits any relation compatible with the mask; it
+does not prove the entropy conjecture for a density without
+such a mask. This also excludes the possibility of replacing
+the mask merely by fairness of the output marginals.

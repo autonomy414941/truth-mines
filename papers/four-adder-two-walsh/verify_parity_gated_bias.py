@@ -41,3 +41,16 @@ require((a*Z*rho4-3*b*b).sign()>0, "quartic tensor bound")
 require(4-F(3,2)-9*rho**3-F(3,2)*rho4>0, "multiple-gate fair margin")
 require(6-9*rho-(4+F(3,2)*rho4)/4>0, "multiple-gate bounded-bias margin")
 print("PASS: exact multiple-gate moments and margins")
+
+require((power(Z,14)*F(680,1000)**7-3**24*5**3*power(b,14)).sign()>0,
+        "degree-two probe bound")
+require((power(Z,35)*power(a,14)*F(566,1000)**14-3**66*5**9*power(b,49)).sign()>0,
+        "degree-three probe bound")
+require((a*Z*F(386,1000)-9*b*b).sign()>0, "quartic normalized damping")
+require((b-a*F(483,1000)).sign()>0, "degree-two positive pair")
+s=F(22,25)
+require(6*s*(1-F(566,1000))-F(3,2)*s*s-9*rho**3-F(3,2)*F(386,1000)**3>0,
+        "arbitrary reversing mask, higher-degree endpoint")
+require(6*s*(1-F(680,1000))-F(3,2)*s*s+9*F(483,1000)**2-F(3,2)*F(386,1000)**2>0,
+        "arbitrary reversing mask, quadratic endpoint")
+print("PASS: exact arbitrary reversing-mask margins")
