@@ -86,3 +86,14 @@ The log gives proofs and checks (5,902 finite-generation DFA samples with 2,915 
 
 The log gives proofs and exact checks (35,392 monotone maps with fixed shift, and 4,624 sandwich checks including 239 with h<|m(a)|). No Lean or new PR; the unrestricted rt<=n remains open. Reopen with a dimension-plus-one bound for the irreducible zero-language representation (the word language is still finite type), or a certified obstruction realizing a genuine counterexample.
 
+
+## The dimension-three obstruction is closed (argument)
+
+For a finite matrix representation whose zero-word ideal is finitely generated, every factor-minimal zero word in dimension three has length at most **4**. No aperiodicity, nonnegative entries, or algebraic irreducibility is required. In any dimension d>=2, the same argument bounds the length of every factor-minimal zero word by
+
+    1 + product_{r=2}^{d-1} binomial(d,r).
+
+The interior of a factor-minimal zero word has rank at least two, and no internal subword can have stable rank equal to its rank: such an element is zero-prime. Equal-rank consecutive blocks in the interior yield triangular independence of exterior-power functionals. Thus the preceding local dimension-plus-one reduction can only fail in a factor of dimension at least four. The product bound is not linear or competitive with the existing general DFA bound.
+
+For the absorbing-state unit-shift branch, exact searches with **no** monotonicity assumption on the other letter found no overrun among strongly connected, pair-acyclic live presentations with 7 or 8 live states and one or two holes. The log gives the necessary prefilters, counts, and the matrix proof. No Lean or PR. Reopen with either a better bound on rank changes in the interior (dimension four is now the first test), or a certified over-budget FG local representation and a DFA realization.
+
