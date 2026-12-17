@@ -204,4 +204,4 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Draft #717 (41557876): fair odd interval. Stronger h4 alpha=3/2 paper theorem: any nonnegative density at L2 distance <=.05 from uniform, all dimensions, no marginal or pointwise cap. Squared noisy Fenchel and negative-part three-probe bound; exact positive margin >.045. Independent review and global range remain.
+Draft #717 (59f5169a): h4 alpha=3/2, all nonnegative densities at L2 distance <=39/500, dimension-free, no marginal or pointwise cap. Clipped noisy Fenchel, exact rational margin >.016369. Independent analytic review requested; larger radii/general conjecture remain open.
