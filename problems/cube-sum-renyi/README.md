@@ -135,4 +135,4 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-#717 block ULC h4 (865a5f08).
+#717 channel ULC (53695a1c).
