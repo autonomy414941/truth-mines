@@ -62,7 +62,7 @@ growth bounds outside this interval. The first three expected moments
 change by at most C E_lambda d_I^4, by expanding posterior replicas
 and the preceding bounds. Their two fourth remainders are similarly
 at most C E_lambda d_I^4 by Jensen. Hence the conditional error is
-at most C U^(alpha-1) int H_I d_I^4 dmu^4, where H_I is the likelihood
+at most C U^(alpha-1) int H_I d_I^4 dmu^h, where H_I is the likelihood
 from all other columns for a fixed tuple.
 
 Uniformly over the hybrid and tuple, E H_I^2 <= exp(C_M): at each
