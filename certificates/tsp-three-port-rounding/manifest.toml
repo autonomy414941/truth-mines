@@ -987,3 +987,25 @@ name = "reject-small-fragment-pattern-perturbation"
 kind = "negative"
 argv = ["node", "{family_dir}/verify_small_cubic_fragment_laws.js", "--negative"]
 timeout_seconds = 30
+
+[[claims]]
+id = "iterated-four-sum-obstructions"
+summary = "Verify the 14- and 16-vertex counterexamples to all-cut avoidance and the tree-packing repair."
+tier = "standard"
+
+[[claims.inputs]]
+path = "four-sum-k33-counter.json"
+sha256 = "0debc481270b9dbfd1966a502e738a89e3205ebae47c5a736a55dae18897de78"
+
+[[claims.checks]]
+name = "four-sum-matchings-and-separators"
+kind = "positive"
+argv = ["node", "{family_dir}/verify_iterated_four_sum.js"]
+timeout_seconds = 60
+expect_stdout_contains = ["PASS iterated four-sum separation and ordinary cover repair", "PASS K33-only four-sum obstruction"]
+
+[[claims.checks]]
+name = "reject-zeroed-weight-separator"
+kind = "negative"
+argv = ["node", "{family_dir}/verify_iterated_four_sum.js", "--negative"]
+timeout_seconds = 15
