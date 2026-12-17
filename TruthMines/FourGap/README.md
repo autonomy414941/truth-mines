@@ -1,0 +1,113 @@
+# Binary four-subset-sum designs below rate 2/5
+
+A binary count test reports how many of the chosen items belong to a specified
+pool. An order-$4$ design distinguishes every two different $4$-element subsets
+of the items from the vector of $n$ coordinate sums. Write $M_4(n)$ for the
+largest number of items in such a design.
+
+[Rate.lean](Rate.lean) proves that for all sufficiently large $n$,
+
+$$
+M_4(n) \le 2^{0.3994026\, n} < 2^{(2/5) n}.
+$$
+
+Both `four_design_rate` and `four_design_below_two_fifths` quantify directly
+over binary matrices satisfying [Design](../EvenSums/Model.lean) for $s = 2$
+(four summands). In particular, the same upper bound holds for binary $B_4$
+codes, where even multisets of size four must have distinct coordinate sums.
+
+[D'yachkov, Section 5.1.1](https://arxiv.org/pdf/1401.7505#page=45) and
+[D'yachkov, Polyanskii, Shchukin and Vorobyev, Section III.F](https://arxiv.org/pdf/1701.06085#page=5)
+ask for sharper upper bounds on the capacity of binary adder designs.
+Classical bounds give about $0.4451$ bits for binary $B_4$ codes
+([Fan, Gu, Hachimori and Miao, Lemma 3.4](https://arxiv.org/pdf/1905.10180#page=8))
+and $0.471$ bits for $4$-subset-sum designs
+([Gabrys, Pattabiraman and Milenkovic, Theorem 14](https://par.nsf.gov/servlets/purl/10573116#page=5)).
+The earlier [even-order Gaussian bound](../EvenSums/README.md) lowered the
+order-$4$ rate to $0.41698915$ bits. Replacing the Gaussian suffix kernel with
+the compactly supported $\pm\pi/4$ phase kernel of [TripleGap](../TripleGap/README.md)
+and tilting directly by odd-difference coordinates drops the bound by more than
+$0.0175$ bits, crossing below $2/5$.
+
+## Weighted collisions and odd-difference control
+
+Split the $n$ rows into a prefix of length $a$ and a suffix of length $b$.
+For an ordered quadruple $u$ of items (allowing repeats), write $d_k(u) \in
+\{-2,-1,0,1,2\}$ for the sum of the first two bits minus the sum of the last
+two bits in row $k$. Restrict to quadruples with $d_k(u) = 0$ on the prefix,
+and weight each by the product over the suffix of the perpendicular-phase
+kernel from [TripleGap](../TripleGap/Angle.lean):
+
+$$
+K(0) = 1, \qquad K(\pm 1) = r = 1/\sqrt{2}, \qquad K(\pm 2) = 0.
+$$
+
+Let $Q$ be the total weight of all prefix-matching quadruples and $M$ the
+number of items. By [Lower](../TripleGap/Lower.lean),
+
+$$
+\gamma^b M^4 \le (8/3)^a Q, \qquad \gamma = (3 + 4r)/8.
+$$
+
+Fix a suffix coordinate $k$. On every quadruple with $K(d_k) \ne 0$, the parity
+product $\prod_{i} (-1)^{g(u_i)_k}$ equals $+1$ when $d_k = 0$ and $-1$ when
+$|d_k| = 1$. Hence
+
+$$
+2 \cdot \mathbf{1}_{|d_k(u)| = 1} \cdot w(u)
+= \Bigl(1 - \prod_i (-1)^{g(u_i)_k}\Bigr) w(u).
+$$
+
+Applying the quarter-turn sign-modulation inequality from
+[Switch](../TripleGap/Switch.lean) and summing over all $b$ suffix coordinates
+gives ([Budget](Budget.lean))
+
+$$
+\sum_{u} c(u)\, w(u) \le b \mu Q, \qquad \mu = \frac{4r}{3 + 4r},
+$$
+
+where $c(u)$ counts suffix coordinates with $|d_k(u)| = 1$.
+
+## Tilted colored packing
+
+Unlike the order-$3$ argument (which omits one slot to reduce to triples), an
+order-$4$ design already determines a quadruple with distinct entries from its
+prefix-matching condition, a $4$-coloring of the items, and its suffix
+difference vector ([Colors](../EvenSums/Colors.lean)). Thus each suffix
+difference vector appears at most $4^4$ times among distinct quadruples, with
+no extra factor of $M$.
+
+Weight each difference $d \in \{-2,-1,0,1,2\}$ by the tilted price
+$K(d)\, (2/3)^{\mathbf{1}_{|d| = 1}}$. Its sum over all five values is
+
+$$
+L = 1 + \frac{4r}{3} = \frac{8}{3}\gamma.
+$$
+
+Let $t = \ln(3/2)$ and $S_4 = \ln L + \mu \ln(3/2)$. The expression
+$w(u)\,(1 + t(b\mu - c(u)))$ sums to at least $Q$ over all prefix-matching
+quadruples. On distinct quadruples, $1 + t(b\mu - c(u)) \le e^{t b\mu}
+(2/3)^{c(u)}$, so colored packing bounds their contribution by
+$4^4 e^{b S_4}$. On repeated quadruples, the multiplier is at most
+$D = 1 + t b\mu$, and [Repeats](../TripleGap/Repeats.lean) with $d = 2D$
+absorbs their weight into $Q/2 + (32 D M)^2$. Combining both parts gives
+([Upper](Upper.lean))
+
+$$
+Q \le 2 \cdot 4^4 e^{b S_4} + (32 D M)^2.
+$$
+
+## Balancing the prefix and suffix
+
+If $M^2 \le e^{b S_4}$, then $M \le e^{b S_4 / 2}$ directly. Otherwise
+$Q \le (2 \cdot 4^4 + (32 D)^2) M^2$, and the lower bound on $Q$ together with
+$L = (8/3)\gamma$ gives
+
+$$
+M^2 \le \frac{(8/3)^n}{L^b} \bigl(2 \cdot 4^4 + (32 D)^2\bigr).
+$$
+
+Choosing $b = \lfloor 0.64315220\, n \rfloor$ balances $b S_4 / 2$ against
+$\frac{1}{2}(n \ln(8/3) - b \ln L)$ at $0.27684473\, n < 0.3994026\, n \ln 2$.
+[Numbers](Numbers.lean) and [Rate](Rate.lean) verify the logarithm bounds and
+absorb the polynomial factor in $n$.
