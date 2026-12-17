@@ -21,3 +21,11 @@ Unconditional Lean 4 formalization of the **Sharp Codimension-Five Lonely Runner
 1. Finish compiling `F5CodimFiveS1Masks{0,1,2}.lean` and append Section 3 (`r_a = 5` case and `f5_s0_codim5_all_k`) to `F5CodimFiveS0.lean`.
 2. Write `F5CodimFiveSolvers.lean` (lifting lemmas for `s = 1, 2, 3`) and `CodimensionFiveCollapse.lean` (`exists_sixth_point_of_mod5_zero_col`, `exists_sixth_point_of_mod5_prop_cols`, `no_free_coord_codim_five_loneliness_ge_sixth`, `exists_no_free_coord_codim_five_eq_sixth`, `codim_five_spectrum_stabilizes_above_third`), plus `Questions.lean` and `README.md`.
 3. Run full submission/prior-art verification gates and open the Ready PR.
+
+## Submitted Milestone — Ready PR #794 (`LonelyRunnerCodimensionFive`)
+- **[Lean]** Completed and verified all 11 Lean modules (`0 sorry`, `0 native_decide`, standard axioms `[propext, Classical.choice, Quot.sound]`, `check_submission.py: PASS` with `0` errors and `0` warnings) and opened Ready PR `#794`:
+  - `lonely_runner_five_nat`, `lonely_runner_le_five_distinct_abs`, and `codim_le_four_loneliness_ge_sixth` (`ML(U) >= 1/6`, `D(U) <= 1/3` for all `0 < n <= k + 4`).
+  - `no_free_coord_codim_five_loneliness_ge_sixth` (`CodimensionFiveNoFreeCoordSixthThreshold`: `ML(U) >= 1/6`, `D(U) <= 1/3` for every `n >= 8` proper no-free-coordinate `(n - 5)`-subtorus `U` of `(R/Z)^n`).
+  - `exists_no_free_coord_codim_five_eq_sixth` (`ML = 1/6` for all `n >= 8`) and `no_free_coord_seven_subtorus_lt_sixth` (`g2SixExtSubtorus` on `(R/Z)^7` with `ML = 3/19 < 1/6`, `D = 13/38 > 1/3`).
+  - `codim_five_hasFreeCoordinate_of_centerDist_gt_third` & `codim_five_spectrum_stabilizes_above_third` (`CodimensionFiveSpectrumStabilizationAboveOneThird`: `S_{n - 5}(T^n) cap (1/3, 1/2] = S_2(T^7) cap (1/3, 1/2]` for all `n >= 7`).
+
