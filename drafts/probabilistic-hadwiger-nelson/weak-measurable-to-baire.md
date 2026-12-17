@@ -188,3 +188,83 @@ whole support, and the closed sets are not a proper
 colouring. This corollary is separate from the stronger
 topological exception requirement in the radius-\(>4\)
 stress argument for the dense open representative.
+
+## The dense open model can also be chosen without holes
+
+On the plane the open colour sets in the theorem can be chosen
+so that each of their connected components is bounded and simply
+connected, with diameter at most one. This uses neither finite
+perimeter nor local finiteness. It is the open-set analogue of
+saturating holes of indecomposable finite-perimeter components
+(compare [Ambrosio et al.](https://ems.press/journals/jems/articles/120)).
+
+Start with any proper dense open model and consider all of its
+individual connected open components. Each such component \(G\)
+has diameter at most one: for any fixed \(x\in G\), the
+continuous distance from \(x\) on the connected \(G\) cannot
+take both value zero and a value larger than one without
+taking value one. Let \(E_G\) be the unique unbounded component
+of its closed complement, and set \(G^*=\mathbb R^2\setminus E_G\).
+This is open and contained in the closed convex hull of \(G\),
+since points outside that convex hull can escape to infinity
+along a ray disjoint from \(G\). Every bounded component of
+the complement touches \(\overline G\): if one of its boundary
+points were interior to the complement of \(G\), a connected
+ball in the complement would show it was interior to that
+component. Consequently \(G^*\) is connected (each filled
+component meets \(\overline G\)). It is simply connected by
+connectedness of its complement in the sphere.
+
+The filled components form a laminar family. For disjoint
+original components \(G,H\), if \(H\) is in a bounded component
+of the complement of \(G\), then \(H^*\subset G^*\): the
+connected unbounded set \(E_G\) is disjoint from \(H\), so is
+contained in \(E_H\). The reversed containment holds if the
+opposite bounded-hole relation holds. Otherwise \(G\subset E_H\)
+and \(H\subset E_G\). Each bounded complementary component
+of \(G\) is disjoint from \(H\), is connected, and touches
+\(\overline G\subset E_H\); it therefore lies in \(E_H\).
+So \(G^*\cap H^*=\varnothing\).
+
+Filling does not introduce a unit edge between filled components
+of the same original label. Within a single filled component
+this follows from openness and diameter at most one. For
+distinct original components \(G,H\) of that label,
+connectedness of their product and properness imply that
+their cross distances are either all less than one or all
+greater than one. In the first case the closed convex hulls
+have cross distances at most one, and within the open filled
+regions they are strictly less than one. In the second case,
+for each \(x\in G\) the open unit ball about \(x\) avoids \(H\).
+It cannot fit in a bounded complementary component of \(H\):
+that component has diameter at most one, while the ball has
+diameter two. The ball therefore lies in \(E_H\), and all
+distances from \(x\) to the open \(H^*\) are strictly greater
+than one. Applying this same argument with \(y\in H^*\) and
+the original \(G\) shows that all distances from \(y\) to
+\(G^*\) are strictly greater than one.
+
+For each filled component take the union of the chain of
+filled components containing it. These maximal unions are
+pairwise disjoint or equal by laminarity and contain all
+original open regions. Each is open, has diameter at most
+one, and is simply connected: the image of any loop in the
+union is compact and hence lies in one member of the chain.
+Since there are finitely many labels, at least one original
+label is cofinal in each chain; give its union that label.
+For any two selected points with the same resulting label,
+their memberships can be witnessed by original filled
+components of that label, by cofinality. The preceding
+unit-distance assertions therefore prove properness of
+the resulting open model.
+
+Without a further argument this does not produce a locally
+finite Jordan map, the setting of the seven-colour results
+of [Sokolov–Voronov](https://arxiv.org/abs/2502.01958).
+Even on a disk of diameter less than one, alternating open
+vertical strips whose widths shrink to zero can accumulate
+at a line; their components are simply connected, while
+the local boundary arrangement is not locally finite.
+The reduction rules out holes as a necessary source of
+irregularity, not accumulation of components or wild
+frontiers.
