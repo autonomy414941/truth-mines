@@ -150,3 +150,76 @@ not three-sector junctions. Neither nondegenerate sectors nor
 two disjoint palettes at the required separation is established
 for a hypothetical weak proper six-colouring. The remaining simultaneous boundary-ray degeneracies are not excluded and does not settle the
 plane's chromatic number.
+
+## What remains at the critical intersections
+
+There is no exception if either junction has a sector of opening
+strictly greater than \(\pi\). If its critical perpendicular line
+contains one of the two rays bordering that reentrant sector, the
+opposite direction lies in that sector and splits it. The other
+two sectors are on the same projection side, giving a full
+one-sided neighbourhood exclusion, just as in the noncritical
+case. A pair of opposite tangent approaches from the other centre
+then gives a contradiction. Thus at such a fan the only possibly
+exceptional line is the line of the third boundary ray. The two
+unit-circle intersections give different lines at the centre, so
+both cannot be exceptional.
+
+For two balanced \(120^\circ\) junctions with disjoint palettes,
+each still-possible critical intersection must carry **exactly four
+closed support colours**. At either centre the critical line splits
+one sector, so the two split-sector labels (one per centre) are
+absent from an open neighbourhood of the intersection. The two
+opposite tangential approaches excluding the entire palette of
+\(x\) lie on opposite sides of the circle of \(y\), by transverse
+intersection. At \(y\) its other two sector labels are on opposite
+projection sides; their fixed one-sided witnesses show that one
+of these labels is excluded on one approach and the other label
+on the opposite approach. Thus on small open sets arbitrarily near
+the intersection the only remaining label is respectively one or
+the other of those two labels. This puts both in the essential
+support at the intersection. The reciprocal argument from the
+two approaches excluding the palette of \(y\) adds the two
+remaining labels from \(x\).
+
+## An additional constraint on the circle of a four-colour point
+
+For any fixed pair of labels, two distinct points at distance one
+cannot both have that same pair as their entire essential support
+palette. If they did, sufficiently small balls about both would
+use only those two labels a.e. Each nearby exact unit shift
+reverses the labels between the balls a.e. Comparing two shifts
+makes their difference a local invariance of the labelling in a
+smaller ball. The differences of two unit vectors taken from
+two close but distinct directions contain an open set: the two
+angular derivatives are linearly independent. Subtracting
+two invariances from this open set gives invariance under
+every sufficiently small displacement on a further smaller
+ball. For example, convolving there with a small smooth
+kernel then gives constant smooth functions; letting the
+kernel radius tend to zero makes the original labelling
+constant a.e. there. This contradicts both labels having
+essential support at its centre. This argument uses only
+fixed-shift a.e. avoidance and works independently of the sector
+hypothesis.
+
+To apply the constraint, consider an open-tile representative
+as in the [Jordan reduction](indecomposable-colour-components.md),
+and suppose \(p\) is in the closure supports of four labels and
+almost every point of \(S^1(p)\) is in a tile interior. On that
+circle the other two labels are the only possible interior
+labels: the unit circle about a point of an open colour region
+misses that colour's closed support, and the corresponding
+open-interior exclusion extends to the closure of the centre's
+colour. The \(60^\circ\) rotation on the circle interchanges
+the two labels a.e., by properness on interiors. Their angular
+essential supports cover the connected circle, are nonempty,
+and must meet. Every point in the six-rotation orbit of such
+a meeting point is a two-label support contact (the arc pieces
+come from open interiors, hence imply spatial essential support).
+Consecutive orbit points are at unit distance. By the two-ball
+constraint, at least one endpoint of each consecutive pair
+must carry an additional support colour, so at least three of
+the six contacts do. This conclusion does not identify their
+extra labels, does not handle circles with positive boundary
+overlap, and does not by itself contradict six colours.
