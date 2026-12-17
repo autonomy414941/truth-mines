@@ -1,6 +1,6 @@
 # Borel two-point sets in the real plane
 
-Status: parked
+Status: open
 
 **Target.** Can a Borel subset of the plane meet every affine line
 in exactly two points? [He, Problem 5.1](https://arxiv.org/pdf/2608.26628#page=8)
@@ -75,3 +75,7 @@ exceptional levels in each direction. Investigate whether the exact
 two-point condition forces absolute continuity of typical level
 counts relative to a single σ-finite measure, or forces a direct
 analogue of the strip estimate for that average. Neither is proved.
+
+
+## Incidence-density branch
+**Hand reduction only.** Average the two Borel point selections over the line-coordinate measure dm db on slopes |m|<=1 to get a locally finite measure nu. A radius-r ball has nu-mass O(r), by projecting it to the intercept axis and using multiplicity at most two. If nu-almost every point has positive upper 1-density, the positive-density points form a sigma-finite-length Borel core (5r covering at each bounded density threshold). Fubini for its fixed complement then gives full double coverage by that core in almost every direction, contradicting #745. So the missing central step is disparity: rule out a positive-incidence submeasure supported on zero-upper-1-density points using exact two-point incidences. Do not infer domination of individual directional measures by their average; delta_m averaged in m is the elementary counterexample to this abstract inference. Neither density lower bound nor an improvement to #745 is claimed.
