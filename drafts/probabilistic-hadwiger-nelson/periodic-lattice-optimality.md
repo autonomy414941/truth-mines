@@ -536,8 +536,8 @@ not a chromatic lower bound for the full wave torus.
 Fix periods \((L,3/4)\) and \((0,3/2)\). In the column
 \(0\le x<L\), let an arbitrary seam \(0<w(y)<L\) divide
 each horizontal slice into two nonempty intervals. Each
-side uses its own disjoint palette and at any height its
-entire interval has one colour. The vertical colour maps
+side has one colour throughout its entire interval at
+any height; the labels can be chosen without prescribed palettes. The vertical colour maps
 are arbitrary with period \(3/2\); no band, continuity,
 or measurability hypothesis is imposed. Other columns are
 lattice translates. Exactly eight colours are necessary
@@ -547,7 +547,13 @@ this exact threshold does not assert optimality for any
 class of approximate colourings.
 
 The two horizontal widths are each at most one, so both are
-at least \(L-1\). If two heights of one colour on one side
+at least \(L-1\). The palettes of the two sides must then be
+disjoint. Indeed, two heights with the same colour on opposite
+sides can be lifted with vertical gap at most \(3/4\). The
+required horizontal gap is in \([\sqrt7/4,1]\), and is
+attained by interior points: the signed horizontal gaps run
+from \(w(y_R)-w(y_L)\le2-L<\sqrt7/4\) up to \(L>1\).
+If two heights of one colour on one side
 had shorter circular distance \(\delta\in[1/2,3/4]\), their
 vertical lifts with separation \(3/2-\delta\) would require
 a horizontal displacement of at most \(\sqrt7/4<L-1\) to
@@ -645,7 +651,7 @@ and \(d_L+d_R=15/16\). Concavity gives
 \[
  S_L(y)+S_R(y)\le 2\sqrt{1-(15/32)^2}<L<2q.
 \]
-Set \(w(y)=\max(L-q,S_R(y))\). It follows that \(w\le q\),
+Set \(w(y)=\max(L-q,S_R(y))\). It follows that \(w\le q\), \(L-w\le q\),
 and both seam bounds hold. The strict comparisons follow by rational squaring.
 
 Assign each band its lower vertical edge but not its upper
@@ -666,3 +672,84 @@ either case, and their distance is greater than one.
 Across two or more columns the horizontal gap alone
 is at least \(L>1\). This verifies the proper colouring
 with all boundary points assigned.
+
+### A strictly positive average defect, uniform over all seven-label maps
+
+For measurable colourings in this height-only architecture, not
+only is exact avoidance impossible with seven labels: the
+infimum of the mean monochromatic unit-edge probability is
+strictly positive. The conclusion allows degenerate intervals,
+arbitrarily fine oscillations in the vertical label map, and
+seams with no continuity or variation bound. It is qualitative:
+it does not give an explicit numerical lower bound, or treat
+several horizontal cuts.
+
+First, the preceding lower bound works unchanged for a
+measurable zero-defect member of the architecture, as follows.
+The integrated monochromatic probability is a continuous
+function of the displacement direction (translations act
+strongly continuously on \(L^2\) of the torus), hence zero
+at every fixed direction. Taking the horizontal direction
+gives both interval widths at most one almost everywhere,
+so both are nondegenerate almost everywhere. Discard null
+heights where either the seam lacks approximate continuity
+or the two label functions lack their density representatives.
+
+An interior matching-colour unit pair at two remaining
+heights with vertical difference strictly between \(-1\)
+and \(1\) is impossible. In fact there are sets of positive
+measure of heights near each one where the labels agree
+with their values there and the seam differs arbitrarily
+little. Take two small horizontal intervals inside the
+matching-colour segments around the alleged pair. They
+remain inside at all those heights; for every sufficiently
+nearby pair of heights the required signed horizontal
+displacement varies continuously and gives positive overlap.
+The change from a pair of heights \((y,y')\) to source
+height and direction uses \(y'-y=\sin\theta\) and has
+nonzero Jacobian here. This gives positive average defect,
+a contradiction. The use of the longer circular vertical
+difference at shorter distance \(1/2\) is handled by taking
+nearby heights of the same labels with shorter distance
+strictly above \(1/2\); the density property gives these.
+Every other contradiction in the lower bound uses strict
+horizontal slack with \(|y'-y|<1\). In the host argument
+take closures of height sets after the deletion, and in
+using the final test point one can instead take a nearby
+remaining height, since the final inequality is strict
+and the point is in the interior of its host arc off all
+other arcs. Closed arcs covering almost every height cover
+the height circle. Thus the argument needs no assertions at
+the null heights.
+
+Now suppose a sequence of seven-label layouts has defect
+tending to zero. At each height its parameter is
+\((w,\ell,r)\) in the compact space
+\([0,L]\times\{1,\ldots,7\}^2\), the seam and two labels.
+The joint laws of height and parameter have a weakly
+convergent subsequence with the same uniform height
+marginal. Disintegrate the limit into laws \(\nu_y\) on
+the parameter space, defined for almost every height.
+The weak \(L^2\) limits \(f_i\) of the seven colour
+indicators are exactly the colour probabilities from
+\(\nu_y\) at each \((x,y)\): when testing against a
+continuous function of position, integrating in \(x\)
+gives a continuous function of seam and height.
+Circle convolution is compact on \(L^2\) of this
+fixed torus (its Bessel multipliers tend to zero).
+Thus the relaxed defect of \((f_i)\) is zero.
+
+For almost every height choose measurably a parameter in
+the support of \(\nu_y\). For example choose the first
+label pair of positive conditional probability in a fixed
+order, then the smallest seam in the support of its
+conditional seam law. At any \(x\) strictly on either side
+of that seam the chosen label has positive probability
+under \(\nu_y\), by the definition of support. The
+resulting indicator layout therefore uses only the positive
+supports of the \(f_i\), apart from a null set. Products
+\(f_i(x)f_i(x+u)\) are nonnegative and have zero integral
+over points and unit directions; the indicator layout has
+zero defect as well. It has the required architecture,
+contradicting the measurable zero-defect obstruction just
+proved. This establishes the uniform positive lower bound.
