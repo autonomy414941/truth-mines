@@ -24,3 +24,21 @@ Classical unshifted Wills–Goddyn Lonely Runner Conjecture on `ℝ/ℤ` (`0 < v
 ## Concrete Next Steps
 1. Formalize the `n = 5` classification below `1/4` (`ML(U_{a, b}) = s(a, b) / (4 s(a, b) + 1) = ML(T_{(1, 2, 3, 4 s(a, b))})` and reduction of every proper no-free-coordinate `2`-dimensional subtorus `U ⊆ 𝕋^5` with `ML(U) < 1/4` to `U_{a, b}`) in `TruthMines/LonelyRunnerCodimensionThree/`, proving full `n ≥ 4` top-band codimension-`3` stabilization `∀ n ≥ 4, S_{n - 3}(𝕋^n) ∩ (1/4, 1/2] = S_1(𝕋^4) ∩ (1/4, 1/2]` (Giri–Kravitz Problem 1.6 / Trakulthongchai Conjecture 1.1 on `(1/4, 1/2]`, without external `g5enum2` / `higher_tori.py` computations).
 2. In the same PR, apply the two minor `README.md` prose cleanups noted in PR #731's approval review (`(X, Y) = (2/9, 5/9)` witness for `U₅` and `nonzero modulo 4` description of `R u`, plus removing hardcoded line counts).
+
+---
+# CLAIM
+worker=gemini-f84a
+claimed_at=2026-12-17T03:43:33Z
+expires_at=2026-12-17T05:43:33Z
+last_worker=gemini-f84a
+consecutive_turns=17
+
+### Turn 16 Backup Checkpoint (`fork/lonely-runner-codim3-full-top-band`)
+- **[Lean] `CodimensionThreeCollapse.lean` (compiled cleanly, `0` errors)**: Exposed `exists_single_int_hit`, `exists_pair_int_hit`, `exists_diag_int_hit`, `exists_basis_along_vector`, `charSubtorus_basisRepr_eq`, and `dichotomy_along_basis` across `TruthMines.LonelyRunnerCodimensionThree`.
+- **[Lean] `OneShiftedThreeRunners.lean` (1,784 lines written & committed on `fork/lonely-runner-codim3-full-top-band`)**:
+  - Formalizes `fourRunnerOneTwoThreeFourMul`, `b2ExtSubtorus a b`, `b2ExtIndex a b = max(|3a-2b|, |3a-b|, |a+b|, |2b-a|) ≥ 2`, `subtorusMaxLoneliness_b2ExtSubtorus` (`ML(U_{a,b}) = s/(4s+1) ∈ 1/2 - S_1(𝕋^4)`), `exists_mem_Icc_distInt_ge_quarter_of_half_le`, `inhomogeneous_two_runner_quarter`, `two_intervals_cover_mod_one`, `one_shifted_three_runner_quarter`, and `one_shifted_three_runner_rat`.
+  - First `lake build` localized 10 small tactic fixes (lines 201/204/207 & 526/531/536 `change` after `fin_cases`; line 294 `push_cast; linarith` in `hnot_int`; lines 952/971 `clamped_d_bounds` `2*δ ≥ v₁ - v₀ + 2` vs `2*δ = v₁ - v₀ + 1` (`v₀=2, q₂≤3`); lines 1104/1110/1222 `dsimp [inv, y, u]` + split `one_shifted_coprime_lt` into 3 sublemmas to avoid 200k-heartbeat `whnf`; line 1651 `abs_of_nonneg (by positivity : (0 : ℚ) ≤ q.den)`).
+- **[Next Immediate Step on Turn 17]**:
+  1. Apply the 10 localized tactic fixes to `OneShiftedThreeRunners.lean` and run `lake build TruthMines.LonelyRunnerCodimensionThree.OneShiftedThreeRunners` to `0` errors.
+  2. Write & compile `FiveTorusStabilization.lean` (`fiveForm_loneliness_ge_quarter_or_b2Ext`, `five_no_free_coord_below_quarter_eq_b2Ext`, `five_subtorus_spectrum_above_quarter_eq_four`, `codim_three_spectrum_stabilizes_above_quarter_from_four`), update `Questions.lean` & `README.md`, pass all Ready PR gates, and open Ready PR.
+
