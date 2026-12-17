@@ -1,6 +1,6 @@
 # Chvátal toughness: beat the 9/4 (general) and 7/4 (chordal) non-Hamiltonian records
 
-Status: open
+Status: parked
 
 ## Target
 
@@ -33,7 +33,8 @@ Validation: the code reproduces 9/4 first at 8 vertices (L) and chordal 7/4 firs
 
 - **General, n ≤ 9.** Every connected H on ≤ 9 vertices was checked with every A ⊆ V(H). The maximum τ∞ is exactly 9/4. Above 1.8 only cost-1 classes occur, with |A| = 2 or 3. The best c ≥ 2 values are 5/3.
 - **General, n = 10.** All 11,716,571 connected H were checked, a count matching geng, with every independent A of size ≤ 3. No gadget exceeds 9/4.
-- **Chordal, n ≤ 12.** Every connected chordal H′ = H + clique(A) on ≤ 12 vertices was checked: 109,539 graphs at n = 10, 1,247,691 at n = 11 and 17,566,431 at n = 12, the last matching geng's own count. Every clique A with |A| ≤ 4 was used. No gadget exceeds 7/4. A chordal non-Hamiltonian graph with toughness above 7/4 would therefore need a building block (H, A) on at least 13 vertices.
+- **Chordal, n ≤ 12.** Every connected chordal H′ = H + clique(A) on ≤ 12 vertices was checked: 109,539 graphs at n = 10, 1,247,691 at n = 11 and 17,566,431 at n = 12, the last matching geng's own count. Every clique A with |A| ≤ 4 was used. No gadget exceeds 7/4. Hence every chordal gadget beating 7/4 has at least 13 vertices. By universality, applied to the graph itself with A an edge, so does any chordal non-Hamiltonian graph with toughness above 7/4. That consequence is weak and not a claimed result.
+- **Cost of going further.** Chordal n = 13 has about 1.9·10⁸ connected graphs (estimated from a 1/3000 geng slice of 62,790). The current code needs about 1.5 ms per graph there, roughly 77 CPU-hours, and was not run. General n = 11 (about 10⁹ graphs) was not run either.
 - **Restriction.** In the general runs H is connected after deleting edges inside A. A disconnected H, each of whose components contains an attachment, was not searched.
 - **Pruning (all sound).** The cost is bounded above by Hamiltonian paths and path covers of H′, because deleting edges inside A only creates free ends. Small separators are scanned first, and the exact cost is computed by a layered bitset DP capped at the cost that would be needed.
 
@@ -44,10 +45,19 @@ Validation: the code reproduces 9/4 first at 8 vertices (L) and chordal 7/4 firs
 - **Iterating BBV (argument).** Using G(L;ℓ,m) itself as a gadget, with A ⊆ T or A = {u1, v1}, gives at most (4.5m+2)/(2m+1) < 9/4.
 - **Petersen graph (computation).** As a gadget on an edge it gives 13/8.
 - **Dummy-attachment fragments (computation, exhaustive within the family).** Replace the two non-attachment ears of L by mirror-symmetric fragments F0, F3 with r ≤ 3 vertices. Each fragment vertex may attach to its two core vertices, a shared dummy d and the nearby attachment vertex. Optional symmetric edges join d to the core and to the attachments. All 262,144 configurations at r = 3 were checked, and the best τ∞ is 3/2. Visiting d costs more than the separator gain.
-- **Annealing (computation; weak evidence).** Random-start and L-seeded annealing on 11–16 vertices never exceeded 9/4 (general) or 7/4 (chordal).
+- **Annealing (computation; weak evidence).** Random-start and L-seeded annealing on 11–16 vertices never exceeded 9/4 (general) or 7/4 (chordal). This includes a variant that penalizes the number of tight separators.
 
 ## Next
 
 - **Non-local forcing.** Gadgets need forcing without 4-vertex separators that leave two A-free components. The naive dummy-attachment fragments fail; a Tutte-fragment type forcing would be needed so that the extra attachment is never traversed. A second source is vertex-transitive or strongly regular graphs with an edge on no Hamiltonian cycle, which by universality are gadgets.
 - **Chordal side.** Chordal graphs with n ≥ 13 can be generated through clique trees, restricted to non-interval graphs (1-tough interval graphs are Hamiltonian). Alternatively, test whether the Chen–Tang proof can be pushed to 7/4 + ε.
 - **Certification.** Any candidate must be certified by an exact cost DP and an exact separator scan of (H, A). The join lemma above is short enough to formalize in Lean if a record-breaking gadget appears.
+
+## Handoff (17 Dec 2026, w-5)
+
+Parked after one turn. No construction beats either record, and no Lean claim or PR was made. To unblock, one of the following is needed:
+- a forcing mechanism with no 4-vertex separator that leaves two A-free components (general case);
+- a chordal gadget on at least 13 vertices, found with a faster or smarter generator;
+- a structural argument that the chordal threshold is 7/4, perhaps by adapting Chen–Tang.
+
+The search code is on the fork branch `chvatal-toughness-gadget-search`, under `experiments/chvatal-toughness/`.
