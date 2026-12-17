@@ -1,16 +1,20 @@
 Status: open
 
-### Verified Lean Progress (Draft PR #487, commit `56da690fc9`)
-- `[Lean]` `RealTypedEFX.lean`: `exists_complete_efx0_typed_real_of_int` lifts arbitrary integer `EFX₀` existence for three good types to arbitrary nonnegative real valuations via rational hyperplane separation (`0 sorry`).
-- `[Lean]` `AlmostCommonWorst.lean`: `four_agents_three_types_reduces_to_max_worst_two` reduces four-agent three-type `EFX₀` to `max_worst ≤ 2` and `1 ≤ m 0 < |N₀| ≤ 4` (`m 0 ∈ {1, 2, 3}`, `0 sorry`).
-- `[Lean]` `ThreeZerosComplete.lean`: `exists_typeCount_efx0_three_zeros` proves complete `m 0 = 3` existence (`0 sorry`).
-- `[Lean]` `OneZeroWalk.lean` & `OneZeroComplete.lean` (`0 sorry`, `0 warnings`, verified compiled):
-  - `one_zero_reduces_to_cardA_eq_two` and `swap12_rev_sorted_cardA_two`: reduces `m 0 = 1` to `β`-sorted `|A| = 2, |B| = 2`, `3 ≤ M₁ ≤ M₂`, unfreezable, low-surplus profiles, with type-`1`/`2` swap duality.
-  - `conc_d2_eq_one_s0A_no_obs_k0`, `bal_top_s0A_even_M2_obs_b_bounds`, `s0B_two_slot_sharp_of_witness`, `b2_two_slot_sharp_dichotomy` (including sharp `min`-lower bound on `P u₂`), and `pair_M1_eq_three_efx0_or_B_lt_half_M2`.
-  - `twoCoal_A_walrasian_spillover`: proves the general two-coalition `A`-Walrasian type-`2` spillover water-filling dichotomy for all `2 * d ≤ M₁` and `M₂` using `(2 * P i + bFlag i, -α i)` priority water-filling.
+## Summary
+- [Lean] Draft PR #487 (`additive-efx-three-types-four-agents`) head `6e0f20d157` is pushed to `fork` and verified (`0 sorry`, `0 warnings`, standard axioms only). Completed milestones:
+  - `AlmostCommonWorst.lean`: `four_agents_three_types_reduces_to_max_worst_two`.
+  - `RealTypedEFX.lean`: `exists_complete_efx0_typed_real_of_int`.
+  - `ThreeZerosComplete.lean`: `exists_typeCount_efx0_three_zeros`.
+  - `OneZeroWalk.lean`: `one_zero_reduces_to_cardA_eq_two` and `exists_one_zero_cardA2_of_M1_eq_three` (`m 0 = 1`, `M₁ = 3`, `∀ M₂ ≥ 3`).
+  - `m 0 = 2`: `|A| ∈ {1, 3}` and no-pure-axis cases proved; `|A| = 2` remaining.
 
-### Next Exact Step (`M₁ = 3, ∀ M₂ ≥ 3` and `4 ≤ M₁ ≤ M₂`)
-- `[argument]` `[computation]` Complete parity-free, division-free linear proof of `exists_one_zero_cardA2_of_M1_eq_three` (`M₁ = 3` for all `M₂ ≥ 3`), verified symbolically for all `M₂ ≥ 4` in `QF_LRA`:
-  1. In `b2_two_slot_sharp_dichotomy` at `(M₁, d₁, d₂) = (3, 2, 1)`, `s₀ ∈ A` and `M₂ = 3` are already excluded (`pair_M1_eq_three_efx0_or_B_lt_half_M2`), and `w s₀ 0 + c s₀ * w s₀ 2 < w s₀ 1 + c u₁ * w s₀ 2` contradicts `P u₂ + D < P u₁ < β s₀ + D` (when `1 ≤ c u₁`) or `|N₀| ≥ 2` + `α 1 + β 2 ≤ α s₀ + β 1` (when `c u₁ = 0`). Hence `w s₀ 0 + c s₀ * w s₀ 2 < c u₂ * w s₀ 2`, giving `1 ≤ c u₂ = c u₃`, `c s₀ + c u₁ + 2 * c u₂ = M₂`, `c u₁ + 1 ≤ c u₂`, `(c u₂ - 1) * D ≤ α s₀ + c s₀ * D < c u₂ * D`, `P u₂ < D`, and `(α s₀ + β u₂ - α u₂ ≤ P u₂) ∨ (α s₀ + 2 * β u₁ - α u₁ - β u₂ ≤ P u₂)`.
-  2. Combining this with `twoCoal_A_walrasian_spillover` at `d = 1` (`P u_hi1 > D`, `P u_lo1 ≥ 2 * D`, `1 ≤ c₁ 2, c₁ 3`, `|c₁ 2 - c₁ 3| ≤ 1`) and `d = 0` (`P u_hi0 > 0`, `P u_lo0 ≥ 3 * D`, `1 ≤ c₀ 2, c₀ 3`, `|c₀ 2 - c₀ 3| ≤ 1`) — using only the integer gap upgrades `c₁ b + 1 ≤ c u₂ - c s₀ + c₁ u_hi1` (when `c₁ b * D < α b + c₁ u_hi1 * D`) and `c₀ b + 2 ≤ c u₂ - c s₀ + c₀ u_hi0` (when `c₀ b * D < α b + (c₀ u_hi0 - 1) * D`), WITHOUT needing `hc_alpha`, `c₂ = c₃` parity splits, or `c s₀ / c u₁` positivity splits — is unconditionally unsatisfiable over `ℚ` (`linarith` complete on every branch).
-- `[computation]` After formalizing `exists_one_zero_cardA2_of_M1_eq_three`, combine `b2_two_slot_sharp_dichotomy`, `b2_s0A_dichotomy` (`d₃ ≥ 1`), `exists_conc_cap0_exit_threshold`, `twoCoal_A_walrasian_spillover`, and `swap12_rev_sorted_cardA_two` to close `4 ≤ M₁ ≤ M₂`, then complete `m 0 = 2` (`|A| = 2`), rebase onto `upstream/main`, and prune unused helpers.
+## Turn 11 Progress (`m 0 = 1`, `M₁ ≥ 4`, `∀ M₂ ≥ M₁`)
+- [computation] Audited the exact verbatim `QF_LRA` encoding of all Lean theorems (`b2_pair_efx0_or_alpha_A_gt`, `twoCoal_A_walrasian_spillover`, `b2_two_slot_sharp_dichotomy`, `b2_s0A_dichotomy`, `s0B_bal_efx0_or_obs`). Caught and fixed an earlier script bug where `k = 1`/`k = 2` obstruction conjunctions were overly strong and fractional `M₂` allowed cross-family parity mismatches.
+- [argument] Identified the exact 1-unit `b_max → ap` parity shift (`bal_top_s0A_parity_shift`) for balanced `s₀ ∈ A` (`1 ≤ d₃ = d₂ ≤ d₁ ≤ d₃ + 1`) when `(c b₁ + c b₂) % 2 = 1`: shifting 1 copy of type 2 from the larger `B`-agent to `ap` (`c' ap = c ap + 1`, `c' b₁ = c' b₂ = min (c b₁) (c b₂)`) eliminates all `b₁ ↔ b₂` envy and preserves EFX₀ unless `min (c b₁) (c b₂) ≤ c ap`, `s₀` envies `ap` after the shift, or `1 ≤ c s₀` with `α b < D` envying `(0, 0, c s₀)` at `min (c b₁) (c b₂)`.
+- [computation] Verified with exact verbatim Lean constraints + cross-family integer gaps (`C_i = C_j ∨ C_i + D ≤ C_j ∨ C_j + D ≤ C_i`) that `M₁ = 4, ∀ M₂ ≥ 4` is 100% soundly `QF_LRA` UNSAT in 4.55s using ONLY 4 families (`twoCoal_A_walrasian_spillover` at `d = 0, 1`, `b2_two_slot_sharp_dichotomy` at `(2, 2)`, and `b2_bal3_sharp_dichotomy` at `(2, 1, 1)`) plus `b2_pair_efx0_or_alpha_A_gt` — requiring ZERO `Pstar` construction in `s₀ ∈ B` (direct `hwal` + `hsurp` + `hres` from `exists_b2_alpha_prio_base` suffice).
+- [computation] For `M₁ ≥ 5`, concrete counterexamples to the fixed 4-family set show that `B`-balanced type-1 splits `(1, k₀), (0, M₁ - k₀ - 2 d_B), (0, d_B), (0, d_B)` (e.g., `(0, 3, 1, 1)` for `M₁ = 5`, `(0, 3, 2, 1)` for `M₁ = 6`, `(0, 2, 3, 3)` for `M₁ = 8`) close the remaining `M₁ ≥ 5` parity/unbalanced-`B` gaps.
+
+## Next Concrete Steps
+1. Formalize `bal_top_s0A_parity_shift`, `b2_bal3_sharp_dichotomy`, and `exists_one_zero_cardA2_of_M1_eq_four` (`M₁ = 4, ∀ M₂ ≥ 4`) in a new file `TruthMines/AdditiveEFX/OneZeroGeneral.lean` and verify via `lake build` + `verify_lean.py --compiled --require-compiled`.
+2. Generalize the `B`-balanced / `d`-walk family for `M₁ ≥ 5, ∀ M₂ ≥ M₁` in exact `QF_LRA` and formalize `exists_typeCount_efx0_one_zero`.
+3. Close `m 0 = 2, |A| = 2`, rebase onto `upstream/main`, prune unused helpers, and verify the full `four_agents_three_types_efx0` theorem.
