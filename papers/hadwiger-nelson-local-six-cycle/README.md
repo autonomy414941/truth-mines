@@ -707,6 +707,36 @@ unit-circle regularity or uniform collar width at grazing
 directions. The initial six-cycle extraction and phases
 outside the window are not resolved.
 
+#### Additional windows with independent switch angles
+
+The following additional rectangles use the same test. Both
+half-angle tangents are allowed to vary independently; all
+listed endpoints are exact decimals, and the boxes are closed.
+
+| $\tan(a/2)$ | $\tan(b/2)$ | Vertices | Unit edges | Search nodes |
+| --- | --- | ---: | ---: | ---: |
+| $[0.014647,0.028947]$ | $[0.014247,0.028947]$ | 38 | 86 | 19 |
+| $[0.530995,0.538195]$ | $[0.530995,0.538195]$ | 16 | 25 | 14 |
+| $[0.569590,0.570390]$ | $[0.564590,0.570490]$ | 21 | 33 | 5 |
+| $[0.336319,0.354119]$ | $[0.507325,0.514525]$ | 33 | 69 | 7 |
+
+The first three point sets were reduced from a 517-vertex
+graph and the last from a 553-vertex graph in the same Heule
+archive. The last rectangle stays strictly away from the
+diagonal, so it excludes only different switch angles.
+If an interval comparison to a given switch is inconclusive,
+the verifier simply omits the corresponding color exclusion.
+Thus its list is a superset of the true list for every
+parameter in the box, and an unsatisfiable list test remains
+valid even at any switches coinciding with a contact.
+
+The reflected parameter boxes are excluded as well: reflect
+the plane and relabel $\ell\mapsto2-\ell$. This sends
+$(j,s)$ to $(-j-1,k-s)$, inner offset $i$ to $3-i$, and
+outer offset $o$ to $3-o$ modulo six, so the thresholds
+become $(k-a,k-b)$. These rectangles and their reflections
+do not cover the trace parameter domain.
+
 ### Complementary connections at the common intersection
 
 When the two thresholds are distinct and interior, opposite slots
