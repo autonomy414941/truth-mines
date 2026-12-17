@@ -23,11 +23,11 @@ arbitrary-norm Kreiss constant (`arbitraryNormKreissConstant d`) are defined as
 $$C_{\|\cdot\|}(E) := \sup_{\mathcal{K}(A) < \infty} \frac{M(A)}{\mathcal{K}(A)}, \qquad
 C(d) := \sup_{\dim_{\mathbb{C}} E = d} C_{\|\cdot\|}(E).$$
 
-- **LeVeque and Trefethen (1984, *BIT* 24, 584–591; Theorem 1 and Conjecture, pp. 584–587)**,
-  working in the spectral (Euclidean) norm on $\mathbb{C}^d$, proved the discrete power upper bound
-  $2 e d$, evaluated the extremal nilpotent resolvent factor $\sup_{r > 1} (r - 1) r^{-d} =
-  (d - 1)^{d-1} / d^d$ on rescaled index-$d$ nilpotent Jordan blocks to establish asymptotic
-  sharpness of $e d$ as $d \to \infty$, and conjectured the sharp $e d$ bound.
+- **LeVeque and Trefethen (1984, *BIT* 24, 584–591; Theorem 1, eqs. (4)–(6), and Conjecture,
+  pp. 584–587)**, working in the spectral (Euclidean) norm on $\mathbb{C}^d$, proved the discrete
+  power upper bound $2 e d$, estimated the resolvent norm on scaled index-$d$ nilpotent Jordan
+  blocks to establish asymptotic sharpness of $e d$ as $d \to \infty$, and conjectured the sharp
+  $e d$ bound.
 - **Spijker (1991, *BIT* 31, 551–555; Lemma and Theorem, pp. 551–555)** proved the
   LeVeque–Trefethen $e d$ conjecture via his rational-curve arc-length lemma. By Hahn–Banach norm
   duality, for any unit vector $\|x\| = 1$ and unit functional $\|\phi\| = 1$,
@@ -46,9 +46,11 @@ C(d) := \sup_{\dim_{\mathbb{C}} E = d} C_{\|\cdot\|}(E).$$
   $C(d) \ge \frac{d^d}{(d-1)^{d-1}}$. Following the repository's 2D arbitrary-norm resolution
   `TruthMines.ArbitraryNormQuadraticKreiss` ($C(2) = 4 = 2^2/1^1$), whether the matching upper
   bound $C(d) \le \frac{d^d}{(d-1)^{d-1}}$ holds for $d = 3$ (and as a natural open question for
-  $d > 3$) remained open. Specializing $C_{\|\cdot\|}(E) = 27/4$ to Euclidean space
-  $E = (\mathbb{C}^3, \|\cdot\|_2)$ in particular pins the classical spectral-norm $3 \times 3$
-  Kreiss supremum at $\sup_{\mathcal{K}_2(A) < \infty} M_2(A) / \mathcal{K}_2(A) = 27/4 = 6.75 < 3e$.
+  $d > 3$) remained open. Modulo `hCert : BoundedCubicResolventCoverHolds` (discharged by the
+  `standard` and `heavy` verifiers in `certificates/three-dim-kreiss-constant/`), specializing
+  $C_{\|\cdot\|}(E) = 27/4$ to Euclidean space $E = (\mathbb{C}^3, \|\cdot\|_2)$ in particular pins
+  the classical spectral-norm $3 \times 3$ Kreiss supremum at
+  $\sup_{\mathcal{K}_2(A) < \infty} M_2(A) / \mathcal{K}_2(A) = 27/4 = 6.75 < 3e$.
 
 ## Main Results
 
@@ -75,7 +77,8 @@ C(d) := \sup_{\dim_{\mathbb{C}} E = d} C_{\|\cdot\|}(E).$$
 - **Norm-independence in dimension `3` and strict improvement over Spijker's `3e` bound**
   (`normKreissMultiplier_eq_twentySeven_div_four_of_finrank_eq_three` in `CubicSharpBanach.lean`,
   `arbitraryNormKreissConstant_three` and `arbitraryNormKreissConstant_three_lt_spijker` in
-  `Main.lean`): for every three-dimensional complex normed space $E$,
+  `Main.lean`): given `hCert : BoundedCubicResolventCoverHolds`, for every three-dimensional
+  complex normed space $E$,
   $$C_{\|\cdot\|}(E) = \frac{27}{4}, \qquad C(3) = \frac{27}{4} < 3e.$$
 
 ## Proof Architecture

@@ -10,7 +10,7 @@ For the full self-contained mathematical derivation linking `Defs.lean` and `Cub
 
 In [`TruthMines/ArbitraryNormCubicKreiss/`](../../TruthMines/ArbitraryNormCubicKreiss/):
 
-- **`SecondPower.lean`** proves unconditionally in Lean 4 that $\|A^k\| \le \frac{27}{4} K(A)$ for $k \in \{0, 1, 2\}$ on every complex Banach space, and **`NilpotentLowerBounds.lean`** proves the matching supremum lower bound $\frac{27}{4} \le \sup \|A^k\| / K(A)$ on every finite-dimensional complex normed space with $\dim_{\mathbb{C}} E \ge 3$ by constructing a 3-step nilpotent operator $N$ with $N^3 = 0$, $N^2 \ne 0$ and rescaling $A_b = b N$ as $b \to \infty$ via $\sup_{r > 1} (r - 1) r^{-3} = \frac{4}{27}$ at $r = \frac{3}{2}$.
+- **`SecondPower.lean`** proves unconditionally in Lean 4 that $\|A^2\| \le \frac{27}{4} K(A)$ on every complex Banach space (with $k = 0$ and $k = 1$ via $\|A\| \le 4 K(A) \le \frac{27}{4} K(A)$ from `QuadraticKreissPowerBounds.FirstPower` assembled in **`CubicSharpBanach.lean`:375–385**), and **`NilpotentLowerBounds.lean`** proves the matching supremum lower bound $\frac{27}{4} \le \sup \|A^k\| / K(A)$ on every finite-dimensional complex normed space with $\dim_{\mathbb{C}} E \ge 3$ by constructing a 3-step nilpotent operator $N$ with $N^3 = 0$, $N^2 \ne 0$ and rescaling $A_b = b N$ as $b \to \infty$ via $\sup_{r > 1} (r - 1) r^{-3} = \frac{4}{27}$ at $r = \frac{3}{2}$.
 - **`LargeU.lean`** proves unconditionally in Lean 4 that $\|A^k\| \le \frac{27}{4} K(A)$ for all $k \ge 3$ for any cubic-annihilated operator $(A - aI)(A - bI)(A - cI) = 0$ whenever the normalized spectral gap $u = \frac{k(1 - \rho)}{\rho} \ge 28$.
 - **`CubicSharpBanach.lean`** performs root permutation, complex-conjugate Banach-space (`ConjSpace`) WLOG reduction ($a = \rho \in (0, 1)$, $|b| \le \rho$, $|c| \le \rho$, $\operatorname{Im} c \le 0$, $|\rho - b| \le |\rho - c|$), nilpotency at $\rho = 0$, radial $\eta$-dilation (`le_of_mul_pow_le_for_Ioo_cubic`) at $\rho = 1$, and Cayley-Hamilton specialization (`finrank ℂ E = 3`), reducing the entire remaining regime ($k \ge 3$, $0 < u < 28$) to the purely scalar complex inequality `BoundedCubicResolventCoverHolds` asserting that for every normalized configuration either `cubicTwoPointEnvelope` or `cubicThreePointEnvelope` (`CubicSharpBanach.lean:38–51`) is at most $\frac{27}{4}$.
 - **`Main.lean`** derives `arbitraryNormKreissConstant_three` ($C(3) = 27/4$) and `arbitraryNormKreissConstant_three_lt_spijker` ($C(3) < 3 \exp 1$, strictly improving Spijker's 1991 bound $C(3) \le 3e$). Both the `standard`-tier exterior claim and the `heavy`-tier compact-core claim in `manifest.toml` are jointly required to discharge `BoundedCubicResolventCoverHolds`.
@@ -41,9 +41,9 @@ Writing $a = \rho$, $b = \rho(1 - w_b / k)$, $c = \rho(1 - w_c / k)$ with $w_b, 
 From the repository root:
 
 ```sh
-# Run standard-tier checks (~5 min on 4 OpenMP threads: exact Fraction audit + C++ exterior regime + tamper controls)
+# Run standard-tier checks (~5 min using C++ std::thread workers capped at min(hardware_concurrency, 8): exact Fraction audit + C++ exterior regime + tamper controls)
 python3 -E -B -O tools/verify_certificates.py certificates/three-dim-kreiss-constant --tier standard
 
-# Run all checks across standard and heavy tiers (~18–21 min total on 4 OpenMP threads, including all 49 compact-core k-bands)
+# Run all checks across standard and heavy tiers (~18–21 min total using C++ std::thread workers capped at min(hardware_concurrency, 8), including all 49 compact-core k-bands)
 python3 -E -B -O tools/verify_certificates.py certificates/three-dim-kreiss-constant --tier all
 ```
