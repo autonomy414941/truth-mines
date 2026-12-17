@@ -40,6 +40,6 @@ Virtual Q6 4-sum and unbounded-degree two-parity templates public in #519. Effec
 
 Rooted reductions, overlap, weighted subdivisions and earlier weighted ring fixtures remain in #519.
 
-Public #519 f13c6125: 388 local cyclic subset continuations through winding four, 45 product-reset types, exact forced-path dual barriers; 29 standard PASS, three older heavy deferred.
+Public #519 0e87361e: all distinct-mark winding-two and winding-three rings, including q=3 twist repair; long mixed runs. 29 standard PASS, existing 3 heavy deferred.
 
-Staged 0e87361e static PASS, standard running: all distinct-mark winding-two and winding-three rings, and mixed runs with >=3 pure winding-two / >=5 pure winding-three factors. New symmetric mixed gate: independent within-mark flips and four-label pair complement, 222 states independently verified. Reduces mixed-run requirement to >=1 pure winding-two and >=3 pure winding-three factors. Direct transverse invariance would force product singleton; grouped mixed dual lower 27/20 independently checked over 798 states. 48 arbitrary two-gate wiring samples passed but not exhaustive. Next reduce remaining coordination or test aligned winding-four phase; no general metric gap claim.
+New staged b910643b static PASS, standard running: shortened mixed runs by the symmetric 222-state gate; grouped product dual 27/20. Winding-four with distinct marks: 128 exact local phase laws, aligned ring q>=6, arbitrary wiring q>=8. Arbitrary-wiring proof factors out fixed routes; neighboring conjugated flip matchings form an 8-cycle, and exact independent orbit enumeration gives 3-/5-layer minima 2576/37856, summing above 8!. Next short arbitrary rings, repeated marks or generalize local laws beyond four. No general metric gap claim.
