@@ -195,3 +195,25 @@ order-two gauge is itself convex by Fourier and Minkowski.
 This note does not improve a numerical entropy bound or attack
 the conjecture by constructing a better-than-uniform law.
 <!-- prior-art-terms: {"queries":["binary cube convolution norm nonconvexity Renyi Gu adder order near two Gaussian latent lift","convexity of Renyi convolution gauge binary cube Gu Conjecture 5.4"],"declarations":[],"constants":[]} -->
+
+## Corollary: one-coordinate flattening can decrease entropy
+
+The same counterexample blocks also rule out an unconditional
+coordinate-flattening proof. At a fixed alpha in the interval, use
+an even number r of the constructed blocks and append one fair
+bit. Use the product direction v on each block and an antisymmetric
+direction (1,-1) on the final bit. In the notation of the
+derivative criterion, the two product forms are now
+A_loc^r A_bit and B_loc^r B_bit, where A_bit>0 and B_bit<0.
+Indeed, for a fair bit the ratio is determined by the tilted
+binomial variance; its pair moment is negative for alpha>1
+because tilting concentrates strictly towards the center relative
+to the ordinary binomial. The ratio
+(B_loc/A_loc)^r (B_bit/A_bit) tends to negative infinity along
+even r. Thus the power Hessian is strictly negative and the
+first derivative vanishes by reflection of the last bit alone.
+The two perturbations are exchanged by that single bit reflection.
+Replacing that bit by an independent fair bit averages precisely
+these two input laws. It strictly **decreases** the sum entropy
+here, for both h=3 and h=4. The resulting reference law need
+not be all-uniform, so this is not a conjecture counterexample.
