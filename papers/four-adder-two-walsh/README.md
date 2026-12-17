@@ -362,3 +362,5 @@ this particular recursion, not an entropy counterexample.
 - [Finite exchangeable comparisons with controlled curvature](finite_exchangeable_near_gaussian.md): large-dimension log-concave layer laws and a quantitative moment restriction.
 
 - [Strongly Rayleigh inputs](strongly_rayleigh_ehrenfest.md): all-dimension strict Ehrenfest monotonicity for stable count laws.
+
+- [Binary hidden Markov forests](hidden_markov_tree_four_adder.md): finite entropy monotonicity for general transition signs by log-concave count messages.
