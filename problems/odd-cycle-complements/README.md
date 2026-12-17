@@ -1,6 +1,6 @@
 # Odd cycle complements and shortest monochromatic odd cycles
 
-Status: parked
+Status: open
 
 ## Target
 
@@ -100,3 +100,7 @@ asks in particular for 33 words over the nine-cycle in five coordinates.
 The finite tests leave the unrestricted question open. A different
 approach is to sharpen the Fourier obstruction by joint control of
 the events of leaving the binary cube.
+
+
+## Shortest-overfull frequency branch
+**Hand identities only.** Let n be the first overfull length and a code at that length have 2^n+s words. Fix any coordinate with symbol frequencies f_a and put M=2^(n-1), A_a={a+1,a+3,...,a+2k-1} modulo q=2k+1. The projections of the words with symbols in A_a remain separated after puncturing, so d_a=M-sum_{j in A_a} f_j is a nonnegative integer. A_a and A_(a+1) partition all symbols other than a, hence d_a+d_(a+1)=f_a-s. In particular all symbols occur at least s times in every coordinate, and twice d_a is the cyclic alternating sum of (f_(a+j)-s). Whenever d_a=0 the projection gives an extremal shorter code. Next test consistency of such extremal projections across different coordinates and removed symbols. These single-coordinate constraints do not give a new width or capacity bound; no PR claim.
