@@ -857,3 +857,21 @@ name = "reject-forbidden-empty-arc"
 kind = "negative"
 argv = ["node", "{family_dir}/verify_per_band_offsets.js", "--negative"]
 timeout_seconds = 15
+
+[[claims]]
+id = "balanced-band-wiring"
+summary = "Check complementary pivot phase connectivity and boundary arithmetic for dispersed coarse-band wiring."
+tier = "standard"
+
+[[claims.checks]]
+name = "balanced-pivot-and-grid-boundaries"
+kind = "positive"
+argv = ["node", "{family_dir}/verify_balanced_band_wiring.js"]
+timeout_seconds = 60
+expect_stdout_contains = ["PASS balanced pivot wiring and grid boundary cases"]
+
+[[claims.checks]]
+name = "reject-disconnected-pivot-phase"
+kind = "negative"
+argv = ["node", "{family_dir}/verify_balanced_band_wiring.js", "--negative"]
+timeout_seconds = 15
