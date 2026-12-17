@@ -72,3 +72,34 @@ For |delta| near 1 the constraint |g|<=1 implies sup_x |g(x)-sgn(delta) parity(x
 Lower bound it by replacing the reciprocal in the nonnegative first term with min(K,1/sqrt(R_m)), smoothly interpreted only as a continuous capped function at R_m=0. For each fixed K the clipped quadratic form converges uniformly on the whole table cube and the unit sphere in core directions to its limiting two-sign average. Indeed R_m and its differentiated core polynomials differ from their leading T4 expressions by uniformly bounded multiples of sum_{j<4}|T_j|, and all scalar functions in the clipped formula are uniformly continuous on a compact range. T4 itself tends to an unbiased sign.
 
 At a corner table the limiting B4 is a sign at every core count. On the half of the tail signs giving R_infty=0 the positive term contributes (3/8) K E_core (B4'[v])^2. This is a positive definite quadratic form times K. In polynomial form B4'[v] consists of the coefficients of 4 P^3 Q_v divided by positive fair output masses, and multiplication by the nonzero P^3 is injective. The second term is bounded on the unit sphere independently of K. Choose K large enough that the clipped limit is positive definite at both corners. By continuity and uniform convergence the finite Hessian is strictly positive on fixed neighborhoods of the corners throughout the interior of the cube, for all large m. Extend the convexity inequality to the closed cube by continuity. For |delta|<1 the parity table is stationary in the fixed-parity slice and lies in the interior. At |delta|=1 the constraint allows only the corner table itself. This proves the uniform finite extension. The mathematical proof has not been independently reviewed or Lean-checked.
+
+## Arbitrary core baseline: remove the dependence for a linearly long tail
+
+For h=4 and alpha=3/2, let the input density be
+```
+r(core) + parity(tail) g(core),   E_fair r=1, |g|<=r.
+```
+The core has d coordinates, with arbitrary marginal density r, and the tail has m>=14d+4 coordinates. Replacing this density by r(core) strictly increases output entropy unless g=0. Thus the comparison removes dependence of the tail on the core, without imposing uniformity, log-concavity or a fixed parity mean on the core. If the core itself is known to satisfy the fair adder bound, this implies the fair bound for the entire input. It also permits d to grow linearly with m. That conclusion is different from the fixed-parity comparison above, which preserves delta.
+
+Let R_c be the core-only output density ratio to its fair adder output. Under the product fair escort, the full output ratio is R_c+u where
+```
+u = 4 T1 B1 + 6 T2 B2 + 4 T3 B3 + T4 B4.
+```
+Now B_j is the conditional expectation of a product of j core factors g and 4-j factors r. Let D=18+6 sqrt(6), A=6/D, B=(2-2 sqrt(6))/D, C=(6 sqrt(6)-14)/D. Per tail column E a_1^2=E a_3^2=A, E a_1 a_3=-A/3, E a_2=B, and E a_4=C. Reflection of a tail coordinate cancels the odd terms in E u, and prevents the odd part of u from interacting with its even part in E u^2. Therefore
+```
+E_tail u = 6 B^m B2 + C^m B4,
+E_tail u^2 >= 16 (A^m-(A/3)^m)(B1^2+B3^2).
+```
+Both R_c+u and R_c lie in [0,2^(4(d+1))], because r<=2^d and |g|<=r. The tangent lower bound for phi(x)=x^(3/2), with a uniform quadratic correction, is
+```
+phi(R_c+u)-phi(R_c) >= (3/2) sqrt(R_c) u
+                          + (3/8) 2^(-2(d+1)) u^2 .
+```
+Also sqrt(R_c)<=2^(2d) and |B2|,|B4|<=2^(3d)||g||_2^2, where the norm is for the fair core input: bound two g factors by ||g||_infinity<=2^(d/2)||g||_2 and all remaining factors by 2^d. Thus the absolute possible loss from the tangent term is at most (21/2) 2^(5d-m) A^m ||g||_2^2, using |B|,C<A/2.
+
+To lower bound the gain let P_r,P_g be the signed core coefficient polynomials with the usual fair input normalization 2^(-d). Then B1, multiplied by the fair core output mass, is the coefficient table of P_r^3 P_g. As in the second-moment calculation above, the coefficient-square weights are at least 6^(-d/2) after extracting (256/D)^d. If M denotes the multiplicative Mahler measure (geometric mean of absolute value over the product of unit circles), its value on a multiaffine polynomial is at least the magnitude of each coefficient: for each variable the geometric mean of |a+bz| on the circle is max(|a|,|b|), so choose a coefficient and integrate one variable at a time. The coefficient L2 norm of any polynomial is at least its Mahler measure by Parseval and Jensen. It follows that
+```
+||coeff(P_r^3 P_g)||_2 >= M(P_r)^3 M(P_g) >= 2^(-4d)||g||_2,
+E_core B1^2 >= (D sqrt(6))^(-d)||g||_2^2 >= 2^(-7d)||g||_2^2.
+```
+Here P_r has nonnegative coefficients of sum one, and its largest coefficient is at least 2^(-d); the largest coefficient of P_g has magnitude at least 2^(-d)||g||_2. The uniform quadratic gain is consequently at least 2^(-9d) A^m ||g||_2^2 for m>=1. For m>=14d+4 it strictly dominates the tangent loss as soon as g!=0. This proof is analytical; it has not been independently reviewed or Lean-checked.
