@@ -1,4 +1,4 @@
-Status: open
+Status: parked
 
 # Hadwiger–Nelson problem in the plane
 
@@ -66,4 +66,5 @@ Local reduction (checked against [158] §7; conditional on Draft #735): change a
 
 Local BV obstruction: in a disk of diameter <1 put summable-radius disjoint two-color split disks accumulating on a positive-area closed nowhere-dense set F, with a third exterior color. Finite perimeter holds, and the three interfaces at each diameter endpoint give a transition triangle. Closedness makes F a subset of its accumulation locus. This rules out local BV alone, not a global weak six-coloring.
 
-Formalization checkpoint 0b754a7d: four Lean modules compile with standard axioms. Support cover -> dense open/Baire and the weak own-label average are checked. Need localized joint angular incidence and circle double-kernel absolute continuity to reach the real theorem. Fork backup only; #518 remains Draft. Status remains open.
+Formalization checkpoint 0b754a7d: four Lean modules verify the support-cover-to-Baire step and own-label average. #518 remains Draft. Reopen on machine verification of circle double-kernel absolute continuity (two inverse branches) and localized positive-product induction.
+
