@@ -241,12 +241,50 @@ interpolation with 2→2 at scale one gives 2→3 at 3^(-1/3).
 Fourier Holder yields |E U^k|<=c_k^r T v^{k-2} for k=3,4,
 with c_3=3 gamma² sqrt A<.685 and c_4=9 gamma³ A<.643.
 
+The quintic term E[U t4] is not sign-definite and must also be included
+in E[RU]. To bound it, replace Fourier coefficients by their absolute
+values. A common symmetric real variable W with P(W=0)=3/4 and
+P(W=2)=P(W=-2)=1/8 has second and fourth moments 1 and 4.
+Give each ordinary row scale sqrt(b) and the probe row scale
+u0=gamma*A/sqrt(b). This dominates the absolute one-column joint
+moments: pairs have exactly b or gamma*A, and quartets have 4 b^2
+or 4 gamma A b, dominating C and gamma*A/3 respectively. Odd
+moments are zero in both models, including the fifth. The resulting
+Fourier expansion has only nonnegative summands.
+
+The noise map into W has 2-to-5 norm at most one at scale 1/2. For
+real a,b it suffices to check E|a+b W|^5 <= (a^2+4b^2)^(5/2),
+then tensorize by Minkowski. For x=|a/b|>=2, expand the left as
+x^5+10x^3+20x and use the positive second-order Taylor lower bound
+for (x^2+4)^(5/2) about x^2. For 0<=x<=2 the left equals
+(3/4)x^5+(5/2)x^4+20x^2+8; the squared difference after multiplying
+by 16 has eleven positive Bernstein coefficients on that interval
+(checked exactly below). The natural b=0 case is equality. Hölder
+with exponent 5 for each of the five rows now gives a product of
+weighted L2 norms with squared noise scales 4u0^2,4b,4b,4b,4b.
+Allocate exponents (2/25,12/25,12/25,12/25,12/25) of a=A gamma.
+Each scale is strictly below the assigned a-power and the product
+of their normalized square roots is 32 b^(3/2)<.846. Factoring
+degree r powers and applying Fourier Hölder as before gives
+|E[U t4]| <= .846^r T v^3.
+
 The final difference is at least T times
 6s-(3/2)s² gamma-9(.484)/gamma
  -(6(.407)/gamma+9s(.843)+(1/2)s³(.685))v
- -(6s(.824)+(3/2)(.386)/gamma+(1/2)(s-1)³(.643))v².
-This exceeds .016 at v=39/500. All dropped powers r>=1 have bases
-below one. [Gu, Proposition 5.7](https://arxiv.org/pdf/1809.07364#page=23)
+ -(6s(.824)+(3/2)(.386)/gamma+(1/2)(s-1)³(.643))v²
+ -(3/2)s(.846)v³.
+This exceeds .015 at v=39/500, including the quintic correction. All
+dropped powers r>=1 have bases below one. Keeping the powers instead also
+proves a dimension-independent high-degree comparison: if r>=24 and
+v<=1.057^r, the fair bound still holds, without restricting spectral size
+or input density from above. Indeed the exact lower bound at r=24 is
+positive, and after inserting v=1.057^r every subtracted exponential
+base is less than one. As one consequence, with no separate L2 hypothesis,
+this proves the comparison for n>=1000 and minimum degree r>=2n/3.
+Indeed the conditional atom bound in
+[the high-tail note](long_parity_tail_projection.md) with no core and
+t=floor((r-1)/2)>=.331n gives J>=2^(.905n), since H_2(.331)>.915
+and log_2(n+1)<=.01n. Thus v<=2^(.0475n)<1.057^r. [Gu, Proposition 5.7](https://arxiv.org/pdf/1809.07364#page=23)
 proves qualitative local maximality for two summands. This four-summand
 statement instead gives an explicit positive radius independent of dimension,
 including correlated inputs and arbitrary coordinate marginals. It advances
@@ -254,8 +292,9 @@ a local region of [Gu's Conjecture 5.4](https://arxiv.org/pdf/1809.07364#page=21
 not the general statement or a claim of priority.
 
 Run `python3 -E -B -O verify_uniform_l2_neighborhood.py` here. The
-integer/rational checker proves the displayed scalar inequalities and a
-margin greater than 16369/1000000. Draft review requested for the
+integer/rational checker proves the displayed scalar inequalities and positive
+margins both for the corrected radius and for r>=24, together with the
+quintic moment constants and the Bernstein check. Draft review requested for the
 conditional probe identities, tensor interpolation, and clipped
 Fenchel test; these analytic steps have not been independently reviewed.
 
