@@ -16,7 +16,9 @@ The uniform laws before and after deletion have deterministic conditional
 single bits given all the others. In particular, local corrections that
 subtract the one-bit entropic uncertainty excess of those conditional
 bits do not change the obstruction. For the smallest allowed m the
-blocked width is of order sqrt(n).
+blocked width is of order sqrt(n). The [probabilistic extension](linear-width.md)
+obstructs width floor((n+1)/16384) for all sufficiently large dimensions
+n+1 divisible by 32.
 
 If X is uniform on A, then δ(A) is its dual total correlation
 DTC(X)=H(X)−sum_i H(X_i|X_{−i}): the latter conditional bit is either

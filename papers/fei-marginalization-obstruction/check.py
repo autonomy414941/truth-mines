@@ -64,13 +64,26 @@ def circulant(k):
         require(16 * (2**k) < 128**(2*k-1), "dominance")
 
 
+def probability_bounds():
+    require(4 * 13**10 < 16**10, "span union bound")
+    require(30 * 8192 < 2**18, "subsets union bound")
+    require(32769 < 2**32, "polynomial prefactor")
+    for m in [32768, 32800, 65536]:
+        d, a, k = m//4, 5*m//16, m//16384
+        require(d % 4 == 0 and a % 2 == 0, "parity")
+        require(k + 1 <= m//8192, "block cutoff")
+        require(Fraction(a - 4, m - a + 1) < Fraction(1, 2), "endpoint ratio")
+        require(4 + k < m//32, "beta dominates signs")
+
+
 def main():
     count = small([10, 13, 39, 52, 59, 70, 83, 104, 126], 7, 1)
     count += small([12, 95, 102, 105, 129, 187, 202, 212, 274, 325, 380,
                     399, 424, 437, 473, 483], 9, 2)
     for k in [1, 2, 3]:
         circulant(k)
-    print(f"Verified {count} exact entropy comparisons and 3 circulant checks.")
+    probability_bounds()
+    print(f"Verified {count} exact entropy comparisons, 3 circulant checks, and probability constants.")
 
 
 if __name__ == "__main__":
