@@ -66,4 +66,4 @@ Local reduction (checked against [158] §7; conditional on Draft #735): change a
 
 Local BV obstruction: in a disk of diameter <1 put summable-radius disjoint two-color split disks accumulating on a positive-area closed nowhere-dense set F, with a third exterior color. Finite perimeter holds, and the three interfaces at each diameter endpoint give a transition triangle. Closedness makes F a subset of its accumulation locus. This rules out local BV alone, not a global weak six-coloring.
 
-Draft #518 bd7ab517: same-palette Baire reduction plus hole filling without BV. Dense open components can all be simply connected of diameter at most one by laminar hulls and cofinal colours. Local finiteness and exclusion of exceptional contacts remain open. Hand proof/static pass.
+Draft #518 826c5a9c: maximal open first-label chambers have finite individual boundary lengths, but both ends of a unit contact can avoid all chamber closures. Such ghost pairs occur periodically in an exact Borel seven-colouring. Exclusion with six labels needs joint palette constraints. Static checks pass.
