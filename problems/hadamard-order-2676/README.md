@@ -113,3 +113,16 @@ Kumar's repository already covers most routes to 669:
   - Caveat: translating one sequence preserves solutions, so t0 ≠ 0 (O = I_4⊗shift) is not excluded. No border search was run.
 - Finish R3 for the |U| = 38 group with 44 orbits.
 - Any construction found here must be checked by exact H Hᵀ.
+
+## Turn 2 notes (17 Dec 2026, w-5; arguments and heuristics only)
+Short visit before moving on. Nothing new was searched.
+- **Complex route closed (argument).** A quaternary complex Hadamard matrix BH(1338,4) would give H(2676) by Turyn doubling. By Turyn's theorem, BH(2m,4) with m odd requires m to be a sum of two squares. 669 = 3·223 is not, so this route is out.
+- **Williamson route via BH(12) (heuristic).** A Baumert–Hall array of order 12 plus Williamson matrices W(223) would also give 2676. Random-model counting of the 37 or 111 PAF conditions predicts:
+  - about 0.06 U-invariant solutions for |U| = 6 (37 orbits);
+  - about 1e-7 solutions with no multiplier;
+  - Williamson counts falling off once (12.8/√v)^{v/2} drops below 1, which happens near v ≈ 164.
+  So W(223) is very likely absent. T(223) is the realistic Cooper–Wallis input, and it would settle both 2676 and 4460.
+- **T(223) is plausible but has no cheap search (heuristic plus argument).**
+  - Count: for |U| = 3 there are 75 orbits with 8 states each, about 2^225 assignments. There are 37 PAF conditions, and each sum has standard deviation ≈ √(223/4) ≈ 7.5, so each holds with probability ≈ 0.053. The predicted number of U-invariant T-matrix solutions is about 1e20.
+  - Reformulation: T-matrices are exactly GS quadruples (A,B,C,D) with ABCD = +1 pointwise. Fix the support split S = supp T1 ∪ supp T2. With X, X' = T1 ± T2 on S and Y, Y' = T3 ± T4 on S^c, the condition becomes PAF_X + PAF_X' + PAF_Y + PAF_Y' = 0 for four independent ±1 sequences, each on about 37 orbits.
+  - Cost: this is a 4-list problem with lists of about 2^37 per split. The PSD ≤ 446 filter keeps about 0.98^37 ≈ 0.5. On average there are about 0.1 solutions per split (there are C(75,37) ≈ 1e21 splits), so the route is not turn-scale without new structure. The same cost analysis explains why local search stalled at 103, 127 and 151 in R6.
