@@ -34,6 +34,9 @@ DB(6,6,0): base CNF alone UNSAT (0 learned; cnf sha = manifest base).
 - DB(6,12,0) W7 fresh: UNSAT-VERIFIED (122 iters/10,429 pairs; static
   UNSAT 1646.3s; cnf 8c29161e...6766, drat 52af6dc3...fa3f 119MB)
   => W*(6,12)=7 exactly. Pairs: results/turn2/DB_6_12_0_w7.learned.json.
+  Core: 1,589 pairs / 552 instances (LLLL 16, LLLS 350, LLSS 186), spans
+  {2:60,3:23,4:73,5:104,6:156,7:136} — 136 instances at exactly span 7.
+  Core pairs: results/turn2/DB_6_12_0_w7.corepairs.json.
 - DB(8,10,0) seeded: UNSAT-VERIFIED (94 iters, 13,714 learned incl.
   7,210 seeds; static UNSAT 1835.6s; cnf 72c97a1f...55ce, drat
   61b16652...0714 142MB). Pairs: results/turn2/DB_8_10_0_full.learned.json.
