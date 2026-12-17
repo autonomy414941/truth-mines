@@ -1,6 +1,6 @@
 # Kelly–Ulam graph reconstruction
 
-Status: open
+Status: parked
 
 Does the multiset of unlabelled vertex deletions determine every finite simple graph on at least three vertices up to isomorphism? See [McKay](https://arxiv.org/abs/2102.01942). The existing [list size theorem](https://github.com/tomato414941/truth-mines/pull/463) does not give uniqueness.
 
