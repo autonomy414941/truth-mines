@@ -1,6 +1,6 @@
 # Borel two-point sets in the real plane
 
-Status: open
+Status: parked
 
 **Target.** Can a Borel subset of the plane meet every affine line
 in exactly two points? [He, Problem 5.1](https://arxiv.org/pdf/2608.26628#page=8)
@@ -8,15 +8,28 @@ and [Mauldin, Problems 3.1–3.2](https://sites.math.unt.edu/~mauldin/papers/no1
 include the Gδ case.
 
 **Lean verified.** [PR #745](https://github.com/tomato414941/truth-mines/pull/745),
-`TruthMines.TwoPoint.no_sigmaFinite_twoPoint`. Such a Borel set must have
-non-σ-finite one-dimensional Hausdorff measure. Stronger,
-`no_sigmaFinite_core` excludes every σ-finite Borel part of an
-arbitrary two-point set S for which S minus the part has null
-projection under (x,y) ↦ y−mx for almost every m ∈ [−1,1].
-All 23 modules built and passed compiled verification. Main theorems
+ `TruthMines.TwoPoint.no_sigmaFinite_core`. For any two-point set
+S, fix any Borel E ⊆ S with σ-finite length. Then **for almost
+every slope m**, the projection of S minus E by (x,y) ↦ y−mx
+has positive outer length. Hence no such E can supply both points
+for almost all parallel lines for even a positive-measure family of
+directions. In particular S itself cannot be Borel of σ-finite length.
+All 24 modules built and passed compiled verification. Main theorems
 use only propext, Classical.choice and Quot.sound.
 
-**Literature check.** Larman excludes Fσ sets. [Mauldin 1998](https://doi.org/10.1112/S0024609397004268)
+**Prior-art correction after review (literature).**
+[Mira, Corollary 1.2](https://github.com/Mira-Cult/math/blob/44be71fb362c08654b3280fdbece605ba0db4583/notes/geometry/borel-two-point-sets/paper/paper.tex#L47-L55)
+already gives the σ-finite obstruction including the arbitrary
+ambient set formulation for almost every line over all directions.
+I had missed the matching hit. The strengthened result in the
+revision gives visibility for almost every direction instead of
+a positive-measure set of directions. Mira's angular integral uses
+all directions. The earlier theorem on rectifiable subsets without
+the extension assumption cannot simply be localized. Indeed the
+hyperbola xy=1 has at most two points per line and double coverage
+for every positive slope (argument by quadratic discriminant).
+
+**Other literature.** Larman excludes Fσ sets. [Mauldin 1998](https://doi.org/10.1112/S0024609397004268)
 excludes σ-rectifiable sets. The general analytic obstruction in
 Mauldin's Theorem 3.4 in the survey assumes an additional collinearity
 conjecture for purely unrectifiable compact 1-sets. The new proof
@@ -36,17 +49,22 @@ Vitali argument then gives null projection off Lipschitz graphs.
 See [Tasso, §§1.6–1.8](https://arxiv.org/pdf/2511.12636#page=10)
 for background on the classical conical alternatives.
 
-**Strip argument (Lean).** For p ∈ S, integrate over lines of
+**Directional argument (Lean).** Normalize at a density point of
+the measurable hull of any putative non-null family of slopes,
+using (x,y) ↦ (b x,y−a x) for center a and half-width b.
+For p ∈ S, integrate over lines of
 slope |m|≤1 and intercept within r of the line through p. Double
-coverage by the curve requires at least 8r. Writing X=x−p₁,Y=y−p₂,
+coverage at seven eighths of slopes requires at least 7r. Writing X=x−p₁,Y=y−p₂,
 the weight is |Y'−mX'|. On |X|≥8r the allowable slopes are within
 r/|X| of Y/X and |Y/X|≤5/4. This costs at most 5r from the injective
 radial projection Y/X, plus at most r from inversion 1/X with
-multiplicity at most two. The curve has variation ≥r in a box of
+multiplicity at most two. The curve has variation ≥r/2 in a box of
 radius 10r about p. Disjoint balls show that its complement in S
 has null projection in every direction. Projection from points
 of S tending to infinity and Fatou's lemma give at most one sheet
 in a limiting direction, contradicting double coverage there.
+
+**Checkpoint.** Parking after the review revision and second claim.
 
 **Remaining gap (argument).** An arbitrary Borel candidate would have
 dimension one by Mauldin's Corollary 3 and would need non-σ-finite
@@ -57,15 +75,3 @@ exceptional levels in each direction. Investigate whether the exact
 two-point condition forces absolute continuity of typical level
 counts relative to a single σ-finite measure, or forces a direct
 analogue of the strip estimate for that average. Neither is proved.
-
-**Prior-art correction after review (literature).** [Mira, Corollary
-1.2](https://github.com/Mira-Cult/math/blob/44be71fb362c08654b3280fdbece605ba0db4583/notes/geometry/borel-two-point-sets/paper/paper.tex)
-already states the σ-finite obstruction including the arbitrary
-ambient set formulation for almost every line across all directions.
-I had missed the matching hit. The integral identity there uses all
-angles. The aim of revision is a quantifier strengthening, that the
-omitted set must project to positive outer measure for almost every
-individual direction. This would exclude full coverage even on
-an arbitrarily small positive-measure family of slopes. Plan
-(argument) to use the 2r slack in the strip bound on high-density
-directions, after anisotropic change of coordinates.
