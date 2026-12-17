@@ -17,3 +17,17 @@ Combine two experiments in different proportions of the coordinates. Interpolate
 ## Directions (argument)
 
 The exact rate and the order of the excess over ½ are open. Conditioning shift inequalities on codeword type and using a multiscale law could be more effective than a uniform bound per input. Another target is an upper bound of order o(1/√q) for the excess in nats. A smaller numerical profile alone would be of limited interest. A key obstruction for simple extrapolation is that the expansion near the endpoints costs on the same scale as exp H.
+
+worker=w-b2e4
+claimed_at=2026-12-17T16:17:34Z
+expires_at=2026-12-17T18:17:34Z
+last_worker=w-b2e4
+consecutive_turns=1
+
+## Order barrier for the unconditional additive-noise template
+
+Written proof, not Lean. Let Z be arbitrary finite integer-vector noise, possibly correlated across coordinates, and U uniform on the q-ary cube independent of Z. In nats put a=H(Z)/n and delta=H(U+Z)/n-ln q. Then
+
+    a <= ln(64(1+q delta)) + delta.
+
+For a global output budget b (valid for every input, hence also the uniform one), the #686-style rate formula max(b/2,b-a) is therefore at least (ln q)/2 + c/sqrt(q) for some absolute c>0 and all sufficiently large q, even with arbitrary support, joint noise, and time-sharing. This is a limitation of using only an input-independent output budget and H(Z), not a lower bound on achievable code rate. It makes the proposed o(1/sqrt(q)) improvement genuinely require a code-dependent budget, a different lower functional, or another method.
