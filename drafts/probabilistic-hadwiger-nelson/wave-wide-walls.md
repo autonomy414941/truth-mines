@@ -3,47 +3,78 @@
 Fix the wave torus with periods \((L,3/4)\) and \((0,3/2)\),
 where \(L=923677693607/500000000000\). In the column
 \(0\le x<L\) require only that each horizontal slice of
-each of the two outer wall strips, of width \(2/3\), is
-monochromatic. The two labels may depend arbitrarily on
-height; the entire middle strip of width \(L-4/3\) may
-be coloured arbitrarily, with no bound on its number of
+each of the two outer wall strips, of width \(\rho\), is
+monochromatic, where
+\[
+ (L-\sqrt7/4)/2 < \rho\le 2/3 .
+\]
+For example \(\rho=3/5\) is allowed; its middle strip
+has width about \(0.647\). The two labels may depend
+arbitrarily on height; the entire middle strip may be
+coloured arbitrarily, with no bound on its number of
 regions or horizontal cuts. There is no proper colouring
 of this architecture with at most seven labels. Moreover
 its infimum mean defect over measurable seven-colourings
-is positive. This is a substantial relaxation of the
-one-cut architecture, but it still does not cover arbitrary
-colourings of the torus or the unrestricted plane.
+is positive. The earlier eight-colour one-cut construction
+has each wall width larger than \(2/3\), so eight is
+attainable. The fixed wall hypothesis still excludes
+arbitrary colourings of the torus and of the plane.
 
 ## Wall palettes and pointwise capacity
 
-Let \(\rho=2/3\). The two wall palettes are disjoint:
-if the same label occurs on opposite walls, take a
-vertical gap at most \(3/4\) by lifting. The available
-horizontal gaps fill the interval from \(L-2\rho\) to
-\(L\), which contains \([\sqrt7/4,1]\) in its interior,
-so a unit pair results.
+The two wall palettes are disjoint: if the same label
+occurs on opposite walls, take a vertical gap at most
+\(3/4\) by lifting. The available horizontal differences
+include the open interval from \(L-2\rho\) to \(L\),
+which contains \([\sqrt7/4,1]\) in its interior, so
+a unit pair results.
 
-For each wall label the set of its heights lies in a
-closed arc of length at most \(1/2\) on the height
-circle of circumference \(3/2\). Indeed, if two
-heights have shorter circular distance in
-\([1/2,3/4]\), the complementary lift has vertical
-gap in \([3/4,1]\); the walls permit the matching
-horizontal gap at most \(\sqrt7/4<\rho\).
-This contradicts properness. The arc conclusion follows
-by lifting relative to one height into
-\((-1/2,1/2)\), as in the one-cut argument. We use tight
-arcs, whose endpoints belong to the closure of the
-respective label sets.
+Put \(\tau=1/2\) and \(\epsilon=3/16\). On each wall,
+the three heights \(y,y+\tau,y+2\tau\) must have
+distinct labels by vertical unit steps modulo \(3/2\).
+Moreover, any two heights with shorter circular
+distance in \((\tau,\tau+\epsilon)\) have distinct
+labels on the wall. Indeed, write the distance as
+\(\tau+\delta\); the complementary lift requires a
+horizontal gap \(\sqrt{2\delta-\delta^2}\), smaller
+than \(\sqrt{87}/16<\rho\). This last exclusion
+also holds between closures of identical-label height
+sets when the tested distance is strictly inside the
+forbidden interval.
 
-At least three non-singleton wall labels are necessary
-on each side. If a wall has exactly three non-singleton
-labels, their arcs, of length at most \(1/2\), cover
-the height circle except possibly finitely many heights
-carrying singleton labels. They cover it entirely upon
-closure, and are three full half-unit bands. In each
-band interior, away from those finitely many exceptional
-heights, the label is prescribed.
+At least three non-singleton wall labels are needed
+on each side, by the vertical triangles after
+discarding the finitely many singleton heights and their
+\(\tau\)-translates. On a wall with exactly three
+non-singleton labels, the ordinary labels have a forced
+band structure. Let \(\pi_y\) be the permutation
+listing the labels at \(y,y+\tau,y+2\tau\), and let
+\(C:k\mapsto k+1\bmod3\) act on the three slots.
+If \(0<\delta<\epsilon\), the forbidden height
+differences imply that
+\(\pi_y^{-1}\pi_{y+\delta}C\) has no fixed slot.
+It is therefore \(C\) or \(C^2\), so the permissible
+increments \(\pi_y^{-1}\pi_{y+\delta}\) are \(I\) and
+\(C\). This reasoning applies between the surviving
+heights, a dense invariant set under \(\tau\).
+
+Locally on an interval of length less than \(\epsilon\),
+there can be at most one change of phase on this dense
+set: three distinct successive phases would give a
+forbidden \(C^2\) increment, and a return after a
+single increment is likewise forbidden. If both
+phases occur, their sets are separated by one point,
+with the order prescribed by \(C\). The resulting
+jumps are at least \(\epsilon\) apart; a jump can take
+either of its two phase values at the jump height.
+Since \(\pi_{y+\tau}=\pi_y C\), the set of jumps has
+period \(\tau\), and the number of jumps in a period
+is \(1\bmod3\). There cannot be four, since
+\(4\epsilon>\tau\). Thus there is exactly one jump
+each half-unit, and the three labels fill the interiors
+of three half-unit bands, off the discarded heights.
+The argument also works on a dense invariant set of
+density heights in the measurable setting.
 
 For any left wall label \(i\), write \(D_i(y)\) for the
 maximum of the shorter circular distances from \(y\)
@@ -116,21 +147,24 @@ of the distance functions and finiteness of the
 palettes this necessity holds also at the left
 boundaries. There \(S_L=\sqrt{15}/4\), so the first
 term of \(B\) forces \(D_i(a_j)\le1/4\): the
-chosen right label has its height set and its tight
-arc confined to the cell \([a_j-1/4,a_j+1/4]\).
+chosen right label has its height-set closure confined
+to the cell \([a_j-1/4,a_j+1/4]\).
 There are three distinct such hosts. A shared host
 for two left boundaries would have its height set
 confined to the single common endpoint, excluded here.
 
-Call the fourth right arc \(J\). The host arcs
-are confined to their respective cells and their
-closed union with \(J\) covers the height circle.
-A positive gap between consecutive hosts contains
-the midpoint between the two cells in its closure.
-The fourth label must cover every such gap, so its
-height-set closure contains that midpoint. Since
-\(J\) has length at most \(1/2\), there can be at
-most two positive gaps.
+Replace each host height set by its closed interval
+hull inside its cell, and let \(J\) be the closure of
+the fourth label's height set, without taking a hull.
+The host hulls together with \(J\) cover the circle.
+A positive gap between consecutive host hulls contains
+the midpoint between their cells in its closure.
+The fourth label covers every such gap, so \(J\)
+contains its midpoint. There cannot be three positive
+gaps: their midpoints are spaced \(1/2\), and a point
+of \(J\) arbitrarily close to, but different from, one
+midpoint would then have forbidden shorter distance
+in \((1/2,1/2+\epsilon)\) from one of the other two.
 
 At any test height \(y=a_j\pm1/8\), we have
 \(S_L=\sqrt{55}/8\). A right label satisfying the
@@ -157,18 +191,23 @@ The following cases contradict the requirement.
   \([3/4,5/4]\) to lie strictly above \(1\).
   These two requirements would force the fourth
   label to cover a whole interval from below \(1/2\)
-  to above \(1\), longer than \(1/2\).
+  to above \(1\), containing a forbidden pair of
+  heights.
 * With two positive gaps, rotate the height origin so
-  their midpoints are \(1/4\) and \(3/4\). Then \(J\)
-  is exactly the arc between them, with both endpoints
-  in the fourth label's closure. The two hosts outside
-  it must fill their cells: one of each host's ends
-  touches \(J\), and their other ends meet at the
-  midpoint of the third gap. At \(y=-1/8\) both
-  full hosts have \(D_i\ge3/8\), the fourth label
-  has its endpoint \(3/4\) at greater distance,
-  and every point of the remaining host cell
-  \([1/4,3/4]\) lies at circular distance at least
+  their midpoints are \(1/4\) and \(3/4\), both in \(J\).
+  The set \(J\) cannot include points immediately to
+  the left of \(1/4\) or to the right of \(3/4\), since
+  the distance to the opposite midpoint would lie in
+  the forbidden interval. The two outside hosts must
+  therefore reach their adjacent gap midpoints; their
+  remaining ends meet at the third midpoint, since
+  that gap is not positive. The outside hosts thus
+  fill their cells as interval hulls, and their hull
+  endpoints are in the closures of the label sets.
+  At \(y=-1/8\) both full hosts have \(D_i\ge3/8\),
+  the fourth label has its point \(3/4\) at greater
+  distance, and every point of the remaining host
+  cell \([1/4,3/4]\) lies at circular distance at least
   \(3/8\).
 
 This proves the exact obstruction.
@@ -186,9 +225,8 @@ common ball. Every interior point of a wall slice at
 a density height of its label is a density point of
 that planar colour. Central points are density points
 of their colours almost everywhere. Run the preceding
-argument with the essential wall height sets. The wall
-separation and short-arc argument use only these
-representatives. The capacity inequalities are necessary
+argument with the essential wall height sets. Wall separation, forbidden height differences, and the
+three-label band argument use only these representatives. The capacity inequalities are necessary
 almost everywhere, and the horizontal gap tests extend
 to all the indicated heights by continuity of the
 distance functions through non-boundary heights. In the
