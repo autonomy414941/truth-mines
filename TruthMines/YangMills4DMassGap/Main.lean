@@ -361,9 +361,22 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
      concrete `4 ≤ L 3` witness `zeroSliceClover_coord3_shift_two_sep`, and
      `pastLinkGibbsFluctSum_and_blockFoldedTransfer_zeroSliceSeparatedBilinearOctahedralClover_ge_wilsonVariance`),
      paired with the exact orthogonal block-thickness increment decomposition across `1 ≤ ℓ₁ ≤ ℓ₂`
-     (`blockFoldedTransfer_fluct_eq_add_thickness_increment`) and the collar-only single-slice
+     (`blockFoldedTransfer_fluct_eq_add_thickness_increment`), the collar-only single-slice
      ceiling / collective slab-residual lower bound
-     (`collarOnly_pastLinkGibbsFluctSum_ceiling_and_collectiveSlabResidual_ge`).
+     (`collarOnly_pastLinkGibbsFluctSum_ceiling_and_collectiveSlabResidual_ge`), the finite-torus
+     quantitative ceiling and **weak-coupling (`β → ∞`) continuum No-Go & sharp `O(a(β_k))` rate
+     ceiling** under `hsingle_step` and `htemp_sched` for fixed-thickness (`ℓ₀ ≥ 2`) and
+     even-position (`2 * s`) single-slice (`ℓ = 1`) / arbitrary-length collar-only variance-ratio
+     floors (`fixedThickness_and_evenPosition_collarOnly_varianceRatio_le_of_singleStep`,
+     `continuum_no_uniform_fixedThickness_or_evenPosition_collarOnly_floor_of_singleStep`:
+     `1 - (qseq k)² ≤ ((2 * ℓ₀ * B_step) / δ + ε) * a(βseq k) → 0`, ruling out constant `q₀ < 1`),
+     and the exact `ℓ`-rung interior-slab link update decomposition, `Var_β(h)`-normalized
+     beyond-thickness-1 multiscale contraction, and `O(a)` per-rung reconciliation
+     (`blockFoldedTransfer_fluct_eq_sum_unitRungs_and_interiorSlabUpdates`,
+     `wilsonVariance_beyondUnitStep_and_slabContraction_of_perRungFloor`,
+     `hasSpatialCollarConditionalVarianceFloor_of_spacingScaledPerRungFloor`: proving that an
+     `O(a)` per-rung floor `2 * γ_phys * a` across `ℓ = ⌈d_blk / a⌉` rungs yields uniform
+     `q₀ = exp(-γ_phys * d_blk) ∈ (0, 1)`).
    - Common-subsequence `δ` vs. `2δ` continuous-time shift-ratio identity, quantitative floor
      `exp(-B_step) ≤ H_δ(δ)`, and physical effective-mass equality
      `exists_subseq_spIso_singleStep_delta_and_twoDelta_shiftIdentity_and_same_massGap`:

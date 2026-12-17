@@ -26,16 +26,29 @@ Extends `CenterNeutralClusterGap` and `ContinuumSpectralAndOctahedral` in two di
    `zeroSliceClover_coord3_shift_two_sep`,
    `pastLinkGibbsFluctSum_and_blockFoldedTransfer_zeroSliceSeparatedBilinearOctahedralClover_ge_wilsonVariance`,
    `blockFoldedTransfer_fluct_eq_add_thickness_increment`,
-   `collarOnly_pastLinkGibbsFluctSum_ceiling_and_collectiveSlabResidual_ge`):
+   `collarOnly_pastLinkGibbsFluctSum_ceiling_and_collectiveSlabResidual_ge`,
+   `fixedThickness_and_evenPosition_collarOnly_varianceRatio_le_of_singleStep`,
+   `continuum_no_uniform_fixedThickness_or_evenPosition_collarOnly_floor_of_singleStep`,
+   `blockFoldedTransfer_fluct_eq_sum_unitRungs_and_interiorSlabUpdates`,
+   `wilsonVariance_beyondUnitStep_and_slabContraction_of_perRungFloor`,
+   `hasSpatialCollarConditionalVarianceFloor_of_spacingScaledPerRungFloor`):
    Proves exact commutativity of single-link heat-bath updates across plaquette-disjoint links and
    order-invariance `pastLinkGibbsFluctSum [e₁, e₂] = pastLinkGibbsFluctSum [e₂, e₁]`, yielding
    deterministic fixed-order `Var_β(H)`-normalized conditional-Gibbs fluctuation lower bounds
    across all 4-parameter nonlinear cross-slice bilinear polynomials (`1 ≤ k`) and spatially
-   separated zero-slice bilinear polynomials (`k = 0`, instantiated concretely for `4 ≤ L 3`),
-   while orthogonally decomposing `⟨(h - blockFoldedTransfer M k β ℓ h)²⟩_β` across slab thickness
-   `1 ≤ ℓ₁ ≤ ℓ₂` to show that collar-only update lists are capped by the single-slice (`ℓ = 1`)
-   fluctuation and leave the entire `ℓ`-dependent multiscale slab increment inside the discarded
-   collective residual.
+   separated zero-slice bilinear polynomials (`k = 0`, instantiated concretely for `4 ≤ L 3`);
+   proves an **all-`β` finite-torus quantitative ceiling and weak-coupling (`β → ∞`) No-Go theorem**
+   showing under `hsingle_step` and `htemp_sched` that any uniform variance-ratio floor `1 - q_k²`
+   across fixed lattice thickness `ℓ₀ ≥ 2` (`(s + 1) * ℓ₀ ≤ M_k`)—and hence across **even positions
+   `2s` (`2(s + 1) ≤ M_k`) for single-slice `ℓ = 1` conditional variance or arbitrary-length
+   collar-only update lists `es ⊆ IsPastFoldedLink M_k (2s)`**—must vanish at explicit rate
+   `O(1 / m_k) = O(a(β_k)) → 0` (ruling out any constant `q₀ < 1` from fixed-thickness or
+   collar-only updates); and conversely proves that extending updates to interior-slab links across
+   all `ℓ_k = ⌈d_blk / a(β_k)⌉` unit rungs (`∑_{j=0}^{ℓ-1} ⟨(T_j h - T_{j+1} h)²⟩_β`) allows an
+   **`O(a(β_k))` infinitesimal per-rung gauge-invariant floor `η_k = 2 γ_phys a(β_k)`** to compound
+   into uniform `q₀ = exp(-γ_phys d_blk) < 1` in `HasSpatialCollarConditionalVarianceFloor`, with
+   `(1 - O(a(β_k)))` of the variance reduction carried by the beyond-thickness-1 multiscale
+   increment `⟨(T_1 h - T_ℓ h)²⟩_β`.
 
 2. **Common-Subsequence Reference-Time Shift Identity `H_{2δ}(t) = H_δ(t + δ) / H_δ(δ)`,
    Quantitative Floor `exp(-B_step) ≤ H_δ(δ)`, and Exact Continuum Mass Invariance
@@ -2337,6 +2350,876 @@ theorem collarOnly_pastLinkGibbsFluctSum_ceiling_and_collectiveSlabResidual_ge
   intro q hhg hfloor
   have hfl := hfloor h hh hhg hh_bd
   exact ⟨by linarith [hfl, hdecomp], by linarith [hfl, hdecomp, hceil1]⟩
+
+/-- **Finite-Torus Quantitative Ceiling on Fixed-Thickness (`ℓ₀ ≥ 2`) and Even-Position (`2 * s`)
+Single-Slice (`ℓ = 1`) / Collar-Only Variance-Ratio Floors Under a Single-Step Reference Ceiling**:
+Substitutes doubled reference lag `2 * m` (`1 ≤ m`, `4 * m ≤ (M / ℓ₀) * ℓ₀`) and fixed slab
+thickness `ℓ₀ ≥ 2` into `octahedralPlaquette_halfIntervalRatio_sq_le_of_centeredSlabCovariance`
+together with `halfIntervalLogStepSum_two_mul_le_of_singleStep` and
+`hasCenteredGaugeInvariantSlabCovarianceDecay_iff_spatialCollarVarianceFloor`:
+1. Whenever `HasSpatialCollarConditionalVarianceFloor N L M (s * ℓ₀) ℓ₀ β q` (`0 < q ≤ 1`) holds
+   across all block positions `s` with `(s + 1) * ℓ₀ ≤ M`, the variance-ratio floor `1 - q²` is
+   bounded *above* by `((ℓ₀ : ℝ) * (2 * B_step + E_oct)) / (m : ℝ)`;
+2. Specializing to `ℓ₀ = 2` via `blockFoldedTransfer_fluct_eq_add_thickness_increment` (`1 ≤ 2`)
+   and `collarOnly_pastLinkGibbsFluctSum_ceiling_and_collectiveSlabResidual_ge`, any variance-ratio
+   floor `1 - q²` holding uniformly across **all even collar positions `2 * s` (`2 * (s + 1) ≤ M`)**
+   for either the full single-slice (`ℓ = 1`) conditional variance
+   `HasSpatialCollarConditionalVarianceFloor N L M (2 * s) 1 β q` or arbitrary-length collar-only
+   update lists `es ⊆ IsPastFoldedLink M (2 * s)` satisfies
+   `1 - q² ≤ (2 * (2 * B_step + E_oct₂)) / (m : ℝ)`. -/
+theorem fixedThickness_and_evenPosition_collarOnly_varianceRatio_le_of_singleStep
+    {N : ℕ} (hN : 2 ≤ N) {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M ℓ₀ m : ℕ}
+    (heven : L 0 = 2 * M) (hM2 : 2 ≤ M) (hLs : ∀ i : Fin 3, 3 ≤ L i.succ)
+    (hℓ₀ : 2 ≤ ℓ₀) (hm1 : 1 ≤ m) (h4m : 4 * m ≤ (M / ℓ₀) * ℓ₀)
+    {β q B_step : ℝ} (hβ : 0 < β) (hq_pos : 0 < q) (hq_le1 : q ≤ 1)
+    (x : Site4D L)
+    (hstep : (m : ℝ) *
+      Real.log
+        (sliceConnectedCorrelator N L β (zeroSliceOctahedralScalarPlaquette x) m /
+          sliceConnectedCorrelator N L β (zeroSliceOctahedralScalarPlaquette x) (m + 1)) ≤
+      B_step) :
+    let K_oct : ℝ := (144 * Real.exp (156 * β) * (2 + 768 * (N : ℝ) ^ 6 / β ^ 4)) /
+      haarTraceVariance N
+    let E_oct : ℝ := (((2 * m : ℕ) : ℝ) ^ 2 * Real.log K_oct) /
+      (((M / ℓ₀) * ℓ₀ - 2 * m : ℕ) : ℝ)
+    ((∀ s : ℕ, (s + 1) * ℓ₀ ≤ M →
+        HasSpatialCollarConditionalVarianceFloor N L M (s * ℓ₀) ℓ₀ β q) →
+      -Real.log q ≤ ((ℓ₀ : ℝ) * (2 * B_step + E_oct)) / (2 * (m : ℝ)) ∧
+        1 - q ^ 2 ≤ ((ℓ₀ : ℝ) * (2 * B_step + E_oct)) / (m : ℝ)) ∧
+    (ℓ₀ = 2 →
+      ((∀ s : ℕ, 2 * (s + 1) ≤ M →
+          HasSpatialCollarConditionalVarianceFloor N L M (2 * s) 1 β q) ∨
+        (∀ s : ℕ, 2 * (s + 1) ≤ M →
+          ∀ (h : GaugeConfig N L → ℝ), Continuous h →
+            (∀ (γ : Site4D L → SUN N) (U : GaugeConfig N L), h (gaugeTransform γ U) = h U) →
+            (∀ U₁ U₂ : GaugeConfig N L,
+              (∀ e : Link4D L, IsFoldedBoundarySpatialLink M (2 * s) e → U₁ e = U₂ e) →
+              h U₁ = h U₂) →
+            ∃ es : List (Link4D L),
+              (∀ e ∈ es, IsPastFoldedLink M (2 * s) e) ∧
+              (1 - q ^ 2) * wilsonVariance N L β h ≤ pastLinkGibbsFluctSum N L es β h)) →
+      1 - q ^ 2 ≤ (2 * (2 * B_step + E_oct)) / (m : ℝ)) := by
+  intro K_oct E_oct
+  have hmain :
+      (∀ s : ℕ, (s + 1) * ℓ₀ ≤ M →
+        HasSpatialCollarConditionalVarianceFloor N L M (s * ℓ₀) ℓ₀ β q) →
+      -Real.log q ≤ ((ℓ₀ : ℝ) * (2 * B_step + E_oct)) / (2 * (m : ℝ)) ∧
+        1 - q ^ 2 ≤ ((ℓ₀ : ℝ) * (2 * B_step + E_oct)) / (m : ℝ) := by
+    intro hcollar
+    have hslab : HasCenteredGaugeInvariantSlabCovarianceDecay N L M ℓ₀ β q :=
+      (hasCenteredGaugeInvariantSlabCovarianceDecay_iff_spatialCollarVarianceFloor
+        heven hℓ₀ β q).mpr hcollar
+    have hKM : (M / ℓ₀) * ℓ₀ ≤ M := Nat.div_mul_le_self M ℓ₀
+    let C := sliceConnectedCorrelator N L β (zeroSliceOctahedralScalarPlaquette x)
+    have hall_pos : ∀ τ : ℕ, 0 < C τ :=
+      (zeroSliceOctahedralScalarPlaquette_correlator_pos_and_ratio_ge
+        hN heven hM2 hLs hβ x).1
+    have hlc : ∀ τ : ℕ, m + 1 ≤ τ → τ ≤ 2 * m → (C τ) ^ 2 ≤ C (τ - 1) * C (τ + 1) :=
+      fun τ hlo hhi => sliceConnectedCorrelator_unit_logConvex
+        heven hM2 (le_of_lt hβ)
+        (isZeroSliceSpatialObservable_zeroSliceOctahedralScalarPlaquette x)
+        (zeroSliceOctahedralScalarPlaquette_gaugeTransform x)
+        (continuous_zeroSliceOctahedralScalarPlaquette x) (by omega) (by omega)
+    have hlog2 : halfIntervalLogStepSum C (2 * m) ≤ B_step :=
+      halfIntervalLogStepSum_two_mul_le_of_singleStep C hm1
+        (fun τ _ _ => hall_pos τ) hlc hstep
+    have hhalf2 : Real.exp (-B_step) * C ((2 * m) / 2) ≤ C (2 * m) :=
+      (halfIntervalLogStepSum_le_iff_exp_neg_mul_le C (2 * m)
+        (fun d _ => hall_pos ((2 * m) / 2 + d)) B_step).mp hlog2
+    have hgate := (octahedralPlaquette_halfIntervalRatio_sq_le_of_centeredSlabCovariance
+      hN heven hM2 hLs hℓ₀ (by omega : 2 ≤ 2 * m)
+      (by omega : 2 * (2 * m) ≤ (M / ℓ₀) * ℓ₀)
+      hβ hq_pos hq_le1 (Real.exp_pos (-B_step)) hslab x hhalf2).2
+    have hsq_exp : (Real.exp (-B_step)) ^ 2 = Real.exp (-2 * B_step) := by
+      rw [← Real.exp_nat_mul]
+      congr 1; push_cast; ring
+    rw [hsq_exp] at hgate
+    have hexp_ineq :
+        -2 * B_step ≤ -((-Real.log q) / (ℓ₀ : ℝ)) * ((2 * m : ℕ) : ℝ) + E_oct :=
+      Real.exp_le_exp.mp hgate
+    have hℓ_pos : (0 : ℝ) < (ℓ₀ : ℝ) := Nat.cast_pos.mpr (by omega)
+    have hm_pos : (0 : ℝ) < (m : ℝ) := Nat.cast_pos.mpr hm1
+    have h2m_cast : ((2 * m : ℕ) : ℝ) = 2 * (m : ℝ) := by push_cast; ring
+    rw [h2m_cast] at hexp_ineq
+    have hlogq_le : -Real.log q ≤ ((ℓ₀ : ℝ) * (2 * B_step + E_oct)) / (2 * (m : ℝ)) := by
+      rw [le_div_iff₀ (by positivity : (0 : ℝ) < 2 * (m : ℝ))]
+      have hmulℓ := mul_le_mul_of_nonneg_left
+        (by linarith : ((-Real.log q) / (ℓ₀ : ℝ)) * (2 * (m : ℝ)) ≤ 2 * B_step + E_oct)
+        (le_of_lt hℓ_pos)
+      have hcancel : (ℓ₀ : ℝ) * (((-Real.log q) / (ℓ₀ : ℝ)) * (2 * (m : ℝ))) =
+          (-Real.log q) * (2 * (m : ℝ)) := by
+        have hℓ_ne : (ℓ₀ : ℝ) ≠ 0 := ne_of_gt hℓ_pos
+        field_simp [hℓ_ne]
+      linarith
+    have h1_sub_q2 : 1 - q ^ 2 ≤ -2 * Real.log q := by
+      have hq2_pos : 0 < q ^ 2 := pow_pos hq_pos 2
+      have hexp_q2 : Real.exp (2 * Real.log q) = q ^ 2 := by
+        have hlog2q : 2 * Real.log q = Real.log (q ^ 2) := by
+          rw [Real.log_pow]; push_cast; rfl
+        rw [hlog2q, Real.exp_log hq2_pos]
+      have h1 := Real.add_one_le_exp (2 * Real.log q)
+      rw [hexp_q2] at h1
+      linarith
+    have h1_le : 1 - q ^ 2 ≤ ((ℓ₀ : ℝ) * (2 * B_step + E_oct)) / (m : ℝ) := by
+      calc
+        1 - q ^ 2 ≤ -2 * Real.log q := h1_sub_q2
+        _ = 2 * (-Real.log q) := by ring
+        _ ≤ 2 * (((ℓ₀ : ℝ) * (2 * B_step + E_oct)) / (2 * (m : ℝ))) :=
+              mul_le_mul_of_nonneg_left hlogq_le (by norm_num)
+        _ = ((ℓ₀ : ℝ) * (2 * B_step + E_oct)) / (m : ℝ) := by
+              have hm_ne : (m : ℝ) ≠ 0 := ne_of_gt hm_pos
+              field_simp [hm_ne]
+    exact ⟨hlogq_le, h1_le⟩
+  refine ⟨hmain, fun hℓ2 hhyp => ?_⟩
+  have hcol2 : ∀ s : ℕ, (s + 1) * ℓ₀ ≤ M →
+      HasSpatialCollarConditionalVarianceFloor N L M (s * ℓ₀) ℓ₀ β q := by
+    intro s hsM
+    subst hℓ2
+    have hs2 : 2 * (s + 1) ≤ M := by omega
+    have hmul_comm : s * 2 = 2 * s := Nat.mul_comm s 2
+    rw [hmul_comm]
+    have hunit : HasSpatialCollarConditionalVarianceFloor N L M (2 * s) 1 β q := by
+      rcases hhyp with hfl1 | hdir1
+      · exact hfl1 s hs2
+      · refine hasSpatialCollarConditionalVarianceFloor_of_pastLinkGibbsFluctSum_ratio
+          heven le_rfl (by omega : 2 * s + 1 ≤ M) β q ?_
+        intro h hh hhg hh_bd
+        rcases hdir1 s hs2 h hh hhg hh_bd with ⟨es, hes, hge⟩
+        refine ⟨es, ?_, hge⟩
+        simpa only [Nat.add_sub_cancel] using hes
+    intro h hh hhg hh_bd
+    have hh_past : ∀ U₁ U₂ : GaugeConfig N L,
+        (∀ e : Link4D L, IsPastFoldedLink M (2 * s) e → U₁ e = U₂ e) → h U₁ = h U₂ :=
+      fun _ _ heq => hh_bd _ _ fun e he => heq e he.isPastFoldedLink
+    exact le_trans (hunit h hh hhg hh_bd)
+      (blockFoldedTransfer_fluct_eq_add_thickness_increment
+        heven le_rfl (by decide : 1 ≤ 2) (by omega : 2 * s + 2 ≤ M) β hh hh_past).2
+  have hres := (hmain hcol2).2
+  rwa [hℓ2, Nat.cast_ofNat] at hres
+
+/-- **Weak-Coupling (`β → ∞`) Continuum No-Go & Sharp `O(a(β_k))` Rate Ceiling for Fixed-Thickness
+(`ℓ₀ ≥ 2`), Single-Slice (`ℓ = 1`), and Collar-Only Variance-Ratio Floors Under `hsingle_step`**:
+Along any continuum scaling sequence `(Lseq k, Mseq k, βseq k, mseq k)` (`Lseq k 0 = 2 * Mseq k`,
+`∀ k i, 3 ≤ Lseq k i.succ`, `βseq k → ∞`, `mseq k * a(βseq k) → δ > 0`,
+`((mseq k)² * βseq k) / Mseq k → 0`) satisfying the single-step reference-time ceiling
+`(mseq k : ℝ) * log(C_k(mseq k) / C_k(mseq k + 1)) ≤ B_step`:
+1. Any fixed-lattice-thickness (`ℓ₀ ≥ 2`) collar variance-ratio sequence `1 - (qseq k)²` holding
+   across `(s + 1) * ℓ₀ ≤ Mseq k` must decay at explicit `O(a(βseq k))` rate:
+   `∀ ε > 0, ∀ᶠ k in atTop, 1 - (qseq k)² ≤ ((2 * ℓ₀ * B_step) / δ + ε) * a(βseq k)`,
+   forcing `1 - (qseq k)² → 0`, `qseq k → 1`, and **ruling out any constant `q₀ ∈ (0, 1)`**;
+2. Specializing to `ℓ₀ = 2`, any variance-ratio sequence `1 - (qseq k)²` holding uniformly across
+   **all even positions `2 * s` (`2 * (s + 1) ≤ Mseq k`)** for either the full single-slice (`ℓ = 1`)
+   conditional variance `HasSpatialCollarConditionalVarianceFloor N (Lseq k) (Mseq k) (2 * s) 1`
+   or arbitrary-length collar-only update lists `es ⊆ IsPastFoldedLink (Mseq k) (2 * s)` satisfies
+   `∀ ε > 0, ∀ᶠ k in atTop, 1 - (qseq k)² ≤ ((4 * B_step) / δ + ε) * a(βseq k)` and
+   `1 - (qseq k)² → 0`—proving machine-checked that collar-only updates (of *any* length) and
+   thickness-1 conditional variance cannot supply a `β`-uniform `q₀ < 1` across even collar positions
+   in the weak-coupling continuum regime. -/
+theorem continuum_no_uniform_fixedThickness_or_evenPosition_collarOnly_floor_of_singleStep
+    {N : ℕ} (hN : 2 ≤ N) {Λ_L δ B_step : ℝ}
+    (hΛ : 0 < Λ_L) (hδ : 0 < δ)
+    (Lseq : ℕ → Fin 4 → ℕ) [∀ k μ, NeZero (Lseq k μ)]
+    (Mseq : ℕ → ℕ) (heven : ∀ k, Lseq k 0 = 2 * Mseq k)
+    (hLs : ∀ k (i : Fin 3), 3 ≤ Lseq k i.succ)
+    (βseq : ℕ → ℝ) (hβ_top : Tendsto βseq atTop atTop)
+    (xseq : ∀ k, Site4D (Lseq k))
+    (mseq : ℕ → ℕ)
+    (hmesh : Tendsto (fun k => (mseq k : ℝ) * twoLoopLatticeSpacing N Λ_L (βseq k))
+      atTop (nhds δ))
+    (htemp_sched : Tendsto
+      (fun k => ((mseq k : ℝ) ^ 2 * βseq k) / (Mseq k : ℝ))
+      atTop (nhds 0))
+    (hsingle_step : ∀ᶠ k in atTop,
+      (mseq k : ℝ) *
+        Real.log
+          (sliceConnectedCorrelator N (Lseq k) (βseq k)
+              (zeroSliceOctahedralScalarPlaquette (xseq k)) (mseq k) /
+            sliceConnectedCorrelator N (Lseq k) (βseq k)
+              (zeroSliceOctahedralScalarPlaquette (xseq k)) (mseq k + 1)) ≤
+      B_step) :
+    (∀ {ℓ₀ : ℕ}, 2 ≤ ℓ₀ →
+      (∀ (qseq : ℕ → ℝ),
+        (∀ᶠ k in atTop, 0 < qseq k ∧ qseq k ≤ 1) →
+        (∀ᶠ k in atTop, ∀ s : ℕ, (s + 1) * ℓ₀ ≤ Mseq k →
+          HasSpatialCollarConditionalVarianceFloor N (Lseq k) (Mseq k)
+            (s * ℓ₀) ℓ₀ (βseq k) (qseq k)) →
+        (∀ ε : ℝ, 0 < ε → ∀ᶠ k in atTop,
+          1 - (qseq k) ^ 2 ≤
+            (((2 * (ℓ₀ : ℝ) * B_step) / δ + ε) *
+              twoLoopLatticeSpacing N Λ_L (βseq k))) ∧
+          Tendsto (fun k => 1 - (qseq k) ^ 2) atTop (nhds 0)) ∧
+      (∀ q₀ : ℝ, 0 < q₀ → q₀ < 1 →
+        ¬(∀ᶠ k in atTop, ∀ s : ℕ, (s + 1) * ℓ₀ ≤ Mseq k →
+          HasSpatialCollarConditionalVarianceFloor N (Lseq k) (Mseq k)
+            (s * ℓ₀) ℓ₀ (βseq k) q₀))) ∧
+    (∀ (qseq : ℕ → ℝ),
+      (∀ᶠ k in atTop, 0 < qseq k ∧ qseq k ≤ 1) →
+      (∀ᶠ k in atTop,
+        (∀ s : ℕ, 2 * (s + 1) ≤ Mseq k →
+          HasSpatialCollarConditionalVarianceFloor N (Lseq k) (Mseq k)
+            (2 * s) 1 (βseq k) (qseq k)) ∨
+        (∀ s : ℕ, 2 * (s + 1) ≤ Mseq k →
+          ∀ (h : GaugeConfig N (Lseq k) → ℝ), Continuous h →
+            (∀ (γ : Site4D (Lseq k) → SUN N) (U : GaugeConfig N (Lseq k)),
+              h (gaugeTransform γ U) = h U) →
+            (∀ U₁ U₂ : GaugeConfig N (Lseq k),
+              (∀ e : Link4D (Lseq k), IsFoldedBoundarySpatialLink (Mseq k) (2 * s) e →
+                U₁ e = U₂ e) → h U₁ = h U₂) →
+            ∃ es : List (Link4D (Lseq k)),
+              (∀ e ∈ es, IsPastFoldedLink (Mseq k) (2 * s) e) ∧
+              (1 - (qseq k) ^ 2) * wilsonVariance N (Lseq k) (βseq k) h ≤
+                pastLinkGibbsFluctSum N (Lseq k) es (βseq k) h)) →
+      (∀ ε : ℝ, 0 < ε → ∀ᶠ k in atTop,
+        1 - (qseq k) ^ 2 ≤
+          (((4 * B_step) / δ + ε) *
+            twoLoopLatticeSpacing N Λ_L (βseq k))) ∧
+        Tendsto (fun k => 1 - (qseq k) ^ 2) atTop (nhds 0)) := by
+  have hN1 : 1 ≤ N := by omega
+  let aseq : ℕ → ℝ := fun k => twoLoopLatticeSpacing N Λ_L (βseq k)
+  have ha0 : Tendsto aseq atTop (nhds 0) :=
+    (tendsto_twoLoopLatticeSpacing_zero hN1 hΛ).comp hβ_top
+  have ha_pos_ev : ∀ᶠ k in atTop, 0 < aseq k := by
+    filter_upwards [hβ_top.eventually_gt_atTop 0] with k hβk
+    exact twoLoopLatticeSpacing_pos hN1 hΛ hβk
+  have hM_pos : ∀ k, 1 ≤ Mseq k := by
+    intro k
+    have hne : Lseq k 0 ≠ 0 := NeZero.ne (Lseq k 0)
+    rw [heven k] at hne
+    omega
+  have hm1_ev : ∀ᶠ k in atTop, 1 ≤ mseq k := by
+    filter_upwards [hmesh.eventually (lt_mem_nhds (half_lt_self hδ)),
+      ha0.eventually (gt_mem_nhds (half_pos hδ)), ha_pos_ev] with k hkm hka hkap
+    by_contra hlt
+    have hm0 : mseq k = 0 := by omega
+    rw [hm0, Nat.cast_zero, zero_mul] at hkm
+    linarith
+  have hM_top : Tendsto (fun k => (Mseq k : ℝ)) atTop atTop := by
+    rw [Filter.tendsto_atTop]
+    intro B
+    let B' : ℝ := max B 1
+    have hB'_pos : 0 < B' := by positivity
+    filter_upwards [hm1_ev, hβ_top.eventually_ge_atTop 1,
+      htemp_sched.eventually (gt_mem_nhds (div_pos zero_lt_one (by linarith : (0 : ℝ) < B' + 1)))]
+      with k hm1k hβ1 htk
+    have hMp : (0 : ℝ) < (Mseq k : ℝ) := Nat.cast_pos.mpr (hM_pos k)
+    have hm_ge1 : (1 : ℝ) ≤ (mseq k : ℝ) := Nat.one_le_cast.mpr hm1k
+    have hnum_ge1 : (1 : ℝ) ≤ (mseq k : ℝ) ^ 2 * βseq k := by nlinarith
+    have hmul1 : ((mseq k : ℝ) ^ 2 * βseq k) < (1 / (B' + 1)) * (Mseq k : ℝ) :=
+      (div_lt_iff₀ hMp).mp htk
+    have hmul2 : (B' + 1) * 1 < (Mseq k : ℝ) := by
+      have h := mul_lt_mul_of_pos_left (lt_of_le_of_lt hnum_ge1 hmul1) (by linarith : (0 : ℝ) < B' + 1)
+      have hne : B' + 1 ≠ 0 := by linarith
+      have hrw : (B' + 1) * ((1 / (B' + 1)) * (Mseq k : ℝ)) = (Mseq k : ℝ) := by
+        field_simp [hne]
+      rwa [hrw] at h
+    have hleB : B ≤ B' := le_max_left B 1
+    linarith
+  have hm_div_M : Tendsto (fun k => (mseq k : ℝ) / (Mseq k : ℝ)) atTop (nhds 0) := by
+    refine squeeze_zero_norm' ?_ htemp_sched
+    filter_upwards [hm1_ev, hβ_top.eventually_ge_atTop 1] with k hm1k hβ1
+    have hMp : (0 : ℝ) ≤ (Mseq k : ℝ) := Nat.cast_nonneg (Mseq k)
+    have hm_ge1 : (1 : ℝ) ≤ (mseq k : ℝ) := Nat.one_le_cast.mpr hm1k
+    rw [Real.norm_of_nonneg (div_nonneg (by linarith) hMp)]
+    refine div_le_div_of_nonneg_right ?_ hMp
+    nlinarith
+  have hcore : ∀ {ℓ₀ : ℕ}, 2 ≤ ℓ₀ →
+      ∀ (qseq : ℕ → ℝ),
+      (∀ᶠ k in atTop, 0 < qseq k ∧ qseq k ≤ 1) →
+      (∀ᶠ k in atTop,
+        ((∀ s : ℕ, (s + 1) * ℓ₀ ≤ Mseq k →
+          HasSpatialCollarConditionalVarianceFloor N (Lseq k) (Mseq k)
+            (s * ℓ₀) ℓ₀ (βseq k) (qseq k)) ∨
+        (ℓ₀ = 2 ∧
+          ((∀ s : ℕ, 2 * (s + 1) ≤ Mseq k →
+            HasSpatialCollarConditionalVarianceFloor N (Lseq k) (Mseq k)
+              (2 * s) 1 (βseq k) (qseq k)) ∨
+          (∀ s : ℕ, 2 * (s + 1) ≤ Mseq k →
+            ∀ (h : GaugeConfig N (Lseq k) → ℝ), Continuous h →
+              (∀ (γ : Site4D (Lseq k) → SUN N) (U : GaugeConfig N (Lseq k)),
+                h (gaugeTransform γ U) = h U) →
+              (∀ U₁ U₂ : GaugeConfig N (Lseq k),
+                (∀ e : Link4D (Lseq k), IsFoldedBoundarySpatialLink (Mseq k) (2 * s) e →
+                  U₁ e = U₂ e) → h U₁ = h U₂) →
+              ∃ es : List (Link4D (Lseq k)),
+                (∀ e ∈ es, IsPastFoldedLink (Mseq k) (2 * s) e) ∧
+                (1 - (qseq k) ^ 2) * wilsonVariance N (Lseq k) (βseq k) h ≤
+                  pastLinkGibbsFluctSum N (Lseq k) es (βseq k) h))))) →
+      (∀ ε : ℝ, 0 < ε → ∀ᶠ k in atTop,
+        1 - (qseq k) ^ 2 ≤
+          (((2 * (ℓ₀ : ℝ) * B_step) / δ + ε) * aseq k)) ∧
+        Tendsto (fun k => 1 - (qseq k) ^ 2) atTop (nhds 0) := by
+    intro ℓ₀ hℓ₀ qseq hq_ev hfl_ev
+    set C_const : ℝ := (144 * (2 + 768 * (N : ℝ) ^ 6)) / haarTraceVariance N
+    have hC_pos : 0 < C_const :=
+      div_pos (by positivity) (haarTraceVariance_pos hN)
+    let K_k : ℕ → ℝ := fun k =>
+      (144 * Real.exp (156 * βseq k) * (2 + 768 * (N : ℝ) ^ 6 / (βseq k) ^ 4)) /
+        haarTraceVariance N
+    let E_k : ℕ → ℝ := fun k =>
+      (((2 * mseq k : ℕ) : ℝ) ^ 2 * Real.log (K_k k)) /
+        ((((Mseq k / ℓ₀) * ℓ₀ - 2 * mseq k : ℕ) : ℝ))
+    have hgeom_ev : ∀ᶠ k in atTop,
+        2 ≤ Mseq k ∧ 4 * mseq k ≤ (Mseq k / ℓ₀) * ℓ₀ ∧
+          (Mseq k : ℝ) / 2 ≤ (((Mseq k / ℓ₀) * ℓ₀ - 2 * mseq k : ℕ) : ℝ) := by
+      filter_upwards [hM_top.eventually_ge_atTop (4 * (ℓ₀ : ℝ) + 4),
+        hm_div_M.eventually (gt_mem_nhds (by norm_num : (0 : ℝ) < 1 / 16))] with k hMk hratk
+      have hMp : (0 : ℝ) < (Mseq k : ℝ) := Nat.cast_pos.mpr (hM_pos k)
+      have hm_lt : (mseq k : ℝ) < (Mseq k : ℝ) / 16 := by
+        have h1 := (div_lt_iff₀ hMp).mp hratk
+        linarith
+      have hmod_lt : Mseq k % ℓ₀ < ℓ₀ := Nat.mod_lt (Mseq k) (by omega)
+      have hdiv_eq : (Mseq k / ℓ₀) * ℓ₀ + Mseq k % ℓ₀ = Mseq k := Nat.div_add_mod' (Mseq k) ℓ₀
+      have hdiv_ge : (Mseq k : ℝ) - (ℓ₀ : ℝ) ≤ (((Mseq k / ℓ₀) * ℓ₀ : ℕ) : ℝ) := by
+        have hnat : Mseq k ≤ (Mseq k / ℓ₀) * ℓ₀ + ℓ₀ := by omega
+        have hcast : (Mseq k : ℝ) ≤ (((Mseq k / ℓ₀) * ℓ₀ : ℕ) : ℝ) + (ℓ₀ : ℝ) := by
+          exact_mod_cast hnat
+        linarith
+      have h4m_real : ((4 * mseq k : ℕ) : ℝ) ≤ (((Mseq k / ℓ₀) * ℓ₀ : ℕ) : ℝ) := by
+        have h4c : ((4 * mseq k : ℕ) : ℝ) = 4 * (mseq k : ℝ) := by push_cast; ring
+        linarith
+      have h4m_nat : 4 * mseq k ≤ (Mseq k / ℓ₀) * ℓ₀ := by exact_mod_cast h4m_real
+      have h2m_le : 2 * mseq k ≤ (Mseq k / ℓ₀) * ℓ₀ := by omega
+      have hsub_cast : ((((Mseq k / ℓ₀) * ℓ₀ - 2 * mseq k : ℕ) : ℝ)) =
+          (((Mseq k / ℓ₀) * ℓ₀ : ℕ) : ℝ) - 2 * (mseq k : ℝ) := by
+        rw [Nat.cast_sub h2m_le]; push_cast; ring
+      have hM2 : 2 ≤ Mseq k := by
+        have hℓ2 : (2 : ℝ) ≤ (ℓ₀ : ℝ) := by exact_mod_cast hℓ₀
+        have hMc : (2 : ℝ) ≤ (Mseq k : ℝ) := by linarith
+        exact_mod_cast hMc
+      refine ⟨hM2, h4m_nat, ?_⟩
+      rw [hsub_cast]
+      have hℓ_nn : (0 : ℝ) ≤ (ℓ₀ : ℝ) := Nat.cast_nonneg ℓ₀
+      linarith
+    have hE0 : Tendsto E_k atTop (nhds 0) := by
+      let c_big : ℝ := 8 * (|Real.log C_const| + 156)
+      have hmul0 : Tendsto (fun k => c_big * (((mseq k : ℝ) ^ 2 * βseq k) / (Mseq k : ℝ)))
+          atTop (nhds 0) := by
+        simpa only [mul_zero] using htemp_sched.const_mul c_big
+      refine squeeze_zero_norm' ?_ hmul0
+      filter_upwards [hgeom_ev, hβ_top.eventually_ge_atTop 1] with k ⟨_, _, hden_ge⟩ hβ1
+      have hMp : (0 : ℝ) < (Mseq k : ℝ) := Nat.cast_pos.mpr (hM_pos k)
+      have hden_pos : (0 : ℝ) < ((((Mseq k / ℓ₀) * ℓ₀ - 2 * mseq k : ℕ) : ℝ)) := by linarith
+      have hβ4_ge1 : (1 : ℝ) ≤ (βseq k) ^ 4 := one_le_pow₀ hβ1
+      have h768_le : 768 * (N : ℝ) ^ 6 / (βseq k) ^ 4 ≤ 768 * (N : ℝ) ^ 6 :=
+        div_le_self (by positivity) hβ4_ge1
+      have hv_pos : 0 < haarTraceVariance N := haarTraceVariance_pos hN
+      have hKk_ge1 : 1 ≤ K_k k := by
+        dsimp only [K_k]
+        rw [one_le_div hv_pos]
+        have hv_le144 : haarTraceVariance N ≤ 144 := by
+          have h0 := zeroSliceOctahedralScalarPlaquette_correlator_zero_ge_volumeUniform
+            hN (by have := hM_pos k; rw [heven k]; omega : 2 ≤ Lseq k 0)
+            (hLs k) (le_refl (0 : ℝ)) (xseq k)
+          have htr := le_trans h0.1 h0.2
+          have hex0 : Real.exp (-12 * (0 : ℝ)) = 1 := by norm_num
+          rw [hex0] at htr
+          linarith
+        have hex1 : (1 : ℝ) ≤ Real.exp (156 * βseq k) := Real.one_le_exp (by linarith)
+        have h2 : (2 : ℝ) ≤ 2 + 768 * (N : ℝ) ^ 6 / (βseq k) ^ 4 :=
+          le_add_of_nonneg_right (by positivity)
+        nlinarith
+      have hKk_le : K_k k ≤ C_const * Real.exp (156 * βseq k) := by
+        dsimp only [K_k, C_const]
+        have hrw : (144 * (2 + 768 * (N : ℝ) ^ 6)) / haarTraceVariance N *
+            Real.exp (156 * βseq k) =
+            (144 * Real.exp (156 * βseq k) * (2 + 768 * (N : ℝ) ^ 6)) /
+              haarTraceVariance N := by ring
+        rw [hrw]
+        refine div_le_div_of_nonneg_right ?_ (le_of_lt hv_pos)
+        have hfac_nn : 0 ≤ 144 * Real.exp (156 * βseq k) := by positivity
+        nlinarith
+      have hlogK_nn : 0 ≤ Real.log (K_k k) := Real.log_nonneg hKk_ge1
+      have hlogK_le : Real.log (K_k k) ≤ (|Real.log C_const| + 156) * βseq k := by
+        calc
+          Real.log (K_k k) ≤ Real.log (C_const * Real.exp (156 * βseq k)) :=
+            Real.log_le_log (by linarith) hKk_le
+          _ = Real.log C_const + 156 * βseq k := by
+            rw [Real.log_mul (ne_of_gt hC_pos) (ne_of_gt (Real.exp_pos _)), Real.log_exp]
+          _ ≤ |Real.log C_const| + 156 * βseq k := by linarith [le_abs_self (Real.log C_const)]
+          _ ≤ (|Real.log C_const| + 156) * βseq k := by
+            nlinarith [abs_nonneg (Real.log C_const)]
+      have hEk_nn : 0 ≤ E_k k := by
+        dsimp only [E_k]
+        exact div_nonneg (mul_nonneg (sq_nonneg _) hlogK_nn) (le_of_lt hden_pos)
+      rw [Real.norm_of_nonneg hEk_nn]
+      have hnum_le : (((2 * mseq k : ℕ) : ℝ) ^ 2 * Real.log (K_k k)) ≤
+          4 * (mseq k : ℝ) ^ 2 * ((|Real.log C_const| + 156) * βseq k) := by
+        have h2c : (((2 * mseq k : ℕ) : ℝ) ^ 2) = 4 * (mseq k : ℝ) ^ 2 := by push_cast; ring
+        rw [h2c]
+        exact mul_le_mul_of_nonneg_left hlogK_le (by positivity)
+      calc
+        E_k k ≤ (4 * (mseq k : ℝ) ^ 2 * ((|Real.log C_const| + 156) * βseq k)) /
+            ((((Mseq k / ℓ₀) * ℓ₀ - 2 * mseq k : ℕ) : ℝ)) :=
+          div_le_div_of_nonneg_right hnum_le (le_of_lt hden_pos)
+        _ ≤ (4 * (mseq k : ℝ) ^ 2 * ((|Real.log C_const| + 156) * βseq k)) /
+            ((Mseq k : ℝ) / 2) :=
+          div_le_div_of_nonneg_left
+            (by nlinarith [abs_nonneg (Real.log C_const), sq_nonneg (mseq k : ℝ)])
+            (half_pos hMp) hden_ge
+        _ = c_big * (((mseq k : ℝ) ^ 2 * βseq k) / (Mseq k : ℝ)) := by
+          dsimp only [c_big]
+          have hM_ne : (Mseq k : ℝ) ≠ 0 := ne_of_gt hMp
+          field_simp [hM_ne]; ring
+    have hfin_ev : ∀ᶠ k in atTop,
+        0 ≤ 1 - (qseq k) ^ 2 ∧
+          1 - (qseq k) ^ 2 ≤ (((ℓ₀ : ℝ) * (2 * B_step + E_k k)) / (mseq k : ℝ)) := by
+      filter_upwards [hq_ev, hfl_ev, hgeom_ev, hm1_ev, hβ_top.eventually_gt_atTop 0, hsingle_step]
+        with k ⟨hqp, hqle1⟩ hflk ⟨hM2k, h4mk, _⟩ hm1k hβk hstk
+      have h1nn : 0 ≤ 1 - (qseq k) ^ 2 := by nlinarith
+      have hthm := fixedThickness_and_evenPosition_collarOnly_varianceRatio_le_of_singleStep
+        hN (heven k) hM2k (hLs k) hℓ₀ hm1k h4mk hβk hqp hqle1 (xseq k) hstk
+      refine ⟨h1nn, ?_⟩
+      rcases hflk with hcolk | ⟨hℓ2, hcol1k⟩
+      · exact (hthm.1 hcolk).2
+      · have h2 := hthm.2 hℓ2 hcol1k
+        rwa [hℓ2, Nat.cast_ofNat]
+    have hratio_lim :
+        Tendsto (fun k => ((ℓ₀ : ℝ) * (2 * B_step + E_k k)) / ((mseq k : ℝ) * aseq k))
+          atTop (nhds ((2 * (ℓ₀ : ℝ) * B_step) / δ)) := by
+      have hnum_lim : Tendsto (fun k => (ℓ₀ : ℝ) * (2 * B_step + E_k k))
+          atTop (nhds (2 * (ℓ₀ : ℝ) * B_step)) := by
+        have h1 : Tendsto (fun k => 2 * B_step + E_k k) atTop (nhds (2 * B_step + 0)) :=
+          tendsto_const_nhds.add hE0
+        have h2 := h1.const_mul (ℓ₀ : ℝ)
+        have hrw0 : (ℓ₀ : ℝ) * (2 * B_step + 0) = 2 * (ℓ₀ : ℝ) * B_step := by ring
+        rwa [hrw0] at h2
+      exact hnum_lim.div hmesh (ne_of_gt hδ)
+    refine ⟨?_, ?_⟩
+    · intro ε hε
+      filter_upwards [hfin_ev, hm1_ev, ha_pos_ev,
+        hratio_lim.eventually (gt_mem_nhds (by linarith :
+          (2 * (ℓ₀ : ℝ) * B_step) / δ < (2 * (ℓ₀ : ℝ) * B_step) / δ + ε))]
+        with k ⟨_, hle_k⟩ hm1k hkap hrat_lt
+      have hm_pos : (0 : ℝ) < (mseq k : ℝ) := Nat.cast_pos.mpr hm1k
+      have hm_ne : (mseq k : ℝ) ≠ 0 := ne_of_gt hm_pos
+      have ha_ne : aseq k ≠ 0 := ne_of_gt hkap
+      have hrw : ((ℓ₀ : ℝ) * (2 * B_step + E_k k)) / (mseq k : ℝ) =
+          (((ℓ₀ : ℝ) * (2 * B_step + E_k k)) / ((mseq k : ℝ) * aseq k)) * aseq k := by
+        field_simp [hm_ne, ha_ne]
+      calc
+        1 - (qseq k) ^ 2 ≤ ((ℓ₀ : ℝ) * (2 * B_step + E_k k)) / (mseq k : ℝ) := hle_k
+        _ = (((ℓ₀ : ℝ) * (2 * B_step + E_k k)) / ((mseq k : ℝ) * aseq k)) * aseq k := hrw
+        _ ≤ (((2 * (ℓ₀ : ℝ) * B_step) / δ + ε) * aseq k) :=
+              mul_le_mul_of_nonneg_right (le_of_lt hrat_lt) (le_of_lt hkap)
+    · have hup0 : Tendsto (fun k => (((2 * (ℓ₀ : ℝ) * B_step) / δ + 1) * aseq k))
+          atTop (nhds 0) := by
+        simpa only [mul_zero] using ha0.const_mul ((2 * (ℓ₀ : ℝ) * B_step) / δ + 1)
+      refine squeeze_zero_norm' ?_ hup0
+      filter_upwards [hfin_ev, hm1_ev, ha_pos_ev,
+        hratio_lim.eventually (gt_mem_nhds (by linarith :
+          (2 * (ℓ₀ : ℝ) * B_step) / δ < (2 * (ℓ₀ : ℝ) * B_step) / δ + 1))]
+        with k ⟨h1nn, hle_k⟩ hm1k hkap hrat_lt
+      rw [Real.norm_of_nonneg h1nn]
+      have hm_ne : (mseq k : ℝ) ≠ 0 := ne_of_gt (Nat.cast_pos.mpr hm1k)
+      have ha_ne : aseq k ≠ 0 := ne_of_gt hkap
+      have hrw : ((ℓ₀ : ℝ) * (2 * B_step + E_k k)) / (mseq k : ℝ) =
+          (((ℓ₀ : ℝ) * (2 * B_step + E_k k)) / ((mseq k : ℝ) * aseq k)) * aseq k := by
+        field_simp [hm_ne, ha_ne]
+      calc
+        1 - (qseq k) ^ 2 ≤ ((ℓ₀ : ℝ) * (2 * B_step + E_k k)) / (mseq k : ℝ) := hle_k
+        _ = (((ℓ₀ : ℝ) * (2 * B_step + E_k k)) / ((mseq k : ℝ) * aseq k)) * aseq k := hrw
+        _ ≤ (((2 * (ℓ₀ : ℝ) * B_step) / δ + 1) * aseq k) :=
+              mul_le_mul_of_nonneg_right (le_of_lt hrat_lt) (le_of_lt hkap)
+  refine ⟨fun {ℓ₀} hℓ₀ => ⟨fun qseq hq hfl => ?_, fun q₀ hqp hqlt1 hfl0 => ?_⟩,
+    fun qseq hq hfl1 => ?_⟩
+  · exact hcore hℓ₀ qseq hq (hfl.mono fun k hk => Or.inl hk)
+  · have htend := (hcore hℓ₀ (fun _ => q₀)
+      (Filter.Eventually.of_forall fun _ => ⟨hqp, le_of_lt hqlt1⟩)
+      (hfl0.mono fun k hk => Or.inl hk)).2
+    have hconst : Tendsto (fun _ : ℕ => 1 - q₀ ^ 2) atTop (nhds (1 - q₀ ^ 2)) :=
+      tendsto_const_nhds
+    have heq0 : 1 - q₀ ^ 2 = 0 := tendsto_nhds_unique hconst htend
+    have hq2_lt1 : q₀ ^ 2 < 1 := by nlinarith
+    linarith
+  · have hc2 := hcore (le_refl 2) qseq hq
+      (hfl1.mono fun k hk => Or.inr ⟨rfl, hk⟩)
+    refine ⟨fun ε hε => ?_, hc2.2⟩
+    have hrw4 : (2 : ℝ) * ((2 : ℕ) : ℝ) * B_step = 4 * B_step := by push_cast; ring
+    have h1 := hc2.1 ε hε
+    rwa [hrw4] at h1
+
+/-- **Exact Orthogonal `ℓ`-Rung Sum Decomposition and Interior-Slab Link Update Lower Bound on the
+Beyond-Thickness-1 Multiscale Increment (`1 ≤ ℓ`, `k + ℓ ≤ M`)**:
+1. `⟨(h - blockFoldedTransfer M k β ℓ h)²⟩_β` decomposes orthogonally into the sum of `ℓ`
+   consecutive unit-rung fluctuations `∑_{j=0}^{ℓ-1} ⟨(T_j h - T_{j+1} h)²⟩_β`, and the
+   beyond-thickness-1 increment `⟨(T_1 h - T_ℓ h)²⟩_β` equals the sum of the `ℓ - 1` interior-slab
+   rungs `∑_{i=0}^{ℓ-2} ⟨(T_{i+1} h - T_{i+2} h)²⟩_β`;
+2. Extending single-link heat-bath updates to interior-slab link lists `es_rung (i + 1)` in
+   `IsPastFoldedLink M (k + i + 1)` across `i ∈ [0, ℓ - 2]` bounds `⟨(T_1 h - T_ℓ h)²⟩_β` from
+   below with unit prefactor (`0` `e^{-12 β}` loss);
+3. Appending interior-slab links `es_int ⊆ IsPastFoldedLink M (k + ℓ - 1)` after any collar list
+   `es_collar ⊆ IsPastFoldedLink M k` adds the strictly non-negative post-collar interior
+   fluctuation `pastLinkGibbsFluctSum N L es_int β (pastLinkGibbsSweep es_collar β h)` inside
+   `⟨(h - blockFoldedTransfer M k β ℓ h)²⟩_β`. -/
+theorem blockFoldedTransfer_fluct_eq_sum_unitRungs_and_interiorSlabUpdates
+    {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M k ℓ : ℕ}
+    (heven : L 0 = 2 * M) (hℓ : 1 ≤ ℓ) (hkℓ : k + ℓ ≤ M)
+    (β : ℝ) {h : GaugeConfig N L → ℝ} (hh : Continuous h)
+    (hh_past : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsPastFoldedLink M k e → U₁ e = U₂ e) → h U₁ = h U₂) :
+    (wilsonExpectation N L β (fun U => (h U - blockFoldedTransfer M k β ℓ h U) ^ 2) =
+      ∑ j ∈ Finset.range ℓ,
+        wilsonExpectation N L β
+          (fun U => (blockFoldedTransfer M k β j h U -
+            blockFoldedTransfer M k β (j + 1) h U) ^ 2)) ∧
+    (wilsonExpectation N L β
+        (fun U => (blockFoldedTransfer M k β 1 h U -
+          blockFoldedTransfer M k β ℓ h U) ^ 2) =
+      ∑ i ∈ Finset.range (ℓ - 1),
+        wilsonExpectation N L β
+          (fun U => (blockFoldedTransfer M k β (i + 1) h U -
+            blockFoldedTransfer M k β (i + 2) h U) ^ 2)) ∧
+    (∀ (es_rung : ℕ → List (Link4D L)),
+      (∀ i < ℓ - 1, ∀ e ∈ es_rung (i + 1), IsPastFoldedLink M (k + (i + 1)) e) →
+      (∑ i ∈ Finset.range (ℓ - 1),
+        pastLinkGibbsFluctSum N L (es_rung (i + 1)) β
+          (blockFoldedTransfer M k β (i + 1) h)) ≤
+        wilsonExpectation N L β
+          (fun U => (blockFoldedTransfer M k β 1 h U -
+            blockFoldedTransfer M k β ℓ h U) ^ 2)) ∧
+    (∀ (es_collar es_int : List (Link4D L)),
+      (∀ e ∈ es_collar, IsPastFoldedLink M k e) →
+      (∀ e ∈ es_int, IsPastFoldedLink M (k + ℓ - 1) e) →
+      pastLinkGibbsFluctSum N L (es_collar ++ es_int) β h =
+        pastLinkGibbsFluctSum N L es_collar β h +
+          pastLinkGibbsFluctSum N L es_int β (pastLinkGibbsSweep es_collar β h) ∧
+      pastLinkGibbsFluctSum N L (es_collar ++ es_int) β h ≤
+        wilsonExpectation N L β
+          (fun U => (h U - blockFoldedTransfer M k β ℓ h U) ^ 2)) := by
+  have hsum_all : ∀ d : ℕ, k + (d + 1) ≤ M →
+      wilsonExpectation N L β
+        (fun U => (h U - blockFoldedTransfer M k β (d + 1) h U) ^ 2) =
+      ∑ j ∈ Finset.range (d + 1),
+        wilsonExpectation N L β
+          (fun U => (blockFoldedTransfer M k β j h U -
+            blockFoldedTransfer M k β (j + 1) h U) ^ 2) := by
+    intro d
+    induction d with
+    | zero =>
+      intro _
+      rw [Finset.sum_range_one]
+      rfl
+    | succ r ih =>
+      intro hkr
+      have hinc := (blockFoldedTransfer_fluct_eq_add_thickness_increment
+        heven (by omega : 1 ≤ r + 1) (by omega : r + 1 ≤ r + 2) hkr β hh hh_past).1
+      rw [hinc, ih (by omega), ← Finset.sum_range_succ]
+  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le' hℓ
+  have hall := hsum_all d hkℓ
+  have hsplit := Finset.sum_range_succ'
+    (fun j => wilsonExpectation N L β
+      (fun U => (blockFoldedTransfer M k β j h U -
+        blockFoldedTransfer M k β (j + 1) h U) ^ 2)) d
+  have hinc1 := (blockFoldedTransfer_fluct_eq_add_thickness_increment
+    heven le_rfl (by omega : 1 ≤ d + 1) hkℓ β hh hh_past).1
+  have h0_eq : blockFoldedTransfer M k β 0 h = h := rfl
+  have hbeyond :
+      wilsonExpectation N L β
+        (fun U => (blockFoldedTransfer M k β 1 h U -
+          blockFoldedTransfer M k β (d + 1) h U) ^ 2) =
+      ∑ i ∈ Finset.range ((d + 1) - 1),
+        wilsonExpectation N L β
+          (fun U => (blockFoldedTransfer M k β (i + 1) h U -
+            blockFoldedTransfer M k β (i + 2) h U) ^ 2) := by
+    rw [Nat.add_sub_cancel]
+    rw [h0_eq] at hsplit
+    linarith [hall, hsplit, hinc1]
+  refine ⟨hall, hbeyond, ?_, ?_⟩
+  · intro es_rung hes_r
+    rw [hbeyond, Nat.add_sub_cancel]
+    refine Finset.sum_le_sum fun i hi => ?_
+    have hi_lt : i < d := Finset.mem_range.mp hi
+    let h_i1 : GaugeConfig N L → ℝ := blockFoldedTransfer M k β (i + 1) h
+    have hcol_i1 : h_i1 = foldedTransfer M (k + i) β h := by
+      have hc := blockFoldedTransfer_eq_foldedTransfer_last
+        heven (by omega : 1 ≤ i + 1) (by omega : k + (i + 1) ≤ M) β hh hh_past
+      simpa only [show k + (i + 1) - 1 = k + i by omega] using hc
+    have hh_i1_cont : Continuous h_i1 := by
+      rw [hcol_i1]; exact continuous_foldedTransfer M (k + i) β hh
+    have hh_i1_past : ∀ U₁ U₂ : GaugeConfig N L,
+        (∀ e : Link4D L, IsPastFoldedLink M (k + (i + 1)) e → U₁ e = U₂ e) →
+          h_i1 U₁ = h_i1 U₂ := by
+      intro U₁ U₂ heq
+      rw [hcol_i1]
+      exact foldedTransfer_congr_succ heven (by omega : k + i < M) β h
+        (by simpa only [Nat.add_assoc] using heq)
+    have hstep_eq : blockFoldedTransfer M k β (i + 2) h =
+        blockFoldedTransfer M (k + (i + 1)) β 1 h_i1 := by
+      rw [show i + 2 = (i + 1) + 1 by omega, blockFoldedTransfer_add_local]
+    rw [hstep_eq]
+    have hes_i1 : ∀ e ∈ es_rung (i + 1), IsPastFoldedLink M ((k + (i + 1)) + 1 - 1) e := by
+      rw [Nat.add_sub_cancel]
+      exact hes_r i hi_lt
+    exact pastLinkGibbsFluctSum_le_blockFoldedTransfer_fluct
+      heven le_rfl (by omega : (k + (i + 1)) + 1 ≤ M) (es_rung (i + 1)) hes_i1 β
+      hh_i1_cont hh_i1_past
+  · intro es_collar es_int hes_c hes_i
+    have hes_all : ∀ e ∈ (es_collar ++ es_int), IsPastFoldedLink M (k + (d + 1) - 1) e := by
+      intro e he
+      rcases List.mem_append.mp he with hc | hi
+      · exact IsPastFoldedLink.mono (by omega : k ≤ k + (d + 1) - 1) (hes_c e hc)
+      · exact hes_i e hi
+    exact ⟨pastLinkGibbsFluctSum_append es_collar es_int β h,
+      pastLinkGibbsFluctSum_le_blockFoldedTransfer_fluct
+        heven (by omega : 1 ≤ d + 1) hkℓ (es_collar ++ es_int) hes_all β hh hh_past⟩
+
+/-- **`Var_β(h)`-Normalized Multiscale Rung Contraction and Quantitative Beyond-Thickness-1
+(`⟨(T_1 h - T_ℓ h)²⟩_β`) Lower Bound Under a Per-Rung Gauge-Invariant Conditional-Variance Floor**:
+If each unit rung `m ∈ [k, k + ℓ - 1]` satisfies the gauge-invariant single-slice Poincaré floor
+`η * Var_β(g) ≤ ⟨(g - foldedTransfer M m β g)²⟩_β` (`0 ≤ η ≤ 1`), then across thickness `ℓ`:
+1. `Var_β(blockFoldedTransfer M k β ℓ h) ≤ (1 - η) ^ ℓ * Var_β(h) ≤ exp(-η * ℓ) * Var_β(h)`;
+2. `(1 - (1 - η) ^ ℓ) * Var_β(h) ≥ (1 - exp(-η * ℓ)) * Var_β(h)` bounds the full slab fluctuation
+   `⟨(h - blockFoldedTransfer M k β ℓ h)²⟩_β` from below; and
+3. The **beyond-thickness-1 multiscale increment** `⟨(T_1 h - T_ℓ h)²⟩_β` satisfies
+   `(1 - (1 - η) ^ (ℓ - 1)) * Var_β(T_1 h) ≤ ⟨(T_1 h - T_ℓ h)²⟩_β`, and hence whenever the
+   thickness-1 fluctuation is bounded above by `ε₁ * Var_β(h)` (where Theorem 2 proves the
+   worst-case `ε₁` vanishes as `O(a(β_k)) → 0`!), `⟨(T_1 h - T_ℓ h)²⟩_β` captures at least
+   `((1 - (1 - η) ^ (ℓ - 1)) * (1 - ε₁)) * Var_β(h)` of the original Wilson variance `Var_β(h)`. -/
+theorem wilsonVariance_beyondUnitStep_and_slabContraction_of_perRungFloor
+    {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M k ℓ : ℕ}
+    (heven : L 0 = 2 * M) (hℓ : 1 ≤ ℓ) (hkℓ : k + ℓ ≤ M)
+    {β η : ℝ} (hη_nn : 0 ≤ η) (hη_le1 : η ≤ 1)
+    (hrung : ∀ m : ℕ, k ≤ m → m < k + ℓ →
+      ∀ (g : GaugeConfig N L → ℝ), Continuous g →
+        (∀ (γ : Site4D L → SUN N) (U : GaugeConfig N L), g (gaugeTransform γ U) = g U) →
+        (∀ U₁ U₂ : GaugeConfig N L,
+          (∀ e : Link4D L, IsPastFoldedLink M m e → U₁ e = U₂ e) → g U₁ = g U₂) →
+        η * wilsonVariance N L β g ≤
+          wilsonExpectation N L β (fun U => (g U - foldedTransfer M m β g U) ^ 2))
+    {h : GaugeConfig N L → ℝ} (hh : Continuous h)
+    (hhg : ∀ (γ : Site4D L → SUN N) (U : GaugeConfig N L), h (gaugeTransform γ U) = h U)
+    (hh_past : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsPastFoldedLink M k e → U₁ e = U₂ e) → h U₁ = h U₂) :
+    wilsonVariance N L β (blockFoldedTransfer M k β ℓ h) ≤
+        (1 - η) ^ ℓ * wilsonVariance N L β h ∧
+      wilsonVariance N L β (blockFoldedTransfer M k β ℓ h) ≤
+        Real.exp (-(η * (ℓ : ℝ))) * wilsonVariance N L β h ∧
+      (1 - (1 - η) ^ ℓ) * wilsonVariance N L β h ≤
+        wilsonExpectation N L β (fun U => (h U - blockFoldedTransfer M k β ℓ h U) ^ 2) ∧
+      (1 - Real.exp (-(η * (ℓ : ℝ)))) * wilsonVariance N L β h ≤
+        wilsonExpectation N L β (fun U => (h U - blockFoldedTransfer M k β ℓ h U) ^ 2) ∧
+      (1 - (1 - η) ^ (ℓ - 1)) * wilsonVariance N L β (blockFoldedTransfer M k β 1 h) ≤
+        wilsonExpectation N L β
+          (fun U => (blockFoldedTransfer M k β 1 h U -
+            blockFoldedTransfer M k β ℓ h U) ^ 2) ∧
+      (∀ ε₁ : ℝ,
+        wilsonExpectation N L β (fun U => (h U - blockFoldedTransfer M k β 1 h U) ^ 2) ≤
+          ε₁ * wilsonVariance N L β h →
+        ((1 - (1 - η) ^ (ℓ - 1)) * (1 - ε₁)) * wilsonVariance N L β h ≤
+          wilsonExpectation N L β
+            (fun U => (blockFoldedTransfer M k β 1 h U -
+              blockFoldedTransfer M k β ℓ h U) ^ 2)) := by
+  have h1_sub_nn : 0 ≤ 1 - η := by linarith
+  have hiter : ∀ (k₀ j : ℕ), k ≤ k₀ → k₀ + j ≤ k + ℓ →
+      ∀ (g : GaugeConfig N L → ℝ), Continuous g →
+        (∀ (γ : Site4D L → SUN N) (U : GaugeConfig N L), g (gaugeTransform γ U) = g U) →
+        (∀ U₁ U₂ : GaugeConfig N L,
+          (∀ e : Link4D L, IsPastFoldedLink M k₀ e → U₁ e = U₂ e) → g U₁ = g U₂) →
+        wilsonVariance N L β (blockFoldedTransfer M k₀ β j g) ≤
+          (1 - η) ^ j * wilsonVariance N L β g := by
+    intro k₀ j
+    induction j with
+    | zero =>
+      intro _ _ g _ _ _
+      simp [blockFoldedTransfer]
+    | succ r ih =>
+      intro hk₀ hkr g hg hgg hg_past
+      have hr_var := ih hk₀ (by omega) g hg hgg hg_past
+      let gr := blockFoldedTransfer M k₀ β r g
+      have hkr_lt : k₀ + r < M := by omega
+      have hgr_state : Continuous gr ∧
+          (∀ (γ : Site4D L → SUN N) (U : GaugeConfig N L), gr (gaugeTransform γ U) = gr U) ∧
+          (∀ U₁ U₂ : GaugeConfig N L,
+            (∀ e : Link4D L, IsPastFoldedLink M (k₀ + r) e → U₁ e = U₂ e) → gr U₁ = gr U₂) := by
+        cases r with
+        | zero =>
+          dsimp only [gr, blockFoldedTransfer]
+          simpa only [Nat.add_zero] using ⟨hg, hgg, hg_past⟩
+        | succ r' =>
+          have hcol : gr = foldedTransfer M (k₀ + r') β g := by
+            have hc := blockFoldedTransfer_eq_foldedTransfer_last
+              heven (by omega : 1 ≤ r' + 1) (by omega : k₀ + (r' + 1) ≤ M) β hg hg_past
+            simpa only [show k₀ + (r' + 1) - 1 = k₀ + r' by omega] using hc
+          have hg_suppr' : ∀ U₁ U₂ : GaugeConfig N L,
+              (∀ e : Link4D L, IsPastFoldedLink M (k₀ + r') e → U₁ e = U₂ e) → g U₁ = g U₂ :=
+            fun _ _ heq => hg_past _ _ fun e he =>
+              heq e (IsPastFoldedLink.mono (by omega : k₀ ≤ k₀ + r') he)
+          rw [hcol]
+          exact ⟨continuous_foldedTransfer M (k₀ + r') β hg,
+            foldedTransfer_gaugeTransform heven (by omega : k₀ + r' < M) β hg hg_suppr' hgg,
+            fun _ _ heq => foldedTransfer_congr_succ heven (by omega : k₀ + r' < M) β g
+              (by simpa only [Nat.add_assoc] using heq)⟩
+      rcases hgr_state with ⟨hgr_cont, hgr_g, hgr_past⟩
+      have hpyth_r := wilsonVariance_foldedTransfer_pythagoras
+        heven hkr_lt β hgr_cont hgr_past
+      have hfl_r := hrung (k₀ + r) (by omega) (by omega) gr hgr_cont hgr_g hgr_past
+      have hstep_var :
+          wilsonVariance N L β (foldedTransfer M (k₀ + r) β gr) ≤
+            (1 - η) * wilsonVariance N L β gr := by
+        linarith [hpyth_r, hfl_r]
+      calc
+        wilsonVariance N L β (blockFoldedTransfer M k₀ β (r + 1) g)
+            = wilsonVariance N L β (foldedTransfer M (k₀ + r) β gr) := rfl
+        _ ≤ (1 - η) * wilsonVariance N L β gr := hstep_var
+        _ ≤ (1 - η) * ((1 - η) ^ r * wilsonVariance N L β g) :=
+              mul_le_mul_of_nonneg_left hr_var h1_sub_nn
+        _ = (1 - η) ^ (r + 1) * wilsonVariance N L β g := by rw [pow_succ']; ring
+  have hvar_ℓ : wilsonVariance N L β (blockFoldedTransfer M k β ℓ h) ≤
+      (1 - η) ^ ℓ * wilsonVariance N L β h :=
+    hiter k ℓ le_rfl le_rfl h hh hhg hh_past
+  have h1_sub_le_exp : (1 - η) ^ ℓ ≤ Real.exp (-(η * (ℓ : ℝ))) := by
+    have hbase : 1 - η ≤ Real.exp (-η) := by
+      have h := Real.add_one_le_exp (-η)
+      linarith
+    have hpow := pow_le_pow_left₀ h1_sub_nn hbase ℓ
+    rw [← Real.exp_nat_mul] at hpow
+    simpa [show (ℓ : ℝ) * (-η) = -(η * (ℓ : ℝ)) by ring] using hpow
+  have hvh_nn : 0 ≤ wilsonVariance N L β h := by
+    unfold wilsonVariance wilsonExpectation
+    exact div_nonneg
+      (integral_nonneg fun U => mul_nonneg (sq_nonneg _) (le_of_lt (boltzmannWeight_pos β U)))
+      (le_of_lt (partitionFunction_pos N L β))
+  have hvar_exp : wilsonVariance N L β (blockFoldedTransfer M k β ℓ h) ≤
+      Real.exp (-(η * (ℓ : ℝ))) * wilsonVariance N L β h :=
+    le_trans hvar_ℓ (mul_le_mul_of_nonneg_right h1_sub_le_exp hvh_nn)
+  set m_last : ℕ := k + ℓ - 1
+  have hm_lt : m_last < M := by omega
+  have hh_suppm : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsPastFoldedLink M m_last e → U₁ e = U₂ e) → h U₁ = h U₂ :=
+    fun _ _ heq => hh_past _ _ fun e he => heq e (IsPastFoldedLink.mono (by omega : k ≤ m_last) he)
+  have hcol_ℓ : blockFoldedTransfer M k β ℓ h = foldedTransfer M m_last β h :=
+    blockFoldedTransfer_eq_foldedTransfer_last heven hℓ hkℓ β hh hh_past
+  have hpyth_ℓ :
+      wilsonExpectation N L β (fun U => (h U - blockFoldedTransfer M k β ℓ h U) ^ 2) +
+        wilsonVariance N L β (blockFoldedTransfer M k β ℓ h) =
+      wilsonVariance N L β h := by
+    rw [hcol_ℓ]; exact wilsonVariance_foldedTransfer_pythagoras heven hm_lt β hh hh_suppm
+  have hfl_pow : (1 - (1 - η) ^ ℓ) * wilsonVariance N L β h ≤
+      wilsonExpectation N L β (fun U => (h U - blockFoldedTransfer M k β ℓ h U) ^ 2) := by
+    linarith [hpyth_ℓ, hvar_ℓ]
+  have hfl_exp : (1 - Real.exp (-(η * (ℓ : ℝ)))) * wilsonVariance N L β h ≤
+      wilsonExpectation N L β (fun U => (h U - blockFoldedTransfer M k β ℓ h U) ^ 2) := by
+    linarith [hpyth_ℓ, hvar_exp]
+  let T₁ : GaugeConfig N L → ℝ := blockFoldedTransfer M k β 1 h
+  have hT₁_eq : T₁ = foldedTransfer M k β h := rfl
+  have hk_lt : k < M := by omega
+  have hpyth_1 :
+      wilsonExpectation N L β (fun U => (h U - T₁ U) ^ 2) + wilsonVariance N L β T₁ =
+        wilsonVariance N L β h :=
+    wilsonVariance_foldedTransfer_pythagoras heven hk_lt β hh hh_past
+  have hbeyond_T₁ :
+      (1 - (1 - η) ^ (ℓ - 1)) * wilsonVariance N L β T₁ ≤
+        wilsonExpectation N L β
+          (fun U => (T₁ U - blockFoldedTransfer M k β ℓ h U) ^ 2) := by
+    by_cases hℓ1 : ℓ = 1
+    · subst hℓ1
+      simp only [Nat.sub_self, pow_zero, sub_self, zero_mul]
+      unfold wilsonExpectation
+      exact div_nonneg
+        (integral_nonneg fun U => mul_nonneg (sq_nonneg _) (le_of_lt (boltzmannWeight_pos β U)))
+        (le_of_lt (partitionFunction_pos N L β))
+    · set d : ℕ := ℓ - 1
+      have hd1 : 1 ≤ d := by omega
+      have hsum : 1 + d = ℓ := by omega
+      have hTℓ_step : blockFoldedTransfer M k β ℓ h =
+          blockFoldedTransfer M (k + 1) β d T₁ := by
+        rw [← hsum, blockFoldedTransfer_add_local]
+      have hT₁_cont : Continuous T₁ := continuous_foldedTransfer M k β hh
+      have hT₁_g : ∀ (γ : Site4D L → SUN N) (U : GaugeConfig N L),
+          T₁ (gaugeTransform γ U) = T₁ U :=
+        foldedTransfer_gaugeTransform heven hk_lt β hh hh_past hhg
+      have hT₁_past1 : ∀ U₁ U₂ : GaugeConfig N L,
+          (∀ e : Link4D L, IsPastFoldedLink M (k + 1) e → U₁ e = U₂ e) → T₁ U₁ = T₁ U₂ :=
+        fun _ _ heq => foldedTransfer_congr_succ heven hk_lt β h heq
+      have hvar_d : wilsonVariance N L β (blockFoldedTransfer M (k + 1) β d T₁) ≤
+          (1 - η) ^ d * wilsonVariance N L β T₁ :=
+        hiter (k + 1) d (by omega) (by omega) T₁ hT₁_cont hT₁_g hT₁_past1
+      have hcol_d : blockFoldedTransfer M (k + 1) β d T₁ =
+          foldedTransfer M ((k + 1) + d - 1) β T₁ :=
+        blockFoldedTransfer_eq_foldedTransfer_last heven hd1 (by omega) β hT₁_cont hT₁_past1
+      have hT₁_suppd : ∀ U₁ U₂ : GaugeConfig N L,
+          (∀ e : Link4D L, IsPastFoldedLink M ((k + 1) + d - 1) e → U₁ e = U₂ e) →
+            T₁ U₁ = T₁ U₂ :=
+        fun _ _ heq => hT₁_past1 _ _ fun e he =>
+          heq e (IsPastFoldedLink.mono (by omega : k + 1 ≤ (k + 1) + d - 1) he)
+      have hpyth_d :
+          wilsonExpectation N L β
+              (fun U => (T₁ U - blockFoldedTransfer M (k + 1) β d T₁ U) ^ 2) +
+            wilsonVariance N L β (blockFoldedTransfer M (k + 1) β d T₁) =
+          wilsonVariance N L β T₁ := by
+        rw [hcol_d]
+        exact wilsonVariance_foldedTransfer_pythagoras heven (by omega) β hT₁_cont hT₁_suppd
+      rw [hTℓ_step]
+      linarith [hpyth_d, hvar_d]
+  refine ⟨hvar_ℓ, hvar_exp, hfl_pow, hfl_exp, hbeyond_T₁, ?_⟩
+  intro ε₁ hε₁
+  have hT₁_ge : (1 - ε₁) * wilsonVariance N L β h ≤ wilsonVariance N L β T₁ := by
+    linarith [hpyth_1, hε₁]
+  have hpow_le1 : (1 - η) ^ (ℓ - 1) ≤ 1 := pow_le_one₀ h1_sub_nn (by linarith)
+  have hfac_nn : 0 ≤ 1 - (1 - η) ^ (ℓ - 1) := by linarith
+  calc
+    ((1 - (1 - η) ^ (ℓ - 1)) * (1 - ε₁)) * wilsonVariance N L β h
+        = (1 - (1 - η) ^ (ℓ - 1)) * ((1 - ε₁) * wilsonVariance N L β h) := by ring
+    _ ≤ (1 - (1 - η) ^ (ℓ - 1)) * wilsonVariance N L β T₁ :=
+          mul_le_mul_of_nonneg_left hT₁_ge hfac_nn
+    _ ≤ wilsonExpectation N L β
+          (fun U => (T₁ U - blockFoldedTransfer M k β ℓ h U) ^ 2) := hbeyond_T₁
+
+/-- **Reconciling Weak-Coupling Slab Contraction with the `O(a(β))` Single-Slice No-Go Ceiling**:
+If each unit rung `m ∈ [k, k + ⌈d_blk / a⌉ - 1]` satisfies an **`O(a)` infinitesimal per-rung
+gauge-invariant conditional-variance floor** `(2 * γ_phys * a) * Var_β(g) ≤ ⟨(g - foldedTransfer M m β g)²⟩_β`
+(`0 < a`, `0 < d_blk`, `0 < γ_phys`, `2 * γ_phys * a ≤ 1`, matching the `O(a(β_k))` single-slice
+ceiling forced by `continuum_no_uniform_fixedThickness_or_evenPosition_collarOnly_floor_of_singleStep`),
+then across physical block thickness `ℓ = ⌈d_blk / a⌉`, `HasSpatialCollarConditionalVarianceFloor`
+holds with `a`-independent uniform contraction factor `q₀ = exp(-γ_phys * d_blk) ∈ (0, 1)`. -/
+theorem hasSpatialCollarConditionalVarianceFloor_of_spacingScaledPerRungFloor
+    {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M k : ℕ}
+    (heven : L 0 = 2 * M)
+    {a d_blk γ_phys β : ℝ} (ha : 0 < a) (hd : 0 < d_blk) (hγ : 0 < γ_phys)
+    (hη_le1 : 2 * γ_phys * a ≤ 1)
+    (hkℓ : k + Nat.ceil (d_blk / a) ≤ M)
+    (hrung : ∀ m : ℕ, k ≤ m → m < k + Nat.ceil (d_blk / a) →
+      ∀ (g : GaugeConfig N L → ℝ), Continuous g →
+        (∀ (γ : Site4D L → SUN N) (U : GaugeConfig N L), g (gaugeTransform γ U) = g U) →
+        (∀ U₁ U₂ : GaugeConfig N L,
+          (∀ e : Link4D L, IsPastFoldedLink M m e → U₁ e = U₂ e) → g U₁ = g U₂) →
+        (2 * γ_phys * a) * wilsonVariance N L β g ≤
+          wilsonExpectation N L β (fun U => (g U - foldedTransfer M m β g U) ^ 2)) :
+    0 < Real.exp (-γ_phys * d_blk) ∧
+      Real.exp (-γ_phys * d_blk) < 1 ∧
+      HasSpatialCollarConditionalVarianceFloor N L M k
+        (Nat.ceil (d_blk / a)) β (Real.exp (-γ_phys * d_blk)) := by
+  set ℓ : ℕ := Nat.ceil (d_blk / a)
+  have hℓ1 : 1 ≤ ℓ := Nat.one_le_iff_ne_zero.mpr <|
+    Nat.ceil_pos.mpr (div_pos hd ha) |>.ne'
+  refine ⟨Real.exp_pos _, Real.exp_lt_one_iff.mpr (by nlinarith), ?_⟩
+  intro h hh hhg hh_bd
+  have hh_past : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsPastFoldedLink M k e → U₁ e = U₂ e) → h U₁ = h U₂ :=
+    fun _ _ heq => hh_bd _ _ fun e he => heq e he.isPastFoldedLink
+  have hfl_exp := (wilsonVariance_beyondUnitStep_and_slabContraction_of_perRungFloor
+    heven hℓ1 hkℓ (by positivity : 0 ≤ 2 * γ_phys * a) hη_le1 hrung hh hhg hh_past).2.2.2.1
+  have hvh_nn : 0 ≤ wilsonVariance N L β h := by
+    unfold wilsonVariance wilsonExpectation
+    exact div_nonneg
+      (integral_nonneg fun U => mul_nonneg (sq_nonneg _) (le_of_lt (boltzmannWeight_pos β U)))
+      (le_of_lt (partitionFunction_pos N L β))
+  have hceil_ge : d_blk / a ≤ (ℓ : ℝ) := Nat.le_ceil (d_blk / a)
+  have hprod_ge : 2 * γ_phys * d_blk ≤ (2 * γ_phys * a) * (ℓ : ℝ) := by
+    have hmul := mul_le_mul_of_nonneg_left hceil_ge (by positivity : 0 ≤ 2 * γ_phys * a)
+    have hrw : (2 * γ_phys * a) * (d_blk / a) = 2 * γ_phys * d_blk := by
+      have ha_ne : a ≠ 0 := ne_of_gt ha
+      field_simp [ha_ne]
+    rwa [hrw] at hmul
+  have hexp_le : Real.exp (-((2 * γ_phys * a) * (ℓ : ℝ))) ≤
+      (Real.exp (-γ_phys * d_blk)) ^ 2 := by
+    have hsq : (Real.exp (-γ_phys * d_blk)) ^ 2 = Real.exp (-(2 * γ_phys * d_blk)) := by
+      rw [← Real.exp_nat_mul]
+      congr 1; push_cast; ring
+    rw [hsq]
+    exact Real.exp_le_exp.mpr (by linarith)
+  refine le_trans ?_ hfl_exp
+  exact mul_le_mul_of_nonneg_right (by linarith) hvh_nn
 
 /-- **Common-Subsequence Reference-Scale Shift Identity `H_{2δ}(t) = H_δ(t + δ) / H_δ(δ)` and
 Exact Continuum Mass Invariance Between Physical Reference Times `δ` (`m_k`) and `2 * δ` (`2 * m_k`)**:
