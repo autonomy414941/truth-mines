@@ -106,7 +106,7 @@ const invR=a=>D(one,a);
 function run(){
  let n=0,un=[];
  for(let tau of [-1,1])for(let s of [-1,1])for(let r of [-1,1])for(let w of [-1,1])for(let quad=0;quad<4;quad++){
-  const stack=[[0,up(process.argv.includes('--wider') ? .15 : (process.argv.includes('--wide') ? .1 : .01)),1,30,0,1,0]];
+  const stack=process.argv.includes('--outer-slab') ? [[dn(.15),up(.16),1.4,22,0,1,0],[dn(.16),up(.17),1.4,22,0,1,0],[dn(.17),up(.18),1.4,22,0,1,0]] : [[0,up(process.argv.includes('--wider') ? .15 : (process.argv.includes('--wide') ? .1 : .01)),1,30,0,1,0]];
   while(stack.length){
    const q=stack.pop(), par=[[q[0],q[1]],[q[2],q[3]],[q[4],q[5]],quad];n++;
    let ok=false;try{ok=test(par,[tau,s,r,w]);}catch(err){if(!(err instanceof TypeError)&&!String(err).includes('zero'))throw err;}
