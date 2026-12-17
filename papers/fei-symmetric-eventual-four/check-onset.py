@@ -1,6 +1,7 @@
 """Directed rational bounds for the scalar onset criterion."""
 from fractions import Fraction
 from math import isqrt
+import sys
 from check import natural_log_interval, SCALE
 
 
@@ -28,6 +29,7 @@ def main():
         a, b = logs[m]
         fact_lo.append(fact_lo[-1]+a)
         fact_hi.append(fact_hi[-1]+b)
+    point = "--point-max" in sys.argv
     tested = 0
     failures = []
     for n in range(157, 4096):
@@ -43,7 +45,7 @@ def main():
             if 2*(n-j)*binom >= 4*(1 << n):
                 break
             if j <= n//16:
-                if 8*tail > 3*(1 << n):
+                if 8*tail > 3*(1 << n) or (point and j and binom < (1 << (4*j+1))):
                     raise ValueError("near-endpoint density premise")
                 continue
             tested += 1
@@ -64,7 +66,7 @@ def main():
                 L_hi = SCALE-u_log_lo
             else:
                 L_hi = 2*SCALE
-            if (L_hi-3*SCALE)*D + tail_corr > 0:
+            if n*((L_hi-3*SCALE)*D + tail_corr) + (2*SCALE*D if point else 0) > 0:
                 failures.append((n,j,'entropy'))
     if failures:
         raise ValueError(f"{len(failures)} failed criteria; last={failures[-1]}")

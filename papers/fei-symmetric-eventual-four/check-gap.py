@@ -2,6 +2,7 @@
 from fractions import Fraction as F
 from functools import lru_cache
 from math import comb
+import sys
 
 from check import SCALE, natural_log_interval, choose
 
@@ -95,7 +96,7 @@ def cover(n,j,Ij,lo,hi,rem,depth=0):
             cover(n,j,Ij,mid,hi,rem,depth+1))
 
 
-def enumerate_outer(n,j):
+def enumerate_outer(n,j, target=F(4)):
     N=1<<n
     pos=list(range(j+1))+list(range(n-j,n+1))
     if len(pos)>16:
@@ -127,7 +128,7 @@ def enumerate_outer(n,j):
         for k,v in enumerate(Fhat[1:],1):
             if v:
                 H_num+=weights[k]*v*v*(2*n-2*log_int(abs(v))[0])
-        if H_num>4*N*I_num:
+        if H_num>target*N*I_num:
             raise ValueError(f"failed outer pattern: {n,j,physical}")
         checks+=1
     return checks
@@ -135,6 +136,7 @@ def enumerate_outer(n,j):
 
 def main():
     fails=[]
+    point = "--point-max" in sys.argv
     for n in range(13,157):
         caps=moment_caps(n)
         tail=F(0)
@@ -143,13 +145,15 @@ def main():
             tail+=bj
             Ij=2*(n-j)*bj
             if Ij>=4:
+                if point and 4-F(2,n) < F(391,100):
+                    raise ValueError("central comparison premise")
                 break
-            if j<=n//16 and 8*tail<=3:
+            if j<=n//16 and 8*tail<=3 and (not point or j==0 or comb(n,j)>=(1<<(4*j+1))):
                 continue
-            if not cover(n,j,Ij,bj,min(F(1),2*tail),4-caps[j]):
+            if not cover(n,j,Ij,bj,min(F(1),2*tail),4-(F(2,n) if point else 0)-caps[j]):
                 fails.append((n,j))
     print(f"{len(fails)} endpoint groups need enumeration: {fails}",flush=True)
-    checks=sum(enumerate_outer(n,j) for n,j in fails)
+    checks=sum(enumerate_outer(n,j,4-(F(2,n) if point else 0)) for n,j in fails)
     print(f"{checks} residual outer patterns verified; all dimensions 13..156 pass")
 
 

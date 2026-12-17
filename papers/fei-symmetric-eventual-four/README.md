@@ -6,8 +6,9 @@ H <= 4 I, and the universal constant four is optimal.**
 The [finite-gap proof](closing-finite-gap.md) covers n>=4096
 analytically and certifies smaller dimensions. No bound for
 merely transitive signs or for general Boolean signs is proved.
-The one-point flip gives ratios tending to four; we do not claim
-it maximizes the ratio in every fixed dimension.
+The [fixed-dimension comparison](point-flip-maximizer.md) also
+shows that the only maximizers, up to sign and reflection, are
+one-point flips.
 
 The comparison is with the treatment of symmetric functions by
 [O'Donnell, Wright and Zhou](https://www.cs.cmu.edu/~odonnell/papers/fei.pdf)
