@@ -367,3 +367,79 @@ blocked circular centres is known for arbitrary six-colourings.
 This argument replaces the circular-germ obstruction by one
 with a simultaneous six-colour blocking constraint; it does not
 establish the global value of the chromatic number.
+
+## Completing the circle forces a genuine exceptional unit contact
+
+**Necessary condition.** In the dense open model, every closed disk
+of radius \(R>4\) contains two exceptional points at distance
+exactly one which belong to the closure of a common original
+colour. No finiteness, curvature, or regularity condition on the
+exceptional set is needed.
+
+Use the stress in the concentric disk of radius \(r\) with
+\(3<r<R-1\), without any of the recolouring above. If the
+geometric signed measure is nonzero, its trace is zero, so it
+has a negative part. The no-two-near-directions argument forces
+a negative pair with both endpoints exceptional; a negatively
+signed contact comes from a single original label. Likewise
+any direct cancellation on an exceptional–exceptional pair
+already provides the required common label.
+
+The remaining possibility is a cancelling pair with regular
+endpoint \(p\) and exceptional centre \(q\), for which \(C(q)\)
+agrees locally at \(p\) with a two-sided interface of labels
+\(A,B\), both with \(q\) in their original closures. Let \(G\)
+be the subset of \(C(q)\) at which this same local binary
+agreement holds. It is nonempty and relatively open.
+At a point of \(\overline G\setminus G\), both labels accumulate
+by the original open sides at points of \(G\). If such a point
+were regular, it would be on the regular binary interface with
+exactly these two labels. But \(C(q)\) cannot enter either open
+side there, because \(q\) is in the closure of both labels.
+It would coincide locally with the interface and belong to \(G\),
+a contradiction. Hence if \(G\ne C(q)\), any boundary point of
+\(G\) on the connected circle is exceptional and shares *both*
+original labels with \(q\). The whole circle is inside the
+radius-\(R\) disk, so this is a witness there.
+
+If \(G=C(q)\), the inside label is either \(A\) or \(B\) and
+is locally constant around the circle, hence fixed. A compact
+semicircle now excludes that inner label from accumulating at
+\(q\), by the antipodal inequality above. This contradicts the
+two labels at the original cancelling centre and disposes of
+the remaining possibility. In the interface-propagation case
+the resulting second exceptional point cannot even admit a
+local binary interface which is a topological arc separating
+two open sides: the same reasoning would force that arc to
+coincide with the smooth circle germ.
+
+The dense open hypothesis is equivalent to existence of a
+proper colouring in which every colour class has the Baire
+property. In one direction, write its classes as open sets
+modulo meagre sets. Distinct open representatives cannot
+overlap, and an open representative cannot overlap its own
+unit translate: a nonempty open intersection would contain a
+point outside both meagre errors, contradicting disjointness or
+properness respectively. Their union is dense by the Baire
+theorem. Conversely, to extend any proper dense open partial
+colouring, take any finite family of vertices and constraints,
+including assigned labels at already coloured vertices. A
+common arbitrarily small translation sends all vertices into
+the dense open domain (finite intersection of dense open
+translates) and preserves those assigned labels by openness.
+Compactness of the space of all colour assignments gives a
+global proper extension preserving the open domain's labels,
+and each resulting class has the Baire property since the
+uncoloured remainder was nowhere dense.
+
+Compare also the equal-palette bichromatic obstruction in
+[Sokolov–Voronov, Section 3](https://arxiv.org/html/2502.01958v1#S3);
+that local obstruction alone does not give the exceptional pair
+or its bounded-disk localization.
+
+This upgrades the earlier local alternatives inside the open
+model: even fully blocked centres which support circular germs
+cannot replace all exceptional unit contacts. It does not show
+that an arbitrary six-colouring can be chosen to have the
+Baire property, nor does it exclude the exceptional contacts
+inside that model.
