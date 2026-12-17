@@ -111,4 +111,7 @@ Signed-pole equation audit (argument and exact symbolic check; backup 3b8c0cf31)
 
 Real-trace audit (argument and replay; backup c2063f85a): the mixed divided coefficient was rederived, including its strict scale sign and the x=1 exception. The two numerical checkers that had omitted one global triplet orientation were corrected to loop independently over triplet and opposite-pair signs; the corrected real trace passed 510 tube tests and four transfers, and the secondary box also passed at its original radius. A unit-circle chord argument reduces a vanishing shape derivative to the equal-triplet case. The equality branches themselves and whole boundary assembly still need independent verification. Draft #526 was not updated; no Ready claim.
 
+
+Equality branches (argument and exact replay, backup d90e65d48): the equal-pair endpoint x=1 is handled before division, reducing to the regular equal triplet. The two-equal critical-value discriminant replay again isolates the two nontrivial positive parameters, both with a strictly negative repeated-square disk. The equal-triplet discriminant replay confirms 99 negative transformed coefficients in each of four sign cases. Remaining equality audit inputs are the conjugation-equivariant reduction and the derivation of the regular-triplet cubic from a physical pole. No whole boundary Ready claim; Draft #526 unchanged.
+
 Status: open
