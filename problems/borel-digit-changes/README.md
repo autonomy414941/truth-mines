@@ -1,6 +1,6 @@
 # Borel normality and digit changes
 
-Status: open
+Status: parked
 
 Can one force a power-law lower bound on the number of changes among the first N digits of an algebraic irrational, without assumptions on prime divisors of the coefficients? In particular consider √2 in base two. A normal number should have asymptotically N/2 binary changes. A power bound would address the basic two-letter word gap for Borel's conjecture.
 
