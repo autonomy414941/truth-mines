@@ -587,8 +587,9 @@ inline double dpq_sinc_hi(double ya, double vp0, double vp1, double vq0, double 
   return up_add(up_mul_nn(ym3, mod_quad), up_mul_nn(up_div_pos(dpq1_4, 1920.0), y_rem));
 }
 
-// Exact outward-rounded bound on |[a, b; (zeta - z) zeta^k]| / rho^k for z = z_1 (is_b_probe=false, sign=-1)
-// or z = z_2 (is_b_probe=true, sign=+1), via midpoint Taylor expansion around m = (a + b)/2.
+// Exact outward-rounded bound on unnormalized |[a, b; (zeta - z) zeta^k]| (already incorporating rho^k
+// via ya, yb, and dab_dd) for z = z_1 (is_b_probe=false, sign=-1) or z = z_2 (is_b_probe=true, sign=+1),
+// via midpoint Taylor expansion around m = (a + b)/2.
 inline double pq_cancel_pyth_hi(double ya, double yb, double vb0, double vb1,
                                 double db0, double db1, double dab_dd,
                                 double u0, double u1, double sv, double sign,
@@ -1359,8 +1360,8 @@ bool check_T1_box(double u0, double u1, double vb0, double vb1, double eb0, doub
         double l1_ms = std::max({
             up_hypot(std::max(up_sub(up_div_pos(wm_hi, 3.0), 1.0), up_sub(1.0, dn_div_pos(wm_lo, 3.0))),
                      up_div_pos(tau, 3.0)),
-            up_hypot(std::max(up_sub(up_mul_nn(r_hi, 1.0 / 3.0), 1.0), up_sub(1.0, dn_mul_nn(k23, r_lo))),
-                     up_mul_nn(1.0 / 3.0, std::max(t_hi_s, t_lo_s)))});
+            up_hypot(std::max(up_sub(up_div_pos(r_hi, 3.0), 1.0), up_sub(1.0, dn_mul_nn(k23, r_lo))),
+                     up_div_pos(std::max(t_hi_s, t_lo_s), 3.0))});
         double zeta_zj_hi = up_add(wjm_hi, up_div_pos(db1, 12.0));
         double Cj_tay = up_add(
             up_mul_nn(c_lin, ym_pow),
@@ -1711,8 +1712,8 @@ bool check_T2_box(double u0, double u1, double vx0, double vx1, double dv0, doub
         double l1_ms = std::max({
             up_hypot(std::max(up_sub(up_div_pos(wm_hi, 3.0), 1.0), up_sub(1.0, dn_div_pos(wm_lo, 3.0))),
                      up_div_pos(tau, 3.0)),
-            up_hypot(std::max(up_sub(up_mul_nn(r_hi, 1.0 / 3.0), 1.0), up_sub(1.0, dn_mul_nn(k23, r_lo))),
-                     up_mul_nn(1.0 / 3.0, std::max(t_hi_s, t_lo_s)))});
+            up_hypot(std::max(up_sub(up_div_pos(r_hi, 3.0), 1.0), up_sub(1.0, dn_mul_nn(k23, r_lo))),
+                     up_div_pos(std::max(t_hi_s, t_lo_s), 3.0))});
         double zeta_zj_hi = up_add(wjm_hi, up_div_pos(dbc1, 12.0));
         double Cj_tay = up_add(
             up_mul_nn(c_lin, ym_pow),
@@ -2049,8 +2050,8 @@ bool metric_compact_box_hi(double u0, double u1,
               double l1_ms = std::max({
                   up_hypot(std::max(up_sub(up_div_pos(wm_hi, 3.0), 1.0), up_sub(1.0, dn_div_pos(wm_lo, 3.0))),
                            up_div_pos(tau, 3.0)),
-                  up_hypot(std::max(up_sub(up_mul_nn(r_hi, 1.0 / 3.0), 1.0), up_sub(1.0, dn_mul_nn(k23, r_lo))),
-                           up_mul_nn(1.0 / 3.0, std::max(t_hi_s, t_lo_s)))});
+                  up_hypot(std::max(up_sub(up_div_pos(r_hi, 3.0), 1.0), up_sub(1.0, dn_mul_nn(k23, r_lo))),
+                           up_div_pos(std::max(t_hi_s, t_lo_s), 3.0))});
               double zeta_zj_hi = up_add(wjm_hi, up_div_pos(S.dpq1, 12.0));
               double Cj = std::min(
                   up_add(up_mul_nn(wjm_hi, S.dpq_dd), ypq_avg),

@@ -36,7 +36,7 @@ C(d) := \sup_{\dim_{\mathbb{C}} E = d} C_{\|\cdot\|}(E).$$
   $C(d) \le e d$ (`3e ≈ 8.154845` at $d = 3$; see also M. N. Spijker, S. Tracogna, and
   B. D. Welfert, *Math. Comp.* 72, 2003, 1859–1868, and N. Chalmoukis, S. Tsikalas, and
   D. Yakubovich, `arXiv:2512.10025`, 2025, for Euclidean and fixed-$K$ asymptotic bounds).
-  Conversely, **N. Nikolski (2013, *Algebra i Analiz* 25(3), 1–51, §2.10.4(4), p. 27; English
+  Conversely, **N. Nikolski (2013, *Algebra i Analiz* 25(3), 1–51, §2.10.4(4), pp. 29–30; English
   transl. *St. Petersburg Math. J.* 25(3), 2014)** establishes the asymptotic rescaled nilpotent
   limit $\lim_{b \to \infty} M(b N) / \mathcal{K}(b N) = d\bigl(\frac{d}{d-1}\bigr)^{d-1} =
   \frac{d^d}{(d-1)^{d-1}}$ (`27/4` at $d = 3$; whereas every finite rescaling of the standard

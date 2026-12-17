@@ -41,9 +41,9 @@ Writing $a = \rho$, $b = \rho(1 - w_b / k)$, $c = \rho(1 - w_c / k)$ with $w_b, 
 From the repository root:
 
 ```sh
-# Run standard-tier checks (exact Fraction audit + C++ exterior regime + negative tamper controls)
+# Run standard-tier checks (~5 min on 4 OpenMP threads: exact Fraction audit + C++ exterior regime + tamper controls)
 python3 -E -B -O tools/verify_certificates.py certificates/three-dim-kreiss-constant --tier standard
 
-# Run all checks across standard and heavy tiers (including all 49 compact-core k-bands)
+# Run all checks across standard and heavy tiers (~18–21 min total on 4 OpenMP threads, including all 49 compact-core k-bands)
 python3 -E -B -O tools/verify_certificates.py certificates/three-dim-kreiss-constant --tier all
 ```
