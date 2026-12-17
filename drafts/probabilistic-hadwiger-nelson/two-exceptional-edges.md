@@ -296,3 +296,7 @@ making the colouring constant everywhere.
 
 A separate [finite screen](two-edge-screen.md) rules out all
 two-edge augmentations of four published five-colourable base graphs.
+
+The [wave edge-budget certificate](wave-two-edge-budget.md) rules out
+all candidates with at most 29,432 unit edges and two exceptional edges
+of lengths at least \(1/2\), not just the four named base graphs.
