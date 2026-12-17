@@ -771,3 +771,17 @@ plane, and there is a nonempty open region of multiplicity
 at most two. The complement of \(\overline T\) may still
 have arbitrarily small components; this argument supplies
 no lower scale or connectedness of that complement.
+
+In fact a point \(p\) where one component of \(G_P\) has the
+wide approach of the aperture argument is at positive
+distance from \(\overline{G_P}+S^1\).
+In its neighbourhood no outside support interior occurs,
+so only labels in \(P\) can be used by the dense open
+representative. The open sweep \(G_P+S^1\) forbids all labels
+in \(P\), hence misses that entire neighbourhood. Its closure
+is \(\overline{G_P}+S^1\), since \(S^1\) is compact.
+Thus no point of \(\overline{G_P}\) is at unit distance
+from \(p\). In particular a unit contact internal to the
+closed support of a single triple region can use neither
+of its widely approachable endpoints; it would have to use
+narrow-fronted points or accumulation of distinct components.
