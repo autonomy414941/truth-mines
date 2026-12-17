@@ -32,32 +32,39 @@ improved upper bounds on the zero-error rate of fixed-order binary adder
 designs; see also
 [D'yachkov, Polyanskii, Shchukin and Vorobyev, Proposition 1 and Section III.F](https://arxiv.org/pdf/1701.06085#page=5),
 which distinguish the zero-error separable-code rate from the Shannon capacity
-(the binomial entropy bound, about $0.440899$ bits at order $5$) and study the
-large-order regime. For order $5$, D'yachkov's Equation (7) for the stricter
-multiset $B_5$ model gives $0.419541$ bits
+(the binomial entropy bound $H(\mathrm{Bin}(5, 1/2))/5 \approx 0.439639$ bits at
+order $5$; see [D'yachkov, Equations (3)–(4)](https://arxiv.org/pdf/1401.7505#page=44))
+and study the large-order regime. For order $5$, D'yachkov's Equation (7) for
+the stricter multiset $B_5$ model gives $0.419541$ bits
 ([Fan, Gu, Hachimori and Miao, Lemma 3.4](https://arxiv.org/pdf/1905.10180#page=8)),
-and the earlier [odd-order Gaussian bound](../OddSums/README.md) gives about
-$0.370739$ bits (while binary BCH-type constructions achieve rate $1/5 = 0.2$).
-At $s = 2$ ($h = 3$), `oddCosineBound 2` recovers the $0.49950921$-bit bound of
-[TripleGap](../TripleGap/README.md), and across orders $h = 5, 7, 9, 11, 13$ it
-strictly improves on both D'yachkov's Equation (7) $B_h$ bound and the
-[Gaussian odd-order formula](../OddSums/Rate.lean):
+and the earlier [odd-order Gaussian bound](../OddSums/README.md) gives
+$0.370805$ bits at $t = 2/5 = 0.4$ (or about $0.370739$ bits when numerically
+minimized over $t$ near $t \approx 0.374845$), while binary BCH-type
+constructions achieve rate $1/5 = 0.2$.
 
-| Order $h = 2s - 1$ | $r_s = \frac{1}{2\cos(\pi/(s+2))}$ | `oddCosineBound` (bits) | Gaussian `oddBound` (bits) | D'yachkov Eq. (7) $B_h$ (bits) |
-| :--- | :--- | ---: | ---: | ---: |
-| $3$ ($s = 2$) | $\sqrt{2}/2 \approx 0.707107$ | $0.499509$ | $0.508780$ | $0.5604$ |
-| $5$ ($s = 3$) | $(\sqrt{5}-1)/2 \approx 0.618034$ | $0.356262$ | $0.370739$ | $0.4195$ |
-| $7$ ($s = 4$) | $1/\sqrt{3} \approx 0.577350$ | $0.282150$ | $0.297280$ | $0.3412$ |
-| $9$ ($s = 5$) | $\approx 0.554958$ | $0.235896$ | $0.250486$ | $0.2903$ |
-| $11$ ($s = 6$) | $\approx 0.541196$ | $0.203936$ | $0.217684$ | — |
-| $13$ ($s = 7$) | $\approx 0.532089$ | $0.186529$ | $0.193238$ | — |
+The table below gives numerical evaluations in bits rounded upwards for
+comparison across small odd orders. The Gaussian `oddBound` column uses the
+reference tilts from [OddSums](../OddSums/README.md) ($t = \ln(3)/2$ at $h = 3$
+and $t = 2/h$ for $h \ge 5$). Lean verifies the general formula
+`odd_cosine_rate` for all $s \ge 2$ and the explicit order-$5$ bound
+`five_design_rate` ($0.356262$ bits).
 
-For $s \ge 7$ ($h \ge 13$), the optimal suffix fraction reaches $b = n$ (`a = 0`);
-starting at $h = 15$ ($s = 8$), a single-band kernel supported only on $|d| \le 1$
-captures three of the $2s$ suffix counts and loses slightly to a wider Gaussian
-window ($0.174527$ vs. $0.174225$ bits), pointing to multi-band positive
-trigonometric polynomials supported on $|d| \le k$ with $k \asymp \sqrt{s}$ for
-larger odd orders.
+| Order $h = 2s - 1$ | Entropy bound | D'yachkov Eq. (7) $B_h$ | Gaussian `oddBound` ($t = 2/h$) | `oddCosineBound` |
+| :--- | ---: | ---: | ---: | ---: |
+| $3$ ($s = 2$) | $0.603760$ | $0.562602$ | $0.508780$ ($t = \frac{\ln 3}{2}$) | $0.499510$ |
+| $5$ ($s = 3$) | $0.439639$ | $0.419541$ | $0.370805$ ($t = 0.4$) | $0.356262$ |
+| $7$ ($s = 4$) | $0.349520$ | $0.341208$ | $0.297289$ ($t = 2/7$) | $0.282150$ |
+| $9$ ($s = 5$) | $0.292215$ | $0.290296$ | $0.250488$ ($t = 2/9$) | $0.235896$ |
+| $11$ ($s = 6$) | $0.252320$ | — | $0.217684$ ($t = 2/11$) | $0.203937$ |
+| $13$ ($s = 7$) | $0.222804$ | — | $0.193239$ ($t = 2/13$) | $0.186529$ |
+
+For $s \ge 7$ ($h \ge 13$), numerical evaluation shows that the optimal suffix
+fraction reaches the pure-suffix corner $b = n$ ($a = 0$), and for $s \ge 8$
+($h \ge 15$) a single-band kernel supported only on $|d| \le 1$ gives a
+slightly larger value than a wider Gaussian window (for instance $0.174527$ vs.
+$0.174225$ bits at $h = 15$); exploring multi-band positive trigonometric
+kernels supported on $|d| \le k$ is an open heuristic direction not formalized
+here.
 
 ## Discrete Egerváry–Szegő cosine distribution
 
