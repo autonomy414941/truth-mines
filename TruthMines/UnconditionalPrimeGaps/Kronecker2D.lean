@@ -1,4 +1,5 @@
 import TruthMines.UnconditionalPrimeGaps.KroneckerPolyMul
+import TruthMines.UnconditionalPrimeGaps.BitKronecker2D
 
 /-!
 # Two-Level Balanced-Tree Kronecker 2D Matrix Convolution and Correlation
@@ -686,5 +687,532 @@ theorem getD_fastConv1DNatGuarded (d B : ℕ) (u v : List ℕ) (k : ℕ) :
       rw [unpack_row_eq (Nat.le_trans hw_out hlen_le) hw_lt hB_pos,
         getD_take_append_pad_eq hw_out]
     · rfl
+
+/-! ## Section 4: Equivalence of Bit-Shifted Pre-Packed Windowed 2D Engine (`BitKronecker2D`) -/
+
+@[simp] lemma bOptBind_some {α β : Type} (x : α) (d : β) (f : α → β) :
+    bOptBind (some x) d f = f x := rfl
+
+@[simp] lemma bForceNat_eq (n : ℕ) : bForceNat n = some n := by
+  unfold bForceNat; simp [Nat.ble_eq]
+
+@[simp] lemma bForceNatList_eq : ∀ (xs : List ℕ), bForceNatList xs = some xs
+  | [] => rfl
+  | x :: xs => by simp [bForceNatList, bForceNatList_eq xs]
+
+@[simp] lemma bForceMatNat_eq : ∀ (M : List (List ℕ)), bForceMatNat M = some M
+  | [] => rfl
+  | r :: rs => by simp [bForceMatNat, bForceMatNat_eq rs]
+
+@[simp] lemma bForceInt_eq (z : ℤ) : bForceInt z = some z := by
+  cases z <;> simp [bForceInt]
+
+@[simp] lemma bForceIntList_eq : ∀ (zs : List ℤ), bForceIntList zs = some zs
+  | [] => rfl
+  | z :: zs => by simp [bForceIntList, bForceIntList_eq zs]
+
+@[simp] lemma bForceMatInt_eq : ∀ (M : List (List ℤ)), bForceMatInt M = some M
+  | [] => rfl
+  | r :: rs => by simp [bForceMatInt, bForceMatInt_eq rs]
+
+lemma bRowSumNat_eq : ∀ (r : List ℕ), bRowSumNat r = sListSumNat r
+  | [] => rfl
+  | x :: xs => by simp [bRowSumNat, sListSumNat, Nat.add_eq, bRowSumNat_eq xs]
+
+lemma bMatSumNat_eq : ∀ (M : List (List ℕ)), bMatSumNat M = matSumNat M
+  | [] => rfl
+  | r :: rs => by simp [bMatSumNat, matSumNat, Nat.add_eq, bRowSumNat_eq, bMatSumNat_eq rs]
+
+lemma bMaxRowLen_eq : ∀ (M : List (List ℕ)), bMaxRowLen M = maxRowLenNat M
+  | [] => rfl
+  | r :: rs => by
+      simp only [bMaxRowLen, maxRowLenNat, bMaxRowLen_eq rs]
+      by_cases hle : maxRowLenNat rs ≤ r.length
+      · have hb : Nat.ble (maxRowLenNat rs) r.length = true := Nat.ble_eq.mpr hle
+        rw [hb]; simp [Nat.max_eq_left hle]
+      · have hb : Nat.ble (maxRowLenNat rs) r.length = false :=
+          Bool.eq_false_iff.mpr (fun h => hle (Nat.ble_eq.mp h))
+        rw [hb]; simp [Nat.max_eq_right (Nat.le_of_not_le hle)]
+
+lemma listDropNat_eq {α : Type} : ∀ (k : ℕ) (xs : List α), listDropNat k xs = xs.drop k
+  | 0, _ => rfl
+  | _ + 1, [] => rfl
+  | k + 1, _ :: xs => listDropNat_eq k xs
+
+lemma listTakeNat_eq {α : Type} : ∀ (k : ℕ) (xs : List α), listTakeNat k xs = xs.take k
+  | 0, _ => rfl
+  | _ + 1, [] => rfl
+  | k + 1, x :: xs => congrArg (x :: ·) (listTakeNat_eq k xs)
+
+private lemma nat_shiftLeft_eq (a b : ℕ) : Nat.shiftLeft a b = a * 2 ^ b :=
+  Nat.shiftLeft_eq a b
+
+private lemma nat_shiftRight_eq (a b : ℕ) : Nat.shiftRight a b = a / 2 ^ b :=
+  Nat.shiftRight_eq_div_pow a b
+
+lemma bitPack_eq_treePack (b : ℕ) :
+    ∀ (d : ℕ) (xs : List ℕ),
+      bitPack (mkShifts d b) xs = treePack (specTreePows d (2 ^ b)) xs
+  | 0, [] => rfl
+  | 0, _ :: _ => rfl
+  | _ + 1, [] => rfl
+  | d + 1, x :: xs => by
+      simp only [mkShifts, bitPack, specTreePows, treePack, bitPack_eq_treePack b d]
+      rcases treePack (specTreePows d (2 ^ b)) (x :: xs) with ⟨lo, _ | ⟨y, ys⟩⟩
+      · rfl
+      · rcases treePack (specTreePows d (2 ^ b)) (y :: ys) with ⟨hi, xs2⟩
+        simp only [bForceNat_eq, bOptBind_some, forceNatB_eq, optBind_some, Prod.mk.injEq]
+        refine ⟨?_, trivial⟩
+        rw [Nat.add_eq, nat_shiftLeft_eq, nat_shiftLeft_eq, pow_mul, mul_comm]
+
+lemma bitUnpack_eq_treeUnpack (b : ℕ) :
+    ∀ (d : ℕ) (n : ℕ) (acc : List ℕ),
+      bitUnpack (mkShifts d b) n acc = treeUnpack (specTreePows d (2 ^ b)) n acc
+  | 0, _, _ => rfl
+  | d + 1, n, acc => by
+      simp only [mkShifts, bitUnpack, specTreePows, treeUnpack, bForceNat_eq, bOptBind_some,
+        forceNatB_eq, optBind_some]
+      have hs : (2 ^ b) ^ (2 ^ d) = 2 ^ (Nat.shiftLeft b d) := by
+        rw [nat_shiftLeft_eq, pow_mul]
+      have hdiv : Nat.shiftRight n (Nat.shiftLeft b d) = n / ((2 ^ b) ^ (2 ^ d)) := by
+        rw [nat_shiftRight_eq, hs]
+      have hmod :
+          Nat.sub n (Nat.shiftLeft (n / ((2 ^ b) ^ (2 ^ d))) (Nat.shiftLeft b d)) =
+            n % ((2 ^ b) ^ (2 ^ d)) := by
+        rw [Nat.sub_eq, nat_shiftLeft_eq (n / _), ← hs, mul_comm]
+        exact (Nat.mod_def n _).symm
+      rw [hdiv, hmod, bitUnpack_eq_treeUnpack b d, bitUnpack_eq_treeUnpack b d]
+
+private lemma packRowsBit_eq (dCol bBits : ℕ) :
+    ∀ (M : List (List ℕ)),
+      (∀ r ∈ M, r.length ≤ 2 ^ dCol) →
+        packRowsBit (mkShifts dCol bBits) M = M.map (packNat (2 ^ bBits))
+  | [], _ => rfl
+  | r :: rs, hM => by
+      simp only [packRowsBit, bForceNat_eq, bOptBind_some, List.map_cons,
+        bitPack_eq_treePack, treePack_spec,
+        List.take_of_length_le (hM r List.mem_cons_self),
+        packRowsBit_eq dCol bBits rs (fun a ha => hM a (List.mem_cons_of_mem _ ha))]
+
+private lemma packNat_eq_zero_of_sum_zero (B : ℕ) :
+    ∀ (r : List ℕ), sListSumNat r = 0 → packNat B r = 0
+  | [], _ => rfl
+  | x :: xs, h => by
+      simp only [sListSumNat] at h
+      have hx : x = 0 := by omega
+      have hxs : sListSumNat xs = 0 := by omega
+      simp [packNat, hx, packNat_eq_zero_of_sum_zero B xs hxs]
+
+private lemma packMat_eq_zero_of_matSum_zero (Bcol Brow : ℕ) :
+    ∀ (M : List (List ℕ)), matSumNat M = 0 → packNat Brow (M.map (packNat Bcol)) = 0
+  | [], _ => rfl
+  | r :: rs, h => by
+      simp only [matSumNat] at h
+      have hr : sListSumNat r = 0 := by omega
+      have hrs : matSumNat rs = 0 := by omega
+      simp [packNat, packNat_eq_zero_of_sum_zero Bcol r hr,
+        packMat_eq_zero_of_matSum_zero Bcol Brow rs hrs]
+
+def IsPackedMat2D (capRow capCol dCol bBits : ℕ) (M : List (List ℕ)) (ps : ℕ × ℕ) : Prop :=
+  ps.1 = packNat ((2 ^ bBits) ^ (2 ^ dCol)) (M.map (packNat (2 ^ bBits))) ∧
+  ps.2 = matSumNat M ∧
+  M.length ≤ capRow ∧
+  maxRowLenNat M ≤ capCol
+
+theorem packMat2DChecked_spec {capRow capCol dRow dCol bBits : ℕ}
+    (hRow : capRow ≤ 2 ^ dRow) (hCol : capCol ≤ 2 ^ dCol)
+    {M : List (List ℕ)} {ps : ℕ × ℕ}
+    (h : packMat2DChecked capRow capCol
+      (mkShifts dCol bBits) (mkShifts dRow (bBits * 2 ^ dCol)) M = some ps) :
+    IsPackedMat2D capRow capCol dCol bBits M ps := by
+  unfold packMat2DChecked at h
+  rw [bMatSumNat_eq, bMaxRowLen_eq] at h
+  by_cases hcap : (Nat.ble M.length capRow && Nat.ble (maxRowLenNat M) capCol) = true
+  · rw [hcap] at h; dsimp only [↓reduceIte] at h
+    simp only [Bool.and_eq_true, Nat.ble_eq] at hcap
+    rcases hcap with ⟨hM_row, hM_col⟩
+    by_cases hs0 : (matSumNat M == 0) = true
+    · rw [hs0] at h; simp only [↓reduceIte, Option.some.injEq] at h
+      subst h
+      have hsz : matSumNat M = 0 := beq_iff_eq.mp hs0
+      exact ⟨(packMat_eq_zero_of_matSum_zero _ _ M hsz).symm, hsz.symm, hM_row, hM_col⟩
+    · simp only [hs0, Bool.false_eq_true, ↓reduceIte, bForceNat_eq, bOptBind_some,
+        Option.some.injEq] at h
+      subst h
+      refine ⟨?_, rfl, hM_row, hM_col⟩
+      unfold packMatBit
+      rw [packRowsBit_eq dCol bBits M
+          (fun r hr => Nat.le_trans (row_len_le_maxRowLenNat hr) (Nat.le_trans hM_col hCol)),
+        bitPack_eq_treePack, treePack_spec]
+      have hlen_le : (M.map (packNat (2 ^ bBits))).length ≤ 2 ^ dRow := by
+        rw [List.length_map]; exact Nat.le_trans hM_row hRow
+      rw [List.take_of_length_le hlen_le, pow_mul]
+  · simp [hcap] at h
+
+def sumPolyMul2DNat : List (List (List ℕ) × List (List ℕ)) → List (List ℕ)
+  | [] => []
+  | (A, B) :: rest => matAddNat (polyMul2DNat A B) (sumPolyMul2DNat rest)
+
+lemma getD_sumPolyMul2DNat :
+    ∀ (mps : List (List (List ℕ) × List (List ℕ))) (k l : ℕ),
+      ((sumPolyMul2DNat mps).getD k []).getD l 0 =
+        (mps.map (fun p => ((polyMul2DNat p.1 p.2).getD k []).getD l 0)).sum
+  | [], k, l => by cases k <;> cases l <;> rfl
+  | (A, B) :: rest, k, l => by
+      simp only [sumPolyMul2DNat, getD_matAddNat, List.map_cons, List.sum_cons,
+        getD_sumPolyMul2DNat rest k l]
+
+private lemma dotPackedPairs_spec {capA capB capC capD dRow dCol bBits : ℕ}
+    (hRow : capA + capC ≤ 2 ^ dRow) (hCol : capB + capD ≤ 2 ^ dCol) :
+    ∀ (mps : List (List (List ℕ) × List (List ℕ)))
+      (pps : List ((ℕ × ℕ) × (ℕ × ℕ)))
+      (accP accS : ℕ),
+      List.Forall₂ (fun mp pp =>
+        IsPackedMat2D capA capB dCol bBits mp.1 pp.1 ∧
+        IsPackedMat2D capC capD dCol bBits mp.2 pp.2) mps pps →
+      let W := sumPolyMul2DNat mps
+      let Brow := (2 ^ bBits) ^ (2 ^ dCol)
+      dotPackedPairs pps accP accS =
+        (accP + packNat Brow (W.map (packNat (2 ^ bBits))), accS + matSumNat W) ∧
+      W.length ≤ 2 ^ dRow ∧
+      (∀ w ∈ W, w.length ≤ 2 ^ dCol)
+  | [], [], accP, accS, _ => by
+      simp [sumPolyMul2DNat, dotPackedPairs, packNat, matSumNat]
+  | (A, B) :: mps, (pa, pb) :: pps, accP, accS, hrel => by
+      cases hrel with
+      | cons hp hrest =>
+          rcases hp with ⟨⟨hpa1, hpa2, hA_row, hA_col⟩, ⟨hpb1, hpb2, hB_row, hB_col⟩⟩
+          rcases pa with ⟨pA, sA⟩
+          rcases pb with ⟨pB, sB⟩
+          dsimp only at hpa1 hpa2 hpb1 hpb2
+          set Bcol := 2 ^ bBits
+          set Brow := Bcol ^ (2 ^ dCol)
+          set Wrest := sumPolyMul2DNat mps
+          set Wab := polyMul2DNat A B
+          have hWab_row : Wab.length ≤ 2 ^ dRow :=
+            Nat.le_trans (length_polyMul2DNat_le A B) (Nat.le_trans (Nat.add_le_add hA_row hB_row) hRow)
+          have hWab_col : ∀ w ∈ Wab, w.length ≤ 2 ^ dCol := fun w hw =>
+            Nat.le_trans (row_len_polyMul2DNat_le A B hw) (Nat.le_trans (Nat.add_le_add hA_col hB_col) hCol)
+          have hpack_ab : pA * pB = packNat Brow (Wab.map (packNat Bcol)) := by
+            rw [hpa1, hpb1, ← packNat_polyMulNat, ← map_packNat_polyMul2DNat]
+          have hsum_ab : sA * sB = matSumNat Wab := by
+            rw [hpa2, hpb2, ← matSumNat_polyMul2DNat]
+          have hpack_tot :
+              packNat Brow ((matAddNat Wab Wrest).map (packNat Bcol)) =
+                packNat Brow (Wab.map (packNat Bcol)) + packNat Brow (Wrest.map (packNat Bcol)) := by
+            rw [map_packNat_matAddNat, packNat_vecAddNat]
+          by_cases hzero : (sA == 0 || sB == 0) = true
+          · have hsab0 : sA * sB = 0 := by
+              simp only [Bool.or_eq_true, beq_iff_eq] at hzero
+              rcases hzero with rfl | rfl <;> simp
+            have hWab_s0 : matSumNat Wab = 0 := by rw [← hsum_ab]; exact hsab0
+            have hWab_p0 : packNat Brow (Wab.map (packNat Bcol)) = 0 :=
+              packMat_eq_zero_of_matSum_zero Bcol Brow Wab hWab_s0
+            rcases dotPackedPairs_spec hRow hCol mps pps accP accS hrest with ⟨hd, hWr_row, hWr_col⟩
+            refine ⟨?_, ?_, ?_⟩
+            · simp only [dotPackedPairs, hzero, ↓reduceIte, sumPolyMul2DNat]
+              rw [hd, hpack_tot, matSumNat_matAddNat, hWab_p0, hWab_s0, zero_add, zero_add]
+            · simp only [sumPolyMul2DNat, length_matAddNat]; exact max_le hWab_row hWr_row
+            · intro w hw; exact row_len_matAddNat_le hWab_col hWr_col w hw
+          · rcases dotPackedPairs_spec hRow hCol mps pps (accP + pA * pB) (accS + sA * sB) hrest with
+              ⟨hd, hWr_row, hWr_col⟩
+            refine ⟨?_, ?_, ?_⟩
+            · simp only [dotPackedPairs, hzero, Bool.false_eq_true, ↓reduceIte, bForceNat_eq,
+                bOptBind_some, Nat.add_eq, Nat.mul_eq, sumPolyMul2DNat]
+              rw [hd, hpack_tot, matSumNat_matAddNat, hpack_ab, hsum_ab, add_assoc, add_assoc]
+            · simp only [sumPolyMul2DNat, length_matAddNat]; exact max_le hWab_row hWr_row
+            · intro w hw; exact row_len_matAddNat_le hWab_col hWr_col w hw
+
+private lemma getD_drop_nat :
+    ∀ (w : List ℕ) (lo j : ℕ), (w.drop lo).getD j 0 = w.getD (lo + j) 0
+  | [], lo, j => by
+      rw [List.drop_nil]
+      cases j <;> cases lo + _ <;> rfl
+  | _ :: _, 0, j => by simp
+  | _ :: xs, lo + 1, j => by
+      have h : lo + 1 + j = (lo + j) + 1 := by omega
+      rw [List.drop_succ_cons, getD_drop_nat xs lo j, h]; rfl
+
+private lemma getD_drop_mat :
+    ∀ (W : List (List ℕ)) (lo i : ℕ), (W.drop lo).getD i [] = W.getD (lo + i) []
+  | [], lo, i => by
+      rw [List.drop_nil]
+      cases i <;> cases lo + _ <;> rfl
+  | _ :: _, 0, i => by simp
+  | _ :: ws, lo + 1, i => by
+      have h : lo + 1 + i = (lo + i) + 1 := by omega
+      rw [List.drop_succ_cons, getD_drop_mat ws lo i, h]; rfl
+
+private lemma unpackRowsBit_eq (cShifts : List ℕ) (cLo cKeep : ℕ) :
+    ∀ (zs : List ℕ),
+      unpackRowsBit cShifts cLo cKeep zs =
+        zs.map (fun z => ((bitUnpack cShifts z []).drop cLo).take cKeep)
+  | [] => rfl
+  | z :: zs => by
+      simp [unpackRowsBit, listTakeNat_eq, listDropNat_eq, unpackRowsBit_eq cShifts cLo cKeep zs]
+
+theorem evalDot2DNatWin_spec {capA capB capC capD dRow dCol bBits rLo rKeep cLo cKeep : ℕ}
+    (hRow : capA + capC ≤ 2 ^ dRow) (hCol : capB + capD ≤ 2 ^ dCol)
+    {mps : List (List (List ℕ) × List (List ℕ))}
+    {pps : List ((ℕ × ℕ) × (ℕ × ℕ))}
+    (hrel : List.Forall₂ (fun mp pp =>
+      IsPackedMat2D capA capB dCol bBits mp.1 pp.1 ∧
+      IsPackedMat2D capC capD dCol bBits mp.2 pp.2) mps pps)
+    {out : List (List ℕ)}
+    (heval : evalDot2DNatWin bBits (mkShifts dCol bBits) (mkShifts dRow (bBits * 2 ^ dCol))
+      rLo rKeep cLo cKeep pps = some out)
+    {i j : ℕ} (hi : i < rKeep) (hj : j < cKeep) :
+    (out.getD i []).getD j 0 =
+      (mps.map (fun p => ((polyMul2DNat p.1 p.2).getD (rLo + i) []).getD (cLo + j) 0)).sum := by
+  rw [← getD_sumPolyMul2DNat]
+  rcases dotPackedPairs_spec hRow hCol mps pps 0 0 hrel with ⟨hdot, hW_row, hW_col⟩
+  simp only [zero_add] at hdot
+  unfold evalDot2DNatWin at heval
+  rw [hdot] at heval
+  set W := sumPolyMul2DNat mps
+  set Bcol := 2 ^ bBits
+  set Brow := Bcol ^ (2 ^ dCol)
+  have hBcol_pos : 0 < Bcol := pow_pos (by decide) _
+  have hBrow_pos : 0 < Brow := pow_pos hBcol_pos _
+  by_cases hble : Nat.ble (Nat.add (matSumNat W) 1) (Nat.shiftLeft 1 bBits) = true
+  · simp only [hble, ↓reduceIte] at heval
+    have hbound_lt : matSumNat W < Bcol := by
+      rw [Nat.ble_eq, Nat.add_eq, nat_shiftLeft_eq, one_mul] at hble
+      exact Nat.lt_of_succ_le hble
+    by_cases hb0 : (matSumNat W == 0) = true
+    · simp only [hb0, ↓reduceIte, Option.some.injEq] at heval
+      subst heval
+      have hbz : matSumNat W = 0 := beq_iff_eq.mp hb0
+      have hle := getD_le_matSumNat W (rLo + i) (cLo + j)
+      rw [hbz] at hle
+      have hnil : (([] : List (List ℕ)).getD i []).getD j 0 = 0 := by cases i <;> cases j <;> rfl
+      rw [hnil]; omega
+    · simp only [hb0, Bool.false_eq_true, ↓reduceIte, bForceMatNat_eq, Option.some.injEq] at heval
+      subst heval
+      unfold unpackMatBitWin
+      have hBrow_eq : 2 ^ (bBits * 2 ^ dCol) = Brow := by
+        dsimp [Brow, Bcol]; rw [pow_mul]
+      rw [listTakeNat_eq, listDropNat_eq, unpackRowsBit_eq,
+        bitUnpack_eq_treeUnpack (bBits * 2 ^ dCol) dRow, hBrow_eq]
+      have hW_entry_lt : ∀ w ∈ W, ∀ c ∈ w, c < Bcol := fun w hw c hc =>
+        Nat.lt_of_le_of_lt (le_matSumNat_of_mem_mem hw hc) hbound_lt
+      have hW_row_pack_lt : ∀ z ∈ W.map (packNat Bcol), z < Brow := by
+        intro z hz
+        rcases List.mem_map.mp hz with ⟨w, hw, rfl⟩
+        set wpad := w ++ List.replicate (2 ^ dCol - w.length) 0
+        have hw_len : w.length ≤ 2 ^ dCol := hW_col w hw
+        have hwpad_pack : packNat Bcol wpad = packNat Bcol w := by
+          dsimp [wpad]; rw [packNat_append, packNat_replicate_zero, mul_zero, add_zero]
+        have hwpad_len : wpad.length = 2 ^ dCol := by
+          dsimp [wpad]; rw [List.length_append, List.length_replicate]; omega
+        have hwpad_lt : ∀ c ∈ wpad, c < Bcol := by
+          intro c hc
+          rcases List.mem_append.mp hc with hcw | hcp
+          · exact hW_entry_lt w hw c hcw
+          · have hc0 : c = 0 := List.eq_of_mem_replicate hcp; subst hc0; exact hBcol_pos
+        rw [← hwpad_pack]
+        simpa [hwpad_len, Brow] using packNat_lt_pow wpad hwpad_lt
+      rw [unpack_row_eq (by rw [List.length_map]; exact hW_row) hW_row_pack_lt hBrow_pos]
+      set Wpad := W ++ List.replicate (2 ^ dRow - W.length) ([] : List ℕ)
+      have hWpad_map :
+          W.map (packNat Bcol) ++ List.replicate (2 ^ dRow - (W.map (packNat Bcol)).length) 0 =
+            Wpad.map (packNat Bcol) := by
+        dsimp [Wpad]; rw [List.length_map, List.map_append, List.map_replicate]; rfl
+      rw [hWpad_map, ← List.map_drop, ← List.map_take, List.map_map]
+      set Wwin := (Wpad.drop rLo).take rKeep
+      have hWwin_mem : ∀ w ∈ Wwin, w.length ≤ 2 ^ dCol ∧ ∀ c ∈ w, c < Bcol := by
+        intro w hw
+        have hw_pad : w ∈ Wpad := List.mem_of_mem_drop (List.mem_of_mem_take hw)
+        rcases List.mem_append.mp hw_pad with hwW | hwRep
+        · exact ⟨hW_col w hwW, hW_entry_lt w hwW⟩
+        · have hnil : w = [] := List.eq_of_mem_replicate hwRep
+          subst hnil; exact ⟨Nat.zero_le _, fun _ h => nomatch h⟩
+      let rowFn : List ℕ → List ℕ := fun w =>
+        ((w ++ List.replicate (2 ^ dCol - w.length) 0).drop cLo).take cKeep
+      have hmap_simpl :
+          Wwin.map ((fun z => ((bitUnpack (mkShifts dCol bBits) z []).drop cLo).take cKeep) ∘
+              packNat Bcol) =
+            Wwin.map rowFn := by
+        refine List.map_congr_left fun w hw => ?_
+        rcases hWwin_mem w hw with ⟨hw_len, hw_lt⟩
+        dsimp only [Function.comp_apply, rowFn]
+        rw [bitUnpack_eq_treeUnpack, unpack_row_eq hw_len hw_lt hBcol_pos]
+      rw [hmap_simpl]
+      have hrowFn_nil : (rowFn []).getD j 0 = 0 := by
+        dsimp only [rowFn]
+        rw [List.nil_append, getD_take_nat]
+        simp only [hj, ↓reduceIte, getD_drop_nat, getD_replicate_nat_zero]
+      rw [getD_map_mat rowFn hrowFn_nil Wwin i]
+      have hWwin_i : Wwin.getD i [] = W.getD (rLo + i) [] := by
+        dsimp only [Wwin, Wpad]
+        rw [getD_take_mat]
+        simp only [hi, ↓reduceIte, getD_drop_mat, getD_append_replicate_nil]
+      rw [hWwin_i]
+      dsimp only [rowFn]
+      rw [getD_take_nat]
+      simp only [hj, ↓reduceIte, getD_drop_nat, getD_append_replicate_zero]
+  · simp only [hble, Bool.false_eq_true, ↓reduceIte] at heval; nomatch heval
+
+private lemma bSplitPosNeg1D_eq : ∀ (zs : List ℤ), bSplitPosNeg1D zs = splitPosNeg zs
+  | [] => rfl
+  | .ofNat _ :: zs => by simp [bSplitPosNeg1D, splitPosNeg, bSplitPosNeg1D_eq zs]
+  | .negSucc _ :: zs => by simp [bSplitPosNeg1D, splitPosNeg, Nat.add_eq, bSplitPosNeg1D_eq zs]
+
+private lemma bSplitPosNeg2D_eq : ∀ (M : List (List ℤ)), bSplitPosNeg2D M = splitPosNeg2D M
+  | [] => rfl
+  | r :: rs => by
+      rcases h1 : bSplitPosNeg2D rs with ⟨mp, mn⟩
+      have ih := bSplitPosNeg2D_eq rs
+      rw [h1] at ih
+      unfold splitPosNeg2D at ih ⊢
+      injection ih with ihp ihn
+      simp [bSplitPosNeg2D, h1, bSplitPosNeg1D_eq, ihp, ihn]
+
+private lemma getD_bVecSubNatToZ :
+    ∀ (u v : List ℕ) (j : ℕ),
+      (bVecSubNatToZ u v).getD j 0 = (u.getD j 0 : ℤ) - (v.getD j 0 : ℤ)
+  | [], [], j => by cases j <;> simp [bVecSubNatToZ]
+  | [], _ :: _, 0 => by simp [bVecSubNatToZ, Int.negOfNat_eq]
+  | [], _ :: ys, j + 1 => by simpa [bVecSubNatToZ] using getD_bVecSubNatToZ [] ys j
+  | _ :: _, [], 0 => by simp [bVecSubNatToZ]
+  | _ :: xs, [], j + 1 => by simpa [bVecSubNatToZ] using getD_bVecSubNatToZ xs [] j
+  | _ :: _, _ :: _, 0 => by simp [bVecSubNatToZ, Int.subNatNat_eq_coe]
+  | _ :: xs, _ :: ys, j + 1 => by simpa [bVecSubNatToZ] using getD_bVecSubNatToZ xs ys j
+
+private lemma getD_bMatSubNatToZ :
+    ∀ (X Y : List (List ℕ)) (i j : ℕ),
+      ((bMatSubNatToZ X Y).getD i []).getD j 0 =
+        ((X.getD i []).getD j 0 : ℤ) - ((Y.getD i []).getD j 0 : ℤ)
+  | [], [], i, j => by cases i <;> cases j <;> simp [bMatSubNatToZ]
+  | [], s :: _, 0, j => by simpa [bMatSubNatToZ] using getD_bVecSubNatToZ [] s j
+  | [], _ :: ss, i + 1, j => by simpa [bMatSubNatToZ] using getD_bMatSubNatToZ [] ss i j
+  | r :: _, [], 0, j => by simpa [bMatSubNatToZ] using getD_bVecSubNatToZ r [] j
+  | _ :: rs, [], i + 1, j => by simpa [bMatSubNatToZ] using getD_bMatSubNatToZ rs [] i j
+  | r :: _, s :: _, 0, j => by simpa [bMatSubNatToZ] using getD_bVecSubNatToZ r s j
+  | _ :: rs, _ :: ss, i + 1, j => by simpa [bMatSubNatToZ] using getD_bMatSubNatToZ rs ss i j
+
+def IsPackedSignedMat2D (capRow capCol dCol bBits : ℕ) (M : List (List ℤ))
+    (ps : (ℕ × ℕ) × (ℕ × ℕ)) : Prop :=
+  IsPackedMat2D capRow capCol dCol bBits (splitPosNeg2D M).1 ps.1 ∧
+  IsPackedMat2D capRow capCol dCol bBits (splitPosNeg2D M).2 ps.2
+
+theorem packSignedMat2DChecked_spec {capRow capCol dRow dCol bBits : ℕ}
+    (hRow : capRow ≤ 2 ^ dRow) (hCol : capCol ≤ 2 ^ dCol)
+    {M : List (List ℤ)} {ps : (ℕ × ℕ) × (ℕ × ℕ)}
+    (h : packSignedMat2DChecked capRow capCol
+      (mkShifts dCol bBits) (mkShifts dRow (bBits * 2 ^ dCol)) M = some ps) :
+    IsPackedSignedMat2D capRow capCol dCol bBits M ps := by
+  unfold packSignedMat2DChecked at h
+  rw [bSplitPosNeg2D_eq] at h
+  cases hp : packMat2DChecked capRow capCol (mkShifts dCol bBits)
+      (mkShifts dRow (bBits * 2 ^ dCol)) (splitPosNeg2D M).1 with
+  | none => simp [hp] at h
+  | some pp =>
+      cases hn : packMat2DChecked capRow capCol (mkShifts dCol bBits)
+          (mkShifts dRow (bBits * 2 ^ dCol)) (splitPosNeg2D M).2 with
+      | none => simp [hp, hn] at h
+      | some pn =>
+          simp only [hp, hn, Option.some.injEq] at h
+          subst h
+          exact ⟨packMat2DChecked_spec hRow hCol hp, packMat2DChecked_spec hRow hCol hn⟩
+
+def splitSignedMatPairs :
+    List (List (List ℤ) × List (List ℤ)) →
+      List (List (List ℕ) × List (List ℕ)) × List (List (List ℕ) × List (List ℕ))
+  | [] => ([], [])
+  | (A, B) :: rest =>
+      let (Ap, An) := splitPosNeg2D A
+      let (Bp, Bn) := splitPosNeg2D B
+      let (posRest, negRest) := splitSignedMatPairs rest
+      ((Ap, Bp) :: (An, Bn) :: posRest, (Ap, Bn) :: (An, Bp) :: negRest)
+
+private lemma splitSignedPairs_forall2 {capA capB capC capD dCol bBits : ℕ} :
+    ∀ (mps : List (List (List ℤ) × List (List ℤ)))
+      (pps : List (((ℕ × ℕ) × (ℕ × ℕ)) × ((ℕ × ℕ) × (ℕ × ℕ)))),
+      List.Forall₂ (fun mp pp =>
+        IsPackedSignedMat2D capA capB dCol bBits mp.1 pp.1 ∧
+        IsPackedSignedMat2D capC capD dCol bBits mp.2 pp.2) mps pps →
+      List.Forall₂ (fun mp pp =>
+        IsPackedMat2D capA capB dCol bBits mp.1 pp.1 ∧
+        IsPackedMat2D capC capD dCol bBits mp.2 pp.2)
+        (splitSignedMatPairs mps).1 (splitSignedPairs pps).1 ∧
+      List.Forall₂ (fun mp pp =>
+        IsPackedMat2D capA capB dCol bBits mp.1 pp.1 ∧
+        IsPackedMat2D capC capD dCol bBits mp.2 pp.2)
+        (splitSignedMatPairs mps).2 (splitSignedPairs pps).2
+  | [], [], _ => ⟨List.Forall₂.nil, List.Forall₂.nil⟩
+  | (A, B) :: mps, ((ap, an), (bp, bn)) :: pps, hrel => by
+      cases hrel with
+      | cons hp hrest =>
+          rcases hp with ⟨⟨hap, han⟩, ⟨hbp, hbn⟩⟩
+          rcases splitSignedPairs_forall2 mps pps hrest with ⟨hpos, hneg⟩
+          dsimp only [splitSignedMatPairs, splitSignedPairs]
+          exact ⟨List.Forall₂.cons ⟨hap, hbp⟩ (List.Forall₂.cons ⟨han, hbn⟩ hpos),
+                 List.Forall₂.cons ⟨hap, hbn⟩ (List.Forall₂.cons ⟨han, hbp⟩ hneg)⟩
+
+private lemma sum_splitSignedMatPairs :
+    ∀ (mps : List (List (List ℤ) × List (List ℤ))) (k l : ℕ),
+      (((splitSignedMatPairs mps).1.map
+          (fun p => ((polyMul2DNat p.1 p.2).getD k []).getD l 0)).sum : ℤ) -
+      (((splitSignedMatPairs mps).2.map
+          (fun p => ((polyMul2DNat p.1 p.2).getD k []).getD l 0)).sum : ℤ) =
+      (mps.map (fun p =>
+        ∑ u ∈ Finset.range (k + 1),
+          ∑ v ∈ Finset.range (l + 1),
+            (p.1.getD u []).getD v 0 * (p.2.getD (k - u) []).getD (l - v) 0)).sum
+  | [], _, _ => by simp [splitSignedMatPairs]
+  | (A, B) :: rest, k, l => by
+      simp only [splitSignedMatPairs, List.map_cons, List.sum_cons, Nat.cast_add]
+      have ih := sum_splitSignedMatPairs rest k l
+      have hterm :
+          (((polyMul2DNat (splitPosNeg2D A).1 (splitPosNeg2D B).1).getD k []).getD l 0 : ℤ) +
+          (((polyMul2DNat (splitPosNeg2D A).2 (splitPosNeg2D B).2).getD k []).getD l 0 : ℤ) -
+          ((((polyMul2DNat (splitPosNeg2D A).1 (splitPosNeg2D B).2).getD k []).getD l 0 : ℤ) +
+           (((polyMul2DNat (splitPosNeg2D A).2 (splitPosNeg2D B).1).getD k []).getD l 0 : ℤ)) =
+          ∑ u ∈ Finset.range (k + 1),
+            ∑ v ∈ Finset.range (l + 1),
+              (A.getD u []).getD v 0 * (B.getD (k - u) []).getD (l - v) 0 := by
+        rw [getD_polyMul2DNat, getD_polyMul2DNat, getD_polyMul2DNat, getD_polyMul2DNat]
+        push_cast
+        rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
+        refine Finset.sum_congr rfl fun u _ => ?_
+        rw [← Finset.sum_add_distrib, ← Finset.sum_add_distrib, ← Finset.sum_sub_distrib]
+        refine Finset.sum_congr rfl fun v _ => ?_
+        rw [← getD_splitPosNeg2D A u v, ← getD_splitPosNeg2D B (k - u) (l - v)]
+        ring
+      linarith
+
+theorem evalDot2DZWin_spec {capA capB capC capD dRow dCol bBits rLo rKeep cLo cKeep : ℕ}
+    (hRow : capA + capC ≤ 2 ^ dRow) (hCol : capB + capD ≤ 2 ^ dCol)
+    {mps : List (List (List ℤ) × List (List ℤ))}
+    {pps : List (((ℕ × ℕ) × (ℕ × ℕ)) × ((ℕ × ℕ) × (ℕ × ℕ)))}
+    (hrel : List.Forall₂ (fun mp pp =>
+      IsPackedSignedMat2D capA capB dCol bBits mp.1 pp.1 ∧
+      IsPackedSignedMat2D capC capD dCol bBits mp.2 pp.2) mps pps)
+    {out : List (List ℤ)}
+    (heval : evalDot2DZWin bBits (mkShifts dCol bBits) (mkShifts dRow (bBits * 2 ^ dCol))
+      rLo rKeep cLo cKeep pps = some out)
+    {i j : ℕ} (hi : i < rKeep) (hj : j < cKeep) :
+    (out.getD i []).getD j 0 =
+      (mps.map (fun p =>
+        ∑ u ∈ Finset.range (rLo + i + 1),
+          ∑ v ∈ Finset.range (cLo + j + 1),
+            (p.1.getD u []).getD v 0 * (p.2.getD (rLo + i - u) []).getD (cLo + j - v) 0)).sum := by
+  unfold evalDot2DZWin at heval
+  rcases splitSignedPairs_forall2 mps pps hrel with ⟨hpos_rel, hneg_rel⟩
+  cases hpos : evalDot2DNatWin bBits (mkShifts dCol bBits) (mkShifts dRow (bBits * 2 ^ dCol))
+      rLo rKeep cLo cKeep (splitSignedPairs pps).1 with
+  | none => simp [hpos] at heval
+  | some posMat =>
+      cases hneg : evalDot2DNatWin bBits (mkShifts dCol bBits) (mkShifts dRow (bBits * 2 ^ dCol))
+          rLo rKeep cLo cKeep (splitSignedPairs pps).2 with
+      | none => simp [hpos, hneg] at heval
+      | some negMat =>
+          simp only [hpos, hneg, bForceMatInt_eq, Option.some.injEq] at heval
+          subst heval
+          rw [getD_bMatSubNatToZ,
+            evalDot2DNatWin_spec hRow hCol hpos_rel hpos hi hj,
+            evalDot2DNatWin_spec hRow hCol hneg_rel hneg hi hj,
+            sum_splitSignedMatPairs]
 
 end TruthMines.UnconditionalPrimeGaps
