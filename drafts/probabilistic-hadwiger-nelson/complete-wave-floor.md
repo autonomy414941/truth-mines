@@ -842,3 +842,128 @@ uses only two immediate neighbours and a fixed
 vertical enlargement. Summing over complete blocks
 in large squares gives the positive uniform
 liminf.
+
+## Removing the pointwise width bounds
+
+**Theorem.** In the immediately preceding model, the positive
+uniform liminf defect bound persists with no lower or upper
+bound on the individual side widths, and with columns of
+arbitrary bounded widths \(L_i\ge9/5\). The upper bound on
+column widths may depend on the construction; the defect floor
+does not depend on that bound. The two side widths still sum
+to the column width, and the two intervals remain anchored to
+the respective walls. The permitted height and row-order
+conditions are those of the preceding theorem.
+
+The new ingredient does not require any row assumptions.
+In a column \(i\), write \(r(y)\) for the width of one side
+and \(e(y)=(r(y)-1)_+\) for its excess. For a square \(Q\),
+use its completely covered columns and its complete vertical
+bins of height \(1/2\). Within each such column, bin and side,
+group the heights by colour. If \(y,y'\) belong to one group,
+then \(|y-y'|\le1/2\). Choose the unit displacement with this
+vertical difference and with horizontal component directed
+away from the side's anchor, of magnitude
+\(\sqrt{1-(y-y')^2}\). The horizontal overlap of the two
+intervals of that colour is at least
+\(\min(e(y),e(y'))\): it is the smaller of the starting width
+and the part of the destination width beyond the horizontal
+movement, if this part is positive. The direction measure
+per unit vertical difference is at least one. All these
+contributions are counted without multiplicity, since a
+source point fixes its column, bin, side and colour.
+
+For each group \(g\), let \(E_g=\int_g e(y)\,dy\).
+By integrating the preceding overlap bound in the two
+heights, and using layer cake and Cauchy--Schwarz, its raw
+area-angle contribution is at least
+\[
+ \int_0^{L_i}|\{y\in g:e(y)>s\}|^2\,ds
+ \ \ge\ E_g^2/L_i .
+\]
+Write \(E_Q=\sum_g E_g\) over all the complete columns and
+bins in \(Q\). If \(Q\) has side \(2R\), then
+\(\sum_g L_i\le6(4R)(2R)=12|Q|\). Weighted
+Cauchy--Schwarz and normalization by \(2\pi|Q|\) yield
+\[
+ \frac{E_Q}{|Q|}\le
+ \sqrt{24\pi\,p_Q},
+\]
+where \(p_Q\) is the mean monochromatic unit-edge defect of
+the original construction with the source integrated in
+\(Q\) and the destination anywhere in the plane.
+
+Here is how to use this bound without changing the unit
+edge length. Put \(L_i'=\min(L_i,2)\) and
+\(\Delta_i=L_i-L_i'\). In the local horizontal coordinate
+of the column, replace the left width \(a(y)\) by its
+projection onto \([L_i'-1,1]\), and let the right width
+be the remaining part of \(L_i'\). This copies the
+two original side labels at every height; in particular
+all height and order conditions survive. Since
+\(L_i'\in[9/5,2]\), the two new widths belong to
+\([4/5,1]\). If \(e_i(y)\) is the sum of the original
+two excesses in column \(i\), then
+\(\Delta_i\le e_i(y)\) and the change in the left
+boundary's local coordinate has absolute value at most
+\(e_i(y)\). Comparing old and new label sets in this
+local coordinate and treating the removed end as blank,
+the sum of the six one-dimensional symmetric differences
+is at most \(4e_i(y)\). Place the shortened columns
+consecutively, keeping a fixed single column wall as
+horizontal origin for this reassembly.
+
+For clarity, compare the unit-edge integrals over the same
+finite consecutive set of complete source columns before
+and after reassembly, and over the same vertical window.
+Every unit edge is internal to a column or goes to an
+immediately adjacent column, since every old or new
+column has width at least \(9/5>1\).
+For a fixed displacement and pair of column indices
+\(i,j\), compare horizontal intervals for each common
+label in their respective local coordinates at the
+two relevant heights. The difference between the two
+overlap lengths is at most the sum of the symmetric
+differences of the two intervals. In addition to their
+local changes estimated above, the relative horizontal
+shift of the columns changes by zero if \(j=i\) and
+by the removed width of one intervening column if
+\(|i-j|=1\). Translating an interval by that amount
+changes it by at most twice that amount in measure.
+Summing over the six labels and at most three target
+columns per source, the total difference of the two
+unnormalized defect integrals is bounded by an absolute
+constant times the integral of \(e_i(y)\) over the
+source columns and their two immediate neighbours,
+with the vertical window enlarged by one at each end.
+Here the contributions of \(\Delta_i\) are absorbed
+using \(\Delta_i\le e_i(y)\) at every height.
+No regularity of the widths is needed for this
+horizontal comparison.
+
+Apply the comparison to all complete columns of
+\(Q=[-R,R]^2\). For any fixed original construction
+let \(M<\infty\) be its upper bound on column width.
+The work just outside the complete columns and bins
+contributes only \(O(MR+R)\) area, with quotient
+tending to zero. The reassembled rectangle differs
+from the square of side \(2R\) at the fixed origin
+by at most \(O(MR)+2R\sum_i\Delta_i\) area, where
+the sum is over the complete columns. Its last
+term is also bounded by the integrated excess.
+Using the estimate for \(E_Q\), the defect \(p_Q'\)
+of the reassembled construction on that square
+satisfies
+\[
+ p_Q'\le p_Q+C\sqrt{p_Q}+o(1)
+\]
+for an absolute constant \(C\); the \(o(1)\) may
+depend on \(M\). The previous theorem gives a
+uniform positive lower bound for \(\liminf p_Q'\).
+Take a subsequence on which \(p_Q\) approaches its
+liminf. The displayed inequality then forces a
+uniform positive lower bound for that liminf as
+well. This argument does not bound configurations
+with unbounded column widths within a single
+construction, and does not remove the lower bound
+on column width.
