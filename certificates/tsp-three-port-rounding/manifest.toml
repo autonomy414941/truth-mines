@@ -1110,3 +1110,49 @@ name = "reject-lost-cap-profile-extreme"
 kind = "negative"
 argv = ["python3", "-E", "-B", "-O", "{family_dir}/verify_separator_overlap.py", "--negative"]
 timeout_seconds = 15
+
+[[claims]]
+id = "nonuniform-weighted-factor-and-ring-transfer"
+summary = "Check capped carrier obstruction, weighted Tutte-Coxeter support, irregular ring transfers, and Hamilton-only middle-mask obstruction with Euler repair."
+tier = "standard"
+
+[[claims.checks]]
+name = "weighted-core-and-metric-carrier-witnesses"
+kind = "positive"
+argv = ["python3", "-E", "-B", "-O", "{family_dir}/verify_weighted_core_witnesses.py"]
+timeout_seconds = 45
+expect_stdout_contains = ["PASS Tutte-Coxeter perturbation", "PASS bounded-aspect projected support"]
+
+[[claims.checks]]
+name = "weighted-ring-nonuniform-optimal-support"
+kind = "positive"
+argv = ["python3", "-E", "-B", "-O", "{family_dir}/verify_tsp_nonuniform_ring.py"]
+timeout_seconds = 45
+expect_stdout_contains = ["PASS nonuniform ring optimal-support witness and exact tour law"]
+
+[[claims.checks]]
+name = "random-fixed-quotient-wirings"
+kind = "positive"
+argv = ["python3", "-E", "-B", "-O", "{family_dir}/verify_arbitrary_quotient_permutations.py"]
+timeout_seconds = 45
+expect_stdout_contains = ["PASS exact arbitrary quotient permutations"]
+
+[[claims.checks]]
+name = "hamilton-only-intermediate-obstruction-and-eulerian-repair"
+kind = "positive"
+argv = ["python3", "-E", "-B", "-O", "{family_dir}/verify_tsp_square_middle_barrier.py"]
+timeout_seconds = 45
+expect_stdout_contains = ["PASS intermediate square ring"]
+
+[[claims.checks]]
+name = "reject-repeated-eulerian-repair-state"
+kind = "negative"
+argv = ["python3", "-E", "-B", "-O", "{family_dir}/verify_tsp_square_middle_barrier.py", "--negative"]
+timeout_seconds = 15
+
+[[claims.checks]]
+name = "path-compression-vs-shortest-path-metric-dp"
+kind = "positive"
+argv = ["python3", "-E", "-B", "-O", "{family_dir}/verify_subdivision_rebate.py"]
+timeout_seconds = 45
+expect_stdout_contains = ["PASS exact subdivision path formula"]
