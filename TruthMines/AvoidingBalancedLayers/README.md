@@ -61,3 +61,29 @@ formalized: the initial balanced support need not come from a
 permutation orbit. This identifies a structural obstacle for a
 general extension, since the start pair need not belong to any
 balanced law on its reachable pair layer.
+
+## Block-balanced letters
+
+[BlockBalanced.lean](BlockBalanced.lean) extends the quadratic pair bound
+to strongly connected DFAs whose permutation subgroup need not be
+transitive. Use its orbits as blocks, and suppose every actual letter
+has exactly |B| total preimages of each block B. Individual inputs in
+one block may map into different blocks, and block sizes need not agree.
+
+After an inverse step, average the law over the finite permutation
+group to restore a constant marginal on each block. The identity keeps
+the actual inverse image in the support. Equal incoming and outgoing
+counts per block preserve the total marginal mass before averaging,
+so the same obstruction to a nonshrinking cardinality layer applies.
+In the singleton layer, strong connectivity gives a path from any
+missing output to the target; if the inverse image on this path has
+not grown, the missing-output letter makes it empty. Either exit gives
+a short shrinking witness.
+
+This does not require the per-state weighted balance in the
+pseudo-Eulerian setting surveyed by
+[Volkov](https://www.mathnet.ru/eng/rm10005). For instance, the letters
+(0 1)(2 3) and (0,2,0,2) act strongly connectedly on four states, with
+two permutation orbits. The second letter has two total preimages of
+each block, but its individual indegrees are (2,0,2,0), so there is no
+positive weighting of the two letters making all four indegrees equal.
