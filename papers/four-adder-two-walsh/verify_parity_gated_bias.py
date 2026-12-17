@@ -54,3 +54,20 @@ require(6*s*(1-F(566,1000))-F(3,2)*s*s-9*rho**3-F(3,2)*F(386,1000)**3>0,
 require(6*s*(1-F(680,1000))-F(3,2)*s*s+9*F(483,1000)**2-F(3,2)*F(386,1000)**2>0,
         "arbitrary reversing mask, quadratic endpoint")
 print("PASS: exact arbitrary reversing-mask margins")
+
+P,Q0=F(7861,10000),F(8101,10000)
+require((Z*b*b*P-power(a,3)).sign()>0, "bounded-fair cubic probe ratio")
+require((power(a,3)*Z*Q0-power(3*b,4)).sign()>0, "bounded-fair two-ordinary ratio")
+require(P<F(942,1000)**4 and Q0<F(975,1000)**8,"parity factor caps for I2")
+require(Q0**2<F(8691,10000)**3,"degree-two I2 root")
+require(P**2/4+F(3,4)*F(8691,10000)<F(807,1000),"degree-two I2 constant")
+require(P**3/4+F(3,4)*Q0<F(730,1000),"degree-three I2 constant")
+require((power(a,2)*Z*F(166,1000)-power(2*b,3)).sign()>0,"degree-two cubic constant")
+require(F(166,1000)**3<F(68,1000)**2 and F(166,1000)<F(742,1000)**6,
+        "higher and parity cubic constants")
+require((power(Z,21)*power(a,14)*F(472,1000)**7-3**42*5**6*power(b,35)).sign()>0,
+        "degree-four cubic probe")
+s,M=F(39,50),F(2,5)
+rise=6*M*F(98,1000)+9*s*M*F(77,1000)+6*s*M*M*F(114,1000)+F(3,2)*M*M*(F(386,1000)**2-F(386,1000)**3)
+require(rise<9*F(483,1000)**2, "degree-two gain absorbs its losses")
+print("PASS: exact bounded-fair parity and degree constants")

@@ -342,3 +342,5 @@ this particular recursion, not an entropy counterexample.
 - [Multiple conditional parity biases](multiple_parity_gates.md)
 
 - [Small departures from reversing-mask symmetry](near_reversing_mask.md)
+
+- [Fair marginals and bounded density without symmetry](bounded_fair_no_symmetry.md)
