@@ -215,7 +215,9 @@ inline double ya_band_hi(int k_lo, double u0) noexcept {
   return up_pow_uint(base_hi, k_lo);
 }
 
-// Exact precomputed factorials 0!..20! (all <= 2^62, exact in IEEE-754 double up to 18!, Iv for 19!, 20!).
+// Outward-rounded interval enclosure of n! for 0 <= n <= 20 (exact in double for n <= 18, outward Iv for 19!, 20!).
+// Plain double thresholds used later for adaptive box subdivision / candidate selection only choose splits or
+// probe coordinates; every box acceptance check runs exclusively through outward-rounded primitives.
 Iv fact_iv(int n) noexcept {
   Iv r(1.0, 1.0);
   for (int i = 2; i <= n; ++i) r = r * Iv(static_cast<double>(i));
@@ -425,6 +427,9 @@ void validate_grid_invariants(const GridData& g) {
   }
   for (size_t i = 0; i < g.compact_k_bands.size(); ++i) {
     auto [kl, kh] = g.compact_k_bands[i];
+    if (kh != kl && static_cast<int64_t>(kl) * g.d0_den <= g.d0_num) {
+      fail("non-singleton compact_k_band must satisfy k_lo > D0");
+    }
     if (i + 1 < g.compact_k_bands.size()) {
       if (kh < kl) fail("invalid finite compact k_band");
       if (kh + 1 != g.compact_k_bands[i + 1].first) {
@@ -1480,14 +1485,16 @@ bool check_T2_box(double u0, double u1, double vx0, double vx1, double dv0, doub
           double p_m_Ra = up_mul_nn(
               up_add(up_mul_nn(up_add(Cm, mid_err), r1far_cma), up_mul_nn(zm_zma, up_mul_nn(r1_far, ya))),
               up_mul_nn(r1_near, up_div_pos(wa, sa)));
-          // Expanding Phi_k(z_a) = [r_near, r_far, a; (zeta - z_a)*zeta^k] with (zeta - z_a) = (zeta - a) + (a - z_a)
-          // gives Phi_k(z_a) = ((r_far - z_a)/(r_far - a))*D_k(b, c) + ((a - z_a)/(r_near - a))*D_k(a, r_far),
-          // where |r_far - z_a|/|r_far - a| <= r1_far and |D_k(a, r_far)| <= (ya + yx)/|r_far - a| (since |r_far|^k <= rho^k*yx).
+          // Expanding Phi_k(z_a) = [a, r_near, r_far; (zeta - z_a)*zeta^k] via (zeta - z_a) = (zeta - r_far) + (r_far - z_a)
+          // gives Phi_k(z_a) = ((r_far - z_a)*D_k(b, c) - (a - z_a)*D_k(a, r_near)) / (r_far - a).
+          // Since |r_far - z_a|/|r_far - a| <= r1_far, |r_far - a| >= (rho/k)*D0, |a - r_near| >= (rho/k)*db_min,
+          // and |r_near|^k <= max(|x|^k, |y|^k) <= rho^k*yx, dividing |Phi_k(z_a)| by (k/rho)*rho^k gives phi_a.
           double phi_a = up_add(up_mul_nn(r1_far, dbc_dd),
                                 up_mul_nn(up_div_pos(wa, db_min), up_div_pos(up_add(ya, yx), D0)));
           double p_a_Rm = up_mul_nn(phi_a, up_mul_nn(up_div_pos(zmb_zmc_hi, sm), zm_zma));
-          // Exact Newton split on (x, y, a): Psi_k(z_a, z_m) = [x, y; (zeta - z_m)*zeta^k] - (a - z_a)*Phi_k(z_m),
-          // with Phi_k(z_m) = ((z_m - x)/(x - a))*D_k(x, y) + ((a - z_m)/(x - a))*D_k(y, a) and |x - a|*|y - a| >= (rho/k)^2*db_min*D0.
+          // Exact Newton split on (x, y, a) via (zeta - z_a) = (zeta - a) + (a - z_a):
+          // Psi_k(z_a, z_m) = [x, y; (zeta - z_m)*zeta^k] + (a - z_a)*Phi_k(z_m),
+          // with Phi_k(z_m) = ((x - z_m)*D_k(x, y) - (a - z_m)*D_k(a, y)) / (x - a) and |x - a|*|y - a| >= (rho/k)^2*db_min*D0.
           double zm_a_ov_D0 = up_add(1.0, up_div_pos(up_add(up_mul_nn(0.5, dbc1), wm_hi), D0));
           double psi = up_add(Cm, up_add(
               up_mul_nn(up_div_pos(wa, db_min), up_mul_nn(zmx_hi, dbc_dd)),

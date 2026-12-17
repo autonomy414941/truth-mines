@@ -283,45 +283,28 @@ def toConj (x : E) : ConjSpace E := x
 /-- Map a vector from `ConjSpace E` back into `E`. -/
 def ofConj (x : ConjSpace E) : E := x
 
-@[simp] theorem ofConj_toConj (x : E) : ofConj (toConj x) = x := rfl
-@[simp] theorem toConj_ofConj (x : ConjSpace E) : toConj (ofConj x) = x := rfl
-
 instance [NormedAddCommGroup E] : NormedAddCommGroup (ConjSpace E) :=
   inferInstanceAs (NormedAddCommGroup E)
 
 instance [NormedAddCommGroup E] [CompleteSpace E] : CompleteSpace (ConjSpace E) :=
   inferInstanceAs (CompleteSpace E)
 
-@[simp] theorem ofConj_zero [NormedAddCommGroup E] : ofConj (0 : ConjSpace E) = 0 := rfl
-@[simp] theorem ofConj_add [NormedAddCommGroup E] (x y : ConjSpace E) :
-    ofConj (x + y) = ofConj x + ofConj y := rfl
-@[simp] theorem ofConj_sub [NormedAddCommGroup E] (x y : ConjSpace E) :
-    ofConj (x - y) = ofConj x - ofConj y := rfl
-@[simp] theorem toConj_zero [NormedAddCommGroup E] : toConj (0 : E) = 0 := rfl
-@[simp] theorem toConj_add [NormedAddCommGroup E] (x y : E) :
-    toConj (x + y) = toConj x + toConj y := rfl
-@[simp] theorem norm_toConj [NormedAddCommGroup E] (x : E) : ‖toConj x‖ = ‖x‖ := rfl
-@[simp] theorem norm_ofConj [NormedAddCommGroup E] (x : ConjSpace E) : ‖ofConj x‖ = ‖x‖ := rfl
-
 instance [NormedAddCommGroup E] [NormedSpace ℂ E] : SMul ℂ (ConjSpace E) where
   smul z x := toConj ((starRingEnd ℂ z) • ofConj x)
 
-@[simp] theorem ofConj_smul [NormedAddCommGroup E] [NormedSpace ℂ E] (z : ℂ) (x : ConjSpace E) :
-    ofConj (z • x) = (starRingEnd ℂ z) • ofConj x := rfl
-
 instance [NormedAddCommGroup E] [NormedSpace ℂ E] : Module ℂ (ConjSpace E) where
-  one_smul x := show toConj ((starRingEnd ℂ 1) • ofConj x) = x by simp
-  mul_smul z w x := show toConj ((starRingEnd ℂ (z * w)) • ofConj x) =
-      toConj ((starRingEnd ℂ z) • ((starRingEnd ℂ w) • ofConj x)) by
+  one_smul x := show (starRingEnd ℂ 1) • ofConj x = ofConj x by simp
+  mul_smul z w x := show (starRingEnd ℂ (z * w)) • ofConj x =
+      (starRingEnd ℂ z) • ((starRingEnd ℂ w) • ofConj x) by
     simp [mul_smul]
-  smul_zero z := show toConj ((starRingEnd ℂ z) • (0 : E)) = 0 by simp
-  smul_add z x y := show toConj ((starRingEnd ℂ z) • (ofConj x + ofConj y)) =
-      toConj ((starRingEnd ℂ z) • ofConj x) + toConj ((starRingEnd ℂ z) • ofConj y) by
+  smul_zero z := show (starRingEnd ℂ z) • (0 : E) = (0 : E) by simp
+  smul_add z x y := show (starRingEnd ℂ z) • (ofConj x + ofConj y) =
+      (starRingEnd ℂ z) • ofConj x + (starRingEnd ℂ z) • ofConj y by
     simp [smul_add]
-  add_smul z w x := show toConj ((starRingEnd ℂ (z + w)) • ofConj x) =
-      toConj ((starRingEnd ℂ z) • ofConj x) + toConj ((starRingEnd ℂ w) • ofConj x) by
+  add_smul z w x := show (starRingEnd ℂ (z + w)) • ofConj x =
+      (starRingEnd ℂ z) • ofConj x + (starRingEnd ℂ w) • ofConj x by
     simp [add_smul]
-  zero_smul x := show toConj ((starRingEnd ℂ 0) • ofConj x) = 0 by simp
+  zero_smul x := show (starRingEnd ℂ 0) • ofConj x = (0 : E) by simp
 
 instance [NormedAddCommGroup E] [NormedSpace ℂ E] : NormedSpace ℂ (ConjSpace E) where
   norm_smul_le z x := by
@@ -332,14 +315,9 @@ instance [NormedAddCommGroup E] [NormedSpace ℂ E] : NormedSpace ℂ (ConjSpace
 def conjCLM [NormedAddCommGroup E] [NormedSpace ℂ E] (A : E →L[ℂ] E) :
     ConjSpace E →L[ℂ] ConjSpace E where
   toFun x := toConj (A (ofConj x))
-  map_add' x y := show toConj (A (ofConj x + ofConj y)) =
-      toConj (A (ofConj x)) + toConj (A (ofConj y)) by simp
-  map_smul' z x := show toConj (A ((starRingEnd ℂ z) • ofConj x)) =
-      toConj ((starRingEnd ℂ z) • A (ofConj x)) by simp
+  map_add' x y := A.map_add (ofConj x) (ofConj y)
+  map_smul' z x := A.map_smul (starRingEnd ℂ z) (ofConj x)
   cont := A.continuous
-
-@[simp] theorem ofConj_conjCLM_apply [NormedAddCommGroup E] [NormedSpace ℂ E]
-    (A : E →L[ℂ] E) (x : ConjSpace E) : ofConj (conjCLM A x) = A (ofConj x) := rfl
 
 @[simp] theorem conjCLM_one [NormedAddCommGroup E] [NormedSpace ℂ E] :
     conjCLM (1 : E →L[ℂ] E) = (1 : ConjSpace E →L[ℂ] ConjSpace E) := by
@@ -360,8 +338,7 @@ theorem conjCLM_mul [NormedAddCommGroup E] [NormedSpace ℂ E] (A B : E →L[ℂ
 theorem conjCLM_smul [NormedAddCommGroup E] [NormedSpace ℂ E] (z : ℂ) (A : E →L[ℂ] E) :
     conjCLM (z • A) = (starRingEnd ℂ z) • conjCLM A := by
   ext x
-  rw [← toConj_ofConj ((conjCLM (z • A)) x), ← toConj_ofConj (((starRingEnd ℂ z) • conjCLM A) x)]
-  congr 1
+  change toConj (z • A (ofConj x)) = toConj ((starRingEnd ℂ (starRingEnd ℂ z)) • A (ofConj x))
   simp
 
 theorem conjCLM_pow [NormedAddCommGroup E] [NormedSpace ℂ E] (A : E →L[ℂ] E) :

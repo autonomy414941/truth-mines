@@ -530,14 +530,6 @@ end ZeroProbeNewton
 
 section AsymptoticLargeU
 
-private theorem factor_comm_local {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
-    (A : E →L[ℂ] E) (x y : ℂ) :
-    (A - x • (1 : E →L[ℂ] E)) * (A - y • (1 : E →L[ℂ] E)) =
-      (A - y • (1 : E →L[ℂ] E)) * (A - x • (1 : E →L[ℂ] E)) := by
-  simp only [mul_sub, sub_mul, smul_mul_assoc, mul_smul_comm, one_mul, mul_one,
-    smul_sub, smul_smul, mul_comm x y]
-  abel
-
 private theorem cubic_fac_swap13 {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     {A : E →L[ℂ] E} {a b c : ℂ}
     (hfac : (A - a • (1 : E →L[ℂ] E)) * (A - b • (1 : E →L[ℂ] E)) *
@@ -545,11 +537,11 @@ private theorem cubic_fac_swap13 {E : Type*} [NormedAddCommGroup E] [NormedSpace
     (A - c • (1 : E →L[ℂ] E)) * (A - b • (1 : E →L[ℂ] E)) *
       (A - a • (1 : E →L[ℂ] E)) = 0 := by
   calc (A - c • (1 : E →L[ℂ] E)) * (A - b • 1) * (A - a • 1)
-      = ((A - b • 1) * (A - c • 1)) * (A - a • 1) := by rw [factor_comm_local A c b]
+      = ((A - b • 1) * (A - c • 1)) * (A - a • 1) := by rw [linear_factor_comm A c b]
     _ = (A - b • 1) * ((A - c • 1) * (A - a • 1)) := mul_assoc _ _ _
-    _ = (A - b • 1) * ((A - a • 1) * (A - c • 1)) := by rw [factor_comm_local A c a]
+    _ = (A - b • 1) * ((A - a • 1) * (A - c • 1)) := by rw [linear_factor_comm A c a]
     _ = ((A - b • 1) * (A - a • 1)) * (A - c • 1) := (mul_assoc _ _ _).symm
-    _ = (A - a • 1) * (A - b • 1) * (A - c • 1) := by rw [factor_comm_local A b a]
+    _ = (A - a • 1) * (A - b • 1) * (A - c • 1) := by rw [linear_factor_comm A b a]
     _ = 0 := hfac
 
 /-- Unit radial direction of `x : ℂ` (defaulting to `1` at `0`). -/
