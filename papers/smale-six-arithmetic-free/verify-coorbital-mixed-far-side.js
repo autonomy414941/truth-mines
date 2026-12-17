@@ -236,10 +236,43 @@ function projectionLarge(D){
  return true;
 }
 
-function top(D){
+function factoredSmall(T){
+ // Determine the unique small root first; order the other two so that v is near i.
+ const t=T.map(z=>z.B).sort((a,b)=>normhi(a)-normhi(b));
+ const u0=cd(t[0],t[1]), v0=cd(t[2],t[1]);
+ if(!u0||!v0)return 0;
+ const sw=v0[1][1]<0;
+ const v=sw?cd(t[1],t[2]):v0,u=sw?cd(t[0],t[2]):u0;
+ if(!u||!v||v[1][0]<.2)return 0;
+ const I=[zero,one], U=cq(u), V=cq(v), v3=cm(v,V), x=cd(U,V);
+ if(!x)return 0;
+ const h=a=>cd(ca(unit,a),cq(cs(unit,a)));
+ const h1=h(U),h2=h(x);
+ if(!h1||!h2)return 0;
+ const d=cd(cn(cm(cm(U,u),cm(ca(h1,cm(v,h2)),cq(cs(unit,V))))),cm(ca(v,I),v3));
+ if(!d)return 0;
+ const W=cd(cm(d,ca(v,I)),V);if(!W)return 0;
+ const b=cconj(U)[1], delta=cm(W,U)[1], A0=N(M(Q(A(Q(u[0]),Q(u[1]))),W[1]));
+ const b2=A(b,delta);
+ if([A0,b,b2].some(a=>a[0]>0)&&[A0,b,b2].some(a=>a[1]<0))return 2;
+ const m=A(M([2,2],d[1]),A(Q(d[0]),Q(d[1])));
+ const G=S(S(M(m,Q(b)),M([2,2],M(b,delta))),Q(delta));
+ const A2=M(Q(A0),A(Q(u[0]),Q(u[1])));
+ const g2=M([2,2],M(M(A0,b),cm(u,cconj(v))[0])), g3=M([2,2],M(M(A0,b2),u[0]));
+ const U0=csca(u,A0), U1=[b2,zero], U2=csca(v,b);
+ if([1,-1].some(e=>has(S(A(Q(ca(U1,e===1?U2:cn(U2))[0]),Q(ca(U1,e===1?U2:cn(U2))[1])),A(Q(U0[0]),Q(U0[1]))))))return 0;
+ if([A(A(G,A2),g2),S(A(G,A2),g2),A(S(A2,G),g3),S(S(A2,G),g3)].every(a=>!has(a)))return 3;
+ const c1=cd(cm(cs(v,unit),ca(v,U)),cm(cs(unit,U),cs(V,U))), c2=cd([delta,zero],cs(unit,U));
+ const e2=cd(cm(I,cq(d)),cscale(cs(V,unit),[2,2]));
+ if(!c1||!c2||!e2)return 0;
+ const E=A(cm(csca(u,A0),ca(csca(c1,b),c2))[0],M(M(b2,b),e2[0]));
+ return has(E)?0:4;
+}
+
+function top(D,side){
  const z=seeds(coeff(pp,point(mid(D))));if(!z)return false;
  const L=z.map(c=>rootJet(D,pp,c));if(L.some(a=>!a)||L.some((a,i)=>L.slice(0,i).some(b=>normlo(cs(a.box,b.box))<=0)))return false;
- for(const k of L){const t=reconstruct(D,k);if(!t||!affineTest(t,k))return false;}return true;
+ for(const k of L){const t=reconstruct(D,k);if(!t||!((side===1&&factoredSmall(t))||affineTest(t,k)))return false;}return true;
 }
 function runSide(S,sign){
  const r=up(1/S),todo=[(sign===1?[0,r]:[-r,0]).concat([0,up(1/(2*S)),0])];let n=0,skip=0,max=0;
@@ -247,12 +280,13 @@ function runSide(S,sign){
    const [a,b,c,d,h]=todo.pop(),D=[[a,b],[c,d]],M2=A(Q(D[0]),Q(D[1]));
    if(M2[1]<dn(.01)||S0(M([S,S],M2),M([sign,sign],D[0]))[0]>0||S0(D[1],M([6,6],M2))[0]>0){skip++;continue;}
    n++;max=Math.max(max,h);
-   if(top(D))continue;
+   if(top(D,sign))continue;
    if(h>=45)throw Error('unresolved '+[a,b,c,d]);
    if(b-a>=d-c){let m=(a+b)/2;todo.push([a,m,c,d,h+1],[m,b,c,d,h+1]);}
    else{let m=(c+d)/2;todo.push([a,b,c,m,h+1],[a,b,m,d,h+1]);}
  }
- console.log('side cutoff',S,sign,n,'tests;',skip,'transfers; depth',max);
+ console.log(S,sign,n,skip,max);
 }
 const S0=S;
 runSide(6,-1);
+runSide(6,1);

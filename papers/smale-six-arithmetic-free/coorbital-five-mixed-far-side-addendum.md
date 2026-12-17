@@ -24,3 +24,17 @@ before a box is accepted. The complete replay uses 458 tests,
 This is an author certificate, not independent review.
 
 Replay `node verify-coorbital-mixed-far-side.js`.
+
+## Matching cap on the positive side
+
+The positive-side disk is centred at +1/(2S) with the same
+radius and is covered by the reflected real-coordinate bounding
+rectangle. For this side, combine the generic affine filter with
+the previously verified factored small-root filter to remove
+near-cancellation in the reciprocal moment, phase and energy.
+The reciprocal cubic counts are unchanged and each sheet must
+still be excluded. At S=6 the complete positive-side replay
+uses 18,254 tests, 313 transfers and maximum depth 23 with no
+unresolved box. Both sides therefore give the strict bound
+`|Re d| < 6`, joining the horizontal height-six result. The
+remaining side and low-imaginary regions are not closed.
