@@ -125,9 +125,10 @@ hexagon give the six-colour constraint
 The square at the second root violates this inequality.
 
 There is nevertheless a replacement measure dominating the same
-periodic label statistics while satisfying **all pair-distance
-triangle inequalities**, the unit-wheel inequality, and the
-spectral atom lower bound \(1/6\) of a stationary six-labelling.
+periodic label statistics while satisfying **all homogeneous pairwise multicut
+inequalities**, all unweighted complete-configuration pigeonhole
+inequalities for six labels, and the spectral atom lower bound \(1/6\)
+of a stationary six-labelling.
 This does not assert the full consistency of the replacement
 measure with every finite six-colour constraint.
 
@@ -166,7 +167,27 @@ by the linear coefficient alone. The checker confirms this lower
 bound exceeds \(1/6\). Moreover \(1-G(r)=(2/\pi)\arccos B(r)\):
 since \(B\) is a normalized positive-definite kernel, this is the
 scaled spherical angular distance between unit Hilbert feature
-vectors, and is a pseudometric. The checker uses \(G\ge(7/11)B\)
+vectors, and is a pseudometric. For finitely many of those vectors, a uniform random
+hyperplane in their finite-dimensional span cuts two vectors with
+probability \(\arccos(B(r))/\pi\). Thus \(1-G\) belongs to the cut cone
+on every finite configuration, as twice the mean of its cut vectors.
+In particular it satisfies all homogeneous inequalities valid on
+pairwise multicuts, because such inequalities hold on binary cuts.
+
+Let \(a_B\) be the origin atom of \(B\). Summing the spectral
+representation of \(B\) over all ordered pairs of \(n\) points gives at
+least \(a_B n^2\), as every frequency contributes a squared modulus.
+Subtract the \(n\) diagonal terms and use \(G\ge(7/11)B\) on every
+off-diagonal pair. The sum of \(G\) over unordered pairs is at least
+\[
+          \frac{7}{11}\frac{a_B n^2-n}{2}
+          \ge \frac{n^2/6-n}{2}+\frac{2n}{11}.
+\]
+The minimum number of monochromatic pairs among \(n\) points with six
+labels is \((n^2/6-n)/2+s(6-s)/12\), where \(s=n\bmod6\).
+For \(n\ge7\) the extra \(2n/11\) covers the correction, which is
+at most \(3/4\). For \(n\le6\) the minimum is zero and \(G\ge0\).
+The checker uses \(G\ge(7/11)B\)
 to verify the wheel inequality and domination of all three nonzero
 agreement orbits; all others have zero agreement, so they need no
 further comparison. Run:
