@@ -300,11 +300,12 @@ witnesses for every continuum/thermodynamic interface predicate.
          (yielding the **unit-prefactor, $e^{-12\beta}$-free conditional-Gibbs Dirichlet sufficient criterion**
          `hasSpatialCollarConditionalVarianceFloor_of_pastLinkGibbsFluctSum_ratio`: proving
          $(1 - q^2)\operatorname{Var}_\beta(h) \le \mathrm{pastLinkGibbsFluctSum}(es(h), \beta, h)$
-         directly establishes `HasSpatialCollarConditionalVarianceFloor N L M k ℓ β q` at arbitrary
-         block radius $k$ and arbitrary coupling $\beta$, isolating the $e^{-12\beta}$ loss strictly
-         to the $\beta = 0$ uniform-Haar comparison below and making **avoidance of $e^{-12\beta}$
-         in the variance-normalized Dirichlet ratio $\mathrm{pastLinkGibbsFluctSum} / \operatorname{Var}_\beta$**
-         the concrete yardstick for weak-coupling progress), satisfies the two-sided volume-free
+         for a suitable past-link sequence $es(h)$ is **sufficient** to establish
+         `HasSpatialCollarConditionalVarianceFloor N L M k ℓ β q` at arbitrary block radius $k$ and
+         arbitrary coupling $\beta$ without any $e^{-12\beta}$ uniform-Haar penalty—noting that
+         because it drops the non-negative residual variance
+         $\langle (\Gamma_r h - \mathrm{foldedTransfer}_{M,m,\beta}(h))^2\rangle_\beta$, it is a
+         sufficient rather than necessary route when $es(h)$ is a short boundary list), satisfies the two-sided volume-free
          6-plaquette uniform-Haar sandwich
          $$e^{-12\beta}\,\mathrm{pastLinkHaarVarSum}(es,\beta,h)
            \;\le\; \mathrm{pastLinkGibbsFluctSum}(es,\beta,h)
@@ -827,50 +828,72 @@ witnesses for every continuum/thermodynamic interface predicate.
     $t \to \infty$ together with `continuumEffectiveMass Δt (fun n => H_cont (n * Δt)) → m_gap` for
     **every** $\Delta t > 0$.
 
-### 8. All-Block-Position Variance-Normalized Joint Two-Slice `{x_0 = k, x_0 = 2M - k}` Clover Contraction and Common-Subsequence `δ` vs. `2δ` Reference-Scale Mass-Gap Invariance
+### 8. All-Block-Position Variance-Normalized Joint Two-Slice `{x_0 = k, x_0 = 2M - k}` Linear & Nonlinear Bilinear Clover Contraction and Common-Subsequence `δ` vs. `2δ` Reference-Scale Mass-Gap Invariance
 - **[TwoSliceAndReferenceScaleBridge.lean](TwoSliceAndReferenceScaleBridge.lean)** establishes two
-  structural bridges directly addressing two-slice variance normalization across general block
-  positions $k \ge 1$ and reference-scale consistency between $\delta$ and $2\delta$ under the
-  positive-time single-step ceiling `hsingle_step`:
-  - **Variance-normalized (`wilsonVariance`), all-block-position ($1 \le k$, $1 \le \ell$, $k + \ell \le M$), 4D-volume-uniform joint two-slice `{x_0 = k, x_0 = 2M - k}` clover contraction**
+  structural bridges directly addressing linear and nonlinear cross-slice variance normalization
+  across general block positions $k \ge 1$ and reference-scale consistency between $\delta$ and
+  $2\delta$ under the positive-time single-step ceiling `hsingle_step`:
+  - **Variance-normalized (`wilsonVariance`), all-block-position ($1 \le k$, $1 \le \ell$, $k + \ell \le M$), 4D-volume-uniform joint two-slice `{x_0 = k, x_0 = 2M - k}` linear, shifted-product, and nonlinear bilinear clover contraction**
     (`sliceOctahedralScalarPlaquette`, `sliceOctahedralCloverAnchorLink`,
-    `wilsonVariance_blockFoldedTransfer_twoSliceOctahedralClover_le_volumeUniform`):
+    `wilsonVariance_blockFoldedTransfer_twoSliceOctahedralClover_le_volumeUniform`,
+    `pastLinkGibbsFluctSum_and_blockFoldedTransfer_twoSliceBilinearOctahedralClover_ge_wilsonVariance`,
+    `pastLinkGibbsFluctSum_shiftedProduct_twoSliceOctahedralClover_ge_wilsonVariance`):
     for every interior block radius $1 \le k$ and thickness $1 \le \ell$ with $k + \ell \le M$ on
-    any even-time 4D torus ($L_0 = 2M$, $L_1, L_2, L_3 \ge 3$, $N \ge 2$, $\beta \ge 0$), every
-    joint two-slice linear combination
-    $H(U) = c_+ P_{\mathrm{oct}}(k, \mathbf{x}_+)(U) + c_- P_{\mathrm{oct}}(2M - k, \mathbf{x}_-)(U)$
-    supported simultaneously on both spatial slices $\{x_0 = k, x_0 = 2M - k\}$ of
-    `IsFoldedBoundarySpatialLink M k` satisfies the **$\operatorname{Var}_\beta(H)$-normalized**
-    4D-volume-uniform conditional-fluctuation and block-transfer contraction bounds:
-    $$\frac{1}{288} e^{-12\beta}\,v_{\mathrm{Haar}}(N)\,\operatorname{Var}_\beta(H)
-        \;\le\; \left\langle \big(H - \mathrm{blockFoldedTransfer}_{M,k,\beta,\ell}(H)\big)^2 \right\rangle_\beta,$$
-    $$\operatorname{Var}_\beta\!\big(\mathrm{blockFoldedTransfer}_{M,k,\beta,\ell}(H)\big)
-        \;\le\; \left(1 - \frac{1}{288} e^{-12\beta}\,v_{\mathrm{Haar}}(N)\right)\operatorname{Var}_\beta(H).$$
-    Unlike the `t = 0` ($k = 0$) absolute bound `wilsonExpectation_blockFoldedTransfer_fluct_sum_octahedralPlaquette_ge`,
-    this inequality holds across **all** block positions $1 \le k \le M - \ell$ (including every
-    block-aligned $k = s\ell$) and **survives normalization by $\operatorname{Var}_\beta(H)$** for
-    joint two-slice observables via `sharedIncidentPlaquettes_empty_of_foldedBoundarySlices` and
-    $\operatorname{Var}_\beta(A + B) \le 2(\operatorname{Var}_\beta(A) + \operatorname{Var}_\beta(B)) \le 2(c_+^2 + c_-^2)$,
-    while still carrying the $e^{-12\beta}$ local-Haar factor—confirming that weak-coupling
-    ($\beta \to \infty$) progress requires bounding the $e^{-12\beta}$-free conditional-Gibbs
-    Dirichlet ratio in `hasSpatialCollarConditionalVarianceFloor_of_pastLinkGibbsFluctSum_ratio`
-    without dropping to $\beta = 0$ uniform Haar variance.
-  - **Common-subsequence $\delta$ vs. $2\delta$ continuous-time shift-ratio identity $H_{2\delta}(t) = H_\delta(t + \delta) / H_\delta(\delta)$ and identical physical effective mass $m_{\mathrm{gap}}(2\delta) = m_{\mathrm{gap}}(\delta)$**
+    any even-time 4D torus ($L_0 = 2M$, $L_1, L_2, L_3 \ge 3$, $N \ge 2$, $\beta \ge 0$):
+    1. Every joint two-slice linear combination
+       $H_{\mathrm{lin}}(U) = c_+ P_{\mathrm{oct}}(k, \mathbf{x}_+)(U) + c_- P_{\mathrm{oct}}(2M - k, \mathbf{x}_-)(U)$
+       satisfies $\frac{1}{288} e^{-12\beta}\,v_{\mathrm{Haar}}(N)\,\operatorname{Var}_\beta(H_{\mathrm{lin}}) \le \langle (H_{\mathrm{lin}} - \mathrm{blockFoldedTransfer}_{M,k,\beta,\ell}(H_{\mathrm{lin}}))^2\rangle_\beta$;
+    2. Every **4-parameter nonlinear cross-slice bilinear polynomial**
+       $$H(U) \;=\; c_+ P_+(U) \;+\; c_- P_-(U) \;+\; c_{\times}\,P_+(U)\,P_-(U) \;+\; c_0$$
+       ($P_+ = P_{\mathrm{oct}}(k, \mathbf{x}_+)$, $P_- = P_{\mathrm{oct}}(2M - k, \mathbf{x}_-)$,
+       subsuming single-slice clovers, two-slice linear sums, raw inter-slice products $P_+ P_-$,
+       and centered connected products $(P_+ - \langle P_+\rangle_\beta)(P_- - \langle P_-\rangle_\beta)$)
+       satisfies via the two-replica decomposition `wilsonVariance_eq_half_twoReplica`
+       $$\frac{1}{576} e^{-12\beta}\,v_{\mathrm{Haar}}(N)\,\operatorname{Var}_\beta(H)
+           \;\le\; \mathrm{pastLinkGibbsFluctSum}([e_+, e_-], \beta, H)
+             + \mathrm{pastLinkGibbsFluctSum}([e_-, e_+], \beta, H),$$
+       so there exists $es \in \{[e_+, e_-], [e_-, e_+]\}$ in `IsPastFoldedLink M (k + ℓ - 1)` directly
+       satisfying the $\operatorname{Var}_\beta(H)$-normalized conditional-Gibbs fluctuation floor
+       $$\frac{1}{1152} e^{-12\beta}\,v_{\mathrm{Haar}}(N)\,\operatorname{Var}_\beta(H)
+           \;\le\; \mathrm{pastLinkGibbsFluctSum}(es, \beta, H)
+           \;\le\; \left\langle \big(H - \mathrm{blockFoldedTransfer}_{M,k,\beta,\ell}(H)\big)^2 \right\rangle_\beta$$
+       (and for any shifted cross-slice product $H_{\times}(U) = c_{\times}(P_+(U) - a_+)(P_-(U) - a_-)$,
+       the single fixed list $[e_+, e_-]$ satisfies
+       $\frac{1}{144(1 + |a_+|)^2} e^{-12\beta} v_{\mathrm{Haar}}(N)\operatorname{Var}_\beta(H_{\times}) \le \mathrm{pastLinkGibbsFluctSum}([e_+, e_-], \beta, H_{\times})$).
+    Scope note: while nonlinear cross-slice multiplication between one clover per slice preserves
+    4D-volume-uniform $\operatorname{Var}_\beta$-normalized contraction across all block positions
+    $1 \le k \le M - \ell$, the lower bound still factors through $\beta = 0$ single-link Haar
+    variance ($e^{-12\beta} \to 0$ as $\beta \to \infty$) and covers one clover per slice rather
+    than arbitrary multi-site/overlapping joint two-slice gauge-invariant collar observables
+    (noting also that `hasSpatialCollarConditionalVarianceFloor_of_pastLinkGibbsFluctSum_ratio` is a
+    *sufficient* criterion obtained by dropping the non-negative collective slab residual, whereas
+    `HasSpatialCollarConditionalVarianceFloor` itself retains the full conditional variance).
+  - **Common-subsequence $\delta$ vs. $2\delta$ continuous-time shift-ratio identity $H_{2\delta}(t) = H_\delta(t + \delta) / H_\delta(\delta)$, quantitative floor $\exp(-B_{\mathrm{step}}) \le H_\delta(\delta)$, and identical physical effective mass $m_{\mathrm{gap}}(2\delta) = m_{\mathrm{gap}}(\delta)$**
     (`exists_subseq_spIso_singleStep_delta_and_twoDelta_shiftIdentity_and_same_massGap`):
     under the single-step ceiling $m_k \ln(C_k(m_k)/C_k(m_k + 1)) \le B_{\mathrm{step}}$ at
     $m_k a_k \to \delta > 0$, 3D spatial-collar variance floor
     `HasSpatialCollarConditionalVarianceFloor` at $\ell_k = \lceil d_{\mathrm{blk}} / a_k\rceil$,
-    geometric temporal horizon $(m_k^2 \beta_k)/M_k \to 0$, and **explicitly stated auxiliary
-    finite-channel-family hypotheses** (`hR_phys` physical window width $r_k a_k \le R_{\mathrm{phys}}$,
-    `hos_bd` rescaled OS-norm boundedness at shifted lag $2 m_k$, and `huv_os` auxiliary-channel
-    sub-horizon UV bound $((2 m_k + r_k)\ln(\operatorname{Var}_{\beta_k}(F_{k,i})/Z_k(i)^2))/M_k \to 0$
-    for $i \in \iota$), extracts **one common subsequence $\varphi$** along which:
+    geometric temporal horizon $(m_k^2 \beta_k)/M_k \to 0$, and **auxiliary finite-channel-family
+    hypotheses on the unshifted positive-window channels $\alpha \in \iota$** (`hR_phys`: physical
+    window width $r_{k,\alpha}\,a_k \le R_{\mathrm{phys}}$; `hos_bd`: **lag-zero** rescaled OS-norm
+    bound $Z_{k,\alpha}^2 \cdot \mathrm{osCorrelator}(F_{k,\alpha}, 0) \le B_{\mathrm{os}}$; and
+    `huv_os`: sub-horizon UV bound
+    $\big(m_k \ln\max(1,\; Z_{k,\alpha}^2 \operatorname{Var}_{\beta_k}(F_{k,\alpha}))\big)/M_k \to 0$—distinguished
+    from the clover anchor channel `Option.none`, which is internally time-shifted into the positive
+    half-torus by $a_{k,2} = \min(\lfloor(2 m_k + 1)/2\rfloor, L_{k,0} - 1)$ and normalized by
+    $(\mathrm{osCorrelator}(F_{\mathrm{ext}, k}(\mathrm{none}), 0))^{-1/2}$ with its OS/UV bounds
+    discharged automatically from `hsingle_step` and `htemp_sched`), extracts **one common
+    subsequence $\varphi$** along which:
     1. Both continuous-time correlators $H_\delta$ (`posTimeStepCorrelator` normalized at $m_k$)
        and $H_{2\delta}$ (`posTimeStepCorrelator` normalized at $2 m_k$) converge uniformly on every
-       compact $[0, T]$;
-    2. $0 < \exp(-B_{\mathrm{step}}) \le H_\delta(\delta)$ and the **exact continuous-time shift-ratio identity**
-       $$H_{2\delta}(t) \;=\; \frac{H_\delta(t + \delta)}{H_\delta(\delta)} \qquad \forall\; t \ge 0$$
-       holds identically;
+       compact $[0, T]$ and satisfy the **sharp two-sided continuous-time sandwiches**
+       $$\exp\!\left(-\frac{B_{\mathrm{step}}}{\delta}\,t\right)
+           \;\le\; H_\delta(t),\; H_{2\delta}(t)
+           \;\le\; \exp\!\left(-\frac{-\ln q_0}{d_{\mathrm{blk}}}\,t\right) \qquad \forall\; t \ge 0;$$
+    2. Both $0 < H_\delta(\delta)$ and the **explicit quantitative floor**
+       $\exp(-B_{\mathrm{step}}) \le H_\delta(\delta)$ are returned in the theorem conclusion
+       alongside the **exact continuous-time shift-ratio identity**
+       $$H_{2\delta}(t) \;=\; \frac{H_\delta(t + \delta)}{H_\delta(\delta)} \qquad \forall\; t \ge 0;$$
     3. Both $(-\ln H_\delta(t))/t$ and $(-\ln H_{2\delta}(t))/t$ (as well as
        `continuumEffectiveMass Δt` on every mesh $\Delta t > 0$) converge as $t \to \infty$ to the
        **exact same physical mass** $m_{\mathrm{gap}}(2\delta) = m_{\mathrm{gap}}(\delta) = m_{\mathrm{gap}}$,
@@ -928,8 +951,33 @@ witnesses for every continuum/thermodynamic interface predicate.
   `hasCenteredGaugeInvariantSlabCovarianceDecay_iff_spatialCollarVarianceFloor`, separated
   `t = 0` multi-clover fluctuation bound
   `wilsonExpectation_blockFoldedTransfer_fluct_sum_octahedralPlaquette_ge`, and all-block-position
-  variance-normalized joint two-slice `{x_0 = k, x_0 = 2M - k}` clover contraction
-  `wilsonVariance_blockFoldedTransfer_twoSliceOctahedralClover_le_volumeUniform`. Because automated
+  variance-normalized joint two-slice `{x_0 = k, x_0 = 2M - k}` linear and nonlinear cross-slice
+  bilinear clover contractions
+  `wilsonVariance_blockFoldedTransfer_twoSliceOctahedralClover_le_volumeUniform` and
+  `pastLinkGibbsFluctSum_and_blockFoldedTransfer_twoSliceBilinearOctahedralClover_ge_wilsonVariance`.
+  Concretely, comparing the **best $(\beta, L)$-dependence achievable by existing variational and
+  transfer-matrix methods** against this localized mid-plane link-RP lower bound:
+  (i) variational spectral ceilings such as $m_G \le -\ln(C_O(1)/C_O(0))$
+  ([Eriksson `ARR-2026-7Q0QKC6WC58YMAN6` v1](https://airr.science/papers/ARR-2026-7Q0QKC6WC58YMAN6/versions/v1/)
+  Thm 3.2(2)/Thm 5) or $2\operatorname{arccoth}(\chi/C_O(0))$
+  ([`ARR-2026-7QJ1HPN56J8JN92P`](https://airr.science/papers/ARR-2026-7QJ1HPN56J8JN92P/versions/v1/)
+  Thm 2.1) consume an independently proved *lower* bound $C_O(1)/C_O(0) \ge r > 0$ as input to
+  bound $m_G$ from *above* (spectral positivity $0 < T \le 1$ alone permits spectral weight
+  accumulating near $0$ and yields no explicit $(\beta, L)$ lower bound on $C_O(1)/C_O(0)$);
+  (ii) Kotecký–Preiss polymer expansions ([Osterwalder–Seiler 1978](https://doi.org/10.1016/0003-4916(78)90039-8);
+  `ARR-2026-7Q0QKC6WC58YMAN6` v1 Thm 5) supply $C_P(1) = c_N\beta^4 + O(\beta^5) > 0$ **only below
+  the strong-coupling convergence radius** ($\beta \le 2 \times 10^{-5}$ in 4D in
+  `ARR-2026-7Q0QKC6WC58YMAN6` v1) and break down for larger $\beta$, while global 3D-slice
+  minorization of [Lüscher (1977)](https://doi.org/10.1007/BF01614090)'s transfer matrix
+  $T = e^{-\frac{1}{2} S_{\mathrm{sp}}} K_{\mathrm{kin}} e^{-\frac{1}{2} S_{\mathrm{sp}}}$ applies
+  at all $\beta > 0$ on a fixed spatial torus but decays **exponentially in spatial 3-volume** as
+  $e^{-O(\beta L_1 L_2 L_3)} \to 0$ as $L_1 L_2 L_3 \to \infty$;
+  (iii) our localized mid-plane link-RP + `SU(N)` Haar moment bound achieves **$O(1)$ 4D-volume
+  independence** (zero $L_0, L_1, L_2, L_3$ dependence, passing unchanged to $\mathbb{Z}^4$) across
+  **all couplings $\beta \in (0, \infty)$** with closed-form ratio
+  $\ge \frac{v_{\mathrm{Haar}}(N)}{144\,e^{156\beta}(2 + 768 N^6/\beta^4)}$ (recovering the
+  polymer-free $\Theta(\beta^4)$ 4-plaquette scaling as $\beta \to 0^+$ without any strong-coupling
+  cutoff, while decaying as $e^{-156\beta}$ as $\beta \to \infty$). Because automated
   prior-art scripts query single-term/phrase keyword endpoints (arXiv, OpenAlex, Palomar, AIRR,
   Zenodo, etc.) rather than full domain-textbook/monograph indexes, external literature novelty of
   our concrete 4D Wilson-measure all-coupling ($\beta > 0$) volume-uniform local quantitative lower
@@ -1009,7 +1057,7 @@ positive-time single-observable continuum correlator $H : \mathbb{N} \to [0, 1]$
 **unconditionally discharge the UV contact-term horizon `huv_log`** under the geometric
 temporal-extent choice $(m_k^2 \beta_k) / M_k \to 0$, constructing quantum Yang–Mills theory on
 $\mathbb{R}^4$ with a finite positive mass gap requires resolving four open steps:
-1. **Weak-coupling ($\beta_k \to \infty$) fixed-physical-thickness 3D collar variance-ratio floor (`HasSpatialCollarConditionalVarianceFloor` / `hseq_slab` / `hmacro_4d_slab`, avoiding the $e^{-12\beta}$ uniform-Haar loss)**: proving the single-observable 3D spatial-collar conditional-fluctuation floor $(1 - q_0^2)\operatorname{Var}_{\beta_k}(h) \le \langle (h - \mathrm{blockFoldedTransfer}_{M_k, s\ell_k, \beta_k, \ell_k}(h))^2\rangle_{\beta_k}$—or via the unit-prefactor, $e^{-12\beta}$-free conditional-Gibbs Dirichlet ratio criterion `hasSpatialCollarConditionalVarianceFloor_of_pastLinkGibbsFluctSum_ratio`, $(1 - q_0^2)\operatorname{Var}_{\beta_k}(h) \le \mathrm{pastLinkGibbsFluctSum}(es(h), \beta_k, h)$—across arbitrary joint two-slice 3D collar gauge-invariant observables $h$ on `IsFoldedBoundarySpatialLink M_k (s * ℓ_k)` at physical block thickness $\ell(\beta_k) = \lceil d_{\mathrm{blk}} / a(N, \Lambda_L, \beta_k)\rceil$ with a uniform $q_0 \in (0, 1)$ along $(L_k, M_k)$ (whereas our all-block-position variance-normalized joint two-slice clover bound `wilsonVariance_blockFoldedTransfer_twoSliceOctahedralClover_le_volumeUniform` still drops to $\beta = 0$ local Haar variance and carries $e^{-12\beta}$, and multi-sweep residual decay `iteratedPastFoldedLinkList_residual_and_haarVarSum_bounds_of_spatialCollar` converges only for $72\beta < 1$);
+1. **Weak-coupling ($\beta_k \to \infty$) fixed-physical-thickness 3D collar variance-ratio floor (`HasSpatialCollarConditionalVarianceFloor` / `hseq_slab` / `hmacro_4d_slab`, avoiding the $e^{-12\beta}$ uniform-Haar loss)**: proving the single-observable 3D spatial-collar conditional-fluctuation floor $(1 - q_0^2)\operatorname{Var}_{\beta_k}(h) \le \langle (h - \mathrm{blockFoldedTransfer}_{M_k, s\ell_k, \beta_k, \ell_k}(h))^2\rangle_{\beta_k}$ (for which $(1 - q_0^2)\operatorname{Var}_{\beta_k}(h) \le \mathrm{pastLinkGibbsFluctSum}(es(h), \beta_k, h)$ in `hasSpatialCollarConditionalVarianceFloor_of_pastLinkGibbsFluctSum_ratio` is a *sufficient* $e^{-12\beta}$-free criterion) across **arbitrary** multi-site/overlapping nonlinear joint two-slice 3D collar gauge-invariant observables $h$ on `IsFoldedBoundarySpatialLink M_k (s * ℓ_k)` at physical block thickness $\ell(\beta_k) = \lceil d_{\mathrm{blk}} / a(N, \Lambda_L, \beta_k)\rceil$ with a uniform $q_0 \in (0, 1)$ along $(L_k, M_k)$ (whereas our all-block-position variance-normalized linear and 4-parameter nonlinear cross-slice bilinear clover bounds `wilsonVariance_blockFoldedTransfer_twoSliceOctahedralClover_le_volumeUniform` and `pastLinkGibbsFluctSum_and_blockFoldedTransfer_twoSliceBilinearOctahedralClover_ge_wilsonVariance` cover one clover per slice and still drop to $\beta = 0$ local Haar variance with $e^{-12\beta}$, and multi-sweep residual decay `iteratedPastFoldedLinkList_residual_and_haarVarSum_bounds_of_spatialCollar` converges only for $72\beta < 1$);
 2. **Positive-time single-step reference-time effective-mass ceiling $e^{-K a(\beta_k)} C_k(m_k) \le C_k(m_k + 1)$ (bypassing the strictly stronger half-interval bound `halfIntervalLogStepSum ≤ B_half` to rule out infinite-mass collapse $H = \mathbf{1}_{n=0}$)**:
    Because `posTimeStepCorrelator` normalizes directly by $C_k(m_k)$ (so $C_k(\lfloor m_k/2\rfloor)$
    never enters its definition), Section 14 of `ContinuumSpectralAndOctahedral.lean` and

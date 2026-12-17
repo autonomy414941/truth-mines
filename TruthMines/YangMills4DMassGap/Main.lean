@@ -336,24 +336,31 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
      `exists_subseq_spIso_A1ppCertified_osQuotient_and_continuousTime_massGap_at_twoDelta_of_singleStep`),
      and `twoExpLogConvexProfile_doubledHalfInterval_and_normalizedStep_tendsto_exp`.
 
-8. **All-Block-Position Variance-Normalized Joint Two-Slice `{x_0 = k, x_0 = 2M - k}` Clover Contraction and Common-Subsequence `δ` vs. `2δ` Reference-Scale Mass-Gap Invariance**
+8. **All-Block-Position Variance-Normalized Joint Two-Slice `{x_0 = k, x_0 = 2M - k}` Linear & Nonlinear Bilinear Clover Contraction and Common-Subsequence `δ` vs. `2δ` Reference-Scale Mass-Gap Invariance**
    (`TwoSliceAndReferenceScaleBridge`):
    - Arbitrary-time-slice 12-plaquette octahedral clover `sliceOctahedralScalarPlaquette` and
      variance-normalized (`wilsonVariance`), all-block-position (`1 ≤ k`, `1 ≤ ℓ`, `k + ℓ ≤ M`),
-     4D-volume-uniform joint two-slice `{x_0 = k, x_0 = 2M - k}` contraction
-     `wilsonVariance_blockFoldedTransfer_twoSliceOctahedralClover_le_volumeUniform`:
-     `(1 / 288) * exp(-12 * β) * haarTraceVariance N * wilsonVariance N L β H ≤
-      wilsonExpectation N L β (fun U => (H U - blockFoldedTransfer M k β ℓ H U) ^ 2)` across all
-     joint two-slice clover linear combinations `H = c_+ P_oct(k, x_+) + c_- P_oct(2M - k, x_-)`,
-     contrasted explicitly against the `e^{-12β}`-free conditional-Gibbs Dirichlet ratio yardstick
+     4D-volume-uniform joint two-slice `{x_0 = k, x_0 = 2M - k}` contraction across both linear
+     combinations (`wilsonVariance_blockFoldedTransfer_twoSliceOctahedralClover_le_volumeUniform`,
+     prefactor `(1 / 288) * exp(-12 * β) * haarTraceVariance N`) and 4-parameter **nonlinear
+     cross-slice bilinear polynomials**
+     `H = c_+ P_oct(k, x_+) + c_- P_oct(2M - k, x_-) + c_× P_oct(k, x_+) P_oct(2M - k, x_-) + c_0`
+     (`pastLinkGibbsFluctSum_and_blockFoldedTransfer_twoSliceBilinearOctahedralClover_ge_wilsonVariance`,
+     bounding `pastLinkGibbsFluctSum N L es β H` and `blockFoldedTransfer` fluctuation from below
+     by `(1 / 1152) * exp(-12 * β) * haarTraceVariance N * wilsonVariance N L β H`, plus fixed-order
+     shifted cross-slice products `c_× (P_+ - a_+) (P_- - a_-)` in
+     `pastLinkGibbsFluctSum_shiftedProduct_twoSliceOctahedralClover_ge_wilsonVariance`), compared
+     with the sufficient `e^{-12β}`-free conditional-Gibbs Dirichlet ratio criterion
      `hasSpatialCollarConditionalVarianceFloor_of_pastLinkGibbsFluctSum_ratio`.
-   - Common-subsequence `δ` vs. `2δ` continuous-time shift-ratio identity and physical effective-mass
-     equality `exists_subseq_spIso_singleStep_delta_and_twoDelta_shiftIdentity_and_same_massGap`:
+   - Common-subsequence `δ` vs. `2δ` continuous-time shift-ratio identity, quantitative floor
+     `exp(-B_step) ≤ H_δ(δ)`, and physical effective-mass equality
+     `exists_subseq_spIso_singleStep_delta_and_twoDelta_shiftIdentity_and_same_massGap`:
      along a single extracted subsequence `φ`, both continuous-time correlators `H_δ` (normalized
      at `m_k`, `m_k a_k → δ`) and `H_{2δ}` (normalized at `2 m_k`, `2 m_k a_k → 2δ`) converge
-     uniformly on every compact `[0, T]` with `0 < exp(-B_step) ≤ H_δ(δ)`, exact shift-ratio
-     relation `H_{2δ}(t) = H_δ(t + δ) / H_δ(δ)` for all `t ≥ 0`, and identical physical effective
-     mass `m_gap(2δ) = m_gap(δ)` bounded by
+     uniformly on every compact `[0, T]` with `0 < exp(-B_step) ≤ H_δ(δ)`, two-sided continuous-time
+     exponential sandwiches `exp(-(B_step / δ) * t) ≤ H_δ(t), H_{2δ}(t) ≤ exp(-((-ln q₀) / d_blk) * t)`,
+     exact shift-ratio relation `H_{2δ}(t) = H_δ(t + δ) / H_δ(δ)` for all `t ≥ 0`, and identical
+     physical effective mass `m_gap(2δ) = m_gap(δ)` bounded by
      `0 < (-ln q₀) / d_blk ≤ osQuotientSpectralGap hΓ hbd (2 * δ) ≤ m_gap ≤ B_step / δ` within
      the unified `Option ι` finite-channel-family quotient `OSQuotientSpace hΓ`.
 -/
