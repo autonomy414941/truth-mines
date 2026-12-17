@@ -383,3 +383,173 @@ This proof requires neither vertical phase coherence between
 columns nor periodicity in the horizontal coordinate. It does
 retain common horizontal rows of height \(H\), fixed palette
 assignment by side, and intervals anchored at the column walls.
+
+## Row heights varying from column to column
+
+**Theorem.** In the preceding independent-column model, the
+uniform positive liminf defect bound persists if each column has
+its own arbitrary row height \(H_i>0\). Both palettes in a given
+column have that column's height, and their aforementioned
+phases remain independent. The other hypotheses are unchanged.
+Thus allowing different row heights from column to column
+does not open a zero-defect approximation route within the
+fixed two-palette, wall-anchored tile geometry.
+
+### Heights outside a compact active window
+
+Call a column active if \(49/100\le H_i\le61/100\).
+Every inactive column already gives an absolute positive defect
+from one palette alone. For \(H_i<1/4\) the vertical-return
+estimates above apply, requiring only a lower width bound and
+the repeated same-colour row offset \(3H_i\). For
+\(1/4\le H_i\le1/3\), compare to the next same-colour tile,
+taking upward displacement sizes
+\([3H_i-2/1000,3H_i-1/1000]\); horizontal and vertical
+overlaps are bounded below by positive absolute constants.
+For \(1/3\le H_i<49/100\), use upward sizes
+\([99/100,199/200]\) against that next tile: the vertical
+overlap is at least \(1/100\) and the horizontal overlap is
+again bounded below. For \(H_i>61/100\) use a same-tile
+vertical displacement of size in
+\([605/1000,607/1000]\), with horizontal shift toward the
+wall. The horizontal overlap is at least
+\(4/5-\sqrt{1-(605/1000)^2}>0\). If \(H_i\le5/4\), the
+vertical overlap of each row averaged over its source heights
+is at least \((H_i-607/1000)/H_i\), uniformly positive.
+If \(H_i>5/4\), every source height has a row boundary
+farther than \(607/1000\) in one of the two vertical
+directions, so the estimate holds at each source height.
+In all the inactive cases that use height averages, the
+period \(H_i\) of the same-tile or same-column estimate is
+at most \(5/4\). Thus the lower bounds hold uniformly on
+sufficiently long vertical windows, discarding incomplete
+height periods in those cases.
+
+### Two nearby neighbouring heights
+
+Consider an active column with both neighbours active. Write
+\(H\) for the source height and assume first that each
+neighbouring height \(H'\) differs from \(H\) by at most a
+small \(\delta\). For each source row in each palette,
+choose the first target row of the same colour in the
+relevant adjacent column whose bottom is at or above the
+source row's bottom. Relative to the source bottom, this
+is at \(\beta H'\) for \(0\le\beta<3\); the preceding
+such row starts at \((\beta-3)H'\). Comparing these two
+target intervals with the intervals with the same dimensionless
+parameters and height \(H\) moves each endpoint by
+at most \(4\delta\). Hence the distance of a source point
+to their union is within \(4\delta\) of the ideal
+common-height distance \(H d_{\beta-1}(t)\) from the
+preceding proof.
+
+Over a single source left row, the corresponding right
+palette row index can change at most once, since the
+palettes share height \(H\) within a column. At that
+change the target offset parameter for the right palette,
+considered modulo three, changes by at most
+\(|1-H/H'|\): the source row bottom moves by \(H\),
+and the matching target colour advances by one row of
+height \(H'\) modulo its three-row period. The function
+\(\beta\mapsto d_{\beta-1}(t')\) is 1-Lipschitz on the
+circle of length three (its values at the endpoints
+\(0,3\) are both zero). Thus the ideal distance may use a
+single representative right-palette phase throughout the
+source left row, at extra error at most \(2\delta\).
+
+Let \(c_0>0\) be the minimum of the squared residual
+integral for the common-height proof on its compact
+parameter set. Each of the two cross-column width
+constraints on a single source left row now differs from
+one of those ideal constraints by at most \(6\delta\)
+in the near-height case: distance-to-width conversion uses
+\(\sqrt{1-s^2}\), with Lipschitz constant at most one
+at these distances. Hence the positive endpoint residual
+has \(L^2\) norm at least \(\sqrt{c_0}-12\delta\).
+Choose a fixed sufficiently small
+\(\delta_0>0\) so this is at least \(\sqrt{c_0}/2\)
+whenever \(\delta\le\delta_0\), and so the displacement
+intervals for measuring the squared violations remain
+below \(1/\sqrt2\) in vertical magnitude. For example it
+suffices to additionally impose \(\delta_0\le1/1000\);
+the unperturbed distance is at most \(61/100\), the
+distance error is at most \(6\delta_0\), and the small
+test interval adds at most \(1/20\).
+The target row height is at least \(49/100\), so the
+same positive-overlap argument applies when moving into
+one of the two target intervals. The result is a
+uniform positive defect lower bound on each complete
+source left row, including the corresponding source area
+of the right palette.
+
+### A separated neighbouring height
+
+Now suppose one active neighbour has height \(H'\) with
+\(|H-H'|\ge\delta_0\). Use the left palette if that neighbour
+is on the right, and the right palette if it is on the left.
+At a fixed relative height \(t\), as the source rows
+advance the target same-colour vertical phase advances
+by the circle rotation
+\[
+ \omega=\frac{H-H'}{3H'} \pmod 1.
+\]
+This is because the source row bottom advances by \(H\)
+while the matching target row advances by \(H'\) modulo
+\(3H'\). All possible representatives of this
+rotation lie in a compact set separated from zero and
+with absolute value less than \(1/12\).
+Every such rotation, from every initial phase, hits the open
+arc \((1/12,1/4)\): irrational rotations have dense orbits,
+and a nonzero rational in this range has reduced denominator
+at least 13, so the spacing of its orbit is smaller than
+the arc length. The hitting time is uniformly bounded,
+say by \(N-1\), by compactness of the set of rotation
+steps and initial phases and openness of the hitting
+condition. The hit places the source height in the
+middle half of a target row of matching colour.
+
+For that source palette, whenever the other palette's
+width at the same physical height is at most \(49/50\),
+the source width is at least \(L-49/50\). At a hit,
+take a displacement toward the matching target column
+with vertical size in \([0,H'/8]\), directed upward
+within the target row. Its horizontal component is
+sufficient to give overlap greater than \(1/100\)
+at that height: \(\sqrt{1-(61/800)^2}>99/100\).
+The recipient width is at least \(4/5\), so it does
+not clip this overlap. This gives a positive constant
+angular integral at one row in every block of \(N\)
+rows, for each such \(t\). On the complementary set
+of heights, the other palette's width exceeds \(49/50\).
+Its intra-tile admissible width is everywhere at most
+\(\sqrt{1-(49/200)^2}<97/100\), so its same-tile
+angular overlap is uniformly positive at that height,
+as in the preceding squared-violation proof.
+These alternatives can be integrated in \(t\) (the
+first uses the sum of hit indicators over a block, not
+a common choice of hitting row). The two palettes in
+the source column have the same height, so the other
+palette's relative height at each such \(t\) is the
+same modulo one in each source row. We obtain a
+uniform floor after averaging any complete block of
+\(N\) rows.
+
+### Combining the columns
+
+In a growing square, any complete column that is inactive
+has the uniform first-case floor. Any complete active
+column with both neighbours active has either the
+near-height bound or the separated-height bound, uniformly
+after discarding the incomplete source row or row block.
+The height-period and block remainders in those arguments
+are uniformly bounded; in the tall inactive case the
+estimate is pointwise in height. The only other complete
+columns are active with an inactive neighbour. Each inactive
+column can account for at most two such columns. Hence
+a positive fraction of the horizontal width (column widths
+are in \([9/5,2]\)) is always covered by columns with
+the uniform floor, up to the two outer column remainders.
+This proves a uniform positive liminf in squares even for
+nonperiodic sequences of heights and phases. In particular
+no uniformity in the convergence of an irrational-orbit
+equidistribution average was assumed.
