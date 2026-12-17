@@ -1512,6 +1512,66 @@ $+30^\circ$. This leaves a discrete set of
 possible configurations at $b_*$, rather
 than excluding the critical profile itself.
 
+#### Exact exclusions of the mixed and all-right orientations
+
+At this critical angle, encode the unique witness side of
+$W_j$ by a bit, with right equal to 1. The previous argument
+determines the neighboring $S_{j+1}$ circle from the bit,
+and determines the limiting outward direction of $W_j$.
+Two finite certificates exclude every nonzero bit word.
+A nonconstant circular word has a consecutive left-right
+pair, so by the cyclic rotation and relabeling we may assume
+bits 5 and 0 are 0 and 1, respectively. For every choice of
+the other four bits, the three base vertices
+\[
+      (2-\zeta)u,\qquad (2-\zeta)u-\zeta,\qquad 1+\zeta,
+      \quad \zeta=e^{ik},\ \ u=e^{ib_*},
+\]
+with common displacement $\epsilon(1,1/40)$ have lists
+$\{2,4\},\{4\},\{2\}$ for all sufficiently small
+$\epsilon>0$. The first vertex is at unit distance from
+each of the other two. The all-right word has a six-vertex,
+five-edge certificate using displacement $\epsilon(1,3/10)$,
+whose lists in verifier order are
+$\{0,3\},\{2,3\},\{0,2,3\},\{2\},\{2\},\{3\}$.
+
+Here the coordinates and all sign comparisons are exact.
+We have $\zeta=(1+i\sqrt3)/2$ and
+$u=\zeta(5-i\sqrt{11})/6$, so all scalar coordinates
+belong to $\mathbb Q(\sqrt3,\sqrt{11})$.
+For a fixed sector or switch ray $p$, let
+$A=\operatorname{cross}(p,x)$,
+$C=\operatorname{dot}(p,x)$, and $B=|x|^2$ at the
+displaced test vertex. The signs of
+$A\pm C\sqrt{(4-B)/B}$ locate the unit-circle contacts;
+when the summands have opposite signs, compare the
+polynomial $BA^2-(4-B)C^2$. The sign of each polynomial
+for sufficiently small positive $\epsilon$ is the sign
+of its first nonzero coefficient. These coefficients are
+evaluated in the stated field with outward integer
+enclosures for signs, and zero is tested on the exact
+four coefficients. Full-arc straddles are tested with
+the two endpoints and any certified stationary directions.
+At a base vertex at exact unit distance from a seam
+endpoint the limiting tangent gives a strict distance
+witness whenever its dot product with that unit direction
+is nonzero. If the displacement moves the endpoint
+distance to the opposite side, the straddle itself
+follows for sufficiently small positive $\epsilon$.
+Ambiguous signs are not treated as exclusions.
+
+    node papers/hadwiger-nelson-local-six-cycle/verify_critical_orientation.cjs
+
+For the finite geometric tests, choose $\epsilon$ small
+enough for all the selected witnesses of the given
+coloring, and then take a sufficiently small common
+translation so that those strict comparisons persist
+and almost every translated unit pattern is proper.
+No color value is required at an exact seam endpoint.
+The all-left word remains possible under these checks;
+this is not a complete exclusion of even the critical
+angle.
+
 ### Complementary connections at the common intersection
 
 When the two thresholds are distinct and interior, opposite slots
