@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.IdealOscillation.Model
-public import TruthMines.StanleyPowers.Finite
 
 /-!
 # Disjoint regions for the odd-power construction
@@ -15,7 +14,7 @@ opposite parities of v.
 
 namespace TruthMines.IdealOscillation
 
-open Slot StanleyPowers
+open Slot Core.Combinatorics
 
 def regionA (k : ℕ) := {x : Scalars |
   4*k ≤ x u + x v ∧ x v ≤ 4*k ∧ x v % 2 = 1 ∧ 2*k ≤ x a}
@@ -79,7 +78,7 @@ private theorem clamp_regionB (k : ℕ) (x : Scalars) :
 
 private theorem deep_zero {S : Set Scalars} (M : ℕ) (h : ∀ x, clamp M x ∈ S ↔ x ∈ S) :
     Deep S 0 := by
-  obtain ⟨P,hp⟩ := finite_spaces h
+  obtain ⟨P, hp⟩ := Decomposes.of_clamp h
   exact ⟨P,hp,fun _ _ => Nat.zero_le _⟩
 
 theorem rest_zero (k : ℕ) : Deep (rest k) 0 :=

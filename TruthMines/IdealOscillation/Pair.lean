@@ -15,7 +15,7 @@ coordinatewise minimum is missing from the power.
 
 namespace TruthMines.IdealOscillation
 
-open Slot StanleyPowers StanleyDeficit AnalyticSpread Finset
+open Slot Core.Combinatorics Finset
 
 variable {W : Type} {k : ℕ}
 
@@ -40,7 +40,7 @@ variable [Fintype W] [DecidableEq W] {J : Marker W} {P : Finset (Space (Vars W))
 private theorem reach_other {i : Fin k} {t : Bool} (c : Pick J P i t)
     (hd : ∀ p ∈ P, threshold J ≤ p.free.card) (hn : ¬both c.space.free)
     (y : W → ℕ) (j : Vars W)
-    (h : sample i t (StanleyIdeal.flag c.mark) j < sample i (!t) y j) :
+    (h : sample i t (flag c.mark) j < sample i (!t) y j) :
     j ∈ c.space.free := by
   obtain ⟨he,ha,hb⟩ := all_other (hd c.space c.mem) c.small hn
   exact to_opposite i t _ y (fun w => he.symm ▸ mem_univ w) ha hb j h
@@ -50,8 +50,8 @@ theorem pair_cost (hp : Decomposes (ordinary (ideal J) k) P)
     ∃ t, both (f t).space.free := by
   by_contra! h
   have hh := crossing hp (f false).mem (f true).mem (f false).hit (f true).hit
-    (reach_other (f false) hd (h false) (StanleyIdeal.flag (f true).mark))
-    (reach_other (f true) hd (h true) (StanleyIdeal.flag (f false).mark))
+    (reach_other (f false) hd (h false) (flag (f true).mark))
+    (reach_other (f true) hd (h true) (flag (f false).mark))
   have hl := ((power_iff J _ _).mp hh).1.2.1
   simp [sample,site,point,right,edge,coord] at hl
   have := i.isLt

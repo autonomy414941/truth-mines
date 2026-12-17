@@ -15,7 +15,7 @@ to obtain exactness for all variables.
 
 namespace TruthMines.StanleyPowers
 
-open Finset StanleyIdeal MaximumDualVC.Parity
+open Finset Core.Combinatorics StanleyIdeal MaximumDualVC.Parity
 
 variable {W : Type} [DecidableEq W] [Fintype W] {D : Set (Finset W)}
 

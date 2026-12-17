@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.AnalyticSpread.Stability
-public import TruthMines.StanleyDeficit.Spaces
+public import TruthMines.Core.Combinatorics.StanleyDecomposition
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
 import Mathlib.Tactic.Linarith
 
@@ -19,7 +19,7 @@ noncomputable section
 
 namespace TruthMines.AnalyticSpread
 
-open Finset StanleyDeficit
+open Finset Core.Combinatorics
 open scoped Classical
 
 variable {W : Type} [Fintype W]

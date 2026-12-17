@@ -14,7 +14,7 @@ requirements when both scalar exponents are positive.
 
 namespace TruthMines.IdealOscillation
 
-open StanleyPowers
+open Core.Combinatorics
 
 inductive Slot
   | u | v | a | b

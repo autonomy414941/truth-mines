@@ -43,7 +43,7 @@ of monomials with exponent $b\ge a$ equal to $a$ outside $Z$.
 Containment of this whole translate ensures freeness, including in the
 quotient. Unique coverage is exactly the direct sum condition.
 [Decomposes](Spaces.lean) checks both properties on all exponents
-using [Space.contains](../StanleyDeficit/Spaces.lean). These identifications
+using [Space.contains](../Core/Combinatorics/StanleyDecomposition.lean). These identifications
 with the polynomial ring and the two algebraic formulas above are external.
 
 ## Choosing an optimum

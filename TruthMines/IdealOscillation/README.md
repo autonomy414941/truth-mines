@@ -141,9 +141,9 @@ smallest example is claimed.
 The external dictionary is the usual fine multigrading over a field.
 The monomials of an ideal are a basis and each nonzero homogeneous
 generator is a scalar multiple of one of them. Multiplication adds
-exponents, as in [ordinary](../StanleyPowers/Powers.lean). A Stanley
+exponents, as in [ordinary](../Core/Combinatorics/StanleyDecomposition.lean). A Stanley
 space is a translate of a coordinate orthant. Containment in the family
 and unique coverage are precisely the two conditions of
-[Decomposes](../AnalyticSpread/Spaces.lean). The maximum over partitions
+[Decomposes](../Core/Combinatorics/StanleyDecomposition.lean). The maximum over partitions
 of the minimum number of free variables is an integer. It cannot
 converge while alternating across a fixed threshold.

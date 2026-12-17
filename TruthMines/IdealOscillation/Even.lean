@@ -15,7 +15,7 @@ anchor sum.
 
 namespace TruthMines.IdealOscillation
 
-open Slot StanleyDeficit StanleyPowers AnalyticSpread Finset
+open Slot Core.Combinatorics Finset
 
 variable {W : Type} {k : ℕ}
 

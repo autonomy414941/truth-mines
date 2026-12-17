@@ -19,7 +19,7 @@ namespace TruthMines.StanleyIdeal
 
 open Finset
 
-open StanleyDeficit
+open Core.Combinatorics
 
 /-- D is the upward family of squarefree supports in the ideal. We
 certify vanishing over F₂ in all Koszul multidegrees and bound the

@@ -1,7 +1,6 @@
 module
 
-public import TruthMines.StanleyPowers.Powers
-public import TruthMines.AnalyticSpread.Spaces
+public import TruthMines.Core.Combinatorics.StanleyDecomposition
 
 /-!
 # An ordinary power with two boundary parities
@@ -15,7 +14,7 @@ occurs. Membership in the first power defines the example.
 
 namespace TruthMines.StanleyOscillation
 
-open StanleyPowers
+open Core.Combinatorics
 
 inductive V
   | u | v | a₁ | a₂ | b₁ | b₂ | p | q | r

@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.StanleyIdeal.Certificate
+public import TruthMines.Core.Combinatorics.SimplicialComplex
 
 /-!
 # Partitions built from disjoint intervals
@@ -14,7 +14,7 @@ Stanley decompositions.
 
 namespace TruthMines.HerzogComparison
 
-open Finset StanleyIdeal
+open Finset Core.Combinatorics
 
 variable {V : Type} {K L : Set (Finset V)} {r s : ℕ}
 

@@ -16,7 +16,7 @@ fixed exponents we can subtract their minimum without losing information.
 
 namespace TruthMines.StanleyLimits
 
-open Finset StanleyDeficit AnalyticSpread
+open Finset Core.Combinatorics
 
 variable {W : Type} {D : Set (W → ℕ)} {P : Finset (Space W)}
   {x y : W → ℕ} {p : Space W}

@@ -16,7 +16,7 @@ noncomputable section
 
 namespace TruthMines.StanleyOscillation
 
-open V StanleyDeficit StanleyPowers
+open V Core.Combinatorics
 open scoped Classical
 
 def first : Finset V := {a₁,a₂}

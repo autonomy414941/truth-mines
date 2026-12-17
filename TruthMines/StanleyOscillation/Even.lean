@@ -14,7 +14,7 @@ any coordinate outside it by one enters the ideal.
 
 namespace TruthMines.StanleyOscillation
 
-open StanleyPowers AnalyticSpread V
+open Core.Combinatorics V
 
 private def atSlice (k a a' b b' : ℕ) := vec (k+1) (3*k-1) a a' b b' 0 0 0
 

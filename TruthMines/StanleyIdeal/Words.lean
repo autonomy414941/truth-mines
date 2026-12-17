@@ -19,7 +19,7 @@ namespace TruthMines.StanleyIdeal
 
 open Finset
 
-open NonpartitionableBall Function
+open Core.Combinatorics Function
 open scoped Classical
 
 variable {V : Type}

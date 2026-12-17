@@ -17,22 +17,9 @@ namespace TruthMines.NonpartitionableSphere
 
 open Finset
 
-open NonpartitionableBall StanleyIdeal
+open Core.Combinatorics NonpartitionableBall StanleyIdeal
 
 variable {V : Type} {K : Set (Finset V)} {r k : ℕ}
-
-private theorem singleton_partition (K : Set (Finset V)) : ∃ P, Partitions K P := by
-  refine ⟨{p | p.1 ∈ K ∧ p.1 = p.2}, ?_, ?_⟩
-  · rintro ⟨s,t⟩ ⟨hs, he⟩
-    change s = t at he
-    subst t
-    exact ⟨hs, hs, Subset.rfl⟩
-  intro s hs
-  refine ⟨(s,s), ⟨⟨hs, rfl⟩, Subset.rfl, Subset.rfl⟩, ?_⟩
-  rintro ⟨t,u⟩ ⟨⟨_, he⟩, hl, hu⟩
-  change t = u at he
-  subst u
-  rw [show t = s from Subset.antisymm hl hu]
 
 private theorem impossible (hc : Complex K) (hr : ∀ f, Facet K f → f.card = r)
     (hs : ∀ P, Partitions K P → ∃ p ∈ P, p.2.card + k < r) : ¬Partitionable K := by
@@ -86,8 +73,8 @@ theorem exists_sphere_obstruction (k : ℕ) :
     have := Nat.le_of_mul_le_mul_left hl hm
     exact ⟨p, hp', by omega⟩
   have hbd := boundary_complex hi
-  exact ⟨Option (Fin n) × V, inferInstance, B, r, he, is_complex hcon, hcon, hf, hi, hbd,
+  exact ⟨Option (Fin n) × V, inferInstance, B, r, he, hcon.isComplex, hcon, hf, hi, hbd,
     fun _ => boundary_rank, impossible hbd (fun _ => boundary_rank) hs,
-    singleton_partition _, hs⟩
+    ⟨_, Partitions.of_singletons _⟩, hs⟩
 
 end TruthMines.NonpartitionableSphere

@@ -56,7 +56,7 @@ theorem Exact.represents (h : Exact C r) (hc : C.card = C.shatterer.card) :
 
 theorem Partitionable.representation [Fintype X] (h : Partitionable (generated univ C))
     (hc : C.card = C.shatterer.card) : ∃ r, Represents C r := by
-  obtain ⟨r, hr⟩ := h.exact
+  obtain ⟨r, hr⟩ := Partitionable.exact h
   exact ⟨r, hr.represents hc⟩
 
 end TruthMines.NonpartitionableBall

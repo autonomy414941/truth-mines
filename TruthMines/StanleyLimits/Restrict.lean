@@ -14,7 +14,7 @@ transfers lower bounds backwards and upper bounds forwards.
 
 namespace TruthMines.StanleyLimits
 
-open Finset StanleyDeficit AnalyticSpread
+open Finset Core.Combinatorics AnalyticSpread
 
 variable {W : Type} {t : ℕ}
 
@@ -27,7 +27,7 @@ private def restrictSpace (ht : 0 < t) (p : Space W) : Space W :=
 private theorem restrict_iff (ht : 0 < t) {p : Space W}
     (hh : ∃ y, p.contains (times t y)) (x : W → ℕ) :
     (restrictSpace ht p).contains x ↔ p.contains (times t x) := by
-  obtain ⟨y,hy⟩ := hh
+  obtain ⟨y, hy⟩ := hh
   have lower (i) : p.base i ≤ t * (restrictSpace ht p).base i :=
     Nat.find_spec (enough ht (p.base i))
   have fixed (i) (hi : i ∉ p.free) : t * (restrictSpace ht p).base i = p.base i := by
@@ -48,24 +48,10 @@ variable {D E : Set (W → ℕ)}
 theorem restrict_partition (ht : 0 < t) (h : ∀ x, times t x ∈ E ↔ x ∈ D)
     {P} (hp : Decomposes E P) :
     ∃ Q, Decomposes D Q ∧ ∀ q ∈ Q, ∃ p ∈ P, q.free = p.free := by
-  classical
-  let hit (p : Space W) := ∃ x, p.contains (times t x)
-  let Q := (P.filter hit).image (restrictSpace ht)
-  have mem (q) : q ∈ Q ↔ ∃ p ∈ P, hit p ∧ restrictSpace ht p = q := by
-    simp only [Q, mem_image, mem_filter, and_assoc]
-  refine ⟨Q, ⟨?_, ?_⟩, ?_⟩
-  · intro q hq x hx
-    obtain ⟨p, hm, hh, rfl⟩ := (mem q).mp hq
-    exact (h x).mp (hp.1 _ hm _ ((restrict_iff ht hh x).mp hx))
-  · intro x hx
-    obtain ⟨p, ⟨hm, he⟩, hu⟩ := hp.2 _ ((h x).mpr hx)
-    have hh : hit p := ⟨x, he⟩
-    refine ⟨restrictSpace ht p, ⟨(mem _).mpr ⟨p,hm,hh,rfl⟩, (restrict_iff ht hh x).mpr he⟩, ?_⟩
-    rintro q ⟨hq,hq'⟩
-    obtain ⟨z,hz,hz',rfl⟩ := (mem q).mp hq
-    exact congrArg (restrictSpace ht) (hu z ⟨hz, (restrict_iff ht hz' x).mp hq'⟩)
-  intro q hq
-  obtain ⟨p,hm,_,rfl⟩ := (mem q).mp hq
+  obtain ⟨Q, hq, hf⟩ := hp.comap (times t) (restrictSpace ht) h
+    (fun _ _ hh => restrict_iff ht hh)
+  refine ⟨Q, hq, fun q hq' => ?_⟩
+  obtain ⟨p, hm, _, rfl⟩ := hf q hq'
   exact ⟨p, hm, rfl⟩
 
 variable [Fintype W] {d : ℕ}
@@ -76,19 +62,19 @@ def Floor (D : Set (W → ℕ)) (d : ℕ) :=
 
 theorem Floor.restrict (he : Floor E d) (ht : 0 < t)
     (h : ∀ x, times t x ∈ E ↔ x ∈ D) : Floor D d := by
-  obtain ⟨P,hp,hl⟩ := he
-  obtain ⟨Q,hq,hf⟩ := restrict_partition ht h hp
-  refine ⟨Q,hq,fun q hq' => ?_⟩
-  obtain ⟨p,hp',he'⟩ := hf q hq'
+  obtain ⟨P, hp, hl⟩ := he
+  obtain ⟨Q, hq, hf⟩ := restrict_partition ht h hp
+  refine ⟨Q, hq, fun q hq' => ?_⟩
+  obtain ⟨p, hp', he'⟩ := hf q hq'
   rw [he']
   exact hl _ hp'
 
 theorem Ceiling.lift (hd : Ceiling D d) (ht : 0 < t)
     (h : ∀ x, times t x ∈ E ↔ x ∈ D) : Ceiling E d := by
   intro P hp
-  obtain ⟨Q,hq,hf⟩ := restrict_partition ht h hp
-  obtain ⟨q,hq',hl⟩ := hd Q hq
-  obtain ⟨p,hp',he⟩ := hf q hq'
-  exact ⟨p,hp',he ▸ hl⟩
+  obtain ⟨Q, hq, hf⟩ := restrict_partition ht h hp
+  obtain ⟨q, hq', hl⟩ := hd Q hq
+  obtain ⟨p, hp', he⟩ := hf q hq'
+  exact ⟨p, hp', he ▸ hl⟩
 
 end TruthMines.StanleyLimits

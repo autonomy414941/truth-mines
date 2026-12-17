@@ -16,7 +16,7 @@ of all the pairs used gives the needed upper bound.
 
 namespace TruthMines.HerzogComparison
 
-open Finset StanleyIdeal
+open Finset Core.Combinatorics
 
 variable {V : Type} [DecidableEq V] {X : Finset V}
 

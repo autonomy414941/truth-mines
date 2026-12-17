@@ -17,7 +17,7 @@ namespace TruthMines.StanleyIdeal
 
 open Finset
 
-open NonpartitionableBall
+open Core.Combinatorics
 
 variable {V W : Type} [DecidableEq V] [DecidableEq W]
   {p : W → V} {U R : Finset W} {D : Finset V} {z : W}

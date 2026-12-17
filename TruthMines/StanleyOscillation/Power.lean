@@ -14,7 +14,7 @@ a pair from the second block. At equality remove a mixed pair.
 
 namespace TruthMines.StanleyOscillation
 
-open V StanleyPowers
+open V Core.Combinatorics
 
 variable {x : Exp} {k : ℕ}
 

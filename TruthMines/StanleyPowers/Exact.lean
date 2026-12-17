@@ -17,7 +17,7 @@ be evaluated at the surviving coordinates.
 
 namespace TruthMines.StanleyPowers
 
-open Finset StanleyIdeal MaximumDualVC.Parity
+open Finset Core.Combinatorics StanleyIdeal MaximumDualVC.Parity
 
 variable {W : Type} [DecidableEq W]
 

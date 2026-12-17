@@ -55,7 +55,7 @@ in the family, and in the quotient they have exponents in its complement.
 A space $x^b K[Z]$ consists of the span of all exponents at least $b$
 which agree with $b$ off $Z$. Containment ensures freeness, and unique
 coverage of the monomial basis is the direct sum condition.
-[Decomposes](../AnalyticSpread/Spaces.lean) checks precisely these two
+[Decomposes](../Core/Combinatorics/StanleyDecomposition.lean) checks precisely these two
 conditions on a finite collection of spaces. For a family $D$,
 `Exact D d` exhibits such a partition with all $|Z|+d\ge n$ and proves
 that every partition has some $|Z|+d\le n$. These inequalities avoid

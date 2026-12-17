@@ -14,7 +14,7 @@ is equivalent to the power being odd.
 
 namespace TruthMines.IdealOscillation
 
-open StanleyPowers StanleyIdeal
+open Core.Combinatorics
 
 private theorem clamp_family {W : Type} [Fintype W] {D : Set (Finset W)}
     (k : ℕ) (x : W → ℕ) : clamp (cap k) x ∈ family D ↔ x ∈ family D := by
@@ -24,8 +24,8 @@ private theorem clamp_family {W : Type} [Fintype W] {D : Set (Finset W)}
   exact (show supp (clamp (cap k) x) ∈ D ↔ supp x ∈ D by rw [he])
 
 private theorem finite_power {W : Type} [Fintype W] [DecidableEq W] (J : Marker W)
-    (k : ℕ) : ∃ P, AnalyticSpread.Decomposes (ordinary (ideal J) k) P := by
-  apply finite_spaces (M := cap k)
+    (k : ℕ) : ∃ P, Decomposes (ordinary (ideal J) k) P := by
+  apply Decomposes.of_clamp (M := cap k)
   intro x
   have ha : left (clamp (cap k) x) ∈ tagA J ↔ left x ∈ tagA J :=
     clamp_family (D := J.D) k (left (left x))
@@ -41,9 +41,9 @@ in each space if and only if k is odd. -/
 theorem ideal_oscillation :
     ∃ (X : Type) (_ : Fintype X) (I : Set (X → ℕ)) (d K : ℕ),
       I.Nonempty ∧ 0 ∉ I ∧ Upper I ∧
-      (∀ k : ℕ, ∃ P, AnalyticSpread.Decomposes (ordinary I k) P) ∧
+      (∀ k : ℕ, ∃ P, Decomposes (ordinary I k) P) ∧
       ∀ k : ℕ, K ≤ k →
-        ((∃ P, AnalyticSpread.Decomposes (ordinary I k) P ∧ ∀ p ∈ P, d ≤ p.free.card) ↔
+        ((∃ P, Decomposes (ordinary I k) P ∧ ∀ p ∈ P, d ≤ p.free.card) ↔
           k%2 = 1) := by
   obtain ⟨W, _, _, ⟨J⟩⟩ := marker_exists
   obtain ⟨hn,h₀,hu⟩ := ideal_ok J
