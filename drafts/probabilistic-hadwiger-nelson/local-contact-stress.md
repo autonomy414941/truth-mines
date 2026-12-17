@@ -932,3 +932,90 @@ unboundedly many fresh labels. Any positive argument using
 angular safety for six colours must use interactions between
 the finitely many labels, not just the good behaviour of an
 individual proper class or countably many such classes.
+
+## A finite safe-list trap and the two-label incidence bound
+
+For every \(\delta>0\) there is a proper partial colouring by
+six compact sets such that every label's safe set is dense
+open, yet the total area in a fixed small ball \(B\) on which
+*any* of the six labels is safe is less than \(\delta\).
+Take \(B=B_\epsilon(0)\) with small fixed \(\epsilon>0\),
+choose six equally spaced \(u_i\in S^1\), and put disjoint
+balls \(\Omega_i=B_{3\epsilon}(u_i)\) around them. They have
+diameter less than one. In each \(\Omega_i\) take a compact
+\(K_i\) avoiding all unit circles centred at the fixed
+countable dense \(Q\), with
+\(|\Omega_i\setminus K_i|<\delta/6\). This is possible by
+null deletion and inner regularity. Each of the six partial
+labels is independent, and \(K_i+S^1\) is closed nowhere
+dense as before. Nevertheless choose a nonempty small
+angular interval \(I_i\) around \(u_i\) with
+\(B+I_i\subset\Omega_i\). For every centre in \(B\) where
+label \(i\) is safe, the entire shifted arc misses \(K_i\).
+Integrating over centres and this arc gives
+\[
+   |\{x\in B:x\notin K_i+S^1\}|\,\sigma(I_i)
+   \le\int_{I_i}|(B+u)\cap(\Omega_i\setminus K_i)|\,d\sigma(u)
+   \le |\Omega_i\setminus K_i|\,\sigma(I_i).
+\]
+Sum over \(i\). In particular, with \(\delta<|B|\),
+the six compact pieces cannot extend to a proper six-colour
+assignment on a conull set. This shows why open density of
+the safe lists at each finite stage does not prove measure
+exhaustion by greedy addition; the additional invariant would
+have to protect extendability with the same six labels.
+
+There is a simultaneous positive-incidence statement for
+**two** measured labels. If \(A_i,A_j\) both have full
+essential support and \(g_i,g_j\) are their circle averages,
+then
+\[
+                         \int_B g_i(x)g_j(x)\,dx>0
+\]
+for every open ball \(B\). At a point \(x_0\in B\), choose two
+directions with nonparallel tangents to \(S^1\). The map
+\((x,\theta,\phi)\mapsto(x+u_\theta,x+u_\phi)\) is a local
+diffeomorphism at the three chosen parameters: the two
+tangent directions are independent, so the only variation
+with both output vectors fixed is zero. Restrict to a small
+chart within \(B\) times the two angle intervals. Its image
+contains a product of neighbourhoods of the two output
+points. The two labels each have positive area in their
+respective neighbourhood. Applying the change of variables
+to this product gives the claim. This does not establish
+positivity for a product of all six circle averages.
+An exact weak six-colouring has that sixfold product zero
+almost everywhere, because the actual label at each centre
+of a unit circle has vanishing circular average there. Thus
+the missing step is genuinely a multi-label incidence bound,
+not merely positivity of one or two of the averages.
+
+The Sobolev regularity of the averages cannot by itself
+supply that step. At the level of abstract functions, even
+three nonnegative functions can lie in every local \(H^s\),
+\(0<s<1\), sum to one, have product zero almost everywhere,
+and each have full essential support. For completeness,
+construct a scalar \(h\) with values in \([0,1]\) by
+enumerating the pairs of basis balls and three target
+values in \([0,1]\). For each pair, overwrite the preceding
+smooth function with the target value on a tiny concentric
+ball using a smooth cutoff on a slightly larger ball
+contained in the basis ball. Make the area of each new
+support so small that the sum of later support areas is
+less than half the area of every previously overwritten
+inner ball. The \(L^2\) cost of each perturbation is
+\(O(r)\); its \(H^1\) cost stays bounded as the support
+radius \(r\) tends to zero, with the earlier smooth
+function fixed. Interpolation allows the costs to be
+summable in any prescribed finite collection of \(H^s\),
+\(s<1\), and a diagonal choice makes the limit belong to
+every such \(H^s\). The sum of areas is finite, so the
+limit is pointwise stabilized almost everywhere. Every
+target value survives on positive area in every basis ball.
+Compose \(h\) with a Lipschitz path in the boundary of the
+two-simplex taking the three target values to its three
+vertices. The three coordinates have the claims, by the
+fractional difference-quotient characterization. This
+abstract model is not a circle convolution of a proper
+three-colouring; it isolates which additional structure a
+six-colour incidence argument must use.
