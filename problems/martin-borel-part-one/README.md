@@ -73,5 +73,31 @@ label changes. For smoothing, average independent pairs of
 coefficients (a,b) in row updates u ↦ u+a·v+b. If the two values
 of v differ, this law on the two updated rows has finite index
 translation invariance, hence is absolutely continuous. Update the
-two remaining rows and then the original source. Temporarily
-yielding the card to address a prior-art review on another result.
+two remaining rows and then the original source.
+
+**Completed step (Lean).** Proved the full measurable classification
+above, with explicit Haar probability and no relative property T
+assumption, in `affine_dichotomy`. For a Borel map into a countable
+equivalence relation presented by a sequence of measurable class
+enumerators, respecting just the elementary generators, either the
+output is in a single class almost surely or it is countable-to-one
+on a conull Borel set. The joining gives more information. With
+diffuse output and large prefix length n, the probability of unequal
+samples conditional on output and prefix tends to zero. The smooth
+off-diagonal law follows by division by the first nonzero term
+of the stream difference followed by three random row updates.
+
+**Next direction (argument).** Seek the actual almost-sure Martin
+alternative, using the comparison of tagged outputs in Steifer §3.
+Use three streams, set the first apart for the signal, and act on
+the other two by the elementary generators. Add one shear from
+the second row into the signal row. This action preserves signal
+differences but still has a uniform gap, by the two-row estimate
+and conjugation of translations. A fixed high power of the averaging
+operator should then give the requisite family of shuffles. Drop
+the first column after a shuffle. Decode row two by comparing with
+the input having row two added to row one. Compare after each
+shuffle recursively and use a strict majority of valid reports.
+Plan to use primitive recursive finite-prefix transformers as the
+standard oracle computation model. This is still a Lebesgue result,
+leaving the stated cone gap.
