@@ -12,21 +12,30 @@ public import TruthMines.YangMills4DMassGap.ContinuumSpectralAndOctahedral
 
 Extends `CenterNeutralClusterGap` and `ContinuumSpectralAndOctahedral` in two directions:
 
-1. **Variance-Normalized, All-Block-Position (`1 ≤ k`, `1 ≤ ℓ`, `k + ℓ ≤ M`) Joint Two-Slice
-   Linear, Shifted-Product, and Nonlinear Bilinear `O_h`-Clover Contraction**
-   (`sliceOctahedralScalarPlaquette`,
+1. **Plaquette-Disjoint `linkGibbsUpdate` Commutativity, Order-Invariance of Two-Link
+   `pastLinkGibbsFluctSum`, Variance-Normalized Two-Slice (`1 ≤ k`) and Separated Zero-Slice
+   (`k = 0`) Bilinear `O_h`-Clover Contractions, and Exact Multiscale Thickness-Increment /
+   Collective Slab-Residual Decomposition**
+   (`linkGibbsUpdate_comm_of_sharedIncidentPlaquettes_empty`,
+   `pastLinkGibbsFluctSum_pair_comm_of_sharedIncidentPlaquettes_empty`,
+   `sliceOctahedralScalarPlaquette`,
    `wilsonVariance_blockFoldedTransfer_twoSliceOctahedralClover_le_volumeUniform`,
    `pastLinkGibbsFluctSum_and_blockFoldedTransfer_twoSliceBilinearOctahedralClover_ge_wilsonVariance`,
-   `pastLinkGibbsFluctSum_shiftedProduct_twoSliceOctahedralClover_ge_wilsonVariance`):
-   Uses `sharedIncidentPlaquettes_empty_of_foldedBoundarySlices` and the two-replica variance
-   identity `wilsonVariance_eq_half_twoReplica` to prove 4D-volume-independent, `Var_β(H)`-normalized
-   lower bounds directly on the conditional-Gibbs fluctuation sum `pastLinkGibbsFluctSum` and
-   `blockFoldedTransfer` across both linear combinations
-   `H = c_+ P_oct(k, x_+) + c_- P_oct(2M - k, x_-)` and nonlinear cross-slice bilinear polynomials
-   `H = c_+ P_oct(k, x_+) + c_- P_oct(2M - k, x_-) + c_× P_oct(k, x_+) P_oct(2M - k, x_-) + c_0`
-   (including raw and centered cross-slice products `(P_+ - a_+)(P_- - a_-)`), contrasting the
-   `e^{-12 β}` local Haar comparison factor with the `e^{-12 β}`-free sufficient Gibbs-Dirichlet
-   criterion `hasSpatialCollarConditionalVarianceFloor_of_pastLinkGibbsFluctSum_ratio`.
+   `pastLinkGibbsFluctSum_shiftedProduct_twoSliceOctahedralClover_ge_wilsonVariance`,
+   `zeroSliceClover_disjoint_and_indep_of_coord3_sep`,
+   `zeroSliceClover_coord3_shift_two_sep`,
+   `pastLinkGibbsFluctSum_and_blockFoldedTransfer_zeroSliceSeparatedBilinearOctahedralClover_ge_wilsonVariance`,
+   `blockFoldedTransfer_fluct_eq_add_thickness_increment`,
+   `collarOnly_pastLinkGibbsFluctSum_ceiling_and_collectiveSlabResidual_ge`):
+   Proves exact commutativity of single-link heat-bath updates across plaquette-disjoint links and
+   order-invariance `pastLinkGibbsFluctSum [e₁, e₂] = pastLinkGibbsFluctSum [e₂, e₁]`, yielding
+   deterministic fixed-order `Var_β(H)`-normalized conditional-Gibbs fluctuation lower bounds
+   across all 4-parameter nonlinear cross-slice bilinear polynomials (`1 ≤ k`) and spatially
+   separated zero-slice bilinear polynomials (`k = 0`, instantiated concretely for `4 ≤ L 3`),
+   while orthogonally decomposing `⟨(h - blockFoldedTransfer M k β ℓ h)²⟩_β` across slab thickness
+   `1 ≤ ℓ₁ ≤ ℓ₂` to show that collar-only update lists are capped by the single-slice (`ℓ = 1`)
+   fluctuation and leave the entire `ℓ`-dependent multiscale slab increment inside the discarded
+   collective residual.
 
 2. **Common-Subsequence Reference-Time Shift Identity `H_{2δ}(t) = H_δ(t + δ) / H_δ(δ)`,
    Quantitative Floor `exp(-B_step) ≤ H_δ(δ)`, and Exact Continuum Mass Invariance
@@ -603,28 +612,295 @@ private theorem abs_sliceOctahedralScalarPlaquette_le_one {N : ℕ} (hN1 : 1 ≤
     _ = (Fintype.card CloverIdx : ℝ) * (N : ℝ) := by simp
     _ = 12 * (N : ℝ) := by rw [card_cloverIdx]; norm_num
 
-/-- **Variance-Normalized Conditional-Gibbs Fluctuation Sum (`pastLinkGibbsFluctSum`) and
-Block-Transfer Contraction Across All Nonlinear Cross-Slice Bilinear `O_h`-Clover Polynomials on
-`{x_0 = k, x_0 = 2M - k}` (`1 ≤ k`, `1 ≤ ℓ`, `k + ℓ ≤ M`)**:
+/-- Symmetry of plaquette disjointness `sharedIncidentPlaquettes e₁ e₂ = ∅`. -/
+theorem sharedIncidentPlaquettes_empty_symm {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    {e₁ e₂ : Link4D L} (hdisj : sharedIncidentPlaquettes e₁ e₂ = ∅) :
+    sharedIncidentPlaquettes e₂ e₁ = ∅ := by
+  rw [Finset.eq_empty_iff_forall_notMem] at hdisj ⊢
+  intro p hp
+  rw [sharedIncidentPlaquettes, Finset.mem_filter, incidentPlaquettes, Finset.mem_filter] at hp
+  refine hdisj p ?_
+  rw [sharedIncidentPlaquettes, Finset.mem_filter, incidentPlaquettes, Finset.mem_filter]
+  exact ⟨⟨Finset.mem_univ p, hp.2⟩, hp.1.2⟩
+
+private theorem linkLocalKernel_and_denom_update_of_sharedIncidentPlaquettes_empty
+    {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    {e₀ e' : Link4D L} (hne : e₀ ≠ e') (hdisj : sharedIncidentPlaquettes e₀ e' = ∅)
+    (β : ℝ) (U : GaugeConfig N L) (W : SUN N) :
+    (∀ V : SUN N,
+      linkLocalKernel e₀ β (Function.update U e' W) V = linkLocalKernel e₀ β U V) ∧
+      linkLocalDenom e₀ β (Function.update U e' W) = linkLocalDenom e₀ β U := by
+  have hnot_bd_all : ∀ p ∈ incidentPlaquettes e₀, e' ∉ boundaryFinset p := by
+    unfold sharedIncidentPlaquettes at hdisj
+    exact Finset.filter_eq_empty_iff.mp hdisj
+  have hker_eq : ∀ V : SUN N,
+      linkLocalKernel e₀ β (Function.update U e' W) V = linkLocalKernel e₀ β U V := by
+    intro V
+    have hsum_eq :
+        (∑ p ∈ incidentPlaquettes e₀,
+          (1 - ((plaquetteHolonomy (Function.update (Function.update U e' W) e₀ V) p).1.trace.re) /
+            (N : ℝ))) =
+        ∑ p ∈ incidentPlaquettes e₀,
+          (1 - ((plaquetteHolonomy (Function.update U e₀ V) p).1.trace.re) / (N : ℝ)) := by
+      refine Finset.sum_congr rfl fun p hp => ?_
+      have hhol :
+          plaquetteHolonomy (Function.update (Function.update U e' W) e₀ V) p =
+            plaquetteHolonomy (Function.update U e₀ V) p := by
+        rw [Function.update_comm hne.symm W V U,
+          plaquetteHolonomy_update_of_not_mem_boundaryFinset (hnot_bd_all p hp)]
+      rw [hhol]
+    unfold linkLocalKernel linkLocalAction
+    rw [hsum_eq]
+  refine ⟨hker_eq, ?_⟩
+  unfold linkLocalDenom
+  exact integral_congr_ae (Filter.Eventually.of_forall hker_eq)
+
+/-- **Exact Commutativity of Single-Link Gibbs Heat-Bath Updates Across Plaquette-Disjoint Links**:
+Whenever `e₁ ≠ e₂` share no common 4D plaquette (`sharedIncidentPlaquettes e₁ e₂ = ∅`),
+`linkLocalKernel e₁ β U` is independent of `U e₂` and `linkLocalKernel e₂ β U` is independent of
+`U e₁`, so Fubini's theorem on `(sunHaar N).prod (sunHaar N)` yields
+`linkGibbsUpdate e₁ β (linkGibbsUpdate e₂ β F) = linkGibbsUpdate e₂ β (linkGibbsUpdate e₁ β F)`
+identically for every continuous observable `F` and every coupling `β : ℝ`. -/
+theorem linkGibbsUpdate_comm_of_sharedIncidentPlaquettes_empty
+    {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    {e₁ e₂ : Link4D L} (hne : e₁ ≠ e₂) (hdisj : sharedIncidentPlaquettes e₁ e₂ = ∅)
+    (β : ℝ) {F : GaugeConfig N L → ℝ} (hF : Continuous F) :
+    linkGibbsUpdate e₁ β (linkGibbsUpdate e₂ β F) =
+      linkGibbsUpdate e₂ β (linkGibbsUpdate e₁ β F) := by
+  have hdisj₂₁ : sharedIncidentPlaquettes e₂ e₁ = ∅ :=
+    sharedIncidentPlaquettes_empty_symm hdisj
+  funext U
+  have hc_upd : Continuous
+      (fun q : SUN N × SUN N => Function.update (Function.update U e₁ q.1) e₂ q.2) := by
+    refine continuous_pi fun e => ?_
+    by_cases h2 : e = e₂
+    · subst h2
+      have hfn : (fun q : SUN N × SUN N =>
+          Function.update (Function.update U e₁ q.1) e q.2 e) = fun q => q.2 :=
+        funext fun q => Function.update_self e q.2 (Function.update U e₁ q.1)
+      rw [hfn]; exact continuous_snd
+    · by_cases h1 : e = e₁
+      · subst h1
+        have hfn : (fun q : SUN N × SUN N =>
+            Function.update (Function.update U e q.1) e₂ q.2 e) = fun q => q.1 :=
+          funext fun q => by rw [Function.update_of_ne h2, Function.update_self]
+        rw [hfn]; exact continuous_fst
+      · have hfn : (fun q : SUN N × SUN N =>
+            Function.update (Function.update U e₁ q.1) e₂ q.2 e) = fun _ => U e :=
+          funext fun q => by rw [Function.update_of_ne h2, Function.update_of_ne h1]
+        rw [hfn]; exact continuous_const
+  let Φ : SUN N × SUN N → ℝ := fun q =>
+    linkLocalKernel e₁ β U q.1 *
+      (F (Function.update (Function.update U e₁ q.1) e₂ q.2) * linkLocalKernel e₂ β U q.2)
+  have hΦ_cont : Continuous Φ :=
+    ((continuous_linkLocalKernel_right e₁ β U).comp continuous_fst).mul
+      ((hF.comp hc_upd).mul ((continuous_linkLocalKernel_right e₂ β U).comp continuous_snd))
+  have hΦ_int : Integrable Φ ((sunHaar N).prod (sunHaar N)) :=
+    hΦ_cont.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+  have hswap :
+      (∫ V₁ : SUN N, (∫ V₂ : SUN N, Φ (V₁, V₂) ∂(sunHaar N)) ∂(sunHaar N)) =
+        ∫ V₂ : SUN N, (∫ V₁ : SUN N, Φ (V₁, V₂) ∂(sunHaar N)) ∂(sunHaar N) := by
+    rw [← integral_prod Φ hΦ_int, integral_prod_symm Φ hΦ_int]
+  have hLHS :
+      linkGibbsUpdate e₁ β (linkGibbsUpdate e₂ β F) U =
+        ((1 / linkLocalDenom e₂ β U) *
+          (∫ V₁ : SUN N, (∫ V₂ : SUN N, Φ (V₁, V₂) ∂(sunHaar N)) ∂(sunHaar N))) /
+          linkLocalDenom e₁ β U := by
+    unfold linkGibbsUpdate
+    congr 1
+    have hpt₁ :
+        (fun V₁ : SUN N =>
+          ((∫ V₂ : SUN N,
+            F (Function.update (Function.update U e₁ V₁) e₂ V₂) *
+              linkLocalKernel e₂ β (Function.update U e₁ V₁) V₂ ∂(sunHaar N)) /
+            linkLocalDenom e₂ β (Function.update U e₁ V₁)) *
+          linkLocalKernel e₁ β U V₁) =
+        fun V₁ => (1 / linkLocalDenom e₂ β U) * (∫ V₂ : SUN N, Φ (V₁, V₂) ∂(sunHaar N)) := by
+      funext V₁
+      rcases linkLocalKernel_and_denom_update_of_sharedIncidentPlaquettes_empty
+          hne.symm hdisj₂₁ β U V₁ with ⟨hker₂, hden₂⟩
+      have hinner :
+          (∫ V₂ : SUN N,
+            F (Function.update (Function.update U e₁ V₁) e₂ V₂) *
+              linkLocalKernel e₂ β (Function.update U e₁ V₁) V₂ ∂(sunHaar N)) =
+          ∫ V₂ : SUN N,
+            F (Function.update (Function.update U e₁ V₁) e₂ V₂) *
+              linkLocalKernel e₂ β U V₂ ∂(sunHaar N) :=
+        integral_congr_ae (Filter.Eventually.of_forall fun V₂ => by
+          dsimp only; rw [hker₂ V₂])
+      rw [hinner, hden₂]
+      have hmul :
+          linkLocalKernel e₁ β U V₁ *
+            (∫ V₂ : SUN N,
+              F (Function.update (Function.update U e₁ V₁) e₂ V₂) *
+                linkLocalKernel e₂ β U V₂ ∂(sunHaar N)) =
+          ∫ V₂ : SUN N, Φ (V₁, V₂) ∂(sunHaar N) := by
+        dsimp only [Φ]
+        rw [← integral_const_mul]
+      calc
+        ((∫ V₂ : SUN N,
+            F (Function.update (Function.update U e₁ V₁) e₂ V₂) *
+              linkLocalKernel e₂ β U V₂ ∂(sunHaar N)) /
+            linkLocalDenom e₂ β U) * linkLocalKernel e₁ β U V₁
+            = (1 / linkLocalDenom e₂ β U) *
+                (linkLocalKernel e₁ β U V₁ *
+                  (∫ V₂ : SUN N,
+                    F (Function.update (Function.update U e₁ V₁) e₂ V₂) *
+                      linkLocalKernel e₂ β U V₂ ∂(sunHaar N))) := by ring
+        _ = (1 / linkLocalDenom e₂ β U) * (∫ V₂ : SUN N, Φ (V₁, V₂) ∂(sunHaar N)) := by
+              rw [hmul]
+    rw [hpt₁, integral_const_mul]
+  have hRHS :
+      linkGibbsUpdate e₂ β (linkGibbsUpdate e₁ β F) U =
+        ((1 / linkLocalDenom e₁ β U) *
+          (∫ V₂ : SUN N, (∫ V₁ : SUN N, Φ (V₁, V₂) ∂(sunHaar N)) ∂(sunHaar N))) /
+          linkLocalDenom e₂ β U := by
+    unfold linkGibbsUpdate
+    congr 1
+    have hpt₂ :
+        (fun V₂ : SUN N =>
+          ((∫ V₁ : SUN N,
+            F (Function.update (Function.update U e₂ V₂) e₁ V₁) *
+              linkLocalKernel e₁ β (Function.update U e₂ V₂) V₁ ∂(sunHaar N)) /
+            linkLocalDenom e₁ β (Function.update U e₂ V₂)) *
+          linkLocalKernel e₂ β U V₂) =
+        fun V₂ => (1 / linkLocalDenom e₁ β U) * (∫ V₁ : SUN N, Φ (V₁, V₂) ∂(sunHaar N)) := by
+      funext V₂
+      rcases linkLocalKernel_and_denom_update_of_sharedIncidentPlaquettes_empty
+          hne hdisj β U V₂ with ⟨hker₁, hden₁⟩
+      have hinner :
+          (∫ V₁ : SUN N,
+            F (Function.update (Function.update U e₂ V₂) e₁ V₁) *
+              linkLocalKernel e₁ β (Function.update U e₂ V₂) V₁ ∂(sunHaar N)) =
+          ∫ V₁ : SUN N,
+            F (Function.update (Function.update U e₁ V₁) e₂ V₂) *
+              linkLocalKernel e₁ β U V₁ ∂(sunHaar N) :=
+        integral_congr_ae (Filter.Eventually.of_forall fun V₁ => by
+          dsimp only; rw [Function.update_comm hne.symm V₂ V₁ U, hker₁ V₁])
+      rw [hinner, hden₁]
+      have hmul :
+          linkLocalKernel e₂ β U V₂ *
+            (∫ V₁ : SUN N,
+              F (Function.update (Function.update U e₁ V₁) e₂ V₂) *
+                linkLocalKernel e₁ β U V₁ ∂(sunHaar N)) =
+          ∫ V₁ : SUN N, Φ (V₁, V₂) ∂(sunHaar N) := by
+        rw [← integral_const_mul]
+        refine integral_congr_ae (Filter.Eventually.of_forall fun V₁ => ?_)
+        dsimp only [Φ]; ring
+      calc
+        ((∫ V₁ : SUN N,
+            F (Function.update (Function.update U e₁ V₁) e₂ V₂) *
+              linkLocalKernel e₁ β U V₁ ∂(sunHaar N)) /
+            linkLocalDenom e₁ β U) * linkLocalKernel e₂ β U V₂
+            = (1 / linkLocalDenom e₁ β U) *
+                (linkLocalKernel e₂ β U V₂ *
+                  (∫ V₁ : SUN N,
+                    F (Function.update (Function.update U e₁ V₁) e₂ V₂) *
+                      linkLocalKernel e₁ β U V₁ ∂(sunHaar N))) := by ring
+        _ = (1 / linkLocalDenom e₁ β U) * (∫ V₁ : SUN N, Φ (V₁, V₂) ∂(sunHaar N)) := by
+              rw [hmul]
+    rw [hpt₂, integral_const_mul]
+  rw [hLHS, hRHS, hswap]
+  have hd₁ : linkLocalDenom e₁ β U ≠ 0 := ne_of_gt (linkLocalDenom_pos e₁ β U)
+  have hd₂ : linkLocalDenom e₂ β U ≠ 0 := ne_of_gt (linkLocalDenom_pos e₂ β U)
+  field_simp [hd₁, hd₂]
+
+private theorem pastLinkGibbsFluctSum_pair_eq_joint_sub_sq
+    {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    {e₁ e₂ : Link4D L} (hne : e₁ ≠ e₂) (hdisj : sharedIncidentPlaquettes e₁ e₂ = ∅)
+    (β : ℝ) {F : GaugeConfig N L → ℝ} (hF : Continuous F) :
+    pastLinkGibbsFluctSum N L [e₁, e₂] β F =
+      wilsonExpectation N L β
+        (fun U => (F U - linkGibbsUpdate e₂ β (linkGibbsUpdate e₁ β F) U) ^ 2) := by
+  let F₁ : GaugeConfig N L → ℝ := linkGibbsUpdate e₁ β F
+  let T : GaugeConfig N L → ℝ := linkGibbsUpdate e₂ β F₁
+  have hF₁ : Continuous F₁ := continuous_linkGibbsUpdate e₁ β hF
+  have hT : Continuous T := continuous_linkGibbsUpdate e₂ β hF₁
+  have hdisj₂₁ : sharedIncidentPlaquettes e₂ e₁ = ∅ :=
+    sharedIncidentPlaquettes_empty_symm hdisj
+  have hT_indep₁ : ∀ (U : GaugeConfig N L) (V : SUN N), T (Function.update U e₁ V) = T U :=
+    linkGibbsUpdate_indep_of_sharedIncidentPlaquettes_empty hne.symm hdisj₂₁ β
+      (fun U V => linkGibbsUpdate_update_self e₁ β F U V)
+  have hcross :
+      wilsonExpectation N L β (fun U => F₁ U * (F₁ U - T U)) =
+        wilsonExpectation N L β (fun U => F U * (F₁ U - T U)) :=
+    wilsonExpectation_linkGibbsUpdate_mul e₁ β hF (hF₁.sub hT) fun U V => by
+      dsimp only [F₁]
+      rw [linkGibbsUpdate_update_self, hT_indep₁]
+  have hpyth :
+      wilsonExpectation N L β (fun U => (F U - T U) ^ 2) =
+        wilsonExpectation N L β (fun U => (F U - F₁ U) ^ 2) +
+          wilsonExpectation N L β (fun U => (F₁ U - T U) ^ 2) := by
+    have hexp : (fun U : GaugeConfig N L => (F U - T U) ^ 2) =
+        fun U => ((F U - F₁ U) ^ 2 + (F₁ U - T U) ^ 2) +
+          (2 * (F U * (F₁ U - T U)) + (-2 : ℝ) * (F₁ U * (F₁ U - T U))) := by
+      funext U; ring
+    rw [hexp,
+      wilsonExpectation_add β
+        (f := fun U => (F U - F₁ U) ^ 2 + (F₁ U - T U) ^ 2)
+        (g := fun U => 2 * (F U * (F₁ U - T U)) + (-2 : ℝ) * (F₁ U * (F₁ U - T U)))
+        (((hF.sub hF₁).pow 2).add ((hF₁.sub hT).pow 2))
+        ((continuous_const.mul (hF.mul (hF₁.sub hT))).add
+          (continuous_const.mul (hF₁.mul (hF₁.sub hT)))),
+      wilsonExpectation_add β
+        (f := fun U => (F U - F₁ U) ^ 2)
+        (g := fun U => (F₁ U - T U) ^ 2)
+        ((hF.sub hF₁).pow 2) ((hF₁.sub hT).pow 2),
+      wilsonExpectation_add β
+        (f := fun U => 2 * (F U * (F₁ U - T U)))
+        (g := fun U => (-2 : ℝ) * (F₁ U * (F₁ U - T U)))
+        (continuous_const.mul (hF.mul (hF₁.sub hT)))
+        (continuous_const.mul (hF₁.mul (hF₁.sub hT))),
+      wilsonExpectation_const_mul, wilsonExpectation_const_mul, hcross]
+    ring
+  change wilsonExpectation N L β (fun U => (F U - F₁ U) ^ 2) +
+      (wilsonExpectation N L β (fun U => (F₁ U - T U) ^ 2) + 0) =
+    wilsonExpectation N L β (fun U => (F U - T U) ^ 2)
+  rw [add_zero, hpyth]
+
+/-- **Exact Order-Invariance of Two-Link `pastLinkGibbsSweep` and `pastLinkGibbsFluctSum` Across
+Plaquette-Disjoint Links**:
+Whenever `e₁ ≠ e₂` satisfy `sharedIncidentPlaquettes e₁ e₂ = ∅`, both orderings `[e₁, e₂]` and
+`[e₂, e₁]` produce the **exact same** two-link conditional expectation `pastLinkGibbsSweep` and
+the **exact same** `L²(μ_β)` fluctuation sum `pastLinkGibbsFluctSum` for every continuous `F` and
+every coupling `β : ℝ`. -/
+theorem pastLinkGibbsFluctSum_pair_comm_of_sharedIncidentPlaquettes_empty
+    {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    {e₁ e₂ : Link4D L} (hne : e₁ ≠ e₂) (hdisj : sharedIncidentPlaquettes e₁ e₂ = ∅)
+    (β : ℝ) {F : GaugeConfig N L → ℝ} (hF : Continuous F) :
+    pastLinkGibbsSweep [e₁, e₂] β F = pastLinkGibbsSweep [e₂, e₁] β F ∧
+      pastLinkGibbsFluctSum N L [e₁, e₂] β F =
+        wilsonExpectation N L β
+          (fun U => (F U - linkGibbsUpdate e₂ β (linkGibbsUpdate e₁ β F) U) ^ 2) ∧
+      pastLinkGibbsFluctSum N L [e₁, e₂] β F =
+        pastLinkGibbsFluctSum N L [e₂, e₁] β F := by
+  have hcomm := linkGibbsUpdate_comm_of_sharedIncidentPlaquettes_empty hne hdisj β hF
+  have hdisj₂₁ := sharedIncidentPlaquettes_empty_symm hdisj
+  have h12 := pastLinkGibbsFluctSum_pair_eq_joint_sub_sq hne hdisj β hF
+  have h21 := pastLinkGibbsFluctSum_pair_eq_joint_sub_sq hne.symm hdisj₂₁ β hF
+  refine ⟨?_, h12, ?_⟩
+  · change linkGibbsUpdate e₂ β (linkGibbsUpdate e₁ β F) =
+      linkGibbsUpdate e₁ β (linkGibbsUpdate e₂ β F)
+    exact hcomm.symm
+  · rw [h12, h21, hcomm]
+
+/-- **Deterministic Fixed-Order Variance-Normalized Conditional-Gibbs Fluctuation Sum
+(`pastLinkGibbsFluctSum`) and Block-Transfer Contraction Across All Nonlinear Cross-Slice Bilinear
+`O_h`-Clover Polynomials on `{x_0 = k, x_0 = 2M - k}` (`1 ≤ k`, `1 ≤ ℓ`, `k + ℓ ≤ M`)**:
 For every interior block position `1 ≤ k` and thickness `1 ≤ ℓ` with `k + ℓ ≤ M` on `L 0 = 2 * M`
 (`L_1, L_2, L_3 ≥ 3`, `β ≥ 0`), and every 4-parameter **nonlinear cross-slice bilinear observable**
 `H(U) = c_+ * P_+(U) + c_- * P_-(U) + c_× * (P_+(U) * P_-(U)) + c_0`
 (where `P_+ = sliceOctahedralScalarPlaquette k x_+` on `{x_0 = k}` and
-`P_- = sliceOctahedralScalarPlaquette (2M - k) x_-` on `{x_0 = 2M - k}`, subsuming single-slice
-clovers, two-slice linear sums, raw inter-slice products `P_+ * P_-`, and centered connected
-inter-slice products `(P_+ - ⟨P_+⟩_β) * (P_- - ⟨P_-⟩_β)`):
-1. Using the two-replica decomposition
-   `H(U) - H(U') = (P_+(U) - P_+(U')) * (c_+ + c_× * P_-(U)) + (P_-(U) - P_-(U')) * (c_- + c_× * P_+(U'))`
-   and `|P_±| ≤ 1` in `wilsonVariance_eq_half_twoReplica`, the unconditional Wilson variance obeys
-   `wilsonVariance N L β H ≤ 4 * ⟨(c_+ + c_× * P_-)²⟩_β + 4 * ⟨(c_- + c_× * P_+)²⟩_β`;
-2. The two 2-link conditional-Gibbs fluctuation sums along `[e_+, e_-]` and `[e_-, e_+]` in
-   `IsPastFoldedLink M (k + ℓ - 1)` satisfy
-   `(1 / 576) e^{-12 β} haarTraceVariance N * Var_β(H) ≤
-    pastLinkGibbsFluctSum N L [e_+, e_-] β H + pastLinkGibbsFluctSum N L [e_-, e_+] β H`;
-3. Consequently, there exists `es ∈ {[e_+, e_-], [e_-, e_+]}` (`∀ e ∈ es, IsPastFoldedLink M (k + ℓ - 1) e`)
-   directly satisfying the `Var_β(H)`-normalized conditional-Gibbs fluctuation bound
-   `(1 / 1152) e^{-12 β} haarTraceVariance N * Var_β(H) ≤ pastLinkGibbsFluctSum N L es β H ≤
-    ⟨(H - blockFoldedTransfer M k β ℓ H)²⟩_β`,
+`P_- = sliceOctahedralScalarPlaquette (2M - k) x_-` on `{x_0 = 2M - k}`):
+1. By `sharedIncidentPlaquettes_empty_of_foldedBoundarySlices` and
+   `pastLinkGibbsFluctSum_pair_comm_of_sharedIncidentPlaquettes_empty`, the two 2-link update
+   orders coincide identically:
+   `pastLinkGibbsFluctSum N L [e_+, e_-] β H = pastLinkGibbsFluctSum N L [e_-, e_+] β H`;
+2. Combining `wilsonVariance_eq_half_twoReplica` with order-invariance yields the **deterministic
+   fixed-order** `Var_β(H)`-normalized conditional-Gibbs fluctuation lower bound simultaneously
+   for **both** `[e_+, e_-]` and `[e_-, e_+]`:
+   `(1 / 1152) e^{-12 β} haarTraceVariance N * Var_β(H) ≤ pastLinkGibbsFluctSum N L [e_+, e_-] β H
+    = pastLinkGibbsFluctSum N L [e_-, e_+] β H ≤ ⟨(H - blockFoldedTransfer M k β ℓ H)²⟩_β`,
    and hence `Var_β(blockFoldedTransfer M k β ℓ H) ≤ (1 - (1 / 1152) e^{-12 β} haarTraceVariance N) Var_β(H)`
    uniformly across all `(c_+, c_-, c_×, c_0) ∈ ℝ⁴`, all `1 ≤ k ≤ M - ℓ`, and all 4D volumes. -/
 theorem pastLinkGibbsFluctSum_and_blockFoldedTransfer_twoSliceBilinearOctahedralClover_ge_wilsonVariance
@@ -647,13 +923,12 @@ theorem pastLinkGibbsFluctSum_and_blockFoldedTransfer_twoSliceBilinearOctahedral
         (∀ e : Link4D L, IsFoldedBoundarySpatialLink M k e → U₁ e = U₂ e) → H U₁ = H U₂) ∧
       0 < c_ratio ∧
       c_ratio < 1 ∧
-      (2 * c_ratio) * wilsonVariance N L β H ≤
-        pastLinkGibbsFluctSum N L [e_pos, e_neg] β H +
-          pastLinkGibbsFluctSum N L [e_neg, e_pos] β H ∧
-      (∃ es : List (Link4D L),
-        (es = [e_pos, e_neg] ∨ es = [e_neg, e_pos]) ∧
-        (∀ e ∈ es, IsPastFoldedLink M (k + ℓ - 1) e) ∧
-        c_ratio * wilsonVariance N L β H ≤ pastLinkGibbsFluctSum N L es β H) ∧
+      pastLinkGibbsFluctSum N L [e_pos, e_neg] β H =
+        pastLinkGibbsFluctSum N L [e_neg, e_pos] β H ∧
+      c_ratio * wilsonVariance N L β H ≤
+        pastLinkGibbsFluctSum N L [e_pos, e_neg] β H ∧
+      c_ratio * wilsonVariance N L β H ≤
+        pastLinkGibbsFluctSum N L [e_neg, e_pos] β H ∧
       c_ratio * wilsonVariance N L β H ≤
         wilsonExpectation N L β (fun U => (H U - blockFoldedTransfer M k β ℓ H U) ^ 2) ∧
       wilsonVariance N L β (blockFoldedTransfer M k β ℓ H) ≤
@@ -996,27 +1271,25 @@ theorem pastLinkGibbsFluctSum_and_blockFoldedTransfer_twoSliceBilinearOctahedral
     rcases he with rfl | rfl
     · exact he_pos_past
     · exact he_neg_past
-  have hes_np : ∀ e ∈ ([e_neg, e_pos] : List (Link4D L)), IsPastFoldedLink M (k + ℓ - 1) e := by
-    intro e he
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at he
-    rcases he with rfl | rfl
-    · exact he_neg_past
-    · exact he_pos_past
-  have hex_es : ∃ es : List (Link4D L),
-      (es = [e_pos, e_neg] ∨ es = [e_neg, e_pos]) ∧
-      (∀ e ∈ es, IsPastFoldedLink M (k + ℓ - 1) e) ∧
-      c_ratio * wilsonVariance N L β H ≤ pastLinkGibbsFluctSum N L es β H := by
-    rcases le_total
-      (pastLinkGibbsFluctSum N L [e_pos, e_neg] β H)
-      (pastLinkGibbsFluctSum N L [e_neg, e_pos] β H) with hle | hle
-    · exact ⟨[e_neg, e_pos], Or.inr rfl, hes_np, by linarith⟩
-    · exact ⟨[e_pos, e_neg], Or.inl rfl, hes_pn, by linarith⟩
-  rcases hex_es with ⟨es₀, hes_or, hes_past, hes_ge⟩
+  rcases sharedIncidentPlaquettes_empty_of_foldedBoundarySlices
+      heven hk1 hkM he_pos_bd.2 he_neg_bd.2 with ⟨hne_pn, hdisj_pn⟩
+  have hcomm_fluct :
+      pastLinkGibbsFluctSum N L [e_pos, e_neg] β H =
+        pastLinkGibbsFluctSum N L [e_neg, e_pos] β H :=
+    (pastLinkGibbsFluctSum_pair_comm_of_sharedIncidentPlaquettes_empty
+      hne_pn hdisj_pn β hH_cont).2.2
+  have hge_pn : c_ratio * wilsonVariance N L β H ≤
+      pastLinkGibbsFluctSum N L [e_pos, e_neg] β H := by
+    linarith [hsum_fluct, hcomm_fluct]
+  have hge_np : c_ratio * wilsonVariance N L β H ≤
+      pastLinkGibbsFluctSum N L [e_neg, e_pos] β H := by
+    linarith [hge_pn, hcomm_fluct]
   have hfluct_blk :
       c_ratio * wilsonVariance N L β H ≤
         wilsonExpectation N L β (fun U => (H U - blockFoldedTransfer M k β ℓ H U) ^ 2) :=
-    le_trans hes_ge
-      (pastLinkGibbsFluctSum_le_blockFoldedTransfer_fluct heven hℓ hkℓ es₀ hes_past β hH_cont hH_past)
+    le_trans hge_pn
+      (pastLinkGibbsFluctSum_le_blockFoldedTransfer_fluct
+        heven hℓ hkℓ [e_pos, e_neg] hes_pn β hH_cont hH_past)
   set m : ℕ := k + ℓ - 1
   have hm_lt : m < M := by omega
   have hH_suppm : ∀ U₁ U₂ : GaugeConfig N L,
@@ -1029,8 +1302,8 @@ theorem pastLinkGibbsFluctSum_and_blockFoldedTransfer_twoSliceBilinearOctahedral
     wilsonVariance N L β H := by
     rw [hcollapse]
     exact wilsonVariance_foldedTransfer_pythagoras heven hm_lt β hH_cont hH_suppm
-  exact ⟨hH_cont, hH_gauge, hH_bd, hc_pos, hc_lt1, hsum_fluct,
-    ⟨es₀, hes_or, hes_past, hes_ge⟩, hfluct_blk, by linarith⟩
+  exact ⟨hH_cont, hH_gauge, hH_bd, hc_pos, hc_lt1, hcomm_fluct, hge_pn, hge_np,
+    hfluct_blk, by linarith⟩
 
 /-- **Fixed-Order Variance-Normalized Conditional-Gibbs Fluctuation Lower Bound for Shifted
 Cross-Slice `O_h`-Clover Products `c_× (P_+(U) - a_+) (P_-(U) - a_-)`**:
@@ -1259,6 +1532,811 @@ theorem pastLinkGibbsFluctSum_shiftedProduct_twoSliceOctahedralClover_ge_wilsonV
           have hne : (1 + |a_pos|) ^ 2 ≠ 0 := ne_of_gt hden_pos
           field_simp [hne]
     _ ≤ pastLinkGibbsFluctSum N L [e_pos, e_neg] β H_prod := hfluct_lb
+
+/-- Any link `e` on the boundary of plaquette `p` has coordinate `α` equal to `p.1.1 α` or
+`p.1.1 α + 1` along every spacetime axis `α : Fin 4`. -/
+theorem link_mem_boundaryFinset_coord {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (α : Fin 4) {p : Plaquette4D L} {e : Link4D L} (hp : e ∈ boundaryFinset p) :
+    e.1 α = p.1.1 α ∨ e.1 α = p.1.1 α + 1 := by
+  rcases Finset.mem_image.mp hp with ⟨idx, _, hidx⟩
+  rcases p with ⟨⟨x, μ, ν⟩, _⟩
+  fin_cases idx
+  · dsimp only [plaquetteBoundaryLinks] at hidx
+    rw [← hidx]; left; rfl
+  · dsimp only [plaquetteBoundaryLinks] at hidx
+    rw [← hidx]
+    by_cases hμα : μ = α
+    · right; subst hμα; simp [shiftSite]
+    · left; simp [shiftSite, Ne.symm hμα]
+  · dsimp only [plaquetteBoundaryLinks] at hidx
+    rw [← hidx]
+    by_cases hνα : ν = α
+    · right; subst hνα; simp [shiftSite]
+    · left; simp [shiftSite, Ne.symm hνα]
+  · dsimp only [plaquetteBoundaryLinks] at hidx
+    rw [← hidx]; left; rfl
+
+private theorem plaquette_link_ne_dir2_of_coord3_sep
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    {x₁_3 x₂_3 : ZMod (L 3)}
+    (hne0 : x₂_3 ≠ x₁_3) (hne1 : x₂_3 ≠ x₁_3 + 1) (hne2 : x₁_3 ≠ x₂_3 + 1)
+    {base : Site4D L} {μ ν : Fin 4} (hlt : μ < ν) (hμ3 : μ ≠ (3 : Fin 4))
+    (hb_ν3 : ν = (3 : Fin 4) → base 3 = x₁_3 ∨ base 3 = x₁_3 - 1)
+    (hb_nν3 : ν ≠ (3 : Fin 4) → base 3 = x₁_3)
+    {e₂ : Link4D L} (he₂_3 : e₂.1 3 = x₂_3) (he₂_dir : e₂.2 = (2 : Fin 4))
+    (idx : Fin 4) :
+    plaquetteBoundaryLinks (⟨(base, (μ, ν)), hlt⟩ : Plaquette4D L) idx ≠ e₂ := by
+  intro hidx
+  rcases idx with ⟨i, hi⟩
+  by_cases hν3 : ν = (3 : Fin 4)
+  · have hbase3 := hb_ν3 hν3
+    interval_cases i
+    · have hc3 : base 3 = x₂_3 := by
+        have h := congrArg (fun e : Link4D L => e.1 3) hidx
+        dsimp only [plaquetteBoundaryLinks] at h
+        exact h.trans he₂_3
+      rcases hbase3 with hb | hb
+      · exact hne0 (hc3.symm.trans hb)
+      · have h21 : x₁_3 = x₂_3 + 1 := by rw [← hc3, hb, sub_add_cancel]
+        exact hne2 h21
+    · have hdir : ν = (2 : Fin 4) := by
+        have h := congrArg Prod.snd hidx
+        dsimp only [plaquetteBoundaryLinks] at h
+        exact h.trans he₂_dir
+      rw [hν3] at hdir
+      exact absurd hdir (by decide)
+    · have hc3 : base 3 + 1 = x₂_3 := by
+        have h := congrArg (fun e : Link4D L => e.1 3) hidx
+        dsimp only [plaquetteBoundaryLinks] at h
+        rw [hν3, shiftSite, Function.update_self] at h
+        exact h.trans he₂_3
+      rcases hbase3 with hb | hb
+      · rw [hb] at hc3; exact hne1 hc3.symm
+      · rw [hb, sub_add_cancel] at hc3; exact hne0 hc3.symm
+    · have hdir : ν = (2 : Fin 4) := by
+        have h := congrArg Prod.snd hidx
+        dsimp only [plaquetteBoundaryLinks] at h
+        exact h.trans he₂_dir
+      rw [hν3] at hdir
+      exact absurd hdir (by decide)
+  · have hbase3 := hb_nν3 hν3
+    interval_cases i
+    · have hc3 : base 3 = x₂_3 := by
+        have h := congrArg (fun e : Link4D L => e.1 3) hidx
+        dsimp only [plaquetteBoundaryLinks] at h
+        exact h.trans he₂_3
+      exact hne0 (hc3.symm.trans hbase3)
+    · have hc3 : base 3 = x₂_3 := by
+        have h := congrArg (fun e : Link4D L => e.1 3) hidx
+        dsimp only [plaquetteBoundaryLinks] at h
+        rw [shiftSite, Function.update_of_ne (Ne.symm hμ3)] at h
+        exact h.trans he₂_3
+      exact hne0 (hc3.symm.trans hbase3)
+    · have hc3 : base 3 = x₂_3 := by
+        have h := congrArg (fun e : Link4D L => e.1 3) hidx
+        dsimp only [plaquetteBoundaryLinks] at h
+        rw [shiftSite, Function.update_of_ne (Ne.symm hν3)] at h
+        exact h.trans he₂_3
+      exact hne0 (hc3.symm.trans hbase3)
+    · have hc3 : base 3 = x₂_3 := by
+        have h := congrArg (fun e : Link4D L => e.1 3) hidx
+        dsimp only [plaquetteBoundaryLinks] at h
+        exact h.trans he₂_3
+      exact hne0 (hc3.symm.trans hbase3)
+
+private theorem octahedralCloverAnchorLink_not_mem_zeroSliceCloverPlaquette_of_coord3_sep
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    {x₁ x₂ : Site4D L}
+    (hne0 : x₂ 3 ≠ x₁ 3) (hne1 : x₂ 3 ≠ x₁ 3 + 1) (hne2 : x₁ 3 ≠ x₂ 3 + 1)
+    (c : CloverIdx) :
+    octahedralCloverAnchorLink x₂ ∉ boundaryFinset (zeroSliceCloverPlaquette x₁ c) := by
+  have hanch : octahedralCloverAnchorLink x₂ =
+      (shiftSite (Function.update x₂ 0 0) 1, (2 : Fin 4)) := rfl
+  have he₂_3 : (octahedralCloverAnchorLink x₂).1 3 = x₂ 3 := by
+    rw [hanch]; dsimp only [shiftSite]
+    rw [Function.update_of_ne (by decide : (3 : Fin 4) ≠ 1),
+      Function.update_of_ne (by decide : (3 : Fin 4) ≠ 0)]
+  have he₂_dir : (octahedralCloverAnchorLink x₂).2 = (2 : Fin 4) := rfl
+  let μ : Fin 4 := c.1.1.1.succ
+  let ν : Fin 4 := c.1.1.2.succ
+  have hμ_val : μ.val < 3 := by
+    change c.1.1.1.val + 1 < 3
+    have h12 : c.1.1.1.val < c.1.1.2.val := c.1.2
+    have h23 : c.1.1.2.val < 3 := c.1.1.2.isLt
+    omega
+  have hμ3 : μ ≠ (3 : Fin 4) := by
+    intro h
+    rw [h] at hμ_val
+    norm_num at hμ_val
+  let u₁ : Site4D L := unshiftSiteIf (Function.update x₁ 0 0) μ c.2.1
+  have hu₁_3 : u₁ 3 = x₁ 3 := by
+    dsimp only [u₁, unshiftSiteIf]
+    cases c.2.1
+    · simp only [Bool.false_eq_true, ↓reduceIte]
+      exact Function.update_of_ne (by decide : (3 : Fin 4) ≠ 0) 0 x₁
+    · simp only [↓reduceIte]
+      rw [Function.update_of_ne (Ne.symm hμ3),
+        Function.update_of_ne (by decide : (3 : Fin 4) ≠ 0)]
+  let base : Site4D L := unshiftSiteIf u₁ ν c.2.2
+  have hb_ν3 : ν = (3 : Fin 4) → base 3 = x₁ 3 ∨ base 3 = x₁ 3 - 1 := by
+    intro hν3
+    dsimp only [base, unshiftSiteIf]
+    cases c.2.2
+    · simp only [Bool.false_eq_true, ↓reduceIte]; left; exact hu₁_3
+    · simp only [↓reduceIte]; rw [hν3, Function.update_self, hu₁_3]; right; rfl
+  have hb_nν3 : ν ≠ (3 : Fin 4) → base 3 = x₁ 3 := by
+    intro hν3
+    dsimp only [base, unshiftSiteIf]
+    cases c.2.2
+    · simp only [Bool.false_eq_true, ↓reduceIte]; exact hu₁_3
+    · simp only [↓reduceIte]; rw [Function.update_of_ne (Ne.symm hν3), hu₁_3]
+  intro hp
+  rcases Finset.mem_image.mp hp with ⟨idx, _, hidx⟩
+  exact plaquette_link_ne_dir2_of_coord3_sep hne0 hne1 hne2
+    (Fin.succ_lt_succ_iff.mpr c.1.2) hμ3 hb_ν3 hb_nν3 he₂_3 he₂_dir idx hidx
+
+/-- **Spatial Coordinate-3 Separation Criterion for Plaquette Disjointness and Mutual Anchor
+Independence on the Merged Zero-Slice `{x_0 = 0}` (`k = 0`)**:
+Whenever two sites `x₁, x₂ : Site4D L` have `x₂ 3 ∉ {x₁ 3 - 1, x₁ 3, x₁ 3 + 1}`, their zero-slice
+`O_h` clover anchor links `octahedralCloverAnchorLink x₁` and `octahedralCloverAnchorLink x₂` are
+distinct, share no 4D plaquette (`sharedIncidentPlaquettes = ∅`), and neither anchor link belongs
+to any of the 12 clover plaquettes of the other site. -/
+theorem zeroSliceClover_disjoint_and_indep_of_coord3_sep
+    {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    {x₁ x₂ : Site4D L}
+    (hne0 : x₂ 3 ≠ x₁ 3) (hne1 : x₂ 3 ≠ x₁ 3 + 1) (hne2 : x₁ 3 ≠ x₂ 3 + 1) :
+    octahedralCloverAnchorLink x₁ ≠ octahedralCloverAnchorLink x₂ ∧
+      sharedIncidentPlaquettes
+        (octahedralCloverAnchorLink x₁) (octahedralCloverAnchorLink x₂) = ∅ ∧
+      (∀ (U : GaugeConfig N L) (V : SUN N),
+        zeroSliceOctahedralScalarPlaquette x₁
+          (Function.update U (octahedralCloverAnchorLink x₂) V) =
+          zeroSliceOctahedralScalarPlaquette x₁ U) ∧
+      (∀ (U : GaugeConfig N L) (V : SUN N),
+        zeroSliceOctahedralScalarPlaquette x₂
+          (Function.update U (octahedralCloverAnchorLink x₁) V) =
+          zeroSliceOctahedralScalarPlaquette x₂ U) := by
+  have he₁_3 : (octahedralCloverAnchorLink x₁).1 3 = x₁ 3 := by
+    have h : octahedralCloverAnchorLink x₁ =
+        (shiftSite (Function.update x₁ 0 0) 1, (2 : Fin 4)) := rfl
+    rw [h]; dsimp only [shiftSite]
+    rw [Function.update_of_ne (by decide : (3 : Fin 4) ≠ 1),
+      Function.update_of_ne (by decide : (3 : Fin 4) ≠ 0)]
+  have he₂_3 : (octahedralCloverAnchorLink x₂).1 3 = x₂ 3 := by
+    have h : octahedralCloverAnchorLink x₂ =
+        (shiftSite (Function.update x₂ 0 0) 1, (2 : Fin 4)) := rfl
+    rw [h]; dsimp only [shiftSite]
+    rw [Function.update_of_ne (by decide : (3 : Fin 4) ≠ 1),
+      Function.update_of_ne (by decide : (3 : Fin 4) ≠ 0)]
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro heq
+    have h3 := congrArg (fun e : Link4D L => e.1 3) heq
+    rw [he₁_3, he₂_3] at h3
+    exact hne0 h3.symm
+  · refine Finset.eq_empty_iff_forall_notMem.mpr fun p hp => ?_
+    rw [sharedIncidentPlaquettes, Finset.mem_filter, incidentPlaquettes, Finset.mem_filter] at hp
+    rcases hp with ⟨⟨_, hp₁⟩, hp₂⟩
+    have hc₁ := link_mem_boundaryFinset_coord 3 hp₁
+    have hc₂ := link_mem_boundaryFinset_coord 3 hp₂
+    rw [he₁_3] at hc₁
+    rw [he₂_3] at hc₂
+    rcases hc₁ with h1 | h1 <;> rcases hc₂ with h2 | h2
+    · exact hne0 (h2.trans h1.symm)
+    · exact hne1 (h2.trans (congrArg (· + 1) h1.symm))
+    · exact hne2 (h1.trans (congrArg (· + 1) h2.symm))
+    · exact hne0 (h2.trans h1.symm)
+  · intro U V
+    have hfn :
+        (fun c : CloverIdx =>
+          (plaquetteHolonomy (Function.update U (octahedralCloverAnchorLink x₂) V)
+            (zeroSliceCloverPlaquette x₁ c)).1.trace.re) =
+        fun c : CloverIdx =>
+          (plaquetteHolonomy U (zeroSliceCloverPlaquette x₁ c)).1.trace.re := by
+      funext c
+      rw [plaquetteHolonomy_update_of_not_mem_boundaryFinset
+        (octahedralCloverAnchorLink_not_mem_zeroSliceCloverPlaquette_of_coord3_sep
+          hne0 hne1 hne2 c)]
+    unfold zeroSliceOctahedralScalarPlaquette
+    rw [hfn]
+  · intro U V
+    have hfn :
+        (fun c : CloverIdx =>
+          (plaquetteHolonomy (Function.update U (octahedralCloverAnchorLink x₁) V)
+            (zeroSliceCloverPlaquette x₂ c)).1.trace.re) =
+        fun c : CloverIdx =>
+          (plaquetteHolonomy U (zeroSliceCloverPlaquette x₂ c)).1.trace.re := by
+      funext c
+      rw [plaquetteHolonomy_update_of_not_mem_boundaryFinset
+        (octahedralCloverAnchorLink_not_mem_zeroSliceCloverPlaquette_of_coord3_sep
+          hne0.symm hne2 hne1 c)]
+    unfold zeroSliceOctahedralScalarPlaquette
+    rw [hfn]
+
+/-- Concrete non-vacuity witness on any 4D torus with `4 ≤ L 3`: shifting coordinate `3` by `+2`
+(`x₂ = Function.update x₁ 3 (x₁ 3 + 2)`) satisfies `x₂ 3 ∉ {x₁ 3 - 1, x₁ 3, x₁ 3 + 1}` and hence
+all hypotheses of `zeroSliceClover_disjoint_and_indep_of_coord3_sep`. -/
+theorem zeroSliceClover_coord3_shift_two_sep {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (hL3 : 4 ≤ L 3) (x₁ : Site4D L) :
+    let x₂ : Site4D L := Function.update x₁ 3 (x₁ 3 + 2)
+    x₂ 3 ≠ x₁ 3 ∧ x₂ 3 ≠ x₁ 3 + 1 ∧ x₁ 3 ≠ x₂ 3 + 1 := by
+  intro x₂
+  have hx₂ : x₂ 3 = x₁ 3 + ((2 : ℕ) : ZMod (L 3)) := by
+    dsimp only [x₂]; rw [Function.update_self]; norm_num
+  have hv0 : ((0 : ℕ) : ZMod (L 3)).val = 0 := ZMod.val_natCast_of_lt (by omega)
+  have hv1 : ((1 : ℕ) : ZMod (L 3)).val = 1 := ZMod.val_natCast_of_lt (by omega)
+  have hv2 : ((2 : ℕ) : ZMod (L 3)).val = 2 := ZMod.val_natCast_of_lt (by omega)
+  have hv3 : ((3 : ℕ) : ZMod (L 3)).val = 3 := ZMod.val_natCast_of_lt (by omega)
+  refine ⟨?_, ?_, ?_⟩
+  · intro h
+    have h0 : x₁ 3 + ((2 : ℕ) : ZMod (L 3)) = x₁ 3 + ((0 : ℕ) : ZMod (L 3)) := by
+      simpa [hx₂] using h
+    have hv := congrArg ZMod.val (add_left_cancel h0)
+    omega
+  · intro h
+    have h1 : x₁ 3 + ((2 : ℕ) : ZMod (L 3)) = x₁ 3 + ((1 : ℕ) : ZMod (L 3)) := by
+      simpa [hx₂] using h
+    have hv := congrArg ZMod.val (add_left_cancel h1)
+    omega
+  · intro h
+    have h3 : x₁ 3 + ((0 : ℕ) : ZMod (L 3)) = x₁ 3 + ((3 : ℕ) : ZMod (L 3)) := by
+      calc
+        x₁ 3 + ((0 : ℕ) : ZMod (L 3)) = x₁ 3 := by simp
+        _ = x₂ 3 + 1 := h
+        _ = x₁ 3 + ((3 : ℕ) : ZMod (L 3)) := by rw [hx₂]; norm_num; ring
+    have hv := congrArg ZMod.val (add_left_cancel h3)
+    omega
+
+/-- **Merged Zero-Slice (`k = 0`, `s = 0`) Deterministic Fixed-Order Variance-Normalized
+Conditional-Gibbs Fluctuation Sum and Block-Transfer Contraction Across Spatially Separated
+Zero-Slice Bilinear `O_h`-Clover Polynomials**:
+Addresses the `s = 0` (`k = 0`) merged zero-slice boundary `IsFoldedBoundarySpatialLink M 0`
+(`{x_0 = 0}`, `1 ≤ ℓ ≤ M` on `L 0 = 2 * M`, `L_1, L_2, L_3 ≥ 3`, `β ≥ 0`). For any two spatially
+separated zero-slice sites `x₁, x₂ : Site4D L` whose clover anchor links `e₁, e₂` satisfy
+`e₁ ≠ e₂`, `sharedIncidentPlaquettes e₁ e₂ = ∅`, and mutual clover-anchor independence (concretely
+realized whenever `4 ≤ L 3` by `x₂ = Function.update x₁ 3 (x₁ 3 + 2)` via
+`zeroSliceClover_disjoint_and_indep_of_coord3_sep` and `zeroSliceClover_coord3_shift_two_sep`),
+every 4-parameter nonlinear zero-slice bilinear `O_h`-clover polynomial
+`H(U) = c₁ * P_oct(0, x₁)(U) + c₂ * P_oct(0, x₂)(U) + c_× * (P_oct(0, x₁)(U) * P_oct(0, x₂)(U)) + c_0`
+satisfies exact order-invariance `pastLinkGibbsFluctSum [e₁, e₂] = pastLinkGibbsFluctSum [e₂, e₁]`
+and the deterministic fixed-order `Var_β(H)`-normalized bound
+`(1 / 1152) e^{-12 β} haarTraceVariance N * Var_β(H) ≤ pastLinkGibbsFluctSum N L [e₁, e₂] β H
+ ≤ ⟨(H - blockFoldedTransfer M 0 β ℓ H)²⟩_β`.
+(Scope note: this covers spatially separated zero-slice bilinear products; coincident or overlapping
+higher-degree polynomials on `{x_0 = 0}` and `β → ∞` uniformity without `e^{-12 β}` require
+collective multi-link slab updates across thickness `ℓ`.) -/
+theorem pastLinkGibbsFluctSum_and_blockFoldedTransfer_zeroSliceSeparatedBilinearOctahedralClover_ge_wilsonVariance
+    {N : ℕ} (hN : 2 ≤ N) {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    {M ℓ : ℕ} (heven : L 0 = 2 * M) (hℓ : 1 ≤ ℓ) (hℓM : ℓ ≤ M)
+    (hLs : ∀ i : Fin 3, 3 ≤ L i.succ) {β : ℝ} (hβ : 0 ≤ β)
+    (x₁ x₂ : Site4D L)
+    (hne_e : octahedralCloverAnchorLink x₁ ≠ octahedralCloverAnchorLink x₂)
+    (hdisj_e : sharedIncidentPlaquettes
+      (octahedralCloverAnchorLink x₁) (octahedralCloverAnchorLink x₂) = ∅)
+    (hsep₁₂ : ∀ (U : GaugeConfig N L) (V : SUN N),
+      zeroSliceOctahedralScalarPlaquette x₁
+        (Function.update U (octahedralCloverAnchorLink x₂) V) =
+        zeroSliceOctahedralScalarPlaquette x₁ U)
+    (hsep₂₁ : ∀ (U : GaugeConfig N L) (V : SUN N),
+      zeroSliceOctahedralScalarPlaquette x₂
+        (Function.update U (octahedralCloverAnchorLink x₁) V) =
+        zeroSliceOctahedralScalarPlaquette x₂ U)
+    (c₁ c₂ c_prod c_const : ℝ) :
+    let P₁ : GaugeConfig N L → ℝ := zeroSliceOctahedralScalarPlaquette x₁
+    let P₂ : GaugeConfig N L → ℝ := zeroSliceOctahedralScalarPlaquette x₂
+    let e₁ : Link4D L := octahedralCloverAnchorLink x₁
+    let e₂ : Link4D L := octahedralCloverAnchorLink x₂
+    let H : GaugeConfig N L → ℝ := fun U =>
+      c₁ * P₁ U + c₂ * P₂ U + c_prod * (P₁ U * P₂ U) + c_const
+    let c_ratio : ℝ := (1 / 1152 : ℝ) * Real.exp (-12 * β) * haarTraceVariance N
+    Continuous H ∧
+      (∀ (γ : Site4D L → SUN N) (U : GaugeConfig N L), H (gaugeTransform γ U) = H U) ∧
+      (∀ U₁ U₂ : GaugeConfig N L,
+        (∀ e : Link4D L, IsFoldedBoundarySpatialLink M 0 e → U₁ e = U₂ e) → H U₁ = H U₂) ∧
+      0 < c_ratio ∧
+      c_ratio < 1 ∧
+      pastLinkGibbsFluctSum N L [e₁, e₂] β H =
+        pastLinkGibbsFluctSum N L [e₂, e₁] β H ∧
+      c_ratio * wilsonVariance N L β H ≤
+        pastLinkGibbsFluctSum N L [e₁, e₂] β H ∧
+      c_ratio * wilsonVariance N L β H ≤
+        pastLinkGibbsFluctSum N L [e₂, e₁] β H ∧
+      c_ratio * wilsonVariance N L β H ≤
+        wilsonExpectation N L β (fun U => (H U - blockFoldedTransfer M 0 β ℓ H U) ^ 2) ∧
+      wilsonVariance N L β (blockFoldedTransfer M 0 β ℓ H) ≤
+        (1 - c_ratio) * wilsonVariance N L β H := by
+  intro P₁ P₂ e₁ e₂ H c_ratio
+  have hN1 : 1 ≤ N := by omega
+  have hL0 : 2 ≤ L 0 := by omega
+  have hP₁_cont : Continuous P₁ := continuous_zeroSliceOctahedralScalarPlaquette x₁
+  have hP₂_cont : Continuous P₂ := continuous_zeroSliceOctahedralScalarPlaquette x₂
+  have hH_cont : Continuous H :=
+    (((continuous_const.mul hP₁_cont).add (continuous_const.mul hP₂_cont)).add
+      (continuous_const.mul (hP₁_cont.mul hP₂_cont))).add continuous_const
+  have hH_gauge : ∀ (γ : Site4D L → SUN N) (U : GaugeConfig N L),
+      H (gaugeTransform γ U) = H U := by
+    intro γ U
+    dsimp only [H, P₁, P₂]
+    rw [zeroSliceOctahedralScalarPlaquette_gaugeTransform,
+      zeroSliceOctahedralScalarPlaquette_gaugeTransform]
+  have hzero_bd : ∀ (x : Site4D L) (U₁ U₂ : GaugeConfig N L),
+      (∀ e : Link4D L, IsFoldedBoundarySpatialLink M 0 e → U₁ e = U₂ e) →
+      zeroSliceOctahedralScalarPlaquette (N := N) x U₁ =
+        zeroSliceOctahedralScalarPlaquette (N := N) x U₂ := by
+    intro x U₁ U₂ heq
+    refine isZeroSliceSpatialObservable_zeroSliceOctahedralScalarPlaquette x U₁ U₂ ?_
+    intro ⟨y, μ⟩ hμ hy0
+    dsimp only at hμ hy0
+    refine heq (y, μ) ⟨hμ, Or.inl ?_⟩
+    dsimp only; rw [hy0]; exact ZMod.val_zero
+  have hH_bd : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsFoldedBoundarySpatialLink M 0 e → U₁ e = U₂ e) → H U₁ = H U₂ := by
+    intro U₁ U₂ heq
+    dsimp only [H, P₁, P₂]
+    rw [hzero_bd x₁ U₁ U₂ heq, hzero_bd x₂ U₁ U₂ heq]
+  have hH_past : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsPastFoldedLink M 0 e → U₁ e = U₂ e) → H U₁ = H U₂ :=
+    fun _ _ heq => hH_bd _ _ fun e he => heq e he.isPastFoldedLink
+  have hanch_past : ∀ x : Site4D L,
+      IsPastFoldedLink M (0 + ℓ - 1) (octahedralCloverAnchorLink x) := by
+    intro x
+    have hp0 : IsPastFoldedLink M 0 (octahedralCloverAnchorLink x) := by
+      rw [isPastFoldedLink_zero_iff heven]
+      have hdef : octahedralCloverAnchorLink x =
+          (shiftSite (Function.update x 0 0) 1, (2 : Fin 4)) := rfl
+      rw [hdef]; exact ⟨show (2 : Fin 4) ≠ 0 by decide, by simp [shiftSite]⟩
+    exact IsPastFoldedLink.mono (Nat.zero_le _) hp0
+  have hexp_mono : ∀ {f g : GaugeConfig N L → ℝ}, Continuous f → Continuous g →
+      (∀ U, f U ≤ g U) → wilsonExpectation N L β f ≤ wilsonExpectation N L β g := by
+    intro f g hf hg hle
+    unfold wilsonExpectation
+    refine div_le_div_of_nonneg_right ?_ (le_of_lt (partitionFunction_pos N L β))
+    exact integral_mono
+      ((hf.mul (continuous_boltzmannWeight β)).integrable_of_hasCompactSupport
+        (HasCompactSupport.of_compactSpace _))
+      ((hg.mul (continuous_boltzmannWeight β)).integrable_of_hasCompactSupport
+        (HasCompactSupport.of_compactSpace _))
+      fun U => mul_le_mul_of_nonneg_right (hle U) (le_of_lt (boltzmannWeight_pos β U))
+  have hfluct_12 :
+      (1 / 144 : ℝ) * Real.exp (-12 * β) * haarTraceVariance N *
+          wilsonExpectation N L β (fun U => (c₁ + c_prod * P₂ U) ^ 2) ≤
+        pastLinkGibbsFluctSum N L [e₁, e₂] β H := by
+    have hH_rw : H = fun W =>
+        (c₁ + c_prod * P₂ W) * P₁ W + (c₂ * P₂ W + c_const) := by
+      funext W; dsimp only [H]; ring
+    have hhv_eq : linkHaarVariance e₁ H =
+        fun U => (c₁ + c_prod * P₂ U) ^ 2 * linkHaarVariance e₁ P₁ U := by
+      funext U
+      rw [hH_rw]
+      exact linkHaarVariance_mul_indep_add_indep e₁ hP₁_cont
+        (fun U' V => by dsimp only [P₂, e₁]; rw [hsep₂₁ U' V])
+        (fun U' V => by dsimp only [P₂, e₁]; rw [hsep₂₁ U' V]) U
+    have hpt : ∀ U : GaugeConfig N L,
+        ((1 / 144 : ℝ) * haarTraceVariance N) * (c₁ + c_prod * P₂ U) ^ 2 ≤
+          linkHaarVariance e₁ H U := by
+      intro U
+      rw [hhv_eq]
+      have hge0 : (1 / 144 : ℝ) * haarTraceVariance N ≤ linkHaarVariance e₁ P₁ U :=
+        linkHaarVariance_zeroSliceOctahedralScalarPlaquette_ge hL0 hLs x₁ U
+      calc
+        ((1 / 144 : ℝ) * haarTraceVariance N) * (c₁ + c_prod * P₂ U) ^ 2
+            = (c₁ + c_prod * P₂ U) ^ 2 * ((1 / 144 : ℝ) * haarTraceVariance N) := by ring
+        _ ≤ (c₁ + c_prod * P₂ U) ^ 2 * linkHaarVariance e₁ P₁ U :=
+              mul_le_mul_of_nonneg_left hge0 (sq_nonneg _)
+    have hle_hv : ((1 / 144 : ℝ) * haarTraceVariance N) *
+          wilsonExpectation N L β (fun U => (c₁ + c_prod * P₂ U) ^ 2) ≤
+        wilsonExpectation N L β (linkHaarVariance e₁ H) := by
+      rw [← wilsonExpectation_const_mul]
+      exact hexp_mono
+        (continuous_const.mul ((continuous_const.add (continuous_const.mul hP₂_cont)).pow 2))
+        (continuous_linkHaarVariance e₁ hH_cont) hpt
+    have hstep1 := exp_neg_twelve_mul_wilsonExpectation_linkHaarVariance_le hN1 e₁ hβ hH_cont
+    have htail_nn : 0 ≤ pastLinkGibbsFluctSum N L [e₂] β (linkGibbsUpdate e₁ β H) :=
+      pastLinkGibbsFluctSum_nonneg [e₂] β _
+    have hcons : pastLinkGibbsFluctSum N L [e₁, e₂] β H =
+        wilsonExpectation N L β (fun U => (H U - linkGibbsUpdate e₁ β H U) ^ 2) +
+          pastLinkGibbsFluctSum N L [e₂] β (linkGibbsUpdate e₁ β H) := rfl
+    rw [hcons]
+    have hmul := mul_le_mul_of_nonneg_left hle_hv (le_of_lt (Real.exp_pos (-12 * β)))
+    linarith
+  have hfluct_21 :
+      (1 / 144 : ℝ) * Real.exp (-12 * β) * haarTraceVariance N *
+          wilsonExpectation N L β (fun U => (c₂ + c_prod * P₁ U) ^ 2) ≤
+        pastLinkGibbsFluctSum N L [e₂, e₁] β H := by
+    have hH_rw : H = fun W =>
+        (c₂ + c_prod * P₁ W) * P₂ W + (c₁ * P₁ W + c_const) := by
+      funext W; dsimp only [H]; ring
+    have hhv_eq : linkHaarVariance e₂ H =
+        fun U => (c₂ + c_prod * P₁ U) ^ 2 * linkHaarVariance e₂ P₂ U := by
+      funext U
+      rw [hH_rw]
+      exact linkHaarVariance_mul_indep_add_indep e₂ hP₂_cont
+        (fun U' V => by dsimp only [P₁, e₂]; rw [hsep₁₂ U' V])
+        (fun U' V => by dsimp only [P₁, e₂]; rw [hsep₁₂ U' V]) U
+    have hpt : ∀ U : GaugeConfig N L,
+        ((1 / 144 : ℝ) * haarTraceVariance N) * (c₂ + c_prod * P₁ U) ^ 2 ≤
+          linkHaarVariance e₂ H U := by
+      intro U
+      rw [hhv_eq]
+      have hge0 : (1 / 144 : ℝ) * haarTraceVariance N ≤ linkHaarVariance e₂ P₂ U :=
+        linkHaarVariance_zeroSliceOctahedralScalarPlaquette_ge hL0 hLs x₂ U
+      calc
+        ((1 / 144 : ℝ) * haarTraceVariance N) * (c₂ + c_prod * P₁ U) ^ 2
+            = (c₂ + c_prod * P₁ U) ^ 2 * ((1 / 144 : ℝ) * haarTraceVariance N) := by ring
+        _ ≤ (c₂ + c_prod * P₁ U) ^ 2 * linkHaarVariance e₂ P₂ U :=
+              mul_le_mul_of_nonneg_left hge0 (sq_nonneg _)
+    have hle_hv : ((1 / 144 : ℝ) * haarTraceVariance N) *
+          wilsonExpectation N L β (fun U => (c₂ + c_prod * P₁ U) ^ 2) ≤
+        wilsonExpectation N L β (linkHaarVariance e₂ H) := by
+      rw [← wilsonExpectation_const_mul]
+      exact hexp_mono
+        (continuous_const.mul ((continuous_const.add (continuous_const.mul hP₁_cont)).pow 2))
+        (continuous_linkHaarVariance e₂ hH_cont) hpt
+    have hstep1 := exp_neg_twelve_mul_wilsonExpectation_linkHaarVariance_le hN1 e₂ hβ hH_cont
+    have htail_nn : 0 ≤ pastLinkGibbsFluctSum N L [e₁] β (linkGibbsUpdate e₂ β H) :=
+      pastLinkGibbsFluctSum_nonneg [e₁] β _
+    have hcons : pastLinkGibbsFluctSum N L [e₂, e₁] β H =
+        wilsonExpectation N L β (fun U => (H U - linkGibbsUpdate e₂ β H U) ^ 2) +
+          pastLinkGibbsFluctSum N L [e₁] β (linkGibbsUpdate e₂ β H) := rfl
+    rw [hcons]
+    have hmul := mul_le_mul_of_nonneg_left hle_hv (le_of_lt (Real.exp_pos (-12 * β)))
+    linarith
+  have hts0 : ∀ U : GaugeConfig N L, timeShiftConfig (0 : ZMod (L 0)) U = U := by
+    intro U; funext ⟨y, μ⟩
+    rw [timeShiftConfig_apply]
+    congr 1; refine Prod.ext ?_ rfl
+    funext i
+    unfold timeShiftSite
+    by_cases hi : i = 0
+    · subst hi; simp
+    · simp [Function.update_of_ne hi]
+  have habs_zero : ∀ (x : Site4D L) (U : GaugeConfig N L),
+      |zeroSliceOctahedralScalarPlaquette x U| ≤ 1 := by
+    intro x U
+    simpa only [sliceOctahedralScalarPlaquette, hts0 U] using
+      abs_sliceOctahedralScalarPlaquette_le_one hN1 0 x U
+  have hvar_H_le :
+      wilsonVariance N L β H ≤
+        4 * wilsonExpectation N L β (fun U => (c₁ + c_prod * P₂ U) ^ 2) +
+          4 * wilsonExpectation N L β (fun U => (c₂ + c_prod * P₁ U) ^ 2) := by
+    rw [wilsonVariance_eq_half_twoReplica β hH_cont]
+    let g₂ : GaugeConfig N L → ℝ := fun U => (c₁ + c_prod * P₂ U) ^ 2
+    let g₁ : GaugeConfig N L → ℝ := fun U => (c₂ + c_prod * P₁ U) ^ 2
+    have hg₂_cont : Continuous g₂ :=
+      (continuous_const.add (continuous_const.mul hP₂_cont)).pow 2
+    have hg₁_cont : Continuous g₁ :=
+      (continuous_const.add (continuous_const.mul hP₁_cont)).pow 2
+    have hpt2 : ∀ U U' : GaugeConfig N L,
+        (1 / 2 : ℝ) * (H U - H U') ^ 2 ≤ 4 * g₂ U + 4 * g₁ U' := by
+      intro U U'
+      have hdiff : H U - H U' =
+          (P₁ U - P₁ U') * (c₁ + c_prod * P₂ U) +
+            (P₂ U - P₂ U') * (c₂ + c_prod * P₁ U') := by
+        dsimp only [H]; ring
+      have hp1 := abs_le.mp (habs_zero x₁ U)
+      have hp2 := abs_le.mp (habs_zero x₁ U')
+      have hn1 := abs_le.mp (habs_zero x₂ U)
+      have hn2 := abs_le.mp (habs_zero x₂ U')
+      have hdp_le : (P₁ U - P₁ U') ^ 2 ≤ 4 := by dsimp only [P₁]; nlinarith
+      have hdn_le : (P₂ U - P₂ U') ^ 2 ≤ 4 := by dsimp only [P₂]; nlinarith
+      have h2ab : ((P₁ U - P₁ U') * (c₁ + c_prod * P₂ U) +
+          (P₂ U - P₂ U') * (c₂ + c_prod * P₁ U')) ^ 2 ≤
+          2 * ((P₁ U - P₁ U') ^ 2 * g₂ U) +
+            2 * ((P₂ U - P₂ U') ^ 2 * g₁ U') := by
+        have hsq := sq_nonneg ((P₁ U - P₁ U') * (c₁ + c_prod * P₂ U) -
+          (P₂ U - P₂ U') * (c₂ + c_prod * P₁ U'))
+        dsimp only [g₂, g₁]; linarith
+      rw [hdiff]
+      have hm1 : (P₁ U - P₁ U') ^ 2 * g₂ U ≤ 4 * g₂ U :=
+        mul_le_mul_of_nonneg_right hdp_le (sq_nonneg _)
+      have hm2 : (P₂ U - P₂ U') ^ 2 * g₁ U' ≤ 4 * g₁ U' :=
+        mul_le_mul_of_nonneg_right hdn_le (sq_nonneg _)
+      linarith
+    have hinner_le : ∀ U : GaugeConfig N L,
+        wilsonExpectation N L β (fun U' => (1 / 2 : ℝ) * (H U - H U') ^ 2) ≤
+          4 * g₂ U + 4 * wilsonExpectation N L β g₁ := by
+      intro U
+      have h1 : wilsonExpectation N L β (fun U' => (1 / 2 : ℝ) * (H U - H U') ^ 2) ≤
+          wilsonExpectation N L β (fun U' => 4 * g₂ U + 4 * g₁ U') :=
+        hexp_mono (continuous_const.mul ((continuous_const.sub hH_cont).pow 2))
+          (continuous_const.add (continuous_const.mul hg₁_cont)) (hpt2 U)
+      have hc4 : wilsonExpectation N L β (fun U' => 4 * g₁ U') =
+          4 * wilsonExpectation N L β g₁ := by rw [wilsonExpectation_const_mul]
+      rw [wilsonExpectation_add β (f := fun _ => 4 * g₂ U) (g := fun U' => 4 * g₁ U')
+          continuous_const (continuous_const.mul hg₁_cont),
+        wilsonExpectation_const, hc4] at h1
+      exact h1
+    have hinner_cont : Continuous (fun U : GaugeConfig N L =>
+        wilsonExpectation N L β (fun U' => (1 / 2 : ℝ) * (H U - H U') ^ 2)) := by
+      have hfn : (fun U : GaugeConfig N L =>
+          wilsonExpectation N L β (fun U' => (1 / 2 : ℝ) * (H U - H U') ^ 2)) =
+          fun U => (1 / 2 : ℝ) * ((H U) ^ 2 - 2 * H U * wilsonExpectation N L β H +
+            wilsonExpectation N L β (fun U' => (H U') ^ 2)) := by
+        funext U
+        have hexp_pt : (fun U' : GaugeConfig N L => (1 / 2 : ℝ) * (H U - H U') ^ 2) =
+            fun U' => ((1 / 2 : ℝ) * (H U) ^ 2 - H U * H U') + (1 / 2 : ℝ) * (H U') ^ 2 := by
+          funext U'; ring
+        have hexp_sub : (fun U' : GaugeConfig N L => (1 / 2 : ℝ) * (H U) ^ 2 - H U * H U') =
+            fun U' => (1 / 2 : ℝ) * (H U) ^ 2 + (-H U) * H U' := by
+          funext U'; ring
+        rw [hexp_pt,
+          wilsonExpectation_add β
+            (f := fun U' => (1 / 2 : ℝ) * (H U) ^ 2 - H U * H U')
+            (g := fun U' => (1 / 2 : ℝ) * (H U') ^ 2)
+            (continuous_const.sub (continuous_const.mul hH_cont))
+            (continuous_const.mul (hH_cont.pow 2)),
+          hexp_sub,
+          wilsonExpectation_add β
+            (f := fun _ => (1 / 2 : ℝ) * (H U) ^ 2)
+            (g := fun U' => (-H U) * H U')
+            continuous_const (continuous_const.mul hH_cont),
+          wilsonExpectation_const, wilsonExpectation_const_mul, wilsonExpectation_const_mul]
+        ring
+      rw [hfn]
+      exact continuous_const.mul
+        (((hH_cont.pow 2).sub ((continuous_const.mul hH_cont).mul continuous_const)).add
+          continuous_const)
+    have houter : wilsonExpectation N L β
+        (fun U => wilsonExpectation N L β (fun U' => (1 / 2 : ℝ) * (H U - H U') ^ 2)) ≤
+        wilsonExpectation N L β
+          (fun U => 4 * g₂ U + 4 * wilsonExpectation N L β g₁) :=
+      hexp_mono hinner_cont
+        ((continuous_const.mul hg₂_cont).add continuous_const) hinner_le
+    rw [wilsonExpectation_add β
+        (f := fun U => 4 * g₂ U)
+        (g := fun _ => 4 * wilsonExpectation N L β g₁)
+        (continuous_const.mul hg₂_cont) continuous_const,
+      wilsonExpectation_const_mul, wilsonExpectation_const] at houter
+    exact houter
+  have hc_pos : 0 < c_ratio := by
+    dsimp only [c_ratio]
+    exact mul_pos (by positivity) (haarTraceVariance_pos hN)
+  have hc_lt1 : c_ratio < 1 := by
+    have h := zeroSliceOctahedralScalarPlaquette_correlator_zero_ge_volumeUniform
+      hN hL0 hLs hβ x₁
+    dsimp only [c_ratio]
+    have hhv_nn : 0 ≤ Real.exp (-12 * β) * haarTraceVariance N :=
+      mul_nonneg (le_of_lt (Real.exp_pos _)) (le_of_lt (haarTraceVariance_pos hN))
+    linarith [h.1, h.2]
+  have hsum_fluct :
+      (2 * c_ratio) * wilsonVariance N L β H ≤
+        pastLinkGibbsFluctSum N L [e₁, e₂] β H +
+          pastLinkGibbsFluctSum N L [e₂, e₁] β H := by
+    have h1 := mul_le_mul_of_nonneg_left hvar_H_le (by positivity : 0 ≤ 2 * c_ratio)
+    have hrew : (2 * c_ratio) *
+        (4 * wilsonExpectation N L β (fun U => (c₁ + c_prod * P₂ U) ^ 2) +
+          4 * wilsonExpectation N L β (fun U => (c₂ + c_prod * P₁ U) ^ 2)) =
+        (1 / 144 : ℝ) * Real.exp (-12 * β) * haarTraceVariance N *
+          wilsonExpectation N L β (fun U => (c₁ + c_prod * P₂ U) ^ 2) +
+        (1 / 144 : ℝ) * Real.exp (-12 * β) * haarTraceVariance N *
+          wilsonExpectation N L β (fun U => (c₂ + c_prod * P₁ U) ^ 2) := by
+      dsimp only [c_ratio]; ring
+    linarith
+  have hes_12 : ∀ e ∈ ([e₁, e₂] : List (Link4D L)), IsPastFoldedLink M (0 + ℓ - 1) e := by
+    intro e he
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at he
+    rcases he with rfl | rfl
+    · exact hanch_past x₁
+    · exact hanch_past x₂
+  have hcomm_fluct :
+      pastLinkGibbsFluctSum N L [e₁, e₂] β H =
+        pastLinkGibbsFluctSum N L [e₂, e₁] β H :=
+    (pastLinkGibbsFluctSum_pair_comm_of_sharedIncidentPlaquettes_empty
+      hne_e hdisj_e β hH_cont).2.2
+  have hge_12 : c_ratio * wilsonVariance N L β H ≤
+      pastLinkGibbsFluctSum N L [e₁, e₂] β H := by
+    linarith [hsum_fluct, hcomm_fluct]
+  have hge_21 : c_ratio * wilsonVariance N L β H ≤
+      pastLinkGibbsFluctSum N L [e₂, e₁] β H := by
+    linarith [hge_12, hcomm_fluct]
+  have h0ℓ : 0 + ℓ ≤ M := by omega
+  have hfluct_blk :
+      c_ratio * wilsonVariance N L β H ≤
+        wilsonExpectation N L β (fun U => (H U - blockFoldedTransfer M 0 β ℓ H U) ^ 2) :=
+    le_trans hge_12
+      (pastLinkGibbsFluctSum_le_blockFoldedTransfer_fluct
+        heven hℓ h0ℓ [e₁, e₂] hes_12 β hH_cont hH_past)
+  set m : ℕ := 0 + ℓ - 1
+  have hm_lt : m < M := by omega
+  have hH_suppm : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsPastFoldedLink M m e → U₁ e = U₂ e) → H U₁ = H U₂ :=
+    fun _ _ heq => hH_past _ _ fun e he => heq e (IsPastFoldedLink.mono (Nat.zero_le m) he)
+  have hcollapse : blockFoldedTransfer M 0 β ℓ H = foldedTransfer M m β H :=
+    blockFoldedTransfer_eq_foldedTransfer_last heven hℓ h0ℓ β hH_cont hH_past
+  have hpyth : wilsonExpectation N L β (fun U => (H U - blockFoldedTransfer M 0 β ℓ H U) ^ 2) +
+      wilsonVariance N L β (blockFoldedTransfer M 0 β ℓ H) =
+    wilsonVariance N L β H := by
+    rw [hcollapse]
+    exact wilsonVariance_foldedTransfer_pythagoras heven hm_lt β hH_cont hH_suppm
+  exact ⟨hH_cont, hH_gauge, hH_bd, hc_pos, hc_lt1, hcomm_fluct, hge_12, hge_21,
+    hfluct_blk, by linarith⟩
+
+private theorem blockFoldedTransfer_add_local {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (M k : ℕ) (β : ℝ) (a b : ℕ) (h : GaugeConfig N L → ℝ) :
+    blockFoldedTransfer M k β (a + b) h =
+      blockFoldedTransfer M (k + a) β b (blockFoldedTransfer M k β a h) := by
+  induction b with
+  | zero => rfl
+  | succ j ih =>
+    change foldedTransfer M (k + (a + j)) β (blockFoldedTransfer M k β (a + j) h) =
+      foldedTransfer M ((k + a) + j) β
+        (blockFoldedTransfer M (k + a) β j (blockFoldedTransfer M k β a h))
+    rw [ih, Nat.add_assoc]
+
+/-- **Exact Orthogonal Block-Thickness Increment Decomposition Across `1 ≤ ℓ₁ ≤ ℓ₂`**:
+For every folded block start `k ≥ 0` (covering both the merged zero-slice `k = 0` and all two-slice
+interior collars `1 ≤ k`), thicknesses `1 ≤ ℓ₁ ≤ ℓ₂` (`k + ℓ₂ ≤ M` on `L 0 = 2 * M`), coupling
+`β : ℝ`, and continuous observable `h` supported on `IsPastFoldedLink M k`, the thickness-`ℓ₂`
+conditional-Gibbs fluctuation decomposes orthogonally into the thickness-`ℓ₁` fluctuation plus the
+non-negative multiscale slab increment `⟨(blockFoldedTransfer M k β ℓ₁ h - blockFoldedTransfer M k β ℓ₂ h)²⟩_β`. -/
+theorem blockFoldedTransfer_fluct_eq_add_thickness_increment
+    {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M k ℓ₁ ℓ₂ : ℕ}
+    (heven : L 0 = 2 * M) (hℓ₁ : 1 ≤ ℓ₁) (hℓ₁₂ : ℓ₁ ≤ ℓ₂) (hkℓ₂ : k + ℓ₂ ≤ M)
+    (β : ℝ) {h : GaugeConfig N L → ℝ} (hh : Continuous h)
+    (hh_past : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsPastFoldedLink M k e → U₁ e = U₂ e) → h U₁ = h U₂) :
+    wilsonExpectation N L β (fun U => (h U - blockFoldedTransfer M k β ℓ₂ h U) ^ 2) =
+      wilsonExpectation N L β (fun U => (h U - blockFoldedTransfer M k β ℓ₁ h U) ^ 2) +
+        wilsonExpectation N L β
+          (fun U => (blockFoldedTransfer M k β ℓ₁ h U -
+            blockFoldedTransfer M k β ℓ₂ h U) ^ 2) ∧
+      wilsonExpectation N L β (fun U => (h U - blockFoldedTransfer M k β ℓ₁ h U) ^ 2) ≤
+        wilsonExpectation N L β (fun U => (h U - blockFoldedTransfer M k β ℓ₂ h U) ^ 2) := by
+  let T₁ : GaugeConfig N L → ℝ := blockFoldedTransfer M k β ℓ₁ h
+  let T₂ : GaugeConfig N L → ℝ := blockFoldedTransfer M k β ℓ₂ h
+  have hkℓ₁ : k + ℓ₁ ≤ M := by omega
+  set m₁ : ℕ := k + ℓ₁ - 1
+  set m₂ : ℕ := k + ℓ₂ - 1
+  have hm₁_lt : m₁ < M := by omega
+  have hm₂_lt : m₂ < M := by omega
+  have hh_supp₁ : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsPastFoldedLink M m₁ e → U₁ e = U₂ e) → h U₁ = h U₂ :=
+    fun _ _ heq => hh_past _ _ fun e he => heq e (IsPastFoldedLink.mono (by omega : k ≤ m₁) he)
+  have hh_supp₂ : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsPastFoldedLink M m₂ e → U₁ e = U₂ e) → h U₁ = h U₂ :=
+    fun _ _ heq => hh_past _ _ fun e he => heq e (IsPastFoldedLink.mono (by omega : k ≤ m₂) he)
+  have hcol₁ : T₁ = foldedTransfer M m₁ β h :=
+    blockFoldedTransfer_eq_foldedTransfer_last heven hℓ₁ hkℓ₁ β hh hh_past
+  have hcol₂ : T₂ = foldedTransfer M m₂ β h :=
+    blockFoldedTransfer_eq_foldedTransfer_last heven (by omega : 1 ≤ ℓ₂) hkℓ₂ β hh hh_past
+  have hpyth₁ :
+      wilsonExpectation N L β (fun U => (h U - T₁ U) ^ 2) + wilsonVariance N L β T₁ =
+        wilsonVariance N L β h := by
+    rw [hcol₁]; exact wilsonVariance_foldedTransfer_pythagoras heven hm₁_lt β hh hh_supp₁
+  have hpyth₂ :
+      wilsonExpectation N L β (fun U => (h U - T₂ U) ^ 2) + wilsonVariance N L β T₂ =
+        wilsonVariance N L β h := by
+    rw [hcol₂]; exact wilsonVariance_foldedTransfer_pythagoras heven hm₂_lt β hh hh_supp₂
+  have heq_inc :
+      wilsonExpectation N L β (fun U => (h U - T₂ U) ^ 2) =
+        wilsonExpectation N L β (fun U => (h U - T₁ U) ^ 2) +
+          wilsonExpectation N L β (fun U => (T₁ U - T₂ U) ^ 2) := by
+    by_cases heqℓ : ℓ₁ = ℓ₂
+    · have hT12 : T₁ = T₂ := by dsimp only [T₁, T₂]; rw [heqℓ]
+      have hzero : (fun U : GaugeConfig N L => (T₁ U - T₂ U) ^ 2) = fun _ => (0 : ℝ) := by
+        funext U; rw [hT12]; ring
+      rw [hzero, hT12, wilsonExpectation_const, add_zero]
+    · set d : ℕ := ℓ₂ - ℓ₁
+      have hd1 : 1 ≤ d := by omega
+      have hsum : ℓ₁ + d = ℓ₂ := by omega
+      have hT₂_step : T₂ = blockFoldedTransfer M (k + ℓ₁) β d T₁ := by
+        dsimp only [T₁, T₂]
+        rw [← hsum, blockFoldedTransfer_add_local]
+      have hT₁_cont : Continuous T₁ := by
+        rw [hcol₁]; exact continuous_foldedTransfer M m₁ β hh
+      have hT₁_past : ∀ U₁ U₂ : GaugeConfig N L,
+          (∀ e : Link4D L, IsPastFoldedLink M (k + ℓ₁) e → U₁ e = U₂ e) → T₁ U₁ = T₁ U₂ := by
+        intro U₁ U₂ heq
+        rw [hcol₁]
+        have hm1_succ : m₁ + 1 = k + ℓ₁ := by omega
+        refine foldedTransfer_congr_succ heven hm₁_lt β h fun e he => ?_
+        rw [hm1_succ] at he; exact heq e he
+      have hk1d : (k + ℓ₁) + d ≤ M := by omega
+      have hcol₁₂ : blockFoldedTransfer M (k + ℓ₁) β d T₁ =
+          foldedTransfer M ((k + ℓ₁) + d - 1) β T₁ :=
+        blockFoldedTransfer_eq_foldedTransfer_last heven hd1 hk1d β hT₁_cont hT₁_past
+      have hm12_lt : (k + ℓ₁) + d - 1 < M := by omega
+      have hT₁_suppm : ∀ U₁ U₂ : GaugeConfig N L,
+          (∀ e : Link4D L, IsPastFoldedLink M ((k + ℓ₁) + d - 1) e → U₁ e = U₂ e) →
+            T₁ U₁ = T₁ U₂ :=
+        fun _ _ heq => hT₁_past _ _ fun e he =>
+          heq e (IsPastFoldedLink.mono (by omega : k + ℓ₁ ≤ (k + ℓ₁) + d - 1) he)
+      have hpyth₁₂ :
+          wilsonExpectation N L β (fun U => (T₁ U - T₂ U) ^ 2) + wilsonVariance N L β T₂ =
+            wilsonVariance N L β T₁ := by
+        rw [hT₂_step, hcol₁₂]
+        exact wilsonVariance_foldedTransfer_pythagoras heven hm12_lt β hT₁_cont hT₁_suppm
+      linarith [hpyth₁, hpyth₂, hpyth₁₂]
+  have hinc_nn : 0 ≤ wilsonExpectation N L β (fun U => (T₁ U - T₂ U) ^ 2) := by
+    unfold wilsonExpectation
+    exact div_nonneg
+      (integral_nonneg fun U => mul_nonneg (sq_nonneg _) (le_of_lt (boltzmannWeight_pos β U)))
+      (le_of_lt (partitionFunction_pos N L β))
+  exact ⟨heq_inc, by linarith⟩
+
+/-- **Collar-Only Update Ceiling and Collective Multi-Link Slab-Residual Lower Bound as a Function
+of Block Thickness `ℓ` (`k ≥ 0`, `1 ≤ ℓ`, `k + ℓ ≤ M`)**:
+Directly quantifies why any update list `es` confined to `IsPastFoldedLink M k` (in particular, any
+short or exhaustive update list on the inner spatial collar `IsFoldedBoundarySpatialLink M k` at
+either `k = 0` or `1 ≤ k`) cannot improve with slab thickness `ℓ`, and isolates the exact
+`ℓ`-dependent collective slab residual discarded by `es`:
+1. **Exact Slab Decomposition**:
+   `⟨(h - blockFoldedTransfer M k β ℓ h)²⟩_β = pastLinkGibbsFluctSum N L es β h +
+    ⟨(pastLinkGibbsSweep es β h - blockFoldedTransfer M k β ℓ h)²⟩_β`;
+2. **Thickness-Independent Single-Slice (`ℓ = 1`) Ceiling on `pastLinkGibbsFluctSum`**:
+   `pastLinkGibbsFluctSum N L es β h ≤ ⟨(h - blockFoldedTransfer M k β 1 h)²⟩_β`;
+3. **All-`β` Multiscale Increment Lower Bound on the Discarded Collective Residual**:
+   `⟨(blockFoldedTransfer M k β 1 h - blockFoldedTransfer M k β ℓ h)²⟩_β ≤
+    ⟨(pastLinkGibbsSweep es β h - blockFoldedTransfer M k β ℓ h)²⟩_β`
+   (100% of the thickness-`ℓ` multiscale increment sits inside the collective slab residual); and
+4. **Conditional-Variance Floor (`HasSpatialCollarConditionalVarianceFloor`) Residual Bound**:
+   Whenever `h` is gauge-invariant and `HasSpatialCollarConditionalVarianceFloor N L M k ℓ β q`
+   holds at thickness `ℓ`, the collective residual discarded by `es` carries at least
+   `(1 - q²) Var_β(h) - pastLinkGibbsFluctSum N L es β h ≥
+    (1 - q²) Var_β(h) - ⟨(h - blockFoldedTransfer M k β 1 h)²⟩_β`. -/
+theorem collarOnly_pastLinkGibbsFluctSum_ceiling_and_collectiveSlabResidual_ge
+    {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M k ℓ : ℕ}
+    (heven : L 0 = 2 * M) (hℓ : 1 ≤ ℓ) (hkℓ : k + ℓ ≤ M)
+    (es : List (Link4D L)) (hes_collar : ∀ e ∈ es, IsPastFoldedLink M k e)
+    (β : ℝ) {h : GaugeConfig N L → ℝ} (hh : Continuous h)
+    (hh_bd : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsFoldedBoundarySpatialLink M k e → U₁ e = U₂ e) → h U₁ = h U₂) :
+    wilsonExpectation N L β (fun U => (h U - blockFoldedTransfer M k β ℓ h U) ^ 2) =
+        pastLinkGibbsFluctSum N L es β h +
+          wilsonExpectation N L β
+            (fun U => (pastLinkGibbsSweep es β h U - blockFoldedTransfer M k β ℓ h U) ^ 2) ∧
+      pastLinkGibbsFluctSum N L es β h ≤
+        wilsonExpectation N L β (fun U => (h U - blockFoldedTransfer M k β 1 h U) ^ 2) ∧
+      wilsonExpectation N L β
+          (fun U => (blockFoldedTransfer M k β 1 h U -
+            blockFoldedTransfer M k β ℓ h U) ^ 2) ≤
+        wilsonExpectation N L β
+          (fun U => (pastLinkGibbsSweep es β h U - blockFoldedTransfer M k β ℓ h U) ^ 2) ∧
+      (∀ q : ℝ,
+        (∀ (γ : Site4D L → SUN N) (U : GaugeConfig N L), h (gaugeTransform γ U) = h U) →
+        HasSpatialCollarConditionalVarianceFloor N L M k ℓ β q →
+        (1 - q ^ 2) * wilsonVariance N L β h - pastLinkGibbsFluctSum N L es β h ≤
+            wilsonExpectation N L β
+              (fun U => (pastLinkGibbsSweep es β h U -
+                blockFoldedTransfer M k β ℓ h U) ^ 2) ∧
+          (1 - q ^ 2) * wilsonVariance N L β h -
+              wilsonExpectation N L β
+                (fun U => (h U - blockFoldedTransfer M k β 1 h U) ^ 2) ≤
+            wilsonExpectation N L β
+              (fun U => (pastLinkGibbsSweep es β h U -
+                blockFoldedTransfer M k β ℓ h U) ^ 2)) := by
+  have hh_past : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsPastFoldedLink M k e → U₁ e = U₂ e) → h U₁ = h U₂ :=
+    fun _ _ heq => hh_bd _ _ fun e he => heq e he.isPastFoldedLink
+  set m : ℕ := k + ℓ - 1
+  have hm_lt : m < M := by omega
+  have hes_m : ∀ e ∈ es, IsPastFoldedLink M m e :=
+    fun e he => IsPastFoldedLink.mono (by omega : k ≤ m) (hes_collar e he)
+  have hh_suppm : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsPastFoldedLink M m e → U₁ e = U₂ e) → h U₁ = h U₂ :=
+    fun _ _ heq => hh_past _ _ fun e he => heq e (IsPastFoldedLink.mono (by omega : k ≤ m) he)
+  have hcol_ℓ : blockFoldedTransfer M k β ℓ h = foldedTransfer M m β h :=
+    blockFoldedTransfer_eq_foldedTransfer_last heven hℓ hkℓ β hh hh_past
+  have hdecomp :
+      wilsonExpectation N L β (fun U => (h U - blockFoldedTransfer M k β ℓ h U) ^ 2) =
+        pastLinkGibbsFluctSum N L es β h +
+          wilsonExpectation N L β
+            (fun U => (pastLinkGibbsSweep es β h U - blockFoldedTransfer M k β ℓ h U) ^ 2) := by
+    rw [hcol_ℓ, ← wilsonExpectation_foldedCondVariance_eq heven hm_lt β hh hh_suppm]
+    exact wilsonExpectation_foldedCondVariance_eq_pastLinkGibbsFluctSum
+      heven hm_lt es hes_m β hh hh_suppm
+  have hk1 : k + 1 ≤ M := by omega
+  have hes_1 : ∀ e ∈ es, IsPastFoldedLink M (k + 1 - 1) e := by
+    simpa only [Nat.add_sub_cancel] using hes_collar
+  have hceil1 :
+      pastLinkGibbsFluctSum N L es β h ≤
+        wilsonExpectation N L β (fun U => (h U - blockFoldedTransfer M k β 1 h U) ^ 2) :=
+    pastLinkGibbsFluctSum_le_blockFoldedTransfer_fluct heven le_rfl hk1 es hes_1 β hh hh_past
+  have hinc := (blockFoldedTransfer_fluct_eq_add_thickness_increment
+    heven le_rfl hℓ hkℓ β hh hh_past).1
+  refine ⟨hdecomp, hceil1, by linarith [hdecomp, hceil1, hinc], ?_⟩
+  intro q hhg hfloor
+  have hfl := hfloor h hh hhg hh_bd
+  exact ⟨by linarith [hfl, hdecomp], by linarith [hfl, hdecomp, hceil1]⟩
 
 /-- **Common-Subsequence Reference-Scale Shift Identity `H_{2δ}(t) = H_δ(t + δ) / H_δ(δ)` and
 Exact Continuum Mass Invariance Between Physical Reference Times `δ` (`m_k`) and `2 * δ` (`2 * m_k`)**:

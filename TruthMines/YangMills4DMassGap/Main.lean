@@ -261,7 +261,7 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
      12-plaquette vertex-sharing spatial clover `zeroSliceOctahedralScalarPlaquette` (`card_cloverIdx = 12`)
      invariant under all `2³ = 8` spatial reflections, all `3! = 6` spatial axis permutations, all
      `48` elements of the semidirect-product signed octahedral group `OctahedralGroup48`
-     (`card_octahedralGroup48 = 48`, `instGroupOctahedralGroup48`, genuine `MulAction`
+     (`O_h ≅ S₃ ⋉ (ℤ/2ℤ)³`, `card_octahedralGroup48 = 48`, `instGroupOctahedralGroup48`, genuine `MulAction`
      `instMulActionOctahedralGroup48Site`, injective group homomorphism `octahedralToPermHom_injective`
      on `spIsoTorus L₀ L_s` for `3 ≤ L_s`, contravariant pullback `octahedralActConfig_mul`,
      `zeroSliceOctahedralScalarPlaquette_octahedralAct`), and entrywise link complex conjugation
@@ -336,22 +336,34 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
      `exists_subseq_spIso_A1ppCertified_osQuotient_and_continuousTime_massGap_at_twoDelta_of_singleStep`),
      and `twoExpLogConvexProfile_doubledHalfInterval_and_normalizedStep_tendsto_exp`.
 
-8. **All-Block-Position Variance-Normalized Joint Two-Slice `{x_0 = k, x_0 = 2M - k}` Linear & Nonlinear Bilinear Clover Contraction and Common-Subsequence `δ` vs. `2δ` Reference-Scale Mass-Gap Invariance**
+8. **Plaquette-Disjoint Heat-Bath Commutativity, Fixed-Order Two-Slice (`1 ≤ k`) & Separated Zero-Slice (`k = 0`) Bilinear Clover Contractions, Multiscale Thickness-Increment / Collective Slab-Residual Decomposition, and Common-Subsequence `δ` vs. `2δ` Reference-Scale Mass-Gap Invariance**
    (`TwoSliceAndReferenceScaleBridge`):
-   - Arbitrary-time-slice 12-plaquette octahedral clover `sliceOctahedralScalarPlaquette` and
-     variance-normalized (`wilsonVariance`), all-block-position (`1 ≤ k`, `1 ≤ ℓ`, `k + ℓ ≤ M`),
-     4D-volume-uniform joint two-slice `{x_0 = k, x_0 = 2M - k}` contraction across both linear
-     combinations (`wilsonVariance_blockFoldedTransfer_twoSliceOctahedralClover_le_volumeUniform`,
-     prefactor `(1 / 288) * exp(-12 * β) * haarTraceVariance N`) and 4-parameter **nonlinear
+   - Exact commutativity of single-link Gibbs heat-bath updates across plaquette-disjoint links
+     (`linkGibbsUpdate_comm_of_sharedIncidentPlaquettes_empty`) and exact order-invariance of
+     two-link sweeps and fluctuation sums (`pastLinkGibbsFluctSum_pair_comm_of_sharedIncidentPlaquettes_empty`),
+     together with arbitrary-time-slice 12-plaquette octahedral clover `sliceOctahedralScalarPlaquette`
+     and deterministic fixed-order, variance-normalized (`wilsonVariance`), 4D-volume-uniform
+     contractions across:
+     (i) all interior two-slice collars `{x_0 = k, x_0 = 2M - k}` (`1 ≤ k`, `1 ≤ ℓ`, `k + ℓ ≤ M`)
+     for linear combinations (`wilsonVariance_blockFoldedTransfer_twoSliceOctahedralClover_le_volumeUniform`,
+     prefactor `(1 / 288) * exp(-12 * β) * haarTraceVariance N`), 4-parameter **nonlinear
      cross-slice bilinear polynomials**
      `H = c_+ P_oct(k, x_+) + c_- P_oct(2M - k, x_-) + c_× P_oct(k, x_+) P_oct(2M - k, x_-) + c_0`
      (`pastLinkGibbsFluctSum_and_blockFoldedTransfer_twoSliceBilinearOctahedralClover_ge_wilsonVariance`,
-     bounding `pastLinkGibbsFluctSum N L es β H` and `blockFoldedTransfer` fluctuation from below
-     by `(1 / 1152) * exp(-12 * β) * haarTraceVariance N * wilsonVariance N L β H`, plus fixed-order
-     shifted cross-slice products `c_× (P_+ - a_+) (P_- - a_-)` in
-     `pastLinkGibbsFluctSum_shiftedProduct_twoSliceOctahedralClover_ge_wilsonVariance`), compared
-     with the sufficient `e^{-12β}`-free conditional-Gibbs Dirichlet ratio criterion
-     `hasSpatialCollarConditionalVarianceFloor_of_pastLinkGibbsFluctSum_ratio`.
+     deterministically bounding both `pastLinkGibbsFluctSum N L [e_+, e_-] β H` and
+     `pastLinkGibbsFluctSum N L [e_-, e_+] β H` from below by
+     `(1 / 1152) * exp(-12 * β) * haarTraceVariance N * wilsonVariance N L β H`), and shifted
+     cross-slice products `c_× (P_+ - a_+) (P_- - a_-)`
+     (`pastLinkGibbsFluctSum_shiftedProduct_twoSliceOctahedralClover_ge_wilsonVariance`); and
+     (ii) the `k = 0` (`s = 0`) merged zero-slice `IsFoldedBoundarySpatialLink M 0` across
+     spatially separated zero-slice bilinear `O_h`-clover polynomials
+     (`link_mem_boundaryFinset_coord`, `zeroSliceClover_disjoint_and_indep_of_coord3_sep`,
+     concrete `4 ≤ L 3` witness `zeroSliceClover_coord3_shift_two_sep`, and
+     `pastLinkGibbsFluctSum_and_blockFoldedTransfer_zeroSliceSeparatedBilinearOctahedralClover_ge_wilsonVariance`),
+     paired with the exact orthogonal block-thickness increment decomposition across `1 ≤ ℓ₁ ≤ ℓ₂`
+     (`blockFoldedTransfer_fluct_eq_add_thickness_increment`) and the collar-only single-slice
+     ceiling / collective slab-residual lower bound
+     (`collarOnly_pastLinkGibbsFluctSum_ceiling_and_collectiveSlabResidual_ge`).
    - Common-subsequence `δ` vs. `2δ` continuous-time shift-ratio identity, quantitative floor
      `exp(-B_step) ≤ H_δ(δ)`, and physical effective-mass equality
      `exists_subseq_spIso_singleStep_delta_and_twoDelta_shiftIdentity_and_same_massGap`:
