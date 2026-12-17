@@ -6,7 +6,7 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Push
 import Mathlib.Tactic.Ring
-import TruthMines.Core.IntervalChainSoundness
+import TruthMines.Core.Verification.IntervalChainSoundness
 import TruthMines.BucklingPlateRatio.PlanarMomentSystem
 
 /-!

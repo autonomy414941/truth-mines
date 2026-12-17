@@ -1,4 +1,4 @@
-import TruthMines.Core.IntervalChainSoundness
+import TruthMines.Core.Verification.IntervalChainSoundness
 import TruthMines.KrzyzEighthExact.LaurentSosAndInterpolation
 import TruthMines.KrzyzEighthExact.ThreeAtomSosOuterAndTree
 
