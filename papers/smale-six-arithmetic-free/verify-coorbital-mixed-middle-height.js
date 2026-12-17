@@ -260,10 +260,17 @@ function run(region,emit){
  emit(n,max);
 }
 
-const lowPositive=process.argv.includes('--positive-collar');
+const central=process.argv.includes('--central-join');
+const lowPositive=central||process.argv.includes('--positive-collar');
 const modulusRatio=lowPositive||process.argv.includes('--positive-side') ? .03 : .0098;
 function scanPositive(a,cs,mh=66){const st=[a.concat(0)],bad=[];let n=0,sk=0,max=0;while(st.length){const [a,b,c,d,h]=st.pop();if(cs.some(([x,y,r])=>a>=up(x-r)&&b<=dn(x+r)&&c>=up(y-r)&&d<=dn(y+r))){sk++;continue;}n++;max=Math.max(max,h);if(test([[a,b],[c,d]])||(lowPositive&&lowTest([[a,b],[c,d]])))continue;if(h>=mh){bad.push([a,b,c,d]);if(bad.length>10)break;continue;}if(b-a>=d-c){const m=(a+b)/2;st.push([a,m,c,d,h+1],[m,b,c,d,h+1]);}else{const m=(c+d)/2;st.push([a,b,c,m,h+1],[a,b,m,d,h+1]);}}if(bad.length||st.length)throw Error("unresolved "+JSON.stringify({a,bad,left:st.length}));console.log(JSON.stringify({a,n,sk,max}));}
-if(lowPositive){
+if(central){
+ const boxes=[[1.3431108749033638,1.4739544993991458,.8e-9],
+  [1.825542369812991,.1277118490649528,3.9e-6],[1.5590730148023937,1.2046349259880293,3.9e-6]];
+ scanPositive([.25,2,0,.25],boxes);
+ scanPositive([0,2,.25,up(1.6)],boxes);
+ scanPositive([-2,0,.25,up(1.6)],boxes);
+}else if(lowPositive){
  const boxes=[[2.882219503534653,0,.8e-9],[3,0,.0007],[2.414213562373095,0,.000030]];
  for(const [l,r] of [[2,2.75],[2.75,2.9375],[2.9375,3.0625],[3.0625,3.875],[3.875,257/64]])scanPositive([l,r,0,1/64],boxes);
 }else if(process.argv.includes('--positive-side')){

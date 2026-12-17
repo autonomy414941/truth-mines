@@ -185,3 +185,36 @@ With the earlier far-right cap, this finishes Re d>=2 in
 the mixed-phase quotient. The low central region remains;
 this result is neither the full one-primary boundary
 classification nor unrestricted six-body finiteness.
+
+### Central join: both middle-height panels and the positive low panel
+
+The improved modulus filter and real-axis deflation now certify
+the following three off-axis rectangles, together with their
+conjugates (endpoints shared with earlier regions are included):
+
+| Re d interval | Im d interval | Tests | Transfers | Maximum depth |
+| --- | --- | ---: | ---: | ---: |
+| [1/4, 2] | (0, 1/4] | 1966 | 5 | 39 |
+| [0, 2] | [1/4, 1.6] | 10700 | 7 | 65 |
+| [-2, 0] | [1/4, 1.6] | 14615 | 0 | 15 |
+
+Run `node verify-coorbital-mixed-middle-height.js --central-join`.
+The binary64 upper endpoint is rounded up at 1.6. The transfers
+are only to previously certified neighbourhoods: the two upper
+nonreal zero-weight corners use inset radius 3.9e-6, and the
+upper cubic branch centre near 1.34311+1.47395i uses inset
+radius 8e-10. The local replays check the centre offsets
+(strictly below 1e-8 and 1e-10, respectively), so every skipped
+rectangle is contained inside a closed excluded box.
+
+The earlier square and real-axis results complete the join.
+Thus the remaining compact quotient region is in
+`-2<Re d<-1/4, 0<|Im d|<1/4`, after the existing local
+and reciprocal sector exclusions. A direct trial in the lower
+negative panel becomes inconclusive near d=-1, where two
+quotient roots coalesce and two reconstruction roots can
+coalesce; it does not produce a compatible pole. Improving
+that projection chart and the reciprocal degree-drop join is
+a separate step. Even exhaustive exclusion of this quotient
+would settle only the outstanding mixed-phase case at the
+one-primary boundary, not the unrestricted six-body problem.

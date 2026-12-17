@@ -264,6 +264,8 @@ const isq=[1.732050807568877,1.732050807568878];
 if(Q([isq[0],isq[0]])[1]>=3||Q([isq[1],isq[1]])[0]<=3)throw Error('sqrt3');
 const qa=[[4,1,-2],[3,0,1],[3,1,14],[3,2,-23],[2,2,71],[2,3,-63],
     [1,0,12],[1,1,-35],[1,2,42],[1,3,-27],[2,0,-7],[2,1,-13],[0,1,-2]];
+const joins=[[1.825542369812991,.1277118490649528],[1.5590730148023937,1.2046349259880293]];
+const matched=new Set();
 function all(radius,emit){
  for(const b of [1,-1])for(const sg of [1,-1]){
   const a=M(A(isq,[b,b]),[sg/2,sg/2]), u=[a,N(a)], I=[zero,one], p=ca(u,[one,one]), q=ca(cm([one,one],u),I), r=cm(I,u);
@@ -272,9 +274,15 @@ function all(radius,emit){
   if(!d0.every((a,i)=>a[1]-a[0]<1e-10))throw Error('anchor width');
   const proof=verifyBox(d0,k0,t0,radius);
   if(!proof)throw Error('unresolved nonreal corner '+mid(d0));
+  for(const [i,c] of joins.entries()){
+   const b=cs(d0,point(c));
+   if(b.every(a=>a[0]>-1e-8&&a[1]<1e-8))matched.add(i);
+  }
   emit(mid(d0),proof);
 
  }
 }
 
 all(dn(4e-6),(d0,proof)=>console.log('excluded',JSON.stringify(d0),JSON.stringify(proof)));
+
+if(matched.size!==joins.length)throw Error("missing central corner transfer anchors");
