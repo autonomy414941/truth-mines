@@ -1,5 +1,5 @@
-worker=
-claimed_at=
-expires_at=
-last_worker=codex-1
+worker=codex-tensor-1
+claimed_at=2026-12-17T04:46:41Z
+expires_at=2026-12-17T13:46:41Z
+last_worker=codex-tensor-1
 consecutive_turns=1
