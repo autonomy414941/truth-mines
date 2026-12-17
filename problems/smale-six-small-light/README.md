@@ -105,4 +105,7 @@ Compactness dependency checked (argument; backup f079e03a6): by projected gap me
 
 Proper-face audit (argument; backup bbea99b4e): support-two soft groups use the vertex scale selection since the one-/two-source test roots are simple; attached clusters need only recursive radial nodes. For the support-three separate weak pair at a multiple angular test root, the proper finite projection in gap and normalized mutual coefficient has a persistent nonzero-gap witness, including at either zero pair-fraction endpoint. Thus the physical annulus has a discrete set of gap values locally. This is an author check, not an independent certificate or a finiteness result for the positive interior. Next combine the proper-face charts with an independent audit of the signed coorbital pole reduction.
 
+
+Signed-pole equation audit (argument and exact symbolic check; backup 3b8c0cf31): the stationary row is the restriction of an alternating form to the two-dimensional reciprocal moment plane, yielding the signed sum of the three rational edge terms. Every stationary sign pattern can be gauged to all plus, with the real energy then in alternating edge order. Rank-one reciprocal data cannot satisfy stationarity, and the two-label phase amplitude test retains all relative signs after the gauge. Real energy follows from the physical point on the signed curve, not a bound on arbitrary signed fibres. The stronger real-trace coefficient and equal-triplet cases still need independent audit; no positive-interior result or Ready PR.
+
 Status: open
