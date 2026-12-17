@@ -1,4 +1,4 @@
-Status: parked
+Status: open
 
 ## Current State (Phase 27, commit fc49c5e496, Draft PR #504)
 - **[Lean]** 33 Lean modules in `TruthMines/YangMills4DMassGap/`, all compiled with `0 sorry`, `0 warnings`, standard axioms `[propext, Classical.choice, Quot.sound]` only, and static submission gate PASS (`0` errors, `0` warnings). Branch `yang-mills-4d-mass-gap` pushed to `fork` at `fc49c5e496`; Draft PR `#504` remains open and synced.
