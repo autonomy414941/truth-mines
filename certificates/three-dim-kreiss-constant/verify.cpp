@@ -723,7 +723,7 @@ double deep_interior_cell_hi(double u0, double u1, int k_lo, int k_hi,
     double quad_bc = up_add(dc2_dec1, up_add(up_mul_nn(2.0, up_mul_nn(ra, dc1_dec1)),
                             up_mul_nn(up_mul_nn(ra, ra), dec1_V0)));
     double t_bc = up_mul_nn(ya, up_mul_nn(fac, up_mul_nn(rc_r,
-                            up_add(quad_bc, up_mul_nn(rc_r, dec0_V0)))));
+                            up_add(quad_bc, up_add(dc1_dec0, up_mul_nn(ra, dec0_V0))))));
     double psi = up_mul_nn(ya, up_add(
         up_div_pos(up_mul_nn(ra, ra), dn_mul_nn(V0, D0)),
         up_add(up_mul_nn(dec0_V0, up_mul_nn(rb_r, rc_r)),

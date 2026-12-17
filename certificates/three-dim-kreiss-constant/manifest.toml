@@ -17,11 +17,11 @@ sha256 = "5b508b7c1b5ee55c67832ee5e372f7484aa3e141c0af98e29bcd6315dd7c0198"
 
 [[claims.inputs]]
 path = "verify.cpp"
-sha256 = "39f81a068a2b041ca4381d587142da204cf1f1c3b2b18bfece70c7e0116f82a0"
+sha256 = "4ccf6bc24008ec311e398bd62b3e0b0931b20d2bfeb3abb83a21468fbe6512cf"
 
 [[claims.inputs]]
 path = "verify_rational.py"
-sha256 = "6ad44869a571cba34b7cf945aad7abc0bda92dd54b3e5f2f8964d189daff6f0e"
+sha256 = "72e23c161a2975fbb6710f02e8276e979ccb87b449f8cbd04d9631d2f4c09f09"
 
 [[claims.build]]
 name = "compile-cpp-ieee754-verifier"
@@ -47,7 +47,7 @@ kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_rational.py", "{family_dir}/grid.json"]
 timeout_seconds = 120
 expect_stdout_contains = [
-  "RATIONAL_CERTIFIED: grid_ok=true deep_cells=2610 max_deep=6.5199 benchmarks=42",
+  "RATIONAL_CERTIFIED: grid_ok=true deep_cells=2610 max_deep=6.5905 benchmarks=42",
   "target=27/4",
 ]
 
@@ -57,7 +57,7 @@ kind = "positive"
 argv = ["{build_dir}/verify", "{family_dir}/grid.json", "--part", "exterior"]
 timeout_seconds = 600
 expect_stdout_contains = [
-  "Exterior regime PASSED (k_bands=45, max_deep=6.5199,",
+  "Exterior regime PASSED (k_bands=45, max_deep=6.5905,",
   "CPP_IEEE754_CERTIFIED: BoundedCubicResolventCoverHolds <= 27/4 (part=exterior,",
 ]
 
@@ -140,7 +140,7 @@ sha256 = "5b508b7c1b5ee55c67832ee5e372f7484aa3e141c0af98e29bcd6315dd7c0198"
 
 [[claims.inputs]]
 path = "verify.cpp"
-sha256 = "39f81a068a2b041ca4381d587142da204cf1f1c3b2b18bfece70c7e0116f82a0"
+sha256 = "4ccf6bc24008ec311e398bd62b3e0b0931b20d2bfeb3abb83a21468fbe6512cf"
 
 [[claims.build]]
 name = "compile-cpp-ieee754-verifier-compact"

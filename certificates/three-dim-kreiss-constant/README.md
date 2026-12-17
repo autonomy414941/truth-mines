@@ -21,7 +21,7 @@ Writing $a = \rho$, $b = \rho(1 - w_b / k)$, $c = \rho(1 - w_c / k)$ with $w_b, 
 
 1. **Exterior Regime ($d_c \ge D_0 = 14$, $k \ge 7$, $0 < u < 28$):**
    For $k \in \{3, 4, 5, 6\}$, every $w \in D_k$ satisfies $|w| \le 2k \le 12 < 14$, so $d_c \ge 14$ is vacuous for $k \le 6$. For $k \ge 7$ (partitioned across 45 `exterior_k_bands` `[7,7]..[681,-1]` and 58 rational `u_bands` spanning $[0, 28]$), the triangle inequality $d_b + d_{bc} \ge d_c \ge 14 > 2 S_0 = \frac{19}{2}$ partitions $d_c \ge 14$ into four exhaustive subregimes:
-   - **`DeepInterior`** ($\min(v_b, v_c) \ge V_0 = \frac{13}{2}$, $d_c \ge 14$): certified across all $45 \times 58 = 2{,}610$ `(k_band, u_band)` cells in closed form (global maximum `6.5199 <= 6.75`, verified by both `verify.cpp` and exact `Fraction` arithmetic in `verify_rational.py`).
+   - **`DeepInterior`** ($\min(v_b, v_c) \ge V_0 = \frac{13}{2}$, $d_c \ge 14$): certified across all $45 \times 58 = 2{,}610$ `(k_band, u_band)` cells in closed form (global maximum `6.5905 <= 6.75`, verified by both `verify.cpp` and exact `Fraction` arithmetic in `verify_rational.py`).
    - **`T3`** ($d_b \ge \frac{19}{4}$, $d_{bc} \ge \frac{19}{4}$, $d_c \ge 14$, $\min(v_b, v_c) < \frac{13}{2}$).
    - **`T1`** ($0 \le d_b \le \frac{19}{4}$, $d_c \ge 14$).
    - **`T2`** ($0 \le d_{bc} \le \frac{19}{4}$, $\min(v_b, v_c) \le \frac{13}{2}$, $d_c \ge 14$).

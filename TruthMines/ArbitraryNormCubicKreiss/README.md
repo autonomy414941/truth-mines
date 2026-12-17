@@ -34,12 +34,12 @@ C(d) := \sup_{\dim_{\mathbb{C}} E = d} C_{\|\cdot\|}(E).$$
   $\mathcal{K}(A)/(|z| - 1)$ on $|z| > 1$, so Spijker's scalar contour-integral bound gives
   $|\phi(A^k x)| \le e d\,\mathcal{K}(A)$ and hence the universal arbitrary-norm bound
   $C(d) \le e d$ (`3e ≈ 8.154845` at $d = 3$). Conversely, **N. Nikolski (2013, *Algebra i Analiz*
-  25(3), 1–51; *St. Petersburg Math. J.* 25(3), 2014, §2, sharpness example (4))** exhibits the
-  arbitrary-norm nilpotent lower bound $C(d) \ge d\bigl(\frac{d}{d-1}\bigr)^{d-1} =
-  \frac{d^d}{(d-1)^{d-1}}$ (`27/4` at $d = 3$). Following the repository's 2D arbitrary-norm
-  resolution `TruthMines.ArbitraryNormQuadraticKreiss` ($C(2) = 4 = 2^2/1^1$), whether the matching
-  upper bound $C(d) \le \frac{d^d}{(d-1)^{d-1}}$ holds for $d = 3$ (and more generally for $d > 3$)
-  remained open.
+  25(3), 1–51, §2, sharpness example (4), p. 27; English transl. *St. Petersburg Math. J.* 25(3),
+  2014)** constructs an index-$d$ nilpotent family achieving $\sup_{k \ge 0} \|A^k\| / \mathcal{K}(A)
+  \ge d\bigl(\frac{d}{d-1}\bigr)^{d-1} = \frac{d^d}{(d-1)^{d-1}}$ (`27/4` at $d = 3$). Following the
+  repository's 2D arbitrary-norm resolution `TruthMines.ArbitraryNormQuadraticKreiss`
+  ($C(2) = 4 = 2^2/1^1$), whether the matching upper bound $C(d) \le \frac{d^d}{(d-1)^{d-1}}$ holds
+  for $d = 3$ (and more generally for $d > 3$) remained open.
 
 ## Main Results
 

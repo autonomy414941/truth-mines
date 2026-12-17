@@ -302,7 +302,7 @@ def deep_interior_cell_hi_rat(
         t_a = ya * ra * fac * rb_r * rc_r
         t_b = ya * fac * rb_r * rc_r * (dc1_dec0 + ra * dec0_v0)
         quad_bc = dc2_dec1 + 2 * ra * dc1_dec1 + (ra * ra) * dec1_v0
-        t_bc = ya * fac * rc_r * (quad_bc + rc_r * dec0_v0)
+        t_bc = ya * fac * rc_r * (quad_bc + dc1_dec0 + ra * dec0_v0)
         psi = ya * (
             (ra * ra) / (v0 * d0)
             + dec0_v0 * rb_r * rc_r
