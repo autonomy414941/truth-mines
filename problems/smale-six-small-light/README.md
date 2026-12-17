@@ -70,6 +70,6 @@ Author audit of the late moving-cusp charts checked the normalized projection de
 
 ## Boundary regimes for the six-body problem
 
-Draft #526 at 7febc3ab excludes the entire central band Re d in [-2,2], Im d in [2,3] and its conjugate. All three sheets were checked in 19,749 outward tests, depth 18, with no exception transfers. The earlier |d|<10, small square, real axis, zero-weight and reciprocal sector certificates stand. Author replay and static checks pass, no independent review. Next divide the upper and side bands into complete readily resumable rectangles, retaining the certified exceptional boxes near the low-imaginary core. The near-axis negative projection has a qualitative candidate-free collar but it has not been quantitatively joined everywhere. No arbitrary-positive-mass finiteness claim.
+Draft #526 at fa447b43 excludes the whole central band Re d in [-2,2], Im d in [1.6,3] and conjugate, with 25,390 outward tests (maximum depth 18), no unresolved leaves or exception transfers. Earlier |d|<10, small-square, real-axis, exceptional/zero-weight and reciprocal sector certificates stand. Author replay and static gates passed. Next decompose the remaining upper and side bands into fully replayed rectangles, then return to the subregion below height 1.6, where known branch boxes and the near-axis collar need explicit joins. No independent review or all-positive finiteness claim.
 
 Status: open
