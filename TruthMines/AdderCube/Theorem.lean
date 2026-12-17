@@ -18,7 +18,7 @@ namespace TruthMines.AdderCube
 open Finset Function Real
 open scoped Classical
 
-open ManyAdder Sandglass
+open ManyAdder TruthMines.Core.InformationTheory
 
 private theorem fair_factor (a : ℝ) :
     binPowers 3 a (1/2) = 2*(1/8:ℝ)^a + 2*(3/8:ℝ)^a := by

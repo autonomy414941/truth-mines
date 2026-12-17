@@ -18,7 +18,7 @@ open scoped Classical
 
 open ErasureMAC
 
-open Sandglass
+open TruthMines.Core.InformationTheory
 
 private theorem penalty_small :
     binaryPrice + 2 * exp (-6) + 8 * exp (-6)^2 ≤ exp 1.02765 := by

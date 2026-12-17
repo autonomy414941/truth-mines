@@ -15,7 +15,7 @@ namespace TruthMines.SidonNoise
 open Finset Function Real
 open scoped Classical
 
-open Sandglass
+open TruthMines.Core.InformationTheory
 
 variable {q k m d : ℕ} {u : ℕ → ℝ} {K D : ℝ} {p : Law (Fin m)}
 

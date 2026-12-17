@@ -17,7 +17,7 @@ noncomputable section
 
 namespace TruthMines.AdderCorner
 
-open Finset Function Real TruthMines.Sandglass
+open Finset Function Real TruthMines.Core.InformationTheory
 open scoped Classical
 
 variable {I Ω : Type} [Fintype I] [Fintype Ω] (X : Ω → Word I) (p : Law Ω)

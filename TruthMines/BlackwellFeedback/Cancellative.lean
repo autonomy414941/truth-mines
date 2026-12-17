@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.BlackwellFeedback.Scalar
+public import TruthMines.Core.InformationTheory.BinaryEntropy
 public import TruthMines.Sandglass.Aggregate
 
 /-!
@@ -21,14 +22,14 @@ namespace TruthMines.BMC.Feedback
 
 open Finset Filter Real
 open scoped Classical
-open TruthMines.Sandglass
+open TruthMines.Sandglass TruthMines.Core.InformationTheory
 
 variable {I A B : Type} [Fintype I] [Fintype A] [Fintype B] [Nonempty A] [Nonempty B]
 variable {X : Side I A} {Y : Side I B} (h : Scaled X Y 2)
 
 private theorem tangent_third {z : ℝ} (hz : 0 ≤ z) (hz' : z ≤ 1) :
     binEntropy z ≤ log (3/2) + log 2 * z := by
-  have hh := tangent hz hz' (y := 1/3) (by norm_num) (by norm_num)
+  have hh := binEntropy_tangent hz hz' (y := 1/3) (by norm_num) (by norm_num)
   rw [show (1:ℝ)-1/3 = 2/3 by norm_num,log_div (by norm_num) (by norm_num),
     log_div (by norm_num) (by norm_num),log_one] at hh
   rw [log_div (by norm_num) (by norm_num)]

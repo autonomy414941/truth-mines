@@ -86,6 +86,15 @@ For an example, see the [12D profile](UnitDistanceDensity12D/SphericalTwelveProf
 | [Core/Automata/Basic.lean](Core/Automata/Basic.lean) | Complete deterministic finite automata (`Automaton`), word evaluation, subset image/preimage calculus, reset words and reset threshold (`resetThreshold`), single-letter merge existence, sink strongly connected component reduction (`sinkFinset`, `sinkAutomaton`), and the corank-length / corank-gap / generalized-corank hierarchy |
 | [Core/Automata/Krylov.lean](Core/Automata/Krylov.lean) | Rational subset indicators (`indicatorVec`), linear pushforward operators (`Automaton.pushMap`) and pushforward-preimage duality, rational Krylov difference-variation filtrations (`Automaton.variations`, `orbit_growth`, `mem_short_variations`), subset-transversal subspace stabilization, and short-to-global preimage-sum propagation (`sum_preimage_eq_of_short`) |
 
+### Information theory and certified logarithms
+
+| Module | Role |
+| --- | --- |
+| [Core/InformationTheory/DyadicLog.lean](Core/InformationTheory/DyadicLog.lean) | Scale- and depth-parameterized repeated-squaring integer-grid exponential and logarithm bounds (`DyadicLog.steps`, `steps_unit_le_exp`, `steps_add_le_exp`) and `10^9`-scale `40`-step kernel logarithm verifiers (`Grid.log_upper`, `Grid.log_lower`) |
+| [Core/InformationTheory/BinaryEntropy.lean](Core/InformationTheory/BinaryEntropy.lean) | Natural-log binary entropy expansion (`binEntropy_eq_neg_mul_log`), sharp Pinsker quadratic tangent upper bound (`binEntropy_quadratic_upper` from $h''(z) \le -4$), unit-curvature tangent bound (`binEntropy_tangent`), and binary cross-entropy bound (`binEntropy_le_cross`) |
+| [Core/InformationTheory/FiniteEntropy.lean](Core/InformationTheory/FiniteEntropy.lean) | Finite probability laws (`Law`), expectation calculus, discrete Shannon entropy in nats, finite Gibbs variational inequality (`Law.gibbs`), pushforward observations (`Law.observe`, `Law.info`), conditional code comparisons (`Law.code`, `Law.code_cond`), and subadditivity / conditioning monotonicity (`Law.subadd`, `Law.marginal_gain`) |
+| [Core/InformationTheory/SubsetEntropy.lean](Core/InformationTheory/SubsetEntropy.lean) | Random finite subset coordinate indicators (`off`, `hit`), coordinatewise upper and conditional lower entropy bounds (`Law.info_project`, `Law.info_le_bits`, `Law.project_lower`, `Law.lower_bits`), tilted insertion-odds potential `phi` and perspective concavity (`phi_mix`), and edge-insertion entropy bounds (`Law.edge`, `Law.odds_lower`) |
+
 ### Analysis, probability and algebra
 
 | Module | Role |

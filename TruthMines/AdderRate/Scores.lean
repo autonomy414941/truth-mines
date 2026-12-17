@@ -17,7 +17,7 @@ namespace TruthMines.AdderRate
 open Finset Function Real
 open scoped Classical
 
-open IntegerAdder Sandglass
+open IntegerAdder TruthMines.Core.InformationTheory
 
 private def score (y : ℝ) (j : Output 0) : ℝ :=
   2*angle y*skew j + log 2*center j - (2*log 2+2*log (cosh (angle y)))

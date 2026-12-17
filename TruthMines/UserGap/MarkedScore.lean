@@ -15,7 +15,7 @@ namespace TruthMines.UserGap
 open Finset Function Real
 open scoped Classical
 
-open ManyAdder Sandglass
+open ManyAdder TruthMines.Core.InformationTheory
 
 def improvement (h : ℕ) := slope h*(1-q h)-loss h
 

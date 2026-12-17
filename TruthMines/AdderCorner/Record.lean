@@ -16,7 +16,7 @@ noncomputable section
 
 namespace TruthMines.AdderCorner
 
-open Finset Filter Real TruthMines.Sandglass
+open Finset Filter Real TruthMines.Core.InformationTheory
 open scoped Classical Topology
 
 private theorem fixed_cost :

@@ -16,7 +16,7 @@ open Finset hiding val
 open Function Real
 open scoped Classical
 
-open Sandglass Grid
+open TruthMines.Core.InformationTheory TruthMines.Core.InformationTheory.Grid
 
 namespace Check
 

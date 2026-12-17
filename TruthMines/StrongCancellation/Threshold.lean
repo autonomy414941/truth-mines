@@ -21,7 +21,7 @@ namespace TruthMines.StrongCancellation
 
 open Finset Real
 open scoped Classical
-open TruthMines.Sandglass
+open TruthMines.Core.InformationTheory
 
 variable {m : ℕ} (p : Law (Fin m))
 

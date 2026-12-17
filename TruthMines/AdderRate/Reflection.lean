@@ -15,7 +15,7 @@ namespace TruthMines.AdderRate
 open Finset Function Real
 open scoped Classical
 
-open IntegerAdder Data Poly Sandglass
+open IntegerAdder Data Poly TruthMines.Core.InformationTheory
 
 section
 

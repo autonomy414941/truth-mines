@@ -16,7 +16,7 @@ namespace TruthMines.UserGap
 open Finset Function Real
 open scoped Classical
 
-open ManyAdder Sandglass
+open ManyAdder TruthMines.Core.InformationTheory
 
 variable {h n : ℕ} {R : Fin h → Type} [∀ i, Fintype (R i)]
 

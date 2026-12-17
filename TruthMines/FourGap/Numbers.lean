@@ -16,7 +16,7 @@ namespace TruthMines.FourGap
 open Finset Function Real
 open scoped Classical
 
-open EvenSums TripleGap Sandglass.Grid
+open EvenSums TripleGap TruthMines.Core.InformationTheory TruthMines.Core.InformationTheory.Grid
 
 def fraction : ℝ := 0.64315220
 def exponent : ℝ := 0.27684473
@@ -32,20 +32,20 @@ private theorem mu_upper : mu ≤ 0.48528138 := by
 
 theorem suffix_estimate : fraction * S4 ≤ 2 * exponent := by
   have hu := log_upper (n := 3) (d := 2) (x := 405465109) (by decide +kernel)
-  norm_num [Sandglass.Grid.val, Sandglass.Grid.scale] at hu
+  norm_num [Grid.val, Grid.scale] at hu
   have hh := mul_le_mul mu_upper hu (log_nonneg (by norm_num)) (by norm_num)
   unfold S4 fraction exponent
   linarith [log_L.2]
 
 theorem head_estimate : log (8 / 3 : ℝ) - fraction * log L ≤ 2 * exponent := by
   have hh := log_upper (n := 8) (d := 3) (x := 980829254) (by decide +kernel)
-  norm_num [Sandglass.Grid.val, Sandglass.Grid.scale] at hh
+  norm_num [Grid.val, Grid.scale] at hh
   unfold fraction exponent
   linarith [log_L.1]
 
 theorem slack : exponent < 0.3994026 * log 2 := by
   have hl := log_lower (n := 2) (d := 1) (x := 693147180) (by decide +kernel)
-  norm_num [Sandglass.Grid.val, Sandglass.Grid.scale] at hl
+  norm_num [Grid.val, Grid.scale] at hl
   unfold exponent
   linarith
 

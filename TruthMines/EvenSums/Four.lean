@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.EvenSums.Rate
-public import TruthMines.Sandglass.Log
+public import TruthMines.Core.InformationTheory.DyadicLog
 
 /-!
 # An explicit bound for four distinct summands
@@ -16,13 +16,13 @@ namespace TruthMines.EvenSums
 open Finset Function Real
 open scoped Classical
 
-open Sandglass.Grid
+open TruthMines.Core.InformationTheory TruthMines.Core.InformationTheory.Grid
 
 private theorem prefix_log : log (base 2) ≤ 0.980829254 := by
   have he := log_upper (n := 8) (d := 3) (x := 980829254) (by decide +kernel)
   have hc : base 2 = 8/3 := by norm_num [base, Nat.choose]
   rw [hc]
-  norm_num [Sandglass.Grid.val, Sandglass.Grid.scale] at he ⊢
+  norm_num [Grid.val, Grid.scale] at he ⊢
   exact he
 
 private theorem mass_four :
@@ -40,12 +40,12 @@ private theorem suffix_log : log (mass 2 (log 1.565)) ≤ 1.407757240 := by
   have he := log_upper (n := 25063643761) (d := 6132859400) (x := 1407757240)
     (by decide +kernel)
   rw [mass_four]
-  norm_num [Sandglass.Grid.val, Sandglass.Grid.scale] at he ⊢
+  norm_num [Grid.val, Grid.scale] at he ⊢
   exact he
 
 theorem four_comparison : bound 2 (log 1.565) < 0.41698915 * log 2 := by
   have hl := log_lower (n := 2) (d := 1) (x := 693147180) (by decide +kernel)
-  norm_num [Sandglass.Grid.val, Sandglass.Grid.scale] at hl
+  norm_num [Grid.val, Grid.scale] at hl
   let X := log (base 2)
   let Y := log (mass 2 (log 1.565))
   have hx : 0 < X := log_pos (base_gt (by norm_num))

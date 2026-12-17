@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.BlackwellCorner.Achieve
+public import TruthMines.Core.InformationTheory.BinaryEntropy
 
 /-!
 # Paying for rare forward information
@@ -21,11 +22,11 @@ open Finset Filter Real
 open scoped Classical
 
 open Pairs
+open TruthMines.Core.InformationTheory
 
 theorem entropy_formula (x : ℝ) :
-    binEntropy x = -x * log x - (1-x) * log (1-x) := by
-  simp only [binEntropy_eq_negMulLog_add_negMulLog_one_sub,negMulLog_def]
-  ring
+    binEntropy x = -x * log x - (1-x) * log (1-x) :=
+  binEntropy_eq_neg_mul_log x
 
 theorem cross {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     a * (log b - log a) ≤ b - a := by
@@ -33,9 +34,8 @@ theorem cross {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
   rwa [log_div hb.ne' ha.ne',mul_sub a (b/a) 1,mul_one,mul_div_cancel₀ _ ha.ne'] at hh
 
 theorem entropy_upper {a b : ℝ} (ha : 0 < a) (ha' : a < 1) (hb : 0 < b) (hb' : b < 1) :
-    binEntropy a ≤ -a*log b - (1-a)*log (1-b) := by
-  rw [entropy_formula]
-  linarith [cross ha hb,cross (sub_pos.mpr ha') (sub_pos.mpr hb')]
+    binEntropy a ≤ -a*log b - (1-a)*log (1-b) :=
+  binEntropy_le_cross ha.le ha'.le hb hb'
 
 theorem entropy_move {p d : ℝ} (hp : 0 < p) (h : p ≤ d) (hd : d < 1) :
     binEntropy d ≤ binEntropy p + (d-p)*(-log p) := by

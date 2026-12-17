@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.AdderCorner.Slope
-public import TruthMines.Sandglass.Log
+public import TruthMines.Core.InformationTheory.DyadicLog
 public import Mathlib.Analysis.Complex.ExponentialBounds
 
 /-!
@@ -17,7 +17,7 @@ noncomputable section
 
 namespace TruthMines.AdderCorner
 
-open Real TruthMines.Sandglass
+open Real TruthMines.Core.InformationTheory
 
 private theorem sandwich {a b l u : ℕ} (h : Grid.lower a b l = true)
     (h' : Grid.upper a b u = true) :

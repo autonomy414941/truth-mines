@@ -1,6 +1,8 @@
 module
 
-public import TruthMines.Sandglass.Log
+public import TruthMines.Core.InformationTheory.DyadicLog
+public import TruthMines.Core.InformationTheory.FiniteEntropy
+public import Mathlib.Tactic.LinearCombination
 
 /-!
 # Exponential bounds for weighted counts
@@ -35,7 +37,7 @@ theorem weighted_log (p f : Ω → ℝ) (hp : ∀ a, 0 ≤ p a) (ht : 0 < ∑ a,
 
 theorem uniform_log [Nonempty Ω] (f : Ω → ℝ)
     {u : ℝ} (hu : 0 < u) (hs : ∑ a, exp (f a) ≤ u) :
-    (Sandglass.Law.uniform Ω).mean f ≤ log u - log (Fintype.card Ω) := by
+    (Core.InformationTheory.Law.uniform Ω).mean f ≤ log u - log (Fintype.card Ω) := by
   have h := weighted_log (fun _ : Ω ↦ 1) f (fun _ ↦ zero_le_one)
     (by simp [Fintype.card_pos]) hu (by simpa using hs)
   simp only [one_mul,sum_const,card_univ,nsmul_eq_mul,mul_one] at h

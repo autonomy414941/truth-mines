@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Sandglass.Observation
+public import TruthMines.Core.InformationTheory.FiniteEntropy
 public import Mathlib.Analysis.Convex.Deriv
 public import Mathlib.Analysis.Convex.SpecificFunctions.Basic
 public import Mathlib.Algebra.BigOperators.Ring.Finset
@@ -25,7 +25,7 @@ namespace TruthMines.StrongCancellation
 
 open Finset Real
 open scoped Classical
-open TruthMines.Sandglass
+open TruthMines.Core.InformationTheory
 
 def area (x : ℝ) :=
   (x + x*negMulLog x - (1-x)*negMulLog (1-x))/2

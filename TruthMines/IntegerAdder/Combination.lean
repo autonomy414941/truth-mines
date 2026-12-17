@@ -20,7 +20,7 @@ namespace TruthMines.IntegerAdder
 open Finset Function Real
 open scoped Classical
 
-open TruthMines.Sandglass
+open TruthMines.Core.InformationTheory
 
 def costT (m : ℕ) := plainCost m outerScale middleScale
 def costU (m : ℕ) := plainCost m baseScale baseScale
