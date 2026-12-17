@@ -1,9 +1,23 @@
-# Fourier entropy and the second moment of sensitivity
+# Comparing the spectral degree and pointwise sensitivity of Boolean signs
 
 For the [Friedgut–Kalai Fourier entropy–influence conjecture](https://doi.org/10.1090/S0002-9939-96-03732-X),
-we prove an unconditional upper bound without an explicit dimension term.
-It does not establish a bound linear in influence. All entropies below
-use natural logarithms.
+this note compares a spectral-degree moment to a sensitivity moment.
+It does not establish a bound linear in influence. The spectral
+entropy estimates are included as alternative proofs, not as new
+general upper bounds. All entropies below use natural logarithms.
+
+**Prior-art correction.** Theorem 1.3 of
+[Kelman–Kindler–Lifshitz–Minzer–Safra](https://arxiv.org/abs/1911.10579)
+already bounds the entropy contributions of frequencies of degree at
+most r by O(I + E[D ln(1+D) 1_{D<=r}]), after changing normalization.
+For the high levels, counting sets at each degree costs at most
+O(ln(en) E[D 1_{D>r}]); the degree entropy itself is O(I) for Boolean
+signs (see below). With the full cutoff this gives
+H=O(E[D ln(1+D)]), since D is integer and nonnegative.
+Jensen under size bias then gives the logarithmic second-moment
+bound, and Cauchy–Schwarz gives the square-root version. The argument
+below is an alternative derivation. The distinct question for early
+review is the sensitivity resolvent comparison.
 
 Let f be Boolean, p its squared Walsh law, D the cardinality of the
 sampled set, I=E D, and M2=E D^2. There is a universal C such that
@@ -23,7 +37,8 @@ also appears in Lemma 6.5 of
 Their Corollary 6.3 treats real waveforms and already has, at parameter
 1/2, a square-root moment term, but also a dimension-dependent additive
 term. The claim here is not the first appearance of the square root:
-the Boolean case admits its use with **no additive dimension term**.
+the Boolean case needs no additive dimension term, as already follows
+from the Kelman et al. estimate above.
 [Han's influence-profile bound](https://doi.org/10.1007/s00493-024-00133-z)
 instead depends on the individual influences. For example when
 I is of order ln n, the influences are of order I/n, and M2=O(I^2),
@@ -160,7 +175,8 @@ estimates from the successive-restriction improvement.
 
 ## A local-moment bound with no global degree cutoff
 
-One can strengthen the logarithmic moment conclusion to
+The local spectral-degree estimate of Kelman et al. and the resolvent
+comparison below together give
 
     H(p_f) <= C E[D ln(1+D)] <= C' E_x[s_f(x) ln(1+s_f(x))],
 
@@ -222,7 +238,7 @@ Summing in j gives O(E[D ln D]) by the bound
 with zero or one retained bit a Boolean sign has zero spectral
 entropy; for fixed original n, having at least two retained
 bits has probability O(n^2 2^(-2j)), and each entropy is bounded
-by n ln 2. This proves the local spectral bound.
+by n ln 2. This gives an alternative proof, with the singleton charge removed.
 
 ### A sensitivity resolvent comparison
 
