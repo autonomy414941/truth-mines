@@ -66,4 +66,4 @@ Local reduction (checked against [158] §7; conditional on Draft #735): change a
 
 Local BV obstruction: in a disk of diameter <1 put summable-radius disjoint two-color split disks accumulating on a positive-area closed nowhere-dense set F, with a third exterior color. Finite perimeter holds, and the three interfaces at each diameter endpoint give a transition triangle. Closedness makes F a subset of its accumulation locus. This rules out local BV alone, not a global weak six-coloring.
 
-Draft #518 ddb6ffeb: finite rational direction families are Borel 2-colourable but their union is not Baire 2-colourable. Weak six-colour terminal certificates obey a density lower bound; BV forces omega(r^-2) terminals for small monochrome-ball obstructions. Compression to O(r^-2) is open. Static checks pass.
+Draft #518 d2e66cc4: Baire graph transport preserving dense unit shifts is generically an isometry. Exact proper compact-piece labels can have full essential support, even in a conull countable colouring. Angular safety and Baire regularization with six labels still need joint finite-colour control. Static checks pass.
