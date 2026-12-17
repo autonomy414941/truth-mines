@@ -1169,3 +1169,10 @@ name = "reject-corrupted-winding-weight"
 kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_two_cycle_winding_5_4.py", "--negative"]
 timeout_seconds = 15
+
+[[claims.checks]]
+name = "balanced-square-rings-and-unequal-carve-barrier"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_balanced_square_and_barrier.py"]
+timeout_seconds = 45
+expect_stdout_contains = ["PASS balanced critical three-square law and exact unequal carve barrier"]
