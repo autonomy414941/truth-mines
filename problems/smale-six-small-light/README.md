@@ -120,4 +120,7 @@ Equality-reduction audit (argument and exact expansion; backup 6c02c94a5): in th
 
 Boundary assembly and prior-art audit (backup fa01ce021): the precise candidate gives one uniform epsilon for sum of five satellite masses < epsilon times the primary, with no ratio, symmetry or convexity constraint. The ray (1,t,t,t,2t,3t) meets both stated exclusions in Tomar's generic theorem. Liu–Liu's hyperplane-generic result, Deng–Hampton–Wang's symmetric/convex comparison, and Xiao's convex 1+4 result do not supply this quantifier. The new assembly fixes the order of independent physical, analytic and certificate checks. The best next step is an independent end-to-end audit, not another local extension. No Ready claim or positive-interior result.
 
+
+Certificate arithmetic audit (backup b704738e2): the ordinary quotient's real and complex interval primitives passed 1,027,628 deterministic endpoint comparisons against binary64 values decoded into exact BigInt rationals. The reproducible differential test is an author implementation check, not an exhaustive enclosure proof, root-leaf replay, or independent review. The central remaining task is independent validation of the Rouché certificates and the physical argument, not additional sampling. No Ready claim.
+
 Status: open
