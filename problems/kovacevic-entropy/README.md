@@ -56,6 +56,27 @@ Computation and argument. The following eight relaxations of Δ_var ≤ 0 at n=3
 7. One-step replacement of a marginal by B* = (1/2)(δ₀+δᵣ): fails both for H(S₃) ≤ max_k H(S_{−k}+B*) (−0.3089 nats at r=20) and for V_α(P₁,P₂,P₃) ≤ max_{i<j} V_α(Pᵢ,Pⱼ,B*) (+0.0208 at r=3); arbitrary non-factored pair laws Q*P₃ also fail (+0.591 at r=3).
 8. Pure gradient-ascent uniqueness on V₁: although multiconcave in (P₁,P₂,P₃), V₁ has strict negative local maxima on the simplex product (−0.0604 at r=5, −0.0799 at r=8).
 
+
+## Additional prior-art audit and structural reductions
+
+Prior-art audit (checked December 17, 2026). [Anonymous, bounded-sum-entropy v1.2 (Dec 12, 2026)](https://github.com/LH-03/bounded-sum-entropy) formalizes in Lean 4 the large-n regime n ≥ C r⁸ (Theorem 1.1), an O(n^(-41/40)) uniform excess bound (Theorem 1.2), and the exact minimum collision probability for all n,r ≥ 2 without symmetry (Theorem 1.3), and proves in prose the uniform-residue conditional variance bound E[Var(K|J)] ≤ (n−1+1/r)/4 (Proposition 3.3), the short-alphabet equivalence C_n = h_{n-1} iff N_{n,r} = ln r + h_{n-1} for all r ≥ 2 (Proposition 8.2), and C_n = h_{n-1} at n ∈ {3,4} only when {T} is uniform on [0,1) (Proposition 8.3), plus interval-cover certificates at (n,r) ∈ {(3,3),(3,4),(3,5),(4,3)}. Unrestricted Kovačević at n=3 for r ≥ 6 and unrestricted continuous Shamai–Verdú–Ordentlich at n ∈ {3,4} remain explicitly open. Avoid duplicating Theorems 1.1–1.3 or uniform-residue bounds.
+
+Argument and computation (interior-endpoint Schur-complement reduction). Decompose each independent Y_i ∈ [0,1] as Y_i = B_i + U_i with U_i = {Y_i} ∈ [0,1), I_i = 1_{U_i > 0}, t_i = Pr(U_i > 0), and conditional endpoint coin B_i | (U_i = 0) ~ Bern(1/2 + β_i). With U_sum = {Σ U_i}, C(U) = floor(Σ U_i), and Z(U) = C(U) − (1/2) Σ I_i, total variance from U = (U_1,…,U_n) down to U_sum gives the exact quadratic identity in β = (β_1,…,β_n):
+  E[Var(K | U_sum)] − (n − 1 + Pr(U_sum = 0))/4 = const(U) − 2 lin(U)^T β − β^T A(U) β,
+where A(U) = diag(1 − t) − E[Cov(I, I | U_sum)] ⪰ diag((1 − t)²) ⪰ 0. Computation (BFGS maximization over interior laws at (n,r) ∈ {(2,4),(3,3),(3,4),(3,6),(4,3),(4,4)}): even the unconstrained real supremum sup_{β ∈ R^n} = const(U) + lin(U)^T A(U)^+ lin(U) satisfies ≤ 0 everywhere (global maximum 0). Also, proving E[Var(floor(T) | {T})] ≤ (n−1)/4 for Pr(T ∈ Z)=0 at n ∈ {3,4} suffices via the quadratic-Gibbs bound on {0,1,2} and {0,1,2,3} to settle unrestricted Shamai–Verdú–Ordentlich at both n=3 and n=4.
+
+Argument and computation (finite-z unit-circle cyclic-convolution L¹ lower bound). Write F(t) = Π_{m=1}^n f_m(t) = Σ_{j=0}^{r-1} t^j A_j(t^r) and Q_j^(m)(z) = E[exp(i z X_m / r) 1_{X_m ≡ j (mod r)}]. Then Q^(S)(z) is the Z/rZ cyclic convolution Q^(1)(z) * ⋯ * Q^(n)(z), |Q_j^(S)(z)| = |A_j(e^{iz})|, and Taylor expansion at z = 0 gives
+  Σ_{j=0}^{r-1} |A_j(e^{iz})| = 1 − (z²/2) E[Var(K | J)] + O(z⁴).
+Computation (BFGS global minimizations across (n,r) ∈ {(2,3),(3,3),(3,5),(3,8),(4,3),(4,5),(5,4)} and z ∈ (0, π)): the finite-z inequality
+  Σ_{j=0}^{r-1} |A_j(e^{iz})| ≥ (cos(z/2))^(n−1) (1 − A_0(1) + A_0(1) cos(z/2))
+holds globally on [0, π] with minimum 0.
+
+Argument and computation (additional ruled-out shortcuts):
+9. Unconditional quotient variance Var(floor(T)) ≤ (n−1)/4 fails at n=3 even when Pr(T ∈ Z)=0 (Computation: max(Var(K) − 1/2) ≈ +0.05655 at r=10 near Y_1 ~ 0.357 δ_0 + 0.643 δ_{0.7}, Y_2 ~ 0.357 δ_0 + 0.643 δ_{0.8}, Y_3 ~ 0.357 δ_0 + 0.643 δ_{0.9}, where K=0,1,2 occupy disjoint residues).
+10. One-step induction E[Var(K_n | U_n)] − E[Var(K_{n-1} | U_{n-1})] ≤ (1 + p_{0,n} − p_{0,n-1})/4 fails both with endpoints (+0.0405 at n=2, r=3) and for continuous densities (+0.1905 at n=3), because adding Y_n converts inter-residue variance Var(E[K_{n-1} | U_{n-1}]) into intra-residue variance.
+11. Reflection symmetrization P_m ↦ (P_m + P̄_m)/2 is non-monotone for E[Var(K|J)] itself (Computation: decreases E[Var(K|J)] on 40/5000 random trials at n=2, r=3 and 1/5000 at n=3, r=3) because Parseval weights rows by r w_j² rather than w_j.
+12. Global L¹ Cauchy–Schwarz (∫₀¹ |c(u)−a(u)| du)² ≥ 1/2 − ∫₀¹ b(u) du holds at n=3 short-grid r ∈ {2,3} but fails at r=5 by +0.01871 when b(u) is supported on residues disjoint from a(u), c(u).
+
 ## Concrete next steps
 
 1. Prove the continuous n=3 integral inequality ∫₀¹ (4 a(u) c(u) − b(u)² − (a(u)−c(u))²) / (2(a(u)+b(u)+c(u))) du ≤ 0 for triple convolutions g = f₁*f₂*f₃ of densities on (0,1) using a marginal-adapted test function f(u) built from pairwise convolutions fᵢ*fⱼ (avoiding fixed Fourier/polynomial subspaces) or measure transport, which already settles Shamai–Verdú–Ordentlich at n=3, then adjoin endpoint atoms {0,1} to close V₁ ≤ 0 and V_{1/2} ≤ 0 for all r≥1.
