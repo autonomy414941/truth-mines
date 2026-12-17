@@ -1,26 +1,28 @@
-# Binary four-subset-sum designs below rate 2/5
+# An upper rate of 0.3994026 bits for binary four-subset-sum designs
 
 A binary count test reports how many of the chosen items belong to a specified
 pool. An order-$4$ design distinguishes every two different $4$-element subsets
 of the items from the vector of $n$ coordinate sums. Write $M_4(n)$ for the
 largest number of items in such a design.
 
-[Rate.lean](Rate.lean) proves that for all sufficiently large $n$,
+Theorem `four_design_rate` in [Rate.lean](Rate.lean) proves that for all
+sufficiently large $n$,
 
 $$
 M_4(n) \le 2^{0.3994026\, n} < 2^{(2/5) n}.
 $$
 
-Both `four_design_rate` and `four_design_below_two_fifths` quantify directly
-over binary matrices satisfying [Design](../EvenSums/Model.lean) for $s = 2$
-(four summands). In particular, the same upper bound holds for binary $B_4$
-codes, where even multisets of size four must have distinct coordinate sums.
+It quantifies directly over binary matrices satisfying
+[Design](../EvenSums/Model.lean) for $s = 2$ (four summands). In particular,
+the same upper bound holds for binary $B_4$ codes, where multisets of size four
+must also have distinct coordinate sums.
 
 [D'yachkov, Section 5.1.1](https://arxiv.org/pdf/1401.7505#page=45) and
 [D'yachkov, Polyanskii, Shchukin and Vorobyev, Section III.F](https://arxiv.org/pdf/1701.06085#page=5)
 ask for sharper upper bounds on the capacity of binary adder designs.
 Classical bounds give about $0.4451$ bits for binary $B_4$ codes
-([Fan, Gu, Hachimori and Miao, Lemma 3.4](https://arxiv.org/pdf/1905.10180#page=8))
+(D'yachkov and Rykov, *Problems of Control and Information Theory* 12(4), 1983,
+quoted in [Fan, Gu, Hachimori and Miao, Lemma 3.4](https://arxiv.org/pdf/1905.10180#page=8))
 and $0.471$ bits for $4$-subset-sum designs
 ([Gabrys, Pattabiraman and Milenkovic, Theorem 14](https://par.nsf.gov/servlets/purl/10573116#page=5)).
 The earlier [even-order Gaussian bound](../EvenSums/README.md) lowered the
@@ -71,11 +73,13 @@ where $c(u)$ counts suffix coordinates with $|d_k(u)| = 1$.
 ## Tilted colored packing
 
 Unlike the order-$3$ argument (which omits one slot to reduce to triples), an
-order-$4$ design already determines a quadruple with distinct entries from its
-prefix-matching condition, a $4$-coloring of the items, and its suffix
-difference vector ([Colors](../EvenSums/Colors.lean)). Thus each suffix
-difference vector appears at most $4^4$ times among distinct quadruples, with
-no extra factor of $M$.
+order-$4$ design already determines a quadruple $u$ with distinct entries from
+its prefix-matching condition, a $4$-coloring of the items that assigns each
+entry $u_i$ its own slot color $i$ (`LeftInverse` in
+[Separate](../EvenSums/Separate.lean)), and its suffix difference vector
+([Colors](../EvenSums/Colors.lean)). Averaging over all $4$-colorings shows
+that each suffix difference vector appears at most $4^4$ times among distinct
+quadruples, with no extra factor of $M$.
 
 Weight each difference $d \in \{-2,-1,0,1,2\}$ by the tilted price
 $K(d)\, (2/3)^{\mathbf{1}_{|d| = 1}}$. Its sum over all five values is
@@ -90,7 +94,8 @@ quadruples. On distinct quadruples, $1 + t(b\mu - c(u)) \le e^{t b\mu}
 (2/3)^{c(u)}$, so colored packing bounds their contribution by
 $4^4 e^{b S_4}$. On repeated quadruples, the multiplier is at most
 $D = 1 + t b\mu$, and [Repeats](../TripleGap/Repeats.lean) with $d = 2D$
-absorbs their weight into $Q/2 + (32 D M)^2$. Combining both parts gives
+bounds their contribution $D \sum_{u \in \mathrm{bad}} w(u)$ by
+$Q/2 + (32 D M)^2 / 2$. Subtracting $Q/2$ and multiplying by $2$ gives
 ([Upper](Upper.lean))
 
 $$

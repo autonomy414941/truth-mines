@@ -49,8 +49,4 @@ theorem slack : exponent < 0.3994026 * log 2 := by
   unfold exponent
   linarith
 
-theorem slack_two_fifths : exponent < (2 / 5 : ℝ) * log 2 := by
-  have h2 : (0 : ℝ) < log 2 := log_pos (by norm_num)
-  linarith [slack]
-
 end TruthMines.FourGap

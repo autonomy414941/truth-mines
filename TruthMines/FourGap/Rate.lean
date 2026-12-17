@@ -5,7 +5,7 @@ public import TruthMines.FourGap.Numbers
 public import TruthMines.TripleGap.Lower
 
 /-!
-# An upper rate strictly below two fifths for binary four-defective designs
+# An upper rate of 0.3994026 bits for binary four-subset-sum designs
 -/
 
 @[expose] public section
@@ -128,16 +128,5 @@ theorem four_design_rate :
   push_cast
   congr 1
   ring
-
-/-- In particular, binary four-subset-sum designs (and hence binary B₄ codes)
-have asymptotic rate strictly below 2/5 bits per coordinate. -/
-theorem four_design_below_two_fifths :
-    ∃ N : ℕ, ∀ n : ℕ, N ≤ n → ∀ (A : Type) [Fintype A] (f : A → Word n),
-      Design 2 f → (Fintype.card A : ℝ) ≤ exp (n * ((2 / 5 : ℝ) * log 2)) := by
-  obtain ⟨N, hN⟩ := four_design_rate
-  refine ⟨N, fun n hn A _ f hf ↦ (hN n hn A f hf).trans ?_⟩
-  apply exp_le_exp.mpr
-  have h2 : (0 : ℝ) ≤ log 2 := log_nonneg (by norm_num)
-  nlinarith [Nat.cast_nonneg (α := ℝ) n]
 
 end TruthMines.FourGap
