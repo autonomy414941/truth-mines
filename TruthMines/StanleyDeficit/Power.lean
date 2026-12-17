@@ -21,7 +21,7 @@ namespace TruthMines.StanleyDeficit
 
 open Finset
 
-open NonpartitionableBall
+open Core.Combinatorics NonpartitionableBall
 
 variable {V I : Type} [Fintype V] [DecidableEq V] [Fintype I] [DecidableEq I]
   {K : Set (Finset V)} {r : ℕ} {P : Finset (Space (I × V))}
@@ -35,7 +35,7 @@ theorem power_bound [Fintype K] (hc : Complex K) (hr : ∀ f, Facet K f → f.ca
       Fintype.card K * (Fintype.card I * r) := by
   classical
   let : Nonempty K := ⟨⟨∅, hc.1⟩⟩
-  let bad (w : I → K) (i : I) := ¬Facet K ((h.owner w).top i)
+  let bad (w : I → K) (i : I) := ¬Facet K (Space.top (h.owner w) i)
   have he (i) (w : I → K) : ∃ x, bad (Function.update w i x) i := by
     by_contra hb
     exact hn (h.line w i (fun x => by_contra fun hx => hb ⟨x, hx⟩))

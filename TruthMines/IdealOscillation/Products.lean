@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.AnalyticSpread.Spaces
+public import TruthMines.Core.Combinatorics.StanleyDecomposition
 public import Mathlib.Data.Finset.Sum
 public import Mathlib.Data.Fintype.Sum
 
@@ -16,7 +16,7 @@ variables.
 
 namespace TruthMines.IdealOscillation
 
-open Finset StanleyDeficit AnalyticSpread
+open Finset Core.Combinatorics
 
 variable {X Y : Type} {D E : Set (X → ℕ)} {F : Set (Y → ℕ)} {d e : ℕ}
 

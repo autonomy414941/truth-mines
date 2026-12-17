@@ -17,7 +17,7 @@ namespace TruthMines.NonpartitionableSphere
 
 open Finset
 
-open NonpartitionableBall StanleyIdeal
+open Core.Combinatorics StanleyIdeal
 
 variable {V I : Type} [Fintype V] [DecidableEq V] [Fintype I] [DecidableEq I]
   {K : Set (Finset V)} {a : Finset V} {d : ℕ}
@@ -32,7 +32,7 @@ theorem slice_partition (hk : Constructible (d + 1) K)
     (rest p.1, rest p.2)
   let Q := {q | ∃ p ∈ P, row p.1 none ⊆ a ∧ a ⊆ row p.2 none ∧ project p = q}
   have sub := boundary_sub (d := sphereRank I d)
-    (is_complex (power_constructible (Option I) hk))
+    (power_constructible (Option I) hk).isComplex
   refine ⟨Q, ⟨?_, ?_⟩, ?_⟩
   · rintro q ⟨p, h, _, _, rfl⟩
     obtain ⟨hl, hu, he⟩ := hp.1 p h

@@ -14,7 +14,7 @@ The space then contains their coordinatewise minimum.
 
 namespace TruthMines.StanleyOscillation
 
-open StanleyDeficit AnalyticSpread Finset
+open Core.Combinatorics Finset
 
 def inc (x : Exp) (i : V) : Exp := fun j => if i = j then x j + 1 else x j
 
@@ -41,23 +41,13 @@ theorem reserve (hp : Decomposes D P) (hd : ∀ s ∈ P, 2 ≤ s.free.card)
     (ht : T.card = 2) {x y o : Exp} (hx : Forced D T x) (hy : Forced D T y)
     (he : ∀ i, i ∉ T → x i = y i) (ho : ∀ i, min (x i) (y i) = o i) :
     ∃ s ∈ P, s.contains o ∧ s.free = T := by
-  obtain ⟨s,⟨hs,hsx⟩,_⟩ := hp.2 x hx.1
-  obtain ⟨t,⟨ht',hty⟩,_⟩ := hp.2 y hy.1
+  obtain ⟨s, ⟨hs, hsx⟩, _⟩ := hp.2 x hx.1
+  obtain ⟨t, ⟨ht', hty⟩, _⟩ := hp.2 y hy.1
   have es := fixed_free hp hd ht hx hs hsx
   have et := fixed_free hp hd ht hy ht' hty
-  let z : Exp := fun i => max (x i) (y i)
-  have hz : s.contains z := by
-    intro i
-    refine ⟨(hsx i).1.trans (le_max_left _ _), fun hi => ?_⟩
-    simpa [z, ← he i (es ▸ hi)] using (hsx i).2 hi
-  have hz' : t.contains z := by
-    intro i
-    refine ⟨(hty i).1.trans (le_max_right _ _), fun hi => ?_⟩
-    simpa [z, he i (et ▸ hi)] using (hty i).2 hi
-  have eq := (hp.2 z (hp.1 _ hs _ hz)).unique ⟨ht',hz'⟩ ⟨hs,hz⟩
-  subst t
-  refine ⟨s,hs,fun i => ?_,es⟩
-  rw [← ho i]
-  exact ⟨le_min (hsx i).1 (hty i).1, fun hi => by rw [(hsx i).2 hi, (hty i).2 hi, min_self]⟩
+  obtain ⟨_, hmin⟩ := hp.eq_and_contains_min hs ht' hsx hty
+    (fun i hlt => by_contra fun hi => hlt.ne (he i (es ▸ hi)))
+    (fun i hlt => by_contra fun hi => hlt.ne (he i (et ▸ hi)).symm)
+  exact ⟨s, hs, (funext ho) ▸ hmin, es⟩
 
 end TruthMines.StanleyOscillation

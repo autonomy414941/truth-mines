@@ -16,7 +16,7 @@ and the depth certificate.
 
 namespace TruthMines.StanleyPowers
 
-open Finset StanleyIdeal StanleyDeficit NonpartitionableBall
+open Finset StanleyIdeal StanleyDeficit Core.Combinatorics
 
 variable {V W : Type} [Fintype V] [Fintype W]
 

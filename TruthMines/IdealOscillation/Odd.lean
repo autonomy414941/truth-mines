@@ -15,7 +15,7 @@ its complement the marker quotient alone supplies the difference.
 
 namespace TruthMines.IdealOscillation
 
-open StanleyPowers
+open Core.Combinatorics
 
 variable {W : Type} [Fintype W] [DecidableEq W] (J : Marker W)
 

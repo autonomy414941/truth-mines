@@ -22,7 +22,7 @@ namespace TruthMines.StanleyIdeal
 
 open Finset
 
-open NonpartitionableBall MaximumDualVC.Parity
+open Core.Combinatorics MaximumDualVC.Parity
 
 variable {W : Type} [DecidableEq W]
 

@@ -15,7 +15,7 @@ is d+1, by the diagonal saving.
 
 namespace TruthMines.StanleyLimits
 
-open Finset StanleyDeficit AnalyticSpread
+open Finset Core.Combinatorics
 
 variable {W : Type} [Fintype W] {D : Set (W → ℕ)}
 

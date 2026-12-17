@@ -16,7 +16,7 @@ namespace TruthMines.StanleyIdeal
 
 open Finset
 
-open NonpartitionableBall
+open Core.Combinatorics
 open scoped Classical
 
 variable {V : Type} [Fintype V] [DecidableEq V]

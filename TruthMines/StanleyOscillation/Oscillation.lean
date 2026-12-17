@@ -14,7 +14,7 @@ quotient Stanley depth at least two exactly at the odd positive powers.
 
 namespace TruthMines.StanleyOscillation
 
-open StanleyPowers AnalyticSpread
+open Core.Combinatorics
 
 /-- The threshold at two alternates at every positive integer. Finite
 decompositions exist at all indices, including the even ones. -/

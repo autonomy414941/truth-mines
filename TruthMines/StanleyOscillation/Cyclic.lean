@@ -14,7 +14,7 @@ two coordinates free.
 
 namespace TruthMines.StanleyOscillation
 
-open Finset V StanleyDeficit
+open Finset V Core.Combinatorics
 
 inductive Shape
   | full | first | second | third | all

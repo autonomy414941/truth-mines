@@ -17,6 +17,8 @@ strands in all variables. Both kinds of Stanley decompositions exist.
 
 namespace TruthMines.StanleyPowers
 
+open Core.Combinatorics
+
 /-- An unbounded gap, uniform in the power, on both sides of the
 ideal sequence. The variable set is the sum of W and two fresh sites. -/
 theorem all_powers (k : ℕ) :
@@ -25,11 +27,11 @@ theorem all_powers (k : ℕ) :
       I.Nonempty ∧ 0 ∉ I ∧ Upper I ∧ r + 1 ≤ Fintype.card W ∧
       ∀ m : ℕ, 0 < m →
         IdealDepth (ordinary I m) (r + 1) ∧ QuotientDepth (ordinary I m) r ∧
-        (∃ P, AnalyticSpread.Decomposes (ordinary I m) P) ∧
-        (∃ Q, AnalyticSpread.Decomposes (ordinary I m)ᶜ Q) ∧
-        (∀ P, AnalyticSpread.Decomposes (ordinary I m) P →
+        (∃ P, Decomposes (ordinary I m) P) ∧
+        (∃ Q, Decomposes (ordinary I m)ᶜ Q) ∧
+        (∀ P, Decomposes (ordinary I m) P →
           ∃ p ∈ P, p.free.card + k < r + 1) ∧
-        (∀ Q, AnalyticSpread.Decomposes (ordinary I m)ᶜ Q →
+        (∀ Q, Decomposes (ordinary I m)ᶜ Q →
           ∃ q ∈ Q, q.free.card + k < r) := by
   obtain ⟨W, _, _, D, d, h₀, hu, hc, h, hI, hQ⟩ := simultaneous (k + 3)
   obtain ⟨P, hp⟩ := StanleyIdeal.decomposable hu

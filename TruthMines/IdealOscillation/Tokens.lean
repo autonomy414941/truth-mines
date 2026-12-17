@@ -16,7 +16,7 @@ entire monomial, since it vanishes on one of the two scalar variables.
 
 namespace TruthMines.IdealOscillation
 
-open Slot StanleyPowers
+open Slot Core.Combinatorics
 open scoped Classical
 
 abbrev Aux := StanleyOscillation.Exp

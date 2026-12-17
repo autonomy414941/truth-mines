@@ -14,7 +14,7 @@ power index.
 
 namespace TruthMines.IdealOscillation
 
-open Slot StanleyDeficit Finset
+open Slot Core.Combinatorics Finset
 
 private def row (k s t j : ℕ) : Space Slot :=
   ⟨coord (4*k-j) j s t,{u,a,b}⟩

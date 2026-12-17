@@ -14,7 +14,7 @@ in even powers. The remaining monomials are governed by the quotas.
 
 namespace TruthMines.StanleyOscillation
 
-open V StanleyPowers
+open V Core.Combinatorics
 
 def sideA (k : ℕ) (x : Exp) :=
   x u + x v = 4*k ∧ x u % 2 ≠ 0 ∧ B x = 0

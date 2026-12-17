@@ -14,7 +14,7 @@ minimum top size. The roles will be reversed inside each special filter.
 
 namespace TruthMines.HerzogComparison
 
-open Finset NonpartitionableBall
+open Finset Core.Combinatorics
 
 variable {V : Type} {X Y : Finset V}
 

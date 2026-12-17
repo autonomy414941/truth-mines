@@ -14,7 +14,7 @@ avoid their common origin because a plane has already claimed it.
 
 namespace TruthMines.StanleyOscillation
 
-open Finset V StanleyDeficit StanleyPowers
+open Finset V Core.Combinatorics
 
 def last : Finset V := {p,q,r}
 

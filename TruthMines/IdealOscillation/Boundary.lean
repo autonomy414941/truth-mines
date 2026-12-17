@@ -15,7 +15,7 @@ scalar points give exactly the two copies of the marker ideal.
 
 namespace TruthMines.IdealOscillation
 
-open Slot StanleyPowers StanleyDeficit AnalyticSpread Finset
+open Slot Core.Combinatorics Finset
 
 variable {W : Type} {k : ℕ}
 
@@ -51,7 +51,7 @@ structure Pick (J : Marker W) (P : Finset (Space (Vars W))) (i : Fin k) (t : Boo
   mem : space ∈ P
   small : (active t space.free).card ≤ J.depth
   mark : Finset W
-  hit : space.contains (sample i t (StanleyIdeal.flag mark))
+  hit : space.contains (sample i t (flag mark))
 
 theorem pick_exists (hp : Decomposes (ordinary (ideal J) k) P) (hk : k%2 = 0)
     (i : Fin k) (t : Bool) : Nonempty (Pick J P i t) := by

@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.StanleyIdeal.Spaces
+public import TruthMines.Core.Combinatorics.StanleyDecomposition
 public import Mathlib.Data.Fintype.Sum
 import Mathlib.Algebra.Group.Pi.Basic
 import Mathlib.Algebra.Group.Nat.Defs
@@ -17,7 +17,9 @@ middle slices of every power therefore reproduce the same J.
 
 namespace TruthMines.StanleyPowers
 
-open StanleyIdeal
+open Core.Combinatorics
+
+export TruthMines.Core.Combinatorics (ordinary Upper Up)
 
 variable {W : Type}
 
@@ -36,26 +38,11 @@ theorem pack_add (x y : W → ℕ) (a b c d : ℕ) :
   funext i
   rcases i with i | (_ | _) <;> rfl
 
-/-- Monomial membership for an ordinary power, by exponent addition.
-The zeroth power is the entire polynomial ring. -/
-def ordinary {U : Type} (I : Set (U → ℕ)) : ℕ → Set (U → ℕ)
-  | 0 => Set.univ
-  | m + 1 => {z | ∃ x ∈ I, ∃ y ∈ ordinary I m, x + y = z}
-
-def Upper {U : Type} (I : Set (U → ℕ)) : Prop :=
-  ∀ x ∈ I, ∀ y, x ≤ y → y ∈ I
-
 variable [Fintype W] {D : Set (Finset W)} {x : W → ℕ} {a b : ℕ}
 
 def stairs (D : Set (Finset W)) : Set (Vars W → ℕ) :=
   {z | 2 ≤ z (.inr false) ∨ 2 ≤ z (.inr true) ∨
     (1 ≤ z (.inr false) ∧ 1 ≤ z (.inr true) ∧ supp (fun i => z (.inl i)) ∈ D)}
-
-def Up (D : Set (Finset W)) : Prop := ∀ s ∈ D, ∀ t, s ⊆ t → t ∈ D
-
-theorem Up.mono (hd : Up D) {y : W → ℕ} (h : supp x ∈ D) (hl : x ≤ y) :
-    supp y ∈ D :=
-  hd _ h _ (fun i hi => mem_supp.mpr ((mem_supp.mp hi).trans_le (hl i)))
 
 theorem stairs_upper (hd : Up D) : Upper (stairs D) := by
   rintro x (h | h | ⟨hl, hr, h⟩) y hy
@@ -78,7 +65,7 @@ private theorem product_bound (hd : Up D) {m : ℕ}
   rw [← repack v, hi] at hv
   have hl : (fun i => u (.inl i)) ≤ x := fun i => (Nat.le_add_right _ _).trans (hx i).le
   have hr : (fun i => v (.inl i)) ≤ x := fun i => (Nat.le_add_left _ _).trans (hx i).le
-  rcases hu with hu | hu | ⟨h₁,h₂,hu⟩
+  rcases hu with hu | hu | ⟨h₁, h₂, hu⟩
   · rcases hv with hv | ⟨hv, h⟩
     · left; omega
     exact .inr ⟨by omega, hd.mono h hr⟩
@@ -96,17 +83,17 @@ theorem power_iff (hd : Up D) (m : ℕ) (x : W → ℕ) (a b : ℕ) :
     refine ⟨product_bound hd ih, fun h => ?_⟩
     by_cases ha : 2 ≤ a
     · refine ⟨pack 0 2 0, .inl le_rfl, pack x (a - 2) b, (ih _ _ _).mpr ?_, ?_⟩
-      · rcases h with h | ⟨h,hx⟩
+      · rcases h with h | ⟨h, hx⟩
         · left; omega
         exact .inr ⟨by omega, hx⟩
       rw [pack_add, zero_add, zero_add, Nat.add_sub_of_le ha]
     by_cases hb : 2 ≤ b
     · refine ⟨pack 0 0 2, .inr (.inl le_rfl), pack x a (b - 2), (ih _ _ _).mpr ?_, ?_⟩
-      · rcases h with h | ⟨h,hx⟩
+      · rcases h with h | ⟨h, hx⟩
         · left; omega
         exact .inr ⟨by omega, hx⟩
       rw [pack_add, zero_add, zero_add, Nat.add_sub_of_le hb]
-    obtain h | ⟨h,hx⟩ := h
+    obtain h | ⟨h, hx⟩ := h
     · omega
     obtain rfl : m = 0 := by omega
     obtain rfl : a = 1 := by omega

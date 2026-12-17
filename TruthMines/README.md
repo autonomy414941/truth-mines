@@ -78,6 +78,8 @@ For an example, see the [12D profile](UnitDistanceDensity12D/SphericalTwelveProf
 | [Core/AntipodalShattering.lean](Core/AntipodalShattering.lean) | Counting antipodal sign families via VC-shattering (Cover's bound $2 V(n - 1, d)$) and Hamming-ball avoidance |
 | [Core/TolerantPartition.lean](Core/TolerantPartition.lean) | Tolerant Tverberg partitions of finite point sets in $\mathbb{R}^d$ and exact `ENat` threshold definitions |
 | [Core/OrderStatisticTuran.lean](Core/OrderStatisticTuran.lean) | Hypergraph Turán $(n, s, r)$-systems, Katona–Nemetz–Simonovits monotonicity, order-statistic segment surgery, and calibrated bipartite double-counting |
+| [Core/Combinatorics/SimplicialComplex.lean](Core/Combinatorics/SimplicialComplex.lean) | Augmented finite simplicial complexes (`Complex`, `Facet`, `Facet.exists_superset`, `Facet.card_le_and_eq`), Frohmader constructible complexes (`Constructible`, `Constructible.isComplex`), interval partitionability (`Partitionable`, `BoundaryIncidence`), Boolean interval partitions (`Partitions`, `Partitions.of_singletons`), and product-finset row fibers (`prodRow`, `sum_card_prodRow`) |
+| [Core/Combinatorics/StanleyDecomposition.lean](Core/Combinatorics/StanleyDecomposition.lean) | Fine-multigraded Stanley spaces (`Space`, `Space.contains`), exponent-family Stanley decompositions (`Decomposes`, `Decomposes.eq_and_contains_min`, `Decomposes.comap`, `Decomposes.of_fibers`), coordinate clamping (`clamp`, `Decomposes.of_clamp`), Herzog–Vlădoiu–Zheng squarefree cube restriction and interval lifting (`Decomposes.squarefree_partition_hit`, `Partitions.lift_stanley`, `Decomposes.of_supp`), and monomial-ideal ordinary powers (`ordinary`, `Upper`, `Upper.ordinary`) |
 
 ### Finite automata and synchronization
 

@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.NonpartitionableBall.Complex
+public import TruthMines.Core.Combinatorics.SimplicialComplex
 
 /-!
 # Finite data for the ideal version of Stanley's conjecture
@@ -15,16 +15,13 @@ inside a constructible complex and their constructible closed stars.
 
 namespace TruthMines.StanleyIdeal
 
-open Finset
+open Finset Core.Combinatorics
 
-open NonpartitionableBall
+export TruthMines.Core.Combinatorics (Partitions)
+
+alias is_complex := Core.Combinatorics.Constructible.isComplex
 
 variable {W : Type}
-
-/-- An interval partition allowing arbitrary upper endpoints. -/
-def Partitions (D : Set (Finset W)) (P : Set (Finset W × Finset W)) : Prop :=
-  (∀ p ∈ P, p.1 ∈ D ∧ p.2 ∈ D ∧ p.1 ⊆ p.2) ∧
-  ∀ t ∈ D, ∃! p, p ∈ P ∧ p.1 ⊆ t ∧ t ⊆ p.2
 
 /-- Add the squarefree generators in H to the Stanley–Reisner ideal of B. -/
 def ideal (B : Set (Finset W)) (H : Finset (Finset W)) : Set (Finset W) :=
@@ -39,16 +36,6 @@ theorem upward {B : Set (Finset W)} (hb : Complex B) {H : Finset (Finset W)}
 variable [DecidableEq W]
 
 def star (B : Set (Finset W)) (s : Finset W) := {u | u ∪ s ∈ B}
-
-omit [DecidableEq W] in
-theorem is_complex {r : ℕ} {B : Set (Finset W)} (h : Constructible r B) : Complex B := by
-  induction h with
-  | simplex => exact ⟨empty_subset _, fun _ hs _ ht => ht.trans hs⟩
-  | glue _ _ _ h₁ h₂ _ =>
-    refine ⟨.inl h₁.1, ?_⟩
-    rintro u (hu | hu) t ht
-    · exact .inl (h₁.2 _ hu _ ht)
-    exact .inr (h₂.2 _ hu _ ht)
 
 theorem star_constructible {r : ℕ} {B : Set (Finset W)} (h : Constructible r B)
     {s : Finset W} (hs : s ∈ B) : Constructible r (star B s) := by

@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.AnalyticSpread.Spaces
+public import TruthMines.Core.Combinatorics.StanleyDecomposition
 import Mathlib.Data.ZMod.Basic
 
 /-!
@@ -16,7 +16,7 @@ coordinate, since otherwise flipping one bit pairs up its corners.
 
 namespace TruthMines.StanleyLimits
 
-open Finset StanleyDeficit AnalyticSpread
+open Finset Core.Combinatorics
 
 variable {W : Type}
 

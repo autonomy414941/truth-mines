@@ -103,9 +103,9 @@ into a space with free set $B$, a contradiction.
 [Theorem quotient_oscillation](Oscillation.lean) supplies a nonempty
 upward closed exponent family excluding zero. It checks existence of a
 finite decomposition at **every** positive power and the displayed
-threshold equivalence for all powers. [ordinary](../StanleyPowers/Powers.lean)
+threshold equivalence for all powers. [ordinary](../Core/Combinatorics/StanleyDecomposition.lean)
 takes sums of exponents for products, with the whole orthant at power
-zero. [Decomposes](../AnalyticSpread/Spaces.lean) requires each translated
+zero. [Decomposes](../Core/Combinatorics/StanleyDecomposition.lean) requires each translated
 coordinate orthant to lie in the complement and each standard exponent
 to belong to exactly one space.
 
