@@ -160,3 +160,4 @@ unordered letters and the whole code, is too restrictive; the Hall
 claim itself survives. See latest log for a collision-product test and exchanging
 outputs along collision blocks. No exponent or PR.
 
+
