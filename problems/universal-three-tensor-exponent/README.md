@@ -1,5 +1,5 @@
 # The universal asymptotic rank exponent for three tensors
-Status: open
+Status: parked
 
 Determine the least α for which every n × n × n tensor over a field F has asymptotic rank at most n^α. Does equality α = 2/√3 hold over every field?
 
