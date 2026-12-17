@@ -66,4 +66,4 @@ Local reduction (checked against [158] §7; conditional on Draft #735): change a
 
 Local BV obstruction: in a disk of diameter <1 put summable-radius disjoint two-color split disks accumulating on a positive-area closed nowhere-dense set F, with a third exterior color. Finite perimeter holds, and the three interfaces at each diameter endpoint give a transition triangle. Closedness makes F a subset of its accumulation locus. This rules out local BV alone, not a global weak six-coloring.
 
-Unit-separated strong blow-ups have disjoint axial slice supports. Weak-* fails even for finite perimeter: alternate axial bands at ±1/n² in paired disks, omit width 2p² from each end (p transverse). Unit chords cannot cross the guard; both limits are 1/2. Extraction open.
+BV: triple-mixed mollifier points have covers of total radii o(1): isolate uniform 2-color blow-ups on a large perimeter-measure compact set and charge the rest by relative isoperimetry. [158] mesh forces a charged hole per square; extraction across other holes remains open.
