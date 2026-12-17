@@ -1211,6 +1211,113 @@ branch, not a contradiction. The local circularity follows
 from the exclusions rather than being assumed to hold for
 the supplied common-exclusion continua.
 
+### Completing the inner arcs in the outer-only case
+
+Keep constant inner offset 1 and an outer switch at $b$.
+For each $l$ the entire circular arc
+\[
+        \gamma_l(t)=v_l(1-e^{it}),\qquad 0\le t\le k,
+\]
+is a common-exclusion continuum for $l-1,l$. This upgrades
+both short end arcs to a single forced interface, without
+any regularity assumption in between.
+
+To verify it, let $x=\gamma_l(t)$ with $0<t<k$. Its
+unit circle meets the central unit circle at $v_l$ and
+at $-v_l e^{it}$. Near $x$, use the two sides of the
+unit circle about $v_l$. On its inside the nearby central
+contact is just to the right of $v_l$: the trace excludes
+$l+1,l+5$. Also $S_l$ excludes $l+3,l+5$ there by the
+direction test, since $x-v_l$ differs from $-v_l$ by
+the angle $t<k$. The other contact has inner label $l+4$.
+This leaves at most $\{l,l+2\}$. On the outside the
+first contact is just to the left, excluding $l,l+3$.
+The inner seam $T_l$ excludes $l,l+1$ there, because its
+inward tangent has angle $lk-5\pi/6$ and has positive dot
+product with $x-v_l$ (the angle difference is $t-\pi/6$).
+A sufficiently small fixed point of $T_l$ thus has
+strictly smaller distance than the endpoint at $x$,
+and gives a straddle just outside the circle. Together
+with the other interior trace label $l+4$, the only
+possible colors are $\{l-1,l+2\}$. All these assertions
+hold in one-sided open neighborhoods, using strict seam
+witnesses and the thin open monochromatic collars at
+the transverse contacts.
+
+The second contact has angle $(l-3)k+t$. When $t<b$,
+its outer trace gives the additional exclusion of $l+2$.
+Hence both sides of the initial portions of all six
+arcs have their respective singleton labels. We extend
+this fact using the arcs themselves. Any closed
+subarc on which this holds at every interior point is
+a common-exclusion continuum for the two side labels:
+a strict straddle must cross the arc at an interior
+point, and two unit circles can cross strictly only
+transversely, giving a unit contact in each open side.
+
+Let $g(t)=1-e^{it}$ and
+$D_m(t,u)=|g(t)-v_mg(u)|$. Let $A$ be the supremum
+of the common initial length on which all six arcs
+are forced, so $A\ge b>0$ and the closed arcs through
+parameter $A$ have the common exclusions. If $A<k$,
+there is a unique $B\in(0,k)$ with $D_3(A,B)=1$.
+Indeed $D_3(A,0)=|g(A)|<1<D_3(A,k)$, and
+$D_3(t,u)=|g(t)+g(u)|$ is strictly increasing in each
+parameter on $(0,k)$: differentiating its square
+in $u$ gives $2[(2-\cos t)\sin u+\sin t\cos u]>0$.
+For $t>B$, the opposite initial arc, with index $l+3$,
+has one point at distance less than one from $\gamma_l(t)$
+(the origin) and another at distance greater than
+one (its endpoint at parameter $A$). It excludes
+$l+2$, so the late portion with $t>B$ is now forced.
+
+Use this late portion with index $l+2$. At $t=A$,
+\[
+        D_2(A,B)<D_3(A,B)=1<D_2(A,k).
+\]
+The first inequality is strict because $g(A)$ and
+$-g(B)$ are farther apart than $g(A)$ and $v_2g(B)$:
+the latter angular separation is $2k+(B-A)/2$,
+in $(\pi/2,5\pi/6)$, while the former is closer to
+$\pi$. More explicitly their cosines compare as
+$\cos(2k+d)>\cos(3k+d)$ for $d=(B-A)/2\in(-k/2,k/2)$.
+The last inequality follows because $|g(k)|=1$
+and that separation for $u=k$ is obtuse. Thus the
+late arc with index $l+2$ strictly straddles at $A$
+and in an angular-parameter interval on both sides,
+again forbidding $l+2$. This extends the common
+initial interval beyond $A$, a contradiction.
+Therefore $A=k$. The result fixes the interfaces
+and their adjacent patches, not the color of every
+point away from these arcs.
+
+#### Short finite tests using the complete arcs
+
+With the full arcs, a test point $x$ can also exclude
+$l-1,l$ when
+$|x-\gamma_l(t)|^2-1$ takes both signs for $0\le t\le k$.
+Writing $w=(x-v_l)\overline{v_l}$, that expression is
+$|w|^2+2\operatorname{Re}(we^{-it})$; its extrema are
+among the endpoints and the two stationary directions
+when these belong to the interval. The same exact script
+tests certified extrema (or safely omits them if the sign
+comparison is inconclusive). The following certificates
+for constant inner offset 1 use these added exclusions.
+
+| Excluded interval of $\tan(b/2)$ | Vertices | Unit edges |
+| --- | ---: | ---: |
+| $[0.002441,0.006371]$ | 4 | 3 |
+| $[0.157484,0.179654]$ | 6 | 6 |
+| $[0.353009,0.354279]$ | 11 | 12 |
+| $[0.436229,0.445774]$ | 15 | 18 |
+| $[0.473581,0.476976]$ | 11 | 11 |
+| $[0.541421,0.577241]$ | 3 | 2 |
+| $[0.570295,0.577351]\cap(0,1/\sqrt3)$ | 3 | 2 |
+
+The last two are paths of length two whose endpoint
+singleton labels exhaust the center's list. These
+intervals still leave some outer-only profiles open.
+
 ### Complementary connections at the common intersection
 
 When the two thresholds are distinct and interior, opposite slots
