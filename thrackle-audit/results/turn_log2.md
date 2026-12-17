@@ -26,7 +26,11 @@ DB(6,6,0): base CNF alone UNSAT (0 learned; cnf sha = manifest base).
   8951aa91b3a9d787b322514dae57d7c275907575c4307652fd0703c603563cd0
   (130,357,012 B). Pairs: results/turn2/DB_6_12_0_full.learned.json.
   NOTE: this independently refutes a case the unrefereed 50/41 census
-  claims; the new frontier cases remain (6,14)/(8,12).
+  claims; the new frontier cases remain (6,14)/(8,12). Core (drat-trim -c,
+  re-verified 881s): 216,896 clauses; 660 core new-pairs + 723 seed clauses
+  in core; 320 core instances (LLLL 17, LLLS 199, LLSS 104); spans
+  {2:40,3:14,4:42,5:59,6:77,7:64,8:24}. Core pairs file:
+  results/turn2/DB_6_12_0_full.corepairs.json.
 - DB(6,12,0) W7 fresh: CEGAR UNSAT iter122/10,429 pairs, static verify
   running at log time => W*(6,12)=7 pending static VERIFIED.
 - DB(8,10,0) seeded: CEGAR UNSAT iter94/6,504 new pairs, static verify
