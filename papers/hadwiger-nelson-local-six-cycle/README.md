@@ -1019,6 +1019,29 @@ minus 1 on that band is bounded below by
 squaring the positive terms yields the strict difference
 $4(r^2-1)^2>0$.
 
+**The original and inner seam continua lie on exact circles.**
+In fact $K_l\subset C(v_l,1)$. The inner trace just to the
+left of $v_l$ has label $l$, and the outer trace just to its
+right has label $l-1$. Since the origin lies in $K_l$,
+a point of $K_l$ at distance greater than one from $v_l$
+would straddle against the origin in the first open collar.
+A point at distance less than one would straddle in the
+second. Hence every point has distance exactly one. The
+hypotheses on $K_l$ then give a nontrivial initial circular
+arc on its specified tangent side.
+
+Also $T_{l-1}\subset C(v_l,1)$. Its endpoint $v_{l-1}$
+and $v_l$ are at unit distance. On the central unit circle
+the angles immediately to the left of $v_l$ have distance
+less than one to $v_{l-1}$, and the angles immediately to
+the right have distance greater than one. Taking the
+respective inner and outer open collars preserves these
+strict inequalities, and again both forbidden labels
+impose equality for every point of $T_{l-1}$. Thus the two
+local arcs at the ends of the same circle segment are
+identified; we do not show they connect across the entire
+segment.
+
 **A one-sided disk constraint.** For $z_0=v_j+v_{j+1}$,
 the outer seam $S_{j+1}$ is contained in the closed unit
 disk about $z_0$. If it had a point strictly outside that
@@ -1056,9 +1079,9 @@ $-i v_j$. The other branch of the same circle does not
 change the winning label.
 
 These are necessary restrictions on the outer-only
-branch, not a contradiction. They do not assume that
-the original common-exclusion continua were smooth or
-were themselves the observed color interfaces.
+branch, not a contradiction. The local circularity follows
+from the exclusions rather than being assumed to hold for
+the supplied common-exclusion continua.
 
 ### Complementary connections at the common intersection
 
