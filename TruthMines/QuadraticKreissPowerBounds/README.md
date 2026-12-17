@@ -48,7 +48,7 @@ universe-polymorphically over `Type u`:
 
 ## Proof structure
 
-1. **Shared resolvent toolkit** (`TruthMines/Core/Resolvent.lean`):
+1. **Shared resolvent toolkit** (`TruthMines/Core/OperatorTheory/Resolvent.lean`):
    isometric conjugation invariance of norms, powers, and resolvents; finite-dimensional
    invariant-subspace restriction of resolvents; scalar resolvent scaling; analyticity and
    zero-derivative of $w \mapsto (1 - wA)^{-1}$; and eigenvector spectral inclusion.
@@ -77,7 +77,7 @@ universe-polymorphically over `Type u`:
 
 ## Files
 
-- `TruthMines/Core/Resolvent.lean`: shared operator resolvent, conjugation, invariant-subspace
+- `TruthMines/Core/OperatorTheory/Resolvent.lean`: shared operator resolvent, conjugation, invariant-subspace
   restriction, and analytic inverse lemmas.
 - `Defs.lean`: `IsKreissBounded`, `kreissConstant`, `powerSup`, `sharpKreissBound`,
   `IsAnnihilatedByQuadratic`, `euclideanFixedKEnvelope`, `euclideanKreissMultiplier`,
@@ -96,8 +96,8 @@ universe-polymorphically over `Type u`:
 From the repository root:
 
 ```bash
-lake build TruthMines.Core.Resolvent TruthMines.QuadraticKreissPowerBounds.Questions
-python3 tools/verify_lean.py --compiled --jobs 2 --timeout 900 --json TruthMines/Core/Resolvent.lean TruthMines/QuadraticKreissPowerBounds/*.lean
+lake build TruthMines.Core.OperatorTheory.Resolvent TruthMines.QuadraticKreissPowerBounds.Questions
+python3 tools/verify_lean.py --compiled --jobs 2 --timeout 900 --json TruthMines/Core/OperatorTheory/Resolvent.lean TruthMines/QuadraticKreissPowerBounds/*.lean
 ```
 
 The proofs use no `sorry` and no `native_decide`, and depend only on the standard Lean axioms

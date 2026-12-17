@@ -1,5 +1,5 @@
 import TruthMines.LaurentLocalPerturbations.Ellipse
-import TruthMines.Core.Resolvent
+import TruthMines.Core.OperatorTheory.Resolvent
 import Mathlib.Analysis.SpecificLimits.Normed
 import Mathlib.Analysis.Complex.Polynomial.Basic
 import Mathlib.FieldTheory.IsAlgClosed.Basic

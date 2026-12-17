@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.RegularMatrixDecomposition
+public import TruthMines.Core.LinearAlgebra.RegularMatrixDecomposition
 public import Mathlib.Combinatorics.Hall.Finite
 public import Mathlib.Combinatorics.Young.YoungDiagram
 public import Mathlib.Combinatorics.Enumerative.Partition.YoungDiagram

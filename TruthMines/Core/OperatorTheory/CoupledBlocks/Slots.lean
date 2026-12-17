@@ -8,8 +8,10 @@ Provenance: Adapted from `Minimal/Slots.lean` in
 https://github.com/anthropics/formal-math/tree/6bb031d7ecd6f25331359cd20e5d4333f389da9b/isp-hilbert-spaces
 (Lean 4.34.1 → Lean 4.35.0), retaining the Mathlib proof-tracking attribution on `le_of_sq_le`.
 -/
-import TruthMines.Core.OperatorTheory.CoupledBlocks.Blocks
-import Mathlib.Analysis.InnerProductSpace.PiL2
+module
+
+public import TruthMines.Core.OperatorTheory.CoupledBlocks.Blocks
+public import Mathlib.Analysis.InnerProductSpace.PiL2
 
 /-!
 # Orthogonal Slot Direct Sums `K^D`
@@ -21,6 +23,8 @@ of an inner product space `K`, together with:
 * scaled boundary projections `Vminus`, `Vplus`, isometric boundary-average embedding
   `Vmap b = ([b]_0 + [b]_{D-1}) / √2`, and two-end block operator `sepOp d Ap Am`.
 -/
+
+@[expose] public section
 
 open Polynomial Module
 open scoped InnerProductSpace

@@ -2,7 +2,7 @@ import Mathlib.Analysis.InnerProductSpace.Dual
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Topology.Algebra.InfiniteSum.Module
 import Mathlib.Topology.MetricSpace.HausdorffDistance
-import TruthMines.Core.Resolvent
+import TruthMines.Core.OperatorTheory.Resolvent
 import TruthMines.ToeplitzSpectralValueJumps.CubicLoop
 
 /-!

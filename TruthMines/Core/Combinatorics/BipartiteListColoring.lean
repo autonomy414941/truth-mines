@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.RegularMatrixDecomposition
+public import TruthMines.Core.LinearAlgebra.RegularMatrixDecomposition
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
 public import Mathlib.Combinatorics.Hall.Finite

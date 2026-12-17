@@ -15,5 +15,5 @@ Run checks from the repository root.
 lake build TruthMines.TotalColoringIndependentBlowups.Questions
 python3 tools/verify_lean.py --compiled --jobs 2 --timeout 900 --json \
   TruthMines/TotalColoringIndependentBlowups/*.lean TruthMines/Core/Combinatorics/BipartiteListColoring.lean \
-  TruthMines/Core/RegularMatrixDecomposition.lean
+  TruthMines/Core/LinearAlgebra/RegularMatrixDecomposition.lean
 ```

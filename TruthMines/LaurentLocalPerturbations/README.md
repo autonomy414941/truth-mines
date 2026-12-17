@@ -47,7 +47,7 @@ the sites `0, …, m - 1`, `spectrum ℂ` is Mathlib's spectrum in `ℓ²(ℤ) �
 5. `Main.lean`: the two Hausdorff limits and their difference at the interior point `9 / 8`.
 
 The bilateral eigenvector argument uses `TruthMines.Core.mem_spectrum_of_eigenvector` from
-`TruthMines/Core/Resolvent.lean`.
+`TruthMines/Core/OperatorTheory/Resolvent.lean`.
 
 ## Scope
 

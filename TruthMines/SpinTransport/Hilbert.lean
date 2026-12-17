@@ -1,4 +1,4 @@
-import TruthMines.Core.Unitary
+import TruthMines.Core.LinearAlgebra.Unitary
 
 /-!
 # Infinite-temperature scalar product on finite quantum systems

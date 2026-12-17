@@ -8,7 +8,7 @@ public import Mathlib.Analysis.Real.Sqrt
 public import Mathlib.Basic.ENNReal.Real
 public import Mathlib.FieldTheory.IsAlgClosed.Basic
 public import Mathlib.LinearAlgebra.Charpoly.Basic
-public import TruthMines.Core.Resolvent
+public import TruthMines.Core.OperatorTheory.Resolvent
 import Mathlib.Algebra.Order.Ring.Pow
 import Mathlib.Algebra.Ring.GeomSum
 
