@@ -48,6 +48,27 @@ def verify():
     return checks
 
 
+def lattice_check():
+    """Finite specialization to equal independent rows; entirely integer."""
+    checks = 0
+    for exponent in (8, 10, 12):
+        r, root = 1 << exponent, 1 << (exponent//2)
+        for m in range(1, exponent//4 + 1):
+            weight, total = 1, 0
+            scale, spacing = 1 << (m-1), root
+            for j in range(r+1):
+                scaled_value = (r - 2*j) * scale
+                residue = scaled_value % spacing
+                if 16 * min(residue, spacing-residue) <= spacing:
+                    total += weight
+                if j < r:
+                    weight = weight * (r-j) // (j+1)
+            require(total < 1 << (r-1))
+            checks += 1
+    return checks
+
+
 FLOOR = 1
 if __name__ == "__main__":
     print("Exact affine mass and granularity checks:", verify())
+    print("Exact binomial lattice checks:", lattice_check())
