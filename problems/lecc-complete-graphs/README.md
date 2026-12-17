@@ -23,6 +23,9 @@ Is ch'(K_n) = χ'(K_n) for every n? Odd n follows from Häggkvist–Janssen. For
 
 6. **Character-sum form [argument + computation].** For even N ≤ p, Pf^{N−1} is reduced mod x^p − x, so (N−1)!·S_N ≡ (−1)^{|E|} Σ_{X∈(F_p^*)^E} Pf(X)^{N−1}/Π_e x_e (mod p). The summand is invariant under X ↦ DXD. Checked for N = 4 with p = 5, 7, 11. For N = p−1 the exponent is Pf^{−1} (Jafari's case). For N = p−3 it is Pf^{−3}. This parallels the Alon–Tarsi Latin-square conjecture, where Glynn settled p−1 but p−3 is still open. That parallel is why this route is parked.
 
+7. **All small open cases are p+3 [arithmetic + computation].** The open even n ≤ 116 are 50, 56, 64, 76, 92, 116, and every one is p+3 (p = 47, 53, 61, 73, 89, 113). The first open n not of the form p+3 is 120. By item 3, p | S_{p+3}, so the decisive quantity is S_{p+3}/p mod p. Its values from S_6, S_8, S_10 are 2 (p=3), 4 (p=5), 5 (p=7), all nonzero. For p > 3 a Sylow p-subgroup of Sym(p+3) is cyclic of order p and acts freely on factorizations. That makes S_{p+3}/p the signed number of orbits. Weighted Burnside over a larger p-group, as in Jafari's mod-p^2 proof for K_{2p}, has nothing to act on. Since (p+2)! S_{p+3} = [x^1] Pf^{p+2} has degree p+2 > p−1, no Glynn evaluation is available either. Computing S_14 mod 121 would need either a new algorithm or the full Kaski–Östergård-scale census of K_14.
+
 ## Next (if resuming)
+- Main target: a formula for S_{p+3}/p mod p, which would settle K_50, K_56, K_64, K_76, K_92 and K_116 together.
 - Find an identity expressing S_N through the multigraph counts [x^{𝟙+b}] Pf^{N+1}, e.g. by averaging over b or by deletion. Combined with item 5's Glynn evaluation, this would decide S_{p−3} mod p, covering K_50 (p=53), K_56 (p=59), K_64 (p=67) and K_76 (p=79).
 - Otherwise use p-adic refinements, as in Jafari's mod-p^2 weighted Burnside argument for K_{2p}.
