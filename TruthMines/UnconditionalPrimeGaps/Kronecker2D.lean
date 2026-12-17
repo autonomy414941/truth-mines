@@ -761,7 +761,7 @@ lemma bitPack_eq_treePack (b : ℕ) :
       rcases treePack (specTreePows d (2 ^ b)) (x :: xs) with ⟨lo, _ | ⟨y, ys⟩⟩
       · rfl
       · rcases treePack (specTreePows d (2 ^ b)) (y :: ys) with ⟨hi, xs2⟩
-        simp only [bForceNat_eq, bOptBind_some, forceNatB_eq, optBind_some, Prod.mk.injEq]
+        simp only [forceNatB_eq, optBind_some, Prod.mk.injEq]
         refine ⟨?_, trivial⟩
         rw [Nat.add_eq, nat_shiftLeft_eq, nat_shiftLeft_eq, pow_mul, mul_comm]
 
@@ -770,7 +770,7 @@ lemma bitUnpack_eq_treeUnpack (b : ℕ) :
       bitUnpack (mkShifts d b) n acc = treeUnpack (specTreePows d (2 ^ b)) n acc
   | 0, _, _ => rfl
   | d + 1, n, acc => by
-      simp only [mkShifts, bitUnpack, specTreePows, treeUnpack, bForceNat_eq, bOptBind_some,
+      simp only [mkShifts, bitUnpack, specTreePows, treeUnpack,
         forceNatB_eq, optBind_some]
       have hs : (2 ^ b) ^ (2 ^ d) = 2 ^ (Nat.shiftLeft b d) := by
         rw [nat_shiftLeft_eq, pow_mul]
@@ -783,13 +783,170 @@ lemma bitUnpack_eq_treeUnpack (b : ℕ) :
         exact (Nat.mod_def n _).symm
       rw [hdiv, hmod, bitUnpack_eq_treeUnpack b d, bitUnpack_eq_treeUnpack b d]
 
+private lemma bSpan_mkShifts (b : ℕ) : ∀ (d : ℕ), bSpan (mkShifts d b) = 2 ^ d
+  | 0 => rfl
+  | d + 1 => by
+      simp only [mkShifts, bSpan, nat_shiftLeft_eq, bSpan_mkShifts b d, pow_succ]
+      ring
+
+private lemma length_bitUnpack_mkShifts (b : ℕ) :
+    ∀ (d : ℕ) (n : ℕ) (acc : List ℕ),
+      (bitUnpack (mkShifts d b) n acc).length = 2 ^ d + acc.length
+  | 0, _, _ => by simp [mkShifts, bitUnpack]; omega
+  | d + 1, n, acc => by
+      simp only [mkShifts, bitUnpack, length_bitUnpack_mkShifts b d]
+      rw [pow_succ]; omega
+
+private lemma bitUnpack_append_acc (b : ℕ) :
+    ∀ (d : ℕ) (n : ℕ) (acc : List ℕ),
+      bitUnpack (mkShifts d b) n acc = bitUnpack (mkShifts d b) n [] ++ acc
+  | 0, _, _ => rfl
+  | d + 1, n, acc => by
+      simp only [mkShifts, bitUnpack]
+      rw [bitUnpack_append_acc b d _ (bitUnpack _ _ acc),
+        bitUnpack_append_acc b d _ acc,
+        bitUnpack_append_acc b d _ (bitUnpack _ _ []),
+        List.append_assoc]
+
+private def filterIdxNat (loIdx hiIdx : ℕ) : ℕ → List ℕ → List ℕ
+  | _, [] => []
+  | idx, x :: xs =>
+      if loIdx ≤ idx ∧ idx < hiIdx then
+        x :: filterIdxNat loIdx hiIdx (idx + 1) xs
+      else
+        filterIdxNat loIdx hiIdx (idx + 1) xs
+
+private lemma filterIdxNat_append (lo hi : ℕ) :
+    ∀ (A B : List ℕ) (idx : ℕ),
+      filterIdxNat lo hi idx (A ++ B) =
+        filterIdxNat lo hi idx A ++ filterIdxNat lo hi (idx + A.length) B
+  | [], _, idx => by simp [filterIdxNat]
+  | x :: xs, B, idx => by
+      simp only [List.cons_append, filterIdxNat, List.length_cons]
+      have hidx : idx + (xs.length + 1) = (idx + 1) + xs.length := by omega
+      rw [hidx, filterIdxNat_append lo hi xs B (idx + 1)]
+      split_ifs <;> simp
+
+private lemma filterIdxNat_empty {lo hi : ℕ} :
+    ∀ (L : List ℕ) (idx : ℕ), (hi ≤ idx ∨ idx + L.length ≤ lo) → filterIdxNat lo hi idx L = []
+  | [], _, _ => rfl
+  | _ :: xs, idx, h => by
+      have hn : ¬(lo ≤ idx ∧ idx < hi) := by
+        simp only [List.length_cons] at h; omega
+      simp only [filterIdxNat, hn, ↓reduceIte]
+      refine filterIdxNat_empty xs (idx + 1) ?_
+      simp only [List.length_cons] at h; omega
+
+private lemma filterIdxNat_shift (lo hi : ℕ) :
+    ∀ (L : List ℕ) (idx : ℕ),
+      filterIdxNat (lo + 1) (hi + 1) (idx + 1) L = filterIdxNat lo hi idx L
+  | [], _ => rfl
+  | x :: xs, idx => by
+      have hiff : (lo + 1 ≤ idx + 1 ∧ idx + 1 < hi + 1) ↔ (lo ≤ idx ∧ idx < hi) := by omega
+      simp only [filterIdxNat, hiff, filterIdxNat_shift lo hi xs (idx + 1)]
+
+private lemma filterIdxNat_zero_pos (hi : ℕ) :
+    ∀ (L : List ℕ) (idx : ℕ), 1 ≤ idx → filterIdxNat 0 hi idx L = filterIdxNat 1 hi idx L
+  | [], _, _ => rfl
+  | x :: xs, idx, h1 => by
+      have hiff : (0 ≤ idx ∧ idx < hi) ↔ (1 ≤ idx ∧ idx < hi) := by omega
+      simp only [filterIdxNat, hiff, filterIdxNat_zero_pos hi xs (idx + 1) (by omega)]
+
+private lemma filterIdxNat_zero_eq_drop_take :
+    ∀ (L : List ℕ) (lo keep : ℕ),
+      filterIdxNat lo (lo + keep) 0 L = (L.drop lo).take keep
+  | [], _, _ => by simp [filterIdxNat]
+  | x :: xs, 0, 0 => filterIdxNat_empty (x :: xs) 0 (Or.inl (Nat.le_refl 0))
+  | x :: xs, 0, k + 1 => by
+      dsimp only [filterIdxNat]
+      have h0 : 0 ≤ 0 ∧ 0 < 0 + (k + 1) := by omega
+      rw [ite_eq_left h0, zero_add, zero_add, List.drop_zero, List.take_succ_cons,
+        filterIdxNat_zero_pos (k + 1) xs 1 (Nat.le_refl 1),
+        show k + 1 = 0 + k + 1 by omega,
+        filterIdxNat_shift 0 (0 + k) xs 0,
+        filterIdxNat_zero_eq_drop_take xs 0 k, List.drop_zero]
+  | _ :: xs, l + 1, keep => by
+      have hn : ¬(l + 1 ≤ 0 ∧ 0 < l + 1 + keep) := by omega
+      simp only [filterIdxNat, hn, ↓reduceIte, zero_add, List.drop_succ_cons]
+      have hrew : l + 1 + keep = (l + keep) + 1 := by omega
+      rw [hrew, filterIdxNat_shift l (l + keep) xs 0,
+        filterIdxNat_zero_eq_drop_take xs l keep]
+
+private lemma bitUnpackWin_eq_filterIdxNat (b lo hi : ℕ) :
+    ∀ (d base n : ℕ) (acc : List ℕ),
+      bitUnpackWin (mkShifts d b) base (2 ^ d) lo hi n acc =
+        filterIdxNat lo hi base (bitUnpack (mkShifts d b) n []) ++ acc
+  | 0, base, n, acc => by
+      simp only [mkShifts, bitUnpackWin, bitUnpack, filterIdxNat]
+      by_cases h : lo ≤ base ∧ base < hi
+      · have hb : (Nat.ble lo base && Nat.blt base hi) = true := by
+          simp [Nat.ble_eq, Nat.blt_eq, h.1, h.2]
+        simp [h, hb]
+      · have hb : (Nat.ble lo base && Nat.blt base hi) = false := by
+          by_contra hc
+          simp only [Bool.not_eq_false, Bool.and_eq_true, Nat.ble_eq, Nat.blt_eq] at hc
+          exact h hc
+        simp [h, hb]
+  | d + 1, base, n, acc => by
+      set s := Nat.shiftLeft b d
+      set hiN := Nat.shiftRight n s
+      set loN := Nat.sub n (Nat.shiftLeft hiN s)
+      set Llo := bitUnpack (mkShifts d b) loN []
+      set Lhi := bitUnpack (mkShifts d b) hiN []
+      have hlen_lo : Llo.length = 2 ^ d := by
+        simpa using length_bitUnpack_mkShifts b d loN []
+      have hlen_hi : Lhi.length = 2 ^ d := by
+        simpa using length_bitUnpack_mkShifts b d hiN []
+      have hunp : bitUnpack (mkShifts (d + 1) b) n [] = Llo ++ Lhi := by
+        change bitUnpack (mkShifts d b) loN (bitUnpack (mkShifts d b) hiN []) = Llo ++ Lhi
+        exact bitUnpack_append_acc b d loN Lhi
+      have hhalf : Nat.shiftRight (2 ^ (d + 1)) 1 = 2 ^ d := by
+        rw [nat_shiftRight_eq, pow_one, pow_succ, Nat.mul_div_cancel _ (by decide)]
+      rw [hunp]
+      dsimp only [mkShifts, bitUnpackWin]
+      by_cases hout : (Nat.ble hi base || Nat.ble (Nat.add base (2 ^ (d + 1))) lo) = true
+      · simp only [hout, ↓reduceIte]
+        have hcond : hi ≤ base ∨ base + (Llo ++ Lhi).length ≤ lo := by
+          simp only [Bool.or_eq_true, Nat.ble_eq, Nat.add_eq] at hout
+          rw [List.length_append, hlen_lo, hlen_hi, pow_succ] at *
+          omega
+        rw [filterIdxNat_empty _ _ hcond, List.nil_append]
+      · simp only [hout, Bool.false_eq_true, ↓reduceIte]
+        rw [hhalf, Nat.add_eq, filterIdxNat_append, hlen_lo, List.append_assoc]
+        set mid := base + 2 ^ d
+        set accHi := if Nat.blt mid hi then bitUnpackWin (mkShifts d b) mid (2 ^ d) lo hi hiN acc else acc
+        have haccHi : accHi = filterIdxNat lo hi mid Lhi ++ acc := by
+          dsimp only [accHi]
+          by_cases h1 : Nat.blt mid hi = true
+          · simp only [h1, ↓reduceIte]
+            exact bitUnpackWin_eq_filterIdxNat b lo hi d mid hiN acc
+          · simp only [h1, Bool.false_eq_true, ↓reduceIte]
+            have hge : hi ≤ mid := by
+              by_contra hlt; exact h1 (Nat.blt_eq.mpr (Nat.lt_of_not_le hlt))
+            rw [filterIdxNat_empty Lhi mid (Or.inl hge), List.nil_append]
+        by_cases h2 : Nat.blt lo mid = true
+        · simp only [h2, ↓reduceIte]
+          exact (bitUnpackWin_eq_filterIdxNat b lo hi d base loN accHi).trans
+            (by rw [haccHi])
+        · simp only [h2, Bool.false_eq_true, ↓reduceIte]
+          have hge : base + Llo.length ≤ lo := by
+            rw [hlen_lo]
+            by_contra hlt; exact h2 (Nat.blt_eq.mpr (Nat.lt_of_not_le hlt))
+          rw [haccHi, filterIdxNat_empty Llo base (Or.inr hge), List.nil_append]
+
+private lemma bitUnpackWin_zero_eq_drop_take (b d lo keep n : ℕ) :
+    bitUnpackWin (mkShifts d b) 0 (bSpan (mkShifts d b)) lo (lo + keep) n [] =
+      ((bitUnpack (mkShifts d b) n []).drop lo).take keep := by
+  rw [bSpan_mkShifts, bitUnpackWin_eq_filterIdxNat, List.append_nil,
+    filterIdxNat_zero_eq_drop_take]
+
 private lemma packRowsBit_eq (dCol bBits : ℕ) :
     ∀ (M : List (List ℕ)),
       (∀ r ∈ M, r.length ≤ 2 ^ dCol) →
         packRowsBit (mkShifts dCol bBits) M = M.map (packNat (2 ^ bBits))
   | [], _ => rfl
   | r :: rs, hM => by
-      simp only [packRowsBit, bForceNat_eq, bOptBind_some, List.map_cons,
+      simp only [packRowsBit, List.map_cons,
         bitPack_eq_treePack, treePack_spec,
         List.take_of_length_le (hM r List.mem_cons_self),
         packRowsBit_eq dCol bBits rs (fun a ha => hM a (List.mem_cons_of_mem _ ha))]
@@ -836,8 +993,7 @@ theorem packMat2DChecked_spec {capRow capCol dRow dCol bBits : ℕ}
       subst h
       have hsz : matSumNat M = 0 := beq_iff_eq.mp hs0
       exact ⟨(packMat_eq_zero_of_matSum_zero _ _ M hsz).symm, hsz.symm, hM_row, hM_col⟩
-    · simp only [hs0, Bool.false_eq_true, ↓reduceIte, bForceNat_eq, bOptBind_some,
-        Option.some.injEq] at h
+    · simp only [hs0, Bool.false_eq_true, ↓reduceIte, Option.some.injEq] at h
       subst h
       refine ⟨?_, rfl, hM_row, hM_col⟩
       unfold packMatBit
@@ -917,8 +1073,8 @@ private lemma dotPackedPairs_spec {capA capB capC capD dRow dCol bBits : ℕ}
           · rcases dotPackedPairs_spec hRow hCol mps pps (accP + pA * pB) (accS + sA * sB) hrest with
               ⟨hd, hWr_row, hWr_col⟩
             refine ⟨?_, ?_, ?_⟩
-            · simp only [dotPackedPairs, hzero, Bool.false_eq_true, ↓reduceIte, bForceNat_eq,
-                bOptBind_some, Nat.add_eq, Nat.mul_eq, sumPolyMul2DNat]
+            · simp only [dotPackedPairs, hzero, Bool.false_eq_true, ↓reduceIte,
+                Nat.add_eq, Nat.mul_eq, sumPolyMul2DNat]
               rw [hd, hpack_tot, matSumNat_matAddNat, hpack_ab, hsum_ab, add_assoc, add_assoc]
             · simp only [sumPolyMul2DNat, length_matAddNat]; exact max_le hWab_row hWr_row
             · intro w hw; exact row_len_matAddNat_le hWab_col hWr_col w hw
@@ -943,13 +1099,14 @@ private lemma getD_drop_mat :
       have h : lo + 1 + i = (lo + i) + 1 := by omega
       rw [List.drop_succ_cons, getD_drop_mat ws lo i, h]; rfl
 
-private lemma unpackRowsBit_eq (cShifts : List ℕ) (cLo cKeep : ℕ) :
+private lemma unpackRowsBit_eq (bBits dCol cLo cKeep : ℕ) :
     ∀ (zs : List ℕ),
-      unpackRowsBit cShifts cLo cKeep zs =
-        zs.map (fun z => ((bitUnpack cShifts z []).drop cLo).take cKeep)
+      unpackRowsBit (mkShifts dCol bBits) (bSpan (mkShifts dCol bBits)) cLo (cLo + cKeep) zs =
+        zs.map (fun z => ((bitUnpack (mkShifts dCol bBits) z []).drop cLo).take cKeep)
   | [] => rfl
   | z :: zs => by
-      simp [unpackRowsBit, listTakeNat_eq, listDropNat_eq, unpackRowsBit_eq cShifts cLo cKeep zs]
+      simp [unpackRowsBit, bitUnpackWin_zero_eq_drop_take,
+        unpackRowsBit_eq bBits dCol cLo cKeep zs]
 
 theorem evalDot2DNatWin_spec {capA capB capC capD dRow dCol bBits rLo rKeep cLo cKeep : ℕ}
     (hRow : capA + capC ≤ 2 ^ dRow) (hCol : capB + capD ≤ 2 ^ dCol)
@@ -987,12 +1144,13 @@ theorem evalDot2DNatWin_spec {capA capB capC capD dRow dCol bBits rLo rKeep cLo 
       rw [hbz] at hle
       have hnil : (([] : List (List ℕ)).getD i []).getD j 0 = 0 := by cases i <;> cases j <;> rfl
       rw [hnil]; omega
-    · simp only [hb0, Bool.false_eq_true, ↓reduceIte, bForceMatNat_eq, Option.some.injEq] at heval
+    · simp only [hb0, Bool.false_eq_true, ↓reduceIte, Option.some.injEq] at heval
       subst heval
       unfold unpackMatBitWin
       have hBrow_eq : 2 ^ (bBits * 2 ^ dCol) = Brow := by
         dsimp [Brow, Bcol]; rw [pow_mul]
-      rw [listTakeNat_eq, listDropNat_eq, unpackRowsBit_eq,
+      simp only [Nat.add_eq]
+      rw [unpackRowsBit_eq, bitUnpackWin_zero_eq_drop_take,
         bitUnpack_eq_treeUnpack (bBits * 2 ^ dCol) dRow, hBrow_eq]
       have hW_entry_lt : ∀ w ∈ W, ∀ c ∈ w, c < Bcol := fun w hw c hc =>
         Nat.lt_of_le_of_lt (le_matSumNat_of_mem_mem hw hc) hbound_lt
@@ -1208,7 +1366,7 @@ theorem evalDot2DZWin_spec {capA capB capC capD dRow dCol bBits rLo rKeep cLo cK
           rLo rKeep cLo cKeep (splitSignedPairs pps).2 with
       | none => simp [hpos, hneg] at heval
       | some negMat =>
-          simp only [hpos, hneg, bForceMatInt_eq, Option.some.injEq] at heval
+          simp only [hpos, hneg, Option.some.injEq] at heval
           subst heval
           rw [getD_bMatSubNatToZ,
             evalDot2DNatWin_spec hRow hCol hpos_rel hpos hi hj,

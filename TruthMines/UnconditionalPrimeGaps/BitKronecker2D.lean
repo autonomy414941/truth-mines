@@ -71,6 +71,10 @@ def mkShifts : Nat → Nat → List Nat
   | 0, _ => []
   | d + 1, b => Nat.shiftLeft b d :: mkShifts d b
 
+def bSpan : List Nat → Nat
+  | [] => 1
+  | _ :: xs => Nat.shiftLeft (bSpan xs) 1
+
 def bitPack : List Nat → List Nat → Nat × List Nat
   | _, [] => (0, [])
   | [], x :: xs => (x, xs)
@@ -78,17 +82,36 @@ def bitPack : List Nat → List Nat → Nat × List Nat
       match bitPack ps (x :: xs) with
       | (lo, []) => (lo, [])
       | (lo, y :: ys) =>
-          match bitPack ps (y :: ys) with
-          | (hi, xs2) =>
-              bOptBind (bForceNat (Nat.add lo (Nat.shiftLeft hi s))) (0, []) fun v =>
-              (v, xs2)
+          let (hi, xs2) := bitPack ps (y :: ys)
+          (Nat.add lo (Nat.shiftLeft hi s), xs2)
 
 def bitUnpack : List Nat → Nat → List Nat → List Nat
   | [], n, acc => n :: acc
   | s :: ps, n, acc =>
-      bOptBind (bForceNat (Nat.shiftRight n s)) [] fun hi =>
-      bOptBind (bForceNat (Nat.sub n (Nat.shiftLeft hi s))) [] fun lo =>
+      let hi := Nat.shiftRight n s
+      let lo := Nat.sub n (Nat.shiftLeft hi s)
       bitUnpack ps lo (bitUnpack ps hi acc)
+
+def bitUnpackWin : List Nat → Nat → Nat → Nat → Nat → Nat → List Nat → List Nat
+  | [], base, _, loIdx, hiIdx, n, acc =>
+      if Nat.ble loIdx base && Nat.blt base hiIdx then n :: acc else acc
+  | s :: ps, base, span, loIdx, hiIdx, n, acc =>
+      if Nat.ble hiIdx base || Nat.ble (Nat.add base span) loIdx then
+        acc
+      else
+        let half := Nat.shiftRight span 1
+        let mid := Nat.add base half
+        let hi := Nat.shiftRight n s
+        let accHi :=
+          if Nat.blt mid hiIdx then
+            bitUnpackWin ps mid half loIdx hiIdx hi acc
+          else
+            acc
+        if Nat.blt loIdx mid then
+          let lo := Nat.sub n (Nat.shiftLeft hi s)
+          bitUnpackWin ps base half loIdx hiIdx lo accHi
+        else
+          accHi
 
 def listDropNat {α : Type} : Nat → List α → List α
   | 0, xs => xs
@@ -102,23 +125,22 @@ def listTakeNat {α : Type} : Nat → List α → List α
 
 def packRowsBit (cShifts : List Nat) : List (List Nat) → List Nat
   | [] => []
-  | r :: rs =>
-      bOptBind (bForceNat (bitPack cShifts r).1) [] fun pr =>
-      pr :: packRowsBit cShifts rs
+  | r :: rs => (bitPack cShifts r).1 :: packRowsBit cShifts rs
 
 def packMatBit (cShifts rShifts : List Nat) (M : List (List Nat)) : Nat :=
   (bitPack rShifts (packRowsBit cShifts M)).1
 
-def unpackRowsBit (cShifts : List Nat) (cLo cKeep : Nat) : List Nat → List (List Nat)
+def unpackRowsBit (cShifts : List Nat) (cSpan cLo cHi : Nat) : List Nat → List (List Nat)
   | [] => []
   | z :: zs =>
-      bOptBind (bForceNatList (listTakeNat cKeep (listDropNat cLo (bitUnpack cShifts z [])))) []
-        fun row => row :: unpackRowsBit cShifts cLo cKeep zs
+      bitUnpackWin cShifts 0 cSpan cLo cHi z [] :: unpackRowsBit cShifts cSpan cLo cHi zs
 
 def unpackMatBitWin (cShifts rShifts : List Nat) (rLo rKeep cLo cKeep : Nat)
     (prod : Nat) : List (List Nat) :=
-  let uRows := listTakeNat rKeep (listDropNat rLo (bitUnpack rShifts prod []))
-  unpackRowsBit cShifts cLo cKeep uRows
+  let rHi := Nat.add rLo rKeep
+  let cHi := Nat.add cLo cKeep
+  let uRows := bitUnpackWin rShifts 0 (bSpan rShifts) rLo rHi prod []
+  unpackRowsBit cShifts (bSpan cShifts) cLo cHi uRows
 
 def packMat2DChecked (capRow capCol : Nat) (cShifts rShifts : List Nat)
     (M : List (List Nat)) : Option (Nat × Nat) :=
@@ -127,8 +149,7 @@ def packMat2DChecked (capRow capCol : Nat) (cShifts rShifts : List Nat)
     if s == 0 then
       some (0, 0)
     else
-      bOptBind (bForceNat (packMatBit cShifts rShifts M)) none fun p =>
-      some (p, s)
+      some (packMatBit cShifts rShifts M, s)
   else
     none
 
@@ -138,9 +159,7 @@ def dotPackedPairs : List ((Nat × Nat) × (Nat × Nat)) → Nat → Nat → Nat
       if sA == 0 || sB == 0 then
         dotPackedPairs rest accP accS
       else
-        bOptBind (bForceNat (Nat.add accP (Nat.mul pA pB))) (0, 0) fun accP' =>
-        bOptBind (bForceNat (Nat.add accS (Nat.mul sA sB))) (0, 0) fun accS' =>
-        dotPackedPairs rest accP' accS'
+        dotPackedPairs rest (Nat.add accP (Nat.mul pA pB)) (Nat.add accS (Nat.mul sA sB))
 
 def evalDot2DNatWin (bBits : Nat) (cShifts rShifts : List Nat)
     (rLo rKeep cLo cKeep : Nat)
@@ -150,7 +169,7 @@ def evalDot2DNatWin (bBits : Nat) (cShifts rShifts : List Nat)
     if bound == 0 then
       some []
     else
-      bForceMatNat (unpackMatBitWin cShifts rShifts rLo rKeep cLo cKeep prod)
+      some (unpackMatBitWin cShifts rShifts rLo rKeep cLo cKeep prod)
   else
     none
 
@@ -204,7 +223,7 @@ def evalDot2DZWin (bBits : Nat) (cShifts rShifts : List Nat)
   let (posPairs, negPairs) := splitSignedPairs pairs
   match evalDot2DNatWin bBits cShifts rShifts rLo rKeep cLo cKeep posPairs,
         evalDot2DNatWin bBits cShifts rShifts rLo rKeep cLo cKeep negPairs with
-  | some posMat, some negMat => bForceMatInt (bMatSubNatToZ posMat negMat)
+  | some posMat, some negMat => some (bMatSubNatToZ posMat negMat)
   | _, _ => none
 
 end TruthMines.UnconditionalPrimeGaps
