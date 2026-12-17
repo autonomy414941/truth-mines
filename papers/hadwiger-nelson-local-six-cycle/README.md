@@ -1395,6 +1395,123 @@ threshold interval. All earlier checks remain in the
 same verifier. The two endpoint ranges leave middle
 parameters unresolved.
 
+### A circularity requirement at a critical outer switch angle
+
+Still assume constant inner offset 1 and outer switch $b$.
+Put $u_j=e^{i(jk+b)}$, and let $W_j$ be the outward
+common-exclusion continuum for the changing outer colors
+$j+4,j+5$ at $u_j$, from the two-color rectangle crossing
+at an interior switch. It may be chosen in
+\[
+       |\theta-(jk+b)|\le k-\arccos(r/2),\qquad r>1 .
+\]
+The same trace comparisons that force the pure regions
+on the two sides of an interior switch prove this
+containment. In particular a nonterminal point
+$q=u_j+d$ sufficiently near $u_j$ has
+$|d|=O(|q|-1)$ and asymptotic outward direction within
+$30^\circ$ of $u_j$.
+
+Say that $W_j$ has a left or right witness when it has
+a point strictly inside the unit disk centered,
+respectively, at $u_{j-1}+u_j$ or $u_j+u_{j+1}$.
+There is always a witness on at least one side.
+For small nonterminal $q$, the sum of the two squared
+distances minus 2 is
+\[
+    2|d|^2-2u_j\cdot d
+      =3|d|^2-(|q|^2-1)<0 .
+\]
+Here $u_{j-1}+u_{j+1}=u_j$ and the quadratic term
+is dominated by the positive first-order radial deviation.
+
+Consider the corner $w_j=u_j+u_{j+1}$ with polar angle
+$\psi=jk+b+k/2$. If $W_j$ has a right witness, then
+there is a unit-straddling perturbation of both seams,
+on a ray from $w_j$ whose directional angle relative
+to $\psi$ is near $+k$ on the appropriate side.
+In particular the angle can be chosen positive and
+larger than $k/2$. To see this, use positive endpoint
+distance sign for $W_j$. If $W_{j+1}$ has an interior
+witness, use positive signs for both endpoints and
+an angle just below $k$; if $W_{j+1}$ has an exterior
+witness, use a negative sign for that endpoint and
+an angle just above $k$. Otherwise $W_{j+1}$ is
+circular, and the outward tangent at its endpoint
+has relative angle $+k$. A small normal adjustment
+makes its endpoint distance positive and small,
+with the distance to a fixed nearby nonterminal point
+of that circular seam still less than one. The
+strict positive first-order sign at the first
+endpoint is unchanged. These perturbations are
+exactly the two-distance argument used above,
+now with a specified sector of directions.
+If instead $W_{j+1}$ has a left witness, the same
+reasoning gives an angle near $-k$, less than
+$-k/2$. Each obtained ray, at sufficiently small
+positive parameters, lies in open patches of
+label $j+3$: the two outer seams exclude $j,j+4,j+5$,
+and the unit-circle contacts near $u_j,u_{j+1}$
+exclude the two constant inner labels $j+1,j+2$.
+
+Now specialize to
+\[
+       b_*=k-2\arcsin\!\left(\frac{1}{2\sqrt3}\right).
+\]
+Then $w_j$ and $z_{j+1}=v_{j+1}+v_{j+2}$ are at
+unit distance, and the patches above and the
+exterior patches at $z_{j+1}$ have the same label
+$j+3$. The separation of their polar angles is
+$\delta=k-b_*\in(0,k)$. For the unit vector $e$
+from $w_j$ toward $z_{j+1}$, a ray at relative angle
+$\lambda$ to the radius of $w_j$ has projection
+of sign $\sin(\lambda-\delta/2)$ on $e$. A ray
+at relative angle $\lambda$ to the radius of
+$z_{j+1}$ has sign $\sin(\lambda+\delta/2)$.
+If the two same-label patches admit rays with
+the same strict projection sign, an exact
+unit edge joins them: parameterize points on
+the two rays, moving off their respective
+base points, and solve for one ray parameter
+by the implicit function theorem. Its derivative
+with respect to the other parameter is the
+positive ratio of the two projections.
+
+Recall the types of the $S$ exterior patch at
+$z_{j+1}$. If neither of its two $S$ seams lies
+on the unit circle about $z_{j+1}$, the allowed
+ray directions have both projection signs.
+If only the left seam is circular, the
+directions near its outward tangent give the
+negative sign; if only the right is circular,
+they give the positive sign. If both are
+circular this construction supplies no patch.
+Consequently a right witness of $W_j$ forces
+the **left** seam $S_{j+1}$ to be circular
+about its right center $z_{j+1}$, since
+otherwise a positive-sign unit edge exists.
+A left witness of $W_j$, using the preceding
+corner $w_{j-1}$, similarly forces $S_{j+1}$
+to be circular about its left center $z_j$.
+Thus at $b_*$ every $W_j$ has witnesses on
+exactly one side and every $S_j$ is circular
+about one of its two neighboring centers.
+Both witness sides for one $W_j$ would
+trap the same nontrivial $S_{j+1}$ in two
+distinct circles.
+
+The asymptotic direction of each $W_j$ is also
+determined under these necessities. If it has
+no right witness, all its points are outside
+the right unit disk, so
+$u_{j+1}\cdot d\le |d|^2/2$; in the outward
+$30^\circ$ direction cone, this forces the
+limiting direction $-30^\circ$ relative to
+$u_j$. No left witness instead forces
+$+30^\circ$. This leaves a discrete set of
+possible configurations at $b_*$, rather
+than excluding the critical profile itself.
+
 ### Complementary connections at the common intersection
 
 When the two thresholds are distinct and interior, opposite slots
