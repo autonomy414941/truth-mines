@@ -3,20 +3,14 @@ Status: open
 # additive-efx-three-types-four-agents (Draft PR #487)
 
 ## Current State
-- [Lean] `AlmostCommonWorst.lean`, `RealTypedEFX.lean`, and `ThreeZerosComplete.lean` compile cleanly with 0 sorry and standard axioms only.
-- [Lean] `OneZeroWalk.lean` and `OneZeroComplete.lean` compile cleanly with 0 sorry: `one_zero_reduces_to_cardA_eq_two` and `exists_one_zero_cardA2_of_M1_eq_three` (`m 0 = 1`, `M1 = 3`, all `M2 >= 3`) are proved and verified.
-- [Lean] `OneZeroGeneral.lean` upgraded to standard `module` / `@[expose] public section` format and compiles in 19s with 0 errors, 0 warnings, and 0 sorry (`bal_top_s0A_parity_shift` and `b2_bal3_sharp_dichotomy` with standard axioms `[propext, Classical.choice, Quot.sound]`).
-- [Lean] For `m 0 = 2`, reduction to sorted `m 1 <= m 2`, `|A| in {1, 3}`, and no-pure-axis are proved; `|A| = 2` remains.
-
-## Verified `M1 = 4` Complete Proof Tree & Fast Compilation Route
-- [computation] Full homogeneous `Int` (`0 < D`) decision-tree extraction in Z3 (`QF_LRA`) succeeded across all 9 `(ts, bt0)` cross-pairs of `M1 = 4` (`M2 >= 4`) with `WFNoAlpha` only (neither `WFAlpha` nor `hN0` is needed in any of the 9 cross-pairs; `hN0` is only used in `m4_contra_tsA_env2` and `m4_bt0A_reduce`), yielding 7,792 total UNSAT leaves of 4-7 atomic linear inequalities each:
-  - `tsA0_btA0` (266), `tsA0_btA1` (415), `tsA1_btA0` (231), `tsA1_btA1` (497)
-  - `tsB2_btB3` (2,283; all other `tsB + btB` pairs are UNSAT with 0 `wA` and 0 gaps)
-  - `tsB2_btA0` (1,287), `tsB2_btA1` (1,024), `tsB3_btA0` (910), `tsB3_btA1` (879)
-- [computation] Benchmarking Lean 4 compilation showed why tactic search (`linarith` over `Q` or `omega` with 42 `Int` variables and 60 live hypotheses in local context) consumes 6-14 GiB RSS across thousands of leaves: `omega` scans all 60 live linear hypotheses over 42 variables unless unused hypotheses are absent or explicit Farkas weights are supplied.
-- [argument] Emitting explicit positive integer Farkas certificates from Python (`linear_combination` or direct weighted `Int` inequality summation `add_lt_add` / `mul_le_mul_of_nonneg_left` on the 4-7 core hypotheses per leaf) avoids tactic search and context scanning completely, compiling in O(1) memory per leaf with zero `Q` scaling bridge needed.
+- [Lean] `AlmostCommonWorst.lean`, `RealTypedEFX.lean`, and `ThreeZerosComplete.lean` compile cleanly with 0 sorry, 0 warnings, and standard axioms `[propext, Classical.choice, Quot.sound]` (`m 0 >= 3` complete for `n = 4`).
+- [Lean] `OneZeroWalk.lean`, `OneZeroComplete.lean`, and `OneZeroGeneral.lean` compile cleanly with 0 sorry and 0 warnings: `one_zero_reduces_to_cardA_eq_two`, `exists_one_zero_cardA2_of_M1_eq_three` (`m 0 = 1`, `M1 = 3`, all `M2 >= 3`), `bal_top_s0A_parity_shift`, and `b2_bal3_sharp_dichotomy` are proved and verified.
+- [Lean] Complete `m 0 = 1, |A| = 2, M1 = 4, M2 >= 4` existence (`exists_one_zero_cardA2_of_M1_eq_four` in `OneZeroM1Eq4.lean`, commit `5386522020`, pushed to fork branch `additive-efx-three-types-four-agents`) is proved, compiled, and verified with 0 sorry, 0 warnings, 0 `native_decide`, and standard axioms `[propext, Classical.choice, Quot.sound]` only:
+  - Built pure-`Init` reflective integer linear arithmetic certificate checker (`OneZeroM1Eq4Farkas.lean`, `LExpr`, `farkas_contra`, `imin`, `WFZ`, and unconditional water-filling price/allocation helpers).
+  - Compiled all 5 pure-`Init` dual-LP Farkas obstruction modules (`OneZeroM1Eq4PartA.lean`, `OneZeroM1Eq4PartB.lean`, `OneZeroM1Eq4PartC1.lean`, `OneZeroM1Eq4PartC2.lean`, `OneZeroM1Eq4Aux.lean`; 7,605 leaves total, `< 0.9 GiB` RSS per module, 0 `omega` calls) and assembled `OneZeroM1Eq4.lean` (1,889 lines, built in 162s).
+- [Lean] For `m 0 = 2`, reductions in `TwoZerosPeeling.lean`, `TwoZerosScarceSubfav.lean`, `TwoZerosScarceThreeGroup.lean`, and `TwoZerosSpillover.lean` prove `m 1 <= 1`, `min_subfav <= 1`, `|A| in {1, 3}`, and no-pure-axis (`two_zeros_reduces_to_low_surplus`); `|A| = 2` low-surplus pure-axis remains.
 
 ## Next Concrete Steps
-1. Emit explicit integer Farkas linear combinations at the leaves of the already-verified Z3 `Int` decision-tree generator for the 9 `M1 = 4` pairs (plus `m4_wA0_prune`, `m4_wA1_prune`, `m4_bt0A_reduce`, `m4_contra_tsA_env2`, `m4_contra_tsA_bt0B`) and assemble `exists_one_zero_cardA2_of_M1_eq_four`.
-2. Generalize `m 0 = 1, |A| = 2` to `M1 >= 5` (`M2 >= M1`), then close `m 0 = 2, |A| = 2`.
-3. Rebase onto latest `upstream/main`, prune unused helpers, and run full verification before marking PR #487 Ready.
+1. Extend `m 0 = 1, |A| = 2` from `M1 in {3, 4}` to `M1 >= 5` (`M2 >= M1`): combine `b2_pair_efx0_or_alpha_A_gt`, `twoCoal_A_walrasian_spillover` (`d = 0` and `d = M1 / 2`), `b2_two_slot_sharp_dichotomy`, `b2_bal3_sharp_dichotomy`, and `exists_b2_alpha_prio_base` (with `k0 > 0` bundled on `s0` and exact `WFAlpha` water-filling bounds), testing parametric residue classes `M1 = 12 * q + r` so the reflective `LExpr` Farkas engine can close general `M1 >= 5` uniformly.
+2. Close the remaining `m 0 = 2, |A| = 2` low-surplus pure-axis case following `two_zeros_reduces_to_low_surplus`, then assemble the top-level 4-agent 3-type `IsEFX0` theorem over `Z` and `R`.
+3. Rebase onto latest `upstream/main`, prune superseded intermediate modules, and run full repository verification before marking PR #487 Ready.
