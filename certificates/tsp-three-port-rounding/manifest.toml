@@ -803,3 +803,21 @@ name = "reject-missing-independent-port-repair"
 kind = "negative"
 argv = ["node", "{family_dir}/verify_arbitrary_thin_ladders.js", "--negative"]
 timeout_seconds = 30
+
+[[claims]]
+id = "midpoint-band-forests"
+summary = "Verify nonaligned band permutation witnesses and exact width-three adaptive connector flows."
+tier = "standard"
+
+[[claims.checks]]
+name = "midpoint-band-witnesses"
+kind = "positive"
+argv = ["node", "{family_dir}/verify_midpoint_forests.js"]
+timeout_seconds = 300
+expect_stdout_contains = ["PASS midpoint forests and adaptive width-three connector flows"]
+
+[[claims.checks]]
+name = "reject-fixed-coupling-deficit"
+kind = "negative"
+argv = ["node", "{family_dir}/verify_midpoint_forests.js", "--negative"]
+timeout_seconds = 30
