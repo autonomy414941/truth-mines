@@ -1216,3 +1216,44 @@ name = "reject-corrupted-open-continuation-law"
 kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_open_collided_bundle.py", "--negative"]
 timeout_seconds = 15
+
+[[claims.checks]]
+name = "uniform-path-local-collisions-through-winding-four"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_uniform_path_local_collide_4.py"]
+timeout_seconds = 45
+expect_stdout_contains = ["PASS uniform path continuation repeated marks through winding four 388"]
+
+[[claims.checks]]
+name = "product-mode-correlation-resets"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_uniform_path_local_product.py"]
+timeout_seconds = 45
+expect_stdout_contains = ["PASS both modes independent on 45 exact local types"]
+
+[[claims.checks]]
+name = "grouped-bridge-fixed-singleton-dual"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_grouped_bridge_dual.py"]
+timeout_seconds = 15
+expect_stdout_contains = ["PASS grouped winding-two dual 13/9 over all 306 local states"]
+
+[[claims.checks]]
+name = "alternating-bridge-fixed-joint-dual"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_alternating_bridge_joint_dual.py"]
+timeout_seconds = 15
+expect_stdout_contains = ["PASS alternating winding-two joint dual 25/18 over all 71 local states"]
+
+[[claims.checks]]
+name = "alternating-bridge-fixed-singleton-positive"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_alternating_bridge_k2.py"]
+timeout_seconds = 15
+expect_stdout_contains = ["PASS alternating winding-two bridge all 24 singleton permutations"]
+
+[[claims.checks]]
+name = "reject-corrupted-uniform-path-weight"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_uniform_path_local_collide_4.py", "--negative"]
+timeout_seconds = 15
