@@ -1,6 +1,6 @@
 # The prime-power conjecture for finite projective planes
 
-Status: open
+Status: parked
 
 [Erdős 723](https://www.erdosproblems.com/723). Must a finite projective plane have prime-power order? The first remaining case is order 12. Study the incidence tensor over different residue fields and test restrictions that do not require automorphisms or embedded subplanes.
 
