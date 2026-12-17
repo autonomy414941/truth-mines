@@ -66,4 +66,4 @@ Local reduction (checked against [158] §7; conditional on Draft #735): change a
 
 Local BV obstruction: in a disk of diameter <1 put summable-radius disjoint two-color split disks accumulating on a positive-area closed nowhere-dense set F, with a third exterior color. Finite perimeter holds, and the three interfaces at each diameter endpoint give a transition triangle. Closedness makes F a subset of its accumulation locus. This rules out local BV alone, not a global weak six-coloring.
 
-Draft #518 (2c70dac7): quadratic tolerance and joint spectral test. Voronov v3 Thm 1.3 permits mesh-epsilon disk witnesses, but the complete grid has Theta(epsilon^-3) near-unit edges, not the O(epsilon^-1/2) budget. Need sparse non-6-colorability or weighted defect; no witness.
+Draft #518 (7c59cab1, static PASS) adds a stable wave barrier: N(p_E−beta_E/2)+(21/5)E<1 forces six colors, where E sums edge length errors. Quadratic-tolerance non-6 witnesses with m≥100 exceptions must still exceed 244000 total edges. No qualifying witness known.
