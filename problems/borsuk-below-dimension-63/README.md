@@ -1,6 +1,9 @@
 # Borsuk's conjecture below dimension 63 (G2(4) slicing route)
 
-Status: parked
+Status: closed
+
+## Closure (17 Dec 2026)
+Settled externally. The target (any counterexample below dimension 63) is superseded by OpenAI, "A nine-dimensional counterexample to Borsuk's covering assertion" (openai/math preprint, 23 Sep 2026, Lean files replayed by a second party; teorth/optimizationproblems constant 28, issue #394): rank-one projectors of R^4 give b > 10 in R^9. The G2(4) findings below are kept for reference only. The live question (dimensions 4 to 8) continues on card `borsuk-below-dimension-nine`.
 
 ## Target
 Lower the least dimension d_B in which Borsuk's conjecture fails below 63, i.e. find a finite set in R^62 whose diameter graph has chromatic number at least 64. Secondary target: the two-distance version, which is open in dimensions 4 to 63 (Musin, arXiv:2511.03668, abstract).
