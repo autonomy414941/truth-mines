@@ -131,4 +131,4 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 #717 updated (7b1c55a7): two-row dual proves finite four-adder at order 3/2 for small damped Fourier-l1, even with all XOR relations. Exact 128 column-moment checks and static gate passed; independent proof review and unrestricted correlated inputs remain open.
 
 
-#717 updated: boundary maxima need full binary affine span; recoverable projected count also excludes missing-bit fibers. General case open.
+#717 updated: explicit fixed-dimension interval below order two where the power sum is globally strongly convex. No dimension-uniform interval or general order-3/2 proof.
