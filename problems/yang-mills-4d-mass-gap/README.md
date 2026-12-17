@@ -1,22 +1,17 @@
 Status: open
 
-## Phase 23 Completed (Commit `f4bb39a768`, Draft PR #504)
+# Yang–Mills 4D Existence and Mass Gap (`yang-mills-4d-mass-gap`)
 
-Added `TruthMines/YangMills4DMassGap/GeneralObservableCoercivity.lean` (2262 lines, 0 sorry, standard axioms `[propext, Classical.choice, Quot.sound]` only), extending sharp `e^{-12β}`-free, `N`-uniform, 4D-volume-uniform `Ω(β⁻²)` conditional-Gibbs coercivity from linear plaquette sums to arbitrary `C²` observables, nonlinear degree-`n` plaquette monomials, and arbitrary-size planar rectangular Wilson loops `W_{R × T}` with `Ω((R + T - 1) / β²)` perimeter scaling:
+- **Draft PR**: #504 (`yang-mills-4d-mass-gap`, `30` Lean modules, `0 sorry`, `0 warnings`, standard axioms `[propext, Classical.choice, Quot.sound]` only)
+- **Latest Commit**: `45b6c5e02d` (Phase 24)
 
-1. **Universal `𝔰𝔲(N)` Dyson–Schwinger Casimir Kernel & General `C²` Coercivity**:
-   - `wilsonExpectation_sq_dsCasimirKernel_le`: `⟨(dsCasimirKernel β e₀)²⟩_{N, L, β} ≤ 288 (N² - 1) β²` (`N ≥ 2`, `β > 0`, `∀ μ, 2 ≤ L μ`).
-   - `dysonSchwinger_general_C2_secondVar` & `linkGibbsUpdate_fluct_general_C2_ge_inv_beta_sq`: exact non-perturbative second-order Dyson–Schwinger identity for any `C²` observable `F` along `e₀`, giving `⟨∑_α F2 α 0⟩_β² / (288 (N² - 1) β²) ≤ ⟨(F - linkGibbsUpdate e₀ β F)²⟩_β`.
-2. **Plaquette-Disjoint Casimir-Eigenfunction Preservation & Linear Multi-Link Scaling**:
-   - `hasSingleLinkCasimirEigen_linkGibbsUpdate` & `pastLinkGibbsFluctSum_ge_length_mul_of_casimirEigen`: `linkGibbsUpdate e₁ β` preserves `C²` Casimir eigenfunctions along `e₀` when `sharedIncidentPlaquettes e₁ e₀ = ∅`, giving `(es.length : ℝ) * (c² ⟨F⟩_β² / (288 (N² - 1) β²)) ≤ pastLinkGibbsFluctSum N L es β F`.
-3. **Nonlinear / Degree-`n` Plaquette Monomials**:
-   - `nonlinear_plaquette_mul_indep_inv_beta_sq` & `separatedPlaquetteProduct_inv_beta_sq`: proves `n * ((N² - 1) / (288 N² β²)) * ⟨M⟩_β² ≤ pastLinkGibbsFluctSum N L (List.ofFn links) β M` for separated `n`-plaquette products `M = ∏_i P_{ps i}`.
-4. **Arbitrary-Size Planar Rectangular Wilson Loops `W_{R × T}` & Perimeter-Scaled Correlator Drops**:
-   - `planarRectWilsonLoopRe_gaugeTransform`, `planarRectWilsonLoopRe_perimeter_pastLinkGibbsFluctSum_ge_inv_beta_sq`, and `spatialPlanarRectWilsonLoopRe_positiveTime_correlator_drop_ge_inv_beta_sq`: exact local `SU(N)` gauge invariance, `R + T - 1` pairwise plaquette-disjoint boundary links (`planarRectPerimeterDisjointLinks`), perimeter-scaled `pastLinkGibbsFluctSum`, and positive-time connected-correlator drop `((R + (T - 1) : ℕ) : ℝ) * (((N² - 1) / (576 N² β²)) * ⟨W_{R × T}⟩_β²) ≤ C_W(0) - C_W(τ)` (`1 ≤ τ ≤ 2M - 1`, `μ ≠ 0, ν ≠ 0, μ ≠ ν`, `1 ≤ R < L μ`, `1 ≤ T < L ν`).
+## Phase 24 Completed (`45b6c5e02d`)
+- Created `TruthMines/YangMills4DMassGap/HypercubicSymmetryAndRungCoercivity.lean` and extended `GeneralObservableCoercivity.lean`, `Main.lean`, and `README.md`:
+  1. **Full 4D Hypercubic `S₄ = Equiv.Perm (Fin 4)` Axis-Permutation Symmetry**: `permuteDim`, `permuteSiteEquiv`, `permuteLinkEquiv`, `permutePlaquetteEquiv`, `pullPermute`, `measurePreserving_pullPermute`, `wilsonAction_pullPermute`, `partitionFunction_permuteDim`, `wilsonExpectation_pullPermute`, `wilsonCovariance_pullPermute`, `wilsonVariance_pullPermute`, `gaugeTransform_pullPermute`.
+  2. **Spatial-Direction OS Reflection Positivity & 4D-to-3D Susceptibility Bridge**: `axisShiftSite`, `axisShiftConfig`, `IsAxisZeroSliceObservable`, `axisConnectedCorrelator`, `axisConnectedCorrelator_nonneg_and_unit_logConvex` (transports site-plane and mid-plane link RP along `Equiv.swap 0 μ` to every spatial axis `μ ∈ Fin 4`), `axisHyperplanePlaquetteSum`, `hypercubic_axisConnectedCorrelator_eq_temporal` (exact 4D axis-isotropy on symmetric tori), and `hypercubic_4dSusceptibility_eq_sum_temporal_and_bounds` (`χ_4D = ∑_{r < 2M} C^{(0)}(r)`, `C^{(0)}(0) ≤ χ_4D ≤ (2M) C^{(0)}(0)`, and `χ_4D ≤ C^{(0)}(0) / (1 - q)` under exponential decay).
+  3. **Universal `C²`-Free Multi-Link Casimir-Kernel Coercivity & Extensive IR Rung-`j` (`T_j h`) Bounds**: `wilsonExpectation_indep_mul_dsCasimirKernel_eq_zero`, `wilsonExpectation_dsCasimirKernel_eq_zero`, `linkGibbsUpdate_fluct_ge_dsCasimirKernel_cov_sq_div`, `dsCasimirKernel_update_eq_of_sharedIncidentPlaquettes_empty`, `pastLinkGibbsFluctSum_ge_sum_dsCasimirKernel_cov_sq_div`, `blockFoldedTransfer_rungFluct_ge_sum_dsCasimirKernel_cov_sq_div`, `foldedTransfer_configTranslate_spatial`, `blockFoldedTransfer_configTranslate_spatial`, and `blockFoldedTransfer_rungFluct_extensive_inv_beta_sq_of_spatialInvariant` (`((L 1 * L 2 * L 3)/9) * Cov_β(T_j h, dsCasimirKernel β e_j)² / (288 (N² - 1) β²) ≤ Δ_j` for every spatially translation-invariant continuous `h` and rung `j < M`).
+- Verified cleanly with full `lake build`, `verify_lean.py --compiled --require-compiled`, and `check_submission.py --diff upstream/main` (`0` errors, `0` warnings).
 
-All verification gates passed (`lake build`, `verify_lean.py --compiled --require-compiled`, `check_submission.py --diff upstream/main`, 0 errors, 0 warnings). PR #504 body updated, commit pushed, and progress comment posted.
-
-## Next Concrete Steps (Phase 24)
-1. **4D Hypercubic Axis-Permutation Symmetry & Spatial-Direction OS Reflection Positivity**: Establish spatial-direction connected-correlator positivity (`0 ≤ Cov_β(P_oct(0, 0), P_oct(0, y))` along axis lines) and relate 3D spatial susceptibility `χ_{A_1^{++}} = ∑_y Cov_β(P_oct(0, 0), P_oct(0, y))` to temporal correlator sums via 4D hypercubic symmetry.
-2. **IR Time-Evolved Coercivity (`T_j h`)**: Apply the general `C²` Casimir-kernel framework (`linkGibbsUpdate_fluct_general_C2_ge_inv_beta_sq`) to time-evolved boundary observables `T_j h` (where `j ≥ 1`) to control the rung-`j` fluctuation loss `Δ_j = ⟨(T_j h - T_{j+1} h)²⟩_β` without `e^{-12β}` decay.
-3. **Positive-Time Single-Step Effective-Mass Ceiling (`hsingle_step`)**: Investigate whether `e^{-12β}`-free lower bounds on `C_O(m + 1) / C_O(m)` can be sharpened beyond the unconditional mid-plane RP base.
+## Next Concrete Steps (Phase 25)
+1. **Explicit Lower Bounds on `Cov_β(T_j h, dsCasimirKernel β e_j)` & Weak-Coupling IR Rung Coercivity**: relate `Cov_β(T_j h, dsCasimirKernel β e_j)` to `C_O(j)` / `C_O(2j)` or to the 4D hypercubic susceptibility `χ_4D` (e.g., via `axisConnectedCorrelator` + Dyson–Schwinger / Ward identities on shifted slices) to convert the extensive `C²`-free rung-`j` lower bound into explicit positive-time / IR variance-ratio contraction bounds across macroscopic rungs `j`.
+2. **4D Hypercubic Action-Susceptibility / Specific-Heat Bridge**: connect `wilsonVariance N L β (wilsonAction β)` (`β² ∂⟨S⟩/∂β`) to `χ_4D` and the 4D-isotropic spatial-temporal correlators `axisConnectedCorrelator`, leveraging `hypercubic_4dSusceptibility_eq_sum_temporal_and_bounds` to bound `χ_{A_1^{++}}` or extract weak-coupling `O(1)` specific-heat / susceptibility upper bounds.
