@@ -1,6 +1,6 @@
 # Pólya’s Neumann eigenvalue conjecture
 
-Status: open
+Status: parked
 
 For the Neumann Laplacian on bounded domains in Euclidean d-space, is the count of eigenvalues strictly below λ at least |Ω| ω_d λ^(d/2)/(2π)^d? Target arbitrary open sets with discrete spectrum, all λ>0, and a dimension-independent positive fraction of the sharp constant.
 
