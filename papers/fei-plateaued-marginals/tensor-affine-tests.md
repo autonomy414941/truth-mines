@@ -26,6 +26,14 @@ The resulting law is the sum of the submeasures s0^2 p_base, (1-s0^2) delta_0/4,
 
 Finally H(p)>=s0^2 H(p_base) by concavity, whereas I(p)=ell+o(1), since eta n=O(r^(1-ell/2)) and the other corrections have smaller mass. All tests therefore hold while the entropy-to-influence ratio diverges.
 
+## Joint phase obstruction for this family
+
+In fact the laws are not realizable as squared spectra of signs for sufficiently large r, independently of FEI. We give a stability argument to make this distinction explicit. If realizable signs approached the base laws in total variation along r tending to infinity, choose each output sign so that its DC coefficient is nonnegative. Flip all coordinates in a fixed group on each side, and project onto the four characters of this product of two commuting flips. The 00 projection converges in L2 to +1/2, since only DC of the base law lies there. Its values are half-integers, so on all but an o(1) fraction of the physical cube it equals 1/2. On these orbits exactly one of the four sign values is negative, and the absolute value of the 10 projection is 1/2. Hence twice the 10 projection is o(1)-close in L2 to a sign (it is uniformly bounded).
+
+Project this doubled function onto the A-side transversals only. The removed mass is o(1), so the resulting polynomial P is still L2-close to a sign, and its squared norm tends to 1. In one A group write P=sum_i x_i R_i, where each R_i is of degree at most ell-1 outside this group. The row masses ||R_i||_2^2 have maximum at most 1/r+o(1), by total variation proximity to the base law. The fourth-moment identity for independent signs, followed by Jensen and the Bonami inequality, gives
+`E P^4 >= 3||P||_2^4 - 2 sum_i E R_i^4 >= 3||P||_2^4 - 2*9^(ell-1) sum_i ||R_i||_2^4 = 3-o(1)`.
+But degree ell gives a uniform L8 bound, so interpolation between L2 proximity to a sign and this L8 bound gives L4 proximity to a sign, a contradiction. The repaired dyadic laws converge in total variation to the base laws, so the conclusion applies to them as well. The argument witnesses an actual joint Boolean constraint missed by all the individual-cell tests, without invoking FEI.
+
 ## Verification scope
 
 Run `python3 -E -B -O papers/fei-plateaued-marginals/check-tensor-affine-tests.py`. It tests the two arithmetic claims on an exact finite dyadic-square member of the tensor criterion, using independent syndrome convolution and maximum-product dynamic programming. It does not verify the existence of coherent phases or constitute a formal proof of the asymptotic family. For background on Boolean granularity, see [Chakraborty et al., On Fourier analysis of sparse Boolean functions over certain Abelian groups](https://arxiv.org/abs/2406.18700); the issue here is a different, tensor-persistent spectral relaxation, not a claim of new granularity for Boolean functions.
