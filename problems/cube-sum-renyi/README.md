@@ -124,84 +124,9 @@ lift obstructs methods requiring a gain at every input. An alternative
 is to examine simultaneous symmetrization of many coordinates or
 a lower bound on the deficit via the global row correlations.
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 ## Independent Dots: fixed dimension, eventual optimality
 
 Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly optimal among all input laws for sufficiently many summands. A counterexample sequence has fair pairwise-independent limit by weak CLT, box Jensen and Hadamard. Expand about the moving product of the marginals with weighted Walsh norm B; its quadratic form is positive diagonal in the limit, while the linear term is absorbed by the marginal deficit (C^2 tilted-binomial Laplace expansion). Full lattice limits have a common off-origin spectral gap. For a proper-lattice limit, B tends to zero but is at least order h^(1-n/2). Let T be the degree-K finite binomial expansion of the convolution about the moving product. On the central box of standardized radius C sqrt(log(1/B)), T/Q is a fixed-degree polynomial perturbation of one and is positive. In L^a duality test against a smooth cutoff times (h^(n/2)T)^(a-1). Replace P by T: low frequencies have scaled error O(B^(K+1)) and high frequencies are negligible by arbitrarily many discrete summations by parts on the test, regardless of lattice peaks. Binomial tails remove the cutoff with o(B^2) error, recovering the positive quadratic term. No explicit threshold, dimension uniformity, or general finite-h proof. Prior target: Gu arXiv:1809.07364.
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-Draft #717 (59f5169a): general h4 local radius .078. Clipped concave dual: for h=4,5,6 alpha=3/2, any count law below Bin(h,q) in convex order has power >= fair binomial, giving recursive affine inputs in all dimensions. h6 15 exact boxes; h>=7 fails for the stronger convex-order claim. Independent review pending.
+#717: h4 local radius .078. Unpublished: exact common-mean Poisson-binomial hull bounds extend recursive Freiman conditionals past h6 at order 3/2. General conditional means differ. No independent review.
