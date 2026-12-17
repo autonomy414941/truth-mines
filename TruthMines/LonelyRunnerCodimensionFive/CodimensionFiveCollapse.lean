@@ -2567,10 +2567,13 @@ theorem exists_no_free_coord_codim_five_eq_sixth (n : ℕ) (hn8 : 8 ≤ n) :
     rw [subtorusCenterDist_eq_half_sub_maxLoneliness hU_dim, hml]; norm_num
   exact ⟨U, hU_dim, hU_prop, hU_nofree, hml, hd⟩
 
-/-- **Theorem 2b (Sharpness of the `n ≥ 8` Dimension Cutoff at `n = 7`)**:
+/-- **Theorem 2b (Failure of the `1 / 6` No-Free-Coordinate Bound at `n = 7`)**:
 at `n = 7`, the proper `2`-dimensional `6x`-extended `G_2` subtorus `g2SixExtSubtorus ⊆ (ℝ/ℤ)^7`
-has no free coordinate and achieves `subtorusMaxLoneliness = 3 / 19 < 1 / 6` and
-`subtorusCenterDist = 13 / 38 > 1 / 3`. -/
+(equivalent up to unimodular reparametrization and signed coordinate permutation to the exceptional
+plane of Yi, Gill, Kim & Bu, `arXiv:2610.40694v3`, Supplement A Theorem A3.1) has no free
+coordinate and achieves `subtorusMaxLoneliness = 3 / 19 < 1 / 6` and
+`subtorusCenterDist = 13 / 38 > 1 / 3` (with `13 / 38 ∈ S_1(𝕋^6)`), certifying that the `n ≥ 8`
+cutoff in `no_free_coord_codim_five_loneliness_ge_sixth` cannot be lowered to `n = 7`. -/
 theorem no_free_coord_seven_subtorus_lt_sixth :
     ∃ U : Set (Fin 7 → ℝ),
       IsSubtorusOfDim 2 7 U ∧
@@ -2579,10 +2582,11 @@ theorem no_free_coord_seven_subtorus_lt_sixth :
       subtorusMaxLoneliness U = 3 / 19 ∧
       subtorusMaxLoneliness U < 1 / 6 ∧
       subtorusCenterDist U = 13 / 38 ∧
-      1 / 3 < subtorusCenterDist U := by
+      1 / 3 < subtorusCenterDist U ∧
+      subtorusCenterDist U ∈ lonelyRunnerSpectrum 1 6 := by
   rcases no_free_coord_seven_subtorus_eq_three_nineteenths with
-    ⟨U, hdim, hprop, hnofree, hml, hd⟩
-  exact ⟨U, hdim, hprop, hnofree, hml, by rw [hml]; norm_num, hd, by rw [hd]; norm_num⟩
+    ⟨U, hdim, hprop, hnofree, hml, hd, hmem6⟩
+  exact ⟨U, hdim, hprop, hnofree, hml, by rw [hml]; norm_num, hd, by rw [hd]; norm_num, hmem6⟩
 
 /-! ### Section 5: Free-Coordinate Splitting and Stabilization of `S_{n - 5}(𝕋^n) ∩ (1 / 3, 1 / 2]` -/
 
@@ -2598,7 +2602,7 @@ theorem codim_five_hasFreeCoordinate_of_centerDist_gt_third {n : ℕ} (hn8 : 8 �
   linarith
 
 /-- **Theorem 3 (Unconditional Dimension-Stabilization of Codimension-Five Lonely Runner Spectra
-Above `1 / 3`, Giri & Kravitz Problem 1.6 / Conjecture 1.5; Trakulthongchai Conjecture 1.1)**:
+Above `1 / 3`, Giri & Kravitz Problem 1.6 on `(1 / 3, 1 / 2]`; Trakulthongchai Conjecture 1.1)**:
 for all `n ≥ 7`, the codimension-`5` Lonely Runner spectrum `S_{n - 5}(𝕋^n)` stabilizes
 completely on `(1 / 3, 1 / 2]`:
 `S_{n - 5}(𝕋^n) ∩ (1 / 3, 1 / 2] = S_2(𝕋^7) ∩ (1 / 3, 1 / 2]`. -/
