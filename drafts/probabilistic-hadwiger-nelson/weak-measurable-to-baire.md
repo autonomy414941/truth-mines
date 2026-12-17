@@ -472,3 +472,140 @@ Thus a syndetic system of these contacts occurs in a
 full finite-palette model at the known upper bound; a
 six-colour contradiction must exploit the smaller palette,
 not only the geography of such contacts.
+
+## A total proper colouring can be both measurable and Baire
+
+For the planar unit circle, every weak measurable colouring has an
+almost-everywhere equal total proper colouring whose classes are both
+Lebesgue measurable and have the Baire property. Its only potentially
+non-Borel assignments lie in a Borel set which is both null and nowhere
+dense. The extension
+argument still uses compactness, and no claim of a total
+Borel colouring is made.
+
+Use the original weak measurable colouring \(A_i\) and the
+essential supports and \(V_i\) from above. By the density-point
+properness lemma in
+[the transfer proof](https://raw.githubusercontent.com/openai/math/main/preprints/The-Euclidean-plane-is-not-five-colorable-September-23-2026/build/sections/transfer.tex),
+the density-one sets of the \(A_i\) are disjoint, cover
+almost everywhere, and are strictly unit-independent.
+Write \(D_i\) for the Borel set of density-one points of \(A_i\). Write \(R=\mathbb R^2\setminus\bigcup_i
+\partial F_i\) as above.
+
+We need the following finite list statement. Given any
+finite set of vertices \(x_1,\ldots,x_n\) in the plane, their
+unit graph can be properly \(k\)-coloured in such a way that
+a vertex \(x_j\) assigned label \(i\) has its unit circle
+disjoint from \(V_i\cup D_i\). It can also be required that
+\(i\in P(x_j)=\{\ell:x_j\in F_\ell\}\).
+
+For the proof, partition the translation parameters \(t\)
+by the finite colour tuple \(\tau=(c(x_j+t))_{j=1}^n\)
+in the original weak measurable colouring, and write
+\(E_\tau\) for a tuple class. Retain the finite, nonempty
+list of tuple classes whose essential support contains \(0\).
+Because the original density-one representatives form a
+conull proper domain, these tuples are proper on the finite
+unit graph: for almost every translation all the vertices
+lie in that domain. Also a label outside \(P(x_j)\) is
+absent almost everywhere in a neighbourhood of \(x_j\),
+so cannot occur at coordinate \(j\) in any retained tuple.
+In a sufficiently small ball about \(t=0\), almost every
+translation has one of the retained tuples.
+
+Suppose that each retained tuple violates the required
+circle condition. For each tuple \(\tau\) fix one such
+coordinate \(j\), its label \(i=\tau_j\), and a witness
+\(y=x_j+u\in V_i\cup D_i,\ u\in S^1\). Use a small arc
+\(I_\tau\) about \(u\) and define
+\[
+      g_\tau(t)=\int_{I_\tau}1_{A_i}(x_j+t+v)\,d\sigma(v).
+\]
+Weak properness at the actual coordinate gives
+\(1_{E_\tau}g_\tau=0\) almost everywhere, for every
+retained tuple. The displaced labels \(A_i-x_j\) in these
+averages need not be distinct.
+
+First take all the witnesses chosen in \(D_i\), classifying
+a witness in both sets as a density-one witness. For \(t\in
+B_r(0)\), choose its arc within chord distance \(r\) of \(u\).
+Then the measure of centres in \(B_r(0)\) for which its
+average vanishes is at most
+\(|B_{2r}(y)\setminus A_i|=o(r^2)\): divide the integral of
+the missing-label indicator over \(B_r(0)\times I_\tau\)
+by \(\sigma(I_\tau)>0\). For all these finitely many
+witnesses the product of the averages is thus positive
+on a positive-area subset of the common ball, for small
+enough \(r\). If there are no density-one witnesses use the
+empty product. For each remaining witness, choose a
+positive-length arc and the common ball small enough that
+\[
+                  x_j+B_r(0)+I_\tau\subset V_i.
+\]
+All the ball choices may be made before the density-one
+estimate; its ratios tend to zero at the fixed finitely
+many centres.
+
+Starting with the product for the density-one witnesses,
+apply the localized incidence induction above once for
+each remaining tuple. Its continuity proof works with
+\(A_i-x_j\) in place of the labels and with any previous
+product that is positive on a set of positive area.
+It produces positive integral of the product of all
+\(g_\tau\) on \(B_r(0)\). But almost every translation in
+that ball has a retained tuple, and the corresponding
+average vanishes. This contradiction proves the finite
+list statement.
+
+On \(R\), the coanalytic candidate sets
+\[
+       (R\cap V_i\cap S_i)\setminus(D_i-S^1)
+\]
+cover, by the single-vertex instance. The Minkowski sums
+are analytic as projections of Borel sets. The finite
+coanalytic cover has a Borel disjoint refinement: separate
+the disjoint analytic sets complementary to its first
+member and to the union of the others, then repeat on the
+remaining Borel domain (Lusin separation). This gives
+a selected label on all of \(R\). Its points of label \(i\)
+are in \(V_i\), so the colour is proper within \(R\).
+Preserve the original label on every \(D_i\setminus R\).
+These assignments are proper across the two parts by
+the avoidance rule. They give an exact Borel partial
+colouring on
+\[
+                            X=R\cup\bigcup_i D_i,
+\]
+which is both conull and comeager.
+
+For any finite subset of the remaining vertices,
+the finite list statement colours its internal unit
+edges while avoiding all possible conflicts with \(X\)
+at once: all its already coloured neighbours of label
+\(i\) belong either to \(V_i\) or to \(D_i\).
+Thus every finite family of the residual constraints
+is satisfiable, and compactness extends the prescribed
+Borel partial colouring on \(X\) to all vertices.
+Call the extension \(c^*\). The omitted domain is Borel
+null and contained in the closed nowhere dense complement
+of \(R\), so \(c^*\) is both measurable and Baire. Moreover
+every point assigned \(i\) by \(c^*\) avoids unit distance
+to the entire original density class \(D_i\): on \(R\)
+this was part of the selection, on residual vertices it
+was included in the lists, and a point of \(D_i\) assigned
+its original label has it by density-point properness.
+
+Finally choose a dense \(G_\delta\) null set \(M\) (intersect
+dense open sets of arbitrarily small area). Use the original
+labels at density-one points outside \(M\), and \(c^*\) at
+every other point. This colouring is proper: both parts
+are proper within themselves, and their cross pairs are
+covered by the avoidance just proved. It agrees with the
+original measured labels almost everywhere, and on the
+comeager set \(M\) agrees with the Baire colouring \(c^*\).
+It therefore retains both regularities. All possibly
+non-Borel assignments are still confined to the same
+null nowhere dense residual set. In the plane this again
+applies to the existence of an unrestricted proper
+\(k\)-colouring through the transfer theorem, but gives
+no obstruction specific to \(k=6\).
