@@ -2169,3 +2169,66 @@ Testing weak-* convergence against this limiting indicator gives
 within the periodic class, excluding all saturated masks is
 equivalent to a strict gap between the attained maximum and
 \(\pi\); the existence or size of such a gap is open.
+
+**Equality forces alternation.** If an admissible mask in the
+unrestricted class has \(|B|=\pi\), then it is alternating under
+rotation by \(\pi/3\) almost everywhere. In particular the strict
+angular density gap for the unrestricted class is equivalent to
+nonexistence of an admissible saturated alternating mask.
+
+Here is a further geometric constraint. Use the same
+\(\zeta,u\) as above, set \(\kappa=\pi/3\), and put
+\(\alpha=\arg(u)/2\). Within the six directions at angular
+phase \(\theta\), suppose that position \(j\) is occupied, one of
+\(j-1,j+1\) is occupied, and one of \(j+1,j+3\) is occupied
+(indices modulo six). Then position \(j+4\) at phase
+\(\theta+\alpha\) must be unoccupied almost everywhere on this
+pattern set. There is an analogous constraint with the third
+requirement replaced by occupancy of one of \(j-1,j-3\):
+in that case position \(j-1\) at phase \(\theta+\alpha\)
+must be unoccupied.
+
+For the first constraint factor out the common rotation and let
+\(q=\zeta^j\), \(p=q\zeta^2\). The first diamond has tips
+\(q,p\) and common-edge vertices \(0,q+p\); in particular
+\(q+p=q\zeta\) is a unit vector. Each of \(q,p\), a unit vector,
+can be supported by either of its two angular neighbours at
+distance \(\kappa\). The vertex \(q+p\) is supported by the
+selected centre \(q\). Rotate this diamond about \(q\) by \(u\);
+the new side vertices remain supported by \(q\). The new far tip
+is \(p+(u-1)(p-q)\). Its second summand has unit modulus and
+argument \((j+4)\kappa+\alpha\), since
+\(\arg(u-1)=\pi/2+\alpha\) and \(\arg(\zeta^2-1)=5\pi/6\).
+Occupying that direction would support the new far tip and
+give a spindle. For \(p=q\zeta^{-2}\), the argument of the
+second summand is instead \((j-1)\kappa+\alpha\), giving the
+second constraint.
+
+The centres and all nonzero vertices of these placements are
+nondegenerate for density transfer. The original three nonzero
+vertices have radius one. A rotated side could have radius two
+only by becoming \(2q\), which would require \(u=-1\) or
+\(u=q/p\). The rotated far tip is the sum of the two unit
+vectors just given, which are neither equal nor opposite
+since \(\alpha/\pi\) is irrational. Thus a positive-measure
+occurrence of a forbidden pattern would again give density one
+at every nonzero vertex and lower positive density at the
+origin for a common translated spindle, an impossibility.
+
+At equality \(|B|=\pi\), the orbit bound forces exactly three
+positions almost everywhere. Besides the two alternating
+patterns, a three-set with no consecutive triple is, up to
+cyclic rotation, \(\{0,1,3\}\) or \(\{0,2,3\}\): the cyclic
+gaps are a permutation of \(1,2,3\). In the first case the
+preceding constraints forbid \(0,4,5\) at the next phase
+\(\theta+\alpha\): use pivot \(1\) with the negative case,
+and pivot \(0\) with both cases. The remaining three positions
+\(1,2,3\) are consecutive. In the second case use pivot \(2\)
+with the positive case, and pivot \(3\) with both cases:
+positions \(0,1,2\) are forbidden, again leaving a consecutive
+triple. Since the next phase must also have exactly three
+positions and cannot have a consecutive triple, neither
+nonalternating case occurs on a set of positive measure.
+This proves alternation. The equivalence with the strict
+gap now follows from attainment; neither side of that
+equivalence is established here.
