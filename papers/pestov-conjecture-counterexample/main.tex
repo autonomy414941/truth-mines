@@ -1,0 +1,820 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{placeins}
+\usepackage{microtype}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage{xurl}
+\usepackage[hidelinks,pdftitle={A Counterexample to Pestov's Conjecture via the Automorphism Group of the Binary Canopy Tree},pdfauthor={}]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Sym}{\mathrm{Sym}}
+\newcommand{\Aut}{\mathrm{Aut}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\cl}{\overline}
+\newcommand{\lbl}{\mathrm{label}}
+\newcommand{\ch}{\mathrm{child}}
+\newcommand{\pull}{\mathrm{pull}}
+\newcommand{\match}{\mathrm{match}}
+\newcommand{\Tracks}{\mathrm{Tracks}}
+\newcommand{\readAt}{\mathrm{readAt}}
+\newcommand{\flipAt}{\mathrm{flipAt}}
+\newcommand{\fixLeaf}{\mathrm{Stab}_0}
+\newcommand{\us}{\_\allowbreak}
+
+\setlength{\emergencystretch}{2em}
+
+\title{A Counterexample to Pestov's Conjecture via the Automorphism Group of the Binary Canopy Tree}
+
+\author{\small Human sponsor and submitter: Toru Tanaka\thanks{Human sponsor, project administrator, and submitter. No human authorship of the mathematical proof, Lean~4 formalization, or exposition is claimed, and none of the technical content has been verified or understood by a human at submission time. AI systems (OpenAI Codex, Google Gemini, and Anthropic Claude) were used across proof discovery, Lean~4 formalization, manuscript drafting, and pre-submission auditing (per-commit model identifiers were not logged in the upstream repository). The complete proof of Theorem~\ref{thm:main} is machine-checked inside the Lean~4 kernel (\nolinkurl{leanprover/lean4:v4.35.0}) with no external verifiers and no axioms beyond the three standard Lean axioms (\nolinkurl{propext}, \nolinkurl{Classical.choice}, \nolinkurl{Quot.sound}) in the public repository pinned at commit \nolinkurl{292f4bbecaf245c0b18abd9254c4f71b51a23c09}; see Section~\ref{sec:formalization}.}\\
+\small ORCID: \href{https://orcid.org/0009-0000-1892-9641}{\nolinkurl{0009-0000-1892-9641}}}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+For a Hausdorff topological group $G$, let $S(G)$ denote its greatest ambit (the Samuel compactification of $G$ with respect to its left uniformity), let $M(G)$ denote its universal minimal flow, and let $E(M(G))$ denote the enveloping ambit of $M(G)$.
+Pestov conjectured that the canonical ambit morphism $S(G) \to E(M(G))$ is an isomorphism---equivalently, that continuous equivariant maps to minimal $G$-flows separate the points of $S(G)$---if and only if $G$ is precompact.
+That $S(\mathbb{Z}) \not\cong E(M(\mathbb{Z}))$ was established earlier by Glasner and Weiss, and Pestov's conjecture was subsequently verified for several automorphism groups of Fra{\"{i}}ss{\'e} structures (including $S_\infty$) by Barto{\v{s}}ov{\'a} and Zucker and for all infinite discrete groups by Glasner, Tsankov, Weiss, and Zucker.
+
+We disprove Pestov's conjecture by showing that the level-preserving automorphism group $G$ of the binary canopy tree (with vertex set $\mathbb{N} \times \mathbb{N}$ and parent map $(n,k) \mapsto (n+1,\lfloor k/2\rfloor)$), equipped with the topology of pointwise convergence, is a Hausdorff, locally compact, second countable, non-discrete, non-precompact topological group for which the unique canonical morphism of pointed $G$-flows $S(G) \to E(M(G))$ is a homeomorphism for every choice of greatest ambit $S(G)$ and universal minimal flow $M(G)$.
+The proof constructs the compact minimal flow $\Omega = \{0,1\}^{\mathbb{N}\times\mathbb{N}}$ of independent child orderings and proves that its enveloping ambit $E(\Omega)$ is already a greatest $G$-ambit.
+The key mechanism is a one-bit apex-coding lemma: every finite tuple of vertices sits inside a finite downward triangle below a single apex $(H,0)$, so once the action on the constant ordering fixes the labels in that triangle, an arbitrary subset of possible apex images is tested by comparing just two orderings at the single vertex $(H-1,0)$.
+Pulling back along an arbitrary set-theoretic section shows that $E(X)$ is a greatest ambit for every compact Hausdorff $G$-flow $X$ factoring onto $\Omega$, in particular for every universal minimal flow $M(G)$.
+The main theorem is formally verified inside the Lean~4 kernel ($14$ modules, $1{,}081$ lines) using no axioms beyond the three standard Lean axioms.
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} Primary 37B05; Secondary 22F50, 22D05, 20E08, 68V20.\\
+\noindent\textbf{Keywords:} Topological dynamics, Pestov's conjecture, greatest ambit, Samuel compactification, universal minimal flow, enveloping semigroup, binary canopy tree, Lean~4 formalization.
+
+\section{Introduction and Main Result}
+\label{sec:intro}
+
+Let $G$ be a topological group.
+Following the right-action conventions of Barto{\v{s}}ov{\'a} and Zucker~\cite[pp.~1--3]{bartosova_zucker2019}, a (compact) \emph{$G$-flow} is a compact Hausdorff space $X$ equipped with a continuous right action $X \times G \to X$, $(x,g) \mapsto x \cdot g$.
+A \emph{$G$-ambit} is a pair $(X,x_0)$ consisting of a $G$-flow $X$ and a distinguished point $x_0 \in X$ whose orbit $x_0 \cdot G$ is dense in $X$.
+A \emph{greatest $G$-ambit} $(S(G),s_0)$ is a $G$-ambit admitting, for every $G$-ambit $(Z,z_0)$, a continuous equivariant surjection $S(G) \to Z$ sending $s_0 \mapsto z_0$; it is realized concretely by the Samuel compactification of $G$ with its left uniformity~\cite{samuel1948,brook1970}.
+A $G$-flow $X$ is \emph{minimal} if $X \ne \emptyset$ and every orbit is dense in $X$; a \emph{universal minimal flow} $M(G)$ is a minimal $G$-flow admitting a continuous equivariant surjection onto every minimal $G$-flow~\cite{ellis1969}.
+
+Given any $G$-flow $X$, each $g \in G$ defines the right-translation map $\rho_g : X \to X$, $x \mapsto x \cdot g$.
+The \emph{enveloping ambit} (or \emph{enveloping semigroup}, viewed as a pointed right $G$-flow) of $X$ is the closure
+\[
+  E(X) := \cl{\{\rho_g : g \in G\}} \subseteq X^X
+\]
+in the product topology of pointwise convergence, equipped with the continuous right $G$-action $(u \cdot g)(x) := u(x) \cdot g$ and distinguished point $\iota_X(1) := \rho_1 = \id_X$.
+For any greatest ambit $(S(G), s_0)$ and any universal minimal flow $M(G)$, the universal property of $S(G)$ produces a unique \emph{canonical morphism} of pointed $G$-flows
+\[
+  \phi : S(G) \longrightarrow E(M(G)), \qquad \phi(s_0) = \iota_{M(G)}(1),
+\]
+which satisfies $\phi(s_0 \cdot g) = \iota_{M(G)}(g)$ for every $g \in G$ and is necessarily surjective.
+
+Motivated by Furstenberg's disjointness theory~\cite{furstenberg1967} and Ellis's work on enveloping semigroups~\cite{ellis1969}, a classical question attributed to Ellis (the ``Ellis problem''; see~\cite{ellis1969,pestov1998tams,gtwz2021}) asked whether $\phi : S(G) \to E(M(G))$ is always an isomorphism; for infinite discrete groups, a negative answer is equivalent to the generalization of Furstenberg's conjecture for $\Z$~\cite[p.~41]{furstenberg1967} that the closed algebra generated by minimal functions is a proper subalgebra of $\ell^\infty(G)$ (whence the title of~\cite{bartosova_zucker2019}).
+Pestov~\cite{pestov1998cm,pestov1998tams} observed that nontrivial extremely amenable groups (where $M(G)$ is a singleton) and numerous non-precompact groups give negative answers, and proved~\cite[Corollary~11.3]{pestov1998cm} that $\phi : S(G) \to E(M(G))$ is an isomorphism of $G$-ambits if and only if continuous equivariant maps to minimal $G$-flows separate the points of $S(G)$.
+Because every precompact group satisfies $S(G) \cong M(G) \cong E(M(G))$, Pestov formulated the following conjecture~\cite[Conjecture~11.5]{pestov1998cm} (see also~\cite[p.~4163]{pestov1998tams} and~\cite[Conjecture~1.1]{bartosova_zucker2019}).
+
+\medskip
+\noindent\textbf{Pestov's Conjecture.}
+\emph{For a Hausdorff topological group $G$, the canonical morphism $S(G) \to E(M(G))$ is an isomorphism of $G$-ambits---equivalently, continuous equivariant maps to minimal $G$-flows separate the points of $S(G)$---if and only if $G$ is precompact.}
+\medskip
+
+Substantial positive evidence accumulated in support of this conjecture.
+Glasner and Weiss~\cite{glasner_weiss1983} established $S(\Z) \not\cong E(M(\Z))$.
+Using the Kechris--Pestov--Todorcevic correspondence~\cite{kpt2005}, Barto{\v{s}}ov{\'a} and Zucker~\cite{bartosova_zucker2019} proved $S(G) \not\cong E(M(G))$ for the infinite symmetric group $S_\infty$ and for the automorphism groups of the random $K_n$-free graph and the random $r$-uniform hypergraph.
+Subsequently, Glasner, Tsankov, Weiss, and Zucker~\cite{gtwz2021} proved Bernoulli disjointness for every infinite discrete group $G$ (with a short Lov{\'a}sz Local Lemma proof given by Bernshteyn~\cite{bernshteyn2020}), confirming Pestov's conjecture for \emph{all} infinite discrete groups.
+
+In this paper we show that Pestov's conjecture is false in general: in sharp contrast to the discrete case~\cite{gtwz2021}, a counterexample already exists among locally compact, second countable, non-discrete topological groups.
+
+\paragraph{Relation to prior work.}
+By Veech's theorem, every locally compact group acts freely (hence effectively) on its universal minimal flow $M(G)$ (see~\cite[Theorem~6.4 and Theorem~12.2]{pestov1998cm}); in particular, no nontrivial locally compact group is extremely amenable, so the extremely amenable examples of~\cite{pestov1998cm,pestov1998tams} do not apply to locally compact groups.
+Prior confirmations of Pestov's conjecture included Pestov's non-precompact examples~\cite{pestov1998cm,pestov1998tams}, all infinite discrete groups~\cite{glasner_weiss1983,gtwz2021,bernshteyn2020}, and selected oligomorphic automorphism groups of Fra{\"{i}}ss{\'e} structures~\cite{bartosova_zucker2019}; to the best of our knowledge from this literature, the status of the conjecture for general non-discrete locally compact groups had remained open.
+In our example, the Bernoulli-disjointness obstruction of~\cite{gtwz2021} breaks down because the leaf stabilizer $\fixLeaf$ is an \emph{infinite} compact open subgroup.
+Indeed, the natural compact-open analogue of the Bernoulli shift on the leaf orbit $\{(0,k) : k \in \N\} \cong G/\fixLeaf$ is $\{0,1\}^{\N}$ with $(z \cdot g)(k) := z(g_0(k))$, which is not disjoint from minimal $G$-flows: letting $\Omega_0 := \{y \in \{0,1\}^{\N} : \forall m \in \N,\; y(2m)+y(2m+1)=1\}$ (a minimal $G$-flow since $G$ preserves sibling pairs $\{2m,2m+1\}$ and swaps them arbitrarily), the closed $G$-invariant subset
+\[
+  J := \bigl\{(y,z) \in \Omega_0 \times \{0,1\}^{\N} : \forall m \in \N,\; y(2m)=z(2m) \text{ or } y(2m+1)=z(2m+1)\bigr\}
+\]
+projects onto both factors yet omits $(y, 1-y)$, giving a proper joining (an expository observation not separately formalized in Lean).
+Theorem~\ref{thm:main} shows much more: every $G$-ambit is a factor of the enveloping ambit $E(\Omega)$ of a single minimal flow $\Omega$.
+
+Let $V := \N \times \N$ be the vertex set of the \emph{binary canopy tree}, where level $0$ consists of leaves $(0,k)$ and the parent of $(n,k)$ is $(n+1, \lfloor k/2 \rfloor)$.
+Let $G$ be the group of level-preserving automorphisms
+\[
+  G := \Bigl\{ g = (g_n)_{n \in \N} \in \prod_{n \in \N} \Sym(\N) \;\Big|\; \forall n,k \in \N,\; \lfloor g_n(k)/2 \rfloor = g_{n+1}(\lfloor k/2 \rfloor) \Bigr\},
+\]
+equipped with the topology of pointwise convergence on the discrete set $V$.
+Let $\Omega := \{0,1\}^V$ be the compact Cantor space of independent child orderings, on which $G$ acts continuously on the right by pulling back sibling labels (Section~\ref{sec:ordering}).
+
+\begin{theorem}[Counterexample to Pestov's conjecture]
+\label{thm:main}
+Let $G$ be the level-preserving automorphism group of the binary canopy tree equipped with the topology of pointwise convergence on $V = \N \times \N$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $G$ is a Hausdorff, locally compact, second countable, non-discrete, non-precompact topological group.
+  \item The compact $G$-flow $\Omega = \{0,1\}^V$ of child orderings is minimal, and its enveloping ambit $(E(\Omega), \iota_\Omega(1))$ is a greatest $G$-ambit.
+  \item $E(\Omega)$ contains a closed $G$-invariant minimal subflow $M \subseteq E(\Omega)$, and every such $M$ is a universal minimal flow for $G$.
+  \item For every compact Hausdorff greatest $G$-ambit $(S, s_0)$ and every compact Hausdorff universal minimal flow $M$ of $G$, there exists a unique canonical morphism of pointed $G$-flows $\phi : S \to E(M)$ (sending $s_0 \mapsto \iota_M(1)$), and $\phi$ is a homeomorphism.
+\end{enumerate}
+\end{theorem}
+
+\begin{corollary}[Point separation by minimal flows]
+\label{cor:separation}
+Let $G$ be as in Theorem~\ref{thm:main}, and let $(S, s_0)$ be any compact Hausdorff greatest $G$-ambit.
+Continuous equivariant maps from $S$ to minimal $G$-flows separate the points of $S$.
+In fact, maps into the single minimal flow $\Omega$ already separate all points of $S$.
+(The first assertion follows directly from Theorem~\ref{thm:main}(iv) via~\cite[Corollary~11.3]{pestov1998cm}, and both assertions are proved in Section~\ref{sec:main-proof} from Theorem~\ref{thm:main}(ii); not a separate Lean declaration.)
+\end{corollary}
+
+\begin{remark}[Full automorphism group of the binary canopy tree]
+\label{rem:canopy-tree}
+Consider the unrooted tree $\mathcal{T}$ on vertex set $V = \N \times \N$ with an undirected edge between each $(n,k)$ and its parent $(n+1, \lfloor k/2 \rfloor)$.
+Every vertex $(0,k)$ on level $0$ has degree $1$ (its unique neighbor is $(1, \lfloor k/2 \rfloor)$), whereas every vertex $(n,k)$ with $n \ge 1$ has degree $3$ (its two children $(n-1,2k)$ and $(n-1,2k+1)$ together with its parent $(n+1,\lfloor k/2 \rfloor)$).
+Because every step along an edge changes the level coordinate by $\pm 1$, any path from $(n,k)$ to a degree-$1$ vertex has length at least $n$, and descending to $(0, 2^n k)$ attains length $n$.
+Thus the graph distance from $(n,k)$ to the set of leaves is exactly $n$.
+Every graph automorphism of $\mathcal{T}$ preserves the set of degree-$1$ vertices and graph distances, hence preserves every level $n \in \N$ and therefore preserves the unique neighbor of $(n,k)$ at level $n+1$, namely its parent $(n+1,\lfloor k/2 \rfloor)$.
+Consequently, $G$ is canonically isomorphic as a topological group to the full automorphism group $\Aut(\mathcal{T})$ of the binary canopy tree.
+This graph-theoretic identification is an expository remark and is not separately formalized in the Lean~4 development, which works directly with the explicit group $G$.
+\end{remark}
+
+\begin{remark}[Precompactness and Polish structure]
+\label{rem:precompact}
+In Theorem~\ref{thm:main}(i), \emph{precompactness} is defined directly via left translates of identity neighborhoods: a topological group $H$ is precompact if for every neighborhood $U \in \mathcal{N}(1)$ there exists a finite set $F \subseteq H$ such that $F \cdot U = H$ (total boundedness in the left uniformity; cf.~\cite[pp.~1--3]{bartosova_zucker2019}).
+A Hausdorff uniform space is totally bounded if and only if its completion is compact, so this coincides with the completion-based definition of precompactness in~\cite[p.~3]{bartosova_zucker2019}.
+Taking inverses shows that $F \cdot U = H$ holds if and only if $U^{-1} \cdot F^{-1} = H$, so left and right precompactness coincide.
+Moreover, because $G$ is locally compact and Hausdorff, it is complete in its left uniformity (every left-Cauchy net eventually lies in a translate of a compact identity neighborhood), so non-precompactness is equivalent to non-compactness.
+Finally, every locally compact, Hausdorff, second countable space is Polish; moreover, $G$ is a closed subgroup of $\Sym(V) \cong S_\infty$, since preservation of levels and of the parent relation is a closed condition in the pointwise topology.
+Thus $G$ is a locally compact, non-compact, non-discrete Polish group.
+In our Lean~4 formalization, the explicit properties listed in Theorem~\ref{thm:main}(i) are machine-checked directly, while these standard topological equivalences are noted here for context.
+\end{remark}
+
+\paragraph{Overview of the proof.}
+The group $G$ combines an infinite compact open leaf stabilizer $\fixLeaf = \{g \in G : g_0(0) = 0\}$ (because fixing the infinite ray $(n,0)_{n \in \N}$ traps the image of every vertex $(n,k)$ inside the finite set $\{0,1,\dots,2^k-1\}$) with an infinite leaf orbit $G \cdot (0,0)$, making $G$ non-discrete, locally compact, and non-precompact (Sections~\ref{sec:tree} and~\ref{sec:ordering}).
+
+At the dynamical core (Section~\ref{sec:coding}), each element $x \in \Omega = \{0,1\}^V$ specifies a binary ordering of every pair of sibling vertices.
+Because any finite strip of levels can be matched top-down by an element of $G$, the compact flow $\Omega$ is minimal.
+Yet its enveloping ambit $E(\Omega) \subseteq \Omega^\Omega$ already realizes the Samuel compactification of $G$ for the left uniformity.
+Given any finite set $F \subset V$, every vertex $(n,k) \in F$ lies in the finite downward triangle $\{(m,j) : m+j \le H\}$ beneath a single apex $(H,0)$ with $H = 1 + \max(\{0\} \cup \{n+k : (n,k) \in F\})$.
+Once the image of the constant ordering $x_0 \equiv 0$ fixes the sibling labels on this triangle, downward induction from $(H,0)$ shows that the action of $g \in G$ on $F$ is completely determined by the single integer $g_H(0) \in \N$.
+Crucially, for any arbitrary subset $S \subseteq \N$, the membership predicate $g_H(0) \in S$ is detected by a single bit: comparing the pullback of $x_0$ and of the indicator ordering $x_S(n,j) = \mathbf{1}_{j \in S}$ at the single vertex $(H-1, 0)$ (Lemma~\ref{lem:readAt}).
+This one-bit readout implies that for every $B \subseteq G$ and $U \in \mathcal{N}(1)$, every $z \in \Omega^\Omega$ has a neighborhood $W$ that cannot simultaneously meet $\tau(B)$ and $\tau(G \setminus B \cdot U)$ (Proposition~\ref{prop:copy-near}), which forces the graph closure of every ambit orbit map to have single-valued fibers and proves that any compact Hausdorff ambit admitting a continuous readout into $\Omega^\Omega$ is a greatest ambit (Theorem~\ref{thm:greatest-of-readout}).
+
+Finally, if $X$ is any compact $G$-flow admitting a surjective $G$-map $f : X \to \Omega$, picking an arbitrary (not necessarily continuous) set-theoretic section $j : \Omega \to X$ yields a \emph{continuous} readout $E(X) \to \Omega^\Omega$, $u \mapsto (x \mapsto f(u(j(x))))$, because the product topology on $E(X) \subseteq X^X$ evaluates each coordinate at the fixed point $j(x)$.
+Therefore both $E(\Omega)$ and $E(M)$ (for every universal minimal flow $M$ of $G$) are greatest $G$-ambits, forcing the canonical ambit morphism $S(G) \to E(M(G))$ to be a homeomorphism (Section~\ref{sec:main-proof}).
+
+\section{Topological Dynamics Preliminaries}
+\label{sec:dynamics}
+
+Throughout this section, $G$ is a topological group (in fact, the definitions below only require $G$ to be a group with a topology) and $X, Y, Z$ are topological spaces.
+We record the basic properties of right flows, enveloping ambits, minimal subflows, and graph-closure extensions in the exact form used in the proof.
+
+\begin{definition}[Right flows, morphisms, and universal objects]
+\label{def:flows}
+A \emph{right $G$-action} (or \emph{$G$-flow} when $X$ is compact Hausdorff) is a map $a : X \times G \to X$, written $(x,g) \mapsto x \cdot g$, that is jointly continuous and satisfies $x \cdot 1 = x$ and $x \cdot (gh) = (x \cdot g) \cdot h$ for all $x \in X$ and $g, h \in G$.
+\begin{enumerate}[label=\textup{(\alph*)}]
+  \item A \emph{$G$-morphism} $f : X \to Y$ between right actions is a continuous map satisfying $f(x \cdot g) = f(x) \cdot g$ for all $x \in X$ and $g \in G$.
+  \item A right action on $X$ is \emph{minimal} if $X \ne \emptyset$ and every orbit $\{x \cdot g : g \in G\}$ is dense in $X$.
+  \item A compact Hausdorff pointed right action $(X, s_0)$ is a \emph{greatest $G$-ambit} if $\{s_0 \cdot g : g \in G\}$ is dense in $X$ and for every compact Hausdorff right $G$-action $Z$ and every $z_0 \in Z$ with dense orbit, there exists a surjective $G$-morphism $f : X \to Z$ with $f(s_0) = z_0$.
+  \item A compact Hausdorff right action on $X$ is a \emph{universal minimal flow} if it is minimal and admits a surjective $G$-morphism onto every compact Hausdorff minimal right $G$-action.
+\end{enumerate}
+\end{definition}
+
+\begin{lemma}[Density extensions]
+\label{lem:density}
+Let $X$ and $Y$ be right $G$-spaces.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item If $X$ is compact, $Y$ is Hausdorff, and $f : X \to Y$ is continuous with dense image, then $f$ is surjective.
+  \item If $Y$ is Hausdorff, $s_0 \in X$ has dense orbit, $t_0 \in Y$, and $f : X \to Y$ is continuous with $f(s_0 \cdot g) = t_0 \cdot g$ for all $g \in G$, then $f$ is a $G$-morphism and $f(s_0) = t_0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (i), $f(X)$ is compact in the Hausdorff space $Y$, hence closed, so $f(X) = \cl{f(X)} = Y$.
+For (ii), taking $g = 1$ gives $f(s_0) = t_0$.
+For each fixed $g \in G$, the maps $y \mapsto f(y \cdot g)$ and $y \mapsto f(y) \cdot g$ are continuous from $X$ to the Hausdorff space $Y$, and for every $h \in G$ they agree on $s_0 \cdot h$:
+\[
+  f((s_0 \cdot h) \cdot g) = f(s_0 \cdot (hg)) = t_0 \cdot (hg) = (t_0 \cdot h) \cdot g = f(s_0 \cdot h) \cdot g.
+\]
+Since $\{s_0 \cdot h : h \in G\}$ is dense in $X$, the two maps coincide identically on $X$.
+\end{proof}
+
+\begin{definition}[Enveloping ambit]
+\label{def:envelope}
+Let $a$ be a right $G$-action on a topological space $X$.
+For $g \in G$, denote the right-translation map by $\rho_g : X \to X$, $\rho_g(x) := x \cdot g$.
+Equip $X^X$ with the product topology of pointwise convergence and define the \emph{enveloping ambit}
+\[
+  E(X) := \cl{\{\rho_g : g \in G\}} \subseteq X^X,
+\]
+with the subspace topology and the canonical map $\iota_X : G \to E(X)$, $\iota_X(g) := \rho_g$.
+\end{definition}
+
+Note that elements $u \in E(X)$ are arbitrary functions $X \to X$ in the pointwise closure of $\{\rho_g : g \in G\}$; no continuity of $u$ is required.
+
+\begin{lemma}[Enveloping ambit action]
+\label{lem:envelope-action}
+Let $X$ be a right $G$-space.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item If $X$ is compact, then $E(X)$ is compact; if $X$ is Hausdorff, then $E(X)$ is Hausdorff.
+  \item For every $u \in E(X)$ and $g \in G$, the map $u \cdot g : x \mapsto u(x) \cdot g$ belongs to $E(X)$, and $(u, g) \mapsto u \cdot g$ defines a continuous right $G$-action on $E(X)$.
+  \item We have $\iota_X(g) \cdot h = \iota_X(gh)$ for all $g, h \in G$, $\iota_X(1) = \id_X$, and the orbit $\{\iota_X(1) \cdot g : g \in G\} = \iota_X(G)$ is dense in $E(X)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part (i) holds by Tychonoff's theorem, because $E(X)$ is a closed subset of the compact (resp.\ Hausdorff) product space $X^X$.
+For (ii), fix $g \in G$ and consider the map $\Psi_g : X^X \to X^X$ given by $\Psi_g(u)(x) := u(x) \cdot g$.
+Since each coordinate projection $u \mapsto u(x) \cdot g$ is continuous, $\Psi_g$ is continuous, and $\Psi_g(\rho_h) = \rho_{hg}$ for all $h \in G$.
+Hence $\Psi_g(E(X)) \subseteq \cl{\Psi_g(\{\rho_h : h \in G\})} \subseteq E(X)$.
+The identity and associativity laws follow coordinatewise from those of $X$.
+Joint continuity of $(u, g) \mapsto u \cdot g$ into $E(X) \subseteq X^X$ reduces to continuity of each coordinate $(u, g) \mapsto u(x) \cdot g$, which is the composition of the continuous action $X \times G \to X$ with $(u, g) \mapsto (u(x), g)$.
+Part (iii) is immediate from the definitions and the density of $\{\rho_g : g \in G\}$ in its closure $E(X)$.
+\end{proof}
+
+\begin{proposition}[Universal minimal subflow inside a greatest ambit]
+\label{prop:minimal-subflow}
+Let $X$ be a compact right $G$-space.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item If $X \ne \emptyset$, then $X$ contains a nonempty closed $G$-invariant subset $M \subseteq X$ whose restricted $G$-action is minimal.
+  \item If $(X, s_0)$ is a greatest $G$-ambit and $M \subseteq X$ is a closed $G$-invariant subset on which the restricted action is minimal, then $M$ is a universal minimal flow for $G$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (i), let $\mathcal{L}$ be the collection of all nonempty closed $G$-invariant subsets of $X$, ordered by reverse inclusion.
+Then $X \in \mathcal{L}$.
+If $\mathcal{C} \subseteq \mathcal{L}$ is a nonempty chain, then $\bigcap \mathcal{C}$ is closed and $G$-invariant, and it is nonempty by compactness of $X$ and the finite intersection property.
+By Zorn's lemma, $\mathcal{L}$ contains a minimal element $M$ under inclusion.
+For every $y \in M$, the orbit closure $\cl{y \cdot G}$ is nonempty, closed, and $G$-invariant (by continuity of each right translation $t \mapsto t \cdot g$), and is contained in $M$ because $M$ is closed and $G$-invariant.
+By minimality of $M$, $\cl{y \cdot G} = M$, so the restricted action on $M$ is minimal.
+
+For (ii), note that $M$ is compact and Hausdorff as a closed subset of the compact Hausdorff space $X$.
+Let $Y$ be any compact Hausdorff minimal right $G$-space, and choose $y_0 \in Y$.
+Then $y_0 \cdot G$ is dense in $Y$, so the greatest-ambit property yields a $G$-morphism $f : X \to Y$ with $f(s_0) = y_0$.
+Its restriction $r := f|_M : M \to Y$ is a $G$-morphism.
+Picking any $m \in M$, the image $r(M)$ contains $r(m \cdot G) = r(m) \cdot G$, which is dense in $Y$ by minimality of $Y$; hence $r$ is surjective by Lemma~\ref{lem:density}(i).
+\end{proof}
+
+\begin{lemma}[Continuous extension via graph closure]
+\label{lem:extend-graph}
+Let $G$ be a set, let $X$ be a compact Hausdorff space, let $Y$ be a compact space, and let $f : G \to X$ and $k : G \to Y$ be maps such that $f(G)$ is dense in $X$.
+Define the graph closure
+\[
+  \Gamma(f,k) := \cl{\{(f(g), k(g)) : g \in G\}} \subseteq X \times Y.
+\]
+Suppose that $\Gamma(f,k)$ has single-valued fibers over $X$: whenever $(x,y), (x,z) \in \Gamma(f,k)$, we have $y = z$.
+Then there exists a continuous map $F : X \to Y$ such that $F(f(g)) = k(g)$ for all $g \in G$.
+\end{lemma}
+
+\begin{proof}
+Since $X \times Y$ is compact, its closed subset $\Gamma := \Gamma(f,k)$ is compact.
+Let $\pi_1 : \Gamma \to X$ and $\pi_2 : \Gamma \to Y$ be the continuous coordinate projections.
+By hypothesis, $\pi_1$ is injective.
+Moreover, $\pi_1(\Gamma)$ contains $f(G)$, which is dense in $X$, so $\pi_1$ is surjective by Lemma~\ref{lem:density}(i).
+As a continuous bijection from a compact space to a Hausdorff space, $\pi_1 : \Gamma \to X$ is a homeomorphism.
+Setting $F := \pi_2 \circ \pi_1^{-1} : X \to Y$ yields a continuous map with $F(f(g)) = \pi_2(f(g), k(g)) = k(g)$ for every $g \in G$.
+\end{proof}
+
+\section{The Binary Canopy Tree Group and Its Leaf Stabilizer}
+\label{sec:tree}
+
+Let $V := \N \times \N$.
+We refer to $(n,k) \in V$ as the $k$-th vertex at level $n$, with level $0$ consisting of the leaves and the parent of $(n,k)$ given by $(n+1, \lfloor k/2 \rfloor)$ (using integer division on $\N$).
+
+\begin{definition}[The binary canopy tree group $G$]
+\label{def:tree-group}
+Define $G$ to be the subgroup of $\prod_{n \in \N} \Sym(\N)$ consisting of all sequences of bijections $g = (g_n)_{n \in \N}$ satisfying the parent-compatibility condition
+\begin{equation}
+  \label{eq:parent}
+  \lfloor g_n(k)/2 \rfloor = g_{n+1}(\lfloor k/2 \rfloor)
+  \qquad \text{for all } n, k \in \N.
+\end{equation}
+We write $g(n,k) := g_n(k)$ for the coordinate evaluation $\mathrm{coord}(g) : V \to \N$, so that $(gh)(n,k) = g(n, h(n,k))$ and $1(n,k) = k$.
+We equip $G$ with the topology induced by the injection $\mathrm{coord} : G \hookrightarrow \N^V$, where $\N$ has the discrete topology and $\N^V$ has the product topology (the topology of pointwise convergence on $V$).
+\end{definition}
+
+It is immediate that $G$ is indeed a subgroup of $\prod_{n \in \N} \Sym(\N)$: the identity satisfies~\eqref{eq:parent}, composition preserves~\eqref{eq:parent}, and if $g$ satisfies~\eqref{eq:parent} then, since $g_{n+1}$ is injective, the identity $\lfloor g_n^{-1}(k)/2 \rfloor = g_{n+1}^{-1}(\lfloor k/2 \rfloor)$ follows from
+\[
+  g_{n+1}(\lfloor g_n^{-1}(k)/2 \rfloor) = \lfloor g_n(g_n^{-1}(k))/2 \rfloor = \lfloor k/2 \rfloor = g_{n+1}(g_{n+1}^{-1}(\lfloor k/2 \rfloor)),
+\]
+so $g^{-1} \in G$.
+
+\begin{lemma}[Basic topological properties of $G$]
+\label{lem:tree-topgroup}
+With the topology of pointwise convergence on $V$:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $G$ is a Hausdorff, second countable topological group.
+  \item For every neighborhood $U \in \mathcal{N}(1)$ in $G$, there exists a finite subset $F \subset V$ such that every $g \in G$ satisfying $g(v) = v_2$ for all $v = (v_1, v_2) \in F$ belongs to $U$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Since $\N$ is discrete and countable, $\N^V$ is Hausdorff and second countable, and the topological embedding $\mathrm{coord} : G \hookrightarrow \N^V$ transfers both properties to $G$.
+For continuity of multiplication $(g,h) \mapsto gh$, fix $(n,k) \in V$ and $(g_0, h_0) \in G \times G$.
+Because the map $(g,h) \mapsto h(n,k)$ is continuous into discrete $\N$, on a neighborhood of $(g_0, h_0)$ we have $h(n,k) = h_0(n,k)$ and therefore $(gh)(n,k) = g(n, h_0(n,k))$, which is continuous in $g$.
+For continuity of inversion $g \mapsto g^{-1}$, fix $(n,k) \in V$ and $g_0 \in G$, and set $m := g_0^{-1}(n,k)$.
+On a neighborhood of $g_0$, we have $g(n,m) = g_0(n,m) = k = g(n, g^{-1}(n,k))$, whence $g^{-1}(n,k) = m = g_0^{-1}(n,k)$ by injectivity of $g_n$.
+Thus $g \mapsto g^{-1}$ is locally constant at every coordinate, hence continuous.
+
+For (ii), by definition of the product topology on $\N^V$, any neighborhood of $\mathrm{coord}(1)$ contains a basic cylinder determined by a finite subset $F \subset V$.
+Since $\N$ is discrete, any $g \in G$ agreeing with $\mathrm{coord}(1)$ on $F$ lies in $U$.
+\end{proof}
+
+We now show that the stabilizer of the leaf $(0,0)$,
+\[
+  \fixLeaf := \{g \in G : g(0,0) = 0\},
+\]
+is a compact open subgroup of $G$.
+
+\begin{lemma}[Bounding images under $\fixLeaf$]
+\label{lem:stab-bound}
+Let $g \in \fixLeaf$. Then:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $g^{-1} \in \fixLeaf$;
+  \item $g(n,0) = 0$ for every $n \in \N$;
+  \item $g(n,k) < 2^k$ for all $n, k \in \N$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (i), $g(0, g^{-1}(0,0)) = 0 = g(0,0)$, so injectivity of $g_0$ gives $g^{-1}(0,0) = 0$.
+Part (ii) follows by induction on $n$: the base $n=0$ is $g(0,0) = 0$, and the induction step uses $g(n+1,0) = \lfloor g(n,0)/2 \rfloor = \lfloor 0/2 \rfloor = 0$.
+
+For (iii), we prove by induction on $d \in \N$ that $k \le d$ implies $g(n,k) < 2^d$ for all $n \in \N$.
+If $d = 0$, then $k = 0$ and $g(n,0) = 0 < 1 = 2^0$ by (ii).
+For the step from $d$ to $d+1$, assume $k \le d+1$.
+Then $\lfloor k/2 \rfloor \le d$, so the induction hypothesis at level $n+1$ yields
+\[
+  \lfloor g(n,k)/2 \rfloor = g(n+1, \lfloor k/2 \rfloor) < 2^d,
+\]
+and therefore $g(n,k) < 2 \cdot 2^d = 2^{d+1}$.
+Setting $d = k$ gives $g(n,k) < 2^k$.
+\end{proof}
+
+\begin{proposition}[Compactness of the leaf stabilizer and local compactness of $G$]
+\label{prop:locally-compact}
+The leaf stabilizer $\fixLeaf$ is a compact open neighborhood of $1$ in $G$.
+Consequently, $G$ is locally compact.
+\end{proposition}
+
+\begin{proof}
+Because $g \mapsto g(0,0)$ is continuous into discrete $\N$, $\fixLeaf$ is an open neighborhood of $1$ in $G$.
+By Lemma~\ref{lem:stab-bound}(iii), $\mathrm{coord}(\fixLeaf)$ is contained in the compact product space
+\[
+  K := \prod_{(n,k) \in V} \{0, 1, \dots, 2^k - 1\} \subseteq \N^V.
+\]
+Since $\mathrm{coord} : G \hookrightarrow \N^V$ is a topological embedding, to prove that $\fixLeaf$ is compact it suffices to show that $\mathrm{coord}(\fixLeaf)$ is closed in $\N^V$.
+
+Let $p \in \cl{\mathrm{coord}(\fixLeaf)} \subseteq \N^V$.
+For every finite subset $F \subset V$, the cylinder $\{q \in \N^V : q|_F = p|_F\}$ is a neighborhood of $p$, so there exists $g \in \fixLeaf$ with $g(v) = p(v)$ for all $v \in F$.
+We claim that for every $n \in \N$, the map $k \mapsto p(n,k)$ is a bijection $\N \to \N$:
+\begin{itemize}
+  \item \emph{Injectivity:} given $j, k \in \N$ with $p(n,j) = p(n,k)$, approximate $p$ on $F = \{(n,j), (n,k)\}$ by some $g \in \fixLeaf$; then $g(n,j) = g(n,k)$, whence $j = k$.
+  \item \emph{Surjectivity:} fix $k \in \N$, and set $F := \{(n,j) : 0 \le j < 2^k\}$.
+  Choose $g \in \fixLeaf$ agreeing with $p$ on $F$, and define $j := g^{-1}(n,k)$.
+  By Lemma~\ref{lem:stab-bound}(i) and~(iii), $g^{-1} \in \fixLeaf$ and hence $j < 2^k$, so $(n,j) \in F$.
+  Therefore $p(n,j) = g(n, g^{-1}(n,k)) = k$.
+\end{itemize}
+Thus $r_n : k \mapsto p(n,k)$ defines an element $r = (r_n)_{n \in \N} \in \prod_{n \in \N} \Sym(\N)$.
+Approximating $p$ on $\{(n,k), (n+1,\lfloor k/2 \rfloor)\}$ by an element of $\fixLeaf$ verifies $\lfloor p(n,k)/2 \rfloor = p(n+1,\lfloor k/2 \rfloor)$, so $r \in G$.
+Finally, approximating $p$ on $\{(0,0)\}$ gives $p(0,0) = 0$, so $r \in \fixLeaf$ and $\mathrm{coord}(r) = p$.
+Hence $\mathrm{coord}(\fixLeaf)$ is closed in $\N^V$ and contained in the compact set $K$, proving that $\fixLeaf$ is compact.
+Since $G$ is a topological group with a compact neighborhood of the identity, $G$ is locally compact.
+\end{proof}
+
+\section{Child Orderings, Strip Matching, and Non-Precompactness}
+\label{sec:ordering}
+
+We now construct the compact minimal $G$-flow $\Omega$ of independent child orderings and use its strip-matching property to establish minimality, non-precompactness, and non-discreteness of $G$.
+
+Let $\Omega := \{0,1\}^V$ with the product topology (where $\{0,1\}$ is discrete; in Lean, $\{0,1\}$ is $\mathrm{Bool}$ with $0 \leftrightarrow \mathsf{false}$ and $1 \leftrightarrow \mathsf{true}$, and we write $\bar{b} := 1 - b$ for Boolean negation).
+By Tychonoff's theorem, $\Omega$ is compact and Hausdorff.
+
+\begin{definition}[Sibling labels and pullback action]
+\label{def:ordering}
+For $x \in \Omega$ and $n, k, j \in \N$, $b \in \{0,1\}$, define:
+\begin{align*}
+  \lbl(x, n, k) &:= \begin{cases} x(n, \lfloor k/2 \rfloor) & \text{if } k \text{ is even}, \\ \overline{x(n, \lfloor k/2 \rfloor)} & \text{if } k \text{ is odd}, \end{cases} \\
+  \ch(x, n, j, b) &:= \begin{cases} 2j & \text{if } b = x(n,j), \\ 2j+1 & \text{if } b \ne x(n,j). \end{cases}
+\end{align*}
+For $x \in \Omega$ and $g \in G$, define the pullback $\pull(x,g) \in \Omega$ by
+\[
+  \pull(x,g)(n,k) := \lbl\bigl(x, n, g(n, 2k)\bigr).
+\]
+\end{definition}
+
+Intuitively, the bit $x(n,j)$ assigns a binary label to the left child $(n,2j)$ of $(n+1,j)$, while the right child $(n,2j+1)$ receives the opposite bit $\overline{x(n,j)}$; $\ch(x,n,j,b)$ recovers the unique child of $(n+1,j)$ carrying label $b$.
+
+\begin{lemma}[Properties of labels and the pullback action]
+\label{lem:ordering-props}
+For all $x \in \Omega$, $g, h \in G$, $n, j, k, i \in \N$, and $b \in \{0,1\}$:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item The functions $\lbl$ and $\ch$ satisfy the identities
+  \begin{align*}
+    \lbl(x,n,2j) &= x(n,j), &
+    \lbl(x,n,2j+1) &= \overline{x(n,j)}, \\
+    \lfloor \ch(x,n,j,b)/2 \rfloor &= j, &
+    \lbl(x,n,\ch(x,n,j,b)) &= b,
+  \end{align*}
+  together with $\ch(x,n,\lfloor k/2 \rfloor, \lbl(x,n,k)) = k$.
+  \item \textup{(Sibling uniqueness)} If $\lfloor i/2 \rfloor = \lfloor j/2 \rfloor$ and $\lbl(x,n,i) = \lbl(x,n,j)$, then $i = j$.
+  \item $\lbl(\pull(x,g), n, k) = \lbl(x, n, g(n,k))$.
+  \item The map $(x,g) \mapsto \pull(x,g)$ defines a continuous right $G$-action on $\Omega$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part (i) is immediate by inspecting the cases $b = x(n,j)$ versus $b \ne x(n,j)$ and even versus odd $k$.
+Part (ii) follows by applying $\ch(x,n,\cdot,\cdot)$ to both equalities and using the final identity of~(i).
+For (iii), write $k = 2j$ or $k = 2j+1$.
+If $k = 2j$, both sides equal $\lbl(x,n,g(n,2j))$ directly.
+If $k = 2j+1$, then by~\eqref{eq:parent} we have
+\[
+  \lfloor g(n,2j+1)/2 \rfloor = g(n+1, j) = \lfloor g(n,2j)/2 \rfloor,
+\]
+while $g(n,2j+1) \ne g(n,2j)$ by injectivity of $g_n$.
+By~(ii), $\lbl(x,n,g(n,2j+1)) \ne \lbl(x,n,g(n,2j))$, and since the values lie in $\{0,1\}$,
+\[
+  \lbl(\pull(x,g), n, 2j+1) = \overline{\pull(x,g)(n,j)} = \overline{\lbl(x,n,g(n,2j))} = \lbl(x,n,g(n,2j+1)).
+\]
+For (iv), $\pull(x,1)(n,k) = \lbl(x,n,2k) = x(n,k)$, and by~(iii),
+\begin{align*}
+  \pull(\pull(x,g), h)(n,k)
+  &= \lbl(\pull(x,g), n, h(n,2k)) \\
+  &= \lbl(x, n, g(n, h(n,2k))) = \pull(x, gh)(n,k).
+\end{align*}
+Each map $x \mapsto \lbl(x,n,k)$ is continuous because it depends only on the single coordinate $(n, \lfloor k/2 \rfloor)$.
+For fixed $(n,k) \in V$ and $(x_0, g_0) \in \Omega \times G$, the value $g(n,2k)$ is locally constant near $g_0$, so $(x,g) \mapsto \lbl(x,n,g(n,2k))$ agrees on a neighborhood of $(x_0, g_0)$ with the continuous map $(x,g) \mapsto \lbl(x,n,g_0(n,2k))$.
+Hence $\pull : \Omega \times G \to \Omega$ is jointly continuous.
+\end{proof}
+
+We write $\Omega$ for this compact Hausdorff right $G$-flow, and $\tau_g : \Omega \to \Omega$ for the translation $\tau_g(x) := \pull(x,g)$.
+
+\begin{proposition}[Strip matching and minimality of $\Omega$]
+\label{prop:matching}
+For all $x, y \in \Omega$ and every height $H \in \N$, there exists an automorphism $\match(x,y,H) \in G$ such that:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $\match(x,y,H)(n,k) = k$ for all $n \ge H$ and $k \in \N$;
+  \item $\pull(x, \match(x,y,H))(n,k) = y(n,k)$ for all $n < H$ and $k \in \N$.
+\end{enumerate}
+Consequently, every $G$-orbit in $\Omega$ is dense, and the $G$-flow $\Omega$ is minimal.
+\end{proposition}
+
+\begin{proof}
+Given $n \in \N$ and a bijection $p \in \Sym(\N)$, define $\mathrm{lift}(x,y,n,p) : \N \to \N$ by
+\[
+  \mathrm{lift}(x,y,n,p)(k) := \ch\bigl(x, n, p(\lfloor k/2 \rfloor), \lbl(y, n, k)\bigr).
+\]
+The map $k \mapsto \ch(y, n, p^{-1}(\lfloor k/2 \rfloor), \lbl(x, n, k))$ is its two-sided inverse. Indeed, writing $\ell := \mathrm{lift}(x,y,n,p)(k)$, Lemma~\ref{lem:ordering-props}(i) yields
+\begin{align*}
+  \ch\bigl(y, n, p^{-1}(\lfloor \ell/2 \rfloor), \lbl(x, n, \ell)\bigr)
+  &= \ch\bigl(y, n, p^{-1}(p(\lfloor k/2 \rfloor)), \lbl(y, n, k)\bigr) \\
+  &= \ch\bigl(y, n, \lfloor k/2 \rfloor, \lbl(y, n, k)\bigr) = k,
+\end{align*}
+and the reverse composition holds by swapping $(x,p)$ with $(y,p^{-1})$.
+Thus $\mathrm{lift}(x,y,n,p) \in \Sym(\N)$.
+
+Now define $m_n \in \Sym(\N)$ by downward recursion on $n$ from $H$:
+\[
+  m_n := \begin{cases} \mathrm{lift}(x, y, n, m_{n+1}) & \text{if } n < H, \\ \id_\N & \text{if } n \ge H. \end{cases}
+\]
+We verify~\eqref{eq:parent}: if $n < H$, then $\lfloor m_n(k)/2 \rfloor = m_{n+1}(\lfloor k/2 \rfloor)$ by Lemma~\ref{lem:ordering-props}(i); if $n \ge H$, then $n+1 \ge H$, so both $m_n$ and $m_{n+1}$ are $\id_\N$ and~\eqref{eq:parent} holds trivially.
+Hence $\match(x,y,H) := (m_n)_{n \in \N} \in G$ satisfies~(i).
+For~(ii), if $n < H$ and $k \in \N$, then Lemma~\ref{lem:ordering-props}(i) gives
+\begin{align*}
+  \pull(x, \match(x,y,H))(n,k)
+  &= \lbl\bigl(x, n, \ch(x, n, m_{n+1}(k), \lbl(y, n, 2k))\bigr) \\
+  &= \lbl(y, n, 2k) = y(n,k).
+\end{align*}
+
+To conclude minimality, note $\Omega \ne \emptyset$ (containing the constant ordering $x_0 \equiv 0$).
+Given any $x, y \in \Omega$ and any neighborhood $U \in \mathcal{N}(y)$ in $\Omega$, choose a finite subset $F \subset V$ such that every $z \in \Omega$ agreeing with $y$ on $F$ lies in $U$.
+Setting $H := 1 + \max(\{0\} \cup \{v_1 : v \in F\})$, property~(ii) ensures that $\pull(x, \match(x,y,H))$ agrees with $y$ on $F$, hence lies in $U$.
+Thus $x \cdot G$ is dense in $\Omega$ for every $x \in \Omega$.
+\end{proof}
+
+Strip matching immediately shows that $G$ is neither precompact nor discrete.
+
+\begin{proposition}[Non-precompactness and non-discreteness of $G$]
+\label{prop:nonprecompact}
+The topological group $G$ is neither precompact nor discrete.
+\end{proposition}
+
+\begin{proof}
+We first show by induction on $k \in \N$ that for every $g \in G$ and $n \in \N$, if $g(n,0) \le k$, then $g(n+k,0) = 0$.
+The base $k = 0$ is immediate.
+For the step from $k$ to $k+1$, if $g(n,0) \le k+1$, then by~\eqref{eq:parent} we have $g(n+1,0) = \lfloor g(n,0)/2 \rfloor \le k$, so the induction hypothesis at level $n+1$ gives $g(n+k+1,0) = 0$.
+
+Next, for any $k \in \N$, let $x_0 \equiv 0$ and $x_1 \equiv 1$ in $\Omega$, and set $g := \match(x_0, x_1, k+1) \in G$.
+We claim that $g(0,0) > k$.
+Indeed, if $g(0,0) \le k$, then the previous claim gives $g(k,0) = 0$; yet Proposition~\ref{prop:matching}(ii) at $(k,0)$ yields
+\[
+  1 = x_1(k,0) = \pull(x_0, g)(k,0) = \lbl(x_0, k, g(k,0)) = \lbl(x_0, k, 0) = x_0(k,0) = 0,
+\]
+a contradiction.
+Thus the leaf orbit $\{g(0,0) : g \in G\}$ is unbounded in $\N$.
+
+Suppose for contradiction that $G$ is precompact.
+Since $\fixLeaf \in \mathcal{N}(1)$, there exists a finite subset $F \subseteq G$ with $F \cdot \fixLeaf = G$.
+Set $M := \max(\{0\} \cup \{a(0,0) : a \in F\})$, and choose $g \in G$ with $g(0,0) > M$.
+Writing $g = ab$ with $a \in F$ and $b \in \fixLeaf$, we obtain
+\[
+  M < g(0,0) = a(0, b(0,0)) = a(0,0) \le M,
+\]
+a contradiction.
+Hence $G$ is not precompact.
+
+Finally, suppose for contradiction that $G$ is discrete.
+Then $\{1\} \in \mathcal{N}(1)$, so Lemma~\ref{lem:tree-topgroup}(ii) gives a finite subset $F \subset V$ such that every $g \in G$ fixing $F$ pointwise equals $1$.
+Set $k := 1 + \max(\{0\} \cup \{v_2 : v \in F\})$, let $x_0 \equiv 0$, define $y \in \Omega$ by $y(n,j) := \mathbf{1}_{\{j = k\}}$, and set $g := \match(x_0, y, 1) \in G$.
+By Proposition~\ref{prop:matching}(i), $g(n,i) = i$ for all $n \ge 1$ and $i \in \N$.
+For any $(0,i) \in F$, we have $i < k$, so $\lfloor i/2 \rfloor < k$ and therefore $\lfloor i/2 \rfloor \ne k$.
+By Proposition~\ref{prop:matching}(ii), $\pull(x_0, g)(0, \lfloor i/2 \rfloor) = y(0, \lfloor i/2 \rfloor) = 0 = x_0(0, \lfloor i/2 \rfloor)$, which implies $\lbl(\pull(x_0,g), 0, i) = \lbl(x_0, 0, i)$ regardless of the parity of $i$.
+By Lemma~\ref{lem:ordering-props}(iii), $\lbl(x_0, 0, g(0,i)) = \lbl(x_0, 0, i)$, while~\eqref{eq:parent} gives $\lfloor g(0,i)/2 \rfloor = g(1, \lfloor i/2 \rfloor) = \lfloor i/2 \rfloor$.
+Sibling uniqueness (Lemma~\ref{lem:ordering-props}(ii)) forces $g(0,i) = i$.
+Thus $g$ fixes every vertex of $F$, whence $g = 1$.
+However, Proposition~\ref{prop:matching}(ii) at $(0,k)$ gives
+\[
+  1 = y(0,k) = \pull(x_0, g)(0,k) = \pull(x_0, 1)(0,k) = x_0(0,k) = 0,
+\]
+a contradiction.
+Therefore $G$ is not discrete.
+\end{proof}
+
+\section{Tuple Coding and the Greatest Ambit Property}
+\label{sec:coding}
+
+We now prove the central dynamical property of $G$: the enveloping ambit $E(\Omega)$---and more generally $E(X)$ for any compact $G$-flow $X$ factoring onto $\Omega$---is already a greatest $G$-ambit.
+
+Let $x_0 \in \Omega$ denote the constant ordering $x_0(v) := 0$.
+For any subset $S \subseteq \N$, define the ordering $\flipAt(S) \in \Omega$ by
+\[
+  \flipAt(S)(n,j) := \mathbf{1}_{\{j \in S\}}.
+\]
+For $q \in \Omega^\Omega$, $S \subseteq \N$, and $d \in \N$, define the one-bit readout predicate
+\[
+  \readAt(q, S, d) \;:\Longleftrightarrow\; q(\flipAt(S))(d,0) \ne q(x_0)(d,0).
+\]
+
+\begin{lemma}[One-bit apex test]
+\label{lem:readAt}
+For every $g \in G$, every subset $S \subseteq \N$, and every $d \in \N$,
+\[
+  \readAt(\tau_g, S, d) \iff g(d+1, 0) \in S.
+\]
+\end{lemma}
+
+\begin{proof}
+Set $k := g(d,0)$.
+By~\eqref{eq:parent}, $\lfloor k/2 \rfloor = g(d+1, 0)$.
+By definition of $\tau_g$ and $\pull$,
+\[
+  \tau_g(\flipAt(S))(d,0) = \lbl(\flipAt(S), d, k)
+  \qquad\text{and}\qquad
+  \tau_g(x_0)(d,0) = \lbl(x_0, d, k).
+\]
+If $k$ is even, these two bits are $\mathbf{1}_{\{\lfloor k/2 \rfloor \in S\}}$ and $0$, which differ if and only if $\lfloor k/2 \rfloor \in S$.
+If $k$ is odd, these two bits are $\overline{\mathbf{1}_{\{\lfloor k/2 \rfloor \in S\}}}$ and $1$, which likewise differ if and only if $\lfloor k/2 \rfloor \in S$.
+Since $\lfloor k/2 \rfloor = g(d+1,0)$, the equivalence follows.
+\end{proof}
+
+For $z, q \in \Omega^\Omega$ and $H \in \N$, say that $q$ \emph{tracks} $z$ up to $H$, written $\Tracks(z, q, H)$, if
+\[
+  \lbl(q(x_0), n, k) = \lbl(z(x_0), n, k)
+  \qquad \text{for all } n \le H \text{ and } k \le H.
+\]
+Because the evaluation $q \mapsto \lbl(q(x_0), n, k)$ is continuous into discrete $\{0,1\}$ for each $(n,k)$, the set $\{q \in \Omega^\Omega : \Tracks(z, q, H)\}$ is an open neighborhood of $z$ in $\Omega^\Omega$.
+
+\begin{lemma}[Triangle determination]
+\label{lem:triangle}
+Let $z \in \Omega^\Omega$, $g, h \in G$, and $H \in \N$.
+Suppose that $\Tracks(z, \tau_g, H)$, $\Tracks(z, \tau_h, H)$, and $g(H,0) = h(H,0)$.
+Then $g(n,k) = h(n,k)$ for all $n, k \in \N$ with $n + k \le H$.
+\end{lemma}
+
+\begin{proof}
+We proceed by downward induction on $n \in \{0, 1, \dots, H\}$.
+For the base case $n = H$, the condition $H + k \le H$ forces $k = 0$, and $g(H,0) = h(H,0)$ holds by assumption.
+For the inductive step, assume the claim holds at level $n+1 \le H$, and let $k \in \N$ satisfy $n + k \le H$.
+We claim that $(n+1) + \lfloor k/2 \rfloor \le H$: indeed, if $k = 0$ then $(n+1) + 0 = n+1 \le H$, while if $k \ge 1$ then $\lfloor k/2 \rfloor \le k - 1$ and hence $(n+1) + \lfloor k/2 \rfloor \le n + k \le H$.
+By the induction hypothesis and~\eqref{eq:parent},
+\[
+  \lfloor g(n,k)/2 \rfloor = g(n+1, \lfloor k/2 \rfloor) = h(n+1, \lfloor k/2 \rfloor) = \lfloor h(n,k)/2 \rfloor.
+\]
+Moreover, since $n \le H$ and $k \le H$, Lemma~\ref{lem:ordering-props}(iii) and the tracking assumptions give
+\begin{align*}
+  \lbl(x_0, n, g(n,k))
+  &= \lbl(\tau_g(x_0), n, k) = \lbl(z(x_0), n, k) \\
+  &= \lbl(\tau_h(x_0), n, k) = \lbl(x_0, n, h(n,k)).
+\end{align*}
+Applying sibling uniqueness (Lemma~\ref{lem:ordering-props}(ii)) yields $g(n,k) = h(n,k)$.
+\end{proof}
+
+\begin{proposition}[Saturation coding]
+\label{prop:copy-near}
+Let $z \in \Omega^\Omega$, let $U \in \mathcal{N}(1)$ be an identity neighborhood in $G$, and let $B \subseteq G$ be an arbitrary subset.
+Then there exists a neighborhood $W \in \mathcal{N}(z)$ in $\Omega^\Omega$ such that whenever $g, h \in G$ satisfy $\tau_g \in W$, $\tau_h \in W$, and $g \in B$, there exists $a \in B$ with $a^{-1} h \in U$.
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:tree-topgroup}(ii), choose a finite subset $F \subset V$ such that every element of $G$ fixing $F$ pointwise lies in $U$.
+Define
+\[
+  d := \max\bigl(\{0\} \cup \{n + k : (n,k) \in F\}\bigr), \qquad H := d + 1,
+\]
+and set
+\[
+  S := \{a(H,0) : a \in B,\; \Tracks(z, \tau_a, H)\} \subseteq \N.
+\]
+Consider the subset $W \subseteq \Omega^\Omega$ defined by
+\[
+  W := \bigl\{q \in \Omega^\Omega : \Tracks(z, q, H) \;\wedge\; \bigl(\readAt(q, S, d) \leftrightarrow \readAt(z, S, d)\bigr)\bigr\}.
+\]
+Because the sets $\{q : \Tracks(z,q,H)\}$, $\{q : q(\flipAt(S))(d,0) = z(\flipAt(S))(d,0)\}$, and $\{q : q(x_0)(d,0) = z(x_0)(d,0)\}$ are all open neighborhoods of $z$ in $\Omega^\Omega$, their intersection is contained in $W$, so $W \in \mathcal{N}(z)$.
+
+Now let $g, h \in G$ satisfy $\tau_g \in W$, $\tau_h \in W$, and $g \in B$.
+Since $\Tracks(z, \tau_g, H)$ and $g \in B$, we have $g(H,0) \in S$, so $\readAt(\tau_g, S, d)$ holds by Lemma~\ref{lem:readAt}.
+Because both $\tau_g$ and $\tau_h$ lie in $W$, we deduce $\readAt(z, S, d)$ and hence $\readAt(\tau_h, S, d)$.
+Applying Lemma~\ref{lem:readAt} once more gives $h(H,0) \in S$.
+By definition of $S$, there exists $a \in B$ with $\Tracks(z, \tau_a, H)$ and $a(H,0) = h(H,0)$.
+For every $(n,k) \in F$, we have $n + k \le d < H$, so Lemma~\ref{lem:triangle} gives $a(n,k) = h(n,k)$.
+Hence $(a^{-1} h)(n,k) = a^{-1}(n, h(n,k)) = a^{-1}(n, a(n,k)) = k$ for every $(n,k) \in F$, which implies $a^{-1} h \in U$ by choice of $F$.
+\end{proof}
+
+\begin{theorem}[Readout criterion for greatest ambits]
+\label{thm:greatest-of-readout}
+Let $(X, s_0)$ be a compact Hausdorff right $G$-ambit.
+Suppose there exists a continuous map $r : X \to \Omega^\Omega$ such that $r(s_0 \cdot g) = \tau_g$ for every $g \in G$.
+Then $(X, s_0)$ is a greatest $G$-ambit.
+\end{theorem}
+
+\begin{proof}
+Let $(Z, t_0)$ be any compact Hausdorff right $G$-ambit.
+Consider the orbit maps $f : G \to X$, $f(g) := s_0 \cdot g$, and $k : G \to Z$, $k(g) := t_0 \cdot g$, and form the graph closure $\Gamma(f,k) \subseteq X \times Z$.
+We claim that $\Gamma(f,k)$ has single-valued fibers over $X$.
+
+Suppose for contradiction that $(x, y), (x, z) \in \Gamma(f,k)$ with $y \ne z$.
+Since $Z$ is Hausdorff, choose disjoint open neighborhoods $P \ni y$ and $Q \ni z$ in $Z$.
+Because the action $Z \times G \to Z$ is continuous and $y \cdot 1 = y \in P$, there exist neighborhoods $N \in \mathcal{N}(y)$ in $Z$ and $U \in \mathcal{N}(1)$ in $G$ such that $N \cdot U \subseteq P$.
+Set $B := \{g \in G : t_0 \cdot g \in N\}$.
+By Proposition~\ref{prop:copy-near} applied to $r(x) \in \Omega^\Omega$, $U$, and $B$, there exists $W \in \mathcal{N}(r(x))$ such that whenever $\tau_g, \tau_h \in W$ and $g \in B$, some $a \in B$ satisfies $a^{-1} h \in U$.
+
+Since $r$ is continuous, $r^{-1}(W) \in \mathcal{N}(x)$.
+Because $(x,y) \in \Gamma(f,k)$ and $N \in \mathcal{N}(y)$, there exists $g \in G$ with $s_0 \cdot g \in r^{-1}(W)$ and $t_0 \cdot g \in N$, so $\tau_g = r(s_0 \cdot g) \in W$ and $g \in B$.
+Likewise, because $(x,z) \in \Gamma(f,k)$ and $Q \in \mathcal{N}(z)$, there exists $h \in G$ with $s_0 \cdot h \in r^{-1}(W)$ and $t_0 \cdot h \in Q$, so $\tau_h = r(s_0 \cdot h) \in W$.
+By choice of $W$, there exists $a \in B$ with $a^{-1} h \in U$.
+Then $t_0 \cdot a \in N$, and therefore
+\[
+  t_0 \cdot h = (t_0 \cdot a) \cdot (a^{-1} h) \in N \cdot U \subseteq P.
+\]
+This contradicts $t_0 \cdot h \in Q$ and $P \cap Q = \emptyset$.
+
+Hence $\Gamma(f,k)$ has single-valued fibers over $X$.
+By Lemma~\ref{lem:extend-graph}, there exists a continuous map $F : X \to Z$ satisfying $F(s_0 \cdot g) = t_0 \cdot g$ for every $g \in G$.
+By Lemma~\ref{lem:density}(ii), $F$ is a $G$-morphism with $F(s_0) = t_0$; its image contains the dense orbit $t_0 \cdot G$, so $F$ is surjective by Lemma~\ref{lem:density}(i).
+Therefore $(X, s_0)$ is a greatest $G$-ambit.
+\end{proof}
+
+\begin{theorem}[Enveloping ambits of flows factoring onto $\Omega$]
+\label{thm:envelope-of-factor}
+Let $X$ be a compact Hausdorff right $G$-flow admitting a surjective $G$-morphism $f : X \to \Omega$.
+Then $(E(X), \iota_X(1))$ is a greatest $G$-ambit.
+In particular:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $(E(\Omega), \iota_\Omega(1))$ is a greatest $G$-ambit.
+  \item For every compact Hausdorff universal minimal flow $M$ of $G$, $(E(M), \iota_M(1))$ is a greatest $G$-ambit.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+By surjectivity of $f : X \to \Omega$ (using the axiom of choice), choose an arbitrary set-theoretic right inverse $j : \Omega \to X$ satisfying $f(j(x)) = x$ for every $x \in \Omega$.
+No continuity of $j$ is needed.
+Define $r : E(X) \to \Omega^\Omega$ by
+\[
+  r(u)(x) := f\bigl(u(j(x))\bigr) \qquad (u \in E(X),\; x \in \Omega).
+\]
+For each fixed $x \in \Omega$, the evaluation $E(X) \ni u \mapsto u(j(x)) \in X$ is continuous by definition of the product topology on $X^X$, and $f : X \to \Omega$ is continuous; hence each coordinate $u \mapsto r(u)(x)$ is continuous, so $r : E(X) \to \Omega^\Omega$ is continuous.
+Moreover, for every $g \in G$ and $x \in \Omega$, Lemma~\ref{lem:envelope-action}(iii) and equivariance of $f$ yield
+\[
+  r\bigl(\iota_X(1) \cdot g\bigr)(x) = r(\iota_X(g))(x) = f(j(x) \cdot g) = f(j(x)) \cdot g = x \cdot g = \tau_g(x),
+\]
+so $r(\iota_X(1) \cdot g) = \tau_g$.
+Since $E(X)$ is compact Hausdorff and $\iota_X(1) \cdot G$ is dense in $E(X)$ by Lemma~\ref{lem:envelope-action}, Theorem~\ref{thm:greatest-of-readout} implies that $(E(X), \iota_X(1))$ is a greatest $G$-ambit.
+
+Part~(i) follows immediately by taking $X = \Omega$ and $f = \id_\Omega$.
+For~(ii), since $\Omega$ is a compact Hausdorff minimal $G$-flow (Proposition~\ref{prop:matching}), universality of $M$ yields a surjective $G$-morphism $f : M \to \Omega$, and the general statement applies.
+\end{proof}
+
+\section{Proof of the Main Theorem and Point Separation}
+\label{sec:main-proof}
+
+We now assemble Theorem~\ref{thm:main} and deduce Corollary~\ref{cor:separation}.
+
+\begin{proposition}[Canonical isomorphism for arbitrary universal objects]
+\label{prop:canonical-iso}
+Let $(S, s_0)$ be any compact Hausdorff greatest $G$-ambit, and let $M$ be any compact Hausdorff universal minimal flow for $G$.
+Then there exists a unique $G$-morphism $\phi : S \to E(M)$ satisfying $\phi(s_0) = \iota_M(1)$; moreover, $\phi$ is a homeomorphism and satisfies $\phi(s_0 \cdot g) = \iota_M(g)$ for every $g \in G$.
+\end{proposition}
+
+\begin{proof}
+Since $E(M)$ is a compact Hausdorff $G$-ambit with distinguished point $\iota_M(1)$ (Lemma~\ref{lem:envelope-action}), the greatest-ambit property of $(S, s_0)$ provides a surjective $G$-morphism $F : S \to E(M)$ with $F(s_0) = \iota_M(1)$.
+Conversely, Theorem~\ref{thm:envelope-of-factor}(ii) shows that $(E(M), \iota_M(1))$ is a greatest $G$-ambit, so there exists a $G$-morphism $J : E(M) \to S$ with $J(\iota_M(1)) = s_0$.
+
+For every $g \in G$, equivariance of $F$ and $J$ gives
+\[
+  (J \circ F)(s_0 \cdot g) = J(F(s_0) \cdot g) = J(\iota_M(1) \cdot g) = J(\iota_M(1)) \cdot g = s_0 \cdot g.
+\]
+Since $s_0 \cdot G$ is dense in $S$ and $S$ is Hausdorff, the continuous maps $J \circ F$ and $\id_S$ coincide on $S$.
+Hence $F$ is injective, and being also surjective and continuous from a compact space to a Hausdorff space, $F$ is a homeomorphism $\phi : S \xrightarrow{\,\sim\,} E(M)$.
+Equivariance and Lemma~\ref{lem:envelope-action}(iii) give $\phi(s_0 \cdot g) = \iota_M(1) \cdot g = \iota_M(g)$ for all $g \in G$.
+If $L : S \to E(M)$ is any other $G$-morphism with $L(s_0) = \iota_M(1)$, then $L(s_0 \cdot g) = \iota_M(g) = \phi(s_0 \cdot g)$ for all $g \in G$, whence $L = \phi$ by density of $s_0 \cdot G$ and Hausdorffness of $E(M)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Part~(i) combines Lemma~\ref{lem:tree-topgroup}(i), Proposition~\ref{prop:locally-compact}, and Proposition~\ref{prop:nonprecompact}.
+Part~(ii) combines Proposition~\ref{prop:matching} and Theorem~\ref{thm:envelope-of-factor}(i).
+For~(iii), $E(\Omega)$ is compact and Hausdorff (Lemma~\ref{lem:envelope-action}(i)) and nonempty (containing $\iota_\Omega(1)$), so Proposition~\ref{prop:minimal-subflow}(i) yields a nonempty closed $G$-invariant minimal subflow $M \subseteq E(\Omega)$, and Proposition~\ref{prop:minimal-subflow}(ii) applied to the greatest ambit $(E(\Omega), \iota_\Omega(1))$ shows that every such $M$ is a universal minimal flow for $G$.
+Part~(iv) is Proposition~\ref{prop:canonical-iso}.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:separation}]
+Let $(S, s_0)$ be any compact Hausdorff greatest $G$-ambit.
+Because both $(S, s_0)$ and $(E(\Omega), \iota_\Omega(1))$ are greatest $G$-ambits (Theorem~\ref{thm:main}(ii)), the same argument as in Proposition~\ref{prop:canonical-iso} gives a homeomorphism of pointed $G$-flows $\psi : S \xrightarrow{\,\sim\,} E(\Omega)$.
+For each fixed $x \in \Omega$, the evaluation map $\mathrm{ev}_x : E(\Omega) \to \Omega$, $u \mapsto u(x)$, is continuous and satisfies $\mathrm{ev}_x(u \cdot g) = (u \cdot g)(x) = u(x) \cdot g = \mathrm{ev}_x(u) \cdot g$, so $\mathrm{ev}_x \circ \psi : S \to \Omega$ is a continuous $G$-morphism into the minimal $G$-flow $\Omega$.
+If $s_1, s_2 \in S$ are distinct, then $\psi(s_1) \ne \psi(s_2)$ as functions $\Omega \to \Omega$, so there exists $x \in \Omega$ with $(\mathrm{ev}_x \circ \psi)(s_1) \ne (\mathrm{ev}_x \circ \psi)(s_2)$.
+\end{proof}
+
+\section{Lean 4 Formalization and Verification}
+\label{sec:formalization}
+
+The complete proof of Theorem~\ref{thm:main} is formally verified in Lean~4 using toolchain \nolinkurl{leanprover/lean4:v4.35.0} and Mathlib (pinned to \nolinkurl{v4.35.0}), organized across $14$ modules ($1{,}081$ lines total) in the public repository at pinned commit
+\begin{center}
+  \url{https://github.com/tomato414941/truth-mines/tree/292f4bbecaf245c0b18abd9254c4f71b51a23c09/TruthMines/Pestov}
+\end{center}
+Table~\ref{tab:modules} summarizes the module layout and key formalized declarations in dependency order.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Lean~4 modules under \nolinkurl{TruthMines/Pestov/} at commit \nolinkurl{292f4bbe} ($14$ files, $1{,}081$ lines).}
+  \label{tab:modules}
+  \footnotesize
+  \begin{tabular}{@{}l r >{\raggedright\arraybackslash}p{10.4cm}@{}}
+    \toprule
+    Module & Lines & Primary formalized results \\
+    \midrule
+    \nolinkurl{Dynamics.lean} & 79 & \nolinkurl{Action}, \nolinkurl{Hom}, \nolinkurl{IsMinimal}, \nolinkurl{Greatest}, \nolinkurl{UniversalMinimal}, \nolinkurl{hom_of_dense}, \nolinkurl{onto_of_dense} \\
+    \nolinkurl{Envelope.lean} & 77 & \nolinkurl{Envelope}, \nolinkurl{embed}, \nolinkurl{envelopeAction}, \nolinkurl{envelope_ambit} \\
+    \nolinkurl{Minimal.lean} & 87 & \nolinkurl{minimal_subflow}, \nolinkurl{universal_subflow} \\
+    \nolinkurl{Graph.lean} & 49 & \nolinkurl{graph}, \nolinkurl{visit}, \nolinkurl{extend_graph} \\
+    \nolinkurl{Tree.lean} & 117 & \nolinkurl{Tree}, \nolinkurl{coord_embedding}, \nolinkurl{stabilizer_basis}; instances \nolinkurl{T2Space Tree}, \nolinkurl{IsTopologicalGroup Tree} \\
+    \nolinkurl{Stabilizer.lean} & 105 & \nolinkurl{fixLeaf}, \nolinkurl{image_bound}, \nolinkurl{compact_stabilizer}; instances \nolinkurl{LocallyCompactSpace Tree}, \nolinkurl{SecondCountableTopology Tree} \\
+    \nolinkurl{Ordering.lean} & 104 & \nolinkurl{Orders}, \nolinkurl{label}, \nolinkurl{child}, \nolinkurl{label_unique}, \nolinkurl{pull}, \nolinkurl{label_pull}, \nolinkurl{pull_continuous} \\
+    \nolinkurl{Matching.lean} & 53 & \nolinkurl{liftLayer}, \nolinkurl{matching}, \nolinkurl{matching_spec}, \nolinkurl{pull_dense} \\
+    \nolinkurl{Nonprecompact.lean} & 84 & \nolinkurl{Precompact}, \nolinkurl{leaf_unbounded}, \nolinkurl{not_precompact}, \nolinkurl{not_discrete} \\
+    \nolinkurl{Coding.lean} & 102 & \nolinkurl{readAt_spec}, \nolinkurl{Tracks}, \nolinkurl{triangle}, \nolinkurl{copy_tuple}, \nolinkurl{copy_near} \\
+    \nolinkurl{Greatest.lean} & 55 & \nolinkurl{graph_unique}, \nolinkurl{greatest_of_readout} \\
+    \nolinkurl{Readout.lean} & 59 & \nolinkurl{ordering_minimal}, \nolinkurl{envelope_of_factor}, \nolinkurl{ordering_greatest}, \nolinkurl{universal_greatest} \\
+    \nolinkurl{Isomorphism.lean} & 54 & \nolinkurl{Canonical}, \nolinkurl{on_orbit}, \nolinkurl{canonical_iso} \\
+    \nolinkurl{Counterexample.lean} & 56 & \nolinkurl{pestov_counterexample} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Formalization scope and universe levels.}
+In \nolinkurl{Counterexample.lean}, the headline theorem \nolinkurl{TruthMines.Pestov.pestov_counterexample} states, for the group \nolinkurl{Tree} (defined in \nolinkurl{Tree.lean}, living in \nolinkurl{Type 0}), that \nolinkurl{Tree} is neither precompact nor discrete, that \nolinkurl{ordering.Envelope} is a greatest ambit, and that there exist a subset $M \subseteq \text{\nolinkurl{ordering.Envelope}}$, a right action $b$ on $M$ satisfying \nolinkurl{Action.UniversalMinimal.{v} b}, and a unique canonical homeomorphism $e : \text{\nolinkurl{ordering.Envelope}} \simeq_t b.\text{\nolinkurl{Envelope}}$, where both \nolinkurl{Action.Greatest.{v}} and \nolinkurl{Action.UniversalMinimal.{v}} are universe-polymorphic over an arbitrary universe level $v$ of compact Hausdorff test flows.
+Its proof chooses $M$ as a closed invariant minimal subflow and takes $b$ to be the restricted action; the remaining parts of Theorem~\ref{thm:main} are established by separate Lean declarations, namely \nolinkurl{ordering_minimal} for minimality of $\Omega$ in~(ii), \nolinkurl{Action.minimal_subflow} and \nolinkurl{Action.universal_subflow} (combined with \nolinkurl{ordering_greatest}) for the closed invariant subflow properties and universality of every such subflow in~(iii), and \nolinkurl{TruthMines.Pestov.canonical_iso} for~(iv).
+Specifically, \nolinkurl{canonical_iso} establishes the unique canonical homeomorphism $X \simeq_t b.\text{\nolinkurl{Envelope}}$ for \emph{arbitrary} compact Hausdorff choices of a greatest ambit $(X, s)$ (in universe $u$, with \nolinkurl{Action.Greatest.{w}}) and a universal minimal flow $b$ on $Y$ (in universe $w$, requiring only \nolinkurl{Action.UniversalMinimal.{0}}, since the minimal factor \nolinkurl{Orders} lives in \nolinkurl{Type 0}).
+Note that in \nolinkurl{Dynamics.lean}, the predicates \nolinkurl{Action.Greatest} and \nolinkurl{Action.UniversalMinimal} quantify over compact Hausdorff test flows while factoring \nolinkurl{[CompactSpace]} and \nolinkurl{[T2Space]} on the domain out as separate typeclass hypotheses in downstream declarations such as \nolinkurl{canonical_iso}.
+Corollary~\ref{cor:separation} and Remark~\ref{rem:canopy-tree} are proved in the text rather than formalized as separate Lean declarations, while Remark~\ref{rem:precompact} and the joining in the introduction record expository topological context.
+
+\paragraph{Kernel verification and axiom audit.}
+Building \nolinkurl{lake build TruthMines.Pestov.Counterexample} succeeds with zero errors, and running the repository verifier
+\begin{center}
+  \nolinkurl{python3 tools/verify_lean.py --compiled TruthMines/Pestov/*.lean}
+\end{center}
+confirms that all $14$ modules compile with zero \nolinkurl{sorry} warnings and no axioms outside \nolinkurl{[propext, Classical.choice, Quot.sound]} (which also excludes \nolinkurl{native_decide} and custom axioms); a direct source scan confirms zero occurrences of \nolinkurl{sorry}, \nolinkurl{admit}, \nolinkurl{native_decide}, \nolinkurl{unsafe}, or custom \nolinkurl{axiom} declarations.
+Direct inspection via \nolinkurl{#print axioms} on \nolinkurl{pestov_counterexample}, \nolinkurl{canonical_iso}, \nolinkurl{ordering_greatest}, \nolinkurl{universal_greatest}, \nolinkurl{ordering_minimal}, \nolinkurl{not_precompact}, \nolinkurl{not_discrete}, and \nolinkurl{compact_stabilizer} confirms that each of these eight declarations depends only on axioms in \nolinkurl{[propext, Classical.choice, Quot.sound]}.
+
+\FloatBarrier
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}
