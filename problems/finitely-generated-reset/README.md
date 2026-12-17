@@ -77,3 +77,12 @@ With an absorbing state, use the graph of nonzero states instead of pairs; the d
 
 The log gives proofs and checks (5,902 finite-generation DFA samples with 2,915 separate live-graph checks among them). No Lean or new PR. Reopen with a bound on the shortest missing word of the single irreducible difference-space quotient, or a counterexample satisfying finite generation in that quotient. Algebraic irreducibility and irreducibility of the word language are not being identified.
 
+
+## Refining the local obstruction (argument and finite checks)
+
+* Every recurrent nonzero-word language from the preceding quotient is also realized by **one algebraically irreducible composition factor** of no larger dimension. If every simple factor missed some allowed word, a closed walk could contain all those words and its label would kill every simple factor. A power would then be zero, contradicting the allowed periodic walk. In the aperiodic case every positive-word nonzero idempotent on this factor has rank one.
+* The short-sandwich rank argument extends to h<|m(a)| using two minimum-nonconstant-rank maps in the zero-prime local monoid. If h is that minimum rank, the first middle word in an a-periodic-image sandwich has length at most n-h+1. This proves independence for the revised tests (minimum-rank terminal fibers), not for the older unmodified indicators.
+* For absorbing-state binary FG DFAs with one letter the total saturating unit shift on the live chain and the other partial order-preserving, rt<=n, sharp for every n>=5. The stronger Ananichev partially monotone lower family does not enter FG: an explicit idempotent pump excludes it.
+
+The log gives proofs and exact checks (35,392 monotone maps with fixed shift, and 4,624 sandwich checks including 239 with h<|m(a)|). No Lean or new PR; the unrestricted rt<=n remains open. Reopen with a dimension-plus-one bound for the irreducible zero-language representation (the word language is still finite type), or a certified obstruction realizing a genuine counterexample.
+
