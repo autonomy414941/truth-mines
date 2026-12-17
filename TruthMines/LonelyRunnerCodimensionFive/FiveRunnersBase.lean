@@ -4,22 +4,20 @@ import TruthMines.LonelyRunnerCodimensionFour.F5KernelAndG2
 set_option autoImplicit false
 
 /-!
-# Self-Contained Five-Runner Theorem (`LRC(5)`) and Codimension-`≤ 4` Subtorus Loneliness Bound
+# Base Arithmetic and Renault Sections 1–3 for the Five-Runner Theorem (`LRC(5)`)
 
-Self-contained kernel-checked proof of the Bohman–Holzman–Kleitman (2001) / Renault (2004)
-six-runner Lonely Runner Theorem (`LRC(5)`, i.e. five moving runners plus one stationary runner)
-in the repeated/signed-speed form required by higher-dimensional subtorus coalescing, together
-with the resulting codimension-`≤ 4` subtorus loneliness bound:
+Establishes the torus-distance arithmetic helpers and Sections 1–3 of Jérôme Renault's inductive
+proof of the six-runner Lonely Runner Theorem (`LRC(5)`, *Discrete Mathematics* 287 (2004),
+93–101), used by `FiveRunners.lean` to prove `lonely_runner_five_nat`,
+`lonely_runner_le_five_distinct_abs`, and `codim_le_four_loneliness_ge_sixth`:
 
-1. **`lonely_runner_five_nat`**: for any five positive integers `v : Fin 5 → ℕ`, there exists
-   `t : ℝ` such that `1 / 6 ≤ distInt (t * v i)` for all `i : Fin 5`
-   (following Jérôme Renault, *Discrete Mathematics* 287 (2004), 93–101).
-2. **`lonely_runner_le_five_distinct_abs`**: for every `m : ℕ` and every tuple `v : Fin m → ℤ`
-   of nonzero integers taking at most `5` distinct absolute values, there exists `t : ℝ` such
-   that `1 / 6 ≤ distInt (t * v i)` for all `i : Fin m`.
-3. **`codim_le_four_loneliness_ge_sixth`**: for every `k ≤ n` with `0 < n ≤ k + 4` and every
-   proper `k`-dimensional subtorus `U ⊆ (ℝ/ℤ)^n`, `1 / 6 ≤ subtorusMaxLoneliness U` and
-   `subtorusCenterDist U ≤ 1 / 3`.
+1. **Section 1 (`distInt` helpers)**: fractional-part characterizations of `distInt x ≥ r`,
+   `distInt x > r`, `distInt x < r`, rational coset shifts (`distInt_add_rat_int_mul`,
+   `exists_shift_div_ge_sixth`, `card_bad_mod3_le_one`), and `lonely_runner_four_fin`.
+2. **Section 2 (`renault_lemma_2_1`, `renault_lemma_2_2`, `renault_lemma_2_3`,
+   `renault_claim_2_4`)**: divisibility count bounds for `l ∈ {2, 3, 4, 5, 6}`, fast-runner gap
+   reduction `5 v_j ≤ v_{i₀}`, and at least three multiples of `3`.
+3. **Section 3 (`renault_prop_3_1`)**: closure whenever at least two speeds are divisible by `3`.
 -/
 
 namespace TruthMines.LonelyRunnerCodimensionFive

@@ -61,7 +61,7 @@ via rational maximum-slope coalescing), combining this `1/3` codimension-`4` cei
 external inclusion `acc(S_{n - 5}(𝕋^n)) ⊆ S_{n - 4}(𝕋^n)` of Giri & Kravitz (2026, Theorem 1.4)
 implies that `S_{n - 5}(𝕋^n)` has no accumulation points in `(1/3, 1/2]`. This package establishes
 the `1/6` no-free-coordinate bound unconditionally across **all `n ≥ 8`**, re-verifies the `n = 7`
-cutoff failure `ML(g2SixExtSubtorus) = 3/19 < 1/6` (and `13/38 ∈ S_1(𝕋^6)`) in the Lean kernel with
+cutoff failure `ML(g2SixExtSubtorus) = 3/19 < 1/6` in the Lean kernel with
 zero external computer enumeration, and stabilizes `S_{n - 5}(𝕋^n) ∩ (1/3, 1/2]` across
 **all `n ≥ 7`**.
 
@@ -85,8 +85,7 @@ zero external computer enumeration, and stabilizes `S_{n - 5}(𝕋^n) ∩ (1/3, 
    `1/6 ≤ subtorusMaxLoneliness U` and `subtorusCenterDist U ≤ 1/3`.
 3. **Two-Sided Sharpness Certificates for `1/6` and the `n ≥ 8` Dimension Cutoff
    (`exists_no_free_coord_codim_five_eq_sixth`, `no_free_coord_seven_subtorus_lt_sixth` in
-   `CodimensionFiveCollapse.lean`; `subtorusMaxLoneliness_g2SixExtSubtorus`,
-   `subtorusCenterDist_g2SixExtSubtorus_mem_six_runner_spectrum` in `G2SixExtension.lean`;
+   `CodimensionFiveCollapse.lean`; `subtorusMaxLoneliness_g2SixExtSubtorus` in `G2SixExtension.lean`;
    `CodimensionFiveSixthThresholdTwoSidedSharpness` in `Questions.lean`)**:
    * **Threshold attainment (`∀ n ≥ 8`)**: for every `n ≥ 8`,
      `U_n = T_{(1, 2, 3, 4, 5)} × H_{(1, …, 1)} ⊆ (ℝ/ℤ)^n` is a proper `(n - 5)`-dimensional
@@ -95,9 +94,8 @@ zero external computer enumeration, and stabilizes `S_{n - 5}(𝕋^n) ∩ (1/3, 
      `g2SixExtSubtorus = {(x, y, x + y, 2x + y, 3x + y, 3x + 2y, 6x)} + ℤ^7 ⊆ (ℝ/ℤ)^7` (re-proving
      in Lean the exceptional `n = 7` plane of Yi, Gill, Kim & Bu, Supplement A Theorem A3.1) is
      proper, has no free coordinate, and achieves `ML(g2SixExtSubtorus) = 3/19 < 1/6` and
-     `D(g2SixExtSubtorus) = 13/38 > 1/3` (attained at `(x, y) = (9/19, 4/19)`), with a kernel-checked
-     proof that `13/38 ∈ S_1(𝕋^6)` via `ML(T_{(1, 2, 3, 4, 5, 18)}) = 3/19`. Here sharpness of the
-     `n ≥ 8` dimension cutoff means specifically that the `ML(U) ≥ 1/6` bound fails at `n = 7`.
+     `D(g2SixExtSubtorus) = 13/38 > 1/3` (attained at `(x, y) = (9/19, 4/19)`). Here sharpness of
+     the `n ≥ 8` dimension cutoff means specifically that the `ML(U) ≥ 1/6` bound fails at `n = 7`.
 4. **Unconditional `n ≥ 7` Top-Band Dimension-Stabilization Above `1/3`
    (`codim_five_hasFreeCoordinate_of_centerDist_gt_third`,
    `codim_five_spectrum_stabilizes_above_third` in `CodimensionFiveCollapse.lean`;
@@ -144,10 +142,13 @@ zero column and no `ℚ`-coloop:
    * **`s = 0, 5 - s = 5` (`f5_s0_codim5_all_k` in `F5CodimFiveS0.lean`)**: for every `k ≥ 3`,
      every `5 × k` matrix over `𝔽_5` with no zero row, column weight `≥ 2`, and pairwise
      non-proportional columns admits `y ∈ (𝔽_5^×)^k` with `R y ∈ (𝔽_5^×)^5` (`x = y / 5` has all
-     `n` coordinates in `{1/5, 2/5, 3/5, 4/5}`). When a column has weight `< 5`, the proof inducts
-     on `k ≥ 3` from the `k = 3` base cases (`r_a ≤ 3` by `64 - 3 · 16 = 16` or `(1, 2)`-split;
-     `r_a = 4` by projective non-collinearity) via tail activation (`exists_tail_for_three_rows`).
-     When every entry of `R` is nonzero (`∀ i a, R i a ≠ 0`), `zeroSlice_card_all_nz` gives exact
+     `n` coordinates in `{1/5, 2/5, 3/5, 4/5}`). When a column has weight `≤ 3`
+     (`f5_s0_case_le_three`), pivoting on that column leaves at most `2` zero-rows on the remaining
+     `k - 1` coordinates (solved uniformly across all `k ≥ 3` via `exists_nz_vec_avoiding_le_three`)
+     and `3 < 4` forbidden values on the pivot coordinate. When the minimum column weight is `4`
+     (`f5_s0_case_eq_four`), the unique row vanishing on a weight-`4` pivot column is nonzero on
+     every other column, closing by projective non-collinearity and `4` available pivot values.
+     When every entry of `R` is nonzero (`f5_s0_case_eq_five`), `zeroSlice_card_all_nz` gives exact
      hyperplane zero-slice counts `|B_i| = (4^k - 4) / 5` for odd `k ≥ 3` (closing immediately by
      `5 ∑ |B_i| = 5 (4^k - 4) < 5 · 4^k`) and `|B_i| = (4^k + 4) / 5` for even `k ≥ 4` (e.g.
      `|B_i| = 52`, `5 · 52 = 260 > 256` at `k = 4`); for even `k ≥ 4`, non-proportional columns
@@ -156,9 +157,10 @@ zero column and no `ℚ`-coloop:
      `|⋃_{i=0}^4 B_i| ≤ (4^k + 4) - 2 · 4^{k - 3} < 4^k` (`260 - 8 = 252 < 256` at `k = 4`).
    * **`s = 3, 5 - s = 2` (`exists_f5_shift_s3_codim5` in `F5CodimFiveSolvers.lean`)**: `LRC(3)`
      sets the `3` `5`-divisible columns `≥ 1/6` at `m = 1`, and since every column of the `2 × k`
-     matrix `R` has weight `≥ 2`, every entry of `R` is nonzero with non-proportional columns,
-     closed over `k = 3` (`f5_s3_3x3x3_ok` in `F5CodimFiveSolvers.lean`) or `2 × 2` + free tail
-     (`f5_2x2_box_ok`).
+     matrix `R` has weight `≥ 2`, every entry of `R` is nonzero with non-proportional columns;
+     fixing the remaining `k - 3` tail coordinates to `1` reduces directly to the `2 × 3`
+     shift solver `f5_s3_3x3x3_ok` in `F5CodimFiveSolvers.lean` (while `f5_2x2_box_ok` serves the
+     `2 × 2` shift blocks inside `s = 2` and `s = 1`).
    * **`s = 2, 5 - s = 3` (`exists_f5_shift_s2_rank1`, `exists_f5_shift_scale_s2_rank2` in
      `F5CodimFiveSolvers.lean`)**: overlapping `A`-columns reduce to `1`-column `LRC(2)` at
      `m = 1`; disjoint `A`-supports set both `5`-divisible speeds to `1/6` and close all `3 × 3`
@@ -176,9 +178,8 @@ zero column and no `ℚ`-coloop:
 * `FiveRunnersBase.lean` & `FiveRunners.lean`: constructive proof of `LRC(5)` (`lonely_runner_five_nat`,
   `lonely_runner_le_five_distinct_abs`) following Renault (2004) and the codimension-`≤ 4` bound
   `codim_le_four_loneliness_ge_sixth`.
-* `G2SixExtension.lean`: kernel-checked evaluations `ML(g2SixExtSubtorus) = 3/19 < 1/6`,
-  `D(g2SixExtSubtorus) = 13/38 > 1/3` at `n = 7, k = 2` and `13/38 ∈ S_1(𝕋^6)` via
-  `T_{(1, 2, 3, 4, 5, 18)}`.
+* `G2SixExtension.lean`: kernel-checked evaluations `ML(g2SixExtSubtorus) = 3/19 < 1/6` and
+  `D(g2SixExtSubtorus) = 13/38 > 1/3` at `n = 7, k = 2`.
 * `F5CodimFiveMasks.lean` & `F5CodimFiveS1Masks{0,1,2}.lean`: precompiled `125`-bit
   (`f5_s2_ok_{00,01,02,11,12,22}`) and `625`-bit (`f5_s1_codim5_caseB_ok`) `𝔽_5` covering
   certificates for `s ∈ {1, 2}`.

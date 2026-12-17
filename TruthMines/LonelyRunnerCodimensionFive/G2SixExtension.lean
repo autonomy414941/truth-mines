@@ -17,11 +17,7 @@ exceptional non-product plane `(Y, 6Y, X - 2Y, X - Y, X, X + Y, 2X - Y)` of Yi, 
 4. `subtorusMaxLoneliness_g2SixExtSubtorus`:
    `subtorusMaxLoneliness g2SixExtSubtorus = 3 / 19 ∧ subtorusCenterDist g2SixExtSubtorus = 13 / 38`
    (in particular `ML < 1 / 6` and `D > 1 / 3`, certifying that the `1 / 6` no-free-coordinate
-   codimension-five bound for `n ≥ 8` fails at `n = 7`),
-5. `subtorusCenterDist_g2SixExtSubtorus_mem_six_runner_spectrum`:
-   `subtorusCenterDist g2SixExtSubtorus ∈ lonelyRunnerSpectrum 1 6` via a kernel-checked proof that
-   the `6`-speed `1`-subtorus `T_{(1, 2, 3, 4, 5, 18)} ⊆ (ℝ/ℤ)^6` achieves exact maximum loneliness
-   `3 / 19` (`D = 13 / 38`).
+   codimension-five bound for `n ≥ 8` fails at `n = 7`).
 -/
 
 namespace TruthMines.LonelyRunnerCodimensionFive
@@ -238,135 +234,19 @@ theorem subtorusMaxLoneliness_g2SixExtSubtorus :
     rw [subtorusCenterDist_eq_half_sub_maxLoneliness hdim, hml]; norm_num
   exact ⟨hml, hd⟩
 
-private def sixRunner18Generators : Fin 1 → Fin 6 → ℤ :=
-  ![![1, 2, 3, 4, 5, 18]]
-
-private lemma sixRunner18_half_contradiction {t : ℝ}
-    (ht_lo : 3 / 19 < t) (ht_half : t ≤ 1 / 2)
-    (hd2 : 3 / 19 < distInt (2 * t))
-    (hd3 : 3 / 19 < distInt (3 * t))
-    (hd4 : 3 / 19 < distInt (4 * t))
-    (hd5 : 3 / 19 < distInt (5 * t))
-    (hd18 : 3 / 19 < distInt (18 * t)) : False := by
-  rcases fract_bounds_of_distInt_gt_3_19 hd2 with ⟨m2, h2lo, h2hi⟩
-  have hb2 := int_bounds_of_real' (m := m2) (a := -1) (b := 1)
-    (by push_cast; linarith) (by push_cast; linarith)
-  have hm2 : m2 = 0 := by omega
-  subst hm2; push_cast at h2hi
-  rcases fract_bounds_of_distInt_gt_3_19 hd5 with ⟨m5, h5lo, h5hi⟩
-  have hb5 := int_bounds_of_real' (m := m5) (a := -1) (b := 2)
-    (by push_cast; linarith) (by push_cast; linarith)
-  have hm5 : m5 = 0 ∨ m5 = 1 := by omega
-  rcases hm5 with rfl | rfl
-  · push_cast at h5hi
-    rcases fract_bounds_of_distInt_gt_3_19 hd18 with ⟨m18, h18lo, h18hi⟩
-    have hb18 := int_bounds_of_real' (m := m18) (a := 2) (b := 3)
-      (by push_cast; linarith) (by push_cast; linarith)
-    omega
-  · push_cast at h5lo h5hi
-    rcases fract_bounds_of_distInt_gt_3_19 hd4 with ⟨m4, h4lo, h4hi⟩
-    have hb4 := int_bounds_of_real' (m := m4) (a := 0) (b := 2)
-      (by push_cast; linarith) (by push_cast; linarith)
-    have hm4 : m4 = 1 := by omega
-    subst hm4; push_cast at h4lo
-    rcases fract_bounds_of_distInt_gt_3_19 hd3 with ⟨m3, h3lo, h3hi⟩
-    have hb3 := int_bounds_of_real' (m := m3) (a := 0) (b := 1)
-      (by push_cast; linarith) (by push_cast; linarith)
-    omega
-
-/-- The center distance `D(g2SixExtSubtorus) = 13 / 38` belongs to the classical six-runner
-spectrum `S_1(𝕋^6)`, attained by `T_{(1, 2, 3, 4, 5, 18)} ⊆ (ℝ/ℤ)^6` (`ML = 3 / 19`). -/
-lemma subtorusCenterDist_g2SixExtSubtorus_mem_six_runner_spectrum :
-    subtorusCenterDist g2SixExtSubtorus ∈ lonelyRunnerSpectrum 1 6 := by
-  let W : Set (Fin 6 → ℝ) := subtorusFromGenerators sixRunner18Generators
-  have hW_dim : IsSubtorusOfDim 1 6 W := by
-    refine ⟨sixRunner18Generators, ?_, rfl⟩
-    rw [Fintype.linearIndependent_iff]
-    intro c hc r
-    have h0 := congrArg (fun f ↦ f 0) hc
-    simp [sixRunner18Generators] at h0
-    fin_cases r
-    exact h0
-  have hW_prop : IsProperSubtorus W := by
-    rw [isProperSubtorus_subtorusFromGenerators_iff]
-    intro j
-    fin_cases j <;> exact ⟨0, by decide⟩
-  have hW_ml : subtorusMaxLoneliness W = 3 / 19 := by
-    apply le_antisymm
-    · rcases exists_mem_attains_loneliness_and_centerDist sixRunner18Generators with
-        ⟨x₀, ⟨α, z, hxz⟩, hpt_eq, _, _, _⟩
-      change pointLoneliness x₀ = subtorusMaxLoneliness W at hpt_eq
-      rw [← hpt_eq]
-      by_contra hlt_not
-      have hlt' : 3 / 19 < pointLoneliness x₀ := lt_of_not_ge hlt_not
-      let t0 : ℝ := Int.fract (α 0)
-      have hform : ∀ (i : Fin 6) (c : ℤ), sixRunner18Generators 0 i = c →
-          3 / 19 < distInt ((c : ℝ) * t0) := by
-        intro i c hc
-        have h1 : 3 / 19 < distInt (x₀ i) := lt_of_lt_of_le hlt' (pointLoneliness_le x₀ i)
-        have h2 : x₀ i = (c : ℝ) * t0 + ((c * ⌊α 0⌋ + z i : ℤ) : ℝ) := by
-          rw [hxz i, Fin.sum_univ_one, hc]; push_cast
-          have hfl : (⌊α 0⌋ : ℝ) + t0 = α 0 := Int.floor_add_fract (α 0)
-          linear_combination -(c : ℝ) * hfl
-        rwa [h2, distInt_add_int] at h1
-      have hd1 : 3 / 19 < distInt t0 := by simpa using hform 0 1 rfl
-      have hd2 : 3 / 19 < distInt (2 * t0) := by simpa using hform 1 2 rfl
-      have hd3 : 3 / 19 < distInt (3 * t0) := by simpa using hform 2 3 rfl
-      have hd4 : 3 / 19 < distInt (4 * t0) := by simpa using hform 3 4 rfl
-      have hd5 : 3 / 19 < distInt (5 * t0) := by simpa using hform 4 5 rfl
-      have hd18 : 3 / 19 < distInt (18 * t0) := by simpa using hform 5 18 rfl
-      have ht0_b : 3 / 19 < t0 ∧ t0 < 16 / 19 := by
-        have h := (distInt_gt_iff t0 (3 / 19)).mp hd1
-        rw [Int.fract_fract] at h
-        exact ⟨h.1, by linarith [h.2]⟩
-      by_cases hhalf : t0 ≤ 1 / 2
-      · exact sixRunner18_half_contradiction ht0_b.1 hhalf hd2 hd3 hd4 hd5 hd18
-      · have hhalf' : 1 / 2 < t0 := lt_of_not_ge hhalf
-        have hflip : ∀ c : ℤ, distInt ((c : ℝ) * (1 - t0)) = distInt ((c : ℝ) * t0) := by
-          intro c
-          have : (c : ℝ) * (1 - t0) = -((c : ℝ) * t0) + (c : ℝ) := by ring
-          rw [this, distInt_add_int, distInt_neg]
-        exact sixRunner18_half_contradiction
-          (by linarith : 3 / 19 < 1 - t0) (by linarith : 1 - t0 ≤ 1 / 2)
-          (by simpa using (hflip 2).symm ▸ hd2)
-          (by simpa using (hflip 3).symm ▸ hd3)
-          (by simpa using (hflip 4).symm ▸ hd4)
-          (by simpa using (hflip 5).symm ▸ hd5)
-          (by simpa using (hflip 18).symm ▸ hd18)
-    · rw [le_subtorusMaxLoneliness_iff_exists (by norm_num : 0 < 6) hW_dim]
-      let x : Fin 6 → ℝ := ![3 / 19, 6 / 19, 9 / 19, 12 / 19, 15 / 19, 54 / 19]
-      refine ⟨x, ⟨![3 / 19], 0, fun i ↦ ?_⟩, fun i ↦ ?_⟩
-      · rw [Fin.sum_univ_one]
-        fin_cases i <;> (dsimp [x, sixRunner18Generators]; norm_num)
-      · rcases (show i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 ∨ i = 4 ∨ i = 5 by fin_cases i <;> simp) with
-            rfl | rfl | rfl | rfl | rfl | rfl <;> dsimp [x]
-        · exact distInt_ge_of_mem_Icc_shift _ 0 (by norm_num) (by norm_num) (by norm_num)
-        · exact distInt_ge_of_mem_Icc_shift _ 0 (by norm_num) (by norm_num) (by norm_num)
-        · exact distInt_ge_of_mem_Icc_shift _ 0 (by norm_num) (by norm_num) (by norm_num)
-        · exact distInt_ge_of_mem_Icc_shift _ 0 (by norm_num) (by norm_num) (by norm_num)
-        · exact distInt_ge_of_mem_Icc_shift _ 0 (by norm_num) (by norm_num) (by norm_num)
-        · exact distInt_ge_of_mem_Icc_shift _ 2 (by norm_num) (by norm_num) (by norm_num)
-  have hW_d : subtorusCenterDist W = subtorusCenterDist g2SixExtSubtorus := by
-    rw [subtorusCenterDist_eq_half_sub_maxLoneliness hW_dim, hW_ml,
-      subtorusMaxLoneliness_g2SixExtSubtorus.2]
-    norm_num
-  exact ⟨W, hW_dim, hW_prop, hW_d.symm⟩
-
 /-- Dimension-`7` sharpness witness for codimension `5` (`g2SixExtSubtorus`, re-verifying the
 exceptional `n = 7` plane of Yi, Gill, Kim & Bu, `arXiv:2610.40694v3`, Supplement A Theorem A3.1):
 there exists a proper `2`-dimensional connected subtorus `U ⊆ (ℝ/ℤ)^7` without a free coordinate
-achieving `ML(U) = 3 / 19 < 1 / 6`, `D(U) = 13 / 38 > 1 / 3`, and `D(U) ∈ S_1(𝕋^6)`. -/
+achieving `ML(U) = 3 / 19 < 1 / 6` and `D(U) = 13 / 38 > 1 / 3`. -/
 theorem no_free_coord_seven_subtorus_eq_three_nineteenths :
     ∃ U : Set (Fin 7 → ℝ),
       IsSubtorusOfDim 2 7 U ∧
       IsProperSubtorus U ∧
       ¬ HasFreeCoordinate U ∧
       subtorusMaxLoneliness U = 3 / 19 ∧
-      subtorusCenterDist U = 13 / 38 ∧
-      subtorusCenterDist U ∈ lonelyRunnerSpectrum 1 6 :=
+      subtorusCenterDist U = 13 / 38 :=
   ⟨g2SixExtSubtorus, isSubtorusOfDim_g2SixExtSubtorus, isProperSubtorus_g2SixExtSubtorus,
    not_hasFreeCoordinate_g2SixExtSubtorus, subtorusMaxLoneliness_g2SixExtSubtorus.1,
-   subtorusMaxLoneliness_g2SixExtSubtorus.2,
-   subtorusCenterDist_g2SixExtSubtorus_mem_six_runner_spectrum⟩
+   subtorusMaxLoneliness_g2SixExtSubtorus.2⟩
 
 end TruthMines.LonelyRunnerCodimensionFive

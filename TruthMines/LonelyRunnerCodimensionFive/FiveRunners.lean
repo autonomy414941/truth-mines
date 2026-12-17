@@ -7,9 +7,10 @@ set_option autoImplicit false
 
 Completes the self-contained proof of the five-runner Lonely Runner Theorem (`LRC(5)`, threshold
 `1 / 6`, following Jérôme Renault, *Discrete Mathematics* 287 (2004), 93–101, Sections 4–6) from
-`FiveRunnersBase.lean` (Sections 1–3), and derives the sharp codimension-`≤ 4` subtorus bound
-`1 / 6 ≤ subtorusMaxLoneliness U` (`subtorusCenterDist U ≤ 1 / 3`) together with global
-extremality of `g2Subtorus`.
+`FiveRunnersBase.lean` (Sections 1–3) to establish `lonely_runner_five_nat` and
+`lonely_runner_le_five_distinct_abs`, and derives the codimension-`≤ 4` subtorus bound
+`codim_le_four_loneliness_ge_sixth` (`1 / 6 ≤ subtorusMaxLoneliness U` and
+`subtorusCenterDist U ≤ 1 / 3` whenever `0 < n ≤ k + 4`).
 -/
 
 namespace TruthMines.LonelyRunnerCodimensionFive

@@ -20,8 +20,8 @@ Trakulthongchai, `arXiv:2611.38398v1`, Conjecture 1.1; Yi, Gill, Kim & Bu,
   `T_{(1, 2, 3, 4, 5)} × H_{(1, …, 1)}`) and the dimension cutoff `n ≥ 8` (meaning the `1 / 6`
   bound fails at `n = 7`: the `2`-dimensional `6x`-extended `G_2` subtorus
   `g2SixExtSubtorus ⊆ (ℝ/ℤ)^7`—re-verifying in Lean the exceptional `n = 7` plane of Yi, Gill,
-  Kim & Bu, `arXiv:2610.40694v3`, Supplement A Theorem A3.1—satisfies `ML = 3 / 19 < 1 / 6`,
-  `D = 13 / 38 > 1 / 3`, and `D ∈ S_1(𝕋^6)` via `T_{(1, 2, 3, 4, 5, 18)}`).
+  Kim & Bu, `arXiv:2610.40694v3`, Supplement A Theorem A3.1—satisfies `ML = 3 / 19 < 1 / 6` and
+  `D = 13 / 38 > 1 / 3`).
 * `CodimensionFiveSpectrumStabilizationAboveOneThird` (settled): unconditional `n ≥ 7`
   dimension-stabilization of the codimension-`5` Lonely Runner spectrum across the discrete top
   band `(1 / 3, 1 / 2]` above the codimension-`4` ceiling `1 / 3`
@@ -63,8 +63,7 @@ theorem codimensionFiveNoFreeCoordSixthThreshold_proved :
 2. At `n = 7`, the `1 / 6` bound fails: there exists a proper `2`-dimensional connected subtorus
    `U ⊆ (ℝ/ℤ)^7` without a free coordinate (`g2SixExtSubtorus`, re-verifying the exceptional plane
    of Yi, Gill, Kim & Bu, `arXiv:2610.40694v3`, Supplement A Theorem A3.1) satisfying
-   `subtorusMaxLoneliness U = 3 / 19 < 1 / 6`, `subtorusCenterDist U = 13 / 38 > 1 / 3`, and
-   `subtorusCenterDist U ∈ S_1(𝕋^6)`. -/
+   `subtorusMaxLoneliness U = 3 / 19 < 1 / 6` and `subtorusCenterDist U = 13 / 38 > 1 / 3`. -/
 def CodimensionFiveSixthThresholdTwoSidedSharpness : Prop :=
   (∀ n : ℕ, 8 ≤ n →
     ∃ U : Set (Fin n → ℝ),
@@ -80,8 +79,7 @@ def CodimensionFiveSixthThresholdTwoSidedSharpness : Prop :=
       subtorusMaxLoneliness U = 3 / 19 ∧
       subtorusMaxLoneliness U < 1 / 6 ∧
       subtorusCenterDist U = 13 / 38 ∧
-      1 / 3 < subtorusCenterDist U ∧
-      subtorusCenterDist U ∈ lonelyRunnerSpectrum 1 6)
+      1 / 3 < subtorusCenterDist U)
 
 theorem codimensionFiveSixthThresholdTwoSidedSharpness_proved :
     CodimensionFiveSixthThresholdTwoSidedSharpness :=
