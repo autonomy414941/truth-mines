@@ -1,5 +1,5 @@
 import Mathlib.Data.Fintype.Sum
-import TruthMines.CernyCubicResetBound.AutomataAndCorank
+import TruthMines.Core.Automata.Basic
 
 /-!
 # A binary automaton with an expensive exchange
@@ -13,7 +13,7 @@ the targets, a run of `false` letters followed by `true` implements one
 of three operations, depending on how many times the run crosses `L`.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.AvoidingLower
 

@@ -9,7 +9,7 @@ the entry, move it to the midpoint, bring the other to the entry, and
 then merge the two distinguished points.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.AvoidingLower
 

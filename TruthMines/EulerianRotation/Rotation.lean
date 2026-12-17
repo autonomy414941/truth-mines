@@ -9,7 +9,7 @@ the ordinary reflections differ by one unit, regardless of the choice
 of rotation.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 open TruthMines.EulerianBinary (machine arc pull cut normal)
 
 namespace TruthMines.EulerianRotation

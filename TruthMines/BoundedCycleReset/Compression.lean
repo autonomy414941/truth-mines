@@ -9,7 +9,7 @@ its points on one cycle. Use a fiber guaranteed to be large on that
 specific cycle and rotate to get a collision.
 -/
 
-open Finset TruthMines.CernyCubicResetBound TruthMines.TwoCycleReset
+open Finset TruthMines.Core.Automata TruthMines.TwoCycleReset
 
 namespace TruthMines.BoundedCycleReset
 

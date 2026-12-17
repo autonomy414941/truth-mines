@@ -14,7 +14,7 @@ maintaining the exact equality `((false :: u).length : ℤ) = phi n r s c d` at 
 
 namespace TruthMines.SmallRankReset
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 lemma mod_pos_of_coprime {n r : ℕ} (hr : 2 ≤ r) (hcop : Nat.Coprime n r) :
     0 < n % r := by

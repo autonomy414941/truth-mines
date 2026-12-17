@@ -5,7 +5,7 @@ import TruthMines.BinarySinkReset.Reach
 # A lower bound for binary synchronizing automata with a sink
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.BinarySinkReset
 

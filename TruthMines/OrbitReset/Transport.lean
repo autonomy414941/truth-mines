@@ -1,6 +1,6 @@
 import TruthMines.OrbitReset.Means
 import TruthMines.SubcubicSynchronization.Rigidity
-import TruthMines.TripleRendezvous.Plateau
+import TruthMines.Core.Automata.Krylov
 
 /-!
 # Transporting mass across orbits
@@ -16,7 +16,7 @@ positive in at most as many steps as there are colors.
 -/
 
 open Finset TruthMines.CernyCubicResetBound TruthMines.TransitiveReset
-open TruthMines.SubcubicSynchronization TruthMines.TripleRendezvous
+open TruthMines.SubcubicSynchronization TruthMines.Core.Automata
 
 namespace TruthMines.OrbitReset
 
@@ -33,38 +33,14 @@ lemma BoundedFibers.expand (hd : BoundedFibers A d) (a : α) (I : Finset Q) :
   refine card_biUnion_le.trans ((sum_le_sum (fun y _ => hd a y)).trans ?_)
   rw [sum_const,smul_eq_mul,mul_comm]
 
-lemma pull_push (A : Automaton Q α) (p : Q → ℚ) (w : List α) (F : Finset Q) :
-    ∑ y ∈ F, A.pushMap w p y = ∑ x ∈ A.preimage F w, p x := by
-  simp only [Automaton.pushMap,LinearMap.coe_mk,AddHom.coe_mk,Automaton.preimage,sum_filter]
-  rw [sum_comm]
-  simp
 
-lemma empty_pull (A : Automaton Q α) (I : Finset Q) : A.preimage I [] = I := by
-  ext; simp
-
-lemma all_words (A : Automaton Q α) (p : Q → ℚ) (I : Finset Q)
-    (ht : ∀ w, w.length ≤ Fintype.card Q → ∑ x ∈ A.preimage I w, p x = z)
-    (w : List α) : ∑ x ∈ A.preimage I w, p x = z := by
-  have base : ∑ x ∈ I, p x = z := by simpa only [empty_pull] using ht [] (Nat.zero_le _)
-  have hall (u : Q → ℚ) (hu : u ∈ Submodule.span ℚ
-      {u | ∃ v : List α, v.length ≤ Fintype.card Q ∧ u = A.pushMap v p - p}) :
-      ∑ y ∈ I, u y = 0 := by
-    induction hu using Submodule.span_induction with
-    | mem u hu =>
-      obtain ⟨v,hv,rfl⟩ := hu
-      simp only [Pi.sub_apply,sum_sub_distrib,pull_push,ht v hv,base,sub_self]
-    | zero => simp
-    | add u u' _ _ hu hu' => simp [sum_add_distrib,hu,hu']
-    | smul a u _ hu => simp [← mul_sum,hu]
-  simpa only [Pi.sub_apply,sum_sub_distrib,pull_push,base,sub_eq_zero] using
-    hall _ (mem_short_variations A p w)
 
 private lemma inverse (A : Automaton Q α) (I : Finset Q) (w : List (Letter A)) :
     (forward A).preimage I w = (backward A).image I w.reverse := by
   have he : (forward A).preimage I w = A.preimage I (w.map Subtype.val) := by
     ext; simp only [Automaton.mem_preimage,forward_eval]
   rw [he]
-  simpa only [empty_pull,List.reverse_reverse,List.append_nil] using pullback A I w.reverse []
+  simpa only [Automaton.preimage_nil,List.reverse_reverse,List.append_nil] using pullback A I w.reverse []
 
 private lemma averaged (ho : Classifies (forward A) o) (p : Q → ℚ) (I : Finset Q)
     (ht : ∀ w, w.length ≤ Fintype.card Q → ∑ x ∈ (backward A).image I w, p x = z) :
@@ -75,7 +51,7 @@ private lemma averaged (ho : Classifies (forward A) o) (p : Q → ℚ) (I : Fins
     exact ht _ (by simpa)
   have he (V) (hv : V ∈ orbit (backward A) I) : ∑ x ∈ V, p x = z := by
     obtain ⟨w,rfl⟩ := mem_orbit.mp hv
-    simpa only [inverse,List.reverse_reverse] using all_words (forward A) p I hh w.reverse
+    simpa only [inverse,List.reverse_reverse] using (forward A).sum_preimage_eq_of_short p I hh w.reverse
   have hn : (0:ℚ) < #(orbit (backward A) I) :=
     Nat.cast_pos.mpr (card_pos.mpr ⟨_,initial _ _⟩)
   apply mul_left_cancel₀ hn.ne'
@@ -91,7 +67,7 @@ private lemma Tests.transport (ho : Classifies (forward A) o) (hd : BoundedFiber
   intro v hv hb
   apply averaged ho
   intro w hw
-  rw [pull_push,← pullback]
+  rw [A.sum_pushMap_eq_sum_preimage,← pullback]
   let u := w.reverse.map Subtype.val ++ v
   have hu : #(A.preimage F u) ≤ b := by
     unfold u
@@ -145,7 +121,7 @@ private lemma Tests.positive_aux (ho : Classifies (forward A) o) (hc : A.IsStron
         hkeep v (hv.trans (Nat.le_add_right ..)) (hu.trans hb)⟩
     have hx : ∃ x, 0 < h (o x) := by
       by_contra! hn
-      have he := hkeep [] (Nat.zero_le _) (by rw [empty_pull]; exact hF.trans hb)
+      have he := hkeep [] (Nat.zero_le _) (by rw [Automaton.preimage_nil]; exact hF.trans hb)
       exact hz.not_ge (he ▸ (sum_nonpos (fun x _ => hn x)))
     obtain ⟨x,a,hx,he⟩ := exit_edge hc hx hp
     let p := A.pushMap [a] (fun y => h (o y))

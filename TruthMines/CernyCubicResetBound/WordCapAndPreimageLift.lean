@@ -24,6 +24,8 @@ near-bijective corank band:
 
 namespace TruthMines.CernyCubicResetBound
 
+open TruthMines.Core.Automata
+
 open scoped BigOperators
 
 /-! ### Reusable Pin–Frankl subinterval cap replacement lemma -/
@@ -44,7 +46,7 @@ lemma six_mul_sum_choose_cast_rat {low high : ℕ} (hLe : low ≤ high) :
 
 /-- Replacing Pin–Frankl by a uniform upper bound `capVal` on `[idxA, idxB) ⊆ [startIdx, n - 1)`
 yields an explicit cubic saving `((idxB^3 - idxA^3) / 6 - (idxB - idxA) * capVal)`. -/
-lemma Automaton.sum_corankGap_with_subinterval_cap {Q α : Type*}
+lemma _root_.TruthMines.Core.Automata.Automaton.sum_corankGap_with_subinterval_cap {Q α : Type*}
     [Fintype Q] [DecidableEq Q] [Nonempty Q]
     (A : Automaton Q α) (hSync : A.IsSynchronizing)
     {startIdx idxA idxB : ℕ} {capVal : ℚ}
@@ -404,7 +406,7 @@ lemma dyadicLengthSeq_le_pow (initLen n k : ℕ) (hPos : 1 ≤ n) :
 /-- **Dyadic stability schedule**: for any synchronizing DFA on `n` states, any `initLen`, and
 any `steps ≥ 1`, there exists a word `v` of length `|v| ≤ 2^{steps} (initLen + n)` with
 `corank(v) ≥ D(initLen)` and stability defect `D(2 |v| + n - 1) - corank(v) ≤ ⌊n / steps⌋`. -/
-lemma Automaton.exists_dyadic_stable_word {Q α : Type*} [Fintype Q] [DecidableEq Q] [Nonempty Q]
+lemma _root_.TruthMines.Core.Automata.Automaton.exists_dyadic_stable_word {Q α : Type*} [Fintype Q] [DecidableEq Q] [Nonempty Q]
     (A : Automaton Q α) (hSync : A.IsSynchronizing) (initLen : ℕ)
     {steps : ℕ} (hStepsPos : 1 ≤ steps) :
     ∃ v : List α,
@@ -506,7 +508,7 @@ simultaneously:
       (2 * max ((rho : ℚ) / (n : ℚ) - (corank : ℚ) / (n : ℚ)) 0 *
         shitovWeight ((rho : ℚ) / (n : ℚ))) * (n : ℚ) ^ 3 +
       ((n : ℚ) / 2) * (v.length : ℚ) + (n : ℚ) ^ 2`. -/
-theorem Automaton.exists_shitov_prefix_anchor {Q α : Type*}
+theorem _root_.TruthMines.Core.Automata.Automaton.exists_shitov_prefix_anchor {Q α : Type*}
     [Fintype Q] [DecidableEq Q] [Nonempty Q]
     (A : Automaton Q α) (hSync : A.IsSynchronizing) (v : List α)
     (hnGeFour : 4 ≤ Fintype.card Q)
@@ -838,7 +840,7 @@ lemma strip_rounding_loss_le {lowRat uA uB highRat capRat : ℚ}
   linarith
 
 /-- Upper-half suffix bound for `resetThreshold_le_wordCap_saving` when `corank ≤ 505 n / 1000`. -/
-lemma Automaton.wordCap_upper_suffix_le {Q α : Type*}
+lemma _root_.TruthMines.Core.Automata.Automaton.wordCap_upper_suffix_le {Q α : Type*}
     [Fintype Q] [DecidableEq Q] [Nonempty Q]
     (A : Automaton Q α) (hSC : A.IsStronglyConnected) (hSync : A.IsSynchronizing)
     (v : List α) {jSteps mSteps epsDen : ℕ}
@@ -1133,7 +1135,7 @@ lemma Automaton.wordCap_upper_suffix_le {Q α : Type*}
 
 /-- Sub-half prefix payment lemma: when `corank ≤ n / 2`, there exists `x ∈ [0, 1 / 2]` such that
 `λ(⌊n / 2⌋)` is bounded by `prefixPay (corank / n) x * n^3` plus small error terms. -/
-lemma Automaton.wordCap_subHalf_prefix_exists {Q α : Type*}
+lemma _root_.TruthMines.Core.Automata.Automaton.wordCap_subHalf_prefix_exists {Q α : Type*}
     [Fintype Q] [DecidableEq Q] [Nonempty Q]
     (A : Automaton Q α) (hSC : A.IsStronglyConnected) (hSync : A.IsSynchronizing)
     (v : List α) {jSteps mSteps epsDen : ℕ}
@@ -1561,7 +1563,7 @@ lemma Automaton.wordCap_subHalf_prefix_exists {Q α : Type*}
 
 /-- **Unified word-cap saving**: balances the prefix payment below half-rank against the
 singularity-free block compression saving on `[max(1 / 2, (17 / 12) c), (1 + c) / 2]`. -/
-theorem Automaton.resetThreshold_le_wordCap_saving {Q α : Type*}
+theorem _root_.TruthMines.Core.Automata.Automaton.resetThreshold_le_wordCap_saving {Q α : Type*}
     [Fintype Q] [DecidableEq Q] [Nonempty Q]
     (A : Automaton Q α) (hSC : A.IsStronglyConnected) (hSync : A.IsSynchronizing)
     (v : List α) {jSteps mSteps epsDen : ℕ} {muRat : ℚ}
@@ -1817,7 +1819,7 @@ lemma dyadicLengthSeq_le_iterDouble (initLen n k : ℕ) (_hPos : 1 ≤ n) :
       rw [hAssoc] at hTwoMul
       omega
 
-lemma Automaton.exists_dyadic_stable_word_iterDouble {Q α : Type*}
+lemma _root_.TruthMines.Core.Automata.Automaton.exists_dyadic_stable_word_iterDouble {Q α : Type*}
     [Fintype Q] [DecidableEq Q] [Nonempty Q]
     (A : Automaton Q α) (hSync : A.IsSynchronizing) (initLen : ℕ)
     {steps : ℕ} (hStepsPos : 1 ≤ steps) :
@@ -1925,7 +1927,7 @@ lemma omegaCost_le_linearQuadConst {n vLen : ℕ}
 /-- **Branch A cubic reset bound**: for every strongly connected synchronizing DFA on `n` states
 satisfying `n ≤ (5 * 10^11) * D(n - 1)`,
 `resetThreshold ≤ (7 / 48 - 121 / 10^15) * n^3 + linearQuadConst * n^2`. -/
-theorem Automaton.resetThreshold_le_linearScale_branch {Q α : Type*}
+theorem _root_.TruthMines.Core.Automata.Automaton.resetThreshold_le_linearScale_branch {Q α : Type*}
     [Fintype Q] [DecidableEq Q] [Nonempty Q]
     (A : Automaton Q α) (hSC : A.IsStronglyConnected) (hSync : A.IsSynchronizing)
     (hLinearCorank : Fintype.card Q ≤
@@ -2021,7 +2023,7 @@ theorem Automaton.resetThreshold_le_linearScale_branch {Q α : Type*}
 pulling back the `time`-merge neighborhood of their common image state along the merging word
 yields a set `liftSet` of common `(time + baseLen)`-merge neighbors of `leftState` and `rightState`
 satisfying `minMergeDeg time ≤ liftSet.card + maxCorankAtLength baseLen`. -/
-theorem Automaton.exists_commonNeighbor_preimage_lift {Q α : Type*}
+theorem _root_.TruthMines.Core.Automata.Automaton.exists_commonNeighbor_preimage_lift {Q α : Type*}
     [Fintype Q] [DecidableEq Q] [Nonempty Q]
     (A : Automaton Q α) (time baseLen : ℕ) {leftState rightState : Q}
     (hMerged : rightState ∈ A.mergeNeighbors baseLen leftState) :
@@ -2091,7 +2093,7 @@ exponential powers of closed `10^{12}` numerals): when `scale * D(n - 1) ≤ n`,
 `800 * scale^2 ≤ n`, and some corank gap exceeds `n^2 / scale`, there exists a length
 `regLen ∈ [scale * (n - 1), n^2 / scale]` satisfying
 `9 * maxMergeDeg regLen ≤ 20 * minMergeDeg regLen` and `1 ≤ maxMergeDeg regLen`. -/
-lemma Automaton.exists_regular_merge_scale {Q α : Type*}
+lemma _root_.TruthMines.Core.Automata.Automaton.exists_regular_merge_scale {Q α : Type*}
     [Fintype Q] [DecidableEq Q] [Nonempty Q]
     (A : Automaton Q α) (hSC : A.IsStronglyConnected) (hSync : A.IsSynchronizing)
     {scale : ℕ} (hTPos : 1 ≤ scale)
@@ -2284,7 +2286,7 @@ lemma Automaton.exists_regular_merge_scale {Q α : Type*}
 `linearScale * D(n - 1) ≤ n`, and `250 * D(n^2 / linearScale) < 61 * n` (initial corank ratio
 `< 0.244`, extending the `< 0.232` band), every corank index `r ∈ [n / 2, (501 * n) / 1000)`
 satisfies `corankGap r ≤ (1246 * n^2) / 10000 + 1`. -/
-theorem Automaton.corankGap_le_nearBijective_band {Q α : Type*}
+theorem _root_.TruthMines.Core.Automata.Automaton.corankGap_le_nearBijective_band {Q α : Type*}
     [Fintype Q] [DecidableEq Q] [Nonempty Q]
     (A : Automaton Q α) (hSC : A.IsStronglyConnected) (hSync : A.IsSynchronizing)
     (hLargeN : bandThreshold ≤ Fintype.card Q)
@@ -2634,7 +2636,7 @@ theorem Automaton.corankGap_le_nearBijective_band {Q α : Type*}
 /-- **Branch B cubic reset bound**: for every strongly connected synchronizing DFA on `n` states
 satisfying `linearScale * D(n - 1) ≤ n` and `250 * D(n^2 / linearScale) < 61 * n`,
 `resetThreshold ≤ (7 / 48 - 121 / 10^15) * n^3 + bandThreshold * n^2`. -/
-theorem Automaton.resetThreshold_le_nearBijective_band {Q α : Type*}
+theorem _root_.TruthMines.Core.Automata.Automaton.resetThreshold_le_nearBijective_band {Q α : Type*}
     [Fintype Q] [DecidableEq Q] [Nonempty Q]
     (A : Automaton Q α) (hSC : A.IsStronglyConnected) (hSync : A.IsSynchronizing)
     (hSubLinear : linearScale * A.maxCorankAtLength (Fintype.card Q - 1) ≤ Fintype.card Q)
@@ -2761,3 +2763,26 @@ theorem Automaton.resetThreshold_le_nearBijective_band {Q α : Type*}
       have hM := mul_le_mul_of_nonneg_right hQuadCoeff (sq_nonneg (n : ℚ))
       linarith
     linarith
+
+end LinearScaleWordCap
+
+namespace Automaton
+
+export TruthMines.Core.Automata.Automaton (
+  sum_corankGap_with_subinterval_cap
+  exists_dyadic_stable_word
+  exists_shitov_prefix_anchor
+  wordCap_upper_suffix_le
+  wordCap_subHalf_prefix_exists
+  resetThreshold_le_wordCap_saving
+  exists_dyadic_stable_word_iterDouble
+  resetThreshold_le_linearScale_branch
+  exists_commonNeighbor_preimage_lift
+  exists_regular_merge_scale
+  corankGap_le_nearBijective_band
+  resetThreshold_le_nearBijective_band
+)
+
+end Automaton
+
+end TruthMines.CernyCubicResetBound

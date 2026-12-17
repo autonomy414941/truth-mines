@@ -11,7 +11,7 @@ residues, one for each cycle length. This gives uniform marginals on
 both cycles with no least common multiple in the length bound.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.TwoCycleReset
 

@@ -8,7 +8,7 @@ Walk to the right end at this length and to the left end at each
 subsequent length. Always take the growth option at the end.
 -/
 
-open TruthMines.CernyCubicResetBound
+open TruthMines.Core.Automata
 
 namespace TruthMines.EulerianBinary
 

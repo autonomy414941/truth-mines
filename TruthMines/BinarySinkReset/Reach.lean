@@ -1,7 +1,7 @@
 import TruthMines.BinarySinkReset.Access
 import TruthMines.BinarySinkReset.Corridor
 
-open TruthMines.CernyCubicResetBound
+open TruthMines.Core.Automata
 
 namespace TruthMines.BinarySinkReset
 

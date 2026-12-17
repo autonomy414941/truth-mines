@@ -11,7 +11,7 @@ suffix use the sum of both accounts. The possible loss is bounded
 by 16 at the initial configuration and 5 in total at the two joins.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.BinarySinkReset
 

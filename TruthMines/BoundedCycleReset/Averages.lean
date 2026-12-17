@@ -10,7 +10,7 @@ numbers of transitions divided by the sizes of the source cycles.
 Acting on scaled densities gives exactly the rotation average.
 -/
 
-open Finset TruthMines.CernyCubicResetBound TruthMines.TwoCycleReset
+open Finset TruthMines.Core.Automata TruthMines.TwoCycleReset
 
 namespace TruthMines.BoundedCycleReset
 

@@ -25,7 +25,7 @@ Combining the potential lower bound (`Potential.lean`) and explicit phase constr
 
 namespace TruthMines.SmallRankReset
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 /-- Exact reset threshold `(r - 1) * n + n % r` for `modular n r` whenever `2 ≤ r < n`
 and `Nat.Coprime n r`. -/

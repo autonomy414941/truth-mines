@@ -10,7 +10,7 @@ A exchanges the entrance with 0, swaps 2 and 6, and cycles through 4,
 on the control states and reverses the corridor.
 -/
 
-open Function TruthMines.CernyCubicResetBound
+open Function TruthMines.Core.Automata
 
 namespace TruthMines.BinarySinkReset
 

@@ -10,7 +10,7 @@ if the other cycle also has linear size. The one-cycle case uses
 ordinary extension on that cycle.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.TwoCycleReset
 
@@ -39,12 +39,12 @@ lemma Pair.profiles (P : Pair A c X Y) {u v} (B : Balance A c X Y N M u v)
     unfold value at h
     refine ⟨_,_,⟨z++w,y,?_,rfl,rfl⟩,?_⟩
     · rw [List.length_append,Nat.mul_succ]; omega
-    · rwa [pre_append]
+    · rwa [Automaton.preimage_append]
   · rintro t _ _ ⟨w,y,hw,rfl,rfl⟩ p q d h
     apply P.mean B _ p q d
     intro z hz
     exact h _ _ ⟨z++w,y,by rw [List.length_append,Nat.mul_succ]; omega,
-      by rw [pre_append],by rw [pre_append]⟩
+      by rw [Automaton.preimage_append],by rw [Automaton.preimage_append]⟩
 
 theorem Pair.rendezvous (P : Pair A c X Y) (hs : A.IsSynchronizing)
     (hc : A.IsStronglyConnected) (H : Scale (Fintype.card Q) D E L)
@@ -103,6 +103,6 @@ lemma Cycle.rendezvous (H : Cycle A c X) (h : ∀ x, turn A c x (Fintype.card Q)
     by_cases h' : s+1 < #(X ∩ A.preimage {y} w)
     · exact ⟨w,y,by omega,h'⟩
     obtain ⟨z,hz,he'⟩ := H.improve (F := A.preimage {y} w) h hs (by omega) (by omega)
-    exact ⟨z++w,y,by rw [List.length_append]; omega,by rw [pre_append]; omega⟩
+    exact ⟨z++w,y,by rw [List.length_append]; omega,by rw [Automaton.preimage_append]; omega⟩
 
 end TruthMines.TwoCycleReset

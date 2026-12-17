@@ -1,4 +1,4 @@
-import TruthMines.CernyCubicResetBound.AutomataAndCorank
+import TruthMines.Core.Automata.Basic
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Data.Fintype.Pi
 import Mathlib.Algebra.BigOperators.Ring.Finset
@@ -12,7 +12,7 @@ can be brought to zero, and every word acts by a permutation whose
 order divides 3d.
 -/
 
-open Function TruthMines.CernyCubicResetBound
+open Function TruthMines.Core.Automata
 
 namespace TruthMines.OddPeriodReset
 

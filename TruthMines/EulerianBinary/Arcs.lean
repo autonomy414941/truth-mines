@@ -9,7 +9,7 @@ Only cuts at residue 1 are exceptional, and both letters take such a
 cut to residue 0.
 -/
 
-open TruthMines.CernyCubicResetBound
+open TruthMines.Core.Automata
 
 namespace TruthMines.EulerianBinary
 

@@ -9,7 +9,7 @@ Conjecture 19. The formula for this construction does not assert an
 upper bound on the whole class.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.EulerianBinary
 

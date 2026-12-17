@@ -1,4 +1,4 @@
-import TruthMines.CernyCubicResetBound.AutomataAndCorank
+import TruthMines.Core.Automata.Basic
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Finset.Image
 import Mathlib.Data.Fintype.Card
@@ -18,7 +18,7 @@ rank `r` and (for synchronizing instances) the exact reset threshold of `modular
 
 namespace TruthMines.SmallRankReset
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 /-- Binary circular automaton on `Fin n` with `false` acting as `x ↦ x mod r` (rank `r`)
 and `true` acting as `x ↦ (x + 1) mod n`. -/

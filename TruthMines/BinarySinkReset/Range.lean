@@ -9,7 +9,7 @@ changes it by the signed displacement increment. If the range is at
 most m, a suitable starting point always stays in the corridor.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.BinarySinkReset
 

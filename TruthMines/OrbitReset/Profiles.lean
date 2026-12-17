@@ -54,7 +54,7 @@ private lemma cross (hd : BoundedFibers A d) {m : ℕ} (hF : #F ≤ m)
     (w : List α) (hw : m < #(A.preimage F w)) :
     ∃ v : List α, v.length ≤ w.length ∧ m < #(A.preimage F v) ∧ #(A.preimage F v) ≤ d*m := by
   induction w with
-  | nil => rw [empty_pull] at hw; exact (hw.not_ge hF).elim
+  | nil => rw [Automaton.preimage_nil] at hw; exact (hw.not_ge hF).elim
   | cons a w ih =>
     rcases lt_or_ge m #(A.preimage F w) with hl|hl
     · obtain ⟨v,hv,he⟩ := ih hl
@@ -104,7 +104,7 @@ theorem Tests.impossible (ho : Classifies (forward A) o) (hc : A.IsStronglyConne
   obtain ⟨u,x,hu⟩ := hs
   obtain ⟨v,hv⟩ := hc x y
   have hempty : A.preimage F (u++v) = ∅ := by ext; simp [hu,hv,hy]
-  have hw := all_words A (fun x => g (o x)) F short (u++v)
+  have hw := A.sum_preimage_eq_of_short (fun x => g (o x)) F short (u++v)
   rw [hempty,sum_empty] at hw
   exact hpos.ne hw
 

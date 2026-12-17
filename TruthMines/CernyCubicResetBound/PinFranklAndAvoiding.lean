@@ -11,6 +11,7 @@ import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Ring
 import TruthMines.CernyCubicResetBound.AutomataAndCorank
+import TruthMines.Core.Automata.Krylov
 
 /-!
 # Pin–Frankl Polynomial-Tensor Compression, Source-Defect Exact-Transversal Bounds, and Fiber-Multiplicity Avoiding
@@ -37,6 +38,8 @@ This module establishes foundational and sharpened corank-gap inequalities for s
 -/
 
 namespace TruthMines.CernyCubicResetBound
+
+open TruthMines.Core.Automata
 
 open scoped BigOperators
 open Polynomial
@@ -370,7 +373,7 @@ lemma frankl_two_uniform_skew_bound {Q : Type*} [Fintype Q] [DecidableEq Q]
 
 /-- **Pin–Frankl compression bound** for an arbitrary set of corank `r`.
 The argument applies independently of how the set was obtained. -/
-lemma Automaton.exists_compression_le_choose {Q α : Type*} [Fintype Q] [DecidableEq Q]
+lemma _root_.TruthMines.Core.Automata.Automaton.exists_compression_le_choose {Q α : Type*} [Fintype Q] [DecidableEq Q]
     [Nonempty Q] (A : Automaton Q α) (hSync : A.IsSynchronizing)
     {r : ℕ} (hr : r + 1 < Fintype.card Q) (S : Finset Q)
     (hBaseExact : S.card = Fintype.card Q - r) :
@@ -486,7 +489,7 @@ lemma Automaton.exists_compression_le_choose {Q α : Type*} [Fintype Q] [Decidab
 
 /-- **Pin–Frankl corank-gap theorem**: every consecutive corank gap satisfies
 `δ(r) ≤ (r + 2).choose 2`. -/
-theorem Automaton.corankGap_le_choose_add_two {Q α : Type*} [Fintype Q] [DecidableEq Q]
+theorem _root_.TruthMines.Core.Automata.Automaton.corankGap_le_choose_add_two {Q α : Type*} [Fintype Q] [DecidableEq Q]
     [Nonempty Q] (A : Automaton Q α) (hSync : A.IsSynchronizing)
     {r : ℕ} (hr : r + 1 < Fintype.card Q) :
     A.corankGap r ≤ (r + 2).choose 2 := by
@@ -514,7 +517,7 @@ theorem Automaton.corankGap_le_choose_add_two {Q α : Type*} [Fintype Q] [Decida
   exact hGapLeExt.trans hLen
 
 /-- Classical Pin–Frankl cubic upper bound `6 * rt(A) ≤ n^3 - n` for every synchronizing DFA. -/
-theorem Automaton.six_mul_resetThreshold_le_cube_sub {Q α : Type*} [Fintype Q] [DecidableEq Q]
+theorem _root_.TruthMines.Core.Automata.Automaton.six_mul_resetThreshold_le_cube_sub {Q α : Type*} [Fintype Q] [DecidableEq Q]
     [Nonempty Q] (A : Automaton Q α) (hSync : A.IsSynchronizing) :
     6 * A.resetThreshold ≤ (Fintype.card Q) ^ 3 - Fintype.card Q := by
   set n := Fintype.card Q
@@ -548,228 +551,49 @@ section LinearPushforward
 
 variable {Q α : Type*} [Fintype Q] [DecidableEq Q]
 
-/-- Rational indicator vector of a state subset `S ⊆ Q`. -/
-def indicatorVec (S : Finset Q) : Q → ℚ :=
-  fun q => if q ∈ S then 1 else 0
+export TruthMines.Core.Automata (indicatorVec)
 
-/-- Linear pushforward operator `P_w : (Q → ℚ) →ₗ[ℚ] (Q → ℚ)` induced by `A.eval · w`. -/
-def Automaton.pushMap (A : Automaton Q α) (w : List α) : (Q → ℚ) →ₗ[ℚ] (Q → ℚ) where
-  toFun z dst := ∑ src ∈ Finset.univ.filter (fun p => A.eval p w = dst), z src
-  map_add' zL zR := by
-    ext dst
-    simp [Finset.sum_add_distrib]
-  map_smul' scalar z := by
-    ext dst
-    simp [smul_eq_mul, Finset.mul_sum]
+namespace Automaton
 
-@[simp]
-lemma Automaton.pushMap_nil (A : Automaton Q α) (z : Q → ℚ) :
-    A.pushMap [] z = z := by
-  ext dst
-  change (∑ src ∈ Finset.univ.filter (fun p : Q => p = dst), z src) = z dst
-  rw [Finset.sum_eq_single dst]
-  · intro other hMem hNe
-    exact absurd (Finset.mem_filter.mp hMem).2 hNe
-  · intro hNotIn
-    simp at hNotIn
+export TruthMines.Core.Automata.Automaton (
+  pushMap
+  pushMap_nil
+  pushMap_append
+  pushMap_nonneg
+  sum_pushMap_eq_sum_preimage
+  sum_univ_pushMap
+  pushMap_indicatorVec_of_card_eq
+  pushMap_indicatorVec_of_reset
+  variations
+  variation_mem
+  variations_mono
+  orbit_growth
+  mem_short_variations
+  subspace_stabilization_obstruction
+  sum_preimage_eq_of_short
+)
 
-lemma Automaton.pushMap_append (A : Automaton Q α) (firstWord secondWord : List α) (z : Q → ℚ) :
-    A.pushMap (firstWord ++ secondWord) z = A.pushMap secondWord (A.pushMap firstWord z) := by
-  ext finalDst
-  change (∑ src ∈ Finset.univ.filter (fun p => A.eval p (firstWord ++ secondWord) = finalDst),
-      z src) =
-    ∑ mid ∈ Finset.univ.filter (fun m => A.eval m secondWord = finalDst),
-      ∑ src ∈ Finset.univ.filter (fun p => A.eval p firstWord = mid), z src
-  rw [← Finset.sum_biUnion]
-  · refine Finset.sum_congr ?_ (fun _ _ => rfl)
-    ext src
-    simp [Automaton.eval_append]
-  · intro midA _ midB _ hNe
-    change Disjoint _ _
-    rw [Finset.disjoint_left]
-    intro src hInA hInB
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hInA hInB
-    exact hNe (hInA.symm.trans hInB)
-
-lemma Automaton.pushMap_indicatorVec_of_card_eq (A : Automaton Q α) (S : Finset Q) (w : List α)
-    (hCard : (A.image S w).card = S.card) :
-    A.pushMap w (indicatorVec S) = indicatorVec (A.image S w) := by
-  have hInjOn : Set.InjOn (fun q => A.eval q w) (S : Set Q) :=
-    Finset.injOn_of_card_image_eq hCard
-  ext dst
-  change (∑ src ∈ Finset.univ.filter (fun p => A.eval p w = dst), indicatorVec S src) =
-    indicatorVec (A.image S w) dst
-  by_cases hInImg : dst ∈ A.image S w
-  · rcases A.mem_image.mp hInImg with ⟨witness, hWitnessInS, hWitnessEval⟩
-    rw [Finset.sum_eq_single witness]
-    · simp [indicatorVec, hWitnessInS, hInImg]
-    · intro other hOtherFilter hOtherNe
-      have hOtherEval : A.eval other w = dst := (Finset.mem_filter.mp hOtherFilter).2
-      have hOtherNotInS : other ∉ S := by
-        intro hOtherInS
-        exact hOtherNe (hInjOn hOtherInS hWitnessInS (hOtherEval.trans hWitnessEval.symm))
-      simp [indicatorVec, hOtherNotInS]
-    · intro hNotInFilter
-      exact absurd (Finset.mem_filter.mpr ⟨Finset.mem_univ witness, hWitnessEval⟩) hNotInFilter
-  · simp only [indicatorVec, hInImg, ↓reduceIte]
-    apply Finset.sum_eq_zero
-    intro src hSrcFilter
-    have hSrcEval : A.eval src w = dst := (Finset.mem_filter.mp hSrcFilter).2
-    have hSrcNotInS : src ∉ S :=
-      fun hSrcInS => hInImg (A.mem_image.mpr ⟨src, hSrcInS, hSrcEval⟩)
-    simp [hSrcNotInS]
-
-lemma Automaton.pushMap_indicatorVec_of_reset (A : Automaton Q α) (S : Finset Q) (w : List α)
-    {target : Q} (hTarget : ∀ q : Q, A.eval q w = target) :
-    A.pushMap w (indicatorVec S) = fun q => if q = target then (S.card : ℚ) else 0 := by
-  ext dst
-  change (∑ src ∈ Finset.univ.filter (fun p => A.eval p w = dst), indicatorVec S src) = _
-  by_cases hEq : dst = target
-  · subst hEq
-    have hUniv : Finset.univ.filter (fun p : Q => A.eval p w = dst) = Finset.univ := by
-      ext p
-      simp [hTarget p]
-    rw [hUniv]
-    simp [indicatorVec, Finset.univ_inter]
-  · have hEmpty : Finset.univ.filter (fun p : Q => A.eval p w = dst) = ∅ := by
-      ext p
-      simp [hTarget p, Ne.symm hEq]
-    simp [hEmpty, hEq]
-
-/-- **Subspace stabilization principle**: if a subspace `W ≤ (Q → ℚ)` has dimension at most
-`dimBound`, and every word `w` of length at most `dimBound + 1` acts injectively on `S` while
-keeping `indicatorVec (A.image S w) - indicatorVec S ∈ W`, then `A.pushMap w (indicatorVec S) -
-indicatorVec S ∈ W` holds for *every* word `w : List α`. -/
-lemma Automaton.subspace_stabilization_obstruction (A : Automaton Q α)
-    (S : Finset Q) (W : Submodule ℚ (Q → ℚ)) (dimBound : ℕ)
-    (hDimLe : Module.finrank ℚ W ≤ dimBound)
-    (hShortCard : ∀ w : List α, w.length ≤ dimBound + 1 → (A.image S w).card = S.card)
-    (hShortMem : ∀ w : List α, w.length ≤ dimBound + 1 →
-      indicatorVec (A.image S w) - indicatorVec S ∈ W) :
-    ∀ w : List α, A.pushMap w (indicatorVec S) - indicatorVec S ∈ W := by
-  let genSet : ℕ → Set (Q → ℚ) := fun len =>
-    {vec | ∃ p : List α, p.length ≤ len ∧ vec = indicatorVec (A.image S p) - indicatorVec S}
-  let chain : ℕ → Submodule ℚ (Q → ℚ) := fun len => Submodule.span ℚ (genSet len)
-  have hChainMono : ∀ len : ℕ, chain len ≤ chain (len + 1) := by
-    intro len
-    apply Submodule.span_mono
-    rintro _ ⟨p, hpLen, rfl⟩
-    exact ⟨p, Nat.le_succ_of_le hpLen, rfl⟩
-  have hChainZero : chain 0 = ⊥ := by
-    rw [Submodule.span_eq_bot]
-    rintro _ ⟨p, hpZero, rfl⟩
-    have hNil : p = [] := List.eq_nil_of_length_eq_zero (Nat.eq_zero_of_le_zero hpZero)
-    subst hNil
-    simp
-  have hChainLeW : chain (dimBound + 1) ≤ W := by
-    rw [Submodule.span_le]
-    rintro _ ⟨p, hpLen, rfl⟩
-    exact hShortMem p hpLen
-  have hExistsStable : ∃ step ≤ dimBound, chain (step + 1) = chain step := by
-    by_contra hAllStrict
-    have hGrowth : ∀ k ≤ dimBound + 1, k ≤ Module.finrank ℚ (chain k) := by
-      intro k
-      induction k with
-      | zero => intro _; exact Nat.zero_le _
-      | succ prev ih =>
-          intro hSuccLe
-          have hPrevLe : prev ≤ dimBound := by omega
-          have hNe : chain (prev + 1) ≠ chain prev :=
-            fun hEq => hAllStrict ⟨prev, hPrevLe, hEq⟩
-          have hStrictLt : chain prev < chain (prev + 1) :=
-            lt_of_le_of_ne (hChainMono prev) hNe.symm
-          have hRankLt : Module.finrank ℚ (chain prev) < Module.finrank ℚ (chain (prev + 1)) :=
-            Submodule.finrank_lt_finrank_of_lt hStrictLt
-          have hPrevRank := ih (by omega)
-          omega
-    have hTopRank := hGrowth (dimBound + 1) le_rfl
-    have hSubRank : Module.finrank ℚ (chain (dimBound + 1)) ≤ Module.finrank ℚ W :=
-      Submodule.finrank_mono hChainLeW
-    omega
-  rcases hExistsStable with ⟨stableStep, hStableLe, hStableEq⟩
-  have hStableLeW : chain stableStep ≤ W := by
-    have hMonoSteps : ∀ k : ℕ, stableStep ≤ k → chain stableStep ≤ chain k := by
-      intro k hk
-      induction k with
-      | zero =>
-          have hZ : stableStep = 0 := Nat.eq_zero_of_le_zero hk
-          subst hZ
-          exact le_rfl
-      | succ prev ih =>
-          rcases eq_or_lt_of_le hk with rfl | hLt
-          · exact le_rfl
-          · exact (ih (Nat.le_of_lt_succ hLt)).trans (hChainMono prev)
-    exact (hMonoSteps (dimBound + 1) (by omega)).trans hChainLeW
-  have hInvLetter : ∀ (sym : α) (z : Q → ℚ),
-      z ∈ chain stableStep → A.pushMap [sym] z ∈ chain stableStep := by
-    intro sym z hz
-    refine Submodule.span_induction ?_ ?_ ?_ ?_ hz
-    · rintro _ ⟨p, hpLen, rfl⟩
-      have hNextLen : (p ++ [sym]).length ≤ dimBound + 1 := by
-        rw [List.length_append, List.length_singleton]
-        omega
-      have hOneLen : ([sym] : List α).length ≤ dimBound + 1 := by simp
-      have hCardP : (A.image S p).card = S.card := hShortCard p (by omega)
-      have hCardPSym : (A.image (A.image S p) [sym]).card = (A.image S p).card := by
-        rw [← A.image_append, hShortCard (p ++ [sym]) hNextLen, hCardP]
-      have hCardSym : (A.image S [sym]).card = S.card := hShortCard [sym] hOneLen
-      rw [map_sub, A.pushMap_indicatorVec_of_card_eq (A.image S p) [sym] hCardPSym,
-        A.pushMap_indicatorVec_of_card_eq S [sym] hCardSym, ← A.image_append]
-      have hRewrite :
-          indicatorVec (A.image S (p ++ [sym])) - indicatorVec S -
-            (indicatorVec (A.image S [sym]) - indicatorVec S) =
-          indicatorVec (A.image S (p ++ [sym])) - indicatorVec (A.image S [sym]) := by
-        ext q; simp
-      rw [← hRewrite, ← hStableEq]
-      refine sub_mem (Submodule.subset_span ⟨p ++ [sym], ?_, rfl⟩)
-        (Submodule.subset_span ⟨[sym], by simp, rfl⟩)
-      rw [List.length_append, List.length_singleton]
-      omega
-    · simp
-    · intro x y _ _ hx hy
-      rw [map_add]
-      exact add_mem hx hy
-    · intro c x _ hx
-      rw [map_smul]
-      exact Submodule.smul_mem _ c hx
-  intro w
-  suffices hInChain : A.pushMap w (indicatorVec S) - indicatorVec S ∈ chain stableStep from
-    hStableLeW hInChain
-  induction w using List.reverseRecOn with
-  | nil => simp
-  | append_singleton prev sym ih =>
-      rw [A.pushMap_append]
-      have hCardSym : (A.image S [sym]).card = S.card := hShortCard [sym] (by simp)
-      have hSplitEq :
-          A.pushMap [sym] (A.pushMap prev (indicatorVec S)) - indicatorVec S =
-            A.pushMap [sym] (A.pushMap prev (indicatorVec S) - indicatorVec S) +
-              (indicatorVec (A.image S [sym]) - indicatorVec S) := by
-        rw [map_sub, A.pushMap_indicatorVec_of_card_eq S [sym] hCardSym]
-        ext q; simp
-      rw [hSplitEq]
-      refine add_mem (hInvLetter sym _ ih) ?_
-      rw [← hStableEq]
-      exact Submodule.subset_span ⟨[sym], by simp, rfl⟩
+end Automaton
 
 /-- One-step reachable states `U₁(A)`: states occurring in the image of at least one single-letter
 transition. -/
-noncomputable def Automaton.oneStepImage (A : Automaton Q α) : Finset Q :=
+noncomputable def _root_.TruthMines.Core.Automata.Automaton.oneStepImage (A : Automaton Q α) : Finset Q :=
   open Classical in
   Finset.univ.filter (fun dst => ∃ src : Q, ∃ sym : α, A.step src sym = dst)
 
 /-- Global one-step source defect `d₁(A) = card Q - card (oneStepImage A)`: number of states with
 in-degree zero across all letters. -/
-noncomputable def Automaton.sourceDefect (A : Automaton Q α) : ℕ :=
+noncomputable def _root_.TruthMines.Core.Automata.Automaton.sourceDefect (A : Automaton Q α) : ℕ :=
   Fintype.card Q - A.oneStepImage.card
 
 omit [DecidableEq Q] in
-lemma Automaton.mem_oneStepImage {A : Automaton Q α} {dst : Q} :
+lemma _root_.TruthMines.Core.Automata.Automaton.mem_oneStepImage {A : Automaton Q α} {dst : Q} :
     dst ∈ A.oneStepImage ↔ ∃ src : Q, ∃ sym : α, A.step src sym = dst := by
   classical
   simp [Automaton.oneStepImage]
 
 omit [DecidableEq Q] in
-lemma Automaton.eval_mem_oneStepImage_of_ne_nil (A : Automaton Q α) (q : Q)
+lemma _root_.TruthMines.Core.Automata.Automaton.eval_mem_oneStepImage_of_ne_nil (A : Automaton Q α) (q : Q)
     {w : List α} (hw : w ≠ []) :
     A.eval q w ∈ A.oneStepImage := by
   induction w using List.reverseRecOn with
@@ -778,7 +602,7 @@ lemma Automaton.eval_mem_oneStepImage_of_ne_nil (A : Automaton Q α) (q : Q)
       rw [A.eval_append, A.eval_singleton, A.mem_oneStepImage]
       exact ⟨A.eval q prev, sym, rfl⟩
 
-lemma Automaton.image_subset_oneStepImage_of_ne_nil (A : Automaton Q α) (S : Finset Q)
+lemma _root_.TruthMines.Core.Automata.Automaton.image_subset_oneStepImage_of_ne_nil (A : Automaton Q α) (S : Finset Q)
     {w : List α} (hw : w ≠ []) :
     A.image S w ⊆ A.oneStepImage := by
   intro dst hDst
@@ -789,7 +613,7 @@ lemma Automaton.image_subset_oneStepImage_of_ne_nil (A : Automaton Q α) (S : Fi
 `n` states and every `1 ≤ r` with `r + 1 < n`,
 `δ(r) ≤ λ(r) + (r - sourceDefect A) + 1`, sharpening Borisov's `δ(r) ≤ λ(r) + r + 1`
 (`hexagon:2611.00932v1` Result (3)) by the global one-step source defect `sourceDefect A`. -/
-theorem Automaton.corankGap_le_minCorankLength_add_sub_sourceDefect [Nonempty Q]
+theorem _root_.TruthMines.Core.Automata.Automaton.corankGap_le_minCorankLength_add_sub_sourceDefect [Nonempty Q]
     (A : Automaton Q α) (hSync : A.IsSynchronizing)
     {r : ℕ} (hrPos : 1 ≤ r) (hrLt : r + 1 < Fintype.card Q) :
     A.corankGap r ≤ A.minCorankLength r + (r - A.sourceDefect) + 1 := by
@@ -1051,7 +875,7 @@ theorem Automaton.corankGap_le_minCorankLength_add_sub_sourceDefect [Nonempty Q]
 /-- **Global Exact-Transversal Corank-Gap Bound** (Borisov, November 2026,
 `hexagon:2611.00932v1` Result (3), `doi:10.5281/zenodo.24463928`): for every synchronizing DFA
 on `n` states and every `1 ≤ r` with `r + 1 < n`, `δ(r) ≤ λ(r) + r + 1`. -/
-theorem Automaton.corankGap_le_minCorankLength_add_succ [Nonempty Q]
+theorem _root_.TruthMines.Core.Automata.Automaton.corankGap_le_minCorankLength_add_succ [Nonempty Q]
     (A : Automaton Q α) (hSync : A.IsSynchronizing)
     {r : ℕ} (hrPos : 1 ≤ r) (hrLt : r + 1 < Fintype.card Q) :
     A.corankGap r ≤ A.minCorankLength r + r + 1 := by
@@ -1060,11 +884,11 @@ theorem Automaton.corankGap_le_minCorankLength_add_succ [Nonempty Q]
 
 /-- Union of all singleton fibers of `A.eval · w`: states `q ∈ Q` with no other `p ≠ q`
 mapping to `A.eval q w`. -/
-def Automaton.singletonFibers (A : Automaton Q α) (w : List α) : Finset Q :=
+def _root_.TruthMines.Core.Automata.Automaton.singletonFibers (A : Automaton Q α) (w : List α) : Finset Q :=
   Finset.univ.filter (fun q => (Finset.univ.filter (fun p => A.eval p w = A.eval q w)).card = 1)
 
 /-- At most `2 * corank(w)` states belong to fibers of size `≥ 2`. -/
-lemma Automaton.card_compl_singletonFibers_le_two_mul (A : Automaton Q α) (w : List α) :
+lemma _root_.TruthMines.Core.Automata.Automaton.card_compl_singletonFibers_le_two_mul (A : Automaton Q α) (w : List α) :
     (Finset.univ \ A.singletonFibers w).card ≤
       2 * (Fintype.card Q - (A.image Finset.univ w).card) := by
   let img := A.image Finset.univ w
@@ -1136,7 +960,7 @@ lemma Automaton.card_compl_singletonFibers_le_two_mul (A : Automaton Q α) (w : 
 DFA `A`, there exists a word `w` of length `w.length ≤ card Q - avoidSet.card` that either fails
 to cover `avoidSet` (`¬ avoidSet ⊆ A.image S w`) or strictly compresses `S`
 (`(A.image S w).card < S.card`). -/
-lemma Automaton.exists_avoiding_or_compressing_word (A : Automaton Q α)
+lemma _root_.TruthMines.Core.Automata.Automaton.exists_avoiding_or_compressing_word (A : Automaton Q α)
     (hSync : A.IsSynchronizing) {avoidSet S : Finset Q}
     (hAvoidNonempty : avoidSet.Nonempty) (hStrictSub : avoidSet ⊂ S) :
     ∃ w : List α,
@@ -1241,7 +1065,7 @@ corank at least `r` (`1 ≤ r`, `r + 1 < card Q`), and let
 Whenever `2 ≤ card (singletonFibers A targetWord)` (which removes Shitov's `2 * r + 2 ≤ card Q`
 half-rank restriction whenever `targetWord` has concentrated fibers) and `k < δ(tau)`
 (`tau + 1 < card Q`), we have `δ(r) ≤ λ(tau) + k`. -/
-theorem Automaton.corankGap_le_minCorankLength_add_nonSingletonDefect [Nonempty Q]
+theorem _root_.TruthMines.Core.Automata.Automaton.corankGap_le_minCorankLength_add_nonSingletonDefect [Nonempty Q]
     (A : Automaton Q α) (hSync : A.IsSynchronizing)
     {r tau : ℕ} (_hrPos : 1 ≤ r) (hrLt : r + 1 < Fintype.card Q)
     (hTauLt : tau + 1 < Fintype.card Q)
@@ -1397,7 +1221,7 @@ theorem Automaton.corankGap_le_minCorankLength_add_nonSingletonDefect [Nonempty 
 /-- **Shitov's corank-gap upgrade** (Shitov 2019, `arXiv:1901.06542`): if `1 ≤ r`,
 `2 * r + 2 ≤ card Q`, `tau + 1 < card Q`, and `δ(tau) > 2 * r`, then
 `δ(r) ≤ λ(tau) + 2 * r`. -/
-theorem Automaton.corankGap_le_minCorankLength_add_two_mul [Nonempty Q]
+theorem _root_.TruthMines.Core.Automata.Automaton.corankGap_le_minCorankLength_add_two_mul [Nonempty Q]
     (A : Automaton Q α) (hSync : A.IsSynchronizing)
     {r tau : ℕ} (hrPos : 1 ≤ r) (hrHalf : 2 * r + 2 ≤ Fintype.card Q)
     (hTauLt : tau + 1 < Fintype.card Q) (hLargeGap : 2 * r < A.corankGap tau) :
@@ -1736,5 +1560,28 @@ theorem exists_automaton_strict_sourceDefect_improvement (d : ℕ) (hdPos : 1 �
   · have _ := hdPos; omega
 
 end SourceExtendedTightness
+
+
+namespace Automaton
+
+export TruthMines.Core.Automata.Automaton (
+  exists_compression_le_choose
+  corankGap_le_choose_add_two
+  six_mul_resetThreshold_le_cube_sub
+  oneStepImage
+  sourceDefect
+  mem_oneStepImage
+  eval_mem_oneStepImage_of_ne_nil
+  image_subset_oneStepImage_of_ne_nil
+  corankGap_le_minCorankLength_add_sub_sourceDefect
+  corankGap_le_minCorankLength_add_succ
+  singletonFibers
+  card_compl_singletonFibers_le_two_mul
+  exists_avoiding_or_compressing_word
+  corankGap_le_minCorankLength_add_nonSingletonDefect
+  corankGap_le_minCorankLength_add_two_mul
+)
+
+end Automaton
 
 end TruthMines.CernyCubicResetBound

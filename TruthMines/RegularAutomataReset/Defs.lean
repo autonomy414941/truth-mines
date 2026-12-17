@@ -5,7 +5,7 @@ import Mathlib.Data.Finset.Image
 import Mathlib.Data.Fintype.Card
 import Mathlib.Data.Fintype.Pigeonhole
 import Mathlib.Tactic.Ring
-import TruthMines.CernyCubicResetBound.AutomataAndCorank
+import TruthMines.Core.Automata.Basic
 
 /-!
 # Regular Automata: Word Collections, Double-Counting Identities, and Satisfiability
@@ -19,7 +19,7 @@ and certifies non-vacuity at every order `n ≥ 2` via the Černý series.
 namespace TruthMines.RegularAutomataReset
 
 open scoped BigOperators
-open TruthMines.CernyCubicResetBound
+open TruthMines.Core.Automata
 
 section Collection
 
@@ -62,16 +62,7 @@ section DoubleCounting
 
 variable {Q α : Type*} [Fintype Q] [DecidableEq Q]
 
-@[simp]
-lemma preimage_nil (A : Automaton Q α) (T : Finset Q) :
-    A.preimage T [] = T := by
-  ext q
-  simp
 
-lemma preimage_append (A : Automaton Q α) (T : Finset Q) (x y : List α) :
-    A.preimage T (x ++ y) = A.preimage (A.preimage T y) x := by
-  ext q
-  simp [Automaton.eval_append]
 
 omit [Fintype Q] in
 lemma IsRegularCollection.isStronglyConnected {A : Automaton Q α}
@@ -170,37 +161,7 @@ lemma IsRegularCollection.exists_card_lt_preimage_append_of_ne [Nonempty Q]
   rw [hCol.sum_card_preimage_append T x, Finset.sum_const, Nat.nsmul_eq_mul] at hSumLt
   exact lt_irrefl _ hSumLt
 
-lemma exists_letter_two_le_card_preimage_singleton {A : Automaton Q α}
-    (hCard : 2 ≤ Fintype.card Q) (hSync : A.IsSynchronizing) :
-    ∃ (sym : α) (q₀ : Q), 2 ≤ (A.preimage {q₀} [sym]).card := by
-  by_contra hAllLeOne
-  push Not at hAllLeOne
-  have hStepInj : ∀ sym : α, Function.Injective (fun q : Q => A.step q sym) := by
-    intro sym q₁ q₂ hEq
-    by_contra hNe
-    have hSub : ({q₁, q₂} : Finset Q) ⊆ A.preimage {A.step q₁ sym} [sym] := by
-      intro q hq
-      rcases Finset.mem_insert.mp hq with rfl | hq₂
-      · simp
-      · rcases Finset.mem_singleton.mp hq₂ with rfl
-        simp [hEq.symm]
-    have hTwo : 2 ≤ (A.preimage {A.step q₁ sym} [sym]).card := by
-      calc
-        2 = ({q₁, q₂} : Finset Q).card := (Finset.card_pair hNe).symm
-        _ ≤ (A.preimage {A.step q₁ sym} [sym]).card := Finset.card_le_card hSub
-    have hLt := hAllLeOne sym (A.step q₁ sym)
-    omega
-  have hEvalInj : ∀ w : List α, Function.Injective (fun q : Q => A.eval q w) := by
-    intro w
-    induction w with
-    | nil => exact Function.injective_id
-    | cons sym rest ih =>
-        intro q₁ q₂ hEq
-        exact hStepInj sym (ih hEq)
-  rcases hSync with ⟨w, target, hTarget⟩
-  have hNontriv : Nontrivial Q := Fintype.one_lt_card_iff_nontrivial.mp (by omega)
-  rcases @exists_pair_ne Q hNontriv with ⟨q₁, q₂, hNe⟩
-  exact hNe (hEvalInj w ((hTarget q₁).trans (hTarget q₂).symm))
+
 
 end DoubleCounting
 

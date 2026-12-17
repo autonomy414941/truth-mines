@@ -33,7 +33,7 @@ extension (`k → > k` for `2 ≤ k ≤ n - 1`) yields:
 namespace TruthMines.RegularAutomataReset
 
 open scoped BigOperators
-open TruthMines.CernyCubicResetBound
+open TruthMines.Core.Automata
 
 section BackwardRecursion
 
@@ -58,14 +58,14 @@ private lemma exists_preimage_univ_of_two_le_card {A : Automaton Q α} {ℓ : �
       have hCardEq : T.card = n := by omega
       have hUniv : T = Finset.univ := Finset.eq_univ_of_card T hCardEq
       refine ⟨[], ?_, by simp⟩
-      rw [preimage_nil, hUniv]
+      rw [Automaton.preimage_nil, hUniv]
   | succ rem ih =>
       intro T hTwoLe hRemLe
       have hCardLe : T.card ≤ n := Finset.card_le_univ T
       by_cases hFull : T.card = n
       · have hUniv : T = Finset.univ := Finset.eq_univ_of_card T hFull
         refine ⟨[], ?_, by simp⟩
-        rw [preimage_nil, hUniv]
+        rw [Automaton.preimage_nil, hUniv]
       · have hLt : T.card < n := lt_of_le_of_ne hCardLe hFull
         rcases exists_extending_word_of_isRegularWithBound hReg hSync (by omega) hLt with
           ⟨v, hvLen, hvGt⟩
@@ -74,7 +74,7 @@ private lemma exists_preimage_univ_of_two_le_card {A : Automaton Q α} {ℓ : �
         have hT'Le : T'.card ≤ n := Finset.card_le_univ T'
         rcases ih T' (by omega) (by omega) with ⟨w', hw'Univ, hw'Len⟩
         refine ⟨w' ++ v, ?_, ?_⟩
-        · rw [preimage_append]
+        · rw [Automaton.preimage_append]
           exact hw'Univ
         · rw [List.length_append]
           let f : ℕ → ℕ := fun j => n + 1 + ℓ - dualRankLower n j
@@ -99,14 +99,14 @@ theorem resetThreshold_le_of_isRegularWithBound {A : Automaton Q α} {ℓ : ℕ}
             (Fintype.card Q + 1 + ℓ - dualRankLower (Fintype.card Q) k) := by
   set n := Fintype.card Q
   by_cases hn2 : 2 ≤ n
-  · rcases exists_letter_two_le_card_preimage_singleton hn2 hSync with ⟨sym, q₀, hTwoLe⟩
+  · rcases A.exists_letter_two_le_card_preimage_singleton hn2 hSync with ⟨sym, q₀, hTwoLe⟩
     let T₀ : Finset Q := A.preimage {q₀} [sym]
     rcases exists_preimage_univ_of_two_le_card hReg hSync (n - T₀.card) T₀ hTwoLe le_rfl with
       ⟨w, hwUniv, hwLen⟩
     have hReset : A.IsResetWord (w ++ [sym]) := by
       refine ⟨q₀, fun q => ?_⟩
       have hInUniv : q ∈ A.preimage {q₀} (w ++ [sym]) := by
-        rw [preimage_append]
+        rw [Automaton.preimage_append]
         change q ∈ A.preimage T₀ w
         rw [hwUniv]
         exact Finset.mem_univ q

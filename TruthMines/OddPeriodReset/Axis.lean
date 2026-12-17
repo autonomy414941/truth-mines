@@ -8,7 +8,7 @@ counts live points off this axis. Changing the axis can save at most
 two units since only two new nonzero positions become available.
 -/
 
-open Finset Function TruthMines.CernyCubicResetBound
+open Finset Function TruthMines.Core.Automata
 
 namespace TruthMines.OddPeriodReset
 

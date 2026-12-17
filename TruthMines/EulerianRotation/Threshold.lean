@@ -9,7 +9,7 @@ multiples of four and n/2-2 at orders congruent to two modulo four.
 Both choices are units. The resulting thresholds are n²/2-3 and n²/2-5.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.EulerianRotation
 

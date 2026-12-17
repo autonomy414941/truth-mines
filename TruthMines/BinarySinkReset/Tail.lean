@@ -1,4 +1,4 @@
-import TruthMines.CernyCubicResetBound.AutomataAndCorank
+import TruthMines.Core.Automata.Basic
 import Mathlib.Data.Fintype.Sum
 import Mathlib.Data.Fintype.Option
 
@@ -11,7 +11,7 @@ A sends all its points except the absorbing endpoint back to the same
 ordinary position.
 -/
 
-open Finset Function TruthMines.CernyCubicResetBound
+open Finset Function TruthMines.Core.Automata
 
 namespace TruthMines.BinarySinkReset
 

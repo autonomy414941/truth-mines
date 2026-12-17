@@ -26,6 +26,8 @@ and over Borisov's doubly-exponentially small sub-`7 / 48` witness (`hexagon:261
 
 namespace TruthMines.CernyCubicResetBound
 
+open TruthMines.Core.Automata
+
 /-- Leading `n^2` coefficient of the singularity-free block cap on the fixed rational strip
 `[stripLow / 100000, stripHigh / 100000]` when `corank / n ∈ [subLow / 10^5, subHigh / 10^5]`
 and `D(L_{stepIdx + 1}) / n ≤ nextHigh / 10^5` at `linearScale = 5 * 10^{11}`. -/
@@ -101,7 +103,7 @@ lemma fixed_strip_cube_rounding_le {uA uB idxARat idxBRat nRat capCoeff linCoeff
   linarith
 
 /-- Single variable-width sub-bin fixed-strip bound for Branch C. -/
-lemma Automaton.resetThreshold_le_fixed_subBin {Q α : Type*}
+lemma _root_.TruthMines.Core.Automata.Automaton.resetThreshold_le_fixed_subBin {Q α : Type*}
     [Fintype Q] [DecidableEq Q] [Nonempty Q]
     (A : Automaton Q α) (hSC : A.IsStronglyConnected) (hSync : A.IsSynchronizing)
     (hSubLinear : linearScale * A.maxCorankAtLength (Fintype.card Q - 1) ≤ Fintype.card Q)
@@ -498,7 +500,7 @@ lemma Automaton.resetThreshold_le_fixed_subBin {Q α : Type*}
 /-- **Branch D (above-half corank at schedule end)**: if step 23 of the dyadic schedule
 reaches corank at least `(50012 / 100000) n > n / 2`, Pin–Frankl from that corank onward saves
 more than `1.5 * 10^{-5} n^3` while the prefix length is `O(n^2)`. -/
-lemma Automaton.resetThreshold_le_above_half_corank {Q α : Type*}
+lemma _root_.TruthMines.Core.Automata.Automaton.resetThreshold_le_above_half_corank {Q α : Type*}
     [Fintype Q] [DecidableEq Q] [Nonempty Q]
     (A : Automaton Q α) (hSync : A.IsSynchronizing)
     (hTopCorank : 50012 * Fintype.card Q ≤
@@ -577,7 +579,7 @@ macro "apply_subbin " hSC:ident hSync:ident hSub:ident
 /-- **Branches C & D combined**: 23-step adaptive-width dyadic schedule covering all
 strongly connected synchronizing DFAs with `linearScale * D(n - 1) ≤ n` and
 `61 * n ≤ 250 * D(n^2 / linearScale)`. -/
-theorem Automaton.resetThreshold_le_moderate_corank_schedule {Q α : Type*}
+theorem _root_.TruthMines.Core.Automata.Automaton.resetThreshold_le_moderate_corank_schedule {Q α : Type*}
     [Fintype Q] [DecidableEq Q] [Nonempty Q]
     (A : Automaton Q α) (hSC : A.IsStronglyConnected) (hSync : A.IsSynchronizing)
     (hSubLinear : linearScale * A.maxCorankAtLength (Fintype.card Q - 1) ≤ Fintype.card Q)
@@ -1027,7 +1029,7 @@ noncomputable def stronglyConnectedQuadConst : ℕ :=
 /-- **Uniform strongly connected cubic reset bound**: every strongly connected synchronizing DFA
 on `n ≥ 1` states satisfies
 `resetThreshold ≤ (7 / 48 - 121 / 10^{15}) n^3 + stronglyConnectedQuadConst * n^2`. -/
-theorem Automaton.stronglyConnected_resetThreshold_le {Q α : Type*}
+theorem _root_.TruthMines.Core.Automata.Automaton.stronglyConnected_resetThreshold_le {Q α : Type*}
     [Fintype Q] [DecidableEq Q] [Nonempty Q]
     (A : Automaton Q α) (hSC : A.IsStronglyConnected) (hSync : A.IsSynchronizing) :
     (A.resetThreshold : ℚ) ≤
@@ -1066,7 +1068,7 @@ theorem Automaton.stronglyConnected_resetThreshold_le {Q α : Type*}
 the unique sink strongly connected component adds at most `n^2` letters, yielding
 `resetThreshold ≤ (7 / 48 - 121 / 10^{15}) n^3 + (stronglyConnectedQuadConst + 1) n^2` for ALL
 synchronizing DFAs on `n ≥ 1` states. -/
-theorem Automaton.general_resetThreshold_le_with_quad {Q α : Type*}
+theorem _root_.TruthMines.Core.Automata.Automaton.general_resetThreshold_le_with_quad {Q α : Type*}
     [Fintype Q] [DecidableEq Q] [Nonempty Q]
     (A : Automaton Q α) (hSync : A.IsSynchronizing) :
     (A.resetThreshold : ℚ) ≤
@@ -1161,5 +1163,18 @@ theorem exists_threshold_resetThreshold_le_sub_10_pow_14 :
   rcases exists_threshold_resetThreshold_le_sub_10_pow_13 with ⟨thresh, hThresh⟩
   refine ⟨thresh, fun A hSync hGe => (hThresh A hSync hGe).trans ?_⟩
   exact mul_le_mul_of_nonneg_right (by norm_num) (by positivity)
+
+
+namespace Automaton
+
+export TruthMines.Core.Automata.Automaton (
+  resetThreshold_le_fixed_subBin
+  resetThreshold_le_above_half_corank
+  resetThreshold_le_moderate_corank_schedule
+  stronglyConnected_resetThreshold_le
+  general_resetThreshold_le_with_quad
+)
+
+end Automaton
 
 end TruthMines.CernyCubicResetBound

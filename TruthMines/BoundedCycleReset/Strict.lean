@@ -9,7 +9,7 @@ finally for every short word at the zero rotation. This contradicts
 the short-variation principle applied to a weighted row.
 -/
 
-open Finset TruthMines.CernyCubicResetBound TruthMines.TwoCycleReset
+open Finset TruthMines.Core.Automata TruthMines.TwoCycleReset
 
 namespace TruthMines.BoundedCycleReset
 
@@ -100,7 +100,7 @@ lemma improve (C : Chain (trans A c X u) p B) (hs : A.IsSynchronizing)
     (s := U) (fun r hr => h _ (G.short hw hr))).mp
       (by rwa [sum_const,nsmul_eq_mul]) t ht
   rw [weights_sum]
-  simpa only [segment,ht',Nat.add_zero,pre_append] using hu
+  simpa only [segment,ht',Nat.add_zero,Automaton.preimage_append] using hu
 
 end Grid
 end TruthMines.BoundedCycleReset

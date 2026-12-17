@@ -8,7 +8,7 @@ pair. Two B's separated by fewer than d-1 A's do the same, whereas
 exactly d-1 A's in the gap gives the extra/end pair.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.FinitelyGeneratedReset
 

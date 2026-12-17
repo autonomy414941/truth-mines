@@ -18,7 +18,7 @@ and matching the exact value `1` at `n = 2`. An explicit infinite witness family
 
 namespace TruthMines.CoincidingCyclesReset
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 section ProperCompression
 
@@ -50,7 +50,7 @@ theorem proper_coincidingCycles_resetThreshold_le (A : Automaton Q α) (Γ : Set
     (hCard : 3 ≤ Fintype.card Q)
     (hProper : ∀ a ∈ Γ, (movedSet A a).card < Fintype.card Q) :
     A.resetThreshold ≤ 4 * (Fintype.card Q - 2) ^ 2 + 1 := by
-  rcases exists_letter_merging_pair A hSync (by omega) with ⟨c, r₀, s₀, hrs, hMerge⟩
+  rcases A.exists_letter_merging_pair hSync (by omega) with ⟨c, r₀, s₀, hrs, hMerge⟩
   have compress_step : ∀ (S : Finset Q), 2 ≤ S.card →
       ∃ u : List α, u.length ≤ 4 * Fintype.card Q - 8 ∧ (A.image S u).card ≤ S.card - 1 := by
     intro S hS

@@ -85,7 +85,7 @@ private lemma slow_tests (hc : A.IsStronglyConnected) (ho : FewOrbits A r)
   have hF : F.Nonempty := by
     by_contra hf
     have hh := (T.load j hj).1
-    have hu : z = ∑ x ∈ F, p x := push_preimage A p [] w j |>.trans (by rw [empty_pull])
+    have hu : z = ∑ x ∈ F, p x := push_preimage A p [] w j |>.trans (by rw [Automaton.preimage_nil])
     rw [not_nonempty_iff_eq_empty.mp hf,sum_empty] at hu
     change 1/2 < z at hh
     linarith only [hu,hh]

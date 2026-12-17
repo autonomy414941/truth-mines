@@ -8,7 +8,7 @@ the rank falls to at most N/k, merge pairs by the ordinary quadratic
 bound. The time to reach the sink component is also quadratic.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.BoundedCycleReset
 

@@ -10,7 +10,7 @@ At the next growth the two possible landing sites are adjacent, so
 that one step pays for the worst possible change of entry site.
 -/
 
-open TruthMines.CernyCubicResetBound
+open TruthMines.Core.Automata
 
 namespace TruthMines.EulerianRotation
 

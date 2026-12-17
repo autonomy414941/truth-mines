@@ -16,7 +16,7 @@ that every macro-step `b^t a` increases `Φ` by at most `t + 1`, yielding the sh
 
 namespace TruthMines.SmallRankReset
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 /-- Cyclic `s`-progression `{ (c + i * s) % r : 0 ≤ i < d }` in `{0, …, r - 1}`. -/
 def progSet (r s c d : ℕ) : Finset ℕ :=

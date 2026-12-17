@@ -15,7 +15,7 @@ every unordered pair `{p, q} ⊆ S_a ∪ S_b` (`p ≠ q`) can be routed to every
 
 namespace TruthMines.CoincidingCyclesReset
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 section TwoCycleGadget
 

@@ -1,4 +1,4 @@
-import TruthMines.CernyCubicResetBound.AutomataAndCorank
+import TruthMines.Core.Automata.Basic
 import Mathlib.Data.Fintype.Option
 
 /-!
@@ -9,7 +9,7 @@ the chain with saturation at zero, fixing the extra state. The image
 of B (true) consists of the middle, the end and the extra state.
 -/
 
-open TruthMines.CernyCubicResetBound
+open TruthMines.Core.Automata
 
 namespace TruthMines.FinitelyGeneratedReset
 

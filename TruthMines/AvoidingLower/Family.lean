@@ -10,7 +10,7 @@ For each `1 ≤ k ≤ n-3` the family needs at least
 For `k = o(n)` the bound is asymptotic to `3kn/2`.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.AvoidingLower
 

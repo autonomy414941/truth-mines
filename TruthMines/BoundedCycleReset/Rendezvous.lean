@@ -9,7 +9,7 @@ chosen scale this gives a word whose fiber has large density even
 when tested on one designated cycle.
 -/
 
-open Finset TruthMines.CernyCubicResetBound TruthMines.TwoCycleReset
+open Finset TruthMines.Core.Automata TruthMines.TwoCycleReset
 
 namespace TruthMines.BoundedCycleReset
 

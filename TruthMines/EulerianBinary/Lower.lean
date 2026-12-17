@@ -8,7 +8,7 @@ A shrink is harmless because the arrival times are increasing. We
 stop tracking positions once the bound is paid in full.
 -/
 
-open TruthMines.CernyCubicResetBound
+open TruthMines.Core.Automata
 
 namespace TruthMines.EulerianBinary
 
