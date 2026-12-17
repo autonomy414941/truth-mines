@@ -1,9 +1,9 @@
 # Explicit onset and separate block-symmetric asymptotics
 
 This supplements the analytic draft, not the finite checker. The
-single-block bound H<=4I holds for n>=1,000,000 by the estimates
-below. The checker in the main note covers n<=12; these results
-still do not settle all intermediate dimensions.
+single-block bound H<=4I holds for n>=1,000,000 by these direct
+estimates. See the [finite-gap proof](closing-finite-gap.md) for
+the stronger all-dimension theorem.
 
 ## Two finite logarithmic bounds
 
