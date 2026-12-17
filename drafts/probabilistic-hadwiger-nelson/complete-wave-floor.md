@@ -249,3 +249,137 @@ and blank density \(\beta\) has defect plus \(2\beta\) at least
 this floor. No general six-colouring is assumed to have the two
 reflected palettes, the complementary width condition, or a
 fixed common row height.
+
+## Independent left and right profiles and independent columns
+
+**Theorem.** Fix two disjoint palettes of three colours, used on the
+left and right, respectively, in every column. Allow every column
+its own width \(L_i\in[9/5,2]\), and each palette in each column
+its own independent vertical row phase. Keep a common row height
+\(H>0\) and the same cyclic order of the three labels of each
+palette in all columns (a cyclic relabelling is absorbed by a row
+phase). In either palette, take independent measurable tile widths
+in \([4/5,1]\) as functions of the normalized position within the
+row, repeated across its rows. The two palettes fill each horizontal
+slice of the column by intervals anchored to their respective
+outside walls. There is a universal positive lower bound for the
+liminf of the mean monochromatic unit-edge defect in large squares,
+uniform over \(H\), all such profiles, widths and phases. No relation
+between the two profiles, other than filling the column, is imposed.
+
+The tails \(H<1/4\), \(H>5/8\) follow from the preceding same-tile
+and vertical-return estimates using only one palette in each
+column. Those estimates used the bounds on the tile width, not
+profile reflection or symmetry. For the middle range we give a
+per-column obstruction.
+
+For a given column, use \(t\in[0,1]\) for the relative height in
+the left palette's row and put \(t'=(t-\lambda)\bmod 1\) for
+that in the right palette, where \(\lambda\) is the relative
+phase of the rows modulo one. Write \(a(t),b(t')\) for the widths
+and \(L\) for this column width, so \(a(t)+b(t')=L\) almost
+everywhere. A single tile gives a constraint with zero-defect
+upper width
+\[
+ f_H(t)=\sqrt{1-H^2\max(t,1-t)^2}.
+\]
+Indeed, choose a vertical displacement toward the more distant
+horizontal row boundary. If the width exceeds \(f_H(t)\) by
+\(g>0\), choose vertical sizes from
+\(H\max(t,1-t)-g/4\) to \(H\max(t,1-t)\) and horizontal shift
+toward the anchored wall. The horizontal overlap length is at
+least \(g/2\) for every chosen size, because the destination
+width is at least \(4/5\) and the magnitude of the derivative
+of \(s\mapsto\sqrt{1-s^2}\) in that range is below one.
+The angular overlap integral at that height is at least \(g^2/8\).
+
+For the left palette, use the next column to the right; for the
+right palette, use the next column to the left. In each case the
+separation of the relevant anchored walls is \(L\). For either
+palette the same-colour row bottoms of the target column have,
+relative to the source tile's bottom, offsets
+\(H(\beta+3k)\), with \(0\le\beta<3\), \(k\in\mathbb Z\).
+The two target rows with offsets \(H\beta\) and \(H(\beta-3)\)
+give the minimum unsigned vertical displacement from height
+\(Ht\) into either of them:
+\[
+ H d_\phi(t),\qquad
+ d_\phi(t)=(1-|t-\phi|)_+,\qquad \phi=\beta-1\in[-1,2].
+\]
+In fact the two respective distances are \(H(\beta-t)_+\)
+and \(H(2+t-\beta)_+\), whose minimum gives the formula.
+Use this calculation separately for the left and right palette;
+write their phases as \(\phi_A,\phi_B\). The cross-column
+zero-defect upper width in the source palette is
+\[
+ L-G_{H,\phi}(t),\qquad G_{H,\phi}(t)=\sqrt{1-H^2d_\phi(t)^2}.
+\]
+If the width exceeds this upper width by \(g>0\), vary the
+vertical displacement into a minimizing target row by a
+length-\(g/4\) interval, staying within \(g/4\) in magnitude
+of the closest displacement. If this closest displacement is
+zero, take either side of zero with sufficient length into the
+row. This is possible since \(H\ge1/4\) and \(g\le1/5\).
+The horizontal displacement is directed toward the adjacent
+column. As above, the overlap length is at least \(g/2\):
+the destination horizontal coordinate relative to its wall is
+in \((0,1/5]\), and \(H+g/4\le27/40\), where the magnitude
+of the semicircle derivative is still less than one. The
+angular overlap integral at the fixed source height is again
+at least \(g^2/8\).
+
+In terms of the width \(a(t)\), the four upper constraints
+from these two overlap mechanisms on the two palettes require
+\[
+ \max\{L-f_H(t'),G_{H,\phi_B}(t')\}
+ \ \le a(t)\le\
+ \min\{f_H(t),L-G_{H,\phi_A}(t)\}.
+\]
+Let \(D(t)\) be the positive part of the lower endpoint minus
+the upper endpoint in this purported interval. For any actual
+width, the sum of squares of its four constraint violations
+is at least \(D(t)^2/2\); use the two constraints attaining
+the endpoints. The four measured overlaps are valid lower
+bounds when added: source palettes are disjoint, and for a
+source in a given palette the same-tile and adjacent-tile
+target events are disjoint. Dividing by the column area \(LH\)
+per height period and by \(2\pi\) shows that its mean
+monochromatic probability is at least
+\(\int_0^1 D(t)^2\,dt/(64\pi)\).
+
+There is a uniform positive lower bound for this last integral.
+It is continuous in the finite compact parameters
+\((H,L,\lambda,\phi_A,\phi_B)\), by bounded convergence away
+from the finitely many wrap points of \(t'\). If the integral
+were zero, then
+\[
+ G_{H,\phi_A}(t)\le f_H(t'),\qquad
+ G_{H,\phi_B}(t')\le f_H(t)
+\]
+almost everywhere. Equivalently
+\(d_{\phi_A}(t)\ge\max(t',1-t')\) and
+\(d_{\phi_B}(t')\ge\max(t,1-t)\). The right-hand sides have
+integral \(3/4\). The function \(d_\phi\) has integral at most
+\(3/4\) on \([0,1]\), with equality only at \(\phi=1/2\)
+(on \([0,1]\) the integral is \(3/4-(\phi-1/2)^2\);
+outside that parameter interval it is at most \(1/2\)).
+Thus both phases must be \(1/2\) and both inequalities must be
+equalities. Comparing the unique minima modulo one of the
+two continuous triangular profiles then gives \(\lambda=1/2\).
+Substituting gives \(a(t)=f_H(t)\) and \(b(t')=f_H(t')\),
+so \(f_H(t)+f_H(t-1/2\bmod1)=L\) almost everywhere. On
+\([0,1/2]\) the sum is strictly concave, a contradiction.
+Compactness now supplies the required positive uniform floor.
+
+Finally the unit-defect integral in each column repeats with
+period \(H\) in the vertical coordinate, because translation
+by \(H\) applies the same cyclic permutation of colour labels
+throughout the construction. In a growing square discard the
+at most two partially covered columns and the incomplete
+vertical height periods; their area fraction tends to zero
+for any fixed member of the family. The per-column floor and
+the bounds on the column widths prove the asserted liminf.
+This proof requires neither vertical phase coherence between
+columns nor periodicity in the horizontal coordinate. It does
+retain common horizontal rows of height \(H\), fixed palette
+assignment by side, and intervals anchored at the column walls.
