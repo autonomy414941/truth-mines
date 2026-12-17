@@ -6,9 +6,9 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
 
-/-! Local hyperbolic identities for degree-at-most-two ferromagnetic Ising
-backgrounds, together with the 15-term positive quadratic identity controlling
-the sum of endpoint responses on a cycle with an arbitrary chord. -/
+/-! Local hyperbolic identities for degree-at-most-two Ising backgrounds,
+together with the 15-term nonnegative polynomial identity used to lower-bound
+the combined endpoint responses on a cycle with an arbitrary chord. -/
 
 @[expose] public noncomputable section
 
@@ -18,7 +18,7 @@ namespace TruthMines.IsingGap
 
 variable {V : Type*} [Fintype V] [DecidableEq V]
 
-/-- Every vertex has at most two nonzero ferromagnetic incident bonds. -/
+/-- Every vertex has at most two nonzero incident couplings. -/
 def MaxDegTwo (J : Bonds V) : Prop :=
   ∀ i : V, (univ.filter fun j => J i j ≠ 0).card ≤ 2
 

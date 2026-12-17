@@ -17,8 +17,10 @@ spectral gap of rate-1-per-site heat-bath Glauber dynamics:
 
 There is no weak-coupling, size, or degree-preservation restriction. In
 particular, adding or strengthening an arbitrary chord on a cycle (forming
-a Theta graph with degree-3 vertices and overlapping cycles) or on a path
-(forming a cycle with two tails) is monotone at every coupling strength. -/
+a Theta graph with degree-3 vertices and overlapping cycles; note that this
+covers the chord whose deletion leaves a max-degree-2 cycle, not edges whose
+deletion leaves degree-3 vertices) or on a path (forming a cycle with two
+tails) is monotone at every coupling strength. -/
 
 @[expose] public noncomputable section
 
