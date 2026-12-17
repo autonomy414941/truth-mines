@@ -1347,3 +1347,17 @@ kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_k4_short_witness_repair.py"]
 timeout_seconds = 15
 expect_stdout_contains = ["PASS three-factor winding-four phase obstruction and nonblock repair"]
+
+[[claims.checks]]
+name = "cactus-splice-grouped-virtual-gap-safety"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_grouped_virtual_safety.py"]
+timeout_seconds = 45
+expect_stdout_contains = ["PASS grouped virtual-gap safety for all endpoint flips at winding 3, 4, 5"]
+
+[[claims.checks]]
+name = "cactus-splice-topology-abstract-schedules"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_cactus_splice_topology.py"]
+timeout_seconds = 45
+expect_stdout_contains = ["PASS cactus splice topology all abstract schedules 3038"]
