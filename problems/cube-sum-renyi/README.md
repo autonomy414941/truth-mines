@@ -204,4 +204,4 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Draft #717 (59f5169a): general local L2 radius .078. New exact h4 alpha=3/2 result: Ehrenfest power dissipates on ultra-log-concave count laws (61 integer AM-GM checks). Applies to full two-bit inputs and any slice whose conditioning determines row multiset. General conditional mixtures need not be ULC; larger cube open.
+Draft #717 (59f5169a): general local radius .078. New h4 alpha=3/2 endpoint theorem: any count law convex-order dominated by any Bin(4,q) has power >= fair binomial (clipped affine-tilted Fenchel). Gives all-dimensional inputs with recursive affine conditional means, including binary trees and beta-Bernoulli mixtures. Conditional mean dispersion and independent review remain.
