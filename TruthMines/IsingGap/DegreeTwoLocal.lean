@@ -8,7 +8,7 @@ import Mathlib.Tactic.Ring
 
 /-! Local hyperbolic identities for degree-at-most-two Ising backgrounds,
 together with the 15-term nonnegative polynomial identity used to lower-bound
-the combined endpoint responses on a cycle with an arbitrary chord. -/
+the combined endpoint responses across a zero-coupling pair on a cycle. -/
 
 @[expose] public noncomputable section
 
@@ -34,8 +34,9 @@ theorem tanh_add_eq (a b : ℝ) :
   field_simp [hd.ne']
   linarith
 
-/-- For two spin inputs `s₁, s₂ ∈ {±1}`, `tanh (J₁ s₁ + J₂ s₂)` is a nonnegative
-linear combination of `s₁` and `s₂`. -/
+/-- For two spin inputs `s₁, s₂ ∈ {±1}`, `tanh (J₁ s₁ + J₂ s₂)` is an exact linear
+combination of `s₁` and `s₂` (whose coefficients are nonnegative when `0 ≤ J₁` and `0 ≤ J₂`;
+see `bias_linear_maxDegTwo`). -/
 theorem tanh_two_spins {J₁ J₂ s₁ s₂ : ℝ} (hs₁ : s₁ = 1 ∨ s₁ = -1) (hs₂ : s₂ = 1 ∨ s₂ = -1) :
     let t₁ := Real.tanh J₁
     let t₂ := Real.tanh J₂

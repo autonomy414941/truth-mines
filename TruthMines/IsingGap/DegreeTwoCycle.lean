@@ -9,7 +9,7 @@ import Mathlib.Tactic.Ring
 
 /-! Exact high-temperature expansion and endpoint-response sum nonnegativity
 on a cycle `Fin m` (`m ≥ 3`) with arbitrary nonnegative couplings (including
-zeros, hence also covering paths) and an arbitrary non-adjacent chord `(u, v)`. -/
+zeros, hence also covering paths) and any distinct sites `u ≠ v` with `J u v = 0`. -/
 
 @[expose] public noncomputable section
 

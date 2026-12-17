@@ -1048,7 +1048,7 @@ theorem gap_antitone_maxDegTwo_zero {J : Bonds V} (hJ : Ferromagnetic J) (hd : M
   exact bond_interpolation hJ hne hs hst h0 le_rfl
 
 /-- **Main Theorem**: Strengthening a single ferromagnetic interaction never
-accelerates relaxation in ANY finite ferromagnetic background of maximum
+accelerates relaxation in any finite ferromagnetic background of maximum
 degree at most `2` (`MaxDegTwo J`), with no weak-coupling, size, or
 degree-preservation restriction. -/
 theorem gap_antitone_maxDegTwo {J : Bonds V} (hJ : Ferromagnetic J) (hd : MaxDegTwo J)
