@@ -8,7 +8,7 @@ Status: open
 
 
 Earlier weighted local cases remain in history.
-Earlier local proofs remain in board history.
+
 
 Recursive all-4-cut avoidance genuinely fails: an explicit 16-vertex bipartite 3-edge-connected cubic graph is a chain of 4-sums of K3,3, cube, K3,3, cube. Of 41 perfect matchings, 20 avoid every 4-cut; all 20 use >=4 edges from a fixed 10-edge set, whose cost at uniform 1/3 is 10/3. Independent checker reconstructs joins, verifies cut census and exact integer separation (removing the separator rejected). But this same graph DOES have ordinary 8/9: three explicit disjoint perfect matchings have 1,3,2 complementary cycles. Their contractions have mincut >=4 by bipartite cycle parity and <=3 nodes, hence all partition ranks fit three trees. This pinpoints failure of the overstrong forget-all-4-cuts invariant, not of ordinary cover existence. Continue with partition slack or rooted tree distributions rather than insisting on entire 4-cut coverage. Previous local one-rim package still in standard suite; new docs/checker are staged only as scratch.
 
@@ -67,3 +67,6 @@ Cost-side laminar target: uncross an optimal dual of the metric cut-only relaxat
 
 
 First branch resolved for empty center: if the three chain maxima A,B,C partition vertices, each interarm bundle has x mass 1. Each arm has a two-unit integral flow law covering its components and with one input from each other arm (separate group sources). Couple B,C over the same BC edge. In A, choose a feasible flow with the required e port and second port g; add two paths from g and the desired f port to the common terminal. This repairs parity and covers A; only A internal cuts can go from 2 to 4. Uniform repair-arm choice gives 4/3 on all laminar dual cuts. Gap 1 fails in that class: the 9-vertex double triangle with corresponding length-two paths has exact OPT=6(a+b)+2 min(a,b) from parity of the two rim layers; dual arm/tip weights a,b. Next: extend to nonempty center and multiple branch nodes.
+
+
+Center branches: if x(BC)=1, A union center is tight and can be added as a zero-price cap to the A arm; the empty-center theorem applies. Else collapse the center's at most three support-components (cut mass >=2 each, at most six total). An arm's feasible external pairs form a rank-two matroid by residual cycle exchange for lower-bound flow. Each parallel class has x-mass <=1. Coarsen by merging classes of combined mass <=1 until <=3 remain. This leaves a finite coarse port-label problem with up to three classes per arm and three central components, regardless of arm lengths. The coarse selection/repair feasibility has not been proved.
