@@ -1,6 +1,6 @@
 # Conway's Thrackle Conjecture (Even-Even Figure-Eights)
 
-Status: open
+Status: parked
 
 - Target: Uniform structural / topological obstruction showing no even-even figure-eight `(C_{2p} vee C_{2q}, rho_0)` (`p, q >= 3`) admits a plane thrackle drawing, starting with the infinite family `C_6 vee C_{2q}` (`q >= 3`). Notation below: `DB(a,b,0) = C_a vee C_b` (shared hub vertex, `n = a+b-1`, `m = a+b`).
 
