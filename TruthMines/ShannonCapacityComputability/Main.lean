@@ -1,9 +1,10 @@
 import TruthMines.ShannonCapacityComputability.FockSpaceCounterexample
 import TruthMines.ShannonCapacityComputability.LiteralMixedCondition
 import TruthMines.ShannonCapacityComputability.StronglyConnectedReversible
+import TruthMines.ShannonCapacityComputability.GeneralReversibleCapacity
 
 /-!
-# Meiburg's Quantum NPO Separation and Reversible-Automaton Capacity on Vertex-Transitive Graphs
+# Meiburg's Reversible-Automaton Capacity Equality and Quantum NPO Separation
 
 Main entry point for `TruthMines.ShannonCapacityComputability`, establishing two machine-checked
 results on the quantum and finite-automaton graph-capacity formulations of Alexander Meiburg,
@@ -11,7 +12,7 @@ results on the quantum and finite-automaton graph-capacity formulations of Alexa
 *IEEE Transactions on Information Theory* **71**(5), 3305–3316 (May 2025),
 `DOI: 10.1109/TIT.2025.3544970` (`arXiv:2403.10985v1`):
 
-### 1. Exact Equality `Θ_REV(G) = Θ(G)` on All Finite Vertex-Transitive Graphs (`ReversibleCapacity.lean`, `StronglyConnectedReversible.lean`)
+### 1. Exact Equality `Θ_REV(G) = Θ(G)` on Every Nonempty Finite Simple Graph (`GeneralReversibleCapacity.lean`, `PermutationConfig.lean`, `ReversibleCapacity.lean`, `StronglyConnectedReversible.lean`)
 
 In Section 5 and Appendix A of `arXiv:2403.10985v1`, Meiburg introduces the reversible-automaton
 zero-error capacity `Θ_REV(G)` (the supremum of language growth rates `limsup_{n → ∞} |L(n)|^{1/n}`
@@ -21,17 +22,26 @@ recognizing distinguishable zero-error languages on `G`), proves the general low
 `Θ_REV(C_5) = √5` (Appendix A, Theorem 14) and `Θ_REV(C_7) ≥ √10` (Appendix A, Theorem 15), and
 poses the question *"whether reversible regular languages achieve the full Shannon capacity"*:
 
-* **`reversibleCapacity_eq_shannonCapacity_of_isVertexTransitive`**,
-  **`sccReversibleCapacity_eq_shannonCapacity_of_isVertexTransitive`**, and
-  **`meiburg_reversibleCapacity_eq_shannonCapacity_vertexTransitive`**:
-  For every nonempty finite simple vertex-transitive graph `G` (`IsVertexTransitive G`),
+* **`sccReversibleCapacity_eq_shannonCapacity`**, **`reversibleCapacity_eq_shannonCapacity`**, and
+  **`meiburg_reversibleCapacity_eq_shannonCapacity`** (`GeneralReversibleCapacity.lean`):
+  For **every** nonempty finite simple graph `G` (without assuming vertex-transitivity),
   `sccReversibleCapacity G = reversibleCapacity G = shannonCapacity G`, under **both** the
   unrestricted Section 2 / Section 5 operational definition (`reversibleCapacity G`) **and**
   Meiburg's Section 3 normal form (`sccReversibleCapacity G`, strongly connected reversible partial
   DFAs per Section 3.1 Theorem 4 with single accepting state `accept = {init}` per Section 3.2
   Theorem 6 satisfying the declarative backwards-reachability condition of Section 3.3 Algorithm 1).
-  In particular, `Θ_REV(C_n) = Θ(C_n)` for every cycle graph `C_n` (`n ≥ 1`, upgrading Appendix A
-  Theorem 15's `Θ_REV(C_7) ≥ √10` to `Θ_REV(C_7) = Θ(C_7)`).
+  This upgrades Meiburg's Section 5.1 Theorem 10 lower bound to exact equality `Θ_REV(G) = Θ(G)`
+  across all nonempty finite simple graphs via symmetric-group `S_{m r}` coordinate-interleaving
+  continuation configurations (`PermutationConfig.lean`, whose closed-form integer multiplicities
+  collapse `r`-fold block congestion from exponential to polynomial in `r = 2 ^ s`) paired with an
+  `O(s)`-step binary-tree reset funnel and minimal sink-SCC trimming.
+* **`reversibleCapacity_eq_shannonCapacity_of_isVertexTransitive`**,
+  **`sccReversibleCapacity_eq_shannonCapacity_of_isVertexTransitive`**, and
+  **`meiburg_reversibleCapacity_eq_shannonCapacity_vertexTransitive`** (`ReversibleCapacity.lean`,
+  `StronglyConnectedReversible.lean`):
+  On vertex-transitive graphs (`IsVertexTransitive G`), exact equality is also achieved directly
+  at a single fixed period `m` without coordinate-interleaving or funnel steps via `m - 1`
+  coset-stabilizer automorphism-carry slots.
 
 ### 2. Finite-Dimensional vs. Infinite-Dimensional Separation Under the Unmixed §6.4.1 / Appendix-B NPO Formulation (`FiniteTensorSoundness.lean`, `FockSpaceCounterexample.lean`, `LiteralMixedCondition.lean`)
 
@@ -75,8 +85,6 @@ soundness argument implicitly relies on finite dimensionality):
 
 ### Explicit Open Scope Boundaries
 
-* **Non-vertex-transitive reversible capacity remains open:** Whether `reversibleCapacity G = shannonCapacity G`
-  holds for general non-vertex-transitive finite simple graphs remains open.
 * **Conjecture 1 under the unrestricted spatial tensor-product reading remains open:** Because
   `attainedFockNPO V g₀ P` is itself an infinite-dimensional spatial tensor-product model on
   `ℓ²(List V × List V) ≅ ℓ²(V*) ⊗̂ ℓ²(V*)`, both the unrestricted spatial tensor-product value and
@@ -88,8 +96,9 @@ soundness argument implicitly relies on finite dimensionality):
 * **Shannon capacity computability remains open:** As corollaries of the `√|V|` lower bound under
   the unmixed formulation, `meiburg_commuting_values_exceed_shannonCapacity` and
   `meiburg_theorem11_join_amplification_diverges` show that the unmixed commuting-operator value
-  diverges at rate `≥ √(|V| + m)` along `G + K_m`; whether `shannonCapacity G` is Turing-computable
-  for general finite graphs remains open.
+  diverges at rate `≥ √(|V| + m)` along `G + K_m`; even though `reversibleCapacity G = shannonCapacity G`
+  now holds for every nonempty finite simple graph `G`, whether `shannonCapacity G` is
+  Turing-computable for general finite graphs remains open.
 -/
 
 set_option autoImplicit false

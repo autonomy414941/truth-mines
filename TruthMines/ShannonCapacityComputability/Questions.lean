@@ -9,15 +9,18 @@ reversible-automaton graph-capacity formulations of Alexander Meiburg,
 *IEEE Transactions on Information Theory* **71**(5), 3305–3316 (May 2025),
 `DOI: 10.1109/TIT.2025.3544970` (`arXiv:2403.10985v1`):
 
-* `MeiburgReversibleCapacityEqShannonVertexTransitive` (**proved**): resolves Meiburg's Section 5
-  question — *"whether reversible regular languages achieve the full Shannon capacity"* — on the
-  class of all nonempty finite simple **vertex-transitive** graphs `G`, proving that both its
-  Section 3 strongly connected normal-form reversible capacity `sccReversibleCapacity G` and its
-  unrestricted Section 5 operational reversible capacity `reversibleCapacity G` equal
-  `shannonCapacity G` (`Θ_REV(G) = Θ(G)`). On vertex-transitive graphs (including all cycle graphs
-  `C_n`), this upgrades Meiburg's Section 5.1 Theorem 10 lower bound
-  `Θ_REV(G) ≥ Θ(G)^{log |G| / (log |G| + log Θ(G))}` to exact equality `Θ_REV(G) = Θ(G)` and
-  Appendix A Theorem 15 (`Θ_REV(C_7) ≥ √10`) to `Θ_REV(C_7) = Θ(C_7)`.
+* `MeiburgReversibleCapacityEqShannonGeneral` & `MeiburgSccReversibleCapacityEqShannonGeneral`
+  (**proved**): resolves Meiburg's Section 5 question — *"whether reversible regular languages
+  achieve the full Shannon capacity"* — affirmatively in full generality for **every** nonempty
+  finite simple graph `G` (without assuming vertex-transitivity), proving that both its Section 3
+  strongly connected normal-form reversible capacity `sccReversibleCapacity G` and its unrestricted
+  Section 5 operational reversible capacity `reversibleCapacity G` equal `shannonCapacity G`
+  (`Θ_REV^{SCC}(G) = Θ_REV(G) = Θ(G)`). This upgrades Meiburg's Section 5.1 Theorem 10 lower bound
+  `Θ_REV(G) ≥ Θ(G)^{log |G| / (log |G| + log Θ(G))}` to exact equality `Θ_REV(G) = Θ(G)` on all
+  nonempty finite simple graphs.
+* `MeiburgReversibleCapacityEqShannonVertexTransitive` (**proved**): establishes exact equality on
+  vertex-transitive graphs directly at fixed block period `m` via coset-stabilizer
+  automorphism-carry slots.
 * `MeiburgUnmixedFiniteVsCommutingGapForward` (**proved**): under Meiburg's Section 6.2
   forward-closed NPO constraints with the unmixed Section 6.4.1 / Appendix B transitions, for every
   `k ≥ 2` the complete graph `K_k` has finite-dimensional bipartite tensor-product supremum `1`
@@ -34,9 +37,6 @@ reversible-automaton graph-capacity formulations of Alexander Meiburg,
   vs. infinite-dimensional separation (`1` vs. `≥ √k`) holds under the Algorithm-1
   backwards-reachability final-state closure constraints with the unmixed Section 6.4.1 /
   Appendix B transitions.
-* `MeiburgReversibleCapacityEqShannonGeneral` (**open**): whether
-  `reversibleCapacity G = shannonCapacity G` holds for arbitrary (non-vertex-transitive) nonempty
-  finite simple graphs `G` remains open.
 
 **Model-Fidelity Justification and Open Questions:**
 * `LiteralMixedCondition.lean` provides model-fidelity justification for adopting the unmixed
@@ -63,12 +63,41 @@ open TruthMines.ShannonCapacitySevenCycle
 
 /-! ## Settled questions -/
 
+/-- **General Reversible-Automaton Capacity Equality (Meiburg 2025, Section 5)**:
+For every `k ≥ 1` and every simple graph `G` on `Fin k` (without assuming vertex-transitivity),
+its Section 5 operational reversible capacity `reversibleCapacity G` equals its Shannon capacity
+`shannonCapacity G` (`Θ_REV(G) = Θ(G)`), upgrading Meiburg's Section 5.1 Theorem 10 lower bound
+`Θ_REV(G) ≥ Θ(G)^{log |G| / (log |G| + log Θ(G))}` to exact equality on all nonempty finite simple
+graphs. -/
+def MeiburgReversibleCapacityEqShannonGeneral : Prop :=
+  ∀ (k : ℕ) [NeZero k] (G : SimpleGraph (Fin k)),
+    reversibleCapacity G = shannonCapacity G
+
+theorem meiburgReversibleCapacityEqShannonGeneral_proved :
+    MeiburgReversibleCapacityEqShannonGeneral := by
+  intro k _ G
+  exact reversibleCapacity_eq_shannonCapacity G
+
+/-- **General Strongly Connected Normal-Form and Operational Reversible Capacity Equality
+(Meiburg 2025, Sections 3 & 5)**:
+For every `k ≥ 1` and every simple graph `G` on `Fin k` (without assuming vertex-transitivity),
+both its Section 3 strongly connected single-state Algorithm-1 normal-form reversible capacity
+`sccReversibleCapacity G` and its Section 5 unrestricted operational reversible capacity
+`reversibleCapacity G` equal `shannonCapacity G` (`Θ_REV^{SCC}(G) = Θ_REV(G) = Θ(G)`). -/
+def MeiburgSccReversibleCapacityEqShannonGeneral : Prop :=
+  ∀ (k : ℕ) [NeZero k] (G : SimpleGraph (Fin k)),
+    sccReversibleCapacity G = shannonCapacity G ∧
+      reversibleCapacity G = shannonCapacity G
+
+theorem meiburgSccReversibleCapacityEqShannonGeneral_proved :
+    MeiburgSccReversibleCapacityEqShannonGeneral := by
+  intro k _ G
+  exact meiburg_reversibleCapacity_eq_shannonCapacity G
+
 /-- **Exact Equality `Θ_REV(G) = Θ(G)` on All Finite Vertex-Transitive Graphs (Meiburg 2025, Section 5)**:
 For every `k ≥ 1` and every vertex-transitive simple graph `G` on `Fin k`, both its Section 3
 strongly connected normal-form reversible capacity `sccReversibleCapacity G` and its Section 5
-unrestricted reversible capacity `reversibleCapacity G` equal `shannonCapacity G` (upgrading
-Meiburg's Section 5.1 Theorem 10 lower bound to exact equality on all vertex-transitive graphs;
-whether equality holds for non-vertex-transitive graphs remains open). -/
+unrestricted reversible capacity `reversibleCapacity G` equal `shannonCapacity G`. -/
 def MeiburgReversibleCapacityEqShannonVertexTransitive : Prop :=
   ∀ (k : ℕ) [NeZero k] (G : SimpleGraph (Fin k)),
     IsVertexTransitive G →
@@ -124,14 +153,5 @@ theorem meiburgUnmixedFiniteVsCommutingGapBackward_proved :
   rcases meiburg_unmixed_finiteTensor_commuting_gap_backward (V := Fin k) hcard with
     ⟨_, hten, hlo, _, hlt⟩
   exact ⟨hten, by simpa [Fintype.card_fin] using hlo, hlt⟩
-
-/-! ## Open next questions in the vein -/
-
-/-- **General Non-Vertex-Transitive Reversible Capacity Equality (Meiburg 2025, Section 5)**:
-Does `reversibleCapacity G = shannonCapacity G` (`Θ_REV(G) = Θ(G)`) hold for every nonempty finite
-simple graph `G` without assuming vertex-transitivity? -/
-def MeiburgReversibleCapacityEqShannonGeneral : Prop :=
-  ∀ (k : ℕ) [NeZero k] (G : SimpleGraph (Fin k)),
-    reversibleCapacity G = shannonCapacity G
 
 end TruthMines.ShannonCapacityComputability
