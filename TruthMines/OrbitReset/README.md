@@ -147,3 +147,43 @@ preimage, contradicting the positive target.
 component, even if extra letters become permutations there. The
 quadratic cost of entering the sink and the ordinary cubic bound on
 a sink below the cutoff are absorbed in [Reset.lean](Reset.lean).
+
+## Dense transfers without a bound on letter fibers
+
+[DenseTransfer.lean](DenseTransfer.lean) proves
+`TruthMines.OrbitReset.dense_orbit_subcubic`. Fix positive integers
+`d` and `r`. There are at most `r` point orbits of the group generated
+by the permutation letters. Draw an arc from orbit I to orbit J if some
+letter maps I onto a set containing at least `1/d` of the **distinct
+points of J**. The theorem assumes that every occupied orbit can reach
+every other along at most `r` such arcs. The reset threshold of
+synchronizing automata satisfying this condition is uniformly o(n³);
+there is no bound on the size of a one-letter fiber or on the alphabet.
+The occupancy requirement concerns distinct destinations, not the
+number of transitions into J. Sparse connections remain outside this
+theorem.
+
+The small variational test gives a uniformly bounded short-fiber
+contribution from one orbit: take a fixed-size subset of an oversized
+fiber and apply short permutation placement to its scaled mass.
+If fibers restricted to I are bounded by C and there is a dense
+arc I to J, a fixed-size subset X of an oversized fiber in J can
+be translated backwards by a short permutation word until more
+than C points of X meet the image of I under the arc letter.
+These points have distinct predecessors in I, contradicting the
+bound at a slightly longer horizon. Iterate over the dense paths.
+This yields an upper bound on all single-letter fibers **under the
+slow-set hypothesis**, after which the bounded-fiber theorem above
+applies with its own potentially smaller accuracy budget.
+
+For example, take two linear rows of the same length, with adjacent
+transpositions within each row. Include both letters copying an entire
+row bijectively onto the other while fixing the receiving row, and a
+letter collapsing an arbitrarily growing proper subset of one row to
+one of its points. The automaton synchronizes: place the whole image
+in that row, then position and merge pairs within it. The arc condition
+holds with d=1, the largest letter fiber can grow, and each letter has
+linearly many fixed points if the collapsed subset has size at most
+half a row. Thus the hypotheses allow both unbounded fibers and no
+letter with a bounded number of cycles. This example illustrates the
+assumptions rather than a hard reset-threshold family.
