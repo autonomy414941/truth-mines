@@ -1466,3 +1466,10 @@ kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_uniform_cycle_substitution.py"]
 timeout_seconds = 45
 expect_stdout_contains = ["PASS universal parity states 4 8", "PASS universal parity states 5 16", "PASS strict and tight cycle-substitution obstructions"]
+
+[[claims.checks]]
+name = "buffered-four-port-ring-networks-with-fixed-cyclic-seams"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_buffered_ring_network.py"]
+timeout_seconds = 45
+expect_stdout_contains = ["PASS buffered fixed cyclic network 72 222 8"]
