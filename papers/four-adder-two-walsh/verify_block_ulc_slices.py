@@ -16,11 +16,12 @@ def prod(values):
     return result
 
 
-def rank_slices(rows, target):
+def rank_slices(rows, target, vectors=None):
+    vectors = VECTORS if vectors is None else vectors
     table = defaultdict(lambda: [0] * 5)
-    for choices in product(range(8), repeat=4):
+    for choices in product(range(len(vectors)), repeat=4):
         mass = prod(rows[r][i] for r, i in enumerate(choices))
-        totals = tuple(sum(VECTORS[i][j] for i in choices) for j in range(3))
+        totals = tuple(sum(vectors[i][j] for i in choices) for j in range(len(vectors[0])))
         table[totals[:target] + totals[target+1:]][totals[target]] += mass
     tested = 0
     for rank in table.values():
@@ -50,6 +51,18 @@ def noise(row):
             for y in VECTORS]
 
 
+def branching_case():
+    leaves = list(product(range(2), repeat=4))
+    transitions = (((4, 0), (1, 3)), ((1, 3), (4, 0)),
+                   ((3, 1), (1, 3)), ((0, 4), (3, 1)))
+    profiles = ((1, 3, 2), (2, 4, 1), (1, 2, 1), (1, 2, 0))
+    rows = [[sum(f[a+b] * prod(transitions[j][(a, b)[j//2]][y[j]]
+                               for j in range(4))
+                 for a, b in product(range(2), repeat=2))
+             for y in leaves] for f in profiles]
+    return sum(rank_slices(rows, j, leaves) for j in range(4))
+
+
 VECTORS = list(product(range(2), repeat=3))
 CASE = (
     (((0, 1), (1, 3, 2)), ((2,), (0, 1))),
@@ -66,4 +79,5 @@ if __name__ == "__main__":
     checked = sum(rank_slices(r, j)
                   for r in (rows, list(map(noise, rows)), mixed, list(map(noise, mixed)))
                   for j in range(3))
+    checked += branching_case()
     print(f"checked {checked} integer ULC comparisons on nonzero slices")
