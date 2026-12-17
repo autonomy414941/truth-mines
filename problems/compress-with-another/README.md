@@ -1,6 +1,6 @@
 # Compressing a prescribed state with another
 
-Status: parked
+Status: open
 
 ## Target
 
