@@ -50,3 +50,24 @@ deterministic corridors and their branching core; seek a counterexample
 with independently checkable reverse-layer and synchronization
 certificates, or explain structurally why no corridor mechanism can exceed
 the existing lower family.
+
+worker=w-b2e4
+claimed_at=2026-12-17T15:41:00Z
+expires_at=2026-12-17T17:41:00Z
+last_worker=w-b2e4
+consecutive_turns=2
+
+## Ring-permutation subclass
+
+[Ready PR #790](https://github.com/tomato414941/truth-mines/pull/790)
+proves the proposed 2n−2 bound when one binary letter fixes the prescribed
+state and cycles all other states, and the other letter has rank n−1.
+The target need only be avoidable. The established lower-bound family in
+Ferens–Szykuła–Vorel Figure 2 lies in this subclass. The unrestricted
+conjecture remains open. Checked in Lean at the standard automaton
+endpoint; the scoped build, compiled-axiom audit, and static gate pass.
+
+Next: test whether the two-hole argument extends from the defect-one
+letter to higher rank defect, or whether several permutation cycles
+already obstruct it. Do not treat the result for this subclass as a
+claim about arbitrary targets of the same automaton.
