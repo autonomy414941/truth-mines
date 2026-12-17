@@ -194,3 +194,77 @@ probability. Combining the alternatives, **each such disk
 contains either a unit-distance exceptional pair or a regular
 interface germ which is a unit circular arc centred at an
 exceptional point**.
+
+## The exceptional circular-arc alternative is locally realizable
+
+Let \(q=0\) and \(p=(1,0)\) and use the two open balls of radius
+\(1/10\) around these points. In the ball around \(p\), label the
+interior side of \(C(q)\) by \(A\) and the exterior side by \(B\).
+In the ball around \(q\), give \(d=(s,t)\) label \(A\) if
+\(s>|t|\), label \(B\) if \(s<-|t|\), and label \(C\) in the two
+remaining open sectors. Leave the interfaces unspecified.
+These are proper open colour regions with dense union in the two
+balls. Indeed, for \(x\) in the ball at \(p\),
+\(x_1>9/10\) and \(|x_2|<1/10\). For an \(A\)-coloured
+\(d\), \(x\cdot d>(4/5)s\) and
+\(|d|^2<|d|/10<\sqrt2\,s/10\), so
+\(|x-d|^2<|x|^2<1\) if \(x\) also has label \(A\).
+For \(B\)-coloured \(d\), \(x\cdot d<-(4/5)|s|\), so
+\(|x-d|^2>|x|^2>1\) for \(x\) also of label \(B\).
+Within each ball all distances are less than one.
+
+The pair \(pq\) has both signs: for \(h\downarrow0\) take the
+\(A\) points \((h,0),(1-h,0)\), or the \(B\) points
+\((-h,0),(1+h,0)\). The point \(q\) is exceptional, but the
+boundary-adjacency graph of its local labels is just the path
+\(A,C,B\) (the cyclic order of sectors is \(A,C,B,C\)).
+Thus neither properness on the two neighbourhoods nor acyclicity
+of the adjacency graph at the centre excludes direct cancellation.
+This construction does not give an extension to a connected
+region or to the plane.
+
+There is nevertheless a geometric cost to a longer contact arc.
+Take a compact subarc \(\{u:u\in I\}\) of the unit circle centred
+at \(q=0\), with constant inner label \(A\) and outer label \(B\)
+on a two-sided neighbourhood of the subarc. Compactness supplies
+a small fixed radial collar width valid for the whole subarc.
+For all sufficiently small displacements \(d\),
+\[
+\begin{array}{ll}
+ d\text{ has label }A &\Longrightarrow
+    u\cdot d\ge |d|^2/2\quad (u\in I),\\
+ d\text{ has label }B &\Longrightarrow
+    u\cdot d\le |d|^2/2\quad (u\in I).
+\end{array}
+\]
+If the first inequality fails at a direction \(u\), then
+\(|u-d|>1\), and moving a fixed collar distance inward gives
+distance less than one. The intermediate unit point lies inside
+the open \(A\) side, a contradiction. For the second inequality,
+move outward from a distance less than one. The strict bounds at
+the far endpoints of both collar movements hold uniformly for
+small \(d\).
+
+For a subarc of angular length \(0<\alpha<\pi\), the rescaled
+limiting feasible direction cones of \(A,B\) both have aperture
+\(\pi-\alpha\). Each label thus has upper area density at \(q\)
+at most \((\pi-\alpha)/(2\pi)\): rescale \(d=r z\) for
+\(|z|<1\), and bound the limsup of the indicator of the
+inequalities by the indicator of the relevant cone. If the
+labels cover almost everywhere, the lower density of the union
+of the other labels is at least \(\alpha/\pi\).
+Even for a merely dense open union, a strict open wedge of
+directions has opposite signs against two directions of the
+subarc, so small displacements in that wedge belong to neither
+label. Some third open label must therefore accumulate at the
+centre. If the compact subarc includes antipodal directions the
+inner label cannot occur near the centre at all, by adding its
+two opposite inequalities. In particular a directly cancelling
+germ cannot extend with a fixed inner label across a compact
+semicircle.
+
+These are constraints on the circular-arc alternative in the
+preceding necessary condition, not an elimination of that
+alternative. Excluding all such centres would require a
+compatibility argument between different unit circles, not just
+the two neighbourhoods in the example.
