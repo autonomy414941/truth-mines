@@ -761,6 +761,54 @@ as above. The small witnesses and the earlier five boxes
 use exactly the same integer verifier. No claim is made
 for the unresolved midpoint or a complete cover.
 
+#### Forced anchor colors in a square containing the midpoint
+
+Near the midpoint a different list calculation does not
+exclude the full profile, but forces six additional open
+monochromatic pieces. Assume independently
+\[
+             \tan(a/2),\tan(b/2)\in[0.267,0.269].
+\]
+Let $p_j=\tfrac12 e^{i(jk-\pi/4)}$, for $j$ modulo six.
+The two transverse contacts of the unit circle of $p_j$
+give the list $\{j,j+3\}$ modulo six, throughout this
+parameter square. For instance at exact midpoint the
+contact angles of $p_0$ are $-\pi/4\pm\arccos(1/4)$:
+they give color pairs $\{2,4\}$ and $\{5,1\}$. The
+uniform strict comparisons for the square may also be
+checked in the verifier. Opposite anchors are at unit
+distance, so choosing their colors is a three-bit
+problem. Bit $j$ for $j=0,1,2$ is 1 if $p_j$ has label
+$j$, and 0 if it has label $j+3$. The same rule for
+$p_{j+3}$ uses the same bit by properness.
+
+Rotation by $k$ and the corresponding one-step relabeling
+preserve the profile and rotate the three bits. We give
+finite refutations of one representative of each cyclic
+class of Hamming weights 0, 1, and 2. Each uses 13 vertices,
+21 exact unit edges, and a three-node exhaustive list
+search, together with its two explicit anchor-color
+assumptions. The coordinates before a common rotation by
+$-\pi/4$ use denominator 144 in the same number field as
+the previous certificates. The verifier checks that each
+pinned coordinate is the claimed anchor and that the raw
+list is its required pair before applying the branch.
+
+    node papers/hadwiger-nelson-local-six-cycle/verify_trace_anchors.cjs
+
+The only possible class is now weight 3, so $p_j$ must have
+label $j$ in this forced finite pattern. More precisely,
+include all cyclic rotations of the three certificates,
+all six anchors, and the transverse collar witnesses.
+A sufficiently small common translation preserves each
+strict color exclusion. For almost every such translation
+the finite pattern is proper, has opposite anchor colors,
+and cannot be in any refuted branch. Therefore each
+$p_j$ has an open neighborhood monochromatic almost
+everywhere with label $j$. This conclusion does not
+exclude the weight-3 branch or assert that these
+neighborhoods are sufficient for a contradiction.
+
 ### Complementary connections at the common intersection
 
 When the two thresholds are distinct and interior, opposite slots
