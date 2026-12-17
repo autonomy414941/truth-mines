@@ -1848,3 +1848,78 @@ general weak six-colouring, remains open.
 ## Reference
 
 [158] OpenAI, [The Euclidean plane is not five-colorable](https://github.com/openai/math/tree/main/preprints/The-Euclidean-plane-is-not-five-colorable-September-23-2026), 23 September 2026, especially Sections 5 and 6.
+
+### A finite low-frequency obstruction for all saturated masks
+
+Write \(B_k\) for measurable alternating masks, with indicators \(b_k\),
+and \(D_k\) for the corresponding two-summand regions. In this section
+a weak proper three-colouring means that the three measurable indicators
+partition the region almost everywhere, and that almost every pair
+((x,e)) of a planar point and unit direction has no equal-colour edge.
+All three indicators are extended by zero outside the region.
+
+**Proposition.** Suppose that each \(D_k\) admits a weak proper
+three-colouring and that \(b_k\) converges weak-* in (L^\infty(S^1))
+to (b). Then (b) cannot be positive almost everywhere. In
+particular there exist a finite integer (N) and (eta>0), independent
+of the mask, such that any alternating mask whose region admits a weak
+proper three-colouring has
+[
+  \max_{1\le n\le N}|\widehat{\mathbf{1}_B}(n)|\ge\eta.
+]
+
+For (z=r e^{i\theta}), (0<r<2), let
+(phi_\pm(z)=\theta\pm\arccos(r/2)). The pushforward of any
+(L^1) test on the disk under the ordered pair of inverse angles is
+absolutely continuous on (S^1\times S^1): in local coordinates the
+Jacobian of the two-summand map is nonzero when (0<r<2).
+The tensor products (b_k\otimes b_k) converge weak-* to
+(b\otimes b), first on finite sums of product tests and then by
+(L^1) approximation and the common (L^\infty) bound.
+Consequently (\mathbf{1}_{D_k}) converges weak-* to
+[
+ H(z)= b(\phi_+(z))+b(\phi_-(z))-b(\phi_+(z))b(\phi_-(z)).
+]
+
+On the radius-two disk (U), pass to simultaneous weak (L^2) limits
+(g_i) of the zero-extended colour indicators. Then (g_i\ge0)
+and (\sum_i g_i=H) almost everywhere. With (sigma) normalized
+unit-circle measure, (T:f\mapsto\mathbf{1}_U(f*\sigma)) is
+compact on (L^2(U)), where the input is extended by zero. In fact the
+Fourier multiplier of (sigma) tends to zero at infinity (it is the
+order-zero Bessel function, up to the Fourier normalization).
+Cutting off the multiplier on a finite frequency ball gives an
+(L^2) convolution kernel, whose restriction to (U\times U) is
+Hilbert--Schmidt; the omitted multiplier tends uniformly to zero in
+operator norm. It follows that (\langle g_i,Tg_i\rangle=0)
+because this is true of each colour indicator in the sequence.
+
+For every unit vector (e) the overlap
+(\int g_i(x) g_i(x+e)\,dx) is zero. Indeed it is nonnegative and
+continuous in (e) by (L^2) translation continuity, and its integral
+against (sigma) is zero. Thus, for any finite unit-distance graph
+with a positive-measure family of common translations into
+(\{H>0\}) up to null sets at individual vertices, choose a
+translation avoiding the finitely many exceptional sets at its edges
+and vertices. At each translated vertex choose a colour (i) for
+which (g_i>0). This is a proper three-colouring of the graph.
+
+If (b>0) almost everywhere, then (H>0) almost everywhere by the
+same angular change of variables. The radius-two disk contains a
+Moser spindle strictly inside it (both diamond tips have distance
+(sqrt{3}) from their common vertex), so its sufficiently small
+translations contradict the preceding assertion. Finally, if the
+Fourier conclusion were false, one could choose masks with the first
+(k) nonconstant coefficients bounded by (1/k). All these masks
+have angular mean (1/2) by alternation. They would converge weak-*
+to (1/2), by density of trigonometric polynomials in (L^1(S^1)),
+which is impossible.
+
+This hand argument gives a necessary low-frequency bias with no
+Fourier-complexity bound on the mask. It does not exclude an
+individual mask with nontrivial low-frequency bias, does not give
+numerical values of (N,eta), and does not show that an arbitrary
+six-colouring has a saturated triple centre. The compact
+circle-convolution input is consistent with the spectral rigidity
+methods of [158]; the angular tensor limit supplies the additional
+conditional obstruction here.
