@@ -135,7 +135,8 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-#717 3/2: Gaussian weight limit solved; lattice open (ad9f37fe).
+#717 3/2: Gaussian limit; lattice phase rigidity (9ce98a47).
+
 
 
 
