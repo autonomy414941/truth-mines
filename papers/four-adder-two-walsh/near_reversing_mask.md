@@ -111,3 +111,41 @@ Therefore E R^(3/2)>1 for T>0. Run
 for rational probe boxes, contraction constants and the final
 margin checks. The analytic steps are prose, not Lean-verified
 or independently reviewed.
+
+## Larger certified radii using the position of the even factors
+
+The first radius above can be increased to **2^-20**. The second
+allows ||e||_2 <= **(1/1250)^2**, with the same T_e/T condition.
+Here eta denotes the respective improved radius.
+In estimating the low-order errors, use |e| only through its L2
+norm (apart from the first witness's scalar cube term).
+
+For E t_3, put an even slot in L^4 without any weighted-energy
+exponent, and the other two in L^(8/3), each with a full exponent
+of sqrt(T_f). Indeed the latter contraction cost is
+sqrt(b) * 3^(1/4) <= sqrt(A). This gives
+|E t_3| <= eta (T_e+3T_o) <= 3 eta T, using parity and the
+same all-ordinary-row latent signs.
+
+For E(t_1 t_2), if the probe is even, put all three slots in
+L^3. Its unweighted cost sqrt(2) A/sqrt(b) is at most one,
+and the ordinary cost sqrt(2b) is at most sqrt(A).
+These terms cost eta (T_e+T_o). If an ordinary slot is even
+and the probe is odd, use exponents 2,3,6 for the probe, the
+ordinary odd slot, and the ordinary even slot, respectively.
+The probe cost is A/sqrt(b) <= A^(11/40), the ordinary odd
+cost is sqrt(2b) <= sqrt(A), and the ordinary even cost is
+sqrt(5b) <= A^(9/40). The resulting sqrt(T_f) exponents are
+11/20, 1, 9/20, summing to two; the even slot retains an
+unweighted exponent 11/20 >= 1/2. Thus the total bound is
+(eta+2 sqrt(eta)) T. These arguments remain valid if the
+probe is restricted to o.
+
+The five-slot bound from above, separating the number of even
+slots, is (5 sqrt(eta)+10 eta^(3/2)+eta^(5/2)) T. Add these
+three contributions with coefficients 6, 9s, (3/2)s,
+respectively, and also the unchanged cost of the respective
+Fenchel test (cubic for the first test; dropped energy for the
+second test). The exact verifier checks that the result is
+below the original fair-marginal anti-mask margin at the two
+improved radii. No dimension appears in this increase.

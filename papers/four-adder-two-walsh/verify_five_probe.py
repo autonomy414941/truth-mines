@@ -62,3 +62,15 @@ loss=24*F(1,2**16)+36*s*F(1,2**12)+24*s*F(1,2**24)
 require(marg-loss-F(3,2)*s**3/F(2**48)>0,"pointwise near-mask margin")
 require(marg-loss-(6*s-F(3,2)*s*s)/1000>0,"L2 near-mask margin")
 print("PASS: both near-mask Fenchel margins")
+
+require(gt(pw(a,4),9*pw(b,4)), "ordinary L8/3 full-energy scale")
+require(gt(b*Z,2*pw(a,2)), "unweighted cubic probe L3")
+require(gt(pw(a,11)*pw(b,20)*pw(Z,9),pw(a,40)), "odd cubic probe energy scale")
+require(gt(pw(a,9)*pw(Z,11),pw(5*b,20)), "even cubic row energy scale")
+for root_eta,pointwise in [(F(1,1024),True),(F(1,1250),False)]:
+    eta=root_eta**2
+    loss=(18*eta+9*s*(eta+2*root_eta)
+          +F(3,2)*s*(5*root_eta+10*root_eta**3+root_eta**5))
+    loss+=(F(3,2)*s**3*eta if pointwise else (6*s-F(3,2)*s*s)/1000)
+    require(marg>loss,"improved role-sensitive near-mask margin")
+print("PASS: role-sensitive cubic scales and improved robustness")
