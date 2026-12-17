@@ -16,6 +16,7 @@ public import TruthMines.YangMills4DMassGap.TwoSliceAndReferenceScaleBridge
 public import TruthMines.YangMills4DMassGap.GeneralObservableCoercivity
 public import TruthMines.YangMills4DMassGap.HypercubicSymmetryAndRungCoercivity
 public import TruthMines.YangMills4DMassGap.ActionSusceptibilityAndThermodynamics
+public import TruthMines.YangMills4DMassGap.CorrelatorBetaDerivativeAndThermalBridge
 
 /-!
 # 4D `SU(N)` Lattice Yang–Mills Theory: Non-Perturbative Bounds, All-Order OS Hankel Reflection Positivity, Block-Transfer Contraction, Strong-Coupling `ℤ⁴` Dobrushin Limit, and Continuum Bridge
@@ -472,6 +473,36 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
        `wilsonCovariance_blockFoldedTransfer_zeroSlice_dsCasimirKernel`:
        `Cov_β(T_j h, K_DS(e₀)) = Cov_β(h, foldedTransfer M (j - 1) β (K_DS(e₀)))` for every spatial
        link `e₀` at `t = 0`.
+   - **Exact `β`-Derivatives of Connected Correlators and Effective Mass, Free-Energy Density
+     Strict Convexity & Casimir Logarithmic Bound, and Unconditional Action-to-Spatial
+     Susceptibility & Mass-Gap Ceiling** (`CorrelatorBetaDerivativeAndThermalBridge`):
+     - Exact `β`-derivatives of Wilson covariance, variance, axis/temporal connected 2-point
+       correlators, lattice effective mass `m_eff(β, τ) = -ln(C(β, τ+1) / C(β, τ))`, 4D plaquette
+       susceptibility (exact 3rd central cumulant / skewness), and 4D specific heat
+       (`hasDerivAt_wilsonCovariance`, `hasDerivAt_wilsonVariance`,
+       `hasDerivAt_axisConnectedCorrelator`, `hasDerivAt_sliceConnectedCorrelator`,
+       `hasDerivAt_effectiveMass_of_pos`, `hasDerivAt_plaquetteSusceptibility4D`,
+       `hasDerivAt_specificHeat4D`).
+     - 4D free-energy density `freeEnergyDensity4D N L β = (1 / |Plaq(L)|) ln Z(N, L, β)` with
+       exact derivative `d/dβ f = avgPlaquette - 1` (`hasDerivAt_freeEnergyDensity4D`), global
+       convexity on `ℝ` (`convexOn_freeEnergyDensity4D_univ`), strict convexity on `(0, ∞)`
+       (`strictConvexOn_freeEnergyDensity4D_Ioi`), volume-uniform two-sided sandwich
+       `-β ≤ f(N, L, β) ≤ 0` (`neg_beta_le_freeEnergyDensity4D_and_nonpos`), and volume-uniform
+       Casimir logarithmic upper bound
+       `f(N, L, β) ≤ -((N² - 1) / 12) ln(1 + 12 β / (N² - 1))`
+       (`freeEnergyDensity4D_le_neg_casimir_log`).
+     - Exact hyperplane plaquette partition identity (`sum_axisHyperplanePlaquetteSum_eq_two_mul_totalPlaquetteSum`),
+       variance domination by spatial-hyperplane sums (`wilsonVariance_totalPlaquetteSum_le_sum_axisHyperplane`,
+       `wilsonVariance_totalPlaquetteSum_le_four_mul_spatial_of_symmetric`), exact 4D-action to
+       spatial-hyperplane susceptibility bridge
+       `(3 / 2) χ_plaq^{4D}(β) ≤ (1 / (2M)³) ∑_{r < 2M} C_{O₀}(r)`
+       (`three_halves_plaquetteSusceptibility4D_le_spatial_4dSusceptibility_div_vol3`),
+       unconditional `Ω(β⁻²)` lower bound on the 4D spatial-hyperplane susceptibility
+       `((N² - 1) / (864 N² β²)) avgPlaquette(β)² ≤ (1 / (2M)³) ∑_{r < 2M} C_{O₀}(r)`
+       (`spatial_4dSusceptibility_div_vol3_ge_inv_beta_sq`), and unconditional exponential-decay
+       mass-gap ceiling `1 - q ≤ (2/3) (C_{O₀}(0) / (2M)³) / χ_plaq^{4D}(β) ≤
+       (864 N² β² / ((N² - 1) avgPlaquette(β)²)) (C_{O₀}(0) / (2M)³)`
+       (`one_sub_decayRate_le_of_plaquetteSusceptibility4D`).
    - Common-subsequence `δ` vs. `2δ` continuous-time shift-ratio identity, quantitative floor
      `exp(-B_step) ≤ H_δ(δ)`, and physical effective-mass equality
      `exists_subseq_spIso_singleStep_delta_and_twoDelta_shiftIdentity_and_same_massGap`:

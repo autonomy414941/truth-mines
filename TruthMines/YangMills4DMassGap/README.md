@@ -1167,6 +1167,40 @@ witnesses for every continuum/thermodynamic interface predicate.
     `IsPastFoldedLink M m` ($1 \le m < M$), yielding
     $\operatorname{Cov}_\beta(T_j h, K_{\mathrm{DS}}(e_0)) = \operatorname{Cov}_\beta(h, \mathrm{foldedTransfer}_{M, j-1, \beta}(K_{\mathrm{DS}}(e_0)))$
     for every rung $2 \le j \le M$ and every continuous zero-slice observable $h$.
+- **[CorrelatorBetaDerivativeAndThermalBridge.lean](CorrelatorBetaDerivativeAndThermalBridge.lean)**
+  proves exact $\beta$-derivatives of connected correlators, effective mass, susceptibility, and
+  specific heat, establishes strict convexity and a volume-uniform Casimir logarithmic upper bound
+  for the 4D free-energy density, and bridges the 4D plaquette susceptibility unconditionally to
+  the spatial-hyperplane 2-point susceptibility and exponential-decay mass-gap ceiling:
+  - *Exact $\beta$-derivatives of connected correlators, effective mass, and higher cumulants*
+    (`hasDerivAt_wilsonCovariance`, `hasDerivAt_wilsonVariance`,
+    `hasDerivAt_axisConnectedCorrelator`, `hasDerivAt_sliceConnectedCorrelator`,
+    `hasDerivAt_effectiveMass_of_pos`, `hasDerivAt_plaquetteSusceptibility4D`,
+    `hasDerivAt_specificHeat4D`): proves
+    $\frac{d}{d\beta}\operatorname{Cov}_\beta(F, G) = \operatorname{Cov}_\beta((F - \langle F\rangle_\beta)(G - \langle G\rangle_\beta), P_{\mathrm{tot}})$,
+    the exact $\beta$-derivative of the lattice effective mass $m_{\mathrm{eff}}(\beta, \tau) = -\ln(C(\beta, \tau+1)/C(\beta, \tau))$,
+    and $\frac{d}{d\beta}\chi_{\mathrm{plaq}}^{4D}(\beta) = \langle(P_{\mathrm{tot}} - \langle P_{\mathrm{tot}}\rangle_\beta)^3\rangle_\beta / |\mathrm{Plaq}(L)|$.
+  - *4D free-energy density strict convexity & volume-uniform Casimir logarithmic bound*
+    (`freeEnergyDensity4D`, `hasDerivAt_freeEnergyDensity4D`, `convexOn_freeEnergyDensity4D_univ`,
+    `strictConvexOn_freeEnergyDensity4D_Ioi`, `freeEnergyDensity4D_eq_integral`,
+    `freeEnergyDensity4D_le_neg_casimir_log`, `neg_beta_le_freeEnergyDensity4D_and_nonpos`):
+    for $f(N, L, \beta) := |\mathrm{Plaq}(L)|^{-1}\ln Z(N, L, \beta)$, proves
+    $\frac{d}{d\beta} f = \mathrm{avgPlaquette} - 1$, global convexity on $\mathbb{R}$, strict
+    convexity on $(0, \infty)$, and the volume-uniform bounds for all $N \ge 2$, $L_\mu \ge 2$,
+    $\beta \ge 0$:
+    $$-\beta \;\le\; f(N, L, \beta) \;\le\; -\frac{N^2 - 1}{12}\ln\!\left(1 + \frac{12\beta}{N^2 - 1}\right) \;\le\; 0.$$
+  - *Unconditional 4D-action to spatial-hyperplane susceptibility bridge & exponential-decay
+    mass-gap ceiling* (`sum_axisHyperplanePlaquetteSum_eq_two_mul_totalPlaquetteSum`,
+    `wilsonVariance_totalPlaquetteSum_le_sum_axisHyperplane`,
+    `wilsonVariance_totalPlaquetteSum_le_four_mul_spatial_of_symmetric`,
+    `three_halves_plaquetteSusceptibility4D_le_spatial_4dSusceptibility_div_vol3`,
+    `spatial_4dSusceptibility_div_vol3_ge_inv_beta_sq`,
+    `one_sub_decayRate_le_of_plaquetteSusceptibility4D`): on every symmetric even 4D torus
+    $L_\mu = 2M$ ($M \ge 2$), $N \ge 2$, $\beta > 0$, letting
+    $O_0 = \mathrm{axisHyperplanePlaquetteSum}\;0\;0$, proves
+    $$\frac{N^2 - 1}{864\,N^2\,\beta^2}\,\mathrm{avgPlaquette}(N, L, \beta)^2 \;\le\; \frac{3}{2}\,\chi_{\mathrm{plaq}}^{4D}(N, L, \beta) \;\le\; \frac{1}{(2M)^3}\sum_{r < 2M} C_{O_0}(r),$$
+    and under exponential decay $C_{O_0}(r) \le C_{O_0}(0)\,q^r$ ($0 \le q < 1$),
+    $$1 - q \;\le\; \frac{2}{3}\,\frac{C_{O_0}(0)/(2M)^3}{\chi_{\mathrm{plaq}}^{4D}(N, L, \beta)} \;\le\; \frac{864\,N^2\,\beta^2}{(N^2 - 1)\,\mathrm{avgPlaquette}(N, L, \beta)^2}\,\frac{C_{O_0}(0)}{(2M)^3}.$$
 
 ## Comparison with Prior Literature, Public Benchmarks, and Remaining Continuum Obstacles
 
