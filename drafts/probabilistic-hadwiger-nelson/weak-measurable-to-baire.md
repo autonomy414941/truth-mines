@@ -609,3 +609,129 @@ null nowhere dense residual set. In the plane this again
 applies to the existence of an unrestricted proper
 \(k\)-colouring through the transfer theorem, but gives
 no obstruction specific to \(k=6\).
+
+## Six colours bound support multiplicity and separate triple palettes
+
+Retain the measured support interiors \(V_i\) and the proper
+dense open representative \(O_i\subset V_i\cap S_i\) from the
+regularization theorem. For a palette \(P\) put
+\(G_P=\bigcap_{i\in P}V_i\). On the open sweep \(G_P+S^1\) no
+label in \(P\) occurs in the \(O_i\): any such point would have
+a unit neighbour in its own \(V_i\). More generally, on an
+intersection of finitely many such open sweeps the union of
+the corresponding palettes is absent. This statement also
+excludes any finite unit graph there requiring more than the
+remaining number of labels, since one common sufficiently
+small translation sends all its points into the dense open
+domain while retaining the open sweep conditions.
+
+A full open annular neighbourhood of a unit circle requires
+at least three colours. The circles of radii
+\[
+      r_m=\frac{1}{2\sin(\pi m/(6m+1))}\ \longrightarrow\ 1
+\]
+contain a unit cycle on \(6m+1\) vertices (take successive
+\(m\)-step edges on a regular \((6m+1)\)-gon). Thus if
+\(G_P\) contains a ball, its sweep needs three labels.
+In particular, for a weak six-colouring
+\[
+      \#\{i:x\in V_i\}\ \le\ 3
+      \qquad\text{at every point }x.
+\]
+For a palette of size \(k\) the same argument gives the
+bound \(k-3\). This is a statement about *interiors* of
+essential supports, not all supports at exceptional points.
+Three colours on a sufficiently thin annulus are possible:
+use nine equal angular sectors labelled \(1,2,3\) cyclically.
+Same-label angular distances are then at most \(40^\circ\)
+within one sector or at least \(80^\circ\) between distinct
+sectors of that label, away from the unit angle near
+\(60^\circ\).
+
+A shorter sector suffices for the two-colour obstruction:
+**every open annular sector around radius one whose angular
+aperture is greater than \(2\pi/3\)** contains an odd unit
+closed walk, however small its radial thickness.
+For close radii \(r,s\) write
+\[
+       \alpha(r,s)=\arccos\frac{r^2+s^2-1}{2rs}.
+\]
+It is the angular step for a unit edge and is smooth near
+\((1,1)\), where \(\alpha(1,1)=\pi/3\) and
+\(\partial_r\partial_s\alpha=8/(3\sqrt3)>0\).
+Use radii \(1,1,1-h,1-h,1\) and successive angular step
+signs \(+,-,+,-\). The net advance of the four unit edges
+is the mixed difference
+\[
+       \Delta(h)=\alpha(1,1)-2\alpha(1,1-h)
+                                 +\alpha(1-h,1-h)>0
+\]
+for small positive \(h\), by integrating the positive mixed
+derivative on the square. Given any sufficiently small
+upper bound on \(h\), take an integer \(N\) so large that
+\(\pi/(3N)\) is below the mixed difference at that bound.
+Continuity gives \(h\) in the desired range with
+\(N\Delta(h)=\pi/3\). Repeat the four-edge walk \(N\) times
+and close with the unit edge between the two radius-one
+endpoints. The length of the walk is \(4N+1\); repeated
+vertices, if any, do not affect the odd-walk obstruction.
+The intermediate angular positions within a block differ
+from \(0,\pi/3,0,\pi/3,0\) by \(O(h)\), so the entire walk
+lies in an angular interval of length \(2\pi/3+O(h)\).
+This proves the stated sector obstruction. In the opposite
+direction any fixed aperture smaller than \(2\pi/3\) is
+two-colourable for sufficiently small radial thickness, by
+cutting the angle interval into two equal halves: within
+each half the angular difference is bounded strictly below
+every possible angular unit step.
+
+This gives a local interaction between different support
+palettes. For example suppose \(B(y,s)\subset G_Q\) for a
+triple \(Q\) and \(x\in V_j\) with \(j\notin Q\), in a weak
+six-colouring. It is impossible that
+\(0<d=|x-y|\le\min(1/50,10s/9)\).
+On the unit circle about \(x\), use the directions with
+\(|\cos\theta|\le7/8\), measured against \(y-x\); either of
+the two corresponding arcs has aperture greater than
+\(2\pi/3\). The distance of a point on either arc from
+\(y\) differs from one by at most
+\[
+                  (7/8)d+d^2/(2(1-d)) < (9/10)d \le s
+\]
+in this range. The bound follows by rationalizing the
+difference between
+\(\sqrt{1+d^2-2d\cos\theta}\) and \(1-d\cos\theta\).
+Thus the compact arc has a thin open annular sector inside
+\(B(y,s)+S^1\), and also inside \(V_j+S^1\) because
+\(x\in V_j\). The four labels of \(Q\cup\{j\}\) are absent,
+contrary to the odd walk. This halo excludes even one
+outside support label, not just a different triple.
+
+There is also an aperture condition at a boundary point.
+Suppose a connected component \(G\) of \(G_Q\), for a
+triple \(Q\), approaches a point \(p\) along two limiting
+unit directions separated by an angle greater than \(2\pi/3\).
+On \(C(p)\) there is an open arc of aperture greater than
+\(2\pi/3\) on which the two directions have scalar products
+of strictly opposite signs with the radial vector. For
+each point of that arc, arbitrarily nearby points of \(G\)
+to \(p\) then give distances respectively less and greater
+than one. Connectedness of \(G\) gives an exact unit
+neighbour in \(G\). Hence \(G+S^1\), which is open, contains
+that arc. If a point of \(V_j\), \(j\notin Q\), approaches
+\(p\), a compact subarc still of aperture greater than
+\(2\pi/3\) on its translated unit circle remains inside
+\(G+S^1\). There is then a thin sector in the intersection
+with \(V_j+S^1\), again a contradiction. It follows that
+a whole neighbourhood of \(p\) in the dense open model
+uses only the triple \(Q\). In particular the condition
+holds at inner ball tangencies of \(G\).
+
+The sector method is distinct from the two-circle bicycle
+for *interval* forbidden distances in
+[Voronov, Theorem 1.2](https://arxiv.org/abs/2304.10163v3).
+It constrains exteriors of actual support triples in a
+hypothetical six-colouring, with exact unit edges and no
+assumptions on boundary shape. It does not force triple
+patches to exist, nor rule out their separation by regions
+of smaller support palette.
