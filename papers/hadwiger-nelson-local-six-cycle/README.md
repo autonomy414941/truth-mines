@@ -1039,8 +1039,8 @@ respective inner and outer open collars preserves these
 strict inequalities, and again both forbidden labels
 impose equality for every point of $T_{l-1}$. Thus the two
 local arcs at the ends of the same circle segment are
-identified; we do not show they connect across the entire
-segment.
+identified. The endpoint argument alone does not connect
+them; the continuation below supplies the missing part.
 
 **A one-sided disk constraint.** For $z_0=v_j+v_{j+1}$,
 the outer seam $S_{j+1}$ is contained in the closed unit
