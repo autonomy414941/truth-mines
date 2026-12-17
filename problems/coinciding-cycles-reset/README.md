@@ -1,6 +1,6 @@
 # Synchronizing automata with coinciding cycles
 
-Status: parked
+Status: open
 
 ## Target
 
@@ -41,3 +41,8 @@ Improve the quadratic reset-threshold upper bound $6 n^2 - 11 n - 1$ and the $6 
 - **Computation (`computation`, single-orientation $a^{e_1} b^{f_1} a^{e_2} b^{f_2}$ sufficiency):**
   - Across 100% of $S_3, S_4, S_5, S_6$ (all $\binom{k+2}{2}^2$ pair transitions on $S_a \cup S_b$), all single transpositions at $6 \le k \le 11$, the double-transposition adversary $\pi = (0\ 19)(1\ 17)$ at $k = 20$, and simulated-annealing adversaries through $k = 25$, **single-orientation** words $a^{e_1} b^{f_1} a^{e_2} b^{f_2}$ (specifically the union of its four subfamilies: $u_a$-hub, $u_b$-hub, $f_2 = 0$ 3-block, and $e_1 = 0$ 3-block) satisfy $\le 2 k - 1 < 2 k + 1$ for all $k \ge 3$ (uniquely maximized at $2 k - 1$ by $\pi = \mathrm{id}$). Note: $u_a$-hub + 3-block alone without $u_b$-hub fails at $k = 8$ on the single transposition $\pi = (2\ 5)$ for $(0, 1) \to (4, 7)$ ($18 > 17$, whereas $u_b$-hub `a^1 b^3 a^1 b^5` achieves $10 \le 17$).
 
+
+
+## New active route: short pair-ball intersection
+
+[Unverified] For two cycles with one private site each, test whether the forward radius-k and backward radius-(k+1) pair balls always intersect. Instead of assuming that individual four-block templates suffice, compare the union of attainable cyclic gap classes and the time budgets inside each class, beginning with configurations separated in both cycle orders. This is a search formulation, not a new theorem. An arity-uniform proof of the sharp two-cycle base, followed by verified leaf peeling, would directly improve the general reset-threshold leading coefficient from 4 to 2.
