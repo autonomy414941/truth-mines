@@ -9,7 +9,7 @@ Theorem `four_design_rate` in [Rate.lean](Rate.lean) proves that for all
 sufficiently large $n$,
 
 $$
-M_4(n) \le 2^{0.3994026\, n} < 2^{(2/5) n}.
+M_4(n) \le 2^{0.3994026\, n}.
 $$
 
 It quantifies directly over binary matrices satisfying
@@ -17,19 +17,23 @@ It quantifies directly over binary matrices satisfying
 the same upper bound holds for binary $B_4$ codes, where multisets of size four
 must also have distinct coordinate sums.
 
-[D'yachkov, Section 5.1.1](https://arxiv.org/pdf/1401.7505#page=45) and
-[D'yachkov, Polyanskii, Shchukin and Vorobyev, Section III.F](https://arxiv.org/pdf/1701.06085#page=5)
-ask for sharper upper bounds on the capacity of binary adder designs.
-Classical bounds give about $0.4451$ bits for binary $B_4$ codes
-(D'yachkov and Rykov, *Problems of Control and Information Theory* 12(4), 1983,
-quoted in [Fan, Gu, Hachimori and Miao, Lemma 3.4](https://arxiv.org/pdf/1905.10180#page=8))
+[D'yachkov, Section 5.1.1](https://arxiv.org/pdf/1401.7505#page=45) asks for
+sharper upper bounds on the zero-error rate of fixed-order binary adder designs;
+see also [D'yachkov, Polyanskii, Shchukin and Vorobyev, Proposition 1 and Section III.F](https://arxiv.org/pdf/1701.06085#page=5),
+which distinguish the zero-error separable-code rate from the Shannon capacity
+(the binomial entropy bound, about $0.507660$ bits at order $4$) and study the
+large-order regime. At fixed order $4$, classical upper bounds give about
+$0.4451$ bits for binary $B_4$ codes (D'yachkov and Rykov, *Problems of Control
+and Information Theory* 10(5):301–307, 1981, quoted in
+[Fan, Gu, Hachimori and Miao, Lemma 3.4](https://arxiv.org/pdf/1905.10180#page=8))
 and $0.471$ bits for $4$-subset-sum designs
-([Gabrys, Pattabiraman and Milenkovic, Theorem 14](https://par.nsf.gov/servlets/purl/10573116#page=5)).
+([Gabrys, Pattabiraman and Milenkovic, Theorem 14](https://par.nsf.gov/servlets/purl/10573116#page=5)),
+while algebraic BCH-type constructions achieve rate $1/4$.
 The earlier [even-order Gaussian bound](../EvenSums/README.md) lowered the
-order-$4$ rate to $0.41698915$ bits. Replacing the Gaussian suffix kernel with
-the compactly supported $\pm\pi/4$ phase kernel of [TripleGap](../TripleGap/README.md)
-and tilting directly by odd-difference coordinates drops the bound by more than
-$0.0175$ bits, crossing below $2/5$.
+order-$4$ design rate to $0.41698915$ bits. Replacing the Gaussian suffix
+kernel with the compactly supported $\pm\pi/4$ phase kernel of
+[TripleGap](../TripleGap/README.md) and tilting directly by odd-difference
+coordinates drops the bound by more than $0.0175$ bits to $0.3994026$ bits.
 
 ## Weighted collisions and odd-difference control
 
@@ -112,7 +116,9 @@ $$
 M^2 \le \frac{(8/3)^n}{L^b} \bigl(2 \cdot 4^4 + (32 D)^2\bigr).
 $$
 
-Choosing $b = \lfloor 0.64315220\, n \rfloor$ balances $b S_4 / 2$ against
-$\frac{1}{2}(n \ln(8/3) - b \ln L)$ at $0.27684473\, n < 0.3994026\, n \ln 2$.
-[Numbers](Numbers.lean) and [Rate](Rate.lean) verify the logarithm bounds and
-absorb the polynomial factor in $n$.
+Choosing $b = \lfloor 0.64315220\, n \rfloor$ gives $b S_4 / 2 \le 0.27684473\, n$
+and, allowing an extra factor of $L$ (an additive $(\ln L)/2$ in the log
+bound) from rounding $b$ down, $(8/3)^n / L^b \le L e^{2 \cdot 0.27684473\, n}$,
+with $0.27684473 < 0.3994026 \ln 2$. [Numbers](Numbers.lean) and
+[Rate](Rate.lean) verify the logarithm bounds and absorb the constant and
+polynomial factor in $n$.
