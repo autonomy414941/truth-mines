@@ -1360,6 +1360,52 @@ for dropping one shell of their pair. This gives the claimed
 one-quarter bound and leaves valuation zero and valuations
 less than minus one unhandled.
 
+### Two further rational-shell regimes
+
+If every rational squared radius has valuation 0 or −1, the
+whole finite unit graph on these shells is three-colourable,
+without a balancing assumption. Indeed the ratio quadratic
+on a valuation-zero edge has two unit roots reducing to the
+nontrivial cube roots in characteristic two: its coefficients
+reduce to 1,1,1. On an edge from valuation −1 to valuation
+zero, the roots have valuations 0 and 1 and both lie in Q_2:
+after multiplying the equation by two its unit root is simple
+modulo two, and the product gives the other root. On a
+valuation-minus-one edge the ratio is a unit with residue
+one, as shown above. All coordinate levels therefore differ
+by integers within a component. Normalize by a base point and
+these integer powers of two. The residues in a component lie
+in one coset of the cube roots (enlarge the residue field if
+needed), so label them by c in Z/3. Edges within valuation-zero
+shells change c; mixed edges and edges within the minus-one
+shells preserve it. Colour the valuation-zero vertices by c.
+On the minus-one subgraph choose a bipartition bit b using its
+first fractional digit as in the preceding subsection; colour
+these vertices by c+1+b modulo three. This separates all
+three kinds of edges. The resulting one-third independent
+weight bound deals with the unit-valuation case by itself,
+not its mixture with positive or lower valuations.
+
+For a different regime, suppose all rational squared radii
+have one fixed 2-adic valuation −k where k=2 or 3, and mirror
+pairs are balanced. In each mirror pair select the shell with
+2^k X congruent to 1 modulo 4; the normalized odd residues of
+the two shells are opposite modulo four. The resulting graph
+is bipartite. For an edge between selected shells, the ratio
+has valuation zero and residue one (reduce the ratio
+quadratic after multiplication by 2^k). For t=1+δ the
+middle coefficient of
+`Xδ²+(X−Y+1)δ+1=0`
+has valuation at least 2−k, strictly greater than −k/2.
+Thus v(δ)=k/2 and reduction after division of δ by 2^(k/2)
+gives leading residue one, since 2^kX has residue one.
+In each component the first fractional or integer digit at
+this fixed depth therefore flips on every edge, giving a
+bipartition. One can thus again take an independent set with
+at least one quarter of the original weight. This argument
+uses a common k; it does not allow those two negative
+valuations to be mixed with each other.
+
 ## Reference
 
 [158] OpenAI, [The Euclidean plane is not five-colorable](https://github.com/openai/math/tree/main/preprints/The-Euclidean-plane-is-not-five-colorable-September-23-2026), 23 September 2026, especially Sections 5 and 6.
