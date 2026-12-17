@@ -2,98 +2,101 @@
 
 This note gives a local countermodel to a possible extension of the final
 angular argument in [The Euclidean plane is not five-colorable](https://github.com/openai/math/tree/main/preprints/The-Euclidean-plane-is-not-five-colorable-September-23-2026).
-A small central disk together with a thin annulus around its unit circle
-admits a six-coloring, proper off a plane-null cut set, in which the origin
+An explicit connected open disk of radius $R_*>1.51$ admits a
+six-coloring, proper off a plane-null cut set, in which the origin
 has exactly the transition graph C6 and all six interface arcs have the
 common-exclusion property of that paper's Section 7. Thus these local data
 alone cannot rule out the six-cycle branch of an analogous argument for the
 Hadwiger–Nelson six-versus-seven problem. The construction does not color the
-whole plane or the intervening gap, or prevent nonlocal constraints from
+whole plane or prevent nonlocal constraints from
 excluding this branch.
 
 ## Definition
 
-Identify the plane with the complex numbers. Labels are modulo 6, let
-$k=\pi/3$, and put $a_j=jk$. Choose a sufficiently small annulus thickness
-$\eta>0$ and a smaller central disk radius $\rho>0$. Set
-$\beta(r)=\arccos(r/2)$. On the thin annulus $1-\eta<r<1+\eta$:
-
-- If $r>1$, set $e(r)=k-\beta(r)$. On the band
-  $|\theta-a_j|<e(r)$ use $j+5$; on
-  $a_j+e(r)<\theta<a_{j+1}-e(r)$ use $j+4$.
-- If $r<1$, set $b(r)=\beta(r)-k$. On
-  $a_j-b(r)<\theta<a_{j+1}-b(r)$ use $j+1$.
-
-In the central disk, for $q=h e^{i\phi}$ with $0<h<\rho$, put
-$\alpha(h)=\arcsin(h/2)$. Use label $l$ when
+Identify the plane with the complex numbers, label modulo six, set
+$k=\pi/3$ and $a_j=jk$, and define
 $$
-3\pi/2+lk+\alpha(h)<\phi<3\pi/2+(l+1)k+\alpha(h).
+R_*^2=\frac{1+\sqrt3+\sqrt{(1+\sqrt3)^2-4}}2.
 $$
-All angles are taken modulo $2\pi$. Assign the excluded boundaries
-arbitrarily; the resulting assertion is properness off their union, which
-has plane measure zero.
+In particular $1<R_*<\sqrt3$. For $0<r<R_*$ put
+$\beta(r)=\arccos(r/2)$ and $e(r)=k-\beta(r)$.
 
-## Properness on the annulus
+- If $r>1$, on $|\theta-a_j|<e(r)$ use $j+5$; on the
+  core interval $a_j+e(r)<\theta<a_{j+1}-e(r)$ use $j+4$.
+- If $r<1$, on $a_j+e(r)<\theta<a_{j+1}+e(r)$ use $j+1$.
 
-For radii $r,s$ close to one the unit-distance angular separation is
+Angles are taken modulo $2\pi$. Assign the excluded boundaries
+arbitrarily; properness is asserted off their union (a plane-null set).
+
+## Proof of properness
+
+Write $\alpha(r)=\arcsin(r/2)$ and
+$d(r,s)=\arccos((r^2+s^2-1)/(2rs))$ whenever the radii admit a
+unit edge. When $r+s<1$ there is no edge; when $r+s=1$ the only
+potential edges are antipodal, which the same-color angular intervals
+below cannot attain.
+
+**Two inner radii.** Suppose $s\le r<1$ and $r+s>1$. Same-label
+points have angular separation at most $k+\alpha(r)-\alpha(s)$.
+For fixed $s\le r\le1$, $d(r,s)$ is strictly decreasing in $r$
+by differentiating its cosine. Hence
 $$
-d(r,s)=\arccos\frac{r^2+s^2-1}{2rs}.
+k+\alpha(r)-\alpha(s)\le\beta(s)=d(1,s)<d(r,s).
 $$
-This is decreasing separately in both radii in a neighborhood of $(1,1)$
-and $d(1,s)=\beta(s)$. The function
-$G(r,s)=d(r,s)-\beta(r)-\beta(s)+k$ is zero on $r=1$ and on $s=1$.
-Direct differentiation gives $G_{rs}(1,1)=8/(3\sqrt 3)>0$.
-Thus in a small square around $(1,1)$, the sign of $G$ off those lines
-is the sign of $(r-1)(s-1)$, by integrating the mixed derivative.
 
-Consider angular distances of points of the same label:
+For the other cases rotate labels and angles so the same-color outer
+core interval is $[e(r),k-e(r)]$, the same-color outer band is centered
+at $-k$, and the same-color inner sector is
+$[3k+e(s),4k+e(s)]$. Write $A=1$, $B=e^{ik}$ and
+$u=B-A=e^{2ik}$, a unit complex number. For angles with difference
+in $[0,\pi]$, distance is increasing in the difference at fixed radii.
 
-- For two outer radii, two core intervals have angular separation at most
-  $k-e(r)-e(s)=\beta(r)+\beta(s)-k<d(r,s)$. A core at $r$ and
-  its matching band at $s$ have separation at least
-  $k+e(r)-e(s)\ge\beta(s)>d(r,s)$. The two bands of that label are
-  centered at the same angle and all their mutual separations are small.
-- For two inner radii the separation is at most $k+|b(r)-b(s)|$,
-  which is at most $\max(\beta(r),\beta(s))<d(r,s)$.
-- For one inner and one outer radius, the matching core and inner sector
-  are nearly antipodal (their minimum separation tends to $2k$).
-  For the matching band and inner sector the minimum separation is
-  $\beta(r)+\beta(s)-k>d(r,s)$.
+**Outer core against inner sector.** Their circular separation is at
+least $\pi/2$: the two intervals are contained in $[0,k]$ and
+$[5k/2,4k]$ respectively. Since the outer radius is greater than 1,
+their distance is greater than 1.
 
-Hence no same-label pair off the cuts is at unit distance. These estimates
-hold once the annulus is sufficiently thin.
-
-## Properness between disk and annulus
-
-By rotational covariance take the label to be zero. The three parts of
-its annular region tend as $r\to1$ to the inner sector $[5k,6k]$, the
-outer core $[2k,3k]$, and the outer band at $k$, respectively. Parameterize
-each angular interval between its endpoints by a fixed fraction; the
-resulting angle $\theta(r)$ has uniformly bounded derivative in $r$.
-For any sufficiently small central point $q=h e^{i\phi}$ the function
+**Outer band against inner sector.** The closest angular endpoints can
+equivalently be rotated so the outer endpoint has angle $\beta(r)$
+and the inner endpoint $k-\beta(s)$ (reflect all angles if necessary).
+Set $a=2(k-\beta(r))>0$, $b=2(\beta(s)-k)>0$. These endpoints
+are $A+u e^{-ia}$ and $B-u e^{-ib}$. Their squared difference minus
+1 equals
 $$
-r\longmapsto |r e^{i\theta(r)}-q|^2
+|e^{-ia}+e^{-ib}-1|^2-1
+=8\sin(a/2)\sin(b/2)\cos((a-b)/2)>0.
 $$
-is strictly increasing, since its derivative is $2r+O(h)$ uniformly
-in the angular fraction. Thus it suffices to compare the extremes at
-$r=1$.
+Here $0<a,b<k$.
 
-When $\phi\in [3\pi/2+\alpha(h),3\pi/2+k+\alpha(h)]$, the dot
-product $q\cdot e^{i\theta}$ is at least $h^2/2$ for all
-$\theta\in[5k,6k]$, for small $h$. Hence the reference points for
-the inner sector are at distance at most 1. For the outer core the
-angles are antipodal to the inner sector, giving distance greater
-than 1. At angle $k$ the dot product is at most $h^2/2$ (equality at
-the upper endpoint of the interval for $\phi$), so the reference
-point for the outer band is at distance at least 1. Strict radial
-monotonicity now excludes all unit distances between the disk and
-the same label in the open annular pieces. Inside the disk there
-are no unit distances at all if $2\rho<1$.
+**Two outer cores.** Their farthest angular endpoints are at angles
+$e(r)$ and $k-e(s)=\beta(s)$, or with the roles swapped.
+Set $a=2e(r)$ and $b=2e(s)$. The endpoints are
+$B-u e^{ia}$ and $A+u e^{-ib}$. The same identity, now with
+opposite signs in the two exponents, gives squared distance strictly
+below 1 because $a+b<2k<\pi$.
+
+**Outer core against outer band.** The closest angular endpoints
+are at angles $e(r)$ and $-\beta(s)$. Their difference is
+$u(1-e^{ia})+B e^{ib}$, where $a=2e(r)$ and $b=2e(s)$.
+The first term has argument $\pi/6+a/2$, while the second has
+argument $k+b$. Their angle difference lies between $-\pi/6$
+and $\pi/2$, so the squared distance is strictly greater than 1.
+
+**Two outer bands.** Their farthest endpoints may be rotated
+to angles $e(r),-e(s)$. Relative to $A$, these are two vectors
+of lengths $2\sin(a/2),2\sin(b/2)$ at angle
+$k+(a+b)/2$. If $a+b<k$, their squared difference is at most the
+sum of the squared lengths, at most $4\sin^2((a+b)/2)<1$ by
+convexity on this range. If $a+b\ge k$, the cosine in the law
+of cosines is nonpositive, and the squared distance increases with
+each of $a,b$ separately. It is maximized at two radii $R_*$.
+The choice of $R_*$ is exactly the positive root (above one) of
+$2R\sin(k-\beta(R))=1$, so the open disk has strict inequality.
 
 ## The transition and exclusion data
 
-The central interface $K_l$ between labels $l-1$ and $l$ is the compact
-arc parametrized by $0\le h\le\rho$ at angle
+Choose $0<\rho<R_*-1$. The central interface $K_l$ between
+labels $l-1$ and $l$ is the compact arc parametrized by $0\le h\le\rho$ at angle
 $3\pi/2+lk+\alpha(h)$. It starts at zero, meets the central disk
 boundary, and is an arc of the unit circle centered at $e^{ilk}$.
 Every point of this arc is approached by open regions of both colors.
@@ -108,8 +111,8 @@ width bounded below; this contributes quadratic area and hence no
 edge.
 
 Write $\Delta(K)$ for the open set on which the distances to the
-connected set $K$ straddle 1. Take $\rho<\eta$, so every such
-$\Delta(K_l)$ lies in the annulus. If it met the essential support
+connected set $K$ straddle 1. Every $\Delta(K_l)$ lies in
+$1-\rho<|z|<1+\rho$, strictly inside the colored disk. If it met the essential support
 of either adjacent label there, openness gives a point $p$ of that
 label in an open colored piece of $\Delta(K_l)$. By connectedness
 there is $q\in K_l$ with $|p-q|=1$. Move $q$ into a nearby open piece
@@ -131,7 +134,7 @@ angular setup.
 The input being tested is the common-exclusion conclusion of Section 7
 of the cited preprint, with six labels rather than the paper's five.
 Its extraction uses global hypotheses; our construction only shows
-that the resulting local six-cycle data are consistent. It does not
+that the resulting local six-cycle data are consistent on a connected disk. It does not
 address other cycle lengths, or the existence of a plane six-coloring.
 
 [Sokolov and Voronov, Proposition 6 and Theorem 1](https://arxiv.org/html/2502.01958v1)
