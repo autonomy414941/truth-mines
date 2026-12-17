@@ -161,3 +161,30 @@ obstruction in [the stress note](local-contact-stress.md)
 now constrains a Baire model of any hypothetical six-colouring.
 It does not show that the exceptional points of that model
 are locally finite or that their unit contacts cannot occur.
+
+## A boundary-contact corollary for the original measured supports
+
+The exclusion argument applies even at a point \(x\notin R\).
+Take \(P=\{i:x\in F_i\}\); since there are only finitely many
+closed supports, a small ball about \(x\) excludes all labels
+outside \(P\) almost everywhere. It need not have constant
+palette. If every \(i\in P\) still had a displacement
+to \(V_i\), the same localized incidence proof would
+produce positive area of centres where all the \(g_i\) with
+\(i\in P\) are positive, which is impossible. In particular
+the \(k\) closed sets \(F_i\cap S_i\) cover the whole space.
+
+For the unit circle and \(k=6\), apply
+[Voronov, Theorem 1.3](https://arxiv.org/abs/2304.10163v3)
+to the restriction of this closed cover to any closed disk
+of radius three. It gives an original label \(i\) and a
+unit-distance pair \(x,y\in F_i\cap S_i\) in that disk.
+Neither endpoint can be in \(V_i\), since its unit partner
+belongs to \(S_i\). Thus both endpoints lie on the boundary
+of the essential support of the same original label, and
+neither's unit circle enters its open support interior.
+The latter condition does not say either circle avoids its
+whole support, and the closed sets are not a proper
+colouring. This corollary is separate from the stronger
+topological exception requirement in the radius-\(>4\)
+stress argument for the dense open representative.
