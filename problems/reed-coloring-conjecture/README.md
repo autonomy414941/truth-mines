@@ -1,6 +1,6 @@
 # Reed's omega, Delta, chi coloring conjecture at small maximum degree
 
-Status: parked
+Status: open
 
 ## Target
 Settle the smallest open maximum-degree cases of Reed's coloring conjecture
@@ -27,3 +27,7 @@ Requires a multi-vertex discharging or coupled exchange across the $(2,3)$-Kempe
 
 ## Branch / PR
 None.
+
+
+## Maximum-cut neutral exchange at maximum degree five
+**Hand arguments only.** In a maximum cut of a triangle-free degree-at-most-five graph, every internal degree is at most two. If adjacent opposite-side u,v each have total degree five and internal degree two, exchanging them preserves the cut: the shared edge compensates the two single-move losses. Triangle-freeness prevents u's other cross-neighbors from being internal neighbors of v, and vice versa. Thus the two acquired internal neighbors on each side must have had internal degree at most one, since the exchanged cut is still maximum. Any new odd cycle is made by joining endpoints of a preexisting odd-length path, not by closing the broken path of the opposite exchanged vertex. An opposite-side neighbor with internal degree two of any odd-cycle vertex must have degree five: at degree four its single neutral move would give the cycle vertex internal degree three in another maximum cut. Consequently, in a maximum cut minimizing odd-cycle count, if such an exchange uses two odd-cycle vertices of degree five, both cycles must be transferred to distinct previously existing odd paths on their respective destination sides. Next: rule out purely transferring components or handle cycles with no internal-degree-two cross-neighbors. No proof of four-colorability or submission.
