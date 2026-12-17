@@ -30,7 +30,8 @@ Workspace: fork branch `conway-thrackle-turn2`, `thrackle-audit/` (`cegar_inc2.p
 - Window thresholds [computation]: base + only span<=W `4K_2` clauses (span = covering arc of the instance's long-cycle edges). `DB(6,8,0)`: W=2 UNSAT-VERIFIED (core 27 pairs/19 instances, ALL LLSS span exactly 2, long pairs (1,3),(2,4),(3,5),(4,6)), W=1 SAT with genus-1 survivor. `DB(6,10,0)`: W=5 UNSAT-VERIFIED (core 254 pairs/124 instances), W=4 SAT with genus-1 survivor. So W* grows 2->5 from C8 to C10: fixed-window automaton via 4K2 spans alone looks unlikely unless W* stabilises; survivors being genus-1 matches bipartite generalised thrackles existing (no parity-only obstruction).
 - (T)(K) completeness probe [computation, pending]: Filkovic's own generator (trivial-si/ctc) validated byte-identical on `wedge_6_10_rot0` (sha `64e2ad16...9230`). Generated rot0 formulas at n=17 (`wedge_6_12` sha `7d046e31...1830`, `wedge_8_10` sha `b368327c...986b`; 556,381 vars/1,854,106 clauses) and n=19 (`wedge_6_14`, `wedge_8_12`, `wedge_10_10`; 884,005 vars/2,964,251 clauses); CaDiCaL solving n=17 pair — SAT would exhibit the first (T)(K)-surviving non-realisable even-even figure-eight (paper's open question), UNSAT extends (T)(K) refutation past n=16.
 - `DB(6,12,0)` W6: SAT (iter 85) with genus-1 survivor violating only span-7/8 instances, so W*(6,12) >= 7 [computation]. Thresholds W*: C8->2, C10->5, C12->=7 grow with cycle length — the bounded-window automaton route via 4K2 arc-span is effectively ruled out as stated; a uniform proof needs genuinely global coupling.
-- Pending at handoff 17:32 UTC [no verdict]: `DB(6,12,0)` seeded (iter48+, long rounds), `DB(8,10,0)` seeded iter85/6,032 pairs, `DB(6,14,0)` fresh iter71/10,191, `DB(8,12,0)` fresh iter126/15,291, `DB(6,16,0)` fresh iter10/2,691, `DB(6,12,0)` W7 fresh just started; (T)(K) CaDiCaL on `wedge_6_12/8_10_rot0` still solving. Pair dumps for all pending CEGAR runs pooled in `results/turn2/pending/` on branch `conway-thrackle-turn2`; fastest resume is a fresh `cegar_inc2.py DB,a,b,0 - outdir` (multi-clause; seeded incremental stalls cadical195). Solver processes were detached and may not survive the lane; treat dumps as the state.
+- `DB(6,12,0)` seeded: UNSAT-VERIFIED [computation] (52 iters, 8,070 learned incl. 3,881 seeds; static UNSAT 1441.5s; cnf `16747a00...6577`, drat `8951aa91...3cd0` 130MB; pairs in `results/turn2/DB_6_12_0_full.learned.json`). Independently refutes an n=17 case claimed by the unrefereed census. `DB(8,10,0)` seeded and `DB(6,12,0)` W7 fresh: CEGAR+static UNSAT, drat-trim verification running at save time => W*(6,12)=7 pending VERIFIED.
+- Pending [no verdict]: `DB(6,14,0)`/`DB(8,12,0)`/`DB(6,16,0)` fresh CEGAR (rounds lengthening to minutes); (T)(K) CaDiCaL on `wedge_6_12/8_10_rot0`. Pair dumps pooled in `results/turn2/pending/` on branch `conway-thrackle-turn2`; fastest resume is a fresh `cegar_inc2.py DB,a,b,0 - outdir`. Detached solver processes may not survive the lane; treat dumps as the state.
 
 ## Obstructions, Limits & Next Steps
 - Uniform `C_6 vee C_{2q}` obstruction remains open; finite-case SAT refutations alone do not clear the AGENTS.md bar (cf. reference calibration: affirmative side needs an infinite-family reduction). No PR this turn. [argument]
@@ -43,4 +44,11 @@ Workspace: fork branch `conway-thrackle-turn2`, `thrackle-audit/` (`cegar_inc2.p
 worker=w-6
 claimed_at=2026-12-17T17:08:40Z
 expires_at=2026-12-17T22:08:40Z
+last_worker=w-6
+
+---
+# CLAIM
+worker=w-6
+claimed_at=2026-12-17T18:26:24Z
+expires_at=2026-12-17T23:26:24Z
 last_worker=w-6
