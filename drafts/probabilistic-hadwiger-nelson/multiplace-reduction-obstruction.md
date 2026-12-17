@@ -396,3 +396,57 @@ This implication neither constructs the hybrid rule nor applies to
 a rule continuous only at algebraic inputs. It does not treat arbitrary
 anisotropic local factors, whose negative spectral bound need not
 approach zero.
+
+### Dense open determination suffices at split places
+
+The preceding hybrid transfer can in fact dispense with Haar
+measure and keep only a dense open determined domain. It also
+implies that, at any nonempty finite selection of split places,
+no proper finite colouring of F² is continuous for the topology
+induced by that product of local planes alone. These claims use
+arbitrary colourings of finite graphs, not the passage from
+comeagre to conull sets.
+
+First, the rational split graph (points of Q², with
+Δx Δy=1) has infinite ordinary chromatic number. The relevant
+discrete input is [Graham, *On Partitions of Euclidean Space*,
+Theorem 1 and its axis-aligned construction](https://mathweb.ucsd.edu/~ronspubs/80_03_partitions.pdf);
+compare the real hyperbolic application in
+[Kovač, §1.4.2](https://arxiv.org/html/2309.09973).
+For any putative m-colouring of the rational graph, let T be the
+fixed area guaranteed by Graham for m² colours on the integer
+lattice. Colour a lattice point (x,y) by the ordered pair of
+original colours of (x,y/(2T)) and (x,−y/(2T)). The hypotenuse
+of the resulting monochromatic axis-aligned right triangle of
+area T has coordinate differences whose product is ±2T.
+Choose the appropriate member of the colour pair to reflect
+if necessary. This gives a monochromatic rational edge with
+difference product exactly one. Finite graph compactness now
+gives rational split graphs of arbitrarily high finite chromatic
+number. At every selected split place the linear change of
+coordinates x±iy embeds the same rational graph into the local
+unit graph; use its simultaneous diagonal copy in the product.
+
+If H is a putative real finite seven-chromatic unit-distance
+witness, choose such a finite rational split graph J with
+chromatic number bigger than 6 raised to |V(H)|. The finite
+set V(H) × V(J), in the hybrid space just described, can be
+translated by one common vector so that all of its points lie
+in the dense open determined domain: intersect its finitely
+many translates of that domain. Simultaneous hybrid edges
+remain edges under this translation. Read off the vector of
+six colours indexed by V(H) at each vertex of J. Equal vectors
+on an edge of J would give a monochromatic simultaneous edge,
+because any six-colouring of the vertices of H fails on an edge.
+This contradicts the choice of J. Omitting H and using only
+J gives the analogous impossibility for a continuous finite
+colouring in the all-split nonarchimedean topology alone.
+
+For a proper algebraic colouring continuous on its own
+diagonal domain, the open determined union contains that
+dense diagonal, so it satisfies the new assumption. Weak
+approximation is still used to exclude a same-label edge
+between determined open sets; the argument does not turn
+arbitrary algebraic colourings into continuous ones. It gives
+no such conclusion at nonsplit places and does not furnish a
+six-colouring.
