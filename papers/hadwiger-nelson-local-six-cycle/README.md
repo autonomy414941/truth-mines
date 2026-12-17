@@ -10,7 +10,7 @@ alone cannot rule out the six-cycle branch of an analogous argument for the
 Hadwiger–Nelson six-versus-seven problem. The construction does not color the
 whole plane or prevent nonlocal constraints from
 excluding this branch. We also show that a global regular six-cycle
-cannot have an interior switch on both radial sides.
+cannot have an interior switch on the inner radial side.
 
 ## Definition
 
@@ -975,6 +975,61 @@ certificates in the preceding subsections remain
 independent tests on subranges, not ingredients in this
 argument.
 
+### Global exclusion when only the inner trace switches
+
+In fact the inner-independent part of the preceding seam
+argument can be recovered when the outer offset is constant.
+By the reflection and relabeling above it suffices to take
+the constant outer offset to be 5. Near angle $jk$ on the
+outside of the central circle the three possible labels
+are still $j+3,j+4,j+5$, from the two persistent strict
+positive rays. Write $h=k-\arccos(r/2)>0$ for $r>1$ and
+$t=\theta-jk$. The left radius-one match is at offset
+$t+h$ from $(j-1)k$; when $t+h>0$, its constant outer
+trace is $j+4$ and forbids that color. The right match
+has offset $t-h$ from $(j+1)k$; when $t-h<0$, its
+outer trace is $j+5$ and forbids that color. As before,
+use typical radii and angular translation continuity to
+apply the matches in the weak coloring.
+
+Consequently the open middle band $|t|<h$ is forced
+to be monochromatic with label $j+3$. The right
+half-collar $t\ge0$ admits only $j+3,j+5$; at any
+fixed sufficiently small positive angle $t$ and
+sufficiently close outer radius, the strict ray
+exclusion on that side further removes $j+3$, leaving
+$j+5$. Apply the two-color rectangle crossing argument
+with angular ends $0,\eta$, rather than $-\eta,\eta$.
+At angle zero the band supplies the first monochromatic
+end at each positive radial deviation; on a rectangle
+starting at deviation $\epsilon>0$ the mollification
+scale can be made small enough to preserve that end.
+At angle $\eta$ the second monochromatic end persists
+for small deviations. By taking $\epsilon$ and the
+smoothing scale successively small, the inner-end zeros
+approach angle zero (every compact angular set bounded
+away from zero is eventually pure $j+5$). The connected
+limit yields an exterior common-exclusion continuum
+$S_j^+$ for $j+3,j+5$, starting at $v_j$ and reaching
+a strictly greater radius.
+
+These are exactly the outer exclusion pairs used in the
+two-switch proof, now recovered on only one angular side
+by a compulsory intermediate color. Adjacent continua
+$S_j^+,S_{j+1}^+$ forbid the four labels
+$j,j+3,j+4,j+5$. Since the inner offset has an interior
+switch, its two one-sided traces still agree at each
+angular sector endpoint, with labels $j+1,j+2$ at the
+two adjacent endpoints. The same pair-of-seams argument
+therefore forces each of the two continua to lie on
+the unit circle about $v_j+v_{j+1}$. Applying it also
+at the previous pair traps $S_j^+$ in two distinct
+unit circles, an impossibility. This excludes every
+inner-only switch, irrespective of its threshold.
+Together with the earlier two-switch proof, it
+excludes any regular branch with an interior inner
+switch. The outer-only family is not eliminated.
+
 ### What outer-only switching forces locally
 
 For this subsection assume the inner offset is constantly 1
@@ -1699,9 +1754,9 @@ directions in cyclic label order or its reverse (only their
 phases modulo \(k\) coincide). Hence under the common-exclusion
 six-cycle hypotheses the ray directions must be regular.
 The two-switch regular mixtures are excluded by the global seam
-argument above. One-sided switching is not excluded, and the
-hypothesized continua have not been extracted from an arbitrary
-six-colouring.
+argument above. Inner-only switching is also excluded; the
+outer-only branch is only partially excluded. The hypothesized
+continua have not been extracted from an arbitrary six-colouring.
 
 Reproduce the exact integer and set computation with:
 
