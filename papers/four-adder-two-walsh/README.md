@@ -346,3 +346,5 @@ this particular recursion, not an entropy counterexample.
 - [Fair marginals and bounded density without symmetry](bounded_fair_no_symmetry.md)
 
 - [Bounded density without restrictions on the marginals](bounded_any_marginal.md)
+
+- [Signed-comparison obstruction at order 3/2](signed_comparison_15.md): the ordinary-vs-balanced route fails at this fixed order; not a uniform-extremum counterexample.
