@@ -9,7 +9,8 @@ common-exclusion property of that paper's Section 7. Thus these local data
 alone cannot rule out the six-cycle branch of an analogous argument for the
 Hadwiger–Nelson six-versus-seven problem. The construction does not color the
 whole plane or prevent nonlocal constraints from
-excluding this branch.
+excluding this branch. We also show that a global regular six-cycle
+cannot have an interior switch on both radial sides.
 
 ## Definition
 
@@ -809,6 +810,126 @@ everywhere with label $j$. This conclusion does not
 exclude the weight-3 branch or assert that these
 neighborhoods are sufficient for a contradiction.
 
+### Global exclusion when both traces switch
+
+Assume a global weak six-coloring has the regular
+common-exclusion six-cycle and that $i$ and $o$ both have
+an interior switch. Their switch angles need not be equal.
+This branch is impossible, for all values of the two thresholds.
+
+**Outer seams.** Set $v_j=e^{ijk}$. Near $v_j$, on the
+outside of the central unit circle, the two rays whose signs
+change at angle $jk$ leave two other strict positive rays.
+Their adjacent label pairs exclude $j,j+1,j+2$ on a
+uniformly thin outer collar across that angle. Indeed the
+two rays indexed $j+1,j+2$ have strict positive dot product
+with $v_j$, so fixed small points on their continua give
+the exclusions throughout an angular neighborhood. Thus
+only $j+3,j+4,j+5$ are possible.
+
+Color $j+4$ there is forbidden by the outer radius-one
+trace alone. Write the angle as $jk+t$, the radius as $r>1$,
+and $h=k-\arccos(r/2)>0$. Its two matches with the unit circle
+have offsets $t+h$ within the neighborhood of angle
+$(j-1)k$ and $t-h$ within the neighborhood of $(j+1)k$.
+Near the first angle its right trace is $j+4$ because the
+outer trace starts with offset 5. Near the second angle its
+left trace is $j+4$ because the outer trace ends with offset
+4. The cases $t+h>0$ and $t-h<0$ cover the entire collar.
+The trace-to-radius argument used above makes this
+exclusion almost everywhere, by taking typical radii
+approaching one from outside and using angular translation
+continuity. Thus the seam collar has just the two possible
+labels $j+3,j+5$. At fixed angular intervals on its left
+and right, respectively, the remaining single label is
+$j+3$ or $j+5$ for all sufficiently close outer radii in
+the almost-everywhere sense.
+
+There is consequently a compact connected set $S_j$ in that
+collar together with its inner endpoint $v_j$, reaching from
+$v_j$ to a strictly larger radius, with
+$\Delta(S_j)\cap(H_{j+3}\cup H_{j+5})=\varnothing$.
+Here is the precise adaptation of the rectangle argument
+above. In the outer polar rectangle with radial deviations
+in $[\epsilon,d]$ and fixed small angular deviations in
+$[-\eta,\eta]$, the mollified two-color difference has
+opposite signs at its ends. Take a connected zero crossing
+between its radial ends, with the disk-averaging radii
+small enough to stay in the two-color collar. Choose
+$\epsilon\downarrow0$ and the averaging scales successively
+so that zeros at the inner radial end lie within angular
+distance $1/n$ of the seam on the $n$th crossing. This is
+possible because the compact subsets bounded away from
+the seam are eventually monochromatic at those radii.
+A Hausdorff limit gives $S_j$; the same strict-straddling
+and density-point argument proves its common exclusion.
+The sets can be chosen in arbitrarily small neighborhoods
+of the respective $v_j$.
+
+**A pair of seams.** Fix adjacent endpoints $v_j,v_{j+1}$
+and let $z_0=v_j+v_{j+1}$. Define
+$F_i(z)=|z-v_i|^2-1$ for $i=j,j+1$. The gradients at
+$z_0$ are independent, since they are respectively
+$2v_{j+1}$ and $2v_j$. For $q_i\in S_i$ put
+$G_i(z)=|z-q_i|^2-|z-v_i|^2$. If $G_i(z_0)\ne0$ for
+both selected $q_i$, choose each small $F_i(z)$ with sign
+opposite to $G_i(z_0)$ and absolute value less than
+$|G_i(z_0)|/2$. Independence of the gradients allows
+these choices simultaneously, as close to $z_0$ as
+needed. Then both pairs of points strictly straddle.
+
+Suppose instead that one complete set, say $S_j$, lies in
+the unit circle about $z_0$, but $S_{j+1}$ does not. Pick
+$q_{j+1}$ with $G_{j+1}(z_0)\ne0$ and pick $q_j\ne v_j$
+in $S_j$, close to $v_j$. For the circular set,
+\[
+     G_j(z_0+tT)=-2t\,T\cdot(q_j-v_j).
+\]
+Choose a nonzero tangent direction $T$ to $F_j=0$ at $z_0$
+with the sign for which $D F_{j+1}(z_0)T$ has sign opposite
+to $G_{j+1}(z_0)$. This is possible by independence.
+Also $T\cdot(q_j-v_j)\ne0$: the only points of the circle
+whose displacement from $v_j$ is orthogonal to that
+tangent are $v_j$ and its antipode. Modify $T$ by a
+sufficiently small normal component so that
+$D F_j(z_0)T$ has sign opposite to $-2T\cdot(q_j-v_j)$
+and strictly smaller absolute value. The other strict
+signs remain unchanged. Taking $t>0$ sufficiently small
+now gives strict straddling for both pairs. This proves:
+unless **both** $S_j$ and $S_{j+1}$ lie in the unit circle
+about $z_0$, their two straddling regions intersect in an
+open set arbitrarily close to $z_0$.
+
+**Six exclusions.** The two straddling regions ban,
+respectively, $j+3,j+5$ and $j+4,j$.
+For $z$ in their open intersection near $z_0$, avoid the
+two curves $F_i(z)=0$. The two intersections of the unit
+circle of $z$ with the central circle are transverse
+and near $v_j,v_{j+1}$, respectively, since $|z_0|=\sqrt3$.
+They are off the seam angles by the choice of $z$.
+The inner trace is constant on *both* angular sides of
+each seam, with labels $j+1,j+2$ at the two seams:
+its offset ends at 2 and starts at 1 across the sector
+change. Therefore these intersections give unit contacts
+to open inner monochromatic collars of those two labels.
+All six labels are forbidden in an open neighborhood,
+contradicting a global coloring. Hence each adjacent pair
+of seams must both lie in the unit circle about its
+corresponding $z_0$. In particular $S_j$ must lie in the
+two distinct unit circles about $v_{j-1}+v_j$ and
+$v_j+v_{j+1}$. Their intersection is finite, which
+contradicts that $S_j$ is connected and nontrivial.
+
+This uses the outer two-color seam and the two matching
+inner traces together. If only one radial side switches,
+one or the other of these hypotheses fails; the above
+contradiction does not apply. It is a global obstruction
+because it tests neighborhoods at radius $\sqrt3$ and
+beyond, not just the initial switch centers. The finite
+certificates in the preceding subsections remain
+independent tests on subranges, not ingredients in this
+argument.
+
 ### Complementary connections at the common intersection
 
 When the two thresholds are distinct and interior, opposite slots
@@ -1189,9 +1310,10 @@ All 48 last-row survivors have six distinct equally spaced ray
 directions in cyclic label order or its reverse (only their
 phases modulo \(k\) coincide). Hence under the common-exclusion
 six-cycle hypotheses the ray directions must be regular.
-The remaining regular monotone mixtures above are not excluded,
-and the hypothesized continua have not been extracted from an
-arbitrary six-colouring.
+The two-switch regular mixtures are excluded by the global seam
+argument above. One-sided switching is not excluded, and the
+hypothesized continua have not been extracted from an arbitrary
+six-colouring.
 
 Reproduce the exact integer and set computation with:
 
