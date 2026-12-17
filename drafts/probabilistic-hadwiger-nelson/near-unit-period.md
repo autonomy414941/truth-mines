@@ -109,3 +109,66 @@ This hand proof is independent of regularity of the
 measurable colour regions. It does not on its own
 exclude arbitrary nonmeasurable colourings with a
 nearly unit period.
+
+## Approximate periods without any periodicity assumption
+
+For a measurable six-colouring of the whole plane, let \(p_R\)
+be its defect averaged over base points in \([-R,R]^2\) and
+uniform unit directions, and let \(d_R(v)\) be the fraction of
+base points there at which translation by \(v\) changes the
+colour. For every fixed \(v\) with \(\bigl||v|-1\bigr|\le2^{-199}\),
+\[
+ \liminf_{R\to\infty}
+ \left[d_R(v)+\frac{\pi}{96\cdot 2^{-99}}p_R\right]
+ \ \ge\ \frac7{192}.
+\]
+In particular, a measurable six-colouring with zero unit
+defect cannot have any such \(v\) as an approximate period
+with asymptotic edit fraction below \(7/192\).
+This is a necessary condition on nonperiodic colourings as
+well, not an obstruction to their existence.
+
+First work on an arbitrary torus, without requiring \(v\)
+to be a period. In the preceding angular sampling replace
+each direction \(u\) from the arc about \(e\) by \(u-v\),
+and each direction from the antipodal arc by \(u+v\).
+This is a symmetric probability distribution of short
+chords. Its Fourier multiplier at \(\xi\) is exactly
+the average of the real parts of the same \(I_t\) above:
+the offset \(-a\delta\) now comes from translating the
+sampled displacement, not from deleting an integer phase.
+The bounds on \(I_t\) used no integrality after this step,
+so the chord-sampled monochromatic probability is at
+least \(7/192\) by the same Parseval calculation.
+
+For every base point, replacing its endpoint \(x+u\) by
+\(x+u-v\) changes the monochromatic indicator only if
+the endpoint colour changes under the translation by \(v\).
+After integrating the base point over Haar measure this
+has probability \(d(v)\), independent of \(u\). The
+opposite arc uses \(-v\), with \(d(-v)=d(v)\).
+Thus the chord mean is at most the angular-arc mean
+plus \(d(v)\), giving the claimed inequality without
+the limiting error on a torus.
+
+For a nonperiodic colouring, restrict it to the square
+\([-R,R]^2\) and repeat the square periodically. The
+original and repeated colourings agree for comparisons
+starting at distance greater than \(1+|v|\) from the
+boundary. Because the arc mean uses only unit
+displacements and the edit count uses the fixed \(v\),
+the difference between the two values of the left-hand
+expression is \(O(1/R)\), with a constant independent
+of the colouring. This proves the limiting inequality.
+
+It also implies a uniform small-translation modulus
+for an exact measurable six-colouring. If
+\(0<|v|\le2^{-198}\), choose \(n\) nearest to \(1/|v|\),
+so \(\bigl||nv|-1\bigr|\le2^{-199}\).
+Telescoping colour changes on the square gives
+\(d_R(nv)\le n d_R(v)+O(1/R)\) for this fixed \(v,n\)
+(the base points in the shifted squares differ only
+in boundary strips). Since \(n\le2/|v|\),
+\(\liminf_{R\to\infty} d_R(v)\ge7|v|/384\).
+These estimates are deliberately uniform rather than
+optimized.
