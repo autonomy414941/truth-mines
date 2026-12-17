@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.OddSums.Rate
-public import TruthMines.Sandglass.Log
+public import TruthMines.Core.InformationTheory.DyadicLog
 
 /-!
 # A certified numerical rate for three defective items
@@ -18,13 +18,13 @@ open scoped Classical
 
 open EvenSums
 
-open Sandglass.Grid
+open TruthMines.Core.InformationTheory TruthMines.Core.InformationTheory.Grid
 
 private theorem prefix_estimate : log (base 2) ≤ 0.980829254 := by
   have he := log_upper (n := 8) (d := 3) (x := 980829254) (by decide +kernel)
   have hc : base 2 = 8/3 := by norm_num [base, Nat.choose]
   rw [hc]
-  norm_num [Sandglass.Grid.val, Sandglass.Grid.scale] at he ⊢
+  norm_num [Grid.val, Grid.scale] at he ⊢
   exact he
 
 theorem three_budget : budget 2 (log 3/2) = base 2 * exp (log 3/4) := by
@@ -43,7 +43,7 @@ theorem three_budget : budget 2 (log 3/2) = base 2 * exp (log 3/4) := by
 theorem three_comparison : oddBound 2 (log 3/2) < 0.50877991 * log 2 := by
   have hl := log_lower (n := 2) (d := 1) (x := 693147180) (by decide +kernel)
   have hu := log_upper (n := 3) (d := 1) (x := 1098612290) (by decide +kernel)
-  norm_num [Sandglass.Grid.val, Sandglass.Grid.scale] at hl hu
+  norm_num [Grid.val, Grid.scale] at hl hu
   let X := log (base 2)
   let Y := log (budget 2 (log 3/2))
   have hx : 0 < X := log_pos (base_gt (by norm_num))

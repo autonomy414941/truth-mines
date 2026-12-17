@@ -20,7 +20,7 @@ namespace TruthMines.StrongCancellation
 
 open Finset Real
 open scoped Classical
-open TruthMines.Sandglass
+open TruthMines.Core.InformationTheory
 
 def extra (t a : ℝ) :=
   negMulLog (a+t) + negMulLog (1-a) - negMulLog t

@@ -73,7 +73,7 @@ theorem input_bound (f : Word n → ℝ) :
     rw [he, pow_succ', mul_assoc, signs_cons]
     refine (mul_le_mul_of_nonneg_left (ih g) v.d_pos.le).trans ?_
     rw [← (signs n).mul]
-    apply Sandglass.Law.mono
+    apply Core.InformationTheory.Law.mono
     intro w _
     rw [input_cons, input_cons]
     unfold g

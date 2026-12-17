@@ -15,7 +15,7 @@ namespace TruthMines.SidonNoise
 open Finset Function Real
 open scoped Classical
 
-open Sandglass
+open TruthMines.Core.InformationTheory
 
 variable {Z W : Type} [Fintype Z] [Fintype W]
 

@@ -18,7 +18,7 @@ open scoped Classical
 
 open ErasureMAC
 
-open Sandglass
+open TruthMines.Core.InformationTheory
 
 variable {A B C I : Type} [Fintype A] [Fintype B] [Nonempty A] [Nonempty B]
 

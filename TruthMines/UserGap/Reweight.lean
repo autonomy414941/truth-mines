@@ -15,7 +15,7 @@ namespace TruthMines.UserGap
 open Finset Function Real
 open scoped Classical
 
-open ManyAdder Sandglass
+open ManyAdder TruthMines.Core.InformationTheory
 
 theorem mean_mean {A B : Type} [Fintype A] [Fintype B] (p : Law A) (q : Law B)
     (f : A → B → ℝ) :

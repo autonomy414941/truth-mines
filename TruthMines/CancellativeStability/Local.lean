@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.CancellativeStability.Directional
-public import TruthMines.Sandglass.Tangent
+public import TruthMines.Core.InformationTheory.BinaryEntropy
 
 /-!
 # Absorbing the asymmetric term
@@ -46,7 +46,7 @@ theorem local_bound (hs : 0 ≤ s) (hu : s ≤ 1/25)
 
 theorem mask_bound (hs : 0 ≤ s) (hu : s ≤ 1/25) (ha : 0 ≤ a) (ha' : a ≤ 1) :
     2*binEntropy a - 2*log 2*a + 5.95*s^2*a ≤ 2*log (3/2)+2*s^2 := by
-  have hh := tangent ha ha' (y := 1/3) (by norm_num) (by norm_num)
+  have hh := Core.InformationTheory.binEntropy_tangent ha ha' (y := 1/3) (by norm_num) (by norm_num)
   rw [show (1:ℝ)-1/3=2/3 by norm_num,log_div (by norm_num) (by norm_num),
     log_div (by norm_num) (by norm_num),log_one] at hh
   rw [log_div (by norm_num) (by norm_num)]

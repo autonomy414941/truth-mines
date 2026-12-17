@@ -1,7 +1,8 @@
 module
 
 public import TruthMines.BinarySidon.Restrictions
-public import TruthMines.Sandglass.Log
+public import TruthMines.Core.InformationTheory.DyadicLog
+public import TruthMines.Core.InformationTheory.BinaryEntropy
 
 /-!
 # Certified constants for the binary seed
@@ -16,7 +17,7 @@ namespace TruthMines.BinarySidon
 open Finset Function Real
 open scoped Classical
 
-open Sandglass
+open TruthMines.Core.InformationTheory
 
 def bias : ℝ := 0.00944
 def angle : ℝ := 0.1033138
@@ -44,7 +45,7 @@ theorem contrast_lower : 0.70110609 ≤ contrast (seed bias angle) := by
 
 private theorem entropy_eq (p : ℝ) :
     binEntropy p = p * log p⁻¹ + (1-p) * log (1-p)⁻¹ := by
-  simp only [binEntropy_eq_negMulLog_add_negMulLog_one_sub, negMulLog_def, log_inv]
+  simp only [binEntropy_eq_neg_mul_log, log_inv]
   ring
 
 theorem entropy_upper : binEntropy bias ≤ 0.053412129 := by

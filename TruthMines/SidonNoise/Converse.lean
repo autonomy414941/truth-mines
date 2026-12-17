@@ -15,7 +15,7 @@ namespace TruthMines.SidonNoise
 open Finset Function Real
 open scoped Classical
 
-open Sandglass Filter
+open TruthMines.Core.InformationTheory Filter
 
 /-- Natural logarithmic rate, with one threshold for all codes at each length. -/
 def RateLE (q : ℕ) (R : ℝ) : Prop :=

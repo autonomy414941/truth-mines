@@ -38,7 +38,7 @@ $$
 \right).
 $$
 
-- Theorems `six_design_rate`, `eight_design_rate`, `ten_design_rate`, and `fifteen_tests_rate` in [SmallOrders.lean](SmallOrders.lean) certify via integer logarithm bounds from [Sandglass.Log](../Sandglass/Log.lean) that for all sufficiently large $n$:
+- Theorems `six_design_rate`, `eight_design_rate`, `ten_design_rate`, and `fifteen_tests_rate` in [SmallOrders.lean](SmallOrders.lean) certify via integer logarithm bounds from [Core.InformationTheory.DyadicLog](../Core/InformationTheory/DyadicLog.lean) that for all sufficiently large $n$:
   - $M_6(n) \le 2^{0.30949\, n}$ ($s = 3, m = 1$),
   - $M_8(n) \le 2^{0.255681\, n}$ ($s = 4, m = 1$),
   - $M_{10}(n) \le 2^{0.220373\, n}$ ($s = 5, m = 2$),

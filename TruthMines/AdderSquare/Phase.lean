@@ -16,7 +16,7 @@ namespace TruthMines.AdderSquare
 open Finset Function Real
 open scoped Classical
 
-open ManyAdder Sandglass
+open ManyAdder TruthMines.Core.InformationTheory
 
 abbrev Sums (n : ℕ) := Output 2 n
 

@@ -2,7 +2,7 @@ module
 
 public import TruthMines.ErasureGap.Binary
 public import TruthMines.ErasureGap.Stability
-public import TruthMines.Sandglass.Observation
+public import TruthMines.Core.InformationTheory.FiniteEntropy
 
 /-!
 # The Shannon bound for an injective agreement channel
@@ -19,14 +19,13 @@ open scoped Classical
 
 open ErasureMAC
 
-open Sandglass
+open TruthMines.Core.InformationTheory
 
 variable {Ω C I : Type} [Fintype Ω] [Fintype C]
 
 theorem info_sum (p : Law Ω) (f : Ω → C) :
-    p.info f = ∑ c, negMulLog (p.cell f c) := by
-  rw [Law.info,← p.mean_observe f (fun c ↦ -log (p.cell f c))]
-  simp only [Law.mean,Law.observe,negMulLog_def,mul_neg,neg_mul]
+    p.info f = ∑ c, negMulLog (p.cell f c) :=
+  p.info_eq_sum_negMulLog f
 
 theorem info_bound [Fintype I] (p : Law Ω) {f : Ω → I → C} (hf : Injective f) :
     p.entropy ≤ ∑ i, p.info (fun z ↦ f z i) := by

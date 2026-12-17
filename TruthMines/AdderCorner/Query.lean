@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.AdderCorner.Scalar
-public import TruthMines.Sandglass.Coordinates
+public import TruthMines.Core.InformationTheory.SubsetEntropy
 
 /-!
 # Updating the distribution after a noisy query
@@ -19,7 +19,7 @@ noncomputable section
 
 namespace TruthMines.AdderCorner
 
-open Finset Real TruthMines.Sandglass
+open Finset Real TruthMines.Core.InformationTheory
 open scoped Classical
 
 variable {Ω Γ : Type} [Fintype Ω] (p : Law Ω) (b : Ω → Bool)

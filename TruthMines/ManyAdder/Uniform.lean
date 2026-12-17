@@ -15,7 +15,7 @@ namespace TruthMines.ManyAdder
 open Finset Function Real
 open scoped Classical
 
-open Sandglass
+open TruthMines.Core.InformationTheory
 
 abbrev Laws (h n : ℕ) := Fin h → Law (Word n)
 

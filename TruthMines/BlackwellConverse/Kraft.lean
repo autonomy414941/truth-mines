@@ -1,13 +1,15 @@
 module
 
 public import TruthMines.BlackwellConverse.Loss
+public import TruthMines.Core.InformationTheory.DyadicLog
 
 /-!
 # Integer checks for binary log losses
 
 Start with `1 + z / 2^48` and square 48 times, rounding down to a fixed
-grid at each step. This gives a lower bound on `exp z`. Cross multiplication
-then suffices to check a pair of proposed losses.
+grid at each step via `TruthMines.Core.InformationTheory.DyadicLog`. This
+gives a lower bound on `exp z`. Cross multiplication then suffices to
+check a pair of proposed losses.
 -/
 
 @[expose] public section
@@ -15,35 +17,17 @@ then suffices to check a pair of proposed losses.
 namespace TruthMines.BMC.Converse.Table
 
 open Real
+open TruthMines.Core.InformationTheory
 
 def scale : ℕ := 100000000000
 def unit : ℕ := scale * 2^48
 
-def approx (x : ℕ) : ℕ → ℕ
-  | 0 => unit + x
-  | n+1 => (approx x n)^2 / unit
+def approx (x : ℕ) : ℕ → ℕ := DyadicLog.steps unit (unit + x)
 
 theorem unit_pos : 0 < (unit : ℝ) := Nat.cast_pos.mpr (by decide)
 
-private theorem approx_le (x n : ℕ) :
-    (approx x n : ℝ) / unit ≤ exp (2^n * (x / (unit : ℝ))) := by
-  induction n with
-  | zero =>
-    rw [approx, Nat.cast_add, add_div, div_self unit_pos.ne', pow_zero, one_mul, add_comm]
-    exact add_one_le_exp _
-  | succ n ih =>
-    rw [approx, pow_succ (2 : ℝ), mul_comm _ (2 : ℝ), mul_assoc, two_mul, exp_add, ← sq]
-    refine (div_le_div_of_nonneg_right Nat.cast_div_le unit_pos.le).trans ?_
-    rw [Nat.cast_pow, div_div, ← sq, ← div_pow]
-    exact pow_le_pow_left₀ (by positivity) ih _
-
-private theorem rescale (x d : ℕ) (n : ℕ) :
-    (2:ℝ)^n * (x / ((d * 2^n : ℕ) : ℝ)) = x / (d : ℝ) := by
-  rw [Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat, ← div_div]
-  exact mul_div_cancel₀ _ (by positivity)
-
-private theorem lower (x : ℕ) : (approx x 48 : ℝ) / unit ≤ exp (x / (scale : ℝ)) := by
-  exact (approx_le x 48).trans_eq (congrArg exp (rescale x scale 48))
+private theorem lower (x : ℕ) : (approx x 48 : ℝ) / unit ≤ exp (x / (scale : ℝ)) :=
+  DyadicLog.steps_add_le_exp (s := scale) (k := 48) (by decide) x
 
 structure Code where
   z : ℕ

@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Sandglass.Coordinates
+public import TruthMines.Core.InformationTheory.SubsetEntropy
 
 /-!
 # Uniform binary words and coordinate restrictions
@@ -12,7 +12,7 @@ noncomputable section
 
 namespace TruthMines.AdderCorner
 
-open Finset Function Real TruthMines.Sandglass
+open Finset Function Real TruthMines.Core.InformationTheory
 open scoped Classical
 
 abbrev Word (I : Type) := I → Bool

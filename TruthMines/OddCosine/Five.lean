@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.OddCosine.Rate
-public import TruthMines.Sandglass.Log
+public import TruthMines.Core.InformationTheory.DyadicLog
 
 /-!
 # Explicit rate bound `0.356262` bits per coordinate for binary five-subset-sum designs
@@ -14,7 +14,7 @@ noncomputable section
 namespace TruthMines.OddCosine
 
 open Real
-open EvenSums OddSums Sandglass.Grid
+open EvenSums OddSums TruthMines.Core.InformationTheory TruthMines.Core.InformationTheory.Grid
 
 private theorem sqrt_five_bounds : 2.2360679774 < √5 ∧ √5 < 2.2360679776 := by
   constructor
@@ -48,14 +48,14 @@ private theorem log_LCos_three : 0.655990843 ≤ log (LCos 3) ∧ log (LCos 3) �
     unfold LCos
     push_cast
     linarith [rCos_three_bounds.2]
-  norm_num [Sandglass.Grid.val, Sandglass.Grid.scale] at hlo hhi h1 h2 ⊢
+  norm_num [Grid.val, Grid.scale] at hlo hhi h1 h2 ⊢
   exact ⟨hlo.trans (log_le_log (by norm_num) h1),
     (log_le_log (LCos_pos (by decide : 1 ≤ 3)) h2).trans hhi⟩
 
 private theorem log_base_three_upper : log (base 3) ≤ 1.163150811 := by
   have hbase : base 3 = (16 : ℝ) / 5 := by norm_num [base, Nat.choose]
   have hhi := log_upper (n := 16) (d := 5) (x := 1163150811) (by decide +kernel)
-  norm_num [Sandglass.Grid.val, Sandglass.Grid.scale] at hhi
+  norm_num [Grid.val, Grid.scale] at hhi
   rw [hbase]
   linarith
 
@@ -70,7 +70,7 @@ private theorem SCos_three_upper : SCos 3 ≤ 0.767142168 := by
     unfold tilt
     norm_num
   have hlog2 := log_upper (n := 2) (d := 1) (x := 693147182) (by decide +kernel)
-  norm_num [Sandglass.Grid.val, Sandglass.Grid.scale] at hlog2
+  norm_num [Grid.val, Grid.scale] at hlog2
   have hmul := mul_le_mul hbeta (htilt.le.trans hlog2)
     (tilt_pos (by decide : 2 ≤ 3)).le (by norm_num)
   unfold SCos
@@ -84,7 +84,7 @@ theorem five_design_rate :
   have hs : 2 ≤ 3 := by decide
   have hrate : oddCosineBound 3 < 0.356262 * log 2 := by
     have hlog2 := log_lower (n := 2) (d := 1) (x := 693147180) (by decide +kernel)
-    norm_num [Sandglass.Grid.val, Sandglass.Grid.scale] at hlog2
+    norm_num [Grid.val, Grid.scale] at hlog2
     have hSpos := SCos_pos hs
     have hLlog := log_LCos_three.1
     have hB := log_base_three_upper

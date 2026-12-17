@@ -15,7 +15,7 @@ namespace TruthMines.AdderRate
 open Finset Function Real
 open scoped Classical
 
-open IntegerAdder Sandglass
+open IntegerAdder TruthMines.Core.InformationTheory
 
 variable {I A B : Type} [Fintype A] [Fintype B]
 

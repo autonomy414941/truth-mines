@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Sandglass.Tangent
+public import TruthMines.Core.InformationTheory.BinaryEntropy
 
 /-!
 # Curvature around the fair split
@@ -47,7 +47,7 @@ private theorem centered {p x : ℝ} (hp : 0 < p) (hx : 0 ≤ x) :
 
 theorem curvature {p y : ℝ} (hp : 0 < p) (hy : 0 ≤ y) (hy' : y ≤ 1) :
     1+p*(y-1/2)^2 ≤ (2:ℝ)^p * ((1-y)^(1+p)+y^(1+p)) := by
-  have hh := Sandglass.tangent hy hy' (y := 1/2) (by norm_num) (by norm_num)
+  have hh := Core.InformationTheory.binEntropy_tangent hy hy' (y := 1/2) (by norm_num) (by norm_num)
   rw [show (1:ℝ)-1/2=1/2 by norm_num,log_div one_ne_zero (by norm_num),log_one,
     binEntropy_eq_negMulLog_add_negMulLog_one_sub,negMulLog_def] at hh
   have he := mul_le_mul_of_nonneg_left hh hp.le

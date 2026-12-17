@@ -20,7 +20,7 @@ namespace TruthMines.StrongCancellation
 
 open Finset Real
 open scoped Classical
-open TruthMines.Sandglass
+open TruthMines.Core.InformationTheory
 
 variable {I : Type} [Fintype I] {m : I → ℕ} {C : Finset (∀ i, Fin (m i))}
 

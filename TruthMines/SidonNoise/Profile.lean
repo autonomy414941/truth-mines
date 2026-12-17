@@ -16,7 +16,7 @@ namespace TruthMines.SidonNoise
 open Finset Function Real
 open scoped Classical
 
-open Sandglass
+open TruthMines.Core.InformationTheory
 
 /-- D and K are in ten-thousandths. A profile can be dilated by k
 whenever the left and right boundary regions are disjoint. -/

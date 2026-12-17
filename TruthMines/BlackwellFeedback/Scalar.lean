@@ -1,7 +1,6 @@
 module
 
-public import TruthMines.Sandglass.Edges
-public import TruthMines.Sandglass.Tangent
+public import TruthMines.Core.InformationTheory.SubsetEntropy
 
 /-!
 # The sharp single-coordinate inequality at mask odds two
@@ -19,7 +18,7 @@ namespace TruthMines.BMC.Feedback
 
 open Finset Filter Real
 open scoped Classical
-open TruthMines.Sandglass
+open TruthMines.Core.InformationTheory
 
 private def gap (x : ℝ) :=
   (1+2*x) * log (1+2*x) - x * log x + (1-x) * log (1-x) - 4*x*log 2

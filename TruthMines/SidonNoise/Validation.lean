@@ -15,7 +15,7 @@ namespace TruthMines.SidonNoise
 open Finset Function Real
 open scoped Classical
 
-open Sandglass Grid
+open TruthMines.Core.InformationTheory TruthMines.Core.InformationTheory.Grid
 
 namespace Check
 

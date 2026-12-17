@@ -15,7 +15,7 @@ namespace TruthMines.IntegerAdder
 open Finset Function Real
 open scoped Classical
 
-open TruthMines.Sandglass
+open TruthMines.Core.InformationTheory
 
 private theorem tangent {x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
     y * (log x - log y) ≤ x - y := by

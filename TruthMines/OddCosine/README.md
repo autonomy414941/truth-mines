@@ -194,4 +194,4 @@ $$
 $$
 
 which [Five.lean](Five.lean) evaluates at $s = 3$ via integer logarithm bounds
-from [Sandglass.Log](../Sandglass/Log.lean) to obtain $0.356262$ bits.
+from [Core.InformationTheory.DyadicLog](../Core/InformationTheory/DyadicLog.lean) to obtain $0.356262$ bits.

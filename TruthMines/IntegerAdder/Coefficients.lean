@@ -17,7 +17,7 @@ namespace TruthMines.IntegerAdder
 open Finset Function Real
 open scoped Classical
 
-open TruthMines.Sandglass
+open TruthMines.Core.InformationTheory
 
 def outerScale : ℝ := 102006 / 100000
 def middleScale : ℝ := 1042641 / 1000000

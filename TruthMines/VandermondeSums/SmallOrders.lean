@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.VandermondeSums.Rates
-public import TruthMines.Sandglass.Log
+public import TruthMines.Core.InformationTheory.DyadicLog
 
 /-!
 # Explicit base-2 rate records for orders 6, 8, 10, and 15
@@ -16,7 +16,7 @@ namespace TruthMines.VandermondeSums
 open Finset Function Real
 open scoped Classical
 
-open EvenSums OddSums Sandglass.Grid
+open EvenSums OddSums TruthMines.Core.InformationTheory TruthMines.Core.InformationTheory.Grid
 
 private theorem base_vals :
     base 2 = 8 / 3 ∧ base 3 = 16 / 5 ∧ base 4 = 128 / 35 ∧
@@ -38,7 +38,7 @@ private theorem six_slack : vandermondeEvenBound 3 1 < 0.30949 * log 2 := by
   rcases base_vals with ⟨_, hb3, hb4, _, _, _, _⟩
   have hu16 := log_upper (n := 16) (d := 5) (x := 1163150810) (by decide +kernel)
   have hl7 := log_lower (n := 7) (d := 2) (x := 1252762968) (by decide +kernel)
-  norm_num [Sandglass.Grid.val, Sandglass.Grid.scale] at hu16 hl7
+  norm_num [Grid.val, Grid.scale] at hu16 hl7
   have hlog2 : 0 < log 2 := log_pos (by norm_num)
   have hden_eq : log (16 / 5 : ℝ) + 2 * log 2 - log (128 / 35 : ℝ) = log (7 / 2 : ℝ) := by
     symm
@@ -53,7 +53,7 @@ private theorem six_slack : vandermondeEvenBound 3 1 < 0.30949 * log 2 := by
   have hu64 : log (64 / 35 : ℝ) < 3 * (0.30949 * log 2) := by
     have hl2 := log_lower (n := 2) (d := 1) (x := 693147180) (by decide +kernel)
     have h64 : log (64 / 35 : ℝ) ≤ 64 / 35 - 1 := log_le_sub_one_of_pos (by norm_num)
-    norm_num [Sandglass.Grid.val, Sandglass.Grid.scale] at hl2
+    norm_num [Grid.val, Grid.scale] at hl2
     linarith
   unfold vandermondeEvenBound
   rw [hb3, base_one, hb4, hden_eq, hsub_eq]
@@ -75,7 +75,7 @@ private theorem eight_slack : vandermondeEvenBound 4 1 < 0.255681 * log 2 := by
   rcases base_vals with ⟨_, _, hb4, hb5, _, _, _⟩
   have hu128_63 := log_upper (n := 128) (d := 63) (x := 708895538) (by decide +kernel)
   have hl2 := log_lower (n := 2) (d := 1) (x := 693147180) (by decide +kernel)
-  norm_num [Sandglass.Grid.val, Sandglass.Grid.scale] at hu128_63 hl2
+  norm_num [Grid.val, Grid.scale] at hu128_63 hl2
   have hden_eq : log (128 / 35 : ℝ) + 2 * log 2 - log (256 / 63 : ℝ) = log (18 / 5 : ℝ) := by
     symm
     have hmul : (18 / 5 : ℝ) = (128 / 35 : ℝ) * 2 ^ 2 / (256 / 63 : ℝ) := by norm_num
@@ -123,7 +123,7 @@ private theorem ten_slack : vandermondeEvenBound 5 2 < 0.220373 * log 2 := by
   have hu8 := log_upper (n := 8) (d := 3) (x := 980829254) (by decide +kernel)
   have hl1144 := log_lower (n := 1144) (d := 189) (x := 1800539156) (by decide +kernel)
   have hl2 := log_lower (n := 2) (d := 1) (x := 693147180) (by decide +kernel)
-  norm_num [Sandglass.Grid.val, Sandglass.Grid.scale] at hu256 hu8 hl1144 hl2
+  norm_num [Grid.val, Grid.scale] at hu256 hu8 hl1144 hl2
   have hden_eq : log (256 / 63 : ℝ) + 2 * log (8 / 3 : ℝ) - log (2048 / 429 : ℝ) =
       log (1144 / 189 : ℝ) := by
     symm
@@ -162,7 +162,7 @@ private theorem fifteen_slack : vandermondeOddBound 8 2 < 0.16507 * log 2 := by
   have hl8 := log_lower (n := 8) (d := 3) (x := 980829252) (by decide +kernel)
   have hu360 := log_upper (n := 360) (d := 323) (x := 108451709) (by decide +kernel)
   have hl2 := log_lower (n := 2) (d := 1) (x := 693147180) (by decide +kernel)
-  norm_num [Sandglass.Grid.val, Sandglass.Grid.scale] at huB8 hu8 hl8 hu360 hl2
+  norm_num [Grid.val, Grid.scale] at huB8 hu8 hl8 hu360 hl2
   have hrat : log (262144 / 46189 : ℝ) - log (32768 / 6435 : ℝ) = log (360 / 323 : ℝ) := by
     rw [← log_div (by norm_num) (by norm_num)]
     norm_num

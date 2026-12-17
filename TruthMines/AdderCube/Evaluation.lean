@@ -16,7 +16,7 @@ namespace TruthMines.AdderCube
 open Finset Function Real
 open scoped Classical
 
-open ManyAdder Sandglass
+open ManyAdder TruthMines.Core.InformationTheory
 
 abbrev Draws (n : ℕ) := Fin n → Fin 3
 

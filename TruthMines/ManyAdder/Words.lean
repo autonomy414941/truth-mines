@@ -1,7 +1,8 @@
 module
 
 public import TruthMines.ManyAdder.Binomial
-public import TruthMines.Sandglass.Law
+public import TruthMines.Core.InformationTheory.FiniteEntropy
+public import Mathlib.Tactic.LinearCombination
 
 /-!
 # Independent binary inputs and their coordinatewise integer sum

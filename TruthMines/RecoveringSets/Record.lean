@@ -22,6 +22,7 @@ open Finset Real
 open scoped Classical
 open TruthMines.Sandglass
 open TruthMines.Sandglass.Antithetic
+open TruthMines.Core.InformationTheory
 
 variable {I : Type} [Fintype I] {C : Finset (Finset I)}
 

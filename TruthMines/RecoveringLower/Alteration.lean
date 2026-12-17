@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Sandglass.Log
+public import TruthMines.Core.InformationTheory.DyadicLog
 public import Mathlib.Data.Fintype.BigOperators
 
 /-!
