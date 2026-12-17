@@ -1924,65 +1924,89 @@ circle-convolution input is consistent with the spectral rigidity
 methods of [158]; the angular tensor limit supplies the additional
 conditional obstruction here.
 
-**Purity on the angular circle.** In the same setting,
-put \(S=\{b>0\}\), \(\kappa=\pi/3\), and
-\(O=S\cap(S+\kappa)=\{0<b<1\}\), up to null sets. Then
+**Strong compactness of admissible alternating masks.** Let
+\(\mathcal A\) be the class of measurable alternating masks whose
+two-summand regions admit weak proper three-colourings, modulo null
+sets. Then \(\mathcal A\) is compact in angular \(L^1(S^1)\).
+In fact every weak-* limit of indicators from \(\mathcal A\) is
+again the indicator of a mask in \(\mathcal A\).
+
+To see the new point, let \(b\) be a weak-* limit and set
+\(S=\{b>0\}\), \(\kappa=\pi/3\), and
+\(O=S\cap(S+\kappa)=\{0<b<1\}\) up to null sets.
+Here \(b(\theta+\kappa)=1-b(\theta)\) almost everywhere, so \(S\)
+is \(2\kappa\)-periodic and \(O\) is \(\kappa\)-periodic.
+The support in the preceding argument is \(\{H>0\}=D_S\) up to
+a planar null set. Whenever one inverse angle of a nondegenerate
+point is a density point of \(S\), that point is a planar density
+point of \(D_S\). This follows from the local two-angle change of
+coordinates, whose Jacobian and inverse Jacobian are bounded after
+shrinking the neighborhood of the point. The origin is also a
+density point: on a circle of radius \(r\) the angular measure
+missing from \(D_S\) is at most
+\(\|\mathbf{1}_S(\cdot+2\arccos(r/2)-\pi)-\mathbf{1}_S\|_1\).
+This uses \(S\cup(S+\pi)=S^1\) almost everywhere; the bound tends to
+zero as \(r\downarrow 0\) by translation continuity in \(L^1\),
+and can be integrated in polar coordinates.
+
+We use the following exact spindle placement on the six unit circles
+with regular hexagon centres. Set
 \[
- |O\cap(O+\delta)|=0,\qquad \delta=\arccos(5/6),
+ \zeta=e^{i\pi/3},\qquad a=\zeta^{-1},\qquad c=\zeta,\qquad
+ u=(5+i\sqrt{11})/6.
 \]
-where angular lengths use unnormalized Lebesgue measure. In
-particular each of \(\{b=0\}\) and \(\{b=1\}\) has measure
-strictly greater than \(\pi/2\).
+The first diamond has tips \(a,c\) and common-edge vertices \(0,1\).
+Indeed \(|a|=|c|=|1-a|=|1-c|=|1-0|=1\).
+The second diamond is its image by \(F(w)=a+u(w-a)\). The shared
+tip is \(a\) and the outer tips \(c,F(c)\) are unit distance apart
+because \(|c-a|^2=3\) and \(|u-1|^2=1/3\). The seven vertices are
+distinct: the rotation angle of \(u\) is strictly between \(0\) and
+\(\pi/3\), the two side vectors based at \(a\) are unit vectors
+separated by \(\pi/3\), and the tip vectors based at \(a\) have
+length \(\sqrt{3}\). In any proper three-colouring each diamond
+forces its two tips to have the same colour, contrary to the edge
+between the outer tips.
 
-Indeed \(b(\theta+\kappa)=1-b(\theta)\) almost everywhere,
-so \(S\) is \(2\kappa\)-periodic and \(O\) is \(\kappa\)-periodic.
-The set \(\{H>0\}\) is \(D_S\) up to a planar null set. At
-any nondegenerate point whose one inverse angle is a density point
-of \(S\), the local two-angle change of coordinates shows that the
-point is a planar density point of \(D_S\): preimages of small
-balls are contained in rectangles of comparable side lengths, and
-the Jacobian is bounded above and below there. The origin is also
-a density point. On the circle of radius \(r\), the angular measure
-missing from \(D_S\) is bounded by
-\(\|\mathbf{1}_S(\cdot+2\arccos(r/2)-\pi)-\mathbf{1}_S\|_1\),
-using \(S\cup(S+\pi)=S^1\) almost everywhere; the bound tends
-uniformly to zero as \(r\downarrow 0\), and can be integrated in
-polar coordinates.
+All vertices except the origin lie on at least one of the unit
+circles centred at \(1,\zeta,a\): \(a,c\) lie on the circle about
+\(1\), \(1\) lies on the circle about \(a\), \(F(0),F(1)\) lie on
+the circle about \(a\), and \(F(c)\) lies on the circle about \(c\).
+All of these points have modulus strictly less than two. At each
+circle only the point twice its centre has modulus two. The first
+three vertices already have modulus one; \(F(0)=2a\) would mean
+\(u=-1\), and \(F(1)=2a\) would mean \(u=\zeta^{-2}\); both are
+impossible. Lastly \(F(c)=2c\) would give
+\(u=(2c-a)/(c-a)\), whose squared modulus is \(7/3\), not one.
+Only the first diamond includes the origin: \(F(c)\ne 0\) since
+its distance to \(a\) is \(\sqrt 3\), and \(F(0),F(1)\ne0\) by
+the distinctness already checked.
 
-If \(\theta+\pi/6\) is a density point of \(O\), consider the diamond
-whose near tip is the origin, whose side vertices are the two unit
-vectors with arguments \(\theta\pm\pi/6\), and whose far tip is their
-sum, of radius \(\sqrt{3}\). Each side vertex has inverse angles
-obtained from its direction by adding and subtracting \(\kappa\);
-the inverse angles of the far tip are precisely the two side
-directions. Thus all inverse angles required here are at integer
-multiples of \(\kappa\) from the given density point and are density
-points of \(S\). All four vertices are density points of \(D_S\).
-If \(O\cap(O+\delta)\) has positive measure, take such a diamond
-together with a second one rotated by \(\delta\). Their far tips
-have unit distance and the resulting graph is the Moser spindle.
-These finitely many density-one conditions imply that sufficiently
-small common translations have positive measure with every vertex
-in \(D_S\), contradicting the proposition's finite-graph argument.
+If \(O\) had positive measure, choose a density point \(\beta\).
+All six angles \(\beta+j\kappa\) are density points of \(S\).
+Rotate the placement just described by \(\beta\). The selected
+centres now give density of \(D_S\) at every nonzero vertex, and
+the origin also has density one. Therefore the spindle fits into
+\(D_S\) for a positive-measure set of sufficiently small common
+translations, contradicting the preceding finite-graph argument.
+This proves \(b\in\{0,1\}\) almost everywhere.
 
-Since \(2\cos\delta=5/3\) is not an algebraic integer,
-\(\delta/\pi\) is irrational. The disjointness gives \(|O|\le\pi\);
-equality would force the shift by \(\delta\) to complement \(O\)
-almost everywhere, and the irrational shift by \(2\delta\) to fix
-it. This contradicts its measure \(\pi\). The involution
-\(\theta\mapsto\theta+\kappa\) exchanges the two pure sets, so
-each has length \((2\pi-|O|)/2>\pi/2\).
+When \(b\) is an indicator, the original indicators converge to it
+in \(L^1\), by testing weak-* convergence against the limiting
+indicator. The limits \(g_i\) from the proposition supply a weak
+proper colouring of \(D_S\): at almost every point of \(D_S\)
+choose the smallest index with \(g_i>0\). The zero unit-circle
+interactions guarantee that the selected labels have no
+positive-measure monochromatic unit-edge set. Thus the limiting
+mask is again in \(\mathcal A\). Bounded weak-* sequential
+compactness, or Banach--Alaoglu and separability of the predual,
+now gives sequential compactness in \(L^1\) and hence compactness.
 
-Moreover for each fixed \(0<\epsilon\le 1/2\) there is a uniform
-\(c_\epsilon>0\) such that
-\(|\{\epsilon\le b\le1-\epsilon\}|\le\pi-c_\epsilon\) throughout
-the weak-* closure of the class. Otherwise put \(E_j=\{\epsilon\le
-b_j\le1-\epsilon\}\) along a sequence approaching length \(\pi\).
-Each \(E_j\) is disjoint from its shift by \(\delta\); hence
-\(\mathbf{1}_{E_j}+\mathbf{1}_{E_j+\delta}\to1\) in \(L^1\).
-Irrationality shows, by taking Fourier coefficients, that
-\(\mathbf{1}_{E_j}\) converges weak-* to \(1/2\). Any subsequential
-limit of \(b_j\) then satisfies \(b\ge\epsilon/2\) almost everywhere.
-The weak-* closure is compact and metrizable on the bounded set in
-question, so this contradicts the proposition. These necessary
-conditions do not rule out mixed limits with small mixed sets.
+As a consequence the class has a uniform angular translation
+modulus: \(\sup_{B\in\mathcal A}
+\|\mathbf{1}_B(\cdot+h)-\mathbf{1}_B\|_1\to0\) as \(h\to0\).
+Equivalently, partitions into sufficiently small equal arcs give
+uniform \(L^1\) approximation by their step-function averages.
+Neither this modulus nor a bound on the partition size is made
+effective here. Compactness does not establish that
+\(\mathcal A\) is empty, or that arbitrary six-colourings must give
+a mask in this class.
