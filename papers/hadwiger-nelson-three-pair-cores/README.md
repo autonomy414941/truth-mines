@@ -366,6 +366,56 @@ jump remain unhandled.
 The independent integer check is
 `python3 -B papers/hadwiger-nelson-three-pair-cores/verify_four_pair_types.py`.
 
+## Three additional spanning cores with uniform separation
+
+The bipartite-family argument also gives a direct local-finiteness
+statement without any bound on the number of palette types. In a weak
+six-colouring the centre locus is locally finite for each of these
+spanning transition subgraphs, and hence for their finite union over
+labelings:
+
+1. the complete bipartite graph K(3,3);
+2. a K5 on five labels, with an edge from the sixth label to the K5;
+3. the complement of a three-leaf star disjoint from a single edge
+   (all six labels used).
+
+These are statements about containing the specified subgraph.
+Adding transition edges can only restrict the candidate pair types.
+All the listed subgraphs have no isolated label, so the avoiding
+traces rule out singleton palettes. The upper bound of three still
+holds, and two complementary triple types cannot both occur at a
+centre by independent-angle transfer.
+
+For K(3,3), classify a palette by the side containing at least two
+of its labels. A pair cannot cross the bipartition, while a triple
+has exactly one side with two or more labels. Two palettes with the
+same side share a label, because each uses at least two labels of
+the same three-element side. Therefore the palette disjointness
+graph is bipartite.
+
+For a K5 with a pendant edge, write h for the sixth label.
+Every permissible pair contains h. A triple has a disjoint
+neighbouring palette, which cannot itself be a triple (it would be
+complementary); the neighbouring palette is thus a pair containing h,
+so the triple avoids h. The pair types mutually intersect, and the
+triple types mutually intersect, giving a bipartition.
+
+For the third graph, denote the star centre by h, its leaves by L,
+and the two labels of the disjoint edge by M. The only permissible
+pairs are the h--leaf pairs and M. Put h--leaf pairs on side one
+and M on side two. Put a triple on side one when it contains h or
+equals L, and on side two otherwise. A side-one triple intersects
+every h--leaf pair, and a side-two triple must contain some label of
+M. Two triples of either side cannot be disjoint, since complementary
+triples are forbidden. Again each side consists of mutually
+intersecting types.
+
+For each fixed labelled core there are finitely many exact type
+families; any of the bipartitions just described may be fixed within
+one family, so the two-sign transport proof gives uniform
+separation, and the finite union is locally finite. This controls
+these spanning cores only, not all graphs containing a cycle.
+
 ## Countability suffices for common-exclusion extraction
 
 Let a weak measurable proper colouring use any fixed finite number
