@@ -37,3 +37,33 @@ Since 1<=A<=4, 0<=B<=1, this is at least d (2*6^m-40*2^m). Thus R_0>R_1 for d>0,
 For R_1-R_2 apply the lower bound to the symmetric increments of r1, giving at least (3/4)d(6^m-2^m) from P=-1 alone. The two base contributions may cost at most 3 sqrt(2) d^2(6 sqrt(6)-14)^m. The upper tangent bound for r2 costs at most 3 sqrt(2)d (2 sqrt(6)-2)^m + 2d^2(2+2 sqrt(6)/3)^m. The resulting lower bound is strictly positive for m>=4 and d>0. For both strict checks divide by 6^m; each loss term has a ratio base strictly less than 1, so it suffices to check at m=4 even after bounding d<=1. The displayed lower bounds are for the unnormalized powers (a common positive scale cancels).
 
 For m=2,3 run `node verify_single_parity_external_field.js`. It enumerates the 5^m output counts directly via the polynomials with coefficients e_i product_j [binom(4,k_j) a_i(k_j)]. These are exact integer multiples of the output masses. On [0,1/64] each adjacent power difference is zero with zero first derivative at 0 (symmetry), and the verifier proves strictly positive second derivative using the exact derivative of x^(3/2). On [1/64,1] it verifies strict positivity by adaptive interval splitting using integer square-root enclosure and outward fixed-point rounding. It does not assume a sorted-vector majorization relation. The analytic reductions and interval implementation have not been independently reviewed or Lean-checked.
+
+## Several fields on a sparse subset of the parity support
+
+The comparison to zero field also holds for arbitrary fields on r>=1 coordinates of the parity support, if the remaining m coordinates satisfy
+```
+(3/2)^m > 8000 A^(-(r-1)),   A = 6/(18+6 sqrt(6)).
+```
+This permits the number of field coordinates to grow linearly with the number of untouched coordinates. It is a sufficient finite bound, not a threshold. The following proof is analytic in this regime; the single-field interval computations are not used.
+
+Write D=18+6 sqrt(6), lambda=4/D, d=delta^2, and use the *normalized* fair escort. For a tuple u of counts on the r field coordinates, write ell_u, M_u, P_u for their products of a_1, a_2, a_4, respectively; use analogous symbols on the m untouched coordinates v. Set
+```
+L=ell_u ell_v, M=M_u M_v, P=P_u P_v,
+G(u)=E_v [1+d^2 P+6d M+4 delta L(1+dP)]^(3/2).
+```
+Joint signs on the field coordinates can be flipped separately in this marginal: flip a field coordinate and one untouched coordinate in the zero-field law, and then marginalize the untouched coordinates. In particular G is a function of the absolute field counts.
+
+We claim, with a constant C(d) independent of u (also independent of m,r), that
+```
+G(u)=C(d)+d c(d) A^m ell_u^2+E(u),
+|E(u)| <= 3000 d lambda^m,    c(d)>=3.
+```
+Here C(d) is the mean of phi(1+d^2) and phi(1-d^2), phi(x)=x^(3/2); c(d)=3[(1+d)^2/sqrt(1+d^2)+(1-d)^2/sqrt(1-d^2)], interpreting the second term by continuity at d=1. For any b>=1 and x>=-b, the error in the quadratic Taylor polynomial of phi at b is at most |x|^3. For |x|<=b/2 this follows from the third derivative; otherwise the tangent bounds above give at most 3 x^2/(8 sqrt(b)) <= |x|^3. On P=1 use b=1+d^2 and x=6dM+4 delta L(1+d). The Taylor error is bounded by 864 d |M|^2 + 2048 d |L|^3, since |M|<=1 and 0<=d<=1. On P=-1, M=0 and the expression inside phi is (1-d)(1+d+4 delta L); expand after factoring out (1-d) and use the same bound. Reflection of a single untouched column cancels terms odd in L.
+
+The base term differs from C(d) by at most 3d (|6 sqrt(6)-14|/D)^m; the linear M term is at most 13d (|2-2 sqrt(6)|/D)^m in absolute value. The pure M quadratic is at most 14d ((2+2 sqrt(6)/3)/D)^m. The L quadratic gives the displayed coefficient c(d), with error at most 15d (2/D)^m, by the two weighted sums of L^2 split according to P. Finally E_v |L|^3 <= (4/D)^m, E_v |M|^2 <= ((2+2 sqrt(6)/3)/D)^m. Each leftover base is <=lambda, and the indicated constants sum to less than 3000. This proves the uniform expansion, including d=1 by continuity.
+
+Let mu_i be the fair absolute-count escort on the i-th field coordinate, and mu_i' its tilt by cosh(3 h_i |2k-4|/2). The likelihood ratio is nondecreasing. If TV_i is their total variation distance, then E_{mu_i'} a_1^2 - E_{mu_i} a_1^2 >= TV_i/4: transport the signed mass difference upwards across its single crossing, and note that the minimum positive gap of a_1^2 on the three absolute-count levels is 1/4. Since E_{mu_i} a_1^2=A, a telescoping product gives
+```
+E_{prod mu_i'} ell_u^2 - E_{prod mu_i} ell_u^2 >= A^(r-1) sum_i TV_i / 4.
+```
+The expectation difference for E(u) is bounded in absolute value by 6000 d lambda^m sum_i TV_i, by the product total variation bound. The numerical condition in the statement ensures that the leading gain dominates this possible loss. Therefore E_{prod mu_i'}G >= E_{prod mu_i}G. The input partition function of the tilted parity law relative to the zero-field law is product_i cosh(h_i), because at least one parity coordinate has zero field. The zero-field output escort on the field coordinates is invariant under their separate reflections, so its exponential moment equals the moment of the product of the cosh tilts. It is at least the corresponding product fair escort moment by the comparison for G. The scalar fair comparison in each coordinate now proves the output power comparison after division by product_i cosh(h_i)^6. If at least one field is nonzero the scalar inequality is strict. No conclusion is drawn for the dense-field range not covered by the displayed condition.
