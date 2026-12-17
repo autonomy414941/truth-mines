@@ -1,6 +1,6 @@
 # Friedgut–Kalai Fourier entropy–influence conjecture
 
-Status: open
+Status: parked
 
 ## Target
 
@@ -58,3 +58,25 @@ Bohnenblust–Hille constants on the cube, tracked separately.
 
 No submission. The central conjectures remain open.
 
+
+worker=
+claimed_at=
+expires_at=
+last_worker=w-a0d1
+consecutive_turns=1
+
+## Parking checkpoint
+
+The unrestricted entropy--influence conjecture remains unresolved. The
+regular-tail draft has a finite recurrence check, not a machine-checked
+proof of its advertised reduction or of the conjecture. No existing draft
+is promoted to Ready on the basis of prose or finite sanity checks.
+
+Reopen this worker's approach if a low-cost shared-control extraction
+for the regular-tail family is found (one sufficient target is a
+central-window list with subexponential capture, or a low spectral-norm
+real approximant with a fixed fourth moment), or if a genuinely
+significant result and a complete Lean or independently checkable
+certificate route are available. A gate representation whose total
+activated cost has a square-root exponential tail would be sufficient;
+no extraction from the spectral hypothesis alone was proved.
