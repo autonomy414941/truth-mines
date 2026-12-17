@@ -412,6 +412,280 @@ theorem exists_residueFieldWitness_of_nontrivial_casasAlvero
   rw [hasseDeriv_map, Polynomial.resultant_map_map hV (hasseDeriv k hV) d (d - k) res,
     hres_V, map_zero]
 
+/-- **Valuation reduction with the reduction relation retained**: strengthening of
+`exists_residueFieldWitness_of_nontrivial_casasAlvero` that returns the valuation subring
+`V` of `AlgebraicClosure K`, the scaling element `γ`, and the integral model `hV ∈ V[X]` with
+`hV.map V.subtype = C ((γ ^ d)⁻¹) * (g.map (algebraMap K (AlgebraicClosure K))).comp (C γ * X)`,
+so that the reduced polynomial `hV.map (IsLocalRing.residue V)` is tied to `g` by an explicit
+affine change of variable, extension of scalars, scaling, and coefficientwise residue map.
+In particular the conclusion is not satisfiable by an unrelated positive-characteristic
+polynomial: the affine normalization and residue map are part of the statement. -/
+theorem exists_valuationReduction_of_nontrivial_casasAlvero
+    {K : Type u} [Field K] [CharZero K] {p d : ℕ} (hp : Nat.Prime p) (hd : 2 ≤ d)
+    {g : K[X]} (hmon : g.Monic) (hdeg : g.natDegree = d) (hc0 : g.coeff 0 = 0)
+    (hca : IsCasasAlveroPolynomial g) (hne : g ≠ X ^ d) :
+    ∃ (V : ValuationSubring (AlgebraicClosure K)) (γ : AlgebraicClosure K) (hV : V[X]),
+      γ ≠ 0 ∧
+      ((p : ℕ) : IsLocalRing.ResidueField V) = 0 ∧
+      hV.map V.subtype =
+        C ((γ ^ d)⁻¹) * (g.map (algebraMap K (AlgebraicClosure K))).comp (C γ * X) ∧
+      (hV.map (IsLocalRing.residue V)).Monic ∧
+      (hV.map (IsLocalRing.residue V)).natDegree = d ∧
+      (hV.map (IsLocalRing.residue V)).coeff 0 = 0 ∧
+      (∃ j : ℕ, 1 ≤ j ∧ j < d ∧ (hV.map (IsLocalRing.residue V)).coeff (d - j) ≠ 0) ∧
+      (∀ k : ℕ, 1 ≤ k → k < d →
+        (hV.map (IsLocalRing.residue V)).resultant
+          (hasseDeriv k (hV.map (IsLocalRing.residue V))) d (d - k) = 0) := by
+  classical
+  let L : Type u := AlgebraicClosure K
+  have hcharL : CharZero L :=
+    ⟨fun a b hab => Nat.cast_injective (R := K) ((algebraMap K L).injective (by simpa using hab))⟩
+  let ZSub : Subring L := (Int.castRingHom L).range
+  have hp_mem : ((p : ℕ) : L) ∈ ZSub := ⟨(p : ℤ), by simp⟩
+  let pZ : ZSub := ⟨((p : ℕ) : L), hp_mem⟩
+  have hI_ne_top : Ideal.span ({pZ} : Set ZSub) ≠ ⊤ := by
+    intro htop
+    have h1 : (1 : ZSub) ∈ Ideal.span ({pZ} : Set ZSub) := by rw [htop]; trivial
+    rw [Ideal.mem_span_singleton] at h1
+    rcases h1 with ⟨⟨_, ⟨z, rfl⟩⟩, hy⟩
+    have hyZ : (p : ℤ) * z = 1 := by
+      have hval : ((p : ℕ) : L) * ((z : ℤ) : L) = 1 := congrArg Subtype.val hy.symm
+      have hK : ((p : ℕ) : K) * ((z : ℤ) : K) = 1 :=
+        (algebraMap K L).injective (by simpa using hval)
+      exact_mod_cast hK
+    have hp2 : (2 : ℤ) ≤ (p : ℤ) := by exact_mod_cast hp.two_le
+    have hz_pos : 0 < z := by
+      by_contra hle
+      have : (p : ℤ) * z ≤ 0 := mul_nonpos_of_nonneg_of_nonpos (by omega) (by omega)
+      omega
+    have : (2 : ℤ) ≤ (p : ℤ) * z := by nlinarith
+    omega
+  let V := Classical.choose
+    (Ideal.image_subset_nonunits_valuationSubring (Ideal.span ({pZ} : Set ZSub)) hI_ne_top)
+  have hV_spec := Classical.choose_spec
+    (Ideal.image_subset_nonunits_valuationSubring (Ideal.span ({pZ} : Set ZSub)) hI_ne_top)
+  have hp_nonunit : ((p : ℕ) : L) ∈ V.nonunits :=
+    hV_spec.2 ⟨pZ, Ideal.subset_span rfl, rfl⟩
+  let F : Type u := IsLocalRing.ResidueField V
+  let res : V →+* F := IsLocalRing.residue V
+  have hp_zero_F : ((p : ℕ) : F) = 0 := by
+    have hmap : ((p : ℕ) : F) = res (p : V) := by simp
+    rw [hmap, IsLocalRing.residue_eq_zero_iff]
+    exact ValuationSubring.coe_mem_nonunits_iff.mp (by simpa using hp_nonunit)
+  let gL : L[X] := g.map (algebraMap K L)
+  have hgL_mon : gL.Monic := hmon.map (algebraMap K L)
+  have hgL_deg : gL.natDegree = d := by simpa [gL, natDegree_map] using hdeg
+  have hgL_c0 : gL.coeff 0 = 0 := by simp [gL, hc0]
+  have hgL_ca : IsCasasAlveroPolynomial gL :=
+    (isCasasAlveroPolynomial_map_iff (algebraMap K L) g).mpr hca
+  let S : Finset ℕ := (Finset.Ico 1 d).filter (fun j => gL.coeff (d - j) ≠ 0)
+  have hS_nonempty : S.Nonempty := by
+    by_contra hempty
+    rw [Finset.not_nonempty_iff_eq_empty] at hempty
+    apply hne
+    ext n
+    by_cases hnd : n = d
+    · subst hnd
+      have hlead : g.coeff g.natDegree = 1 := hmon.coeff_natDegree
+      rw [hdeg] at hlead
+      simp [hlead]
+    · by_cases hlt : n < d
+      · by_cases hn0 : n = 0
+        · subst hn0
+          rw [hc0, coeff_X_pow]
+          simp [hnd]
+        · have hj_mem : d - n ∈ Finset.Ico 1 d := by
+            rw [Finset.mem_Ico]; omega
+          have hnot_S : d - n ∉ S := by simp [hempty]
+          have hczL : gL.coeff (d - (d - n)) = 0 := by
+            by_contra hnz
+            exact hnot_S (Finset.mem_filter.mpr ⟨hj_mem, hnz⟩)
+          have hsub : d - (d - n) = n := by omega
+          rw [hsub] at hczL
+          have hcz : g.coeff n = 0 := by
+            apply (algebraMap K L).injective
+            simpa [gL] using hczL
+          simp [hcz, hnd]
+      · rw [coeff_eq_zero_of_natDegree_lt (by omega), coeff_X_pow]
+        simp [hnd]
+  let β : ℕ → L := fun j =>
+    if hj : 0 < j then
+      Classical.choose (IsAlgClosed.exists_pow_nat_eq (gL.coeff (d - j)) hj)
+    else 0
+  have hβ_pow : ∀ j : ℕ, 0 < j → (β j) ^ j = gL.coeff (d - j) := by
+    intro j hj
+    dsimp [β]
+    split_ifs
+    exact Classical.choose_spec (IsAlgClosed.exists_pow_nat_eq (gL.coeff (d - j)) hj)
+  let jStar := Classical.choose
+    (Finset.exists_max_image S (fun j => V.valuation (β j)) hS_nonempty)
+  have hjStar_spec := Classical.choose_spec
+    (Finset.exists_max_image S (fun j => V.valuation (β j)) hS_nonempty)
+  have hjStar_S : jStar ∈ S := hjStar_spec.1
+  have hjStar_max : ∀ j ∈ S, V.valuation (β j) ≤ V.valuation (β jStar) := hjStar_spec.2
+  have hjStar_Ico : 1 ≤ jStar ∧ jStar < d := Finset.mem_Ico.mp (Finset.mem_filter.mp hjStar_S).1
+  have hjStar_nz : gL.coeff (d - jStar) ≠ 0 := (Finset.mem_filter.mp hjStar_S).2
+  set γ : L := β jStar
+  have hγ_pow : γ ^ jStar = gL.coeff (d - jStar) := hβ_pow jStar (by omega)
+  have hγ_ne : γ ≠ 0 := by
+    intro h0
+    apply hjStar_nz
+    rw [← hγ_pow, h0, zero_pow (by omega)]
+  let hL : L[X] := C ((γ ^ d)⁻¹) * gL.comp (C γ * X)
+  have hhL_coeff : ∀ m : ℕ, hL.coeff m = (γ ^ d)⁻¹ * (gL.coeff m * γ ^ m) := by
+    intro m
+    rw [coeff_C_mul, coeff_comp_C_mul_X]
+  have hhL_deg : hL.natDegree = d := by
+    have hcomp_deg : (gL.comp (C γ * X)).natDegree = d := by
+      have h1 : (gL.comp (C γ * X)).natDegree ≤ gL.natDegree :=
+        (natDegree_comp_le (p := gL) (q := C γ * X)).trans_eq
+          (by rw [natDegree_C_mul_X _ hγ_ne, mul_one])
+      have h2 : gL.natDegree ≤ (gL.comp (C γ * X)).natDegree := by
+        have hrestore : (gL.comp (C γ * X)).comp (C γ⁻¹ * X) = gL := by
+          rw [comp_assoc, mul_comp, C_comp, X_comp, ← mul_assoc, ← C_mul,
+            mul_inv_cancel₀ hγ_ne, C_1, one_mul, comp_X]
+        have key := (natDegree_comp_le (p := gL.comp (C γ * X)) (q := C γ⁻¹ * X)).trans_eq
+          (by rw [natDegree_C_mul_X _ (inv_ne_zero hγ_ne), mul_one])
+        rwa [hrestore] at key
+      omega
+    rw [natDegree_C_mul (inv_ne_zero (pow_ne_zero d hγ_ne)), hcomp_deg]
+  have hhL_cd : hL.coeff d = 1 := by
+    rw [hhL_coeff d]
+    have hlead : gL.coeff d = 1 := by
+      rw [← hgL_deg]
+      exact hgL_mon.coeff_natDegree
+    rw [hlead, one_mul, inv_mul_cancel₀ (pow_ne_zero d hγ_ne)]
+  have hhL_mon : hL.Monic := by
+    rw [Monic, leadingCoeff, hhL_deg, hhL_cd]
+  have hhL_c0 : hL.coeff 0 = 0 := by
+    rw [hhL_coeff 0, hgL_c0, zero_mul, mul_zero]
+  have hhL_jStar : hL.coeff (d - jStar) = 1 := by
+    rw [hhL_coeff (d - jStar), ← hγ_pow, ← pow_add,
+      show jStar + (d - jStar) = d by omega, inv_mul_cancel₀ (pow_ne_zero d hγ_ne)]
+  have hhL_memV : ∀ m : ℕ, hL.coeff m ∈ V := by
+    intro m
+    by_cases hmd : m = d
+    · subst hmd; rw [hhL_cd]; exact V.one_mem
+    · by_cases hlt : m < d
+      · by_cases hm0 : m = 0
+        · subst hm0; rw [hhL_c0]; exact V.zero_mem
+        · set j := d - m
+          have hj_Ico : j ∈ Finset.Ico 1 d := by
+            rw [Finset.mem_Ico]; dsimp [j]; omega
+          have hm_eq : m = d - j := by dsimp [j]; omega
+          rw [hm_eq]
+          by_cases hcz : gL.coeff (d - j) = 0
+          · rw [hhL_coeff (d - j), hcz, zero_mul, mul_zero]; exact V.zero_mem
+          · have hjS : j ∈ S := Finset.mem_filter.mpr ⟨hj_Ico, hcz⟩
+            have hval_le : V.valuation (β j) ≤ V.valuation γ := hjStar_max j hjS
+            have hγ_val_ne : V.valuation γ ≠ 0 :=
+              (Valuation.ne_zero_iff V.valuation).mpr hγ_ne
+            have hquot_mem : β j * γ⁻¹ ∈ V := by
+              rw [← ValuationSubring.valuation_le_one_iff, map_mul, map_inv₀]
+              calc
+                V.valuation (β j) * (V.valuation γ)⁻¹
+                    ≤ V.valuation γ * (V.valuation γ)⁻¹ :=
+                      mul_le_mul_of_nonneg_right hval_le zero_le
+                _ = 1 := mul_inv_cancel₀ hγ_val_ne
+            have hcoeff_eq : hL.coeff (d - j) = (β j * γ⁻¹) ^ j := by
+              rw [hhL_coeff (d - j), ← hβ_pow j (by dsimp [j]; omega)]
+              have hsplit : γ ^ d = γ ^ j * γ ^ (d - j) := by
+                rw [← pow_add, Nat.add_sub_of_le (by dsimp [j]; omega)]
+              rw [hsplit, mul_inv_rev, mul_pow, inv_pow]
+              have hcancel : γ ^ (d - j) * (γ ^ (d - j))⁻¹ = 1 :=
+                mul_inv_cancel₀ (pow_ne_zero (d - j) hγ_ne)
+              calc
+                ((γ ^ (d - j))⁻¹ * (γ ^ j)⁻¹) * ((β j) ^ j * γ ^ (d - j))
+                    = ((β j) ^ j * (γ ^ j)⁻¹) * (γ ^ (d - j) * (γ ^ (d - j))⁻¹) := by ring
+                _ = (β j) ^ j * (γ ^ j)⁻¹ := by rw [hcancel, mul_one]
+            rw [hcoeff_eq]
+            exact V.pow_mem hquot_mem j
+      · rw [coeff_eq_zero_of_natDegree_lt (by omega)]
+        exact V.zero_mem
+  have hhL_ca : IsCasasAlveroPolynomial hL := by
+    dsimp [hL]
+    rw [isCasasAlveroPolynomial_C_mul_iff _ (inv_ne_zero (pow_ne_zero d hγ_ne)),
+      isCasasAlveroPolynomial_comp_C_mul_X_iff _ hγ_ne]
+    exact hgL_ca
+  let hV : V[X] := ∑ m ∈ Finset.range (d + 1), monomial m ⟨hL.coeff m, hhL_memV m⟩
+  have hhV_coeff : ∀ m : ℕ, (hV.coeff m : L) = hL.coeff m := by
+    intro m
+    dsimp [hV]
+    rw [Polynomial.finsetSum_coeff]
+    by_cases hle : m ≤ d
+    · have hmem_r : m ∈ Finset.range (d + 1) := Finset.mem_range.mpr (by omega)
+      rw [Finset.sum_eq_single m]
+      · simp
+      · intro b _ hbm
+        simp [coeff_monomial, hbm]
+      · intro hnot
+        exact False.elim (hnot hmem_r)
+    · rw [Finset.sum_eq_zero]
+      · push_cast
+        symm
+        exact coeff_eq_zero_of_natDegree_lt (by omega)
+      · intro b hb
+        have hbd : b ≤ d := Nat.lt_succ_iff.mp (Finset.mem_range.mp hb)
+        have hbm : b ≠ m := by omega
+        simp [coeff_monomial, hbm]
+  have hhV_map : hV.map V.subtype = hL := by
+    ext m
+    rw [coeff_map]
+    exact hhV_coeff m
+  let hbar : F[X] := hV.map res
+  have hbar_cd : hbar.coeff d = 1 := by
+    rw [coeff_map]
+    have hVcd : hV.coeff d = 1 := by
+      apply V.subtype_injective
+      simpa using (hhV_coeff d).trans hhL_cd
+    rw [hVcd, map_one]
+  have hbar_gt : ∀ m : ℕ, d < m → hbar.coeff m = 0 := by
+    intro m hgt
+    rw [coeff_map]
+    have hVz : hV.coeff m = 0 := by
+      apply V.subtype_injective
+      simpa using (hhV_coeff m).trans (coeff_eq_zero_of_natDegree_lt (by omega))
+    rw [hVz, map_zero]
+  have hbar_deg : hbar.natDegree = d := by
+    refine natDegree_eq_of_le_of_coeff_ne_zero ?_ (by rw [hbar_cd]; exact one_ne_zero)
+    rw [natDegree_le_iff_coeff_eq_zero]
+    exact hbar_gt
+  have hbar_mon : hbar.Monic := by
+    rw [Monic, leadingCoeff, hbar_deg, hbar_cd]
+  have hbar_c0 : hbar.coeff 0 = 0 := by
+    rw [coeff_map]
+    have hVz : hV.coeff 0 = 0 := by
+      apply V.subtype_injective
+      simpa using (hhV_coeff 0).trans hhL_c0
+    rw [hVz, map_zero]
+  have hbar_jStar : hbar.coeff (d - jStar) ≠ 0 := by
+    rw [coeff_map]
+    have hV1 : hV.coeff (d - jStar) = 1 := by
+      apply V.subtype_injective
+      simpa using (hhV_coeff (d - jStar)).trans hhL_jStar
+    rw [hV1, map_one]
+    exact one_ne_zero
+  refine ⟨V, γ, hV, hγ_ne, hp_zero_F, hhV_map, hbar_mon, hbar_deg, hbar_c0,
+    ⟨jStar, hjStar_Ico.1, hjStar_Ico.2, hbar_jStar⟩, ?_⟩
+  intro k hk1 hkd
+  have hderiv_deg_L : (hasseDeriv k hL).natDegree = d - k := by
+    refine natDegree_eq_of_le_of_coeff_ne_zero
+      (by simpa [hhL_deg] using natDegree_hasseDeriv_le hL k) ?_
+    rw [hasseDeriv_coeff, Nat.sub_add_cancel (by omega), hhL_cd, mul_one]
+    exact (@Nat.cast_ne_zero L _ hcharL _).mpr (Nat.ne_of_gt (Nat.choose_pos (by omega)))
+  have hhL_ne : hL ≠ 0 := hhL_mon.ne_zero
+  have hres_def : hL.resultant (hasseDeriv k hL) = 0 :=
+    Polynomial.resultant_eq_zero_iff.mpr ⟨Or.inl hhL_ne, hhL_ca k hk1 (by omega)⟩
+  have hres_L : hL.resultant (hasseDeriv k hL) d (d - k) = 0 := by
+    rwa [hhL_deg, hderiv_deg_L] at hres_def
+  have hres_V : hV.resultant (hasseDeriv k hV) d (d - k) = 0 := by
+    apply V.subtype_injective
+    rw [map_zero, ← Polynomial.resultant_map_map hV (hasseDeriv k hV) d (d - k) V.subtype,
+      ← hasseDeriv_map, hhV_map]
+    exact hres_L
+  rw [hasseDeriv_map, Polynomial.resultant_map_map hV (hasseDeriv k hV) d (d - k) res,
+    hres_V, map_zero]
+
 /-- Universal characteristic-`p` resultant vanishing ladder: for `d = m * p ^ e` over any field
 `F` with `((p : ℕ) : F) = 0`, vanishing of all formal Hasse-Schmidt resultants forces
 `h.coeff (d - j) = 0` for **every** `1 ≤ j < d` not divisible by `p ^ e`. -/
@@ -1241,10 +1515,13 @@ five). This is the precise point at which the Draisma--de Jong argument for
 `casasAlvero_quadruple_prime_power_degree` (which assumes `p ∉ {3, 5, 7}`) breaks at `p = 5`:
 its proof uses `(5 : F) ≠ 0` in exactly the two branches corresponding to these families.
 Both families consist of genuine characteristic-five Casas-Alvero polynomials
-(`isCasasAlvero_charFive_familyA`, `isCasasAlvero_charFive_familyB` below), so no first-order
-(residue-field) argument at the prime `5` can settle the characteristic-zero Casas-Alvero
-conjecture in degree `4 * 5 ^ e`; by `exists_residueFieldWitness_of_nontrivial_casasAlvero`
-any putative counterexample in degree `20` must reduce to one of these two profiles. -/
+(`isCasasAlvero_charFive_familyA`, `isCasasAlvero_charFive_familyB` below), so the bare
+resultant-vanishing conditions at `5` do not by themselves exclude these profiles; compare
+Chellali (arXiv:1211.2059), who analyze the quartic cases with a double root moved
+to zero, including this characteristic-five family. Via
+`exists_valuationReduction_of_nontrivial_casasAlvero`, any putative counterexample in degree
+`20` admits a retained valuation reduction of one of these two profile types
+(`casasAlvero_four_fivePow_profile_reduction`). -/
 theorem casasAlvero_charFive_profile_classification {F : Type*} [Field F]
     (hpF : ((5 : ℕ) : F) = 0) {e : ℕ} (he : 1 ≤ e) {h : F[X]}
     (hh_mon : h.Monic) (hh_deg : h.natDegree = 4 * 5 ^ e) (hh_c0 : h.coeff 0 = 0)
@@ -1774,30 +2051,37 @@ theorem isCasasAlvero_charFive_familyB {F : Type*} [Field F]
           simp [hkq, hk3, show k ≠ 4 * q by omega]
         rw [zero_add, Nat.choose_self, Nat.cast_one, one_mul, hck]
 
-/-- **Reduction of the characteristic-zero Casas-Alvero conjecture in degree `4 * 5 ^ e` to the
-two characteristic-five profile families**: every monic Casas-Alvero polynomial `f` of degree
-`4 * 5 ^ e` (`e ≥ 1`) over a characteristic-zero field is either a pure power `(X - r) ^ (4 * 5 ^ e)`,
-or admits a residue-field witness `W` (in the sense of
-`exists_residueFieldWitness_of_nontrivial_casasAlvero`) of characteristic five whose profile
-coefficients `u = coeff (3 * 5 ^ e)`, `v = coeff (2 * 5 ^ e)`, `w = coeff (5 ^ e)` satisfy
-`u = w = 0` with `v ≠ 0` (family A), or `v = 0` and `w = 3 * u ^ 3` with `u ≠ 0` (family B).
-In particular the smallest open degree `20` of the Casas-Alvero conjecture is reduced to
-excluding lifts of these two explicit one-parameter families; by
-`isCasasAlvero_charFive_familyA` and `isCasasAlvero_charFive_familyB` this cannot be done by
-any first-order argument at the prime `5`, nor (by the characteristic-two profile computation
-recorded on the problem card) at the prime `2`. -/
+/-- **Reduction in degree `4 * 5 ^ e` with the valuation reduction retained**: every monic
+Casas-Alvero polynomial `f` of degree `4 * 5 ^ e` (`e ≥ 1`) over a characteristic-zero field is
+either a pure power `(X - r) ^ (4 * 5 ^ e)`, or there are a root `r` of `f`, a valuation
+subring `V` of `AlgebraicClosure K` with residue characteristic `5`, a scaling element `γ`,
+and an integral model `hV ∈ V[X]` of the affine normalization
+`C ((γ ^ (4 * 5 ^ e))⁻¹) * ((taylor r f).map (algebraMap K (AlgebraicClosure K))).comp (C γ * X)`
+whose coefficientwise reduction has a nontrivial profile in one of the two branches of
+`casasAlvero_charFive_profile_classification`. The two branches are translates of each other
+in the profile variable (`charFive_familyB_eq_translate_familyA`), hence a single geometric
+family over an algebraic closure (compare Chellali, arXiv:1211.2059, for the quartic
+analysis); they are distinct as coefficient conditions over an arbitrary field. The sharpness
+examples show the bare resultant-vanishing conditions at `5` do not by themselves exclude
+these reductions; excluding lifts of this affine class requires additional (e.g. second-order
+valuation) input. -/
 theorem casasAlvero_four_fivePow_profile_reduction {K : Type u} [Field K] [CharZero K]
     {e : ℕ} (he : 1 ≤ e) {f : K[X]} (hmon : f.Monic) (hd : f.natDegree = 4 * 5 ^ e)
     (hca : IsCasasAlveroPolynomial f) :
     (∃ r : K, f = (X - C r) ^ f.natDegree) ∨
-    (∃ W : ResidueFieldWitness.{u},
-      ((5 : ℕ) : W.Carrier) = 0 ∧ W.poly.Monic ∧ W.poly.natDegree = 4 * 5 ^ e ∧
-      W.poly.coeff 0 = 0 ∧
-      ((W.poly.coeff (3 * 5 ^ e) = 0 ∧ W.poly.coeff (5 ^ e) = 0 ∧
-        W.poly.coeff (2 * 5 ^ e) ≠ 0) ∨
-       (W.poly.coeff (2 * 5 ^ e) = 0 ∧
-        W.poly.coeff (5 ^ e) = 3 * W.poly.coeff (3 * 5 ^ e) ^ 3 ∧
-        W.poly.coeff (3 * 5 ^ e) ≠ 0))) := by
+    (∃ (r : K) (V : ValuationSubring (AlgebraicClosure K)) (γ : AlgebraicClosure K)
+       (hV : V[X]),
+      f.eval r = 0 ∧ γ ≠ 0 ∧ ((5 : ℕ) : IsLocalRing.ResidueField V) = 0 ∧
+      hV.map V.subtype =
+        C ((γ ^ (4 * 5 ^ e))⁻¹) *
+          ((taylor r f).map (algebraMap K (AlgebraicClosure K))).comp (C γ * X) ∧
+      (((hV.map (IsLocalRing.residue V)).coeff (3 * 5 ^ e) = 0 ∧
+        (hV.map (IsLocalRing.residue V)).coeff (5 ^ e) = 0 ∧
+        (hV.map (IsLocalRing.residue V)).coeff (2 * 5 ^ e) ≠ 0) ∨
+       ((hV.map (IsLocalRing.residue V)).coeff (2 * 5 ^ e) = 0 ∧
+        (hV.map (IsLocalRing.residue V)).coeff (5 ^ e) =
+          3 * (hV.map (IsLocalRing.residue V)).coeff (3 * 5 ^ e) ^ 3 ∧
+        (hV.map (IsLocalRing.residue V)).coeff (3 * 5 ^ e) ≠ 0))) := by
   have hp : Nat.Prime 5 := by decide
   set q := 5 ^ e with hq_def
   have hq_ge : 2 ≤ q := by
@@ -1807,7 +2091,7 @@ theorem casasAlvero_four_fivePow_profile_reduction {K : Type u} [Field K] [CharZ
       _ ≤ 5 ^ 1 := Nat.pow_le_pow_left (by decide) 1
       _ ≤ 5 ^ e := Nat.pow_le_pow_right (by decide) he
   set d := 4 * q with hd_def
-  obtain ⟨r, _, hmon_t, hdeg_t, hc0, hca_t⟩ :=
+  obtain ⟨r, hr0, hmon_t, hdeg_t, hc0, hca_t⟩ :=
     monic_shift_to_zero_root_of_casasAlvero hmon (by omega) hca
   set g := taylor r f
   have hgd : g.natDegree = d := by omega
@@ -1819,43 +2103,45 @@ theorem casasAlvero_four_fivePow_profile_reduction {K : Type u} [Field K] [CharZ
     rw [hf_rec, hg_eq, taylor_X_pow]
     simp [sub_eq_add_neg]
   · right
-    obtain ⟨W, hpF, hh_mon, hh_deg, hh_c0, ⟨j, hj1, hjd, hj_nz⟩, hh_res⟩ :=
-      exists_residueFieldWitness_of_nontrivial_casasAlvero hp (by omega) hmon_t hgd hc0 hca_t hg_eq
-    have hh_deg' : W.poly.natDegree = 4 * 5 ^ e := by omega
+    obtain ⟨V, γ, hV, hγ_ne, hpF, hlink, hh_mon, hh_deg, hh_c0, ⟨j, hj1, hjd, hj_nz⟩,
+      hh_res⟩ := exists_valuationReduction_of_nontrivial_casasAlvero hp (by omega) hmon_t hgd
+        hc0 hca_t hg_eq
+    set hbar : (IsLocalRing.ResidueField V)[X] := hV.map (IsLocalRing.residue V) with hbar_def
+    have hh_deg' : hbar.natDegree = 4 * 5 ^ e := by omega
     have hh_res' : ∀ k : ℕ, 1 ≤ k → k < 4 * 5 ^ e →
-        W.poly.resultant (hasseDeriv k W.poly) (4 * 5 ^ e) (4 * 5 ^ e - k) = 0 := by
+        hbar.resultant (hasseDeriv k hbar) (4 * 5 ^ e) (4 * 5 ^ e - k) = 0 := by
       intro k hk1 hkd
       have hr := hh_res k hk1 (by omega)
       rwa [hd_def, hq_def] at hr
     have hclass := casasAlvero_charFive_profile_classification hpF he hh_mon hh_deg' hh_c0 hh_res'
-    have hkill := coeff_sub_eq_zero_of_not_prime_pow_dvd (F := W.Carrier) (p := 5) (m := 4)
+    have hkill := coeff_sub_eq_zero_of_not_prime_pow_dvd (F := IsLocalRing.ResidueField V) (p := 5) (m := 4)
       (e := e) hp hpF (by decide) he hh_mon hh_deg hh_res
     have hsum := poly_eq_sum_prime_pow_multiples (q := q) (by omega) 4 hh_mon hh_deg
       hh_c0 (by simpa [← hq_def] using hkill)
-    set u : W.Carrier := W.poly.coeff (3 * q)
-    set v : W.Carrier := W.poly.coeff (2 * q)
-    set w : W.Carrier := W.poly.coeff q
-    have hcd : W.poly.coeff (4 * q) = 1 := by
+    set u : IsLocalRing.ResidueField V := hbar.coeff (3 * q)
+    set v : IsLocalRing.ResidueField V := hbar.coeff (2 * q)
+    set w : IsLocalRing.ResidueField V := hbar.coeff q
+    have hcd : hbar.coeff (4 * q) = 1 := by
       rw [← hd_def, ← hh_deg]
       exact hh_mon.coeff_natDegree
-    have hh_form : W.poly = X ^ (4 * q) + C u * X ^ (3 * q) +
+    have hh_form : hbar = X ^ (4 * q) + C u * X ^ (3 * q) +
         C v * X ^ (2 * q) + C w * X ^ q := by
       have hIcc : (Finset.Icc 1 4 : Finset ℕ) = {1, 2, 3, 4} := by decide
       rw [hIcc, Finset.sum_insert (by decide), Finset.sum_insert (by decide),
         Finset.sum_pair (by decide)] at hsum
-      change W.poly = C (W.poly.coeff (1 * q)) * X ^ (1 * q) +
-        (C (W.poly.coeff (2 * q)) * X ^ (2 * q) +
-          (C (W.poly.coeff (3 * q)) * X ^ (3 * q) + C (W.poly.coeff (4 * q)) * X ^ (4 * q)))
+      change hbar = C (hbar.coeff (1 * q)) * X ^ (1 * q) +
+        (C (hbar.coeff (2 * q)) * X ^ (2 * q) +
+          (C (hbar.coeff (3 * q)) * X ^ (3 * q) + C (hbar.coeff (4 * q)) * X ^ (4 * q)))
         at hsum
       rw [one_mul, hcd, C_1, one_mul] at hsum
       rw [hsum]; ring
     have hnot : ¬ (u = 0 ∧ v = 0 ∧ w = 0) := by
       rintro ⟨h3, h2, h1⟩
-      have hpure : W.poly = X ^ (4 * q) := by
+      have hpure : hbar = X ^ (4 * q) := by
         rw [hh_form, h3, h2, h1]; simp
       rw [hpure, coeff_X_pow] at hj_nz
       simp [show d - j ≠ 4 * q by omega] at hj_nz
-    refine ⟨W, hpF, hh_mon, hh_deg', hh_c0, ?_⟩
+    refine ⟨r, V, γ, hV, hr0, hγ_ne, hpF, hlink, ?_⟩
     rcases hclass with ⟨h3, h1⟩ | ⟨h2, h1⟩
     · exact Or.inl ⟨h3, h1, fun h2 => hnot ⟨h3, h2, h1⟩⟩
     · refine Or.inr ⟨h2, h1, ?_⟩
@@ -2047,24 +2333,30 @@ theorem casasAlvero_charTwo_profile_classification {F : Type*} [Field F]
     exact hAD
   exact ⟨hb0, hc0z, hadd⟩
 
-/-- **Reduction of the characteristic-zero Casas-Alvero conjecture in degree `5 * 2 ^ e` to the
-two characteristic-two profile families**: every monic Casas-Alvero polynomial `f` of degree
-`5 * 2 ^ e` (`e ≥ 1`) over a characteristic-zero field is either a pure power, or admits a
-residue-field witness of characteristic two whose profile satisfies `b = c = 0`, `a * d = 0`,
-and `(a, d) ≠ (0, 0)`. Together with `casasAlvero_four_fivePow_profile_reduction` this shows
-that for the smallest open degree `20 = 4 * 5 = 5 * 2 ^ 2`, every prime-power profile argument
-(the method behind all known infinite families of Casas-Alvero degrees) is obstructed by
-explicit surviving profiles. -/
+/-- **Reduction in degree `5 * 2 ^ e` with the valuation reduction retained**: the `m = 5`,
+`p = 2` analogue of `casasAlvero_four_fivePow_profile_reduction`. Every monic Casas-Alvero
+polynomial of degree `5 * 2 ^ e` in characteristic zero is a pure power or admits a retained
+valuation reduction (root `r`, valuation subring `V` of residue characteristic `2`, scaling
+`γ`, integral model `hV` of the displayed affine normalization of `taylor r f`) whose
+reduction has profile `b = c = 0`, `a * d = 0`, `(a, d) ≠ (0, 0)` in the notation of
+`casasAlvero_charTwo_profile_classification`. The two nontrivial families are translates
+(`charTwo_familyB_eq_translate_familyA`). -/
 theorem casasAlvero_five_twoPow_profile_reduction {K : Type u} [Field K] [CharZero K]
     {e : ℕ} (he : 1 ≤ e) {f : K[X]} (hmon : f.Monic) (hd : f.natDegree = 5 * 2 ^ e)
     (hca : IsCasasAlveroPolynomial f) :
     (∃ r : K, f = (X - C r) ^ f.natDegree) ∨
-    (∃ W : ResidueFieldWitness.{u},
-      ((2 : ℕ) : W.Carrier) = 0 ∧ W.poly.Monic ∧ W.poly.natDegree = 5 * 2 ^ e ∧
-      W.poly.coeff 0 = 0 ∧
-      W.poly.coeff (3 * 2 ^ e) = 0 ∧ W.poly.coeff (2 * 2 ^ e) = 0 ∧
-      W.poly.coeff (4 * 2 ^ e) * W.poly.coeff (2 ^ e) = 0 ∧
-      (W.poly.coeff (4 * 2 ^ e) ≠ 0 ∨ W.poly.coeff (2 ^ e) ≠ 0)) := by
+    (∃ (r : K) (V : ValuationSubring (AlgebraicClosure K)) (γ : AlgebraicClosure K)
+       (hV : V[X]),
+      f.eval r = 0 ∧ γ ≠ 0 ∧ ((2 : ℕ) : IsLocalRing.ResidueField V) = 0 ∧
+      hV.map V.subtype =
+        C ((γ ^ (5 * 2 ^ e))⁻¹) *
+          ((taylor r f).map (algebraMap K (AlgebraicClosure K))).comp (C γ * X) ∧
+      (hV.map (IsLocalRing.residue V)).coeff (3 * 2 ^ e) = 0 ∧
+      (hV.map (IsLocalRing.residue V)).coeff (2 * 2 ^ e) = 0 ∧
+      (hV.map (IsLocalRing.residue V)).coeff (4 * 2 ^ e) *
+          (hV.map (IsLocalRing.residue V)).coeff (2 ^ e) = 0 ∧
+      ((hV.map (IsLocalRing.residue V)).coeff (4 * 2 ^ e) ≠ 0 ∨
+        (hV.map (IsLocalRing.residue V)).coeff (2 ^ e) ≠ 0)) := by
   set q := 2 ^ e with hq_def
   have hq_ge : 2 ≤ q := by
     rw [hq_def]
@@ -2072,7 +2364,7 @@ theorem casasAlvero_five_twoPow_profile_reduction {K : Type u} [Field K] [CharZe
       2 = 2 ^ 1 := by ring
       _ ≤ 2 ^ e := Nat.pow_le_pow_right (by decide) he
   set d := 5 * q with hd_def
-  obtain ⟨r, _, hmon_t, hdeg_t, hc0, hca_t⟩ :=
+  obtain ⟨r, hr0, hmon_t, hdeg_t, hc0, hca_t⟩ :=
     monic_shift_to_zero_root_of_casasAlvero hmon (by omega) hca
   set g := taylor r f
   have hgd : g.natDegree = d := by omega
@@ -2084,46 +2376,47 @@ theorem casasAlvero_five_twoPow_profile_reduction {K : Type u} [Field K] [CharZe
     rw [hf_rec, hg_eq, taylor_X_pow]
     simp [sub_eq_add_neg]
   · right
-    obtain ⟨W, hpF, hh_mon, hh_deg, hh_c0, ⟨j, hj1, hjd, hj_nz⟩, hh_res⟩ :=
-      exists_residueFieldWitness_of_nontrivial_casasAlvero Nat.prime_two (by omega) hmon_t hgd
-        hc0 hca_t hg_eq
-    have hh_deg' : W.poly.natDegree = 5 * 2 ^ e := by omega
+    obtain ⟨V, γ, hV, hγ_ne, hpF, hlink, hh_mon, hh_deg, hh_c0, ⟨j, hj1, hjd, hj_nz⟩,
+      hh_res⟩ := exists_valuationReduction_of_nontrivial_casasAlvero Nat.prime_two (by omega)
+        hmon_t hgd hc0 hca_t hg_eq
+    set hbar : (IsLocalRing.ResidueField V)[X] := hV.map (IsLocalRing.residue V) with hbar_def
+    have hh_deg' : hbar.natDegree = 5 * 2 ^ e := by omega
     have hh_res' : ∀ k : ℕ, 1 ≤ k → k < 5 * 2 ^ e →
-        W.poly.resultant (hasseDeriv k W.poly) (5 * 2 ^ e) (5 * 2 ^ e - k) = 0 := by
+        hbar.resultant (hasseDeriv k hbar) (5 * 2 ^ e) (5 * 2 ^ e - k) = 0 := by
       intro k hk1 hkd
       have hr := hh_res k hk1 (by omega)
       rwa [hd_def, hq_def] at hr
     have hclass := casasAlvero_charTwo_profile_classification hpF he hh_mon hh_deg' hh_c0 hh_res'
-    have hkill := coeff_sub_eq_zero_of_not_prime_pow_dvd (F := W.Carrier) (p := 2) (m := 5)
+    have hkill := coeff_sub_eq_zero_of_not_prime_pow_dvd (F := IsLocalRing.ResidueField V) (p := 2) (m := 5)
       (e := e) Nat.prime_two hpF (by decide) he hh_mon hh_deg hh_res
     have hsum := poly_eq_sum_prime_pow_multiples (q := q) (by omega) 5 hh_mon hh_deg
       hh_c0 (by simpa [← hq_def] using hkill)
-    set a : W.Carrier := W.poly.coeff (4 * q)
-    set b : W.Carrier := W.poly.coeff (3 * q)
-    set c : W.Carrier := W.poly.coeff (2 * q)
-    set dd : W.Carrier := W.poly.coeff q
-    have hcd : W.poly.coeff (5 * q) = 1 := by
+    set a : IsLocalRing.ResidueField V := hbar.coeff (4 * q)
+    set b : IsLocalRing.ResidueField V := hbar.coeff (3 * q)
+    set c : IsLocalRing.ResidueField V := hbar.coeff (2 * q)
+    set dd : IsLocalRing.ResidueField V := hbar.coeff q
+    have hcd : hbar.coeff (5 * q) = 1 := by
       rw [← hd_def, ← hh_deg]
       exact hh_mon.coeff_natDegree
-    have hh_form : W.poly = X ^ (5 * q) + C a * X ^ (4 * q) + C b * X ^ (3 * q) +
+    have hh_form : hbar = X ^ (5 * q) + C a * X ^ (4 * q) + C b * X ^ (3 * q) +
         C c * X ^ (2 * q) + C dd * X ^ q := by
       have hIcc : (Finset.Icc 1 5 : Finset ℕ) = {1, 2, 3, 4, 5} := by decide
       rw [hIcc, Finset.sum_insert (by decide), Finset.sum_insert (by decide),
         Finset.sum_insert (by decide), Finset.sum_pair (by decide)] at hsum
-      change W.poly = C (W.poly.coeff (1 * q)) * X ^ (1 * q) +
-        (C (W.poly.coeff (2 * q)) * X ^ (2 * q) +
-          (C (W.poly.coeff (3 * q)) * X ^ (3 * q) +
-            (C (W.poly.coeff (4 * q)) * X ^ (4 * q) + C (W.poly.coeff (5 * q)) * X ^ (5 * q))))
+      change hbar = C (hbar.coeff (1 * q)) * X ^ (1 * q) +
+        (C (hbar.coeff (2 * q)) * X ^ (2 * q) +
+          (C (hbar.coeff (3 * q)) * X ^ (3 * q) +
+            (C (hbar.coeff (4 * q)) * X ^ (4 * q) + C (hbar.coeff (5 * q)) * X ^ (5 * q))))
         at hsum
       rw [one_mul, hcd, C_1, one_mul] at hsum
       rw [hsum]; ring
     have hnot : ¬ (a = 0 ∧ b = 0 ∧ c = 0 ∧ dd = 0) := by
       rintro ⟨h4, h3, h2, h1⟩
-      have hpure : W.poly = X ^ (5 * q) := by
+      have hpure : hbar = X ^ (5 * q) := by
         rw [hh_form, h4, h3, h2, h1]; simp
       rw [hpure, coeff_X_pow] at hj_nz
       simp [show d - j ≠ 5 * q by omega] at hj_nz
-    refine ⟨W, hpF, hh_mon, hh_deg', hh_c0, hclass.1, hclass.2.1, hclass.2.2, ?_⟩
+    refine ⟨r, V, γ, hV, hr0, hγ_ne, hpF, hlink, hclass.1, hclass.2.1, hclass.2.2, ?_⟩
     by_contra hcon
     push_neg at hcon
     exact hnot ⟨hcon.1, hclass.1, hclass.2.1, hcon.2⟩
@@ -2243,5 +2536,51 @@ theorem isCasasAlvero_charTwo_familyB {F : Type*} [Field F]
         rw [coeff_add, coeff_X_pow, coeff_C_mul, coeff_X_pow]
         simp [hkq, show k ≠ 5 * q by omega]
       rw [zero_add, Nat.choose_self, Nat.cast_one, one_mul, hck]
+
+/-- The two characteristic-five families are translates of each other in the profile variable:
+with `Y = X ^ (5 ^ e)`, family B `(Y^4 + uY^3 + 3u^3 Y)` equals `(Y - u)^4 - u^2 (Y - u)^2`,
+i.e. family A with `v = -u^2` translated by `u` (compare Chellali,
+arXiv:1211.2059, who list the single example `X^2 (X - 1) (X + 1)` in characteristic five).
+The two branches of `casasAlvero_charFive_profile_classification` are thus the same geometric
+family seen from two different choices of the distinguished root at `0`; they are nevertheless
+distinct as coefficient conditions over an arbitrary field, where the translating root need
+not exist. -/
+theorem charFive_familyB_eq_translate_familyA {F : Type*} [Field F]
+    (hpF : ((5 : ℕ) : F) = 0) {e : ℕ} (u : F) :
+    (X ^ (4 * 5 ^ e) + C u * X ^ (3 * 5 ^ e) + C (3 * u ^ 3) * X ^ (5 ^ e) : F[X]) =
+      (X ^ (5 ^ e) - C u) ^ 4 - (C u) ^ 2 * (X ^ (5 ^ e) - C u) ^ 2 := by
+  have h5F : (5 : F) = 0 := by exact_mod_cast hpF
+  have h5X : (5 : F[X]) = 0 := by
+    rw [← C_ofNat, h5F, map_zero]
+  set q := 5 ^ e with hq_def
+  have hY3 : (X : F[X]) ^ (3 * q) = (X ^ q) ^ 3 := by
+    conv_lhs => rw [show 3 * q = q * 3 by omega]
+    rw [pow_mul]
+  have hY4 : (X : F[X]) ^ (4 * q) = (X ^ q) ^ 4 := by
+    conv_lhs => rw [show 4 * q = q * 4 by omega]
+    rw [pow_mul]
+  rw [hY4, hY3]
+  simp only [C_mul, C_pow, map_ofNat]
+  linear_combination (C u * (X ^ q) ^ 3 - (C u) ^ 2 * (X ^ q) ^ 2 + (C u) ^ 3 * X ^ q) * h5X
+
+/-- The two characteristic-two families are likewise translates: with `Y = X ^ (2 ^ e)`,
+`(Y + t)^5 + t (Y + t)^4 = Y^5 + t^4 Y` in characteristic two, so family A translated by its
+nonzero root `t` is family B. -/
+theorem charTwo_familyB_eq_translate_familyA {F : Type*} [Field F]
+    (hpF : ((2 : ℕ) : F) = 0) {e : ℕ} (t : F) :
+    (X ^ (5 * 2 ^ e) + C (t ^ 4) * X ^ (2 ^ e) : F[X]) =
+      (X ^ (2 ^ e) + C t) ^ 5 + C t * (X ^ (2 ^ e) + C t) ^ 4 := by
+  have h2F : (2 : F) = 0 := by exact_mod_cast hpF
+  have h2X : (2 : F[X]) = 0 := by
+    rw [← C_ofNat, h2F, map_zero]
+  set q := 2 ^ e with hq_def
+  have hY5 : (X : F[X]) ^ (5 * q) = (X ^ q) ^ 5 := by
+    conv_lhs => rw [show 5 * q = q * 5 by omega]
+    rw [pow_mul]
+  rw [hY5]
+  simp only [C_mul, C_pow, map_ofNat]
+  linear_combination
+    (-(3 * C t * (X ^ q) ^ 4 + 7 * (C t) ^ 2 * (X ^ q) ^ 3 + 8 * (C t) ^ 3 * (X ^ q) ^ 2 +
+      4 * (C t) ^ 4 * X ^ q + (C t) ^ 5)) * h2X
 
 end TruthMines.CasasAlveroConjecture
