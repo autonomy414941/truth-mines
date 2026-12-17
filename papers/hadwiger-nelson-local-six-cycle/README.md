@@ -692,6 +692,94 @@ does not exclude phase collisions.
 Reproduce the exact finite enumeration with
 `python3 -B papers/hadwiger-nelson-local-six-cycle/verify_distinct_phases.py`.
 
+## A separation bound for disjoint-label interface rays
+
+Suppose two common exclusion continua at the same center have disjoint
+endpoint-label pairs. The angular distance between any two of their
+limiting ray directions is **strictly greater than** $k=\pi/3$.
+
+We first use a local two-color fact. On a connected open set colored
+with two colors, suppose every point has a unit neighbor in the set.
+Then no weak proper coloring is possible. Indeed, for small balls
+about a unit pair, circular displacements $u(t)$ near that unit
+direction take the first ball into the second. Each such displacement
+reverses the color almost everywhere (fixed-displacement avoidance
+follows by local translation continuity). Two displacements thus show
+that the indicator on a smaller ball is invariant under translations
+$u(t)-u(s)$. Near distinct sufficiently close $s,t$ these differences
+form an open set, since the two circle tangents are nonparallel.
+Taking differences of translations in that open set gives invariance
+under all sufficiently small translations on a further smaller ball,
+hence the indicator is essentially constant there. This applies
+near every point with an open unit-neighbor configuration. On a
+connected set the local constants agree, contradicting the presence
+of open unit-neighbor configurations.
+
+If two rays have angular distance at most $k$, their positive
+hemispheres overlap in an open angular interval of length at least
+$2k$. There is a connected variable-width outside strip over this
+interval in both straddling regions, by the strict tangent-sign
+argument. For instance choose a positive continuous radial width
+below the locally available widths and below a small fixed constant.
+This open strip uses only the two labels outside the disjoint pairs.
+Every point of radius $r>1$ in it has a unit neighbor in the strip:
+as the second radius decreases to 1, the unit angular separation
+tends to $\beta(r)<k$, so at least one of the two target directions
+lies strictly in the angular interval. The width is positive in a
+neighborhood of that direction, so a second radius sufficiently
+close to 1 gives the claimed neighbor. The two-color fact is a
+contradiction. In particular the equality case does not need any
+uniform-width hypothesis near the angular endpoints.
+
+### Consequence when all six phases coincide
+
+When all limiting phases agree modulo $k$, the directions lie in
+six grid slots. If all slots are distinct, consecutive geometric
+directions must be consecutive label edges by the separation bound;
+this is exactly the regular cyclic order or its reverse. If two
+rays coincide, the edges are adjacent and neither neighboring grid
+slot can be occupied: no third edge in $C_6$ is adjacent to both
+coincident edges. There are then four remaining rays in the three
+opposite grid slots. A second coincidence is unavoidable. It
+cannot be in the middle slot (which would make the two others
+empty), so both end slots must each contain two rays.
+Consequently the only other arrangement is three pairs of
+adjacent edges, at $120^\circ$ spacing.
+
+This three-pair arrangement is impossible globally. Up to rotation,
+reflection, and cyclic relabeling, the positive run starts are
+$(0,0,2,2,4,4)$. The inner and outer lists are
+$$
+I=(015,1,123,3,345,5),\qquad O=(3,345,5,015,1,123)
+$$
+where each string denotes a set of labels. The only cyclic pair word
+hitting both lists and with adjacent disjoint entries is
+$03/14/25/03/14/25$ (one can enumerate the at most three choices per
+slot). As before the inner trace then has exactly label $j$ in
+sector $j$, because selecting an alternative positive inner or
+outer label would give another pair word.
+
+Consider points just inside the unit circle near $v_5$ in the lens
+with both summand angles strictly on the sector-3/sector-0 sides
+of the appropriate boundary directions. Their lists exclude $0,3$.
+The rays of $K_0,K_1$ point strictly away from $v_5$, excluding
+$5,0,1$ there. At the opposite direction $v_2$ the inner traces
+from its two sides have labels 1 and 2; consequently every point
+of $K_2$ has distance at most 1 from $v_2$, and its nonzero points
+have distance greater than 1 from $v_5$. The inside lens is therefore
+restricted to label 4. Reflect the asymptotic unit-edge construction
+from the two-continuum argument about the real axis. Its two exterior
+vertices still have summands in sectors 5 and 0, which now leave
+$\{1,4\}$. Their two unit neighbors just inside the circle near
+$v_5$ lie in the stated lens, hence are color 4. This forces both
+exterior vertices to be color 1, contradicting the unit edge.
+All restrictions used for this argument hold on open patches,
+so the common-translation argument applies unchanged.
+
+It follows that the one-phase branch is reduced to the regular
+monotone mixtures recorded above, not to arbitrary ray coincidences.
+Multiple distinct phases with ties are not resolved here.
+
 ## Comparison and scope
 
 The input being tested is the common-exclusion conclusion of Section 7
