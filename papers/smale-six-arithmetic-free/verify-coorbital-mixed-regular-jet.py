@@ -11,7 +11,7 @@ om=K.from_sympy((-1+H)/2)
 def P(t,u,a=1,b=1):
  return (1+t*t)*t**3*(1-u*u)**2*(t*t-u*u)**2+a*(1+u*u)*u**3*(1-t*t)**2*(t*t-u*u)**2+b*(t*t+u*u)*t**3*u**3*(1-t*t)**2*(1-u*u)**2
 Z=P(X+om,Y+om**2)
-N=14
+N=18
 def tr(z,n=N):
  return R.from_dict({k:v for k,v in z.items() if sum(k)<=n})
 def iv(a):
@@ -53,10 +53,27 @@ for a,b in [(1,-1),(-1,1),(-1,-1)]:
  assert abs(S.re(const))>=9
 assert tr(G,2)==K(12)*(1-I0)*X**2+K(12)*(1+I0)*Y**2
 assert tr(E,3)==-(K(17)/K(6))*(X**3+Y**3)
-r=F(1,500)
+r=F(1,280)
 a=r/R0
 tail=20*(N+2)*a**(N+1)/(1-a)**2
 phase=sum(bounds(G,i)*r**(i-2) for i in range(3,N+1))+tail/r**2
-energy=sum(bounds(E,i)*r**(i-3) for i in range(4,N+1))+tail/r**3
-assert phase<F(13,10) and energy<F(23,10)
-print('regular mixed phase: radius 1/500; phase error < 1.3, energy error < 2.3')
+energy=sum(bounds(E,i)*r**(i-3) for i in range(4,N+1))+tail/(40*r**3)
+# Center-subtracted Cauchy majorant for the energy, on the same bidisc.
+g=F("1.732"); dv=F(".021"); dw=F(".043")
+det_change=2*(dv+dw+dv*dw)
+assert g-det_change>F("1.6")
+b=F(".14"); c=F(".11")
+assert (2*dw+det_change)/F("1.6")<b
+assert (2*dv+det_change)/F("1.6")<c
+dt=F(".01"); du=F(".02")
+d1=2*dt+dt*dt; d2=2*du+du*du; d3=d1+d2
+assert g-d3>F("1.67")
+m=F("1.67")
+b1=(b+(1+b)*dt)/m+d1/(g*m)
+b2=(c+(1+c)*du)/m+d2/(g*m)
+b3=(b+c+b*c+(1+b)*(1+c)*(dt+du+dt*du))/m+d3/(g*m)
+assert b1+b2+b3<F("1/2")
+assert phase<3 and energy<F("3.4")
+assert F(".064")-F(".064")**3/6>F(1,16)
+assert F(".706")**2<F(1,2) and F(17,3)*(F(".706")-F(".096"))>F("3.4")
+print('regular mixed phase: radius 1/280; phase error <3, energy error <3.4')

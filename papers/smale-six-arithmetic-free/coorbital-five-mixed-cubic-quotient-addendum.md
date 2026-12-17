@@ -110,20 +110,20 @@ Numerical root seeds are used only to suggest disks; Rouché
 bounds, disjointness and degree counts certify the covers.
 
 The only nonzero leading-drop value d=-3/7 is checked on a
-box of half-width 1.5e-10. The leading coefficient is evaluated
+box of half-width 1.5e-9. The leading coefficient is evaluated
 as -9d(7d+3), retaining the exact small factor. There are two
-certified bounded k roots and one reciprocal root in |1/k|<1e-8.
+certified bounded k roots and one reciprocal root in |1/k|<8e-8.
 The two bounded roots are excluded by the same physical tests.
 For the reciprocal root with finite k, choose v^3=k and normalize
 t=v^2 c z with c^3=d. The resulting monic cubic in z differs from
 z^3-1 only by its sum coefficient of modulus
-1/(|v|^2 |d|^(1/3)) < .000007 and its pair-sum coefficient
-of modulus |d|^(1/3)/|v| < .0018 (using .4<|d|<.5).
-On each radius-.0009 circle about a cube root of unity, the
-product lower bound for |z^3-1| exceeds .00269, while the sum of
-the perturbation terms is less than .001812. The three disks
+1/(|v|^2 |d|^(1/3)) < .000026 and its pair-sum coefficient
+of modulus |d|^(1/3)/|v| < .0035 (using .4<|d|<.5).
+On each radius-.0017 circle about a cube root of unity, the
+product lower bound for |z^3-1| exceeds .005, while the sum of
+the perturbation terms is less than .00354. The three disks
 therefore reconstruct all roots, and every normalized ratio
-has deviation at most 2(.0009)/(1-.0009) < .002 from its
+has deviation at most 2(.0017)/(1-.0017) < 1/280 from its
 regular value. This is within the already excluded regular chart.
 This also covers the reciprocal continuation across the degree drop.
 

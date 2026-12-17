@@ -128,3 +128,25 @@ Both local verifiers are author checks, not independent review or
 Lean formalization. A remaining route is to subdivide the rest of
 the real-frame domain with centred estimates around the known
 singular charts, or to compute the finite algebraic candidate set.
+
+## Enlargement of the regular chart
+
+The same regular exclusion holds for both normalized root deviations
+at most 1/280. Such points are in the original Rouché tube since the
+sum of the two deviations is below .01. Keep that bidisc and evaluate
+the energy after subtracting its central value. The determinant changes
+by at most twice (.021+.043+.021*.043), so it has modulus above 1.6.
+The two normalized weights differ from one by less than .14 and .11.
+The three energy denominators have modulus above 1.67; comparing their
+terms to the central terms gives a Cauchy majorant .5 for E rather than
+20. The central real part vanishes, making this bound applicable also
+after holomorphic complexification. The phase majorant is unchanged.
+
+The degree-18 exact jets give phase error below 3 and energy error
+below 3.4 in the same homogeneous units. If G vanishes, the angular
+distance to a leading phase-zero direction is less than .032, from
+sin(.064)>1/16. Thus the absolute cosine of three times the angle
+exceeds .61 and the energy leading coefficient has magnitude greater
+than 3.4. This widens the reciprocal chart at d=-3/7 via the explicit
+cube-root disks in the quotient note; the other intermediate sheets
+are unaffected. This is author verification, not independent review.

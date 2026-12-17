@@ -148,13 +148,13 @@ const dq=cover(DP,centres.map(a=>[...a,1]));
 if(dq.length!==7||dq.some(a=>a[1]>dr))throw Error('degree seven disks');
 const stats=[0,0,0,0];
 for(let j=0;j<11;j++){
- const d=j<7?rect(dq[j][0],dq[j][0][0]<-.4 && dq[j][0][0]>-.42 ? 2e-8 : dr):j===7?rect([3,0],dr):j===8?rect([-1,0],dr):j===9?[A(D([-3,-3],[7,7]),[-1.5e-10,1.5e-10]),[-1.5e-10,1.5e-10]]:rect([4,0],dr);
+ const d=j<7?rect(dq[j][0],dq[j][0][0]<-.4 && dq[j][0][0]>-.42 ? 2e-8 : dr):j===7?rect([3,0],dr):j===8?rect([-1,0],dr):j===9?[A(D([-3,-3],[7,7]),[-1.5e-9,1.5e-9]),[-1.5e-9,1.5e-9]]:rect([4,0],dr);
  const p=quotientPoly(d),row=data[j];
  const count=row.reduce((a,b)=>a+b[2],0);
  if(count!==(j===9?2:3))throw Error('second-level incomplete');
  const ks=cover(p,row.map(a=>a.slice(0,3)));
  if(j===9){
-  const rr=1e-8;
+  const rr=8e-8;
   if(!certify(shifted(p.slice().reverse(),[0,0]),rr))throw Error('infinity root');
   for(const [c,r] of ks){
    const Z=cs(unit,cm(rect(c,r),rect([0,0],rr)));
