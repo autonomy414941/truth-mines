@@ -1,6 +1,6 @@
 # Saari's planar Newtonian constant-inertia conjecture
 
-Status: open
+Status: parked
 
 For arbitrary positive point masses with stationary center of mass, must every collision-free planar Newtonian trajectory of constant moment of inertia be a uniform rotation? Focus first on arbitrary N with configuration vectors contained in a fixed complex two-dimensional space. This includes two moving regular rings with arbitrary twist and scale changes, a center mass allowed, at unbounded N. The full scalar-inertia condition remains in force.
 
