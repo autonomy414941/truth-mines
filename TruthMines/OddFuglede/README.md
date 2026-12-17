@@ -1,4 +1,4 @@
-# Large-prime extensions for odd spectral sizes
+# Large-prime and quadratic-prime extensions for odd spectral sizes
 
 For a cyclic group of order $N$, write $U(N)$ for the following assertion.
 For each frequency set $T$ of odd size there is one set $D$ such that
@@ -159,7 +159,10 @@ This is [`quadratic_extension_iff`](Quadratic.lean) (the reverse descent
 factor $d$). Moreover, whenever an odd spectral set
 $S \subseteq \mathbb{Z}/(2^a p^n R)\mathbb{Z}$ satisfies
 $p^n (R + p)^2 < 4 p^2 |S|$, its cardinality is automatically divisible by the
-full prime power $p^n$ ([`quadratic_pow_dvd_card`](Quadratic.lean)).
+full prime power $p^n$ ([`quadratic_pow_dvd_card`](Quadratic.lean)). Top-level
+statements in [`Quadratic.lean`](Quadratic.lean) normalize the cyclic modulus as
+`2 ^ a * (p ^ n * R)` to match [`Extension.lean`](Extension.lean), while internal
+`Pair` lemmas place the extracted factor on the left as `p ^ n * (2 ^ a * R)`.
 
 Iterating large-prime extensions of $r q^m$ ($R < p$) followed by
 quadratic-prime extensions ($S < p^2$ and $(S + p)^2 < 4 p^2 k$) yields a
@@ -198,7 +201,10 @@ $n \ge 2$ and $a \ge 7$:
   $\gcd(H, d p^u r) = 1$ because the remaining factor $405 / 45 = 9$ shares the
   prime $3$ with $d = 45$ ($\gcd(9, 45) = 9 \ne 1$), whereas distinguishing
   $r = 3$ ($d = 5 \cdot 73^n$, $H = 1$, $p^u = 2^a$) satisfies coprimality with
-  $H = 1$ but violates the automatic condition $d < r$ since $5 \cdot 73^n > 3$.
+  $H = 1$ but violates the automatic condition $d < r$ since $5 \cdot 73^n > 3$
+  (Huang's conditional test $|J| \le e$ on an individual spectrum is not proved
+  automatic here, so the separation holds uniformly over all spectra of size
+  $3^2 \cdot 5 \cdot 73^n$).
 
 ### Mechanism beyond $R < p$
 

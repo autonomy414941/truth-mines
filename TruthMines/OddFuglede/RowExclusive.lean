@@ -710,8 +710,7 @@ lemma Pair.quadratic_lock [NeZero p] [NeZero m] [NeZero R]
     (hR_odd : Odd R) (hR_cop : p.Coprime R) (hk_odd : Odd (Fintype.card I))
     (hR_lt : R < p ^ 2)
     (hk_gt : m * (R + p) ^ 2 < 4 * p * Fintype.card I) :
-    AllLow p A ∧
-      (∀ u : ZMod p, p * Fintype.card (Class p A u) = Fintype.card I) ∧
+    (∀ u : ZMod p, p * Fintype.card (Class p A u) = Fintype.card I) ∧
       EvenHigh p m B ∧
       ∀ {c : ℤ}, ((p * m : ℕ) : ℤ) ∣ c → ((2 ^ a * R : ℕ) : ℤ) ∣ c - 1 →
         ∀ {w : ℂ}, IsPrimitiveRoot w (p * m * (2 ^ a * R)) →
@@ -721,15 +720,6 @@ lemma Pair.quadratic_lock [NeZero p] [NeZero m] [NeZero R]
   have h4pR : 4 * p * R ≤ (R + p) ^ 2 := by
     have hsq : ((R : ℤ) - p) ^ 2 ≥ 0 := sq_nonneg _
     zify; nlinarith
-  have ha : AllLow p A := by
-    by_contra hna
-    have hle := h.not_allLow_bound hp ho hm hR_odd hR_cop hk_odd hna
-    have h1 : 4 * p * Fintype.card I ≤ 4 * p * (m * R) := Nat.mul_le_mul_left _ hle
-    have h2 : 4 * p * (m * R) ≤ m * (R + p) ^ 2 := by
-      calc
-        4 * p * (m * R) = m * (4 * p * R) := by ring
-        _ ≤ m * (R + p) ^ 2 := Nat.mul_le_mul_left m h4pR
-    omega
   have heq_low : ∀ u : ZMod p, p * Fintype.card (Class p A u) = Fintype.card I := by
     have hall : ∀ u₁ u₂ : ZMod p,
         Fintype.card (Class p A u₁) = Fintype.card (Class p A u₂) := by
@@ -883,7 +873,7 @@ lemma Pair.quadratic_lock [NeZero p] [NeZero m] [NeZero R]
               le_trans (Nat.mul_le_mul_left (4 * p) (hs_le_rowOdd x)) hrow_quad
         _ = m * (R + p) ^ 2 := by simp [ZMod.card]
     omega
-  refine ⟨ha, heq_low, heven, ?_⟩
+  refine ⟨heq_low, heven, ?_⟩
   intro c hs hd w hw u x t s
   have hg_zero : ∀ r : ZMod p,
       (evalMat (w ^ c) (polyK (2 ^ a * R) A B u x r)).rank = 0 := by

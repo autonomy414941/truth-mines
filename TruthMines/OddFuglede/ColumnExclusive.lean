@@ -296,49 +296,6 @@ lemma low_odd_of_mem_rep [NeZero p] [NeZero m] [NeZero R]
     · rw [same_iff, hj₁, hj₂]
   exact odd_of_cast_ne_zero_char2 (hK.low_size hp hm hR_cop hz hd hs u)
 
-lemma Pair.not_allLow_bound [NeZero p] [NeZero m] [NeZero R]
-    (h : Pair ℂ (p * m * (2 ^ a * R)) A B)
-    (hp : p.Prime) (ho : 2 < p) (hm : m = p ^ n)
-    (hR_odd : Odd R) (hR_cop : p.Coprime R) (hk_odd : Odd (Fintype.card I))
-    (hna : ¬ AllLow p A) :
-    Fintype.card I ≤ m * R := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h2R : (2 : ℕ).Coprime R := Nat.coprime_two_left.mpr hR_odd
-  have h2p : (2 : ℕ).Coprime p := Nat.coprime_two_left.mpr (hp.odd_of_ne_two ho.ne')
-  have hk2 : ¬ 2 ∣ Fintype.card J := by
-    rw [← h.card]; exact Nat.prime_two.coprime_iff_not_dvd.mp (Nat.coprime_two_left.mpr hk_odd)
-  have hK : Pair K2 (p * m * R) A B := h.reduced rfl h2R h2p hm hk2
-  have hpmR_cop : (p * m).Coprime R := by rw [hm, ← pow_succ']; exact hR_cop.pow_left _
-  have hrep_empty : ∀ x : ZMod m, repCols p m R B x = ∅ := by
-    intro x
-    ext y
-    simp only [notMem_empty, iff_false]
-    intro hy
-    apply hna
-    intro u
-    have hodd := low_odd_of_mem_rep hK hp hm hR_cop hy u
-    exact Fintype.card_pos_iff.mp (Odd.pos hodd)
-  have hpref_le : ∀ x : ZMod m,
-      (∑ t : ZMod p, Fintype.card (Class (p * m) B (assemble x t))) ≤ R := by
-    intro x
-    have hc : (∑ t : ZMod p, Fintype.card (Class (p * m) B (assemble x t))) =
-        ∑ t : ZMod p, (colSet p m R B x t).card :=
-      Finset.sum_congr rfl fun t _ => (colSet_card hK.flip.sep hpmR_cop x t).symm
-    rw [hc, sum_colSet_card_eq, hrep_empty x, Finset.sum_empty, add_zero]
-    have hle := excl_and_rep_le_R (p := p) (m := m) (R := R) (B := B) x
-    rw [hrep_empty x, card_empty, add_zero] at hle
-    exact hle
-  rw [h.card]
-  have hJ : Fintype.card J =
-      ∑ x : ZMod m, ∑ t : ZMod p, Fintype.card (Class (p * m) B (assemble x t)) := by
-    have h1 := sum_children (p := p) (m := m) B (fun _ => (1 : ℕ))
-    simpa using h1
-  rw [hJ]
-  calc
-    (∑ x : ZMod m, ∑ t : ZMod p, Fintype.card (Class (p * m) B (assemble x t)))
-      ≤ ∑ _x : ZMod m, R := Finset.sum_le_sum fun x _ => hpref_le x
-    _ = m * R := by simp [ZMod.card]
-
 end ColumnSupport
 
 section UnequalLowBound

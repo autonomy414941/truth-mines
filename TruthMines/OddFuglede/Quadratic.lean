@@ -40,7 +40,7 @@ lemma Pair.quadratic_thin [NeZero p] [NeZero m] [NeZero R]
   rw [strip_eq h2 hz h.pos.ne', strip_eq h2 hz h.pos.ne' (assemble x s),
     scale_phase (assembled x t s) h2 he hz h.pos.ne']
   have hlock :=
-    (h.quadratic_lock hp ho hm hR_odd hR_cop hk_odd hR_lt hk_gt).2.2.2 h1 h2 hz u x t s
+    (h.quadratic_lock hp ho hm hR_odd hR_cop hk_odd hR_lt hk_gt).2.2 h1 h2 hz u x t s
   congr 1
   exact congrArg (fun M => M i j) hlock
 
@@ -83,7 +83,7 @@ lemma Pair.quadratic_erase [NeZero p] [NeZero m] [NeZero R]
     p * Fintype.card (Class p A u) = Fintype.card I ∧
       Fintype.card J = p * Fintype.card (Pick B f) ∧
       Pair ℂ (m * (2 ^ a * R)) (child p A u) (takeLabel B f) := by
-  obtain ⟨_, hlow, heven, _⟩ :=
+  obtain ⟨hlow, heven, _⟩ :=
     h.quadratic_lock hp ho hm hR_odd hR_cop hk_odd hR_lt hk_gt
   have hf_cnt := heven.count f
   have hn := h.modulus
@@ -229,7 +229,7 @@ lemma CommonSize.quadratic_step {p m a R n k₀ : ℕ} [NeZero p] [NeZero m] [Ne
     exact ⟨hf_cnt, hD (takeLabel B f) hf_pair⟩
   · refine ⟨Unit, inferInstance, fun _ => 0, ?_⟩
     intro J _ B h
-    have hlow0 := (h.quadratic_lock hp ho hm hR_odd hR_cop hpk_odd hR_lt hpk_gt).2.1 0
+    have hlow0 := (h.quadratic_lock hp ho hm hR_odd hR_cop hpk_odd hR_lt hpk_gt).1 0
     rw [hI] at hlow0
     exact False.elim (h0 (Nat.eq_of_mul_eq_mul_left hp.pos hlow0))
 
