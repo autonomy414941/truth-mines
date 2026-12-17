@@ -206,15 +206,25 @@ function affineTest(tt,k){
  }
  return has(box(E)[0])?0:4;
 }
-function cornerBox(H){
+function cornerBox(H, ref){
  const D=rootJetsK(H,true);
  if(!D)return false;
  for(const k of D){
   const t=rootJetsT(H,k);if(!t)return false;
   if(affineTest(t,k))continue;
-  if(k.k0[0][0]<5||k.k0[1][0]!==0||k.L[1][0]!==0)return false;
-  const c0=t.find(a=>a.B[0][1]<-2), cp=t.find(a=>a.B[1][0]>1), cn0=t.find(a=>a.B[1][1]<-1);
+  if((ref?k.k0[0][0]>.4:k.k0[0][0]<5)||k.k0[1][0]!==0||k.L[1][0]!==0)return false;
+  const c0=t.find(a=>ref?a.B[0][0]>.4:a.B[0][1]<-2),
+    cp=t.find(a=>a.B[1][0]>(ref?.2:1)), cn0=t.find(a=>a.B[1][1]<(ref?-.2:-1));
   if(!c0||!cp||!cn0)return false;
+  if(ref){
+   const R=[1.4142135623730947,1.4142135623730954];
+   if(Q([R[0],R[0]])[1]>=2||Q([R[1],R[1]])[0]<=2)return false;
+   const dx=cs([A(one,R),zero],k.x0), exactK=[S([3,3],M([2,2],R)),zero];
+   if(normhi(cs(exactK,ca(k.k0,cm(k.L,dx))))>=k.r)return false;
+   const h=S(one,M([.5,.5],R)), vals=[[S(R,one),zero],[h,h],[h,N(h)]];
+   for(const [i,z] of [c0,cp,cn0].entries())
+    if(normhi(cs(vals[i],ca(z.t0,cm(z.T,dx))))>=z.s)return false;
+  }
   const K=k.box, Fa=(i,j)=>fp(qa,[H,K],[i,j]), k1=cd(cn(Fa(1,0)),Fa(0,1));
   if(k1===null)return false;
   const k2=cd(cn(ca(ca(Fa(2,0),cscale(cm(Fa(1,1),k1),[2,2])),cm(Fa(0,2),cq(k1)))),Fa(0,1));
@@ -247,17 +257,19 @@ function cornerBox(H){
   if([1,-1].some(s=>has(sub(n2(ad(P[1],s>0?P[2]:neg(P[2]))),n2(P[0]))[0][0])))return false;
   for(const i of [1,2])for(const sg of [1,-1]){
    const other=P[3-i], G=sub(n2(ad(P[0],sg>0?other:neg(other))),n2(P[i]));
-   if(normhi(G[1])>=.6||normlo(G[2])<=.9)return false;
+   if(ref ? (Math.max(...G[1][0].map(Math.abs))>=600 || abslo(G[2][0])<=1200)
+          : (normhi(G[1])>=.6||normlo(G[2])<=.9))return false;
   }
   let E=Array.from({length:5},()=>[zero,zero]);
   for(const [a,b,sg] of [[0,1,1],[0,2,-1],[1,2,1]]){
    const v=inv(sub(q[b],q[a]));if(!v)return false;
    const l=mul(mul(P[a],P[b]),v);E=ad(E,sg>0?l:neg(l));
   }
-  if(E[3][0][0]<=.9||Math.max(...E[4][0].map(Math.abs))>=.5)return false;
+  if(ref ? (E[3][0][1]>=-890 || Math.max(...E[4][0].map(Math.abs))>=1400)
+         : (E[3][0][0]<=.9||Math.max(...E[4][0].map(Math.abs))>=.5))return false;
  }
  return true;
 }
-const [qa, H]=JSON.parse(require('fs').readFileSync(0,'utf8'));
-if(!cornerBox(H))throw Error('corner enclosure failed');
-console.log('zero-mass corner at d=1-sqrt(2) excluded off the real axis');
+const [qa, H, ref]=JSON.parse(require('fs').readFileSync(0,'utf8'));
+if(!cornerBox(H,ref))throw Error('corner enclosure failed');
+console.log('zero-mass corner at d=1'+(ref?'+':'-')+'sqrt(2) excluded off the real axis');

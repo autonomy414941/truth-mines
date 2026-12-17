@@ -64,3 +64,32 @@ derivative bounds with outward complex intervals. This is author
 verification, not independently reviewed or a solution to general
 positive six-body finiteness. The same proof pattern can be tested at
 other real traces where a normal weight tends to zero.
+
+## Explicit projected square at the other real contact
+
+The same argument now certifies
+`max(|Re(d)-(1+sqrt(2))|,|Im(d)|) <= 1/400000`.
+For this contact the reflected exact field embedding replaces
+sqrt(2) by -sqrt(2) in the preceding central Taylor identities.
+In particular the normalized reconstruction roots are
+`sqrt(2)-1` and `(1-sqrt(2)/2)(1 +/- i)`. Tube inclusion of
+these exact roots fixes the sheet and the ordering; the other
+sheets and the minority-1 sign choices are excluded directly.
+
+The real-axis conjugate-pair identity and vanishing exact E_y
+still hold. Outward bounds are `|G_x|<600` and
+`|G_y|>1200`, so an off-axis phase zero has `|y|<|x|/2`.
+The same rectangle verifies `E_yx<-890` and `|E_yy|<1400`.
+Integration along the two coordinate segments bounds the
+vertical correction in E_y by less than 700 |x|, whereas the
+first contribution has magnitude greater than 890 |x|. Thus
+the off-axis energy cannot vanish. The exact box tested by the
+script contains the displayed square; its real endpoints are
+`2.414211062373` and `2.414216062374`, with imaginary endpoints
+`+/- 0.000002500001` (binary64). The real-axis exclusion is unchanged.
+
+Run `python3 verify-coorbital-mixed-zero-mass-corner.py --reflected`.
+Together with the other square certificates, this gives explicit
+projected coverage at every finite noncolliding one-zero-weight
+contact. Independent review and the intervening positive-weight
+regions remain open.

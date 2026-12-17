@@ -1,4 +1,6 @@
 import sympy as s
+import sys
+ref = '--reflected' in sys.argv
 A=s.QQ.algebraic_field(s.sqrt(2),s.I)
 R=A.from_sympy(s.sqrt(2)); I=A.from_sympy(s.I)
 o=A.one; z=A.zero
@@ -39,6 +41,8 @@ class J:
 def F(d,k):
  return -2*k*d**4+(1+14*k-23*k*k)*d**3+(-7-13*k+71*k*k-63*k**3)*d*d+(12-35*k+42*k*k-27*k**3)*d-2*k
 def G(d,k,t):return t**3-t*t+d*k*t-d*k*k
+if ref:
+    R=-R
 d0=1-R; k0=3+2*R
 ts=[-1-R,(1+R/2)*(1+I),(1+R/2)*(1-I)]
 def lift(f,x):
@@ -72,9 +76,15 @@ import json
 lo,hi=-.4142135624030951,-.41421356234309514
 assert (1-Fraction(lo))**2>2>(1-Fraction(hi))**2
 H=[[lo,hi],[-3e-11,3e-11]]
+if ref:
+    lo,hi=2.414211062373,2.414216062374
+    radius=Fraction(1,400000)
+    assert (Fraction(lo)-1+radius)**2<2<(Fraction(hi)-1-radius)**2
+    assert Fraction(.000002500001)>radius
+    H=[[lo,hi],[-.000002500001,.000002500001]]
 qa=[[4,1,-2],[3,0,1],[3,1,14],[3,2,-23],[2,2,71],[2,3,-63],
     [1,0,12],[1,1,-35],[1,2,42],[1,3,-27],[2,0,-7],[2,1,-13],[0,1,-2]]
 d,k=s.symbols("d k")
 assert s.expand(F(d,k)-sum(c*d**i*k**j for i,j,c in qa))==0
 run(["node",str(Path(__file__).with_name("verify-coorbital-mixed-zero-mass-corner.js"))],
-    input=json.dumps([qa,H]),text=True,check=True)
+    input=json.dumps([qa,H,ref]),text=True,check=True)
