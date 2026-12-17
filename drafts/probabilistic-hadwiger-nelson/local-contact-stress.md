@@ -1,5 +1,11 @@
 # A local signed unit-contact stress required by any proper six-colouring
 
+**Regularization update.** [The companion proof](weak-measurable-to-baire.md)
+now gives the same-palette weak-measurable-to-Baire reduction. The
+failed approaches below remain counterexamples to those methods, not
+to the regularization theorem. The exceptional-contact conclusions
+therefore constrain a Baire representative of any hypothetical six-colouring.
+
 Suppose the Euclidean plane admits a proper six-colouring, with
 arbitrary colour classes. Fix a closed disk \(D\) of radius \(R>3\).
 A signed contact \((x,y,\sigma)\) in \(D\) is a limit of same-colour
@@ -663,10 +669,10 @@ On each orbit of their generated subgroup, reduction of the
 sum of coordinates modulo two (using a fixed orbit origin)
 gives a proper abstract two-colouring. That orbit selection
 does not supply Baire labels; this explains why abstract
-bipartiteness is not a shortcut. The unresolved conversion is
-specifically one preserving six labels and their category
-regularity, not one requiring all unit directions at the
-outset.
+bipartiteness is not a shortcut. This countable-direction formulation is a useful warning
+about graph-wise compactness; the companion proof achieves
+regularization by a different method, starting with the full
+weak displacement measure.
 
 ## Why finite directional compactness does not establish Baire regularity
 

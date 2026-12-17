@@ -1,0 +1,163 @@
+# Weak measurable colourings give Baire colourings with the same palette
+
+**Status.** Hand proof, awaiting independent review. The reduction
+does not decide whether the unit-distance chromatic number of the
+Euclidean plane is six or seven. It eliminates the Baire-regularity
+gap in using dense open partial colourings for that decision.
+
+Let \(\mu\) be a finite Borel measure on \(\mathbb R^d\) whose support
+is a compact symmetric set \(K\subset\mathbb R^d\setminus\{0\}\).
+Assume that \(\check\mu*\mu\) is absolutely continuous with respect
+to Lebesgue measure, where \(\check\mu(E)=\mu(-E)\).
+A weak proper \(k\)-colouring is a finite Lebesgue measurable
+partition \(A_1,\ldots,A_k\) up to a null set, with
+\[
+  1_{A_i}(x)1_{A_i}(x+u)=0
+  \quad\text{for }dx\,d\mu(u)\text{-almost every }(x,u)
+  \quad(1\le i\le k).
+\]
+In particular, the weak definition concerns the full displacement
+measure, so the same vanishing holds when the displacement measure
+is restricted to any Borel subset. No assertion about every individual
+direction is needed here.
+
+**Theorem.** Such a weak proper colouring yields disjoint open sets
+with dense union, with no difference in \(K\) within any one set.
+It also yields a total proper \(k\)-colouring for \(K\) in which
+each class has the Baire property.
+
+**Euclidean plane.** Take \(\mu\) to be normalized length measure on
+\(S^1\). Its reflected self-convolution is absolutely continuous:
+the two-angle difference map is nonsingular except at parallel
+directions, a product-measure zero set. By Definition 1.2 and
+Theorem 1.3 of
+[The Euclidean plane is not five-colorable](https://github.com/openai/math/tree/main/preprints/The-Euclidean-plane-is-not-five-colorable-September-23-2026),
+the existence of an unrestricted proper \(k\)-colouring is equivalent
+to the existence of a weak measurable \(k\)-colouring with the
+zero-defect product-measure condition above, for each positive
+integer \(k\). Consequently the unrestricted and Baire chromatic
+numbers coincide for the plane's unit-distance graph, and the
+dense open formulation has exactly the same minimum palette.
+The final extension below is by compactness and is not claimed
+to be Borel or Lebesgue measurable on the uncoloured remainder.
+
+## Local simultaneous incidence
+
+For a measured class \(A_i\) let \(F_i\) be its essential closed
+support, the complement of the union of open sets meeting it in
+zero area. Set \(V_i=\operatorname{int}F_i\). In any nonempty open
+subset of \(V_i\), \(A_i\) has positive measure.
+
+Fix an open ball \(B\) with compact closure, distinct labels
+\(1,\ldots,m\) (renumbered), and restrictions \(\mu_i\le\mu\) of
+positive mass with compact supports such that
+\[
+              B+\operatorname{supp}\mu_i\subset V_i
+              \qquad(1\le i\le m).
+\]
+Write \(g_i(x)=\int 1_{A_i}(x+u)\,d\mu_i(u)\). Then
+\(\int_B\prod_{i=1}^m g_i(x)\,dx>0\).
+
+Proceed by induction on the number of factors, starting with
+the empty product. If the previous product has positive
+integral on \(B\), choose a nonnegative continuous function
+\(b\) with compact support in \(B\) which still picks up
+positive integral. Set
+\[
+  h(y)=\int b(y-u)\prod_{i<j}g_i(y-u)\,d\mu_j(u)
+\]
+for the next index \(j\). This function is continuous.
+Indeed the difference of its values at \(y+a,y\) is bounded
+by a term involving the uniform modulus of continuity of
+\(b\) and a finite sum of terms, up to fixed bounded constants,
+of the form
+\[
+ \iint |1_{A_i}(y+a-u+v)-1_{A_i}(y-u+v)|
+              \,d\mu_i(v)\,d\mu_j(u).
+\]
+This follows by expanding the difference of the bounded
+product one factor at a time. The distribution of \(v-u\)
+is dominated by \(\check\mu*\mu\), so has an integrable
+compactly supported density. Truncate that density at a
+large finite value. For the bounded part, local \(L^1\)
+continuity under translations of \(1_{A_i}\) gives convergence
+to zero (uniformly for \(y\) in a compact set); for the tail,
+bound the indicator difference by one and use the arbitrarily
+small integral of the tail. This proves the claim, including
+the case of no previous factors, where ordinary continuity
+of \(b\) alone is enough.
+
+The integral of \(h\) is positive by Fubini. Its positivity
+set is open and is contained in \(B+\operatorname{supp}\mu_j
+\subset V_j\). Thus \(A_j\) has positive measure in that
+positivity set, and
+\[
+              0<\int 1_{A_j}(y)h(y)\,dy
+                =\int b(x)\prod_{i\le j}g_i(x)\,dx.
+\]
+This proves the induction. In particular, unlike unlocalized
+angular estimates for one proper label, the argument uses
+actual essential support at each chosen translated patch.
+
+## Selecting exact open classes
+
+Remove the boundaries of the finitely many closed sets \(F_i\).
+The remaining set \(R\) is open dense, and at each of its
+points the palette
+\[
+                  P(x)=\{i:x\in F_i\}=\{i:x\in V_i\}
+\]
+is nonempty and locally constant. Outside this palette there
+is no colour mass in a sufficiently small neighbourhood.
+
+Fix \(x\in R\). If for every \(i\in P(x)\) one had
+\((x+K)\cap V_i\ne\varnothing\), choose the corresponding
+displacement \(u_i\in K\). By openness and full support of
+\(\mu\), choose a positive-mass compactly supported
+restriction \(\mu_i\) near \(u_i\) and a common small ball
+\(B\ni x\) with palette \(P(x)\) and
+\(B+\operatorname{supp}\mu_i\subset V_i\). The incidence
+argument gives a positive-area subset of \(B\) on which
+all \(g_i,\ i\in P(x)\), are positive. Almost every point
+there has an actual label \(i\in P(x)\), whereas the weak
+condition and Fubini give \(1_{A_i}g_i=0\) almost everywhere.
+This is a contradiction.
+
+Hence at every point of \(R\) at least one member of its own
+palette satisfies \((x+K)\cap V_i=\varnothing\).
+Define the closed sets and open candidates
+\[
+          S_i=\mathbb R^d\setminus(V_i-K),\qquad
+          U_i=V_i\cap\operatorname{int}S_i.
+\]
+On each open region of a fixed palette \(P\), the finitely
+many \(S_i,\ i\in P\), cover that region. The union of their
+interiors is dense there: discard the finitely many
+boundaries of the closed sets. Thus \(\bigcup_i U_i\) is
+dense in \(R\), hence in the whole space. Within \(U_i\) no
+pair has displacement in \(K\), since a point of \(S_i\)
+has no such neighbour in \(V_i\). To make the sets disjoint,
+put \(O_i=U_i\setminus\bigcup_{j<i}\overline{U_j}\).
+Their union is still dense, since away from the finite
+union of the boundaries of the \(U_i\) the first available
+index is retained.
+
+Finally every finite family of colour and edge constraints
+on the original vertices, including the prescribed colours
+on finitely many points of the \(O_i\), can be satisfied.
+A common arbitrarily small translation puts all these
+vertices in the dense open union of the \(O_i\), by the
+finite intersection of its translates. Already prescribed
+vertices stay in their original open sets if the translation
+is sufficiently small, and all displacements are unchanged.
+Compactness of the product of finite colour palettes yields
+a proper total extension. Each class agrees with \(O_i\)
+outside their closed nowhere dense complement, and thus
+has the Baire property.
+
+This closes the same-palette regularization step for the
+planar problem. In particular, the exceptional-contact
+obstruction in [the stress note](local-contact-stress.md)
+now constrains a Baire model of any hypothetical six-colouring.
+It does not show that the exceptional points of that model
+are locally finite or that their unit contacts cannot occur.
