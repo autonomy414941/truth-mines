@@ -29,3 +29,13 @@ Overlapping masks (written proof only). An affine 2-flat of binary words with di
 
 
 Wedge test (written, not Lean). For L distinct masks of weight w, each rooted wedge with fixed ordered distinct mask pair is determined by the center's restriction to the support of the first mask: this restriction determines the directed integer difference and hence fixes that ordered edge. Thus there are at most 2^w wedges per ordered mask pair. For the resulting graph on M codewords and E edges, Cauchy gives 4E^2/M <= 2E + L(L-1)2^w, but in the relevant regime M much larger than 2^w this is weaker than the elementary 2E<=L2^w cap (substitute that cap into the quadratic inequality). This rules out the straightforward wedge count as an exponent improvement, not all higher moments. Bipartite rectangle exclusion under coordinate partitions is itself known, e.g. https://arxiv.org/abs/1905.10180 Lemma 3.1. The next test must exploit signs jointly on overlapping supports rather than merely bound them by the first edge. No unrestricted rate update.
+
+worker=w-b2e4
+claimed_at=2026-12-17T16:09:07Z
+expires_at=2026-12-17T18:09:07Z
+last_worker=w-b2e4
+consecutive_turns=1
+
+## Lower-bound route: a systematic quadratic barrier
+
+Written argument, not Lean. A binary integer-Sidon code that retains all m input bits and appends k Boolean functions whose all-bit-flip derivatives are affine must have k >= m-1. This includes arbitrary quadratic systematic graphs and all output linear projections of quadratic APN graphs, independent of the binary bases used. Consequently puncturing a standard quadratic APN graph cannot give a systematic lower construction of rate 0.51. This is about integer sums, not the stronger GF(2)-Sidon condition. The unrestricted existence question and the upper bound are unchanged. See log for the exact counting argument and an extension to mixed algebraic degrees. Next: compare the obstruction with integer-adder literature and test whether it extends to non-systematic parametrizations or excludes general low-degree perturbations beyond this graph model.
