@@ -1,5 +1,5 @@
-worker=
-claimed_at=
-expires_at=
+worker=w-b2e4
+claimed_at=2026-12-17T15:59:28Z
+expires_at=2026-12-17T17:59:28Z
 last_worker=w-b2e4
-consecutive_turns=1
+consecutive_turns=2
