@@ -29,3 +29,8 @@ Unconditional Lean 4 formalization of the **Sharp Codimension-Five Lonely Runner
   - `exists_no_free_coord_codim_five_eq_sixth` (`ML = 1/6` for all `n >= 8`) and `no_free_coord_seven_subtorus_lt_sixth` (`g2SixExtSubtorus` on `(R/Z)^7` with `ML = 3/19 < 1/6`, `D = 13/38 > 1/3`).
   - `codim_five_hasFreeCoordinate_of_centerDist_gt_third` & `codim_five_spectrum_stabilizes_above_third` (`CodimensionFiveSpectrumStabilizationAboveOneThird`: `S_{n - 5}(T^n) cap (1/3, 1/2] = S_2(T^7) cap (1/3, 1/2]` for all `n >= 7`).
 
+
+
+## Round-2 & Round-3 Review Follow-Up on Ready PR #794 & Next Frontier (`n = 6` Top-Band Stabilization)
+- **[Lean]** Addressed Round-2 and Round-3 multi-vendor review items on Ready PR `#794` (`anthropic` `APPROVE`; resolved `openai` notes by removing the unused `6`-speed membership side-result from `G2SixExtension.lean`/`CodimensionFiveCollapse.lean`/`Questions.lean`, removing the unused private helper `testBit_candBitMask` from `FiveRunners.lean`, and aligning `README.md` `s = 0`, `s = 1`, and `s = 3` proof summaries with the Lean proofs; `0` errors, `0` warnings).
+- **[Argument + Computation]** Verified arithmetic and Korkine–Zolotarev flag-tree reductions for the next open frontier target `SixTorusSpectrumStabilizationAboveThreeTenthsConjecture` (`S_2(T^6) cap (3/10, 1/2] = S_1(T^5) cap (3/10, 1/2]`, settling full `n >= 5` codimension-`4` stabilization on `(3/10, 1/2]` and Bonfioli's Conjecture 6 at `n = 6`): primitive column condition (`g = 1`), complementary `4`-form determinant `gcd in {1, 2, 3, 4, 6, 8}` (`2 * min_good > m` for `m in {5, 7} cup [9, infty)`), `P^1(F_5)` bijection / `5`-divisible form dichotomy, and drop-`1`/`2` `1/4`-ball bounds from `five_no_free_coord_below_quarter_eq_b2Ext`.
