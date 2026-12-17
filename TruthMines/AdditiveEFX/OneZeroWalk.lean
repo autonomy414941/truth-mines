@@ -973,6 +973,1620 @@ theorem one_zero_reduces_to_cardA_eq_two
     exact hcardA2 wS M₁ M₂ hposS hstrictS hmwS hN₀S h0 h1 h2 h3 hM₁ hM₁₂ hβ32 hβ21 hβ10 hunfS hlowS
   · exact exists_one_zero_of_cardA_eq_one hposS hstrictS (by omega) h0 h1 h2 h3 M₁ M₂
 
+/-- **Impossibility of `obs_k0` on `(d₁, 1, 0)` in `s₀ ∈ A` (`1 < |N₀|`)**:
+At `d₂ = 1, d₃ = 0` (`1 ≤ d₁`), the `s₀ ∈ {0, 1}` branch of `b2_s0A_dichotomy` can never fail via
+`obs_k0`: priority `hc_prio b₂ s₀` with `0 < w b₂ 0 * σ b₂ ≤ P s₀` rules out `c b₂ < c s₀`, while
+`c b₁ < c s₀` forces `P s₀ < w b₁ 1 * σ b₁ < D` (hence `b₁, b₂ ∉ N₀`) and combines with `hPs0_lb`
+and `hw_s0_ap` to push either `s₀` or `ap` out of `N₀`, contradicting `1 < |N₀|`. -/
+lemma conc_d2_eq_one_s0A_no_obs_k0
+    {w : Fin 4 → Fin 3 → ℤ} (hpos : IsPosTypeProfile w)
+    (h0A : w 0 2 < w 0 1) (h1A : w 1 2 < w 1 1)
+    (h2B : w 2 1 < w 2 2) (h3B : w 3 1 < w 3 2)
+    (hN₀ : 1 < (Finset.univ.filter (fun i : Fin 4 => w i 1 < w i 0 ∧ w i 2 < w i 0)).card)
+    {d₁ : ℕ}
+    {s₀ ap b₁ b₂ : Fin 4} {P : Fin 4 → ℤ} {c : Fin 4 → ℕ}
+    (hs0_A : s₀ = 0 ∨ s₀ = 1)
+    (hap : ap = if s₀ = 0 then 1 else 0)
+    (hb_pair : (b₁ = 2 ∧ b₂ = 3) ∨ (b₁ = 3 ∧ b₂ = 2))
+    (hPb2 : P b₂ = 0)
+    (hPb1 : P b₁ = w b₁ 1 * (∏ l ∈ (Finset.univ : Finset (Fin 4)).erase b₁, w l 2))
+    (hPs0_lb :
+      let σ : Fin 4 → ℤ := fun i => ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase i, w l 2
+      min (P b₁ + w s₀ 0 * σ s₀ - w s₀ 1 * σ s₀)
+        (P b₁ + ((d₁ : ℤ) - 1) * (w ap 1 * σ ap) +
+          w s₀ 0 * σ s₀ - (d₁ : ℤ) * (w s₀ 1 * σ s₀)) ≤ P s₀)
+    (hPs0_ge : w b₂ 0 * (∏ l ∈ (Finset.univ : Finset (Fin 4)).erase b₂, w l 2) ≤ P s₀)
+    (hw_s0_ap :
+      let σ : Fin 4 → ℤ := fun i => ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase i, w l 2
+      w ap 0 * σ ap + (d₁ : ℤ) * (w s₀ 1 * σ s₀) ≤
+        w s₀ 0 * σ s₀ + (d₁ : ℤ) * (w ap 1 * σ ap))
+    (hc_prio : ∀ i j : Fin 4, w i 1 < w i 2 → w j 2 ≤ w j 1 → 1 ≤ c j →
+      P j + ((c j - 1 : ℕ) : ℤ) * (∏ l : Fin 4, w l 2) + 1 ≤
+        P i + (c i : ℤ) * (∏ l : Fin 4, w l 2)) :
+    ¬ (1 ≤ c s₀ ∧
+      ((w b₁ 0 < w b₁ 2 ∧ w b₁ 1 + (c b₁ : ℤ) * w b₁ 2 < (c s₀ : ℤ) * w b₁ 2) ∨
+       (w b₂ 0 < w b₂ 2 ∧ (c b₂ : ℤ) * w b₂ 2 < (c s₀ : ℤ) * w b₂ 2))) := by
+  rintro ⟨hcs0, hbranch⟩
+  let D : ℤ := ∏ l : Fin 4, w l 2
+  let σ : Fin 4 → ℤ := fun i => ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase i, w l 2
+  have hprod_pos : ∀ s : Finset (Fin 4), 0 < ∏ l ∈ s, w l 2 := fun s =>
+    Finset.prod_induction _ (0 < ·) (fun _ _ => mul_pos) zero_lt_one (fun l _ => hpos l 2)
+  have hD_pos : 0 < D := hprod_pos Finset.univ
+  have hσ_pos : ∀ i : Fin 4, 0 < σ i := fun i => hprod_pos _
+  have hσD : ∀ i : Fin 4, w i 2 * σ i = D := fun i =>
+    Finset.mul_prod_erase Finset.univ (fun l => w l 2) (Finset.mem_univ i)
+  have hs0_21 : w s₀ 2 < w s₀ 1 := by rcases hs0_A with rfl | rfl <;> assumption
+  have hb1_12 : w b₁ 1 < w b₁ 2 := by rcases hb_pair with ⟨rfl, _⟩ | ⟨rfl, _⟩ <;> assumption
+  have hb2_12 : w b₂ 1 < w b₂ 2 := by rcases hb_pair with ⟨_, rfl⟩ | ⟨_, rfl⟩ <;> assumption
+  have hcov : ∀ z : Fin 4, z = s₀ ∨ z = ap ∨ z = b₁ ∨ z = b₂ := by
+    intro z
+    rcases hs0_A with hs | hs <;> rcases hb_pair with ⟨hb1, hb2⟩ | ⟨hb1, hb2⟩ <;>
+      (rw [hap, hs, hb1, hb2]; fin_cases z <;> simp)
+  rcases hbranch with ⟨hb1_02, hb1_lt⟩ | ⟨_, hb2_lt⟩
+  · have hcb1_lt : (c b₁ : ℤ) * w b₁ 2 < (c s₀ : ℤ) * w b₁ 2 := by
+      linarith [hpos b₁ 1]
+    have hcb1_lt' : (c b₁ : ℤ) < (c s₀ : ℤ) :=
+      lt_of_mul_lt_mul_right hcb1_lt (le_of_lt (hpos b₁ 2))
+    have hcb1_le : (c b₁ : ℤ) ≤ ((c s₀ - 1 : ℕ) : ℤ) := by omega
+    have hcb1_D : (c b₁ : ℤ) * D ≤ ((c s₀ - 1 : ℕ) : ℤ) * D :=
+      mul_le_mul_of_nonneg_right hcb1_le (le_of_lt hD_pos)
+    have hpr1 := hc_prio b₁ s₀ hb1_12 (le_of_lt hs0_21) hcs0
+    change P s₀ + ((c s₀ - 1 : ℕ) : ℤ) * D + 1 ≤ P b₁ + (c b₁ : ℤ) * D at hpr1
+    have hPs0_lt_Pb1 : P s₀ < P b₁ := by linarith
+    have hPb1_lt_D : P b₁ < D := by
+      rw [hPb1, ← hσD b₁]
+      exact mul_lt_mul_of_pos_right hb1_12 (hσ_pos b₁)
+    have hb2_02 : w b₂ 0 < w b₂ 2 := by
+      have h1 : w b₂ 0 * σ b₂ < w b₂ 2 * σ b₂ := by
+        rw [hσD b₂]; linarith [hPs0_ge, hPs0_lt_Pb1, hPb1_lt_D]
+      exact lt_of_mul_lt_mul_right h1 (le_of_lt (hσ_pos b₂))
+    let N₀ : Finset (Fin 4) :=
+      Finset.univ.filter (fun i : Fin 4 => w i 1 < w i 0 ∧ w i 2 < w i 0)
+    change 1 < N₀.card at hN₀
+    have hb1_not : b₁ ∉ N₀ := by
+      intro hm; linarith [(Finset.mem_filter.mp hm).2.2]
+    have hb2_not : b₂ ∉ N₀ := by
+      intro hm; linarith [(Finset.mem_filter.mp hm).2.2]
+    change min (P b₁ + w s₀ 0 * σ s₀ - w s₀ 1 * σ s₀)
+      (P b₁ + ((d₁ : ℤ) - 1) * (w ap 1 * σ ap) +
+        w s₀ 0 * σ s₀ - (d₁ : ℤ) * (w s₀ 1 * σ s₀)) ≤ P s₀ at hPs0_lb
+    change w ap 0 * σ ap + (d₁ : ℤ) * (w s₀ 1 * σ s₀) ≤
+      w s₀ 0 * σ s₀ + (d₁ : ℤ) * (w ap 1 * σ ap) at hw_s0_ap
+    rcases min_cases (P b₁ + w s₀ 0 * σ s₀ - w s₀ 1 * σ s₀)
+        (P b₁ + ((d₁ : ℤ) - 1) * (w ap 1 * σ ap) +
+          w s₀ 0 * σ s₀ - (d₁ : ℤ) * (w s₀ 1 * σ s₀)) with ⟨hmin, _⟩ | ⟨hmin, _⟩
+    · rw [hmin] at hPs0_lb
+      have hs0_lt : w s₀ 0 * σ s₀ < w s₀ 1 * σ s₀ := by linarith
+      have hs0_01 : w s₀ 0 < w s₀ 1 :=
+        lt_of_mul_lt_mul_right hs0_lt (le_of_lt (hσ_pos s₀))
+      have hs0_not : s₀ ∉ N₀ := by
+        intro hm; linarith [(Finset.mem_filter.mp hm).2.1]
+      have hsub : N₀ ⊆ {ap} := by
+        intro z hz
+        rcases hcov z with rfl | rfl | rfl | rfl
+        · exact False.elim (hs0_not hz)
+        · simp
+        · exact False.elim (hb1_not hz)
+        · exact False.elim (hb2_not hz)
+      have hcard := Finset.card_le_card hsub
+      simp at hcard; omega
+    · rw [hmin] at hPs0_lb
+      have hap_lt : w ap 0 * σ ap < w ap 1 * σ ap := by linarith
+      have hap_01 : w ap 0 < w ap 1 :=
+        lt_of_mul_lt_mul_right hap_lt (le_of_lt (hσ_pos ap))
+      have hap_not : ap ∉ N₀ := by
+        intro hm; linarith [(Finset.mem_filter.mp hm).2.1]
+      have hsub : N₀ ⊆ {s₀} := by
+        intro z hz
+        rcases hcov z with rfl | rfl | rfl | rfl
+        · simp
+        · exact False.elim (hap_not hz)
+        · exact False.elim (hb1_not hz)
+        · exact False.elim (hb2_not hz)
+      have hcard := Finset.card_le_card hsub
+      simp at hcard; omega
+  · have hαb2_pos : 0 < w b₂ 0 * σ b₂ := mul_pos (hpos b₂ 0) (hσ_pos b₂)
+    have hpr2 := hc_prio b₂ s₀ hb2_12 (le_of_lt hs0_21) hcs0
+    change P s₀ + ((c s₀ - 1 : ℕ) : ℤ) * D + 1 ≤ P b₂ + (c b₂ : ℤ) * D at hpr2
+    rw [hPb2, zero_add] at hpr2
+    have hlt_D : ((c s₀ - 1 : ℕ) : ℤ) * D < (c b₂ : ℤ) * D := by linarith [hPs0_ge]
+    have hlt_c : ((c s₀ - 1 : ℕ) : ℤ) < (c b₂ : ℤ) :=
+      lt_of_mul_lt_mul_right hlt_D (le_of_lt hD_pos)
+    have hcs0_le : (c s₀ : ℤ) ≤ (c b₂ : ℤ) := by omega
+    have hmul : (c s₀ : ℤ) * w b₂ 2 ≤ (c b₂ : ℤ) * w b₂ 2 :=
+      mul_le_mul_of_nonneg_right hcs0_le (le_of_lt (hpos b₂ 2))
+    linarith
+
+/-- **Even-`M₂` Balanced-Top `s₀ ∈ A` `obs_b` Parity & Surplus Bound Lemma**:
+At any near-balanced 3-slot partition `(d₁, d₂, d₃)` (`1 ≤ d₃ ≤ d₂ ≤ d₁ ≤ d₃ + 1`) with
+`M₂ % 2 = 0`, whenever the `s₀ ∈ {0, 1}` branch of `b2_s0A_dichotomy` fails via `obs_b`
+(`(c b₁ + c b₂) % 2 = 1` and `d₂ = d₃ + 1 → c b₂ = c b₁ + 1 ∧ 2 * w b₁ 1 < w b₁ 2`):
+1. `c b₂ = c b₁ + 1`, `c b₁ + 1 ≤ M₂ / 2`, and `c b₂ ≤ M₂ / 2`;
+2. `(c s₀ + c ap) % 2 = 1`, so `1 ≤ c s₀ ∨ 1 ≤ c ap`;
+3. if `1 ≤ c s₀`, then `P s₀ < P b₁ + ((M₂ / 2 - 1 : ℕ) : ℤ) * D` and at least one `a ∈ {s₀, ap}`
+   satisfies `w a 0 * σ a < (d₂ : ℤ) * (w a 1 * σ a) + ((M₂ / 2 - 1 : ℕ) : ℤ) * D`;
+4. if `1 ≤ c ap`, then `P ap < P b₁ + ((M₂ / 2 - 1 : ℕ) : ℤ) * D`, forcing `d₁ = d₂` and
+   `c ap = 1` whenever `c b₁ = M₂ / 2 - 1` (i.e. `c s₀ + c ap = 1`). -/
+lemma bal_top_s0A_even_M2_obs_b_bounds
+    {w : Fin 4 → Fin 3 → ℤ} (hpos : IsPosTypeProfile w)
+    {d₁ d₂ d₃ M₂ : ℕ} (_hd3 : 1 ≤ d₃) (hd32 : d₃ ≤ d₂) (hd21 : d₂ ≤ d₁) (hd13 : d₁ ≤ d₃ + 1)
+    (hM₂_pos : 2 ≤ M₂) (hM₂_even : M₂ % 2 = 0)
+    {s₀ ap b₁ b₂ : Fin 4} {P : Fin 4 → ℤ} {c : Fin 4 → ℕ}
+    (hs0_21 : w s₀ 2 < w s₀ 1) (hap_21 : w ap 2 < w ap 1)
+    (hb1_12 : w b₁ 1 < w b₁ 2) (hb2_12 : w b₂ 1 < w b₂ 2)
+    (hc_sum : c s₀ + c ap + c b₁ + c b₂ = M₂)
+    (_hPb2 : P b₂ = (d₃ : ℤ) * (w b₂ 1 * (∏ l ∈ (Finset.univ : Finset (Fin 4)).erase b₂, w l 2)))
+    (hPb1 : P b₁ = P b₂ + ((d₂ : ℤ) - (d₃ : ℤ)) *
+      (w b₁ 1 * (∏ l ∈ (Finset.univ : Finset (Fin 4)).erase b₁, w l 2)))
+    (hPap_gap : ((d₁ : ℤ) - (d₂ : ℤ)) * (∏ l : Fin 4, w l 2) ≤ P ap - P b₁)
+    (hPs0_lb :
+      let σ : Fin 4 → ℤ := fun i => ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase i, w l 2
+      min (P b₁ + w s₀ 0 * σ s₀ - (d₂ : ℤ) * (w s₀ 1 * σ s₀))
+        (P b₁ + ((d₁ : ℤ) - (d₂ : ℤ)) * (w ap 1 * σ ap) +
+          w s₀ 0 * σ s₀ - (d₁ : ℤ) * (w s₀ 1 * σ s₀)) ≤ P s₀)
+    (hw_s0_ap :
+      let σ : Fin 4 → ℤ := fun i => ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase i, w l 2
+      w ap 0 * σ ap + (d₁ : ℤ) * (w s₀ 1 * σ s₀) ≤
+        w s₀ 0 * σ s₀ + (d₁ : ℤ) * (w ap 1 * σ ap))
+    (hc_water : ∀ i j : Fin 4, 1 ≤ c j →
+      P j + ((c j - 1 : ℕ) : ℤ) * (∏ l : Fin 4, w l 2) ≤ P i + (c i : ℤ) * (∏ l : Fin 4, w l 2))
+    (hc_prio : ∀ i j : Fin 4, w i 1 < w i 2 → w j 2 ≤ w j 1 → 1 ≤ c j →
+      P j + ((c j - 1 : ℕ) : ℤ) * (∏ l : Fin 4, w l 2) + 1 ≤
+        P i + (c i : ℤ) * (∏ l : Fin 4, w l 2))
+    (hobs_b : (c b₁ + c b₂) % 2 = 1 ∧
+      (d₂ = d₃ + 1 → c b₂ = c b₁ + 1 ∧ 2 * w b₁ 1 < w b₁ 2)) :
+    let σ : Fin 4 → ℤ := fun i => ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase i, w l 2
+    let D : ℤ := ∏ l : Fin 4, w l 2
+    (c b₂ = c b₁ + 1 ∨ (d₂ = d₃ ∧ c b₁ = c b₂ + 1)) ∧
+    min (c b₁) (c b₂) + 1 ≤ M₂ / 2 ∧
+    max (c b₁) (c b₂) ≤ M₂ / 2 ∧
+    (c s₀ + c ap) % 2 = 1 ∧
+    (1 ≤ c s₀ →
+      P s₀ < P b₁ + ((M₂ / 2 - 1 : ℕ) : ℤ) * D ∧
+      ((w s₀ 0 * σ s₀ < (d₂ : ℤ) * (w s₀ 1 * σ s₀) + ((M₂ / 2 - 1 : ℕ) : ℤ) * D) ∨
+       (w ap 0 * σ ap < (d₂ : ℤ) * (w ap 1 * σ ap) + ((M₂ / 2 - 1 : ℕ) : ℤ) * D))) ∧
+    (1 ≤ c ap →
+      P ap < P b₁ + ((M₂ / 2 - 1 : ℕ) : ℤ) * D ∧
+      (d₁ : ℤ) - (d₂ : ℤ) + ((c ap - 1 : ℕ) : ℤ) < ((M₂ / 2 - 1 : ℕ) : ℤ)) := by
+  intro σ D
+  have hprod_pos : ∀ s : Finset (Fin 4), 0 < ∏ l ∈ s, w l 2 := fun s =>
+    Finset.prod_induction _ (0 < ·) (fun _ _ => mul_pos) zero_lt_one (fun l _ => hpos l 2)
+  have hD_pos : 0 < D := hprod_pos Finset.univ
+  have hcb_step : c b₂ = c b₁ + 1 ∨ (d₂ = d₃ ∧ c b₁ = c b₂ + 1) := by
+    by_cases hd23 : d₂ = d₃ + 1
+    · exact Or.inl (hobs_b.2 hd23).1
+    · have hd2_eq : d₂ = d₃ := by omega
+      have hP_eq : P b₁ = P b₂ := by rw [hPb1, hd2_eq]; ring
+      have hle1 : c b₁ ≤ c b₂ + 1 := by
+        by_cases h1 : 1 ≤ c b₁
+        · have hw := hc_water b₂ b₁ h1
+          change P b₁ + ((c b₁ - 1 : ℕ) : ℤ) * D ≤ P b₂ + (c b₂ : ℤ) * D at hw
+          rw [hP_eq] at hw
+          have hmul : ((c b₁ - 1 : ℕ) : ℤ) * D ≤ (c b₂ : ℤ) * D := by linarith
+          have hc : ((c b₁ - 1 : ℕ) : ℤ) ≤ (c b₂ : ℤ) :=
+            le_of_mul_le_mul_right hmul hD_pos
+          omega
+        · omega
+      have hle2 : c b₂ ≤ c b₁ + 1 := by
+        by_cases h2 : 1 ≤ c b₂
+        · have hw := hc_water b₁ b₂ h2
+          change P b₂ + ((c b₂ - 1 : ℕ) : ℤ) * D ≤ P b₁ + (c b₁ : ℤ) * D at hw
+          rw [hP_eq] at hw
+          have hmul : ((c b₂ - 1 : ℕ) : ℤ) * D ≤ (c b₁ : ℤ) * D := by linarith
+          have hc : ((c b₂ - 1 : ℕ) : ℤ) ≤ (c b₁ : ℤ) :=
+            le_of_mul_le_mul_right hmul hD_pos
+          omega
+        · omega
+      have hpar := hobs_b.1
+      by_cases hEq : c b₂ = c b₁
+      · rw [hEq] at hpar; omega
+      · by_cases hLt : c b₂ = c b₁ + 1
+        · exact Or.inl hLt
+        · exact Or.inr ⟨hd2_eq, by omega⟩
+  have hpar_A : (c s₀ + c ap) % 2 = 1 := by
+    rcases hcb_step with h | ⟨_, h⟩
+    · have : c s₀ + c ap = M₂ - (2 * c b₁ + 1) := by omega
+      omega
+    · have : c s₀ + c ap = M₂ - (2 * c b₂ + 1) := by omega
+      omega
+  have hmin_hi : min (c b₁) (c b₂) + 1 ≤ M₂ / 2 := by
+    rcases hcb_step with h | ⟨_, h⟩ <;> omega
+  have hmax_hi : max (c b₁) (c b₂) ≤ M₂ / 2 := by
+    rcases hcb_step with h | ⟨_, h⟩ <;> omega
+  have hprio_ub : ∀ a : Fin 4, w a 2 < w a 1 → 1 ≤ c a →
+      P a + ((c a - 1 : ℕ) : ℤ) * D + 1 ≤ P b₁ + ((M₂ / 2 - 1 : ℕ) : ℤ) * D := by
+    intro a ha21 hca
+    rcases hcb_step with h | ⟨hd2_eq, h⟩
+    · have hpr := hc_prio b₁ a hb1_12 (le_of_lt ha21) hca
+      change P a + ((c a - 1 : ℕ) : ℤ) * D + 1 ≤ P b₁ + (c b₁ : ℤ) * D at hpr
+      have hle : (c b₁ : ℤ) ≤ ((M₂ / 2 - 1 : ℕ) : ℤ) := by omega
+      have hD : (c b₁ : ℤ) * D ≤ ((M₂ / 2 - 1 : ℕ) : ℤ) * D :=
+        mul_le_mul_of_nonneg_right hle (le_of_lt hD_pos)
+      linarith
+    · have hP_eq : P b₁ = P b₂ := by rw [hPb1, hd2_eq]; ring
+      have hpr := hc_prio b₂ a hb2_12 (le_of_lt ha21) hca
+      change P a + ((c a - 1 : ℕ) : ℤ) * D + 1 ≤ P b₂ + (c b₂ : ℤ) * D at hpr
+      have hle : (c b₂ : ℤ) ≤ ((M₂ / 2 - 1 : ℕ) : ℤ) := by omega
+      have hD : (c b₂ : ℤ) * D ≤ ((M₂ / 2 - 1 : ℕ) : ℤ) * D :=
+        mul_le_mul_of_nonneg_right hle (le_of_lt hD_pos)
+      linarith
+  refine ⟨hcb_step, hmin_hi, hmax_hi, hpar_A, ?_, ?_⟩
+  · intro hcs0
+    have hpr := hprio_ub s₀ hs0_21 hcs0
+    have hnn : 0 ≤ ((c s₀ - 1 : ℕ) : ℤ) * D :=
+      mul_nonneg (Nat.cast_nonneg _) (le_of_lt hD_pos)
+    have hPs0_ub : P s₀ < P b₁ + ((M₂ / 2 - 1 : ℕ) : ℤ) * D := by linarith
+    refine ⟨hPs0_ub, ?_⟩
+    change min (P b₁ + w s₀ 0 * σ s₀ - (d₂ : ℤ) * (w s₀ 1 * σ s₀))
+      (P b₁ + ((d₁ : ℤ) - (d₂ : ℤ)) * (w ap 1 * σ ap) +
+        w s₀ 0 * σ s₀ - (d₁ : ℤ) * (w s₀ 1 * σ s₀)) ≤ P s₀ at hPs0_lb
+    change w ap 0 * σ ap + (d₁ : ℤ) * (w s₀ 1 * σ s₀) ≤
+      w s₀ 0 * σ s₀ + (d₁ : ℤ) * (w ap 1 * σ ap) at hw_s0_ap
+    rcases min_cases (P b₁ + w s₀ 0 * σ s₀ - (d₂ : ℤ) * (w s₀ 1 * σ s₀))
+        (P b₁ + ((d₁ : ℤ) - (d₂ : ℤ)) * (w ap 1 * σ ap) +
+          w s₀ 0 * σ s₀ - (d₁ : ℤ) * (w s₀ 1 * σ s₀)) with ⟨hmin, _⟩ | ⟨hmin, _⟩
+    · rw [hmin] at hPs0_lb
+      left; linarith
+    · rw [hmin] at hPs0_lb
+      right; linarith
+  · intro hcap
+    have hpr := hprio_ub ap hap_21 hcap
+    have hnn : 0 ≤ ((c ap - 1 : ℕ) : ℤ) * D :=
+      mul_nonneg (Nat.cast_nonneg _) (le_of_lt hD_pos)
+    have hPap_ub : P ap < P b₁ + ((M₂ / 2 - 1 : ℕ) : ℤ) * D := by linarith
+    change ((d₁ : ℤ) - (d₂ : ℤ)) * D ≤ P ap - P b₁ at hPap_gap
+    have hmul_lt : ((d₁ : ℤ) - (d₂ : ℤ) + ((c ap - 1 : ℕ) : ℤ)) * D <
+        ((M₂ / 2 - 1 : ℕ) : ℤ) * D := by
+      have : ((d₁ : ℤ) - (d₂ : ℤ) + ((c ap - 1 : ℕ) : ℤ)) * D =
+          ((d₁ : ℤ) - (d₂ : ℤ)) * D + ((c ap - 1 : ℕ) : ℤ) * D := by ring
+      linarith
+    exact ⟨hPap_ub, lt_of_mul_lt_mul_right hmul_lt (le_of_lt hD_pos)⟩
+
+/-- **Sharp Two-Slot (`d₃ = 0`) `s₀ ∈ B` Walrasian & 5-Way `k = 1` Envy Extraction**:
+When `s₀ = π.symm 0 ∈ {2, 3}` in `exists_b2_alpha_prio_base` on `(0, d₁, d₂, 0)` (`1 ≤ d₂ ≤ d₁`,
+`d₁ + d₂ = M₁`), without any `P u₂ < d₂ * D` bailout, `P s₀ = α s₀`, `P u₃ = 0`,
+`c s₀ ≤ c u₃`, `c u₁ ≤ c u₃`, `c u₂ ≤ c u₃`, all Walrasian `P u₁, P u₂` bounds hold, and any
+`EFX₀` failure reduces directly to one of the five `k = 1` envy inequalities. -/
+theorem s0B_two_slot_sharp_of_witness
+    {w : Fin 4 → Fin 3 → ℤ} (hpos : IsPosTypeProfile w)
+    (h0A : w 0 2 < w 0 1) (h1A : w 1 2 < w 1 1)
+    (h2B : w 2 1 < w 2 2) (h3B : w 3 1 < w 3 2)
+    (hN₀ : 1 < (Finset.univ.filter (fun i : Fin 4 => w i 1 < w i 0 ∧ w i 2 < w i 0)).card)
+    {d₁ d₂ M₂ : ℕ} (hd₂_pos : 1 ≤ d₂) (hd_ord : d₂ ≤ d₁)
+    (π : Equiv.Perm (Fin 4)) (P : Fin 4 → ℤ) (c : Fin 4 → ℕ)
+    (hc_sum : ∑ i : Fin 4, c i = M₂)
+    (hy_other :
+      let y₀ : Fin 4 → Fin 3 → ℕ := fun r k =>
+        if r = 0 then (if k = 0 then 1 else if k = 1 then 0 else 0)
+        else if r = 1 then (if k = 1 then d₁ else 0)
+        else if r = 2 then (if k = 1 then d₂ else 0)
+        else (if k = 1 then 0 else 0)
+      ∀ i : Fin 4, i ≠ π.symm 0 → y₀ (π i) 0 = 0 ∧ y₀ (π i) 2 = 0)
+    (hy_ord :
+      let σ : Fin 4 → ℤ := fun i => ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase i, w l 2
+      let y₀ : Fin 4 → Fin 3 → ℕ := fun r k =>
+        if r = 0 then (if k = 0 then 1 else if k = 1 then 0 else 0)
+        else if r = 1 then (if k = 1 then d₁ else 0)
+        else if r = 2 then (if k = 1 then d₂ else 0)
+        else (if k = 1 then 0 else 0)
+      ∀ i j : Fin 4, i ≠ π.symm 0 → j ≠ π.symm 0 →
+        w j 1 * σ j < w i 1 * σ i → y₀ (π j) 1 ≤ y₀ (π i) 1)
+    (hv_max :
+      let σ : Fin 4 → ℤ := fun i => ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase i, w l 2
+      let y₀ : Fin 4 → Fin 3 → ℕ := fun r k =>
+        if r = 0 then (if k = 0 then 1 else if k = 1 then 0 else 0)
+        else if r = 1 then (if k = 1 then d₁ else 0)
+        else if r = 2 then (if k = 1 then d₂ else 0)
+        else (if k = 1 then 0 else 0)
+      ∀ τ : Equiv.Perm (Fin 4),
+        (∑ i : Fin 4, typeVal (w i) (y₀ (π (τ i))) * σ i) ≤
+          ∑ i : Fin 4, typeVal (w i) (y₀ (π i)) * σ i)
+    (hwal :
+      let σ : Fin 4 → ℤ := fun i => ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase i, w l 2
+      let y₀ : Fin 4 → Fin 3 → ℕ := fun r k =>
+        if r = 0 then (if k = 0 then 1 else if k = 1 then 0 else 0)
+        else if r = 1 then (if k = 1 then d₁ else 0)
+        else if r = 2 then (if k = 1 then d₂ else 0)
+        else (if k = 1 then 0 else 0)
+      ∀ i j : Fin 4, typeVal (w i) (y₀ (π j)) * σ i - P j ≤ typeVal (w i) (y₀ (π i)) * σ i - P i)
+    (hsurp :
+      let σ : Fin 4 → ℤ := fun i => ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase i, w l 2
+      let y₀ : Fin 4 → Fin 3 → ℕ := fun r k =>
+        if r = 0 then (if k = 0 then 1 else if k = 1 then 0 else 0)
+        else if r = 1 then (if k = 1 then d₁ else 0)
+        else if r = 2 then (if k = 1 then d₂ else 0)
+        else (if k = 1 then 0 else 0)
+      ∀ i : Fin 4, P i ≤ typeVal (w i) (y₀ (π i)) * σ i)
+    (hwalk_nz :
+      let σ : Fin 4 → ℤ := fun i => ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase i, w l 2
+      let y₀ : Fin 4 → Fin 3 → ℕ := fun r k =>
+        if r = 0 then (if k = 0 then 1 else if k = 1 then 0 else 0)
+        else if r = 1 then (if k = 1 then d₁ else 0)
+        else if r = 2 then (if k = 1 then d₂ else 0)
+        else (if k = 1 then 0 else 0)
+      ∀ i : Fin 4, ∃ ys : List (Fin 4), ys.Nodup ∧ i ∉ ys ∧
+        (∀ u ∈ ys, ¬(∀ l : Fin 4, typeVal (w l) (y₀ (π u)) * σ l = 0)) ∧
+        sellerOptWalkCost (fun r l => typeVal (w r) (y₀ (π l)) * σ r) ys i ≤ P i)
+    (hc_water :
+      let D : ℤ := ∏ l : Fin 4, w l 2
+      ∀ i j : Fin 4, 1 ≤ c j → P j + ((c j - 1 : ℕ) : ℤ) * D ≤ P i + (c i : ℤ) * D)
+    (hc_prio :
+      let D : ℤ := ∏ l : Fin 4, w l 2
+      ∀ i j : Fin 4, w i 1 < w i 2 → w j 2 ≤ w j 1 → 1 ≤ c j →
+        P j + ((c j - 1 : ℕ) : ℤ) * D + 1 ≤ P i + (c i : ℤ) * D)
+    (hefx_mk :
+      let D : ℤ := ∏ l : Fin 4, w l 2
+      let σ : Fin 4 → ℤ := fun i => ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase i, w l 2
+      let y₀ : Fin 4 → Fin 3 → ℕ := fun r k =>
+        if r = 0 then (if k = 0 then 1 else if k = 1 then 0 else 0)
+        else if r = 1 then (if k = 1 then d₁ else 0)
+        else if r = 2 then (if k = 1 then d₂ else 0)
+        else (if k = 1 then 0 else 0)
+      (∀ i j : Fin 4, ∀ k : Fin 3,
+          (c j = 0 → 1 ≤ y₀ (π j) k →
+            typeVal (w i) (y₀ (π j)) - w i k ≤
+              typeVal (w i) (fun r => y₀ (π i) r + if r = 2 then c i else 0)) ∧
+          (1 ≤ c j → k ≠ 2 → 1 ≤ y₀ (π j) k →
+            w i 2 ≤ w i k ∨
+            (typeVal (w i) (y₀ (π j)) - w i k) * σ i + D ≤
+              P j + (typeVal (w i) (y₀ (π i)) * σ i - P i) ∨
+            typeVal (w i) (fun r => y₀ (π j) r + if r = 2 then c j else 0) - w i k ≤
+              typeVal (w i) (fun r => y₀ (π i) r + if r = 2 then c i else 0))) →
+        IsTypeCountEFX0 w (fun i k => y₀ (π i) k + if k = 2 then c i else 0))
+    {s₀ : Fin 4} (hs₀ : s₀ = π.symm 0) (hs0_B : s₀ = 2 ∨ s₀ = 3)
+    (hefx :
+      let y₀ : Fin 4 → Fin 3 → ℕ := fun r k =>
+        if r = 0 then (if k = 0 then 1 else if k = 1 then 0 else 0)
+        else if r = 1 then (if k = 1 then d₁ else 0)
+        else if r = 2 then (if k = 1 then d₂ else 0)
+        else (if k = 1 then 0 else 0)
+      ¬ IsTypeCountEFX0 w (fun i k => y₀ (π i) k + if k = 2 then c i else 0)) :
+    let σ : Fin 4 → ℤ := fun i => ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase i, w l 2
+    ∃ (u₁ u₂ u₃ : Fin 4),
+      u₃ = (if s₀ = 2 then 3 else 2) ∧
+      ((u₁ = 0 ∧ u₂ = 1) ∨ (u₁ = 1 ∧ u₂ = 0)) ∧
+      c s₀ + c u₁ + c u₂ + c u₃ = M₂ ∧
+      w u₃ 0 * σ u₃ ≤ w s₀ 0 * σ s₀ ∧
+      ((d₁ : ℤ) - (d₂ : ℤ)) * (w u₂ 1 * σ u₂) ≤ ((d₁ : ℤ) - (d₂ : ℤ)) * (w u₁ 1 * σ u₁) ∧
+      P s₀ = w s₀ 0 * σ s₀ ∧
+      P u₃ = 0 ∧
+      (d₂ : ℤ) * (w s₀ 1 * σ s₀) ≤ P u₂ ∧
+      (d₂ : ℤ) * (w u₃ 1 * σ u₃) ≤ P u₂ ∧
+      P u₂ ≤ (d₂ : ℤ) * (w u₂ 1 * σ u₂) ∧
+      P u₂ ≤ P s₀ + (d₂ : ℤ) * (w u₂ 1 * σ u₂) - w u₂ 0 * σ u₂ ∧
+      P u₂ + ((d₁ : ℤ) - (d₂ : ℤ)) * (w u₂ 1 * σ u₂) ≤ P u₁ ∧
+      P u₁ ≤ (d₁ : ℤ) * (w u₁ 1 * σ u₁) ∧
+      P u₁ ≤ P s₀ + (d₁ : ℤ) * (w u₁ 1 * σ u₁) - w u₁ 0 * σ u₁ ∧
+      P u₁ ≤ P u₂ + ((d₁ : ℤ) - (d₂ : ℤ)) * (w u₁ 1 * σ u₁) ∧
+      c s₀ ≤ c u₃ ∧ c u₁ ≤ c u₃ ∧ c u₂ ≤ c u₃ ∧
+      ((w s₀ 0 + (c s₀ : ℤ) * w s₀ 2 < ((d₁ - 1 : ℕ) : ℤ) * w s₀ 1 + (c u₁ : ℤ) * w s₀ 2) ∨
+       (w s₀ 0 + (c s₀ : ℤ) * w s₀ 2 < ((d₂ - 1 : ℕ) : ℤ) * w s₀ 1 + (c u₂ : ℤ) * w s₀ 2) ∨
+       ((c u₃ : ℤ) * w u₃ 2 < ((d₁ - 1 : ℕ) : ℤ) * w u₃ 1 + (c u₁ : ℤ) * w u₃ 2) ∨
+       ((c u₃ : ℤ) * w u₃ 2 < ((d₂ - 1 : ℕ) : ℤ) * w u₃ 1 + (c u₂ : ℤ) * w u₃ 2) ∨
+       (c u₁ = 0 ∧ (d₂ : ℤ) * w u₂ 1 + (c u₂ : ℤ) * w u₂ 2 < ((d₁ - 1 : ℕ) : ℤ) * w u₂ 1)) := by
+  intro σ
+  let D : ℤ := ∏ l : Fin 4, w l 2
+  let α : Fin 4 → ℤ := fun i => w i 0 * σ i
+  let β : Fin 4 → ℤ := fun i => w i 1 * σ i
+  let y₀ : Fin 4 → Fin 3 → ℕ := fun r k =>
+    if r = 0 then (if k = 0 then 1 else if k = 1 then 0 else 0)
+    else if r = 1 then (if k = 1 then d₁ else 0)
+    else if r = 2 then (if k = 1 then d₂ else 0)
+    else (if k = 1 then 0 else 0)
+  let y : Fin 4 → Fin 3 → ℕ := fun i => y₀ (π i)
+  have hprod_pos : ∀ s : Finset (Fin 4), 0 < ∏ l ∈ s, w l 2 := fun s =>
+    Finset.prod_induction _ (0 < ·) (fun _ _ => mul_pos) zero_lt_one (fun l _ => hpos l 2)
+  have hD_pos : 0 < D := hprod_pos Finset.univ
+  have hσ_pos : ∀ i : Fin 4, 0 < σ i := fun i => hprod_pos _
+  have hσD : ∀ i : Fin 4, w i 2 * σ i = D := fun i =>
+    Finset.mul_prod_erase (Finset.univ : Finset (Fin 4)) (fun l => w l 2) (Finset.mem_univ i)
+  have hβ0 : D < β 0 := by rw [← hσD 0]; exact mul_lt_mul_of_pos_right h0A (hσ_pos 0)
+  have hβ1 : D < β 1 := by rw [← hσD 1]; exact mul_lt_mul_of_pos_right h1A (hσ_pos 1)
+  have hβ2 : β 2 < D := by rw [← hσD 2]; exact mul_lt_mul_of_pos_right h2B (hσ_pos 2)
+  have hβ3 : β 3 < D := by rw [← hσD 3]; exact mul_lt_mul_of_pos_right h3B (hσ_pos 3)
+  obtain ⟨u₁, hu₁⟩ : ∃ s : Fin 4, s = π.symm 1 := ⟨_, rfl⟩
+  obtain ⟨u₂, hu₂⟩ : ∃ s : Fin 4, s = π.symm 2 := ⟨_, rfl⟩
+  obtain ⟨u₃, hu₃⟩ : ∃ s : Fin 4, s = π.symm 3 := ⟨_, rfl⟩
+  have hs01 : s₀ ≠ u₁ := by rw [hs₀, hu₁]; exact fun h => absurd (π.symm.injective h) (by decide)
+  have hs02 : s₀ ≠ u₂ := by rw [hs₀, hu₂]; exact fun h => absurd (π.symm.injective h) (by decide)
+  have hs03 : s₀ ≠ u₃ := by rw [hs₀, hu₃]; exact fun h => absurd (π.symm.injective h) (by decide)
+  have hu12 : u₁ ≠ u₂ := by rw [hu₁, hu₂]; exact fun h => absurd (π.symm.injective h) (by decide)
+  have hu13 : u₁ ≠ u₃ := by rw [hu₁, hu₃]; exact fun h => absurd (π.symm.injective h) (by decide)
+  have hu23 : u₂ ≠ u₃ := by rw [hu₂, hu₃]; exact fun h => absurd (π.symm.injective h) (by decide)
+  have hfin4 : ∀ r : Fin 4, r = 0 ∨ r = 1 ∨ r = 2 ∨ r = 3 := fun r => by fin_cases r <;> simp
+  have hcov : ∀ i : Fin 4, i = s₀ ∨ i = u₁ ∨ i = u₂ ∨ i = u₃ := by
+    intro i
+    rcases hfin4 (π i) with h | h | h | h
+    · exact Or.inl (by rw [hs₀, ← h, Equiv.symm_apply_apply])
+    · exact Or.inr (Or.inl (by rw [hu₁, ← h, Equiv.symm_apply_apply]))
+    · exact Or.inr (Or.inr (Or.inl (by rw [hu₂, ← h, Equiv.symm_apply_apply])))
+    · exact Or.inr (Or.inr (Or.inr (by rw [hu₃, ← h, Equiv.symm_apply_apply])))
+  have hy_s0 : y s₀ = fun k => if k = 0 then 1 else 0 := by
+    ext k; rw [hs₀]; fin_cases k <;> simp [y, y₀]
+  have hy_u1 : y u₁ = fun k => if k = 1 then d₁ else 0 := by
+    ext k; rw [hu₁]; fin_cases k <;> simp [y, y₀]
+  have hy_u2 : y u₂ = fun k => if k = 1 then d₂ else 0 := by
+    ext k; rw [hu₂]; fin_cases k <;> simp [y, y₀]
+  have hy_u3 : y u₃ = fun _ => 0 := by
+    ext k; rw [hu₃]; fin_cases k <;> simp [y, y₀]
+  have hv_s0 : ∀ r : Fin 4, typeVal (w r) (y s₀) * σ r = α r := by
+    intro r; rw [typeVal_fin3, hy_s0]; simp [α]
+  have hv_u1 : ∀ r : Fin 4, typeVal (w r) (y u₁) * σ r = (d₁ : ℤ) * β r := by
+    intro r; rw [typeVal_fin3, hy_u1]; simp [β]; ring
+  have hv_u2 : ∀ r : Fin 4, typeVal (w r) (y u₂) * σ r = (d₂ : ℤ) * β r := by
+    intro r; rw [typeVal_fin3, hy_u2]; simp [β]; ring
+  have hv_u3 : ∀ r : Fin 4, typeVal (w r) (y u₃) * σ r = 0 := by
+    intro r; rw [typeVal_fin3, hy_u3]; simp
+  have hsum4 : ∀ f : Fin 4 → ℤ,
+      ∑ i : Fin 4, f i = f s₀ + f u₁ + f u₂ + f u₃ := by
+    intro f
+    have hbij : Finset.univ.image (fun r : Fin 4 => π.symm r) = Finset.univ := by
+      ext i; simp only [Finset.mem_image, Finset.mem_univ, true_and, iff_true]
+      exact ⟨π i, Equiv.symm_apply_apply π i⟩
+    rw [← hbij, Finset.sum_image (fun _ _ _ _ h => π.symm.injective h), Fin.sum_univ_four,
+      ← hs₀, ← hu₁, ← hu₂, ← hu₃]
+  have hy_other' : ∀ i : Fin 4, i ≠ s₀ → y i 0 = 0 ∧ y i 2 = 0 := by
+    intro i hi; rw [hs₀] at hi; exact hy_other i hi
+  have hu3_B : u₃ = 2 ∨ u₃ = 3 := by
+    by_contra hnot
+    have hu3_A : u₃ = 0 ∨ u₃ = 1 := by
+      rcases hfin4 u₃ with h | h | h | h
+      · exact Or.inl h
+      · exact Or.inr h
+      · exact False.elim (hnot (Or.inl h))
+      · exact False.elim (hnot (Or.inr h))
+    have hβu3_gt : D < β u₃ := by rcases hu3_A with rfl | rfl <;> assumption
+    obtain ⟨b, hb_B, hb_ne_s0⟩ : ∃ b : Fin 4, (b = 2 ∨ b = 3) ∧ b ≠ s₀ := by
+      rcases hs0_B with rfl | rfl
+      · exact ⟨3, Or.inr rfl, by decide⟩
+      · exact ⟨2, Or.inl rfl, by decide⟩
+    have hβb_lt : β b < D := by rcases hb_B with rfl | rfl <;> assumption
+    have hb_ne_u3 : b ≠ u₃ := by
+      rcases hb_B with rfl | rfl <;> rcases hu3_A with rfl | rfl <;> decide
+    have hyb_pos : 1 ≤ y b 1 := by
+      rcases hcov b with rfl | rfl | rfl | rfl
+      · exact False.elim (hb_ne_s0 rfl)
+      · rw [hy_u1]; simp; omega
+      · rw [hy_u2]; simp; omega
+      · exact False.elim (hb_ne_u3 rfl)
+    have hord := hy_ord u₃ b (hs₀ ▸ Ne.symm hs03) (hs₀ ▸ hb_ne_s0) (by linarith)
+    change y b 1 ≤ y u₃ 1 at hord
+    simp [hy_u3] at hord; omega
+  have hu3_eq : u₃ = (if s₀ = 2 then 3 else 2) := by
+    rcases hs0_B with rfl | rfl <;> rcases hu3_B with rfl | rfl
+    · exact False.elim (hs03 rfl)
+    · rfl
+    · rfl
+    · exact False.elim (hs03 rfl)
+  have hu12_A : (u₁ = 0 ∧ u₂ = 1) ∨ (u₁ = 1 ∧ u₂ = 0) := by
+    have h0_ne_s0 : (0 : Fin 4) ≠ s₀ := by rcases hs0_B with rfl | rfl <;> decide
+    have h0_ne_u3 : (0 : Fin 4) ≠ u₃ := by rcases hu3_B with rfl | rfl <;> decide
+    have h1_ne_s0 : (1 : Fin 4) ≠ s₀ := by rcases hs0_B with rfl | rfl <;> decide
+    have h1_ne_u3 : (1 : Fin 4) ≠ u₃ := by rcases hu3_B with rfl | rfl <;> decide
+    have h0_12 : (0 : Fin 4) = u₁ ∨ (0 : Fin 4) = u₂ := by
+      rcases hcov 0 with h | h | h | h
+      · exact False.elim (h0_ne_s0 h)
+      · exact Or.inl h
+      · exact Or.inr h
+      · exact False.elim (h0_ne_u3 h)
+    have h1_12 : (1 : Fin 4) = u₁ ∨ (1 : Fin 4) = u₂ := by
+      rcases hcov 1 with h | h | h | h
+      · exact False.elim (h1_ne_s0 h)
+      · exact Or.inl h
+      · exact Or.inr h
+      · exact False.elim (h1_ne_u3 h)
+    rcases h0_12 with h0 | h0 <;> rcases h1_12 with h1 | h1
+    · exact False.elim (absurd (h0.trans h1.symm) (by decide))
+    · exact Or.inl ⟨h0.symm, h1.symm⟩
+    · exact Or.inr ⟨h1.symm, h0.symm⟩
+    · exact False.elim (absurd (h0.trans h1.symm) (by decide))
+  have hβs0_lt : β s₀ < D := by rcases hs0_B with rfl | rfl <;> assumption
+  have hβu3_lt : β u₃ < D := by rcases hu3_B with rfl | rfl <;> assumption
+  have hβu1_gt : D < β u₁ := by rcases hu12_A with ⟨rfl, _⟩ | ⟨rfl, _⟩ <;> assumption
+  have hβu2_gt : D < β u₂ := by rcases hu12_A with ⟨_, rfl⟩ | ⟨_, rfl⟩ <;> assumption
+  have hu1_21 : w u₁ 2 < w u₁ 1 := by rcases hu12_A with ⟨rfl, _⟩ | ⟨rfl, _⟩ <;> assumption
+  have hu2_21 : w u₂ 2 < w u₂ 1 := by rcases hu12_A with ⟨_, rfl⟩ | ⟨_, rfl⟩ <;> assumption
+  have hu3_12 : w u₃ 1 < w u₃ 2 := by rcases hu3_B with rfl | rfl <;> assumption
+  have hdiff_β : ((d₁ : ℤ) - (d₂ : ℤ)) * β u₂ ≤ ((d₁ : ℤ) - (d₂ : ℤ)) * β u₁ := by
+    by_cases hEq : d₁ = d₂
+    · rw [hEq]; simp
+    · have hβ21 : β u₂ ≤ β u₁ := by
+        by_contra hgt; push Not at hgt
+        have hord := hy_ord u₂ u₁ (hs₀ ▸ Ne.symm hs02) (hs₀ ▸ Ne.symm hs01) hgt
+        change y u₁ 1 ≤ y u₂ 1 at hord
+        rw [hy_u1, hy_u2] at hord; simp at hord; omega
+      exact mul_le_mul_of_nonneg_left hβ21 (by omega)
+  have hw_perm : ∀ ρ : Equiv.Perm (Fin 4),
+      typeVal (w s₀) (y (π.symm (ρ 0))) * σ s₀ +
+        typeVal (w u₁) (y (π.symm (ρ 1))) * σ u₁ +
+        typeVal (w u₂) (y (π.symm (ρ 2))) * σ u₂ +
+        typeVal (w u₃) (y (π.symm (ρ 3))) * σ u₃ ≤
+      α s₀ + (d₁ : ℤ) * β u₁ + (d₂ : ℤ) * β u₂ := by
+    intro ρ
+    let τ : Equiv.Perm (Fin 4) := π.trans (ρ.trans π.symm)
+    have hm := hv_max τ
+    rw [hsum4 (fun i => typeVal (w i) (y (τ i)) * σ i),
+        hsum4 (fun i => typeVal (w i) (y i) * σ i),
+        hv_s0 s₀, hv_u1 u₁, hv_u2 u₂, hv_u3 u₃] at hm
+    have h0 : τ s₀ = π.symm (ρ 0) := by simp [τ, hs₀]
+    have h1 : τ u₁ = π.symm (ρ 1) := by simp [τ, hu₁]
+    have h2 : τ u₂ = π.symm (ρ 2) := by simp [τ, hu₂]
+    have h3 : τ u₃ = π.symm (ρ 3) := by simp [τ, hu₃]
+    rw [h0, h1, h2, h3] at hm; linarith
+  have hw_s0_u1 : α u₁ + (d₁ : ℤ) * β s₀ ≤ α s₀ + (d₁ : ℤ) * β u₁ := by
+    have h := hw_perm (Equiv.swap 0 1)
+    simp only [Equiv.swap_apply_left, Equiv.swap_apply_right,
+      show Equiv.swap (0 : Fin 4) 1 2 = 2 by decide,
+      show Equiv.swap (0 : Fin 4) 1 3 = 3 by decide,
+      ← hs₀, ← hu₁, ← hu₂, ← hu₃, hv_u1 s₀, hv_s0 u₁, hv_u2 u₂, hv_u3 u₃] at h
+    linarith
+  have hw_s0_u2 : α u₂ + (d₂ : ℤ) * β s₀ ≤ α s₀ + (d₂ : ℤ) * β u₂ := by
+    have h := hw_perm (Equiv.swap 0 2)
+    simp only [Equiv.swap_apply_left, Equiv.swap_apply_right,
+      show Equiv.swap (0 : Fin 4) 2 1 = 1 by decide,
+      show Equiv.swap (0 : Fin 4) 2 3 = 3 by decide,
+      ← hs₀, ← hu₁, ← hu₂, ← hu₃, hv_u2 s₀, hv_u1 u₁, hv_s0 u₂, hv_u3 u₃] at h
+    linarith
+  have hw_s0_u3 : α u₃ ≤ α s₀ := by
+    have h := hw_perm (Equiv.swap 0 3)
+    simp only [Equiv.swap_apply_left, Equiv.swap_apply_right,
+      show Equiv.swap (0 : Fin 4) 3 1 = 1 by decide,
+      show Equiv.swap (0 : Fin 4) 3 2 = 2 by decide,
+      ← hs₀, ← hu₁, ← hu₂, ← hu₃, hv_u3 s₀, hv_u1 u₁, hv_u2 u₂, hv_s0 u₃] at h
+    linarith
+  have hw_cyc_s0_u2_u1 :
+      α u₁ + (d₂ : ℤ) * β s₀ + ((d₁ : ℤ) - (d₂ : ℤ)) * β u₂ ≤ α s₀ + (d₁ : ℤ) * β u₁ := by
+    let ρ : Equiv.Perm (Fin 4) := (Equiv.swap 0 2).trans (Equiv.swap 0 1)
+    have h := hw_perm ρ
+    have h0 : ρ 0 = 2 := by decide
+    have h1 : ρ 1 = 0 := by decide
+    have h2 : ρ 2 = 1 := by decide
+    have h3 : ρ 3 = 3 := by decide
+    rw [h0, h1, h2, h3, ← hs₀, ← hu₁, ← hu₂, ← hu₃,
+      hv_u2 s₀, hv_s0 u₁, hv_u1 u₂, hv_u3 u₃] at h
+    linarith
+  have hw_cyc_s0_u3_u2 : α u₂ + (d₂ : ℤ) * β u₃ ≤ α s₀ + (d₂ : ℤ) * β u₂ := by
+    let ρ : Equiv.Perm (Fin 4) := (Equiv.swap 0 3).trans (Equiv.swap 0 2)
+    have h := hw_perm ρ
+    have h0 : ρ 0 = 3 := by decide
+    have h1 : ρ 1 = 1 := by decide
+    have h2 : ρ 2 = 0 := by decide
+    have h3 : ρ 3 = 2 := by decide
+    rw [h0, h1, h2, h3, ← hs₀, ← hu₁, ← hu₂, ← hu₃,
+      hv_u3 s₀, hv_u1 u₁, hv_s0 u₂, hv_u2 u₃] at h
+    linarith
+  have hw_cyc_s0_u3_u1 : α u₁ + (d₁ : ℤ) * β u₃ ≤ α s₀ + (d₁ : ℤ) * β u₁ := by
+    let ρ : Equiv.Perm (Fin 4) := (Equiv.swap 0 3).trans (Equiv.swap 0 1)
+    have h := hw_perm ρ
+    have h0 : ρ 0 = 3 := by decide
+    have h1 : ρ 1 = 0 := by decide
+    have h2 : ρ 2 = 2 := by decide
+    have h3 : ρ 3 = 1 := by decide
+    rw [h0, h1, h2, h3, ← hs₀, ← hu₁, ← hu₂, ← hu₃,
+      hv_u3 s₀, hv_s0 u₁, hv_u2 u₂, hv_u1 u₃] at h
+    linarith
+  have hw_4cyc :
+      α u₁ + ((d₁ : ℤ) - (d₂ : ℤ)) * β u₂ + (d₂ : ℤ) * β u₃ ≤ α s₀ + (d₁ : ℤ) * β u₁ := by
+    let ρ : Equiv.Perm (Fin 4) :=
+      ((Equiv.swap 0 3).trans (Equiv.swap 0 2)).trans (Equiv.swap 0 1)
+    have h := hw_perm ρ
+    have h0 : ρ 0 = 3 := by decide
+    have h1 : ρ 1 = 0 := by decide
+    have h2 : ρ 2 = 1 := by decide
+    have h3 : ρ 3 = 2 := by decide
+    rw [h0, h1, h2, h3, ← hs₀, ← hu₁, ← hu₂, ← hu₃,
+      hv_u3 s₀, hv_s0 u₁, hv_u1 u₂, hv_u2 u₃] at h
+    linarith
+  let ps0 : ℤ := α s₀
+  let pu2 : ℤ :=
+    min (min ((d₂ : ℤ) * β u₂) ((d₂ : ℤ) * β u₁))
+      (min (ps0 + (d₂ : ℤ) * β u₂ - α u₂)
+        (ps0 + (d₁ : ℤ) * β u₁ - α u₁ - ((d₁ : ℤ) - (d₂ : ℤ)) * β u₂))
+  let pu1 : ℤ :=
+    min ((d₁ : ℤ) * β u₁)
+      (min (ps0 + (d₁ : ℤ) * β u₁ - α u₁) (pu2 + ((d₁ : ℤ) - (d₂ : ℤ)) * β u₁))
+  let Pstar : Fin 4 → ℤ := fun i =>
+    if i = s₀ then ps0 else if i = u₁ then pu1 else if i = u₂ then pu2 else 0
+  have hPstar_s0 : Pstar s₀ = ps0 := by simp [Pstar]
+  have hPstar_u1 : Pstar u₁ = pu1 := by simp [Pstar, Ne.symm hs01]
+  have hPstar_u2 : Pstar u₂ = pu2 := by simp [Pstar, Ne.symm hs02, Ne.symm hu12]
+  have hPstar_u3 : Pstar u₃ = 0 := by simp [Pstar, Ne.symm hs03, Ne.symm hu13, Ne.symm hu23]
+  have hpu2_1 : pu2 ≤ (d₂ : ℤ) * β u₂ := (min_le_left _ _).trans (min_le_left _ _)
+  have hpu2_2 : pu2 ≤ (d₂ : ℤ) * β u₁ := (min_le_left _ _).trans (min_le_right _ _)
+  have hpu2_3 : pu2 ≤ ps0 + (d₂ : ℤ) * β u₂ - α u₂ := (min_le_right _ _).trans (min_le_left _ _)
+  have hpu2_4 : pu2 ≤ ps0 + (d₁ : ℤ) * β u₁ - α u₁ - ((d₁ : ℤ) - (d₂ : ℤ)) * β u₂ :=
+    (min_le_right _ _).trans (min_le_right _ _)
+  have hpu1_1 : pu1 ≤ (d₁ : ℤ) * β u₁ := min_le_left _ _
+  have hpu1_2 : pu1 ≤ ps0 + (d₁ : ℤ) * β u₁ - α u₁ := (min_le_right _ _).trans (min_le_left _ _)
+  have hpu1_3 : pu1 ≤ pu2 + ((d₁ : ℤ) - (d₂ : ℤ)) * β u₁ :=
+    (min_le_right _ _).trans (min_le_right _ _)
+  have hs0_u2_le : (d₂ : ℤ) * β s₀ ≤ pu2 := by
+    refine le_min (le_min ?_ ?_) (le_min ?_ ?_)
+    · exact mul_le_mul_of_nonneg_left (by linarith) (Nat.cast_nonneg _)
+    · exact mul_le_mul_of_nonneg_left (by linarith) (Nat.cast_nonneg _)
+    · dsimp [ps0]; linarith [hw_s0_u2]
+    · dsimp [ps0]; linarith [hw_cyc_s0_u2_u1]
+  have hs0_u1_le : (d₁ : ℤ) * β s₀ ≤ pu1 := by
+    refine le_min ?_ (le_min ?_ ?_)
+    · exact mul_le_mul_of_nonneg_left (by linarith) (Nat.cast_nonneg _)
+    · dsimp [ps0]; linarith [hw_s0_u1]
+    · have hstep : ((d₁ : ℤ) - (d₂ : ℤ)) * β s₀ ≤ ((d₁ : ℤ) - (d₂ : ℤ)) * β u₁ :=
+        mul_le_mul_of_nonneg_left (by linarith) (by omega)
+      linarith [hs0_u2_le, hstep]
+  have hu3_u2_le : (d₂ : ℤ) * β u₃ ≤ pu2 := by
+    refine le_min (le_min ?_ ?_) (le_min ?_ ?_)
+    · exact mul_le_mul_of_nonneg_left (by linarith) (Nat.cast_nonneg _)
+    · exact mul_le_mul_of_nonneg_left (by linarith) (Nat.cast_nonneg _)
+    · dsimp [ps0]; linarith [hw_cyc_s0_u3_u2]
+    · dsimp [ps0]; linarith [hw_4cyc]
+  have hu3_u1_le : (d₁ : ℤ) * β u₃ ≤ pu1 := by
+    refine le_min ?_ (le_min ?_ ?_)
+    · exact mul_le_mul_of_nonneg_left (by linarith) (Nat.cast_nonneg _)
+    · dsimp [ps0]; linarith [hw_cyc_s0_u3_u1]
+    · have hstep : ((d₁ : ℤ) - (d₂ : ℤ)) * β u₃ ≤ ((d₁ : ℤ) - (d₂ : ℤ)) * β u₁ :=
+        mul_le_mul_of_nonneg_left (by linarith) (by omega)
+      linarith [hu3_u2_le, hstep]
+  have hu2_u1_le : pu2 + ((d₁ : ℤ) - (d₂ : ℤ)) * β u₂ ≤ pu1 := by
+    refine le_min ?_ (le_min ?_ ?_)
+    · linarith [hpu2_2, hdiff_β]
+    · linarith [hpu2_4]
+    · linarith [hdiff_β]
+  have hsurp_star : ∀ i : Fin 4, Pstar i ≤ typeVal (w i) (y i) * σ i := by
+    intro i
+    rcases hcov i with rfl | rfl | rfl | rfl
+    · rw [hPstar_s0, hv_s0]
+    · rw [hPstar_u1, hv_u1]; exact hpu1_1
+    · rw [hPstar_u2, hv_u2]; exact hpu2_1
+    · rw [hPstar_u3, hv_u3]
+  have hwal_star : ∀ i j : Fin 4,
+      typeVal (w i) (y j) * σ i - Pstar j ≤ typeVal (w i) (y i) * σ i - Pstar i := by
+    intro i j
+    rcases hcov i with rfl | rfl | rfl | rfl <;> rcases hcov j with rfl | rfl | rfl | rfl
+    · exact le_refl _
+    · rw [hPstar_s0, hPstar_u1, hv_s0, hv_u1]; dsimp [ps0]; linarith [hs0_u1_le]
+    · rw [hPstar_s0, hPstar_u2, hv_s0, hv_u2]; dsimp [ps0]; linarith [hs0_u2_le]
+    · rw [hPstar_s0, hPstar_u3, hv_s0, hv_u3]; dsimp [ps0]; linarith
+    · rw [hPstar_u1, hPstar_s0, hv_u1, hv_s0]; linarith [hpu1_2]
+    · exact le_refl _
+    · rw [hPstar_u1, hPstar_u2, hv_u1, hv_u2]; linarith [hpu1_3]
+    · rw [hPstar_u1, hPstar_u3, hv_u1, hv_u3]; linarith [hpu1_1]
+    · rw [hPstar_u2, hPstar_s0, hv_u2, hv_s0]; linarith [hpu2_3]
+    · rw [hPstar_u2, hPstar_u1, hv_u2, hv_u1]; linarith [hu2_u1_le]
+    · exact le_refl _
+    · rw [hPstar_u2, hPstar_u3, hv_u2, hv_u3]; linarith [hpu2_1]
+    · rw [hPstar_u3, hPstar_s0, hv_u3, hv_s0]; dsimp [ps0]; linarith [hw_s0_u3]
+    · rw [hPstar_u3, hPstar_u1, hv_u3, hv_u1]; linarith [hu3_u1_le]
+    · rw [hPstar_u3, hPstar_u2, hv_u3, hv_u2]; linarith [hu3_u2_le]
+    · exact le_refl _
+  have hPstar_le_P : ∀ i : Fin 4, Pstar i ≤ P i := by
+    intro i
+    rcases hwalk_nz i with ⟨ys, _, _, _, hcost⟩
+    exact (le_sellerOptWalkCost_of_walrasian hsurp_star hwal_star ys i).trans hcost
+  have hPs0_eq : P s₀ = α s₀ := by
+    have h1 := hPstar_le_P s₀; rw [hPstar_s0] at h1
+    have h2 := hsurp s₀; rw [hv_s0] at h2; dsimp [ps0] at h1; linarith
+  have hPu3_0 : P u₃ = 0 := by
+    have h1 := hPstar_le_P u₃; rw [hPstar_u3] at h1
+    have h2 := hsurp u₃; rw [hv_u3] at h2; linarith
+  have hs0_u2_P : (d₂ : ℤ) * β s₀ ≤ P u₂ := by
+    have h1 := hPstar_le_P u₂; rw [hPstar_u2] at h1; linarith
+  have hu3_u2_P : (d₂ : ℤ) * β u₃ ≤ P u₂ := by
+    have h1 := hPstar_le_P u₂; rw [hPstar_u2] at h1; linarith
+  have hPu2_ub : P u₂ ≤ (d₂ : ℤ) * β u₂ := by
+    have h := hsurp u₂; rwa [hv_u2 u₂] at h
+  have hPu2_s0 : P u₂ ≤ P s₀ + (d₂ : ℤ) * β u₂ - α u₂ := by
+    have hw := hwal u₂ s₀
+    change typeVal (w u₂) (y s₀) * σ u₂ - P s₀ ≤ typeVal (w u₂) (y u₂) * σ u₂ - P u₂ at hw
+    rw [hv_s0 u₂, hv_u2 u₂] at hw; linarith
+  have hPu2_u1 : P u₂ + ((d₁ : ℤ) - (d₂ : ℤ)) * β u₂ ≤ P u₁ := by
+    have hw := hwal u₂ u₁
+    change typeVal (w u₂) (y u₁) * σ u₂ - P u₁ ≤ typeVal (w u₂) (y u₂) * σ u₂ - P u₂ at hw
+    rw [hv_u1 u₂, hv_u2 u₂] at hw; linarith
+  have hPu1_ub : P u₁ ≤ (d₁ : ℤ) * β u₁ := by
+    have h := hsurp u₁; rwa [hv_u1 u₁] at h
+  have hPu1_s0 : P u₁ ≤ P s₀ + (d₁ : ℤ) * β u₁ - α u₁ := by
+    have hw := hwal u₁ s₀
+    change typeVal (w u₁) (y s₀) * σ u₁ - P s₀ ≤ typeVal (w u₁) (y u₁) * σ u₁ - P u₁ at hw
+    rw [hv_s0 u₁, hv_u1 u₁] at hw; linarith
+  have hPu1_u2 : P u₁ ≤ P u₂ + ((d₁ : ℤ) - (d₂ : ℤ)) * β u₁ := by
+    have hw := hwal u₁ u₂
+    change typeVal (w u₁) (y u₂) * σ u₁ - P u₂ ≤ typeVal (w u₁) (y u₁) * σ u₁ - P u₁ at hw
+    rw [hv_u2 u₁, hv_u1 u₁] at hw; linarith
+  have hc_sum4 : c s₀ + c u₁ + c u₂ + c u₃ = M₂ := by
+    have h := hsum4 (fun i => (c i : ℤ))
+    have hcz : (∑ i : Fin 4, (c i : ℤ)) = (M₂ : ℤ) := by exact_mod_cast hc_sum
+    rw [hcz] at h; omega
+  have hPu2_nn : 0 ≤ P u₂ := by
+    have : 0 ≤ (d₂ : ℤ) * β u₃ :=
+      mul_nonneg (Nat.cast_nonneg _) (le_of_lt (mul_pos (hpos u₃ 1) (hσ_pos u₃)))
+    linarith [hu3_u2_P]
+  have hPu1_nn : 0 ≤ P u₁ := by
+    have : 0 ≤ ((d₁ : ℤ) - (d₂ : ℤ)) * β u₂ :=
+      mul_nonneg (by omega) (le_of_lt (lt_trans hD_pos hβu2_gt))
+    linarith [hPu2_nn, hPu2_u1]
+  have hcs0_le : c s₀ ≤ c u₃ := by
+    by_cases hcs0 : 1 ≤ c s₀
+    · have hw_step := hc_water u₃ s₀ hcs0
+      change P s₀ + ((c s₀ - 1 : ℕ) : ℤ) * D ≤ P u₃ + (c u₃ : ℤ) * D at hw_step
+      rw [hPu3_0, hPs0_eq, zero_add] at hw_step
+      have hα_pos : 0 < α s₀ := mul_pos (hpos s₀ 0) (hσ_pos s₀)
+      have hlt : ((c s₀ - 1 : ℕ) : ℤ) * D < (c u₃ : ℤ) * D := by linarith
+      have hlt' : ((c s₀ - 1 : ℕ) : ℤ) < (c u₃ : ℤ) :=
+        lt_of_mul_lt_mul_right hlt (le_of_lt hD_pos)
+      omega
+    · omega
+  have hcu2_le : c u₂ ≤ c u₃ := by
+    by_cases hcu2 : 1 ≤ c u₂
+    · have hpr := hc_prio u₃ u₂ hu3_12 (le_of_lt hu2_21) hcu2
+      change P u₂ + ((c u₂ - 1 : ℕ) : ℤ) * D + 1 ≤ P u₃ + (c u₃ : ℤ) * D at hpr
+      rw [hPu3_0, zero_add] at hpr
+      have hlt : ((c u₂ - 1 : ℕ) : ℤ) * D < (c u₃ : ℤ) * D := by linarith
+      have hlt' : ((c u₂ - 1 : ℕ) : ℤ) < (c u₃ : ℤ) :=
+        lt_of_mul_lt_mul_right hlt (le_of_lt hD_pos)
+      omega
+    · omega
+  have hcu1_le : c u₁ ≤ c u₃ := by
+    by_cases hcu1 : 1 ≤ c u₁
+    · have hpr := hc_prio u₃ u₁ hu3_12 (le_of_lt hu1_21) hcu1
+      change P u₁ + ((c u₁ - 1 : ℕ) : ℤ) * D + 1 ≤ P u₃ + (c u₃ : ℤ) * D at hpr
+      rw [hPu3_0, zero_add] at hpr
+      have hlt : ((c u₁ - 1 : ℕ) : ℤ) * D < (c u₃ : ℤ) * D := by linarith
+      have hlt' : ((c u₁ - 1 : ℕ) : ℤ) < (c u₃ : ℤ) :=
+        lt_of_mul_lt_mul_right hlt (le_of_lt hD_pos)
+      omega
+    · omega
+  refine ⟨u₁, u₂, u₃, hu3_eq, hu12_A, hc_sum4, hw_s0_u3, hdiff_β,
+    hPs0_eq, hPu3_0, hs0_u2_P, hu3_u2_P, hPu2_ub, hPu2_s0, hPu2_u1,
+    hPu1_ub, hPu1_s0, hPu1_u2, hcs0_le, hcu1_le, hcu2_le, ?_⟩
+  by_contra hnone
+  apply hefx
+  refine isTypeCountEFX0_of_b2_0ov (y := y) hpos s₀ hy_s0 hy_other' hsurp hefx_mk
+    (fun i hcs0 hwi02 => ?_) (fun j hjs0 hcj0 hyj1 => ?_)
+    (fun i j his0 hjs0 hcj0 hyj1 => ?_) (fun i j hjs0 hcj hyj1 hwi12 => ?_)
+  · by_cases hPs0_ge : D ≤ P s₀
+    · exact Or.inl hPs0_ge
+    · push Not at hPs0_ge
+      right
+      rcases hcov i with hi | hi | hi | hi
+      · rw [hi, typeVal_fin3, hy_s0]; simp; linarith [hpos s₀ 0]
+      · exfalso
+        rw [hi] at hwi02
+        let N₀ : Finset (Fin 4) :=
+          Finset.univ.filter (fun l : Fin 4 => w l 1 < w l 0 ∧ w l 2 < w l 0)
+        have hs0_not : s₀ ∉ N₀ := by
+          intro hm; have h20 := (Finset.mem_filter.mp hm).2.2
+          have : D < α s₀ := by rw [← hσD s₀]; exact mul_lt_mul_of_pos_right h20 (hσ_pos s₀)
+          linarith [hPs0_eq]
+        have hu3_not : u₃ ∉ N₀ := by
+          intro hm; have h20 := (Finset.mem_filter.mp hm).2.2
+          have : D < α u₃ := by rw [← hσD u₃]; exact mul_lt_mul_of_pos_right h20 (hσ_pos u₃)
+          linarith [hPs0_eq, hw_s0_u3]
+        have hu1_not : u₁ ∉ N₀ := by
+          intro hm; linarith [(Finset.mem_filter.mp hm).2.2]
+        have hsub : N₀ ⊆ {u₂} := by
+          intro z hz
+          rcases hcov z with rfl | rfl | rfl | rfl
+          · exact False.elim (hs0_not hz)
+          · exact False.elim (hu1_not hz)
+          · simp
+          · exact False.elim (hu3_not hz)
+        have hle1 := Finset.card_le_card hsub
+        change 1 < N₀.card at hN₀
+        simp at hle1; omega
+      · exfalso
+        rw [hi] at hwi02
+        let N₀ : Finset (Fin 4) :=
+          Finset.univ.filter (fun l : Fin 4 => w l 1 < w l 0 ∧ w l 2 < w l 0)
+        have hs0_not : s₀ ∉ N₀ := by
+          intro hm; have h20 := (Finset.mem_filter.mp hm).2.2
+          have : D < α s₀ := by rw [← hσD s₀]; exact mul_lt_mul_of_pos_right h20 (hσ_pos s₀)
+          linarith [hPs0_eq]
+        have hu3_not : u₃ ∉ N₀ := by
+          intro hm; have h20 := (Finset.mem_filter.mp hm).2.2
+          have : D < α u₃ := by rw [← hσD u₃]; exact mul_lt_mul_of_pos_right h20 (hσ_pos u₃)
+          linarith [hPs0_eq, hw_s0_u3]
+        have hu2_not : u₂ ∉ N₀ := by
+          intro hm; linarith [(Finset.mem_filter.mp hm).2.2]
+        have hsub : N₀ ⊆ {u₁} := by
+          intro z hz
+          rcases hcov z with rfl | rfl | rfl | rfl
+          · exact False.elim (hs0_not hz)
+          · simp
+          · exact False.elim (hu2_not hz)
+          · exact False.elim (hu3_not hz)
+        have hle1 := Finset.card_le_card hsub
+        change 1 < N₀.card at hN₀
+        simp at hle1; omega
+      · rw [hi, typeVal_fin3, hy_u3]; simp
+        exact mul_le_mul_of_nonneg_right (by exact_mod_cast hcs0_le) (le_of_lt (hpos u₃ 2))
+  · rcases hcov j with hj | hj | hj | hj
+    · exact False.elim (hjs0 hj)
+    · rw [hj] at hcj0 ⊢
+      by_contra hgt; push Not at hgt
+      rw [hy_u1] at hgt; simp only [↓reduceIte] at hgt
+      exact hnone (Or.inl (by rw [hcj0]; simp; linarith))
+    · rw [hj] at hcj0 ⊢
+      by_contra hgt; push Not at hgt
+      rw [hy_u2] at hgt; simp only [↓reduceIte] at hgt
+      exact hnone (Or.inr (Or.inl (by rw [hcj0]; simp; linarith)))
+    · exfalso; rw [hj] at hyj1; simp [hy_u3] at hyj1
+  · rcases hcov j with hj | hj | hj | hj
+    · exact False.elim (hjs0 hj)
+    · rw [hj] at hcj0 ⊢
+      rcases hcov i with hi | hi | hi | hi
+      · exact False.elim (his0 hi)
+      · rw [hi, hy_u1]; simp only [↓reduceIte]
+        have hm : ((d₁ - 1 : ℕ) : ℤ) * w u₁ 1 ≤ (d₁ : ℤ) * w u₁ 1 :=
+          mul_le_mul_of_nonneg_right (by omega) (le_of_lt (hpos u₁ 1))
+        have hnn : 0 ≤ (c u₁ : ℤ) * w u₁ 2 := mul_nonneg (Nat.cast_nonneg _) (le_of_lt (hpos u₁ 2))
+        linarith
+      · rw [hi]; by_contra hgt; push Not at hgt
+        rw [hy_u1, hy_u2] at hgt; simp only [↓reduceIte] at hgt
+        exact hnone (Or.inr (Or.inr (Or.inr (Or.inr ⟨hcj0, hgt⟩))))
+      · rw [hi]; by_contra hgt; push Not at hgt
+        rw [hy_u1, hy_u3] at hgt; simp only [↓reduceIte, Nat.cast_zero, zero_mul, zero_add] at hgt
+        exact hnone (Or.inr (Or.inr (Or.inl (by rw [hcj0]; simp; linarith))))
+    · rw [hj] at hcj0 ⊢
+      rcases hcov i with hi | hi | hi | hi
+      · exact False.elim (his0 hi)
+      · rw [hi, hy_u2, hy_u1]; simp only [↓reduceIte]
+        have hm : ((d₂ - 1 : ℕ) : ℤ) * w u₁ 1 ≤ (d₁ : ℤ) * w u₁ 1 :=
+          mul_le_mul_of_nonneg_right (by omega) (le_of_lt (hpos u₁ 1))
+        have hnn : 0 ≤ (c u₁ : ℤ) * w u₁ 2 := mul_nonneg (Nat.cast_nonneg _) (le_of_lt (hpos u₁ 2))
+        linarith
+      · rw [hi, hy_u2]; simp only [↓reduceIte]
+        have hm : ((d₂ - 1 : ℕ) : ℤ) * w u₂ 1 ≤ (d₂ : ℤ) * w u₂ 1 :=
+          mul_le_mul_of_nonneg_right (by omega) (le_of_lt (hpos u₂ 1))
+        have hnn : 0 ≤ (c u₂ : ℤ) * w u₂ 2 := mul_nonneg (Nat.cast_nonneg _) (le_of_lt (hpos u₂ 2))
+        linarith
+      · rw [hi]; by_contra hgt; push Not at hgt
+        rw [hy_u2, hy_u3] at hgt; simp only [↓reduceIte, Nat.cast_zero, zero_mul, zero_add] at hgt
+        exact hnone (Or.inr (Or.inr (Or.inr (Or.inl (by rw [hcj0]; simp; linarith)))))
+    · exfalso; rw [hj] at hyj1; simp [hy_u3] at hyj1
+  · right
+    rcases hcov i with hi | hi | hi | hi
+    · rw [hi, typeVal_fin3, hy_s0]; simp only [↓reduceIte, show (1 : Fin 3) ≠ 0 by decide,
+        show (2 : Fin 3) ≠ 0 by decide, Nat.cast_one, one_mul, Nat.cast_zero, zero_mul, add_zero]
+      rcases hcov j with hj | hj | hj | hj
+      · exact False.elim (hjs0 hj)
+      · rw [hj]; by_contra hgt; push Not at hgt
+        rw [hy_u1] at hgt; simp only [↓reduceIte] at hgt
+        exact hnone (Or.inl hgt)
+      · rw [hj]; by_contra hgt; push Not at hgt
+        rw [hy_u2] at hgt; simp only [↓reduceIte] at hgt
+        exact hnone (Or.inr (Or.inl hgt))
+      · exfalso; rw [hj] at hyj1; simp [hy_u3] at hyj1
+    · rw [hi] at hwi12; exact False.elim (not_lt.mpr (le_of_lt hu1_21) hwi12)
+    · rw [hi] at hwi12; exact False.elim (not_lt.mpr (le_of_lt hu2_21) hwi12)
+    · rw [hi, typeVal_fin3, hy_u3]; simp only [Nat.cast_zero, zero_mul, add_zero, zero_add]
+      rcases hcov j with hj | hj | hj | hj
+      · exact False.elim (hjs0 hj)
+      · rw [hj]; by_contra hgt; push Not at hgt
+        rw [hy_u1] at hgt; simp only [↓reduceIte] at hgt
+        exact hnone (Or.inr (Or.inr (Or.inl hgt)))
+      · rw [hj]; by_contra hgt; push Not at hgt
+        rw [hy_u2] at hgt; simp only [↓reduceIte] at hgt
+        exact hnone (Or.inr (Or.inr (Or.inr (Or.inl hgt))))
+      · exfalso; rw [hj] at hyj1; simp [hy_u3] at hyj1
+
+/-- **Unified Sharp Two-Slot (`d₃ = 0`) `b = 2` Dichotomy on `β`-Sorted `|A| = 2`**:
+Runs `exists_b2_alpha_prio_base` on `(0, d₁, d₂, 0)` (`1 ≤ d₂ ≤ d₁`, `d₁ + d₂ = M₁`) and extracts
+either an `IsTypeCountEFX0 w` allocation, or the sharp `s₀ ∈ {2, 3}` package
+(`s0B_two_slot_sharp_of_witness`) together with `B`-vs-`A` base welfare dominance, or the exact
+`s₀ ∈ {0, 1}` Walrasian price & 3-obstruction package (`obs_k0`, `obs_cap0`, `2 ≤ d₂ ∧ obs_b`). -/
+theorem b2_two_slot_sharp_dichotomy
+    {w : Fin 4 → Fin 3 → ℤ} (hpos : IsPosTypeProfile w)
+    (h0A : w 0 2 < w 0 1) (h1A : w 1 2 < w 1 1)
+    (h2B : w 2 1 < w 2 2) (h3B : w 3 1 < w 3 2)
+    (hβ10 : w 1 1 * (∏ l ∈ (Finset.univ : Finset (Fin 4)).erase 1, w l 2) ≤
+      w 0 1 * (∏ l ∈ (Finset.univ : Finset (Fin 4)).erase 0, w l 2))
+    (hβ32 : w 3 1 * (∏ l ∈ (Finset.univ : Finset (Fin 4)).erase 3, w l 2) ≤
+      w 2 1 * (∏ l ∈ (Finset.univ : Finset (Fin 4)).erase 2, w l 2))
+    (hN₀ : 1 < (Finset.univ.filter (fun i : Fin 4 => w i 1 < w i 0 ∧ w i 2 < w i 0)).card)
+    {M₁ d₁ d₂ : ℕ} (hd2_pos : 1 ≤ d₂) (hd21 : d₂ ≤ d₁) (hd_sum : d₁ + d₂ = M₁) (M₂ : ℕ) :
+    let σ : Fin 4 → ℤ := fun i => ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase i, w l 2
+    let D : ℤ := ∏ l : Fin 4, w l 2
+    (∃ x : Fin 4 → Fin 3 → ℕ,
+      IsTypeCountAlloc (fun k : Fin 3 => if k = 0 then 1 else if k = 1 then M₁ else M₂) x ∧
+      IsTypeCountEFX0 w x) ∨
+    (∃ (s₀ u₁ u₂ u₃ : Fin 4) (P : Fin 4 → ℤ) (c : Fin 4 → ℕ),
+      (s₀ = 2 ∨ s₀ = 3) ∧
+      u₃ = (if s₀ = 2 then 3 else 2) ∧
+      ((u₁ = 0 ∧ u₂ = 1) ∨ (u₁ = 1 ∧ u₂ = 0)) ∧
+      (∀ a : Fin 4, (a = 0 ∨ a = 1) →
+        w a 0 * σ a + (d₁ : ℤ) * (w (if a = 0 then 1 else 0) 1 * σ (if a = 0 then 1 else 0)) +
+          (d₂ : ℤ) * (w 2 1 * σ 2) ≤
+        w s₀ 0 * σ s₀ + (d₁ : ℤ) * (w 0 1 * σ 0) + (d₂ : ℤ) * (w 1 1 * σ 1)) ∧
+      c s₀ + c u₁ + c u₂ + c u₃ = M₂ ∧
+      w u₃ 0 * σ u₃ ≤ w s₀ 0 * σ s₀ ∧
+      ((d₁ : ℤ) - (d₂ : ℤ)) * (w u₂ 1 * σ u₂) ≤ ((d₁ : ℤ) - (d₂ : ℤ)) * (w u₁ 1 * σ u₁) ∧
+      P s₀ = w s₀ 0 * σ s₀ ∧
+      P u₃ = 0 ∧
+      (d₂ : ℤ) * (w s₀ 1 * σ s₀) ≤ P u₂ ∧
+      (d₂ : ℤ) * (w u₃ 1 * σ u₃) ≤ P u₂ ∧
+      P u₂ ≤ (d₂ : ℤ) * (w u₂ 1 * σ u₂) ∧
+      P u₂ ≤ P s₀ + (d₂ : ℤ) * (w u₂ 1 * σ u₂) - w u₂ 0 * σ u₂ ∧
+      P u₂ + ((d₁ : ℤ) - (d₂ : ℤ)) * (w u₂ 1 * σ u₂) ≤ P u₁ ∧
+      P u₁ ≤ (d₁ : ℤ) * (w u₁ 1 * σ u₁) ∧
+      P u₁ ≤ P s₀ + (d₁ : ℤ) * (w u₁ 1 * σ u₁) - w u₁ 0 * σ u₁ ∧
+      P u₁ ≤ P u₂ + ((d₁ : ℤ) - (d₂ : ℤ)) * (w u₁ 1 * σ u₁) ∧
+      (∀ i j : Fin 4, 1 ≤ c j → P j + ((c j - 1 : ℕ) : ℤ) * D ≤ P i + (c i : ℤ) * D) ∧
+      (∀ i j : Fin 4, w i 1 < w i 2 → w j 2 ≤ w j 1 → 1 ≤ c j →
+        P j + ((c j - 1 : ℕ) : ℤ) * D + 1 ≤ P i + (c i : ℤ) * D) ∧
+      c s₀ ≤ c u₃ ∧ c u₁ ≤ c u₃ ∧ c u₂ ≤ c u₃ ∧
+      ((w s₀ 0 + (c s₀ : ℤ) * w s₀ 2 < ((d₁ - 1 : ℕ) : ℤ) * w s₀ 1 + (c u₁ : ℤ) * w s₀ 2) ∨
+       (w s₀ 0 + (c s₀ : ℤ) * w s₀ 2 < ((d₂ - 1 : ℕ) : ℤ) * w s₀ 1 + (c u₂ : ℤ) * w s₀ 2) ∨
+       ((c u₃ : ℤ) * w u₃ 2 < ((d₁ - 1 : ℕ) : ℤ) * w u₃ 1 + (c u₁ : ℤ) * w u₃ 2) ∨
+       ((c u₃ : ℤ) * w u₃ 2 < ((d₂ - 1 : ℕ) : ℤ) * w u₃ 1 + (c u₂ : ℤ) * w u₃ 2) ∨
+       (c u₁ = 0 ∧ (d₂ : ℤ) * w u₂ 1 + (c u₂ : ℤ) * w u₂ 2 < ((d₁ - 1 : ℕ) : ℤ) * w u₂ 1))) ∨
+    (∃ (s₀ ap b₁ b₂ : Fin 4) (P : Fin 4 → ℤ) (c : Fin 4 → ℕ),
+      (s₀ = 0 ∨ s₀ = 1) ∧
+      ap = (if s₀ = 0 then 1 else 0) ∧
+      ((b₁ = 2 ∧ b₂ = 3) ∨ (b₁ = 3 ∧ b₂ = 2)) ∧
+      w b₂ 1 * σ b₂ ≤ w b₁ 1 * σ b₁ ∧
+      c s₀ + c ap + c b₁ + c b₂ = M₂ ∧
+      P b₂ = 0 ∧
+      P b₁ = (d₂ : ℤ) * (w b₁ 1 * σ b₁) ∧
+      ((d₁ : ℤ) - (d₂ : ℤ)) * D ≤ P ap - P b₁ ∧
+      min (P b₁ + w s₀ 0 * σ s₀ - (d₂ : ℤ) * (w s₀ 1 * σ s₀))
+        (P b₁ + ((d₁ : ℤ) - (d₂ : ℤ)) * (w ap 1 * σ ap) +
+          w s₀ 0 * σ s₀ - (d₁ : ℤ) * (w s₀ 1 * σ s₀)) ≤ P s₀ ∧
+      P s₀ ≤ w s₀ 0 * σ s₀ ∧
+      w b₂ 0 * σ b₂ ≤ P s₀ ∧
+      P s₀ ≤ P b₁ + w s₀ 0 * σ s₀ - (d₂ : ℤ) * (w s₀ 1 * σ s₀) ∧
+      P ap ≤ P b₁ + ((d₁ : ℤ) - (d₂ : ℤ)) * (w ap 1 * σ ap) ∧
+      P ap ≤ P s₀ + (d₁ : ℤ) * (w ap 1 * σ ap) - w ap 0 * σ ap ∧
+      w ap 0 * σ ap + (d₁ : ℤ) * (w s₀ 1 * σ s₀) ≤
+        w s₀ 0 * σ s₀ + (d₁ : ℤ) * (w ap 1 * σ ap) ∧
+      (∀ b : Fin 4, (b = 2 ∨ b = 3) →
+        w b 0 * σ b + (d₁ : ℤ) * (w 0 1 * σ 0) + (d₂ : ℤ) * (w 1 1 * σ 1) ≤
+        w s₀ 0 * σ s₀ + (d₁ : ℤ) * (w ap 1 * σ ap) + (d₂ : ℤ) * (w b₁ 1 * σ b₁)) ∧
+      (∀ i j : Fin 4, 1 ≤ c j → P j + ((c j - 1 : ℕ) : ℤ) * D ≤ P i + (c i : ℤ) * D) ∧
+      (∀ i j : Fin 4, w i 1 < w i 2 → w j 2 ≤ w j 1 → 1 ≤ c j →
+        P j + ((c j - 1 : ℕ) : ℤ) * D + 1 ≤ P i + (c i : ℤ) * D) ∧
+      ((1 ≤ c s₀ ∧
+          ((w b₁ 0 < w b₁ 2 ∧ (d₂ : ℤ) * w b₁ 1 + (c b₁ : ℤ) * w b₁ 2 < (c s₀ : ℤ) * w b₁ 2) ∨
+           (w b₂ 0 < w b₂ 2 ∧ (c b₂ : ℤ) * w b₂ 2 < (c s₀ : ℤ) * w b₂ 2))) ∨
+       (c ap = 0 ∧
+          ((w s₀ 0 + (c s₀ : ℤ) * w s₀ 2 < ((d₁ - 1 : ℕ) : ℤ) * w s₀ 1) ∨
+           ((d₂ : ℤ) * w b₁ 1 + (c b₁ : ℤ) * w b₁ 2 < ((d₁ - 1 : ℕ) : ℤ) * w b₁ 1) ∨
+           ((c b₂ : ℤ) * w b₂ 2 < ((d₁ - 1 : ℕ) : ℤ) * w b₂ 1))) ∨
+       (2 ≤ d₂ ∧
+          (c b₂ : ℤ) * w b₂ 2 < ((d₂ - 1 : ℕ) : ℤ) * w b₂ 1 + (c b₁ : ℤ) * w b₂ 2))) := by
+  intro σ D
+  let α : Fin 4 → ℤ := fun i => w i 0 * σ i
+  let β : Fin 4 → ℤ := fun i => w i 1 * σ i
+  have hprod_pos : ∀ s : Finset (Fin 4), 0 < ∏ l ∈ s, w l 2 := fun s =>
+    Finset.prod_induction _ (0 < ·) (fun _ _ => mul_pos) zero_lt_one (fun l _ => hpos l 2)
+  have hσ_pos : ∀ i : Fin 4, 0 < σ i := fun i => hprod_pos _
+  have hσD : ∀ i : Fin 4, w i 2 * σ i = D := fun i =>
+    Finset.mul_prod_erase Finset.univ (fun l => w l 2) (Finset.mem_univ i)
+  have hβ0 : D < β 0 := by rw [← hσD 0]; exact mul_lt_mul_of_pos_right h0A (hσ_pos 0)
+  have hβ1 : D < β 1 := by rw [← hσD 1]; exact mul_lt_mul_of_pos_right h1A (hσ_pos 1)
+  have hβ2 : β 2 < D := by rw [← hσD 2]; exact mul_lt_mul_of_pos_right h2B (hσ_pos 2)
+  have hβ3 : β 3 < D := by rw [← hσD 3]; exact mul_lt_mul_of_pos_right h3B (hσ_pos 3)
+  obtain ⟨π, P, c, halloc_x, hc_sum, hy_s0_raw, hy_other, hy_ord, hv_max, hwal, hsurp, _,
+    hwalk_nz, hc_water, hc_prio, _, _, hefx_mk⟩ :=
+    exists_b2_alpha_prio_base hpos M₁ M₂ 0 d₁ d₂ 0 (by omega)
+  let y₀ : Fin 4 → Fin 3 → ℕ := fun r k =>
+    if r = 0 then (if k = 0 then 1 else if k = 1 then 0 else 0)
+    else if r = 1 then (if k = 1 then d₁ else 0)
+    else if r = 2 then (if k = 1 then d₂ else 0)
+    else (if k = 1 then 0 else 0)
+  let y : Fin 4 → Fin 3 → ℕ := fun i => y₀ (π i)
+  let x : Fin 4 → Fin 3 → ℕ := fun i k => y i k + if k = 2 then c i else 0
+  by_cases hefx : IsTypeCountEFX0 w x
+  · exact Or.inl ⟨x, halloc_x, hefx⟩
+  obtain ⟨s₀, hs₀⟩ : ∃ s : Fin 4, s = π.symm 0 := ⟨_, rfl⟩
+  have hfin4 : ∀ r : Fin 4, r = 0 ∨ r = 1 ∨ r = 2 ∨ r = 3 := fun r => by fin_cases r <;> simp
+  have hy_s0 : y s₀ = fun k => if k = 0 then 1 else 0 := by
+    rw [hs₀]; ext k; have h := congr_fun hy_s0_raw k; fin_cases k <;> (dsimp [y, y₀] at h ⊢; exact h)
+  have hy_other' : ∀ i : Fin 4, i ≠ s₀ → y i 0 = 0 ∧ y i 2 = 0 := by
+    intro i hi; rw [hs₀] at hi; exact hy_other i hi
+  have hy1_bounds : ∀ i : Fin 4, i ≠ s₀ → y i 1 ≤ d₁ := by
+    intro i hi
+    have hpi0 : π i ≠ 0 := fun h => hi (by rw [hs₀, ← h, Equiv.symm_apply_apply])
+    rcases hfin4 (π i) with h | h | h | h
+    · exact False.elim (hpi0 h)
+    · dsimp [y, y₀]; rw [h]; simp
+    · dsimp [y, y₀]; rw [h]; simp; omega
+    · dsimp [y, y₀]; rw [h]; simp
+  have hy1_sum : ∑ i : Fin 4, y i 1 = M₁ := by
+    have hbij : Finset.univ.image (fun r : Fin 4 => π.symm r) = Finset.univ := by
+      ext i; simp only [Finset.mem_image, Finset.mem_univ, true_and, iff_true]
+      exact ⟨π i, Equiv.symm_apply_apply π i⟩
+    rw [← hbij, Finset.sum_image (fun _ _ _ _ h => π.symm.injective h), Fin.sum_univ_four]
+    dsimp [y, y₀]; simp; omega
+  have hval_non0 : ∀ i r : Fin 4, i ≠ s₀ → typeVal (w r) (y i) * σ r = (y i 1 : ℤ) * β r := by
+    intro i r hi
+    rw [typeVal_fin3, (hy_other' i hi).1, (hy_other' i hi).2]; simp [β]; ring
+  have hv_s0 : ∀ r : Fin 4, typeVal (w r) (y s₀) * σ r = α r := by
+    intro r; rw [typeVal_fin3, hy_s0]; simp [α]
+  by_cases hs0_A : s₀ = 0 ∨ s₀ = 1
+  · right; right
+    let ap : Fin 4 := if s₀ = 0 then 1 else 0
+    have hap_A : ap = 0 ∨ ap = 1 := by dsimp [ap]; split_ifs <;> simp
+    have hs0_ap : s₀ ≠ ap := by rcases hs0_A with rfl | rfl <;> decide
+    have h2_ne_s0 : (2 : Fin 4) ≠ s₀ := by rcases hs0_A with rfl | rfl <;> decide
+    have h3_ne_s0 : (3 : Fin 4) ≠ s₀ := by rcases hs0_A with rfl | rfl <;> decide
+    have hap_ne_s0 : ap ≠ s₀ := Ne.symm hs0_ap
+    have hβ_s0 : D < β s₀ := by rcases hs0_A with rfl | rfl <;> assumption
+    have hβ_ap : D < β ap := by rcases hap_A with h | h <;> rw [h] <;> assumption
+    have hy2_le_ap : y 2 1 ≤ y ap 1 :=
+      hy_ord ap 2 (hs₀ ▸ hap_ne_s0) (hs₀ ▸ h2_ne_s0) (by linarith)
+    have hy3_le_ap : y 3 1 ≤ y ap 1 :=
+      hy_ord ap 3 (hs₀ ▸ hap_ne_s0) (hs₀ ▸ h3_ne_s0) (by linarith)
+    have hy_ap_ge : d₁ ≤ y ap 1 := by
+      obtain ⟨u₁, hu₁⟩ : ∃ u : Fin 4, u = π.symm 1 := ⟨_, rfl⟩
+      have hu1_y : y u₁ 1 = d₁ := by rw [hu₁]; simp [y, y₀]
+      have hu1_ne : u₁ ≠ s₀ := by
+        rw [hu₁, hs₀]; exact fun h => absurd (π.symm.injective h) (by decide)
+      rcases hfin4 u₁ with h | h | h | h
+      · rcases hs0_A with hs | hs
+        · exact False.elim (hu1_ne (h.trans hs.symm))
+        · have : u₁ = ap := by dsimp [ap]; rw [hs, h]; rfl
+          rw [← this, hu1_y]
+      · rcases hs0_A with hs | hs
+        · have : u₁ = ap := by dsimp [ap]; rw [hs, h]; rfl
+          rw [← this, hu1_y]
+        · exact False.elim (hu1_ne (h.trans hs.symm))
+      · rw [← hu1_y, h]; exact hy2_le_ap
+      · rw [← hu1_y, h]; exact hy3_le_ap
+    have hy_ap_1 : y ap 1 = d₁ := le_antisymm (hy1_bounds ap hap_ne_s0) hy_ap_ge
+    have hy23_sum : y 2 1 + y 3 1 = d₂ := by
+      have hs4 : ∑ i : Fin 4, y i 1 = y 0 1 + y 1 1 + y 2 1 + y 3 1 := Fin.sum_univ_four _
+      have h01 : y 0 1 + y 1 1 = y s₀ 1 + y ap 1 := by
+        rcases hs0_A with rfl | rfl <;> [dsimp [ap]; (dsimp [ap]; ring)]
+      have hys0_1 : y s₀ 1 = 0 := by rw [hy_s0]; simp
+      omega
+    obtain ⟨b₁, b₂, hb_pair, hβ_b21, hy_b1_1, hy_b2_1⟩ :
+        ∃ b₁ b₂ : Fin 4, ((b₁ = 2 ∧ b₂ = 3) ∨ (b₁ = 3 ∧ b₂ = 2)) ∧
+          β b₂ ≤ β b₁ ∧ y b₁ 1 = d₂ ∧ y b₂ 1 = 0 := by
+      have hy1_vals : ∀ i : Fin 4, i ≠ s₀ → y i 1 = d₁ ∨ y i 1 = d₂ ∨ y i 1 = 0 := by
+        intro i hi
+        have hpi0 : π i ≠ 0 := fun h => hi (by rw [hs₀, ← h, Equiv.symm_apply_apply])
+        rcases hfin4 (π i) with h | h | h | h
+        · exact False.elim (hpi0 h)
+        · left; dsimp [y, y₀]; rw [h]; simp
+        · right; left; dsimp [y, y₀]; rw [h]; simp
+        · right; right; dsimp [y, y₀]; rw [h]; simp
+      have _ := hy1_vals 2 h2_ne_s0
+      have _ := hy1_vals 3 h3_ne_s0
+      by_cases h32_y : y 3 1 ≤ y 2 1
+      · refine ⟨2, 3, Or.inl ⟨rfl, rfl⟩, hβ32, ?_, ?_⟩ <;> omega
+      · have hβ_eq : β 2 = β 3 := by
+          by_contra hne
+          have hlt : β 3 < β 2 := lt_of_le_of_ne hβ32 (Ne.symm hne)
+          exact h32_y (hy_ord 2 3 (hs₀ ▸ h2_ne_s0) (hs₀ ▸ h3_ne_s0) hlt)
+        refine ⟨3, 2, Or.inr ⟨rfl, rfl⟩, le_of_eq hβ_eq, ?_, ?_⟩ <;> omega
+    have hs0_b1 : s₀ ≠ b₁ := by rcases hs0_A with rfl | rfl <;> rcases hb_pair with ⟨rfl, _⟩ | ⟨rfl, _⟩ <;> decide
+    have hs0_b2 : s₀ ≠ b₂ := by rcases hs0_A with rfl | rfl <;> rcases hb_pair with ⟨_, rfl⟩ | ⟨_, rfl⟩ <;> decide
+    have hap_b1 : ap ≠ b₁ := by rcases hs0_A with rfl | rfl <;> rcases hb_pair with ⟨rfl, _⟩ | ⟨rfl, _⟩ <;> decide
+    have hap_b2 : ap ≠ b₂ := by rcases hs0_A with rfl | rfl <;> rcases hb_pair with ⟨_, rfl⟩ | ⟨_, rfl⟩ <;> decide
+    have hb1_b2 : b₁ ≠ b₂ := by rcases hb_pair with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> decide
+    have hcov : ∀ i : Fin 4, i = s₀ ∨ i = ap ∨ i = b₁ ∨ i = b₂ := by
+      intro i
+      rcases hs0_A with hs | hs <;> rcases hb_pair with ⟨hb1, hb2⟩ | ⟨hb1, hb2⟩ <;>
+        (dsimp [ap]; rw [hs, hb1, hb2]; fin_cases i <;> simp)
+    have hs0_21 : w s₀ 2 < w s₀ 1 := by rcases hs0_A with rfl | rfl <;> assumption
+    have hap_21 : w ap 2 < w ap 1 := by rcases hap_A with h | h <;> rw [h] <;> assumption
+    have hb1_12 : w b₁ 1 < w b₁ 2 := by rcases hb_pair with ⟨rfl, _⟩ | ⟨rfl, _⟩ <;> assumption
+    have hb2_12 : w b₂ 1 < w b₂ 2 := by rcases hb_pair with ⟨_, rfl⟩ | ⟨_, rfl⟩ <;> assumption
+    have hβ_b1 : β b₁ < D := by rcases hb_pair with ⟨rfl, _⟩ | ⟨rfl, _⟩ <;> assumption
+    have hβ_b2 : β b₂ < D := by rcases hb_pair with ⟨_, rfl⟩ | ⟨_, rfl⟩ <;> assumption
+    have hy_ap : y ap = fun k => if k = 1 then d₁ else 0 := by
+      ext k; fin_cases k
+      · exact (hy_other' ap hap_ne_s0).1
+      · simpa using hy_ap_1
+      · exact (hy_other' ap hap_ne_s0).2
+    have hy_b1 : y b₁ = fun k => if k = 1 then d₂ else 0 := by
+      ext k; fin_cases k
+      · exact (hy_other' b₁ (Ne.symm hs0_b1)).1
+      · simpa using hy_b1_1
+      · exact (hy_other' b₁ (Ne.symm hs0_b1)).2
+    have hy_b2 : y b₂ = fun k => if k = 1 then 0 else 0 := by
+      ext k; fin_cases k
+      · exact (hy_other' b₂ (Ne.symm hs0_b2)).1
+      · simpa using hy_b2_1
+      · exact (hy_other' b₂ (Ne.symm hs0_b2)).2
+    have hv_ap : ∀ r : Fin 4, typeVal (w r) (y ap) * σ r = (d₁ : ℤ) * β r := by
+      intro r; rw [hval_non0 ap r hap_ne_s0, hy_ap_1]
+    have hv_b1 : ∀ r : Fin 4, typeVal (w r) (y b₁) * σ r = (d₂ : ℤ) * β r := by
+      intro r; rw [hval_non0 b₁ r (Ne.symm hs0_b1), hy_b1_1]
+    have hv_b2 : ∀ r : Fin 4, typeVal (w r) (y b₂) * σ r = ((0 : ℕ) : ℤ) * β r := by
+      intro r; rw [hval_non0 b₂ r (Ne.symm hs0_b2), hy_b2_1]
+    have hsum4 : ∀ f : Fin 4 → ℤ, ∑ i : Fin 4, f i = f s₀ + f ap + f b₁ + f b₂ := by
+      intro f
+      rcases hs0_A with hs | hs <;> rcases hb_pair with ⟨hb1, hb2⟩ | ⟨hb1, hb2⟩
+      · have hap_eq : ap = 1 := by dsimp [ap]; rw [hs]; rfl
+        rw [hs, hap_eq, hb1, hb2, Fin.sum_univ_four]
+      · have hap_eq : ap = 1 := by dsimp [ap]; rw [hs]; rfl
+        rw [hs, hap_eq, hb1, hb2, Fin.sum_univ_four]; ring
+      · have hap_eq : ap = 0 := by dsimp [ap]; rw [hs]; rfl
+        rw [hs, hap_eq, hb1, hb2, Fin.sum_univ_four]; ring
+      · have hap_eq : ap = 0 := by dsimp [ap]; rw [hs]; rfl
+        rw [hs, hap_eq, hb1, hb2, Fin.sum_univ_four]; ring
+    have hw_tau : ∀ τ : Equiv.Perm (Fin 4),
+        typeVal (w s₀) (y (τ s₀)) * σ s₀ + typeVal (w ap) (y (τ ap)) * σ ap +
+          typeVal (w b₁) (y (τ b₁)) * σ b₁ + typeVal (w b₂) (y (τ b₂)) * σ b₂ ≤
+        α s₀ + (d₁ : ℤ) * β ap + (d₂ : ℤ) * β b₁ + ((0 : ℕ) : ℤ) * β b₂ := by
+      intro τ
+      have hm := hv_max τ
+      rw [hsum4 (fun i => typeVal (w i) (y (τ i)) * σ i),
+          hsum4 (fun i => typeVal (w i) (y i) * σ i),
+          hv_s0 s₀, hv_ap ap, hv_b1 b₁, hv_b2 b₂] at hm
+      exact hm
+    have hw_s0_ap : α ap + (d₁ : ℤ) * β s₀ ≤ α s₀ + (d₁ : ℤ) * β ap := by
+      have h := hw_tau (Equiv.swap s₀ ap)
+      simp only [Equiv.swap_apply_left, Equiv.swap_apply_right,
+        Equiv.swap_apply_of_ne_of_ne (Ne.symm hs0_b1) (Ne.symm hap_b1),
+        Equiv.swap_apply_of_ne_of_ne (Ne.symm hs0_b2) (Ne.symm hap_b2),
+        hv_ap s₀, hv_s0 ap, hv_b1 b₁, hv_b2 b₂] at h
+      linarith
+    have hw_s0_b1 : α b₁ + (d₂ : ℤ) * β s₀ ≤ α s₀ + (d₂ : ℤ) * β b₁ := by
+      have h := hw_tau (Equiv.swap s₀ b₁)
+      simp only [Equiv.swap_apply_left, Equiv.swap_apply_right,
+        Equiv.swap_apply_of_ne_of_ne (Ne.symm hs0_ap) hap_b1,
+        Equiv.swap_apply_of_ne_of_ne (Ne.symm hs0_b2) (Ne.symm hb1_b2),
+        hv_b1 s₀, hv_ap ap, hv_s0 b₁, hv_b2 b₂] at h
+      linarith
+    have hw_cyc_b1 : α b₁ + (d₁ : ℤ) * β s₀ + (d₂ : ℤ) * β ap ≤
+        α s₀ + (d₁ : ℤ) * β ap + (d₂ : ℤ) * β b₁ := by
+      let τ : Equiv.Perm (Fin 4) := (Equiv.swap s₀ ap).trans (Equiv.swap s₀ b₁)
+      have h := hw_tau τ
+      have h1 : τ s₀ = ap := by simp [τ, Equiv.swap_apply_of_ne_of_ne (Ne.symm hs0_ap) hap_b1]
+      have h2 : τ ap = b₁ := by simp [τ]
+      have h3 : τ b₁ = s₀ := by
+        simp [τ, Equiv.swap_apply_of_ne_of_ne (Ne.symm hs0_b1) (Ne.symm hap_b1)]
+      have h4 : τ b₂ = b₂ := by
+        simp [τ, Equiv.swap_apply_of_ne_of_ne (Ne.symm hs0_b2) (Ne.symm hap_b2),
+          Equiv.swap_apply_of_ne_of_ne (Ne.symm hs0_b2) (Ne.symm hb1_b2)]
+      rw [h1, h2, h3, h4, hv_ap s₀, hv_b1 ap, hv_s0 b₁, hv_b2 b₂] at h
+      linarith
+    have hw_cyc_b2 : α b₂ + (d₂ : ℤ) * β s₀ + ((0 : ℕ) : ℤ) * β b₁ ≤
+        α s₀ + (d₂ : ℤ) * β b₁ + ((0 : ℕ) : ℤ) * β b₂ := by
+      let τ : Equiv.Perm (Fin 4) := (Equiv.swap s₀ b₁).trans (Equiv.swap s₀ b₂)
+      have h := hw_tau τ
+      have h1 : τ s₀ = b₁ := by simp [τ, Equiv.swap_apply_of_ne_of_ne (Ne.symm hs0_b1) hb1_b2]
+      have h2 : τ ap = ap := by
+        simp [τ, Equiv.swap_apply_of_ne_of_ne (Ne.symm hs0_ap) hap_b1,
+          Equiv.swap_apply_of_ne_of_ne (Ne.symm hs0_ap) hap_b2]
+      have h3 : τ b₁ = b₂ := by simp [τ]
+      have h4 : τ b₂ = s₀ := by
+        simp [τ, Equiv.swap_apply_of_ne_of_ne (Ne.symm hs0_b2) (Ne.symm hb1_b2)]
+      rw [h1, h2, h3, h4, hv_b1 s₀, hv_ap ap, hv_b2 b₁, hv_s0 b₂] at h
+      linarith
+    have hw_4cyc_b2 : α b₂ + (d₁ : ℤ) * β s₀ + (d₂ : ℤ) * β ap + ((0 : ℕ) : ℤ) * β b₁ ≤
+        α s₀ + (d₁ : ℤ) * β ap + (d₂ : ℤ) * β b₁ + ((0 : ℕ) : ℤ) * β b₂ := by
+      let τ : Equiv.Perm (Fin 4) :=
+        ((Equiv.swap s₀ ap).trans (Equiv.swap s₀ b₁)).trans (Equiv.swap s₀ b₂)
+      have h := hw_tau τ
+      have h1 : τ s₀ = ap := by
+        simp [τ, Equiv.swap_apply_of_ne_of_ne (Ne.symm hs0_ap) hap_b1,
+          Equiv.swap_apply_of_ne_of_ne (Ne.symm hs0_ap) hap_b2]
+      have h2 : τ ap = b₁ := by
+        simp [τ, Equiv.swap_apply_of_ne_of_ne (Ne.symm hs0_b1) hb1_b2]
+      have h3 : τ b₁ = b₂ := by
+        simp [τ, Equiv.swap_apply_of_ne_of_ne (Ne.symm hs0_b1) (Ne.symm hap_b1)]
+      have h4 : τ b₂ = s₀ := by
+        simp [τ, Equiv.swap_apply_of_ne_of_ne (Ne.symm hs0_b2) (Ne.symm hap_b2),
+          Equiv.swap_apply_of_ne_of_ne (Ne.symm hs0_b2) (Ne.symm hb1_b2)]
+      rw [h1, h2, h3, h4, hv_ap s₀, hv_b1 ap, hv_b2 b₁, hv_s0 b₂] at h
+      linarith
+    have hw_cyc_ap : α ap + (d₂ : ℤ) * β s₀ + (d₁ : ℤ) * β b₁ ≤
+        α s₀ + (d₁ : ℤ) * β ap + (d₂ : ℤ) * β b₁ := by
+      let τ : Equiv.Perm (Fin 4) := (Equiv.swap s₀ b₁).trans (Equiv.swap s₀ ap)
+      have h := hw_tau τ
+      have h1 : τ s₀ = b₁ := by
+        simp [τ, Equiv.swap_apply_of_ne_of_ne (Ne.symm hs0_b1) (Ne.symm hap_b1)]
+      have h2 : τ ap = s₀ := by
+        simp [τ, Equiv.swap_apply_of_ne_of_ne (Ne.symm hs0_ap) hap_b1]
+      have h3 : τ b₁ = ap := by simp [τ]
+      have h4 : τ b₂ = b₂ := by
+        simp [τ, Equiv.swap_apply_of_ne_of_ne (Ne.symm hs0_b2) (Ne.symm hb1_b2),
+          Equiv.swap_apply_of_ne_of_ne (Ne.symm hs0_b2) (Ne.symm hap_b2)]
+      rw [h1, h2, h3, h4, hv_b1 s₀, hv_s0 ap, hv_ap b₁, hv_b2 b₂] at h
+      linarith
+    have hpstar := s0A_pstar_walrasian (d₃ := 0) (Nat.zero_le _) hd21
+      hs0_ap hs0_b1 hs0_b2 hap_b1 hap_b2 hb1_b2 hcov
+      hβ_s0 hβ_ap hβ_b1 hβ_b2 hβ_b21 hv_s0 hv_ap hv_b1 hv_b2
+      hw_s0_ap hw_s0_b1 hw_cyc_b1 hw_cyc_b2 hw_4cyc_b2 hw_cyc_ap
+    let pb2 : ℤ := ((0 : ℕ) : ℤ) * β b₂
+    let pb1 : ℤ := pb2 + ((d₂ : ℤ) - ((0 : ℕ) : ℤ)) * β b₁
+    let ps0 : ℤ := min (pb1 + α s₀ - (d₂ : ℤ) * β s₀)
+      (pb1 + ((d₁ : ℤ) - (d₂ : ℤ)) * β ap + α s₀ - (d₁ : ℤ) * β s₀)
+    let pap : ℤ := min (pb1 + ((d₁ : ℤ) - (d₂ : ℤ)) * β ap) (ps0 + (d₁ : ℤ) * β ap - α ap)
+    let Pstar : Fin 4 → ℤ := fun i =>
+      if i = s₀ then ps0 else if i = ap then pap else if i = b₁ then pb1 else pb2
+    have hPstar_le : ∀ i : Fin 4, Pstar i ≤ P i := by
+      intro i
+      rcases hwalk_nz i with ⟨ys, _, _, _, hcost⟩
+      exact (le_sellerOptWalkCost_of_walrasian hpstar.1 hpstar.2.1 ys i).trans hcost
+    have hPb2_raw : P b₂ = pb2 := by
+      have h1 := hPstar_le b₂
+      simp only [Pstar, Ne.symm hs0_b2, Ne.symm hap_b2, Ne.symm hb1_b2, ↓reduceIte] at h1
+      have h2 := hsurp b₂; rw [hv_b2 b₂] at h2; dsimp [pb2] at h1 ⊢; simp at h1 h2 ⊢; linarith
+    have hPb2_eq : P b₂ = 0 := by simpa [pb2] using hPb2_raw
+    have hPb1_raw : P b₁ = P b₂ + ((d₂ : ℤ) - ((0 : ℕ) : ℤ)) * β b₁ := by
+      have h1 := hPstar_le b₁
+      simp only [Pstar, Ne.symm hs0_b1, Ne.symm hap_b1, ↓reduceIte] at h1
+      have hw12 := hwal b₁ b₂
+      rw [hv_b2 b₁, hv_b1 b₁, hPb2_raw] at hw12
+      dsimp [pb1] at h1; rw [hPb2_raw]
+      simp only [Nat.cast_zero, zero_mul, sub_zero] at h1 hw12 ⊢
+      linarith
+    have hPb1_eq : P b₁ = (d₂ : ℤ) * β b₁ := by
+      have := hPb1_raw; rw [hPb2_eq] at this; simpa using this
+    have hPap_gap : ((d₁ : ℤ) - (d₂ : ℤ)) * D ≤ P ap - P b₁ := by
+      have h1 := hPstar_le ap
+      simp only [Pstar, Ne.symm hs0_ap, ↓reduceIte] at h1
+      have hg : ((d₁ : ℤ) - (d₂ : ℤ)) * D ≤ pap - pb1 := hpstar.2.2
+      have hb1_pb1 : P b₁ = pb1 := by rw [hPb1_raw, hPb2_raw]
+      linarith
+    have hPs0_lb : min (P b₁ + α s₀ - (d₂ : ℤ) * β s₀)
+        (P b₁ + ((d₁ : ℤ) - (d₂ : ℤ)) * β ap + α s₀ - (d₁ : ℤ) * β s₀) ≤ P s₀ := by
+      have h1 := hPstar_le s₀; simp only [Pstar, ↓reduceIte] at h1
+      have hb1_pb1 : pb1 = P b₁ := by rw [hPb1_raw, hPb2_raw]
+      dsimp [ps0] at h1; rwa [hb1_pb1] at h1
+    have hPs0_ub : P s₀ ≤ α s₀ := by have h := hsurp s₀; rwa [hv_s0 s₀] at h
+    have hPs0_ge_αb2 : α b₂ ≤ P s₀ := by
+      have hw_b2_s0 := hwal b₂ s₀
+      rw [hv_s0 b₂, hv_b2 b₂, hPb2_eq] at hw_b2_s0; simp at hw_b2_s0; linarith
+    have hPs0_ub_b1 : P s₀ ≤ P b₁ + α s₀ - (d₂ : ℤ) * β s₀ := by
+      have hw := hwal s₀ b₁; rw [hv_b1 s₀, hv_s0 s₀] at hw; linarith
+    have hPap_ub : P ap ≤ P b₁ + ((d₁ : ℤ) - (d₂ : ℤ)) * β ap := by
+      have hw := hwal ap b₁; rw [hv_b1 ap, hv_ap ap] at hw; linarith
+    have hPap_ub_s0 : P ap ≤ P s₀ + (d₁ : ℤ) * β ap - α ap := by
+      have hw := hwal ap s₀; rw [hv_s0 ap, hv_ap ap] at hw; linarith
+    have hW_B_le : ∀ b : Fin 4, (b = 2 ∨ b = 3) →
+        α b + (d₁ : ℤ) * β 0 + (d₂ : ℤ) * β 1 ≤
+        α s₀ + (d₁ : ℤ) * β ap + (d₂ : ℤ) * β b₁ := by
+      intro b hb
+      rcases hs0_A with hs | hs <;> rcases hb_pair with ⟨hb1, hb2⟩ | ⟨hb1, hb2⟩ <;>
+        rcases hb with rfl | rfl
+      · have hap1 : ap = 1 := by dsimp [ap]; rw [hs]; rfl
+        have h := hw_cyc_b1; rw [hs, hap1, hb1] at h ⊢; linarith
+      · have hap1 : ap = 1 := by dsimp [ap]; rw [hs]; rfl
+        have h := hw_4cyc_b2; rw [hs, hap1, hb1, hb2] at h; simp at h; rw [hs, hap1, hb1]; linarith
+      · have hap1 : ap = 1 := by dsimp [ap]; rw [hs]; rfl
+        have h := hw_4cyc_b2; rw [hs, hap1, hb1, hb2] at h; simp at h; rw [hs, hap1, hb1]; linarith
+      · have hap1 : ap = 1 := by dsimp [ap]; rw [hs]; rfl
+        have h := hw_cyc_b1; rw [hs, hap1, hb1] at h ⊢; linarith
+      · have hap0 : ap = 0 := by dsimp [ap]; rw [hs]; decide
+        have h := hw_s0_b1; rw [hs, hb1] at h; rw [hs, hap0, hb1]; linarith
+      · have hap0 : ap = 0 := by dsimp [ap]; rw [hs]; decide
+        have h := hw_cyc_b2; rw [hs, hb1, hb2] at h; simp at h; rw [hs, hap0, hb1]; linarith
+      · have hap0 : ap = 0 := by dsimp [ap]; rw [hs]; decide
+        have h := hw_cyc_b2; rw [hs, hb1, hb2] at h; simp at h; rw [hs, hap0, hb1]; linarith
+      · have hap0 : ap = 0 := by dsimp [ap]; rw [hs]; decide
+        have h := hw_s0_b1; rw [hs, hb1] at h; rw [hs, hap0, hb1]; linarith
+    have hc_sum4 : c s₀ + c ap + c b₁ + c b₂ = M₂ := by
+      have h := hsum4 (fun i => (c i : ℤ))
+      have hcz : (∑ i : Fin 4, (c i : ℤ)) = (M₂ : ℤ) := by exact_mod_cast hc_sum
+      rw [hcz] at h; omega
+    have hobs_or :
+        (1 ≤ c s₀ ∧
+          ((w b₁ 0 < w b₁ 2 ∧ (d₂ : ℤ) * w b₁ 1 + (c b₁ : ℤ) * w b₁ 2 < (c s₀ : ℤ) * w b₁ 2) ∨
+           (w b₂ 0 < w b₂ 2 ∧ (c b₂ : ℤ) * w b₂ 2 < (c s₀ : ℤ) * w b₂ 2))) ∨
+        (c ap = 0 ∧
+          ((w s₀ 0 + (c s₀ : ℤ) * w s₀ 2 < ((d₁ - 1 : ℕ) : ℤ) * w s₀ 1) ∨
+           ((d₂ : ℤ) * w b₁ 1 + (c b₁ : ℤ) * w b₁ 2 < ((d₁ - 1 : ℕ) : ℤ) * w b₁ 1) ∨
+           ((c b₂ : ℤ) * w b₂ 2 < ((d₁ - 1 : ℕ) : ℤ) * w b₂ 1))) ∨
+        (2 ≤ d₂ ∧
+          (c b₂ : ℤ) * w b₂ 2 < ((d₂ - 1 : ℕ) : ℤ) * w b₂ 1 + (c b₁ : ℤ) * w b₂ 2) := by
+      by_contra hnone
+      exact hefx (s0A_efx0_of_no_obs (d₃ := 0) hpos hN₀ (Nat.zero_le _) hd21 hd2_pos (Or.inl rfl)
+        hs0_b1 hcov hs0_21 hap_21 hb1_12 hb2_12 hy_s0 hy_ap hy_b1 hy_b2 hy_other'
+        hsurp hwal hc_water hc_prio hefx_mk hPb2_raw hPb1_raw hPap_gap
+        (fun ⟨hc1, hbr⟩ => hnone (Or.inl ⟨hc1, by simpa using hbr⟩))
+        (fun ⟨hc0, hbr⟩ => hnone (Or.inr (Or.inl ⟨hc0, by simpa using hbr⟩)))
+        (fun hbr => by
+          rcases hbr with ⟨_, hd22, hlt⟩ | ⟨hd31, _⟩
+          · exact hnone (Or.inr (Or.inr ⟨hd22, hlt⟩))
+          · omega))
+    exact ⟨s₀, ap, b₁, b₂, P, c, hs0_A, rfl, hb_pair, hβ_b21, hc_sum4, hPb2_eq, hPb1_eq,
+      hPap_gap, hPs0_lb, hPs0_ub, hPs0_ge_αb2, hPs0_ub_b1, hPap_ub, hPap_ub_s0, hw_s0_ap,
+      hW_B_le, hc_water, hc_prio, hobs_or⟩
+  · right; left
+    have hs0_B : s₀ = 2 ∨ s₀ = 3 := by
+      rcases hfin4 s₀ with h | h | h | h
+      · exact False.elim (hs0_A (Or.inl h))
+      · exact False.elim (hs0_A (Or.inr h))
+      · exact Or.inl h
+      · exact Or.inr h
+    obtain ⟨u₁, u₂, u₃, hu3_eq, hu12_A, hc_sum4, hw_u3, hdiff_β,
+      hPs0_eq, hPu3_0, hs0_u2_P, hu3_u2_P, hPu2_ub, hPu2_s0, hPu2_u1,
+      hPu1_ub, hPu1_s0, hPu1_u2, hcs0_le, hcu1_le, hcu2_le, hobs5⟩ :=
+      s0B_two_slot_sharp_of_witness hpos h0A h1A h2B h3B hN₀ hd2_pos hd21
+        π P c hc_sum hy_other hy_ord hv_max hwal hsurp hwalk_nz hc_water hc_prio hefx_mk
+        hs₀ hs0_B hefx
+    have hwelf_B : ∀ a : Fin 4, (a = 0 ∨ a = 1) →
+        α a + (d₁ : ℤ) * β (if a = 0 then 1 else 0) + (d₂ : ℤ) * β 2 ≤
+        α s₀ + (d₁ : ℤ) * β 0 + (d₂ : ℤ) * β 1 := by
+      intro a ha
+      let ap : Fin 4 := if a = 0 then 1 else 0
+      have h0_ne : (0 : Fin 4) ≠ s₀ := by rcases hs0_B with rfl | rfl <;> decide
+      have h1_ne : (1 : Fin 4) ≠ s₀ := by rcases hs0_B with rfl | rfl <;> decide
+      have hu3_ne : u₃ ≠ s₀ := by rw [hu3_eq]; rcases hs0_B with rfl | rfl <;> decide
+      have hyu3_0 : y u₃ 1 = 0 := by
+        obtain ⟨u₃', rfl⟩ : ∃ u : Fin 4, u = π.symm 3 := ⟨_, rfl⟩
+        have hcov3 : ∀ i : Fin 4, i = s₀ ∨ i = u₁ ∨ i = u₂ ∨ i = u₃ := by
+          intro i
+          rcases hu12_A with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> rcases hs0_B with rfl | rfl <;>
+            (rw [hu3_eq]; fin_cases i <;> simp)
+        have hy01_sum : y 0 1 + y 1 1 + y u₃ 1 = M₁ := by
+          have hs4 : ∑ i : Fin 4, y i 1 = y 0 1 + y 1 1 + y 2 1 + y 3 1 := Fin.sum_univ_four _
+          have h23 : y 2 1 + y 3 1 = y s₀ 1 + y u₃ 1 := by
+            rcases hs0_B with rfl | rfl <;> [(rw [hu3_eq]; dsimp); (rw [hu3_eq]; dsimp; omega)]
+          have hys0_1 : y s₀ 1 = 0 := by rw [hy_s0]; simp
+          omega
+        have hu3_B' : u₃ = 2 ∨ u₃ = 3 := by
+          rw [hu3_eq]; rcases hs0_B with rfl | rfl <;> simp
+        have hβu3 : β u₃ < D := by rcases hu3_B' with rfl | rfl <;> assumption
+        have hyu3_le0 : y u₃ 1 ≤ y 0 1 := hy_ord 0 u₃ (hs₀ ▸ h0_ne) (hs₀ ▸ hu3_ne) (by linarith)
+        have hyu3_le1 : y u₃ 1 ≤ y 1 1 := hy_ord 1 u₃ (hs₀ ▸ h1_ne) (hs₀ ▸ hu3_ne) (by linarith)
+        have hu3'_ne : π.symm 3 ≠ s₀ := by
+          rw [hs₀]; exact fun h => absurd (π.symm.injective h) (by decide)
+        have hu3'_0 : y (π.symm 3) 1 = 0 := by simp [y, y₀]
+        rcases hfin4 (π.symm 3) with h | h | h | h
+        · have : y u₃ 1 ≤ 0 := by rw [← hu3'_0, h]; exact hyu3_le0
+          omega
+        · have : y u₃ 1 ≤ 0 := by rw [← hu3'_0, h]; exact hyu3_le1
+          omega
+        · rcases hs0_B with hs | hs
+          · exact False.elim (hu3'_ne (h.trans hs.symm))
+          · have : π.symm 3 = u₃ := by rw [hu3_eq, hs, h]; rfl
+            rwa [← this]
+        · rcases hs0_B with hs | hs
+          · have : π.symm 3 = u₃ := by rw [hu3_eq, hs, h]; rfl
+            rwa [← this]
+          · exact False.elim (hu3'_ne (h.trans hs.symm))
+      have hy01_sum : y 0 1 + y 1 1 = d₁ + d₂ := by
+        have hs4 : ∑ i : Fin 4, y i 1 = y 0 1 + y 1 1 + y 2 1 + y 3 1 := Fin.sum_univ_four _
+        have h23 : y 2 1 + y 3 1 = y s₀ 1 + y u₃ 1 := by
+          rcases hs0_B with rfl | rfl <;> [(rw [hu3_eq]; dsimp); (rw [hu3_eq]; dsimp; omega)]
+        have hys0_1 : y s₀ 1 = 0 := by rw [hy_s0]; simp
+        omega
+      have hy0_hi := hy1_bounds 0 h0_ne
+      have hy1_hi := hy1_bounds 1 h1_ne
+      have h01_welf : (y 0 1 : ℤ) * β 0 + (y 1 1 : ℤ) * β 1 ≤ (d₁ : ℤ) * β 0 + (d₂ : ℤ) * β 1 := by
+        have hdiff : 0 ≤ ((d₁ : ℤ) - (y 0 1 : ℤ)) * (β 0 - β 1) :=
+          mul_nonneg (by omega) (by dsimp [β, σ]; linarith [hβ10])
+        have hsumz : (y 1 1 : ℤ) = (d₁ : ℤ) + (d₂ : ℤ) - (y 0 1 : ℤ) := by omega
+        have hring : (d₁ : ℤ) * β 0 + (d₂ : ℤ) * β 1 -
+            ((y 0 1 : ℤ) * β 0 + ((d₁ : ℤ) + (d₂ : ℤ) - (y 0 1 : ℤ)) * β 1) =
+            ((d₁ : ℤ) - (y 0 1 : ℤ)) * (β 0 - β 1) := by ring
+        rw [hsumz]; linarith
+      let γ : Equiv.Perm (Fin 4) := if a = 0 then Equiv.refl _ else Equiv.swap 0 1
+      let τ' : Equiv.Perm (Fin 4) := γ.symm.trans π.symm
+      have hπ_τ' : ∀ i : Fin 4, y (τ' i) = y₀ (γ.symm i) := by intro i; dsimp [y, τ']; simp
+      have hγ0 : γ.symm a = 0 := by rcases ha with rfl | rfl <;> decide
+      have hγ1 : γ.symm ap = 1 := by rcases ha with rfl | rfl <;> decide
+      have hγ2 : γ.symm 2 = 2 := by rcases ha with rfl | rfl <;> decide
+      have hγ3 : γ.symm 3 = 3 := by rcases ha with rfl | rfl <;> decide
+      have hm := hv_max τ'
+      have hsum_lhs : ∑ i : Fin 4, typeVal (w i) (y (τ' i)) * σ i =
+          α a + (d₁ : ℤ) * β ap + (d₂ : ℤ) * β 2 := by
+        have hsum_a : ∀ f : Fin 4 → ℤ, ∑ i : Fin 4, f i = f a + f ap + f 2 + f 3 := by
+          intro f; rcases ha with rfl | rfl <;>
+            [(dsimp [ap]; rw [Fin.sum_univ_four]); (dsimp [ap]; rw [Fin.sum_univ_four]; ring)]
+        rw [hsum_a]
+        simp only [hπ_τ', hγ0, hγ1, hγ2, hγ3]
+        have v0 : typeVal (w a) (y₀ 0) * σ a = α a := by rw [typeVal_fin3]; simp [y₀, α]
+        have v1 : typeVal (w ap) (y₀ 1) * σ ap = (d₁ : ℤ) * β ap := by
+          rw [typeVal_fin3]; simp [y₀, β]; ring
+        have v2 : typeVal (w 2) (y₀ 2) * σ 2 = (d₂ : ℤ) * β 2 := by
+          rw [typeVal_fin3]; simp [y₀, β]; ring
+        have v3 : typeVal (w 3) (y₀ 3) * σ 3 = 0 := by rw [typeVal_fin3]; simp [y₀]
+        rw [v0, v1, v2, v3, add_zero]
+      have hsum_rhs : ∑ i : Fin 4, typeVal (w i) (y i) * σ i ≤
+          α s₀ + (d₁ : ℤ) * β 0 + (d₂ : ℤ) * β 1 := by
+        have hsum_b : ∀ f : Fin 4 → ℤ, ∑ i : Fin 4, f i = f 0 + f 1 + f s₀ + f u₃ := by
+          intro f; rcases hs0_B with rfl | rfl <;>
+            [(rw [hu3_eq]; dsimp; rw [Fin.sum_univ_four]);
+             (rw [hu3_eq]; dsimp; rw [Fin.sum_univ_four]; ring)]
+        rw [hsum_b, hval_non0 0 0 h0_ne, hval_non0 1 1 h1_ne, hv_s0 s₀,
+          hval_non0 u₃ u₃ hu3_ne, hyu3_0]
+        simp only [Nat.cast_zero, zero_mul, add_zero]
+        linarith [h01_welf]
+      rw [hsum_lhs] at hm
+      exact le_trans hm hsum_rhs
+    exact ⟨s₀, u₁, u₂, u₃, P, c, hs0_B, hu3_eq, hu12_A, hwelf_B, hc_sum4, hw_u3, hdiff_β,
+      hPs0_eq, hPu3_0, hs0_u2_P, hu3_u2_P, hPu2_ub, hPu2_s0, hPu2_u1,
+      hPu1_ub, hPu1_s0, hPu1_u2, hc_water, hc_prio, hcs0_le, hcu1_le, hcu2_le, hobs5⟩
+
+/-- **Sharp `M₁ = 3` (`3 ≤ M₂`) Pair (`(2, 1, 0)`) Closure & `B`-Threshold Theorem**:
+On any `β`-sorted `|A| = 2` profile with `1 < |N₀|` and `3 ≤ M₂`, running `(2, 1, 0)` either
+immediately produces an `IsTypeCountEFX0 w` allocation (which happens unconditionally whenever
+`M₂ = 3`!), or forces `4 ≤ M₂` together with `w b 0 < ((M₂ / 2 : ℕ) : ℤ) * w b 2` for both
+`b ∈ {2, 3}` (eliminating all `B → A` envy in `twoCoal_AB_efx0_or_cross_obs`). -/
+theorem pair_M1_eq_three_efx0_or_B_lt_half_M2
+    {w : Fin 4 → Fin 3 → ℤ} (hpos : IsPosTypeProfile w)
+    (h0A : w 0 2 < w 0 1) (h1A : w 1 2 < w 1 1)
+    (h2B : w 2 1 < w 2 2) (h3B : w 3 1 < w 3 2)
+    (hβ10 : w 1 1 * (∏ l ∈ (Finset.univ : Finset (Fin 4)).erase 1, w l 2) ≤
+      w 0 1 * (∏ l ∈ (Finset.univ : Finset (Fin 4)).erase 0, w l 2))
+    (hβ32 : w 3 1 * (∏ l ∈ (Finset.univ : Finset (Fin 4)).erase 3, w l 2) ≤
+      w 2 1 * (∏ l ∈ (Finset.univ : Finset (Fin 4)).erase 2, w l 2))
+    (hN₀ : 1 < (Finset.univ.filter (fun i : Fin 4 => w i 1 < w i 0 ∧ w i 2 < w i 0)).card)
+    {M₂ : ℕ} (hM₂ : 3 ≤ M₂) :
+    (∃ x : Fin 4 → Fin 3 → ℕ,
+      IsTypeCountAlloc (fun k : Fin 3 => if k = 0 then 1 else if k = 1 then 3 else M₂) x ∧
+      IsTypeCountEFX0 w x) ∨
+    (4 ≤ M₂ ∧ ∀ b : Fin 4, (b = 2 ∨ b = 3) → w b 0 < ((M₂ / 2 : ℕ) : ℤ) * w b 2) := by
+  let σ : Fin 4 → ℤ := fun i => ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase i, w l 2
+  let D : ℤ := ∏ l : Fin 4, w l 2
+  have hprod_pos : ∀ s : Finset (Fin 4), 0 < ∏ l ∈ s, w l 2 := fun s =>
+    Finset.prod_induction _ (0 < ·) (fun _ _ => mul_pos) zero_lt_one (fun l _ => hpos l 2)
+  have hD_pos : 0 < D := hprod_pos Finset.univ
+  have hσ_pos : ∀ i : Fin 4, 0 < σ i := fun i => hprod_pos _
+  have hσD : ∀ i : Fin 4, w i 2 * σ i = D := fun i =>
+    Finset.mul_prod_erase Finset.univ (fun l => w l 2) (Finset.mem_univ i)
+  rcases b2_two_slot_sharp_dichotomy (M₁ := 3) (d₁ := 2) (d₂ := 1)
+      hpos h0A h1A h2B h3B hβ10 hβ32 hN₀ (by omega) (by omega) (by omega) M₂ with
+    hx |
+    ⟨s₀, u₁, u₂, u₃, P, c, hs0_B, hu3_eq, hu12_A, _, hc_sum, hw_u3, _,
+      hPs0_eq, hPu3_0, _, hu3_u2_P, _, hPu2_s0, hPu2_u1,
+      _, _, _, hc_water, hc_prio, hcs0_le, hcu1_le, hcu2_le, hobs5⟩ |
+    ⟨s₀, ap, b₁, b₂, P, c, hs0_A, hap, hb_pair, hβ_b21, hc_sum, hPb2, hPb1,
+      _, hPs0_lb, _, hPs0_ge, hPs0_ub_b1, _, _, hw_s0_ap, _, hc_water, hc_prio, hobsA⟩
+  · exact Or.inl hx
+  · right
+    have hs0_12 : w s₀ 1 < w s₀ 2 := by rcases hs0_B with rfl | rfl <;> assumption
+    have hu3_B : u₃ = 2 ∨ u₃ = 3 := by rw [hu3_eq]; rcases hs0_B with rfl | rfl <;> simp
+    have hu3_12 : w u₃ 1 < w u₃ 2 := by rcases hu3_B with rfl | rfl <;> assumption
+    have hu1_21 : w u₁ 2 < w u₁ 1 := by rcases hu12_A with ⟨rfl, _⟩ | ⟨rfl, _⟩ <;> assumption
+    have hu2_21 : w u₂ 2 < w u₂ 1 := by rcases hu12_A with ⟨_, rfl⟩ | ⟨_, rfl⟩ <;> assumption
+    have hβu2_gt : D < w u₂ 1 * σ u₂ := by
+      rw [← hσD u₂]; exact mul_lt_mul_of_pos_right hu2_21 (hσ_pos u₂)
+    have hPu2_pos : 0 < P u₂ := by
+      have : 0 < w u₃ 1 * σ u₃ := mul_pos (hpos u₃ 1) (hσ_pos u₃)
+      simp only [Nat.cast_one, one_mul] at hu3_u2_P
+      linarith
+    have hPu1_gt_Pu2_D : P u₂ + D < P u₁ := by
+      have h := hPu2_u1
+      have : ((2 : ℕ) : ℤ) - ((1 : ℕ) : ℤ) = 1 := by norm_num
+      rw [this, one_mul] at h
+      linarith
+    have hPu1_gt_D : D < P u₁ := by linarith
+    have hcu1_pos_gaps : 1 ≤ c u₁ → c u₁ + 1 ≤ c u₂ ∧ c u₁ + 1 ≤ c u₃ := by
+      intro hcu1
+      constructor
+      · have hw := hc_water u₂ u₁ hcu1
+        change P u₁ + ((c u₁ - 1 : ℕ) : ℤ) * D ≤ P u₂ + (c u₂ : ℤ) * D at hw
+        have hc1_cast : ((c u₁ - 1 : ℕ) : ℤ) * D + D = (c u₁ : ℤ) * D := by
+          have : ((c u₁ - 1 : ℕ) : ℤ) = (c u₁ : ℤ) - 1 := by omega
+          rw [this]; ring
+        have hlt : (c u₁ : ℤ) * D < (c u₂ : ℤ) * D := by linarith
+        have hlt' : (c u₁ : ℤ) < (c u₂ : ℤ) := lt_of_mul_lt_mul_right hlt (le_of_lt hD_pos)
+        omega
+      · have hpr := hc_prio u₃ u₁ hu3_12 (le_of_lt hu1_21) hcu1
+        change P u₁ + ((c u₁ - 1 : ℕ) : ℤ) * D + 1 ≤ P u₃ + (c u₃ : ℤ) * D at hpr
+        rw [hPu3_0, zero_add] at hpr
+        have hc1_cast : ((c u₁ - 1 : ℕ) : ℤ) * D + D = (c u₁ : ℤ) * D := by
+          have : ((c u₁ - 1 : ℕ) : ℤ) = (c u₁ : ℤ) - 1 := by omega
+          rw [this]; ring
+        have hlt : (c u₁ : ℤ) * D < (c u₃ : ℤ) * D := by linarith
+        have hlt' : (c u₁ : ℤ) < (c u₃ : ℤ) := lt_of_mul_lt_mul_right hlt (le_of_lt hD_pos)
+        omega
+    -- Simplify `(2 - 1 : ℕ) = 1` and `(1 - 1 : ℕ) = 0` in `hobs5` and rule out Disjuncts 3, 4, 5:
+    have hobs12 :
+        (w s₀ 0 + (c s₀ : ℤ) * w s₀ 2 < w s₀ 1 + (c u₁ : ℤ) * w s₀ 2) ∨
+        (w s₀ 0 + (c s₀ : ℤ) * w s₀ 2 < (c u₂ : ℤ) * w s₀ 2) := by
+      rcases hobs5 with h1 | h2 | h3 | h4 | ⟨_, h5⟩
+      · left; simpa using h1
+      · right; simpa using h2
+      · exfalso
+        have h3' : (c u₃ : ℤ) * w u₃ 2 < w u₃ 1 + (c u₁ : ℤ) * w u₃ 2 := by simpa using h3
+        by_cases hcu1 : 1 ≤ c u₁
+        · have hg := (hcu1_pos_gaps hcu1).2
+          have hm : ((c u₁ : ℤ) + 1) * w u₃ 2 ≤ (c u₃ : ℤ) * w u₃ 2 :=
+            mul_le_mul_of_nonneg_right (by omega) (le_of_lt (hpos u₃ 2))
+          linarith
+        · have hcu1_0 : c u₁ = 0 := by omega
+          rw [hcu1_0] at h3'; simp only [Nat.cast_zero, zero_mul, add_zero] at h3'
+          by_cases hcu3 : 1 ≤ c u₃
+          · have hm : w u₃ 2 ≤ (c u₃ : ℤ) * w u₃ 2 := by
+              have : (1 : ℤ) * w u₃ 2 ≤ (c u₃ : ℤ) * w u₃ 2 :=
+                mul_le_mul_of_nonneg_right (by omega) (le_of_lt (hpos u₃ 2))
+              linarith
+            linarith
+          · omega
+      · exfalso
+        have h4' : (c u₃ : ℤ) * w u₃ 2 < (c u₂ : ℤ) * w u₃ 2 := by simpa using h4
+        have hm : (c u₂ : ℤ) * w u₃ 2 ≤ (c u₃ : ℤ) * w u₃ 2 :=
+          mul_le_mul_of_nonneg_right (by exact_mod_cast hcu2_le) (le_of_lt (hpos u₃ 2))
+        linarith
+      · exfalso
+        have h5' : w u₂ 1 + (c u₂ : ℤ) * w u₂ 2 < w u₂ 1 := by simpa using h5
+        have hnn : 0 ≤ (c u₂ : ℤ) * w u₂ 2 := mul_nonneg (Nat.cast_nonneg _) (le_of_lt (hpos u₂ 2))
+        linarith
+    -- First exclude `M₂ = 3` altogether:
+    have hM₂_ge4 : 4 ≤ M₂ := by
+      by_contra hlt4
+      have hM₂_3 : M₂ = 3 := by omega
+      have h3_case : c s₀ = 0 ∧ c u₁ = 0 ∧ w s₀ 0 < w s₀ 2 := by
+        rcases hobs12 with h1 | h2
+        · have hcu1_0 : c u₁ = 0 := by
+            by_contra hne
+            have hg := hcu1_pos_gaps (by omega)
+            omega
+          rw [hcu1_0] at h1; simp only [Nat.cast_zero, zero_mul, add_zero] at h1
+          have hcs0_0 : c s₀ = 0 := by
+            by_contra hne
+            have hm : w s₀ 2 ≤ (c s₀ : ℤ) * w s₀ 2 := by
+              have : (1 : ℤ) * w s₀ 2 ≤ (c s₀ : ℤ) * w s₀ 2 :=
+                mul_le_mul_of_nonneg_right (by omega) (le_of_lt (hpos s₀ 2))
+              linarith
+            linarith [hpos s₀ 0]
+          rw [hcs0_0] at h1; simp only [Nat.cast_zero, zero_mul, add_zero] at h1
+          exact ⟨hcs0_0, hcu1_0, by linarith⟩
+        · have hlt_mul : (c s₀ : ℤ) * w s₀ 2 < (c u₂ : ℤ) * w s₀ 2 := by
+            linarith [hpos s₀ 0]
+          have hcs0_lt_cu2 : (c s₀ : ℤ) < (c u₂ : ℤ) :=
+            lt_of_mul_lt_mul_right hlt_mul (le_of_lt (hpos s₀ 2))
+          have hcs0_0 : c s₀ = 0 := by omega
+          have hcu1_0 : c u₁ = 0 := by omega
+          have hcu2_1 : c u₂ = 1 := by omega
+          rw [hcs0_0, hcu2_1] at h2; simp only [Nat.cast_zero, Nat.cast_one, zero_mul, one_mul, add_zero] at h2
+          exact ⟨hcs0_0, hcu1_0, by linarith⟩
+      rcases h3_case with ⟨hcs0_0, hcu1_0, hs0_02⟩
+      have hαs0_lt_D : w s₀ 0 * σ s₀ < D := by
+        rw [← hσD s₀]; exact mul_lt_mul_of_pos_right hs0_02 (hσ_pos s₀)
+      have hcu3_ge2 : 2 ≤ c u₃ := by omega
+      have hwt := hc_water s₀ u₃ (by omega)
+      change P u₃ + ((c u₃ - 1 : ℕ) : ℤ) * D ≤ P s₀ + (c s₀ : ℤ) * D at hwt
+      rw [hPu3_0, hPs0_eq, hcs0_0] at hwt
+      have hge1 : (1 : ℤ) * D ≤ ((c u₃ - 1 : ℕ) : ℤ) * D :=
+        mul_le_mul_of_nonneg_right (by omega) (le_of_lt hD_pos)
+      simp only [Nat.cast_zero, zero_mul, add_zero, zero_add] at hwt
+      linarith
+    have hs0_lt : w s₀ 0 < ((M₂ / 2 : ℕ) : ℤ) * w s₀ 2 := by
+      have hcs0_nn : 0 ≤ (c s₀ : ℤ) * w s₀ 2 :=
+        mul_nonneg (Nat.cast_nonneg _) (le_of_lt (hpos s₀ 2))
+      rcases hobs12 with h1 | h2
+      · by_cases hcu1 : 1 ≤ c u₁
+        · have hg := hcu1_pos_gaps hcu1
+          have hle : c u₁ + 1 ≤ M₂ / 2 := by omega
+          have hm : ((c u₁ : ℤ) + 1) * w s₀ 2 ≤ ((M₂ / 2 : ℕ) : ℤ) * w s₀ 2 :=
+            mul_le_mul_of_nonneg_right (by omega) (le_of_lt (hpos s₀ 2))
+          linarith
+        · have hcu1_0 : c u₁ = 0 := by omega
+          rw [hcu1_0] at h1; simp only [Nat.cast_zero, zero_mul, add_zero] at h1
+          have hm : (1 : ℤ) * w s₀ 2 ≤ ((M₂ / 2 : ℕ) : ℤ) * w s₀ 2 :=
+            mul_le_mul_of_nonneg_right (by omega) (le_of_lt (hpos s₀ 2))
+          simp only [one_mul] at hm
+          linarith
+      · have hcu2_hi : c u₂ ≤ M₂ / 2 := by omega
+        have hm : (c u₂ : ℤ) * w s₀ 2 ≤ ((M₂ / 2 : ℕ) : ℤ) * w s₀ 2 :=
+          mul_le_mul_of_nonneg_right (by exact_mod_cast hcu2_hi) (le_of_lt (hpos s₀ 2))
+        linarith
+    have hu3_lt : w u₃ 0 < ((M₂ / 2 : ℕ) : ℤ) * w u₃ 2 := by
+      have hαs0_lt : w s₀ 0 * σ s₀ < ((M₂ / 2 : ℕ) : ℤ) * D := by
+        rw [← hσD s₀, ← mul_assoc]
+        exact mul_lt_mul_of_pos_right hs0_lt (hσ_pos s₀)
+      have hαu3_lt : w u₃ 0 * σ u₃ < (((M₂ / 2 : ℕ) : ℤ) * w u₃ 2) * σ u₃ := by
+        rw [mul_assoc, hσD u₃]; linarith [hw_u3]
+      exact lt_of_mul_lt_mul_right hαu3_lt (le_of_lt (hσ_pos u₃))
+    refine ⟨hM₂_ge4, fun b hb => ?_⟩
+    have hb_or : b = s₀ ∨ b = u₃ := by
+      rcases hs0_B with rfl | rfl <;> rcases hb with rfl | rfl <;>
+        [exact Or.inl rfl; (rw [hu3_eq]; exact Or.inr rfl);
+         (rw [hu3_eq]; exact Or.inr rfl); exact Or.inl rfl]
+    rcases hb_or with rfl | rfl
+    · exact hs0_lt
+    · exact hu3_lt
+  · rcases hobsA with hk0 | hcap0 | ⟨hd2_2, _⟩
+    · simp only [Nat.cast_one, one_mul] at hk0 hPb1 hPs0_lb
+      exact False.elim (conc_d2_eq_one_s0A_no_obs_k0 hpos h0A h1A h2B h3B hN₀
+        hs0_A hap hb_pair hPb2 hPb1 hPs0_lb hPs0_ge hw_s0_ap hc_prio hk0)
+    · have hb1_12 : w b₁ 1 < w b₁ 2 := by rcases hb_pair with ⟨rfl, _⟩ | ⟨rfl, _⟩ <;> assumption
+      have hb2_12 : w b₂ 1 < w b₂ 2 := by rcases hb_pair with ⟨_, rfl⟩ | ⟨_, rfl⟩ <;> assumption
+      exact False.elim (pair_s0A_no_obs_cap0 hpos (d₁ := 2) (d₂ := 1)
+        (by omega) (by omega) (by omega) (by omega) hb1_12 hb2_12 hβ_b21 hc_sum
+        hPb2 hPb1 hPs0_ge hPs0_ub_b1 hc_water ⟨hcap0.1, by simpa using hcap0.2⟩)
+    · omega
+
 end OneZeroWalk
 
 end TruthMines.AdditiveEFX

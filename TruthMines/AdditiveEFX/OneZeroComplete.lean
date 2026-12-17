@@ -132,7 +132,7 @@ lemma beta_sorted_ab_structure
 `y₀ = [(1, d₀, 0), (0, d₁, 0), (0, d₂, 0), (0, d₃, 0)]` with `d₀ + d₁ + d₂ + d₃ = M₁`:
 returns `(π, P, c, x)` with `IsTypeCountAlloc (1, M₁, M₂) x`, `x = y + c • e₂`, `s₀ = π.symm 0`,
 and the exact `hefx_mk` verification wrapper. -/
-private theorem exists_b2_alpha_prio_base
+theorem exists_b2_alpha_prio_base
     {w : Fin 4 → Fin 3 → ℤ} (hpos : IsPosTypeProfile w)
     (M₁ M₂ : ℕ) (d₀ d₁ d₂ d₃ : ℕ) (hd_sum : d₀ + d₁ + d₂ + d₃ = M₁) :
     let D : ℤ := ∏ l : Fin 4, w l 2
@@ -241,7 +241,7 @@ private theorem exists_b2_alpha_prio_base
 /-- Reduction of `IsTypeCountEFX0` for `0`-overlap `b = 2` alpha-priority water-filling (`d₀ = 0`):
 automatically discharges `k = 2`, `k = 0` when `c s₀ = 0`, `k = 1` when `c j = 0` and `i ≠ s₀`
 (provided `y j 1 - 1 ≤ y i 1`), and `k = 1` when `1 ≤ c j` and `w i 2 ≤ w i 1`. -/
-private lemma isTypeCountEFX0_of_b2_0ov
+lemma isTypeCountEFX0_of_b2_0ov
     {w : Fin 4 → Fin 3 → ℤ} (hpos : IsPosTypeProfile w)
     {y : Fin 4 → Fin 3 → ℕ} {P : Fin 4 → ℤ} {c : Fin 4 → ℕ}
     (s₀ : Fin 4)
@@ -509,7 +509,7 @@ private theorem isTypeCountEFX0_of_froz3_eq3
 /-- Walrasian triangle-inequality lower bound on `sellerOptWalkCost`: any price vector `P`
 satisfying individual rationality (`P i ≤ v i i`) and Walrasian incentive compatibility
 (`v i j - P j ≤ v i i - P i`) is bounded above by `sellerOptWalkCost v xs i` for every walk `xs`. -/
-private lemma le_sellerOptWalkCost_of_walrasian {ι : Type*}
+lemma le_sellerOptWalkCost_of_walrasian {ι : Type*}
     {v : ι → ι → ℤ} {P : ι → ℤ}
     (hsurp : ∀ i : ι, P i ≤ v i i)
     (hwal : ∀ i j : ι, v i j - P j ≤ v i i - P i) :
@@ -2792,7 +2792,7 @@ private theorem froz3_bal_s0A_dichotomy
 /-- Closed-form Walrasian lower-bound witness `Pstar` for any `0`-overlap `b = 2` state
 `(0, d₁, d₂, d₃)` (`d₃ ≤ d₂ ≤ d₁`) in which `s₀ ∈ A` holds `(1, 0, 0)`, `ap ∈ A` holds `(0, d₁, 0)`,
 `b₁ ∈ B` holds `(0, d₂, 0)`, and `b₂ ∈ B` holds `(0, d₃, 0)` with `(d₂ - d₃) * β b₂ ≤ (d₂ - d₃) * β b₁`. -/
-private lemma s0A_pstar_walrasian
+lemma s0A_pstar_walrasian
     {w : Fin 4 → Fin 3 → ℤ}
     {d₁ d₂ d₃ : ℕ} (hd32 : d₃ ≤ d₂) (hd21 : d₂ ≤ d₁)
     {s₀ ap b₁ b₂ : Fin 4}
@@ -2983,7 +2983,7 @@ private lemma s0A_pstar_walrasian
 
 /-- `EFX₀` closure helper for `s₀ ∈ A` on `(0, d₁, d₂, d₃)` (`0 ≤ d₃ ≤ d₂ ≤ d₁`, `1 ≤ d₂`,
 `d₃ = 0 ∨ d₂ ≤ d₃ + 1`) when the three explicit obstructions (`obs_k0`, `obs_cap0`, `obs_b`) vanish. -/
-private lemma s0A_efx0_of_no_obs
+lemma s0A_efx0_of_no_obs
     {w : Fin 4 → Fin 3 → ℤ} (hpos : IsPosTypeProfile w)
     (hN₀ : 1 < (Finset.univ.filter (fun i : Fin 4 => w i 1 < w i 0 ∧ w i 2 < w i 0)).card)
     {d₁ d₂ d₃ : ℕ} (hd32 : d₃ ≤ d₂) (hd21 : d₂ ≤ d₁) (hd2_pos : 1 ≤ d₂)
@@ -3368,7 +3368,7 @@ private lemma s0A_efx0_of_no_obs
 obstruction helper: every `{a₁, a₂, bp} × {a₁, a₂, bp}` pair is automatically `EFX₀`,
 `c a₁, c a₂ ∈ {c bp - 1, c bp}`, and any `EFX₀` failure reduces either to `s₀` envying some
 `j ∈ {a₁, a₂, bp}` at `k = 1` or to `1 ≤ c s₀` with some `i ∉ N₀` envying `(0, 0, c s₀)`. -/
-private lemma s0B_bal_efx0_or_obs
+lemma s0B_bal_efx0_or_obs
     {w : Fin 4 → Fin 3 → ℤ} (hpos : IsPosTypeProfile w)
     {d₁ d₂ d₃ : ℕ} (hd3_pos : 1 ≤ d₃) (hd32 : d₃ ≤ d₂) (hd21 : d₂ ≤ d₁) (hd13 : d₁ ≤ d₃ + 1)
     {s₀ bp a₁ a₂ : Fin 4}
