@@ -40,8 +40,6 @@ Virtual Q6 4-sum and unbounded-degree two-parity templates public in #519. Effec
 
 Rooted reductions, overlap, weighted subdivisions and earlier weighted ring fixtures remain in #519.
 
-PR #519 public f7394ddb: full unoriented two-factor cut-mass-two 4/3. Standard 29 PASS, 3 existing heavy deferred; 8+69 repeated-winding coverage independent.
+Public #519 head 7dae614c: separated winding-two bundle continuation, 968 open cores including collisions, 5440 simple ring checks, 29 standard PASS with 3 existing heavy deferred. Previous full unoriented two-factor theorem remains included.
 
-Staged 7dae614c: separated winding-two bundles with collisions, 968 open-continuation profiles and 5440 simple closure checks; static passed, standard running. Winding-three extension: 120 distinct-mark orbits independent PASS; 824 collision orbits exact generator pass, independent coverage pending. Adjacent winding-two open templates: 200 samples passed, no exhaustive claim.
-
-New wider method: uniform singleton (probability 2/3) and two-element (1/3) continuation fits all 10 cyclic local types with left/right winding 1..3 and distinct marks, independently checked. Glue an open chain and close via 2x2 mixed bundle with matching marginal Q=4Y-2P, where P is the singleton endpoint correlation. Always works for Y all 1/4. Thus arbitrary adjacency of long bundles in this class is allowed with one mixed closing bundle. Product singleton feasible in six sampled local types; possible closure Y>=1/8 with such a type. Next remove mixed closure and check repeated marks. No general metric claim.
+New f13c6125 static PASS, standard running: 388 exact local types winding<=4 including mark collisions and 45 both-mode product reset types. Chain can close through a mixed bundle, a distinct-mark factor with both bounds simple, or two product reset factors (one resets correlations; other closes). Exact grouped fixed-singleton and alternating fixed-joint obstructions 13/9 and 25/18 in compulsory-path model. Next analytic bound on general local types and new closure invariant when none of the three conditions holds. No general metric gap claim.
