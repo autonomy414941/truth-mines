@@ -290,6 +290,39 @@ the estimate here combines the existing multiplier modulus with a finite
 rotated-copy argument. It does not resolve the fixed-direction estimate
 above or produce a near-unit witness from a forbidden-interval theorem.
 
+The edge costs can also be bounded **jointly**, since they integrate
+against the same \(\nu_R\). For any \(\lambda\in\mathbb R\), any finite
+collection \(s_j>0\), and \(\beta_j\ge0\), the same cut-off argument bounds
+the six-labelling minimum from above by
+\[
+ \sup_{\rho\ge0}\left(\sum_e w_e J_0(r_e\rho)
+           -\lambda J_0(\rho)+\sum_j\beta_j J_0(s_j\rho)\right).
+\]
+Indeed \(F_R(1)=0\) and \(F_R(s_j)\ge0\), so the integral of the
+expression bounds the sum of weighted agreements from above. In this
+variant, arbitrary positive lengths \(r_e\) are allowed. The bound is a
+one-variable inequality to certify for a particular finite drawing.
+
+For a simple cancellation example, two unit-weight edges of lengths
+\(1-\delta\) and \(1+\delta\), with \(0<\delta\le1/100\), contribute jointly
+at most \(3\sqrt\delta\), rather than \(6\sqrt\delta\) in the separate
+modulus estimate. Set \(\lambda=2\), and denote the resulting central
+second difference of \(J_0\) by \(K(\rho)\). For \(\rho\le10\),
+the cosine integral implies \(|J_0''|\le1\), so
+\(|K(\rho)|\le100\delta^2\le3\sqrt\delta\). For \(\rho\ge10\), the Bessel
+equation \(J_0''=-J_0-J_0'/t\) and the bounds
+\(|J_0(t)|\le(4/5)/\sqrt t\), \(|J_0'(t)|\le2/\sqrt t\) at
+\(t\ge (1-\delta)\rho\ge 99/10\) imply
+\[
+ |K(\rho)|\le (11/10)\delta^2\rho^{3/2}.
+\]
+The amplitude estimate instead gives \(|K(\rho)|\le(33/10)/\sqrt\rho\).
+The smaller is no greater than the first bound to the power \(1/4\)
+times the second to the power \(3/4\). This is less than
+\(3\sqrt\delta\), since \((11/10)(33/10)^3<3^4\).
+This only demonstrates the joint estimate; it is not a finite
+non-six-colourable witness.
+
 The [two-exceptional-edge criterion](two-exceptional-edges.md) gives
 a different route to a finite witness under circle-rotation hypotheses,
 with no near-unit precision requirement.
