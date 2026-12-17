@@ -646,8 +646,7 @@ and \(d_L+d_R=15/16\). Concavity gives
  S_L(y)+S_R(y)\le 2\sqrt{1-(15/32)^2}<L<2q.
 \]
 Set \(w(y)=\max(L-q,S_R(y))\). It follows that \(w\le q\),
-The strict comparisons follow by rational squaring.
-\(\sqrt{15}/4>0.968\), \(\sqrt{207}/16>0.899\) and \(L<1.848\).
+and both seam bounds hold. The strict comparisons follow by rational squaring.
 
 Assign each band its lower vertical edge but not its upper
 one, and use \(x<w(y)\) on the left and \(x\ge w(y)\)
