@@ -268,3 +268,102 @@ preceding necessary condition, not an elimination of that
 alternative. Excluding all such centres would require a
 compatibility argument between different unit circles, not just
 the two neighbourhoods in the example.
+
+## Recolouring narrows circular cancellation to fully blocked centres
+
+Keep the dense, proper, open colour model on a neighbourhood of
+the concentric closed disks \(D\subset\operatorname{int}D^+\),
+with \(D\) of radius greater than three. Let \(E\) denote the
+exceptional set in \(D\). Retain one original support
+\(F_i=\overline{D^+\cap A_i}\) for each of the six open labels
+\(A_i\), with relative closure in \(D^+\). Say that
+\(q\in E\) is fully blocked when
+\[
+        C(q)\cap F_i\ne\varnothing \qquad(1\le i\le 6).
+\]
+Here this does not mean that all six colours are locally present at
+\(q\). A label is blocked by its original support anywhere on the
+unit circle within \(D^+\).
+
+**Necessary condition.** If \(E\) contains no unit-distance pair,
+there is a fully blocked \(q\in E\) such that an original regular
+interface contains a unit-circle germ centred at \(q\), at a point
+in \(D\). We do not assume finitely many exceptional points. The
+two labels of that germ accumulate at \(q\) after the recolouring
+in the proof; the six blocking statements concern the original
+colouring.
+
+**Proof.** Let \(S\subset E\) be the fully blocked set. Both \(E\)
+and \(S\) are compact. Because \(E\) is compact and unit-distance
+free, choose a small open neighbourhood \(W\supset E\)
+with closure in \(\operatorname{int}D^+\) such that distances on \(\overline W^2\) have a positive
+gap from one. In particular every point of \(D\) at unit distance
+from \(S\) lies outside \(\overline W\).
+
+For each point in \(E\setminus S\) choose a small neighbourhood
+in \(W\setminus S\) and a label \(i\) so that distances from
+its closure to \(F_i\) have a positive gap from one. Existence
+follows from compactness of \(F_i\); if \(F_i\) is empty the
+condition is vacuous. These neighbourhoods together with
+\(D^+\setminus E\) cover \(D^+\setminus S\).
+Take a locally finite relative open refinement in the metric
+space \(D^+\setminus S\). Keep the refinement sets subordinate to a
+chosen safe neighbourhood, with its safe label. The union \(V\)
+of the retained sets covers \(E\setminus S\). Assign each point
+of \(V\) any of the chosen labels of refinement sets containing
+it, replacing any original assignment there. Away from \(V\)
+keep the original points and labels. The new partial colouring
+has dense domain in \(D^+\). New-to-new distances avoid an interval
+about one by the gap on \(W\); no new-to-old unit pair is possible
+by the safe-label property. Original-to-original unit pairs were
+already excluded.
+
+Restrict this proper partial colouring to (D) and apply the
+signed contact stress. Its domain is still dense in (D). The proof of the stress theorem uses only that the
+closures of its labels cover \(D\), so it applies without
+openness of the newly assigned sets. At any \(z\notin S\), a
+relative neighbourhood meets finitely many refinement sets;
+hence an approaching sequence of newly assigned points has
+a uniform distance gap from same-labelled original points,
+and from all newly assigned points. Thus any contact at \(z\)
+comes from original points outside \(V\). In particular
+\(z\notin E\setminus S\) because \(V\) is relatively open and
+covers \(E\setminus S\). Every stress endpoint is either original
+regular or in \(S\), and no pair can have two endpoints in \(S\).
+
+For a contact between original regular points apply the geometric
+sign and direction rules to the original colouring. If a contact
+has an endpoint in \(S\), its regular endpoint lies outside
+\(\overline W\); locally there the original open colour sides
+are unchanged, and the rules apply with the new label sequences
+at the other end. Thus signed transport still holds at every
+regular endpoint. As before the two near directions cannot
+coexist at a regular interface: if one partner is in \(S\),
+both tests can be made on the unchanged local sides, and if
+neither is in \(S\) both can be made in the original colouring.
+Any nonzero signed geometric stress would therefore require
+a negative pair with both endpoints in \(S\), which is
+impossible. The probability stress must cancel directly at a
+pair. It cannot cancel between original regular endpoints,
+by the original regular-pair argument. The exceptional endpoint
+is consequently in \(S\), and the unchanged regular endpoint
+has the claimed genuine unit-circle germ. This proves the
+necessary condition.
+
+There is also an isolation constraint on any cancelling circle
+germ in the original open model. If its sides are \(A,B\) and
+its centre is in both original closures, extend the two
+inequalities from the preceding section to the closures. A
+nearby displacement lying in both closures must satisfy
+\(u\cdot d=|d|^2/2\) for every direction of the subarc. Three
+distinct directions already imply \(d=0\), so this centre
+is isolated in the intersection of those two supports.
+This does not prove that the set of such centres is locally
+finite, and it concerns original support-pair centres, not the
+additional labels that may approach \(S\) after recolouring.
+
+Neither the unit-freeness of \(E\) nor the exclusion of fully
+blocked circular centres is known for arbitrary six-colourings.
+This argument replaces the circular-germ obstruction by one
+with a simultaneous six-colour blocking constraint; it does not
+establish the global value of the chromatic number.
