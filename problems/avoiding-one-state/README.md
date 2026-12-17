@@ -71,3 +71,7 @@ Next: test whether the two-hole argument extends from the defect-one
 letter to higher rank defect, or whether several permutation cycles
 already obstruct it. Do not treat the result for this subclass as a
 claim about arbitrary targets of the same automaton.
+
+## Two-point reverse-width obstruction (explicit check; not Lean)
+
+For the five-state corank-one binary automaton with letters a=(4,3,3,2,0), b=(2,1,4,3,1) in state order 0..4, target q=3 cannot be avoided while keeping every reverse preimage of {3} of size at most two. The only such reachable sets are {3} and {1,2}: a,b send {3} backward to {1,2},{3}; their backward images of {1,2} are {3},{0,1,4}. In contrast the reverse preimage trace by a,b,a,b,b,b is {3}, {1,2}, {0,1,4}, {0,4}, {2}, {0}, empty. The graph is strongly connected and b,b,b,a,b,a,b,b,b is a reset word. Thus a general linear proof cannot simply reduce to a single-pair or width-at-most-two reverse search, even when both letters have corank one. Exact exhaustive checks of ordered binary alphabets of rank at least n-1 found no counterexample for n=2,3,4 (6, 204, 10704 strongly connected synchronizing pairs). Beyond the concrete obstruction, control changes into higher-width preimages or use forward short-word images; neither the 2n-2 bound nor a general lower bound is changed.
