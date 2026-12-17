@@ -1389,3 +1389,10 @@ kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_duplicate_bridge.py"]
 timeout_seconds = 45
 expect_stdout_contains = ["PASS duplicate bridge AABCCB by aggregate Hall allocation k=5 through 10"]
+
+[[claims.checks]]
+name = "retained-pair-transport-and-zero-fragments"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_retained_pair_transport.py"]
+timeout_seconds = 120
+expect_stdout_contains = ["PASS winding 3: 300 exact retained-pair flows", "PASS winding 4: 7350 exact retained-pair flows"]

@@ -272,3 +272,9 @@ python3 -E -B -O tools/verify_certificates.py certificates/tsp-three-port-roundi
 Replay uses C++20 and the Python standard library, exact rational
 arithmetic and integer exhaustive search; no optimization software is
 needed to replay the checked certificates.
+
+- [Arbitrary four-regular factor quotients](four-regular-factor-quotient.md):
+  a spanning-tree coupling handles the doubled mode without a cactus restriction.
+- [Zero-fragment transition transport](zero-fragment-transport.md):
+  exact winding-three/four forbidden-pair transport and unrestricted hub
+  degrees when the selected adjacent transition partition is Eulerian.
