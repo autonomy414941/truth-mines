@@ -204,4 +204,4 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Draft #717 (59f5169a): general local L2 radius .078. New global candidate: independent input bit noise exactly induces an Ehrenfest count chain; one-coordinate Dirichlet sign on fourfold convolution image would prove Gu at alpha=3/2. Arbitrary and conditional count laws fail; exploit common slice convolutions. No random counter in dimensions 2-5; no proof.
+Draft #717 (59f5169a): general local L2 radius .078. New exact h4 alpha=3/2 result: Ehrenfest power dissipates on ultra-log-concave count laws (61 integer AM-GM checks). Applies to full two-bit inputs and any slice whose conditioning determines row multiset. General conditional mixtures need not be ULC; larger cube open.
