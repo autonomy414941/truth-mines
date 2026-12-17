@@ -756,3 +756,7 @@ proved. This establishes the uniform positive lower bound.
 
 An [explicit lower bound of \(10^{-20}\)](wave-one-cut-quantitative.md)
 for this model is also available, with a finite set-cover verifier.
+
+The [wide-wall obstruction](wave-wide-walls.md) also permits an
+arbitrary central strip (with no bound on horizontal cuts) and
+still rules out seven colours under the fixed wall-width hypothesis.
