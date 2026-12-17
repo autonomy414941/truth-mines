@@ -133,3 +133,79 @@ the same scaled spectrum. Their common complement projects to a common
 complement below, since one can choose lifts realizing any alleged
 collision. The [base induction](Induction.lean) uses rectangular
 Fourier identities and full prime cycles over the residue field.
+
+## Quadratic-prime extensions for prescribed odd sizes
+
+Write $U_k(N)$ ([`SharedSize`](Quadratic.lean)) for the assertion that every
+frequency set $T \subseteq \mathbb{Z}/N\mathbb{Z}$ of cardinality $|T| = k$
+admits a single set $D$ with $A \oplus D = \mathbb{Z}/N\mathbb{Z}$ for every
+$A$ having spectrum $T$.
+
+Let $R$ be odd, $p > 2$ a prime coprime to $R$ with $R < p^2$, and $k_0$ an
+odd integer satisfying
+
+$$
+(R + p)^2 < 4 p^2 k_0.
+$$
+
+Then for all $a, n \ge 0$,
+
+$$
+U_{p^n k_0}(2^a p^n R) \quad\Longleftrightarrow\quad U_{k_0}(2^a R).
+$$
+
+This is [`quadratic_extension_iff`](Quadratic.lean). Moreover, whenever an odd
+spectral set $S \subseteq \mathbb{Z}/(2^a p^n R)\mathbb{Z}$ satisfies
+$p^n (R + p)^2 < 4 p^2 |S|$, its cardinality is automatically divisible by the
+full prime power $p^n$ ([`quadratic_pow_dvd_card`](Quadratic.lean)).
+
+Iterating large-prime extensions of $r q^m$ ($R < p$) followed by
+quadratic-prime extensions ($S < p^2$ and $(S + p)^2 < 4 p^2 k$) yields an
+unconditional multi-prime family ([`QuadraticExtensions`](Quadratic.lean),
+[`quadratic_spectral_to_tile`](Quadratic.lean), and
+[`quadratic_step_spectral_to_tile`](Quadratic.lean)) uniformly in $2^a$.
+
+For example, take $R = 5 \cdot 3^4 = 405$ and $p = 73$, so $73 < 405 < 73^2 = 5329$
+and $(405 + 73)^2 / (4 \cdot 73^2) < 11$. For every $a, n \ge 0$ and every odd
+$k_0 \ge 11$ (in particular $k_0 = 15 = 3 \cdot 5$ and $k_0 = 45 = 3^2 \cdot 5$),
+every spectrum of size $73^n k_0$ in $\mathbb{Z}/(2^a \cdot 73^n \cdot 405)\mathbb{Z}$
+admits a common tiling complement ([`quadratic_example_73_405`](Quadratic.lean)).
+Because $p = 73 < 405$, this lies outside $R < p$; because $3$ occurs to an
+intermediate exponent in $k_0$ ($\gcd(405/k_0, k_0) \ge 3$), $d = k_0$ is not
+coprime to the remaining cofactor as required by
+[Huang's saturated-factor theorem](https://github.com/Moonlight-1210/fuglede-cyclic-blocks/blob/main/Manuscripts/ThreeMixed.md);
+and when $n \ge 2$ and $a \ge 7$, both $73$ and $3$ appear to higher powers in
+the size while $2^a > 73$, placing the family outside the transfer regimes of
+Liang, Uyar, Cui, and Er1c0v0.
+
+### Mechanism beyond $R < p$
+
+When $p \le R < p^2$, the maximum-entry contraction estimate $(k/p) R < k$ fails.
+Instead:
+
+1. [`Projectors.lean`](Projectors.lean) constructs the $p + 1$ mutually
+   orthogonal scaled idempotents $Q = p^2 W_0 W_1$ and $K_t = k W_t - p W_0 W_1$
+   from the block algebra $W_t^2 + Z = k W_t$, $W_t W_s + Z = p W_t W_s$
+   ($t \ne s$), realizing them over $\mathbb{Z}[X]$ so that characteristic-polynomial
+   specialization preserves their ranks between $\mathbb{C}$ (at order $2^a R$)
+   and $\overline{\mathbb{F}_2}$ (at odd order $R$).
+2. [`BinaryOrder.lean`](BinaryOrder.lean) extracts $2$-adic valuation levels on
+   the binary factor $2^a$: if $R$-labels repeat across $\mu$ sibling column
+   children while low row counts vary, then $\mu \le 2^r$ with $2^r \mid r_u - r_v$;
+   dually, if odd-multiplicity row $R$-labels repeat across $\nu$ low classes
+   while sibling column counts vary, then $\nu \le 2^r$ with
+   $2^r \mid c_{x, t_1} - c_{x, t_2}$.
+3. [`ColumnExclusive.lean`](ColumnExclusive.lean) and
+   [`RowExclusive.lean`](RowExclusive.lean) isolate exclusive vs. shared
+   $R$-supports in characteristic two, bounding $\sum_u \operatorname{rank}(K_{u,x,t})$
+   by exclusive column $R$-labels and $\sum_t \operatorname{rank}(K_{u,x,t})$
+   by exclusive odd-multiplicity row $R$-labels. Optimizing $E + S \le R$ against
+   $p \mu \le E$ (or $p \nu \le E$) yields $4 p k \le m (R + p)^2$ whenever low
+   row counts or sibling column counts are unequal; when sibling column counts
+   agree, any nonzero $K_t$ forces $p \le |S_{x,t}^{\mathrm{excl}}|$ for every
+   $t$, contradicting $R < p^2$. Hence $K_t = 0$ and $W_t = W_s$ for all $t, s$.
+4. For the converse direction of `quadratic_extension_iff`,
+   [`Quadratic.lean`](Quadratic.lean) lifts any size-$k_0$ spectral pair in
+   $\mathbb{Z}/N\mathbb{Z}$ to a size-$d k_0$ spectral pair `(expandA d A, spread d N C)`
+   in $\mathbb{Z}/dN\mathbb{Z}$ for arbitrary lifts $C \equiv B \pmod N$, showing
+   that a common complement above descends directly to $N$.
