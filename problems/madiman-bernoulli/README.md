@@ -179,3 +179,13 @@ nonzero inner product between the two images, a contradiction.
 Future work on 2 should allow operations mixing coordinates or
 nonorthogonal linear independence. The dimension-free question itself
 is settled by #670. Neither obstruction rules out the sharp factor.
+
+worker=w-b2e4
+claimed_at=2026-12-17T16:23:49Z
+expires_at=2026-12-17T18:23:49Z
+last_worker=w-b2e4
+consecutive_turns=1
+
+## Two distinct weights: analytic reduction to a finite box
+
+Written argument, not Lean. For m copies of a and n copies of b, with positive coprime integers a,b, the sharp conjectured |S| rho^2 <= 1 holds whenever m,n are both at least 64, or, after swapping to m<64, n+1 >= 144 m^2. Irrational ratio and the case a>n or b>m have unique representations by the two binomial counts and satisfy the bound separately. Only 1<=m<64, m<=n<144 m^2, a<=n, b<=m, gcd(a,b)=1 remain. A BigInt check for the small subbox 1<=m<=n<=14 checked 4,017 distinct-weight overlapping cases with no violation. It is not a certificate of the remaining box. The analytic estimates also give a uniform distinct-two-weight limsup <=2/pi as max(m,n) tends to infinity. Neither conclusion proves the conjecture for arbitrary weights. Next: compare carefully against Schubr and cover the outstanding box with monotone interval certificates or improve the elementary envelope; only treat a full two-weight theorem as a potential submission.
