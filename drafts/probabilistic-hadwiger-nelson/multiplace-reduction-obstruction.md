@@ -344,3 +344,55 @@ This family shows that requiring exact real realizability and an odd
 cycle does not by itself constrain the gaps between occupied valuation
 levels. It is not a high-chromatic witness; a construction exploiting
 extra unit-edge incidence would still be needed.
+
+### A hybrid real/split-local rule would imply the real upper bound
+
+Let F be any number field with a specified real embedding, and let P
+be the product of finitely many nonempty selected local planes at
+finite places where the norm form is split. The real plane counts
+as a separate factor. Suppose a proper six-colouring of F² is
+determined locally on a conull subset of the hybrid product
+R² × P. Here “determined” means that the algebraic colouring is
+constant in some open neighbourhood of the point, intersected with
+the diagonal F². This hypothesis holds if the colouring is the
+restriction of a rule on the product that is continuous Haar-almost
+everywhere. Then the entire real plane admits an ordinary proper
+six-colouring.
+
+Indeed, by real and nonarchimedean weak approximation and the rational
+circle parametrization, two such determined points of the same colour
+cannot form an edge at distance one in the real coordinate and at norm
+one in every local coordinate. Approximate the starting vertex and
+the simultaneous directions separately; exceptional directions of the
+circle chart are approached by parameters, so open neighbourhoods
+suffice. This is a statement about determined open sets, not about
+arbitrary values at exceptional algebraic points.
+
+If the real plane is not six-colourable, compactness gives a finite
+unit-distance graph H with n vertices requiring at least seven
+colours. Choose a common real translate of H for which the determined
+sections in P at all n vertices are conull. This follows from
+Fubini and finitely many translation conditions. Map each point of the
+intersection of these sections to its vector of n colours, using at
+most M=6^n vectors. If two such points differ by a local unit direction
+in every factor and have the same vector, the common vector must give
+the same colour to the two endpoints of some edge of H. The
+corresponding hybrid edge contradicts determined-set avoidance.
+
+On the other hand there is no finite colouring of a conull subset of
+P with this simultaneous unit-edge avoidance. Each selected split
+place admits the chopped hyperbola kernels used above, with normalized
+Fourier lower bounds arbitrarily close to zero. Choose the product
+kernel with spectrum bounded below by −ρ for ρ<1/(M−1), and normalize
+Haar measure on a compact open subgroup containing its support.
+The vector-colour classes cover this subgroup up to a null set,
+and the spectral density inequality gives
+`0 ≥ (1+ρ)/M − ρ > 0`, a contradiction.
+
+In particular a hybrid six-colouring of this regularity would be a
+genuine upper-bound proof, rather than a way of exploiting only
+nonmeasurable discrepancies between algebraic and real coordinates.
+This implication neither constructs the hybrid rule nor applies to
+a rule continuous only at algebraic inputs. It does not treat arbitrary
+anisotropic local factors, whose negative spectral bound need not
+approach zero.
