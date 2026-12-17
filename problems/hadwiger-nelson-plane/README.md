@@ -66,4 +66,4 @@ Local reduction (checked against [158] §7; conditional on Draft #735): change a
 
 Local BV obstruction: in a disk of diameter <1 put summable-radius disjoint two-color split disks accumulating on a positive-area closed nowhere-dense set F, with a third exterior color. Finite perimeter holds, and the three interfaces at each diameter endpoint give a transition triangle. Closedness makes F a subset of its accumulation locus. This rules out local BV alone, not a global weak six-coloring.
 
-Draft #518 f546f58e: indecomposable BV colour components have essential diameter <=1. All cross-density distances within a colour are uniformly <1 or uniformly >1 for each component pair. This gives stationary slope >=4/pi. Support contacts and component accumulation remain open.
+Draft #518 372db276: saturation reduces locally BV weak proper colorings to countable Jordan domains with finite local perimeter sums. Closed support components have diameter <=1, forcing a three-color point in every square of side >2. Regularity at those points and arbitrary weak six remain open.
