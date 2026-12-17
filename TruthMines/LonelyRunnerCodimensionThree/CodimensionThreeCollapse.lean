@@ -49,7 +49,7 @@ lemma quarter_le_distInt_of_mem_Icc {t : ℝ} (ht1 : 1 / 4 ≤ t) (ht2 : t ≤ 3
 
 /-- If `|g| ≥ 2` (`g : ℤ`), then for every shift `θ : ℝ` there exists `t ∈ [1 / 4, 3 / 4]` such
 that `(g : ℝ) * t + θ` is an integer. -/
-private lemma exists_single_int_hit (g : ℤ) (hg : 2 ≤ |g|) (θ : ℝ) :
+lemma exists_single_int_hit (g : ℤ) (hg : 2 ≤ |g|) (θ : ℝ) :
     ∃ (t : ℝ) (m : ℤ), 1 / 4 ≤ t ∧ t ≤ 3 / 4 ∧ (g : ℝ) * t + θ = (m : ℝ) := by
   let t₀ : ℝ := if 0 ≤ g then 1 / 4 else 3 / 4
   let y₀ : ℝ := (g : ℝ) * t₀ + θ
@@ -87,7 +87,7 @@ private lemma exists_single_int_hit (g : ℤ) (hg : 2 ≤ |g|) (θ : ℝ) :
 
 /-- If `a ≠ 0` and `b ≠ 0` (`a, b : ℤ`), then for every shift `θ : ℝ` there exist
 `t₁, t₂ ∈ [1 / 4, 3 / 4]` such that `(a : ℝ) * t₁ + (b : ℝ) * t₂ + θ` is an integer. -/
-private lemma exists_pair_int_hit (a b : ℤ) (ha : a ≠ 0) (hb : b ≠ 0) (θ : ℝ) :
+lemma exists_pair_int_hit (a b : ℤ) (ha : a ≠ 0) (hb : b ≠ 0) (θ : ℝ) :
     ∃ (t₁ t₂ : ℝ) (m : ℤ),
       1 / 4 ≤ t₁ ∧ t₁ ≤ 3 / 4 ∧ 1 / 4 ≤ t₂ ∧ t₂ ≤ 3 / 4 ∧
       (a : ℝ) * t₁ + (b : ℝ) * t₂ + θ = (m : ℝ) := by
@@ -146,7 +146,7 @@ private lemma exists_pair_int_hit (a b : ℤ) (ha : a ≠ 0) (hb : b ≠ 0) (θ 
 
 /-- If `g ≠ 0` (`g : ℤ`), then for every shift `θ : ℝ` there exists `z ∈ [-1 / 2, 1 / 2]` such
 that `(g : ℝ) * z + θ` is an integer. -/
-private lemma exists_diag_int_hit (g : ℤ) (hg : g ≠ 0) (θ : ℝ) :
+lemma exists_diag_int_hit (g : ℤ) (hg : g ≠ 0) (θ : ℝ) :
     ∃ (z : ℝ) (m : ℤ), -1 / 2 ≤ z ∧ z ≤ 1 / 2 ∧ (g : ℝ) * z + θ = (m : ℝ) := by
   have hg1 : 1 ≤ |g| := Int.one_le_abs hg
   let z₀ : ℝ := if 0 ≤ g then -1 / 2 else 1 / 2
@@ -181,7 +181,7 @@ private lemma exists_diag_int_hit (g : ℤ) (hg : g ≠ 0) (θ : ℝ) :
 
 /-- Every nonzero vector `w ∈ ℤ^3` generates a rank-`1` saturated lattice `(ℚ w) ∩ ℤ^3 = ℤ (bM 0)`
 for some `ℤ`-basis `bM` of `ℤ^3`. -/
-private lemma exists_basis_along_vector (w : Fin 3 → ℤ) (hw : w ≠ 0) :
+lemma exists_basis_along_vector (w : Fin 3 → ℤ) (hw : w ≠ 0) :
     ∃ (bM : Basis (Fin 3) ℤ (Fin 3 → ℤ)) (g : ℤ),
       g ≠ 0 ∧ w = g • bM 0 ∧
       ∀ y : Fin 3 → ℤ, (∃ q : ℚ, ∀ s : Fin 3, (y s : ℚ) = q * (w s : ℚ)) →
@@ -267,7 +267,7 @@ private lemma exists_basis_along_vector (w : Fin 3 → ℤ) (hw : w ≠ 0) :
   exact ⟨a, ha_eq.symm⟩
 
 /-- Changing character rows by `bM.repr` (`GL_d(ℤ)`) leaves `charSubtorus` unchanged. -/
-private lemma charSubtorus_basisRepr_eq {d n : ℕ} (bM : Basis (Fin d) ℤ (Fin d → ℤ))
+lemma charSubtorus_basisRepr_eq {d n : ℕ} (bM : Basis (Fin d) ℤ (Fin d → ℤ))
     (C : Fin d → Fin n → ℤ) :
     charSubtorus (fun r j ↦ bM.repr (fun s ↦ C s j) r) = charSubtorus C := by
   let C' : Fin d → Fin n → ℤ := fun r j ↦ bM.repr (fun s ↦ C s j) r
@@ -322,7 +322,7 @@ given `C : Fin 3 → Fin n → ℤ`, a `ℤ`-basis `bM` of `ℤ^3`, and `m > 0` 
   rows `1` and `2` of `C'` on `ι` is integral; OR
 * **(Right)**: there exist `i_* : Fin m` and a linear functional `lam : Fin 3 → ℚ` vanishing on
   `bM 0` such that `∑ s, lam s * C s (ι i) = δ_{i, i_*}` for all `i : Fin m`. -/
-private lemma dichotomy_along_basis {n m : ℕ} (hm : 0 < m)
+lemma dichotomy_along_basis {n m : ℕ} (hm : 0 < m)
     (C : Fin 3 → Fin n → ℤ) (bM : Basis (Fin 3) ℤ (Fin 3 → ℤ)) (ι : Fin m → Fin n) :
     (∃ x' : Fin m → ℝ,
       (∀ i : Fin m, 1 / 4 ≤ distInt (x' i)) ∧
