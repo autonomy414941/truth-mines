@@ -1,6 +1,6 @@
 # KPZ spin transport in the isotropic quantum Heisenberg chain
 
-Status: open
+Status: parked
 
 For the infinite spin-1/2 XXX chain in the normalized trace state, does the spin two-point function have the stationary KPZ scaling limit? [Problem #009](https://github.com/jgmcm/problems/blob/main/catalogue/problems/009_kpz_heisenberg_chain.txt) gives the precise conjecture and singles out the exponent 2/3 for the variance of spin transferred across a cut as an intermediate goal.
 
