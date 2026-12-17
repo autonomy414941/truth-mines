@@ -356,3 +356,5 @@ this particular recursion, not an entropy counterexample.
 - [Constant-weight inputs](constant_weight_four_adder.md): all finite Hamming layers, with a uniform logarithmic deficit and bounds for some mixtures.
 
 - [All Gaussian exchangeable weight laws](gaussian_exchangeable_all_weights.md): sharp Fourier inequality, and a necessary Gaussian weak limit for finite exchangeable counterexamples.
+
+- [Well-mixed additive sketches](additive_sketch_four_adder.md): arbitrary finite-group modulations, including growing residue periods and high-distance parity sketches.
