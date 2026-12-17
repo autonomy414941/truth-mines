@@ -579,6 +579,119 @@ obstruction to extending every possible six-cycle model.
 Both tables can be reproduced with
 `python3 -B papers/hadwiger-nelson-local-six-cycle/verify_witness.py`.
 
+## General-position tangent phases are impossible
+
+The following is a different partial exclusion: the six limiting
+interface directions need not be equally spaced or listed in
+geometric order. Suppose there are six common exclusion continua
+for consecutive label pairs at one center of a weak plane coloring.
+For **any** choice of one limiting tangent direction from each
+continuum, at least two of the chosen arguments must agree modulo
+$k=\pi/3$. In particular, the six sets of possible directions,
+reduced modulo $k$, have no system of distinct representatives.
+By the finite-family version of Hall's theorem there is a subset of
+the edges for which the union of the possible phases has cardinality
+strictly less than the number of edges in the subset.
+
+Here is the finite-state reduction. Take the center to be zero and
+write $E_l=\{l-1,l\}$. For almost every base angle $t$, and each
+slot $j$, give ray $l$ the sign of its dot product with the direction
+$t+jk$. The three positive slots of any ray are a consecutive cyclic
+run; let $c_l$ be the first. Between tangent-phase thresholds the
+state $c=(c_l)_{l=0}^5$ is fixed. As $t$ increases past the threshold
+for ray $l$, its run start decreases by one modulo six.
+If all six phases are distinct there are exactly six single-ray
+crossings in an interval of base-angle length $k$ whose endpoints
+are not thresholds.
+
+Let $I_j,O_j$ be the inner and outer allowed lists on the current
+cell. They are the labels incident only to positive signs and only
+to negative signs, respectively. Choose fixed weak limits along
+typical inner and outer radii tending to 1, giving two measurable
+traces; the strip argument puts their positive coordinates in the
+respective lists. At each angle select a positive label from each
+trace, measurably. The resulting word has inner and outer labels
+$i_j,o_j$ in each slot; write $w_j=\{i_j,o_j\}$. The two labels
+are distinct, belong to the full palette, and consecutive pairs
+are disjoint. Thus the six entries of $c$ determine a finite
+list of candidate words. No bound on full palette cardinality or
+special choice of the two traces is needed.
+
+Two order constraints give the state certificate:
+
+1. **Within a cell.** For words $w,z$ at base angles $t-h,t+h$,
+   respectively, whenever $h>0$ is sufficiently small,
+   every slot must satisfy
+   $$
+   I_j\setminus\{i^w_{j-1},i^z_{j+1}\}\ne\varnothing,\qquad
+   O_j\setminus\{o^z_{j-1},o^w_{j+1}\}\ne\varnothing
+   $$
+   almost everywhere in the two angles. This follows from the
+   same radius-to-trace comparison as the monotone reduction:
+   the inner radius with angle shift $k+h$ bans the two inner
+   labels and the outer radius with shift $k-h$ bans the two
+   outer labels. Weak convergence of a trace suffices: the
+   original constraint has zero same-color overlap with a fixed
+   radial indicator, so the limit also has zero overlap, excluding
+   every positive trace coordinate on that overlap. On any
+   compact angular subinterval the widths are bounded below.
+   Chaining across overlapping small subintervals gives the
+   reflexive transitive closure of this directed word relation
+   as a necessary within-cell constraint. Explicitly, choose two
+   points in positive-measure sets for the endpoint words and
+   a sequence of intermediate points in short separated
+   intervals; almost every choice satisfies all consecutive
+   constraints by Fubini. This also applies to any pair of words
+   attained in positive measure arbitrarily close to the two
+   ends of the cell.
+2. **Across a threshold.** Let $w,z$ be words that occur on
+   positive-measure sets arbitrarily close to the threshold
+   from before and after, respectively. At slot $j$ let $N_j$
+   be the union of endpoint labels of rays negative on both
+   sides, and $Q_j$ the corresponding union for positive rays.
+   Enlarge $N_j$ to $N'_j$ by including every $E_l$ that
+   meets $\{i^w_{j+3},i^z_{j+3}\}$. To justify the enlargement,
+   write $e$ for the unit direction of slot $j$ at the
+   threshold. A chosen inner trace label accumulating at
+   the opposite direction $-e$ must have $|-e-q|\le1$ for
+   every $q\in K_l$ of an edge containing that label:
+   otherwise a thin inside neighborhood of $-e$ would be in
+   $\Delta(K_l)$ and forbid that trace label there. For any
+   such nonzero $q$, antipodality gives $|e-q|>1$; thus the
+   enlarged edge also excludes its labels in an inside
+   neighborhood at $e$. The necessary crossing tests are
+   $$
+   N'_j\cup w_{j-1}\cup z_{j+1}\ne\{0,\ldots,5\},
+   \qquad
+   Q_j\cup z_{j-1}\cup w_{j+1}\ne\{0,\ldots,5\}.
+   $$
+   For the first test independently take a source direction
+   from the $w$-set just before slot $j-1$ and one from the
+   $z$-set just after slot $j+1$. Their sum is strictly inside
+   radius one and near direction $e$. The two-angle sum map
+   is a local diffeomorphism, so such source choices give
+   positive area. Palette transfer excludes both pairs there,
+   and the fixed straddling witnesses exclude $N'_j$ on
+   a neighborhood. The outside assertion reverses the
+   source sides and uses $Q_j$. This uses independent
+   source angles and does not assume matching their distances
+   from the threshold.
+
+The verifier enumerates all $6^6$ states, builds the word lists
+and the two relations above, and searches the finite paths that
+advance each ray once and return to the initial word rotated by one
+slot (the identity for $t\mapsto t+k$). Of the 1062 viable cells
+there are 2592 one-ray crossings to test; 504 retain at least one
+word pair, but there is no complete path. Choosing accumulating
+words on each side of each of the six thresholds and linking them
+by the within-cell condition shows that any actual coloring with
+six distinct phases would produce such a path. A few simultaneous
+threshold changes can pass these same tests, so the certificate
+does not exclude phase collisions.
+
+Reproduce the exact finite enumeration with
+`python3 -B papers/hadwiger-nelson-local-six-cycle/verify_distinct_phases.py`.
+
 ## Comparison and scope
 
 The input being tested is the common-exclusion conclusion of Section 7
