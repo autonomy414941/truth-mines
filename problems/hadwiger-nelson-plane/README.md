@@ -66,4 +66,4 @@ Local reduction (checked against [158] §7; conditional on Draft #735): change a
 
 Local BV obstruction: in a disk of diameter <1 put summable-radius disjoint two-color split disks accumulating on a positive-area closed nowhere-dense set F, with a third exterior color. Finite perimeter holds, and the three interfaces at each diameter endpoint give a transition triangle. Closedness makes F a subset of its accumulation locus. This rules out local BV alone, not a global weak six-coloring.
 
-Draft #518 1ece2a58: 5% mixtures with robust seven-color hex maps and tiny square islands retain the Parts obstruction and supply arbitrarily large local quadratic deficit. A bound without uniform validity scales cannot certify seven here; seek scale estimates or genuinely six-color joint constraints.
+Plane branch: three genuine monochromatic sectors (each angle<pi) give two open color exclusions at almost every unit-circle direction. At two same-palette junctions, differently surviving labels imply an open complementary-three-color patch at a unit-circle intersection. No forcing/extraction theorem yet.
