@@ -11,7 +11,7 @@ import Mathlib.Tactic.Ring
 import TruthMines.ShannonCapacityComputability.OrderedFitFactor
 
 /-!
-# Matching-Split Two-2-Factor Theorem for Auxiliary-Factor Shannon Capacity
+# Monochromatic Cross-Split and Matching-Split Theorems for Auxiliary-Factor Shannon Capacity
 
 This file proves an algebraic extension of ordered fitting certificates beyond the
 dimension-`2` circular-graph certificates (`χ_c < 3` pullback reach) of
@@ -22,7 +22,8 @@ Chen–Chen–Liang–Mao–Zuoning (`arXiv:2612.24294v1`, Theorem 26.1 & Lemma 
   dimension `r` (hence matrix rank `≤ r`).
 - **Unified Polynomial Span-Avoidance Lemma** (`shiftedLinVec_notMem_span`): degree-`1`
   polynomial vectors `X^c · (a_i + X b_i)` in `ℚ[X]_{≤ m}^2 ≅ ℚ^{2(m+1)}` avoid the span
-  of all earlier adjacent copies whenever `b` is a valid slope assignment for `(G, ord)`.
+  of all earlier adjacent copies whenever `b` is a valid slope assignment for `(G, ord)`
+  (verified by evaluating the leading degree-`(c + 1)` coefficient, with no degree bound on `G`).
 - **Arbitrary-Degree Monochromatic-Cross-Split Theorem** (`MonoCrossSplitCert`, generalizing
   `MatchingSplitCert` by removing both the block degree cap `≤ 2` and the partial-matching
   cross-degree cap `≤ 1`):
@@ -32,14 +33,19 @@ Chen–Chen–Liang–Mao–Zuoning (`arXiv:2612.24294v1`, Theorem 26.1 & Lemma 
   `crossSlopeB`, which automatically force `H.CliqueFree 3`, proved in
   `MonoCrossSplitCert.cliqueFree_three`):
   1. `lexProd H m` admits a rational `OrderedFit` of certificate dimension `2(m + 1)`
-     (rank `≤ 2(m + 1)`) for every `m ≥ 1` (`MatchingSplitCert.orderedFit_lexProd`);
-  2. For every finite graph `G` admitting a homomorphism `G →g H`,
-     `auxiliaryFactor G ≥ |V(G)| / 2` (`auxiliaryFactor_ge_half_of_hom_matchingSplit`);
-  3. Whenever `G` also has a perfect matching, combining this new lower bound with the
-     classical upper/packing identities yields `auxiliaryFactor G = |V(G)| / 2` and
-     `auxiliaryFactor G = fractionalIndependenceNumber G`
-     (`auxiliaryFactor_eq_half_of_hom_matchingSplit_perfectMatching`,
-      `auxiliaryFactor_eq_fractionalIndependenceNumber_of_hom_matchingSplit_perfectMatching`).
+     (rank `≤ 2(m + 1)`) for every `m ≥ 1` (`MonoCrossSplitCert.orderedFit_lexProd`);
+  2. For every nonempty finite graph `G` admitting a homomorphism `G →g H`,
+     `auxiliaryFactor G ≥ |V(G)| / 2` (`auxiliaryFactor_ge_half_of_hom_monoCrossSplit`);
+  3. Whenever `G` also admits a symmetric fractional perfect matching (`IsFractionalPerfectMatching`)
+     or an adjacent permutation `π : V ≃ V` (`∀ v, G.Adj v (π v)`), combining this lower bound with
+     the fractional-perfect-matching upper and packing identities yields
+     `auxiliaryFactor G = |V(G)| / 2` and `auxiliaryFactor G = fractionalIndependenceNumber G`
+     (`auxiliaryFactor_eq_half_of_hom_monoCrossSplit_fractionalPerfectMatching`,
+      `auxiliaryFactor_eq_fractionalIndependenceNumber_of_hom_monoCrossSplit_fractionalPerfectMatching`,
+      `auxiliaryFactor_eq_half_of_hom_monoCrossSplit_adjEquiv`,
+      `auxiliaryFactor_eq_fractionalIndependenceNumber_of_hom_monoCrossSplit_adjEquiv`), with the
+     partial-matching specialization `MatchingSplitCert` preserved via
+     `MatchingSplitCert.toMonoCrossSplitCert`.
 -/
 
 namespace TruthMines.ShannonCapacityComputability
@@ -817,9 +823,11 @@ theorem auxiliaryFactor_eq_fractionalIndependenceNumber_of_hom_monoCrossSplit_fr
     fractionalIndependenceNumber_eq_half_card_of_cliqueFree_fractionalPerfectMatching G
       (cliqueFree_three_of_hom φ cert.cliqueFree_three) hw]
 
-/-- **Exact Auxiliary-Factor Theorem via Adjacent Bijection (`Λ(G) = |V(G)| / 2` and `Λ(G) = α_f(G)`)**:
-If `G` admits a homomorphism `φ : G →g H` into a `MonoCrossSplitCert` graph `H` AND an adjacent
-permutation `π : V ≃ V` (`∀ v, G.Adj v (π v)`), then `Λ(G) = |V(G)| / 2` and `Λ(G) = α_f(G)`. -/
+/-- **Exact Auxiliary-Factor Theorem via Adjacent Bijection (`Λ(G) = |V(G)| / 2`)**:
+If `G` admits a homomorphism `φ : G →g H` into a `MonoCrossSplitCert` graph `H` and a permutation
+`π : V ≃ V` mapping every vertex to an adjacent vertex (`∀ v, G.Adj v (π v)`, which makes `π`
+fixed-point-free by looplessness of `G` without requiring `π` to be an involution), then
+`Λ(G) = |V(G)| / 2`. -/
 theorem auxiliaryFactor_eq_half_of_hom_monoCrossSplit_adjEquiv {V A B : Type*}
     [Fintype V] [Nonempty V] [DecidableEq V] [Fintype A] [Fintype B]
     {G : SimpleGraph V} {H : SimpleGraph (A ⊕ B)}
@@ -829,6 +837,11 @@ theorem auxiliaryFactor_eq_half_of_hom_monoCrossSplit_adjEquiv {V A B : Type*}
   auxiliaryFactor_eq_half_of_hom_monoCrossSplit_fractionalPerfectMatching φ cert
     (isFractionalPerfectMatching_of_adjEquiv G π hπ_adj)
 
+/-- **Exact Auxiliary-Factor Equality with Fractional Independence via Adjacent Bijection
+(`Λ(G) = α_f(G)`)**:
+If `G` admits a homomorphism `φ : G →g H` into a `MonoCrossSplitCert` graph `H` and a permutation
+`π : V ≃ V` mapping every vertex to an adjacent vertex (`∀ v, G.Adj v (π v)`, fixed-point-free and
+not required to be an involution), then `Λ(G) = α_f(G)`. -/
 theorem auxiliaryFactor_eq_fractionalIndependenceNumber_of_hom_monoCrossSplit_adjEquiv
     {V A B : Type*} [Fintype V] [Nonempty V] [DecidableEq V] [Fintype A] [Fintype B]
     {G : SimpleGraph V} {H : SimpleGraph (A ⊕ B)}
@@ -869,6 +882,7 @@ noncomputable def MatchingSplitCert.toMonoCrossSplitCert {A B : Type*}
       exact congrArg cert.slopeA.slope
         (cert.cross_left_unique (Classical.choose hexA) a b (Classical.choose_spec hexA) hcross)
 
+/-- Dimension-`2(m + 1)` rational `OrderedFit` on `lexProd H m` induced by a `MatchingSplitCert`. -/
 noncomputable def MatchingSplitCert.orderedFit_lexProd {A B : Type*} [Fintype A] [Fintype B]
     {H : SimpleGraph (A ⊕ B)} (cert : MatchingSplitCert H) (m : ℕ) (hm : 0 < m) :
     OrderedFit (lexProd H m) ℚ (2 * (m + 1))

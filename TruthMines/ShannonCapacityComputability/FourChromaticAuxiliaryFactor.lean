@@ -10,40 +10,46 @@ import Mathlib.Tactic.Ring
 import TruthMines.ShannonCapacityComputability.MatchingSplitFactor
 
 /-!
-# Exact Auxiliary-Factor Shannon Capacity Beyond the `χ ≤ 3` Barrier
+# Exact Auxiliary-Factor Shannon Capacity on Chvátal's Graph, Cycle Mycielskians, and Schrijver Graphs
 
-By Brooks' theorem, every triangle-free graph whose induced blocks have maximum degree `≤ 2` and
-whose cross-edges form a partial matching has maximum degree `Δ ≤ 3` and is therefore `3`-colorable
-(`χ ≤ 3`), while pulling back Chen–Chen–Liang–Mao–Zuoning's dimension-`2` circular-graph
-certificates (`arXiv:2612.24294v1`, Theorem 26.1 & Lemma 26.2) reaches only `χ_c < 3`.
+In `arXiv:2612.24294v1` (Theorem 26.1 & Lemma 26.2), Chen, Chen, Liang, Mao, & Zuoning construct
+dimension-`2` ordered fitting certificates on circular graphs whose homomorphism pullbacks reach
+only graphs with circular chromatic number `χ_c < 3`. This repository's earlier `MatchingSplitCert`
+method (`PetersenAuxiliaryFactor.lean`) extended ordered-fitting pullbacks to `χ = χ_c = 3`
+(including the Petersen graph `KG(5, 2)`), but its block-degree-`≤ 2` and partial-matching
+cross-edge assumptions forced maximum degree `Δ(H) ≤ 3` on every triangle-free target `H`,
+limiting its method reach to `3`-colorable targets (`χ(H) ≤ 3`) by Brooks' theorem.
 
 Using our arbitrary-degree `MonoCrossSplitCert` and symmetric fractional-perfect-matching upper
 bounds (`OrderedFitFactor.lean`, `MatchingSplitFactor.lean`), this module establishes exact
-auxiliary-factor multiplicativity `Λ(G) = α_f(G)` across three canonical `4`-chromatic (`χ = 4`,
-triangle-free) benchmark classes in extremal graph theory—advancing the auxiliary-factor question
-of Acín, Duan, Roberson, Sainz, & Winter (2017, §6), Lavi & Sason (2026, §8 Question 4), and
-Chen, Chen, Liang, Mao, & Zuoning (`arXiv:2612.24294v1`, §§25–27):
+auxiliary-factor multiplicativity `Λ(G) = α_f(G)` across three canonical triangle-free graph
+classes in extremal graph theory—advancing the auxiliary-factor question of Acín, Duan, Roberson,
+Sainz, & Winter (2017, §6), Lavi & Sason (2026, §8 Question 4), and Chen, Chen, Liang, Mao, &
+Zuoning (`arXiv:2612.24294v1`, §§25–27), with accompanying scope-validation coloring witnesses:
 
 1. **Chvátal's `4`-regular triangle-free `4`-chromatic graph (`12` vertices, Chvátal 1970)**:
-   - `chvatalGraph_colorable_four` & `chvatalGraph_not_colorable_three` (`χ = 4`),
    - `chvatalGraph_auxiliaryFactor_eq_six`: `Λ(Chvátal) = 6`,
    - `chvatalGraph_auxiliaryFactor_eq_fractionalIndependenceNumber`:
-     `Λ(Chvátal) = α_f(Chvátal)` (via a `K_{2,2} ⊔ 4 K_2` monochromatic non-matching cross-split).
+     `Λ(Chvátal) = α_f(Chvátal)` (via a `K_{2,2} ⊔ 4 K_2` monochromatic non-matching cross-split),
+   - Scope validation: `chvatalGraph_cliqueFree_three`, `chvatalGraph_degree_four`,
+     `chvatalGraph_colorable_four`, and `chvatalGraph_not_colorable_three` (`χ = 4`).
 2. **All cycle Mycielskians `μ(C_m)` for `m ≥ 6` (resolving every `4`-chromatic odd-cycle
    Mycielskian `μ(C_{2k+1})` for `2k + 1 ≥ 7`, Mycielski 1955)**:
-   - `mycielskian_colorable_succ` & `mycielskian_not_colorable_succ`, yielding
-     `mycielskian_odd_cycleGraph_fourChromatic` (`χ(μ(C_{2k+1})) = 4` for all `k ≥ 1`),
    - `mycielskian_cycleGraph_auxiliaryFactor_eq`: `Λ(μ(C_m)) = (2m + 1) / 2` for all `m ≥ 6`,
    - `mycielskian_cycleGraph_auxiliaryFactor_eq_fractionalIndependenceNumber`:
-     `Λ(μ(C_m)) = α_f(μ(C_m))` for all `m ≥ 6`.
-3. **All triangle-free `4`-chromatic Schrijver graphs `SG(2k + 2, k)` for `k ≥ 3` (Schrijver 1978)**:
-   - `schrijverGraph_colorable_four` (`∀ k ≥ 1`) & `schrijverGraph_8_3_not_colorable_three`
-     (`χ(SG(8, 3)) = 4`),
+     `Λ(μ(C_m)) = α_f(μ(C_m))` for all `m ≥ 6`,
+   - Scope validation: `mycielskian_cycleGraph_cliqueFree_three` (`∀ m ≥ 6`) and
+     `mycielskian_odd_cycleGraph_fourChromatic` (`χ(μ(C_{2k+1})) = 4` for all `k ≥ 1`).
+3. **All triangle-free Schrijver graphs `SG(2k + 2, k)` for `k ≥ 3` (Schrijver 1978)**:
    - `card_schrijverVert_two_mul_add_two`: `|V(SG(2k + 2, k))| = (k + 1)^2`,
    - `schrijverGraph_auxiliaryFactor_eq`:
      `Λ(SG(2k + 2, k)) = (k + 1)^2 / 2` for all `k ≥ 3`,
    - `schrijverGraph_auxiliaryFactor_eq_fractionalIndependenceNumber`:
-     `Λ(SG(2k + 2, k)) = α_f(SG(2k + 2, k))` for all `k ≥ 3`.
+     `Λ(SG(2k + 2, k)) = α_f(SG(2k + 2, k))` for all `k ≥ 3`,
+   - Scope validation: `schrijverGraph_cliqueFree_three` (`∀ k ≥ 3`),
+     `schrijverGraph_colorable_four` (`∀ k ≥ 1`), and `schrijverGraph_8_3_not_colorable_three`
+     (machine-checking `χ(SG(8, 3)) = 4` at `k = 3`; general `χ(SG(2k + 2, k)) = 4` for all
+     `k ≥ 1` holds classically by Schrijver 1978).
 -/
 
 namespace TruthMines.ShannonCapacityComputability
@@ -51,7 +57,7 @@ namespace TruthMines.ShannonCapacityComputability
 open SimpleGraph BigOperators
 open TruthMines.ShannonCapacitySevenCycle
 
-/-! ## Section 0: Kernel-Verified Finite `3`-Colorability Obstruction Helper -/
+/-! ## Section 0: One-Sided Kernel-Verified `3`-Colorability Refutation Helper -/
 
 section ThreeColorObstruction
 
@@ -97,6 +103,9 @@ lemma colorConsistent_of_coloring {n : ℕ} (adj : Fin n → Fin n → Bool)
   · have hf : adj v w = false := Bool.eq_false_iff.mpr hvw
     simp [hf]
 
+/-- One-sided completeness of `can3ColorSeq`: if `f` is a proper `3`-coloring of `adj` extending
+the partial assignment `st`, then `can3ColorSeq adj seq st = true` for every vertex list `seq`
+(so `can3ColorSeq adj seq st = false` refutes the existence of any such `3`-coloring). -/
 lemma can3ColorSeq_complete {n : ℕ} (adj : Fin n → Fin n → Bool)
     (f : Fin n → Fin 3) (hadj : ∀ u v, adj u v = true → f u ≠ f v) :
     ∀ (seq : List (Fin n)) (st : Fin n → Option (Fin 3)),
@@ -2556,8 +2565,9 @@ theorem schrijverGraph_cliqueFree_three (k : ℕ) (hk : 3 ≤ k) :
   cliqueFree_three_of_hom (schrijverHomToModel k hk)
     (schrijverModelMatchingSplitCert k hk).toMonoCrossSplitCert.cliqueFree_three
 
-/-- **Exact Auxiliary-Factor Shannon Capacity of All Triangle-Free `4`-Chromatic Schrijver Graphs
-`SG(2k + 2, k)` (`k ≥ 3`)**:
+/-- **Exact Auxiliary-Factor Shannon Capacity of All Triangle-Free Schrijver Graphs
+`SG(2k + 2, k)` (`k ≥ 3`)** (classically `4`-chromatic by Schrijver 1978; `Colorable 4` for all
+`k ≥ 1` and `¬ (SG(8, 3)).Colorable 3` are machine-checked above):
 `Λ(SG(2k + 2, k)) = (k + 1)^2 / 2`. -/
 theorem schrijverGraph_auxiliaryFactor_eq (k : ℕ) (hk : 3 ≤ k) :
     auxiliaryFactor (schrijverGraph (2 * k + 2) k) = ((k + 1 : ℝ) ^ 2) / 2 := by
@@ -2571,8 +2581,8 @@ theorem schrijverGraph_auxiliaryFactor_eq (k : ℕ) (hk : 3 ≤ k) :
   push_cast
   ring
 
-/-- **Exact Auxiliary-Factor Multiplicativity on All Triangle-Free `4`-Chromatic Schrijver Graphs
-`SG(2k + 2, k)` (`k ≥ 3`)**:
+/-- **Exact Auxiliary-Factor Multiplicativity on All Triangle-Free Schrijver Graphs
+`SG(2k + 2, k)` (`k ≥ 3`)** (classically `4`-chromatic by Schrijver 1978):
 `Λ(SG(2k + 2, k)) = α_f(SG(2k + 2, k))`. -/
 theorem schrijverGraph_auxiliaryFactor_eq_fractionalIndependenceNumber (k : ℕ) (hk : 3 ≤ k) :
     auxiliaryFactor (schrijverGraph (2 * k + 2) k) =

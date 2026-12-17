@@ -115,7 +115,7 @@ exact commuting-operator value on **every** nonempty finite simple graph `G`:
   `(⊤ : SimpleGraph V)` with `2 ≤ |V|`,
   `1 = meiburgForwardFiniteTensorValue ⊤ < √|V| = meiburgForwardSpatialTensorValue ⊤ < |V| = meiburgForwardCommutingValue ⊤`.
 
-### 4. Auxiliary-Factor Multiplicativity `Λ(G) = α_f(G)` Beyond `χ ≤ 3`: Monochromatic Cross-Split Certificates and `4`-Chromatic Benchmark Families (`OrderedFitFactor.lean`, `MatchingSplitFactor.lean`, `PetersenAuxiliaryFactor.lean`, `FourChromaticAuxiliaryFactor.lean`)
+### 4. Auxiliary-Factor Multiplicativity `Λ(G) = α_f(G)` via Monochromatic Cross-Split Certificates (`OrderedFitFactor.lean`, `MatchingSplitFactor.lean`, `PetersenAuxiliaryFactor.lean`, `FourChromaticAuxiliaryFactor.lean`)
 
 * **`MonoCrossSplitCert.orderedFit_lexProd`**,
   **`auxiliaryFactor_eq_fractionalIndependenceNumber_of_hom_monoCrossSplit_fractionalPerfectMatching`**,
@@ -124,10 +124,11 @@ exact commuting-operator value on **every** nonempty finite simple graph `G`:
   coefficient evaluation in `ℚ[X]_{≤ m}^2` and generalizing partial-matching cross-edges to
   arbitrary monochromatic cross-neighborhoods (`MonoCrossSplitCert`) yields rational `OrderedFit`
   certificates of dimension `2(m + 1)` on `lexProd H m` (`m ≥ 1`), certifying `Λ(G) ≥ |V(G)| / 2`
-  for any pullback along `G →g H`; paired with a fractional perfect matching
-  (`IsFractionalPerfectMatching`) or fixed-point-free adjacency equivalence on `G`, this proves
-  `Λ(G) = |V(G)| / 2 = α_f(G)` beyond the `χ ≤ 3` Brooks ceiling of degree-`≤ 3` matching-split
-  targets.
+  for any pullback along `G →g H`; paired with a symmetric fractional perfect matching
+  (`IsFractionalPerfectMatching`) or fixed-point-free adjacency bijection on `G`, this proves
+  `Λ(G) = |V(G)| / 2 = α_f(G)` beyond both Chen et al.'s `χ_c < 3` circular-graph pullback reach
+  (`arXiv:2612.24294v1`, Theorem 26.1) and the `χ(H) ≤ 3` method ceiling of degree-`≤ 2`
+  partial-matching `MatchingSplitCert` targets.
 * **`petersen_auxiliaryFactor_summary`** (`PetersenAuxiliaryFactor.lean`),
   **`chvatalGraph_auxiliaryFactor_summary`**,
   **`mycielskian_odd_cycleGraph_auxiliaryFactor_summary`**, and
@@ -136,16 +137,17 @@ exact commuting-operator value on **every** nonempty finite simple graph `G`:
   (`Λ = 5`, plus uniform triangle-free generalized Petersen graphs `GP(n, s)`), Chvátal's
   `12`-vertex `4`-regular triangle-free `4`-chromatic graph (`Λ = 6`), all cycle Mycielskians
   `μ(C_m)` for `m ≥ 6` (`Λ = (2m + 1) / 2`, covering every `4`-chromatic odd-cycle Mycielskian
-  `μ(C_{2k + 1})` for `2k + 1 ≥ 7`), and all triangle-free `4`-chromatic Schrijver graphs
-  `SG(2k + 2, k)` for `k ≥ 3` (`Λ = (k + 1)^2 / 2`).
+  `μ(C_{2k + 1})` for `2k + 1 ≥ 7`), and all triangle-free Schrijver graphs `SG(2k + 2, k)` for
+  `k ≥ 3` (`Λ = (k + 1)^2 / 2`, with machine-checked `Colorable 4` for all `k ≥ 1` and
+  `¬ (SG(8, 3)).Colorable 3`; general `χ(SG(2k + 2, k)) = 4` is classical by Schrijver 1978).
 
 ### Explicit Open Scope Boundaries
 
 * **General auxiliary-factor multiplicativity `Λ(G) = α_f(G)` remains open:** While exact equality
   holds across the `χ = 3` and `χ = 4` families above, whether `Λ(G) = α_f(G)` holds for all
-  nonempty finite simple graphs (including smaller `4`-chromatic instances such as the Grötzsch
-  graph `μ(C_5)`, where width-`2` `MonoCrossSplitCert` is obstructed, and higher-chromatic graphs)
-  remains open.
+  nonempty finite simple graphs (including smaller `4`-chromatic triangle-free instances such as the
+  `11`-vertex Grötzsch graph `μ(C_5)`, which lies outside the `m ≥ 6` construction, and
+  higher-chromatic graphs) remains open.
 * **Literal §6.2 mixed-positivity formulation remains open:** Because `attainedFockNPO` and
   `attainedFifoNPO` use the unmixed §6.4.1 / Appendix-B partial-isometry transition constraints
   rather than `0 ≤ U_{g,0} U_{0,g}† ≤ 1`, both Conjecture 1 and finite- vs. infinite-dimensional
@@ -478,11 +480,12 @@ theorem mycielskian_odd_cycleGraph_auxiliaryFactor_summary (k : ℕ) (hk : 3 ≤
     mycielskian_cycleGraph_auxiliaryFactor_eq (2 * k + 1) (by omega),
     mycielskian_cycleGraph_auxiliaryFactor_eq_fractionalIndependenceNumber (2 * k + 1) (by omega)⟩
 
-/-- **Auxiliary-Factor Multiplicativity on All Triangle-Free `4`-Chromatic Schrijver Graphs
-`SG(2k + 2, k)` (`k ≥ 3`)**:
+/-- **Auxiliary-Factor Multiplicativity on All Triangle-Free Schrijver Graphs `SG(2k + 2, k)`
+(`k ≥ 3`)**:
 Proves that for every `k ≥ 3`, `SG(2k + 2, k)` has `(k + 1)^2` vertices, is triangle-free and
-`4`-colorable (with `¬ (SG(8, 3)).Colorable 3` witnessing `χ = 4` at `k = 3`), and has exact
-auxiliary-factor Shannon capacity `Λ(SG(2k + 2, k)) = (k + 1)^2 / 2 = α_f(SG(2k + 2, k))`. -/
+`4`-colorable (with `¬ (SG(8, 3)).Colorable 3` machine-checking `χ = 4` at `k = 3`; general
+`χ(SG(2k + 2, k)) = 4` is classical by Schrijver 1978), and has exact auxiliary-factor Shannon
+capacity `Λ(SG(2k + 2, k)) = (k + 1)^2 / 2 = α_f(SG(2k + 2, k))`. -/
 theorem schrijverGraph_auxiliaryFactor_summary (k : ℕ) (hk : 3 ≤ k) :
     Fintype.card (SchrijverVert (2 * k + 2) k) = (k + 1) ^ 2 ∧
       (schrijverGraph (2 * k + 2) k).CliqueFree 3 ∧
