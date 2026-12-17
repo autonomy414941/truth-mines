@@ -8,7 +8,7 @@ Status: open
 
 
 Earlier weighted local cases remain in history.
-Nontrivial four-edge sum theorem, analytic: two cyclically 5-edge-connected simple cubic bipartite torsos can be joined across any compatible four-edge sum and still admit a uniform 1/3 matching law avoiding all cyclic 4-cuts (thus ordinary 8/9). Either local port-pair coloring type is achievable: delete the adjacent caps, pair the four ports as desired to get two new edges, and use an alternating perturbation along a cycle through only the first (fragment connected) to find different colors for those edges. Average the two pairing types; couple nonempty seam masks identically and the empty masks with opposite coloring types, forcing cross-color internal path pairings to differ whenever both occur. A saturated crossing 4-cut with two factor seam edges or same-color stub groups gives impossibly small saturated cuts in the two capped torsos; the last case would need equal cross-color pairings and is excluded by anti-coupling. Exact K3,3 four-sum fixture gives six matchings at 1/6, each edge twice and all complementary Hamilton cycles. Unr [Earlier detail in draft.]
+Earlier local proofs remain in board history.
 
 Recursive all-4-cut avoidance genuinely fails: an explicit 16-vertex bipartite 3-edge-connected cubic graph is a chain of 4-sums of K3,3, cube, K3,3, cube. Of 41 perfect matchings, 20 avoid every 4-cut; all 20 use >=4 edges from a fixed 10-edge set, whose cost at uniform 1/3 is 10/3. Independent checker reconstructs joins, verifies cut census and exact integer separation (removing the separator rejected). But this same graph DOES have ordinary 8/9: three explicit disjoint perfect matchings have 1,3,2 complementary cycles. Their contractions have mincut >=4 by bipartite cycle parity and <=3 nodes, hence all partition ranks fit three trees. This pinpoints failure of the overstrong forget-all-4-cuts invariant, not of ordinary cover existence. Continue with partition slack or rooted tree distributions rather than insisting on entire 4-cut coverage. Previous local one-rim package still in standard suite; new docs/checker are staged only as scratch.
 
@@ -42,7 +42,7 @@ Rooted reductions, overlap, weighted subdivisions and earlier weighted ring fixt
 
 Public #519 ca117ccd: contiguous cactus factor splice; standard 29 PASS, 3 old heavy deferred. New e0a91c7d static PASS, standard running: re-pair interleaved junctions into artificial rings; their incidence is still a tree, and m=2 anti-fail/same-fragment-side plus A union M1 single permits multiple such junctions, exact 256 layouts and 12286 states. Separate AABCCB repair bypasses that single-cycle condition by duplicated bridges, analytic grouped k>=5 paired-role Hall and exact k=5..10 replay. Next mixed/short arm transport, broader duplicate-bridge conditions or noncactus quotients. No general metric gap claim.
 
-Earlier factor quotient arguments remain in board history.
+
 
 ### Current boundary and public result
 
@@ -64,3 +64,6 @@ Positive local parity transfer (argument): if the quotient already has a 4/3 tou
 
 
 Cost-side laminar target: uncross an optimal dual of the metric cut-only relaxation (parsimonious property); supported costs equal nonnegative weights of tight laminar cuts crossed. It suffices to round with expected <=8/3 crossings on this one dual's cuts. Gap one if its positive support is a chain: orient support between successive chain blocks and contract each within-block component. Each intermediate component balances because adding it to the preceding prefix cannot decrease the cut and inequalities sum to equality. Its throughflow is >=1, and end blocks are connected by their mass-two cuts. Round the two-unit flow integrally with node lower bounds, then repair connectivity/parity within each zero-cost component. Next target one branching junction, or singleton-bearing chain where repair is not free.
+
+
+First branch resolved for empty center: if the three chain maxima A,B,C partition vertices, each interarm bundle has x mass 1. Each arm has a two-unit integral flow law covering its components and with one input from each other arm (separate group sources). Couple B,C over the same BC edge. In A, choose a feasible flow with the required e port and second port g; add two paths from g and the desired f port to the common terminal. This repairs parity and covers A; only A internal cuts can go from 2 to 4. Uniform repair-arm choice gives 4/3 on all laminar dual cuts. Gap 1 fails in that class: the 9-vertex double triangle with corresponding length-two paths has exact OPT=6(a+b)+2 min(a,b) from parity of the two rim layers; dual arm/tip weights a,b. Next: extend to nonempty center and multiple branch nodes.
