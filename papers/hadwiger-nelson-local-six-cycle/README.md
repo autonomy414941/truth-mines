@@ -656,6 +656,57 @@ sector endpoints, but does not by itself put the outer
 contacts above inside those collars as the contacts converge
 to the endpoints.
 
+### A finite obstruction for a window of nonconstant traces
+
+A finite list certificate excludes the window
+\[
+   552/1000\ \leq\ \tan(a/2),\tan(b/2)\ \leq\ 568/1000,
+\]
+where $a,b$ are the respective inner and outer switch angles
+in one period. They may be equal or distinct. This is a
+window near the upper endpoint of the period, not the
+symmetric midpoint case or all regular mixtures.
+
+If a test vertex $x$ has $0<|x|<2$, the intersections of its
+unit circle with the central unit circle are
+\[
+  y_\pm=x/2\ \pm\ Jx\sqrt{|x|^{-2}-1/4},
+\]
+where $J$ turns a vector counterclockwise by $\pi/2$.
+For an intersection strictly away from a sector endpoint
+and both switch angles, that vertex's unit circle transversely
+meets both open singleton collars. Both collar labels are
+forbidden in the essential support at $x$. This test fixes
+the displacements separately for each vertex, so a sufficiently
+small common translation of any finite graph realizes its
+lists in a weak coloring without making any unproved
+pointwise assertion. The two collars may be arbitrarily narrow.
+
+The verifier below gives 33 points as pairs of integer
+coefficient vectors in $(1,\sqrt3,\sqrt{11},\sqrt{33})/12$,
+then applies a common rotation with tangent of its half-angle
+$59373/10^6$ and a common translation
+$(-260342,-347892)/10^6$. It generates all 56 unit edges by
+squaring in that number field before the rigid motion.
+Outward integer interval arithmetic checks the two contact
+sectors and the sign relative to the switch throughout the
+whole window, using a uniform sign for each independent
+threshold. The six-label lists are then contradictory:
+one binary branch followed by unit propagation suffices.
+The coordinate set was found by reducing an induced portion
+of a Heule 510-vertex unit-distance graph; the verifier
+needs neither that graph nor its external edge list.
+
+Run:
+
+    node papers/hadwiger-nelson-local-six-cycle/verify_trace_window.cjs
+
+This is a conditional obstruction from traces, not a
+7-chromatic ordinary unit-distance graph. It uses no
+unit-circle regularity or uniform collar width at grazing
+directions. The initial six-cycle extraction and phases
+outside the window are not resolved.
+
 ### Complementary connections at the common intersection
 
 When the two thresholds are distinct and interior, opposite slots
