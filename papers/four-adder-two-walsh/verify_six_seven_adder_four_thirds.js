@@ -1,0 +1,16 @@
+const S=10n**30n, floor=(a,b)=>a>=0n?a/b:-((-a+b-1n)/b),ceil=(a,b)=>-floor(-a,b),p=n=>[BigInt(n)*S,BigInt(n)*S],add=([a,b],[c,d])=>[a+c,b+d],neg=([a,b])=>[-b,-a],sub=(a,b)=>add(a,neg(b));function mul([a,b],[c,d]){let x=[a*c,a*d,b*c,b*d],lo=x.reduce((a,b)=>a<b?a:b),hi=x.reduce((a,b)=>a>b?a:b);return[floor(lo,S),ceil(hi,S)]}function inv([a,b]){if(a<=0n)throw Error("nonpositive denominator");return [floor(S*S,b),ceil(S*S,a)]}const div=(a,b)=>mul(a,inv(b));function rt(d,n){let l=0n,h=(n+1n)*S,m=n*S**d;while(h-l>1n){let c=(l+h)/2n;if(c**d<=m)l=c;else h=c;}return [l,h];}
+function sqrti([a,b]){if(a<0n||b>=100n*S)throw Error('sqrt range');let roots=n=>{let l=0n,h=10n*S;while(h-l>1n){let c=(l+h)/2n;if(c*c<=n*S)l=c;else h=c;}return [l,h]};return [roots(a)[0],roots(b)[1]];}
+const frac=(a,b)=>[floor(a*S,b),ceil(a*S,b)],P=(x,n)=>Array.from({length:n},()=>x).reduce(mul,p(1)), CB=(n,k)=>{if(k<0||k>n)return 0n;let v=1n;for(let i=1;i<=k;i++)v=v*BigInt(n-i+1)/BigInt(i);return v;};
+const K=(n,k,j)=>Array.from({length:j+1},(_,i)=>(-1n)**BigInt(i)*CB(n-k,i)*CB(k,j-i)).reduce((a,b)=>a+b,0n);
+function run(n){let W=Array.from({length:n+1},(_,k)=>mul(p(CB(n,k)),rt(3n,CB(n,k)))),Z=W.reduce(add,p(0)),pi=W.map(w=>div(w,Z));
+let [m1,m2,m3]=[1,2,3].map(j=>div(pi.reduce((s,a,k)=>add(s,mul(a,p((-1n)**BigInt(j)*K(n,k,2*j)))),p(0)),p(CB(n,2*j))));
+const ss=div(sub(m3,mul(m1,m2)),sub(m2,mul(m1,m1))),tt=sub(mul(ss,m1),m2),delta=sqrti(sub(mul(ss,ss),mul(p(4),tt))),L=div(sub(ss,delta),p(2)),H=div(add(ss,delta),p(2)),pr=div(sub(H,m1),sub(H,L));if(L[0]<=0n||H[1]>=S||pr[0]<=0n||pr[1]>=S)throw Error("quadrature");
+const c=div(p(2**n),Z), rL=sqrti(L),rH=sqrti(H),pp=sqrti(pr),qq=sqrti(sub(p(1),pr)),ev=(k,x,j)=>Array.from({length:n+1},(_,i)=>i%2===j?mul(p((-1n)**BigInt((i-j)/2)*K(n,k,i)), P(x,i)):p(0)).reduce(add,p(0)),R=pi.map((a,k)=>{let mu=mul(c,rt(3n,CB(n,k)));return [a,div(mul(mul(pp,qq),sub(ev(k,rL,0),ev(k,rH,0))),mu),div(mul(pp,ev(k,rL,1)),mu),div(mul(qq,ev(k,rH,1)),mu)];});
+const m=(i,j,k)=>R.reduce((s,[a,b,c,d])=>add(s,mul(mul(a,P(b,i)),mul(P(c,j),P(d,k)))),p(0)),ab=([l,h])=>h>=-l?h:-l;
+if(m(2,0,0)[1]>=frac(7n,100n)[0]||ab(m(3,0,0))>=frac(3n,50n)[0]||m(4,0,0)[1]>=frac(1n,10n)[0])throw Error('even moments');
+function matrix(i,bound,sg){let a=sub(bound,mul(p(sg),m(i,2,0))),d=sub(bound,mul(p(sg),m(i,0,2))),b=m(i,1,1);if(a[0]<=0n||d[0]<=0n||sub(mul(a,d),mul(b,b))[0]<=0n)throw Error('odd matrix');}
+matrix(0,frac(333n,1000n),1);matrix(1,frac(31n,200n),1);matrix(1,frac(31n,200n),-1);matrix(2,frac(19n,100n),1);
+const coeff=Array.from({length:5},(_,k)=>sub(mul(frac(12n,25n),p([1,0,2,0,1][k])),mul(p(CB(4,k)),m(0,4-k,k))));
+function chart(f){let nodes=0,maxDepth=0,todo=[[0n,S,0]];while(todo.length){let [a,b,d]=todo.pop();nodes++;maxDepth=Math.max(d,maxDepth);let val=f.reduceRight((s,x)=>add(mul(s,[a,b]),x),p(0));if(val[0]>0n)continue;if(d>=16)throw Error('unsigned chart');let c=(a+b)/2n;todo.push([a,c,d+1],[c,b,d+1]);}return [nodes,maxDepth];}let tests=[];
+for(let a of [coeff,coeff.slice().reverse()])for(let sg of [1,-1])tests.push(chart(a.map((x,i)=>sg<0&&i%2?neg(x):x)));
+console.log({n,tests});}run(6);run(7);
