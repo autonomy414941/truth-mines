@@ -10,14 +10,13 @@ paths approaching the centre; the sector statement is convenient
 and does not assert these hypotheses for arbitrary BV junctions.
 
 **Claim.** Let \(x,y\) be three-sector junctions with disjoint
-palettes and \(0<|x-y|<2\). At each point
-\(w\in S^1(x)\cap S^1(y)\), at least one of the two lines
-through \(x\) and \(y\) perpendicular to \(w-x\) and \(w-y\),
-respectively, must contain a sector boundary ray at its own
-junction. Thus two such junctions are impossible if at either
-intersection both lines avoid all boundary rays. Compare the
-forbidden-interval analogue, which does not need a sector
-assumption, in
+palettes and \(0<|x-y|<2\). At **each** intersection
+\(w\in S^1(x)\cap S^1(y)\), **both** perpendicular lines through
+the respective centres must contain a sector boundary ray.
+In particular, if both junctions have three \(120^\circ\)
+sectors, the only possible separations strictly between zero
+and two are \(1\) and \(\sqrt3\). Compare the forbidden-interval
+analogue, which does not need a sector assumption, in
 [Voronov, arXiv:2304.10163v3, Proposition 2.2](https://arxiv.org/abs/2304.10163).
 
 To prove this, first observe that if an open set \(U\) is a.e.
@@ -56,17 +55,65 @@ a.e. from the corresponding one-sided open neighbourhood.
 Pointwise exclusion neighbourhoods imply this a.e. assertion
 via a countable basis of open balls.
 
-Apply the same reasoning at \(y\). The unit circles cross
-transversely for \(0<|x-y|<2\); the two prescribed sides
-intersect in a nonempty open set arbitrarily near \(w\), since
-the gradients \(w-x,w-y\) of their signed radial coordinates
-are linearly independent. All six colours are absent there,
-a contradiction.
+If both centres are noncritical, apply the same reasoning
+at \(y\). The unit circles cross transversely for
+\(0<|x-y|<2\); the prescribed sides intersect in a nonempty
+open set arbitrarily near \(w\), since their two radial
+gradients are linearly independent. The six colours are absent
+there, a contradiction.
+
+Now let only \(x\) be critical. Put \(x=0,w=(1,0)\), with the
+critical ray pointing up, reflecting if necessary. The perpendicular
+line contains exactly one boundary ray: two opposite boundary
+rays would force an opening of at least \(\pi\). The sector
+containing the downward ray has a full neighbourhood exclusion by
+the two fixed witnesses above. The other two sectors lie to the
+left and right of the vertical line. For small \(\delta>0\), put
+\[
+ z_+=(1+\delta^3)(\cos\delta,\sin\delta),\qquad
+ q_+=\sin(\delta/2)(-\sin(\delta/2),\cos(\delta/2)).
+\]
+The point \(q_+\) is in the left sector. If \(s=\sin(\delta/2)\),
+then
+\[
+ |z_+-q_+|^2-1=2\delta^3+\delta^6-(1+2\delta^3)s^2<0
+\]
+for small \(\delta\). Left-sector points closer to zero have
+distance greater than one from \(z_+\), so this sector is now
+excluded by strict straddling. The right sector is also excluded
+using its fixed below-one witness and \(z_+\) being exterior.
+
+On the opposite tangential side put
+\[
+ z_-=(1-\delta^3)(\cos\delta,-\sin\delta),\qquad
+ q_-=\sin(\delta/2)(\sin(\delta/2),\cos(\delta/2)).
+\]
+Now \(q_-\) lies in the right sector and
+\[
+ |z_--q_-|^2-1=-2\delta^3+\delta^6+(3-2\delta^3)s^2>0 .
+\]
+Right-sector points closer to zero give the below-one sign.
+The left sector is excluded by its fixed above-one witness and
+\(z_-\) being interior. Therefore there are open neighbourhoods
+of \(z_+\) and \(z_-\) excluding all three labels at \(x\).
+The two sequences approach \(w\) with opposite tangent directions
+to the circle of \(x\). The noncritical centre \(y\) excludes its
+entire palette on one side of its circle; by transversality, one
+of the two sequences enters that side. Again an open set excludes
+all six labels. This proves the claim about both centres being
+critical at each intersection.
+
+For sectors of opening \(120^\circ\), their boundary-ray lines
+have directions spaced by \(60^\circ\) modulo \(\pi\). The two
+perpendicular lines at one centre have angle difference
+\(2\arccos(|x-y|/2)\) modulo \(\pi\), so before reducing modulo
+\(\pi\) it must be \(60^\circ\) or \(120^\circ\). This gives
+the two stated exceptional separations; no existence is asserted
+there.
 
 The [Jordan-domain reduction](indecomposable-colour-components.md)
 forces closed support points of three colours in the BV setting,
 not three-sector junctions. Neither nondegenerate sectors nor
 two disjoint palettes at the required separation is established
-for a hypothetical weak proper six-colouring. This claim does
-not apply to boundary-ray degeneracies and does not settle the
+for a hypothetical weak proper six-colouring. The remaining simultaneous boundary-ray degeneracies are not excluded and does not settle the
 plane's chromatic number.
