@@ -70,7 +70,22 @@ Author audit of the late moving-cusp charts checked the normalized projection de
 
 ## Boundary regimes for the six-body problem
 
-Draft #526 head 0b1b27ac resolves the double quotient sheets at d=-1 by a quadratic-radius Rouche argument and the positive-real reciprocal moment. Fifteen tests on the remaining single sheet complete the chart. The exact bounds and 80,768 tests in the adjoining panel Re d in [-2,-1/2] through height 1/4 passed (33 transfers). The three central panels passed 27,281 tests. Author checks and static gate passed, not independent review.
-Only -1/2<Re d<-1/4 at 0<|Im d|<1/4 remains of the intermediate quotient, minus earlier local and reciprocal exclusions. Candidate further covers are unsubmitted. Next widen the 1-sqrt(2) zero-weight corner by derivative subdivision and close the low reciprocal seam. Boundary classification and unrestricted six-body finiteness are still open.
+Draft #526 head 0b1b27ac retains the published d=-1 and
+central-panel exclusions. The fork backup commit 89a74ccd
+widens the negative corner around 1-sqrt(2) to radius
+1/5,000,000 with 16,384 third-derivative tiles; exact central
+Taylor identities and rational polarisation bounds support the
+outward intervals. The small reciprocal seam containing d=-3/7
+is connected to its wider Rouché chart, not to the entire outer
+seam. These are author checks; no Ready PR or independent review.
+
+Remaining concrete work: connect the larger reciprocal strips
+and use higher-precision dyadic interval Newton or a certified
+real blow-up of (G,E/y) in the outer negative corner window.
+The ordinary binary64 test there runs out of precision after
+cancellation; it has not found a physical pole. A certificate
+independent of the current arithmetic and an audit of the
+boundary-to-finiteness reduction are still required. The
+positive-mass interior remains open.
 
 Status: open
