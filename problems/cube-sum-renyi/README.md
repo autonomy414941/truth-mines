@@ -135,4 +135,4 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-#717 long tail (698e7c86).
+#717 global tail (01994a3d).
