@@ -63,6 +63,19 @@ def branching_case():
     return sum(rank_slices(rows, j, leaves) for j in range(4))
 
 
+def stable_root_case():
+    leaves = list(product(range(2), repeat=4))
+    root_at = (0, 0, 1, 2)
+    transitions = (((4, 0), (1, 3)), ((1, 3), (4, 0)),
+                   ((3, 1), (1, 3)), ((0, 4), (3, 1)))
+    # A positive linear root generating polynomial is real stable.
+    profiles = ((1, 3, 2), (2, 4, 1), (1, 2, 1), (1, 2, 5))
+    rows = [[sum(f[a] * prod(transitions[j][int(root_at[j] == a)][y[j]]
+                             for j in range(4))
+                 for a in range(3)) for y in leaves] for f in profiles]
+    return sum(rank_slices(rows, j, leaves) for j in range(4))
+
+
 VECTORS = list(product(range(2), repeat=3))
 CASE = (
     (((0, 1), (1, 3, 2)), ((2,), (0, 1))),
@@ -79,5 +92,5 @@ if __name__ == "__main__":
     checked = sum(rank_slices(r, j)
                   for r in (rows, list(map(noise, rows)), mixed, list(map(noise, mixed)))
                   for j in range(3))
-    checked += branching_case()
+    checked += branching_case() + stable_root_case()
     print(f"checked {checked} integer ULC comparisons on nonzero slices")
