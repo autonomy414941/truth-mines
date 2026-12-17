@@ -103,3 +103,25 @@ To lower bound the gain let P_r,P_g be the signed core coefficient polynomials w
 E_core B1^2 >= (D sqrt(6))^(-d)||g||_2^2 >= 2^(-7d)||g||_2^2.
 ```
 Here P_r has nonnegative coefficients of sum one, and its largest coefficient is at least 2^(-d); the largest coefficient of P_g has magnitude at least 2^(-d)||g||_2. The uniform quadratic gain is consequently at least 2^(-9d) A^m ||g||_2^2 for m>=1. For m>=14d+4 it strictly dominates the tangent loss as soon as g!=0. This proof is analytical; it has not been independently reviewed or Lean-checked.
+
+## Removing near-full tail Walsh modes with no common intersection
+
+The tail removal comparison has a multi-mode version. Let the nonnegative input density be r(core)+q(core,tail), where the conditional fair average of q on the m tail bits is zero, and each tail Walsh support of q omits at most k tail coordinates. No tail bit need occur in all the supports. Let N be the number of distinct nonzero tail supports (or use the upper bound sum_{j<=k} binom(m,j)). Set L=ceil(log_2(N+1)). For four inputs and order 3/2, if
+```
+m >= 16d+24k+5L+6,
+```
+replacing the tail by independent fair bits strictly improves the output entropy whenever q is nonzero. This permits both d and k to be positive sufficiently small fractions of m. There is no separate density or pointwise bound on q beyond nonnegativity of the input density. Lower or intermediate tail Fourier modes are not included.
+
+Write q(x,z)=sum_S g_S(x) chi_S(z). The conditional expectation of the input density against chi_S implies |g_S(x)|<=r(x), since the input density is nonnegative. In particular r<=2^d and the input density is at most (N+1)2^d. Write U_j for the conditional product term with j input factors q and 4-j factors r, and u=4 U1+6 U2+4 U3+U4, in the previous comparison. The terms belonging to a tail support tuple S1,...,Sj have the output sign-reflection character S1 xor ... xor Sj. If j is odd this character omits at most jk bits; if j is even it contains at most jk bits. Since m>7k, odd terms have zero mean and are orthogonal to even terms in the tail fair escort. Thus E u^2>=16(E U1^2+2 E U1 U3).
+
+Each distinct label in U1 is orthogonal in the tail to the others and contributes the scalar factor A^|S| >= A^m. Its core factor is the signed convolution P_r^3 P_(g_S) divided by the fair masses. The preceding Mahler bound therefore gives E U1^2>=2^(-7d) A^m ||q||_2^2, where the squared norm equals sum_S ||g_S||_2^2. In E U1 U3, each ordered tuple of four labels has at least m-4k common coordinates, each contributing E a1 a3=-A/3; all other moment factors have absolute value at most one. The product of core factors is bounded in absolute value by 2^(7d)||g_(S1)||_2||g_(S2)||_2: use the sup norm <=2^(d/2) times the fair L2 norm for one chosen g in each factor, and the bound 2^d for the other six entries. Cauchy–Schwarz over the labels gives
+```
+|E U1 U3| <= 2^(7d) N^3 (A/3)^(m-4k) ||q||_2^2.
+```
+Similarly in the weighted means E sqrt(R_c) U2 and E sqrt(R_c) U4, the column factors on the common support are B and C, respectively. Bounding two chosen g factors by their core L2 norms times 2^(d/2), the other two factors by 2^d and sqrt(R_c) by 2^(2d), gives
+```
+|E sqrt(R_c) U2| <= 2^(5d) N |B|^(m-2k) ||q||_2^2,
+|E sqrt(R_c) U4| <= 2^(5d) N^3 C^(m-4k) ||q||_2^2 .
+```
+
+The numerical constants satisfy |B|,C<A/2, |B|>1/16, C>1/64, A/3>1/32. Hence the ratio of 2|E U1 U3| to the lower bound for E U1^2 is at most 2^(14d+1+3L-m+20k)<1/2 under the stated condition. The lower curvature bound from phi(x)=x^(3/2) on [0,2^(4d)(N+1)^4] gives a quadratic gain at least 3*2^(-9d-2L) A^m||q||_2^2. The cost of the tangent term is at most (21/2)2^(5d+3L+24k-m) A^m||q||_2^2. Our sufficient condition makes the former strictly larger. This is an analytic comparison, not independently reviewed or Lean-checked.
