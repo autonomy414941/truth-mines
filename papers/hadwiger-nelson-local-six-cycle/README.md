@@ -619,6 +619,43 @@ to this disk. This is an example for the prescribed structure,
 not a claim about the largest six-colorable disk or about
 six-colorability of the full plane.
 
+#### Failure of extension with these colors fixed
+
+This particular model cannot extend, even weakly and allowing
+arbitrary new geometry, to any larger concentric disk while
+keeping the colors on the original disk almost everywhere.
+For $R>\sqrt3$ sufficiently close to $\sqrt3$ let
+$z=R e^{ik/2}$. Its unit circle crosses each of the rays of
+angles $0,k$ at the smaller positive radial root
+\[
+ r=\frac{\sqrt3R-\sqrt{4-R^2}}{2}.
+\]
+This is strictly between $1$ and $\sqrt3$ for the chosen $R$:
+the expression is increasing, equals $1$ at $R=\sqrt3$,
+and is continuous there. These crossings are transverse
+because the discriminant $4-R^2$ is positive. Hence the
+circle meets the open outer pieces of colors $3,5$ on the
+two sides of the angle-zero ray, and colors $4,0$ on the
+two sides of the angle-$k$ ray. The inward radial point
+of the circle, of radius $R-1\in(0,1)$ and angle $k/2$,
+lies on the inner switch ray. That crossing is also
+transverse, so the circle meets open inner pieces of
+colors $1,2$. Each of these six contacts can be chosen
+strictly within the corresponding open monochromatic
+region. With the six resulting unit displacements fixed,
+all six colors are therefore forbidden almost everywhere
+in a neighborhood of $z$. For any larger disk take $R$
+sufficiently close to $\sqrt3$ that a smaller such
+neighborhood lies in the larger disk.
+
+This is an obstruction to extending the prescribed
+angular model, not a general obstruction for simultaneous
+switches. For the latter the local strip argument gives
+positive collar widths at fixed angles away from the
+sector endpoints, but does not by itself put the outer
+contacts above inside those collars as the contacts converge
+to the endpoints.
+
 ### Complementary connections at the common intersection
 
 When the two thresholds are distinct and interior, opposite slots
