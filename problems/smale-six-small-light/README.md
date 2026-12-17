@@ -96,4 +96,7 @@ Vertex-tree audit (argument): for any node of mass M and diameter D, let F be th
 
 Vertex relative-row audit (argument; backup acda8dc9d): subtracting a node-centre evaluation from a separated ancestor interaction factors the child/ancestor length ratio before row normalization. Mean cancellation and this factor give bounded analytic coefficients and the triangular direction of the limiting blocks, including tangential-to-radial transitions with a positive child mass fraction. This argument is conditional on the scale tree and regular coarse shapes. Next verify their exhaustiveness and the inherited angular stiffness for arbitrary physical sequences. Independent audit and a machine-checked boundary theorem remain outstanding.
 
+
+Scale selection audit (argument; backup 087c6a4e2): after initial compactness, the one-source angular slopes are 9/4 and -7/8. Coarse radial mean rows distinguish radial from oversized soft diameters; for an oversized soft node the torque bounds force its scale to be (m/S)^(1/3). Comparing both extreme angular rows gives positive stiffness even when their fractions vanish. A separated tangential sibling adds a nonnegative 2 b/gap^3 to the child stiffness, so recursive soft descendants do not introduce a zero angular derivative. This supplies an author audit of the vertex scale choice, not an independent audit or a whole boundary theorem. The next scope-critical inputs are compactness and the other normalized-weight faces.
+
 Status: open
