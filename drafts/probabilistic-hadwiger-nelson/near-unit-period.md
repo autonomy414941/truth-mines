@@ -323,6 +323,64 @@ times the second to the power \(3/4\). This is less than
 This only demonstrates the joint estimate; it is not a finite
 non-six-colourable witness.
 
+### A size obstruction when the total length error is small
+
+The complete wave and star repair of
+[O'Neill, Kirkby, Astra and Fable](https://charlesponeill.com/maths-releases/hadwiger-nelson/)
+also bound how small a qualifying witness can be. If a finite graph has
+a drawing with \(N\) edges of positive lengths and total length error
+\(E=\sum_e|r_e-1|\), then it is six-colourable whenever
+\[
+          N\,\frac{2036573446989}{5\cdot 10^{17}}+\frac{21}{5}E < 1.
+\]
+At \(E=0\) this is their Theorem 2 bound. This perturbation estimate
+uses their certified complete wave, not a putative proper six-colouring.
+
+For that wave, the six colour sets each consist modulo the period
+lattice of one tile, up to reflection or translation and a null set.
+The period area is \(3x_E\) and the tile is bounded by a vertical
+segment of height \(H=1/2\), the graph of the profile \(r_E\), and
+two horizontal segments. The source's profile is symmetric about
+\(H/2\), nondecreasing on \([0,H/2]\), is 1-Lipschitz, and has range
+in \([0.876497,0.970859]\). For \(|u|\le1\),
+\(\sqrt{1+u^2}\le1+(\sqrt2-1)|u|\). Thus its tile perimeter \(P\)
+satisfies \(P < 1+(5/12)\,0.189+1.942 < 3.021\).
+The colour-change probability under a fixed shift, averaged over
+a uniform rotation of that shift, is at most
+\(L|v|\) with \(L=2P/(\pi x_E)\): for each colour indicator the
+symmetric-difference translation bound integrates
+\(|v\cdot n|\) along its polygonal boundary, whose directional
+mean is \(2|v|/\pi\), and summing indicators counts each changed
+colour twice. In particular \(2L<21/5\), using \(x_E>0.923\)
+and \(\pi>3.14\).
+
+Under random rotation and period translation, the expected number
+\(X\) of monochromatic edges is therefore at most \(Np_E+LE\),
+where \(p_E=2038573446989/(5\cdot10^{17})\) is the source's unit
+bound. For each vertex, radially project its neighbours to exact
+unit distance while leaving the vertex fixed, solely for comparing
+its star statistic. Proposition 25 of the source gives expected
+star credit at least \(\beta_E d\) for degree \(d\), with
+\(\beta_E=8\cdot10^{-9}\). Coincident projected neighbours are allowed
+in this comparison by taking limits of distinct unit directions:
+the translation bound gives convergence of the joint finite label
+statistics. Changing a neighbour colour changes
+\(C_v-L_v\) by at most two, where \(C_v\) counts neighbours equal to
+the centre and \(L_v\) indicates that all six colours occur among
+the neighbours. Summing the transport loss over both ends of each
+edge gives
+\(\sum_v\mathbb E(C_v-L_v)\ge2N\beta_E-4LE\).
+For a non-six-colourable graph, their purely combinatorial
+Lemma 20 and equation (3), with no blank vertices, give
+\(1\le\mathbb E X-\tfrac14\sum_v\mathbb E(C_v-L_v)\).
+This proves the obstruction.
+
+For example, at the sufficient witness tolerance \(1/(10m^2)\)
+above, \(E\le1/(10m)\). A non-six-colourable graph with \(m\ge100\)
+exceptional edges at this tolerance would still need over 244,000
+total edges. This is a size filter, not a restriction on all
+near-unit drawings and not an assertion that a qualifying graph exists.
+
 The [two-exceptional-edge criterion](two-exceptional-edges.md) gives
 a different route to a finite witness under circle-rotation hypotheses,
 with no near-unit precision requirement.
