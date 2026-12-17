@@ -1,0 +1,241 @@
+schema_version = 1
+family = "three-dim-kreiss-constant"
+description = "Dual outward-rounded C++20 IEEE-754 FE_UPWARD Taylor-model and exact Python 3.12 stdlib Fraction proof certificates discharging BoundedCubicResolventCoverHolds <= 27/4 across k >= 3 and 0 < u = k*(1 - rho)/rho < 28 for the exact three-dimensional arbitrary-norm Kreiss matrix constant C(3) = 27/4 = 6.75 < 3*e."
+
+[[claims]]
+id = "bounded-cubic-resolvent-exterior-and-rational"
+summary = "Certifies domain-partition exhaustiveness over k >= 3 and 0 < u < 28, exact Fraction verification of all 2,610 unbounded-damping DeepInterior cells and 42 Q(i) benchmark resolvent envelopes matching Defs.lean, and full C++20 IEEE-754 FE_UPWARD branch-and-bound verification of the exterior regime (d_c >= 14 across DeepInterior, T3, T1, and T2 over all 45 exterior_k_bands [7,7]..[681,-1] and 58 u_bands) for BoundedCubicResolventCoverHolds."
+tier = "standard"
+lean_reduction = [
+  "TruthMines.ArbitraryNormCubicKreiss.CubicSharpBanach.BoundedCubicResolventCoverHolds",
+  "TruthMines.ArbitraryNormCubicKreiss.CubicSharpBanach.norm_pow_le_twentySeven_div_four_mul_banach_cubic",
+  "TruthMines.ArbitraryNormCubicKreiss.CubicSharpBanach.normKreissMultiplier_eq_twentySeven_div_four_of_finrank_eq_three",
+  "TruthMines.ArbitraryNormCubicKreiss.Main.arbitraryNormKreissConstant_three",
+  "TruthMines.ArbitraryNormCubicKreiss.Main.arbitraryNormKreissConstant_three_lt_spijker",
+]
+
+[[claims.inputs]]
+path = "grid.json"
+sha256 = "5b508b7c1b5ee55c67832ee5e372f7484aa3e141c0af98e29bcd6315dd7c0198"
+
+[[claims.inputs]]
+path = "verify.cpp"
+sha256 = "f6cdee95364c7b8b2ecd5663c157a72a693695ceeab32c9a6d5a21f6ddf2ff39"
+
+[[claims.inputs]]
+path = "verify_rational.py"
+sha256 = "a248ce85d234570f3c4c42d8740802c79260639f1c17dccd4e63e26d5d37427c"
+
+[[claims.build]]
+name = "compile-cpp-ieee754-verifier"
+argv = [
+  "g++",
+  "-std=c++20",
+  "-O3",
+  "-pthread",
+  "-frounding-math",
+  "-ffp-contract=off",
+  "-Wall",
+  "-Wextra",
+  "-Werror",
+  "{family_dir}/verify.cpp",
+  "-o",
+  "{build_dir}/verify",
+]
+timeout_seconds = 120
+
+[[claims.checks]]
+name = "python-rational-certify-grid-deep-and-benchmarks"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_rational.py", "{family_dir}/grid.json"]
+timeout_seconds = 120
+expect_stdout_contains = [
+  "RATIONAL_CERTIFIED: grid_ok=true deep_cells=2610 max_deep=6.5199 benchmarks=42",
+  "target=27/4",
+]
+
+[[claims.checks]]
+name = "cpp-ieee754-certify-exterior"
+kind = "positive"
+argv = ["{build_dir}/verify", "{family_dir}/grid.json", "--part", "exterior"]
+timeout_seconds = 600
+expect_stdout_contains = [
+  "Exterior regime PASSED (k_bands=45, max_deep=6.5199,",
+  "CPP_IEEE754_CERTIFIED: BoundedCubicResolventCoverHolds <= 27/4 (part=exterior,",
+]
+
+[[claims.checks]]
+name = "cpp-reject-overclaimed-target-exterior"
+kind = "negative"
+argv = ["{build_dir}/verify", "{family_dir}/grid.json", "--part", "exterior", "--tamper-overclaim-target", "4/1"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["VERIFICATION FAILED:"]
+
+[[claims.checks]]
+name = "cpp-reject-dropped-u-band-exterior"
+kind = "negative"
+argv = ["{build_dir}/verify", "{family_dir}/grid.json", "--part", "exterior", "--tamper-drop-u-band", "0"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["VERIFICATION FAILED:"]
+
+[[claims.checks]]
+name = "cpp-reject-invalid-d0-partition"
+kind = "negative"
+argv = ["{build_dir}/verify", "{family_dir}/grid.json", "--part", "exterior", "--tamper-d0", "6"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["VERIFICATION FAILED:"]
+
+[[claims.checks]]
+name = "python-reject-overclaimed-target-deep"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_rational.py", "{family_dir}/grid.json", "--tamper-overclaim-target", "6/1"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["RATIONAL VERIFICATION FAILED:"]
+
+[[claims.checks]]
+name = "python-reject-overclaimed-target-above-27-4"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_rational.py", "{family_dir}/grid.json", "--tamper-overclaim-target", "28/4"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["RATIONAL VERIFICATION FAILED:"]
+
+[[claims.checks]]
+name = "python-reject-dropped-u-band"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_rational.py", "{family_dir}/grid.json", "--tamper-drop-u-band", "10"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["RATIONAL VERIFICATION FAILED:"]
+
+[[claims.checks]]
+name = "python-reject-dropped-k-band"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_rational.py", "{family_dir}/grid.json", "--tamper-drop-k-band", "0"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["RATIONAL VERIFICATION FAILED:"]
+
+[[claims.checks]]
+name = "python-reject-invalid-d0-partition"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_rational.py", "{family_dir}/grid.json", "--tamper-d0", "6"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["RATIONAL VERIFICATION FAILED:"]
+
+[[claims]]
+id = "bounded-cubic-resolvent-compact-core"
+summary = "Certifies the 4D compact-core regime (0 <= d_b <= d_c <= 14 across all 49 compact_k_bands [3,3]..[681,-1] and 58 u_bands spanning 0 < u < 28) via C++20 IEEE-754 FE_UPWARD first-order complex Taylor-model branch-and-bound (compact-a through compact-e, totaling 6,504,203 certified tree nodes), completing BoundedCubicResolventCoverHolds <= 27/4."
+tier = "heavy"
+lean_reduction = [
+  "TruthMines.ArbitraryNormCubicKreiss.CubicSharpBanach.BoundedCubicResolventCoverHolds",
+  "TruthMines.ArbitraryNormCubicKreiss.CubicSharpBanach.norm_pow_le_twentySeven_div_four_mul_banach_cubic",
+  "TruthMines.ArbitraryNormCubicKreiss.CubicSharpBanach.normKreissMultiplier_eq_twentySeven_div_four_of_finrank_eq_three",
+  "TruthMines.ArbitraryNormCubicKreiss.Main.arbitraryNormKreissConstant_three",
+  "TruthMines.ArbitraryNormCubicKreiss.Main.arbitraryNormKreissConstant_three_lt_spijker",
+]
+
+[[claims.inputs]]
+path = "grid.json"
+sha256 = "5b508b7c1b5ee55c67832ee5e372f7484aa3e141c0af98e29bcd6315dd7c0198"
+
+[[claims.inputs]]
+path = "verify.cpp"
+sha256 = "f6cdee95364c7b8b2ecd5663c157a72a693695ceeab32c9a6d5a21f6ddf2ff39"
+
+[[claims.build]]
+name = "compile-cpp-ieee754-verifier-compact"
+argv = [
+  "g++",
+  "-std=c++20",
+  "-O3",
+  "-pthread",
+  "-frounding-math",
+  "-ffp-contract=off",
+  "-Wall",
+  "-Wextra",
+  "-Werror",
+  "{family_dir}/verify.cpp",
+  "-o",
+  "{build_dir}/verify",
+]
+timeout_seconds = 120
+
+[[claims.checks]]
+name = "cpp-ieee754-certify-compact-a"
+kind = "positive"
+argv = ["{build_dir}/verify", "{family_dir}/grid.json", "--part", "compact-a"]
+timeout_seconds = 7200
+expect_stdout_contains = [
+  "Compact regime compact-a PASSED (bands=10,",
+  "CPP_IEEE754_CERTIFIED: BoundedCubicResolventCoverHolds <= 27/4 (part=compact-a,",
+]
+
+[[claims.checks]]
+name = "cpp-ieee754-certify-compact-b"
+kind = "positive"
+argv = ["{build_dir}/verify", "{family_dir}/grid.json", "--part", "compact-b"]
+timeout_seconds = 7200
+expect_stdout_contains = [
+  "Compact regime compact-b PASSED (bands=12,",
+  "CPP_IEEE754_CERTIFIED: BoundedCubicResolventCoverHolds <= 27/4 (part=compact-b,",
+]
+
+[[claims.checks]]
+name = "cpp-ieee754-certify-compact-c"
+kind = "positive"
+argv = ["{build_dir}/verify", "{family_dir}/grid.json", "--part", "compact-c"]
+timeout_seconds = 7200
+expect_stdout_contains = [
+  "Compact regime compact-c PASSED (bands=12,",
+  "CPP_IEEE754_CERTIFIED: BoundedCubicResolventCoverHolds <= 27/4 (part=compact-c,",
+]
+
+[[claims.checks]]
+name = "cpp-ieee754-certify-compact-d"
+kind = "positive"
+argv = ["{build_dir}/verify", "{family_dir}/grid.json", "--part", "compact-d"]
+timeout_seconds = 7200
+expect_stdout_contains = [
+  "Compact regime compact-d PASSED (bands=8,",
+  "CPP_IEEE754_CERTIFIED: BoundedCubicResolventCoverHolds <= 27/4 (part=compact-d,",
+]
+
+[[claims.checks]]
+name = "cpp-ieee754-certify-compact-e"
+kind = "positive"
+argv = ["{build_dir}/verify", "{family_dir}/grid.json", "--part", "compact-e"]
+timeout_seconds = 7200
+expect_stdout_contains = [
+  "Compact regime compact-e PASSED (bands=7,",
+  "CPP_IEEE754_CERTIFIED: BoundedCubicResolventCoverHolds <= 27/4 (part=compact-e,",
+]
+
+[[claims.checks]]
+name = "cpp-reject-overclaimed-target-compact"
+kind = "negative"
+argv = ["{build_dir}/verify", "{family_dir}/grid.json", "--part", "compact-e", "--tamper-overclaim-target", "3/1"]
+timeout_seconds = 120
+expect_exit = 1
+expect_stderr_contains = ["VERIFICATION FAILED:"]
+
+[[claims.checks]]
+name = "cpp-reject-dropped-k-band-compact"
+kind = "negative"
+argv = ["{build_dir}/verify", "{family_dir}/grid.json", "--part", "compact-a", "--tamper-drop-k-band", "0"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["VERIFICATION FAILED:"]
+
+[[claims.checks]]
+name = "cpp-reject-dropped-u-band-compact"
+kind = "negative"
+argv = ["{build_dir}/verify", "{family_dir}/grid.json", "--part", "compact-a", "--tamper-drop-u-band", "0"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["VERIFICATION FAILED:"]
