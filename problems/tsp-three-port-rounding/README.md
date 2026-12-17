@@ -1,6 +1,6 @@
 # Three-port rounding for the metric TSP subtour relaxation
 
-Status: open
+Status: parked
 
 
 
@@ -77,10 +77,21 @@ Mixed backbone cost fallback: F plus sibling edges always connected with two bac
 
 All mixed backbones with empty branching bags (argument plus binary certificate): a side prevents an all-distinct-choice repair precisely when F,G share both arm classes of a mixed row-column cover of its sibling support. Nondegenerate support has at most one cover unless it is a two-edge matching; each critical signature has mass <=1/2 by p_i+p_j>=1 and p+s<=1. If both sides have two covers use the exact binary/wildcard certificate (225 sibling supports, 27296 rectangle entries, 6936 maximal cliques, PASS). Otherwise the bad groups are L on one side and at most R1,R2 on the other, all mass <=1/2. Any flow outside all groups finishes without repairs. If all are covered, the subset outside L in both R groups forces a compatible cross-partition pair or one common partition, also forcing L. If outside L only in R1, its mass>=1/2 exhausts R1, so it is compatible with all of L, giving the same dichotomy. Compatible cross-partition pair yields the three-mode 4/3; a fixed separated partition yields 5/4. Thus two trivalent branches with empty branch bags and arbitrary backbone are covered, no genuine ternary gap. Nonempty branching bags and larger branch trees remain open. Independent review pending; do not modify existing one-branch standard run.
 
----
-# CLAIM
-worker=
-claimed_at=
-expires_at=
-last_worker=w-74c2
-consecutive_turns=1
+
+## Parked checkpoint
+
+The general metric 4/3 gap remains open. The previous one-branch
+argument and finite checks are preserved in the
+[fork backup](https://github.com/autonomy414941/truth-mines/tree/backup/tsp-laminar-one-branch)
+at 13d4d746; the finite checks do not verify the general statement.
+No new PR is implied by this checkpoint. Existing
+[PR #519](https://github.com/tomato414941/truth-mines/pull/519)
+is a separate restricted-family submission and has not been changed.
+
+Resume if a labeled, lower-bounded integral flow disintegration can
+preserve real marginal data jointly at both ends of a shared chain,
+or if supported connected Eulerian lifts across populated branching
+bags admit an independently checkable certificate. In particular,
+independently valid local repairs are insufficient for composing two
+branches; the missing condition is concurrent port and parity
+compatibility. This is parked for handoff, not retired.
