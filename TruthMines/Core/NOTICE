@@ -20,10 +20,7 @@ height-budget library (`Adelic/Defs.lean` and
 `TruthMines/NumberFieldLucasNonWieferich/`:
 
 * All module imports and Lean namespaces were consolidated under
-  `TruthMines.Core.NumberTheory.Arith` with per-file SPDX headers, while thin
-  re-export shims remain at the legacy paths
-  `TruthMines/Core/NumberTheory/Transcendence/Arith/` and
-  `TruthMines/NumberFieldNonWieferich/Arith/`.
+  `TruthMines.Core.NumberTheory.Arith` with per-file SPDX headers.
 * `Place/Defs.lean` drops two obsolete local instances in proofs of positivity
   of the ramification index and inertia degree for Lean and Mathlib v4.35.0.
 
@@ -230,8 +227,6 @@ Audit command (pinned Lean 4.35.0 and Mathlib):
 ```sh
 lake build TruthMines.OddTensorRank.OddSpecialization TruthMines.NumberFieldNonWieferich.Main \
   TruthMines.NumberFieldLucasNonWieferich.Main \
-  TruthMines.Core.NumberTheory.Transcendence.Arith.Place.Defs \
-  TruthMines.Core.NumberTheory.Transcendence.Arith.Adelic.Defs \
   TruthMines.DeligneEulerSums.Results TruthMines.GaussianPeriods.Classical \
   TruthMines.GaussianPeriods.Presentation
 python3 -E -B tools/verify_lean.py --compiled --require-compiled --allow-no-theorems \
