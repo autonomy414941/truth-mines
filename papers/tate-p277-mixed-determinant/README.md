@@ -3,8 +3,8 @@
 **Draft for independent proof and novelty review.** This note concerns two
 specific K3 equations over F_277, not arbitrary K3 products or the general
 Tate conjecture. It does not settle the separate rank-eight different-height
-example. The exact arithmetic script is independent of the geometric proof
-and does not machine-check it.
+example. Run `node papers/tate-p277-mixed-determinant/check_spectra.js` for the
+arithmetic certificates. The script does not machine-check the geometric proof.
 
 ## Statement
 
@@ -270,8 +270,11 @@ extension gives a cycle for a fixed class over the smaller
 field by pushforward (the Galois trace), divided by degree.
 
 Prior art: Ito--Ito--Koshikawa's [Proposition 5.3](https://arxiv.org/html/2206.10086#S5.SS1)
-covers self-powers of neat K3s, not this mixed degree-ten
-determinant. The genus-zero cyclic quotient/Fermat proof is
+covers self-powers of neat K3s. [Yu, Corollary 3.4](https://doi.org/10.1215/kjm/1250271381),
+following Zarhin, treats the product of one copy of each of two
+finite-height K3s of different heights, where no mixed transcendental
+pair occurs. Neither result covers the mixed degree-ten determinant
+or its algebraization. The genus-zero cyclic quotient/Fermat proof is
 a special-case construction of the kind used by
 [Schoen](https://www.numdam.org/item/CM_1988__65_1_3_0/) and by
 [Hippelainen, v2, Theorem 4.1](https://hexagonmath.org/2610.00371v2).
