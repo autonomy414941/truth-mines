@@ -3,7 +3,7 @@
 The intermediate sweep around the projection degree drop at
 `d=-3/7` was expensive in the original k and t coordinates.
 This replay certifies the full rectangle
-`-.426 <= Re d <= -.424`, `.0015 <= Im d <= .0025`,
+`-.432 <= Re d <= -.42`, `.001 <= Im d <= .008`,
 and its conjugate. The rectangle lies outside the previous
 tiny reciprocal exclusion box. It is not a certificate for
 the entire intermediate core.

@@ -218,4 +218,4 @@ function run(region,emit){
  emit(n,max);
 }
 
-run([dn(-.426),up(-.424),dn(.0015),up(.0025)],(n,h)=>console.log('reciprocal overlap rectangle:',n,'tests; maximum depth',h));
+run([dn(-.432),up(-.42),dn(.001),up(.008)],(n,h)=>console.log('reciprocal overlap rectangle:',n,'tests; maximum depth',h));
