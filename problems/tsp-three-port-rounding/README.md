@@ -6,7 +6,7 @@ Status: open
 
 
 
-Earlier local results remain in board history.
+
 Earlier weighted local cases remain in history.
 Nontrivial four-edge sum theorem, analytic: two cyclically 5-edge-connected simple cubic bipartite torsos can be joined across any compatible four-edge sum and still admit a uniform 1/3 matching law avoiding all cyclic 4-cuts (thus ordinary 8/9). Either local port-pair coloring type is achievable: delete the adjacent caps, pair the four ports as desired to get two new edges, and use an alternating perturbation along a cycle through only the first (fragment connected) to find different colors for those edges. Average the two pairing types; couple nonempty seam masks identically and the empty masks with opposite coloring types, forcing cross-color internal path pairings to differ whenever both occur. A saturated crossing 4-cut with two factor seam edges or same-color stub groups gives impossibly small saturated cuts in the two capped torsos; the last case would need equal cross-color pairings and is excluded by anti-coupling. Exact K3,3 four-sum fixture gives six matchings at 1/6, each edge twice and all complementary Hamilton cycles. Unr [Earlier detail in draft.]
 
@@ -61,3 +61,6 @@ With at least two period repetitions the cuts of HK mass <3 are exactly union-of
 
 
 Positive local parity transfer (argument): if the quotient already has a 4/3 tour law, choose a matching copy uniformly for each used old edge independently (use same copy twice when doubled), retain full rims and add the shorter complementary parity join at each. Conditional on the old tour, the k odd ports are independent periodic endpoints. For fixed k their normalized positions couple within O(1/q) with independent continuous uniform points. Expected shorter fraction is 1/4 for k=2, 5/16 for k=4, <=1/2 for k>=6; bounded by k/12+1/12. Mean odd count <=8/3, hence mean additional load <=11/36+O(1/q). Edgewise loads differ from this average by O(1/q) via period symmetry and parity switches only at odd ports. For sufficiently large q this fits 4/3 coordinatewise on rims too, arbitrary matching wiring. Thus no extra local parity obstruction remains; the quotient rounding itself is still open.
+
+
+Cost-side laminar target: uncross an optimal dual of the metric cut-only relaxation (parsimonious property); supported costs equal nonnegative weights of tight laminar cuts crossed. It suffices to round with expected <=8/3 crossings on this one dual's cuts. Gap one if its positive support is a chain: orient support between successive chain blocks and contract each within-block component. Each intermediate component balances because adding it to the preceding prefix cannot decrease the cut and inequalities sum to equality. Its throughflow is >=1, and end blocks are connected by their mass-two cuts. Round the two-unit flow integrally with node lower bounds, then repair connectivity/parity within each zero-cost component. Next target one branching junction, or singleton-bearing chain where repair is not free.
