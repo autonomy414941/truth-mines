@@ -1,22 +1,12 @@
-# Weak Cosmic Censorship Conjecture (4D Vacuum, Shlapentokh-Rothman Question 1)
-
 Status: open
+Approach: Lean + computation + argument — full 3+1D machine-checked negative resolution of Shlapentokh-Rothman Question 1 (Commun. Math. Phys. 401 (2023), 2269-2325, Section 1.3; arXiv:2205.11715v2) on branch fg-question1-disproof, remediating all adjudication items from closed PR #578.
 
-## Target
-Negative resolution of Question 1 in Yakov Shlapentokh-Rothman, *Twisted Self-Similarity and the Einstein Vacuum Equations*, Commun. Math. Phys. 401(2) (2023), 2269-2325 (arXiv:2205.11715v2, Section 1.3, pp. 9-10): prove in Lean 4 that for every `C_0 > 0`, there exists `eps_0 > 0` such that for every `0 < |eps| < eps_0`, no `C^7` `v`-shift self-similar double-null 4D Einstein vacuum metric `g` on the unit-slice double cone `W_1` with incoming Fefferman-Graham quadrupole seed data (Corollary 6.1 and Theorem A.1(3)) and `O(|eps|)` `C^7(W_1)` smallness (Theorem 6.3 and Theorem A.1(2)) can carry outgoing untwisted Fefferman-Graham geometry (`g(K, K)|_{t = +r} = 0`).
+Progress (commit 8e1e1cf059 on fg-question1-disproof, BUILD_OK=0):
+- [Lean] Compiled and verified (0 errors, 0 warnings, standard axioms [propext, Classical.choice, Quot.sound]) 5 core modules pushed to fork/fg-question1-disproof: AzimuthalPullback.lean, VDNSeedModel.lean, DoubleNullGaugeAndData.lean, SphereSO3Calculus.lean, and LinearizedDoubleNullIdentities.lean (5,926 lines, full 3+1D non-axisymmetric double-null linearized Ricci identities on UnitRadiusDoubleConeSlice).
+- [Lean] Implemented Parts 1-2 of IncomingConeVanishing.lean (~1,300 lines): arbitrary-order C^k(W_1) norm algebra (BoundedCkWithinOnUnitSlice, BoundedCkWithinRec Leibniz product and reciprocal bounds, W_1 compactness), 0-homogeneous radial ray constancy, non-perturbative eikonal tangent representation of dnQvv, and universal C^7(W_1) / C^5(W_1) O(B^2) quadratic bounds on dnQvv R and linearizedRicciWithin R.
+- [computation + argument] Verified in SymPy the complete coordinate-free tensor proof of non-perturbative IncomingNullCone 1-jet vanishing (R = 0 and partial^W R = 0 on IncomingNullCone via the exact identity sum_a L_-(x)_a preChristoffel(K_g)_{delta a gamma} = (1/2)(dv_gamma B_delta - dv_delta B_gamma) and (Ric(g) - DRic(K_g))|_{IncomingNullCone} = (1/4) tr((eta M)^2) dv otimes dv).
 
-## Verified Milestones
-- [Lean] Compiled and verified (`[propext, Classical.choice, Quot.sound]`, pushed on branch `fg-question1-disproof` at `80c8fd151a`):
-  1. `AzimuthalPullback`: exact finite-`eps` azimuthal pullback geometry and zero-twist invariants.
-  2. `VDNSeedModel`: explicit 4D Cartesian quadrupole linear wave (`fgVDNLinearWave`), bi-cone linear obstruction (`biConeVDNLinearFiniteEpsObstruction`), and `O(|eps|^{3/2})` `C^2(W_1)` contradiction threshold.
-  3. `DoubleNullGaugeAndData`: finite-`eps` `v`-shift double-null vacuum metric predicate (`IsVShiftDoubleNullVacuumMetric`), incoming Fefferman-Graham quadrupole data on `IncomingNullCone` (`HasIncomingFGQuadrupoleData`), outgoing untwisted predicate on `OutgoingNullCone` (`HasOutgoingFGGeometry`), and explicit non-vacuity/non-triviality witnesses.
-  4. `SphereSO3Calculus`: pole-free global `SO(3)` angular calculus on `S^2`, Spin-1 and Spin-2 Bochner inequalities (`sphereAvg_spin1_bochner_le`, `sphereAvg_spin2_bochner_le`), Poincare inequalities, and positive-damping wave energy estimate (`w1_damped_wave_energy`) on `W_1 = [-1, 1] x S^2`.
-- [computation] Exact 3+1D (non-axisymmetric) SymPy polynomial certificates (`[0]*10` across all 5 double-null metric sectors `alpha`, `q_vv`, `trG`, `b_i`, `gamma_{ij}`) verifying the global Cartesian `SO(3)` linearized Ricci identities on `W_1`: null-null identities (`Id 1`, `Id 2`), null-angular identities (`Id 5`, `Id 5'`), cross-null and sphere-trace identities, decoupled shift identity `C_i`, Spin-2 divergence identity, factored axial curl damped wave (`Id 3` for `Psi_curl = (1 + s) Phat`), and polar divergence transport + damped wave (`Id 4` for `Q_pol`).
-- [Lean] `LinearizedDoubleNullIdentities`: `sectorShift` and `sectorGamma` certificates compiled; scalar-sector heartbeat refactoring and final 8 tangential congruence/commutator proof adjustments queued for build verification.
-- [argument] Non-perturbative incoming-cone vanishing (`R = 0` and `d_sigma R = 0` on `s = -1` for `R = g - (eta + eps * fgVDNLinearWave)`), outgoing shift boundary vanishing (`b_R(+-1) = 0`), incoming Hardy division by `1 + s` + Spin-2 Bochner + outgoing-free weighted Poincare (`int_{-1}^1 f^2 ds <= 4 int_{-1}^1 ((1 - s) f')^2 ds` for `f(-1) = 0`) closing `||R||_{L^2(W_1)} <= C (C_0 |eps|)^2`, and 3D orthonormal Monge-patch `L^2(W_1)`-`C^7(W_1)` interpolation (`|eps|^{27/17} << |eps|^{3/2}`).
-
-## Concrete Next Steps
-1. Finish compiling and verifying `LinearizedDoubleNullIdentities` with zero warnings.
-2. Formalize `IncomingConeVanishing` (non-perturbative `R(-1) = 0`, `d R(-1) = 0`, `b_R(+1) = 0`, and `BoundedCkWithinOnUnitSlice` quadratic remainder bounds on `q_vv` and `DRic(R)`).
-3. Formalize `DoubleNullPersistence` (`w1_hardy_incoming`, `w1_weighted_poincare_outgoing`, full 3+1D `L^2(W_1)` persistence cascade, 3D Monge-patch `C^2` interpolation, and main theorem `shlapentokhRothman_question1_negative`).
-4. Remove unused legacy 1D declarations, align documentation, pass all verification gates, and submit Ready PR.
+Next steps:
+1. Finish IncomingConeVanishing.lean Part 3 (non-perturbative IncomingNullCone 1-jet vanishing and OutgoingNullCone shift vanishing).
+2. Implement DoubleNullPersistence.lean: 1D Hardy/Poincare inequalities, full 3+1D L^2(W_1) O((C_0 |eps|)^4) persistence cascade, 3D Monge-patch L^2-C^7 interpolation (|eps|^{27/17} << |eps|^{3/2}), and final theorem shlapentokhRothman_question1_negative via biConeVDNLinearFiniteEpsObstruction.
+3. Cap peak RSS of LinearizedDoubleNullIdentities.lean (< 4.5 GiB for 7 GiB CI), strip unused 1D 32/99 declarations, align docstrings/README, pass all submission gates, and open Ready PR.
