@@ -1,8 +1,5 @@
 'use strict';
-// Exact infinitesimal list certificates for the critical angle.
-// Vectors use A + B*u, with A,B in the triangular lattice of zeta.
-// The test is for all sufficiently small positive epsilon, before choosing
-// the actual finite common translation in a weak coloring.
+// Infinitesimal list certificates in Q(sqrt(3),sqrt(11)).
 
 const FIELD=[1n,3n,11n,33n],S=10n**45n;
 const gcd=(a,b)=>{a=a<0n?-a:a;b=b<0n?-b:b;while(b){let c=a%b;a=b;b=c;}return a;};
@@ -44,8 +41,8 @@ const pneg=a=>a.map(neg),minus=(a,b)=>plus(a,pneg(b)),pscale=(a,s)=>a.map(x=>mul
 const times=(a,b)=>{let out=Array.from({length:a.length+b.length-1},()=>zero);for(let i=0;i<a.length;i++)for(let j=0;j<b.length;j++)out[i+j]=add(out[i+j],mul(a[i],b[j]));return out;};
 const psq=a=>times(a,a);
 function psign(a){for(let x of a){let t=sign(x);if(t)return t;}return 0;}
-const split=(x,h,vec,op)=>[op(vec,x),op(vec,h)];
-const par=(x,h)=>[nrm(x),mul(two,dot(x,h)),nrm(h)];
+let H2=[zero,zero]; const split=(x,h,vec,op)=>[op(vec,x),op(vec,h),op(vec,H2)];
+const par=(x,h)=>[nrm(x),mul(two,dot(x,h)),add(nrm(h),mul(two,dot(x,H2))),mul(two,dot(h,H2)),nrm(H2)];
 function contactSign(x,h,B,ray,side){
  const a=split(x,h,ray,cross),b=pscale(split(x,h,ray,dot),val(side));
  const sa=psign(a),sb=psign(b);
@@ -55,7 +52,7 @@ function contactSign(x,h,B,ray,side){
  return r===0?0:r>0?sa:sb;
 }
 const mask=k=>1<<((k+12)%6);
-function components(x,h,bit){
+function components(x,h,bit,h2=[zero,zero],bounds=null){ H2=h2;
  let m=63;const B=par(x,h),detail=[];
  function ban(kind,j,p){m&=~p;detail.push([kind,j,p]);}
  if(psign(B)>0&&psign(minus(B,[four]))<0){
@@ -63,7 +60,7 @@ function components(x,h,bit){
   let j=cv.findIndex((v,i)=>contactSign(x,h,B,v,side)>0&&contactSign(x,h,B,cv[(i+1)%6],side)<0);
   if(j<0)continue;
   ban('traceInner',j,mask(j+1));
-  const c=contactSign(x,h,B,sw[j],side);if(c)ban('traceOuter',j,mask(j+(c<0?5:4)));
+  if(!bounds){const c=contactSign(x,h,B,sw[j],side);if(c)ban('traceOuter',j,mask(j+(c<0?5:4)));}else{const ray=m=>Vmul(cv[j],[val(1000000000000-m*m,1000000000000+m*m),val(2000000*m,1000000000000+m*m)]); if(contactSign(x,h,B,ray(bounds[0]),side)<0)ban('traceOuter',j,mask(j+5));else if(contactSign(x,h,B,ray(bounds[1]),side)>0)ban('traceOuter',j,mask(j+4));}
  }}
  for(let j=0;j<6;j++){
   const w=Vmul(Vsub(x,cv[j]),conj(cv[j])),d=Vmul(h,conj(cv[j])),B=par(w,d);
@@ -79,11 +76,21 @@ function components(x,h,bit){
  for(let j=0;j<6;j++)for(let k=0;k<2;k++){
   const p=k?sw[j]:cv[j], Δ=Vsub(x,p);
   if(!eq(nrm(Δ),one))continue;
-  const sg=sign(dot(Δ,h))||1;
+  const sg=psign(minus(par(Δ,h),[one]));
   const o=k?(bit(j)?root:conj(root)):(bit(j-1)?conj(root):root);
   const t=Vmul(p,o);
-  if(sign(dot(Δ,t))===sg)ban(k?'switchSeam':'endSeam',j,mask(j+(k?4:3))|mask(j+5));
-  if(!k&&sign(dot(Δ,Vscale(irot(cv[(j+5)%6]),val(-1))))===sg)ban('innerSeam',j,mask(j)|mask(j+1));
+
+  function circular(c,τ){
+    if(sign(dot(Δ,τ))===sg&&sg!==0)return true;
+    if(!c)return false;
+    const n=Vsub(c,p),eqv=(a,b)=>a.every((q,i)=>eq(q,b[i]));
+    if(eqv(Δ,n)&&is0(dot(Δ,h))&&sign(dot(h,τ))===sg&&sg!==0)return true;
+    return eqv(Δ,Vscale(n,val(-1)))&&sg<0;
+  }
+  const c=k?null:Vadd(p,cv[(j+(bit(j-1)?1:5))%6]);
+  if(!bounds&&circular(c,t))ban(k?'switchSeam':'endSeam',j,mask(j+(k?4:3))|mask(j+5)); if(bounds&&!k&&j===5&&sg>0&&eq(Δ[0],one)&&eq(Δ[1],zero))ban('rightS5Interior',j,mask(j+3)|mask(j+5));
+  if(!k&&circular(cv[(j+1)%6],Vscale(irot(cv[(j+5)%6]),val(-1))))ban('innerSeam',j,mask(j)|mask(j+1));
+
  }
  return {mask:m,detail};
 }
@@ -111,4 +118,21 @@ for(let p=1;p<32;p+=2) {
 }
 const r=verify(right,[val(1),val(3,10)],63);
 if(r.sat || r.E.length!==5 || r.m.join()!=='9,12,13,4,4,8')throw new Error(JSON.stringify(r));
-console.log('PASS: every mixed orientation by rotation; all-right excluded; all-left unresolved.');
+const t=[rad(2,1,6),val(5,6)],q=[val(5,6),rad(2,-1,6)],z=[zero,zero];
+const states=[
+ [[2,-2,0,0],[val(1),val(3,5)],z],
+ [[2,-1,0,0],t,q],
+ [[2,-1,0,0],[val(1),val(3,8)],z],
+ [[3,0,-2,1],t,q]
+].map(([p,h,k])=>({p:coord(p),h,k}));
+// Index 1 is instantiated twice by the tree recursion; no four-cycle claim.
+for(const [i,j] of [[0,1],[0,2],[2,3],[3,1]]){
+  const d=Vsub(states[i].p,states[j].p);
+  const a=sign(dot(d,states[i].h)), b=sign(dot(d,states[j].h));
+  if(!eq(nrm(d),one)||!a||a!==b)throw new Error('unrealizable tree edge');
+}
+for(const bounds of [null,[1,520000],[128000,577350]]){
+  const m=states.map(({p,h,k})=>components(p,h,()=>0,k,bounds).mask);
+  if(m.join()!=='10,8,34,40')throw new Error('unexpected tree lists: '+m.join());
+}
+console.log('PASS: all critical-angle orientations, and right-circle forcing on two outer threshold intervals.');

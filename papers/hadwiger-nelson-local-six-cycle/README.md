@@ -1568,9 +1568,93 @@ coloring, and then take a sufficiently small common
 translation so that those strict comparisons persist
 and almost every translated unit pattern is proper.
 No color value is required at an exact seam endpoint.
-The all-left word remains possible under these checks;
-this is not a complete exclusion of even the critical
-angle.
+These tests alone leave the all-left word. The deformable
+tree below eliminates it.
+
+#### A deformable tree excludes all-left and constrains every remaining threshold
+
+For the all-left word a common displacement is not
+needed. A small tree allows different infinitesimal
+directions at its vertices while keeping its four
+edges exactly unit. Write
+\[
+ H=(\sqrt{11}/6,5/6),\qquad J=(5/6,-\sqrt{11}/6).
+\]
+The four states (with the second one used twice) are
+given in the table. A state with base $x$ and motion
+$(h,k_2)$ is the path $x+t h+t^2 k_2$ for small
+positive $t$.
+
+| State | Base | $h$ | $k_2$ | List |
+| --- | --- | --- | --- | --- |
+| $A$ | $2-2\zeta$ | $(1,3/5)$ | $(0,0)$ | $\{1,3\}$ |
+| $B$ | $2-\zeta$ | $H$ | $J$ | $\{3\}$ |
+| $C$ | $2-\zeta$ | $(1,3/8)$ | $(0,0)$ | $\{1,5\}$ |
+| $D$ | $3-(2-\zeta)u$ | $H$ | $J$ | $\{3,5\}$ |
+
+Take a tree rooted at $A$ with one branch ending at
+$B$ and another branch $A,C,D,B'$; the final $B'$
+uses a separate copy of the $B$ state. For each edge
+the two bases are at unit distance, and the projections
+of the two first-order motions on the corresponding
+base edge have the same strict sign. For a parent
+parameter $t$, the implicit function theorem therefore
+gives a child parameter $s(t)$ with
+$s(0)=0$ and $s'(0)>0$, preserving unit distance.
+Repeating down the tree gives the whole finite
+unit pattern in the prescribed positive-parameter
+states. In particular the two copies of $B$ need not
+use equal parameters or be the same point. Along the
+long branch, $B'$ forces $D$ to 5 and then $C$ to 1.
+The two branches consequently forbid both colors
+of $A$.
+
+The same exact verifier checks these lists with the
+quadratic displacement. When a circular seam centered
+at the base test point has zero first-order endpoint
+distance change, its fixed directional witness has
+first-order change of the opposite sign from the
+projection of $h$ on its tangent. This can straddle
+against a second-order endpoint distance change.
+For the actual tree, after choosing all parameters
+sufficiently small, a sufficiently small common
+translation again realizes the finite proper pattern
+and preserves all strict geometric exclusions. This
+excludes the all-left word, and therefore the
+critical angle $b_*$ itself.
+
+There is also a threshold-uniform consequence that
+does not assume any $W_j$ tangents. Keep the **same**
+four coordinate states and edges, including the
+fixed value $u=e^{ib_*}$ in the base of $D$, but
+vary the actual outer trace switch $b$. Both $B$ and
+$C$ are based at $v_5+v_0$, and their motions make
+their distance to $v_5$ greater than one. If $S_5$
+has a point strictly inside the unit disk about
+$v_5+v_0$, it supplies the common exclusion of
+$2,4$ at those two states. No $S_5$ tangent is
+needed, and no other exterior seam exclusions are
+needed. The trace and full-arc tests, using this
+single exclusion hypothesis and the already
+known exact inner seams, give the same table of
+lists throughout each of the closed half-angle
+tangent intervals
+\[
+        [0.000001,0.520000],\qquad
+        [0.128000,0.577350].
+\]
+At a threshold interval the verifier bans an outer
+trace label only when the controlling sign is
+strict for the entire interval. The two intervals
+overlap and cover every threshold not already
+excluded by the two endpoint certificates above.
+Consequently in any remaining outer-only profile
+$S_5$ has no strictly interior point in its right
+disk. The prior disk containment now forces it
+onto that circle. By rotation, every $S_j$ must
+lie in the unit circle about $v_j+v_{j+1}$.
+This is a uniform geometric restriction on the
+remaining middle profiles, not their exclusion.
 
 ### Complementary connections at the common intersection
 
