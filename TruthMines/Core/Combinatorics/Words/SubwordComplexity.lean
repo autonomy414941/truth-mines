@@ -478,7 +478,8 @@ private theorem log_bound (hN : 0 < N) : Real.log N ≤ (Nat.log 2 N : ℝ) + 1 
     ((Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2)).trans (by norm_num)))
 
 /-- From a logarithmic horizon bound `G N ≤ R log N` on a monotone cost `G`, extract a dyadic
-scale `n ≥ A` with linearly bounded increments `G (2^j * n) ≤ G n + 8 (R + 1) j` for all `2^j ≤ n`. -/
+scale `n ≥ A` with linearly bounded increments `G (2^j * n) ≤ G n + 8 (R + 1) j`
+for all `2^j ≤ n`. -/
 theorem dyadic_window (G : ℕ → ℕ) (hg : Monotone G)
     (h : (G N : ℝ) ≤ (R : ℝ) * Real.log N) (hN : 2 ^ (4 * (A + 1)) ≤ N) :
     ∃ n : ℕ, A ≤ n ∧ ∀ j : ℕ, 2 ^ j ≤ n →

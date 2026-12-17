@@ -100,7 +100,8 @@ theorem HasPrefixes.approximable (hα : ‖algebraMap K ℂ α‖ < 1)
   exact ⟨p,shiftedBy_le powers_le _ hp,hp'⟩
 
 theorem approximable (ha : α ≠ 0) (hα : ‖algebraMap K ℂ α‖ < 1)
-    (f : ℤ → K) (hd : (Set.range d).Finite) (hw : ∀ᶠ n in along, Core.Combinatorics.Words.words d (4*n) ≤ B*n) :
+    (f : ℤ → K) (hd : (Set.range d).Finite)
+    (hw : ∀ᶠ n in along, Core.Combinatorics.Words.words d (4*n) ≤ B*n) :
     Approximable K (series α f d) :=
   HasPrefixes.approximable hα hd (prefixes_of_words ha hα f hd hw)
 

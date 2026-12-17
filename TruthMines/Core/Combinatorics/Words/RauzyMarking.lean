@@ -18,7 +18,8 @@ Combinatorial compression machinery for infinite words of low subword complexity
   starting factor, and one recurrent factor yields at most `K + 2` marked factors (`marking`).
   Consecutive marked positions (`Marking.Gap`) split every interval of length `n` (`Marking.split`),
   have gap length at most `words d m + 1` by pigeonhole (`Marking.gap_bound`), and are uniquely
-  determined—both length and factor—by the initial tag and one lookahead letter (`Marking.gap_word`).
+  determined—both length and factor—by the initial tag and one lookahead letter
+  (`Marking.gap_word`).
 * **Shared compression interfaces**: tag-pair short-transition links (`Marking.tagRel`,
   `Marking.tagLinks`, `Marking.tagRel_sub`) and forced-gap lookup tables (`Marking.forced_table`).
 -/
@@ -56,7 +57,8 @@ theorem overlap (h : Links d m n R) (hr : R i r) (hs : R j s) (hrs : r ≤ s)
   rw [add_assoc, Nat.add_sub_of_le hrs]
   exact (block_shift (h.first hr hs) (by omega)).trans (block_mono (h.last hs hr) (by omega))
 
-/-- Affine-cocycle commutation across two short transitions extending a reference transition `hr`. -/
+/-- Affine-cocycle commutation across two short transitions extending a reference
+transition `hr`. -/
 theorem commute_cocycle {α : Type*} [CommRing α] (h : Links d m n R)
     (eval weight : ℕ → ℕ → α)
     (heval : ∀ {u v k}, block d k u = block d k v → eval u k = eval v k)

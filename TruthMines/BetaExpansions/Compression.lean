@@ -59,7 +59,8 @@ theorem compress_marked {d₀ : ℕ → ℤ} (he : ∀ i, d i ∈ Set.range d₀
   have hz0 : height (0 : K) ≤ C * ↑((B+1)*n) := by
     rw [height_zero]; have := hb.nonneg; positivity
   choose D hD hgap using fun (e : Fin (B+2) × Set.range d₀) =>
-    M.forced_table hd hn hm hw (chunk α f d) (chunk_eq α f) hz0 hb.le e.1 e.2.val
+    M.forced_table (bound := fun z => height z ≤ C * ↑((B+1)*n))
+      hd hn hm hw (chunk α f d) (chunk_eq α f) hz0 (fun p t ht => hb.le p ht) e.1 e.2.val
   refine ⟨Sum.elim A (Sum.elim E D), M.mark, ?_, hi, ?_⟩
   · have hc := hb.nonneg
     have hle : 6 * C * n ≤ (6 + (B+1 : ℝ)) * C * n := by gcongr; linarith

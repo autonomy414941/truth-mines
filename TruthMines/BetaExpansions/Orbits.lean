@@ -16,7 +16,8 @@ noncomputable section
 
 namespace TruthMines.BetaExpansions
 
-open Core.NumberTheory.Transcendence.CurvePeriods MahlerPeriods Core.Combinatorics.Words Cobham Filter
+open Core.NumberTheory.Transcendence.CurvePeriods MahlerPeriods Core.Combinatorics.Words Cobham
+  Filter
 open scoped Classical Topology
 
 variable {K : Type} [Field K] [Algebra K ℂ] {α : K} {f : ℤ → K}

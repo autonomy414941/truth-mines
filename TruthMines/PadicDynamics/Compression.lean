@@ -40,7 +40,8 @@ theorem compress (H : Orbit v r t d y) (hb : Budget r t d C) (start : ℕ)
   have hz0 : height (0 : K) ≤ C * ↑((B+1)*n) := by
     rw [height_zero]; have := hb.nonneg; positivity
   choose D hD hgap using fun (e : Fin (B+2) × Set.range d) =>
-    M.forced_table hd hn hm hw (part r t d) (part_eq r t) hz0 hb.le e.1 e.2.val
+    M.forced_table (bound := fun z => height z ≤ C * ↑((B+1)*n))
+      hd hn hm hw (part r t d) (part_eq r t) hz0 (fun p t ht => hb.le p ht) e.1 e.2.val
   refine ⟨Sum.elim A (Sum.elim E D), M.mark, ?_, hi, ?_⟩
   · have hc := hb.nonneg
     have hle : 3 * C * n ≤ (3 + (B+1 : ℝ)) * C * n := by gcongr; linarith
