@@ -66,4 +66,4 @@ Local reduction (checked against [158] §7; conditional on Draft #735): change a
 
 Local BV obstruction: in a disk of diameter <1 put summable-radius disjoint two-color split disks accumulating on a positive-area closed nowhere-dense set F, with a third exterior color. Finite perimeter holds, and the three interfaces at each diameter endpoint give a transition triangle. Closedness makes F a subset of its accumulation locus. This rules out local BV alone, not a global weak six-coloring.
 
-Draft #518 b8a4718a: exact 11-shell check excludes every shell-constant nonnegative weighting for the joint Bessel test on Parts (30,169,199), 2791 vertices and 132558 edges. Uses an explicit six-labelling and a squared-Bessel test measure. Individual edge weights and other drawings remain open.
+Draft #518 297622ed: an exact 576-site periodic six-labelling dominates all 13 edge-orbit agreements by a feasible squared-Bessel measure. Thus no individual nonnegative edge weighting passes this test on the scale-1/13 triangular lattice for lengths [1,sqrt(199)/13]. Other geometries remain open.
