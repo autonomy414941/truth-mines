@@ -575,19 +575,17 @@ without any assumption on the family of transition cycles
 away from those centers. It does not rule out the short cycles
 or assert that an arbitrary six-coloring has an initial cycle.
 
-### A simultaneous-switch model on a disk and an annulus
+### A simultaneous-switch model on a connected disk
 
 The origin and all six simultaneous-switch centers can coexist
-on an open domain, even imposing every unit edge between its
-two components. Take the disk $|x|<1/10$ and the annulus
-$99/100<|x|<101/100$. Omit the origin and radius-one circle for
-the weak coloring. In the disk assign the point to the label
-$\ell$ whose direction $(\ell-1)k$ is nearest, breaking ties
-arbitrarily. In the annular sectors $jk+s$, $0<s<k$, use inner
-offsets $1,2$ and outer offsets $5,4$, both switching at
-$s=k/2$. All bounds below hold on closed angular intervals,
-so the angular endpoints may be assigned by either lateral
-limit on their respective radial side.
+on the open disk $|x|<\sqrt3$. Omit the origin and the unit
+circle for the weak coloring. In the sectors $jk+s$, $0<s<k$,
+use inner offsets $1,2$ and outer offsets $5,4$, both switching
+at $s=k/2$. This inner prescription is equivalently to assign
+the point to the label $\ell$ whose direction $(\ell-1)k$ is
+nearest. All bounds below hold on closed angular intervals,
+so angular endpoints may be assigned by either lateral limit
+on their respective radial side.
 
 For a label $\ell$, the inner angular arc has length $k$ and
 is centered at $(\ell-1)k$. The outer arcs are
@@ -599,19 +597,15 @@ distance at most $r^2+s^2-rs<1$: writing $r\le s$ uses
 $r(r-s)\le0$ and $s<1$. Two outer points in different arcs
 have distance larger than 1 since their angular separation
 is at least $k$ and $rs>1$. Within one outer arc the chord
-squared is bounded above by
-$(2/100)^2+(101/100)^2(2-\sqrt3)<1$.
-Crossing from the inner to the outer annulus with the same
-label has squared distance at least $2(99/100)^2>1$.
-
-The maximal angular separation between a disk point and a
-same-label inner point is $k$. For disk radius $0<\rho<1/10$
-and inner radius $r$, the squared distance is at most
-$r^2+\rho^2-r\rho<1$. All same-label outer points have angular
-separation at least $3k/2$ from the disk point, so their
-distance is strictly larger than 1. The disk alone has
-diameter less than 1. These checks prove proper unit avoidance
-off the declared null set.
+squared is bounded by $r^2+s^2-\sqrt3rs$. This convex
+quadratic has maximum 1 on $[1,\sqrt3]^2$, as seen by
+checking its four corners. By strict convexity in $r$,
+the inequality is strict when $1<r,s<\sqrt3$.
+An inner and an outer point of the same label have squared
+distance at least $r^2+s^2>1$ because their angular
+separation is at least $3k/2$ and the outer radius exceeds 1.
+These checks prove proper unit avoidance off the declared
+null set.
 
 There are precisely six regular sector interfaces at the
 origin and the six four-color switches of the local descent
@@ -619,13 +613,11 @@ on its unit circle. Short straight sector interfaces and the
 short switch interfaces have the stated common-exclusion
 property relative to this domain, by the same transverse
 crossing argument (for a straight segment a strict straddle
-cannot be tangential). The example concerns a disconnected
-domain, not the whole plane or a full disk through the annulus.
-An obstruction to this simultaneous-switch branch must use
-more than the unit edges internal to these two neighborhoods.
-In particular it cannot follow merely from the four-cycle
-centers, their six unit adjacencies, and the adjacencies to
-the original six-cycle center.
+cannot be tangential). Thus the simultaneous-switch branch
+cannot be excluded by considering only unit edges internal
+to this disk. This is an example for the prescribed structure,
+not a claim about the largest six-colorable disk or about
+six-colorability of the full plane.
 
 ### Complementary connections at the common intersection
 
