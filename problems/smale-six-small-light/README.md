@@ -70,22 +70,22 @@ Author audit of the late moving-cusp charts checked the normalized projection de
 
 ## Boundary regimes for the six-body problem
 
-Draft #526 head 0b1b27ac retains the published d=-1 and
-central-panel exclusions. The fork backup commit 89a74ccd
-widens the negative corner around 1-sqrt(2) to radius
-1/5,000,000 with 16,384 third-derivative tiles; exact central
-Taylor identities and rational polarisation bounds support the
-outward intervals. The small reciprocal seam containing d=-3/7
-is connected to its wider Rouché chart, not to the entire outer
-seam. These are author checks; no Ready PR or independent review.
+The fork backup at 3463b5b52 closes the distinct-site mixed-phase
+quotient coverage in the one-primary five-site angular problem.
+The new ordinary and reciprocal panels completed 171,095 and
+14,731 tests; a rational cover checker confirms 21 central
+panels and 105 elementary cells. Separate exact Taylor/Cauchy
+certificates close the negative corner and reciprocal degree-drop
+windows without floating-point subdivision. In the reciprocal
+chart the real energy factors by u^3-conj(u)^3 with nonzero
+cofactor; an energy zero there forces d real.
 
-Remaining concrete work: connect the larger reciprocal strips
-and use higher-precision dyadic interval Newton or a certified
-real blow-up of (G,E/y) in the outer negative corner window.
-The ordinary binary64 test there runs out of precision after
-cancellation; it has not found a physical pole. A certificate
-independent of the current arithmetic and an audit of the
-boundary-to-finiteness reduction are still required. The
-positive-mass interior remains open.
+The certificate is author-replayed; independent audit of the
+physical-fibre reduction, signed pole classifications and
+boundary transfer remains. Its scope is not arbitrary positive
+six-body finiteness, and the positive interior remains open.
+Next audit those reductions and the archived component replays
+before deciding whether a boundary-level claim meets the Ready
+bar. Existing Draft #526 was not updated.
 
 Status: open
