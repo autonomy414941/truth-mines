@@ -99,4 +99,7 @@ Vertex relative-row audit (argument; backup acda8dc9d): subtracting a node-centr
 
 Scale selection audit (argument; backup 087c6a4e2): after initial compactness, the one-source angular slopes are 9/4 and -7/8. Coarse radial mean rows distinguish radial from oversized soft diameters; for an oversized soft node the torque bounds force its scale to be (m/S)^(1/3). Comparing both extreme angular rows gives positive stiffness even when their fractions vanish. A separated tangential sibling adds a nonnegative 2 b/gap^3 to the child stiffness, so recursive soft descendants do not introduce a zero angular derivative. This supplies an author audit of the vertex scale choice, not an independent audit or a whole boundary theorem. The next scope-critical inputs are compactness and the other normalized-weight faces.
 
+
+Compactness dependency checked (argument; backup f079e03a6): by projected gap means, the diameter is bounded by (n-1)(M/lambda)^(1/3); the weighted virial bound applied to a separated radial cluster gives a positive distance from any mass bounded below, uniformly in the small mass ratios. The initial sites are therefore on the unit circle by weighted force cancellation. This also matches Moczurad–Zgliczynski, arXiv:2109.09110, Theorems 6 and 8 and Lemma 10; no novelty claim. Remaining one-primary audit targets are the lower-support face hierarchies and the signed angular pole reductions. Unrestricted six-body finiteness remains open.
+
 Status: open
