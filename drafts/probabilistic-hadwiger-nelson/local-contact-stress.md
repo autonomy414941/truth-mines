@@ -168,3 +168,29 @@ new exclusion of unrestricted colourings. To apply it to the
 6-versus-7 problem, one still needs either regularization of an
 arbitrary proper colouring or a stress argument controlling its
 potentially unbounded exceptional set.
+
+In fact the necessary exceptional pair may be taken at **unit
+distance**, not just positive integer distance. To see this, a
+near contact with a regular interface point must lie in the normal
+direction into its own open side. In the opposite direction, a
+fixed point just inside that side has distance larger than one from
+the partner, so local connectedness, as in the preceding argument,
+rules out a near contact. If negative mass in \(m\) continued
+through a regular point, both inward normal directions would have
+near contacts. In coordinates with \(p=0\) and its interface the
+graph of \(f\) with horizontal tangent, the circle centred at
+\((0,1)\) must avoid the upper open side, and the circle centred at
+\((0,-1)\) must avoid the lower open side. This entails
+\[
+  1-\sqrt{1-s^2}\ \le f(s)\ \le -1+\sqrt{1-s^2}
+\]
+for all small \(s\), which is impossible for \(s\ne 0\). Thus a
+negative uncancelled pair has both endpoints exceptional. The
+trace constraint gives \(m(K_{\rm geom})=0\), where
+\(K_{\rm geom}\) is the space of unordered geometric pairs. If
+\(m\ne0\) it has a negative part; if \(m=0\) there is direct
+cancellation somewhere because the original stress is a
+probability. Combining the alternatives, **each such disk
+contains either a unit-distance exceptional pair or a regular
+interface germ which is a unit circular arc centred at an
+exceptional point**.
