@@ -1009,3 +1009,28 @@ name = "reject-zeroed-weight-separator"
 kind = "negative"
 argv = ["node", "{family_dir}/verify_iterated_four_sum.js", "--negative"]
 timeout_seconds = 15
+
+[[claims]]
+id = "square-assembly-profile-obstructions"
+summary = "Replay the fixed centered cube branch obstruction and repair, and a noncenterable eligible seed."
+tier = "standard"
+
+[[claims.checks]]
+name = "cube-branch-and-repaired-law"
+kind = "positive"
+argv = ["node", "{family_dir}/verify_cube_profile_branch.js"]
+timeout_seconds = 15
+expect_stdout_contains = ["PASS unique-center obstruction and eligible cube repair"]
+
+[[claims.checks]]
+name = "noncenterable-seed-and-eligible-law"
+kind = "positive"
+argv = ["node", "{family_dir}/verify_noncenterable_profiles.js"]
+timeout_seconds = 15
+expect_stdout_contains = ["PASS noncenterable graph with eligible matching law"]
+
+[[claims.checks]]
+name = "reject-modified-cube-law"
+kind = "negative"
+argv = ["node", "{family_dir}/verify_cube_profile_branch.js", "--negative"]
+timeout_seconds = 15
