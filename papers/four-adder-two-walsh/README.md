@@ -350,3 +350,5 @@ this particular recursion, not an entropy counterexample.
 - [Signed-comparison obstruction at order 3/2](signed_comparison_15.md): the ordinary-vs-balanced route fails at this fixed order; not a uniform-extremum counterexample.
 
 - [Finite weak-bias product mixtures without replicated blocks](finite_weak_bias_dimension_free.md): a dimension-uniform sufficient concentration criterion for all interior orders.
+
+- [Calibrated Gaussian comparison](calibrated_gaussian_comparison.md): favorable local correction and weak-latent comparison, but no positive one-column transfer.
