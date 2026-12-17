@@ -1257,3 +1257,44 @@ name = "reject-corrupted-uniform-path-weight"
 kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_uniform_path_local_collide_4.py", "--negative"]
 timeout_seconds = 15
+
+[[claims.checks]]
+name = "winding-two-ring-local-phase-laws"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_k2_phase_holonomy.py"]
+timeout_seconds = 15
+expect_stdout_contains = ["PASS grouped and alternating winding-two phase laws all 14 profiles"]
+
+[[claims.checks]]
+name = "winding-two-ring-phase-compositions"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_k2_phase_composition.py"]
+timeout_seconds = 45
+expect_stdout_contains = ["PASS all 4096 three-bundle wirings and longer phase compositions"]
+
+[[claims.checks]]
+name = "winding-three-ring-phase-laws-and-twists"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_k3_phase_holonomy.py"]
+timeout_seconds = 15
+expect_stdout_contains = ["PASS winding-three phase laws on 24 profiles and all mark twists"]
+
+[[claims.checks]]
+name = "winding-three-grouped-twist-repair"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_k3_twist_repair.py"]
+timeout_seconds = 45
+expect_stdout_contains = ["PASS 95 exact twist-repair laws on all 13824 normalized grouped wirings"]
+
+[[claims.checks]]
+name = "mixed-winding-two-and-three-shared-gates"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_k23_common_gate.py"]
+timeout_seconds = 15
+expect_stdout_contains = ["PASS shared winding-two/three gate and pure-run reachability"]
+
+[[claims.checks]]
+name = "reject-corrupted-winding-three-phase"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_k3_phase_holonomy.py", "--negative"]
+timeout_seconds = 15
