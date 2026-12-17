@@ -780,6 +780,69 @@ It follows that the one-phase branch is reduced to the regular
 monotone mixtures recorded above, not to arbitrary ray coincidences.
 Multiple distinct phases with ties are not resolved here.
 
+### A single tied pair is also impossible
+
+Under the same common-exclusion-six-cycle hypotheses, choose one limiting ray
+from each of the six continua. Then their directions modulo 60 degrees take
+at most four distinct values. The earlier distinct-phase test handles six.
+For five values the switches consist of exactly one double switch and four
+single switches. The following additional tests suffice in that case.
+
+**Ray spacing.** Use the strict separation bound proved above, including
+its local two-label rigidity argument. In a sign cell, disjoint-label runs
+cannot have identical starts. At a double switch, the two start positions
+of disjoint-label runs cannot differ by zero or one slot in either cyclic
+direction: the rays have the same phase modulo 60 degrees, and these
+differences would put them within 60 degrees of each other.
+
+**Monochromatic side-cells.** A side-cell consists of an angular sign
+subinterval in a given slot and a sufficiently thin inner or outer collar.
+If its allowed labels and those of an angular-neighbouring slot (same cell
+and either radial side) have union of size at most two, both side-cells are
+monochromatic near radius one. For each interior angle of either cell,
+choose the partner angle shifted by 60 degrees. With radii sufficiently
+close to one and on the respective sides, a small angular perturbation
+gives an exact unit edge: the angle for given radii r,s is
+arccos((r²+s²−1)/(2rs)), tending to 60 degrees. The collars are open and
+can be shrunk to positive continuous widths on the subintervals. Apply
+local constancy there and use overlapping angular subintervals to get
+the same label throughout each side-cell near the circle. Singleton
+side-cells are already monochromatic. Any angular trace representative
+from a monochromatic side-cell must be its unique label, by testing the
+trace on compact angular subintervals and using the positive collar widths.
+
+**Gluing.** At a crossing, use only exclusions from rays with the requisite
+strict sign on both sides. These rays have strict sign at the crossing
+itself: the sign of a ray changes there if and only if it is one of the
+rays switching at that slot. A small fixed point on each such continuum
+gives an exclusion on an open angular neighbourhood of the crossing, on
+the respective radial side. If these common strict exclusions give two
+partner collars with a union of at most two labels, their monochromatic
+labels persist across the crossing. Only glue within the same radial
+side. At the period endpoint identify the last cell's angular slot j
+with the first cell's slot j+1. Whenever two monochromatic side-cells
+are angular neighbours within a sign cell, their labels differ, by the
+same exact-unit-edge construction, whether or not they were made
+monochromatic by the same pair of labels.
+
+The verifier enumerates the one-double schedules and initial words using
+the original same-cell and crossing relations. It also rejects an inner
+representative on an edge incident to an antipodal inner representative
+at the same crossing: the antipodal trace puts the whole continuum at
+distance at most one from the antipode, so a nonzero point of it is
+strictly farther than one from the given direction and bans both edge
+labels on its inner collar. The remaining finite check contracts the
+glued side-cells, enumerates their label assignments, and requires the
+transported words to agree with them. It is enough to filter the
+endpoint words of a within-cell reach step: retaining paths with
+unchecked intermediate words only relaxes the test. No one-double
+schedule survives.
+
+`python3 -B papers/hadwiger-nelson-local-six-cycle/verify_one_double_phase.py`
+runs this integer-only check. It does not assert that all schedules with
+fewer than five phase values are impossible, nor that a common-exclusion
+six-cycle must occur in an arbitrary six-colouring.
+
 ## Comparison and scope
 
 The input being tested is the common-exclusion conclusion of Section 7
