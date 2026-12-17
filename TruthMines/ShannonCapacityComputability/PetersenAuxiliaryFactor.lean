@@ -154,26 +154,6 @@ noncomputable def stepGraph_slopeOrder (n s : ℕ) (hn : 4 ≤ n) (hs0 : 0 < s) 
           · have : (pos w).1 = L - 1 := by omega
             rw [this, Nat.sub_add_cancel (by omega), Nat.mod_self] at hst
             omega
-      deg_le_two := by
-        intro i
-        refine ⟨⟨(i.1 + s) % n, Nat.mod_lt _ (by omega)⟩,
-                ⟨(i.1 + (n - s)) % n, Nat.mod_lt _ (by omega)⟩, ?_⟩
-        intro u ⟨_, h⟩
-        rcases h with h1 | h2
-        · left; exact Fin.ext h1.symm
-        · right
-          apply Fin.ext
-          dsimp
-          have hu_lt := u.2
-          have hi_lt := i.2
-          have hmod : (u.1 + s + (n - s)) % n = (i.1 + (n - s)) % n := by
-            calc (u.1 + s + (n - s)) % n = ((u.1 + s) % n + (n - s)) % n :=
-                  (Nat.mod_add_mod _ _ _).symm
-              _ = (i.1 + (n - s)) % n := by rw [h2]
-          have hsimp : (u.1 + s + (n - s)) % n = u.1 := by
-            have : u.1 + s + (n - s) = u.1 + n := by omega
-            rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt hu_lt]
-          omega
       proper := by
         intro v w ⟨_, h⟩ heq
         have hpair : (pos w).1 = ((pos v).1 + 1) % L ∨ (pos v).1 = ((pos w).1 + 1) % L := by
