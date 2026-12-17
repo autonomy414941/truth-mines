@@ -1,5 +1,5 @@
-worker=coordinator
-claimed_at=2026-12-17T01:02:44Z
-expires_at=2026-12-17T10:02:44Z
+worker=
+claimed_at=
+expires_at=
 last_worker=coordinator
 consecutive_turns=1

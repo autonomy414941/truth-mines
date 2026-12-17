@@ -1,6 +1,6 @@
 # Frankl's union-closed sets conjecture (exact 1/2 bound)
 
-Status: open
+Status: parked
 
 Does every finite union-closed family of sets (not consisting solely of the empty set) contain an element belonging to at least half of the sets? Equivalently, in every finite lattice $L$ with $|L| \ge 2$, does there exist a join-irreducible element $q \in J(L)$ with $2 |\uparrow_L q| \le |L|$ (Poonen 1992; Reinhold 2000; West's generator formulation)?
 
