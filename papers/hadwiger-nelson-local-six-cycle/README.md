@@ -151,8 +151,8 @@ These requirements, not the exterior disk formula, are enough.
 
 Set
 $$
-U(n)=\frac{(10^{10}-n^2,200000n)}{10^{10}+n^2},\qquad
-A=(120688,-15754)/100000,\qquad B=A+U(74072).
+U(n)=\frac{(125^2-n^2,250n)}{125^2+n^2},\qquad
+A=(149,-17)/125,\qquad B=A+U(91).
 $$
 Then $|A-B|=1$. Both have radius between $1$ and $\sqrt3$.
 The two unit-circle directions whose sum is $A$, and likewise
@@ -168,8 +168,8 @@ order, with $v_j=e^{ijk}$.
 |:--|---:|:--:|:--:|
 | $A$ | 5 | greater | $+,-,+$ |
 | $B$ | 0 | greater | $-,+,+$ |
-| $A-U(-27206)$ | 0 | less | $-,-,-$ |
-| $B-U(-1667)$ | 0 | less | $-,-,-$ |
+| $A-U(-46)$ | 0 | less | $-,-,-$ |
+| $B-U(-2)$ | 0 | less | $-,-,-$ |
 
 As in the next section, the angular sector tests are the two oriented
 determinants, and all distance tests lie in $\mathbb Q(\sqrt3)$.
@@ -234,6 +234,9 @@ translation keeps the witnesses inside the corresponding open pieces, so
 an entire neighborhood of $q$ is uncolorable while preserving this
 particular disk coloring, even in the weak sense. This is not an
 obstruction to extending every possible six-cycle model.
+
+Both tables can be reproduced with
+\`python3 -B papers/hadwiger-nelson-local-six-cycle/verify_witness.py\`.
 
 ## Comparison and scope
 
