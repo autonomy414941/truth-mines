@@ -46,3 +46,9 @@ The wider half-disk uses 43,532 tests, 277 transfers and maximum
 depth 24, with no unresolved leaf. The interval extends past
 the most distant real exceptional reconstruction value d=4,
 which is outside this side domain and covered separately.
+
+On the negative side the same factored fallback now permits
+the threshold `S=5.75=23/4`. The replay uses 834 tests,
+109 geometric/prior transfers and maximum depth 15, with no
+unresolved leaf. The two side bounds now restrict the real part
+to `-23/4 < Re d < 33/8`.

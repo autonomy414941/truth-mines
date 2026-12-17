@@ -272,7 +272,7 @@ function factoredSmall(T){
 function top(D,side){
  const z=seeds(coeff(pp,point(mid(D))));if(!z)return false;
  const L=z.map(c=>rootJet(D,pp,c));if(L.some(a=>!a)||L.some((a,i)=>L.slice(0,i).some(b=>normlo(cs(a.box,b.box))<=0)))return false;
- for(const k of L){const t=reconstruct(D,k);if(!t||!((side===1&&factoredSmall(t))||affineTest(t,k)))return false;}return true;
+ for(const k of L){const t=reconstruct(D,k);if(!t||!(factoredSmall(t)||affineTest(t,k)))return false;}return true;
 }
 function runSide(S,sign){
  const r=up(1/S),todo=[(sign===1?[0,r]:[-r,0]).concat([0,up(1/(2*S)),0])];let n=0,skip=0,max=0;
@@ -288,5 +288,5 @@ function runSide(S,sign){
  console.log(S,sign,n,skip,max);
 }
 const S0=S;
-runSide(6,-1);
+runSide(5.75,-1);
 runSide(4.125,1);
