@@ -99,6 +99,130 @@ for w in words:
 print("66 words; all mask and antipodal checks passed")
 ~~~
 
+## A sparse spanning-cycle extension
+
+A palette *type* is a value of the maximal palette occurring on a set
+of positive angular measure. Fix a simple transition six-cycle through
+all six labels. Consider these classes of centres:
+* those with at most three palette types;
+* those with exactly four palette types, at least one of them a triple.
+
+The first class is locally finite (even across different six-cycles).
+The union of the second classes has zero one-dimensional Hausdorff
+measure. More precisely, after fixing the cyclic order and the exact
+family of types, the second class is discrete in its relative topology;
+the binary cases, and the nonbinary family of type
+`(5,7,18,40)` below, are locally finite even at limits outside the class.
+This does not give local finiteness of the entire cyclic-centre locus,
+and by itself it does not provide the isolated core disks used by the
+interface extraction of [158, Section 7].
+
+### Finite angular-family reduction
+
+The global cap of three and the avoiding traces for all six cycle
+edges imply that every palette is either a nonedge pair of that cycle
+or a triple. Two types cannot have full union by independent-angle
+transfer. Every type has a disjoint neighbour type because palettes
+are disjoint at angular separation κ. A type is *strict* if its
+union with some other type has size five. Its essential angular
+support is strictly separated from its own shifts by ±κ by [158]'s
+strict-state lemma: if the groups overlap, remove the overlap from
+one of them before invoking the lemma. This does not change the union.
+
+At almost every starting angle, read its palette word at all six
+positions spaced by κ. Each consecutive pair, including the wrap,
+is disjoint. Consider the closed essential angular supports of these
+words; their finite union is the circle. If two word supports touch,
+no strict type in one word can occur in the other at an adjacent
+position. Indeed, the corresponding two shifted support points of
+that type would have angular difference κ. Consequently, the graph
+on all combinatorially admissible words with this necessary contact
+condition has a component containing every actually used word.
+Otherwise the disjoint unions of word supports by components would
+disconnect the circle. This component is invariant under cyclic shift:
+the graph is shift-invariant and the shift takes any supported word
+to another supported word. Its words together use every type.
+
+The finite verifier below enumerates the candidate families that
+contain a triple and have at most four types. Of 36 two-type families
+and 216 three-type families none passes. Of 1,406 four-type families,
+984 pass; 936 of these have a pair of labels hitting every type and
+therefore give binary centres. The 48 exceptions are represented,
+up to dihedral relabelling of the fixed six-cycle, by
+`(5,7,18,40)`, `(5,13,18,40)`, `(5,18,19,40)`,
+`(5,18,21,40)` and `(9,11,18,36)`,
+where a mask is the sum of 2^i for the zero-based labels it contains.
+Each exceptional family is three disjoint pairs partitioning the
+colours and one extra triple containing one of these pairs.
+
+For families with no triple and at most three types, the graph of
+disjoint pair types has no isolated vertex. One type alone is
+impossible. With two types the centre is binary. With three, either
+the graph is a path, whose two endpoint pairs intersect and whose
+middle pair is disjoint from both (giving a binary witness), or the
+three pairs are disjoint and partition the labels. The latter is
+the same three-pair code but without any augmented state.
+
+### Continuity on a fixed family
+
+The binary centres are locally finite by [158]'s uniform separation,
+taking the finite union over possible hitting pairs. For each
+nonbinary family, call the partition pairs its groups, and, if a
+triple is present, call its contained pair the augmented group.
+Each palette contains exactly one full group, defining the code
+used above. The transition edges need not include all cross-pair
+edges. In a two-label palette, both labels of its pair can individually
+be forced by avoiding traces for incident cycle edges. At a triple
+palette, a trace avoiding a cycle edge incident to the extra label
+has total weight one on the augmented pair.
+
+Take a sequence of centres in the fixed family converging to another
+centre of the same family. Choose one avoiding trace per cycle edge
+at each centre and take simultaneous weak-star limits of these
+traces and of the group indicators. Where a limiting indicator
+for a nonaugmented group is positive, both labels of that group
+belong to the limiting maximal palette: each coordinate dominates
+the group indicator after summing finitely many traces, as in the
+complete three-pair argument. Where an augmented indicator is
+positive, at least one label of the augmented pair belongs to
+the limiting palette, by the same domination using the sum of the
+two coordinates. No two indicators can both be positive:
+two full pairs exceed the cap of three, and a nonaugmented full
+pair together with any augmented label is absent from the fixed
+family. The pure limiting indicators agree with the group code
+of the limiting centre: a full pair specifies its group, and the
+presence of an augmented label alone still specifies the augmented
+group within this particular family. Hence the group indicators
+converge in angular L1.
+
+This is exactly the continuity hypothesis used by the separation
+argument above. That argument after the continuity step uses
+only the three-pair code, disjointness at angular step κ, angular
+L1 convergence and palette transfer; it does not use the transition
+graph. Thus no point of a fixed exceptional family is an accumulation
+point of other points of that family. A discrete subspace of the
+plane is countable, by choosing for each point a member of a countable
+base that intersects the subspace only at that point. The finite
+union over labelled cycles and families remains countable.
+
+In the pair-only case, both labels of each group are forced by
+traces, so the code and L1 convergence are obtained even if an
+ambient limit was not specified to have the same family. The same
+works for `(5,7,18,40)`: the triple mask 7 has pair mask 5
+and the extra label is adjacent in the six-cycle to both members
+of that pair, so each pair label is individually forced. At any
+such limit, positivity of a group indicator again forces both
+its labels, and the cap of three makes the limit a pure code.
+Every palette at the limit consequently contains exactly one of the
+three partition pairs, enough to apply the unchanged separation
+argument. This proves the stated local finiteness, including limits
+outside the specified families.
+
+Run the exact finite check with
+`python3 -B papers/hadwiger-nelson-three-pair-cores/verify_sparse_families.py`.
+It checks the classification, not the analytic transfer or separation
+arguments.
+
 ## Reference
 
 [158] OpenAI, [The Euclidean plane is not five-colorable](https://github.com/openai/math/tree/main/preprints/The-Euclidean-plane-is-not-five-colorable-September-23-2026), 23 September 2026, especially Sections 5 and 6.
