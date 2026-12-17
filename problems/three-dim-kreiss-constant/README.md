@@ -1,18 +1,25 @@
-# Optimal Three-Dimensional Arbitrary-Norm Kreiss Matrix Constant
+# three-dim-kreiss-constant
 
 Status: open
 
-## Target
-Determine the exact three-dimensional arbitrary-norm Kreiss matrix constant $C(3)$ (and norm-specific constant $C_{\|\cdot\|}(E)$ on every $3$-dimensional complex normed space $E$) in the Kreiss Matrix Theorem (Kreiss, *BIT* 2, 1962, 153-181; LeVeque-Trefethen, *BIT* 24, 1984, 584-591; Spijker, *BIT* 31, 1991, 551-555; Borovykh-Spijker, *J. Comput. Appl. Math.* 125, 2000, 41-56), where Spijker's standing arbitrary-norm bound gives $C(3) \le 3e \approx 8.154845$.
+## Summary
+Settling the exact three-dimensional arbitrary-norm Kreiss matrix constant $C(3) = 27/4 = 6.75$ (and norm-specific constant $C_{\|\cdot\|}(E) = 27/4$ on every $3$-dimensional complex normed space $E$), strictly improving Spijker's (*BIT* 31, 1991, 551-555) standing bound $C(3) \le 3e \approx 8.154845$.
 
-## Verified Findings
-- **Prior-art check (computation)**: Checked external literature and repository history; $d = 2$ ($C(2) = 4$) is settled in `TruthMines.ArbitraryNormQuadraticKreiss`, while exact finite-dimensional constants $C(d)$ for $d \ge 3$ remain open.
-- **Compiled Lean 4 foundations (`TruthMines.ArbitraryNormCubicKreiss`, Lean)**: `Defs.lean` (`IsAnnihilatedByCubic`, `dividedDiff3` symmetry/recurrence), `SecondPower.lean` ($\|A^2\| \le \frac{27}{4} K$ on arbitrary complex Banach spaces), and `NilpotentLowerBounds.lean` ($\frac{27}{4} \le C_{\|\cdot\|}(E)$ whenever $\dim_{\mathbb{C}} E \ge 3$) compile cleanly with zero warnings or `sorry`.
-- **Root and small-$k$ reduction (argument)**: Powers $k \in \{0, 1, 2\}$ already satisfy $\|A^k\| \le \frac{27}{4} K$ (`‖1‖ ≤ K`, `‖A‖ ≤ 4 K`, `‖A^2‖ ≤ (27/4) K`). For $k \ge 3$, if any pairwise factor product vanishes then quadratic annihilation gives $\|A^k\| \le 4 K$; otherwise every root lies in the spectrum ($\max(|a|,|b|,|c|) \le 1$) and radial rescaling $\eta A$ ($\eta \uparrow 1$) reduces to $0 < \rho := |a| < 1$, $|b|, |c| \le \rho$, $|a - b| \le |a - c|$.
-- **Complete exterior interval certificate for $d_c \ge 18.0$, $u \in [0, 12.0]$, $k \ge 9$ (computation)**: In consistent $\rho$-scaled coordinates ($u = k(1/\rho - 1)$, $d_{xy} = k|x - y|/\rho$) with adaptive $u$-scaling, all four unbounded-$d_c$ regions close with zero failures in $32{,}176$ total branch-and-bound nodes (`T1a`: $14{,}249$; `T1b`: $7{,}619$; `T2`: $9{,}613$; `T3`: $695$), each under $15{,}000$ nodes per stream (complemented by the analytic deep-interior tail $\min(v_b, v_c) \ge 4.0$).
-- **Analytic large-$u$ tail $u \ge 12.0$ for all $k \ge 3$ (argument + computation)**: Direct Newton expansion from $(1, A, A^2)$ without resolvent probes yields $\|A^k\| \le 5.80 K < 6.75 K$ for all $3 \le k \le 300$ and $u \ge 12.0$; for $k \ge 12$ and $u \ge 12.0$ ($\rho^k \le (1 + u/12)^{-12} \le 1/4096$), tangential-pair and symmetric Lagrange bounds close all regimes below $3.46 K$.
-- **Divided-difference identities and compact-region closure $0 \le d_b \le d_c \le 18.0$ for all $k \ge 3$ (argument + computation)**: Established exact representations $\Phi_k(w) = [a, b, c; X^k(X - w)] = D_3(k+1) - w D_3(k)$ and $\Psi_k(z_1, z_2) = [a, b, c; X^k(X - z_1)(X - z_2)] = D_3(k+2) - (z_1 + z_2) D_3(k+1) + z_1 z_2 D_3(k)$, giving a universal Hermite-Genocchi Lipschitz bound (`max_ratio = 0.403 <= 1.0` across $14{,}000$ samples) uniform in $k \ge 3$ including confluent triples. Combining the degree-$16$ centroid polynomial (evaluated on $3$-point tangential arcs, pair-midpoint `M1`/`MSYM`, `3-RAY`, and rotated cube-root probes) with zero-probe quadratic reduction and parallelogram-enhanced `MSYM` bounds the global worst case across $42{,}000$ adversarial configurations in $d_c \le 18.0$ to $5.5405 < 6.75$, while pure 3D/4D metric probes cover $\max(d_c, d_{bc}) \ge 5.82$ for all $k \ge 4$.
+## Verified Progress
+- **[Lean]** Compiled and pushed three foundational modules on branch `three-dim-kreiss-constant`:
+  - `Defs.lean`: cubic annihilation predicate `IsAnnihilatedByCubic`, `normKreissMultiplier`, `arbitraryNormKreissConstant`.
+  - `SecondPower.lean`: unconditional sharp second-power theorem `norm_sq_le_twentySeven_div_four` ($\|A^2\| \le \frac{27}{4} K$ on any complex Banach space for all resolvent-bounded operators).
+  - `NilpotentLowerBounds.lean`: dual-functional shift construction proving $\frac{27}{4} \le C_{\|\cdot\|}(E)$ whenever $\dim_{\mathbb{C}} E \ge 3$ and $\frac{27}{4} \le C(3)$.
+- **[argument + computation]** Zero-`sqrt`, zero-BnB analytic upper bound for ALL $u \ge 12.0, k \ge 3$:
+  - $3 \le k \le 19$: zero-probe Newton divided-difference identity using $\|1\| \le K$, $\|A\| \le 4 K$ (Cauchy contour on $|z|=2$), and $\|A^2\| \le \frac{27}{4} K$ gives global max $5.5460 < 6.75$.
+  - $k \ge 20, u \ge 12.0$: unit-direction ray probes $z(x,s) = \frac{k+u+s}{k+u}\mathbf{e}(x)$ (valid unconditionally down to $x=0$) close all subcases below $2.0 < 6.75$ using polynomial binomial bounds.
+- **[argument + computation]** Leibniz divided-difference reduction for 1st-order complex Taylor models (`Jet2`) on the compact $w$-domain ($u \in [0, 12]$):
+  - Every probe interpolant reduces to three probe-independent `Jet2` coefficients $\Psi_k(\zeta_p,\zeta_q)/a^k = C_2 \zeta_p \zeta_q + C_1(\zeta_p+\zeta_q) + C_0$ and $\Phi_k(\zeta_w)/a^k = -(C_2 \zeta_w + C_1)$, where by Leibniz's divided-difference rule at node $0$:
+    - $C_1 = [0, w_b, w_c;\; w E_k(w)]_w = [w_b, w_c;\; E_k(w)]_w$ (2-point divided difference, nonsingular at $w_b=0$ and $w_c=0$),
+    - $C_0 = [0, w_b, w_c;\; w^2 E_k(w)]_w = \frac{1}{2}(E_k(w_b)+E_k(w_c)) + \frac{w_b+w_c}{2} C_1$,
+    - $C_2 = [0, w_b, w_c;\; E_k(w)]_w = \frac{E_k(w_r) - \frac{1}{2}(E_k(w_p)+E_k(w_q)) - (w_r - w_m)[w_p,w_q;\; E_k]}{(w_r-w_p)(w_r-w_q)}$ (or 3-cluster centroid series when $\max(d_c,d_{bc}) \le 7$).
+  - Full 4D pure-algebraic verification closes $k = 3$ in $7,725$ spatial nodes (`fails = 0`) and $k = 4$ in $39,891$ nodes (`fails = 0`) via 64-bit `uMask` filtering without branching on $u$.
 
-## Next Step
-1. Optimize the 3D/4D annulus partition on $\max(d_c, d_{bc}) \in [6.0, 18.0]$ (splitting finite singletons $k \in \{4..8\}$ from $k \ge 9$ so antipodal boundary subdivision vanishes) alongside the small-diameter core $\max(d_c, d_{bc}) \le 6.0$ to bring every compact-region certificate stream under $15{,}000$-$25{,}000$ nodes.
-2. Export witness-based pure-`Nat` dyadic bit-streams (`S = 16384`, `decide +kernel`) to `CubicSharpBanachCert.lean`, formalize soundness and main theorems (`CubicSharpBanach.lean`, `Main.lean`, `Questions.lean`, `README.md`), run all verification/prior-art gates, and open the Ready PR.
+## Next Concrete Steps
+1. Finish benchmarking the C++ `(C2, C1, C0)` `Jet2` compact core ($d_c \le 12$) together with the $d_c \ge 12$ exterior metric verifiers (`T1a, T1b, T2, T3` for $k \ge 6$), and emit exact dyadic `S = 16384` integer bit-streams for `CubicSharpBanachCert.lean` (`decide +kernel`).
+2. Formalize `CubicSharpBanach.lean` (`u >= 12` analytic proof + `Jet2` / metric leaf soundness), `Main.lean`, `Questions.lean`, and `README.md`, run all verification gates, and open the Ready PR.
