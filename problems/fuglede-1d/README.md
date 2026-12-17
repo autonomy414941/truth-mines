@@ -1,6 +1,6 @@
 # One-Dimensional and Finite Cyclic Fuglede Conjecture
 
-Status: open
+Status: parked
 
 ## Target
 Prove or refute Fuglede's spectral-set conjecture in dimension one: a bounded measurable set $\Omega \subset \mathbb{R}$ of positive Lebesgue measure is spectral if and only if it tiles $\mathbb{R}$ by translations (equivalently, by Dutkay–Lai 2014 and Fu–Song `arXiv:2607.19858`, prove or refute the spectral-to-tiling direction $S\text{-}T(\mathbb{Z}_N)$ for all finite cyclic groups $\mathbb{Z}_N$).
