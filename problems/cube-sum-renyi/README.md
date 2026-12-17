@@ -204,4 +204,4 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Draft #717 (59f5169a): h4 alpha=3/2, all nonnegative densities at L2 distance <=39/500, dimension-free, no marginal or pointwise cap. Clipped noisy Fenchel, exact rational margin >.016369. Independent analytic review requested; larger radii/general conjecture remain open.
+Draft #717 (59f5169a): general local L2 radius .078. New global candidate: independent input bit noise exactly induces an Ehrenfest count chain; one-coordinate Dirichlet sign on fourfold convolution image would prove Gu at alpha=3/2. Arbitrary and conditional count laws fail; exploit common slice convolutions. No random counter in dimensions 2-5; no proof.
