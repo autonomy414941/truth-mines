@@ -1215,6 +1215,45 @@ a contradiction. This does not assert a measurable bipartition
 or exclude resonant supports or continuous radial mixtures with
 dependencies between radii.
 
+### A single balanced radius pair never yields the required weight bound
+
+The exceptional parameters can also be excluded **for one pair only**.
+Let r²+s²=4. At least one of the two individual circle graphs is
+bipartite. Hence, for a finite weighted graph supported on the
+two circles, there is an independent set of at least half of the
+total vertex weight *on that bipartite circle*. In particular if
+the total shell weights are equal, as required for a balanced
+two-shell certificate, this is at least one quarter of the total
+weight. Without that balancing condition the quarter bound does
+not follow from this argument. If the two shells coincide there
+is just one bipartite circle and one can combine their weights.
+
+A radius less than one half has no internal unit edges. On any
+other circle the unit graph is a disjoint union of rotation
+orbits for the unit chord angle. It is nonbipartite only if the
+rotation is a root of unity of odd order. Suppose both circles
+are nonbipartite and let their nontrivial odd-order rotations be
+ζ and η. The two squared radii are
+`r²=(2−ζ−ζ⁻¹)⁻¹` and `s²=(2−η−η⁻¹)⁻¹`.
+Reduce at any prime above 2 in the cyclotomic compositum.
+Distinct odd-order roots of unity remain distinct under such
+reduction: if their ratio was an odd-order root congruent to 1,
+the linear term of its odd-power binomial expansion would have
+strictly lower positive valuation than every higher term.
+In particular both denominators are units, since in the residue
+field of characteristic 2, z+z⁻¹=0 forces z=1.
+
+Now r²+s²=4 implies that the two inverse denominators have equal
+reductions, and thus that ζ+ζ⁻¹ and η+η⁻¹ have equal reductions.
+The residues of η and η⁻¹ must be the same two roots of the
+quadratic as the residues of ζ and ζ⁻¹. Injectivity on the
+odd-order roots implies η=ζ or η=ζ⁻¹. It follows that r²=s²=2.
+But at squared radius 2 the value ζ+ζ⁻¹ would be 3/2, a rational
+noninteger and hence not an algebraic integer, contrary to being
+a sum of roots of unity. This proves the single-pair obstruction,
+including all angle resonances. Multiple radius pairs with
+edges between their bipartite shells are not covered.
+
 ## Reference
 
 [158] OpenAI, [The Euclidean plane is not five-colorable](https://github.com/openai/math/tree/main/preprints/The-Euclidean-plane-is-not-five-colorable-September-23-2026), 23 September 2026, especially Sections 5 and 6.
