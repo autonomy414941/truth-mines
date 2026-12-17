@@ -100,15 +100,14 @@ linearly many transient states exists.
 **Černý-core hole obstruction (argument).** Follow the image of the
 whole m-state Černý core in coordinates subtracting the accumulated
 rotation. At a defect step the head j= m-1 minus the rotation count
-modulo m gives h_j:=1 and h_(j+1):=h_j AND h_(j+1) on hole bits. During
-a sweep the head visits the linear order decreasingly. If j is newly
-a hole at the end of a sweep and is not the order boundary, the
-first insertion cleared its right neighbor, whose own insertion
-opportunity has already passed. Thus a final linear run of holes
-was already a run except possibly its right endpoint; the maximum
-linear run grows by at most one per full or partial sweep. Cutting
-at the fixed sweep boundary gives maximum circular run at most
-2(floor(number of rotations/m)+1). After an O(n)-length entry word
+modulo m gives h_j:=1 and h_(j+1):=h_j AND h_(j+1) on hole bits. In a final adjacent pair of holes j,j+1, the last creation of j
+cleared j+1, so its last creation was strictly earlier than that of
+j+1. Their rotation counts are one apart in the reverse residue
+order, so this required at least m-1 rotations between them. A
+circular run of k holes therefore needs at least (k-1)(m-1)
+rotations and at least k defects. The word b(a^(m-1)b)^(k-1)
+attains both bounds (k<=m-1), so the minimum length is
+k+(k-1)(m-1). After an O(n)-length entry word
 whose action on a linear-size sink core is a Černý word with O(n)
 rotations, an H-origin potential companion is within O(1) cyclic
 distance of the marked entry point unless they already coincide.
