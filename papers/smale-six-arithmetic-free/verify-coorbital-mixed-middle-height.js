@@ -223,3 +223,4 @@ function run(region,emit){
 }
 
 run([-2,2,2,3],(n,h)=>console.log('central upper band:',n,'tests; maximum depth',h));
+run([-2,2,dn(1.6),2],(n,h)=>console.log('adjoining lower band:',n,'tests; maximum depth',h));

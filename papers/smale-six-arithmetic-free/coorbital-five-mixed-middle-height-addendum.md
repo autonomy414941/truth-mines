@@ -21,3 +21,8 @@ in this band, and all four integer endpoints are represented exactly.
 
 Run `node verify-coorbital-mixed-middle-height.js`. The interval
 replay and the proof are author checks, not independent review.
+
+The adjoining central band with imaginary part in [1.6,2] is
+also verified, so the full certified height range now starts
+at 1.6. The lower endpoint is rounded outward in the replay.
+No exceptional chart transfers are used in the adjoining band.
