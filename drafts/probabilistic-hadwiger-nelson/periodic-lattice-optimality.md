@@ -237,3 +237,80 @@ assignment on that residue class, but not the
 unrestricted three-colouring above. The latter is only
 a graph colouring on a dense measure-zero sampling
 set; no extension to the entire torus is inferred.
+
+## A spectral obstacle on the entire wave torus
+
+**Proposition.** The unit-distance graph on the full wave torus
+above has a vector \(5\)-colouring: its vertices can be assigned
+unit vectors such that the inner product at every edge is at most
+\(-1/4\). Consequently no translation-invariant nonnegative
+weighting of the unit edges can yield a Hoffman chromatic lower
+bound greater than five on this torus. This does not imply an
+ordinary five-colouring or decide ordinary six-colourability.
+
+Let \(P=2p\). Use the following frequencies and positive weights:
+\[
+ \begin{array}{c|rrrrrrrr}
+ (P,n)&(1,1)&(5,1)&(4,2)&(6,0)&(9,1)&(2,0)&(10,0)&(2,4)\\
+ w   &477&150&90&86&53&51&15&8 .
+ \end{array}
+\]
+For each frequency, its reflections
+\((\pm p/L,\pm 2n/3)\) are in the dual lattice:
+\(p+n/2\) is integral, and the parity condition survives
+each reflection. (The signs may give duplicates, which cause
+no problem.) Let \(F\) denote the normalized weighted
+average of their cosines, so
+\[
+ F(x,y)=\frac1{930}\sum_{(P,n)}
+   w \cos(\pi P x/L)\cos(4\pi n y/3).
+\]
+Expanding each cosine of a difference as the inner product
+of a sine-cosine pair gives a real finite-dimensional
+unit-vector embedding of the torus with inner products
+\(F(z-z')\), by assigning each reflected Fourier character
+its normalized weight. In particular it suffices to show
+\(F(\cos\theta,\sin\theta)\le-1/4\).
+
+The integer verifier checks 8,193 angles in the first
+quadrant, exactly parameterized by
+\(\tan(\theta/2)=j/8192\), \(0\le j\le8192\).
+Both sine and cosine of these angles are rational.
+Each argument to a cosine in \(F\) is then \(\pi\) times
+a rational number, and we reduce that number modulo two
+and reflect to \([0,1]\). For the reduced argument, use
+the alternating Taylor series with exact term rounding
+to \(10^{-18}\) at \(355/113\) in place of \(\pi\).
+The substitution error in each cosine is less than
+\(10^{-6}\), using for instance
+\(3.1415926<\pi<3.1415927\) and the derivative bound one.
+The integer comparisons certify \(F\le-252/1000\) at
+every grid point, including the propagated sine-cosine
+product errors. The angular derivative of \(F\) is bounded
+in magnitude by
+\[
+ \frac1{930}\sum w(\pi P/L+4\pi n/3)<10
+\]
+(using \(L>9/5\), \(\pi<22/7\)). The half-angle map is
+2-Lipschitz, so every first-quadrant angle is within
+\(1/8192\) of an inspected angle. Thus the bound for the
+whole quadrant is at most \(-252/1000+10/8192<-1/4\);
+the other quadrants follow by reflection. Run the check
+as follows:
+\`\`\`sh
+node drafts/probabilistic-hadwiger-nelson/verify-wave-torus-vector5.cjs
+\`\`\`
+
+For the asserted Hoffman obstruction, integrate \(F\)
+against any probability weighting of unit directions.
+Its average is at most \(-1/4\), so among the finitely many
+nonzero reflected Fourier frequencies some corresponding
+cosine eigenvalue is at most \(-1/4\). Here one may
+symmetrize the direction weighting under inversion,
+as for the undirected adjacency operator. The constant
+eigenvalue is 1, so \(1-1/m\) for bottom eigenvalue \(m\)
+is at most 5. The same vector colouring restricts to
+every finite subgraph of the torus. This rules out only
+the indicated two-point certificates; for example,
+higher-order clique and colour-consistency constraints
+could still force more than six ordinary colours.
