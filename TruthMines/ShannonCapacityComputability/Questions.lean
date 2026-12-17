@@ -56,9 +56,18 @@ reversible-automaton graph-capacity formulations of Alexander Meiburg,
   on **every** simple graph `G` on `Fin k` (`k ≥ 1`), so
   `1 = meiburgForwardFiniteTensorValue K_k < √k = meiburgForwardSpatialTensorValue K_k < k = meiburgForwardCommutingValue K_k`
   for every `k ≥ 2`.
-* **Conjecture 1 and finite- vs. infinite-dimensional equality under the literal Section 6.2
-  mixed-positivity condition (`0 ≤ U_{g,0} U_{0,g}† ≤ 1`) remain open** (since `attainedFockNPO`
-  does not satisfy that mixed inequality).
+* `MeiburgLiteralFiniteTensorValueEqIndepNumAllGraphs` &
+  `MeiburgLiteralCompleteGraphSpatialTensorEqOne` (**proved**, `LiteralMixedCollapse.lean`):
+  resolves the quantum tensor-product side of the literal Section 6.2 mixed-positivity formulation
+  (`0 ≤ U_{g,0} U_{0,g}† ≤ 1`), proving that across **all** finite bipartite dimensions
+  `d_A, d_B : ℕ` and **all** quantum operator assignments (`A_g, B_h, S, D, F`), both forward- and
+  backwards-closed literal Section 6.2 finite-dimensional quantum tensor-product suprema equal
+  `(G.indepNum : ℝ)` (`= α(G)`) on **every** nonempty finite simple graph `G` (`= 2 < √5 ≤ Θ(C_5)`
+  on `C_5`), while on complete graphs `K_k` (`k ≥ 1`) both unrestricted (infinite-dimensional)
+  spatial tensor-product suprema also equal `1`.
+* **Unrestricted infinite-dimensional spatial tensor-product values on non-complete graphs and
+  general non-tensor commuting-operator values (and thus Conjecture 1) under the literal Section 6.2
+  mixed-positivity condition (`0 ≤ U_{g,0} U_{0,g}† ≤ 1`) remain open.**
 * **Whether the Shannon zero-error capacity `Θ(G)` of finite simple graphs is Turing-computable in
   general remains open.**
 -/
@@ -210,5 +219,65 @@ theorem meiburgUnmixedConjecture1SpatialVsCommutingRefuted_proved :
     ⟨hfin, hspat, hcommF, _, hlt1, hlt2⟩
   exact ⟨hfin, by simpa [Fintype.card_fin] using hspat,
     by simpa [Fintype.card_fin] using hcommF, hlt1, hlt2⟩
+
+/-- **Universal Finite-Dimensional Quantum Tensor-Product Collapse to Classical `α(G)` Under the
+Literal Section 6.2 Mixed-Positivity NPO Model (Meiburg 2025, Section 6.2)**:
+For every `k ≥ 1` and every simple graph `G` on `Fin k`, across **all** finite bipartite Hilbert
+spaces `ℂ^{d_A} ⊗ ℂ^{d_B}` (`d_A, d_B : ℕ`) and **all** quantum operator assignments
+(`A_g, B_h, S, D, F`), both the Section 6.2 forward-closed finite-dimensional quantum
+tensor-product supremum `meiburgLiteralForwardFiniteTensorValue G` and the Algorithm-1
+backwards-closed supremum `meiburgLiteralBackwardFiniteTensorValue G` under `0 ≤ U_{g,0} U_{0,g}† ≤ 1`
+equal `(G.indepNum : ℝ)` (`= α(G)`). -/
+def MeiburgLiteralFiniteTensorValueEqIndepNumAllGraphs : Prop :=
+  ∀ (k : ℕ) [NeZero k] (G : SimpleGraph (Fin k)),
+    meiburgLiteralForwardFiniteTensorValue G = (G.indepNum : ℝ) ∧
+      meiburgLiteralBackwardFiniteTensorValue G = (G.indepNum : ℝ)
+
+theorem meiburgLiteralFiniteTensorValueEqIndepNumAllGraphs_proved :
+    MeiburgLiteralFiniteTensorValueEqIndepNumAllGraphs := by
+  intro k _ G
+  exact ⟨meiburgLiteralForwardFiniteTensorValue_eq_indepNum G,
+    meiburgLiteralBackwardFiniteTensorValue_eq_indepNum G⟩
+
+/-- **Exact Unrestricted Infinite-Dimensional Spatial Tensor-Product Collapse `= 1` on Complete
+Graphs Under the Literal Section 6.2 Mixed-Positivity NPO Model (Meiburg 2025, Section 6.2)**:
+For every `k ≥ 1`, on `K_k = (⊤ : SimpleGraph (Fin k))`, both finite-dimensional quantum
+tensor-product suprema and both unrestricted (infinite-dimensional) spatial tensor-product suprema
+under `0 ≤ U_{g,0} U_{0,g}† ≤ 1` equal `1`, eliminating the `1 < √k` complete-graph spatial
+tensor-product gap present under the unmixed Section 6.4.1 / Appendix B formulation (while
+infinite-dimensional spatial tensor-product values on non-complete graphs and general non-tensor
+commuting-operator values under literal Section 6.2 remain open). -/
+def MeiburgLiteralCompleteGraphSpatialTensorEqOne : Prop :=
+  ∀ (k : ℕ) [NeZero k],
+    meiburgLiteralForwardFiniteTensorValue (⊤ : SimpleGraph (Fin k)) = 1 ∧
+      meiburgLiteralBackwardFiniteTensorValue (⊤ : SimpleGraph (Fin k)) = 1 ∧
+      meiburgLiteralForwardSpatialTensorValue (⊤ : SimpleGraph (Fin k)) = 1 ∧
+      meiburgLiteralBackwardSpatialTensorValue (⊤ : SimpleGraph (Fin k)) = 1
+
+theorem meiburgLiteralCompleteGraphSpatialTensorEqOne_proved :
+    MeiburgLiteralCompleteGraphSpatialTensorEqOne := by
+  intro k _
+  have hspatialF : meiburgLiteralForwardSpatialTensorValue (⊤ : SimpleGraph (Fin k)) = 1 :=
+    meiburgLiteralForwardSpatialTensorValue_top_eq_one
+  have hspatialB : meiburgLiteralBackwardSpatialTensorValue (⊤ : SimpleGraph (Fin k)) = 1 :=
+    meiburgLiteralBackwardSpatialTensorValue_top_eq_one
+  have hfinF : meiburgLiteralForwardFiniteTensorValue (⊤ : SimpleGraph (Fin k)) = 1 := by
+    refine le_antisymm ?_ ?_
+    · have hle := meiburgLiteralForwardFiniteTensorValue_le_indepNum (⊤ : SimpleGraph (Fin k))
+      have hlo := indepNum_le_meiburgLiteralForwardSpatialTensorValue (⊤ : SimpleGraph (Fin k))
+      linarith
+    · rcases (⊤ : SimpleGraph (Fin k)).exists_isNIndepSet_indepNum with ⟨s, _, _⟩
+      have hpos : 1 ≤ (⊤ : SimpleGraph (Fin k)).indepNum := by
+        let g₀ : Fin k := 0
+        have hind : (⊤ : SimpleGraph (Fin k)).IsIndepSet (({g₀} : Finset (Fin k)) : Set (Fin k)) := by
+          intro x hx y hy hne
+          simp only [Finset.coe_singleton, Set.mem_singleton_iff] at hx hy
+          exact False.elim (hne (hx.trans hy.symm))
+        simpa using hind.card_le_indepNum
+      rw [meiburgLiteralForwardFiniteTensorValue_eq_indepNum]
+      exact_mod_cast hpos
+  have hfinB : meiburgLiteralBackwardFiniteTensorValue (⊤ : SimpleGraph (Fin k)) = 1 := by
+    rw [← meiburgLiteralForwardFiniteTensorValue_eq_backward, hfinF]
+  exact ⟨hfinF, hfinB, hspatialF, hspatialB⟩
 
 end TruthMines.ShannonCapacityComputability

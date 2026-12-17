@@ -1,12 +1,13 @@
 import TruthMines.ShannonCapacityComputability.FifoCommutingValue
 import TruthMines.ShannonCapacityComputability.LiteralMixedCondition
+import TruthMines.ShannonCapacityComputability.LiteralMixedCollapse
 import TruthMines.ShannonCapacityComputability.StronglyConnectedReversible
 import TruthMines.ShannonCapacityComputability.GeneralReversibleCapacity
 
 /-!
-# Meiburg's Reversible-Automaton Capacity Equality and Unmixed Quantum NPO Separations
+# Meiburg's Reversible-Automaton Capacity Equality, Unmixed Quantum NPO Separations, and Literal Section 6.2 Quantum Tensor-Product Collapse
 
-Main entry point for `TruthMines.ShannonCapacityComputability`, establishing three machine-checked
+Main entry point for `TruthMines.ShannonCapacityComputability`, establishing four machine-checked
 results on the quantum and finite-automaton graph-capacity formulations of Alexander Meiburg,
 *"Bounding the Graph Capacity With Quantum Mechanics and Finite Automata"*,
 *IEEE Transactions on Information Theory* **71**(5), 3305–3316 (May 2025),
@@ -112,12 +113,44 @@ exact commuting-operator value on **every** nonempty finite simple graph `G`:
   `(⊤ : SimpleGraph V)` with `2 ≤ |V|`,
   `1 = meiburgForwardFiniteTensorValue ⊤ < √|V| = meiburgForwardSpatialTensorValue ⊤ < |V| = meiburgForwardCommutingValue ⊤`.
 
+### 4. Quantum Tensor-Product Collapse Under the Literal §6.2 Mixed-Positivity Formulation (`LiteralMixedCollapse.lean`)
+
+Upgrading `LiteralMixedCondition.lean` from `0`–`1` reversible-DFA embeddings (`U_{g,0} = T_g ⊗ I_k`,
+`U_{0,g} = I_k ⊗ T_g`, `D = diag`) to **arbitrary** quantum tensor-product operator models
+(`A_g, B_h, S, D, F`), complex polarization on product vectors shows that under
+`0 ≤ U_{g,0} U_{0,g}† ≤ 1` and `S * U_{g,0} = U_{0,g} * S` (`S² = 1`), every symbol admits a unit
+phase `ω_g ∈ ℂ` (`‖ω_g‖ = 1`) and self-adjoint operators `P_g = star P_g`, `Q_g = star Q_g` such
+that `A_g = ω_g • P_g`, `B_g = ω_g • Q_g`, and `0 ≤ P_g ⊗ Q_g ≤ 1` (`‖P_g ⊗ Q_g‖ ≤ 1`), making
+Algorithm-1 backwards closure equivalent to §6.2 forward closure across all spatial tensor-product
+models (`meiburgLiteralForwardSpatialTensorValue_eq_backward`,
+`meiburgLiteralForwardFiniteTensorValue_eq_backward`):
+
+* **Universal finite-dimensional quantum tensor-product collapse to classical `α(G)` on every
+  nonempty finite simple graph (`meiburgLiteralForwardFiniteTensorValue_eq_indepNum`,
+  `meiburgLiteralBackwardFiniteTensorValue_eq_indepNum`,
+  `meiburgLiteralFiniteTensorValues_cycleGraph5_lt_shannonCapacity`)**:
+  Via a Schmidt / matrix-rank subspace filtration `rankSub 0 ⊆ rankSub 1 ⊆ ⋯ ⊆ rankSub d_A` on
+  `ℂ^{d_A} ⊗ ℂ^{d_B}`, for **every** nonempty finite simple graph `G`, **every** `d_A, d_B : ℕ`, and
+  **every** quantum operator assignment (`A_g, B_h, S, D, F`), both forward- and backwards-closed
+  literal §6.2 finite-dimensional quantum tensor-product suprema equal `(G.indepNum : ℝ)` (`= α(G)`).
+  In particular, on `C_5` both suprema equal `2 < √5 ≤ Θ(C_5)` across all finite dimensions and all
+  quantum operator assignments.
+* **Exact infinite-dimensional spatial tensor-product collapse `= 1` on complete graphs
+  (`meiburgLiteralForwardSpatialTensorValue_top_eq_one`,
+  `meiburgLiteralBackwardSpatialTensorValue_top_eq_one`)**:
+  On every nonempty complete graph `(⊤ : SimpleGraph V)`, **every** unrestricted (finite, countably
+  infinite, or non-separable) spatial tensor-product model on `ℓ²(α × β)` (`α, β : Type*`) under
+  either forward or backwards literal §6.2 closure satisfies `lam ≤ 1`, proving
+  `meiburgLiteralForwardSpatialTensorValue ⊤ = meiburgLiteralBackwardSpatialTensorValue ⊤ = 1`
+  (eliminating the `1 < √|V|` finite- vs. infinite-dimensional spatial tensor-product gap on
+  complete graphs under the literal §6.2 mixed condition).
+
 ### Explicit Open Scope Boundaries
 
-* **Literal §6.2 mixed-positivity formulation remains open:** Because `attainedFockNPO` and
-  `attainedFifoNPO` use the unmixed §6.4.1 / Appendix-B partial-isometry transition constraints
-  rather than `0 ≤ U_{g,0} U_{0,g}† ≤ 1`, both Conjecture 1 and finite- vs. infinite-dimensional
-  equality under the literal §6.2 mixed inequality remain open.
+* **Remaining open questions under the literal §6.2 mixed-positivity formulation:** Unrestricted
+  infinite-dimensional spatial tensor-product values on non-complete graphs (e.g. orthogonality
+  graphs) and general non-tensor commuting-operator values (and thus Conjecture 1) under the literal
+  §6.2 mixed inequality `0 ≤ U_{g,0} U_{0,g}† ≤ 1` remain open.
 * **Shannon capacity computability remains open:** Under the unmixed formulation,
   `meiburg_commuting_values_exceed_shannonCapacity` and
   `meiburg_theorem11_join_amplification_diverges` show that the commuting-operator relaxation
@@ -396,5 +429,24 @@ theorem meiburg_reversibleCapacity_eq_shannonCapacity_vertexTransitive
       reversibleCapacity G = shannonCapacity G :=
   ⟨sccReversibleCapacity_eq_shannonCapacity_of_isVertexTransitive hvt,
    reversibleCapacity_eq_shannonCapacity_of_isVertexTransitive hvt⟩
+
+/-- **Quantum Tensor-Product Collapse Under Meiburg's Literal §6.2 Mixed-Positivity Formulation**:
+For every nonempty finite simple graph `G : SimpleGraph V`, both forward- and backwards-closed
+literal §6.2 finite-dimensional quantum tensor-product suprema across all `ℂ^{d_A} ⊗ ℂ^{d_B}`
+(`d_A, d_B : ℕ`) and all quantum operator assignments equal `(G.indepNum : ℝ)` (`= α(G)`), while on
+complete graphs `(⊤ : SimpleGraph V)` both unrestricted (infinite-dimensional) spatial
+tensor-product suprema also collapse to `1`. (Infinite-dimensional spatial tensor-product values on
+non-complete graphs and general non-tensor commuting-operator values under literal §6.2 remain
+open.) -/
+theorem meiburg_literalMixed_quantum_tensor_collapse
+    {V : Type*} [Fintype V] [Nonempty V] (G : SimpleGraph V) :
+    meiburgLiteralForwardFiniteTensorValue G = (G.indepNum : ℝ) ∧
+      meiburgLiteralBackwardFiniteTensorValue G = (G.indepNum : ℝ) ∧
+      meiburgLiteralForwardSpatialTensorValue (⊤ : SimpleGraph V) = 1 ∧
+      meiburgLiteralBackwardSpatialTensorValue (⊤ : SimpleGraph V) = 1 :=
+  ⟨meiburgLiteralForwardFiniteTensorValue_eq_indepNum G,
+   meiburgLiteralBackwardFiniteTensorValue_eq_indepNum G,
+   meiburgLiteralForwardSpatialTensorValue_top_eq_one,
+   meiburgLiteralBackwardSpatialTensorValue_top_eq_one⟩
 
 end TruthMines.ShannonCapacityComputability
