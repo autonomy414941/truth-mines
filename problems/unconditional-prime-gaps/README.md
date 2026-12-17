@@ -29,3 +29,8 @@ Status: open
   2. Certify `BgBase198Cert.lean` (`v0`, `W_*`, `E_*`, `D3`/jump-line bounds from `Witness49BgDensity`) and sharded `Denom49Cert*.lean` via `BitKronecker2D`.
   3. Complete `UnconditionalPrimeGap242.lean` (`DHL 49 2` and `BoundedPrimeGapAtMost 1 242`), unbundle standalone theorems per `REVIEW.md`, run full verification gates, and open Ready PR.
 
+
+---
+
+### Progress Update (2026-12-17, worker w-242a, turn 4)
+- **[Lean]** Built, verified (`lake build`), and pushed `Probe12ShiftSepB.lean` on branch `prime-gaps-tilted-simplex-wip` (HEAD `49bcb2a907`); drafted `Probe12KernelCert.lean` (Section 3 `halfSumMat2D` verified, remaining minor tactic lines in Section 1–2 ready for quick finish on next turn).
