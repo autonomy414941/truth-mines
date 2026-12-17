@@ -1,21 +1,21 @@
 module
 
-public import TruthMines.CompositionVandermonde.SmallAlphabets
+public import TruthMines.CompositionVandermonde.Recurrence
 public import TruthMines.Composition.Factorial
 public import TruthMines.Composition.Benchmark
 public import Mathlib.Analysis.SpecialFunctions.Stirling
 public import Mathlib.Data.Nat.Choose.Vandermonde
 
 /-!
-# Fixed-alphabet Local-CLT asymptotic rate bound and separation from multinomial entropy
+# One-dimensional binomial Local-CLT and entropy primitives for fixed-alphabet asymptotics
 
-For every fixed alphabet size `q ≥ 2`, we establish the two-sided Local-CLT asymptotic
-for `log (inverseChance q k)` and the asymptotic lower bound for D'yachkov, Polyanskii,
-Vorobyev and Shchukin's multinomial Shannon-entropy benchmark `Composition.benchmark q h`
-by induction on `q` via 1D binomial projections. Choosing `m ≍ s^(3/4)` in our even and odd
-multi-band Vandermonde bounds `compEvenBound` and `compOddBound` yields a unified all-order
-upper bound `compVandermondeRate q h` (covering both even and odd `h ≥ 3`) that eliminates
-the entire `+(q - 1) / (2 h)` second-order constant of `Composition.benchmark q h`.
+Establishes two-sided Robbins-Stirling bounds, Hoeffding/Chernoff tail bounds outside the
+`n^(5/8)` window `windowRadius`, a MeasureTheory-free Gaussian grid-sum limit, and the 1D
+binomial collision-square and Shannon-entropy asymptotics used by `Asymptotic.lean` to derive
+the fixed-`q`, all-order `((q - 1) - ε) / (2 h)` second-order improvement over
+D'yachkov, Polyanskii, Shchukin and Vorobyev's multinomial entropy benchmark
+`Composition.benchmark q h` (extending the binary `q = 2` bound of
+`TruthMines/VandermondeSums` to arbitrary fixed alphabets `q ≥ 3`).
 -/
 
 @[expose] public section

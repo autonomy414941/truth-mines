@@ -3,15 +3,18 @@ module
 public import TruthMines.CompositionVandermonde.LocalCLT
 
 /-!
-# Fixed-alphabet Local-CLT rate bound and full `(q - 1) / (2 h)` separation from entropy
+# Fixed-alphabet Local-CLT rate bound and second-order `(q - 1) / (2 h)` improvement over entropy
 
-By induction on `q` via 1D binomial projections (`LocalCLT.lean`), we establish the exact
-Local-CLT asymptotic for `log (inverseChance q k)` and the matching asymptotic lower bound for
-D'yachkov, Polyanskii, Vorobyev and Shchukin's multinomial Shannon-entropy benchmark
+By induction on `q` via 1D binomial projections (`Recurrence.lean`, `LocalCLT.lean`), we establish
+the two-sided Local-CLT asymptotic for `log (inverseChance q k)` and the matching asymptotic lower
+bound for D'yachkov, Polyanskii, Shchukin and Vorobyev's multinomial Shannon-entropy benchmark
 `Composition.benchmark q h`. Evaluating our even and odd Vandermonde bounds at
 `m(s) = (⌊√s⌋ + 1)(⌊s^(1/4)⌋ + 1) ≍ s^(3/4)` yields a unified all-order upper bound
-`compVandermondeRate q h` (for all `q ≥ 2` and `h ≥ 3`, both even and odd) that eliminates
-the entire `+(q - 1) / (2 h)` second-order term of `Composition.benchmark q h`.
+`compVandermondeRate q h` (for all `q ≥ 2` and `h ≥ 3`, both even and odd; the binary `q = 2`
+case already follows from `VandermondeSums.tests_asymptotic_rate`, so `q ≥ 3` is the new regime)
+that improves the second-order `O(1 / h)` term of `Composition.benchmark q h` by eliminating its
+`+(q - 1) / (2 h)` additive constant while leaving the leading `(q - 1) ln h / (2 h)` main term
+unchanged.
 -/
 
 @[expose] public section
@@ -31,14 +34,8 @@ open TruthMines.Composition
 def cltScale (q k : ℕ) : ℝ :=
   (√(4 * π * (k : ℝ) / (q : ℝ))) ^ (q - 1) / √(q : ℝ)
 
-private theorem sumRange_eq (n : ℕ) (f : ℕ → ℕ) :
-    sumRange n f = ∑ t ∈ range n, f t := by
-  induction n with
-  | zero => simp [sumRange]
-  | succ n ih => rw [sumRange, ih, sum_range_succ]
-
 private theorem tiesCardDP_one (k : ℕ) : tiesCardDP 1 k = 1 := by
-  rw [tiesCardDP, sumRange_eq]
+  rw [tiesCardDP, sumRange_eq_sum]
   rw [sum_eq_single k]
   · simp [tiesCardDP]
   · intro t ht htk
@@ -73,13 +70,7 @@ private theorem inv_inverseChance_succ {q : ℕ} (hq : 1 ≤ q) (k : ℕ) :
   have hq1_pos : (0 : ℝ) < (q : ℝ) + 1 := by positivity
   unfold inverseChance
   simp_rw [ties_card_eq_dp]
-  rw [inv_div, tiesCardDP]
-  -- Note: `sumRange` was public in `SmallAlphabets.lean`, let's prove `sumRange_eq` inline if private
-  have hsr (n : ℕ) (f : ℕ → ℕ) : sumRange n f = ∑ t ∈ range n, f t := by
-    induction n with
-    | zero => simp [sumRange]
-    | succ n ih => rw [sumRange, ih, sum_range_succ]
-  rw [hsr, Nat.cast_sum, sum_div]
+  rw [inv_div, tiesCardDP, sumRange_eq_sum, Nat.cast_sum, sum_div]
   apply sum_congr rfl
   intro t ht
   have htle : t ≤ k := mem_range_succ_iff.mp ht
@@ -384,13 +375,6 @@ theorem cltScale_div_inverseChance_tendsto {q : ℕ} (hq : 1 ≤ q) :
               mul_le_mul_of_nonneg_left hsum_abs (sqrt_nonneg _)
           _ = δ * Sq_k := by dsimp [Sq_k]; ring
       rw [Real.dist_eq]
-      -- Note: either `ε ≤ 1` so `Sq_k < 1 + ε / 2 ≤ 3 / 2 < 2`, OR notice `δ ≤ 1 / 2` and `δ ≤ ε / 4`?
-      -- Wait: if `ε` is huge (e.g. `ε = 100`), `Sq_k < 1 + ε / 2` could be `51`, and `(1 / 2) * 51` isn't `< 50`!
-      -- Let's check: `(1 / 2) * (1 + ε / 2) + ε / 2 = 1 / 2 + 3 * ε / 4`, which for `ε = 100` is `75.5 < 100`!
-      -- Check when `δ * (1 + ε / 2) + ε / 2 < ε`:
-      -- If `ε ≤ 2`: `Sq_k < 1 + 1 = 2`, and `δ ≤ ε / 4`, so `δ * Sq_k ≤ (ε / 4) * 2 = ε / 2`, total `< ε / 2 + ε / 2 = ε`!
-      -- If `2 < ε`: `δ ≤ 1 / 2`, so `δ * Sq_k < (1 / 2) * (1 + ε / 2) = 1 / 2 + ε / 4 < ε / 4 + ε / 4 = ε / 2`, total `< ε`!
-      -- IT WORKS FOR ALL `ε > 0`!!
       have hδ_Sq : δ * Sq_k < ε / 2 := by
         have hSq_lt : Sq_k < 1 + ε / 2 := by linarith [(abs_lt.mp hSq_dist).2]
         by_cases hε2 : ε ≤ 2
@@ -814,8 +798,8 @@ private theorem totalEntropy_asymptotic_lower {q : ℕ} (hq : 1 ≤ q) :
       rw [Nat.cast_add, Nat.cast_one]
       linarith
 
-/-- Fixed-`q`, large-`h` asymptotic lower bound for D'yachkov et al.'s multinomial
-Shannon-entropy benchmark `Composition.benchmark q h`. -/
+/-- Fixed-`q`, large-`h` asymptotic lower bound for D'yachkov, Polyanskii, Shchukin and
+Vorobyev's multinomial Shannon-entropy benchmark `Composition.benchmark q h`. -/
 theorem benchmark_asymptotic_lower {q : ℕ} (hq : 2 ≤ q) {ε : ℝ} (hε : 0 < ε) :
     ∃ H₀ : ℕ, ∀ h : ℕ, H₀ ≤ h →
       (((q : ℝ) - 1) * log (2 * π * (h : ℝ) / (q : ℝ)) - log (q : ℝ) +
@@ -1172,9 +1156,9 @@ private theorem eventually_vandermonde_double_ge {q : ℕ} (hq : 2 ≤ q) :
   linarith [(abs_lt.mp hme).1, (abs_lt.mp hsme).2]
 
 /-- Fixed-`q`, all-order (`h → ∞`, both even and odd) Local-CLT asymptotic for
-`compVandermondeRate q h`, eliminating the entire `+(q - 1) / (2 h)` additive constant
-of D'yachkov, Polyanskii, Vorobyev and Shchukin's multinomial entropy benchmark
-`Composition.benchmark q h`. -/
+`compVandermondeRate q h`, eliminating the `+(q - 1) / (2 h)` second-order additive constant
+of D'yachkov, Polyanskii, Shchukin and Vorobyev's multinomial entropy benchmark
+`Composition.benchmark q h` while matching its leading `(q - 1) ln h / (2 h)` term. -/
 theorem compVandermondeRate_asymptotic {q : ℕ} (hq : 2 ≤ q) :
     Tendsto (fun h : ℕ ↦
       2 * (h : ℝ) * compVandermondeRate q h -
@@ -1289,9 +1273,10 @@ theorem compVandermondeRate_asymptotic {q : ℕ} (hq : 2 ≤ q) :
     rw [abs_lt] at hdel hclt ⊢
     constructor <;> linarith [hexcess.1, hexcess.2]
 
-/-- At every fixed alphabet size `q ≥ 2`, `compVandermondeRate q h` improves on D'yachkov,
-Polyanskii, Vorobyev and Shchukin's multinomial Shannon-entropy benchmark `Composition.benchmark q h`
-by the full second-order gain `((q - 1) - ε) / (2 h)` for all sufficiently large `h`
+/-- At every fixed alphabet size `q ≥ 2` (with `q ≥ 3` extending the binary `q = 2` result of
+`VandermondeSums.tests_asymptotic_rate`), `compVandermondeRate q h` improves the second-order
+`O(1 / h)` term of D'yachkov, Polyanskii, Shchukin and Vorobyev's multinomial Shannon-entropy
+benchmark `Composition.benchmark q h` by `((q - 1) - ε) / (2 h)` for all sufficiently large `h`
 (both even and odd). -/
 theorem compVandermondeRate_beats_benchmark {q : ℕ} (hq : 2 ≤ q) {ε : ℝ} (hε : 0 < ε) :
     ∃ H₀ : ℕ, ∀ h : ℕ, H₀ ≤ h →
@@ -1315,10 +1300,11 @@ theorem compVandermondeRate_beats_benchmark {q : ℕ} (hq : 2 ≤ q) {ε : ℝ} 
     nlinarith [hup.2]
   exact ((le_div_iff₀ h2h_pos).mpr hmul).trans hbench
 
-/-- Fixed-`q`, all-order answer to D'yachkov, Polyanskii, Vorobyev and Shchukin's entropy-bound
-question: for every fixed alphabet size `q ≥ 2` and `ε > 0`, for all sufficiently large orders `h`
-(even or odd), there exists a strict asymptotic upper rate `r` separated below
-`Composition.benchmark q h` by at least `((q - 1) - ε) / (2 h)` nats per test. -/
+/-- Fixed-`q`, all-order second-order separation below `Composition.benchmark q h`: for every fixed
+alphabet size `q ≥ 2` and `ε > 0`, for all sufficiently large orders `h` (even or odd), there
+exists a strict asymptotic upper rate `r` for `h`-separable `q`-ary B–MAC codes lying at least
+`((q - 1) - ε) / (2 h)` nats per test below D'yachkov, Polyanskii, Shchukin and Vorobyev's
+multinomial entropy benchmark `Composition.benchmark q h`. -/
 theorem separates_rate_below_benchmark {q : ℕ} (hq : 2 ≤ q) {ε : ℝ} (hε : 0 < ε) :
     ∃ H₀ : ℕ, ∀ h : ℕ, H₀ ≤ h →
       ∃ r : ℝ, r + (((q : ℝ) - 1) - ε) / (2 * (h : ℝ)) ≤ benchmark q h ∧
