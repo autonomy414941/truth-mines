@@ -322,3 +322,159 @@ review or a proof for arbitrary finite exchangeable inputs.
 
 <!-- prior-art-terms: {"queries":["Gu four-adder Renyi exchangeable counterexample lattice Fourier phase weight modular on Hamming layers Gaussian limit"],"declarations":[],"constants":[]} -->
 
+## Transverse weights and integrated lattice rigidity
+
+The scalar mixed-layer argument can retain a strictly positive
+transverse contribution. In combination with the Gaussian-limit
+equality condition this yields integrated, not just pointwise,
+lattice control for a hypothetical exchangeable counterexample.
+As above, no finite counterexample is constructed.
+
+### A finite transverse gain in the stable capacity bound
+
+Use the setup of the [mixed-layer bound](constant_weight_four_adder.md)
+and the same a_j=sqrt(binom(4,j)). Write p_i=z_i/(1+z_i),
+and overbars for the arithmetic mean of row biases. Let delta0=3-sqrt(6).
+The sequence a_j+(delta0/2) j^2 is concave (check its three
+second differences). Hoeffding's fixed-mean binomial comparison
+therefore strengthens the expected coefficient inequality to
+
+    E a_(Poisson-binomial(p_i)) - E a_(Bin(h,p_bar))
+          >= (delta0/2) sum_i (p_i-p_bar)^2.
+
+The second-moment difference is exactly the sum on the right
+without delta0/2. Since both expectations are <=sqrt(6), the
+difference of logarithms is at least
+c_p sum_i (p_i-p_bar)^2 with c_p=delta0/(2sqrt(6)).
+
+The KL Jensen difference
+J=sum_i D_KL(theta_i||p_i)-h D_KL(theta_bar||p_bar)
+has the exact decomposition into h theta_bar times the
+divergence of the row distribution proportional to theta_i
+against that proportional to p_i, plus h(1-theta_bar) times
+the analogous complementary divergence. If p_bar<=1/2,
+take e_i=(1-theta_i)-(1-theta_bar)(1-p_i)/(1-p_bar).
+Pinsker on the complementary term gives J>=sum_i e_i^2/(2h),
+and the coefficient (1-theta_bar)/(1-p_bar) is at most 2.
+Thus sum_i(theta_i-theta_bar)^2 <=
+2 sum_i e_i^2+8 sum_i(p_i-p_bar)^2.
+For p_bar>=1/2, use the affirmative term instead with coefficient
+theta_bar/p_bar <=2. The theta_bar endpoints have no transverse
+deviation. Thus the joint gain above the scalar bound is at
+least c_* sum_i(theta_i-theta_bar)^2, with
+c_*=min(1/(4h),c_p/8)>0.
+
+The same infimum and stable extraction proof in the companion
+note carries this factor unchanged into the exact mixed row
+coefficient. With x_i=(2k_i-n)/sqrt(n), s=sum x_i,
+it is exp[(c_*/4)(sum_i x_i^2-s^2/h)]. For every
+beta in (0,c_*/4] write g_(beta,n)(x)=tau^(-1/2) exp(beta x^2) mu_n(x),
+a nonnegative measure on the lattice of step Delta=2/sqrt(n).
+Repeating conditional Jensen gives
+
+    W_n >= tau^(h alpha/2) sum_s (g_(beta,n)^{*h}(s))^alpha p_t^(1-alpha)
+       exp[(alpha-1)n(F(1/2)-F(t/(hn))) - alpha beta s^2/h],
+
+where t=(s sqrt(n)+hn)/2 and p_t is the same tilted central
+mass as in the companion note. For all sufficiently small
+absolute beta>0 the exponential is at least the exponential
+with half the original rate gap: use
+n(F(1/2)-F(t/(hn))) >= c s^2/(4h^2).
+Hence, uniformly in n and all inputs with W_n<=1,
+
+    Delta^(1-alpha) sum_s (g_(beta,n)^{*h}(s))^alpha <= C.
+
+In the central interval for t/(hn) the local upper bound
+p_t<=C/sqrt(n) supplies the scale, and outside it the
+remaining fixed rate gap supplies the scale.
+
+### Strong locally reweighted convolution and Fourier convergence
+
+Suppose W_n<=1 in an exchangeable sequence of increasing dimension.
+Then mu_n tends to the standard Gaussian, l_n has mass tending to 1,
+and d l_n/d nu_n tends to 1 in L^alpha(nu_n), as proved above.
+Put a=(tau-1)/(2tau). Choose R_n growing sufficiently slowly to
+infinity that the compact local limit estimates are relative
+1+o(1) uniformly both for the joint row-weight coefficient ratio
+on |x_i|<=R_n and for nu_n(s)/[Delta phi_(h^2 A)(s)]
+on |s|<=h R_n. This follows by diagonal selection from positive
+Gaussian densities and uniform convergence on each compact.
+Let l_(n,R_n) be the restriction of the l_n construction to such
+row tuples, and let g_(a,n,R_n) be g_(a,n) restricted to this interval.
+Uniformly on its sum support,
+
+    l_(n,R_n)(s) = (1+o(1)) [phi_(h^2 A)(s)/phi_(h tau)(s)]
+                                  (g_(a,n,R_n)^{*h})(s).
+
+Because the limiting compact-cutoff masses increase to 1, the
+difference l_n-l_(n,R_n) has mass o(1). Its relative density
+G_n is nonnegative and bounded by d l_n/d nu_n. It tends to
+zero in L^alpha: on d l_n/d nu_n<=2 use G_n^alpha<=2^(alpha-1)G_n;
+on its complement use G_n^alpha<=2^alpha |d l_n/d nu_n-1|^alpha.
+Thus the restricted relative density still tends to 1.
+
+It follows that g_(a,n,R_n)^{*h} converges in normalized
+l^alpha to the sampled Gaussian Delta phi_(h tau). Here the
+normalization is the scale Delta^(1-alpha) in the sum of
+alpha powers of mass differences. Indeed multiplying back by
+phi_(h tau)/phi_(h^2 A), the normalized l^alpha cost relative
+to L^alpha(nu_n) is bounded above by a constant times
+
+    phi_(h tau)(s)^alpha / phi_(h^2 A)(s).
+
+More precisely the ratio of weights is
+(phi_(h tau)/phi_(h^2 A))^alpha (nu_n/Delta)^(alpha-1),
+which tends uniformly to the displayed quantity on the selected
+range. This quantity need only be bounded above. Its Gaussian
+exponent is -alpha/(2h tau)+1/(2h^2 A)=-d<0
+at h=4, alpha=3/2. Outside the growing output range the sampled
+Gaussian contribution itself tends to zero. This proves the
+strong normalized convolution comparison.
+
+Use characteristic functions in the scaled variable, with
+frequency interval [-pi/Delta,pi/Delta] and usual Lebesgue
+measure there. Discrete Hausdorff–Young from l^(3/2) to
+L^3 on the torus, after this frequency rescaling, and Poisson
+summation for the sampled Gaussian now imply
+
+    int |hat g_(a,n,R_n)(xi)^4 - exp(-h tau xi^2/2)|^3 d xi -> 0
+
+on these expanding intervals. Lattice offsets contribute only
+unit-modulus factors to the Gaussian aliases, which are
+exponentially small there. On each bounded frequency interval,
+g_(a,n,R_n) can also be chosen to converge weakly to gamma_tau
+by the same sufficiently slow choice of cutoffs. The last
+display controls the high-frequency L^12 tail of hat g, so
+the functions hat g_(a,n,R_n) themselves converge to the
+Gaussian characteristic function in L^12 on those intervals.
+
+Finally fix sufficiently small 0<beta<beta'<a, with beta'
+also obeying the finite transverse bound. Multiplication
+of the restricted masses by exp(-(a-beta)x^2) is convolution
+of their characteristic functions with an integrable Gaussian
+kernel. Minkowski on a period (absolute values are periodic
+even with the lattice offset) transfers the strong L^12 result
+to the restricted g_(beta,n), relative to the Gaussian
+comparison measure tau^(-1/2) exp(beta x^2) gamma_1(dx).
+For the omitted g_(beta,n) tail, its h-fold convolution
+is bounded pointwise by
+exp(-(beta'-beta) R_n^2) g_(beta',n)^{*h}.
+The finite norm bound and Hausdorff–Young thus make the
+tail characteristic function negligible in L^12 on the
+expanding interval. This proves the strong integrated
+Fourier comparison for the untruncated weak exponential
+reweighting g_(beta,n). For example, its normalized
+six-fold convolution has strong scaled l^2 convergence by
+Parseval and Holder. It also implies
+sum_x g_(beta,n)(x)^2 = o(n^(-1/12)) by splitting off the
+Gaussian Fourier comparison and using Holder on one period.
+
+These are necessary conditions for a hypothetical counterexample,
+not a proof of the conjecture. In particular weak oscillations
+can remain in the input lattice probabilities even when these
+higher convolution and frequency norms are small. No analytic
+comparison near enough to the exact finite fair value to
+determine the remaining sign is claimed.
+
+<!-- prior-art-terms: {"queries":["Gu exchangeable four-adder Renyi transverse Hamming layer capacity Fourier strong local limit lattice"],"declarations":[],"constants":[]} -->
+
