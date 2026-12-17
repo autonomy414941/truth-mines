@@ -1,6 +1,6 @@
 # Odd cycle complements and shortest monochromatic odd cycles
 
-Status: open
+Status: parked
 
 ## Target
 
@@ -104,3 +104,6 @@ the events of leaving the binary cube.
 
 ## Shortest-overfull frequency branch
 **Hand identities only.** Let n be the first overfull length and a code at that length have 2^n+s words. Fix any coordinate with symbol frequencies f_a and put M=2^(n-1), A_a={a+1,a+3,...,a+2k-1} modulo q=2k+1. The projections of the words with symbols in A_a remain separated after puncturing, so d_a=M-sum_{j in A_a} f_j is a nonnegative integer. A_a and A_(a+1) partition all symbols other than a, hence d_a+d_(a+1)=f_a-s. In particular all symbols occur at least s times in every coordinate, and twice d_a is the cyclic alternating sum of (f_(a+j)-s). Whenever d_a=0 the projection gives an extremal shorter code. Next test consistency of such extremal projections across different coordinates and removed symbols. These single-coordinate constraints do not give a new width or capacity bound; no PR claim.
+
+
+**C9 fifth power, simultaneous-inversion restriction.** A 33-word code invariant under x->-x contains the unique fixed word zero and 16 antipodal orbits. Candidate representatives must contain a coordinate +-1 (separation from zero) and a coordinate +-4 (within-orbit separation), giving 14,280 candidates. Two orbits are compatible iff both x-y and x+y have a coordinate +-1. A bounded greedy search reached 15 orbits (31 words including zero), not 16. A local exchange search was stopped before completion; neither is a certificate of impossibility. Representatives: 22084,10464,07140,10524,01044,80463,08140,03851,78243,11244,07841,80343,88243,81144,88854. Reopen the branch for a 16-orbit witness, a sound symmetry-reduced global certificate, or a construction that also reaches non-inversion-symmetric codes. The full 33-word problem and the asymptotic width target remain open.
