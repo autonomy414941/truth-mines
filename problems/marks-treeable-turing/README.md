@@ -71,3 +71,11 @@ Martin card records the separate overlap found on the random-slice
 dichotomy. This proof retains the finite-string machinery and changes
 the action and spectral argument.
 
+**Further check (Lean, supplemental log).** Checked
+`two_copy_obstruction` against the cofinality proof. Any Borel reduction
+of the two-copy relation gives a Borel Turing-invariant set with both
+it and its complement cofinal. This proof iterates analytic separation
+to get an invariant separator. It bypasses Lusin–Novikov entirely.
+The Borel cone theorem is still external. The supplementary proof
+is in the turn log, outside the PR. Remote CI passed.
+
