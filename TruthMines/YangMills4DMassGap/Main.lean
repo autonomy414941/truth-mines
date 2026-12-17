@@ -13,6 +13,7 @@ public import TruthMines.YangMills4DMassGap.UniqueInfiniteVolumeLimit
 public import TruthMines.YangMills4DMassGap.MultiTimeOSHilbert
 public import TruthMines.YangMills4DMassGap.ContinuumSpectralAndOctahedral
 public import TruthMines.YangMills4DMassGap.TwoSliceAndReferenceScaleBridge
+public import TruthMines.YangMills4DMassGap.GeneralObservableCoercivity
 
 /-!
 # 4D `SU(N)` Lattice Yang–Mills Theory: Non-Perturbative Bounds, All-Order OS Hankel Reflection Positivity, Block-Transfer Contraction, Strong-Coupling `ℤ⁴` Dobrushin Limit, and Continuum Bridge
@@ -407,7 +408,18 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
      `wilsonVariance_blockFoldedTransfer_ge_correlator_ratio`,
      `wilsonVariance_blockFoldedTransfer_quarterTorus_eq_correlator`,
      `quarterTorus_uvIr_rungLoss_balance`,
-     `positiveTime_sliceConnectedCorrelator_drop_ge_inv_beta_sq`).
+     `positiveTime_sliceConnectedCorrelator_drop_ge_inv_beta_sq`), and **general `C²` observable
+     `Ω(β⁻²)` conditional-Gibbs coercivity, nonlinear / degree-`n` plaquette monomials, and
+     perimeter-scaled `Ω((R + T - 1) / β²)` arbitrary-size planar rectangular Wilson loop
+     correlator drops** (`GeneralObservableCoercivity`: `dsCasimirKernel`,
+     `wilsonExpectation_sq_dsCasimirKernel_le`, `linkGibbsUpdate_fluct_ge_dsCasimirKernel_inner_sq_div`,
+     `dysonSchwinger_general_C2_secondVar`, `linkGibbsUpdate_fluct_general_C2_ge_inv_beta_sq`,
+     `hasSingleLinkCasimirEigen_linkGibbsUpdate`,
+     `pastLinkGibbsFluctSum_ge_length_mul_of_casimirEigen`,
+     `nonlinear_plaquette_mul_indep_inv_beta_sq`, `separatedPlaquetteProduct_inv_beta_sq`,
+     `planarRectLoopHolonomy`, `planarRectWilsonLoopRe`, `planarRectWilsonLoopRe_gaugeTransform`,
+     `planarRectWilsonLoopRe_perimeter_pastLinkGibbsFluctSum_ge_inv_beta_sq`,
+     `spatialPlanarRectWilsonLoopRe_positiveTime_correlator_drop_ge_inv_beta_sq`).
    - Common-subsequence `δ` vs. `2δ` continuous-time shift-ratio identity, quantitative floor
      `exp(-B_step) ≤ H_δ(δ)`, and physical effective-mass equality
      `exists_subseq_spIso_singleStep_delta_and_twoDelta_shiftIdentity_and_same_massGap`:
