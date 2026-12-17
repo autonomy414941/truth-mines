@@ -841,6 +841,56 @@ The argument neither detects a null-homologous non-null loop
 nor guarantees that two different marked edges go to the same
 inner hole or the same limiting centre.
 
+Existence of a fixed disk with a non-null boundary still follows under
+the zero-measure assumption: the construction through the Baire step
+uses only zero one-dimensional measure. Countability entered there
+only in isolating one point of the charged support.
+
+The homology assumption can be removed if different destinations
+are allowed. On each fine-scale punctured V, call an edge crossing
+if one connected component of its midpoint preimage meets both
+the outer boundary and some inner boundary. Apply the same compact
+separation to the union of midpoint preimages of all
+*noncrossing* edges. The marker sets of distinct edges are disjoint
+compacts, so a connected component of their finite union belongs
+to one marker and cannot cross. As above, a finite polygonal
+neighbourhood of all core disks and the inner-contact part has
+boundary avoiding every noncrossing marker. The outer loop is a
+product of conjugates of these polygonal boundary loops, computed
+in the region where the graph map is defined. One can use a
+regular polygonal neighbourhood, or round any grid corner
+contacts inside the open separation margin, so that its boundaries
+are finitely many Jordan curves.
+
+If the subgraph of crossing edges were a forest, deleting the
+noncrossing markers from the full graph would leave a space
+deformation retracting onto that forest (contract the open
+half-edges ending at deleted midpoints). Each polygonal loop
+would be null, and thus the outer loop would be null. Therefore
+a non-null outer loop has a simple cycle of crossing edges.
+Pass to a subsequence with the same cycle and extract simultaneously
+a common-exclusion continuum for each of its edges exactly as
+above. Each continuum reaches the fixed boundary of V and
+contains some point of the compact cyclic locus. **These points
+need not be the same.** This conclusion handles commutator
+loops as well.
+
+Each continuum for an edge ij also lies in the intersection
+H_i and H_j of the two essential supports. To see this at a point
+p of the limiting continuum, choose any small radius with some
+other continuum point farther away. At fine scales, connectedness
+of the approximating midpoint component gives crossings through
+a radial interval about p of positive length. All the modified
+disks together cover radial intervals of total length at most
+their summed diameters, which tends to zero. Some nearby crossing
+is therefore outside them, and the genuine thresholded averages
+there give both i and j disk masses greater than the threshold.
+Let the radius tend to zero and use support detection. In
+particular, if the entire fixed V lies in a neighbourhood
+using only a prescribed set of labels, the extracted cycle
+uses only those labels. This support property does not identify
+a common cyclic point for the cycle.
+
 ### Direct marker tracking can separate the three destinations
 
 A variant of the local Cantor model above shows why one cannot
