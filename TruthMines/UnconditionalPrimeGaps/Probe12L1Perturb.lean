@@ -708,7 +708,8 @@ private lemma setIntegral_abs_shift_le {L : ℝ} {f : ℝ → ℝ} (hf : Continu
     rw [integral_indicator measurableSet_Icc] at h1
     rw [← h1, ← integral_indicator measurableSet_Icc]
     refine integral_congr_ae (Filter.Eventually.of_forall fun t => ?_)
-    by_cases ht : a ≤ t ∧ t ≤ b
+    dsimp only
+    by_cases ht : t ∈ Icc a b
     · rw [Set.indicator_of_mem ht, Set.indicator_of_mem (show s + t ∈ Icc (s + a) (s + b) from ⟨by linarith [ht.1], by linarith [ht.2]⟩)]
     · rw [Set.indicator_of_notMem ht, Set.indicator_of_notMem (show s + t ∉ Icc (s + a) (s + b) from fun h => ht ⟨by linarith [h.1], by linarith [h.2]⟩)]
   rw [heq]
@@ -725,7 +726,8 @@ private lemma setIntegral_abs_sub_le {L : ℝ} {f : ℝ → ℝ} (hf : Continuou
     rw [integral_indicator measurableSet_Icc] at h1
     rw [← h1, ← integral_indicator measurableSet_Icc]
     refine integral_congr_ae (Filter.Eventually.of_forall fun t => ?_)
-    by_cases ht : a ≤ t ∧ t ≤ b
+    dsimp only
+    by_cases ht : t ∈ Icc a b
     · rw [Set.indicator_of_mem ht, Set.indicator_of_mem (show s - t ∈ Icc (s - b) (s - a) from ⟨by linarith [ht.2], by linarith [ht.1]⟩)]
     · rw [Set.indicator_of_notMem ht, Set.indicator_of_notMem (show s - t ∉ Icc (s - b) (s - a) from fun h => ht ⟨by linarith [h.2], by linarith [h.1]⟩)]
   rw [heq]
@@ -740,7 +742,8 @@ private lemma setIntegral_Icc_reflect {a b s : ℝ} (f : ℝ → ℝ) :
   rw [integral_indicator measurableSet_Icc] at h1
   rw [← h1, ← integral_indicator measurableSet_Icc]
   refine integral_congr_ae (Filter.Eventually.of_forall fun t => ?_)
-  by_cases ht : a ≤ t ∧ t ≤ b
+  dsimp only
+  by_cases ht : t ∈ Icc a b
   · rw [Set.indicator_of_mem ht, Set.indicator_of_mem (show s - t ∈ Icc (s - b) (s - a) from ⟨by linarith [ht.2], by linarith [ht.1]⟩)]
   · rw [Set.indicator_of_notMem ht, Set.indicator_of_notMem (show s - t ∉ Icc (s - b) (s - a) from fun h => ht ⟨by linarith [h.2], by linarith [h.1]⟩)]
 
@@ -856,10 +859,12 @@ private lemma abs_setIntegral_Icc_abs_sub_le {L eu ev Lv Lu' : ℝ}
       (ha.comp (continuous_const.sub continuous_id).abs)
   rw [hsplit _ (hcont u v hu hv), hsplit _ (hcont u' v' hu' hv')]
   -- Left piece [0, m]: for t ∈ [0, m], if m > 0 then c ≥ m ≥ t so |c - t| = c - t
+  have hLv0 : 0 ≤ Lv := (setIntegral_nonneg measurableSet_Icc fun _ _ => abs_nonneg _).trans hLv
+  have hLu'0 : 0 ≤ Lu' := (setIntegral_nonneg measurableSet_Icc fun _ _ => abs_nonneg _).trans hLu'
   have hL_piece : |(∫ t in Icc (0 : ℝ) m, v (s + t) * u |c - t|) -
       (∫ t in Icc (0 : ℝ) m, v' (s + t) * u' |c - t|)| ≤ eu * Lv + Lu' * ev := by
     by_cases hmc : m = 0
-    · rw [hmc, ← setIntegral_Ioc_eq_Icc, ← setIntegral_Ioc_eq_Icc, Set.Ioc_self, setIntegral_empty, sub_self, abs_zero]; positivity
+    · rw [hmc, ← setIntegral_Ioc_eq_Icc (fun t => v (s + t) * u |c - t|), ← setIntegral_Ioc_eq_Icc (fun t => v' (s + t) * u' |c - t|), Set.Ioc_self]; simp; positivity
     · have hm_pos : 0 < m := lt_of_le_of_ne hm0 (Ne.symm hmc)
       have hmc_le : m ≤ c := by
         have h1 : m ≤ max 0 c := min_le_right q (max 0 c)
@@ -891,7 +896,7 @@ private lemma abs_setIntegral_Icc_abs_sub_le {L eu ev Lv Lu' : ℝ}
   have hR_piece : |(∫ t in Icc m q, v (s + t) * u |c - t|) -
       (∫ t in Icc m q, v' (s + t) * u' |c - t|)| ≤ eu * Lv + Lu' * ev := by
     by_cases hmq_eq : m = q
-    · rw [hmq_eq, ← setIntegral_Ioc_eq_Icc, ← setIntegral_Ioc_eq_Icc, Set.Ioc_self, setIntegral_empty, sub_self, abs_zero]; positivity
+    · rw [hmq_eq, ← setIntegral_Ioc_eq_Icc (fun t => v (s + t) * u |c - t|), ← setIntegral_Ioc_eq_Icc (fun t => v' (s + t) * u' |c - t|), Set.Ioc_self]; simp; positivity
     · have hmq_lt : m < q := lt_of_le_of_ne hmq hmq_eq
       have hcm : c ≤ m := by
         have : m = max 0 c := min_eq_right (by
@@ -1018,8 +1023,8 @@ private lemma abs_setIntegral_Icc_sub_le_const {m M : ℝ} (hm : 0 ≤ m) (_hM :
     _ = m * M := by
         rw [setIntegral_const, smul_eq_mul, Real.volume_real_Icc_of_le hm, sub_zero]
 
-/-- Unified `L¹` + `sup` pointwise perturbation bound for `probe2KernelR_trunc` on `[0, α]^2`. -/
 set_option maxHeartbeats 600000 in
+/-- Unified `L¹` + `sup` pointwise perturbation bound for `probe2KernelR_trunc` on `[0, α]^2`. -/
 theorem abs_probe2KernelR_trunc_sub_le
     {α cMax L : ℝ} (hα : 0 ≤ α) (hcMax : 0 ≤ cMax) (hL : 2 * α + cMax ≤ L)
     {b bp e ep b' bp' e' ep' : ℝ → ℝ}
@@ -1376,14 +1381,13 @@ theorem abs_probe2KernelR_trunc_sub_le
         have hsp : ∀ a1 a2 d1 d2 : ℝ, ((1 / 2 : ℝ) * a1 + (1 / 2 : ℝ) * a2) - ((1 / 2 : ℝ) * d1 + (1 / 2 : ℝ) * d2) =
             (1 / 2 : ℝ) * (a1 - d1) + (1 / 2 : ℝ) * (a2 - d2) := fun _ _ _ _ => by ring
         rw [hsp]
-        have htri := abs_add_le ((1 / 2 : ℝ) * _) ((1 / 2 : ℝ) * _)
-        simp only [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)] at htri
+        refine (abs_add_le _ _).trans ?_
+        simp only [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
         linarith
     have hsp : ∀ a1 a2 a3 d1 d2 d3 : ℝ, (a1 + a2 + a3) - (d1 + d2 + d3) =
         (a1 - d1) + (a2 - d2) + (a3 - d3) := fun _ _ _ _ _ _ => by ring
     rw [hsp]
-    have htri1 := abs_add_le (_ + _) _
-    have htri2 := abs_add_le _ _
+    refine (abs_add_le _ _).trans ((add_le_add (abs_add_le _ _) le_rfl).trans ?_)
     linarith
   -- === LINE 2 ===
   have hL2 : |probe2Line2R_trunc cMax bp ep x y - probe2Line2R_trunc cMax bp' ep' x y| ≤
@@ -1482,7 +1486,7 @@ theorem abs_probe2KernelR_trunc_sub_le
               have he2 := hdep _ h2in
               have ha1 : r + (x - z) = (x - z) + r := by ring
               have ha2 : r + (y - z) = (y - z) + r := by ring
-              rw [ha1] at hb1 he1; rw [ha2] at hb2 he2; rw [ha1, ha2] at htri2 htri3
+              rw [ha1] at hb1 he1; rw [ha2] at hb2 he2; rw [ha1, ha2] at htri1 htri2 htri3 ⊢
               have g1 : |bp ((x - z) + r) - bp' ((x - z) + r)| * |ep ((y - z) + r)| ≤ ebp * |ep ((y - z) + r)| :=
                 mul_le_mul_of_nonneg_right hb1 (abs_nonneg _)
               have g2 : |bp' ((x - z) + r)| * |ep ((y - z) + r) - ep' ((y - z) + r)| ≤ |bp' ((x - z) + r)| * eep :=
@@ -1687,8 +1691,12 @@ theorem abs_probe2KernelR_trunc_sub_le
               unfold shift1DR; rw [mul_comm, add_comm r (y - z), add_comm r (x - z)]
             rw [hs1, hs2]; ring
           · simp [hzr]
+        have hi_12 : IntegrableOn (fun r =>
+            (if z < r then -(1 / 2 : ℝ) * (up ((y - z) + r) * v ((x - z) + r)) else 0) +
+            (if z < r then -(1 / 2 : ℝ) * (u ((y - z) + r) * vp ((x - z) + r)) else 0)) (Ioc (0 : ℝ) cMax) :=
+          hi_p1.add hi_p2
         rw [setIntegral_congr_fun measurableSet_Ioc hpoint,
-          integral_add (hi_p1.add hi_p2) hi_c, integral_add hi_p1 hi_p2]
+          integral_add hi_12 hi_c, integral_add hi_p1 hi_p2]
         have htail_Icc : ∀ (g : ℝ → ℝ),
             (∫ r in Ioc (0 : ℝ) cMax, if z < r then -(1 / 2 : ℝ) * g r else 0) =
             -(1 / 2 : ℝ) * (∫ r in Icc (min z cMax) cMax, g r) := by
@@ -1701,10 +1709,11 @@ theorem abs_probe2KernelR_trunc_sub_le
             · have hr0 : 0 < r := lt_of_le_of_lt hz.1 hzr
               have hm : min z cMax < r := lt_of_le_of_lt (min_le_left z cMax) hzr
               simp [Set.indicator, Set.mem_Ioc, hr0, hrc, hzr, hm]
-            · have hnot : ¬(min z cMax < r ∧ r ≤ cMax) := by
+            · have hnot : ¬(min z cMax < r) := by
                 intro h
-                have : min z cMax = z := min_eq_left (by linarith [h.1, h.2])
-                rw [this] at h; exact hzr h.1
+                rcases min_cases z cMax with ⟨h1, _⟩ | ⟨h1, _⟩
+                · rw [h1] at h; exact hzr h
+                · rw [h1] at h; linarith
               simp [Set.indicator, Set.mem_Ioc, hrc, hzr, hnot]
           · simp [Set.indicator, Set.mem_Ioc, hrc]
         rw [htail_Icc, htail_Icc]; ring
@@ -1771,19 +1780,16 @@ theorem abs_probe2KernelR_trunc_sub_le
               (1 / 4 : ℝ) * (a1 - d1) - (1 / 4 : ℝ) * (a2 - d2) +
               (1 / 4 : ℝ) * (a3 - d3) - (1 / 4 : ℝ) * (a4 - d4) := fun _ _ _ _ _ _ _ _ => by ring
           rw [hsp]
-          have h1 := abs_sub ((1 / 4 : ℝ) * _ - (1 / 4 : ℝ) * _ + (1 / 4 : ℝ) * _) ((1 / 4 : ℝ) * _)
-          have h2 := abs_add_le ((1 / 4 : ℝ) * _ - (1 / 4 : ℝ) * _) ((1 / 4 : ℝ) * _)
-          have h3 := abs_sub ((1 / 4 : ℝ) * _) ((1 / 4 : ℝ) * _)
-          simp only [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 4)] at h1 h2 h3
+          refine (abs_sub _ _).trans ((add_le_add (abs_add_le _ _) le_rfl).trans ((add_le_add (add_le_add (abs_sub _ _) le_rfl) le_rfl).trans ?_))
+          simp only [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 4)]
           linarith
         · simp [hzr, hC_bpep0]
       have hsp : ∀ a1 a2 a3 d1 d2 d3 : ℝ,
           (-(1 / 2 : ℝ) * a1 - (1 / 2 : ℝ) * a2 + a3) - (-(1 / 2 : ℝ) * d1 - (1 / 2 : ℝ) * d2 + d3) =
           -(1 / 2 : ℝ) * (a1 - d1) - (1 / 2 : ℝ) * (a2 - d2) + (a3 - d3) := fun _ _ _ _ _ _ => by ring
       rw [hsp]
-      have h1 := abs_add_le (-(1 / 2 : ℝ) * _ - (1 / 2 : ℝ) * _) _
-      have h2 := abs_sub (-(1 / 2 : ℝ) * _) ((1 / 2 : ℝ) * _)
-      simp only [abs_mul, abs_neg, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)] at h1 h2
+      refine (abs_add_le _ _).trans ((add_le_add (abs_sub _ _) le_rfl).trans ?_)
+      simp only [abs_mul, abs_neg, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
       linarith
     have hth_int : |(∫ z : ℝ, if 0 ≤ z ∧ 0 ≤ x - z ∧ 0 ≤ y - z then
           corrTailH2dR cMax b bp e ep z (x - z) (y - z) else 0) -
@@ -1970,10 +1976,9 @@ theorem abs_probe2KernelR_trunc_sub_le
             ((1 / 2 : ℝ) * d1 + (1 / 2 : ℝ) * d2 + (1 / 4 : ℝ) * d3) =
             (1 / 2 : ℝ) * (a1 - d1) + (1 / 2 : ℝ) * (a2 - d2) + (1 / 4 : ℝ) * (a3 - d3) := fun _ _ _ _ _ _ => by ring
         rw [hsp]
-        have h1 := abs_add_le ((1 / 2 : ℝ) * _ + (1 / 2 : ℝ) * _) ((1 / 4 : ℝ) * _)
-        have h2 := abs_add_le ((1 / 2 : ℝ) * _) ((1 / 2 : ℝ) * _)
+        refine (abs_add_le _ _).trans ((add_le_add (abs_add_le _ _) le_rfl).trans ?_)
         simp only [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2),
-          abs_of_pos (by norm_num : (0 : ℝ) < 1 / 4)] at h1 h2
+          abs_of_pos (by norm_num : (0 : ℝ) < 1 / 4)]
         linarith
       have hsp : ∀ a1 a2 d1 d2 : ℝ, (a1 + a2) - (d1 + d2) = (a1 - d1) + (a2 - d2) := fun _ _ _ _ => by ring
       rw [hsp]
@@ -2054,11 +2059,9 @@ theorem abs_probe2KernelR_trunc_sub_le
             (a0 - d0) + (1 / 2 : ℝ) * (a1 - d1) + (1 / 2 : ℝ) * (a2 - d2) + (1 / 4 : ℝ) * (a3 - d3) :=
           fun _ _ _ _ _ _ _ _ => by ring
         rw [hsp]
-        have h1 := abs_add_le (_ + (1 / 2 : ℝ) * _ + (1 / 2 : ℝ) * _) ((1 / 4 : ℝ) * _)
-        have h2 := abs_add_le (_ + (1 / 2 : ℝ) * _) ((1 / 2 : ℝ) * _)
-        have h3 := abs_add_le _ ((1 / 2 : ℝ) * _)
+        refine (abs_add_le _ _).trans ((add_le_add (abs_add_le _ _) le_rfl).trans ((add_le_add (add_le_add (abs_add_le _ _) le_rfl) le_rfl).trans ?_))
         simp only [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2),
-          abs_of_pos (by norm_num : (0 : ℝ) < 1 / 4)] at h1 h2 h3
+          abs_of_pos (by norm_num : (0 : ℝ) < 1 / 4)]
         linarith
       · simp only [hxyr, ↓reduceIte, sub_self, abs_zero]
         positivity
