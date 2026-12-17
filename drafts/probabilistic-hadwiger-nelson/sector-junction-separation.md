@@ -97,6 +97,50 @@ junction geometry and forcing two disjoint palettes at the required
 separation remain open; the separation claim does not settle six
 versus seven.
 
+## Curved junctions and the unit-arc obstruction
+
+The argument also gives a local condition for a \(C^1\) three-curve
+junction: three incident regular one-sided curves with distinct
+tangent rays and positive intervening angles, separating three
+a.e. monochromatic open regions near the centre. At any
+intersection \(w\) of the two junctions' unit circles, the
+one-sided exclusion proof applies at a given centre \(x\) unless
+a branch of the unit circle about \(w\) **coincides locally**
+with an incident interface starting at \(x\). A tangent line
+alone is not an obstruction.
+
+Indeed, fixed signed witnesses strictly inside tangent sectors
+are still available, so the noncritical proof and the case of
+all unsplit colours on the same projection side are unchanged.
+If a single boundary ray is critical and the two unsplit
+colours are on opposite sides, the receiver-centred circle
+branch tangent to that ray either lies in the incident interface
+for an initial subarc or has a point in one of those two open
+regions, arbitrarily close to \(x\). In the latter case that
+colour is excluded in a full neighbourhood of \(w\); choose
+the appropriate circle side about \(x\) to exclude the other.
+If two opposite boundary rays are critical, there is one tangent
+sector on one projection side and two on the other. Unless an
+initial circle branch is contained in an incident interface,
+each branch meets one of its adjacent open regions. Either
+one meets the singleton-side colour, in which case that colour
+is fully excluded, or the two branches meet the two distinct
+colours on the double side, fully excluding both. Again the
+one-sided witnesses eliminate the remaining colours.
+
+Consequently if two such curved junctions have disjoint
+palettes and their distance is in \((0,2)\), at **each** of
+the two circle intersections at least one of the incident
+junctions must have a boundary curve containing a nonzero
+initial unit-radius arc centred at that intersection. Otherwise
+both one-sided exclusions hold and transversality gives a
+contradiction. In particular junctions whose incident interfaces
+contain no such unit arc obey the exact separation bound as
+well. A \(C^2\) interface with endpoint curvature of absolute
+value different from one cannot contain the corresponding
+initial unit-circle arc. The argument does not produce this
+absence of circular germs for the countable Jordan reduction.
+
 ## An additional constraint on the circle of a four-colour point
 
 For any fixed pair of labels, two distinct points at distance one
