@@ -1,6 +1,6 @@
 # Circle filling area
 
-Status: parked
+Status: open
 
 ## Target
 Gromov's filling area conjecture for the circle. An orientable isometric
@@ -55,3 +55,7 @@ on `circle-filling-area`. Its conditional reductions are not a solution.
 
 [Merged PR #564](https://github.com/tomato414941/truth-mines/pull/564)
 on `discrete-circle-threshold` resolves the first rational saving.
+
+
+## Antipodal intersection branch
+**Hand argument, not a new area bound.** For n arcs with pairwise alternating boundary endpoints, if the arcs are pairwise disjoint, close them across a capping disk. The mod-2 intersection matrix of the closed curves is I+J, of rank n (even n) or n-1 (odd n). Hence n<=2g+1. This only bounds the independence number of the intersection graph, giving genus-dependent density, insufficient to improve Briggs-Wells in arbitrary genus. For antipodal length-pi geodesics with starting angles delta apart in [0,pi], an intersection at arc-length coordinates x,y satisfies |x-y|<=delta and delta<=x+y<=2pi-delta, by the four boundary-distance comparisons. The next test is whether these positions and the isometric boundary supply a genus-independent obstruction to concentrated missing intersections; no such obstruction is verified. Keep proper interior arcs distinct from minimizing boundary arcs when passing from combinatorics to metric surfaces.
