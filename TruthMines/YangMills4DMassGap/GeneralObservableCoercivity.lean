@@ -977,6 +977,292 @@ theorem dysonSchwinger_general_C2_secondVar
     rw [hpt]; exact hcomb_int
   linarith
 
+/-- Any continuous observable `G` independent of `U e₀` is orthogonal in `L²(μ_β)` to the
+single-generator Dyson–Schwinger second-variation kernel `(actionFirstVar β e₀ B)² - actionSecondVar β e₀ B`. -/
+theorem wilsonExpectation_indep_mul_sq_firstVar_sub_secondVar_eq_zero
+    {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (hL : ∀ μ, 2 ≤ L μ) (β : ℝ) (e₀ : Link4D L)
+    {B : Matrix (Fin N) (Fin N) ℂ} (hBH : B.IsHermitian) (hBtr : B.trace = 0)
+    {G : GaugeConfig N L → ℝ} (hG : Continuous G)
+    (hG_indep : ∀ (U : GaugeConfig N L) (V : SUN N), G (Function.update U e₀ V) = G U) :
+    wilsonExpectation N L β (fun U =>
+        G U * ((actionFirstVar β e₀ B U) ^ 2 - actionSecondVar β e₀ B U)) = 0 := by
+  let S : ℝ → GaugeConfig N L → ℝ := actCurve_p23 β e₀ B hBH hBtr
+  let S1 : ℝ → GaugeConfig N L → ℝ := actCurve1_p23 β e₀ B
+  let S2 : ℝ → GaugeConfig N L → ℝ := actCurve2_p23 β e₀ B
+  have hexp_cont : ∀ t : ℝ, Continuous (fun U : GaugeConfig N L => Real.exp (-S t U)) :=
+    fun t => (continuous_boltzmannWeight β).comp (continuous_const.mul continuous_id)
+  have hs1_cont : ∀ t : ℝ, Continuous (S1 t) := by
+    intro t; unfold S1 actCurve1_p23
+    refine continuous_const.mul (continuous_finsetSum _ fun p _ => ?_)
+    have hc : Continuous (fun U : GaugeConfig N L =>
+        B * TruthMines.Core.unitaryExpCurve (rootedIncidentHolonomy U e₀ p).1 B t) :=
+      continuous_const.matrix_mul
+        ((continuous_rootedIncidentHolonomy e₀ p).matrix_mul continuous_const)
+    unfold Matrix.trace Matrix.diag
+    refine Complex.continuous_im.comp (continuous_finsetSum _ fun a _ => ?_)
+    have he : Continuous (fun M : Matrix (Fin N) (Fin N) ℂ => M a a) := by
+      change Continuous (fun M : Fin N → Fin N → ℂ => M a a)
+      exact (continuous_apply a).comp (continuous_apply a)
+    exact he.comp hc
+  have hs2_cont0 : Continuous (S2 0) := by
+    unfold S2 actCurve2_p23
+    refine continuous_const.mul (continuous_finsetSum _ fun p _ => ?_)
+    have hc : Continuous (fun U : GaugeConfig N L =>
+        B ^ 2 * TruthMines.Core.unitaryExpCurve (rootedIncidentHolonomy U e₀ p).1 B 0) :=
+      continuous_const.matrix_mul
+        ((continuous_rootedIncidentHolonomy e₀ p).matrix_mul continuous_const)
+    unfold Matrix.trace Matrix.diag
+    refine Complex.continuous_re.comp (continuous_finsetSum _ fun a _ => ?_)
+    have he : Continuous (fun M : Matrix (Fin N) (Fin N) ℂ => M a a) := by
+      change Continuous (fun M : Fin N → Fin N → ℂ => M a a)
+      exact (continuous_apply a).comp (continuous_apply a)
+    exact he.comp hc
+  have hG_bdd : ∃ BG : ℝ, 0 ≤ BG ∧ ∀ U, |G U| ≤ BG := by
+    obtain ⟨CG, hCG⟩ := isCompact_univ.exists_bound_of_continuousOn hG.continuousOn
+    refine ⟨max CG 0, le_max_right _ _, fun U => ?_⟩
+    have h := hCG U (Set.mem_univ _)
+    rw [Real.norm_eq_abs] at h
+    exact h.trans (le_max_left _ _)
+  have hexp_bdd : ∃ B0 : ℝ, 0 ≤ B0 ∧ ∀ t U, |Real.exp (-S t U)| ≤ B0 := by
+    refine ⟨Real.exp (|β| * (2 * (Fintype.card (Plaquette4D L) : ℝ))),
+      le_of_lt (Real.exp_pos _), fun t U => ?_⟩
+    rw [abs_of_pos (Real.exp_pos _)]
+    apply Real.exp_le_exp.mpr
+    let Ut := singleLinkMultiplier e₀ (sunExp B hBH hBtr t) * U
+    calc
+      -S t U ≤ |S t U| := neg_le_abs _
+      _ = |β| * |∑ p : Plaquette4D L,
+            (1 - ((plaquetteHolonomy Ut p).1.trace.re) / (N : ℝ))| := by
+            unfold S actCurve_p23 wilsonAction; exact abs_mul _ _
+      _ ≤ |β| * (2 * (Fintype.card (Plaquette4D L) : ℝ)) := by
+            refine mul_le_mul_of_nonneg_left ?_ (abs_nonneg β)
+            calc
+              |∑ p : Plaquette4D L, (1 - ((plaquetteHolonomy Ut p).1.trace.re) / (N : ℝ))|
+                  ≤ ∑ p : Plaquette4D L, |1 - ((plaquetteHolonomy Ut p).1.trace.re) / (N : ℝ)| :=
+                Finset.abs_sum_le_sum_abs _ _
+              _ ≤ ∑ _p : Plaquette4D L, (2 : ℝ) := by
+                refine Finset.sum_le_sum fun p _ => ?_
+                by_cases hN0 : N = 0
+                · subst hN0; norm_num
+                · have hNr : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hN0)
+                  have habs : |((plaquetteHolonomy Ut p).1.trace.re) / (N : ℝ)| ≤ 1 := by
+                    rw [abs_div, abs_of_pos hNr, div_le_one hNr]
+                    exact abs_re_trace_le_dim_of_mem_unitaryGroup
+                      ((Matrix.mem_specialUnitaryGroup_iff.mp (plaquetteHolonomy Ut p).2).1)
+                  have htri := abs_sub (1 : ℝ) (((plaquetteHolonomy Ut p).1.trace.re) / (N : ℝ))
+                  rw [abs_one] at htri; linarith
+              _ = 2 * (Fintype.card (Plaquette4D L) : ℝ) := by
+                rw [Finset.sum_const, Finset.card_univ, nsmul_eq_mul, mul_comm]
+  have hs1_bdd : ∃ B1 : ℝ, 0 ≤ B1 ∧ ∀ t U, |S1 t U| ≤ B1 := by
+    let M : ℝ := ∑ i : Fin N, ∑ j : Fin N, ‖B i j‖
+    refine ⟨(|β| / (N : ℝ)) * (6 * M), by positivity, fun t U => ?_⟩
+    unfold S1 actCurve1_p23
+    rw [abs_mul, abs_div, Nat.abs_cast]
+    refine mul_le_mul_of_nonneg_left ?_ (div_nonneg (abs_nonneg β) (Nat.cast_nonneg N))
+    calc
+      |∑ p ∈ incidentPlaquettes e₀,
+          ((B * TruthMines.Core.unitaryExpCurve (rootedIncidentHolonomy U e₀ p).1 B t).trace).im|
+          ≤ ∑ p ∈ incidentPlaquettes e₀,
+              |((B * TruthMines.Core.unitaryExpCurve (rootedIncidentHolonomy U e₀ p).1 B t).trace).im| :=
+        Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ _p ∈ incidentPlaquettes e₀, M := by
+        refine Finset.sum_le_sum fun p _ => ?_
+        have hW : TruthMines.Core.unitaryExpCurve (rootedIncidentHolonomy U e₀ p).1 B t ∈
+            Matrix.unitaryGroup (Fin N) ℂ :=
+          Submonoid.mul_mem _
+            ((Matrix.mem_specialUnitaryGroup_iff.mp (rootedIncidentHolonomy U e₀ p).2).1)
+            (TruthMines.Core.unitaryExp_mem_unitaryGroup hBH t)
+        calc
+          |((B * TruthMines.Core.unitaryExpCurve (rootedIncidentHolonomy U e₀ p).1 B t).trace).im|
+              ≤ ‖(B * TruthMines.Core.unitaryExpCurve (rootedIncidentHolonomy U e₀ p).1 B t).trace‖ :=
+            Complex.abs_im_le_norm _
+          _ ≤ ∑ i : Fin N, ∑ j : Fin N,
+                ‖B i j * TruthMines.Core.unitaryExpCurve (rootedIncidentHolonomy U e₀ p).1 B t j i‖ := by
+            refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ => ?_)
+            change ‖∑ j : Fin N, B i j * TruthMines.Core.unitaryExpCurve (rootedIncidentHolonomy U e₀ p).1 B t j i‖ ≤ _
+            exact norm_sum_le _ _
+          _ ≤ M := Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => by
+            rw [norm_mul]
+            exact mul_le_of_le_one_right (norm_nonneg _)
+              (entry_norm_le_one_of_mem_unitaryGroup hW j i)
+      _ = ((incidentPlaquettes e₀).card : ℝ) * M := by rw [Finset.sum_const, nsmul_eq_mul]
+      _ ≤ 6 * M := mul_le_mul_of_nonneg_right
+        (by exact_mod_cast card_incidentPlaquettes_le_six e₀)
+        (Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => norm_nonneg _)
+  have hs2_bdd : ∃ B2 : ℝ, 0 ≤ B2 ∧ ∀ t U, |S2 t U| ≤ B2 := by
+    let M2 : ℝ := ∑ i : Fin N, ∑ j : Fin N, ‖(B ^ 2) i j‖
+    refine ⟨(|β| / (N : ℝ)) * (6 * M2), by positivity, fun t U => ?_⟩
+    unfold S2 actCurve2_p23
+    rw [abs_mul, abs_div, Nat.abs_cast]
+    refine mul_le_mul_of_nonneg_left ?_ (div_nonneg (abs_nonneg β) (Nat.cast_nonneg N))
+    calc
+      |∑ p ∈ incidentPlaquettes e₀,
+          ((B ^ 2 * TruthMines.Core.unitaryExpCurve (rootedIncidentHolonomy U e₀ p).1 B t).trace).re|
+          ≤ ∑ p ∈ incidentPlaquettes e₀,
+              |((B ^ 2 * TruthMines.Core.unitaryExpCurve (rootedIncidentHolonomy U e₀ p).1 B t).trace).re| :=
+        Finset.abs_sum_le_sum_abs _ _
+      _ ≤ ∑ _p ∈ incidentPlaquettes e₀, M2 := by
+        refine Finset.sum_le_sum fun p _ => ?_
+        have hW : TruthMines.Core.unitaryExpCurve (rootedIncidentHolonomy U e₀ p).1 B t ∈
+            Matrix.unitaryGroup (Fin N) ℂ :=
+          Submonoid.mul_mem _
+            ((Matrix.mem_specialUnitaryGroup_iff.mp (rootedIncidentHolonomy U e₀ p).2).1)
+            (TruthMines.Core.unitaryExp_mem_unitaryGroup hBH t)
+        calc
+          |((B ^ 2 * TruthMines.Core.unitaryExpCurve (rootedIncidentHolonomy U e₀ p).1 B t).trace).re|
+              ≤ ‖(B ^ 2 * TruthMines.Core.unitaryExpCurve (rootedIncidentHolonomy U e₀ p).1 B t).trace‖ :=
+            Complex.abs_re_le_norm _
+          _ ≤ ∑ i : Fin N, ∑ j : Fin N,
+                ‖(B ^ 2) i j * TruthMines.Core.unitaryExpCurve (rootedIncidentHolonomy U e₀ p).1 B t j i‖ := by
+            refine (norm_sum_le _ _).trans (Finset.sum_le_sum fun i _ => ?_)
+            change ‖∑ j : Fin N, (B ^ 2) i j * TruthMines.Core.unitaryExpCurve (rootedIncidentHolonomy U e₀ p).1 B t j i‖ ≤ _
+            exact norm_sum_le _ _
+          _ ≤ M2 := Finset.sum_le_sum fun i _ => Finset.sum_le_sum fun j _ => by
+            rw [norm_mul]
+            exact mul_le_of_le_one_right (norm_nonneg _)
+              (entry_norm_le_one_of_mem_unitaryGroup hW j i)
+      _ = ((incidentPlaquettes e₀).card : ℝ) * M2 := by rw [Finset.sum_const, nsmul_eq_mul]
+      _ ≤ 6 * M2 := mul_le_mul_of_nonneg_right
+        (by exact_mod_cast card_incidentPlaquettes_le_six e₀)
+        (Finset.sum_nonneg fun _ _ => Finset.sum_nonneg fun _ _ => norm_nonneg _)
+  obtain ⟨BG, hBG_nn, hBG⟩ := hG_bdd
+  obtain ⟨B0, hB0_nn, hB0⟩ := hexp_bdd
+  obtain ⟨B1, hB1_nn, hB1⟩ := hs1_bdd
+  obtain ⟨B2, hB2_nn, hB2⟩ := hs2_bdd
+  let I0 : ℝ → GaugeConfig N L → ℝ := fun t U => G U * Real.exp (-S t U)
+  let I1 : ℝ → GaugeConfig N L → ℝ := fun t U => -(G U * S1 t U) * Real.exp (-S t U)
+  let I2 : ℝ → GaugeConfig N L → ℝ := fun t U =>
+    G U * ((S1 t U) ^ 2 - S2 t U) * Real.exp (-S t U)
+  have hG_inv : ∀ (t : ℝ) (U : GaugeConfig N L),
+      G (singleLinkMultiplier e₀ (sunExp B hBH hBtr t) * U) = G U := by
+    intro t U
+    have hupd : singleLinkMultiplier e₀ (sunExp B hBH hBtr t) * U =
+        Function.update U e₀ (sunExp B hBH hBtr t * U e₀) := by
+      funext e
+      by_cases he : e = e₀
+      · subst he; simp [singleLinkMultiplier]
+      · simp [singleLinkMultiplier, he]
+    rw [hupd, hG_indep]
+  have hI0_const : ∀ t : ℝ,
+      ∫ U : GaugeConfig N L, I0 t U ∂(configHaar N L) =
+        ∫ U : GaugeConfig N L, G U * boltzmannWeight β U ∂(configHaar N L) := by
+    intro t
+    let Φ_I : GaugeConfig N L → ℝ := fun W => G W * boltzmannWeight β W
+    have hfn : (fun U : GaugeConfig N L => I0 t U) =
+        fun U => Φ_I (singleLinkMultiplier e₀ (sunExp B hBH hBtr t) * U) := by
+      funext U
+      dsimp only [Φ_I, I0, S, actCurve_p23, boltzmannWeight]
+      rw [hG_inv t U]
+    rw [hfn]
+    exact integral_mul_left_eq_self (μ := configHaar N L) Φ_I
+      (singleLinkMultiplier e₀ (sunExp B hBH hBtr t))
+  have hd_I0 : ∀ t : ℝ,
+      HasDerivAt (fun s => ∫ U : GaugeConfig N L, I0 s U ∂(configHaar N L))
+        (∫ U : GaugeConfig N L, I1 t U ∂(configHaar N L)) t := by
+    intro t
+    refine hasDerivAt_integral_compact_p23 I0 I1 t
+      (fun s => hG.mul (hexp_cont s))
+      (((hG.mul (hs1_cont t)).neg).mul (hexp_cont t))
+      ⟨BG * B1 * B0, fun s U => ?_⟩
+      (fun U s => ?_)
+    · dsimp only [I1]
+      rw [abs_mul, abs_neg, abs_mul]
+      exact mul_le_mul (mul_le_mul (hBG U) (hB1 s U) (abs_nonneg _) hBG_nn)
+        (hB0 s U) (abs_nonneg _) (by positivity)
+    · have hS := hasDerivAt_actCurve_p23 hL β e₀ B hBH hBtr U s
+      have he : HasDerivAt (fun r => Real.exp (-S r U)) (-(S1 s U) * Real.exp (-S s U)) s := by
+        simpa [mul_comm] using (hS.neg.exp)
+      have hm := he.const_mul (G U)
+      convert hm using 1
+      dsimp only [I1]; ring
+  have hI1_zero : ∀ t : ℝ, ∫ U : GaugeConfig N L, I1 t U ∂(configHaar N L) = 0 := by
+    intro t
+    have hc : HasDerivAt (fun s => ∫ U : GaugeConfig N L, I0 s U ∂(configHaar N L)) 0 t := by
+      have hfn : (fun s => ∫ U : GaugeConfig N L, I0 s U ∂(configHaar N L)) =
+          fun _ => ∫ U : GaugeConfig N L, G U * boltzmannWeight β U ∂(configHaar N L) :=
+        funext hI0_const
+      rw [hfn]; exact hasDerivAt_const t _
+    exact (hd_I0 t).unique hc
+  have hd_I1 : HasDerivAt (fun s => ∫ U : GaugeConfig N L, I1 s U ∂(configHaar N L))
+      (∫ U : GaugeConfig N L, I2 0 U ∂(configHaar N L)) 0 := by
+    refine hasDerivAt_integral_compact_p23 I1 I2 0
+      (fun s => ((hG.mul (hs1_cont s)).neg).mul (hexp_cont s))
+      ((hG.mul (((hs1_cont 0).pow 2).sub hs2_cont0)).mul (hexp_cont 0))
+      ⟨BG * (B1 ^ 2 + B2) * B0, fun s U => ?_⟩
+      (fun U s => ?_)
+    · dsimp only [I2]
+      rw [abs_mul, abs_mul]
+      have hsub : |(S1 s U) ^ 2 - S2 s U| ≤ B1 ^ 2 + B2 := by
+        have htri := abs_sub ((S1 s U) ^ 2) (S2 s U)
+        have hsq : |(S1 s U) ^ 2| ≤ B1 ^ 2 := by
+          rw [abs_pow]; exact pow_le_pow_left₀ (abs_nonneg _) (hB1 s U) 2
+        linarith [hB2 s U]
+      exact mul_le_mul (mul_le_mul (hBG U) hsub (abs_nonneg _) hBG_nn)
+        (hB0 s U) (abs_nonneg _) (by positivity)
+    · have hS := hasDerivAt_actCurve_p23 hL β e₀ B hBH hBtr U s
+      have hS1 := hasDerivAt_actCurve1_p23 β e₀ B U s
+      have he : HasDerivAt (fun r => Real.exp (-S r U)) (-(S1 s U) * Real.exp (-S s U)) s := by
+        simpa [mul_comm] using (hS.neg.exp)
+      have hf : HasDerivAt (fun r => -(G U * S1 r U)) (-(G U * S2 s U)) s :=
+        (hS1.const_mul (G U)).neg
+      have hprod := hf.mul he
+      convert hprod using 1
+      dsimp only [I2]; ring
+  have hI2_zero : ∫ U : GaugeConfig N L, I2 0 U ∂(configHaar N L) = 0 := by
+    have hc : HasDerivAt (fun s => ∫ U : GaugeConfig N L, I1 s U ∂(configHaar N L)) 0 0 := by
+      have hfn : (fun s => ∫ U : GaugeConfig N L, I1 s U ∂(configHaar N L)) = fun _ => 0 :=
+        funext hI1_zero
+      rw [hfn]; exact hasDerivAt_const 0 _
+    exact hd_I1.unique hc
+  unfold wilsonExpectation
+  have hpt : (fun U : GaugeConfig N L =>
+      G U * ((actionFirstVar β e₀ B U) ^ 2 - actionSecondVar β e₀ B U) * boltzmannWeight β U) =
+      fun U => I2 0 U := by
+    funext U
+    dsimp only [I2, S, S1, S2, actCurve_p23, actCurve1_p23, actCurve2_p23, boltzmannWeight,
+      actionFirstVar, actionSecondVar]
+    rw [sunExp_zero_p23, singleLinkMultiplier_one_p23, one_mul]
+    simp [TruthMines.Core.unitaryExpCurve_zero]
+  rw [hpt, hI2_zero, zero_div]
+
+/-- Any continuous observable `G` independent of `U e₀` is orthogonal in `L²(μ_β)` to the
+universal `𝔰𝔲(N)` Dyson–Schwinger Casimir kernel `dsCasimirKernel β e₀`. -/
+theorem wilsonExpectation_indep_mul_dsCasimirKernel_eq_zero
+    {N : ℕ} (hN : 1 ≤ N) {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (hL : ∀ μ, 2 ≤ L μ) (β : ℝ) (e₀ : Link4D L)
+    {G : GaugeConfig N L → ℝ} (hG : Continuous G)
+    (hG_indep : ∀ (U : GaugeConfig N L) (V : SUN N), G (Function.update U e₀ V) = G U) :
+    wilsonExpectation N L β (fun U => G U * dsCasimirKernel β e₀ U) = 0 := by
+  have hE_sum : ∀ (s : Finset (Fin N × Fin N)) (F : (Fin N × Fin N) → GaugeConfig N L → ℝ),
+      (∀ i ∈ s, Continuous (F i)) →
+      wilsonExpectation N L β (fun U => ∑ i ∈ s, F i U) =
+        ∑ i ∈ s, wilsonExpectation N L β (F i) := by
+    intro s F hFc
+    classical
+    induction s using Finset.induction_on with
+    | empty => simp [wilsonExpectation]
+    | insert a s ha ih =>
+      have hsum_eq : (fun U => ∑ i ∈ insert a s, F i U) =
+          fun U => F a U + ∑ i ∈ s, F i U := by
+        funext U; exact Finset.sum_insert ha
+      rw [hsum_eq, wilsonExpectation_add β (hFc a (Finset.mem_insert_self a s))
+        (continuous_finsetSum _ fun i hi => hFc i (Finset.mem_insert_of_mem hi)),
+        Finset.sum_insert ha, ih (fun i hi => hFc i (Finset.mem_insert_of_mem hi))]
+  have hsum_eq : (fun U : GaugeConfig N L => G U * dsCasimirKernel β e₀ U) =
+      fun U => ∑ α : Fin N × Fin N,
+        G U * ((actionFirstVar β e₀ (suGenerator N α) U) ^ 2 -
+          actionSecondVar β e₀ (suGenerator N α) U) := by
+    funext U; unfold dsCasimirKernel; rw [Finset.mul_sum]
+  rw [hsum_eq, hE_sum Finset.univ
+    (fun α U => G U * ((actionFirstVar β e₀ (suGenerator N α) U) ^ 2 -
+      actionSecondVar β e₀ (suGenerator N α) U))
+    (fun α _ => hG.mul (((continuous_actionFirstVar_p23 β e₀ (suGenerator N α)).pow 2).sub
+      (continuous_actionSecondVar_p23 β e₀ (suGenerator N α))))]
+  refine Finset.sum_eq_zero fun α _ => ?_
+  exact wilsonExpectation_indep_mul_sq_firstVar_sub_secondVar_eq_zero hL β e₀
+    (suGenerator_isHermitian N α) (suGenerator_trace_eq_zero hN α) hG hG_indep
+
 /-- **Universal General `C²` `Ω(β⁻²)` Conditional-Gibbs Coercivity Theorem (`e^{-12 β}`-Free,
 `N`-Uniform, 4D-Volume-Uniform)**:
 For EVERY `N ≥ 2`, `β > 0`, 4D torus `L` (`∀ μ, 2 ≤ L μ`), link `e₀ : Link4D L`, and ANY

@@ -14,6 +14,7 @@ public import TruthMines.YangMills4DMassGap.MultiTimeOSHilbert
 public import TruthMines.YangMills4DMassGap.ContinuumSpectralAndOctahedral
 public import TruthMines.YangMills4DMassGap.TwoSliceAndReferenceScaleBridge
 public import TruthMines.YangMills4DMassGap.GeneralObservableCoercivity
+public import TruthMines.YangMills4DMassGap.HypercubicSymmetryAndRungCoercivity
 
 /-!
 # 4D `SU(N)` Lattice Yang–Mills Theory: Non-Perturbative Bounds, All-Order OS Hankel Reflection Positivity, Block-Transfer Contraction, Strong-Coupling `ℤ⁴` Dobrushin Limit, and Continuum Bridge
@@ -420,6 +421,32 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
      `planarRectLoopHolonomy`, `planarRectWilsonLoopRe`, `planarRectWilsonLoopRe_gaugeTransform`,
      `planarRectWilsonLoopRe_perimeter_pastLinkGibbsFluctSum_ge_inv_beta_sq`,
      `spatialPlanarRectWilsonLoopRe_positiveTime_correlator_drop_ge_inv_beta_sq`).
+   - **Full 4D Hypercubic `S₄` Axis-Permutation Symmetry, Spatial-Direction OS Reflection
+     Positivity, 4D-to-3D Susceptibility Bridge, and Universal Multi-Link Casimir-Kernel
+     Rung-`j` (`T_j h`) IR Coercivity** (`HypercubicSymmetryAndRungCoercivity`):
+     - Exact 4D hypercubic `S₄ = Equiv.Perm (Fin 4)` symmetry of `configHaar`, `wilsonAction`,
+       `partitionFunction`, `wilsonExpectation`, `wilsonCovariance`, and `wilsonVariance`
+       (`permuteDim`, `permuteLinkEquiv`, `permutePlaquetteEquiv`, `pullPermute`,
+       `measurePreserving_pullPermute`, `wilsonExpectation_pullPermute`,
+       `wilsonCovariance_pullPermute`, `wilsonVariance_pullPermute`).
+     - Spatial-direction OS reflection positivity along every axis `μ ∈ Fin 4`
+       (`axisConnectedCorrelator`, `axisConnectedCorrelator_nonneg_and_unit_logConvex`), exact 4D
+       axis-isotropy on symmetric tori (`hypercubic_axisConnectedCorrelator_eq_temporal`), and
+       the 4D-to-3D susceptibility bridge (`hypercubic_4dSusceptibility_eq_sum_temporal_and_bounds`:
+       `χ_4D = ∑_{r < 2M} C^{(0)}(r)`, `C^{(0)}(0) ≤ χ_4D ≤ (2M) C^{(0)}(0)`, and
+       `χ_4D ≤ C^{(0)}(0) / (1 - q)` under exponential decay).
+     - Universal `C²`-free Casimir-kernel covariance coercivity for arbitrary continuous
+       observables (`wilsonExpectation_dsCasimirKernel_eq_zero`,
+       `linkGibbsUpdate_fluct_ge_dsCasimirKernel_cov_sq_div`,
+       `dsCasimirKernel_update_eq_of_sharedIncidentPlaquettes_empty`,
+       `pastLinkGibbsFluctSum_ge_sum_dsCasimirKernel_cov_sq_div`,
+       `blockFoldedTransfer_rungFluct_ge_sum_dsCasimirKernel_cov_sq_div`), spatial-translation
+       commutation with `foldedTransfer` and `blockFoldedTransfer`
+       (`foldedTransfer_configTranslate_spatial`, `blockFoldedTransfer_configTranslate_spatial`),
+       and extensive `1 / (L 1 * L 2 * L 3)`-free IR rung-`j` (`T_j h`) coercivity
+       `((L 1 * L 2 * L 3) / 9) * (Cov_β(T_j h, dsCasimirKernel β e_j)² / (288 (N² - 1) β²)) ≤ Δ_j`
+       for every spatially translation-invariant continuous observable `h` and every rung `j < M`
+       (`blockFoldedTransfer_rungFluct_extensive_inv_beta_sq_of_spatialInvariant`).
    - Common-subsequence `δ` vs. `2δ` continuous-time shift-ratio identity, quantitative floor
      `exp(-B_step) ≤ H_δ(δ)`, and physical effective-mass equality
      `exists_subseq_spIso_singleStep_delta_and_twoDelta_shiftIdentity_and_same_massGap`:
