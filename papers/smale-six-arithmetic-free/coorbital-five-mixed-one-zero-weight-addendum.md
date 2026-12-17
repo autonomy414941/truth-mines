@@ -36,10 +36,9 @@ Eliminating u from the preceding sextic and
 factor 2i. The sextic has no common root with `p q r), so
 this calculation does not silently introduce an excluded axis.
 The polynomial has two real roots `1+/-sqrt(2)) and four
-nonreal roots. Only the real root `1-sqrt(2)) currently has
-the [enlarged local exclusion](coorbital-five-mixed-corner-cauchy-addendum.md)
-recorded here; continuation through the other values off the
-previously excluded real axis remains open.
+nonreal roots. The companion [local exclusion](coorbital-five-mixed-zero-weight-transversality-addendum.md)
+now isolates all six anchors from positive-weight mixed-phase
+candidates in shape space.
 
 Replay `python3 verify-coorbital-one-zero-weight-projection.py`
 with SymPy. This is an author calculation, not independent

@@ -56,7 +56,7 @@ Here `u=+/- (1+i)/sqrt(2)`, so `beta=-1` and
 `Re C=0` at the anchor. All first derivatives of E vanish.
 Use `v=i exp(x+i y)`; to first order `xi=-y, eta=x`.
 Conjugate, swap the two nonzero-weight labels and divide the
-triplet by `conj(v)). This takes the local stationary branch
+triplet by `conj(v)`. This takes the local stationary branch
 to itself, by its uniqueness and the anchoring equality for u.
 It sends `v` to `1/conj(v)`, hence `(x,y)` to `(-x,y)`.
 The signed edge sum is alternating under the label transposition;
@@ -87,3 +87,38 @@ Replay the exact derivative checks with
 `python3 verify-coorbital-mixed-zero-weight-transversality.py`
 (SymPy). This is an author result and does not complete the
 intermediate complex sweep or the general six-body problem.
+
+## Uniform lower margin on normalized triplet weights
+
+There is consequently a positive lower bound for the smallest
+of the three normalized weights among remaining physical
+mixed-phase candidates. No explicit numerical value is asserted.
+
+Indeed, the preceding quotient exclusions put d in a bounded
+closed region separated from 0, -1, 3, 4 and -3/7. The leading
+coefficient of the projection cubic stays bounded away from zero,
+so its roots k are uniformly bounded. The reconstruction roots
+are uniformly bounded as well; the certified squared-modulus
+ratio bound and their sum one bound them away from zero.
+The same-sign coincidences are absent from the reconstruction
+discriminant outside the listed excluded values. An opposite-sign
+coincidence would force k=1, but substituting k=1 into F gives
+-2(d+1)^4. Thus no limit in this bounded region has equal squares.
+
+If there were a sequence of positive candidates with one
+normalized weight tending to zero, pass to a convergent
+subsequence of its labelled t roots, unit-sum weights and
+finite phase choices. At least two weights survive, since a
+single nonzero weight cannot give a zero reciprocal moment.
+If all reciprocal positions at the limit were projectively real,
+their positive surviving moment would require both signs. Upon
+a common scale, each square root would then be real or purely
+imaginary; the unique same-type edge in the all-plus stationary
+sum is nonzero real and the other two edges are purely imaginary,
+a contradiction. The moment has rank two. Its cyclic null normal
+is nonzero and varies continuously, reproducing the normalized
+weights up to common scalar. The limiting shape is thus one of
+the six contacts classified and isolated above. The sequence
+would eventually enter its isolating shape neighbourhood,
+which contains no positive candidate. This contradicts the
+assumed approach and proves the lower-margin assertion.
