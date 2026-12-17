@@ -314,3 +314,66 @@ every finite subgraph of the torus. This rules out only
 the indicated two-point certificates; for example,
 higher-order clique and colour-consistency constraints
 could still force more than six ordinary colours.
+
+## A fractional-colouring obstacle on the same torus
+
+**Proposition.** Every finite subgraph of the full wave
+torus above has fractional chromatic number strictly less
+than \(47/8\). In particular no weight-based independent
+set upper bound on that torus can force more than six
+ordinary colours.
+
+Let
+\[
+ A=\{(x,y):x^2+y^2<(62/125)^2,\ |y|<1/4\}.
+\]
+The image of \(A\) in the wave torus is independent.
+Within \(A\), all pairwise distances are less than
+\(124/125<1\). For a nonzero lattice vector
+\((mL,3m/4+3n/2)\), if \(m=0\) then the vertical
+separation between two points of distinct translated
+tiles is strictly greater than one, since the strip
+height is \(1/2\) and the vertical period is \(3/2\).
+If \(|m|\ge2\), the horizontal separation alone is
+greater than one. For \(|m|=1\) the lattice-vector
+norm is at least \(\sqrt{L^2+(3/4)^2}\), which is
+strictly greater than \(1+124/125=249/125\):
+one can replace \(L\) by the rational lower bound
+\(1847/1000\) and square both sides. Subtracting
+the diameter bound \(124/125\) still leaves
+distance greater than one. In particular the
+projection is injective on \(A\).
+
+For the area lower bound, at each of the sixteen
+levels \(j/64\), \(1\le j\le16\), use the following
+lower bounds on the disk half-widths, in units of
+\(10^{-5}\):
+\[
+ 49575,\ 49501,\ 49378,\ 49204,\ 48980,\ 48705,\
+ 48379,\ 47999,\ 47564,\ 47074,\ 46526,\ 45919,\
+ 45249,\ 44515,\ 43713,\ 42838 .
+\]
+To check each entry \(a_j\), square and verify
+\((a_j/10^5)^2+(j/64)^2<(62/125)^2\).
+Monotonicity of the slices bounds the area from
+below by \(755119/1600000\), the corresponding
+right-endpoint Riemann sum for the four quadrants.
+The torus covolume \(3L/2\) is less than \(2.772\).
+The ratio of this upper covolume to the lower area
+bound is less than \(47/8\), by rational arithmetic.
+
+For a finite subgraph, choose a uniform torus
+translation of \(A\) and intersect it with the
+vertex set. The result is independent, and each
+vertex belongs to it with probability \(|A|/|T_\Lambda|\).
+Assign to each independent set its probability
+divided by this common coverage probability.
+This is a fractional colouring of total weight
+\(|T_\Lambda|/|A|<47/8\). Equivalently, for any
+nonnegative vertex weights some translated set
+contains at least this area fraction of their
+total weight. This is stronger than just an
+obstruction to the unweighted independence ratio.
+It still provides no integer six-colouring: the
+random translates need not yield six independent
+sets covering the torus at once.
