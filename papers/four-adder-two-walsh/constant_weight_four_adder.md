@@ -205,3 +205,121 @@ independently reviewed or Lean-verified.
 
 <!-- prior-art-terms: {"queries":["Gu Renyi four-adder constant Hamming weight entropy layer logarithmic deficit tilted count local limit"],"declarations":[],"constants":[]} -->
 
+## A finite mixed-layer bound using all row-weight tuples
+
+For an arbitrary exchangeable input let K have its Hamming-weight
+law w, and let v=w^{*4} on {0,...,4n}. Write
+theta_t=t/(hn), lambda_t=lambda(theta_t), and
+p_t=Pr_{T_{lambda_t}}(total=t), with limiting conventions
+p_0=p_{hn}=1. Then the normalized power sum of its ordinary
+four-adder output is bounded below by
+
+    sum_t v(t)^alpha p_t^(1-alpha)
+          exp[(alpha-1)n (F(1/2)-F(theta_t))].                (1)
+
+Unlike the preceding disjoint pure-layer estimate, (1) includes
+every tuple of sampled input weights, equal or unequal. In
+particular, with absolute constants c0,C0>0 it implies
+
+    H_alpha(P) <= H_alpha(Q_n) - (1/2) log n
+                      + H_alpha(K_1+...+K_4) + C0.
+
+If Var(K)<=c0 n, this gives the strict uniform comparison
+for all sufficiently large n, with no bound on the number of
+layers or distance of their center from n/2. More generally
+any interval of o(sqrt(n)) width carrying a fixed positive
+input mass forces this strict bound eventually.
+
+### Mixed coefficients
+
+Use the raw one-column polynomial
+D(z)=sum_{S subset [h]} a_|S| prod_{i in S} z_i,
+a_j=binom(h,j)^(alpha-1). Thus D(e^lambda,...,e^lambda)=Z(lambda).
+For a vector theta_i=k_i/n write theta_bar for its arithmetic mean.
+For any z_i>0, put p_i=z_i/(1+z_i), p_bar their mean, and let N_p
+sum the independent Bernoulli(p_i) variables. Then
+
+    log (D(z)/prod z_i^theta_i)
+     = sum_i H(theta_i) + sum_i D_KL(Ber(theta_i)||Ber(p_i))
+                             + log E a_{N_p}
+     >= sum_i H(theta_i) + h D_KL(Ber(theta_bar)||Ber(p_bar))
+                             + log E a_{Bin(h,p_bar)}.
+
+The KL step is joint convexity. The count step uses discrete
+concavity of (1,2,sqrt(6),2,1) and [Hoeffding's convex-order
+comparison](https://doi.org/10.1214/aoms/1177728178). In this
+case it follows directly by averaging any two Bernoulli
+parameters: at fixed sum the expected concave function is
+affine in their product with nonpositive coefficient (the
+expected second difference), so averaging does not increase it.
+The last two terms, minimized over p_bar, equal
+log Z(lambda) - lambda h theta_bar - h H(theta_bar)
+for lambda=lambda(theta_bar), by the scalar tilt/capacity
+identity. Apply the stable coefficient bound above to
+(D(z)/Z(0))^n under the un-tilted escort T_0. Divide by the
+product of the fair binomial masses for k_i, noting that the
+ratio of the mean binomial mass at bias theta_i to the fair mass
+at k_i is exp[n(log 2-H(theta_i))]. We obtain, for t=sum_i k_i,
+
+    Pr_{T_0}(weights=k_i for every i) / prod_i Pr_fair(K=k_i)
+      >= exp[n(log Z(lambda_t)-log Z(0)
+               - lambda_t h theta_t - hH(theta_t) + h log 2)].
+
+### Sum the mixed contributions
+
+Under T_0, the conditional distribution of the rows given
+the counts Y is the fair conditional row distribution. The
+output likelihood ratio R(Y) is therefore the conditional
+expectation of prod_i w(K_i)/Pr_fair(K_i). Conditioning only
+on total t and summing the preceding coefficient bound over
+tuples gives
+
+    E_{T_0}[R(Y)|total=t]
+      >= v(t) exp[n h(log 2-H(theta_t))] / p_t,
+
+using the exact exponential-tilt formula for Pr_{T_0}(total=t).
+Use conditional Jensen on R^alpha. Substituting the same tilt
+again and simplifying the exponent gives (1).
+
+On a fixed interior interval of theta_t the quantity p_t is
+at most C/sqrt(n) by the scalar Fourier bound above. Off that
+interval the exponential factor in (1) grows uniformly
+exponentially; here p_t<=1 suffices. Thus every coefficient
+of v(t)^alpha is at least c n^((alpha-1)/2) uniformly.
+This proves the entropy estimate. Since H_alpha(v)<=H(v)
+and an integer random variable of variance V has Shannon
+entropy at most log(2 pi e(V+1/12))/2 (add independent uniform
+jitter and maximize continuous entropy by a Gaussian),
+take V=h Var(K) to obtain the small-variance assertion. If
+K lies in an interval of width o(sqrt(n)) with probability
+at least eta>0 then v has mass at least eta^h in an interval
+of comparable width. Holder on that interval shows the right
+side of (1) tends to infinity, proving the concentration claim.
+
+### Exact limitation at the fair input
+
+The scalar estimate does not itself prove general mixtures.
+For example if w is already the fair binomial layer law,
+then v(t)=Pr(Bin(hn,1/2)=t). Let b_t be the mean mass
+Pr(Bin(hn,theta_t)=t). The right side of (1) then equals
+
+    E_{T_0} [(b_t/p_t)^alpha].
+
+Indeed v(t) equals b_t times its explicit Bernoulli-tilt
+factor, cancelling the rate terms. One has b_t/p_t<=1:
+the tilted one-column diagonal polynomial is real-rooted,
+so its nth power is a Poisson-binomial count law with
+integer mean t, to which the mean-mass comparison applies.
+Under T_0, theta_t converges in probability to 1/2.
+The uniform scalar local limit estimate there now implies
+b_t/p_t converges in probability to sqrt(hA), since the
+per-column variances at theta=1/2 are h/4 for the raw
+binomial and h^2 A/4 for the escort. Hence (1) converges
+to (hA)^(alpha/2)<1 at the very input whose true normalized
+power sum is identically one. Eliminating this deficit
+requires retaining more than the averaged weight information
+in the coefficient lower bound. No inequality for arbitrary
+central-band mixtures is claimed here.
+
+<!-- prior-art-terms: {"queries":["Gu four-adder Renyi exchangeable mixed Hamming layers stable capacity Poisson binomial entropy variance"],"declarations":[],"constants":[]} -->
+
