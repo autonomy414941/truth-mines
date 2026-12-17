@@ -2010,3 +2010,80 @@ Neither this modulus nor a bound on the partition size is made
 effective here. Compactness does not establish that
 \(\mathcal A\) is empty, or that arbitrary six-colourings must give
 a mask in this class.
+
+### No approximate jump in an admissible saturated mask
+
+**Proposition.** An alternating measurable mask \(B\) whose region
+admits a weak proper three-colouring cannot have one-sided angular
+densities 0 and 1 at the same point. In particular, all finite-switch
+masks and all masks of bounded variation are excluded, without a
+bound on the number of switches.
+
+Rotate a putative jump to angle zero and first assume the density on
+the right is 1. Use the spindle from the preceding section, now
+rotated by \(\pi\) about \(1/2\); this exchanges \(a,c\) and \(0,1\).
+Its second diamond is given by \(G(w)=c+u(w-c)\), and its
+vertices are \(0,1,a,c,G(a),G(1),G(0)\). Give it a small motion
+\[
+ q_t(w)=e^{3it/20}w-it,\qquad t>0.
+\]
+For a nonzero vertex \(p\) supported by a selected unit centre \(z\),
+write \(d=p-z\). Implicitly differentiating
+\(|q_t(p)-e^{i\phi(t)}|^2=1\) at \(t=0\) shows that the inverse
+angle derivative is
+\[
+ \phi'(0)=3/20-\frac{\operatorname{Im}d}
+                         {\operatorname{Re}(\overline d\, i z)}.
+\]
+The following table gives valid centres and exact ratios; write
+\(R=\sqrt3\), \(L=\sqrt{11}\).
+
+| Vertex \(p\) | Centre \(z\) | Ratio |
+| --- | --- | --- |
+| \(c\) | \(\zeta^2\) | \(0\) |
+| \(a\) | \(\zeta^4\) | \(0\) |
+| \(1\) | \(c\) | \(1\) |
+| \(G(a)\) | \(a\) | \(2R/(R+3L)\) |
+| \(G(1)\) | \(c\) | \((5R-L)/(5R+L)\) |
+| \(G(0)\) | \(c\) | \((5R+L)/(2L)\) |
+
+The denominators in the derivative formula are nonzero. Each
+nonzero ratio in the table exceeds \(3/20\), by squaring the
+corresponding positive radical inequalities. Thus at even hexagon
+directions both chosen angles move right, and at odd directions all
+four chosen angles move left. Alternation gives density 1 on exactly
+those required sides. The opposite initial jump is handled by
+reversing all three pose velocities.
+
+For details of the measure argument, use the three parameters
+\((\operatorname{Re} h,\operatorname{Im} h,s)\) of the placement
+\(p\mapsto e^{is}p+h\). Around \((0,-t,3t/20)\) choose a rectangular
+box of side lengths \(2\lambda t\), with fixed sufficiently small
+\(\lambda>0\). Smoothness of the six inverse-angle branches and
+the strict derivative signs imply that each stays on its specified
+side of the supporting angle throughout the box, within angular
+distance \(O(t)\). The inverse-angle derivative in the \(s\)
+variable is exactly 1 at the reference pose and bounded away from
+zero on the small boxes. For each fixed \(h\), the one-sided
+density assumption therefore excludes only \(o(t)\) of the \(s\)
+interval for each of the six branches: here we may replace \(B\)
+by its density-one points without changing any angular measure.
+Fubini makes the total bad pose volume \(o(t^3)\). At \(p=0\)
+the vertex position is \(h\); the density-one property of the
+origin in \(D_B\), proved above, likewise makes its bad pose volume
+\(o(t^3)\). The remaining pose set has positive volume.
+Its six nonzero vertices are density points of \(D_B\) by the
+two-angle change of variables, and its origin vertex belongs to
+\(D_B\) up to a null set. Fix a rotation with a positive-measure
+set of good translations, using Fubini. For those translations
+the weak proper colouring, or the zero fixed-direction overlaps
+proved above, would give a proper three-colouring of the spindle.
+This is impossible.
+
+A nonconstant 0--1 function of bounded variation on the circle has
+a jump (equivalently, a nontrivial finite-perimeter subset of the
+circle is a finite union of intervals modulo null sets). Alternation
+forces nonconstancy. This proves the bounded-variation exclusion,
+but places no finite-switch assumption on arbitrary measurable
+masks; masks with no one-sided approximate jump remain to be
+analyzed.
