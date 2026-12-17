@@ -1229,4 +1229,640 @@ theorem casasAlvero_degrees_1_to_11 {K : Type u} [Field K] [CharZero K]
   · exact casasAlvero_twice_prime_power_degree (p := 5) (e := 1) (by decide) (by decide) hmon (by simpa using hd) hca
   · exact casasAlvero_prime_power_degree (p := 11) (e := 1) (by decide) (by decide) hmon (by simpa using hd) hca
 
+/-- **Characteristic-five profile classification (the exact obstruction at the prime `5`)**:
+let `F` be a field with `((5 : ℕ) : F) = 0`, let `q = 5 ^ e` (`e ≥ 1`), and let `h ∈ F[X]` be
+monic of degree `4q` with `h.coeff 0 = 0` whose formal Hasse-Schmidt resultants against `h`
+vanish at every level `1 ≤ k < 4q`. Write `u = h.coeff (3q)`, `v = h.coeff (2q)`,
+`w = h.coeff q` (all other non-leading coefficients vanish by
+`coeff_sub_eq_zero_of_not_prime_pow_dvd`). Then `(u, v, w)` lies in one of two explicit
+one-parameter families: `u = w = 0` (profile `Y ^ 4 + v * Y ^ 2`), or `v = 0` and `w = 3 * u ^ 3`
+(profile `Y ^ 4 + u * Y ^ 3 + 3 * u ^ 3 * Y = Y * (Y - u) ^ 2 * (Y - 2 * u)` in characteristic
+five). This is the precise point at which the Draisma--de Jong argument for
+`casasAlvero_quadruple_prime_power_degree` (which assumes `p ∉ {3, 5, 7}`) breaks at `p = 5`:
+its proof uses `(5 : F) ≠ 0` in exactly the two branches corresponding to these families.
+Both families consist of genuine characteristic-five Casas-Alvero polynomials
+(`isCasasAlvero_charFive_familyA`, `isCasasAlvero_charFive_familyB` below), so no first-order
+(residue-field) argument at the prime `5` can settle the characteristic-zero Casas-Alvero
+conjecture in degree `4 * 5 ^ e`; by `exists_residueFieldWitness_of_nontrivial_casasAlvero`
+any putative counterexample in degree `20` must reduce to one of these two profiles. -/
+theorem casasAlvero_charFive_profile_classification {F : Type*} [Field F]
+    (hpF : ((5 : ℕ) : F) = 0) {e : ℕ} (he : 1 ≤ e) {h : F[X]}
+    (hh_mon : h.Monic) (hh_deg : h.natDegree = 4 * 5 ^ e) (hh_c0 : h.coeff 0 = 0)
+    (hh_res : ∀ k : ℕ, 1 ≤ k → k < 4 * 5 ^ e →
+      h.resultant (hasseDeriv k h) (4 * 5 ^ e) (4 * 5 ^ e - k) = 0) :
+    (h.coeff (3 * 5 ^ e) = 0 ∧ h.coeff (5 ^ e) = 0) ∨
+      (h.coeff (2 * 5 ^ e) = 0 ∧ h.coeff (5 ^ e) = 3 * h.coeff (3 * 5 ^ e) ^ 3) := by
+  have hp : Nat.Prime 5 := by decide
+  set q := 5 ^ e with hq_def
+  have hq_ge : 2 ≤ q := by
+    rw [hq_def]
+    calc
+      2 = 2 ^ 1 := by ring
+      _ ≤ 5 ^ 1 := Nat.pow_le_pow_left (by decide) 1
+      _ ≤ 5 ^ e := Nat.pow_le_pow_right (by decide) he
+  set d := 4 * q with hd_def
+  have hkill := coeff_sub_eq_zero_of_not_prime_pow_dvd (F := F) (p := 5) (m := 4) (e := e)
+    hp hpF (by decide) he hh_mon hh_deg hh_res
+  have hsum := poly_eq_sum_prime_pow_multiples (q := q) (by omega) 4 hh_mon hh_deg
+    hh_c0 (by simpa [← hq_def] using hkill)
+  set u : F := h.coeff (3 * q)
+  set v : F := h.coeff (2 * q)
+  set w : F := h.coeff q
+  have hcd : h.coeff (4 * q) = 1 := by
+    rw [← hd_def, ← hh_deg]
+    exact hh_mon.coeff_natDegree
+  have hh_form :
+      h = X ^ (4 * q) + C u * X ^ (3 * q) + C v * X ^ (2 * q) + C w * X ^ q := by
+    have hIcc : (Finset.Icc 1 4 : Finset ℕ) = {1, 2, 3, 4} := by decide
+    rw [hIcc, Finset.sum_insert (by decide), Finset.sum_insert (by decide),
+      Finset.sum_pair (by decide)] at hsum
+    change h = C (h.coeff (1 * q)) * X ^ (1 * q) +
+      (C (h.coeff (2 * q)) * X ^ (2 * q) +
+        (C (h.coeff (3 * q)) * X ^ (3 * q) + C (h.coeff (4 * q)) * X ^ (4 * q))) at hsum
+    rw [one_mul, hcd, C_1, one_mul] at hsum
+    rw [hsum]; ring
+  let φ : F →+* AlgebraicClosure F := algebraMap F (AlgebraicClosure F)
+  have hpFbar : ((5 : ℕ) : AlgebraicClosure F) = 0 := by
+    have h := congrArg φ hpF
+    rwa [map_natCast, map_zero] at h
+  have h2_F : (2 : F) ≠ 0 := by
+    simpa using prime_cast_ne_zero_of_ne hp Nat.prime_two (by decide) hpF
+  have h3_F : (3 : F) ≠ 0 := by
+    simpa using prime_cast_ne_zero_of_ne hp Nat.prime_three (by decide) hpF
+  have h4_F : (4 : F) ≠ 0 := by
+    have : (4 : F) = 2 * 2 := by norm_num
+    rw [this]; exact mul_ne_zero h2_F h2_F
+  have h6_F : (6 : F) ≠ 0 := by
+    have : (6 : F) = 2 * 3 := by norm_num
+    rw [this]; exact mul_ne_zero h2_F h3_F
+  have h2_ne : (2 : AlgebraicClosure F) ≠ 0 := by
+    simpa using prime_cast_ne_zero_of_ne hp Nat.prime_two (by decide) hpFbar
+  have h3_ne : (3 : AlgebraicClosure F) ≠ 0 := by
+    simpa using prime_cast_ne_zero_of_ne hp Nat.prime_three (by decide) hpFbar
+  have h7_ne : (7 : AlgebraicClosure F) ≠ 0 := by
+    simpa using prime_cast_ne_zero_of_ne hp (by decide : Nat.Prime 7) (by decide) hpFbar
+  have hch_4_3 : (((4 * q).choose (3 * q) : ℕ) : F) = 4 := by
+    have hmod := choose_mul_pow_modEq hp 4 3 e
+    rw [← hq_def, show Nat.choose 4 3 = 4 by decide] at hmod
+    exact (natCast_eq_of_modEq_of_prime_cast_zero hpF hmod).trans (by norm_num)
+  have hch_4_2 : (((4 * q).choose (2 * q) : ℕ) : F) = 6 := by
+    have hmod := choose_mul_pow_modEq hp 4 2 e
+    rw [← hq_def, show Nat.choose 4 2 = 6 by decide] at hmod
+    exact (natCast_eq_of_modEq_of_prime_cast_zero hpF hmod).trans (by norm_num)
+  have hch_4_1 : (((4 * q).choose q : ℕ) : F) = 4 := by
+    have hmod := choose_mul_pow_modEq hp 4 1 e
+    simp only [one_mul, ← hq_def, Nat.choose_one_right] at hmod
+    exact (natCast_eq_of_modEq_of_prime_cast_zero hpF hmod).trans (by norm_num)
+  have hch_3_2 : (((3 * q).choose (2 * q) : ℕ) : F) = 3 := by
+    have hmod := choose_mul_pow_modEq hp 3 2 e
+    rw [← hq_def, show Nat.choose 3 2 = 3 by decide] at hmod
+    exact (natCast_eq_of_modEq_of_prime_cast_zero hpF hmod).trans (by norm_num)
+  have hch_3_1 : (((3 * q).choose q : ℕ) : F) = 3 := by
+    have hmod := choose_mul_pow_modEq hp 3 1 e
+    simp only [one_mul, ← hq_def, Nat.choose_one_right] at hmod
+    exact (natCast_eq_of_modEq_of_prime_cast_zero hpF hmod).trans (by norm_num)
+  have hch_2_1 : (((2 * q).choose q : ℕ) : F) = 2 := by
+    have hmod := choose_mul_pow_modEq hp 2 1 e
+    simp only [one_mul, ← hq_def, Nat.choose_one_right] at hmod
+    exact (natCast_eq_of_modEq_of_prime_cast_zero hpF hmod).trans (by norm_num)
+  have hH3q : hasseDeriv (3 * q) h = C (4 : F) * X ^ q + C u := by
+    rw [hh_form, map_add, map_add, map_add,
+      ← smul_eq_C_mul u, ← smul_eq_C_mul v, ← smul_eq_C_mul w,
+      LinearMap.map_smul, LinearMap.map_smul, LinearMap.map_smul,
+      smul_eq_C_mul, smul_eq_C_mul, smul_eq_C_mul,
+      hasseDeriv_X_pow, hasseDeriv_X_pow, hasseDeriv_X_pow, hasseDeriv_X_pow,
+      show 4 * q - 3 * q = q by omega, Nat.sub_self, pow_zero, mul_one,
+      Nat.choose_self, Nat.cast_one, C_1, mul_one,
+      Nat.choose_eq_zero_of_lt (by omega : 2 * q < 3 * q),
+      Nat.choose_eq_zero_of_lt (by omega : q < 3 * q), hch_4_3]
+    simp
+  have hH2q : hasseDeriv (2 * q) h = C (6 : F) * X ^ (2 * q) + C (3 * u) * X ^ q + C v := by
+    rw [hh_form, map_add, map_add, map_add,
+      ← smul_eq_C_mul u, ← smul_eq_C_mul v, ← smul_eq_C_mul w,
+      LinearMap.map_smul, LinearMap.map_smul, LinearMap.map_smul,
+      smul_eq_C_mul, smul_eq_C_mul, smul_eq_C_mul,
+      hasseDeriv_X_pow, hasseDeriv_X_pow, hasseDeriv_X_pow, hasseDeriv_X_pow,
+      show 4 * q - 2 * q = 2 * q by omega, show 3 * q - 2 * q = q by omega,
+      Nat.sub_self, pow_zero, mul_one, Nat.choose_self, Nat.cast_one, C_1, mul_one,
+      Nat.choose_eq_zero_of_lt (by omega : q < 2 * q), hch_4_2, hch_3_2]
+    simp only [Nat.cast_zero, C_0, zero_mul, mul_zero, add_zero, C_mul]
+    ring
+  have hHq : hasseDeriv q h =
+      C (4 : F) * X ^ (3 * q) + C (3 * u) * X ^ (2 * q) + C (2 * v) * X ^ q + C w := by
+    rw [hh_form, map_add, map_add, map_add,
+      ← smul_eq_C_mul u, ← smul_eq_C_mul v, ← smul_eq_C_mul w,
+      LinearMap.map_smul, LinearMap.map_smul, LinearMap.map_smul,
+      smul_eq_C_mul, smul_eq_C_mul, smul_eq_C_mul,
+      hasseDeriv_X_pow, hasseDeriv_X_pow, hasseDeriv_X_pow, hasseDeriv_X_pow,
+      show 4 * q - q = 3 * q by omega, show 3 * q - q = 2 * q by omega,
+      show 2 * q - q = q by omega, Nat.sub_self, pow_zero, mul_one,
+      Nat.choose_self, Nat.cast_one, C_1, mul_one, hch_4_1, hch_3_1, hch_2_1]
+    simp only [C_mul]
+    ring
+  obtain ⟨α3, hα3_h, hα3_H⟩ := exists_algClosure_common_root_of_formal_resultant_zero
+    d q (by omega) hh_deg
+    ((natDegree_hasseDeriv_le h (3 * q)).trans
+      (by change h.natDegree - 3 * q ≤ q; rw [hh_deg]; omega))
+    (by rw [hH3q, coeff_add, coeff_C_mul, coeff_X_pow, coeff_C]
+        simpa [show q ≠ 0 by omega] using h4_F)
+    (by have hr := hh_res (3 * q) (by omega) (by omega)
+        rwa [show d - 3 * q = q by omega] at hr)
+  obtain ⟨α2, hα2_h, hα2_H⟩ := exists_algClosure_common_root_of_formal_resultant_zero
+    d (2 * q) (by omega) hh_deg
+    ((natDegree_hasseDeriv_le h (2 * q)).trans
+      (by change h.natDegree - 2 * q ≤ 2 * q; rw [hh_deg]; omega))
+    (by rw [hH2q, coeff_add, coeff_add, coeff_C_mul, coeff_C_mul, coeff_X_pow, coeff_X_pow, coeff_C]
+        simpa [show 2 * q ≠ 0 by omega, show 2 * q ≠ q by omega] using h6_F)
+    (by have hr := hh_res (2 * q) (by omega) (by omega)
+        rwa [show d - 2 * q = 2 * q by omega] at hr)
+  obtain ⟨α1, hα1_h, hα1_H⟩ := exists_algClosure_common_root_of_formal_resultant_zero
+    d (3 * q) (by omega) hh_deg
+    ((natDegree_hasseDeriv_le h q).trans
+      (by change h.natDegree - q ≤ 3 * q; rw [hh_deg]; omega))
+    (by rw [hHq, coeff_add, coeff_add, coeff_add, coeff_C_mul, coeff_C_mul, coeff_C_mul,
+          coeff_X_pow, coeff_X_pow, coeff_X_pow, coeff_C]
+        simpa [show 3 * q ≠ 0 by omega, show 3 * q ≠ 2 * q by omega,
+          show 3 * q ≠ q by omega] using h4_F)
+    (by have hr := hh_res q (by omega) (by omega)
+        rwa [show d - q = 3 * q by omega] at hr)
+  set y3 := α3 ^ q
+  set y2 := α2 ^ q
+  set y1 := α1 ^ q
+  set U := φ u
+  set Vv := φ v
+  set Ww := φ w
+  have eval_h : ∀ α : AlgebraicClosure F, (h.map φ).eval α = 0 →
+      (α ^ q) * ((α ^ q) ^ 3 + U * (α ^ q) ^ 2 + Vv * (α ^ q) + Ww) = 0 := by
+    intro α hα
+    have hev : (h.map φ).eval α =
+        α ^ (4 * q) + U * α ^ (3 * q) + Vv * α ^ (2 * q) + Ww * α ^ q := by
+      rw [hh_form]; simp [U, Vv, Ww]
+    rw [hα] at hev
+    have hp4 : α ^ (4 * q) = (α ^ q) ^ 4 := by rw [← pow_mul, mul_comm]
+    have hp3' : α ^ (3 * q) = (α ^ q) ^ 3 := by rw [← pow_mul, mul_comm]
+    have hp2' : α ^ (2 * q) = (α ^ q) ^ 2 := by rw [← pow_mul, mul_comm]
+    rw [hp4, hp3', hp2'] at hev
+    linear_combination -hev
+  have hg3 : y3 * (y3 ^ 3 + U * y3 ^ 2 + Vv * y3 + Ww) = 0 := eval_h α3 hα3_h
+  have hg2 : y2 * (y2 ^ 3 + U * y2 ^ 2 + Vv * y2 + Ww) = 0 := eval_h α2 hα2_h
+  have hg1 : y1 * (y1 ^ 3 + U * y1 ^ 2 + Vv * y1 + Ww) = 0 := eval_h α1 hα1_h
+  have hh3 : 4 * y3 + U = 0 := by
+    have hev : ((hasseDeriv (3 * q) h).map φ).eval α3 = 4 * y3 + U := by
+      rw [hH3q]; simp [y3, U, map_ofNat]
+    rw [hα3_H] at hev; exact hev.symm
+  have hh2 : 6 * y2 ^ 2 + 3 * U * y2 + Vv = 0 := by
+    have hev : ((hasseDeriv (2 * q) h).map φ).eval α2 = 6 * α2 ^ (2 * q) + 3 * U * y2 + Vv := by
+      rw [hH2q]; simp [y2, U, Vv, map_ofNat]
+    rw [hα2_H] at hev
+    have hp2' : α2 ^ (2 * q) = y2 ^ 2 := by dsimp [y2]; rw [← pow_mul, mul_comm]
+    rw [hp2'] at hev; exact hev.symm
+  have hh1 : 4 * y1 ^ 3 + 3 * U * y1 ^ 2 + 2 * Vv * y1 + Ww = 0 := by
+    have hev : ((hasseDeriv q h).map φ).eval α1 =
+        4 * α1 ^ (3 * q) + 3 * U * α1 ^ (2 * q) + 2 * Vv * y1 + Ww := by
+      rw [hHq]; simp [y1, U, Vv, Ww, map_ofNat]
+    rw [hα1_H] at hev
+    have hp3' : α1 ^ (3 * q) = y1 ^ 3 := by dsimp [y1]; rw [← pow_mul, mul_comm]
+    have hp2' : α1 ^ (2 * q) = y1 ^ 2 := by dsimp [y1]; rw [← pow_mul, mul_comm]
+    rw [hp3', hp2'] at hev; exact hev.symm
+  have hrel3 : U * (3 * U ^ 3 - 16 * U * Vv + 64 * Ww) = 0 := by
+    rcases mul_eq_zero.mp hg3 with hy3 | hcub3
+    · have hU0 : U = 0 := by rw [hy3] at hh3; simpa using hh3
+      simp [hU0]
+    · linear_combination U * (64 * hcub3 -
+        (16 * y3 ^ 2 + 12 * U * y3 + 16 * Vv - 3 * U ^ 2) * hh3)
+  have hrel2 : Vv * (27 * U ^ 3 * Ww - 6 * U ^ 2 * Vv ^ 2 - 126 * U * Vv * Ww +
+      25 * Vv ^ 3 + 216 * Ww ^ 2) = 0 := by
+    rcases mul_eq_zero.mp hg2 with hy2 | hcub2
+    · have hV0 : Vv = 0 := by rw [hy2] at hh2; simpa using hh2
+      simp [hV0]
+    · have hr2 : (-3 * U ^ 2 + 10 * Vv) * y2 + (-U * Vv + 12 * Ww) = 0 := by
+        linear_combination 12 * hcub2 - (2 * y2 + U) * hh2
+      have h4eq2 : 4 * (27 * U ^ 3 * Ww - 6 * U ^ 2 * Vv ^ 2 - 126 * U * Vv * Ww +
+          25 * Vv ^ 3 + 216 * Ww ^ 2) = 0 := by
+        linear_combination (-3 * U ^ 2 + 10 * Vv) ^ 2 * hh2 -
+          (6 * (-3 * U ^ 2 + 10 * Vv) * y2 + 3 * U * (-3 * U ^ 2 + 10 * Vv) -
+            6 * (-U * Vv + 12 * Ww)) * hr2
+      have h4_alg : (4 : AlgebraicClosure F) ≠ 0 := by
+        have : (4 : AlgebraicClosure F) = 2 * 2 := by norm_num
+        rw [this]; exact mul_ne_zero h2_ne h2_ne
+      have heq2 := (mul_eq_zero.mp h4eq2).resolve_left h4_alg
+      simp [heq2]
+  have hrel1 : Ww * (4 * U ^ 3 * Ww - U ^ 2 * Vv ^ 2 - 18 * U * Vv * Ww +
+      4 * Vv ^ 3 + 27 * Ww ^ 2) = 0 := by
+    rcases mul_eq_zero.mp hg1 with hy1 | hcub1
+    · have hW0 : Ww = 0 := by rw [hy1] at hh1; simpa using hh1
+      simp [hW0]
+    · have hq1 : U * y1 ^ 2 + 2 * Vv * y1 + 3 * Ww = 0 := by
+        linear_combination 4 * hcub1 - hh1
+      by_cases hU0 : U = 0
+      · rw [hU0] at hcub1 hq1 ⊢
+        linear_combination -8 * Vv ^ 3 * hcub1 +
+          (4 * Vv ^ 2 * y1 ^ 2 - 6 * Vv * Ww * y1 + 9 * Ww ^ 2 + 4 * Vv ^ 3) * hq1
+      · have hr1 : (-U ^ 2 * Vv - 3 * U * Ww + 4 * Vv ^ 2) * y1 +
+            (-2 * U ^ 2 * Ww + 6 * Vv * Ww) = 0 := by
+          linear_combination U ^ 2 * hcub1 - (U * y1 + U ^ 2 - 2 * Vv) * hq1
+        have hid1 : U ^ 2 * (Ww * (4 * U ^ 3 * Ww - U ^ 2 * Vv ^ 2 - 18 * U * Vv * Ww +
+            4 * Vv ^ 3 + 27 * Ww ^ 2)) = 0 := by
+          linear_combination (-U ^ 2 * Vv - 3 * U * Ww + 4 * Vv ^ 2) ^ 2 * hq1 -
+            (U * (-U ^ 2 * Vv - 3 * U * Ww + 4 * Vv ^ 2) * y1 +
+              2 * Vv * (-U ^ 2 * Vv - 3 * U * Ww + 4 * Vv ^ 2) -
+              U * (-2 * U ^ 2 * Ww + 6 * Vv * Ww)) * hr1
+        exact (mul_eq_zero.mp hid1).resolve_left (pow_ne_zero 2 hU0)
+  have h5_alg : (5 : AlgebraicClosure F) = 0 := by exact_mod_cast hpFbar
+  have hUVW : (U = 0 ∧ Ww = 0) ∨ (Vv = 0 ∧ Ww = 3 * U ^ 3) := by
+    by_cases hU0 : U = 0
+    · left
+      refine ⟨hU0, ?_⟩
+      rw [hU0] at hrel2 hrel1
+      have hVW : Vv * Ww ^ 2 = 0 := by
+        have h216 : (2 ^ 3 * 3 ^ 3 : AlgebraicClosure F) * (Vv * Ww ^ 2) = 0 := by
+          linear_combination hrel2 - (5 * Vv ^ 4) * h5_alg
+        exact (mul_eq_zero.mp h216).resolve_left
+          (mul_ne_zero (pow_ne_zero 3 h2_ne) (pow_ne_zero 3 h3_ne))
+      rcases mul_eq_zero.mp hVW with hV0 | hW2
+      · rw [hV0] at hrel1
+        have h27 : (3 ^ 3 : AlgebraicClosure F) * Ww ^ 3 = 0 := by
+          linear_combination hrel1
+        exact eq_zero_of_pow_eq_zero
+          ((mul_eq_zero.mp h27).resolve_left (pow_ne_zero 3 h3_ne))
+      · exact eq_zero_of_pow_eq_zero hW2
+    ·
+      have hw_lin : 64 * Ww = 16 * U * Vv - 3 * U ^ 3 := by
+        have h3_0 := (mul_eq_zero.mp hrel3).resolve_left hU0
+        linear_combination h3_0
+      have h1_scaled : (64 * Ww) * (256 * U ^ 3 * (64 * Ww) - 4096 * U ^ 2 * Vv ^ 2 -
+          1152 * U * Vv * (64 * Ww) + 16384 * Vv ^ 3 + 27 * (64 * Ww) ^ 2) = 0 := by
+        linear_combination 64 ^ 3 * hrel1
+      rw [hw_lin] at h1_scaled
+      have hfac1 : U * (3 * U ^ 2 - 16 * Vv) * (5 * U ^ 2 - 16 * Vv) ^ 2 *
+          (21 * U ^ 2 - 64 * Vv) = 0 := by
+        linear_combination h1_scaled
+      have h2_scaled : -13271040 * U ^ 6 * (64 * Vv) + 1990656 * U ^ 4 * (64 * Vv) ^ 2 -
+          98304 * U ^ 2 * (64 * Vv) ^ 3 + 1600 * (64 * Vv) ^ 4 = 0 := by
+        have h2_mid : Vv * (1728 * U ^ 3 * (64 * Ww) - 24576 * U ^ 2 * Vv ^ 2 -
+            8064 * U * Vv * (64 * Ww) + 102400 * Vv ^ 3 + 216 * (64 * Ww) ^ 2) = 0 := by
+          linear_combination 64 ^ 2 * hrel2
+        rw [hw_lin] at h2_mid
+        linear_combination 64 ^ 3 * h2_mid
+      have h_3_cases : 3 * U ^ 2 - 16 * Vv = 0 ∨ 5 * U ^ 2 - 16 * Vv = 0 ∨
+          21 * U ^ 2 - 64 * Vv = 0 := by
+        rcases mul_eq_zero.mp hfac1 with h123 | h4
+        · rcases mul_eq_zero.mp h123 with h12 | h3_sq
+          · rcases mul_eq_zero.mp h12 with hU_bad | h_first
+            · exact False.elim (hU0 hU_bad)
+            · exact Or.inl h_first
+          · exact Or.inr (Or.inl (eq_zero_of_pow_eq_zero h3_sq))
+        · exact Or.inr (Or.inr h4)
+      rcases h_3_cases with hc12 | hc20 | hc21
+      · have hV64 : 64 * Vv = 12 * U ^ 2 := by linear_combination -4 * hc12
+        rw [hV64] at h2_scaled
+        have hU8 : (2 ^ 14 * 3 ^ 4 * 7 : AlgebraicClosure F) * U ^ 8 = 0 := by
+          linear_combination -h2_scaled
+        have hcoeff_ne : (2 ^ 14 * 3 ^ 4 * 7 : AlgebraicClosure F) ≠ 0 :=
+          mul_ne_zero (mul_ne_zero (pow_ne_zero 14 h2_ne) (pow_ne_zero 4 h3_ne)) h7_ne
+        exact absurd (eq_zero_of_pow_eq_zero
+          ((mul_eq_zero.mp hU8).resolve_left hcoeff_ne)) hU0
+      · right
+        have hV0 : Vv = 0 := by
+          have h16 : (2 ^ 4 : AlgebraicClosure F) * Vv = 0 := by
+            linear_combination -hc20 + U ^ 2 * h5_alg
+          exact (mul_eq_zero.mp h16).resolve_left (pow_ne_zero 4 h2_ne)
+        refine ⟨hV0, ?_⟩
+        rw [hV0] at hw_lin
+        have h64 : (2 ^ 6 : AlgebraicClosure F) * (Ww - 3 * U ^ 3) = 0 := by
+          linear_combination hw_lin - (39 * U ^ 3) * h5_alg
+        have hsub : Ww - 3 * U ^ 3 = 0 :=
+          (mul_eq_zero.mp h64).resolve_left (pow_ne_zero 6 h2_ne)
+        exact sub_eq_zero.mp hsub
+      · have hV64 : 64 * Vv = 21 * U ^ 2 := by linear_combination -hc21
+        rw [hV64] at h2_scaled
+        have hU8 : (2 ^ 6 * 3 ^ 4 * 7 : AlgebraicClosure F) * U ^ 8 = 0 := by
+          linear_combination -h2_scaled
+        have hcoeff_ne : (2 ^ 6 * 3 ^ 4 * 7 : AlgebraicClosure F) ≠ 0 :=
+          mul_ne_zero (mul_ne_zero (pow_ne_zero 6 h2_ne) (pow_ne_zero 4 h3_ne)) h7_ne
+        exact absurd (eq_zero_of_pow_eq_zero
+          ((mul_eq_zero.mp hU8).resolve_left hcoeff_ne)) hU0
+  rcases hUVW with ⟨hU0, hW0⟩ | ⟨hV0, hW3⟩
+  · left
+    exact ⟨φ.injective (by simpa [U] using hU0), φ.injective (by simpa [Ww] using hW0)⟩
+  · right
+    refine ⟨φ.injective (by simpa [Vv] using hV0), ?_⟩
+    have hmap : φ w = φ (3 * u ^ 3) := by
+      have e1 : φ (3 * u ^ 3) = φ 3 * (φ u) ^ 3 := by rw [map_mul, map_pow]
+      have e2 : φ (3 : F) = (3 : AlgebraicClosure F) := by
+        rw [show (3 : F) = ((3 : ℕ) : F) by norm_num, map_natCast]; norm_num
+      rw [e1, e2]; exact hW3
+    exact φ.injective hmap
+
+/-- If `g` divides both `a` and `b` and `g` is not a unit, then `a` and `b` are not coprime. -/
+private theorem not_isCoprime_of_dvd_dvd {F : Type*} [Field F] {a b g : F[X]}
+    (hg : ¬ IsUnit g) (ha : g ∣ a) (hb : g ∣ b) : ¬ IsCoprime a b := by
+  rintro ⟨s, t, hst⟩
+  apply hg
+  apply isUnit_of_dvd_one
+  rw [← hst]
+  exact dvd_add (dvd_mul_of_dvd_right ha s) (dvd_mul_of_dvd_right hb t)
+
+/-- A polynomial of positive `natDegree` over a field is not a unit. -/
+private theorem not_isUnit_of_natDegree_pos {F : Type*} [Field F] {p : F[X]}
+    (hpos : 0 < p.natDegree) : ¬ IsUnit p := by
+  intro hu
+  rw [natDegree_eq_zero_of_isUnit hu] at hpos
+  exact lt_irrefl 0 hpos
+
+/-- **Sharpness of the characteristic-five profile classification, family A**:
+for every field `F` with `((5 : ℕ) : F) = 0`, every `e ≥ 1` and every `v : F`, the polynomial
+`X ^ (4 * 5 ^ e) + v * X ^ (2 * 5 ^ e)` is a Casas-Alvero polynomial. At level `k = 2 * 5 ^ e`
+it shares the factor `X ^ (2 * 5 ^ e) + v` with its Hasse derivative (using
+`((4 * 5 ^ e).choose (2 * 5 ^ e) : F) = 6 = 1`); at every other level it shares the factor `X`.
+Hence the first family in `casasAlvero_charFive_profile_classification` really occurs, and no
+argument using only the residue-field profile at `5` can exclude it. -/
+theorem isCasasAlvero_charFive_familyA {F : Type*} [Field F]
+    (hpF : ((5 : ℕ) : F) = 0) {e : ℕ} (he : 1 ≤ e) (v : F) :
+    IsCasasAlveroPolynomial (X ^ (4 * 5 ^ e) + C v * X ^ (2 * 5 ^ e)) := by
+  have hp : Nat.Prime 5 := by decide
+  set q := 5 ^ e with hq_def
+  have hq_ge : 2 ≤ q := by
+    rw [hq_def]
+    calc
+      2 = 2 ^ 1 := by ring
+      _ ≤ 5 ^ 1 := Nat.pow_le_pow_left (by decide) 1
+      _ ≤ 5 ^ e := Nat.pow_le_pow_right (by decide) he
+  have hdeg : (X ^ (4 * q) + C v * X ^ (2 * q) : F[X]).natDegree = 4 * q := by
+    apply natDegree_eq_of_le_of_coeff_ne_zero
+    · calc (X ^ (4 * q) + C v * X ^ (2 * q) : F[X]).natDegree
+          ≤ max (X ^ (4 * q) : F[X]).natDegree (C v * X ^ (2 * q)).natDegree :=
+            natDegree_add_le _ _
+        _ ≤ 4 * q := by
+            rw [natDegree_pow, natDegree_X, mul_one]
+            exact max_le le_rfl (le_trans (natDegree_C_mul_X_pow_le v (2 * q)) (by omega))
+    · rw [coeff_add, coeff_X_pow, coeff_C_mul, coeff_X_pow]
+      simp [show (4 * q) ≠ 2 * q by omega]
+  intro k hk1 hkd
+  rw [hdeg] at hkd
+  by_cases hk2 : k = 2 * q
+  · subst hk2
+    have hch : (((4 * q).choose (2 * q) : ℕ) : F) = 1 := by
+      have hmod := choose_mul_pow_modEq hp 4 2 e
+      rw [← hq_def, show Nat.choose 4 2 = 6 by decide] at hmod
+      have h6 := natCast_eq_of_modEq_of_prime_cast_zero hpF hmod
+      rw [h6]
+      have h61 : ((6 : ℕ) : F) = ((5 : ℕ) : F) + ((1 : ℕ) : F) := by norm_num
+      rw [h61, hpF]; simp
+    have hderiv : hasseDeriv (2 * q) (X ^ (4 * q) + C v * X ^ (2 * q) : F[X]) =
+        X ^ (2 * q) + C v := by
+      rw [map_add, hasseDeriv_X_pow, ← smul_eq_C_mul v, LinearMap.map_smul, hasseDeriv_X_pow,
+        smul_eq_C_mul, show 4 * q - 2 * q = 2 * q by omega, Nat.sub_self, pow_zero, mul_one,
+        Nat.choose_self, Nat.cast_one, C_1, mul_one, hch, C_1, one_mul]
+    have hpow : (X : F[X]) ^ (4 * q) = X ^ (2 * q) * X ^ (2 * q) := by
+      conv_lhs => rw [show 4 * q = 2 * q + 2 * q by omega]
+      rw [pow_add]
+    refine not_isCoprime_of_dvd_dvd (g := X ^ (2 * q) + C v) ?_ ?_ ?_
+    · apply not_isUnit_of_natDegree_pos
+      rw [natDegree_X_pow_add_C]; omega
+    · exact ⟨X ^ (2 * q), by rw [hpow]; ring⟩
+    · rw [hderiv]
+  · refine not_isCoprime_of_dvd_dvd (g := X) ?_ ?_ ?_
+    · apply not_isUnit_of_natDegree_pos
+      rw [natDegree_X]; exact one_pos
+    · rw [X_dvd_iff, coeff_add, coeff_X_pow, coeff_C_mul, coeff_X_pow]
+      simp [show (0 : ℕ) ≠ 4 * q by omega, show (0 : ℕ) ≠ 2 * q by omega]
+    · rw [X_dvd_iff, hasseDeriv_coeff]
+      have hck : (X ^ (4 * q) + C v * X ^ (2 * q) : F[X]).coeff k = 0 := by
+        rw [coeff_add, coeff_X_pow, coeff_C_mul, coeff_X_pow]
+        simp [hk2, show k ≠ 4 * q by omega]
+      simp [hck]
+
+/-- **Sharpness of the characteristic-five profile classification, family B**:
+for every field `F` with `((5 : ℕ) : F) = 0`, every `e ≥ 1` and every `u : F`, the polynomial
+`X ^ (4 * 5 ^ e) + u * X ^ (3 * 5 ^ e) + 3 * u ^ 3 * X ^ (5 ^ e)` is a Casas-Alvero polynomial.
+At levels `k = 5 ^ e` and `k = 3 * 5 ^ e` it shares the factor `X ^ (5 ^ e) - u` with its Hasse
+derivative (the profile factorisation `Y ^ 4 + u * Y ^ 3 + 3 * u ^ 3 * Y =
+(Y - u) * (Y ^ 3 + 2 * u * Y ^ 2 + 2 * u ^ 2 * Y)` in characteristic five); at every other level
+it shares the factor `X`. Hence the second family in
+`casasAlvero_charFive_profile_classification` really occurs. -/
+theorem isCasasAlvero_charFive_familyB {F : Type*} [Field F]
+    (hpF : ((5 : ℕ) : F) = 0) {e : ℕ} (he : 1 ≤ e) (u : F) :
+    IsCasasAlveroPolynomial
+      (X ^ (4 * 5 ^ e) + C u * X ^ (3 * 5 ^ e) + C (3 * u ^ 3) * X ^ (5 ^ e)) := by
+  have hp : Nat.Prime 5 := by decide
+  have h5F : (5 : F) = 0 := by exact_mod_cast hpF
+  set q := 5 ^ e with hq_def
+  have hq_ge : 2 ≤ q := by
+    rw [hq_def]
+    calc
+      2 = 2 ^ 1 := by ring
+      _ ≤ 5 ^ 1 := Nat.pow_le_pow_left (by decide) 1
+      _ ≤ 5 ^ e := Nat.pow_le_pow_right (by decide) he
+  have hY2 : (X : F[X]) ^ (2 * q) = (X ^ q) ^ 2 := by
+    conv_lhs => rw [show 2 * q = q * 2 by omega]
+    rw [pow_mul]
+  have hY3 : (X : F[X]) ^ (3 * q) = (X ^ q) ^ 3 := by
+    conv_lhs => rw [show 3 * q = q * 3 by omega]
+    rw [pow_mul]
+  have hY4 : (X : F[X]) ^ (4 * q) = (X ^ q) ^ 4 := by
+    conv_lhs => rw [show 4 * q = q * 4 by omega]
+    rw [pow_mul]
+  have hdeg : (X ^ (4 * q) + C u * X ^ (3 * q) + C (3 * u ^ 3) * X ^ q : F[X]).natDegree =
+      4 * q := by
+    apply natDegree_eq_of_le_of_coeff_ne_zero
+    · calc (X ^ (4 * q) + C u * X ^ (3 * q) + C (3 * u ^ 3) * X ^ q : F[X]).natDegree
+          ≤ max (X ^ (4 * q) + C u * X ^ (3 * q) : F[X]).natDegree
+              (C (3 * u ^ 3) * X ^ q).natDegree := natDegree_add_le _ _
+        _ ≤ 4 * q := by
+            refine max_le ?_ (le_trans (natDegree_C_mul_X_pow_le _ _) (by omega))
+            refine le_trans (natDegree_add_le _ _) ?_
+            rw [natDegree_pow, natDegree_X, mul_one]
+            exact max_le le_rfl (le_trans (natDegree_C_mul_X_pow_le _ _) (by omega))
+    · rw [coeff_add, coeff_add, coeff_X_pow, coeff_C_mul, coeff_X_pow, coeff_C_mul, coeff_X_pow]
+      simp [show (4 * q) ≠ 3 * q by omega, show (4 * q) ≠ q by omega]
+  have hfacB : (X : F[X]) ^ (4 * q) + C u * X ^ (3 * q) + C (3 * u ^ 3) * X ^ q =
+      (X ^ q - C u) * (X ^ (3 * q) + C (2 * u) * X ^ (2 * q) + C (2 * u ^ 2) * X ^ q) := by
+    have hu5 : C (5 * u ^ 3) * X ^ q = (0 : F[X]) := by
+      have h0 : (5 : F) * u ^ 3 = 0 := by rw [h5F, zero_mul]
+      rw [h0, map_zero, zero_mul]
+    have key : (X : F[X]) ^ (4 * q) + C u * X ^ (3 * q) + C (3 * u ^ 3) * X ^ q =
+        (X ^ q - C u) * (X ^ (3 * q) + C (2 * u) * X ^ (2 * q) + C (2 * u ^ 2) * X ^ q) +
+          C (5 * u ^ 3) * X ^ q := by
+      rw [hY4, hY3, hY2]
+      simp only [C_mul, C_pow, map_ofNat]
+      ring
+    rw [key, hu5, add_zero]
+  have hgdeg : (X ^ q - C u : F[X]).natDegree = q := by
+    rw [sub_eq_add_neg, ← map_neg, natDegree_X_pow_add_C]
+  have hgunit : ¬ IsUnit (X ^ q - C u : F[X]) :=
+    not_isUnit_of_natDegree_pos (by rw [hgdeg]; omega)
+  have hg_dvd : (X ^ q - C u : F[X]) ∣
+      X ^ (4 * q) + C u * X ^ (3 * q) + C (3 * u ^ 3) * X ^ q :=
+    ⟨X ^ (3 * q) + C (2 * u) * X ^ (2 * q) + C (2 * u ^ 2) * X ^ q, hfacB⟩
+  have hderiv3 : hasseDeriv (3 * q)
+      (X ^ (4 * q) + C u * X ^ (3 * q) + C (3 * u ^ 3) * X ^ q : F[X]) =
+      C 4 * X ^ q + C u := by
+    have hch43 : (((4 * q).choose (3 * q) : ℕ) : F) = 4 := by
+      have hmod := choose_mul_pow_modEq hp 4 3 e
+      rw [← hq_def, show Nat.choose 4 3 = 4 by decide] at hmod
+      exact (natCast_eq_of_modEq_of_prime_cast_zero hpF hmod).trans (by norm_num)
+    rw [map_add, map_add, ← smul_eq_C_mul u, ← smul_eq_C_mul (3 * u ^ 3),
+      LinearMap.map_smul, LinearMap.map_smul, smul_eq_C_mul, smul_eq_C_mul,
+      hasseDeriv_X_pow, hasseDeriv_X_pow, hasseDeriv_X_pow,
+      show 4 * q - 3 * q = q by omega, Nat.sub_self, pow_zero, mul_one,
+      Nat.choose_self, Nat.cast_one, C_1, mul_one,
+      Nat.choose_eq_zero_of_lt (by omega : q < 3 * q), Nat.cast_zero, C_0, zero_mul, mul_zero,
+      add_zero, hch43]
+  have hfac3 : C (4 : F) * X ^ q + C u = (X ^ q - C u) * C 4 := by
+    have hu5 : C u + C (4 : F) * C u = 0 := by
+      rw [← C_mul, ← C_add]
+      have h0 : u + (4 : F) * u = 0 := by linear_combination u * h5F
+      rw [h0, map_zero]
+    linear_combination hu5
+  have hderiv1 : hasseDeriv q
+      (X ^ (4 * q) + C u * X ^ (3 * q) + C (3 * u ^ 3) * X ^ q : F[X]) =
+      C 4 * X ^ (3 * q) + C (3 * u) * X ^ (2 * q) + C (3 * u ^ 3) := by
+    have hch41 : (((4 * q).choose q : ℕ) : F) = 4 := by
+      have hmod := choose_mul_pow_modEq hp 4 1 e
+      simp only [one_mul, ← hq_def, Nat.choose_one_right] at hmod
+      exact (natCast_eq_of_modEq_of_prime_cast_zero hpF hmod).trans (by norm_num)
+    have hch31 : (((3 * q).choose q : ℕ) : F) = 3 := by
+      have hmod := choose_mul_pow_modEq hp 3 1 e
+      simp only [one_mul, ← hq_def, Nat.choose_one_right] at hmod
+      exact (natCast_eq_of_modEq_of_prime_cast_zero hpF hmod).trans (by norm_num)
+    rw [map_add, map_add, ← smul_eq_C_mul u, ← smul_eq_C_mul (3 * u ^ 3),
+      LinearMap.map_smul, LinearMap.map_smul, smul_eq_C_mul, smul_eq_C_mul,
+      hasseDeriv_X_pow, hasseDeriv_X_pow, hasseDeriv_X_pow,
+      show 4 * q - q = 3 * q by omega, show 3 * q - q = 2 * q by omega,
+      Nat.sub_self, pow_zero, mul_one, Nat.choose_self, Nat.cast_one, C_1, mul_one,
+      hch41, hch31]
+    simp only [C_mul]
+    ring
+  have hfac1 : C (4 : F) * X ^ (3 * q) + C (3 * u) * X ^ (2 * q) + C (3 * u ^ 3) =
+      (X ^ q - C u) * (C 4 * X ^ (2 * q) + C (2 * u) * X ^ q + C (2 * u ^ 2)) := by
+    have hu5 : C (5 * u) * X ^ (2 * q) + C (5 * u ^ 3) = 0 := by
+      have h0a : (5 : F) * u = 0 := by rw [h5F, zero_mul]
+      have h0b : (5 : F) * u ^ 3 = 0 := by rw [h5F, zero_mul]
+      rw [h0a, h0b, map_zero, zero_mul, add_zero]
+    have key : C (4 : F) * X ^ (3 * q) + C (3 * u) * X ^ (2 * q) + C (3 * u ^ 3) =
+        (X ^ q - C u) * (C 4 * X ^ (2 * q) + C (2 * u) * X ^ q + C (2 * u ^ 2)) +
+          (C (5 * u) * X ^ (2 * q) + C (5 * u ^ 3)) := by
+      rw [hY3, hY2]
+      simp only [C_mul, C_pow, map_ofNat]
+      ring
+    rw [key, hu5, add_zero]
+  intro k hk1 hkd
+  rw [hdeg] at hkd
+  by_cases hkq : k = q
+  · subst hkq
+    refine not_isCoprime_of_dvd_dvd hgunit hg_dvd ?_
+    rw [hderiv1]
+    exact ⟨C 4 * X ^ (2 * q) + C (2 * u) * X ^ q + C (2 * u ^ 2), hfac1⟩
+  · by_cases hk3 : k = 3 * q
+    · subst hk3
+      refine not_isCoprime_of_dvd_dvd hgunit hg_dvd ?_
+      rw [hderiv3]
+      exact ⟨C 4, hfac3⟩
+    · refine not_isCoprime_of_dvd_dvd (g := X) ?_ ?_ ?_
+      · apply not_isUnit_of_natDegree_pos
+        rw [natDegree_X]; exact one_pos
+      · rw [X_dvd_iff, coeff_add, coeff_add, coeff_X_pow, coeff_C_mul, coeff_X_pow,
+          coeff_C_mul, coeff_X_pow]
+        simp [show (0 : ℕ) ≠ 4 * q by omega, show (0 : ℕ) ≠ 3 * q by omega,
+          show (0 : ℕ) ≠ q by omega]
+      · rw [X_dvd_iff, hasseDeriv_coeff]
+        have hck : (X ^ (4 * q) + C u * X ^ (3 * q) + C (3 * u ^ 3) * X ^ q : F[X]).coeff k =
+            0 := by
+          rw [coeff_add, coeff_add, coeff_X_pow, coeff_C_mul, coeff_X_pow, coeff_C_mul,
+            coeff_X_pow]
+          simp [hkq, hk3, show k ≠ 4 * q by omega]
+        rw [zero_add, Nat.choose_self, Nat.cast_one, one_mul, hck]
+
+/-- **Reduction of the characteristic-zero Casas-Alvero conjecture in degree `4 * 5 ^ e` to the
+two characteristic-five profile families**: every monic Casas-Alvero polynomial `f` of degree
+`4 * 5 ^ e` (`e ≥ 1`) over a characteristic-zero field is either a pure power `(X - r) ^ (4 * 5 ^ e)`,
+or admits a residue-field witness `W` (in the sense of
+`exists_residueFieldWitness_of_nontrivial_casasAlvero`) of characteristic five whose profile
+coefficients `u = coeff (3 * 5 ^ e)`, `v = coeff (2 * 5 ^ e)`, `w = coeff (5 ^ e)` satisfy
+`u = w = 0` with `v ≠ 0` (family A), or `v = 0` and `w = 3 * u ^ 3` with `u ≠ 0` (family B).
+In particular the smallest open degree `20` of the Casas-Alvero conjecture is reduced to
+excluding lifts of these two explicit one-parameter families; by
+`isCasasAlvero_charFive_familyA` and `isCasasAlvero_charFive_familyB` this cannot be done by
+any first-order argument at the prime `5`, nor (by the characteristic-two profile computation
+recorded on the problem card) at the prime `2`. -/
+theorem casasAlvero_four_fivePow_profile_reduction {K : Type u} [Field K] [CharZero K]
+    {e : ℕ} (he : 1 ≤ e) {f : K[X]} (hmon : f.Monic) (hd : f.natDegree = 4 * 5 ^ e)
+    (hca : IsCasasAlveroPolynomial f) :
+    (∃ r : K, f = (X - C r) ^ f.natDegree) ∨
+    (∃ W : ResidueFieldWitness.{u},
+      ((5 : ℕ) : W.Carrier) = 0 ∧ W.poly.Monic ∧ W.poly.natDegree = 4 * 5 ^ e ∧
+      W.poly.coeff 0 = 0 ∧
+      ((W.poly.coeff (3 * 5 ^ e) = 0 ∧ W.poly.coeff (5 ^ e) = 0 ∧
+        W.poly.coeff (2 * 5 ^ e) ≠ 0) ∨
+       (W.poly.coeff (2 * 5 ^ e) = 0 ∧
+        W.poly.coeff (5 ^ e) = 3 * W.poly.coeff (3 * 5 ^ e) ^ 3 ∧
+        W.poly.coeff (3 * 5 ^ e) ≠ 0))) := by
+  have hp : Nat.Prime 5 := by decide
+  set q := 5 ^ e with hq_def
+  have hq_ge : 2 ≤ q := by
+    rw [hq_def]
+    calc
+      2 = 2 ^ 1 := by ring
+      _ ≤ 5 ^ 1 := Nat.pow_le_pow_left (by decide) 1
+      _ ≤ 5 ^ e := Nat.pow_le_pow_right (by decide) he
+  set d := 4 * q with hd_def
+  obtain ⟨r, _, hmon_t, hdeg_t, hc0, hca_t⟩ :=
+    monic_shift_to_zero_root_of_casasAlvero hmon (by omega) hca
+  set g := taylor r f
+  have hgd : g.natDegree = d := by omega
+  by_cases hg_eq : g = X ^ d
+  · left
+    refine ⟨r, ?_⟩
+    rw [hd]
+    have hf_rec : f = taylor (-r) g := by simp [g, taylor_taylor]
+    rw [hf_rec, hg_eq, taylor_X_pow]
+    simp [sub_eq_add_neg]
+  · right
+    obtain ⟨W, hpF, hh_mon, hh_deg, hh_c0, ⟨j, hj1, hjd, hj_nz⟩, hh_res⟩ :=
+      exists_residueFieldWitness_of_nontrivial_casasAlvero hp (by omega) hmon_t hgd hc0 hca_t hg_eq
+    have hh_deg' : W.poly.natDegree = 4 * 5 ^ e := by omega
+    have hh_res' : ∀ k : ℕ, 1 ≤ k → k < 4 * 5 ^ e →
+        W.poly.resultant (hasseDeriv k W.poly) (4 * 5 ^ e) (4 * 5 ^ e - k) = 0 := by
+      intro k hk1 hkd
+      have hr := hh_res k hk1 (by omega)
+      rwa [hd_def, hq_def] at hr
+    have hclass := casasAlvero_charFive_profile_classification hpF he hh_mon hh_deg' hh_c0 hh_res'
+    have hkill := coeff_sub_eq_zero_of_not_prime_pow_dvd (F := W.Carrier) (p := 5) (m := 4)
+      (e := e) hp hpF (by decide) he hh_mon hh_deg hh_res
+    have hsum := poly_eq_sum_prime_pow_multiples (q := q) (by omega) 4 hh_mon hh_deg
+      hh_c0 (by simpa [← hq_def] using hkill)
+    set u : W.Carrier := W.poly.coeff (3 * q)
+    set v : W.Carrier := W.poly.coeff (2 * q)
+    set w : W.Carrier := W.poly.coeff q
+    have hcd : W.poly.coeff (4 * q) = 1 := by
+      rw [← hd_def, ← hh_deg]
+      exact hh_mon.coeff_natDegree
+    have hh_form : W.poly = X ^ (4 * q) + C u * X ^ (3 * q) +
+        C v * X ^ (2 * q) + C w * X ^ q := by
+      have hIcc : (Finset.Icc 1 4 : Finset ℕ) = {1, 2, 3, 4} := by decide
+      rw [hIcc, Finset.sum_insert (by decide), Finset.sum_insert (by decide),
+        Finset.sum_pair (by decide)] at hsum
+      change W.poly = C (W.poly.coeff (1 * q)) * X ^ (1 * q) +
+        (C (W.poly.coeff (2 * q)) * X ^ (2 * q) +
+          (C (W.poly.coeff (3 * q)) * X ^ (3 * q) + C (W.poly.coeff (4 * q)) * X ^ (4 * q)))
+        at hsum
+      rw [one_mul, hcd, C_1, one_mul] at hsum
+      rw [hsum]; ring
+    have hnot : ¬ (u = 0 ∧ v = 0 ∧ w = 0) := by
+      rintro ⟨h3, h2, h1⟩
+      have hpure : W.poly = X ^ (4 * q) := by
+        rw [hh_form, h3, h2, h1]; simp
+      rw [hpure, coeff_X_pow] at hj_nz
+      simp [show d - j ≠ 4 * q by omega] at hj_nz
+    refine ⟨W, hpF, hh_mon, hh_deg', hh_c0, ?_⟩
+    rcases hclass with ⟨h3, h1⟩ | ⟨h2, h1⟩
+    · exact Or.inl ⟨h3, h1, fun h2 => hnot ⟨h3, h2, h1⟩⟩
+    · refine Or.inr ⟨h2, h1, ?_⟩
+      intro h3
+      apply hnot
+      have hu0 : u = 0 := h3
+      refine ⟨hu0, h2, ?_⟩
+      rw [h1, hu0]; simp
+
 end TruthMines.CasasAlveroConjecture
