@@ -875,3 +875,21 @@ name = "reject-disconnected-pivot-phase"
 kind = "negative"
 argv = ["node", "{family_dir}/verify_balanced_band_wiring.js", "--negative"]
 timeout_seconds = 15
+
+[[claims]]
+id = "petersen-detour"
+summary = "Replay the non-Hamilton thin quotient, exact thin budget and optional deletion example."
+tier = "standard"
+
+[[claims.checks]]
+name = "petersen-thin-quotient-marginals"
+kind = "positive"
+argv = ["node", "{family_dir}/verify_petersen_detour.js"]
+timeout_seconds = 60
+expect_stdout_contains = ["PASS Petersen detour support and optional-deletion Hall replay"]
+
+[[claims.checks]]
+name = "reject-adjacent-mark-deletion"
+kind = "negative"
+argv = ["node", "{family_dir}/verify_petersen_detour.js", "--negative"]
+timeout_seconds = 15
