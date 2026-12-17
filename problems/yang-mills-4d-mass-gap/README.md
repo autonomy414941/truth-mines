@@ -1,12 +1,14 @@
 Status: open
 
-## Current State (Phase 25, commit `8ab6b42629`, Draft PR #504)
-- Completed and verified `TruthMines/YangMills4DMassGap/ActionSusceptibilityAndThermodynamics.lean` (31 Lean modules total, `0 sorry`, `0 warnings`, standard axioms `[propext, Classical.choice, Quot.sound]` only).
-- Key Phase 25 results:
-  1. Exact 4D `SU(N)` fluctuation-dissipation theorem (`hasDerivAt_wilsonExpectation`, `hasDerivAt_avgPlaquette`), Cauchy-Schwarz response bound (`deriv_wilsonExpectation_sq_le_plaquetteSusceptibility4D_mul_variance`), FTC integral identity (`intervalIntegral_plaquetteSusceptibility4D_eq`), and MVT upper bound (`exists_beta_plaquetteSusceptibility4D_le`).
-  2. Exact single-link conditional-variance Pythagoras (`wilsonVariance_eq_linkGibbsUpdate_fluct_add`), arbitrary-list multi-link Gibbs telescope (`pastLinkGibbsFluctSum_le_wilsonVariance`), exact action-Casimir covariance (`wilsonCovariance_totalPlaquetteSum_dsCasimirKernel`), volume-uniform sharp `Omega(beta^-2)` plaquette susceptibility floor (`plaquetteSusceptibility4D_ge_inv_beta_sq`), strict positivity (`plaquetteSusceptibility4D_pos`), strict monotonicity of `avgPlaquette` on `(0, infty)` (`avgPlaquette_strictMonoOn_Ioi`), and volume-uniform weak-coupling specific-heat floor (`specificHeat4D_ge_const_of_weakCoupling`: `(N^2 - 1)/(5184 N^2) <= C_v^{4D}(N, L, beta)`).
-  3. Exact `foldedTransfer` / `blockFoldedTransfer` covariance self-adjointness (`wilsonCovariance_foldedTransfer_left`, `wilsonCovariance_blockFoldedTransfer_left`) and zero-slice Casimir-kernel intertwining (`dsCasimirKernel_congr_isPastFoldedLink_of_zeroSlice`, `wilsonCovariance_blockFoldedTransfer_zeroSlice_dsCasimirKernel`).
-- Verification gates all passed: `lake build TruthMines.YangMills4DMassGap.Main` (`2990/2990`), `verify_lean.py --compiled --require-compiled` PASS, `check_submission.py --diff upstream/main` PASS (`0` errors, `0` warnings). PR #504 body, push, and progress comment synced.
+## Current State (Phase 26, commit ce83b4decb, Draft PR #504)
+- 32 Lean modules in `TruthMines/YangMills4DMassGap/`, all compiled with `0 sorry`, `0 warnings`, standard axioms `[propext, Classical.choice, Quot.sound]` only, and `check_submission.py --diff upstream/main` PASS (`0` errors, `0` warnings).
+- Newly completed in Phase 26 (`CorrelatorBetaDerivativeAndThermalBridge.lean`, 20 public theorems):
+  1. Exact β-derivatives of Wilson covariance/variance, axis & temporal connected 2-point correlators, lattice effective mass `m_eff(β, τ)`, 4D plaquette susceptibility (3rd central cumulant), and 4D specific heat.
+  2. 4D free-energy density `freeEnergyDensity4D`: `d/dβ f = avgPlaquette - 1`, global convexity on `ℝ`, strict convexity on `(0, ∞)`, and volume-uniform Casimir logarithmic bound `-β ≤ f(N, L, β) ≤ -((N² - 1)/12) ln(1 + 12 β / (N² - 1)) ≤ 0`.
+  3. Unconditional 4D-action to spatial-hyperplane susceptibility bridge on symmetric even tori `L_μ = 2M` (`M ≥ 2`): `((N² - 1)/(864 N² β²)) avgPlaquette² ≤ (3/2) χ_plaq^{4D} ≤ (1/(2M)³) ∑_{r < 2M} C_{O₀}(r)` and exponential-decay mass-gap ceiling `1 - q ≤ (2/3) (C_{O₀}(0)/(2M)³) / χ_plaq^{4D}`.
+- Draft PR #504 body, branch, and progress comment are synced at `ce83b4decb`.
 
-## Next Concrete Steps (Phase 26)
-- Build on `hasDerivAt_wilsonExpectation`, `plaquetteSusceptibility4D_ge_inv_beta_sq`, and `wilsonCovariance_blockFoldedTransfer_zeroSlice_dsCasimirKernel` to derive exact beta-derivative identities for temporal correlators `C_O(tau)` / effective masses and investigate uniform weak-coupling upper bounds on `plaquetteSusceptibility4D` / `chi_{A_1^{++}}` and multi-rung IR coercivity for `T_j h`.
+## Next Concrete Steps
+- Continue strengthening weak-coupling (`β → ∞`) 4D `SU(N)` mass-gap obstructions on Draft PR #504:
+  - Combine `one_sub_decayRate_le_of_plaquetteSusceptibility4D` with `spatial_4dSusceptibility_div_vol3_ge_inv_beta_sq` and the `C_{O₀}(0)` variance bounds / `hasDerivAt_effectiveMass_of_pos` to derive volume-uniform weak-coupling susceptibility/effective-mass comparison inequalities and finite-volume thermodynamic limit compactness of `freeEnergyDensity4D` (`f(N, L, β)` Lipschitz with constant 1 on `[0, ∞)`).
+  - Advance weak-coupling IR rung-`j` (`T_j h`) variance-ratio coercivity via `wilsonCovariance_blockFoldedTransfer_zeroSlice_dsCasimirKernel` and `blockFoldedTransfer_rungFluct_extensive_inv_beta_sq_of_spatialInvariant`.
