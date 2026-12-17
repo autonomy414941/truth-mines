@@ -1424,3 +1424,10 @@ kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_cubic_fourcut_gap.py"]
 timeout_seconds = 45
 expect_stdout_contains = ["PASS 16-vertex four-cut obstruction and tree-quotient rescue 41 19 41", "PASS 12-vertex no good colouring but uniform cut-filter law"]
+
+[[claims.checks]]
+name = "cubic-piece-trees-three-and-four-sums"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_cubic_piece_gluing.py"]
+timeout_seconds = 90
+expect_stdout_contains = ["PASS cubic piece tree of three-sums 72", "PASS cubic piece trees of four-sums 20"]

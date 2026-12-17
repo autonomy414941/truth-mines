@@ -286,3 +286,6 @@ needed to replay the checked certificates.
   this is a reduction, not a bound for the lifted class.
 - [Cubic three-tree cover](cubic-three-tree-cover.md): a sufficient
   partition condition and exact obstructions to stronger alternatives.
+- [Cubic tree gluing](cubic-piece-tree-cover.md): one-sided tree
+  exchange across three-sums and repeated-colour closure across
+  four-sums with pairwise nonadjacent cap pairs.
