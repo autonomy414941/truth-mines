@@ -111,3 +111,69 @@ It enumerates all unordered vertex pairs, checks the explicit label
 string, and verifies the root and derivative bounds and each integer
 shell inequality with exact rational arithmetic. Printed decimal
 values are informational only.
+
+## Adding triangle inequalities and the unit wheel constraint
+
+The squared-Bessel measure above is not a possible six-colour
+agreement function even at the pair-statistics level. For any
+colouring, disagreement is a pseudometric, so \(1-F\) obeys the
+triangle inequality. The square has a nonzero quadratic term at
+zero, which violates the triangle inequality on three equally
+spaced points. Also, the centre and vertices of a regular unit
+hexagon give the six-colour constraint
+\(12F(1)+6F(\sqrt3)+3F(2)\ge1\), by the pigeonhole principle.
+The square at the second root violates this inequality.
+
+There is nevertheless a replacement measure dominating the same
+periodic label statistics while satisfying **all pair-distance
+triangle inequalities**, the unit-wheel inequality, and the
+spectral atom lower bound \(1/6\) of a stationary six-labelling.
+This does not assert the full consistency of the replacement
+measure with every finite six-colour constraint.
+
+Let \(z_1,z_2\) be the first two positive arguments of negative
+local minima of \(J_0\). Define
+\[
+ B_j(r)=\frac{J_0(z_jr)-J_0(z_j)}{1-J_0(z_j)},\qquad
+ B(r)=\tfrac9{10}B_1(r)+\tfrac1{10}B_2(r),\qquad
+ G(r)=\tfrac2\pi\arcsin B(r).
+\]
+The root brackets and bounds for \(J_1=-J_0'\) are checked by
+alternating rational sums. They identify the first three positive
+zeros of \(J_1\): \(J_1>0\) on \((0,14/5]\) by its first two
+alternating terms, and consecutive positive zeros are separated by
+more than \(\pi\). For the latter fact, \(w=\sqrt t J_1(t)\) solves
+\(w''+(1-3/(4t^2))w=0\); integration by parts and the Dirichlet
+Poincaré inequality between zeros give the stated separation.
+The three checked brackets are near \(3.8317,7.0156,10.1735\).
+
+The function \(J_0(t)^2+J_0'(t)^2\) is nonincreasing for \(t>0\)
+by the Bessel equation, so \(z_1\) is a global minimum. The second
+mode \(B_2\) is nonnegative for \(r\ge 7.01560/z_2\): \(J_0\)
+decreases from the intervening positive extremum to \(z_2\), and
+its absolute value never exceeds \(-J_0(z_2)\) afterwards. For
+\(r\le7/10\), the checked bounds give \(B_1(r)> (2/5-3/20)/(141/100)\);
+also \(B_2(r)\ge-1\). Hence \(0\le B(r)\le1\) on the whole
+domain and \(B(1)=0\).
+
+Each \(B_j\) is a positive mixture of the constant kernel and a
+circular Bessel kernel of total mass one. The nonnegative power
+series of arcsine, with coefficient sum \(\pi/2\), therefore
+makes \(G\) a positive-definite radial probability transform (take
+convolution powers of the corresponding plane spectral measure).
+Its spectral atom at zero is at least \(2/\pi\) times that of \(B\),
+by the linear coefficient alone. The checker confirms this lower
+bound exceeds \(1/6\). Moreover \(1-G(r)=(2/\pi)\arccos B(r)\):
+since \(B\) is a normalized positive-definite kernel, this is the
+scaled spherical angular distance between unit Hilbert feature
+vectors, and is a pseudometric. The checker uses \(G\ge(7/11)B\)
+to verify the wheel inequality and domination of all three nonzero
+agreement orbits; all others have zero agreement, so they need no
+further comparison. Run:
+
+    python3 drafts/probabilistic-hadwiger-nelson/verify-parts-angular-obstruction.py
+
+Thus adding these valid pair-level constraints alone to the radial
+spectral certificate does not remove the obstruction for this
+lattice and range of edge lengths. Constraints involving more
+configuration information may still succeed.
