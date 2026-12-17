@@ -117,3 +117,93 @@ five-replica certificate are checked separately. Run:
 
 The analytic reduction is a prose proof, not Lean-verified or
 independently reviewed.
+
+## Raising the cap to .33 with unequal probe weights
+
+The same strict conclusion holds with |p/U-1|<=**33/100**.
+It requires a different test and retaining the actual residual
+spectral energy: use the positive part of 1+a t_l+b_* t_r,
+with a=31/20 and b_*=9/10. The extra dimensionless variables
+are x=T_l/T and z=T/M^2 for M=.33; w=1-x and v=1-z x/A.
+Thus ||l||_2^2=M^2 z x/A, ||r||_2^2<=M^2 v and
+z<=A^2/(w+A x). All statements below apply to nonzero T.
+
+**Even degree credit.** Let y be the degree-two fraction of T.
+Because the remaining degree-three-and-up energy is at most
+A^3 times its unweighted energy, T_r<=A^3 ||r||_2^2+(1-A)T_2.
+Hence y >= [w-A^3 v/z]_+/(1-A). The pair term is bounded
+below by -9[(b/A)x+(b/A)^3(w-y)]+9(b/A)^2 y after normalization.
+In particular, configurations maximizing the total energy z
+cannot simultaneously discard the beneficial degree-two pair term.
+
+**Cubic cancellation.** Repeat the singleton-triangle calculation
+with the weight a or b_* according to the probe role. For two
+singletons and their union, the coefficient on the ordered
+singleton amplitude sum is now
+18 b^2+9[b_* A^2+2a AB]-(3/2)a^2 b_* A^2.
+Its absolute value divided by A is <.813. For one singleton and
+two higher supports, the same two products S and S_rho occur.
+After using t_r^3=t_r^2 t_1-t_l t_r^2 in the residual test cube,
+the constants replacing c0,c1 are
+18 b_*(1-rho)-3a b_*^2+b_*^3 and 18a-36rho. Retain the actual T
+and ||r||_2 in their L4 and L^(8/3) Holder bounds, instead of
+replacing T by its upper bound A M^2. The absolute loss divided
+by T from these triangles is <=5.84 M z^(1/6) sqrt(x) w^(2/3) v^(1/3).
+This bound includes the t_l t_r^2 piece restored from the
+all-residual test cube.
+
+For the pure r contributions use the following stronger normalized
+bounds, retaining the energy dependence:
+
+    6 |E t3(r)|/T <= 6 M sqrt(z) w^(3/2),
+    9 b_* |I2(r)|/T <= 9 b_* M z^(3/64) w^(67/64) v^(29/64),
+    (b_*^3/2) |E[t_r^2 t_1]|/T <= (b_*^3/2) M w.
+
+The second follows from the same L2/4/4 probe contraction with
+energy exponents 9/16,49/64,49/64, which sum to 67/32.
+The contraction costs satisfy the inequalities with these powers
+of sqrt(A); this and all following constants are checked exactly.
+
+**Higher-degree terms.** Put G=a l+b_* r and J=a^2 x+b_*^2 w.
+In the four-row ordinary quartic use energy exponent 49/64
+at each position. In the one-probe/three-row moment use
+exponent 47/64 at each ordinary row and the L2 probe norm
+directly, split at singleton degree. In the five-replica
+moment use the previous 2/21 and 10/21 energy exponents.
+The respective normalized bounds are
+
+    |E t4|/T <= M^2 z^(17/32),
+    |E[t_G t3]|/T <= M^2 z^(13/128)
+                         sqrt(.974 a^2 z x/A + .949 b_*^2 v),
+    |E[t_G t4]|/T <= M^3 J^(1/21)
+                            (a^2 z x/A+b_*^2 v)^(19/42).
+
+Here t_G is the conditional probe of G. Probe constants .974
+and .949 bound the squared and fourth powers of lambda_p.
+These terms appear in the Fenchel lower margin with coefficients
+3/2, 6, and 3/2, respectively. The positive quadratic probe
+gain, less the cost of its square, is 6(a x+b_* w)-(3/2)J.
+
+**Clipping cost.** The untruncated test is 1+b_* t_1+(a-b_*)t_l.
+Put delta=a-b_*, q=1-b_*M>0. Under the reference escort,
+each M_1(K) is symmetric and subgaussian with variance proxy
+A: the second moment equals A, the fourth and sixth moments
+are <=3A^2 and <=15A^3 respectively; higher even moments
+are at most the sixth moment (|M_1|<=1), while the Gaussian
+moments grow from order six since 7A>1.
+Thus t_l is subgaussian with variance proxy T_l.
+Clipping increases the linear Fenchel test, since R>=0; it
+increases the cubic cost by at most
+(1/2) E[(delta |t_l|-q)_+^3]. Integrating the two-sided
+subgaussian tail and using (q+u)^2>=q^2+2qu bounds this
+cost divided by T by 6 delta^6 (A M^2)^2/q^3 < .0048.
+
+The new normalized margin is now a function of x and
+z in their displayed feasible region. The exact verifier
+parameterizes z=t*A^2/(w+A x), 0<=t<=1, substitutes a
+certified lower bound on y, and checks the positive margin
+by 2465 outward-rounded boxes. Run
+`python3 -E -B -O papers/four-adder-two-walsh/verify_bounded_any_033.py`
+in addition to the scalar and moment verifiers above.
+No further bound on p or its marginals is used. The reduction
+is not Lean-verified or independently reviewed.

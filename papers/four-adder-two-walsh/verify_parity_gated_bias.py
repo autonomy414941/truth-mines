@@ -87,3 +87,31 @@ require(18*s*(1-rhi)-2*s**3>0 and 18*s-36*rhi>0,"mixed singleton signs")
 require(rhi**3<F(337,1000)**2 and (cap0+cap1*F(337,1000))/2<F(514,100),
         "mixed singleton cubic margin")
 print("PASS: unrestricted-marginal singleton cancellation constants")
+
+a_w,b_w,M=F(31,20),F(9,10),F(33,100)
+rho_lo,rho_hi=F(48316,100000),F(48317,100000)
+K=18*b*b+9*b_w*a*a-18*a_w*a*b-F(3,2)*a_w*a_w*b_w*a*a
+require((a*Z*F(813,1000)-K).sign()>0 and (a*Z*F(813,1000)+K).sign()>0,
+        "role-sensitive singleton triangle")
+c0=18*b_w*(1-rho_lo)-3*a_w*b_w*b_w+b_w**3
+c1=18*a_w-36*rho_lo
+require(18*b_w*(1-rho_hi)-3*a_w*b_w*b_w+b_w**3>0 and 18*a_w-36*rho_hi>0,
+        "role-sensitive mixed signs")
+require(rho_hi**3<F(336,1000)**2 and
+        (F(13161,10000)**4>3) and
+        F(13161,20000)*(c0+F(336,1000)*c1)<F(584,100),
+        "role-sensitive mixed triangle bound")
+require((power(b,16)*power(Z,7)-power(a,23)).sign()>0,"I2 probe energy exponent")
+require((power(a,49)*power(Z,15)-power(3*b,64)).sign()>0,"I2 ordinary energy exponent")
+require((power(a,329)*power(Z,119)-3**384*5**64*power(b,448)).sign()>0,
+        "I3 ordinary energy exponent")
+require((power(b,7)*power(Z,7)*F(974,1000)**7-3**6*power(a,14)).sign()>0,
+        "degree-one I3 probe weight")
+require(F(974,1000)**2<F(949,1000),"higher I3 probe weight")
+require((power(a,49)*power(Z,15)-power(3*b,64)).sign()>0,"fourth energy exponent")
+require((3*a*a-3*Z).sign()>0 and (15*power(a,3)-F(9,4)*Z*Z).sign()>0
+        and (7*a-Z).sign()>0, "binomial escort subgaussian moments")
+q_min=1-b_w*M
+require(6*(a_w-b_w)**6*(F(18351,100000)*M*M)**2/q_min**3<F(48,10000),
+        "positive part clipping")
+print("PASS: exact role-sensitive .33 constants")
