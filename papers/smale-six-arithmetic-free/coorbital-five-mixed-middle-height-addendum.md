@@ -42,3 +42,8 @@ whose upward neighbour was used by the previous upper endpoint;
 there is no coverage gap. Together the central rectangle is
 verified from height 1.6 through height 5, and by conjugation below.
 The intermediate proof outside this central rectangle remains open.
+
+Replay `--six` for the adjoining closed panel at heights 5 to 6.
+It used 70,523 rectangle tests with maximum depth 22, no unresolved
+leaf, and no transfer. The full central rectangle now reaches
+height 6.
