@@ -180,15 +180,15 @@ class SelectionTests(SharedLibraryFixture):
 class SmokeTests(_RepoTestCase):
     def setUp(self) -> None:
         super().setUp()
-        self.smoke = self.module("TruthMines/Core/ModPow.lean", "Lean", body="namespace TruthMines.Core\n")
-        self.user = self.module("TruthMines/Topic/Main.lean", "TruthMines.Core.ModPow", "Mathlib.Data.Real.Basic")
+        self.smoke = self.module("TruthMines/Core/NumberTheory/ModPow.lean", "Lean", body="namespace TruthMines.Core\n")
+        self.user = self.module("TruthMines/Topic/Main.lean", "TruthMines.Core.NumberTheory.ModPow", "Mathlib.Data.Real.Basic")
 
     def test_config_only_change_builds_smoke_target_alone_with_a_cache_probe(self) -> None:
         targets = self.select(["lean-toolchain", "lake-manifest.json"], lean_config_changed=True)
         self.assertTrue(targets.smoke_only)
-        self.assertEqual(targets.changed, ("TruthMines/Core/ModPow.lean",))
+        self.assertEqual(targets.changed, ("TruthMines/Core/NumberTheory/ModPow.lean",))
         self.assertEqual(targets.downstream, ())
-        self.assertEqual(targets.build_groups(), [("TruthMines/Core", ["TruthMines.Core.ModPow"])])
+        self.assertEqual(targets.build_groups(), [("TruthMines/Core", ["TruthMines.Core.NumberTheory.ModPow"])])
         self.assertEqual(targets.upstream.cache_imports, ("Mathlib.Init",))
 
     def test_config_change_with_lean_changes_builds_changes_and_dependents(self) -> None:
@@ -199,7 +199,7 @@ class SmokeTests(_RepoTestCase):
         self.assertEqual(
             targets.build_groups(),
             [
-                ("TruthMines/Core", ["TruthMines.Core.ModPow"]),
+                ("TruthMines/Core", ["TruthMines.Core.NumberTheory.ModPow"]),
                 ("downstream TruthMines/Topic", ["TruthMines.Topic.Main"]),
             ],
         )
@@ -354,7 +354,7 @@ class CommandLineTests(_RepoTestCase):
         self.git("init", "-q", "-b", "main")
         self.git("config", "user.email", "ci@example.invalid")
         self.git("config", "user.name", "CI")
-        self.module("TruthMines/Core/ModPow.lean", "Lean")
+        self.module("TruthMines/Core/NumberTheory/ModPow.lean", "Lean")
         self.git("add", "-A")
         self.git("commit", "-q", "-m", "base")
         output_path = self.out / "github_output.txt"

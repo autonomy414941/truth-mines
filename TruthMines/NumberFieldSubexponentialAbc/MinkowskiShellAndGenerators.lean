@@ -3,7 +3,7 @@ import Mathlib.NumberTheory.NumberField.ClassNumber
 import Mathlib.NumberTheory.NumberField.Units.Regulator
 import Mathlib.RingTheory.ClassGroup.Basic
 import Mathlib.RingTheory.Ideal.Quotient.Operations
-import TruthMines.Core.NumberFieldHeightsAndSUnits
+import TruthMines.Core.NumberTheory.NumberFieldHeightsAndSUnits
 import TruthMines.NumberFieldSubexponentialAbc.AdelicDeterminantBound
 
 /-!

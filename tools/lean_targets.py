@@ -21,7 +21,7 @@ The tool also walks the upstream imports of every selected file. It collects
 the Mathlib cache modules to fetch, and it reports local imports that resolve
 to no file, including imports of deleted or renamed modules. When the diff
 changes the Lean configuration but no Lean file, it selects
-`TruthMines/Core/ModPow.lean` alone as a smoke target.
+`TruthMines/Core/NumberTheory/ModPow.lean` alone as a smoke target.
 
 Usage, from the repository root:
 
@@ -51,7 +51,7 @@ if str(TOOLS_DIR) not in sys.path:
 from check_submission import _extract_lean_header_imports_from_lines  # noqa: E402
 
 LOCAL_ROOT = "TruthMines"
-SMOKE_FILE = "TruthMines/Core/ModPow.lean"
+SMOKE_FILE = "TruthMines/Core/NumberTheory/ModPow.lean"
 SMOKE_CACHE_IMPORT = "Mathlib.Init"
 SIX_VS_SEVEN_ROOT = "SixVsSeven"
 DOWNSTREAM_PREFIX = "downstream "

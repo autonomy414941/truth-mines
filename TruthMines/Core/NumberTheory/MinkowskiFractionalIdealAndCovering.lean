@@ -1,8 +1,10 @@
-import Mathlib.MeasureTheory.Group.GeometryOfNumbers
-import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
-import Mathlib.NumberTheory.NumberField.CanonicalEmbedding.ConvexBody
-import Mathlib.NumberTheory.NumberField.Discriminant.Basic
-import TruthMines.Core.NumberFieldHeightsAndSUnits
+module
+
+public import Mathlib.MeasureTheory.Group.GeometryOfNumbers
+public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
+public import Mathlib.NumberTheory.NumberField.CanonicalEmbedding.ConvexBody
+public import Mathlib.NumberTheory.NumberField.Discriminant.Basic
+public import TruthMines.Core.NumberTheory.NumberFieldHeightsAndSUnits
 
 /-!
 # Minkowski Fractional-Ideal Scaling, Voronoi-Cylinder Covering, and Coprime Trace Split
@@ -24,6 +26,8 @@ over algebraic number fields `K`:
    by `(4 [K : ℚ])^{[K : ℚ]} √|discr K|` and splits `1 = d₁ + m₁` across coprime prime-power
    ideals to approximate `γ / n` by an `S₀`-integral element `τ` with `n (γ / n - τ) ∈ 𝓞 K`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

@@ -1,12 +1,14 @@
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.Data.ZMod.Basic
-import Mathlib.LinearAlgebra.Matrix.Trace
-import Mathlib.NumberTheory.NumberField.Discriminant.Different
-import Mathlib.RingTheory.DedekindDomain.Different
-import Mathlib.RingTheory.DedekindDomain.Factorization
-import Mathlib.RingTheory.Ideal.Norm.AbsNorm
-import Mathlib.RingTheory.Trace.Quotient
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.NumberTheory.NumberField.Discriminant.Different
+public import Mathlib.RingTheory.DedekindDomain.Different
+public import Mathlib.RingTheory.DedekindDomain.Factorization
+public import Mathlib.RingTheory.Ideal.Norm.AbsNorm
+public import Mathlib.RingTheory.Trace.Quotient
 
 /-!
 # Reusable Classical Number-Field Bounds: Bounded-Norm Dedekind Ideal Counts & Dedekind–Hensel Discriminants
@@ -37,6 +39,8 @@ bounds in `TruthMines.Core` for reuse across Diophantine geometry and arithmetic
    - Hensel's wild different upper bound `¬ (𝔓 ^ (e * n_L) ∣ differentIdeal ℤ (𝓞 L))` via an
      explicit column-pivot induction for idempotent matrices over `ZMod (p ^ k)`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

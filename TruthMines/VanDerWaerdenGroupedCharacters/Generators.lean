@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.ModPow
+public import TruthMines.Core.NumberTheory.ModPow
 public import TruthMines.VanDerWaerden17.Characters
 
 /-!

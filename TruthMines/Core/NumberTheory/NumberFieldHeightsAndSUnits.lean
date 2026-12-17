@@ -1,12 +1,15 @@
-import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import Mathlib.NumberTheory.Height.NumberField
-import Mathlib.NumberTheory.NumberField.InfinitePlace.Ramification
-import Mathlib.RingTheory.DedekindDomain.Factorization
-import Mathlib.RingTheory.FractionalIdeal.Norm
-import Mathlib.RingTheory.Ideal.Norm.AbsNorm
-import Mathlib.RingTheory.RamificationInertia.Basic
-import Mathlib.RingTheory.RamificationInertia.Inertia
+module
+
+public import Mathlib.Algebra.FiniteSupport.Basic
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.NumberField.InfinitePlace.Ramification
+public import Mathlib.RingTheory.DedekindDomain.Factorization
+public import Mathlib.RingTheory.FractionalIdeal.Norm
+public import Mathlib.RingTheory.Ideal.Norm.AbsNorm
+public import Mathlib.RingTheory.RamificationInertia.Basic
+public import Mathlib.RingTheory.RamificationInertia.Inertia
 
 /-!
 # Number-Field Weil Heights, Exact Finite-Place Valuations, `S`-Units, and Base Change
@@ -32,6 +35,8 @@ algebraic number theory packages:
    `absoluteLogHeight_baseChange_le`), `IsSIntegral.baseChange`, `IsSUnit.baseChange`, and
    `siegelLogConductor_liftFinitePlaceSet_le`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -1093,7 +1098,7 @@ lemma finitePlace_algebraMap_eq_one_iff {K L : Type*} [Field K] [NumberField K]
   have hm_pos := restrictFinitePlace_ramification_mul_inertia_pos K w
   exact pow_eq_one_iff_of_nonneg (apply_nonneg _ _) hm_pos.ne'
 
-private lemma primeOver_int_ne_bot {L : Type*} [Field L] [NumberField L]
+lemma primeOver_int_ne_bot {L : Type*} [Field L] [NumberField L]
     {p_Z : Ideal ℤ} [p_Z.IsPrime] (hp_Z : p_Z ≠ ⊥) (Q : p_Z.primesOver (𝓞 L)) :
     Q.1 ≠ ⊥ := by
   intro hbot
@@ -1105,7 +1110,7 @@ private lemma primeOver_int_ne_bot {L : Type*} [Field L] [NumberField L]
     (FaithfulSMul.algebraMap_injective ℤ (𝓞 L))
 
 /-- All finite places of `L` lying above the rational prime ideal `v.maximalIdeal.asIdeal.under ℤ`. -/
-private noncomputable def rationalFiberFinitePlaces (L : Type*) {K : Type*}
+noncomputable def rationalFiberFinitePlaces (L : Type*) {K : Type*}
     [Field K] [NumberField K] [Field L] [NumberField L] (v : FinitePlace K) :
     Finset (FinitePlace L) :=
   let p_Z : Ideal ℤ := v.maximalIdeal.asIdeal.under ℤ
