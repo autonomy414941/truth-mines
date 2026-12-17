@@ -1651,6 +1651,76 @@ It neither restricts unit edges that T fails to preserve,
 nor decides three-colourability after deleting one point per
 orbit.
 
+## Exclusion of saturated triple palettes with at most three switches
+
+At a centre in a weak six-colouring, suppose that one fixed triple
+A is contained in the angular palette on a measurable set B satisfying
+`1_B(θ+κ)=1−1_B(θ)` almost everywhere, where κ=π/3.
+Suppose further that, up to null sets, the phase has at most three
+switches per κ, counting the switch at a period boundary when present.
+Then this configuration cannot occur. No bound on angular switches at
+an arbitrary weak six-colour centre is claimed.
+
+Here normalize each κ-arc to length one. A three-switch pattern is
+specified by three successive lengths l₁,l₂,l₃ summing to one, with
+alternating signs and the following κ-arc having reversed signs.
+By shifting the origin to a switch, reflecting if needed, and shifting
+by κ to choose the sign, the lengths can be put in decreasing order
+and the first sign made positive. Cyclic permutation and reversal
+generate all permutations of the three successive lengths.
+For one switch, use the degenerate lengths (1,0,0).
+Set a=l₁, b=l₁+l₂. On the even κ-arcs B contains phases (0,a)
+and (b,1), and on odd arcs it contains (a,b), up to the null
+exception set. The geometric witnesses below are invariant under
+the initial rotation or reflection.
+
+Round the three lengths to multiples of 1/120, keeping their sum
+one and their decreasing order. This is done by flooring all three
+scaled lengths and giving the remaining units to the largest
+remainders, breaking ties in order. Each length changes by at most
+1/120; since b=1−l₃ the same bound holds for each of the two
+phase cut positions. There are 1,261 sorted rounded triples.
+
+For each rounded triple the verifier
+`verify_three_switch_palettes.py` supplies one of twelve translated
+and rotated copies of the following exact Moser spindle. With its
+common tip at zero, take outer tips (√3,0) and
+(5√3/6,√33/6). The first diamond has its other vertices
+(√3/2,±1/2); the second has the outer-tip midpoint plus or minus
+its perpendicular displacement of size 1/2, giving the two
+coordinates listed in the checker. Each diamond consists of two
+equilateral triangles sharing one edge. In a three-colouring
+its two tips must agree, but the two distinct outer tips are at
+unit distance: their squared difference is (3+33)/36.
+Hence the seven vertices cannot be three-coloured. The rotation
+parameters are rational tangent half-angles and the translations
+are rational.
+
+For every vertex z of the chosen copy the checker establishes
+0<|z|<2 and selects one of its two unit summands whose angle is
+strictly in a positive phase interval of the rounded B after
+shrinking both endpoints by 1/120. Consequently the summand
+remains in a positive interval for the original lengths. The
+checker uses outward-rounded rational interval operations, Machin's
+formula with alternating-series bounds for π, Taylor enclosures
+for the angular rays, and cross-product signs to check arc
+membership. It never tests a floating approximation to an angle.
+
+For completeness, unit summands at such a point are nonparallel,
+and the local inverse from their sum to the two angles is a
+diffeomorphism on the relevant branch. The palette transfer of
+[158, §5] excludes A from the actual colour of the sum almost
+everywhere when at least one summand direction is in the indicated
+triple set. Because the seven memberships are strict, a common
+small translation of the spindle preserves them; by the
+diffeomorphism the exceptional translations have area zero, and
+the same is true of the translations hitting a nontypical
+colouring point. Choose a translation outside this finite union.
+The spindle would then be properly coloured using only the
+three labels outside A, a contradiction. This argument permits
+angular null exceptions and does not treat angular endpoints as
+pointwise restrictions.
+
 ## Reference
 
 [158] OpenAI, [The Euclidean plane is not five-colorable](https://github.com/openai/math/tree/main/preprints/The-Euclidean-plane-is-not-five-colorable-September-23-2026), 23 September 2026, especially Sections 5 and 6.
