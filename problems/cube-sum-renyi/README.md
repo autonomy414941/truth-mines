@@ -131,4 +131,4 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 #717 updated (7b1c55a7): two-row dual proves finite four-adder at order 3/2 for small damped Fourier-l1, even with all XOR relations. Exact 128 column-moment checks and static gate passed; independent proof review and unrestricted correlated inputs remain open.
 
 
-#717 updated: multiple parity biases and all fair marginals with a reversing mask. General case open.
+#717 updated: five-replica probe certifies a small dimension-free neighborhood of fair reversing-mask laws. General case open.
