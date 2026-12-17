@@ -4,61 +4,12 @@ Status: open
 
 [Ajjanagadde and Polyanskiy, Conjecture 1](https://gajjanag.github.io/doc/allerton15_renyi.pdf) ask whether for independent, possibly different, laws on the n-cube, coordinatewise integer sums maximize Hₐ at uniform inputs for every order 0<a<1. [Gu, Conjectures 5.3 and 5.4](https://arxiv.org/abs/1809.07364) also asks for the h-fold sum of an arbitrary common law, h≥2, 0≤a≤2. Gu gives the upper endpoint and a local result for h=2.
 
-## Strategy
+## Completed milestones (merged)
 
-For a<1 use a variational form of Rényi entropy as Shannon entropy of the sum minus an information cost on joint laws. Investigate tensorization via auxiliary observations. For identical input laws try positive definite kernels from the tangent at the uniform convolution and compare higher orders via projection and interpolation.
-
-## Pair case, orders below one
-
-Argument under verification. Put t = 2^(a−1), d = 1−t. The normalized a-power μ of the uniform convolution W is a product law with one-coordinate weights (1,2t,1)/(2+2t). For independent retention mask D of density d let A(s,D) be the p-average of the product of consistency tests on retained coordinates. A test is 1 on a mixed sum and twice the indicator of the prescribed bit otherwise. Add ε>0 to A to allow zeros. Write B(s) for the geometric mean of A over D and T(s) for the actual output mass divided by W(s).
-
-Two bounds suffice by weighted AM–GM. First Eμ B^(a/(1−a)) ≤ (1+ε)^(a/(1−a)). Integrate out one sum coordinate at a time, using that each test has mean one and total exponent on masks containing the coordinate is ad/(1−a) ≤ 1. Second Eμ T/B ≤ 1 by AM–GM on reciprocal A. For each fixed second input y, combine the tilt μ/W and the marking law to sum over the actual marked agreements. The result is a Bernoulli mask of density d/(1+t) times the product of the same consistency tests against y, canceled by the denominator after averaging over p. Pass ε to zero. This argument would resolve Conjecture 1 in full.
-
-## Priority check and next target
-
-Lean checked the full two-vector assertion including order zero and attainment. A second literature search found [Zixuan He, Dec 14](https://doi.org/10.5281/zenodo.25193387), whose DataCite abstract states the whole result and the same retained-agreement channel via KL contraction. This settles the priority question. The geometric-mean proof is a reusable derivation of known work. No submission of that result alone.
-
-Next target is Gu 5.4 for h≥3. Try a latent-bias mixture representing the tilted binomial law, and seek a contraction bound that pays for all but one of the inputs in the mask argument. Also investigate orders between one and two by duality.
-
-## All h, new argument under verification
-
-For 0<a<1 set Z equal to the a-power sum of Bin(h,1/2). Slice the output mass by the first coordinate k, with slices F_k. Write z_k = (∑ F_k^a / Z^(n−1))^(1/a). Reverse Minkowski and induction, with each input tilted according to its first bit, give ∑ z_k x^k y^(h−k) ≤ ∏ (p_i x+(1−p_i)y) ≤ (p x+(1−p)y)^h for all x,y>0, where p_i are the first-bit means and p their average.
-
-This polynomial comparison implies ∑ z_k^a ≤ ∑ b_k^a for b the Bin(h,p) masses. Apply the tangent at b. Its coefficient b_k^(a−1) is a positive moment sequence, since for d=1−a>0 both (k!)^d and ((h−k)!)^d are. One can prove this directly from the Laplace integral for (m+k)^(−d) and the finite products m^k ∏_{j=1}^m j/(j+k) → k!. Scalar binomial Rényi maximization at the fair coin then closes the induction. This would give all h with arbitrary distinct independent input laws and arbitrary dependence within each input. The sign of Minkowski reverses at order one.
-
-Scalar argument. Let K have probability proportional to the a-th powers of Bin(h,p), with p≥1/2. Reindexing gives (E K^a)/(E(h−K)^a)=(p/(1−p))^a. Set M=E K≥h/2. To show M≤hp, it suffices to prove E[(K/M)^a−((h−K)/(h−M))^a]≥0. The bracket is convex on [h/2,h] and vanishes at M. Each pair of complementary counts has more mass on the upper side. The symmetric part of the pair averages to at least the bracket at h/2 by concavity of the power and M≥h/2. Apply the tangent at M to the excess mass and to the symmetric part replaced by h/2. Thus the power sum has nonpositive derivative. This avoids formalizing general joint concavity.
-
-## Lower orders completed
-
-Lean verified all h≥1 and arbitrary independent inputs for 0≤a<1 including attainment. [PR #650](https://github.com/tomato414941/truth-mines/pull/650) gives the proof, with 17 modules passing the compiled audit. The scalar maximum also follows from [Wang's general theorem](https://arxiv.org/abs/2609.27433). The input dependence allowed here requires an argument beyond coordinatewise subadditivity.
-
-Next target is the unresolved 1<a<2 range with identical inputs. The tangent at the binomial now has log-concave coefficients, so a positive real moment test cannot work. For h=2 dualize Fourier phases or seek a nonlinear certificate controlling the antisymmetric part of the law. Check for counterexamples for more inputs.
-
-## Two summands above order one
-
-New argument under verification. Put b=a−1, q=a/b, t=2^b, c=1/t, s=√(1−c²). Evaluate binary words at independent random phases c±is. For any input p the average squared modulus of the generating function is at least ((1+c)/2)^n by the positive kernel c^distance and uniform minimization. For F=p*p the transform is the square, up to a unit phase after centering output digits at one. Thus its L² norm is at least the same number.
-
-Aim to prove the matching upper operator estimate from ℓᵃ to L² with norm (1+c)^(n/q). Tensorization uses reverse Minkowski at a/2, reducing by duality to
-
-  t |x|^q + (|x+r y|^q + |x−r y|^q)/2 ≤ (t+1) (x²+y²)^(q/2)
-
-where r²=t²−1. For q≥3 compare with the sum of two independent fair signs and use the two-point Bonami bound twice, since (q−1)r²≤2. For 2≤q≤3 use the quadratic upper bound for the symmetric power average when |r y|≤|x|. In the opposite range normalize r y to 1, use |x|^q≤x², and compare the resulting affine function of x² with the tangent to the right side at x²=1. The endpoint at zero needs 1/(t−1)≥1+11(q−2)/8. This follows by studying the inflection point of (11−3b)2^b−11−5b. This real three-term estimate also survived numerical maximization over directions.
-
-## Pair case completed and obstruction for more summands
-
-Lean verified all n and 1<a≤2 for two independent draws from an arbitrary common law. [PR #653](https://github.com/tomato414941/truth-mines/pull/653) gives the proof. All 14 modules passed the compiled audit. The lower-order PR merged. Together with the known Shannon case, the two-summand question is settled.
-
-Argument and exact arithmetic. For h=4 the unit phase ansatz cannot cover a=11/10. Equality of an ℓᵃ to L² evaluation operator bound at the fair binomial forces its Gram matrix times the binomial vector to be proportional to its entrywise (a−1)-th power by differentiation. Weighting the phase measure by cos⁴(θ/2) and normalizing then requires E cos θ = (2/3)^(1/10) and E cos 2θ = (1/6)^(1/10). But (4/9)^(1/10)>0.922 and (1/6)^(1/10)<0.837, by comparing rational tenth powers. This gives negative variance for cos θ. The obstruction is specific to phases on the unit circle. For h=3, with one pair of phases, scalar maximization fails near a=2 (computation). Allow multipliers 1±u for symmetric complex u instead. The analytic moments must match the standardized Krawtchouk moments of the law proportional to C(h,k)^a.
-
-## Three summands
-
-New argument being checked. Put b=a−1, q=1+1/b, t=3^b, Z=2+6t, m=8/Z. Evaluate bits at 1−u and 1+u for independent symmetric imaginary u per coordinate. The mean of the input transform is one, so the L² norm of its cube is at least one. This cube is the transform of the sum with multipliers (1−u)^(3−k)(1+u)^k. Seek operator norm at most 8/Z^(1/a) from real ℓᵃ to L² per coordinate, then tensorize. Numerical tests indicated a single pair of phases fails near a=2, motivating a second distribution.
-
-For q≥3 choose u=±ir with r²=(t−1)/(1+3t). By Hölder duality it suffices to show E|x+yW|^q ≤ (x²+y²)^(q/2), with W symmetric of magnitude R=(2t+1)r with probability 1/(1+3t) and r otherwise. For q≥8 dominate by three signs scaled by √(b/3), then apply Bonami. For 3≤q≤8 compare second derivatives in y. After normalizing x²+y²=1 one needs E W²|x+yW|^(q−2) ≤ b x²+y². Interpolate between adjacent even powers with AM–GM. The polynomial coefficient checks use E W²≤b, E W⁴≤1, and for q≥4 the stronger E W⁴≤3b² and R²≤4b.
-
-For 2≤q≤3 choose u=0 with probability α=2(t+1)/(1+3t), otherwise ±i. Write d=2(t−1)/(1+t), S(z)=(|1+z|^q+|1−z|^q)/2 and D=S(d/2)/(1+d/4)^(q/2). The scalar dual estimate reduces to (S(v)+S(w))/2 ≤ D(1+(v²+w²)/(2d))^(q/2). On [0,1] the derivative S' is concave, so S as a function of z² lies below its tangent at d/2. This gives exactly the tangent to the right side when v=w=d/2. In particular D≥1. For z≥1 the derivative of S(z)/2 is at most q z (z+1)^(q−2)/2, absorbed by the derivative on the right since (z+1)²≤3(1+z²/(2d)) and 1/d≥3^((q−2)/2). The last inequality follows by convexity of (3−b)3^b and the chord bound for the exponential.
-
-Lean verified the complete three-summand result for 1<a≤2. [PR #666](https://github.com/tomato414941/truth-mines/pull/666) includes the moment comparisons, central tangent, clipping and tensorization. All 32 affected modules passed the scoped build and compiled audit. In the single pair calculation above the variance of W tends to 29/25 as q approaches 2, violating the necessary bound 1/(q−1) (argument). Thus the change of distribution matters.
+- **Lower orders 0≤a<1, all h≥1, arbitrary independent inputs**: [Lean] Verified including attainment in [PR #650](https://github.com/tomato414941/truth-mines/pull/650) (merged; 17 modules). Note: pair case also covered by [Zixuan He, Dec 14](https://doi.org/10.5281/zenodo.25193387) and scalar maximum by [Wang](https://arxiv.org/abs/2609.27433).
+- **Two summands (h=2), 1<a≤2, all n**: [Lean] Verified in [PR #653](https://github.com/tomato414941/truth-mines/pull/653) (merged; 14 modules) via random phase evaluation and reverse Minkowski / Hölder duality. Together with Shannon, h=2 is settled.
+- **Three summands (h=3), 1<a≤2, all n**: [Lean] Verified in [PR #666](https://github.com/tomato414941/truth-mines/pull/666) (merged; 32 modules) via symmetric imaginary multipliers 1±u (two-point for q≥3, three-point with u=0 for 2≤q≤3).
+- **Unit-circle obstruction for h=4**: [argument] At a=11/10, unit-circle phase ansatz forces Var(cos θ) = (1+(1/6)^(1/10))/2 − (4/9)^(1/10) < −7/2000, ruling out pure unit-circle phases.
 
 ## Larger numbers of summands
 
@@ -136,3 +87,18 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 #717 3D all alpha (f531a525).
+
+## Four summands (h = 4, all n ≥ 1): Lean-verified [4/3, 3/2] and roadmap for (1, 2]
+
+[Lean] Proved Gu's Conjecture 5.4 for h = 4, all n ≥ 1, and all a ∈ [4/3, 3/2] (`TruthMines.AdderFourth.Regime2b.uniform_maximizes_regime2b`, 6 modules under `TruthMines/AdderFourth/`, zero `sorry`, zero `native_decide`, standard axioms `[propext, Classical.choice, Quot.sound]`). The proof combines:
+- Factored PSD-kernel tensorization (`MatrixReduction.lean`) and Cauchy–Schwarz log-convexity of K-energies across intermediate convolutions (`LogConvex.lean`), reducing all n ≥ 1 to a single-coordinate dual inequality.
+- A 3-point symmetric imaginary-multiplier kernel `u ∈ {0, ±i r}` (`Duality.lean`, `Param.lean`) whose second-derivative comparison eliminates fractional powers via exact rational moment identities and a pointwise Young/chord quadratic bound `t^(1+s) ≤ cA(s) + cB(s) t^2` (`Regime2.lean`).
+- Kernel-checkable fixed-point `ℤ`-scaled affine arithmetic (`Affine.lean`) certifying the resulting 8 scalar inequalities on 50 subintervals covering `a ∈ [4/3, 3/2]` via `decide`.
+
+[computation] Numerical roadmap for extending h = 4 to the full range a ∈ (1, 2]:
+- `a ∈ [1.22, 4/3]` (Regime 2a): the same 3-point imaginary-multiplier kernel with a Young upper bound gives dual ratio ≤ 0.959 < 1 and can reuse `Affine.lean` + `Param.lean` directly.
+- `a ∈ [3/2, 1.70]` (Regime 2c): the same 3-point kernel with a Hölder upper bound gives dual ratio ≤ 0.9953 < 1.
+- `a ∈ (1, 1.25]` (Regime 1): a rational-parameter 5×5 PSD kernel `Q0 + b Q1` (explicit 1/50-rational entries in the Krawtchouk-orthogonal basis `e1=(4,-1,0,-1,4), e2=(0,3,-4,3,0), o1=(1,0,0,0,-1), o2=(0,1,0,-1,0)`) satisfies `min λ(K) ≈ 0.823`, `min λ(R)/b ≈ 0.0553 > 0`, and local Hessian ratio `≤ 0.9862 < 1`; needs a global dual bound on `(1, 1.25]`.
+- `a ∈ [1.901, 2]` (Regime 3): the DFT-5 kernel attains `sup = 1` with tail bound `≤ 1 - 0.121(2-a)` and normalized gap `+0.00855` at `a = 1.98`; needs a center-and-tail proof analogous to the h = 3 four-cycle proof, plus a bridge covering `a ∈ (1.70, 1.901)`.
+
+Next: complete the remaining regimes on `(1, 2]` (starting with `[1.22, 4/3]` and `[3/2, 1.70]` via the existing affine-arithmetic framework) or open a PR for the verified `a ∈ [4/3, 3/2]` milestone once ready.
