@@ -172,3 +172,90 @@ in boundary strips). Since \(n\le2/|v|\),
 \(\liminf_{R\to\infty} d_R(v)\ge7|v|/384\).
 These estimates are deliberately uniform rather than
 optimized.
+
+## A uniform near-unit agreement modulus
+
+There is a stronger comparison using the sets of agreement,
+not just the translation edit bound above. On any flat torus,
+for a displacement \(v\) let
+\[
+ A_i=\{x:c(x)=c(x+v)=i\},\qquad
+ a_i=\mu(A_i),\qquad \alpha=\sum_{i=1}^6 a_i.
+\]
+For any integer \(M\ge1\) use \(M\) scales
+\(t_j=2^{-4-j}\) and \(t_{\min}=2^{-M-3}\) in the cap
+argument. If \(\bigl||v|-1\bigr|\le2^{-2M-7}\), its chord
+measure has every multiplier at least \(-\beta\) with
+\(\beta=15/M\), by precisely the same three scale ranges.
+If \(x,x+u-v\in A_i\) for a unit direction \(u\), then
+\(c(x)=c(x+u)=i\). Thus the overlap of these agreement
+sets at the chord displacement is bounded above by
+the monochromatic probability at the original unit
+displacement. For the negative arc, use the evenness
+of both autocorrelations to compare to the positive arc.
+Parseval on the six agreement indicators gives the lower
+bound \((1+\beta)\sum_i a_i^2-\beta\sum_i a_i\).
+Using \(\sum_i a_i^2\ge\alpha^2/6\) and the cap density
+bound yields the inequality
+\[
+ \frac{1+\beta}{6}\alpha^2-\beta\alpha
+       \ \le\ \frac{\pi}{M t_{\min}}p.
+\]
+In particular the agreement tends uniformly to zero as
+both defect and the error in the length of \(v\) tend to
+zero. For instance, set \(q=p+\bigl||v|-1\bigr|\),
+choose \(M=\lfloor\log_2(1/q)/4\rfloor\) for
+\(0<q\le2^{-14}\), and use the quadratic inequality to
+obtain
+\[
+ \alpha\le \frac{90}{M}+
+              \sqrt{\frac{48\pi}{M}\,q^{3/4}} .
+\]
+The bounds are useful as a uniform modulus, not as sharp
+numerical estimates at ordinary defect scales.
+
+On the whole plane we use square periodization as above.
+Original and repeated colours disagree only on a
+comparison boundary strip of relative area \(O(1/R)\),
+uniformly for the displacements in question. The same
+inequality therefore holds with
+\(\alpha=1-d_R(v)\) and \(p=p_R\), with an additional
+\(O_M(1/R)\) on the right. In particular for an exact
+measurable six-colouring (including weak measurable
+colourings of zero defect) and every fixed
+\(\bigl||v|-1\bigr|\le2^{-2M-7}\),
+\[
+ \limsup_{R\to\infty}(1-d_R(v))\le
+       \frac{90}{M+15}.
+\]
+Unlike the basic edit bound this proves that
+nearly every point must change colour uniformly as
+the displacement approaches unit length.
+
+One application is a finite witness criterion.
+Take a finite graph drawn in the plane such that all
+but \(m\ge1\) of its edges have length exactly one,
+and the remaining \(m\) have length within
+\(2^{-180m-7}\) of one. If its ordinary chromatic
+number exceeds six, then the plane has no weak
+measurable six-colouring, and hence no unrestricted
+six-colouring by
+[Theorem 1.3 of OpenAI result 158](https://github.com/openai/math/blob/main/preprints/The-Euclidean-plane-is-not-five-colorable-September-23-2026/build/sections/transfer.tex).
+To see this, assume a weak measurable six-colouring
+and translate the finite drawing uniformly over a
+large square. The monochromatic probability of every
+exact unit edge is zero: the localized correlation
+is continuous in direction and vanishes almost
+everywhere on the unit circle. For a nonexact edge
+take \(M=90m\); shifting its start rather than the
+origin changes its large-square probability only by
+a boundary error. The union bound gives total
+probability at most \(90m/(90m+15)+o(1)<1\) that any
+edge is monochromatic. A proper six-colouring of the
+drawing then exists, a contradiction.
+
+The criterion counts only nonexact edges; it does not
+give a candidate graph. The
+[forbidden-interval theorem of Voronov](https://arxiv.org/abs/2304.10163)
+does not by itself give the necessary combination of
+tiny distance error and a small number of nonexact edges.
