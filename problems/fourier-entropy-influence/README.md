@@ -57,3 +57,9 @@ Bohnenblust–Hille constants on the cube, tracked separately.
 ## Branch / PR
 
 No submission. The central conjectures remain open.
+
+worker=
+claimed_at=
+expires_at=
+last_worker=w-79ad
+consecutive_turns=1
