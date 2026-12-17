@@ -20,15 +20,6 @@ def activeLevels {α : Type} [Fintype α] (a : ℕ) (f : α → ℤ) : Finset �
   (range a).filter fun v => ∃ x y : α,
     ((2 ^ v : ℕ) : ℤ) ∣ f x - f y ∧ ¬ ((2 ^ (v + 1) : ℕ) : ℤ) ∣ f x - f y
 
-lemma exact_two_val : ∀ {a : ℕ} {d : ℤ}, ¬ ((2 ^ a : ℕ) : ℤ) ∣ d →
-    ∃ v < a, ((2 ^ v : ℕ) : ℤ) ∣ d ∧ ¬ ((2 ^ (v + 1) : ℕ) : ℤ) ∣ d
-  | 0, _, hnd => absurd (by simp) hnd
-  | a + 1, d, hnd => by
-    by_cases h : ((2 ^ a : ℕ) : ℤ) ∣ d
-    · exact ⟨a, Nat.lt_succ_self a, h, hnd⟩
-    · obtain ⟨v, hv, h1, h2⟩ := exact_two_val h
-      exact ⟨v, Nat.lt_succ_of_lt hv, h1, h2⟩
-
 lemma sep_two_pow_card_le : ∀ (a : ℕ) {α : Type} [Fintype α] (f : α → ℤ),
     Sep (2 ^ a) f → Fintype.card α ≤ 2 ^ (activeLevels a f).card
   | 0, α, _, f, hs => by

@@ -154,29 +154,51 @@ $$
 U_{p^n k_0}(2^a p^n R) \quad\Longleftrightarrow\quad U_{k_0}(2^a R).
 $$
 
-This is [`quadratic_extension_iff`](Quadratic.lean). Moreover, whenever an odd
-spectral set $S \subseteq \mathbb{Z}/(2^a p^n R)\mathbb{Z}$ satisfies
+This is [`quadratic_extension_iff`](Quadratic.lean) (the reverse descent
+[`SharedSize.divisor`](Quadratic.lean) holds unconditionally for any nonzero
+factor $d$). Moreover, whenever an odd spectral set
+$S \subseteq \mathbb{Z}/(2^a p^n R)\mathbb{Z}$ satisfies
 $p^n (R + p)^2 < 4 p^2 |S|$, its cardinality is automatically divisible by the
 full prime power $p^n$ ([`quadratic_pow_dvd_card`](Quadratic.lean)).
 
 Iterating large-prime extensions of $r q^m$ ($R < p$) followed by
-quadratic-prime extensions ($S < p^2$ and $(S + p)^2 < 4 p^2 k$) yields an
-unconditional multi-prime family ([`QuadraticExtensions`](Quadratic.lean),
-[`quadratic_spectral_to_tile`](Quadratic.lean), and
-[`quadratic_step_spectral_to_tile`](Quadratic.lean)) uniformly in $2^a$.
+quadratic-prime extensions ($S < p^2$ and $(S + p)^2 < 4 p^2 k$) yields a
+prescribed-size multi-prime family ([`QuadraticExtensions`](Quadratic.lean) and
+[`quadratic_spectral_to_tile`](Quadratic.lean)) uniformly in $2^a$; a single
+quadratic step [`quadratic_step_spectral_to_tile`](Quadratic.lean) applies over
+any `Shared 2 (2^a * R)` base without assuming $p^n \mid |T|$ in advance.
+Unlike [`odd_spectral_to_tile`](Extension.lean), these results are partial at a
+given group order: they cover odd spectral sizes above the quadratic threshold
+while leaving smaller odd sizes and even sizes open.
 
 For example, take $R = 5 \cdot 3^4 = 405$ and $p = 73$, so $73 < 405 < 73^2 = 5329$
 and $(405 + 73)^2 / (4 \cdot 73^2) < 11$. For every $a, n \ge 0$ and every odd
-$k_0 \ge 11$ (in particular $k_0 = 15 = 3 \cdot 5$ and $k_0 = 45 = 3^2 \cdot 5$),
-every spectrum of size $73^n k_0$ in $\mathbb{Z}/(2^a \cdot 73^n \cdot 405)\mathbb{Z}$
-admits a common tiling complement ([`quadratic_example_73_405`](Quadratic.lean)).
-Because $p = 73 < 405$, this lies outside $R < p$; because $3$ occurs to an
-intermediate exponent in $k_0$ ($\gcd(405/k_0, k_0) \ge 3$), $d = k_0$ is not
-coprime to the remaining cofactor as required by
-[Huang's saturated-factor theorem](https://github.com/Moonlight-1210/fuglede-cyclic-blocks/blob/main/Manuscripts/ThreeMixed.md);
-and when $n \ge 2$ and $a \ge 7$, both $73$ and $3$ appear to higher powers in
-the size while $2^a > 73$, placing the family outside the transfer regimes of
-Liang, Uyar, Cui, and Er1c0v0.
+$k_0 \ge 11$, every spectrum of size $73^n k_0$ in
+$\mathbb{Z}/(2^a \cdot 73^n \cdot 405)\mathbb{Z}$ admits a common tiling
+complement ([`quadratic_example_73_405`](Quadratic.lean)); smaller odd sizes
+at this order (such as $73^n \cdot 9$ or $73^j \cdot 405$ for $j < n$) are not
+covered.
+
+To see the separation from prior transfer theorems, specialize specifically to
+$k_0 = 45 = 3^2 \cdot 5$ (spectral size $k = 3^2 \cdot 5 \cdot 73^n$) with
+$n \ge 2$ and $a \ge 7$:
+* $p = 73 < 405 = R$, so [`odd_extension_iff`](Extension.lean) ($R < p$) does
+  not apply in any prime ordering;
+* $2^a \ge 128 > 73$ and three primes ($2, 3, 73$) occur to exponents $\ge 2$,
+  placing the order outside Liang's full-order threshold and Uyar's
+  prescribed-size and two-repeated-prime theorems;
+* $k = 3^2 \cdot 5 \cdot 73^n$ ($n \ge 2$) is supported on three distinct odd
+  primes with **two** ($3$ and $73$) occurring to exponents $\ge 2$, placing it
+  outside Cui's two-prime ($p^a q^b$) and square-free three-prime ($p q r$)
+  size results as well as Er1c0v0's valuation-one transfer and $(p q r)^2$
+  theorems;
+* in [Huang's `ThreeMixed` theorem](https://github.com/Moonlight-1210/fuglede-cyclic-blocks/blob/main/Manuscripts/ThreeMixed.md)
+  ($N = H d p^u r^a$, size $d r^e$, requiring $\gcd(H, d p^u r) = 1$ and the
+  automatic criterion $d < r$), distinguishing $r = 73$ ($d = 45$) violates
+  $\gcd(H, d p^u r) = 1$ because the remaining factor $405 / 45 = 9$ shares the
+  prime $3$ with $d = 45$ ($\gcd(9, 45) = 9 \ne 1$), whereas distinguishing
+  $r = 3$ ($d = 5 \cdot 73^n$, $H = 1$, $p^u = 2^a$) satisfies coprimality with
+  $H = 1$ but violates the automatic condition $d < r$ since $5 \cdot 73^n > 3$.
 
 ### Mechanism beyond $R < p$
 

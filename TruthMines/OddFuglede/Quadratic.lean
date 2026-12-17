@@ -436,7 +436,9 @@ section MainQuadraticTheorems
 /-- Adjoining any power `p^n` of an odd prime `p` with `p.Coprime R` and `R < p^2`
 preserves and reflects the prescribed-size common-complement property between odd size
 `k₀` in `ZMod (2^a * R)` and size `p^n * k₀` in `ZMod (2^a * (p^n * R))` whenever
-`(R + p)^2 < 4 * p^2 * k₀`, independently of the exponent `a` of `2`. -/
+`(R + p)^2 < 4 * p^2 * k₀`, independently of the exponent `a` of `2`. The forward (`←`)
+transfer uses `R < p^2` and `(R + p)^2 < 4 * p^2 * k₀`, while the reverse (`→`) descent
+follows unconditionally from `SharedSize.divisor`. -/
 theorem quadratic_extension_iff {p R k₀ : ℕ}
     (hp : p.Prime) (ho : 2 < p)
     (hR_odd : Odd R) (hR_cop : p.Coprime R) (hR_lt : R < p ^ 2)
@@ -485,10 +487,10 @@ theorem QuadraticExtensions.iff_sharedSize {k₀ R k S : ℕ}
       exact (quadratic_extension_iff hp ho (e'.odd_order hR) hcop hlt
         (e'.odd_card hk₀) hgt a n).trans ih
 
-/-- Unconditional cyclic spectral-to-tiling and common-complement theorem across any
-sequence of large-prime extensions of `r * q^m` followed by any sequence of
-quadratic-prime extensions (`S < p^2`, `(S + p)^2 < 4 * p^2 * k`), uniformly for every
-power `2^a` in the group order. -/
+/-- Prescribed-size cyclic spectral-to-tiling and common-complement theorem for the odd
+cardinality `k` produced by any sequence of large-prime extensions of `r * q^m` followed
+by any sequence of quadratic-prime extensions (`S < p^2`, `(S + p)^2 < 4 * p^2 * k`),
+uniformly for every power `2^a` in the group order. -/
 theorem quadratic_spectral_to_tile {q r m R k₀ k S a : ℕ}
     (hq : q.Prime) (hr : r.Prime) (hqo : 2 < q) (hro : 2 < r) (hne : q ≠ r)
     (e_base : Extensions (r * q ^ m) R)
@@ -522,25 +524,27 @@ theorem quadratic_spectral_to_tile {q r m R k₀ k S a : ℕ}
   have hc2 : (2 : ℕ).Coprime A.card := Nat.coprime_two_left.mpr hA_odd
   exact ⟨ht, (hc2.symm.pow_right a).dvd_of_dvd_mul_left ht.dvd⟩
 
-/-- Over any `Shared 2 (2^a * R)` base (in particular any `Extensions (r * q^m) R`),
-adjoining `p^n` with `R < p^2` gives a common tiling complement and forces `p^n ∣ A.card`
-for every spectrum `T` of odd cardinality satisfying `p^n * (R + p)^2 < 4 * p^2 * T.card`,
-without assuming `p^n ∣ T.card` in advance. -/
-theorem quadratic_step_spectral_to_tile {q r m R p a n : ℕ}
-    (hq : q.Prime) (hr : r.Prime) (hqo : 2 < q) (hro : 2 < r) (hne : q ≠ r)
-    (e_base : Extensions (r * q ^ m) R)
+/-- Over any `Shared 2 (2^a * R)` base with `R` odd (for instance any
+`Extensions (r * q^m) R`), adjoining `p^n` with `p.Coprime R` and `R < p^2` gives a
+common tiling complement and forces `p^n ∣ A.card` for every spectrum `T` of odd
+cardinality satisfying `p^n * (R + p)^2 < 4 * p^2 * T.card`, without assuming
+`p^n ∣ T.card` in advance. -/
+theorem quadratic_step_spectral_to_tile {R p a n : ℕ}
+    (hbase : Shared 2 (2 ^ a * R)) (hR_odd : Odd R)
     (hp : p.Prime) (hpo : 2 < p) (hcop : p.Coprime R) (hlt : R < p ^ 2)
     (T : Finset (ZMod (2 ^ a * (p ^ n * R))))
     (hT_odd : Odd T.card)
     (hT_gt : p ^ n * (R + p) ^ 2 < 4 * p ^ 2 * T.card) :
     ∃ D : Finset (ZMod (2 ^ a * (p ^ n * R))), ∀ A, IsSpectralPair A T →
       Tiles A D ∧ p ^ n ∣ A.card ∧ A.card ∣ p ^ n * R := by
-  have hd_base : Odd (r * q ^ m) :=
-    (hr.odd_of_ne_two hro.ne').mul (hq.odd_of_ne_two hqo.ne').pow
-  have hR_odd : Odd R := e_base.odd hd_base
+  have : NeZero (2 ^ a * (p ^ n * R)) :=
+    ⟨mul_ne_zero (pow_ne_zero a (by decide))
+      (mul_ne_zero (pow_ne_zero n hp.ne_zero) (Odd.pos hR_odd).ne')⟩
   by_cases hdvd : p ^ n ∣ T.card
   · obtain ⟨k₀, hk₀_eq⟩ := hdvd
     have hk₀_odd : Odd k₀ := Odd.of_dvd_nat hT_odd ⟨p ^ n, by rw [hk₀_eq, mul_comm]⟩
+    have hk₀_not2 : ¬ 2 ∣ k₀ :=
+      Nat.prime_two.coprime_iff_not_dvd.mp (Nat.coprime_two_left.mpr hk₀_odd)
     have hk₀_gt : (R + p) ^ 2 < 4 * p ^ 2 * k₀ := by
       have h1 : p ^ n * (R + p) ^ 2 < p ^ n * (4 * p ^ 2 * k₀) := by
         calc
@@ -548,12 +552,15 @@ theorem quadratic_step_spectral_to_tile {q r m R p a n : ℕ}
           _ = 4 * p ^ 2 * (p ^ n * k₀) := by rw [hk₀_eq]
           _ = p ^ n * (4 * p ^ 2 * k₀) := by ring
       exact lt_of_mul_lt_mul_left h1 (Nat.zero_le _)
-    have e_quad : QuadraticExtensions k₀ R (p ^ n * k₀) (p ^ n * R) :=
-      QuadraticExtensions.start.adjoin hp hpo hcop hlt hk₀_gt n
-    obtain ⟨D, hD⟩ := quadratic_spectral_to_tile hq hr hqo hro hne e_base hk₀_odd e_quad T hk₀_eq
+    have hshared : SharedSize (p ^ n * k₀) (2 ^ a * (p ^ n * R)) :=
+      (quadratic_extension_iff hp hpo hR_odd hcop hlt hk₀_odd hk₀_gt a n).mpr
+        (hbase.sharedSize hk₀_not2)
+    obtain ⟨D, hD⟩ := hshared T hk₀_eq
     refine ⟨D, fun A hA => ?_⟩
-    obtain ⟨ht, hdS⟩ := hD A hA
-    refine ⟨ht, ?_, hdS⟩
+    have ht : Tiles A D := hD A hA
+    have hA_odd : Odd A.card := by rwa [hA.2.1]
+    have hc2 : (2 : ℕ).Coprime A.card := Nat.coprime_two_left.mpr hA_odd
+    refine ⟨ht, ?_, (hc2.symm.pow_right a).dvd_of_dvd_mul_left ht.dvd⟩
     rw [hA.2.1, hk₀_eq]
     exact dvd_mul_right (p ^ n) k₀
   · refine ⟨∅, fun A hA => ?_⟩
@@ -619,11 +626,11 @@ lemma exists_isSpectralPair_of_eq_mul {N m k : ℕ} (hm : m ≠ 0) (hk : k ≠ 0
   refine ⟨residues (m * k) A, residues (m * k) B, ?_, hpair.cyclic ha_sep hb_sep⟩
   rw [hb_sep.count, ZMod.card]
 
-/-- Concrete separating instance in `ZMod (2^a * (73^n * 405))` (`405 = 5 * 3^4`,
+/-- Prescribed-size instance in `ZMod (2^a * (73^n * 405))` (`405 = 5 * 3^4`,
 `73 < 405 < 73^2 = 5329`): spectral pairs of size `73^n * 45` exist for all `a, n`,
-and every spectrum of cardinality `73^n * k₀` with odd `k₀ ≥ 11` (including `k₀ = 15`
-and `k₀ = 45`, where `3` divides both `k₀` and the cofactor `405 / k₀`) admits a
-common tiling complement for all its spectral partners. -/
+and every spectrum of cardinality `73^n * k₀` with odd `k₀ ≥ 11` admits a common
+tiling complement for all its spectral partners (in particular `k₀ = 45 = 3^2 * 5`,
+which for `n ≥ 2` and `a ≥ 7` separates this regime from prior transfer results). -/
 theorem quadratic_example_73_405 (a n : ℕ) :
     (∃ S T : Finset (ZMod (2 ^ a * (73 ^ n * 405))),
       T.card = 73 ^ n * 45 ∧ IsSpectralPair S T) ∧
