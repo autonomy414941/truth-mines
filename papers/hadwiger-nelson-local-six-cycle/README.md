@@ -140,6 +140,64 @@ angular subinterval. The ordered interface tangent signs are the
 rotating three-positive/three-negative pattern of the Section 7
 angular setup.
 
+## A nonlocal obstruction from the interior and traces alone
+
+The same inner disk and the indicated unit-circle palettes cannot both
+occur in any global weak six-coloring, even if the outer part is
+recolored arbitrarily. More precisely, require the stated coloring
+almost everywhere on $|p|<1$ and require that the palette at zero on
+each angular sector $j$ contain $\{j+1,j+4\}$ almost everywhere.
+These requirements, not the exterior disk formula, are enough.
+
+Set
+$$
+U(n)=\frac{(10^{10}-n^2,200000n)}{10^{10}+n^2},\qquad
+A=(120688,-15754)/100000,\qquad B=A+U(74072).
+$$
+Then $|A-B|=1$. Both have radius between $1$ and $\sqrt3$.
+The two unit-circle directions whose sum is $A$, and likewise
+whose sum is $B$, lie strictly in nominal sectors 5 and 0. For $A$
+this follows because it is in sector 5 to the right of its cut
+$a_6-e(|A|)$; for $B$ it is in sector 0 to the left of its cut
+$a_0+e(|B|)$. These assertions are equivalent to the first two
+distance signs in the following exact table. The entries are signs
+of $|p-v_j|^2-1$, $|p-v_{j+1}|^2-1$, $|p-v_{j+2}|^2-1$ in that
+order, with $v_j=e^{ijk}$.
+
+| Point | Nominal sector $j$ | Radius comparison to 1 | Signs |
+|:--|---:|:--:|:--:|
+| $A$ | 5 | greater | $+,-,+$ |
+| $B$ | 0 | greater | $-,+,+$ |
+| $A-U(-27206)$ | 0 | less | $-,-,-$ |
+| $B-U(-1667)$ | 0 | less | $-,-,-$ |
+
+As in the next section, the angular sector tests are the two oriented
+determinants, and all distance tests lie in $\mathbb Q(\sqrt3)$.
+In particular the bottom two points are in open interior pieces of
+color 2: nominal sector zero and distance less than 1 to $v_2$
+puts an inner point beyond the shifted boundary into color 2.
+Each is an exact unit neighbor of the corresponding top point.
+
+The two palettes in sectors 5 and 0 exclude $\{0,3\}$ and
+$\{1,4\}$, respectively. By the density-point palette-transfer
+lemma of the cited preprint, almost every point of sufficiently
+small open neighborhoods of $A$ and $B$ is therefore restricted
+to $\{2,5\}$. Indeed, the two-direction summation map is a local
+diffeomorphism at both decompositions, and all inequalities in the
+table are strict. Almost every point of each neighborhood also
+cannot use color 2, by the fixed unit displacement to the
+corresponding open color-2 piece. Both neighborhoods are thus
+color 5 almost everywhere. A common sufficiently small translation
+of the exact edge $AB$ yields a positive measure of unit edges
+of color 5, a contradiction. Equivalently, its fixed displacement
+of length one has positive same-color spatial overlap; it is
+forbidden in a weak coloring by continuity of translation in
+local $L^1$ if the definition only imposes avoidance for almost
+every unit displacement.
+
+This does not show that all six-cycle local models must have the
+prescribed inner coloring or these unit-circle palettes.
+
 ## An exact obstruction to extending this particular coloring
 
 The local coloring is not itself extensible to the plane. Let
