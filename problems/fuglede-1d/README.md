@@ -1,7 +1,3 @@
-# One-Dimensional and Finite Cyclic Fuglede Conjecture
-
-Status: parked
-
 ## Target
 Prove or refute Fuglede's spectral-set conjecture in dimension one: a bounded measurable set $\Omega \subset \mathbb{R}$ of positive Lebesgue measure is spectral if and only if it tiles $\mathbb{R}$ by translations (equivalently, by Dutkay–Lai 2014 and Fu–Song `arXiv:2607.19858`, prove or refute the spectral-to-tiling direction $S\text{-}T(\mathbb{Z}_N)$ for all finite cyclic groups $\mathbb{Z}_N$).
 
@@ -74,3 +70,4 @@ Audit the two-sided lifting argument in the log. Determine whether it survives r
 - **Key simplification discovered during formalization:** On the compressed odd-multiplicity row-$R$-support space (`rowOdd p R A u`), the sandwich map $X \mapsto (V U^*) X (U V^*)$ is an exact ring homomorphism on $\{U C U^*\}$ over $\overline{\mathbb{F}_2}$, and `Pair.cross` makes $\widetilde{W}_t$ independent of $t$ on every column $z_2 \in \mathrm{sharedRows}\ p\ R\ A$ (including the diagonal $z_1 = z_2$), yielding $\sum_t \operatorname{rank}(K_{u,x,t}) \le |\mathrm{exclRows}\ p\ R\ A\ u|$ unconditionally without a separate diagonal parity case split.
 - **Remaining open challenges toward full 1D / cyclic Fuglede:** (1) Odd sizes below the quadratic threshold $(R + p)^2 / (4 p^2)$ or primes $p \le \sqrt{R}$ (requiring multi-prime outer cuts or higher-rank projector decompositions beyond $R < p^2$); (2) even spectral sizes $2^e k_{\mathrm{odd}}$ ($e \ge 1$) across $3+$ repeated odd primes with arbitrary binary factor $2^a$, where characteristic-two reduction loses row/column injectivity modulo the odd part.
 - **[Review follow-up (`18685162d0`)]** Generalized `quadratic_step_spectral_to_tile` to arbitrary `Shared 2 (2^a * R)` bases (`Odd R`), removed unused `exact_two_val`, and tightened `README.md` / PR `#797` prior-art separation wording specifically to $k_0 = 45$ ($n \ge 2, a \ge 7$) with explicit prescribed-size scope caveats.
+- **[Merged PR #797 (`af1ff84d4d`, `2026-12-17T19:18:43Z`)]** Removed unused `Pair.not_allLow_bound` and `AllLow` conjunct of `Pair.quadratic_lock`, clarified `README.md` modulus ordering and uniform Huang `ThreeMixed` separation, passed unanimous 2/2 multi-vendor review, and merged into `upstream/main` (worktree removed).
