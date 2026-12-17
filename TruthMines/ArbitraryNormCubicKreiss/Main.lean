@@ -6,9 +6,11 @@ import TruthMines.ArbitraryNormCubicKreiss.CubicSharpBanach
 # Exact Universal Three-Dimensional Arbitrary-Norm Kreiss Constant (`C(3) = 27 / 4`)
 
 Main entry point for `TruthMines.ArbitraryNormCubicKreiss`, assembling the resolution of the
-optimal three-dimensional arbitrary-norm Kreiss matrix constant problem (LeVeque–Trefethen 1984;
-Spijker 1991) modulo `hCert : BoundedCubicResolventCoverHolds` (discharged by the `standard`-tier
-directed-rounding and exact rational verifiers in `certificates/three-dim-kreiss-constant/`):
+optimal three-dimensional arbitrary-norm Kreiss matrix constant problem (extending the classical
+LeVeque–Trefethen 1984 / Spijker 1991 spectral-norm theory to arbitrary induced norms, following
+`TruthMines.ArbitraryNormQuadraticKreiss`) modulo `hCert : BoundedCubicResolventCoverHolds`
+(discharged jointly by the `standard`-tier and `heavy`-tier verifiers in
+`certificates/three-dim-kreiss-constant/`):
 
 - **`norm_pow_le_twentySeven_div_four_mul_banach_cubic`**: on any complex Banach space `E`, every
   bounded linear operator `A` annihilated by a nonzero polynomial of degree at most `3` with

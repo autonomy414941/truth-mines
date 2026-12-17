@@ -354,10 +354,6 @@ def conjCLM [NormedAddCommGroup E] [NormedSpace ℂ E] (A : E →L[ℂ] E) :
     conjCLM (0 : E →L[ℂ] E) = (0 : ConjSpace E →L[ℂ] ConjSpace E) := by
   ext x; rfl
 
-theorem conjCLM_add [NormedAddCommGroup E] [NormedSpace ℂ E] (A B : E →L[ℂ] E) :
-    conjCLM (A + B) = conjCLM A + conjCLM B := by
-  ext x; rfl
-
 theorem conjCLM_sub [NormedAddCommGroup E] [NormedSpace ℂ E] (A B : E →L[ℂ] E) :
     conjCLM (A - B) = conjCLM A - conjCLM B := by
   ext x; rfl

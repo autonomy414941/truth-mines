@@ -52,16 +52,6 @@ theorem mono6_le_one_add_pow {x : ℝ} (hx : 0 ≤ x) (m : ℕ) :
       (Nat.choose m 5 : ℝ) * x ^ 5 := by positivity
   linarith
 
-/-- Single degree-`4` monomial lower bound `C(m, 4) * x ^ 4 ≤ (1 + x) ^ m` for `x ≥ 0`. -/
-theorem mono4_le_one_add_pow {x : ℝ} (hx : 0 ≤ x) (m : ℕ) :
-    (Nat.choose m 4 : ℝ) * x ^ 4 ≤ (1 + x) ^ m := by
-  have hb := binom6_le_one_add_pow hx m
-  unfold binom6 at hb
-  have h0 : 0 ≤ 1 + (Nat.choose m 1 : ℝ) * x + (Nat.choose m 2 : ℝ) * x ^ 2 +
-      (Nat.choose m 3 : ℝ) * x ^ 3 + (Nat.choose m 5 : ℝ) * x ^ 5 +
-      (Nat.choose m 6 : ℝ) * x ^ 6 := by positivity
-  linarith
-
 private theorem choose_one_cast (m : ℕ) : (Nat.choose m 1 : ℝ) = (m : ℝ) := by
   simp
 

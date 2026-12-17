@@ -122,6 +122,9 @@ inline double dn_hypot(double a, double b) noexcept {
   double aa = std::abs(a), bb = std::abs(b);
   return dn_sqrt(dn_add(dn_mul_nn(aa, aa), dn_mul_nn(bb, bb)));
 }
+inline double dn_abs_diff(double a, double b) noexcept {
+  return (a >= b) ? dn_sub(a, b) : dn_sub(b, a);
+}
 
 inline double up_pow_uint(double base_hi, int exp) noexcept {
   // base_hi >= 0, exp >= 0
@@ -378,7 +381,7 @@ void validate_grid_invariants(const GridData& g) {
   if (2 * g.s0_num * g.d0_den >= g.d0_num * g.s0_den) {
     fail("2 * S0 < D0 violated");
   }
-  // Check S0 <= V0 < V_cap and V0 = 15/2, D0 = 14, S0 = 19/4:
+  // Check S0 <= V0 < V_cap and exact partition constants V0 = 13/2, V_cap = 8, D0 = 14, S0 = 19/4:
   if (g.s0_num * g.vc_den > g.vc_num * g.s0_den) {
     fail("S0 <= V0 violated");
   }
@@ -448,24 +451,10 @@ inline double ray_dist_rho_hi(double wx_hi, double vx1, double vy1, double D_min
   double den = dn_sub(1.0, up_div_pos(vx1, kl));
   if (den <= 0.0) return tri;
   double kb = up_div_pos(wx_hi, den); // >= k * beta
-  // (1 + beta)|x|^2 - |y|^2 <= rho^2 * (beta * (wx_hi + 2*vy1) / k)!
-  // Check: |x|/rho = 1 - vx/k, |y|/rho = 1 - vy/k >= 1 - vy1/k:
-  // (1 + beta)(1 - vx/k)^2 - (1 - vy/k)^2
-  //   = beta*(1 - vx/k)^2 + ((1 - vx/k)^2 - (1 - vy/k)^2)
-  //   ? WAIT: if vx = 0 and vy = vy1 > 0, (1 - 0)^2 - (1 - vy1/k)^2 = 2*vy1/k - (vy1/k)^2 > 0, NOT multiplied by beta!!
-  // HOLD ON! CHECK THAT IDENTITY:
-  //   (1 + beta)|x|^2 - |y|^2:
-  //   No! |z_x| = |1 + beta|*|x| = rho*(1 + (u + sx)/k), while |x| = rho*(1 - vx/k)!
-  //   Recall (1 + beta)*(1 - vx/k) = 1 + (u + sx)/k = 1 + (wx - vx)/k!
-  //   Therefore (1 + beta)*(1 - vx/k)^2 = (1 + (wx - vx)/k)*(1 - vx/k) = 1 + (wx - 2*vx)/k - (wx - vx)*vx/k^2 <= 1 + wx/k!
-  //   And -(1 - vy/k)^2 = -1 + 2*vy/k - (vy/k)^2 <= -1 + 2*vy1/k!
-  //   Wait: their SUM is (wx + 2*vy1)/k, which gets multiplied by WHAT in |z_x - y|^2?!
-  //   In |z_x - y|^2 = (1 + beta)|x - y|^2 + beta * ((1 + beta)|x|^2 - |y|^2), IT IS MULTIPLIED BY `beta = kb / k`!!
-  //   Let's double check! Expand |(1 + beta)x - y|^2:
-  //     = (1 + beta)^2 |x|^2 + |y|^2 - 2(1 + beta) Re(x \bar{y})
-  //     = (1 + beta)(|x|^2 + |y|^2 - 2 Re(x \bar{y})) + (1 + beta)((1 + beta)|x|^2) - (1 + beta)|y|^2 + |y|^2
-  //     = (1 + beta)|x - y|^2 + beta * ((1 + beta)|x|^2 - |y|^2)!!
-  //   YES!! IT IS EXACTLY `beta * ((1 + beta)|x|^2 - |y|^2) <= (kb / k) * ((wx + 2*vy1) / k) * rho^2 = kb * (wx + 2*vy1) * (rho/k)^2`!!
+  // Since (1 + beta)*(1 - vx/k) = 1 + (wx - vx)/k,
+  //   (1 + beta)*(1 - vx/k)^2 - (1 - vy/k)^2
+  //     = (wx - 2*vx)/k - (wx - vx)*vx/k^2 + 2*vy/k - (vy/k)^2 <= (wx + 2*vy1)/k.
+  // Multiplying by beta <= kb/k gives beta*((1+beta)|x|^2 - |y|^2) <= kb*(wx + 2*vy1)*(rho/k)^2.
   double term1 = up_add(1.0, up_div_pos(kb, kl));
   double num2 = up_mul_nn(kb, up_add(wx_hi, up_mul_nn(2.0, vy1)));
   double den2 = dn_mul_nn(D_min, D_min);
@@ -698,10 +687,10 @@ inline double midpoint_ray_prod_hi(double wm_lo, double wm_hi, double dpq1, doub
 
 // ---------------------------------------------------------------------------
 // PART 1: Exterior Regime (d_c >= D0 = 14, k >= 7, u in [0, 28])
-//   1A: DeepInterior (min(vb, vc) >= V0 = 7.5)
-//   1B: T3 (db >= 4.75, dbc >= 4.75, (wb, wc) in [0, 9]^2 \ [7.5, 9]^2)
-//   1C: T1 (0 <= db = vb + eb <= 4.75, wc in [0, 9])
-//   1D: T2 (0 <= dbc = dv + ebc <= 4.75, vx in [0, 7.5])
+//   1A: DeepInterior (min(vb, vc) >= V0 = 13/2 = 6.5)
+//   1B: T3 (db >= S0 = 19/4, dbc >= S0 = 19/4, (wb, wc) in [0, V_cap]^2 \ [V0, V_cap]^2, V_cap = 8)
+//   1C: T1 (0 <= db = vb + eb <= S0 = 19/4, wc in [0, V_cap = 8])
+//   1D: T2 (0 <= dbc = dv + ebc <= S0 = 19/4, vx in [0, V0 = 6.5])
 // ---------------------------------------------------------------------------
 
 double deep_interior_cell_hi(double u0, double u1, int k_lo, int k_hi,
@@ -711,7 +700,7 @@ double deep_interior_cell_hi(double u0, double u1, int k_lo, int k_hi,
   double ya = ya_band_hi(k_min, u0);
   double dec0_V0 = exp_hi16(V0);
   double dec1_V0 = dec_band_hi(V0, k_min, k_hi, 1);
-  double D1 = up_mul_nn(4.0, V0); // 30.0
+  double D1 = up_mul_nn(4.0, V0); // 4 * V0 = 26.0 for V0 = 13/2
 
   // Case 1: min(vb, vc) >= max(V0, 0.25 * dc)
   double dc_cut = (k_hi > 0) ? std::min(D1, up_sub(2.0 * static_cast<double>(k_hi), V0)) : D1;
@@ -752,7 +741,7 @@ double deep_interior_cell_hi(double u0, double u1, int k_lo, int k_hi,
   double wa = up_add(u1, sa);
   double wa_ov_sa = up_div_pos(wa, sa);
 
-  // Case 2a: dbc >= S0, vc <= 0.25 * dc, dc >= D1 = 30
+  // Case 2a: dbc >= S0, vc <= 0.25 * dc, dc >= D1 = 4 * V0 (= 26)
   double c13_lo = dn_mul_nn(0.25, dn_sqrt(15.0));
   double r1b = up_add(1.0, up_div_pos(wa, V0));
   double r1c = up_add(1.0, up_div_pos(wa, D1));
@@ -822,7 +811,7 @@ double deep_interior_cell_hi(double u0, double u1, int k_lo, int k_hi,
     val_2bii = std::min(val_2bii, up_add(psi_l, up_mul_nn(2.0, t_phi)));
   }
 
-  // Case 3: dbc < S0 = 4.75, dc >= D1 = 30, min(vb, vc) < 0.25*dc
+  // Case 3: dbc < S0 = 4.75, dc >= D1 = 4 * V0 (= 26), min(vb, vc) < 0.25 * dc
   double db_min3 = dn_sub(D1, S0);
   double vm_ov_dc_hi = up_add(0.25, up_div_pos(up_mul_nn(0.5, S0), D1));
   double A_min = dn_add(1.5, dn_mul_nn(0.35, V0));
@@ -863,10 +852,11 @@ double deep_interior_cell_hi(double u0, double u1, int k_lo, int k_hi,
   return std::max({val_1, val_2a, val_2bi, val_2bii, val_3});
 }
 
-// T3 box check on (wb, wc) in [0, V_cap]^2 \ [V0, V_cap]^2 across all 3 subcases:
-//   sub = 0: dbc >= 0.5*dc (>= 7), S0 <= db <= 10, dc >= D0 = 14
-//   sub = 1: dbc >= 0.5*dc (>= 7), db >= 10,       dc >= D0 = 14
-//   sub = 2: S0 <= dbc <= 0.5*dc (=> db >= 0.5*dc >= 7), dc >= D0 = 14
+// T3 box check on (wb, wc) in [0, V_cap]^2 \ [V0, V_cap]^2 across the 4 exhaustive subcases:
+//   sub = 0: dbc >= 0.5*dc (>= 7), S0 <= db <= 16, dc >= D0 = 14
+//   sub = 1: dbc >= 0.5*dc (>= 7), db >= 16,       dc >= D0 = 14
+//   sub = 2: S0 <= dbc <= 0.5*dc (=> db >= 0.5*dc >= 7), 7 <= db <= 16, dc >= D0 = 14
+//   sub = 3: S0 <= dbc <= 0.5*dc (=> db >= 0.5*dc >= 7), db >= 16,      dc >= D0 = 14
 bool check_T3_box(double u0, double u1, double wb0, double wb1, double wc0, double wc1,
                   int k_lo, int k_hi, double V0, double V_cap, double D0, double S0,
                   double target_lo) noexcept {
@@ -1050,7 +1040,7 @@ bool check_T3_box(double u0, double u1, double wb0, double wb1, double wc0, doub
   return true;
 }
 
-// T1 box check: 0 <= db = vb + eb <= S0 = 4.75, dc >= D0 = 14, wc in [0, V_cap = 9].
+// T1 box check: 0 <= db = vb + eb <= S0 = 4.75, dc >= D0 = 14, wc in [0, V_cap = 8].
 bool check_T1_box(double u0, double u1, double vb0, double vb1, double eb0, double eb1,
                   double wc0, double wc1, int k_lo, int k_hi,
                   double V_cap, double D0, double S0, double target_lo) noexcept {
@@ -1110,8 +1100,7 @@ bool check_T1_box(double u0, double u1, double vb0, double vb1, double eb0, doub
       double rat_lo = (k_hi > 0)
           ? dn_div_pos(dn_mul_nn(static_cast<double>(k_hi), wm_lo), up_sub(static_cast<double>(k_hi), vm_lo))
           : wm_lo;
-      double c_lin = std::max(std::abs(up_sub(rat_hi, 1.0)), std::abs(dn_sub(rat_lo, 1.0)));
-      c_lin = std::max({c_lin, up_sub(1.0, rat_lo), up_sub(rat_hi, 1.0)});
+      double c_lin = std::max({0.0, up_sub(1.0, rat_lo), up_sub(rat_hi, 1.0)});
       double l1_lo = dn_mul_nn(dn_div_pos(static_cast<double>(k_eff - 2), dn_mul_nn(3.0, kl)), rat_lo);
       double l1_hi = (k_hi > 0)
           ? up_mul_nn(up_div_pos(static_cast<double>(k_hi - 2), dn_mul_nn(3.0, static_cast<double>(k_hi))), rat_hi)
@@ -1171,7 +1160,8 @@ bool check_T1_box(double u0, double u1, double vb0, double vb1, double eb0, doub
                           dn_div_pos(dn_add(1.0, dn_div_pos(dn_add(u0, sb), kh)),
                                      up_sub(1.0, dn_div_pos(vb0, kh))));
       }
-      double z12_ray = dn_sqrt(dn_add(dn_mul_nn(std::abs(sa - sb), std::abs(sa - sb)),
+      double ds_ab = dn_abs_diff(sa, sb);
+      double z12_ray = dn_sqrt(dn_add(dn_mul_nn(ds_ab, ds_ab),
                                       dn_mul_nn(sc_ab, db_diff_sq)));
       double z12_tri = dn_sub(db0, up_add(wa, wb));
       double z12 = std::max(z12_ray, z12_tri);
@@ -1276,7 +1266,8 @@ bool check_T1_box(double u0, double u1, double vb0, double vb1, double eb0, doub
                           dn_div_pos(dn_add(1.0, dn_div_pos(dn_add(u0, sb), kh)),
                                      up_sub(1.0, dn_div_pos(vb0, kh))));
       }
-      double z12 = std::max(dn_sqrt(dn_add(dn_mul_nn(std::abs(sa - sb), std::abs(sa - sb)),
+      double ds_ab = dn_abs_diff(sa, sb);
+      double z12 = std::max(dn_sqrt(dn_add(dn_mul_nn(ds_ab, ds_ab),
                                            dn_mul_nn(sc_ab, db_diff_sq))),
                             dn_sub(db0, up_add(wa, wb)));
       double c13 = chord_lo_band(0.0, 0.0, wc0, wc1, D0, u0, u1, sa, sc, k_eff, k_hi);
@@ -1389,7 +1380,7 @@ bool check_T1_box(double u0, double u1, double vb0, double vb1, double eb0, doub
   return false;
 }
 
-// T2 box check: 0 <= dbc = dv + ebc <= S0 = 4.75, dc >= D0 = 14, vx = min(vb, vc) in [0, V0 = 7.5].
+// T2 box check: 0 <= dbc = dv + ebc <= S0 = 4.75, dc >= D0 = 14, vx = min(vb, vc) in [0, V0 = 6.5].
 bool check_T2_box(double u0, double u1, double vx0, double vx1, double dv0, double dv1,
                   double ebc0, double ebc1, int k_lo, int k_hi,
                   double D0, double S0, double target_lo) noexcept {
@@ -1541,7 +1532,7 @@ bool check_T2_box(double u0, double u1, double vx0, double vx1, double dv0, doub
         double z2y = std::min(up_add(dbc1, wx),
             up_sqrt(up_add(up_mul_nn(up_add(1.0, bx_hi), dbc1_sq),
                            up_mul_nn(up_mul_nn(kl, bx_hi),
-                                     std::max(0.0, up_add(up_sub(up_add(u1, sx), vx0), up_sub(vy1, vx0)))))));
+                                     std::max(0.0, up_sub(up_add(u1, up_add(sx, up_mul_nn(2.0, vy1))), vx0))))));
         double dy_ov_dx = up_add(1.0, up_div_pos(dbc1, db_min));
         double z2y_ov_dy = up_div_pos(up_add(dbc1, wx), db_min);
         double psi = up_add(up_mul_nn(ya, up_mul_nn(up_div_pos(wa, db_min), r2a)),
@@ -1580,8 +1571,9 @@ bool check_T2_box(double u0, double u1, double vx0, double vx1, double dv0, doub
         sc_xy = dn_mul_nn(dn_div_pos(dn_add(1.0, dn_div_pos(dn_add(u0, sb), kh)), up_sub(1.0, dn_div_pos(vx0, kh))),
                           dn_div_pos(dn_add(1.0, dn_div_pos(dn_add(u0, sc), kh)), up_sub(1.0, dn_div_pos(vy0, kh))));
       }
+      double ds_bc = dn_abs_diff(sb, sc);
       double z23 = std::max(dn_sub(dbc0, up_add(wb, wc)),
-                            dn_sqrt(dn_add(dn_mul_nn(std::abs(sb - sc), std::abs(sb - sc)),
+                            dn_sqrt(dn_add(dn_mul_nn(ds_bc, ds_bc),
                                            dn_mul_nn(sc_xy, dbc_diff_sq))));
       if (c12 > 0.05 && c13 > 0.05 && z23 > 0.05) {
         double r1b = ray_dist_rho_hi(wa, 0.0, vx1, db_min, k_eff);
@@ -1597,11 +1589,11 @@ bool check_T2_box(double u0, double u1, double vx0, double vx1, double dv0, doub
         double z2c = std::min(up_add(dbc1, wb),
             up_sqrt(up_add(up_mul_nn(up_add(1.0, bx_hi), dbc1_sq),
                            up_mul_nn(up_mul_nn(kl, bx_hi),
-                                     std::max(0.0, up_add(up_sub(up_add(u1, sb), vx0), up_sub(vy1, vx0)))))));
+                                     std::max(0.0, up_sub(up_add(u1, up_add(sb, up_mul_nn(2.0, vy1))), vx0))))));
         double z3b = std::min(up_add(dbc1, wc),
             up_sqrt(up_add(up_mul_nn(up_add(1.0, by_hi), dbc1_sq),
                            up_mul_nn(up_mul_nn(kl, by_hi),
-                                     std::max(0.0, up_add(up_sub(up_add(u1, sc), vy0), up_sub(vx1, vy0)))))));
+                                     std::max(0.0, up_sub(up_add(u1, up_add(sc, up_mul_nn(2.0, vx1))), vy0))))));
         double c23_r = dn_div_pos(z23, dbc0);
         double z2c_23 = zx_y_ov_zx_zy_hi(sb, sc, vy0, vy1, dbc0, c23_r, u0, u1, k_eff, k_hi, up_div_pos(z2c, z23));
         double z3b_23 = zx_y_ov_zx_zy_hi(sc, sb, vx0, vx1, dbc0, c23_r, u0, u1, k_eff, k_hi, up_div_pos(z3b, z23));
@@ -1652,8 +1644,9 @@ bool check_T2_box(double u0, double u1, double vx0, double vx1, double dv0, doub
         sc_xy = dn_mul_nn(dn_div_pos(dn_add(1.0, dn_div_pos(dn_add(u0, sx), kh)), up_sub(1.0, dn_div_pos(vx0, kh))),
                           dn_div_pos(dn_add(1.0, dn_div_pos(dn_add(u0, sy), kh)), up_sub(1.0, dn_div_pos(vy0, kh))));
       }
+      double ds_xy = dn_abs_diff(sx, sy);
       double z23 = std::max(dn_sub(dbc0, up_add(wx, wy)),
-                            dn_sqrt(dn_add(dn_mul_nn(std::abs(sx - sy), std::abs(sx - sy)),
+                            dn_sqrt(dn_add(dn_mul_nn(ds_xy, ds_xy),
                                            dn_mul_nn(sc_xy, dbc_diff_sq))));
       if (z23 > 0.05) {
         double r2a = ray_dist_rho_hi(wx, vx1, 0.0, db_min, k_eff);
@@ -1663,11 +1656,11 @@ bool check_T2_box(double u0, double u1, double vx0, double vx1, double dv0, doub
         double z2y = std::min(up_add(dbc1, wx),
             up_sqrt(up_add(up_mul_nn(up_add(1.0, bx_hi), dbc1_sq),
                            up_mul_nn(up_mul_nn(kl, bx_hi),
-                                     std::max(0.0, up_add(up_sub(up_add(u1, sx), vx0), up_sub(vy1, vx0)))))));
+                                     std::max(0.0, up_sub(up_add(u1, up_add(sx, up_mul_nn(2.0, vy1))), vx0))))));
         double z3x = std::min(up_add(dbc1, wy),
             up_sqrt(up_add(up_mul_nn(up_add(1.0, by_hi), dbc1_sq),
                            up_mul_nn(up_mul_nn(kl, by_hi),
-                                     std::max(0.0, up_add(up_sub(up_add(u1, sy), vy0), up_sub(vx1, vy0)))))));
+                                     std::max(0.0, up_sub(up_add(u1, up_add(sy, up_mul_nn(2.0, vx1))), vy0))))));
         double c23_r = dn_div_pos(z23, dbc0);
         double z2y_23 = zx_y_ov_zx_zy_hi(sx, sy, vy0, vy1, dbc0, c23_r, u0, u1, k_eff, k_hi, up_div_pos(z2y, z23));
         double z3x_23 = zx_y_ov_zx_zy_hi(sy, sx, vx0, vx1, dbc0, c23_r, u0, u1, k_eff, k_hi, up_div_pos(z3x, z23));
@@ -1763,12 +1756,11 @@ bool check_T2_box(double u0, double u1, double vx0, double vx1, double dv0, doub
 
 // Outward-rounded scalar metric verifier on compact 4D box (3-RAY, 2-RAY, M1, MSYM across all 3 pairings).
 // Clears separated and 2+1 boxes at coarse spatial widths in O(1) scalar arithmetic without CIv overhead!
-static uint64_t g_met_calls = 0; bool metric_compact_box_hi(double u0, double u1,
+bool metric_compact_box_hi(double u0, double u1,
                            double vb0, double vb1, double vc0, double vc1,
                            double db0, double db1, double dc0, double dc1,
                            double dbc0, double dbc1,
                            int k_lo, int k_hi, double target_lo) noexcept {
-  ++g_met_calls;
   if (k_hi > 0) {
     double two_kh = 2.0 * static_cast<double>(k_hi);
     if (two_kh - vc0 < dc0 || two_kh - vb0 < db0 || two_kh - vb0 - vc0 < dbc0) return true;
@@ -1885,19 +1877,20 @@ static uint64_t g_met_calls = 0; bool metric_compact_box_hi(double u0, double u1
           sc_pq = dn_mul_nn(dn_div_pos(dn_add(1.0, dn_div_pos(dn_add(u0, sp), kh)), up_sub(1.0, dn_div_pos(S.vp0, kh))),
                             dn_div_pos(dn_add(1.0, dn_div_pos(dn_add(u0, sq), kh)), up_sub(1.0, dn_div_pos(S.vq0, kh))));
         }
+        double ds_pq = dn_abs_diff(sp, sq);
         double z12 = std::max(dn_sub(S.dpq0, up_add(wp, wq)),
-                              dn_sqrt(dn_add(dn_mul_nn(std::abs(sp - sq), std::abs(sp - sq)),
+                              dn_sqrt(dn_add(dn_mul_nn(ds_pq, ds_pq),
                                              dn_mul_nn(sc_pq, pq_diff_sq))));
         if (z12 > 0.05) {
           double bp = up_div_pos(wp, dn_sub(kl, S.vp1)), bq = up_div_pos(wq, dn_sub(kl, S.vq1));
           double z1q = std::min(up_add(S.dpq1, wp),
               up_sqrt(up_add(up_mul_nn(up_add(1.0, bp), dpq1_sq),
                              up_mul_nn(up_mul_nn(kl, bp),
-                                       std::max(0.0, up_sub(up_add(u1, up_add(sp, S.vq1)), dn_mul_nn(2.0, S.vp0)))))));
+                                       std::max(0.0, up_sub(up_add(u1, up_add(sp, up_mul_nn(2.0, S.vq1))), S.vp0))))));
           double z2p = std::min(up_add(S.dpq1, wq),
               up_sqrt(up_add(up_mul_nn(up_add(1.0, bq), dpq1_sq),
                              up_mul_nn(up_mul_nn(kl, bq),
-                                       std::max(0.0, up_sub(up_add(u1, up_add(sq, S.vp1)), dn_mul_nn(2.0, S.vq0)))))));
+                                       std::max(0.0, up_sub(up_add(u1, up_add(sq, up_mul_nn(2.0, S.vp1))), S.vq0))))));
           double c12_r = dn_div_pos(z12, S.dpq0);
           double z1q_12 = zx_y_ov_zx_zy_hi(sp, sq, S.vq0, S.vq1, S.dpq0, c12_r, u0, u1, k_eff, k_hi, up_div_pos(z1q, z12));
           double z2p_12 = zx_y_ov_zx_zy_hi(sq, sp, S.vp0, S.vp1, S.dpq0, c12_r, u0, u1, k_eff, k_hi, up_div_pos(z2p, z12));
@@ -1968,15 +1961,16 @@ static uint64_t g_met_calls = 0; bool metric_compact_box_hi(double u0, double u1
           double ypq5 = up_mul_nn(ya, dec_band_hi(vpq_min, k_eff, k_hi, 5));
           double ypq_avg = up_mul_nn(0.5, up_add(S.yp, S.yq));
           double dpq1_4 = up_mul_nn(dpq1_sq, dpq1_sq);
-          double dmr_lo = dn_sqrt(std::max(0.01, dn_sub(dn_mul_nn(0.5, dn_add(dn_mul_nn(S.dpr0, S.dpr0),
-                                                                              dn_mul_nn(S.dqr0, S.dqr0))),
-                                                        up_mul_nn(0.25, dpq1_sq))));
+          double dmr_sq_lo = dn_sub(dn_mul_nn(0.5, dn_add(dn_mul_nn(S.dpr0, S.dpr0),
+                                                          dn_mul_nn(S.dqr0, S.dqr0))),
+                                    up_mul_nn(0.25, dpq1_sq));
           // Note in M1 below, p is fixed with q as the second node; only subtract dv_pq_lo when S.vp1 <= S.vq0!
           double dv_p_le_q = (S.vp1 <= S.vq0) ? dn_sub(S.vq0, S.vp1) : 0.0;
           double dv_pq_abs_lo = std::max({0.0, dn_sub(S.vp0, S.vq1), dn_sub(S.vq0, S.vp1)});
           double dmr_ov_dpr = up_add(1.0, up_div_pos(up_mul_nn(0.5, S.dpq1), S.dpr0));
           double dmr_ov_dqr = up_add(1.0, up_div_pos(up_mul_nn(0.5, S.dpq1), S.dqr0));
-          if (S.vr1 < kl - 0.15) {
+          if (S.vr1 < kl - 0.15 && dmr_sq_lo > 0.01) {
+            double dmr_lo = dn_sqrt(dmr_sq_lo);
             double sm_opt = std::max(0.10, (1.0 - 0.5 * (vm_lo + vm_hi) / kl) - 0.5 * (u0 + u1) - 0.5 * (vm_lo + vm_hi));
             for (double sm : {sm_opt, 0.3, 0.6, 1.0, 1.6}) {
               double wm_hi = up_add(u1, up_add(vm_hi, sm)), wm_lo = dn_add(u0, dn_add(vm_lo, sm));
@@ -2798,9 +2792,9 @@ bool try_compact_3pt(const CompactBoxPrecomp& P, ZetaPt z0, ZetaPt z1, ZetaPt z2
   double g1 = min_gap_lo(z1.re, z1.im, u1, P.k_lo, P.k_hi);
   double g2 = min_gap_lo(z2.re, z2.im, u1, P.k_lo, P.k_hi);
   if (g0 <= 0.02 || g1 <= 0.02 || g2 <= 0.02) return false;
-  double d01 = dn_hypot(z0.re - z1.re, z0.im - z1.im);
-  double d02 = dn_hypot(z0.re - z2.re, z0.im - z2.im);
-  double d12 = dn_hypot(z1.re - z2.re, z1.im - z2.im);
+  double d01 = dn_hypot(dn_abs_diff(z0.re, z1.re), dn_abs_diff(z0.im, z1.im));
+  double d02 = dn_hypot(dn_abs_diff(z0.re, z2.re), dn_abs_diff(z0.im, z2.im));
+  double d12 = dn_hypot(dn_abs_diff(z1.re, z2.re), dn_abs_diff(z1.im, z2.im));
   if (d01 <= 1e-4 || d02 <= 1e-4 || d12 <= 1e-4) return false;
 
   double t0 = up_div_pos(up_mul_nn(up_hypot(z0.re, z0.im), compact_psi_zbc_hi(P, z0, z1, z2)),
@@ -2816,7 +2810,7 @@ bool try_compact_2pt(const CompactBoxPrecomp& P, ZetaPt z1, ZetaPt z2,
                      double u1, double ya_hi, double target_lo) noexcept {
   double g1 = min_gap_lo(z1.re, z1.im, u1, P.k_lo, P.k_hi);
   double g2 = min_gap_lo(z2.re, z2.im, u1, P.k_lo, P.k_hi);
-  double d12 = dn_hypot(z1.re - z2.re, z1.im - z2.im);
+  double d12 = dn_hypot(dn_abs_diff(z1.re, z2.re), dn_abs_diff(z1.im, z2.im));
   if (g1 <= 0.02 || g2 <= 0.02 || d12 <= 1e-4) return false;
 
   double psi = compact_psi_only_hi(P, z1, z2);

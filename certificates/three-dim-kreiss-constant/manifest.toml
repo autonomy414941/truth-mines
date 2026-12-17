@@ -1,17 +1,14 @@
 schema_version = 1
 family = "three-dim-kreiss-constant"
-description = "Dual outward-rounded C++20 IEEE-754 FE_UPWARD Taylor-model and exact Python 3.12 stdlib Fraction proof certificates discharging BoundedCubicResolventCoverHolds <= 27/4 across k >= 3 and 0 < u = k*(1 - rho)/rho < 28 for the exact three-dimensional arbitrary-norm Kreiss matrix constant C(3) = 27/4 = 6.75 < 3*e."
+description = "Outward-rounded C++20 IEEE-754 FE_UPWARD interval and Taylor-model verifier (with exact Python 3.12 stdlib Fraction audit of grid invariants, DeepInterior cells, and 42 Q(i) benchmark envelopes) discharging BoundedCubicResolventCoverHolds <= 27/4 across k >= 3 and 0 < u = k*(1 - rho)/rho < 28 for the exact three-dimensional arbitrary-norm Kreiss matrix constant C(3) = 27/4 = 6.75 < 3*e. Both standard and heavy claims are jointly required."
 
 [[claims]]
 id = "bounded-cubic-resolvent-exterior-and-rational"
-summary = "Certifies domain-partition exhaustiveness over k >= 3 and 0 < u < 28, exact Fraction verification of all 2,610 unbounded-damping DeepInterior cells and 42 Q(i) benchmark resolvent envelopes matching Defs.lean, and full C++20 IEEE-754 FE_UPWARD branch-and-bound verification of the exterior regime (d_c >= 14 across DeepInterior, T3, T1, and T2 over all 45 exterior_k_bands [7,7]..[681,-1] and 58 u_bands) for BoundedCubicResolventCoverHolds."
+summary = "Certifies the exterior half of BoundedCubicResolventCoverHolds (d_c >= 14 across DeepInterior, T3, T1, and T2 over all 45 exterior_k_bands [7,7]..[681,-1] and 58 u_bands) via C++20 IEEE-754 FE_UPWARD branch-and-bound, together with exact Python Fraction verification of grid.json partition invariants, all 2,610 DeepInterior cells, and 42 Q(i) benchmark resolvent envelopes matching Defs.lean. Must be combined with bounded-cubic-resolvent-compact-core to discharge BoundedCubicResolventCoverHolds."
 tier = "standard"
 lean_reduction = [
-  "TruthMines.ArbitraryNormCubicKreiss.CubicSharpBanach.BoundedCubicResolventCoverHolds",
-  "TruthMines.ArbitraryNormCubicKreiss.CubicSharpBanach.norm_pow_le_twentySeven_div_four_mul_banach_cubic",
-  "TruthMines.ArbitraryNormCubicKreiss.CubicSharpBanach.normKreissMultiplier_eq_twentySeven_div_four_of_finrank_eq_three",
-  "TruthMines.ArbitraryNormCubicKreiss.Main.arbitraryNormKreissConstant_three",
-  "TruthMines.ArbitraryNormCubicKreiss.Main.arbitraryNormKreissConstant_three_lt_spijker",
+  "TruthMines.ArbitraryNormCubicKreiss.CubicSharpBanach",
+  "TruthMines.ArbitraryNormCubicKreiss.Main",
 ]
 
 [[claims.inputs]]
@@ -20,11 +17,11 @@ sha256 = "5b508b7c1b5ee55c67832ee5e372f7484aa3e141c0af98e29bcd6315dd7c0198"
 
 [[claims.inputs]]
 path = "verify.cpp"
-sha256 = "f6cdee95364c7b8b2ecd5663c157a72a693695ceeab32c9a6d5a21f6ddf2ff39"
+sha256 = "374eb4c1b1c9412b4f70bec8af2e2428c63cd4c2983d2844cc7162fe4de0b847"
 
 [[claims.inputs]]
 path = "verify_rational.py"
-sha256 = "a248ce85d234570f3c4c42d8740802c79260639f1c17dccd4e63e26d5d37427c"
+sha256 = "32e8bd5e544940d5d464ae16b7bea2ca0f21f2756d597d611d6a863adaf50d4e"
 
 [[claims.build]]
 name = "compile-cpp-ieee754-verifier"
@@ -130,14 +127,11 @@ expect_stderr_contains = ["RATIONAL VERIFICATION FAILED:"]
 
 [[claims]]
 id = "bounded-cubic-resolvent-compact-core"
-summary = "Certifies the 4D compact-core regime (0 <= d_b <= d_c <= 14 across all 49 compact_k_bands [3,3]..[681,-1] and 58 u_bands spanning 0 < u < 28) via C++20 IEEE-754 FE_UPWARD first-order complex Taylor-model branch-and-bound (compact-a through compact-e, totaling 6,504,203 certified tree nodes), completing BoundedCubicResolventCoverHolds <= 27/4."
+summary = "Certifies the 4D compact-core half of BoundedCubicResolventCoverHolds (0 <= d_b <= d_c <= 14 across all 49 compact_k_bands [3,3]..[681,-1] and 58 u_bands spanning 0 < u < 28) via C++20 IEEE-754 FE_UPWARD first-order complex Taylor-model branch-and-bound (compact-a through compact-e). Together with bounded-cubic-resolvent-exterior-and-rational, this completes BoundedCubicResolventCoverHolds <= 27/4."
 tier = "heavy"
 lean_reduction = [
-  "TruthMines.ArbitraryNormCubicKreiss.CubicSharpBanach.BoundedCubicResolventCoverHolds",
-  "TruthMines.ArbitraryNormCubicKreiss.CubicSharpBanach.norm_pow_le_twentySeven_div_four_mul_banach_cubic",
-  "TruthMines.ArbitraryNormCubicKreiss.CubicSharpBanach.normKreissMultiplier_eq_twentySeven_div_four_of_finrank_eq_three",
-  "TruthMines.ArbitraryNormCubicKreiss.Main.arbitraryNormKreissConstant_three",
-  "TruthMines.ArbitraryNormCubicKreiss.Main.arbitraryNormKreissConstant_three_lt_spijker",
+  "TruthMines.ArbitraryNormCubicKreiss.CubicSharpBanach",
+  "TruthMines.ArbitraryNormCubicKreiss.Main",
 ]
 
 [[claims.inputs]]
@@ -146,7 +140,7 @@ sha256 = "5b508b7c1b5ee55c67832ee5e372f7484aa3e141c0af98e29bcd6315dd7c0198"
 
 [[claims.inputs]]
 path = "verify.cpp"
-sha256 = "f6cdee95364c7b8b2ecd5663c157a72a693695ceeab32c9a6d5a21f6ddf2ff39"
+sha256 = "374eb4c1b1c9412b4f70bec8af2e2428c63cd4c2983d2844cc7162fe4de0b847"
 
 [[claims.build]]
 name = "compile-cpp-ieee754-verifier-compact"

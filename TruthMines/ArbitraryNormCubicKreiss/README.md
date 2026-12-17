@@ -23,13 +23,15 @@ arbitrary-norm Kreiss constant (`arbitraryNormKreissConstant d`) are defined as
 $$C_{\|\cdot\|}(E) := \sup_{\mathcal{K}(A) < \infty} \frac{M(A)}{\mathcal{K}(A)}, \qquad
 C(d) := \sup_{\dim_{\mathbb{C}} E = d} C_{\|\cdot\|}(E).$$
 
-- **LeVeque and Trefethen (1984)** proved $C(d) \le 2 e d$, noted the index-$d$ nilpotent shift
-  lower bound $C(d) \ge \frac{d^d}{(d - 1)^{d - 1}}$ (yielding $4$ at $d = 2$ and $\frac{27}{4}$
-  at $d = 3$, converging to $e d$ as $d \to \infty$), and conjectured $C(d) \le e d$.
-- **Spijker (1991)** proved $C(d) \le e d$ across arbitrary norms on $d$-dimensional spaces via his
-  rational-curve arc-length theorem (`3e ≈ 8.154845` at $d = 3$), leaving the exact finite-$d$
-  constants $C(d)$ open for $d \ge 3$ (after `TruthMines.ArbitraryNormQuadraticKreiss` settled
-  $C(2) = 4$).
+- **LeVeque and Trefethen (1984, pp. 584–587)**, working in the spectral (Euclidean) norm on
+  $\mathbb{C}^d$, proved the upper bound $2 e d$, established asymptotic sharpness of $e d$ via
+  index-$d$ nilpotent Jordan blocks, and conjectured the sharp $e d$ bound.
+- **Spijker (1991, pp. 551–552)** proved the LeVeque–Trefethen $e d$ conjecture via his
+  rational-curve arc-length theorem. Because Spijker's arc-length proof applies verbatim to any
+  induced operator norm on $\mathbb{C}^d$, it yields the universal arbitrary-norm bound
+  $C(d) \le e d$ (`3e ≈ 8.154845` at $d = 3$). Following the repository's 2D arbitrary-norm
+  resolution `TruthMines.ArbitraryNormQuadraticKreiss` ($C(2) = 4$), the exact finite-$d$
+  arbitrary-norm constants $C(d)$ for $d \ge 3$ remained open.
 
 ## Main Results
 
@@ -39,9 +41,10 @@ C(d) := \sup_{\dim_{\mathbb{C}} E = d} C_{\|\cdot\|}(E).$$
   $$\|A^2\| \le \frac{27}{4} K.$$
 - **Universal asymptotic index-3 nilpotent shift lower bound**
   (`twentySeven_div_four_le_normKreissMultiplier_of_three_le_finrank` in
-  `NilpotentLowerBounds.lean`): on every complex normed space $E$ with $\dim_{\mathbb{C}} E \ge 3$,
-  choosing an operator $N$ with $N^3 = 0$, $N^2 \ne 0$ and rescaling $A_b = b N$ as $b \to \infty$
-  via $\sup_{r > 1} (r - 1) r^{-3} = \frac{4}{27}$ (attained at $r = \frac{3}{2}$) establishes
+  `NilpotentLowerBounds.lean`): on every finite-dimensional complex normed space $E$ with
+  $\dim_{\mathbb{C}} E \ge 3$, choosing an operator $N$ with $N^3 = 0$, $N^2 \ne 0$ and rescaling
+  $A_b = b N$ as $b \to \infty$ via $\sup_{r > 1} (r - 1) r^{-3} = \frac{4}{27}$ (attained at
+  $r = \frac{3}{2}$) establishes the supremum lower bound
   $$\frac{27}{4} \le C_{\|\cdot\|}(E).$$
 - **Pure-analytic large-$u$ Banach power bound** (`norm_pow_le_of_large_u` in `LargeU.lean`): on
   any complete complex normed space $E$, every operator $A$ annihilated by
