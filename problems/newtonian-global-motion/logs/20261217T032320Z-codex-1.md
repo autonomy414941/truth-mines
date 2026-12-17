@@ -1,0 +1,182 @@
+# A proposed proof of almost-everywhere global motion for five Newtonian bodies
+
+**Status.** Research manuscript for scrutiny. The argument below has not been fully formalized.
+
+**Claim under investigation.** For any five positive masses in three-space and any compact set of collision-free initial data, the subset on which the maximal classical Newtonian solution has a finite forward lifetime has 30-dimensional Lebesgue measure zero.
+
+This is the first open particle number in [AIM 131](https://github.com/MColbrook/AIM/blob/main/problems/131-almost-sure-global-newtonian-motion.md), see also [Xue, Conjecture 1.1](https://doi.org/10.4310/CDM.2020.v2020.n1.a4). [Quaschner, Theorem 1](https://arxiv.org/abs/2609.00876) treats systems with several singular four-particle subsystems under a separation condition on their axes. Here the number five is used in the volume computation. There is no assumption about the number or motion of final clusters.
+
+## 1. Overview
+
+At a large speed scale $v$, stop at a triple of diameter $A/v^2$ or a binary of binding energy $v^2$, whichever happens first. In the second case a tidal correction to the binary energy makes the *integrated* cost of weak distant interactions small. A close triple by itself costs too much volume, even with conservation of angular momentum. For the main remaining configurations, move the estimate back to a slab where the triple has unit size and is still approaching. There is a second constraint there. Backwards in time, either the other two particles have small relative angular momentum, or one of them must have aimed at one of the two incoming parts of the triple. The prices of these two alternatives in volume are different. Neither needs any assumption about the future scattering map.
+
+All bounds below are for fixed initial compact set and time horizon $T_0>0$. Constants may depend on these, the masses and fixed numerical thresholds, never on $v$. We write $\lesssim$ for such bounds. Shells of size $D$ mean intervals $[D,2D)$ up to fixed factors. We use dyadic sizes and sum only logarithmically many unless stated otherwise.
+
+### Coordinates, dynamics and integration
+
+Work in center-of-mass coordinates with momenta, discarding the bounded free center-of-mass factor. Every binary splitting of the five labels gives four Jacobi vectors and their conjugate momenta. For two groups the Jacobi variables are the relative displacement of their centers and its time derivative times their reduced mass. The transformation is linear invertible with constant Jacobian. Kinetic energy is the sum of $|p|^2/(2\mu)$ over the four vectors, potential energy is the sum of $-m_i m_j/r_{ij}$ over all pairs. Total angular momentum is the sum of $x\times p$. These identities follow recursively by expanding the two-group center-of-mass formulas.
+
+Energy and angular momentum are bounded. For a nonnegative measurable phase function $G$, the integral over initial data of its time integral up to any stopping time before $T_0$ is bounded by
+$$ C T_0\int G\,d\Gamma, $$
+where $\Gamma$ denotes reduced phase volume. We include all stated restrictions on the states in $G$. This uses the change of variables at each fixed time on the open domain of the ordinary smooth collision-free Hamiltonian flow, which is injective and preserves volume by zero divergence. All trajectory tests used below can be enlarged to Borel tests on the instantaneous state. One may integrate over the entire interval of regular existence up to $T_0$ with those tests inserted.
+
+## 2. Stopping and elementary bounds
+
+Write $e_{ij}=|p_{ij}|^2/(2\mu_{ij})-m_i m_j/r_{ij}$ for the internal two-body energy. Stop at the first of
+
+* a triple of diameter $A v^{-2}$,
+* a pair with $e_{ij}=-v^2$.
+
+Take the fixed $A$ sufficiently large depending on masses, then $v$ large. Before and at a stop every triple has diameter at least $A v^{-2}$ and every pair has energy at least $-v^2$.
+
+At any such state group all pairs closer than $c v^{-2}$ for a fixed sufficiently small $c>0$. These pairs are disjoint. All other potentials are $O(v^2)$ and the internal energies of the grouped pairs are bounded below by $-v^2$. Thus the velocities of all group centers and unpaired particles are $O(v)$, the internal energies are $O(v^2)$ and internal momenta at separation $r$ are $O(r^{-1/2})$. The same bounds hold for any specified disjoint groupings with pair distances $O(v^{-2})$ and remaining potentials $O(v^2)$. In particular the velocity of each particle is bounded by $C(v+\sum_{j\ne i} r_{ij}^{-1/2})$.
+
+Over a time interval of length $\delta v^{-3}$, each particle moves at most $10c v^{-2}$ for sufficiently small fixed $\delta$. Stop tracking at the first displacement $10c v^{-2}$ from any starting position. A body can come within $c v^{-2}$ of at most one partner on the tracked interval. Otherwise three starting positions would be within $42c v^{-2}$ of each other. When a body has such a partner, their center has speed $O_c(v)$ throughout the interval, as both partners stay within $41c v^{-2}$ of one another and far from all other bodies. Between first and last close approach (including endpoints in the closed distance test) the displacement of either partner is at most $2c v^{-2}+O_c(v)\delta v^{-3}$. Its individual speed is $O_c(v)$ on both outside segments, or throughout if it has no such partner. This excludes the tracking stop for small $\delta$. Iteration gives positions $O(v)$ up to $T_0$.
+
+If the solution never reaches a stop for a given $v$ before a finite singularity, only isolated binary collisions are possible. Indeed in a sufficiently short terminal interval the displacement bound allows only fixed disjoint pairs to approach arbitrarily small separation. Their centers have bounded velocity and acceleration. Each such pair has bounded internal energy and bounded separation derivative of $r^{3/2}$, so $r$ has a limit, necessarily zero. The other bodies converge as well. If no pair approaches zero, ordinary continuation applies. The set of collision singularities is known null. Alternatively, at fixed $v$ a crossing from $2s$ to $s\ll v^{-2}$ for such a pair takes at least $c_v s^{3/2}$ in that shell. Its internal momentum volume at fixed separation is $O_v(s^{-1/2})$ by the bounded two-body energy. All other coordinates have bounded volume, including a possible second binary by integrating the same shell bound in its radius. Occupation therefore gives $O_v(s)$ measure for these crossings. Taking $s\downarrow0$ also proves the needed exception null.
+
+It suffices to show that the measure of initial data reaching a stop tends to zero as $v\to\infty$.
+
+## 3. Two ways to pay for a stop
+
+At a triple stop, the short displacement estimate gives an interval of length $\delta v^{-3}$ ending there during which three particles stay within $C_A v^{-2}$ of one another. We may pay for this by integrating $v^3$ on those states.
+
+At a binary stop, follow the terminal interval from the last $e_{12}=-v^2/2$ to the first $e_{12}=-v^2$, after relabeling. Denote the pair displacement by $x$, center by $b$ and external displacements by $y_k=q_k-b$, $d_k=|y_k|$ for $k=3,4,5$. Here $|x|\lesssim v^{-2}$ and $d_k\ge (A/2)v^{-2}$. Let $B_k(x,y_k)$ be the sum of the two negative pair potentials with $k$, minus the potential of the combined mass at $b$. Taylor's theorem and cancellation of the linear term in $x$ give
+$$ |B_k|\lesssim |x|^2 d_k^{-3},\qquad
+|\nabla_{y_k} B_k|\lesssim |x|^2 d_k^{-4} .$$
+In the derivative of $e_{12}+\sum B_k$ the terms in $\dot x$ cancel exactly by the pair equation. The corrections at the two ends are each bounded in sum by $C A^{-3}v^2$, which we arrange to be below $v^2/8$. Thus
+$$ 1\lesssim \sum_k\int v^{-6}d_k^{-4}|\dot y_k|\,dt. \tag{1} $$
+This pays for arbitrarily many changes without requiring one large kick. The remainder of the proof estimates both of these costs.
+
+## 4. Volume estimates
+
+We record three elementary integrations. Shell factors for positions are included unless expressly stated otherwise.
+
+**Two outer vectors.** For three centers with velocities $O(V)$, write $X,Y$ and $P,Z$ for two relative Jacobi positions and momenta. For fixed lengths $s=|X|,r=|Y|$ and angle $\theta$, the pushforward of momentum volume by $P\mapsto X\times P$ has density at most $CV/s^2$ on the perpendicular plane, supported in a disk of radius $CVs$. Use the analogous bound for $Y$. Imposing
+$$ |X\times P+Y\times Z-a|\le H $$
+with arbitrary fixed shift $a$ costs the following volume bound. The first planar vector must be in a strip of width $2H/|\sin\theta|$, and for each such vector the second lies in a disk of radius $H$. If the first is also restricted to norm at most $B$, the momentum integral is bounded by
+$$ C V^2 H^3\min(Vs,B)/(s^2r^2|\sin\theta|). $$
+After integration with $s^2r^2\sin\theta\,ds\,dr\,d\theta$ and the remaining compact angles this gives
+
+* $C V^3 H^3 R Q^2$ if the three-center diameter is at most $R$ and one pair distance is at most $Q$, by choosing that pair first,
+* $C V^4 H^3 B$ if both lengths are at most $C V$ and the specified pair angular momentum is at most $B$.
+
+Collinear positions are negligible. Constants absorb fixed linear rescalings. A shift may depend on variables held fixed in this integration.
+
+**Inner binary.** Suppose $|x|\lesssim W^{-2}$ and $|p_x|\lesssim |x|^{-1/2}$. With the other variables fixed, bounded total energy restricts $|p_x|^2$ to an interval of bounded length for each $x$. This gives binary volume $O(W^{-5})$ by integrating $C r^{-1/2}r^2\,dr$. If in addition $|e\cdot(x\times p_x)|\le l$ for a fixed unit vector $e$, the volume is also $O(l W^{-4})$. Indeed at fixed radius $|p_x|$, the fraction of directions is at most $l/(|p_x|\,r\sin\angle(e,x))$. Integrating $|p_x|\,d|p_x|$ over the shell is bounded, and the sine cancels in position angles. We can discard the binary spin in outer momentum tests by enlarging their tolerance by $O(1/W)$.
+
+**Triple.** For a triple $C$ choose a closest pair, write $x,p_x$ for its Jacobi variables and $y,p$ for the third particle relative to the pair center. Write $D=|y|$, $w=1+|p|$, and
+$$ S^2=\mu_x |x|^2+\mu_y |y|^2,\qquad
+\mathbf L=x\times p_x+y\times p,\qquad L=|\mathbf L| .$$
+$S$ is independent of the chosen pair. A closest pair has $|x|\lesssim D$ and both other distances comparable to $D$. This follows also by the parallel-axis identity for $|y|^2$. Name the remaining two bodies $a,b'$ and let $Q$ be the least of the three distances between $a,b'$ and the center of $C$. Use $R$ for their diameter.
+
+When $S\le 2$, $Q$ is large and exterior Jacobi momenta have size at most $V$, take
+$$ W=\max(1,|p|,D^{-1/2}, |\text{outer momenta}|). $$
+Then the binary bounds just used hold: the potential magnitude is $O(1/|x|)$ and dominates all kinetic terms up to an additive constant. In particular $|\dot S|\lesssim W$ and $|\dot S|\lesssim w$ on $1\le S\le2$. Also
+$$ R\lesssim W. \tag{2} $$
+Indeed $I=\sum m_i|q_i-q_{\rm cm}|^2$ satisfies $I''=2K+2E\ge -C$ by homogeneity, where $K,E$ are reduced kinetic and total energies. Hence $I(t)\le C+T_0|I'(t)|$. The binary term in $I'$ is bounded and the other terms are $O((R+1)W)$, giving (2).
+
+## 5. Directly negligible costs
+
+Put $\eta=1/1000$, $q=v^{2/5}$. In (1) choose the specified hard binary and one third particle $k$. At a triple stop use the closest pair of the three and the remaining particle. In both cases $|x|\lesssim v^{-2}$, $D=|y|\gtrsim v^{-2}$, and the center and third form the triple of interest. In the first case $D$ is at least $(A/2)v^{-2}$ and in the second it is also $O(v^{-2})$.  We will disregard the following cases at a total expected cost tending to zero.
+
+First suppose there is a second disjoint pair at distance $<c v^{-2}$, in addition to the selected pair. No other such pair is possible by the stopping rule and choice of $A$. At a triple stop, if a very close pair shares just one label with the selected pair, its other endpoint could be **outside** the designated triple. For this situation, enlarge the triple test to two adjacent edges of length $O_A(v^{-2})$ and group **all** pairs $<c v^{-2}$ first. If two such pairs are present, at least two of the three resulting centers are within $O_A(v^{-2})$. In applying the binary shell integration take either tight pair. With one such pair, if it straddles the designated triple, its center and the other two triple members are all within $O_A(v^{-2})$ and the fourth center is unrestricted. In this case the selected pair can be replaced by the straddling pair and the triple by that pair plus one of the other members. This puts a fourth body near the new triple. With no tight pair all individual velocities are $O(v)$ and one may use the designated pair. These are finite enlargements in estimating the occupation cost.
+
+For two grouped pairs use binary volume $O(v^{-5})$ for the first. The second costs $O(v^{-3})$ even including the weight $1+|p_2|/v$, by integrating the full momentum ball $|p_2|\lesssim r_2^{-1/2}$ at $r_2\lesssim v^{-2}$. The three remaining centers give $O(v^4 D^2)$ by the outer estimate with $H=O(1)$ and $R\lesssim v$, since two are at most $O(D)$ apart. This applies also if the third particle in (1) belongs to that second pair. The cost in (1) is bounded by $C v^{-5}D^{-4}(1+|p_2|/v)$, and $v^3$ satisfies the same bound at a triple stop. The resulting integral is at most $C v^{-9}D^{-2}\lesssim v^{-5}$ per shell.
+
+Otherwise all velocities outside the selected binary, including its center velocity, are $O(v)$. The shell with $w\lesssim U\le C v$ costs at most
+$$ C v^{-5} D^3 U^3 \cdot v^4 Q_*^2 \cdot v^{-5}D^{-4}
+ = C v^{-6}U^3 Q_*^2/D \tag{3} $$
+when $Q\le Q_*$, using $Q_*\lesssim v$. Here the factors are the binary, third, outer and time-integrand bounds, respectively. In the outer estimate the shift $-y\times p$ is fixed, independent of the exterior velocities. In particular the following cases are negligible, even summed over shells.
+
+* $Q\le 4q$ costs $O(v^{-1/5})$ per shell using $U\lesssim v$.
+* $D\ge v^{-1+\eta}$ costs $O(v^{-\eta})$ per shell using $Q_*\lesssim v$.
+* $D\gtrsim v^{-3/2}$ and $w\lesssim v^{3/4}$ cost $O(v^{-1/4})$ per shell.
+
+The constants in the last bounds may be any fixed ones chosen later. In particular triple-stop states with the designated triple not well isolated have now been paid for. When a triple-stop interval contains even one well-isolated state we can instead use that state below. Otherwise the entire interval contributes to the negligible occupation cost.
+
+## 6. Incoming slabs
+
+Consider a connected time interval where $S<2$ and $Q>q$, up to and including the stop if applicable. Call it a visit. Only visits containing a time with $S<1/2$ and $Q>4q$ matter. Throughout such a visit, before the stop, for the closest-pair variables,
+$$ W\lesssim v,\quad W\gtrsim Q,\quad
+|\mathbf L(t)-\mathbf L(t')|\lesssim q^{-3}=v^{-6/5}. \tag{4} $$
+The first bound uses $D\gtrsim v^{-2}$ and the stopping estimates, the second is (2). The last follows by subtracting the common exterior acceleration at the triple center. Each remaining force per unit mass is $O(S Q^{-3})$ and the internal torques cancel.
+
+There are two incoming slab costs. We bound their time integrals over **all** the stopped trajectories under consideration.
+
+### Outer boundary
+
+On $S\le2$, $q\le Q\le2q$, $L\lesssim v^{-3/4}$ use the cost $C W/q$ per unit time. This dominates $|\dot Q|/q$ wherever the derivative exists. Let $l=C v^{-3/4}$. At fixed $y$ the transverse momentum of the third relative to $y$ has size at most $(l+C/W)/D$ by the spin bound. The binary projection on the $y$ axis has size at most $l$. The triple therefore contributes at most
+$$ C D W^{-4}(l+1/W)^2\min(1,l W) $$
+using the two binary estimates and third volume $O(D^3 W((l+1/W)/D)^2)$. Outer volume is $O(W^4 q^2)$ using (2). Including the time cost gives
+$$ C D W q (l+1/W)^2\min(1,l W)
+ \lesssim q(W l^2+l)\lesssim v^{-1/10}. $$
+This handles all dyadic $W,D$ after logarithmic losses.
+
+### Inner boundary
+
+On $1\le S\le2$, $\dot S<0$, $Q\ge q$, write $V=\max(1,|p|,|\text{outer momenta}|)$, so $V\asymp W$ and $q\lesssim V\lesssim v$. Restrict to
+$$ L\lesssim v^\eta,\qquad
+ w\gtrsim v^{3/4}\quad\text{or}\quad L\lesssim v^{-3/4}. \tag{5} $$
+All fixed constants in these tests can be enlarged as needed. Use the time cost
+$$ w (1+w L)^{-3}. \tag{6} $$
+
+For dyadic $w,V$, let $h$ denote a dyadic upper scale of $\max(L,1/V)$, so $h\gtrsim1/V$. The factor in parentheses in (6) may use $h$ instead of $L$ up to constants since $w\lesssim V$. For fixed $p$ with $w$ large the allowed $y$ in this unit slab have volume $O((h/w)^2)$, from $|y\times p|\lesssim h$. For bounded $w$ integrate $p$ first at fixed $y$ to get the same joint bound $O(w^3(h/w)^2)$ by the transverse momentum constraint. Including the binary and (6), the inner contribution per shell is at most
+$$ C V^{-5} f,\qquad f=(w h)^2/(1+w h)^3\le 1 . \tag{7} $$
+The outer angular test can use $H=Cv^\eta$ and zero shift. For bounded $w$, (5) gives $h\lesssim v^{-3/4}+1/V$, so the unrestricted outer volume $O(V^6 H^3)$ suffices: $V H^3 h^2$ tends to zero by a power.
+
+For large $w$ we need history. Put $\epsilon=1/20$. At the state in question, $|x|\lesssim V^{-2}$, and the hard binary has $e_{ij}\le-c_0 V^2$ by energy conservation, since the nonbinary potentials are bounded and the other kinetic energy is comparable to $V^2$. We have $y\cdot p<0$ and its magnitude is comparable to $w$, since $\dot S<0$, $x\cdot p_x=O(1/V)$ and $h/w$ is small by (5). Trace backwards until time zero or the first of
+
+* the two exterior singles approach distance $V^{-\epsilon}$ from each other,
+* one exterior single comes within $V^\epsilon$ of the messenger or binary center.
+
+Throughout this trace the binary remains tight and the messenger and binary center stay a fixed positive distance apart. Indeed while that separation exceeds a fixed small constant the binary's energy derivative is $O(|p_x||x|)=O(1/V)$ as long as its binding is at least $c_0 V^2/2$. This uses the bounded tidal gradient. The center and messenger accelerations are bounded and the backward relative velocity along the initial separation is at least $c w$ initially. For $w$ above a fixed constant depending on $T_0$ it stays positive. Continuity proves both assertions. The exterior accelerations are $O(V^{2\epsilon})$, so speeds of all four effective centers remain $O(V)$ and positions $O(V)$ on the trace.
+
+If the first event occurs or the trace reaches time zero, the relative angular momentum of the two singles at the slab has size $O(V^{1-\epsilon})$. At the event this follows from distance times speed, at zero from compactness. Its derivative has size $O(V^{1-2\epsilon})$ since their mutual force has zero torque and forces from the other two centers are $O(V^{-2\epsilon})$. Thus the second outer estimate with $B=CV^{1-\epsilon}$ and (7) gives at most $C H^3 V^{-\epsilon}$, a negative power of $v$.
+
+In the remaining case let $X$ be the displacement of the exterior single relative to the triple center at the slab, and $u$ the corresponding relative velocity. The relative velocity with respect to the targeted part at the slab is $u+\lambda p$ with a fixed nonzero mass factor $\lambda$. The initial relative position is $X+O(1)$. At some backward elapsed time $\tau\in(0,T_0]$ we must have
+$$ |X-\tau(u+\lambda p)|\lesssim V^{2\epsilon}. $$
+Since $|X|\ge Q\gtrsim v^{2/5}$, $\tau\gtrsim Q/V$. Thus for fixed exterior variables $p$ lies within $C V^{1+2\epsilon}/Q$ of the line $-u/\lambda+\mathbb R X$. This saves a factor bounded by $C(V^{1+2\epsilon}/(Qw))^2$ in $p$ volume. The bound for $y$ at fixed $p$ used in (7) still applies. The exterior volume at scale $Q$ is $O(V^4 Q^2 H^3)$, so after (7) the cost is at most
+$$ C H^3 V^{1+4\epsilon} f / w^2 . $$
+When $w\gtrsim v^{3/4}$ use $f\le1$. Otherwise use $f/w^2\le h^2\lesssim v^{-3/2}+V^{-2}$. Both give power savings. All three tests involve only the instantaneous variables. We conclude that the inner boundary cost has vanishing integral, even after summing the logarithmically many shells.
+
+## 7. Charging the visits
+
+We now relate these costs to the actual stops. All constants are fixed before the limit in $v$. An important time in a visit is either a triple-stop test state from Section 3 with $Q>4q$, or a state contributing to (1) after the direct exclusions in Section 5 with $Q>4q$. At these times $S<1/2$ for large $v$. For the work test the hard binary is the unique closest pair by the choice of $A$.
+
+In any visit containing an important time, $L\lesssim v^\eta$ throughout. Indeed at the test time the spin is $O(1/v)$, $D\lesssim v^{-1+\eta}$ and $|p|\lesssim v$. Apply (4).
+
+### Fast passes
+
+Call a visit fast if somewhere in it, in closest-pair coordinates,
+$$ w\ge v^{3/4},\qquad w L\ge K_* , $$
+where $K_*$ is a sufficiently large fixed constant. Write $w_*,L_*$ for these quantities there. Fix this binary for the following argument. We claim, throughout the visit,
+$$ |p|\asymp w_*,\quad |x|\lesssim w_*^{-2},\quad
+ D\gtrsim L_*/w_*,\quad
+ \int D^{-4}\,dt\lesssim w_*^2/L_*^3. \tag{8} $$
+In particular the chosen pair stays the unique closest pair.
+
+Here are details. While the pair is closest and $p$ differs from its reference vector by at most a small fixed fraction of $w_*$, energy gives $|x|\lesssim w_*^{-2}$ and spin $O(1/w_*)$. Since $w_*\lesssim v$, (4) makes $L$ comparable to $L_*$. Therefore $D\gtrsim L_*/w_*$ by the angular identity. This makes $|x|/D\lesssim1/K_*$, excluding any change of closest pair, including at the reference time. The Jacobi momentum derivative has size $O(D^{-2})$ since the mutual force inside the binary cancels and the outside bodies are distant. Along the fixed direction of the reference momentum, the projection of $y$ has derivative at least $c w_*$. For $k=2,4$ the time integral of $D^{-k}$ on this interval is bounded by
+$$ {C\over w_*}\int_{\mathbb R}
+  \big((L_*/w_*)^2+s^2\big)^{-k/2}\,ds
+ \lesssim w_*^{-1}(L_*/w_*)^{1-k}. $$
+For $k=2$ the momentum change is at most $C/L_*$, small compared with $w_*$ for large $K_*$. Continuity in both directions proves the claim. The visit lasts $O(1/w_*)$ since $S<2$.
+
+During such a visit containing an important time, $Q>2q$ throughout because the exterior speeds are $O(v)$ and $v/w_*\le v^{1/4}$. It begins through $S=2$, as initial positions are bounded. The portion down to $S<1/2$ has integral of $(-\dot S)_+$ on $1\le S\le2$ at least one, where $r_+=\max(0,r)$. On this slab $|\dot S|\lesssim w$ and (5) holds. Hence its inner cost is at least $c(1+w_*L_*)^{-3}$.
+
+A triple-stop state cannot occur there, because then $L\lesssim C_A/v$ and (4) would give $w_*L_*\lesssim C_A$. Choose $K_*$ larger. By (8) the work in (1) for this triple in the visit is bounded by
+$$ C v^{-6} w_*^3/L_*^3
+ \lesssim (1+w_*L_*)^{-3}. $$
+This uses $w_*\lesssim v$, and holds even if the integration interval cuts off the pass. It also bounds the sum for that visit if several disjoint subintervals of the work test are used.
+
+### Other visits
+
+In a visit which is not fast and contains an important time, $L\lesssim v^{-3/4}$ throughout. To see it first at the test time, for a triple-stop state use $L\lesssim C_A/v$. For work with $w\ge v^{3/4}$ use the failure of the fast test. With smaller $w$ the direct exclusion gives $D\lesssim v^{-3/2}$, so $D w\lesssim v^{-3/4}$. Then use (4). In particular $w L$ stays bounded, using the fast test whenever $w\ge v^{3/4}$.
+
+The visit must enter through $S=2$ or $Q=q$. In the first case its inner cost is bounded below by a fixed positive constant as above. In the second, the outer cost is bounded below by a fixed positive constant during the change from $q$ to $2q$. Ties at entry are harmless. Thus a single such visit is already negligible in initial measure.
+
+## 8. Conclusion
+
+Sum the two incoming integrals over the finitely many triples, and add the directly negligible time integrals. Their total has expectation tending to zero. For each fixed triple its visits have disjoint interiors, so the fast-pass charges sum without multiplicity. A stopped trajectory either has one of the slow visits above, pays for the entire triple-stop test interval in Section 5, or pays for (1) through direct costs and fast-pass charges. In all cases the sum is bounded below by a fixed positive constant. The measure reaching the stop therefore tends to zero. Section 2 gives the claim, after a countable exhaustion in the initial compact sets and time horizons.
+
+The exterior integral for two vectors in Section 4 is where the proof uses exactly five bodies. A sixth body would introduce another external vector and the same bounds would no longer decay.
