@@ -695,6 +695,94 @@ both endpoint essential supports from the open straddling region.
 This is precisely the common-exclusion conclusion, with no
 local-finiteness hypothesis on the countable cyclic locus.
 
+### A perfect charged support is possible in a local BV model
+
+The small-disc extraction above uses countability to isolate a
+charged point. One-dimensional Hausdorff nullity alone does not give
+this isolation by a local argument. The following variant of the
+partial colouring has a perfect Hausdorff-one-null charged support
+and even locally finite perimeter for each colour. It does not
+rule out a different extraction from the same support, and it is
+not a full-plane colouring.
+
+Take a closed disk strictly inside the radius-.01 disk, and put
+two smaller disjoint closed disks in its interior, each with radius
+ratio λ, where 0<λ<1/3 (use λ=1/10, for example). Repeat using the
+same scaled configuration inside every child. The limiting Cantor
+set C is perfect and has zero one-dimensional Hausdorff measure
+because the summed radii at level m are r₀(2λ)^m.
+
+The region between a parent and its two children is a pair of pants.
+On the reference pair of pants fix a smooth circle-valued map with
+degrees 1 on the parent and 2, −1 on the children, taking all
+boundary circles counterclockwise in the plane. Such a map is
+explicitly obtained from the product of the normalized directions
+from the child centres, raised to the powers 2 and −1. Its degrees
+are the desired ones. In a collar of each boundary, adjust it by a
+smooth angle of degree zero so that it equals exp(ikθ) in a thinner
+collar, with θ the angular coordinate about that circle and k its
+degree. For this adjustment, divide by the desired collar map;
+the ratio has degree zero and a smooth real angle on the collar.
+Multiply that angle by a cutoff that is one on the thinner collar
+and zero near the other edge. The three collars can be chosen
+disjoint.
+
+Start with degree 1 at the initial disk. In a parent of degree n
+place the scaled reference map raised to the nth power. The children
+now have degrees 2n and −n, so the maps glue smoothly across their
+boundary collars. Outside the initial disk inside the small domain
+use the radial degree-one map, consistent at that boundary.
+This yields a smooth map F on the small disk minus C. At level m
+the sum of the absolute degrees is exactly 3^m. Scaling the
+reference gradient integral in two dimensions gives a total L1
+gradient bound by a constant times
+```
+r0 * sum_{m >= 0} (3 lambda)^m .
+```
+Extending by arbitrary values on C gives a W(1,1) map on the disk.
+For example, integrate by parts off the level-m closed disks:
+the sum of their boundary lengths tends to zero, the map is
+bounded, and the derivatives off C are integrable. This identifies
+its distributional derivatives with those off C.
+
+Choose three regular level values of F in cyclic order, each with
+finite total level length. For regularity use Sard's theorem on the
+countably many smooth pieces (on the circle collars every level
+crossing is transverse), and for the lengths use the coarea formula
+and the L1 gradient bound. Colour by the three arcs they cut on
+the target circle. The colour classes have finite perimeter in the
+small disk: their boundary lengths away from C are finite, and
+integrating by parts off the level disks incurs only the vanishing
+sum of boundary lengths of those disks. A point off C has a
+neighbourhood with at most two colours. Every neighbourhood of a
+point of C contains a sufficiently small descendant boundary collar;
+in that collar the degree is nonzero, and its smooth interfaces
+give all three pair transitions with positive linear crossing
+rates in a suitable translation direction for each transition.
+Thus the cyclic transition locus in the disk is exactly C.
+
+On each *fixed* descendant boundary circle, the thresholded
+disk-average map gives a loop in the three-label graph for all
+sufficiently small averaging radii. Between the finitely many
+crossings of the chosen levels only its one label occurs locally.
+Close to each crossing only the two adjacent labels occur, and
+the loop connects their vertices through their edge. Its
+cyclic degree is therefore the nonzero prescribed degree of
+that disk, regardless of any backtracking in the single-edge
+pieces. In particular every node disk is eventually charged in
+the preceding stabilization procedure, so its charged support
+is the entire perfect C and has no isolated point.
+
+Attach the same thin annulus of the other three colours as in
+the preceding local obstruction. The disconnected domain is
+pointwise properly six-coloured for exactly the same distance
+reason. This preserves the charged-support construction in the
+small disk, and shows that local finite perimeter and nullity
+of the cyclic locus cannot by themselves supply the isolated
+charged point used in the countable proof.
+
+For context, the general theory of circle-valued Sobolev singularities is classical. In particular, Alberti--Baldo--Orlandi, [*Functions with prescribed singularities*, Corollary 3.10](https://ems.press/content/serial-article-files/31509), gives an integral zero-dimensional current when the planar distributional Jacobian has locally finite mass. That extra assumption is not supplied by the colour perimeters here: the absolute windings on the disjoint level-m disks sum to 3^m. The role of the construction is its realization in the actual thresholded disk-average loops of a partial proper colouring, rather than novelty of low-regularity circle-map singularities.
+
 ## Reference
 
 [158] OpenAI, [The Euclidean plane is not five-colorable](https://github.com/openai/math/tree/main/preprints/The-Euclidean-plane-is-not-five-colorable-September-23-2026), 23 September 2026, especially Sections 5 and 6.
