@@ -1,19 +1,22 @@
-import Mathlib.Algebra.BigOperators.Group.Finset.Basic
-import Mathlib.Algebra.Order.BigOperators.Group.Finset
-import Mathlib.Data.Finset.Card
-import Mathlib.Data.Finset.Lattice.Lemmas
-import Mathlib.Data.Finset.Powerset
-import Mathlib.Data.Finset.Sort
-import Mathlib.Data.Fintype.Basic
-import Mathlib.Data.Fintype.BigOperators
-import Mathlib.Data.Fintype.Card
-import Mathlib.Data.Fintype.Pi
-import Mathlib.Data.Fintype.Powerset
-import Mathlib.Data.Fintype.Prod
-import Mathlib.Data.Nat.Choose.Basic
-import Mathlib.Order.CompletePartialOrder
-import Mathlib.Topology.Instances.Real.Lemmas
-import Mathlib.Topology.Order.MonotoneConvergence
+module
+
+public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import Mathlib.Data.Finset.Card
+public import Mathlib.Data.Finset.Lattice.Lemmas
+public import Mathlib.Data.Finset.Powerset
+public import Mathlib.Data.Finset.Sort
+public import Mathlib.Data.Fintype.Basic
+public import Mathlib.Data.Fintype.BigOperators
+public import Mathlib.Data.Fintype.Card
+public import Mathlib.Data.Fintype.Pi
+public import Mathlib.Data.Fintype.Powerset
+public import Mathlib.Data.Fintype.Prod
+public import Mathlib.Data.Nat.Choose.Basic
+public import Mathlib.Order.CompletePartialOrder
+public import Mathlib.Topology.Instances.Real.Lemmas
+public import Mathlib.Topology.Order.MonotoneConvergence
 
 /-!
 # Order-Statistic Hypergraph Turán Engine
@@ -27,6 +30,8 @@ calibrated bipartite order-statistic double-counting engine
 (`calibratedOrderGraph`, `isTuranSystem_calibratedOrderGraph`,
 `turanRatio_le_calibrated_discrete`).
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

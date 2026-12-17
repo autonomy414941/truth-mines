@@ -1,4 +1,4 @@
-import TruthMines.Core.ArtinianMinorEngine
+import TruthMines.Core.Algebra.ArtinianMinorEngine
 
 /-!
 # Graded Hilbert Functions, Macaulay Maps, and the Two-Step Koszul Fröberg Bound

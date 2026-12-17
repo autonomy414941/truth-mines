@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.IdealPte
+public import TruthMines.Core.Algebra.IdealPte
 public import Mathlib.Tactic.Linarith
 
 /-!

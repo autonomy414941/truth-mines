@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.IdealPte
+public import TruthMines.Core.Algebra.IdealPte
 public import TruthMines.ProuhetTarryEscottDivisibility.ResidueThresholds
 public import Mathlib.NumberTheory.Padics.RingHoms
 

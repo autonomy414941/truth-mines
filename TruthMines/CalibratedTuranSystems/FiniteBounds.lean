@@ -3,7 +3,7 @@ import Mathlib.Analysis.Complex.ExponentialBounds
 import Mathlib.Analysis.SpecialFunctions.Log.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
-import TruthMines.Core.OrderStatisticTuran
+import TruthMines.Core.Combinatorics.OrderStatisticTuran
 
 /-!
 # Closed-Form Non-Recursive Finite Bounds for Turán `(r + ρ, r)`-Systems

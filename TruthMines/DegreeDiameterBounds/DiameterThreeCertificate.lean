@@ -1,4 +1,4 @@
-import TruthMines.Core.DegreeDiameterCertificate
+import TruthMines.Core.Verification.DegreeDiameterCertificate
 import TruthMines.DegreeDiameterBounds.PureKernelCert
 
 set_option autoImplicit false

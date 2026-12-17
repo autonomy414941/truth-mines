@@ -7,7 +7,7 @@ core $C$, where $|C| \in \{0, 1, 2\}$ and $C = \emptyset$ is allowed).
 This module gives a self-contained Lean 4 formalization of the rank-$3$ sunflower upper and lower
 bounds established in [`experiments/sunflower-bounds`](../../experiments/sunflower-bounds/README.md),
 together with a reusable core proof of the Chvátal–Hanson theorem in
-[`TruthMines/Core/ChvatalHanson.lean`](../Core/ChvatalHanson.lean).
+[`TruthMines/Core/Combinatorics/ChvatalHanson.lean`](../Core/Combinatorics/ChvatalHanson.lean).
 
 | Petals $r$ | Previous comparison bounds | Formalized bounds in Lean 4 |
 |---:|---:|---:|
@@ -94,7 +94,7 @@ freeness. Equal weights instead yield the simpler square-root estimate above.
 
 ## Main Formalized Theorems
 
-- **Reusable Core Foundation (`TruthMines/Core/ChvatalHanson.lean`)**:
+- **Reusable Core Foundation (`TruthMines/Core/Combinatorics/ChvatalHanson.lean`)**:
   - `TruthMines.Core.ChvatalHanson.chvatal_hanson_pair_family`: For any finite $2$-uniform pair
     family $E$ on any ground set $\alpha$ with maximum vertex degree at most $D$ and matching
     number at most $q$,
@@ -146,5 +146,5 @@ freeness. Equal weights instead yield the simpler square-root estimate above.
 ## Verification
 
 ```sh
-lake build TruthMines.Core.ChvatalHanson TruthMines.SunflowerBounds.Questions
+lake build TruthMines.Core.Combinatorics.ChvatalHanson TruthMines.SunflowerBounds.Questions
 ```

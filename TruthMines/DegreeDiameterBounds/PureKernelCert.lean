@@ -1,5 +1,5 @@
 import TruthMines.Core.PureKernelStreamEngine
-import TruthMines.Core.PureKernelGraphCert
+import TruthMines.Core.Verification.PureKernelGraphCert
 
 set_option autoImplicit false
 set_option Elab.async false

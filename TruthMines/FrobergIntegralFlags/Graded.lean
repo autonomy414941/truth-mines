@@ -1,4 +1,4 @@
-import TruthMines.Core.ArtinianMinorEngine
+import TruthMines.Core.Algebra.ArtinianMinorEngine
 
 /-!
 # Growth along a flag of homogeneous ideals

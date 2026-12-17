@@ -104,7 +104,7 @@ series at $p$. This argument works with relations of arbitrary order.
 | [Blocks](Blocks.lean) | Primitive relations, integral inverses, and lifting through an identity block |
 | [Main](Main.lean) | Specializations to the three lists of tests and the fixed-length witness formulation |
 
-The proof reuses [Core.ArtinianMinorEngine](../Core/ArtinianMinorEngine.lean)
+The proof reuses [Core.ArtinianMinorEngine](../Core/Algebra/ArtinianMinorEngine.lean)
 for the predictions, formal series, exponent enumeration, and the link
 between minors and the actual homogeneous ideal. See the [verification
 instructions](../../certificates/froberg-integral-flags/README.md) to

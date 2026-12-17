@@ -413,7 +413,7 @@ python3 -E -B tools/verify_lean.py --compiled --require-compiled \
   $(find TruthMines/Core/OperatorTheory/CoupledBlocks TruthMines/PowerTransitiveOperators -name '*.lean' | sort)
 ```
 
-## `TruthMines/Core/ProbabilisticPolynomials.lean` (MIT)
+## `TruthMines/Core/Probability/ProbabilisticPolynomials.lean` (MIT)
 
 Adapted from [Yuki Obuchi, *demorgan-probabilistic-degree*, commit a461720da1](https://github.com/ObuchiYuki/demorgan-probabilistic-degree/tree/a461720da1c8ad415c49ec25ed9221accd56c3a1/lean/DMF)
 (Copyright (c) 2026 Yuki Obuchi; Zenodo DOI `https://doi.org/10.5281/zenodo.24648575`)
@@ -435,7 +435,7 @@ Audit command (pinned Lean 4.35.0 and Mathlib):
 ```sh
 lake build TruthMines.FullBasisFormulaDegree
 python3 -E -B tools/verify_lean.py --compiled --require-compiled --allow-no-theorems \
-  TruthMines/Core/ProbabilisticPolynomials.lean \
+  TruthMines/Core/Probability/ProbabilisticPolynomials.lean \
   TruthMines/FullBasisFormulaDegree.lean \
   $(find TruthMines/FullBasisFormulaDegree -name '*.lean' | sort)
 ```

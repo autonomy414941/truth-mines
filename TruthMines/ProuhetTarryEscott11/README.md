@@ -28,7 +28,7 @@ size-eleven question.
 
 1. **`Defs.lean`** — *Ring-Polymorphic Ideal PTE Definitions and Division-Free Vieta–Newton
    Identities*:
-   - Defines or re-exports from [Core](../Core/IdealPte.lean) `tuplePowerSum`, `HasEqualPowerSumsUpTo`, `HasVanishingOddMomentsUpTo`,
+   - Defines or re-exports from [Core](../Core/Algebra/IdealPte.lean) `tuplePowerSum`, `HasEqualPowerSumsUpTo`, `HasVanishingOddMomentsUpTo`,
      `monicTuplePoly`, `IsIdealPtePolyPair`, `HasPointwisePolyDiff`, `IsIdealIntegerPte11`, and
      `IsSymmetricIdealIntegerPte11`.
    - Proves division-free Vieta–Newton identities over any `CommRing R`

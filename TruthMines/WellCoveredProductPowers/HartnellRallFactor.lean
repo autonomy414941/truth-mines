@@ -2,7 +2,7 @@ import Mathlib.Combinatorics.SimpleGraph.Prod
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Finset.Max
 import Mathlib.Data.Fintype.Prod
-import TruthMines.Core.WellCoveredGraphs
+import TruthMines.Core.Combinatorics.WellCoveredGraphs
 
 /-!
 # Hartnell–Rall Factor Inheritance for Well-Covered Cartesian Products

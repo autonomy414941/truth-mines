@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.ProbabilisticCombinatorics.LovaszLocalLemma
+public import TruthMines.Core.Combinatorics.LovaszLocalLemma
 public import Mathlib.Analysis.Calculus.MeanValue
 public import Mathlib.Analysis.Convex.Deriv
 public import Mathlib.Analysis.SpecialFunctions.ExpDeriv

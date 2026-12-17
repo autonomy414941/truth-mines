@@ -7,7 +7,7 @@ import Mathlib.Data.Finset.Max
 import Mathlib.Data.Finset.Powerset
 import Mathlib.Data.Fintype.Prod
 import Mathlib.Order.Minimal
-import TruthMines.Core.WellCoveredGraphs
+import TruthMines.Core.Combinatorics.WellCoveredGraphs
 
 /-!
 # Well-covered Cartesian squares

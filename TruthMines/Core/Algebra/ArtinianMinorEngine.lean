@@ -1,18 +1,20 @@
-import Mathlib.RingTheory.MvPolynomial.Homogeneous
-import Mathlib.RingTheory.MvPolynomial.Basic
-import Mathlib.RingTheory.PowerSeries.Basic
-import Mathlib.LinearAlgebra.Dimension.Finrank
-import Mathlib.LinearAlgebra.Dimension.RankNullity
-import Mathlib.LinearAlgebra.Dimension.Finite
-import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
-import Mathlib.LinearAlgebra.Matrix.Nondegenerate
-import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
-import Mathlib.LinearAlgebra.Matrix.SchurComplement
-import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
-import Mathlib.Data.ZMod.Basic
-import Mathlib.Algebra.CharP.Basic
+module
+
+public import Mathlib.RingTheory.MvPolynomial.Homogeneous
+public import Mathlib.RingTheory.MvPolynomial.Basic
+public import Mathlib.RingTheory.PowerSeries.Basic
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import Mathlib.LinearAlgebra.Dimension.RankNullity
+public import Mathlib.LinearAlgebra.Dimension.Finite
+public import Mathlib.LinearAlgebra.Dimension.StrongRankCondition
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+public import Mathlib.LinearAlgebra.Matrix.Nondegenerate
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.LinearAlgebra.Matrix.SchurComplement
+public import Mathlib.LinearAlgebra.LinearIndependent.Lemmas
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Algebra.CharP.Basic
 
 /-!
 # Shared tools for Artinian minor certificates
@@ -20,6 +22,8 @@ import Mathlib.Algebra.CharP.Basic
 The Fröberg computations use the same Hilbert series, exponent enumeration, indexed
 trees and rank arguments. The row and column encodings depend on the monomial keys.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 

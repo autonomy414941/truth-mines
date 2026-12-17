@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.LocalColoring.Profile
-import TruthMines.Core.BinomialMode
+import TruthMines.Core.Combinatorics.BinomialMode
 
 /-!
 # Exponential growth for comparable radius and color count

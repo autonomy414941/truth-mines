@@ -15,7 +15,7 @@ The first two rows give $\nu(48,3)\ge64$ and $\nu(78,2)\ge117$. The proposed for
 
 ## Proof
 
-Fixing one sign in a complement-symmetric family reduces its shattering dimension by one. The Sauer–Shelah lemma bounds the number of sign patterns, and counting Hamming balls gives a coloring farther than $t$ flips from every bad pattern. Both arguments use [the shared counting lemmas](../Core/AntipodalShattering.lean).
+Fixing one sign in a complement-symmetric family reduces its shattering dimension by one. The Sauer–Shelah lemma bounds the number of sign patterns, and counting Hamming balls gives a coloring farther than $t$ flips from every bad pattern. Both arguments use [the shared counting lemmas](../Core/Combinatorics/AntipodalShattering.lean).
 
 For affine configurations, Radon's theorem bounds the size of a shattered set. Strong separation extends any disjoint-hull coloring of the surviving points to the full configuration. [Affine proof](Affine.lean)
 

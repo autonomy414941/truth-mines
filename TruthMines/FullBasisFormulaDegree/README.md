@@ -1,6 +1,6 @@
 # Sublinear Probabilistic Degree and Super-Quadratic Depth-3 Reductions for Full-Binary-Basis (`B₂`) Boolean Formulas
 
-This package (`TruthMines/FullBasisFormulaDegree`) establishes sublinear probabilistic degree over arbitrary commutative rings for Boolean formulas over the **full binary basis** $B_2 = \{g : \{0, 1\}^2 \to \{0, 1\}\}$ of all $16$ binary Boolean gates (including $\mathrm{XOR}$ and $\mathrm{XNOR}$), and derives unconditional super-quadratic depth-3 $\mathrm{SUM} \circ \mathrm{MOD}_2 \circ \mathrm{AND}$ reductions and low-degree $\mathbb{F}_2$-polynomial Walsh correlation bounds as a main application, consuming the ring-universal probabilistic-polynomial engine distilled in `TruthMines/Core/ProbabilisticPolynomials.lean`.
+This package (`TruthMines/FullBasisFormulaDegree`) establishes sublinear probabilistic degree over arbitrary commutative rings for Boolean formulas over the **full binary basis** $B_2 = \{g : \{0, 1\}^2 \to \{0, 1\}\}$ of all $16$ binary Boolean gates (including $\mathrm{XOR}$ and $\mathrm{XNOR}$), and derives unconditional super-quadratic depth-3 $\mathrm{SUM} \circ \mathrm{MOD}_2 \circ \mathrm{AND}$ reductions and low-degree $\mathbb{F}_2$-polynomial Walsh correlation bounds as a main application, consuming the ring-universal probabilistic-polynomial engine distilled in `TruthMines/Core/Probability/ProbabilisticPolynomials.lean`.
 
 ## Headline Theorem and Main Depth-Reduction Application
 
@@ -35,7 +35,7 @@ This package (`TruthMines/FullBasisFormulaDegree`) establishes sublinear probabi
 
 | File | Role |
 | --- | --- |
-| `TruthMines/Core/ProbabilisticPolynomials.lean` | Reusable ring-universal `ProbPoly`, alphabet-ball Möbius interpolation, Hoeffding counting bound, `RInd` composition, and odd-majority amplification (MIT, attributed in `TruthMines/Core/NOTICE`). |
+| `TruthMines/Core/Probability/ProbabilisticPolynomials.lean` | Reusable ring-universal `ProbPoly`, alphabet-ball Möbius interpolation, Hoeffding counting bound, `RInd` composition, and odd-majority amplification (MIT, attributed in `TruthMines/Core/NOTICE`). |
 | `Defs.lean` | `B2Formula`, `eval`, `size`, `neg`, exact ring polynomials `poly`, `ParitySumApprox`, and `f2PolyCorrelation`. |
 | `SpineFactorization.lean` | Degenerate-gate pruning, `16`-gate spine classification, `(P₀, Δ, Φ)` factorization, `cutB2`, `cutB2_functions`, and `rind4_good`. |
 | `CertData.lean` | Zero-Mathlib `180`-level integer contraction certificate verified via `decide +kernel`. |
@@ -47,7 +47,7 @@ This package (`TruthMines/FullBasisFormulaDegree`) establishes sublinear probabi
 ```bash
 lake build TruthMines.FullBasisFormulaDegree
 python3 -E -B tools/verify_lean.py --compiled --require-compiled \
-  TruthMines/Core/ProbabilisticPolynomials.lean \
+  TruthMines/Core/Probability/ProbabilisticPolynomials.lean \
   TruthMines/FullBasisFormulaDegree/Defs.lean \
   TruthMines/FullBasisFormulaDegree/SpineFactorization.lean \
   TruthMines/FullBasisFormulaDegree/CertData.lean \

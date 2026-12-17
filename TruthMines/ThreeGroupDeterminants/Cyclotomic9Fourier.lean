@@ -1,4 +1,4 @@
-import TruthMines.Core.AbelianCharacterFourier
+import TruthMines.Core.Algebra.AbelianCharacterFourier
 import TruthMines.VandiverBernoulliGroupDeterminants.AugmentationMatchedTransfer
 
 /-!

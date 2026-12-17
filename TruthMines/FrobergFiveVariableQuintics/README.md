@@ -34,7 +34,7 @@ In five variables ($n = 5$), equal-degree quintics **$(n, d) = (5, 5)$** was the
 
 | Module | Contents |
 | :--- | :--- |
-| [Core/ArtinianMinorEngine.lean](../Core/ArtinianMinorEngine.lean) | Shared `BTree`, Fröberg coefficients, exponent enumeration, Koszul pairs, rank and determinant lemmas. |
+| [Core/Algebra/ArtinianMinorEngine.lean](../Core/Algebra/ArtinianMinorEngine.lean) | Shared `BTree`, Fröberg coefficients, exponent enumeration, Koszul pairs, rank and determinant lemmas. |
 | `GradedPolynomialHilbert.lean` | Graded pieces `HomogSpace K j`, Macaulay & Koszul second-syzygy maps, endpoint propagation, and characteristic-free `froberg_lex_lower_bound_five_quintics`. |
 | `MinorCertChecker.lean` | `Mon5`, `RowBST`, `ColTree`, and $O(m \log m)$ depth-1 `verifyMinorCert` over `GF(2)`. |
 | `Quintic6To8Certificates.lean` | 9 pure-kernel `decide` certificates for $r = 6$ ($q = 12$) and $r \in \{7, 8\}$ ($q = 10$). |

@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.ProuhetTarryEscottDivisibility.PowerSums
-public import TruthMines.Core.MixedDifferences
+public import TruthMines.Core.Algebra.MixedDifferences
 
 /-!
 # Mixed differences and divisibility

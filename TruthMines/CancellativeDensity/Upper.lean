@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.CancellativeDensity.Weights
-public import TruthMines.Core.BinomialMode
+public import TruthMines.Core.Combinatorics.BinomialMode
 
 /-!
 # Optimal exponential upper bound at every density up to one half

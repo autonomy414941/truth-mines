@@ -5,7 +5,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Metric
 public import Mathlib.Data.Fintype.Card
 public import Mathlib.Data.Nat.GCD.Basic
 public import TruthMines.Core.PureKernelStreamSoundness
-public import TruthMines.Core.PureKernelGraphCert
+public import TruthMines.Core.Verification.PureKernelGraphCert
 
 /-!
 # Certified Pure-Kernel Arbitrary-Diameter Simple-Graph Verifier for the Degree-Diameter Problem
