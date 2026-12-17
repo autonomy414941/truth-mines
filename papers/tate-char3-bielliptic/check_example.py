@@ -145,6 +145,15 @@ def stability(a):
 
 
 def local_checks():
+    _, add, mul = field([1,0])
+    i = 3
+    for a0, a1 in [(1,1),(2,1)]:
+        q0=add(mul(a0,i),2)
+        a=mul(mul(q0,q0),q0)
+        qh=mul(add(a0,mul(2,i)),i)  # inverse of 2i is i
+        qz=0 if a0==1 else i
+        beta=add(qz,mul(2,mul(a,qh)))
+        check(beta==mul(2,i) and beta in {mul(t,t) for t in range(1,9)}, "split E6 cusp")
     F=X**6+Y**6+2*X**2*Y+X*Y**2+2*X**2+2*Y**2+X+X*Y+2
     for c in (0,1):
         g=s.groebner([F-c,s.diff(F,X),s.diff(F,Y)],X,Y,modulus=3)
