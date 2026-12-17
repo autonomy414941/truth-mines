@@ -1052,3 +1052,43 @@ name = "reject-an-altered-cube-connector-candidate"
 kind = "negative"
 argv = ["python3", "-E", "-B", "-O", "{family_dir}/verify_fresh_four_sums.py", "--negative"]
 timeout_seconds = 15
+
+[[claims]]
+id = "eligible-fixed-fresh-transfer-through-twelve"
+summary = "Regenerate complete order-10 and order-12 root censuses and replay all 720 boundary corner laws."
+tier = "standard"
+
+[[claims.inputs]]
+path = "eligible-fresh-transfer.json"
+sha256 = "85ff01d692891d9b66107cc6169833020ec7ca8eb0b795c7796966794633fc50"
+
+[[claims.checks]]
+name = "all-small-fresh-root-and-boundary-laws"
+kind = "positive"
+argv = ["python3", "-E", "-B", "-O", "{family_dir}/verify_eligible_fresh_transfer.py", "{family_dir}/eligible-fresh-transfer.json"]
+timeout_seconds = 90
+expect_stdout_contains = ["PASS exact fresh transfer corners 180 order 10", "PASS exact fresh transfer corners 540 order 12"]
+
+[[claims.checks]]
+name = "reject-an-altered-fresh-transfer-weight"
+kind = "negative"
+argv = ["python3", "-E", "-B", "-O", "{family_dir}/verify_eligible_fresh_transfer.py", "{family_dir}/eligible-fresh-transfer.json", "--negative"]
+timeout_seconds = 15
+
+[[claims]]
+id = "heawood-all-disjoint-output-transfer"
+summary = "Verify the Heawood incoming extreme transport, all sixteen outgoing profiles and cyclic cut floor."
+tier = "standard"
+
+[[claims.checks]]
+name = "heawood-input-orbit-and-profiles"
+kind = "positive"
+argv = ["python3", "-E", "-B", "-O", "{family_dir}/verify_heawood_fresh_transfer.py"]
+timeout_seconds = 30
+expect_stdout_contains = ["PASS Heawood transfer: nine-template law, transitive input orbit, sixteen simultaneous outputs"]
+
+[[claims.checks]]
+name = "reject-duplicate-heawood-state"
+kind = "negative"
+argv = ["python3", "-E", "-B", "-O", "{family_dir}/verify_heawood_fresh_transfer.py", "--negative"]
+timeout_seconds = 15
