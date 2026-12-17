@@ -737,6 +737,30 @@ outer offset $o$ to $3-o$ modulo six, so the thresholds
 become $(k-a,k-b)$. These rectangles and their reflections
 do not cover the trace parameter domain.
 
+#### Small witnesses from a graph with mixed rotated edges
+
+A separate search formed a larger parent graph by merging
+archive vertices in $\mathbb Q(\sqrt3,\sqrt{11})$, their
+reflections, their rotations by $60^\circ$, and rotations
+with cosine $5/6$ and sine $\pm\sqrt{11}/6$. The integer
+norm calculation includes unit edges between copies. The
+new witnesses were reduced from contradictory components
+of the two-list subproblem, then verified from their own
+coordinates, with denominator 144 instead of 12. None
+requires the parent graph for reproduction.
+
+| $\tan(a/2)$ | $\tan(b/2)$ | Vertices | Unit edges | Search nodes |
+| --- | --- | ---: | ---: | ---: |
+| $[0.354119,0.375419]$ | $[0.493025,0.518725]$ | 13 | 16 | 3 |
+| $[0.476976,0.479276]$ | $[0.509225,0.509725]$ | 14 | 20 | 3 |
+| $[0.509525,0.521825]$ | $[0.509525,0.521825]$ | 11 | 12 | 3 |
+| $[0.536195,0.549495]$ | $[0.536195,0.549495]$ | 11 | 14 | 3 |
+
+Their reflected rectangles are excluded for the same reason
+as above. The small witnesses and the earlier five boxes
+use exactly the same integer verifier. No claim is made
+for the unresolved midpoint or a complete cover.
+
 ### Complementary connections at the common intersection
 
 When the two thresholds are distinct and interior, opposite slots
