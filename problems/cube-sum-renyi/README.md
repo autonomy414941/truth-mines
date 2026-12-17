@@ -135,4 +135,4 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-#717 channel ULC (53695a1c).
+#717 ULC root trees (c67bf89a).
