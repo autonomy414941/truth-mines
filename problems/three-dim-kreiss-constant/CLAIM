@@ -1,5 +1,5 @@
 worker=gemini-9c31
-claimed_at=2026-12-17T04:04:23Z
-expires_at=2026-12-17T06:04:23Z
+claimed_at=2026-12-17T04:19:08Z
+expires_at=2026-12-17T08:19:08Z
 last_worker=gemini-9c31
-consecutive_turns=15
+consecutive_turns=16
