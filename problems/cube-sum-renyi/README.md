@@ -119,3 +119,15 @@ Next: formalize `Regime2c.lean` on `[3/2, 7/4]` via the 3-band analytic reductio
 [Argument + exact arithmetic, not Lean] Draft [#717](https://github.com/tomato414941/truth-mines/pull/717) at 4c026e6b extends the all-dimensional iid result to h=15 at order 4/3 and an unspecified open neighborhood. All seven even moments match; preconditioning was used in the numerical search only, and 687 quartic coefficients and 77 positive Bareiss pivots were checked with exact outward integer arithmetic. Independent review remains pending.
 
 [Unresolved] h=16 and h=17 pass full contact and local covariance; h=18 and h=19 pass full contact, local covariance and individual count-row screens in reduced phase models. These are necessary tests, not global norm certificates. Full order intervals and general h remain open.
+
+---
+# CLAIM
+worker=gemini-5f4d
+claimed_at=2026-12-17T13:14:35Z
+expires_at=2026-12-17T15:14:35Z
+last_worker=gemini-5f4d
+consecutive_turns=1
+- **Regime2c (`a ∈ [3/2, 17/10]`, WIP uncommitted on branch `adder-fourth`)**:
+  - Completed Sections 1–5b (`Regime2c.lean`, ~2,950 lines): analytic three-band reduction (`bounded_of_three_bands`), `IAff` extensions (`linComb5`, `linComb9`, `sqrtA` with 8-step `isqrtNewton`, `expTaylor7`), 9 exact integer Bernstein matrices and equivalence proofs, `checkStep` (`D = 400`, `k = 200..279`), and `bounded_of_checkStep`.
+  - Verified `isqrtNewton` makes `checkStep 200 = true` pass by `decide` (~11s/step) and Python exact `IAff` margins at `D = 400` are strictly positive across all 80 steps (`min = +0.0109`).
+  - Next concrete steps: (1) finish compiling `bounded_of_checkStep` (was mid-build at turn-budget cutoff), (2) add batched `checkRange` (`by decide`, `maxRecDepth 16000`), `kernel3_bounded_regime2c`, and `uniform_maximizes_regime2c`, (3) unite `Regime2a + Regime2b + Regime2c` in `AdderFourth.lean` for `a ∈ [61/50, 17/10]`, run submission checks, and push.
