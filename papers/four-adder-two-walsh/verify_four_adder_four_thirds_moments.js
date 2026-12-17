@@ -1,0 +1,9 @@
+const S=10n**18n, floor=(a,b)=>a>=0n?a/b:-((-a+b-1n)/b),ceil=(a,b)=>-floor(-a,b),p=n=>[BigInt(n)*S,BigInt(n)*S],add=([a,b],[c,d])=>[a+c,b+d],neg=([a,b])=>[-b,-a],sub=(a,b)=>add(a,neg(b));function mul([a,b],[c,d]){let x=[a*c,a*d,b*c,b*d],lo=x.reduce((a,b)=>a<b?a:b),hi=x.reduce((a,b)=>a>b?a:b);return[floor(lo,S),ceil(hi,S)]}function inv([a,b]){if(a<=0n)throw Error("nonpositive denominator");return [floor(S*S,b),ceil(S*S,a)]}const div=(a,b)=>mul(a,inv(b));function rt(d,n){let l=0n,h=(n+1n)*S,m=n*S**d;while(h-l>1n){let c=(l+h)/2n;if(c**d<=m)l=c;else h=c;}return [l,h];}
+function sqrti([a,b]){if(a<0n||b>=100n*S)throw Error('sqrt range');let roots=n=>{let l=0n,h=10n*S;while(h-l>1n){let c=(l+h)/2n;if(c*c<=n*S)l=c;else h=c;}return [l,h]};return [roots(a)[0],roots(b)[1]];}
+const A=rt(3n,4n),B=rt(3n,6n),Z=add(p(2),add(mul(p(8),A),mul(p(6),B))),c=div(p(16),Z), m2=div(mul(c,sub(B,p(1))),p(8)),m4=sub(p(1),mul(c,A)),r2=div(m4,m2),pr=div(mul(m2,m2),m4),r=sqrti(r2),ww=sqrti(pr),vv=sqrti(mul(pr,sub(p(1),pr)));
+if(pr[0]<=0n||pr[1]>=S)throw Error("bad probabilities");
+const real=[add(sub(p(1),mul(p(6),r2)),mul(r2,r2)),sub(p(1),mul(r2,r2)),mul(add(p(1),r2),add(p(1),r2))], imag=[mul(p(4),mul(r,sub(p(1),r2))),mul(p(2),mul(r,add(p(1),r2))),p(0)];
+const weights=[inv(Z),div(mul(p(4),A),Z),div(mul(p(6),B),Z)], mean=[c,mul(c,A),mul(c,B)], V=real.map((x,i)=>div(mul(vv,sub(x,p(1))),mean[i])),W=imag.map((x,i)=>div(mul(ww,x),mean[i]));
+const pow=(x,k)=>Array.from({length:k},()=>x).reduce(mul,p(1)), mom=(j,k)=>weights.reduce((s,x,i)=>add(s,mul(mul(x,p(i===2?1:2)),mul(pow(V[i],j),pow(W[i],k)))),p(0));
+const bounds=[[2,0,1n,24n],[0,2,8n,25n],[3,0,1n,60n],[1,2,1n,10n],[4,0,1n,50n],[2,2,1n,12n],[0,4,2n,5n]];
+for(let [j,k,n,d] of bounds){let [a,b]=mom(j,k);if(a*d<=-n*S||b*d>=n*S)throw Error("moment bound failure "+j+","+k);console.log({j,k,lo:Number(a)/Number(S),hi:Number(b)/Number(S)});}
