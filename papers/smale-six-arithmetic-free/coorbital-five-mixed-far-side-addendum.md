@@ -52,3 +52,13 @@ the threshold `S=5.75=23/4`. The replay uses 834 tests,
 109 geometric/prior transfers and maximum depth 15, with no
 unresolved leaf. The two side bounds now restrict the real part
 to `-23/4 < Re d < 33/8`.
+
+## Stronger left side from the widened small-root chart
+
+The new modulus ratio exclusion .021 applies to every remaining
+physical candidate. Replacing the earlier cutoff in the interval
+filter now certifies the whole side `Re d<=-4`. It uses 639
+tests, 48 exterior/prior transfers and maximum depth 11. This
+removes the previously difficult negative-side weak small-root
+branch using a stronger analytic prerequisite rather than by
+subdividing its nearly cancelling phase/energy residual.
