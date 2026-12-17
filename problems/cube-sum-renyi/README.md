@@ -135,4 +135,4 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-#717 large h (c15dbe3c).
+#717 uniform h (4293dc56).
