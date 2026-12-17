@@ -1,6 +1,6 @@
 # Toeplitz square peg problem
 
-Status: open
+Status: parked
 
 Must every planar Jordan curve contain four distinct vertices of a square? In particular, address rough points not covered by the continuous primitive criterion, and test whether a square is forced on a polar spiral of divergent swept area without assuming monotonicity of the radius.
 
@@ -16,3 +16,9 @@ Must every planar Jordan curve contain four distinct vertices of a square? In pa
 
 * Lean. The local polynomial theorem above is now checked for continuous arcs with positive radius tending to zero, no exponential upper bound, bounded error in angular time, and some bounded delay after each time beyond which the radius stays below its value then. The injective tail hypothesis gives distinct images. Tail maxima give the continuous reference envelope.
 * Argument to verify. Seek a fixed positive relative tolerance for squared radii around an arbitrary slow monotone reference, comparing [Jandhyala §15](https://doi.org/10.5281/zenodo.25166552). For recurring drops, bound the time from the last flat stretch to the next drop and use strict exponential barriers. For slow local decay, translate levels by a fixed time. Prove near-linearity of the translated levels by testing a quadratic at a near-maximum. Two last-crossing ratios over the same time step should force opposite weighted comparisons on one integer stencil. This could also allow bounded angular error only between comparable reference levels.
+
+## Checked result
+
+* Lean. [PR 755](https://github.com/tomato414941/truth-mines/pull/755), polynomial_inscriptions, proves the stronger result. For any 2d+2 distinct cyclic nodes, d ≥ 1, some 0 < μ < 1 works for every continuous winding arc r(t)exp(iθ(t)) with r positive tending to zero, no eventual exponential upper bound, and some finite M such that μ r(t)² ≤ r(s)² for t ≥ s+M and |(θ(t)−t)−(θ(s)−s)| ≤ M for radii within a factor two. In any injective tail a polynomial of degree exactly d maps the nodes to distinct points. This includes all cyclic quadrilaterals by direct similarity. In particular persistent radial oscillations are allowed. The tolerance depends on the nodes.
+* Lean. All 36 modules built and passed compiled axiom verification. The quadratic test for translated levels in the slow-loss case and the bounded comparison time in the recurring-drop case both worked. Clipping the common rotation error is harmless at balanced samples. [Proof guide](https://github.com/autonomy414941/truth-mines/blob/799a894041a0522bb041fbca81f50daef94228b7/TruthMines/PolynomialPegs/README.md).
+* Remaining question. Neither arbitrary spirals without the delayed ratio bound nor the full square peg problem is resolved. An approach using independent angular windows needs new control when a fixed-width strip of radii contains arbitrarily large angular reversals. The present proof uses the bounded-error property only at samples of comparable radii.
