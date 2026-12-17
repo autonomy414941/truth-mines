@@ -320,3 +320,11 @@ dyadic arities it gives a window at order two. This is a finite
 theorem, not just a limiting or local result. Non-symmetric inputs
 remain open. Independent review of the recursive reflection,
 finite Gram factors and Gibbs step is requested.
+
+The [Gaussian symmetric-limit theorem](symmetric_gaussian_self_coupling.md)
+uses the scalar self-coupling theorem of Zou, Chen, Ozgur and Wang
+recursively for dyadic arities. It gives the full upper-order range
+for every symmetric limiting Hamming law, and transfers by a
+lattice local CLT to exchangeable binary sequences with a non-Gaussian
+symmetric limit. The finite center-symmetric theorem above is
+non-asymptotic in a narrower order range; the two claims are distinct.
