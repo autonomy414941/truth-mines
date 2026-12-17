@@ -783,6 +783,140 @@ charged point used in the countable proof.
 
 For context, the general theory of circle-valued Sobolev singularities is classical. In particular, Alberti--Baldo--Orlandi, [*Functions with prescribed singularities*, Corollary 3.10](https://ems.press/content/serial-article-files/31509), gives an integral zero-dimensional current when the planar distributional Jacobian has locally finite mass. That extra assumption is not supplied by the colour perimeters here: the absolute windings on the disjoint level-m disks sum to 3^m. The role of the construction is its realization in the actual thresholded disk-average loops of a partial proper colouring, rather than novelty of low-regularity circle-map singularities.
 
+### One marked edge can be extracted without an isolated point
+
+Suppose instead that the cyclic locus in the working square is
+compact with zero one-dimensional Hausdorff measure, possibly
+uncountable. The nested-cover and forest-filling construction above
+still gives the graph maps on complements of small core disks.
+For any fixed disk V whose boundary avoids the cyclic locus,
+the reduced length of its boundary loop in these graph maps is
+bounded, even as the smoothing scale tends to zero. Cover its
+boundary by finitely many short arcs in fixed forest neighbourhoods.
+Pick the subdivision points in overlaps outside the small
+modification disks; their total intersection length with the circle
+tends to zero, so this is possible for each fine scale. A noncore
+disk meeting one of these short arcs lies entirely in the associated
+forest neighbourhood at sufficiently fine scale. Its boundary is
+mapped into the forest and can be filled in that forest. Replacing
+its actual filling by this one gives a homotopy relative to its
+boundary, since a graph has trivial second homotopy group. On the
+short circle arc these replacements give a homotopy relative to
+the subdivision endpoints into a single fixed forest. The arc thus
+reduces to a simple path of bounded length. This bounds the reduced
+length for the entire circle. A diagonal subsequence can therefore
+stabilize the actual cyclic word on each fixed boundary, not only
+the null/non-null indicator.
+
+Assume an oriented label edge e has nonzero integer coefficient
+in the homology class of the boundary of such a V along a
+subsequence. This assumption is stronger than a non-null loop.
+Then there is a common-exclusion continuum for the endpoint labels
+of e, containing a point of the cyclic locus inside V and
+meeting the boundary of V. No isolated cyclic point is needed
+for this one-edge conclusion.
+
+For a fixed fine scale consider the graph map on V with its
+finitely many core holes, and the closed preimage Z of the
+midpoint of e. If none of its connected components meets both the
+outer boundary and some inner boundary, compact separation
+([158]'s annular midpoint proof, now taking the union of all inner
+contact sets) partitions Z into disjoint compacts for the inner
+and outer contacts. Thicken the inner disks and the inner-contact
+part by a finite union of grid squares whose closure stays inside
+V and avoids the outer-contact part. The resulting polygonal
+boundary avoids Z altogether. In the region between this polygonal
+boundary and the boundary of V the graph map is defined. The
+edge coefficient of the outer loop is the sum of the coefficients
+of the polygonal boundary loops, by the integer homology
+identity of this planar cobordism; each is zero because its image
+avoids the midpoint. This contradicts the nonzero coefficient.
+Thus a connected midpoint component meets the outer boundary and
+some inner hole. Take a Hausdorff subsequential limit: the holes
+have radii tending to zero and approach the cyclic locus.
+The usual modification-annulus estimate gives the two essential
+support exclusions for this continuum.
+
+The argument neither detects a null-homologous non-null loop
+nor guarantees that two different marked edges go to the same
+inner hole or the same limiting centre.
+
+### Direct marker tracking can separate the three destinations
+
+A variant of the local Cantor model above shows why one cannot
+simply apply the one-edge construction three times at a charged
+three-colour boundary. Embed the ordinary cube graph on the
+sphere, colour its edges by the three differing coordinates, and
+remove a small disk at each vertex. Regard one removed disk as
+the exterior and the other seven as child disks of a planar parent.
+The three edge classes are matchings, with the three exterior
+arcs going to different children.
+
+On the remaining punctured parent construct a circle-valued
+map with the three vertex-disjoint marked levels following exactly
+these truncated cube edges. Here is a direct description.
+Take three markers on the target circle. Each cube face has edges
+alternating between two coordinate labels. Map its interior into
+the open target arc between those two markers that avoids the
+third. Across a narrow strip about a coordinate-k edge, interpolate
+transversely through marker k between the two adjacent open arcs.
+The strips have disjoint interiors and each marker preimage in a
+strip is one arc joining its two endpoint boundaries. Extend over
+the remaining face interiors by interpolating within their
+open target intervals. At each vertex collar the three strips
+are met in the cyclic order of the incident coordinate edges,
+so the boundary map has degree +1 or −1 and each marker
+occurs once. The two cube parity classes have opposite rotations.
+Equivalently, with even vertices ordered cyclically as (0,1,2)
+and odd vertices in reverse order, following successive darts
+gives exactly the six quadrangular faces of the standard cube.
+Consequently four children have the same degree as the parent
+and three the opposite degree, consistent with additivity.
+The collar crossings can be placed at the three canonical
+angles by a smooth change of boundary parameter and interpolation
+in the collars, so scaled copies glue along them. Reversing the
+circle map gives the template for the opposite sign.
+
+Iterate the template in every child, using ratios bounded above
+by λ<1/7. Round the three target arcs to the three disk colours,
+and attach the same independently three-coloured thin annulus.
+As before this is a pointwise proper partial six-colouring, its
+cyclic set is a perfect set of zero one-dimensional Hausdorff
+measure, and each fixed boundary's averaged loop has nonzero
+eventual degree. The same scaled-template coarea estimate gives
+finite colour perimeter (there are seven children of absolute
+degree one per parent). The marker arcs themselves give regular
+threshold interfaces on every fixed punctured parent.
+
+On any fixed punctured parent, the midpoint preimages of the
+thresholded averages are confined, for all sufficiently small
+averaging radii, to arbitrarily small neighbourhoods of the
+corresponding fixed marker arcs. Off these arcs there is locally
+no interface for that pair of colours. The same confinement
+holds for subsequential limits of midpoint components after
+the forest fills, since any modification disk meeting such a
+compact piece has diameter tending to zero. Distinct arcs of a
+matching remain separated there. In a limiting connectivity
+test one may even declare every child closed disk available to
+the marked inverse image. The component that meets the outer
+boundary can then enter only its designated child, since that
+child has only the one incidence of this edge class. The
+designated children are distinct for the three markers.
+
+Indeed, if limiting midpoint continua for the three markers
+reached positive distance from a common point of the Cantor
+set, choose a sufficiently small fixed node containing that
+point. For each continuum the component inside the node
+containing the point must meet the node boundary, by the
+boundary-bumping property of continua. It must therefore
+enter the child designated for its marker. No point belongs
+to all three of these disjoint children. This barrier concerns
+the direct use of marker components from the graph maps.
+The open straddling exclusions can hold for other continua
+without those midpoint constraints; this does not disprove
+common-exclusion extraction by a different method, and does
+not give a six-colouring of the full plane.
+
 ## Reference
 
 [158] OpenAI, [The Euclidean plane is not five-colorable](https://github.com/openai/math/tree/main/preprints/The-Euclidean-plane-is-not-five-colorable-September-23-2026), 23 September 2026, especially Sections 5 and 6.
