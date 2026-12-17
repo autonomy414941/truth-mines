@@ -66,4 +66,4 @@ Local reduction (checked against [158] §7; conditional on Draft #735): change a
 
 Local BV obstruction: in a disk of diameter <1 put summable-radius disjoint two-color split disks accumulating on a positive-area closed nowhere-dense set F, with a third exterior color. Finite perimeter holds, and the three interfaces at each diameter endpoint give a transition triangle. Closedness makes F a subset of its accumulation locus. This rules out local BV alone, not a global weak six-coloring.
 
-Draft #518 b48d6dee: signed stress forces exceptional unit pair or circular germ in dense open tiles. Exact two-ball model realizes cancellation at an acyclic A,C,B,C centre. Arc span bounds centre label densities and forces a third support. Need inter-centre compatibility or unrestricted regularization. Static checks pass.
+Draft #518 439ac125: when the exceptional set is unit-free in the dense open model, safe recolouring leaves a genuine circular germ centred at an exceptional point blocked by all six original supports. Boundaries use a padded disk. General regularization and exclusion of fully blocked centres remain open. Static checks pass.
