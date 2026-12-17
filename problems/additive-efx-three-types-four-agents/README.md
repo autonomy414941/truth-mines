@@ -1,29 +1,23 @@
 # additive-efx-three-types-four-agents (Draft PR #487)
-
 Status: open
 
-## Target
-Unconditional complete strong `EFX0` (`IsEFX0` / `IsTypeCountEFX0`) existence for 4 agents (`Fin 4`) and 3 types of goods (`Fin 3`) across all multiplicity vectors `(m_0, m_1, m_2) in N^3` over `Z` and `R` (resolving Open Question 1(b) of Davidiuk et al., AAAI 2026 for `n = 4`).
+## Current Verified State (HEAD `3c10457c62` on `fork/additive-efx-three-types-four-agents`)
+- [Lean] All modules in `TruthMines.AdditiveEFX` compile cleanly (`0 sorry`, `0 warnings`, standard axioms `[propext, Classical.choice, Quot.sound]`, `verify_lean.py --compiled --require-compiled` PASS).
+- [Lean] Already complete and compiled:
+  - `m₀ = 0` (`exists_typeCount_efx0_three_types_of_zero_stock`) and `m₀ = 3` (`exists_typeCount_efx0_three_zeros`).
+  - `m₀ = 1` reduction (`one_zero_reduces_to_sorted_m1_le_m2` in `SubfavSymmetryWaterfill.lean`) to `β`-sorted `3 ≤ M₁ ≤ M₂`, `1 ≤ |A| ≤ 3`, `hunf`, `hlow`, `max_worst ≤ 2`, `1 < |N₀|`.
+  - `m₀ = 1` skewed cases `|A| = 3` (`exists_one_zero_of_cardA_eq_three`) and `|A| = 1` (`exists_one_zero_of_cardA_eq_one`) in `OneZeroSkewed.lean`.
+- [Lean] New verified theorems pushed in commits `7805887aeb`, `fb74d598c9`, and `3c10457c62` (`OneZeroComplete.lean`, 4,206 lines):
+  - `b2_sing_efx0_or_cj0_obs`, `b2_two_slot_s0B_dichotomy`, and `b2_pair_efx0_or_alpha_A_gt`.
+  - `s0A_pstar_walrasian`, `s0A_efx0_of_no_obs`, `s0B_bal_efx0_or_obs`, and unified `b2_s0A_dichotomy` covering both `s₀ ∈ A = {0, 1}` and `s₀ ∈ B = {2, 3}` across all `0`-overlap two-slot `conc(d₂) = (M₁ - d₂, d₂, 0)` and near-balanced three-slot `bal(t) = (M₁ - t, ⌈t/2⌉, ⌊t/2⌋)` partitions (eliminating welfare-tie gaps when `W(A) = W(B)`).
+  - `conc_s0A_obs_b_parity_and_width`: proves width `< D` uniqueness of `c b₂ - c b₁` under two-slot `obs_b` (`d₂ ≥ 2, s₀ ∈ A`) and even parity `(c b₁ + c b₂) % 2 = 0` when `(d₂ - 1) * β b₂ ≤ D`, directly opposing the odd parity `(c' b₁ + c' b₂) % 2 = 1` of three-slot `obs_b`.
+  - Exported (`theorem`/`lemma`) key dichotomies from `OneZeroComplete.lean` so downstream walk formalization can live in a lightweight importing module with fast (~6s) incremental builds.
 
-## Machine-Verified Progress on Branch (`2143c8e229`)
-- [Lean] `ThreeTypesReduction.lean` + `AlmostCommonWorst.lean`: reduces all 4-agent 3-type `Z` profiles to `IsPosTypeProfile w`, `IsStrictTypeOrder w`, `max_worst <= 2`, and `m_0 in {1, 2, 3}` with `m_0 < |N_0|` (`RealTypedEFX.lean` transfers `Z` to `R`).
-- [Lean] `ThreeZerosComplete.lean`: `exists_typeCount_efx0_three_zeros` solves `m_0 = 3`.
-- [Lean] `SellerOptimalWaterfill.lean` + `SubfavSymmetryWaterfill.lean` (`721b60d125`): compiled `exists_seller_optimal_waterfill_alpha_prio`, `exists_froz3_b2_waterfill`, `one_zero_reduces_to_sorted_m1_le_m2`, and `two_zeros_reduces_to_sorted_m1_le_m2`.
-- [Lean] `OneZeroSkewed.lean` (`f01d768aa8`, 1,091 lines, 0 sorry, 0 warnings): proved `exists_one_zero_of_cardA_eq_three` (`|A| = 3`) and `exists_one_zero_of_cardA_eq_one` (`|A| = 1`) unconditionally across all `(M_1, M_2) in N^2`. Together with `OneZeroAllSameSubfav.lean` (`|A| in {0, 4}`), only `|A| = 2` remains for `m_0 = 1`.
-- [Lean] `OneZeroComplete.lean` (`2143c8e229`, 1,864 lines, 0 sorry, 0 warnings): compiled `beta_sorted_ab_structure`, `exists_b2_alpha_prio_base`, `le_sellerOptWalkCost_of_walrasian`, `isTypeCountEFX0_of_b2_0ov`, `isTypeCountEFX0_of_b2_0ov_price_floor`, `exists_one_zero_of_swap12`, `isTypeCountEFX0_of_froz3_eq3`, `isTypeCountEFX0_of_froz3_two_slot`, plus the `|A| = 2` Walrasian closed-form dichotomy pillars:
-  1. `b2_sing_efx0_or_cj0_obs`: on `(M_1, 0, 0)` with `1 < |N_0|` and `1 <= M_1`, proves `u_1 in {0, 1}`, `D < P s_0`, `M_1 * D < P u_1`, `P u_2 = P u_3 = 0`, and dichotomy into `IsTypeCountEFX0 w` vs `c u_1 = 0` with strict envy against `(0, M_1 - 1, 0)`.
-  2. `walrasian_price_eq_and_waterfill_balanced_of_bundle_eq`: `y i = y j` implies `P i = P j` and `|c i - c j| <= 1`.
-  3. `b2_two_slot_s0B_dichotomy`: unified `1 <= d_2 <= d_1` (`d_1 + d_2 = M_1`) closed-form `Pstar <= P` lower bound on `(d_1, d_2, 0)`, proving that either `s_0 in {0, 1}`, or `s_0 in {2, 3}` with `{u_1, u_2} = {0, 1}`, `u_3 in {2, 3}`, `P s_0 = alpha s_0`, `P u_3 = 0` (automatically discharging `k = 0` `EFX0` via `1 < |N_0|` without assuming `D <= alpha s_0`), and dichotomy into `IsTypeCountEFX0 w`, explicit `u_2` linear price-floor failure, `c u_1 = 0` downward-step envy, or `c u_2 = 0` upward-step envy.
-
-## Verified Mechanisms & Exact Z3 Findings for Remaining Cases
-- [computation] Z3 `QF_LIRA` exact verification on `m_0 = 1, |A| = 2` (`A = {0, 1}, B = {2, 3}`, `2 <= |N_0|`, `3 <= M_1 <= M_2`):
-  - Dual 1-step path `p_wf(M)` (`F_bal(M) u F_conc(M)`) over `b in {2, 1}` (or `p_wf(M_1)` on `b = 2` + `2coal_AB` pure coalition splits) has `0` counterexamples.
-  - Note (`b = 2` Walrasian `p_wf(M_1)` alone is NOT sufficient even when `M_1 = M_2` or `2 | M_2`): Z3 `QF_LIRA` found `M = (3, 4)` (`w = [[63,32,28],[55,29,28],[54,23,28],[55,22,28]]`, `u_2` price floor fails at `(2, 1, 0)`) and `M = (4, 4)` (`w = [[343,172,72],[74,140,72],[73,71,72],[141,1,72]]`, `s_0 = 0 in A` at `(2, 2, 0)`), both solved immediately on `b = 1` (`swap12`) at `pair(4) = (2, 2, 0)` with `s'_0 = 0 in B_sw`.
-  - On equal-tail `(d_1, t, t)` (`1 <= t < d_1`) when `s_0 in {0, 1}`, Z3 `QF_LIRA` proves `P 2 = P 3` identically, `(2, 1, 1)` / `(3, 1, 1)` `c >= 1` envies are `UNSAT`, `(2, 3, 1)` / `(3, 2, 1)` odd-parity split is the only `c >= 1` envy when `t = 1`, and `(2, 0, 0)` / `(3, 0, 0)` can occur when `t >= 2` and `w_b 0 < w_b 2` (resolved by shifting `d_1` by `1` along `F_bal` or transitioning to `b = 1`).
-- [computation] For `m_0 = 2` (`two_zeros_reduces_to_sorted_m1_le_m2`: `2 <= M_1 <= M_2`, `3 <= |N_0|`, `max_worst <= 2`):
-  - `full_2z(M)` (Phase 1 `0`-overlap `[(1,0,0),(1,0,0),(0,d,0),(0,M-d,0)]` for `ceil(M/2) <= d <= M` + Phase 2 `1`-overlap `[(1,d,0),(1,0,0),(0,M-d,0),(0,0,0)]` for `1 <= d <= M`) over `b in {2, 1}` achieves `0` misses across all `|A| in {1, 2, 3}` (and `0 / 8,755` misses on `b = 2` alone when `|A| = 2` and `M_1 <= M_2`), with `x_i 0 <= 1` automatic.
+## Computational Findings & Obstructions Avoided
+- [computation] Normalized `QF_LIRA` checks confirm `b = 2` alone (`F_conc(b=2) ∪ F_bal(b=2)`) is insufficient at `M = (3, 4)` (`w = [[51, 26, 24], [50, 25, 24], [27, 2, 24], [26, 1, 24]]`) and `M = (4, 5)` (`w = [[293, 118, 20], [119, 60, 20], [62, 3, 20], [1, 2, 20]]`, where `2coal_AB`/`2coal_BA` also fail, solved by `b = 1` at `(3, 1, 1)`).
+- [computation] Fixed `O(1)` subsets of `(d₂, t)` are refuted at `M = (37, 167)`, `w = [[3607, 135, 2], [9386, 305, 6], [6392, 1, 70], [3839, 1, 37]]` (`conc(d₂)` succeeds only on interior window `d₂ ∈ [6..17]` on `b = 2` and `d₂ ∈ [63..68]` on `b = 1`). The full discrete walk `F_conc ∪ F_bal` across `b ∈ {2, 1}` (`exists_one_zero_of_swap12`) is 100% `UNSAT` (always yields `EFX₀`) across all tested adversarial and random `β`-vectors.
+- [argument] Recording full Walrasian IC (`hwal`) alongside welfare maximality (`hv_max`) and actual `k = 1` envy in the two-slot `s₀ ∈ B` branch sharpens `b2_s0A_dichotomy` to match exact seller-optimal waterfill failure cones, decoupling the `b = 2` (`M₁ ≤ M₂`) and `b = 1` (`M₂ ≥ M₁`) walks cleanly.
 
 ## Immediate Next Steps
-1. Add `b2_bal_s0A_dichotomy` + discrete threshold walk connecting `b2_sing_efx0_or_cj0_obs` and `b2_two_slot_s0B_dichotomy` across `b in {2, 1}` (or `2coal_AB`) in `OneZeroComplete.lean` to close `exists_one_zero_of_cardA_eq_two` and `exists_typeCount_efx0_one_zero`.
-2. Formalize `exists_typeCount_efx0_two_zeros` in `TwoZerosComplete.lean` via `two_zeros_reduces_to_sorted_m1_le_m2` + `full_2z`.
-3. Assemble `FourAgentsThreeTypes.lean` (`Z` and `R`), prune any modules not transitively imported by `FourAgentsThreeTypes.lean`, and pass all Ready gates.
+1. Create a lightweight downstream module importing `OneZeroComplete` (and `SubfavSymmetryWaterfill`, `OneZeroSkewed`), tighten the exported `hwal` / `hv_max` / `s0B` `k = 1` envy clauses in `b2_s0A_dichotomy` as needed for the 1D discrete walk across `conc(d₂)` (`0 ≤ d₂ ≤ ⌊M/2⌋`) and `bal(t)` (`2 ≤ t ≤ ⌊2M/3⌋`) on `b ∈ {2, 1}`, and close `exists_one_zero_of_cardA_eq_two` and `exists_typeCount_efx0_one_zero`.
+2. Proceed to the remaining `m₀ = 2` pure-axis low-surplus closure, assemble the top-level `Fin 4` / `Fin 3` integer and real (`RealTypedEFX.lean`) theorems, and prune any unused auxiliary modules/lemmas per `REVIEW.md`.
