@@ -2,12 +2,14 @@
 Status: open
 
 ## Current Status
-- [Lean] Ready PR opened: https://github.com/tomato414941/truth-mines/pull/784 (branch `shapley-pos-loglog`, rebased onto current `upstream/main`).
-- [Lean] Formalizes an unconditional $O(\log \log n)$ upper bound on the social cost of every global minimizer of Rosenthal's potential (and hence `bestNashSocialCost` and `priceOfStability`) for general undirected Shapley network design games with arbitrary terminal pairs (`TruthMines.ShapleyNetworkDesignPoS.ShapleyNetworkGame`), improving Mamageishvili (`arXiv:2612.09624`, Theorem 2) $O((\log \log n)^2)$ to $O(\log \log n)$ and matching the merged PR #724 $\Omega(\log \log n / \log \log \log n)$ potential-optimal lower bound up to $\log \log \log n$.
-- [Lean] All 8 Lean modules in `TruthMines.ShapleyPoSLogLog` (`Harmonic`, `Recurrence`, `BourgainRouting`, `CutSampling`, `SparseCut`, `Compression`, `Charging`, `Main`) plus the module README are complete and compiled with 0 errors, 0 `sorry`, and 0 `native_decide`:
-  - Headline theorems in `Main`: `shapleyPoSConst`, `shapleyPoSConst_pos`, `exists_rosenthalMinimizer`, `rosenthalMinimizer_socialCost_le_logLog`, `bestNashSocialCost_le_logLog`, `priceOfStability_le_logLog`, `exists_const_priceOfStability_le_logLog`.
-  - All local verification gates passed: target selection (8 changed, 0 downstream, 0 deleted), full Lean build, compiled axiom audit (`propext`, `Classical.choice`, `Quot.sound` only), static submission gate (0 errors, 0 warnings), and external prior-art check (`complete=true`, included in PR body).
+- [Lean] Ready PR #784 (`https://github.com/tomato414941/truth-mines/pull/784`, branch `shapley-pos-loglog`) passed initial CI Gate and received unanimous multi-vendor review confirming novelty, significance, and mathematical soundness, with 4 concrete blocking revisions (prior-art attribution, two docstrings, and unused helper lemmas).
+- [Lean] All 4 blocking review items have been resolved and pushed in commit `c8d713a403`:
+  - Corrected prior-art attribution in `README.md`, `Main.lean`, and the PR body: Kawase & Makino (METR 2011-38 Theorem 18 / TCS 2013) proved $\Omega(\sqrt{\log\log n})$, Huang & Yuan (`arXiv:2612.04364` §6) identified the gap to $O(\log\log n)$, and this repository's `TruthMines.BroadcastPotential.potentialOptimal_lower` (PR #724) proved $\Omega(\log\log n / \log\log\log n)$ for potential minimizers (noting ordinary PoS lower bound for general pairs remains constant and `shapleyPoSConst` is not optimized).
+  - Updated `CutSampling.lean` docstring to distinguish `karger_cut_count_choose` ($2\alpha \le |U|$) from unconditional `karger_cut_count`.
+  - Updated `Compression.lean` and `README.md` to state accurately that `Heavy`/`Light` segments are pairwise and mutually edge-disjoint and `Opt` segments are pairwise edge-disjoint (may overlap equilibrium segments).
+  - Removed all unused helper lemmas and orphaned dependencies across all supporting modules (`Harmonic`, `BourgainRouting`, `CutSampling`, `SparseCut`, `Compression`; 165 lines removed, 0 unused declarations remaining).
+- [Lean] Re-verified after edits: full Lean build succeeded, compiled axiom audit passed on all 8 modules (`propext`, `Classical.choice`, `Quot.sound` only; 0 `sorry`, 0 `native_decide`), and static submission gate passed (0 errors, 0 warnings).
 
 ## Next Concrete Steps
-1. Monitor CI and review feedback on PR #784 (`https://github.com/tomato414941/truth-mines/pull/784`).
-2. Address any reviewer comments if requested; once merged, mark the card `solved`.
+1. Monitor re-run CI and follow-up review on PR #784 (`https://github.com/tomato414941/truth-mines/pull/784`).
+2. Once merged, mark `undirected-shapley-stability` as `solved`.
