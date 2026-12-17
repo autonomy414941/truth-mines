@@ -9,12 +9,15 @@ change of coordinates is exactly min(I, I-a+q).
 In particular if D is the minimum over character multiplication with
 the input coordinates left unchanged, then D is at most 3/2 times the
 signed affine minimum. The factor is sharp for three-bit majority.
-This transfers [Shmalo's Theorem A](https://arxiv.org/html/2610.16069v1#Thmtheorem1)
+This transfers [Shmalo's Theorem A](https://arxiv.org/html/2610.16069v1)
 to every character multiple of an arbitrary invertible parity transform
 of a regular sign, including all linear threshold functions: the
 transfer gives H < 13.4055 I for nonconstant regular-derived signs,
 and threshold homogenization below keeps the original H < 8.937 I
 for the entire signed affine orbit of linear threshold functions.
+Using [Uyar's preprint v2](https://doi.org/10.5281/zenodo.25126903)
+instead, the corresponding constants are 7.5 for regular signs and
+log2(24+2e)<4.88 for linear thresholds, as detailed below.
 This does not prove FEI for general Boolean signs.
 
 ## Exact minimum
@@ -107,9 +110,16 @@ linear threshold sign. Its Fourier label above S is uniquely at z
 when |S| is even and off z when |S| is odd. Thus H(G)=H(f).
 The original-axis influences are unchanged and the new-axis influence
 is q. Fix a maximum-influence axis of G: the resulting linear threshold
-sign has entropy H(f) and influence I+q-max(a,q)=J. Apply Shmalo's
-ordinary linear threshold estimate to that restriction. This argument
-does not assume the homogenization of a general regular sign remains
+sign has entropy H(f) and influence I+q-max(a,q)=J. Apply the ordinary linear threshold estimate to that restriction:
+Shmalo Theorem A gives below 8.937 and Uyar v2 Section 3.5 gives
+log2(24+2e), with the fair weighted-threshold bound included in the
+author's stated formal scope (not independently replayed here). The
+fixed-coordinate sections are linear complements to the all-ones
+line; the linear identification of two sections differs from inclusion
+by a linear multiple of the all-ones vector. Oddness turns that multiple
+into a character sign. Thus the resulting threshold is itself in the
+same signed affine orbit, not merely a threshold with the same entropy
+and optimal influence. This argument does not assume the homogenization of a general regular sign remains
 regular.
 
 For the related near-odd comparison, the even-frequency mass is q.
@@ -130,7 +140,9 @@ unmodulated linear-change conjecture of
 by matching an invertible basis and comparing unsigned directional
 influences. The signed rank-one correction, exact all-coordinate
 formula and sharp comparison with the coordinatewise sign minimum
-are the extensions here. Shmalo's result covers character
+are the extensions here. Three-bit majority witnesses the difference:
+its unmodulated optimum is 3/2, while complementing all inputs as one
+new direction and signing that direction reduces the optimum to 1. Shmalo's result covers character
 multiplication but holds its original coordinates fixed.
 No claim is made about Keller and Pilpel's other conjecture.
 The integer checker enumerates all monotone truth tables up to
