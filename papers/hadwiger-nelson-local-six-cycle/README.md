@@ -778,7 +778,7 @@ so the common-translation argument applies unchanged.
 
 It follows that the one-phase branch is reduced to the regular
 monotone mixtures recorded above, not to arbitrary ray coincidences.
-Multiple distinct phases with ties are not resolved here.
+The full switch-mask check below excludes every multi-phase case.
 
 ### A single tied pair is also impossible
 
@@ -842,6 +842,56 @@ schedule survives.
 runs this integer-only check. It does not assert that all schedules with
 fewer than five phase values are impossible, nor that a common-exclusion
 six-cycle must occur in an arbitrary six-colouring.
+
+### All multi-phase schedules are impossible
+
+The one-double-phase proof above applies to arbitrary switch
+multiplicities: ray spacing is checked for every pair of rays
+switching together, and gluing uses exactly the exclusions with
+the same strict sign on both sides. The antipodal trace test
+also uses only the labels of the incident representative and
+the same common strict exclusions. None of these tests depends
+on whether the phase change switches two rays or more.
+
+The full verifier loops over all nonempty switch masks,
+contracting the glued monochromatic side-cells, enumerating
+their label assignments, and requiring the transported words
+to agree with those labels. Every path uses each of the six
+rays in exactly one mask. The terminal angular indices shift
+by one as in the distinct-phase test. Unchecked intermediate
+words in a within-cell reach step only enlarge the candidate
+set. The table counts marked initial-word schedules surviving
+the pre-collar constraints, and then the collar constraints.
+
+| Phase multiplicities | Before collars | After collars |
+| --- | ---: | ---: |
+| \(1+1+1+1+1+1\) | 0 | 0 |
+| \(2+1+1+1+1\) | 29,520 | 0 |
+| \(2+2+1+1\) | 42,912 | 0 |
+| \(3+1+1+1\) | 39,168 | 0 |
+| \(2+2+2\) | 15,552 | 0 |
+| \(3+2+1\) | 52,848 | 0 |
+| \(4+1+1\) | 13,968 | 0 |
+| \(3+3\) | 11,808 | 0 |
+| \(4+2\) | 10,440 | 0 |
+| \(5+1\) | 1,152 | 0 |
+| \(6\) | 72 | 48 |
+
+All 48 last-row survivors have six distinct equally spaced ray
+directions in cyclic label order or its reverse (only their
+phases modulo \(k\) coincide). Hence under the common-exclusion
+six-cycle hypotheses the ray directions must be regular.
+The remaining regular monotone mixtures above are not excluded,
+and the hypothesized continua have not been extracted from an
+arbitrary six-colouring.
+
+Reproduce the exact integer and set computation with:
+
+    node papers/hadwiger-nelson-local-six-cycle/verify_all_tied_phases.cjs
+
+On its overlap the check agrees with the earlier Python verifier
+(29,520 marked one-double-phase schedules, none surviving).
+The geometric reduction remains a hand proof.
 
 ## Comparison and scope
 
