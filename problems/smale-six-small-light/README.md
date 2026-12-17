@@ -126,4 +126,7 @@ Certificate arithmetic audit (backup b704738e2): the ordinary quotient's real an
 
 Exact root-witness cross-check (author verification; backup 0ff29e75e): on the full positive collar replay, dyadic polynomial translation certified strict Rouché domination for 7,797 quotient and 13,938 reconstruction tubes. Exact affine rectangles established 22,413 pairwise disjointness tests; there were no failures. This certifies the root-count arithmetic at the checked stages rather than sampling arithmetic primitives, but the positive-moment, phase and energy tests still use the original interval checks. Other panels and the physical reductions require their own verification and independent audit. Draft #526 unchanged.
 
+
+Exact physical filters (author cross-check; backup 651d29d9c): the positive collar replay now checks its nontransfer physical decisions separately in exact dyadic arithmetic, in addition to its root tubes. 3,721 ordinary filter calls (including cleared real-energy polynomials), 206 small-k threshold checks and three real-axis-anchored derivative checks all passed. The 14 earlier local transfers, real-trace exclusion and global ratio cutoff are separate prerequisites. This is not a full-domain independent review or Ready certificate; next extend exact checks to the other panels and audit the physical reduction. Draft #526 unchanged.
+
 Status: open
