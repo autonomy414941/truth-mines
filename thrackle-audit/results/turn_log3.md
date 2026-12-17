@@ -91,3 +91,12 @@ vs their 4.33.1, Mathlib-free standalone) is future work, not attempted.
 - DB(6,10,0) TWOSPAN=2 core (this turn, drat-trim -c re-verified 53s):
   272 pairs / 133 instances (LLLS 63, LLSS 66, LLLL 4).
   DB(6,8,0) TWOSPAN=1 core: 17 instances, all LLSS span 2.
+
+## Update 21:17 UTC [computation]
+- DB(6,12,0) K3W2: UNSAT-VERIFIED (119 iters/10,467 pairs; static 1889.6s;
+  cnf 380e773c...0266). Pairs in results/turn3/; core extraction running
+  (also for TWOSPAN=3 run).
+- Load trim at 21:17: stopped seeded full DB(6,14,0) (single iter-2 solve
+  >95 min; dump at iter1/233 new pairs over 25,655 seeds preserved in run
+  dir) and DB(6,16,0) TWOSPAN=4 (redundant next to TWOSPAN=5 for the
+  q-3 prediction) to free cores for 614_t4/616_t5/K3W2/wedges/full 8_12+6_16.
