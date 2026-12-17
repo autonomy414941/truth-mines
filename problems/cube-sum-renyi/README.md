@@ -135,4 +135,4 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-#717 3-spin fields (4b23947d).
+#717 parity Hessian (31853374).
