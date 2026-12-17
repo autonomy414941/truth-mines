@@ -96,3 +96,112 @@ word sends the first row to a positive fraction of distinct second-row
 destinations as the rows grow. This refutes dense transfer as a generic
 consequence of strong connectivity or of allowing longer transfer words;
 it does not give a slow synchronizing family.
+
+
+## Short transfers beyond dense single letters (argument)
+
+In the dense-transfer bootstrap, a short word may replace the transfer
+letter: use its actual length in the horizon. A sparse retaining gate
+word can create such a transfer. If it preserves I union J, sends at
+least one point of I into J, and preserves J, first move a current point
+from I to its portal using at most |I|-1 permutation letters. At each
+round at least one original label enters J permanently. After t rounds,
+at least min(t,|I|) labels have entered J, giving at least min(t,|I|)/C
+distinct destinations if short fibers from I are bounded by C. If |I|
+is at least a fixed fraction of |J|, this makes a dense transfer using
+any given fixed positive fraction of quadratic time. It suffices that
+each possible initial heavy orbit can reach the orbits with unbounded
+fibers. An orbit already having a fiber larger than the initial bound
+is not an initial candidate. In particular the previous two-row
+example refutes generic dense transfer but not this strengthened route.
+
+## Dominant orbit and short merges (argument)
+
+For a dominant orbit H with |Q minus H| = h = o(n), the many disjoint
+variational tests force some test with positive mass entirely inside H.
+Short placement gives a uniform lower mean on H, hence a constant bound
+on the H part of every short fiber on a fixed quadratic horizon. On
+the clean test family, for each short word the H size of its inverse
+test never exceeds the original size. Exact equality holds except on
+at most h tests (those whose disjoint inverse images meet the
+periphery); this aggregate bound does not make the exceptions persist.
+
+A peripheral portal fixed by all permutation letters can be merged
+repeatedly with fresh H representatives if it merges with any H point
+in subquadratic time. Return the merged cluster to that portal in at
+most n steps; its size grows each time. Bounded H fibers ensure there
+are always H representatives left. The analogous argument works for
+H pairs: if every H pair merges in o(n squared), return the marked
+cluster to H and merge it with another H representative.
+
+In the quotient of the pair graph by cheap permutation words, the
+total positioning cost through mixed and peripheral pair types is
+O(n h + h squared). For mixed types, sections at a fixed H point are
+stabilizer orbits with total cardinal h for each orientation. A
+stabilizer orbit of size s can be routed by at most s-1 positive
+Schreier loops of length at most 2n-1. Peripheral types have total
+cardinal at most h squared. A shortest path of types never repeats a
+type. Thus a sum of positive diameters o(n squared) over the H pair
+orbits gives subcubic reset via amplification. This holds for a
+2-homogeneous H action of subquadratic pair diameter, for instance
+edge swaps of a connected graph; also for regular elementary abelian
+translation actions with basis moves. An Euler-balanced weighted
+Schreier graph of N vertices with minimum non-loop outflow d and
+maximum weight M between distinct vertices has directed diameter
+at most 1+3MN/d: compare flow across BFS layer cuts and sum the
+inequality d <= M times the sizes of three consecutive layers.
+The test can use short positive macro-permutations with actual cost.
+
+For a peripheral q, let a word v place it in H and leave d holes in
+the H section of H v. Then at most d total section size is missed by
+initial H pair types. The initial type can use inverse Schreier loops
+to exit the d holes, and the shortest type path only uses missed types
+after the initial one. Thus the minimum length merging q with some H
+point is O(|v|+n(d+h+1)+h squared). For fixed q this feeds amplification
+if d=o(n). It does not prove generic low-defect entrance.
+
+## Minimum rank and real macro costs (argument)
+
+With a tunable variational construction, each k-dense slow S gives
+(1-eta)|S| disjoint small tests. Increase utility coefficient to discard
+few low loads, increase the price coefficient to limit initial rank
+loss, and tune the size, upper-load and Jensen-gap cutoffs by eta.
+An empty-prefix mass at least 1/2 and the regularized determinant bound
+then give uniform variation O(sqrt((length+1)/n squared)) on some
+fixed quadratic horizon. For transitive permutations, or bounded
+orbit count and bounded letter fibers using #654, the exact-invariance
+part applies to each test. Hence every minimum image meets every test;
+there cannot be a slow set larger than minimum rank plus epsilon n.
+The last epsilon n reductions cost O(epsilon n cubed). This gives a
+candidate uniform subcubic minimum-rank bound, not only synchronization.
+
+On H the same argument can charge true length for return macros
+provided the cost of saturating the linear span is o(n squared).
+If M is the longest macro and lambda the rational permutation module
+composition length, closing the span under cheap permutations between
+expensive steps gives saturation by cost |H|+lambda M. This handles
+linear-length macros for 2-transitive actions or cyclic actions, provided
+their minimum rank is o(n). Some return macro must be genuinely
+noninjective; the assumption is not automatic. On a path H with one
+peripheral q, the alphabet of adjacent swaps and a one-hole corridor
+letter that advances its first half through q makes the earliest
+noninjective H-return length floor(|H|/2). All letters have linearly
+many fixed points, and the automaton synchronizes.
+
+For a regular action (or point stabilizers of sub-polynomial logarithmic
+size), the normalized Cayley diameter and normalized rational module
+composition length cannot both stay positive. Many constituent copies
+force many distinct bounded-dimensional irreducibles, yielding a large
+quotient into a product of bounded-order groups. A slowly growing
+subgroup of this quotient lifts to a subgroup of growing size and
+index; the positive Cayley diameter is bounded by size plus index
+using coset routing. Thus high composition length is a cheap-pair
+case; small composition length still needs a small-rank macro family.
+
+Next: formalize a coherent sufficient class (retaining gates or cheap
+pair types) rather than packaging the above mechanisms separately.
+For the unrestricted orbit problem, the remaining obstacle is a sparse
+cut with neither a low-defect entrance nor a cheap pair path or a
+small-rank macro family. None of the arguments above settles that case.
+
+**Lean checkpoint:** [fork backup](https://github.com/autonomy414941/truth-mines/tree/backup/orbit-dense-transfer) verifies the bounded-set dense placement and the restricted short-fiber transfer across a word. Both use standard axioms only. The subcubic headline and the remaining mechanisms are not Lean-verified; no PR was opened.
