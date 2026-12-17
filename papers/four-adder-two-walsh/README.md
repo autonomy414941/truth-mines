@@ -354,3 +354,5 @@ this particular recursion, not an entropy counterexample.
 - [Calibrated Gaussian comparison](calibrated_gaussian_comparison.md): favorable local correction and weak-latent comparison, but no positive one-column transfer.
 
 - [Constant-weight inputs](constant_weight_four_adder.md): all finite Hamming layers, with a uniform logarithmic deficit and bounds for some mixtures.
+
+- [All Gaussian exchangeable weight laws](gaussian_exchangeable_all_weights.md): sharp Fourier inequality, and a necessary Gaussian weak limit for finite exchangeable counterexamples.

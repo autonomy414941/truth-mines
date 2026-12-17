@@ -1,0 +1,222 @@
+# The Gaussian weight limit and a necessary shape for exchangeable counterexamples
+
+Work at four summands and order alpha=3/2. The Gaussian exchangeable
+weight functional is minimized uniquely by the standard Gaussian
+weight law, **among all probability measures**, without log-concavity,
+reflection symmetry, or a Gaussian-mixture assumption. Consequently,
+if a sequence of exchangeable binary inputs of increasing dimension
+violates the finite entropy conjecture, its standardized Hamming-weight
+laws must converge weakly to the standard Gaussian. The finite conjecture
+does not follow from this statement: a weak Gaussian limit allows
+oscillations on the microscopic lattice and gives no strict limiting
+gap.
+
+## Definition and sharp Gaussian inequality
+
+Write h=4, let A=1-sqrt(2/3), B=(hA-1)/(h-1), tau=1-B, and let Q be
+the centered h-dimensional Gaussian with diagonal covariance 1 and
+off-diagonal B. In particular S=sum of its coordinates has variance
+h^2 A. Write phi_v for the one-dimensional centered Gaussian density
+of variance v. For a target probability measure mu on the line let
+
+    g(dx) = [phi_tau(x)/phi_1(x)] mu(dx),      F = g^{*h}.
+
+With the value infinity if F is not locally finite or has a singular part, define
+
+    W(mu) = int (F(s)/phi_(h tau)(s))^alpha phi_(h^2 A)(s) ds,
+
+where F(s) is the density whenever it exists. This is exactly the
+Gaussian weight functional in the companion exchangeable note:
+the reference density of Q is the product of phi_tau on the h inputs
+times phi_(h^2 A)(S)/phi_(h tau)(S). In particular W(gamma_1)=1.
+
+We prove W(mu)>=1 by sharp Hausdorff–Young on the line, not by an
+OU score argument. Put d=alpha/(2h tau)-1/(2h^2 A)>0.
+Indeed the count relation gives
+B+(alpha-1)A=(11A-2)/6>0, equivalent to 2/3<(9/11)^2.
+Thus W is a fixed positive constant times
+int F(s)^alpha exp(d s^2) ds. The weight is E exp(alpha T s)
+for T Gaussian of variance 2d/alpha^2. For the derivation one can
+first truncate g to compact support, allowing it to have mass
+less than its original mass.
+
+Let q=alpha/(alpha-1), p=h alpha, and define
+G(z)=int exp(z x) g(dx), G0(z)=exp(tau z^2/2),
+H(z)=G(z)/G0(z). For real t the transform of exp(t s) F(ds)
+at Fourier frequency u is G(t+iu)^h.
+[Beckner's sharp Hausdorff–Young inequality](https://doi.org/10.1073/pnas.72.2.638),
+with equality for Gaussians, applies for every t. Divide this
+inequality by the exact equality for g0=phi_tau and absorb its
+positive t-tilt amplification into the outer Gaussian density.
+The resulting normalized bound is
+
+    W(mu) >= E_T' ( E_U |H(T'+iU)|^(h q) )^(alpha/q),
+
+where T',U are independent centered Gaussians of variances
+
+    v_T = (alpha h A-tau)/(alpha h tau^2),
+    v_U = 1/(h q tau).
+
+For clarity, the Gaussian Fourier factor before outer averaging is
+exp(h alpha tau t^2/2) times the constant at t=0; multiplying it by
+the density of T normalizes exactly to T'. The Gaussian Fourier
+measure in u is proportional to exp(-h q tau u^2/2).
+Consequently these constants are the same as for W(gamma_1)=1.
+
+The complex Gaussian Z=T'+iU satisfies
+v_T-v_U=-(tau-1)/tau^2. Computing the two real Gaussian integrals gives
+
+    E exp(Z x-tau Z^2/2)
+          = sqrt(tau) exp(-(tau-1)x^2/(2 tau)).
+
+By the definition of g this implies E H(Z)=1 for the untruncated
+probability measure. For compact truncations the right side is
+instead the mass of the truncated mu. The exchanges of integration
+are valid for compact truncations, since tau v_U<1. The mixed-norm
+bound controls E|H|^p uniformly for truncations: h q>=p and apply
+Lyapunov inside the expectation. If W is finite, F has finite
+exponential moments of every real order by Hölder against the
+strictly growing Gaussian weight, and then so does g. Hence G is
+entire and compact truncations converge pointwise. Their uniform
+Lp bound for p>2 justifies passage in the complex mean; the power
+integrals converge monotonically. If W is infinite the conclusion
+is immediate.
+
+Lyapunov in U and Jensen in T' now give the useful quantitative bound
+
+    W(mu) >= (E|H(Z)|^2)^(p/2)
+          = (1+E|H(Z)-1|^2)^(p/2) >= 1.
+
+If W=1 then H=1 almost everywhere for a measure of full support
+on the complex plane; continuity makes this identity everywhere.
+Thus G=G0, whose Fourier restriction identifies g=phi_tau and
+mu=gamma_1. The same Gaussian inequality holds for any number of
+summands and 1<alpha<=2 when alpha h A>tau, with the appropriate
+A,B, and the proof works in higher fixed Euclidean dimension
+by the corresponding Gaussian and Fourier products.
+
+## A moment form of the Gaussian stability bound
+
+Let ell=tau^2(v_T+v_U)=A-tau/12>0 at the stated parameters,
+and let He_j be the probabilists' Hermite polynomial. The previous
+L2 deficit lower-bounds the explicitly weighted moment deficit:
+
+    E|H(Z)-1|^2 >= sum_{j>=1} ell^j |int He_j d mu|^2 / j!.
+
+Indeed define polynomials P_j by
+exp(t tau z+(tau-1)t^2/2)=sum_j P_j(z)t^j/j!.
+The complex Gaussian mean calculation gives
+E[P_j(Z) conjugate(P_k(Z))]=delta_(j,k) j! ell^j.
+To compute the Fourier coefficient of H in this family, insert
+the Gaussian generating function with conjugated z into the
+integration defining H. For a point x of mu, the two real
+Gaussian integrals give exp(ell t x-ell^2 t^2/2).
+Equivalently, under the quadratic exponential tilt
+exp(-tau Z^2/2) the complex covariance entries for
+(Z,conjugate Z) are
+d_c/(1+tau d_c), c_c/(1+tau d_c), and
+d_c-tau c_c^2/(1+tau d_c), respectively, with
+d_c=v_T-v_U and c_c=v_T+v_U; substitution cancels the
+x^2 weight and yields the stated generating identity.
+Hence E[H(Z) conjugate(P_j(Z))]=ell^j int He_j d mu.
+Apply Bessel's inequality to H-1. Compact truncation justifies
+the calculations first; for finite W the uniform L^p bound
+with p>2 permits passage against these Gaussian polynomials
+by Holder, and g has all real exponential moments as above.
+
+## Transfer for arbitrary weak limits of exchangeable weight laws
+
+For an exchangeable input in dimension n, let mu_n be the law of
+X=(2K-n)/sqrt(n) when K is its input Hamming weight. Suppose mu_n
+converges weakly to mu. Under the fair count escort T_0, write K_i
+for the four row weights and put X_i=(2K_i-n)/sqrt(n). Let nu_n be
+the T_0 law of sum_i X_i, and define finite measures l_n on
+that sum by
+
+    int psi d l_n
+      = E_(k_i independent with the input weight law)
+          [ psi(sum_i (2k_i-n)/sqrt(n))
+            Pr_T0(K_i=k_i for all i) / prod_i Pr_fair(K_i=k_i) ].
+
+Independent fair rows conditioned on the full count output have
+the same conditional law as T_0. Thus the conditional expectation
+of the four-adder likelihood ratio given the total is
+d l_n/d nu_n. Conditional Jensen plus Holder means that its true
+normalized power W_n obeys, for each nonnegative compactly supported
+continuous psi,
+
+    W_n^(1/alpha) >= int psi d l_n / (int psi^q d nu_n)^(1/q).
+
+On compact sets of the standardized h-vector, the ratio in l_n
+converges uniformly to phi_Q(x)/prod_i phi_1(x_i) by the usual
+multivariate lattice local limit computation. The single-column
+escort puts positive mass on the full binary cube, whose support
+differences generate the full lattice. Fourier inversion near zero
+scales to its nondegenerate Gaussian characteristic function with
+the uniform shifted phase; away from zero the contribution is
+exponentially small. The same calculation for independent fair
+rows supplies the denominator and cancels the common lattice-cell
+factor (2/sqrt(n))^h. This is the compact shifted version of the
+local estimate in the Hamming-layer proof. Also nu_n converges
+weakly to phi_(h^2 A) ds by the ordinary CLT.
+
+First insert compact cutoffs on the h-vector in the nonnegative
+numerator of the test bound. Weak convergence of mu_n^tensor(h),
+the compact uniform ratio convergence, and then monotone removal
+of the cutoffs yield a limit infimum numerator at least int psi
+against the sum pushforward of
+
+    [phi_Q(x)/prod_i phi_1(x_i)] mu^tensor(h)(dx).
+
+That sum pushforward is exactly (phi_(h^2 A)/phi_(h tau)) F as a
+measure. Supremizing the Holder tests therefore gives
+liminf W_n >= W(mu), also when singular measures make this
+infinite. In particular every nonstandard weak limit forces
+the finite strict entropy comparison eventually.
+
+## Tightness for hypothetical counterexamples
+
+Use the [mixed Hamming-layer bound](constant_weight_four_adder.md).
+In its notation put a_t=p_t exp(-n(F(1/2)-F(theta_t))). It gives
+W_n>=sum_t v(t)^alpha a_t^(1-alpha), where v is the input total
+layer weight law. For an event E of total weights Holder gives
+v(E)<=W_n^(1/alpha) a(E)^((alpha-1)/alpha).
+The uniform quadratic F gap and the local bound p_t<=C/sqrt(n)
+when theta_t stays in a fixed interior interval imply
+
+    sum_{|t-hn/2|>=R sqrt(n)} a_t <= C exp(-c R^2)
+
+with uniform positive constants. In the interior this follows
+by summing a Gaussian tail on the scaled lattice; off the
+interior use p_t<=1 and the fixed linear-in-n rate gap. Outside
+the support there is nothing to estimate, so the latter bound
+also has the stated R form.
+
+If W_n<=1, the standardized sum is therefore tight with
+uniform Gaussian tail bounds. Since the input weights are
+independently sampled with the same law, the event that all h
+standardized weights exceed R forces their sum to exceed hR;
+use the analogous one-sided event at -R. Taking the hth root
+bounds each standardized input tail uniformly, hence mu_n
+is tight. Every subsequential limit must be the standard
+Gaussian by the sharp functional inequality and the liminf
+transfer above. Consequently the whole hypothetical
+counterexample sequence has that weak limit. This does not
+resolve sequences with a Gaussian weak limit; an additional
+microscopic or quantitative finite argument is required.
+
+## Scope and prior work
+
+[Gu](https://arxiv.org/abs/1809.07364), Conjecture 5.4, concerns
+the full finite binary problem, not the above Gaussian limit.
+The previous [log-concave exchangeable argument](gaussian_logconcave_exchangeable.md)
+assumed a monotone score; neither it nor the weak product-mixture
+result covers arbitrary probability measures in the weight
+limit. The Fourier ingredient here is Beckner's classical
+sharp result. The new steps are the exact complex Gaussian
+calibration and the finite weak-limit reduction for all
+hypothetical exchangeable counterexamples. The argument is
+analytic and awaits independent review, not Lean verification.
+
+<!-- prior-art-terms: {"queries":["Gu four-adder Gaussian exchangeable Hamming weight Renyi sharp Hausdorff Young complex Gaussian weighted convolution limit"],"declarations":[],"constants":[]} -->
+
