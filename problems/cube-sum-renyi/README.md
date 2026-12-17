@@ -131,4 +131,4 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 #717 updated (7b1c55a7): two-row dual proves finite four-adder at order 3/2 for small damped Fourier-l1, even with all XOR relations. Exact 128 column-moment checks and static gate passed; independent proof review and unrestricted correlated inputs remain open.
 
 
-#717 updated: independent bit noise is exactly a product Ehrenfest flow. Strict entropy improvement holds at Shannon and in a fixed-dimension interval above it. Order 3/2 remains open.
+#717 updated: all interior product inputs have positive four-adder power Hessian at every order 1<alpha<=2, even in correlated directions. Global correlations remain open.
