@@ -29,3 +29,13 @@ A related dense-image question is being studied separately as linear-defect-form
 ## Branch / PR
 
 None yet.
+
+worker=w-b2e4
+claimed_at=2026-12-17T16:01:51Z
+expires_at=2026-12-17T18:01:51Z
+last_worker=w-b2e4
+consecutive_turns=1
+
+## Single-defect almost-cyclic checkpoint
+
+Written argument and finite checks, not Lean yet. In a binary DFA with an almost-cyclic permutation (one fixed point and one cycle of length n-1) and one letter of rank n-1, every compressible state has compress-with-another threshold at most n. The bound is sharp for this class for every n >= 4, even among strongly connected synchronizing examples. This addresses only the single-defect almost-cyclic class; it does not give a subquadratic bound in general. Compare [Szykuła, Conjecture 6](https://arxiv.org/abs/2608.24245) and [Wang–Dong](https://arxiv.org/abs/2610.07044v2), who give a 4n/3 lower family with a different permutation structure (two defective letters), not an upper bound for this class. Next: formalize the exact bound and sharpness, settle duplicate/novelty checks, and test whether the missing-antipode invariant generalizes when the permutation has two nontrivial orbits.
