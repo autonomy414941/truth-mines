@@ -9,12 +9,12 @@ and scale \(1/13\); edges have squared lengths \(k/169\) for
 including 17,586 of exact unit length. We do not independently certify
 the claimed ordinary non-six-colourability, which is not needed here.
 
-**Result.** For this fixed drawing, the
+**Result.** For this fixed drawing, and in fact for every finite graph drawn on the same triangular lattice of spacing \(1/13\) with edge lengths in \([1,\sqrt{199}/13]\), the
 [joint Bessel test](near-unit-period.md#a-finite-witness-with-a-quadratic-error-tolerance)
 cannot certify \(\chi(\mathbb R^2)=7\) with any nonnegative individual
 edge weights, even with any real unit multiplier and any finite number of
 the nonnegative-correlation multipliers. This does not address other
-drawings or other tests.
+lattice scales, other lengths, or other tests.
 
 ## A periodic certificate for all edge weights
 
