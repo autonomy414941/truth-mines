@@ -223,6 +223,149 @@ Run the exact finite check with
 It checks the classification, not the analytic transfer or separation
 arguments.
 
+## Four pair-only types: accumulation requires a rough angular boundary
+
+There is one further zero-Hausdorff-measure class. Fix again a spanning
+transition six-cycle. Among centres whose angular palettes take exactly
+four types, all pairs, the subclass whose angular palette word has bounded
+variation is countable. Here the word at an angle records the six palette
+types on its 60-degree orbit; bounded variation of its finitely many
+indicator functions is sufficient. More generally, the proof uses
+one-sided approximate word limits across a particular type of switch.
+Neither the result above for triples nor this result assumes bounded
+variation of the spatial colour classes.
+
+### Bipartite type families
+
+Use the graph on palette types whose edges mean disjointness. If this
+graph is bipartite, any two types on the same side have a common label.
+A fixed bipartition accordingly gives a sign at every angle for centres
+with this family. Under a shift by κ the sign reverses. Smooth palette
+transport between two nearby centres also reverses the sign, for each
+of the two summand-angle maps: same-side palettes could not be disjoint.
+Thus the sign equation and maps are precisely those in
+the binary-center separation lemma of [158, Section 5]. Its contradiction uses only
+these equations and nonsingularity of the angle maps; it does not
+require a single label common to every type on one side. Each fixed
+bipartite family therefore gives a uniformly separated set of centres.
+
+The four-pair enumeration gives 96 candidate families with no isolated
+type. Of these 66 have a hitting pair of labels, and six more have
+bipartite disjointness graphs. In each of the other 24, three types
+A,B,C partition the six labels into pairs; the extra type D intersects
+A and C and is disjoint only from B.
+
+### Two accumulation tests
+
+At a relative accumulation point x of a fixed four-pair family,
+two angular masks constrain the orbit words. The first mask lists
+the unordered disjoint pairs of types occurring on positive angle
+measure at separation 2κ; the second lists all unordered pairs of types
+occurring at separation 3κ, allowing the same type twice. The masks
+cannot intersect. Indeed, suppose disjoint pairs U,V occur in both.
+Use the overlap argument above: the 2κ occurrence transported to
+a nearby centre y leaves its angular palette inside the complementary
+pair. It must equal that pair, now simply because every palette of y
+has two labels. The 3κ occurrence at x then makes a positive product
+measure of unit-circle points about those y-samples lie in that same
+pair, contradicting independent-angle transfer. This argument does
+not require the other palettes of y to have any three-pair code.
+
+For the second test define the angular home list by removing the two
+types at opposite angles. The antipodal shift preserves this list.
+Along any sequence y_n→x in the fixed family, the palette-type
+indicators converge in angular L1 to those at x: both labels of every
+pair are forced by avoiding traces, and positivity of the weak-star
+limits of two distinct type indicators would put at least three
+labels in a limiting palette which has only two. The limits must
+therefore be the pure indicators at x. Put d_n=|y_n−x| and pass to a
+subsequence with h_n=(y_n−x)/d_n→h of norm one. On any bounded plane
+disk, the colour at x+d_n z asymptotically belongs both to the home
+list at the direction of z and to that at the direction of z−h.
+More precisely the measures of the two failure sets tend to zero.
+Use the inverse unit summands at radius d_n r, whose angles are
+the polar angle plus or minus arccos(d_n r/2). Angular L1 convergence
+and continuity of shifts give convergence of both excluded palette
+types in polar-coordinate area on bounded disks, as in the conical
+argument above. For the moving centre also use continuity of
+translations in plane L1 to replace z−h_n by z−h. Independent-angle
+transfer gives the restrictions plane-almost-everywhere before
+taking these limits.
+
+It follows that two home lists occurring on positive angular measure
+must intersect. Otherwise choose density-one directions for the two
+list states, nonparallel to each other and to h. Each list is
+antipodally symmetric. Choose the signs of the two directions so the
+rays from 0 and h meet with positive radii; this is possible by writing
+h in their linear basis. Near their intersection the map taking a
+point to its two angular directions is a local diffeomorphism.
+The two angular list states thus meet there on positive area, where
+the rescaled colours would have to belong to disjoint lists.
+This contradicts the vanishing failure measures.
+
+Among the 24 nonbinary, nonbipartite families, the first test leaves
+24 possible pairs of global masks per family (enumerate unions of
+single-word masks whose words together use every type). The second
+test leaves exactly one per family. Its allowed words are the two
+alternations of D and B and the six repetitions of a permutation
+of A,B,C. Call the centres with these masks residual. Other centres
+are isolated relative to their fixed family, by the preceding
+accumulation tests.
+
+### Mixed angular jumps exclude residual accumulation
+
+Suppose at a residual centre the angular word has one-sided
+approximate limits of different kinds at some angle θ₀: one is
+a DB alternation and the other is a repetition of ABC. Let other
+residual centres approach it, with displacement length d and
+direction converging to a fixed vector. Use polar-angle coordinates
+relative to that displacement direction. The two transported
+summand angles from slot j are
+```
+t+jκ ± κ − (2d/√3) sin(t+jκ ± π/6) + O(d²).
+```
+This is the first-order expansion of the argument of d+exp(i(t+jκ))
+plus or minus arccos(|d+exp(i(t+jκ))|/2).
+Near θ₀ put t=θ₀+λd, interpreting θ₀ in the current rotated coordinates.
+The plus pull from j and the minus pull from j+1 have the same
+first-order threshold in λ (after subtracting their respective
+original slot offsets). For generic limiting direction, a small
+open interval of λ around zero makes exactly three consecutive
+edge thresholds pull from the right-hand word. If two opposite
+thresholds are zero in the limit, small strictly negative and
+strictly positive λ yield nested consecutive blocks of lengths
+two and four. In both cases shrink the λ intervals to ensure a
+strict margin at every threshold and uniform bounded inverse
+derivatives for the angle maps. The approximate word limits then
+give the stated left/right pullbacks except on o(d) angle measure:
+all transported angles lie in O(d) one-sided intervals and the
+maps pull back their exceptional sets with bounded distortion.
+
+The integer check tests the necessary disjointness of a residual
+word at the approaching centre from these two pulled palette
+types at each slot. All three-slot blocks for mixed limits fail
+(the check covers both directions of the mixed jump). In the
+tied-zero case at least one of its two nested blocks fails.
+On the corresponding interval of length proportional to d this
+contradicts palette transport almost everywhere. Hence such a
+centre is isolated **relative to the residual class**. This part
+does not assert isolation from the nonresidual centres.
+
+A finite-valued function of bounded variation on the angular
+circle is, up to a null set, constant on finitely many intervals:
+each change between different values costs at least the minimum
+positive distance between values. In a residual family both
+word kinds occur on positive measure (all four types occur), so
+there is a mixed jump. The BV residual subclass is therefore
+discrete, hence countable. The nonresidual subclass is already
+relatively discrete in the full fixed family; taking the finite
+union over labelled families and cycles proves the claim.
+Arbitrary measurable residual words without a mixed approximate
+jump remain unhandled.
+
+The independent integer check is
+`python3 -B papers/hadwiger-nelson-three-pair-cores/verify_four_pair_types.py`.
+
 ## Reference
 
 [158] OpenAI, [The Euclidean plane is not five-colorable](https://github.com/openai/math/tree/main/preprints/The-Euclidean-plane-is-not-five-colorable-September-23-2026), 23 September 2026, especially Sections 5 and 6.
