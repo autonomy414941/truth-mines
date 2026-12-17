@@ -1,6 +1,6 @@
 # The sharp Riesz Lieb–Oxford inequality on the line
 
-Status: open
+Status: parked
 
 For the interaction |x−y|^(−s) in dimension one, 0<s<1, is the best constant for the indirect energy inequality the uniform lattice value −ζ(s)? That is, does Hartree energy minus expected unordered pair energy never exceed −ζ(s) times ∫ρ^(1+s) for a classical particle system of density ρ? The target is the exact universal constant over all particle numbers, part of the sharp Lieb–Oxford problem in [Lewin, Lieb and Seiringer, (2.3)](https://jep.centre-mersenne.org/item/10.5802/jep.64.pdf) and [Rosenzweig, (1.8)](https://arxiv.org/abs/2608.17155). The three-dimensional Coulomb question is separate.
 
