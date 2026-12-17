@@ -501,6 +501,80 @@ have distance greater than one from $q$, the four inner and
 two outer exclusions leave a singleton. These are necessary
 conditions on the remaining mixtures, not yet a contradiction.
 
+### Short common-exclusion cycles at the switch centers
+
+The switch centers carry actual common-exclusion continua for the
+short cycles, not only transition edges. Fix one switch center
+(p_j). For a transition between the inner and outer colors on
+one angular side of the switch, take a sufficiently short closed
+arc of the central unit circle from (p_j) into that side.
+Each point of its interior has monochromatic collars with the
+two respective labels. For a point (z) that strictly straddles
+the arc, continuity gives a unit-distance contact in the arc
+interior. The two unit circles intersect transversely at that
+contact: coincident or tangent unit circles cannot straddle.
+The circle centered at (z) thus meets the two open monochromatic
+collars, so both labels are absent from the essential support at
+(z). Indeed, if a unit translate of (z) belongs to an open
+monochromatic set, the same translation of a sufficiently small
+neighborhood of (z) remains in that set.
+
+For a switch edge between labels (a,b) on the same radial side,
+use the polar rectangle with angular offsets in ([-eta,eta])
+about the switch and positive radial deviation in ([epsilon,d])
+on that side, where (d>0) is fixed sufficiently small compared to
+(eta). This entire rectangle, with a neighborhood, has only
+(a,b) on that side. Its two angular end sides have opposite
+monochromatic labels. Smooth the indicators by disk averages at
+scale (	aullepsilon), chosen small enough that the end sides
+remain monochromatic. The closed zero set of the difference of
+the averages separates the angular end sides. By the planar
+rectangle crossing lemma a compact connected subset of the
+zero set joins the two radial end sides. Both averages on it
+are (1/2), since the averaging disks stay inside the two-color
+side strip.
+
+Take (epsilondownarrow0), and take the smoothing scales small
+enough that the zeros on the inner end have angular offset
+(O(epsilon)): the pure collar assertion gives this for
+(	auleepsilon^2) after decreasing (	au) if necessary.
+A Hausdorff subsequential limit of these compact connected
+crossings contains (p_j) and reaches radial deviation (d).
+It is a common-exclusion continuum for (a,b). To see this,
+if its open straddling region met either essential support,
+it would contain a density-one point (z) of that label.
+Strict straddling passes to the approximating crossings, which
+then have points precisely at unit distance from (z).
+On those points both averages are (1/2), whereas the average
+of the label of (z) tends to 1 at (z). The sum of the two
+averages of one label at a unit pair is at most 1, by a common
+translation in the averaging disk and unit avoidance at that
+fixed displacement. This is a contradiction. If a shared
+crossing radius is desired for all the continua, truncate at a
+sufficiently small radius about (p_j) by taking the component
+through (p_j) in each closed disk; boundary bumping ensures
+that it meets the bounding circle.
+
+Combining the two angular-side arcs and the switching-side
+crossings gives a common-exclusion triangle when only one
+side switches, and a common-exclusion four-cycle when both
+switch at the same angle. In the latter case the transition
+graph has no diagonals: a translated pair of points with
+opposite radial sides and opposite angular trace labels can
+contribute to a diagonal discrepancy only in radial width
+(O(|h|)), and then only within angular width (O(|h|)) of the
+switch by the pure collar assertion. Its discrepancy is
+(O(|h|^2)). On the first case the local palette has just
+three labels, so the previously obtained triangle is the
+entire transition graph.
+
+This local descent differs from the five-color preprint's
+global cycle extraction: its input is an already extracted
+six-cycle, and it gives shorter cycles at prescribed centers
+without any assumption on the family of transition cycles
+away from those centers. It does not rule out the short cycles
+or assert that an arbitrary six-coloring has an initial cycle.
+
 ### Complementary connections at the common intersection
 
 When the two thresholds are distinct and interior, opposite slots
