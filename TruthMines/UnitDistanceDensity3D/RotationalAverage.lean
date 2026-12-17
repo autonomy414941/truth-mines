@@ -1,7 +1,7 @@
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Sinc
 import Mathlib.MeasureTheory.Integral.IntegrableOn
 import Mathlib.MeasureTheory.Integral.Prod
-import TruthMines.Core.QuaternionRotation
+import TruthMines.Core.Geometry.QuaternionRotation
 import TruthMines.UnitDistanceDensity3D.Defs
 
 /-!

@@ -1,4 +1,4 @@
-import TruthMines.Core.RadoBallCovering
+import TruthMines.Core.Geometry.RadoBallCovering
 
 /-!
 # Edge-Deletion Independent Set Lemma

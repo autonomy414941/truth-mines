@@ -9,11 +9,11 @@ Two structural gaps remained open across these developments:
 1. **Near-antipodal stability (`Nyam-Osor 2026, Section 7.2`)**: existing typed pair caps apply only to exact antipodal pairs `⟨x, y⟩ = -1` and establish no quantitative cap for near-antipodal pairs `⟨x, y⟩ ≤ -1 + ε`.
 2. **Above-record antipodal pair caps in `ℝ⁶` (`73 ≤ |X| ≤ 76`) and `ℝ⁷` (`127 ≤ |X| ≤ 132`)**: no formal antipodal or near-antipodal pair caps existed for hypothetical above-record kissing configurations in dimensions `6` and `7`.
 
-This package addresses both open directions in a self-contained, integration-free Lean 4 formalization resting solely on standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), backed by shared spherical harmonic tensor infrastructure in [`TruthMines/Core/HarmonicTensors.lean`](../Core/HarmonicTensors.lean).
+This package addresses both open directions in a self-contained, integration-free Lean 4 formalization resting solely on standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), backed by shared spherical harmonic tensor infrastructure in [`TruthMines/Core/Analysis/HarmonicTensors.lean`](../Core/Analysis/HarmonicTensors.lean).
 
 ## Main verified results
 
-1. **Shared integration-free harmonic tensor kernels ([`TruthMines/Core/HarmonicTensors.lean`](../Core/HarmonicTensors.lean))**:
+1. **Shared integration-free harmonic tensor kernels ([`TruthMines/Core/Analysis/HarmonicTensors.lean`](../Core/Analysis/HarmonicTensors.lean))**:
    Constructs explicit symmetric traceless tensor feature maps `phi2`, `phi3`, `phi4`, and `phi5` over `Fin d` whose finite Euclidean inner products reproduce the unnormalized Gegenbauer spherical harmonic kernels on `S^{d-1}` for degrees `k = 1, 2, 3, 4, 5` and every `d ≥ 1` without Haar measure or spherical integration.
 2. **Quantitative near-antipodal stability (`Defs.lean` & `AntipodalAndNearBounds.lean`)**:
    - Proves the exact matching threshold `near_antipodal_unique_partner`: pairs `{x, y} ⊆ X` with `⟨x, y⟩ < -√3 / 2` have maximum degree at most `1`, and `p` distinct unordered pairs with `⟨x, y⟩ ≤ -1 + ε` (`0 ≤ ε ≤ 1 / 10`) induce a `p`-element projective spherical code of unit bisectors `(x_i - y_i) / ‖x_i - y_i‖` with correlation threshold `s(ε) = (1 + ε) / (2 - ε)`.
@@ -30,7 +30,7 @@ This package addresses both open directions in a self-contained, integration-fre
 
 ## Modules
 
-- `TruthMines/Core/HarmonicTensors.lean`: Shared Euclidean inner product `euclidDot`, explicit symmetric traceless tensor feature maps `phi2`, `phi3`, `phi4`, `phi5`, and PSD sum-of-squares identities for spherical Gegenbauer kernels of degrees `1..5`.
+- `TruthMines/Core/Analysis/HarmonicTensors.lean`: Shared Euclidean inner product `euclidDot`, explicit symmetric traceless tensor feature maps `phi2`, `phi3`, `phi4`, `phi5`, and PSD sum-of-squares identities for spherical Gegenbauer kernels of degrees `1..5`.
 - `TruthMines/KissingNumberObstructions/Defs.lean`: Kissing configurations, antipodal/unpaired decomposition, lexicographic two-to-one projective half-code reduction, `no_obtuse_triangle`, `-√3 / 2` near-antipodal matching theorem, and bisector projective-code reduction.
 - `TruthMines/KissingNumberObstructions/AntipodalAndNearBounds.lean`: Universal degree-4 projective code budget & equality rigidity, `ℝ⁵` Gram-integrality elimination, quantitative near-antipodal pair caps (`5 ≤ d ≤ 8`), and integer `E₈`-slice constructions of `D₅`, `E₆`, `E₇`, `E₈`.
 - `TruthMines/KissingNumberObstructions/TypedPairCaps.lean`: Closed-form degree-5 Schur-complement master theorem, unconditional above-record antipodal pair caps in `ℝ⁶` (`73 ≤ |X| ≤ 76`) and `ℝ⁷` (`127 ≤ |X| ≤ 132`), and elementary cover-free `ℝ⁵` Ramsey `R(3, 3) = 6` / 2-point library baselines.

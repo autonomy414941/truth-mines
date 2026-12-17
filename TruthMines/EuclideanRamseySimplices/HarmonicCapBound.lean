@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.HarmonicTensors
+public import TruthMines.Core.Analysis.HarmonicTensors
 public import TruthMines.Core.SphericalRotationalAverage
 public import TruthMines.EuclideanRamseySimplices.SpectralDual
 

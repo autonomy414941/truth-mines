@@ -1,4 +1,4 @@
-import TruthMines.Core.QuaternionRotation
+import TruthMines.Core.Geometry.QuaternionRotation
 
 /-!
 # A diametral pair outside every radial half-diameter ball
