@@ -1,6 +1,6 @@
 # Irrationality of the Euler–Mascheroni constant
 
-Status: open
+Status: parked
 
 Is γ = lim (H_n − log n) irrational? Aim for a nonzero sequence of integer linear forms in 1, γ tending to zero.
 
