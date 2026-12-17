@@ -46,3 +46,10 @@ Improve the quadratic reset-threshold upper bound $6 n^2 - 11 n - 1$ and the $6 
 ## New active route: short pair-ball intersection
 
 [Unverified] For two cycles with one private site each, test whether the forward radius-k and backward radius-(k+1) pair balls always intersect. Instead of assuming that individual four-block templates suffice, compare the union of attainable cyclic gap classes and the time budgets inside each class, beginning with configurations separated in both cycle orders. This is a search formulation, not a new theorem. An arity-uniform proof of the sharp two-cycle base, followed by verified leaf peeling, would directly improve the general reset-threshold leading coefficient from 4 to 2.
+
+
+## Near-circular bound, independent of pair-word routing
+
+[Lean] On fork branch research/coinciding-cycles-near-circular, commit 18aba1fc, the target bound 2 n² − 6 n + 5 holds for a synchronizing automaton having an (n−1)-cycle and a bijective letter moving its fixed point. The coinciding-cycles instance is also checked; transitivity provides that second letter. Both theorem axioms are standard. The proof routes a duplicated image state or absent image state to the unique fixed point, according to whether the target subset contains it, and averages the remaining cycle rotations. The word extending the target subset has length at most 2 n − 2. This is not an arbitrary-cycle-length bound or a proof of the sharp pair diameter. [Zhu, FSTTCS 2024 Theorem 4](https://doi.org/10.4230/LIPIcs.FSTTCS.2024.34) instead assumes every letter has defect at most one; our proof does not require this. This is a fork checkpoint, not a PR.
+
+[Unverified next] With two or more fixed points, the averaged deficit is a weighted sum across their fibers. Aligning one sign is insufficient; seek a way to control that sum within the additional short routing budget, or an independent two-cycle argument.
