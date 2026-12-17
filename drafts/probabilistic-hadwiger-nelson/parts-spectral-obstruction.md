@@ -198,3 +198,10 @@ Thus adding these valid pair-level constraints alone to the radial
 spectral certificate does not remove the obstruction for this
 lattice and range of edge lengths. Constraints involving more
 configuration information may still succeed.
+
+The angular countermodel also fails a stronger constraint that is not
+an ordinary cut-cone inequality: it has zero quadratic crossing
+deficit at small lengths. See the
+[stationary proper-colouring crossing bound](quadratic-crossing-deficit.md)
+for the necessary positive quadratic deficit and the scope of the
+remaining finite-certificate issue.
