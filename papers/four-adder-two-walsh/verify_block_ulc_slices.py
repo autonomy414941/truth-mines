@@ -37,6 +37,13 @@ def rank_slices(rows, target):
     return tested
 
 
+def channel(row, matrices):
+    return [sum(row[i] * prod(matrices[j][a][b] for j, (a, b)
+                             in enumerate(zip(x, y)))
+                for i, x in enumerate(VECTORS))
+            for y in VECTORS]
+
+
 def noise(row):
     return [sum(row[i] * 3**sum(a == b for a, b in zip(x, y))
                 for i, x in enumerate(VECTORS))
@@ -52,6 +59,11 @@ CASE = (
 )
 if __name__ == "__main__":
     rows = [weights(case) for case in CASE]
-    checked = sum(rank_slices(r, j) for r in (rows, list(map(noise, rows)))
+    channels = (((4, 0), (1, 3)), ((3, 1), (2, 2)),
+                ((2, 2), (0, 4)), ((4, 0), (0, 4)))
+    mixed = [channel(row, [channels[(r+2*j) % 4] for j in range(3)])
+             for r, row in enumerate(rows)]
+    checked = sum(rank_slices(r, j)
+                  for r in (rows, list(map(noise, rows)), mixed, list(map(noise, mixed)))
                   for j in range(3))
     print(f"checked {checked} integer ULC comparisons on nonzero slices")
