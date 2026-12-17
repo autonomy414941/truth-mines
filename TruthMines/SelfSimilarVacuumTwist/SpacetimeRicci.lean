@@ -23,11 +23,11 @@ import Mathlib.Tactic.Ring
 
 This module sets up the exact 3+1-dimensional Cartesian Lorentzian geometry on the closed
 double-cone wedge `SelfSimilarDoubleCone`, domain-intrinsic Riemann and Ricci curvature tensors,
-the homothetic Lie derivative `L_K g = 2 g`, the incoming/outgoing null-cone Fefferman–Graham axial
-quadrupole seed wave `fgAxialQuadrupoleWave` (`g^(1)_FG`), and the pole-free `C⁰`-bounded
-adjoint functionals `axialLambdaIBP`, `polarAdjointMIBP`, and `nonPerturbativeAdjointFunctional`
-used in the negative resolution of Question 1 of Yakov Shlapentokh-Rothman
-(*Commun. Math. Phys.* **401**(2) (2023), 2269–2325, §1.3, pp. 9–10; `arXiv:2205.11715v2`).
+the homothetic Lie derivative `L_K g = 2 g`, the Fefferman–Graham axial quadrupole seed wave
+`fgAxialQuadrupoleWave` (`g^(1)_FG`), and the pole-free `C⁰`-bounded adjoint functionals
+`axialLambdaIBP` and `polarAdjointMIBP` used in the `C⁷` bi-cone non-existence theorem toward
+Question 1 of Yakov Shlapentokh-Rothman (*Commun. Math. Phys.* **401**(2) (2023), 2269–2325,
+§1.3, p. 9; `arXiv:2205.11715v2`).
 -/
 
 set_option autoImplicit false
@@ -60,10 +60,6 @@ def UnitRadiusDoubleConeSlice : Set Spacetime4 :=
 /-- Incoming self-similar null cone `H_in = {r > 0, t = -r}` (corresponding to `{v = 0, u < 0}`). -/
 def IncomingNullCone : Set Spacetime4 :=
   {x | 0 < spatialRadiusSq x ∧ x 0 = -spatialRadius x}
-
-/-- Outgoing self-similar null cone `H_out = {r > 0, t = +r}` (corresponding to `{u = 0, v > 0}`). -/
-def OutgoingNullCone : Set Spacetime4 :=
-  {x | 0 < spatialRadiusSq x ∧ x 0 = spatialRadius x}
 
 /-- Standard 4D Minkowski metric `η = diag(-1, 1, 1, 1)`. -/
 def minkowskiMetric : MetricTensor4 :=
@@ -211,26 +207,8 @@ theorem minkowskiMetric_mul_self : minkowskiMetric * minkowskiMetric = 1 := by
 theorem minkowskiMetric_inv : minkowskiMetric⁻¹ = minkowskiMetric :=
   Matrix.inv_eq_right_inv minkowskiMetric_mul_self
 
-theorem christoffel_const (g₀ : MetricTensor4) (x : Spacetime4) (γ α β : Fin 4) :
-    christoffel (fun _ => g₀) x γ α β = 0 := by
-  simp [christoffel, partialDeriv_const]
-
-theorem riemannTensor_const (g₀ : MetricTensor4) (x : Spacetime4) (γ α δ β : Fin 4) :
-    riemannTensor (fun _ => g₀) x γ α δ β = 0 := by
-  have h : (fun y => christoffel (fun _ => g₀) y γ α β) = fun _ => 0 := by
-    funext y; exact christoffel_const g₀ y γ α β
-  have h' : (fun y => christoffel (fun _ => g₀) y γ α δ) = fun _ => 0 := by
-    funext y; exact christoffel_const g₀ y γ α δ
-  rw [riemannTensor, h, h']
-  simp [christoffel_const, partialDeriv_const]
-
-theorem ricciTensor_const (g₀ : MetricTensor4) (x : Spacetime4) :
-    ricciTensor (fun _ => g₀) x = 0 := by
-  ext α β
-  simp [ricciTensor, riemannTensor_const]
-
-/-- Every point `x ∈ SelfSimilarDoubleCone` (including boundary points on `IncomingNullCone` and
-`OutgoingNullCone`) lies in an inscribed non-degenerate axis-aligned box `∏_μ I_μ ⊆ SelfSimilarDoubleCone`,
+/-- Every point `x ∈ SelfSimilarDoubleCone` (including boundary points on `{t = -r}` and `{t = +r}`)
+lies in an inscribed non-degenerate axis-aligned box `∏_μ I_μ ⊆ SelfSimilarDoubleCone`,
 establishing `UniqueDiffOn ℝ SelfSimilarDoubleCone` so domain-intrinsic `fderivWithin` boundary
 derivatives are uniquely determined. -/
 theorem uniqueDiffOn_selfSimilarDoubleCone : UniqueDiffOn ℝ SelfSimilarDoubleCone := by
@@ -354,12 +332,6 @@ theorem isLorentzianSignature4_minkowski : IsLorentzianSignature4 minkowskiMetri
     apply hv
     ext i
     fin_cases i <;> assumption
-
-/-- The Euclidean identity matrix `1` fails `IsLorentzianSignature4` (`det 1 = 1 > 0`, `1₀₀ = 1 > 0`). -/
-theorem not_isLorentzianSignature4_one : ¬ IsLorentzianSignature4 (1 : MetricTensor4) := by
-  intro h
-  have hdet : (1 : MetricTensor4).det = 1 := Matrix.det_one
-  linarith [h.2.1, hdet]
 
 private lemma abs_mul_le_of_abs_le {a b A B : ℝ} (ha : |a| ≤ A) (hb : |b| ≤ B) (hA : 0 ≤ A) :
     |a * b| ≤ A * B := by
@@ -516,65 +488,6 @@ theorem inv_entry_abs_le_of_maxDiff_le_one_eighth (G : MetricTensor4)
   rw [inv_mul_eq_div, div_le_iff₀ (by linarith)]
   nlinarith
 
-/-- Every symmetric `4 × 4` matrix `G` within entrywise `1 / 8` of `minkowskiMetric` automatically
-has `(1, 3)` Lorentzian signature (with spatial quadratic form `≥ (5 / 8) ‖v‖₂²`) and invertible
-determinant. -/
-theorem isLorentzianSignature4_of_maxDiff_le_one_eighth (G : MetricTensor4)
-    (hsym : G.IsSymm)
-    (hG : ∀ μ ν : Fin 4, |G μ ν - minkowskiMetric μ ν| ≤ (1 / 8 : ℝ)) :
-    IsLorentzianSignature4 G := by
-  refine ⟨hsym, ?_, ?_, ?_⟩
-  · linarith [det_le_neg_of_maxDiff_le_one_eighth G hG]
-  · have h00 := (abs_le.mp (hG 0 0)).2
-    simp [minkowskiMetric] at h00; linarith
-  · intro v hv
-    have hd1 : (7 / 8 : ℝ) ≤ G 1 1 := by
-      have h := (abs_le.mp (hG 1 1)).1; simp [minkowskiMetric] at h; linarith
-    have hd2 : (7 / 8 : ℝ) ≤ G 2 2 := by
-      have h := (abs_le.mp (hG 2 2)).1; simp [minkowskiMetric] at h; linarith
-    have hd3 : (7 / 8 : ℝ) ≤ G 3 3 := by
-      have h := (abs_le.mp (hG 3 3)).1; simp [minkowskiMetric] at h; linarith
-    have ho12 : |G 1 2| ≤ 1 / 8 := by simpa [minkowskiMetric] using hG 1 2
-    have ho13 : |G 1 3| ≤ 1 / 8 := by simpa [minkowskiMetric] using hG 1 3
-    have ho23 : |G 2 3| ≤ 1 / 8 := by simpa [minkowskiMetric] using hG 2 3
-    have hs12 : G 2 1 = G 1 2 := congr_fun (congr_fun hsym 1) 2
-    have hs13 : G 3 1 = G 1 3 := congr_fun (congr_fun hsym 1) 3
-    have hs23 : G 3 2 = G 2 3 := congr_fun (congr_fun hsym 2) 3
-    have hq : (∑ i : Fin 3, ∑ j : Fin 3, v i * G i.succ j.succ * v j) =
-        G 1 1 * v 0 ^ 2 + G 2 2 * v 1 ^ 2 + G 3 3 * v 2 ^ 2 +
-          2 * G 1 2 * (v 0 * v 1) + 2 * G 1 3 * (v 0 * v 2) + 2 * G 2 3 * (v 1 * v 2) := by
-      rw [Fin.sum_univ_three]
-      simp only [Fin.sum_univ_three, Fin.succ_zero_eq_one, Fin.succ_one_eq_two]
-      change v 0 * G 1 1 * v 0 + v 0 * G 1 2 * v 1 + v 0 * G 1 3 * v 2 +
-        (v 1 * G 2 1 * v 0 + v 1 * G 2 2 * v 1 + v 1 * G 2 3 * v 2) +
-        (v 2 * G 3 1 * v 0 + v 2 * G 3 2 * v 1 + v 2 * G 3 3 * v 2) = _
-      rw [hs12, hs13, hs23]; ring
-    have hc12 : -(1 / 8 : ℝ) * (v 0 ^ 2 + v 1 ^ 2) ≤ 2 * G 1 2 * (v 0 * v 1) := by
-      rcases abs_le.mp ho12 with ⟨hl, hu⟩
-      nlinarith [sq_nonneg (v 0 + v 1), sq_nonneg (v 0 - v 1)]
-    have hc13 : -(1 / 8 : ℝ) * (v 0 ^ 2 + v 2 ^ 2) ≤ 2 * G 1 3 * (v 0 * v 2) := by
-      rcases abs_le.mp ho13 with ⟨hl, hu⟩
-      nlinarith [sq_nonneg (v 0 + v 2), sq_nonneg (v 0 - v 2)]
-    have hc23 : -(1 / 8 : ℝ) * (v 1 ^ 2 + v 2 ^ 2) ≤ 2 * G 2 3 * (v 1 * v 2) := by
-      rcases abs_le.mp ho23 with ⟨hl, hu⟩
-      nlinarith [sq_nonneg (v 1 + v 2), sq_nonneg (v 1 - v 2)]
-    have hpos_norm : 0 < v 0 ^ 2 + v 1 ^ 2 + v 2 ^ 2 := by
-      by_contra hle
-      have z0 : v 0 = 0 := by nlinarith [sq_nonneg (v 0), sq_nonneg (v 1), sq_nonneg (v 2)]
-      have z1 : v 1 = 0 := by nlinarith [sq_nonneg (v 0), sq_nonneg (v 1), sq_nonneg (v 2)]
-      have z2 : v 2 = 0 := by nlinarith [sq_nonneg (v 0), sq_nonneg (v 1), sq_nonneg (v 2)]
-      apply hv; ext i; fin_cases i <;> assumption
-    rw [hq]
-    nlinarith [sq_nonneg (v 0), sq_nonneg (v 1), sq_nonneg (v 2)]
-
-theorem isSelfSimilarVacuumMetric_minkowski {U : Set Spacetime4} (hU : UniqueDiffOn ℝ U) :
-    IsSelfSimilarVacuumMetric (fun _ => minkowskiMetric) U := by
-  intro x hx
-  refine ⟨isLorentzianSignature4_minkowski, ?_, ricciTensorWithin_const U minkowskiMetric x⟩
-  ext μ ν
-  rw [lieDerivMetricWithin_homotheticVec_apply _ (hU x hx)]
-  simp [partialDerivWithin_const, Matrix.smul_apply, smul_eq_mul]
-
 /-! ## First-Order Fefferman–Graham Axial Quadrupole Wave `g^(1)_FG` -/
 
 /-- First factor `v₁(x)` of the pure axial quadrupole (`ℓ = 2, m = 0`) Fefferman–Graham wave
@@ -600,32 +513,6 @@ theorem fgAxialQuadrupoleWave_isSymm (x : Spacetime4) :
   ext μ ν
   simp [fgAxialQuadrupoleWave, Matrix.transpose_apply, add_comm, mul_comm]
 
-theorem fgAxialQuadrupoleWave_trace_zero (x : Spacetime4) :
-    (∑ α : Fin 4, minkowskiMetric α α * fgAxialQuadrupoleWave x α α) = 0 := by
-  rw [Fin.sum_univ_four]
-  dsimp [minkowskiMetric, fgAxialQuadrupoleWave, fgWaveFactor1, azimuthalKillingVec]
-  simp only [Matrix.diagonal_apply_eq]
-  change (-1 : ℝ) * _ + 1 * _ + 1 * _ + 1 * _ = 0
-  ring
-
-theorem spatialRadiusSq_neg (x : Spacetime4) :
-    spatialRadiusSq (-x) = spatialRadiusSq x := by
-  simp [spatialRadiusSq]
-
-theorem spatialRadius_neg (x : Spacetime4) :
-    spatialRadius (-x) = spatialRadius x := by
-  simp [spatialRadius, spatialRadiusSq_neg]
-
-/-- Exact spacetime `PT`-inversion oddness `I^* g^(1)_FG = -g^(1)_FG` under `x ↦ -x`
-(whose Jacobian `(-I)` acts as `(-1)(-1) = +1` on `(0, 2)` Cartesian components). -/
-theorem fgAxialQuadrupoleWave_pt_odd (x : Spacetime4) :
-    fgAxialQuadrupoleWave (-x) = -fgAxialQuadrupoleWave x := by
-  ext μ ν
-  fin_cases μ <;> fin_cases ν <;>
-    simp [fgAxialQuadrupoleWave, fgWaveFactor1, azimuthalKillingVec,
-      spatialRadiusSq_neg, spatialRadius_neg] <;>
-    ring
-
 theorem spatialRadiusSq_smul (c : ℝ) (x : Spacetime4) :
     spatialRadiusSq (c • x) = c ^ 2 * spatialRadiusSq x := by
   simp only [spatialRadiusSq, Pi.smul_apply, smul_eq_mul]
@@ -635,55 +522,6 @@ theorem spatialRadius_smul_pos {c : ℝ} (hc : 0 < c) (x : Spacetime4) :
     spatialRadius (c • x) = c * spatialRadius x := by
   rw [spatialRadius, spatialRadiusSq_smul, Real.sqrt_mul (sq_nonneg c),
     Real.sqrt_sq (le_of_lt hc), spatialRadius]
-
-/-- Scale-invariance (`0`-homogeneity of Cartesian components) of `g^(1)_FG` under positive
-dilations `x ↦ c • x`, corresponding to homothetic self-similarity `Φ_c^* g^(1)_FG = c² g^(1)_FG`. -/
-theorem fgAxialQuadrupoleWave_scale_invariant {c : ℝ} (hc : 0 < c) (x : Spacetime4) :
-    fgAxialQuadrupoleWave (c • x) = fgAxialQuadrupoleWave x := by
-  have hc0 : c ≠ 0 := ne_of_gt hc
-  have hc5 : c ^ 5 ≠ 0 := pow_ne_zero 5 hc0
-  ext μ ν
-  fin_cases μ <;> fin_cases ν <;>
-    (dsimp [fgAxialQuadrupoleWave, fgWaveFactor1, azimuthalKillingVec]
-     rw [spatialRadiusSq_smul, spatialRadius_smul_pos hc]
-     field_simp [hc0, hc5]
-     try ring)
-
-/-- Double-zero factorization `(g^(1)_FG(x) · K(x))_μ = (3 z (r² - t²)² / (2 r⁵)) (∂_φ)_μ`:
-the contraction of `g^(1)_FG` with the homothetic vector field `K` vanishes to **second order**
-`(r² - t²)²` on both the incoming null cone `{t = -r}` and outgoing null cone `{t = +r}`. -/
-theorem fgAxialQuadrupoleWave_mulVec_homotheticVec (x : Spacetime4) :
-    Matrix.mulVec (fgAxialQuadrupoleWave x) (homotheticVec x) =
-      ((3 : ℝ) * x 3 * (spatialRadiusSq x - x 0 ^ 2) ^ 2 / (2 * spatialRadius x ^ 5)) •
-        azimuthalKillingVec x := by
-  ext μ
-  fin_cases μ <;>
-    (rw [Matrix.mulVec, dotProduct, Fin.sum_univ_four]
-     dsimp [fgAxialQuadrupoleWave, fgWaveFactor1, azimuthalKillingVec, homotheticVec,
-       spatialRadiusSq]
-     ring)
-
-/-- Untwisted Fefferman–Graham property on the incoming cone `H_in = {t = -r}`:
-`g^(1)_FG(K, ·) = 0` everywhere on `IncomingNullCone`. -/
-theorem fgAxialQuadrupoleWave_untwisted_on_incoming_cone {x : Spacetime4}
-    (hx : x ∈ IncomingNullCone) :
-    Matrix.mulVec (fgAxialQuadrupoleWave x) (homotheticVec x) = 0 := by
-  rcases hx with ⟨hr, ht⟩
-  have hsq : x 0 ^ 2 = spatialRadiusSq x := by
-    rw [ht, neg_sq, spatialRadius, Real.sq_sqrt (le_of_lt hr)]
-  rw [fgAxialQuadrupoleWave_mulVec_homotheticVec, hsq, sub_self]
-  ext μ; simp
-
-/-- Untwisted Fefferman–Graham property on the outgoing cone `H_out = {t = +r}` at `O(ε)`:
-`g^(1)_FG(K, ·) = 0` everywhere on `OutgoingNullCone`. -/
-theorem fgAxialQuadrupoleWave_untwisted_on_outgoing_cone {x : Spacetime4}
-    (hx : x ∈ OutgoingNullCone) :
-    Matrix.mulVec (fgAxialQuadrupoleWave x) (homotheticVec x) = 0 := by
-  rcases hx with ⟨hr, ht⟩
-  have hsq : x 0 ^ 2 = spatialRadiusSq x := by
-    rw [ht, spatialRadius, Real.sq_sqrt (le_of_lt hr)]
-  rw [fgAxialQuadrupoleWave_mulVec_homotheticVec, hsq, sub_self]
-  ext μ; simp
 
 /-! ## Legendre Polynomials `P₂` and `P₄` -/
 
@@ -790,24 +628,11 @@ noncomputable def polarAdjointMIBP (R : Spacetime4 → MetricTensor4) : ℝ :=
       (fun s => ∫ u in (-1 : ℝ)..1, (-15 / 4 : ℝ) * (7 * u ^ 2 - 1) * rSphTFBase s u)
   m0 + m2 + m4
 
-/-- Combined non-perturbative `C⁰`-bounded polynomial adjoint functional
-`O_ε^IBP(R) = Λ_IBP(R) - ε M_adj^IBP(R)`. Evaluating zero derivatives of `R = Ric(g)`, it vanishes
-on `R = 0` and extracts the third-order invariant `16 / 33` proved in `ThirdOrderEvaluation.lean`
-and `FiniteEpsObstruction.lean` (`biConeFeffermanGrahamFiniteEpsObstruction`). -/
-noncomputable def nonPerturbativeAdjointFunctional (ε : ℝ)
-    (R : Spacetime4 → MetricTensor4) : ℝ :=
-  axialLambdaIBP R - ε * polarAdjointMIBP R
-
 theorem axialLambdaIBP_zero : axialLambdaIBP (fun _ => 0) = 0 := by
   simp [axialLambdaIBP, azimuthalAvg, bilinearEval]
 
 theorem polarAdjointMIBP_zero : polarAdjointMIBP (fun _ => 0) = 0 := by
   simp [polarAdjointMIBP, azimuthalAvg, bilinearEval]
-
-theorem nonPerturbativeAdjointFunctional_zero (ε : ℝ) :
-    nonPerturbativeAdjointFunctional ε (fun _ => 0) = 0 := by
-  rw [nonPerturbativeAdjointFunctional, axialLambdaIBP_zero, polarAdjointMIBP_zero]
-  ring
 
 /-- Domain-intrinsic `C²` sup-norm bound on the compact slice `W₁ ⊆ SelfSimilarDoubleCone`
 using `partialDerivWithin SelfSimilarDoubleCone` (independent of any extension outside the closed

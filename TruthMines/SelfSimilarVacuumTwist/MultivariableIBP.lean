@@ -22,8 +22,6 @@ closed self-similar double-cone wedge `SelfSimilarDoubleCone`:
   conditions**—the pole-free `C⁰`-bounded functional `axialLambdaIBP` annihilates the
   domain-intrinsic linearized 4D Ricci tensor identically:
   `axialLambdaIBP (linearizedRicciWithin SelfSimilarDoubleCone h) = 0`.
-* `axialLambdaIBP_linearizedRicci_eq_zero`:
-  the corresponding ambient corollary on `{x : Spacetime4 | 0 < spatialRadiusSq x}`.
 -/
 
 set_option autoImplicit false
@@ -355,9 +353,9 @@ theorem continuousOn_linearizedRicciWithin {h : Spacetime4 → MetricTensor4}
   exact (continuousOn_partialDerivWithin_of_contDiffOn (hchr_c1 γ α β) le_rfl γ).sub
     (continuousOn_partialDerivWithin_of_contDiffOn (hchr_c1 γ α γ) le_rfl β)
 
-/-! ## Part 2: `PolyJet1` & `Jet1` Automatic Differentiation and 20-Pair 4D `(u, φ)`-Divergence Algebra -/
+/-! ## Part 2: `PolyJet1` Automatic Differentiation and 20-Pair 4D `(u, φ)`-Divergence Algebra -/
 
-/-- Pure-algebraic value + 4D gradient pair matching `Jet1` combinators definitionally (`rfl`). -/
+/-- Pure-algebraic value + 4D gradient pair for domain-intrinsic jet differentiation. -/
 structure PolyJet1 where
   val : ℝ
   d : Fin 4 → ℝ
@@ -385,89 +383,6 @@ def entryD1 (D1 : Fin 4 → Fin 4 → Fin 4 → ℝ) (D2 : Fin 4 → Fin 4 → F
   ⟨D1 μ ν β, fun α => D2 μ ν β α⟩
 
 end PolyJet1
-
-/-- First-order Cartesian automatic-differentiation bundle at `x ∈ ℝ⁴`. -/
-structure Jet1 (x : Spacetime4) where
-  fn : Spacetime4 → ℝ
-  pj : PolyJet1
-  eq_val : fn x = pj.val
-  diff : DifferentiableAt ℝ fn x
-  eq_pd : ∀ α : Fin 4, partialDeriv fn α x = pj.d α
-
-namespace Jet1
-
-def const (x : Spacetime4) (c : ℝ) : Jet1 x where
-  fn := fun _ => c
-  pj := PolyJet1.const c
-  eq_val := rfl
-  diff := differentiableAt_const c
-  eq_pd := fun α => partialDeriv_const c α x
-
-def var0 (x : Spacetime4) : Jet1 x where
-  fn := fun y => y 0
-  pj := PolyJet1.var0 (x 0)
-  eq_val := rfl
-  diff := differentiableAt_coord 0 x
-  eq_pd := fun α => by rw [partialDeriv_coord]; fin_cases α <;> rfl
-
-def var1 (x : Spacetime4) : Jet1 x where
-  fn := fun y => y 1
-  pj := PolyJet1.var1 (x 1)
-  eq_val := rfl
-  diff := differentiableAt_coord 1 x
-  eq_pd := fun α => by rw [partialDeriv_coord]; fin_cases α <;> rfl
-
-def var2 (x : Spacetime4) : Jet1 x where
-  fn := fun y => y 2
-  pj := PolyJet1.var2 (x 2)
-  eq_val := rfl
-  diff := differentiableAt_coord 2 x
-  eq_pd := fun α => by rw [partialDeriv_coord]; fin_cases α <;> rfl
-
-def var3 (x : Spacetime4) : Jet1 x where
-  fn := fun y => y 3
-  pj := PolyJet1.var3 (x 3)
-  eq_val := rfl
-  diff := differentiableAt_coord 3 x
-  eq_pd := fun α => by rw [partialDeriv_coord]; fin_cases α <;> rfl
-
-def add {x : Spacetime4} (A B : Jet1 x) : Jet1 x where
-  fn := fun y => A.fn y + B.fn y
-  pj := A.pj.add B.pj
-  eq_val := by dsimp [PolyJet1.add]; rw [A.eq_val, B.eq_val]
-  diff := A.diff.fun_add B.diff
-  eq_pd := fun α => by rw [partialDeriv_add A.diff B.diff α, A.eq_pd, B.eq_pd]; rfl
-
-def sub {x : Spacetime4} (A B : Jet1 x) : Jet1 x where
-  fn := fun y => A.fn y - B.fn y
-  pj := A.pj.sub B.pj
-  eq_val := by dsimp [PolyJet1.sub]; rw [A.eq_val, B.eq_val]
-  diff := A.diff.fun_sub B.diff
-  eq_pd := fun α => by rw [partialDeriv_sub A.diff B.diff α, A.eq_pd, B.eq_pd]; rfl
-
-def neg {x : Spacetime4} (A : Jet1 x) : Jet1 x where
-  fn := fun y => -A.fn y
-  pj := A.pj.neg
-  eq_val := by dsimp [PolyJet1.neg]; rw [A.eq_val]
-  diff := A.diff.fun_neg
-  eq_pd := fun α => by rw [partialDeriv_neg, A.eq_pd]; rfl
-
-def smul {x : Spacetime4} (c : ℝ) (A : Jet1 x) : Jet1 x where
-  fn := fun y => c * A.fn y
-  pj := A.pj.smul c
-  eq_val := by dsimp [PolyJet1.smul]; rw [A.eq_val]
-  diff := (differentiableAt_const c).fun_mul A.diff
-  eq_pd := fun α => by rw [partialDeriv_const_mul c A.diff α, A.eq_pd]; rfl
-
-def mul {x : Spacetime4} (A B : Jet1 x) : Jet1 x where
-  fn := fun y => A.fn y * B.fn y
-  pj := A.pj.mul B.pj
-  eq_val := by dsimp [PolyJet1.mul]; rw [A.eq_val, B.eq_val]
-  diff := A.diff.fun_mul B.diff
-  eq_pd := fun α => by
-    rw [partialDeriv_mul A.diff B.diff α, A.eq_pd, B.eq_pd, A.eq_val, B.eq_val]; rfl
-
-end Jet1
 
 theorem hasDerivAt_comp_spacetime4 {F : Spacetime4 → ℝ} {γ : ℝ → Spacetime4}
     {γ' : Spacetime4} {t₀ : ℝ}
@@ -1766,11 +1681,6 @@ theorem continuousOn_fst_slice {f : ℝ × ℝ → ℝ} {S T : Set ℝ} {y : ℝ
     (hy : y ∈ T) (hf : ContinuousOn f (S ×ˢ T)) :
     ContinuousOn (fun x => f (x, y)) S :=
   hf.comp (continuous_id.prodMk continuous_const).continuousOn fun _ hx => ⟨hx, hy⟩
-
-theorem continuousOn_snd_slice {f : ℝ × ℝ → ℝ} {S T : Set ℝ} {x : ℝ}
-    (hx : x ∈ S) (hf : ContinuousOn f (S ×ˢ T)) :
-    ContinuousOn (fun y => f (x, y)) T :=
-  hf.comp (continuous_const.prodMk continuous_id).continuousOn fun _ hy => ⟨hx, hy⟩
 
 theorem continuousOn_parametric_intervalIntegral {X : Type*} [TopologicalSpace X]
     {S : Set X} {f : X → ℝ → ℝ} {c d : ℝ} (hcd : c ≤ d)
@@ -3306,164 +3216,6 @@ theorem axialLambdaIBP_linearizedRicciWithin_eq_zero
   dsimp [F_bd]
   rw [h23_pt 1, h23_pt (-1)]
   exact axialAdjointPrimitiveExplicit_boundary_cancel dh₀ h₁ dh₁ dh₂ d2h₂
-
-theorem axialLambdaIBP_congr_on_cone {R₁ R₂ : Spacetime4 → MetricTensor4}
-    (heq : ∀ x ∈ SelfSimilarDoubleCone, R₁ x = R₂ x) :
-    axialLambdaIBP R₁ = axialLambdaIBP R₂ := by
-  have hle : (-1 : ℝ) ≤ 1 := by norm_num
-  have hr13 : ∀ s ∈ Set.Icc (-1 : ℝ) 1,
-      ((5 / 12 : ℝ) * ∫ u in (-1 : ℝ)..1,
-        (-3 * u) * azimuthalAvg (fun φ =>
-          let x := unitRadiusEmbed s u φ
-          bilinearEval (R₁ x) ![0, x 1, x 2, x 3] (azimuthalKillingVec x))) =
-      ((5 / 12 : ℝ) * ∫ u in (-1 : ℝ)..1,
-        (-3 * u) * azimuthalAvg (fun φ =>
-          let x := unitRadiusEmbed s u φ
-          bilinearEval (R₂ x) ![0, x 1, x 2, x 3] (azimuthalKillingVec x))) := by
-    intro s hs
-    congr 1
-    refine intervalIntegral.integral_congr fun u hu => ?_
-    rw [Set.uIcc_of_le hle] at hu
-    congr 1
-    unfold azimuthalAvg
-    congr 1
-    refine intervalIntegral.integral_congr fun φ _ => ?_
-    dsimp
-    rw [heq _ (unitRadiusEmbed_mem_selfSimilarDoubleCone hs hu φ)]
-  have hr23 : ∀ s ∈ Set.Icc (-1 : ℝ) 1,
-      ((5 / 48 : ℝ) * ∫ u in (-1 : ℝ)..1,
-        (3 : ℝ) * azimuthalAvg (fun φ =>
-          let x := unitRadiusEmbed s u φ
-          bilinearEval (R₁ x) ![0, -x 3 * x 1, -x 3 * x 2, 1 - x 3 ^ 2]
-            (azimuthalKillingVec x))) =
-      ((5 / 48 : ℝ) * ∫ u in (-1 : ℝ)..1,
-        (3 : ℝ) * azimuthalAvg (fun φ =>
-          let x := unitRadiusEmbed s u φ
-          bilinearEval (R₂ x) ![0, -x 3 * x 1, -x 3 * x 2, 1 - x 3 ^ 2]
-            (azimuthalKillingVec x))) := by
-    intro s hs
-    congr 1
-    refine intervalIntegral.integral_congr fun u hu => ?_
-    rw [Set.uIcc_of_le hle] at hu
-    congr 1
-    unfold azimuthalAvg
-    congr 1
-    refine intervalIntegral.integral_congr fun φ _ => ?_
-    dsimp
-    rw [heq _ (unitRadiusEmbed_mem_selfSimilarDoubleCone hs hu φ)]
-  unfold axialLambdaIBP
-  dsimp
-  rw [hr23 1 ⟨by norm_num, le_rfl⟩, hr23 (-1) ⟨le_rfl, by norm_num⟩]
-  congr 1
-  refine intervalIntegral.integral_congr fun s hs => ?_
-  rw [Set.uIcc_of_le hle] at hs
-  rw [hr13 s hs, hr23 s hs]
-
-/-- Ambient corollary on `{x ∈ ℝ⁴ : 0 < spatialRadiusSq x}`: for every `C²` symmetric
-degree-0-homogeneous (`L_K h = 2 h`) `4 × 4` Cartesian metric perturbation `h` on `{r > 0}`,
-`axialLambdaIBP (linearizedRicci h) = 0`. -/
-theorem axialLambdaIBP_linearizedRicci_eq_zero
-    (h : Spacetime4 → MetricTensor4)
-    (hC2 : ∀ μ ν : Fin 4, ContDiffOn ℝ 2 (fun x => h x μ ν)
-      {x : Spacetime4 | 0 < spatialRadiusSq x})
-    (hsym : ∀ x : Spacetime4, 0 < spatialRadiusSq x → (h x).IsSymm)
-    (hhom : ∀ x : Spacetime4, 0 < spatialRadiusSq x →
-      lieDerivMetric homotheticVec h x = (2 : ℝ) • h x) :
-    axialLambdaIBP (linearizedRicci h) = 0 := by
-  have hU_open : IsOpen {x : Spacetime4 | 0 < spatialRadiusSq x} := by
-    have hc : Continuous spatialRadiusSq := by unfold spatialRadiusSq; fun_prop
-    exact isOpen_lt continuous_const hc
-  have hC2_cone : ∀ μ ν : Fin 4, ContDiffOn ℝ 2 (fun x => h x μ ν) SelfSimilarDoubleCone :=
-    fun μ ν => (hC2 μ ν).mono fun _ hx => hx.1
-  have hpd1 : ∀ μ ν α : Fin 4, ∀ x ∈ SelfSimilarDoubleCone,
-      partialDerivWithin SelfSimilarDoubleCone (fun y => h y μ ν) α x =
-        partialDeriv (fun y => h y μ ν) α x := by
-    intro μ ν α x hx
-    have hdiff : DifferentiableAt ℝ (fun y => h y μ ν) x :=
-      ((hC2 μ ν).contDiffAt (hU_open.mem_nhds hx.1)).differentiableAt (by norm_num)
-    rw [partialDerivWithin, partialDeriv,
-      hdiff.fderivWithin (uniqueDiffOn_selfSimilarDoubleCone x hx)]
-  have hhom_cone : ∀ x ∈ SelfSimilarDoubleCone,
-      lieDerivMetricWithin SelfSimilarDoubleCone homotheticVec h x = (2 : ℝ) • h x := by
-    intro x hx
-    rw [← hhom x hx.1]
-    ext μ ν
-    simp only [lieDerivMetricWithin, lieDerivMetric, Matrix.of_apply]
-    refine Finset.sum_congr rfl fun α _ => ?_
-    have hv_diff : ∀ β : Fin 4, DifferentiableAt ℝ (fun y : Spacetime4 => homotheticVec y β) x :=
-      fun β => differentiableAt_coord β x
-    have hvp : ∀ β σ : Fin 4,
-        partialDerivWithin SelfSimilarDoubleCone (fun y => homotheticVec y β) σ x =
-          partialDeriv (fun y => homotheticVec y β) σ x := by
-      intro β σ
-      rw [partialDerivWithin, partialDeriv,
-        (hv_diff β).fderivWithin (uniqueDiffOn_selfSimilarDoubleCone x hx)]
-    rw [hpd1 μ ν α x hx, hvp α μ, hvp α ν]
-  have hchr_eq : ∀ γ α β : Fin 4,
-      Set.EqOn (fun y => linearizedChristoffelWithin SelfSimilarDoubleCone h y γ α β)
-        (fun y => linearizedChristoffel h y γ α β) SelfSimilarDoubleCone := by
-    intro γ α β y hy
-    dsimp only []
-    unfold linearizedChristoffelWithin linearizedChristoffel
-    congr 1
-    refine Finset.sum_congr rfl fun δ _ => ?_
-    rw [hpd1 δ β α y hy, hpd1 δ α β y hy, hpd1 α β δ y hy]
-  have hR_eq : ∀ x ∈ SelfSimilarDoubleCone,
-      linearizedRicci h x = linearizedRicciWithin SelfSimilarDoubleCone h x := by
-    intro x hx
-    have hd1_diff : ∀ μ ν ρ : Fin 4,
-        DifferentiableAt ℝ (fun y => partialDeriv (fun z => h z μ ν) ρ y) x := by
-      intro μ ν ρ
-      have hF : ContDiffAt ℝ 2 (fun z => h z μ ν) x :=
-        (hC2 μ ν).contDiffAt (hU_open.mem_nhds hx.1)
-      let L : (Spacetime4 →L[ℝ] ℝ) →L[ℝ] ℝ :=
-        ContinuousLinearMap.apply ℝ ℝ (Pi.single ρ (1 : ℝ))
-      exact L.differentiableAt.comp x
-        ((hF.fderiv_right (m := 1) (by norm_num)).differentiableAt one_ne_zero)
-    have hchr_diff : ∀ γ σ τ : Fin 4,
-        DifferentiableAt ℝ (fun y => linearizedChristoffel h y γ σ τ) x := by
-      intro γ σ τ
-      unfold linearizedChristoffel
-      refine (differentiableAt_const _).fun_mul ?_
-      have hsum : (fun y => ∑ δ : Fin 4, minkowskiMetric γ δ *
-          (partialDeriv (fun z => h z δ τ) σ y + partialDeriv (fun z => h z δ σ) τ y -
-            partialDeriv (fun z => h z σ τ) δ y)) =
-          fun y =>
-            ((minkowskiMetric γ 0 * (partialDeriv (fun z => h z 0 τ) σ y +
-                partialDeriv (fun z => h z 0 σ) τ y - partialDeriv (fun z => h z σ τ) 0 y) +
-              minkowskiMetric γ 1 * (partialDeriv (fun z => h z 1 τ) σ y +
-                partialDeriv (fun z => h z 1 σ) τ y - partialDeriv (fun z => h z σ τ) 1 y)) +
-              minkowskiMetric γ 2 * (partialDeriv (fun z => h z 2 τ) σ y +
-                partialDeriv (fun z => h z 2 σ) τ y - partialDeriv (fun z => h z σ τ) 2 y)) +
-              minkowskiMetric γ 3 * (partialDeriv (fun z => h z 3 τ) σ y +
-                partialDeriv (fun z => h z 3 σ) τ y - partialDeriv (fun z => h z σ τ) 3 y) := by
-        funext y; rw [Fin.sum_univ_four]
-      rw [hsum]
-      have ht : ∀ δ : Fin 4, DifferentiableAt ℝ (fun y =>
-          minkowskiMetric γ δ * (partialDeriv (fun z => h z δ τ) σ y +
-            partialDeriv (fun z => h z δ σ) τ y - partialDeriv (fun z => h z σ τ) δ y)) x :=
-        fun δ => (differentiableAt_const _).fun_mul
-          (((hd1_diff δ τ σ).fun_add (hd1_diff δ σ τ)).fun_sub (hd1_diff σ τ δ))
-      exact (((ht 0).fun_add (ht 1)).fun_add (ht 2)).fun_add (ht 3)
-    ext α β
-    simp only [linearizedRicci, linearizedRicciWithin, Matrix.of_apply]
-    refine Finset.sum_congr rfl fun γ _ => ?_
-    have hp1 : partialDerivWithin SelfSimilarDoubleCone
-        (fun y => linearizedChristoffelWithin SelfSimilarDoubleCone h y γ α β) γ x =
-        partialDeriv (fun y => linearizedChristoffel h y γ α β) γ x := by
-      unfold partialDerivWithin partialDeriv
-      rw [fderivWithin_congr (hchr_eq γ α β) (hchr_eq γ α β hx),
-        (hchr_diff γ α β).fderivWithin (uniqueDiffOn_selfSimilarDoubleCone x hx)]
-    have hp2 : partialDerivWithin SelfSimilarDoubleCone
-        (fun y => linearizedChristoffelWithin SelfSimilarDoubleCone h y γ α γ) β x =
-        partialDeriv (fun y => linearizedChristoffel h y γ α γ) β x := by
-      unfold partialDerivWithin partialDeriv
-      rw [fderivWithin_congr (hchr_eq γ α γ) (hchr_eq γ α γ hx),
-        (hchr_diff γ α γ).fderivWithin (uniqueDiffOn_selfSimilarDoubleCone x hx)]
-    rw [hp1, hp2]
-  rw [axialLambdaIBP_congr_on_cone hR_eq]
-  exact axialLambdaIBP_linearizedRicciWithin_eq_zero h hC2_cone
-    (fun x hx => hsym x hx.1) hhom_cone
 
 end
 

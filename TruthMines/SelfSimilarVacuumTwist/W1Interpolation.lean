@@ -47,17 +47,6 @@ structure IBPKernel (m j : ℕ) where
   abs_K_le : ∀ τ ∈ Set.Icc (0 : ℝ) 1, |P (Fin.last m) τ| ≤ 110000000
   abs_W_le : ∀ τ ∈ Set.Icc (0 : ℝ) 1, |P 0 τ| ≤ 110000000
 
-theorem abs_pow_le_one_on_unit {τ : ℝ} (hτ : τ ∈ Set.Icc (0 : ℝ) 1) (k : ℕ) :
-    |τ ^ k| ≤ 1 := by
-  rw [abs_of_nonneg (pow_nonneg hτ.1 k)]
-  exact pow_le_one₀ hτ.1 hτ.2
-
-theorem abs_poly_term_le {c τ : ℝ} (hτ : τ ∈ Set.Icc (0 : ℝ) 1) (k : ℕ) :
-    |c * τ ^ k| ≤ |c| := by
-  rw [abs_mul]
-  calc |c| * |τ ^ k| ≤ |c| * 1 := mul_le_mul_of_nonneg_left (abs_pow_le_one_on_unit hτ k) (abs_nonneg c)
-    _ = |c| := mul_one _
-
 /-- Generic 1D telescoping integration-by-parts bound on `[0, 1]`. -/
 theorem IBPKernel.abs_eval_zero_le {m j : ℕ} (hm : 1 ≤ m) (hj : j < m)
     (K : IBPKernel m j) (ψ : Fin (m + 1) → ℝ → ℝ) {M : ℝ} (_hM_nn : 0 ≤ M)
@@ -2053,18 +2042,6 @@ lemma apply_inv (P : SignedCoordPerm) (x : Spacetime4) : P.apply (P.inv.apply x)
   calc P.sgn μ * (P.sgn μ * x μ) = P.sgn μ ^ 2 * x μ := by ring
     _ = 1 * x μ := by rw [hs]
     _ = x μ := one_mul _
-
-lemma inv_apply (P : SignedCoordPerm) (x : Spacetime4) : P.inv.apply (P.apply x) = x := by
-  ext μ; simp only [apply, inv, Equiv.apply_symm_apply]
-  have hs := P.sgn_sq (P.perm.symm μ)
-  calc P.sgn (P.perm.symm μ) * (P.sgn (P.perm.symm μ) * x μ)
-      = P.sgn (P.perm.symm μ) ^ 2 * x μ := by ring
-    _ = 1 * x μ := by rw [hs]
-    _ = x μ := one_mul _
-
-lemma apply_smul (P : SignedCoordPerm) (c : ℝ) (x : Spacetime4) :
-    P.apply (c • x) = c • P.apply x := by
-  ext μ; simp only [apply, Pi.smul_apply, smul_eq_mul]; ring
 
 lemma apply_basisVec (P : SignedCoordPerm) (ν : Fin 4) :
     P.apply (Pi.single ν (1 : ℝ)) = P.sgn (P.perm.symm ν) • Pi.single (P.perm.symm ν) (1 : ℝ) := by

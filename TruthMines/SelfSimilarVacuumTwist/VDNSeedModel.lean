@@ -314,31 +314,6 @@ theorem fgVDNLinearWave_eq_zero_on_incomingNullCone {x : Spacetime4}
     hx.2]
   fin_cases μ <;> fin_cases ν <;> (simp; try (field_simp [hr_ne]; ring))
 
-/-- Exact finite-`ε` invariance of `g(K, K)` under `azimuthalShiftMap (-ε)`:
-because `Ψ_{-ε}` commutes with homothetic dilations `x ↦ c • x`, its differential maps `K(x)`
-to `K(Ψ_{-ε}(x))`, so `(Ψ_{-ε}^* g)_x(K(x), K(x)) = g_{Ψ_{-ε}(x)}(K(Ψ_{-ε}(x)), K(Ψ_{-ε}(x)))`. -/
-theorem pullbackMetric_azimuthalShiftMap_homotheticVec_quad (ε : ℝ)
-    (g : Spacetime4 → MetricTensor4) {x : Spacetime4} (hx : x ∈ SpatialNonzero) :
-    dotProduct (homotheticVec x)
-      (Matrix.mulVec (pullbackMetric (azimuthalShiftMap (-ε)) g x) (homotheticVec x)) =
-    dotProduct (homotheticVec (azimuthalShiftMap (-ε) x))
-      (Matrix.mulVec (g (azimuthalShiftMap (-ε) x))
-        (homotheticVec (azimuthalShiftMap (-ε) x))) := by
-  have hJK : Matrix.mulVec (jacobianMat (azimuthalShiftMap (-ε)) x) (homotheticVec x) =
-      homotheticVec (azimuthalShiftMap (-ε) x) := by
-    ext α
-    rw [Matrix.mulVec, dotProduct]
-    simpa [homotheticVec, mul_comm] using radialDeriv_azimuthalShiftMap (-ε) hx α
-  simp only [pullbackMetric, dotProduct, Matrix.mulVec, Fin.sum_univ_four,
-    Matrix.mul_apply, Matrix.transpose_apply]
-  have h0 := congrFun hJK 0
-  have h1 := congrFun hJK 1
-  have h2 := congrFun hJK 2
-  have h3 := congrFun hJK 3
-  simp only [Matrix.mulVec, dotProduct, Fin.sum_univ_four] at h0 h1 h2 h3
-  rw [← h0, ← h1, ← h2, ← h3]
-  ring
-
 /-! ## Part 2: `BoundedC2Ambient` Algebra, Smoothness, and Compactness Bounds on `W₁` -/
 
 /-- Ambient `C²` bound on `UnitRadiusDoubleConeSlice` (`W₁`) for scalar functions `C²` on the
@@ -609,33 +584,6 @@ theorem partialDerivWithin_cone_eq_partialDeriv_of_differentiableAt
     partialDerivWithin SelfSimilarDoubleCone f κ y = partialDeriv f κ y := by
   rw [partialDerivWithin, partialDeriv,
     hf.hasFDerivAt.hasFDerivWithinAt.fderivWithin (uniqueDiffOn_selfSimilarDoubleCone y hy)]
-
-theorem boundedC2WithinOnUnitSlice_of_boundedC2Ambient
-    {k : Spacetime4 → MetricTensor4} {B : ℝ}
-    (hk : ∀ μ ν : Fin 4, BoundedC2Ambient (fun x => k x μ ν) B) :
-    BoundedC2WithinOnUnitSlice k B := by
-  intro x hx μ ν
-  have hx_cone : x ∈ SelfSimilarDoubleCone := by
-    refine ⟨?_, ?_⟩
-    · rw [hx.1]; norm_num
-    · rw [hx.1]; have h1 := abs_le.mp hx.2; nlinarith
-  have hx_sp : x ∈ SpatialNonzero := selfSimilarDoubleCone_subset_spatialNonzero hx_cone
-  rcases (hk μ ν).2 x hx with ⟨h0, h1, h2⟩
-  refine ⟨h0, fun κ => ?_, fun κ τ => ?_⟩
-  · rw [partialDerivWithin_cone_eq_partialDeriv_of_differentiableAt hx_cone
-      ((hk μ ν).differentiableAt hx_sp) κ]
-    exact h1 κ
-  · have hev : (fun z => partialDerivWithin SelfSimilarDoubleCone (fun y => k y μ ν) κ z) =ᶠ[𝓝[SelfSimilarDoubleCone] x]
-        fun z => partialDeriv (fun y => k y μ ν) κ z := by
-      filter_upwards [self_mem_nhdsWithin] with z hz
-      exact partialDerivWithin_cone_eq_partialDeriv_of_differentiableAt hz
-        ((hk μ ν).differentiableAt (selfSimilarDoubleCone_subset_spatialNonzero hz)) κ
-    rw [partialDerivWithin, hev.fderivWithin_eq (hev.self_of_nhdsWithin hx_cone)]
-    change |partialDerivWithin SelfSimilarDoubleCone
-      (fun z => partialDeriv (fun y => k y μ ν) κ z) τ x| ≤ B
-    rw [partialDerivWithin_cone_eq_partialDeriv_of_differentiableAt hx_cone
-      ((hk μ ν).differentiableAt_pd hx_sp κ) τ]
-    exact h2 κ τ
 
 theorem contDiffAt_fgVDNGaugeVec_coord (n : WithTop ℕ∞) (α : Fin 4)
     {x : Spacetime4} (hx : x ∈ SpatialNonzero) :

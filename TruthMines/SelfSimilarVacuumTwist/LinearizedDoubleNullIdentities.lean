@@ -917,35 +917,6 @@ theorem isZeroHomogOnCone_dnGamma {n : ℕ} (hn : 1 ≤ n) {H : Spacetime4 → M
         (isZeroHomogOnCone_const _) (isZeroHomogOnCone_dnTrG hn hH))
       (isZeroHomogOnCone_sphereProjVec i j.succ))
 
-/-- Spatial partial derivative decomposition on `UnitRadiusDoubleConeSlice` for any `0`-homogeneous
-scalar field `F`: `∂^W_{i+1} F(x) = -x₀ x_{i+1} ∂^W_0 F(x) + P_i^W F(x)`. -/
-theorem partialDerivWithin_succ_eq_on_unitSlice {F : Spacetime4 → ℝ}
-    (hHom : IsZeroHomogOnCone F) {x : Spacetime4}
-    (hx : x ∈ UnitRadiusDoubleConeSlice) (i : Fin 3) :
-    partialDerivWithin SelfSimilarDoubleCone F i.succ x =
-      -x 0 * x i.succ * dtWithin F x + sphereProjDerivWithin i F x := by
-  have hx_cone := unitRadiusDoubleConeSlice_subset_selfSimilarDoubleCone hx
-  have heul := hHom x hx_cone
-  rw [Fin.sum_univ_four] at heul
-  unfold sphereProjDerivWithin dtWithin
-  rw [Fin.sum_univ_four]
-  simp only [sphereProjVec_zero, zero_mul, zero_add]
-  change _ = -x 0 * x i.succ * partialDerivWithin SelfSimilarDoubleCone F 0 x +
-    (sphereProjVec i x (0 : Fin 3).succ * partialDerivWithin SelfSimilarDoubleCone F 1 x +
-      sphereProjVec i x (1 : Fin 3).succ * partialDerivWithin SelfSimilarDoubleCone F 2 x +
-      sphereProjVec i x (2 : Fin 3).succ * partialDerivWithin SelfSimilarDoubleCone F 3 x)
-  simp only [sphereProjVec_succ, hx.1, div_one]
-  fin_cases i
-  · simp only [fin3_mk_zero, fin3_succ_zero, fin3_succ_one, fin3_succ_two,
-      Fin.isValue, Fin.reduceEq, ↓reduceIte]
-    linear_combination x 1 * heul
-  · simp only [fin3_mk_one, fin3_succ_zero, fin3_succ_one, fin3_succ_two,
-      Fin.isValue, Fin.reduceEq, ↓reduceIte]
-    linear_combination x 2 * heul
-  · simp only [fin3_mk_two, fin3_succ_zero, fin3_succ_one, fin3_succ_two,
-      Fin.isValue, Fin.reduceEq, ↓reduceIte]
-    linear_combination x 3 * heul
-
 /-- Value + gradient + Hessian `2`-jet bundle at a point `x : Spacetime4`. -/
 structure Jet2Val where
   v : ℝ

@@ -117,15 +117,6 @@ noncomputable def sphereProjVec (i : Fin 3) (x : Spacetime4) : Spacetime4 :=
 def IsSphereTangentVec (x Y : Spacetime4) : Prop :=
   Y 0 = 0 ∧ x 1 * Y 1 + x 2 * Y 2 + x 3 * Y 3 = 0
 
-theorem so3Gen_two_eq_azimuthalKillingVec (x : Spacetime4) :
-    so3Gen 2 x = azimuthalKillingVec x := by
-  ext μ
-  fin_cases μ <;> rfl
-
-theorem isSphereTangentVec_so3Gen (k : Fin 3) (x : Spacetime4) :
-    IsSphereTangentVec x (so3Gen k x) := by
-  fin_cases k <;> simp [IsSphereTangentVec] <;> ring
-
 @[simp] theorem sphereProjVec_zero (i : Fin 3) (x : Spacetime4) :
     sphereProjVec i x 0 = 0 := by
   simp [sphereProjVec]
@@ -246,18 +237,6 @@ theorem dvCovec_dot_incomingNullGen {x : Spacetime4} (hx : x ∈ SpatialNonzero)
   simp only [dotProduct, Fin.sum_univ_four, dvCovec,
     fin4Select_zero, fin4Select_one, fin4Select_two, fin4Select_three,
     incomingNullGen_zero, incomingNullGen_one, incomingNullGen_two, incomingNullGen_three]
-  field_simp [hr_ne]
-  linarith [hr_sq]
-
-theorem dvCovec_dot_outgoingNullGen {x : Spacetime4} (hx : x ∈ SpatialNonzero) :
-    dotProduct (dvCovec x) (outgoingNullGen x) = 1 := by
-  have hr_pos : 0 < spatialRadius x := Real.sqrt_pos.mpr hx
-  have hr_ne : spatialRadius x ≠ 0 := ne_of_gt hr_pos
-  have hr_sq : spatialRadius x ^ 2 = x 1 ^ 2 + x 2 ^ 2 + x 3 ^ 2 :=
-    Real.sq_sqrt (le_of_lt hx)
-  simp only [dotProduct, Fin.sum_univ_four, dvCovec,
-    fin4Select_zero, fin4Select_one, fin4Select_two, fin4Select_three,
-    outgoingNullGen_zero, outgoingNullGen_one, outgoingNullGen_two, outgoingNullGen_three]
   field_simp [hr_ne]
   linarith [hr_sq]
 
@@ -621,19 +600,6 @@ theorem isVShiftDoubleNullVacuumMetric_minkowski :
   · intro x hx
     rw [bilinearEval_minkowski_incoming_outgoing hx.1]
     norm_num
-
-theorem hasIncomingFGQuadrupoleData_minkowski :
-    HasIncomingFGQuadrupoleData (fun _ => minkowskiMetric) 0 := by
-  refine ⟨?_, ?_, ?_⟩
-  · intro x hx
-    exact bilinearEval_minkowski_incoming_outgoing hx.1
-  · intro x _ i j
-    rfl
-  · intro x _ i j
-    have hD0 : outgoingNullDerivWithin (fun _ => minkowskiMetric) x = 0 := by
-      ext μ ν
-      simp [outgoingNullDerivWithin, partialDerivWithin_const]
-    simp [hD0, bilinearEval]
 
 /-- Canonical equatorial incoming-cone test point `(-1, 1, 0, 0) ∈ IncomingNullCone`. -/
 def sampleIncomingConePoint : Spacetime4 :=

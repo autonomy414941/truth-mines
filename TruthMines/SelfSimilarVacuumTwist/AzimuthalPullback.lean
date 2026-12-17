@@ -150,11 +150,6 @@ noncomputable def fgVShiftCartesianAngle (x : Spacetime4) : ℝ :=
     (5 * spatialRadiusSq x - 2 * x 0 * spatialRadius x - x 0 ^ 2) * x 3 /
     (2 * spatialRadiusSq x ^ 2)
 
-theorem fgVShiftCartesianAngle_incomingCone {x : Spacetime4}
-    (hx : x 0 = -spatialRadius x) :
-    fgVShiftCartesianAngle x = 0 := by
-  simp [fgVShiftCartesianAngle, hx]
-
 theorem fgVShiftCartesianAngle_smul {c : ℝ} (hc : 0 < c) (x : Spacetime4) :
     fgVShiftCartesianAngle (c • x) = fgVShiftCartesianAngle x := by
   have hr2_smul : spatialRadiusSq (c • x) = c ^ 2 * spatialRadiusSq x := by
@@ -269,10 +264,6 @@ theorem azimuthalShiftMap_zero (x : Spacetime4) :
 theorem azimuthalShiftMap_neg_left (ε : ℝ) (x : Spacetime4) :
     azimuthalShiftMap (-ε) (azimuthalShiftMap ε x) = x := by
   rw [azimuthalShiftMap_add, neg_add_cancel, azimuthalShiftMap_zero]
-
-theorem azimuthalShiftMap_neg_right (ε : ℝ) (x : Spacetime4) :
-    azimuthalShiftMap ε (azimuthalShiftMap (-ε) x) = x := by
-  rw [azimuthalShiftMap_add, add_neg_cancel, azimuthalShiftMap_zero]
 
 theorem azimuthalShiftMap_smul (ε : ℝ) {c : ℝ} (hc : 0 < c) (x : Spacetime4) :
     azimuthalShiftMap ε (c • x) = c • azimuthalShiftMap ε x := by

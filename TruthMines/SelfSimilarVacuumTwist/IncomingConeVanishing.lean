@@ -60,18 +60,6 @@ def BoundedCkWithinOnUnitSlice (k : ℕ) (M : Spacetime4 → MetricTensor4) (B :
   ∀ x ∈ UnitRadiusDoubleConeSlice, ∀ μ ν : Fin 4, ∀ I : List (Fin 4), I.length ≤ k →
     |iteratedPDWithin I (fun y => M y μ ν) x| ≤ B
 
-theorem boundedCkWithinOnUnitSlice_mono_k {k₁ k₂ : ℕ} (hk : k₁ ≤ k₂)
-    {M : Spacetime4 → MetricTensor4} {B : ℝ}
-    (hM : BoundedCkWithinOnUnitSlice k₂ M B) :
-    BoundedCkWithinOnUnitSlice k₁ M B :=
-  fun x hx μ ν I hlen => hM x hx μ ν I (le_trans hlen hk)
-
-theorem boundedCkWithinOnUnitSlice_mono_bound {k : ℕ}
-    {M : Spacetime4 → MetricTensor4} {B₁ B₂ : ℝ}
-    (hM : BoundedCkWithinOnUnitSlice k M B₁) (hB : B₁ ≤ B₂) :
-    BoundedCkWithinOnUnitSlice k M B₂ :=
-  fun x hx μ ν I hlen => le_trans (hM x hx μ ν I hlen) hB
-
 /-- Exact equivalence between `BoundedCkWithinOnUnitSlice 2` and `BoundedC2WithinOnUnitSlice`. -/
 theorem boundedCkWithinOnUnitSlice_two_iff (M : Spacetime4 → MetricTensor4) (B : ℝ) :
     BoundedCkWithinOnUnitSlice 2 M B ↔ BoundedC2WithinOnUnitSlice M B := by

@@ -239,10 +239,6 @@ def fgWaveFactor1Num (μ : Fin 4) (x : Spacetime4) : ℝ :=
 def azimCoord (μ : Fin 4) : Spacetime4 → ℝ :=
   fin4Select (fun _ => 0) (fun x => -x 2) (fun x => x 1) (fun _ => 0) μ
 
-theorem azimuthalKillingVec_eq_azimCoord (μ : Fin 4) (x : Spacetime4) :
-    azimuthalKillingVec x μ = azimCoord μ x := by
-  fin_cases μ <;> rfl
-
 def fgQuadrupoleNum (μ ν : Fin 4) (x : Spacetime4) : ℝ :=
   fgWaveFactor1Num μ x * azimCoord ν x +
     azimCoord μ x * fgWaveFactor1Num ν x
@@ -798,105 +794,6 @@ noncomputable def linearizedRicciWithin (U : Set Spacetime4)
     ∑ γ : Fin 4,
       (partialDerivWithin U (fun y => linearizedChristoffelWithin U h y γ α β) γ x -
         partialDerivWithin U (fun y => linearizedChristoffelWithin U h y γ α γ) β x)
-
-/-- Exact `ε`-derivative of the nonlinear Christoffel symbols `christoffel (η + ε h)` at `ε = 0`
-equals `linearizedChristoffel h`. -/
-theorem hasDerivAt_christoffel_minkowski (h : Spacetime4 → MetricTensor4)
-    (x : Spacetime4) (hd : ∀ μ ν : Fin 4, DifferentiableAt ℝ (fun y => h y μ ν) x)
-    (γ α β : Fin 4) :
-    HasDerivAt (fun ε : ℝ => christoffel (fun y => minkowskiMetric + ε • h y) x γ α β)
-      (linearizedChristoffel h x γ α β) 0 := by
-  have hp : ∀ μ ν σ : Fin 4, ∀ ε : ℝ,
-      partialDeriv (fun y => (minkowskiMetric + ε • h y) μ ν) σ x =
-        ε * partialDeriv (fun y => h y μ ν) σ x := by
-    intro μ ν σ ε
-    let c₀ : ℝ := minkowskiMetric μ ν
-    have hfun : (fun y => (minkowskiMetric + ε • h y) μ ν) =
-        fun y => c₀ + ε * h y μ ν := by
-      funext y; simp [c₀, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
-    rw [hfun, partialDeriv_add (differentiableAt_const c₀)
-        ((differentiableAt_const ε).fun_mul (hd μ ν)),
-      partialDeriv_const, zero_add, partialDeriv_const_mul ε (hd μ ν)]
-  let F : ℝ → ℝ := fun ε =>
-    (1 / 2 : ℝ) * ∑ δ : Fin 4,
-      (minkowskiMetric + ε • h x)⁻¹ γ δ *
-        (partialDeriv (fun y => h y δ β) α x +
-          partialDeriv (fun y => h y δ α) β x -
-          partialDeriv (fun y => h y α β) δ x)
-  have hrew : (fun ε : ℝ => christoffel (fun y => minkowskiMetric + ε • h y) x γ α β) =
-      fun ε => ε * F ε := by
-    funext ε
-    unfold christoffel
-    simp_rw [hp]
-    have hsum :
-        (∑ δ : Fin 4,
-          (minkowskiMetric + ε • h x)⁻¹ γ δ *
-            (ε * partialDeriv (fun y => h y δ β) α x +
-              ε * partialDeriv (fun y => h y δ α) β x -
-              ε * partialDeriv (fun y => h y α β) δ x)) =
-        ε * (∑ δ : Fin 4,
-          (minkowskiMetric + ε • h x)⁻¹ γ δ *
-            (partialDeriv (fun y => h y δ β) α x +
-              partialDeriv (fun y => h y δ α) β x -
-              partialDeriv (fun y => h y α β) δ x)) := by
-      rw [Finset.mul_sum]
-      apply Finset.sum_congr rfl
-      intro δ _
-      ring
-    rw [hsum]
-    dsimp [F]
-    ring
-  have hF0 : F 0 = linearizedChristoffel h x γ α β := by
-    simp [F, linearizedChristoffel, minkowskiMetric_inv]
-  have hcont_inv : ContinuousAt (fun ε : ℝ => (minkowskiMetric + ε • h x)⁻¹) 0 := by
-    have hcontM : Continuous (fun ε : ℝ => minkowskiMetric + ε • h x) := by
-      apply continuous_matrix
-      intro i j
-      let a₀ : ℝ := minkowskiMetric i j
-      let b₀ : ℝ := h x i j
-      have hf : (fun ε : ℝ => (minkowskiMetric + ε • h x) i j) = fun ε => a₀ + ε * b₀ := by
-        funext ε; simp [a₀, b₀, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
-      rw [hf]
-      exact continuous_const.add (continuous_id.mul continuous_const)
-    have hrinv : ContinuousAt Ring.inverse (minkowskiMetric + (0 : ℝ) • h x).det := by
-      rw [Ring.inverse_eq_inv']
-      exact continuousAt_inv₀ (by simp [minkowskiMetric_det])
-    exact show ContinuousAt (Inv.inv ∘ fun ε : ℝ => minkowskiMetric + ε • h x) 0 from
-      ContinuousAt.comp (continuousAt_matrix_inv _ hrinv) hcontM.continuousAt
-  have hcontF : ContinuousAt F 0 := by
-    have hc : ∀ δ : Fin 4, ContinuousAt (fun ε : ℝ =>
-        (minkowskiMetric + ε • h x)⁻¹ γ δ *
-          (partialDeriv (fun y => h y δ β) α x +
-            partialDeriv (fun y => h y δ α) β x -
-            partialDeriv (fun y => h y α β) δ x)) 0 := by
-      intro δ
-      have hproj : Continuous (fun M : MetricTensor4 => M γ δ) := by fun_prop
-      exact (hproj.continuousAt.comp hcont_inv).mul continuousAt_const
-    have hF_eq : F = fun ε => (1 / 2 : ℝ) * (
-        (minkowskiMetric + ε • h x)⁻¹ γ 0 *
-          (partialDeriv (fun y => h y 0 β) α x + partialDeriv (fun y => h y 0 α) β x -
-            partialDeriv (fun y => h y α β) 0 x) +
-        (minkowskiMetric + ε • h x)⁻¹ γ 1 *
-          (partialDeriv (fun y => h y 1 β) α x + partialDeriv (fun y => h y 1 α) β x -
-            partialDeriv (fun y => h y α β) 1 x) +
-        (minkowskiMetric + ε • h x)⁻¹ γ 2 *
-          (partialDeriv (fun y => h y 2 β) α x + partialDeriv (fun y => h y 2 α) β x -
-            partialDeriv (fun y => h y α β) 2 x) +
-        (minkowskiMetric + ε • h x)⁻¹ γ 3 *
-          (partialDeriv (fun y => h y 3 β) α x + partialDeriv (fun y => h y 3 α) β x -
-            partialDeriv (fun y => h y α β) 3 x)) := by
-      funext ε
-      unfold F
-      rw [Fin.sum_univ_four]
-    rw [hF_eq]
-    exact continuousAt_const.mul ((((hc 0).add (hc 1)).add (hc 2)).add (hc 3))
-  rw [hrew, ← hF0, hasDerivAt_iff_tendsto_slope_zero]
-  have hslope : (fun t : ℝ => t⁻¹ • ((0 + t) * F (0 + t) - 0 * F 0)) =ᶠ[nhdsWithin 0 {0}ᶜ]
-      fun t => F t := by
-    filter_upwards [self_mem_nhdsWithin] with t ht
-    have ht0 : t ≠ 0 := ht
-    simp [smul_eq_mul, ht0]
-  exact (hcontF.mono_left nhdsWithin_le_nhds).congr' hslope.symm
 
 /-- Polynomial numerator of `(D Ric_η(g^(1)_FG))_{αβ}(x)` over `4 r⁹`. -/
 def fgLinearizedRicciPolyNum (α β : Fin 4) (x : Spacetime4) : ℝ :=

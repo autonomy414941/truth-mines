@@ -336,20 +336,6 @@ theorem w1L2Sq_congr_unitSlice {A B : Spacetime4 → ℝ}
   dsimp
   rw [hEq _ (unitRadiusEmbed_mem_unitSlice hs hu φ)]
 
-theorem w1L2Sq_const_mul (c : ℝ) (F : Spacetime4 → ℝ) :
-    w1L2Sq (fun x => c * F x) = c ^ 2 * w1L2Sq F := by
-  unfold w1L2Sq
-  have h1 : ∀ s : ℝ,
-      sphereAvg (fun t u φ => (c * F (unitRadiusEmbed t u φ)) ^ 2) s =
-        c ^ 2 * sphereAvg (fun t u φ => F (unitRadiusEmbed t u φ) ^ 2) s := by
-    intro s
-    have hrew : (fun t u φ => (c * F (unitRadiusEmbed t u φ)) ^ 2) =
-        fun t u φ => (fun _ => c ^ 2) t * F (unitRadiusEmbed t u φ) ^ 2 := by
-      funext t u φ; ring
-    rw [hrew, sphereAvg_s_mul]
-  simp_rw [h1]
-  exact intervalIntegral.integral_const_mul (c ^ 2) _
-
 theorem w1L2Sq_pointwise_sq_le {A B : Spacetime4 → ℝ} {K : ℝ}
     (hA : ContinuousOn A SelfSimilarDoubleCone)
     (hB : ContinuousOn B SelfSimilarDoubleCone)
@@ -374,69 +360,6 @@ theorem w1L2Sq_pointwise_sq_le {A B : Spacetime4 → ℝ} {K : ℝ}
     exact intervalIntegral.integral_const_mul K _
   rw [hpull] at hmain
   exact hmain
-
-theorem w1L2Sq_add_le {A B : Spacetime4 → ℝ}
-    (hA : ContinuousOn A SelfSimilarDoubleCone)
-    (hB : ContinuousOn B SelfSimilarDoubleCone) :
-    w1L2Sq (fun x => A x + B x) ≤ 2 * w1L2Sq A + 2 * w1L2Sq B := by
-  have hAc : ContOnCube (fun s u φ => A (unitRadiusEmbed s u φ) ^ 2) := (ContOnCube.embed hA).pow 2
-  have hBc : ContOnCube (fun s u φ => B (unitRadiusEmbed s u φ) ^ 2) := (ContOnCube.embed hB).pow 2
-  have hSumc : ContOnCube (fun s u φ => (A (unitRadiusEmbed s u φ) + B (unitRadiusEmbed s u φ)) ^ 2) :=
-    ((ContOnCube.embed hA).add (ContOnCube.embed hB)).pow 2
-  have hRhsc : ContOnCube (fun s u φ =>
-      2 * A (unitRadiusEmbed s u φ) ^ 2 + 2 * B (unitRadiusEmbed s u φ) ^ 2) :=
-    ((ContOnCube.const 2).mul hAc).add ((ContOnCube.const 2).mul hBc)
-  have hle : (-1 : ℝ) ≤ 1 := by norm_num
-  have hmain := hSumc.integral_sphereAvg_le_of_fiber_le hRhsc fun u hu φ hφ => by
-    refine intervalIntegral.integral_mono_on hle
-      (intervalIntegrable_of_continuousOn_Icc hle (hSumc.continuousOn_s hu hφ))
-      (intervalIntegrable_of_continuousOn_Icc hle (hRhsc.continuousOn_s hu hφ))
-      fun s _ => by nlinarith [sq_nonneg (A (unitRadiusEmbed s u φ) - B (unitRadiusEmbed s u φ))]
-  have hsplit : (∫ s in (-1 : ℝ)..1,
-      sphereAvg (fun t u φ =>
-        2 * A (unitRadiusEmbed t u φ) ^ 2 + 2 * B (unitRadiusEmbed t u φ) ^ 2) s) =
-      2 * w1L2Sq A + 2 * w1L2Sq B := by
-    have hcongr : ∀ s ∈ Set.uIcc (-1 : ℝ) 1,
-        sphereAvg (fun t u φ =>
-          2 * A (unitRadiusEmbed t u φ) ^ 2 + 2 * B (unitRadiusEmbed t u φ) ^ 2) s =
-        2 * sphereAvg (fun t u φ => A (unitRadiusEmbed t u φ) ^ 2) s +
-          2 * sphereAvg (fun t u φ => B (unitRadiusEmbed t u φ) ^ 2) s := by
-      intro s hs; rw [Set.uIcc_of_le hle] at hs
-      rw [((ContOnCube.const 2).mul hAc).sphereAvg_add ((ContOnCube.const 2).mul hBc) hs,
-        sphereAvg_s_mul (fun _ => (2 : ℝ)), sphereAvg_s_mul (fun _ => (2 : ℝ))]
-    have hiA : IntervalIntegrable
-        (fun x => 2 * sphereAvg (fun t u φ => A (unitRadiusEmbed t u φ) ^ 2) x) volume (-1 : ℝ) 1 :=
-      (intervalIntegrable_of_continuousOn_Icc hle hAc.continuousOn_sphereAvg).const_mul 2
-    have hiB : IntervalIntegrable
-        (fun x => 2 * sphereAvg (fun t u φ => B (unitRadiusEmbed t u φ) ^ 2) x) volume (-1 : ℝ) 1 :=
-      (intervalIntegrable_of_continuousOn_Icc hle hBc.continuousOn_sphereAvg).const_mul 2
-    rw [intervalIntegral.integral_congr hcongr,
-      intervalIntegral.integral_add hiA hiB,
-      intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul]
-    rfl
-  rw [hsplit] at hmain; exact hmain
-
-theorem w1L2Sq_sub_le {A B : Spacetime4 → ℝ}
-    (hA : ContinuousOn A SelfSimilarDoubleCone)
-    (hB : ContinuousOn B SelfSimilarDoubleCone) :
-    w1L2Sq (fun x => A x - B x) ≤ 2 * w1L2Sq A + 2 * w1L2Sq B := by
-  have hrew : (fun x => A x - B x) = fun x => A x + (-1 : ℝ) * B x := by funext x; ring
-  rw [hrew]
-  have h := w1L2Sq_add_le (B := fun x => (-1 : ℝ) * B x) hA (continuousOn_const.mul hB)
-  rw [w1L2Sq_const_mul (-1 : ℝ) B] at h
-  linarith
-
-theorem w1L2Sq_fin3_sum_le {F : Fin 3 → Spacetime4 → ℝ}
-    (hF : ∀ i : Fin 3, ContinuousOn (F i) SelfSimilarDoubleCone) :
-    w1L2Sq (fun x => ∑ i : Fin 3, F i x) ≤ 4 * ∑ i : Fin 3, w1L2Sq (F i) := by
-  have hrew : (fun x => ∑ i : Fin 3, F i x) = fun x => (F 0 x + F 1 x) + F 2 x := by
-    funext x; simp [Fin.sum_univ_three]
-  rw [hrew]
-  have h1 := w1L2Sq_add_le (A := fun x => F 0 x + F 1 x) ((hF 0).add (hF 1)) (hF 2)
-  have h2 := w1L2Sq_add_le (hF 0) (hF 1)
-  have hnn2 : 0 ≤ w1L2Sq (F 2) := w1L2Sq_nonneg (hF 2)
-  rw [Fin.sum_univ_three]
-  linarith
 
 theorem integral_sphereAvg_swap_subinterval {a b : ℝ}
     (_ha : -1 ≤ a) (hab : a ≤ b) (_hb : b ≤ 1)
@@ -849,7 +772,7 @@ theorem w1_biweighted_hardy {F : Spacetime4 → ℝ}
 /-! ## Part 2A: Global `W₁` Axial Curl Wave and `SO(3)` Gradient Energy Estimate -/
 
 private lemma poincare_from_left_subinterval {q q' : ℝ → ℝ} {a A : ℝ}
-    (ha : -1 ≤ a) (hab : a ≤ 1) (hA : 0 ≤ A)
+    (ha : -1 ≤ a) (hab : a ≤ 1) (_hA : 0 ≤ A)
     (hq_cont : ContinuousOn q (Set.Icc a 1))
     (hq'_cont : ContinuousOn q' (Set.Icc a 1))
     (hderiv : ∀ s ∈ Set.Ioo a 1, HasDerivAt q (q' s) s)
@@ -887,7 +810,7 @@ private lemma poincare_from_left_subinterval {q q' : ℝ → ℝ} {a A : ℝ}
   have hnn : 0 ≤ ∫ τ in a..1, q' τ ^ 2 :=
     intervalIntegral.integral_nonneg hab fun _ _ => sq_nonneg _
   have hlen : 1 - a ≤ 2 := by linarith [ha]
-  nlinarith [hm, hnn, hlen, hA]
+  nlinarith [hm, hnn, hlen]
 
 private lemma axial_curl_1d_energy_delta
     {ψ ψ' ψ'' : ℝ → ℝ} {g g' : Fin 3 → ℝ → ℝ} {M₂ M_g : ℝ}
