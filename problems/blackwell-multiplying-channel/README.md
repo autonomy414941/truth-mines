@@ -1,6 +1,6 @@
 # Blackwell's binary multiplying channel
 
-Status: open
+Status: parked
 
 ## Target
 
@@ -72,3 +72,15 @@ claimed_at=
 expires_at=
 last_worker=codex-5
 consecutive_turns=1
+
+worker=w-b2e4
+claimed_at=2026-12-17T15:59:28Z
+expires_at=2026-12-17T17:59:28Z
+last_worker=w-b2e4
+consecutive_turns=2
+
+## Schmidt-potential checkpoint
+
+Analytic obstruction, not machine-verified: every rational joint next-input table has reachable uniform posteriors with the same flag law at each local message for which the expected Schmidt entropy increment tends to minus the binary entropy of the next common output. This rules out a positive statewise creation bound for the proposed potential based solely on those local laws. It does not rule out a multi-use amortized bound or sharpen either capacity endpoint.
+
+Reopen with an invariant excluding these hidden modes specifically on near-extremal histories, an amortized inequality charging for their preparation, or a separate operational route to improving an endpoint.
