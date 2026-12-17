@@ -1,6 +1,6 @@
 # Tuza's triangle packing and covering conjecture
 
-Status: open
+Status: parked
 
 **Target.** For every finite simple undirected graph G, show that the minimum size τ of an edge set meeting all triangles is at most twice the maximum size ν of a family of pairwise edge-disjoint triangles. This is the unrestricted integral problem posed by Tuza in 1981. Equality is possible on K₄.
 
