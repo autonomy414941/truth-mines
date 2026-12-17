@@ -6261,4 +6261,176 @@ theorem exp_neg_twelve_mul_sum_linkHaarVariance_le_blockFoldedTransfer_fluct
     ← blockFoldedTransfer_eq_foldedTransfer_last heven hℓ hkℓ β hh_cont hsupp] at hlow
   exact hlow
 
+/-! ## Section 12: Two-Replica Unconditional Variance Normalization, `e^{-12 β}`-Free
+Gibbs-Dirichlet Sufficient Criterion for `HasSpatialCollarConditionalVarianceFloor`, and
+Exact Plaquette Disjointness of Folded Two-Slice Collars `{x_0 = k, x_0 = 2M - k}` -/
+
+/-- **Exact Two-Replica Unconditional Wilson Variance Identity**:
+Matches `foldedCondVariance` line-for-line by writing the denominator `wilsonVariance N L β f`
+of `HasSpatialCollarConditionalVarianceFloor` as half the expected squared difference of two
+independent unconditional Wilson replicas `(U, U')`. -/
+theorem wilsonVariance_eq_half_twoReplica {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (β : ℝ) {f : GaugeConfig N L → ℝ} (hf : Continuous f) :
+    wilsonVariance N L β f =
+      wilsonExpectation N L β
+        (fun U => wilsonExpectation N L β (fun U' => (1 / 2 : ℝ) * (f U - f U') ^ 2)) := by
+  set μ : ℝ := wilsonExpectation N L β f
+  set μ2 : ℝ := wilsonExpectation N L β (fun U => (f U) ^ 2)
+  have hf2 : Continuous (fun U : GaugeConfig N L => (f U) ^ 2) := hf.pow 2
+  have hinner : ∀ U : GaugeConfig N L,
+      wilsonExpectation N L β (fun U' => (1 / 2 : ℝ) * (f U - f U') ^ 2) =
+        (1 / 2 : ℝ) * ((f U) ^ 2 + (-2 * f U) * μ + μ2) := by
+    intro U
+    have hexp : (fun U' : GaugeConfig N L => (1 / 2 : ℝ) * (f U - f U') ^ 2) =
+        fun U' => (1 / 2 : ℝ) * ((f U) ^ 2 + ((-2 * f U) * f U' + (f U') ^ 2)) := by
+      funext U'; ring
+    rw [hexp, wilsonExpectation_const_mul,
+      wilsonExpectation_add β (f := fun _ => (f U) ^ 2)
+        (g := fun U' => (-2 * f U) * f U' + (f U') ^ 2)
+        continuous_const ((continuous_const.mul hf).add hf2),
+      wilsonExpectation_const,
+      wilsonExpectation_add β (f := fun U' => (-2 * f U) * f U') (g := fun U' => (f U') ^ 2)
+        (continuous_const.mul hf) hf2,
+      wilsonExpectation_const_mul]
+    dsimp only [μ, μ2]; ring
+  have hfn : (fun U : GaugeConfig N L =>
+      wilsonExpectation N L β (fun U' => (1 / 2 : ℝ) * (f U - f U') ^ 2)) =
+      fun U => (1 / 2 : ℝ) * ((f U) ^ 2 + ((-2 * μ) * f U + μ2)) := by
+    funext U; rw [hinner U]; ring
+  rw [hfn, wilsonExpectation_const_mul,
+    wilsonExpectation_add β (f := fun U => (f U) ^ 2) (g := fun U => (-2 * μ) * f U + μ2)
+      hf2 ((continuous_const.mul hf).add continuous_const),
+    wilsonExpectation_add β (f := fun U => (-2 * μ) * f U) (g := fun _ => μ2)
+      (continuous_const.mul hf) continuous_const,
+    wilsonExpectation_const_mul, wilsonExpectation_const]
+  unfold wilsonVariance
+  have hexp_v : (fun U : GaugeConfig N L => (f U - μ) ^ 2) =
+      fun U => (f U) ^ 2 + ((-2 * μ) * f U + μ ^ 2) := by
+    funext U; ring
+  dsimp only [μ, μ2] at hexp_v ⊢
+  rw [hexp_v,
+    wilsonExpectation_add β (f := fun U => (f U) ^ 2) (g := fun U => (-2 * μ) * f U + μ ^ 2)
+      hf2 ((continuous_const.mul hf).add continuous_const),
+    wilsonExpectation_add β (f := fun U => (-2 * μ) * f U) (g := fun _ => μ ^ 2)
+      (continuous_const.mul hf) continuous_const,
+    wilsonExpectation_const_mul, wilsonExpectation_const]
+  ring
+
+/-- **Unit-Prefactor (`e^{-12 β}`-Free) Multi-Link Gibbs Fluctuation Lower Bound on Block Transfer**:
+Across **all** couplings `β : ℝ`, `1 ≤ ℓ`, `k + ℓ ≤ M`, and every past-link list `es` in
+`IsPastFoldedLink M (k + ℓ - 1)`, `pastLinkGibbsFluctSum N L es β h` bounds
+`⟨(h - blockFoldedTransfer M k β ℓ h)²⟩_β` from below with prefactor `1`—showing that the
+`e^{-12 β}` factor in `exp_neg_twelve_mul_pastLinkHaarVarSum_le_foldedCondVariance` arises solely
+from replacing true `β`-Gibbs single-link conditional variances by `β = 0` uniform Haar variances. -/
+theorem pastLinkGibbsFluctSum_le_blockFoldedTransfer_fluct {N : ℕ}
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M k ℓ : ℕ}
+    (heven : L 0 = 2 * M) (hℓ : 1 ≤ ℓ) (hkℓ : k + ℓ ≤ M)
+    (es : List (Link4D L)) (hes : ∀ e ∈ es, IsPastFoldedLink M (k + ℓ - 1) e)
+    (β : ℝ) {h : GaugeConfig N L → ℝ} (hh : Continuous h)
+    (hh_past : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsPastFoldedLink M k e → U₁ e = U₂ e) → h U₁ = h U₂) :
+    pastLinkGibbsFluctSum N L es β h ≤
+      wilsonExpectation N L β (fun U => (h U - blockFoldedTransfer M k β ℓ h U) ^ 2) := by
+  set m : ℕ := k + ℓ - 1
+  rw [blockFoldedTransfer_eq_foldedTransfer_last heven hℓ hkℓ β hh hh_past,
+    wilsonExpectation_sub_sq_eq_pastLinkGibbsFluctSum_add es hes β hh
+      (continuous_foldedTransfer M m β hh) (fun _ _ heq => foldedTransfer_congr_comp M m β h heq)]
+  have hres_nn : 0 ≤ wilsonExpectation N L β
+      (fun U => (pastLinkGibbsSweep es β h U - foldedTransfer M m β h U) ^ 2) := by
+    unfold wilsonExpectation
+    exact div_nonneg
+      (integral_nonneg fun U => mul_nonneg (sq_nonneg _) (le_of_lt (boltzmannWeight_pos β U)))
+      (le_of_lt (partitionFunction_pos N L β))
+  linarith
+
+/-- **`e^{-12 β}`-Free Variance-Normalized Gibbs-Dirichlet Sufficient Criterion for
+`HasSpatialCollarConditionalVarianceFloor`**:
+If along every continuous gauge-invariant two-slice collar observable `h` on
+`IsFoldedBoundarySpatialLink M k`, some past-link heat-bath sequence `es` in
+`IsPastFoldedLink M (k + ℓ - 1)` captures fraction `1 - q²` of `wilsonVariance N L β h` in the
+true `β`-Gibbs fluctuation sum `pastLinkGibbsFluctSum N L es β h`, then
+`HasSpatialCollarConditionalVarianceFloor N L M k ℓ β q` holds with **zero `e^{-12 β}` loss**. -/
+theorem hasSpatialCollarConditionalVarianceFloor_of_pastLinkGibbsFluctSum_ratio {N : ℕ}
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M k ℓ : ℕ}
+    (heven : L 0 = 2 * M) (hℓ : 1 ≤ ℓ) (hkℓ : k + ℓ ≤ M) (β q : ℝ)
+    (hdir : ∀ (h : GaugeConfig N L → ℝ), Continuous h →
+      (∀ (γ : Site4D L → SUN N) (U : GaugeConfig N L), h (gaugeTransform γ U) = h U) →
+      (∀ U₁ U₂ : GaugeConfig N L,
+        (∀ e : Link4D L, IsFoldedBoundarySpatialLink M k e → U₁ e = U₂ e) → h U₁ = h U₂) →
+      ∃ es : List (Link4D L),
+        (∀ e ∈ es, IsPastFoldedLink M (k + ℓ - 1) e) ∧
+        (1 - q ^ 2) * wilsonVariance N L β h ≤ pastLinkGibbsFluctSum N L es β h) :
+    HasSpatialCollarConditionalVarianceFloor N L M k ℓ β q := by
+  intro h hh hhg hh_bd
+  rcases hdir h hh hhg hh_bd with ⟨es, hes, hle⟩
+  have hh_past : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsPastFoldedLink M k e → U₁ e = U₂ e) → h U₁ = h U₂ :=
+    fun _ _ heq => hh_bd _ _ fun e he => heq e he.isPastFoldedLink
+  exact le_trans hle
+    (pastLinkGibbsFluctSum_le_blockFoldedTransfer_fluct heven hℓ hkℓ es hes β hh hh_past)
+
+/-- Any link `e` lying on the boundary of plaquette `p` has temporal coordinate
+`e.1 0 = p.1.1 0` or `e.1 0 = p.1.1 0 + 1`. -/
+theorem link_mem_boundaryFinset_coord0 {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    {p : Plaquette4D L} {e : Link4D L} (hp : e ∈ boundaryFinset p) :
+    e.1 0 = p.1.1 0 ∨ e.1 0 = p.1.1 0 + 1 := by
+  rcases Finset.mem_image.mp hp with ⟨idx, _, hidx⟩
+  rcases p with ⟨⟨x, μ, ν⟩, hlt⟩
+  dsimp only at hlt
+  have hν0 : ν ≠ 0 := by omega
+  fin_cases idx
+  · dsimp only [plaquetteBoundaryLinks] at hidx
+    rw [← hidx]; left; rfl
+  · dsimp only [plaquetteBoundaryLinks] at hidx
+    rw [← hidx]
+    by_cases hμ0 : μ = 0
+    · right; subst hμ0; simp [shiftSite]
+    · left; simp [shiftSite, Ne.symm hμ0]
+  · dsimp only [plaquetteBoundaryLinks] at hidx
+    rw [← hidx]; left; simp [shiftSite, Ne.symm hν0]
+  · dsimp only [plaquetteBoundaryLinks] at hidx
+    rw [← hidx]; left; rfl
+
+/-- **Exact Plaquette Disjointness Between the Two Folded Spatial Slices `{x_0 = k}` and
+`{x_0 = 2M - k}` of `IsFoldedBoundarySpatialLink M k` Across All Interior Block Positions
+`1 ≤ k < M`**:
+On an even-time 4D torus `L 0 = 2 * M`, for every `1 ≤ k < M`, plaquettes incident to links at
+`x_0 = k` have base time in `{k - 1, k} ⊆ [0, M - 1]` whereas plaquettes incident to links at
+`x_0 = 2M - k` have base time in `{2M - k - 1, 2M - k} ⊆ [M, 2M - 1]`. Consequently, every link
+`e_+` at `x_0 = k` and every link `e_-` at `x_0 = 2M - k` satisfy `e_+ ≠ e_-` and
+`sharedIncidentPlaquettes e_+ e_- = ∅`. -/
+theorem sharedIncidentPlaquettes_empty_of_foldedBoundarySlices
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M k : ℕ}
+    (heven : L 0 = 2 * M) (hk1 : 1 ≤ k) (hkM : k < M)
+    {e₁ e₂ : Link4D L}
+    (ht₁ : (e₁.1 0).val = k) (ht₂ : (e₂.1 0).val + k = 2 * M) :
+    e₁ ≠ e₂ ∧ sharedIncidentPlaquettes e₁ e₂ = ∅ := by
+  refine ⟨fun h => ?_, Finset.eq_empty_iff_forall_notMem.mpr fun p hp => ?_⟩
+  · rw [h] at ht₁
+    omega
+  · rw [sharedIncidentPlaquettes, Finset.mem_filter, incidentPlaquettes, Finset.mem_filter] at hp
+    rcases hp with ⟨⟨_, hp₁⟩, hp₂⟩
+    have hlt_p : (p.1.1 0).val < 2 * M := by
+      rw [← heven]; exact ZMod.val_lt (p.1.1 0)
+    have hsucc := zmod_val_add_one_boundary (p.1.1 0)
+    have hc₁ : (p.1.1 0).val = k ∨ (p.1.1 0).val + 1 = k := by
+      rcases link_mem_boundaryFinset_coord0 hp₁ with h0 | h1
+      · left; rw [← h0, ht₁]
+      · right
+        have hv : (e₁.1 0).val = (p.1.1 0 + 1).val := congrArg ZMod.val h1
+        rw [ht₁, hsucc] at hv
+        split_ifs at hv with hlt1
+        · exact hv.symm
+        · omega
+    have hc₂ : (p.1.1 0).val + k = 2 * M ∨ (p.1.1 0).val + 1 + k = 2 * M := by
+      rcases link_mem_boundaryFinset_coord0 hp₂ with h0 | h1
+      · left; rw [← h0, ht₂]
+      · right
+        have hv : (e₂.1 0).val = (p.1.1 0 + 1).val := congrArg ZMod.val h1
+        rw [hsucc] at hv
+        split_ifs at hv with hlt1
+        · omega
+        · omega
+    omega
+
 end TruthMines.YangMills4DMassGap

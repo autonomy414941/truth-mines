@@ -12,6 +12,7 @@ public import TruthMines.YangMills4DMassGap.VolumeUniformClusterGap
 public import TruthMines.YangMills4DMassGap.UniqueInfiniteVolumeLimit
 public import TruthMines.YangMills4DMassGap.MultiTimeOSHilbert
 public import TruthMines.YangMills4DMassGap.ContinuumSpectralAndOctahedral
+public import TruthMines.YangMills4DMassGap.TwoSliceAndReferenceScaleBridge
 
 /-!
 # 4D `SU(N)` Lattice Yang–Mills Theory: Non-Perturbative Bounds, All-Order OS Hankel Reflection Positivity, Block-Transfer Contraction, Strong-Coupling `ℤ⁴` Dobrushin Limit, and Continuum Bridge
@@ -107,7 +108,12 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
      `exp_neg_twelve_mul_linkHaarVariance_le_blockFoldedTransfer_fluct`,
      `iteratedPastFoldedLinkList_residual_and_haarVarSum_bounds_of_spatialCollar`,
      `pastLinkHaarVarSum_eq_sum_of_plaquetteDisjoint`,
-     `exp_neg_twelve_mul_sum_linkHaarVariance_le_blockFoldedTransfer_fluct`).
+     `exp_neg_twelve_mul_sum_linkHaarVariance_le_blockFoldedTransfer_fluct`,
+     `wilsonVariance_eq_half_twoReplica`,
+     `pastLinkGibbsFluctSum_le_blockFoldedTransfer_fluct`,
+     `hasSpatialCollarConditionalVarianceFloor_of_pastLinkGibbsFluctSum_ratio`,
+     `link_mem_boundaryFinset_coord0`,
+     `sharedIncidentPlaquettes_empty_of_foldedBoundarySlices`).
    - Two-loop `SU(N)` asymptotic-freedom exponent `51 / 121` (`twoLoopExponent_eq`), full all-order
      Stieltjes double-Hankel reflection positivity `IsStieltjesHankelPositiveCorrelator`
      (`continuum_sliceCorrelator_stieltjesHankelPositive`,
@@ -329,4 +335,25 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
      (`halfIntervalLogStepSum_two_mul_le_of_singleStep`,
      `exists_subseq_spIso_A1ppCertified_osQuotient_and_continuousTime_massGap_at_twoDelta_of_singleStep`),
      and `twoExpLogConvexProfile_doubledHalfInterval_and_normalizedStep_tendsto_exp`.
+
+8. **All-Block-Position Variance-Normalized Joint Two-Slice `{x_0 = k, x_0 = 2M - k}` Clover Contraction and Common-Subsequence `δ` vs. `2δ` Reference-Scale Mass-Gap Invariance**
+   (`TwoSliceAndReferenceScaleBridge`):
+   - Arbitrary-time-slice 12-plaquette octahedral clover `sliceOctahedralScalarPlaquette` and
+     variance-normalized (`wilsonVariance`), all-block-position (`1 ≤ k`, `1 ≤ ℓ`, `k + ℓ ≤ M`),
+     4D-volume-uniform joint two-slice `{x_0 = k, x_0 = 2M - k}` contraction
+     `wilsonVariance_blockFoldedTransfer_twoSliceOctahedralClover_le_volumeUniform`:
+     `(1 / 288) * exp(-12 * β) * haarTraceVariance N * wilsonVariance N L β H ≤
+      wilsonExpectation N L β (fun U => (H U - blockFoldedTransfer M k β ℓ H U) ^ 2)` across all
+     joint two-slice clover linear combinations `H = c_+ P_oct(k, x_+) + c_- P_oct(2M - k, x_-)`,
+     contrasted explicitly against the `e^{-12β}`-free conditional-Gibbs Dirichlet ratio yardstick
+     `hasSpatialCollarConditionalVarianceFloor_of_pastLinkGibbsFluctSum_ratio`.
+   - Common-subsequence `δ` vs. `2δ` continuous-time shift-ratio identity and physical effective-mass
+     equality `exists_subseq_spIso_singleStep_delta_and_twoDelta_shiftIdentity_and_same_massGap`:
+     along a single extracted subsequence `φ`, both continuous-time correlators `H_δ` (normalized
+     at `m_k`, `m_k a_k → δ`) and `H_{2δ}` (normalized at `2 m_k`, `2 m_k a_k → 2δ`) converge
+     uniformly on every compact `[0, T]` with `0 < exp(-B_step) ≤ H_δ(δ)`, exact shift-ratio
+     relation `H_{2δ}(t) = H_δ(t + δ) / H_δ(δ)` for all `t ≥ 0`, and identical physical effective
+     mass `m_gap(2δ) = m_gap(δ)` bounded by
+     `0 < (-ln q₀) / d_blk ≤ osQuotientSpectralGap hΓ hbd (2 * δ) ≤ m_gap ≤ B_step / δ` within
+     the unified `Option ι` finite-channel-family quotient `OSQuotientSpace hΓ`.
 -/

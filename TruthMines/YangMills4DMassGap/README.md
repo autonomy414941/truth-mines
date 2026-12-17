@@ -274,15 +274,22 @@ witnesses for every continuum/thermodynamic interface predicate.
          `exp_neg_twelve_mul_linkHaarVariance_le_blockFoldedTransfer_fluct`,
          `iteratedPastFoldedLinkList_residual_and_haarVarSum_bounds_of_spatialCollar`,
          `pastLinkHaarVarSum_eq_sum_of_plaquetteDisjoint`,
-         `exp_neg_twelve_mul_sum_linkHaarVariance_le_blockFoldedTransfer_fluct`):
-         formulates the single-collar conditional fluctuation directly as half the expected squared
-         difference $\frac{1}{2}\mathbb{E}[(h(U^{(1)}) - h(U^{(2)}))^2 \mid \text{outer}]$ of two
-         inner configurations independently resampled given the same fixed outer configuration
-         (`foldedCondVariance`, localized exclusively onto the outer 3D spatial collar
-         `IsFoldedBoundarySpatialLink M (k + ℓ)` for $2 \le \ell$), proves that all inner links
-         `IsPastFoldedLink M k` are completely disjoint from the $6 L_1 L_2 L_3$ outer rung
-         plaquettes `IsRungPlaquette M (k + ℓ - 1)` when $2 \le \ell$
-         (`actionRung_update_of_isPastFoldedLink`), and decomposes
+         `exp_neg_twelve_mul_sum_linkHaarVariance_le_blockFoldedTransfer_fluct`,
+         `wilsonVariance_eq_half_twoReplica`,
+         `pastLinkGibbsFluctSum_le_blockFoldedTransfer_fluct`,
+         `hasSpatialCollarConditionalVarianceFloor_of_pastLinkGibbsFluctSum_ratio`,
+         `link_mem_boundaryFinset_coord0`,
+         `sharedIncidentPlaquettes_empty_of_foldedBoundarySlices`):
+         formulates both unconditional variance `wilsonVariance` (`wilsonVariance_eq_half_twoReplica`)
+         and single-collar conditional fluctuation (`foldedCondVariance`) symmetrically as half the
+         expected squared two-replica difference $\frac{1}{2}\mathbb{E}[(h(U^{(1)}) - h(U^{(2)}))^2]$
+         (localized onto the outer 3D spatial collar `IsFoldedBoundarySpatialLink M (k + ℓ)` for
+         $2 \le \ell$), proves that all inner links `IsPastFoldedLink M k` are completely disjoint
+         from the $6 L_1 L_2 L_3$ outer rung plaquettes `IsRungPlaquette M (k + ℓ - 1)` when
+         $2 \le \ell$ (`actionRung_update_of_isPastFoldedLink`) and that the two spatial boundary
+         slices $x_0 = k$ and $x_0 = 2M - k$ of `IsFoldedBoundarySpatialLink M k` share **zero**
+         incident 4D plaquettes for all $1 \le k < M$
+         (`sharedIncidentPlaquettes_empty_of_foldedBoundarySlices`), decomposes
          $\langle \mathrm{foldedCondVariance}_{M,m,\beta}(h)\rangle_\beta$ along any ordered sweep
          $es = [e_1, \dots, e_r]$ of links in `IsPastFoldedLink M m` ($\Gamma_0 h = h$,
          $\Gamma_{j+1} h = \mathrm{linkGibbsUpdate}_{e_{j+1},\beta}(\Gamma_j h)$) into the exact
@@ -290,31 +297,32 @@ witnesses for every continuum/thermodynamic interface predicate.
          $$\langle \mathrm{foldedCondVariance}_{M,m,\beta}(h)\rangle_\beta
            \;=\; \underbrace{\sum_{j=0}^{r-1}\left\langle (\Gamma_j h - \Gamma_{j+1} h)^2\right\rangle_\beta}_{\mathrm{pastLinkGibbsFluctSum}}
            \;+\; \underbrace{\left\langle (\Gamma_r h - \mathrm{foldedTransfer}_{M,m,\beta}(h))^2\right\rangle_\beta}_{\ge\, 0\;\text{(residual variance)}}$$
-         (for the empty update list $es = []$, `pastLinkGibbsFluctSum` is $0$ and the residual
-         carries the entire conditional variance: `wilsonExpectation_foldedCondVariance_nil_residual`;
-         for any $es$, the residual can be dropped in lower bounds because it is the $\mu_\beta$-expectation
-         of the non-negative square $(\Gamma_r h - \mathrm{foldedTransfer}(h))^2 \ge 0$ against the
-         strictly positive Boltzmann weight $e^{-S_W} > 0$ and partition function $Z > 0$),
-         satisfies the two-sided volume-free 6-plaquette sandwich
+         (yielding the **unit-prefactor, $e^{-12\beta}$-free conditional-Gibbs Dirichlet sufficient criterion**
+         `hasSpatialCollarConditionalVarianceFloor_of_pastLinkGibbsFluctSum_ratio`: proving
+         $(1 - q^2)\operatorname{Var}_\beta(h) \le \mathrm{pastLinkGibbsFluctSum}(es(h), \beta, h)$
+         directly establishes `HasSpatialCollarConditionalVarianceFloor N L M k ℓ β q` at arbitrary
+         block radius $k$ and arbitrary coupling $\beta$, isolating the $e^{-12\beta}$ loss strictly
+         to the $\beta = 0$ uniform-Haar comparison below and making **avoidance of $e^{-12\beta}$
+         in the variance-normalized Dirichlet ratio $\mathrm{pastLinkGibbsFluctSum} / \operatorname{Var}_\beta$**
+         the concrete yardstick for weak-coupling progress), satisfies the two-sided volume-free
+         6-plaquette uniform-Haar sandwich
          $$e^{-12\beta}\,\mathrm{pastLinkHaarVarSum}(es,\beta,h)
            \;\le\; \mathrm{pastLinkGibbsFluctSum}(es,\beta,h)
            \;\le\; e^{12\beta}\,\mathrm{pastLinkHaarVarSum}(es,\beta,h)$$
          (where $\mathrm{pastLinkHaarVarSum}(es,\beta,h) = \sum_{j=0}^{r-1}\langle\operatorname{Var}_{\mathrm{Haar},e_{j+1}}(\Gamma_j h)\rangle_\beta$
          replaces full-slice Doeblin $e^{-12\beta L_1 L_2 L_3}$ loss by $e^{-12\beta}$), and
          quantifies update-sequence selection in two regimes: (a) across **all** target 3D collar
-         observables $h$ (`HasSpatialCollarConditionalVarianceFloor`), $K$ full sweeps
-         `es_K = iteratedPastFoldedLinkList L M (k + ℓ - 1) K` bound the residual by
-         $(72\beta)^{2K}(\sum_{e \in \mathrm{collar}}\delta_e(h))^2$ for $72\beta \le 1$ and send
-         `pastLinkGibbsFluctSum` monotonically to the full block conditional fluctuation as
-         $K \to \infty$ when $0 \le \beta < 1/72$
-         (`iteratedPastFoldedLinkList_residual_and_haarVarSum_bounds_of_spatialCollar`); and
-         (b) across **all** couplings $\beta \ge 0$, along any pairwise plaquette-disjoint link list
-         for separated additive observables $h = \sum_{i=1}^r f_i + f_0$, intermediate $\Gamma_j$
-         distortion vanishes identically so `pastLinkHaarVarSum` collapses to the unperturbed sum
-         $\sum_{i=1}^r \langle\operatorname{Var}_{\mathrm{Haar},e_i}(f_i)\rangle_\beta$
-         (`pastLinkHaarVarSum_eq_sum_of_plaquetteDisjoint`; uniform comparison of
-         `pastLinkHaarVarSum` to $\operatorname{Var}_\beta(h)$ across arbitrary delocalized collar
-         observables with $q_0 < 1$ as $\beta \to \infty$ remains open).
+         observables $h$, $K$ full sweeps `es_K = iteratedPastFoldedLinkList L M (k + ℓ - 1) K`
+         bound the residual by $(72\beta)^{2K}(\sum_{e \in \mathrm{collar}}\delta_e(h))^2$ **only
+         when $72\beta \le 1$** (sending `pastLinkGibbsFluctSum` to the full conditional fluctuation
+         as $K \to \infty$ when $0 \le \beta < 1/72$ in
+         `iteratedPastFoldedLinkList_residual_and_haarVarSum_bounds_of_spatialCollar`, so increasing
+         sweep count $K$ alone cannot produce a weak-coupling $\beta \to \infty$ uniform variance
+         ratio); and (b) across **all** couplings $\beta \ge 0$, along any pairwise
+         plaquette-disjoint link list for separated additive observables $h = \sum_{i=1}^r f_i + f_0$,
+         intermediate $\Gamma_j$ distortion vanishes identically so `pastLinkHaarVarSum` collapses
+         to $\sum_{i=1}^r \langle\operatorname{Var}_{\mathrm{Haar},e_i}(f_i)\rangle_\beta$
+         (`pastLinkHaarVarSum_eq_sum_of_plaquetteDisjoint`).
 - **[LinkReflectionPositivity.lean](LinkReflectionPositivity.lean)** formalizes **exact 4D `SU(N)`
   link-hyperplane (mid-plane) Osterwalder–Seiler reflection positivity** across $x_0 = 1/2$ and
   $x_0 = M + 1/2$ (`linkReflectConfig`, `wilsonExpectationC_linkReflect_pos`) via conditional Haar
@@ -355,7 +363,7 @@ witnesses for every continuum/thermodynamic interface predicate.
     2. *Local unaveraged vs. spatially averaged observables*: `ARR-2026-7QJ1HPN56J8JN92P` Theorem 2.1 bounds the zero-momentum spatially averaged slice operator $O_t$ at fixed spatial size $N_s$, whereas `zeroSliceSpatialPlaquette_correlator_zero_sq_le_one` and `zeroSliceCubicScalarPlaquette_correlator_zero_sq_le_one` bound point-localized single and cubic spatial plaquettes $P_{12}(x)$ and $P_{\mathrm{cubic}}(x)$ with zero spatial averaging;
     3. *Uniformity across finite temporal extent $L_0$ and arbitrary 4D volume*: `ARR-2026-7QJ1HPN56J8JN92P` Eq. (6) takes the $N_\tau \to \infty$ limit at fixed finite $N_s$, whereas the localized mid-plane reflection-series bound holds uniformly on **every** finite even-time 4D torus ($L_0 = 2M \ge 4$, $L_1, L_2, L_3 \ge 2$) and passes unchanged to $\mathbb{Z}^4$ (`UniqueInfiniteVolumeLimit.lean`);
     4. *Explicit closed-form $(\beta, N)$-only constants vs. susceptibility ratios and anisotropic / strong-coupling bounds*: `ARR-2026-7QJ1HPN56J8JN92P` bounds $M_{0^{++}}(N_s) \le 2\operatorname{arccoth}(\chi_{0^{++}}^{(\infty)} / G_0^{(\infty)})$ in terms of the uncomputed infinite-time integrated susceptibility ratio $\chi_{0^{++}}^{(\infty)} / G_0^{(\infty)}$, [Shen–Zhu–Zhu Theorem 1.2 & Corollary 1.6](https://arxiv.org/pdf/2204.12737#page=7) establish unique $\mathbb{Z}^4$ Gibbs states and strong-coupling $\beta < N^2/48$ covariance *upper* bounds rather than all-coupling correlator *lower* bounds, and [Preprints.org `202611.1282.v2`](https://doi.org/10.20944/preprints202611.1282.v2) (Nov 20, 2026) bounds $SU(2)$ plaquette correlations only for unequal spatial/temporal couplings at fixed spatial cutoff while restricting its torus transfer-matrix gap to strong coupling $0 \le \beta_W \le 9/25$; by contrast, `plaquetteAvg_correlator_zero_sq_le_one` yields an explicit closed-form $(\beta, N)$-only ratio $r_C(N, \beta) = v_{\mathrm{Haar}}(N) / (9 e^{48\beta}(2 + 768 N^6 / \beta^4))$ across all $\beta > 0$, arbitrary $N \ge 2$, and arbitrary 4D isotropic Wilson tori;
-    5. *Role in continuum scaling ($t = 0$ UV contact-horizon suppression via temporal extent $M_k$ vs. positive-time $t = m_k$ effective-mass ceilings)*: because $r_C(N, \beta) \asymp c_N e^{-48\beta}$ at fixed $N$ as $\beta \to \infty$, the *upper* bound $\ln(C_k(0)/C_k(m_k)) \le m_k \ln(1/r_C(N, \beta_k)) = O(m_k \beta_k)$ suffices to suppress the finite-torus UV contact correction $(m_k \ln(C_k(0)/C_k(m_k))) / M_k \to 0$ unconditionally whenever the temporal half-extent $M_k$ grows faster than $m_k^2 \beta_k$ (`tendsto_cubicPlaquette_uvContactHorizon_zero`). By contrast, at fixed physical lag $m_k a(eta_k) \to \delta > 0$, our *lower* bound $C_k(m_k)/C_k(0) \ge r_C(N, \beta_k)^{m_k} \to 0$ becomes trivial (note that a vanishing lower bound does **not** prove that the actual ratio $C_k(0)/C_k(m_k)$ diverges, and suppressing $(m_k \ln(C_k(0)/C_k(m_k)))/M_k$ via large $M_k$ is distinct from controlling $C_k(0)/C_k(m_k)$ itself)—so this localized mid-plane RP bound cannot supply a continuum $O(a_k)$ single-step effective-mass ceiling at $t = m_k$, motivating the positive-time single-step reduction below.
+    5. *Role in continuum scaling ($t = 0$ UV contact-horizon suppression via temporal extent $M_k$ vs. positive-time $t = m_k$ effective-mass ceilings)*: because $r_C(N, \beta) \asymp c_N e^{-48\beta}$ (and $r_{\mathrm{oct}}(N, \beta) \asymp c'_N e^{-156\beta}$ for the 12-plaquette clover) at fixed $N$ as $\beta \to \infty$, the *upper* bound $\ln(C_k(0)/C_k(m_k)) \le m_k \ln(1/r_C(N, \beta_k)) = O(m_k \beta_k)$ suffices to suppress the finite-torus UV contact correction $(m_k \ln(C_k(0)/C_k(m_k))) / M_k \to 0$ unconditionally whenever the temporal half-extent $M_k$ grows faster than $m_k^2 \beta_k$ (`tendsto_cubicPlaquette_uvContactHorizon_zero`, `tendsto_octahedralPlaquette_uvContactHorizon_zero`). By contrast, at fixed physical lag $m_k a(\beta_k) \to \delta > 0$, our unconditional per-step base $r_{\mathrm{oct}}(N, \beta_k) \asymp c'_N e^{-156\beta_k} \to 0$ (as opposed to the $1 - O(a(\beta_k))$ single-step ratio $C_k(m_k + 1)/C_k(m_k) \ge \exp(-K a(\beta_k)) \to 1$ required by `hsingle_step`) makes $C_k(m_k)/C_k(0) \ge r_{\mathrm{oct}}(N, \beta_k)^{m_k} \to 0$ trivial in the weak-coupling limit (note that a vanishing lower bound does **not** prove that $C_k(0)/C_k(m_k)$ diverges, and suppressing $(m_k \ln(C_k(0)/C_k(m_k)))/M_k$ via large $M_k$ is distinct from controlling $C_k(m_k + 1)/C_k(m_k)$ itself)—motivating the positive-time single-step hypothesis `hsingle_step` below.
 - **[ContinuumMassGapBridge.lean](ContinuumMassGapBridge.lean)** connects 4D `SU(N)` block-transfer
   contraction and double-Hankel positivity to the two-loop asymptotic-freedom spacing
   `twoLoopLatticeSpacing N Λ_L β` ($b_1 / (2 b_0^2) = 51 / 121$, `twoLoopExponent_eq`,
@@ -819,6 +827,57 @@ witnesses for every continuum/thermodynamic interface predicate.
     $t \to \infty$ together with `continuumEffectiveMass Δt (fun n => H_cont (n * Δt)) → m_gap` for
     **every** $\Delta t > 0$.
 
+### 8. All-Block-Position Variance-Normalized Joint Two-Slice `{x_0 = k, x_0 = 2M - k}` Clover Contraction and Common-Subsequence `δ` vs. `2δ` Reference-Scale Mass-Gap Invariance
+- **[TwoSliceAndReferenceScaleBridge.lean](TwoSliceAndReferenceScaleBridge.lean)** establishes two
+  structural bridges directly addressing two-slice variance normalization across general block
+  positions $k \ge 1$ and reference-scale consistency between $\delta$ and $2\delta$ under the
+  positive-time single-step ceiling `hsingle_step`:
+  - **Variance-normalized (`wilsonVariance`), all-block-position ($1 \le k$, $1 \le \ell$, $k + \ell \le M$), 4D-volume-uniform joint two-slice `{x_0 = k, x_0 = 2M - k}` clover contraction**
+    (`sliceOctahedralScalarPlaquette`, `sliceOctahedralCloverAnchorLink`,
+    `wilsonVariance_blockFoldedTransfer_twoSliceOctahedralClover_le_volumeUniform`):
+    for every interior block radius $1 \le k$ and thickness $1 \le \ell$ with $k + \ell \le M$ on
+    any even-time 4D torus ($L_0 = 2M$, $L_1, L_2, L_3 \ge 3$, $N \ge 2$, $\beta \ge 0$), every
+    joint two-slice linear combination
+    $H(U) = c_+ P_{\mathrm{oct}}(k, \mathbf{x}_+)(U) + c_- P_{\mathrm{oct}}(2M - k, \mathbf{x}_-)(U)$
+    supported simultaneously on both spatial slices $\{x_0 = k, x_0 = 2M - k\}$ of
+    `IsFoldedBoundarySpatialLink M k` satisfies the **$\operatorname{Var}_\beta(H)$-normalized**
+    4D-volume-uniform conditional-fluctuation and block-transfer contraction bounds:
+    $$\frac{1}{288} e^{-12\beta}\,v_{\mathrm{Haar}}(N)\,\operatorname{Var}_\beta(H)
+        \;\le\; \left\langle \big(H - \mathrm{blockFoldedTransfer}_{M,k,\beta,\ell}(H)\big)^2 \right\rangle_\beta,$$
+    $$\operatorname{Var}_\beta\!\big(\mathrm{blockFoldedTransfer}_{M,k,\beta,\ell}(H)\big)
+        \;\le\; \left(1 - \frac{1}{288} e^{-12\beta}\,v_{\mathrm{Haar}}(N)\right)\operatorname{Var}_\beta(H).$$
+    Unlike the `t = 0` ($k = 0$) absolute bound `wilsonExpectation_blockFoldedTransfer_fluct_sum_octahedralPlaquette_ge`,
+    this inequality holds across **all** block positions $1 \le k \le M - \ell$ (including every
+    block-aligned $k = s\ell$) and **survives normalization by $\operatorname{Var}_\beta(H)$** for
+    joint two-slice observables via `sharedIncidentPlaquettes_empty_of_foldedBoundarySlices` and
+    $\operatorname{Var}_\beta(A + B) \le 2(\operatorname{Var}_\beta(A) + \operatorname{Var}_\beta(B)) \le 2(c_+^2 + c_-^2)$,
+    while still carrying the $e^{-12\beta}$ local-Haar factor—confirming that weak-coupling
+    ($\beta \to \infty$) progress requires bounding the $e^{-12\beta}$-free conditional-Gibbs
+    Dirichlet ratio in `hasSpatialCollarConditionalVarianceFloor_of_pastLinkGibbsFluctSum_ratio`
+    without dropping to $\beta = 0$ uniform Haar variance.
+  - **Common-subsequence $\delta$ vs. $2\delta$ continuous-time shift-ratio identity $H_{2\delta}(t) = H_\delta(t + \delta) / H_\delta(\delta)$ and identical physical effective mass $m_{\mathrm{gap}}(2\delta) = m_{\mathrm{gap}}(\delta)$**
+    (`exists_subseq_spIso_singleStep_delta_and_twoDelta_shiftIdentity_and_same_massGap`):
+    under the single-step ceiling $m_k \ln(C_k(m_k)/C_k(m_k + 1)) \le B_{\mathrm{step}}$ at
+    $m_k a_k \to \delta > 0$, 3D spatial-collar variance floor
+    `HasSpatialCollarConditionalVarianceFloor` at $\ell_k = \lceil d_{\mathrm{blk}} / a_k\rceil$,
+    geometric temporal horizon $(m_k^2 \beta_k)/M_k \to 0$, and **explicitly stated auxiliary
+    finite-channel-family hypotheses** (`hR_phys` physical window width $r_k a_k \le R_{\mathrm{phys}}$,
+    `hos_bd` rescaled OS-norm boundedness at shifted lag $2 m_k$, and `huv_os` auxiliary-channel
+    sub-horizon UV bound $((2 m_k + r_k)\ln(\operatorname{Var}_{\beta_k}(F_{k,i})/Z_k(i)^2))/M_k \to 0$
+    for $i \in \iota$), extracts **one common subsequence $\varphi$** along which:
+    1. Both continuous-time correlators $H_\delta$ (`posTimeStepCorrelator` normalized at $m_k$)
+       and $H_{2\delta}$ (`posTimeStepCorrelator` normalized at $2 m_k$) converge uniformly on every
+       compact $[0, T]$;
+    2. $0 < \exp(-B_{\mathrm{step}}) \le H_\delta(\delta)$ and the **exact continuous-time shift-ratio identity**
+       $$H_{2\delta}(t) \;=\; \frac{H_\delta(t + \delta)}{H_\delta(\delta)} \qquad \forall\; t \ge 0$$
+       holds identically;
+    3. Both $(-\ln H_\delta(t))/t$ and $(-\ln H_{2\delta}(t))/t$ (as well as
+       `continuumEffectiveMass Δt` on every mesh $\Delta t > 0$) converge as $t \to \infty$ to the
+       **exact same physical mass** $m_{\mathrm{gap}}(2\delta) = m_{\mathrm{gap}}(\delta) = m_{\mathrm{gap}}$,
+       bridging the unshifted-$\delta$ single-channel theorem and the doubled-reference $2\delta$
+       finite-channel-family `OSQuotientSpace` quotient spectral-gap chain
+       $$0 \;<\; \frac{-\ln q_0}{d_{\mathrm{blk}}} \;\le\; \Delta_{\mathrm{OS}}(2\delta) \;\le\; m_{\mathrm{gap}} \;\le\; \frac{B_{\mathrm{step}}}{\delta} \;<\; +\infty.$$
+
 ## Comparison with Prior Literature, Public Benchmarks, and Remaining Continuum Obstacles
 
 | Work | Model & Observable Scope | Volume Quantification | Weak-Coupling ($\beta \to \infty$) Rate Achieved |
@@ -832,8 +891,8 @@ witnesses for every continuum/thermodynamic interface predicate.
 | **[Eriksson (Nov 30, 2026), `ARR-2026-0S6S760J5H85380B`](https://airr.science/papers/ARR-2026-0S6S760J5H85380B/)** (Lean 4) | Strong-coupling pure `SU(k)` Wilson string tension and plaquette-spectrum decay rates / spectral edges | Strong-coupling 4D Wilson lattice at fixed lattice spacing | None (strong-coupling regime only) |
 | **[Eriksson (Dec 11, 2026), `ARR-2026-2MF2AYPVBX9V5T7Y` v2](https://airr.science/papers/ARR-2026-2MF2AYPVBX9V5T7Y/)** (standalone zero-Mathlib `OrdField` Lean 4, retracting v1 4D continuum claim) | Abstract `OrdField` Rothaus linearization, abstract two-window variance inequality (Thm 4) under external cross-angle bound, finite-matrix Dobrushin $\ell^\infty$ power contraction (Thm 6), and Perron–Frobenius Doob $h$-transform on $2\times 2$/$3\times 3$ matrices & $(2+1)$D $\mathbb{Z}_2$ single-plaquette slabs (no continuous `SU(N)` Haar measure or 4D Wilson action) | Finite index sets (`Fin n`) and abstract `OrdField` Archimedean clustering-to-gap hypotheses | None (v2 explicitly retracts v1's 4D continuum Yang–Mills claim; discrete finite-state kernels only) |
 | **[Eriksson (Dec 13, 2026), `ARR-2026-3D3MXHMDWF9XV8G8`](https://airr.science/papers/ARR-2026-3D3MXHMDWF9XV8G8/)** (Lean 4; cf. $\mathbb{Z}_2$ cylinder [`ARR-2026-2TTA0WSQBT89X964`](https://airr.science/papers/ARR-2026-2TTA0WSQBT89X964/)) | 3+1D normalized `SU(k)` Wilson transfer operator ($k \ge 2$) on $(\mathbb{Z}/N\mathbb{Z})^3$ contracting $\Omega^\perp$ by $1/2$ per step (and discrete spatial $\mathbb{Z}_2$ cylinder boundary-dressed transfer bridge in `ARR-2026-2TTA0WSQBT89X964`) | Spatial-volume-uniform across $(\mathbb{Z}/N\mathbb{Z})^3$ ($N \ge 2$); subsequential discrete-time thermodynamic limit | None (strong coupling $0 < \beta \le \frac{1}{4}\ln(393/392) \approx 6.37 \times 10^{-4}$, fixed lattice spacing) |
-| **[Palomar `PALOMAR-2026-12-12-000048`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-12-000048&version=1)** (`YMCollarReduction`, Lean 4) | Abstract Hilbert-space bounded self-adjoint operator $T$ and abstract trial words (no `SU(N)` Haar measure, 4D lattice configs, gauge group action, or Wilson action) | Abstract operator parameters (no 4D lattice torus or spatial volume) | None (abstract operator reduction only) |
-| **This Draft (`TruthMines.YangMills4DMassGap`, Lean 4)** | Concrete 4D periodic `SU(N)` Haar–Wilson Gibbs measure (`N ≥ 2`), all-order site + link + joint multi-channel OS Hankel positivity, complexified null-space quotient `OSQuotientSpace` (exact self-adjoint power law `‖T_n‖_op = ‖T_1‖_op^n`, finite-channel-family quotient spectral gap `0 < (-ln q₀)/d_blk ≤ Δ_OS(δ) ≤ m_gap ≤ B_step/δ` on `OSQuotientSpace hΓ` for any chosen finite multi-time channel family `ι`), genuine 48-element semidirect-product $O_h$ site action (`octahedralToPermHom_injective`) + commuting $\mathbb{Z}_2^{(C)}$ charge conjugation (`OctahedralChargeGroup96`, $|O_h \times \mathbb{Z}_2^{(C)}| = 96$ with $\mathbb{Z}_2^{(C)}$ kernel on $C = +1$; $C = +1$ vs. $C = -1$ `osCrossCorrelator` orthogonality) lattice-$A_1^{++}$ 12-plaquette clover `zeroSliceOctahedralScalarPlaquette` on `spIsoTorus` (subducing continuum $J = 0, 4, 6, \dots$ per [`arXiv:2106.00364`](https://arxiv.org/abs/2106.00364)), explicit $(\beta, N)$-only all-coupling 4D-volume-uniform unaveraged local plaquette / $O_h$-clover unit-step lower bounds & single-block contraction, exact separation-$\ell$ three-way `↔` equivalence between 4D centered slab covariance, two-collar 3D covariance `HasSpatialBoundarySliceCovarianceDecay`, and single-collar conditional-fluctuation variance floor `HasSpatialCollarConditionalVarianceFloor` (plus two-replica `foldedCondVariance` and volume-free multi-link Glauber telescope), finite/continuum `(q₀, d_blk, c_half, δ)` / `halfIntervalLogStepSum` compatibility gates, and mesh-independent continuous-time limit $H_{\mathrm{cont}} : \mathbb{R} \to \mathbb{R}$ (`huv_log` discharged unconditionally) | Subsequence-free anisotropic $\mathbb{Z}^4$ limit & joint multi-channel quotient contraction at rate $-\ln(72\beta)$ with strict odd-parity non-degeneracy ($0 < \beta < 1/72$); unconditional subsequential fixed-$\delta$ continuum limit (`[0, 1]^ℕ` & Stage 1 OS-norm multi-channel `OSQuotientSpace`); conditional unified `OSQuotientSpace` + $H_{\mathrm{cont}}$ spectral-gap sandwich (including lattice-$A_1^{++}$-certified `spIsoTorus` version) | None unconditionally proved yet (**open target**: uniform $q_0 < 1$ in `HasSpatialCollarConditionalVarianceFloor` at exact slice separation $\ell(\beta) = \lceil d_{\mathrm{blk}} / a(\beta)\rceil$ across single joint two-slice 3D collar gauge-invariant observables as $\beta \to \infty$, plus single-step reference-time effective-mass ceiling $e^{-K a(eta_k)} C_k(m_k) \le C_k(m_k + 1)$) |
+| **[Alexander (Dec 12, 2026), Palomar `PALOMAR-2026-12-12-000048`](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-12-000048&version=1)** ([Delphi mirror](https://delphi.science/r/palomar/PALOMAR-2026-12-12-000048), `YMCollarReduction`, Lean 4) | Abstract Hilbert-space bounded self-adjoint operator $T$ and abstract trial words reducing two-collar covariance to single-collar norm bounds (no `SU(N)` Haar measure, 4D lattice configs, gauge group action, or Wilson action) | Abstract operator parameters (no 4D lattice torus or spatial volume) | None (abstract operator collar reduction only) |
+| **This Draft (`TruthMines.YangMills4DMassGap`, 28 Lean 4 modules)** | Concrete 4D periodic `SU(N)` Haar–Wilson Gibbs measure (`N ≥ 2`), all-order site + link + joint multi-channel OS Hankel positivity, complexified null-space quotient `OSQuotientSpace` (exact self-adjoint power law `‖T_n‖_op = ‖T_1‖_op^n`, finite-channel-family quotient spectral gap `0 < (-ln q₀)/d_blk ≤ Δ_OS(2δ) ≤ m_gap ≤ B_step/δ` under single-step `hsingle_step`—with common-subsequence $H_{2\delta}(t) = H_\delta(t+\delta)/H_\delta(\delta)$ proving $m_{\mathrm{gap}}(2\delta) = m_{\mathrm{gap}}(\delta)$—or `Δ_OS(δ) ≤ m_gap ≤ 2 B_half/δ` under `hlog_step_sum`, subject to auxiliary finite-channel-family hypotheses `hR_phys`, `hos_bd`, `huv_os`), genuine 48-element semidirect-product $O_h$ site action (`octahedralToPermHom_injective`) + commuting $\mathbb{Z}_2^{(C)}$ charge conjugation (`OctahedralChargeGroup96`, $|O_h \times \mathbb{Z}_2^{(C)}| = 96$ with $\mathbb{Z}_2^{(C)}$ kernel on $C = +1$; $C = +1$ vs. $C = -1$ `osCrossCorrelator` orthogonality) lattice-$A_1^{++}$ 12-plaquette clover `zeroSliceOctahedralScalarPlaquette` on `spIsoTorus` (subducing continuum $J = 0, 4, 6, \dots$ per [`arXiv:2106.00364`](https://arxiv.org/abs/2106.00364)), explicit $(\beta, N)$-only all-coupling 4D-volume-uniform unaveraged local plaquette / $O_h$-clover unit-step lower bounds & all-block-position variance-normalized joint two-slice `{x_0 = k, x_0 = 2M - k}` clover contraction, exact separation-$\ell$ three-way `↔` equivalence between 4D centered slab covariance, two-collar 3D covariance `HasSpatialBoundarySliceCovarianceDecay`, and single-collar conditional-fluctuation variance floor `HasSpatialCollarConditionalVarianceFloor` (plus $e^{-12\beta}$-free conditional-Gibbs Dirichlet ratio criterion `hasSpatialCollarConditionalVarianceFloor_of_pastLinkGibbsFluctSum_ratio`), finite/continuum `(q₀, d_blk, c_half, δ)` / `halfIntervalLogStepSum` compatibility gates, and mesh-independent continuous-time limit $H_{\mathrm{cont}} : \mathbb{R} \to \mathbb{R}$ (`huv_log` discharged unconditionally) | Subsequence-free anisotropic $\mathbb{Z}^4$ limit & joint multi-channel quotient contraction at rate $-\ln(72\beta)$ with strict odd-parity non-degeneracy ($0 < \beta < 1/72$); unconditional subsequential fixed-$\delta$ continuum limit (`[0, 1]^ℕ` & Stage 1 OS-norm multi-channel `OSQuotientSpace`); conditional unified `OSQuotientSpace` + $H_{\mathrm{cont}}$ spectral-gap sandwich (requiring `htemp_sched`, `hcollar_floor`, `hsingle_step` or `hlog_step_sum`, and auxiliary `hR_phys`, `hos_bd`, `huv_os`) | None unconditionally proved yet (**open target**: avoiding the $e^{-12\beta}$ uniform-Haar loss to prove uniform $q_0 < 1$ in `HasSpatialCollarConditionalVarianceFloor` at slice separation $\ell(\beta) = \lceil d_{\mathrm{blk}} / a(\beta)\rceil$ across joint two-slice 3D collar gauge-invariant observables as $\beta \to \infty$, plus single-step reference-time effective-mass ceiling $e^{-K a(\beta_k)} C_k(m_k) \le C_k(m_k + 1)$) |
 
 - **Focused Unconditional Quantitative Scope (All $\beta > 0$, Unaveraged Local Observables, Direct Transfer-Matrix Volume/$\beta$ Comparison vs. Lüscher 1977 `10.1007/BF01614090`, `arXiv:2204.12737`, `10.5281/zenodo.24150425`, `ARR-2026-7QJ1HPN56J8JN92P`, & `ARR-2026-1EQBV0JWTX83Q8V4`):**
   Inserting a point-localized zero-slice test function $O = P_{12}(\mathbf{x}_0)$ or
@@ -866,15 +925,25 @@ witnesses for every continuum/thermodynamic interface predicate.
   [Eriksson `ARR-2026-7QJ1HPN56J8JN92P`](https://airr.science/papers/ARR-2026-7QJ1HPN56J8JN92P/) (spatially averaged fixed-$N_s$ spectral *upper* ceiling via the uncomputed infinite-time susceptibility ratio $\chi_{0^{++}}^{(\infty)} / G_0^{(\infty)}$), and
   [Eriksson `ARR-2026-1EQBV0JWTX83Q8V4`](https://airr.science/papers/ARR-2026-1EQBV0JWTX83Q8V4/) (spatially averaged 4D non-negativity $G_\alpha(T) \ge 0$, isolated 12-edge 3D `SU(2)` single-cube positivity, and strong-coupling LSI variance *upper* ceilings),
   alongside our exact separation-$\ell$ temporal-crown + Markov equivalence
-  `hasCenteredGaugeInvariantSlabCovarianceDecay_iff_spatialCollarVarianceFloor` and separated
-  multi-clover block fluctuation bound
-  `wilsonExpectation_blockFoldedTransfer_fluct_sum_octahedralPlaquette_ge`. Because the $e^{-156\beta}$
+  `hasCenteredGaugeInvariantSlabCovarianceDecay_iff_spatialCollarVarianceFloor`, separated
+  `t = 0` multi-clover fluctuation bound
+  `wilsonExpectation_blockFoldedTransfer_fluct_sum_octahedralPlaquette_ge`, and all-block-position
+  variance-normalized joint two-slice `{x_0 = k, x_0 = 2M - k}` clover contraction
+  `wilsonVariance_blockFoldedTransfer_twoSliceOctahedralClover_le_volumeUniform`. Because automated
+  prior-art scripts query single-term/phrase keyword endpoints (arXiv, OpenAlex, Palomar, AIRR,
+  Zenodo, etc.) rather than full domain-textbook/monograph indexes, external literature novelty of
+  our concrete 4D Wilson-measure all-coupling ($\beta > 0$) volume-uniform local quantitative lower
+  bound beyond [Lüscher (1977)](https://doi.org/10.1007/BF01614090) ([DESY record](https://bib-pubdb1.desy.de/record/396349?ln=en)),
+  [Osterwalder–Seiler (1978)](https://doi.org/10.1016/0003-4916(78)90039-8), and
+  [Alexander's abstract operator collar reduction (`PALOMAR-2026-12-12-000048`)](https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-12-000048&version=1)
+  ([Delphi mirror](https://delphi.science/r/palomar/PALOMAR-2026-12-12-000048)) remains subject to
+  domain-specialist literature verification. Furthermore, because the $e^{-156\beta}$
   per-step factor vanishes as $\beta_k \to \infty$ at fixed physical lag $m_k a(\beta_k) \to \delta > 0$,
   this localized mid-plane RP bound is used in the continuum architecture specifically to guarantee
   all-time strict positivity $C_k(\tau) > 0$ (making `halfIntervalLogStepSum` and $Z_k(\mathrm{none})$
   well-defined) and to **unconditionally discharge the UV contact-term horizon `huv_log`** under
-  $(m_k^2 \beta_k) / M_k \to 0$, while fixed-physical-time normalized ratio non-collapse
-  (`hhalf_ratio` / `halfIntervalLogStepSum ≤ B_half`) remains open.
+  $(m_k^2 \beta_k) / M_k \to 0$, while fixed-physical-time single-step ratio non-collapse
+  $C_k(m_k + 1)/C_k(m_k) \ge \exp(-K a(\beta_k)) \to 1$ (`hsingle_step`) remains open.
 - **Role of Group Actions, Glauber Calculus, and Strong-Coupling Witnesses in the Central Continuum Framework:**
   In `exists_subseq_spIso_A1ppCertified_osQuotient_and_continuousTime_massGap_of_spatialCollarVarianceFloor_and_logStepSum`:
   (1) the 48-element spatial $O_h$ action (`OctahedralGroup48`) and 96-element $O_h \times \mathbb{Z}_2^{(C)}$
@@ -940,29 +1009,39 @@ positive-time single-observable continuum correlator $H : \mathbb{N} \to [0, 1]$
 **unconditionally discharge the UV contact-term horizon `huv_log`** under the geometric
 temporal-extent choice $(m_k^2 \beta_k) / M_k \to 0$, constructing quantum Yang–Mills theory on
 $\mathbb{R}^4$ with a finite positive mass gap requires resolving four open steps:
-1. **Weak-coupling ($\beta_k \to \infty$) fixed-physical-thickness 3D collar variance-ratio floor (`HasSpatialCollarConditionalVarianceFloor` / `hseq_slab` / `hmacro_4d_slab`)**: proving the single-observable 3D spatial-collar conditional-fluctuation floor $(1 - q_0^2)\operatorname{Var}_{\beta_k}(h) \le \langle (h - \mathrm{blockFoldedTransfer}_{M_k, s\ell_k, \beta_k, \ell_k}(h))^2\rangle_{\beta_k}$ across joint two-slice 3D collar gauge-invariant observables $h$ at physical block thickness $\ell(\beta_k) = \lceil d_{\mathrm{blk}} / a(N, \Lambda_L, \beta_k)\rceil$ with a uniform $q_0 \in (0, 1)$ along the infinite-physical-4-volume target sequence $(L_k, M_k)$ (equivalently `HasSpatialBoundarySliceCovarianceDecay` or `HasCenteredGaugeInvariantSlabCovarianceDecay`, independent of single-slice Doeblin iteration, whose physical rate vanishes as $\beta_k \to \infty$ by `cylinderMassGap_div_twoLoopSpacing_tendsto_zero`);
+1. **Weak-coupling ($\beta_k \to \infty$) fixed-physical-thickness 3D collar variance-ratio floor (`HasSpatialCollarConditionalVarianceFloor` / `hseq_slab` / `hmacro_4d_slab`, avoiding the $e^{-12\beta}$ uniform-Haar loss)**: proving the single-observable 3D spatial-collar conditional-fluctuation floor $(1 - q_0^2)\operatorname{Var}_{\beta_k}(h) \le \langle (h - \mathrm{blockFoldedTransfer}_{M_k, s\ell_k, \beta_k, \ell_k}(h))^2\rangle_{\beta_k}$—or via the unit-prefactor, $e^{-12\beta}$-free conditional-Gibbs Dirichlet ratio criterion `hasSpatialCollarConditionalVarianceFloor_of_pastLinkGibbsFluctSum_ratio`, $(1 - q_0^2)\operatorname{Var}_{\beta_k}(h) \le \mathrm{pastLinkGibbsFluctSum}(es(h), \beta_k, h)$—across arbitrary joint two-slice 3D collar gauge-invariant observables $h$ on `IsFoldedBoundarySpatialLink M_k (s * ℓ_k)` at physical block thickness $\ell(\beta_k) = \lceil d_{\mathrm{blk}} / a(N, \Lambda_L, \beta_k)\rceil$ with a uniform $q_0 \in (0, 1)$ along $(L_k, M_k)$ (whereas our all-block-position variance-normalized joint two-slice clover bound `wilsonVariance_blockFoldedTransfer_twoSliceOctahedralClover_le_volumeUniform` still drops to $\beta = 0$ local Haar variance and carries $e^{-12\beta}$, and multi-sweep residual decay `iteratedPastFoldedLinkList_residual_and_haarVarSum_bounds_of_spatialCollar` converges only for $72\beta < 1$);
 2. **Positive-time single-step reference-time effective-mass ceiling $e^{-K a(\beta_k)} C_k(m_k) \le C_k(m_k + 1)$ (bypassing the strictly stronger half-interval bound `halfIntervalLogStepSum ≤ B_half` to rule out infinite-mass collapse $H = \mathbf{1}_{n=0}$)**:
    Because `posTimeStepCorrelator` normalizes directly by $C_k(m_k)$ (so $C_k(\lfloor m_k/2\rfloor)$
-   never enters its definition), Section 14 of `ContinuumSpectralAndOctahedral.lean` proves that the
-   **single-step effective-mass ceiling at $t = m_k$ alone** suffices for both the continuous-time
-   limit and the doubled-reference `OSQuotientSpace` bridge:
-   - *Direct unshifted-$\delta$ continuous-time bridge*
+   never enters its definition), Section 14 of `ContinuumSpectralAndOctahedral.lean` and
+   `TwoSliceAndReferenceScaleBridge.lean` prove that the **single-step effective-mass ceiling at
+   $t = m_k$ alone** ($C_k(m_k + 1)/C_k(m_k) \ge \exp(-K a(\beta_k)) \to 1$, in sharp contrast to our
+   unconditional localized mid-plane RP base $\asymp c'_N e^{-156\beta_k} \to 0$) suffices for both
+   the continuous-time limit and the doubled-reference `OSQuotientSpace` bridge:
+   - *Direct unshifted-$\delta$ single-channel continuous-time bridge*
      (`sliceConnectedCorrelator_posTime_uniform_step_and_equicontinuity_of_singleStep`,
      `exists_subseq_continuousTime_positiveTimeOrigin_compactness_of_singleStep`,
      `exists_subseq_continuousTime_octahedralPlaquette_massGap_of_spatialCollarVarianceFloor_and_singleStep`):
      inputting $e^{-K a_k} C_k(m_k) \le C_k(m_k + 1)$ ($K \ge 0$) directly propagates forward via
      OS log-convexity to bound `posTimeStepCorrelator` variation by $K((t - s) + a_k)$ and yields
-     the factor-2-free sharp sandwich $0 < (-\ln q_0)/d_{\mathrm{blk}} \le m_{\mathrm{gap}} \le K$
-     at reference scale $\delta$ with **zero** $[\lfloor m_k/2\rfloor, m_k]$ half-interval hypothesis.
-   - *Doubled-reference ($2\delta$, $2 m_k$) unified finite-channel-family `OSQuotientSpace` + $H_{\mathrm{cont}}$ bridge*
+     the factor-2-free single-channel continuous-time sandwich
+     $0 < (-\ln q_0)/d_{\mathrm{blk}} \le m_{\mathrm{gap}}(\delta) \le K$ at reference scale $\delta$
+     with **zero** $[\lfloor m_k/2\rfloor, m_k]$ half-interval hypothesis (not involving
+     `OSQuotientSpace`).
+   - *Doubled-reference ($2\delta$, $2 m_k$) unified finite-channel-family `OSQuotientSpace` + $H_{\mathrm{cont}}$ bridge and common-subsequence $m_{\mathrm{gap}}(2\delta) = m_{\mathrm{gap}}(\delta)$ coincidence*
      (`halfIntervalLogStepSum_two_mul_le_of_singleStep`,
-     `exists_subseq_spIso_A1ppCertified_osQuotient_and_continuousTime_massGap_at_twoDelta_of_singleStep`):
+     `exists_subseq_spIso_A1ppCertified_osQuotient_and_continuousTime_massGap_at_twoDelta_of_singleStep`,
+     `exists_subseq_spIso_singleStep_delta_and_twoDelta_shiftIdentity_and_same_massGap`):
      applying `halfIntervalLogStepSum_sandwich_of_logConvex` at $2 m_k$ upgrades
      $m_k \ln(C_k(m_k)/C_k(m_k + 1)) \le B_{\mathrm{step}}$ into
      `halfIntervalLogStepSum` $C_k (2 m_k) \le B_{\mathrm{step}}$ while preserving
-     $((2 m_k)^2 \beta_k)/M_k = 4(m_k^2 \beta_k)/M_k \to 0$, yielding
+     $((2 m_k)^2 \beta_k)/M_k = 4(m_k^2 \beta_k)/M_k \to 0$; combined with the **auxiliary
+     finite-channel-family hypotheses `hR_phys`, `hos_bd`, and `huv_os`** on $i \in \iota$, this
+     yields a common subsequence along which $0 < \exp(-B_{\mathrm{step}}) \le H_\delta(\delta)$,
+     $H_{2\delta}(t) = H_\delta(t + \delta)/H_\delta(\delta)$ for all $t \ge 0$, the single-channel
+     asymptotic physical masses at $\delta$ and $2\delta$ coincide identically
+     ($m_{\mathrm{gap}}(2\delta) = m_{\mathrm{gap}}(\delta) = m_{\mathrm{gap}}$), and
      $0 < (-\ln q_0)/d_{\mathrm{blk}} \le \Delta_{\mathrm{OS}}(2\delta) \le m_{\mathrm{gap}} \le B_{\mathrm{step}}/\delta$
-     within the finite-channel-family quotient `OSQuotientSpace hΓ`.
+     holds within the finite-channel-family quotient `OSQuotientSpace hΓ`.
    - *Relation to `halfIntervalLogStepSum ≤ B_half` and abstract log-convex separation*:
      `halfIntervalLogStepSum C_k m_k ≤ B_half` ($\iff e^{-B_{\mathrm{half}}} C_k(\lfloor m_k/2\rfloor) \le C_k(m_k)$)
      implies the $t = m_k$ single-step bound one-way (`halfIntervalLogStepSum_sandwich_of_logConvex`),
