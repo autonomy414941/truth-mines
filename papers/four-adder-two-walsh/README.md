@@ -271,3 +271,11 @@ The general unrestricted Gu conjecture remains open. Please scrutinize
 the mixed-support high-degree estimate and dimension-independent derivative
 bound; these are analytic arguments awaiting independent review and are
 not Lean-verified.
+
+The [bounded-density argument](near_two_bounded_density.md) replaces
+the Walsh norm cap by a pointwise density cap and gives an explicit
+dimension-uniform interval. It uses a positive Gamma mixture of
+weighted Parseval inequalities. Please review the tilt/reflection
+cancellation and the return from the quadratic surrogate to the
+Rényi power functional. It has not been independently reviewed or
+formalized.
