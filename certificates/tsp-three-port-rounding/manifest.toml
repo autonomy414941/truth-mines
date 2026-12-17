@@ -1034,3 +1034,21 @@ name = "reject-modified-cube-law"
 kind = "negative"
 argv = ["node", "{family_dir}/verify_cube_profile_branch.js", "--negative"]
 timeout_seconds = 15
+
+[[claims]]
+id = "fresh-four-sum-cube-and-splits"
+summary = "Regenerate fresh cube tree candidates and internal profiles, and verify split quotients for two fresh high-girth fixtures."
+tier = "standard"
+
+[[claims.checks]]
+name = "fresh-cube-and-split-quotient-census"
+kind = "positive"
+argv = ["python3", "-E", "-B", "-O", "{family_dir}/verify_fresh_four_sums.py"]
+timeout_seconds = 60
+expect_stdout_contains = ["PASS fresh cube profiles and fresh split quotient fixtures"]
+
+[[claims.checks]]
+name = "reject-an-altered-cube-connector-candidate"
+kind = "negative"
+argv = ["python3", "-E", "-B", "-O", "{family_dir}/verify_fresh_four_sums.py", "--negative"]
+timeout_seconds = 15
