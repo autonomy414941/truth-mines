@@ -204,3 +204,52 @@ u-bit and v-bit at adjacent positions in ascending order. Hoffman
 therefore gives at least 1+k/2 colours for the relaxation. The
 real algebraic directions are not known to realize that graph;
 the argument is a scope check, not a lower bound for the plane.
+
+### The binary digit-only relaxation cannot handle five levels
+
+For this binary graph the threshold for six-colourability is exactly
+four levels. The paired-digit construction gives four colours at up
+to four levels. At five levels every independent set has size at most
+168, and 6·168<1024. Larger levels contain the five-level graph by
+fixing all other bits. Neither this graph nor the counting certificate
+is a unit-distance witness in the real plane: a single edge level
+already contains a K_{2,3} when k≥3.
+
+Here is the reduction used in the finite certificate, reproduced by
+`verify-binary-valuation-relaxation.py`. Identify a vertex (a,b) with
+the unique path through a binary butterfly that starts at b and
+replaces its bits by the bits of a in order. At level j, paths in a
+fixed context (the already replaced prefix and the unprocessed suffix,
+excluding position j) enter and leave a two-by-two switch. An
+independent collection cannot use opposite corners of this switch
+matrix. Its allowed entries can therefore be enlarged to a full row
+or a full column, giving four choices at every switch. Conversely a
+compatible switch system counts only mutually independent paths.
+
+At the first level, with both inputs weighted one, merging them onto
+one output dominates duplicating one input, for any subsequent
+nonnegative completion weights. At the last level the reversed
+argument allows duplicating from just one input to both outputs.
+After deleting these two levels, the middle three bits give four
+independent three-bit subnetworks indexed by the first output bit
+and the last input bit. Each permitted source and target in such
+a subnetwork has weight two, so subnetwork path counts are multiplied
+by four. For each fixed last input bit the eight possible middle
+inputs are partitioned between the two first output bits; for each
+fixed first output bit the eight possible middle outputs are
+partitioned between the two last input bits.
+
+Let T(a,b) be the maximum path count in a three-bit subnetwork
+with a permitted inputs and b permitted outputs, allowing all
+switch choices. The verifier computes this small table exactly:
+for the first switch each zero-input pair contributes (0,0), each
+one-input pair is duplicated to (1,1), and each two-input pair
+merges to (2,0) or (0,2). Enumerate the middle switches; in each
+last switch with current input weights r,s the optimal contribution
+for zero, one, or two permitted outputs is respectively 0, r+s,
+or 2·max(r,s). A dynamic program allocates the output budget.
+The full five-level count is bounded by
+`4 max (T(a,c)+T(b,8−c)+T(8−a,d)+T(8−b,8−d))` over a,b,c,d
+from zero to eight, using the stated partitions. Maximizing this
+upper bound gives 168; it does not require simultaneous attainment
+of the optima in the four subnetworks.
