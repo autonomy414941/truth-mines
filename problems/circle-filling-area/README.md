@@ -1,6 +1,6 @@
 # Circle filling area
 
-Status: open
+Status: parked
 
 ## Target
 Gromov's filling area conjecture for the circle. An orientable isometric
@@ -59,3 +59,6 @@ on `discrete-circle-threshold` resolves the first rational saving.
 
 ## Antipodal intersection branch
 **Hand argument, not a new area bound.** For n arcs with pairwise alternating boundary endpoints, if the arcs are pairwise disjoint, close them across a capping disk. The mod-2 intersection matrix of the closed curves is I+J, of rank n (even n) or n-1 (odd n). Hence n<=2g+1. This only bounds the independence number of the intersection graph, giving genus-dependent density, insufficient to improve Briggs-Wells in arbitrary genus. For antipodal length-pi geodesics with starting angles delta apart in [0,pi], an intersection at arc-length coordinates x,y satisfies |x-y|<=delta and delta<=x+y<=2pi-delta, by the four boundary-distance comparisons. The next test is whether these positions and the isometric boundary supply a genus-independent obstruction to concentrated missing intersections; no such obstruction is verified. Keep proper interior arcs distinct from minimizing boundary arcs when passing from combinatorics to metric surfaces.
+
+
+**Obstruction, hand construction.** A smooth isometric disk filling with area tending to 2pi need not possess any proper exact shortest antipodal arc. Add an arbitrarily thin product cylinder to a cap whose warping dominates the hemisphere warping cos(t), equals 1 near the joining equator, and equals cos(t) outside an arbitrarily short transition interval. The cap boundary is isometric by metric domination and its own boundary circle. Every route entering the cap has first and last product-cylinder segments whose positive radial traversal makes them strictly longer than their angular endpoint distances; all other intervening excursions cannot shorten the angular distance (replace cap excursions by their boundary distances, or collapse the product radially and use cap domination). Routes staying in the cylinder that leave the outer boundary likewise have strictly greater length. Thus the boundary semicircles are the only antipodal minimizers, even near the optimal area. Reopen the geodesic-intersection branch only with a quantitative route using near minimizers forced beyond the boundary collar, or a replacement independent of proper minimizers. No new lower bound, Lean theorem, or PR is claimed.
