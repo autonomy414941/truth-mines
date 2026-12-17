@@ -40,6 +40,6 @@ Virtual Q6 4-sum and unbounded-degree two-parity templates public in #519. Effec
 
 Rooted reductions, overlap, weighted subdivisions and earlier weighted ring fixtures remain in #519.
 
-Public #519 7dae614c separated winding-two and earlier two-factor theorems; standard 29 PASS. Staged f13c6125: 388 uniform local types through winding four, 45 product reset types, exact forced-path dual barriers. Static PASS; standard running.
+Public #519 f13c6125: 388 local cyclic subset continuations through winding four, 45 product-reset types, exact forced-path dual barriers; 29 standard PASS, three older heavy deferred.
 
-New distinct-mark phase closure with no reset: any winding-two ring (14 local laws, two-bit phase, 4096 exact 3-bundle wirings); any winding-three ring q>=4 (24 local laws, six-state phase). For q=3 winding-three, identity and transpositions work, 3-cycle obstructs fixed-reversal method only. Nine simple-to-long types with singleton reset allow one ordinary simple bundle as closure when both ends qualify. Next mixed phases, repetitions, or repairing q=3 twist. No general metric gap claim.
+New 0e87361e static PASS, standard running: all distinct-mark winding-two or winding-three rings close at 4/3 without special resets. Winding-three q=3 repaired with 95 nonblock maps, 13,824 exact normalized wirings. The two mixed winding-two/three local words share a 93-state joint gate, independently checked; pure blocks with >=3 or >=5 internal factors respectively transport arbitrary singleton maps and induced pair maps. Thus mixed rings with these run lengths close. Next shorter runs, wider mixed gates, or noncyclic quotients. No general metric gap claim.
