@@ -268,3 +268,104 @@ the local boundary arrangement is not locally finite.
 The reduction rules out holes as a necessary source of
 irregularity, not accumulation of components or wild
 frontiers.
+
+## Saturated open labels and finite length of individual chambers
+
+Call an open unit-independent set \(U\) saturated relative to
+an open region \(R\) when it is inclusion-maximal among open
+unit-independent subsets of \(R\). Any given open independent
+seed in \(R\) extends to a saturated one by the union-of-a-chain
+form of Zorn's lemma. It then satisfies the exact fixed-point
+identity
+\[
+       U=R\setminus(\overline U+S^1).
+\]
+The right side is open. It contains \(U\) because a unit edge
+from an interior point to a closure point could be translated
+slightly to give an actual unit edge. If it contained another
+point, a small open ball there could be added, chosen with
+diameter less than one, without creating an edge to \(U\).
+This would violate maximality.
+
+In a dense open \(k\)-colour model, one can make the first
+label saturated in the plane and the later labels saturated
+successively in the open complements of the earlier closures.
+Whenever one label is enlarged, remove its closure from the
+other remaining open labels. The union remains dense in the
+relevant residual open region: away from the enlargement's
+boundary there are either new points of that label or unchanged
+dense labels. The finitely many enlargement boundaries cannot
+destroy denseness. The first saturated label needs no hole
+filling: the preceding preservation of independence under
+filling its components would otherwise permit a strict open
+enlargement.
+
+For the first label \(U\), every individual connected component
+\(G\) has boundary of finite length, with an upper bound
+independent of \(G\) and of the colouring. Write \(F=\overline U\).
+At \(x_0\in G\), split \(F\) into \(N,D\) at respective distances
+less and greater than one from \(x_0\); there is no equality by
+the fixed-point identity. Here \(N\) is nonempty compact and
+\(D\) is closed. The sign with respect to each point of \(F\)
+is constant on \(G\). Thus \(G\) is a connected component of
+\[
+       A\setminus W,\qquad
+       A=\{x:\max_{q\in N}|x-q|<1\},\qquad
+       W=D+\overline B_1(0).
+\]
+Indeed this open set is contained in \(U\) by the fixed-point
+identity, and contains \(G\). The convex core \(A\) is contained
+in one unit ball and has bounded perimeter. A boundary point
+of a component of an open set cannot lie inside that open set,
+so \(\partial G\subset\partial A\cup\partial W\).
+
+For completeness \(\partial W\) has locally bounded length
+uniformly over the closed set \(D\). If it is nonempty, at
+every \(p\in\partial W\) choose a nearest \(d_p\in D\), at
+distance one, and \(n_p=p-d_p\). For \(q\in\partial W\),
+\[
+ -|q-p|^2/2\le n_p\cdot(q-p),\qquad
+              n_q\cdot(q-p)\le |q-p|^2/2,
+\]
+because both boundary points lie outside the respective
+interior tangent unit disks. In a patch of diameter less than
+\(1/2\) with both normals within \(1/4\) of a fixed direction
+\(n\), this gives \(|n\cdot(q-p)|\le |q-p|/2\).
+Projection to \(n^\perp\) is therefore injective with a
+Lipschitz inverse on that patch. Finitely many bounded
+spatial patches and normal cones give a finite length bound
+on every bounded disk, and on any disk of radius one the
+bound is universal by translation. Since \(G\) has diameter
+at most one, its closure fits in such a disk. The argument
+bounds the length of each component separately, not the
+sum over components or the length of the remaining
+accumulation set.
+
+There is no universal *inradius* bound for a saturated
+open independent set alone. Fix any square lattice \(L\)
+of positive mesh and enumerate its points. At the step for
+\(x\in L\), place a tiny open ball with centre \(c\in C(x)\)
+which avoids all unit conflicts with the finitely many balls
+already placed. This can be done with a uniform angular
+budget. A previous ball centred at \(c_j\notin L\) of
+radius \(r_j<1/2\) forbids a subset of \(C(x)\) where the
+distance to \(c_j\) lies in \([1-r_j,1+r_j]\).
+With \(d=|x-c_j|\ge\operatorname{dist}(c_j,L)>0\), the cosine
+law puts that arc in the preimage of a cosine interval of
+length \(2r_j/d\). Its angular measure is at most a fixed
+constant times \(\sqrt{r_j/d}\), including at the endpoints
+of the cosine range. Choose each \(r_j\) small enough that
+these bounds, uniformly over all lattice \(x\), have total
+less than a full circle. The finitely many forbidden arcs
+at each step are closed. Thus the new centre can avoid
+them and the finitely many lattice points on the circle.
+Shrink its radius further to keep the strict distance
+gaps to all previous balls, and keep diameter less than
+one. This constructs a proper open seed with a neighbour
+at unit distance from every lattice point. Any saturated
+open independent extension of it misses the entire lattice,
+and hence has inradius at most the lattice covering radius.
+The mesh is arbitrary. This rules out deriving a
+macroscopic safe ball from a single label's saturation;
+it does not address whether such a seed extends inside
+a six-colour model.
