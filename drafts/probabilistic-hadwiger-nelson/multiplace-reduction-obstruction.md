@@ -102,3 +102,56 @@ compare the local-field Borel problem of
 [Bardestani–Mallahi-Karai](https://arxiv.org/abs/1507.05300)); this argument
 does not use a Borel obstruction to assert anything about arbitrary
 colourability of a split local graph.
+
+## Even almost-everywhere continuous completion rules are obstructed
+
+For the same F, select any finite nonempty set of finite places, now
+allowing small split places. There is a compact open additive subgroup
+K of their product plane and a symmetric probability ν on simultaneous
+unit directions in K such that convolution on K has normalized spectrum
+bounded below by −ρ for some ρ<1/5.
+
+At a large place take the uniform probability on integral unit
+directions, obtained as the inverse limit of the uniform finite-digit
+measures. This is consistent by the constant lift count. On the compact
+additive group O² every continuous Fourier character factors through
+some finite quotient, so the preceding bound applies. At a small split
+place use a linear change to the hyperbola xy=1, and transport the
+chopped hyperbola measure of
+[Bardestani–Mallahi-Karai, Lemma 3.8](https://arxiv.org/html/1507.05300#S3.SS2)
+along the inclusion of the Q_p hyperbola and the inverse linear change.
+Its Fourier transform is bounded below by a quantity tending to zero
+as the chop parameter increases: restrict each ambient continuous
+character to the Q_p subspace to use their exact estimate. Its support
+is compact, so it lies in a sufficiently large compact open additive
+subgroup of the local plane. The subgroup's characters extend to the
+local additive group (equivalently, work with the usual self-dual
+local-field Fourier pairing). Taking the product of these probability
+measures gives the spectrum claimed, since a negative product must use
+at least one negative factor of absolute value at most ρ.
+
+Let c be a proper six-colouring of F². Say that a point z of the product
+plane is determined locally by c if some open neighbourhood of z has
+constant c on its diagonal F² points. These determined sets are open,
+disjoint by density, and have a well-defined label. No two such points
+with the same label can differ by a simultaneous unit direction:
+weak approximation and the rational circle parametrization approximate
+the first point and all local directions simultaneously, producing a
+unit edge over F whose endpoints are in the two witnessing open
+neighbourhoods. This last use does not require integrality.
+
+On any coset of K, normalize Haar measure and let f_i be the indicator
+of the open set determined with label i; put m_i=∫f_i and m=Σ_i m_i.
+With T the averaging operator for ν, each ⟨f_i,Tf_i⟩ is zero, by the
+exclusion of simultaneous unit pairs. Constants have eigenvalue one,
+and on their orthogonal complement T≥−ρ. Thus
+0 ≥ (1+ρ)Σ_i m_i²−ρm ≥ (1+ρ)m²/6−ρm.
+In particular m≤6ρ/(1+ρ)<1 on every coset. No proper six-colouring can
+therefore be the restriction of a rule on the product completions
+that is continuous at Haar-almost-every point. This rules out
+completion algorithms that read adaptively many digits but decide on
+a neighbourhood at almost every input. It does not exclude a rule
+continuous only at the algebraic inputs: their diagonal image is
+Haar-null, and its open constant neighbourhoods could be dense with
+a complement of positive Haar measure. No measurable-to-arbitrary
+transfer is being asserted.
