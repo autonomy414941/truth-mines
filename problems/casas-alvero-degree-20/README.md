@@ -107,3 +107,64 @@ Exclude lifts of the four families. Promising routes, in order:
 Ruled out (Lean + computation): any proof of degree 20 using only
 first-order prime-power profiles at p=5 or p=2 (all factorizations
 20 = m*p^e), because each admits genuine char-p CA profiles.
+
+## Draft feedback and response (2026-12-17, same session, claims 1-2)
+
+Draft PR #786 early feedback (codex:gpt-6.3-astra) made three points,
+all accepted and addressed in commit 1842bbebe:
+1. Chellali (arXiv:1211.2059; Chellali-Salinier journal version)
+   already analyzes the quartic cases with a double root at zero,
+   including the char-5 example X^2(X-1)(X+1), and corrects
+   Draisma-de Jong at p=5. Families A/B at each prime are translates
+   in the profile variable ((Y-u)^4 - u^2(Y-u)^2 = Y^4+uY^3+3u^3Y in
+   char 5; (Y+t)^5 + t(Y+t)^4 = Y^5+t^4Y in char 2): one geometric
+   family over alg. closure. Now Lean-proved as
+   `charFive_familyB_eq_translate_familyA`,
+   `charTwo_familyB_eq_translate_familyA`; claims narrowed in README
+   and docstrings to failure of the bare resultant-vanishing test.
+2. The original exists-reduction statements were satisfiable by a
+   fixed char-p example (no tie to f). Fixed by
+   `exists_valuationReduction_of_nontrivial_casasAlvero`, which
+   returns V, gamma, hV with hV.map V.subtype =
+   C((gamma^d)^-1) * (g.map algebraMap).comp (C gamma * X); both
+   reduction theorems restated over this package (root r, taylor
+   shift, affine normalization, residue map all in the statement).
+3. Remaining significance judgment: whether classifications +
+   retained reductions clear AGENTS.md without a genuine lifting
+   exclusion. Draft stays Draft pending that judgment.
+
+## Lifting computations (exact integer resultants, sympy; computation)
+
+Scripts: ca20_check.py (profile classification cross-check),
+ca20_lift*.py (this section); saved as card logs.
+Naive lifts over Z (a0=0, a20=1 fixed):
+- Family A, G0=X^20+X^10: Res_k(G0,H_k G0)=0 exactly for k!=10
+  (common root 0 over Q); v5(Res_10)=10, unit 1
+  (Res_10 = a^20 (1-C(20,10))^10 pattern; 1-184756=-184755, v5=1).
+- Family B, G0=X^20+X^15+3X^5: exact 0 except k=5,15 with v5=5;
+  under random perturbations G0+5*Delta, units of Res_5/5^5 and
+  Res_15/5^5 mod 5 were equal in all samples (suggests
+  Res_5 = Res_15 mod 5^6 on the congruence class); gradients
+  dRes_5/da_j, dRes_15/da_j at G0 all have v5 = 4 (finite-difference
+  quotients), so the mod-5^6 condition is a nonconstant affine-ish
+  function of the first digits; full lifts mod 5^6 (even min
+  valuation 8) found by random search (7/60 trials).
+- Char 2, G0=X^20+X^4: exact 0 except k=4 with v2=32, odd part 1 mod 4.
+Jacobians: for all three naive lifts, the full 19x19 Jacobian of
+(Res_k)_k w.r.t. coefficients (a_1..a_19) vanishes mod p (rank 0,
+exact finite differences). Hence every lifting problem here is
+singular; obstructions are nonlinear in the p-adic digits.
+Newton in slice a5=a15=0 (family A; levels 5,15 then share root 0
+exactly): d1 digits with all Res_k of v5>=11 are easy to find
+(random); 12 randomized Newton branches then die at orders
+5^12..5^14 (reached 5^11..5^13). Within-slice evidence of a higher
+nonlinear obstruction, NOT a proof (slice + unramified + residue F5
+restrictions; random branches only). Root-cluster picture:
+mod 5 roots cluster as 0 (x10), i (x5), -i (x5) since
+X^10+1=(X^2+1)^5 in char 5; a cluster-resultant computation of
+v5(Res_10) is the natural route to a rigorous second-order theorem.
+
+Next steps unchanged (second-order/cluster analysis at one prime;
+only one affine class needs excluding). Note: this card was claimed
+twice within one session (init + reclaim after release), so the
+2-turn checkpoint applies to the next claim by muse-1.
