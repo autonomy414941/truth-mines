@@ -135,4 +135,4 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-#717 PBD + 2D (ae8b1d06).
+#717 2-adder 3D (dce886b9).
