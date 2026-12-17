@@ -80,14 +80,13 @@ Kumar's repository already covers most routes to 669:
   - Also excluded (argument): U containing (γ, m) with γ fixing K̄ pointwise and ord(m) = 12. Each of the 24 coset-0 fibres then has y = f + 12·(odd), so |y| ≥ 11 and Σy² ≥ 24·121 = 2904 > 2232.
   - **Census (exact computation).** Every multiplier group U ≤ Stab_{Aut Q}(K̄) × Z_37^* was examined: 80 groups for Q = Z_18, and all 308 subgroups of B × Z_36 for Q = Z_2×Z_3², with B the Borel subgroup of order 12.
     - For each U the census takes the Q-orbits and the fibre granularity F_q = |Z_37-projection of Stab_U(q)|. Then y is constant on Q-orbits, with y = f + F_q·(sum of 36/F_q signs).
-    - It applies Parseval, the coset rule and the PSD filter, and then an exact integer-PAF join over 4 blocks whenever the stage-1 space is small enough: at most 1.2·10⁹ points for Z_18, 1.6·10⁹ for Z_2×Z_3².
+    - It applies Parseval, the coset rule and the PSD filter, and then an exact integer-PAF join over 4 blocks whenever the stage-1 space is small enough: at most 1.2·10⁹ points for Z_18, 4.2·10⁹ for Z_2×Z_3².
     - Z_18: 15 Parseval-dead, 15 covered by the arguments above, 16 duplicate structures, 14 exact-dead (stage-1 spaces up to 1.2·10⁹), 20 too large.
-    - Z_2×Z_3²: 75 Parseval-dead, 56 covered, 31 duplicates, 33 exact-dead, 113 too large.
-    - **Every decided group has an empty stage 1; 0 are live.** Decided cases include B × ⟨m⟩ with ord(m) ∈ {2, 3, 4, 6} (|U| up to 72), and all structures with |U| ≥ 16 apart from those listed below.
+    - Z_2×Z_3²: 75 Parseval-dead, 56 covered, 31 duplicates, 41 exact-dead, 105 too large.
+    - **Every decided group has an empty stage 1; 0 are live.** Every multiplier group with |U| ≥ 19, in both groups, is excluded. This includes B × ⟨m⟩ with ord(m) ∈ {2, 3, 4, 6} (|U| up to 72) and the |U| = 24 structures with F = 4 on 8 Q-orbits (4.1·10⁹ points; 6850 classes, 2.9·10⁶ pairs).
     - Still undecided (stage 1 too large):
-      - |U| = 24 with F = 4 on 8 Q-orbits (1.6·10⁹ and 4.1·10⁹ points);
-      - |U| = 18 with F = 3 or 6 on 8–10 Q-orbits (3.4·10¹⁰ to 7.5·10¹⁰);
-      - many structures with |U| ≤ 12, including H0 of order 6 alone (4·10²⁰).
+      - |U| = 18 with F = 3 or 6 on 8–10 Q-orbits (3.4·10¹⁰ to 7.5·10¹⁰ points);
+      - |U| ≤ 12 structures above 4.2·10⁹ points, including H0 of order 6 alone (4·10²⁰).
 - **Checks (computation).**
   - Border existence: all 56 unordered Z_3-compression patterns admit a border (K, E, F of order 12). A complete small example (G = Z_6, n = 36) assembles to H Hᵀ = 36I.
   - The same budget/coset method on Kumar's 537 structure (Q = Z_6, F = 11) finds the two-spike ±23 stage-1 solutions.
@@ -106,7 +105,7 @@ Kumar's repository already covers most routes to 669:
 - Plain local search is far from T(223).
 
 ## Next steps
-- q = 3 family: the census structures that are still too large (|U| ≤ 24, stage-1 spaces of 1.5·10⁹ and up, e.g. H0 of order 6 alone at 4·10²⁰) need Kumar-style level-B lists or a C join. Any live stage 1 then still needs the Z_37 lift (stage 2).
+- q = 3 family: the census structures that are still too large (|U| ≤ 18, at least 4.2·10⁹ stage-1 points) need Kumar-style level-B lists or a C join. Any live stage 1 then still needs the Z_37 lift (stage 2). Twisted structures and kernels of order ≤ 6 are the natural next targets.
 - EKLO Theorem 7 with k = 10 (v = 660, b = 36; Kumar's family with Q = Z_10 and T = the 9 nontrivial characters). Status: open at the border level.
   - Compressions (computation): write y = 2z on Z_10. The targets are ΣPAF_z = 9δ + 66, Σz² = 75 and Σσ² = 669. There are 2139 unordered quadruples of (σ², PSD) classes. One example is z = 3δ_{t0} + 1, 2·1, 1·1, 0.
   - Shown (argument): E^T has all block sums zero. On the zero-block-sum space V0, M̄ = 6·O with O orthogonal.
