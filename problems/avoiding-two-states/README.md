@@ -1,6 +1,6 @@
 # Avoiding a pair of states
 
-Status: parked
+Status: open
 
 ## Target
 
@@ -33,3 +33,10 @@ Theorem 9 of Ferens, Szykuła, and Vorel gives O(n² + n f(n)) for f(n) the one-
 ## Branch / PR
 
 [PR #581](https://github.com/tomato414941/truth-mines/pull/581), branch `binary-avoiding-lower`, merged; general upper bound and `O(kn)` synchronizing bound remain open.
+
+
+### Stationary descent and exact obstruction
+
+For positive letter probabilities on a strongly connected DFA, write pi for the stationary row vector. Every avoidable nonempty target S admits strict pi-mass decrease in its inverse image in at most n-1 letters: otherwise the mean pi equality at each word length implies equality for all words up to n-1; stabilize the span of M_w 1_S - 1_S (equivalently the affine span of M_w 1_S), and extend equality to all words, contradiction to avoidance. In a synchronizing strongly connected automaton all proper targets remain avoidable. In the general strongly connected case, if rho is minimum image rank, the positive-letter chain on rho-images is irreducible (any word mapping Q onto a rho-image maps every minimum image onto it); choosing a uniform point within a stationary minimum image gives pi, since every letter acts injectively on a minimum image. An unavoidable set has expected intersection at least one, hence mass at least 1/rho. Thus a starting avoidable target of mass <=1/rho also supports safe iteration. With n-r equal-mass states and r arbitrary exceptional masses there are at most (n-r+1)*2^r distinct attainable masses. This gives an O(2^r n^2) bound in the safe classes, hence subcubic for r=o(log n) (argument), linear for fixed r and bounded starting mass in units of common state mass. The linear algebra is classical; novelty of the stated parameter bound remains to review.
+
+The safety condition matters: use a=(1,0,1,4,4), b=(4,4,3,0,2) on states 0,...,4, stationary integer masses (4,5,6,3,12) for uniform letters. This DFA is strongly connected, and exact subset BFS enumerates reachable images with masks 31,19,29,20,18,12,17,9. Target {2,4} is avoided by abbb but its a-preimage {3,4} is unavoidable, despite mass dropping 18 to 15. Do not claim generic monotone descent. Next: handle high-mass target pairs without assuming they stay out of the hitting-set family; check whether minimal-image incidence gives a different dimension potential.
