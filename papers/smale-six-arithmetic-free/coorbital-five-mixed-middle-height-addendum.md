@@ -47,3 +47,12 @@ Replay `--six` for the adjoining closed panel at heights 5 to 6.
 It used 70,523 rectangle tests with maximum depth 22, no unresolved
 leaf, and no transfer. The full central rectangle now reaches
 height 6.
+
+Replay `--cap` for the four high panels at heights 6 to 10.
+Their rectangle counts are 68,327, 997, 99 and 77, with maximum
+depths 22, 14, 6 and 6 respectively. The only skipped rectangles
+have an outward lower bound for |d|^2 strictly greater than 100,
+so the earlier outer-10 certificate covers them. The central
+lane `|Re d|<=2, |Im d|>=1.6` now joins all the way to the
+entire excluded exterior of the radius-10 disk. Side bands and
+the low-imaginary core are not covered by this result.

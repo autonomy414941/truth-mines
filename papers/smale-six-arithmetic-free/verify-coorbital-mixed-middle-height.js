@@ -214,7 +214,7 @@ function run(region,emit){
  const todo=[region.concat(0)];let n=0,max=0;
  while(todo.length){
   const [a,b,c,d,h]=todo.pop(),D=[[a,b],[c,d]];n++;max=Math.max(max,h);
-  if(test(D))continue;
+  if(A(Q(D[0]),Q(D[1]))[0]>100||test(D))continue;
   if(h>=30)throw Error('unresolved '+[a,b,c,d]);
   if(b-a>=d-c){const m=(a+b)/2;todo.push([a,m,c,d,h+1],[m,b,c,d,h+1]);}
   else{const m=(c+d)/2;todo.push([a,b,c,m,h+1],[a,b,m,d,h+1]);}
@@ -227,6 +227,8 @@ if(process.argv.includes('--upper')){
  run([-2,2,4,5],(n,h)=>console.log('upper extension 4 to 5:',n,'tests; maximum depth',h));
 }else if(process.argv.includes('--six')){
  run([-2,2,5,6],(n,h)=>console.log('upper extension 5 to 6:',n,'tests; maximum depth',h));
+}else if(process.argv.includes('--cap')){
+ for(let y=6;y<10;y++)run([-2,2,y,y+1],(n,h)=>console.log('cap extension',y,'to',y+1,n,'tests; maximum depth',h));
 }else{
 run([-2,2,2,3],(n,h)=>console.log('central upper band:',n,'tests; maximum depth',h));
 run([-2,2,dn(1.6),2],(n,h)=>console.log('adjoining lower band:',n,'tests; maximum depth',h));
