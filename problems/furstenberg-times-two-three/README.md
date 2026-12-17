@@ -1,6 +1,6 @@
 # Furstenberg's ×2 ×3 measure rigidity
 
-Status: open
+Status: parked
 
 Must a nonatomic probability on the circle invariant under both doubling and tripling be Lebesgue? Focus first on whether uniform laws of nonzero finite orbits (denominator coprime to six) can converge to δ₀. A positive construction would refute the full conjecture via [Paik–Shmalo](https://doi.org/10.5281/zenodo.25253109), Theorem 43. A uniform separation would exclude an entire class of zero-entropy counterexamples including the low-complexity and spectral criteria of their Theorems 43, 53 and 54.
 
