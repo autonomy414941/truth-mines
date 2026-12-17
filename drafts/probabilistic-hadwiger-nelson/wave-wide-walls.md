@@ -254,3 +254,116 @@ Thus there is a common positive lower bound, not
 quantified here. In contrast to the one-cut estimate,
 no bound on the complexity of the central region
 enters the proof.
+
+## Six colours fail with walls of width \(0.46\)
+
+For six colours the width can be reduced much further
+without any assumptions on wall palettes or band phases.
+Put
+\[
+ H=3/2,\qquad D=3/4-\sqrt{1-(L/2)^2},\qquad
+ \rho_*=(L-\sqrt{1-D^2})/2 .
+\]
+For \(\rho_*<\rho\le2/3\) there is no proper six-colouring
+in this architecture, and there is a uniform strictly
+positive average defect for measurable six-colourings.
+Here \(\rho_*\) is about \(0.458534\), so \(\rho=23/50\)
+works. This allows arbitrary colour patterns on a middle
+strip comprising about half of the total width.
+The conclusion for seven colours does not follow at
+this smaller wall width.
+
+To prove this, use a uniform cyclic grid of heights of
+step \(h=H/N\), with \(N\) a large multiple of three, on
+the two walls and on the central line \(x=L/2\).
+Multiply counts of grid heights by \(h\). An occurrence
+on a wall means the colour of its entire wall slice.
+For each label \(i\), let \(M_i\) be its total count
+on both walls and let \(Z_i\) be its count on the centre
+line. Thus \(\sum_i(M_i+Z_i)=3H\). The vertical
+triangles give a bound of \(1/2\) for any label's count
+on any single one of the three lines. In particular
+at least three labels are used on the centre line.
+
+Put
+\[
+ d_0=\sqrt{1-(L-2\rho)^2},\qquad r=2D,\qquad
+ C=\max\{1/2,H-2d_0\}.
+\]
+If a label occurs on both walls, its two sets of grid
+heights must be cross-separated by at least \(d_0\) in
+shorter circular distance. Otherwise a vertical lift
+gives a horizontal unit component strictly between
+\(L-2\rho\) and \(L\), which is realized by a pair of
+interior wall points. Expand one label set by all grid
+steps of magnitude at most \(k\), where \(k\) is the
+largest integer with \(kh<d_0\). The expanded set is
+disjoint from the other nonempty wall set. A nonempty
+cyclic set whose expansion is not the whole circle
+gains at least \(2k\) points: a cyclic gap that survives
+has lost \(k\) points from each end. Thus
+\(M_i\le H-2kh\le C+2h\) for a label on both sampled
+walls. For a label on just one sampled wall this bound
+also follows from the individual \(1/2\) bound. As well,
+no grid height can contribute the same label on both
+walls.
+
+Next, if a label occurs at a point of the central line,
+then every height of its occurrences on either wall is
+within shorter circular distance \(D\) of that point's
+height. For example, if a matching left-wall height is
+farther than \(D\), use it in the column to the right.
+The closest vertical separation after the shift by \(3/4\)
+is less than \(3/4-D\). Its horizontal unit component
+therefore exceeds \(L/2\); starting at \(x=L/2\), the
+point lands strictly inside the left wall of the next
+column (its depth is at most \(1-L/2<\rho\)).
+The right-wall argument reflects this step.
+
+For a label used on both the centre line and at least
+one sampled wall, fix one centre occurrence. Its wall
+heights lie in a closed arc of length \(r<H/2\); let
+\(s\le r\) be the span between the first and last of
+these wall heights in that arc. Its wall count is at
+most \(s+h\) after multiplication by \(h\). All centre
+occurrences must lie within radius \(D\) of both
+extreme wall heights. The intersection of those two
+height arcs has length \(r-s\) and has no second
+component, since \(r<H/2\). Consequently its centre
+count is at most \(r-s+h\). This gives
+\(M_i+Z_i\le r+2h\). For a centre label not seen on
+either sampled wall use \(Z_i\le1/2<r\), so the same
+bound holds.
+
+There are at least three centre labels, while every
+other label contributes at most \(C+2h\). Summing
+over at most six labels gives
+\[
+ 3H \le 3r+3\max(r,C)+12h .
+\]
+But \(r<3/4\) (equivalently \(L<\sqrt{55}/4\)), and
+\(\rho>\rho_*\) gives \(d_0>D\), so \(r+C<H\).
+The displayed inequality is impossible for sufficiently
+fine grids.
+
+For the zero-average-defect version use the
+density-point partial proper colouring described above.
+The same argument works on any line \(x\) sufficiently
+close to \(L/2\), with the slightly larger radius
+\[
+ D_e=3/4-\sqrt{1-(L/2+e)^2}
+ \quad\text{for } |x-L/2|<e.
+\]
+Indeed the adjacent-column step works with horizontal
+threshold \(L-x\) for the left wall and \(x\) for
+the right, and its landing depth is at most
+\(1-L/2+e<\rho\). Take \(e>0\) small enough that
+\(2D_e<3/4\) and \(d_0>D_e\). Choose such a line on
+which almost every height is a density point of its
+assigned colour, and shift the finite vertical grid
+so all its heights are density heights there and on
+both walls. The same counting contradiction follows.
+The weak-compactness and support rounding argument
+already given for the wall architecture then gives a
+uniform positive mean defect. This proof is qualitative
+and still assumes the two fixed wall strips.
