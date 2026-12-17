@@ -208,4 +208,5 @@ single-letter fiber bound. Scoped build, compiled axiom audit, and
 static gate passed. Unmerged. Continue with sparse retaining gates;
 general sparse orbit interactions remain unresolved.
 
-**Lean:** [adaptive transfer backup](https://github.com/autonomy414941/truth-mines/tree/backup/orbit-adaptive-transfer) verifies capture counts, length/capacity transfer, and repairing one leak by independent hole steering. No new PR.
+**Lean:** [adaptive transfer backup](https://github.com/autonomy414941/truth-mines/tree/backup/orbit-adaptive-transfer) proves adaptive_orbit_subcubic for comparable orbits linked by adaptive capture rounds, including a one-leak gate with independent hole steering. Scope build, compiled audit and static PASS; no new PR. Next: combine dense and adaptive arcs in one graph.
+
