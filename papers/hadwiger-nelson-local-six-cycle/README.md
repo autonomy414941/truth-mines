@@ -501,6 +501,44 @@ have distance greater than one from $q$, the four inner and
 two outer exclusions leave a singleton. These are necessary
 conditions on the remaining mixtures, not yet a contradiction.
 
+### Complementary connections at the common intersection
+
+When the two thresholds are distinct and interior, opposite slots
+give two centers with the same three nearby colors at separation
+$2\cos(|a-b|/2)$, strictly between $\sqrt3$ and 2. This is the
+distance range in [Sokolov--Voronov, Lemma 3](https://arxiv.org/html/2502.01958v1),
+but their proof uses the prohibition on unit-circle boundary arcs.
+Here those arcs are part of the switch geometry, so that lemma
+cannot be applied as stated.
+
+For example let the inner threshold be $a$ and the outer threshold
+$b>a$. Take opposite slots, at $p=e^{ia}$ and $q=-e^{ib}$.
+Their common three colors are $\{1,2,5\}$. The reverse exclusions
+above supply two connections in the complementary colors near their
+common unit-circle intersection at zero. At a small radius $h$ about
+zero, write $\alpha=\arcsin(h/2)$. One angular connection is
+$$
+(a+\pi/2-\alpha,\ b+\pi/2+\alpha).
+$$
+Its left parabolic region uses only color 3 (the inner-switch
+hexagon); its right parabolic region uses only $\{3,4\}$ (the
+outer-switch hexagon, whose inner offset is 2). Between those
+regions the ordinary two-label fans intersect only in color 3.
+The other connection is
+$$
+(a-\pi/2+\alpha,\ b-\pi/2-\alpha),
+$$
+nonempty for small $h$, where the two ordinary fans intersect only
+in color 0. The four endpoints are exactly the two respective
+intersections of the small circle with the unit circles about
+$p,q$, from $|h e^{i\phi}-p|=1$ or $|h e^{i\phi}-q|=1$.
+Both connecting intervals are open and use only complementary
+colors, reaching arbitrarily close to the relevant circle arms.
+This supplies local connections at one crossing, not a closed
+complementary curve around either center. In particular it does
+not recover the curve-index step of the map-type proof or settle
+mixtures with coincident thresholds.
+
 ## An exact obstruction to extending this particular coloring
 
 The local coloring is not itself extensible to the plane. Let
