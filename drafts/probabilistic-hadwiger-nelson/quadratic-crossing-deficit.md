@@ -157,3 +157,6 @@ Apply the local excess bound there, and take expectations. Its
 start region has area \(|B(0,20r)|\), and the mean excess per
 unit area is \(8Lr-d(8r)\). Dividing by the area gives
 \(8Lr-d(8r)\ge c'_k r^2\). Renaming the scale proves the claim.
+
+The [indecomposable component lemma](indecomposable-colour-components.md)
+gives a separate necessary slope bound \(L\ge4/\pi\) in this setting.
