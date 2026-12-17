@@ -1,6 +1,6 @@
 # The linear defect formula for avoid-or-compress words
 
-Status: open
+Status: parked
 
 ## Target
 
