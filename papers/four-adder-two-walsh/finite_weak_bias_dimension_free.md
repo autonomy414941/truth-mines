@@ -227,3 +227,110 @@ await independent review.
 
 <!-- prior-art-terms: {"queries":["Gu binary adder Renyi finite entropy four summands strong noise sqrt log n retention input"],"declarations":[],"constants":[]} -->
 
+## Constant-retention noise for low second-moment rank
+
+At order 3/2 and arity four, let X have an arbitrary law p0 on the
+n-cube, and put Q0=E XX^T and r=rank Q0. There is an absolute c>0
+such that the input obtained by independent sign noise with retention
+rho satisfies the uniform four-summand Rényi upper bound whenever
+
+    0 < rho <= 1/8  and  r/n + rho^2 < c.
+
+The bound is strict unless the noised input is uniform. In fact the
+proof works if a subspace of dimension r carries a fixed positive
+fraction of the trace of Q0, with the constant allowed to depend on
+that fraction. Thus for families with r=o(n), the theorem gives a
+small but fixed positive retention independent of n. No symmetry or
+mixture-size assumption applies to p0. This does not cover arbitrary
+full-rank p0 at constant retention.
+
+### Relative replacement without a total energy bound
+
+Assume only that |B_i|<=delta_i<=1/(2h), uniformly over latent vectors.
+The one-column Taylor comparison above, conditional on the other
+column likelihoods, yields an additive error at most C delta_i^4 U^alpha.
+Moreover both conditional power expectations divided by U^alpha
+are at least an absolute positive constant. In the binary case,
+each likelihood is at least prod_r (1-|B_{r,i}|)>=1/2. In the
+Gaussian case, its exact first moment is exp(B_0 T_I), uniformly
+bounded below because d_I<=1/2. Jensen then lower-bounds the
+alpha-power expectation after averaging the posterior. Therefore
+the two unconditional hybrid expectations differ by at most
+C delta_i^4 times their minimum, after integrating over the other
+columns. Telescoping the logarithms gives
+
+    |log W_bin - log W_G| <= C sum_i delta_i^4.
+
+This uses no uniform bound on ||B||_2. Constants depend on h,alpha
+only (here h=4, alpha=3/2).
+
+### Gaussian spectral deficit
+
+Let m=E B, Q=E BB^T, and let lambda_j denote the eigenvalues of Q.
+Write R=R_1 for the Gaussian likelihood and Z~N(0,A I).
+Testing Hölder duality with exp(t dot Z) and integrating the
+Gaussian gives, by Jensen over the latent rows,
+
+    (log W_G)/alpha >= B_0 choose(h,2) ||m||^2
+                         + A h m dot t - A ||t||^2/(2(alpha-1)).
+
+At t=(alpha-1)h m this is h^2(alpha A-1/h)||m||^2/2,
+strictly positive unless m=0. Here
+B_0=(h A-1)/(h-1) and alpha A>1/h, as established in the Gaussian note.
+
+For detection of the second moments, let q=alpha/(alpha-1) be the
+conjugate exponent and take the dual test exp(Z^T H Z/2), where
+H is positive semidefinite and commutes with Q. Write x_j for the
+eigenvalues of A H, restricted to [0,1/(2q)]. An exact Gaussian
+integration followed by Jensen over the latent rows gives
+
+    (log W_G)/alpha >= B_0 choose(h,2)||m||^2
+        + sum_j f(x_j) + (A/2) Tr(((I-AH)^(-1)-I) E SS^T),
+
+    f(x) = log(1-q x)/(2q) - log(1-x)/2.
+
+The determinant terms are exactly the moments of the quadratic
+dual test. Since for independent rows E SS^T=h Q+h(h-1) m m^T,
+the trace in the last term is at least h sum_j lambda_j x_j.
+Also f'(x)=-(q-1)x/[2(1-x)(1-qx)]>=-2q x and f(0)=0,
+so f(x)>=-q x^2. Take
+x_j=min(A h lambda_j/(4q),1/(2q)). The net contribution of mode j
+is at least A h lambda_j x_j/4 >= c1 min(lambda_j^2,lambda_j).
+Combining the resulting bound with the linear-test bound, giving
+the quadratic test sufficiently small fixed weight to absorb its
+negative ||m||^2 term, yields
+
+    log W_G >= c2 (||m||^2 + sum_j min(lambda_j^2,lambda_j)).
+
+This bound handles total energy growing with dimension.
+
+### Conclude the finite spectral criterion
+
+For the independently noised input, use B=rho X, so Q=rho^2 Q0,
+and the relative replacement error is at most C n rho^4. Since
+sum_j lambda_j=n rho^2, Cauchy-Schwarz gives
+
+    sum_j min(lambda_j^2,lambda_j)
+       >= sum_j lambda_j^2/(1+lambda_j)
+       >= (n rho^2)^2 / (r+n rho^2).
+
+The ratio of this lower bound to n rho^4 is n/(r+n rho^2).
+Thus the strict desired comparison follows whenever r/n+rho^2
+is small enough. If r eigenvalues instead carry at least theta of
+the trace, the same argument restricted to those eigenvalues
+gives at least theta^2 (n rho^2)^2/(r+n rho^2).
+More generally the displayed Gaussian deficit and relative error
+give a finite sufficient condition in terms of arbitrary latent
+coordinate bounds, mean and eigenvalues, without a rank cutoff.
+
+The spectral proof lifts the allowed retention from the general
+strong-noise window to a constant on this subclass only. It does
+not show that pairwise-independent or arbitrary full-rank inputs
+satisfy the same constant-noise window; in that case the diagonal
+second-moment signal can be comparable to the replacement error
+even for uniform input. No sign for the difference is asserted
+from this method then. This analytic addition awaits independent
+review.
+
+<!-- prior-art-terms: {"queries":["binary adder Renyi Gu noisy inputs finite low rank second moment Gaussian spectral deficit"],"declarations":[],"constants":[]} -->
+
