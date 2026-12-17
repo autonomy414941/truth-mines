@@ -30,13 +30,39 @@ $$
 $$
 For a one-block failure indicator at stage (j), its nonempty normalized spectral mass is (p_j). Thus (L\le1+up_j). The moment multiplies over products on disjoint blocks.
 
-A nonfinal group label indicator is a product of the failures before that group and (1-G), where (G) is the product of all failure indicators inside the group. Write (b_0=\Pr(G=1)\) and (A=\sum p_j) inside the group. Subtracting (G) from 1 changes only its empty coefficient in magnitude comparisons to (G), giving
+For a group of consecutive stages, let \(G\) be its all-failure indicator,
+\(b_0=\prod_j(1-p_j)\), and \(V=\prod_j(1-p_j)(1+up_j)\).
+The unnormalized Fourier moment of \(G\) is at most \(V\). The product bound
 $$
- L(1-G)-1=\frac{b_0}{1-b_0}(L(G)-1)\le\frac{b_0}{1-b_0}(e^{uA}-1)\le u,
+V\le u+(1-u)b_0
 $$
-since (b_0\le e^{-A}) and (e^{uA}-1\le u(e^A-1)). The final label, which also absorbs the fallback, is simply the earlier failure product.
+follows because each factor is no more than \(u+(1-u)(1-p_j)\) and
+\((u+(1-u)a)(u+(1-u)b)\le u+(1-u)ab\) for \(a,b\in[0,1]\).
+Subtracting \(G\) from one changes only the empty squared coefficient.
+The unnormalized moment for group success is therefore bounded by
+$$
+(1-b_0)L(1-G)=1-2b_0+b_0 L(G)\le(1+u)(1-b_0).
+$$
+Equivalently \(L(1-G)-1=b_0(L(G)-1)/(1-b_0)\) for \(b_0<1\).
+For the final label the selector indicator uses only the failure product
+from previous groups; it combines all remaining successes with the fallback.
 
-If (B_j=\sum_{i<j}p_i), survival up to (j) is at most (e^{-B_j}). The pre-group cumulative hazard of the selected label is bounded above by the cumulative hazard before the actual first success (or fallback). The latter has tail at most (e^{-t}): if a stage or fallback with preceding hazard at least (t) exists, reaching the first such stage has that upper bound. Integrating its tail gives moment at most (1/(1-u)). Therefore the normalized selector moment in the label mixture is at most ((1+u)/(1-u)).
+The sum of unnormalized moments over labels is consequently bounded by
+the backward recurrence with terminal value \(1\) and update
+$$
+B_{\rm current}=(1+u)(1-b_0)+V B_{\rm rest}.
+$$
+The constant \(K=(1+u)/(1-u)\) is a supersolution because
+\((1+u)(1-b_0)+(u+(1-u)b_0)K=K\).
+This includes the terminal label without an infinite sum or an asymptotic
+hazard argument. The finite product and backward-recurrence inequalities
+are checked over the rationals in
+[RegularTailSelector.lean](../../TruthMines/FourierEntropy/RegularTailSelector.lean).
+To apply the rational version directly, choose the degree weight
+\(z=1+1/(2W)\) and \(u=2/3\). Since \(z^W<e^{1/2}<1+u\) and
+\(z\ge e^{1/(3W)}\), this gives the same exponential-tail assertion.
+The Fourier factorization and passage from these finite inequalities to
+the full Boolean reduction are analytic, not formalized by this module.
 
 For the payload, the moment at scale (W) of the data-degree sum is at most \(\exp(O(kq/W))\): for sufficiently large (k), \(sD_f/W\le1\) pointwise and \(e^x\le1+2x\) there. The fixed number of helpers adds only a bounded factor. Since \(W=\Theta(kq)\) and \(I(F)=\Theta(kq)\), independence in the label mixture yields the claimed absolute exponential moment.
 
