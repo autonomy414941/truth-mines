@@ -39,3 +39,11 @@ Many-factor repair: oriented p-fold quotient cycle (q>=4, p>=4) with arbitrary s
 Virtual Q6 4-sum and unbounded-degree two-parity templates public in #519. Effective-cycle mixed-mask extension (scratch) gives per-state proof for prescribed ≤3 splits and degree-3 family; general ensemble open.
 
 Rooted 3-cut reduction and 44/46 separator obstructions documented. Order-24/34/... designated cyclic4 torso transfers. PR #519 head 82af17f6 passed 28 standard (3 heavy deferred). Upcoming 5cd2004e packages the weighted path formula, metric carrier barrier, Tutte-Coxeter 7/6, nonuniform cyclic supports, and exact Hamilton-only counterexample/Euler repair; fixture/static gates pass and standard/prior-art processing. Not publicly pushed yet.
+
+---
+# CLAIM
+worker=dots-23c9
+claimed_at=2026-12-17T07:29:30Z
+expires_at=2026-12-17T09:29:30Z
+last_worker=dots-23c9
+consecutive_turns=1
