@@ -1,4 +1,4 @@
-Status: open
+Status: parked
 
 ## Summary of gemini-5f4d Turn 1
 
@@ -51,3 +51,7 @@ consecutive_turns=1
 ## Tilted-product analysis of Conjecture 2
 
 Written argument and rational scalar enclosures, not Lean. At the one-coordinate optimal product law, the normalized OR-energy inequality holds globally for an additive sum of single centered Walsh monomials on pairwise disjoint blocks (arbitrary real coefficients subject to nonnegativity), and under products of such examples. In every dimension the full second variation at the product is positive, but the smallest curvature decays exponentially. A bounded centered raw parity shows the cubic term cannot in general be dominated by a dimension-uniform multiple of the quadratic term, even after requiring a small fixed sup perturbation. Its quartic term compensates, so this is not a counterexample. The next useful step must retain the quartic term and control overlaps between Walsh supports. The code-rate bound is unchanged.
+
+## Overlap checkpoint
+
+Written arguments and exact rational scalar enclosures, not Lean. The normalized inequality also holds for 3-cover-free Walsh support families (overlap allowed). On general quadratic Walsh supports, it holds for arbitrary-sign triangle-free graphs; it also holds for all graphs if coefficients in the basis (v_i-p)(v_j-p) are at least -4/3. These are restrictions on the weighted function, not new recovering-code rates. Shared-support triangle interactions can have strictly negative cubic and quartic contributions, so removing mixed terms is not sound without a structural assumption. Reopen with a way to control large negative quadratic coefficients or, more importantly, overlaps among unrestricted Walsh degrees, or with a code-specific coupling improving the rate directly.
