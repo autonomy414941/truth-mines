@@ -1158,6 +1158,63 @@ the Hausdorff-one-null premise for the entire cyclic locus
 fails locally; it is not a statement about a globally proper
 six-colouring.
 
+## Generic mirrored finite-shell supports are bipartite
+
+A limitation on radial certificates against saturated triple palettes
+is that for almost every choice of m parameters x_j in (0,4), the
+unit-distance graph on the concentric circles with squared radii
+x_j and 4−x_j is bipartite. In particular every finite weighted graph
+on this support has an independent set of at least half its weight.
+A certificate demanding a higher chromatic number on a finite
+collection of mirror radii must use an exact resonance.
+
+Discard repeated radii and tangent chord cases, which form null sets.
+Within an open region of parameter space with fixed active angle types,
+an edge stays on a circle and changes angle by ±α, or crosses between
+two circles and changes angle by ±β. For squared radius X,
+α=acos(1−1/(2X)); for distinct squared radii X,Y, write
+Δ(X,Y)=4XY−(X+Y−1)^2 and
+β=acos((X+Y−1)/(2√(XY))). Each angle type is included only when
+the corresponding unit edges exist.
+
+The active angles are generically integer-independent modulo 2π.
+Differentiate in a fixed generic parameter direction. The resulting
+derivatives are a/√P with a a nonzero rational function. For α the
+radicands are 4x_j−1 and 15−4x_j, by
+dα/dX=−1/(X√(4X−1)). For a same-parameter mirror pair the radicand
+is 4x_j(4−x_j)−9, with derivative
+3(2−x_j)/(x_j(4−x_j)√(4x_j(4−x_j)−9)).
+For distinct parameter pairs the radicands are the four affine
+reflections of Δ(x_i,x_j), by replacing either variable by four
+minus that variable. The partial in X before reflection is
+−(X−Y+1)/(2X√Δ). A generic differentiation direction makes all the
+finitely many numerator functions nonzero.
+
+The radicands have independent squareclasses over the complex
+rational function field in the x_j: for each radicand there is
+an odd irreducible factor unused by any other radicand. The
+cross-parameter quadratic is irreducible (as a quadratic in Y its
+discriminant is 16X, which is not square), and affine reflections
+preserve irreducibility. The four reflections on a parameter
+pair are non-associated, as is seen from their linear terms
+and their equal squared terms. Different parameter pairs use
+different variables. The two simple linear factors of the
+same-parameter mirror quadratic are distinct from both
+within-circle linear factors. Thus in the multiquadratic field
+one can flip the sign of any one radical while fixing all others.
+In an identity among angle derivatives this isolates its
+nonzero coefficient, so there is no nontrivial integer identity.
+Any particular integer relation modulo 2π is therefore a
+nonidentically-zero real analytic equation and holds on a
+null set. Take the countable union over relations.
+
+For parameters outside that union, an odd closed walk would give
+a signed sum of the edge angles in 2πZ with every coefficient
+zero. It would then use every angle type an even number of times,
+a contradiction. This does not assert a measurable bipartition
+or exclude resonant supports or continuous radial mixtures with
+dependencies between radii.
+
 ## Reference
 
 [158] OpenAI, [The Euclidean plane is not five-colorable](https://github.com/openai/math/tree/main/preprints/The-Euclidean-plane-is-not-five-colorable-September-23-2026), 23 September 2026, especially Sections 5 and 6.
