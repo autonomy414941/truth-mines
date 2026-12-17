@@ -102,4 +102,7 @@ Scale selection audit (argument; backup 087c6a4e2): after initial compactness, t
 
 Compactness dependency checked (argument; backup f079e03a6): by projected gap means, the diameter is bounded by (n-1)(M/lambda)^(1/3); the weighted virial bound applied to a separated radial cluster gives a positive distance from any mass bounded below, uniformly in the small mass ratios. The initial sites are therefore on the unit circle by weighted force cancellation. This also matches Moczurad–Zgliczynski, arXiv:2109.09110, Theorems 6 and 8 and Lemma 10; no novelty claim. Remaining one-primary audit targets are the lower-support face hierarchies and the signed angular pole reductions. Unrestricted six-body finiteness remains open.
 
+
+Proper-face audit (argument; backup bbea99b4e): support-two soft groups use the vertex scale selection since the one-/two-source test roots are simple; attached clusters need only recursive radial nodes. For the support-three separate weak pair at a multiple angular test root, the proper finite projection in gap and normalized mutual coefficient has a persistent nonzero-gap witness, including at either zero pair-fraction endpoint. Thus the physical annulus has a discrete set of gap values locally. This is an author check, not an independent certificate or a finiteness result for the positive interior. Next combine the proper-face charts with an independent audit of the signed coorbital pole reduction.
+
 Status: open
