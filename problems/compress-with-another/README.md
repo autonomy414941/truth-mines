@@ -82,3 +82,16 @@ initialize an isolated hard pair in a synchronizing automaton.
 A genuinely synchronizing non-strongly-connected quadratic example
 or an improved upper bound remains a separate question; no new
 lower bound was obtained here.
+
+
+**Transient-marker bound (argument).** If a word v makes q nonperiodic
+under its transformation, iterating v until q first reaches a cycle
+merges q with a state already on that cycle. In a synchronizing
+automaton with sink SCC size s, a state outside the sink has an entry
+word v of length at most n-s; iteration reaches a cycle in at most s
+steps. Hence its free-merge length is at most s(n-s), and also at most
+n-s+binom(s,2) by moving any sink-origin companion with it and then
+using pair BFS in the sink. In particular a construction with only
+one transient state cannot supply a quadratic lower bound. This bound
+does not decide whether a true quadratic synchronizing example with
+linearly many transient states exists.
