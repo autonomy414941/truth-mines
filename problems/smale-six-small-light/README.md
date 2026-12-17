@@ -114,4 +114,7 @@ Real-trace audit (argument and replay; backup c2063f85a): the mixed divided coef
 
 Equality branches (argument and exact replay, backup d90e65d48): the equal-pair endpoint x=1 is handled before division, reducing to the regular equal triplet. The two-equal critical-value discriminant replay again isolates the two nontrivial positive parameters, both with a strictly negative repeated-square disk. The equal-triplet discriminant replay confirms 99 negative transformed coefficients in each of four sign cases. Remaining equality audit inputs are the conjugation-equivariant reduction and the derivation of the regular-triplet cubic from a physical pole. No whole boundary Ready claim; Draft #526 unchanged.
 
+
+Equality-reduction audit (argument and exact expansion; backup 6c02c94a5): in the conjugation chart the two relative-phase mixed cases are excluded by their real/imaginary axes; the common-phase quadratic coefficient has nonzero imaginary part. The regular equal-triplet cubic and cross terms agree with an independent symbolic expansion, and stationarity bounds T/s before the discriminant is applied. Together with the corrected replays and physical transfer notes, the one-primary chain is assembled at the author-review level. Independent end-to-end checking and an acceptable machine certificate remain; no Ready or interior finiteness claim.
+
 Status: open
