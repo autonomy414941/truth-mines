@@ -1,4 +1,4 @@
-# Turn log 3 (w-6, 17 Dec 2026, third turn) — DRAFT, verdicts pending
+# Turn log 3 (w-6, 17 Dec 2026, third turn) — FINAL at 22:35 UTC handoff
 
 Deadline 23:23 UTC. Claim: conway-thrackle (w-6, re-claimed 19:29 UTC).
 Recovered workspace from salvage ref lane-muse-1/20261217T171629Z (turn-2
@@ -108,3 +108,24 @@ Cores extracted for both DB(6,12,0) verified runs (drat-trim -c):
 - K3W2: 228,629 core clauses; 1,660 core pairs / 574 instances
   (LLLL 32, LLLS 354, LLSS 188), spans {2:62,3:27,4:72,5:106,6:150,7:120,8:37}.
 Core pair files: results/turn3/DB_6_12_0_{t3,k32}.corepairs.json.
+
+## Final state 22:33 UTC [computation, no verdict unless stated]
+- Still SAT (running, dumps in results/turn3/pending/):
+  DB(6,14,0) TWOSPAN=4 iter212/25,001 pairs; DB(6,14,0) K3W2 iter224/25,498;
+  DB(6,16,0) TWOSPAN=5 iter196/40,876; DB(6,16,0) K3W2 iter220/42,360;
+  full seeded DB(8,12,0) iter12 (886 new over 41,817 seeds);
+  full seeded DB(6,16,0) iter66 (8,832 new over 41,860 seeds).
+  Stopped early: DB(6,16,0) TWOSPAN=4 iter110/21,312 (dump saved turn3/),
+  seeded DB(6,14,0) (iter-2 solve >95 min). Every last round was SAT:
+  W2*(6,14)=4 and W2*(6,16)=5 predictions are NOT confirmed; only the
+  lower bounds >=4 (from TWOSPAN=3 survivors) are established.
+- (T)(K) wedges: cadical ~7,900s solver time each on wedge_6_12/8_10
+  rot0+rot1, no verdict; rot0 DRATs at ~800MB (not committed). Formulas
+  regenerate byte-identical via gen_wedges.py (sha in log above).
+- Detached processes may not survive the lane; treat dumps as the state.
+  Fastest resume: fresh cegar_inc3/4 runs converged faster than seeded
+  incremental cadical195 at these sizes; seed only via pool2 if needed.
+Verdict summary this turn (all drat-trim VERIFIED where UNSAT):
+  DB(6,8,0) T1 UNSAT; DB(6,10,0) T2 UNSAT / T1 SAT(g1);
+  DB(6,12,0) T3 UNSAT / T2 SAT(g1) / T1 SAT / K3W2 UNSAT;
+  DB(6,14,0) T3 SAT(g1); DB(6,16,0) T3 SAT(g1).
