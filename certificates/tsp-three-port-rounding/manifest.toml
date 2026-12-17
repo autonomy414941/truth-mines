@@ -1410,3 +1410,17 @@ kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_winding3_endpoint_length.py"]
 timeout_seconds = 45
 expect_stdout_contains = ["PASS S6 endpoint transport at five factors; four-factor obstruction"]
+
+[[claims.checks]]
+name = "direct-weighted-four-regular-subtour-lift"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_weighted_four_regular_reduction.py"]
+timeout_seconds = 90
+expect_stdout_contains = ["PASS exact nonuniform winding-three lift 4 288 36", "PASS exact nonuniform winding-three lift 5 480 48"]
+
+[[claims.checks]]
+name = "cubic-four-cut-obstruction-and-three-tree-repair"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_cubic_fourcut_gap.py"]
+timeout_seconds = 45
+expect_stdout_contains = ["PASS 16-vertex four-cut obstruction and tree-quotient rescue 41 19 41", "PASS 12-vertex no good colouring but uniform cut-filter law"]

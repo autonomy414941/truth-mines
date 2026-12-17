@@ -281,3 +281,8 @@ needed to replay the checked certificates.
 - [Arbitrary even factor quotients](arbitrary-even-factor-quotient.md):
   separate direction trees remove the single-circuit transition constraint,
   with [all-winding forbidden-pair transport](retained-pair-hall.md).
+- [Direct weighted four-regular reduction](direct-weighted-four-regular-reduction.md):
+  every subtour vector lifts to direct winding-three weighted seams;
+  this is a reduction, not a bound for the lifted class.
+- [Cubic three-tree cover](cubic-three-tree-cover.md): a sufficient
+  partition condition and exact obstructions to stronger alternatives.
