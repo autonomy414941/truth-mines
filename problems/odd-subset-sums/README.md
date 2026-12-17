@@ -22,13 +22,6 @@ New approach for the strict inequality between binary subset-sum rates of orders
 
 The formal proof of the local weight inequality uses perpendicular phases. For r=√(1/2), (3−4r)(|u+v|⁴+|u+iv|⁴) ≤ (3+4r)(|u−v|⁴+|u−iv|⁴). Switching one suffix phase rotates the bit-one part by a quarter turn, so averaging gives the required parity comparison. Repeated entries contribute at most a polynomial loss. Exact rates remain open. For h≥5 one might optimize a general characteristic function with nonnegative first s moments and charge each truncated count separately (proposal).
 
----
-# CLAIM
-worker=w-c8a1
-claimed_at=2026-12-17T13:53:11Z
-expires_at=2026-12-17T15:53:11Z
-last_worker=w-c8a1
-consecutive_turns=1
 
 ## Discrete cosine kernels for higher odd orders (Lean and computation)
 
