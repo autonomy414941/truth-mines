@@ -101,8 +101,8 @@ function sumAbsPoly(p,r){
  return a;
 }
 // Rouché around an affine predictor in d, not a numerical root assertion.
-function rootJetsK(d,anch=false){
- const x0=point(anch?[mid(d)[0],0]:mid(d)),dx=cs(d,x0),xmax=normhi(dx), p=qp(x0), kr=seeds(p);
+function rootJetsK(d,anch=false,regular=false){
+ const x0=point(anch?[mid(d)[0],0]:mid(d)),dx=cs(d,x0),xmax=normhi(dx), p=qp(x0), kr=regular?minusOneSeed(x0):seeds(p);
  if(!kr)return null;
  const ans=[];
  for(let c of kr){
@@ -260,11 +260,36 @@ function run(region,emit){
  emit(n,max);
 }
 
+function minusOneSeed(x){
+ let a=[-5/9,0];
+ for(let i=0;i<6;i++){
+  const z=cd(fp(qa,[x,point(a)],[0,0]),fp(qa,[x,point(a)],[0,1]));
+  if(!z)return null;
+  const [u,v]=mid(z);a[0]-=u;a[1]-=v;
+ }
+ return [a];
+}
+function minusOneRegular(D,anchor){
+ const K=rootJetsK(D,anchor,true);
+ if(!K||K.length!==1)return false;
+ const k=K[0], Z=cs(k.box,[[-.5555555555555557,-.5555555555555554],zero]);
+ if(A(Q(Z[0]),Q(Z[1]))[1]>=dn(.00499**2))return false;
+ const t=rootJetsT(D,k);
+ return !!t&&(affineTest(t,k)||(anchor&&deflatedEnergy(D,k,t)));
+}
+const minusChart=process.argv.includes('--minus-one-local');
+const leftCore=process.argv.includes('--central-left');
 const central=process.argv.includes('--central-join');
-const lowPositive=central||process.argv.includes('--positive-collar');
+const lowPositive=central||leftCore||minusChart||process.argv.includes('--positive-collar');
 const modulusRatio=lowPositive||process.argv.includes('--positive-side') ? .03 : .0098;
-function scanPositive(a,cs,mh=66){const st=[a.concat(0)],bad=[];let n=0,sk=0,max=0;while(st.length){const [a,b,c,d,h]=st.pop();if(cs.some(([x,y,r])=>a>=up(x-r)&&b<=dn(x+r)&&c>=up(y-r)&&d<=dn(y+r))){sk++;continue;}n++;max=Math.max(max,h);if(test([[a,b],[c,d]])||(lowPositive&&lowTest([[a,b],[c,d]])))continue;if(h>=mh){bad.push([a,b,c,d]);if(bad.length>10)break;continue;}if(b-a>=d-c){const m=(a+b)/2;st.push([a,m,c,d,h+1],[m,b,c,d,h+1]);}else{const m=(c+d)/2;st.push([a,b,c,m,h+1],[a,b,m,d,h+1]);}}if(bad.length||st.length)throw Error("unresolved "+JSON.stringify({a,bad,left:st.length}));console.log(JSON.stringify({a,n,sk,max}));}
-if(central){
+function scanPositive(a,cs,mh=66){const st=[a.concat(0)],bad=[];let n=0,sk=0,max=0;while(st.length){const [a,b,c,d,h]=st.pop();if(cs.some(([x,y,r])=>a>=up(x-r)&&b<=dn(x+r)&&c>=up(y-r)&&d<=dn(y+r))){sk++;continue;}n++;max=Math.max(max,h);const D=[[a,b],[c,d]];
+ if(minusChart?(minusOneRegular(D,false)||minusOneRegular([[a,b],[0,d]],true)):
+    (test(D)||(lowPositive&&lowTest(D))))continue;if(h>=mh){bad.push([a,b,c,d]);if(bad.length>10)break;continue;}if(b-a>=d-c){const m=(a+b)/2;st.push([a,m,c,d,h+1],[m,b,c,d,h+1]);}else{const m=(c+d)/2;st.push([a,b,c,m,h+1],[a,b,m,d,h+1]);}}if(bad.length||st.length)throw Error("unresolved "+JSON.stringify({a,bad,left:st.length}));console.log(JSON.stringify({a,n,sk,max}));}
+if(minusChart){
+ scanPositive([-1.0035,-.9965,0,.0035],[]);
+}else if(leftCore){
+ scanPositive([-2,-.5,0,.25],[[-1,0,.00349]]);
+}else if(central){
  const boxes=[[1.3431108749033638,1.4739544993991458,.8e-9],
   [1.825542369812991,.1277118490649528,3.9e-6],[1.5590730148023937,1.2046349259880293,3.9e-6]];
  scanPositive([.25,2,0,.25],boxes);

@@ -218,3 +218,39 @@ that projection chart and the reciprocal degree-drop join is
 a separate step. Even exhaustive exclusion of this quotient
 would settle only the outstanding mixed-phase case at the
 one-primary boundary, not the unrestricted six-body problem.
+
+### Removing the double-sheet obstruction at d=-1
+
+Put h=d+1 and v=k-1. The constant term in h is
+`-v²(56+36v)`, the linear coefficient is
+`v²(128+99v)`, and the quadratic, cubic and quartic
+coefficients are respectively `v(24-49v-63v²)`,
+`-v(24+23v)`, and `-2(1+v)`.
+For |h|<=1/200, Rouché on |v|=(1/200)² counts both singular
+quotient sheets without separating them. The reconstruction
+is a small perturbation of `(t-1)²(t+1)`; circles of radius
+1/8 about ±1 count all three roots. Each root has positive
+real part of 1/t², so the positive reciprocal moment cannot
+vanish. No simplicity of these inner roots is needed.
+
+The other quotient sheet is unique in the radius-1/200 disk
+about -5/9 by a separate Rouché bound. Only on that sheet,
+three ordinary reconstruction tubes and the phase, energy,
+or real-axis-deflated test verify the upper rectangle
+`-1.0035<=Re d<=-.9965, 0<Im d<=.0035`.
+The regular-sheet test checks containment in its strict
+isolating disk on each leaf, not merely closeness of a
+floating-point approximation. Conjugation gives the lower
+half. The rectangle fits inside the Rouché parameter disk,
+and contains the entire inward radius-.00349 transfer square.
+The exact majorants and the regular-sheet replay are
+`python3 verify-coorbital-mixed-minus-one.py` and
+`node verify-coorbital-mixed-middle-height.js --minus-one-local`.
+The latter uses 15 tests, maximum depth 3.
+
+The continuation `node verify-coorbital-mixed-middle-height.js
+--central-left` certifies the whole left panel
+`-2<=Re d<=-1/2, 0<|Im d|<=1/4`, with 80,768 tests and
+33 transfers to this new local chart, maximum depth 24.
+The remaining central collar has `-1/2<Re d<-1/4`,
+and still includes the low reciprocal degree-drop region.
