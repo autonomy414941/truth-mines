@@ -1,6 +1,6 @@
 # Avoiding a pair of states
 
-Status: open
+Status: parked
 
 ## Target
 
