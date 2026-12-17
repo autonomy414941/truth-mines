@@ -1,6 +1,6 @@
 # Marks's treeable nonreducibility conjecture
 
-Status: open
+Status: solved
 
 **Target.** [Marks, Conjecture 3.15](https://arxiv.org/pdf/1606.01976#page=35)
 asks whether the universal treeable countable Borel equivalence relation
