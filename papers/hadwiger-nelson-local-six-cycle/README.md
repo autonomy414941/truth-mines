@@ -3,7 +3,7 @@
 This note gives a local countermodel to a possible extension of the final
 angular argument in [The Euclidean plane is not five-colorable](https://github.com/openai/math/tree/main/preprints/The-Euclidean-plane-is-not-five-colorable-September-23-2026).
 An explicit connected open disk of radius $R_*>1.51$ admits a
-six-coloring, proper off a plane-null cut set, in which the origin
+proper six-coloring in which the origin
 has exactly the transition graph C6 and all six interface arcs have the
 common-exclusion property of that paper's Section 7. Thus these local data
 alone cannot rule out the six-cycle branch of an analogous argument for the
@@ -25,8 +25,9 @@ $\beta(r)=\arccos(r/2)$ and $e(r)=k-\beta(r)$.
   core interval $a_j+e(r)<\theta<a_{j+1}-e(r)$ use $j+4$.
 - If $r<1$, on $a_j+e(r)<\theta<a_{j+1}+e(r)$ use $j+1$.
 
-Angles are taken modulo $2\pi$. Assign the excluded boundaries
-arbitrarily; properness is asserted off their union (a plane-null set).
+Angles are taken modulo $2\pi$. First leave the cut set uncolored;
+it is plane-null. The proof checks these open pieces and then
+completes the cut set without changing any of their colors.
 
 ## Proof of properness
 
@@ -93,6 +94,16 @@ each of $a,b$ separately. It is maximized at two radii $R_*$.
 The choice of $R_*$ is exactly the positive root (above one) of
 $2R\sin(k-\beta(R))=1$, so the open disk has strict inequality.
 
+**Completion of the cuts.** For any finite subset of the disk, choose a
+common arbitrarily small translation avoiding the plane-null cuts at all
+its points. It can remain inside the open disk and preserve the
+preassigned colors of every point in an open colored piece. The
+translated coloring on the finite set respects all original unit edges.
+Finite graph compactness, with the open-piece colors held fixed as unary
+constraints, therefore gives a pointwise proper coloring of the whole
+open disk. This does not change the measurable color classes modulo
+null sets or their essential supports.
+
 ## The transition and exclusion data
 
 Choose $0<\rho<R_*-1$. The central interface $K_l$ between
@@ -112,8 +123,8 @@ edge.
 
 Write $\Delta(K)$ for the open set on which the distances to the
 connected set $K$ straddle 1. Every $\Delta(K_l)$ lies in
-$1-\rho<|z|<1+\rho$, strictly inside the colored disk. If it met the essential support
-of either adjacent label there, openness gives a point $p$ of that
+$1-\rho<|z|<1+\rho$, strictly inside the colored disk. If it met
+the essential support of either adjacent label there, openness gives a point $p$ of that
 label in an open colored piece of $\Delta(K_l)$. By connectedness
 there is $q\in K_l$ with $|p-q|=1$. Move $q$ into a nearby open piece
 of its adjacent color and translate $p$ by the same displacement.
@@ -134,8 +145,8 @@ angular setup.
 The input being tested is the common-exclusion conclusion of Section 7
 of the cited preprint, with six labels rather than the paper's five.
 Its extraction uses global hypotheses; our construction only shows
-that the resulting local six-cycle data are consistent on a connected disk. It does not
-address other cycle lengths, or the existence of a plane six-coloring.
+that the resulting local six-cycle data are consistent on a connected
+disk. It does not address other cycle lengths, or the existence of a plane six-coloring.
 
 [Sokolov and Voronov, Proposition 6 and Theorem 1](https://arxiv.org/html/2502.01958v1)
 use a condition excluding unit-circle boundary arcs. The present
