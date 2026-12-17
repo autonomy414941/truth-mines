@@ -1,0 +1,95 @@
+from itertools import combinations
+
+PRIME = 1_000_000_007
+N = 8
+
+
+def matchings(edges, vertices=tuple(range(N))):
+    if not vertices:
+        yield set()
+        return
+    a, *rest = vertices
+    for i, b in enumerate(rest):
+        if (a, b) in edges:
+            for tail in matchings(edges, tuple(rest[:i] + rest[i+1:])):
+                yield tail | {(a, b)}
+
+
+def compile_elimination(rows, p):
+    pivot = []
+    computation = []
+    for a in rows:
+        a = list(a)
+        coefficients = []
+        for j, b in pivot:
+            c = a[j]
+            coefficients.append(c)
+            if c:
+                a = [(x-c*y) % p for x, y in zip(a, b)]
+        j = next((j for j, x in enumerate(a) if x), None)
+        if j is None:
+            computation.append((coefficients, 0))
+        else:
+            inverse = pow(a[j], -1, p)
+            computation.append((coefficients, inverse))
+            pivot.append((j, [x*inverse % p for x in a]))
+    return computation, len(pivot)
+
+
+def patterns(steps):
+    rhs, prefix = [], []
+    def recur(i):
+        if i == len(steps):
+            yield prefix
+            return
+        c, inv = steps[i]
+        offset = sum(x*y for x, y in zip(c, rhs)) % 3
+        if not inv:
+            if offset != 2:
+                prefix.append(offset)
+                yield from recur(i+1)
+                prefix.pop()
+        else:
+            for val in ([0] if i == 0 else [0, 1]):
+                rhs.append((val-offset)*inv % 3)
+                prefix.append(val)
+                yield from recur(i+1)
+                prefix.pop()
+                rhs.pop()
+    yield from recur(0)
+
+
+def fits(plan, pattern):
+    rhs = []
+    for (c, inv), target in zip(plan, pattern):
+        val = (target - sum(x*y for x, y in zip(c, rhs))) % PRIME
+        if inv:
+            rhs.append(val*inv % PRIME)
+        elif val:
+            return False
+    return True
+
+
+def run():
+    missing = tuple(combinations(range(4), 2))
+    complete = set(combinations(range(N), 2))
+    total = 0
+    for mask in range(64):
+        edges = complete - {e for j, e in enumerate(missing) if mask >> j & 1}
+        rows = [[int(e in m) for e in sorted(edges)] for m in matchings(edges)]
+        modular, _ = compile_elimination(rows, 3)
+        rational, rank = compile_elimination(rows, PRIME)
+        if rank > 21 or 5**11 >= PRIME:
+            raise RuntimeError('Hadamard bound')
+        for labels in patterns(modular):
+            if not fits(rational, labels):
+                raise RuntimeError((mask, tuple(labels)))
+            total += 1
+    if total != 37_206:
+        raise RuntimeError(total)
+    print('64 templates, 37206 normalized patterns; all real-affine lifts')
+
+
+if __name__ == '__main__':
+    run()
+
