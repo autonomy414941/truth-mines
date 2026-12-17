@@ -399,7 +399,15 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
      `χ_max`-conditional variance-ratio contraction whenever `∑_y Cov_β(P_oct(0, 0), P_oct(0, y)) ≤ χ_max`,
      and `blockFoldedTransfer_iterated_rungLoss_product` tracking exact per-rung variance loss and
      rung-dependent multiplicative contraction `Var_β(T_ℓ h) ≤ (∏_{j=0}^{ℓ-1} (1 - η j)) Var_β(h)`
-     across time-evolved states `T_j h`).
+     across time-evolved states `T_j h`), plus **time-evolved `L²(μ_β)` projection calculus, exact
+     midpoint reflection identity `Var_β(T_j O) = C_O(2j)` (`L 0 = 4j, j ≥ 2`), UV-vs-IR rung-`j`
+     Hankel-defect balance, and unconditional `Ω(β⁻²)` positive-time correlator drops** across all
+     `1 ≤ τ ≤ 2M - 1` (`foldedTransfer_selfAdjoint_and_orthProj_past`,
+     `blockFoldedTransfer_rungFluct_inner_eq_cov_diff`,
+     `wilsonVariance_blockFoldedTransfer_ge_correlator_ratio`,
+     `wilsonVariance_blockFoldedTransfer_quarterTorus_eq_correlator`,
+     `quarterTorus_uvIr_rungLoss_balance`,
+     `positiveTime_sliceConnectedCorrelator_drop_ge_inv_beta_sq`).
    - Common-subsequence `δ` vs. `2δ` continuous-time shift-ratio identity, quantitative floor
      `exp(-B_step) ≤ H_δ(δ)`, and physical effective-mass equality
      `exists_subseq_spIso_singleStep_delta_and_twoDelta_shiftIdentity_and_same_massGap`:

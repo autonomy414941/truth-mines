@@ -87,7 +87,34 @@ Extends `CenterNeutralClusterGap` and `ContinuumSpectralAndOctahedral` in two di
    lower bound on individual plaquettes and an all-coupling (`∀ β ≥ 0`) `c_poly / (2 * (1 + β) ^ 3)`
    (super-exponentially dominating `a(β)^p` for every `p > 0`) one- and multi-rung variance-ratio
    coercivity across single-slice, joint two-slice (`1 ≤ k`), and separated zero-slice (`k = 0`)
-   linear `O_h`-clover channels.
+   linear `O_h`-clover channels, sharpened to `N`-uniform `Ω(β⁻²)` via the exact fourth-moment
+   Dyson–Schwinger identity (`wilsonExpectation_pow_four_firstVar_eq_three_mul`,
+   `linkGibbsUpdate_fluct_indexedPlaquette_ge_inv_beta_sq`,
+   `weakCoupling_inv_beta_sq_coercivity_singlePlaquette`,
+   `wilsonVariance_sliceZeroMomentumOctahedralClover_eq_sum_spatialCov`,
+   `weakCoupling_extensive_zeroMomentum_octahedralClover_inv_beta_sq`,
+   `blockFoldedTransfer_iterated_rungLoss_product`).
+
+4. **Time-Evolved Folded-Transfer `L²`-Projection Calculus, Exact Quarter-Torus Midpoint Reflection
+   Identity `Var_β(T_j O) = C_O(2j)`, UV-vs-IR Rung-`j` Hankel-Defect Balance, and Unconditional
+   `Ω(β⁻²)` Positive-Time Correlator Drops**
+   (`foldedTransfer_selfAdjoint_and_orthProj_past`,
+   `blockFoldedTransfer_rungFluct_inner_eq_cov_diff`,
+   `wilsonVariance_blockFoldedTransfer_ge_correlator_ratio`,
+   `wilsonVariance_blockFoldedTransfer_quarterTorus_eq_correlator`,
+   `quarterTorus_uvIr_rungLoss_balance`,
+   `positiveTime_sliceConnectedCorrelator_drop_ge_inv_beta_sq`):
+   Proves `L²(μ_β)` self-adjoint orthogonal-projection structure of `foldedTransfer`, sharp
+   folded-torus time-evolved variance lower bounds `2 C_O(j)² ≤ (C_O(0) + C_O(2j)) Var_β(T_j O)`
+   (guaranteeing `0 < Var_β(T_j P_oct)` at every intermediate rung `1 ≤ j < M` for all `β > 0`),
+   the exact non-perturbative midpoint reflection identity `Var_β(T_j O) = C_O(2j)` and cumulative
+   rung-loss identity `∑_{r < j} ⟨(T_r O - T_{r+1} O)²⟩_β = C_O(0) - C_O(2j)` on `L 0 = 4 * j`
+   (`j ≥ 2`), the exact UV-vs-IR rung-`j` Hankel-defect balance quantifying how multi-state
+   log-convexity excess mediates between equal-time `δ_UV = Ω(β⁻²)` and time-evolved `Δ_j`, and
+   unconditional `1 / V_3`-free, `N`-uniform `Ω(β⁻²)` positive-time correlator drops across all
+   `1 ≤ τ ≤ 2M - 1` for both `P_oct` (including unconditional multiplicative `1 - Ω(β⁻²)`
+   contraction) and `O_zm` (unconditional absolute drop + `χ_max`-conditional multiplicative
+   contraction).
 -/
 
 @[expose] public section
@@ -9673,5 +9700,1438 @@ theorem blockFoldedTransfer_iterated_rungLoss_product
       rw [Finset.prod_range_succ, mul_comm (∏ j ∈ Finset.range m, (1 - η j)), mul_assoc]
       exact hstep_le.trans (mul_le_mul_of_nonneg_left (ih (by omega)) (by linarith))
   exact hprod ℓ le_rfl
+
+
+/-! ## Section 6: `L²`-Self-Adjointness of `foldedTransfer`, Exact Midpoint Reflection Identity
+`Var_β(T_j O) = C_O(2j)`, UV-vs-IR Rung-`j` Hankel-Defect Balance, and Unconditional `Ω(β⁻²)`
+Positive-Time Glueball Correlator Drops -/
+
+private theorem foldedTransfer_congr_comp_p22 {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (M k : ℕ) (β : ℝ) (h : GaugeConfig N L → ℝ) {U₁ U₂ : GaugeConfig N L}
+    (heq : ∀ e : Link4D L, ¬IsPastFoldedLink M k e → U₁ e = U₂ e) :
+    foldedTransfer M k β h U₁ = foldedTransfer M k β h U₂ := by
+  have hext : extractCompCfg (M := M) (k := k) U₁ = extractCompCfg (M := M) (k := k) U₂ := by
+    funext ec; exact heq ec.1 ec.2
+  unfold foldedTransfer
+  rw [hext]
+
+private theorem wilsonExpectation_sub_p22 {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (β : ℝ) {f g : GaugeConfig N L → ℝ} (hf : Continuous f) (hg : Continuous g) :
+    wilsonExpectation N L β (fun U => f U - g U) =
+      wilsonExpectation N L β f - wilsonExpectation N L β g := by
+  unfold wilsonExpectation
+  have hfi : Integrable (fun U => f U * boltzmannWeight β U) (configHaar N L) :=
+    (hf.mul (continuous_boltzmannWeight β)).integrable_of_hasCompactSupport
+      (HasCompactSupport.of_compactSpace _)
+  have hgi : Integrable (fun U => g U * boltzmannWeight β U) (configHaar N L) :=
+    (hg.mul (continuous_boltzmannWeight β)).integrable_of_hasCompactSupport
+      (HasCompactSupport.of_compactSpace _)
+  have hpt : (fun U => (f U - g U) * boltzmannWeight β U) =
+      fun U => f U * boltzmannWeight β U - g U * boltzmannWeight β U := by
+    funext U; ring
+  rw [hpt, integral_sub hfi hgi, sub_div]
+
+private theorem wilsonExpectation_nonneg_p22 {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (β : ℝ) {f : GaugeConfig N L → ℝ} (hf : ∀ U, 0 ≤ f U) :
+    0 ≤ wilsonExpectation N L β f := by
+  unfold wilsonExpectation
+  exact div_nonneg
+    (integral_nonneg fun U => mul_nonneg (hf U) (le_of_lt (boltzmannWeight_pos β U)))
+    (le_of_lt (partitionFunction_pos N L β))
+
+private theorem wilsonCovariance_eq_mul_sub_p22 {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (β : ℝ) {f g : GaugeConfig N L → ℝ} (hf : Continuous f) (hg : Continuous g) :
+    wilsonCovariance N L β f g =
+      wilsonExpectation N L β (fun U => f U * g U) -
+        wilsonExpectation N L β f * wilsonExpectation N L β g := by
+  set μf := wilsonExpectation N L β f
+  set μg := wilsonExpectation N L β g
+  unfold wilsonCovariance
+  have hpt : (fun U : GaugeConfig N L => (f U - μf) * (g U - μg)) =
+      fun U => (f U * g U - μf * g U) - (μg * f U - μf * μg) := by
+    funext U; ring
+  rw [hpt,
+    wilsonExpectation_sub_p22 β
+      (f := fun U => f U * g U - μf * g U)
+      (g := fun U => μg * f U - μf * μg)
+      ((hf.mul hg).sub (continuous_const.mul hg))
+      ((continuous_const.mul hf).sub continuous_const),
+    wilsonExpectation_sub_p22 β (f := fun U => f U * g U) (g := fun U => μf * g U)
+      (hf.mul hg) (continuous_const.mul hg),
+    wilsonExpectation_sub_p22 β (f := fun U => μg * f U) (g := fun _ => μf * μg)
+      (continuous_const.mul hf) continuous_const,
+    wilsonExpectation_const_mul, wilsonExpectation_const_mul, wilsonExpectation_const]
+  ring
+
+private theorem wilsonExpectation_mul_sq_le_p22 {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (β : ℝ) {f g : GaugeConfig N L → ℝ} (hf : Continuous f) (hg : Continuous g) :
+    (wilsonExpectation N L β (fun U => f U * g U)) ^ 2 ≤
+      wilsonExpectation N L β (fun U => (f U) ^ 2) *
+        wilsonExpectation N L β (fun U => (g U) ^ 2) := by
+  set a := wilsonExpectation N L β (fun U => (f U) ^ 2)
+  set b := wilsonExpectation N L β (fun U => f U * g U)
+  set c := wilsonExpectation N L β (fun U => (g U) ^ 2)
+  have ha : 0 ≤ a := wilsonExpectation_nonneg_p22 β (fun U => sq_nonneg (f U))
+  have hc : 0 ≤ c := wilsonExpectation_nonneg_p22 β (fun U => sq_nonneg (g U))
+  have hquad : ∀ w₀ w₁ : ℝ, 0 ≤ w₀ ^ 2 * a + 2 * w₀ * w₁ * b + w₁ ^ 2 * c := by
+    intro w₀ w₁
+    have hnn : 0 ≤ wilsonExpectation N L β (fun U => (w₀ * f U + w₁ * g U) ^ 2) :=
+      wilsonExpectation_nonneg_p22 β (fun U => sq_nonneg _)
+    have hexp : (fun U : GaugeConfig N L => (w₀ * f U + w₁ * g U) ^ 2) =
+        fun U => (w₀ ^ 2 * (f U) ^ 2 + (2 * w₀ * w₁) * (f U * g U)) + w₁ ^ 2 * (g U) ^ 2 := by
+      funext U; ring
+    rw [hexp,
+      wilsonExpectation_add β
+        (f := fun U => w₀ ^ 2 * (f U) ^ 2 + (2 * w₀ * w₁) * (f U * g U))
+        (g := fun U => w₁ ^ 2 * (g U) ^ 2)
+        ((continuous_const.mul (hf.pow 2)).add (continuous_const.mul (hf.mul hg)))
+        (continuous_const.mul (hg.pow 2)),
+      wilsonExpectation_add β
+        (f := fun U => w₀ ^ 2 * (f U) ^ 2)
+        (g := fun U => (2 * w₀ * w₁) * (f U * g U))
+        (continuous_const.mul (hf.pow 2))
+        (continuous_const.mul (hf.mul hg)),
+      wilsonExpectation_const_mul, wilsonExpectation_const_mul, wilsonExpectation_const_mul] at hnn
+    linarith
+  by_cases ha0 : a = 0
+  · have h1 := hquad (-b) 1
+    by_cases hb0 : b = 0
+    · rw [ha0, hb0]; norm_num
+    · have h3 := hquad (-(c + 1)) (2 * b)
+      rw [ha0] at h1 h3
+      nlinarith
+  · have ha_pos : 0 < a := lt_of_le_of_ne ha (Ne.symm ha0)
+    have h := hquad (-b) a
+    have hrew : (-b) ^ 2 * a + 2 * (-b) * a * b + a ^ 2 * c = a * (a * c - b ^ 2) := by ring
+    rw [hrew] at h
+    nlinarith [hc]
+
+private theorem wilsonCovariance_sq_le_p22 {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (β : ℝ) {f g : GaugeConfig N L → ℝ} (hf : Continuous f) (hg : Continuous g) :
+    (wilsonCovariance N L β f g) ^ 2 ≤ wilsonVariance N L β f * wilsonVariance N L β g := by
+  unfold wilsonCovariance wilsonVariance
+  exact wilsonExpectation_mul_sq_le_p22 β (hf.sub continuous_const) (hg.sub continuous_const)
+
+private theorem wilsonExpectation_siteReflectConfig_p22 {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+    (β : ℝ) (f : GaugeConfig N L → ℝ) :
+    wilsonExpectation N L β (fun U => f (siteReflectConfig U)) =
+      wilsonExpectation N L β f := by
+  unfold wilsonExpectation
+  rw [← (measurePreserving_siteReflectConfig N L).integral_comp'
+    (fun U => f U * boltzmannWeight β U)]
+  refine congrArg (· / partitionFunction N L β) (integral_congr_ae (Filter.Eventually.of_forall fun U => ?_))
+  change f (siteReflectConfig U) * boltzmannWeight β U =
+    f (siteReflectConfig U) * boltzmannWeight β (siteReflectConfig U)
+  unfold boltzmannWeight
+  rw [wilsonAction_siteReflectConfig]
+
+/-- **Exact `L²(μ_β)` Self-Adjoint Orthogonal-Projection Structure of `foldedTransfer`**:
+On any even-time 4D periodic torus `L 0 = 2 * M` (`m < M`), `foldedTransfer M m β` acts as a
+self-adjoint orthogonal projection in `L²(wilsonExpectation N L β)` on continuous observables `f, g`
+supported on `IsPastFoldedLink M m`:
+1. `⟨(P_m f) * g⟩_β = ⟨(P_m f) * (P_m g)⟩_β = ⟨f * (P_m g)⟩_β`;
+2. `⟨(f - P_m f) * (g - P_m g)⟩_β = ⟨(f - P_m f) * g⟩_β = ⟨f * (g - P_m g)⟩_β`;
+3. `Cov_β(P_m f, g) = Cov_β(P_m f, P_m g) = Cov_β(f, P_m g)`. -/
+theorem foldedTransfer_selfAdjoint_and_orthProj_past
+    {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M m : ℕ}
+    (heven : L 0 = 2 * M) (hm : m < M) (β : ℝ)
+    {f g : GaugeConfig N L → ℝ} (hf : Continuous f) (hg : Continuous g)
+    (hf_supp : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsPastFoldedLink M m e → U₁ e = U₂ e) → f U₁ = f U₂)
+    (hg_supp : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsPastFoldedLink M m e → U₁ e = U₂ e) → g U₁ = g U₂) :
+    let Pf := foldedTransfer M m β f
+    let Pg := foldedTransfer M m β g
+    wilsonExpectation N L β (fun U => Pf U * g U) =
+        wilsonExpectation N L β (fun U => Pf U * Pg U) ∧
+      wilsonExpectation N L β (fun U => Pf U * Pg U) =
+        wilsonExpectation N L β (fun U => f U * Pg U) ∧
+      wilsonExpectation N L β (fun U => (f U - Pf U) * (g U - Pg U)) =
+        wilsonExpectation N L β (fun U => (f U - Pf U) * g U) ∧
+      wilsonExpectation N L β (fun U => (f U - Pf U) * (g U - Pg U)) =
+        wilsonExpectation N L β (fun U => f U * (g U - Pg U)) ∧
+      wilsonCovariance N L β Pf g = wilsonCovariance N L β Pf Pg ∧
+      wilsonCovariance N L β Pf Pg = wilsonCovariance N L β f Pg := by
+  intro Pf Pg
+  have hPf_cont : Continuous Pf := continuous_foldedTransfer M m β hf
+  have hPg_cont : Continuous Pg := continuous_foldedTransfer M m β hg
+  have hPf_comp : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, ¬IsPastFoldedLink M m e → U₁ e = U₂ e) → Pf U₁ = Pf U₂ :=
+    fun _ _ heq => foldedTransfer_congr_comp_p22 M m β f heq
+  have hPg_comp : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, ¬IsPastFoldedLink M m e → U₁ e = U₂ e) → Pg U₁ = Pg U₂ :=
+    fun _ _ heq => foldedTransfer_congr_comp_p22 M m β g heq
+  have h1 : wilsonExpectation N L β (fun U => Pf U * g U) =
+      wilsonExpectation N L β (fun U => Pf U * Pg U) := by
+    have ht := wilsonExpectation_foldedTransfer_mul heven hm β hg hPf_cont hg_supp hPf_comp
+    have hcomm1 : (fun U : GaugeConfig N L => Pf U * g U) = fun U => g U * Pf U := by
+      funext U; ring
+    have hcomm2 : (fun U : GaugeConfig N L => Pf U * Pg U) = fun U => Pg U * Pf U := by
+      funext U; ring
+    rw [hcomm1, hcomm2]
+    exact ht.symm
+  have h2 : wilsonExpectation N L β (fun U => Pf U * Pg U) =
+      wilsonExpectation N L β (fun U => f U * Pg U) :=
+    wilsonExpectation_foldedTransfer_mul heven hm β hf hPg_cont hf_supp hPg_comp
+  have h3 : wilsonExpectation N L β (fun U => (f U - Pf U) * (g U - Pg U)) =
+      wilsonExpectation N L β (fun U => (f U - Pf U) * g U) := by
+    have hfn : (fun U : GaugeConfig N L => (f U - Pf U) * (g U - Pg U)) =
+        fun U => (f U - Pf U) * g U - (f U * Pg U - Pf U * Pg U) := by
+      funext U; ring
+    rw [hfn,
+      wilsonExpectation_sub_p22 β
+        (f := fun U => (f U - Pf U) * g U)
+        (g := fun U => f U * Pg U - Pf U * Pg U)
+        ((hf.sub hPf_cont).mul hg)
+        ((hf.mul hPg_cont).sub (hPf_cont.mul hPg_cont)),
+      wilsonExpectation_sub_p22 β
+        (f := fun U => f U * Pg U) (g := fun U => Pf U * Pg U)
+        (hf.mul hPg_cont) (hPf_cont.mul hPg_cont),
+      ← h2]
+    ring
+  have h4 : wilsonExpectation N L β (fun U => (f U - Pf U) * (g U - Pg U)) =
+      wilsonExpectation N L β (fun U => f U * (g U - Pg U)) := by
+    have hfn : (fun U : GaugeConfig N L => (f U - Pf U) * (g U - Pg U)) =
+        fun U => f U * (g U - Pg U) - (Pf U * g U - Pf U * Pg U) := by
+      funext U; ring
+    rw [hfn,
+      wilsonExpectation_sub_p22 β
+        (f := fun U => f U * (g U - Pg U))
+        (g := fun U => Pf U * g U - Pf U * Pg U)
+        (hf.mul (hg.sub hPg_cont))
+        ((hPf_cont.mul hg).sub (hPf_cont.mul hPg_cont)),
+      wilsonExpectation_sub_p22 β
+        (f := fun U => Pf U * g U) (g := fun U => Pf U * Pg U)
+        (hPf_cont.mul hg) (hPf_cont.mul hPg_cont),
+      h1]
+    ring
+  have hmean_f : wilsonExpectation N L β Pf = wilsonExpectation N L β f :=
+    wilsonExpectation_foldedTransfer heven hm β hf hf_supp
+  have hmean_g : wilsonExpectation N L β Pg = wilsonExpectation N L β g :=
+    wilsonExpectation_foldedTransfer heven hm β hg hg_supp
+  have h5 : wilsonCovariance N L β Pf g = wilsonCovariance N L β Pf Pg := by
+    rw [wilsonCovariance_eq_mul_sub_p22 β hPf_cont hg,
+      wilsonCovariance_eq_mul_sub_p22 β hPf_cont hPg_cont, h1, hmean_g]
+  have h6 : wilsonCovariance N L β Pf Pg = wilsonCovariance N L β f Pg := by
+    rw [wilsonCovariance_eq_mul_sub_p22 β hPf_cont hPg_cont,
+      wilsonCovariance_eq_mul_sub_p22 β hf hPg_cont, h2, hmean_f]
+  exact ⟨h1, h2, h3, h4, h5, h6⟩
+
+/-- **Exact Non-Perturbative Rung-`j` Time-Evolved Inner-Product Identity & Variational Lower Bound**:
+For any continuous observable `h` supported on `IsPastFoldedLink M k`, any intermediate rung
+`1 ≤ j` (`k + j < M`, `L 0 = 2 * M`), and any continuous test observable `ψ` supported on
+`IsPastFoldedLink M (k + j) ∩ ¬IsPastFoldedLink M (k + j - 1)` (in particular, any `ψ` supported on
+the pure 3D spatial collar `IsFoldedBoundarySpatialLink M (k + j)`), the time-evolved state
+`T_j h = blockFoldedTransfer M k β j h` and its next step `T_{j+1} h` obey:
+1. `Cov_β(T_j h, ψ) = Cov_β(h, ψ)` and `Cov_β(h, ψ)² ≤ Var_β(T_j h) * Var_β(ψ)`;
+2. `⟨(T_j h - T_{j+1} h) * (ψ - foldedTransfer M (k + j) β ψ)⟩_β =
+    Cov_β(h, ψ) - Cov_β(h, foldedTransfer M (k + j) β ψ)`;
+3. `(Cov_β(h, ψ) - Cov_β(h, foldedTransfer M (k + j) β ψ))² ≤
+    ⟨(T_j h - T_{j+1} h)²⟩_β * ⟨(ψ - foldedTransfer M (k + j) β ψ)²⟩_β`. -/
+theorem blockFoldedTransfer_rungFluct_inner_eq_cov_diff
+    {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M k j : ℕ}
+    (heven : L 0 = 2 * M) (hj : 1 ≤ j) (hkj : k + j < M) (β : ℝ)
+    {h ψ : GaugeConfig N L → ℝ} (hh : Continuous h) (hψ : Continuous ψ)
+    (hh_past : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsPastFoldedLink M k e → U₁ e = U₂ e) → h U₁ = h U₂)
+    (hψ_past : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsPastFoldedLink M (k + j) e → U₁ e = U₂ e) → ψ U₁ = ψ U₂)
+    (hψ_not_prev : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, ¬IsPastFoldedLink M (k + j - 1) e → U₁ e = U₂ e) → ψ U₁ = ψ U₂) :
+    let T_j := blockFoldedTransfer M k β j h
+    let T_j1 := blockFoldedTransfer M k β (j + 1) h
+    let Pψ := foldedTransfer M (k + j) β ψ
+    wilsonCovariance N L β T_j ψ = wilsonCovariance N L β h ψ ∧
+      (wilsonCovariance N L β h ψ) ^ 2 ≤
+        wilsonVariance N L β T_j * wilsonVariance N L β ψ ∧
+      wilsonExpectation N L β (fun U => (T_j U - T_j1 U) * (ψ U - Pψ U)) =
+        wilsonCovariance N L β h ψ - wilsonCovariance N L β h Pψ ∧
+      (wilsonCovariance N L β h ψ - wilsonCovariance N L β h Pψ) ^ 2 ≤
+        wilsonExpectation N L β (fun U => (T_j U - T_j1 U) ^ 2) *
+          wilsonExpectation N L β (fun U => (ψ U - Pψ U) ^ 2) := by
+  intro T_j T_j1 Pψ
+  set m_prev : ℕ := k + j - 1
+  have hm_prev_lt : m_prev < M := by omega
+  have hm_prev_succ : m_prev + 1 = k + j := by omega
+  have hcollapse : T_j = foldedTransfer M m_prev β h :=
+    blockFoldedTransfer_eq_foldedTransfer_last heven hj (by omega : k + j ≤ M) β hh hh_past
+  have hh_supp_prev : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsPastFoldedLink M m_prev e → U₁ e = U₂ e) → h U₁ = h U₂ :=
+    fun _ _ heq => hh_past _ _ fun e he0 =>
+      heq e (IsPastFoldedLink.mono (by omega : k ≤ m_prev) he0)
+  have hTj_cont : Continuous T_j := by
+    rw [hcollapse]; exact continuous_foldedTransfer M m_prev β hh
+  have hTj_past : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsPastFoldedLink M (k + j) e → U₁ e = U₂ e) → T_j U₁ = T_j U₂ := by
+    intro U₁ U₂ heq
+    rw [hcollapse]
+    exact foldedTransfer_congr_succ heven hm_prev_lt β h (by rwa [hm_prev_succ])
+  have hmean_Tj : wilsonExpectation N L β T_j = wilsonExpectation N L β h := by
+    rw [hcollapse]
+    exact wilsonExpectation_foldedTransfer heven hm_prev_lt β hh hh_supp_prev
+  have hPψ_cont : Continuous Pψ := continuous_foldedTransfer M (k + j) β hψ
+  have hmean_Pψ : wilsonExpectation N L β Pψ = wilsonExpectation N L β ψ :=
+    wilsonExpectation_foldedTransfer heven hkj β hψ hψ_past
+  have hmul_ψ : wilsonExpectation N L β (fun U => T_j U * ψ U) =
+      wilsonExpectation N L β (fun U => h U * ψ U) := by
+    have ht := wilsonExpectation_foldedTransfer_mul heven hm_prev_lt β hh hψ hh_supp_prev hψ_not_prev
+    simpa only [← hcollapse] using ht
+  have hcov_eq : wilsonCovariance N L β T_j ψ = wilsonCovariance N L β h ψ := by
+    rw [wilsonCovariance_eq_mul_sub_p22 β hTj_cont hψ,
+      wilsonCovariance_eq_mul_sub_p22 β hh hψ, hmul_ψ, hmean_Tj]
+  have hcs1 : (wilsonCovariance N L β h ψ) ^ 2 ≤
+      wilsonVariance N L β T_j * wilsonVariance N L β ψ := by
+    rw [← hcov_eq]
+    exact wilsonCovariance_sq_le_p22 β hTj_cont hψ
+  have horth := (foldedTransfer_selfAdjoint_and_orthProj_past
+    heven hkj β hTj_cont hψ hTj_past hψ_past).2.2.2.1
+  change wilsonExpectation N L β (fun U => (T_j U - T_j1 U) * (ψ U - Pψ U)) =
+    wilsonExpectation N L β (fun U => T_j U * (ψ U - Pψ U)) at horth
+  let φ : GaugeConfig N L → ℝ := fun U => ψ U - Pψ U
+  have hφ_cont : Continuous φ := hψ.sub hPψ_cont
+  have hφ_not_prev : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, ¬IsPastFoldedLink M m_prev e → U₁ e = U₂ e) →
+        φ U₁ = φ U₂ := by
+    intro U₁ U₂ heq
+    dsimp only [φ]
+    have h1 : ψ U₁ = ψ U₂ := hψ_not_prev U₁ U₂ heq
+    have h2 : Pψ U₁ = Pψ U₂ :=
+      foldedTransfer_congr_comp_p22 M (k + j) β ψ fun e he_kj =>
+        heq e fun he_prev => he_kj (IsPastFoldedLink.mono (by omega : m_prev ≤ k + j) he_prev)
+    rw [h1, h2]
+  have hmul_φ : wilsonExpectation N L β (fun U => T_j U * (ψ U - Pψ U)) =
+      wilsonExpectation N L β (fun U => h U * (ψ U - Pψ U)) := by
+    have ht := wilsonExpectation_foldedTransfer_mul heven hm_prev_lt β hh
+      hφ_cont hh_supp_prev hφ_not_prev
+    rw [← hcollapse] at ht
+    exact ht
+  have hinner_eq : wilsonExpectation N L β (fun U => (T_j U - T_j1 U) * (ψ U - Pψ U)) =
+      wilsonCovariance N L β h ψ - wilsonCovariance N L β h Pψ := by
+    rw [horth, hmul_φ,
+      wilsonCovariance_eq_mul_sub_p22 β hh hψ,
+      wilsonCovariance_eq_mul_sub_p22 β hh hPψ_cont, hmean_Pψ]
+    have he0 : (fun U : GaugeConfig N L => h U * (ψ U - Pψ U)) =
+        fun U => h U * ψ U - h U * Pψ U := by funext U; ring
+    rw [he0, wilsonExpectation_sub_p22 β (f := fun U => h U * ψ U) (g := fun U => h U * Pψ U)
+      (hh.mul hψ) (hh.mul hPψ_cont)]
+    ring
+  have hTj1_cont : Continuous T_j1 := continuous_foldedTransfer M (k + j) β hTj_cont
+  have hcs2 : (wilsonCovariance N L β h ψ - wilsonCovariance N L β h Pψ) ^ 2 ≤
+      wilsonExpectation N L β (fun U => (T_j U - T_j1 U) ^ 2) *
+        wilsonExpectation N L β (fun U => (ψ U - Pψ U) ^ 2) := by
+    rw [← hinner_eq]
+    exact wilsonExpectation_mul_sq_le_p22 β (hTj_cont.sub hTj1_cont) (hψ.sub hPψ_cont)
+  exact ⟨hcov_eq, hcs1, hinner_eq, hcs2⟩
+
+/-- **Sharp Folded-Torus Time-Evolved Variance Lower Bound & Strict Positive-Time Retention**:
+For any even-time 4D periodic torus `L 0 = 2 * M`, any intermediate rung `1 ≤ j < M`, and any
+continuous zero-slice spatial observable `O` (`IsZeroSliceSpatialObservable O`), testing the
+`j`-rung time-evolved state `T_j O = blockFoldedTransfer M 0 β j O` against both `O_j` and the
+folded-symmetric boundary observable `ψ_j = O_j + O_{2M - j}` yields:
+1. `Cov_β(T_j O, O_j) = C_O(j)`, `Cov_β(T_j O, ψ_j) = 2 * C_O(j)`, and
+   `Var_β(ψ_j) = 2 * (C_O(0) + C_O(2 * j))`;
+2. Sharp folded-torus variational lower bound (saturated on single-exponential torus modes):
+   `2 * C_O(j)² ≤ (C_O(0) + C_O(2 * j)) * Var_β(T_j O)` and `C_O(j)² ≤ C_O(0) * Var_β(T_j O)`;
+3. Specializing to `O = zeroSliceOctahedralScalarPlaquette x` (`N ≥ 2`, `∀ i : Fin 3, 3 ≤ L i.succ`,
+   `β > 0`), `0 < Var_β(blockFoldedTransfer M 0 β j (zeroSliceOctahedralScalarPlaquette x))` holds
+   at **every** intermediate rung `1 ≤ j < M` with explicit 4D-volume-uniform lower bound
+   `C_oct(0) * (haarTraceVariance N / (144 e^{156β} (2 + 768 N⁶ / β⁴))) ^ (2 * j)`. -/
+theorem wilsonVariance_blockFoldedTransfer_ge_correlator_ratio
+    {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M j : ℕ}
+    (heven : L 0 = 2 * M) (hj1 : 1 ≤ j) (hjM : j < M) (β : ℝ)
+    {O : GaugeConfig N L → ℝ} (hO : IsZeroSliceSpatialObservable O) (hO_cont : Continuous O) :
+    let C := sliceConnectedCorrelator N L β O
+    let T_j := blockFoldedTransfer M 0 β j O
+    let O_j : GaugeConfig N L → ℝ := fun U => O (timeShiftConfig (j : ZMod (L 0)) U)
+    let ψ_j : GaugeConfig N L → ℝ := fun U =>
+      O (timeShiftConfig (j : ZMod (L 0)) U) +
+        O (timeShiftConfig (((2 * M - j : ℕ) : ZMod (L 0))) U)
+    wilsonCovariance N L β T_j O_j = C j ∧
+      wilsonCovariance N L β T_j ψ_j = 2 * C j ∧
+      wilsonVariance N L β ψ_j = 2 * (C 0 + C (2 * j)) ∧
+      2 * (C j) ^ 2 ≤ (C 0 + C (2 * j)) * wilsonVariance N L β T_j ∧
+      (C j) ^ 2 ≤ C 0 * wilsonVariance N L β T_j ∧
+      (2 ≤ N → (∀ i : Fin 3, 3 ≤ L i.succ) → 0 < β →
+        ∀ x : Site4D L,
+          0 < wilsonVariance N L β
+              (blockFoldedTransfer M 0 β j (zeroSliceOctahedralScalarPlaquette x)) ∧
+            sliceConnectedCorrelator N L β (zeroSliceOctahedralScalarPlaquette x) 0 *
+                (haarTraceVariance N /
+                  (144 * Real.exp (156 * β) * (2 + 768 * (N : ℝ) ^ 6 / β ^ 4))) ^ (2 * j) ≤
+              wilsonVariance N L β
+                (blockFoldedTransfer M 0 β j (zeroSliceOctahedralScalarPlaquette x))) := by
+  intro C T_j O_j ψ_j
+  let O_neg : GaugeConfig N L → ℝ := fun U =>
+    O (timeShiftConfig (((2 * M - j : ℕ) : ZMod (L 0))) U)
+  have hO_past0 : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsPastFoldedLink M 0 e → U₁ e = U₂ e) → O U₁ = O U₂ := by
+    intro U₁ U₂ heq
+    refine hO U₁ U₂ fun ⟨z, μ⟩ hμ hz0 => ?_
+    dsimp only at hμ hz0
+    refine heq (z, μ) (IsFoldedBoundarySpatialLink.isPastFoldedLink ⟨hμ, Or.inl ?_⟩)
+    dsimp only; rw [hz0, ZMod.val_zero]
+  have hOj_bd : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsFoldedBoundarySpatialLink M j e → U₁ e = U₂ e) → O_j U₁ = O_j U₂ := by
+    intro U₁ U₂ heq
+    dsimp only [O_j]
+    refine hO _ _ fun ⟨z, μ⟩ hμ hz0 => ?_
+    dsimp only at hμ hz0
+    rw [timeShiftConfig_apply, timeShiftConfig_apply]
+    refine heq (timeShiftSite (j : ZMod (L 0)) z, μ) ⟨hμ, Or.inl ?_⟩
+    dsimp only [timeShiftSite]
+    rw [Function.update_self, hz0, zero_add, ZMod.val_natCast_of_lt (by omega : j < L 0)]
+  have hOneg_bd : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsFoldedBoundarySpatialLink M j e → U₁ e = U₂ e) → O_neg U₁ = O_neg U₂ := by
+    intro U₁ U₂ heq
+    dsimp only [O_neg]
+    refine hO _ _ fun ⟨z, μ⟩ hμ hz0 => ?_
+    dsimp only at hμ hz0
+    rw [timeShiftConfig_apply, timeShiftConfig_apply]
+    refine heq (timeShiftSite (((2 * M - j : ℕ) : ZMod (L 0))) z, μ) ⟨hμ, Or.inr ?_⟩
+    dsimp only [timeShiftSite]
+    rw [Function.update_self, hz0, zero_add,
+      ZMod.val_natCast_of_lt (by omega : 2 * M - j < L 0)]
+    omega
+  have hψ_bd : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsFoldedBoundarySpatialLink M j e → U₁ e = U₂ e) → ψ_j U₁ = ψ_j U₂ := by
+    intro U₁ U₂ heq
+    change O_j U₁ + O_neg U₁ = O_j U₂ + O_neg U₂
+    rw [hOj_bd U₁ U₂ heq, hOneg_bd U₁ U₂ heq]
+  have hOj_cont : Continuous O_j := hO_cont.comp (continuous_timeShiftConfig _)
+  have hOneg_cont : Continuous O_neg := hO_cont.comp (continuous_timeShiftConfig _)
+  have hψ_cont : Continuous ψ_j := hOj_cont.add hOneg_cont
+  have hbd_to_past : ∀ {f : GaugeConfig N L → ℝ},
+      (∀ U₁ U₂ : GaugeConfig N L,
+        (∀ e : Link4D L, IsFoldedBoundarySpatialLink M j e → U₁ e = U₂ e) → f U₁ = f U₂) →
+      (∀ U₁ U₂ : GaugeConfig N L,
+        (∀ e : Link4D L, IsPastFoldedLink M (0 + j) e → U₁ e = U₂ e) → f U₁ = f U₂) ∧
+      (∀ U₁ U₂ : GaugeConfig N L,
+        (∀ e : Link4D L, ¬IsPastFoldedLink M (0 + j - 1) e → U₁ e = U₂ e) → f U₁ = f U₂) := by
+    intro f hbd
+    refine ⟨fun U₁ U₂ heq => hbd U₁ U₂ fun e he => heq e (by simpa using he.isPastFoldedLink),
+      fun U₁ U₂ heq => hbd U₁ U₂ fun e he => heq e ?_⟩
+    rw [show 0 + j - 1 = j - 1 by omega]
+    exact IsFoldedBoundarySpatialLink.not_isPastFoldedLink_pred heven hj1 (le_of_lt hjM) he
+  rcases hbd_to_past hOj_bd with ⟨hOj_past, hOj_not_prev⟩
+  rcases hbd_to_past hψ_bd with ⟨hψ_past, hψ_not_prev⟩
+  have hr_Oj := blockFoldedTransfer_rungFluct_inner_eq_cov_diff
+    heven hj1 (by omega : 0 + j < M) β hO_cont hOj_cont hO_past0 hOj_past hOj_not_prev
+  have hr_ψ := blockFoldedTransfer_rungFluct_inner_eq_cov_diff
+    heven hj1 (by omega : 0 + j < M) β hO_cont hψ_cont hO_past0 hψ_past hψ_not_prev
+  have hcov_O_Oj : wilsonCovariance N L β O O_j = C j := by
+    unfold wilsonCovariance C sliceConnectedCorrelator O_j
+    rw [wilsonExpectation_timeShiftConfig]
+  have hcov_O_Oneg : wilsonCovariance N L β O O_neg = C j := by
+    have h1 : wilsonCovariance N L β O O_neg = sliceConnectedCorrelator N L β O (2 * M - j) := by
+      unfold wilsonCovariance sliceConnectedCorrelator O_neg
+      rw [wilsonExpectation_timeShiftConfig]
+    rw [h1, sliceConnectedCorrelator_reflect_period heven β hO (by omega : j ≤ 2 * M)]
+  have hmean_Oj : wilsonExpectation N L β O_j = wilsonExpectation N L β O :=
+    wilsonExpectation_timeShiftConfig β _ O
+  have hmean_Oneg : wilsonExpectation N L β O_neg = wilsonExpectation N L β O :=
+    wilsonExpectation_timeShiftConfig β _ O
+  have hmean_ψ : wilsonExpectation N L β ψ_j = 2 * wilsonExpectation N L β O := by
+    change wilsonExpectation N L β (fun U => O_j U + O_neg U) = _
+    rw [wilsonExpectation_add β (f := O_j) (g := O_neg) hOj_cont hOneg_cont,
+      hmean_Oj, hmean_Oneg]
+    ring
+  have hcov_O_ψ : wilsonCovariance N L β O ψ_j = 2 * C j := by
+    unfold wilsonCovariance
+    rw [hmean_ψ]
+    set μ := wilsonExpectation N L β O
+    have hpt : (fun U : GaugeConfig N L => (O U - μ) * (ψ_j U - 2 * μ)) =
+        fun U => (O U - μ) * (O_j U - μ) + (O U - μ) * (O_neg U - μ) := by
+      funext U; dsimp only [ψ_j, O_j, O_neg]; ring
+    rw [hpt, wilsonExpectation_add β
+      (f := fun U => (O U - μ) * (O_j U - μ))
+      (g := fun U => (O U - μ) * (O_neg U - μ))
+      ((hO_cont.sub continuous_const).mul (hOj_cont.sub continuous_const))
+      ((hO_cont.sub continuous_const).mul (hOneg_cont.sub continuous_const))]
+    have hc1 : wilsonExpectation N L β (fun U => (O U - μ) * (O_j U - μ)) =
+        wilsonCovariance N L β O O_j := by
+      unfold wilsonCovariance; rw [hmean_Oj]
+    have hc2 : wilsonExpectation N L β (fun U => (O U - μ) * (O_neg U - μ)) =
+        wilsonCovariance N L β O O_neg := by
+      unfold wilsonCovariance; rw [hmean_Oneg]
+    rw [hc1, hc2, hcov_O_Oj, hcov_O_Oneg]; ring
+  have hvar_O_eq_C0 : wilsonVariance N L β O = C 0 := by
+    unfold wilsonVariance C sliceConnectedCorrelator
+    congr 1; funext U
+    have h0 : timeShiftConfig ((0 : ℕ) : ZMod (L 0)) U = U := by
+      rw [Nat.cast_zero, timeShiftConfig_zero]
+    rw [h0, sq]
+  have hvar_ψ : wilsonVariance N L β ψ_j = 2 * (C 0 + C (2 * j)) := by
+    unfold wilsonVariance
+    rw [hmean_ψ]
+    set μ := wilsonExpectation N L β O
+    have hpt : (fun U : GaugeConfig N L => (ψ_j U - 2 * μ) ^ 2) =
+        fun U => ((O_j U - μ) ^ 2 + (O_neg U - μ) ^ 2) +
+          2 * ((O_neg U - μ) * (O_j U - μ)) := by
+      funext U; dsimp only [ψ_j, O_j, O_neg]; ring
+    rw [hpt,
+      wilsonExpectation_add β
+        (f := fun U => (O_j U - μ) ^ 2 + (O_neg U - μ) ^ 2)
+        (g := fun U => 2 * ((O_neg U - μ) * (O_j U - μ)))
+        (((hOj_cont.sub continuous_const).pow 2).add ((hOneg_cont.sub continuous_const).pow 2))
+        (continuous_const.mul ((hOneg_cont.sub continuous_const).mul (hOj_cont.sub continuous_const))),
+      wilsonExpectation_add β
+        (f := fun U => (O_j U - μ) ^ 2)
+        (g := fun U => (O_neg U - μ) ^ 2)
+        ((hOj_cont.sub continuous_const).pow 2)
+        ((hOneg_cont.sub continuous_const).pow 2),
+      wilsonExpectation_const_mul]
+    have hv1 : wilsonExpectation N L β (fun U => (O_j U - μ) ^ 2) = C 0 := by
+      have hs := wilsonExpectation_timeShiftConfig β (j : ZMod (L 0)) (fun U => (O U - μ) ^ 2)
+      dsimp only [O_j]; rw [hs]; exact hvar_O_eq_C0
+    have hv2 : wilsonExpectation N L β (fun U => (O_neg U - μ) ^ 2) = C 0 := by
+      have hs := wilsonExpectation_timeShiftConfig β (((2 * M - j : ℕ) : ZMod (L 0)))
+        (fun U => (O U - μ) ^ 2)
+      dsimp only [O_neg]; rw [hs]; exact hvar_O_eq_C0
+    have hcross : wilsonExpectation N L β (fun U => (O_neg U - μ) * (O_j U - μ)) = C (2 * j) := by
+      have hcast_neg : (((2 * M - j : ℕ) : ZMod (L 0))) = -(j : ZMod (L 0)) := by
+        have hsum : (((2 * M - j : ℕ) : ZMod (L 0))) + (j : ZMod (L 0)) = 0 := by
+          have hnat : (((2 * M - j + j : ℕ) : ZMod (L 0))) = ((L 0 : ℕ) : ZMod (L 0)) :=
+            congrArg Nat.cast (by omega)
+          simpa [Nat.cast_add, ZMod.natCast_self] using hnat
+        exact eq_neg_of_add_eq_zero_left hsum
+      rw [← wilsonExpectation_timeShiftConfig β (j : ZMod (L 0))
+        (fun U => (O_neg U - μ) * (O_j U - μ))]
+      unfold C sliceConnectedCorrelator
+      refine congrArg (wilsonExpectation N L β) (funext fun U => ?_)
+      dsimp only [O_neg, O_j]
+      rw [timeShiftConfig_add, timeShiftConfig_add, hcast_neg, add_neg_cancel,
+        timeShiftConfig_zero]
+      have h2j : (j : ZMod (L 0)) + (j : ZMod (L 0)) = ((2 * j : ℕ) : ZMod (L 0)) := by
+        push_cast; ring
+      rw [h2j]
+    rw [hv1, hv2, hcross]; ring
+  have h1 : wilsonCovariance N L β T_j O_j = C j := hr_Oj.1.trans hcov_O_Oj
+  have h2 : wilsonCovariance N L β T_j ψ_j = 2 * C j := hr_ψ.1.trans hcov_O_ψ
+  have hcs_ψ : (2 * C j) ^ 2 ≤ wilsonVariance N L β T_j * (2 * (C 0 + C (2 * j))) := by
+    have h := hr_ψ.2.1
+    rwa [hcov_O_ψ, hvar_ψ] at h
+  have h4 : 2 * (C j) ^ 2 ≤ (C 0 + C (2 * j)) * wilsonVariance N L β T_j := by linarith
+  have hvar_Oj : wilsonVariance N L β O_j = C 0 := by
+    unfold wilsonVariance
+    rw [hmean_Oj]
+    have hs := wilsonExpectation_timeShiftConfig β (j : ZMod (L 0))
+      (fun U => (O U - wilsonExpectation N L β O) ^ 2)
+    dsimp only [O_j]; rw [hs]; exact hvar_O_eq_C0
+  have h5 : (C j) ^ 2 ≤ C 0 * wilsonVariance N L β T_j := by
+    have h := hr_Oj.2.1
+    rw [hcov_O_Oj, hvar_Oj] at h
+    linarith
+  refine ⟨h1, h2, hvar_ψ, h4, h5, ?_⟩
+  intro hN hLs hβ x
+  have hM2 : 2 ≤ M := by omega
+  let P₀ : GaugeConfig N L → ℝ := zeroSliceOctahedralScalarPlaquette x
+  let C_oct : ℕ → ℝ := sliceConnectedCorrelator N L β P₀
+  let r_base : ℝ := haarTraceVariance N /
+    (144 * Real.exp (156 * β) * (2 + 768 * (N : ℝ) ^ 6 / β ^ 4))
+  rcases zeroSliceOctahedralScalarPlaquette_correlator_pos_and_ratio_ge
+    hN heven hM2 hLs hβ x with ⟨hpos_all, hratio_ge⟩
+  have hC0_pos : 0 < C_oct 0 := hpos_all 0
+  have hCj_ge : C_oct 0 * r_base ^ j ≤ C_oct j := hratio_ge (le_of_lt hjM)
+  have hP₀_obs := isZeroSliceSpatialObservable_zeroSliceOctahedralScalarPlaquette (N := N) x
+  have hP₀_cont := continuous_zeroSliceOctahedralScalarPlaquette (N := N) x
+  have hP₀_past0 : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsPastFoldedLink M 0 e → U₁ e = U₂ e) → P₀ U₁ = P₀ U₂ := by
+    intro U₁ U₂ heq
+    refine hP₀_obs U₁ U₂ fun ⟨z, μ⟩ hμ hz0 => ?_
+    dsimp only at hμ hz0
+    refine heq (z, μ) (IsFoldedBoundarySpatialLink.isPastFoldedLink ⟨hμ, Or.inl ?_⟩)
+    dsimp only; rw [hz0, ZMod.val_zero]
+  let P_j : GaugeConfig N L → ℝ := fun U => P₀ (timeShiftConfig (j : ZMod (L 0)) U)
+  have hPj_cont : Continuous P_j := hP₀_cont.comp (continuous_timeShiftConfig _)
+  have hPj_bd : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsFoldedBoundarySpatialLink M j e → U₁ e = U₂ e) → P_j U₁ = P_j U₂ := by
+    intro U₁ U₂ heq
+    dsimp only [P_j]
+    refine hP₀_obs _ _ fun ⟨z, μ⟩ hμ hz0 => ?_
+    dsimp only at hμ hz0
+    rw [timeShiftConfig_apply, timeShiftConfig_apply]
+    refine heq (timeShiftSite (j : ZMod (L 0)) z, μ) ⟨hμ, Or.inl ?_⟩
+    dsimp only [timeShiftSite]
+    rw [Function.update_self, hz0, zero_add, ZMod.val_natCast_of_lt (by omega : j < L 0)]
+  rcases hbd_to_past hPj_bd with ⟨hPj_past, hPj_not_prev⟩
+  have hr_Pj := (blockFoldedTransfer_rungFluct_inner_eq_cov_diff
+    heven hj1 (by omega : 0 + j < M) β (h := P₀) (ψ := P_j)
+    hP₀_cont hPj_cont hP₀_past0 hPj_past hPj_not_prev).2.1
+  have hcov_P : wilsonCovariance N L β P₀ P_j = C_oct j := by
+    unfold wilsonCovariance C_oct sliceConnectedCorrelator P_j
+    rw [wilsonExpectation_timeShiftConfig]
+  have hvar_Pj : wilsonVariance N L β P_j = C_oct 0 := by
+    unfold wilsonVariance C_oct sliceConnectedCorrelator P_j
+    rw [wilsonExpectation_timeShiftConfig]
+    have hs := wilsonExpectation_timeShiftConfig β (j : ZMod (L 0))
+      (fun U => (P₀ U - wilsonExpectation N L β P₀) ^ 2)
+    rw [hs]; congr 1; funext U
+    have h0 : timeShiftConfig ((0 : ℕ) : ZMod (L 0)) U = U := by
+      rw [Nat.cast_zero, timeShiftConfig_zero]
+    rw [h0, sq]
+  rw [hcov_P, hvar_Pj] at hr_Pj
+  have hht : 0 < haarTraceVariance N := haarTraceVariance_pos hN
+  have hrb_pos : 0 < r_base := by dsimp only [r_base]; positivity
+  have hr_nn : 0 ≤ C_oct 0 * r_base ^ j := by positivity
+  have hsq_ge : (C_oct 0 * r_base ^ j) ^ 2 ≤ (C_oct j) ^ 2 :=
+    pow_le_pow_left₀ hr_nn hCj_ge 2
+  have hcomb : C_oct 0 * (C_oct 0 * r_base ^ (2 * j)) ≤
+      C_oct 0 * wilsonVariance N L β (blockFoldedTransfer M 0 β j P₀) := by
+    have lhs_eq : (C_oct 0 * r_base ^ j) ^ 2 = C_oct 0 * (C_oct 0 * r_base ^ (2 * j)) := by
+      rw [mul_pow, ← pow_mul, Nat.mul_comm j 2]; ring
+    linarith [hsq_ge, hr_Pj]
+  have hlb : C_oct 0 * r_base ^ (2 * j) ≤
+      wilsonVariance N L β (blockFoldedTransfer M 0 β j P₀) :=
+    le_of_mul_le_mul_left hcomb hC0_pos
+  have hpos_var : 0 < wilsonVariance N L β (blockFoldedTransfer M 0 β j P₀) :=
+    lt_of_lt_of_le (mul_pos hC0_pos (pow_pos hrb_pos (2 * j))) hlb
+  exact ⟨hpos_var, hlb⟩
+
+/-- **Exact Non-Perturbative Midpoint Reflection Identity on `L 0 = 4 * j` Tori (`j ≥ 2`)**:
+On every 4D periodic torus with temporal extent `L 0 = 4 * j` (`M = 2 * j`, `j ≥ 2`) and every
+continuous `SU(N)` gauge-invariant zero-slice spatial observable `O`
+(`IsZeroSliceSpatialObservable O`), the shifted Euclidean site reflection
+`Θ_j U := siteReflectConfig (timeShiftConfig (2 * j) U)` fixes every link of the 3D spatial boundary
+collar `IsFoldedBoundarySpatialLink (2 * j) j` (`{x_0 = j, x_0 = 3 * j}`) pointwise and maps `O` to
+`O ∘ timeShiftConfig (2 * j)`. Combining `blockFoldedTransfer_congr_spatialBoundarySlice` (`j ≥ 2`)
+with `Θ_j`-invariance of the Wilson measure proves:
+1. Pointwise reflection invariance:
+   `blockFoldedTransfer (2 * j) 0 β j O (siteReflectConfig (timeShiftConfig (2 * j) U)) =
+    blockFoldedTransfer (2 * j) 0 β j O U`;
+2. **Exact variance-to-correlator identity**:
+   `wilsonVariance N L β (blockFoldedTransfer (2 * j) 0 β j O) =
+    sliceConnectedCorrelator N L β O (2 * j)`;
+3. **Exact cumulative `j`-rung variance-loss identity**:
+   `∑ r ∈ Finset.range j, ⟨(T_r O - T_{r+1} O)²⟩_β = C_O(0) - C_O(2 * j)`. -/
+theorem wilsonVariance_blockFoldedTransfer_quarterTorus_eq_correlator
+    {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {j : ℕ}
+    (hj : 2 ≤ j) (hL0 : L 0 = 4 * j) (β : ℝ)
+    {O : GaugeConfig N L → ℝ} (hO : IsZeroSliceSpatialObservable O)
+    (hO_gauge : ∀ (γ : Site4D L → SUN N) (U : GaugeConfig N L), O (gaugeTransform γ U) = O U)
+    (hO_cont : Continuous O) :
+    let T : ℕ → GaugeConfig N L → ℝ := fun r => blockFoldedTransfer (2 * j) 0 β r O
+    let Θ : GaugeConfig N L → GaugeConfig N L :=
+      fun U => siteReflectConfig (timeShiftConfig (((2 * j : ℕ) : ZMod (L 0))) U)
+    (∀ U : GaugeConfig N L, T j (Θ U) = T j U) ∧
+      wilsonVariance N L β (T j) = sliceConnectedCorrelator N L β O (2 * j) ∧
+      (∑ r ∈ Finset.range j,
+        wilsonExpectation N L β (fun U => (T r U - T (r + 1) U) ^ 2)) =
+        sliceConnectedCorrelator N L β O 0 -
+          sliceConnectedCorrelator N L β O (2 * j) := by
+  intro T Θ
+  have heven : L 0 = 2 * (2 * j) := by omega
+  have hO_past0 : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsPastFoldedLink (2 * j) 0 e → U₁ e = U₂ e) → O U₁ = O U₂ := by
+    intro U₁ U₂ heq
+    refine hO U₁ U₂ fun ⟨z, μ⟩ hμ hz0 => ?_
+    dsimp only at hμ hz0
+    refine heq (z, μ) (IsFoldedBoundarySpatialLink.isPastFoldedLink ⟨hμ, Or.inl ?_⟩)
+    dsimp only; rw [hz0, ZMod.val_zero]
+  have hΘ_fix_bd : ∀ (U : GaugeConfig N L) (e : Link4D L),
+      IsFoldedBoundarySpatialLink (2 * j) (0 + j) e → Θ U e = U e := by
+    intro U ⟨x, μ⟩ he_bd
+    rw [Nat.zero_add] at he_bd
+    rcases he_bd with ⟨hμ, hx0⟩
+    dsimp only at hμ hx0
+    dsimp only [Θ]
+    unfold siteReflectConfig reflectPartnerLink
+    simp only [hμ, ↓reduceIte, timeShiftConfig_apply]
+    refine congrArg U (Prod.ext ?_ rfl)
+    ext ν
+    by_cases hν : ν = 0
+    · subst hν
+      simp only [timeShiftSite, siteReflect, Function.update_self]
+      have hdouble : x 0 + x 0 = ((2 * j : ℕ) : ZMod (L 0)) := by
+        have hx_cast : (((x 0).val : ℕ) : ZMod (L 0)) = x 0 := ZMod.natCast_zmod_val (x 0)
+        rcases hx0 with h1 | h2
+        · rw [← hx_cast, h1]
+          push_cast; ring
+        · have h3j : (x 0).val = 3 * j := by omega
+          rw [← hx_cast, h3j]
+          have h6j : ((3 * j : ℕ) : ZMod (L 0)) + ((3 * j : ℕ) : ZMod (L 0)) =
+              ((L 0 : ℕ) : ZMod (L 0)) + ((2 * j : ℕ) : ZMod (L 0)) := by
+            rw [hL0]; push_cast; ring
+          rw [h6j, ZMod.natCast_self, zero_add]
+      rw [← hdouble]; ring
+    · simp [timeShiftSite, siteReflect, Function.update_of_ne hν]
+  have hTj_Θ : ∀ U : GaugeConfig N L, T j (Θ U) = T j U := fun U =>
+    blockFoldedTransfer_congr_spatialBoundarySlice heven hj (by omega : 0 + j ≤ 2 * j)
+      β hO_cont hO_gauge hO_past0 (hΘ_fix_bd U)
+  have hO_Θ : ∀ U : GaugeConfig N L,
+      O (Θ U) = O (timeShiftConfig (((2 * j : ℕ) : ZMod (L 0))) U) := fun U =>
+    hO.siteReflectConfig_eq heven (timeShiftConfig (((2 * j : ℕ) : ZMod (L 0))) U)
+  set m_prev : ℕ := j - 1
+  have hm_prev_lt : m_prev < 2 * j := by omega
+  have hcollapse : T j = foldedTransfer (2 * j) m_prev β O := by
+    have hc := blockFoldedTransfer_eq_foldedTransfer_last heven
+      (by omega : 1 ≤ j) (by omega : 0 + j ≤ 2 * j) β hO_cont hO_past0
+    simpa only [T, show 0 + j - 1 = m_prev by omega] using hc
+  have hO_supp_prev : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsPastFoldedLink (2 * j) m_prev e → U₁ e = U₂ e) → O U₁ = O U₂ :=
+    fun _ _ heq => hO_past0 _ _ fun e he0 =>
+      heq e (IsPastFoldedLink.mono (Nat.zero_le m_prev) he0)
+  let O_2j : GaugeConfig N L → ℝ := fun U =>
+    O (timeShiftConfig (((2 * j : ℕ) : ZMod (L 0))) U)
+  have hO2j_comp : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, ¬IsPastFoldedLink (2 * j) m_prev e → U₁ e = U₂ e) →
+        O_2j U₁ = O_2j U₂ := by
+    intro U₁ U₂ heq
+    dsimp only [O_2j]
+    refine hO _ _ fun ⟨z, μ⟩ hμ hz0 => ?_
+    dsimp only at hμ hz0
+    rw [timeShiftConfig_apply, timeShiftConfig_apply]
+    refine heq (timeShiftSite (((2 * j : ℕ) : ZMod (L 0))) z, μ) ?_
+    unfold IsPastFoldedLink
+    simp only [hμ, ↓reduceIte, timeShiftSite, Function.update_self, hz0, zero_add,
+      ZMod.val_natCast_of_lt (by omega : 2 * j < L 0)]
+    omega
+  set μ : ℝ := wilsonExpectation N L β O
+  have hmean_Tj : wilsonExpectation N L β (T j) = μ := by
+    rw [hcollapse]
+    exact wilsonExpectation_foldedTransfer heven hm_prev_lt β hO_cont hO_supp_prev
+  have hTj_cont : Continuous (T j) := by
+    rw [hcollapse]; exact continuous_foldedTransfer (2 * j) m_prev β hO_cont
+  have hO2j_cont : Continuous O_2j := hO_cont.comp (continuous_timeShiftConfig _)
+  have hmean_O2j : wilsonExpectation N L β O_2j = μ :=
+    wilsonExpectation_timeShiftConfig β _ O
+  have hmul1 : wilsonExpectation N L β (fun U => T j U * O_2j U) =
+      wilsonExpectation N L β (fun U => O U * O_2j U) := by
+    have ht := wilsonExpectation_foldedTransfer_mul heven hm_prev_lt β
+      hO_cont hO2j_cont hO_supp_prev hO2j_comp
+    simpa only [← hcollapse] using ht
+  have hC2j_eq : sliceConnectedCorrelator N L β O (2 * j) =
+      wilsonCovariance N L β (T j) O_2j := by
+    have hcov1 : sliceConnectedCorrelator N L β O (2 * j) = wilsonCovariance N L β O O_2j := by
+      unfold sliceConnectedCorrelator wilsonCovariance
+      rw [hmean_O2j]
+    rw [hcov1,
+      wilsonCovariance_eq_mul_sub_p22 β hO_cont hO2j_cont,
+      wilsonCovariance_eq_mul_sub_p22 β hTj_cont hO2j_cont,
+      hmul1, hmean_Tj]
+  have hΘ_inv : wilsonCovariance N L β (T j) O_2j =
+      wilsonCovariance N L β O (T j) := by
+    unfold wilsonCovariance
+    rw [hmean_Tj, hmean_O2j]
+    let F : GaugeConfig N L → ℝ := fun U => (T j U - μ) * (O U - μ)
+    have hF_Θ : (fun U : GaugeConfig N L => (T j U - μ) * (O_2j U - μ)) =
+        fun U => F (Θ U) := by
+      funext U
+      dsimp only [F, O_2j]
+      rw [hTj_Θ U, hO_Θ U]
+    rw [hF_Θ]
+    dsimp only [Θ]
+    have h1 := wilsonExpectation_timeShiftConfig β (((2 * j : ℕ) : ZMod (L 0)))
+      (fun V => F (siteReflectConfig V))
+    rw [h1, wilsonExpectation_siteReflectConfig_p22]
+    refine congrArg (wilsonExpectation N L β) (funext fun U => ?_)
+    dsimp only [F]; ring
+  have hTj_comp : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, ¬IsPastFoldedLink (2 * j) m_prev e → U₁ e = U₂ e) →
+        T j U₁ = T j U₂ := by
+    intro U₁ U₂ heq
+    rw [hcollapse]
+    exact foldedTransfer_congr_comp_p22 (2 * j) m_prev β O heq
+  have hmul2 : wilsonExpectation N L β (fun U => O U * T j U) =
+      wilsonExpectation N L β (fun U => T j U * T j U) := by
+    have ht := wilsonExpectation_foldedTransfer_mul heven hm_prev_lt β
+      hO_cont hTj_cont hO_supp_prev hTj_comp
+    simpa only [← hcollapse] using ht.symm
+  have hvar_eq : wilsonVariance N L β (T j) = wilsonCovariance N L β O (T j) := by
+    have hself : wilsonVariance N L β (T j) = wilsonCovariance N L β (T j) (T j) := by
+      unfold wilsonVariance wilsonCovariance
+      congr 1; funext U; ring
+    rw [hself,
+      wilsonCovariance_eq_mul_sub_p22 β hTj_cont hTj_cont,
+      wilsonCovariance_eq_mul_sub_p22 β hO_cont hTj_cont,
+      hmul2, hmean_Tj]
+  have hmain_eq : wilsonVariance N L β (T j) = sliceConnectedCorrelator N L β O (2 * j) := by
+    rw [hvar_eq, ← hΘ_inv, ← hC2j_eq]
+  have htele := (blockFoldedTransfer_iterated_rungLoss_product
+    heven (k := 0) (ℓ := j) (by omega : 0 + j ≤ 2 * j) β hO_cont hO_past0
+    (fun _ => []) (fun _ _ _ he => nomatch he)).1
+  have hvarO_C0 : wilsonVariance N L β O = sliceConnectedCorrelator N L β O 0 := by
+    unfold wilsonVariance sliceConnectedCorrelator
+    congr 1; funext U
+    have h0 : timeShiftConfig ((0 : ℕ) : ZMod (L 0)) U = U := by
+      rw [Nat.cast_zero, timeShiftConfig_zero]
+    rw [h0, sq]
+  change wilsonVariance N L β (T j) +
+      ∑ r ∈ Finset.range j, wilsonExpectation N L β (fun U => (T r U - T (r + 1) U) ^ 2) =
+    wilsonVariance N L β O at htele
+  rw [hmain_eq, hvarO_C0] at htele
+  exact ⟨hTj_Θ, hmain_eq, by linarith⟩
+
+private theorem uvIr_real_balance_p22
+    {c0 cj c2j dj duv : ℝ}
+    (hcj_nn : 0 ≤ cj) (hc2j_nn : 0 ≤ c2j) (hc2j_le_cj : c2j ≤ cj)
+    (hdj_nn : 0 ≤ dj) (hduv_nn : 0 ≤ duv)
+    (hdj_le : dj ≤ c2j) (hduv_le : duv ≤ 2 * (c0 + c2j))
+    (hcs : 2 * cj ≤ Real.sqrt (c2j - dj) * Real.sqrt (2 * (c0 + c2j) - duv) +
+      Real.sqrt (dj * duv)) :
+    c2j * duv ≤ (2 * c2j * (c0 + c2j) - 4 * cj ^ 2) + 4 * cj * Real.sqrt (dj * duv) ∧
+      c2j * duv ≤ 2 * c2j * (c0 - c2j) + 4 * c2j * Real.sqrt (dj * duv) ∧
+      (0 < c2j →
+        duv ≤ 2 * (c0 - c2j) + 4 * Real.sqrt (dj * duv) ∧
+          duv ≤ 4 * (c0 - c2j) + 16 * dj) := by
+  have hsq_root : (Real.sqrt (dj * duv)) ^ 2 = dj * duv :=
+    Real.sq_sqrt (mul_nonneg hdj_nn hduv_nn)
+  have h1_nn1 : 0 ≤ c2j - dj := by linarith
+  have h1_nn2 : 0 ≤ 2 * (c0 + c2j) - duv := by linarith
+  have hprod_nn : 0 ≤ dj * duv := mul_nonneg hdj_nn hduv_nn
+  have hpart1 : c2j * duv ≤
+      (2 * c2j * (c0 + c2j) - 4 * cj ^ 2) + 4 * cj * Real.sqrt (dj * duv) := by
+    by_cases hcase : Real.sqrt (dj * duv) ≤ 2 * cj
+    · have hsub : 2 * cj - Real.sqrt (dj * duv) ≤
+          Real.sqrt (c2j - dj) * Real.sqrt (2 * (c0 + c2j) - duv) := by linarith
+      have hsq : (2 * cj - Real.sqrt (dj * duv)) ^ 2 ≤
+          (c2j - dj) * (2 * (c0 + c2j) - duv) := by
+        have h1 := pow_le_pow_left₀ (by linarith) hsub 2
+        rwa [mul_pow, Real.sq_sqrt h1_nn1, Real.sq_sqrt h1_nn2] at h1
+      have hrhs_le : (c2j - dj) * (2 * (c0 + c2j) - duv) ≤
+          c2j * (2 * (c0 + c2j) - duv) :=
+        mul_le_mul_of_nonneg_right (by linarith) h1_nn2
+      have hpoly : (2 * cj - Real.sqrt (dj * duv)) ^ 2 =
+          4 * cj ^ 2 - 4 * cj * Real.sqrt (dj * duv) + dj * duv := by
+        calc (2 * cj - Real.sqrt (dj * duv)) ^ 2
+            = 4 * cj ^ 2 - 4 * cj * Real.sqrt (dj * duv) + (Real.sqrt (dj * duv)) ^ 2 := by ring
+          _ = 4 * cj ^ 2 - 4 * cj * Real.sqrt (dj * duv) + dj * duv := by rw [hsq_root]
+      linarith
+    · have hlt : 2 * cj < Real.sqrt (dj * duv) := not_le.mp hcase
+      have h1 : c2j * duv ≤ 2 * c2j * (c0 + c2j) := by
+        have hm := mul_le_mul_of_nonneg_left hduv_le hc2j_nn
+        linarith
+      have h2 : 4 * cj ^ 2 ≤ 4 * cj * Real.sqrt (dj * duv) := by
+        have hm := mul_le_mul_of_nonneg_left (le_of_lt hlt) (by linarith : 0 ≤ 2 * cj)
+        have hnn : 0 ≤ 2 * cj * Real.sqrt (dj * duv) :=
+          mul_nonneg (by linarith) (Real.sqrt_nonneg _)
+        linarith
+      linarith
+  have hpart2 : c2j * duv ≤ 2 * c2j * (c0 - c2j) + 4 * c2j * Real.sqrt (dj * duv) := by
+    by_cases hcase : Real.sqrt (dj * duv) ≤ 2 * c2j
+    · have hsub : 2 * c2j - Real.sqrt (dj * duv) ≤
+          Real.sqrt (c2j - dj) * Real.sqrt (2 * (c0 + c2j) - duv) := by linarith
+      have hsq : (2 * c2j - Real.sqrt (dj * duv)) ^ 2 ≤
+          (c2j - dj) * (2 * (c0 + c2j) - duv) := by
+        have h1 := pow_le_pow_left₀ (by linarith) hsub 2
+        rwa [mul_pow, Real.sq_sqrt h1_nn1, Real.sq_sqrt h1_nn2] at h1
+      have hrhs_le : (c2j - dj) * (2 * (c0 + c2j) - duv) ≤
+          c2j * (2 * (c0 + c2j) - duv) :=
+        mul_le_mul_of_nonneg_right (by linarith) h1_nn2
+      have hpoly : (2 * c2j - Real.sqrt (dj * duv)) ^ 2 =
+          4 * c2j ^ 2 - 4 * c2j * Real.sqrt (dj * duv) + dj * duv := by
+        calc (2 * c2j - Real.sqrt (dj * duv)) ^ 2
+            = 4 * c2j ^ 2 - 4 * c2j * Real.sqrt (dj * duv) + (Real.sqrt (dj * duv)) ^ 2 := by ring
+          _ = 4 * c2j ^ 2 - 4 * c2j * Real.sqrt (dj * duv) + dj * duv := by rw [hsq_root]
+      linarith
+    · have hlt : 2 * c2j < Real.sqrt (dj * duv) := not_le.mp hcase
+      have h1 : c2j * duv ≤ 2 * c2j * (c0 - c2j) + 4 * c2j ^ 2 := by
+        have hm := mul_le_mul_of_nonneg_left hduv_le hc2j_nn
+        linarith
+      have h2 : 4 * c2j ^ 2 ≤ 4 * c2j * Real.sqrt (dj * duv) := by
+        have hm := mul_le_mul_of_nonneg_left (le_of_lt hlt) (by linarith : 0 ≤ 2 * c2j)
+        have hnn : 0 ≤ 2 * c2j * Real.sqrt (dj * duv) :=
+          mul_nonneg (by linarith) (Real.sqrt_nonneg _)
+        linarith
+      linarith
+  refine ⟨hpart1, hpart2, ?_⟩
+  intro hc2j_pos
+  have hdiv : duv ≤ 2 * (c0 - c2j) + 4 * Real.sqrt (dj * duv) := by
+    have hrw : 2 * c2j * (c0 - c2j) + 4 * c2j * Real.sqrt (dj * duv) =
+        c2j * (2 * (c0 - c2j) + 4 * Real.sqrt (dj * duv)) := by ring
+    rw [hrw] at hpart2
+    exact le_of_mul_le_mul_left hpart2 hc2j_pos
+  have hyoung : 4 * Real.sqrt (dj * duv) ≤ (1 / 2 : ℝ) * duv + 8 * dj := by
+    rw [Real.sqrt_mul hdj_nn]
+    have hsq_nn : 0 ≤ (Real.sqrt duv - 4 * Real.sqrt dj) ^ 2 := sq_nonneg _
+    have hexp : (Real.sqrt duv - 4 * Real.sqrt dj) ^ 2 =
+        duv - 8 * (Real.sqrt dj * Real.sqrt duv) + 16 * dj := by
+      calc (Real.sqrt duv - 4 * Real.sqrt dj) ^ 2
+          = (Real.sqrt duv) ^ 2 - 8 * (Real.sqrt dj * Real.sqrt duv) +
+              16 * (Real.sqrt dj) ^ 2 := by ring
+        _ = duv - 8 * (Real.sqrt dj * Real.sqrt duv) + 16 * dj := by
+              rw [Real.sq_sqrt hduv_nn, Real.sq_sqrt hdj_nn]
+    linarith
+  exact ⟨hdiv, by linarith⟩
+
+/-- **Exact Non-Perturbative UV-vs-IR Rung-`j` Hankel-Defect Balance on `L 0 = 4 * j` (`j ≥ 2`)**:
+On every 4D periodic torus with `L 0 = 4 * j` (`j ≥ 2`, `β ≥ 0`) and every continuous `SU(N)`
+gauge-invariant zero-slice spatial observable `O` (`IsZeroSliceSpatialObservable O`), let
+`T_r := blockFoldedTransfer (2 * j) 0 β r O`, `Δ_j := ⟨(T_j - T_{j+1})²⟩_β` (the `j`-th rung
+variance loss of the time-evolved state `T_j`), and
+`δ_UV := ⟨(ψ_j - foldedTransfer (2 * j) j β ψ_j)²⟩_β` (the equal-time one-rung fluctuation of
+`ψ_j = O_j + O_{3j}`). Combining `wilsonVariance_blockFoldedTransfer_quarterTorus_eq_correlator`
+(`Var_β(T_j) = C_O(2 * j)`) with the orthogonal decomposition of `P_j = foldedTransfer (2 * j) j β`
+and unit-step correlator monotonicity `C_O(2 * j) ≤ C_O(j)` yields:
+1. **Exact Hankel-defect balance**:
+   `C_O(2 * j) * δ_UV ≤ (2 * C_O(2 * j) * (C_O(0) + C_O(2 * j)) - 4 * C_O(j)²) +
+     4 * C_O(j) * Real.sqrt (Δ_j * δ_UV)`;
+2. **Monotonicity-reduced UV-vs-IR balance**:
+   `C_O(2 * j) * δ_UV ≤ 2 * C_O(2 * j) * (C_O(0) - C_O(2 * j)) +
+     4 * C_O(2 * j) * Real.sqrt (Δ_j * δ_UV)`;
+3. **Strict-positivity & Young-reduced dichotomy** (whenever `0 < C_O(2 * j)`, which holds
+   unconditionally for `O = zeroSliceOctahedralScalarPlaquette x` at all `β > 0`):
+   `δ_UV ≤ 2 * (C_O(0) - C_O(2 * j)) + 4 * Real.sqrt (Δ_j * δ_UV)` and
+   `δ_UV ≤ 4 * (∑ r ∈ Finset.range j, ⟨(T_r - T_{r+1})²⟩_β) + 16 * Δ_j`. -/
+theorem quarterTorus_uvIr_rungLoss_balance
+    {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {j : ℕ}
+    (hj : 2 ≤ j) (hL0 : L 0 = 4 * j) {β : ℝ} (hβ : 0 ≤ β)
+    {O : GaugeConfig N L → ℝ} (hO : IsZeroSliceSpatialObservable O)
+    (hO_gauge : ∀ (γ : Site4D L → SUN N) (U : GaugeConfig N L), O (gaugeTransform γ U) = O U)
+    (hO_cont : Continuous O) :
+    let C := sliceConnectedCorrelator N L β O
+    let T : ℕ → GaugeConfig N L → ℝ := fun r => blockFoldedTransfer (2 * j) 0 β r O
+    let ψ_j : GaugeConfig N L → ℝ := fun U =>
+      O (timeShiftConfig (j : ZMod (L 0)) U) +
+        O (timeShiftConfig (((3 * j : ℕ) : ZMod (L 0))) U)
+    let Δ_j : ℝ := wilsonExpectation N L β (fun U => (T j U - T (j + 1) U) ^ 2)
+    let δ_UV : ℝ := wilsonExpectation N L β
+      (fun U => (ψ_j U - foldedTransfer (2 * j) j β ψ_j U) ^ 2)
+    C (2 * j) * δ_UV ≤
+        (2 * C (2 * j) * (C 0 + C (2 * j)) - 4 * (C j) ^ 2) +
+          4 * C j * Real.sqrt (Δ_j * δ_UV) ∧
+      C (2 * j) * δ_UV ≤
+        2 * C (2 * j) * (C 0 - C (2 * j)) +
+          4 * C (2 * j) * Real.sqrt (Δ_j * δ_UV) ∧
+      (0 < C (2 * j) →
+        δ_UV ≤ 2 * (C 0 - C (2 * j)) + 4 * Real.sqrt (Δ_j * δ_UV) ∧
+          δ_UV ≤ 4 * (∑ r ∈ Finset.range j,
+            wilsonExpectation N L β (fun U => (T r U - T (r + 1) U) ^ 2)) + 16 * Δ_j) := by
+  intro C T ψ_j Δ_j δ_UV
+  have heven : L 0 = 2 * (2 * j) := by omega
+  have hM2 : 2 ≤ 2 * j := by omega
+  have hj1 : 1 ≤ j := by omega
+  have hjM : j < 2 * j := by omega
+  have h3j_eq : 2 * (2 * j) - j = 3 * j := by omega
+  rcases wilsonVariance_blockFoldedTransfer_quarterTorus_eq_correlator
+    hj hL0 β hO hO_gauge hO_cont with ⟨_, hvar_Tj, hcum_eq⟩
+  have hratio := wilsonVariance_blockFoldedTransfer_ge_correlator_ratio
+    heven hj1 hjM β hO hO_cont
+  have hψ_eq : (fun U : GaugeConfig N L =>
+      O (timeShiftConfig (j : ZMod (L 0)) U) +
+        O (timeShiftConfig (((2 * (2 * j) - j : ℕ) : ZMod (L 0))) U)) = ψ_j := by
+    rw [h3j_eq]
+  have hcov_Tj_ψ : wilsonCovariance N L β (T j) ψ_j = 2 * C j := by
+    have h2 := hratio.2.1; rwa [hψ_eq] at h2
+  have hvar_ψ : wilsonVariance N L β ψ_j = 2 * (C 0 + C (2 * j)) := by
+    have h3 := hratio.2.2.1; rwa [hψ_eq] at h3
+  have hO_past0 : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsPastFoldedLink (2 * j) 0 e → U₁ e = U₂ e) → O U₁ = O U₂ := by
+    intro U₁ U₂ heq
+    refine hO U₁ U₂ fun ⟨z, μ⟩ hμ hz0 => ?_
+    dsimp only at hμ hz0
+    refine heq (z, μ) (IsFoldedBoundarySpatialLink.isPastFoldedLink ⟨hμ, Or.inl ?_⟩)
+    dsimp only; rw [hz0, ZMod.val_zero]
+  set m_prev : ℕ := j - 1
+  have hm_prev_lt : m_prev < 2 * j := by omega
+  have hcollapse : T j = foldedTransfer (2 * j) m_prev β O := by
+    have hc := blockFoldedTransfer_eq_foldedTransfer_last heven
+      hj1 (by omega : 0 + j ≤ 2 * j) β hO_cont hO_past0
+    simpa only [T, show 0 + j - 1 = m_prev by omega] using hc
+  have hTj_cont : Continuous (T j) := by
+    rw [hcollapse]; exact continuous_foldedTransfer (2 * j) m_prev β hO_cont
+  have hTj_past : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsPastFoldedLink (2 * j) j e → U₁ e = U₂ e) → T j U₁ = T j U₂ := by
+    intro U₁ U₂ heq
+    rw [hcollapse]
+    exact foldedTransfer_congr_succ heven hm_prev_lt β O
+      (by simpa only [show m_prev + 1 = j by omega] using heq)
+  have hTj1_eq : T (j + 1) = foldedTransfer (2 * j) j β (T j) := by
+    change foldedTransfer (2 * j) (0 + j) β (T j) = foldedTransfer (2 * j) j β (T j)
+    rw [Nat.zero_add]
+  have hψ_cont : Continuous ψ_j :=
+    (hO_cont.comp (continuous_timeShiftConfig _)).add
+      (hO_cont.comp (continuous_timeShiftConfig _))
+  have hψ_past : ∀ U₁ U₂ : GaugeConfig N L,
+      (∀ e : Link4D L, IsPastFoldedLink (2 * j) j e → U₁ e = U₂ e) → ψ_j U₁ = ψ_j U₂ := by
+    intro U₁ U₂ heq
+    dsimp only [ψ_j]
+    have h1 : O (timeShiftConfig (j : ZMod (L 0)) U₁) =
+        O (timeShiftConfig (j : ZMod (L 0)) U₂) := by
+      refine hO _ _ fun ⟨z, μ⟩ hμ hz0 => ?_
+      dsimp only at hμ hz0
+      rw [timeShiftConfig_apply, timeShiftConfig_apply]
+      refine heq (timeShiftSite (j : ZMod (L 0)) z, μ)
+        (IsFoldedBoundarySpatialLink.isPastFoldedLink ⟨hμ, Or.inl ?_⟩)
+      dsimp only [timeShiftSite]
+      rw [Function.update_self, hz0, zero_add, ZMod.val_natCast_of_lt (by omega : j < L 0)]
+    have h2 : O (timeShiftConfig (((3 * j : ℕ) : ZMod (L 0))) U₁) =
+        O (timeShiftConfig (((3 * j : ℕ) : ZMod (L 0))) U₂) := by
+      refine hO _ _ fun ⟨z, μ⟩ hμ hz0 => ?_
+      dsimp only at hμ hz0
+      rw [timeShiftConfig_apply, timeShiftConfig_apply]
+      refine heq (timeShiftSite (((3 * j : ℕ) : ZMod (L 0))) z, μ)
+        (IsFoldedBoundarySpatialLink.isPastFoldedLink ⟨hμ, Or.inr ?_⟩)
+      dsimp only [timeShiftSite]
+      rw [Function.update_self, hz0, zero_add,
+        ZMod.val_natCast_of_lt (by omega : 3 * j < L 0)]
+      omega
+    rw [h1, h2]
+  have hΔ_eq_fold : Δ_j =
+      wilsonExpectation N L β (fun U => (T j U - foldedTransfer (2 * j) j β (T j) U) ^ 2) := by
+    dsimp only [Δ_j]; rw [hTj1_eq]
+  have hpyth_Tj : Δ_j + wilsonVariance N L β (T (j + 1)) = C (2 * j) := by
+    have hp := wilsonVariance_foldedTransfer_pythagoras heven hjM β hTj_cont hTj_past
+    rw [← hΔ_eq_fold, ← hTj1_eq, hvar_Tj] at hp
+    exact hp
+  have hpyth_ψ : δ_UV + wilsonVariance N L β (foldedTransfer (2 * j) j β ψ_j) =
+      2 * (C 0 + C (2 * j)) := by
+    have hp := wilsonVariance_foldedTransfer_pythagoras heven hjM β hψ_cont hψ_past
+    rwa [hvar_ψ] at hp
+  have hΔ_nn : 0 ≤ Δ_j := wilsonExpectation_nonneg_p22 β (fun _ => sq_nonneg _)
+  have hδ_nn : 0 ≤ δ_UV := wilsonExpectation_nonneg_p22 β (fun _ => sq_nonneg _)
+  have hvarTj1_nn : 0 ≤ wilsonVariance N L β (T (j + 1)) :=
+    wilsonExpectation_nonneg_p22 β (fun _ => sq_nonneg _)
+  have hvarPψ_nn : 0 ≤ wilsonVariance N L β (foldedTransfer (2 * j) j β ψ_j) :=
+    wilsonExpectation_nonneg_p22 β (fun _ => sq_nonneg _)
+  have horth_all := foldedTransfer_selfAdjoint_and_orthProj_past
+    heven hjM β hTj_cont hψ_cont hTj_past hψ_past
+  have hTj1_cont : Continuous (T (j + 1)) := by
+    rw [hTj1_eq]; exact continuous_foldedTransfer (2 * j) j β hTj_cont
+  have hPψ_cont : Continuous (foldedTransfer (2 * j) j β ψ_j) :=
+    continuous_foldedTransfer (2 * j) j β hψ_cont
+  have hcov_diff : wilsonCovariance N L β (T j) ψ_j -
+      wilsonCovariance N L β (T (j + 1)) (foldedTransfer (2 * j) j β ψ_j) =
+      wilsonExpectation N L β
+        (fun U => (T j U - T (j + 1) U) * (ψ_j U - foldedTransfer (2 * j) j β ψ_j U)) := by
+    have hcov_par : wilsonCovariance N L β (T (j + 1)) ψ_j =
+        wilsonCovariance N L β (T (j + 1)) (foldedTransfer (2 * j) j β ψ_j) := by
+      rw [hTj1_eq]; exact horth_all.2.2.2.2.1
+    have hmean1 : wilsonExpectation N L β (T (j + 1)) = wilsonExpectation N L β (T j) := by
+      rw [hTj1_eq]; exact wilsonExpectation_foldedTransfer heven hjM β hTj_cont hTj_past
+    rw [← hcov_par,
+      wilsonCovariance_eq_mul_sub_p22 β hTj_cont hψ_cont,
+      wilsonCovariance_eq_mul_sub_p22 β hTj1_cont hψ_cont, hmean1]
+    have hsub_mul : wilsonExpectation N L β (fun U => T j U * ψ_j U) -
+        wilsonExpectation N L β (fun U => T (j + 1) U * ψ_j U) =
+        wilsonExpectation N L β (fun U => (T j U - T (j + 1) U) * ψ_j U) := by
+      rw [← wilsonExpectation_sub_p22 β
+        (f := fun U => T j U * ψ_j U) (g := fun U => T (j + 1) U * ψ_j U)
+        (hTj_cont.mul hψ_cont) (hTj1_cont.mul hψ_cont)]
+      refine congrArg (wilsonExpectation N L β) (funext fun U => by ring)
+    have h3 : wilsonExpectation N L β
+        (fun U => (T j U - T (j + 1) U) * (ψ_j U - foldedTransfer (2 * j) j β ψ_j U)) =
+        wilsonExpectation N L β (fun U => (T j U - T (j + 1) U) * ψ_j U) := by
+      rw [hTj1_eq]; exact horth_all.2.2.1
+    linarith [hsub_mul, h3]
+  have hcs_par : wilsonCovariance N L β (T (j + 1)) (foldedTransfer (2 * j) j β ψ_j) ≤
+      Real.sqrt (C (2 * j) - Δ_j) * Real.sqrt (2 * (C 0 + C (2 * j)) - δ_UV) := by
+    have hsq := wilsonCovariance_sq_le_p22 β hTj1_cont hPψ_cont
+    have hv1 : wilsonVariance N L β (T (j + 1)) = C (2 * j) - Δ_j := by linarith
+    have hv2 : wilsonVariance N L β (foldedTransfer (2 * j) j β ψ_j) =
+        2 * (C 0 + C (2 * j)) - δ_UV := by linarith
+    rw [hv1, hv2] at hsq
+    have hle := Real.sqrt_le_sqrt hsq
+    rw [Real.sqrt_sq_eq_abs, Real.sqrt_mul (by linarith : 0 ≤ C (2 * j) - Δ_j)] at hle
+    exact (le_abs_self _).trans hle
+  have hcs_perp : wilsonExpectation N L β
+      (fun U => (T j U - T (j + 1) U) * (ψ_j U - foldedTransfer (2 * j) j β ψ_j U)) ≤
+      Real.sqrt (Δ_j * δ_UV) := by
+    have hsq := wilsonExpectation_mul_sq_le_p22 β (hTj_cont.sub hTj1_cont) (hψ_cont.sub hPψ_cont)
+    have hle := Real.sqrt_le_sqrt hsq
+    rw [Real.sqrt_sq_eq_abs] at hle
+    exact (le_abs_self _).trans hle
+  have h2Cj_le : 2 * C j ≤
+      Real.sqrt (C (2 * j) - Δ_j) * Real.sqrt (2 * (C 0 + C (2 * j)) - δ_UV) +
+        Real.sqrt (Δ_j * δ_UV) := by
+    linarith [hcov_Tj_ψ, hcov_diff, hcs_par, hcs_perp]
+  have hCj_nn : 0 ≤ C j :=
+    sliceConnectedCorrelator_nonneg_all_times heven hM2 hβ hO hO_gauge hO_cont j
+  have hC2j_nn : 0 ≤ C (2 * j) :=
+    sliceConnectedCorrelator_nonneg_all_times heven hM2 hβ hO hO_gauge hO_cont (2 * j)
+  have hC2j_le_Cj : C (2 * j) ≤ C j :=
+    sliceConnectedCorrelator_unit_antitone heven hM2 hβ hO hO_gauge hO_cont (by omega) le_rfl
+  rcases uvIr_real_balance_p22 hCj_nn hC2j_nn hC2j_le_Cj hΔ_nn hδ_nn
+    (by linarith : Δ_j ≤ C (2 * j)) (by linarith : δ_UV ≤ 2 * (C 0 + C (2 * j))) h2Cj_le with
+    ⟨hp1, hp2, hp3⟩
+  refine ⟨hp1, hp2, fun hpos => ?_⟩
+  rcases hp3 hpos with ⟨hd1, hd2⟩
+  rw [← hcum_eq] at hd2
+  exact ⟨hd1, hd2⟩
+
+/-- **Unconditional `Ω(β⁻²)`, `1 / V_3`-Free, `N`-Uniform Positive-Time Glueball & `O_h`-Clover
+Correlator Drops Across All Positive Separations `1 ≤ τ < L 0`**:
+1. **General unit-rung-to-correlator bridge** (`∀ M ≥ 1, L 0 = 2 * M, ∀ β ≥ 0`): for any continuous
+   `SU(N)` gauge-invariant zero-slice spatial observable `O` (`IsZeroSliceSpatialObservable O`) and
+   any positive time separation `1 ≤ τ ≤ 2 * M - 1`,
+   `C_O(0) * ⟨(O - foldedTransfer M 0 β O)²⟩_β ≤ C_O(0)² - C_O(1)²` and
+   `(1 / 2) * ⟨(O - foldedTransfer M 0 β O)²⟩_β ≤ C_O(0) - C_O(1) ≤ C_O(0) - C_O(τ)`;
+2. **Sharp `Ω(β⁻²)`, `N`-uniform positive-time correlator drops (`∀ N ≥ 2, β ≥ β₀(N)`)**:
+   - **Local `O_h`-clover `P_oct = zeroSliceOctahedralScalarPlaquette x`** (both unconditional
+     additive drop AND unconditional multiplicative ratio contraction across `1 ≤ τ ≤ 2 * M - 1`,
+     requiring no `χ_max` hypothesis):
+     `(N² - 1) / (331776 * N² * β²) ≤ C_{P_oct}(0) - C_{P_oct}(1) ≤ C_{P_oct}(0) - C_{P_oct}(τ)`
+     and
+     `C_{P_oct}(τ) ≤ (1 - (N² - 1) / (331776 * N² * β²)) * C_{P_oct}(0)`;
+   - **Extensive `(L_1 L_2 L_3)^{-1/2}`-normalized 3D zero-momentum (`p = 0`, `A_1^{++}`) glueball
+     slice sum `O_zm = sliceZeroMomentumOctahedralClover 0`**:
+     - **Unconditional `1 / V_3`-free absolute positive-time drop**:
+       `(N² - 1) / (2985984 * N² * β²) ≤ C_{O_zm}(0) - C_{O_zm}(1) ≤ C_{O_zm}(0) - C_{O_zm}(τ)`;
+     - **`χ_max`-conditional multiplicative positive-time contraction**: whenever the spatial
+       susceptibility obeys `∑_y Cov_β(P_oct(0, 0), P_oct(0, y)) ≤ χ_max` (`χ_max > 0`),
+       `C_{O_zm}(τ) ≤ (1 - (N² - 1) / (2985984 * N² * χ_max * β²)) * C_{O_zm}(0)`. -/
+theorem positiveTime_sliceConnectedCorrelator_drop_ge_inv_beta_sq
+    {N : ℕ} (hN : 2 ≤ N) :
+    (∀ (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)] {M : ℕ},
+      L 0 = 2 * M → 1 ≤ M → ∀ {β : ℝ}, 0 ≤ β →
+      ∀ {O : GaugeConfig N L → ℝ}, IsZeroSliceSpatialObservable O →
+      (∀ (γ : Site4D L → SUN N) (U : GaugeConfig N L), O (gaugeTransform γ U) = O U) →
+      Continuous O →
+      let C := sliceConnectedCorrelator N L β O
+      let Δ₀ := wilsonExpectation N L β (fun U => (O U - foldedTransfer M 0 β O U) ^ 2)
+      C 0 * Δ₀ ≤ (C 0) ^ 2 - (C 1) ^ 2 ∧
+        ∀ {τ : ℕ}, 1 ≤ τ → τ ≤ 2 * M - 1 →
+          (1 / 2 : ℝ) * Δ₀ ≤ C 0 - C 1 ∧ C 0 - C 1 ≤ C 0 - C τ) ∧
+    ∃ β₀ : ℝ, 0 < β₀ ∧
+      ∀ (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)] {M : ℕ},
+        L 0 = 2 * M → 1 ≤ M → (∀ i : Fin 3, 3 ≤ L i.succ) →
+        ∀ {β : ℝ}, β₀ ≤ β → ∀ {τ : ℕ}, 1 ≤ τ → τ ≤ 2 * M - 1 →
+        (∀ x : Site4D L,
+          let C_oct := sliceConnectedCorrelator N L β (zeroSliceOctahedralScalarPlaquette x);
+          ((N : ℝ) ^ 2 - 1) / (331776 * (N : ℝ) ^ 2 * β ^ 2) ≤ C_oct 0 - C_oct 1 ∧
+            C_oct 0 - C_oct 1 ≤ C_oct 0 - C_oct τ ∧
+            C_oct τ ≤ (1 - ((N : ℝ) ^ 2 - 1) / (331776 * (N : ℝ) ^ 2 * β ^ 2)) * C_oct 0) ∧
+        (let C_zm := sliceConnectedCorrelator N L β
+            (sliceZeroMomentumOctahedralClover (0 : ZMod (L 0)));
+          ((N : ℝ) ^ 2 - 1) / (2985984 * (N : ℝ) ^ 2 * β ^ 2) ≤ C_zm 0 - C_zm 1 ∧
+            C_zm 0 - C_zm 1 ≤ C_zm 0 - C_zm τ ∧
+            (∀ {χ_max : ℝ}, 0 < χ_max →
+              (∑ y : ZMod (L 1) × ZMod (L 2) × ZMod (L 3),
+                wilsonCovariance N L β
+                  (sliceOctahedralScalarPlaquette (0 : ZMod (L 0)) (embedZeroSliceSite 0))
+                  (sliceOctahedralScalarPlaquette (0 : ZMod (L 0)) (embedZeroSliceSite y))) ≤
+                χ_max →
+              C_zm τ ≤
+                (1 - ((N : ℝ) ^ 2 - 1) / (2985984 * (N : ℝ) ^ 2 * χ_max * β ^ 2)) * C_zm 0)) := by
+  have hgen : ∀ (L : Fin 4 → ℕ) [∀ μ, NeZero (L μ)] {M : ℕ},
+      L 0 = 2 * M → 1 ≤ M → ∀ {β : ℝ}, 0 ≤ β →
+      ∀ {O : GaugeConfig N L → ℝ}, IsZeroSliceSpatialObservable O →
+      (∀ (γ : Site4D L → SUN N) (U : GaugeConfig N L), O (gaugeTransform γ U) = O U) →
+      Continuous O →
+      let C := sliceConnectedCorrelator N L β O
+      let Δ₀ := wilsonExpectation N L β (fun U => (O U - foldedTransfer M 0 β O U) ^ 2)
+      C 0 * Δ₀ ≤ (C 0) ^ 2 - (C 1) ^ 2 ∧
+        ∀ {τ : ℕ}, 1 ≤ τ → τ ≤ 2 * M - 1 →
+          (1 / 2 : ℝ) * Δ₀ ≤ C 0 - C 1 ∧ C 0 - C 1 ≤ C 0 - C τ := by
+    intro L _ M heven hM1 β hβ O hO hO_gauge hO_cont C Δ₀
+    have h0_lt : 0 < M := by omega
+    have hO_past0 : ∀ U₁ U₂ : GaugeConfig N L,
+        (∀ e : Link4D L, IsPastFoldedLink M 0 e → U₁ e = U₂ e) → O U₁ = O U₂ := by
+      intro U₁ U₂ heq
+      refine hO U₁ U₂ fun ⟨z, μ⟩ hμ hz0 => ?_
+      dsimp only at hμ hz0
+      refine heq (z, μ) (IsFoldedBoundarySpatialLink.isPastFoldedLink ⟨hμ, Or.inl ?_⟩)
+      dsimp only; rw [hz0, ZMod.val_zero]
+    let O₁ : GaugeConfig N L → ℝ := fun U => O (timeShiftConfig ((1 : ℕ) : ZMod (L 0)) U)
+    have hO₁_cont : Continuous O₁ := hO_cont.comp (continuous_timeShiftConfig _)
+    have hO₁_comp0 : ∀ U₁ U₂ : GaugeConfig N L,
+        (∀ e : Link4D L, ¬IsPastFoldedLink M 0 e → U₁ e = U₂ e) → O₁ U₁ = O₁ U₂ := by
+      intro U₁ U₂ heq
+      dsimp only [O₁]
+      refine hO _ _ fun ⟨z, μ⟩ hμ hz0 => ?_
+      dsimp only at hμ hz0
+      rw [timeShiftConfig_apply, timeShiftConfig_apply]
+      refine heq (timeShiftSite ((1 : ℕ) : ZMod (L 0)) z, μ) ?_
+      rw [isPastFoldedLink_zero_iff heven]
+      intro ⟨_, h0⟩
+      dsimp only [timeShiftSite] at h0
+      rw [Function.update_self, hz0, zero_add] at h0
+      have hval := congrArg ZMod.val h0
+      rw [ZMod.val_natCast_of_lt (by omega : 1 < L 0), ZMod.val_zero] at hval
+      omega
+    have hT1_cont : Continuous (foldedTransfer M 0 β O) :=
+      continuous_foldedTransfer M 0 β hO_cont
+    have hmean_T1 : wilsonExpectation N L β (foldedTransfer M 0 β O) =
+        wilsonExpectation N L β O :=
+      wilsonExpectation_foldedTransfer heven h0_lt β hO_cont hO_past0
+    have hmean_O₁ : wilsonExpectation N L β O₁ = wilsonExpectation N L β O :=
+      wilsonExpectation_timeShiftConfig β _ O
+    have hmul : wilsonExpectation N L β (fun U => foldedTransfer M 0 β O U * O₁ U) =
+        wilsonExpectation N L β (fun U => O U * O₁ U) :=
+      wilsonExpectation_foldedTransfer_mul heven h0_lt β hO_cont hO₁_cont hO_past0 hO₁_comp0
+    have hcov_eq : wilsonCovariance N L β (foldedTransfer M 0 β O) O₁ = C 1 := by
+      have hc1 : C 1 = wilsonCovariance N L β O O₁ := by
+        unfold C sliceConnectedCorrelator wilsonCovariance
+        rw [hmean_O₁]
+      rw [hc1,
+        wilsonCovariance_eq_mul_sub_p22 β hT1_cont hO₁_cont,
+        wilsonCovariance_eq_mul_sub_p22 β hO_cont hO₁_cont,
+        hmul, hmean_T1]
+    have hvar_O : wilsonVariance N L β O = C 0 := by
+      unfold wilsonVariance C sliceConnectedCorrelator
+      congr 1; funext U
+      have h0 : timeShiftConfig ((0 : ℕ) : ZMod (L 0)) U = U := by
+        rw [Nat.cast_zero, timeShiftConfig_zero]
+      rw [h0, sq]
+    have hvar_O₁ : wilsonVariance N L β O₁ = C 0 := by
+      unfold wilsonVariance
+      rw [hmean_O₁]
+      have hs := wilsonExpectation_timeShiftConfig β ((1 : ℕ) : ZMod (L 0))
+        (fun U => (O U - wilsonExpectation N L β O) ^ 2)
+      dsimp only [O₁]; rw [hs]; exact hvar_O
+    have hpyth : Δ₀ + wilsonVariance N L β (foldedTransfer M 0 β O) = C 0 := by
+      have hp := wilsonVariance_foldedTransfer_pythagoras heven h0_lt β hO_cont hO_past0
+      rwa [hvar_O] at hp
+    have hcs := wilsonCovariance_sq_le_p22 β hT1_cont hO₁_cont
+    rw [hcov_eq, hvar_O₁] at hcs
+    have hvarT1_eq : wilsonVariance N L β (foldedTransfer M 0 β O) = C 0 - Δ₀ := by linarith
+    rw [hvarT1_eq] at hcs
+    have hquad_ineq : C 0 * Δ₀ ≤ (C 0) ^ 2 - (C 1) ^ 2 := by
+      calc C 0 * Δ₀ = (C 0) ^ 2 - (C 0 - Δ₀) * C 0 := by ring
+        _ ≤ (C 0) ^ 2 - (C 1) ^ 2 := by linarith
+    have hC0_nn : 0 ≤ C 0 := by
+      rw [← hvar_O]; exact wilsonExpectation_nonneg_p22 β (fun _ => sq_nonneg _)
+    have hΔ_nn : 0 ≤ Δ₀ := wilsonExpectation_nonneg_p22 β (fun _ => sq_nonneg _)
+    have hvarT1_nn : 0 ≤ C 0 - Δ₀ := by
+      rw [← hvarT1_eq]; exact wilsonExpectation_nonneg_p22 β (fun _ => sq_nonneg _)
+    have hhalf_drop : (1 / 2 : ℝ) * Δ₀ ≤ C 0 - C 1 := by
+      by_cases hC0_zero : C 0 = 0
+      · have hΔ_zero : Δ₀ = 0 := by linarith
+        have hC1_sq : (C 1) ^ 2 ≤ 0 := by
+          rw [hC0_zero] at hcs; linarith
+        have hC1_zero : C 1 = 0 := sq_eq_zero_iff.mp (le_antisymm hC1_sq (sq_nonneg _))
+        rw [hC0_zero, hΔ_zero, hC1_zero]; norm_num
+      · have hC0_pos : 0 < C 0 := lt_of_le_of_ne hC0_nn (Ne.symm hC0_zero)
+        by_cases hC1_neg : C 1 < 0
+        · linarith
+        · have hC1_nn : 0 ≤ C 1 := not_lt.mp hC1_neg
+          have hC1_sq_le : (C 1) ^ 2 ≤ (C 0) ^ 2 := by
+            have hd : 0 ≤ C 0 * Δ₀ := mul_nonneg hC0_nn hΔ_nn
+            linarith
+          have hC1_le : C 1 ≤ C 0 := by
+            by_contra hgt
+            have hlt : C 0 < C 1 := not_le.mp hgt
+            have hprod_pos : 0 < (C 1 - C 0) * (C 1 + C 0) :=
+              mul_pos (by linarith) (by linarith)
+            have hprod_eq : (C 1 - C 0) * (C 1 + C 0) = (C 1) ^ 2 - (C 0) ^ 2 := by ring
+            linarith
+          have hfac : (C 0) ^ 2 - (C 1) ^ 2 ≤ 2 * C 0 * (C 0 - C 1) := by
+            have hdiff : 2 * C 0 * (C 0 - C 1) - ((C 0) ^ 2 - (C 1) ^ 2) =
+                (C 0 - C 1) ^ 2 := by ring
+            have hsq_nn : 0 ≤ (C 0 - C 1) ^ 2 := sq_nonneg _
+            linarith
+          have h1 : C 0 * Δ₀ ≤ 2 * C 0 * (C 0 - C 1) := hquad_ineq.trans hfac
+          have h2 : C 0 * ((1 / 2 : ℝ) * Δ₀) ≤ C 0 * (C 0 - C 1) := by linarith
+          exact le_of_mul_le_mul_left h2 hC0_pos
+    refine ⟨hquad_ineq, ?_⟩
+    intro τ hτ1 hτ2
+    refine ⟨hhalf_drop, ?_⟩
+    by_cases hM2 : 2 ≤ M
+    · have hCτ_le : C τ ≤ C 1 := by
+        by_cases hτM : τ ≤ M
+        · exact sliceConnectedCorrelator_unit_antitone heven hM2 hβ hO hO_gauge hO_cont hτ1 hτM
+        · have hr := sliceConnectedCorrelator_reflect_period heven β hO (τ := τ) (by omega)
+          dsimp only [C]
+          rw [← hr]
+          exact sliceConnectedCorrelator_unit_antitone heven hM2 hβ hO hO_gauge hO_cont
+            (by omega) (by omega)
+      linarith
+    · have hτ_eq : τ = 1 := by omega
+      subst hτ_eq; exact le_rfl
+  obtain ⟨β₁, hβ₁_pos, hhalf⟩ := exists_beta_individualPlaquette_ge_half (N := N) (by omega)
+  obtain ⟨β₂, hβ₂_pos, hzm_thm⟩ := weakCoupling_extensive_zeroMomentum_octahedralClover_inv_beta_sq hN
+  refine ⟨hgen, max β₁ β₂, lt_max_of_lt_left hβ₁_pos, ?_⟩
+  intro L _ M heven hM1 hLs β hβ τ hτ1 hτ2
+  have hβ₁ : β₁ ≤ β := le_trans (le_max_left _ _) hβ
+  have hβ₂ : β₂ ≤ β := le_trans (le_max_right _ _) hβ
+  have hβ_pos : 0 < β := lt_of_lt_of_le hβ₁_pos hβ₁
+  have hβ_nn : 0 ≤ β := le_of_lt hβ_pos
+  have hL_ge2 : ∀ μ : Fin 4, 2 ≤ L μ := by
+    intro μ
+    fin_cases μ
+    · change 2 ≤ L 0; omega
+    · exact le_trans (by decide : 2 ≤ 3) (hLs 0)
+    · exact le_trans (by decide : 2 ≤ 3) (hLs 1)
+    · exact le_trans (by decide : 2 ≤ 3) (hLs 2)
+  have hNr_pos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr (by omega)
+  have hNr : (N : ℝ) ≠ 0 := ne_of_gt hNr_pos
+  have hN2_sub_pos : (0 : ℝ) < (N : ℝ) ^ 2 - 1 := by
+    have h2 : (2 : ℝ) ≤ (N : ℝ) := by exact_mod_cast hN
+    nlinarith
+  refine ⟨?_, ?_⟩
+  · intro x
+    let P₀ : GaugeConfig N L → ℝ := zeroSliceOctahedralScalarPlaquette x
+    let C_oct := sliceConnectedCorrelator N L β P₀
+    let e₀ : Link4D L := octahedralCloverAnchorLink x
+    have hP₀_obs := isZeroSliceSpatialObservable_zeroSliceOctahedralScalarPlaquette (N := N) x
+    have hP₀_gauge := zeroSliceOctahedralScalarPlaquette_gaugeTransform (N := N) x
+    have hP₀_cont := continuous_zeroSliceOctahedralScalarPlaquette (N := N) x
+    have hP₀_past0 : ∀ U₁ U₂ : GaugeConfig N L,
+        (∀ e : Link4D L, IsPastFoldedLink M 0 e → U₁ e = U₂ e) → P₀ U₁ = P₀ U₂ := by
+      intro U₁ U₂ heq
+      refine hP₀_obs U₁ U₂ fun ⟨z, μ⟩ hμ hz0 => ?_
+      dsimp only at hμ hz0
+      refine heq (z, μ) (IsFoldedBoundarySpatialLink.isPastFoldedLink ⟨hμ, Or.inl ?_⟩)
+      dsimp only; rw [hz0, ZMod.val_zero]
+    have he₀_past0 : IsPastFoldedLink M 0 e₀ := by
+      have hdef : e₀ = (shiftSite (Function.update x 0 0) 1, (2 : Fin 4)) := rfl
+      refine IsFoldedBoundarySpatialLink.isPastFoldedLink ⟨?_, Or.inl ?_⟩
+      · rw [hdef]; dsimp only; decide
+      · rw [hdef]; simp [shiftSite]
+    let ps : CloverIdx → Plaquette4D L := fun c => zeroSliceCloverPlaquette x c
+    let w : CloverIdx → ℝ := fun _ => (1 : ℝ) / 12
+    have hP₀_idx : (fun U : GaugeConfig N L =>
+        (∑ c : CloverIdx, w c * (((plaquetteHolonomy U (ps c)).1.trace.re) / (N : ℝ))) + 0) =
+        P₀ := by
+      funext U
+      dsimp only [P₀, w, ps, zeroSliceOctahedralScalarPlaquette]
+      rw [add_zero, ← Finset.mul_sum, ← Finset.sum_div]
+      field_simp [hNr]
+    let c0 : CloverIdx := (⟨(0, 1), by decide⟩, false, false)
+    have hS_inc : (Finset.univ : Finset CloverIdx).filter
+        (fun c => e₀ ∈ boundaryFinset (ps c)) = {c0} := by
+      ext c
+      simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_singleton, e₀, ps]
+      exact octahedralCloverAnchorLink_mem_iff_p20 hLs x c
+    have hds := linkGibbsUpdate_fluct_indexedPlaquette_ge_inv_beta_sq
+      hN hL_ge2 hβ_pos e₀ ps w 0
+    dsimp only at hds
+    have hrhs_idx : (fun U : GaugeConfig N L =>
+        ((∑ c : CloverIdx, w c * (((plaquetteHolonomy U (ps c)).1.trace.re) / (N : ℝ))) + 0 -
+          linkGibbsUpdate e₀ β
+            (fun W => (∑ c : CloverIdx,
+              w c * (((plaquetteHolonomy W (ps c)).1.trace.re) / (N : ℝ))) + 0) U) ^ 2) =
+        fun U => (P₀ U - linkGibbsUpdate e₀ β P₀ U) ^ 2 := by
+      funext U; have hu := congrFun hP₀_idx U; rw [hu, hP₀_idx]
+    rw [hrhs_idx, hS_inc, Finset.sum_singleton] at hds
+    set μ_p : ℝ := wilsonExpectation N L β
+      (fun U => ((plaquetteHolonomy U (ps c0)).1.trace.re) / (N : ℝ))
+    have hμ_ge : (1 / 2 : ℝ) ≤ μ_p := (hhalf L hβ₁ (ps c0)).1
+    have hwμ_sq : (1 : ℝ) / 576 ≤ (w c0 * μ_p) ^ 2 := by
+      dsimp only [w]
+      have hμ2 : (1 / 4 : ℝ) ≤ μ_p ^ 2 := by
+        calc (1 / 4 : ℝ) = (1 / 2 : ℝ) ^ 2 := by norm_num
+          _ ≤ μ_p ^ 2 := pow_le_pow_left₀ (by norm_num) hμ_ge 2
+      calc (1 : ℝ) / 576 = ((1 : ℝ) / 12) ^ 2 * (1 / 4 : ℝ) := by norm_num
+        _ ≤ ((1 : ℝ) / 12) ^ 2 * μ_p ^ 2 := mul_le_mul_of_nonneg_left hμ2 (by positivity)
+        _ = ((1 : ℝ) / 12 * μ_p) ^ 2 := by ring
+    have hlink_lb : ((N : ℝ) ^ 2 - 1) / (165888 * (N : ℝ) ^ 2 * β ^ 2) ≤
+        wilsonExpectation N L β (fun U => (P₀ U - linkGibbsUpdate e₀ β P₀ U) ^ 2) := by
+      calc
+        ((N : ℝ) ^ 2 - 1) / (165888 * (N : ℝ) ^ 2 * β ^ 2)
+            = (((N : ℝ) ^ 2 - 1) * ((1 : ℝ) / 576)) / (288 * (N : ℝ) ^ 2 * β ^ 2) := by ring
+        _ ≤ (((N : ℝ) ^ 2 - 1) * (w c0 * μ_p) ^ 2) / (288 * (N : ℝ) ^ 2 * β ^ 2) :=
+            div_le_div_of_nonneg_right
+              (mul_le_mul_of_nonneg_left hwμ_sq (le_of_lt hN2_sub_pos))
+              (by positivity)
+        _ ≤ wilsonExpectation N L β (fun U => (P₀ U - linkGibbsUpdate e₀ β P₀ U) ^ 2) := hds
+    have hdecomp := wilsonExpectation_foldedCondVariance_eq_pastLinkGibbsFluctSum
+      heven (by omega : 0 < M) [e₀]
+      (fun e he => by simp only [List.mem_singleton] at he; subst he; exact he₀_past0)
+      β hP₀_cont hP₀_past0
+    rw [wilsonExpectation_foldedCondVariance_eq heven (by omega : 0 < M) β hP₀_cont hP₀_past0]
+      at hdecomp
+    have hfluct_e₀ : pastLinkGibbsFluctSum N L [e₀] β P₀ =
+        wilsonExpectation N L β (fun U => (P₀ U - linkGibbsUpdate e₀ β P₀ U) ^ 2) := by
+      simp [pastLinkGibbsFluctSum]
+    have hres_nn : 0 ≤ wilsonExpectation N L β
+        (fun U => (pastLinkGibbsSweep [e₀] β P₀ U - foldedTransfer M 0 β P₀ U) ^ 2) :=
+      wilsonExpectation_nonneg_p22 β (fun _ => sq_nonneg _)
+    have hΔ₀_lb : ((N : ℝ) ^ 2 - 1) / (165888 * (N : ℝ) ^ 2 * β ^ 2) ≤
+        wilsonExpectation N L β (fun U => (P₀ U - foldedTransfer M 0 β P₀ U) ^ 2) := by
+      rw [hdecomp, hfluct_e₀]; linarith
+    rcases (hgen L heven hM1 hβ_nn hP₀_obs hP₀_gauge hP₀_cont).2 hτ1 hτ2 with ⟨hdrop1, hdropτ⟩
+    have hdrop_oct : ((N : ℝ) ^ 2 - 1) / (331776 * (N : ℝ) ^ 2 * β ^ 2) ≤ C_oct 0 - C_oct 1 := by
+      have hhalf_lb : ((N : ℝ) ^ 2 - 1) / (331776 * (N : ℝ) ^ 2 * β ^ 2) =
+          (1 / 2 : ℝ) * (((N : ℝ) ^ 2 - 1) / (165888 * (N : ℝ) ^ 2 * β ^ 2)) := by ring
+      linarith
+    have hC0_le1 : C_oct 0 ≤ 1 :=
+      (zeroSliceOctahedralScalarPlaquette_correlator_zero_ge_volumeUniform
+        hN (by omega : 2 ≤ L 0) hLs hβ_nn x).2
+    have hratio_oct :
+        (((N : ℝ) ^ 2 - 1) / (331776 * (N : ℝ) ^ 2 * β ^ 2)) * C_oct 0 ≤ C_oct 0 - C_oct τ := by
+      have h1 : (((N : ℝ) ^ 2 - 1) / (331776 * (N : ℝ) ^ 2 * β ^ 2)) * C_oct 0 ≤
+          ((N : ℝ) ^ 2 - 1) / (331776 * (N : ℝ) ^ 2 * β ^ 2) :=
+        mul_le_of_le_one_right (by positivity) hC0_le1
+      linarith
+    exact ⟨hdrop_oct, hdropτ, by linarith⟩
+  · let O_zm : GaugeConfig N L → ℝ := sliceZeroMomentumOctahedralClover (0 : ZMod (L 0))
+    let C_zm := sliceConnectedCorrelator N L β O_zm
+    have hOzm_obs : IsZeroSliceSpatialObservable O_zm := by
+      intro U₁ U₂ heq
+      unfold O_zm sliceZeroMomentumOctahedralClover
+      refine congrArg ((1 / Real.sqrt ((L 1 * L 2 * L 3 : ℕ) : ℝ)) * ·)
+        (Finset.sum_congr rfl fun y _ => ?_)
+      unfold sliceOctahedralScalarPlaquette
+      rw [timeShiftConfig_zero, timeShiftConfig_zero]
+      exact isZeroSliceSpatialObservable_zeroSliceOctahedralScalarPlaquette
+        (embedZeroSliceSite y) U₁ U₂ heq
+    have hOzm_gauge : ∀ (γ : Site4D L → SUN N) (U : GaugeConfig N L),
+        O_zm (gaugeTransform γ U) = O_zm U := by
+      intro γ U
+      unfold O_zm sliceZeroMomentumOctahedralClover
+      refine congrArg ((1 / Real.sqrt ((L 1 * L 2 * L 3 : ℕ) : ℝ)) * ·)
+        (Finset.sum_congr rfl fun y _ => ?_)
+      unfold sliceOctahedralScalarPlaquette
+      rw [timeShiftConfig_zero, timeShiftConfig_zero]
+      exact zeroSliceOctahedralScalarPlaquette_gaugeTransform (embedZeroSliceSite y) γ U
+    have hOzm_cont : Continuous O_zm := by
+      unfold O_zm sliceZeroMomentumOctahedralClover
+      refine continuous_const.mul (continuous_finsetSum _ fun y _ => ?_)
+      exact (continuous_zeroSliceOctahedralScalarPlaquette _).comp (continuous_timeShiftConfig 0)
+    rcases hzm_thm L (k := 0) (ℓ := 1) heven le_rfl (by omega : 0 + 1 ≤ M) hLs hβ₂ 1 0 with
+      ⟨_, _, _, hfluct_ge, hfluct_le_blk, _, _, hcond⟩
+    have hH_eq : (fun U : GaugeConfig N L =>
+        (1 : ℝ) * sliceZeroMomentumOctahedralClover (((0 : ℕ) : ZMod (L 0))) U + 0) = O_zm := by
+      funext U; dsimp only [O_zm]; rw [Nat.cast_zero]; ring
+    have hΔ₀_zm : ((N : ℝ) ^ 2 - 1) / (1492992 * (N : ℝ) ^ 2 * β ^ 2) ≤
+        wilsonExpectation N L β (fun U => (O_zm U - foldedTransfer M 0 β O_zm U) ^ 2) := by
+      have h1 := hfluct_ge.trans hfluct_le_blk
+      have hrw : (fun U : GaugeConfig N L =>
+          (((1 : ℝ) * sliceZeroMomentumOctahedralClover (((0 : ℕ) : ZMod (L 0))) U + 0) -
+            blockFoldedTransfer M 0 β 1
+              (fun W => (1 : ℝ) *
+                sliceZeroMomentumOctahedralClover (((0 : ℕ) : ZMod (L 0))) W + 0) U) ^ 2) =
+          fun U => (O_zm U - foldedTransfer M 0 β O_zm U) ^ 2 := by
+        funext U
+        have hu := congrFun hH_eq U
+        rw [hu, hH_eq]
+        rfl
+      rw [hrw] at h1
+      simpa only [one_pow, mul_one] using h1
+    rcases (hgen L heven hM1 hβ_nn hOzm_obs hOzm_gauge hOzm_cont).2 hτ1 hτ2 with
+      ⟨hdrop1_zm, hdropτ_zm⟩
+    have hdrop_zm :
+        ((N : ℝ) ^ 2 - 1) / (2985984 * (N : ℝ) ^ 2 * β ^ 2) ≤ C_zm 0 - C_zm 1 := by
+      have hhalf_lb : ((N : ℝ) ^ 2 - 1) / (2985984 * (N : ℝ) ^ 2 * β ^ 2) =
+          (1 / 2 : ℝ) * (((N : ℝ) ^ 2 - 1) / (1492992 * (N : ℝ) ^ 2 * β ^ 2)) := by ring
+      linarith
+    refine ⟨hdrop_zm, hdropτ_zm, ?_⟩
+    intro χ_max hχ_pos hχ_bd
+    rcases hcond hχ_pos hχ_bd with ⟨hratio_fluct, _⟩
+    have hvar_Ozm_eq : wilsonVariance N L β O_zm = C_zm 0 := by
+      unfold wilsonVariance C_zm sliceConnectedCorrelator
+      congr 1; funext U
+      have h0 : timeShiftConfig ((0 : ℕ) : ZMod (L 0)) U = U := by
+        rw [Nat.cast_zero, timeShiftConfig_zero]
+      rw [h0, sq]
+    have hvar_H_eq : wilsonVariance N L β
+        (fun W => (1 : ℝ) * sliceZeroMomentumOctahedralClover (((0 : ℕ) : ZMod (L 0))) W + 0) =
+        C_zm 0 := by
+      rw [hH_eq, hvar_Ozm_eq]
+    have hratio_Δ₀ :
+        (((N : ℝ) ^ 2 - 1) / (1492992 * (N : ℝ) ^ 2 * χ_max * β ^ 2)) * C_zm 0 ≤
+          wilsonExpectation N L β (fun U => (O_zm U - foldedTransfer M 0 β O_zm U) ^ 2) := by
+      have h1 := hratio_fluct.trans hfluct_le_blk
+      rw [hvar_H_eq] at h1
+      have hrw : (fun U : GaugeConfig N L =>
+          (((1 : ℝ) * sliceZeroMomentumOctahedralClover (((0 : ℕ) : ZMod (L 0))) U + 0) -
+            blockFoldedTransfer M 0 β 1
+              (fun W => (1 : ℝ) *
+                sliceZeroMomentumOctahedralClover (((0 : ℕ) : ZMod (L 0))) W + 0) U) ^ 2) =
+          fun U => (O_zm U - foldedTransfer M 0 β O_zm U) ^ 2 := by
+        funext U
+        have hu := congrFun hH_eq U
+        rw [hu, hH_eq]
+        rfl
+      rwa [hrw] at h1
+    have hhalf_ratio :
+        (((N : ℝ) ^ 2 - 1) / (2985984 * (N : ℝ) ^ 2 * χ_max * β ^ 2)) * C_zm 0 ≤
+          C_zm 0 - C_zm τ := by
+      have h1 : (((N : ℝ) ^ 2 - 1) / (2985984 * (N : ℝ) ^ 2 * χ_max * β ^ 2)) * C_zm 0 =
+          (1 / 2 : ℝ) *
+            ((((N : ℝ) ^ 2 - 1) / (1492992 * (N : ℝ) ^ 2 * χ_max * β ^ 2)) * C_zm 0) := by
+        ring
+      linarith
+    linarith
 
 end TruthMines.YangMills4DMassGap
