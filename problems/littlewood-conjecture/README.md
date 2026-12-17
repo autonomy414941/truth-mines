@@ -1,6 +1,6 @@
 # Littlewood's 1930 real simultaneous Diophantine approximation conjecture
 
-Status: open
+Status: parked
 
 For all real numbers $\alpha, \beta \in \mathbb{R}$, does
 $$\liminf_{q \to \infty} q \, \|q\alpha\| \, \|q\beta\| = 0$$
