@@ -70,6 +70,21 @@ Author audit of the late moving-cusp charts checked the normalized projection de
 
 ## Boundary regimes for the six-body problem
 
-Draft #526 at 2906f670 excludes the entire negative lane Re d <= -2 (128,403 tests, 266 transfers, depth 31). This uses the theoretical modulus ratio above .03 proved by rational entrance bounds and 82,176 signed tests on extra rho slabs through .18. Positive Re d >= 257/64 also passes; central high lane and previous local exclusions stand. Remaining: positive band 2<Re d<257/64 and low central region |Re d|<=2, |Im d|<1.6 after covered neighbourhoods. Next target the positive band away from projection singularities. Author replay and static gates passed, no independent review or all-positive-mass finiteness claim.
+Draft #526 joins the entire positive band Re d in [2, 257/64] at
+heights |Im d| in [1/64,6], including nine rigorously contained
+transfers to the earlier complex branch neighbourhood. The author
+replay checked 21,687 rectangles. An additional analytic Rouche
+argument, with six exact rational checks, excludes |d-3|<=1/1000,
+regardless of projection singularities; this patches one difficult
+part of the remaining low positive collar. Earlier negative,
+exterior, high central and local exclusions stand.
+
+Remaining 1+5 mixed-phase search: positive collar below 1/64 and
+central low domain. Next check the outer join of the 1+sqrt(2)
+zero-weight neighbourhood with a real-axis derivative or other
+non-squared phase test, and analogous regularization near d=4.
+Failure of the ordinary interval test there is not a compatible
+pole. Author replay and static gate passed; no independent review
+or all-positive-mass finiteness claim.
 
 Status: open
