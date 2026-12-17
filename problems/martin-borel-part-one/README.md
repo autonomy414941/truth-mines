@@ -1,6 +1,6 @@
 # Martin's conjecture, Part I for Borel maps
 
-Status: open
+Status: parked
 
 **Target.** For any Borel self-map F of Cantor space respecting Turing
 equivalence, must there be a cone on which either the degree of F is
