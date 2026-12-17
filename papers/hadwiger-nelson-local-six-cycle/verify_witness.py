@@ -51,6 +51,24 @@ def check(actual, expected):
         raise ValueError(f"Expected {expected!r}, got {actual!r}")
 
 
+def verify_margin(p, j):
+    """Exact robustness of the relevant comparisons in a translation ball."""
+    x, y = p
+    v = (j + 1) % 6
+    pairs = [
+        (X[j] * y / 2, -Y[j] * x / 2),
+        (-X[v] * y / 2, Y[v] * x / 2),
+        (squared(p) - 1, 0),
+        (squared(p) - 3, 0),
+    ]
+    for t in range(j, j + 3):
+        v = t % 6
+        pairs.append((squared(p) - X[v] * x, -Y[v] * y))
+    for a, b in pairs:
+        s = sign3(a, b)
+        check(sign3(s * a - F(1, 10000), s * b), 1)
+
+
 def verify_inner_and_traces():
     a = F(149, 125), F(-17, 125)
     b = shift(a, 91, 125, 1)
@@ -59,10 +77,12 @@ def verify_inner_and_traces():
     for p, j, pair in ((a, 5, (1, -1)), (b, 0, (-1, 1))):
         check(1 < squared(p) < 3, True)
         check(nominal_sector(p), j)
+        verify_margin(p, j)
         check((distance_sign(p, j), distance_sign(p, j + 1)), pair)
     for p in (w, z):
         check(squared(p) < 1, True)
         check(nominal_sector(p), 0)
+        verify_margin(p, 0)
         check(distance_sign(p, 2), -1)
 
 

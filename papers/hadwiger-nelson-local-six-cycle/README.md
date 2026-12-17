@@ -198,6 +198,35 @@ every unit displacement.
 This does not show that all six-cycle local models must have the
 prescribed inner coloring or these unit-circle palettes.
 
+### A quantitative stable version
+
+Write $C=A-U(-46)$ and $D=B-U(-2)$, and set $h=10^{-5}$.
+The relevant sector and squared-distance signs at $A,B,C,D$
+have absolute margin greater than $10^{-4}$, checked by the exact
+verifier. Translating by $|w|<h$ changes a sector determinant by at most
+$h$, and each squared-distance test by less than $6h+h^2$.
+Thus all sector and radius assertions needed above survive such a
+translation.
+
+Let $E_{\rm in}$ be the sum of the two planar areas of non-color-2
+points in the open balls of radius $h$ about $C$ and $D$. Let
+$E_{\rm ang}$ be the sum of the angular measures in sectors 5 and 0
+where the respective prescribed pair is not contained in the palette.
+Then every weak six-coloring must satisfy
+$$
+E_{\rm in}+6h E_{\rm ang}\ \ge\ \pi h^2.
+$$
+Indeed, on each circle of fixed radius about zero the two inverse
+summation angles are rotations of the angular coordinate. Polar
+integration shows that the area of translations failing a palette
+condition at $A$ or $B$ is at most
+$2h(|A|+|B|+2h)E_{\rm ang}<6h E_{\rm ang}$.
+The failure of an inner color condition costs at most $E_{\rm in}$
+additional area. Otherwise almost every remaining translation
+preserves the list and both interior exclusions in the preceding
+argument and gives a forbidden common translation of $AB$.
+No bound on errors away from the stated balls and sectors is needed.
+
 ## An exact obstruction to extending this particular coloring
 
 The local coloring is not itself extensible to the plane. Let
@@ -236,7 +265,7 @@ particular disk coloring, even in the weak sense. This is not an
 obstruction to extending every possible six-cycle model.
 
 Both tables can be reproduced with
-\`python3 -B papers/hadwiger-nelson-local-six-cycle/verify_witness.py\`.
+`python3 -B papers/hadwiger-nelson-local-six-cycle/verify_witness.py`.
 
 ## Comparison and scope
 
