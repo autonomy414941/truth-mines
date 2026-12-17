@@ -168,3 +168,44 @@ References:
 * [Gu, Zero-error communication over adder channels, Conjecture 5.4 and Proposition 3.8](https://arxiv.org/abs/1809.07364).
 * [Zou, Chen, Özgür and Wang, A Self-Coupling Gaussian Extremal Inequality for Information-Constrained Optimal Transport with Applications to Rate-Distortion-Perception](https://arxiv.org/abs/2610.25041), midpoint construction in Sections II-A and II-C.
 <!-- prior-art-terms: {"queries":["Gu Conjecture 5.4 centrally symmetric binary input Renyi entropy four summands midpoint gluing","Renyi entropy four adder centrally symmetric cube complete positive binomial kernel self coupling Zou Chen Ozgur Wang"],"declarations":[],"constants":[]} -->
+
+## Further rational orders and a sharp limitation of the chosen recursion
+
+The included interval verifier certifies every lower triangular
+entry at every dyadic level at these pairs (h,alpha):
+(4,3/2), (8,3/2), (16,3/2), (32,8/5), (64,5/3), (128,7/4).
+Consequently each is a finite, dimension-uniform entropy theorem
+for arbitrary centrally symmetric inputs. These are individual
+orders; no assertion for an entire interpolation interval follows
+from just these certificates. The one-column entries are positive
+sums of integer binomial coefficients to rational powers. Integers
+provide outward intervals for their scaled rational powers, and a
+directed fixed-point Cholesky carries all roundoff outward. Every
+sign decision is an integer comparison.
+
+At alpha=3/2 the same verifier also certifies a negative diagonal
+residual in the top Cholesky at h=32,64,128, after all preceding pivots
+are strictly positive. Thus these top half-split kernels really
+are not PSD (it is not just a failure to find a nonnegative factor
+of a PSD matrix). At h=32 a negative pivot persists even after
+compression to the reflection-even subspace (basis paired endpoints
+and the center). This has a direct KL interpretation: let H be
+the normalized reflected reference pair on the two half counts,
+and H0 its common marginal. The positive diagonal scalings needed
+to normalize H respect reflection, so its conditional Markov kernel
+has a negative eigenvalue ell in the even subspace. Since H is
+entrywise positive, -1<ell<0 for this eigenvalue, with an even
+eigenfunction v of zero H0 mean. Give both marginals the perturbation
+mu_eps=(1+eps v) H0. For any coupling pi of these marginals, the
+KL dual test t(v(X)+v(Y)) yields
+
+  D(pi || H) >= 2 t eps E_{H0} v^2 - log E_H exp(t(v(X)+v(Y))).
+
+Taking t=eps/(1+ell) gives the lower bound
+eps^2 E_{H0}v^2/(1+ell)+O(eps^3), whereas
+2D(mu_eps||H0)=eps^2 E_{H0}v^2+O(eps^3).
+So the top half-coupling entropy inequality cannot extend at h=32,
+alpha=3/2 even if restricted to arbitrary even count marginals.
+Such a marginal need not come from a feasible lower-level
+construction with prescribed iid input-row margins. Neither this
+nor the negative pivots are counterexamples to Gu's conjecture.

@@ -328,3 +328,9 @@ for every symmetric limiting Hamming law, and transfers by a
 lattice local CLT to exchangeable binary sequences with a non-Gaussian
 symmetric limit. The finite center-symmetric theorem above is
 non-asymptotic in a narrower order range; the two claims are distinct.
+
+The same finite midpoint proof and an integer-interval Gram check
+also cover centrally symmetric order-3/2 inputs for eight and
+sixteen summands. At larger tested arities (32, 64 and 128) the
+top order-3/2 half-kernel is provably non-PSD, an obstruction to
+this particular recursion, not an entropy counterexample.
