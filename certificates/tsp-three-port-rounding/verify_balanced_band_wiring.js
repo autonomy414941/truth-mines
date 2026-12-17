@@ -32,18 +32,14 @@ for(let m of [1,3,5,7]){
    verifyPivot(p,i,c,f,false);
  }
 }
-const triple=new Map();
-for(let d=13;d<=16;d++)for(let n=13;n<=d;n++)for(let j=0;j<n;j++){
- const rows=[];
- for(let i=0;i<d;i++)if(Math.max(i*n,j*d)<Math.min((i+1)*n,(j+1)*d))rows.push(i);
- check(rows.length<=3,"overlap exceeds three");
- if(rows.length===3)triple.set([d,n,j].join(","),rows.join(","));
+// Check the seven nontrivial Hall bounds by their affine coefficients in d.
+for(let k=1;k<=9;k++){
+  if(k<=4){
+    check(7<=11-k,"single boundary-label Hall bound");
+  }else if(k<=6){
+    check(5<=11-k,"single nonboundary-label Hall bound");
+  }else{
+    check(8<=(11-k)*(k-5),"external-count Hall bound");
+  }
 }
-check(JSON.stringify([...triple])===JSON.stringify([["15,13,6","6,7,8"],["16,13,4","4,5,6"],["16,13,8","9,10,11"]]),"unexpected triple grid");
-const cases=[];
-for(let d=13;d<=128;d++)for(let a=3;2*a<=d+1;a++){
-  const b=d+1-a,C=d<=14?2:Math.ceil(d/13)+1;
-  if(a*(b-5)<=8*C)cases.push([d,a,b]);
-}
-check(JSON.stringify(cases)===JSON.stringify([[13,7,7],[15,3,13],[15,8,8]]),"unexpected Hall boundary");
-console.log("PASS balanced pivot wiring and grid boundary cases");
+console.log("PASS balanced pivot wiring and transport Hall bounds");

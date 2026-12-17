@@ -860,15 +860,15 @@ timeout_seconds = 15
 
 [[claims]]
 id = "balanced-band-wiring"
-summary = "Check complementary pivot phase connectivity and boundary arithmetic for dispersed coarse-band wiring."
+summary = "Check complementary pivot phase connectivity and transport Hall inequalities for dispersed coarse-band wiring."
 tier = "standard"
 
 [[claims.checks]]
-name = "balanced-pivot-and-grid-boundaries"
+name = "balanced-pivot-and-transport-bounds"
 kind = "positive"
 argv = ["node", "{family_dir}/verify_balanced_band_wiring.js"]
 timeout_seconds = 60
-expect_stdout_contains = ["PASS balanced pivot wiring and grid boundary cases"]
+expect_stdout_contains = ["PASS balanced pivot wiring and transport Hall bounds"]
 
 [[claims.checks]]
 name = "reject-disconnected-pivot-phase"
