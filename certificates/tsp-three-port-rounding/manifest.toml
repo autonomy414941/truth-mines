@@ -1431,3 +1431,10 @@ kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_cubic_piece_gluing.py"]
 timeout_seconds = 90
 expect_stdout_contains = ["PASS cubic piece tree of three-sums 72", "PASS cubic piece trees of four-sums 20"]
+
+[[claims.checks]]
+name = "cubic-piece-assemblies-with-cyclic-subcubic-skeletons"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_cubic_subcubic_skeleton.py"]
+timeout_seconds = 45
+expect_stdout_contains = ["PASS simple cubic assembly skeletons K4 and Petersen"]
