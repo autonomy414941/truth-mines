@@ -504,6 +504,94 @@ a discrete subspace of the plane, hence countable. Countably
 many rational active-only balls suffice to cover all centres
 at which a locally active set is specified.
 
+### A pentagonal nonspanning core with a small exceptional palette
+
+Suppose the transition graph at a centre is a five-cycle on active
+labels I, and the sixth label X is isolated. The disjointness graph
+of nonedge pairs of I is another five-cycle. Consider the following
+class of centres:
+
+* Every palette not containing X is one of the nonedge pairs of I.
+  Call such a palette ordinary.
+* A palette containing X is a singleton, a pair, or X together with
+  the endpoints of an active transition edge.
+* Every label of I occurs in ordinary palettes on positive angular
+  measure.
+
+At a relative accumulation point x in this class, let S be the
+angular set of palettes containing X, and W the subset where such a
+palette has at most two labels. Then
+`2π/3 ≤ |S| ≤ π` and `π − |S| ≤ |W|`. In particular the subclass
+with `|S| < 2π/3` is relatively discrete within the displayed class.
+This is only a restriction on one nonspanning core.
+
+**Passage to the limit.** The active-label argument above gives a
+fixed ball around x where only labels I occur almost everywhere.
+Along a sequence of class members approaching x, the ordinary-pair
+indicators and the single coarse indicator of S converge in angular
+L1 to their values at x. To see this, choose avoiding traces for
+each of the five active edges. Each label of an ordinary pair is
+forced by a trace avoiding the other label; X is forced in a pair
+by a trace avoiding the other label, and in a triple by the trace
+for the edge of its two active labels. In the weak-star limit,
+positive ordinary-pair mass therefore puts both labels in the
+maximal palette at x, and positive coarse S mass puts X there.
+Distinct ordinary states cannot overlap: their union is either
+too large or an excluded ordinary triple. Nor can an ordinary
+state overlap with S, since an X-triple cannot contain an active
+nonedge. The masses sum to one, hence give the pure partition at
+x. No continuity of the individual X-palette indicators is needed.
+
+For an antipodal pair of ordinary states define its home list to
+be their union's complement in I. Two such lists with positive
+angular measure must intersect: apply the two-centre home-list
+argument in “Two accumulation tests,” with the just-proved ordinary
+state convergence. Its two polar wedges lie inside the fixed
+active-only ball after scaling. The transfer estimates concern only
+angles with two ordinary states, not the other home lists.
+
+In fact every positive-measure ordinary/ordinary home list has at
+least two members. Otherwise its sole label i occurs in ordinary
+palettes at x by assumption, and by L1 convergence its occurrence
+is bounded below at the approaching centres. The moving-centre
+singleton argument of the preceding subsection gives a contradiction.
+An empty list is impossible, since two pairs do not cover I.
+Thus opposite ordinary states cannot be disjoint.
+
+**Orbit count.** Write κ=π/3 and consider a typical six-position
+orbit. Two consecutive positions are disjoint, hence there are at
+most three positions of S. If there are none, the orbit is a
+six-step closed walk on the ordinary-pair disjointness five-cycle.
+The six signed steps sum to zero (an even multiple of five of
+absolute value at most six), so some sliding block of three steps
+has mixed signs. Its endpoints are adjacent on the five-cycle:
+opposite ordinary states would then be disjoint.
+
+If there is exactly one S position, the remaining five states
+give a four-step chain of ordinary pairs. The two opposite
+ordinary/ordinary comparisons are its overlapping three-step
+subchains. Their signed steps must be constant in each subchain,
+for otherwise their endpoints are disjoint; hence all four
+steps have the same sign. Up to dihedral symmetry the chain is
+01,23,40,12,34 (pairs written without braces). Its opposite
+home lists are 34 and 01, contradicting their required intersection.
+
+Finally, an allowed X-triple has only one ordinary state disjoint
+from it. Indeed its two active labels are a diagonal of the
+ordinary-pair pentagon, and deleting them leaves exactly one
+pentagon edge. If there are two S positions at distance two and
+both are triples, number them 0 and 2. Positions 1, 3 and 5 are
+then the same ordinary pair, so positions 1 and 4 are disjoint
+ordinary antipodes because 3 and 4 are adjacent. If the S positions
+are opposite, even one X-triple at position 0 makes positions 1
+and 5 equal, so positions 1 and 4 are again disjoint ordinary
+antipodes. Thus if the orbit has only two S positions, at least
+one must belong to W. Almost every orbit therefore has two or
+three S positions and satisfies `3 − n_S ≤ n_W`. Integrating
+on a fundamental κ-arc proves both bounds. The case of positive
+weak X-angle mass and the extraction of this transition core
+from a general weak six-colouring are not resolved here.
+
 ### A purely local obstruction for nonspanning triangles
 
 The above result does not treat a triangle of locally active
