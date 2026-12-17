@@ -1473,3 +1473,10 @@ kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_buffered_ring_network.py"]
 timeout_seconds = 45
 expect_stdout_contains = ["PASS buffered fixed cyclic network 72 222 8"]
+
+[[claims.checks]]
+name = "one-branch-laminar-cut-dual-replay"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_laminar_one_branch.py"]
+timeout_seconds = 45
+expect_stdout_contains = ["PASS one-branch nine-city obstruction 9", "PASS one-branch coarse two-center repair 12 500 1500"]
