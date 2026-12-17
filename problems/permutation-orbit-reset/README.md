@@ -80,3 +80,19 @@ Next: verify the proof as a slow-set local bootstrap, separately from
 finding a way through genuinely sparse orbit cuts. In particular, do
 not require the exact-equation accuracy in the initial bootstrap; that
 would wrongly make the fiber bound depend on itself.
+
+A sparse-cut obstruction remains even if transfer edges may use arbitrary
+words. On two equal rows, use adjacent transpositions inside each row,
+one letter sending every point of the first row to the first point of the
+second and fixing the second row, and one letter sending only the first
+point of the second row to the first point of the first. The DFA is
+strongly connected. Distinct points in the second row can be merged by
+moving one to the reverse gate, applying it, moving the other to the
+second-row first point, and applying the collapsing letter. Thus it
+synchronizes. But before its first forward crossing the image of the full
+first row is exactly that row (transpositions preserve it and the reverse
+gate fixes it), and at that crossing it collapses to one point. Hence no
+word sends the first row to a positive fraction of distinct second-row
+destinations as the rows grow. This refutes dense transfer as a generic
+consequence of strong connectivity or of allowing longer transfer words;
+it does not give a slow synchronizing family.
