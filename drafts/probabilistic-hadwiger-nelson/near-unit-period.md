@@ -381,6 +381,8 @@ exceptional edges at this tolerance would still need over 244,000
 total edges. This is a size filter, not a restriction on all
 near-unit drawings and not an assertion that a qualifying graph exists.
 
+The [Parts shell-weight obstruction](parts-spectral-obstruction.md) applies this joint test to a concrete interval drawing and certifies that no shell-constant weights can make it pass.
+
 The [two-exceptional-edge criterion](two-exceptional-edges.md) gives
 a different route to a finite witness under circle-rotation hypotheses,
 with no near-unit precision requirement.
