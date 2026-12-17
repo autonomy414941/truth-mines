@@ -1057,6 +1057,81 @@ would exclude the two labels of each of $S_j,S_{j+1}$
 and $T_{j+1}$, which are all six labels. The disk
 constraint alone does not force equality at its boundary.
 
+**The second disk constraint.** In fact $S_j$ is also
+contained in the unit disk about $z_0=v_j+v_{j+1}$.
+Reduce by rotation to $j=0$ and write
+\[
+ v_0=(1,0),\quad v_1=(1/2,\sqrt3/2),\quad
+ v_2=(-1/2,\sqrt3/2),\qquad z_0=v_0+v_1 .
+\]
+Suppose a fixed point of $S_0$ lies strictly outside the
+unit disk about $z_0$. We already know that $S_1$ lies in
+that closed disk. First suppose $S_1$ contains a strictly
+interior point. Put $z=z_0+(-3t^2/8,-t)$ with $t>0$
+small. Then
+\[
+ F_0(z)=-\sqrt3t+O(t^2)<0,\qquad
+ F_1(z)=t^2/4+O(t^4)>0 .
+\]
+The respective fixed witnesses give the straddles of
+$S_0$ and $S_1$. The inner seam $T_1$ lies in the unit
+circle about $v_2$, and its inward branch from $v_1$
+contains $v_2+(\cos(t/2),-\sin(t/2))$ for all sufficiently
+small $t>0$. For that point $q$,
+\[
+                 |z-q|^2-1=-t^2/4+O(t^4)<0 .
+\]
+Since $F_1(z)>0$, this gives also the straddle of $T_1$.
+
+If $S_1$ lies on the unit circle about $z_0$, take
+$z=z_0+(-t^2,-t)$ instead. Now $F_0(z)<0$ and
+$F_1(z)=-t^2+O(t^4)<0$. A fixed nonterminal point of
+$S_1$ in that circle has positive vertical displacement
+from $v_1$, as it belongs to the local branch of radius
+greater than one. Its squared-distance difference from
+the endpoint at $z$ is a positive multiple of $t$ plus
+$O(t^2)$, so its distance to $z$ exceeds one. A fixed
+nonterminal point of $T_1$ is already strictly outside
+the unit disk about $z_0$, and remains outside the
+unit disk about $z$. Both seams straddle, as does $S_0$.
+In both cases their six labels are forbidden, a
+contradiction. Thus each $S_j$ lies in the intersection
+of the two closed unit disks about $v_{j-1}+v_j$ and
+$v_j+v_{j+1}$.
+
+**Forced exterior patches.** For any adjacent pair
+$(S_j,S_{j+1})$ not both contained in the circle about
+$z_j=v_j+v_{j+1}$, there is an open patch of label
+$j+2$ arbitrarily close to $z_j$ at radii greater than
+$\sqrt3$. If both have strictly interior witnesses
+in that disk, use a small outward radial displacement:
+both $F_j,F_{j+1}$ are positive and small, and both
+seams straddle. If exactly one is circular, choose the
+outward tangent to its endpoint-distance level at $z_j$.
+It has positive dot product with the displacements
+of that circular seam, makes the other endpoint distance
+increase to first order, and increases the radius from
+zero; these signs can be checked for $j=0$ with
+tangent directions at angles $-\pi/6$ and $\pi/2$,
+respectively. A sufficiently small normal adjustment
+makes the first endpoint distance increase as well,
+by less than the absolute value of the negative
+first-order distance difference to a fixed nonterminal
+point of its circular seam. Both straddles again hold.
+In either case the two inner contacts just inside the
+central unit circle have the same label $j+1$: when
+$F_j,F_{j+1}$ are positive, their angles lie on the
+right of $jk$ and on the left of $(j+1)k$.
+Thus the four labels of the two outer seams and label
+$j+1$ are absent, leaving only $j+2$ in an open patch.
+
+At least three of the six adjacent pairs give such patches:
+if two consecutive pairs were both circular, their shared
+seam would belong to two distinct unit circles. An excluded
+pair cannot be adjacent to another excluded pair. These
+are constraints beyond the initial circle, not yet a
+contradiction for the outer-only branch.
+
 **Exact patches near the original center.** For a point
 $x$ sufficiently near zero and off the six unit circles
 about $v_j$, each index with $|x-v_j|>1$ forbids colors
