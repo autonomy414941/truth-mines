@@ -66,4 +66,4 @@ Local reduction (checked against [158] §7; conditional on Draft #735): change a
 
 Local BV obstruction: in a disk of diameter <1 put summable-radius disjoint two-color split disks accumulating on a positive-area closed nowhere-dense set F, with a third exterior color. Finite perimeter holds, and the three interfaces at each diameter endpoint give a transition triangle. Closedness makes F a subset of its accumulation locus. This rules out local BV alone, not a global weak six-coloring.
 
-Draft #518 71dcb0ec: disjoint palettes at genuine straight three-sector junctions force center distance >=2 exactly, with no critical exceptions. At critical directions the receiver-centered circle bends into the positive source sectors and excludes them locally. Curved/BV contacts and forcing the configuration are open.
+Draft #518 8f7d3375: any proper six-coloring requires a signed unit-contact equilibrium measure in every disk of radius >3, without BV assumptions. Affine test yields at most four signed directions. Direct cancellation and nontrivial stress remain unresolved; curved-junction circular-germ obstruction also recorded.
