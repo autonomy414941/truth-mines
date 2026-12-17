@@ -4,7 +4,7 @@ import Mathlib.Tactic.Ring
 /-! Division of a cubic by the linear equations of any subspace on which it
 vanishes. Use a linear section of the quotient map and telescope the three factors. -/
 
-open Finset Module MvPolynomial TruthMines.InseparableSlice
+open Finset Module MvPolynomial TruthMines.Core.Algebra.TensorStrength
 
 namespace TruthMines.CubicStrength
 

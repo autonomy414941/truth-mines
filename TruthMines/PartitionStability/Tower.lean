@@ -1,5 +1,5 @@
 import TruthMines.PartitionStability.Copies
-import TruthMines.SliceBoundary.Generators
+import TruthMines.Core.FieldTheory.InseparableGeneration
 
 /-! Compose the mixing maps before taking coordinates. The cost of the
 subsequent extraction will be incurred only once. -/
@@ -31,9 +31,8 @@ theorem tower [Infinite K] [Algebra.IsAlgebraic K E] (hn : 0 < n) (s : Set E) (l
     let : FiniteDimensional K F := adjoin.finiteDimensional ha
     let : Algebra.IsAlgebraic F E :=
       ⟨fun x => (Algebra.IsAlgebraic.isAlgebraic (R := K) x).tower_top F⟩
-    have hb : adjoin K {x | x ∈ a :: l} ≤ (adjoin F {x | x ∈ l}).restrictScalars K := by
-      rw [restrictScalars_adjoin_eq_sup]
-      rw [show {x | x ∈ a :: l} = ({a} : Set E) ∪ {x | x ∈ l} from by ext; simp, adjoin_union]
+    have hb : adjoin K {x | x ∈ a :: l} ≤ (adjoin F {x | x ∈ l}).restrictScalars K :=
+      TruthMines.Core.FieldTheory.InseparableGeneration.adjoin_cons_le_restrictScalars K a l
     obtain ⟨m,hm,u,hu,hd⟩ := simple_copies hn (adjoin.powerBasis ha)
     let : Infinite F := Infinite.of_injective _ (algebraMap K F).injective
     obtain ⟨M,iM,iA,iD,g,I,iI,hI,v,hg,hv,he⟩ := ih (K := F) (fun _ hx => hb (hs hx))

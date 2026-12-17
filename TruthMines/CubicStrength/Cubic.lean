@@ -3,7 +3,7 @@ import Mathlib.RingTheory.MvPolynomial.Homogeneous
 
 /-! Cubic polynomials and the product definition of their strength. -/
 
-open Finset Module MvPolynomial TruthMines.InseparableSlice
+open Finset Module MvPolynomial TruthMines.Core.Algebra.TensorStrength
 
 namespace TruthMines.CubicStrength
 

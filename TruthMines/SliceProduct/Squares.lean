@@ -1,6 +1,5 @@
 import TruthMines.SliceProduct.Nilpotent
-import TruthMines.CubicStrength.Tower
-import TruthMines.CubicStrength.Field
+import TruthMines.Core.FieldTheory.InseparableGeneration
 
 /-!
 Squares with an unbounded loss of ordinary slice rank, over a single field
@@ -8,7 +7,8 @@ in each positive characteristic and in every order at least three.
 -/
 
 namespace TruthMines.SliceProduct
-open Module SharpSlice SliceBoundary CubicStrength
+open Module SharpSlice Core.FieldTheory.InseparableGeneration
+open Core.Algebra.TensorStrength (tail_bound exp_gap_27_32)
 noncomputable section
 
 variable {K I : Type} [Field K] {p d : ℕ}
@@ -60,12 +60,7 @@ theorem failure (hd : 3 ≤ d) (h : ¬ ∃ b : List K, Generates p b) (C : ℕ) 
       C * sliceRank (kron T T) < sliceRank T * sliceRank T := by
   let k := C * 3
   let m := 5*k
-  have hg : k * 27^m < 32^m := by
-    calc
-      _ < 2^k * 27^m := Nat.mul_lt_mul_of_pos_right k.lt_two_pow_self (by positivity)
-      _ = (2 * 27^5)^k := by rw [mul_pow,← pow_mul]
-      _ ≤ (32^5)^k := Nat.pow_le_pow_left (by decide) _
-      _ = _ := by rw [← pow_mul]
+  have hg : k * 27^m < 32^m := exp_gap_27_32 k
   obtain ⟨T,hT,he,hu⟩ := square_bounds hd h m
   refine ⟨_,T,hT,he,?_⟩
   rw [he,← sq]

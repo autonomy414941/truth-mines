@@ -1,7 +1,6 @@
 import TruthMines.PartitionStability.Comparison
 import TruthMines.PartitionStability.Gap
 import TruthMines.PartitionStability.Bridge
-import TruthMines.CubicStrength.Field
 import Mathlib.RingTheory.MvPolynomial.Homogeneous
 
 /-!
@@ -10,7 +9,7 @@ p, linear comparison with partition rank over the algebraic closure is
 equivalent to finite generation over the subfield of p-th powers.
 -/
 
-open TruthMines.SliceBoundary TruthMines.CubicStrength
+open TruthMines.Core.FieldTheory.InseparableGeneration TruthMines.Core.Algebra.TensorStrength
 
 namespace TruthMines.PartitionStability
 

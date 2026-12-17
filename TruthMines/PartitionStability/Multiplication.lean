@@ -3,7 +3,7 @@ import TruthMines.PartitionStability.Avoidance
 /-! A multiplication pairing of a finite field extension has full partition
 rank over the ground field in every order. -/
 
-open Finset Module TruthMines.CubicStrength
+open Finset Module TruthMines.Core.Algebra.TensorStrength
 
 namespace TruthMines.PartitionStability
 
@@ -30,10 +30,7 @@ theorem full (hn : 0 < n) (L : IntermediateField K E) (D : E →ₗ[K] K) (hD : 
   let u := ∏ i, b.equivFun.symm (x i)
   have hu : u ≠ 0 := prod_ne_zero_iff.mpr fun i _ =>
     (map_ne_zero_iff _ b.equivFun.symm.injective).mpr (hx i)
-  have hb (v : ι → K) : assemble K (fun j => (b j : E)) v = (b.equivFun.symm v : E) := by
-    rw [Basis.equivFun_symm_apply]
-    change _ = L.val _
-    simp [assemble]
+  have hb := assemble_basis L b
   have ho (o : ι) : D ((u : E) * (b o : E)) = 0 := by
     have hh := he o
     rw [contract_table] at hh

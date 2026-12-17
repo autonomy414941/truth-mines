@@ -1,4 +1,5 @@
 import TruthMines.SliceBoundary.Witness
+import TruthMines.Core.FieldTheory.InseparableGeneration
 
 /-! Iterate simple descent over a finite list containing enough generators
 for a chosen cover. -/
@@ -30,9 +31,8 @@ theorem tower [Algebra.IsAlgebraic K E] (T : Table ι K) (U V W : Submodule E (�
       funext i j k
       exact (IsScalarTower.algebraMap_apply K L E _).symm
     rw [← he] at h
-    have hb : adjoin K {x | x ∈ a :: l} ≤ (adjoin L {x | x ∈ l}).restrictScalars K := by
-      rw [restrictScalars_adjoin_eq_sup]
-      rw [show {x | x ∈ a :: l} = ({a} : Set E) ∪ {x | x ∈ l} from by ext; simp, adjoin_union]
+    have hb : adjoin K {x | x ∈ a :: l} ≤ (adjoin L {x | x ∈ l}).restrictScalars K :=
+      TruthMines.Core.FieldTheory.InseparableGeneration.adjoin_cons_le_restrictScalars K a l
     have hg := ih (changeField T : Table ι L) h (fun x hx => hb (hs hx))
     refine (simple (adjoin.powerBasis ha) T).trans ?_
     rw [List.length_cons, pow_succ', mul_assoc]

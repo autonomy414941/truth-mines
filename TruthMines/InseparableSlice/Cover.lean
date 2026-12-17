@@ -46,12 +46,8 @@ def detect (r : Fin (3*m) → K) : (Word (3*m) → K) →ₗ[K] (↥(low m) → 
 
 theorem detect_cost (r : Fin (3*m) → K) :
     codim (LinearMap.ker (detect r)) ≤ (low m).card := by
-  have he := (detect r).finrank_range_add_finrank_ker
-  have hb := (LinearMap.range (detect r)).finrank_le
-  rw [finrank_pi, Fintype.card_coe] at hb
-  rw [finrank_pi] at he
-  unfold codim
-  omega
+  simpa only [Fintype.card_coe] using
+    TruthMines.Core.Algebra.TensorStrength.codim_ker_le (detect r)
 
 theorem high_of_ker (r : Fin (3*m) → K) (x : Word (3*m) → K)
     (hx : x ∈ LinearMap.ker (detect r)) : High (shift r *ᵥ x) := by

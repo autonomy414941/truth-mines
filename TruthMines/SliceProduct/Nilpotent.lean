@@ -1,13 +1,13 @@
 import TruthMines.SliceProduct.Full
-import TruthMines.CubicStrength.Extension
-import TruthMines.CubicStrength.Counting
+import TruthMines.Core.Algebra.TensorStrength
 
 /-! On extension to the multiplication field itself, differences of
 corresponding generators on the two sides become nilpotent. A common
 subspace of three slots suffices to kill all multilinear products. -/
 
 namespace TruthMines.SliceProduct
-open Finset Module SharpSlice CubicStrength
+open Finset Module SharpSlice
+open Core.Algebra.TensorStrength (codim short assemble extend extend_eval right shifted_high_space)
 open scoped TensorProduct
 noncomputable section
 
@@ -33,9 +33,7 @@ theorem three [Algebra.IsAlgebraic K L] [Fact p.Prime] [CharP L p] [NeZero d] (h
     (D : L →ₗ[K] K) (b : Basis I K L) (hb : ∀ j, b j ∈ IntermediateField.adjoin K (Set.range t)) :
     sliceRank (change L (mult (Fin d) D b)) ≤ 3 * (short m p).card := by
   let f := assemble L (right K ∘ b)
-  let A := Algebra.adjoin L (Set.range (CubicStrength.shift K t))
-  have hf (x : I → L) : f x ∈ A := A.sum_mem fun j _ => A.smul_mem (generated t _ (hb j)) _
-  obtain ⟨U,hc,hu⟩ := high_space _ (shift_nil t ht) f hf
+  obtain ⟨U,hc,hu⟩ := shifted_high_space t ht b hb
   let a : Fin d := ⟨0,by omega⟩
   let b' : Fin d := ⟨1,by omega⟩
   let c : Fin d := ⟨2,by omega⟩
@@ -54,7 +52,7 @@ theorem three [Algebra.IsAlgebraic K L] [Fact p.Prime] [CharP L p] [NeZero d] (h
     rw [extended]
     exact (congrArg (extend D) he).trans (map_zero _)
   · have he (i : Fin d) : Fintype.card I - finrank L (W i) =
-        if i ∈ R then InseparableSlice.codim U else 0 := by
+        if i ∈ R then codim U else 0 := by
       by_cases hi : i ∈ R
       · rw [show W i = U by simp [W,hi],ite_eq_left hi]; rfl
       rw [show W i = ⊤ by simp [W,hi],ite_eq_right hi]

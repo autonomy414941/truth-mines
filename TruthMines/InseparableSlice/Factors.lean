@@ -20,9 +20,7 @@ def localTable (t : K) : Table Bool K
 def tensor (t : Fin n → K) : Table (Word n) K :=
   fun a b c => ∏ i, localTable (t i) (a i) (b i) (c i)
 
-def changeField {L : Type} [Field L] [Algebra K L] {ι : Type}
-    (T : Table ι K) : Table ι L :=
-  fun a b c => algebraMap K L (T a b c)
+export TruthMines.Core.Algebra.TensorStrength (changeField)
 
 theorem change_tensor {L : Type} [Field L] [Algebra K L] (t : Fin n → K) :
     (changeField (tensor t) : Table (Word n) L) = tensor (fun i => algebraMap K L (t i)) := by

@@ -1,11 +1,11 @@
 import TruthMines.SliceProduct.Projections
-import TruthMines.SliceBoundary.Witness
 
 /-! Test vanishing on a spanning family.
 In the reverse direction, finitely many basis entries define a cover. -/
 
 namespace TruthMines.SliceProduct
-open Finset Module SharpSlice SliceBoundary
+open Finset Module SharpSlice
+open Core.Algebra.TensorStrength (embed entries descend)
 noncomputable section
 
 variable {K L E I S : Type} [Field K] [Field L] [Field E] [Algebra K L] [Fintype I]

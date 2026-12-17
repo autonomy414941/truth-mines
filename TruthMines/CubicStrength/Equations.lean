@@ -3,7 +3,7 @@ import TruthMines.CubicStrength.Division
 /-! Characterization of cubic strength by vanishing subspaces. Even allowing
 arbitrary generators of degree at most two cannot reduce the cost below strength. -/
 
-open Finset Module MvPolynomial TruthMines.InseparableSlice
+open Finset Module MvPolynomial TruthMines.Core.Algebra.TensorStrength
 
 namespace TruthMines.CubicStrength
 
@@ -52,12 +52,7 @@ theorem odd_part (G : MvPolynomial ι K) (h : G.totalDegree ≤ 2) :
 variable [Fintype ι]
 
 theorem codim_equations (L : (ι → K) →ₗ[K] (Fin r → K)) : codim L.ker ≤ r := by
-  have hd := L.finrank_range_add_finrank_ker
-  have hr := L.range.finrank_le
-  rw [finrank_pi] at hd
-  rw [finrank_pi, Fintype.card_fin] at hr
-  unfold codim
-  omega
+  simpa only [Fintype.card_fin] using codim_ker_le L
 
 variable [CharP K p] {P : MvPolynomial ι K}
 

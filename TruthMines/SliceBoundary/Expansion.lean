@@ -11,11 +11,7 @@ noncomputable section
 
 variable {ι : Type} [Fintype ι] {K E : Type} [Field K] [Field E] [Algebra K E] {m : ℕ}
 
-theorem extend_form (T : Table ι K) (x y z : ι → K) :
-    form (changeField T) (embed E x) (embed E y) (embed E z) =
-      algebraMap K E (form T x y z) := by
-  simp only [form, contraction, mulVec, dotProduct, Matrix.sum_apply, Matrix.smul_apply,
-    smul_eq_mul, of_apply, embed, changeField, map_mul, map_sum]
+export TruthMines.Core.Algebra.TensorStrength (extend_form)
 
 theorem form_smul (T : Table ι K) (x y z : ι → K) (a b c : K) :
     form T (a • x) (b • y) (c • z) = a * b * c * form T x y z := by

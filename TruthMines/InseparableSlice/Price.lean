@@ -29,28 +29,30 @@ theorem supported (a b c : Word n) (h : tensor (0 : Fin n → K) a b c ≠ 0) :
   simp [hh]
 
 theorem low_cost (m : ℕ) : (low m).card * 4 ^ m ≤ 27 ^ m := by
-  let w (a : Bool) := 2 ^ (1 - bitWeight a)
-  have moments : ∑ a : Word (3*m), ∏ i, w (a i) = 27 ^ m := by
-    rw [← Fintype.prod_sum (fun (_ : Fin (3*m)) (j : Bool) => w j)]
-    have hs : ∑ j : Bool, w j = 3 := by decide
-    rw [hs, prod_const, card_univ, Fintype.card_fin, pow_mul, show 3 ^ 3 = 27 by decide]
-  have hw (a : Word (3*m)) (ha : a ∈ low m) : 4 ^ m ≤ ∏ i, w (a i) := by
-    have he : (∑ i, (1 - bitWeight (a i))) + degree a = 3*m := by
-      have hh (i : Fin (3*m)) : 1 - bitWeight (a i) + bitWeight (a i) = 1 := by
-        cases a i <;> decide
-      unfold degree
-      rw [← sum_add_distrib]
-      simp [hh]
-    have hd := (mem_filter.mp ha).2
-    unfold w
-    rw [prod_pow_eq_pow_sum, show 4 = 2 ^ 2 by decide, ← pow_mul]
-    exact Nat.pow_le_pow_right (by decide) (by omega)
+  let e : Word (3*m) ↪ TruthMines.Core.Algebra.TensorStrength.Digits (3*m) 2 :=
+    ⟨fun a i => if a i then ⟨1, by decide⟩ else ⟨0, by decide⟩, fun a b h => by
+      funext i
+      have hi := congrArg Fin.val (congrFun h i)
+      cases ha : a i <;> cases hb : b i <;> simp [ha, hb] at hi ⊢⟩
+  have hsub : (low m).map e ⊆ TruthMines.Core.Algebra.TensorStrength.short m 2 := by
+    intro d hd
+    obtain ⟨a, ha, rfl⟩ := mem_map.mp hd
+    refine mem_filter.mpr ⟨mem_univ _, ?_⟩
+    have htot : TruthMines.Core.Algebra.TensorStrength.total (e a) = degree a := by
+      unfold TruthMines.Core.Algebra.TensorStrength.total degree
+      refine sum_congr rfl fun i _ => ?_
+      cases h : a i <;> simp [e, h, bitWeight]
+    simpa [htot] using (mem_filter.mp ha).2
+  have hcard : (low m).card ≤ (TruthMines.Core.Algebra.TensorStrength.short m 2).card := by
+    simpa using card_le_card hsub
+  have htb := (Nat.mul_le_mul_right (32 ^ m) hcard).trans
+    (TruthMines.Core.Algebra.TensorStrength.tail_bound m 2 (by decide))
+  apply Nat.le_of_mul_le_mul_right _ (show 0 < 2 ^ (3*m) by positivity)
   calc
-    _ = ∑ _a ∈ low m, 4 ^ m := by rw [sum_const, smul_eq_mul]
-    _ ≤ ∑ a ∈ low m, ∏ i, w (a i) := sum_le_sum hw
-    _ ≤ ∑ a : Word (3*m), ∏ i, w (a i) :=
-      sum_le_sum_of_subset_of_nonneg (subset_univ _) (fun _ _ _ => Nat.zero_le _)
-    _ = _ := moments
+    (low m).card * 4 ^ m * 2 ^ (3*m) = (low m).card * 32 ^ m := by
+      rw [pow_mul 2 3 m, mul_assoc, ← mul_pow, show 4 * 2 ^ 3 = 32 by decide]
+    _ ≤ 2 ^ (3*m) * 27 ^ m := htb
+    _ = 27 ^ m * 2 ^ (3*m) := mul_comm _ _
 
 end
 

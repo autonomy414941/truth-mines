@@ -3,7 +3,7 @@ import TruthMines.CubicStrength.Equations
 /-! Any nonzero input to the trilinear form gives a perfect pairing.
 Polarization then limits the size of a subspace of zeros of the cubic. -/
 
-open Module MvPolynomial TruthMines.InseparableSlice
+open Module MvPolynomial TruthMines.Core.Algebra.TensorStrength
 
 namespace TruthMines.CubicStrength
 

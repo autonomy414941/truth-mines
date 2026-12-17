@@ -6,7 +6,7 @@ import TruthMines.CubicStrength.Pairing
 /-! The precise field condition for stability of cubic strength in characteristic
 greater than three, with a quantitative counterexample on a fixed field. -/
 
-open Module MvPolynomial TruthMines.InseparableSlice TruthMines.SliceBoundary
+open Module MvPolynomial TruthMines.Core.Algebra.TensorStrength TruthMines.Core.FieldTheory.InseparableGeneration
 
 namespace TruthMines.CubicStrength
 
@@ -50,12 +50,7 @@ theorem failure (hp : 3 < p) (h : ¬ ∃ b : List K, Generates p b) (C : ℕ) :
     ∃ (N : ℕ) (P : MvPolynomial (Fin N) K), P.IsHomogeneous 3 ∧ C * geometric P < strength P := by
   let k := 2*C
   let m := 5*k
-  have he : k * 27^m < 32^m := by
-    calc
-      _ < 2^k * 27^m := Nat.mul_lt_mul_of_pos_right k.lt_two_pow_self (by positivity)
-      _ = (2 * 27^5)^k := by rw [mul_pow, ← pow_mul]
-      _ ≤ (32^5)^k := Nat.pow_le_pow_left (by decide) _
-      _ = _ := by rw [← pow_mul]
+  have he : k * 27^m < 32^m := exp_gap_27_32 k
   obtain ⟨P,hP,hg,hu⟩ := bounds hp h m
   refine ⟨_,P,hP,?_⟩
   apply lt_of_mul_lt_mul_left _ (Nat.zero_le 2)

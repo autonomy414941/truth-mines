@@ -1,4 +1,4 @@
-import TruthMines.CubicStrength.Products
+import TruthMines.Core.Algebra.TensorStrength
 import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 
 /-!

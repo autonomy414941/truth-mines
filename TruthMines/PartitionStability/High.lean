@@ -1,10 +1,10 @@
-import TruthMines.CubicStrength.Extension
+import TruthMines.Core.Algebra.TensorStrength
 import TruthMines.PartitionStability.Multiplication
 
 /-! Split each basis element into a high part and a linear combination
 of at most codim U fixed elements. Triple products of high parts vanish. -/
 
-open Finset Module TruthMines.InseparableSlice TruthMines.CubicStrength
+open Finset Module TruthMines.Core.Algebra.TensorStrength
 
 namespace TruthMines.PartitionStability
 
@@ -17,11 +17,7 @@ theorem high_parts (b : ι → A) (U : Submodule K (ι → K))
     ∃ (h : ι → A) (v : Fin (codim U) → A) (c : ι → Fin (codim U) → K),
       (∀ j, b j = h j + ∑ k, c j k • v k) ∧ ∀ i j k, h i * h j * h k = 0 := by
   let V := (ι → K) ⧸ U
-  have he : codim U = finrank K V := by
-    have := U.finrank_quotient_add_finrank
-    rw [finrank_pi] at this
-    unfold codim V
-    omega
+  have he : codim U = finrank K V := (finrank_quotient_eq_codim U).symm
   rw [he]
   let e := (finBasis K V).equivFun
   let f := e.toLinearMap.comp U.mkQ
