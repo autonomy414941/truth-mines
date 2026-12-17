@@ -821,3 +821,39 @@ name = "reject-fixed-coupling-deficit"
 kind = "negative"
 argv = ["node", "{family_dir}/verify_midpoint_forests.js", "--negative"]
 timeout_seconds = 30
+
+[[claims]]
+id = "recursive-midpoint-templates"
+summary = "Replay boundary-clean midpoint substitution through nested noncyclic band templates."
+tier = "standard"
+
+[[claims.checks]]
+name = "recursive-template-witnesses"
+kind = "positive"
+argv = ["node", "{family_dir}/verify_recursive_templates.js"]
+timeout_seconds = 60
+expect_stdout_contains = ["PASS recursive midpoint templates"]
+
+[[claims.checks]]
+name = "reject-corrupted-outer-pair"
+kind = "negative"
+argv = ["node", "{family_dir}/verify_recursive_templates.js", "--negative"]
+timeout_seconds = 15
+
+[[claims]]
+id = "per-band-offset-bijections"
+summary = "Check single-arc deletion arithmetic and robust phase counts for independent within-band bijections."
+tier = "standard"
+
+[[claims.checks]]
+name = "latent-band-offset-topology"
+kind = "positive"
+argv = ["node", "{family_dir}/verify_per_band_offsets.js"]
+timeout_seconds = 180
+expect_stdout_contains = ["PASS latent band offset topology and arc arithmetic"]
+
+[[claims.checks]]
+name = "reject-forbidden-empty-arc"
+kind = "negative"
+argv = ["node", "{family_dir}/verify_per_band_offsets.js", "--negative"]
+timeout_seconds = 15
