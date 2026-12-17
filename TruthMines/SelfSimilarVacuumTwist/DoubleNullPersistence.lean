@@ -579,30 +579,6 @@ theorem polar_transport_1d_sq_le {w w' : ℝ → ℝ}
   dsimp only [L] at hyoung hL2_nn
   linarith
 
-theorem w1_polar_transport_energy {W : Spacetime4 → ℝ}
-    (hW : ContDiffOn ℝ 1 W SelfSimilarDoubleCone)
-    (hIn : ∀ x ∈ IncomingNullCone, W x = 0) :
-    w1L2Sq W ≤ w1L2Sq (fun x => (1 - x 0) * dtWithin W x + W x) := by
-  let CW : ConeJet1 (fun _ => 0) := ConeJet1.ofScalar hW
-  have hWc : ContOnCube (fun s u φ => W (unitRadiusEmbed s u φ) ^ 2) :=
-    (ContOnCube.embed hW.continuousOn).pow 2
-  have hLc : ContOnCube (fun s u φ =>
-      ((1 - (unitRadiusEmbed s u φ) 0) * dtWithin W (unitRadiusEmbed s u φ) +
-        W (unitRadiusEmbed s u φ)) ^ 2) :=
-    (ContOnCube.embed
-      ((((continuousOn_const.sub (contDiffOn_coord 0 0).continuousOn).mul
-        (contDiffOn_dtWithin (n := 0) hW).continuousOn)).add hW.continuousOn)).pow 2
-  exact hWc.integral_sphereAvg_le_of_fiber_le hLc fun u hu φ hφ => by
-    have hw_cont : ContinuousOn (fun s => W (unitRadiusEmbed s u φ)) (Set.Icc (-1 : ℝ) 1) :=
-      (ContOnCube.embed hW.continuousOn).continuousOn_s hu hφ
-    have hw'_cont : ContinuousOn (fun s => dtWithin W (unitRadiusEmbed s u φ)) (Set.Icc (-1 : ℝ) 1) :=
-      (ContOnCube.embed (contDiffOn_dtWithin (n := 0) hW).continuousOn).continuousOn_s hu hφ
-    have h0 : W (unitRadiusEmbed (-1) u φ) = 0 :=
-      hIn _ (unitRadiusEmbed_neg_one_mem_incomingNullCone hu φ)
-    have h1d := polar_transport_1d_sq_le hw_cont hw'_cont
-      (fun s hs => CW.hasDerivAt_s hs hu φ) h0
-    simpa [unitRadiusEmbed, fin4Select] using h1d
-
 theorem biweighted_hardy_1d_delta {f f' : ℝ → ℝ} {M : ℝ} (hM : 0 ≤ M)
     (hf_cont : ContinuousOn f (Set.Icc (-1 : ℝ) 1))
     (hf'_cont : ContinuousOn f' (Set.Icc (-1 : ℝ) 1))
@@ -872,25 +848,27 @@ theorem w1_biweighted_hardy {F : Spacetime4 → ℝ}
 
 /-! ## Part 2A: Global `W₁` Axial Curl Wave and `SO(3)` Gradient Energy Estimate -/
 
-private lemma poincare_from_one_subinterval {q q' : ℝ → ℝ} {a : ℝ}
-    (ha : -1 ≤ a) (hab : a ≤ 1)
+private lemma poincare_from_left_subinterval {q q' : ℝ → ℝ} {a A : ℝ}
+    (ha : -1 ≤ a) (hab : a ≤ 1) (hA : 0 ≤ A)
     (hq_cont : ContinuousOn q (Set.Icc a 1))
     (hq'_cont : ContinuousOn q' (Set.Icc a 1))
     (hderiv : ∀ s ∈ Set.Ioo a 1, HasDerivAt q (q' s) s)
-    (h1 : q 1 = 0) :
-    (∫ s in a..1, q s ^ 2) ≤ 4 * ∫ s in a..1, q' s ^ 2 := by
-  have hpt : ∀ s ∈ Set.Icc a 1, q s ^ 2 ≤ 2 * ∫ τ in a..1, q' τ ^ 2 := by
+    (ha_bd : |q a| ≤ A) :
+    (∫ s in a..1, q s ^ 2) ≤ 8 * (∫ s in a..1, q' s ^ 2) + 4 * A ^ 2 := by
+  have hqa_sq : q a ^ 2 ≤ A ^ 2 := by
+    rw [← sq_abs]; exact pow_le_pow_left₀ (abs_nonneg _) ha_bd 2
+  have hpt : ∀ s ∈ Set.Icc a 1, q s ^ 2 ≤ 4 * (∫ τ in a..1, q' τ ^ 2) + 2 * A ^ 2 := by
     intro s hs
-    have hftc : (∫ τ in s..1, q' τ) = q 1 - q s :=
-      intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hs.2
-        (hq_cont.mono (Set.Icc_subset_Icc_left hs.1))
-        (fun τ hτ => hderiv τ ⟨lt_of_le_of_lt hs.1 hτ.1, hτ.2⟩)
-        (intervalIntegrable_of_continuousOn_Icc hs.2
-          (hq'_cont.mono (Set.Icc_subset_Icc_left hs.1)))
-    rw [h1, zero_sub] at hftc
-    have hsq_eq : q s ^ 2 = (∫ τ in s..1, q' τ) ^ 2 := by rw [hftc]; ring
-    rw [hsq_eq]
-    have hcs := intervalIntegral_sq_le hs.2 (hq'_cont.mono (Set.Icc_subset_Icc_left hs.1))
+    have hftc : (∫ τ in a..s, q' τ) = q s - q a :=
+      intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hs.1
+        (hq_cont.mono (Set.Icc_subset_Icc_right hs.2))
+        (fun τ hτ => hderiv τ ⟨hτ.1, lt_of_lt_of_le hτ.2 hs.2⟩)
+        (intervalIntegrable_of_continuousOn_Icc hs.1
+          (hq'_cont.mono (Set.Icc_subset_Icc_right hs.2)))
+    have hqs_eq : q s = q a + ∫ τ in a..s, q' τ := by linarith
+    have hsq_le : q s ^ 2 ≤ 2 * q a ^ 2 + 2 * (∫ τ in a..s, q' τ) ^ 2 := by
+      rw [hqs_eq]; nlinarith [sq_nonneg (q a - ∫ τ in a..s, q' τ)]
+    have hcs := intervalIntegral_sq_le hs.1 (hq'_cont.mono (Set.Icc_subset_Icc_right hs.2))
     have hq'2 : ContinuousOn (fun τ => q' τ ^ 2) (Set.Icc a 1) := hq'_cont.pow 2
     have hsp := intervalIntegral.integral_add_adjacent_intervals
       (intervalIntegrable_of_continuousOn_Icc hs.1 (hq'2.mono (Set.Icc_subset_Icc_right hs.2)))
@@ -899,17 +877,17 @@ private lemma poincare_from_one_subinterval {q q' : ℝ → ℝ} {a : ℝ}
       intervalIntegral.integral_nonneg hs.1 fun _ _ => sq_nonneg _
     have hnn2 : 0 ≤ ∫ τ in s..1, q' τ ^ 2 :=
       intervalIntegral.integral_nonneg hs.2 fun _ _ => sq_nonneg _
-    have hlen : 1 - s ≤ 2 := by linarith [hs.1, ha]
-    nlinarith [hcs, hsp, hnn1, hnn2, hlen]
+    have hlen : s - a ≤ 2 := by linarith [hs.2, ha]
+    nlinarith [hsq_le, hqa_sq, hcs, hsp, hnn1, hnn2, hlen]
   have hm := intervalIntegral.integral_mono_on hab
     (intervalIntegrable_of_continuousOn_Icc hab (hq_cont.pow 2))
-    (intervalIntegrable_const (c := 2 * ∫ τ in a..1, q' τ ^ 2)) hpt
-  change (∫ s in a..1, q s ^ 2) ≤ ∫ _ in a..1, (2 * ∫ τ in a..1, q' τ ^ 2) at hm
+    (intervalIntegrable_const (c := 4 * (∫ τ in a..1, q' τ ^ 2) + 2 * A ^ 2)) hpt
+  change (∫ s in a..1, q s ^ 2) ≤ ∫ _ in a..1, (4 * (∫ τ in a..1, q' τ ^ 2) + 2 * A ^ 2) at hm
   rw [intervalIntegral.integral_const, smul_eq_mul] at hm
   have hnn : 0 ≤ ∫ τ in a..1, q' τ ^ 2 :=
     intervalIntegral.integral_nonneg hab fun _ _ => sq_nonneg _
   have hlen : 1 - a ≤ 2 := by linarith [ha]
-  nlinarith [hm, hnn, hlen]
+  nlinarith [hm, hnn, hlen, hA]
 
 private lemma axial_curl_1d_energy_delta
     {ψ ψ' ψ'' : ℝ → ℝ} {g g' : Fin 3 → ℝ → ℝ} {M₂ M_g : ℝ}
@@ -922,7 +900,7 @@ private lemma axial_curl_1d_energy_delta
     (hd_ψ : ∀ s ∈ Set.Ioo (-1 : ℝ) 1, HasDerivAt ψ (ψ' s) s)
     (hd_ψ' : ∀ s ∈ Set.Ioo (-1 : ℝ) 1, HasDerivAt ψ' (ψ'' s) s)
     (hd_g : ∀ k, ∀ s ∈ Set.Ioo (-1 : ℝ) 1, HasDerivAt (g k) (g' k s) s)
-    (hψ_n1 : ψ (-1) = 0) (hψ'_n1 : ψ' (-1) = 0) (hψ_1 : ψ 1 = 0)
+    (hψ_n1 : ψ (-1) = 0) (hψ'_n1 : ψ' (-1) = 0)
     (hg_n1 : ∀ k, g k (-1) = 0)
     (hB_ψ'' : ∀ s ∈ Set.Icc (-1 : ℝ) 1, |ψ'' s| ≤ M₂)
     (hB_g' : ∀ k, ∀ s ∈ Set.Icc (-1 : ℝ) 1, |g' k s| ≤ (1 + s) * M_g)
@@ -933,9 +911,12 @@ private lemma axial_curl_1d_energy_delta
       (((1 + s) * (1 - s ^ 2) * ψ'' s + 2 * (1 + s) * ψ' s - 2 * ψ s) * q' s / (1 + s) ^ 2 +
         ∑ k : Fin 3, (g k s * g' k s / (1 + s) ^ 2 - g k s ^ 2 / (1 + s) ^ 3))
     (∫ s in (-1 + δ : ℝ)..1, (4 - s) * q' s ^ 2) - (4 * M₂ ^ 2 + 3 * M_g ^ 2) * δ ≤ I_lhs ∧
-    (∫ s in (-1 + δ : ℝ)..1, q s ^ 2) ≤ 4 * (∫ s in (-1 + δ : ℝ)..1, q' s ^ 2) ∧
-    (∫ s in (-1 + δ : ℝ)..1, ψ s ^ 2) ≤ 16 * (∫ s in (-1 + δ : ℝ)..1, q' s ^ 2) ∧
-    (∫ s in (-1 + δ : ℝ)..1, ψ' s ^ 2) ≤ 16 * (∫ s in (-1 + δ : ℝ)..1, q' s ^ 2) := by
+    (∫ s in (-1 + δ : ℝ)..1, q s ^ 2) ≤
+      8 * (∫ s in (-1 + δ : ℝ)..1, q' s ^ 2) + 4 * M₂ ^ 2 * δ ∧
+    (∫ s in (-1 + δ : ℝ)..1, ψ s ^ 2) ≤
+      32 * (∫ s in (-1 + δ : ℝ)..1, q' s ^ 2) + 16 * M₂ ^ 2 * δ ∧
+    (∫ s in (-1 + δ : ℝ)..1, ψ' s ^ 2) ≤
+      24 * (∫ s in (-1 + δ : ℝ)..1, q' s ^ 2) + 8 * M₂ ^ 2 * δ := by
   intro q q' I_lhs
   have hab : -1 + δ ≤ (1 : ℝ) := by linarith
   have hsub : Set.Icc (-1 + δ : ℝ) 1 ⊆ Set.Icc (-1 : ℝ) 1 :=
@@ -1097,8 +1078,22 @@ private lemma axial_curl_1d_energy_delta
       ((continuousOn_const.sub continuous_id.continuousOn).mul (hq'_c.pow 2))
   change (∫ s in (-1 + δ : ℝ)..1, (F_lhs s - (4 - s) * q' s ^ 2)) = E 1 - E (-1 + δ) at hftc
   rw [intervalIntegral.integral_sub hi_F hi_4q] at hftc
-  have hpoin := poincare_from_one_subinterval (by linarith) hab hq_c hq'_c hd_q
-    (by dsimp [q]; rw [hψ_1, zero_div])
+  have hqa_bd : |q (-1 + δ)| ≤ δ * M₂ := by
+    have hs_δ : -1 + δ ∈ Set.Icc (-1 : ℝ) 1 := ⟨by linarith, by linarith⟩
+    have h1p_δ : 1 + (-1 + δ) = δ := by ring
+    have hψ_δ := abs_le_sq_one_add_mul_1d hM₂ hψ_c hψ'_c hψ''_c hd_ψ hd_ψ' hψ_n1 hψ'_n1 hB_ψ''
+      (-1 + δ) hs_δ
+    rw [h1p_δ] at hψ_δ
+    dsimp [q]; rw [h1p_δ, abs_div, abs_of_pos hδ0, div_le_iff₀ hδ0]
+    linarith
+  have hpoin_raw := poincare_from_left_subinterval (by linarith) hab (by positivity : 0 ≤ δ * M₂)
+    hq_c hq'_c hd_q hqa_bd
+  have hpoin : (∫ s in (-1 + δ : ℝ)..1, q s ^ 2) ≤
+      8 * (∫ s in (-1 + δ : ℝ)..1, q' s ^ 2) + 4 * M₂ ^ 2 * δ := by
+    have hδ2 : (δ * M₂) ^ 2 ≤ M₂ ^ 2 * δ := by
+      have : δ ^ 2 ≤ δ := by nlinarith
+      nlinarith [sq_nonneg M₂]
+    linarith
   have hψ_le : (∫ s in (-1 + δ : ℝ)..1, ψ s ^ 2) ≤ 4 * ∫ s in (-1 + δ : ℝ)..1, q s ^ 2 := by
     have hm := intervalIntegral.integral_mono_on hab
       (intervalIntegrable_of_continuousOn_Icc hab ((hψ_c.mono hsub).pow 2))
@@ -1143,7 +1138,7 @@ private lemma axial_curl_1d_grad_ibp_delta
     (hψ''_c : ContinuousOn ψ'' (Set.Icc (-1 : ℝ) 1))
     (hd_ψ : ∀ s ∈ Set.Ioo (-1 : ℝ) 1, HasDerivAt ψ (ψ' s) s)
     (hd_ψ' : ∀ s ∈ Set.Ioo (-1 : ℝ) 1, HasDerivAt ψ' (ψ'' s) s)
-    (hψ_n1 : ψ (-1) = 0) (hψ_1 : ψ 1 = 0)
+    (hψ_n1 : ψ (-1) = 0)
     (hB_ψ' : ∀ s ∈ Set.Icc (-1 : ℝ) 1, |ψ' s| ≤ M₁)
     {δ : ℝ} (hδ0 : 0 < δ) (hδ1 : δ ≤ 1) :
     -(∫ s in (-1 + δ : ℝ)..1,
@@ -1180,7 +1175,7 @@ private lemma axial_curl_1d_grad_ibp_delta
     dsimp [B']; ring
   have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hab hB_c hd_B
     (intervalIntegrable_of_continuousOn_Icc hab hB'_c)
-  have hB1 : B 1 = 0 := by simp [B, hψ_1]
+  have hB1 : B 1 = 0 := by simp [B]
   have hB_δ : |B (-1 + δ)| ≤ 3 * M₁ ^ 2 * δ := by
     have hs_δ : -1 + δ ∈ Set.Icc (-1 : ℝ) 1 := ⟨by linarith, by linarith⟩
     have hψ_δ := abs_le_one_add_mul_1d hM₁ hψ_c hψ'_c hd_ψ hψ_n1 hB_ψ' (-1 + δ) hs_δ
@@ -1343,13 +1338,12 @@ theorem w1_axial_curl_wave_energy {Ψ : Spacetime4 → ℝ} {M_c : ℝ} (hMc : 0
     (hΨ : ContDiffOn ℝ 3 Ψ SelfSimilarDoubleCone)
     (hIn0 : ∀ x ∈ IncomingNullCone, Ψ x = 0)
     (hIn1 : ∀ x ∈ IncomingNullCone, dtWithin Ψ x = 0)
-    (hOut0 : ∀ x ∈ OutgoingNullCone, Ψ x = 0)
     (hEq : ∀ x ∈ UnitRadiusDoubleConeSlice,
       |(1 + x 0) * (1 - x 0 ^ 2) * dt2Within Ψ x + 2 * (1 + x 0) * dtWithin Ψ x -
         2 * Ψ x - (1 + x 0) * sphereLapWithin Ψ x| ≤ (1 + x 0) ^ 2 * M_c) :
-    w1L2Sq Ψ ≤ 16 * M_c ^ 2 ∧
-    w1L2Sq (dtWithin Ψ) ≤ 16 * M_c ^ 2 ∧
-    (∀ m : Fin 3, w1L2Sq (so3DerivWithin m Ψ) ≤ 176 * M_c ^ 2) := by
+    w1L2Sq Ψ ≤ 32 * M_c ^ 2 ∧
+    w1L2Sq (dtWithin Ψ) ≤ 24 * M_c ^ 2 ∧
+    (∀ m : Fin 3, w1L2Sq (so3DerivWithin m Ψ) ≤ 296 * M_c ^ 2) := by
   have hΨ2 : ContDiffOn ℝ 2 Ψ SelfSimilarDoubleCone := hΨ.of_le (by norm_num)
   have hΨ1 : ContDiffOn ℝ 1 Ψ SelfSimilarDoubleCone := hΨ.of_le (by norm_num)
   have hdt2 : ContDiffOn ℝ 2 (dtWithin Ψ) SelfSimilarDoubleCone := contDiffOn_dtWithin (n := 2) hΨ
@@ -1408,17 +1402,17 @@ theorem w1_axial_curl_wave_energy {Ψ : Spacetime4 → ℝ} {M_c : ℝ} (hMc : 0
   have hsub_all : ∀ δ : ℝ, 0 < δ → δ ≤ 1 →
       (∫ s in (-1 + δ : ℝ)..1,
         sphereAvg (fun t u φ => (Ψ (unitRadiusEmbed t u φ) / max (1 + t) δ) ^ 2) s) ≤
-        4 * M_c ^ 2 + 8 * C_err * δ ∧
+        8 * M_c ^ 2 + 18 * C_err * δ ∧
       (∫ s in (-1 + δ : ℝ)..1,
         sphereAvg (fun t u φ => Ψ (unitRadiusEmbed t u φ) ^ 2) s) ≤
-        16 * M_c ^ 2 + 32 * C_err * δ ∧
+        32 * M_c ^ 2 + 72 * C_err * δ ∧
       (∫ s in (-1 + δ : ℝ)..1,
         sphereAvg (fun t u φ => dtWithin Ψ (unitRadiusEmbed t u φ) ^ 2) s) ≤
-        16 * M_c ^ 2 + 32 * C_err * δ ∧
+        24 * M_c ^ 2 + 52 * C_err * δ ∧
       (∀ m : Fin 3,
         (∫ s in (-1 + δ : ℝ)..1,
           sphereAvg (fun t u φ => so3DerivWithin m Ψ (unitRadiusEmbed t u φ) ^ 2) s) ≤
-          176 * M_c ^ 2 + (336 * C_err + 12 * M₁ ^ 2) * δ) := by
+          296 * M_c ^ 2 + (636 * C_err + 12 * M₁ ^ 2) * δ) := by
     intro δ hδ0 hδ1
     have hab : -1 + δ ≤ (1 : ℝ) := by linarith
     have ha : -1 ≤ -1 + δ := by linarith
@@ -1561,11 +1555,11 @@ theorem w1_axial_curl_wave_energy {Ψ : Spacetime4 → ℝ} {M_c : ℝ} (hMc : 0
         (∫ s in (-1 + δ : ℝ)..1, 3 * Qp s u φ ^ 2) ≤
           (∫ s in (-1 + δ : ℝ)..1, Fib_lhs s u φ) + C_err * δ ∧
         (∫ s in (-1 + δ : ℝ)..1, Q0 s u φ ^ 2) ≤
-          ∫ s in (-1 + δ : ℝ)..1, 4 * Qp s u φ ^ 2 ∧
+          (∫ s in (-1 + δ : ℝ)..1, 8 * Qp s u φ ^ 2) + C_err * δ ∧
         (∫ s in (-1 + δ : ℝ)..1, Ψ (unitRadiusEmbed s u φ) ^ 2) ≤
-          ∫ s in (-1 + δ : ℝ)..1, 16 * Qp s u φ ^ 2 ∧
+          (∫ s in (-1 + δ : ℝ)..1, 32 * Qp s u φ ^ 2) + 4 * (C_err * δ) ∧
         (∫ s in (-1 + δ : ℝ)..1, dtWithin Ψ (unitRadiusEmbed s u φ) ^ 2) ≤
-          ∫ s in (-1 + δ : ℝ)..1, 16 * Qp s u φ ^ 2 := by
+          (∫ s in (-1 + δ : ℝ)..1, 24 * Qp s u φ ^ 2) + 2 * (C_err * δ) := by
       intro u hu φ hφ
       have h1d := axial_curl_1d_energy_delta
         (ψ := fun s => Ψ (unitRadiusEmbed s u φ))
@@ -1584,7 +1578,6 @@ theorem w1_axial_curl_wave_energy {Ψ : Spacetime4 → ℝ} {M_c : ℝ} (hMc : 0
         (fun k s hs => (Cg k).hasDerivAt_s hs hu φ)
         (hIn0 _ (unitRadiusEmbed_neg_one_mem_incomingNullCone hu φ))
         (hIn1 _ (unitRadiusEmbed_neg_one_mem_incomingNullCone hu φ))
-        (hOut0 _ (unitRadiusEmbed_one_mem_outgoingNullCone hu φ))
         (fun k => hg_in0 k _ (unitRadiusEmbed_neg_one_mem_incomingNullCone hu φ))
         (fun s hs => hd2t_rec.abs_le ⟨spatialRadiusSq_unitRadiusEmbed s hu φ, abs_le.mpr hs⟩)
         (fun k s hs => by
@@ -1641,7 +1634,9 @@ theorem w1_axial_curl_wave_energy {Ψ : Spacetime4 → ℝ} {M_c : ℝ} (hMc : 0
       rw [hc_fib] at h1
       rw [hc_q0, hc_qp, ← intervalIntegral.integral_const_mul] at h2
       rw [hc_qp, ← intervalIntegral.integral_const_mul] at h3 h4
-      exact ⟨by dsimp [C_err]; linarith, h2, h3, h4⟩
+      have hMg2_nn : 0 ≤ M_g ^ 2 * δ := by positivity
+      exact ⟨by dsimp [C_err]; linarith, by dsimp [C_err]; linarith,
+        by dsimp [C_err]; linarith, by dsimp [C_err]; linarith⟩
     -- Integrate over S² to bound I_Qp, I_Q0, I_Ψ, I_dtΨ:
     have hI_lhs : 3 * (∫ s in (-1 + δ : ℝ)..1, sphereAvg (fun t u φ => Qp t u φ ^ 2) s) ≤
         (∫ s in (-1 + δ : ℝ)..1, sphereAvg Fib_lhs s) + 2 * (C_err * δ) := by
@@ -1708,31 +1703,31 @@ theorem w1_axial_curl_wave_energy {Ψ : Spacetime4 → ℝ} {M_c : ℝ} (hMc : 0
         M_c ^ 2 + 2 * C_err * δ := by
       nlinarith [hI_lhs, hI_rhs, hI_eq, sq_nonneg M_c]
     have hQ0_bd : (∫ s in (-1 + δ : ℝ)..1, sphereAvg (fun t u φ => Q0 t u φ ^ 2) s) ≤
-        4 * M_c ^ 2 + 8 * C_err * δ := by
-      have hm := subinterval_sphereAvg_le_of_fiber_le ha hab
+        8 * M_c ^ 2 + 18 * C_err * δ := by
+      have hm := subinterval_sphereAvg_le_of_fiber_le_add_const ha hab
         (contOnSub_of_contOnCube ha (hQ0_c.pow 2))
-        (contOnSub_of_contOnCube ha ((ContOnCube.const 4).mul (hQp_c.pow 2)))
+        (contOnSub_of_contOnCube ha ((ContOnCube.const 8).mul (hQp_c.pow 2)))
         fun u hu φ hφ => (hfib_all u hu φ hφ).2.1
-      simp_rw [sphereAvg_s_mul (fun _ => (4 : ℝ))] at hm
+      simp_rw [sphereAvg_s_mul (fun _ => (8 : ℝ))] at hm
       rw [intervalIntegral.integral_const_mul] at hm
       linarith
     have hΨ_bd : (∫ s in (-1 + δ : ℝ)..1, sphereAvg (fun t u φ => Ψ (unitRadiusEmbed t u φ) ^ 2) s) ≤
-        16 * M_c ^ 2 + 32 * C_err * δ := by
-      have hm := subinterval_sphereAvg_le_of_fiber_le ha hab
+        32 * M_c ^ 2 + 72 * C_err * δ := by
+      have hm := subinterval_sphereAvg_le_of_fiber_le_add_const ha hab
         (contOnSub_of_contOnCube ha hΨ2_c)
-        (contOnSub_of_contOnCube ha ((ContOnCube.const 16).mul (hQp_c.pow 2)))
+        (contOnSub_of_contOnCube ha ((ContOnCube.const 32).mul (hQp_c.pow 2)))
         fun u hu φ hφ => (hfib_all u hu φ hφ).2.2.1
-      simp_rw [sphereAvg_s_mul (fun _ => (16 : ℝ))] at hm
+      simp_rw [sphereAvg_s_mul (fun _ => (32 : ℝ))] at hm
       rw [intervalIntegral.integral_const_mul] at hm
       linarith
     have hdt_bd : (∫ s in (-1 + δ : ℝ)..1,
           sphereAvg (fun t u φ => dtWithin Ψ (unitRadiusEmbed t u φ) ^ 2) s) ≤
-        16 * M_c ^ 2 + 32 * C_err * δ := by
-      have hm := subinterval_sphereAvg_le_of_fiber_le ha hab
+        24 * M_c ^ 2 + 52 * C_err * δ := by
+      have hm := subinterval_sphereAvg_le_of_fiber_le_add_const ha hab
         (contOnSub_of_contOnCube ha hdt2_c)
-        (contOnSub_of_contOnCube ha ((ContOnCube.const 16).mul (hQp_c.pow 2)))
+        (contOnSub_of_contOnCube ha ((ContOnCube.const 24).mul (hQp_c.pow 2)))
         fun u hu φ hφ => (hfib_all u hu φ hφ).2.2.2
-      simp_rw [sphereAvg_s_mul (fun _ => (16 : ℝ))] at hm
+      simp_rw [sphereAvg_s_mul (fun _ => (24 : ℝ))] at hm
       rw [intervalIntegral.integral_const_mul] at hm
       linarith
     refine ⟨hQ0_bd, hΨ_bd, hdt_bd, fun m => ?_⟩
@@ -1882,7 +1877,6 @@ theorem w1_axial_curl_wave_energy {Ψ : Spacetime4 → ℝ} {M_c : ℝ} (hMc : 0
             (fun s hs => CΨ.hasDerivAt_s hs hu φ)
             (fun s hs => Cdt.hasDerivAt_s hs hu φ)
             (hIn0 _ (unitRadiusEmbed_neg_one_mem_incomingNullCone hu φ))
-            (hOut0 _ (unitRadiusEmbed_one_mem_outgoingNullCone hu φ))
             (fun s hs => hdt_rec.abs_le ⟨spatialRadiusSq_unitRadiusEmbed s hu φ, abs_le.mpr hs⟩)
             hδ0 hδ1
           have hc_lhs : (∫ s in (-1 + δ : ℝ)..1, -L_q0 s u φ) =

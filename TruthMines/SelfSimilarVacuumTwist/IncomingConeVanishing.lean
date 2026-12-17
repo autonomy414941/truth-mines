@@ -683,38 +683,6 @@ theorem dnTrG_fgVDNLinearWave_eq_zero {x : Spacetime4} (hx : x ∈ SpatialNonzer
   field_simp [hr_ne]
   ring
 
-/-- Vanishing outgoing shift `fgVDNLinearWave(L_+, P_i) = 0` along `OutgoingNullCone = {r > 0, t = r}`
-(4D Cartesian lift of `fgVDN_shiftPhi(0, v, θ) = 0`). -/
-theorem fgVDNLinearWave_outgoing_shift_eq_zero {x : Spacetime4}
-    (hx : x ∈ OutgoingNullCone) (i : Fin 3) :
-    bilinearEval (fgVDNLinearWave x) (outgoingNullGen x) (sphereProjVec i x) = 0 := by
-  have hx_sp : x ∈ SpatialNonzero := hx.1
-  have hr_pos : 0 < spatialRadius x := Real.sqrt_pos.mpr hx_sp
-  have hr_ne : spatialRadius x ≠ 0 := ne_of_gt hr_pos
-  have hr2_eq : x 1 ^ 2 + x 2 ^ 2 + x 3 ^ 2 = spatialRadius x ^ 2 :=
-    (Real.sq_sqrt (le_of_lt hx_sp)).symm
-  unfold bilinearEval
-  simp only [Fin.sum_univ_four,
-    fgVDNLinearWave, Matrix.add_apply, lieDerivMetric, Matrix.of_apply,
-    partialDeriv_const, mul_zero, zero_add,
-    partialDeriv_fgVDNGaugeVec_eq hx_sp, partialDeriv_fgVShiftCartesianAngle_eq hx_sp,
-    fgAxialQuadrupoleWave, fgWaveFactor1, fgVShiftCartesianAngle,
-    azimuthalKillingVec, outgoingNullGen, minkowskiMetric]
-  rw [show spatialRadiusSq x = spatialRadius x ^ 2 from (Real.sq_sqrt (le_of_lt hx_sp)).symm, hx.2]
-  fin_cases i
-  · simp [sphereProjVec, show spatialRadiusSq x = spatialRadius x ^ 2 from
-      (Real.sq_sqrt (le_of_lt hx_sp)).symm]
-    field_simp [hr_ne]
-    linear_combination (4 * x 2 * x 3 * spatialRadius x ^ 2) * hr2_eq
-  · simp [sphereProjVec, show spatialRadiusSq x = spatialRadius x ^ 2 from
-      (Real.sq_sqrt (le_of_lt hx_sp)).symm]
-    field_simp [hr_ne]
-    linear_combination (-4 * x 1 * x 3 * spatialRadius x ^ 2) * hr2_eq
-  · simp [sphereProjVec, show spatialRadiusSq x = spatialRadius x ^ 2 from
-      (Real.sq_sqrt (le_of_lt hx_sp)).symm]
-    field_simp [hr_ne]
-    ring
-
 /-- Explicit eikonal sphere-tangent vector `Y_g(x) = ∑_{j : Fin 3} ((g x)⁻¹ *ᵥ du)_j.succ • P_j(x)`
 realizing `eikonal_null_frame_identity` as a smooth algebraic expression in `(g x)⁻¹`. -/
 noncomputable def eikonalTangentVec (g : Spacetime4 → MetricTensor4) (x : Spacetime4) :
@@ -1343,61 +1311,6 @@ theorem partialDerivWithin_cone_comm {F : Spacetime4 → ℝ}
     partialDerivWithin_second_eq_on_interior F β α hx]
   exact partialDeriv_comm_of_contDiffAt
     (hF.contDiffAt (selfSimilarDoubleCone_mem_nhds_of_interior hx)) α β
-
-/-- Non-perturbative outgoing shift and `q_{vv}` vanishing of `R = g - (η + ε • fgVDNLinearWave)`
-along `OutgoingNullCone` whenever `HasOutgoingFGGeometry g` holds. -/
-theorem remainder_outgoing_shift_and_qvv_eq_zero {g : Spacetime4 → MetricTensor4} (ε : ℝ)
-    (hg : IsVShiftDoubleNullVacuumMetric g) (hOut : HasOutgoingFGGeometry g) :
-    (∀ x ∈ OutgoingNullCone, ∀ i : Fin 3,
-      dnShift (fun y => g y - (minkowskiMetric + ε • fgVDNLinearWave y)) i x = 0) ∧
-    (∀ x ∈ OutgoingNullCone,
-      dnQvv (fun y => g y - (minkowskiMetric + ε • fgVDNLinearWave y)) x = 0) := by
-  have hshift_g := (hasOutgoingFGGeometry_iff_shift_eq_zero hg).mp hOut
-  refine ⟨?_, ?_⟩
-  · intro x hx i
-    have hg0 := hshift_g x hx i
-    have hm0 := bilinearEval_minkowski_outgoing_of_isSphereTangentVec
-      (isSphereTangentVec_sphereProjVec i hx.1)
-    have hf0 := fgVDNLinearWave_outgoing_shift_eq_zero hx i
-    unfold dnShift bilinearEval at hg0 hm0 hf0 ⊢
-    simp only [Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul,
-      Fin.sum_univ_four] at hg0 hm0 hf0 ⊢
-    linear_combination -(hg0 - hm0 - ε * hf0)
-  · intro x hx
-    have hx_cone := outgoingNullCone_subset_selfSimilarDoubleCone hx
-    have hq_g : bilinearEval (g x) (outgoingNullGen x) (outgoingNullGen x) = 0 :=
-      (outgoingNullGen_quad_nonneg_and_eq_zero_iff hg hx_cone).2.mpr (hshift_g x hx)
-    have hm0 := bilinearEval_minkowski_outgoingNullGen_self hx.1
-    have hf0 := fgVDNLinearWave_quad_outgoingNullGen hx.1
-    rw [← bilinearEval_eq_dotProduct_mulVec] at hf0
-    unfold dnQvv
-    unfold bilinearEval at hq_g hm0 hf0 ⊢
-    simp only [Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul,
-      Fin.sum_univ_four] at hq_g hm0 hf0 ⊢
-    linear_combination hq_g - hm0 - ε * hf0
-
-theorem remainder_outgoing_psi_eq_zero {g : Spacetime4 → MetricTensor4} (ε : ℝ)
-    (hgC1 : ∀ μ ν : Fin 4, ContDiffOn ℝ 1 (fun y => g y μ ν) SelfSimilarDoubleCone)
-    (hg : IsVShiftDoubleNullVacuumMetric g) (hOut : HasOutgoingFGGeometry g) :
-    (∀ x ∈ OutgoingNullCone,
-      dnPsiCurl (fun y => g y - (minkowskiMetric + ε • fgVDNLinearWave y)) x = 0) ∧
-    (∀ x ∈ OutgoingNullCone,
-      dnPsiDiv (fun y => g y - (minkowskiMetric + ε • fgVDNLinearWave y)) x = 0) := by
-  let R := fun y => g y - (minkowskiMetric + ε • fgVDNLinearWave y)
-  have hR_pert := isVShiftDoubleNullLinearPerturbation_remainder le_rfl ε hgC1 hg
-  have hS0 := (remainder_outgoing_shift_and_qvv_eq_zero ε hg hOut).1
-  have hso3 : ∀ i k : Fin 3, ∀ x ∈ OutgoingNullCone, so3DerivWithin k (dnShift R i) x = 0 :=
-    fun i k x hx => so3DerivWithin_eq_zero_on_outgoingNullCone k
-      (contDiffOn_dnShift hR_pert.cn i) (fun y hy => hS0 y hy i) hx
-  refine ⟨?_, ?_⟩
-  · intro x hx
-    unfold dnPsiCurl
-    exact Finset.sum_eq_zero fun k _ => hso3 k k x hx
-  · intro x hx
-    unfold dnPsiDiv
-    refine Finset.sum_eq_zero fun i _ => ?_
-    rw [sphereProjDerivWithin_eq_cross_so3DerivWithin i (dnShift R i) hx.1]
-    fin_cases i <;> simp [hso3 _ _ x hx]
 
 theorem smul_mem_incomingNullCone {x : Spacetime4} (hx : x ∈ IncomingNullCone)
     {c : ℝ} (hc : 0 < c) :

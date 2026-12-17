@@ -1144,41 +1144,6 @@ theorem w1L2Sq_nonneg {F : Spacetime4 → ℝ} (hF : ContinuousOn F SelfSimilarD
   exact intervalIntegral.integral_nonneg hle fun s hs =>
     hcube.sphereAvg_nonneg hs fun _ _ _ _ => sq_nonneg _
 
-theorem w1L2Sq_le_four_sup_sq {F : Spacetime4 → ℝ} {B : ℝ} (_hB : 0 ≤ B)
-    (hF : ContinuousOn F SelfSimilarDoubleCone)
-    (hsup : ∀ x ∈ UnitRadiusDoubleConeSlice, |F x| ≤ B) :
-    w1L2Sq F ≤ 4 * B ^ 2 := by
-  have hle : (-1 : ℝ) ≤ 1 := by norm_num
-  have hcube : ContOnCube (fun t u φ => F (unitRadiusEmbed t u φ) ^ 2) :=
-    (ContOnCube.embed hF).pow 2
-  have hconst : ContOnCube (fun _ _ _ => B ^ 2) := ContOnCube.const (B ^ 2)
-  have hs_le2 : ∀ s ∈ Set.Icc (-1 : ℝ) 1,
-      sphereAvg (fun t u φ => F (unitRadiusEmbed t u φ) ^ 2) s ≤ 2 * B ^ 2 := by
-    intro s hs
-    have h1 := hcube.sphereAvg_mono hconst hs fun u hu φ _ => by
-      have hmem : unitRadiusEmbed s u φ ∈ UnitRadiusDoubleConeSlice :=
-        ⟨spatialRadiusSq_unitRadiusEmbed s hu φ, abs_le.mpr hs⟩
-      have habs := hsup _ hmem
-      calc F (unitRadiusEmbed s u φ) ^ 2 = |F (unitRadiusEmbed s u φ)| ^ 2 := (sq_abs _).symm
-        _ ≤ B ^ 2 := sq_le_sq' (by linarith [abs_nonneg (F (unitRadiusEmbed s u φ))]) habs
-    have h2 : sphereAvg (fun _ _ _ => B ^ 2) s = 2 * B ^ 2 := by
-      unfold sphereAvg azimuthalAvg
-      simp only [intervalIntegral.integral_const, smul_eq_mul, sub_zero]
-      field_simp [Real.pi_ne_zero]
-      ring
-    rw [← h2]
-    exact h1
-  unfold w1L2Sq
-  have hint1 : IntervalIntegrable
-      (sphereAvg (fun t u φ => F (unitRadiusEmbed t u φ) ^ 2)) volume (-1 : ℝ) 1 :=
-    intervalIntegrable_of_continuousOn_Icc hle hcube.continuousOn_sphereAvg
-  have hint2 : IntervalIntegrable (fun _ : ℝ => 2 * B ^ 2) volume (-1 : ℝ) 1 :=
-    intervalIntegrable_const
-  have hmono := intervalIntegral.integral_mono_on hle hint1 hint2 hs_le2
-  have hval : (∫ _ in (-1 : ℝ)..1, (2 * B ^ 2)) = 4 * B ^ 2 := by
-    simp; ring
-  linarith
-
 /-- Explicit `SO(3)` rotation curve around coordinate axis `k : Fin 3` preserving `x 0` and
 `spatialRadiusSq`. -/
 noncomputable def so3RotCurve (k : Fin 3) (x : Spacetime4) (θ : ℝ) : Spacetime4 :=
@@ -1280,48 +1245,6 @@ theorem so3DerivWithin_eq_zero_on_incomingNullCone (k : Fin 3) {U : Spacetime4 �
   rw [← hexp]
   exact heq
 
-/-- Any `C¹` scalar field `U` on `SelfSimilarDoubleCone` vanishing on `OutgoingNullCone` has
-vanishing `SO(3)` derivatives along `OutgoingNullCone`. -/
-theorem so3DerivWithin_eq_zero_on_outgoingNullCone (k : Fin 3) {U : Spacetime4 → ℝ}
-    (hU : ContDiffOn ℝ 1 U SelfSimilarDoubleCone)
-    (hzero : ∀ x ∈ OutgoingNullCone, U x = 0)
-    {x : Spacetime4} (hx : x ∈ OutgoingNullCone) :
-    so3DerivWithin k U x = 0 := by
-  have hx_cone := outgoingNullCone_subset_selfSimilarDoubleCone hx
-  have hd : DifferentiableWithinAt ℝ U SelfSimilarDoubleCone x :=
-    (hU x hx_cone).differentiableWithinAt one_ne_zero
-  have hfd := hd.hasFDerivWithinAt
-  have hmem_rot : ∀ θ : ℝ, so3RotCurve k x θ ∈ OutgoingNullCone := by
-    intro θ
-    have hr2 := spatialRadiusSq_so3RotCurve k x θ
-    have ht0 : so3RotCurve k x θ 0 = x 0 := by fin_cases k <;> rfl
-    refine ⟨by rw [hr2]; exact hx.1, ?_⟩
-    rw [ht0, hx.2, spatialRadius, spatialRadius, hr2]
-  have hrot_cone : Set.MapsTo (so3RotCurve k x) Set.univ SelfSimilarDoubleCone :=
-    fun θ _ => outgoingNullCone_subset_selfSimilarDoubleCone (hmem_rot θ)
-  have hγ0 : so3RotCurve k x 0 = x := so3RotCurve_zero k x
-  rw [← hγ0] at hfd
-  have hcomp := (hfd.comp_hasDerivWithinAt 0
-    (hasDerivAt_so3RotCurve_zero k x).hasDerivWithinAt hrot_cone).hasDerivAt
-    Filter.univ_mem
-  have hconst_zero : (U ∘ so3RotCurve k x) = fun _ => (0 : ℝ) := by
-    funext θ; exact hzero _ (hmem_rot θ)
-  have h0_deriv : HasDerivAt (U ∘ so3RotCurve k x) 0 0 := by
-    rw [hconst_zero]; exact hasDerivAt_const 0 0
-  have heq := hcomp.unique h0_deriv
-  rw [hγ0] at heq
-  have hexp : (fderivWithin ℝ U SelfSimilarDoubleCone x) (so3Gen k x) = so3DerivWithin k U x := by
-    have hv : so3Gen k x = ∑ α : Fin 4, so3Gen k x α • Pi.single α (1 : ℝ) := by
-      ext β; simp [Pi.single_apply]
-    conv_lhs => arg 2; rw [hv]
-    rw [map_sum]
-    unfold so3DerivWithin
-    refine Finset.sum_congr rfl fun α _ => ?_
-    rw [map_smul, smul_eq_mul]
-    rfl
-  rw [← hexp]
-  exact heq
-
 /-- 1D Cauchy-Schwarz inequality `(∫_a^b g)^2 ≤ (b - a) * ∫_a^b g^2` for continuous functions. -/
 theorem intervalIntegral_sq_le {a b : ℝ} (hab : a ≤ b) {g : ℝ → ℝ}
     (hg : ContinuousOn g (Set.Icc a b)) :
@@ -1365,16 +1288,6 @@ theorem unitRadiusEmbed_neg_one_mem_incomingNullCone {u : ℝ}
   have hr2 := spatialRadiusSq_unitRadiusEmbed (-1) hu φ
   refine ⟨by rw [hr2]; norm_num, ?_⟩
   have hr : spatialRadius (unitRadiusEmbed (-1) u φ) = 1 := by
-    rw [spatialRadius, hr2, Real.sqrt_one]
-  rw [hr]
-  rfl
-
-theorem unitRadiusEmbed_one_mem_outgoingNullCone {u : ℝ}
-    (hu : u ∈ Set.Icc (-1 : ℝ) 1) (φ : ℝ) :
-    unitRadiusEmbed 1 u φ ∈ OutgoingNullCone := by
-  have hr2 := spatialRadiusSq_unitRadiusEmbed 1 hu φ
-  refine ⟨by rw [hr2]; norm_num, ?_⟩
-  have hr : spatialRadius (unitRadiusEmbed 1 u φ) = 1 := by
     rw [spatialRadius, hr2, Real.sqrt_one]
   rw [hr]
   rfl
@@ -1486,194 +1399,15 @@ theorem w1_poincare_incoming {U : Spacetime4 → ℝ}
   rw [hrhs] at hmain
   exact hmain
 
-/-- **3D Hardy Inequality at `OutgoingNullCone` (`s = +1`) on `W₁ = [-1, 1] × S²`**:
-for every `C¹` scalar field `U` on `SelfSimilarDoubleCone` vanishing on both `IncomingNullCone`
-and `OutgoingNullCone`, and every continuous `Q` on `SelfSimilarDoubleCone` satisfying
-`(1 - x 0) * Q x = U x` on `SelfSimilarDoubleCone`,
-`w1L2Sq Q ≤ 4 * w1L2Sq (∂_t U)`. -/
-theorem w1_hardy_outgoing {U Q : Spacetime4 → ℝ}
-    (hU : ContDiffOn ℝ 1 U SelfSimilarDoubleCone)
-    (hQ : ContinuousOn Q SelfSimilarDoubleCone)
-    (hIn : ∀ x ∈ IncomingNullCone, U x = 0)
-    (hOut : ∀ x ∈ OutgoingNullCone, U x = 0)
-    (hQU : ∀ x ∈ SelfSimilarDoubleCone, (1 - x 0) * Q x = U x) :
-    w1L2Sq Q ≤ 4 * w1L2Sq (fun x => partialDerivWithin SelfSimilarDoubleCone U 0 x) := by
-  let dtU : Spacetime4 → ℝ := fun x => partialDerivWithin SelfSimilarDoubleCone U 0 x
-  let CU : ConeJet1 (fun _ => 0) := ConeJet1.ofScalar hU
-  have hQ_cube : ContOnCube (fun s u φ => Q (unitRadiusEmbed s u φ) ^ 2) :=
-    (ContOnCube.embed hQ).pow 2
-  have hdt_cube : ContOnCube (fun s u φ => dtU (unitRadiusEmbed s u φ) ^ 2) :=
-    (ContOnCube.embed (contDiffOn_partialDerivWithin_succ (n := 0) hU 0).continuousOn).pow 2
-  have h4dt_cube : ContOnCube (fun s u φ => 4 * dtU (unitRadiusEmbed s u φ) ^ 2) :=
-    (ContOnCube.const 4).mul hdt_cube
-  have hle_u : (-1 : ℝ) ≤ 1 := by norm_num
-  have hmain := hQ_cube.integral_sphereAvg_le_of_fiber_le h4dt_cube fun u hu φ hφ => by
-    let f : ℝ → ℝ := fun s => U (unitRadiusEmbed s u φ)
-    let q : ℝ → ℝ := fun s => Q (unitRadiusEmbed s u φ)
-    let g : ℝ → ℝ := fun s => dtU (unitRadiusEmbed s u φ)
-    have hf_cont : ContinuousOn f (Set.Icc (-1 : ℝ) 1) :=
-      (ContOnCube.embed hU.continuousOn).continuousOn_s hu hφ
-    have hq_cont : ContinuousOn q (Set.Icc (-1 : ℝ) 1) :=
-      (ContOnCube.embed hQ).continuousOn_s hu hφ
-    have hg_cont : ContinuousOn g (Set.Icc (-1 : ℝ) 1) :=
-      (ContOnCube.embed
-        (contDiffOn_partialDerivWithin_succ (n := 0) hU 0).continuousOn).continuousOn_s hu hφ
-    have hf_neg1 : f (-1) = 0 := hIn _ (unitRadiusEmbed_neg_one_mem_incomingNullCone hu φ)
-    have hf_one : f 1 = 0 := hOut _ (unitRadiusEmbed_one_mem_outgoingNullCone hu φ)
-    have hq_eq : ∀ s ∈ Set.Icc (-1 : ℝ) 1, (1 - s) * q s = f s :=
-      fun s hs => hQU _ (unitRadiusEmbed_mem_selfSimilarDoubleCone hs hu φ)
-    obtain ⟨s_max, _, hs_max⟩ :=
-      isCompact_Icc.exists_isMaxOn (Set.nonempty_Icc.mpr hle_u) hg_cont.norm
-    let M : ℝ := ‖g s_max‖
-    have hM_nn : 0 ≤ M := norm_nonneg _
-    have hg_le_M : ∀ s ∈ Set.Icc (-1 : ℝ) 1, |g s| ≤ M := fun s hs => by
-      simpa [Real.norm_eq_abs, M] using isMaxOn_iff.mp hs_max s hs
-    have hdelta_bound : ∀ δ ∈ Set.Ioo (0 : ℝ) 1,
-        (∫ s in (-1 : ℝ)..(1 - δ), q s ^ 2) ≤
-          2 * M ^ 2 * δ + ∫ s in (-1 : ℝ)..1, 4 * g s ^ 2 := by
-      intro δ hδ
-      have hle_d : (-1 : ℝ) ≤ 1 - δ := by linarith [hδ.1, hδ.2]
-      have hsub_d : Set.Icc (-1 : ℝ) (1 - δ) ⊆ Set.Icc (-1 : ℝ) 1 :=
-        fun s hs => ⟨hs.1, by linarith [hs.2, hδ.1]⟩
-      have hprim_cont : ContinuousOn (fun s => f s ^ 2 / (1 - s)) (Set.Icc (-1 : ℝ) (1 - δ)) :=
-        ((hf_cont.pow 2).mono hsub_d).div
-          (continuous_const.sub continuous_id).continuousOn
-          fun s hs => by linarith [hs.2, hδ.1]
-      have hprim_deriv : ∀ s ∈ Set.Ioo (-1 : ℝ) (1 - δ),
-          HasDerivAt (fun τ => f τ ^ 2 / (1 - τ)) (q s ^ 2 + 2 * q s * g s) s := by
-        intro s hs
-        have hs_oo : s ∈ Set.Ioo (-1 : ℝ) 1 := ⟨hs.1, by linarith [hs.2, hδ.1]⟩
-        have hs_cc : s ∈ Set.Icc (-1 : ℝ) 1 := Set.Ioo_subset_Icc_self hs_oo
-        have hne : 1 - s ≠ 0 := by linarith [hs.2, hδ.1]
-        have hdf : HasDerivAt f (g s) s := CU.hasDerivAt_s hs_oo hu φ
-        have hd1ms : HasDerivAt (fun τ : ℝ => 1 - τ) (-1) s := by
-          have h1 := (hasDerivAt_const s (1 : ℝ)).fun_sub (hasDerivAt_id s)
-          refine h1.congr_deriv ?_
-          ring
-        have hdiv := (hdf.pow 2).div hd1ms hne
-        refine hdiv.congr_deriv ?_
-        have hfs : f s = (1 - s) * q s := (hq_eq s hs_cc).symm
-        dsimp [id]
-        rw [hfs]
-        field_simp [hne]
-        ring
-      have hint_rhs : IntervalIntegrable (fun s => q s ^ 2 + 2 * q s * g s) volume (-1 : ℝ) (1 - δ) :=
-        intervalIntegrable_of_continuousOn_Icc hle_d
-          (((hq_cont.pow 2).add ((continuousOn_const.mul hq_cont).mul hg_cont)).mono hsub_d)
-      have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le
-        hle_d hprim_cont hprim_deriv hint_rhs
-      rw [hf_neg1] at hftc
-      have hlow : ∀ s ∈ Set.Icc (-1 : ℝ) (1 - δ),
-          (1 / 2 : ℝ) * q s ^ 2 - 2 * g s ^ 2 ≤ q s ^ 2 + 2 * q s * g s := by
-        intro s _
-        nlinarith [sq_nonneg (q s + 2 * g s)]
-      have hint_q2 : IntervalIntegrable (fun s => q s ^ 2) volume (-1 : ℝ) (1 - δ) :=
-        intervalIntegrable_of_continuousOn_Icc hle_d ((hq_cont.pow 2).mono hsub_d)
-      have hint_g2_d : IntervalIntegrable (fun s => g s ^ 2) volume (-1 : ℝ) (1 - δ) :=
-        intervalIntegrable_of_continuousOn_Icc hle_d ((hg_cont.pow 2).mono hsub_d)
-      have hmono := intervalIntegral.integral_mono_on hle_d
-        ((hint_q2.const_mul (1 / 2 : ℝ)).sub (hint_g2_d.const_mul 2)) hint_rhs hlow
-      rw [intervalIntegral.integral_sub (hint_q2.const_mul _) (hint_g2_d.const_mul _),
-        intervalIntegral.integral_const_mul, intervalIntegral.integral_const_mul, hftc] at hmono
-      have hle_top : 1 - δ ≤ 1 := by linarith [hδ.1]
-      have hsub_top : Set.Icc (1 - δ) 1 ⊆ Set.Icc (-1 : ℝ) 1 :=
-        fun s hs => ⟨by linarith [hs.1, hδ.2], hs.2⟩
-      have hftc_top : (∫ τ in (1 - δ)..1, g τ) = f 1 - f (1 - δ) := by
-        refine intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hle_top
-          (hf_cont.mono hsub_top) (fun τ hτ => ?_)
-          (intervalIntegrable_of_continuousOn_Icc hle_top (hg_cont.mono hsub_top))
-        have hτ_oo : τ ∈ Set.Ioo (-1 : ℝ) 1 := ⟨by linarith [hτ.1, hδ.2], hτ.2⟩
-        exact CU.hasDerivAt_s hτ_oo hu φ
-      rw [hf_one, zero_sub] at hftc_top
-      have hf_top_abs : |f (1 - δ)| ≤ M * δ := by
-        have h1 : |∫ τ in (1 - δ)..1, g τ| ≤ ∫ _ in (1 - δ)..1, M := by
-          refine le_trans (intervalIntegral.abs_integral_le_integral_abs hle_top) ?_
-          exact intervalIntegral.integral_mono_on hle_top
-            (intervalIntegrable_of_continuousOn_Icc hle_top (hg_cont.abs.mono hsub_top))
-            intervalIntegrable_const fun τ hτ => hg_le_M τ (hsub_top hτ)
-        have h2 : (∫ _ in (1 - δ)..1, M) = M * δ := by simp; ring
-        have h3 : |∫ τ in (1 - δ)..1, g τ| = |f (1 - δ)| := by rw [hftc_top, abs_neg]
-        linarith
-      have hf_top_div : f (1 - δ) ^ 2 / (1 - (1 - δ)) ≤ M ^ 2 * δ := by
-        have hsq : f (1 - δ) ^ 2 ≤ (M * δ) ^ 2 := by
-          rw [← sq_abs (f (1 - δ))]
-          exact sq_le_sq' (by linarith [abs_nonneg (f (1 - δ)), mul_nonneg hM_nn (le_of_lt hδ.1)])
-            hf_top_abs
-        have hden : 1 - (1 - δ) = δ := by ring
-        rw [hden, div_le_iff₀ hδ.1]
-        nlinarith [hsq]
-      have hg_split : (∫ s in (-1 : ℝ)..(1 - δ), g s ^ 2) ≤ ∫ s in (-1 : ℝ)..1, g s ^ 2 := by
-        have hadd := intervalIntegral.integral_add_adjacent_intervals hint_g2_d
-          (intervalIntegrable_of_continuousOn_Icc hle_top ((hg_cont.pow 2).mono hsub_top))
-        have hnn : 0 ≤ ∫ s in (1 - δ)..1, g s ^ 2 :=
-          intervalIntegral.integral_nonneg hle_top fun _ _ => sq_nonneg _
-        linarith
-      have h4g : (∫ s in (-1 : ℝ)..1, 4 * g s ^ 2) = 4 * ∫ s in (-1 : ℝ)..1, g s ^ 2 :=
-        intervalIntegral.integral_const_mul 4 _
-      have hzero_div : (0 : ℝ) ^ 2 / (1 - (-1 : ℝ)) = 0 := by norm_num
-      rw [hzero_div, sub_zero] at hmono
-      linarith
-    have hQ_prim : ContinuousOn (fun b => ∫ s in (-1 : ℝ)..b, q s ^ 2) (Set.Icc (-1 : ℝ) 1) := by
-      have hint_all : IntervalIntegrable (fun s => q s ^ 2) volume (-1 : ℝ) 1 :=
-        intervalIntegrable_of_continuousOn_Icc hle_u (hq_cont.pow 2)
-      exact (intervalIntegral.continuousOn_primitive_interval' hint_all
-        Set.left_mem_uIcc).mono (by rw [Set.uIcc_of_le hle_u])
-    have hlim_lhs : Tendsto (fun δ : ℝ => ∫ s in (-1 : ℝ)..(1 - δ), q s ^ 2)
-        (𝓝[>] (0 : ℝ)) (𝓝 (∫ s in (-1 : ℝ)..1, q s ^ 2)) := by
-      have hmap : Continuous (fun δ : ℝ => 1 - δ) := continuous_const.sub continuous_id
-      have h1 : (1 : ℝ) - 0 = 1 := sub_zero 1
-      have ht_arg : Tendsto (fun δ : ℝ => 1 - δ) (𝓝[>] (0 : ℝ)) (𝓝[Set.Icc (-1 : ℝ) 1] 1) := by
-        rw [tendsto_nhdsWithin_iff]
-        refine ⟨?_, ?_⟩
-        · have hc := hmap.continuousAt (x := 0)
-          exact (h1 ▸ hc.tendsto).mono_left nhdsWithin_le_nhds
-        · filter_upwards [self_mem_nhdsWithin,
-            nhdsWithin_le_nhds (gt_mem_nhds zero_lt_one)] with δ hpos hlt
-          have hp : 0 < δ := hpos
-          exact ⟨by linarith, by linarith⟩
-      exact (hQ_prim 1 ⟨hle_u, le_rfl⟩).tendsto.comp ht_arg
-    have hlim_rhs : Tendsto
-        (fun δ : ℝ => 2 * M ^ 2 * δ + ∫ s in (-1 : ℝ)..1, 4 * g s ^ 2)
-        (𝓝[>] (0 : ℝ)) (𝓝 (∫ s in (-1 : ℝ)..1, 4 * g s ^ 2)) := by
-      have hc0 : ContinuousAt
-          (fun δ : ℝ => 2 * M ^ 2 * δ + ∫ s in (-1 : ℝ)..1, 4 * g s ^ 2) (0 : ℝ) :=
-        ((continuous_const.mul continuous_id).add continuous_const).continuousAt
-      have h0 : Tendsto
-          (fun δ : ℝ => 2 * M ^ 2 * δ + ∫ s in (-1 : ℝ)..1, 4 * g s ^ 2)
-          (𝓝[>] (0 : ℝ))
-          (𝓝 (2 * M ^ 2 * (0 : ℝ) + ∫ s in (-1 : ℝ)..1, 4 * g s ^ 2)) :=
-        hc0.tendsto.mono_left nhdsWithin_le_nhds
-      have hz : 2 * M ^ 2 * (0 : ℝ) + (∫ s in (-1 : ℝ)..1, 4 * g s ^ 2) =
-          ∫ s in (-1 : ℝ)..1, 4 * g s ^ 2 := by ring
-      rw [hz] at h0
-      exact h0
-    have hev_le : ∀ᶠ δ in 𝓝[>] (0 : ℝ),
-        (∫ s in (-1 : ℝ)..(1 - δ), q s ^ 2) ≤
-          2 * M ^ 2 * δ + ∫ s in (-1 : ℝ)..1, 4 * g s ^ 2 := by
-      filter_upwards [self_mem_nhdsWithin,
-        nhdsWithin_le_nhds (gt_mem_nhds zero_lt_one)] with δ h1 h2
-      exact hdelta_bound δ ⟨h1, h2⟩
-    exact le_of_tendsto_of_tendsto hlim_lhs hlim_rhs hev_le
-  unfold w1L2Sq
-  have hrhs : (∫ s in (-1 : ℝ)..1,
-      sphereAvg (fun t u φ => 4 * dtU (unitRadiusEmbed t u φ) ^ 2) s) =
-    4 * ∫ s in (-1 : ℝ)..1,
-      sphereAvg (fun t u φ => dtU (unitRadiusEmbed t u φ) ^ 2) s := by
-    simp_rw [sphereAvg_s_mul (fun _ => (4 : ℝ))]
-    exact intervalIntegral.integral_const_mul 4 _
-  rw [hrhs] at hmain
-  exact hmain
-
 /-- **3D Positive-Damping Wave-Operator Energy Estimate on `W₁ = [-1, 1] × S²`**:
-for every `C²` scalar field `U` on `SelfSimilarDoubleCone` vanishing on both `IncomingNullCone`
-and `OutgoingNullCone`, and every constant `c ≥ 1`, let
+for every `C²` scalar field `U` on `SelfSimilarDoubleCone` vanishing on `IncomingNullCone`
+(with **no** boundary condition on `OutgoingNullCone`) and every constant `c ≥ 1`, let
 `dtU x = ∂^W_0 U(x)`, `d2tU x = ∂^W_0 (dtU)(x)`, and
 `LW x = (1 - x 0 ^ 2) * d2tU x + 2 * (c - x 0) * dtU x - sphereLapWithin U x`.
 Then `w1L2Sq dtU ≤ (1 / (2 * c - 1) ^ 2) * w1L2Sq LW`. -/
 theorem w1_damped_wave_energy {U : Spacetime4 → ℝ} {c : ℝ} (hc : 1 ≤ c)
     (hU : ContDiffOn ℝ 2 U SelfSimilarDoubleCone)
-    (hIn : ∀ x ∈ IncomingNullCone, U x = 0)
-    (hOut : ∀ x ∈ OutgoingNullCone, U x = 0) :
+    (hIn : ∀ x ∈ IncomingNullCone, U x = 0) :
     let dtU := fun x => partialDerivWithin SelfSimilarDoubleCone U 0 x
     let d2tU := fun x => partialDerivWithin SelfSimilarDoubleCone dtU 0 x
     let LW := fun x => (1 - x 0 ^ 2) * d2tU x + 2 * (c - x 0) * dtU x - sphereLapWithin U x
@@ -1692,11 +1426,11 @@ theorem w1_damped_wave_energy {U : Spacetime4 → ℝ} {c : ℝ} (hc : 1 ≤ c)
       ((continuousOn_const.mul (continuousOn_const.sub (contDiffOn_coord 0 0).continuousOn)).mul
         hdt_c1.continuousOn)).sub hlap_c0
   have hle : (-1 : ℝ) ≤ 1 := by norm_num
-  -- 1. Show ∫_{-1}^1 sphereAvg ((sphereLapWithin U) * dtU) s ds = 0:
-  have hlap_int0 :
+  -- 1. Show ∫_{-1}^1 sphereAvg ((sphereLapWithin U) * dtU) s ds ≤ 0:
+  have hlap_int_le :
       (∫ s in (-1 : ℝ)..1,
         sphereAvg (fun t u φ =>
-          sphereLapWithin U (unitRadiusEmbed t u φ) * dtU (unitRadiusEmbed t u φ)) s) = 0 := by
+          sphereLapWithin U (unitRadiusEmbed t u φ) * dtU (unitRadiusEmbed t u φ)) s) ≤ 0 := by
     have hs_eq : ∀ s ∈ Set.uIcc (-1 : ℝ) 1,
         sphereAvg (fun t u φ =>
           sphereLapWithin U (unitRadiusEmbed t u φ) * dtU (unitRadiusEmbed t u φ)) s =
@@ -1717,11 +1451,11 @@ theorem w1_damped_wave_energy {U : Spacetime4 → ℝ} {c : ℝ} (hc : 1 ≤ c)
       dsimp
       rw [so3DerivWithin_comm_dt k hU _ (unitRadiusEmbed_mem_selfSimilarDoubleCone hs hu φ)]
     rw [intervalIntegral.integral_congr hs_eq]
-    have hk_int0 : ∀ k : Fin 3,
-        (∫ s in (-1 : ℝ)..1, sphereAvg (fun t u φ =>
+    have hk_int_nn : ∀ k : Fin 3,
+        0 ≤ (∫ s in (-1 : ℝ)..1, sphereAvg (fun t u φ =>
           so3DerivWithin k U (unitRadiusEmbed t u φ) *
             partialDerivWithin SelfSimilarDoubleCone (so3DerivWithin k U) 0
-              (unitRadiusEmbed t u φ)) s) = 0 := by
+              (unitRadiusEmbed t u φ)) s) := by
       intro k
       have hk_c1 : ContDiffOn ℝ 1 (so3DerivWithin k U) SelfSimilarDoubleCone :=
         contDiffOn_so3DerivWithin (n := 1) k hU
@@ -1733,70 +1467,53 @@ theorem w1_damped_wave_energy {U : Spacetime4 → ℝ} {c : ℝ} (hc : 1 ≤ c)
         (ContOnCube.embed hk_c1.continuousOn).mul
           (ContOnCube.embed (contDiffOn_partialDerivWithin_succ (n := 0) hk_c1 0).continuousOn)
       rw [hFk_cube.integral_sphereAvg_swap]
-      have h1d0 : ∀ u ∈ Set.uIcc (-1 : ℝ) 1,
-          azimuthalAvg (fun φ => ∫ s in (-1 : ℝ)..1,
-            so3DerivWithin k U (unitRadiusEmbed s u φ) *
+      refine intervalIntegral.integral_nonneg hle fun u hu => ?_
+      unfold azimuthalAvg
+      refine mul_nonneg (by positivity) (intervalIntegral.integral_nonneg (by positivity) fun φ _ => ?_)
+      let hfn : ℝ → ℝ := fun s => so3DerivWithin k U (unitRadiusEmbed s u φ)
+      have hh_cont : ContinuousOn (fun s => (1 / 2 : ℝ) * hfn s ^ 2) (Set.Icc (-1 : ℝ) 1) :=
+        continuousOn_const.mul
+          ((hk_c1.continuousOn.comp
+            (continuous_unitRadiusEmbed.comp
+              (continuous_id.prodMk (continuous_const.prodMk continuous_const))).continuousOn
+            fun s hs => unitRadiusEmbed_mem_selfSimilarDoubleCone hs hu φ).pow 2)
+      have hh_deriv : ∀ s ∈ Set.Ioo (-1 : ℝ) 1,
+          HasDerivAt (fun τ => (1 / 2 : ℝ) * hfn τ ^ 2)
+            (so3DerivWithin k U (unitRadiusEmbed s u φ) *
               partialDerivWithin SelfSimilarDoubleCone (so3DerivWithin k U) 0
-                (unitRadiusEmbed s u φ)) = 0 := by
-        intro u hu
-        rw [Set.uIcc_of_le hle] at hu
-        unfold azimuthalAvg
-        have hphi0 : ∀ φ : ℝ,
-            (∫ s in (-1 : ℝ)..1,
-              so3DerivWithin k U (unitRadiusEmbed s u φ) *
-                partialDerivWithin SelfSimilarDoubleCone (so3DerivWithin k U) 0
-                  (unitRadiusEmbed s u φ)) = 0 := by
-          intro φ
-          let hfn : ℝ → ℝ := fun s => so3DerivWithin k U (unitRadiusEmbed s u φ)
-          have hh_cont : ContinuousOn (fun s => (1 / 2 : ℝ) * hfn s ^ 2) (Set.Icc (-1 : ℝ) 1) :=
-            continuousOn_const.mul
-              ((hk_c1.continuousOn.comp
-                (continuous_unitRadiusEmbed.comp
-                  (continuous_id.prodMk (continuous_const.prodMk continuous_const))).continuousOn
-                fun s hs => unitRadiusEmbed_mem_selfSimilarDoubleCone hs hu φ).pow 2)
-          have hh_deriv : ∀ s ∈ Set.Ioo (-1 : ℝ) 1,
-              HasDerivAt (fun τ => (1 / 2 : ℝ) * hfn τ ^ 2)
-                (so3DerivWithin k U (unitRadiusEmbed s u φ) *
-                  partialDerivWithin SelfSimilarDoubleCone (so3DerivWithin k U) 0
-                    (unitRadiusEmbed s u φ)) s := by
-            intro s hs
-            have hd1 : HasDerivAt hfn
-                (partialDerivWithin SelfSimilarDoubleCone (so3DerivWithin k U) 0
-                  (unitRadiusEmbed s u φ)) s :=
-              Ck.hasDerivAt_s hs hu φ
-            have hd2 := (hd1.pow 2).const_mul (1 / 2 : ℝ)
-            refine hd2.congr_deriv ?_
-            dsimp [hfn]
-            ring
-          have hint_s : IntervalIntegrable
-              (fun s => so3DerivWithin k U (unitRadiusEmbed s u φ) *
-                partialDerivWithin SelfSimilarDoubleCone (so3DerivWithin k U) 0
-                  (unitRadiusEmbed s u φ)) volume (-1 : ℝ) 1 := by
-            have hd_c0 : ContinuousOn
-                (fun s => partialDerivWithin SelfSimilarDoubleCone (so3DerivWithin k U) 0
-                  (unitRadiusEmbed s u φ)) (Set.Icc (-1 : ℝ) 1) :=
-              (contDiffOn_partialDerivWithin_succ (n := 0) hk_c1 0).continuousOn.comp
-                (continuous_unitRadiusEmbed.comp
-                  (continuous_id.prodMk (continuous_const.prodMk continuous_const))).continuousOn
-                fun s hs => unitRadiusEmbed_mem_selfSimilarDoubleCone hs hu φ
-            have hv_c0 : ContinuousOn hfn (Set.Icc (-1 : ℝ) 1) :=
-              hk_c1.continuousOn.comp
-                (continuous_unitRadiusEmbed.comp
-                  (continuous_id.prodMk (continuous_const.prodMk continuous_const))).continuousOn
-                fun s hs => unitRadiusEmbed_mem_selfSimilarDoubleCone hs hu φ
-            exact intervalIntegrable_of_continuousOn_Icc hle (hv_c0.mul hd_c0)
-          rw [intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hle hh_cont hh_deriv hint_s]
-          have h1_0 : hfn 1 = 0 :=
-            so3DerivWithin_eq_zero_on_outgoingNullCone k hU_c1 hOut
-              (unitRadiusEmbed_one_mem_outgoingNullCone hu φ)
-          have hm1_0 : hfn (-1) = 0 :=
-            so3DerivWithin_eq_zero_on_incomingNullCone k hU_c1 hIn
-              (unitRadiusEmbed_neg_one_mem_incomingNullCone hu φ)
-          rw [h1_0, hm1_0]
-          norm_num
-        simp [hphi0]
-      rw [intervalIntegral.integral_congr h1d0]
-      simp
+                (unitRadiusEmbed s u φ)) s := by
+        intro s hs
+        have hd1 : HasDerivAt hfn
+            (partialDerivWithin SelfSimilarDoubleCone (so3DerivWithin k U) 0
+              (unitRadiusEmbed s u φ)) s :=
+          Ck.hasDerivAt_s hs hu φ
+        have hd2 := (hd1.pow 2).const_mul (1 / 2 : ℝ)
+        refine hd2.congr_deriv ?_
+        dsimp [hfn]
+        ring
+      have hint_s : IntervalIntegrable
+          (fun s => so3DerivWithin k U (unitRadiusEmbed s u φ) *
+            partialDerivWithin SelfSimilarDoubleCone (so3DerivWithin k U) 0
+              (unitRadiusEmbed s u φ)) volume (-1 : ℝ) 1 := by
+        have hd_c0 : ContinuousOn
+            (fun s => partialDerivWithin SelfSimilarDoubleCone (so3DerivWithin k U) 0
+              (unitRadiusEmbed s u φ)) (Set.Icc (-1 : ℝ) 1) :=
+          (contDiffOn_partialDerivWithin_succ (n := 0) hk_c1 0).continuousOn.comp
+            (continuous_unitRadiusEmbed.comp
+              (continuous_id.prodMk (continuous_const.prodMk continuous_const))).continuousOn
+            fun s hs => unitRadiusEmbed_mem_selfSimilarDoubleCone hs hu φ
+        have hv_c0 : ContinuousOn hfn (Set.Icc (-1 : ℝ) 1) :=
+          hk_c1.continuousOn.comp
+            (continuous_unitRadiusEmbed.comp
+              (continuous_id.prodMk (continuous_const.prodMk continuous_const))).continuousOn
+            fun s hs => unitRadiusEmbed_mem_selfSimilarDoubleCone hs hu φ
+        exact intervalIntegrable_of_continuousOn_Icc hle (hv_c0.mul hd_c0)
+      rw [intervalIntegral.integral_eq_sub_of_hasDerivAt_of_le hle hh_cont hh_deriv hint_s]
+      have hm1_0 : hfn (-1) = 0 :=
+        so3DerivWithin_eq_zero_on_incomingNullCone k hU_c1 hIn
+          (unitRadiusEmbed_neg_one_mem_incomingNullCone hu φ)
+      rw [hm1_0]
+      nlinarith [sq_nonneg (hfn 1)]
     have hk_cont : ∀ k : Fin 3, ContinuousOn
         (sphereAvg (fun t u φ =>
           so3DerivWithin k U (unitRadiusEmbed t u φ) *
@@ -1832,9 +1549,8 @@ theorem w1_damped_wave_energy {U : Spacetime4 → ℝ} {c : ℝ} (hc : 1 ≤ c)
         (intervalIntegrable_of_continuousOn_Icc hle (hk_cont 2)),
       intervalIntegral.integral_add
         (intervalIntegrable_of_continuousOn_Icc hle (hk_cont 0))
-        (intervalIntegrable_of_continuousOn_Icc hle (hk_cont 1)),
-      hk_int0 0, hk_int0 1, hk_int0 2]
-    norm_num
+        (intervalIntegrable_of_continuousOn_Icc hle (hk_cont 1))]
+    linarith [hk_int_nn 0, hk_int_nn 1, hk_int_nn 2]
   -- 2. Show ∫_{-1}^1 sphereAvg (((1 - s^2) d2tU + 2(c - s) dtU) * dtU) s ds
   --    = ∫_{-1}^1 sphereAvg ((2c - s) * dtU^2) s ds:
   let Cdt : ConeJet1 (fun _ => 0) := ConeJet1.ofScalar hdt_c1
@@ -1863,7 +1579,6 @@ theorem w1_damped_wave_energy {U : Spacetime4 → ℝ} {c : ℝ} (hc : 1 ≤ c)
     unfold azimuthalAvg
     congr 1
     refine intervalIntegral.integral_congr fun φ _ => ?_
-    -- 1D IBP: ((1 - s^2) g' + 2(c - s) g) * g - (2c - s) g^2 = d/ds ((1/2)(1 - s^2) g^2)!
     let g : ℝ → ℝ := fun s => dtU (unitRadiusEmbed s u φ)
     let gp : ℝ → ℝ := fun s => d2tU (unitRadiusEmbed s u φ)
     have hg_c0 : ContinuousOn g (Set.Icc (-1 : ℝ) 1) :=
@@ -1908,16 +1623,16 @@ theorem w1_damped_wave_energy {U : Spacetime4 → ℝ} {c : ℝ} (hc : 1 ≤ c)
     rw [hP1, hPm1, sub_self, intervalIntegral.integral_sub hi1 hi2] at hftc
     dsimp [g, gp] at hftc
     linarith
-  -- 3. Combine Step 1 and Step 2 to get ∫_{-1}^1 sphereAvg ((2c - s) dtU^2) = ∫_{-1}^1 sphereAvg (LW * dtU):
+  -- 3. Combine Step 1 and Step 2 to get ∫_{-1}^1 sphereAvg ((2c - s) dtU^2) ≤ ∫_{-1}^1 sphereAvg (LW * dtU):
   have hLW_dt_cube : ContOnCube (fun t u φ =>
       LW (unitRadiusEmbed t u φ) * dtU (unitRadiusEmbed t u φ)) :=
     (ContOnCube.embed hLW_c0).mul (ContOnCube.embed hdt_c1.continuousOn)
   have hlap_dt_cube : ContOnCube (fun t u φ =>
       sphereLapWithin U (unitRadiusEmbed t u φ) * dtU (unitRadiusEmbed t u φ)) :=
     (ContOnCube.embed hlap_c0).mul (ContOnCube.embed hdt_c1.continuousOn)
-  have henergy_eq :
+  have henergy_le :
       (∫ s in (-1 : ℝ)..1, sphereAvg (fun t u φ =>
-        (2 * c - t) * dtU (unitRadiusEmbed t u φ) ^ 2) s) =
+        (2 * c - t) * dtU (unitRadiusEmbed t u φ) ^ 2) s) ≤
       (∫ s in (-1 : ℝ)..1, sphereAvg (fun t u φ =>
         LW (unitRadiusEmbed t u φ) * dtU (unitRadiusEmbed t u φ)) s) := by
     have hcongr : ∀ s ∈ Set.uIcc (-1 : ℝ) 1,
@@ -1939,12 +1654,12 @@ theorem w1_damped_wave_energy {U : Spacetime4 → ℝ} {c : ℝ} (hc : 1 ≤ c)
       have hx0 : unitRadiusEmbed s u φ 0 = s := rfl
       rw [hx0]
       ring
-    rw [intervalIntegral.integral_congr hcongr,
-      intervalIntegral.integral_sub
+    have heq := intervalIntegral.integral_congr (μ := volume) hcongr
+    rw [intervalIntegral.integral_sub
         (intervalIntegrable_of_continuousOn_Icc hle h1d_cube.continuousOn_sphereAvg)
         (intervalIntegrable_of_continuousOn_Icc hle hlap_dt_cube.continuousOn_sphereAvg),
-      hlap_int0, sub_zero, h1d_eq]
-  -- 4. Apply 2c - s ≥ 2c - 1 > 0 and Young's inequality LW * dtU ≤ ((2c - 1)/2) dtU^2 + (1/(2(2c - 1))) LW^2:
+      h1d_eq] at heq
+    linarith [heq, hlap_int_le]
   let κ : ℝ := 2 * c - 1
   have hκ_pos : 0 < κ := by dsimp [κ]; linarith
   have hκ_ne : κ ≠ 0 := ne_of_gt hκ_pos
@@ -1999,8 +1714,7 @@ theorem w1_damped_wave_energy {U : Spacetime4 → ℝ} {c : ℝ} (hc : 1 ≤ c)
     have hnn : 0 ≤ ((κ * dtU (unitRadiusEmbed s u φ) - LW (unitRadiusEmbed s u φ)) ^ 2) / (2 * κ) :=
       div_nonneg hsq (by positivity)
     linarith
-  rw [henergy_eq] at hlb_int
-  have hhalf : (κ / 2) * w1L2Sq dtU ≤ (1 / (2 * κ)) * w1L2Sq LW := by linarith
+  have hhalf : (κ / 2) * w1L2Sq dtU ≤ (1 / (2 * κ)) * w1L2Sq LW := by linarith [hlb_int, henergy_le, hub_int]
   have hmul : (2 / κ) * ((κ / 2) * w1L2Sq dtU) ≤ (2 / κ) * ((1 / (2 * κ)) * w1L2Sq LW) :=
     mul_le_mul_of_nonneg_left hhalf (by positivity)
   have hl : (2 / κ) * ((κ / 2) * w1L2Sq dtU) = w1L2Sq dtU := by

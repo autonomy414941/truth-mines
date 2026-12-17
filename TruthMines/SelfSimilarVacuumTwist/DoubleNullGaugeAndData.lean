@@ -446,8 +446,28 @@ noncomputable def outgoingNullDerivWithin (g : Spacetime4 → MetricTensor4)
       outgoingNullGen x α *
         partialDerivWithin SelfSimilarDoubleCone (fun y => g y μ ν) α x
 
+/-- Exact finite-`ε` `v`-shift self-similar double-null Lorentzian gauge predicate on
+`SelfSimilarDoubleCone` (`arXiv:2205.11715v2`, eq. (3) and Definition 4.3, without imposing
+`Ric(g) = 0`):
+- `(1, 3)`-Lorentzian signature and homothetic symmetry `L_K g = 2 g`,
+- `g(L_-, L_-) = 0` and `g(L_-, P_i) = 0` (`g_{uu} = g_{uA} = 0`),
+- `(du)^T g⁻¹ (du) = 0` (`g^{uu} = 0`, exact outgoing null eikonal condition),
+- `g(L_-, L_+) < 0` (`-2 Ω² < 0`, non-degenerate double-null lapse). -/
+def IsVShiftDoubleNullGaugeMetric (g : Spacetime4 → MetricTensor4) : Prop :=
+  (∀ x ∈ SelfSimilarDoubleCone,
+    IsLorentzianSignature4 (g x) ∧
+    lieDerivMetricWithin SelfSimilarDoubleCone homotheticVec g x = (2 : ℝ) • g x) ∧
+  (∀ x ∈ SelfSimilarDoubleCone,
+    bilinearEval (g x) (incomingNullGen x) (incomingNullGen x) = 0) ∧
+  (∀ x ∈ SelfSimilarDoubleCone, ∀ i : Fin 3,
+    bilinearEval (g x) (incomingNullGen x) (sphereProjVec i x) = 0) ∧
+  (∀ x ∈ SelfSimilarDoubleCone,
+    bilinearEval (g x)⁻¹ (duCovec x) (duCovec x) = 0) ∧
+  (∀ x ∈ SelfSimilarDoubleCone,
+    bilinearEval (g x) (incomingNullGen x) (outgoingNullGen x) < 0)
+
 /-- Exact finite-`ε` `v`-shift self-similar double-null 4D Einstein vacuum metric predicate on
-`SelfSimilarDoubleCone` (`arXiv:2205.11715`, eq. (41), Remark 2.1, Definition 4.3):
+`SelfSimilarDoubleCone` (`arXiv:2205.11715v2`, eq. (3) and Definition 4.3):
 - `(1, 3)`-Lorentzian signature, homothetic symmetry `L_K g = 2 g`, and vacuum `Ric(g) = 0`,
 - `g(L_-, L_-) = 0` and `g(L_-, P_i) = 0` (`g_{uu} = g_{uA} = 0`),
 - `(du)^T g⁻¹ (du) = 0` (`g^{uu} = 0`, exact outgoing null eikonal condition),
@@ -481,13 +501,6 @@ def HasIncomingFGQuadrupoleData (g : Spacetime4 → MetricTensor4) (ε : ℝ) : 
       ε * bilinearEval (outgoingNullDerivWithin fgVDNLinearWave x)
         (sphereProjVec i x) (sphereProjVec j x))
 
-/-- Outgoing Fefferman–Graham (untwisted) geometry predicate on `OutgoingNullCone = {r > 0, t = +r}`
-(`{u = 0}`, `arXiv:2205.11715`, §1.3 Question 1, Remark 5.3, Theorem A.1(1)):
-the homothetic vector field `K` is `g`-null along `OutgoingNullCone`. -/
-def HasOutgoingFGGeometry (g : Spacetime4 → MetricTensor4) : Prop :=
-  ∀ x ∈ OutgoingNullCone,
-    bilinearEval (g x) (homotheticVec x) (homotheticVec x) = 0
-
 theorem incomingNullCone_subset_selfSimilarDoubleCone {x : Spacetime4}
     (hx : x ∈ IncomingNullCone) :
     x ∈ SelfSimilarDoubleCone := by
@@ -496,26 +509,9 @@ theorem incomingNullCone_subset_selfSimilarDoubleCone {x : Spacetime4}
   unfold spatialRadius
   rw [Real.sq_sqrt (le_of_lt hx.1)]
 
-theorem outgoingNullCone_subset_selfSimilarDoubleCone {x : Spacetime4}
-    (hx : x ∈ OutgoingNullCone) :
-    x ∈ SelfSimilarDoubleCone := by
-  refine ⟨hx.1, ?_⟩
-  rw [hx.2]
-  unfold spatialRadius
-  rw [Real.sq_sqrt (le_of_lt hx.1)]
-
 theorem homotheticVec_eq_smul_incomingNullGen_on_incomingNullCone {x : Spacetime4}
     (hx : x ∈ IncomingNullCone) :
     homotheticVec x = (-spatialRadius x) • incomingNullGen x := by
-  have hr_pos : 0 < spatialRadius x := Real.sqrt_pos.mpr hx.1
-  have hr_ne : spatialRadius x ≠ 0 := ne_of_gt hr_pos
-  ext μ
-  fin_cases μ <;>
-    simp [homotheticVec, hx.2, mul_div_cancel₀ _ hr_ne]
-
-theorem homotheticVec_eq_smul_outgoingNullGen_on_outgoingNullCone {x : Spacetime4}
-    (hx : x ∈ OutgoingNullCone) :
-    homotheticVec x = spatialRadius x • outgoingNullGen x := by
   have hr_pos : 0 < spatialRadius x := Real.sqrt_pos.mpr hx.1
   have hr_ne : spatialRadius x ≠ 0 := ne_of_gt hr_pos
   ext μ
@@ -638,14 +634,6 @@ theorem hasIncomingFGQuadrupoleData_minkowski :
       ext μ ν
       simp [outgoingNullDerivWithin, partialDerivWithin_const]
     simp [hD0, bilinearEval]
-
-theorem hasOutgoingFGGeometry_minkowski :
-    HasOutgoingFGGeometry (fun _ => minkowskiMetric) := by
-  intro x hx
-  rw [homotheticVec_eq_smul_outgoingNullGen_on_outgoingNullCone hx,
-    bilinearEval_smul_left, bilinearEval_smul_right,
-    bilinearEval_minkowski_outgoingNullGen_self hx.1]
-  ring
 
 /-- Canonical equatorial incoming-cone test point `(-1, 1, 0, 0) ∈ IncomingNullCone`. -/
 def sampleIncomingConePoint : Spacetime4 :=
@@ -805,371 +793,6 @@ theorem incomingFGQuadrupoleShear_sample_eq_six :
       exact h1
   rw [hline 0 (Or.inl rfl), hline 1 (Or.inr rfl)]
   norm_num
-
-theorem not_hasIncomingFGQuadrupoleData_minkowski_of_ne_zero {ε : ℝ} (hε : ε ≠ 0) :
-    ¬ HasIncomingFGQuadrupoleData (fun _ => minkowskiMetric) ε := by
-  intro h
-  have hshear := h.2.2 sampleIncomingConePoint sampleIncomingConePoint_mem 1 2
-  have hD0 : outgoingNullDerivWithin (fun _ => minkowskiMetric) sampleIncomingConePoint = 0 := by
-    ext μ ν; simp [outgoingNullDerivWithin, partialDerivWithin_const]
-  have hbil0 : ∀ u v : Spacetime4, bilinearEval (0 : MetricTensor4) u v = 0 := by
-    intro u v; simp [bilinearEval]
-  dsimp only at hshear
-  simp only [hD0, hbil0, Finset.sum_const_zero, mul_zero, zero_mul, sub_zero] at hshear
-  rw [incomingFGQuadrupoleShear_sample_eq_six] at hshear
-  exact hε (by linarith)
-
-/-! ### Non-Perturbative Outgoing Eikonal Identity, Untwisted Equivalence, and Quadratic Shift Bound -/
-
-/-- Exact algebraic decomposition of `(du)^T G⁻¹ (du) = 0` for any `(1, 3)`-Lorentzian symmetric
-matrix `G` satisfying `G(L_-, L_-) = 0`, `∀ i, G(L_-, P_i) = 0`, and `G(L_-, L_+) < 0`:
-there exists a sphere-tangent vector `Y` (`IsSphereTangentVec x Y`) such that
-- `G(L_+, L_+) = G(L_-, L_+)^2 * G(Y, Y)`,
-- `∀ i : Fin 3, G(L_+, P_i) = -G(L_-, L_+) * G(P_i, Y)`,
-- `G(Y, Y) = -(1 / G(L_-, L_+)) * ∑ i : Fin 3, Y i.succ * G(L_+, P_i)`. -/
-theorem eikonal_null_frame_identity {x : Spacetime4} (hx : x ∈ SpatialNonzero)
-    {G : MetricTensor4} (hLor : IsLorentzianSignature4 G)
-    (_hLL : bilinearEval G (incomingNullGen x) (incomingNullGen x) = 0)
-    (hLP : ∀ i : Fin 3, bilinearEval G (incomingNullGen x) (sphereProjVec i x) = 0)
-    (hEik : bilinearEval G⁻¹ (duCovec x) (duCovec x) = 0)
-    (hLapse : bilinearEval G (incomingNullGen x) (outgoingNullGen x) < 0) :
-    ∃ Y : Spacetime4,
-      IsSphereTangentVec x Y ∧
-      bilinearEval G (outgoingNullGen x) (outgoingNullGen x) =
-        bilinearEval G (incomingNullGen x) (outgoingNullGen x) ^ 2 * bilinearEval G Y Y ∧
-      (∀ i : Fin 3,
-        bilinearEval G (outgoingNullGen x) (sphereProjVec i x) =
-          -bilinearEval G (incomingNullGen x) (outgoingNullGen x) *
-            bilinearEval G (sphereProjVec i x) Y) ∧
-      bilinearEval G Y Y =
-        -(1 / bilinearEval G (incomingNullGen x) (outgoingNullGen x)) *
-          ∑ i : Fin 3, Y i.succ *
-            bilinearEval G (outgoingNullGen x) (sphereProjVec i x) := by
-  have hSymm : G.IsSymm := hLor.1
-  have hUnit : IsUnit G.det := isUnit_iff_ne_zero.mpr (ne_of_lt hLor.2.1)
-  have hGGinv : G * G⁻¹ = 1 := Matrix.mul_nonsing_inv G hUnit
-  let w : Spacetime4 := G⁻¹.mulVec (duCovec x)
-  have hGw : G.mulVec w = duCovec x := by
-    dsimp [w]
-    rw [Matrix.mulVec_mulVec, hGGinv, Matrix.one_mulVec]
-  have hbil_w : ∀ Z : Spacetime4, bilinearEval G Z w = dotProduct (duCovec x) Z := by
-    intro Z
-    rw [bilinearEval_eq_dotProduct_mulVec, hGw, dotProduct_comm]
-  have hww : bilinearEval G w w = 0 := by
-    rw [hbil_w w]
-    dsimp [w]
-    rw [← bilinearEval_eq_dotProduct_mulVec]
-    exact hEik
-  let cm : ℝ := dotProduct (duCovec x) w
-  let cp : ℝ := dotProduct (dvCovec x) w
-  let Y : Spacetime4 := ∑ i : Fin 3, w i.succ • sphereProjVec i x
-  have hY_tan : IsSphereTangentVec x Y :=
-    isSphereTangentVec_fin3_sum fun i =>
-      isSphereTangentVec_smul (w i.succ) (isSphereTangentVec_sphereProjVec i hx)
-  have hw_eq : w = cm • incomingNullGen x + cp • outgoingNullGen x + Y :=
-    spacetime4_eq_null_sphereProj_decomp hx w
-  have hLm_w : bilinearEval G (incomingNullGen x) w = 1 := by
-    rw [hbil_w, duCovec_dot_incomingNullGen hx]
-  have hLp_w : bilinearEval G (outgoingNullGen x) w = 0 := by
-    rw [hbil_w, duCovec_dot_outgoingNullGen hx]
-  have hY_w : bilinearEval G Y w = 0 := by
-    rw [hbil_w, duCovec_dot_of_isSphereTangentVec hY_tan]
-  have hcm_zero : cm = 0 := by
-    have h0 : bilinearEval G w w =
-        cm * bilinearEval G (incomingNullGen x) w +
-          cp * bilinearEval G (outgoingNullGen x) w +
-          bilinearEval G Y w := by
-      conv_lhs => arg 2; rw [hw_eq]
-      rw [bilinearEval_add_left, bilinearEval_add_left,
-        bilinearEval_smul_left, bilinearEval_smul_left]
-    rw [hww, hLm_w, hLp_w, hY_w] at h0
-    linarith
-  have hw_red : w = cp • outgoingNullGen x + Y := by
-    rw [hw_eq, hcm_zero, zero_smul, zero_add]
-  have hLm_Y : bilinearEval G (incomingNullGen x) Y = 0 := by
-    dsimp [Y]
-    rw [bilinearEval_fin3_sum_right]
-    refine Finset.sum_eq_zero fun i _ => ?_
-    rw [bilinearEval_smul_right, hLP i, mul_zero]
-  have hLapse_ne : bilinearEval G (incomingNullGen x) (outgoingNullGen x) ≠ 0 :=
-    ne_of_lt hLapse
-  have hcp_mul : cp * bilinearEval G (incomingNullGen x) (outgoingNullGen x) = 1 := by
-    have h1 := hLm_w
-    rw [hw_red, bilinearEval_add_right, bilinearEval_smul_right, hLm_Y, add_zero] at h1
-    exact h1
-  have hcp_ne : cp ≠ 0 := fun h0 => by rw [h0, zero_mul] at hcp_mul; norm_num at hcp_mul
-  have hPi_rel : ∀ i : Fin 3,
-      bilinearEval G (outgoingNullGen x) (sphereProjVec i x) =
-        -bilinearEval G (incomingNullGen x) (outgoingNullGen x) *
-          bilinearEval G (sphereProjVec i x) Y := by
-    intro i
-    have hPi_w : bilinearEval G (sphereProjVec i x) w = 0 := by
-      rw [hbil_w, duCovec_dot_of_isSphereTangentVec (isSphereTangentVec_sphereProjVec i hx)]
-    rw [hw_red, bilinearEval_add_right, bilinearEval_smul_right] at hPi_w
-    have hsym : bilinearEval G (sphereProjVec i x) (outgoingNullGen x) =
-        bilinearEval G (outgoingNullGen x) (sphereProjVec i x) :=
-      bilinearEval_symm hSymm _ _
-    rw [hsym] at hPi_w
-    calc bilinearEval G (outgoingNullGen x) (sphereProjVec i x)
-        = (cp * bilinearEval G (incomingNullGen x) (outgoingNullGen x)) *
-            bilinearEval G (outgoingNullGen x) (sphereProjVec i x) := by
-            rw [hcp_mul, one_mul]
-      _ = bilinearEval G (incomingNullGen x) (outgoingNullGen x) *
-            (cp * bilinearEval G (outgoingNullGen x) (sphereProjVec i x)) := by ring
-      _ = -bilinearEval G (incomingNullGen x) (outgoingNullGen x) *
-            bilinearEval G (sphereProjVec i x) Y := by
-            have h2 : cp * bilinearEval G (outgoingNullGen x) (sphereProjVec i x) =
-                -bilinearEval G (sphereProjVec i x) Y := by linarith
-            rw [h2]; ring
-  have hY_decomp : Y = ∑ i : Fin 3, Y i.succ • sphereProjVec i x :=
-    spatial_sphereTangent_eq_sum_sphereProjVec hx hY_tan
-  have hYY_rel :
-      bilinearEval G Y Y =
-        -(1 / bilinearEval G (incomingNullGen x) (outgoingNullGen x)) *
-          ∑ i : Fin 3, Y i.succ *
-            bilinearEval G (outgoingNullGen x) (sphereProjVec i x) := by
-    have h1 : bilinearEval G Y Y =
-        ∑ i : Fin 3, Y i.succ * bilinearEval G (sphereProjVec i x) Y := by
-      conv_lhs => arg 2; rw [hY_decomp]
-      rw [bilinearEval_fin3_sum_left]
-      refine Finset.sum_congr rfl fun i _ => by rw [bilinearEval_smul_left]
-    rw [h1, Finset.mul_sum]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    rw [hPi_rel i]
-    field_simp [hLapse_ne]
-  have hLpLp_rel :
-      bilinearEval G (outgoingNullGen x) (outgoingNullGen x) =
-        bilinearEval G (incomingNullGen x) (outgoingNullGen x) ^ 2 * bilinearEval G Y Y := by
-    have h1 := hLp_w
-    rw [hw_red, bilinearEval_add_right, bilinearEval_smul_right] at h1
-    have hLpY : bilinearEval G (outgoingNullGen x) Y =
-        -bilinearEval G (incomingNullGen x) (outgoingNullGen x) * bilinearEval G Y Y := by
-      have hY_w_sym : bilinearEval G (outgoingNullGen x) Y =
-          ∑ i : Fin 3, Y i.succ * bilinearEval G (outgoingNullGen x) (sphereProjVec i x) := by
-        conv_lhs => arg 3; rw [hY_decomp]
-        rw [bilinearEval_fin3_sum_right]
-        refine Finset.sum_congr rfl fun i _ => by rw [bilinearEval_smul_right]
-      have h2 := hYY_rel
-      rw [← hY_w_sym] at h2
-      field_simp [hLapse_ne] at h2
-      linarith
-    rw [hLpY] at h1
-    calc bilinearEval G (outgoingNullGen x) (outgoingNullGen x)
-        = (cp * bilinearEval G (incomingNullGen x) (outgoingNullGen x)) *
-            bilinearEval G (outgoingNullGen x) (outgoingNullGen x) := by
-            rw [hcp_mul, one_mul]
-      _ = bilinearEval G (incomingNullGen x) (outgoingNullGen x) *
-            (cp * bilinearEval G (outgoingNullGen x) (outgoingNullGen x)) := by ring
-      _ = bilinearEval G (incomingNullGen x) (outgoingNullGen x) ^ 2 * bilinearEval G Y Y := by
-            have h3 : cp * bilinearEval G (outgoingNullGen x) (outgoingNullGen x) =
-                bilinearEval G (incomingNullGen x) (outgoingNullGen x) * bilinearEval G Y Y := by
-              linarith
-            rw [h3]; ring
-  exact ⟨Y, hY_tan, hLpLp_rel, hPi_rel, hYY_rel⟩
-
-theorem bilinearEval_spatial_eq_fin3_sum {G : MetricTensor4} {Y : Spacetime4}
-    (hY0 : Y 0 = 0) :
-    bilinearEval G Y Y =
-      ∑ i : Fin 3, ∑ j : Fin 3, Y i.succ * G i.succ j.succ * Y j.succ := by
-  simp only [bilinearEval, Fin.sum_univ_four, Fin.sum_univ_three, hY0,
-    fin3_succ_zero, fin3_succ_one, fin3_succ_two]
-  ring
-
-theorem bilinearEval_spatial_nonneg_of_lorentzian {G : MetricTensor4}
-    (hLor : IsLorentzianSignature4 G) {Y : Spacetime4} (hY0 : Y 0 = 0) :
-    0 ≤ bilinearEval G Y Y := by
-  rw [bilinearEval_spatial_eq_fin3_sum hY0]
-  by_cases hv : (fun i : Fin 3 => Y i.succ) = 0
-  · have hi : ∀ i : Fin 3, Y i.succ = 0 := fun i => congr_fun hv i
-    simp [hi]
-  · exact le_of_lt (hLor.2.2.2 (fun i => Y i.succ) hv)
-
-theorem eq_zero_of_bilinearEval_spatial_eq_zero {G : MetricTensor4}
-    (hLor : IsLorentzianSignature4 G) {Y : Spacetime4} (hY0 : Y 0 = 0)
-    (hGY : bilinearEval G Y Y = 0) :
-    Y = 0 := by
-  have hsum0 : ∑ i : Fin 3, ∑ j : Fin 3, Y i.succ * G i.succ j.succ * Y j.succ = 0 := by
-    rw [← bilinearEval_spatial_eq_fin3_sum hY0, hGY]
-  have hv0 : (fun i : Fin 3 => Y i.succ) = 0 := by
-    by_contra hne
-    linarith [hLor.2.2.2 (fun i => Y i.succ) hne, hsum0]
-  ext μ
-  fin_cases μ
-  · exact hY0
-  · exact congr_fun hv0 0
-  · exact congr_fun hv0 1
-  · exact congr_fun hv0 2
-
-/-- Pointwise non-negativity `g(L_+, L_+) ≥ 0` and equivalence `g(L_+, L_+) = 0 ↔ ∀ i, g(L_+, P_i) = 0`
-at every point of `SelfSimilarDoubleCone` for any `IsVShiftDoubleNullVacuumMetric g`. -/
-theorem outgoingNullGen_quad_nonneg_and_eq_zero_iff {g : Spacetime4 → MetricTensor4}
-    (hg : IsVShiftDoubleNullVacuumMetric g) {x : Spacetime4}
-    (hx : x ∈ SelfSimilarDoubleCone) :
-    0 ≤ bilinearEval (g x) (outgoingNullGen x) (outgoingNullGen x) ∧
-    (bilinearEval (g x) (outgoingNullGen x) (outgoingNullGen x) = 0 ↔
-      ∀ i : Fin 3, bilinearEval (g x) (outgoingNullGen x) (sphereProjVec i x) = 0) := by
-  have hLor := (hg.1 x hx).1
-  have hLapse := hg.2.2.2.2 x hx
-  obtain ⟨Y, hY_tan, hLpLp, hPi, hYY⟩ :=
-    eikonal_null_frame_identity hx.1 hLor (hg.2.1 x hx) (hg.2.2.1 x hx)
-      (hg.2.2.2.1 x hx) hLapse
-  have hYY_nn : 0 ≤ bilinearEval (g x) Y Y :=
-    bilinearEval_spatial_nonneg_of_lorentzian hLor hY_tan.1
-  refine ⟨by rw [hLpLp]; exact mul_nonneg (sq_nonneg _) hYY_nn, ⟨?_, ?_⟩⟩
-  · intro h0 i
-    have hLapse2_pos : 0 < bilinearEval (g x) (incomingNullGen x) (outgoingNullGen x) ^ 2 :=
-      sq_pos_of_ne_zero (ne_of_lt hLapse)
-    have hYY0 : bilinearEval (g x) Y Y = 0 := by
-      nlinarith [hLpLp, h0, hLapse2_pos]
-    have hY0 : Y = 0 := eq_zero_of_bilinearEval_spatial_eq_zero hLor hY_tan.1 hYY0
-    rw [hPi i, hY0, bilinearEval_zero_right, mul_zero]
-  · intro hshift
-    have hYY0 : bilinearEval (g x) Y Y = 0 := by
-      rw [hYY]
-      simp [hshift]
-    rw [hLpLp, hYY0, mul_zero]
-
-/-- **Non-Perturbative Outgoing Untwisted Equivalence (`arXiv:2205.11715`, Remark 5.3 & Theorem A.1(1))**:
-for any `v`-shift self-similar double-null vacuum metric `g`, the outgoing Fefferman–Graham
-(untwisted) condition `HasOutgoingFGGeometry g` (`g(K, K)|_{t = +r} = 0`) is non-perturbatively
-equivalent to full 3+1D vanishing of the outgoing shift `g(L_+, P_i)|_{t = +r} = 0` for all
-`i : Fin 3` across the entire outgoing null cone `OutgoingNullCone` (without axisymmetry). -/
-theorem hasOutgoingFGGeometry_iff_shift_eq_zero {g : Spacetime4 → MetricTensor4}
-    (hg : IsVShiftDoubleNullVacuumMetric g) :
-    HasOutgoingFGGeometry g ↔
-      ∀ x ∈ OutgoingNullCone, ∀ i : Fin 3,
-        bilinearEval (g x) (outgoingNullGen x) (sphereProjVec i x) = 0 := by
-  constructor
-  · intro hFG x hx
-    have hKK := hFG x hx
-    rw [homotheticVec_eq_smul_outgoingNullGen_on_outgoingNullCone hx,
-      bilinearEval_smul_left, bilinearEval_smul_right] at hKK
-    have hr_pos : 0 < spatialRadius x := Real.sqrt_pos.mpr hx.1
-    have hLp0 : bilinearEval (g x) (outgoingNullGen x) (outgoingNullGen x) = 0 := by
-      have hr2_pos : 0 < spatialRadius x * spatialRadius x := mul_pos hr_pos hr_pos
-      nlinarith [hKK, hr2_pos]
-    exact (outgoingNullGen_quad_nonneg_and_eq_zero_iff hg
-      (outgoingNullCone_subset_selfSimilarDoubleCone hx)).2.mp hLp0
-  · intro hshift x hx
-    rw [homotheticVec_eq_smul_outgoingNullGen_on_outgoingNullCone hx,
-      bilinearEval_smul_left, bilinearEval_smul_right]
-    have hLp0 : bilinearEval (g x) (outgoingNullGen x) (outgoingNullGen x) = 0 :=
-      (outgoingNullGen_quad_nonneg_and_eq_zero_iff hg
-        (outgoingNullCone_subset_selfSimilarDoubleCone hx)).2.mpr (hshift x hx)
-    rw [hLp0]
-    ring
-
-/-- Pointwise quadratic control `0 ≤ g(L_+, L_+) ≤ 8 * ∑ i, g(L_+, P_i)^2` everywhere on
-`SelfSimilarDoubleCone` whenever `|g x μ ν - η μ ν| ≤ 1 / 16`. -/
-theorem outgoingNullGen_quad_le_eight_sum_shift_sq {g : Spacetime4 → MetricTensor4}
-    (hg : IsVShiftDoubleNullVacuumMetric g) {x : Spacetime4}
-    (hx : x ∈ SelfSimilarDoubleCone)
-    (hsmall : ∀ μ ν : Fin 4, |g x μ ν - minkowskiMetric μ ν| ≤ (1 / 16 : ℝ)) :
-    bilinearEval (g x) (outgoingNullGen x) (outgoingNullGen x) ≤
-      8 * ∑ i : Fin 3,
-        bilinearEval (g x) (outgoingNullGen x) (sphereProjVec i x) ^ 2 := by
-  have hLor := (hg.1 x hx).1
-  have hLapse := hg.2.2.2.2 x hx
-  obtain ⟨Y, hY_tan, hLpLp, _, hYY⟩ :=
-    eikonal_null_frame_identity hx.1 hLor (hg.2.1 x hx) (hg.2.2.1 x hx)
-      (hg.2.2.2.1 x hx) hLapse
-  let S : ℝ := Y 1 ^ 2 + Y 2 ^ 2 + Y 3 ^ 2
-  have hS_nn : 0 ≤ S := by positivity
-  have habs3 : |bilinearEval (g x) Y Y - S| ≤ (3 / 16 : ℝ) * S := by
-    have hdiff_eq : bilinearEval (g x) Y Y - S =
-        ∑ i : Fin 3, ∑ j : Fin 3,
-          Y i.succ * (g x i.succ j.succ - minkowskiMetric i.succ j.succ) * Y j.succ := by
-      have hminkY : bilinearEval minkowskiMetric Y Y = S := by
-        rw [bilinearEval_minkowski_eq, hY_tan.1]; dsimp [S]; ring
-      rw [← hminkY, bilinearEval_spatial_eq_fin3_sum hY_tan.1,
-        bilinearEval_spatial_eq_fin3_sum hY_tan.1, ← Finset.sum_sub_distrib]
-      refine Finset.sum_congr rfl fun i _ => ?_
-      rw [← Finset.sum_sub_distrib]
-      refine Finset.sum_congr rfl fun j _ => by ring
-    have hterm : ∀ i j : Fin 3,
-        |Y i.succ * (g x i.succ j.succ - minkowskiMetric i.succ j.succ) * Y j.succ| ≤
-          (1 / 32 : ℝ) * (Y i.succ ^ 2 + Y j.succ ^ 2) := by
-      intro i j
-      have h1 : |Y i.succ * (g x i.succ j.succ - minkowskiMetric i.succ j.succ) * Y j.succ| ≤
-          (1 / 16 : ℝ) * (|Y i.succ| * |Y j.succ|) := by
-        calc |Y i.succ * (g x i.succ j.succ - minkowskiMetric i.succ j.succ) * Y j.succ|
-            = |g x i.succ j.succ - minkowskiMetric i.succ j.succ| *
-                (|Y i.succ| * |Y j.succ|) := by
-                rw [abs_mul, abs_mul]; ring
-          _ ≤ (1 / 16 : ℝ) * (|Y i.succ| * |Y j.succ|) :=
-              mul_le_mul_of_nonneg_right (hsmall i.succ j.succ)
-                (mul_nonneg (abs_nonneg _) (abs_nonneg _))
-      have h2 : 2 * (|Y i.succ| * |Y j.succ|) ≤ Y i.succ ^ 2 + Y j.succ ^ 2 := by
-        nlinarith [sq_abs (Y i.succ), sq_abs (Y j.succ),
-          sq_nonneg (|Y i.succ| - |Y j.succ|)]
-      linarith
-    rw [hdiff_eq]
-    refine le_trans (Finset.abs_sum_le_sum_abs _ _) ?_
-    have hr : ∀ i : Fin 3,
-        |∑ j : Fin 3, Y i.succ * (g x i.succ j.succ - minkowskiMetric i.succ j.succ) * Y j.succ| ≤
-          ∑ j : Fin 3, (1 / 32 : ℝ) * (Y i.succ ^ 2 + Y j.succ ^ 2) :=
-      fun i => le_trans (Finset.abs_sum_le_sum_abs _ _)
-        (Finset.sum_le_sum fun j _ => hterm i j)
-    refine le_trans (Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => hr i) ?_
-    dsimp [S]
-    simp only [Fin.sum_univ_three, fin3_succ_zero, fin3_succ_one, fin3_succ_two]
-    linarith
-  have hGY_tight : (1 / 2 : ℝ) * S ≤ bilinearEval (g x) Y Y := by
-    linarith [(abs_le.mp habs3).1]
-  have hGY_hi : bilinearEval (g x) Y Y ≤ 2 * S := by
-    linarith [(abs_le.mp habs3).2]
-  let L : ℝ := bilinearEval (g x) (incomingNullGen x) (outgoingNullGen x)
-  let Bsum : ℝ := ∑ i : Fin 3,
-    bilinearEval (g x) (outgoingNullGen x) (sphereProjVec i x) ^ 2
-  have hCS : (∑ i : Fin 3, Y i.succ *
-      bilinearEval (g x) (outgoingNullGen x) (sphereProjVec i x)) ^ 2 ≤ S * Bsum := by
-    dsimp [S, Bsum]
-    simp only [Fin.sum_univ_three, fin3_succ_zero, fin3_succ_one, fin3_succ_two]
-    nlinarith [
-      sq_nonneg (Y 1 * bilinearEval (g x) (outgoingNullGen x) (sphereProjVec 1 x) -
-        Y 2 * bilinearEval (g x) (outgoingNullGen x) (sphereProjVec 0 x)),
-      sq_nonneg (Y 2 * bilinearEval (g x) (outgoingNullGen x) (sphereProjVec 2 x) -
-        Y 3 * bilinearEval (g x) (outgoingNullGen x) (sphereProjVec 1 x)),
-      sq_nonneg (Y 3 * bilinearEval (g x) (outgoingNullGen x) (sphereProjVec 0 x) -
-        Y 1 * bilinearEval (g x) (outgoingNullGen x) (sphereProjVec 2 x))]
-  have hL_GY_sq : (L * bilinearEval (g x) Y Y) ^ 2 ≤ S * Bsum := by
-    have hprod : L * bilinearEval (g x) Y Y =
-        -∑ i : Fin 3, Y i.succ *
-          bilinearEval (g x) (outgoingNullGen x) (sphereProjVec i x) := by
-      have hL_ne' : bilinearEval (g x) (incomingNullGen x) (outgoingNullGen x) ≠ 0 :=
-        ne_of_lt hLapse
-      dsimp [L]
-      rw [hYY]
-      field_simp [hL_ne']
-    rw [hprod, neg_sq]
-    exact hCS
-  by_cases hS0 : S = 0
-  · have hGY0 : bilinearEval (g x) Y Y = 0 := by
-      have hnn := bilinearEval_spatial_nonneg_of_lorentzian hLor hY_tan.1
-      rw [hS0] at hGY_hi; linarith
-    have hB_nn : 0 ≤ Bsum := Finset.sum_nonneg fun _ _ => sq_nonneg _
-    rw [hLpLp, hGY0, mul_zero]
-    exact mul_nonneg (by norm_num) hB_nn
-  · have hS_pos : 0 < S := lt_of_le_of_ne hS_nn (Ne.symm hS0)
-    have hL2_S_tight : L ^ 2 * S ≤ 4 * Bsum := by
-      have hsq_lo : ((1 / 2 : ℝ) * S) ^ 2 ≤ bilinearEval (g x) Y Y ^ 2 :=
-        sq_le_sq' (by linarith) hGY_tight
-      have hmul_L2 : (1 / 4 : ℝ) * (L ^ 2 * S ^ 2) ≤ S * Bsum := by
-        calc (1 / 4 : ℝ) * (L ^ 2 * S ^ 2)
-            = L ^ 2 * ((1 / 2 : ℝ) * S) ^ 2 := by ring
-          _ ≤ L ^ 2 * bilinearEval (g x) Y Y ^ 2 :=
-              mul_le_mul_of_nonneg_left hsq_lo (sq_nonneg L)
-          _ = (L * bilinearEval (g x) Y Y) ^ 2 := by ring
-          _ ≤ S * Bsum := hL_GY_sq
-      nlinarith [hmul_L2, hS_pos]
-    change bilinearEval (g x) (outgoingNullGen x) (outgoingNullGen x) ≤ 8 * Bsum
-    rw [hLpLp]
-    change L ^ 2 * bilinearEval (g x) Y Y ≤ 8 * Bsum
-    calc L ^ 2 * bilinearEval (g x) Y Y
-        ≤ L ^ 2 * (2 * S) := mul_le_mul_of_nonneg_left hGY_hi (sq_nonneg L)
-      _ = 2 * (L ^ 2 * S) := by ring
-      _ ≤ 2 * (4 * Bsum) := by linarith
-      _ = 8 * Bsum := by ring
 
 /-! ## Part 3: Exact Homothetic Self-Similarity and Linearized Ricci Annihilation of `fgVDNLinearWave` -/
 

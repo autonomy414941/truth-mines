@@ -3,30 +3,34 @@ import TruthMines.SelfSimilarVacuumTwist.W1Interpolation
 import TruthMines.SelfSimilarVacuumTwist.VDNSeedModel
 
 /-!
-# Negative Resolution of Shlapentokh-Rothman's Question 1
+# Non-Existence of `C⁷` Bi-Cone `v`-Shift Self-Similar Vacuum Continuations of Fefferman–Graham Quadrupole Data
 
-This module completes the machine-checked negative resolution of Question 1 in
-Yakov Shlapentokh-Rothman, *Twisted Self-Similarity and the Einstein Vacuum Equations*,
-*Commun. Math. Phys.* **401**(2) (2023), 2269–2325 (`arXiv:2205.11715`, §1.3, pp. 9–10).
+This module proves the machine-checked `C⁷(W)` bi-cone non-existence / outgoing-cone
+regularity-breakdown theorem `no_c7_biCone_vShiftDoubleNull_continuation_of_fgQuadrupole` toward
+Question 1 in Yakov Shlapentokh-Rothman, *Twisted Self-Similarity and the Einstein Vacuum Equations*,
+*Commun. Math. Phys.* **401**(2) (2023), 2269–2325 (`arXiv:2205.11715v2`, §1.3, p. 9), together
+with two finite-`ε` (`ε ≠ 0`) non-vacuity / minimal-unsatisfiable-core witness theorems
+(`exists_finiteEps_vShiftGauge_quadrupole_approxVacuum_witness` and
+`exists_finiteEps_vShiftVacuum_nonMinkowski_witness`).
 
 ## Proof Architecture
 
 Given a `C⁷` `v`-shift self-similar double-null 4D Einstein vacuum metric `g` on
-`SelfSimilarDoubleCone` (`IsVShiftDoubleNullVacuumMetric g`) with incoming Fefferman–Graham
-quadrupole seed data (`HasIncomingFGQuadrupoleData g ε`), outgoing Fefferman–Graham (untwisted)
-geometry (`HasOutgoingFGGeometry g`), and `O(|ε|)` `C⁷(W₁)` smallness
-`BoundedCkWithinOnUnitSlice 7 (fun x => g x - minkowskiMetric) (C_0 * |ε|)`:
+`SelfSimilarDoubleCone` (`IsVShiftDoubleNullVacuumMetric g`, `arXiv:2205.11715v2`, eq. (3) and
+Definition 4.3) with incoming Fefferman–Graham quadrupole seed data
+(`HasIncomingFGQuadrupoleData g ε`, Remark 5.2, Corollary 6.1, and Appendix A Theorem A.1(3)) and
+`O(|ε|)` `C⁷(W₁)` smallness `BoundedCkWithinOnUnitSlice 7 (fun x => g x - minkowskiMetric) (C_0 * |ε|)`
+— with **no** outgoing-cone boundary assumption at `{t = +r}`:
 
 1. **Incoming-cone vanishing & `O(B²)` source bounds** (`IncomingConeVanishing.lean` + Section 2):
    The remainder `R = g - (η + ε • fgVDNLinearWave)` satisfies `DRic(R) = O(B²)` in `C⁵(W₁)`
-   and `dnQvv R = O(B²)` in `C⁷(W₁)`, with `1`-jet vanishing on `IncomingNullCone` and
-   `dnShift R = dnQvv R = dnPsiCurl R = dnPsiDiv R = 0` on `OutgoingNullCone`.
+   and `dnQvv R = O(B²)` in `C⁷(W₁)`, with `1`-jet vanishing on `IncomingNullCone`.
 2. **3+1D `O(B⁴)` `L²(W₁)` persistence cascade** (Sections 2–4):
    - Axial curl (`dnPsiCurl R`, `∂_t dnPsiCurl R`, `Ω_m dnPsiCurl R`): via
-     `dnCombinedShiftRic_curl_eq_unit` + `w1_axial_curl_wave_energy`.
+     `dnCombinedShiftRic_curl_eq_unit` + `w1_axial_curl_wave_energy` (with no outgoing boundary condition).
    - Polar divergence (`dnPsiDiv R`, `∂_t dnPsiDiv R`, `Ω_m dnPsiDiv R`, `∂_t Ω_m dnPsiDiv R`):
      via `dnCombinedShiftRic_div_poly_ode_unit` + `w1_polar_transport_energy_unit` +
-     `w1_damped_wave_energy` (`c = 1`) + `w1_poincare_incoming`.
+     `w1_damped_wave_energy` (`c = 1`, no outgoing boundary condition) + `w1_poincare_incoming`.
    - Shift vector (`dnShift R`, `∂_t dnShift R`): via `sphereAvg_spin1_bochner_le`.
    - Lapse & sphere trace (`dnAlpha R`, `Ω_m dnAlpha R`, `dnTrG R`, `∂_t dnTrG R`,
      `∂_t Ω_m dnTrG R`): algebraic elimination of `∂_t² trG` and `(1 + x₀²)` combination of
@@ -34,11 +38,14 @@ geometry (`HasOutgoingFGGeometry g`), and `O(|ε|)` `C⁷(W₁)` smallness
    - Spin-2 shear (`dnGamma R`): dividing `linearizedRicciWithin_spin2_div_unit` by `(1 + x₀)`
      on `[-1 + δ, 1]`, applying `w1_biweighted_hardy_quot_max` + `w1L2Sq_le_of_subinterval_delta`,
      then `(1 - s)² * sphereAvg_spin2_bochner_le` + `w1_biweighted_hardy`.
-   - Matrix entries: `perturbation_eq_five_sectors` yields `w1L2Sq (fun x => R x μ ν) ≤ C_persist * B⁴`.
-3. **Interpolation & contradiction** (Section 5):
+   - Matrix entries: `perturbation_eq_five_sectors` yields `w1L2Sq (fun x => R x μ ν) ≤ C_R * B⁴`.
+3. **Interpolation, contradiction & finite-`ε ≠ 0` witnesses** (Section 5):
    `w1_c2_interpolation_of_l2_and_c7` with `h = |ε|^(1/8)` upgrades `L²(W₁) = O(|ε|²)` and
    `C⁷(W₁) = O(|ε|)` to `C²(W₁) = O(|ε|^(25/16)) = o(|ε|^(3/2))`, contradicting
-   `biConeVDNLinearFiniteEpsObstruction`.
+   `biConeVDNLinearFiniteEpsObstruction`. Section 5 also constructs two explicit finite-`ε ≠ 0`
+   witnesses showing that dropping `Ric(g) = 0` (even retaining `Ric(g) = O(ε²)` in `C⁵(W₁)`) or
+   dropping `HasIncomingFGQuadrupoleData g ε` renders all remaining hypotheses simultaneously
+   satisfiable for non-zero `ε`.
 -/
 
 namespace TruthMines.SelfSimilarVacuumTwist
@@ -191,53 +198,6 @@ private lemma integral_sphereAvg_fin3_sq {G : Fin 3 → Spacetime4 → ℝ}
     intervalIntegral.integral_finsetSum fun m _ =>
       intervalIntegrable_of_continuousOn_Icc hle ((ContOnCube.embed (hG m)).pow 2).continuousOn_sphereAvg]
   rfl
-
-/-- `W₁` `L²` bound on a weighted `sphereProjDerivWithin` from `so3DerivWithin`. -/
-theorem w1L2Sq_mul_sphereProjDerivWithin_le (i : Fin 3) {w F : Spacetime4 → ℝ}
-    (hw : ContinuousOn w SelfSimilarDoubleCone)
-    (hF : ContDiffOn ℝ 1 F SelfSimilarDoubleCone) :
-    w1L2Sq (fun x => w x * sphereProjDerivWithin i F x) ≤
-      2 * ∑ m : Fin 3, w1L2Sq (fun x => w x * so3DerivWithin m F x) := by
-  have hP_c0 : ContinuousOn (fun x => w x * sphereProjDerivWithin i F x) SelfSimilarDoubleCone :=
-    hw.mul (contDiffOn_sphereProjDerivWithin (n := 0) i hF).continuousOn
-  have hO_c0 : ∀ m : Fin 3,
-      ContinuousOn (fun x => w x * so3DerivWithin m F x) SelfSimilarDoubleCone :=
-    fun m => hw.mul (contDiffOn_so3DerivWithin (n := 0) m hF).continuousOn
-  have hAc : ContOnCube (fun s u φ =>
-      (w (unitRadiusEmbed s u φ) * sphereProjDerivWithin i F (unitRadiusEmbed s u φ)) ^ 2) :=
-    (ContOnCube.embed hP_c0).pow 2
-  have hBc : ContOnCube (fun s u φ =>
-      2 * ∑ m : Fin 3, (w (unitRadiusEmbed s u φ) * so3DerivWithin m F (unitRadiusEmbed s u φ)) ^ 2) :=
-    (ContOnCube.const 2).mul (ContOnCube.embed
-      (continuousOn_finsetSum _ fun m _ => (hO_c0 m).pow 2))
-  have hle : (-1 : ℝ) ≤ 1 := by norm_num
-  have hmain := hAc.integral_sphereAvg_le_of_fiber_le hBc fun u hu φ hφ => by
-    refine intervalIntegral.integral_mono_on hle
-      (intervalIntegrable_of_continuousOn_Icc hle (hAc.continuousOn_s hu hφ))
-      (intervalIntegrable_of_continuousOn_Icc hle (hBc.continuousOn_s hu hφ)) fun s hs => ?_
-    have hx := unitRadiusEmbed_mem_unitSlice hs hu φ
-    calc
-      (w (unitRadiusEmbed s u φ) * sphereProjDerivWithin i F (unitRadiusEmbed s u φ)) ^ 2
-          = w (unitRadiusEmbed s u φ) ^ 2 * sphereProjDerivWithin i F (unitRadiusEmbed s u φ) ^ 2 := by ring
-      _ ≤ w (unitRadiusEmbed s u φ) ^ 2 *
-            (2 * ∑ m : Fin 3, so3DerivWithin m F (unitRadiusEmbed s u φ) ^ 2) :=
-        mul_le_mul_of_nonneg_left (sphereProjDerivWithin_sq_le_sum_so3_sq i hx) (sq_nonneg _)
-      _ = 2 * ∑ m : Fin 3, (w (unitRadiusEmbed s u φ) * so3DerivWithin m F (unitRadiusEmbed s u φ)) ^ 2 := by
-        rw [Fin.sum_univ_three, Fin.sum_univ_three]; ring
-  have hpull : (∫ s in (-1 : ℝ)..1,
-      sphereAvg (fun t u φ =>
-        2 * ∑ m : Fin 3, (w (unitRadiusEmbed t u φ) * so3DerivWithin m F (unitRadiusEmbed t u φ)) ^ 2) s) =
-      2 * ∑ m : Fin 3, w1L2Sq (fun x => w x * so3DerivWithin m F x) := by
-    have h1 : ∀ s : ℝ,
-        sphereAvg (fun t u φ =>
-          2 * ∑ m : Fin 3, (w (unitRadiusEmbed t u φ) * so3DerivWithin m F (unitRadiusEmbed t u φ)) ^ 2) s =
-        2 * sphereAvg (fun t u φ =>
-          ∑ m : Fin 3, (w (unitRadiusEmbed t u φ) * so3DerivWithin m F (unitRadiusEmbed t u φ)) ^ 2) s :=
-      fun s => sphereAvg_s_mul (fun _ => (2 : ℝ)) _ s
-    simp_rw [h1]
-    rw [intervalIntegral.integral_const_mul, integral_sphereAvg_fin3_sq hO_c0]
-  rw [hpull] at hmain
-  exact hmain
 
 /-- Integrated Spin-1 Bochner inequality on `W₁`. -/
 theorem w1L2Sq_spin1_bochner_sum {b : Fin 3 → Spacetime4 → ℝ}
@@ -1586,7 +1546,6 @@ theorem exists_psi_shift_quartic_bounds :
         (∀ μ ν : Fin 4, ContDiffOn ℝ 7 (fun y => g y μ ν) SelfSimilarDoubleCone) →
         IsVShiftDoubleNullVacuumMetric g →
         HasIncomingFGQuadrupoleData g ε →
-        HasOutgoingFGGeometry g →
         BoundedCkWithinOnUnitSlice 7 (fun x => g x - minkowskiMetric) B →
         let R := fun x => g x - (minkowskiMetric + ε • fgVDNLinearWave x)
         w1L2Sq (dnPsiCurl R) ≤ C_sh * B ^ 4 ∧
@@ -1607,7 +1566,7 @@ theorem exists_psi_shift_quartic_bounds :
     dsimp [K_pol]; nlinarith
   have hCsh1 : 1 ≤ C_sh := by dsimp [C_sh]; nlinarith [sq_nonneg K_pol]
   refine ⟨C_sh, hCsh1, ?_⟩
-  intro g ε B hB0 hB16 hgC7 hg hIn hOut hB7 R
+  intro g ε B hB0 hB16 hgC7 hg hIn hB7 R
   let DR := linearizedRicciWithin SelfSimilarDoubleCone R
   let E_in_in : Spacetime4 → ℝ := fun x => bilinearEval (DR x) (incomingNullGen x) (incomingNullGen x)
   let E_out_out : Spacetime4 → ℝ := fun x => bilinearEval (DR x) (outgoingNullGen x) (outgoingNullGen x)
@@ -1626,8 +1585,6 @@ theorem exists_psi_shift_quartic_bounds :
     (fun μ ν => (hgC7 μ ν).of_le (by norm_num)) hg hIn
   have h1psi := remainder_psi_1jet_eq_zero_on_incomingNullCone ε
     (fun μ ν => (hgC7 μ ν).of_le (by norm_num)) hg hIn
-  have hOutPsi := remainder_outgoing_psi_eq_zero ε
-    (fun μ ν => (hgC7 μ ν).of_le (by norm_num)) hg hOut
   have hIncRic := remainder_ricci_incoming_vanishing ε hgC7 hg hIn
   have hS_c7 : ∀ i : Fin 3, ContDiffOn ℝ 7 (dnShift R i) SelfSimilarDoubleCone :=
     fun i => contDiffOn_dnShift hR7.cn i
@@ -1650,7 +1607,6 @@ theorem exists_psi_shift_quartic_bounds :
     (hPsiC_c6.of_le (by norm_num))
     (fun x hx => (h1psi x hx).1)
     (fun x hx => (h1psi x hx).2.2.1 0)
-    hOutPsi.1
     (fun x hx => by rw [← dnCombinedShiftRic_curl_eq_unit hR3 hx]; exact hCurlC_sq x hx)
   -- Step 2: Polar divergence `dnPsiDiv R` & `so3DerivWithin m (dnPsiDiv R)`
   let DivC : Spacetime4 → ℝ := fun x =>
@@ -1902,7 +1858,7 @@ theorem exists_psi_shift_quartic_bounds :
     linarith
   have hdtPsiD_l2 : w1L2Sq (dtWithin (dnPsiDiv R)) ≤ 4 * (K_pol * B ^ 2) ^ 2 := by
     have hdw := w1_damped_wave_energy (c := 1) le_rfl (hPsiD_c6.of_le (by norm_num))
-      (fun x hx => (h1psi x hx).2.1) hOutPsi.2
+      (fun x hx => (h1psi x hx).2.1)
     dsimp only at hdw
     have h1 : (1 / (2 * (1 : ℝ) - 1) ^ 2) = 1 := by norm_num
     rw [h1, one_mul] at hdw
@@ -1935,8 +1891,6 @@ theorem exists_psi_shift_quartic_bounds :
       (contDiffOn_so3DerivWithin (n := 2) m (hPsiD_c6.of_le (by norm_num)))
       (fun x hx => so3DerivWithin_eq_zero_on_incomingNullCone m (hPsiD_c6.of_le (by norm_num))
         (fun y hy => (h1psi y hy).2.1) hx)
-      (fun x hx => so3DerivWithin_eq_zero_on_outgoingNullCone m (hPsiD_c6.of_le (by norm_num))
-        hOutPsi.2 hx)
     dsimp only at hdw
     have h1 : (1 / (2 * (1 : ℝ) - 1) ^ 2) = 1 := by norm_num
     rw [h1, one_mul] at hdw
@@ -2465,7 +2419,6 @@ theorem exists_alpha_trg_quartic_bounds :
       (∀ μ ν : Fin 4, ContDiffOn ℝ 7 (fun y => g y μ ν) SelfSimilarDoubleCone) →
       IsVShiftDoubleNullVacuumMetric g →
       HasIncomingFGQuadrupoleData g ε →
-      HasOutgoingFGGeometry g →
       BoundedCkWithinOnUnitSlice 7 (fun x => g x - minkowskiMetric) B →
       let R := fun x => g x - (minkowskiMetric + ε • fgVDNLinearWave x)
       w1L2Sq (dnAlpha R) ≤ C_at * B ^ 4 ∧
@@ -2485,7 +2438,7 @@ theorem exists_alpha_trg_quartic_bounds :
     have h2 : 0 ≤ C_sh := by linarith
     dsimp [C_at]; nlinarith
   refine ⟨C_at, hCat1, ?_⟩
-  intro g ε B hB0 hB16 hgC7 hg hIn hOut hBk R
+  intro g ε B hB0 hB16 hgC7 hg hIn hBk R
   have hR7 : IsVShiftDoubleNullLinearPerturbation 7 R :=
     isVShiftDoubleNullLinearPerturbation_remainder (by norm_num : 1 ≤ 7) ε hgC7 hg
   have hR2 : IsVShiftDoubleNullLinearPerturbation 2 R :=
@@ -2504,7 +2457,7 @@ theorem exists_alpha_trg_quartic_bounds :
     (h1f x hx).2.2.2.2.2.2.2.1 0
   have hrem_in := remainder_ricci_incoming_vanishing ε hgC7 hg hIn
   have hfp_g := hfp g ε B hgC7 hg hBk hB16
-  have hsh_g := hsh hB0 hB16 hgC7 hg hIn hOut hBk
+  have hsh_g := hsh hB0 hB16 hgC7 hg hIn hBk
   let DR := linearizedRicciWithin SelfSimilarDoubleCone R
   let E_in_in : Spacetime4 → ℝ := fun x =>
     bilinearEval (DR x) (incomingNullGen x) (incomingNullGen x)
@@ -3088,7 +3041,6 @@ theorem exists_remainder_w1L2Sq_quartic_bound :
       (∀ μ ν : Fin 4, ContDiffOn ℝ 7 (fun y => g y μ ν) SelfSimilarDoubleCone) →
       IsVShiftDoubleNullVacuumMetric g →
       HasIncomingFGQuadrupoleData g ε →
-      HasOutgoingFGGeometry g →
       BoundedCkWithinOnUnitSlice 7 (fun x => g x - minkowskiMetric) B →
       let R := fun x => g x - (minkowskiMetric + ε • fgVDNLinearWave x)
       ∀ μ ν : Fin 4, w1L2Sq (fun x => R x μ ν) ≤ C_R * B ^ 4 := by
@@ -3103,7 +3055,7 @@ theorem exists_remainder_w1L2Sq_quartic_bound :
     have h1 : (1 : ℝ) ≤ C_E ^ 2 := by nlinarith
     dsimp [C_R, C_gam, K_D]; nlinarith
   refine ⟨C_R, hCR1, ?_⟩
-  intro g ε B hB0 hB16 hgC7 hg hIn hOut hBk R
+  intro g ε B hB0 hB16 hgC7 hg hIn hBk R
   have hR7 : IsVShiftDoubleNullLinearPerturbation 7 R :=
     isVShiftDoubleNullLinearPerturbation_remainder (by norm_num : 1 ≤ 7) ε hgC7 hg
   have hR2 : IsVShiftDoubleNullLinearPerturbation 2 R :=
@@ -3125,8 +3077,8 @@ theorem exists_remainder_w1L2Sq_quartic_bound :
     fun k i x hx => (h1f x hx).2.2.2.2.1 k i
   have hrem_in := remainder_ricci_incoming_vanishing ε hgC7 hg hIn
   have hfp_g := hfp g ε B hgC7 hg hBk hB16
-  have hsh_g := hsh hB0 hB16 hgC7 hg hIn hOut hBk
-  have hat_g := hat hB0 hB16 hgC7 hg hIn hOut hBk
+  have hsh_g := hsh hB0 hB16 hgC7 hg hIn hBk
+  have hat_g := hat hB0 hB16 hgC7 hg hIn hBk
   let DR := linearizedRicciWithin SelfSimilarDoubleCone R
   let E_in_proj : Fin 3 → Spacetime4 → ℝ := fun i x =>
     bilinearEval (DR x) (incomingNullGen x) (sphereProjVec i x)
@@ -3737,21 +3689,24 @@ theorem exists_remainder_w1L2Sq_quartic_bound :
     nlinarith
   linarith [hR_int, hat_g.1, hQ_l2, hsumS_le, hat_g.2.2.2.2.1, hsumG_le, hCR_eq]
 
-/-! ### Section 5: Main negative resolution of Shlapentokh-Rothman Question 1 and non-vacuity -/
+/-! ### Section 5: Bi-Cone `C⁷` Non-Existence Theorem and Finite-`ε ≠ 0` Satisfiability Witnesses -/
 
-/-- **Negative Resolution of Shlapentokh-Rothman Question 1**
-(*Twisted Self-Similarity and the Einstein Vacuum Equations*, *Commun. Math. Phys.* **401**(2)
-(2023), 2269–2325, §1.3 Question 1, pp. 9–10; `arXiv:2205.11715v2`):
+/-- **Non-Existence of `C⁷` Bi-Cone `v`-Shift Self-Similar Vacuum Continuations of Incoming
+Fefferman–Graham Quadrupole Data** (conditional / `C⁷(W)` bi-cone regularity-breakdown theorem
+toward Question 1 of Yakov Shlapentokh-Rothman, *Twisted Self-Similarity and the Einstein Vacuum
+Equations*, *Commun. Math. Phys.* **401**(2) (2023), 2269–2325, §1.3, p. 9; `arXiv:2205.11715v2`):
 
 For every `C_0 > 0`, there exists `ε_0 > 0` such that for every `ε : ℝ` with `0 < |ε| < ε_0`,
-there is **no** `C^7` `v`-shift self-similar double-null 4D Einstein vacuum metric `g` on
-`SelfSimilarDoubleCone` carrying the incoming Fefferman–Graham quadrupole seed datum
-`HasIncomingFGQuadrupoleData g ε` with `C^7(W₁)` smallness `≤ C_0 * |ε|` and untwisted
-outgoing Fefferman–Graham geometry `HasOutgoingFGGeometry g` (`g(K, K)|_{t = +r} = 0`).
+there is **no** `C⁷` `v`-shift self-similar double-null 4D Einstein vacuum metric `g` on the closed
+double-cone wedge `SelfSimilarDoubleCone` (`{r > 0, -r ≤ t ≤ r}`) carrying the incoming
+Fefferman–Graham quadrupole seed datum `HasIncomingFGQuadrupoleData g ε` with `C⁷(W₁)` smallness
+`BoundedCkWithinOnUnitSlice 7 (fun x => g x - minkowskiMetric) (C_0 * |ε|)` — with **no** outgoing
+boundary assumption on `{t = +r}`.
 
-In particular, small-data `v`-shift self-similar vacuum evolutions of this incoming Fefferman–Graham
-quadrupole seed cannot remain untwisted on the outgoing cone `{t = +r}`. -/
-theorem shlapentokhRothman_question1_negative :
+Equivalently, small-data `v`-shift self-similar 4D Einstein vacuum evolutions of the incoming
+Fefferman–Graham quadrupole seed `(g_round, ε h^(1)_FG)` cannot extend in `v`-shift double-null
+gauge across `SelfSimilarDoubleCone` up to `{t = +r}` with `C⁷(W₁)` norm `O(|ε|)`. -/
+theorem no_c7_biCone_vShiftDoubleNull_continuation_of_fgQuadrupole :
     ∀ C_0 : ℝ, 0 < C_0 →
     ∃ ε_0 : ℝ, 0 < ε_0 ∧
       ∀ ε : ℝ, 0 < |ε| → |ε| < ε_0 →
@@ -3759,7 +3714,6 @@ theorem shlapentokhRothman_question1_negative :
         (∀ μ ν : Fin 4, ContDiffOn ℝ 7 (fun y => g y μ ν) SelfSimilarDoubleCone) →
         IsVShiftDoubleNullVacuumMetric g →
         HasIncomingFGQuadrupoleData g ε →
-        HasOutgoingFGGeometry g →
         BoundedCkWithinOnUnitSlice 7 (fun x => g x - minkowskiMetric) (C_0 * |ε|) →
         False := by
   intro C_0 hC0_pos
@@ -3794,7 +3748,7 @@ theorem shlapentokhRothman_question1_negative :
   have hε0_pos : 0 < ε_0 :=
     lt_min hεv_pos (lt_min (div_pos zero_lt_one (by positivity)) (pow_pos hη_pos 16))
   refine ⟨ε_0, hε0_pos, ?_⟩
-  intro ε hε_pos hε_lt g hgC7 hg hIn hOut hBk
+  intro ε hε_pos hε_lt g hgC7 hg hIn hBk
   have hε_lt_vDN : |ε| < ε_vDN := lt_of_lt_of_le hε_lt (min_le_left _ _)
   have hε_lt_B : |ε| < 1 / (16 * C_0) :=
     lt_of_lt_of_le hε_lt (le_trans (min_le_right _ _) (min_le_left _ _))
@@ -3808,7 +3762,7 @@ theorem shlapentokhRothman_question1_negative :
   let R : Spacetime4 → MetricTensor4 := fun x => g x - (minkowskiMetric + ε • fgVDNLinearWave x)
   have hR7 : IsVShiftDoubleNullLinearPerturbation 7 R :=
     isVShiftDoubleNullLinearPerturbation_remainder (by norm_num : 1 ≤ 7) ε hgC7 hg
-  have hR_w1 := hR_l2 hB0 hB16 hgC7 hg hIn hOut hBk
+  have hR_w1 := hR_l2 hB0 hB16 hgC7 hg hIn hBk
   -- Define `v = |ε|^{1/16}` and `h = v^2 = |ε|^{1/8}` via iterated square roots.
   let s1 := Real.sqrt |ε|
   let s2 := Real.sqrt s1
@@ -3871,7 +3825,7 @@ theorem shlapentokhRothman_question1_negative :
     have hHom : IsZeroHomogOnCone (fun z => R z μ ν) :=
       isZeroHomogOnCone_entry_of_perturbation hR7 μ ν
     have hinterp := w1_c2_interpolation_of_l2_and_c7 hR_rec hHom hh_pos hh_le_half hx I hI
-    -- Bound the L² term and the C^7 term by `v * (|ε| * s1)`.
+    -- Bound the L² term and the C^7 term by `v * (|ε| * s1)` (`= |ε|^(25/16)`).
     have hl2_sqrt : Real.sqrt (w1L2Sq (fun z => R z μ ν)) ≤ Real.sqrt C_R * C_0 ^ 2 * h ^ 16 := by
       have hle : w1L2Sq (fun z => R z μ ν) ≤ C_R * (C_0 ^ 2 * h ^ 16) ^ 2 := by
         have hrw : C_R * (C_0 * |ε|) ^ 4 = C_R * (C_0 ^ 2 * h ^ 16) ^ 2 := by
@@ -3927,33 +3881,1230 @@ theorem shlapentokhRothman_question1_negative :
       _ = δ_vDN * |ε| ^ ((3 : ℝ) / 2) := by rw [hrpow32]
   exact hObs ε hε_pos hε_lt_vDN g (fun μ ν => (hgC7 μ ν).of_le (by norm_num)) hg.1 hC2_R
 
-/-- **Non-vacuity sanity check for the Question 1 hypotheses**:
-at `ε = 0`, flat Minkowski spacetime `g ≡ minkowskiMetric` satisfies every regularity, gauge,
-vacuum, incoming Fefferman–Graham, outgoing Fefferman–Graham, and `C^7(W₁)` smallness hypothesis
-of `shlapentokhRothman_question1_negative` simultaneously. -/
-theorem shlapentokhRothman_question1_hypotheses_nonvacuous (C_0 : ℝ) :
-    let g : Spacetime4 → MetricTensor4 := fun _ => minkowskiMetric
-    (∀ μ ν : Fin 4, ContDiffOn ℝ 7 (fun y => g y μ ν) SelfSimilarDoubleCone) ∧
-    IsVShiftDoubleNullVacuumMetric g ∧
-    HasIncomingFGQuadrupoleData g 0 ∧
-    HasOutgoingFGGeometry g ∧
-    BoundedCkWithinOnUnitSlice 7 (fun x => g x - minkowskiMetric) (C_0 * |(0 : ℝ)|) := by
-  refine ⟨fun _ _ => contDiffOn_const, isVShiftDoubleNullVacuumMetric_minkowski,
-    hasIncomingFGQuadrupoleData_minkowski, hasOutgoingFGGeometry_minkowski, ?_⟩
-  intro x _ μ ν I _
-  have hzero : ∀ (J : List (Fin 4)) (y : Spacetime4),
-      iteratedPDWithin J (fun z => (minkowskiMetric - minkowskiMetric) μ ν) y = 0 := by
-    intro J
-    induction J with
-    | nil => intro y; simp [iteratedPDWithin]
-    | cons α J ih =>
-      intro y
-      simp only [iteratedPDWithin_cons]
-      have hfun : iteratedPDWithin J (fun z => (minkowskiMetric - minkowskiMetric) μ ν) = fun _ => 0 :=
-        funext ih
-      rw [hfun, partialDerivWithin_const]
-  rw [hzero I x]
-  simp
+/-- Any symmetric `4 × 4` matrix within `1 / 16` entrywise of `minkowskiMetric` has `(1, 3)`
+Lorentzian signature. -/
+private lemma isLorentzianSignature4_of_symm_maxDiff_le_one_sixteenth
+    {G : MetricTensor4} (hSymm : G.IsSymm)
+    (hDiff : ∀ μ ν : Fin 4, |G μ ν - minkowskiMetric μ ν| ≤ (1 / 16 : ℝ)) :
+    IsLorentzianSignature4 G := by
+  refine ⟨hSymm, ?_, ?_, ?_⟩
+  · have hdet := det_le_neg_of_maxDiff_le_one_eighth G fun μ ν =>
+      le_trans (hDiff μ ν) (by norm_num)
+    linarith
+  · have h00 := (abs_le.mp (hDiff 0 0)).2
+    have hm00 : minkowskiMetric 0 0 = -1 := rfl
+    linarith
+  · intro v hv
+    have hsv_pos : 0 < v 0 ^ 2 + v 1 ^ 2 + v 2 ^ 2 := by
+      by_contra hle
+      push Not at hle
+      have hv0 : v 0 = 0 := by nlinarith [sq_nonneg (v 0), sq_nonneg (v 1), sq_nonneg (v 2)]
+      have hv1 : v 1 = 0 := by nlinarith [sq_nonneg (v 0), sq_nonneg (v 1), sq_nonneg (v 2)]
+      have hv2 : v 2 = 0 := by nlinarith [sq_nonneg (v 0), sq_nonneg (v 1), sq_nonneg (v 2)]
+      exact hv (by ext i; fin_cases i <;> assumption)
+    have hpair : ∀ i j : Fin 3,
+        -(1 / 32 : ℝ) * (v i ^ 2 + v j ^ 2) ≤
+          v i * (G i.succ j.succ - minkowskiMetric i.succ j.succ) * v j := by
+      intro i j
+      have habs : |v i * (G i.succ j.succ - minkowskiMetric i.succ j.succ) * v j| ≤
+          (1 / 16 : ℝ) * (|v i| * |v j|) := by
+        rw [abs_mul, abs_mul]
+        calc |v i| * |G i.succ j.succ - minkowskiMetric i.succ j.succ| * |v j|
+            = |G i.succ j.succ - minkowskiMetric i.succ j.succ| * (|v i| * |v j|) := by ring
+          _ ≤ (1 / 16 : ℝ) * (|v i| * |v j|) :=
+              mul_le_mul_of_nonneg_right (hDiff i.succ j.succ) (by positivity)
+      have hgm : |v i| * |v j| ≤ (1 / 2 : ℝ) * (v i ^ 2 + v j ^ 2) := by
+        nlinarith [sq_nonneg (|v i| - |v j|), sq_abs (v i), sq_abs (v j)]
+      have hlow := (abs_le.mp habs).1
+      linarith
+    have hm11 : minkowskiMetric 1 1 = 1 := rfl
+    have hm22 : minkowskiMetric 2 2 = 1 := rfl
+    have hm33 : minkowskiMetric 3 3 = 1 := rfl
+    have hmoff : ∀ a b : Fin 4, a ≠ b → minkowskiMetric a b = 0 :=
+      fun _ _ hne => Matrix.diagonal_apply_ne _ hne
+    have hmink_q : (∑ i : Fin 3, ∑ j : Fin 3, v i * minkowskiMetric i.succ j.succ * v j) =
+        v 0 ^ 2 + v 1 ^ 2 + v 2 ^ 2 := by
+      simp only [Fin.sum_univ_three, fin3_succ_zero, fin3_succ_one, fin3_succ_two]
+      rw [hm11, hm22, hm33,
+        hmoff 1 2 (by decide), hmoff 1 3 (by decide),
+        hmoff 2 1 (by decide), hmoff 2 3 (by decide),
+        hmoff 3 1 (by decide), hmoff 3 2 (by decide)]
+      ring
+    have hsplit : (∑ i : Fin 3, ∑ j : Fin 3, v i * G i.succ j.succ * v j) =
+        (∑ i : Fin 3, ∑ j : Fin 3, v i * minkowskiMetric i.succ j.succ * v j) +
+        (∑ i : Fin 3, ∑ j : Fin 3,
+          v i * (G i.succ j.succ - minkowskiMetric i.succ j.succ) * v j) := by
+      simp only [Fin.sum_univ_three]; ring
+    rw [hsplit, hmink_q]
+    simp only [Fin.sum_univ_three]
+    linarith [hpair 0 0, hpair 0 1, hpair 0 2, hpair 1 0, hpair 1 1, hpair 1 2,
+      hpair 2 0, hpair 2 1, hpair 2 2]
+
+/-- Any `C¹` tensor field `g` on `SelfSimilarDoubleCone` invariant under positive radial scaling
+`c • x` (`c > 0`) satisfies the homothetic self-similarity equation `L_K g = 2 • g`. -/
+private lemma lieDerivMetricWithin_eq_two_smul_of_ray_const
+    {g : Spacetime4 → MetricTensor4}
+    (hgC1 : ∀ μ ν : Fin 4, ContDiffOn ℝ 1 (fun y => g y μ ν) SelfSimilarDoubleCone)
+    (hRay : ∀ x ∈ SelfSimilarDoubleCone, ∀ c : ℝ, 0 < c → g (c • x) = g x)
+    {x : Spacetime4} (hx : x ∈ SelfSimilarDoubleCone) :
+    lieDerivMetricWithin SelfSimilarDoubleCone homotheticVec g x = (2 : ℝ) • g x := by
+  ext μ ν
+  rw [lieDerivMetricWithin_homotheticVec_apply _ (uniqueDiffOn_selfSimilarDoubleCone x hx)]
+  let f : Spacetime4 → ℝ := fun y => g y μ ν
+  let Lray : ℝ →L[ℝ] Spacetime4 := ContinuousLinearMap.smulRight (1 : ℝ →L[ℝ] ℝ) x
+  have hmaps : Set.MapsTo Lray (Set.Ioi (0 : ℝ)) SelfSimilarDoubleCone :=
+    fun τ hτ => smul_mem_selfSimilarDoubleCone hx hτ
+  have hdf : DifferentiableWithinAt ℝ f SelfSimilarDoubleCone x :=
+    ((hgC1 μ ν) x hx).differentiableWithinAt one_ne_zero
+  have hL1 : Lray 1 = x := by ext β; simp [Lray]
+  have hfd1 : HasFDerivWithinAt f (fderivWithin ℝ f SelfSimilarDoubleCone x)
+      SelfSimilarDoubleCone (Lray 1) := by
+    rw [hL1]; exact hdf.hasFDerivWithinAt
+  have hray_d : HasDerivWithinAt Lray x (Set.Ioi (0 : ℝ)) 1 := by
+    have h0 := (Lray.hasDerivAt (x := (1 : ℝ))).hasDerivWithinAt (s := Set.Ioi (0 : ℝ))
+    rwa [hL1] at h0
+  have hcomp := (hfd1.comp_hasDerivWithinAt 1 hray_d hmaps).hasDerivAt
+    (Ioi_mem_nhds zero_lt_one)
+  have hconst_ev : (f ∘ Lray) =ᶠ[nhds (1 : ℝ)] fun _ => f x := by
+    filter_upwards [Ioi_mem_nhds zero_lt_one] with τ hτ
+    exact congrFun (congrFun (hRay x hx τ hτ) μ) ν
+  have hLx0 : (fderivWithin ℝ f SelfSimilarDoubleCone x) x = 0 :=
+    hcomp.unique ((hasDerivAt_const (1 : ℝ) (f x)).congr_of_eventuallyEq hconst_ev)
+  have hsum0 : (∑ α : Fin 4, x α * partialDerivWithin SelfSimilarDoubleCone f α x) = 0 := by
+    have hx_dec : x = ∑ α : Fin 4, x α • Pi.single α (1 : ℝ) := by
+      ext β; simp [Pi.single_apply]
+    conv at hLx0 => lhs; arg 2; rw [hx_dec]
+    rw [map_sum] at hLx0
+    have hrw : (∑ α : Fin 4,
+        (fderivWithin ℝ f SelfSimilarDoubleCone x) (x α • Pi.single α (1 : ℝ))) =
+        ∑ α : Fin 4, x α * partialDerivWithin SelfSimilarDoubleCone f α x :=
+      Finset.sum_congr rfl fun α _ => by rw [map_smul, smul_eq_mul]; rfl
+    rwa [hrw] at hLx0
+  change (∑ α : Fin 4, x α * partialDerivWithin SelfSimilarDoubleCone f α x) + 2 * g x μ ν =
+    ((2 : ℝ) • g x) μ ν
+  rw [hsum0, zero_add]
+  simp only [Matrix.smul_apply, smul_eq_mul]
+
+private lemma mul_minkowskiMetric_apply (M : MetricTensor4) (a κ : Fin 4) :
+    (M * minkowskiMetric) a κ = M a κ * minkowskiMetric κ κ := by
+  rw [Matrix.mul_apply]
+  refine Finset.sum_eq_single κ (fun b _ hne => ?_) (fun hm => False.elim (hm (Finset.mem_univ κ)))
+  have h0 : minkowskiMetric b κ = 0 := Matrix.diagonal_apply_ne _ hne
+  rw [h0, mul_zero]
+
+private lemma minkowskiMetric_entry_abs_le_one (μ ν : Fin 4) : |minkowskiMetric μ ν| ≤ 1 := by
+  fin_cases μ <;> fin_cases ν <;> norm_num [minkowskiMetric]
+
+private lemma bilinearEval_minkowskiMetric_duCovec_self {x : Spacetime4}
+    (hx : x ∈ SelfSimilarDoubleCone) :
+    bilinearEval minkowskiMetric (duCovec x) (duCovec x) = 0 := by
+  have h := isVShiftDoubleNullVacuumMetric_minkowski.2.2.2.1 x hx
+  rwa [minkowskiMetric_inv] at h
+
+/-- Universal `C⁷(W₁)` bound for `(g ·)⁻¹` whenever `g` has `C⁷(W₁)` entry bound `≤ 2` and
+`(g y).det ≤ -(349 / 2048)` on `SelfSimilarDoubleCone`. -/
+private noncomputable def univInvCk7Const : ℝ :=
+  let C_sub3 : ℝ := 6 * ((2 : ℝ) ^ 7 * ((2 : ℝ) ^ 7 * 2 * 2) * 2)
+  let C_det : ℝ := 4 * ((2 : ℝ) ^ 7 * 2 * C_sub3)
+  (2 : ℝ) ^ 7 * invCkBound (1 / 8 : ℝ) C_det 7 * C_sub3
+
+private lemma univInvCk7Const_pos : 0 < univInvCk7Const := by
+  unfold univInvCk7Const
+  dsimp only
+  have hd : 0 < invCkBound (1 / 8 : ℝ)
+      (4 * ((2 : ℝ) ^ 7 * 2 * (6 * ((2 : ℝ) ^ 7 * ((2 : ℝ) ^ 7 * 2 * 2) * 2)))) 7 :=
+    invCkBound_pos (by norm_num) 7
+  positivity
+
+private lemma boundedCkWithinRec_seven_inv_of_le_two
+    {g : Spacetime4 → MetricTensor4}
+    (hg_rec : ∀ μ ν : Fin 4, BoundedCkWithinRec 7 (fun y => g y μ ν) 2)
+    (hdet_le : ∀ y ∈ SelfSimilarDoubleCone, (g y).det ≤ -(349 / 2048 : ℝ))
+    (γ δ : Fin 4) :
+    BoundedCkWithinRec 7 (fun y => (g y)⁻¹ γ δ) univInvCk7Const := by
+  let C_sub3 : ℝ := 6 * ((2 : ℝ) ^ 7 * ((2 : ℝ) ^ 7 * 2 * 2) * 2)
+  let C_det : ℝ := 4 * ((2 : ℝ) ^ 7 * 2 * C_sub3)
+  have hdet_ne : ∀ y ∈ SelfSimilarDoubleCone, (g y).det ≠ 0 :=
+    fun y hy => ne_of_lt (lt_of_le_of_lt (hdet_le y hy) (by norm_num))
+  have hdet3 : ∀ (r_idx c_idx : Fin 3 → Fin 4),
+      BoundedCkWithinRec 7
+        (fun y => (Matrix.of fun p q : Fin 3 => g y (r_idx p) (c_idx q)).det) C_sub3 := by
+    intro r_idx c_idx
+    have h3 : (fun y => (Matrix.of fun p q : Fin 3 => g y (r_idx p) (c_idx q)).det) =
+        fun y =>
+          (((g y (r_idx 0) (c_idx 0) * g y (r_idx 1) (c_idx 1)) * g y (r_idx 2) (c_idx 2) +
+            (g y (r_idx 0) (c_idx 1) * g y (r_idx 1) (c_idx 2)) * g y (r_idx 2) (c_idx 0)) +
+           (g y (r_idx 0) (c_idx 2) * g y (r_idx 1) (c_idx 0)) * g y (r_idx 2) (c_idx 1)) -
+          (((g y (r_idx 0) (c_idx 2) * g y (r_idx 1) (c_idx 1)) * g y (r_idx 2) (c_idx 0) +
+            (g y (r_idx 0) (c_idx 0) * g y (r_idx 1) (c_idx 2)) * g y (r_idx 2) (c_idx 1)) +
+           (g y (r_idx 0) (c_idx 1) * g y (r_idx 1) (c_idx 0)) * g y (r_idx 2) (c_idx 2)) := by
+      funext y; rw [Matrix.det_fin_three]; simp only [Matrix.of_apply]; ring
+    have m3 : ∀ (a₁ b₁ a₂ b₂ a₃ b₃ : Fin 3),
+        BoundedCkWithinRec 7
+          (fun y => (g y (r_idx a₁) (c_idx b₁) * g y (r_idx a₂) (c_idx b₂)) *
+            g y (r_idx a₃) (c_idx b₃))
+          ((2 : ℝ) ^ 7 * ((2 : ℝ) ^ 7 * 2 * 2) * 2) :=
+      fun a₁ b₁ a₂ b₂ a₃ b₃ => ((hg_rec _ _).mul (hg_rec _ _)).mul (hg_rec _ _)
+    exact (((((m3 0 0 1 1 2 2).add (m3 0 1 1 2 2 0)).add (m3 0 2 1 0 2 1)).sub
+      (((m3 0 2 1 1 2 0).add (m3 0 0 1 2 2 1)).add (m3 0 1 1 0 2 2))).mono
+      (by dsimp only [C_sub3]; linarith)).congr fun y _ => (congrFun h3 y).symm
+  have hdet_rec : BoundedCkWithinRec 7 (fun y => (g y).det) C_det := by
+    have hterm : ∀ j : Fin 4,
+        BoundedCkWithinRec 7
+          (fun y => (-1 : ℝ) ^ (j : ℕ) *
+            (g y 0 j * (Matrix.of fun p q : Fin 3 => g y p.succ (j.succAbove q)).det))
+          ((2 : ℝ) ^ 7 * 2 * C_sub3) := by
+      intro j
+      have hm := ((hg_rec 0 j).mul (hdet3 Fin.succ j.succAbove)).const_mul ((-1 : ℝ) ^ (j : ℕ))
+      have hsign : |(-1 : ℝ) ^ (j : ℕ)| = 1 := by simp
+      rwa [hsign, one_mul] at hm
+    refine (BoundedCkWithinRec.fin4_sum hterm).congr fun y _ => ?_
+    rw [Matrix.det_succ_row_zero]
+    refine Finset.sum_congr rfl fun j _ => by dsimp only [Matrix.submatrix]; ring
+  have hdet_inv_rec : BoundedCkWithinRec 7 (fun y => ((g y).det)⁻¹)
+      (invCkBound (1 / 8 : ℝ) C_det 7) :=
+    hdet_rec.inv_of_abs_ge (by norm_num) hdet_ne fun x hx => by
+      have hle := hdet_le x (unitRadiusDoubleConeSlice_subset_selfSimilarDoubleCone hx)
+      rw [abs_of_neg (lt_of_le_of_lt hle (by norm_num))]; linarith
+  have hadj : BoundedCkWithinRec 7 (fun y => (g y).adjugate γ δ) C_sub3 := by
+    have hm := (hdet3 δ.succAbove γ.succAbove).const_mul ((-1 : ℝ) ^ ((δ : ℕ) + (γ : ℕ)))
+    have hsign : |(-1 : ℝ) ^ ((δ : ℕ) + (γ : ℕ))| = 1 := by simp
+    rw [hsign, one_mul] at hm
+    refine hm.congr fun y _ => ?_
+    rw [Matrix.adjugate_fin_succ_eq_det_submatrix]; rfl
+  change BoundedCkWithinRec 7 (fun y => (g y)⁻¹ γ δ)
+    ((2 : ℝ) ^ 7 * invCkBound (1 / 8 : ℝ) C_det 7 * C_sub3)
+  refine (hdet_inv_rec.mul hadj).congr fun y _ => ?_
+  rw [Matrix.inv_def, Matrix.smul_apply, Ring.inverse_eq_inv', smul_eq_mul]
+
+attribute [irreducible] univInvCk7Const
+
+private noncomputable def witG0 (ε : ℝ) (x : Spacetime4) : MetricTensor4 :=
+  minkowskiMetric + ε • fgVDNLinearWave x
+
+private noncomputable def witCEik (ε : ℝ) (x : Spacetime4) : ℝ :=
+  4 * bilinearEval (witG0 ε x)⁻¹ (duCovec x) (duCovec x)
+
+private noncomputable def witEikMat (ε : ℝ) (x : Spacetime4) : MetricTensor4 :=
+  Matrix.of fun μ ν => witCEik ε x * (dvCovec x μ * dvCovec x ν)
+
+private noncomputable def witMetric (ε : ℝ) (x : Spacetime4) : MetricTensor4 :=
+  witG0 ε x + witEikMat ε x
+
+private noncomputable def witPert (ε : ℝ) (x : Spacetime4) : MetricTensor4 :=
+  witMetric ε x - minkowskiMetric
+
+private lemma witG0_apply (ε : ℝ) (x : Spacetime4) (μ ν : Fin 4) :
+    witG0 ε x μ ν = minkowskiMetric μ ν + ε * fgVDNLinearWave x μ ν := by
+  unfold witG0
+  simp only [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
+
+private lemma witEikMat_apply (ε : ℝ) (x : Spacetime4) (μ ν : Fin 4) :
+    witEikMat ε x μ ν = witCEik ε x * (dvCovec x μ * dvCovec x ν) := rfl
+
+private lemma witMetric_apply (ε : ℝ) (x : Spacetime4) (μ ν : Fin 4) :
+    witMetric ε x μ ν =
+      minkowskiMetric μ ν + ε * fgVDNLinearWave x μ ν +
+        witCEik ε x * (dvCovec x μ * dvCovec x ν) := by
+  unfold witMetric
+  rw [Matrix.add_apply, witG0_apply, witEikMat_apply]
+
+private lemma witPert_apply (ε : ℝ) (x : Spacetime4) (μ ν : Fin 4) :
+    witPert ε x μ ν =
+      ε * fgVDNLinearWave x μ ν + witCEik ε x * (dvCovec x μ * dvCovec x ν) := by
+  unfold witPert
+  rw [Matrix.sub_apply, witMetric_apply]
+  ring
+
+private lemma witMetric_ray_const (ε : ℝ) {x : Spacetime4} (hx : x ∈ SelfSimilarDoubleCone)
+    {c : ℝ} (hc : 0 < c) :
+    witMetric ε (c • x) = witMetric ε x := by
+  have hH : fgVDNLinearWave (c • x) = fgVDNLinearWave x := by
+    ext μ ν
+    exact eq_of_isZeroHomogOnCone_smul
+      ((isVShiftDoubleNullLinearPerturbation_fgVDNLinearWave 1).cn μ ν)
+      (isZeroHomogOnCone_entry_of_perturbation
+        (isVShiftDoubleNullLinearPerturbation_fgVDNLinearWave 1) μ ν) hx hc
+  have hr : spatialRadius x ≠ 0 := ne_of_gt (Real.sqrt_pos.mpr hx.1)
+  have hc_ne : c ≠ 0 := ne_of_gt hc
+  have hdu : duCovec (c • x) = duCovec x := by
+    ext μ; fin_cases μ <;>
+      (simp [duCovec, Pi.smul_apply, smul_eq_mul, spatialRadius_smul_pos hc x];
+       try field_simp [hr, hc_ne])
+  have hdv : dvCovec (c • x) = dvCovec x := by
+    ext μ; fin_cases μ <;>
+      (simp [dvCovec, Pi.smul_apply, smul_eq_mul, spatialRadius_smul_pos hc x];
+       try field_simp [hr, hc_ne])
+  have hg0 : witG0 ε (c • x) = witG0 ε x := by unfold witG0; rw [hH]
+  have hcE : witCEik ε (c • x) = witCEik ε x := by unfold witCEik; rw [hg0, hdu]
+  have heik : witEikMat ε (c • x) = witEikMat ε x := by
+    ext μ ν; simp only [witEikMat_apply, hcE, hdv]
+  unfold witMetric; rw [hg0, heik]
+
+private lemma witMetric_isSymm (ε : ℝ) (y : Spacetime4) : (witMetric ε y).IsSymm := by
+  ext μ ν
+  rw [Matrix.transpose_apply, witMetric_apply, witMetric_apply,
+    minkowskiMetric_isSymm.apply μ ν, (fgVDNLinearWave_isSymm y).apply μ ν]
+  ring
+
+private lemma witMetric_isVShiftDoubleNullGaugeMetric (ε : ℝ)
+    (hc7 : ∀ μ ν : Fin 4, ContDiffOn ℝ 7 (fun y => witMetric ε y μ ν) SelfSimilarDoubleCone)
+    (hg0_det_ne : ∀ y ∈ SelfSimilarDoubleCone, (witG0 ε y).det ≠ 0)
+    (hdiff : ∀ y ∈ SelfSimilarDoubleCone, ∀ μ ν : Fin 4,
+      |witMetric ε y μ ν - minkowskiMetric μ ν| ≤ (1 / 16 : ℝ)) :
+    IsVShiftDoubleNullGaugeMetric (witMetric ε) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  · intro x hx
+    refine ⟨isLorentzianSignature4_of_symm_maxDiff_le_one_sixteenth
+      (witMetric_isSymm ε x) (hdiff x hx),
+      lieDerivMetricWithin_eq_two_smul_of_ray_const
+        (fun μ ν => (hc7 μ ν).of_le (by norm_num))
+        (fun y hy c hc => witMetric_ray_const ε hy hc) hx⟩
+  · intro x hx
+    have h1 := bilinearEval_minkowski_incomingNullGen_self hx.1
+    have h2 : bilinearEval (fgVDNLinearWave x) (incomingNullGen x) (incomingNullGen x) = 0 := by
+      rw [bilinearEval_eq_dotProduct_mulVec, fgVDNLinearWave_mulVec_incomingNullGen hx.1,
+        dotProduct_zero]
+    have h3 : dotProduct (dvCovec x) (incomingNullGen x) = 0 := dvCovec_dot_incomingNullGen hx.1
+    have hbil : bilinearEval (witMetric ε x) (incomingNullGen x) (incomingNullGen x) =
+        bilinearEval minkowskiMetric (incomingNullGen x) (incomingNullGen x) +
+        ε * bilinearEval (fgVDNLinearWave x) (incomingNullGen x) (incomingNullGen x) +
+        witCEik ε x * dotProduct (dvCovec x) (incomingNullGen x) ^ 2 := by
+      unfold bilinearEval dotProduct
+      simp only [witMetric_apply, Fin.sum_univ_four]
+      ring
+    rw [hbil, h1, h2, h3]; ring
+  · intro x hx i
+    have h1 := bilinearEval_minkowski_incoming_of_isSphereTangentVec
+      (isSphereTangentVec_sphereProjVec i hx.1)
+    have h2 : bilinearEval (fgVDNLinearWave x) (incomingNullGen x) (sphereProjVec i x) = 0 := by
+      rw [bilinearEval_symm (fgVDNLinearWave_isSymm x), bilinearEval_eq_dotProduct_mulVec,
+        fgVDNLinearWave_mulVec_incomingNullGen hx.1, dotProduct_zero]
+    have h3 : dotProduct (dvCovec x) (incomingNullGen x) = 0 := dvCovec_dot_incomingNullGen hx.1
+    have hbil : bilinearEval (witMetric ε x) (incomingNullGen x) (sphereProjVec i x) =
+        bilinearEval minkowskiMetric (incomingNullGen x) (sphereProjVec i x) +
+        ε * bilinearEval (fgVDNLinearWave x) (incomingNullGen x) (sphereProjVec i x) +
+        witCEik ε x * dotProduct (dvCovec x) (incomingNullGen x) *
+          dotProduct (dvCovec x) (sphereProjVec i x) := by
+      unfold bilinearEval dotProduct
+      simp only [witMetric_apply, Fin.sum_univ_four]
+      ring
+    rw [hbil, h1, h2, h3]; ring
+  · intro x hx
+    -- Exact Sherman–Morrison rank-1 inverse of `witMetric ε x`:
+    let A_wit : MetricTensor4 :=
+      (witG0 ε x)⁻¹ -
+        Matrix.of fun γ δ => (witCEik ε x / 4) * (incomingNullGen x γ * incomingNullGen x δ)
+    have hU0 : IsUnit (witG0 ε x).det := isUnit_iff_ne_zero.mpr (hg0_det_ne x hx)
+    have hright0 : witG0 ε x * (witG0 ε x)⁻¹ = 1 := Matrix.mul_nonsing_inv (witG0 ε x) hU0
+    have hg0_Lm : ∀ μ : Fin 4,
+        (∑ κ : Fin 4, witG0 ε x μ κ * incomingNullGen x κ) = -2 * dvCovec x μ := by
+      intro μ
+      have hfg_Lm := congrFun (fgVDNLinearWave_mulVec_incomingNullGen hx.1) μ
+      simp only [Matrix.mulVec, dotProduct, Pi.zero_apply] at hfg_Lm
+      have heta_Lm : (∑ κ : Fin 4, minkowskiMetric μ κ * incomingNullGen x κ) =
+          -2 * dvCovec x μ := by
+        have hm0 : minkowskiMetric 0 0 = -1 := rfl
+        have hm1 : minkowskiMetric 1 1 = 1 := rfl
+        have hm2 : minkowskiMetric 2 2 = 1 := rfl
+        have hm3 : minkowskiMetric 3 3 = 1 := rfl
+        have hmoff : ∀ a b : Fin 4, a ≠ b → minkowskiMetric a b = 0 :=
+          fun _ _ hne => Matrix.diagonal_apply_ne _ hne
+        fin_cases μ <;>
+          (simp only [fin4_mk_zero, fin4_mk_one, fin4_mk_two, fin4_mk_three, Fin.sum_univ_four,
+             dvCovec, fin4Select_zero, fin4Select_one, fin4Select_two, fin4Select_three,
+             incomingNullGen_zero, incomingNullGen_one, incomingNullGen_two, incomingNullGen_three]
+           try rw [hm0]
+           try rw [hm1]
+           try rw [hm2]
+           try rw [hm3]
+           try rw [hmoff 0 1 (by decide), hmoff 0 2 (by decide), hmoff 0 3 (by decide)]
+           try rw [hmoff 1 0 (by decide), hmoff 1 2 (by decide), hmoff 1 3 (by decide)]
+           try rw [hmoff 2 0 (by decide), hmoff 2 1 (by decide), hmoff 2 3 (by decide)]
+           try rw [hmoff 3 0 (by decide), hmoff 3 1 (by decide), hmoff 3 2 (by decide)]
+           ring)
+      have hsplit : (∑ κ : Fin 4, witG0 ε x μ κ * incomingNullGen x κ) =
+          (∑ κ : Fin 4, minkowskiMetric μ κ * incomingNullGen x κ) +
+          ε * (∑ κ : Fin 4, fgVDNLinearWave x μ κ * incomingNullGen x κ) := by
+        simp only [witG0_apply, Fin.sum_univ_four]
+        ring
+      rw [hsplit, heta_Lm, hfg_Lm, mul_zero, add_zero]
+    have hdv_g0inv : ∀ ν : Fin 4,
+        (∑ μ : Fin 4, dvCovec x μ * (witG0 ε x)⁻¹ μ ν) = -(1 / 2 : ℝ) * incomingNullGen x ν := by
+      intro ν
+      have hg0_sym : ∀ μ κ : Fin 4, witG0 ε x μ κ = witG0 ε x κ μ := by
+        intro μ κ
+        rw [witG0_apply, witG0_apply, minkowskiMetric_isSymm.apply κ μ,
+          (fgVDNLinearWave_isSymm x).apply κ μ]
+      have h1 : -2 * (∑ μ : Fin 4, dvCovec x μ * (witG0 ε x)⁻¹ μ ν) =
+          ∑ μ : Fin 4, (∑ κ : Fin 4, witG0 ε x μ κ * incomingNullGen x κ) * (witG0 ε x)⁻¹ μ ν := by
+        simp_rw [hg0_Lm]; rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun μ _ => by ring
+      have h2 : (∑ μ : Fin 4, (∑ κ : Fin 4, witG0 ε x μ κ * incomingNullGen x κ) * (witG0 ε x)⁻¹ μ ν) =
+          ∑ κ : Fin 4, incomingNullGen x κ * (witG0 ε x * (witG0 ε x)⁻¹) κ ν := by
+        simp only [Matrix.mul_apply, hg0_sym, Fin.sum_univ_four]; ring
+      have h3 : (∑ κ : Fin 4, incomingNullGen x κ * (witG0 ε x * (witG0 ε x)⁻¹) κ ν) =
+          incomingNullGen x ν := by
+        rw [hright0]; simp [Matrix.one_apply]
+      linarith
+    have hdv_Lm : (∑ κ : Fin 4, dvCovec x κ * incomingNullGen x κ) = 0 :=
+      dvCovec_dot_incomingNullGen hx.1
+    have hGA : witMetric ε x * A_wit = 1 := by
+      ext μ ν
+      rw [Matrix.mul_apply]
+      have hA_ap : ∀ κ δ : Fin 4,
+          A_wit κ δ = (witG0 ε x)⁻¹ κ δ -
+            (witCEik ε x / 4) * (incomingNullGen x κ * incomingNullGen x δ) :=
+        fun _ _ => rfl
+      have hM_ap : ∀ α κ : Fin 4,
+          witMetric ε x α κ = witG0 ε x α κ + witCEik ε x * (dvCovec x α * dvCovec x κ) :=
+        fun _ _ => rfl
+      have hrew : (∑ κ : Fin 4, witMetric ε x μ κ * A_wit κ ν) =
+          (witG0 ε x * (witG0 ε x)⁻¹) μ ν -
+          (witCEik ε x / 4) * incomingNullGen x ν * (∑ κ : Fin 4, witG0 ε x μ κ * incomingNullGen x κ) +
+          witCEik ε x * dvCovec x μ * (∑ κ : Fin 4, dvCovec x κ * (witG0 ε x)⁻¹ κ ν) -
+          (witCEik ε x * (witCEik ε x / 4) * dvCovec x μ * incomingNullGen x ν) *
+            (∑ κ : Fin 4, dvCovec x κ * incomingNullGen x κ) := by
+        simp only [hM_ap, hA_ap, Matrix.mul_apply, Fin.sum_univ_four]
+        ring
+      rw [hrew, hright0, hg0_Lm μ, hdv_g0inv ν, hdv_Lm]
+      ring
+    have hinv_eq : (witMetric ε x)⁻¹ = A_wit := Matrix.inv_eq_right_inv hGA
+    rw [hinv_eq]
+    have hdu_Lm : dotProduct (duCovec x) (incomingNullGen x) = 1 :=
+      duCovec_dot_incomingNullGen hx.1
+    have hA_ap : ∀ κ δ : Fin 4,
+        A_wit κ δ = (witG0 ε x)⁻¹ κ δ -
+          (witCEik ε x / 4) * (incomingNullGen x κ * incomingNullGen x δ) :=
+      fun _ _ => rfl
+    have heik_eval : bilinearEval A_wit (duCovec x) (duCovec x) =
+        bilinearEval (witG0 ε x)⁻¹ (duCovec x) (duCovec x) -
+          (witCEik ε x / 4) * dotProduct (duCovec x) (incomingNullGen x) ^ 2 := by
+      unfold bilinearEval dotProduct
+      simp only [hA_ap, Fin.sum_univ_four]
+      ring
+    rw [heik_eval, hdu_Lm]
+    unfold witCEik; ring
+  · intro x hx
+    have h1 := bilinearEval_minkowski_incoming_outgoing hx.1
+    have h2 : bilinearEval (fgVDNLinearWave x) (incomingNullGen x) (outgoingNullGen x) = 0 := by
+      rw [bilinearEval_symm (fgVDNLinearWave_isSymm x), bilinearEval_eq_dotProduct_mulVec,
+        fgVDNLinearWave_mulVec_incomingNullGen hx.1, dotProduct_zero]
+    have h3 : dotProduct (dvCovec x) (incomingNullGen x) = 0 := dvCovec_dot_incomingNullGen hx.1
+    have hbil : bilinearEval (witMetric ε x) (incomingNullGen x) (outgoingNullGen x) =
+        bilinearEval minkowskiMetric (incomingNullGen x) (outgoingNullGen x) +
+        ε * bilinearEval (fgVDNLinearWave x) (incomingNullGen x) (outgoingNullGen x) +
+        witCEik ε x * dotProduct (dvCovec x) (incomingNullGen x) *
+          dotProduct (dvCovec x) (outgoingNullGen x) := by
+      unfold bilinearEval dotProduct
+      simp only [witMetric_apply, Fin.sum_univ_four]
+      ring
+    rw [hbil, h1, h2, h3]; norm_num
+
+/-- **Finite-`ε` (`ε ≠ 0`) Satisfiability Witness for `v`-Shift Double-Null Gauge, Incoming
+Fefferman–Graham Quadrupole Data, `O(|ε|)` `C⁷(W₁)` Smallness, and `O(ε²)` `C⁵(W₁)` Approximate
+Vacuum**:
+
+There exist `ε_wit > 0` and `C_wit > 0` such that for every `ε : ℝ` with `0 < |ε| < ε_wit`,
+the rank-1 Sherman–Morrison eikonal completion `g_ε` of `η + ε • fgVDNLinearWave` on
+`SelfSimilarDoubleCone` simultaneously satisfies:
+1. `C⁷` regularity on `SelfSimilarDoubleCone`,
+2. exact nonlinear `v`-shift self-similar double-null Lorentzian gauge
+   `IsVShiftDoubleNullGaugeMetric g_ε` (including `(1, 3)`-Lorentzian signature, `L_K g_ε = 2 g_ε`,
+   `g_ε(L_-, L_-) = g_ε(L_-, P_i) = 0`, exact outgoing null eikonal `(du)ᵀ g_ε⁻¹ (du) = 0`, and
+   `g_ε(L_-, L_+) < 0`),
+3. exact incoming Fefferman–Graham quadrupole characteristic data
+   `HasIncomingFGQuadrupoleData g_ε ε`,
+4. non-vanishing incoming quadrupole transverse shear (`= 6 * ε ≠ 0`) at `sampleIncomingConePoint`
+   (in particular `g_ε` is genuinely non-Minkowski for every `0 < |ε| < ε_wit`),
+5. `O(|ε|)` `C⁷(W₁)` smallness
+   `BoundedCkWithinOnUnitSlice 7 (fun x => g_ε x - minkowskiMetric) (C_wit * |ε|)`, and
+6. `O(ε²)` `C⁵(W₁)` nonlinear Einstein vacuum residual
+   `BoundedCkWithinOnUnitSlice 5 (ricciTensorWithin SelfSimilarDoubleCone g_ε) (C_wit * ε ^ 2)`.
+
+Together with `no_c7_biCone_vShiftDoubleNull_continuation_of_fgQuadrupole`, this demonstrates that
+all kinematic, gauge, regularity, incoming quadrupole seed, and `O(|ε|)` `C⁷(W₁)` smallness
+hypotheses are mutually consistent at finite `ε ≠ 0` up to first order in `Ric(g_ε)`, and that the
+obstruction arises specifically from the nonlinear Einstein vacuum equation `Ric(g) = 0`. -/
+theorem exists_finiteEps_vShiftGauge_quadrupole_approxVacuum_witness :
+    ∃ (ε_wit C_wit : ℝ), 0 < ε_wit ∧ 0 < C_wit ∧
+      ∀ ε : ℝ, 0 < |ε| → |ε| < ε_wit →
+      ∃ g : Spacetime4 → MetricTensor4,
+        (∀ μ ν : Fin 4, ContDiffOn ℝ 7 (fun y => g y μ ν) SelfSimilarDoubleCone) ∧
+        IsVShiftDoubleNullGaugeMetric g ∧
+        HasIncomingFGQuadrupoleData g ε ∧
+        (let Dg := fun a b : Fin 3 =>
+          bilinearEval (outgoingNullDerivWithin g sampleIncomingConePoint)
+            (sphereProjVec a sampleIncomingConePoint)
+            (sphereProjVec b sampleIncomingConePoint)
+         Dg 1 2 - (1 / 2 : ℝ) * (∑ k : Fin 3, Dg k k) *
+           sphereProjVec 1 sampleIncomingConePoint (2 : Fin 3).succ ≠ 0) ∧
+        BoundedCkWithinOnUnitSlice 7 (fun x => g x - minkowskiMetric) (C_wit * |ε|) ∧
+        BoundedCkWithinOnUnitSlice 5
+          (ricciTensorWithin SelfSimilarDoubleCone g) (C_wit * ε ^ 2) := by
+  have hdu_c7 : ∀ ν : Fin 4, ContDiffOn ℝ 7 (fun x => duCovec x ν) SelfSimilarDoubleCone := by
+    intro ν; fin_cases ν
+    · simp only [fin4_mk_zero, duCovec, fin4Select_zero]; exact contDiffOn_const
+    · simp only [fin4_mk_one, duCovec, fin4Select_one]
+      exact (contDiffOn_coord 7 1).neg.div (contDiffOn_const.mul (contDiffOn_spatialRadius 7))
+        fun x hx => ne_of_gt (mul_pos two_pos (Real.sqrt_pos.mpr hx.1))
+    · simp only [fin4_mk_two, duCovec, fin4Select_two]
+      exact (contDiffOn_coord 7 2).neg.div (contDiffOn_const.mul (contDiffOn_spatialRadius 7))
+        fun x hx => ne_of_gt (mul_pos two_pos (Real.sqrt_pos.mpr hx.1))
+    · simp only [fin4_mk_three, duCovec, fin4Select_three]
+      exact (contDiffOn_coord 7 3).neg.div (contDiffOn_const.mul (contDiffOn_spatialRadius 7))
+        fun x hx => ne_of_gt (mul_pos two_pos (Real.sqrt_pos.mpr hx.1))
+  have hdv_c7 : ∀ ν : Fin 4, ContDiffOn ℝ 7 (fun x => dvCovec x ν) SelfSimilarDoubleCone := by
+    intro ν; fin_cases ν
+    · simp only [fin4_mk_zero, dvCovec, fin4Select_zero]; exact contDiffOn_const
+    · simp only [fin4_mk_one, dvCovec, fin4Select_one]
+      exact (contDiffOn_coord 7 1).div (contDiffOn_const.mul (contDiffOn_spatialRadius 7))
+        fun x hx => ne_of_gt (mul_pos two_pos (Real.sqrt_pos.mpr hx.1))
+    · simp only [fin4_mk_two, dvCovec, fin4Select_two]
+      exact (contDiffOn_coord 7 2).div (contDiffOn_const.mul (contDiffOn_spatialRadius 7))
+        fun x hx => ne_of_gt (mul_pos two_pos (Real.sqrt_pos.mpr hx.1))
+    · simp only [fin4_mk_three, dvCovec, fin4Select_three]
+      exact (contDiffOn_coord 7 3).div (contDiffOn_const.mul (contDiffOn_spatialRadius 7))
+        fun x hx => ne_of_gt (mul_pos two_pos (Real.sqrt_pos.mpr hx.1))
+  obtain ⟨M_H, hMH_ge1, hH_rec⟩ :
+      ∃ M_H : ℝ, 1 ≤ M_H ∧
+        ∀ μ ν : Fin 4, BoundedCkWithinRec 7 (fun x => fgVDNLinearWave x μ ν) M_H := by
+    choose M_Hij hMHij1 hb_Hij using fun (p : Fin 4 × Fin 4) =>
+      exists_boundedCkWithinRec_of_contDiffOn 7
+        ((isVShiftDoubleNullLinearPerturbation_fgVDNLinearWave 7).cn p.1 p.2)
+    refine ⟨1 + ∑ p : Fin 4 × Fin 4, M_Hij p, ?_, fun μ ν => (hb_Hij (μ, ν)).mono ?_⟩
+    · have hs : 0 ≤ ∑ p : Fin 4 × Fin 4, M_Hij p :=
+        Finset.sum_nonneg fun p _ => by linarith [hMHij1 p]
+      linarith
+    · have hle := Finset.single_le_sum (fun p _ => show 0 ≤ M_Hij p by linarith [hMHij1 p])
+        (Finset.mem_univ (μ, ν))
+      linarith
+  obtain ⟨M_uv, hMuv_ge1, hdu_rec, hdv_rec⟩ :
+      ∃ M_uv : ℝ, 1 ≤ M_uv ∧
+        (∀ ν : Fin 4, BoundedCkWithinRec 7 (fun x => duCovec x ν) M_uv) ∧
+        (∀ ν : Fin 4, BoundedCkWithinRec 7 (fun x => dvCovec x ν) M_uv) := by
+    choose M_duv hMduv1 hb_du using fun ν : Fin 4 =>
+      exists_boundedCkWithinRec_of_contDiffOn 7 (hdu_c7 ν)
+    choose M_dvv hMdvv1 hb_dv using fun ν : Fin 4 =>
+      exists_boundedCkWithinRec_of_contDiffOn 7 (hdv_c7 ν)
+    refine ⟨1 + (∑ ν : Fin 4, M_duv ν) + (∑ ν : Fin 4, M_dvv ν), ?_,
+      fun ν => (hb_du ν).mono ?_, fun ν => (hb_dv ν).mono ?_⟩
+    · have hs1 : 0 ≤ ∑ ν : Fin 4, M_duv ν := Finset.sum_nonneg fun ν _ => by linarith [hMduv1 ν]
+      have hs2 : 0 ≤ ∑ ν : Fin 4, M_dvv ν := Finset.sum_nonneg fun ν _ => by linarith [hMdvv1 ν]
+      linarith
+    · have hle := Finset.single_le_sum (fun a _ => show 0 ≤ M_duv a by linarith [hMduv1 a])
+        (Finset.mem_univ ν)
+      have hs2 : 0 ≤ ∑ a : Fin 4, M_dvv a := Finset.sum_nonneg fun a _ => by linarith [hMdvv1 a]
+      linarith
+    · have hle := Finset.single_le_sum (fun a _ => show 0 ≤ M_dvv a by linarith [hMdvv1 a])
+        (Finset.mem_univ ν)
+      have hs1 : 0 ≤ ∑ a : Fin 4, M_duv a := Finset.sum_nonneg fun a _ => by linarith [hMduv1 a]
+      linarith
+  let C_Lmat : ℝ := 4 * ((2 : ℝ) ^ 7 * univInvCk7Const * M_H)
+  let C_Qmat : ℝ := 4 * ((2 : ℝ) ^ 7 * C_Lmat * M_H)
+  let C_c : ℝ := 4 * (16 * ((2 : ℝ) ^ 7 * ((2 : ℝ) ^ 7 * M_uv * C_Qmat) * M_uv))
+  let C_eik : ℝ := (2 : ℝ) ^ 7 * C_c * ((2 : ℝ) ^ 7 * M_uv * M_uv)
+  let C_K : ℝ := M_H + C_eik
+  let C_dA : ℝ := 4 * ((2 : ℝ) ^ 7 * univInvCk7Const)
+  let C_Gamma : ℝ := 4 * ((2 : ℝ) ^ 6 * univInvCk7Const * (3 / 2 : ℝ))
+  let C_dGamma : ℝ := 4 * ((2 : ℝ) ^ 6 * C_dA * (3 / 2 : ℝ))
+  let C_ric_nl : ℝ := 4 * (2 * C_dGamma + 4 * (2 * ((2 : ℝ) ^ 5 * C_Gamma * C_Gamma)))
+  let C_ric_eik : ℝ := 12 * C_eik
+  let C_wit : ℝ := max C_K (C_ric_nl * C_K ^ 2 + C_ric_eik)
+  have hCinv_pos : 0 < univInvCk7Const := univInvCk7Const_pos
+  have hMH_pos : 0 < M_H := lt_of_lt_of_le zero_lt_one hMH_ge1
+  have hMuv_pos : 0 < M_uv := lt_of_lt_of_le zero_lt_one hMuv_ge1
+  have hCLmat_pos : 0 < C_Lmat := by dsimp only [C_Lmat]; exact mul_pos (by norm_num) (mul_pos (mul_pos (by norm_num) hCinv_pos) hMH_pos)
+  have hCQmat_pos : 0 < C_Qmat := by dsimp only [C_Qmat]; exact mul_pos (by norm_num) (mul_pos (mul_pos (by norm_num) hCLmat_pos) hMH_pos)
+  have hCc_pos : 0 < C_c := by
+    dsimp only [C_c]
+    exact mul_pos (by norm_num) (mul_pos (by norm_num) (mul_pos (mul_pos (by norm_num) (mul_pos (mul_pos (by norm_num) hMuv_pos) hCQmat_pos)) hMuv_pos))
+  have hCeik_pos : 0 < C_eik := by
+    dsimp only [C_eik]
+    exact mul_pos (mul_pos (by norm_num) hCc_pos) (mul_pos (mul_pos (by norm_num) hMuv_pos) hMuv_pos)
+  have hCK_pos : 0 < C_K := by dsimp only [C_K]; linarith [hMH_ge1, hCeik_pos]
+  have hCwit_pos : 0 < C_wit := lt_of_lt_of_le hCK_pos (le_max_left _ _)
+  let ε_wit : ℝ := min 1 (1 / (16 * C_K))
+  have hεwit_pos : 0 < ε_wit := lt_min zero_lt_one (div_pos zero_lt_one (mul_pos (by norm_num) hCK_pos))
+  refine ⟨ε_wit, C_wit, hεwit_pos, hCwit_pos, ?_⟩
+  intro ε hε_pos hε_lt
+  have hε_le1 : |ε| ≤ 1 := le_of_lt (lt_of_lt_of_le hε_lt (min_le_left _ _))
+  have hε_lt_CK : |ε| < 1 / (16 * C_K) := lt_of_lt_of_le hε_lt (min_le_right _ _)
+  have hCK_eps_le : C_K * |ε| ≤ 1 / 16 := by
+    have h1 : |ε| * (16 * C_K) < 1 := by
+      rwa [lt_div_iff₀ (mul_pos (by norm_num : (0 : ℝ) < 16) hCK_pos)] at hε_lt_CK
+    linarith
+  have hMH_eps_le : M_H * |ε| ≤ 1 / 16 := by
+    have hle : M_H ≤ C_K := by dsimp only [C_K]; linarith [hCeik_pos]
+    calc M_H * |ε| ≤ C_K * |ε| := mul_le_mul_of_nonneg_right hle (abs_nonneg ε)
+      _ ≤ 1 / 16 := hCK_eps_le
+  -- Step 1: C^7 bounds on `(witG0 ε ·)⁻¹`, `witCEik ε = O(ε^2)`, `witEikMat ε = O(ε^2)`, `witPert ε = O(|ε|)`:
+  have hK0_rec : ∀ μ ν : Fin 4,
+      BoundedCkWithinRec 7 (fun y => ε * fgVDNLinearWave y μ ν) (M_H * |ε|) := by
+    intro μ ν
+    have hm := (hH_rec μ ν).const_mul ε
+    rwa [mul_comm |ε| M_H] at hm
+  have hK0_cone_le : ∀ y ∈ SelfSimilarDoubleCone, ∀ μ ν : Fin 4,
+      |witG0 ε y μ ν - minkowskiMetric μ ν| ≤ 1 / 8 := by
+    intro y hy μ ν
+    have hr_pos : 0 < spatialRadius y := Real.sqrt_pos.mpr hy.1
+    have hmem := inv_spatialRadius_smul_mem_unitRadiusDoubleConeSlice hy
+    have hH_sc : fgVDNLinearWave y μ ν = fgVDNLinearWave ((spatialRadius y)⁻¹ • y) μ ν :=
+      (eq_of_isZeroHomogOnCone_smul
+        ((isVShiftDoubleNullLinearPerturbation_fgVDNLinearWave 1).cn μ ν)
+        (isZeroHomogOnCone_entry_of_perturbation
+          (isVShiftDoubleNullLinearPerturbation_fgVDNLinearWave 1) μ ν)
+        hy (inv_pos.mpr hr_pos)).symm
+    have hdiff : witG0 ε y μ ν - minkowskiMetric μ ν =
+        ε * fgVDNLinearWave ((spatialRadius y)⁻¹ • y) μ ν := by
+      rw [witG0_apply, hH_sc]; ring
+    rw [hdiff]
+    exact le_trans ((hK0_rec μ ν).abs_le hmem) (by linarith [hMH_eps_le])
+  have hg0_rec : ∀ μ ν : Fin 4, BoundedCkWithinRec 7 (fun y => witG0 ε y μ ν) 2 := by
+    intro μ ν
+    exact (((BoundedCkWithinRec.const 7 (minkowskiMetric μ ν)).add (hK0_rec μ ν)).mono
+      (by linarith [minkowskiMetric_entry_abs_le_one μ ν, hMH_eps_le])).congr
+      fun y _ => (witG0_apply ε y μ ν).symm
+  have hg0_det_le : ∀ y ∈ SelfSimilarDoubleCone, (witG0 ε y).det ≤ -(349 / 2048 : ℝ) :=
+    fun y hy => det_le_neg_of_maxDiff_le_one_eighth (witG0 ε y) (hK0_cone_le y hy)
+  have hg0_det_ne : ∀ y ∈ SelfSimilarDoubleCone, (witG0 ε y).det ≠ 0 :=
+    fun y hy => ne_of_lt (lt_of_le_of_lt (hg0_det_le y hy) (by norm_num))
+  have hg0_inv_rec : ∀ γ δ : Fin 4,
+      BoundedCkWithinRec 7 (fun y => (witG0 ε y)⁻¹ γ δ) univInvCk7Const :=
+    boundedCkWithinRec_seven_inv_of_le_two hg0_rec hg0_det_le
+  -- Second-order Neumann factorization of `witCEik ε`:
+  let L_mat : Spacetime4 → MetricTensor4 :=
+    fun y => (witG0 ε y)⁻¹ * fgVDNLinearWave y * minkowskiMetric
+  let R_mat : Spacetime4 → MetricTensor4 :=
+    fun y => fgVDNLinearWave y * minkowskiMetric
+  have hcEik_eq_quad : ∀ y ∈ SelfSimilarDoubleCone,
+      witCEik ε y = 4 * ε ^ 2 * bilinearEval (L_mat y * R_mat y) (duCovec y) (duCovec y) := by
+    intro y hy
+    have hU0 : IsUnit (witG0 ε y).det := isUnit_iff_ne_zero.mpr (hg0_det_ne y hy)
+    have hleft : (witG0 ε y)⁻¹ * witG0 ε y = 1 := Matrix.nonsing_inv_mul (witG0 ε y) hU0
+    have hstep1 : (witG0 ε y)⁻¹ = minkowskiMetric - ε • L_mat y := by
+      have h2 := congrArg (· * minkowskiMetric) hleft
+      unfold witG0 at h2
+      rw [Matrix.mul_add, Matrix.add_mul, Matrix.mul_smul, Matrix.smul_mul,
+        Matrix.mul_assoc _ minkowskiMetric minkowskiMetric,
+        minkowskiMetric_mul_self, Matrix.mul_one, Matrix.one_mul] at h2
+      exact eq_sub_of_add_eq h2
+    have hL_sub : L_mat y =
+        minkowskiMetric * fgVDNLinearWave y * minkowskiMetric - ε • (L_mat y * R_mat y) := by
+      calc L_mat y = ((minkowskiMetric - ε • L_mat y) * fgVDNLinearWave y) * minkowskiMetric := by
+              dsimp only [L_mat]; rw [← hstep1]
+        _ = minkowskiMetric * fgVDNLinearWave y * minkowskiMetric -
+              ε • (L_mat y * R_mat y) := by
+              dsimp only [R_mat]
+              simp only [Matrix.sub_mul, Matrix.smul_mul, Matrix.mul_assoc]
+    have hstep2 : (witG0 ε y)⁻¹ =
+        minkowskiMetric - ε • (minkowskiMetric * fgVDNLinearWave y * minkowskiMetric) +
+          (ε ^ 2) • (L_mat y * R_mat y) := by
+      calc (witG0 ε y)⁻¹ = minkowskiMetric - ε • L_mat y := hstep1
+        _ = minkowskiMetric -
+              ε • (minkowskiMetric * fgVDNLinearWave y * minkowskiMetric -
+                ε • (L_mat y * R_mat y)) := congrArg (fun M => minkowskiMetric - ε • M) hL_sub
+        _ = minkowskiMetric - ε • (minkowskiMetric * fgVDNLinearWave y * minkowskiMetric) +
+              (ε ^ 2) • (L_mat y * R_mat y) := by
+              ext a b
+              simp only [Matrix.sub_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
+              ring
+    have hdu_mink : bilinearEval minkowskiMetric (duCovec y) (duCovec y) = 0 :=
+      bilinearEval_minkowskiMetric_duCovec_self hy
+    have heta_du : minkowskiMetric.mulVec (duCovec y) = (-(1 / 2 : ℝ)) • outgoingNullGen y := by
+      have hm0 : minkowskiMetric 0 0 = -1 := rfl
+      have hm1 : minkowskiMetric 1 1 = 1 := rfl
+      have hm2 : minkowskiMetric 2 2 = 1 := rfl
+      have hm3 : minkowskiMetric 3 3 = 1 := rfl
+      have hmoff : ∀ a b : Fin 4, a ≠ b → minkowskiMetric a b = 0 :=
+        fun _ _ hne => Matrix.diagonal_apply_ne _ hne
+      ext μ; fin_cases μ <;>
+        (simp only [fin4_mk_zero, fin4_mk_one, fin4_mk_two, fin4_mk_three,
+           Matrix.mulVec, dotProduct, Fin.sum_univ_four, Pi.smul_apply, smul_eq_mul,
+           duCovec, fin4Select_zero, fin4Select_one, fin4Select_two, fin4Select_three,
+           outgoingNullGen_zero, outgoingNullGen_one, outgoingNullGen_two, outgoingNullGen_three]
+         try rw [hm0]
+         try rw [hm1]
+         try rw [hm2]
+         try rw [hm3]
+         try rw [hmoff 0 1 (by decide), hmoff 0 2 (by decide), hmoff 0 3 (by decide)]
+         try rw [hmoff 1 0 (by decide), hmoff 1 2 (by decide), hmoff 1 3 (by decide)]
+         try rw [hmoff 2 0 (by decide), hmoff 2 1 (by decide), hmoff 2 3 (by decide)]
+         try rw [hmoff 3 0 (by decide), hmoff 3 1 (by decide), hmoff 3 2 (by decide)]
+         ring)
+    have hdu_H : bilinearEval (minkowskiMetric * fgVDNLinearWave y * minkowskiMetric)
+        (duCovec y) (duCovec y) = 0 := by
+      have hconj : bilinearEval (minkowskiMetric * fgVDNLinearWave y * minkowskiMetric)
+          (duCovec y) (duCovec y) =
+          bilinearEval (fgVDNLinearWave y)
+            (minkowskiMetric.mulVec (duCovec y)) (minkowskiMetric.mulVec (duCovec y)) := by
+        unfold bilinearEval Matrix.mulVec dotProduct
+        simp only [Matrix.mul_apply, Fin.sum_univ_four, minkowskiMetric_isSymm.apply]
+        ring
+      rw [hconj, heta_du, bilinearEval_smul_left, bilinearEval_smul_right,
+        bilinearEval_eq_dotProduct_mulVec, fgVDNLinearWave_quad_outgoingNullGen hy.1]
+      ring
+    unfold witCEik
+    rw [hstep2]
+    have hlin : bilinearEval
+        (minkowskiMetric - ε • (minkowskiMetric * fgVDNLinearWave y * minkowskiMetric) +
+          (ε ^ 2) • (L_mat y * R_mat y)) (duCovec y) (duCovec y) =
+        bilinearEval minkowskiMetric (duCovec y) (duCovec y) -
+          ε * bilinearEval (minkowskiMetric * fgVDNLinearWave y * minkowskiMetric)
+            (duCovec y) (duCovec y) +
+          ε ^ 2 * bilinearEval (L_mat y * R_mat y) (duCovec y) (duCovec y) := by
+      unfold bilinearEval
+      simp only [Matrix.add_apply, Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul,
+        Fin.sum_univ_four]
+      ring
+    rw [hlin, hdu_mink, hdu_H]
+    ring
+  have hLmat_rec : ∀ μ κ : Fin 4, BoundedCkWithinRec 7 (fun y => L_mat y μ κ) C_Lmat := by
+    intro μ κ
+    have hs := (BoundedCkWithinRec.fin4_sum fun a => (hg0_inv_rec μ a).mul (hH_rec a κ)).const_mul
+      (minkowskiMetric κ κ)
+    refine (hs.mono ?_).congr fun y _ => ?_
+    · calc |minkowskiMetric κ κ| * (4 * ((2 : ℝ) ^ 7 * univInvCk7Const * M_H))
+          ≤ 1 * (4 * ((2 : ℝ) ^ 7 * univInvCk7Const * M_H)) :=
+            mul_le_mul_of_nonneg_right (minkowskiMetric_entry_abs_le_one κ κ) (le_of_lt hCLmat_pos)
+        _ = C_Lmat := by dsimp only [C_Lmat]; ring
+    · dsimp only [L_mat]; rw [mul_minkowskiMetric_apply, Matrix.mul_apply]; ring
+  have hRmat_rec : ∀ κ ν : Fin 4, BoundedCkWithinRec 7 (fun y => R_mat y κ ν) M_H := by
+    intro κ ν
+    refine (((hH_rec κ ν).const_mul (minkowskiMetric ν ν)).mono (by
+      calc |minkowskiMetric ν ν| * M_H ≤ 1 * M_H :=
+            mul_le_mul_of_nonneg_right (minkowskiMetric_entry_abs_le_one ν ν) (by linarith [hMH_ge1])
+        _ = M_H := one_mul _)).congr fun y _ => ?_
+    dsimp only [R_mat]; rw [mul_minkowskiMetric_apply]; ring
+  have hQmat_rec : ∀ μ ν : Fin 4,
+      BoundedCkWithinRec 7 (fun y => (L_mat y * R_mat y) μ ν) C_Qmat := by
+    intro μ ν
+    have hs := BoundedCkWithinRec.fin4_sum fun κ => (hLmat_rec μ κ).mul (hRmat_rec κ ν)
+    exact hs.congr fun _ _ => Matrix.mul_apply.symm
+  have hcEik_rec : BoundedCkWithinRec 7 (witCEik ε) (C_c * ε ^ 2) := by
+    have hbil := BoundedCkWithinRec.fin4_sum fun μ =>
+      BoundedCkWithinRec.fin4_sum fun ν =>
+        ((hdu_rec μ).mul (hQmat_rec μ ν)).mul (hdu_rec ν)
+    have hcm := hbil.const_mul (4 * ε ^ 2)
+    refine (hcm.mono (le_of_eq ?_)).congr fun y hy => (hcEik_eq_quad y hy).symm
+    rw [abs_of_nonneg (by positivity : 0 ≤ 4 * ε ^ 2)]
+    dsimp only [C_c]; ring
+  have heik_rec : ∀ μ ν : Fin 4,
+      BoundedCkWithinRec 7 (fun y => witEikMat ε y μ ν) (C_eik * ε ^ 2) := by
+    intro μ ν
+    exact (hcEik_rec.mul ((hdv_rec μ).mul (hdv_rec ν))).mono
+      (le_of_eq (by dsimp only [C_eik]; ring))
+  have hKwit_rec : ∀ μ ν : Fin 4,
+      BoundedCkWithinRec 7 (fun y => witPert ε y μ ν) (C_K * |ε|) := by
+    intro μ ν
+    refine (((hK0_rec μ ν).add (heik_rec μ ν)).mono ?_).congr
+      fun y _ => (witPert_apply ε y μ ν).symm
+    have he2 : ε ^ 2 ≤ |ε| := by
+      rw [← sq_abs]
+      nlinarith [abs_nonneg ε, hε_le1]
+    dsimp only [C_K]
+    nlinarith [hCeik_pos]
+  have hgWit_c7 : ∀ μ ν : Fin 4,
+      ContDiffOn ℝ 7 (fun y => witMetric ε y μ ν) SelfSimilarDoubleCone := by
+    intro μ ν
+    have hrew : (fun y => witMetric ε y μ ν) = fun y => minkowskiMetric μ ν + witPert ε y μ ν := by
+      funext y; rw [witMetric_apply, witPert_apply]; ring
+    rw [hrew]; exact contDiffOn_const.add (hKwit_rec μ ν).contDiffOn
+  have hKwit_cone_le : ∀ y ∈ SelfSimilarDoubleCone, ∀ μ ν : Fin 4,
+      |witMetric ε y μ ν - minkowskiMetric μ ν| ≤ 1 / 16 := by
+    intro y hy μ ν
+    have hr_pos : 0 < spatialRadius y := Real.sqrt_pos.mpr hy.1
+    have hmem := inv_spatialRadius_smul_mem_unitRadiusDoubleConeSlice hy
+    have hsc : witMetric ε y μ ν = witMetric ε ((spatialRadius y)⁻¹ • y) μ ν := by
+      have h := witMetric_ray_const ε hy (inv_pos.mpr hr_pos)
+      exact (congrFun (congrFun h μ) ν).symm
+    rw [hsc]
+    have hsub : witMetric ε ((spatialRadius y)⁻¹ • y) μ ν - minkowskiMetric μ ν =
+        witPert ε ((spatialRadius y)⁻¹ • y) μ ν := rfl
+    rw [hsub]
+    exact le_trans ((hKwit_rec μ ν).abs_le hmem) hCK_eps_le
+  -- Step 2: `IsVShiftDoubleNullGaugeMetric (witMetric ε)`:
+  have hgWit_gauge : IsVShiftDoubleNullGaugeMetric (witMetric ε) :=
+    witMetric_isVShiftDoubleNullGaugeMetric ε hgWit_c7 hg0_det_ne hKwit_cone_le
+  -- Step 3: `1`-jet vanishing of `witCEik ε` on `IncomingNullCone` => `HasIncomingFGQuadrupoleData`:
+  have hcEik_in_1jet : ∀ x ∈ IncomingNullCone,
+      witCEik ε x = 0 ∧ ∀ α : Fin 4, partialDerivWithin SelfSimilarDoubleCone (witCEik ε) α x = 0 := by
+    intro x hx
+    have hx_cone := incomingNullCone_subset_selfSimilarDoubleCone hx
+    have hHx : fgVDNLinearWave x = 0 := fgVDNLinearWave_eq_zero_on_incomingNullCone hx
+    have hLx : ∀ μ κ : Fin 4, L_mat x μ κ = 0 := by
+      intro μ κ; dsimp only [L_mat]; rw [hHx]; simp
+    have hRx : ∀ κ ν : Fin 4, R_mat x κ ν = 0 := by
+      intro κ ν; dsimp only [R_mat]; rw [hHx]; simp
+    have hc0 : witCEik ε x = 0 := by
+      rw [hcEik_eq_quad x hx_cone]
+      unfold bilinearEval
+      have hLR0 : L_mat x * R_mat x = 0 := by
+        ext μ ν; rw [Matrix.mul_apply]; simp [hLx]
+      rw [hLR0]; simp
+    refine ⟨hc0, fun α => ?_⟩
+    have hcongr_c : ∀ y ∈ SelfSimilarDoubleCone,
+        witCEik ε y = 4 * ε ^ 2 * ∑ μ : Fin 4, ∑ ν : Fin 4, ∑ κ : Fin 4,
+          (duCovec y μ * L_mat y μ κ) * (R_mat y κ ν * duCovec y ν) := by
+      intro y hy
+      rw [hcEik_eq_quad y hy]
+      unfold bilinearEval
+      simp only [Matrix.mul_apply, Fin.sum_univ_four]
+      ring
+    rw [partialDerivWithin_cone_congr hcongr_c hx_cone α]
+    have hdu1 : ∀ a : Fin 4, ContDiffOn ℝ 1 (fun y => duCovec y a) SelfSimilarDoubleCone :=
+      fun a => (hdu_rec a).contDiffOn.of_le (by norm_num)
+    have hL1 : ∀ a b : Fin 4, ContDiffOn ℝ 1 (fun y => L_mat y a b) SelfSimilarDoubleCone :=
+      fun a b => (hLmat_rec a b).contDiffOn.of_le (by norm_num)
+    have hR1 : ∀ a b : Fin 4, ContDiffOn ℝ 1 (fun y => R_mat y a b) SelfSimilarDoubleCone :=
+      fun a b => (hRmat_rec a b).contDiffOn.of_le (by norm_num)
+    rw [partialDerivWithin_cone_const_mul_fn (4 * ε ^ 2)
+      (ContDiffOn.sum fun μ _ => ContDiffOn.sum fun ν _ => ContDiffOn.sum fun κ _ =>
+        ((hdu1 μ).mul (hL1 μ κ)).mul ((hR1 κ ν).mul (hdu1 ν))) α x hx_cone,
+      partialDerivWithin_cone_fin4_sum_fn
+        (fun μ => ContDiffOn.sum fun ν _ => ContDiffOn.sum fun κ _ =>
+          ((hdu1 μ).mul (hL1 μ κ)).mul ((hR1 κ ν).mul (hdu1 ν))) α x hx_cone]
+    suffices hsum0 : (∑ μ : Fin 4,
+        partialDerivWithin SelfSimilarDoubleCone
+          (fun y => ∑ ν : Fin 4, ∑ κ : Fin 4,
+            (duCovec y μ * L_mat y μ κ) * (R_mat y κ ν * duCovec y ν)) α x) = 0 by
+      rw [hsum0, mul_zero]
+    refine Finset.sum_eq_zero fun μ _ => ?_
+    rw [partialDerivWithin_cone_fin4_sum_fn
+      (fun ν => ContDiffOn.sum fun κ _ =>
+        ((hdu1 μ).mul (hL1 μ κ)).mul ((hR1 κ ν).mul (hdu1 ν))) α x hx_cone]
+    refine Finset.sum_eq_zero fun ν _ => ?_
+    rw [partialDerivWithin_cone_fin4_sum_fn
+      (fun κ => ((hdu1 μ).mul (hL1 μ κ)).mul ((hR1 κ ν).mul (hdu1 ν))) α x hx_cone]
+    refine Finset.sum_eq_zero fun κ _ => ?_
+    rw [partialDerivWithin_cone_mul_fn
+      ((hdu1 μ).mul (hL1 μ κ)) ((hR1 κ ν).mul (hdu1 ν)) α x hx_cone]
+    rw [hLx μ κ, hRx κ ν]; ring
+  have hout_gWit_in : ∀ x ∈ IncomingNullCone,
+      outgoingNullDerivWithin (witMetric ε) x =
+        ε • outgoingNullDerivWithin fgVDNLinearWave x := by
+    intro x hx
+    have hx_cone := incomingNullCone_subset_selfSimilarDoubleCone hx
+    have hc_c1 : ContDiffOn ℝ 1 (witCEik ε) SelfSimilarDoubleCone :=
+      hcEik_rec.contDiffOn.of_le (by norm_num)
+    have hdv_c1 : ∀ a : Fin 4, ContDiffOn ℝ 1 (fun y => dvCovec y a) SelfSimilarDoubleCone :=
+      fun a => (hdv_rec a).contDiffOn.of_le (by norm_num)
+    have hH_c1 : ∀ a b : Fin 4, ContDiffOn ℝ 1 (fun y => fgVDNLinearWave y a b) SelfSimilarDoubleCone :=
+      fun a b => (hH_rec a b).contDiffOn.of_le (by norm_num)
+    ext μ ν
+    simp only [outgoingNullDerivWithin, Matrix.of_apply, Matrix.smul_apply, smul_eq_mul,
+      Finset.mul_sum]
+    refine Finset.sum_congr rfl fun α _ => ?_
+    have hpd_eik0 : partialDerivWithin SelfSimilarDoubleCone
+        (fun y => witCEik ε y * (dvCovec y μ * dvCovec y ν)) α x = 0 := by
+      rw [partialDerivWithin_cone_mul_fn hc_c1 ((hdv_c1 μ).mul (hdv_c1 ν)) α x hx_cone,
+        (hcEik_in_1jet x hx).1, (hcEik_in_1jet x hx).2 α]
+      ring
+    have hrew : (fun y => witMetric ε y μ ν) =
+        fun y => (minkowskiMetric μ ν + ε * fgVDNLinearWave y μ ν) +
+          witCEik ε y * (dvCovec y μ * dvCovec y ν) :=
+      funext fun y => witMetric_apply ε y μ ν
+    rw [hrew,
+      partialDerivWithin_cone_add_fn
+        (contDiffOn_const.add (contDiffOn_const.mul (hH_c1 μ ν)))
+        (hc_c1.mul ((hdv_c1 μ).mul (hdv_c1 ν))) α x hx_cone,
+      partialDerivWithin_cone_add_fn contDiffOn_const (contDiffOn_const.mul (hH_c1 μ ν)) α x hx_cone,
+      partialDerivWithin_cone_const_mul_fn ε (hH_c1 μ ν) α x hx_cone,
+      partialDerivWithin_const, hpd_eik0]
+    ring
+  have htr_fg_in0 : ∀ z ∈ IncomingNullCone,
+      (∑ k : Fin 3,
+        bilinearEval (outgoingNullDerivWithin fgVDNLinearWave z)
+          (sphereProjVec k z) (sphereProjVec k z)) = 0 := by
+    intro z hz
+    have hz_cone := incomingNullCone_subset_selfSimilarDoubleCone hz
+    have hF_pert := isVShiftDoubleNullLinearPerturbation_fgVDNLinearWave 2
+    have hF_in0 : ∀ w ∈ IncomingNullCone, fgVDNLinearWave w = 0 :=
+      fun _ hw => fgVDNLinearWave_eq_zero_on_incomingNullCone hw
+    have hF_Sp0 : ∀ k : Fin 3, ∀ w ∈ IncomingNullCone, dnSphereMat fgVDNLinearWave k k w = 0 := by
+      intro k w hw; unfold dnSphereMat; rw [hF_in0 w hw]; simp [bilinearEval]
+    have hout_F : ∀ k : Fin 3,
+        bilinearEval (outgoingNullDerivWithin fgVDNLinearWave z)
+          (sphereProjVec k z) (sphereProjVec k z) =
+        2 * dtWithin (dnSphereMat fgVDNLinearWave k k) z := by
+      intro k
+      have htg := (partialDerivWithin_eq_two_dvCovec_mul_dtWithin_on_incomingNullCone
+        ((contDiffOn_dnSphereMat hF_pert.cn k k).of_le (by norm_num)) (hF_Sp0 k) hz).2.2.1
+      rw [← htg]
+      have hF1 := (isVShiftDoubleNullLinearPerturbation_fgVDNLinearWave 1).cn
+      have hP1 := contDiffOn_sphereProjVec 1
+      have hpd_sp : ∀ α : Fin 4,
+          partialDerivWithin SelfSimilarDoubleCone (dnSphereMat fgVDNLinearWave k k) α z =
+            ∑ μ : Fin 4, ∑ ν : Fin 4,
+              sphereProjVec k z μ *
+                partialDerivWithin SelfSimilarDoubleCone (fun w => fgVDNLinearWave w μ ν) α z *
+                sphereProjVec k z ν := by
+        intro α
+        unfold dnSphereMat bilinearEval
+        rw [partialDerivWithin_cone_fin4_sum_fn
+          (fun μ => ContDiffOn.sum fun ν _ => ((hP1 k μ).mul (hF1 μ ν)).mul (hP1 k ν)) α z hz_cone]
+        refine Finset.sum_congr rfl fun μ _ => ?_
+        rw [partialDerivWithin_cone_fin4_sum_fn
+          (fun ν => ((hP1 k μ).mul (hF1 μ ν)).mul (hP1 k ν)) α z hz_cone]
+        refine Finset.sum_congr rfl fun ν _ => ?_
+        rw [partialDerivWithin_cone_mul_fn ((hP1 k μ).mul (hF1 μ ν)) (hP1 k ν) α z hz_cone,
+          partialDerivWithin_cone_mul_fn (hP1 k μ) (hF1 μ ν) α z hz_cone]
+        have hFz : fgVDNLinearWave z μ ν = 0 := by rw [hF_in0 z hz]; rfl
+        rw [hFz]; ring
+      simp only [hpd_sp]
+      unfold bilinearEval outgoingNullDerivWithin
+      simp only [Matrix.of_apply, Fin.sum_univ_four]
+      ring
+    simp only [hout_F]
+    have hsum_dt : (∑ k : Fin 3, 2 * dtWithin (dnSphereMat fgVDNLinearWave k k) z) =
+        2 * dtWithin (dnTrG fgVDNLinearWave) z := by
+      unfold dnTrG dtWithin
+      rw [partialDerivWithin_cone_fin3_sum_fn
+        (fun k => (contDiffOn_dnSphereMat hF_pert.cn k k).of_le (by norm_num)) 0 z hz_cone]
+      simp only [Fin.sum_univ_three]; ring
+    rw [hsum_dt]
+    unfold dtWithin
+    rw [partialDerivWithin_cone_congr
+      (fun w hw => dnTrG_fgVDNLinearWave_eq_zero hw.1) hz_cone 0,
+      partialDerivWithin_const, mul_zero]
+  have hgWit_inFG : HasIncomingFGQuadrupoleData (witMetric ε) ε := by
+    have hgWit_eq_mink : ∀ x ∈ IncomingNullCone, witMetric ε x = minkowskiMetric := by
+      intro x hx
+      ext μ ν
+      rw [witMetric_apply, fgVDNLinearWave_eq_zero_on_incomingNullCone hx,
+        (hcEik_in_1jet x hx).1]
+      simp
+    refine ⟨fun x hx => ?_, fun x hx i j => ?_, fun x hx i j => ?_⟩
+    · rw [hgWit_eq_mink x hx]; exact bilinearEval_minkowski_incoming_outgoing hx.1
+    · rw [hgWit_eq_mink x hx]
+    · dsimp only
+      have hbil_sm : ∀ a b : Fin 3,
+          bilinearEval (outgoingNullDerivWithin (witMetric ε) x)
+            (sphereProjVec a x) (sphereProjVec b x) =
+          ε * bilinearEval (outgoingNullDerivWithin fgVDNLinearWave x)
+            (sphereProjVec a x) (sphereProjVec b x) := by
+        intro a b
+        rw [hout_gWit_in x hx]
+        unfold bilinearEval
+        simp only [Matrix.smul_apply, smul_eq_mul, Fin.sum_univ_four]
+        ring
+      simp only [hbil_sm, ← Finset.mul_sum, htr_fg_in0 x hx]
+      ring
+  have hgWit_shear_ne :
+      (let Dg := fun a b : Fin 3 =>
+        bilinearEval (outgoingNullDerivWithin (witMetric ε) sampleIncomingConePoint)
+          (sphereProjVec a sampleIncomingConePoint)
+          (sphereProjVec b sampleIncomingConePoint)
+       Dg 1 2 - (1 / 2 : ℝ) * (∑ k : Fin 3, Dg k k) *
+         sphereProjVec 1 sampleIncomingConePoint (2 : Fin 3).succ) ≠ 0 := by
+    have heq := hgWit_inFG.2.2 sampleIncomingConePoint sampleIncomingConePoint_mem 1 2
+    dsimp only at heq ⊢
+    rw [heq, incomingFGQuadrupoleShear_sample_eq_six]
+    have hε_ne : ε ≠ 0 := fun h0 => by simp [h0] at hε_pos
+    exact mul_ne_zero hε_ne (by norm_num)
+  -- Step 4: Bound `ricciTensorWithin SelfSimilarDoubleCone (witMetric ε)` in `C^5(W₁)` by `C_wit * ε ^ 2`:
+  let B_ε : ℝ := C_K * |ε|
+  have hgWit_rec2 : ∀ μ ν : Fin 4, BoundedCkWithinRec 7 (fun y => witMetric ε y μ ν) 2 := by
+    intro μ ν
+    refine (((BoundedCkWithinRec.const 7 (minkowskiMetric μ ν)).add (hKwit_rec μ ν)).mono
+      (le_trans (add_le_add (minkowskiMetric_entry_abs_le_one μ ν) hCK_eps_le)
+        (by norm_num))).congr fun y _ => ?_
+    rw [witMetric_apply, witPert_apply]; ring
+  have hgWit_det_le : ∀ y ∈ SelfSimilarDoubleCone, (witMetric ε y).det ≤ -(349 / 2048 : ℝ) :=
+    fun y hy => det_le_neg_of_maxDiff_le_one_eighth (witMetric ε y) fun μ ν =>
+      le_trans (hKwit_cone_le y hy μ ν) (by norm_num)
+  have hgWit_det_ne : ∀ y ∈ SelfSimilarDoubleCone, (witMetric ε y).det ≠ 0 :=
+    fun y hy => ne_of_lt (lt_of_le_of_lt (hgWit_det_le y hy) (by norm_num))
+  have hgWit_inv_rec : ∀ γ δ : Fin 4,
+      BoundedCkWithinRec 7 (fun y => (witMetric ε y)⁻¹ γ δ) univInvCk7Const :=
+    boundedCkWithinRec_seven_inv_of_le_two hgWit_rec2 hgWit_det_le
+  have hdA_rec : ∀ γ δ : Fin 4,
+      BoundedCkWithinRec 7 (fun y => (witMetric ε y)⁻¹ γ δ - minkowskiMetric γ δ) (C_dA * B_ε) := by
+    intro γ δ
+    have hEq : ∀ y ∈ SelfSimilarDoubleCone,
+        (witMetric ε y)⁻¹ γ δ - minkowskiMetric γ δ =
+          -minkowskiMetric δ δ * ∑ μ : Fin 4, (witMetric ε y)⁻¹ γ μ * witPert ε y μ δ := by
+      intro y hy
+      have hUnit : IsUnit (witMetric ε y).det := isUnit_iff_ne_zero.mpr (hgWit_det_ne y hy)
+      have hright : (witMetric ε y)⁻¹ * (minkowskiMetric + witPert ε y) = 1 := by
+        have hgy : minkowskiMetric + witPert ε y = witMetric ε y := by
+          ext a b; unfold witPert; simp
+        rw [hgy]; exact Matrix.nonsing_inv_mul (witMetric ε y) hUnit
+      have h1 := congrArg (· * minkowskiMetric) hright
+      rw [Matrix.mul_add, Matrix.add_mul,
+        Matrix.mul_assoc (witMetric ε y)⁻¹ minkowskiMetric minkowskiMetric,
+        minkowskiMetric_mul_self, Matrix.mul_one, Matrix.one_mul] at h1
+      have hstep := congrFun (congrFun h1 γ) δ
+      simp only [Matrix.add_apply] at hstep
+      rw [mul_minkowskiMetric_apply ((witMetric ε y)⁻¹ * witPert ε y) γ δ,
+        Matrix.mul_apply] at hstep
+      linarith
+    have hsum := BoundedCkWithinRec.fin4_sum fun μ => (hgWit_inv_rec γ μ).mul (hKwit_rec μ δ)
+    have hcm := hsum.const_mul (-minkowskiMetric δ δ)
+    have h1 : |-minkowskiMetric δ δ| * (4 * ((2 : ℝ) ^ 7 * univInvCk7Const * B_ε)) ≤ C_dA * B_ε := by
+      rw [abs_neg]
+      calc |minkowskiMetric δ δ| * (4 * ((2 : ℝ) ^ 7 * univInvCk7Const * B_ε))
+          ≤ 1 * (4 * ((2 : ℝ) ^ 7 * univInvCk7Const * B_ε)) :=
+            mul_le_mul_of_nonneg_right (minkowskiMetric_entry_abs_le_one δ δ) (mul_nonneg (by norm_num) (mul_nonneg (mul_nonneg (by norm_num) (le_of_lt hCinv_pos)) (mul_nonneg (le_of_lt hCK_pos) (abs_nonneg ε))))
+        _ = C_dA * B_ε := by dsimp only [C_dA]; ring
+    exact (hcm.mono h1).congr fun y hy => (hEq y hy).symm
+  have hpre_rec : ∀ δ a b : Fin 4,
+      BoundedCkWithinRec 6
+        (fun y => preChristoffelWithin SelfSimilarDoubleCone (witPert ε) y δ a b)
+        ((3 / 2 : ℝ) * B_ε) := by
+    intro δ a b
+    have hs := ((((hKwit_rec δ b).pd a).add ((hKwit_rec δ a).pd b)).sub
+      ((hKwit_rec a b).pd δ)).const_mul (1 / 2 : ℝ)
+    exact (hs.mono (by rw [abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]; linarith)).congr
+      fun _ _ => rfl
+  have hg_pd_eq : ∀ μ ν σ : Fin 4, ∀ y ∈ SelfSimilarDoubleCone,
+      partialDerivWithin SelfSimilarDoubleCone (fun z => witMetric ε z μ ν) σ y =
+        partialDerivWithin SelfSimilarDoubleCone (fun z => witPert ε z μ ν) σ y := by
+    intro μ ν σ y hy
+    have hrew : (fun z => witMetric ε z μ ν) = fun z => minkowskiMetric μ ν + witPert ε z μ ν := by
+      funext z; rw [witMetric_apply, witPert_apply]; ring
+    rw [hrew, partialDerivWithin_cone_add_fn contDiffOn_const
+      ((hKwit_rec μ ν).contDiffOn.of_le (by norm_num)) σ y hy,
+      partialDerivWithin_const, zero_add]
+  have hchr_eq : ∀ γ a b : Fin 4, ∀ y ∈ SelfSimilarDoubleCone,
+      christoffelWithin SelfSimilarDoubleCone (witMetric ε) y γ a b =
+        ∑ δ : Fin 4, (witMetric ε y)⁻¹ γ δ *
+          preChristoffelWithin SelfSimilarDoubleCone (witPert ε) y δ a b := by
+    intro γ a b y hy
+    unfold christoffelWithin preChristoffelWithin
+    rw [Finset.mul_sum]
+    refine Finset.sum_congr rfl fun δ _ => ?_
+    rw [hg_pd_eq δ b a y hy, hg_pd_eq δ a b y hy, hg_pd_eq a b δ y hy]
+    ring
+  have hGamma_rec : ∀ γ a b : Fin 4,
+      BoundedCkWithinRec 6
+        (fun y => christoffelWithin SelfSimilarDoubleCone (witMetric ε) y γ a b) (C_Gamma * B_ε) := by
+    intro γ a b
+    have hs := BoundedCkWithinRec.fin4_sum fun δ =>
+      (hgWit_inv_rec γ δ).of_succ.mul (hpre_rec δ a b)
+    exact (hs.mono (le_of_eq (by dsimp only [C_Gamma]; ring))).congr
+      fun y hy => (hchr_eq γ a b y hy).symm
+  have hdGamma_rec : ∀ γ a b : Fin 4,
+      BoundedCkWithinRec 6
+        (fun y => christoffelWithin SelfSimilarDoubleCone (witMetric ε) y γ a b -
+          linearizedChristoffelWithin SelfSimilarDoubleCone (witPert ε) y γ a b)
+        (C_dGamma * B_ε ^ 2) := by
+    intro γ a b
+    have hs := BoundedCkWithinRec.fin4_sum fun δ =>
+      (hdA_rec γ δ).of_succ.mul (hpre_rec δ a b)
+    refine (hs.mono (le_of_eq (by dsimp only [C_dGamma]; ring))).congr fun y hy => ?_
+    rw [hchr_eq γ a b y hy]
+    unfold linearizedChristoffelWithin preChristoffelWithin
+    simp only [Fin.sum_univ_four]
+    ring
+  have hlchr_eik_rec : ∀ γ a b : Fin 4,
+      BoundedCkWithinRec 6
+        (fun y => linearizedChristoffelWithin SelfSimilarDoubleCone (witEikMat ε) y γ a b)
+        ((3 / 2 : ℝ) * (C_eik * ε ^ 2)) := by
+    intro γ a b
+    have hpre_eik : BoundedCkWithinRec 6
+        (fun y => partialDerivWithin SelfSimilarDoubleCone (fun z => witEikMat ε z γ b) a y +
+          partialDerivWithin SelfSimilarDoubleCone (fun z => witEikMat ε z γ a) b y -
+          partialDerivWithin SelfSimilarDoubleCone (fun z => witEikMat ε z a b) γ y)
+        (3 * (C_eik * ε ^ 2)) :=
+      ((((heik_rec γ b).pd a).add ((heik_rec γ a).pd b)).sub ((heik_rec a b).pd γ)).mono
+        (by linarith)
+    refine ((hpre_eik.const_mul ((1 / 2 : ℝ) * minkowskiMetric γ γ)).mono ?_).congr fun y _ => ?_
+    · rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 2)]
+      calc (1 / 2 : ℝ) * |minkowskiMetric γ γ| * (3 * (C_eik * ε ^ 2))
+          ≤ (1 / 2 : ℝ) * 1 * (3 * (C_eik * ε ^ 2)) :=
+            mul_le_mul_of_nonneg_right
+              (mul_le_mul_of_nonneg_left (minkowskiMetric_entry_abs_le_one γ γ) (by norm_num))
+              (mul_nonneg (by norm_num) (mul_nonneg (le_of_lt hCeik_pos) (sq_nonneg ε)))
+        _ = (3 / 2 : ℝ) * (C_eik * ε ^ 2) := by ring
+    · unfold linearizedChristoffelWithin
+      rw [Finset.sum_eq_single γ
+        (fun δ _ hne => by
+          have h0 : minkowskiMetric γ δ = 0 := Matrix.diagonal_apply_ne _ (Ne.symm hne)
+          rw [h0, zero_mul])
+        (fun hm => False.elim (hm (Finset.mem_univ γ)))]
+      ring
+  have hdric_eik_rec : ∀ α β : Fin 4,
+      BoundedCkWithinRec 5
+        (fun y => linearizedRicciWithin SelfSimilarDoubleCone (witEikMat ε) y α β)
+        (C_ric_eik * ε ^ 2) := by
+    intro α β
+    have hs := BoundedCkWithinRec.fin4_sum fun γ =>
+      ((hlchr_eik_rec γ α β).pd γ).sub ((hlchr_eik_rec γ α γ).pd β)
+    exact (hs.mono (le_of_eq (by dsimp only [C_ric_eik]; ring))).congr fun _ _ => rfl
+  have hric_rec : ∀ α β : Fin 4,
+      BoundedCkWithinRec 5
+        (fun y => ricciTensorWithin SelfSimilarDoubleCone (witMetric ε) y α β)
+        (C_wit * ε ^ 2) := by
+    intro α β
+    have hF_c2 : ∀ μ ν : Fin 4,
+        ContDiffOn ℝ 2 (fun y => (ε • fgVDNLinearWave y) μ ν) SelfSimilarDoubleCone :=
+      fun μ ν => contDiffOn_const.mul ((isVShiftDoubleNullLinearPerturbation_fgVDNLinearWave 2).cn μ ν)
+    have hE_c2 : ∀ μ ν : Fin 4,
+        ContDiffOn ℝ 2 (fun y => witEikMat ε y μ ν) SelfSimilarDoubleCone :=
+      fun μ ν => (heik_rec μ ν).contDiffOn.of_le (by norm_num)
+    have hEq_ric : ∀ y ∈ SelfSimilarDoubleCone,
+        ricciTensorWithin SelfSimilarDoubleCone (witMetric ε) y α β =
+          (∑ γ : Fin 4,
+            ((partialDerivWithin SelfSimilarDoubleCone
+                (fun z => christoffelWithin SelfSimilarDoubleCone (witMetric ε) z γ α β -
+                  linearizedChristoffelWithin SelfSimilarDoubleCone (witPert ε) z γ α β) γ y -
+              partialDerivWithin SelfSimilarDoubleCone
+                (fun z => christoffelWithin SelfSimilarDoubleCone (witMetric ε) z γ α γ -
+                  linearizedChristoffelWithin SelfSimilarDoubleCone (witPert ε) z γ α γ) β y) +
+            ∑ ρ : Fin 4,
+              (christoffelWithin SelfSimilarDoubleCone (witMetric ε) y γ γ ρ *
+                  christoffelWithin SelfSimilarDoubleCone (witMetric ε) y ρ α β -
+                christoffelWithin SelfSimilarDoubleCone (witMetric ε) y γ β ρ *
+                  christoffelWithin SelfSimilarDoubleCone (witMetric ε) y ρ α γ))) +
+          linearizedRicciWithin SelfSimilarDoubleCone (witEikMat ε) y α β := by
+      intro y hy
+      have hKE : witPert ε = fun z => ε • fgVDNLinearWave z + witEikMat ε z := by
+        funext z; ext μ ν; rw [witPert_apply]; simp [Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, witEikMat_apply]
+      have hdric_K : linearizedRicciWithin SelfSimilarDoubleCone (witPert ε) y α β =
+          linearizedRicciWithin SelfSimilarDoubleCone (witEikMat ε) y α β := by
+        conv_lhs => rw [hKE]
+        rw [linearizedRicciWithin_cone_add hF_c2 hE_c2 y hy α β,
+          linearizedRicciWithin_cone_smul ε
+            (isVShiftDoubleNullLinearPerturbation_fgVDNLinearWave 2).cn y hy α β,
+          linearizedRicciWithin_fgVDNLinearWave_eq_zero hy,
+          Matrix.zero_apply, mul_zero, zero_add]
+      rw [← hdric_K]
+      simp only [ricciTensorWithin, riemannTensorWithin, linearizedRicciWithin, Matrix.of_apply]
+      have hchr_c1 : ∀ γ' a b : Fin 4,
+          ContDiffOn ℝ 1 (fun z => christoffelWithin SelfSimilarDoubleCone (witMetric ε) z γ' a b)
+            SelfSimilarDoubleCone :=
+        fun γ' a b => ((hGamma_rec γ' a b).contDiffOn).of_le (by norm_num)
+      have hlchr_c1 : ∀ γ' a b : Fin 4,
+          ContDiffOn ℝ 1 (fun z => linearizedChristoffelWithin SelfSimilarDoubleCone (witPert ε) z γ' a b)
+            SelfSimilarDoubleCone :=
+        fun γ' a b => contDiffOn_linearizedChristoffelWithin (n := 1)
+          (fun μ ν => (hKwit_rec μ ν).contDiffOn.of_le (by norm_num)) γ' a b
+      have hpd1 : ∀ γ' : Fin 4,
+          partialDerivWithin SelfSimilarDoubleCone
+            (fun z => christoffelWithin SelfSimilarDoubleCone (witMetric ε) z γ' α β -
+              linearizedChristoffelWithin SelfSimilarDoubleCone (witPert ε) z γ' α β) γ' y =
+          partialDerivWithin SelfSimilarDoubleCone
+            (fun z => christoffelWithin SelfSimilarDoubleCone (witMetric ε) z γ' α β) γ' y -
+          partialDerivWithin SelfSimilarDoubleCone
+            (fun z => linearizedChristoffelWithin SelfSimilarDoubleCone (witPert ε) z γ' α β) γ' y :=
+        fun γ' => partialDerivWithin_cone_sub_fn (hchr_c1 γ' α β) (hlchr_c1 γ' α β) γ' y hy
+      have hpd2 : ∀ γ' : Fin 4,
+          partialDerivWithin SelfSimilarDoubleCone
+            (fun z => christoffelWithin SelfSimilarDoubleCone (witMetric ε) z γ' α γ' -
+              linearizedChristoffelWithin SelfSimilarDoubleCone (witPert ε) z γ' α γ') β y =
+          partialDerivWithin SelfSimilarDoubleCone
+            (fun z => christoffelWithin SelfSimilarDoubleCone (witMetric ε) z γ' α γ') β y -
+          partialDerivWithin SelfSimilarDoubleCone
+            (fun z => linearizedChristoffelWithin SelfSimilarDoubleCone (witPert ε) z γ' α γ') β y :=
+        fun γ' => partialDerivWithin_cone_sub_fn (hchr_c1 γ' α γ') (hlchr_c1 γ' α γ') β y hy
+      simp only [hpd1, hpd2, Fin.sum_univ_four]
+      ring
+    have hnl_rec := BoundedCkWithinRec.fin4_sum fun γ =>
+      (((hdGamma_rec γ α β).pd γ).sub ((hdGamma_rec γ α γ).pd β)).add
+        (BoundedCkWithinRec.fin4_sum fun ρ =>
+          (((hGamma_rec γ γ ρ).of_succ.mul (hGamma_rec ρ α β).of_succ).sub
+            ((hGamma_rec γ β ρ).of_succ.mul (hGamma_rec ρ α γ).of_succ)))
+    have hnl_bound : 4 * ((C_dGamma * B_ε ^ 2 + C_dGamma * B_ε ^ 2) +
+        4 * ((2 : ℝ) ^ 5 * (C_Gamma * B_ε) * (C_Gamma * B_ε) +
+          (2 : ℝ) ^ 5 * (C_Gamma * B_ε) * (C_Gamma * B_ε))) =
+        (C_ric_nl * C_K ^ 2) * ε ^ 2 := by
+      dsimp only [C_ric_nl, B_ε]
+      rw [← sq_abs ε]; ring
+    have hnl_rec' := hnl_rec.mono (le_of_eq hnl_bound)
+    have htot := hnl_rec'.add (hdric_eik_rec α β)
+    refine (htot.mono ?_).congr fun y hy => (hEq_ric y hy).symm
+    have hle : C_ric_nl * C_K ^ 2 + C_ric_eik ≤ C_wit := le_max_right _ _
+    calc (C_ric_nl * C_K ^ 2) * ε ^ 2 + C_ric_eik * ε ^ 2
+        = (C_ric_nl * C_K ^ 2 + C_ric_eik) * ε ^ 2 := by ring
+      _ ≤ C_wit * ε ^ 2 := mul_le_mul_of_nonneg_right hle (sq_nonneg ε)
+  refine ⟨witMetric ε, hgWit_c7, hgWit_gauge, hgWit_inFG, hgWit_shear_ne, ?_, ?_⟩
+  · intro x hx μ ν I hlen
+    exact ((hKwit_rec μ ν).mono
+      (mul_le_mul_of_nonneg_right (le_max_left _ _) (abs_nonneg ε))).abs_iteratedPDWithin_le
+      x hx I hlen
+  · intro x hx α β I hlen
+    exact (hric_rec α β).abs_iteratedPDWithin_le x hx I hlen
+
+/-- **Finite-`ε` (`ε ≠ 0`) Satisfiability Witness for Exact `v`-Shift Self-Similar Vacuum**:
+for every `ε : ℝ` with `0 < |ε| ≤ 1 / 16`, the rescaled Lorentzian metric
+`g_ε(x) = (1 + ε) • minkowskiMetric` is `C⁷` on `SelfSimilarDoubleCone`, satisfies the full
+nonlinear `v`-shift self-similar double-null vacuum predicate `IsVShiftDoubleNullVacuumMetric g_ε`
+(including exact `ricciTensorWithin SelfSimilarDoubleCone g_ε = 0`), satisfies
+`BoundedCkWithinOnUnitSlice 7 (fun x => g_ε x - minkowskiMetric) |ε|`, and is strictly
+non-Minkowski (`g_ε sampleIncomingConePoint ≠ minkowskiMetric`). -/
+theorem exists_finiteEps_vShiftVacuum_nonMinkowski_witness :
+    ∀ ε : ℝ, 0 < |ε| → |ε| ≤ (1 / 16 : ℝ) →
+    ∃ g : Spacetime4 → MetricTensor4,
+      (∀ μ ν : Fin 4, ContDiffOn ℝ 7 (fun y => g y μ ν) SelfSimilarDoubleCone) ∧
+      IsVShiftDoubleNullVacuumMetric g ∧
+      BoundedCkWithinOnUnitSlice 7 (fun x => g x - minkowskiMetric) |ε| ∧
+      g sampleIncomingConePoint ≠ minkowskiMetric := by
+  intro ε hε_pos hε_le
+  have h1p_pos : 0 < 1 + ε := by linarith [(abs_le.mp hε_le).1]
+  have h1p_ne : 1 + ε ≠ 0 := ne_of_gt h1p_pos
+  have hdiff_le : ∀ μ ν : Fin 4,
+      |((1 + ε) • minkowskiMetric) μ ν - minkowskiMetric μ ν| ≤ 1 / 16 := by
+    intro μ ν
+    have heq : ((1 + ε) • minkowskiMetric) μ ν - minkowskiMetric μ ν =
+        ε * minkowskiMetric μ ν := by
+      simp only [Matrix.smul_apply, smul_eq_mul]; ring
+    rw [heq, abs_mul]
+    calc |ε| * |minkowskiMetric μ ν| ≤ |ε| * 1 :=
+          mul_le_mul_of_nonneg_left (minkowskiMetric_entry_abs_le_one μ ν) (abs_nonneg ε)
+      _ ≤ 1 / 16 := by linarith
+  have hsymm : ((1 + ε) • minkowskiMetric).IsSymm := by
+    ext μ ν
+    have hs := minkowskiMetric_isSymm.apply μ ν
+    simp only [Matrix.transpose_apply, Matrix.smul_apply, smul_eq_mul] at hs ⊢
+    rw [hs]
+  have hinv : ((1 + ε) • minkowskiMetric)⁻¹ = (1 + ε)⁻¹ • minkowskiMetric := by
+    apply Matrix.inv_eq_right_inv
+    rw [Matrix.smul_mul, Matrix.mul_smul, smul_smul, mul_inv_cancel₀ h1p_ne,
+      minkowskiMetric_mul_self, one_smul]
+  have hsmul_bil : ∀ (c : ℝ) (u v : Spacetime4),
+      bilinearEval (c • minkowskiMetric) u v = c * bilinearEval minkowskiMetric u v := by
+    intro c u v
+    unfold bilinearEval
+    simp only [Matrix.smul_apply, smul_eq_mul, Fin.sum_univ_four]
+    ring
+  refine ⟨fun _ => (1 + ε) • minkowskiMetric, fun _ _ => contDiffOn_const, ?_, ?_, ?_⟩
+  · refine ⟨?_, ?_, ?_, ?_, ?_⟩
+    · intro x hx
+      refine ⟨isLorentzianSignature4_of_symm_maxDiff_le_one_sixteenth hsymm hdiff_le, ?_,
+        ricciTensorWithin_const _ _ x⟩
+      ext μ ν
+      rw [lieDerivMetricWithin_homotheticVec_apply _ (uniqueDiffOn_selfSimilarDoubleCone x hx)]
+      simp only [partialDerivWithin_const, mul_zero, Finset.sum_const_zero, zero_add,
+        Matrix.smul_apply, smul_eq_mul]
+    · intro x hx
+      rw [hsmul_bil, bilinearEval_minkowski_incomingNullGen_self hx.1, mul_zero]
+    · intro x hx i
+      rw [hsmul_bil, bilinearEval_minkowski_incoming_of_isSphereTangentVec
+        (isSphereTangentVec_sphereProjVec i hx.1), mul_zero]
+    · intro x hx
+      rw [hinv, hsmul_bil, bilinearEval_minkowskiMetric_duCovec_self hx, mul_zero]
+    · intro x hx
+      rw [hsmul_bil, bilinearEval_minkowski_incoming_outgoing hx.1]
+      linarith
+  · intro x hx μ ν I hlen
+    have hrec : BoundedCkWithinRec 7
+        (fun _ : Spacetime4 => (((1 + ε) • minkowskiMetric) - minkowskiMetric) μ ν) |ε| := by
+      refine (BoundedCkWithinRec.const 7
+        ((((1 + ε) • minkowskiMetric) - minkowskiMetric) μ ν)).mono ?_
+      have heq : (((1 + ε) • minkowskiMetric) - minkowskiMetric) μ ν =
+          ε * minkowskiMetric μ ν := by
+        simp only [Matrix.sub_apply, Matrix.smul_apply, smul_eq_mul]; ring
+      rw [heq, abs_mul]
+      calc |ε| * |minkowskiMetric μ ν| ≤ |ε| * 1 :=
+            mul_le_mul_of_nonneg_left (minkowskiMetric_entry_abs_le_one μ ν) (abs_nonneg ε)
+        _ = |ε| := mul_one _
+    exact hrec.abs_iteratedPDWithin_le x hx I hlen
+  · intro heq
+    have h00 := congrFun (congrFun heq 0) 0
+    have hm00 : minkowskiMetric 0 0 = -1 := rfl
+    simp only [Matrix.smul_apply, smul_eq_mul, hm00] at h00
+    have hε0 : ε = 0 := by linarith
+    simp [hε0] at hε_pos
 
 end
 
