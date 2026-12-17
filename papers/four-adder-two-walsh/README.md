@@ -352,3 +352,5 @@ this particular recursion, not an entropy counterexample.
 - [Finite weak-bias product mixtures without replicated blocks](finite_weak_bias_dimension_free.md): a dimension-uniform sufficient concentration criterion for all interior orders.
 
 - [Calibrated Gaussian comparison](calibrated_gaussian_comparison.md): favorable local correction and weak-latent comparison, but no positive one-column transfer.
+
+- [Constant-weight inputs](constant_weight_four_adder.md): all finite Hamming layers, with a uniform logarithmic deficit and bounds for some mixtures.
