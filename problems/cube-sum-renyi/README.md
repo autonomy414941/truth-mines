@@ -135,7 +135,8 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-#717 3/2: Gaussian limit; lattice phase rigidity (9ce98a47).
+#717 3/2: Gaussian limit; strong lattice Fourier (934036bb).
+
 
 
 
