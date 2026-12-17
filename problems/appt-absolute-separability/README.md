@@ -38,3 +38,24 @@
 - **次セッションの最優先具体手**:
   1. 単一適応基底 $(U_A, U_B) = \mathrm{eig}(P_A, P_B)$ の $\binom{n}{2}^2$ 座標 $2\otimes 2$ PPT スライス分解が敵対的 $P$（例：$W_{\mathrm{ent\text{-}hole}}$ 双対射影や $P_{\mathrm{Sym}^2}$ の非対角局所・大域回転）でも全 $P$ で成り立つか（あるいは4複素 MUB 144スライスが必要か）を双対最小化で即座に判定する。
   2. 成立する最小スライス族で $n I_{n^2} - 2 P_{n(n-1)/2} \in \mathcal{C}_{2\otimes 2}(n) \subseteq \mathrm{SEP}_{n,n}$（少なくとも $n=3$、可能なら全 $n \ge 2$）の紙上証明を確定し、`TruthMines/AbsolutePPTSeparability` の既存 `WernerStatesAPPT.lean`・`WernerProjectionPT.lean` を拡張して `wernerState_isAbsolutelySeparable_iff` を Lean 4 で形式化する。
+
+## 2026-12-17 追記2（w-7a2e：単一基底スライスの反例棄却・2-MUB 一致、および AJR §5.3/§7 一般化 Choi 写像未解決問題の紙上証明確定）
+- **Werner 区間 $[-rac{1}{n-1}, -rac{1}{n})$ の単一基底適応スライス棄却と 2-MUB 厳密一致（[議論][計算]）**:
+  - $3 I_9 - 2 P_3 \in \mathrm{SEP}_{3,3}$ に対する単一基底適応ルールはすべて敵対的最適化で反例棄却:
+    1. 固定1基底 $9	imes(2\otimes 2)$: ラテン方陣 Bell 三つ組 $P_{\mathrm{latin}}$ で双対上限 $\mu^* = 5/3 > 3/2$。
+    2. 適応ルール1 $U_A = \mathrm{eig}(P_A)$（$3	imes(2\otimes 3)$）: 縮退固有値 $P_A = \operatorname{diag}(0.2587, 1.3706, 1.3706)$ を突く敵対的ランク3射影で $\mu^* = 1.522167 > 1.5$。
+    3. 適応ルール2（3次根 $\det M_\psi = 0$ の Schmidt 基底）: $9	imes(2\otimes 2)$ で $\mu^* = 1.511079 > 1.5$、$3	imes(2\otimes 3)$ でも $\mu^* = 1.522379 > 1.5$。
+  - 一方、任意の次元 $n \ge 2$ で構成可能な **2個の固定 MUB $\{I_n, F_n\}$**（標準基底と離散フーリエ基底）を同時に課すと、全敵対的初期値（35個の MUB-hole・局所/大域回転を含む）で $n=3$（`6x(2x3)` および `36x(2x2)`）が $\max \mu^* = 1.500000$（誤差 $2.4	imes 10^{-15}$）、$n=4$（`12x(2x4)`）が $\max \mu^* = 2.000000$（誤差 $5.8	imes 10^{-15}$）と厳密に $n/2$ に一致。また最適対 $(W^*, P^*)$ の積零点における2階 KKT ヘッセ・トレースノルム不等式 $\operatorname{Tr}((\mu^* I - P^*) W^{*2}) + \operatorname{Tr}((\mu^* I - P^{*\Gamma_B})(W^{*\Gamma_B})^2) \le \operatorname{Tr}((\mu^* I - P^*)(W_A^* \otimes W_B^*))$（$W^* = rac{1}{n-1}(S_{n-1}\oplus 0)$ で等号飽和）を導出。
+- **AJR (2015, `arXiv:1405.5853v3`, §5.3 & §7 Outlook p. 16) 一般化 Choi 写像 $\Phi_{b,c}$（および全3変数 Cho–Kye–Lee 正写像錐 $\Phi[a,b,c]$）の非検出定理の紙上証明確定（[議論][計算]）**:
+  - **先行研究照合**: OpenAlex で `arXiv:1405.5853` の全被引用論文46件（2014〜2026年12月）および関連検索を全件照合し、Fig. 2 薄灰色領域（特に端点 $(b,c) = (rac{4}{3},rac{1}{3}), (rac{1}{3},rac{4}{3})$ 近傍の露出正写像弧 $bc = (b+c-1)^2$）を含む全正写像 $\Phi_{b,c}$ の APPT 非検出問題が未解決であることを確認。
+  - **AJR の失敗原因と厳密な因数分解による解決**:
+    1. 任意の単位ベクトル $|vangle \in \mathbb{C}^m \otimes \mathbb{C}^3$（$m \ge 2$）は Schmidt 分解により $\mathbb{C}^3 \otimes \mathbb{C}^3$ 上の係数行列 $A \in M_3(\mathbb{C})$（$\operatorname{Tr}(A^\dagger A)=1$, 最大特異値二乗 $s_1 = \|A\|_\infty^2 \in [rac{1}{3}, 1]$）に帰着し、厳密恒等式
+       $$W(v) = (\mathrm{id}_3 \otimes \Phi_{b,c}^\dagger)(|vangle\langle v|) = (A \otimes I_3)\, J(\Phi_{b,c}^\dagger)\, (A^\dagger \otimes I_3)$$
+       が成立する（数値誤差 $1.9	imes 10^{-16}$）。
+    2. さらに $J(\Phi_{b,c}^\dagger) = J_{\ge 0} - rac{b+c}{2}|\psi^+angle\langle\psi^+|$（$J_{\ge 0} \succeq 0$ の非零固有値は $rac{b}{2}^3, rac{c}{2}^3, rac{3-b-c}{2}^2$）と $\sqrt{3}(A\otimes I_3)|\psi^+angle = |vangle$ により、ダイヤモンドノルム SDP なしで即座に $W(v) = (A\otimes I_3)J_{\ge 0}(A^\dagger\otimes I_3) - rac{b+c}{6}|vangle\langle v| \succeq -rac{b+c}{6} I_9$（負固有値高々1個、$\ell(v) \ge -rac{b+c}{6}$）かつ $\mu_1(v) \le \min\{\mu_{\mathrm{AJR}}(b,c),\, s_1 \cdot rac{\max\{b,c,3-b-c\}}{2}\}$ が従う。
+    3. AJR が薄灰色領域で失敗したのは $\inf_w \ell(w) = -rac{b+c}{6}$（最大もつれ状態 $s_1=1/3$ で達成）と $\sup_{w'} \mu_1(w') = rac{\max\{b,c\}}{2}$（積状態 $s_1=1$ で達成）を非結合に $f(\ell)$ へ代入したためである。$s_1$ で結合すると:
+       - $s_1$ が小さい領域では $\mu_1(v) \le s_1 rac{\max\{b,c,3-b-c\}}{2} \le rac{1+\sqrt{2}}{4} \le f(-rac{b+c}{6}) \le f(\ell(v))$ が直ちに成立。
+       - $s_1$ が $1$ に近い領域では上位 Schmidt 積状態 $|u_1 \otimes w_1angle$ に対する $\Phi_{b,c}^\dagger(|w_1angle\langle w_1|) = M_{11}(w_1) \succeq 0$ を保持した $\mathcal{H}_1 \oplus \mathcal{H}_\perp$ ブロック下界 $egin{bmatrix} s_1 M_{11}(w_1) & \sqrt{s_1(1-s_1)} B \ \sqrt{s_1(1-s_1)} B^\dagger & -(1-s_1)rac{b+c}{6} I_6 \end{bmatrix}$（ただし $\|B\|_\infty \le rac{1}{2}$、粗い基底不変上界 $B B^\dagger \preceq S(w_1)$ でも $s = b+c \in [rac{5}{3}, 2]$ 全域・特に最外端点 $(rac{4}{3}, rac{1}{3})$ で `min(f(l) - mu_1) >= +0.00355 > 0`）により $\ell(v) \ge rac{1-\sqrt{2}}{2}$ となって $f(\ell(v)) \ge rac{2+\sqrt{2}}{4} > 0.8535 \ge \mu_1(v)$ が従う。
+    4. 非負対角 CP 写像の加算閉性と凸性により、全3変数 Cho–Kye–Lee 正写像 $a,b,c \ge 0, a+b+c \ge 2, (a \ge 1 \lor bc \ge (1-a)^2)$ および全次元 $\mathbb{C}^m \otimes \mathbb{C}^3$（$m \ge 2$）の任意の APPT 状態 $ho$ に対して $(\mathrm{id}_m \otimes \Phi[a,b,c])(ho) \succeq 0$ が従う（既存の `HildebrandLMI.lean` の $2	imes 2$ 部分 LMI のみで全 $m \ge 2$ に適用可能）。
+- **次セッションの最優先具体手（即 Lean 4 形式化〜Ready PR 提出可能）**:
+  1. `TruthMines/AbsolutePPTSeparability/` に (a) AJR Lemma 2（`HildebrandLMI.lean` の $2	imes 2$ LMI から従う一般固有値判定補題 `trace_mul_nonneg_of_isAbsolutelyPPT_of_neg_sum_and_max_eig`）と (b) 全 Cho–Kye–Lee 正写像 $\Phi[a,b,c]$ の $\mathbb{C}^m \otimes \mathbb{C}^3$ APPT 非検出定理 `choKyeLeeMap_posSemidef_of_isAbsolutelyPPT` を Lean 4 で形式化し、`Questions.lean`・`Main.lean`・`README.md` に登録して Ready PR を提出する。
