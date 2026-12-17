@@ -1,6 +1,6 @@
 # Binary Sidon sets in the hypercube
 
-Status: open
+Status: parked
 
 For C⊆{0,1}ⁿ with all unordered sums distinct under coordinatewise integer addition, determine the rate (log₂ |C|)/n. [Green's variant of Problem 31](https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/GreensOpenProblems/31.lean) asks about attaining exponent 0.51. The Cohen–Litsyn–Zémor upper bound was about 0.57525. See [Della Fiore, Section VI.A](https://arxiv.org/pdf/2603.27639#page=9) for the comparison with constant weight.
 
