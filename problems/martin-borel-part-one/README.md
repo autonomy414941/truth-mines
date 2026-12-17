@@ -1,6 +1,6 @@
 # Martin's conjecture, Part I for Borel maps
 
-Status: parked
+Status: open
 
 **Target.** For any Borel self-map F of Cantor space respecting Turing
 equivalence, must there be a cone on which either the degree of F is
@@ -151,3 +151,6 @@ countable fibers. This points to Marks's conjecture about the universal
 treeable relation and Turing equivalence. Move that work to a distinct
 card. The stable case of the original cone problem remains open.
 
+
+
+**Resumption (argument).** Rechecked the Fubini reduction. Once the almost-everywhere degree K(x) on the random slice at x exists for every x above a base, associativity and pairing two independent randoms give K(x join r) = F(x join r) in degree for almost every r. Equality is a Borel invariant condition on the enlarged base, hence cofinality gives a cone. Focus on the stable case, in contrast with the distinct treeability question on another card. Try iterated random forcing and generic changes of coding to make equality of countable classes propagate farther than single random extensions.
