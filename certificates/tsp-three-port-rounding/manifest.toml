@@ -1438,3 +1438,10 @@ kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_cubic_subcubic_skeleton.py"]
 timeout_seconds = 45
 expect_stdout_contains = ["PASS simple cubic assembly skeletons K4 and Petersen"]
+
+[[claims.checks]]
+name = "arbitrary-wiring-bare-moebius-kantor-assemblies"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_bare_mk.py"]
+timeout_seconds = 45
+expect_stdout_contains = ["PASS MK bare local palettes 120 16", "PASS MK bare K4 permutations 46656"]
