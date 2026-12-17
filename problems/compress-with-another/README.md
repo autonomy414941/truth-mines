@@ -1,10 +1,10 @@
 # Compressing a prescribed state with another
 
-Status: open
+Status: parked
 
 ## Target
 
-For every strongly connected synchronizing complete n-state deterministic automaton, bound the time to merge a prescribed state q with some other input. Szykuła, [Synchronizing Automata: Open Problems](https://arxiv.org/abs/2608.24245), Conjecture 6 asks for O(n). Seek at least the first subquadratic bound. The unrestricted lower bound is at least 3n/2 − O(1) by [Castens, Theorem 1](https://doi.org/10.5281/zenodo.25253962). The merged quadratic coefficient is about 0.209456 (#545); Ready #801 proves the improved coefficient 0.2051.
+For every strongly connected synchronizing complete n-state deterministic automaton, bound the time to merge a prescribed state q with some other input. Szykuła, [Synchronizing Automata: Open Problems](https://arxiv.org/abs/2608.24245), Conjecture 6 asks for O(n). Seek at least the first subquadratic bound. The unrestricted lower bound is at least 3n/2 − O(1) by [Castens, Theorem 1](https://doi.org/10.5281/zenodo.25253962). Merged PR #801 improves the general quadratic coefficient from about 0.209456 (#545) to 0.2051.
 
 ## Central gap
 
@@ -28,7 +28,7 @@ A related dense-image question is being studied separately as linear-defect-form
 
 ## Branch / PR
 
-[PR #545](https://github.com/tomato414941/truth-mines/pull/545) merged; [PR #801](https://github.com/tomato414941/truth-mines/pull/801) is Ready for the stronger general coefficient.
+[PR #545](https://github.com/tomato414941/truth-mines/pull/545) merged; [PR #801](https://github.com/tomato414941/truth-mines/pull/801) merged with the stronger general coefficient.
 
 worker=w-b2e4
 claimed_at=2026-12-17T16:01:51Z
@@ -118,8 +118,14 @@ route, not for general non-strongly-connected synchronizing DFAs.
 
 ### Quarter-price improvement for the general class (Lean)
 
-[Ready PR #801](https://github.com/tomato414941/truth-mines/pull/801) proves that for every epsilon > 0, in every sufficiently large strongly connected synchronizing DFA and for any prescribed state q, some other input merges with q within (0.2051 + epsilon)n² letters. The size threshold is uniform over state, alphabet and automaton. This strictly improves the prior general coefficient 0.209455345 from #545 and is not restricted to a subclass. It does not solve the linear conjecture.
+[Merged PR #801](https://github.com/tomato414941/truth-mines/pull/801) proves that for every epsilon > 0, in every sufficiently large strongly connected synchronizing DFA and for any prescribed state q, some other input merges with q within (0.2051 + epsilon)n² letters. The size threshold is uniform over state, alphabet and automaton. This strictly improves the prior general coefficient 0.209455345 from #545 and is not restricted to a subclass. It does not solve the linear conjecture.
 
-A path into the joint fibers of all high-fast-degree vertices bounds the number of such vertices. Weighted greedy deletion gives a larger independent set; eight quarter-unit prices combine to improve the rank-price estimate. A separate comparison at price four handles short-time exceptions. The existing reachable-pair count is used at the same corank. Lean endpoint: TruthMines.CompressWithAnother.compress_with_another_quarter_priced. PR-scoped build, compiled axiom audit (standard axioms only), and static submission check passed. The PR was verified Ready, open, and not yet merged.
+A path into the joint fibers of all high-fast-degree vertices bounds the number of such vertices. Weighted greedy deletion gives a larger independent set; eight quarter-unit prices combine to improve the rank-price estimate. A separate comparison at price four handles short-time exceptions. The existing reachable-pair count is used at the same corank. Lean endpoint: TruthMines.CompressWithAnother.compress_with_another_quarter_priced. PR-scoped build, compiled axiom audit (standard axioms only), and static submission check passed. It merged after the CI gate and both independent reviewers approved.
 
 Next significant target remains a genuinely subquadratic upper bound. Reopen with a faster independent-set growth mechanism or a constraint coupling omissions across images; another small numerical optimization of the same degree-tail inequalities would not address that exponent gap.
+
+## Rank-first obstruction (argument, finite computation)
+
+A binary strongly connected synchronizing family, obtained by redirecting a terminal edge in the [Vorel tail construction](https://arxiv.org/html/1701.07954#S2), separates the two objectives. For coprime core size m and tail parameter k (n=m+k+1), the shortest word of rank at most r<=m has exactly (k+1)(m-r+1) letters. Yet every prescribed pair merges within k+2m letters, and every prescribed state has a free partner within m letters. The proof counts disjoint a-runs between rank-decreasing b steps; a matching macro realizes every threshold. Checked by argument and by complete subset and pair BFS on 59 parameter pairs up to n=19, not Lean.
+
+In particular, for every fixed 0<rho<1 there are binary examples requiring a quadratic number of letters just to reach rank <=rho*n, although even prescribed pairs merge in linear time. This blocks a universal subquadratic rank-first route, not the free-partner conjecture. Parked until an origin-sensitive constraint couples several short images, or another mechanism works without demanding a fixed proportional rank drop. The 0.2051 general coefficient remains the merged result.
