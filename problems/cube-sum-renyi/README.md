@@ -135,4 +135,4 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-#717 parity Hessian (31853374).
+#717 uniform Hessian (e2872759).
