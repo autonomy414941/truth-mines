@@ -296,3 +296,11 @@ with a rigorously checked sign, and is an **obstruction to a proof
 method**, not to the entropy conjecture. Please review the score-term
 derivative in the limit and its tensor transfer. There is no Lean
 proof or independent review yet.
+
+A [Gaussian weak-bias limit theorem](gaussian_product_mixture_entropy.md)
+gives the uniform entropy comparison for the full conjectured upper
+order range (1,2] in an asymptotic class of product-mixture inputs.
+The latent dimension, bounded latent law, and bias scale are arbitrary
+but fixed before the binary replication limit. Please review the
+two-replica covariance argument and the binary-to-Gaussian passage.
+This is not a finite-dimensional general theorem.
