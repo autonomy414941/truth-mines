@@ -44,10 +44,18 @@ reversible-automaton graph-capacity formulations of Alexander Meiburg,
   formula `0 ≤ U_{g,0} U_{0,g}† ≤ 1`: that literal mixed formula renders Meiburg's Appendix A `C_5`
   reversible-DFA witness infeasible and caps every Section 6.4.1 reversible-DFA embedding at `α(G)`
   (`2 < √5` on `C_5`), breaking Section 6.4.1 completeness.
-* **Conjecture 1 under the unrestricted spatial tensor-product reading remains open:** Because
-  `attainedFockNPO` is itself an infinite-dimensional spatial tensor-product strategy on
-  `ℓ²(V*) ⊗̂ ℓ²(V*)`, whether unrestricted spatial tensor-product values equal general non-tensor
-  commuting-operator values under the unmixed constraints remains open.
+* `MeiburgUnmixedConjecture1SpatialVsCommutingRefuted` &
+  `MeiburgUnmixedCommutingValueEqCardAllGraphs` (**proved**): refutes Meiburg's Section 6.5
+  Conjecture 1 **under the unmixed Section 6.4.1 / Appendix B partial-isometry transition
+  constraints** (`IsMeiburgForwardNPO`), even under the unrestricted (infinite-dimensional) spatial
+  tensor-product reading (`H_A ⊗̂ H_B`), by proving `meiburgForwardSpatialTensorValue K_k = √k`
+  (`SpatialTensorBound.lean`) while constructing the non-tensor two-sided FIFO matching-queue
+  partial-isometry family `attainedFifoNPO` (`FifoCommutingValue.lean`, `F = 1`, attaining
+  `k^{P / (P + 1)} → k` for `k ≥ 2`, paired with the `1`-dimensional finite-dimensional witness for
+  `k = 1`) proving `meiburgForwardCommutingValue G = k` and `meiburgBackwardCommutingValue G = k`
+  on **every** simple graph `G` on `Fin k` (`k ≥ 1`), so
+  `1 = meiburgForwardFiniteTensorValue K_k < √k = meiburgForwardSpatialTensorValue K_k < k = meiburgForwardCommutingValue K_k`
+  for every `k ≥ 2`.
 * **Conjecture 1 and finite- vs. infinite-dimensional equality under the literal Section 6.2
   mixed-positivity condition (`0 ≤ U_{g,0} U_{0,g}† ≤ 1`) remain open** (since `attainedFockNPO`
   does not satisfy that mixed inequality).
@@ -153,5 +161,54 @@ theorem meiburgUnmixedFiniteVsCommutingGapBackward_proved :
   rcases meiburg_unmixed_finiteTensor_commuting_gap_backward (V := Fin k) hcard with
     ⟨_, hten, hlo, _, hlt⟩
   exact ⟨hten, by simpa [Fintype.card_fin] using hlo, hlt⟩
+
+
+/-- **Exact Commuting-Operator Value `= |V|` on Every Nonempty Finite Simple Graph Under the
+Unmixed Section 6.4.1 / Appendix B NPO Model (Meiburg 2025, Sections 6.2–6.5)**:
+For every `k ≥ 1` and every simple graph `G` on `Fin k`, both the Section 6.2 forward-closed
+commuting-operator value `meiburgForwardCommutingValue G` and the Algorithm-1 backwards-closed
+commuting-operator value `meiburgBackwardCommutingValue G` under the unmixed partial-isometry
+transition constraints equal `k` (independent of the edge set of `G`), witnessed for `k = 1` by the
+`1`-dimensional finite-dimensional model (`one_mem_finiteTensorScoreSets`) and for `k ≥ 2` by
+`attainedFifoNPO` (`F = 1`) attaining exact maximum real right eigenvalues `k^{P / (P + 1)} → k` on
+`ℓ²(FifoState (Fin k))`. -/
+def MeiburgUnmixedCommutingValueEqCardAllGraphs : Prop :=
+  ∀ (k : ℕ) [NeZero k] (G : SimpleGraph (Fin k)),
+    meiburgForwardCommutingValue G = (k : ℝ) ∧
+      meiburgBackwardCommutingValue G = (k : ℝ)
+
+theorem meiburgUnmixedCommutingValueEqCardAllGraphs_proved :
+    MeiburgUnmixedCommutingValueEqCardAllGraphs := by
+  intro k _ G
+  simpa [Fintype.card_fin] using
+    And.intro (meiburgForwardCommutingValue_eq_card G)
+      (meiburgBackwardCommutingValue_eq_card G)
+
+/-- **Refutation of Meiburg's Conjecture 1 Under the Unmixed Section 6.4.1 / Appendix B NPO Model
+and Three-Tier Separation (`1 < √k < k`) (Meiburg 2025, Section 6.5, Conjecture 1)**:
+For every `k ≥ 2`, on `K_k = (⊤ : SimpleGraph (Fin k))`, under the unmixed Section 6.4.1 /
+Appendix B partial-isometry transition constraints, the finite-dimensional tensor-product supremum
+equals `1`, the unrestricted (infinite-dimensional) spatial tensor-product supremum equals `√k`, and
+the commuting-operator supremum equals `k`, establishing strict three-tier separation `1 < √k < k`
+even when infinite-dimensional spatial tensor-product Hilbert spaces are allowed (while Conjecture 1
+under the literal Section 6.2 mixed-positivity inequality remains open). -/
+def MeiburgUnmixedConjecture1SpatialVsCommutingRefuted : Prop :=
+  ∀ k : ℕ, 2 ≤ k →
+    meiburgForwardFiniteTensorValue (⊤ : SimpleGraph (Fin k)) = 1 ∧
+      meiburgForwardSpatialTensorValue (⊤ : SimpleGraph (Fin k)) = Real.sqrt (k : ℝ) ∧
+      meiburgForwardCommutingValue (⊤ : SimpleGraph (Fin k)) = (k : ℝ) ∧
+      meiburgForwardFiniteTensorValue (⊤ : SimpleGraph (Fin k)) <
+        meiburgForwardSpatialTensorValue (⊤ : SimpleGraph (Fin k)) ∧
+      meiburgForwardSpatialTensorValue (⊤ : SimpleGraph (Fin k)) <
+        meiburgForwardCommutingValue (⊤ : SimpleGraph (Fin k))
+
+theorem meiburgUnmixedConjecture1SpatialVsCommutingRefuted_proved :
+    MeiburgUnmixedConjecture1SpatialVsCommutingRefuted := by
+  intro k hk
+  have hcard : 2 ≤ Fintype.card (Fin k) := by simpa [Fintype.card_fin] using hk
+  rcases meiburg_unmixed_conjecture1_spatial_vs_commuting_refuted (V := Fin k) hcard with
+    ⟨hfin, hspat, hcommF, _, hlt1, hlt2⟩
+  exact ⟨hfin, by simpa [Fintype.card_fin] using hspat,
+    by simpa [Fintype.card_fin] using hcommF, hlt1, hlt2⟩
 
 end TruthMines.ShannonCapacityComputability
