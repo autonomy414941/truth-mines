@@ -5,7 +5,7 @@ Boolean sign on n variables satisfies H <= 4 I. Moreover,
 the maximum of H/I over nonconstant n-variable symmetric signs
 tends to four. This is not a proof for every finite n, for
 merely transitive signs, or for general Boolean signs. The
-threshold in n below is not made explicit.
+threshold in the proof below is implicit; the [finite refinement](finite-onset.md) proves the result for n >= 1,000,000 and gives a separate block-symmetric extension.
 
 The comparison is with the treatment of symmetric functions by
 [O'Donnell, Wright and Zhou](https://www.cs.cmu.edu/~odonnell/papers/fei.pdf)
