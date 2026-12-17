@@ -118,3 +118,16 @@ chords. The class likewise need not have bounded independence number,
 bounded neighborhood diversity, or bounded bipartite hole size.
 The switch-connectivity result itself does not decide modular labels.
 
+
+## Why the uniform three-anchor template is false
+
+The verifier also checks a negative instance on eight vertices with
+three universal vertices 5,6,7. The outside graph is a four-cycle on
+1,2,4,3 and isolated vertex 0. For the edge labels displayed in the
+verifier, all thirty matchings have residue 0 or 1. The three residue-0
+matchings and the three residue-1 matchings displayed there have the
+same combined edge multiset, ruling out any real affine lift. In
+particular a local four-cycle outside the anchors is insufficient to
+replace the four-anchor argument by a uniform three-anchor argument.
+This does not rule out a different local comparison or an improved
+global threshold.

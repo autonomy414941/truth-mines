@@ -1,4 +1,5 @@
 from itertools import combinations
+from collections import Counter
 
 PRIME = 1_000_000_007
 N = 8
@@ -124,7 +125,31 @@ def verify_projection(edges, z=4, r=5, s=6):
     return swaps
 
 
+def verify_three_anchor_obstruction():
+    edges = {e for e in combinations(range(N), 2) if e[1] >= 5}
+    edges.update([(1, 2), (1, 3), (2, 4), (3, 4)])
+    red = "05 06 07 12 13 15 24 26 34 36 45"
+    blue = "16 25 35 46"
+    def parse(text):
+        return tuple(tuple(map(int, word)) for word in text.split())
+    w = dict.fromkeys(parse(red), 1)
+    w.update(dict.fromkeys(parse(blue), 2))
+    def label(m):
+        return sum(w.get(e, 0) for e in m) % 3
+    ms = tuple(matchings(edges))
+    labels = Counter(map(label, ms))
+    lhs = ["05 17 26 34", "06 15 27 34", "07 16 25 34"]
+    rhs = ["05 16 27 34", "06 17 25 34", "07 15 26 34"]
+    aa, bb = [parse(x) for x in lhs], [parse(x) for x in rhs]
+    if (labels != Counter({0: 18, 1: 12}) or
+        any(set(x) not in ms or label(x) != 0 for x in aa) or
+        any(set(x) not in ms or label(x) != 1 for x in bb) or
+        Counter(e for x in aa for e in x) != Counter(e for x in bb for e in x)):
+        raise RuntimeError("invalid three-anchor obstruction")
+
+
 def run():
+    verify_three_anchor_obstruction()
     missing = tuple(combinations(range(4), 2))
     complete = set(combinations(range(N), 2))
     total = 0
