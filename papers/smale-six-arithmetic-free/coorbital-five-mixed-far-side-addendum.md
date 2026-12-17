@@ -1,0 +1,26 @@
+# An inverse-coordinate certificate for the far negative side
+
+No mixed-phase candidate has `Re d<=-6`, without any condition
+on its imaginary part. The previous real-axis and height-six
+results alone did not cover this vertical side. This is still
+not a full proof in the remaining core.
+
+Set e=1/d, choose its upper half by conjugation, and put
+`S=6`. The side inequality is `S |e|^2<=-Re e`, the disk
+centred at `-1/(2S)` of radius `1/(2S)`. Its upper half
+is in `[-1/S,0]+i[0,1/(2S)]`. The replay transfers boxes
+wholly outside the side disk, wholly inside `|e|<.1` (the
+earlier outer-10 theorem), or satisfying `Im e>6 |e|^2`
+throughout (the earlier horizontal-cap theorem). Outward
+strict inequalities are used for these transfers.
+
+On each other rectangle, all three roots of
+`P(e,l)=e^5 F(1/e,l/e)` are counted in disjoint affine
+Rouche tubes. The reconstructed cubic in `tau=e t`
+is `tau^3-e tau^2+l tau-l^2`. Every sheet must pass a
+candidate-exclusion filter from the previous interval proofs
+before a box is accepted. The complete replay uses 458 tests,
+51 transfers and maximum depth 11, with no unresolved box.
+This is an author certificate, not independent review.
+
+Replay `node verify-coorbital-mixed-far-side.js`.
