@@ -140,6 +140,43 @@ angular subinterval. The ordered interface tangent signs are the
 rotating three-positive/three-negative pattern of the Section 7
 angular setup.
 
+## An exact obstruction to extending this particular coloring
+
+The local coloring is not itself extensible to the plane. Let
+$q=(1465,535)/1000$ and
+$$
+p_{n,d}=q-\frac{(d^2-n^2,2nd)}{d^2+n^2}.
+$$
+Every $p_{n,d}$ is at unit distance from $q$. The following six points
+are strictly inside open pieces of the constructed disk, one per label.
+The table gives the nominal sector $j$ (before the radial corrections)
+and strict signs of the boundary tests.
+
+| Label | $n$ | $d$ | $j$ | Radial side | Signs |
+|---:|---:|---:|---:|:---:|:---:|
+| 0 | -1 | 3 | 0 | outer | $+,-$ |
+| 1 | 3 | 17 | 0 | inner | $+$ |
+| 2 | -3 | 37 | 0 | inner | $-$ |
+| 3 | 28 | 39 | 5 | outer | $-,-$ |
+| 4 | -6 | 35 | 0 | outer | $-,-$ |
+| 5 | 27 | 28 | 5 | outer | $+,-$ |
+
+To reproduce exactly, put $v_j=e^{ijk}$. Verify $|p|^2<22801/10000$
+and the two strict determinant inequalities placing $p$ between $v_j$
+and $v_{j+1}$. For an outer point the signs in the table are the signs
+of $|p-v_j|^2-1$ and $|p-v_{j+1}|^2-1$, respectively. The label is
+$j+6$ if the first is positive, $j+5$ if the second is positive, and
+$j+4$ if both are negative. For an inner point the one test is
+$|p-v_{j+2}|^2-1$, giving label $j+1$ if positive and $j+2$ if
+negative. The tests are rational plus rational times $\sqrt3$; when the
+terms have opposite signs, compare their squared magnitudes. This proves
+the table without evaluating angles numerically. Since $1.51<R_*$, every
+witness is in the demonstrated disk. A sufficiently small common
+translation keeps the witnesses inside the corresponding open pieces, so
+an entire neighborhood of $q$ is uncolorable while preserving this
+particular disk coloring, even in the weak sense. This is not an
+obstruction to extending every possible six-cycle model.
+
 ## Comparison and scope
 
 The input being tested is the common-exclusion conclusion of Section 7
