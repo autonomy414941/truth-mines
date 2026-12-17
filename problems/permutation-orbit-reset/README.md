@@ -1,6 +1,6 @@
 # Synchronization with boundedly many permutation orbits
 
-Status: open
+Status: parked
 
 ## Target
 
@@ -195,18 +195,22 @@ index; the positive Cayley diameter is bounded by size plus index
 using coset routing. Thus high composition length is a cheap-pair
 case; small composition length still needs a small-rank macro family.
 
-Next: assemble the sparse and leaking gate theorem.
 For the unrestricted orbit problem, the remaining obstacle is a sparse
 cut with neither a low-defect entrance nor a cheap pair path or a
 small-rank macro family. None of the arguments above settles that case.
 
 **Lean checkpoint:** [fork backup](https://github.com/autonomy414941/truth-mines/tree/backup/orbit-dense-transfer) verifies the bounded-set dense placement and the restricted short-fiber transfer across a word. Both use standard axioms only. The subcubic headline and the remaining mechanisms are not Lean-verified; no PR was opened.
 
-**Lean result:** [Ready PR #795](https://github.com/tomato414941/truth-mines/pull/795)
+**Lean result:** [PR #795](https://github.com/tomato414941/truth-mines/pull/795)
 proves uniform subcubic reset for dense orbit transfer, with no
 single-letter fiber bound. Scoped build, compiled axiom audit, and
-static gate passed. Unmerged. Continue with sparse retaining gates;
-general sparse orbit interactions remain unresolved.
+static gate passed. Closed after significance review: dense transfer
+excludes the core sparse-cut difficulty. Adaptive capture still needs
+independent ability to retain or repair existing captures and does not
+resolve that objection. Reopen when arbitrary sparse cuts can force
+subquadratic mergers or effective transfers without a new structural
+condition. The underlying question is still open, not retired.
 
-**Lean:** [adaptive transfer backup](https://github.com/autonomy414941/truth-mines/tree/backup/orbit-adaptive-transfer) proves adaptive_orbit_subcubic for comparable orbits linked by adaptive capture rounds, including a one-leak gate with independent hole steering. Scope build, compiled audit and static PASS; no new PR. Next: combine dense and adaptive arcs in one graph.
+**Lean:** [adaptive transfer backup](https://github.com/autonomy414941/truth-mines/tree/backup/orbit-adaptive-transfer) proves adaptive_orbit_subcubic for comparable orbits linked by adaptive capture rounds, including a one-leak gate with independent hole steering. Scope build, compiled audit and static PASS; no new PR. Do not resubmit as another conditional restriction.
+
 
