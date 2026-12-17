@@ -184,7 +184,7 @@ function affineTest(tt,k){
  }
  const abs2=a=>mul(a,conj(a));
  const Q=F.map(a=>box(abs2(a))[0]); const maxlow=Math.max(...Q.map(q=>q[0]));
- if(Math.min(...Q.map(q=>q[1]))<dn(dn(.0098)*maxlow))return 1;
+ if(Math.min(...Q.map(q=>q[1]))<dn(dn(modulusRatio)*maxlow))return 1;
  // Clear the common positive denominator in the real reciprocal normal.
  const T=F.map(a=>mul(a,a)), Q2=T.map(abs2);
  if(T.every(a=>box(a)[0][0]>0)||T.every(a=>box(a)[0][1]<0))return 2;
@@ -222,7 +222,12 @@ function run(region,emit){
  emit(n,max);
 }
 
-if(process.argv.includes('--upper')){
+const modulusRatio=process.argv.includes('--positive-side') ? .03 : .0098;
+function scanPositive(a,cs,mh=66){const st=[a.concat(0)],bad=[];let n=0,sk=0,max=0;while(st.length){const [a,b,c,d,h]=st.pop();if(cs.some(([x,y,r])=>a>=up(x-r)&&b<=dn(x+r)&&c>=up(y-r)&&d<=dn(y+r))){sk++;continue;}n++;max=Math.max(max,h);if(test([[a,b],[c,d]]))continue;if(h>=mh){bad.push([a,b,c,d]);if(bad.length>10)break;continue;}if(b-a>=d-c){const m=(a+b)/2;st.push([a,m,c,d,h+1],[m,b,c,d,h+1]);}else{const m=(c+d)/2;st.push([a,b,c,m,h+1],[a,b,m,d,h+1]);}}if(bad.length||st.length)throw Error("unresolved "+JSON.stringify({a,bad,left:st.length}));console.log(JSON.stringify({a,n,sk,max}));}
+if(process.argv.includes('--positive-side')){
+ const boxes=[[2.5133297003467554,1.5277432951180427,.8e-9]];
+ for(const [y,z] of [[1/64,25/16],[25/16,2],[2,4],[4,6]])scanPositive([2,257/64,y,z],boxes);
+}else if(process.argv.includes('--upper')){
  run([-2,2,3.1,4],(n,h)=>console.log('upper extension 3.1 to 4:',n,'tests; maximum depth',h));
  run([-2,2,4,5],(n,h)=>console.log('upper extension 4 to 5:',n,'tests; maximum depth',h));
 }else if(process.argv.includes('--six')){

@@ -80,3 +80,59 @@ in the dedicated worker with 128,403 tested rectangles,
 an unresolved leaf. Thus the left exclusion now joins the
 outer edge of the central lane. The shorter default replay
 retains the earlier side boxes.
+
+### Positive-band continuation down to height 1/64
+
+The ordinary two-cubic continuation now covers the full closed rectangle
+`2 <= Re d <= 257/64, 1/64 <= Im d <= 6`. Reflect by conjugation for
+negative imaginary part. This uses the global squared-modulus ratio
+greater than .03 and the same reciprocal moment, phase and real-energy
+tests as the middle-height replay. All slab endpoints are exactly
+representable binary rationals.
+
+Run `node verify-coorbital-mixed-middle-height.js --positive-side`.
+The four height slabs (in ascending order) take 15,282, 3,487, 2,591,
+and 327 tested rectangles; maximum depths are 65, 16, 14, and 11.
+Nine rectangles in the first slab transfer to the known branch-point
+exclusion. A rectangle transfers only if wholly inside the inward
+radius-8e-10 square about the specified binary64 centre. The local
+quotient replay checks a centre less than 1e-10 away in each coordinate
+and certifies its closed radius-1e-9 square; thus the transfer is one of
+containment, not omission of a numerical case. The rectangle test and
+the earlier local replay are both necessary for this coverage.
+
+This leaves a positive-side collar of height 1/64 and the low central
+region. In the positive collar the raw ordinary-jet test is already
+inefficient near the zero-weight corner and the reconstruction
+singularities (e.g. near d=3). A failed interval enclosure there is not
+a compatible pole. The partial coverage does not establish the
+one-primary boundary theorem or unrestricted six-body finiteness.
+
+There is also a wider analytic neighbourhood of the reconstruction
+singularity at d=3: the entire closed complex disk |d-3|<=1/1000
+is excluded. Write h=d-3 and a=1/9. As a polynomial in h, F has
+constant term -648 k(k-a)^2, linear coefficient
+-3+49k-153k^2-405k^3 = -288(k-a)^2-405(k-a)^3,
+quadratic coefficient 2+5k-136k^2-63k^3, cubic coefficient
+1-10k-23k^2, and quartic coefficient -2k. On the two disjoint
+circles |k|=1/2000 and |k-a|=1/250, the constant term strictly
+dominates the perturbation (see exact rational replay). Rouché
+therefore locates one root in the zero-centred disk and two in
+the a-centred disk, accounting for the whole cubic.
+
+For the first root, perturb t^2(t-1) by dk t-dk^2 on |t|=1/20:
+the perturbation is strictly smaller. Two reconstruction roots
+have modulus <1/20; the third has modulus >9/10 by their sum 1.
+This contradicts the squared-modulus bound .03. For the other
+two k sheets use (t-1/3)^3 as reference on |t-1/3|=11/50.
+With r=1/250, the coefficient errors satisfy
+|dk-1/3| <= 3r+|h|(a+r) and
+|dk^2-1/27| <= 3r(2a+r)+|h|(a+r)^2.
+Their perturbation is smaller than (11/50)^3 (exact replay),
+so all roots lie in this disk. Since (11/50)^2<1/18,
+each t has |Im t|<Re t, hence Re(1/t^2)>0. A positive
+reciprocal moment cannot vanish. This local proof is uniform to
+the real axis and does not rely on a simple discriminant root.
+It patches the ill-conditioned d=3 portion of the remaining
+collar; it does not certify the rest of that collar.
+Replay `python3 verify-coorbital-mixed-d3-disk.py`.
