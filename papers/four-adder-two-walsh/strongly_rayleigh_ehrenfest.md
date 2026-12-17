@@ -125,3 +125,151 @@ mathematical review and is not Lean-verified.
 
 <!-- prior-art-terms: {"queries":["Gu four adder Renyi entropy strongly Rayleigh Ehrenfest binomial ultra log concave dissipation 3/2 integer sum"],"declarations":[],"constants":[]} -->
 
+## Every summand count at orders near one and two
+
+Fix any integer h>=2. There exist eps_h,delta_h>0 such that
+for alpha in [1,1+eps_h] or [2-delta_h,2], the preceding
+strongly Rayleigh theorem holds with h copies rather than four.
+More precisely, for real-stable count laws on {0,...,h}^n,
+the corresponding product size-h Ehrenfest chain strictly
+increases Rényi-alpha entropy unless stationary, uniformly over
+n. The widths may depend on h. This theorem is not a claim of a
+full order interval for every h, and does not recover unrestricted
+finite input laws.
+
+### The collision endpoint
+
+For any order-h ultra-log-concave probability p with interval
+support, [Liggett's convolution theorem](https://doi.org/10.1006/jcta.1997.2790)
+makes the convolution of p with its reflection ultra-log-concave
+of order 2h. This convolution is symmetric around h. Its
+normalized coefficients are therefore largest at h, giving
+
+    sum_k p_k p_(k+1) <= h/(h+1) sum_k p_k^2.
+
+But the derivative of the squared power is exactly
+2[(h+1) sum p_k p_(k+1) - h sum p_k^2] under the size-h
+Ehrenfest generator. If p is Poisson-binomial this is strict
+unless fair: the reflected convolution is Poisson-binomial
+with complementary pairs of parameters, and equality of
+adjacent normalized coefficients at the symmetry center forces
+equality in Newton's inequality, hence all its odds equal.
+If p has some deterministic Bernoulli factors, remove them from
+the reflected convolution: its effective binomial degree is
+2m with m<h, which improves the ratio to m/(m+1) (or zero
+if m=0). In the full-degree equality case all complemented
+parameters are 1/2.
+
+This also gives nonincreasing squared power for the ULC-root
+count forests of the companion note at every h, without
+real stability of the slice. Strict monotonicity at order
+two in that class follows if not stationary: the count-law
+vector is polynomial in the retention r=exp(-2t), and its
+squared Euclidean norm is nonconstant whenever the vector
+is nonconstant, by the positive squared norm of its highest
+nonconstant coefficient. A nonconstant monotone polynomial
+cannot be constant on any time interval.
+
+### The Shannon endpoint and the fair neighborhood
+
+Put epsilon_i=2 p_i-1 for the h independent Bernoulli
+parameters defining a Poisson-binomial slice. The Ehrenfest
+flow replaces epsilon by r epsilon. The Shannon entropy
+is concave in the Bernoulli parameters by
+[Hillion–Johnson's Shepp–Olkin theorem](https://arxiv.org/abs/1503.01570),
+and invariant under global reversal. The following local
+calculation at the fair center makes the strict derivative
+and the extension in order transparent.
+
+Let W_alpha(epsilon) be the normalized alpha-power relative
+to the fair binomial, nu_alpha the fair count escort, and
+A_alpha=E M_1^2, B_alpha=E M_2=(h A_alpha-1)/(h-1) its
+first square and second conditional sign moments. The
+quadratic term at epsilon=0 is
+
+    (alpha/2) [(B_alpha+(alpha-1)A_alpha)(sum epsilon_i)^2
+                    - B_alpha sum epsilon_i^2].
+
+Indeed the first two orders of the count likelihood from
+fair are M_1 sum epsilon_i and M_2 sum_{i<j} epsilon_i epsilon_j,
+and expansion of the power gives this expression. Odd
+total degrees vanish by simultaneous reflection and the
+radial derivative has a uniform order-four remainder in
+any compact neighborhood of order two, since all fair
+masses are positive. At alpha=2 the escort is the
+hypergeometric count for h successes among 2h sites, so
+A_2=-B_2=1/(2h-1) and the displayed form is positive
+definite. Therefore fairization strictly decreases power
+locally at all orders in a small interval below two.
+
+At order one use (W_alpha-1)/(alpha-1), which extends smoothly
+near fair to the Shannon deficit H(fair)-H(p).
+Now A_1=1/h and B_1=0, so the limiting quadratic form has
+coefficient -B'_1>0 on the sum-zero directions and a positive
+coefficient on the all-ones direction if A_1+A'_1>0.
+For the latter, direct conditioning of the first two
+fair signs on the other count J~Bin(h-2,1/2) gives
+
+    A'_1 = -(h-1)/(2h) E log(1+1/(J+1)).
+
+To check it, use M_1^2=h^(-2)(h+2 sum_{i<j} conditional
+sign products) in the covariance derivative. Conditional
+on J the two-sign product isolates one fourth of the
+second difference of log binom(h,J). That difference is
+-log(1+1/(J+1))-log(1+1/(h-J-1)); symmetry makes the
+two expectations equal. Now log(1+x)<x and the exact
+binomial identity E[1/(J+1)]=2(1-2^(-(h-1)))/(h-1)
+give A_1+A'_1>2^(-(h-1))/h>0. The normalized power
+quadratic form near one is therefore also positive
+definite with a uniform radial remainder. In particular
+strict radial Shannon monotonicity near fair, plus
+concavity along the reflection-symmetric line, gives a
+strict Shannon derivative away from fair when all masses
+are positive: its radial slope is bounded by the strictly
+negative secant from the fair center.
+
+### Extend from the endpoints and tensorize
+
+Away from a fixed fair neighborhood in the compact cube
+of Bernoulli parameters, strict order-two dissipation
+and continuity give a uniform interval of nearby orders.
+For order one use the normalized power derivative
+sum_i u_alpha(p_i)(L p)_i, where
+u_alpha(x)=(x^(alpha-1)-1)/(alpha-1), and the positive
+factor alpha is irrelevant. If a sequence violated
+the sign as alpha decreases to one, take a convergent
+subsequence of its parameter vectors away from fair.
+At a limit with full count support the derivative
+converges to the strictly negative Shannon-deficit
+derivative. At a limit with a proper support, choose a
+zero count adjacent to a positive mass. Along the sequence,
+its generator influx stays positive and
+u_alpha(p_i) tends to minus infinity. Other vanishing
+counts cannot create a compensating positive divergence:
+(L p)_i>=-h p_i and
+p_i |u_alpha(p_i)|<=-p_i log(p_i) -> 0.
+This also covers coordinates which are zero along the
+sequence by the continuous alpha>1 conventions.
+Thus no violating sequence exists. Combining with the
+fair-neighborhood estimates proves the two scalar windows.
+
+Finally the stable generating-polynomial and conditioning
+argument of the size-four theorem works verbatim with size
+h. The conditional count slices are Poisson-binomial and
+the rate formula uses the size-h generator; summing the
+scalar signs proves the full stable-count assertion. For
+the forest order-two case the companion log-concave
+message proof likewise works with arbitrary h.
+
+The endpoint inputs are classical (Liggett and Shepp–Olkin).
+The extensions in order use the exact endpoint
+dissipation, the fair quadratic forms, and compactness
+in the h Bernoulli parameters before tensorization.
+They concern the entropy along the finite chain,
+not general concavity in the independent Bernoulli parameters
+at every Rényi order. They are distinct from Gu's
+unrestricted order-two comparison, and from the size-four
+fixed-order 3/2 certificate. Independent review is pending.
+
+<!-- prior-art-terms: {"queries":["Ehrenfest entropy monotonicity Poisson binomial Renyi near Shannon collision strongly Rayleigh Gu all binary adder summands"],"declarations":[],"constants":[]} -->
+
