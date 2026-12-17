@@ -288,5 +288,5 @@ function runSide(S,sign){
  console.log(S,sign,n,skip,max);
 }
 const S0=S;
-runSide(3,-1);
-runSide(4.015625,1);
+if(process.argv.includes("--left-core"))runSide(2,-1); else runSide(3,-1);
+if(!process.argv.includes("--left-core"))runSide(4.015625,1);

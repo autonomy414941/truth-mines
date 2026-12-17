@@ -72,3 +72,11 @@ depth 11), and the entire positive side Re d >= 4.015625 = 257/64
 range is -3 < Re d < 257/64, without changing the older height bound.
 There are no unresolved leaves. The old small-root threshold stop on
 the negative side is excluded by the stronger ratio condition.
+
+The optional `--left-core` replay certifies the full side
+`Re d<=-2` without an imaginary restriction. It completed
+in the dedicated worker with 128,403 tested rectangles,
+266 exterior/prior transfers and maximum depth 31, without
+an unresolved leaf. Thus the left exclusion now joins the
+outer edge of the central lane. The shorter default replay
+retains the earlier side boxes.
