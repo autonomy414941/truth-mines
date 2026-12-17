@@ -1298,3 +1298,31 @@ name = "reject-corrupted-winding-three-phase"
 kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_k3_phase_holonomy.py", "--negative"]
 timeout_seconds = 15
+
+[[claims.checks]]
+name = "symmetric-mixed-gate-shorter-pure-runs"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_k23_symmetric_gate.py"]
+timeout_seconds = 30
+expect_stdout_contains = ["PASS symmetric mixed gate and shortened pure-run reachability"]
+
+[[claims.checks]]
+name = "mixed-grouped-product-dual"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_k23_product_dual.py"]
+timeout_seconds = 15
+expect_stdout_contains = ["PASS mixed grouped product dual 27/20 over all 798 local states"]
+
+[[claims.checks]]
+name = "winding-four-local-and-aligned-phase-laws"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_k4_aligned_phase.py"]
+timeout_seconds = 45
+expect_stdout_contains = ["PASS all 128 aligned winding-four laws and phase targets at length six onward"]
+
+[[claims.checks]]
+name = "winding-four-arbitrary-phase-reachability"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_k4_arbitrary_phase.py"]
+timeout_seconds = 120
+expect_stdout_contains = ["PASS arbitrary winding-four phase closure from eight factors 14506 2576 37856"]
