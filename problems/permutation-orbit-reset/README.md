@@ -26,7 +26,6 @@ Pushing by one letter and then averaging preserves the exact equations with a si
 
 **Argument, limitation.** This positive lower bound cannot by itself yield approximate equality on arbitrary tests. On a path with adjacent transpositions, moving a bounded positive fraction of the points of the left half to the right costs quadratic total displacement. At a small fraction of quadratic time the overlap of a half with itself is far from its uniform mean. This does not address the extra constraints on tests coming from short preimages. For a dense source and a rare orbit, try to exploit integrality of the number of source points hitting a test after each short word. For a single heavy orbit H all bounded tests have the same H count h in the limiting equations. A large test has H count at most h. A strict deficit has to be compensated by the rare orbit. An estimate just up to a constant factor cannot resolve a deficit of one.
 
-
 ## Dense transfer of image supports (argument; not formalized)
 
 Fix the orbit count r and a real density delta > 0. Join two occupied
@@ -96,7 +95,6 @@ word sends the first row to a positive fraction of distinct second-row
 destinations as the rows grow. This refutes dense transfer as a generic
 consequence of strong connectivity or of allowing longer transfer words;
 it does not give a slow synchronizing family.
-
 
 ## Short transfers beyond dense single letters (argument)
 
@@ -185,8 +183,7 @@ their minimum rank is o(n). Some return macro must be genuinely
 noninjective; the assumption is not automatic. On a path H with one
 peripheral q, the alphabet of adjacent swaps and a one-hole corridor
 letter that advances its first half through q makes the earliest
-noninjective H-return length floor(|H|/2). All letters have linearly
-many fixed points, and the automaton synchronizes.
+noninjective H-return length floor(|H|/2). All letters have linearly many fixed points, and it synchronizes.
 
 For a regular action (or point stabilizers of sub-polynomial logarithmic
 size), the normalized Cayley diameter and normalized rational module
@@ -198,17 +195,17 @@ index; the positive Cayley diameter is bounded by size plus index
 using coset routing. Thus high composition length is a cheap-pair
 case; small composition length still needs a small-rank macro family.
 
-Next: formalize a coherent sufficient class (retaining gates or cheap
-pair types) rather than packaging the above mechanisms separately.
+Next: assemble the sparse and leaking gate theorem.
 For the unrestricted orbit problem, the remaining obstacle is a sparse
 cut with neither a low-defect entrance nor a cheap pair path or a
 small-rank macro family. None of the arguments above settles that case.
 
 **Lean checkpoint:** [fork backup](https://github.com/autonomy414941/truth-mines/tree/backup/orbit-dense-transfer) verifies the bounded-set dense placement and the restricted short-fiber transfer across a word. Both use standard axioms only. The subcubic headline and the remaining mechanisms are not Lean-verified; no PR was opened.
 
-
 **Lean result:** [Ready PR #795](https://github.com/tomato414941/truth-mines/pull/795)
 proves uniform subcubic reset for dense orbit transfer, with no
 single-letter fiber bound. Scoped build, compiled axiom audit, and
 static gate passed. Unmerged. Continue with sparse retaining gates;
 general sparse orbit interactions remain unresolved.
+
+**Lean:** [adaptive transfer backup](https://github.com/autonomy414941/truth-mines/tree/backup/orbit-adaptive-transfer) verifies capture counts, length/capacity transfer, and repairing one leak by independent hole steering. No new PR.
