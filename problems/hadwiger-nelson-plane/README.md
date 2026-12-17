@@ -66,4 +66,4 @@ Local reduction (checked against [158] §7; conditional on Draft #735): change a
 
 Local BV obstruction: in a disk of diameter <1 put summable-radius disjoint two-color split disks accumulating on a positive-area closed nowhere-dense set F, with a third exterior color. Finite perimeter holds, and the three interfaces at each diameter endpoint give a transition triangle. Closedness makes F a subset of its accumulation locus. This rules out local BV alone, not a global weak six-coloring.
 
-Plane branch: three genuine monochromatic sectors (each angle<pi) give two open color exclusions at almost every unit-circle direction. At two same-palette junctions, differently surviving labels imply an open complementary-three-color patch at a unit-circle intersection. No forcing/extraction theorem yet.
+Draft #518 f546f58e: indecomposable BV colour components have essential diameter <=1. All cross-density distances within a colour are uniformly <1 or uniformly >1 for each component pair. This gives stationary slope >=4/pi. Support contacts and component accumulation remain open.
