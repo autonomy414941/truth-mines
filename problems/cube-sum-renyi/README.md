@@ -135,7 +135,8 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-#717 3/2: all finite Hamming layers; mixtures open (f44534b0).
+#717 3/2: mixed-layer bound; small variance (02266ca5).
+
 
 
 
