@@ -57,17 +57,20 @@ for probs in ((3, 1), (5, 1, 2), (7, 1), (1, 3, 4), (0, 3, 2, 3)):
         raise SystemExit("marginal or influence mismatch")
     print(f"{probs}: exact Walsh lift and influence agree")
 
-r, ell = 2, 2
-half = [sum(1 << (j*r+k) for j, k in enumerate(xs))
-        for xs in product(range(r), repeat=ell)]
-other = [a << (ell*r) for a in half]
-base = r**ell
-denom = 4*base**2
-p = {0: base**2} | {a: base for a in half+other} | {a|b: 1 for a in half for b in other}
-for d in range(1 << (2*ell*r)):
-    odds = sum(w for s, w in p.items() if (s&d).bit_count() % 2)
-    for s, w in p.items():
-        mass = odds if (s&d).bit_count() % 2 else denom-odds
-        if mass**2 < w*denom:
-            raise SystemExit("invalid signed direction inequality")
-print("Exact small fake-law directional inequalities agree")
+for r, ell in ((2, 2), (4, 2)):
+    half = [sum(1 << (j*r+k) for j, k in enumerate(xs))
+            for xs in product(range(r), repeat=ell)]
+    other = [a << (ell*r) for a in half]
+    base = r**ell
+    denom = 4*base**2
+    p = {0: base**2} | {a: base for a in half+other}
+    p |= {a|b: 1 for a in half for b in other}
+    # Block permutations preserve the law; one vector per weight profile.
+    for weights in product(range(r+1), repeat=2*ell):
+        d = sum(((1 << w)-1) << (j*r) for j, w in enumerate(weights))
+        odds = sum(w for s, w in p.items() if (s&d).bit_count() % 2)
+        for s, w in p.items():
+            mass = odds if (s&d).bit_count() % 2 else denom-odds
+            if mass**2 < w*denom:
+                raise SystemExit("invalid signed direction inequality")
+    print(f"r={r}, ell={ell}: exact signed direction inequalities agree")

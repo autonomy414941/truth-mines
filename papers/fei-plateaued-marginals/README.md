@@ -41,7 +41,19 @@ charges each fiber at least half its mass times the logarithm of
 inverse mass. Distinct first frequencies sum these charges without
 interference. A flat lift in this architecture with amplitude 2^(-D)
 also requires D>=log2(1/a) on every nonempty fiber of mass a,
-because no coefficient from that fiber can exceed a.
+because no coefficient from that fiber can exceed a. In fact a lift at
+this amplitude needs at least 2D-d_min auxiliary bits: the largest
+refined fiber requires 2^(2D-d_min) Fourier coefficients on that
+side. The prefix construction attains this lower bound by using only
+2D-d_min auxiliary bits (the deepest fiber still fits). It uses
+at most ceil(log2(D+1)) bits for the chunk index. By contrast, the
+standard injective Maiorana-McFarland construction with a separate
+one-hot tag for each of the 2^D inputs has H=2D and
+I=E_p|s|+1+D/2, using 2^D tag bits in addition to D selector bits.
+This simpler lift already gives the same limiting ratio below; the
+variable-depth construction gives dimension compression and a
+fiberwise cost identity, not a new rate merely from achieving the
+plateaued limit.
 
 ## Strict-gap reformulation
 
@@ -58,8 +70,10 @@ The rounded marginal is not asserted to be a Boolean spectrum.
 
 The displayed influence identity gives, for these specific lifts,
 H(F_t)/I(F_t) -> 4C/(C+2), with C=H(f)/I(f).
-Thus a universal positive gap below four for the limiting ratios of
-these canonical lifts is equivalent to unrestricted FEI. Potapov's
+Thus the assertion that there exists delta>0 such that for every
+dimension and every nonconstant Boolean f this limit is at most
+4-delta is equivalent to unrestricted FEI, with inverse constant
+8/delta-2. Convergence is only claimed separately for each source. Potapov's
 sharp upper bound four on all plateaued signs does not imply that
 gap. In particular, the square root sensitivity cost of a truth-table
 perturbation is not being used to flatten the source. The operation is
@@ -115,9 +129,67 @@ form a Boolean two-bit table with constant coefficient fixed at
 Such a table has all three remaining coefficients of magnitude 1/2.
 Twice its A-only coefficient therefore defines a Boolean sign with
 uniform squared spectrum on the r^l A-side transversals. Its entropy
-is l log2 r and influence l. Potapov's plateaued bound forces
-r<=16, a contradiction. This use of the two-flip orbit is a
+is l log2 r and influence l. already Boolean degree granularity forces r<4 here: an
+l-degree Boolean sign has its nonzero coefficients in multiples of
+2^(1-l), from its integer expansion in 0/1 coordinates, so it has
+at most 4^(l-1) nonzero coefficients. The original unpadded law
+also fails direct degree granularity. The next variant removes that
+simpler objection. This use of the two-flip orbit is a
 nonconvex Boolean consistency test; the convex panel above misses it.
+
+## A padded obstruction passing degree granularity in every basis
+
+Keep the original tail, choose a small dyadic epsilon=2^(-J), and
+lower the DC amplitude from 1/2 to 1/2-epsilon. Move the removed
+mass eta=epsilon-epsilon^2 to the new-coordinate spectrum as follows.
+Expand eta in base four and put each unit of weight 4^(-j) on its own
+affine flat of dimension t, where t is even. Use disjoint nonzero
+marker patterns to select these parallel flats, entirely in the
+new-coordinate frequency space. Here j<=J, and t can be chosen with
+t>=2J+2 and t>=2+l log2(r). Every atom remains the square of a dyadic
+rational, and its amplitude's denominator exponent is at most t-1.
+Every signed affine transform of the support contains an affine
+t-flat; projecting to t independent ambient coordinates shows that
+its maximum Hamming weight is at least t. Consequently the
+degree-dependent Walsh denominator test now passes in every signed
+affine basis, not just the fixed absolute-square test.
+
+For example keep l fixed, take epsilon=r^(-4), and take the smallest
+even t meeting the two constraints. Then the new dimension is
+O(log r), and the change in mean degree is O(epsilon log r).
+Entropy grows at least as fast as before, up to the bounded DC term.
+
+The directional tests also persist. At the DC center the permitted
+odd mass increases from 1/2 to 1/2+epsilon while the added mass is
+only eta. At an old nonzero center whose pairing is odd, the old
+odd mass is unchanged or increased. At an added center in a flat
+of mass w, odd pairing at that point forces at least w/2 odd mass
+from that flat, which dominates sqrt(w/2^t) since t>=2J+2.
+Even centers use the DC atom.
+
+For the noise tests at nonzero centers the preceding argument is
+unchanged. At the DC center b=1/4+epsilon/2. In every basis the
+conditional nonzero mass at degree one is o(1), simply because the
+number of possible degree-one labels is the ambient dimension and
+the maximum nonzero atom is O(r^(-l)). Thus the spectral average
+is at most rho^2+o(1)(rho-rho^2), uniformly in the basis. For
+rho<=1/4, R_b(rho)>=ln(8/3)rho/3 when epsilon<=1/4. For
+rho>=1/4 its logarithmic derivative in log rho is at most
+1+ln(4)/2, from u/(1-exp(-u))<=1+u, so
+R_b(rho)>=rho^(1+ln(2)). The difference from rho^2 on this latter
+interval dominates a fixed positive multiple of rho-rho^2, by
+1-rho^a>=a(1-rho) for 0<a<1. These two estimates cover every rho
+for sufficiently large r.
+
+Finally the padding does not repair Boolean realizability. In the
+two-flip test the 00 term now depends only on the new physical
+coordinates. If realized by a sign it takes values on the
+half-integer lattice; its squared mean deviation from 1/2 is
+epsilon^2+eta=epsilon. For epsilon<1/4 it is exactly 1/2 at
+some new input. At this input the A-only coefficient (unchanged
+by the padding) must yield the same impossible Boolean side sign.
+Thus the stronger fake law also evades the degree-aware granularity
+check without changing the source certification gap.
 
 ## Closest work and verification
 
