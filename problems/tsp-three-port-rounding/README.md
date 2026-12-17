@@ -44,10 +44,7 @@ Public #519 ca117ccd: contiguous cactus factor splice; standard 29 PASS, 3 old h
 
 
 
-### Current boundary and public result
-
-Draft #519 c72abea9 verified: buffered ring 4/3 on any connected simple skeleton. Fixed path routing misses the 22-city extreme below 21/20. Copy-lift sample-count obstruction: for the uniform labelled Petersen multigraph, 11k <= 10q floor(4k/(3q)); flexible laws reach 11/10. Earlier details remain in the board history. Argument and exact enumeration, not a bound on flexible laws; next seek cost-based comparison unconstrained by copy count.
-
+### Current boundary
 
 Cost-dependent deletion: three-port star split plus detour-bottleneck insertion gives a sufficient 4/3 criterion. Exact endpoint path-LP disintegration fails at fractional-star extreme points (triangular prism). Prior steps in board history.
 
@@ -70,3 +67,6 @@ First branch resolved for empty center: if the three chain maxima A,B,C partitio
 
 
 One-branch theorem ready for Draft review: arbitrary center, three chain arms. Per-arm inward two-unit flows produce a rank-two port matroid. The coarse center/arm selection can repair any one specified arm, and two additional local strands bound its internal crossings by four; the other two arms have two. Rounding a uniformly designated arm gives all dual-cut crossing means <=8/3. Eleven-plus proof cases were reduced analytically; the final two-center coarse check independently exhausts 12 walk templates over 500 qualifying rational samples and all three repair arms, and nine exact metric DPs confirm the 7/6 obstruction to gap one. TSP draft amendment 13d4d746 static and standalone PASS, standard gate pending. General branch gluing is unresolved; seek a boundary-compatible two-arm face rather than independent repairs at both ends of a shared chain.
+
+
+Next branch: empty-center 4-arm theorem (argument). If all six bundles positive, choose one label independently on each proportional to x. At each arm probability all three classes coincide <=1/4: same high class (>1/2) in two rows bounds collision strictly by beta(1-beta); otherwise decompose high rows into distinct point masses plus cap-1/2 distributions, giving <=1/4 and an equality row with constant conditional bad probability. Four bad events cannot cover (strict union bound or positive overlap conditioned on a shared bundle). Freeze a no-all-equal labeling; three equiprobable Hamilton cycles of K4 require repairing each arm at most once. With zero opposite bundles use the remaining mass-one cycle and couple three arms along a path, repair the fourth uniformly (5/4). No-center 4-arm proved; no update to the running 3-arm verification; multiple branches still open.
