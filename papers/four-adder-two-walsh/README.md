@@ -195,3 +195,71 @@ and rational arithmetic. The analytic reduction is not Lean-verified.
 Draft review request: please independently check the reflected-pair transfer
 operator, the conditional-probe moment identity, and the tensor interpolation
 used by the Fenchel test. No independent review of these steps is claimed.
+### Uniform L2 neighborhood with no density or marginal bound
+For h=4 and alpha=3/2, write p/u=1+g, p nonnegative and u uniform.
+If v=||g||_2<=1/20, then the tilted power gap is strictly positive
+unless g=0, uniformly over dimension. We impose no cap on f and no
+fairness condition on the coordinate marginals.
+
+Use the Q^{3/2} tilt and A,b,C,D of the previous proof at alpha=3/2.
+Write t_j for the conditional product on j distinct rows, so R =
+1+4t1+6t2+4t3+t4. Set gamma=73/100, U=E[T_gamma g(X1)|Y],
+a=A gamma, T=sum a^{|S|} ghat(S)^2. We have U>=-1 since the real
+Boolean noise operator is positive, E U=0, E[U t1]=T and E U²<=gamma T.
+The lowest nonzero degree r is at least one.
+
+Fenchel with z=(3/2)(1+U)^2 gives the lower bound
+E[R^{3/2}]-1 >= (3/2)(ER-1)+3 E[RU]+(3/2) E[RU²]
+                 -(15/2)EU²-10 EU³-(15/2)EU⁴-3EU⁵-(1/2)EU⁶.
+For nonnegative f_i, prod f_i >= 1-sum (1-f_i)_+.
+Thus E[RU²]>=EU²-4E[U² g_-(X1)]. With two conditional probes and one
+genuine row, all pair moments are A, odd moments vanish, giving
+E[U² g_-(X1)] = E[(T_{gamma sqrt A}g)(W)^2 (T_{sqrt A}g_-)(W)]
+for independent fair signs W. Holder exponents 2369/1000,2369/1000,
+2369/369 and Bonami--Beckner yield <=vT: gamma*(p-1)<1 and A*(q-1)<1.
+
+The mean terms satisfy Et2>=-(b/a)^rT,
+|Et3|<=(.407/gamma)^r Tv, |Et4|<=(.386/gamma)^r Tv².
+The mixed terms satisfy |E[Ut2]|<=.843^r Tv and
+|E[Ut3]|<=.824^r Tv². To see these, use latent rows with probe scale
+-i gamma A/sqrt b and ordinary scale i sqrt b, and independent W
+of variance one. For two ordinary rows use W a fair sign (no fourth
+moment required); for three use fourth moment 1/(3b). One-site matching
+gives A on a probe/ordinary pair, -b on two ordinary rows, and -A/3 on
+a probe/three-ordinary quadruple. For Et3 use three i sqrt b scales
+and fair W; for Et4 use four i sqrt b scales and fourth moment C/b².
+Apply Holder and 2→3 on the Rademacher factors for the triple forms,
+(7/2,21/5,21/5,21/5) on the projected quartic, and 2→4 on the fourth
+latent form. The squared-noise interpolation exponents allocating
+the weighted norm are (.3,.85,.85) and (.2,.6,.6,.6), respectively.
+Since all scale ratios to the allocated target weight are <=1, factoring
+r powers and applying Fourier Holder gives the displayed bounds.
+
+For U moments use the centered, sign-symmetric, one-column output
+W=M1/sqrt A with E W²=1, E W⁴=1/(2A), E W⁶=3/(8A²).
+The even binomial coefficient comparison gives 2→4 at 1/sqrt3 and
+2→6 at 1/sqrt5. Tensor spectral interpolation gives 2→3 and 2→5.
+The corresponding noise multipliers on the input Fourier polynomial
+for U are gamma sqrt A times (3^{1/3},sqrt3,3^{1/5}5^{3/10},sqrt5).
+Fourier interpolation yields |E U^k|<=c_k^r T v^{k-2},
+with c_k<(.685,.643,.749,.873). These are rationally checkable
+upper bounds on lambda_k^k/a.
+
+The final difference is at least T times
+12-6gamma-9(.484)/gamma
+ -(6(.407)/gamma+18(.843)+10(.685))v
+ -(12(.824)+(3/2)(.386)/gamma+(15/2)(.643))v²
+ -3(.749)v³-(1/2)(.873)v⁴,
+which exceeds .045 at v=1/20. All dropped powers r>=1 have bases
+below one. This proves strictness. [Gu, Proposition 5.7](https://arxiv.org/pdf/1809.07364#page=23)
+proves qualitative local maximality for two summands. This four-summand
+statement instead gives an explicit positive radius independent of dimension,
+including correlated inputs and arbitrary coordinate marginals. It advances
+a local region of [Gu's Conjecture 5.4](https://arxiv.org/pdf/1809.07364#page=21),
+not the general statement or a claim of priority.
+
+Run `python3 -E -B -O verify_uniform_l2_neighborhood.py` here. The
+integer/rational checker proves the displayed scalar inequalities and a
+margin greater than 45373/1000000. Draft review requested for the
+conditional three-probe identity, tensor interpolation, and squared
+Fenchel test; these analytic steps have not been independently reviewed.
