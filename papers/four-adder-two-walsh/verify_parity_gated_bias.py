@@ -31,3 +31,13 @@ require((b-a*F(48316,100000)).sign()>0 and
 require((a*Z-2*b*Z).sign()>0, "cubic L3 damping")
 require((Q(F(61,50)**3 * 64**2)-Z*Z*F(55,8)).sign()>0, "large-bias Holder bound")
 print("PASS: exact constants for the unrestricted conditional-bit extension")
+
+rho4=F(129,1000)
+require((Z-9*b).sign()>0, "disjoint special support moment")
+require((power(Z,2)-27*power(a,2)).sign()>0, "exclusive probe scale")
+require((power(a,2)*Z-27*power(b,3)).sign()>0, "exclusive true-row scale")
+require((a*b*b-c*c*Z).sign()>0, "quartic shared/exclusive scale")
+require((a*Z*rho4-3*b*b).sign()>0, "quartic tensor bound")
+require(4-F(3,2)-9*rho**3-F(3,2)*rho4>0, "multiple-gate fair margin")
+require(6-9*rho-(4+F(3,2)*rho4)/4>0, "multiple-gate bounded-bias margin")
+print("PASS: exact multiple-gate moments and margins")

@@ -338,3 +338,5 @@ this particular recursion, not an entropy counterexample.
 - [Conditional two-row dual: spectral mass and parity lifts](conditional_two_row_dual.md)
 
 - [Parity-gated biases and balanced Boolean graphs](parity_gated_bias.md)
+
+- [Multiple conditional parity biases](multiple_parity_gates.md)
