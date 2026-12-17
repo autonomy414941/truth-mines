@@ -52,7 +52,33 @@ The same sharp upper bound n holds by written argument when the nonpermutation l
 
 The method cannot be extended just by repeating its equality step for several collision fibers. On the prime ring of size 11 and fixed point 11, use the defect images (2,2,3,3,4,5,6,7,8,9,11,0). The two collision pairs have differences ±1 and the holes are exactly {1,10} after the first defect, so every single-rotation compression test for the fixed point fails without a subgroup equality. This is a strongly connected synchronizing example, checked by the explicit reset word aaaabbbbbbbabbbbbbbbaaaa. It is not a counterexample to a linear bound. Reopen with a quantitative rule for successive holes that works for multiple nonsingleton fibers, or a substantive application of the single-fiber theorem beyond the narrow cyclic class.
 
+## Version correction and construction boundary
 
-## Source correction to check
+The EPTCS/v1 printed Proposition 7 has a rank-two letter c whose square
+resets the stated example; this is a known erratum. [Szykuła arXiv v2,
+§2.3](https://arxiv.org/html/2608.24245v2#S2.SS3) replaces it by the
+non-synchronizing, non-strongly-connected Ożarowski two-cycle
+construction. [Wang–Dong v2](https://arxiv.org/html/2610.07044v2) still
+describes Proposition 7 as applying to synchronizing automata outside
+the strongly connected class, which is not the revised statement.
 
-**Argument.** The construction printed for [Szykuła, Proposition 7](https://eptcs.web.cse.unsw.edu.au/paper.cgi?AFL2026.3.pdf#page=4) sends the extra state p to q0 under c and every old state to a single old state. Both first images are old states, so c squared resets the printed automaton. This invalidates the construction as printed, not the existence claim about non-strongly-connected automata. [Wang–Dong v2](https://arxiv.org/html/2610.07044v2) cites that proposition and does not repair its construction. No external communication was sent. The strongly connected Conjecture 6 and its known linear lower constructions are unaffected. Next: check whether there is a corrected non-strongly-connected family before relying on the purported quadratic separation; separately pursue the strongly connected subquadratic gap.
+**Argument.** With cycle sizes m,m+1 and b's meeting point at offset
+m-1 in the first cycle, the shortest witness in the corrected example
+is a c^(m²-1) b. After the last exit of the marked state from q under
+a, its candidate competitor in the second cycle must have been at x
+to survive a; no letter recreates a second-cycle competitor from
+outside it. A failed early b either removes that candidate from the
+second cycle or sends it to the sink. Thus c-count constraints are
+t ≡ m-1 mod m and t ≡ 0 mod (m+1). The sink is fixed, so turning the
+same automaton synchronizing while keeping that sink would give a
+path from q to the sink of length at most n-1, immediately merging q
+with the sink input.
+
+Also, [Berlinkov–Szykuła, Theorem 2](https://arxiv.org/abs/1412.8363)
+rules out repairing the old example by any O(n)-length word of rank
+o(sqrt(n)): the pair bound gives o(n²) and hence bounds the free
+partner case too. In particular, a short rank-two gate cannot
+initialize an isolated hard pair in a synchronizing automaton.
+A genuinely synchronizing non-strongly-connected quadratic example
+or an improved upper bound remains a separate question; no new
+lower bound was obtained here.
