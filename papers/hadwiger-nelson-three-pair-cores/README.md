@@ -1302,6 +1302,64 @@ edges between different pairs, unlike the single-pair argument.
 It does not treat pairs with odd rational numerator or arbitrary
 algebraic radii without the stated valuation conditions.
 
+### Adding squared radii of valuation minus one
+
+The preceding multipair result extends to any mixture of rational
+squared radii of positive valuation and valuation −1, with the
+same balance condition. Both shells in a valuation-minus-one
+pair have that valuation; retain both and call them type N.
+Keep the preceding choices of types 1 and 2 on the other pairs.
+
+The ratio equation supplies two attributes per vertex. First,
+within a connected component choose an origin for the integer
+levels v(z). For an N-to-N edge the ratio t has valuation zero.
+In fact putting t=1+δ gives
+`Xδ²+(X−Y+1)δ+1=0`, where X−Y+1 is 2-adically integral
+since 2X,2Y are odd rational units. The Newton polygon gives
+v(δ)=1/2, and reduction after writing δ=√2·u shows
+`bar(u)²=1`, hence `bar(u)=1`: the residue of 2X is one.
+Enlarge the coordinate field by √2 when needed.
+
+For an N-to-positive edge with positive type p, multiply the
+ratio quadratic by two and reduce, getting the polynomial
+t²+t with two simple roots. Its roots are in Q_2, one a unit
+and one of valuation p+1 by the product of the roots. The
+coordinate level thus changes by 0 or p+1. Similarly a
+positive-to-positive edge has ratio in Q_2 and changes level
+as before: after setting t=2^v(Y)·u and dividing the equation
+by that power of two, the polynomial in u has a simple unit
+root modulo two; the other root follows by their product.
+Consequently every edge changes coordinate valuation by an
+integer. On every edge except N-to-N, normalizing its ratio
+by that integer power of two gives an odd rational 2-adic
+unit, congruent to one modulo two.
+
+For the second vertex attribute normalize z by the component
+base point and its integer level power of two, obtaining a
+unit near one. Along paths its reduction modulo terms of
+valuation strictly greater than 1/2 has the form
+`1+b√2`, with b in F_2. This follows by multiplying
+normalized edge ratios; in this first fractional digit the
+coefficients add. Thus N-to-N edges flip b at the same integer
+level, and every other edge preserves b.
+
+Pick a uniform shift r modulo four. In bit class b keep
+positive type 1 vertices of level r+b (modulo four), and
+positive type 2 at levels r+b or r+b+1. These sets are
+independent within the positive types as before, and distinct
+bit classes do not have positive-to-positive edges.
+In bit class b keep N at level r+b+3. N-to-N edges flip the
+bit at the same level, and cannot have both endpoints kept.
+An N-to-positive edge of type 1 changes level by zero or two:
+neither lands at the kept type-1 level. For type 2 it changes
+level by zero or three, neither landing at a kept type-2 level.
+This proves independence. Each N vertex, like each type-1
+vertex, is retained with probability one quarter; type-2
+vertices are retained with probability one half, compensating
+for dropping one shell of their pair. This gives the claimed
+one-quarter bound and leaves valuation zero and valuations
+less than minus one unhandled.
+
 ## Reference
 
 [158] OpenAI, [The Euclidean plane is not five-colorable](https://github.com/openai/math/tree/main/preprints/The-Euclidean-plane-is-not-five-colorable-September-23-2026), 23 September 2026, especially Sections 5 and 6.
