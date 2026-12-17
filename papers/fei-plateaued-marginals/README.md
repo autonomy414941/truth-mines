@@ -209,3 +209,9 @@ to the separate first/second moments of all affine flip subgroups,
 even together with joint phase equations inside any one selected
 logarithmic-rank shift subgroup. It also records why this does not
 yield a degree lower bound for a global sum-of-squares proof.
+
+A separate [near-Boolean audit](near-boolean-audit.md) combines these
+relaxation tests with a real realization uniformly close to a sign,
+and identifies an incompatible global system modulo four. It is
+included for review of the concentration and exact phase correction
+steps, not as a Boolean example or a formalized result.
