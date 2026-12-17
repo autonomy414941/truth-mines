@@ -16,7 +16,13 @@ Pure-kernel Lean 4 formalization of the **Casas–Alvero Conjecture** (*J. Algeb
      - `d = 4 p^e` with `p ∉ {3, 5, 7}` (`casasAlvero_quadruple_prime_power_degree`, Draisma–de Jong 2011);
      - `1 ≤ d ≤ 11` (`casasAlvero_degrees_1_to_11`).
 
-3. **Hasse–Schmidt Invariances and Positive-Characteristic Counterexamples** (`HasseDerivativesAndAffineReductions.lean`):
+3. **Exact profile obstructions at the bad primes for the smallest open degree $20$** (`ArithmeticDegreeFamilies.lean`):
+   - `casasAlvero_charFive_profile_classification`: in characteristic $5$, the quartic profiles $Y^4 + uY^3 + vY^2 + wY$ satisfying all Hasse–Schmidt resultant conditions are exactly the families $(u,v,w) = (0,v,0)$ and $(u,0,3u^3)$. These are the two branches in which the Draisma–de Jong proof for $d = 4p^e$ uses $(5 : F) \ne 0$.
+   - `casasAlvero_charTwo_profile_classification`: in characteristic $2$, the quintic profiles $Y^5 + aY^4 + bY^3 + cY^2 + dY$ satisfying all resultant conditions are exactly those with $b = c = 0$ and $ad = 0$.
+   - `isCasasAlvero_charFive_familyA/B`, `isCasasAlvero_charTwo_familyA/B`: all four families are genuine Casas–Alvero polynomials in the respective characteristic (explicit common factors at every Hasse level), so the classifications are sharp.
+   - `casasAlvero_four_fivePow_profile_reduction` and `casasAlvero_five_twoPow_profile_reduction`: in characteristic zero, every monic Casas–Alvero polynomial of degree $4 \cdot 5^e$ (resp. $5 \cdot 2^e$) is a pure power or admits a residue-field witness with one of the above nontrivial profiles. For the smallest open degree $20 = 4\cdot 5 = 5 \cdot 2^2$, every prime-power profile argument (the method behind all known infinite families) is therefore obstructed by explicit surviving profiles; a proof in degree $20$ must exclude lifts of these four one-parameter families by second-order or new arguments.
+
+4. **Hasse–Schmidt Invariances and Positive-Characteristic Counterexamples** (`HasseDerivativesAndAffineReductions.lean`):
    - Commutation of `hasseDeriv k` with Taylor shifts, dilations, and field extensions, affine zero-root reduction, and the Graf von Bothmer–Labs–Schicho–van de Woestijne counterexample family `X ^ (p ^ e + 1) - X ^ (p ^ e)` in characteristic `p > 0`.
 
 ## Module Structure
