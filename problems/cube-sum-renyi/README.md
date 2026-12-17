@@ -204,4 +204,4 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Draft #717 (59f5169a): general local radius .078. New h4 alpha=3/2 paper result: arbitrary one-bit dependence and bias over any biased independent product background. Clipped affine Fenchel and complex four-moment latent; 7 exact Bernstein tests. No radius assumption. Correlated backgrounds and independent review remain.
+Draft #717 (59f5169a): general h4 local radius .078. Clipped concave dual: for h=4,5,6 alpha=3/2, any count law below Bin(h,q) in convex order has power >= fair binomial, giving recursive affine inputs in all dimensions. h6 15 exact boxes; h>=7 fails for the stronger convex-order claim. Independent review pending.
