@@ -1,0 +1,31 @@
+# All tensor-power affine absolute tests still admit false spectra
+
+For a Boolean sign on N bits and a frequency cell V of affine codimension k>=1, the function with Fourier support restricted to V averages 2^k signed values. Hence its nonzero physical values are multiples of 2^(1-k), and their absolute values are constant on cosets of the annihilator of the direction of V. In particular
+- p(V) >= 2^(1-k) sqrt(p(s)) for each s in V, by Parseval and the L1 upper bound for a single Fourier amplitude;
+- p(V) is an integer multiple of 2^(2-N-k).
+
+We construct exact dyadic-square probability laws of unbounded H/I obeying these two tests on *every tensor power* and every affine cell. These are necessary tests, not a counterexample to FEI or a claim about common phase assignments. This note extends the absolute/modular tests in the accompanying draft; it does not assert that every stronger test there tensorizes.
+
+## Tensor criteria
+
+Let p be a law on F_2^n with nonnegative characteristic function. Suppose p contains eta times the full uniform law as a submeasure, and eta >= 2 max_{s!=0} sqrt(p(s)). Fix m and an affine cell V of codimension k>=1 containing s=(s_1,...,s_m). Select the uniform component only in blocks where s_i is nonzero. Let there be a such blocks, and let their linear image in the k-dimensional syndrome space have rank r. The remaining syndrome constraint modulo that image asks the other blocks to give zero, since s is a witness with zeros there. Its probability is >=2^(-(k-r)): every characteristic-function term in the Fourier expansion of the zero-syndrome event is nonnegative. The uniformly filled active blocks hit each compatible syndrome with probability 2^(-r). Therefore the cell mass is >= eta^a 2^(-k); for a>=1 this proves the first test. For a=0 the bound 2^(-k) suffices whenever p(0)^(m/2)<=1/2.
+
+For the second test, suppose p(s)=2^(-2J)+2^(1-n) z_s with integer z_s and J<=n-1. In the product over m blocks expand over the j positions at which the increment is taken. For each assignment of those positions, the unweighted count over the other positions in V is zero or divisible by 2^max(n(m-j)-k,0). The required power follows from
+`2J(m-j)+(n-1)j-max(n(m-j)-k,0) <= nm+k-2`,
+since subtracting the left from the right gives at least (2n-2J)(m-j)+j-2 (and m+k>=2 when j=m, using the unsubstituted inequality). Equivalently, when j=m use (n-1)m<=nm+k-2 directly. Thus each summand has the required divisibility; no sign choice is used.
+
+## Exact false family
+
+Fix ell>=3, let r=2^(2u) tend to infinity, and set n=2 ell r. Split coordinates into ell disjoint blocks of size r on each of two sides. Independently choose a transversal U on one side and W on the other. Let p_base be the mixture of the uniform laws on the four points 0,U,W,U+W. Its characteristic function is nonnegative (each component is uniform on a linear subspace). Its entropy and expected weight are 2+ell log_2 r and ell, respectively. Put a=max_{s!=0} sqrt(p_base(s))=1/(2r^(ell/2)); nonzero amplitudes on both sides and on their unions are dyadic with denominator exponent O(log r).
+
+Choose b=2^(-J) with eta=2^n b^2 in [8a,32a), possible because n is even and the successive eta values differ by a factor of four. Replace the weighted amplitudes by 1/2+b at zero and b+c_s at other labels, with c_s=sqrt(p_base(s))*s0 and one common dyadic scale s0 in [0,1]. Choose the largest scale on the grid of denominator 2^K, K=6+4u ell, for which the mass does not exceed 1. The mass is increasing, is <1 at scale zero and >1 at scale one. Its derivative in the scale is uniformly bounded, so the residual mass R is O(2^(-K))=O(a^4). The cross terms between the old amplitudes and b have total o(a^4), since the old support has size polynomial in r and b is exponentially small in r. Consequently 1-s0^2=(4/3)eta+o(eta).
+
+Write D=n-J-1 and d=2^(-D). The residual R is a multiple of 2d^2: every old-amplitude square, cross-term and the total baseline 2^n b^2 has denominator dividing 2^(2D-1) for sufficiently large u (J=n/2+O(log r), D=n/2-O(log r), and old-amplitude denominator exponents are O(log r)). By the four-square theorem express R/(2d^2) as the sum of four squares of integers m_i. At eight unused nonzero indices replace the corresponding pairs of baseline amplitudes b,b by b+d m_i,b-d m_i. This adds exactly R and all resulting squared entries remain >=b^2, since d>=2b. Every squared increment above b^2 is a multiple of 2^(1-n): for the original labels this follows from their O(log r) old-amplitude exponents and J=n/2+O(log r), and for the repairs from J+D=n-1 and 2D<=n-1. Every signed amplitude on a power is also granular in the ambient Boolean grid, since max(J,D)<=n-1.
+
+The resulting law is the sum of the submeasures s0^2 p_base, (1-s0^2) delta_0/4, eta times the full uniform law, and a nonnegative residual of mass o(eta) (the original cross terms and repairs). Thus its nonzero characteristic values are >=eta/3-o(eta)>0. Its maximum nonzero amplitude is <=a+o(a), because the maximum repair increment has amplitude O(sqrt R)=O(a^2). Hence the hypotheses of the tensor criterion hold. At the global zero label in a tensor power with m>=2 we have p(0)^(m/2)<=1/2. For m=1 and k=1 the characteristic-function lower bound gives p(V)>=(1+eta/4)/2>=1/2+b; for k>=2, p(V)>=p(0)=(1/2+b)^2 suffices.
+
+Finally H(p)>=s0^2 H(p_base) by concavity, whereas I(p)=ell+o(1), since eta n=O(r^(1-ell/2)) and the other corrections have smaller mass. All tests therefore hold while the entropy-to-influence ratio diverges.
+
+## Verification scope
+
+Run `python3 -E -B -O papers/fei-plateaued-marginals/check-tensor-affine-tests.py`. It tests the two arithmetic claims on an exact finite dyadic-square member of the tensor criterion, using independent syndrome convolution and maximum-product dynamic programming. It does not verify the existence of coherent phases or constitute a formal proof of the asymptotic family. For background on Boolean granularity, see [Chakraborty et al., On Fourier analysis of sparse Boolean functions over certain Abelian groups](https://arxiv.org/abs/2406.18700); the issue here is a different, tensor-persistent spectral relaxation, not a claim of new granularity for Boolean functions.
