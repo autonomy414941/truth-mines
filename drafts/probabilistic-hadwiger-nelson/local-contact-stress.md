@@ -775,3 +775,115 @@ along radii admitting an obstruction. In the BV setting an
 give a nonempty monochromatic open ball; neither that
 compression nor a simultaneous dense family of such balls
 is known here.
+
+## Two obstructions to regularizing by safe lists or graph transport
+
+A conull proper partial colouring can be exhausted, up to another
+null set, by sigma-compact colour classes \(K_i\) using inner
+regularity. Its exact safe lists
+\[
+   L(x)=\{i:x\notin K_i+S^1\}
+\]
+have membership sets of Baire class \(G_\delta\), and the union
+of those membership sets contains the conull domain and is
+therefore comeager. These lists alone cannot control conflict
+between newly coloured points. Indeed before the exhaustion
+one may remove the countable union of unit circles centred
+at a fixed countable dense set \(Q\). This removes a null
+set. Then for every compact piece \(K_{ij}\) of every colour,
+\(K_{ij}+S^1\) is compact and disjoint from \(Q\), so is
+nowhere dense. Thus *all* six labels can be simultaneously
+safe on a comeager set. The calculation leaves the original
+weak colouring unchanged almost everywhere.
+
+This differs from an **open** safe region for a measured label
+\(A_i\). If \(F_i\) is its essential closed support and
+\(g_i=\sigma_{S^1}*1_{A_i}\), then
+\[
+  \{x: g_i=0\text{ almost everywhere on some neighbourhood of }x\}
+   =\mathbb R^2\setminus(F_i+S^1).
+\]
+For the nontrivial implication, if an open ball contains a
+point \(x=y-u\) with \(y\in F_i\), \(u\in S^1\), small
+neighbourhoods of \(y\) and \(u\) still have their differences
+inside the ball. The first has positive \(A_i\) area and the
+second positive angular measure, so Fubini gives positive
+integral of \(g_i\) on the ball. The converse follows directly
+by Fubini from the essential support. Existence of a
+category-large safe list for compact pieces therefore makes
+no assertion of an open safe region.
+
+A different proposed bridge is to pull back a measurable
+colouring by a Baire-measurable graph homomorphism into its
+proper domain. This cannot improve category regularity, even
+without requiring the map to be equivariant.
+
+**Rigidity statement.** Suppose \(D_0\subset S^1\) is countable,
+symmetric and dense, and \(H\) is the additive subgroup it
+generates. Let \(X\subset\mathbb R^2\) be comeager, and suppose
+\(F:X\to\mathbb R^2\) is Baire-measurable and preserves unit
+distance for displacements in \(D_0\) between points of \(X\).
+Then \(F\) agrees with an ordinary Euclidean isometry on a
+comeager subset of \(X\).
+
+First choose a comeager subset on which \(F\) is continuous
+in the relative topology, using open representatives of the
+preimages of a countable target basis. Intersect all its
+translates by \(H\) to get an invariant comeager set \(C\).
+For \(x,y\in C\) at unit distance, approximate \(y-x\) by
+directions in \(D_0\); the translated points \(x+u_n\in C\)
+converge to \(y\), giving \(|F(x)-F(y)|=1\). Now fix \(x,y\in C\)
+at any positive rational distance. Use
+[Tyszka's finite Beckman–Quarles witness](https://arxiv.org/abs/math/0008135)
+for \(x,y\) in the real Euclidean plane. The finite witness
+can be translated into \(C\) by arbitrarily small common
+translations: the intersection of finitely many translates
+of \(C\) is comeager. The restriction of \(F\) to each
+translated witness preserves its unit distances, hence also
+the endpoint distance. Relative continuity recovers that
+distance at the original endpoints. Finally every pair in \(C\)
+is a limit of pairs in \(C\) at rational distance: choose a
+nearby vector \(v\) of rational length and a nearby point
+in \(C\cap(C-v)\). Thus \(F|_C\) preserves every distance.
+It extends uniquely by continuity to an isometric embedding
+of the plane in the plane, which is an affine Euclidean
+isometry and is surjective.
+
+In particular there is no such map into a meager proper domain,
+even if that domain is conull. A conull proper partial
+colouring can always be restricted to such a domain, by
+intersecting with a meager conull set. More generally if \(c\)
+is a total colouring and \(c\circ F\) has the Baire property
+on \(X\), then \(c\) itself does: on \(C\), this pullback is
+just an isometric copy of \(c\), and a modification on a
+meager set cannot change the Baire property. This rules out
+regularization by Baire graph transport, not regularization
+by changing the colours themselves.
+
+
+There is an analogous almost-everywhere rigidity for a Lebesgue
+measurable map which preserves each direction in \(D_0\) at
+almost every starting point, but it does not give the category
+conclusion. Replace relative continuity by approximate
+continuity at a conull set of points. If \(x,y\) in this set
+are at unit distance, choose rational-direction displacements
+\(u_n\in D_0\) with \(u_n\to y-x\) close enough that two small
+balls around \(x\) and \(y-u_n\) overlap in a fixed positive
+fraction of their area. In that overlap discard the small
+bad subsets for the two approximate continuities and the
+null set where the \(u_n\) edge is not preserved. The remaining
+edges have images approaching \(F(x),F(y)\), giving the exact
+unit distance at the limiting pair. In the finite witness
+step, choose small translations avoiding the null sets for
+all vertices and the two small bad sets for approximate
+continuity at the endpoints. Rational distance is forced as
+before. The two-overlapping-balls argument now with vectors
+of rational length forces all distances. Thus the measurable
+map is an isometry almost everywhere. Unlike in the Baire
+statement, this need not prevent its image from being meager:
+on an \(H\)-invariant conull meager set one can take the
+identity, and translate each remaining \(H\)-orbit into
+that set by a chosen shift. Such a modification on a null
+set is Lebesgue measurable and preserves the rational
+direction edges, but the Baire statement proves that it
+cannot be Baire-measurable.
