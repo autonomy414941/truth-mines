@@ -66,4 +66,4 @@ Local reduction (checked against [158] §7; conditional on Draft #735): change a
 
 Local BV obstruction: in a disk of diameter <1 put summable-radius disjoint two-color split disks accumulating on a positive-area closed nowhere-dense set F, with a third exterior color. Finite perimeter holds, and the three interfaces at each diameter endpoint give a transition triangle. Closedness makes F a subset of its accumulation locus. This rules out local BV alone, not a global weak six-coloring.
 
-Draft #518 8f7d3375: any proper six-coloring requires a signed unit-contact equilibrium measure in every disk of radius >3, without BV assumptions. Affine test yields at most four signed directions. Direct cancellation and nontrivial stress remain unresolved; curved-junction circular-germ obstruction also recorded.
+Draft #518 8f7d3375: signed stress necessary without regularity. Hand proof: C2 interfaces of absolute curvature <1 admit only normal far contacts; equilibrium propagates along straight unit chains, hence finite with finitely many exceptional points. Regularization and cancellation remain open.
