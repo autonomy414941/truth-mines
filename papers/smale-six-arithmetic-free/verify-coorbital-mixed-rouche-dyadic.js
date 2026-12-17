@@ -104,7 +104,7 @@ function exactT(d,k,ans,table){certT(k,ans,table);disjointSeveral(ans,d,k.x0,tru
 const physics=String.raw`
 const absC=a=>add(abs(a[0]),abs(a[1])), negC=a=>a.map(neg), conjC=a=>[a[0],neg(a[1])];
 const skipZeros=b=>gt(b[0],Z)||gt(Z,b[1]);
-let pcalls=0,pfails=0,result=[0,0,0,0,0],oldresult=[0,0,0,0,0];
+let pcalls=0,prejects=0,result=[0,0,0,0,0],oldresult=[0,0,0,0,0];
 function physCheck(tt,k){
  const h=exactDelta(k.auditD,k.x0), hx=h.map(a=>max(abs(a[0]),abs(a[1])));
  const C=a=>[a,cz,cz,Z],cj=a=>[conjC(a[0]),conjC(a[1]),conjC(a[2]),a[3]];
@@ -144,7 +144,8 @@ function physCheck(tt,k){
  }
  return skipZeros(box(E))?4:0;
 }
-function crossP(t,k,r){if(!r)return r; pcalls++;oldresult[r]++;const j=physCheck(t,k);result[j]++;if(!j)pfails++;return r;}
+// An inexact proposal may be rejected; the scanner must then subdivide.
+function crossP(t,k,r){if(!r)return r; pcalls++;oldresult[r]++;const j=physCheck(t,k);result[j]++;if(!j)prejects++;return j;}
 const IA0=[Z,Z], IA1=[I0,I0], C0j=[IA0,IA0], C1j=[IA1,IA0], Ij=[IA0,IA1];
 const isub=(a,b)=>itAdd(a,[neg(b[1]),neg(b[0])]);
 function imul(a,b){const q=a.flatMap(x=>b.map(y=>mul(x,y)));return [q.reduce(min),q.reduce(max)];}
@@ -221,6 +222,6 @@ function crossD(D,k,t,r){if(!r)return r;defn++;if(!exactDef(D,k,t))deff++;return
 new Function("process","console",verifier+(physical?physics:"")+src+
  "\nconsole.log({tests,failures,disj,contrary});"+
  "\nif(!tests[0]||!tests[1]||failures.some(Boolean)||contrary)throw Error('exact root audit failed');"+(physical?
- "\nconsole.log({pcalls,pfails,result,oldresult,defn,deff,smalln,smallf});"+
- "\nif(!pcalls||pfails||deff||smallf||(process.argv.includes('--positive-collar')&&(!defn||!smalln)))throw Error('exact physical audit failed');":""))
+ "\nconsole.log({pcalls,prejects,result,oldresult,defn,deff,smalln,smallf});"+
+ "\nif(!pcalls||deff||smallf||(process.argv.includes('--positive-collar')&&(!defn||!smalln)))throw Error('exact physical audit failed');":""))
  (process,console);

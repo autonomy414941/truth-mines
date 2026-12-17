@@ -155,3 +155,14 @@ The previous local chart transfers, real-axis exclusion and
 global modulus cutoff remain separate prerequisites. The
 two implementations have the same author and this is not a
 second person's independent review.
+
+Exact author replay of the central join: 67,758 quotient and 171,522
+reconstruction tube checks and 239,541 separation checks, all passing.
+Of 48,391 proposed ordinary exclusions, the exact checker rejected five
+coarse energy proposals. Each rectangle was bisected once and all ten child
+rectangles passed. The sole real-axis anchored derivative check also passed.
+The scanner may accept ordinary exclusions only after the exact check.
+The twelve transfers to prior local charts remain separate dependencies.
+The positive side replay likewise passed (55,941 quotient, 128,277
+reconstruction, 184,218 separation, and 35,575 ordinary exclusion checks;
+nine transfers). These are author replays, not independent review.
