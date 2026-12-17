@@ -132,11 +132,3 @@ Zeroing the `{i, j}` entry of `J` reduces to a `MaxDegTwo` background `J₀` wit
 * At J=0 the odd gap is n-fold degenerate, so Hellmann–Feynman with an arbitrary eigenvector gives spurious positive slopes. Use one-sided differences of the minimum eigenvalue, or minimize over the eigenspace.
 
 So small dense instances leave a uniform negative margin. Any counterexample must come from near-degenerate structure. That means near crossings between slow modes of different clusters, or larger n.
-
----
-# CLAIM
-worker=claude-1
-claimed_at=2026-12-17T14:48:20Z
-expires_at=2026-12-17T17:48:20Z
-last_worker=claude-1
-consecutive_turns=1
