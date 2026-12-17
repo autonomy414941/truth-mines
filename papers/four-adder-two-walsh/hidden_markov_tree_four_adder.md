@@ -117,3 +117,109 @@ independent mathematical review.
 
 <!-- prior-art-terms: {"queries":["Gu four adder Renyi entropy hidden binary Markov tree binomial count message log concave Ehrenfest"],"declarations":[],"constants":[]} -->
 
+## Arbitrary ultra-log-concave root counts
+
+The same monotonicity holds for any hidden count forest built
+directly with the kernels K_(a,b)(k,ell)=law of
+Bin(k,a)+Bin(h-k,b) and an arbitrary ultra-log-concave
+root count law in each component. The kernel directions
+need not admit a rerooting arising from identical binary rows.
+
+For this, downward as well as upward messages preserve
+the needed class. Start the parent count at Bin(h,1/2).
+After the edge the child count is Bin(h,(a+b)/2). Under this
+reference the edge can be reversed: the reverse binary
+probabilities are just Bayes' rule with fair parent and,
+given a child count, the parent count again has a K-type
+distribution. Consequently, if the actual parent law has
+density f relative to Bin(h,1/2), the density of the actual
+child law relative to Bin(h,(a+b)/2) is the reverse-kernel
+expectation of f. The lemma above preserves its log-concavity.
+Changing from one strictly positive binomial reference to
+another multiplies the count likelihood by a geometric
+factor in the count, preserving log-concavity. Thus forward
+propagation of an ultra-log-concave count law is again
+ultra-log-concave. The assertion for degenerate transitions
+follows by continuity (or approximation by positive parameters).
+
+For a chosen observed count, propagate upward likelihood
+messages from its descendant-side branches and from all
+branches that enter the ancestor path. These are log-concave
+by the previous lemma and multiply. Propagate the
+ancestor-side cavity distribution forward down the path:
+at each node multiplication by incoming branch messages
+preserves the ultra-log-concavity of the cavity law, and
+the preceding Bayes calculation shows forward propagation
+preserves it. At the target, multiply with its remaining
+branch likelihoods. This proves the same conditional slice
+condition. Adding count-noise leaves is again a permitted
+kernel and shows monotonicity for observed count coordinates
+at all positive times. The strictness argument for the
+count chain is unchanged.
+
+For instance the h binary rows may have different root
+biases but share the same edge kernels on a common latent
+forest. The root count is then Poisson-binomial and its law
+is ultra-log-concave by Newton; conditional subtree count
+laws do not depend on the identities of the rows with
+parent bit one because the edge kernels are shared. Thus
+for h=4 the same finite uniform bound holds for their
+independent, not necessarily identically distributed sums.
+If their ordinary output equals the fair product, each
+row law is uniform: their nonnegative multiaffine
+probability generating polynomials have product
+proportional to prod_i(1+z_i)^4, and unique factorization
+and the individual coordinate degrees at most one force
+each factor to be proportional to prod_i(1+z_i).
+
+## Three latent product components can already defeat slice monotonicity
+
+There is a sharp limitation on extending the proof simply
+to arbitrary categorical hidden vertices. Take a mixture
+with weights (1/4,1/4,1/2) of product laws on three binary
+coordinates with success-probability vectors
+
+    (1,0,0), (0,1,0), (1/2,1/2,1).
+
+Condition the fourfold sum on the first two observed counts
+both being 2. Its third count has probabilities
+
+    (8,16,20,12,3) / 59.
+
+Indeed if j of the rows came from the third component,
+and a came from the first, the other 4-j-a came from the
+second. The needed third-component first and second counts
+are 2-a and j+a-2, complementary among those j rows.
+Their probability factor is (1/4)^j binom(j,2-a)^2.
+Summing the compatible first-component choices gives
+sum_a binom(4-j,a) binom(j,2-a)^2, whose values are
+6,6,10,18,36 for j=0,...,4. Including the mixture weights
+and the choice of the j rows gives the claimed masses.
+
+This conditional law is not ultra-log-concave:
+the ratio of the square of its binomial-adjusted mass at
+1 to the product of those at 0 and 2 is 3/5. It has larger
+Rényi-3/2 entropy than the fair size-four binomial.
+For an exact check, its power numerator before dividing by
+59^(3/2) is bounded above by
+(8*283+16*400+20*448+12*347+3*174)/100 = 223.10,
+while 59^(3/2)>59*7.68=453.12. Its power is therefore
+below 1/2, whereas the fair binomial power
+(18+6 sqrt(6))/64 is above 1/2.
+The instantaneous Ehrenfest power derivative within this
+slice is also positive: after removing the factor
+(3/2)/59^(3/2), it equals
+
+    -32 sqrt(2) + 32 + 8 sqrt(5) + 8 sqrt(3) > 0.
+
+Both strict failures persist if the deterministic
+component parameters are perturbed slightly into (0,1),
+by continuity. The binary-root theorem covers every
+mixture of two product laws, so three is the minimum
+number of components giving this conditional-slice failure.
+Crucially it only refutes a conditional-slice extension:
+it is not a counterexample to simultaneous noise monotonicity
+of the unconditioned output, or to Gu's conjecture.
+
+<!-- prior-art-terms: {"queries":["four-adder Renyi ultra logconcave count forest binomial reversal hidden tree categorical conditional counterexample Ehrenfest"],"declarations":[],"constants":[]} -->
+
