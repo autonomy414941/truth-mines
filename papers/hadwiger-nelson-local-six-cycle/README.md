@@ -810,6 +810,51 @@ everywhere with label $j$. This conclusion does not
 exclude the weight-3 branch or assert that these
 neighborhoods are sufficient for a contradiction.
 
+### Finite exclusions for one-sided switching
+
+Some of the remaining one-sided profiles are excluded by
+the same finite trace method. It suffices to specify the
+constant offset as the earlier of its two possible values:
+reflection and relabeling as above exchanges the earlier
+and later constant offsets and replaces the other switch
+angle by $k$ minus that angle.
+
+For the **constant outer offset 5** with an inner switch
+at $a$, the following closed intervals of $\tan(a/2)$
+are excluded:
+
+| Interval | Vertices | Unit edges |
+| --- | ---: | ---: |
+| $[0.324820,0.325220]$ | 22 | 26 |
+| $[0.354119,0.374119]$ | 23 | 30 |
+| $[0.383864,0.384164]$ | 21 | 25 |
+| $[0.410714,0.414414]$ | 26 | 35 |
+| $[0.441129,0.445229]$ | 20 | 26 |
+| $[0.470276,0.481976]$ | 21 | 34 |
+| $[0.509525,0.516125]$ | 18 | 25 |
+| $[0.536956,0.548256]$ | 17 | 24 |
+| $[0.568390,0.571890]$ | 17 | 25 |
+
+For the **constant inner offset 1** with an outer switch
+at $b$, the following closed intervals of $\tan(b/2)$
+are excluded:
+
+| Interval | Vertices | Unit edges |
+| --- | ---: | ---: |
+| $[0.509525,0.516725]$ | 9 | 11 |
+| $[0.540656,0.550256]$ | 20 | 23 |
+| $[0.557190,0.577190]$ | 9 | 12 |
+
+The constant side is assigned its known monochromatic
+trace offset at every certified contact. The changing
+side uses the same strict uniform interval test as before,
+omitting any uncertified label exclusions. The reduced
+graphs were found in the mixed-rotation parent graph and
+each contradiction is checked with three search nodes.
+The same standalone script verifies all intervals. These
+are partial one-dimensional covers, not elimination of
+either entire family.
+
 ### Global exclusion when both traces switch
 
 Assume a global weak six-coloring has the regular
