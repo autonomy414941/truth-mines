@@ -88,20 +88,23 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 #717 3D all alpha (f531a525).
 
-## Four summands (h = 4, all n ≥ 1): Lean-verified [4/3, 3/2] and roadmap for (1, 2]
+## Four summands (h = 4, all n ≥ 1): Lean-verified [61/50, 3/2] and roadmap for (1, 2]
 
-[Lean] Proved Gu's Conjecture 5.4 for h = 4, all n ≥ 1, and all a ∈ [4/3, 3/2] (`TruthMines.AdderFourth.Regime2b.uniform_maximizes_regime2b`, 6 modules under `TruthMines/AdderFourth/`, zero `sorry`, zero `native_decide`, standard axioms `[propext, Classical.choice, Quot.sound]`). The proof combines:
+[Lean] Proved Gu's Conjecture 5.4 for h = 4, all n ≥ 1, and all a ∈ [61/50, 3/2] (`TruthMines.AdderFourth.uniform_maximizes_regime2`, combining `Regime2a.uniform_maximizes_regime2a` on `[61/50, 4/3]` and `Regime2b.uniform_maximizes_regime2b` on `[4/3, 3/2]`, 8 modules on branch `adder-fourth`, zero `sorry`, zero `native_decide`, standard axioms `[propext, Classical.choice, Quot.sound]`, static submission gate PASS with 0 errors and 0 warnings). The proof combines:
 - Factored PSD-kernel tensorization (`MatrixReduction.lean`) and Cauchy–Schwarz log-convexity of K-energies across intermediate convolutions (`LogConvex.lean`), reducing all n ≥ 1 to a single-coordinate dual inequality.
-- A 3-point symmetric imaginary-multiplier kernel `u ∈ {0, ±i r}` (`Duality.lean`, `Param.lean`) whose second-derivative comparison eliminates fractional powers via exact rational moment identities and a pointwise Young/chord quadratic bound `t^(1+s) ≤ cA(s) + cB(s) t^2` (`Regime2.lean`).
-- Kernel-checkable fixed-point `ℤ`-scaled affine arithmetic (`Affine.lean`) certifying the resulting 8 scalar inequalities on 50 subintervals covering `a ∈ [4/3, 3/2]` via `decide`.
+- A 3-point symmetric imaginary-multiplier kernel `u ∈ {0, ±i r}` (`Duality.lean`, `Param.lean`) with kernel-checkable fixed-point `ℤ`-scaled affine arithmetic (`Affine.lean`).
+- Regime 2b (`Regime2.lean`, `a ∈ [4/3, 3/2]`, `q ∈ [3, 4]`): pointwise Young/chord quadratic bound `t^(1+s) ≤ cA(s) + cB(s) t^2`, certified via `decide` on 50 subintervals (`D = 300`).
+- Regime 2a (`Regime2a.lean`, `a ∈ [61/50, 4/3]`, `q ∈ [4, 61/11]`): pointwise Young bound `t^(2+s) ≤ (1 - s/2) t^2 + (s/2) t^4`, exact rational moment formulas up to order 6, quartic SOS reduction with Bernstein upper bounds over `u² + w² = 1`, certified via `decide` on 34 subintervals (`D = 300`).
 
 [computation] Numerical roadmap for extending h = 4 to the full range a ∈ (1, 2]:
-- `a ∈ [1.22, 4/3]` (Regime 2a): the same 3-point imaginary-multiplier kernel with a Young upper bound gives dual ratio ≤ 0.959 < 1 and can reuse `Affine.lean` + `Param.lean` directly.
-- `a ∈ [3/2, 1.70]` (Regime 2c): the same 3-point kernel with a Hölder upper bound gives dual ratio ≤ 0.9953 < 1.
-- `a ∈ (1, 1.25]` (Regime 1): a rational-parameter 5×5 PSD kernel `Q0 + b Q1` (explicit 1/50-rational entries in the Krawtchouk-orthogonal basis `e1=(4,-1,0,-1,4), e2=(0,3,-4,3,0), o1=(1,0,0,0,-1), o2=(0,1,0,-1,0)`) satisfies `min λ(K) ≈ 0.823`, `min λ(R)/b ≈ 0.0553 > 0`, and local Hessian ratio `≤ 0.9862 < 1`; needs a global dual bound on `(1, 1.25]`.
-- `a ∈ [1.901, 2]` (Regime 3): the DFT-5 kernel attains `sup = 1` with tail bound `≤ 1 - 0.121(2-a)` and normalized gap `+0.00855` at `a = 1.98`; needs a center-and-tail proof analogous to the h = 3 four-cycle proof, plus a bridge covering `a ∈ (1.70, 1.901)`.
+- `a ∈ [3/2, 1.86]` (Regime 2c): the same 3-point kernel's exact second-derivative ratio stays strictly `< 1` up to `a = 1.86` (`0.9757` at `1.50`, `0.9891` at `1.70`, `0.9937` at `1.80`, `0.9983` at `1.86`; crosses `1` between `1.86` and `1.88`). A 3-band analytic reduction eliminates 2D grids on `[3/2, 7/4]`:
+  - Band 1 (`|y/x| ≤ τ = 0.8/R`): negative-curvature Taylor bound `(1 + δ)^s ≤ 1 + s δ - c_neg δ^2` (`s = q - 2 ∈ (0, 1]`) plus `(1 + t^2)^(1 - s/2) ≤ 1 + (1 - s/2) t^2` yields a degree-3 Bernstein/AM-GM certificate in `(u², w²)` using only moments up to order 4, strictly positive up to `a = 1.80` (margin `+1.25` at `1.50`, `+0.10` at `1.75`, `+0.00086` at `1.80`).
+  - Band 2 (`y_cut ≤ y ≤ 0.55`, WLOG `x, y, w ≥ 0`): splitting `u ≥ 0` and `u ≤ 0` with negative-curvature bound on `k ∈ {1, 2, 3}` and separate quadratic tangents `(r_0, r_4)` on `k ∈ {0, 4}` gives ratio `≤ 0.995` up to `a = 1.75`.
+  - Band 3 (`0.55 ≤ y ≤ 1`): fixed symmetric per-`k` quadratic tangents give ratio `≤ 0.9997` up to `a = 1.85` (`≤ 0.981` up to `1.70`).
+- `a ∈ (1, 1.25]` (Regime 1): a rational-parameter 5×5 PSD kernel `Q0 + b Q1` (explicit 1/50-rational entries in the Krawtchouk-orthogonal basis `e1=(4,-1,0,-1,4), e2=(0,3,-4,3,0), o1=(1,0,0,0,-1), o2=(0,1,0,-1,0)`) satisfies `min λ(K) ≈ 0.823`, `min λ(R)/b ≈ 0.0553 > 0`, and local Hessian ratio `≤ 0.9862 < 1`; needs a global dual bound on `(1, 1.22]`.
+- `a ∈ [1.901, 2]` (Regime 3): the DFT-5 kernel attains `sup = 1` with tail bound `≤ 1 - 0.121(2-a)` and normalized gap `+0.00855` at `a = 1.98`; needs a center-and-tail proof analogous to the h = 3 four-cycle proof, plus a bridge covering `a ∈ (1.86, 1.901)` (5-point imaginary kernel `{0, ±i r1, ±i r2}` keeps local Hessian `< 0.9982` through `a = 1.95` and is a candidate for bridging).
 
-Next: complete the remaining regimes on `(1, 2]` (starting with `[1.22, 4/3]` and `[3/2, 1.70]` via the existing affine-arithmetic framework) or open a PR for the verified `a ∈ [4/3, 3/2]` milestone once ready.
+Next: formalize `Regime2c.lean` on `[3/2, 7/4]` via the 3-band analytic reduction above, then tackle Regime 1 (`(1, 1.22]`) and Regime 3 + bridge (`[1.75, 2]`) to complete h = 4 on all of `(1, 2]`.
 
 ## Five summands, all dimensions: orders [4/3, 11/8]
 
