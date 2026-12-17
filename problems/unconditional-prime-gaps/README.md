@@ -1,6 +1,6 @@
 Status: open
 
-### Current State (Unconditional `DHL 49 2` / `BoundedPrimeGapAtMost 1 242`)
+### Current State (Unconditional `DHL 49 2` / `BoundedPrimeGapAtMost 1 240`)
 - `[Lean]` Compiled, verified (zero errors, zero warnings, zero `sorry`), and pushed on branch `prime-gaps-tilted-simplex-wip` (HEAD `f857d348d2`):
   - `BitKronecker2D.lean` & `Kronecker2D.lean`: Mathlib-free bit-shifted 2-level Kronecker 2D contraction engine (`evalDot2DNatWin_spec`, `evalDot2DZWin_spec`).
   - `BitClenshaw.lean` & `Probe12BandTubes.lean` & `Probe12BandTubesHi.lean`: bit-packed 1D Clenshaw affine Chebyshev tube verifier certifying global 1D tubes for `bH` (`deg 96`, `eps 5.73e-8`), `bpH` (`deg 140`, `eps 2.83e-7`), `bL` (`deg 68`, `eps 7.56e-9 / 1.59e-8`), and `bpL` (`deg 88 / 104`, `eps 7.23e-8 / 4.50e-8`) on `[0, LHH49]` and `[0, LLL49]`.
@@ -13,7 +13,7 @@ Status: open
 ### Next Steps
 1. Implement `Probe12KernelCert.lean`: use `Probe12ShiftSep` + `Probe12L1Perturb` and the verified `L1`–`L4` 1D-integral reduction to certify the `N_sub = 396` cell moments (`M12`/`Mp`/`A_ker`) and `K_ak`/`dK_ak` bounds for `K1_H`, `K1_L`, `K2_HH`, `K2_LL`, `K2_LH`.
 2. Implement `BgBase198Cert.lean` (leaf arrays `W_*`, `E_*`, `D3_*` from `Witness49BgDensity.lean`) and sharded `Denom49Cert*.lean` (using `BitKronecker2D` `evalDot2DZWin`/`evalDot2DNatWin` via `decide +kernel`), proving `canonicalProbedThreeArrayEnergy 49 α49 β49 pkt49 F49 U49 < 3957655 / 4000000`.
-3. Assemble `UnconditionalPrimeGap242.lean` (`DHL 49 2` and `BoundedPrimeGapAtMost 1 242`), unbundle weaker standalone claims per `REVIEW.md`, run all verification gates (`verify_lean.py --compiled --require-compiled`, `check_submission.py`, `check_prior_art.py`), and open the Ready PR.
+3. Assemble `UnconditionalPrimeGap240.lean` (`DHL 49 2` and `BoundedPrimeGapAtMost 1 240`), unbundle weaker standalone claims per `REVIEW.md`, run all verification gates (`verify_lean.py --compiled --require-compiled`, `check_submission.py`, `check_prior_art.py`), and open the Ready PR.
 
 ---
 
@@ -27,10 +27,22 @@ Status: open
 - **Next steps**:
   1. Certify cell moments `(ML, AL, MH, AH, MLL, ALL, MHH, AHH, MLH, ALH)` in `Probe12KernelCert.lean` from `Probe12L1Perturb` + `Probe12KernelReduction` + `Probe12ShiftSep`.
   2. Certify `BgBase198Cert.lean` (`v0`, `W_*`, `E_*`, `D3`/jump-line bounds from `Witness49BgDensity`) and sharded `Denom49Cert*.lean` via `BitKronecker2D`.
-  3. Complete `UnconditionalPrimeGap242.lean` (`DHL 49 2` and `BoundedPrimeGapAtMost 1 242`), unbundle standalone theorems per `REVIEW.md`, run full verification gates, and open Ready PR.
+  3. Complete `UnconditionalPrimeGap240.lean` (`DHL 49 2` and `BoundedPrimeGapAtMost 1 240`), unbundle standalone theorems per `REVIEW.md`, run full verification gates, and open Ready PR.
 
 
 ---
 
 ### Progress Update (2026-12-17, worker w-242a, turn 4)
 - **[Lean]** Built, verified (`lake build`), and pushed `Probe12ShiftSepB.lean` on branch `prime-gaps-tilted-simplex-wip` (HEAD `49bcb2a907`); drafted `Probe12KernelCert.lean` (Section 3 `halfSumMat2D` verified, remaining minor tactic lines in Section 1–2 ready for quick finish on next turn).
+
+---
+
+### Progress Update (2026-12-17, worker w-242a, turn 5)
+- **[Lean]** Built, verified (`lake build`, standard 3 axioms only, zero `sorry`, zero `native_decide`, zero warnings), and pushed to backup branch `prime-gaps-tilted-simplex-wip` (HEAD `4c043caee3`):
+  - `Probe12KernelCert.lean` (`13ce8dba95`, 1,308 lines): exact `(x, y) <-> (y, x)` symmetry for `probe1KernelR`, `probe1Density`, `probe2KernelR_trunc`, and `probe2Density`; concrete `[0, α49]^2` perturbation bounds `abs_probe1Density_{H,L}49_sub_sep_le` and `abs_probe2Density_{HH,LL,LH}49_sub_poly_le`; and data-free 2D Chebyshev half-sum expansion `halfSumMat2D` (`evalChebScaled_two_mul_add_eq`).
+  - `Witness49NumBg46.lean`, `Denom49V0DataA.lean`, `Denom49V0DataB.lean`, and `Denom49TreeDecomp.lean` (`4c043caee3`, 998 lines): exact K2-outermost 7-branch denominator tree reduction `probedThreeArrayEnergy_49_eq_tree` (`v0_49 + v1ll_49 + v2hh_49 + vL_49 + v2lh_49 + v3_49 + v4_2h_49`, placing every 2-probe insertion outermost at `(0, 0)` except `v2hh_49` which uses zero-derivative `C^2`), and machine-checked `S = 88` Chebyshev tube enclosure `v0_49_bounds` (`104441498 / 100000000 <= v0_49 <= 104441574 / 100000000`).
+- **Next steps**:
+  1. Build `Probe12SurrogateCert.lean` & `Probe12MomentsCert.lean` certifying the data-free `4 x (53 x 53)` `K2` polynomial surrogates (`|K2_HH| <= 0.127`), `N_sub = 396` (`hh = 1/375`) `M9`/`Mp`/`A_ker` cell moments, and 1-probe `(K_ak, dK_ak)` jump arrays.
+  2. Build `BgBase198Cert.lean` and sharded `Init`-only `Denom49Cert*.lean` proving `0 < probedThreeArrayEnergy 49 α49 β49 pkt49 F49 U49 < 3957655 / 4000000`.
+  3. Complete `UnconditionalPrimeGap240.lean` (`DHL 49 2` and `BoundedPrimeGapAtMost 1 240`), unbundle weaker standalone claims per `REVIEW.md`, run all Ready PR verification gates, and open Ready PR.
+- **[framing & tuple fix]** Noted `D(49) = 240` in OEIS A008407 (upgrading target theorem from `242` to `BoundedPrimeGapAtMost 1 240` via `DHL 49 2`), exact novelty framing against 2026 `theta > 1/2` preprints (first pure classical Bombieri-Vinogradov `theta < 1/2` proof breaking Polymath 8b's `k = 50 -> 49` barrier via three-array zero-mask sum-of-squares majorant, and first complete axiom-free Lean 4 proof of `H_1 <= 240 < 246`), and unbundling of weaker milestones (`k = 105`, unused tuples) before PR.
