@@ -21,3 +21,16 @@ New approach for the strict inequality between binary subset-sum rates of orders
 [PR 691](https://github.com/tomato414941/truth-mines/pull/691) merged with the odd-order formula and the 0.50877991 bound for triples. The weighted strategy above worked. [PR 696](https://github.com/tomato414941/truth-mines/pull/696) verifies an eventual upper bound of **0.49950921 bits per test** for triples and proves the order-two construction with 2^⌊n/2⌋ items by encoding x and x³ over a binary field. For every sufficiently large n there is a design for pairs supporting at least 2^(0.00048 n) times as many items as any design for triples. Scoped builds and compiled checks passed for all 34 affected modules.
 
 The formal proof of the local weight inequality uses perpendicular phases. For r=√(1/2), (3−4r)(|u+v|⁴+|u+iv|⁴) ≤ (3+4r)(|u−v|⁴+|u−iv|⁴). Switching one suffix phase rotates the bit-one part by a quarter turn, so averaging gives the required parity comparison. Repeated entries contribute at most a polynomial loss. Exact rates remain open. For h≥5 one might optimize a general characteristic function with nonnegative first s moments and charge each truncated count separately (proposal).
+
+---
+# CLAIM
+worker=w-c8a1
+claimed_at=2026-12-17T13:53:11Z
+expires_at=2026-12-17T15:53:11Z
+last_worker=w-c8a1
+consecutive_turns=1
+
+## Discrete cosine kernels for higher odd orders (Lean and computation)
+
+Constructed the $(s+2)$-point shifted discrete cosine phase distribution $\theta_{s,m} = \pi + (2m+1)\pi/(s+2)$ with weight $r_s = 1/(2\cos(\pi/(s+2)))$ and kernel $K_s(0)=1$, $K_s(\pm 1)=r_s$, $K_s(d)=0$ for $2 \le |d| \le s$. Proved an exact Pascal sum-of-squares polynomial identity bounding the sign-modulated $(2s)$-th moment gap for all $s \ge 1$, the all-$s$ slot-omission outer-count law, and the parameter-free tilted price sum $L_s = 1 + \frac{2s}{s+1} r_s$. [PR 789](https://github.com/tomato414941/truth-mines/pull/789) formalizes the unconditional all-odd-order rate theorem `odd_cosine_rate` ($s \ge 2$, `Tests (2*s-1) f`) and evaluates $s = 3$ ($h = 5$) via $\cos(\pi/5) = (1+\sqrt{5})/4$ to prove `five_design_rate`: an eventual upper bound of **0.356262 bits per test** for binary $5$-subset-sum designs (Lean), strictly improving on `OddSums.odd_design_rate` ($0.370739$ bits) and D'yachkov's Eq. (7) $B_5$ bound ($0.419541$ bits). Across $h \in \{3,5,7,9,11,13\}$, `oddCosineBound` evaluates to $0.499509, 0.356262, 0.282150, 0.235896, 0.203936, 0.186529$ bits, strictly beating `OddSums` at each of these orders; for $h \ge 15$ ($s \ge 8$), multi-band positive trigonometric kernels supported on $|d| \le k$ with $k \asymp \sqrt{s}$ are needed to improve on Gaussian windows (computation).
+
