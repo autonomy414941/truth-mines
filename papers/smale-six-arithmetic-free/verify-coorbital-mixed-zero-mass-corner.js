@@ -206,15 +206,50 @@ function affineTest(tt,k){
  }
  return has(box(E)[0])?0:4;
 }
+function checkThird(H,K,k1,k2,raw,T,Fa){
+ const half=[.5,.5], Z=[zero,zero], acc=()=>{
+ const ks=[K,k1,cscale(k2,half),Z], ds=[H,unit,Z,Z];
+ const k3=cd(cn(fl(qa,[ds,ks])[3]),Fa(0,1)); if(!k3)return null;
+ ks[3]=k3;
+ return raw.map((a,i)=>{
+   const ts=[T[i][0],T[i][1],cscale(cn(T[i][4]),half),Z];
+   const t3=cd(cn(fl(ta,[ds,ks,ts])[3]),fp(ta,[H,K,a.B],[0,0,1]));
+   return t3?[...ts.slice(0,3),t3]:null;
+ });
+ };
+ const all=acc();if(!all||all.some(a=>!a))return false;
+ function M(a,b){return pm(a,b).slice(0,4);}
+ function I(a){
+  const x=cd(unit,a[0]);if(!x)return null;const b=[x];
+  for(let i=1;i<=3;i++){let p=Z;for(let j=1;j<=i;j++)p=ca(p,cm(a[j],b[i-j]));b.push(cn(cm(x,p)));}
+  return b;
+ }
+ function power(z,n){let a=unit;for(let j=0;j<n;j++)a=cm(a,z);return a;}
+ const conj=a=>a.map(cconj);
+ for(const v of [[1,0],[0,1],[1,1],[1,-1]]){
+  const a=all.map(q=>q.map((p,j)=>cm(p,power(point(v),j)))), q=a.map(t=>M(t,t)), w=q.map(I);
+  if(w.some(x=>!x))return false;
+  const B=w.map((_,i)=>M(w[(i+1)%3],conj(w[(i+2)%3])).map(z=>[z[1],zero]));
+  const P=a.map((t,i)=>M(t,B[i]));
+  let E=[Z,Z,Z,Z];
+  for(const [i,j,sg] of [[0,1,1],[0,2,-1],[1,2,1]]){
+   const x=I(q[j].map((z,k)=>cs(z,q[i][k])));if(!x)return false;
+   const e=M(M(P[i],P[j]),x);
+   E=E.map((z,k)=>sg===1?ca(z,e[k]):cs(z,e[k]));
+  }
+  if(Math.max(...E[3][0].map(Math.abs))>=(v[0]&&v[1]?550000:150000))return false;
+ }
+ return true;
+}
 function cornerBox(H, ref, subdiv=false){
  const D=rootJetsK(H,!subdiv);
  if(!D)return false;
  let num=0;
  for(const k of D){
   const t=rootJetsT(H,k);if(!t)return false;
-  const distinguished=k.box[0][0]>.15&&k.box[0][1]<.19&&k.box[1][0]>-.02&&k.box[1][1]<.02;
+  const distinguished=(ref?k.box[0][0]>.15&&k.box[0][1]<.19:k.box[0][0]>5&&k.box[0][1]<7)&&k.box[1][0]>-.02&&k.box[1][1]<.02;
   if((!subdiv||!distinguished)&&affineTest(t,k)){
-   if(subdiv&&!(k.box[1][0]>.02||k.box[1][1]<-.02))return false;
+   if(subdiv&&!(ref?(k.box[1][0]>.02||k.box[1][1]<-.02):k.box[0][1]<5))return false;
    continue;
   }
   if(subdiv){
@@ -225,7 +260,7 @@ function cornerBox(H, ref, subdiv=false){
     cp=t.find(a=>a.B[1][0]>(ref?.2:1)), cn0=t.find(a=>a.B[1][1]<(ref?-.2:-1));
   if(!c0||!cp||!cn0||new Set([c0,cp,cn0]).size!==3)return false;
   if(subdiv && !(c0.B[1][0]>-.2 && c0.B[1][1]<.2 &&
-     cp.B[0][1]<.4 && cn0.B[0][1]<.4))return false;
+     (ref?(cp.B[0][1]<.4 && cn0.B[0][1]<.4):(cp.B[0][0]>0 && cn0.B[0][0]>0))))return false;
   if(ref&&!subdiv){
    const R=[1.4142135623730947,1.4142135623730954];
    if(Q([R[0],R[0]])[1]>=2||Q([R[1],R[1]])[0]<=2)return false;
@@ -275,6 +310,7 @@ function cornerBox(H, ref, subdiv=false){
    const v=inv(sub(q[b],q[a]));if(!v)return false;
    const l=mul(mul(P[a],P[b]),v);E=ad(E,sg>0?l:neg(l));
   }
+  if(subdiv&&!ref){if(!checkThird(H,K,k1,k2,[c0,cp,cn0],T,Fa))return false;continue;}
   if(ref ? (E[3][0][1]>=-890 || Math.max(...E[4][0].map(Math.abs))>=1400)
          : (E[3][0][0]<=.9||Math.max(...E[4][0].map(Math.abs))>=.5))return false;
  }
@@ -284,11 +320,11 @@ const [qa, H, ref, wide]=JSON.parse(require('fs').readFileSync(0,'utf8'));
 if(!cornerBox(H,ref))throw Error('corner enclosure failed');
 console.log('zero-mass corner at d=1'+(ref?'+':'-')+'sqrt(2) excluded off the real axis');
 if(wide){
- const [[L,R],[Y,Z]]=wide, N=16;
- if(Y!==0||!ref)throw Error('widened chart requires upper reflected box');
+ const [[L,R],[Y,Z]]=wide, N=ref?16:128;
+ if(Y!==0)throw Error('widened chart requires upper reflected box');
  for(let i=0;i<N;i++)for(let j=0;j<N;j++){
   const x=i===0?L:L+(R-L)*i/N, xx=i===N-1?R:L+(R-L)*(i+1)/N;
-  if(!cornerBox([[x,xx],[Z*j/N,Z*(j+1)/N]],true,true))
+  if(!cornerBox([[x,xx],[Z*j/N,Z*(j+1)/N]],ref,true))
    throw Error('unresolved wide corner tile '+[i,j]);
  }
  console.log('wide corner: '+N*N+' derivative tiles');

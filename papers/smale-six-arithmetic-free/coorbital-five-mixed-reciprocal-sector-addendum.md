@@ -57,3 +57,20 @@ the entire closed rectangle with real part in [-.432,-.420] and
 imaginary part in [.0001,.001], and its conjugate. This leaves
 only the central strip below .0001 inside the local sector,
 except the previously certified small degree-drop box.
+
+## A seam rectangle around the reciprocal degree drop
+
+The updated local quotient replay uses |1/k|<2.5e-7 in the
+closed radius-1.4e-8 square at -3/7. Exact rational majorants
+still put the normalised triplet in the regular chart.
+The reciprocal continuation now joins that square to the
+whole rectangle with real endpoints -.42857151 and -.42857135
+and upper-height endpoints 0 and 8e-8. Run
+`node verify-coorbital-mixed-reciprocal-sector.js --seam`.
+It checks 173,543 rectangles (maximum depth 28) and transfers
+244 only when wholly inside the local square, restricting to
+its inward radius 1.39e-8. Reflection gives the lower half.
+Every accepted nontransfer leaf is required to avoid the exact
+degree-drop parameter, so that the original cubic degree count
+applies. The rectangle does not cover the larger low seam by
+itself; both side joins to the earlier reciprocal strips remain.

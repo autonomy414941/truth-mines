@@ -114,3 +114,40 @@ The derivative bounds on the selected sheets hold on every tile,
 even when the ordinary exclusion could already apply there.
 Therefore the earlier integration argument applies throughout
 the enlarged rectangle; conjugation gives the lower half.
+
+### The negative corner: third-derivative expansion
+
+At 1-sqrt(2), direct second-derivative interval enclosures lose
+their sign as the tile grows. The enlarged verifier instead
+certifies the third derivatives of the real energy using
+truncated Taylor jets. The coefficient for each of the
+directions (1,0), (0,1), (1,1), (1,-1) is computed by
+successive implicit division by the nonzero simple-root
+derivative of F and then of the reconstruction polynomial.
+Conjugation of the jet is along a real path. The bounds on
+the absolute real cubic coefficient are 150,000 on the two
+coordinate directions and 550,000 on the two diagonal directions.
+The distinction between a cubic coefficient and its derivative
+is a factor 6.
+
+Polarisation gives |E_xxy| and |E_xyy| at most 1,400,000:
+the difference of the diagonal derivatives minus twice the
+vertical one is 6 E_xxy; the sum minus twice the horizontal
+one is 6 E_xyy. Every point in the checked upper rectangle is
+within 2.01e-7 in each coordinate of the anchor. The exact
+Taylor identities E_yx(0,0)=-1170+828 sqrt(2)>.96 and
+E_yy(0,0)=0 therefore imply E_yx>.39 and |E_yy|<.47 throughout.
+The checked phase bounds |G_x|<.6 and |G_y|>.9 force
+|y|<(2/3)|x| at an off-axis phase zero, just as before.
+Since .39>(2/3)*.47, the same integration excludes an
+energy zero there. Conjugation gives the lower half.
+
+All 16,384 tiles retain the same uniquely labelled analytic
+sheets (one k root with 5<Re k<7 and |Im k|<.02, the two
+other sheets separated by Re k<5). The distinguished t roots
+are in distinct regions: Re t<-2 with |Im t|<.2, and Re t>0
+with respectively Im t>1 and Im t<-1. The resulting square
+has radius 1/5,000,000 and lies inside the checked rectangle.
+The ordinary interval test still loses precision in part of
+the outer join, so the larger corner window is not claimed
+fully excluded.

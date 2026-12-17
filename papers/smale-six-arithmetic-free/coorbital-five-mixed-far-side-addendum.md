@@ -254,3 +254,26 @@ The continuation `node verify-coorbital-mixed-middle-height.js
 33 transfers to this new local chart, maximum depth 24.
 The remaining central collar has `-1/2<Re d<-1/4`,
 and still includes the low reciprocal degree-drop region.
+
+### Working joins in the last collar (backup, not a boundary theorem)
+
+The author-verified local improvements are the negative corner
+radius 1/5,000,000 (third-derivative enclosure) and the small
+degree-drop seam rectangle (reciprocal chart). The remaining
+ordinary tests are grouped as `--negative-join`; the chosen
+panel boundaries deliberately leave an explicit window
+`-.414224 < Re d < -.414203, 0 < |Im d| < .00001` at the
+negative corner and leave the larger reciprocal seams to the
+dedicated chart. These test modes are not a proof outside the
+listed panels, a certificate of all boundary cases, or
+a positive interior mass theorem.
+
+The relevant obstruction in the corner window is loss of precision
+after cancellation in the real energy, not a discovered pole.
+A next test is to use a higher-precision ball verifier with exact
+dyadic rectangles and certified Newton seeds on unjoined leaves,
+or to verify the real blow-up pair (G,E/y) directly. The reciprocal
+sheet must count all finite and reciprocal roots and still connect
+outward to the pre-existing sector strips. An independent check
+must validate both the certificate arithmetic and the reduction
+from actual positive central-configuration fibres.

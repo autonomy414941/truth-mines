@@ -279,8 +279,9 @@ function minusOneRegular(D,anchor){
 }
 const minusChart=process.argv.includes('--minus-one-local');
 const leftCore=process.argv.includes('--central-left');
+const negativeJoin=process.argv.includes('--negative-join');
 const central=process.argv.includes('--central-join');
-const lowPositive=central||leftCore||minusChart||process.argv.includes('--positive-collar');
+const lowPositive=negativeJoin||central||leftCore||minusChart||process.argv.includes('--positive-collar');
 const modulusRatio=lowPositive||process.argv.includes('--positive-side') ? .03 : .0098;
 function scanPositive(a,cs,mh=66){const st=[a.concat(0)],bad=[];let n=0,sk=0,max=0;while(st.length){const [a,b,c,d,h]=st.pop();if(cs.some(([x,y,r])=>a>=up(x-r)&&b<=dn(x+r)&&c>=up(y-r)&&d<=dn(y+r))){sk++;continue;}n++;max=Math.max(max,h);const D=[[a,b],[c,d]];
  if(minusChart?(minusOneRegular(D,false)||minusOneRegular([[a,b],[0,d]],true)):
@@ -289,6 +290,12 @@ if(minusChart){
  scanPositive([-1.0035,-.9965,0,.0035],[]);
 }else if(leftCore){
  scanPositive([-2,-.5,0,.25],[[-1,0,.00349]]);
+}else if(negativeJoin){
+ const branch=[[-.41157521996981505,0,1.9e-8]];
+ for(const D of [[-.5,-.4375,0,.25],[-.4375,-.40625,.008,.25],
+  [-.40625,-.25,0,.25],[-.4375,-.432,0,.008],
+  [-.42,-.414224,0,.008],[-.414203,-.40625,0,.008],[-.414224,-.414203,.00001,.008]])
+  scanPositive(D,branch);
 }else if(central){
  const boxes=[[1.3431108749033638,1.4739544993991458,.8e-9],
   [1.825542369812991,.1277118490649528,3.9e-6],[1.5590730148023937,1.2046349259880293,3.9e-6]];

@@ -116,6 +116,9 @@ if(!centres.some(a=>up(Math.abs(a[0]-2.882219503534653))<1e-10
 if(!centres.some(a=>up(Math.abs(a[0]-1.3431108749033638))<1e-10
  &&up(Math.abs(a[1]-1.4739544993991458))<1e-10))
  throw Error('missing central local transfer centre');
+if(!centres.some(a=>a[0]>-.42&&a[0]<-.4&&up(Math.abs(a[0]+.41157521996981505))<1e-10
+ &&up(Math.abs(a[1]))<1e-10))
+ throw Error('missing negative-join branch transfer centre');
 function cover(P,seeds,first=1e-10){
  let ans=[];
  for(const [x,y,m] of seeds){
@@ -159,13 +162,13 @@ const dq=cover(DP,centres.map(a=>[...a,1]));
 if(dq.length!==7||dq.some(a=>a[1]>dr))throw Error('degree seven disks');
 const stats=[0,0,0,0];
 for(let j=0;j<11;j++){
- const d=j<7?rect(dq[j][0],dq[j][0][0]<-.4 && dq[j][0][0]>-.42 ? 2e-8 : dr):j===7?rect([3,0],dr):j===8?rect([-1,0],dr):j===9?[A(D([-3,-3],[7,7]),[-1.5e-9,1.5e-9]),[-1.5e-9,1.5e-9]]:rect([4,0],dr);
+ const d=j<7?rect(dq[j][0],dq[j][0][0]<-.4 && dq[j][0][0]>-.42 ? 2e-8 : dr):j===7?rect([3,0],dr):j===8?rect([-1,0],dr):j===9?[A(D([-3,-3],[7,7]),[-1.4e-8,1.4e-8]),[-1.4e-8,1.4e-8]]:rect([4,0],dr);
  const p=quotientPoly(d),row=data[j];
  const count=row.reduce((a,b)=>a+b[2],0);
  if(count!==(j===9?2:3))throw Error('second-level incomplete');
  const ks=cover(p,row.map(a=>a.slice(0,3)));
  if(j===9){
-  const rr=8e-8;
+  const rr=2.5e-7;
   if(!certify(shifted(p.slice().reverse(),[0,0]),rr))throw Error('infinity root');
   for(const [c,r] of ks){
    const Z=cs(unit,cm(rect(c,r),rect([0,0],rr)));

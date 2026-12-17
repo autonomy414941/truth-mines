@@ -92,5 +92,22 @@ if ref:
     radius=Fraction(1,32768)
     assert (Fraction(lo)-1+radius)**2<2<(Fraction(hi)-1-radius)**2
     wide=[[lo,hi],[0,float(radius)]]
+else:
+    lo,hi,y=-.414213762374,-.414213362372,2.00001e-7
+    radius=Fraction(1,5000000)
+    assert (1-Fraction(hi)+radius)**2<2<(1-Fraction(lo)-radius)**2
+    assert Fraction(y)>radius
+    assert (1170+Fraction(96,100))**2 < 2*828**2
+    # The third derivatives in coordinate directions and diagonal directions
+    # are at most 6 times the respective Taylor-coefficient limits.
+    axial, diag = 6*150000, 6*550000
+    mixed = Fraction(axial+diag,3)
+    extent = Fraction(201,10**9)
+    assert (1-Fraction(lo)-extent)**2<2<(1-Fraction(hi)+extent)**2
+    assert Fraction(y)<extent
+    assert Fraction(96,100)-2*mixed*extent > Fraction(39,100)
+    assert (mixed+axial)*extent < Fraction(47,100)
+    assert Fraction(39,100)>Fraction(2,3)*Fraction(47,100)
+    wide=[[lo,hi],[0,y]]
 run(["node",str(Path(__file__).with_name("verify-coorbital-mixed-zero-mass-corner.js"))],
     input=json.dumps([qa,H,ref,wide]),text=True,check=True)

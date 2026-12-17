@@ -59,5 +59,15 @@ for a in list(dr)+misc:
  out.append(line)
 pzero=[[[float(t.real),float(t.imag)] for t in np.roots([1,0,1,-1j*v])]
        for v in [np.sqrt(2)/3,1/np.sqrt(7)]]
+from fractions import Fraction as Q
+rr, rho = Q(25,10**8), Q(17,10**4)
+assert rr*Q(43,100) < Q(476,10**5)**3
+assert rr*rr/Q(2,5) < Q(55,10**6)**3
+assert Q(476,10**5)*(1+rho)+Q(55,10**6)*(1+rho)**2 < Q(1,200)
+assert rho*(Q(1732,1000)-rho)**2 > Q(1,200)
+assert Q(1732,1000)**2 < 3
+assert 2*rho/(1-rho)<Q(1,280)
+assert Q(2,5)**2 < (Q(3,7)-Q(14,10**9))**2
+assert (Q(3,7)+Q(14,10**9))**2+Q(14,10**9)**2 < Q(43,100)**2
 run(["node",str(Path(__file__).with_name("verify-coorbital-mixed-cubic-quotient.js"))],
  input=json.dumps([cf,dc,out,pzero]),text=True,check=True)

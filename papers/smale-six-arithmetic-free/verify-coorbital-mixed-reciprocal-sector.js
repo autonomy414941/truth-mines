@@ -206,19 +206,27 @@ function test(D){
  const t=rootJetsT(D,z,scaled);
  return !!(t&&affineTest(t,z));
 }
-function run(region,emit){
- const todo=[region.concat(0)];let n=0,max=0;
+function run(region,emit,local=false){
+ const todo=[region.concat(0)];let n=0,max=0,skip=0;
  while(todo.length){
-  const [a,b,c,d,h]=todo.pop(),D=[[a,b],[c,d]];n++;max=Math.max(max,h);
-  if(test(D))continue;
+  const [a,b,c,d,h]=todo.pop(),D=[[a,b],[c,d]];
+  const x=-3/7,r=1.39e-8;
+  if(local&&a>=up(x-r)&&b<=dn(x+r)&&c>=0&&d<=dn(r)){skip++;continue;}
+  n++;max=Math.max(max,h);
+  if((!local||c>0||b<dn(x)||a>up(x))&&test(D))continue;
   if(h>=30)throw Error('unresolved '+[a,b,c,d]);
   if(b-a>=d-c){const m=(a+b)/2;todo.push([a,m,c,d,h+1],[m,b,c,d,h+1]);}
   else{const m=(c+d)/2;todo.push([a,b,c,m,h+1],[a,b,m,d,h+1]);}
  }
- emit(n,max);
+ emit(n,max,skip);
 }
 
+if(process.argv.includes('--seam')){
+ run([-.42857151,-.42857135,0,8e-8],(n,h,m)=>console.log('reciprocal seam:',n,'tests;',m,'local transfers; maximum depth',h),true);
+}else{
 run([dn(-.432),up(-.42),dn(.001),up(.008)],(n,h)=>console.log('reciprocal overlap rectangle:',n,'tests; maximum depth',h));
 for(const [a,b] of [[-.432,-.430],[-.423,-.420]])
  run([dn(a),up(b),0,up(.001)],(n,h)=>console.log('real-axis connection:',n,'tests; maximum depth',h));
 run([dn(-.432),up(-.420),dn(.0001),up(.001)],(n,h)=>console.log('reciprocal lower band:',n,'tests; maximum depth',h));
+
+}
