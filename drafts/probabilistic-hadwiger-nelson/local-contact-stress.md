@@ -667,3 +667,87 @@ bipartiteness is not a shortcut. The unresolved conversion is
 specifically one preserving six labels and their category
 regularity, not one requiring all unit directions at the
 outset.
+
+## Why finite directional compactness does not establish Baire regularity
+
+For a finite family of rational unit displacements, let \(M\) be
+a common positive odd denominator. Such a denominator exists:
+a rational unit vector in primitive integer form has an odd
+hypotenuse and numerators of opposite parity. Then
+\[
+        (x,y)\longmapsto
+        \big(\lfloor Mx\rfloor+\lfloor My\rfloor\big)\bmod 2
+\]
+is a proper Borel two-colouring of that finite direction graph:
+a displacement \((a/M,b/M)\) changes the two floors by integers
+whose sum is odd. On the other hand the graph with *all*
+rational unit displacements has no Baire two-colouring, as
+the open-representative argument would then give a proper
+two-colouring for every unit displacement, contrary even to
+the equilateral triangle. Consequently preserving the Baire
+property under compactness over increasing direction families
+fails for this very graph. This does not separate measurable
+and Baire six-colourability.
+
+The loss of a stable open region at two colours is quantitative
+already for three displacement directions. For odd positive
+\(n\ge3\), write \((2+\sqrt3)^n=X+Y\sqrt3\). Then
+\(X^2-3Y^2=1\) and \(X\equiv2\bmod3\), since the \(X\)
+coordinate is multiplied by \(2\) modulo \(3\) on each step.
+Put \(a=(X-2)/3\), \(b=2a+1\), \(c=Y\); then
+\(a^2+c^2=b^2\). The three displacements
+\[
+        (1,0),\qquad (-a/b,c/b),\qquad (-a/b,-c/b)
+\]
+are unit and sum to \((1/b,0)\). Any proper two-colouring
+must change colour under each of the three shifts, hence under
+their sum. Its monochromatic open disks have radius at most
+\(1/(2b)\). The floor example attains this radius. Since
+\(b\to\infty\), even finite direction systems have no uniform
+two-colour scale of open stability.
+
+## A terminal-arity obstruction for the six-colour regularization route
+
+Suppose there is a weak measurable proper six-colouring, with
+colour classes \(A_i\). Fix finitely many density-one points
+\(x_j\) of prescribed classes \(A_{i_j}\). At scale \(r\)
+write \(\eta_j=1-|A_{i_j}\cap B_r(x_j)|/(\pi r^2)\).
+For any finite embedded exact unit graph, prescribe label
+\(i_j\) at each of its \(m_j\) designated terminals in
+\(B_{r/2}(x_j)\). If
+\[
+                           \sum_j m_j\eta_j<1/4 ,
+\]
+the finite prescribed graph is six-colourable. The
+prescription may include the centres themselves if those
+vertices are present. For a common displacement \(t\) in
+\(B_{r/2}(0)\), each terminal of type \(j\) has forbidden
+translations of area at most \(\pi r^2\eta_j\). The union
+bound leaves positive area for satisfying all prescribed
+labels at once. For each exact unit edge the bad translations
+have measure zero: weak measurable properness gives this for
+almost every direction, and local translation continuity in
+\(L^1\) extends the vanishing fixed-direction pair defect to
+all directions, as in
+[The Euclidean plane is not five-colorable, Theorem 1.3](https://github.com/openai/math/tree/main/preprints/The-Euclidean-plane-is-not-five-colorable-September-23-2026).
+Removing those finitely many null sets leaves a proper finite
+colouring of the translated pattern.
+
+Consequently an obstruction to putting a single monochromatic
+open ball at a fixed density-one point, at arbitrarily small
+radii, must require unboundedly many preassigned terminals.
+Indeed, if such an open-ball prescription cannot be extended
+to a proper six-colouring, compactness of the full colour
+assignment space provides a finite exact graph whose
+terminals in that ball are forced to have the prescribed
+colour and for which the constraints fail. The inequality
+above gives a lower bound on the number of terminals in
+every such certificate. Conversely, a uniform bound on the
+terminal arity of minimal obstructions, independent of the
+small radius (with the centre and label fixed), would already
+force a proper six-colouring with a nonempty monochromatic
+open ball. The same applies to simultaneously anchored
+balls at any fixed finite density-one set. It does not, by
+itself, produce a dense family of compatible balls with
+fixed positive radii. No terminal-arity bound of this sort
+has been established here.
