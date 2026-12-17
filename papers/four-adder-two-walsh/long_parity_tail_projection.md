@@ -125,3 +125,21 @@ Similarly in the weighted means E sqrt(R_c) U2 and E sqrt(R_c) U4, the column fa
 ```
 
 The numerical constants satisfy |B|,C<A/2, |B|>1/16, C>1/64, A/3>1/32. Hence the ratio of 2|E U1 U3| to the lower bound for E U1^2 is at most 2^(14d+1+3L-m+20k)<1/2 under the stated condition. The lower curvature bound from phi(x)=x^(3/2) on [0,2^(4d)(N+1)^4] gives a quadratic gain at least 3*2^(-9d-2L) A^m||q||_2^2. The cost of the tangent term is at most (21/2)2^(5d+3L+24k-m) A^m||q||_2^2. Our sufficient condition makes the former strictly larger. This is an analytic comparison, not independently reviewed or Lean-checked.
+
+## Removing arbitrary sparse high-degree tail spectra
+
+A further variant drops the near-full support condition. Keep the same arbitrary core baseline r and the nonnegative input r+q with no constant tail Fourier mode in q. Let s be the minimum degree of a nonzero tail Walsh mode, N their number, and L=ceil(log_2(N+1)). At four rows and order 3/2, independent fair replacement of the tail strictly improves the entropy when q is nonzero and
+```
+s >= 32d+10L+20.
+```
+This imposes no intersection, degree-band, affine-hyperplane or absence-of-relations hypothesis on the supports. It gives an alternative sufficient bound, not necessarily sharper than the preceding specialized bound.
+
+Write T=sum_S A^|S| ||g_S||_2^2. The first-row term still satisfies E U1^2>=2^(-7d) T by tail orthogonality and the core Mahler bound. To control every cross term E U1 Uj, j=2,3,4, and every weighted mean E sqrt(R_c) Uj, a tuple of labels must have xor zero by tail reflection. At each coordinate its multiplicity l is 0, 2 or 4 (the total number of labels is at most five). A cross-term column moment with multiplicity 2 is A or B; with multiplicity 4 it is -A/3 or C. The corresponding mean moments are B and C. Thus the absolute moment bound at multiplicity 2 is A, and at multiplicity 4 it is A/2. Charge the first two tail labels selected for L2 estimates to this column. If v of those two labels occur there, the bound is at most
+```
+A^(v/2) 2^(-(l-v)/2)
+```
+because A<1/2. The product over columns charges A^(|S1|/2+|S2|/2) to the selected labels and a factor at most 2^(-s/2) to each remaining label. This argument includes repeated labels and is the reason a short additive relation need not be excluded. The j=1 weighted mean vanishes by its nonconstant tail character.
+
+Use the same core sup bounds as above, selecting one g in each factor for cross terms, or two in the single factor for mean terms. Apply Cauchy–Schwarz to the selected label sums after the A charges. Each E U1 Uj is bounded by 2^(7d) N^j 2^(-s/2) T, and each weighted mean for j>=3 by 2^(5d) N^(j-1) 2^(-s/2) T. For j=2 in the mean, the labels must coincide, and |B|^|S|<=A^|S| 2^(-s), giving the stronger bound 2^(5d-s) T. In particular the common conservative bounds with N replaced by 2^L and exponents 4L (for cross) and 3L (for means) suffice.
+
+The full squared increment can be bounded by retaining 16 E U1^2 and its cross terms with the rest; the square of the rest is nonnegative. Under the threshold, the total possible cross loss is less than half the first squared term, since its ratio is bounded by (11/2) 2^(14d+4L-s/2). As above the lower curvature correction is then at least 3*2^(-9d-2L) T. The tangent loss is at most (33/2)2^(5d+3L-s/2) T and strictly smaller. This proves the comparison with no odd/even split for the full square. The mathematical proof is analytical and not independently reviewed.
