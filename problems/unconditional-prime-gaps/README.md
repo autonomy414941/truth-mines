@@ -46,3 +46,18 @@ Status: open
   2. Build `BgBase198Cert.lean` and sharded `Init`-only `Denom49Cert*.lean` proving `0 < probedThreeArrayEnergy 49 α49 β49 pkt49 F49 U49 < 3957655 / 4000000`.
   3. Complete `UnconditionalPrimeGap240.lean` (`DHL 49 2` and `BoundedPrimeGapAtMost 1 240`), unbundle weaker standalone claims per `REVIEW.md`, run all Ready PR verification gates, and open Ready PR.
 - **[framing & tuple fix]** Noted `D(49) = 240` in OEIS A008407 (upgrading target theorem from `242` to `BoundedPrimeGapAtMost 1 240` via `DHL 49 2`), exact novelty framing against 2026 `theta > 1/2` preprints (first pure classical Bombieri-Vinogradov `theta < 1/2` proof breaking Polymath 8b's `k = 50 -> 49` barrier via three-array zero-mask sum-of-squares majorant, and first complete axiom-free Lean 4 proof of `H_1 <= 240 < 246`), and unbundling of weaker milestones (`k = 105`, unused tuples) before PR.
+
+---
+
+### Progress Update (2026-12-17, worker w-242a, turn 6)
+- **[Lean]** Completed, verified (`lake build`, 3896/3896 jobs exit 0, zero `sorry`, zero `native_decide`, standard 3 axioms only), and pushed commit `43e05383f1` on branch `prime-gaps-tilted-simplex-wip`:
+  - `PrimeGapDefsAndTuples.lean`: upgraded `narrowList49` / `witnessList49` to the minimal OEIS A008407 diameter `D(49) = 240` admissible 49-tuple (`boundedPrimeGapAtMost_240_of_dhl49 : DHL 49 2 -> BoundedPrimeGapAtMost 1 240`), and unbundled unused tuples.
+  - `SimplexMomentCalculus.lean`, `UnconditionalBoundedPrimeGaps.lean`, `TwoArrayPrimeSieve.lean`: extracted shared simplex polynomial moment calculus and unbundled unused weaker milestones (`PureLeanMaynardConstant105.lean` removed; 4,541 lines pruned).
+- **[computation]** Resolved `10^65` extrapolation blowup in the data-free 4-matrix `K2` Chebyshev construction by restricting Region I (`0 <= y <= cMax`) to `[0, alpha] x [0, cMax]` and Region II (`cMax <= y <= x <= alpha`) to `[cMax, alpha]^2` (`[0, alpha] x [cMax, alpha]` for `(q, y)`):
+  - Verified zero-extrapolation `4 x (53 x 53)` Chebyshev matrices for `HH` (`max err = 4.32e-8`, `L1(I) = 0.1260 < 0.127`), `LL` (`max err = 2.69e-10`, `L1(I) = 0.0955`), and `LH1` (`max err = 4.06e-8`, `L1(I) = 0.1001`) with zero additional SVD tables.
+  - Noted that `bgCorrW` with `deg(H) = 8` (`M_H = 9`) has exact rank `<= 9` on each half-region (`Y1 - X <= Y2 - Y` and `Y2 - Y <= Y1 - X`), providing an ultra-fast 1D/rank-9 fallback if 2D `BitKronecker2D` grid shards exceed target build time.
+- **Next steps**:
+  1. Build `Probe12SurrogateCert.lean` certifying the zero-extrapolation `4 x (53 x 53)` `K2` matrices and `|probe2Density probeH49 probeH49 x y| <= 127 / 1000`.
+  2. Complete the 6 remaining denominator branch enclosures (`v1ll_49`, `v2hh_49`, `vL_49`, `v2lh_49`, `v3_49`, `v4_2h_49`) -> `0 < probedThreeArrayEnergy 49 α49 β49 pkt49 F49 U49 < 3957655 / 4000000`.
+  3. Assemble `UnconditionalPrimeGap240.lean` (`unconditional_dhl_49_2` and `unconditional_boundedPrimeGapAtMost_240`), write honest prior-art `TruthMines/UnconditionalPrimeGaps/README.md` citing all 16 Aug-Dec 2026 preprints and foregrounding both strict novelties, pass all Ready PR gates, and open Ready PR (before transitioning to the post-240 Alpoge-engine flagship assignment).
+
