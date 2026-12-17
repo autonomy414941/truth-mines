@@ -151,3 +151,63 @@ has radius 1/5,000,000 and lies inside the checked rectangle.
 The ordinary interval test still loses precision in part of
 the outer join, so the larger corner window is not claimed
 fully excluded.
+
+### Exact Cauchy certificate for the whole negative-corner window
+
+There is a separate, exact-arithmetic proof for the closed
+square of radius 11/1,000,000 about 1-sqrt(2), excluding the
+real axis (treated by the separate real-axis result).
+This covers the entire previously unjoined corner window
+with real endpoints -.414224, -.414203 and |Im d|<=.00001.
+It does not use floating-point tiles or any bounds they produce.
+
+The verifier `python3 verify-coorbital-mixed-negative-corner-cauchy.py`
+uses the exact field Q(sqrt(2),i). Rouché comparison to the
+linear term on an explicit root circle counts each of the
+three k sheets. On the other two sheets it reconstructs all
+three t roots by disjoint circles; those circles are strictly
+in Re(1/t²)>0, contradicting the positive reciprocal moment.
+
+On the distinguished sheet, put h=d-(1-sqrt(2)). The analytic
+k root and the three labelled analytic t roots exist on
+|h|<=1/4000: the k circle has radius 1/4 and the t circles
+have radius 1/10. For each circle the verifier shifts the
+polynomial, bounds the modulus of every coefficient by
+rational intervals, and checks the linear term dominates the
+sum of the others. Single-root counting with multiplicities
+justifies implicit lifting. In x,y coordinates h=x+iy;
+complexification uses both x+iy and x-iy, so the functions
+extend to the bidisk |x|,|y|<=1/8000. The root disks bound
+both t and the independent conjugate series. Triangle bounds
+on the weight normal and the energy denominators give finite
+bidisk majorants M for each exact phase and energy function.
+
+The verifier builds Taylor polynomials through total degree 18.
+It first lifts the holomorphic roots by implicit division,
+checks the truncated defining identities exactly, and substitutes
+x+iy. Multiplication, conjugation along real x,y, and exact series
+inversion then give the Taylor coefficients of the actual
+phase and real energy functions. If n is total degree and m
+is derivative order, the discarded degree-n contribution on
+the target square is at most
+`M (n+1) n^m r^(n-m) / (1/8000)^n` for r=11/1,000,000.
+The script sums a certified geometric majorant beginning at
+n=19, and adds rational bounds for the finite terms. It checks
+the two minority-zero phase signs directly; all other phase
+zeros obey |y|<(2/3)|x| by |G_x|<.6 and |G_y|>.9.
+
+For the distinguished sheet on the real trace, k is real and
+the two nonreal t labels are conjugate; the other is real.
+Conjugation followed by the label transposition sends the
+alternating energy to its negative conjugate, so E(x,0)=0
+identically, not merely through the computed degree. The exact
+center identity gives E_y(0,0)=0. The derivative bounds
+E_yx>3/4 and |E_yy|<1/4 on the target square show, by integrating
+as in the earlier local proof, that an off-axis phase zero
+cannot also have E=0. All sheets are therefore covered.
+
+This is an arithmetic replay of a direct exact certificate for
+the local quotient exclusion. The reductions from physical
+six-body fibres and other quotient charts are separate; the
+certificate does not establish unrestricted six-body finiteness
+and has not had independent review.

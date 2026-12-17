@@ -74,3 +74,60 @@ Every accepted nontransfer leaf is required to avoid the exact
 degree-drop parameter, so that the original cubic degree count
 applies. The rectangle does not cover the larger low seam by
 itself; both side joins to the earlier reciprocal strips remain.
+
+## Exact connection of the degree-drop region to both side strips
+
+The earlier tiny reciprocal seam can now be bypassed. Let
+`d0=-3/7`, `e=1/k`, and choose `u^3=d0 e`. Rescale
+`tau=C^2 t=s z` with `C^3=e`, `s^3=d0`, and `u=Cs`.
+The reconstruction is then
+`z^3-(u^2/d0) z^2+(d/d0)u z-d/d0=0`.
+On |d-d0|<=1/40000, the reverse quotient polynomial has exactly
+one small e root with |e|<(1/20)^3/|d0|. Two separate k disks
+account for the finite sheets, including the exact degree drop,
+and their reconstructions have Re(1/t²)>0 throughout. Away
+from d=d0 the small e root is nonzero; its inverse is disjoint
+from both finite k disks and counts the third sheet.
+
+The reverse polynomial gives a unique analytic d(u³) on
+|u|<=4/25, with |d-d0|<3/1000 and real coefficient symmetry.
+Rouché against z³-1 places the three z roots in disjoint
+radius-3/20 disks at the cube roots of unity. Across the larger
+u disk none of the associated energy denominators vanishes.
+This bounds the complexified real energy E(u,v) on the
+bidisk with v independent of u and with v=conj(u) on the
+physical slice. The definition is the same cyclic reciprocal
+normal and real alternating edge sum; common rescaling from
+t to z does not change whether E vanishes.
+
+The exact symmetries give a stronger condition than a
+numerical energy interval at each rectangle. If zeta is a
+primitive cube root of unity, u->zeta u rotates all z roots by
+zeta² and cyclically permutes their labels, preserving E.
+Conjugation swaps the two nonreal central labels and negates E.
+Consequently coefficients of E(u,v) have indices differing
+by a multiple of 3 and satisfy c_ab=-c_ba. This is an exact
+all-orders consequence of the symmetries, not inferred from
+the Taylor truncation. For a>b, the factor
+`(u^a v^b-u^b v^a)/(u^3-v^3)`
+is a sum of (a-b)/3 monomials of total degree a+b-3. Hence
+E has factor u³-v³; the exact degree-16 jet and the bivariate
+Cauchy tail bound show that its cofactor cannot vanish for
+|u|,|v|<=1/20. The leading absolute lower bound is above .408,
+and the sum of variation and the tail is below .045.
+
+Thus the necessary real-energy equality on the reciprocal
+sheet forces u³ real and then, by uniqueness and real
+coefficients of the recovered d branch, d real. The previously
+verified real-axis result handles those parameters separately.
+Run `python3 verify-coorbital-mixed-reciprocal-cauchy.py` to
+check the exact root contours, field jets, tail estimate and
+inscribed rectangle at the join. This proof does not require
+the earlier tiny seam replay.
+
+The three complementary rectangles are checked by
+`node verify-coorbital-mixed-reciprocal-sector.js --outer-seams`.
+They take 5,851, 6,625, and 1,255 tests, respectively, at maximum
+depths 23, 25, and 17. Together with the inscribed rectangle
+of the new exact disk they cover the entire previously omitted
+low sector between the two old real-axis connection strips.

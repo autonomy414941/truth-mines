@@ -223,6 +223,10 @@ function run(region,emit,local=false){
 
 if(process.argv.includes('--seam')){
  run([-.42857151,-.42857135,0,8e-8],(n,h,m)=>console.log('reciprocal seam:',n,'tests;',m,'local transfers; maximum depth',h),true);
+}else if(process.argv.includes('--outer-seams')){
+ const L=-.42858843,R=-.42855443,Y=.000017;
+ for(const a of [[-.43,L,0,.0001],[R,-.423,0,.0001],[L,R,Y,.0001]])
+  run(a,(n,h)=>console.log('reciprocal outer seam:',JSON.stringify(a),n,'tests; maximum depth',h));
 }else{
 run([dn(-.432),up(-.42),dn(.001),up(.008)],(n,h)=>console.log('reciprocal overlap rectangle:',n,'tests; maximum depth',h));
 for(const [a,b] of [[-.432,-.430],[-.423,-.420]])

@@ -277,3 +277,9 @@ sheet must count all finite and reciprocal roots and still connect
 outward to the pre-existing sector strips. An independent check
 must validate both the certificate arithmetic and the reduction
 from actual positive central-configuration fibres.
+
+**Superseding coverage.** The previously unjoined windows are now
+covered by the two exact Cauchy certificates and the three outer
+reciprocal panels; see the [full quotient coverage addendum]
+(coorbital-five-mixed-quotient-complete-addendum.md) for the
+precise scope and remaining independent-review obligations.
