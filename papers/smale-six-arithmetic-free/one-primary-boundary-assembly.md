@@ -109,3 +109,22 @@ over all rectangles, and the script does not check the
 Rouché leaves or the physical theorem. Division containment
 instead follows from the enclosing numerator and norm-square
 denominator intervals, with strictly positive denominator.
+
+The root-count layer has a second arithmetic path in
+`verify-coorbital-mixed-rouche-dyadic.js --positive-collar`.
+The old verifier proposes affine centres and radii; the new
+path translates the exact two polynomials in dyadic arithmetic
+in parameter displacement and independent root errors. It
+checks domination of the single error-linear term over
+all other coefficients after scaling their variables to
+unit disks. It independently checks containment of the
+parameter rectangles in those disks and verifies root-tube
+disjointness at every fixed parameter by exact rectangular
+bounds on the differences of affine predictors. In this
+replay 7,797 quotient and 13,938 reconstruction root
+inequalities passed, with 22,413 disjointness comparisons
+and no failures. Some successful root stages of rejected
+subdivision cells are also counted; no leaf is justified
+by their counts alone. This is a separate exact check of the
+root-count arithmetic on these panels, not yet of their
+physical interval tests or of other panels.
