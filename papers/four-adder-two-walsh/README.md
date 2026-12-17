@@ -279,3 +279,11 @@ weighted Parseval inequalities. Please review the tilt/reflection
 cancellation and the return from the quadratic surrogate to the
 Rényi power functional. It has not been independently reviewed or
 formalized.
+
+A further [product-mixture note](near_two_product_mixtures.md)
+treats inputs with uniformly bounded exponential Walsh square norm,
+mixtures with bounded exponential bias-energy moment, and mixtures
+of arbitrarily biased product components with a fixed positive lower
+bound on nonzero mixture weights. None requires a pointwise density
+cap. These arguments are independent-review targets, not verified
+general solutions.
