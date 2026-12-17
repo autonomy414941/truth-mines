@@ -366,6 +366,160 @@ jump remain unhandled.
 The independent integer check is
 `python3 -B papers/hadwiger-nelson-three-pair-cores/verify_four_pair_types.py`.
 
+## Countability suffices for common-exclusion extraction
+
+Let a weak measurable proper colouring use any fixed finite number
+k of labels, with the transition graphs of [158]. Assume its whole
+cyclic-centre locus (centres where the transition graph has any cycle)
+is countable. Then the common-exclusion-cycle conclusion of
+[158, Section 7] holds, with a simple label cycle of length at most k.
+In particular, in this step of a six-colour argument one need not prove
+local finiteness of the whole locus. The countability of the *whole*
+locus, not merely of the classes considered in the preceding sections,
+is a hypothesis here.
+
+### Fixed nested covers and graph maps
+
+The cyclic locus S is closed, since it is a finite union of
+intersections of the closed transition-edge loci. Work in a
+side-ten square Q and a slightly larger compact square Q' with
+boundaries avoiding S; countability lets us choose the four
+coordinate values of each boundary outside the corresponding
+coordinate projections. Write S' for the compact countable set
+S intersect Q'. It has zero one-dimensional Hausdorff measure.
+
+Construct a tree of fixed finite disk covers of S', one cover at each
+level. Within each level the disks have disjoint closures, their
+interiors cover S', and each disk meets S'. The sum of radii at level
+m is less than 2^(-m) (after increasing the initial index if needed).
+Every child closure lies in its parent interior. First separate the
+points in Q from those outside Q so every disk closure is either
+contained in the interior of Q or disjoint from Q. To make each
+level, cover each compact portion of S' in a parent disk by finitely
+many disks of arbitrarily small total radii. This follows by covering
+the countably many points with summable radii and taking a finite
+subcover. Merge intersecting closed disks by enclosing them in a
+strictly larger open disk of radius at most their summed radii
+plus a prescribed summable error, as in [158]. The final merged
+disk still meets the relevant compact portion. By choosing the total
+small compared with the distance of that portion from the parent
+boundary, every final closure remains within the parent. Empty
+portions require no disks. This construction can make the first
+level likewise avoid the boundaries of Q and Q'.
+
+For level n take these fixed disks as the original core disks in
+[158]'s graph-map construction. On the compact complement of their
+interiors in Q' the transition graphs are forests. Cover by finitely
+many forest neighbourhoods and remove the missing-edge violation
+disks. For fixed n their total radii tend to zero with the averaging
+radius, by the missing-edge estimate. Choose the averaging radius
+ε_n sufficiently small, tending to zero, and merge disks as in
+[158]. It can be chosen so that the final core disks are in
+one-to-one correspondence with the original level-n disks and,
+for n>1, each lies strictly inside the corresponding level-(n−1)
+parent disk. For the former assertion use the minimum positive
+gap between distinct original closures; for the latter use the
+minimum gap to parent boundaries. To see the required size control
+in merging, an enclosing disk of radius at most R+r for two
+intersecting disks of radii R,r extends beyond the larger original
+disk by at most 2r (choose the standard enclosure with centre on
+the line of centres). While adding noncore disks to a core, the
+sum of these outward extensions is bounded by twice the summed
+original noncore radii plus twice the total enlargement errors.
+No two different cores can therefore merge if these quantities
+are small compared to the minimum gap. Choose the errors before
+performing the finite merges.
+
+All final noncore disks that meet Q have their closures in forest
+neighbourhoods, by the Lebesgue-number argument in [158], and their
+boundary maps extend through the corresponding trees. We thus
+obtain continuous graph maps g_n on Q minus the interiors of the
+final core disks. They agree with the thresholded disk-average map
+outside the final disks. The final disk family has summed radii
+tending to zero. In particular g_n is defined on every fixed
+level's disk boundaries in Q for all sufficiently large n, and the
+core disks at level n lie in the interiors of the fixed disks of
+any earlier level.
+
+### Stabilized nontrivial loops
+
+There are countably many fixed disks contained in Q. Pass to a
+diagonal subsequence so the null/non-null status of the g_n loop
+on each of their boundaries is eventually constant. Call a disk
+charged when the eventual loop is non-null. A charged disk has a
+charged child: for sufficiently large n, the region between its
+boundary and its child boundaries has a continuous graph map
+(and no remaining core holes), so if all child loops were null
+one could fill them to make the parent loop null.
+
+There is at least one charged disk in Q. Otherwise at each fixed
+level m all its disk loops in Q are null for all sufficiently
+large indices on the subsequence. Take a further sequence of
+indices n(m)>m with this property. Fill each level-m disk
+continuously into the graph using its null boundary loop. The
+resulting graph maps on Q agree with the thresholded averages
+outside a disk cover of summed radii tending to zero (the
+level-m disks and the original modification disks of g_n(m)).
+If disjoint closures are needed in the mesh proof, merge these
+two disk families after the maps have been defined: no map is
+changed, and the merged boundaries are outside all old disk
+interiors. The summed radii still tend to zero. [158]'s component
+cover argument then gives an open cover of Q of multiplicity at
+most two and mesh at most two, a contradiction.
+
+Let C be the intersection, over m, of the closures of the unions
+of all charged disks of levels at least m. A charged disk has an
+infinite descendant chain of charged disks, giving a point of C
+inside it. Consequently C is nonempty, compact, and contained
+in S intersect Q. For containment use the shrinking diameters
+and the fact each disk meets S'. As a nonempty countable compact
+metric space, C has an isolated point x: if every singleton had
+empty interior, Baire's theorem would preclude the countable
+union of those nowhere dense singletons.
+
+Take a fixed disk about x in the tree small enough to contain no
+other point of C. This disk contains some charged descendant:
+by definition of C there are charged disks at arbitrary levels
+arbitrarily close to x, and their diameters tend to zero.
+Any charged descendant inside this isolating disk contains x
+because it meets C. Thus choose a charged disk V containing x
+such that at every finer level there is exactly one charged
+descendant of V, namely the one containing x.
+
+### Return to a single shrinking annular core
+
+At each level m beyond V choose an index n(m)>m on the
+stabilized subsequence such that all level-m boundary statuses
+inside V agree with their eventual statuses. Fill all the
+noncharged descendant disks at level m by continuous graph maps
+preserving boundary values. On V only the charged disk B_m
+containing x remains as a hole. These fills may cross original
+noncore modification disks, which is harmless: the map still
+agrees with the thresholded averages off the union of both disk
+families, and their summed radii tend to zero. There are no
+unfilled original core holes outside B_m within V, by the
+nesting and the choice n(m)>m.
+
+Fix a small round closed disk about x in V. For large m, B_m lies
+strictly inside it, and the resulting map on their closed annulus
+has a non-null inner boundary loop. Apply the reduced-word and
+connected-midpoint lemmas of [158]. A simple label cycle occurring
+in this reduced loop can be chosen along a subsequence, since the
+label set is finite. For each of its edges the connected
+midpoint preimage crosses from the shrinking inner circle to
+the fixed outer circle. Pass to simultaneous Hausdorff limits
+as in [158]; the resulting continua contain x and meet the
+outer circle. The strict two-distance inequalities defining a
+straddling region give a crossing of unit distance on the
+approximating continuum. The only places where the modified
+graph map may disagree with the thresholded averages are the
+disks of summed radii tending to zero, whose unit-distance
+neighbourhoods have area at most four pi times the summed radii.
+The disk-average argument of [158] therefore gives exclusion of
+both endpoint essential supports from the open straddling region.
+This is precisely the common-exclusion conclusion, with no
+local-finiteness hypothesis on the countable cyclic locus.
+
 ## Reference
 
 [158] OpenAI, [The Euclidean plane is not five-colorable](https://github.com/openai/math/tree/main/preprints/The-Euclidean-plane-is-not-five-colorable-September-23-2026), 23 September 2026, especially Sections 5 and 6.
