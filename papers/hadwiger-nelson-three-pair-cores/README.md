@@ -2087,3 +2087,85 @@ forces nonconstancy. This proves the bounded-variation exclusion,
 but places no finite-switch assumption on arbitrary measurable
 masks; masks with no one-sided approximate jump remain to be
 analyzed.
+
+### Sharp-orbit density constraint and attained extremum without saturation
+
+**Proposition.** Let \(B\) be any measurable angular mask whose
+two-summand region admits a weak proper three-colouring. No angular
+periodicity, alternation, or disjointness assumption is required.
+For almost every angle \(\theta\), at most three of the six
+directions \(\theta+j\pi/3\), \(0\le j<6\), belong to \(B\).
+In particular \(|B|\le\pi\). The bound is necessary, not asserted
+to be attained at \(\pi\).
+
+First, if \(|B|>0\), then the origin has positive lower planar
+density in \(D_B\): on every circle of radius \(0<r<2\), just the
+single inverse-angle condition \(\phi_+\in B\) selects angular
+measure \(|B|\). Thus every centred disk of radius at most two
+has \(D_B\) area fraction at least \(|B|/(2\pi)\). To transfer a
+spindle with one vertex at the origin, it suffices that all its
+other vertices have planar density one in \(D_B\). In a small
+common-translation ball the origin condition then allows a
+fixed positive fraction of translations, while the other finitely
+many vertices discard an asymptotically vanishing fraction.
+
+The hexagon-centre spindle used above actually needs only the
+three consecutive supporting centres \(\zeta^{-1},1,\zeta\).
+Therefore the pattern of three consecutive occupied directions
+cannot occur on a positive-measure angular set. Otherwise a
+density point of the set of placements of those three angles
+makes all three selected directions density points of \(B\).
+Every nonzero spindle vertex then has planar density one in
+\(D_B\) by the inverse-angle change of variables, giving the
+contradiction described above.
+
+For a second exact placement put \(q=\zeta\), \(p=-1\), and
+\(w=q+p=\zeta^2\). The first diamond has tips \(q,p\) and
+common-edge vertices \(0,w\). Rotate it about \(q\) by
+\(u=(5+i\sqrt{11})/6\), as before, writing
+\(J(v)=q+u(v-q)\). The far tips \(p,J(p)\) are unit distance
+apart, and the placements form the usual Moser spindle.
+The supporting centres are the four directions
+\(\{1,\zeta,-1,-\zeta\}\): \(q\) lies on the circle about
+\(1\), \(p\) on that about \(-\zeta\), \(w,J(0),J(w)\) on
+that about \(q\), and \(J(p)\) on that about \(p\).
+All nonzero vertices have radii below two: this is immediate
+for \(q,p,w\), while reaching \(2q\) at either rotated side
+would require \(u=-1\) or \(u=q/p\), and reaching \(2p\) at
+the rotated far tip would require \(u=(2p-q)/(p-q)\),
+whose squared modulus is \(7/3\).
+This forbids the four-direction pattern just listed and its
+cyclic rotations, by the identical density-point argument.
+
+Any four chosen positions in the cyclic six-position sequence
+contain three consecutive positions, unless the two unchosen
+positions are opposite: without a run of three, the four chosen
+positions must form two runs of length two. The latter is the
+second forbidden pattern. Any larger set contains a four-set.
+This gives the pointwise orbit bound almost everywhere; integration
+gives \(6|B|\le 3(2\pi)\).
+
+**Attainment.** The supremum angular measure among all such masks is
+attained, and every maximizing sequence has a subsequence converging
+in \(L^1\) to a maximizing mask. The same holds if one restricts to
+masks with period \(2\pi/3\), even if one also imposes disjointness
+from their \(\pi/3\) translates.
+
+Indeed the weak-limit calculation above did not require alternation
+until the discussion of purity. Starting with a maximizing
+sequence take a weak-* limit \(b\). Its support \(S=\{b>0\}\)
+has \(D_S=\{H>0\}\) almost everywhere. The limiting nonnegative
+colour functions of zero unit-circle interaction supply a weak
+proper three-colouring of \(D_S\) by choosing, at almost every point,
+the first colour function that is positive. Any angular period
+survives in \(S\). With period \(2\pi/3\), overlap with a
+\(\pi/3\) translate on a positive-measure set would generate six
+occupied directions, which is forbidden by the orbit bound.
+Consequently \(S\) remains admissible under the stated restrictions.
+Its measure is at least \(\int b\), which is the supremum by
+maximization. Equality forces \(b=\mathbf{1}_S\) almost everywhere.
+Testing weak-* convergence against this limiting indicator gives
+\(L^1\) convergence along the chosen subsequence. In particular,
+within the periodic class, excluding all saturated masks is
+equivalent to a strict gap between the attained maximum and
+\(\pi\); the existence or size of such a gap is open.
