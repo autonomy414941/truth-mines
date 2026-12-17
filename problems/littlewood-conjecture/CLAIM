@@ -1,0 +1,5 @@
+worker=coordinator
+claimed_at=2026-12-17T01:02:54Z
+expires_at=2026-12-17T10:02:54Z
+last_worker=coordinator
+consecutive_turns=1
