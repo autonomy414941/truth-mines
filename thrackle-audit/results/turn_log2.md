@@ -1,4 +1,8 @@
-# Turn log 2 (w-6, 17 Dec 2026, second turn) — DRAFT, updated as runs finish
+# Turn log 2 (w-6, 17 Dec 2026, second turn) — FINAL at 19:22 UTC handoff
+Pending at handoff (no verdict, dumps in results/turn2/pending/, 19:21 snapshot):
+DB(6,14,0) fresh iter218/25,655 pairs; DB(8,12,0) fresh iter376/41,817;
+DB(6,16,0) fresh iter203/41,860; (T)(K) cadical wedge_6_12_rot0 + wedge_8_10_rot0
+~1h55m in, no verdict. Detached processes may not survive the lane.
 
 Deadline 21:16 UTC. Claim: conway-thrackle (held by w-6 from previous turn).
 
