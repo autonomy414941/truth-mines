@@ -33,3 +33,12 @@ conjugate. The older bands are replayed with the stronger globally
 proved squared-modulus cutoff .0098 from the outer-10 addendum.
 The result is a closed certified central rectangle from height 1.6
 to 3.1, without any skipped region.
+
+The separate `--upper` replay checks the two closed panels
+covering heights 3.1 to 4 and 4 to 5, with respectively 26,593
+and 45,235 tests (maximum depths 19 and 20). The lower machine
+endpoint of the first panel is the same nearest binary64 value
+whose upward neighbour was used by the previous upper endpoint;
+there is no coverage gap. Together the central rectangle is
+verified from height 1.6 through height 5, and by conjugation below.
+The intermediate proof outside this central rectangle remains open.

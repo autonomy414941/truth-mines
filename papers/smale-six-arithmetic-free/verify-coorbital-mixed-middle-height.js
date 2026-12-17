@@ -222,6 +222,11 @@ function run(region,emit){
  emit(n,max);
 }
 
+if(process.argv.includes('--upper')){
+ run([-2,2,3.1,4],(n,h)=>console.log('upper extension 3.1 to 4:',n,'tests; maximum depth',h));
+ run([-2,2,4,5],(n,h)=>console.log('upper extension 4 to 5:',n,'tests; maximum depth',h));
+}else{
 run([-2,2,2,3],(n,h)=>console.log('central upper band:',n,'tests; maximum depth',h));
 run([-2,2,dn(1.6),2],(n,h)=>console.log('adjoining lower band:',n,'tests; maximum depth',h));
 run([-2,2,3,up(3.1)],(n,h)=>console.log('adjoining upper band:',n,'tests; maximum depth',h));
+}
