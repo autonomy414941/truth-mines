@@ -29,7 +29,7 @@ namespace TruthMines.AdditiveEFX
 
 section OneZeroComplete
 
-private lemma beta_sorted_ab_structure
+lemma beta_sorted_ab_structure
     {w : Fin 4 → Fin 3 → ℤ}
     (hpos : IsPosTypeProfile w)
     (hstrict : IsStrictTypeOrder w)
@@ -577,7 +577,7 @@ private lemma isTypeCountEFX0_of_b2_0ov_price_floor
 /-- Symmetric `1 ↔ 2` good-type swap transfer for `(1, M₁, M₂)`: an `IsTypeCountEFX0` allocation
 of `(1, M₂, M₁)` under the `1 ↔ 2`-swapped profile `w' i k = w i (if k = 0 then 0 else if k = 1 then 2 else 1)`
 transfers immediately to an `IsTypeCountEFX0 w` allocation of `(1, M₁, M₂)`. -/
-private lemma exists_one_zero_of_swap12
+lemma exists_one_zero_of_swap12
     {w : Fin 4 → Fin 3 → ℤ} {M₁ M₂ : ℕ}
     (hsw : ∃ y : Fin 4 → Fin 3 → ℕ,
       IsTypeCountAlloc (fun k : Fin 3 => if k = 0 then 1 else if k = 1 then M₂ else M₁) y ∧
@@ -833,7 +833,7 @@ running `exists_b2_alpha_prio_base` on `y₀ = [(1, 0, 0), (0, M₁, 0), (0, 0, 
 automatically satisfies `D < P s₀` and `M₁ * D < P u₁` (with `u₁ ∈ {0, 1}`), so either the
 resulting allocation `x` is already `IsTypeCountEFX0 w`, or `c u₁ = 0` and some agent `i ≠ u₁`
 strictly envies `(0, M₁ - 1, 0)`. -/
-private theorem b2_sing_efx0_or_cj0_obs
+theorem b2_sing_efx0_or_cj0_obs
     {w : Fin 4 → Fin 3 → ℤ} (hpos : IsPosTypeProfile w)
     (h0A : w 0 2 < w 0 1) (h1A : w 1 2 < w 1 1)
     (h2B : w 2 1 < w 2 2) (h3B : w 3 1 < w 3 2)
@@ -1646,18 +1646,98 @@ either selects `s₀ ∈ {0, 1}`, or selects `s₀ ∈ {2, 3}` with `{u₁, u₂
    `α s₀ + d₂ * β u₂ - α u₂ < d₂ * D ∨ α s₀ + d₁ * β u₁ - α u₁ - (d₁ - d₂) * β u₂ < d₂ * D`;
 3. `c u₁ = 0` and some agent `i ≠ u₁` strictly envies `(0, d₁ - 1, 0)`; or
 4. `c u₂ = 0` and some agent `i ≠ u₂` strictly envies `(0, d₂ - 1, 0)`. -/
-private theorem b2_two_slot_s0B_dichotomy
+private theorem b2_two_slot_s0B_of_witness
     {w : Fin 4 → Fin 3 → ℤ} (hpos : IsPosTypeProfile w)
     (h0A : w 0 2 < w 0 1) (h1A : w 1 2 < w 1 1)
     (h2B : w 2 1 < w 2 2) (h3B : w 3 1 < w 3 2)
     (hN₀ : 1 < (Finset.univ.filter (fun i : Fin 4 => w i 1 < w i 0 ∧ w i 2 < w i 0)).card)
-    {M₁ d₁ d₂ : ℕ} (hd₂_pos : 1 ≤ d₂) (hd_ord : d₂ ≤ d₁) (hd_sum : d₁ + d₂ = M₁) (M₂ : ℕ) :
+    {M₁ d₁ d₂ : ℕ} (hd₂_pos : 1 ≤ d₂) (hd_ord : d₂ ≤ d₁) (hd_sum : d₁ + d₂ = M₁) (M₂ : ℕ)
+    (π : Equiv.Perm (Fin 4)) (P : Fin 4 → ℤ) (c : Fin 4 → ℕ)
+    (hc_sum : ∑ i : Fin 4, c i = M₂)
+    (hy_other :
+      let y₀ : Fin 4 → Fin 3 → ℕ := fun r k =>
+        if r = 0 then (if k = 0 then 1 else if k = 1 then 0 else 0)
+        else if r = 1 then (if k = 1 then d₁ else 0)
+        else if r = 2 then (if k = 1 then d₂ else 0)
+        else (if k = 1 then 0 else 0)
+      ∀ i : Fin 4, i ≠ π.symm 0 → y₀ (π i) 0 = 0 ∧ y₀ (π i) 2 = 0)
+    (hy_ord :
+      let σ : Fin 4 → ℤ := fun i => ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase i, w l 2
+      let y₀ : Fin 4 → Fin 3 → ℕ := fun r k =>
+        if r = 0 then (if k = 0 then 1 else if k = 1 then 0 else 0)
+        else if r = 1 then (if k = 1 then d₁ else 0)
+        else if r = 2 then (if k = 1 then d₂ else 0)
+        else (if k = 1 then 0 else 0)
+      ∀ i j : Fin 4, i ≠ π.symm 0 → j ≠ π.symm 0 →
+        w j 1 * σ j < w i 1 * σ i → y₀ (π j) 1 ≤ y₀ (π i) 1)
+    (hv_max :
+      let σ : Fin 4 → ℤ := fun i => ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase i, w l 2
+      let y₀ : Fin 4 → Fin 3 → ℕ := fun r k =>
+        if r = 0 then (if k = 0 then 1 else if k = 1 then 0 else 0)
+        else if r = 1 then (if k = 1 then d₁ else 0)
+        else if r = 2 then (if k = 1 then d₂ else 0)
+        else (if k = 1 then 0 else 0)
+      ∀ τ : Equiv.Perm (Fin 4),
+        (∑ i : Fin 4, typeVal (w i) (y₀ (π (τ i))) * σ i) ≤
+          ∑ i : Fin 4, typeVal (w i) (y₀ (π i)) * σ i)
+    (hwal :
+      let σ : Fin 4 → ℤ := fun i => ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase i, w l 2
+      let y₀ : Fin 4 → Fin 3 → ℕ := fun r k =>
+        if r = 0 then (if k = 0 then 1 else if k = 1 then 0 else 0)
+        else if r = 1 then (if k = 1 then d₁ else 0)
+        else if r = 2 then (if k = 1 then d₂ else 0)
+        else (if k = 1 then 0 else 0)
+      ∀ i j : Fin 4, typeVal (w i) (y₀ (π j)) * σ i - P j ≤ typeVal (w i) (y₀ (π i)) * σ i - P i)
+    (hsurp :
+      let σ : Fin 4 → ℤ := fun i => ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase i, w l 2
+      let y₀ : Fin 4 → Fin 3 → ℕ := fun r k =>
+        if r = 0 then (if k = 0 then 1 else if k = 1 then 0 else 0)
+        else if r = 1 then (if k = 1 then d₁ else 0)
+        else if r = 2 then (if k = 1 then d₂ else 0)
+        else (if k = 1 then 0 else 0)
+      ∀ i : Fin 4, P i ≤ typeVal (w i) (y₀ (π i)) * σ i)
+    (hwalk_nz :
+      let σ : Fin 4 → ℤ := fun i => ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase i, w l 2
+      let y₀ : Fin 4 → Fin 3 → ℕ := fun r k =>
+        if r = 0 then (if k = 0 then 1 else if k = 1 then 0 else 0)
+        else if r = 1 then (if k = 1 then d₁ else 0)
+        else if r = 2 then (if k = 1 then d₂ else 0)
+        else (if k = 1 then 0 else 0)
+      ∀ i : Fin 4, ∃ ys : List (Fin 4), ys.Nodup ∧ i ∉ ys ∧
+        (∀ u ∈ ys, ¬(∀ l : Fin 4, typeVal (w l) (y₀ (π u)) * σ l = 0)) ∧
+        sellerOptWalkCost (fun r l => typeVal (w r) (y₀ (π l)) * σ r) ys i ≤ P i)
+    (hc_water :
+      let D : ℤ := ∏ l : Fin 4, w l 2
+      ∀ i j : Fin 4, 1 ≤ c j → P j + ((c j - 1 : ℕ) : ℤ) * D ≤ P i + (c i : ℤ) * D)
+    (hefx_mk :
+      let D : ℤ := ∏ l : Fin 4, w l 2
+      let σ : Fin 4 → ℤ := fun i => ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase i, w l 2
+      let y₀ : Fin 4 → Fin 3 → ℕ := fun r k =>
+        if r = 0 then (if k = 0 then 1 else if k = 1 then 0 else 0)
+        else if r = 1 then (if k = 1 then d₁ else 0)
+        else if r = 2 then (if k = 1 then d₂ else 0)
+        else (if k = 1 then 0 else 0)
+      (∀ i j : Fin 4, ∀ k : Fin 3,
+          (c j = 0 → 1 ≤ y₀ (π j) k →
+            typeVal (w i) (y₀ (π j)) - w i k ≤
+              typeVal (w i) (fun r => y₀ (π i) r + if r = 2 then c i else 0)) ∧
+          (1 ≤ c j → k ≠ 2 → 1 ≤ y₀ (π j) k →
+            w i 2 ≤ w i k ∨
+            (typeVal (w i) (y₀ (π j)) - w i k) * σ i + D ≤
+              P j + (typeVal (w i) (y₀ (π i)) * σ i - P i) ∨
+            typeVal (w i) (fun r => y₀ (π j) r + if r = 2 then c j else 0) - w i k ≤
+              typeVal (w i) (fun r => y₀ (π i) r + if r = 2 then c i else 0))) →
+        IsTypeCountEFX0 w (fun i k => y₀ (π i) k + if k = 2 then c i else 0)) :
     let σ : Fin 4 → ℤ := fun i => ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase i, w l 2
     let D : ℤ := ∏ l : Fin 4, w l 2
-    (∃ x : Fin 4 → Fin 3 → ℕ,
-      IsTypeCountAlloc (fun k : Fin 3 => if k = 0 then 1 else if k = 1 then M₁ else M₂) x ∧
-      IsTypeCountEFX0 w x) ∨
+    let y₀ : Fin 4 → Fin 3 → ℕ := fun r k =>
+      if r = 0 then (if k = 0 then 1 else if k = 1 then 0 else 0)
+      else if r = 1 then (if k = 1 then d₁ else 0)
+      else if r = 2 then (if k = 1 then d₂ else 0)
+      else (if k = 1 then 0 else 0)
+    IsTypeCountEFX0 w (fun i k => y₀ (π i) k + if k = 2 then c i else 0) ∨
     (∃ (s₀ u₁ u₂ u₃ : Fin 4),
+      s₀ = π.symm 0 ∧
       s₀ ≠ u₁ ∧ s₀ ≠ u₂ ∧ s₀ ≠ u₃ ∧ u₁ ≠ u₂ ∧ u₁ ≠ u₃ ∧ u₂ ≠ u₃ ∧
       (((s₀ = 0 ∨ s₀ = 1) ∧
         ∀ (b a₁ a₂ : Fin 4), (b = 2 ∨ b = 3) → ((a₁ = 0 ∧ a₂ = 1) ∨ (a₁ = 1 ∧ a₂ = 0)) →
@@ -1673,16 +1753,16 @@ private theorem b2_two_slot_s0B_dichotomy
         ((w s₀ 0 * σ s₀ + (d₂ : ℤ) * (w u₂ 1 * σ u₂) - w u₂ 0 * σ u₂ < (d₂ : ℤ) * D ∨
           w s₀ 0 * σ s₀ + (d₁ : ℤ) * (w u₁ 1 * σ u₁) - w u₁ 0 * σ u₁ -
             ((d₁ : ℤ) - (d₂ : ℤ)) * (w u₂ 1 * σ u₂) < (d₂ : ℤ) * D) ∨
-         (∃ c : Fin 4 → ℕ, (∑ i : Fin 4, c i = M₂) ∧
-           (((d₁ ≤ d₂ + 1 → M₂ + 1 ≤ M₁) ∧ c u₁ = 0 ∧ ∃ i : Fin 4, i ≠ u₁ ∧
-              (if i = s₀ then w s₀ 0 + (c s₀ : ℤ) * w s₀ 2
-               else (if i = u₂ then (d₂ : ℤ) * w u₂ 1 else 0) + (c i : ℤ) * w i 2) <
+         (∃ c' : Fin 4 → ℕ, (∑ i : Fin 4, c' i = M₂) ∧
+           (((d₁ ≤ d₂ + 1 → M₂ + 1 ≤ M₁) ∧ c' u₁ = 0 ∧ ∃ i : Fin 4, i ≠ u₁ ∧
+              (if i = s₀ then w s₀ 0 + (c' s₀ : ℤ) * w s₀ 2
+               else (if i = u₂ then (d₂ : ℤ) * w u₂ 1 else 0) + (c' i : ℤ) * w i 2) <
                 ((d₁ - 1 : ℕ) : ℤ) * w i 1) ∨
-            (M₂ + 2 ≤ 2 * d₂ ∧ c u₂ = 0 ∧ ∃ i : Fin 4, i ≠ u₂ ∧
-              (if i = s₀ then w s₀ 0 + (c s₀ : ℤ) * w s₀ 2
-               else (if i = u₁ then (d₁ : ℤ) * w u₁ 1 else 0) + (c i : ℤ) * w i 2) <
+            (M₂ + 2 ≤ 2 * d₂ ∧ c' u₂ = 0 ∧ ∃ i : Fin 4, i ≠ u₂ ∧
+              (if i = s₀ then w s₀ 0 + (c' s₀ : ℤ) * w s₀ 2
+               else (if i = u₁ then (d₁ : ℤ) * w u₁ 1 else 0) + (c' i : ℤ) * w i 2) <
                 ((d₂ - 1 : ℕ) : ℤ) * w i 1))))))) := by
-  intro σ D
+  intro σ D y₀
   let α : Fin 4 → ℤ := fun i => w i 0 * σ i
   let β : Fin 4 → ℤ := fun i => w i 1 * σ i
   have hprod_pos : ∀ s : Finset (Fin 4), 0 < ∏ l ∈ s, w l 2 := fun s =>
@@ -1695,14 +1775,6 @@ private theorem b2_two_slot_s0B_dichotomy
   have hβ1 : D < β 1 := by rw [← hσD 1]; exact mul_lt_mul_of_pos_right h1A (hσ_pos 1)
   have hβ2 : β 2 < D := by rw [← hσD 2]; exact mul_lt_mul_of_pos_right h2B (hσ_pos 2)
   have hβ3 : β 3 < D := by rw [← hσD 3]; exact mul_lt_mul_of_pos_right h3B (hσ_pos 3)
-  rcases exists_b2_alpha_prio_base hpos M₁ M₂ 0 d₁ d₂ 0 (by omega) with
-    ⟨π, P, c, hx_alloc, hc_sum, _, hy_other, hy_ord, hv_max, hwal, hsurp, _, hwalk_nz,
-      hc_water, _, _, _, hefx_mk⟩
-  let y₀ : Fin 4 → Fin 3 → ℕ := fun r k =>
-    if r = 0 then (if k = 0 then 1 else if k = 1 then 0 else 0)
-    else if r = 1 then (if k = 1 then d₁ else 0)
-    else if r = 2 then (if k = 1 then d₂ else 0)
-    else (if k = 1 then 0 else 0)
   let y : Fin 4 → Fin 3 → ℕ := fun i => y₀ (π i)
   let x : Fin 4 → Fin 3 → ℕ := fun i k => y i k + if k = 2 then c i else 0
   obtain ⟨s₀, hs₀⟩ : ∃ s : Fin 4, s = π.symm 0 := ⟨_, rfl⟩
@@ -1748,7 +1820,7 @@ private theorem b2_two_slot_s0B_dichotomy
     rw [← hbij, Finset.sum_image (fun _ _ _ _ h => π.symm.injective h), Fin.sum_univ_four,
       ← hs₀, ← hu₁, ← hu₂, ← hu₃]
   by_cases hs0_A : s₀ = 0 ∨ s₀ = 1
-  · exact Or.inr ⟨s₀, u₁, u₂, u₃, hs01, hs02, hs03, hu12, hu13, hu23,
+  · exact Or.inr ⟨s₀, u₁, u₂, u₃, hs₀, hs01, hs02, hs03, hu12, hu13, hu23,
       Or.inl ⟨hs0_A, fun b a₁ a₂ hb ha =>
         two_slot_s0A_welfare_lt hpos h0A h1A h2B h3B hd₂_pos hd_ord hv_max hs₀ hs0_A hb ha⟩⟩
   have hs0_B : s₀ = 2 ∨ s₀ = 3 := by
@@ -1998,7 +2070,7 @@ private theorem b2_two_slot_s0B_dichotomy
   by_cases hpf_fail :
       α s₀ + (d₂ : ℤ) * β u₂ - α u₂ < (d₂ : ℤ) * D ∨
       α s₀ + (d₁ : ℤ) * β u₁ - α u₁ - ((d₁ : ℤ) - (d₂ : ℤ)) * β u₂ < (d₂ : ℤ) * D
-  · exact Or.inr ⟨s₀, u₁, u₂, u₃, hs01, hs02, hs03, hu12, hu13, hu23,
+  · exact Or.inr ⟨s₀, u₁, u₂, u₃, hs₀, hs01, hs02, hs03, hu12, hu13, hu23,
       Or.inr ⟨hs0_B, hu12_A, hu3_B, hw_s0_u3, hdiff_β, Or.inl hpf_fail⟩⟩
   push Not at hpf_fail
   have hPu2_floor : (d₂ : ℤ) * D ≤ P u₂ := by
@@ -2042,21 +2114,21 @@ private theorem b2_two_slot_s0B_dichotomy
       (if i = s₀ then w s₀ 0 + (c s₀ : ℤ) * w s₀ 2
        else (if i = u₂ then (d₂ : ℤ) * w u₂ 1 else 0) + (c i : ℤ) * w i 2) <
         ((d₁ - 1 : ℕ) : ℤ) * w i 1
-  · exact Or.inr ⟨s₀, u₁, u₂, u₃, hs01, hs02, hs03, hu12, hu13, hu23,
+  · exact Or.inr ⟨s₀, u₁, u₂, u₃, hs₀, hs01, hs02, hs03, hu12, hu13, hu23,
       Or.inr ⟨hs0_B, hu12_A, hu3_B, hw_s0_u3, hdiff_β,
         Or.inr ⟨c, hc_sum, Or.inl ⟨hcz_bds.1 hobs1, hobs1.1, hobs1.2⟩⟩⟩⟩
   by_cases hobs2 : c u₂ = 0 ∧ ∃ i : Fin 4, i ≠ u₂ ∧
       (if i = s₀ then w s₀ 0 + (c s₀ : ℤ) * w s₀ 2
        else (if i = u₁ then (d₁ : ℤ) * w u₁ 1 else 0) + (c i : ℤ) * w i 2) <
         ((d₂ - 1 : ℕ) : ℤ) * w i 1
-  · exact Or.inr ⟨s₀, u₁, u₂, u₃, hs01, hs02, hs03, hu12, hu13, hu23,
+  · exact Or.inr ⟨s₀, u₁, u₂, u₃, hs₀, hs01, hs02, hs03, hu12, hu13, hu23,
       Or.inr ⟨hs0_B, hu12_A, hu3_B, hw_s0_u3, hdiff_β,
         Or.inr ⟨c, hc_sum, Or.inr ⟨hcz_bds.2 hobs2, hobs2.1, hobs2.2⟩⟩⟩⟩
   -- Otherwise `x` is unconditionally `IsTypeCountEFX0 w`!
   left
-  refine ⟨x, hx_alloc, isTypeCountEFX0_of_b2_0ov hpos s₀ hy_s0 hy_other' hsurp hefx_mk
+  refine isTypeCountEFX0_of_b2_0ov (y := y) hpos s₀ hy_s0 hy_other' hsurp hefx_mk
     (fun i hcs0 hwi02 => ?_) (fun j hjs0 hcj0 hyj1 => ?_)
-    (fun i j his0 hjs0 hcj0 hyj1 => ?_) (fun i j hjs0 hcj hyj1 hwi12 => ?_)⟩
+    (fun i j his0 hjs0 hcj0 hyj1 => ?_) (fun i j hjs0 hcj hyj1 hwi12 => ?_)
   · -- `k = 0`, `1 ≤ c s₀`, `w i 0 < w i 2`:
     by_cases hPs0_ge : D ≤ P s₀
     · exact Or.inl hPs0_ge
@@ -2189,12 +2261,58 @@ private theorem b2_two_slot_s0B_dichotomy
       P j + (typeVal (w i) (y i) * σ i - P i)
     linarith
 
+theorem b2_two_slot_s0B_dichotomy
+    {w : Fin 4 → Fin 3 → ℤ} (hpos : IsPosTypeProfile w)
+    (h0A : w 0 2 < w 0 1) (h1A : w 1 2 < w 1 1)
+    (h2B : w 2 1 < w 2 2) (h3B : w 3 1 < w 3 2)
+    (hN₀ : 1 < (Finset.univ.filter (fun i : Fin 4 => w i 1 < w i 0 ∧ w i 2 < w i 0)).card)
+    {M₁ d₁ d₂ : ℕ} (hd₂_pos : 1 ≤ d₂) (hd_ord : d₂ ≤ d₁) (hd_sum : d₁ + d₂ = M₁) (M₂ : ℕ) :
+    let σ : Fin 4 → ℤ := fun i => ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase i, w l 2
+    let D : ℤ := ∏ l : Fin 4, w l 2
+    (∃ x : Fin 4 → Fin 3 → ℕ,
+      IsTypeCountAlloc (fun k : Fin 3 => if k = 0 then 1 else if k = 1 then M₁ else M₂) x ∧
+      IsTypeCountEFX0 w x) ∨
+    (∃ (s₀ u₁ u₂ u₃ : Fin 4),
+      s₀ ≠ u₁ ∧ s₀ ≠ u₂ ∧ s₀ ≠ u₃ ∧ u₁ ≠ u₂ ∧ u₁ ≠ u₃ ∧ u₂ ≠ u₃ ∧
+      (((s₀ = 0 ∨ s₀ = 1) ∧
+        ∀ (b a₁ a₂ : Fin 4), (b = 2 ∨ b = 3) → ((a₁ = 0 ∧ a₂ = 1) ∨ (a₁ = 1 ∧ a₂ = 0)) →
+          w b 0 * σ b + (d₁ : ℤ) * (w a₁ 1 * σ a₁) + (d₂ : ℤ) * (w a₂ 1 * σ a₂) <
+            w s₀ 0 * σ s₀ +
+              (d₁ : ℤ) * (w (if s₀ = 0 then 1 else 0) 1 * σ (if s₀ = 0 then 1 else 0)) +
+              (d₂ : ℤ) * D) ∨
+       ((s₀ = 2 ∨ s₀ = 3) ∧
+        ((u₁ = 0 ∧ u₂ = 1) ∨ (u₁ = 1 ∧ u₂ = 0)) ∧
+        (u₃ = 2 ∨ u₃ = 3) ∧
+        w u₃ 0 * σ u₃ ≤ w s₀ 0 * σ s₀ ∧
+        ((d₁ : ℤ) - (d₂ : ℤ)) * (w u₂ 1 * σ u₂) ≤ ((d₁ : ℤ) - (d₂ : ℤ)) * (w u₁ 1 * σ u₁) ∧
+        ((w s₀ 0 * σ s₀ + (d₂ : ℤ) * (w u₂ 1 * σ u₂) - w u₂ 0 * σ u₂ < (d₂ : ℤ) * D ∨
+          w s₀ 0 * σ s₀ + (d₁ : ℤ) * (w u₁ 1 * σ u₁) - w u₁ 0 * σ u₁ -
+            ((d₁ : ℤ) - (d₂ : ℤ)) * (w u₂ 1 * σ u₂) < (d₂ : ℤ) * D) ∨
+         (∃ c : Fin 4 → ℕ, (∑ i : Fin 4, c i = M₂) ∧
+           (((d₁ ≤ d₂ + 1 → M₂ + 1 ≤ M₁) ∧ c u₁ = 0 ∧ ∃ i : Fin 4, i ≠ u₁ ∧
+              (if i = s₀ then w s₀ 0 + (c s₀ : ℤ) * w s₀ 2
+               else (if i = u₂ then (d₂ : ℤ) * w u₂ 1 else 0) + (c i : ℤ) * w i 2) <
+                ((d₁ - 1 : ℕ) : ℤ) * w i 1) ∨
+            (M₂ + 2 ≤ 2 * d₂ ∧ c u₂ = 0 ∧ ∃ i : Fin 4, i ≠ u₂ ∧
+              (if i = s₀ then w s₀ 0 + (c s₀ : ℤ) * w s₀ 2
+               else (if i = u₁ then (d₁ : ℤ) * w u₁ 1 else 0) + (c i : ℤ) * w i 2) <
+                ((d₂ - 1 : ℕ) : ℤ) * w i 1))))))) := by
+  intro σ D
+  rcases exists_b2_alpha_prio_base hpos M₁ M₂ 0 d₁ d₂ 0 (by omega) with
+    ⟨π, P, c, hx_alloc, hc_sum, _, hy_other, hy_ord, hv_max, hwal, hsurp, _, hwalk_nz,
+      hc_water, _, _, _, hefx_mk⟩
+  rcases b2_two_slot_s0B_of_witness hpos h0A h1A h2B h3B hN₀ hd₂_pos hd_ord hd_sum M₂
+    π P c hc_sum hy_other hy_ord hv_max hwal hsurp hwalk_nz hc_water hefx_mk with
+    hefx | ⟨s₀, u₁, u₂, u₃, _, hs01, hs02, hs03, hu12, hu13, hu23, hrest⟩
+  · exact Or.inl ⟨_, hx_alloc, hefx⟩
+  · exact Or.inr ⟨s₀, u₁, u₂, u₃, hs01, hs02, hs03, hu12, hu13, hu23, hrest⟩
+
 /-- **Four-Agent `b = 2` Balanced-Pair (`pair(M₁) = (⌈M₁/2⌉, ⌊M₁/2⌋, 0)`) `EFX₀` or `A`-Dominance**:
 Whenever `2 ≤ M₁ ≤ M₂` on a `β`-sorted `|A| = 2` profile (`A = {0, 1}`, `B = {2, 3}`, `β 1 ≤ β 0`)
 with `1 < |N₀|`, either `pair(M₁)` on `b = 2` produces an `IsTypeCountEFX0 w` allocation, or there
 exists an agent `aStar ∈ {0, 1}` whose `α`-weight strictly dominates both `B`-agents by at least
 `⌊M₁/2⌋ * (β aStar - D)` (implying in particular `w aStar 2 < w aStar 1 < w aStar 0`, i.e. `aStar ∈ N₀`). -/
-private theorem b2_pair_efx0_or_alpha_A_gt
+theorem b2_pair_efx0_or_alpha_A_gt
     {w : Fin 4 → Fin 3 → ℤ} (hpos : IsPosTypeProfile w)
     (h0A : w 0 2 < w 0 1) (h1A : w 1 2 < w 1 1)
     (h2B : w 2 1 < w 2 2) (h3B : w 3 1 < w 3 2)
@@ -3457,7 +3575,7 @@ For any `0`-overlap partition `(0, d₁, d₂, d₃)` (`d₃ ≤ d₂ ≤ d₁`,
    with exact closed-form `B`-prices (`P b₂ = d₃ * β b₂`, `P b₁ = P b₂ + (d₂ - d₃) * β b₁`,
    `(d₁ - d₂) * D ≤ P ap - P b₁`, `Pstar s₀ ≤ P s₀`), water-filling + `B`-before-`A` priority,
    and one of the three explicit obstructions (`obs_k0`, `obs_cap0`, `obs_b`). -/
-private theorem b2_s0A_dichotomy
+theorem b2_s0A_dichotomy
     {w : Fin 4 → Fin 3 → ℤ} (hpos : IsPosTypeProfile w)
     (h0A : w 0 2 < w 0 1) (h1A : w 1 2 < w 1 1)
     (h2B : w 2 1 < w 2 2) (h3B : w 3 1 < w 3 2)
@@ -3479,6 +3597,25 @@ private theorem b2_s0A_dichotomy
           (d₂ : ℤ) * (w 2 1 * σ 2) + (d₃ : ℤ) * (w 3 1 * σ 3) ≤
         w s₀ 0 * σ s₀ + (d₁ : ℤ) * (w 0 1 * σ 0) + (d₂ : ℤ) * (w 1 1 * σ 1) +
           (d₃ : ℤ) * (w (if s₀ = 2 then 3 else 2) 1 * σ (if s₀ = 2 then 3 else 2))) ∧
+      (d₃ = 0 →
+        ∃ u₁ u₂ u₃ : Fin 4,
+          s₀ ≠ u₁ ∧ s₀ ≠ u₂ ∧ s₀ ≠ u₃ ∧ u₁ ≠ u₂ ∧ u₁ ≠ u₃ ∧ u₂ ≠ u₃ ∧
+          ((u₁ = 0 ∧ u₂ = 1) ∨ (u₁ = 1 ∧ u₂ = 0)) ∧
+          (u₃ = 2 ∨ u₃ = 3) ∧
+          w u₃ 0 * σ u₃ ≤ w s₀ 0 * σ s₀ ∧
+          ((d₁ : ℤ) - (d₂ : ℤ)) * (w u₂ 1 * σ u₂) ≤ ((d₁ : ℤ) - (d₂ : ℤ)) * (w u₁ 1 * σ u₁) ∧
+          ((w s₀ 0 * σ s₀ + (d₂ : ℤ) * (w u₂ 1 * σ u₂) - w u₂ 0 * σ u₂ < (d₂ : ℤ) * D ∨
+            w s₀ 0 * σ s₀ + (d₁ : ℤ) * (w u₁ 1 * σ u₁) - w u₁ 0 * σ u₁ -
+              ((d₁ : ℤ) - (d₂ : ℤ)) * (w u₂ 1 * σ u₂) < (d₂ : ℤ) * D) ∨
+           (∃ c' : Fin 4 → ℕ, (∑ i : Fin 4, c' i = M₂) ∧
+             (((d₁ ≤ d₂ + 1 → M₂ + 1 ≤ M₁) ∧ c' u₁ = 0 ∧ ∃ i : Fin 4, i ≠ u₁ ∧
+                (if i = s₀ then w s₀ 0 + (c' s₀ : ℤ) * w s₀ 2
+                 else (if i = u₂ then (d₂ : ℤ) * w u₂ 1 else 0) + (c' i : ℤ) * w i 2) <
+                  ((d₁ - 1 : ℕ) : ℤ) * w i 1) ∨
+              (M₂ + 2 ≤ 2 * d₂ ∧ c' u₂ = 0 ∧ ∃ i : Fin 4, i ≠ u₂ ∧
+                (if i = s₀ then w s₀ 0 + (c' s₀ : ℤ) * w s₀ 2
+                 else (if i = u₁ then (d₁ : ℤ) * w u₁ 1 else 0) + (c' i : ℤ) * w i 2) <
+                  ((d₂ - 1 : ℕ) : ℤ) * w i 1))))) ∧
       (1 ≤ d₃ → d₁ ≤ d₃ + 1 →
         let bp : Fin 4 := if s₀ = 2 then 3 else 2
         ∃ (a₁ a₂ : Fin 4) (c : Fin 4 → ℕ),
@@ -3871,7 +4008,7 @@ private theorem b2_s0A_dichotomy
       omega
     have hy0_bounds := hy1_bounds 0 h0_ne
     have hy1_b := hy1_bounds 1 h1_ne
-    refine ⟨s₀, hs0_B, ?_, ?_⟩
+    refine ⟨s₀, hs0_B, ?_, ?_, ?_⟩
     · intro a ha
       let ap : Fin 4 := if a = 0 then 1 else 0
       have h01_welf : (y 0 1 : ℤ) * β 0 + (y 1 1 : ℤ) * β 1 ≤ (d₁ : ℤ) * β 0 + (d₂ : ℤ) * β 1 := by
@@ -3913,6 +4050,18 @@ private theorem b2_s0A_dichotomy
         linarith [h01_welf]
       rw [hsum_lhs] at hm
       exact le_trans hm hsum_rhs
+    · intro hd30
+      subst hd30
+      rcases b2_two_slot_s0B_of_witness hpos h0A h1A h2B h3B hN₀ hd2_pos hd21 (by omega) M₂
+        π P c hc_sum hy_other hy_ord hv_max hwal hsurp hwalk_nz hc_water hefx_mk with
+        hx_efx | ⟨s₀', u₁, u₂, u₃, hs0_eq, hs01, hs02, hs03, hu12, hu13, hu23, hbranch⟩
+      · exact False.elim (hefx hx_efx)
+      · have hs0_same : s₀' = s₀ := hs0_eq.trans hs₀.symm
+        rw [hs0_same] at hs01 hs02 hs03 hbranch
+        rcases hbranch with ⟨hs0A', _⟩ | ⟨_, hu12_A, hu3_B, hw_u3, hdiff_u, hobs_u⟩
+        · exact False.elim (hs0_A hs0A')
+        · exact ⟨u₁, u₂, u₃, hs01, hs02, hs03, hu12, hu13, hu23,
+            hu12_A, hu3_B, hw_u3, hdiff_u, hobs_u⟩
     · intro hd3_pos hd13
       obtain ⟨a₁, a₂, ha_pair, hya1_1, hya2_1⟩ :
           ∃ a₁ a₂ : Fin 4, ((a₁ = 0 ∧ a₂ = 1) ∨ (a₁ = 1 ∧ a₂ = 0)) ∧
@@ -3963,6 +4112,93 @@ private theorem b2_s0A_dichotomy
       obtain ⟨h1, h2, h3, h4, hobsB⟩ := s0B_bal_efx0_or_obs hpos hd3_pos hd32 hd21 hd13
         hcov_B ha1_21 ha2_21 hbp_12 hy_s0 hy_a1 hy_a2 hy_bp hwal hc_water hc_prio hefx_mk hefx
       exact ⟨a₁, a₂, c, ha_pair, hc_sum_B, h1, h2, h3, h4, hobsB⟩
+
+/-- **Two-Slot (`d₃ = 0, 2 ≤ d₂`) `s₀ ∈ A` `obs_b` Parity & Width-<`D` Uniqueness Lemma**:
+When `d₃ = 0` (`P b₂ = 0`, `P b₁ = d₂ * β b₁`) in the `s₀ ∈ A` branch of `b2_s0A_dichotomy`:
+1. `c b₁ ≤ c b₂`;
+2. if `1 ≤ c b₁`, `(d₂ : ℤ) * β b₁ - D ≤ ((c b₂ : ℤ) - (c b₁ : ℤ)) * D`;
+3. whenever `obs_b` (`c b₂ * w b₂ 2 < (d₂ - 1) * w b₂ 1 + c b₁ * w b₂ 2`) holds:
+   - `((c b₂ : ℤ) - (c b₁ : ℤ)) * D < ((d₂ - 1 : ℕ) : ℤ) * β b₂`;
+   - if `1 ≤ c b₁`, any `q : ℤ` with `(d₂ : ℤ) * β b₁ - D ≤ q * D` and
+     `q * D < ((d₂ - 1 : ℕ) : ℤ) * β b₂` equals `(c b₂ : ℤ) - (c b₁ : ℤ)` (at most one integer gap);
+   - if `((d₂ - 1 : ℕ) : ℤ) * β b₂ ≤ D`, then `c b₂ = c b₁` and `(c b₁ + c b₂) % 2 = 0`. -/
+lemma conc_s0A_obs_b_parity_and_width
+    {w : Fin 4 → Fin 3 → ℤ} (hpos : IsPosTypeProfile w)
+    {d₂ : ℕ} (hd2 : 2 ≤ d₂)
+    {b₁ b₂ : Fin 4}
+    (hβ_b21 : w b₂ 1 * (∏ l ∈ (Finset.univ : Finset (Fin 4)).erase b₂, w l 2) ≤
+      w b₁ 1 * (∏ l ∈ (Finset.univ : Finset (Fin 4)).erase b₁, w l 2))
+    {P : Fin 4 → ℤ} {c : Fin 4 → ℕ}
+    (hPb2 : P b₂ = 0)
+    (hPb1 : P b₁ = (d₂ : ℤ) * (w b₁ 1 * (∏ l ∈ (Finset.univ : Finset (Fin 4)).erase b₁, w l 2)))
+    (hc_water : ∀ i j : Fin 4, 1 ≤ c j →
+      P j + ((c j - 1 : ℕ) : ℤ) * (∏ l : Fin 4, w l 2) ≤ P i + (c i : ℤ) * (∏ l : Fin 4, w l 2))
+    (hobs_b : (c b₂ : ℤ) * w b₂ 2 < ((d₂ - 1 : ℕ) : ℤ) * w b₂ 1 + (c b₁ : ℤ) * w b₂ 2) :
+    let σ : Fin 4 → ℤ := fun i => ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase i, w l 2
+    let D : ℤ := ∏ l : Fin 4, w l 2
+    c b₁ ≤ c b₂ ∧
+    (1 ≤ c b₁ → (d₂ : ℤ) * (w b₁ 1 * σ b₁) - D ≤ ((c b₂ : ℤ) - (c b₁ : ℤ)) * D) ∧
+    ((c b₂ : ℤ) - (c b₁ : ℤ)) * D < ((d₂ - 1 : ℕ) : ℤ) * (w b₂ 1 * σ b₂) ∧
+    (1 ≤ c b₁ → ∀ q : ℤ,
+      (d₂ : ℤ) * (w b₁ 1 * σ b₁) - D ≤ q * D →
+      q * D < ((d₂ - 1 : ℕ) : ℤ) * (w b₂ 1 * σ b₂) →
+      q = (c b₂ : ℤ) - (c b₁ : ℤ)) ∧
+    (((d₂ - 1 : ℕ) : ℤ) * (w b₂ 1 * σ b₂) ≤ D → c b₂ = c b₁ ∧ (c b₁ + c b₂) % 2 = 0) := by
+  intro σ D
+  have hprod_pos : ∀ s : Finset (Fin 4), 0 < ∏ l ∈ s, w l 2 := fun s =>
+    Finset.prod_induction _ (0 < ·) (fun _ _ => mul_pos) zero_lt_one (fun l _ => hpos l 2)
+  have hD_pos : 0 < D := hprod_pos Finset.univ
+  have hσ_pos : ∀ i : Fin 4, 0 < σ i := fun i => hprod_pos _
+  have hσD : ∀ i : Fin 4, w i 2 * σ i = D := fun i =>
+    Finset.mul_prod_erase (Finset.univ : Finset (Fin 4)) (fun l => w l 2) (Finset.mem_univ i)
+  have hβb1_pos : 0 < w b₁ 1 * σ b₁ := mul_pos (hpos b₁ 1) (hσ_pos b₁)
+  have hβb2_pos : 0 < w b₂ 1 * σ b₂ := mul_pos (hpos b₂ 1) (hσ_pos b₂)
+  have hlb_of_pos : 1 ≤ c b₁ → (d₂ : ℤ) * (w b₁ 1 * σ b₁) - D ≤ ((c b₂ : ℤ) - (c b₁ : ℤ)) * D := by
+    intro hcb1
+    have hwt := hc_water b₂ b₁ hcb1
+    rw [hPb1, hPb2] at hwt
+    have hc_cast : ((c b₁ - 1 : ℕ) : ℤ) = (c b₁ : ℤ) - 1 := by omega
+    rw [hc_cast] at hwt
+    dsimp [D, σ]; nlinarith
+  have hcb1_le : c b₁ ≤ c b₂ := by
+    by_cases hcb1 : 1 ≤ c b₁
+    · have hlb := hlb_of_pos hcb1
+      have hd2_pos : (0 : ℤ) < (d₂ : ℤ) * (w b₁ 1 * σ b₁) := mul_pos (by omega) hβb1_pos
+      have hgt : -D < ((c b₂ : ℤ) - (c b₁ : ℤ)) * D := by linarith
+      have hgt1 : (-1 : ℤ) * D < ((c b₂ : ℤ) - (c b₁ : ℤ)) * D := by linarith
+      have := (mul_lt_mul_iff_left₀ hD_pos).mp hgt1
+      omega
+    · omega
+  have hub : ((c b₂ : ℤ) - (c b₁ : ℤ)) * D < ((d₂ - 1 : ℕ) : ℤ) * (w b₂ 1 * σ b₂) := by
+    have hm := mul_lt_mul_of_pos_right hobs_b (hσ_pos b₂)
+    have hlhs : (c b₂ : ℤ) * w b₂ 2 * σ b₂ = (c b₂ : ℤ) * D := by
+      rw [mul_assoc, hσD b₂]
+    have hrhs : (((d₂ - 1 : ℕ) : ℤ) * w b₂ 1 + (c b₁ : ℤ) * w b₂ 2) * σ b₂ =
+        ((d₂ - 1 : ℕ) : ℤ) * (w b₂ 1 * σ b₂) + (c b₁ : ℤ) * D := by
+      calc (((d₂ - 1 : ℕ) : ℤ) * w b₂ 1 + (c b₁ : ℤ) * w b₂ 2) * σ b₂
+          = ((d₂ - 1 : ℕ) : ℤ) * (w b₂ 1 * σ b₂) + (c b₁ : ℤ) * (w b₂ 2 * σ b₂) := by ring
+        _ = ((d₂ - 1 : ℕ) : ℤ) * (w b₂ 1 * σ b₂) + (c b₁ : ℤ) * D := by rw [hσD b₂]
+    rw [hlhs, hrhs] at hm
+    nlinarith
+  refine ⟨hcb1_le, hlb_of_pos, hub, ?_, ?_⟩
+  · intro hcb1 q hq_lo hq_hi
+    have hlb := hlb_of_pos hcb1
+    have hdm1 : ((d₂ - 1 : ℕ) : ℤ) = (d₂ : ℤ) - 1 := by omega
+    have hβ_le : (d₂ : ℤ) * (w b₂ 1 * σ b₂) ≤ (d₂ : ℤ) * (w b₁ 1 * σ b₁) :=
+      mul_le_mul_of_nonneg_left hβ_b21 (by omega)
+    have hhi1 : ((d₂ - 1 : ℕ) : ℤ) * (w b₂ 1 * σ b₂) < (d₂ : ℤ) * (w b₁ 1 * σ b₁) := by
+      rw [hdm1]; linarith
+    -- Both `q * D` and `(c b₂ - c b₁) * D` lie in `[d₂ * β b₁ - D, d₂ * β b₁)` of width `D`:
+    have hdiff1 : (q - ((c b₂ : ℤ) - (c b₁ : ℤ))) * D < 1 * D := by nlinarith
+    have hdiff2 : (-1 : ℤ) * D < (q - ((c b₂ : ℤ) - (c b₁ : ℤ))) * D := by nlinarith
+    have h1 := (mul_lt_mul_iff_left₀ hD_pos).mp hdiff1
+    have h2 := (mul_lt_mul_iff_left₀ hD_pos).mp hdiff2
+    omega
+  · intro hsmall
+    have hlt_D : ((c b₂ : ℤ) - (c b₁ : ℤ)) * D < 1 * D := by linarith
+    have hlt1 := (mul_lt_mul_iff_left₀ hD_pos).mp hlt_D
+    have heq : c b₂ = c b₁ := by omega
+    exact ⟨heq, by omega⟩
 
 end OneZeroComplete
 
