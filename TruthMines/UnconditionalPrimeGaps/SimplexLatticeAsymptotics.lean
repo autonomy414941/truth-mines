@@ -1,5 +1,5 @@
 import Mathlib.Data.Fintype.Pi
-import TruthMines.UnconditionalPrimeGaps.PureLeanMaynardConstant105
+import TruthMines.UnconditionalPrimeGaps.SimplexMomentCalculus
 import TruthMines.UnconditionalPrimeGaps.TotientKappaAsymptotics
 
 /-!

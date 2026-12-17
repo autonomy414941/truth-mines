@@ -23,15 +23,9 @@ gaps (`TruthMines.UnconditionalPrimeGaps`):
 2. `exists_wheel_translate_coprime`: Chinese Remainder Theorem W-trick basepoint existence — for
    every admissible tuple `H` and squarefree wheel modulus `W`, there exists `v₀ ∈ [1, W]` such
    that `Nat.Coprime (v₀ + h) W` for all `h ∈ H`.
-3. Linear-time omitted-residue witness certification for narrowest admissible $k$-tuples
-   (matching Engelsma / Sutherland / OEIS A008407) at:
-   - $k = 105$, diameter $D = 600$ (`narrowTuple105`),
-   - $k = 54$, diameter $D = 270$ (`narrowTuple54`),
-   - $k = 51$, diameter $D = 252$ (`narrowTuple51`),
-   - $k = 50$, diameter $D = 246$ (`narrowTuple50`),
-   - $k = 49$, diameter $D = 242$ (`narrowTuple49`),
-   - $k = 35$, diameter $D = 158$ (`narrowTuple35`),
-   - $k = 34$, diameter $D = 156$ (`narrowTuple34`).
+3. Linear-time omitted-residue witness certification for the narrowest admissible `49`-tuple
+   `narrowTuple49` of minimal diameter `D(49) = 240` (Engelsma / Sutherland / OEIS A008407), giving
+   `boundedPrimeGapAtMost_240_of_dhl49 : DHL 49 2 → BoundedPrimeGapAtMost 1 240`.
 -/
 
 set_option autoImplicit false
@@ -417,97 +411,24 @@ theorem isAdmissibleTuple_of_witness (L : List ℕ) (hsort : isStrictlySorted L 
       _ = L.length := rfl
       _ < p := by omega
 
-/-! ### 4. Narrowest Admissible $k$-Tuples ($k \in \{34, 35, 49, 50, 51, 54, 105\}$) -/
+/-! ### 4. Narrowest Admissible `49`-Tuple (`D(49) = 240`, OEIS A008407) -/
 
-def narrowList105 : List ℕ := [0, 4, 10, 18, 22, 24, 28, 34, 42, 48, 52, 54, 64, 70, 88, 90, 94, 102, 108, 112, 118, 120, 124, 130, 132, 138, 144, 150, 160, 168, 172, 174, 178, 180, 190, 202, 204, 208, 210, 220, 222, 228, 232, 238, 252, 262, 264, 270, 274, 288, 294, 298, 300, 304, 312, 322, 328, 330, 334, 340, 348, 354, 358, 360, 364, 372, 378, 384, 388, 400, 402, 414, 418, 424, 430, 438, 442, 444, 460, 462, 468, 472, 484, 498, 502, 504, 508, 510, 514, 528, 532, 538, 540, 550, 558, 564, 568, 570, 574, 580, 582, 592, 594, 598, 600]
+def narrowList49 : List ℕ :=
+  [0, 4, 10, 12, 18, 22, 28, 30, 52, 54, 58, 60, 64, 70, 72, 78, 82, 84, 88, 94,
+   100, 102, 108, 114, 120, 124, 130, 138, 142, 148, 154, 162, 168, 172, 180, 184,
+   190, 192, 198, 204, 208, 210, 214, 220, 228, 232, 234, 238, 240]
 
-private def witnessList105 : List (ℕ × Bool × ℕ) := [(2, false, 1), (3, false, 2), (4, true, 2), (5, false, 1), (6, true, 2), (7, false, 2), (8, true, 2), (9, true, 3), (10, true, 2), (11, false, 5), (12, true, 2), (13, false, 6), (14, true, 2), (15, true, 3), (16, true, 2), (17, false, 12), (18, true, 2), (19, false, 2), (20, true, 2), (21, true, 3), (22, true, 2), (23, false, 14), (24, true, 2), (25, true, 5), (26, true, 2), (27, true, 3), (28, true, 2), (29, false, 26), (30, true, 2), (31, false, 29), (32, true, 2), (33, true, 3), (34, true, 2), (35, true, 5), (36, true, 2), (37, false, 36), (38, true, 2), (39, true, 3), (40, true, 2), (41, false, 39), (42, true, 2), (43, false, 19), (44, true, 2), (45, true, 3), (46, true, 2), (47, false, 13), (48, true, 2), (49, true, 7), (50, true, 2), (51, true, 3), (52, true, 2), (53, false, 3), (54, true, 2), (55, true, 5), (56, true, 2), (57, true, 3), (58, true, 2), (59, false, 15), (60, true, 2), (61, false, 5), (62, true, 2), (63, true, 3), (64, true, 2), (65, true, 5), (66, true, 2), (67, false, 8), (68, true, 2), (69, true, 3), (70, true, 2), (71, false, 21), (72, true, 2), (73, false, 5), (74, true, 2), (75, true, 3), (76, true, 2), (77, true, 7), (78, true, 2), (79, false, 3), (80, true, 2), (81, true, 3), (82, true, 2), (83, false, 20), (84, true, 2), (85, true, 5), (86, true, 2), (87, true, 3), (88, true, 2), (89, false, 9), (90, true, 2), (91, true, 7), (92, true, 2), (93, true, 3), (94, true, 2), (95, true, 5), (96, true, 2), (97, false, 1), (98, true, 2), (99, true, 3), (100, true, 2), (101, false, 12), (102, true, 2), (103, false, 1), (104, true, 2), (105, true, 3)]
+private def witnessList49 : List (ℕ × Bool × ℕ) :=
+  [(2, false, 1), (3, false, 2), (4, true, 2), (5, false, 1), (6, true, 2), (7, false, 6),
+   (8, true, 2), (9, true, 3), (10, true, 2), (11, false, 2), (12, true, 2), (13, false, 1),
+   (14, true, 2), (15, true, 3), (16, true, 2), (17, false, 8), (18, true, 2), (19, false, 17),
+   (20, true, 2), (21, true, 3), (22, true, 2), (23, false, 17), (24, true, 2), (25, true, 5),
+   (26, true, 2), (27, true, 3), (28, true, 2), (29, false, 19), (30, true, 2), (31, false, 5),
+   (32, true, 2), (33, true, 3), (34, true, 2), (35, true, 5), (36, true, 2), (37, false, 1),
+   (38, true, 2), (39, true, 3), (40, true, 2), (41, false, 14), (42, true, 2), (43, false, 3),
+   (44, true, 2), (45, true, 3), (46, true, 2), (47, false, 9), (48, true, 2), (49, true, 7)]
 
-/-- Narrowest admissible `105`-tuple of diameter `600` (OEIS A008407 `D(105) = 600`). -/
-def narrowTuple105 : Finset ℕ :=
-  tupleOfSortedList narrowList105 (by decide)
-
-theorem card_narrowTuple105 : narrowTuple105.card = 105 := rfl
-
-theorem isAdmissibleTuple_narrowTuple105 : IsAdmissibleTuple narrowTuple105 :=
-  isAdmissibleTuple_of_witness narrowList105 (by decide) witnessList105 (by decide)
-
-theorem bounds_narrowTuple105 : ∀ h ∈ narrowTuple105, 0 ≤ h ∧ h ≤ 600 :=
-  tuple_bounds_of_list_all (L := narrowList105) (by decide) (by decide)
-
-theorem boundedPrimeGapAtMost_600_of_dhl105 (h : DHL 105 2) :
-    BoundedPrimeGapAtMost 1 600 :=
-  boundedPrimeGapAtMost_of_dhl (h₀ := 0) h card_narrowTuple105
-    isAdmissibleTuple_narrowTuple105 (by simpa using bounds_narrowTuple105)
-
-def narrowList54 : List ℕ := [0, 4, 6, 10, 16, 18, 24, 28, 30, 34, 40, 46, 48, 54, 60, 66, 70, 76, 84, 88, 94, 96, 100, 108, 114, 118, 126, 130, 136, 138, 144, 150, 154, 156, 160, 174, 178, 180, 184, 186, 196, 198, 208, 210, 214, 228, 238, 240, 244, 250, 258, 264, 268, 270]
-
-private def witnessList54 : List (ℕ × Bool × ℕ) := [(2, false, 1), (3, false, 2), (4, true, 2), (5, false, 2), (6, true, 2), (7, false, 1), (8, true, 2), (9, true, 3), (10, true, 2), (11, false, 3), (12, true, 2), (13, false, 12), (14, true, 2), (15, true, 3), (16, true, 2), (17, false, 5), (18, true, 2), (19, false, 14), (20, true, 2), (21, true, 3), (22, true, 2), (23, false, 9), (24, true, 2), (25, true, 5), (26, true, 2), (27, true, 3), (28, true, 2), (29, false, 23), (30, true, 2), (31, false, 13), (32, true, 2), (33, true, 3), (34, true, 2), (35, true, 5), (36, true, 2), (37, false, 21), (38, true, 2), (39, true, 3), (40, true, 2), (41, false, 1), (42, true, 2), (43, false, 19), (44, true, 2), (45, true, 3), (46, true, 2), (47, false, 11), (48, true, 2), (49, true, 7), (50, true, 2), (51, true, 3), (52, true, 2), (53, false, 9), (54, true, 2)]
-
-/-- Narrowest admissible `54`-tuple of diameter `270` (OEIS A008407 `D(54) = 270`). -/
-def narrowTuple54 : Finset ℕ :=
-  tupleOfSortedList narrowList54 (by decide)
-
-theorem card_narrowTuple54 : narrowTuple54.card = 54 := rfl
-
-theorem isAdmissibleTuple_narrowTuple54 : IsAdmissibleTuple narrowTuple54 :=
-  isAdmissibleTuple_of_witness narrowList54 (by decide) witnessList54 (by decide)
-
-theorem bounds_narrowTuple54 : ∀ h ∈ narrowTuple54, 0 ≤ h ∧ h ≤ 270 :=
-  tuple_bounds_of_list_all (L := narrowList54) (by decide) (by decide)
-
-theorem boundedPrimeGapAtMost_270_of_dhl54 (h : DHL 54 2) :
-    BoundedPrimeGapAtMost 1 270 :=
-  boundedPrimeGapAtMost_of_dhl (h₀ := 0) h card_narrowTuple54
-    isAdmissibleTuple_narrowTuple54 (by simpa using bounds_narrowTuple54)
-
-def narrowList51 : List ℕ := [0, 2, 6, 8, 12, 18, 20, 26, 32, 36, 42, 48, 50, 56, 62, 68, 72, 78, 86, 90, 96, 98, 102, 110, 116, 120, 128, 132, 138, 140, 146, 152, 156, 158, 162, 176, 180, 182, 186, 188, 198, 200, 210, 212, 216, 218, 230, 240, 242, 246, 252]
-
-private def witnessList51 : List (ℕ × Bool × ℕ) := [(2, false, 1), (3, false, 1), (4, true, 2), (5, false, 4), (6, true, 2), (7, false, 3), (8, true, 2), (9, true, 3), (10, true, 2), (11, false, 5), (12, true, 2), (13, false, 1), (14, true, 2), (15, true, 3), (16, true, 2), (17, false, 7), (18, true, 2), (19, false, 16), (20, true, 2), (21, true, 3), (22, true, 2), (23, false, 7), (24, true, 2), (25, true, 5), (26, true, 2), (27, true, 3), (28, true, 2), (29, false, 5), (30, true, 2), (31, false, 15), (32, true, 2), (33, true, 3), (34, true, 2), (35, true, 5), (36, true, 2), (37, false, 7), (38, true, 2), (39, true, 3), (40, true, 2), (41, false, 3), (42, true, 2), (43, false, 21), (44, true, 2), (45, true, 3), (46, true, 2), (47, false, 13), (48, true, 2), (49, true, 7), (50, true, 2), (51, true, 3)]
-
-/-- Narrowest admissible `51`-tuple of diameter `252` (OEIS A008407 `D(51) = 252`). -/
-def narrowTuple51 : Finset ℕ :=
-  tupleOfSortedList narrowList51 (by decide)
-
-theorem card_narrowTuple51 : narrowTuple51.card = 51 := rfl
-
-theorem isAdmissibleTuple_narrowTuple51 : IsAdmissibleTuple narrowTuple51 :=
-  isAdmissibleTuple_of_witness narrowList51 (by decide) witnessList51 (by decide)
-
-theorem bounds_narrowTuple51 : ∀ h ∈ narrowTuple51, 0 ≤ h ∧ h ≤ 252 :=
-  tuple_bounds_of_list_all (L := narrowList51) (by decide) (by decide)
-
-theorem boundedPrimeGapAtMost_252_of_dhl51 (h : DHL 51 2) :
-    BoundedPrimeGapAtMost 1 252 :=
-  boundedPrimeGapAtMost_of_dhl (h₀ := 0) h card_narrowTuple51
-    isAdmissibleTuple_narrowTuple51 (by simpa using bounds_narrowTuple51)
-
-def narrowList50 : List ℕ := [0, 2, 6, 8, 12, 18, 20, 26, 30, 32, 36, 42, 48, 50, 56, 62, 68, 72, 78, 86, 90, 96, 98, 102, 110, 116, 120, 128, 132, 138, 140, 146, 152, 156, 158, 162, 176, 180, 182, 186, 188, 198, 200, 210, 212, 216, 230, 240, 242, 246]
-
-private def witnessList50 : List (ℕ × Bool × ℕ) := [(2, false, 1), (3, false, 1), (4, true, 2), (5, false, 4), (6, true, 2), (7, false, 3), (8, true, 2), (9, true, 3), (10, true, 2), (11, false, 5), (12, true, 2), (13, false, 1), (14, true, 2), (15, true, 3), (16, true, 2), (17, false, 7), (18, true, 2), (19, false, 16), (20, true, 2), (21, true, 3), (22, true, 2), (23, false, 11), (24, true, 2), (25, true, 5), (26, true, 2), (27, true, 3), (28, true, 2), (29, false, 5), (30, true, 2), (31, false, 15), (32, true, 2), (33, true, 3), (34, true, 2), (35, true, 5), (36, true, 2), (37, false, 7), (38, true, 2), (39, true, 3), (40, true, 2), (41, false, 3), (42, true, 2), (43, false, 21), (44, true, 2), (45, true, 3), (46, true, 2), (47, false, 13), (48, true, 2), (49, true, 7), (50, true, 2)]
-
-/-- Narrowest admissible `50`-tuple of diameter `246` (OEIS A008407 `D(50) = 246`). -/
-def narrowTuple50 : Finset ℕ :=
-  tupleOfSortedList narrowList50 (by decide)
-
-theorem card_narrowTuple50 : narrowTuple50.card = 50 := rfl
-
-theorem isAdmissibleTuple_narrowTuple50 : IsAdmissibleTuple narrowTuple50 :=
-  isAdmissibleTuple_of_witness narrowList50 (by decide) witnessList50 (by decide)
-
-theorem bounds_narrowTuple50 : ∀ h ∈ narrowTuple50, 0 ≤ h ∧ h ≤ 246 :=
-  tuple_bounds_of_list_all (L := narrowList50) (by decide) (by decide)
-
-theorem boundedPrimeGapAtMost_246_of_dhl50 (h : DHL 50 2) :
-    BoundedPrimeGapAtMost 1 246 :=
-  boundedPrimeGapAtMost_of_dhl (h₀ := 0) h card_narrowTuple50
-    isAdmissibleTuple_narrowTuple50 (by simpa using bounds_narrowTuple50)
-
-def narrowList49 : List ℕ := [0, 2, 6, 8, 12, 18, 20, 26, 30, 32, 36, 42, 48, 50, 56, 62, 68, 72, 78, 86, 90, 96, 98, 102, 110, 116, 120, 128, 132, 138, 140, 146, 152, 156, 158, 162, 176, 180, 182, 186, 188, 198, 200, 210, 212, 216, 230, 240, 242]
-
-private def witnessList49 : List (ℕ × Bool × ℕ) := [(2, false, 1), (3, false, 1), (4, true, 2), (5, false, 4), (6, true, 2), (7, false, 3), (8, true, 2), (9, true, 3), (10, true, 2), (11, false, 5), (12, true, 2), (13, false, 1), (14, true, 2), (15, true, 3), (16, true, 2), (17, false, 7), (18, true, 2), (19, false, 16), (20, true, 2), (21, true, 3), (22, true, 2), (23, false, 11), (24, true, 2), (25, true, 5), (26, true, 2), (27, true, 3), (28, true, 2), (29, false, 5), (30, true, 2), (31, false, 15), (32, true, 2), (33, true, 3), (34, true, 2), (35, true, 5), (36, true, 2), (37, false, 7), (38, true, 2), (39, true, 3), (40, true, 2), (41, false, 3), (42, true, 2), (43, false, 21), (44, true, 2), (45, true, 3), (46, true, 2), (47, false, 13), (48, true, 2), (49, true, 7)]
-
-/-- Narrowest admissible `49`-tuple of diameter `242` (OEIS A008407 `D(49) = 242`). -/
+/-- Narrowest admissible `49`-tuple of minimal diameter `240` (OEIS A008407 `D(49) = 240`). -/
 def narrowTuple49 : Finset ℕ :=
   tupleOfSortedList narrowList49 (by decide)
 
@@ -516,54 +437,12 @@ theorem card_narrowTuple49 : narrowTuple49.card = 49 := rfl
 theorem isAdmissibleTuple_narrowTuple49 : IsAdmissibleTuple narrowTuple49 :=
   isAdmissibleTuple_of_witness narrowList49 (by decide) witnessList49 (by decide)
 
-theorem bounds_narrowTuple49 : ∀ h ∈ narrowTuple49, 0 ≤ h ∧ h ≤ 242 :=
+theorem bounds_narrowTuple49 : ∀ h ∈ narrowTuple49, 0 ≤ h ∧ h ≤ 240 :=
   tuple_bounds_of_list_all (L := narrowList49) (by decide) (by decide)
 
-theorem boundedPrimeGapAtMost_242_of_dhl49 (h : DHL 49 2) :
-    BoundedPrimeGapAtMost 1 242 :=
+theorem boundedPrimeGapAtMost_240_of_dhl49 (h : DHL 49 2) :
+    BoundedPrimeGapAtMost 1 240 :=
   boundedPrimeGapAtMost_of_dhl (h₀ := 0) h card_narrowTuple49
     isAdmissibleTuple_narrowTuple49 (by simpa using bounds_narrowTuple49)
-
-def narrowList35 : List ℕ := [0, 2, 6, 8, 12, 18, 20, 26, 30, 32, 36, 42, 48, 50, 56, 62, 68, 72, 78, 86, 90, 96, 98, 102, 110, 116, 120, 128, 132, 138, 140, 146, 152, 156, 158]
-
-private def witnessList35 : List (ℕ × Bool × ℕ) := [(2, false, 1), (3, false, 1), (4, true, 2), (5, false, 4), (6, true, 2), (7, false, 3), (8, true, 2), (9, true, 3), (10, true, 2), (11, false, 5), (12, true, 2), (13, false, 1), (14, true, 2), (15, true, 3), (16, true, 2), (17, false, 7), (18, true, 2), (19, false, 9), (20, true, 2), (21, true, 3), (22, true, 2), (23, false, 11), (24, true, 2), (25, true, 5), (26, true, 2), (27, true, 3), (28, true, 2), (29, false, 5), (30, true, 2), (31, false, 7), (32, true, 2), (33, true, 3), (34, true, 2), (35, true, 5)]
-
-/-- Narrowest admissible `35`-tuple of diameter `158` (OEIS A008407 `D(35) = 158`). -/
-def narrowTuple35 : Finset ℕ :=
-  tupleOfSortedList narrowList35 (by decide)
-
-theorem card_narrowTuple35 : narrowTuple35.card = 35 := rfl
-
-theorem isAdmissibleTuple_narrowTuple35 : IsAdmissibleTuple narrowTuple35 :=
-  isAdmissibleTuple_of_witness narrowList35 (by decide) witnessList35 (by decide)
-
-theorem bounds_narrowTuple35 : ∀ h ∈ narrowTuple35, 0 ≤ h ∧ h ≤ 158 :=
-  tuple_bounds_of_list_all (L := narrowList35) (by decide) (by decide)
-
-theorem boundedPrimeGapAtMost_158_of_dhl35 (h : DHL 35 2) :
-    BoundedPrimeGapAtMost 1 158 :=
-  boundedPrimeGapAtMost_of_dhl (h₀ := 0) h card_narrowTuple35
-    isAdmissibleTuple_narrowTuple35 (by simpa using bounds_narrowTuple35)
-
-def narrowList34 : List ℕ := [0, 2, 6, 12, 14, 20, 24, 30, 32, 42, 44, 54, 56, 62, 66, 72, 74, 80, 84, 90, 96, 102, 104, 110, 116, 122, 126, 132, 140, 144, 146, 150, 152, 156]
-
-private def witnessList34 : List (ℕ × Bool × ℕ) := [(2, false, 1), (3, false, 1), (4, true, 2), (5, false, 3), (6, true, 2), (7, false, 1), (8, true, 2), (9, true, 3), (10, true, 2), (11, false, 4), (12, true, 2), (13, false, 8), (14, true, 2), (15, true, 3), (16, true, 2), (17, false, 1), (18, true, 2), (19, false, 3), (20, true, 2), (21, true, 3), (22, true, 2), (23, false, 13), (24, true, 2), (25, true, 5), (26, true, 2), (27, true, 3), (28, true, 2), (29, false, 18), (30, true, 2), (31, false, 5), (32, true, 2), (33, true, 3), (34, true, 2)]
-
-/-- Narrowest admissible `34`-tuple of diameter `156` (OEIS A008407 `D(34) = 156`). -/
-def narrowTuple34 : Finset ℕ :=
-  tupleOfSortedList narrowList34 (by decide)
-
-theorem card_narrowTuple34 : narrowTuple34.card = 34 := rfl
-
-theorem isAdmissibleTuple_narrowTuple34 : IsAdmissibleTuple narrowTuple34 :=
-  isAdmissibleTuple_of_witness narrowList34 (by decide) witnessList34 (by decide)
-
-theorem bounds_narrowTuple34 : ∀ h ∈ narrowTuple34, 0 ≤ h ∧ h ≤ 156 :=
-  tuple_bounds_of_list_all (L := narrowList34) (by decide) (by decide)
-
-theorem boundedPrimeGapAtMost_156_of_dhl34 (h : DHL 34 2) :
-    BoundedPrimeGapAtMost 1 156 :=
-  boundedPrimeGapAtMost_of_dhl (h₀ := 0) h card_narrowTuple34
-    isAdmissibleTuple_narrowTuple34 (by simpa using bounds_narrowTuple34)
 
 end TruthMines.UnconditionalPrimeGaps
