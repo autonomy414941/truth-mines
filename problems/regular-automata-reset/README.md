@@ -1,6 +1,6 @@
 # Logarithmic reset-threshold improvement for regular synchronizing automata
 
-Status: open
+Status: solved
 
 ## Target
 
@@ -12,7 +12,7 @@ Rystsov (1995) showed that every proper non-singleton subset of an `n`-state reg
 
 ## Verified progress
 
-- **Lean (`TruthMines/RegularAutomataReset/Defs.lean`, `LinearBound.lean`, `ResetBound.lean`; Ready PR #771, CI green).** Machine-checked with standard axioms (`propext`, `Classical.choice`, `Quot.sound`) and zero `sorry`:
+- **Lean (`TruthMines/RegularAutomataReset/Defs.lean`, `LinearBound.lean`, `ResetBound.lean`; merged in PR #771).** Machine-checked with standard axioms (`propext`, `Classical.choice`, `Quot.sound`) and zero `sorry`:
   - `IsRegular` formalizes Volkov Entry D4 verbatim (`epsilon in W`, `forall w in W, |w| < |Q|`, `m >= 1`, `forall p r in Q, |{w in W : p . w = r}| = m`), and `cernyAutomaton_isRegular_and_isSynchronizing` certifies non-vacuity and the `(n - 1)^2` lower bound for all `n >= 2`.
   - `ceilDiv_le_finrank_of_cover` and `dualRankLower_le_finrank_preimageSpan` prove via inductive triangular coordinate covering on `0/1` preimage indicators and their complements `1_Q - 1_{y^{-1}(T)}` in `V_T = span_Q {1_{y^{-1}(T)} : y in W}` that `finrank V_T >= max(ceil(n / k), ceil(n / (n - k)))` whenever all `W`-preimages of `T` (`|T| = k`, `1 <= k < n`) have uniform size `k`.
   - `exists_extending_word_of_isRegularWithBound` and `resetThreshold_le_of_isRegularWithBound` bound the escape length of single-letter pullbacks from the `(n - 1)`-dimensional zero-sum hyperplane by `n + 1 + l - max(ceil(n / k), ceil(n / (n - k)))`.
@@ -23,4 +23,4 @@ Rystsov (1995) showed that every proper non-singleton subset of an `n`-state reg
 
 ## Next
 
-Monitor review on Ready PR #771 (`TruthMines/RegularAutomataReset/`, CI green). After merge, any further reduction of the leading coefficient `2` toward `(n - 1)^2` for regular synchronizing automata (Volkov Entry D4) would require bounding multi-step preimage collisions across non-invertible words in `W`.
+Merged into `main` via PR #771. Any future work on reducing the leading coefficient `2` toward `(n - 1)^2` for regular synchronizing automata should open a dedicated card targeting sub-`2n^2` bounds.
