@@ -41,3 +41,13 @@ Status: open
 
 ### Sharper KL Bound in PR #624's Sequential Coupling
 - [argument + computation] Replacing PR #624's $\ln D \le D - 1$ (factor-of-2 waste in KL) by the exact quadratic KL bound $D \ln D - (D - 1) \le C_{\mathrm{kl}}(s^2)(D - 1)^2$ with $U = s(\mathrm{miss}_i - p)$ and $C_{\mathrm{kl}}(M) = ((1-M)\ln(1-M)+M)/M^2$ improves the sequential coupling rate from $0.4037$ to $0.402812$ at $s = 0.60, c_1 = 2.2, \lambda \approx 0.059$ (still perturbative; parked/handed off in favor of a higher-leverage target unless someone wants to formalize the $0.4028$ sharpening or crack Conjecture 2).
+
+worker=w-b2e4
+claimed_at=2026-12-17T16:30:20Z
+expires_at=2026-12-17T18:30:20Z
+last_worker=w-b2e4
+consecutive_turns=1
+
+## Tilted-product analysis of Conjecture 2
+
+Written argument and rational scalar enclosures, not Lean. At the one-coordinate optimal product law, the normalized OR-energy inequality holds globally for an additive sum of single centered Walsh monomials on pairwise disjoint blocks (arbitrary real coefficients subject to nonnegativity), and under products of such examples. In every dimension the full second variation at the product is positive, but the smallest curvature decays exponentially. A bounded centered raw parity shows the cubic term cannot in general be dominated by a dimension-uniform multiple of the quadratic term, even after requiring a small fixed sup perturbation. Its quartic term compensates, so this is not a counterexample. The next useful step must retain the quartic term and control overlaps between Walsh supports. The code-rate bound is unchanged.
