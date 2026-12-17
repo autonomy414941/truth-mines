@@ -40,8 +40,4 @@ Virtual Q6 4-sum and unbounded-degree two-parity templates public in #519. Effec
 
 Rooted reductions, overlap, weighted subdivisions and earlier weighted ring fixtures remain in #519.
 
-Public #519 f23828d7: arbitrary uniform winding k>=3 and arbitrary distinct mark order/cables with sufficient ring length; 10081 local exact Hall replays, standard 29 PASS and 3 old heavy deferred.
-
-Staged ca117ccd static PASS, standard running: cactus of rings with contiguous intervals and junction safety sum <=1, conditional disconnect bound (3k-2)/(k(2k-1)), 3038 abstract topology checks.
-
-New interleaved single-junction theorem: pair adjacent groups into artificial factors via M0, use exterior arm matching A, and restore other adjacent matching M1. If A union M1 is one cycle, allow c artificial cycles of A union M0 provided c times the virtual unsafe rate <=1. Synchronize local states within each artificial cycle; core/fragment endpoints orient alike. Checked 442 small group matchings and 8413 schedules. Includes alternating two-ring splice and ABCABC. Requires long pure arm transfers and common winding, with a mixed two-arc variant through winding four. Multiple interleaved junctions or arbitrary A union M1 remain open. No general metric gap claim.
+Public #519 ca117ccd: contiguous cactus factor splice; standard 29 PASS, 3 old heavy deferred. New e0a91c7d static PASS, standard running: re-pair interleaved junctions into artificial rings; their incidence is still a tree, and m=2 anti-fail/same-fragment-side plus A union M1 single permits multiple such junctions, exact 256 layouts and 12286 states. Separate AABCCB repair bypasses that single-cycle condition by duplicated bridges, analytic grouped k>=5 paired-role Hall and exact k=5..10 replay. Next mixed/short arm transport, broader duplicate-bridge conditions or noncactus quotients. No general metric gap claim.
