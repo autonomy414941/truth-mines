@@ -53,12 +53,15 @@ theorem separate [Nonempty A] [NeZero n] (code : A → Word Bool n) (hc : Functi
   exact congrArg Subtype.val
     (hr (e x,e y) x y rfl rfl (congrFun hh.choose_spec.2 (e x,e y)))
 
-theorem by_bins [Fintype A] [Nonempty A] [NeZero n] [Fintype C] [Nonempty C]
+/-- The sender colors just its label. Each receiver uses its full
+private input to determine the list in which to disambiguate. -/
+theorem by_labels [Fintype A] [Nonempty A] [NeZero n] [Fintype C] [Nonempty C]
     (code : A → Word Bool n) (hc : Function.Injective code)
-    (s : A → Finset A) {L D t : ℕ} (hs : ∀ a, (s a).card ≤ D)
+    (label : A → A) (s : A → Finset A) {L D t : ℕ} (hs : ∀ a, (s a).card ≤ D)
     (ht : Fintype.card A * D^(L+1) < Fintype.card C ^ L)
     (hx : Exact C k) (hreq : n^(L*L) ≤ 2^t) (hans : L*L ≤ t) :
-    On (fun a b ↦ b ∈ s a ∧ a ∈ s b) (k+4*t) := by
+    ∃ f g : A → A → A, Talk (k+4*t) f g ∧
+      ∀ a b, label b ∈ s a → label a ∈ s b → f a b = label b ∧ g a b = label a := by
   obtain ⟨f,hf⟩ := coloring s hs ht
   let ctx (p : A × C) := (s p.1).filter (fun a ↦ f a = p.2)
   choose req dec hd using fun p ↦ separate code hc (ctx p) (hf p.1 p.2)
@@ -66,11 +69,21 @@ theorem by_bins [Fintype A] [Nonempty A] [NeZero n] [Fintype C] [Nonempty C]
   have ha : Exact (Reply L) (2*t) := small (by
     simp only [Reply,Fintype.card_fun,Fintype.card_prod,Fintype.card_fin,Fintype.card_bool]
     exact Nat.pow_le_pow_right (by decide) hans)
-  let ans := fun p : (A × C) × Request n L ↦ readAt code p.2 p.1.1
-  have hh := ((hx.copy f f).thenDo (hr.copy req req)).thenDo (ha.copy ans ans)
+  let ans := fun p : (A × C) × Request n L ↦ readAt code p.2 (label p.1.1)
+  have hh := ((hx.copy (f ∘ label) (f ∘ label)).thenDo (hr.copy req req)).thenDo (ha.copy ans ans)
   rw [show k+4*t=k+2*t+2*t by omega]
-  refine ⟨_,_,hh.post (fun _ z ↦ dec z.1.1 z.2) (fun _ z ↦ dec z.1.1 z.2),fun a b h ↦ ?_⟩
-  exact ⟨hd (a,f b) b (mem_filter.mpr ⟨h.1,rfl⟩),hd (b,f a) a (mem_filter.mpr ⟨h.2,rfl⟩)⟩
+  refine ⟨_,_,hh.post (fun _ z ↦ dec z.1.1 z.2) (fun _ z ↦ dec z.1.1 z.2),fun a b hb ha ↦ ?_⟩
+  exact ⟨hd (a,f (label b)) (label b) (mem_filter.mpr ⟨hb,rfl⟩),
+    hd (b,f (label a)) (label a) (mem_filter.mpr ⟨ha,rfl⟩)⟩
+
+theorem by_bins [Fintype A] [Nonempty A] [NeZero n] [Fintype C] [Nonempty C]
+    (code : A → Word Bool n) (hc : Function.Injective code)
+    (s : A → Finset A) {L D t : ℕ} (hs : ∀ a, (s a).card ≤ D)
+    (ht : Fintype.card A * D^(L+1) < Fintype.card C ^ L)
+    (hx : Exact C k) (hreq : n^(L*L) ≤ 2^t) (hans : L*L ≤ t) :
+    On (fun a b ↦ b ∈ s a ∧ a ∈ s b) (k+4*t) := by
+  obtain ⟨f,g,ht,he⟩ := by_labels code hc id s hs ht hx hreq hans
+  exact ⟨f,g,ht,fun a b h ↦ he a b h.1 h.2⟩
 
 
 end TruthMines.BMC.Feedback

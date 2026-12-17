@@ -45,9 +45,10 @@ theorem fixed_collision (f : A → Word a) (i j : Slots s) (x : A) :
 
 def bad (s : ℕ) (f : A → Word a) := (hits s f).filter (fun u ↦ ¬Injective u)
 
-theorem bad_bound (s : ℕ) (f : A → Word a) :
-    volume s a * ((bad s f).card : ℝ) ≤
-      ((2*s:ℕ):ℝ)^2 * Fintype.card A * prev s f := by
+theorem weighted_bad (s : ℕ) (f : A → Word a) (w : Tuple s A → ℝ)
+    (hw : ∀ u, 0 ≤ w u) {v P : ℝ} (hv : 0 ≤ v)
+    (h : ∀ i j x, v * ∑ u ∈ hits s f, same i j x u * w u ≤ P) :
+    v * ∑ u ∈ bad s f, w u ≤ ((2*s:ℕ):ℝ)^2 * Fintype.card A * P := by
   have hh (u : Tuple s A) :
       (if ¬Injective u then (1:ℝ) else 0) ≤ ∑ i, ∑ j, ∑ x, same i j x u := by
     have hn (i j : Slots s) (x : A) : 0 ≤ same i j x u := by unfold same; split <;> simp
@@ -64,19 +65,26 @@ theorem bad_bound (s : ℕ) (f : A → Word a) :
         (fun x _ ↦ hn i j x) (mem_univ (u j)))
       simp [same, hij, e]
     · exact sum_nonneg (fun i _ ↦ sum_nonneg (fun j _ ↦ sum_nonneg (fun x _ ↦ hn i j x)))
-  have he := mul_le_mul_of_nonneg_left (sum_le_sum (s := hits s f) (fun u _ ↦ hh u))
-    (volume_pos s a).le
-  rw [← sum_filter, sum_const, nsmul_eq_mul, mul_one, sum_comm] at he
+  have hm (u : Tuple s A) := mul_le_mul_of_nonneg_right (hh u) (hw u)
+  simp only [ite_mul, one_mul, zero_mul, sum_mul] at hm
+  have he := mul_le_mul_of_nonneg_left (sum_le_sum (s := hits s f) (fun u _ ↦ hm u)) hv
+  rw [← sum_filter, sum_comm] at he
   refine he.trans ?_
   have hi (i j : Slots s) :
-      volume s a * ∑ u ∈ hits s f, ∑ x, same i j x u ≤ Fintype.card A * prev s f := by
+      v * ∑ u ∈ hits s f, ∑ x, same i j x u * w u ≤ Fintype.card A * P := by
     rw [sum_comm, mul_sum]
-    exact (sum_le_sum (fun x _ ↦ fixed_collision f i j x)).trans_eq (by simp)
-  have hj (i : Slots s) : volume s a * ∑ u ∈ hits s f, ∑ j, ∑ x, same i j x u ≤
-      ((2*s:ℕ):ℝ) * (Fintype.card A * prev s f) := by
+    exact (sum_le_sum (fun x _ ↦ h i j x)).trans_eq (by simp)
+  have hj (i : Slots s) : v * ∑ u ∈ hits s f, ∑ j, ∑ x, same i j x u * w u ≤
+      ((2*s:ℕ):ℝ) * (Fintype.card A * P) := by
     rw [sum_comm, mul_sum]
     exact (sum_le_sum (fun j _ ↦ hi i j)).trans_eq (by simp)
   rw [mul_sum]
   exact (sum_le_sum (fun i _ ↦ hj i)).trans_eq (by rw [sum_const,card_univ,card_slots,nsmul_eq_mul]; ring)
+
+theorem bad_bound (s : ℕ) (f : A → Word a) :
+    volume s a * ((bad s f).card : ℝ) ≤
+      ((2*s:ℕ):ℝ)^2 * Fintype.card A * prev s f := by
+  simpa using weighted_bad s f (fun _ ↦ 1) (fun _ ↦ zero_le_one)
+    (volume_pos s a).le (P := prev s f) (by simpa using fixed_collision (s := s) f)
 
 end TruthMines.EvenSums

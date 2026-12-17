@@ -1,0 +1,71 @@
+# Improved Quadratic Reset Threshold for Synchronizing Automata with Coinciding Cycles
+
+## Problem and Prior Bounds
+
+Let $A = (Q, \Sigma, \delta)$ be a synchronizing deterministic finite automaton on $n = |Q|$ states.
+Following Ruszil ([DLT 2023](https://doi.org/10.1007/978-3-031-33264-7_17)) and Volkov's survey
+([arXiv:2508.15655](https://arxiv.org/abs/2508.15655), Item D5, pp. 19–20), $A$ has *coinciding cycles*
+with respect to a subalphabet $\Gamma \subseteq \Sigma$ if:
+
+1. Each letter $a \in \Gamma$ acts as a single cycle of length $|S_a| \ge 2$ on its moved set
+   $S_a = \{q \in Q \mid \delta(q, a) \neq q\}$ and fixes $Q \setminus S_a$ pointwise.
+2. Whenever $S_a \cap S_b \neq \emptyset$ for $a, b \in \Gamma$, the intersection $S_a \cap S_b$ is a
+   contiguous arc along the cycle of $a$ and also a contiguous arc along the cycle of $b$ (not necessarily
+   traversed in the same relative order).
+3. The restriction of $A$ to $\Gamma$ is strongly connected on $Q$.
+
+For arbitrary cycle lengths in this class, Ruszil ([DLT 2023](https://doi.org/10.1007/978-3-031-33264-7_17),
+Lemma 5 and Theorem 2) proved that every unordered pair of distinct states can be mapped to every unordered
+pair of distinct states by a $\Gamma$-word of length at most $6 n$, yielding the reset-threshold upper bound
+
+$$\operatorname{rt}(A) \le 6 n^2 - 11 n - 1.$$
+
+Concurrent formalizations for restricted cycle lengths treated transpositions ($|S_a| = 2$) or cycles of
+length at most $3$, leaving general cycle lengths in Ruszil's class at $6 n^2 - 11 n - 1$.
+
+## Main Results
+
+This directory proves an improved unordered-pair routing bound and quadratic reset-threshold bound across the
+full coinciding-cycles class for arbitrary cycle lengths and arbitrary alphabets:
+
+- **Unordered-pair routing (`exists_pair_routing_word` in `PairRouting.lean`)**: If $n \ge 3$ and every
+  $a \in \Gamma$ is a proper cycle ($|S_a| < n$), then for any distinct pairs $\{p, q\}$ and $\{r, s\}$ there
+  is a $\Gamma$-word $w$ of length at most
+  $$4 n - 9$$
+  such that $\delta(\{p, q\}, w) = \{r, s\}$, strictly improving Ruszil's $6 n$ bound for every $n \ge 3$.
+- **Reset-threshold bound (`resetThreshold_le_coincidingCycles` and
+  `resetThreshold_le_coincidingCycles_of_nonempty` in `ResetBound.lean`)**: Every synchronizing $n$-state
+  automaton $A$ ($n \ge 2$, or equivalently $\Gamma \neq \emptyset$) with coinciding cycles satisfies
+  $$\operatorname{rt}(A) \le 4 n^2 + 17 - 16 n = 4 (n - 2)^2 + 1,$$
+  matching the exact threshold $1$ at $n = 2$ and strictly improving $6 n^2 - 11 n - 1$ for all $n \ge 3$
+  (`coincidingCycles_bound_lt_ruszil`).
+- **Circular subcase (`circular_resetThreshold_le` in `CircularExtension.lean`)**: When some $a \in \Gamma$
+  moves all $n$ states, $A$ is circular and satisfies $\operatorname{rt}(A) \le 2 n^2 + 5 - 6 n$ via
+  hyperplane-codimension variation detection and cyclic shift averaging (Dubuc, 1998 proves $(n - 1)^2$).
+- **Non-vacuity (`twoCycleWitnessAutomaton_valid` in `ResetBound.lean`)**: For every $n \ge 3$, an explicit
+  $3$-letter automaton on `Fin n` with a transposition and an $(n - 1)$-cycle sharing one state satisfies all
+  hypotheses of the proper coinciding-cycles theorems.
+
+## Proof Architecture
+
+- `CoincidingCycles.lean`: Defines `IsSingleCycle` (and proves equivalence with Volkov's subset-quantified
+  formulation via `isSingleCycle_iff_exists_finset`), `HasCoincidingCycles`, single-cycle arc calculus, and
+  the inverse permutation automaton `invAutomaton` on cycle subalphabets.
+- `TwoCycles.lean`: Analyzes two overlapping proper cycles $a, b$ on $M = |S_a \cup S_b| \ge 3$ states. By
+  complementary arc decomposition, any pair inside one cycle splits across $(S_a \setminus S_b) \times S_b$
+  in at most $2 M - 5$ steps (`split_pair_le`), and any split pair reaches $\{b(u_b), v_b\}$ (the boundary of
+  $S_a \cap S_b$ along $b$) in at most $2 M - 4$ steps (`from_split_pair_le`), giving $4 M - 9$ pair routing
+  via `invAutomaton` duality.
+- `PairRouting.lean`: Extracts a finite irredundant connected subalphabet $S \subseteq \Gamma$ covering $Q$
+  and peels a maximum-distance non-cut cycle $c$ with $d = |S_c \setminus \bigcup_{x \in S \setminus \{c\}} S_x| \ge 1$
+  private states. Overlapping adjacent arcs route any pair into the remaining core in at most $2 d$ steps
+  (`entry_pair_le_two_mul`) and back out by `invAutomaton` symmetry in at most $2 d$ steps
+  (`exit_pair_le_two_mul`), telescoping to $4 (n - d) - 9 + 4 d = 4 n - 9$.
+- `CircularExtension.lean`: Bounds backward subset extension in circular synchronizing automata by tracking
+  the span of centered indicator vectors inside the $(n - 1)$-dimensional zero-sum hyperplane over $\mathbb{Q}$,
+  detecting a non-constant cyclic window in at most $n - 1$ steps and choosing an expanding cyclic shift in at
+  most $n - 1$ further steps.
+- `ResetBound.lean`: Combines an initial merging letter with $n - 2$ iterative pair-routing + merge steps of
+  length $(4 n - 9) + 1 = 4 (n - 2)$ in the proper-cycle regime ($1 + 4 (n - 2)^2$), merges with the circular
+  branch when $\exists a \in \Gamma,\, |S_a| = n$, proves strict improvement over $6 n^2 - 11 n - 1$, and
+  constructs `twoCycleWitnessAutomaton`.

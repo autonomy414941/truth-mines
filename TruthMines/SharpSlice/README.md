@@ -39,7 +39,7 @@ bound independently. The perfect-field hypothesis applies to every ground
 field considered here.
 
 This concerns ordinary slice rank. Extension invariance for *asymptotic*
-slice rank in [Barez](https://arxiv.org/abs/2612.01299) is compatible with
+slice rank in [Barez](https://hexagonmath.org/pdf/2612.01299v1#page=2) is compatible with
 the result. The unbounded losses for imperfect fields in
 [InseparableSlice](../InseparableSlice/README.md) do not apply to finite fields.
 

@@ -62,7 +62,7 @@ private theorem single (hi : i ≤ m) (r : ℝ) :
   rw [log_mul (by positivity) (by positivity),log_pow,log_pow,log_exp] at he
   linarith
 
-private theorem ratio (hi : i ≤ m) (hk : k ≤ m-i) :
+theorem ratio (hi : i ≤ m) (hk : k ≤ m-i) :
     log ((i+k).choose k) - log ((m-i).choose k) =
     log (m.choose i) - log (m.choose (i+k)) := by
   have ha := Nat.choose_pos (show i+k ≤ m by omega)

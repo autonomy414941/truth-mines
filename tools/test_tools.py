@@ -2524,6 +2524,92 @@ class CheckPriorArtTests(unittest.TestCase):
         self.assertIn("derekste", comment_hit.title)
         self.assertIn(fork_lean, comment_hit.summary)
 
+    def test_ignores_github_notification_urls_in_upstream_comments(self) -> None:
+        unsub_url = "https://github.com/notifications/unsubscribe-auth/DUMMYTOKEN123"
+        real_url = "https://github.com/other-user/proof-repo/blob/main/Main.lean"
+
+        self.assertEqual(
+            prior_art._extract_external_comment_links(
+                f"Reply footer: {unsub_url} and https://www.github.com/notifications/unsubscribe/DUMMY456.",
+                "google-deepmind/formal-conjectures",
+            ),
+            [],
+        )
+        self.assertEqual(
+            prior_art._extract_external_comment_links(
+                f"Proof at {real_url}\n--\nUnsubscribe: {unsub_url}",
+                "google-deepmind/formal-conjectures",
+            ),
+            [real_url],
+        )
+
+        comment_only_unsub = "https://github.com/google-deepmind/formal-conjectures/pull/8137#issuecomment-1001"
+        comment_mixed = "https://github.com/google-deepmind/formal-conjectures/pull/8137#issuecomment-1002"
+
+        def fixture_transport(method: str, url: str, headers: dict[str, str], timeout: int) -> prior_art.HttpResponse:
+            if "/search/issues?" in url and "repo%3Agoogle-deepmind%2Fformal-conjectures" in url:
+                return prior_art.HttpResponse(
+                    200,
+                    json.dumps(
+                        {
+                            "items": [
+                                {
+                                    "number": 8137,
+                                    "state": "open",
+                                    "title": "feat: sample conjecture",
+                                    "html_url": "https://github.com/google-deepmind/formal-conjectures/pull/8137",
+                                    "pull_request": {},
+                                    "comments": 2,
+                                    "created_at": "2026-11-21T00:00:00Z",
+                                }
+                            ]
+                        }
+                    ),
+                )
+            if "/repos/google-deepmind/formal-conjectures/issues/8137/comments" in url:
+                return prior_art.HttpResponse(
+                    200,
+                    json.dumps(
+                        [
+                            {
+                                "html_url": comment_only_unsub,
+                                "user": {"login": "mailer"},
+                                "created_at": "2026-11-28T22:54:00Z",
+                                "body": f"Reply via email. Unsubscribe: {unsub_url}",
+                            },
+                            {
+                                "html_url": comment_mixed,
+                                "user": {"login": "researcher"},
+                                "created_at": "2026-11-28T23:00:00Z",
+                                "body": f"See {real_url} (unsubscribe: {unsub_url})",
+                            },
+                        ]
+                    ),
+                )
+            if method == "HEAD":
+                return prior_art.HttpResponse(404, "")
+            if "export.arxiv.org" in url:
+                return prior_art.HttpResponse(200, '<feed xmlns="http://www.w3.org/2005/Atom"></feed>')
+            if "qiqc-op.com" in url:
+                return prior_art.HttpResponse(200, json.dumps({"problems": []}))
+            if "airr.science" in url:
+                return prior_art.HttpResponse(200, json.dumps([]))
+            return prior_art.HttpResponse(200, json.dumps({"items": [], "entries": [], "results": [], "reports": {}}))
+
+        report = prior_art.run_prior_art_check(
+            queries=["sample conjecture"],
+            token="fake-token",
+            transport=fixture_transport,
+            checked_at="2026-11-30T17:50:00Z",
+        )
+        upstream = next(v for v in report.venues if v.venue == "upstream_prs_issues")
+        urls = [h.url for h in upstream.hits]
+        self.assertNotIn(comment_only_unsub, urls)
+        self.assertIn(comment_mixed, urls)
+        mixed_hit = next(h for h in upstream.hits if h.url == comment_mixed)
+        self.assertIn(real_url, mixed_hit.summary)
+        self.assertNotIn("notifications", mixed_hit.summary)
+
     def test_queries_openalex_for_published_literature_and_fails_closed(self) -> None:
         def ok_transport(method: str, url: str, headers: dict[str, str], timeout: int) -> prior_art.HttpResponse:
             if "api.openalex.org" in url:

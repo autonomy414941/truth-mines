@@ -9,15 +9,18 @@ reversible-automaton graph-capacity formulations of Alexander Meiburg,
 *IEEE Transactions on Information Theory* **71**(5), 3305–3316 (May 2025),
 `DOI: 10.1109/TIT.2025.3544970` (`arXiv:2403.10985v1`):
 
-* `MeiburgReversibleCapacityEqShannonVertexTransitive` (**proved**): resolves Meiburg's Section 5
-  question — *"whether reversible regular languages achieve the full Shannon capacity"* — on the
-  class of all nonempty finite simple **vertex-transitive** graphs `G`, proving that both its
-  Section 3 strongly connected normal-form reversible capacity `sccReversibleCapacity G` and its
-  unrestricted Section 5 operational reversible capacity `reversibleCapacity G` equal
-  `shannonCapacity G` (`Θ_REV(G) = Θ(G)`). On vertex-transitive graphs (including all cycle graphs
-  `C_n`), this upgrades Meiburg's Section 5.1 Theorem 10 lower bound
-  `Θ_REV(G) ≥ Θ(G)^{log |G| / (log |G| + log Θ(G))}` to exact equality `Θ_REV(G) = Θ(G)` and
-  Appendix A Theorem 15 (`Θ_REV(C_7) ≥ √10`) to `Θ_REV(C_7) = Θ(C_7)`.
+* `MeiburgReversibleCapacityEqShannonGeneral` & `MeiburgSccReversibleCapacityEqShannonGeneral`
+  (**proved**): resolves Meiburg's Section 5 question — *"whether reversible regular languages
+  achieve the full Shannon capacity"* — affirmatively in full generality for **every** nonempty
+  finite simple graph `G` (without assuming vertex-transitivity), proving that both its Section 3
+  strongly connected normal-form reversible capacity `sccReversibleCapacity G` and its unrestricted
+  Section 5 operational reversible capacity `reversibleCapacity G` equal `shannonCapacity G`
+  (`Θ_REV^{SCC}(G) = Θ_REV(G) = Θ(G)`). This upgrades Meiburg's Section 5.1 Theorem 10 lower bound
+  `Θ_REV(G) ≥ Θ(G)^{log |G| / (log |G| + log Θ(G))}` to exact equality `Θ_REV(G) = Θ(G)` on all
+  nonempty finite simple graphs.
+* `MeiburgReversibleCapacityEqShannonVertexTransitive` (**proved**): establishes exact equality on
+  vertex-transitive graphs directly at fixed block period `m` via coset-stabilizer
+  automorphism-carry slots.
 * `MeiburgUnmixedFiniteVsCommutingGapForward` (**proved**): under Meiburg's Section 6.2
   forward-closed NPO constraints with the unmixed Section 6.4.1 / Appendix B transitions, for every
   `k ≥ 2` the complete graph `K_k` has finite-dimensional bipartite tensor-product supremum `1`
@@ -34,9 +37,6 @@ reversible-automaton graph-capacity formulations of Alexander Meiburg,
   vs. infinite-dimensional separation (`1` vs. `≥ √k`) holds under the Algorithm-1
   backwards-reachability final-state closure constraints with the unmixed Section 6.4.1 /
   Appendix B transitions.
-* `MeiburgReversibleCapacityEqShannonGeneral` (**open**): whether
-  `reversibleCapacity G = shannonCapacity G` holds for arbitrary (non-vertex-transitive) nonempty
-  finite simple graphs `G` remains open.
 
 **Model-Fidelity Justification and Open Questions:**
 * `LiteralMixedCondition.lean` provides model-fidelity justification for adopting the unmixed
@@ -44,10 +44,18 @@ reversible-automaton graph-capacity formulations of Alexander Meiburg,
   formula `0 ≤ U_{g,0} U_{0,g}† ≤ 1`: that literal mixed formula renders Meiburg's Appendix A `C_5`
   reversible-DFA witness infeasible and caps every Section 6.4.1 reversible-DFA embedding at `α(G)`
   (`2 < √5` on `C_5`), breaking Section 6.4.1 completeness.
-* **Conjecture 1 under the unrestricted spatial tensor-product reading remains open:** Because
-  `attainedFockNPO` is itself an infinite-dimensional spatial tensor-product strategy on
-  `ℓ²(V*) ⊗̂ ℓ²(V*)`, whether unrestricted spatial tensor-product values equal general non-tensor
-  commuting-operator values under the unmixed constraints remains open.
+* `MeiburgUnmixedConjecture1SpatialVsCommutingRefuted` &
+  `MeiburgUnmixedCommutingValueEqCardAllGraphs` (**proved**): refutes Meiburg's Section 6.5
+  Conjecture 1 **under the unmixed Section 6.4.1 / Appendix B partial-isometry transition
+  constraints** (`IsMeiburgForwardNPO`), even under the unrestricted (infinite-dimensional) spatial
+  tensor-product reading (`H_A ⊗̂ H_B`), by proving `meiburgForwardSpatialTensorValue K_k = √k`
+  (`SpatialTensorBound.lean`) while constructing the non-tensor two-sided FIFO matching-queue
+  partial-isometry family `attainedFifoNPO` (`FifoCommutingValue.lean`, `F = 1`, attaining
+  `k^{P / (P + 1)} → k` for `k ≥ 2`, paired with the `1`-dimensional finite-dimensional witness for
+  `k = 1`) proving `meiburgForwardCommutingValue G = k` and `meiburgBackwardCommutingValue G = k`
+  on **every** simple graph `G` on `Fin k` (`k ≥ 1`), so
+  `1 = meiburgForwardFiniteTensorValue K_k < √k = meiburgForwardSpatialTensorValue K_k < k = meiburgForwardCommutingValue K_k`
+  for every `k ≥ 2`.
 * **Conjecture 1 and finite- vs. infinite-dimensional equality under the literal Section 6.2
   mixed-positivity condition (`0 ≤ U_{g,0} U_{0,g}† ≤ 1`) remain open** (since `attainedFockNPO`
   does not satisfy that mixed inequality).
@@ -63,12 +71,41 @@ open TruthMines.ShannonCapacitySevenCycle
 
 /-! ## Settled questions -/
 
+/-- **General Reversible-Automaton Capacity Equality (Meiburg 2025, Section 5)**:
+For every `k ≥ 1` and every simple graph `G` on `Fin k` (without assuming vertex-transitivity),
+its Section 5 operational reversible capacity `reversibleCapacity G` equals its Shannon capacity
+`shannonCapacity G` (`Θ_REV(G) = Θ(G)`), upgrading Meiburg's Section 5.1 Theorem 10 lower bound
+`Θ_REV(G) ≥ Θ(G)^{log |G| / (log |G| + log Θ(G))}` to exact equality on all nonempty finite simple
+graphs. -/
+def MeiburgReversibleCapacityEqShannonGeneral : Prop :=
+  ∀ (k : ℕ) [NeZero k] (G : SimpleGraph (Fin k)),
+    reversibleCapacity G = shannonCapacity G
+
+theorem meiburgReversibleCapacityEqShannonGeneral_proved :
+    MeiburgReversibleCapacityEqShannonGeneral := by
+  intro k _ G
+  exact reversibleCapacity_eq_shannonCapacity G
+
+/-- **General Strongly Connected Normal-Form and Operational Reversible Capacity Equality
+(Meiburg 2025, Sections 3 & 5)**:
+For every `k ≥ 1` and every simple graph `G` on `Fin k` (without assuming vertex-transitivity),
+both its Section 3 strongly connected single-state Algorithm-1 normal-form reversible capacity
+`sccReversibleCapacity G` and its Section 5 unrestricted operational reversible capacity
+`reversibleCapacity G` equal `shannonCapacity G` (`Θ_REV^{SCC}(G) = Θ_REV(G) = Θ(G)`). -/
+def MeiburgSccReversibleCapacityEqShannonGeneral : Prop :=
+  ∀ (k : ℕ) [NeZero k] (G : SimpleGraph (Fin k)),
+    sccReversibleCapacity G = shannonCapacity G ∧
+      reversibleCapacity G = shannonCapacity G
+
+theorem meiburgSccReversibleCapacityEqShannonGeneral_proved :
+    MeiburgSccReversibleCapacityEqShannonGeneral := by
+  intro k _ G
+  exact meiburg_reversibleCapacity_eq_shannonCapacity G
+
 /-- **Exact Equality `Θ_REV(G) = Θ(G)` on All Finite Vertex-Transitive Graphs (Meiburg 2025, Section 5)**:
 For every `k ≥ 1` and every vertex-transitive simple graph `G` on `Fin k`, both its Section 3
 strongly connected normal-form reversible capacity `sccReversibleCapacity G` and its Section 5
-unrestricted reversible capacity `reversibleCapacity G` equal `shannonCapacity G` (upgrading
-Meiburg's Section 5.1 Theorem 10 lower bound to exact equality on all vertex-transitive graphs;
-whether equality holds for non-vertex-transitive graphs remains open). -/
+unrestricted reversible capacity `reversibleCapacity G` equal `shannonCapacity G`. -/
 def MeiburgReversibleCapacityEqShannonVertexTransitive : Prop :=
   ∀ (k : ℕ) [NeZero k] (G : SimpleGraph (Fin k)),
     IsVertexTransitive G →
@@ -125,13 +162,53 @@ theorem meiburgUnmixedFiniteVsCommutingGapBackward_proved :
     ⟨_, hten, hlo, _, hlt⟩
   exact ⟨hten, by simpa [Fintype.card_fin] using hlo, hlt⟩
 
-/-! ## Open next questions in the vein -/
 
-/-- **General Non-Vertex-Transitive Reversible Capacity Equality (Meiburg 2025, Section 5)**:
-Does `reversibleCapacity G = shannonCapacity G` (`Θ_REV(G) = Θ(G)`) hold for every nonempty finite
-simple graph `G` without assuming vertex-transitivity? -/
-def MeiburgReversibleCapacityEqShannonGeneral : Prop :=
+/-- **Exact Commuting-Operator Value `= |V|` on Every Nonempty Finite Simple Graph Under the
+Unmixed Section 6.4.1 / Appendix B NPO Model (Meiburg 2025, Sections 6.2–6.5)**:
+For every `k ≥ 1` and every simple graph `G` on `Fin k`, both the Section 6.2 forward-closed
+commuting-operator value `meiburgForwardCommutingValue G` and the Algorithm-1 backwards-closed
+commuting-operator value `meiburgBackwardCommutingValue G` under the unmixed partial-isometry
+transition constraints equal `k` (independent of the edge set of `G`), witnessed for `k = 1` by the
+`1`-dimensional finite-dimensional model (`one_mem_finiteTensorScoreSets`) and for `k ≥ 2` by
+`attainedFifoNPO` (`F = 1`) attaining exact maximum real right eigenvalues `k^{P / (P + 1)} → k` on
+`ℓ²(FifoState (Fin k))`. -/
+def MeiburgUnmixedCommutingValueEqCardAllGraphs : Prop :=
   ∀ (k : ℕ) [NeZero k] (G : SimpleGraph (Fin k)),
-    reversibleCapacity G = shannonCapacity G
+    meiburgForwardCommutingValue G = (k : ℝ) ∧
+      meiburgBackwardCommutingValue G = (k : ℝ)
+
+theorem meiburgUnmixedCommutingValueEqCardAllGraphs_proved :
+    MeiburgUnmixedCommutingValueEqCardAllGraphs := by
+  intro k _ G
+  simpa [Fintype.card_fin] using
+    And.intro (meiburgForwardCommutingValue_eq_card G)
+      (meiburgBackwardCommutingValue_eq_card G)
+
+/-- **Refutation of Meiburg's Conjecture 1 Under the Unmixed Section 6.4.1 / Appendix B NPO Model
+and Three-Tier Separation (`1 < √k < k`) (Meiburg 2025, Section 6.5, Conjecture 1)**:
+For every `k ≥ 2`, on `K_k = (⊤ : SimpleGraph (Fin k))`, under the unmixed Section 6.4.1 /
+Appendix B partial-isometry transition constraints, the finite-dimensional tensor-product supremum
+equals `1`, the unrestricted (infinite-dimensional) spatial tensor-product supremum equals `√k`, and
+the commuting-operator supremum equals `k`, establishing strict three-tier separation `1 < √k < k`
+even when infinite-dimensional spatial tensor-product Hilbert spaces are allowed (while Conjecture 1
+under the literal Section 6.2 mixed-positivity inequality remains open). -/
+def MeiburgUnmixedConjecture1SpatialVsCommutingRefuted : Prop :=
+  ∀ k : ℕ, 2 ≤ k →
+    meiburgForwardFiniteTensorValue (⊤ : SimpleGraph (Fin k)) = 1 ∧
+      meiburgForwardSpatialTensorValue (⊤ : SimpleGraph (Fin k)) = Real.sqrt (k : ℝ) ∧
+      meiburgForwardCommutingValue (⊤ : SimpleGraph (Fin k)) = (k : ℝ) ∧
+      meiburgForwardFiniteTensorValue (⊤ : SimpleGraph (Fin k)) <
+        meiburgForwardSpatialTensorValue (⊤ : SimpleGraph (Fin k)) ∧
+      meiburgForwardSpatialTensorValue (⊤ : SimpleGraph (Fin k)) <
+        meiburgForwardCommutingValue (⊤ : SimpleGraph (Fin k))
+
+theorem meiburgUnmixedConjecture1SpatialVsCommutingRefuted_proved :
+    MeiburgUnmixedConjecture1SpatialVsCommutingRefuted := by
+  intro k hk
+  have hcard : 2 ≤ Fintype.card (Fin k) := by simpa [Fintype.card_fin] using hk
+  rcases meiburg_unmixed_conjecture1_spatial_vs_commuting_refuted (V := Fin k) hcard with
+    ⟨hfin, hspat, hcommF, _, hlt1, hlt2⟩
+  exact ⟨hfin, by simpa [Fintype.card_fin] using hspat,
+    by simpa [Fintype.card_fin] using hcommF, hlt1, hlt2⟩
 
 end TruthMines.ShannonCapacityComputability

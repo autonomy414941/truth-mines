@@ -1,17 +1,19 @@
-import TruthMines.ShannonCapacityComputability.FockSpaceCounterexample
+import TruthMines.ShannonCapacityComputability.FifoCommutingValue
 import TruthMines.ShannonCapacityComputability.LiteralMixedCondition
 import TruthMines.ShannonCapacityComputability.StronglyConnectedReversible
+import TruthMines.ShannonCapacityComputability.GeneralReversibleCapacity
+import TruthMines.ShannonCapacityComputability.PetersenAuxiliaryFactor
 
 /-!
-# Meiburg's Quantum NPO Separation and Reversible-Automaton Capacity on Vertex-Transitive Graphs
+# Meiburg's Reversible-Automaton Capacity Equality and Unmixed Quantum NPO Separations
 
-Main entry point for `TruthMines.ShannonCapacityComputability`, establishing two machine-checked
+Main entry point for `TruthMines.ShannonCapacityComputability`, establishing three machine-checked
 results on the quantum and finite-automaton graph-capacity formulations of Alexander Meiburg,
 *"Bounding the Graph Capacity With Quantum Mechanics and Finite Automata"*,
 *IEEE Transactions on Information Theory* **71**(5), 3305–3316 (May 2025),
 `DOI: 10.1109/TIT.2025.3544970` (`arXiv:2403.10985v1`):
 
-### 1. Exact Equality `Θ_REV(G) = Θ(G)` on All Finite Vertex-Transitive Graphs (`ReversibleCapacity.lean`, `StronglyConnectedReversible.lean`)
+### 1. Exact Equality `Θ_REV(G) = Θ(G)` on Every Nonempty Finite Simple Graph (`GeneralReversibleCapacity.lean`, `PermutationConfig.lean`, `ReversibleCapacity.lean`, `StronglyConnectedReversible.lean`)
 
 In Section 5 and Appendix A of `arXiv:2403.10985v1`, Meiburg introduces the reversible-automaton
 zero-error capacity `Θ_REV(G)` (the supremum of language growth rates `limsup_{n → ∞} |L(n)|^{1/n}`
@@ -21,17 +23,27 @@ recognizing distinguishable zero-error languages on `G`), proves the general low
 `Θ_REV(C_5) = √5` (Appendix A, Theorem 14) and `Θ_REV(C_7) ≥ √10` (Appendix A, Theorem 15), and
 poses the question *"whether reversible regular languages achieve the full Shannon capacity"*:
 
-* **`reversibleCapacity_eq_shannonCapacity_of_isVertexTransitive`**,
-  **`sccReversibleCapacity_eq_shannonCapacity_of_isVertexTransitive`**, and
-  **`meiburg_reversibleCapacity_eq_shannonCapacity_vertexTransitive`**:
-  For every nonempty finite simple vertex-transitive graph `G` (`IsVertexTransitive G`),
+* **`sccReversibleCapacity_eq_shannonCapacity`**, **`reversibleCapacity_eq_shannonCapacity`**, and
+  **`meiburg_reversibleCapacity_eq_shannonCapacity`** (`GeneralReversibleCapacity.lean`):
+  For **every** nonempty finite simple graph `G` (without assuming vertex-transitivity),
   `sccReversibleCapacity G = reversibleCapacity G = shannonCapacity G`, under **both** the
   unrestricted Section 2 / Section 5 operational definition (`reversibleCapacity G`) **and**
   Meiburg's Section 3 normal form (`sccReversibleCapacity G`, strongly connected reversible partial
   DFAs per Section 3.1 Theorem 4 with single accepting state `accept = {init}` per Section 3.2
   Theorem 6 satisfying the declarative backwards-reachability condition of Section 3.3 Algorithm 1).
-  In particular, `Θ_REV(C_n) = Θ(C_n)` for every cycle graph `C_n` (`n ≥ 1`, upgrading Appendix A
-  Theorem 15's `Θ_REV(C_7) ≥ √10` to `Θ_REV(C_7) = Θ(C_7)`).
+  This upgrades Meiburg's Section 5.1 Theorem 10 lower bound to exact equality `Θ_REV(G) = Θ(G)`
+  across all nonempty finite simple graphs via symmetric-group `S_{m r}` coordinate-interleaving
+  continuation configurations (`PermutationConfig.lean`, whose closed-form integer multiplicities
+  collapse `r`-fold block congestion from exponential to polynomial in `r = 2 ^ s`) paired with an
+  `O(s)`-step binary-tree reset funnel and minimal sink-SCC trimming.
+* **`reversibleCapacity_eq_shannonCapacity_of_isVertexTransitive`**,
+  **`sccReversibleCapacity_eq_shannonCapacity_of_isVertexTransitive`**, and
+  **`meiburg_reversibleCapacity_eq_shannonCapacity_vertexTransitive`** (`ReversibleCapacity.lean`,
+  `StronglyConnectedReversible.lean`):
+  On vertex-transitive graphs (`IsVertexTransitive G`), for each `m`-step independent set `S`,
+  rate `|S|^{1/m}` is achieved directly at fixed period `m` without coordinate-interleaving or
+  funnel steps via `m - 1` coset-stabilizer automorphism-carry slots (whose supremum over `m`
+  equals `Θ(G)`).
 
 ### 2. Finite-Dimensional vs. Infinite-Dimensional Separation Under the Unmixed §6.4.1 / Appendix-B NPO Formulation (`FiniteTensorSoundness.lean`, `FockSpaceCounterexample.lean`, `LiteralMixedCondition.lean`)
 
@@ -73,23 +85,46 @@ soundness argument implicitly relies on finite dimensionality):
    it violates `IsLiteralMixedCoreValid` and **every** `k`-state §6.4.1 reversible-DFA embedding
    satisfying the literal §6.2 mixed condition is capped at `≤ 2 < √5`.
 
+### 3. Refutation of Meiburg's Conjecture 1 Under the Unmixed §6.4.1 / Appendix-B NPO Model and Exact Commuting-Operator Value `= |V|` (`SpatialTensorBound.lean`, `FifoCommutingValue.lean`)
+
+In Section 6.5 of `arXiv:2403.10985v1`, Meiburg poses **Conjecture 1**: *"The tensor-product and
+commuting operator values of the problem defined in Sections 6.2 and 6.3 are equal."* Under the
+unmixed Section 6.4.1 / Appendix B partial-isometry transition constraints (`IsMeiburgForwardNPO`),
+we refute Conjecture 1 — even when unrestricted (infinite-dimensional) spatial tensor-product
+Hilbert spaces `ℓ²(α × β) ≅ ℓ²(α) ⊗̂ ℓ²(β)` (`α, β : Type*`) are permitted — and determine the
+exact commuting-operator value on **every** nonempty finite simple graph `G`:
+
+* **`meiburgForwardSpatialTensorValue_top_eq_sqrt_card`** (`SpatialTensorBound.lean`):
+  Via slice-by-slice propagation of forward orthogonality `(A_g ⊗ B_h) ψ = 0` (`g ≠ h`) to
+  co-kernel orthogonal support projections `E_g = 1 - (ker A_g).starProjection` and
+  `Q_h = 1 - (ker B_h).starProjection` on `ℓ²(α × β)`, every contraction-valid forward-closed
+  spatial tensor-product model on `(⊤ : SimpleGraph V)` across arbitrary (finite, countably
+  infinite, or uncountable) basis types `α, β : Type*` satisfies `lam ≤ √|V|`, matching
+  `attainedFockNPO` and proving `meiburgForwardSpatialTensorValue (⊤ : SimpleGraph V) = √|V|`.
+* **`meiburgForwardCommutingValue_eq_card`**, **`meiburgBackwardCommutingValue_eq_card`**, and
+  **`meiburg_unmixed_conjecture1_spatial_vs_commuting_refuted`** (`FifoCommutingValue.lean`):
+  For `2 ≤ |V|`, the non-tensor two-sided FIFO matching-queue partial-isometry model
+  `attainedFifoNPO V g₀ P` on `ℓ²(FifoState V)` (`F = 1`, showing that the `|V|` value does not
+  depend on a nontrivial final-subspace projection) attains exact maximum real right eigenvalue
+  `|V|^{P / (P + 1)} → |V|`; combined with the `1`-dimensional finite-dimensional witness
+  `one_mem_finiteTensorScoreSets` for `|V| = 1`, this proves `meiburgForwardCommutingValue G = |V|`
+  and `meiburgBackwardCommutingValue G = |V|` for **every** nonempty finite simple graph `G`
+  (independent of the edge set of `G`). In particular, on every complete graph
+  `(⊤ : SimpleGraph V)` with `2 ≤ |V|`,
+  `1 = meiburgForwardFiniteTensorValue ⊤ < √|V| = meiburgForwardSpatialTensorValue ⊤ < |V| = meiburgForwardCommutingValue ⊤`.
+
 ### Explicit Open Scope Boundaries
 
-* **Non-vertex-transitive reversible capacity remains open:** Whether `reversibleCapacity G = shannonCapacity G`
-  holds for general non-vertex-transitive finite simple graphs remains open.
-* **Conjecture 1 under the unrestricted spatial tensor-product reading remains open:** Because
-  `attainedFockNPO V g₀ P` is itself an infinite-dimensional spatial tensor-product model on
-  `ℓ²(List V × List V) ≅ ℓ²(V*) ⊗̂ ℓ²(V*)`, both the unrestricted spatial tensor-product value and
-  the commuting-operator value on `K_V` are at least `√|V|`; whether unrestricted spatial
-  tensor-product values equal general non-tensor commuting-operator values is open.
-* **Literal §6.2 mixed-positivity formulation remains open:** Because `attainedFockNPO V g₀ P` does
-  not satisfy `0 ≤ U_{g,0} U_{0,g}† ≤ 1`, both Conjecture 1 and finite- vs. infinite-dimensional
+* **Literal §6.2 mixed-positivity formulation remains open:** Because `attainedFockNPO` and
+  `attainedFifoNPO` use the unmixed §6.4.1 / Appendix-B partial-isometry transition constraints
+  rather than `0 ≤ U_{g,0} U_{0,g}† ≤ 1`, both Conjecture 1 and finite- vs. infinite-dimensional
   equality under the literal §6.2 mixed inequality remain open.
-* **Shannon capacity computability remains open:** As corollaries of the `√|V|` lower bound under
-  the unmixed formulation, `meiburg_commuting_values_exceed_shannonCapacity` and
-  `meiburg_theorem11_join_amplification_diverges` show that the unmixed commuting-operator value
-  diverges at rate `≥ √(|V| + m)` along `G + K_m`; whether `shannonCapacity G` is Turing-computable
-  for general finite graphs remains open.
+* **Shannon capacity computability remains open:** Under the unmixed formulation,
+  `meiburg_commuting_values_exceed_shannonCapacity` and
+  `meiburg_theorem11_join_amplification_diverges` show that the commuting-operator relaxation
+  diverges along `G + K_m`; even though `reversibleCapacity G = shannonCapacity G` holds for every
+  nonempty finite simple graph `G`, whether `shannonCapacity G` is Turing-computable for general
+  finite graphs remains open.
 -/
 
 set_option autoImplicit false
@@ -362,5 +397,16 @@ theorem meiburg_reversibleCapacity_eq_shannonCapacity_vertexTransitive
       reversibleCapacity G = shannonCapacity G :=
   ⟨sccReversibleCapacity_eq_shannonCapacity_of_isVertexTransitive hvt,
    reversibleCapacity_eq_shannonCapacity_of_isVertexTransitive hvt⟩
+
+/-- **Auxiliary-Factor Multiplicativity on the Petersen Graph `KG(5, 2)` (`χ_c = 3`)**:
+Resolves the Petersen graph instance (beyond the `χ_c < 3` homomorphism-pullback reach of
+dimension-`2` circular-graph certificates) of the auxiliary-channel multiplicative factor
+question (`Λ(G) = α_f(G)`): proves `Λ(KG(5, 2)) = 5` and
+`Λ(KG(5, 2)) = α_f(KG(5, 2))`. -/
+theorem petersen_auxiliaryFactor_summary :
+    auxiliaryFactor petersenGraph = 5 ∧
+      auxiliaryFactor petersenGraph = fractionalIndependenceNumber petersenGraph :=
+  ⟨petersen_auxiliaryFactor_eq_five,
+   petersen_auxiliaryFactor_eq_fractionalIndependenceNumber⟩
 
 end TruthMines.ShannonCapacityComputability

@@ -481,6 +481,13 @@ def _extract_external_comment_links(body: str, repo_label: str) -> list[str]:
         cleaned = raw.rstrip(".,;:)`]>*_")
         if not cleaned or cleaned in seen:
             continue
+        parts = urlsplit(cleaned)
+        host = (parts.hostname or "").lower()
+        path = (parts.path or "").lower()
+        if host in {"github.com", "www.github.com"} and (
+            path == "/notifications" or path.startswith("/notifications/")
+        ):
+            continue
         m = re.match(r"https?://github\.com/([^/]+/[^/]+)(?:/|$)", cleaned, re.IGNORECASE)
         if m:
             if m.group(1).lower() == own_repo:

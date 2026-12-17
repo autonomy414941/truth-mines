@@ -17,17 +17,16 @@ open scoped Classical
 
 variable {A : Type} [Fintype A] {a b s : ℕ}
 
-theorem signed_sq (hs : 2 ≤ s) (f : A → Word a) (w : A → ℝ)
-    (hw : ∀ x, w x * w x = 1) :
-    ∑ u ∈ hits s f, (∑ i, sign i.1 * w (u i))^2 ≤ (2*s:ℕ) * energy s f := by
+theorem weighted_signed_sq (hs : 2 ≤ s) (f : A → Word a) (w : A → ℝ) :
+    ∑ u ∈ hits s f, (∑ i, sign i.1 * w (u i))^2 ≤
+      ∑ i, ∑ u ∈ hits s f, (w (u i))^2 := by
   let c := correlation s f w
   have hh (i j : Slots s) :
       ∑ u ∈ hits s f, (sign i.1 * w (u i)) * (sign j.1 * w (u j)) ≤
-      sign i.1 * sign j.1 * c + if i = j then energy s f else 0 := by
+      sign i.1 * sign j.1 * c + if i = j then ∑ u ∈ hits s f, (w (u i))^2 else 0 := by
     by_cases h : i = j
     · subst j
-      simp only [mul_mul_mul_comm (sign i.1) _ (sign i.1), sign_sq, hw, mul_one, one_mul,
-        ite_true, sum_const, nsmul_eq_mul]
+      simp only [mul_mul_mul_comm (sign i.1) _ (sign i.1), sign_sq, one_mul, ite_true, sq]
       exact le_add_of_nonneg_left (correlation_nonneg _ _ _)
     · rw [ite_eq_right h, add_zero]
       exact off_diagonal hs h f w
@@ -43,6 +42,12 @@ theorem signed_sq (hs : 2 ≤ s) (f : A → Word a) (w : A → ℝ)
     rw [sum_comm]
   refine (sum_le_sum (fun i _ ↦ sum_le_sum (fun j _ ↦ hh i j))).trans ?_
   simp [sum_add_distrib, ← sum_mul, ← mul_sum, sign_sum]
+
+theorem signed_sq (hs : 2 ≤ s) (f : A → Word a) (w : A → ℝ)
+    (hw : ∀ x, w x * w x = 1) :
+    ∑ u ∈ hits s f, (∑ i, sign i.1 * w (u i))^2 ≤ (2*s:ℕ) * energy s f := by
+  simpa only [sq, hw, sum_const, nsmul_eq_mul, card_univ, card_slots, mul_one, energy] using
+    weighted_signed_sq hs f w
 
 omit [Fintype A] in
 theorem signed_row (g : A → Word b) (u : Tuple s A) (k : Fin b) :

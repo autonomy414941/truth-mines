@@ -26,14 +26,16 @@ variable {K t n l a m j k : ℕ} {r R : ℝ}
 theorem degree_pos (n m j k : ℕ) : 0 < degree n m j k :=
   Nat.mul_pos (Nat.choose_pos (by omega)) (Nat.succ_pos _)
 
+theorem count_le (n j k : ℕ) : count n j k ≤ 2^(n+1) := by
+  unfold count
+  rw [pow_succ]
+  have hh := Nat.div_le_self (2^n) (j.choose k)
+  have ht : 0 < 2^n := by positivity
+  omega
+
 theorem degree_le (hm : m ≤ n) (hk : k ≤ j) :
     degree n m j k ≤ 2^(2*n+1) := by
-  have ha : count n j k ≤ 2^(n+1) := by
-    unfold count
-    rw [pow_succ]
-    have hh := Nat.div_le_self (2^n) (j.choose k)
-    have ht : 0 < 2^n := by positivity
-    omega
+  have ha := count_le n j k
   rw [two_mul,add_assoc,pow_add]
   by_cases hj : j ≤ m
   · exact Nat.mul_le_mul ((Nat.choose_le_two_pow ..).trans
@@ -42,7 +44,7 @@ theorem degree_le (hm : m ≤ n) (hk : k ≤ j) :
   rw [Nat.sub_eq_zero_of_le (by omega),zero_add,Nat.choose_self,one_mul]
   exact ha.trans (Nat.le_mul_of_pos_left _ (by positivity))
 
-private theorem rounding (hj : j ≤ n) (hk : k ≤ j) :
+theorem rounding (hj : j ≤ n) (hk : k ≤ j) :
     log (count n j k) + log (j.choose k) ≤ log 2 + n*log 2 := by
   have hh : count n j k * j.choose k ≤ 2*2^n := by
     have hc := (Nat.choose_le_two_pow j k).trans (Nat.pow_le_pow_right (by decide) hj)
