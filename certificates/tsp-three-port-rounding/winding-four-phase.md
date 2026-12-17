@@ -89,3 +89,17 @@ eight twists, and seven steps attain the full permutation
 group on eight states. Thus every length at least six works
 under alignment. The certificate makes no claim about
 shorter arbitrary rings or repeated marks.
+
+## A short fixed-phase obstruction and repair
+
+There is a three-factor winding-four example whose three
+normalized flip pairings alternate between the standard
+opposite matchings of an eight-cycle, and whose legal
+closing permutation misses the 2,576 reachable choices.
+A single alternative local singleton permutation that
+mixes the endpoints of marks, with its induced pair map,
+repairs this example. The exact checker verifies that its
+local law meets every coordinate cap, that all real cables
+have winding four and that the modified permutation product
+closes. This is an explicit short-ring repair, not a
+statement about all short rings or an obstruction to 4/3.

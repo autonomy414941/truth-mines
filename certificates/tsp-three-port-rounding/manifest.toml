@@ -1326,3 +1326,24 @@ kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_k4_arbitrary_phase.py"]
 timeout_seconds = 120
 expect_stdout_contains = ["PASS arbitrary winding-four phase closure from eight factors 14506 2576 37856"]
+
+[[claims.checks]]
+name = "arbitrary-winding-noncrossing-hall-allocation"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_noncrossing_all_winding.py"]
+timeout_seconds = 120
+expect_stdout_contains = ["PASS noncrossing analytic continuation by Hall allocation 10081"]
+
+[[claims.checks]]
+name = "winding-five-arbitrary-phase-specialized-bound"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_k5_phase.py"]
+timeout_seconds = 90
+expect_stdout_contains = ["PASS 512 winding-five phase laws and arbitrary closure from 122 factors"]
+
+[[claims.checks]]
+name = "three-factor-winding-four-phase-repair"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_k4_short_witness_repair.py"]
+timeout_seconds = 15
+expect_stdout_contains = ["PASS three-factor winding-four phase obstruction and nonblock repair"]
