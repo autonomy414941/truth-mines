@@ -70,15 +70,27 @@ The B_t quotient is the elliptic surface over the r-line obtained
 by treating the equation above as a cubic in u. Completing its
 cube gives the monic form
 `Y^2=X^3+s^2(d-m^3*s^4)`, with s=1+r^2. The odd sector for
-r -> -r is the quadratic twist over the s-line by s-1.
+r -> -r is the quadratic twist over the s-line by s-1. Indeed,
+write L=s^2(d-m^3*s^4). Over the r-line, X'=r^2 X and Y'=r^3 Y
+identify Y^2=X^3+L with Y'^2=X'^3+(s-1)^3 L. The deck involution
+on the target changes Y' to -Y'. Equivalently the twist is the
+quotient by the product of the deck involution and elliptic
+inversion. Inversion acts as -1 on relative H^1; on the
+transcendental surface part the other Leray pieces consist of
+divisor classes. Thus the twist pull-push realizes precisely the
+odd-in-r transcendental summand, with degree-two transfer.
 Let C_d be the smooth normalized cyclic cover
 ```
 eta^6 = s^2 (s-1)^3 (d-m^3*s^4).
 ```
 Up to finite extension the twisted elliptic surface is a quotient
-of E x C_d, for E: y^2=x^3+1, with the two order-six actions
-opposite. The resulting invariant H^1(E) tensor H^1(C_d) is a
-split algebraic summand. Only primitive order-six characters of
+of E x C_d, for E: y^2=x^3+1. The map is X'=eta^2*x and
+Y'=eta^3*y. Its diagonal group sends eta to zeta*eta, and
+(x,y) to (zeta^(-2)*x,zeta^(-3)*y). Only inverse characters of
+these two actions survive; averaging their graphs gives the
+algebraic idempotent. After resolving the rational maps,
+finite pull-push gives inverse maps on that invariant
+transcendental summand. Only primitive order-six characters of
 H^1(C_d) pair with H^1(E). At 0, the four simple quartic roots,
 1, and infinity the branch exponents are [2,1,1,1,1,3,3].
 Because each gives nontrivial tame inertia for a faithful
@@ -196,23 +208,32 @@ In the sum defining the character projection, the constant
 term cancels, and each relative-ratio sum equals -6 because
 its character is nontrivial. The sixfold product is nonzero.
 Thus the corresponding Fermat character line is algebraic.
-The common finite quotient transfers it algebraically to
-the alternating line of C^10. Explicitly, the fundamental
-cycle of the finite fiber product with C^10 pulls the class
-over via its two projections, and pairing with the dual
-line verifies nonzero action by finite trace. This avoids
-asserting a cycle class operation on singular Z itself.
+Write f:F -> Z and g:C^10 -> Z for the quotient maps.
+The cycle Gamma of the fiber product is the sum of the
+closures of its generically reduced components over the
+free locus on Z; each has multiplicity one there. If p_F
+and p_C are its projections, p_C*[Gamma]=deg(f)[C^10], with
+deg(f)=6^10 (the order of the diagonal character kernel).
+For any class eta on Z, p_F^*f^*eta=p_C^*g^*eta. The
+projection formula using the fundamental cycle gives
+Gamma_*(f^*eta)=deg(f)g^*eta. In particular the projected
+Fermat class, which is proportional to f^*eta for a nonzero
+chi class eta by quotient transfer, maps onto the alternating
+line. This uses no cycle class operation on singular Z.
 
-The same determinant is algebraic on the primitive abelian
-factor of J(C). The sum of ten Abel--Jacobi maps pulls the
-Jacobian determinant isomorphically onto the alternating
-line; terms repeating a curve factor vanish, since chi^2
-is nontrivial. Pushforward is multiplication by a nonzero
-multiple of the appropriate power of the theta class, by
-Poincare's formula. Its inverse on the needed degree is
-algebraic by the Lefschetz standard conjecture for abelian
-varieties. The primitive deck idempotent projects onto the
-abelian factor up to isogeny.
+Let J_chi be the ten-dimensional rational primitive factor
+of J(C), whose H^1 has the two ten-dimensional complex
+character spaces. Choose an algebraic map a:C^10 -> J_chi
+by summing Abel--Jacobi maps and projecting up to isogeny.
+On the chi determinant its pullback is a nonzero multiple
+of the alternating line, since repeated factors vanish
+(chi^2 is nontrivial). The same holds for the inverse
+character; their images cup to a nonzero multiple of the
+top class, because the character spaces of H^1(C) pair
+perfectly. Thus a is dominant and generically finite, and
+a_* a^* multiplies by its nonzero degree. Pushing forward
+the alternating algebraic class realizes the determinant
+on J_chi without any inverse Lefschetz correspondence.
 
 Now form the admissible one-node degeneration whose two
 base components carry C_1 and C_206, with inverse deck
@@ -228,31 +249,49 @@ epsilon^9 factor. After epsilon=v^2 divide the covering
 coordinate by v^3 on that chart. On the second component the
 first product reduces to x^9. Normalizing yields the two
 desired covers, up to constant twists, and over the node
-the inertia has order two (9 mod 6 is 3). The usual tame
-local node chart is ramified with this order on both branches.
-After semistable resolution the three points over the node
-give three edges, with possible subdivision by rational
-chains. No primitive sixth character occurs in the graph
+the inertia has order two (9 mod 6 is 3). More explicitly,
+the base local equation is AB=v^2. In the strict henselian
+local equation remove a unit sixth power and divide the
+covering coordinate by A to reduce z^6=A^9 to z'^6=A^3.
+There are three pieces z'^2=xi A; after scalar changes
+their normalized charts have A=a^2, B=b^2, ab=v.
+The inertia fixes a node and acts via (a,b) -> (-a,-b).
+The three nodes give three edges of the dual graph. No primitive sixth character occurs in the graph
 module: the edges are a permutation orbit of mu_6/mu_2.
 This can also be seen from the normalization exact sequence
 and then remains true after subdivision.
 
 Raynaud's semistable Jacobian description has torus given by
 the graph and abelian quotient given by the normalization.
-The primitive isotypic abelian factor therefore has good
-reduction, up to isogeny, to the product of the two specified
-primitive factors. Apply cycle specialization to its
-abelian scheme (after finite extension and using the
-idempotent up to isogeny). Smooth proper base change
-identifies the generic determinant with the special one
-and preserves nonzero classes. The resulting algebraic
+Both graph subquotients in the semistable H^1 monodromy
+filtration (weights zero and two) vanish after the primitive
+idempotent, since the primitive sixth character is nontrivial
+on mu_2. The remaining subquotient is the H^1 of the two
+normalization factors. Thus the Tate module of the primitive
+abelian factor is unramified and the Neron--Ogg--Shafarevich
+criterion gives good reduction. The inclusion and retraction
+up to isogeny extend as maps of Neron identity components.
+On the abelian quotient of the special fiber they identify
+its abelian scheme with the product of the two primitive
+factors up to isogeny; the torus is annihilated by the
+idempotent. Apply cycle specialization to that abelian
+scheme. Smooth proper base change identifies the generic
+determinant with the special one and preserves its nonzero
+character class. The resulting algebraic
 determinant is the product of the respective fivefold
 determinants with opposite characters. Pull it to the
 curve products by Abel--Jacobi and the H^1 projectors.
 The five elliptic pi lines and five conjugate pi lines are
 paired by algebraic elliptic diagonal classes. Multiplying
 these and using the explicit split transfer of Section 1
-gives the mixed determinant class on the two K3s.
+gives the mixed determinant class on the two K3s. For example,
+after choosing ordered Frobenius eigenbases on the two
+five-dimensional sectors, the special exterior product pulls
+back to an alternating sum whose ordered term has coefficient
+one in each sector, up to the nonzero choice of generator.
+Each elliptic pairing has nonzero projection onto its chosen
+reciprocal pair. Thus the composed cycle on the K3 product
+has a nonzero projection on this ordered ten-factor tensor.
 
 ## 4. All mixed powers and limits of the result
 
