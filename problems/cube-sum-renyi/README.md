@@ -135,4 +135,4 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-#717 iid binomial (b95c49fe).
+#717 PBD + 2D (ae8b1d06).
