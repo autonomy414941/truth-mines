@@ -184,7 +184,7 @@ function affineTest(tt,k){
  }
  const abs2=a=>mul(a,conj(a));
  const Q=F.map(a=>box(abs2(a))[0]); const maxlow=Math.max(...Q.map(q=>q[0]));
- if(Math.min(...Q.map(q=>q[1]))<dn(dn(1e-5)*maxlow))return 1;
+ if(Math.min(...Q.map(q=>q[1]))<dn(dn(.0098)*maxlow))return 1;
  // Clear the common positive denominator in the real reciprocal normal.
  const T=F.map(a=>mul(a,a)), Q2=T.map(abs2);
  if(T.every(a=>box(a)[0][0]>0)||T.every(a=>box(a)[0][1]<0))return 2;
@@ -224,3 +224,4 @@ function run(region,emit){
 
 run([-2,2,2,3],(n,h)=>console.log('central upper band:',n,'tests; maximum depth',h));
 run([-2,2,dn(1.6),2],(n,h)=>console.log('adjoining lower band:',n,'tests; maximum depth',h));
+run([-2,2,3,up(3.1)],(n,h)=>console.log('adjoining upper band:',n,'tests; maximum depth',h));
