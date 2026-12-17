@@ -66,4 +66,4 @@ Local reduction (checked against [158] §7; conditional on Draft #735): change a
 
 Local BV obstruction: in a disk of diameter <1 put summable-radius disjoint two-color split disks accumulating on a positive-area closed nowhere-dense set F, with a third exterior color. Finite perimeter holds, and the three interfaces at each diameter endpoint give a transition triangle. Closedness makes F a subset of its accumulation locus. This rules out local BV alone, not a global weak six-coloring.
 
-Draft #518 5bf933c9: reentrant fans rule out disjoint palettes within distance 2. The two critical contacts of balanced exceptions have exactly four support colors. For an a.e. open-tile unit circle there, at least three of a six-orbit of two-color contacts have an additional color. Extraction unresolved.
+Draft #518 71dcb0ec: disjoint palettes at genuine straight three-sector junctions force center distance >=2 exactly, with no critical exceptions. At critical directions the receiver-centered circle bends into the positive source sectors and excludes them locally. Curved/BV contacts and forcing the configuration are open.
