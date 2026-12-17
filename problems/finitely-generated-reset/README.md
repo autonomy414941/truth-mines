@@ -30,7 +30,7 @@ The proposed universal n−1 bound is refuted. The exact maximum remains open. S
 
 ## Branch / PR
 
-First turn. [Ready PR #633](https://github.com/tomato414941/truth-mines/pull/633) on `finitely-generated-reset`.
+First turn. [Merged PR #633](https://github.com/tomato414941/truth-mines/pull/633) on `finitely-generated-reset`.
 
 ## Remaining Upper-Bound Gap (n vs. 3n - 5)
 
@@ -58,3 +58,9 @@ Lowering the leading linear constant below `3` reduces completely to proving `mi
 
 1. Prove `min_{a : k(a) = k_min} |u_a| <= C * Delta` (ideally `C = 2`: `|u_a| <= 2 Delta - 1`, or any constant `C >= 2` for slope `3 - 2 / C < 3`) using the fact that for `k_min = n - Delta`, every letter has deficiency `<= Delta - 1`, `a` has `>= n - 2 Delta + 2` singleton height layers, and if `u_a` exceeds `C * Delta` steps then alternating `a`-chain descent with another letter `b` forces `|m(w)| >= 3` (with nested distinct-`Syn` subsets) for a short word `w`.
 2. Close the linear-algebraic proof of `rank(1_{B_0}, ..., 1_{B_L}) = L + 1` (giving `|u_a| <= n - 1` for `2 <= |H_a| < |m(a)|`) from `1_{B_{i-1}} = T_{c_i}^*(1_{B_i})` and the Gram-matrix property `|S_i cap B_i| = h >= 2`, `|S_j cap B_i| in {0, 1}` (`j < i`).
+
+## Mixing the two periodic images (argument; not Lean)
+
+For all finitely generated synchronizing n-state DFAs with n>=4, the reset threshold is at most 3n-7 by a written argument. If the minimum letter height is at most n-3, this is already [Pribavkina–Rodaro, Theorem 4 and Remark 1](https://doi.org/10.1016/j.ic.2010.11.020). Otherwise a one-point periodic image resets directly, or all letters have height n-2 and two-point periodic images. Use the spans of the initial pair vectors and centered final two-fiber partitions. Each span has dimension at least two, since a common periodic pair or a common two-block partition would be permuted by every letter. Escaping their orthogonality takes at most n-3 middle letters in a mixed sandwich. For a letter with three periodic points, a separate bipartite pair-completion argument gives a middle word of length at most n-2 (or the original argument gives the same bound without a rank-two reachable image inside its periodic set).
+
+Height alone does not give a middle length O(Delta), even with two different endpoint letters: reverse long chains with a single central adjacent transposition have Delta=2 and exact shortest mixed middle length min(j-1,n-j-3). The example is synchronizing but not finitely generated, certified by the periodic image of (ab)^3. Checked for n=8 through 17 in addition to the argument. Local searches around the rank-three construction and the merged n-family did not produce a larger finite-generation witness; they were not exhaustive. No PR for these additive/diagnostic results. Reopen with a quantitative use of finite generation that shortens mixed sandwiches for Delta growing with n, or advances the lower frontier past n.
