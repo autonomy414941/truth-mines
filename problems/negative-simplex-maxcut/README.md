@@ -1,0 +1,7 @@
+# The negative Standard Simplex Conjecture at the MAX-q-CUT endpoint
+
+Status: open
+
+[Isaksson and Mossel, Conjecture 1.4(ii) and Appendix A](https://arxiv.org/abs/0903.3362) ask whether the standard simplex minimizes same-label probability under negatively correlated Gaussian noise among arbitrary measurable q-partitions, without a balance constraint. Aim at the regime of all q and correlation −1/(q−1) governing MAX-q-CUT, including the conjectured sharp value there. The asymptotic result from [Khot, Kindler, Mossel and O'Donnell](https://doi.org/10.1137/S0097539705447372) controls the leading 2 log q/q² correction to 1/q. [Lu's positive-correlation counterexample](https://doi.org/10.5281/zenodo.25276618) does not address this direction. Small fixed alphabets are the focus of several recent claims.
+
+Plan (argument to check). Control the unrestricted optimum to within O(q^−3) of the actual simplex value uniformly in dimension, retaining all growing second-order terms. Lower bound the negative-noise form using the first two chaos levels. Use conditional variance to convert the second level to a quadratic form in cell mass and squared centroid times mass. The joint curvature may remove the imbalance obstruction when combined with the sharp Gaussian quantization theorem. Compare with the exact second level of plurality using a dimension-free bound on the fluctuations of the squared Gaussian maximum. Look for ways to tighten the residual to zero.
