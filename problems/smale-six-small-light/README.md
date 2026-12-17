@@ -70,6 +70,6 @@ Author audit of the late moving-cusp charts checked the normalized projection de
 
 ## Boundary regimes for the six-body problem
 
-Draft #526 at 361fca87 excludes the negative real projection with real k by first phase alone (exact resultant and an elementary inequality). By compactness and the positive weight margin, the entire real trace [-.432,-.420] has a candidate-free collar of unspecified width. Explicit reciprocal coverage spans all imaginary heights .0001 to .008 over that interval and joins the real axis on both sides; the lower band took 8,677 tests. Next quantify the central collar or finish its validated reciprocal replay. Earlier |d|<10 and all small, singular and zero-weight exclusions stand. Author checks and static gates passed; no independent review or general finiteness claim.
+Draft #526 at 7febc3ab excludes the entire central band Re d in [-2,2], Im d in [2,3] and its conjugate. All three sheets were checked in 19,749 outward tests, depth 18, with no exception transfers. The earlier |d|<10, small square, real axis, zero-weight and reciprocal sector certificates stand. Author replay and static checks pass, no independent review. Next divide the upper and side bands into complete readily resumable rectangles, retaining the certified exceptional boxes near the low-imaginary core. The near-axis negative projection has a qualitative candidate-free collar but it has not been quantitatively joined everywhere. No arbitrary-positive-mass finiteness claim.
 
 Status: open
