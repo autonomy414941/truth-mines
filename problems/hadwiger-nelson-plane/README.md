@@ -66,4 +66,4 @@ Local reduction (checked against [158] §7; conditional on Draft #735): change a
 
 Local BV obstruction: in a disk of diameter <1 put summable-radius disjoint two-color split disks accumulating on a positive-area closed nowhere-dense set F, with a third exterior color. Finite perimeter holds, and the three interfaces at each diameter endpoint give a transition triangle. Closedness makes F a subset of its accumulation locus. This rules out local BV alone, not a global weak six-coloring.
 
-BV: triple mixing has covers of total radii o(1) by uniform two-color perimeter blow-ups and relative isoperimetry. If non-null holes concentrate at finitely many points, cluster and fill null loops; [158] then extracts a common-exclusion cycle. Concentration and short cycles are open.
+BV extraction needs charged-hole concentration. Draft #518 (52ed9311, static PASS) now gives an explicit direct bridge: an ordinary non-6-colorable drawing with m nonunit edges of errors at most 1/(10m²) certifies plane 7, by rotation and a Bessel modulus. No such witness has been found.
