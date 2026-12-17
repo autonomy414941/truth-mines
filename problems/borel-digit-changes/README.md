@@ -1,6 +1,6 @@
 # Borel normality and digit changes
 
-Status: parked
+Status: open
 
 Can one force a power-law lower bound on the number of changes among the first N digits of an algebraic irrational, without assumptions on prime divisors of the coefficients? In particular consider √2 in base two. A normal number should have asymptotically N/2 binary changes. A power bound would address the basic two-letter word gap for Borel's conjecture.
 
@@ -14,3 +14,8 @@ Can one force a power-law lower bound on the number of changes among the first N
 * Argument. The prime dilation law does lift to p^r. For ξ²=∆ and χ=(∆/p), the prefix at n/p equals χ times the prefix at n modulo p^r, outside O(p m^{p+2}(8m²)^{⌈log₂ r⌉}) positions up to N/3. This takes advantage of G=(1−χ H(z)H(z^p)/∆)/2, whose idempotence defect is sparse at every precision. Replacing just the prefix values divisible by p^r with zero gives a lift with no new jumps, and squaring the difference doubles precision. Details in log.
 * Obstruction (argument and computation). Over F₃, A=∑_{i≥0}(z^{3^i}−z^{2·3^i}) gives E=A² with O(log² N) jumps and (E²−E)/(1−z)=−zA. Its prefix takes both values 0 and 1 on macroscopic intervals, also checked through scale 3^12. Thus arbitrary approximate idempotents need not be close to constant. This does not give a sparse square root of a nonsquare.
 * Unresolved. An unmatched cluster of jumps invisible modulo p^r must span ≫r log p positions if its signed real mass is nonzero. The global exceptional count still allows wider clusters. For a fresh approach keep the nonsquare condition and try to rule out even N^{o(1)} jumps and N^{o(1)} exceptional prefix coefficients of H²+1 over F₃. No digit bound or submission.
+
+## New approach
+
+* **Recheck (computation).** Independently reproduced the finite field example through 3¹². The polynomial E has 277 nonzero terms through this cut, the proposed prefix identity holds, and all three residues occur on the last third-scale interval. A split quadratic relation is insufficient. The December 14 preprint's abstract from DataCite confirms the cubic polylogarithmic bound for quadratics.
+* **Selection and plan (argument to test).** Compared to a renewed general Lehmer attempt with many documented obstructions, the nonsplit finite-field version offers a concrete target independent of number field estimates. Investigate whether a power-sparse formal series A over F₃ can satisfy A²+1 = (1−X)B through N with B also power-sparse. In the automatic case, sparse Artin–Schreier towers have odd degree and some odd residue extension at X=1. A nonsquare cannot acquire a square root on that branch. Seek a finite-scale replacement for the odd-degree obstruction using Cartier sections or cyclic transfer. This is a strategy, not an asserted implication for arbitrary sparse inputs.
