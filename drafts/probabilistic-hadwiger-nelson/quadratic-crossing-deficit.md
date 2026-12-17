@@ -17,8 +17,8 @@ independent of the law, such that
 for every sufficiently small \(r>0\). The smallness threshold may depend
 on the law. In particular the angular Bessel example in
 [the lattice obstruction](parts-spectral-obstruction.md#adding-triangle-inequalities-and-the-unit-wheel-constraint)
-cannot be the disagreement of any stationary proper finite colouring:
-its disagreement is \(Lr+O(r^3)\). This necessary condition does not
+cannot be the agreement of any stationary proper finite colouring:
+its associated disagreement is \(Lr+O(r^3)\). This necessary condition does not
 give a lower bound on optimal unit defect or decide six versus seven.
 
 ## Perimeter and line crossings

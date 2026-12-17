@@ -205,3 +205,73 @@ deficit at small lengths. See the
 [stationary proper-colouring crossing bound](quadratic-crossing-deficit.md)
 for the necessary positive quadratic deficit and the scope of the
 remaining finite-certificate issue.
+
+## The quadratic condition alone is insufficient
+
+Even an arbitrarily large positive quadratic crossing deficit at
+sufficiently small scales can be added to the countermodel while
+keeping this lattice obstruction. The smallness threshold in this
+statement is not uniform.
+
+Start with a periodic seven-colour hexagon tiling strictly avoiding
+an interval about one, obtained by scaling the usual hexagon tiling
+slightly down from side length \(1/2\); see
+[Voronov, arXiv:2304.10163v3](https://arxiv.org/abs/2304.10163),
+Figure 1 and Corollary 1.1. For each \(M\), choose \(M\) disjoint
+small squares in the interior of one tile, near a common open edge
+with a tile of another colour. Recolour these squares with that
+other colour, and repeat with the original period cell. Choose
+them with positive mutual separation and positive distance from
+all tile boundaries, and sufficiently close to the open edge that
+each recoloured point is within \(\eta\) of an old point of its
+new colour. Here \(2\eta\) is smaller than the forbidden interval
+margin. Moving each newly coloured endpoint to such an old point
+would convert any new monochromatic unit pair into an old same-colour
+pair in the forbidden interval. Thus the modified map stays proper.
+The squares can have arbitrarily small total area and summed
+perimeter for each fixed \(M\).
+
+Let \(H_M\) be the radial agreement of the modified map under
+uniform translation modulo its period and uniform rotation, and
+\(H_0\) the original agreement. Write \(A\) for the period cell
+area and \(a_j\) for the side lengths of the squares. For shifts
+smaller than the positive separation margins and all \(a_j\),
+there are no cross terms between distinct squares. Removing a
+square from its original colour changes that colour's overlap by
+\(-2a_j^2+\gamma_j\); adding it to the other colour changes that
+colour's overlap by \(\gamma_j\), since it is separated from all
+old regions of that colour. Here \(\gamma_j\) is the overlap of
+the square with its translate. Angular averaging gives
+\(\gamma_j=a_j^2-4a_jr/\pi+r^2/\pi\) by the rectangle overlap formula.
+Consequently for all sufficiently small \(r\),
+\[
+ H_M(r)-H_0(r)=
+       -\frac{8\sum_j a_j}{\pi A}\,r+\frac{2M}{\pi A}\,r^2.
+\]
+For each map the discrepancy's linear slope exists by finite
+perimeter, and the crossing excess of the original map is
+nonnegative. Thus the discrepancy of \(H_M\) has quadratic excess
+at least \(2M/(\pi A)\), after subtracting from its new linear slope
+as in the crossing bound.
+
+Now replace \(G\) above by
+\(F_M=(19/20)G+(1/20)H_M\).
+It is a nonnegative radial probability transform, with \(F_M(1)=0\),
+and its disagreement is still in every finite cut cone: for \(H_M\),
+a multicolour disagreement is half the sum of the colour-class cuts.
+The rational checker verifies that multiplying the lower bounds
+for the \(G\) orbits and its origin-atom estimate by \(19/20\) still
+suffices. The complete-configuration bound also remains valid:
+\(\sum_{i<j}F_M\ge (19/20)(7/11)(a_B n^2-n)/2\); its
+quadratic coefficient exceeds \(1/12\) and the saved diagonal
+term is at least \(2n/11\), enough for the six-colour integer
+correction when \(n\ge7\). For \(n\le6\), nonnegativity suffices.
+The same orbit domination and failure of individual edge weights
+in the lattice spectral test therefore hold. Meanwhile the new
+quadratic crossing deficit coefficient is at least
+\(M/(10\pi A)\), since that of \(G\) tends to zero.
+
+This mixture does not come from a demonstrated stationary
+six-colouring. It only shows that a prescribed quadratic
+coefficient without scale control, along with the preceding
+pair inequalities, cannot certify seven colours via this lattice.

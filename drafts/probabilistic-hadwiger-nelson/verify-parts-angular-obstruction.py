@@ -58,11 +58,11 @@ def base_bound(r):
 
 for k,bad,total in [(192,24,3456),(193,40,6912),(196,36,6912)]:
     lower=Q(7,11)*base_bound(sqrt_bounds(k,169))
-    require(lower>Q(bad,total), f"orbit {k}")
+    require(Q(19,20)*lower>Q(bad,total), f"orbit {k}, including five-percent mixture")
     print(f"shell {k}: angular correlation > {float(lower):.8f}, required {bad}/{total}")
 
 atom_base=(9*(-m1[1])/(1-m1[1])+(-m2[1])/(1-m2[1]))/10
-require(Q(7,11)*atom_base>Q(1,6), "atom bound")
+require(Q(19,20)*Q(7,11)*atom_base>Q(1,6), "atom bound, including five-percent mixture")
 require(Q(7,11)*(6*base_bound(sqrt_bounds(3,1))+3*base_bound((Q(2),Q(2))))>1,
         "wheel bound")
 print("PASS: rational orbit, spectral atom, and wheel comparisons.")
