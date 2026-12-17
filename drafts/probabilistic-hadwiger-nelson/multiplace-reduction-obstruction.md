@@ -155,3 +155,52 @@ continuous only at the algebraic inputs: their diagonal image is
 Haar-null, and its open constant neighbourhoods could be dense with
 a complement of positive Haar measure. No measurable-to-arbitrary
 transfer is being asserted.
+
+## Valuation diversity required in any seven-colour witness
+
+The nonintegral case admits the following direct filter on actual
+algebraic embeddings, even when the preceding completion argument
+does not apply. Embed a finite real unit-distance graph with
+coordinates in a real number field F. At any finite place w of F(i),
+let q be its residue-field size and choose a uniformizer and fixed
+representatives of residue digits. For a vertex write s=x+iy and
+t=x−iy in the completion at w. For each unit edge the coordinate
+differences satisfy Δs Δt=1. Let n₁<⋯<n_k be the distinct valuations
+of Δs over the edges; its partner Δt then has valuation −n_j.
+
+For any pair of consecutive valuation levels a<b in this list, use
+one residue-valued colour digit
+digit_a(s) + digit_(-b)(t), adding in the residue field. Along an
+edge of level a the first digit differs and the second agrees,
+because the valuation of Δt is −a>−b. Along an edge of level b
+the second differs and the first agrees. This holds also for
+negative digit positions: if the difference has valuation j, the
+expansions agree strictly below j and differ at j. Pair the listed
+levels and, for an unpaired last level, use its s digit. The resulting
+tuple is a proper colouring with at most q^ceil(k/2) colours.
+
+Consequently any seven-chromatic finite witness must have at least
+five distinct edge-direction valuations at every place of F(i) with
+residue size 2, and at least three at every place of residue size
+3, 4 or 5. This applies to the actual algebraic witness and not just
+to a residue graph. A rotation by a unit complex number merely
+translates each such valuation set, so it cannot bypass this filter.
+
+One limitation is that it is not enough to count only which digit
+inequalities could hold and then expect the resulting relaxation
+always to be six-colourable. In the binary residue case that
+relaxation has vertex set {0,1}^{2k}, with two digit strings per
+vertex. At level j two vertices differ in both j-th bits, agree
+on all lower positions in the first string, and agree on all
+higher positions in the second. Other bits are unrestricted.
+The relaxation is a Cayley graph on the binary vector space,
+of degree k·2^(k−1). At Fourier vector (u,v), level j contributes
+zero unless u has no nonzero position above j and v has no
+nonzero position below j; when it contributes, its value is
+2^(k−1)·(−1)^(u_j+v_j). The contributing positions form an interval
+and only its two endpoints can contribute negatively. The minimum
+is exactly −2·2^(k−1) for k≥2, attained by taking the sole nonzero
+u-bit and v-bit at adjacent positions in ascending order. Hoffman
+therefore gives at least 1+k/2 colours for the relaxation. The
+real algebraic directions are not known to realize that graph;
+the argument is a scope check, not a lower bound for the plane.
