@@ -68,7 +68,16 @@ Kumar's repository already covers most routes to 669:
   - Spike distributions over the blocks: (1,1,1,0) gives 0 matches from about 9.0·10⁶ left pairs against 2.3·10⁸ right pairs. (2,1,0,0) has no admissible left pair. (3,0,0,0) has no admissible block.
   - Both runs were repeated with exact integer PAF keys (Fourier-equivalent to the PSD targets): 0 matches.
   - The Z_18 case agrees with Kumar's cyclic scan. The non-cyclic Q is new (Kumar's notes do not treat G = Z_2×Z_3²×Z_37).
-- **Consequence.** In this family at n = 669, no solution is invariant under a group H ≤ Aut(G) whose subgroup acting trivially on Q has order ≥ 9 in Z_37^*.
+- **Twisted case (exact computation; new).** Take U = ⟨(γ, m)⟩ with γ of order 3 on Q fixing K̄ pointwise (β:(x,c) ↦ (x+c, c) on Z_3², or ×7 on Z_18) and m of order 9.
+  - Coset-0 fibres have F = 9. The other fibres are constant on γ-orbits, w = f + 3t.
+  - The coset rule forces w = −w' on the two γ-orbits of each nonzero coset.
+  - Lists: 13,050 coset-0 vectors; 590 block classes and 43,486 admissible pairs for each Q.
+  - Integer-key joins: **0 matches** for both Q. Planted targets are recovered.
+- **Consequence (argument + the computations above).** Let U ≤ Aut(G) = Aut(Q) × Z_37^* fix K and contain an element (γ, m) whose Z_37-part m has order divisible by 9. Then no U-invariant solution exists in this family at n = 669.
+  - Why: the elements of Stab(K̄) have orders in {1, 2, 3, 6}. So a power (γ', m') of (γ, m) has m' of order exactly 9 and γ' equal to 1 or of order 3.
+  - Every order-3 element fixes K̄ pointwise and is conjugate, inside Stab(K̄), to the γ used above.
+  - The Parseval argument also excludes a kernel of order 12.
+  - Still open: groups whose Z_37-projection has order dividing 12, apart from that kernel case.
 - **Checks (computation).**
   - Border existence: all 56 unordered Z_3-compression patterns admit a border (K, E, F of order 12). A complete small example (G = Z_6, n = 36) assembles to H Hᵀ = 36I.
   - The same budget/coset method on Kumar's 537 structure (Q = Z_6, F = 11) finds the two-spike ±23 stage-1 solutions.
@@ -85,8 +94,10 @@ Kumar's repository already covers most routes to 669:
 ## Next steps
 - q = 3 family with F = 6 (H0 of order 6 on Z_37). The budget allows up to 18 spikes (±11, ±13, …). This needs a coset-level enumerator, and the stage-2 lift has 7 orbits per fibre.
 - Twisted multipliers (α on Q, × on Z_37) whose kernel on Q is smaller than 9. Their K-orbits differ from R5.
-- EKLO Theorem 7 with k = 10 (v = 660, b = 36).
-  - Unverified reduction: take compressions (8 on K̄, 2 elsewhere), 4, 2, 0. Then the zero-mean array is 6P (P a signed permutation), and the border needs 40 vectors bent with respect to an H(36).
-  - With the automorphism (a,b) ↦ (a, a+b) on Z_2² there is a parity obstruction: a fibre pair forces f + 2g = 2 with f, g odd.
+- EKLO Theorem 7 with k = 10 (v = 660, b = 36; Kumar's family with Q = Z_10 and T = the 9 nontrivial characters). Status: open at the border level.
+  - Compressions (computation): write y = 2z on Z_10. The targets are ΣPAF_z = 9δ + 66, Σz² = 75 and Σσ² = 669. There are 2139 unordered quadruples of (σ², PSD) classes. One example is z = 3δ_{t0} + 1, 2·1, 1·1, 0.
+  - Shown (argument): E^T has all block sums zero. On the zero-block-sum space V0, M̄ = 6·O with O orthogonal.
+  - Obstruction for one representative (argument): for the single-spike type at t0 = 0, O = I on V0. This forces EF = −(20/3)K, which is impossible.
+  - Caveat: translating one sequence preserves solutions, so t0 ≠ 0 (O = I_4⊗shift) is not excluded. No border search was run.
 - Finish R3 for the |U| = 38 group with 44 orbits.
 - Any construction found here must be checked by exact H Hᵀ.
