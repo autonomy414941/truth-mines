@@ -209,3 +209,46 @@ with the inside of a rectifiable Jordan curve up to a null set.
 Use these open representatives; their points are density-one
 points of the corresponding tiles, where unit avoidance is
 pointwise.
+
+## A three-colour support point in every sufficiently large square
+
+After the reduction let \(U_i\) be the union of the open domains of
+colour \(i\), and \(H_i=\overline{U_i}\). These closed colour
+supports cover the plane because the union of the \(U_i\) has full
+measure. For every \(y\in U_i\), the whole unit circle about \(y\)
+is disjoint from \(H_i\): otherwise points of \(U_i\) tending to a
+point of that circle could be paired with the same small translates
+of \(y\), still in its open domain, to give a monochromatic unit
+pair. If \(C\) is a connected component of \(H_i\), fix \(x\in C\)
+and choose \(y_n\in U_i\) tending to \(x\). For large \(n\), \(x\)
+lies inside the unit circle about \(y_n\). Since \(C\) is connected
+and misses the circle it lies inside as well. Taking the limit
+gives \(|z-x|\le1\) for every \(z\in C\), hence
+\(\operatorname{diam} C\le1\).
+
+Let \(Q\) be a closed square of side larger than two. For each \(i\),
+components of the compact space \(H_i\cap Q\) have diameter at most
+one. In a compact Hausdorff space connected components equal
+quasi-components, so any given component has a relatively clopen
+neighbourhood of diameter at most \(1+\eta\), for any \(\eta>0\).
+Indeed first take a small metric neighbourhood of the component
+and use the clopen separation from each point of its compact
+complement, followed by a finite intersection. A finite clopen
+cover and its disjoint refinement therefore split \(H_i\cap Q\)
+into finitely many closed pieces of diameter at most \(1+\eta\).
+
+If no point of \(Q\) belongs to three distinct \(H_i\), all these
+pieces together form a finite closed cover of multiplicity at
+most two. There is a sufficiently small thickening to a relatively
+open cover with the same multiplicity, since each triple of closed
+pieces has empty intersection and there are finitely many triples.
+Its mesh can be made less than half the side of \(Q\), by choosing
+\(\eta\) and the thickening small. The Brouwer mesh obstruction
+in [OpenAI result 158, Section 7](https://github.com/openai/math/blob/main/preprints/The-Euclidean-plane-is-not-five-colorable-September-23-2026/build/sections/interfaces.tex)
+contradicts such a cover. Thus every such square contains a point
+in the closed supports of at least three colours.
+
+This point need not be incident to an individual open tile of each
+of its colours: a sequence of shrinking tiles can accumulate there.
+The argument does not give two points of the same three-colour
+palette at the separation required by the two-circle method.
