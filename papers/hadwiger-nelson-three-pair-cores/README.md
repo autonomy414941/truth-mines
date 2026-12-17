@@ -1573,6 +1573,42 @@ four-colour criterion. A failed test does not prove a large
 chromatic number; for instance the squared radius 2 alone
 gives the local square −7 but still has a bipartite circle.
 
+### Uniform area on the radius-two disk is not a certificate
+
+The uniform radial law in the radius-two disk is mirror-symmetric,
+but the ordinary measurable independence ratio for that law is
+strictly greater than one quarter. Put open disks of radius one
+half at the vertices of a regular pentagon of side length two,
+and intersect them with the radius-two disk about the pentagon's
+centre. Each component has all distances less than one; points
+in distinct components have distance strictly greater than one,
+since their centres have distance at least two.
+
+Let d be the circumradius of the pentagon. Then
+`d²=2+2√5/5<2.895` and `d<1.702`.
+In a small disk write u for the coordinate relative to its
+centre in the outward radial direction. The whole part with
+u≤1/4 lies in the large disk, since its squared distance from
+the common centre is at most `d²+d/2+1/4<4`.
+Discarding the outer circular cap above u=1/4 leaves area
+`π/6+√3/16` in each small disk, by the circular segment formula.
+The total retained area is at least
+`5(π/6+√3/16)>π` (for example use π<22/7).
+Thus the fraction of the radius-two disk exceeded by this
+independent set is strictly larger than one quarter.
+
+This also excludes a rotational-average certificate whose
+aggregate radial distribution is exactly uniform area on that
+disk. Rotate the displayed independent set by a uniform angle.
+Against any such aggregate measure, its expected retained
+weight equals its area fraction, and in each individual
+embedded graph its restriction is independent. Therefore
+no uniform bound of independent weight below one quarter can
+hold across that mixture. This does **not** bound independent
+weight after additionally restricting to the two-summand region
+of a specific angular palette, and it does not exclude a
+different symmetric radial law.
+
 ## Reference
 
 [158] OpenAI, [The Euclidean plane is not five-colorable](https://github.com/openai/math/tree/main/preprints/The-Euclidean-plane-is-not-five-colorable-September-23-2026), 23 September 2026, especially Sections 5 and 6.
