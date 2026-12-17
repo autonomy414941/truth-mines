@@ -349,6 +349,94 @@ This is a global exclusion of one specified six-cycle branch,
 not a deduction that arbitrary extracted tangent directions or
 palettes must realize that branch.
 
+## The remaining two constant branches and the possible mixtures
+
+Keep the equally spaced limiting directions $-i v_l$ and common
+exclusion continua. The palette bound for weak six-colorings and the
+one-sided strips apply, but no particular palettes are assumed in the
+following reduction. At almost every base angle $s\in(0,k)$, choose
+any inner label from the palette at each of the six angles $jk+s$.
+Write its offset as $i_j\in\{1,2\}$. The change from offset 2 to
+offset 1 at consecutive angles would give the same label, contrary to
+palette disjointness at a turn of $k$. A cyclic sequence with no such
+change is constant. Since the choices were arbitrary, each inner
+intersection is a singleton and its offset is independent of $j$.
+The same argument for offsets $o_j\in\{4,5\}$ proves the corresponding
+outer assertion. Denote the resulting functions by $i(s),o(s)$.
+A trace from each side is supported on its respective singleton.
+
+In fact $i(s)$ is nondecreasing modulo null sets and $o(s)$ is
+nonincreasing. Fix a compact subinterval of $(0,k)$, so all six strips
+have a common positive width over a slightly larger subinterval.
+For a fixed inner radius $r<1$ close to 1, put $h=\beta(r)-k>0$.
+Let typical inner radii tend to 1. Their angular indicators converge
+in $L^1$ to the singleton trace on the compact subintervals. The two
+unit-distance angular maps from radius $r$ to the approaching radii
+converge to the shifts by $\pm(k+h)$. Consequently on the fixed
+inner radius, color $j+1$ is forbidden if $i(s-h)=2$, and color $j+2$
+is forbidden if $i(s+h)=1$. The radius-to-radius unit constraints
+used here hold for almost all radii and angles by Fubini and the
+nondegenerate unit-edge parametrization near these radii; the angular
+$L^1$ passage also uses continuity under translation. Since the local
+strip allows only these two colors, the ordered pair $(2,1)$ is
+impossible at $(s-h,s+h)$ for almost all $(s,h)$ with small $h>0$.
+The change of variables to two angular parameters gives local
+essential monotonicity, and overlapping compact subintervals give
+the claimed representative on $(0,k)$. From outside take
+$h=k-\beta(r)$ instead: the same reasoning excludes the ordered
+pair $(4,5)$ and makes $o$ nonincreasing.
+
+If $(i,o)$ is constant, the four possible core palettes have offsets
+$(1,4),(2,5),(1,5),(2,4)$. Additional palette colors can only
+strengthen a palette exclusion. The first branch was excluded above;
+reflection and relabeling $l\mapsto 2-l$ transforms it into the
+second while preserving the specified limiting directions and the
+labelling of the exclusion continua.
+
+Here is a four-point obstruction for the third constant branch,
+$P_j\supseteq\{j+1,j+5\}$; reflection handles the fourth. Set
+$$
+d_0=\sqrt3/2-1/2,\quad u=\sqrt{1-d_0^2},\quad x_*=1/2+u,
+\quad p_1=(x_*+s,1/2),\quad p_2=(x_*+s,-1/2)
+$$
+for small $s>0$. These are at unit distance. Their angles lie in
+sectors 0 and 5 respectively, and $|p_1-v_1|=|p_2-v_5|>1$ by
+construction. Near the limiting positions this puts both
+summand-angle pairs in sectors 5 and 0, giving list $\{2,3\}$.
+
+For $p_0$ take the point of the path
+$r=1-t,\ \theta=k-(2/5)t$ at distance 1 from $p_1$, with
+$t>0$ small. At $s=t=0$ their distance is 1. As $t$ increases
+the squared distance strictly decreases at the limit:
+the path derivative $-v_1-(2/5)i v_1$ has strictly positive
+dot product with $(u,-d_0)$. The implicit function theorem and
+the increase in distance at $t=0,s>0$ give the desired $t>0$
+tending to zero. Since $0<2/5<1/\sqrt3$, the summand angles of
+$p_0$ are in sectors 5 and 2 for small $t$, leaving $\{2,5\}$.
+A fixed sufficiently small nonzero member of the specified
+sequence in $K_0$ is at distance greater than 1 from $v_1$:
+its tangent points away from $v_1$. Therefore $p_0$ is in
+$\Delta(K_0)$ for sufficiently small $s$, excluding label 5.
+
+For $p_3$ use the path $r=1+t,\ \theta=-k-t/20$ at distance
+1 from $p_2$, with $t>0$ small. This time the path derivative
+$v_5-i v_5/20$ has strictly positive dot product with $(u,d_0)$, so
+the same argument works. The summand angles lie in sectors 4
+and 5, leaving $\{1,2\}$. The limiting direction of $K_1$
+points toward $v_5$, so a sufficiently small nonzero member of
+that continuum has distance less than 1 from $v_5$.
+Since $p_3$ is outside the unit disk, it belongs to
+$\Delta(K_1)$ for sufficiently small $s$, excluding 1.
+Thus the unit path $p_0,p_1,p_2,p_3$ has lists
+$\{2\},\{2,3\},\{2,3\},\{2\}$, an impossibility. As before,
+strict inequalities allow a common tiny translation to apply the
+measurable restrictions without assuming pointwise palette transfer.
+
+In summary no constant offset pair can occur for the equally spaced
+six-cycle. The remaining mixtures have at most one switch of
+each offset, in opposite monotone directions. No deduction is made
+here for those mixtures or for nonequally spaced limiting directions.
+
 ## An exact obstruction to extending this particular coloring
 
 The local coloring is not itself extensible to the plane. Let
