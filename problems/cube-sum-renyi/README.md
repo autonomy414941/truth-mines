@@ -102,3 +102,7 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 - `a ∈ [1.901, 2]` (Regime 3): the DFT-5 kernel attains `sup = 1` with tail bound `≤ 1 - 0.121(2-a)` and normalized gap `+0.00855` at `a = 1.98`; needs a center-and-tail proof analogous to the h = 3 four-cycle proof, plus a bridge covering `a ∈ (1.70, 1.901)`.
 
 Next: complete the remaining regimes on `(1, 2]` (starting with `[1.22, 4/3]` and `[3/2, 1.70]` via the existing affine-arithmetic framework) or open a PR for the verified `a ∈ [4/3, 3/2]` milestone once ready.
+
+## Five summands, all dimensions: orders [4/3, 11/8]
+
+[Argument + exact arithmetic, not Lean] Draft #717 at 37011933 proves Gu Conjecture 5.4 for five iid summands, arbitrary input law and dimension, on the closed order interval [4/3, 11/8]. The five-row mean-matched complex evaluation gives a 2x2 Hessian comparison, certified by 2,459 integer interval boxes. Seven moment bounds at 4/3 also verify the quartic comparison directly. Author verification passed; independent review is pending. The rest of the five-row order interval (1,2) and arbitrary h remain open. Next: test whether a directional sharp power bound extends the five-row interval past the current Hessian comparison, or develop an alternative kernel. This is separate from the four-row regimes above; the narrower overlapping Draft proof for four rows was removed.
