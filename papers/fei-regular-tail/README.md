@@ -66,6 +66,93 @@ the full Boolean reduction are analytic, not formalized by this module.
 
 For the payload, the moment at scale (W) of the data-degree sum is at most \(\exp(O(kq/W))\): for sufficiently large (k), \(sD_f/W\le1\) pointwise and \(e^x\le1+2x\) there. The fixed number of helpers adds only a bounded factor. Since \(W=\Theta(kq)\) and \(I(F)=\Theta(kq)\), independence in the label mixture yields the claimed absolute exponential moment.
 
+## Optional refinement: the balanced tribes influence scale
+
+For every fixed \(\delta>0\), the same implication holds if the class is
+further required to satisfy
+$
+ I(F)\le(\ln 2+\delta)\log_2 n.
+$
+The fraction of the original ratio retained and the constants in the
+other bounds may depend on \(\delta\). The number \(\ln 2\) here is the
+balanced tribes benchmark, not an assertion about an optimal KKL constant.
+
+Start with the same block \(h\), now activate it on one input of a fresh
+fixed-width gate, and output \(+1\) if inactive. Denote the activation
+probability by \(\theta\) and the resulting block by \(h_\theta\). The
+gate inputs can use the same fixed-depth majority substitution as the
+helpers. This preserves \(\theta\) and gives all block influences
+\(O(\theta q/b)\). The original data carry exactly \(\theta kq\)
+influence; the other terms total \(O_{f,\theta}(1)\).
+The mean is \(\mu=1-\theta\), and \(H(h_\theta)\ge\theta kH(f)\)
+by concavity on the data marginal.
+
+Choose \(M=\lceil e^{\theta kq/\epsilon}\rceil\), with fixed
+\(0<\theta\le\epsilon,\ \theta=2^{-r}\). In the outer selector \(A_\theta\), the
+common empty-payload coefficient comes solely from the global constant
+\(\mu\): write
+\(A_\theta=\mu+\sum_lQ_l(h_\theta(x^l)-\mu)\).
+The nonempty whole-block frequencies are again disjoint. Consequently
+\(H(A_\theta)\ge H(h_\theta)\), and the grouped moment argument applies to
+the nonconstant part with a common centered payload. At scale \(W\), the
+payload moment is bounded by a constant depending only on \(\epsilon\)
+and \(\theta\), using the tensor degree estimate above, a mixture with
+the empty data atom, and the fixed number of gate and helper bits.
+For distinct labels the block signs are independent of mean \(\mu\),
+so they disagree with probability \((1-\mu^2)/2\le\theta\). Thus
+$
+ I(A_\theta)\le\theta kq+2\theta W+O_{f,\theta}(1).
+$
+Since \(W/\log_2 M\to1\), the first two terms have ratios to
+\(\log_2 M\) at most \(\epsilon\ln2+2\theta+o(1)\). The number of bits
+is still \(\Theta(Mkb)\): the selector needs \(O((Mb/q)\log M)\)
+bits, and \(\theta\le\epsilon\). Individual influences retain the
+\(O((\log n)/n)\) profile.
+
+We balance with an independent sign \(G\), as follows. Take width \(w\),
+\(p=2^{-w}\), and \(m=\lfloor\ln(1/2)/\ln(1-p)\rfloor\) disjoint
+tribes. The all-failure probability \(b_1=(1-p)^m\) satisfies
+\(1/2\le b_1<1/[2(1-p)]\). Add a separate lexicographic initial-segment
+success test of probability \(\tau_L\), the lower \(L\)-bit dyadic
+approximation to \(1-1/(2b_1)\in[0,p]\). The remaining bias in the
+probability of either sign is at most \(2^{-L}\). Change just enough
+points of the majority sign on the enlarged cube to obtain exact
+balance. The required number is an integer, and the relative number
+changed is at most \(2^{-L}\).
+
+Put \(N_0=mw\) and \(L=\lceil C N_0/\ln N_0\rceil\) for a sufficiently
+large absolute \(C\). Choose \(w\) so that \(N_0\) is comparable to the
+number of bits of \(A_\theta\). The correction changes each influence
+by at most \(2^{1-L}\). Each lexicographic bit has test influence at most
+\(\min(2\tau_L,2^{1-i})\), since a pivotal input either lies in the
+initial segment or is adjacent to one, and its preceding prefix agrees
+with the cut. The total added influence is
+\(O(\tau_L\ln(e/\tau_L))\). Ordinary tribes have influence
+\(2mw p(1-p)^{m-1}\sim w\ln2\), so
+\(I(G)/\log_2(N_0+L)\to\ln2\), and the largest individual influence
+is \(O((\log N_0)/N_0)\).
+
+For completeness, these balance corrections preserve the Fourier moment
+at weight \(z=e^{c/\ln N_0}\). The ordinary tribe failure product has
+bounded moment by the independent block estimate above. For a
+lexicographic failure indicator one cofactor is a constant \(a\in\{0,1\}\)
+and the other is a smaller lexicographic indicator \(v\).
+Writing \(\|\cdot\|_z^2=\sum_S z^{|S|}\widehat{\cdot}(S)^2\), the
+recursion is at most \((1+z)(a^2+\|v\|_z^2)/4\): the cross term
+\((1-z)a\mathbb E v/2\) is nonpositive. This gives a universal bound
+when \(1\le z\le2\). Products on disjoint blocks multiply these moments.
+The final sign correction contributes squared weighted norm at most
+\(4\cdot2^{-L}z^{N_0+L}\), bounded for the stated choice of \(L\).
+Therefore \(\Psi=G A_\theta\), with disjoint inputs, is exactly balanced
+and still satisfies the exponential moment and maximum-influence
+requirements. Choose \(\epsilon,\theta\) small in terms of \(\delta\).
+Its total influence is at most \((\ln2+\delta)\log_2 n\) for large \(k\),
+while \(H(\Psi)\ge\theta kH(f)\) and \(I(\Psi)=O_\delta(\theta kq)\).
+This proves the refined test-class implication. In addition, its squared
+law is at total variation distance \(1-\mu^2\) from that of \(G\)
+padded by zeros; the nonempty payload/control branch can nevertheless
+retain the input entropy-to-influence ratio.
+
 ## Scope and review
 
 The standard use of padding to make influence at most logarithmic does not give the maximum-influence or exponential-moment conditions above. The classical [O’Donnell–Wright–Zhou](https://www.cs.cmu.edu/~odonnell/papers/fei.pdf) discussion derives KKL from FEI, a different direction; [Kelman et al.](https://arxiv.org/abs/1911.10579) study low-influence Fourier concentration, and [O’Donnell–Tan](https://arxiv.org/abs/1304.1347) give the composition framework. [Shmalo, Sections 8.3–8.4](https://arxiv.org/html/2610.16069v1#S8.SS3) already gives a full-FEI reduction by a two-cell selector based on a balanced tensor power, and a separate rare-activation reduction preserving the optimal FEI constant. In the two-cell selector each of the two payload bits has influence one half; the construction there does not establish the small maximum influence in our statement. The word regular here concerns comparable coordinate influences, not Shmalo's separate definition of regular Boolean functions. [Shalev](https://arxiv.org/abs/1806.03646) reduces full FEI to classes with extremely small total influence or extremally large entropy; neither reduction simultaneously enforces the balanced logarithmic-influence class and the exponential moment above. The new claim here is the simultaneous normal form, not tensor amplification, selector identities, rare activation, or an assertion of FEI for a new class. Early review is sought on the exponential-moment step and on whether an equivalent normal form is already known.

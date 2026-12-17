@@ -92,3 +92,49 @@ if __name__ == "__main__":
     schedules = sum(check_schedule(m, 4 * m + extra)
                     for m in range(2, 17) for extra in (0, 1, 4, 8))
     print("Exact spectral and moment checks / grouping checks:", spectral, schedules)
+
+def check_lex():
+    checks = 0
+    for d in range(1, 8):
+        n = 1 << d
+        for threshold in range(n + 1):
+            truth = [int(j >= threshold) for j in range(n)]
+            a = fw(truth)
+            for z in (Q(3, 2), Q(2)):
+                norm = sum(Q(v * v, n * n) * z ** s.bit_count()
+                           for s, v in enumerate(a))
+                half = n // 2
+                l, r = truth[:half], truth[half:]
+                if len(set(l)) != 1:
+                    l, r = r, l
+                require(len(set(l)) == 1)
+                sub = sum(Q(v * v, half * half) * z ** s.bit_count()
+                          for s, v in enumerate(fw(r)))
+                require(norm <= (1 + z) * (l[0] + sub) / 4 <= 3)
+                checks += 1
+    return checks
+
+
+def check_balance_counts():
+    checks = 0
+    for w in range(2, 10):
+        p = Q(1, 1 << w)
+        b, m = Q(1), 0
+        while b * (1 - p) >= Q(1, 2):
+            b *= 1 - p
+            m += 1
+        require(Q(1, 2) <= b < Q(1, 2) / (1 - p))
+        tau = 1 - Q(1, 2) / b
+        require(0 <= tau <= p)
+        for length in range(1, 31):
+            lower = Q(int(tau * (1 << length)), 1 << length)
+            diff = b * (1 - lower) - Q(1, 2)
+            require(0 <= diff <= Q(1, 1 << length))
+            require((diff * (1 << (m * w + length))).denominator == 1)
+            checks += 1
+    return checks
+
+
+if __name__ == "__main__":
+    print("Lexicographic-moment and exact balance checks:",
+          check_lex(), check_balance_counts())
