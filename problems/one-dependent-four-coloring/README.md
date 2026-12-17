@@ -1,6 +1,6 @@
 # Stationary one-dependent proper four-colorings of the line
 
-Status: open
+Status: parked
 
 Is the Holroyd–Liggett law the unique stationary one-dependent proper four-coloring of the integers? No color symmetry or reversibility assumed.
 
