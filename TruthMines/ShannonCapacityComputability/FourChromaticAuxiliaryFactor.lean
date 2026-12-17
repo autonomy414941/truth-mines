@@ -24,8 +24,9 @@ Using our arbitrary-degree `MonoCrossSplitCert` and symmetric fractional-perfect
 bounds (`OrderedFitFactor.lean`, `MatchingSplitFactor.lean`), this module establishes exact
 auxiliary-factor multiplicativity `Λ(G) = α_f(G)` across three canonical triangle-free graph
 classes in extremal graph theory—advancing the auxiliary-factor question of Acín, Duan, Roberson,
-Sainz, & Winter (2017, §6), Lavi & Sason (2026, §8 Question 4), and Chen, Chen, Liang, Mao, &
-Zuoning (`arXiv:2612.24294v1`, §§25–27), with accompanying scope-validation coloring witnesses:
+Sainz, & Winter (*Discrete Appl. Math.* **216**, 2017, 489–501, §6), Lavi & Sason (2026, §8
+Question 4), and Chen, Chen, Liang, Mao, & Zuoning (`arXiv:2612.24294v1`, §§25–27), with
+accompanying scope-validation coloring witnesses:
 
 1. **Chvátal's `4`-regular triangle-free `4`-chromatic graph (`12` vertices, Chvátal 1970)**:
    - `chvatalGraph_auxiliaryFactor_eq_six`: `Λ(Chvátal) = 6`,
@@ -323,7 +324,8 @@ end ChvatalGraph
 section MycielskianCycles
 
 /-- The Mycielskian `μ(G)` of a graph `G` on `V ⊕ V ⊕ Unit` (Mycielski, *Colloq. Math.* **3**
-(1955), 161–162):
+(1955), 161–162; corresponding to the `r = 1` single-step case of the generalized Mycielskian
+`TruthMines.MycielskiHaemers.mycielski G 1` in `TruthMines/MycielskiHaemers/Basic.lean`):
 - `Sum.inl x`: base copy `X`;
 - `Sum.inr (Sum.inl y)`: shadow independent set `Y`;
 - `Sum.inr (Sum.inr ())`: apex vertex `z`. -/
