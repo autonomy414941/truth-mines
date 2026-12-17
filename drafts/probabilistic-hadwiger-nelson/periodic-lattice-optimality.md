@@ -760,3 +760,7 @@ for this model is also available, with a finite set-cover verifier.
 The [wide-wall obstruction](wave-wide-walls.md) also permits an
 arbitrary central strip (with no bound on horizontal cuts) and
 still rules out seven colours under the fixed wall-width hypothesis.
+
+For unrestricted measurable colour regions, the separate
+[near-unit-period certificate](near-unit-period.md) gives a shape-uniform
+explicit positive defect whenever some period is sufficiently close to unit.
