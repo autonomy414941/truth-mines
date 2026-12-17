@@ -1210,7 +1210,7 @@ bool check_T1_box(double u0, double u1, double vb0, double vb1, double eb0, doub
         double psi12_c = up_add(yc, up_add(up_mul_nn(wa, dac_dd),
                                 up_mul_nn(wb, up_add(up_mul_nn(up_div_pos(wa, db0), dac_dd),
                                                      up_mul_nn(up_div_pos(z1b, db0), dbc_dd)))));
-        double psi12_lag = up_add(up_mul_nn(ya, up_mul_nn(up_div_pos(wa, db0), z2c_dc)),
+        double psi12_lag = up_add(up_mul_nn(ya, up_mul_nn(up_div_pos(wa, db0), up_div_pos(z2a, D0))),
                            up_add(up_mul_nn(yb, up_mul_nn(up_div_pos(z1b, db0), up_div_pos(wb, dbc_min))),
                                   up_mul_nn(yc, up_mul_nn(r1c, r2c))));
         if (up_add(std::min({psi12_ab, psi12_c, psi12_lag}), up_add(p2_R1, p1_R2)) <= target_lo) return true;
@@ -1314,7 +1314,7 @@ bool check_T1_box(double u0, double u1, double vb0, double vb1, double eb0, doub
             up_add(yc, up_add(up_mul_nn(wa, dac_dd),
                               up_mul_nn(wb, up_add(up_mul_nn(up_div_pos(wa, db0), dac_dd),
                                                    up_mul_nn(up_div_pos(z1b, db0), dbc_dd))))),
-            up_add(up_mul_nn(ya, up_mul_nn(up_div_pos(wa, db0), z2c_dc)),
+            up_add(up_mul_nn(ya, up_mul_nn(up_div_pos(wa, db0), up_div_pos(z2a, D0))),
                    up_add(up_mul_nn(yb, up_mul_nn(up_div_pos(z1b, db0), up_div_pos(wb, dbc_min))),
                           up_mul_nn(yc, up_mul_nn(r1c, r2c)))));
         double R1 = up_mul_nn(up_div_pos(wa, sa), up_mul_nn(z1b_12, z1c_13));
@@ -1488,7 +1488,8 @@ bool check_T2_box(double u0, double u1, double vx0, double vx1, double dv0, doub
           // Expanding Phi_k(z_a) = [a, r_near, r_far; (zeta - z_a)*zeta^k] via (zeta - z_a) = (zeta - r_far) + (r_far - z_a)
           // gives Phi_k(z_a) = ((r_far - z_a)*D_k(b, c) - (a - z_a)*D_k(a, r_near)) / (r_far - a).
           // Since |r_far - z_a|/|r_far - a| <= r1_far, |r_far - a| >= (rho/k)*D0, |a - r_near| >= (rho/k)*db_min,
-          // and |r_near|^k <= max(|x|^k, |y|^k) <= rho^k*yx, dividing |Phi_k(z_a)| by (k/rho)*rho^k gives phi_a.
+          // and |r_near|^k <= max(|x|^k, |y|^k) <= yx, dividing |Phi_k(z_a)| by (k/rho) gives phi_a
+          // (already incorporating rho^k via ya, yx, and dbc_dd).
           double phi_a = up_add(up_mul_nn(r1_far, dbc_dd),
                                 up_mul_nn(up_div_pos(wa, db_min), up_div_pos(up_add(ya, yx), D0)));
           double p_a_Rm = up_mul_nn(phi_a, up_mul_nn(up_div_pos(zmb_zmc_hi, sm), zm_zma));
@@ -2176,6 +2177,9 @@ inline TM1 tm1_mul(const TM1& a, const TM1& b, double rb, double rc) noexcept {
 }
 inline TM1 tm1_inv(const TM1& d, double d_min_lo, double rb, double rc) noexcept {
   double d0_lo = civ_abs_lo(d.c0);
+  if (!(d0_lo > 0.0) || !(d_min_lo > 0.0)) {
+    return TM1::cst_d(0.0, std::numeric_limits<double>::infinity());
+  }
   double d0_lo_sq = dn_mul_nn(d0_lo, d0_lo);
   CIv inv0 = CIv::pt(1.0) / d.c0;
   CIv inv0_sq = inv0 * inv0;
@@ -3187,10 +3191,10 @@ uint64_t verify_compact_range(const GridData& g, size_t idx_begin, size_t idx_en
 
       if (kh > 0) {
         double kh_d = static_cast<double>(kh);
-        double b_rx_lo = (xb0 <= kh_d && kh_d <= xb1) ? 0.0 : std::min(dn_sub(xb0, kh_d), dn_sub(kh_d, xb1));
+        double b_rx_lo = (xb0 <= kh_d && kh_d <= xb1) ? 0.0 : std::max(dn_sub(xb0, kh_d), dn_sub(kh_d, xb1));
         if (b_rx_lo < 0.0) b_rx_lo = 0.0;
         if (dn_add(dn_mul_nn(b_rx_lo, b_rx_lo), dn_mul_nn(yb_lo_abs, yb_lo_abs)) > up_mul_nn(kh_d, kh_d)) return;
-        double c_rx_lo = (xc0 <= kh_d && kh_d <= xc1) ? 0.0 : std::min(dn_sub(xc0, kh_d), dn_sub(kh_d, xc1));
+        double c_rx_lo = (xc0 <= kh_d && kh_d <= xc1) ? 0.0 : std::max(dn_sub(xc0, kh_d), dn_sub(kh_d, xc1));
         if (c_rx_lo < 0.0) c_rx_lo = 0.0;
         if (dn_add(dn_mul_nn(c_rx_lo, c_rx_lo), dn_mul_nn(yc0, yc0)) > up_mul_nn(kh_d, kh_d)) return;
       }
