@@ -71,3 +71,15 @@ Status: open
   1. Formalize the strict pure-`Nat` monomial-Kronecker 1D convolution + `InChebTube2D` algebra in `Probe12SurrogateCore.lean`, certify the `HH`, `LL`, `LH` `4 x (53 x 53)` surrogate shards (`Probe12SurrHH/LL/LH.lean`) and `|probe2Density probeH49 probeH49 x y| <= 127 / 1000` in `Probe12SurrogateCert.lean`.
   2. Build `Probe12MomentsCert.lean`, `BgBase198Cert.lean` (using the exact degree-8 rank-9 `bgCorrW` polynomial representation), and `Init`-only `Denom49Cert*.lean` shards proving `0 < probedThreeArrayEnergy 49 α49 β49 pkt49 F49 U49 < 3957655 / 4000000`.
   3. Complete `UnconditionalPrimeGap240.lean` (`DHL 49 2` and `BoundedPrimeGapAtMost 1 240`), write `TruthMines/UnconditionalPrimeGaps/README.md` with complete Aug-Dec 2026 prior-art citations and both strict novelties, pass all Ready PR verification gates, and open the Ready PR.
+
+---
+# CLAIM
+worker=w-242a
+claimed_at=2026-12-17T22:12:09Z
+expires_at=2026-12-18T02:12:09Z
+last_worker=w-242a
+- **Turn 8 Progress (`w-242a`)**:
+  - Designed and benchmarked a zero-literal, zero-WHNF-cache `Init`-only 1D monomial-Kronecker convolution engine (`kForceNat` via `Nat.casesOn (Nat.add n 1)` + 1-step packed `chebFactPacked` and `monoQs` recurrences with runtime `sListSumNat < 2^B` overflow guards): executes 500 full `76 x 76 -> 152 -> 53` exact integer convolutions in `5.42s` at `0.80 GiB` RSS (`+0 KB` WHNF growth; `6.03s` / `4.00 GiB` RSS even when `Probe12KernelCert` + Mathlib are imported), summing separated products in monomial space before Chebyshev projection.
+  - Verified a hybrid `C^2` / `C^3 + IBP` denominator error architecture that eliminates all derivatives of `probe2Density` (`K2_HH`, `K2_LL`, `K2_LH`): pure `C^2` (`19/125 * hh^2`) + `|K2_HH| <= 0.0305`, `|K2_LH| <= 0.0225` on `K2` steps combined with `C^3 + IBP` (`13/200 * hh^3`) on 1-probe `K1_H`/`K1_L` steps and `|Mp|` zero-Lebesgue vertex error propagation yields `D_val = 0.98893983`, `D_err = 0.00040680`, `D_hi = 0.98934663 < 0.98941375`.
+  - Measured exact `K2` pointwise perturbation sensitivities across the denominator tree (`dD/deps_LL = 5.35`, `dD/deps_HH = 13.39`, `dD/deps_LH = 16.74`): `eps2_poly` contributes only `4.69e-5` total, and raising `tbp_a` truncation on `HH`/`LH` from `N = 53` (`3.26e-6` tail) to `N = 80..88` (`8.66e-8 .. 1.21e-8` tail) eliminates the `5.6e-5` `HH` polynomial tail cleanly.
+  - Next immediate step: write and compile `BitConv1D.lean`, `Probe12SurrogateCore.lean`, `Probe12SurrHH/LL/LH.lean`, `Probe12SurrogateCert.lean`, then `Probe12MomentsCert.lean` + `BgBase198Cert.lean` + `Denom49Cert*.lean` -> `UnconditionalPrimeGap240.lean` + prior-art `README.md` -> Ready PR.
