@@ -135,7 +135,8 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-#717 3/2: stable-count Ehrenfest monotonicity (8067f812).
+#717 3/2: stable and tree Ehrenfest monotonicity (6534e3f3).
+
 
 
 
