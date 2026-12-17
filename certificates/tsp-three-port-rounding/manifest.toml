@@ -893,3 +893,39 @@ name = "reject-adjacent-mark-deletion"
 kind = "negative"
 argv = ["node", "{family_dir}/verify_petersen_detour.js", "--negative"]
 timeout_seconds = 15
+
+[[claims]]
+id = "truncated-petersen-mixed-modes"
+summary = "Replay the exact mixed local mode budgets for the truncated Petersen quotient and the coupling tree."
+tier = "standard"
+
+[[claims.checks]]
+name = "verify-truncated-petersen-orbits"
+kind = "positive"
+argv = ["node", "{family_dir}/verify_truncation_mixed_modes.js"]
+timeout_seconds = 60
+expect_stdout_contains = ["PASS truncated Petersen mixed local modes"]
+
+[[claims.checks]]
+name = "reject-perturbed-truncation-mixture"
+kind = "negative"
+argv = ["node", "{family_dir}/verify_truncation_mixed_modes.js", "--negative"]
+timeout_seconds = 15
+
+[[claims]]
+id = "balanced-cover-obstruction-and-repair"
+summary = "Replay the cubic fragment obstruction and the variable-odd-rate repair on Petersen substitutions."
+tier = "standard"
+
+[[claims.checks]]
+name = "verify-fragment-cuts-paths-and-budgets"
+kind = "positive"
+argv = ["node", "{family_dir}/verify_balanced_cover_boundary.js"]
+timeout_seconds = 60
+expect_stdout_contains = ["PASS balanced-cover obstruction and Petersen-fragment repair"]
+
+[[claims.checks]]
+name = "reject-too-narrow-odd-rate"
+kind = "negative"
+argv = ["node", "{family_dir}/verify_balanced_cover_boundary.js", "--negative"]
+timeout_seconds = 15
