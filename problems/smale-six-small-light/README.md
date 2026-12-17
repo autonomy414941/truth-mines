@@ -117,4 +117,7 @@ Equality branches (argument and exact replay, backup d90e65d48): the equal-pair 
 
 Equality-reduction audit (argument and exact expansion; backup 6c02c94a5): in the conjugation chart the two relative-phase mixed cases are excluded by their real/imaginary axes; the common-phase quadratic coefficient has nonzero imaginary part. The regular equal-triplet cubic and cross terms agree with an independent symbolic expansion, and stationarity bounds T/s before the discriminant is applied. Together with the corrected replays and physical transfer notes, the one-primary chain is assembled at the author-review level. Independent end-to-end checking and an acceptable machine certificate remain; no Ready or interior finiteness claim.
 
+
+Boundary assembly and prior-art audit (backup fa01ce021): the precise candidate gives one uniform epsilon for sum of five satellite masses < epsilon times the primary, with no ratio, symmetry or convexity constraint. The ray (1,t,t,t,2t,3t) meets both stated exclusions in Tomar's generic theorem. Liu–Liu's hyperplane-generic result, Deng–Hampton–Wang's symmetric/convex comparison, and Xiao's convex 1+4 result do not supply this quantifier. The new assembly fixes the order of independent physical, analytic and certificate checks. The best next step is an independent end-to-end audit, not another local extension. No Ready claim or positive-interior result.
+
 Status: open
