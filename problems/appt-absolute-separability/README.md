@@ -1,6 +1,3 @@
-# appt-absolute-separability
-Status: parked
-
 ## 到達点（引き継ぎ用・検証方法明記）
 - **中心目標**: $3\otimes 3$ における無条件の $\mathrm{APPT}_{3,3} = \mathrm{ASEP}_{3,3}$（`IsAbsolutelyPPT ρ ↔ ∀ U ∈ unitaryGroup, IsSeparableState (unitaryConj U ρ)`）の完全な紙上証明と Lean 4 形式化（既存ベースラインとして全次元 Werner 状態の APPT 特徴付けおよびトレースノルム共分散行列非検出定理は `TruthMines/AbsolutePPTSeparability/` に [Lean] マージ済み）。
 - **証明済みの構造定理・補題**:
@@ -24,3 +21,20 @@ Status: parked
 ## 次の具体手（他部隊・次セッション向け）
 1. **ルート B1（極点仮定不要・Johnston–Patterson Eq. (19) 構成）**: $\mathcal{K}_{12} = \bigcap_{b=0}^3 \mathcal{K}_{\mathrm{3pair}}(B_b)$（または $\mathcal{K}_{144}^{2\otimes 2}$）に属する任意の $W$ に対し、4個の複素 MUB スライス $(P_m, Q_m)$ から Johnston–Patterson (2018) Theorem 5 Eq. (19) を満たす $3\times 3$ 実 PSD 行列対 $(X(W), Y(W)) \in \mathrm{Pos}(\mathbb{R}^3)^2$（ランク $\le 3$）を構成する（非線形構成が必要。単一 $s_*(\mu)$ は全端点40+214件で `0` 失敗だが混合点をカバーするにはランク $\ge 2$ が必要）。
 2. **ルート B2（極点 Pataki ランク境界 + 単一 $s_*(\mu)$）**: $\operatorname{Ext}(\mathcal{K}_{144}^{2\otimes 2})$ の極点における $(P_{m,n}, Q_{m,n})$ のランク制約（Pataki 境界、各 $Q_{m,n}$ は既にランク $\le 1$）を使ってランク3分解可能混合を排除し、(a) 上位3次根 $\mathcal{K}_{\mathrm{3pair}}$ 上での $m_1^2+m_2^2 \le \min(\frac{1}{4}, \mu_9(1-\mu_9))$（Gap A）と (b) 4複素 MUB 位相相殺による $k \in \{3..7\}$ の $S_k(W) \ge \Sigma_k(s_*(\mu(W)))$（Gap B）を紙上で閉じた後、Lean 4 形式化へ進む。
+
+## 2026-12-17 追記（w-7a2e：全次元 Werner 絶対分離可能性の双対同値と 2⊗2 PPT スライス分解）
+- **最新先行研究確認（`check_prior_art.py --live`）**:
+  - $\mathrm{APPT}_{3,3}=\mathrm{ASEP}_{3,3}$（OQP #34 / Wang–Chen–Song 2026 `arXiv:2603.20717` / Lean4Human `L4H-20261210-063448-1B63` 未解決）および Arunachalam–Johnston–Russo (2015, `arXiv:1405.5853v3`, §6.1 Theorem 5 & p. 13) の $n \ge 3$ における Werner 状態 $\rho_n(\alpha)$ の区間 $[-\frac{1}{n-1}, -\frac{1}{n})$ 上の絶対分離可能性はいずれも未解決。Ahiable–Kothakonda–Winter (`arXiv:2608.03390`) および Tran (`arXiv:2611.01492`, Theorem C) の内側線形多面体十分条件は $\alpha = -1/n$ で止まり、$\alpha = -1/(n-1)$ では $n^2-n-2 < n^2-n$ により全 $n \ge 3$ で不成立（[議論]）。
+- **全次元 Werner 絶対分離可能性の厳密な主双対同値（[議論]）**:
+  - $\alpha = -\frac{1}{n-1}$ において $n(n^2-n+1) U \rho_n(-\frac{1}{n-1}) U^\dagger = n I_{n^2} - 2 P_{n(n-1)/2}$ であり、$\rho_n(1/n) \in \mathrm{ASEP}_{n,n}$ との凸結合により、以下3条件はすべての $n \ge 2$ で完全に同値:
+    1. 全区間 $\alpha \in [-\frac{1}{n-1}, \frac{1}{n}]$ で $\rho_n(\alpha) \in \mathrm{ASEP}_{n,n}$（すなわち Werner 直線上で $\mathrm{ASEP} = \mathrm{APPT}$）;
+    2. ランク $\frac{n(n-1)}{2}$ の任意の直交射影 $P$ に対し $n I_{n^2} - 2 P \in \mathrm{SEP}_{n,n}$;
+    3. 任意のブロック正値エルミート作用素 $W \in \mathrm{BP}_{n,n}$ に対し鋭い Ky Fan 固有値和不等式 $\sum_{j=1}^{n(n-1)/2} \lambda_j^{\downarrow}(W) \le \frac{n}{2} \operatorname{Tr}(W)$（等号達成は $W = S_{n-1} \oplus 0 \in \mathrm{DEC}_{n,n}$）。
+  - 基底ケース $P = P_{\mathrm{Sym}^2(\mathbb{C}^{n-1})}$ に対する全次元閉形式 $2\otimes 2$ 分離可能分解を証明済み（[議論]）: 各 $0 \le i < j \le n-2$ に $M_{ij} = |ii\rangle\langle ii| + |jj\rangle\langle jj| + (|ij\rangle - |ji\rangle)(\langle ij| - \langle ji|) = \frac{1}{4}\sum_{k=0}^3 |(|i\rangle + i^k |j\rangle) \otimes (|i\rangle - i^k |j\rangle)\rangle\langle \cdot | \in \mathrm{SEP}_{2,2}$ を割り当てると、$\sum_{0 \le i < j \le n-2} M_{ij}$ と残余の非負対角積射影の和が全 $n \ge 2$ で $n I_{n^2} - 2 P_{\mathrm{Sym}^2(\mathbb{C}^{n-1})}$ に一致する。
+- **$2\otimes 2$ PPT スライス錐 $\mathcal{C}_{2\otimes 2}(n) \subseteq \mathrm{SEP}_{n,n}$ への所属発見（[計算]）**:
+  - 任意の $2$ 次元等長埋め込み $V_A, V_B : \mathbb{C}^2 \hookrightarrow \mathbb{C}^n$ と $M \in \mathrm{PPT}_{2,2} = \mathrm{SEP}_{2,2}$ が張る錐 $\mathcal{C}_{2\otimes 2}(n)$（Woronowicz の $2\otimes 3$ 定理不要で初等的に $\subseteq \mathrm{SEP}_{n,n}$）において:
+    - 固定 MUB $2\otimes 2$ スライス（$n=3$: 144スライス `A A^H` 固有値 $[25, 64]$、$n=4$: 900スライス `A A^H` 固有値 $[49, 225]$）で $n I_{n^2} - 2 P_{n(n-1)/2}$ が全試行（$P_{\mathrm{Sym}^2}$・その大域 Haar 回転・Haar ランダム射影）で誤差 `7.5e-15..3.3e-13`・最小固有値 `>= -1.8e-17`（一般回転では内部 `+2.1e-4..+5.9e-4 > 0`）で分解可能。
+    - さらに $n=3$ では部分トレース $P_A = \operatorname{Tr}_B(P_3), P_B = \operatorname{Tr}_A(P_3)$ の固有基底 $(U_A, U_B)$ に適応させた **単一直積基底の9個の座標 $2\otimes 2$ PPT スライス（または3個の $2\otimes 3$ PPT スライス）** だけで、テストした全6試行（$P_{\Lambda^2}$, Bell 3射影, Haar ランク3射影4件）が誤差 `4.9e-15..1.1e-14`・最小 PPT 固有値 `+8.7e-3..+2.5e-1 > 0` で分解できた。
+- **次セッションの最優先具体手**:
+  1. 単一適応基底 $(U_A, U_B) = \mathrm{eig}(P_A, P_B)$ の $\binom{n}{2}^2$ 座標 $2\otimes 2$ PPT スライス分解が敵対的 $P$（例：$W_{\mathrm{ent\text{-}hole}}$ 双対射影や $P_{\mathrm{Sym}^2}$ の非対角局所・大域回転）でも全 $P$ で成り立つか（あるいは4複素 MUB 144スライスが必要か）を双対最小化で即座に判定する。
+  2. 成立する最小スライス族で $n I_{n^2} - 2 P_{n(n-1)/2} \in \mathcal{C}_{2\otimes 2}(n) \subseteq \mathrm{SEP}_{n,n}$（少なくとも $n=3$、可能なら全 $n \ge 2$）の紙上証明を確定し、`TruthMines/AbsolutePPTSeparability` の既存 `WernerStatesAPPT.lean`・`WernerProjectionPT.lean` を拡張して `wernerState_isAbsolutelySeparable_iff` を Lean 4 で形式化する。
