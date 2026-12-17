@@ -161,7 +161,7 @@ function proveSmall(){
  const lo=dn(.5-AR),hi=up(.5+AR), h=up(up(ER*up(hi*hi))+up(up(TR*TR)*up(1+TR)));
  if(!(dn(lo*TR)>h))throw Error('tiny reconstruction root');
  const maxlo=dn(lo-up(TR*up(1+TR)));
- if(!(maxlo>0&&up(up(TR*TR)/maxlo)<dn(.021)))throw Error('tiny root ratio');
+ if(!(maxlo>0&&up(up(TR*TR)/maxlo)<dn(.03)))throw Error('tiny root ratio');
 }
 function affineTest(tt,k){
  const dx=k.dx,rho=k.xmax;
@@ -192,7 +192,7 @@ function affineTest(tt,k){
  }
  const abs2=a=>mul(a,conj(a));
  const Q=F.map(a=>box(abs2(a))[0]); const maxlow=Math.max(...Q.map(q=>q[0]));
- if(Math.min(...Q.map(q=>q[1]))<dn(dn(.021)*maxlow))return 1;
+ if(Math.min(...Q.map(q=>q[1]))<dn(dn(.03)*maxlow))return 1;
  // Clear the common positive denominator in the real reciprocal normal.
  const T=F.map(a=>mul(a,a)), Q2=T.map(abs2);
  if(T.every(a=>box(a)[0][0]>0)||T.every(a=>box(a)[0][1]<0))return 2;
@@ -288,5 +288,5 @@ function runSide(S,sign){
  console.log(S,sign,n,skip,max);
 }
 const S0=S;
-runSide(4,-1);
-runSide(4.125,1);
+runSide(3,-1);
+runSide(4.015625,1);

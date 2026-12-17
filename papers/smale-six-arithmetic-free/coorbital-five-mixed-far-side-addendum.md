@@ -62,3 +62,13 @@ tests, 48 exterior/prior transfers and maximum depth 11. This
 removes the previously difficult negative-side weak small-root
 branch using a stronger analytic prerequisite rather than by
 subdividing its nearly cancelling phase/energy residual.
+
+## Side bounds using ratio .03
+
+The further modulus ratio bound .03 from the outer-slab certificate
+allows the entire negative side Re d <= -3 (972 tests, 69 transfers,
+depth 11), and the entire positive side Re d >= 4.015625 = 257/64
+(11,950 tests, 217 transfers, depth 21). Thus the current real-part
+range is -3 < Re d < 257/64, without changing the older height bound.
+There are no unresolved leaves. The old small-root threshold stop on
+the negative side is excluded by the stronger ratio condition.
