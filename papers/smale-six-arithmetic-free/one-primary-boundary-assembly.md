@@ -128,3 +128,30 @@ subdivision cells are also counted; no leaf is justified
 by their counts alone. This is a separate exact check of the
 root-count arithmetic on these panels, not yet of their
 physical interval tests or of other panels.
+
+For the same positive collar, pass `--exact-physics` to the
+dyadic witness checker. The new path encloses the moment and
+phase polynomials as exact affine forms in the two real
+parameter displacements, with an exact modulus bound for
+the error. For the ordinary real-energy test it multiplies
+by the product of the three squared denominator magnitudes
+and checks the resulting real polynomial without division.
+On a noncolliding pole those denominator factors are positive.
+The small-k transfers are checked against the explicit
+rational thresholds of their Rouché argument. The few
+real-base derivative tests are separately enclosed using
+implicit differentiation and directed 160-bit dyadic
+reciprocals computed by integer division. All of these
+checks use exact bounds on the original parameter rectangles,
+not the generator's floating-point interval endpoints for
+the physical functions.
+
+The positive-collar audit checked 3,721 ordinary physical
+test calls, 206 small-k calls, and three real-base derivative
+calls. These are calls rather than distinct leaves; the
+numerical roadmap can try several stages before accepting one
+leaf. Every accepted ordinary decision has an exact check.
+The previous local chart transfers, real-axis exclusion and
+global modulus cutoff remain separate prerequisites. The
+two implementations have the same author and this is not a
+second person's independent review.
