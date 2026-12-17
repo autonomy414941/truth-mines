@@ -203,3 +203,9 @@ their influence price, the strict-gap formulation for tensor sources,
 and the explicit limits of source certification. The checker uses
 integer Walsh transforms; finite checks do not certify the analytic
 general proof. No priority claim beyond the comparisons investigated.
+
+The [all-orbit extension](all-orbits.md) strengthens this obstruction
+to the separate first/second moments of all affine flip subgroups,
+even together with joint phase equations inside any one selected
+logarithmic-rank shift subgroup. It also records why this does not
+yield a degree lower bound for a global sum-of-squares proof.
