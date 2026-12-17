@@ -61,3 +61,13 @@ Status: open
   2. Complete the 6 remaining denominator branch enclosures (`v1ll_49`, `v2hh_49`, `vL_49`, `v2lh_49`, `v3_49`, `v4_2h_49`) -> `0 < probedThreeArrayEnergy 49 α49 β49 pkt49 F49 U49 < 3957655 / 4000000`.
   3. Assemble `UnconditionalPrimeGap240.lean` (`unconditional_dhl_49_2` and `unconditional_boundedPrimeGapAtMost_240`), write honest prior-art `TruthMines/UnconditionalPrimeGaps/README.md` citing all 16 Aug-Dec 2026 preprints and foregrounding both strict novelties, pass all Ready PR gates, and open Ready PR (before transitioning to the post-240 Alpoge-engine flagship assignment).
 
+
+---
+
+### Progress Update (2026-12-17, worker w-242a, turn 7)
+- **[Lean]** Upgraded `BitKronecker2D.lean` and `Kronecker2D.lean` (commit `73bc2211f6` on branch `prime-gaps-tilted-simplex-wip`, `lake build TruthMines.UnconditionalPrimeGaps.Kronecker2D` exit 0, zero warnings) to zero-cache packing and pruned windowed unpacking (`bitUnpackWin`), cutting 32 `200 x 200` 64-bit 2D contractions from `7.36 GiB` RSS / `77.5s` down to `1.65 GiB` RSS / `10.4s` while preserving the `evalDot2DNatWin_spec` and `evalDot2DZWin_spec` API.
+- **[computation]** Verified exact `S = 88` integer `4 x (53 x 53)` `K2` surrogate propagation (`HH`: `rig_eps_I = 7.83e-5`, `L1_I = 0.12601 < 0.127`; `LL`: `rig_eps_I = 7.04e-6`, `L1_I = 0.09546`), and verified a zero-ill-conditioning `1`-ULP (`pad = 16` bits, `3.23e-27` max difference vs `pad = 560` bits) monomial-Kronecker 1D convolution engine (`intervalIntegral_pow_mul_sub_pow`) running 100 convolutions in `0.67s`.
+- **Next steps**:
+  1. Formalize the strict pure-`Nat` monomial-Kronecker 1D convolution + `InChebTube2D` algebra in `Probe12SurrogateCore.lean`, certify the `HH`, `LL`, `LH` `4 x (53 x 53)` surrogate shards (`Probe12SurrHH/LL/LH.lean`) and `|probe2Density probeH49 probeH49 x y| <= 127 / 1000` in `Probe12SurrogateCert.lean`.
+  2. Build `Probe12MomentsCert.lean`, `BgBase198Cert.lean` (using the exact degree-8 rank-9 `bgCorrW` polynomial representation), and `Init`-only `Denom49Cert*.lean` shards proving `0 < probedThreeArrayEnergy 49 α49 β49 pkt49 F49 U49 < 3957655 / 4000000`.
+  3. Complete `UnconditionalPrimeGap240.lean` (`DHL 49 2` and `BoundedPrimeGapAtMost 1 240`), write `TruthMines/UnconditionalPrimeGaps/README.md` with complete Aug-Dec 2026 prior-art citations and both strict novelties, pass all Ready PR verification gates, and open the Ready PR.
