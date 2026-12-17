@@ -32,3 +32,30 @@ ratio. The integer inequalities give 8<b<16.
 This is a local endpoint statement restricted to linear deformations.
 It does not establish finite-correlation stability or arbitrary
 partition optimality. Intermediate checkpoint, no PR.
+
+## Transfer to finite correlations near -1
+
+At correlation -t the scaled kernel is exp(-(|a|^2+h|b|^2)/4),
+where a=u+v, b=u-v, h=(1-t)/(1+t). In each regular cell the ray
+angle to its axis has cosine 1/3, so |b|<=|u|+|v|<=3|a|.
+Differentiation under the integral near identity is justified by
+polynomial domination against an exponentially decaying function
+of |a|^2, since the deformations have singular values bounded below.
+For ||H||op<=1 put r=|a|. The Hessian integrand, relative to the endpoint
+weight exp(-r^2/4), is
+[((a^T H a+h b^T H b)^2)/4 - a^T H^2 a-h b^T H^2 b] exp(-h|b|^2/4).
+Its difference from h=0 is bounded by
+h[((18+81h)/4+9/4)r^4 + 9r^2 + 9r^6/16].
+Indeed the polynomial difference is at most
+h[(18+81h)r^4/4+9r^2], and the endpoint polynomial has absolute
+value at most r^4/4+r^2 while 1-exp(-h|b|^2/4)<=9hr^2/4.
+The radial moments of order 2,4,6 are 12,192,3840, respectively.
+For 0<h<=10^-5 the normalized error is less than 0.036.
+The grid bound b<15.936 makes the endpoint diagonal mode greater
+than 0.096, and b>13.237 makes the endpoint off-diagonal mode greater
+than 5.237. The same symmetry argument for every h gives stationarity
+and separates the two Hessian modes. Thus the regular tetrahedron is
+a strict local minimum modulo rotations and uniform scale among its
+invertible linear deformations for 0<(1-t)/(1+t)<=10^-5. This concerns
+the actual probabilities, not only their endpoint coefficient, but
+still makes no claim about nonlinear variations or global optimality.
