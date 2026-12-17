@@ -70,6 +70,6 @@ Author audit of the late moving-cusp charts checked the normalized projection de
 
 ## Boundary regimes for the six-body problem
 
-Draft #526 at fa447b43 excludes the whole central band Re d in [-2,2], Im d in [1.6,3] and conjugate, with 25,390 outward tests (maximum depth 18), no unresolved leaves or exception transfers. Earlier |d|<10, small-square, real-axis, exceptional/zero-weight and reciprocal sector certificates stand. Author replay and static gates passed. Next decompose the remaining upper and side bands into fully replayed rectangles, then return to the subregion below height 1.6, where known branch boxes and the near-axis collar need explicit joins. No independent review or all-positive finiteness claim.
+Draft #526 at c8cd3f37 excludes full horizontal cap |Im d| >= 6 without a real-part restriction (156,931 outward tests, 1,038 transfers, depth 27), and the central lane |Re d| <= 2, |Im d| >= 1.6 joined to the outer-10 cutoff (239,866 tests in its finite panels). No unresolved leaf. Larger suites ran in the dedicated cloud, then published after syntax/static checks. Earlier negative trace, exceptional and zero-weight screens stand. Next handle far side bands |Re d| >= 4.1, |Im d| < 6 in scaled reciprocal coordinates; then address the nearer side bands and low-imaginary central core. Do not claim arbitrary-mass finiteness or independent review.
 
 Status: open
