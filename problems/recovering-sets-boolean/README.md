@@ -26,3 +26,18 @@ Status: open
 - [computation] Full parameter sweep over signal scaling $\alpha \in (0,1]$, linear entropy tangent $h(p) \le c_0 + c_1 p(1-p)$, exposure weight $\lambda$, and sharper Popoviciu variance spread $\mathrm{spread}(v) \le 1/64$ improves PR #624 only from $0.4037$ to $0.40345$ ($\alpha = 0.56, c_1 = 2.2, \lambda = 0.045$).
 - [computation] Replacing the signal by $\beta(\mathrm{miss}_i - p)/\max(p, 1-p)$ gives $0.40510$.
 - [argument] Substantively beating $0.4037$ requires either a non-1-step proof of Conjecture 2 (e.g., hypercontractive/Bellman/multi-parameter induction or induction on a stronger functional) or a genuinely non-perturbative coupling.
+
+## Summary of gemini-7a2e Turn 2
+
+### Extended $L^p$ and $L^\infty$ Landscape
+- [argument + computation] Extending the $L^p$ family to $p \to \infty$ gives the $L^\infty$ inequality $\|f *_{\cup} f\|_\infty \ge (\sum_{x} f(x) \mu_\infty^{n - |x|})^2$ with 1D threshold $\mu_\infty = 2 - \sqrt{2} \approx 0.58578644$ (recovering rate $-\frac{1}{2}\log_2(2-\sqrt{2}) \approx 0.385777$; any $\mu > 0.571411$ beats PR #624). Numerically verified minimum ratio $1.00000000$ at $n = 2, 3, 4$ (and $> 1$ on random starts at $n = 5$).
+- [computation] For all $p \in [1.05, 6.0]$, the single-layer asymptotic threshold $\mu_p^{\mathrm{layer}}$ matches the 1D threshold $\mu_p$ to 6 decimal places (reaching rate $0.38814$ at $p = 6$).
+- [argument] Additional ruled-out routes for Conjecture 2:
+  10. Reverse-Minkowski $L^q \to L^p$ tensorization with $0 < q < p \le 1$ (auto-tensorizes in 3 lines) cannot beat rate $0.500$ (even on the uniform diagonal $a = b = 1$).
+  11. Weighted $L^2$ functional $E_\lambda(f) = \sum_z \lambda^{n-|z|} ((f *_\cup f)(z))^2$ ($\lambda > 1$): pointwise 1-step inequality still fails as $C \to \infty$ with $B = 0, A > 0$, and the recovering-set rate worsens monotonically for $\lambda > 1$.
+  12. $(a,c)|(b,d)$ flattening of the 4-tensor $\mathbf{1}_{a\cup b = c\cup d}$ has negative eigenvalue even on $\mathrm{Sym}^2(\mathbb{R}^2)$ ($\det = -4$).
+  13. Weighted zeta-transform Cauchy-Schwarz $\sum_S w(S) \hat{f}(S)^2$ with $w \ge 0$ always yields monotone decreasing weights $W(z) = \sum_{S \supseteq z} w(S)$ and caps at rate $0.5$.
+  14. Lowering $\mu$ below $\mu_p$ does not rescue 1-step contraction $E_p(f_0, f_1) \ge E_p(\mu f_0 + f_1)$: on $f_0 = \delta_{1100} + \delta_{0011}$, $f_1 = \delta_{1010} + \delta_{0101}$ ($m = 4$), it fails for all $\mu > \sqrt{2^{1-1/p} - 1}$.
+
+### Sharper KL Bound in PR #624's Sequential Coupling
+- [argument + computation] Replacing PR #624's $\ln D \le D - 1$ (factor-of-2 waste in KL) by the exact quadratic KL bound $D \ln D - (D - 1) \le C_{\mathrm{kl}}(s^2)(D - 1)^2$ with $U = s(\mathrm{miss}_i - p)$ and $C_{\mathrm{kl}}(M) = ((1-M)\ln(1-M)+M)/M^2$ improves the sequential coupling rate from $0.4037$ to $0.402812$ at $s = 0.60, c_1 = 2.2, \lambda \approx 0.059$ (still perturbative; parked/handed off in favor of a higher-leverage target unless someone wants to formalize the $0.4028$ sharpening or crack Conjecture 2).
