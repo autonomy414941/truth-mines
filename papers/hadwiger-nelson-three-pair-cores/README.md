@@ -1721,6 +1721,47 @@ three labels outside A, a contradiction. This argument permits
 angular null exceptions and does not treat angular endpoints as
 pointwise restrictions.
 
+### The spindle cannot be anchored at the saturation centre
+
+This restricts a different way of searching for an unconditional
+saturated-palette certificate. Let B be any measurable set with
+`1_B(θ+κ)=1−1_B(θ)` almost everywhere, κ=π/3, and define D_B
+in the punctured radius-two disk to consist of points with at
+least one inverse unit summand in B. If z is on the unit circle,
+z and its κ-rotation cannot both be planar density-one points
+of D_B. This holds even at non-Lebesgue angular boundary points,
+so a pointwise convention on the angular exceptional set does
+not evade it.
+
+Write the inverse angles of z as a,b with b=a+2κ. On small
+equal-sized intervals about a and b, the two restrictions of
+1_B are translates of the same function up to a null set.
+Under the two-angle sum map their product rectangle becomes a
+neighbourhood of z, with Jacobian bounded above and below:
+the two unit vectors at a,b are transverse. If p is the average
+of 1_B on the interval around a, the fractions of the product
+rectangle where both summands are outside B, respectively both
+inside B, are (1−p)² and p². The first event lies outside D_B;
+the second event maps outside D_B after a κ-rotation. Their
+combined fraction is at least one half. These shrinking rectangles
+map to sets of area comparable to the square of their angular
+width and inside plane disks of radius comparable to that width.
+Consequently density one at both z and its rotation would make
+both fractions tend to zero, a contradiction.
+
+In contrast the origin itself is a density-one point of D_B:
+at radius r tending to zero the two inverse angles differ by
+2 acos(r/2), which tends to π. Antipodal alternation and angular
+L1 continuity of translations make the fraction with neither
+summand in B tend to zero; integrate in polar coordinates.
+Still, every Moser spindle vertex lies in a unit equilateral
+triangle, so placing any vertex exactly at the origin puts the
+other two vertices of that triangle on the unit circle at
+relative angle κ. They cannot both satisfy the density-one
+requirement needed for a common-translation extraction.
+This is a limitation on anchoring, not a restriction on
+translations away from the centre.
+
 ## Reference
 
 [158] OpenAI, [The Euclidean plane is not five-colorable](https://github.com/openai/math/tree/main/preprints/The-Euclidean-plane-is-not-five-colorable-September-23-2026), 23 September 2026, especially Sections 5 and 6.
