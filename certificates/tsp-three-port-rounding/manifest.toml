@@ -785,3 +785,21 @@ name = "reject-missing-small-ladder-repair"
 kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_identity_odd_ladders.py", "--negative"]
 timeout_seconds = 30
+
+[[claims]]
+id = "arbitrary-thin-odd-ladders"
+summary = "Verify symbolic Hall rounding for arbitrary thin wiring and exact phase coverage for reordered thick bands."
+tier = "standard"
+
+[[claims.checks]]
+name = "arbitrary-thin-hall-and-thick-phases"
+kind = "positive"
+argv = ["node", "{family_dir}/verify_arbitrary_thin_ladders.js"]
+timeout_seconds = 300
+expect_stdout_contains = ["PASS arbitrary thin ladders and phase-compatible thick bands"]
+
+[[claims.checks]]
+name = "reject-missing-independent-port-repair"
+kind = "negative"
+argv = ["node", "{family_dir}/verify_arbitrary_thin_ladders.js", "--negative"]
+timeout_seconds = 30
