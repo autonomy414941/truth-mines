@@ -4,48 +4,56 @@ Status: open
 
 **Target.** Can a Borel subset of the plane meet every affine line
 in exactly two points? [He, Problem 5.1](https://arxiv.org/pdf/2608.26628#page=8)
-and the older Mauldin problems include the Gδ case.
+and [Mauldin, Problems 3.1–3.2](https://sites.math.unt.edu/~mauldin/papers/no123.pdf#page=6)
+include the Gδ case.
 
-**Literature check.** Larman excludes Fσ. [Background](https://mathoverflow.net/questions/272527/can-two-point-sets-be-borel)
-reports that a dense Gδ subset of an arc cannot occur. Elementary
-dimension estimates therefore leave an especially difficult
-totally disconnected case.
+**Lean verified.** [PR #745](https://github.com/tomato414941/truth-mines/pull/745),
+`TruthMines.TwoPoint.no_sigmaFinite_twoPoint`. Such a Borel set must have
+non-σ-finite one-dimensional Hausdorff measure. Stronger,
+`no_sigmaFinite_core` excludes every σ-finite Borel part of an
+arbitrary two-point set S for which S minus the part has null
+projection under (x,y) ↦ y−mx for almost every m ∈ [−1,1].
+All 23 modules built and passed compiled verification. Main theorems
+use only propext, Classical.choice and Quot.sound.
 
-**Strategy change (argument).** The category approach does not
-control endpoint directions on the exceptional fibers. Instead target
-the sharp incidence obstruction. [Mauldin, Theorems 3.3–3.4](https://sites.math.unt.edu/~mauldin/papers/no123.pdf#page=7)
-rules out covering by countably many rectifiable sets up to length
-zero and gives a conditional result via a collinearity conjecture.
-Exclude even a rectifiable subset R supplying both points
-on almost every line. This would apply via the classical
-Besicovitch–Federer projection theorem to all Borel sets of
-σ-finite length. Distinguish this external application from what
-is proved in Lean.
+**Literature check.** Larman excludes Fσ sets. [Mauldin 1998](https://doi.org/10.1112/S0024609397004268)
+excludes σ-rectifiable sets. The general analytic obstruction in
+Mauldin's Theorem 3.4 in the survey assumes an additional collinearity
+conjecture for purely unrectifiable compact 1-sets. The new proof
+requires no such conjecture. The separate extension problem for
+small partial two-point sets has different hypotheses.
 
-**Lean verified.** `Curve.no_double_coverage` in the working proof. A curve uses injective differentiable coordinates on a Borel parameter set with measurable derivatives. For p in the two-point set, integrate
-over lines of slope |m|≤1 and intercept within r of the line
-through p. Double coverage by R makes the integral 8r. Writing
-X=x−p₁,Y=y−p₂ along R, the weight is |Y'−mX'|. On |X|>8r
-the allowable slopes are within r/|X| of Y/X and |Y/X|≤5/4.
-This part costs at most 5r from the injective radial projection
-Y/X, plus at most r from inversion 1/X with multiplicity at most
-two. The remaining contribution forces length ≥r in a box of
-radius 10r about p. A disjoint ball covering then makes the
-complement of R project to a null set in every direction.
-But projecting R from points of the two-point set tending to
-infinity and applying Fatou gives at most one sheet in a limiting
-direction. This contradicts double coverage there.
-
-**Next step (argument).** Prove the needed sparse-set case of
-Besicovitch–Federer directly. For a finite length Borel piece,
-almost every projected level has bounded projected measure density
-and the line misses every other point at a sufficiently small
-scale. At angular density points of such directions the mass of
-narrow cones is uniformly small. This follows by covering the
-exceptional slopes with short intervals and applying the strip
-bounds at nearby good directions. Two cones at the ends of a
-near-maximal chord then control a whole thin strip. A second
-covering yields null projection off Lipschitz graphs. This aims to
-exclude σ-finite length without using any unformalized theorem.
+**Strategy and evidence (Lean).** The category approach left exceptional
+directions uncontrolled. Instead, select countably many Lipschitz graph
+pieces and paste them injectively on an open union of parameter
+intervals restricted to a Borel subset of differentiability. A direct
+proof of the sparse case of Besicovitch–Federer removes the purely
+unrectifiable part on almost every line. Rational cuts isolate one
+intersection. Angular density of good slopes with bounded projected
+measure density gives small conical densities at every scale. Two
+cones at the ends of a long chord control a thin strip. A second
+Vitali argument then gives null projection off Lipschitz graphs.
 See [Tasso, §§1.6–1.8](https://arxiv.org/pdf/2511.12636#page=10)
-for the classical alternatives and related extensions.
+for background on the classical conical alternatives.
+
+**New obstruction (Lean).** For p ∈ S, integrate over lines of
+slope |m|≤1 and intercept within r of the line through p. Double
+coverage by the curve requires at least 8r. Writing X=x−p₁,Y=y−p₂,
+the weight is |Y'−mX'|. On |X|≥8r the allowable slopes are within
+r/|X| of Y/X and |Y/X|≤5/4. This costs at most 5r from the injective
+radial projection Y/X, plus at most r from inversion 1/X with
+multiplicity at most two. The curve has variation ≥r in a box of
+radius 10r about p. Disjoint balls show that its complement in S
+has null projection in every direction. Projection from points
+of S tending to infinity and Fatou's lemma give at most one sheet
+in a limiting direction, contradicting double coverage there.
+
+**Remaining gap (argument).** An arbitrary Borel candidate would have
+dimension one by Mauldin's Corollary 3 and would need non-σ-finite
+length carrying non-negligible line incidences. Local finiteness of
+the measure obtained by averaging projected counts over directions
+does not by itself let Fubini transport exceptional points to
+exceptional levels in each direction. Investigate whether the exact
+two-point condition forces absolute continuity of typical level
+counts relative to a single σ-finite measure, or forces a direct
+analogue of the strip estimate for that average. Neither is proved.
