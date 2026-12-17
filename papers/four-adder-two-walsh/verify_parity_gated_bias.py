@@ -71,3 +71,19 @@ s,M=F(39,50),F(2,5)
 rise=6*M*F(98,1000)+9*s*M*F(77,1000)+6*s*M*M*F(114,1000)+F(3,2)*M*M*(F(386,1000)**2-F(386,1000)**3)
 require(rise<9*F(483,1000)**2, "degree-two gain absorbs its losses")
 print("PASS: exact bounded-fair parity and degree constants")
+
+s=F(57,40)
+triangle=18*b*b+9*s*a*(a-2*b)-F(3,2)*s**3*a*a
+require((a*Z*F(54,1000)-triangle).sign()>0 and
+        (a*Z*F(54,1000)+triangle).sign()>0, "singleton triangle cancellation")
+require((power(Z,21)*power(a,14)*F(687,1000)**14-
+         3**42*5**6*power(b,35)).sign()>0,
+        "higher-degree I3 with unrestricted probe")
+s=F(57,40)
+rlo,rhi=F(48316,100000),F(484,1000)
+cap0=18*s*(1-rlo)-2*s**3
+cap1=18*s-36*rlo
+require(18*s*(1-rhi)-2*s**3>0 and 18*s-36*rhi>0,"mixed singleton signs")
+require(rhi**3<F(337,1000)**2 and (cap0+cap1*F(337,1000))/2<F(514,100),
+        "mixed singleton cubic margin")
+print("PASS: unrestricted-marginal singleton cancellation constants")
