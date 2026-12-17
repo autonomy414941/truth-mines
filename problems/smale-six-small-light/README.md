@@ -88,4 +88,6 @@ Next audit those reductions and the archived component replays
 before deciding whether a boundary-level claim meets the Ready
 bar. Existing Draft #526 was not updated.
 
+Backup 2e12b0021 records the author argument transferring complex angular isolation to distinct-site physical fibres. Exact relative torques have the required factor of total satellite mass, the radial block is invertible, and complex isolation persists without an angular Hessian assumption. Combined with the older coalescence and support charts, this would give a uniform one-primary mass threshold by compactness. The older charts and physical pole reductions still require independent audit; no result for the positive mass interior or Ready PR is claimed.
+
 Status: open
