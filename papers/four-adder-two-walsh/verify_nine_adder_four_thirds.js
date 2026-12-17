@@ -1,0 +1,21 @@
+const S=10n**30n, floor=(a,b)=>a>=0n?a/b:-((-a+b-1n)/b),ceil=(a,b)=>-floor(-a,b),p=n=>[BigInt(n)*S,BigInt(n)*S],add=([a,b],[c,d])=>[a+c,b+d],neg=([a,b])=>[-b,-a],sub=(a,b)=>add(a,neg(b));function mul([a,b],[c,d]){let x=[a*c,a*d,b*c,b*d],lo=x.reduce((a,b)=>a<b?a:b),hi=x.reduce((a,b)=>a>b?a:b);return[floor(lo,S),ceil(hi,S)]}function inv([a,b]){if(a<=0n)throw Error("nonpositive denominator");return [floor(S*S,b),ceil(S*S,a)]}const div=(a,b)=>mul(a,inv(b));function rt(d,n){let l=0n,h=(n+1n)*S,m=n*S**d;while(h-l>1n){let c=(l+h)/2n;if(c**d<=m)l=c;else h=c;}return [l,h];}
+function sqrti([a,b]){if(a<0n||b>=100n*S)throw Error('sqrt range');let roots=n=>{let l=0n,h=10n*S;while(h-l>1n){let c=(l+h)/2n;if(c*c<=n*S)l=c;else h=c;}return [l,h]};return [roots(a)[0],roots(b)[1]];}
+const frac=(a,b)=>[floor(a*S,b),ceil(a*S,b)],P=(x,n)=>Array.from({length:n},()=>x).reduce(mul,p(1)), CB=(n,k)=>{if(k<0||k>n)return 0n;let v=1n;for(let i=1;i<=k;i++)v=v*BigInt(n-i+1)/BigInt(i);return v;};
+const K=(n,k,j)=>Array.from({length:j+1},(_,i)=>(-1n)**BigInt(i)*CB(n-k,i)*CB(k,j-i)).reduce((a,b)=>a+b,0n);
+function make(n){let W=Array.from({length:n+1},(_,k)=>mul(p(CB(n,k)),rt(3n,CB(n,k)))),Z=W.reduce(add,p(0)),pi=W.map(w=>div(w,Z));
+let [m1,m2,m3,m4]=[1,2,3,4].map(j=>div(pi.reduce((s,a,k)=>add(s,mul(a,p((-1n)**BigInt(j)*K(n,k,2*j)))),p(0)),p(CB(n,2*j))));
+if(n===8){const det=sub(sub(mul(sub(m2,mul(m1,m1)),m4),mul(m3,m3)),sub(mul(m2,mul(m2,m2)),mul(p(2),mul(m1,mul(m2,m3)))));if(det[1]>=0n)throw Error("not obstructed");console.log({n,detHi:Number(det[1])/Number(S)});return;}
+const m=div(m2,m1),l=div(m3,m1),o=div(m4,m1),ss=div(sub(o,mul(m,l)),sub(l,mul(m,m))),tt=sub(mul(ss,m),l),delta=sqrti(sub(mul(ss,ss),mul(p(4),tt))),L=div(sub(ss,delta),p(2)),H=div(add(ss,delta),p(2)),pr=div(sub(H,m),sub(H,L));
+const u=div(mul(m1,pr),L),v=div(mul(m1,sub(p(1),pr)),H),sum=add(u,v),w=sub(p(1),sum);if(L[0]<=0n||H[1]>=S||u[0]<=0n||v[0]<=0n||w[0]<=0n)throw Error("radau");
+const c=div(p(2**n),Z), rL=sqrti(L),rH=sqrti(H),pp=sqrti(u),qq=sqrti(v),ec1=sqrti(mul(sum,w)),ec2=sqrti(div(mul(u,v),sum));
+const ev=(k,x,j)=>Array.from({length:n+1},(_,i)=>i%2===j?mul(p((-1n)**BigInt((i-j)/2)*K(n,k,i)),P(x,i)):p(0)).reduce(add,p(0)),R=pi.map((a,k)=>{let mu=mul(c,rt(3n,CB(n,k))),al=ev(k,rL,0),ah=ev(k,rH,0);return [a,div(mul(ec1,sub(p(1),div(add(mul(u,al),mul(v,ah)),sum))),mu),div(mul(ec2,sub(al,ah)),mu),div(mul(pp,ev(k,rL,1)),mu),div(mul(qq,ev(k,rH,1)),mu)];});return R;}
+make(8);const rows=make(9);const max=(a,b)=>a>b?a:b,min=(a,b)=>a<b?a:b,ab=([l,h])=>max(-l,h);
+function sq([a,b]){let l=a<=0n&&b>=0n?0n:min(a*a,b*b),h=max(a*a,b*b);return[floor(l,S),ceil(h,S)];}
+function weightedCov(j,bound){let M=[[0,0],[0,1],[1,1]].map(([x,y])=>rows.reduce((s,r)=>add(s,mul(mul(r[0],r[j+x]),r[j+y])),p(0)));let a=sub(bound,M[0]),d=sub(bound,M[2]);if(a[0]<=0n||d[0]<=0n||sub(mul(a,d),sq(M[1]))[0]<=0n)throw Error("covariance");}
+weightedCov(1,frac(8n,100n));weightedCov(3,frac(3332n,10000n));
+function proj(t,rev){let r=inv(sqrti(add(p(1),sq(t)))),s=mul(r,t);return rev?[s,r]:[r,s];}
+function test(a,b,c,d,j,k){const [e,f]=proj([a,b],j),[o,p2]=proj([c,d],k);let Q=rows.map(([w,x,y,z,t])=>{let X=add(mul(e,x),mul(f,y)),Y=add(mul(o,z),mul(p2,t)),X2=sq(X),Y2=sq(Y);return[w,X,X2,Y2];});
+let mom=Array.from({length:7},()=>p(0));for(let [w,X,X2,Y2] of Q){let c=[X2,Y2,mul(X2,X),mul(X,Y2),sq(X2),mul(X2,Y2),sq(Y2)];mom=mom.map((x,i)=>add(x,mul(w,c[i])));}
+const A=sub(p(2),mul(p(6),mom[0])),B=max(sub(p(2),mul(p(6),mom[1]))[0],frac(8n,10000n)[0]),C=sub(p(1),mom[4]),D=sub(p(2),mul(p(6),mom[5])),E=sub(p(1),mom[6]),U=mul(p(4),[ab(mom[2]),ab(mom[2])]),V=12n*ab(mom[3]);if(C[0]<=0n||D[0]<=0n||E[0]<=0n)return false;const AP=sub(A,div(sq(U),mul(p(4),C)));if(AP[0]<=0n)return false;
+return 2n*add(sqrti(mul([B,B],[D[0],D[0]])),sqrti(mul([AP[0],AP[0]],[E[0],E[0]])))[0]>V;}
+for(let j=0;j<2;j++)for(let k=0;k<2;k++){let todo=[[-S,S,-S,S,0]],n=0,depth=0;while(todo.length){let [a,b,c,d,h]=todo.pop();n++;depth=Math.max(depth,h);if(test(a,b,c,d,j,k))continue;if(h>=24)throw Error("unresolved chart "+[j,k,a,b,c,d,h]);if(h%2===0){let m=(a+b)/2n;todo.push([a,m,c,d,h+1],[m,b,c,d,h+1]);}else{let m=(c+d)/2n;todo.push([a,b,c,m,h+1],[a,b,m,d,h+1]);}}console.log({j,k,n,depth});}
