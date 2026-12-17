@@ -135,4 +135,4 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-#717 parity field (779efa3e).
+#717 sparse fields (62cd6b49).
