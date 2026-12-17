@@ -125,3 +125,23 @@ join up to degree should identify this degree with that of F(b)
 for cofinally many bases when the above-identity branch fails on a
 cone. This still leaves constancy across such bases to establish.
 
+
+**Prior art correction and change of direction.** Lean now checks
+`martin_over`, the full fixed-base statement above, and the equivalence
+of the finite-string definition with Mathlib's Turing reducibility
+on the letter oracles. However, the broader second prior-art check
+located [Kjos-Hanssen's random-slice PR](https://github.com/bjoernkjoshanssen/martin/pull/5)
+and [its extension](https://github.com/bjoernkjoshanssen/martin/pull/8).
+I checked the statements and proof guide. They already prove this
+same random-slice dichotomy, via conditional block information and
+expanding permutations. They also give the Fubini reduction to the
+stable case. No novelty claimed for either conclusion here.
+
+**Potential distinction (argument).** The conditional joining and
+the recursive comparisons only need a finite family of elementary
+finite-state operations. No arbitrary computable reordering, rescaling
+of blocks, or prefix search transformations are needed in the
+invariance hypothesis. Investigate whether this supplies new
+information on the stable case, or a stronger rigidity theorem that
+directly addresses the external problem.
+
