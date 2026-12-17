@@ -1254,6 +1254,54 @@ a sum of roots of unity. This proves the single-pair obstruction,
 including all angle resonances. Multiple radius pairs with
 edges between their bipartite shells are not covered.
 
+### Many balanced pairs with even rational squared radii
+
+There is also a multipair exclusion, without any genericity
+assumption, when every squared radius is rational with positive
+2-adic valuation (its reduced numerator is even; zero is
+allowed). Suppose that each product pair X,4−X has equal
+total vertex weight on its two shells. Then every finite graph
+on these shells has an independent set of at least one quarter
+of the total weight.
+
+Use algebraic coordinates, which can be imposed by real-closed-field
+transfer preserving the listed unit edges and rational squared
+radii. Fix an extension of the valuation with v(2)=1 to the
+resulting complex coordinate field. For an edge from a point z
+of squared radius X>0 to w of squared radius Y>0, set t=w/z.
+The unit-edge equation becomes
+`X t² − (X+Y−1)t + Y = 0`.
+For v(X),v(Y)>0 the middle coefficient is a unit. Its Newton
+polygon has two slopes giving
+`v(w)−v(z) in {v(Y), −v(X)}`.
+Equivalently the two possibilities follow by cancellation of the
+terms of minimum valuation in this quadratic.
+
+Retain both circles of each mirror pair of valuation one. Any
+other mirror pair has a member of valuation exactly two: if
+one member has valuation bigger than two, its mirror has
+valuation two; if both have valuation at least two, they cannot
+both be bigger than two since their sum is four. Retain just
+a valuation-two member in each such pair, omitting the origin
+if present. The retained graph has types 1 and 2.
+Along a connected component all v(z) lie in a fixed coset of
+the integers. Choose an origin for the integer levels in each
+component and shift it by a uniform random element of Z/4Z.
+Keep vertices of type 1 at level 0 modulo 4 and vertices of
+type 2 at levels 0 or 1 modulo 4. This is independent: same-type
+edges change levels by ±1 or ±2 respectively; a type-1 to type-2
+edge changes level by +2 or −1 and therefore leaves a retained
+type-1 vertex at a forbidden type-2 level.
+
+Type-1 vertices are kept with probability one quarter. Each
+valuation-two mirror pair contributes half its original
+weight to the retained graph and that weight is kept with
+probability one half. Thus the expected independent weight is
+one quarter of the original total. This proof permits cross
+edges between different pairs, unlike the single-pair argument.
+It does not treat pairs with odd rational numerator or arbitrary
+algebraic radii without the stated valuation conditions.
+
 ## Reference
 
 [158] OpenAI, [The Euclidean plane is not five-colorable](https://github.com/openai/math/tree/main/preprints/The-Euclidean-plane-is-not-five-colorable-September-23-2026), 23 September 2026, especially Sections 5 and 6.
