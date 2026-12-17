@@ -145,3 +145,9 @@ invariance hypothesis. Investigate whether this supplies new
 information on the stable case, or a stronger rigidity theorem that
 directly addresses the external problem.
 
+**Follow-up (argument).** The finite signal decoder can be detached
+from Turing-invariance of the input action entirely when the map has
+countable fibers. This points to Marks's conjecture about the universal
+treeable relation and Turing equivalence. Move that work to a distinct
+card. The stable case of the original cone problem remains open.
+
