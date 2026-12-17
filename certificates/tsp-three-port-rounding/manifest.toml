@@ -929,3 +929,61 @@ name = "reject-too-narrow-odd-rate"
 kind = "negative"
 argv = ["node", "{family_dir}/verify_balanced_cover_boundary.js", "--negative"]
 timeout_seconds = 15
+
+[[claims]]
+id = "one-rim-and-optimal-fragment"
+summary = "Check the local fair rim parity and explicit optimal Petersen path witnesses."
+tier = "standard"
+
+[[claims.checks]]
+name = "one-rim-parity-and-paths"
+kind = "positive"
+argv = ["node", "{family_dir}/verify_one_rim_parity.js"]
+timeout_seconds = 60
+expect_stdout_contains = ["PASS one-rim parity and optimal fragment witnesses"]
+
+[[claims.checks]]
+name = "reject-impossible-perturbed-budget"
+kind = "negative"
+argv = ["node", "{family_dir}/verify_one_rim_parity.js", "--negative"]
+timeout_seconds = 15
+
+[[claims]]
+id = "universal-petersen-fragment"
+summary = "Check seven exact parameter vertices for universal Petersen vertex substitution."
+tier = "standard"
+
+[[claims.checks]]
+name = "petersen-vertex-laws"
+kind = "positive"
+argv = ["node", "{family_dir}/verify_petersen_universal_replacement.js"]
+timeout_seconds = 60
+expect_stdout_contains = ["PASS universal Petersen fragment replacement"]
+
+[[claims.checks]]
+name = "reject-petersen-pattern-perturbation"
+kind = "negative"
+argv = ["node", "{family_dir}/verify_petersen_universal_replacement.js", "--negative"]
+timeout_seconds = 15
+
+[[claims]]
+id = "small-cubic-three-port-fragments"
+summary = "Regenerate the rooted cubic census and verify 220 integer boundary laws."
+tier = "standard"
+
+[[claims.inputs]]
+path = "small-cubic-fragment-laws.json"
+sha256 = "4c9b99dfacf92db5a2c4477dfaa836039a0f992c201d571390d0d94fa3219627"
+
+[[claims.checks]]
+name = "small-fragment-census-and-laws"
+kind = "positive"
+argv = ["node", "{family_dir}/verify_small_cubic_fragment_laws.js"]
+timeout_seconds = 90
+expect_stdout_contains = ["PASS all small cubic rooted fragments and 220 exact profiles"]
+
+[[claims.checks]]
+name = "reject-small-fragment-pattern-perturbation"
+kind = "negative"
+argv = ["node", "{family_dir}/verify_small_cubic_fragment_laws.js", "--negative"]
+timeout_seconds = 30
