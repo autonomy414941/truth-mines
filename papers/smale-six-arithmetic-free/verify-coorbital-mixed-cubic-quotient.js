@@ -121,7 +121,7 @@ function quotientPoly(d){
  return [ca(cs(v,cscale(u,[7,7])),cscale(d,[12,12])),
    cs(ca(ca(cscale(w,[-2,-2]),cscale(v,[14,14])),ca(cscale(u,[-13,-13]),cscale(d,[-35,-35]))),cc(2)),
    ca(cscale(v,[-23,-23]),ca(cscale(u,[71,71]),cscale(d,[42,42]))),
-   ca(cscale(u,[-63,-63]),cscale(d,[-27,-27]))];
+   cm(cscale(d,[-9,-9]),ca(cscale(d,[7,7]),cc(3)))];
 }
 function phaseTest(t){
  const q=t.map(n2), min=Math.min(...q.map(a=>a[1])),max=Math.max(...q.map(a=>a[0]));
@@ -148,13 +148,13 @@ const dq=cover(DP,centres.map(a=>[...a,1]));
 if(dq.length!==7||dq.some(a=>a[1]>dr))throw Error('degree seven disks');
 const stats=[0,0,0,0];
 for(let j=0;j<11;j++){
- const d=j<7?rect(dq[j][0],dr):j===7?rect([3,0],dr):j===8?rect([-1,0],dr):j===9?[A(D([-3,-3],[7,7]),[-1e-15,1e-15]),[-1e-15,1e-15]]:rect([4,0],dr);
+ const d=j<7?rect(dq[j][0],dq[j][0][0]<-.4 && dq[j][0][0]>-.42 ? 2e-8 : dr):j===7?rect([3,0],dr):j===8?rect([-1,0],dr):j===9?[A(D([-3,-3],[7,7]),[-1.5e-10,1.5e-10]),[-1.5e-10,1.5e-10]]:rect([4,0],dr);
  const p=quotientPoly(d),row=data[j];
  const count=row.reduce((a,b)=>a+b[2],0);
  if(count!==(j===9?2:3))throw Error('second-level incomplete');
  const ks=cover(p,row.map(a=>a.slice(0,3)));
  if(j===9){
-  const rr=1e-12;
+  const rr=1e-8;
   if(!certify(shifted(p.slice().reverse(),[0,0]),rr))throw Error('infinity root');
   for(const [c,r] of ks){
    const Z=cs(unit,cm(rect(c,r),rect([0,0],rr)));

@@ -103,20 +103,28 @@ with multiplicity and then all three square roots reconstructed by
 the second cubic. It tests the modulus cutoff, real positive triplet
 weights, and the six signed mixed-phase amplitude differences.
 The degree-seven roots and d=3,-1 are all excluded in this way.
+At the real degree-seven root near -0.41157522 the certified
+box has half-width 2e-8, giving a larger overlap with ordinary
+simple-root continuation on the adjacent shells.
 Numerical root seeds are used only to suggest disks; Rouché
 bounds, disjointness and degree counts certify the covers.
 
 The only nonzero leading-drop value d=-3/7 is checked on a
-radius-10^-15 box. There are two certified bounded k roots
-and one reciprocal root in |1/k|<10^-12. The two bounded
-roots are excluded by the same physical tests. For the reciprocal
-root with finite k choose v^3=k and write t=v^2 z. After scaling z
-by a cube root of d the triplet cubic is a perturbation of z^3-1:
-the pair-sum coefficient has magnitude at most |d|^(1/3)/|v|<.0001,
-and the sum coefficient at most 1/(|v|^2 |d|^(1/3))<.00000002.
-Radius-.0002 disks about the cube roots contain the three
-reconstructed roots, by the same elementary product bound.
-Their normalized ratios again lie in the excluded regular chart.
+box of half-width 1.5e-10. The leading coefficient is evaluated
+as -9d(7d+3), retaining the exact small factor. There are two
+certified bounded k roots and one reciprocal root in |1/k|<1e-8.
+The two bounded roots are excluded by the same physical tests.
+For the reciprocal root with finite k, choose v^3=k and normalize
+t=v^2 c z with c^3=d. The resulting monic cubic in z differs from
+z^3-1 only by its sum coefficient of modulus
+1/(|v|^2 |d|^(1/3)) < .000007 and its pair-sum coefficient
+of modulus |d|^(1/3)/|v| < .0018 (using .4<|d|<.5).
+On each radius-.0009 circle about a cube root of unity, the
+product lower bound for |z^3-1| exceeds .00269, while the sum of
+the perturbation terms is less than .001812. The three disks
+therefore reconstruct all roots, and every normalized ratio
+has deviation at most 2(.0009)/(1-.0009) < .002 from its
+regular value. This is within the already excluded regular chart.
 This also covers the reciprocal continuation across the degree drop.
 
 In the interval replay there are 20 finite k disks, rejected by
