@@ -1,0 +1,5 @@
+worker=codex-tensor-1
+claimed_at=2026-12-17T01:05:04Z
+expires_at=2026-12-17T10:05:04Z
+last_worker=codex-tensor-1
+consecutive_turns=1
