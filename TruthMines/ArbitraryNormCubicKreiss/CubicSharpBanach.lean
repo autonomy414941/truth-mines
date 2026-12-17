@@ -479,8 +479,8 @@ end BanachReduction
 
 section FiniteDimensionalCubic
 
-/-- On any complex normed space `E` of dimension at most `3`, every finite-Kreiss-constant operator
-satisfies `M(A) / 𝒦(A) ≤ 27 / 4`. -/
+/-- On any finite-dimensional complex normed space `E` with `Module.finrank ℂ E ≤ 3`, every
+finite-Kreiss-constant operator satisfies `M(A) / 𝒦(A) ≤ 27 / 4`. -/
 theorem powerSup_div_kreissConstant_le_twentySeven_div_four_of_finrank_le_three
     (hCert : BoundedCubicResolventCoverHolds)
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
@@ -516,7 +516,8 @@ theorem powerSup_div_kreissConstant_le_twentySeven_div_four_of_finrank_le_three
     rw [hpow0, ENNReal.zero_div]
     exact bot_le
 
-/-- On any complex normed space `E` of dimension at most `3`, `normKreissMultiplier E ≤ 27 / 4`. -/
+/-- On any finite-dimensional complex normed space `E` with `Module.finrank ℂ E ≤ 3`,
+`normKreissMultiplier E ≤ 27 / 4`. -/
 theorem normKreissMultiplier_le_twentySeven_div_four_of_finrank_le_three
     (hCert : BoundedCubicResolventCoverHolds)
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]

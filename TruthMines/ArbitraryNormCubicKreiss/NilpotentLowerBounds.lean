@@ -5,9 +5,11 @@ import TruthMines.ArbitraryNormQuadraticKreiss.Defs
 /-!
 # Norm-Independent Asymptotic Index-3 Nilpotent Shift Lower Bound (`27 / 4 ≤ C_{‖·‖}(E)`)
 
-Proves the universal three-dimensional lower bound `27 / 4 ≤ normKreissMultiplier E` across **all**
-complex normed spaces `E` of dimension at least `3`
-(`twentySeven_div_four_le_normKreissMultiplier_of_three_le_finrank`).
+Proves the universal finite-dimensional lower bound `27 / 4 ≤ normKreissMultiplier E` across all
+finite-dimensional complex normed spaces `E` (`[FiniteDimensional ℂ E]`) with
+`3 ≤ Module.finrank ℂ E` (`twentySeven_div_four_le_normKreissMultiplier_of_three_le_finrank`),
+via the general index-3 nilpotent rescaling lemma
+`twentySeven_div_four_le_normKreissMultiplier_of_cube_eq_zero`.
 -/
 
 set_option autoImplicit false

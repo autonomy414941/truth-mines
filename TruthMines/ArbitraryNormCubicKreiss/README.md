@@ -25,8 +25,9 @@ C(d) := \sup_{\dim_{\mathbb{C}} E = d} C_{\|\cdot\|}(E).$$
 
 - **LeVeque and Trefethen (1984, *BIT* 24, 584–591; Theorem 1 and Conjecture, pp. 584–587)**,
   working in the spectral (Euclidean) norm on $\mathbb{C}^d$, proved the discrete power upper bound
-  $2 e d$, established asymptotic sharpness of $e d$ via index-$d$ nilpotent Jordan blocks, and
-  conjectured the sharp $e d$ bound.
+  $2 e d$, evaluated the extremal nilpotent resolvent factor $\sup_{r > 1} (r - 1) r^{-d} =
+  (d - 1)^{d-1} / d^d$ on rescaled index-$d$ nilpotent Jordan blocks to establish asymptotic
+  sharpness of $e d$ as $d \to \infty$, and conjectured the sharp $e d$ bound.
 - **Spijker (1991, *BIT* 31, 551–555; Lemma and Theorem, pp. 551–555)** proved the
   LeVeque–Trefethen $e d$ conjecture via his rational-curve arc-length lemma. By Hahn–Banach norm
   duality, for any unit vector $\|x\| = 1$ and unit functional $\|\phi\| = 1$,

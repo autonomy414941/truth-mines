@@ -660,10 +660,10 @@ def verify_exact_benchmark_envelopes(target: Fraction) -> tuple[int, Fraction]:
 
 def verify_sharp_constants_rational() -> None:
     """Exact rational verification of `27/4 < 3*e` (strict improvement over Spijker 1991)
-    and exact `k = 2` nilpotent resolvent kernel optimization `sup_{r > 1} (r - 1) / r^3 = 4/27`
-    (achieved at `r = 3/2`, reciprocal `27/4`), matching `NilpotentLowerBounds.lean`."""
-    # Verify exact maximum of (r - 1) / r^3 for r > 1 at r = 3/2:
-    # At r = 3/2: (3/2 - 1) / (3/2)^3 = (1/2) / (27/8) = 4 / 27, reciprocal = 27 / 4!
+    and exact evaluation of the `k = 2` nilpotent resolvent kernel `(r - 1) / r^3 = 4/27`
+    at the extremal radius `r = 3/2` (reciprocal `27/4`; global optimality `(r - 1) / r^3 <= 4/27`
+    for all `r > 1` is proved in `NilpotentLowerBounds.lean:28-37`)."""
+    # Evaluate (r - 1) / r^3 at r = 3/2: (3/2 - 1) / (3/2)^3 = (1/2) / (27/8) = 4 / 27 (reciprocal 27 / 4).
     r_opt = Fraction(3, 2)
     kreiss_kernel_peak = (r_opt - 1) / (r_opt ** 3)
     require(

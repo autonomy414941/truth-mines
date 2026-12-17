@@ -25,8 +25,8 @@ section CubicAnnihilation
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 
 /-- An operator `A : E →L[ℂ] E` is annihilated by a nonzero complex polynomial of degree at most
-`3`. Every operator on a complex normed space of dimension at most `3` satisfies this condition
-via its characteristic polynomial. -/
+`3`. Every operator on a finite-dimensional complex normed space with `Module.finrank ℂ E ≤ 3`
+satisfies this condition via its characteristic polynomial. -/
 def IsAnnihilatedByCubic (A : E →L[ℂ] E) : Prop :=
   ∃ p : Polynomial ℂ, p ≠ 0 ∧ p.natDegree ≤ 3 ∧ Polynomial.aeval A p = 0
 
@@ -113,8 +113,9 @@ theorem isAnnihilatedByCubic_iff_exists_roots (A : E →L[ℂ] E) :
         Algebra.algebraMap_eq_smul_one]
       exact h
 
-/-- Every continuous linear operator on a complex normed space of dimension at most `3` is
-annihilated by a nonzero polynomial of degree at most `3` (via its characteristic polynomial). -/
+/-- Every continuous linear operator on a finite-dimensional complex normed space `E` with
+`Module.finrank ℂ E ≤ 3` is annihilated by a nonzero polynomial of degree at most `3` (via its
+characteristic polynomial). -/
 theorem isAnnihilatedByCubic_of_finrank_le_three [FiniteDimensional ℂ E]
     (hdim : Module.finrank ℂ E ≤ 3) (A : E →L[ℂ] E) :
     IsAnnihilatedByCubic A := by

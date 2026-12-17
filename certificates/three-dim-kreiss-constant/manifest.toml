@@ -21,7 +21,7 @@ sha256 = "fe9a293b2a98fc8e3e372d4fad76ff0db1f5e5316c38de4eb507d4469b1d3cb9"
 
 [[claims.inputs]]
 path = "verify_rational.py"
-sha256 = "52f049ff3c320dbbf72d907209829ddf1083c94adab8e09088dc0ec2cbcb190a"
+sha256 = "fa71db937b090cbd8e78e19e6f06372f8875dc916008640b8b15122de2599b46"
 
 [[claims.build]]
 name = "compile-cpp-ieee754-verifier"
