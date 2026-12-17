@@ -378,21 +378,27 @@ It still provides no integer six-colouring: the
 random translates need not yield six independent
 sets covering the torus at once.
 
-## Six translates of the large independent tile do not cover
+## Six narrow centrally symmetric pieces do not cover
 
-**Proposition.** For the clipped disk \(A\) used in the preceding
-fractional colouring, no six translates cover the wave torus
-even up to a null set. In fact the uncovered fraction is
-bounded below by a positive constant over all choices of the
-six translations. This is an integer-covering obstruction
-for this particular tile, even though the fractional covering
-by its translates has cost less than \(47/8\). It is not an
-obstruction for arbitrary choices of six independent sets.
+Six translates of the closed clipped disk
+\[
+ D=\{(x,y):x^2+y^2\le1/4,\quad |y|\le1/4\}
+\]
+cannot cover the wave torus, even almost everywhere. In particular
+six possibly different centrally symmetric plane pieces of
+diameter at most \(1\) and vertical extent at most \(1/2\)
+cannot cover it by their torus images: for centre \(z\),
+the points \(p\) and \(2z-p\) show that every \(p\) is
+within \(1/2\) of \(z\), and also within vertical distance
+\(1/4\) of \(z\). This includes the smaller independent
+tile from the fractional-colouring argument above.
+The enlarged clipped disk need not itself be independent;
+the conclusion is solely a cover obstruction.
 
 Work in the rectangular double cover with periods \(2L\)
 horizontally and \(3/2\) vertically. The proposed six tiles
 lift to twelve, with the centre multiset invariant under
-\((x,y)\mapsto(x+L,y+3/4)\). Put \(r=62/125\).
+\((x,y)\mapsto(x+L,y+3/4)\). Put \(r=1/2\).
 At a generic height, the active tiles are those with
 vertical centre distance less than \(1/4\). Each active
 tile gives a horizontal interval of length at most \(2r\).
@@ -420,10 +426,10 @@ circle of length \(2L\). At any generic height, every gap
 between adjacent centres is at most \(2r\), since otherwise
 the midpoint cannot be covered by any interval of radius
 at most \(r\). Therefore every gap is at least
-\(2L-6r>718/1000\). In particular the centres are distinct.
+\(2L-6r>694/1000\). In particular the centres are distinct.
 At a height event, two persistent centres that are adjacent
 remain adjacent: inserting another centre in their gap
-would require length greater than \(2(718/1000)\), but
+would require length greater than \(2(694/1000)\), but
 their gap is at most \(2r\). Applying the same observation
 in reverse rules out a new adjacency of two persistent
 centres. Thus adjacency of two tiles, once established,
@@ -442,14 +448,11 @@ from its centre. The horizontal gap is therefore at most
 \[
  G(d)=\sqrt{r^2-1/16}+\sqrt{r^2-(d-1/4)^2}.
 \]
-In particular all gaps are less than \(925/1000\), since
-\(G(d)\le G(1/4)<925/1000\). Returning to the sum of
-the four gaps improves the lower bound for each gap
-to \(2L-3(925/1000)>919/1000\). But if
-\(|d-1/4|\ge1/8\) then
-\(G(d)\le\sqrt{r^2-1/16}+\sqrt{r^2-1/64}<909/1000\),
-contradiction. The displayed rational bounds follow
-simply by squaring the positive radicals.
+In particular all gaps are less than \(934/1000\), since
+\(G(d)\le G(1/4)=1/2+\sqrt3/4<934/1000\).
+Their sum improves the lower bound for each to
+\(2L-3(934/1000)>892/1000\). Same-level centres
+cannot be adjacent because \(G(0)=\sqrt3/2<892/1000\).
 
 We can consequently label four horizontal slots and
 follow them through the height events. A single
@@ -460,28 +463,28 @@ tiles have the same vertical centre and cannot be
 adjacent, by the preceding bound for \(d=0\). Thus
 there is one replacement in each gap between the two
 persistent centres; otherwise a gap of length at least
-\(2(919/1000)\) between them would remain uncovered.
+\(2(892/1000)\) between them would remain uncovered.
 In either case the departing and entering centres of a
 slot have a common persistent neighbour. Both distances
 to that neighbour along their slot gap lie between
-\(919/1000\) and \(925/1000\), so a slot moves horizontally
-by at most \(6/1000\) at a replacement.
+\(892/1000\) and \(934/1000\), so a slot moves horizontally
+by at most \(42/1000\) at a replacement.
 
 Choose a height \(y\) away from all events. Between \(y\)
 and \(y+3/4\) there are six replacements counting
 multiplicity, because each of the two orbits has
 events spaced \(1/4\) apart. Thus each slot moves
-by at most \(36/1000\). The double-cover symmetry
+by at most \(252/1000\). The double-cover symmetry
 maps each centre at \(y\) to its horizontal translate
 by \(L\) at \(y+3/4\). At \(y\) the sum of any two
 consecutive gaps differs from \(L\) by less than
-\(3/1000\), since those gaps and the other two
-are all bounded above by \(925/1000\).
+\(21/1000\), since those gaps and the other two
+are all bounded above by \(934/1000\).
 It follows that the symmetry maps each slot to
 its opposite slot: that slot's end position is
-within \(39/1000\) of the horizontal translate,
+within \(273/1000\) of the horizontal translate,
 whereas possible distinct positions are separated
-by more than \(919/1000\).
+by more than \(892/1000\).
 
 If the two vertical phase orbits are distinct, each
 replacement preserves the orbit of its slot. The
@@ -495,8 +498,16 @@ shifted by a nonzero phase \(t\in(0,1/4)\), with
 the choice of lifts made to keep all four active.
 Among the four cross-pairs, the values of
 \(|d-1/4|\) are \(t\) and \(1/4-t\), each twice.
-At least one is at least \(1/8\), contradicting
-the adjacency constraint.
+The four upper bounds for the horizontal gaps sum to at most
+\[
+ 4\sqrt3/4+2\sqrt{1/4-t^2}
+ +2\sqrt{1/4-(1/4-t)^2}
+ \le \sqrt3+\sqrt{15}/2 < 2L .
+\]
+The first inequality follows from concavity of the semicircle
+profile on \([0,1/4]\); for the last, use
+\(\sqrt3<1.733\), \(\sqrt{15}/2<1.937\), and \(2L>3.694\).
+This contradicts that the gaps sum to \(2L\).
 
 If the orbits coincide, at each generic height
 the four active centres lie on two vertical levels
@@ -509,7 +520,7 @@ changing it modulo \(1/2\). This contradicts its
 mapping of a slot to the opposite slot. Thus
 neither orbit case admits the claimed cover.
 
-Finally, the area of the union of six translates
+Finally, the area of the union of six translates of \(D\)
 is a continuous function on the compact space of
 six torus centres: translation is continuous
 in \(L^1\) for the tile indicator, and the
