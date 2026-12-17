@@ -33,6 +33,9 @@ const examples=[
 {"points":[[[192,0,0,0],[0,0,-48,0]],[[72,0,0,0],[0,0,-72,0]],[[192,0,0,16],[0,64,-48,0]],[[72,0,0,24],[0,24,-72,0]],[[96,0,0,24],[0,96,-24,0]],[[156,0,0,4],[0,52,-12,0]],[[36,0,0,36],[0,36,-36,0]],[[228,0,0,4],[0,-20,-12,0]],[[-84,0,0,36],[0,36,-60,0]],[[192,0,0,16],[0,-8,24,0]],[[72,0,0,16],[0,-8,0,0]]],"box":[[473581,476976],[473581,476976]],"x":-4097,"y":-76182,"rot":479817,"num":11,"nodes":1,"D":144,"fixed":0,"useArc":true},
 {"points":[[[-120,0,0,0],[0,48,24,0]],[[-84,0,0,-12],[0,36,-12,0]],[[24,0,0,0],[0,48,24,0]]],"box":[[541421,577241],[541421,577241]],"x":-348408,"y":-86729,"rot":171401,"num":2,"nodes":1,"D":144,"fixed":0,"useArc":true},
 {"points":[[[-24,0,0,-8],[0,-32,-48,0]],[[-120,0,0,0],[0,0,-24,0]],[[96,0,0,-8],[0,-32,-24,0]]],"box":[[570295,577351],[570295,577351]],"x":90000,"y":-171074,"rot":149415,"num":2,"nodes":1,"D":144,"fixed":0,"useArc":true}
+,
+{"points":[[[0,0,0,0],[0,0,0,0]],[[1,0,0,0],[0,0,0,0]]],"x":1499999887,"y":865543950,"rot":-1298688823,"D":1,"placeD":1000000000,"useArc":true,"useRatio":true,"fixed":0,"box":[[0,34700],[0,34700]],"num":1,"nodes":1},
+{"points":[[[0,0,0,0],[0,0,0,0]],[[33682610,0,0,0],[0,0,0,0]],[[-2493408,0,0,0],[33590194,0,0,0]]],"x":1499988991,"y":866034091,"rot":5196216758,"D":33682610,"placeD":1000000000,"useArc":true,"useRatio":true,"fixed":0,"box":[[490550,577351],[490550,577351]],"nodes":1,"num":2}
 ];
 function verify(pts,bs,data){
 
@@ -50,7 +53,7 @@ const ev=p=>div([O,A,B,C].map((q,i)=>mul(q,frac(p[i]))).reduce(add,Z),frac(data.
 const cm=(a,b)=>[sub(mul(a[0],b[0]),mul(a[1],b[1])),add(mul(a[0],b[1]),mul(a[1],b[0]))];
 const ca=(a,b)=>a.map((x,i)=>add(x,b[i])),cr=(x,y)=>sub(mul(x[0],y[1]),mul(x[1],y[0]));
 const rot=t=>{let d=add(O,sqr(t));return [div(sub(O,sqr(t)),d),div(mul(frac(2),t),d)];};
-const rr=rot(frac(data.rot,1000000)), sh=[frac(data.x,1000000),frac(data.y,1000000)];
+const rr=rot(frac(data.rot,data.placeD||1000000)), sh=[frac(data.x,data.placeD||1000000),frac(data.y,data.placeD||1000000)];
 const turns=bs.map(tb=>rot([frac(tb[0],1000000)[0],frac(tb[1],1000000)[1]]));
 let roots=[[O,Z]];for(let i=1;i<6;i++)roots.push(cm(roots.at(-1),[H,mul(H,A)]));
 const masks=pts.map(pair=>{
@@ -61,7 +64,10 @@ const masks=pts.map(pair=>{
  let j=roots.findIndex((q,k)=>cr(q,y)[0]>0n&&cr(roots[(k+1)%6],y)[1]<0n);
  if(j<0)throw 'sector';for(let c=0;c<2;c++){
   const f=cr(cm(roots[j],turns[c]),y);
-  const early=c===data.fixed||f[1]<0n,late=c!==data.fixed&&f[0]>0n;
+  const local=cm(y,[roots[j][0],neg(roots[j][1])]);
+  const q=data.useRatio?div(local[1],add(O,local[0])):null;
+  const early=c===data.fixed||(q?q[1]<frac(bs[c][0],1000000)[0]:f[1]<0n);
+  const late=c!==data.fixed&&(q?q[0]>frac(bs[c][1],1000000)[1]:f[0]>0n);
   if(early||late)out &= ~(1<<((j+(c===0?(early?1:2):(early?5:4)))%6));
  }
  }

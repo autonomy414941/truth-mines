@@ -1373,6 +1373,28 @@ The last two are paths of length two whose endpoint
 singleton labels exhaust the center's list. These
 intervals still leave some outer-only profiles open.
 
+#### Consolidated endpoint ranges with two and three points
+
+Two short certificates cover the following contiguous
+endpoint ranges for constant inner offset 1:
+
+| Excluded range of $\tan(b/2)$ | Vertices | Unit edges |
+| --- | ---: | ---: |
+| $(0,0.034700]$ | 2 | 1 |
+| $[0.490550,0.577351]\cap(0,1/\sqrt3)$ | 3 | 2 |
+
+For the lower range one unit edge is already impossible:
+both ends have singleton label 5. For the upper range
+the two endpoints of a length-two path have singleton
+labels 3 and 4, exhausting the middle vertex's list.
+These witnesses use rational placements with denominator
+$10^9$ for the translation and rotation half-angle tangent.
+For these two entries the contact's half-angle tangent
+is enclosed first and compared directly against the exact
+threshold interval. All earlier checks remain in the
+same verifier. The two endpoint ranges leave middle
+parameters unresolved.
+
 ### Complementary connections at the common intersection
 
 When the two thresholds are distinct and interior, opposite slots
