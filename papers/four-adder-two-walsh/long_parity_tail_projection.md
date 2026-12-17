@@ -143,3 +143,27 @@ because A<1/2. The product over columns charges A^(|S1|/2+|S2|/2) to the selecte
 Use the same core sup bounds as above, selecting one g in each factor for cross terms, or two in the single factor for mean terms. Apply Cauchy–Schwarz to the selected label sums after the A charges. Each E U1 Uj is bounded by 2^(7d) N^j 2^(-s/2) T, and each weighted mean for j>=3 by 2^(5d) N^(j-1) 2^(-s/2) T. For j=2 in the mean, the labels must coincide, and |B|^|S|<=A^|S| 2^(-s), giving the stronger bound 2^(5d-s) T. In particular the common conservative bounds with N replaced by 2^L and exponents 4L (for cross) and 3L (for means) suffice.
 
 The full squared increment can be bounded by retaining 16 E U1^2 and its cross terms with the rest; the square of the rest is nonnegative. Under the threshold, the total possible cross loss is less than half the first squared term, since its ratio is bounded by (11/2) 2^(14d+4L-s/2). As above the lower curvature correction is then at least 3*2^(-9d-2L) T. The tangent loss is at most (33/2)2^(5d+3L-s/2) T and strictly smaller. This proves the comparison with no odd/even split for the full square. The mathematical proof is analytical and not independently reviewed.
+
+## Dense high-degree tails via a conditional atom bound
+
+The spectral count N can be eliminated. A concrete sufficient condition for the same strict tail removal is
+```
+m>=1000,  d<=m/100,  s>=4m/5.
+```
+In particular, arbitrarily many tail Fourier modes are allowed. This is still a high-degree condition, not a statement about a generic input.
+
+Given the core, the tail has fair marginals on every set of fewer than s coordinates. For t=floor((s-1)/2), the characters of degree at most t are orthonormal in its conditional law. At any target vertex z0 the square of their reproducing sum K(z)=sum_{|S|<=t} chi_S(z0) chi_S(z) has expectation J=sum_{j<=t} binom(m,j), and K(z0)=J. Nonnegativity therefore bounds the mass of that vertex by 1/J. This is a weighted atom form of the elementary orthogonal-array dimension argument, not an assumption of a uniform distribution on an array. For t>=.398m, the usual binomial entropy bound gives J>=2^(m H_2(.398))/(m+1)>=2^(.955m), since H_2(.398)>.965 and log_2(m+1)<=.01m for m>=1000. Hence the input density is bounded by kappa r, for kappa=2^(.045m), and Parseval gives ||q||_2^2<=kappa E r^2<=2^d kappa.
+
+In the column moment charge from the previous subsection replace the leftover 2 by 3: at multiplicity two its moment is <=A and at multiplicity four it is <=A/3, with A<1/3. For l=2 or 4 and v<=2 selected occurrences, the bound is at most A^(v/2) 3^(-(l-v)/2). Define sequences on the tail cube's character group
+```
+a_S=A^(|S|/2)||g_S||_2,   b_S=3^(-|S|/2)||g_S||_2,
+T=||a||_2^2,              beta=||b||_1 .
+```
+The xor-zero sum over tuples with two selected labels and l-2 other labels is bounded by ||a*a||_infinity beta^(l-2)<=T beta^(l-2), where the convolution is on this finite group. As before the core bound is 2^(7d) for cross terms and 2^(5d) for means: bound every remaining function by its core sup norm <=2^(d/2) times its own core L2 norm instead of replacing it by a uniform pointwise cap. The weighted U2 mean is bounded separately by 2^(5d-s) T using the coincident pair estimate. Consequently if beta<=1, the absolute cross loss in E u^2 is at most 88*2^(7d) beta T, and the tangent loss is at most (33/2)2^(5d) max(beta,2^(-s)) T.
+
+From Cauchy–Schwarz in the label sum and the preceding density bound,
+```
+beta <= [2^d kappa sum_{j>=s} binom(m,j) 3^(-j)]^(1/2)
+     <= 2^(-.243m),
+```
+where H_2(4/5)<.723 and log_2 3>1.58 were used. Thus the cross loss is less than half of 16 E U1^2. Since output ratios are at most (2^d kappa)^4, the positive curvature correction is at least 3*2^(-9d) kappa^(-2) T. It strictly exceeds the tangent loss: their ratio in the adverse direction is at most (11/2)2^(14d+.09m-.243m)<1 at the stated parameters. This proves the claim without a bound on N. The argument is analytic and not independently reviewed.
