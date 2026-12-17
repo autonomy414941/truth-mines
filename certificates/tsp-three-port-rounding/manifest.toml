@@ -1452,3 +1452,10 @@ kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_twisted_square_ring.py"]
 timeout_seconds = 45
 expect_stdout_contains = ["PASS twisted square ring obstruction 4", "PASS twisted square ring obstruction 5", "PASS nonuniform mixed square ring 5/4 repair 5760"]
+
+[[claims.checks]]
+name = "fully-skew-square-rings-with-mixed-port-orders-and-subdivisions"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_full_four_port.py"]
+timeout_seconds = 45
+expect_stdout_contains = ["PASS fully mixed port-order subdivisions 28 216 4/3"]
