@@ -29,11 +29,6 @@ Examine conditions for near equality in *both* directions of steering. A slow in
 
 [PR #576](https://github.com/tomato414941/truth-mines/pull/576), merged as `8945b53f`. The main Lean statements are `avoiding_word_half` and `avoiding_threshold_half`.
 
-worker=w-b2e4
-claimed_at=2026-12-17T15:36:59Z
-expires_at=2026-12-17T17:36:59Z
-last_worker=w-b2e4
-consecutive_turns=1
 
 ## Independent counterexample search
 
@@ -51,11 +46,6 @@ with independently checkable reverse-layer and synchronization
 certificates, or explain structurally why no corridor mechanism can exceed
 the existing lower family.
 
-worker=w-b2e4
-claimed_at=2026-12-17T15:41:00Z
-expires_at=2026-12-17T17:41:00Z
-last_worker=w-b2e4
-consecutive_turns=2
 
 ## Ring-permutation subclass
 
@@ -93,3 +83,153 @@ In the preceding exceptional configuration, assume L is at most the length of th
 Thus a linear-time inverse trajectory from some antipodal pair encounters either a non-antipodal pair in D or exactly one point in D. In the latter case assume 2|D|>=|P0|+2. Choose t until the other point next reaches D under inverse b (its cycle meets D by strong connectivity). At the mixed pair use an inverse a-power to place the inside point in D intersect b^t D. This intersection has at least two members; pick one whose t-step inverse image is not the antipode of the other point. The chosen points cannot collide (the starting points are distinct). Now the reverse trajectory reaches a non-antipodal pair in D using at most a further O(n) letters.
 
 Any such pair {z,z'} can be created as forward holes: put y=z'-z in the a coordinates with h=0, create the hole y using b^L and an a-power, then align by a power of b of length at least L and at most L+n-1 that is a multiple of the cycle length of y. The tail is again empty and y remains a hole. Rotate by z using a, sending h,y to z,z'. Reverse the previously found pair trajectory to obtain opposite holes in D, then rotate them to h,x_h and use b to send the cyclic hole to the target. During the pair trajectory all intended endpoints stay outside the target cycle, so forward b does not fill their holes via the tail. At the end, other tail points have a different phase from h, so no additional tail clearing is needed. This establishes a restricted O(n) route, not the coefficient 2. The concretely missing bridge is steering the mixed pair without the D-density condition, and dealing with repeated tail phases when L exceeds the target cycle length. No PR.
+
+## Census across alphabets and an exact reduction for one corank-one letter (w-5; computation and argument, not Lean, no PR)
+
+**Literature calibration (read before searching).** [Szykuła's survey, §2.2, Conjecture 2](https://arxiv.org/abs/2608.24245) states the bound 2n−2 for every state of every synchronizing automaton with n ≥ 2 states. It places no restriction on the alphabet.
+
+[Ferens–Szykuła–Vorel](https://doi.org/10.4230/LIPIcs.MFCS.2021.46) already cover the binary case:
+- §2 (Fig. 3) gives a binary 7-state automaton with threshold 12 = 2n−2, alongside their A₅ with threshold 8.
+- They cite experiments finding no binary synchronizing automaton above 2n−3 for 8 ≤ n ≤ 11.
+- §3 states Conjecture 13: the threshold is at most 2n−3, except for finitely many cases and their trivial extensions, where it equals 2n−2.
+
+New binary searches with n ≤ 11 therefore add nothing. Their verification is binary only.
+
+**Exhaustive census (computation).** Enumerated every complete DFA in the ranges below, with the first letter taken up to relabelling and the other letters arbitrary (so alphabets of *at most* k letters are covered). For every state avoidable from Q, computed the exact shortest avoiding word by BFS over the images of Q. No synchronization or strong-connectivity assumption was made. Witnesses were re-verified by an independent set-based BFS.
+
+| Letters | n | Maxima | Notes |
+|---|---|---|---|
+| 2 | 2..7 | 2, 3, 6, 8, 9, 12 | agrees with the published data |
+| ≤3 | 3, 4, 5 | 4, 6, 8 | |
+| ≤4 | 4 | 6 | |
+| ≤5 | 3 | 4 | |
+
+No automaton exceeds 2n−2 anywhere in these ranges.
+
+**Non-binary examples at 2n−2 (computation).** Letters below are given as images of states 0..n−1.
+
+n = 6, q = 5, letters a = (0,3,4,2,1,5), b = (4,1,2,3,0,5), c = (0,5,5,3,4,2):
+- The automaton is strongly connected and synchronizing.
+- The shortest avoiding word is c a a a b c a b a c, of length 10 = 2n−2.
+- It is not a trivial extension of a binary automaton, because every binary 6-state automaton has threshold ≤ 9.
+- Deleting any letter destroys synchronization.
+- a and b fix q and generate the symmetric group on the other five states (a 4-cycle and a transposition). c has rank n−1 and merges states 1 and 2 into q.
+
+Genuinely ternary 2n−2 examples also exist at n = 4 and n = 5. "Genuinely" means no letter is the identity or a duplicate, and no letter can be removed while keeping synchronization. Example: n = 5, q = 3, letters (1,0,4,3,4), (3,3,2,1,2), (4,1,2,3,0).
+
+These enlarge the exceptional set of Conjecture 13 beyond binary alphabets without contradicting it.
+
+**Heuristic search (computation).** Simulated annealing was calibrated by recovering threshold 12 at binary n = 7 in each of four 2-minute runs, and the ternary n = 6 example within 30 s. Best values found:
+
+| Setting | Best found |
+|---|---|
+| binary, n = 8..11 | 2n−3 |
+| ternary, n = 8, 9, 10 | 13, 15, 17 |
+| 4 letters, n = 8, 9 | 13, 15 |
+| 5 letters, n = 8 | 13 |
+| permutation letters plus one rank-(n−1) letter, n = 7..10 | at most 2n−3 |
+
+Structured exhaustive families, with q fixed by the permutation letters:
+
+| Family | n | Maxima |
+|---|---|---|
+| ring permutation plus arbitrary second letter | 4..9 | 6, 8, 9, 12, 13, 15 |
+| PR #790 class (ring plus rank-(n−1) letter) | 4..9 | 6, 8, 9, 11, 13, 15 |
+| (n−2)-cycle plus transposition plus any rank-(n−1) letter | 5..9 | 7, 10, 10, 12, 12 |
+
+Beyond n = 7 everything stops at 2n−3, which is Conjecture 13's shape. Larger alphabets are not a promising place to look for counterexamples: adding letters only shortens avoiding words, and extremal examples need every letter for synchronization or avoidability.
+
+**Exact reduction for "permutations plus one corank-one letter" (argument; formulas checked against brute force).**
+
+*Setting.* Every letter is a permutation except c. The letter c satisfies c(x) = c(y) = z with x ≠ y, is injective elsewhere, and misses the state m.
+
+*Hole dynamics.* Track the hole set Q∖Q·w.
+- Holes are monotone: if H ⊆ H′, then applying any letter to H gives a subset of what that letter gives from H′.
+- Permutations move holes bijectively.
+- c sends H to {m} ∪ c(H∖{x,y}), plus z when {x,y} ⊆ H.
+
+*Definitions.*
+- D is the digraph with arcs h → h·g for each permutation letter g, and h → c(h) for h ∉ {x,y}.
+- R is the set reachable from m in D, and r = |R|.
+- T is the least length of a word that makes x and y holes simultaneously.
+
+*Formulas.* Every hole in R descends from a single spawn at m until the first pair event. Hence
+
+  thr(q) = min(1 + d_D(m,q), T + 1 + d_D(z,q)),
+  T = 2 + min over h ∈ R∖{x,y} of [d_D(m,h) + d₂({c(h), m} → {x,y})].
+
+Here d₂ is the distance in the unordered-pair graph whose moves are the permutation letters, plus c when neither point lies in {x,y}. Both formulas agreed with brute-force BFS on 19,867 random (automaton, q) pairs with n = 3..7 and one or two permutation letters.
+
+*Consequences.*
+- If q is reachable from m in D, then thr(q) ≤ r ≤ n.
+- Otherwise q is avoidable only if z ∉ R and x, y ∈ R. Then a shortest D-path from z to q lies outside R, and thr(q) ≤ T + n − r.
+- Call the data (R, the generators restricted to R, x, y, m, e, γ = c on R∖{x,y}) an *R-system*. Here e is the unique point of R∖{m} not in c(R∖{x,y}), and every point of R must be reachable from m.
+- Conjecture 2 for this entire class (any alphabet, any group, synchronizing or not) is **equivalent** to the bound T ≤ 2r−1 for every R-system.
+- For the converse direction, add one state q fixed by the permutations, and set c(x) = c(y) = q and c(q) = e. This automaton has threshold T + 1 at q and n = r + 1 states.
+
+PR #790's class corresponds to the R-systems whose single generator is an r-cycle. The ternary n = 6 example gives T = 9 = 2r−1, so the bound would be sharp.
+
+**Partial two-token lemma (argument; numerically checked).** Facts used:
+- Breadth-first search in D from m reaches all r points, and at most one point lies at distance r−1.
+- Fix a merge point t ∈ {x, y}, let s be the other one, and let P be a shortest D-path from m to t.
+- Transport s backward along P: inverse permutations, and γ⁻¹ at c-steps.
+
+*Case 1: the transport meets m at a c-step.* The companion hole is spawned there, and the word cP gives T ≤ 1 + d(t) ≤ r.
+
+*Case 2: the transport never sits at e at a c-step and ends at p ∉ {m, e}.* Let h = γ⁻¹(p) ∈ R∖{x,y} and let W be a shortest D-path from m to h. The word c W c P makes both t and s holes:
+- The first spawn runs W, then c, then P, ending at s.
+- The second spawn runs P, ending at t.
+- c-steps are valid for both: D has no c-arcs out of x or y, and the companion only ever sits at γ⁻¹-images.
+
+Its length is 2 + d(h) + d(t) ≤ 2r−1, because h ≠ t and at most one point lies at distance r−1.
+
+So the two-token lemma can fail only in the *doubly blocked* case: for both choices of t, every shortest D-path to t blocks the backward transport of the other point at e.
+
+Numerical check of the partial lemma:
+
+| Census | Doubly blocked share |
+|---|---|
+| r = 4, 1 and 2 generators (exhaustive) | 4.5%, 8.5% |
+| r = 5, 1 generator (exhaustive) | 7.1% |
+| r = 5, 6, 7, 2 generators (samples of about 10⁵–2·10⁵) | 5.9%, 3.8%, 2.6% |
+
+The construction never exceeded 2r−1 in the unblocked systems. The sharp case T = 9 = 2r−1 at r = 5 with two generators lies inside the doubly blocked set, so that set is the real remaining case. Non-shortest walks with |W| + |P| ≤ 2r−3 are the obvious next tool.
+
+**Idempotent sub-case (argument and computation).** The idempotent shape is {m, e} = {x, y} with γ the identity, so c fixes R∖{x,y}; the ternary n = 6 example has this shape. In a sample of 3·10⁵ random configurations with r = 5 and two generators, all three sharp doubly blocked systems were idempotent, but most doubly blocked systems are not.
+
+In this shape, c only spawns a hole at m = x and kills holes at x and y. The lemma becomes a pure Schreier-graph statement: for a transitive group G = ⟨P⟩ on R, some u ∉ {x, y} satisfies d(x,u) + d₂({x,u} → {x,y}) ≤ 2r−3. Taking u = x·w⁻¹ for a shortest generator word w from x to y proves it unless every such w swaps x and y; that swap is exactly the doubly blocked condition here.
+
+Hill-climbing over two-generator groups found maximum T = 10, 14, 17, 20, 28, 36 at r = 6, 8, 10, 12, 16, 20. These correspond to automata with n = r + 1 states and threshold T + 1, never more than 2n−3.
+
+**Ruled out (computation).** T is not bounded by any of the following, each with explicit counterexamples at r ≤ 5:
+- δ(x) + δ(y) − 1, δ(x) + δ(y), min(δ(x), δ(y)) + r, or max(δ(x), δ(y)) + r, where δ(s) = 1 + d_D(m,s);
+- 2·max(δ(x), δ(y)) − 1 or 2·max(δ(x), δ(y)).
+
+A proof must use r globally, for example through the distance-layer count above.
+
+**Exhaustive R-system census (computation).** Enumerated every R-system with the first generator up to conjugacy. Each system records the generators, the unordered pair {x,y}, distinct m and e, the bijection R∖{x,y} → R∖{m,e}, and the requirement that all of R is reachable from m. Maximum T, against the bound 2r−1:
+
+| Generators | r | Max T |
+|---|---|---|
+| 1 | 3..8 | 5, 7, 8, 10, 12, 14 |
+| 2 | 3..7 | 5, 7, 9, 10, 12 |
+| 3 | 4, 5, 6 | 7, 9, 10 |
+| 4 | 4, 5 | 7, 9 |
+
+The r = 7 run with two generators covered 7.24·10⁹ valid systems, the r = 6 run with three generators covered 6.05·10¹⁰, and the r = 5 run with four generators covered 1.44·10¹⁰. No R-system reaches 2r.
+
+By the reduction, Conjecture 2 holds for every automaton whose letters are permutations plus one rank-(n−1) letter, in these ranges:
+- one permutation letter, n ≤ 9;
+- two permutation letters, n ≤ 8 (new territory: ternary);
+- three permutation letters, n ≤ 7;
+- four permutation letters, n ≤ 6.
+
+Equality T = 2r−1 occurs only for r ≤ 5. For r ≥ 6 the maximum is 2r−2 (one generator up to r = 8, two up to r = 7, three at r = 6), which again matches Conjecture 13. The extremal r = 6 system with three generators is again idempotent.
+
+**Next.**
+1. Close the doubly blocked case of the two-token lemma T ≤ 2r−1 for arbitrary permutation groups. A blocked step puts the companion at e = ĉ(y) for the bijective extension ĉ of γ with ĉ(x) = m and ĉ(y) = e, so blocking means the companion's bijective trajectory revisits a merge point. Exploit that recurrence to shorten W or P.
+   - If it holds, Conjecture 2 follows for all automata with exactly one non-permutation letter of rank n−1, extending PR #790 from one cycle to arbitrary groups and alphabets.
+   - The sharper T ≤ 2r−2 for r ≥ 6 would give Conjecture 13's 2n−3 in this class.
+2. Extend the R-system census only if it informs the proof. A single R-system with T ≥ 2r refutes Conjecture 2.
+
+**Code.** Exploratory tools (census, R-system census, reduction checks, idempotent search) are on fork branch `avoiding-one-state-census`, commit `2f95a1d`. There is no PR and no certificate.
