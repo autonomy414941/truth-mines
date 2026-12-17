@@ -21,6 +21,8 @@ Is ch'(K_n) = χ'(K_n) for every n? Odd n follows from Häggkvist–Janssen. For
 4. **S_10 = −27,578,880 [computation].** Enumerated the 11,672,064 factorizations through a fixed matching; the total 1,225,566,720 matches the known count. Residues: S_10 ≡ 1 (mod 11), matching Jafari's formula; S_10 ≡ 9 (mod 13). The "p−3" residues S_4 mod 7, S_8 mod 11, S_10 mod 13 are 6, 8, 9, all nonzero.
 5. **Glynn route for N = p−3 fails as is [argument + computation].** In (det X)^{p−1} every vertex has degree 2p−2. The Frobenius step on M_0 then leaves [x^{𝟙+b}] Pf(X)^{N+1} with b 2-regular: two extra factors, i.e. signed factorizations of the multigraph K_N + b. For b = 2·M_0 this is −20, 6720, 963,809,280 for N = 4, 6, 8. These are not proportional to (N−1)!·S_N; the ratios are 10/3, 28/3, 664/15.
 
+6. **Character-sum form [argument + computation].** For even N ≤ p, Pf^{N−1} is reduced mod x^p − x, so (N−1)!·S_N ≡ (−1)^{|E|} Σ_{X∈(F_p^*)^E} Pf(X)^{N−1}/Π_e x_e (mod p). The summand is invariant under X ↦ DXD. Checked for N = 4 with p = 5, 7, 11. For N = p−1 the exponent is Pf^{−1} (Jafari's case). For N = p−3 it is Pf^{−3}. This parallels the Alon–Tarsi Latin-square conjecture, where Glynn settled p−1 but p−3 is still open. That parallel is why this route is parked.
+
 ## Next (if resuming)
 - Find an identity expressing S_N through the multigraph counts [x^{𝟙+b}] Pf^{N+1}, e.g. by averaging over b or by deletion. Combined with item 5's Glynn evaluation, this would decide S_{p−3} mod p, covering K_50 (p=53), K_56 (p=59), K_64 (p=67) and K_76 (p=79).
 - Otherwise use p-adic refinements, as in Jafari's mod-p^2 weighted Burnside argument for K_{2p}.
