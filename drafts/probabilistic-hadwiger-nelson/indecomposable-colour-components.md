@@ -121,3 +121,91 @@ This is a local hole-filling argument. It does not give
 simultaneous filling of interacting holes, local finiteness of
 the colour components, or a no-contact result for their closed
 supports.
+
+## Global reduction to countably many rectifiable Jordan regions
+
+A locally BV weak proper \(k\)-colouring can be replaced by another
+with at most the same \(k\) colours whose coloured regions are, up
+to null sets, a countable disjoint family of rectifiable Jordan
+domains of diameter at most one. The sum of their full perimeters
+over domains meeting any compact set is finite. In their open
+interiors the colouring is pointwise proper. This does not give
+local finiteness of the number of domains or finite intersections
+of their boundaries with unit circles.
+
+**Global components.** Decompose each colour restricted to nested
+squares growing to the plane into its additive indecomposable
+components. All components have essential diameter at most one.
+A component supported more than one unit from a square boundary
+is unchanged in every larger square: in the larger decomposition it
+is contained a.e. in one component by indecomposability; that larger
+component still has diameter at most one and is therefore contained
+in the original square. Maximality in the original decomposition
+then gives equality. This constructs the countable family of
+stabilized global components, covering all colours a.e., with
+locally additive perimeters.
+
+**Simultaneous same-colour saturation.** Replace a global component
+\(E\) provisionally by \(\operatorname{sat}(E)\), its union with all
+bounded complement components. By Proposition 6 of
+[Ambrosio, Caselles, Masnou and Morel](https://ems.press/journals/jems/articles/120),
+it is indecomposable, its complement is the infinite component
+of \(E^c\), and its perimeter is no greater than \(P(E)\). Its
+essential support stays in the closed convex hull of the original
+support up to null sets. For two same-colour components on the
+near side of the cross-distance dichotomy, their closed convex
+hulls have all cross distances at most one, by convexity of the
+norm in each argument. Equality is impossible for a pair of
+density-one points under this upper bound.
+
+For two components on the far side, the preceding hole-filling
+argument puts \(\operatorname{sat}(E)\) outside the unit ball about
+every density-one point of \(F\). Thus for each density-one point
+\(x\) of \(\operatorname{sat}(E)\), the unit ball about \(x\) is
+in \(F^c\) a.e. That ball has diameter two and cannot be inside a
+bounded hole of \(F\), all of which have diameter at most one; it
+therefore belongs to the infinite component of \(F^c\). This
+puts \(\operatorname{sat}(F)\) outside the ball as well. Equality
+again cannot hold at a density-one point on its spherical boundary.
+So the simultaneous saturations of any one colour are weakly
+proper, irrespective of other colours.
+
+**Selection across colours.** For any two disjoint original
+indecomposable components \(E,F\), each is contained a.e. in one
+complement component of the other. If \(F\) is in a bounded hole of
+\(E\), the infinite component of \(E^c\) is disjoint from \(F\)
+and indecomposable, so it lies in the infinite component of
+\(F^c\). Thus \(\operatorname{sat}(F)\subset
+\operatorname{sat}(E)\) a.e.; the inclusion is strict because
+\(E\) lies in the infinite component of \(F^c\) in this case.
+For the last assertion, \(E\) is contained in a component of
+\(F^c\), and \(P(E)>0\) gives a common reduced boundary with its
+infinite complement or one of its holes. More directly,
+Proposition 9 of the same source writes
+\(E=\operatorname{sat}(E)\setminus\bigcup H_E\) modulo null sets
+and identifies each hole's exterior. Since \(F\subset H_E\),
+the indecomposable infinite exterior of \(H_E\) lies in the
+infinite exterior of \(F\), and contains \(E\) a.e.
+The argument is symmetric when \(E\) is in a bounded hole of \(F\).
+If both components lie in the other's infinite exterior, then
+\(\operatorname{sat}(E)\) is disjoint from \(F\), indecomposable,
+and contains \(E\); it is therefore in the infinite exterior of
+\(F\). The two saturations are disjoint a.e.
+
+Take only inclusion-maximal saturations. Every original
+saturation is in a maximal one: its possible ancestors have
+diameter at most one and are locally clustered, and each has
+perimeter at least \(2\sqrt{\pi}\) times the square root of the
+original saturation's positive area. The original components
+have at least these perimeters, whose sum in this bounded
+region is finite. There can only be finitely many such ancestors.
+Thus the maximal saturations are disjoint a.e. and cover the
+plane a.e. Give each its original component's colour. Same-colour
+avoidance was proved above, and the perimeter sum is bounded
+locally by that of the original components in a one-unit
+enlargement. Finally, Theorem 7 and Proposition 7 of the same
+source identify every simple bounded planar finite-perimeter set
+with the inside of a rectifiable Jordan curve up to a null set.
+Use these open representatives; their points are density-one
+points of the corresponding tiles, where unit avoidance is
+pointwise.
