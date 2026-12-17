@@ -1,0 +1,15 @@
+# Rational Points Off Lines on Smooth Non-Uniruled Surfaces in P^3 and Equal Sums of Two Fourth Powers
+
+Status: open
+
+## Problem & External Benchmarks
+1. **Smooth non-uniruled surfaces in $\mathbb{P}^3$ ($d \ge 4$, including all smooth quartic K3 surfaces $d = 4$ and quintics $d = 5$):**
+   Let $X \subset \mathbb{P}^3$ be a smooth projective surface of degree $d \ge 4$ over $\mathbb{Q}$, and let $X' \subset X$ be the complement of all rational lines in $X$.
+   - **Unconditional published record:** P. Salberger, *Counting rational points on projective varieties*, Proc. London Math. Soc. (3) 126(4) (2023), 1092–1133, Theorem 0.5: $N(X'; B) = O_d(B^{3/\sqrt{d}} (\log B)^4 + B)$ ($B^{3/2}(\log B)^4$ at $d = 4$, and exponent $3/\sqrt{d} > 1$ for all $4 \le d \le 8$).
+   - **Conditional 2026 record:** L. Andreaus, *Counting rational points on non-uniruled surfaces*, `arXiv:2511.07060v3` (Oct 15, 2026), Theorem 1.3: assuming the Rank Hypothesis ($r_A = o(\log N_A)$ for all Abelian varieties), $N(X'; B) \ll_{K, d, \varepsilon} B^{4/3 + \varepsilon}$ (improving Salberger conditionally for $d \in \{4, 5\}$ down to $4/3$).
+2. **Smooth diagonal surfaces $a_0 x_0^d + a_1 x_1^d + a_2 x_2^d + a_3 x_3^d = 0$ ($d \ge 4$, $a_i \in \mathbb{Z} \setminus \{0\}$) and equal sums of two fourth powers $x_0^4 + x_1^4 = x_2^4 + x_3^4$:**
+   - **Unconditional published records:** C. Hooley, *On Hypothesis K for biquadrates*, Proc. Indian Acad. Sci. Math. Sci. 109 (1999), 333–343 ($O(B^{5/3 + \varepsilon})$); P. Salberger (2023), Corollary 0.7 / Corollary 6.5 ($O_d(B^{3/\sqrt{d}} (\log B)^4 + 1)$ for primitive points with $a_0 x_0^d + a_j x_j^d \ne 0$, i.e. $O(B^{3/2}(\log B)^4)$ at $d = 4$).
+
+## Active Route (`argument`, formalizing in `Lean`)
+- **Zero-height-loss canonical normalization ($d \ge 4$):** Normalizing $u = (x_0/x_3, x_1/x_3, x_2/x_3, 1)$ at each place $v$ of $\mathbb{Q}$ by $t = x_3 / x_i$ where $|x_i|_v = \max_j |x_j|_v$ satisfies $|t|_v \le 1$ at *every* place $v$ (both archimedean and non-archimedean). Since $\partial_k F$ has degree $d - 1$ while three retained coordinates scale as $t^3$, $|t^{d-1} g_k|_v = |t|_v^{d-4} |t^3 g_k|_v \le |t^3 g_k|_v$ for every $d \ge 4$, eliminating the archimedean height loss $-m K \log X$ completely (`baseline = -E.e v`) and allowing a single-prime ($n = 1$, $m = 12$) Kähler-differential / relative-Jacobian contradiction yielding sharp $O_{F,\varepsilon}(B^{1+\varepsilon})$ unconditionally for every $d \ge 4$.
+- **All-degree diagonal Vandermonde line classification ($d \ge 3$):** Binomial coefficient extraction through degree $3$ on $\sum_{i=0}^3 a_i (x_i + t v_i)^d = 0$ eliminates all non-radial line directions whenever $a_0 x_0^d + a_j x_j^d \ne 0$ ($j = 1, 2, 3$), yielding $O_{a,d,\varepsilon}(B^{1+\varepsilon})$ on general diagonal surfaces ($d \ge 4$) and $O_\varepsilon(B^{1+\varepsilon})$ for all ordered positive solutions $1 \le x_0, x_1, x_2, x_3 \le B$ of $x_0^4 + x_1^4 = x_2^4 + x_3^4$ ($x_0 \ne x_2, x_0 \ne x_3$).
