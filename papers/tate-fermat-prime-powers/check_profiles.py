@@ -76,3 +76,51 @@ for m in (5, 7, 8, 9, 11, 16, 25, 27, 32):
                 checked += 1
 require(checked > 0, "no examples checked")
 print(f"Passed {checked} exact unit-word compensation checks.")
+
+
+def unit_expansion(word, m, l):
+    stack = list(word)
+    out = []
+    while stack:
+        a = stack.pop()
+        if a % l:
+            out.append(a)
+        else:
+            stack.extend(a//l + j*(m//l) for j in range(l))
+    return out
+
+
+normalizations = 0
+for m, l in ((8,2),(9,3),(16,2),(25,5),(27,3),(32,2),(49,7)):
+    units = [a for a in range(1,m) if gcd(a,m)==1]
+    for u in units[1:]:
+        dgrp = orbit(u,m)
+        if m-1 in dgrp:
+            continue
+        for w in combinations_with_replacement(range(1,m),4):
+            if sum(w)%m or all(a%l for a in w):
+                continue
+            if any(sum(profile(w,m,[g*h%m for h in dgrp])) for g in units):
+                continue
+            v = unit_expansion(w,m,l)
+            require(len(v)%2 == 0 and sum(v)%m == 0, "bad unit normalization")
+            require(profile(v,m,units)==profile(w,m,units), "lost defect")
+            normalizations += 1
+for m in (18,50):
+    q=m//2
+    units=[x for x in range(1,m) if gcd(x,m)==1]
+    q_units=[x%q for x in units]
+    for w in combinations_with_replacement(range(1,m),4):
+        if sum(w)%m:
+            continue
+        v=[]
+        for a in w:
+            b=(a*pow(2,-1,q))%q
+            if b:
+                v.extend((a%q,-b%q) if a%2 else (b,))
+        require(len(v)%2 == 0 and sum(v)%q == 0, "bad doubled normalization")
+        full=profile(w,m,units)
+        short=profile(v,q,q_units)
+        require(all(x==2*y for x,y in zip(full,short)), "bad doubled profile")
+        normalizations += 1
+print(f"Passed {normalizations} exact distribution and doubled-degree checks.")
