@@ -70,23 +70,7 @@ Author audit of the late moving-cusp charts checked the normalized projection de
 
 ## Boundary regimes for the six-body problem
 
-Draft #526 now excludes the entire Re d >= 2 side of the remaining
-1+5 mixed-phase quotient. The positive collar used 2,475 ordinary
-or real-axis-deflated tests and 14 transfers. The reflected
-one-zero-weight corner is enlarged to radius 1/32768 by 256
-derivative tiles; the d=3 analytic disk and d=4 small-k Rouché
-test cover other ill-conditioned regions. The deflation uses an
-exact conjugate-pair identity on a real base and a strict outward
-vertical derivative enclosure. Author replays and the static gate
-passed; neither independent review nor unrestricted finiteness.
-
-The remaining quotient region lies in |Re d|<2, |Im d|<1.6
-outside the existing square, real axis, and local transfer boxes.
-Next continue centrally, splitting the negative reciprocal
-degree-drop collar from the ordinary charts, and exploit
-real-axis deflation for the low-height ordinary tiles. Completion
-would eliminate the remaining intermediate mixed-phase compact
-shape obstruction in the one-primary boundary, not the
-all-positive mass interior.
+Draft #526 head 0b1b27ac resolves the double quotient sheets at d=-1 by a quadratic-radius Rouche argument and the positive-real reciprocal moment. Fifteen tests on the remaining single sheet complete the chart. The exact bounds and 80,768 tests in the adjoining panel Re d in [-2,-1/2] through height 1/4 passed (33 transfers). The three central panels passed 27,281 tests. Author checks and static gate passed, not independent review.
+Only -1/2<Re d<-1/4 at 0<|Im d|<1/4 remains of the intermediate quotient, minus earlier local and reciprocal exclusions. Candidate further covers are unsubmitted. Next widen the 1-sqrt(2) zero-weight corner by derivative subdivision and close the low reciprocal seam. Boundary classification and unrestricted six-body finiteness are still open.
 
 Status: open
