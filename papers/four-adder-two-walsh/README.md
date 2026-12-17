@@ -311,3 +311,12 @@ does not assume a positive mixture of biased products. It uses the OU
 generator and negative posterior score covariance to prove an eventual
 finite result for fixed log-concave tilts. It does not claim a result
 for arbitrary exchangeable laws or non-asymptotic dimensions.
+
+The [finite midpoint coupling argument](centrally_symmetric_finite_gluing.md)
+removes all density and Fourier restrictions under simultaneous
+bit-complement symmetry. For four summands it covers order 3/2 and
+indeed every order at least 5/4, in every finite dimension; for
+dyadic arities it gives a window at order two. This is a finite
+theorem, not just a limiting or local result. Non-symmetric inputs
+remain open. Independent review of the recursive reflection,
+finite Gram factors and Gibbs step is requested.
