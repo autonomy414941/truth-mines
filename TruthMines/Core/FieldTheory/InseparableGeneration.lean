@@ -14,7 +14,8 @@ public import Mathlib.RingTheory.MvPolynomial.Basic
 
 Shared field-theoretic criterion governing the stability of trilinear slice rank, cubic strength,
 partition rank, and Kronecker slice-rank products under extension to an algebraic closure in prime
-characteristic `p` (following the characterization of fields of finite imperfection degree `[K : K^p]`):
+characteristic `p` (following the characterization of fields of finite imperfection degree
+`[K : K^p]`):
 
 * **`p`-th power generation and uniform generator bounds**: `Generates p b` expresses that `K^p`
   together with `b` generates `K` as a subfield; `primitive`, `powered`, `roots`, and `generators`

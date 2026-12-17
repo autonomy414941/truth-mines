@@ -130,9 +130,9 @@ theorem full_rank [DecidableEq ι] (T : Table ι K)
   unfold codim at hr
   omega
 
-omit [Fintype ι] in
-def changeField {ι : Type} (T : Table ι K) : Table ι E :=
-  fun a b c => algebraMap K E (T a b c)
+omit [Fintype ι] [Field E] [Algebra K E] in
+def changeField {L : Type} [Field L] [Algebra K L] {ι : Type} (T : Table ι K) : Table ι L :=
+  fun a b c => algebraMap K L (T a b c)
 
 omit [Fintype ι] in
 def embed (E : Type) [Field E] [Algebra K E] {ι : Type} (x : ι → K) : ι → E :=
@@ -308,18 +308,17 @@ end DigitTail
 
 /-! ### Nilpotent `p`-th power filtrations and tensor-product root shifting -/
 
-section NilpotentShift
+section Nilpotent
 
-variable {ι : Type} [Fintype ι] {K E A : Type} [Field K] [Field E] [Algebra K E]
-  [CommRing A] [Algebra K A] {p m n : ℕ}
+variable {A E : Type} [CommRing A] [Field E] [Algebra E A] {n m p : ℕ}
 
 def word (s : Fin n → A) (a : Fin n → ℕ) : A := ∏ i, s i ^ a i
 
-def layer (K : Type) [Field K] [Algebra K A] (s : Fin n → A) (r : ℕ) : Submodule K A :=
-  Submodule.span K (word s '' {a | r ≤ ∑ i, a i})
+def layer (E : Type) [Field E] [Algebra E A] (s : Fin n → A) (r : ℕ) : Submodule E A :=
+  Submodule.span E (word s '' {a | r ≤ ∑ i, a i})
 
 theorem layer_mul {s : Fin n → A} {r t : ℕ} {x y : A}
-    (hx : x ∈ layer K s r) (hy : y ∈ layer K s t) : x * y ∈ layer K s (r + t) := by
+    (hx : x ∈ layer E s r) (hy : y ∈ layer E s t) : x * y ∈ layer E s (r + t) := by
   induction hx, hy using Submodule.span_induction₂ with
   | mem_mem x y hx hy =>
     obtain ⟨a, ha, rfl⟩ := hx
@@ -337,21 +336,21 @@ theorem layer_mul {s : Fin n → A} {r t : ℕ} {x y : A}
   | smul_right c _ _ _ _ h => rw [mul_smul_comm]; exact Submodule.smul_mem _ c h
 
 theorem layer_zero {s : Fin n → A} {x : A}
-    (h : x ∈ Algebra.adjoin K (Set.range s)) : x ∈ layer K s 0 := by
+    (h : x ∈ Algebra.adjoin E (Set.range s)) : x ∈ layer E s 0 := by
   induction h using Algebra.adjoin_induction with
   | mem y hy =>
     obtain ⟨i, rfl⟩ := hy
     refine Submodule.subset_span ⟨fun j => if i = j then 1 else 0, Nat.zero_le _, ?_⟩
     simp [word]
   | algebraMap a =>
-    have h1 : (1 : A) ∈ layer K s 0 :=
+    have h1 : (1 : A) ∈ layer E s 0 :=
       Submodule.subset_span ⟨0, Nat.zero_le _, by simp [word]⟩
-    simpa [Algebra.smul_def] using (layer K s 0).smul_mem a h1
+    simpa [Algebra.smul_def] using (layer E s 0).smul_mem a h1
   | add _ _ _ _ ha hb => exact add_mem ha hb
   | mul _ _ _ _ ha hb => exact layer_mul (r := 0) (t := 0) ha hb
 
 theorem past_top {s : Fin n → A} (h : ∀ i, s i ^ p = 0)
-    {r : ℕ} (hr : n * (p - 1) < r) {x : A} (hx : x ∈ layer K s r) : x = 0 := by
+    {r : ℕ} (hr : n * (p - 1) < r) {x : A} (hx : x ∈ layer E s r) : x = 0 := by
   induction hx using Submodule.span_induction with
   | mem _ hy =>
     obtain ⟨a, ha, rfl⟩ := hy
@@ -368,15 +367,15 @@ theorem past_top {s : Fin n → A} (h : ∀ i, s i ^ p = 0)
 
 /-- Pull back the degree-`> m (p - 1)` ideal layer along a linear map into an algebra generated
 by `3m` elements with zero `p`-th power. -/
-theorem high_space (s : Fin (3 * m) → A) (h : ∀ i, s i ^ p = 0)
-    (f : (ι → K) →ₗ[K] A) (hf : ∀ x, f x ∈ Algebra.adjoin K (Set.range s)) :
-    ∃ U : Submodule K (ι → K), codim U ≤ (short m p).card ∧
+theorem high_space {ι : Type} [Fintype ι] (s : Fin (3 * m) → A) (h : ∀ i, s i ^ p = 0)
+    (f : (ι → E) →ₗ[E] A) (hf : ∀ x, f x ∈ Algebra.adjoin E (Set.range s)) :
+    ∃ U : Submodule E (ι → E), codim U ≤ (short m p).card ∧
       ∀ x ∈ U, ∀ y ∈ U, ∀ z ∈ U, f x * f y * f z = 0 := by
   let d := m * (p - 1)
-  let H := layer K s (d + 1)
+  let H := layer E s (d + 1)
   let g := H.mkQ.comp f
   let b : ↥(short m p) → A ⧸ H := fun a => H.mkQ (word s fun i => (a.val i).val)
-  let B := Submodule.span K (Set.range b)
+  let B := Submodule.span E (Set.range b)
   have hr : LinearMap.range g ≤ B := by
     rintro _ ⟨x, rfl⟩
     change H.mkQ (f x) ∈ B
@@ -402,7 +401,7 @@ theorem high_space (s : Fin (3 * m) → A) (h : ∀ i, s i ^ p = 0)
     | add _ _ _ _ ha hb => rw [map_add]; exact B.add_mem ha hb
     | smul c _ _ ha => rw [map_smul]; exact B.smul_mem c ha
   refine ⟨g.ker, ?_, ?_⟩
-  · have : Module.Finite K B := Module.Finite.span_of_finite K (Set.finite_range b)
+  · have : Module.Finite E B := Module.Finite.span_of_finite E (Set.finite_range b)
     have hc := (Submodule.finrank_mono hr).trans (finrank_range_le_card b)
     have hd := g.finrank_range_add_finrank_ker
     rw [Fintype.card_coe] at hc
@@ -415,6 +414,13 @@ theorem high_space (s : Fin (3 * m) → A) (h : ∀ i, s i ^ p = 0)
     refine past_top h ?_ (layer_mul (layer_mul (hm x hx) (hm y hy)) (hm z hz))
     unfold d
     nlinarith
+
+end Nilpotent
+
+section NilpotentShift
+
+variable {ι : Type} [Fintype ι] {K E A : Type} [Field K] [Field E] [Algebra K E]
+  [CommRing A] [Algebra K A] {p m n : ℕ}
 
 omit [Fintype ι] in
 def table (D : A →ₗ[K] K) (b : ι → A) : Table ι K :=

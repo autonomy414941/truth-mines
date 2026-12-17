@@ -6,7 +6,8 @@ import TruthMines.CubicStrength.Pairing
 /-! The precise field condition for stability of cubic strength in characteristic
 greater than three, with a quantitative counterexample on a fixed field. -/
 
-open Module MvPolynomial TruthMines.Core.Algebra.TensorStrength TruthMines.Core.FieldTheory.InseparableGeneration
+open Module MvPolynomial
+open TruthMines.Core.Algebra.TensorStrength TruthMines.Core.FieldTheory.InseparableGeneration
 
 namespace TruthMines.CubicStrength
 
