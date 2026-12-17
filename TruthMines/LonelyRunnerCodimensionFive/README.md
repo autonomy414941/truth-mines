@@ -142,12 +142,17 @@ zero column and no `ℚ`-coloop:
    * **`s = 0, 5 - s = 5` (`f5_s0_codim5_all_k` in `F5CodimFiveS0.lean`)**: for every `k ≥ 3`,
      every `5 × k` matrix over `𝔽_5` with no zero row, column weight `≥ 2`, and pairwise
      non-proportional columns admits `y ∈ (𝔽_5^×)^k` with `R y ∈ (𝔽_5^×)^5` (`x = y / 5` has all
-     `n` coordinates in `{1/5, 2/5, 3/5, 4/5}`). When a column has weight `≤ 3`
-     (`f5_s0_case_le_three`), pivoting on that column leaves at most `2` zero-rows on the remaining
-     `k - 1` coordinates (solved uniformly across all `k ≥ 3` via `exists_nz_vec_avoiding_le_three`)
-     and `3 < 4` forbidden values on the pivot coordinate. When the minimum column weight is `4`
-     (`f5_s0_case_eq_four`), the unique row vanishing on a weight-`4` pivot column is nonzero on
-     every other column, closing by projective non-collinearity and `4` available pivot values.
+     `n` coordinates in `{1/5, 2/5, 3/5, 4/5}`). When a column `a₀` has weight `2` or `3`
+     (`f5_s0_case_le_three`), at most `3` rows vanish on `a₀`; `exists_nz_vec_avoiding_le_three`
+     selects `y' ∈ (𝔽_5^×)^{k - 1}` on the remaining `k - 1` coordinates avoiding those `≤ 3`
+     rows, leaving at most `3 < 4` forbidden values in `𝔽_5^×` for `y(a₀)`. When every column has
+     weight `≥ 4` and some column `a₀` has weight `4` (`f5_s0_case_eq_four`), the unique row `i₀`
+     with `R i₀ a₀ = 0` restricts to a nonzero form `L₀` on the remaining `k - 1` coordinates; if
+     no solution `y ∈ (𝔽_5^×)^k` existed, then for every `v ∈ (𝔽_5^×)^{k - 1}` with `L₀ · v ≠ 0`
+     the four normalized forms `S_i · v` (`i ≠ i₀`) would have to exhaust `𝔽_5^× = {1, 2, 3, 4}`,
+     forcing each `S_i` and each difference `S_{i₁} - S_{i₂}` either to have support size `1` or
+     to be proportional to `L₀` (`f5_hyperplane_subset_nz`), which contradicts all column weights
+     being `≥ 4` and columns being pairwise non-proportional.
      When every entry of `R` is nonzero (`f5_s0_case_eq_five`), `zeroSlice_card_all_nz` gives exact
      hyperplane zero-slice counts `|B_i| = (4^k - 4) / 5` for odd `k ≥ 3` (closing immediately by
      `5 ∑ |B_i| = 5 (4^k - 4) < 5 · 4^k`) and `|B_i| = (4^k + 4) / 5` for even `k ≥ 4` (e.g.
@@ -167,11 +172,16 @@ zero column and no `ℚ`-coloop:
      weight-`≥ 2` cores via the `c ∈ {1..5}` `125`-bit shift-scale certificates
      `f5_s2_ok_{00,01,02,11,12,22}` (`F5CodimFiveMasks.lean`).
    * **`s = 1, 5 - s = 4` (`s1_column_triple_dichotomy`, `exists_f5_shift_scale_s1_mask`, and
-     coupled `LRC(5)` / `exists_c_one_to_five_distInt_le_sixth` branches)**: `4 × 3` submatrices
-     either pass the `c ∈ {1..5}` `625`-bit shift-scale covering certificates
-     (`F5CodimFiveS1Masks{0,1,2}.lean`) or fall into one of two structured algebraic exceptions
-     (two rows supported purely on `σ₀`, or three globally proportional `𝔽_5`-rows), both of which
-     couple `K i a ≠ 0` with `LRC(5)` or `1 + 1 + 2 = 4 < 5` coset avoidance over `𝔽_5`.
+     coupled `LRC(5)` / `exists_c_one_to_five_distInt_le_sixth` branches)**: given the coordinate
+     `σ₀ ∈ Fin k` supporting the unique `5`-divisible column, `s1_column_triple_dichotomy`
+     (`F5CodimFiveSolvers.lean`) proves the existence of two additional columns `σ₁, σ₂ ∈ Fin k`
+     (`σ₀, σ₁, σ₂` pairwise distinct) such that either `(σ₀, σ₁, σ₂)` is an `s = 1` mask-good
+     triple (`IsS1MaskGoodTriple R σ₀ σ₁ σ₂`, closed via the `c ∈ {1..5}` `625`-bit shift-scale
+     covering certificates in `F5CodimFiveS1Masks{0,1,2}.lean`) or one of two structured algebraic
+     alternatives holds (two rows of `R` vanishing on `{σ₁, σ₂}` and nonzero on `σ₀` while the
+     other two rows are nowhere zero on `{σ₁, σ₂}`, or three rows of `R` globally proportional
+     across all `k` columns with the fourth row non-proportional to them on `{σ₁, σ₂}`), both of
+     which couple `K i a ≠ 0` with `LRC(5)` or `1 + 1 + 2 = 4 < 5` coset avoidance over `𝔽_5`.
 
 ## File Guide
 

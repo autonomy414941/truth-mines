@@ -638,29 +638,6 @@ private def candBitMask {α : Type} (p : α → Bool) : List α → ℕ
   | [] => 0
   | c :: cs => (if p c then 1 else 0) + 2 * candBitMask p cs
 
-private lemma testBit_candBitMask {α : Type} (p : α → Bool) :
-    ∀ (cs : List α) (i : ℕ),
-      (candBitMask p cs).testBit i = true →
-      ∃ c ∈ cs, p c = true
-  | [], _, h => by simp [candBitMask] at h
-  | c :: cs, 0, h => by
-    unfold candBitMask at h
-    cases hp : p c
-    · exfalso
-      have : (0 + 2 * candBitMask p cs).testBit 0 = false := by
-        simp [Nat.testBit_zero]
-      rw [hp] at h; dsimp at h; rw [this] at h; contradiction
-    · exact ⟨c, List.mem_cons_self, hp⟩
-  | c :: cs, i + 1, h => by
-    unfold candBitMask at h
-    have hsh : ((if p c then 1 else 0) + 2 * candBitMask p cs) / 2 = candBitMask p cs := by
-      cases p c <;> dsimp <;> omega
-    have hi : (candBitMask p cs).testBit i = true := by
-      rw [Nat.testBit_succ, hsh] at h; exact h
-    rcases testBit_candBitMask p cs i hi with ⟨c', hm, hp'⟩
-    exact ⟨c', List.mem_cons_of_mem _ hm, hp'⟩
-
--- Wait: we need the SAME candidate `c` for all 3 masks! Prove `getElem?` version:
 private lemma get_of_testBit_candBitMask {α : Type} (p : α → Bool) :
     ∀ (cs : List α) (i : ℕ),
       (candBitMask p cs).testBit i = true →
