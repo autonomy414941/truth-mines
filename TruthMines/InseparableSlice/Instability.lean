@@ -13,12 +13,7 @@ abbrev Closure := AlgebraicClosure Ground
 theorem price_gap (C : ℕ) : ∃ m : ℕ, C * (3 * (low m).card) < 2 ^ (3*m) := by
   let k := C * 3
   let m := 5*k
-  have he : k * 27 ^ m < 32 ^ m := by
-    calc
-      _ < 2 ^ k * 27 ^ m := Nat.mul_lt_mul_of_pos_right k.lt_two_pow_self (by positivity)
-      _ = (2 * 27 ^ 5) ^ k := by rw [mul_pow, ← pow_mul]
-      _ ≤ (32 ^ 5) ^ k := Nat.pow_le_pow_left (by decide) _
-      _ = _ := by rw [← pow_mul]
+  have he : k * 27 ^ m < 32 ^ m := TruthMines.Core.Algebra.TensorStrength.exp_gap_27_32 k
   refine ⟨m, ?_⟩
   apply lt_of_mul_lt_mul_right _ (Nat.zero_le (4 ^ m))
   calc

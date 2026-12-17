@@ -1,5 +1,6 @@
 import TruthMines.PartitionStability.Tower
 import TruthMines.SharpSlice.Slices
+import TruthMines.Core.Algebra.TensorStrength
 
 /-! Pull back an extension-field subspace along simultaneous interpolation.
 The sum of codimensions of all block projections is bounded by the cost
@@ -46,10 +47,8 @@ theorem project_space [FiniteDimensional K L] (w : J → L) (U : Submodule L (I 
   let f := (U.mkQ.restrictScalars K).comp (combine K I w)
   have he := f.finrank_range_add_finrank_ker
   have hr := f.range.finrank_le
-  have hq : finrank L ((I → L) ⧸ U) = Fintype.card I - finrank L U := by
-    have := U.finrank_quotient_add_finrank
-    rw [finrank_pi] at this
-    omega
+  have hq : finrank L ((I → L) ⧸ U) = Fintype.card I - finrank L U :=
+    TruthMines.Core.Algebra.TensorStrength.finrank_quotient_eq_codim U
   rw [← finrank_mul_finrank K L ((I → L) ⧸ U),hq] at hr
   rw [finrank_pi,Fintype.card_prod] at he
   obtain ⟨V,hv,hx⟩ := projections f.ker

@@ -1,12 +1,12 @@
 import TruthMines.CubicStrength.Equations
 import TruthMines.SliceBoundary.Tower
-import TruthMines.SliceBoundary.Generators
+import TruthMines.Core.FieldTheory.InseparableGeneration
 
 /-! A diagonal version of slice descent. All three inputs use the same lift
 so one need only know vanishing of the cubic on the chosen subspace. -/
 
-open Finset Module MvPolynomial IntermediateField
-open TruthMines.InseparableSlice TruthMines.SliceBoundary
+open Finset Module MvPolynomial IntermediateField TruthMines.SliceBoundary
+open TruthMines.Core.Algebra.TensorStrength TruthMines.Core.FieldTheory.InseparableGeneration
 
 namespace TruthMines.CubicStrength
 
@@ -66,9 +66,8 @@ theorem descend_cubic [Algebra.IsAlgebraic K E] (T : Table ι K) (U : Submodule 
       funext i j k
       exact (IsScalarTower.algebraMap_apply K L E _).symm
     rw [← he] at h
-    have hb : adjoin K {x | x ∈ a :: l} ≤ (adjoin L {x | x ∈ l}).restrictScalars K := by
-      rw [restrictScalars_adjoin_eq_sup]
-      rw [show {x : E | x ∈ a :: l} = ({a} : Set E) ∪ {x | x ∈ l} from by ext; simp, adjoin_union]
+    have hb : adjoin K {x | x ∈ a :: l} ≤ (adjoin L {x | x ∈ l}).restrictScalars K :=
+      adjoin_cons_le_restrictScalars K a l
     obtain ⟨V,hv,hc⟩ := ih (changeField T : Table ι L) h (fun x hx => hb (hs hx))
     obtain ⟨W,hw,hd⟩ := down (adjoin.powerBasis ha) T V hv
     refine ⟨W,hw,hd.trans ?_⟩

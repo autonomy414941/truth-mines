@@ -11,8 +11,7 @@ noncomputable section
 
 variable {ι : Type} [Fintype ι] {K E : Type} [Field K] [Field E] [Algebra K E] {m : ℕ}
 
-def embed (E : Type) [Field E] [Algebra K E] (x : ι → K) : ι → E :=
-  fun i => algebraMap K E (x i)
+export TruthMines.Core.Algebra.TensorStrength (embed)
 
 def ev (α : E) (m : ℕ) : Blocks ι K m →ₗ[K] (ι → E) where
   toFun p := ∑ i : Fin m, α ^ i.val • embed E (p i)
@@ -31,11 +30,8 @@ theorem lift_space [FiniteDimensional K E] (α : E) (hm : 0 < m)
   let L := (U.mkQ.restrictScalars K).comp (ev (ι := ι) α m)
   have he := L.finrank_range_add_finrank_ker
   have hr := L.range.finrank_le
-  have hq : finrank E ((ι → E) ⧸ U) = codim U := by
-    have := U.finrank_quotient_add_finrank
-    rw [finrank_pi] at this
-    unfold codim
-    omega
+  have hq : finrank E ((ι → E) ⧸ U) = codim U :=
+    TruthMines.Core.Algebra.TensorStrength.finrank_quotient_eq_codim U
   rw [← finrank_mul_finrank K E ((ι → E) ⧸ U), hq] at hr
   have hs : finrank K (Blocks ι K m) = m * Fintype.card ι := by
     rw [finrank_pi_fintype]

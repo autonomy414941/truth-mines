@@ -3,7 +3,7 @@ import TruthMines.PartitionStability.Extraction
 
 /-! The positive half of the partition rank classification. -/
 
-open Module TruthMines.SliceBoundary
+open Module TruthMines.Core.FieldTheory.InseparableGeneration
 
 namespace TruthMines.PartitionStability
 

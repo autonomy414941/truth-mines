@@ -1,4 +1,5 @@
 import TruthMines.PartitionStability.Ideal
+import Mathlib.RingTheory.MvPolynomial.Basic
 
 /-!
 Normalize the localized identity by a p-th power. Every first derivative of

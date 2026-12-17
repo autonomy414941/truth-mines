@@ -1,6 +1,6 @@
 import TruthMines.PartitionStability.High
 import TruthMines.PartitionStability.Slices
-import TruthMines.CubicStrength.Tower
+import TruthMines.Core.FieldTheory.InseparableGeneration
 
 /-!
 Large gaps over one fixed field. The same three legs suffice for the
@@ -8,7 +8,7 @@ upper bound in every order. The lower bound tests all bipartitions.
 -/
 
 open Module TensorProduct Algebra.TensorProduct
-open TruthMines.CubicStrength TruthMines.SliceBoundary
+open TruthMines.Core.Algebra.TensorStrength TruthMines.Core.FieldTheory.InseparableGeneration
 
 namespace TruthMines.PartitionStability
 
@@ -26,10 +26,7 @@ theorem upper [Algebra.IsAlgebraic K E] [Fact p.Prime] [CharP E p] (hn : 2 ≤ n
     simp only [productTable,u,Function.comp_apply,← map_prod,← map_mul]
     simp [right,extend_eval,change,productTable]
   rw [he]
-  let S := Algebra.adjoin E (Set.range (CubicStrength.shift K t))
-  have hf (x : ι → E) : assemble E u x ∈ S := by
-    exact S.sum_mem fun j _ => S.smul_mem (generated t _ (hb j)) (x j)
-  obtain ⟨U,hc,hu⟩ := high_space _ (shift_nil t ht) (assemble E u) hf
+  obtain ⟨U,hc,hu⟩ := shifted_high_space t ht b hb
   obtain ⟨h,v,c,hh,hz⟩ := high_parts u U hu
   exact (three_slices hn _ _ _ _ _ hh hz).trans (Nat.mul_le_mul_left 3 hc)
 
@@ -61,12 +58,7 @@ theorem failure (hn : 2 ≤ n) (h : ¬ ∃ b : List K, Generates p b) (C : ℕ) 
       C * rank (change (AlgebraicClosure K) T) < rank T := by
   let k := C*3
   let m := 5*k
-  have he : k * 27^m < 32^m := by
-    calc
-      _ < 2^k * 27^m := Nat.mul_lt_mul_of_pos_right k.lt_two_pow_self (by positivity)
-      _ = (2 * 27^5)^k := by rw [mul_pow, ← pow_mul]
-      _ ≤ (32^5)^k := Nat.pow_le_pow_left (by decide) _
-      _ = _ := by rw [← pow_mul]
+  have he : k * 27^m < 32^m := exp_gap_27_32 k
   obtain ⟨T,hg,hu⟩ := bounds hn h m
   refine ⟨_,T,?_⟩
   apply lt_of_mul_lt_mul_right _ (Nat.zero_le (32^m))
