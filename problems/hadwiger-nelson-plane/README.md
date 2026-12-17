@@ -66,4 +66,4 @@ Local reduction (checked against [158] §7; conditional on Draft #735): change a
 
 Local BV obstruction: in a disk of diameter <1 put summable-radius disjoint two-color split disks accumulating on a positive-area closed nowhere-dense set F, with a third exterior color. Finite perimeter holds, and the three interfaces at each diameter endpoint give a transition triangle. Closedness makes F a subset of its accumulation locus. This rules out local BV alone, not a global weak six-coloring.
 
-Draft #518 8f7d3375: signed stress necessary without regularity. Hand proof: C2 interfaces of absolute curvature <1 admit only normal far contacts; equilibrium propagates along straight unit chains, hence finite with finitely many exceptional points. Regularization and cancellation remain open.
+Draft #518 c0055b87: signed stress necessary without regularity. For dense open tiles, on C1 binary interfaces noncancelled stress travels straight unit chains between exceptional points; cancellation forces an exceptional pair or a genuine unit-circle germ. General regularization is open. Static checks pass.
