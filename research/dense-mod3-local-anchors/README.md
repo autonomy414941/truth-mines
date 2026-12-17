@@ -3,7 +3,7 @@
 **Research backup, not a submission.** The argument below uses the finite
 calculation implemented in verify.py. General exact integer matching is not
 claimed. The theorem is that for every simple even n-vertex graph with
-minimum degree greater than 31n/32, one can decide and find a perfect
+minimum degree greater than 15n/16, one can decide and find a perfect
 matching of any specified sum of arbitrary edge weights in Z/3 in
 deterministic polynomial time.
 
@@ -59,13 +59,31 @@ R_uv=e_uv-P_u-P_v-e0+P_a+P_b when e0=ab. Each R has degree zero.
 Adjoin four common neighbors forming a clique to its support. By the
 integer-basis construction above, express R as an integer sum of swaps
 and take its evaluated increment as the candidate integer weight of uv.
-For the four edges of any swap, the union of those expansions uses
-at most 29 vertices (four swap vertices, r0, two reference endpoints,
-six t_v, and sixteen local anchors). Add a fresh common-neighbor
-four-clique. A closed non-neighborhood has size n-delta, so the last
-greedy selection avoids at most 32(n-delta)<n vertices. This gives
-the larger H for local compatibility. The signed sum of its four R
-vectors is the original swap; therefore the candidate changes by the
+The value of (R_e) is independent of the anchor clique. Its support,
+including the chosen path vertices and reference endpoints, has at most
+nine vertices. Let C,D be two four-cliques in the common neighborhood.
+Choose x in D outside C. If y in C is nonadjacent to x, then y is not
+in D. Replace y by a common neighbor of the support, C, and x (at
+most fourteen vertices). It is adjacent to y as well as the three
+retained anchors. This either increases the overlap with D, or
+decreases the number of blockers for x without losing a member of D.
+When no blocker remains, add x by replacing a member of C outside D.
+For each adjacent single replacement, the five old/new anchors together
+form a clique of common neighbors. The local compatibility result on
+their union with the support gives the same value for the two integer
+expansions, since both represent (R_e). For a reference edge with
+zero vector the value is trivially zero; every other edge's declared
+support contains at least three vertices, so each replacement union
+has at least eight vertices.
+
+For one swap, the four declared supports together use at most thirteen
+vertices (four swap vertices, r0, two reference endpoints, six path
+neighbors). Choose a single common-neighbor four-clique for this union.
+At its last greedy selection at most sixteen closed non-neighborhoods
+are forbidden, so 16(n-delta)<n suffices. By anchor independence every
+candidate edge value may be evaluated in this single induced set.
+Local compatibility and the identity that the signed sum of its four
+R vectors is the original swap now prove the candidate changes by the
 true lifted increment on any swap whose endpoints both avoid the target.
 
 For every matching, the candidate sum differs from its residue, modulo
@@ -80,7 +98,7 @@ increments must agree at every step with the congruent candidate
 increments, contradicting the extremum. The result returns a witness.
 
 The eight-vertex complements have perfect matchings by Dirac's theorem:
-the nonvacuous hypothesis has n>=34 and delta>31n/32>n/2+4. For
+the nonvacuous hypothesis has n>=18 and delta>15n/16>n/2+4. For
 reconfiguration, use Theorems 3.1 and 3.3 and the intervening simulations
 of arXiv:2604.17911. Their proof uses O(n) symmetric-difference reductions
 and a bounded number of successive smaller switches to simulate each
