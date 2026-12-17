@@ -967,6 +967,109 @@ without those midpoint constraints; this does not disprove
 common-exclusion extraction by a different method, and does
 not give a six-colouring of the full plane.
 
+### Pair-interface density and finite length in the BV case
+
+There is a direct interpretation of the transition graph when every
+colour has locally finite perimeter. Let J(i,j) be the reduced
+interface between labels i and j, and let μ(i,j) be its length
+measure. The standard structure theorem for a finite Caccioppoli
+partition makes the measures for distinct unordered pairs mutually
+singular (see [Ambrosio and Braides, *Functionals defined on
+partitions*, Part II](https://cvgmt.sns.it/media/doc/paper/1820/AmbrosioBraidesII.pdf)).
+The edge-presence locus for ij is precisely the closed support of
+μ(i,j). Locally, on a ball B whose boundary has zero perimeter
+measure, the pair-transition mass divided by t in direction v,
+with |v|=1 and t→0 positive, tends to
+```
+integral over J(i,j) intersect B of |v · nu(i,j)| dH^1 .
+```
+Indeed the pointwise transition indicator for that pair is half
+the sum of the absolute differences of the two colour indicators
+minus the absolute difference of their union indicator. Apply
+the directional BV translation limit to these three terms; at
+an i,j interface the first two contribute and the last does not.
+The translation limit on B follows from convergence of the signed
+difference quotients and the upper bound by directional variation
+on the t-neighbourhood of B. The result is uniform over the unit
+directions by local continuity of BV translations in direction:
+changing v to w changes the normalized transition mass by at
+most a local perimeter constant times |v−w|. This also verifies
+the implication from zero interface measure to a missing edge
+despite the unrestricted direction in its definition.
+
+It follows that the centres carrying two different edge measures
+of positive upper one-density form a Hausdorff-one-null set.
+For each measure μ, the five-radius covering lemma gives
+absolute continuity of Hausdorff one-measure with respect to μ
+on the set where limsup μ(B(x,r))/r>0: stratify a positive lower
+bound for the limsup, choose covering radii arbitrarily small in
+an open set of arbitrarily small μ-measure, and sum the radii
+using the lower bound. Now use the mutual singularity of the two
+interface measures. The transition definition alone, which only
+asserts positive interface mass in every neighbourhood, does
+not give this density hypothesis.
+
+For any limiting midpoint continuum K(i,j) obtained in the
+extraction above, positive lower one-density of its own interface
+measure does hold at every point of the continuum. Assume the BV
+hypothesis on an open neighbourhood of the closure of the
+extraction region. For a fixed small ball near p in K(i,j),
+the disk-average overlap estimate improves to
+```
+limsup as epsilon -> 0 of
+    (1/epsilon) integral over B' of p_i^epsilon * p_j^epsilon
+    <= 2 mu(i,j)(B)
+```
+where the closure of B' is inside the perimeter-boundary-null
+ball B. Expand the product using two independent disk
+translations as in [158]; their difference has norm at most
+2 epsilon. Apply the uniform directional transition bound just
+proved on B. In the grid-square argument of [158], squares
+meeting the simultaneous exceedance set then have summed
+diameters at most C(alpha) times μ(i,j)(B) in the limit:
+on each such square the product is at least alpha squared
+over four, and the square side is a fixed multiple of epsilon.
+
+For r small enough compared with the diameter of K(i,j), the
+connected approximating midpoint component crosses every radial
+value in [r/4,r/2] about p. Choose B with radius between r/2 and
+r and boundary of zero perimeter, and choose B' smaller but still
+containing these crossings. The modification disks delete radial
+values of total length tending to zero. The remaining radial
+values are covered by the simultaneous-exceedance squares,
+whose summed diameters are bounded as above. Consequently
+μ(i,j)(B(p,r)) is bounded below by a positive constant times r,
+uniformly for all sufficiently small r. By the same covering
+argument, Hausdorff one-measure on K(i,j) is bounded by a
+constant times the interface measure. The continuum has finite
+length and lies in the reduced interface up to a length-null set,
+so it is rectifiable; two extracted continua for distinct
+pairs meet in a Hausdorff-one-null set. This does not imply
+the whole cyclic locus has zero length or that the different
+continua meet at a common point.
+
+### Local BV can have a cyclic locus of positive area
+
+For another limitation, in the small disk of the partial-colouring
+example choose a compact nowhere-dense set E of positive planar
+area, for example a suitably scaled product of two fat Cantor
+sets. Place pairwise disjoint closed disks away from E, with
+summable radii, so that every neighbourhood of every point of E
+contains one of the disks. This can be done by visiting rational
+balls meeting E: at each step there is room arbitrarily close
+to E outside the finitely many previous disks, which have
+positive distance from the chosen point of E. Use a three-sector
+partition in each inserted disk and the first of the three
+colours elsewhere in the small disk. The sum of all perimeters
+is finite by summability of the radii. Each point of E sees a
+positive length of all three pair interfaces in every
+neighbourhood, so its transition graph has a triangle. As before,
+attaching the thin unit annulus in the other three colours
+gives a pointwise proper partial six-colouring. This time even
+the Hausdorff-one-null premise for the entire cyclic locus
+fails locally; it is not a statement about a globally proper
+six-colouring.
+
 ## Reference
 
 [158] OpenAI, [The Euclidean plane is not five-colorable](https://github.com/openai/math/tree/main/preprints/The-Euclidean-plane-is-not-five-colorable-September-23-2026), 23 September 2026, especially Sections 5 and 6.
