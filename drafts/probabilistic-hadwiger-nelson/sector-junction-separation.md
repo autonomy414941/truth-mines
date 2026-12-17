@@ -2,8 +2,7 @@
 
 In a weak measurable proper six-colouring, a **three-sector
 junction** is a point \(x\) at which a punctured disk, ignoring
-three rays, splits into three open sectors of opening strictly
-less than \(\pi\), each a.e. coloured in a different label.
+three rays, splits into three open sectors of positive opening, each a.e. coloured in a different label.
 The three labels form its palette. The proof only requires
 strict directional witnesses in open monochromatic regions with
 paths approaching the centre; the sector statement is convenient
@@ -27,10 +26,9 @@ within \(U\) to a ball about \(z\), and fixed unit shifts preserve
 the a.e. prohibition of same-colour pairs.
 
 Fix a junction \(x\) and an intersection \(w\), and assume its
-perpendicular line contains no boundary ray. Its two opposite
-directions lie in distinct open sectors, because every sector
-has opening less than \(\pi\). These two sectors each have
-directions on both sides of the line. Choose two points of such
+perpendicular line contains no boundary ray. Each sector met by one of its two opposite directions has
+directions on both sides of the line. The directions can meet
+two different sectors or a single reentrant sector. Choose two points of such
 a sector sufficiently close to \(x\) in directions with opposite
 signs of \((w-x)\cdot(q-x)\). Since
 \[
@@ -40,10 +38,13 @@ their distances from \(w\) are strictly below and above one.
 The strict signs persist for points \(z\) near \(w\). A path
 between the chosen points inside that open sector gives a unit
 contact with it. The fixed-shift observation excludes each of
-these two colours throughout an open neighbourhood of \(w\).
+these colours throughout an open neighbourhood of \(w\).
 
-The third sector is strictly on one side of the perpendicular
-line. If its projection on \(w-x\) is positive, choose a point
+Every remaining sector lies strictly on one side of the line.
+If there are two remaining sectors (the line splits a single
+reentrant sector), both are on the same side: their connected
+combined angular interval contains neither direction of the line.
+If a remaining sector has projection on \(w-x\) is positive, choose a point
 in it whose distance from \(w\) is below one; this remains true
 near \(w\). For any such \(z\) just **outside** the unit disk
 about \(x\), points of that sector sufficiently close to \(x\)
@@ -62,13 +63,14 @@ open set arbitrarily near \(w\), since their two radial
 gradients are linearly independent. The six colours are absent
 there, a contradiction.
 
-Now let only \(x\) be critical. Put \(x=0,w=(1,0)\), with the
-critical ray pointing up, reflecting if necessary. The perpendicular
-line contains exactly one boundary ray: two opposite boundary
-rays would force an opening of at least \(\pi\). The sector
+Now let only \(x\) be critical. Put \(x=0,w=(1,0)\), with a
+critical ray pointing up, reflecting if necessary. First suppose
+the line contains exactly one boundary ray. The sector
 containing the downward ray has a full neighbourhood exclusion by
-the two fixed witnesses above. The other two sectors lie to the
-left and right of the vertical line. For small \(\delta>0\), put
+the two fixed witnesses above. If the other two sectors are on the same side of the line,
+their fixed one-sided witnesses give the exclusion half-neighbourhood
+as before. Otherwise they lie to the left and right.
+For small \(\delta>0\), put
 \[
  z_+=(1+\delta^3)(\cos\delta,\sin\delta),\qquad
  q_+=\sin(\delta/2)(-\sin(\delta/2),\cos(\delta/2)).
@@ -102,6 +104,37 @@ entire palette on one side of its circle; by transversality, one
 of the two sequences enters that side. Again an open set excludes
 all six labels. This proves the claim about both centres being
 critical at each intersection.
+
+It remains to account for a critical line containing two opposite
+boundary rays. One open half-plane has two sectors and the other
+has a single sector. Reflect the radial coordinate description
+if needed and consider the two-sector side to be the positive
+projection side. Rotating the radial direction by either
+\(\delta\) or \(-\delta\) then splits one of these two sectors
+and the single opposing sector; the remaining sector is on the
+positive side. Choose the exterior radial shift \(+\delta^3\)
+for both rotations. The split sector originally on the positive
+side and the remaining sector have fixed strictly positive
+witnesses persisting near \(w\). The single opposing sector
+has, for each rotation, a witness at angle \(\delta/2\) from
+the critical ray that the new perpendicular line crosses,
+of norm \(\sin(\delta/2)\) and projection \(\sin^2(\delta/2)\)
+on the new radial direction. Its strict below-one inequality is
+the same as for \(q_+\) above. In all three sectors points
+approaching the centre supply the above-one sign. If instead
+the two-sector side is negative, choose the interior shift
+\(-\delta^3\) for both rotations, use negative projections and
+the \(q_-\) sign test, with the near-centre points now supplying
+the below-one sign. This gives the two opposite exclusion
+approaches in either case, proving the claim for all positive
+sector openings.
+
+More generally, for a fixed three-sector junction, the possible
+distances strictly below two to an opposite-palette three-sector
+junction belong to a finite set determined by the directions of
+its three boundary-ray lines. Indeed both perpendicular lines
+must be among those lines, and their angle determines the centre
+separation.
 
 For sectors of opening \(120^\circ\), their boundary-ray lines
 have directions spaced by \(60^\circ\) modulo \(\pi\). The two
