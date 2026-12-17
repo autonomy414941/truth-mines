@@ -12,7 +12,7 @@ exclude the six points themselves.
 
 In the limit label the zero weight i=1. The positive remaining
 weights satisfy `B_2/t_2^2+B_3/t_3^2=0`, hence
-`t_3/t_2=+/- i a` and `B_3/B_2=a^2) for a>0.
+`t_3/t_2=+/- i a` and `B_3/B_2=a^2` for a>0.
 The zero-weight label cannot be the phase minority, because the
 remaining two terms have a nonreal relative phase and cannot sum to
 zero for either relative sign. For either other minority label,
