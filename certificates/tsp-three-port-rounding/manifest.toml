@@ -1361,3 +1361,31 @@ kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_cactus_splice_topology.py"]
 timeout_seconds = 45
 expect_stdout_contains = ["PASS cactus splice topology all abstract schedules 3038"]
+
+[[claims.checks]]
+name = "interleaved-articulation-single-artificial-ring"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_crossing_articulation.py"]
+timeout_seconds = 45
+expect_stdout_contains = ["PASS interleaved grouped arc re-pairing on all small compatible matchings 173"]
+
+[[claims.checks]]
+name = "interleaved-articulation-multiple-artificial-rings"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_interleaved_multicycle.py"]
+timeout_seconds = 45
+expect_stdout_contains = ["PASS multicycle interleaved articulation states 442 8413"]
+
+[[claims.checks]]
+name = "interleaved-cactus-junction-tree"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_interleaved_cactus_tree.py"]
+timeout_seconds = 45
+expect_stdout_contains = ["PASS multiple interleaved cactus junctions 256 12286"]
+
+[[claims.checks]]
+name = "interleaved-duplicate-bridge-allocation"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_duplicate_bridge.py"]
+timeout_seconds = 45
+expect_stdout_contains = ["PASS duplicate bridge AABCCB by aggregate Hall allocation k=5 through 10"]
