@@ -18,6 +18,19 @@ DB(6,6,0): base CNF alone UNSAT (0 learned; cnf sha = manifest base).
   clauses; 312 core pairs on 157 instances; composition LLLS 96 / LLSS 61;
   core long-arc spans {2:38, 3:7, 4:25, 5:46, 6:41} (max 6); hub-distance of
   core instances reaches 4 (of max 5 on C10).
+- DB(6,12,0) seeded: UNSAT-VERIFIED [computation]. CEGAR 52 iters
+  (3,881 seed clauses + 4,189 new pairs = 8,070 learned), wall 906.7s;
+  static cadical UNSAT 1441.5s; drat-trim VERIFIED. cnf sha256
+  16747a00e61d67bd2f2994b751c1a9b1fecd01984112b7365bf9deaca6296577
+  (32,652,507 B), drat sha256
+  8951aa91b3a9d787b322514dae57d7c275907575c4307652fd0703c603563cd0
+  (130,357,012 B). Pairs: results/turn2/DB_6_12_0_full.learned.json.
+  NOTE: this independently refutes a case the unrefereed 50/41 census
+  claims; the new frontier cases remain (6,14)/(8,12).
+- DB(6,12,0) W7 fresh: CEGAR UNSAT iter122/10,429 pairs, static verify
+  running at log time => W*(6,12)=7 pending static VERIFIED.
+- DB(8,10,0) seeded: CEGAR UNSAT iter94/6,504 new pairs, static verify
+  running at log time.
 - (pending at checkpoint 17:30) DB(6,12,0) seeded iter47/3951 pairs,
   DB(8,10,0) seeded iter76/5507, DB(6,14,0) fresh iter54/7949,
   DB(8,12,0) fresh iter89/11454, DB(6,12,0) W6 fresh iter60/4544,
