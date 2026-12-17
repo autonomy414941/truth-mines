@@ -21,3 +21,13 @@ require((rho*a-b).sign() > 0 and (sigma*a-c).sign() > 0, "rational ratio caps")
 require(4-F(3,2)-9*rho**3-F(3,2)*sigma > 1, "fair parity gate margin")
 require(6-9*rho-(4+F(3,2)*sigma)/4 > 0, "bounded conditional bias margin")
 print("PASS: exact parity-gated tilt, contractions and Fenchel margins")
+
+require((887**21*power(a,14)*power(Z,7) -
+         1000**21*3**18*5**3*power(b,21)).sign() > 0, "conditional witness scale")
+for v, lo, hi in [(a,F(18350,100000),F(18351,100000))]:
+    require((v-Z*lo).sign()>0 and (Z*hi-v).sign()>0, "A interval")
+require((b-a*F(48316,100000)).sign()>0 and
+        (a*F(48317,100000)-b).sign()>0, "B/A interval")
+require((a*Z-2*b*Z).sign()>0, "cubic L3 damping")
+require((Q(F(61,50)**3 * 64**2)-Z*Z*F(55,8)).sign()>0, "large-bias Holder bound")
+print("PASS: exact constants for the unrestricted conditional-bit extension")

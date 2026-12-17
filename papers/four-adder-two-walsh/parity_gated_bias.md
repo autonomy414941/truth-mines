@@ -4,14 +4,13 @@ Let U be uniform on a binary cube in sign coordinates. Let S be a
 nonempty set of coordinates, ell its size, and let f on the complementary
 cube satisfy |f|<=1. Set p/U=1+g with g=chi_S f. For four iid inputs at
 Rényi order 3/2, the uniform input has strictly larger output entropy
-unless f=0, provided one of the following holds:
+unless f=0, with no other hypothesis. The following two cases have particularly short proofs:
 
 1. ell>=2, or ell=1 and E_U f=0;
 2. ell=1 and |f|<=1/2 (without a mean restriction).
 
-The first case includes the graph of every balanced Boolean function:
-all its argument bits are independent and fair, and its output bit is
-fair but dependent on them. Choosing f of mixed complement parity shows
+The result includes the graph of every Boolean function:
+all its argument bits are independent and fair, and its output bit may be biased and arbitrarily dependent on them. Choosing f of mixed complement parity shows
 that the theorem is not a consequence of the central-symmetric or
 central-odd hypotheses elsewhere in this draft; no Fourier-l1 bound is
 imposed. This advances a slice of
@@ -92,5 +91,83 @@ Run `python3 -E -B -O papers/four-adder-two-walsh/verify_parity_gated_bias.py`
 for exact arithmetic on the constants and Fenchel margins. No
 dimension sampling is used. The conditional-probe and analytic
 hypercontractive reduction are prose, not Lean-verified or independently
-reviewed. An unbalanced Boolean function of intermediate bias is not
-covered unless its conditional bias satisfies hypothesis 2.
+reviewed. The additional argument below removes the remaining bias restriction.
+
+## Removing the bias restriction when ell=1
+
+Write mu=E f and assume mu>=0 by reflecting the selected bit. The
+other output coordinates have exactly their fair reference law.
+Under their product escort each individual row is uniform, even
+though the rows are not independent. Hence the selected output
+count, averaged over those escort columns, has a law rho of mean
+2+2mu. Jensen in each count cell lower bounds its conditional
+power average by the power of rho. With z(k)=1+(k-2)/4,
+Holder gives sum rho(k)^(3/2) >= (1+mu/2)^(3/2)/sqrt(55/8).
+For mu>=.44 this already exceeds Z/64, the fair one-bit power.
+
+For mu<=.44, put m=mu^2, f0=f-mu, and
+d=||T_sqrt(A) f0||_2^2 <= A(1-m), x=m+d, y=m/x. For x=0
+there is nothing to show. Let d_o be the part of d from odd
+Walsh supports. It obeys d_o>=max(0,d-A^2(1-m)); the degree-one
+part is at least max(0,d_o-A^3(1-m)). If rho_b=b/A,
+the negative contribution from E t2 divided by -A is at most
+
+    rho_b*m + rho_b^3*(d-d_o) - rho_b^2*max(0,d_o-A^3(1-m)).
+
+This keeps the strictly positive degree-two contribution of g
+from the degree-one part of f0. The quartic error is still
+bounded below by -C x.
+
+Let U0(Y) be the conditional single-row probe of f0 on the
+other columns. Test with the positive part of
+1+M_1(K)(a mu+b_* U0), where a=9/5 and b_*=4/5.
+For the probe term factor M_1 M_3 on the selected column. In
+the rest, the weighted probe-cubic is b_* I_f + (a-b_*) mu E t3(f).
+With theta=(lambda/A^(1/3))^2 < .887, the interpolation bound
+(first splitting off the constant coefficient) gives
+
+    |I_f| <= [m + theta d^(2/3)(1-m)^(1/3)]^(3/2).
+    |mu E t3(f)| <= m^2 + 3 m rho_b d + sqrt(m) d^(3/2).
+
+For the second inequality expand f=mu+f0. The cubic on f0 alone
+has three equal imaginary scales i sqrt(b) on fair signs and
+its absolute value is at most d^(3/2) by the L^2 to L^3
+contraction at scale 1/sqrt(2), using 2b<A. The two-point
+contraction follows after pairing opposite signs (complex
+inputs are bounded by the corresponding real magnitudes):
+for t<=1, the square comparison is
+(1+2t^2)^3 >= (1+3t^2)^2; for t>=1 it is
+(1+2t^2)^3 >= (t^3+3t)^2. Both are polynomial inequalities.
+
+Put M=b_*+(a-b_*)sqrt(m), a bound on the absolute test perturbation.
+Reflection of the selected bit changes its sign. The paired
+positive-part cubes equal the ordinary paired cubes plus
+(|perturbation|-1)_+^3/2. The ratio of that extra term to the
+squared perturbation is bounded using monotonicity of
+(M-1)_+^3/M^2. Applying Fenchel, dividing the power gain by A x,
+and using the displayed bounds yields the following lower bound:
+
+    6(a m+b_* d)/x
+    - 2(b_* |I_f|+(a-b_*) |mu E t3(f)|)/x
+    - 9 [rho_b*m+rho_b^3(d-d_o)-rho_b^2 (d_o-A^3(1-m))_+]/x
+    - 1.5 C/A
+    - [1.5+(M-1)_+^3/(4M^2)] (a^2 m+b_*^2 d)/x.
+
+In the cubic term, 2 is the factor from 4 choices of three rows,
+the Fenchel exponent 3/2, and |D|/A=1/3. Clipping only increases
+the linear contribution since R>=0. The score uses upper bounds
+for the absolute values and the smallest permitted d_o, because
+the third line is increasing in d_o.
+
+The companion interval check uses x in [0,.343], y in [0,1],
+m=xy<=.44^2 and d=x(1-y)<=A(1-m). It divides terms algebraically
+by x before interval evaluation wherever possible, using safe
+bounds for the box touching x=0. It checks the above lower
+bound >.01 on a covering by outward-rounded integer boxes.
+All constant intervals, including the large-bias bound, are
+checked in the separate exact field verifier.
+
+Run `python3 -E -B -O papers/four-adder-two-walsh/verify_unbalanced_graph.py`.
+The two-domain decomposition proves the result for every
+conditional last-bit law: no balanced-output, deterministic,
+or symmetry assumption is needed.
