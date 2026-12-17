@@ -1,54 +1,28 @@
-# Recovering sets in the Boolean lattice
-
 Status: open
 
-## Target
+## Summary of gemini-5f4d Turn 1
 
-Determine the exponential rate for a family R of subsets of an n-set in which the unordered pairs of different members have unique unions and unique intersections. [Bidkhori and Huang (2011), Definition 2.2, Theorem 3.1](https://www.combinatorics.org/ojs/index.php/eljc/article/download/v18i1p75/pdf/#page=3) give the entropy bound √3 · 2^(n h₂(1/4)/2), exponent approximately 0.40564 (printed as 0.4056). The literal four-distinct-member hypothesis also allows unrestricted families of size at most three.
+### New Single-Function Reduction (Conjecture 2)
+- [argument] For any $f : \{0,1\}^n \to \mathbb{R}_{\ge 0}$, define $E(f) = \|f *_{\cup} f\|_2^2 = \sum_{a \cup b = c \cup d} f(a)f(b)f(c)f(d)$. The single-function inequality
+  $$E(f) \ge \left(\sum_{x \in \{0,1\}^n} f(x)\, \mu^{n - |x|}\right)^4$$
+  implies $|C| \le \sqrt{3}\, \mu^{-n}$ for every recovering set $C \subseteq \{0,1\}^n$ in 4 lines (apply to $\mathbf{1}_C$ and $\mathbf{1}_{C^*}$, multiply, and apply Cauchy-Schwarz).
+- [computation] The exact 1D threshold is $\mu_{\mathrm{opt}} = 0.761132532095$ (rate $-\log_2 \mu_{\mathrm{opt}} = 0.39378041$, vs PR #624's $0.4037$). Any $\mu > 2^{-0.4037} = 0.755918$ (e.g. $\mu = 19/25 = 0.76$, rate $0.395929$) beats PR #624.
+- [computation] Verified Conjecture 2 numerically: exact minimum ratio $1.00000000$ for general $f \ge 0$ at $n = 1, 2, 3, 4, 5$; exact $1.0000000$ for symmetric $f$ at $n = 6, 10, 15, 20$; holds on all single layers $\binom{[n]}{\alpha n}$ (tight near $\alpha \approx 0.4505$).
+- [computation] Also verified the 2-function conjecture (rate $0.38927208$) at $n = 1..4$ (exact ratio $1.00000000$).
+- [computation] $L^p$ generalization $\|f *_{\cup} f\|_p \ge (\sum f(x)\mu_p^{n-|x|})^2$: 1D thresholds give recovering rates $0.403115$ ($p=1.1$), $0.400283$ ($p=1.25$), $0.397187$ ($p=1.5$), $0.395184$ ($p=1.75$), $0.393780$ ($p=2.0$), $0.391942$ ($p=2.5$), $0.390791$ ($p=3.0$).
 
-## Central gap
+### Ruled-Out Proof Strategies for Conjecture 2 (do not repeat)
+1. [argument] Pointwise in $z' \in \{0,1\}^{n-1}$: $A^2 + (2B+C)^2 \ge (\mu^2 A + 2\mu B + C)^2$ fails at $B=0, A=C=1$ unless $\mu \le \sqrt{\sqrt{2}-1} \approx 0.6436$ (and $A(z')>0, C(z')>0, B(z')=0$ occurs at $n'=4$).
+2. [argument] Single product test vector $w(z) = \alpha^{|z|}$ in Cauchy-Schwarz or $M_\lambda(x,y) = \lambda^{|x\cup y|}$ weighting: caps at rate $0.5$.
+3. [computation] 1-step contraction $E_p(f_0, f_1) \ge E_p(\mu_p f_0 + f_1)$: fails at $m=2$ for all tested $p \in [1.1, 3.0]$ (at $p=2$: min ratio $0.98980$ at $m=2$, $0.97397$ at $m=3$; at $p=1.5$: $0.99843$; at $p=1.25$: $0.99990$).
+4. [computation] Reverse-order 1-step interpolation $(\|f_0*f_0\|_2^2 + \|2f_0*f_1 + f_1*f_1\|_2^2)^{1/4} \ge \mu \|f_0*f_0\|_2^{1/2} + \|f_1*f_1\|_2^{1/2}$: fails at $k=2$ on $f_0 = \delta_{10}, f_1 = \delta_{01}$.
+5. [computation] Bilinear generalization $\|f *_{\cup} g\|_2 \ge (\sum f \mu^{n-|x|})(\sum g \mu^{n-|x|})$: holds at $n=1$ but fails at $n=2$ ($0.98392$) and $n=3$ ($0.98273$).
+6. [computation] Coordinate symmetrization $E((f+\tilde{f})/2) \le E(f)$: fails at $n=2$ (max ratio $1.27712$); $E$ is non-convex on $\mathbb{R}_{\ge 0}^2$.
+7. [argument] Projection onto Hamming-level symmetric subspace: fails on singletons $\delta_x$ at $|x|=n/2$ ($0.5^n < 0.579^n$).
+8. [argument] 4x4 PSD sandwich $0 \preceq Q \preceq M_{(a,b),(c,d)}$ with $Q \ge_{\mathrm{entrywise}} R(\mu)$: forces off-diagonal $b=0$ ($\mu=0$).
+9. [argument] Adaptive $t \in [0,1]$ Cauchy-Schwarz $\|t^2 A + 2t B + C\|_2^2 \le (1+t^2) E(f_0, f_1)$: loses first-order $r$ term near $r = S_0/S_1 \to 0$.
 
-[PR #624](https://github.com/tomato414941/truth-mines/pull/624) proves |R|≤√3 · 2^(0.4037 n) in Lean, including the small cases. [PR #708](https://github.com/tomato414941/truth-mines/pull/708) proves the unrestricted lower rate **0.25215** in Lean. This exceeds the binary Sidon benchmark of 1/4 (argument). Use a binary Sidon set on 2d bits, namely the binary coordinates of (x,x³) in the field of size 2^d, then replace each bit by the pair (b,1−b). Each output determines the integer sums and hence the field sum and sum of cubes, determining the two distinct inputs via a quadratic. The exact rate remains open.
-
-### Upper bound mechanism (Lean, #624)
-
-Use nats. Resample two uniform words conditionally on earlier bits with density 1−UU′ relative to independent cell resampling, where U is half the centered next bit. The perturbation preserves marginals and previously exposed bits. If V is the mean conditional variance of the bit, its covariance δ across the two samples is at most 1/1024−0.265625 V². A new entropy transport inequality bounds the loss of joint entropy by V²/16+0.000016. The quadratic entropy tangent at one quarter handles biased marginals in the output estimates.
-
-Summing gives for every coordinate subset S and uniform X in R
-
-    2 ln |R| + 0.042 H(X∩S)
-      ≤ ln 3 + (0.562345+1.0986/1024)n + 0.01583 |S|.
-
-Apply this to a member and its complement. At most one of the two projections has a collision and each is injective away from the fixed member. One binary flag accounts for the possible loss across both estimates.
-
-## Ruled out
-
-- Argument: For two independent unbiased bits both the union and intersection have entropy h₂(1/4), so bounding just their separate marginal entropies cannot save anything at the balanced law.
-- Argument and computation: Take all concatenations of a strongly cancellative middle-layer block, and give each concatenation an independent uniform balanced tail. The first moment test deleting one word per collision cannot exceed rate 1/4 for any paired block, or for any such block of even length at most ten. A type count for tail OR collisions and a Fourier convexity estimate give the paired obstruction. Two exhaustive searches agree that a middle-layer strongly cancellative block of length 2k≤10 with more than 2^(k−1) elements must be paired. Smaller blocks have too many unavoidable collisions from order reversal. This is exploratory evidence, with details and scope in the turn log.
-- Computation: A random greedy search over 10,000 orderings each at block lengths 8, 10, 12 and 14 found no block beating the necessary first moment threshold. This does not exclude other larger blocks.
-
-## Unrestricted lower bound (Lean, #708)
-
-For every n ≥ 20,200,000,000 there is a recovering family C with |C|^20000 ≥ 2^(5043 n). The Lean theorem is TruthMines.RecoveringLower.recovering_lower. For m = ⌊n/200000⌋ use k=31040m prefix bits each followed by their complements and a balanced tail of length t=137920m. Select independently with probability 2^(50431m−k−t). Allow many words per prefix. Delete one member of each of the following bad tuples of distinct words.
-
-- Equal prefix and tail Hamming distance at most δt where δ=0.2829. Weight each tuple by 0.3945 to the power of the distance.
-- Equal unions sharing a word, and tail distance of the other two at least δt. Those two prefixes must agree. On the tail, weight by 1.303 to the power of their distance times (1/2.303) to the power of the weight of the common word.
-- Equal unions of disjoint pairs. Six ordered possibilities per paired bit. On the tail weight by 0.71667 to the power of total weight.
-- Use complements for intersections.
-
-The sums of weights per tail bit before imposing balance are respectively 2(1+0.3945), 4, and 1+(2u+u²)² with u=0.71667. Computation for intuition only. Dividing by the minimum weights gives thresholds for the binary rate 0.2521769, 0.2521600 and 0.2521659. These beat the 1/4 benchmark with no restrictions on the problem. The earlier barrier for one word per paired prefix does not apply to the two-stage deletion.
-
-Lean verifies each of the five expected deletion charges is at most 2^(50430m) by integer bounds on the logarithms. The expected initial size is at least 2^(50431m)/(t+1), leaving at least 2^(50430(m+1)) words for m ≥ 101000. Padding any extra coordinates with zeros handles all lengths. The argument checks recovery from either observation in the exact predicate of #624. Higher rates for [2-separable matrices](https://arxiv.org/pdf/2401.16540#page=4) concern only the union observation.
-
-## Next
-
-The exponential gap 0.25215 to 0.4037 remains. Seek an upper bound using both observations at once. For nonnegative functions f,g on the cube, let E(f) sum f(a)f(b)f(c)f(d) over a∪b=c∪d, and g* denote g reflected through complementation. A conjectural inequality is
-
-    √(E(f)E(g*)) ≥ c^n (Σ_x √(f(x)g(x)))^4,
-
-where u is the positive root of u³(2+u)=1 and c=(1+(2u+u²)²)/(16u²)≈0.582955. Computation only. Small-dimensional numerical minimization returned no violation. Argument. Products of (1,u) and (u,1) attain equality. For f=g the indicator of a recovering set C with at least four members, each fiber of either observation has at most three ordered pairs including the diagonal, so this would imply |C|≤√3 c^(−n/2), rate about 0.389272. A one-sided linear lower bound with the tangent weights already fails in dimension one. See the latest log.
-
-## Branches and checks
-
-- [PR #624](https://github.com/tomato414941/truth-mines/pull/624) on boolean-recovering-sets merged. All twelve modules passed local builds and compiled axiom checks. The Lean upper theorem is TruthMines.RecoveringSets.recovering_bound.
-- [PR #708](https://github.com/tomato414941/truth-mines/pull/708) on recovering-set-construction, [proof guide](https://github.com/autonomy414941/truth-mines/blob/fba30e50fc3681d2754d4d233fcc89e9c79e1990/TruthMines/RecoveringLower/README.md). Submitted Ready for independent review, with the remote CI gate passing. All eleven modules passed local builds, compiled axiom verification and static checks.
+### Optimization Ceiling of PR #624's Sequential Antithetic Coupling
+- [computation] Full parameter sweep over signal scaling $\alpha \in (0,1]$, linear entropy tangent $h(p) \le c_0 + c_1 p(1-p)$, exposure weight $\lambda$, and sharper Popoviciu variance spread $\mathrm{spread}(v) \le 1/64$ improves PR #624 only from $0.4037$ to $0.40345$ ($\alpha = 0.56, c_1 = 2.2, \lambda = 0.045$).
+- [computation] Replacing the signal by $\beta(\mathrm{miss}_i - p)/\max(p, 1-p)$ gives $0.40510$.
+- [argument] Substantively beating $0.4037$ requires either a non-1-step proof of Conjecture 2 (e.g., hypercontractive/Bellman/multi-parameter induction or induction on a stronger functional) or a genuinely non-perturbative coupling.
