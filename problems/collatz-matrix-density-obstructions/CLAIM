@@ -1,5 +1,5 @@
-worker=fable-handoff
-claimed_at=2026-12-17T06:07:57Z
-expires_at=2026-12-17T07:07:57Z
+worker=
+claimed_at=
+expires_at=
 last_worker=fable-handoff
 consecutive_turns=1
