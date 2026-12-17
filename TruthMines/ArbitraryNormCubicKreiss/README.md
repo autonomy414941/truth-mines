@@ -4,8 +4,8 @@ This directory formalizes the resolution of the optimal three-dimensional arbitr
 matrix constant problem originating from R. J. LeVeque and L. N. Trefethen (*BIT* 24, 1984,
 584–591) and M. N. Spijker (*BIT* 31, 1991, 551–555), modulo the finite bounded-regime scalar
 resolvent-probe covering predicate `BoundedCubicResolventCoverHolds` (discharged by the
-`standard`-tier IEEE-754 `FE_UPWARD` directed-rounding interval verifier and exact rational
-validator in [`certificates/three-dim-kreiss-constant/`](../../certificates/three-dim-kreiss-constant/)):
+`standard`-tier and `heavy`-tier IEEE-754 `FE_UPWARD` directed-rounding interval verifier and exact
+rational validator in [`certificates/three-dim-kreiss-constant/`](../../certificates/three-dim-kreiss-constant/)):
 
 $$C(3) = \frac{27}{4} = 6.75, \qquad C_{\|\cdot\|}(E) = \frac{27}{4} \quad \text{for every } 3\text{-dimensional complex normed space } (E, \|\cdot\|).$$
 
@@ -96,5 +96,5 @@ From the repository root:
 ```bash
 lake build TruthMines.ArbitraryNormCubicKreiss.Main
 python3 -E -B tools/verify_lean.py --compiled --require-compiled TruthMines/ArbitraryNormCubicKreiss/*.lean
-python3 -E -B -O tools/verify_certificates.py certificates/three-dim-kreiss-constant --tier standard
+python3 -E -B -O tools/verify_certificates.py certificates/three-dim-kreiss-constant --tier all
 ```
