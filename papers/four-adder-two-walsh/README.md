@@ -340,3 +340,5 @@ this particular recursion, not an entropy counterexample.
 - [Parity-gated biases and balanced Boolean graphs](parity_gated_bias.md)
 
 - [Multiple conditional parity biases](multiple_parity_gates.md)
+
+- [Small departures from reversing-mask symmetry](near_reversing_mask.md)
