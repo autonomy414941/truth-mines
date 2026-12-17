@@ -751,3 +751,27 @@ balls at any fixed finite density-one set. It does not, by
 itself, produce a dense family of compatible balls with
 fixed positive radii. No terminal-arity bound of this sort
 has been established here.
+
+If \(A_i\) has locally finite perimeter, the terminal barrier
+improves at almost every point of \(A_i\). Its perimeter measure
+\(P_i=|D1_{A_i}|\) is singular with respect to area, so at
+area-almost every \(x\in A_i\) that is a density-one point we
+also have \(P_i(B_r(x))=o(r^2)\), by measure differentiation.
+For the concentric square \(Q_r\) of half-side \(r\), the
+relative isoperimetric inequality in dimension two gives
+\[
+ |B_r(x)\setminus A_i|\le |Q_r\setminus A_i|
+     \le C P_i(Q_r)^2\le C P_i(B_{2r}(x))^2=o(r^4).
+\]
+Here the missing phase is the smaller phase for small \(r\) by
+density one; the square inequality is the standard rescaled
+form, for example equation (2.2) of
+[Ambrosio–Bourgain–Brezis–Figalli](https://sites.math.rutgers.edu/~brezis/PUBlications/209.pdf).
+Thus \(\eta_i(r)=o(r^2)\). Any finite obstruction to a
+monochromatic open ball of radius \(r/2\) at such a point
+requires \(\omega(r^{-2})\) terminals as \(r\downarrow0\),
+along radii admitting an obstruction. In the BV setting an
+\(O(r^{-2})\) terminal-compression theorem would already
+give a nonempty monochromatic open ball; neither that
+compression nor a simultaneous dense family of such balls
+is known here.
