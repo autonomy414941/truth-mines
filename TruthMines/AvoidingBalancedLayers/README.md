@@ -1,0 +1,63 @@
+# Quadratic pair avoidance with transitive permutation letters
+
+In a complete deterministic automaton on n states, suppose some
+permutation letters alone act transitively on the state set. Then any
+avoidable pair has an avoiding word of length at most
+`n.choose 2 + n`. No synchronization or letter-rank assumption is made.
+
+For a target of cardinality k, if all targets of cardinality at most k
+are avoidable, the same method gives a length bound
+`sum_{j=1}^k n.choose j`. In particular the lower-target assumption
+holds for proper subsets in the strongly connected synchronizing case.
+
+The Lean endpoints are `avoid_pair_transitive` and
+`avoid_all_smaller_layers` in
+[Main.lean](Main.lean), namespace `TruthMines.AvoidingBalancedLayers`.
+
+## External comparison
+
+[Ferens–Szykuła–Vorel, Conjecture 14 and Theorem 9](https://doi.org/10.4230/LIPIcs.MFCS.2021.46)
+ask for the quadratic two-state avoiding bound in complete DFAs and
+obtain an O(n^2+n f(n)) bound in terms of the one-state threshold.
+The result here attains the conjectured order on the transitive
+permutation subalphabet class, including non-synchronizing automata;
+the general conjecture is open.
+
+The transitive permutation assumption also occurs in
+[Yinfeng Zhu's quadratic reset theorem](https://arxiv.org/abs/2407.08135),
+which concerns synchronizing automata and requires every letter to
+have rank at least n-1. This proof handles pair avoidance, not reset,
+and does not use that rank restriction.
+
+## Proof
+
+Consider inverse images of a target k-set, and the reachable
+cardinality-k layer obtained by keeping only transitions that preserve
+its size. The orbit of the target under permutation letters is
+contained in that layer. Its uniform law has equal state incidence by
+transitivity. Re-scale the law so that every state has incidence
+weight one.
+
+If every transition out of the layer has inverse image size at least
+k, then every positive-weight set in a balanced law has an inverse
+image of size exactly k under every letter: the mean cardinality is
+still k. Pushing the law by that letter retains the same balanced state
+incidences, since membership in an inverse image is membership of its
+image in the original set. Inductively any target of positive weight
+in the starting orbit remains at size k. Thus an avoidable target
+admits an inverse step to smaller size from some reachable vertex of
+the layer.
+
+The layer has `n.choose k` vertices. Use a shortest route within it
+followed by one shrink, at cost at most `n.choose k`. Iterate as long
+as the new targets are known avoidable. For pairs, a smaller target
+is empty or a singleton. There is a missing letter output because an
+avoidable nonempty target cannot occur in an all-permutation
+automaton, and transitivity implies all singletons are avoidable.
+This costs at most n in the last layer.
+
+The more general invariant, `balanced_positive_invariant`, is also
+formalized: the initial balanced support need not come from a
+permutation orbit. This identifies a structural obstacle for a
+general extension, since the start pair need not belong to any
+balanced law on its reachable pair layer.
