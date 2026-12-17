@@ -135,7 +135,8 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-#717 weak-bias bound; signed/flattening fail at 3/2 (b054d07e).
+#717 3/2: signed/flattening fail; strong-noise bound 81a29de7.
+
 
 
 
