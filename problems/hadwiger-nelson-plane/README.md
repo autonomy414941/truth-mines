@@ -66,4 +66,4 @@ Local reduction (checked against [158] §7; conditional on Draft #735): change a
 
 Local BV obstruction: in a disk of diameter <1 put summable-radius disjoint two-color split disks accumulating on a positive-area closed nowhere-dense set F, with a third exterior color. Finite perimeter holds, and the three interfaces at each diameter endpoint give a transition triangle. Closedness makes F a subset of its accumulation locus. This rules out local BV alone, not a global weak six-coloring.
 
-Draft #518 439ac125: when the exceptional set is unit-free in the dense open model, safe recolouring leaves a genuine circular germ centred at an exceptional point blocked by all six original supports. Boundaries use a padded disk. General regularization and exclusion of fully blocked centres remain open. Static checks pass.
+Draft #518 07be2a11: each disk of radius >4 in the dense open (equivalently Baire proper) model forces a unit-distance exceptional pair sharing an original support label. Circular cancellation propagates to an exceptional endpoint or an impossible full circle. The arbitrary-colouring bridge remains open. Static checks pass.
