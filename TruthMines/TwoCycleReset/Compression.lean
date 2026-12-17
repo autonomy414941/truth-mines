@@ -1,4 +1,5 @@
 import TruthMines.TwoCycleReset.Rendezvous
+import TruthMines.CernyCubicResetBound.PinFranklAndAvoiding
 
 /-!
 # Compressing an arbitrary large subset
@@ -9,7 +10,7 @@ cycle. Build a fiber on that specific cycle, and rotate to make two
 of the points enter it.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata TruthMines.CernyCubicResetBound
 
 namespace TruthMines.TwoCycleReset
 

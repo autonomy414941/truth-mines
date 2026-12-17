@@ -10,7 +10,7 @@ one is absorbing. A advances progress at zero. B sends every live
 state to progress zero at its translated position.
 -/
 
-open Function TruthMines.CernyCubicResetBound
+open Function TruthMines.Core.Automata
 
 namespace TruthMines.OddPeriodReset
 

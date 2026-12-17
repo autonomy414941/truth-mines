@@ -10,7 +10,7 @@ corridor position that can enter control state 4 on A. The number
 of surviving points decreases exactly on A with state 0 occupied.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.BinarySinkReset
 

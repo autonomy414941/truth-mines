@@ -36,15 +36,7 @@ structure Feasible (t : ℕ) (p : Q → ℚ) : Prop where
   cap : ∀ x, p x ≤ 2
   edge : ∀ x y, A.AreMergedWithin t x y → p x + p y ≤ 2
 
-lemma push_sum (w : List α) (p : Q → ℚ) :
-    ∑ y, A.pushMap w p y = ∑ x, p x :=
-  sum_fiberwise univ (fun x => A.eval x w) p
-
 variable {A} {t : ℕ} {p : Q → ℚ}
-
-lemma push_nonneg (hp : ∀ x, 0 ≤ p x) (A : Automaton Q α) (w : List α) (y : Q) :
-    0 ≤ A.pushMap w p y :=
-  sum_nonneg fun x _ => hp x
 
 lemma Feasible.push_cap (hp : Feasible A t p) (h : NoTriple A t)
     {w : List α} (hw : w.length ≤ t) (y : Q) : A.pushMap w p y ≤ 2 := by
@@ -79,7 +71,7 @@ lemma feasible_of_push_cap (hp : ∀ x, 0 ≤ p x)
 
 lemma Feasible.push (hp : Feasible A t p) (h : NoTriple A t)
     {u : List α} {r : ℕ} (hu : u.length + r ≤ t) : Feasible A r (A.pushMap u p) := by
-  apply feasible_of_push_cap (push_nonneg hp.nonneg A u)
+  apply feasible_of_push_cap (A.pushMap_nonneg hp.nonneg u)
   intro w hw y
   rw [← A.pushMap_append]
   exact hp.push_cap h (by rw [List.length_append]; omega) y
@@ -87,7 +79,7 @@ lemma Feasible.push (hp : Feasible A t p) (h : NoTriple A t)
 lemma Feasible.sum_le_rank (hp : Feasible A t p) (h : NoTriple A t)
     {w : List α} (hw : w.length ≤ t) :
     ∑ x, p x ≤ 2 * ((A.image univ w).card : ℚ) := by
-  rw [← push_sum A w p]
+  rw [← A.sum_univ_pushMap w p]
   have hz : ∀ y ∈ univ, y ∉ A.image univ w → A.pushMap w p y = 0 := by
     intro y _ hy
     change (∑ x ∈ univ.filter (fun x => A.eval x w = y), p x) = 0

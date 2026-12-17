@@ -10,7 +10,7 @@ positive total flow between every ordered pair of cycles at a cost
 of at most r² words for r cycles, even with an infinite alphabet.
 -/
 
-open Finset TruthMines.CernyCubicResetBound TruthMines.TwoCycleReset
+open Finset TruthMines.Core.Automata TruthMines.TwoCycleReset
 
 namespace TruthMines.BoundedCycleReset
 

@@ -29,7 +29,7 @@ case:
 namespace TruthMines.RegularAutomataReset
 
 open scoped BigOperators
-open TruthMines.CernyCubicResetBound
+open TruthMines.Core.Automata
 
 /-- Dual-complement preimage rank lower bound `max(⌈n / k⌉, ⌈n / (n - k)⌉)`. -/
 def dualRankLower (n k : ℕ) : ℕ :=
@@ -542,7 +542,7 @@ theorem exists_extending_word_of_isRegularWithBound [Nonempty Q] {A : Automaton 
       have hPullCentered :
           pullMap A x (centered y₀) =
             indVec (A.preimage T (x ++ y₀)) - (fun _ : Q => cMean) := by
-        simp [centered, map_sub, pullMap_indVec, preimage_append]
+        simp [centered, map_sub, pullMap_indVec, Automaton.preimage_append]
       rw [hPullCentered]
       simp only [Pi.sub_apply, Finset.sum_sub_distrib, Finset.sum_const, Finset.card_univ,
         nsmul_eq_mul]

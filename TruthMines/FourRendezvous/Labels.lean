@@ -1,4 +1,4 @@
-import TruthMines.CernyCubicResetBound.PinFranklAndAvoiding
+import TruthMines.Core.Automata.Krylov
 
 /-!
 # Short returns cannot respect a nonconstant labeling
@@ -10,7 +10,7 @@ hold even for a reset word. This is the short-word obstruction from §4 of
 [Gu](https://doi.org/10.5281/zenodo.25196201), phrased using labels.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 open scoped Classical
 
 namespace TruthMines.FourRendezvous

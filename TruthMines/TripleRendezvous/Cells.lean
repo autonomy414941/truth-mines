@@ -44,14 +44,8 @@ lemma edge (hs : A.IsSynchronizing) (ht : time A F ≤ t)
 
 variable [Fintype Q] [DecidableEq Q] {T B : ℕ}
 
-lemma pull_append (A : Automaton Q α) (F : Finset Q) (v w : List α) :
-    A.preimage F (v ++ w) = A.preimage (A.preimage F w) v := by
-  ext
-  simp
-
-@[simp] lemma pull_nil (A : Automaton Q α) (F : Finset Q) : A.preimage F [] = F := by
-  ext
-  simp
+alias pull_append := Automaton.preimage_append
+alias pull_nil := Automaton.preimage_nil
 
 lemma time_pull (hs : A.IsSynchronizing) (F : Finset Q) (v : List α) :
     time A (A.preimage F v) ≤ time A F + v.length := by
@@ -98,12 +92,6 @@ lemma time_of_miss {v : List α} {y : Q} (hc : F.card ≤ 2)
   · apply time_le (x := y)
     exact fun z hz => (h ⟨z, hz⟩).elim
 
-private lemma sum_pull (A : Automaton Q α) (p : Q → ℚ) (w : List α) (F : Finset Q) :
-    ∑ y ∈ F, A.pushMap w p y = ∑ z ∈ A.preimage F w, p z := by
-  simp only [Automaton.pushMap, LinearMap.coe_mk, AddHom.coe_mk, Automaton.preimage, sum_filter]
-  rw [sum_comm]
-  simp
-
 /-- Every fast cell has a short avoiding word under the no-triple hypothesis. -/
 lemma avoid_cell (hs : A.IsSynchronizing) (hc : A.IsStronglyConnected)
     (hn : 3 ≤ Fintype.card Q) (h : NoTriple A T) (ht : B + 2 * Fintype.card Q ≤ T)
@@ -127,8 +115,7 @@ lemma avoid_cell (hs : A.IsSynchronizing) (hc : A.IsStronglyConnected)
     exact ho x (A.mem_mergeNeighbors_symm.mp hy)
       (A.mem_image.mpr ⟨z, mem_univ _, mem_singleton.mp (A.mem_preimage.mp hz)⟩)
   have short (w : List α) (hw : w.length ≤ Fintype.card Q) :
-      ∑ y ∈ F, A.pushMap w p y = 2 := by
-    rw [sum_pull]
+      ∑ z ∈ A.preimage F w, p z = 2 := by
     have htime : time A (A.preimage F w) ≤ t :=
       (time_pull hs _ _).trans (Nat.add_le_add hF hw)
     have hsize := card_le_two hs h (htime.trans (by unfold t; omega))
@@ -144,23 +131,11 @@ lemma avoid_cell (hs : A.IsSynchronizing) (hc : A.IsStronglyConnected)
       have py : A.mergeDeg t y ≠ 0 := (card_pos.mpr ⟨x, hx⟩).ne'
       simp [he, hxy, p, px, py]
       norm_num
-  have base : ∑ y ∈ F, p y = 2 := by simpa using short [] (Nat.zero_le _)
   obtain ⟨a, ha⟩ : F.Nonempty :=
     by simpa using hno [] (Nat.zero_le _)
   obtain ⟨u, b, hu⟩ := hs
   obtain ⟨v, hv⟩ := hc b a
-  have hall (z : Q → ℚ) (hz : z ∈ Submodule.span ℚ
-      {z | ∃ w : List α, w.length ≤ Fintype.card Q ∧ z = A.pushMap w p - p}) :
-      ∑ y ∈ F, z y = 0 := by
-    induction hz using Submodule.span_induction with
-    | mem z hz =>
-      obtain ⟨w, hw, rfl⟩ := hz
-      simp only [Pi.sub_apply, sum_sub_distrib, short w hw, base, sub_self]
-    | zero => simp
-    | add z z' _ _ hz hz' => simp [sum_add_distrib, hz, hz']
-    | smul a z _ hz => simp [← mul_sum, hz]
-  have he := hall _ (mem_short_variations A p (u ++ v))
-  simp only [Pi.sub_apply, sum_sub_distrib, base, sum_pull, sub_eq_zero] at he
+  have he := A.sum_preimage_eq_of_short p F short (u ++ v)
   have hu' : A.preimage F (u ++ v) = univ := by ext; simp [hu, hv, ha]
   rw [hu'] at he
   have hp : (Fintype.card Q : ℚ) ≤ ∑ x, p x := by

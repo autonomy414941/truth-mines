@@ -3,7 +3,7 @@ import Mathlib.Data.Finset.Image
 import Mathlib.Data.Fintype.Card
 import Mathlib.Data.Fintype.Pigeonhole
 import Mathlib.Logic.Function.Iterate
-import TruthMines.CernyCubicResetBound.AutomataAndCorank
+import TruthMines.Core.Automata.Basic
 
 /-!
 # Automata with Coinciding Cycles and Permutation-Inversion Duality
@@ -17,7 +17,7 @@ permutation inversion.
 
 namespace TruthMines.CoincidingCyclesReset
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 section CycleModel
 

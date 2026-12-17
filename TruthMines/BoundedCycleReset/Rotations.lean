@@ -9,7 +9,7 @@ The list of residues keeps multiplicities, even when different lists
 give the same rotation. The length bound does not use a common period.
 -/
 
-open Finset TruthMines.CernyCubicResetBound TruthMines.TwoCycleReset
+open Finset TruthMines.Core.Automata TruthMines.TwoCycleReset
 
 namespace TruthMines.BoundedCycleReset
 

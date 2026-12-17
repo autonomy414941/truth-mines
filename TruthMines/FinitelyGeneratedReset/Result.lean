@@ -4,7 +4,7 @@ import TruthMines.FinitelyGeneratedReset.Necessity
 # Counterexamples to the proposed n−1 bound for finitely generated automata
 -/
 
-open TruthMines.CernyCubicResetBound
+open TruthMines.Core.Automata
 
 namespace TruthMines.FinitelyGeneratedReset
 

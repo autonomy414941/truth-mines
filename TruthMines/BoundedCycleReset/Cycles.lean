@@ -8,7 +8,7 @@ cycles are disjoint. Thus an upper bound on the number of disjoint
 nonempty forward-invariant sets counts cycles, including fixed points.
 -/
 
-open Finset TruthMines.CernyCubicResetBound TruthMines.TwoCycleReset
+open Finset TruthMines.Core.Automata TruthMines.TwoCycleReset
 
 namespace TruthMines.BoundedCycleReset
 

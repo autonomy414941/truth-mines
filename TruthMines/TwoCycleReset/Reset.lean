@@ -14,7 +14,7 @@ at rank r. This combines the pair bound and the inverse-square bound
 without a separate cut at a rounded rank.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.TwoCycleReset
 

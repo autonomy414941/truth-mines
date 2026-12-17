@@ -8,7 +8,7 @@ the middle point weight `2L+1`. Every block has length at least the
 weight it loses. A final run of `false` letters cannot clear a target.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.AvoidingLower
 

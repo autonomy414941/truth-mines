@@ -9,7 +9,7 @@ the total integer weight. All short word lengths are measured in
 blocks, with the identity always permitted.
 -/
 
-open Finset TruthMines.CernyCubicResetBound TruthMines.TwoCycleReset
+open Finset TruthMines.Core.Automata TruthMines.TwoCycleReset
 
 namespace TruthMines.BoundedCycleReset
 
@@ -23,7 +23,7 @@ def Hit (A : Automaton Q α) (X : ι → Finset Q) (t : ℕ) (x : ι → ℕ) :=
 lemma Hit.prepend {t : ℕ} {v : List α} (hv : v.length ≤ width Q ι * t) (y : Q)
     (w : List α) (hw : w.length ≤ width Q ι) :
     Hit A X (t+1) (counts X (A.preimage (A.preimage {y} v) w)) := by
-  refine ⟨w++v,y,?_,by rw [pre_append]⟩
+  refine ⟨w++v,y,?_,by rw [Automaton.preimage_append]⟩
   rw [List.length_append,mul_add,mul_one]
   omega
 

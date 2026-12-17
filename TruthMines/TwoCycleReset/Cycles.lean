@@ -1,4 +1,4 @@
-import TruthMines.CernyCubicResetBound.AutomataAndCorank
+import TruthMines.Core.Automata.Basic
 
 /-!
 # Letters with at most two cycles
@@ -10,7 +10,7 @@ component. In particular there is no restriction on the trees feeding
 the cycles or on the number of states on either cycle.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.TwoCycleReset
 

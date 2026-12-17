@@ -5,7 +5,7 @@ Each state can reach the sink. Concatenating suitable words
 synchronizes the whole automaton, since the sink is absorbing.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.OddPeriodReset
 

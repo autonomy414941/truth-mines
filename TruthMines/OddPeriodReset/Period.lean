@@ -10,7 +10,7 @@ of a word every state is comparable to its image. A periodic point of
 an order-preserving map cannot move to a distinct comparable point.
 -/
 
-open Function TruthMines.CernyCubicResetBound
+open Function TruthMines.Core.Automata
 
 namespace TruthMines.OddPeriodReset
 

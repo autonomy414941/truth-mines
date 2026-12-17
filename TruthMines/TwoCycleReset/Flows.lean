@@ -10,7 +10,7 @@ flow vectors. If they all lie on one line, just ensure both entries
 of the sum are positive.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.TwoCycleReset
 

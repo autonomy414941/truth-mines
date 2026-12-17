@@ -51,7 +51,7 @@ lemma free_step (h : Parameters s u) (hn : d < n) (H : Fiber s z w t d) (b : Boo
     left
     refine ⟨0,t,le_rfl,?_⟩
     intro x
-    rw [CernyCubicResetBound.Automaton.eval_cons,H]
+    rw [Core.Automata.Automaton.eval_cons,H]
     have he (y : ZMod n) : ¬ EulerianBinary.arc n 0 (↑(0:ℕ)) y := by
       rintro ⟨_,_,_,_⟩
       omega

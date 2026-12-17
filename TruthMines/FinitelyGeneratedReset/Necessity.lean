@@ -8,7 +8,7 @@ pairs still need to be merged and which suffix of the past led to
 that obligation. Split off the next gap and proceed by induction.
 -/
 
-open TruthMines.CernyCubicResetBound
+open TruthMines.Core.Automata
 
 namespace TruthMines.FinitelyGeneratedReset
 

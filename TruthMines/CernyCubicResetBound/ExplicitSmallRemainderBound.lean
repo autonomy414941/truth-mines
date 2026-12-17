@@ -27,6 +27,8 @@ for **every** state count `n ≥ 1` with a small `O(n^2)` remainder:
 
 namespace TruthMines.CernyCubicResetBound
 
+open TruthMines.Core.Automata
+
 open scoped BigOperators
 
 /-! ### Exact short-word dyadic length and single-crossover Shitov monotonicity -/
@@ -206,7 +208,7 @@ def apBinsQuad (dHi apSteps : ℕ) : List (ℕ × ℕ) → ℚ
         (apSteps : ℚ) / 15376) +
         apBinsQuad dHi apSteps rest
 
-lemma Automaton.sum_corankGap_single_ap_bin_le {Q α : Type*}
+lemma _root_.TruthMines.Core.Automata.Automaton.sum_corankGap_single_ap_bin_le {Q α : Type*}
     [Fintype Q] [DecidableEq Q] [Nonempty Q]
     (A : Automaton Q α) (hSC : A.IsStronglyConnected) (hSync : A.IsSynchronizing)
     {dHi apSteps bLo bHi : ℕ}
@@ -375,7 +377,7 @@ lemma Automaton.sum_corankGap_single_ap_bin_le {Q α : Type*}
           (apSteps : ℚ) * (n : ℚ) := by ring
   linarith
 
-lemma Automaton.sum_corankGap_ap_bins_le {Q α : Type*}
+lemma _root_.TruthMines.Core.Automata.Automaton.sum_corankGap_ap_bins_le {Q α : Type*}
     [Fintype Q] [DecidableEq Q] [Nonempty Q]
     (A : Automaton Q α) (hSC : A.IsStronglyConnected) (hSync : A.IsSynchronizing)
     {dHi apSteps pStart pEnd : ℕ} (bins : List (ℕ × ℕ))
@@ -411,7 +413,7 @@ lemma Automaton.sum_corankGap_ap_bins_le {Q α : Type*}
       dsimp [apBinsCubic, apBinsQuad]
       linarith
 
-lemma Automaton.sum_corankGap_pf_to_half_le {Q α : Type*}
+lemma _root_.TruthMines.Core.Automata.Automaton.sum_corankGap_pf_to_half_le {Q α : Type*}
     [Fintype Q] [DecidableEq Q] [Nonempty Q]
     (A : Automaton Q α) (hSync : A.IsSynchronizing)
     {pEnd : ℕ} (hLargeN : 15376 ≤ Fintype.card Q)
@@ -488,7 +490,7 @@ def crossoverPrefixQuad (vf dHi apSteps : ℕ) (bins : List (ℕ × ℕ)) : ℚ 
   let apQ := 1 + apBinsQuad dHi apSteps bins + 1 / 2
   max shQ apQ
 
-lemma Automaton.minCorankLength_half_le_crossover {Q α : Type*}
+lemma _root_.TruthMines.Core.Automata.Automaton.minCorankLength_half_le_crossover {Q α : Type*}
     [Fintype Q] [DecidableEq Q] [Nonempty Q]
     (A : Automaton Q α) (hSC : A.IsStronglyConnected) (hSync : A.IsSynchronizing)
     (v : List α) {vf dHi cLo pStar apSteps pEnd : ℕ} (bins : List (ℕ × ℕ))
@@ -585,7 +587,7 @@ lemma Automaton.minCorankLength_half_le_crossover {Q α : Type*}
 
 /-! ### Suffix modes (`NoStrip` and `Strip`) and large-`n` budget conversion -/
 
-lemma Automaton.sum_corankGap_half_to_top_le {Q α : Type*}
+lemma _root_.TruthMines.Core.Automata.Automaton.sum_corankGap_half_to_top_le {Q α : Type*}
     [Fintype Q] [DecidableEq Q] [Nonempty Q]
     (A : Automaton Q α) (hSync : A.IsSynchronizing)
     (hLargeN : 15376 ≤ Fintype.card Q) :
@@ -654,7 +656,7 @@ def noStripCertOk (vf dHi cLo pStar apSteps pEnd : ℕ) (bins : List (ℕ × ℕ
   let totQ := crossoverPrefixQuad vf dHi apSteps bins + 1
   totC ≤ 41 / 250 ∧ totQ - (41 / 250 - totC) * 15376 ≤ 41
 
-lemma Automaton.resetThreshold_le_noStrip_word {Q α : Type*}
+lemma _root_.TruthMines.Core.Automata.Automaton.resetThreshold_le_noStrip_word {Q α : Type*}
     [Fintype Q] [DecidableEq Q] [Nonempty Q]
     (A : Automaton Q α) (hSC : A.IsStronglyConnected) (hSync : A.IsSynchronizing)
     {stepIdx vf dHi cLo pStar apSteps pEnd : ℕ} (bins : List (ℕ × ℕ))
@@ -786,7 +788,7 @@ lemma fixed_strip_cube_rounding_tight_le {uA uB idxARat idxBRat nRat capCoeff li
   have hNSqPos : 0 ≤ nRat ^ 2 := sq_nonneg _
   linarith
 
-lemma Automaton.resetThreshold_le_strip_word {Q α : Type*}
+lemma _root_.TruthMines.Core.Automata.Automaton.resetThreshold_le_strip_word {Q α : Type*}
     [Fintype Q] [DecidableEq Q] [Nonempty Q]
     (A : Automaton Q α) (hSC : A.IsStronglyConnected) (hSync : A.IsSynchronizing)
     {stepIdx vf dHi subLow subHigh nextHigh pStar apSteps pEnd : ℕ}
@@ -1128,7 +1130,7 @@ macro "apply_strip_word " hSC:ident hSync:ident hLargeN:ident
             apBinsCubic, apBinsQuad, apBinCap, shitovWeight])
       $hShortHyp $hLoHyp $hHiHyp $hNextHyp)
 
-private lemma Automaton.resetThreshold_le_41_over_250_below_68 {Q α : Type*}
+private lemma _root_.TruthMines.Core.Automata.Automaton.resetThreshold_le_41_over_250_below_68 {Q α : Type*}
     [Fintype Q] [DecidableEq Q] [Nonempty Q]
     (A : Automaton Q α) (hSC : A.IsStronglyConnected) (hSync : A.IsSynchronizing)
     (hLargeN : 15376 ≤ Fintype.card Q)
@@ -1367,7 +1369,7 @@ private lemma Automaton.resetThreshold_le_41_over_250_below_68 {Q α : Type*}
 /-- **Unconditional All-`n` Small-Remainder Bound (Strongly Connected Case)**:
 every strongly connected synchronizing DFA on `n ≥ 1` states satisfies
 `resetThreshold ≤ (41 / 250) n^3 + 41 n^2`. -/
-theorem Automaton.stronglyConnected_resetThreshold_le_41_over_250 {Q α : Type*}
+theorem _root_.TruthMines.Core.Automata.Automaton.stronglyConnected_resetThreshold_le_41_over_250 {Q α : Type*}
     [Fintype Q] [DecidableEq Q] [Nonempty Q]
     (A : Automaton Q α) (hSC : A.IsStronglyConnected) (hSync : A.IsSynchronizing) :
     (A.resetThreshold : ℚ) ≤
@@ -1581,7 +1583,7 @@ theorem Automaton.stronglyConnected_resetThreshold_le_41_over_250 {Q α : Type*}
 for EVERY synchronizing deterministic finite automaton `A` on `n ≥ 1` states over an arbitrary
 alphabet (with NO strong connectivity assumption),
 `resetThreshold(A) ≤ (41 / 250) n^3 + 42 n^2` (`= 0.164 n^3 + 42 n^2`). -/
-theorem Automaton.resetThreshold_le_41_over_250 {Q α : Type*}
+theorem _root_.TruthMines.Core.Automata.Automaton.resetThreshold_le_41_over_250 {Q α : Type*}
     [Fintype Q] [DecidableEq Q] [Nonempty Q]
     (A : Automaton Q α) (hSync : A.IsSynchronizing) :
     (A.resetThreshold : ℚ) ≤
@@ -1666,5 +1668,22 @@ theorem explicit_bound_lt_hong_leading {n : ℕ} (hn : 38383 ≤ n) :
   linarith [show ((8242 / 49923 - 41 / 250 : ℚ) * (n : ℚ) - 42) * (n : ℚ) ^ 2 =
     (8242 / 49923 : ℚ) * (n : ℚ) ^ 3 -
       ((41 / 250 : ℚ) * (n : ℚ) ^ 3 + 42 * (n : ℚ) ^ 2) by ring]
+
+
+namespace Automaton
+
+export TruthMines.Core.Automata.Automaton (
+  sum_corankGap_single_ap_bin_le
+  sum_corankGap_ap_bins_le
+  sum_corankGap_pf_to_half_le
+  minCorankLength_half_le_crossover
+  sum_corankGap_half_to_top_le
+  resetThreshold_le_noStrip_word
+  resetThreshold_le_strip_word
+  stronglyConnected_resetThreshold_le_41_over_250
+  resetThreshold_le_41_over_250
+)
+
+end Automaton
 
 end TruthMines.CernyCubicResetBound

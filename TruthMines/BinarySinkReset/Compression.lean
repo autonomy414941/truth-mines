@@ -9,7 +9,7 @@ at most one point. The word left over must still send every initial
 ordinary point through the entrance to the path.
 -/
 
-open Finset Function TruthMines.CernyCubicResetBound
+open Finset Function TruthMines.Core.Automata
 
 namespace TruthMines.BinarySinkReset.Body
 

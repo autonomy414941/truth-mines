@@ -9,7 +9,7 @@ unit if it is outside the path. A can reduce this cost only at zero.
 B can reduce it only at the unique position translating to zero.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.OddPeriodReset
 

@@ -5,7 +5,7 @@ Access to the distinguished position suffices for synchronization
 after attaching the path.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.BinarySinkReset.Body
 

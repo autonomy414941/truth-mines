@@ -79,6 +79,13 @@ For an example, see the [12D profile](UnitDistanceDensity12D/SphericalTwelveProf
 | [Core/TolerantPartition.lean](Core/TolerantPartition.lean) | Tolerant Tverberg partitions of finite point sets in $\mathbb{R}^d$ and exact `ENat` threshold definitions |
 | [Core/OrderStatisticTuran.lean](Core/OrderStatisticTuran.lean) | Hypergraph Turán $(n, s, r)$-systems, Katona–Nemetz–Simonovits monotonicity, order-statistic segment surgery, and calibrated bipartite double-counting |
 
+### Finite automata and synchronization
+
+| Module | Role |
+| --- | --- |
+| [Core/Automata/Basic.lean](Core/Automata/Basic.lean) | Complete deterministic finite automata (`Automaton`), word evaluation, subset image/preimage calculus, reset words and reset threshold (`resetThreshold`), single-letter merge existence, sink strongly connected component reduction (`sinkFinset`, `sinkAutomaton`), and the corank-length / corank-gap / generalized-corank hierarchy |
+| [Core/Automata/Krylov.lean](Core/Automata/Krylov.lean) | Rational subset indicators (`indicatorVec`), linear pushforward operators (`Automaton.pushMap`) and pushforward-preimage duality, rational Krylov difference-variation filtrations (`Automaton.variations`, `orbit_growth`, `mem_short_variations`), subset-transversal subspace stabilization, and short-to-global preimage-sum propagation (`sum_preimage_eq_of_short`) |
+
 ### Analysis, probability and algebra
 
 | Module | Role |

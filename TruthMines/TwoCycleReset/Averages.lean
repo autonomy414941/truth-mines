@@ -10,7 +10,7 @@ two rotation averages implies equality for all short words. The
 variation lemma then forces an extremal value of the score.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.TwoCycleReset
 

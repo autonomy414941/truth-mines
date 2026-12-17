@@ -6,7 +6,7 @@ import TruthMines.OddPeriodReset.Synchronizes
 # Quadratic reset lengths with a logarithmic common odd exponent
 -/
 
-open Function TruthMines.CernyCubicResetBound
+open Function TruthMines.Core.Automata
 
 namespace TruthMines.OddPeriodReset
 

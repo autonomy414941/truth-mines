@@ -11,7 +11,7 @@ improving the `6 n` bound of Ruszil (DLT 2023, Lemma 5).
 
 namespace TruthMines.CoincidingCyclesReset
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 section SubalphabetConnectivity
 
