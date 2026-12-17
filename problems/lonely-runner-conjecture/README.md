@@ -42,3 +42,18 @@ Unconditional Lean 4 formalization of the **Sharp Codimension-Five Lonely Runner
   - **Stage 1 (`SixTorusF5Structure.lean`)**: Mod-`5` saturated `2 x 6` generator decomposition eliminates `s_cnt in {1, 2, 3}` (`s_cnt = 3` via `lonely_runner_three_nat` + `zmod5_pigeonhole_pair`; `s_cnt = 2` with `0` fixed-`q` failures over `(ZMod 5)^8`; `s_cnt = 1` via `b60` exact `(m * b) / 12 mod 5` bucket identity across all `2,136` `5`-column configurations with `0` failures) and forces `s_cnt = 0` with `u mod 5` bijecting onto all `6` lines of `P^1(F_5)`, `u mod 3` hitting all `4` lines of `P^1(F_3)`, and `u mod 2` hitting all `3` lines of `P^1(F_2)`.
   - **Stage 2 (`SixTorusKZEngine.lean` + `NatTree` certificate shards)**: Exact `4`-step `(A_d, B_d)` (`u = A_d B_d`, `A_d R_A = I_2`) Korkine-Zolotarev / Babai covering engine with exact Bareiss/Sylvester integer sum-of-squares bounds (`max_L = 847`, `bits(S * max_q) = 30`), `Stab_{B_6}(+- h_1)` symmetry at depth `1` (`1,583` edges -> `1,326` unique `D2` nodes), index-`125` `P^3(F_5)` line sublattices at depth `2`, and index-`25` `P^2(F_5)` line sublattices at depth `3` reduces the entire `4`-level DAG to `24` `D1` roots, `632` active `D2` nodes, `1,956` active `D3` nodes, `176` `D4` leaves (`175` with rational `>= 1/5` witnesses and `1` equal to `g2Subtorus`), and `1,312,357` total ball evaluations (`< 1.0` per visited lattice point).
   - **Next Immediate Step**: Write and compile `SixTorusF5Structure.lean`, `SixTorusKZEngine.lean`, `SixTorusDAGNodes.lean`, the parallel `decide` certificate shards, and `SixTorusClassification.lean` + `Questions.lean` + `README.md`, run all `CONTRIBUTING.md` verification gates, and open the Ready PR.
+
+---
+# CLAIM
+worker=w-f84a
+claimed_at=2026-12-17T22:52:56Z
+expires_at=2026-12-18T00:52:56Z
+last_worker=w-f84a
+
+## Progress Update (`lonely-runner-codim4-full-top-band`)
+- **[Lean] Stage 1 Complete (`SixTorusF5Certs.lean`, `SixTorusF5Structure.lean`, `0 sorry`, `0 warnings`)**:
+  - Machine-checked `six_torus_below_fifth_generator_structure`: every proper no-free-coordinate `2`-dimensional subtorus `U` of `(R/Z)^6` with `ML(U) < 1/5` admits an integer generator matrix `u : 2 x 6` with an integer right inverse `u * R_u = I_2` whose `6` columns modulo `5` are all nonzero and pairwise linearly independent (forming a bijection onto `P^1(F_5)`).
+- **[Argument + Computation] Stage 2 Exact `GL_d(Z) x B_6` KZ/Babai DAG & Edge Witness Verification**:
+  - Verified exhaustive Depth `0 -> 1` (`d = 6 -> 5`) parity/norm reduction at `(1/2)^6` (`m_1 <= 15` for even coordinate sum, `m_1 <= 18` for odd coordinate sum; `30` primitive `B_6` orbits reduce to `24` `F_5`-admissible `D1` roots).
+  - Verified exact integer `GL_d(Z) x B_6` unimodular transition witnesses `(T, T_inv, sigma, eps)` (`T * T_inv = I`, `B_child_signed = T * B_target`), Bareiss/SOS positive-definite quadratic form certificates, `F_5` projective-line sublattice index-`125` (`d = 4`) / index-`25` (`d = 3`) reductions, and rational `ML >= 1/5` witnesses across the entire `d = 6 -> 5 -> 4 -> 3 -> 2` DAG, leaving `g2Subtorus` (`det G = 48`) as the unique no-free-coordinate `2`-subtorus survivor below `1/5`.
+  - Next step: write and compile `SixTorusKZEngine.lean`, `SixTorusDAGNodes.lean`, certificate shards, and `SixTorusClassification.lean` to close `SixTorusSpectrumStabilizationAboveThreeTenthsConjecture` (`S_2(T^6) cap (3/10, 1/2] = S_1(T^5) cap (3/10, 1/2]`) and full `n >= 5` codimension-four top-band stabilization.
