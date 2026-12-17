@@ -219,3 +219,5 @@ function run(region,emit){
 }
 
 run([dn(-.432),up(-.42),dn(.001),up(.008)],(n,h)=>console.log('reciprocal overlap rectangle:',n,'tests; maximum depth',h));
+for(const [a,b] of [[-.432,-.430],[-.423,-.420]])
+ run([dn(a),up(b),0,up(.001)],(n,h)=>console.log('real-axis connection:',n,'tests; maximum depth',h));

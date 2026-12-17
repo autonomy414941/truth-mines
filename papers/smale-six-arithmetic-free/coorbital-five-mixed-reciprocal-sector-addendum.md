@@ -37,3 +37,14 @@ Replay `node verify-coorbital-mixed-reciprocal-sector.js`.
 This author verification is a step toward joining the
 intermediate coverage, not independent review or a general
 six-body finiteness result.
+
+## Two connections to the real axis
+
+The same certificate now joins the upper rectangular sector to
+the real trace through the two closed strips
+`[-.432,-.430]+i[0,.001]` and
+`[-.423,-.420]+i[0,.001]`. The replay checks every sheet on
+both strips, including the exact real boundary. Reflection gives
+the corresponding lower strips. This does not assert coverage
+in the central interval between the two strips, which contains
+the original degree drop.
