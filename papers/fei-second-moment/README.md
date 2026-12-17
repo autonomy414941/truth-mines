@@ -252,3 +252,44 @@ The same comparison, integrated against t^(q-2) dt on (0,infinity),
 gives E D^q <= 2^(2-q) E s^q for 1<q<2. It does not settle the
 robust sensitivity conjecture on high moments. Constant functions
 are immediate in all of these estimates.
+
+
+## A rare high-degree component separates the displayed bounds
+
+Let w grow, put p=2^(-w), and let B be the sign of the OR of m=2^w
+independent w-bit AND blocks. Independently, let A be the indicator
+of the all-ones assignment on g=6w bits and P the parity on L=2^(4w)
+further bits. Put F=B G, where G=1-A+AP. This example compares
+upper-bound expressions; it is not a lower bound on Fourier entropy.
+
+Write a=2^(-g). The squared spectrum of G has mass (1-a)^2 at the
+empty set, a^2 at each nonempty set of gate coordinates without
+payload, and a^2 at each set consisting of the full payload plus an
+arbitrary gate subset. In particular the total payload mass is a,
+I(G)=a(g+L), and M2(G) is of order a L^2=2^(2w).
+
+For B, each individual influence is 2p(1-p)^(m-1), so I(B) is of
+order w. Its second moment is O(w^2): off the empty set, its squared
+spectrum equals four times that of a product of the complementary
+block indicators. Normalizing the product squared law produces
+independent block degrees, each at most w and positive with
+probability p (since a complementary block indicator has squared norm
+1-p and nonempty spectral mass p(1-p)). Thus the second moment is
+at most 4w^2[mp+m(m-1)p^2]. Independence of B and G makes the degree
+of F a sum of independent degrees, giving I(F) of order w and M2(F)
+of order 2^(2w). The B bits alone contribute order w^2 to Han's
+influence-profile expression. The gate contributes O(a g log(1/a))
+and the payload O(a L log(1/a)), so the full expression is also
+of order w^2.
+
+Now let r=floor(2^(w/2)). If the payload is present, the degree
+exceeds r. On its absence, the second moment of the combined degree
+is O(w^2) because the gate degree is at most 6w. Therefore the low
+second moment is O(w^2), and the high first moment is
+O(w^2/r+a L), the former term by D 1_{D>r} <= D^2/r on the
+no-payload branch, and the latter by independence and the payload
+length. Since ln(en)=O(w), the square-root cutoff expression is
+O(w^(3/2)), the iterated cutoff expression O(w ln w), and the
+uncut square-root expression has order 2^w sqrt(w). In particular,
+the rare large degree is not charged uniformly to low degrees
+by the cutoff bounds. No lower bound for actual entropy is inferred.
