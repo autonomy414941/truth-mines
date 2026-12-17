@@ -6,3 +6,8 @@ Determine the full slow fluctuation–dissipation relation, the limiting suscept
 
 * Proposed approach, argument to test. Obtain a sharp first response moment in the cubic case by comparing the positive slow root frame on nested prefixes of a limiting center to its universal kernel. Use the Volterra equation for integrated response to turn this into a sharp mass bound, excluding escape to zero correlation. Test whether the same mechanism resolves chronological order.
 
+## Strategy update
+
+* Argument to verify. For every p=m+1≥3, prove a sharp one-sided distribution law for the low-temperature slow response. In normalized variables a=C/q and dμ=R du/((1−q)√m), the predicted cumulative energy below any 0<c<1 is (m−1)c^(m+1)/((m+1)√m). I obtain this as a candidate lower bound simultaneously at every cutoff. Layer integration would also give the sharp susceptibility lower bound for all p. The chronological upper bound remains separate.
+* Argument. Grade the causal tensors by maximum leaf time, spreading the initial leaf continuously before time zero. Projection to earlier leaves commutes with the graft. On the unit scale the energy cap is K=2√m/(m+1). For a near-maximizer the energy of the prefix of norm h is close to K h^(m+1). For two near-maximizers the Gram determinant of their prefixes must be small until the prefix overlap is almost the whole overlap. Test the response frame on two prefixes of norms 0<h<k<c. Subtract the second test times (h/k)^(2m) so contributions at high correlations cancel, divide by 1−(h/k)^(2m), then approach c. Seek a finite quantitative inequality as well as an asymptotic theorem with the prior stationary-limit inputs stated explicitly.
+
