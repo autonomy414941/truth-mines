@@ -34,8 +34,12 @@ DB(6,6,0): base CNF alone UNSAT (0 learned; cnf sha = manifest base).
 - DB(6,12,0) W7 fresh: UNSAT-VERIFIED (122 iters/10,429 pairs; static
   UNSAT 1646.3s; cnf 8c29161e...6766, drat 52af6dc3...fa3f 119MB)
   => W*(6,12)=7 exactly. Pairs: results/turn2/DB_6_12_0_w7.learned.json.
-- DB(8,10,0) seeded: CEGAR UNSAT iter94/6,504 new pairs, static verify
-  running at log time.
+- DB(8,10,0) seeded: UNSAT-VERIFIED (94 iters, 13,714 learned incl.
+  7,210 seeds; static UNSAT 1835.6s; cnf 72c97a1f...55ce, drat
+  61b16652...0714 142MB). Pairs: results/turn2/DB_8_10_0_full.learned.json.
+  With DB(6,12,0) above, both n=17 even-even figure-eights are now
+  independently refuted end-to-end (own CEGAR + drat-trim, no upstream
+  proof artifacts).
 - (pending at checkpoint 17:30) DB(6,12,0) seeded iter47/3951 pairs,
   DB(8,10,0) seeded iter76/5507, DB(6,14,0) fresh iter54/7949,
   DB(8,12,0) fresh iter89/11454, DB(6,12,0) W6 fresh iter60/4544,
