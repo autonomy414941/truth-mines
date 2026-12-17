@@ -54,7 +54,7 @@ propext/Classical.choice/Quot.sound only); `check_submission.py` PASS.
 
 ## Independent computation (exact, cross-checks the Lean statements)
 
-`/tmp/ca20_check.py` on the worker (sympy, exact GF arithmetic):
+exact verification script (sympy, exact GF arithmetic):
 - (4,5): resultants of quartic profile over F5; Groebner basis;
   exhaustive F25 evaluation: exactly 49 = 2*25-1 solutions, all in
   families A/B. The three resultants agree (up to factors u, v, w^2
