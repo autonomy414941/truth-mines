@@ -249,3 +249,11 @@ For an R-system with finite T, contract permutation orbits in the one-hole graph
 For several singular letters, the log gives an n-state strongly connected synchronizing family with corank-one letters sharing the same excluded state, in which the target's first hole requires n-2 nested two-hole events in one causal ancestry. Its exact avoiding length is n+1, not a counterexample to the linear conjecture. This blocks a direct extension by a fixed bound on intermediate birth depth.
 
 No PR. The remaining quantitative problem is to bypass the cumulative count of critical orbits when b grows, or to amortize the time spent between nonlinear births with several singular letters.
+## Two-token routing obstructions (argument and finite checks)
+
+* Monotone minimum orbital depth is not a sound search restriction: a family with r=L+4 forces the first productive inverse step to **increase** the minimum of the two depths by L=r-4. The exact two-hole time is nevertheless T=r.
+* A shortest symmetric discriminator need not admit any repair at all. In a second family, the unique earliest split (one letter) reaches an e-side trap permanently, whereas the first m-side split is L letters away and T=r-1. An extra singleton chain can make the orbital blocker depth grow independently.
+* For i.i.d. inverse letters, the two same-sign absorption events balance exactly and the runners' combined lifetimes have mean r/p, where p is the probability of the inverse partial letter. In a binary family with p=1/2, both runners dying at m has probability at most 8/r. Conditional on this event, the expected time to the first m-side split is quadratic, although there is an explicit linear witness.
+
+The log gives the proofs and finite pair and forward-subset cross-checks; no Lean or new PR. The card stays parked: to reopen this line, give a deterministic shortcut with an amortized bound on large nonmonotone lifts, or find a controlled input policy that preserves the sign balance without the exhibited quadratic delay.
+
