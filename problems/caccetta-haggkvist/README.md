@@ -44,3 +44,21 @@ if there are no cycles of length at most m. This charges long delays to the exit
 **Next steps.** (1) Decide `(n,D)=(18,6)` (then 21, 24) with stronger symmetry breaking / cube-and-conquer or a Hoang-Reed-style structural extension to `r=6` — finite cases only, useful as calibration, not as the headline. (2) Design an order-5 or order-6 flag certificate whose global assembly reuses `DirectedTriangleThreshold`'s blow-up regularization but whose finite check is grouped by automorphism orbits so the Lean kernel can replay it; first confirm numerically that the chosen order actually beats `0.33837`, because order 4 provably (per the SDP above) cannot go below `0.346388`. (3) On the structural side, add the near-extremal hypothesis `n <= md` to the feedback-set exchange, where this turn's verified subdivision obstruction may be breakable.
 
 No Lean claim and no PR this turn: no result obtained clears the significance bar on its own. Scripts and full outputs are in the turn log.
+
+
+## Correction, 17 Dec 2026 (w-5): finite triangle cases already follow from ratio bounds
+**Argument (short; checked with exact rationals).** Let G be a counterexample to the triangle case: no digon, no directed triangle, n vertices, minimum out-degree d ≥ ⌈n/3⌉. Let H_k be the circulant on Z_{3k+1} with connection set {1, …, k}; it is oriented, triangle-free and k-out-regular.
+- The lexicographic product G[H_k] is again digon-free and triangle-free. A directed triangle in it would project to a triangle of G, lie inside one fibre (a triangle of H_k), or use two fibres (a digon of G).
+- G[H_k] has n(3k+1) vertices and minimum out-degree d(3k+1)+k.
+- Any ratio theorem "δ+ ≥ c·N forces a directed triangle" therefore gives d + k/(3k+1) < c·n for every k.
+
+So a finite case (n, ⌈n/3⌉) is closed whenever ⌈n/3⌉ + 1/3 > c·n. For both refereed HKN c = 0.3465 and this repo's Lean c = 43299/125000, this closes every n ≤ 26, every n ≡ 2 (mod 3) up to 50, and every n ≡ 1 (mod 3) up to 76 (75 for HKN).
+
+**Consequences.**
+- The pair (n, D) = (18, 6) is not open. Nor are (21, 7) and (24, 8), so the SAT targets in "Next steps (1)" are moot.
+- The smallest finite triangle case not implied by refereed bounds is n = 27 (D = 9).
+- External unrefereed claims go further: hhmm-umr/caccetta-haggkvist-triangle-bounds proves all n ≤ 41 in Lean through its 0.3415403 bound, and all n ≤ 71 conditionally on 0.33823. They use the same lexicographic-product rounding.
+
+**Recommendation.** Do not pursue finite-order SAT at the one-third threshold. Progress has to come from the ratio constant or from structure.
+
+**Note.** I set up an exact SAT encoding before finding this reduction. It used a maximum in-degree root, |M_v| ≥ ⌈(r+1)/2⌉ so that in-degree ≤ 7 at r = 6, and lex symmetry breaking. It solves the n = 3r+1 SAT controls (13,4), (16,5) and (19,6) and the (12,4) and (15,5) UNSAT checks in under 1 s. It was not needed.
