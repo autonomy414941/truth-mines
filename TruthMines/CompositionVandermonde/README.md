@@ -2,19 +2,24 @@
 
 In each test of a $q$-ary compositional multiple-access channel (B–MAC), every item carries one of $q$ labels and the channel outputs the multiplicity histogram of the $h$ active items. A code of $M$ items and $n$ tests is $h$-separable (`Composition.Separates h f`) when distinct $h$-subsets of items produce distinct $n$-tuples of histograms. Let $R(h, q)$ denote the limsup of $(\ln M) / n$ as $n \to \infty$ (all logarithms in nats).
 
-[D'yachkov, Polyanskii, Shchukin and Vorobyev, Sections II.D and III.F–G](https://arxiv.org/pdf/1701.06085#page=5) (*IEEE Transactions on Information Theory* 65(6), 3738–3750, 2019) state the multinomial Shannon-entropy upper bound (`Composition.benchmark q h`)
+[D'yachkov, Polyanskii, Shchukin and Vorobyev, Sections II.D and III.F–G](https://arxiv.org/pdf/1701.06085#page=5) (*IEEE Transactions on Information Theory* 65(6), 3738–3750, 2019) state the multinomial Shannon-entropy upper bound (`Composition.benchmark q h`, their Eq. (18))
 
 $$
-C(h, q) = \frac{1}{h} H\bigl(\mathrm{Multinomial}(h; 1/q, \dots, 1/q)\bigr)
-= \frac{(q - 1) \ln(2 \pi h / q) - \ln q + (q - 1) + o(1)}{2 h}
+C(h, q) = \frac{1}{h} H\bigl(\mathrm{Multinomial}(h; 1/q, \dots, 1/q)\bigr),
 $$
 
-(their Eq. (18)), quote the leading-order fixed-$q$ bounds $\frac{(q - 1)\ln h}{4 h}(1 + o(1)) \le R(h, q) \le \frac{(q - 1)\ln h}{2 h}(1 + o(1))$ in Section III.F, and highlight the challenge of improving the entropy upper bound $C(h, q)$ at fixed $q$ and large $h$ (noting that their general graph bound Eq. (19) improves on $C(h, q)$ only in the opposite regime of large $q$ and fixed $h$).
+quote the leading-order fixed-$q$ bounds $\frac{(q - 1)\ln h}{4 h}(1 + o(1)) \le R(h, q) \le \frac{(q - 1)\ln h}{2 h}(1 + o(1))$ in Section III.F (citing Egorova and Potapova, *Problems of Information Transmission* 54(2), 116–123, 2018 for $q > 2$, where the upper bound is again the unimproved entropy bound $C(h, q)$), and highlight the challenge of improving $C(h, q)$ at fixed $q$ and large $h$. At fixed $q$ as $h \to \infty$, their combinatorial graph bound Eq. (19) stays bounded away from zero ($\Theta_q(1)$) while $C(h, q) = \Theta_q((\ln h) / h) \to 0$, so Eq. (19) does not improve on $C(h, q)$ in the fixed-$q$, growing-$h$ regime (unlike regimes where $q$ grows rapidly relative to $h$). By the second-order multinomial entropy expansion (see e.g. [Cichoń and Gołębiewski, *DMTCS* Proc. AQ (2012), Theorem 1](https://dmtcs.episciences.org/en/articles/2993/download#page=7)), for fixed $q \ge 2$ as $h \to \infty$,
+
+$$
+C(h, q) = \frac{(q - 1) \ln(2 \pi h / q) - \ln q + (q - 1) + o(1)}{2 h},
+$$
+
+whose lower-bound direction is proved formally from finite sums in `benchmark_asymptotic_lower`.
 
 ## Relationship to prior results in `TruthMines`
 
 - **Binary case $q = 2$ ([`TruthMines/VandermondeSums`](../VandermondeSums/README.md)).**
-  At $q = 2$, `Composition.Separates h f` reduces to the binary subset-sum design model `OddSums.Tests h`, for which `VandermondeSums.tests_asymptotic_rate` already proves the all-order bound $R(h, 2) \le \frac{\ln(\pi h / 2) + 3 / \sqrt{h}}{2 h}$ via one-dimensional Wallis-product inequalities on central binomial coefficients, eliminating the $+1 / (2 h)$ second-order constant of binary binomial entropy. **Only alphabets $q \ge 3$ are new here** (the Lean theorems retain `2 ≤ q` for uniform indexing).
+  Informally, at $q = 2$ the two-symbol histogram of an $h$-subset is determined by the multiplicity of symbol $1$, corresponding to the binary subset-sum design model `OddSums.Tests h`, for which `VandermondeSums.tests_asymptotic_rate` already proves the all-order bound $R(h, 2) \le \frac{\ln(\pi h / 2) + 3 / \sqrt{h}}{2 h}$ via one-dimensional Wallis-product inequalities on central binomial coefficients, eliminating the $+1 / (2 h)$ second-order constant of binary binomial entropy. **Only alphabets $q \ge 3$ are new here** (the Lean theorems retain `2 ≤ q` for uniform indexing).
 - **Even-order $q$-ary Gaussian suffix ([`TruthMines/Composition`](../Composition/README.md)).**
   For $q \ge 3$, `TruthMines/Composition` formalized a discrete-Gaussian suffix bound solely for **even** orders $h = 2 s$ and certified a formal gap in the growing-alphabet diagonal regime $h = 2 q$ ($q \ge 10000$). At fixed $q \ge 3$ and large $h$, it did not cover odd orders $h = 2 s - 1$, left the Local-CLT comparison with `Composition.benchmark q h` outside the formal proof, and even heuristically reduced the $+(q - 1) / (2 h)$ second-order constant of $C(h, q)$ only by half, to $+(q - 1) / (4 h)$.
 - **Why $q \ge 3$ requires new multi-alphabet analysis.**
@@ -41,7 +46,7 @@ $$
    R(h, q) \le \mathrm{compVandermondeRate}\ q\ h \le C(h, q) - \frac{(q - 1) - \varepsilon}{2 h}.
    $$
 
-   For every fixed alphabet $q \ge 3$, this improves the second-order $O(1 / h)$ term of D'yachkov, Polyanskii, Shchukin and Vorobyev's multinomial entropy bound $C(h, q)$ across both even and odd orders $h$—eliminating the entire $+(q - 1) / (2 h)$ second-order constant and doubling the $(q - 1) / (4 h)$ second-order gain predicted by the even-order discrete-Gaussian suffix. The leading factor-of-two asymptotic problem in Section III.F, between $\frac{q - 1}{4 h}\ln h$ and $\frac{q - 1}{2 h}\ln h$, remains open.
+   For every fixed alphabet $q \ge 3$, this improves the second-order $O(1 / h)$ term of D'yachkov, Polyanskii, Shchukin and Vorobyev's multinomial entropy bound $C(h, q)$ across both even and odd orders $h$—eliminating the entire $+(q - 1) / (2 h)$ second-order constant and doubling the $(q - 1) / (4 h)$ second-order gain heuristically predicted for the even-order discrete-Gaussian suffix. The leading factor-of-two asymptotic problem in Section III.F, between $\frac{q - 1}{4 h}\ln h$ and $\frac{q - 1}{2 h}\ln h$, remains open.
 
 2. **Closed-form even and odd multi-band Vandermonde bounds ([Rates.lean](Rates.lean), [Kernel.lean](Kernel.lean), [Moments.lean](Moments.lean)).**
    For all integers $q \ge 2$, $s \ge 2$, and $m \ge 1$, writing $P = P_q(s)$, $S_b = P_q(m)$, and $P_b = P_q(s + m) - P_q(m)$:
