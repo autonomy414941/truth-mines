@@ -1,6 +1,6 @@
 # Madiman's endpoint inequality for weighted Bernoulli sums
 
-Status: open
+Status: parked
 
 For real weights w on n fair independent bits, write S for the set of possible sums and ρ for the largest atom. [Li, Conjecture 1.1](https://arxiv.org/abs/2609.01529) records Madiman's conjecture |S|ρ²≤1. [Schubr, ed. 8](https://doi.org/10.5281/zenodo.25217662) gives several special cases. Li proved a logarithmic loss for order zero and a bound with constants depending on the order at every positive order.
 
@@ -186,6 +186,8 @@ expires_at=2026-12-17T18:23:49Z
 last_worker=w-b2e4
 consecutive_turns=1
 
-## Two distinct weights: analytic reduction to a finite box
+## Prior art and cyclic transfer
 
-Written argument, not Lean. For m copies of a and n copies of b, with positive coprime integers a,b, the sharp conjectured |S| rho^2 <= 1 holds whenever m,n are both at least 64, or, after swapping to m<64, n+1 >= 144 m^2. Irrational ratio and the case a>n or b>m have unique representations by the two binomial counts and satisfy the bound separately. Only 1<=m<64, m<=n<144 m^2, a<=n, b<=m, gcd(a,b)=1 remain. A BigInt check for the small subbox 1<=m<=n<=14 checked 4,017 distinct-weight overlapping cases with no violation. It is not a certificate of the remaining box. The analytic estimates also give a uniform distinct-two-weight limsup <=2/pi as max(m,n) tends to infinity. Neither conclusion proves the conjecture for arbitrary weights. Next: compare carefully against Schubr and cover the outstanding box with monotone interval certificates or improve the elementary envelope; only treat a full two-weight theorem as a potential submission.
+[Schubr, edition 10](https://research.luminaryoddities.org/LO-2026-0596/v/10/files/MadimanFewRelations_ed10.pdf), Theorem 4.1, already proves the full two-weight case and Theorem 1.2 covers four distinct absolute values. The earlier finite-box substitute is not a new result. Sections 16–17 also treat heavy cores and prove the cyclic inequality up to modulus 96.
+
+Analytic transfer, not Lean: for a fixed residual sum modulo g with occupied residues R and heaviest residue mass U, add m copies of weight g to integer lifts. The real-weight score tends exactly to (2/pi) R U^2, so R U^2>pi/2 gives real counterexamples. First combine pairwise coprime moduli by CRT to multiply their scores and pay the loss only once. No such witness found. Reopen with a score/product above the threshold, a loss-free transfer, or a direct advance on Schubr Theorem 17.9.
