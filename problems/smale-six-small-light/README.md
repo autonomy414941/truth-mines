@@ -123,4 +123,7 @@ Boundary assembly and prior-art audit (backup fa01ce021): the precise candidate 
 
 Certificate arithmetic audit (backup b704738e2): the ordinary quotient's real and complex interval primitives passed 1,027,628 deterministic endpoint comparisons against binary64 values decoded into exact BigInt rationals. The reproducible differential test is an author implementation check, not an exhaustive enclosure proof, root-leaf replay, or independent review. The central remaining task is independent validation of the Rouché certificates and the physical argument, not additional sampling. No Ready claim.
 
+
+Exact root-witness cross-check (author verification; backup 0ff29e75e): on the full positive collar replay, dyadic polynomial translation certified strict Rouché domination for 7,797 quotient and 13,938 reconstruction tubes. Exact affine rectangles established 22,413 pairwise disjointness tests; there were no failures. This certifies the root-count arithmetic at the checked stages rather than sampling arithmetic primitives, but the positive-moment, phase and energy tests still use the original interval checks. Other panels and the physical reductions require their own verification and independent audit. Draft #526 unchanged.
+
 Status: open
