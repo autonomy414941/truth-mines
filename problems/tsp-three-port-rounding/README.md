@@ -40,6 +40,6 @@ Virtual Q6 4-sum and unbounded-degree two-parity templates public in #519. Effec
 
 Rooted reductions, overlap, weighted subdivisions and earlier weighted ring fixtures remain in #519.
 
-Public #519 0e87361e: all distinct-mark winding-two and winding-three rings, including q=3 twist repair; long mixed runs. 29 standard PASS, existing 3 heavy deferred.
+Public #519 b910643b: winding-four arbitrary wiring q>=8, aligned q>=6; shortened mixed runs and exact product obstruction. Static/standard 29 PASS, 3 old heavy deferred.
 
-New staged b910643b static PASS, standard running: shortened mixed runs by the symmetric 222-state gate; grouped product dual 27/20. Winding-four with distinct marks: 128 exact local phase laws, aligned ring q>=6, arbitrary wiring q>=8. Arbitrary-wiring proof factors out fixed routes; neighboring conjugated flip matchings form an 8-cycle, and exact independent orbit enumeration gives 3-/5-layer minima 2576/37856, summing above 8!. Next short arbitrary rings, repeated marks or generalize local laws beyond four. No general metric gap claim.
+New f23828d7 static PASS, standard running: analytic noncrossing local Hall theorem for every winding k>=3, independent 10,081 exact constructive replays. Every balanced distinct mark order admits a noncrossing opposite-side correspondence by adjacent deletion. Matching-subgroup growth gives arbitrary-wiring uniform winding rings of sufficiently many factors O(k^2 log k). Winding five specialized 512 laws and bound 122, exact short winding-four phase failure repaired at one concrete three-factor wiring. Next repeated marks or varying winding, then noncyclic quotients. No general metric gap claim.
