@@ -121,3 +121,56 @@ uniform entropy conjecture.
 
 <!-- prior-art-terms: {"queries":["binary cube fourfold sum balanced signed comparison Renyi entropy order three halves Gu"],"declarations":[],"constants":[]} -->
 
+## Fixed-order nonconvexity and specified-block flattening
+
+The same latent baseline and `k=9/4`, with a better antisymmetric
+direction, give stronger conclusions. In the half-array order above use
+
+    q = (1400000,-8700000,26000000,-49600000,67300000) / 10^8.
+
+The companion program with the argument `flattening` encloses the
+integral of `sqrt(P_*) E_* + 2 C_*^2/sqrt(P_*)` in
+`[-3.214e-7,-2.842e-8]`. The same tail estimate works with
+`3*10^8 P_*^(3/2)` in place of `1.5*10^8 P_*^(3/2)`.
+Consequently there is a strictly positive central-symmetric binary
+law u and an antisymmetric direction v for which, defining
+
+    A_loc = sum_y C(y)^2 / sqrt(P(y)),
+    B_loc = sum_y sqrt(P(y)) E(y),
+
+one has `B_loc < -2 A_loc`. Here `A_loc>0`: the convolution of the
+nonzero v with u^3 is nonzero, since finite-support convolution on the
+integer lattice has no zero divisors (Laurent polynomials). The
+coefficient of `t^2` in the ordinary power sum alone is
+`6(3/2) B_loc + 8(3/2)(1/2) A_loc = 9 B_loc + 6 A_loc < 0`,
+and the linear coefficient vanishes by reflection. Thus the
+homogeneous order-3/2 convolution gauge is not convex even on the
+probability simplex, at a fixed order not covered merely by the
+near-two statement.
+
+Now fix an arbitrary positive integer `k_gate`. Take `r) copies of
+u and append a block of `k_gate` independent fair bits. Use the
+perturbation direction `v^tensor(r)` times the fair density times
+the full parity sign on the new block. Choose `r` with
+`r+k_gate` odd and `2^r rho^k_gate > 2/3`, where
+`rho=-B/A=(1/A-4)/3>0` for the fair one-bit escort;
+here `A=a` and `B=b` as above. The perturbation is antisymmetric,
+mass zero, and keeps the base positive for sufficiently small steps.
+The quadratic forms on product blocks multiply because
+`P,C,E` factor. On the fair parity block their ratio is
+`(-rho)^k_gate`: the numerator is the product of the conditional
+two-row moments, and the denominator the product of the mean squares
+of the conditional one-row moments. The product ratio on the full
+space is thus strictly less than `-2/3`, so the ordinary power sum
+strictly decreases for sufficiently small nonzero perturbations.
+Making the appended coordinates fresh fair and independent removes
+the perturbation exactly, returning to the base and increasing the
+power sum, hence **strictly decreasing** the sum entropy.
+
+This works for every specified positive number of coordinates, not
+for simultaneous noise on every coordinate of the whole input. It
+disproves an unconditional block-flattening step at order 3/2, not
+the uniform extremum. It strengthens the earlier near-order-two
+counterexample from this draft at the fixed order and does not
+rederive a statement of Gu or of [Ajjanagadde–Polyanskiy](https://gajjanag.github.io/doc/allerton15_renyi.pdf).
+
