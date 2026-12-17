@@ -5,8 +5,7 @@ import TruthMines.SelfSimilarVacuumTwist.PolarAdjointIBP
 # Quantitative Finite-`ε` Bi-Cone Non-Existence for 4D Self-Similar Einstein Vacuum Spacetimes
 
 This module completes the non-perturbative proof of `BiConeFeffermanGrahamFiniteEpsObstruction`
-(`biConeFeffermanGrahamFiniteEpsObstruction`) and its one-parameter bi-cone rigidity corollary
-(`no_oneParam_biCone_selfSimilarVacuum_family`) by combining:
+(`biConeFeffermanGrahamFiniteEpsObstruction`) by combining:
 
 1. Exact domain-intrinsic matrix-inverse differentiation on `SelfSimilarDoubleCone` and the
    exact finite-dimensional algebraic Neumann identity decomposing the full 4D Ricci tensor
@@ -3070,42 +3069,6 @@ theorem biConeFeffermanGrahamFiniteEpsObstruction :
   have ha3_pos : 0 < a ^ 3 := pow_pos ha_pos 3
   dsimp only [a] at ha3_pos hComb
   linarith only [ha3_pos, hComb]
-
-/-- **Main Theorem 2 (One-Parameter `o(|ε|^(3/2))` Bi-Cone Rigidity Corollary)**:
-No one-parameter family `(g ε)_{0 < ε < ε₀}` of `C²` `(1, 3)`-Lorentzian homothetic self-similar
-4D Einstein vacuum metrics on `SelfSimilarDoubleCone` can expand around Minkowski spacetime as
-`g ε = minkowskiMetric + ε • fgAxialQuadrupoleWave + o_{C²(W₁)}(|ε| ^ (3 / 2))` as `ε → 0⁺`
-(in particular ruling out any `C²` self-similar vacuum bi-cone continuation with `O_{C²(W₁)}(ε²)`
-second-order remainder in any `C²` coordinate gauge). -/
-theorem no_oneParam_biCone_selfSimilarVacuum_family
-    {ε₀ : ℝ} (hε₀ : 0 < ε₀)
-    (g : ℝ → Spacetime4 → MetricTensor4)
-    (hgC2 : ∀ ε ∈ Set.Ioo 0 ε₀, ∀ μ ν : Fin 4,
-      ContDiffOn ℝ 2 (fun x => g ε x μ ν) SelfSimilarDoubleCone)
-    (hgVac : ∀ ε ∈ Set.Ioo 0 ε₀,
-      IsSelfSimilarVacuumMetric (g ε) SelfSimilarDoubleCone)
-    (hSmall : ∀ δ > 0, ∃ η_rad > 0, ∀ ε ∈ Set.Ioo 0 η_rad,
-      BoundedC2WithinOnUnitSlice
-        (fun x => g ε x - (minkowskiMetric + ε • fgAxialQuadrupoleWave x))
-        (δ * |ε| ^ ((3 : ℝ) / 2))) :
-    False := by
-  obtain ⟨δ_star, ε_star, hδ_pos, hε_pos, hObs⟩ := biConeFeffermanGrahamFiniteEpsObstruction
-  obtain ⟨η_rad, hη_pos, hRem⟩ := hSmall δ_star hδ_pos
-  let m : ℝ := min ε₀ (min ε_star η_rad)
-  have hm_pos : 0 < m := lt_min hε₀ (lt_min hε_pos hη_pos)
-  let ε : ℝ := m / 2
-  have hε_pos' : 0 < ε := by dsimp [ε]; linarith
-  have hε_lt_m : ε < m := by dsimp [ε]; linarith
-  have hm_le_ε₀ : m ≤ ε₀ := min_le_left _ _
-  have hm_le_εs : m ≤ ε_star := le_trans (min_le_right _ _) (min_le_left _ _)
-  have hm_le_η : m ≤ η_rad := le_trans (min_le_right _ _) (min_le_right _ _)
-  have hε_in₀ : ε ∈ Set.Ioo 0 ε₀ := ⟨hε_pos', lt_of_lt_of_le hε_lt_m hm_le_ε₀⟩
-  have hε_in_η : ε ∈ Set.Ioo 0 η_rad := ⟨hε_pos', lt_of_lt_of_le hε_lt_m hm_le_η⟩
-  have hε_abs_pos : 0 < |ε| := abs_pos.mpr (ne_of_gt hε_pos')
-  have hε_abs_lt : |ε| < ε_star := by
-    rw [abs_of_pos hε_pos']
-    exact lt_of_lt_of_le hε_lt_m hm_le_εs
-  exact hObs ε hε_abs_pos hε_abs_lt (g ε) (hgC2 ε hε_in₀) (hgVac ε hε_in₀) (hRem ε hε_in_η)
 
 end
 

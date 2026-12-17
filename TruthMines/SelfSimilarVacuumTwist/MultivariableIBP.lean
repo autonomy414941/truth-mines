@@ -1,14 +1,17 @@
+import Mathlib.Analysis.Calculus.Deriv.Add
+import Mathlib.Analysis.Calculus.Deriv.Inv
+import Mathlib.Analysis.Calculus.Deriv.Mul
+import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.FDeriv.Symmetric
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
 import Mathlib.MeasureTheory.Integral.Prod
-import TruthMines.SelfSimilarVacuumTwist.IncomingDataAndTwist
+import TruthMines.SelfSimilarVacuumTwist.LinearizedAndIncomingData
 
 /-!
 # Full 4D Multivariable Integration-by-Parts Annihilation of `linearizedRicci` by `axialLambdaIBP`
 
-This module upgrades the 1D axial `ℓ = 2` integration-by-parts identity
-`axialLambdaIBP1D_annihilates_all_C2` from `IncomingDataAndTwist.lean` to the **full 4D Cartesian
-multivariable integration-by-parts theorem** on the closed self-similar double-cone wedge
-`SelfSimilarDoubleCone`:
+This module proves the **full 4D Cartesian multivariable integration-by-parts theorem** on the
+closed self-similar double-cone wedge `SelfSimilarDoubleCone`:
 
 * `axialLambdaIBP_linearizedRicciWithin_eq_zero`:
   for **every** `C²` symmetric degree-0-homogeneous (`L^W_K h = 2 h`) `4 × 4` Cartesian tensor
@@ -31,6 +34,72 @@ open MeasureTheory Filter
 namespace TruthMines.SelfSimilarVacuumTwist
 
 noncomputable section
+
+/-! ## Part 0: 1D Axial `ℓ = 2` Adjoint Primitive and Boundary Cancellation -/
+
+/-- Axial `ℓ = 2` linearized Ricci `(r, φ)` amplitude `R₁₃(s)`. -/
+noncomputable def axialDRic13Explicit (dh₀ d2h₀ h₁ d2h₁ dh₂ : ℝ → ℝ) (s : ℝ) : ℝ :=
+  (1 / 2 : ℝ) * s * d2h₀ s + (1 / 2 : ℝ) * d2h₁ s + dh₀ s + 2 * h₁ s + 2 * s * dh₂ s
+
+/-- Axial `ℓ = 2` `(1 - u²) ∂_u`-projected linearized Ricci amplitude `r23Proj(D Ric_η(h))(s)`. -/
+noncomputable def axialR23ProjExplicit (dh₀ h₁ dh₁ d2h₂ : ℝ → ℝ) (s : ℝ) : ℝ :=
+  -(1 / 2 : ℝ) * (1 - s ^ 2) * d2h₂ s + (1 / 2 : ℝ) * s * dh₁ s -
+    (1 / 2 : ℝ) * h₁ s + (1 / 2 : ℝ) * dh₀ s
+
+/-- Exact 4-term first-order primitive `F(s)` for the gauge-invariant axial `ℓ = 2` integrand. -/
+noncomputable def axialAdjointPrimitiveExplicit (dh₀ h₁ dh₁ dh₂ : ℝ → ℝ) (s : ℝ) : ℝ :=
+  (s * (3 * s ^ 2 - 5) / 4) * h₁ s +
+    (s * (3 * s ^ 2 - 1) / 4) * dh₀ s +
+    ((3 * s ^ 2 - 1) / 4) * dh₁ s +
+    ((3 * s ^ 4 - 2 * s ^ 2 - 1) / 4) * dh₂ s
+
+theorem hasDerivAt_axialAdjointPrimitiveExplicit {dh₀ d2h₀ h₁ dh₁ d2h₁ dh₂ d2h₂ : ℝ → ℝ} {s : ℝ}
+    (hdh₀ : HasDerivAt dh₀ (d2h₀ s) s)
+    (hh₁ : HasDerivAt h₁ (dh₁ s) s)
+    (hdh₁ : HasDerivAt dh₁ (d2h₁ s) s)
+    (hdh₂ : HasDerivAt dh₂ (d2h₂ s) s) :
+    HasDerivAt (axialAdjointPrimitiveExplicit dh₀ h₁ dh₁ dh₂)
+      (legendreP2 s * axialDRic13Explicit dh₀ d2h₀ h₁ d2h₁ dh₂ s +
+        ((9 * s ^ 2 - 1) / 2 - 2 * legendreP2 s) *
+          axialR23ProjExplicit dh₀ h₁ dh₁ d2h₂ s) s := by
+  unfold axialAdjointPrimitiveExplicit legendreP2 axialDRic13Explicit axialR23ProjExplicit
+  have hc1 : HasDerivAt (fun x : ℝ => x * (3 * x ^ 2 - 5) / 4) ((9 * s ^ 2 - 5) / 4) s := by
+    have hpoly : (fun x : ℝ => x * (3 * x ^ 2 - 5) / 4) =
+        fun x : ℝ => (3 * x ^ 3 - 5 * x) / 4 := by funext x; ring
+    rw [hpoly]
+    have hp3 : HasDerivAt (fun x : ℝ => 3 * x ^ 3) (9 * s ^ 2) s :=
+      ((hasDerivAt_pow 3 s).const_mul 3).congr_deriv (by norm_num; ring)
+    have hp1 : HasDerivAt (fun x : ℝ => 5 * x) 5 s :=
+      ((hasDerivAt_id s).const_mul 5).congr_deriv (by ring)
+    exact (hp3.sub hp1).div_const 4
+  have hc2 : HasDerivAt (fun x : ℝ => x * (3 * x ^ 2 - 1) / 4) ((9 * s ^ 2 - 1) / 4) s := by
+    have hpoly : (fun x : ℝ => x * (3 * x ^ 2 - 1) / 4) =
+        fun x : ℝ => (3 * x ^ 3 - x) / 4 := by funext x; ring
+    rw [hpoly]
+    have hp3 : HasDerivAt (fun x : ℝ => 3 * x ^ 3) (9 * s ^ 2) s :=
+      ((hasDerivAt_pow 3 s).const_mul 3).congr_deriv (by norm_num; ring)
+    exact (hp3.sub (hasDerivAt_id s)).div_const 4
+  have hc3 : HasDerivAt (fun x : ℝ => (3 * x ^ 2 - 1) / 4) (3 * s / 2) s := by
+    have hp2 : HasDerivAt (fun x : ℝ => 3 * x ^ 2) (6 * s) s :=
+      ((hasDerivAt_pow 2 s).const_mul 3).congr_deriv (by norm_num; ring)
+    exact ((hp2.sub_const 1).div_const 4).congr_deriv (by ring)
+  have hc4 : HasDerivAt (fun x : ℝ => (3 * x ^ 4 - 2 * x ^ 2 - 1) / 4) (3 * s ^ 3 - s) s := by
+    have hp4 : HasDerivAt (fun x : ℝ => 3 * x ^ 4) (12 * s ^ 3) s :=
+      ((hasDerivAt_pow 4 s).const_mul 3).congr_deriv (by norm_num; ring)
+    have hp2 : HasDerivAt (fun x : ℝ => 2 * x ^ 2) (4 * s) s :=
+      ((hasDerivAt_pow 2 s).const_mul 2).congr_deriv (by norm_num; ring)
+    exact (((hp4.sub hp2).sub_const 1).div_const 4).congr_deriv (by ring)
+  exact ((((hc1.mul hh₁).add (hc2.mul hdh₀)).add (hc3.mul hdh₁)).add (hc4.mul hdh₂)).congr_deriv
+    (by ring)
+
+theorem axialAdjointPrimitiveExplicit_boundary_cancel
+    (dh₀ h₁ dh₁ dh₂ d2h₂ : ℝ → ℝ) :
+    (axialAdjointPrimitiveExplicit dh₀ h₁ dh₁ dh₂ 1 -
+      axialAdjointPrimitiveExplicit dh₀ h₁ dh₁ dh₂ (-1)) -
+      (axialR23ProjExplicit dh₀ h₁ dh₁ d2h₂ 1 +
+        axialR23ProjExplicit dh₀ h₁ dh₁ d2h₂ (-1)) = 0 := by
+  unfold axialAdjointPrimitiveExplicit axialR23ProjExplicit
+  ring
 
 /-! ## Part 1: Double-Cone Interior, `ContDiffOn` Regularity, Schwarz Symmetry, and 4D Euler Identities -/
 
