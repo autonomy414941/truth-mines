@@ -1,0 +1,27 @@
+# Influence-scale truncation need not have a bounded polynomial surrogate
+
+Fix a correlation target gamma in (0,1). There are balanced Boolean signs F with 1<=I(F)<=2 for which, for all sufficiently large tensor exponents m, every real polynomial P taking values in [-1,1] on the original tensor cube and satisfying E[P F^tensor-m]>=gamma has degree at least C m I(F), where C is arbitrarily large as F varies. In contrast, the ordinary (not pointwise bounded) Fourier truncation at degree ceil(2mI(F)) approximates every fixed F^tensor-m in L2 as m grows. Thus passing from a typical low-degree spectrum to a bounded polynomial, even on the uniform tensor distribution and with a fixed positive correlation target, is not free.
+
+This is an obstruction to approximating FEI tensor powers in their original coordinates, not a lower bound for FEI, a claim about unbounded polynomials, or a no-go theorem for all new-variable lifts.
+
+## A biased parity lemma
+
+For K distributed as Bin(M,q), suppose |p(j)|<=1 at all integers 0<=j<=M and E[(-1)^K p(K)]>=gamma. When Mq(1-q) is sufficiently large in terms of gamma, then
+`deg(p) >= c_gamma M sqrt(q(1-q))`.
+Indeed, write w_j=P(K=j) and pair adjacent even/odd terms. The absolute contribution of each pair is bounded by
+`|w_j-w_(j+1)| + min(w_j,w_(j+1)) |p(j)-p(j+1)|`.
+The total first term, plus a possible unpaired endpoint, is at most 3 max_j w_j, because the binomial mass sequence is unimodal. By the usual central binomial mode bound this tends to zero uniformly as Mq(1-q) increases. Chebyshev's inequality gives an interval of radius O_gamma(sqrt(Mq(1-q))) around the mean with tail below gamma/16, even after allowing the two pairs which straddle its endpoints. If every adjacent pair wholly in the interval had jump less than gamma/2, its total second term would be at most gamma/2, and all remaining terms would be less than gamma/2 for large enough variance. Thus at least one adjacent pair in the interval has a constant jump. Its distances from the ends are comparable to Mq and M(1-q). The discrete bounded-polynomial lemma of Paturi, in the adjacent-layer case of [Nayak–Wu, Theorem 1.1](https://arxiv.org/abs/quant-ph/9804066), gives the stated lower bound. To directly use that theorem for any fixed gamma, shift and scale p to [0,1], then postcompose with a fixed-degree approximation of a continuous step between the two separated values; this retains boundedness to the accuracy required in their theorem.
+
+The order for the biased parity problem is sharp. Reflect if necessary to take q<=1/2. On a sufficiently wide central interval as above, choose a symmetric sign agreeing with parity; set it to a constant elsewhere. This sign has changes only at indices at most O(Mq). The upper bound of [Paturi's symmetric-function theorem](https://cseweb.ucsd.edu/~paturi/myPapers/pubs/Paturi_1992_stoc.pdf) gives a uniformly approximating polynomial of degree O_gamma(M sqrt(q)); take small fixed error and divide by one plus that error to ensure pointwise boundedness. Its biased correlation is at least gamma by choosing the error and tail small enough.
+
+## Conditioning preserves degree, and balancing does not fix the problem
+
+For a fixed sign h on n bits with q=Pr(h=-1), let Z_j=h(X_j) under independent uniform blocks X_j. Given Z, the blocks remain independent. The conditional expectation of each polynomial monomial is a product of functions of the Z_j in at most as many blocks as the original monomial's degree. Each factor is affine in its single Z_j, so E[P|Z] preserves the degree bound and boundedness, and keeps the correlation with the tensor sign. Symmetrize over the Z_j. The average of a degree-r square-free monomial in 0/1 indicators on a layer with K negative signs equals binom(K,r)/binom(M,r). Thus the symmetrized predictor is a univariate polynomial in K of degree no larger than the original. The biased parity lemma applies.
+
+Now take h equal to +1 except at one point, so q=2^-n and I(h)=2nq. Take s=floor(1/(2nq)) and define F(z,X_1,...,X_s)=z product_j h(X_j) with z fresh and fair. Then F is balanced and 1<=I(F)<=2. For the m-fold tensor, average any bounded predictor P against the product of the m fresh z signs. This yields a bounded polynomial on the sm payload blocks of at most its initial degree, with the same correlation to the payload parity. Therefore the necessary degree per tensor copy is at least c_gamma s sqrt(q(1-q)), which diverges as n grows. This also rules out bounded polynomial approximation with sufficiently small uniform-distribution L2 error, since E[P F^tensor-m]>=1-||P-F^tensor-m||_2.
+
+For contrast, under squared Fourier sampling the degree in a tensor product is the sum of independent degrees in the factors, of mean mI(F). The weak law of large numbers proves vanishing loss of Fourier mass above degree ceil(2mI(F)); orthogonal projection then has vanishing L2 error. Boundedness is the extra cost.
+
+## Checks and scope
+
+Run `python3 -E -B -O papers/fourier-entropy-tensor-bounded-degree/check.py` for exact finite checks of the binomial pairing inequality, conditional monomial degrees, and the balanced-family influence formula. These do not replace the asymptotic proof or formalize Paturi's theorem. Neither the two-adjacent-layer lower bound nor the symmetric partial-function methodology is claimed new; the point here is the influence-scale tensor obstruction including balanced, bounded-influence inputs. An independent review of this reduction and an external novelty check are requested.
