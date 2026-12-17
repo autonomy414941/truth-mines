@@ -51,3 +51,27 @@ extensions without any hypothesis on fiber size.
 **Remaining gap.** Even success on all random extensions leaves the
 possibility that for each high base the output degree is almost surely
 constant over that base, yet the constants vary with the base.
+
+**First finite step (Lean).** Proved the relative gap estimate for
+every finite action of pairs of truncated polynomials with the eight
+indicated shear conjugations. If the squared ℓ² displacement is
+bounded by δ for each shift shear of order 1 through 4 and each
+monomial translation of orders 0 through 3 in either row, it is
+bounded by 96δ for every translation. Parseval gives the frequency
+mass. On the part where both rows vanish through bit 3, shear the
+earlier row into the other in the dual action. The order difference
+recovers the shift and its sign recovers the source, so the four
+families have disjoint images. No assumption on orbit size is used.
+
+**Next steps (argument).** Apply this frame to simultaneous affine
+changes on a pair of triples, then pass to Borel sets via cylinders.
+For comparing two conditional resamplings given D and D′, draw y
+and z independently given the original x using their respective
+kernels. The law of (y,z) is close to each joining by symmetry,
+the prescribed marginals and the probability that the other
+label changes. For smoothing, average independent pairs of
+coefficients (a,b) in row updates u ↦ u+a·v+b. If the two values
+of v differ, this law on the two updated rows has finite index
+translation invariance, hence is absolutely continuous. Update the
+two remaining rows and then the original source. Temporarily
+yielding the card to address a prior-art review on another result.
