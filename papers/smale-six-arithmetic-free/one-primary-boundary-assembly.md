@@ -97,3 +97,15 @@ A proof of this boundary theorem would not rule out an exceptional
 positive-dimensional mass stratum confined to the interior of
 the positive simplex. In particular it is not a proof of Smale's
 sixth problem for all six positive masses.
+
+A reproducible author differential check of the ordinary
+continuation's binary64 primitives is
+`node verify-coorbital-binary64-primitives.js`. It decodes
+binary64 endpoints as exact rational numbers with BigInt;
+1,027,628 seeded comparisons of real and complex enclosures
+passed. This is a regression and implementation cross-check:
+samples of complex division do not prove interval containment
+over all rectangles, and the script does not check the
+Rouché leaves or the physical theorem. Division containment
+instead follows from the enclosing numerator and norm-square
+denominator intervals, with strictly positive denominator.
