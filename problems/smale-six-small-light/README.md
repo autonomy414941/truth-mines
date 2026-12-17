@@ -108,4 +108,7 @@ Proper-face audit (argument; backup bbea99b4e): support-two soft groups use the 
 
 Signed-pole equation audit (argument and exact symbolic check; backup 3b8c0cf31): the stationary row is the restriction of an alternating form to the two-dimensional reciprocal moment plane, yielding the signed sum of the three rational edge terms. Every stationary sign pattern can be gauged to all plus, with the real energy then in alternating edge order. Rank-one reciprocal data cannot satisfy stationarity, and the two-label phase amplitude test retains all relative signs after the gauge. Real energy follows from the physical point on the signed curve, not a bound on arbitrary signed fibres. The stronger real-trace coefficient and equal-triplet cases still need independent audit; no positive-interior result or Ready PR.
 
+
+Real-trace audit (argument and replay; backup c2063f85a): the mixed divided coefficient was rederived, including its strict scale sign and the x=1 exception. The two numerical checkers that had omitted one global triplet orientation were corrected to loop independently over triplet and opposite-pair signs; the corrected real trace passed 510 tube tests and four transfers, and the secondary box also passed at its original radius. A unit-circle chord argument reduces a vanishing shape derivative to the equal-triplet case. The equality branches themselves and whole boundary assembly still need independent verification. Draft #526 was not updated; no Ready claim.
+
 Status: open
