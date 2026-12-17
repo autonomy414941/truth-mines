@@ -23,3 +23,7 @@ For a constructible sphere, try the binary tree of gluings as a substitute for o
 ## Branch / PR
 
 No submission. Pausing to work on tensor geometry.
+
+
+## Balanced edge-label rigidity with two unknown colors
+**Hand argument, not Lean.** Suppose two balanced simplicial spheres of dimension >=2 have an identified facet-ridge graph and their dual edge colorings agree outside two labels i,j. On each connected component of the i,j subgraph the second coloring either keeps or swaps the two labels. Fix a third label k. Each i,j,k component is the facet-ridge graph of a simplicial two-sphere link, for either sphere; the component is graph-invariant under this restricted recoloring. Its cubic dual is 3-connected planar, so Whitney uniqueness fixes its facial cycles. Any old j,k cycle must therefore still be bicolored; since k stays fixed, all of its j edges either swap or stay together. The swap bit on facets is constant along i,j edges by definition and k edges by the j,k cycle, for each k. Connectivity then gives only a global relabeling. Recovering the vertex classes as components after deleting one edge color shows that the identified graph map is simplicial. If three labels are unknown, the same triple-link argument compares them up to a permutation per component. A four-cycle using one unknown label and one fixed label forces agreement on that unknown label between the adjacent triple-components. Next: find an intrinsic way to identify all but two colors or force compatibility without enough squares. No general or unbalanced result, no PR.
