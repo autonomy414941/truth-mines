@@ -287,3 +287,12 @@ of arbitrarily biased product components with a fixed positive lower
 bound on nonzero mixture weights. None requires a pointwise density
 cap. These arguments are independent-review targets, not verified
 general solutions.
+
+The [gauge nonconvexity result](binary_gauge_nonconvexity.md) rules out
+a natural proof strategy: in both h=3 and h=4 the homogeneous
+convolution gauge ceases to be convex on binary cubes arbitrarily
+close to order two from below. The transfer uses a Gaussian limit
+with a rigorously checked sign, and is an **obstruction to a proof
+method**, not to the entropy conjecture. Please review the score-term
+derivative in the limit and its tensor transfer. There is no Lean
+proof or independent review yet.
