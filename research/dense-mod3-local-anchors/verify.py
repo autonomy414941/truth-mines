@@ -70,12 +70,68 @@ def fits(plan, pattern):
     return True
 
 
+def add(a, b, scale=1):
+    for e, c in b.items():
+        a[e] = a.get(e, 0) + scale*c
+        if not a[e]:
+            del a[e]
+    return a
+
+
+def signed(plus, minus):
+    return add(dict.fromkeys(map(tuple, plus), 1), dict.fromkeys(map(tuple, minus), 1), -1)
+
+
+def edge(u, v):
+    return tuple(sorted((u, v)))
+
+
+def verify_projection(edges, z=4, r=5, s=6):
+    # A projected edge difference lifts to one or two quadrilateral swaps.
+    def lift_step(e, f):
+        a, = set(e) & set(f)
+        u, = set(e) - {a}
+        v, = set(f) - {a}
+        assert edge(v, z) in edges and edge(u, z) in edges
+        return signed([e, edge(v, z)], [f, edge(u, z)])
+
+    ref = edge(r, s)
+    expansion = {}
+    for e in sorted(edges):
+        if z in e:
+            continue
+        if e == ref:
+            expansion[e] = {}
+        elif set(e) & set(ref):
+            expansion[e] = lift_step(e, ref)
+        else:
+            mid = edge(e[0], r)
+            assert mid in edges
+            expansion[e] = add(lift_step(e, mid), lift_step(mid, ref))
+
+    swaps = 0
+    for vertices in combinations(range(N), 4):
+        configs = tuple(matchings(edges, vertices))
+        for m, m2 in combinations(configs, 2):
+            v = signed(m, m2)
+            w = {}
+            for e, c in v.items():
+                if z not in e:
+                    add(w, expansion[e], c)
+            if w != v:
+                raise RuntimeError((edges, z, r, s, v, w))
+            swaps += 1
+    return swaps
+
+
 def run():
     missing = tuple(combinations(range(4), 2))
     complete = set(combinations(range(N), 2))
     total = 0
+    swaps = 0
     for mask in range(64):
         edges = complete - {e for j, e in enumerate(missing) if mask >> j & 1}
+        swaps += verify_projection(edges)
         rows = [[int(e in m) for e in sorted(edges)] for m in matchings(edges)]
         modular, _ = compile_elimination(rows, 3)
         rational, rank = compile_elimination(rows, PRIME)
@@ -87,7 +143,7 @@ def run():
             total += 1
     if total != 37_206:
         raise RuntimeError(total)
-    print('64 templates, 37206 normalized patterns; all real-affine lifts')
+    print('64 templates, 37206 normalized patterns; all real-affine lifts; '+str(swaps)+' integer swap expansions')
 
 
 if __name__ == '__main__':
