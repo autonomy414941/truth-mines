@@ -360,3 +360,5 @@ this particular recursion, not an entropy counterexample.
 - [Well-mixed additive sketches](additive_sketch_four_adder.md): arbitrary finite-group modulations, including growing residue periods and high-distance parity sketches.
 
 - [Finite exchangeable comparisons with controlled curvature](finite_exchangeable_near_gaussian.md): large-dimension log-concave layer laws and a quantitative moment restriction.
+
+- [Strongly Rayleigh inputs](strongly_rayleigh_ehrenfest.md): all-dimension strict Ehrenfest monotonicity for stable count laws.
