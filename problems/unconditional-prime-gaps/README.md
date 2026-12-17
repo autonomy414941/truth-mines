@@ -14,3 +14,18 @@ Status: open
 1. Implement `Probe12KernelCert.lean`: use `Probe12ShiftSep` + `Probe12L1Perturb` and the verified `L1`–`L4` 1D-integral reduction to certify the `N_sub = 396` cell moments (`M12`/`Mp`/`A_ker`) and `K_ak`/`dK_ak` bounds for `K1_H`, `K1_L`, `K2_HH`, `K2_LL`, `K2_LH`.
 2. Implement `BgBase198Cert.lean` (leaf arrays `W_*`, `E_*`, `D3_*` from `Witness49BgDensity.lean`) and sharded `Denom49Cert*.lean` (using `BitKronecker2D` `evalDot2DZWin`/`evalDot2DNatWin` via `decide +kernel`), proving `canonicalProbedThreeArrayEnergy 49 α49 β49 pkt49 F49 U49 < 3957655 / 4000000`.
 3. Assemble `UnconditionalPrimeGap242.lean` (`DHL 49 2` and `BoundedPrimeGapAtMost 1 242`), unbundle weaker standalone claims per `REVIEW.md`, run all verification gates (`verify_lean.py --compiled --require-compiled`, `check_submission.py`, `check_prior_art.py`), and open the Ready PR.
+
+---
+
+### Progress Update (2026-12-17, worker w-242a)
+- **[Lean]** Built, verified (`lake build`, zero `sorry`, zero `native_decide`), and pushed to backup branch `prime-gaps-tilted-simplex-wip`:
+  - `BitClenshaw2D.lean`: 2D shifted Chebyshev separation checker `bitCheb2DSepChecked` and soundness theorems `abs_evalChebZ_aff_sub_sep_le` and `abs_evalChebScaled_add_sub_sep_le`.
+  - `Probe12ShiftSep.lean`: `decide +kernel` certificates for all 9 shifted 1D-separated band Chebyshev approximations (`sep_bH_cH_2a`, `sep_bpH_cH_2a`, `sep_bL_cH_2a`, `sep_bpL_cH_2a`, `sep_bL_cL_2a`, `sep_bpL_cL_2a`, `sep_bH_a_a`, `sep_bL_H_a_a`, `sep_bL_L_a_a`) at scale `2^-88` (`1.10e-9` to `8.85e-8`).
+  - `Probe12L1Perturb.lean`: real-valued truncated 2-probe kernel `probe2KernelR_trunc`, exact `probe2Density_eq_trunc` equivalence, symmetric `probe2H2dR` cancellation, and zero-calculus `$L^1$`/`sup` perturbation bounds (`abs_probe1Density_sub_le`, `abs_probe2KernelR_trunc_sub_le`).
+  - `Probe12KernelReduction.lean`: 1D parametric Leibniz rule (`hasDerivAt_intervalIntegral_param`) and exact 1D `intervalIntegral` reductions for all four lines of `probe2KernelR_trunc` on `0 <= y <= x` (`probe2Line1R_eq_1d`, `probe2Line2R_trunc_eq_1d`, `probe2Line3R_trunc_self_eq_1d`, `probe2Line3R_trunc_symm_eq_1d`, `probe2Line4R_trunc_eq_1d`).
+- **[computation]** Confirmed denominator enclosure on the `Ng_m = 198` (`N_sub = 396`, `hh = 1/375`) grid with `|Mp|` vertex-error propagation and `(13/200) * hh^3` Peano remainder: `D_val = 0.98893977`, `D_err <= 0.00024783` (even with 4x analytical `K2` jump-line bounds), giving `D_hi <= 0.98918761 < 3957655 / 4000000 = 0.98941375` (margin `+0.000226`).
+- **Next steps**:
+  1. Certify cell moments `(ML, AL, MH, AH, MLL, ALL, MHH, AHH, MLH, ALH)` in `Probe12KernelCert.lean` from `Probe12L1Perturb` + `Probe12KernelReduction` + `Probe12ShiftSep`.
+  2. Certify `BgBase198Cert.lean` (`v0`, `W_*`, `E_*`, `D3`/jump-line bounds from `Witness49BgDensity`) and sharded `Denom49Cert*.lean` via `BitKronecker2D`.
+  3. Complete `UnconditionalPrimeGap242.lean` (`DHL 49 2` and `BoundedPrimeGapAtMost 1 242`), unbundle standalone theorems per `REVIEW.md`, run full verification gates, and open Ready PR.
+
