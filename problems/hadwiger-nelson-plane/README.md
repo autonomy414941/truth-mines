@@ -66,4 +66,4 @@ Local reduction (checked against [158] §7; conditional on Draft #735): change a
 
 Local BV obstruction: in a disk of diameter <1 put summable-radius disjoint two-color split disks accumulating on a positive-area closed nowhere-dense set F, with a third exterior color. Finite perimeter holds, and the three interfaces at each diameter endpoint give a transition triangle. Closedness makes F a subset of its accumulation locus. This rules out local BV alone, not a global weak six-coloring.
 
-Draft #518 b4b9b99c: each radius >4 disk in the dense open/Baire model forces a unit exceptional pair with a common support label. Any local binary Jordan interface, however nonsmooth, is regular for this purpose by conditional stress balance. The arbitrary-colouring bridge remains open. Static checks pass.
+Draft #518 31d3022e: each radius >4 disk forces a unit pair sharing a support, both endpoints having three supports or persistent binary branching. No Jordan chart needed. The Baire bridge reduces to preserving six labels for countably many rational unit shifts. Static checks pass.
