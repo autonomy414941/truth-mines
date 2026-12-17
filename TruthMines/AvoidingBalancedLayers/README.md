@@ -87,3 +87,15 @@ pseudo-Eulerian setting surveyed by
 two permutation orbits. The second letter has two total preimages of
 each block, but its individual indegrees are (2,0,2,0), so there is no
 positive weighting of the two letters making all four indegrees equal.
+
+[WeightedBlocks.lean](WeightedBlocks.lean) allows block balance only in
+a positive rational average of all letters. In this setting every
+possible letter and every positive-mass layer set has a nonnegative
+cardinality excess if there is no shrink. The joint average excess
+is zero, so every individual excess is zero. This unifies the
+pseudo-Eulerian weighted case (singleton blocks) and the transitive
+permutation case (one block). For example, with internal permutation
+(0 1)(2 3), take singular letters (0,0,0,2) and (0,2,2,2).
+Neither balances the two blocks individually; equal weights on the
+letters do, and the automaton is strongly connected. Individual
+state balance is still impossible with all letters given positive mass.
