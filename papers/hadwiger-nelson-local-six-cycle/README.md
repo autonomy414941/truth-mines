@@ -1132,6 +1132,59 @@ pair cannot be adjacent to another excluded pair. These
 are constraints beyond the initial circle, not yet a
 contradiction for the outer-only branch.
 
+**Transfer beyond radius two.** The two disk constraints
+also give a uniform direction test. For $q\in S_l$ and
+$d=q-v_l$, let $d_{\parallel}=d\cdot v_l$ and
+$d_{\perp}=d\cdot i v_l$. The disk inequalities imply
+\[
+  v_{l\pm1}\cdot d\ge |d|^2/2,\qquad
+  d_{\parallel}\ge \sqrt3|d_{\perp}|+|d|^2 .
+\]
+Thus if $x-v_l$ is a unit direction strictly less than
+$60^\circ$ from $v_l$, there is a strict inner distance
+witness from $S_l$ at $x$: choose a sufficiently small
+nonzero $d$ and use
+$|x-q|^2-|x-v_l|^2=|d|^2-2(x-v_l)\cdot d<0$.
+Moving slightly outside the unit circle about $v_l$
+then straddles $S_l$. A direction strictly less than
+$60^\circ$ from $-v_l$ instead yields an outer witness
+and straddling on the inward side. These tests do not
+prescribe the tangent or a single-valued seam.
+
+At any corner with a forced exterior patch of label
+$j+2$, choose a direction $h$ from the open cone in
+the preceding argument such that $h$ is not parallel to
+$z_j=v_j+v_{j+1}$. For
+$w\in\{2v_j,2v_{j+1}\}$ the vectors $w-z_j$ are
+opposite unit vectors perpendicular to $z_j$.
+Choose the $w=2v_l$ for which $(w-z_j)\cdot h>0$.
+There is, for all sufficiently small $t>0$, an
+$s=s(t)>0$ such that $w+s v_l$ is at unit distance
+from $z_j+t h$. In fact the implicit differentiation
+of their squared distance gives
+\[
+        s'(0)=2(w-z_j)\cdot h>0,
+\]
+because $(w-z_j)\cdot v_l=1/2$.
+For a fixed nonterminal point $q\in S_l$,
+the disk inequalities above give $|2v_l-q|^2-1
+\le -|q-v_l|^2<0$. Since the distance from
+$w+s v_l$ to $v_l$ exceeds one, a strict straddle
+persists for sufficiently small positive $t$.
+The contact with the open exterior patch bans label
+$j+2$, in addition to $l+3,l+5$ from the straddle.
+These three labels are distinct for either choice of $l$.
+Consequently in that direction there are open
+neighborhoods at radii greater than two with at most
+three allowable labels. At least two distinct directions
+are obtained, since at least three corners have patches
+and only two corners can select any one $2v_l$.
+
+This transfer does not require coincident limits of
+several weak-color values, or a pointwise color at a
+seam endpoint. It has not identified enough exclusions
+to contradict the outer-only profile.
+
 **Exact patches near the original center.** For a point
 $x$ sufficiently near zero and off the six unit circles
 about $v_j$, each index with $|x-v_j|>1$ forbids colors
