@@ -34,3 +34,16 @@ Determine lower and upper bounds for the maximum reset threshold of synchronizin
 
 1. **Binary 0-injective < n(n-1)/2 or O(n) upper bound via distance-layer dichotomy:** Combine the D <= alpha m bound (rt <= m D - D(D-1)/2) with an amortized/pipelining bound when D > alpha m (many singleton layers L_j with |L_j| = 1) to break the Almeida–Steinberg n(n-1)/2 barrier for fixed-alphabet 0-injective DFAs.
 2. **Strongly connected EDS upper bound (conjectured exact maximum 2n - 3 for all n >= 2):** Classify primitive transitive submonoids M subseteq T_n with <E(M)> in DS (or bound the induced 0-injective block action on composition factors of Q^n / Q*1 under column-monomial row-stochastic constraints) to prove rt(A) <= 2n - 3 (or o(n^2)) for all strongly connected synchronizing EDS DFAs.
+
+## Additional Structural Identities and D = m Binary Bounds
+
+- **[argument] Vacant-set Schreier lift, distance-slack identity, and top-layer contraction for 0-injective DFAs:**
+  - For any 0-injective DFA $A = (M \sqcup \{z_0\}, \Sigma)$ ($|M| = m = n - 1$), $S_c = M \cap c^{-1}(z_0)$ and $V_c = M \setminus (M \cdot c)$ satisfy $|S_c| = |V_c|$; extending $c|_{M \setminus S_c}$ by any bijection $S_c \to V_c$ to $\pi_c \in \mathrm{Sym}(M)$ gives $E_{t+1} = \pi_{c_{t+1}}(E_t) \cup V_{c_{t+1}}$ ($E_t = M \setminus U_t$), so $w = c_1 \cdots c_\ell$ resets $A$ iff $\bigcup_{t=1}^\ell V_{c_t} \cdot \pi_{c_{t+1} \cdots c_\ell} = M$.
+  - Ordering $M = \{x_1, \dots, x_m\}$ by non-decreasing distance $d(x_1) \le \dots \le d(x_m) = D$ to $z_0$ gives $d(x_i) \le i$ and $\mathrm{rt}(A) \le \sum_{i=1}^m d(x_i) \le \frac{m(m+1)}{2} - \frac{(m - D)(m - D + 1)}{2}$.
+  - On every upper distance tail $T_{r+1} = \{x \in M : d(x) \ge r + 1\}$ ($r \ge 1$), $T_{r+1} \cdot c \subseteq T_r$ injectively and $\sum_{x \in T_{r+1}} (d(x \cdot c) - d(x)) = -\sum_{y \in T_{r+1} \setminus (T_{r+1} \cdot c)} (d(y) - r) \le 0$.
+  - At $D = m$ ($L_j = \{x_j\}$), every 0-injective letter $c$ is uniquely determined by $\mathrm{Drop}(c) \subseteq \{1, \dots, m\}$ (partitioning $\{1, \dots, m\}$ into contiguous cyclic-shift intervals and at most one bottom nilpotent shift).
+- **[computation] Exhaustive $D = m$ binary census ($m = 3..9$) and hill-climbing ($m = 10..12$):**
+  - Exact maximum reset threshold over all binary $D = m$ 0-injective DFAs for $m = 3..9$ ($n = 4..10$) is `6, 9, 12, 16, 20, 24, 29`, continuing at $m = 10, 11, 12$ with `34, 39, 43` ($\le 5 m - 16$, linear $O(n)$, driven by top-down ceiling reduction of $\max_{u \in U} d(u)$).
+- **[argument][computation] Interval-clamp band certificate for strongly connected $2n - 3$ witness:**
+  - For the strongly connected binary pair $a(x) = n - 1 - x$, $b(x) = \min(n - 1, n - x)$ on $\{0, \dots, n - 1\}$ ($\mathrm{rt} = 2n - 3$), $b a$ and $a b$ are the monotone decrement and increment maps, and $E(M) = \{\mathrm{clamp}_{[L, R]} : 0 \le L \le R \le n - 1\}$ ($|E(M)| = \binom{n+1}{2}$) is closed under composition ($\langle E(M) \rangle = E(M) \in \mathbf{B} \subseteq \mathbf{DS}$, hence $M \in \mathbf{EB} \subseteq \mathbf{EDS}$).
+
