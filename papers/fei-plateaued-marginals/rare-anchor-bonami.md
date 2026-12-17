@@ -151,3 +151,91 @@ algebra for one and two blocks with synthetic coarse-grid payload
 numerators. These are sanity checks, not a finite proof of the
 asymptotic construction or independent review. Common local phase
 assignment tests from the companion note are not claimed for this new law.
+
+
+## One phase assignment for many tests and small aggregate residual
+
+Fix A>1. The construction above is unchanged with eta, lambda comparable
+to n^(-A), eps=1000 A ln(n)/n, and with an even uniform tag width
+b >= 2j+12 chosen of order ell log n, where ell tends to infinity
+and ell=o(log n). In particular all the unsigned tests still hold:
+their proofs count at most k omitted payload coordinates. The added
+uniform coordinates preserve the relative entropy to the product of the
+marginals. The entropy is bounded below by order log^2 n while the
+expected degree is O(ell log n). The rare-marker proof of nonrealizability
+is independent of the number of appended uniform coordinates.
+
+Write a frequency label as (x,t), where t consists of the b uniform
+coordinates, and choose an invertible alternating matrix B on the tag
+space. A random linear map L from the remaining coordinates to the tags
+satisfies Lx+Bt != 0 for all nonzero shifts (x,t) of Hamming weight at most
+ell with positive probability: the tag-only case follows from B, and
+each other case fails with probability 2^-b. A union bound suffices
+for b >= 3 ell log_2(n+b+4), rounded up to an even integer.
+Fix such an L. Let N be any alternating matrix on the base coordinates,
+and take a quadratic sign with polar form given by the block matrix
+with blocks M=N+L^T B^(-1)L, L^T, L, B. The matrix M is alternating
+because B^(-1) is alternating (substitute a vector of the form Bv
+into its quadratic form). We use this one sign on every Fourier amplitude.
+
+For a shift (x,t), the sign product is a linear character times a
+constant. Summing over the uniform tag coordinate cancels its
+autocorrelation unless t=B^(-1)Lx. In particular every nonzero shift
+of Hamming weight <=ell has exactly zero autocorrelation simultaneously.
+On a tensor power use the product of these signs: any shift with all
+block weights <=ell and at least one nonzero block passes exactly.
+
+For a compensated nonzero shift the autocorrelation, up to a constant
+sign, is the unnormalized Fourier sum of
+g_x(s)=sqrt(p(s)p(s+x)) at Nx, where p is the base law without uniform tags.
+For uniform alternating N and fixed nonzero x, Nx is uniform in x^perp:
+the map from alternating bilinear forms to linear functionals vanishing
+on x is surjective, by choosing a basis starting at x. Since
+g_x(s+x)=g_x(s), character orthogonality gives
+
+    E_N |c_x|^2 = 2 sum_s p(s) p(s+x),
+    E_N sum_{x != 0} |c_x|^2 = 2 (1 - sum_s p(s)^2) <= 2.
+
+Thus the squared residual is at most 4 for at least half the choices
+of N. Simultaneously, except with probability tending to zero, Nx
+has at least n/4 ones on payload coordinates outside supp(x), for
+all 1<=|x|<=ell. This follows by a binomial lower-tail bound on a
+uniform vector conditioned to lie in x^perp (a factor of two loss)
+and a union bound over exp(o(n)) choices. Fix a choice with both properties.
+
+Compare to the ideal base law q with marker and anchor frequency zero.
+Its total variation from the actual base is O(n^-A). Changing amplitudes
+from one square-root law to the other changes every autocorrelation by
+at most twice the L2 difference of the nonnegative amplitude vectors,
+which is O(n^(-A/2)). In the ideal law, any shift changing the marker
+or anchor is impossible. On a payload-only shift x the product structure
+gives a factor (2 sqrt(eps(1-eps)))^|x| and a factor
+(1-2 eps)^|(Nx) on payload outside supp(x)|; additionally, a nontrivial
+character on the shifted payload coordinates gives an exact zero.
+Consequently all nonidentity autocorrelations are O(n^(-A/2))
+uniformly: for |x|<=ell use the dense-gradient property, and for
+|x|>ell use the overlap factor. These statements concern one common
+sign assignment, not independently selected signs for different tests.
+
+Writing theta_j=sum_{d!=0}|c_d|^j for any fixed j>2, the same assignment
+gives theta_j<=4 max_{d!=0}|c_d|^(j-2)=O(n^(-A(j-2)/2)).
+For a tensor power m the exact residual sum is (1+theta_j)^m-1;
+the individual entry bound is uniform in m, but the aggregate bound
+tends to zero only for fixed m or m theta_j=o(1). No vanishing
+squared residual or exact simultaneous global phase assignment is claimed.
+
+Why the squared endpoint matters: if Delta^2=sum_{d!=0}|c_d|^2, then the
+real waveform u with those amplitudes has E(u^2-1)^2=Delta^2. Rounding to
+sign(u) changes its L2 norm by at most Delta in distance, hence moves
+the squared spectrum by O(Delta) in total variation. The rounded
+influence is O(I(P)+(n+b)Delta^2): on a sign-changing edge with at least
+one endpoint of magnitude >=1/4, charge its squared difference;
+all other such edges have a low-magnitude endpoint, of probability
+O(Delta^2). The ideal Bernoulli payload puts mass 1-o(1) on atoms of
+probability exp(-Omega(log^2 n)), and so the actual law does too after
+discarding the excess part over the ideal common submeasure. Any rounded
+squared law of total variation o(1) from it consequently has entropy
+Omega(log^2 n), by restricting their common submeasure to those ideal
+typical atoms and applying entropy concavity. In particular, a hypothetical
+Delta^2=o(log^2 n/n) for this family would give actual Boolean
+counterexamples to FEI. The j>2 construction does not give that.

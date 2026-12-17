@@ -102,7 +102,53 @@ def check_repair():
     return 2
 
 
+def check_common_phase():
+    """Test tag cancellation and the random alternating second moment."""
+    weights = list(range(1, 9))
+    cols_l = (3, 5, 6)
+
+    def apply(cols, x):
+        result = 0
+        for i, column in enumerate(cols):
+            if x >> i & 1:
+                result ^= column
+        return result
+
+    def invert_b(x):
+        return ((x & 5) << 1) | ((x & 10) >> 1)
+
+    count, summed_sq = 0, 0
+    for model in range(8):
+        cols_n = (((model & 1) << 1) | ((model & 2) << 1),
+                  (model & 1) | (model & 4),
+                  ((model >> 1) & 1) | ((model >> 1) & 2))
+        for x in range(8):
+            for t in range(16):
+                compensated = invert_b(apply(cols_l, x))
+                d_tag = apply(cols_l, x) ^ invert_b(t)
+                nx = apply(cols_n, x)
+                actual = 0
+                for s in range(8):
+                    for a in range(16):
+                        parity = ((a & d_tag).bit_count() + (s & nx).bit_count()
+                                  + (apply(cols_l, s) & (t ^ compensated)).bit_count())
+                        actual += (-1)**(parity & 1) * weights[s]*weights[s ^ x]
+                expected = (16 * sum((-1)**((s & nx).bit_count() & 1)
+                                    * weights[s]*weights[s ^ x] for s in range(8))
+                            if t == compensated else 0)
+                assert actual == expected
+                if x or t:
+                    summed_sq += actual*actual
+                    if x.bit_count()+t.bit_count() <= 2:
+                        assert not actual
+                count += 1
+    norm_squared = sum(w*w for w in weights)
+    assert summed_sq == 8*16**2*2*(norm_squared**2-sum(w**4 for w in weights))
+    return count
+
+
 if __name__ == "__main__":
     print("Necessary Bonami checks:", check_bonami())
     print("Syndrome checks (total, nontrivial):", check_modular_syndromes())
     print("Exact paired four-square repairs:", check_repair())
+    print("Common-phase checks:", check_common_phase())
