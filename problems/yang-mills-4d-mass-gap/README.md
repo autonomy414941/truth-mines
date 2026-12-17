@@ -1,24 +1,22 @@
 Status: open
 
-# 4D Yang–Mills Existence and Mass Gap (Draft PR #504)
+## Phase 23 Completed (Commit `f4bb39a768`, Draft PR #504)
 
-## Latest Milestone (Phase 22, commit ea0859d1c3)
-- [Lean] Implemented and verified 6 new theorems in Section 6 of `TwoSliceAndReferenceScaleBridge.lean` (`0 sorry`, `0 warnings`, standard axioms `[propext, Classical.choice, Quot.sound]` only), re-exported via `Main.lean`:
-  - `foldedTransfer_selfAdjoint_and_orthProj_past`: exact `L^2` self-adjoint orthogonal-projection structure of `foldedTransfer M m β` on `IsPastFoldedLink M m`.
-  - `blockFoldedTransfer_rungFluct_inner_eq_cov_diff`: exact rung-`j` time-evolved inner-product identity `<(T_j h - T_{j+1} h) * (ψ - P_{k+j} ψ)>_β = Cov_β(h, ψ) - Cov_β(h, P_{k+j} ψ)` and Cauchy–Schwarz variance-loss lower bound for `1 <= j` (`k + j < M`).
-  - `wilsonVariance_blockFoldedTransfer_ge_correlator_ratio`: sharp all-torus folded-symmetric time-evolved variance lower bound `2 * C_O(j)^2 <= (C_O(0) + C_O(2 * j)) * Var_β(blockFoldedTransfer M 0 β j O)` (`1 <= j < M`), certifying strict variance retention `0 < Var_β(blockFoldedTransfer M 0 β j (zeroSliceOctahedralScalarPlaquette x))` at every intermediate rung `1 <= j < M` across all `β > 0`.
-  - `wilsonVariance_blockFoldedTransfer_quarterTorus_eq_correlator`: on `L 0 = 4 * j` (`M = 2 * j`, `j >= 2`), shifted Euclidean site reflection `Θ_j U = siteReflectConfig (timeShiftConfig (2 * j) U)` fixes every link of `IsFoldedBoundarySpatialLink (2 * j) j` pointwise and proves the exact non-perturbative identities `Var_β(blockFoldedTransfer (2 * j) 0 β j O) = C_O(2 * j)` and `∑_{r=0}^{j-1} <(T_r O - T_{r+1} O)^2>_β = C_O(0) - C_O(2 * j)`.
-  - `quarterTorus_uvIr_rungLoss_balance`: exact UV-vs-IR rung-`j` Hankel-defect balance `C_O(2 * j) * δ_UV <= (2 * C_O(2 * j) * (C_O(0) + C_O(2 * j)) - 4 * C_O(j)^2) + 4 * C_O(j) * sqrt(Δ_j * δ_UV)`, reducing under `0 < C_O(2 * j)` to `δ_UV <= 2 * (C_O(0) - C_O(2 * j)) + 4 * sqrt(Δ_j * δ_UV)` and `δ_UV <= 4 * (∑_{r<j} Δ_r) + 16 * Δ_j`.
-  - `positiveTime_sliceConnectedCorrelator_drop_ge_inv_beta_sq`: bridges unit-rung conditional-Gibbs fluctuations directly to positive-time two-point correlators via `(1 / 2) * <(O - foldedTransfer M 0 β O)^2>_β <= C_O(0) - C_O(1) <= C_O(0) - C_O(τ)` across all `1 <= τ <= 2 * M - 1` (`L 0 = 2 * M >= 2`), proving for all `N >= 2`, `β >= β_0(N)`:
-    - Local `O_h`-clover `P_oct`: unconditional additive drop `(N^2 - 1) / (331776 * N^2 * β^2) <= C_{P_oct}(0) - C_{P_oct}(τ)` and unconditional multiplicative contraction `C_{P_oct}(τ) <= (1 - (N^2 - 1) / (331776 * N^2 * β^2)) * C_{P_oct}(0)`.
-    - Extensive `(L_1 L_2 L_3)^{-1/2}`-normalized 3D zero-momentum `A_1^{++}` glueball slice sum `O_zm`: unconditional `1 / V_3`-free absolute positive-time drop `(N^2 - 1) / (2985984 * N^2 * β^2) <= C_{O_zm}(0) - C_{O_zm}(τ)`, plus `χ_max`-conditional multiplicative contraction `C_{O_zm}(τ) <= (1 - (N^2 - 1) / (2985984 * N^2 * χ_max * β^2)) * C_{O_zm}(0)` whenever `∑_y Cov_β(P_oct(0, 0), P_oct(0, y)) <= χ_max`.
-- [argument] Automated Draft feedback runs once per PR under latest upstream governance, so development continues proactively while keeping PR `#504` in Draft until the weak-coupling continuum gap is resolved.
+Added `TruthMines/YangMills4DMassGap/GeneralObservableCoercivity.lean` (2262 lines, 0 sorry, standard axioms `[propext, Classical.choice, Quot.sound]` only), extending sharp `e^{-12β}`-free, `N`-uniform, 4D-volume-uniform `Ω(β⁻²)` conditional-Gibbs coercivity from linear plaquette sums to arbitrary `C²` observables, nonlinear degree-`n` plaquette monomials, and arbitrary-size planar rectangular Wilson loops `W_{R × T}` with `Ω((R + T - 1) / β²)` perimeter scaling:
 
-## Remaining Open Problems (Draft PR #504 stays Draft)
-- [argument] Weak-coupling (`β -> ∞`) uniform `q_0 < 1` in `HasSpatialCollarConditionalVarianceFloor` at physical slab thickness `ℓ_k = ceil(d_blk / a(β_k))` across arbitrary continuous gauge-invariant boundary observables (in `quarterTorus_uvIr_rungLoss_balance`, multi-state Hankel log-convexity excess `2 * C_O(2j) * (C_O(0) - C_O(2j))` can absorb equal-time `δ_UV = Omega(beta^-2)` via the `r = 0` UV drop unless UV-to-IR spectral weight or multi-step IR dynamics are controlled).
-- [argument] Volume-uniform zero-momentum `A_1^{++}` susceptibility upper bound `∑_y Cov_β(P_oct(0, 0), P_oct(0, y)) <= χ_max` at weak coupling, and positive-time single-step reference-time effective-mass ceiling `hsingle_step` (`exp(-K a(β_k)) C_k(m_k) <= C_k(m_k + 1)`).
-- [argument] Full `R^4` Osterwalder–Schrader and `SO(4)` rotational reconstruction beyond finite channel families `OSQuotientSpace hΓ`.
+1. **Universal `𝔰𝔲(N)` Dyson–Schwinger Casimir Kernel & General `C²` Coercivity**:
+   - `wilsonExpectation_sq_dsCasimirKernel_le`: `⟨(dsCasimirKernel β e₀)²⟩_{N, L, β} ≤ 288 (N² - 1) β²` (`N ≥ 2`, `β > 0`, `∀ μ, 2 ≤ L μ`).
+   - `dysonSchwinger_general_C2_secondVar` & `linkGibbsUpdate_fluct_general_C2_ge_inv_beta_sq`: exact non-perturbative second-order Dyson–Schwinger identity for any `C²` observable `F` along `e₀`, giving `⟨∑_α F2 α 0⟩_β² / (288 (N² - 1) β²) ≤ ⟨(F - linkGibbsUpdate e₀ β F)²⟩_β`.
+2. **Plaquette-Disjoint Casimir-Eigenfunction Preservation & Linear Multi-Link Scaling**:
+   - `hasSingleLinkCasimirEigen_linkGibbsUpdate` & `pastLinkGibbsFluctSum_ge_length_mul_of_casimirEigen`: `linkGibbsUpdate e₁ β` preserves `C²` Casimir eigenfunctions along `e₀` when `sharedIncidentPlaquettes e₁ e₀ = ∅`, giving `(es.length : ℝ) * (c² ⟨F⟩_β² / (288 (N² - 1) β²)) ≤ pastLinkGibbsFluctSum N L es β F`.
+3. **Nonlinear / Degree-`n` Plaquette Monomials**:
+   - `nonlinear_plaquette_mul_indep_inv_beta_sq` & `separatedPlaquetteProduct_inv_beta_sq`: proves `n * ((N² - 1) / (288 N² β²)) * ⟨M⟩_β² ≤ pastLinkGibbsFluctSum N L (List.ofFn links) β M` for separated `n`-plaquette products `M = ∏_i P_{ps i}`.
+4. **Arbitrary-Size Planar Rectangular Wilson Loops `W_{R × T}` & Perimeter-Scaled Correlator Drops**:
+   - `planarRectWilsonLoopRe_gaugeTransform`, `planarRectWilsonLoopRe_perimeter_pastLinkGibbsFluctSum_ge_inv_beta_sq`, and `spatialPlanarRectWilsonLoopRe_positiveTime_correlator_drop_ge_inv_beta_sq`: exact local `SU(N)` gauge invariance, `R + T - 1` pairwise plaquette-disjoint boundary links (`planarRectPerimeterDisjointLinks`), perimeter-scaled `pastLinkGibbsFluctSum`, and positive-time connected-correlator drop `((R + (T - 1) : ℕ) : ℝ) * (((N² - 1) / (576 N² β²)) * ⟨W_{R × T}⟩_β²) ≤ C_W(0) - C_W(τ)` (`1 ≤ τ ≤ 2M - 1`, `μ ≠ 0, ν ≠ 0, μ ≠ ν`, `1 ≤ R < L μ`, `1 ≤ T < L ν`).
 
-## Next Concrete Steps
-- [Lean] Investigate direct Dyson–Schwinger / integration-by-parts bounds on multi-plaquette spatial Wilson loops of arbitrary perimeter on `IsFoldedBoundarySpatialLink` and on 3D spatial covariance decay `Cov_β(P_oct(0, 0), P_oct(0, y))` toward bounding the zero-momentum susceptibility `χ_{A_1^{++}}`.
-- [Lean] Explore spectral / Hankel-matrix multi-step bounds linking `quarterTorus_uvIr_rungLoss_balance` across dyadic time scales `j, 2j, 4j` on `L 0 = 2^m` tori.
+All verification gates passed (`lake build`, `verify_lean.py --compiled --require-compiled`, `check_submission.py --diff upstream/main`, 0 errors, 0 warnings). PR #504 body updated, commit pushed, and progress comment posted.
+
+## Next Concrete Steps (Phase 24)
+1. **4D Hypercubic Axis-Permutation Symmetry & Spatial-Direction OS Reflection Positivity**: Establish spatial-direction connected-correlator positivity (`0 ≤ Cov_β(P_oct(0, 0), P_oct(0, y))` along axis lines) and relate 3D spatial susceptibility `χ_{A_1^{++}} = ∑_y Cov_β(P_oct(0, 0), P_oct(0, y))` to temporal correlator sums via 4D hypercubic symmetry.
+2. **IR Time-Evolved Coercivity (`T_j h`)**: Apply the general `C²` Casimir-kernel framework (`linkGibbsUpdate_fluct_general_C2_ge_inv_beta_sq`) to time-evolved boundary observables `T_j h` (where `j ≥ 1`) to control the rung-`j` fluctuation loss `Δ_j = ⟨(T_j h - T_{j+1} h)²⟩_β` without `e^{-12β}` decay.
+3. **Positive-Time Single-Step Effective-Mass Ceiling (`hsingle_step`)**: Investigate whether `e^{-12β}`-free lower bounds on `C_O(m + 1) / C_O(m)` can be sharpened beyond the unconditional mid-plane RP base.
