@@ -1,85 +1,21 @@
-# Strict Mycielski increase for Shannon OR-capacity
+Status: parked
+Problem: Does C_OR(M(G)) > C_OR(G) hold for every finite simple graph G (Lavi & Sason 2026 Section 8 Question 2; Csonka & Simonyi 2023 Open Problem 4, arXiv:2312.09224), without assuming finite-length attainment of C_OR(G) or separating labels?
 
-Status: open
+Prior art check: Completed 2026-12-17T08:21:15Z (complete=true, 0 hits beyond Lavi & Sason 2026 and merged PR #713 TruthMines/CapacityLift).
 
-## Target
+Verified findings (turn 1-2):
+1. [argument] Memoryless column-cloning reduction: define H_i(G) on V^r by u ~_{H_i} v iff u_i ~_G v_i and forall k != i, u_k not~_G v_k. Existence of a finite cover V^r = union_{i=1}^r S_i with each S_i independent in H_i(G) yields a memoryless column-wise Tagged code for every OR-code of every blocklength without dropping codewords, hence C_OR(M(G)) > C_OR(G) unconditionally via TruthMines.CapacityLift.lift_insert.
+2. [argument] Structural properties of the cover number r(G):
+   - Monotone under induced subgraphs: G <=_ind H => r(G) <= r(H), and r(K_n) = n.
+   - Isolated vertex invariance: r(G \sqcup K_1) = r(G).
+   - Universal vertex / join bound: r(K_1 + H) <= 2 r(H) via parity of the number of universal-vertex coordinates |Z(u)| mod 2.
+   - Exact homomorphism characterization: S_i is independent in H_i(G) iff the slice map x |-> S_i^(x) is a graph homomorphism from \overline{G}^{\boxtimes (r-1)} (with loops) to the independent-set compatibility graph I(G) (where A ~ B iff A \cup B is independent in G).
+   - Fractional LP relaxation always succeeds for r >= ceil(chi_f(G)), so all obstructions at r >= ceil(chi_f(G)) are purely integral.
+3. [computation] Exact SAT census (cadical153) for r(G):
+   - Small co-connected / non-join graphs with finite r(G): r(P_4) = 4, r(K_3 + e) = 4, r(Bull) = 4, r(C_4 + pendant) = 4, r(K_{1,3} subdivided) = 4.
+   - Obstructions at small r: r(2K_2) > 4 (and {0,1}<->{2,3}-swap-symmetric UNSAT at r = 5), r(P_5) > 4, r(C_5) > 4 (Z_5-diagonal-invariant UNSAT at r = 5; unrestricted r = 5 did not finish in 120s), r(House) > 4, r(C_6) > 4, r(\overline{C_7}) > 4 (Z_7-diagonal-invariant UNSAT at r = 5).
+4. [argument] Typed-subcode + random-block-partition barrier: passing to a constant-composition subcode C_p and shadowing a single independent set I with weight p = p(I) gives a valid OR-code in M(G)^L; randomly partitioning L columns into L/B blocks and applying CapacityLift.lift_insert beats the loss iff p(I) > 1 - 1/C_OR(G), which fails even for K_n (1/n vs 1 - 1/n) and C_5 (2/5 vs 1 - 1/sqrt(5)).
 
-Resolve the nonattainment case of [Lavi and Sason, Section 8,
-Question 2](https://www.aimspress.com/aimspress-data/math/2026/1/PDF/math-11-01-111.pdf#page=40).
-Does C(M(G))>C(G) for every finite simple distinguishability graph?
-[Csonka and Simonyi, Theorem 1](https://arxiv.org/abs/2312.09224)
-prove this for C attained at a finite length. The fractional Haemers
-formula is separate.
-
-## Progress
-
-**Lean** in [PR #713](https://github.com/tomato414941/truth-mines/pull/713),
-theorems `TruthMines.CapacityLift.strict_of_local`, `join_gain` and
-`Wheel.example_5_1`. All 13 modules passed the build, compiled proof
-audit and static checks.
-
-The Mycielskian of a complete join G of nonempty alphabets with
-length-d codes of sizes v(a)^d has capacity strictly above the sum
-of the v(a). In particular there is strict increase if this sum
-equals C(G), without attainment for G. The wheel on a pentagon is a
-fully checked nonattainment example, including its original capacity
-1+√5 and ruling out every finite attaining length.
-
-**Argument using published evaluations.** For Lavi and Sason
-Theorem 5.6 expand their polynomial as a disjoint union of monomials
-in confusability notation, hence a complete join in distinguishability
-notation. Each Kneser factor has an optimal star and each
-self-complementary factor has a two-symbol code at square root of
-its order using a complementing isomorphism. Products give
-two-symbol codes on the monomials. The paper proves capacity equals
-the sum of rates, so this family exhibits strict increase.
-
-## Mechanism
-
-**Argument.** A projected code on one coordinate has no problem with
-nonidentical confusable symbols. In that case the outside coordinates
-already separate the two codewords. Thus a checksum on |V| copies
-can give one clone in this column without reducing size. Doing this
-independently in many columns can destroy the outside witnesses,
-which is the difficulty in the unrestricted case.
-
-**Lean.** Suppose a graph has separating labels (different labels
-always distinguish), and approaches capacity using codes such that
-in each fixed label pattern the positions can be partitioned into
-bounded size blocks whose local projections are themselves cliques.
-The partition may depend on the pattern. This includes products and
-complete joins of arbitrary attained components when their capacities
-give an exact sum. It also permits different types of components to be
-used together in one local code.
-
-Make b = |V| d q independent copies of such a code, with block bound
-d and q labels. In each column and each q-row group, a checksum on the
-labels selects a candidate whose symbol can be recovered from the
-others in that group. From d candidates select one, assigning no local
-block twice. This is Hall's theorem since each local block touches at
-most d positions. There are |V| disjoint sets of rows making such a
-choice. A checksum on the actual letters of those |V| candidates
-selects a single clone per column. If two patterns differ, an outer
-checksum preserves a label difference. If the patterns agree and
-an edge in a local block is lost at a shared clone, the inner checksum
-forces a difference in a second local block without shared clones.
-Thus all columns have a clone and an all-apex column can be inserted
-at any position of a longer group. This gives a uniform multiplicative
-gain.
-
-## Remaining question
-
-For an arbitrary near-optimal code there need not be a known
-bounded partition controlling changes inside each pattern. A
-full solution would need such a structural property, a method
-of assigning clones avoiding the circular loss of witnesses, or
-a different way of obtaining a uniform gain. No failure of strict
-increase is known here. Leaving this problem available and
-moving to a different area.
-
-## Memoryless column-cloning reduction beyond separating labels
-
-- **Argument (exact reduction to covering $V^r$ by independent sets of $H_i(G)$).** Given any finite simple graph $G = (V, E)$ and $r \ge 1$, define graphs $H_1(G), \dots, H_r(G)$ on $V^r$ by declaring $u \sim_{H_i(G)} v$ whenever $u_i \sim_G v_i$ and for every $k \neq i$, either $u_k = v_k$ or $u_k \not\sim_G v_k$. If $V^r$ can be covered by sets $S_1, \dots, S_r$ such that each $S_i$ is an independent set of $H_i(G)$, choosing $f : V^r \to \{1, \dots, r\}$ with $u \in S_{f(u)}$ yields a memoryless column-wise cloning rule $m(a, j) = f(w(a_1, j), \dots, w(a_r, j))$ satisfying `Tagged` for **every** OR-code $w : I \to J \to V$ of **every** blocklength $|J|$ with zero codewords dropped and zero local-block assumptions: if $a \neq b$ in $I^r$ lost all distinguishing edges, then picking $D = \{i : a_i \neq b_i\} \neq \emptyset$ and any $i \in D$ together with a distinguishing column $j$ for $(a_i, b_i)$ would force $m(a, j) = m(b, j) = i$ and no uncloned edge $(k, j)$ ($k \neq i$), making the two column vectors adjacent in $H_i(G)$ inside $S_i$, a contradiction. By `lift_insert` and `Exceeds.lt`, existence of such a cover for $(G, r)$ immediately implies $C_{\mathrm{OR}}(M(G)) > C_{\mathrm{OR}}(G)$ unconditionally.
-- **Argument and computation (existence without separating labels).** Such covers exist strictly beyond graphs with separating labels:
-  - **Argument:** For $G = K_2 \sqcup K_1$ ($\{a, b\} \sqcup \{c\}$, where non-adjacency is non-transitive), $r = 2$ already admits an explicit partition $S_1 = \{(a,a),(b,b),(c,c),(c,a),(c,b)\}$, $S_2 = \{(a,b),(b,a),(a,c),(b,c)\}$ (in $S_1$, $(a,a)$ and $(b,b)$ have $a \sim_G b$ in coordinate $2$, hence are non-adjacent in $H_1$; similarly for $(a,b),(b,a)$ in $S_2$).
-  - **Computation:** Exact SAT solving on $G = P_4$ ($4$ vertices, where $\overline{P_4} \cong P_4$ is connected so no nontrivial separating label map exists) proves that no cover exists for $r \in \{2, 3\}$, whereas **$r = 4$ ($|V^4| = 256$) is satisfiable** (with independent set sizes $[72, 63, 60, 61]$). For $G = C_5$ ($\overline{C_5} \cong C_5$ connected), exact SAT solving proves no cover exists for $r \in \{2, 3, 4\}$ (note $|S_i| \le \frac{\alpha(C_5)}{5} \cdot 5^r = \frac{2}{5} \cdot 5^r$); testing $r \ge 5$ on $C_5$ and determining whether every finite simple graph $G$ admits a finite $r(G)$ with $V^r = \bigcup_{i=1}^r S_i$ ($S_i$ independent in $H_i(G)$) is the immediate next step.
+Next concrete steps:
+- Determine whether r(2K_2) is finite or infinite (using the complete bipartite obstruction between {0,1}^{r-1} and {2,3}^{r-1} in C_4^{\boxtimes(r-1)} -> I(2K_2)); if r(2K_2) = infinity, memoryless column-cloning cannot cover general graphs.
+- To advance beyond Csonka-Simonyi Theorem 1 (finite attainment) and PR #713 (complete joins / separating labels), target a non-memoryless tagging on C^r (using global code structure rather than single-column tuples) or prove strict increase for a genuinely imperfect non-join family such as odd-cycle complements \overline{C_{2k+1}} (starting with \overline{C_7}).
