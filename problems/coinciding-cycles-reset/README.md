@@ -32,3 +32,12 @@ Improve the quadratic reset-threshold upper bound $6 n^2 - 11 n - 1$ and the $6 
 
 1. Prove the general 4-block dichotomy at $m_a = m_b = 1$ (budget $2 k + 1$): whenever an overlap permutation $\pi \in S_k$ has enough large-displacement pairs to defeat all $4 (k - 1)$ bidirectional hub-split words (`SPLIT-START` / `SPLIT-END`), a non-splitting 3-block gap-conversion word $a^{e_1} b^{f_1} a^{e_2}$ (or $b^{f_1} a^{e_1} b^{f_2}$) bridges the $a$-gap $q - p$ to $t - r$ in $\le 2 k + 1$ steps.
 2. Combine the resulting $2 M - 3$ `TwoCycleSetup` theorem with the four-template $|S| \ge 3$ leaf-peeling step in `PairRouting.lean` and formalize the $2 n^2 - 6 n + 5$ global bound and $2 n - 3$ lower bound in `ResetBound.lean`.
+
+## Additional Verified Progress (2026-12-17, single-orientation 4-block reduction)
+
+- **Argument (`argument`, unconditional 3-line closure of non-separated pairs at $m_a = m_b = 1$):**
+  - Whenever $r \le q$ ($0 \le p < q < k$, $0 \le r < t < k$), the single 3-block $u_a$-hub word $a^{k - q} b^{f_1} a^{r + 1}$ with $f_1 = (\pi(t - r - 1) - \pi(p + k - q)) \bmod (k + 1) \le k$ maps $\{p, q\} \mapsto \{r, t\}$ in $(k - q) + f_1 + (r + 1) \le 2 k + 1 + (r - q) \le 2 k + 1$ steps for every $\pi \in S_k$.
+  - Symmetrically, the single 3-block $u_b$-hub word $b^{k - \alpha_2} a^{e_2} b^{\beta_1 + 1}$ succeeds in $\le 2 k + 1$ steps whenever $\beta_1 \le \alpha_2$ ($\{\alpha_1 < \alpha_2\} = \{\pi(p), \pi(q)\}$, $\{\beta_1 < \beta_2\} = \{\pi(r), \pi(t)\}$), reducing the entire $(m_a, m_b) = (1, 1)$ base case to strictly ordered pairs $0 \le p < q < r < t < k$ and $0 \le \alpha_1 < \alpha_2 < \beta_1 < \beta_2 < k$.
+- **Computation (`computation`, single-orientation $a^{e_1} b^{f_1} a^{e_2} b^{f_2}$ sufficiency):**
+  - Across 100% of $S_3, S_4, S_5, S_6$ (all $\binom{k+2}{2}^2$ pair transitions on $S_a \cup S_b$), all single transpositions at $6 \le k \le 11$, the double-transposition adversary $\pi = (0\ 19)(1\ 17)$ at $k = 20$, and simulated-annealing adversaries through $k = 25$, **single-orientation** words $a^{e_1} b^{f_1} a^{e_2} b^{f_2}$ (specifically the union of its four subfamilies: $u_a$-hub, $u_b$-hub, $f_2 = 0$ 3-block, and $e_1 = 0$ 3-block) satisfy $\le 2 k - 1 < 2 k + 1$ for all $k \ge 3$ (uniquely maximized at $2 k - 1$ by $\pi = \mathrm{id}$). Note: $u_a$-hub + 3-block alone without $u_b$-hub fails at $k = 8$ on the single transposition $\pi = (2\ 5)$ for $(0, 1) \to (4, 7)$ ($18 > 17$, whereas $u_b$-hub `a^1 b^3 a^1 b^5` achieves $10 \le 17$).
+
