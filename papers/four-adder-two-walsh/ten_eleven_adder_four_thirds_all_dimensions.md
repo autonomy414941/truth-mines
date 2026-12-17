@@ -1,0 +1,21 @@
+# Ten and eleven binary-cube summands at Rényi order four thirds
+
+For h in {10,11}, arbitrary dimension n, and any iid law P on the binary n-cube, the coordinatewise integer sum of h samples has order-4/3 Rényi entropy at most the fair-binomial value n*H_(4/3)(Bin(h,1/2)). This is a two-arity slice of Gu's Conjecture 5.4. The proof also gives some open interval of orders containing 4/3 for each of these arities, with no width specified. No monotonicity in h, or assertion for all h, is inferred.
+
+## General odd-moment-count quadrature construction
+
+Let b_k=binom(h,k), pi_k=b_k^(4/3)/Z where Z=sum b_k^(4/3), and mu_k=2^h*b_k^(1/3)/Z. Let K_l(k) be the coefficient of u^l in phi_k(u)=(1-u)^(h-k)*(1+u)^k. The binomial orthogonality explained in the six/seven note shows that a sign-symmetric phase u=±i sqrt(X) has E phi_k=mu_k if its nonnegative X matches m_j=(-1)^j E_pi[K_(2j)]/binom(h,2j), j=1,...,5, and m_0=1.
+
+More generally if moments m_0,...,m_(2r-1) are given, form the r-by-r Hankel H=(m_(i+j))_(0<=i,j<r), and if invertible solve H c=-(m_r,...,m_(2r-1)). Suppose the monic polynomial g(x)=x^r+sum c_j x^j has r distinct positive roots x_i and the weights obtained by integrating their Lagrange basis polynomials against the given first r moments are positive. Then these nodes and weights match all moments through 2r-1 exactly: for a polynomial f of that degree, divide by g into f=q*g+r0 with deg q<r and deg r0<r. The moment functional annihilates q*g by the linear system, and the node sum annihilates it because g vanishes there. The remaining degree-<r polynomial matches by definition of the weights. This gives sharp mean matching at any corresponding arity, with the dual norm requirement still separate.
+
+Here r=3. The exact verifier encloses the Hankel coefficients, solves by Cramer's rule, and checks opposite interval signs at each of three disjoint positive rational root brackets. Each Lagrange weight (m2-(a+b)*m1+a*b)/((x-a)*(x-b)) is positive; a,b denote the other two roots. These checks prove the Gaussian quadrature exists and matches the normalization (weights sum exactly to one since constants interpolate).
+
+## Certifying the sharp scalar norm
+
+The real Gram coordinates for T f=sum f_k phi_k(u) are the three real and three imaginary evaluations at the positive radii, all scaled by the corresponding square root of weight. Apply a Householder reflection to put the unit mean direction in the first coordinate. Divide each resulting dual row by mu_k and write it as (1,v_k) in R^6. Binomial averaging of the evaluations gives E_pi v_k=0. Conjugation invariance, complexification, mixed-norm tensorization and Jensen then reduce the entropy claim to E_pi[(x+y·v_k)^4]<=(x²+||y||²)² for every x,y.
+
+Use the independent-of-optimizer Gram verification scheme from the eight-row note. In the quartic deficit all x⁴ and x³*y_i terms vanish. There are 20 available degree-two monomials x*y_i,y_i*y_j for the five transverse coordinates, and 120 distinct quartic coefficient constraints. Starting from one rational seed per arity, adjust each group of Gram entries that multiply to the same quartic monomial by its exact common missing coefficient divided by group size. This represents the actual quartic, not an approximate polynomial. Outward integer bounds enclose the exact corrected symmetric Gram matrices. Twice each dominates its midpoint-sum minus the diagonal row radii. All twenty Bareiss pivots of each corresponding integer lower matrix are strictly positive, with exact-divisibility checks. This establishes a positive transverse quartic and a strict pole Hessian. Positivity of the quadrature brackets, Gram bounds and local q-Hessian is stable under small order changes; compactness away from the two mean poles gives the stated open neighborhood, by the same argument as in the eight-row proof.
+
+Finally T^(tensor n)P^{*h}=G^h and E G=1, hence the evaluated L2 norm is at least 1. The sharp scalar norm is ||mu||_4; tensorization gives sum (P^{*h})^(4/3)>=(Z/2^(4h/3))^n, exactly the fair output power sum.
+
+Reproduce all checks with node verify_ten_eleven_adder_four_thirds.js. The code checks the projection, Gram and root inequalities with integers; the seed need not be trusted. This is not Lean-verified and independent review is pending.
