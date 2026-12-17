@@ -21,8 +21,9 @@ LeVeque–Trefethen 1984 / Spijker 1991 spectral-norm theory to arbitrary induce
 - **`arbitraryNormKreissConstant_three`**: the universal three-dimensional arbitrary-norm Kreiss
   constant across all norms on `3`-dimensional complex spaces equals
   `arbitraryNormKreissConstant 3 = 27 / 4`.
-- **`arbitraryNormKreissConstant_three_lt_spijker`**: strict improvement `27 / 4 < 3e` over
-  Spijker's (*BIT* 31, 1991, 551–555) arbitrary-norm upper bound `e · N` at `N = 3`.
+- **`arbitraryNormKreissConstant_three_lt_spijker`**: strict improvement `27 / 4 < 3e` over the
+  `e · N` upper bound at `N = 3` (proved for the spectral norm by Spijker, *BIT* 31, 1991,
+  551–555, and extending to arbitrary operator norms via Hahn–Banach scalar resolvent duality).
 -/
 
 set_option autoImplicit false
@@ -54,7 +55,8 @@ theorem arbitraryNormKreissConstant_three
           le_iSup_of_le inferInstance <|
             le_iSup_of_le hdim₀ le_rfl
 
-/-- **Strict improvement over Spijker's 1991 arbitrary-norm bound at `N = 3`**:
+/-- **Strict improvement over the `3e` Spijker bound at `N = 3`** (Spijker's 1991 spectral-norm
+`e · N` bound extended to arbitrary operator norms by Hahn–Banach duality):
 `arbitraryNormKreissConstant 3 = 27 / 4 < 3e`. -/
 theorem arbitraryNormKreissConstant_three_lt_spijker
     (hCert : BoundedCubicResolventCoverHolds) :

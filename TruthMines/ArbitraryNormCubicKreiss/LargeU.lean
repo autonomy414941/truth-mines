@@ -9,6 +9,19 @@ on any complex Banach space `E` annihilated by `(A - a • 1) * (A - b • 1) * 
 `a = (ρ : ℂ)`, `0 < ρ < 1`, `‖b‖ ≤ ρ`, `‖c‖ ≤ ρ`, `‖a - b‖ ≤ ‖a - c‖`, `3 ≤ k`, and
 `28 ≤ (k : ℝ) * (1 - ρ) / ρ`, using zero branch-and-bound certificates, zero square roots, and
 zero transcendental functions.
+
+## Regime Decomposition (`norm_pow_le_of_large_u`)
+
+- **Newton / degree-6 binomial regime (`k ≤ 200` or `u ≥ (15 / 100) * k`)**: when `k ≤ 200` (so
+  `1 - ρ ≥ 28 / (200 + 28)`) or `1 - ρ ≥ 3 / 23` (`u / k ≥ 0.15`), `ρ ^ k = (1 + u / k) ^ (-k)`
+  bounded via `binom6_le_one_add_pow` decays fast enough to absorb the polynomial `O(k ^ 2)`
+  divided-difference bound on symmetric probes around `a = ρ` (`norm_pow_le_of_newton_regimes`).
+- **Cluster-adapted reflection regime (`k ≥ 200` and `28 ≤ u < (15 / 100) * k`, so `1 - ρ` is
+  small)**: splits by root-cluster geometry at radii `4 * (1 - ρ)` and `2 * (1 - ρ)` so radial /
+  reflection probes `reflProbe ρ x` placed at gap `~ (1 - ρ)` outside the unit disk maintain
+  `≥ (1 - ρ)` chord separation across distinct clusters (`Case 1`: `‖a - c‖ ≤ 4 * (1 - ρ)`, all
+  three roots clustered near `a`; `Cases 2–3`: `‖a - c‖ > 4 * (1 - ρ)` with one `2 * (1 - ρ)` pair
+  `(a, b)` or `(b, c)`; `Case 4`: all pairwise distances `> 2 * (1 - ρ)`, yielding `(27 / 20) * K`).
 -/
 
 set_option autoImplicit false
