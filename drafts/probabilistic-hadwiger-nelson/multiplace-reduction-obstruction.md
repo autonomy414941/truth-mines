@@ -450,3 +450,64 @@ between determined open sets; the argument does not turn
 arbitrary algebraic colourings into continuous ones. It gives
 no such conclusion at nonsplit places and does not furnish a
 six-colouring.
+
+### Large residue factors can be removed with a quantitative error
+
+For a hybrid construction whose determined domain is Haar-conull,
+one can also include local factors that are not split, provided
+their residue sizes tend to infinity in the proposed sequence
+of constructions. More precisely, suppose there is a proper
+six-colouring of an embedded algebraic plane, determined locally
+on a conull subset of the product of its real plane and finitely
+many selected finite local planes. Group the local factors into
+arbitrary split factors and a nonempty remaining list whose
+residue fields have odd size q_v, and put
+ρ=max_v 2√q_v/(q_v−1). The split list can be empty.
+If there is a sequence of such constructions with ρ→0,
+then the real plane is ordinarily six-colourable.
+
+First fix a finite graph H in the product of the real and the
+selected split factors, with edges requiring unit displacement
+in every one of those coordinates. In the remaining factors
+restrict to the product K of the compact O_v² subgroups and use
+their simultaneous integral unit direction kernel. In each factor
+the preceding local character calculation bounds the *absolute*
+value of every nonconstant normalized Fourier multiplier by ρ:
+the field and primitive bounds are absolute, and imprimitive
+characters descend. The same applies to their product. Denote
+its convolution on mean-zero functions on K by T; its operator
+norm is at most ρ. Haar on K is normalized; any coset works.
+
+Translate H together in its base product so that each vertex's
+K-slice of the determined domain is conull, by Fubini. Let f_i^v
+be its six colour indicators on that slice, p_i^v their means and
+g_i^v=f_i^v−p_i^v. On each edge vw, simultaneous properness
+of determined colours and double weak approximation give
+`Σ_i p_i^v p_i^w = −Σ_i <g_i^v,T g_i^w>`.
+With normalized Haar, the sum of the six squared norms of g_i^v
+is `1−Σ_i (p_i^v)^2 ≤ 5/6`. Cauchy–Schwarz therefore bounds the
+probability of a monochromatic edge under independent rounding
+at the vertices by `5ρ/6`. In particular for every nonnegative
+edge weighting of total one, H has a six-label assignment of
+weighted monochromatic defect at most `5ρ/6`. In the absence of
+split factors, H can already be any real finite unit-distance
+graph.
+
+For arbitrary split factors and a hypothetical finite real
+seven-chromatic witness H0, fix one finite rational split graph J
+with chromatic number greater than six to the power |V(H0)|.
+Embed it simultaneously in each split factor and take H to be
+the categorical product of H0 and J. The vector-colour argument
+above says this finite H cannot be properly six-coloured. Its
+number of edges depends only on H0 and J, not on the local
+places chosen or their number. A construction with
+`5ρ/6 < 1/|E(H)|` would, however, round to a six-colouring of
+H with zero monochromatic edges. This is the desired
+contradiction. When there are no split factors use H0 alone.
+
+The absolute, rather than only one-sided, spectral bound is
+necessary in the soft edge estimate, because the two mean-zero
+functions can differ. This is a sufficient criterion on
+hypothetical hybrid constructions, not an existence proof;
+it neither covers fixed low residue sizes nor obtains a conull
+domain from mere continuity on the algebraic points.
