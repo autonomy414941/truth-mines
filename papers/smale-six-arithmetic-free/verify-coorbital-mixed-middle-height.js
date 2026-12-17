@@ -209,7 +209,45 @@ function affineTest(tt,k){
 
 
 const qa=[[4,1,-2],[3,0,1],[3,1,14],[3,2,-23],[2,2,71],[2,3,-63],[1,0,12],[1,1,-35],[1,2,42],[1,3,-27],[2,0,-7],[2,1,-13],[0,1,-2]];
-function test(D){const k=rootJetsK(D);if(!k)return false;return k.every(q=>{const t=rootJetsT(D,q);return t&&affineTest(t,q);});}
+// Rouché on |t|=1/20: when |d|<5 and |k|<1/500, two roots
+// have |t|<1/20 while their sum with the third is 1.
+function smallK(D,k){return normhi(D)<5&&normhi(k.box)<dn(.002);}
+function deflatedEnergy(D,k,ts){
+ if(D[1][0]!==0||k.k0[1][0]!==0||k.L[1][0]!==0)return false;
+ const ip=ts.findIndex(t=>t.B[1][0]>0),im=ts.findIndex(t=>t.B[1][1]<0);
+ if(ip<0||im<0)return false;
+ const dk=cd(cn(fp(qa,[D,k.box],[1,0])),fp(qa,[D,k.box],[0,1]));
+ if(!dk)return false;
+ const iz=[zero,one], zz=[zero,zero];
+ const U=ts.map(t=>{
+  const p=[D,k.box,t.B],dt=cd(cn(ca(fp(ta,p,[1,0,0]),cm(dk,fp(ta,p,[0,1,0])))),fp(ta,p,[0,0,1]));
+  return dt?[t.B,cm(iz,dt)]:null;
+ });
+ if(U.some(t=>!t))return false;
+ const ad=(a,b)=>[ca(a[0],b[0]),ca(a[1],b[1])], ng=a=>a.map(cn), sb=(a,b)=>ad(a,ng(b)),
+   m=(a,b)=>[cm(a[0],b[0]),ca(cm(a[1],b[0]),cm(a[0],b[1]))],
+   conj=a=>a.map(cconj), imj=a=>a.map(z=>[z[1],zero]), inv=a=>{
+    const q=cd(unit,a[0]);return q?[q,cn(cm(cq(q),a[1]))]:null;
+   };
+ const T=U.map(t=>m(t,t)), W=T.map(t=>m(t,conj(t)));
+ const B=T.map((_,i)=>m(W[i],imj(m(conj(T[(i+1)%3]),T[(i+2)%3]))));
+ const V=U.map((t,i)=>m(t,B[i]));
+ let E=[zz,zz];
+ for(const [a,b,sg] of [[0,1,1],[0,2,-1],[1,2,1]]){
+  const r=inv(sb(T[b],T[a]));if(!r)return false;
+  const v=m(m(V[a],V[b]),r);E=ad(E,sg===1?v:ng(v));
+ }
+ return !has(E[1][0]);
+}
+function lowTest(D){
+ const H=[D[0],[0,D[1][1]]], K=rootJetsK(H,true);if(!K)return false;
+ return K.every(k=>{
+  if(smallK(H,k))return true;
+  const t=rootJetsT(H,k);
+  return t&&(affineTest(t,k)||deflatedEnergy(H,k,t));
+ });
+}
+function test(D){const k=rootJetsK(D);if(!k)return false;return k.every(q=>{if(lowPositive&&smallK(D,q))return true;const t=rootJetsT(D,q);return t&&affineTest(t,q);});}
 function run(region,emit){
  const todo=[region.concat(0)];let n=0,max=0;
  while(todo.length){
@@ -222,9 +260,13 @@ function run(region,emit){
  emit(n,max);
 }
 
-const modulusRatio=process.argv.includes('--positive-side') ? .03 : .0098;
-function scanPositive(a,cs,mh=66){const st=[a.concat(0)],bad=[];let n=0,sk=0,max=0;while(st.length){const [a,b,c,d,h]=st.pop();if(cs.some(([x,y,r])=>a>=up(x-r)&&b<=dn(x+r)&&c>=up(y-r)&&d<=dn(y+r))){sk++;continue;}n++;max=Math.max(max,h);if(test([[a,b],[c,d]]))continue;if(h>=mh){bad.push([a,b,c,d]);if(bad.length>10)break;continue;}if(b-a>=d-c){const m=(a+b)/2;st.push([a,m,c,d,h+1],[m,b,c,d,h+1]);}else{const m=(c+d)/2;st.push([a,b,c,m,h+1],[a,b,m,d,h+1]);}}if(bad.length||st.length)throw Error("unresolved "+JSON.stringify({a,bad,left:st.length}));console.log(JSON.stringify({a,n,sk,max}));}
-if(process.argv.includes('--positive-side')){
+const lowPositive=process.argv.includes('--positive-collar');
+const modulusRatio=lowPositive||process.argv.includes('--positive-side') ? .03 : .0098;
+function scanPositive(a,cs,mh=66){const st=[a.concat(0)],bad=[];let n=0,sk=0,max=0;while(st.length){const [a,b,c,d,h]=st.pop();if(cs.some(([x,y,r])=>a>=up(x-r)&&b<=dn(x+r)&&c>=up(y-r)&&d<=dn(y+r))){sk++;continue;}n++;max=Math.max(max,h);if(test([[a,b],[c,d]])||(lowPositive&&lowTest([[a,b],[c,d]])))continue;if(h>=mh){bad.push([a,b,c,d]);if(bad.length>10)break;continue;}if(b-a>=d-c){const m=(a+b)/2;st.push([a,m,c,d,h+1],[m,b,c,d,h+1]);}else{const m=(c+d)/2;st.push([a,b,c,m,h+1],[a,b,m,d,h+1]);}}if(bad.length||st.length)throw Error("unresolved "+JSON.stringify({a,bad,left:st.length}));console.log(JSON.stringify({a,n,sk,max}));}
+if(lowPositive){
+ const boxes=[[2.882219503534653,0,.8e-9],[3,0,.0007],[2.414213562373095,0,.000030]];
+ for(const [l,r] of [[2,2.75],[2.75,2.9375],[2.9375,3.0625],[3.0625,3.875],[3.875,257/64]])scanPositive([l,r,0,1/64],boxes);
+}else if(process.argv.includes('--positive-side')){
  const boxes=[[2.5133297003467554,1.5277432951180427,.8e-9]];
  for(const [y,z] of [[1/64,25/16],[25/16,2],[2,4],[4,6]])scanPositive([2,257/64,y,z],boxes);
 }else if(process.argv.includes('--upper')){

@@ -93,3 +93,24 @@ Together with the other square certificates, this gives explicit
 projected coverage at every finite noncolliding one-zero-weight
 contact. Independent review and the intervening positive-weight
 regions remain open.
+
+### Joining the reflected corner to the positive collar
+
+The reflected replay additionally covers
+`max(|Re d-(1+sqrt(2))|,|Im d|)<=1/32768` off the real axis.
+It uses 256 derivative tiles of the upper half of a rectangle
+containing that square, rather than a single derivative enclosure.
+The earlier small box still fixes the exact centre and its
+vanishing identities. Each tile accounts for all quotient and
+reconstruction sheets. The distinguished quotient root is
+unique in the strip |Im k|<.02 with .15<Re k<.19, while the
+other two quotient roots lie strictly outside the strip and
+are excluded by the ordinary test. The three distinguished
+reconstruction roots stay in disjoint regions, one with
+Re t>.4 and |Im t|<.2, the others with Re t<.4 and
+respectively Im t>.2 and Im t<-.2. These separations identify
+the same simple holomorphic sheets across every tile boundary.
+The derivative bounds on the selected sheets hold on every tile,
+even when the ordinary exclusion could already apply there.
+Therefore the earlier integration argument applies throughout
+the enlarged rectangle; conjugation gives the lower half.

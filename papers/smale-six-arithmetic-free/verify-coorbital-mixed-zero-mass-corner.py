@@ -86,5 +86,11 @@ qa=[[4,1,-2],[3,0,1],[3,1,14],[3,2,-23],[2,2,71],[2,3,-63],
     [1,0,12],[1,1,-35],[1,2,42],[1,3,-27],[2,0,-7],[2,1,-13],[0,1,-2]]
 d,k=s.symbols("d k")
 assert s.expand(F(d,k)-sum(c*d**i*k**j for i,j,c in qa))==0
+wide=None
+if ref:
+    lo,hi=2.414183,2.414245
+    radius=Fraction(1,32768)
+    assert (Fraction(lo)-1+radius)**2<2<(Fraction(hi)-1-radius)**2
+    wide=[[lo,hi],[0,float(radius)]]
 run(["node",str(Path(__file__).with_name("verify-coorbital-mixed-zero-mass-corner.js"))],
-    input=json.dumps([qa,H,ref]),text=True,check=True)
+    input=json.dumps([qa,H,ref,wide]),text=True,check=True)

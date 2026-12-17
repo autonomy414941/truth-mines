@@ -136,3 +136,52 @@ the real axis and does not rely on a simple discriminant root.
 It patches the ill-conditioned d=3 portion of the remaining
 collar; it does not certify the rest of that collar.
 Replay `python3 verify-coorbital-mixed-d3-disk.py`.
+
+### Completion of the positive collar
+
+The off-axis rectangle `2<=Re d<=257/64, 0<Im d<=1/64` is
+now excluded; the conjugate rectangle and the separate real-axis
+argument complete this side. There are three additional ingredients.
+
+* On `|d|<5, |k|<1/500`, the perturbation of `t^2(t-1)`
+  on `|t|=1/20` is at most `5(1/500)(1/20+1/500)<(1/20)^2(19/20)`.
+  The two small roots and the sum of the three roots give the
+  same modulus-ratio contradiction as the d=3 chart. Thus a
+  collision in the reconstruction at d=4 need not be resolved
+  into distinct small-root tubes on this sheet.
+* For real-axis continuation, first certify the quotient and
+  reconstruction tubes on the vertical hull of a test rectangle
+  down to the real axis. Use the deflated test only on a k disk
+  whose predictor is real on that axis. Uniqueness and conjugation
+  then make k real there. If the reconstruction has one tube
+  strictly above and one strictly below the real axis, those
+  two roots are conjugates on the base, and the third is real.
+  Under conjugation with this transposition, the cleared real
+  moments B are exchanged without a sign: both conjugation and
+  the transposition reverse the cyclic imaginary normal. The
+  alternating energy sum, with signed oriented edges
+  (01,+), (02,-), (12,+), changes to its negative conjugate.
+  Thus the real energy vanishes on the base identically. A strict
+  enclosure of its vertical derivative away from zero on the hull
+  implies nonvanishing off the axis by vertical integration.
+  This test excludes only nonreal d; the base itself uses
+  the separate `coorbital-five-mixed-real-axis-addendum.md`.
+* The real corner 1+sqrt(2) uses the widened subdivided derivative
+  certificate in `coorbital-five-mixed-zero-mass-corner-addendum.md`.
+  The derivative statement there is on the whole upper rectangle,
+  not only on those tiles where the ordinary test fails.
+
+Run `node verify-coorbital-mixed-middle-height.js --positive-collar`.
+Its five adjoining panels take 1,025, 660, 472, 41, and 277
+tested rectangles (maximum depths 32, 55, 17, 6, and 10).
+Fourteen rectangles transfer to the widened corner, d=3 disk,
+or simple quotient branch-point box at approximately 2.88222.
+The first two transfers use strictly inset corners, since
+.000030 < 1/32768 with a smaller than 1e-12 centre error and
+2(.0007)^2 < (.001)^2; the third uses the same centre-offset
+check as the earlier positive-band branch transfer.
+
+With the earlier far-right cap, this finishes Re d>=2 in
+the mixed-phase quotient. The low central region remains;
+this result is neither the full one-primary boundary
+classification nor unrestricted six-body finiteness.

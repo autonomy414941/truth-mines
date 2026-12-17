@@ -206,17 +206,27 @@ function affineTest(tt,k){
  }
  return has(box(E)[0])?0:4;
 }
-function cornerBox(H, ref){
- const D=rootJetsK(H,true);
+function cornerBox(H, ref, subdiv=false){
+ const D=rootJetsK(H,!subdiv);
  if(!D)return false;
+ let num=0;
  for(const k of D){
   const t=rootJetsT(H,k);if(!t)return false;
-  if(affineTest(t,k))continue;
-  if((ref?k.k0[0][0]>.4:k.k0[0][0]<5)||k.k0[1][0]!==0||k.L[1][0]!==0)return false;
+  const distinguished=k.box[0][0]>.15&&k.box[0][1]<.19&&k.box[1][0]>-.02&&k.box[1][1]<.02;
+  if((!subdiv||!distinguished)&&affineTest(t,k)){
+   if(subdiv&&!(k.box[1][0]>.02||k.box[1][1]<-.02))return false;
+   continue;
+  }
+  if(subdiv){
+   if(!distinguished)return false;
+   num++;
+  }else if((ref?k.k0[0][0]>.4:k.k0[0][0]<5)||k.k0[1][0]!==0||k.L[1][0]!==0)return false;
   const c0=t.find(a=>ref?a.B[0][0]>.4:a.B[0][1]<-2),
     cp=t.find(a=>a.B[1][0]>(ref?.2:1)), cn0=t.find(a=>a.B[1][1]<(ref?-.2:-1));
-  if(!c0||!cp||!cn0)return false;
-  if(ref){
+  if(!c0||!cp||!cn0||new Set([c0,cp,cn0]).size!==3)return false;
+  if(subdiv && !(c0.B[1][0]>-.2 && c0.B[1][1]<.2 &&
+     cp.B[0][1]<.4 && cn0.B[0][1]<.4))return false;
+  if(ref&&!subdiv){
    const R=[1.4142135623730947,1.4142135623730954];
    if(Q([R[0],R[0]])[1]>=2||Q([R[1],R[1]])[0]<=2)return false;
    const dx=cs([A(one,R),zero],k.x0), exactK=[S([3,3],M([2,2],R)),zero];
@@ -268,8 +278,18 @@ function cornerBox(H, ref){
   if(ref ? (E[3][0][1]>=-890 || Math.max(...E[4][0].map(Math.abs))>=1400)
          : (E[3][0][0]<=.9||Math.max(...E[4][0].map(Math.abs))>=.5))return false;
  }
- return true;
+ return !subdiv||num===1;
 }
-const [qa, H, ref]=JSON.parse(require('fs').readFileSync(0,'utf8'));
+const [qa, H, ref, wide]=JSON.parse(require('fs').readFileSync(0,'utf8'));
 if(!cornerBox(H,ref))throw Error('corner enclosure failed');
 console.log('zero-mass corner at d=1'+(ref?'+':'-')+'sqrt(2) excluded off the real axis');
+if(wide){
+ const [[L,R],[Y,Z]]=wide, N=16;
+ if(Y!==0||!ref)throw Error('widened chart requires upper reflected box');
+ for(let i=0;i<N;i++)for(let j=0;j<N;j++){
+  const x=i===0?L:L+(R-L)*i/N, xx=i===N-1?R:L+(R-L)*(i+1)/N;
+  if(!cornerBox([[x,xx],[Z*j/N,Z*(j+1)/N]],true,true))
+   throw Error('unresolved wide corner tile '+[i,j]);
+ }
+ console.log('wide corner: '+N*N+' derivative tiles');
+}

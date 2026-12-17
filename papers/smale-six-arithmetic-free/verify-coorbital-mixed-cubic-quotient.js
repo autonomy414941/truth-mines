@@ -110,6 +110,9 @@ const dr=1e-9, DP=fc.slice().reverse().map(cc);
 if(!centres.some(a=>up(Math.abs(a[0]-2.5133297003467554))<1e-10
  &&up(Math.abs(a[1]-1.5277432951180427))<1e-10))
  throw Error('missing positive-side local transfer centre');
+if(!centres.some(a=>up(Math.abs(a[0]-2.882219503534653))<1e-10
+ &&up(Math.abs(a[1]))<1e-10))
+ throw Error('missing positive-collar local transfer centre');
 function cover(P,seeds,first=1e-10){
  let ans=[];
  for(const [x,y,m] of seeds){
