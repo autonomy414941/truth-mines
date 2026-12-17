@@ -3,7 +3,7 @@
 **Research backup, not a submission.** The argument below uses the finite
 calculation implemented in verify.py. General exact integer matching is not
 claimed. The theorem is that for every simple even n-vertex graph with
-minimum degree greater than 15n/16, one can decide and find a perfect
+minimum degree greater than 13n/14, one can decide and find a perfect
 matching of any specified sum of arbitrary edge weights in Z/3 in
 deterministic polynomial time.
 
@@ -64,7 +64,7 @@ including the chosen path vertices and reference endpoints, has at most
 nine vertices. Let C,D be two four-cliques in the common neighborhood.
 Choose x in D outside C. If y in C is nonadjacent to x, then y is not
 in D. Replace y by a common neighbor of the support, C, and x (at
-most fourteen vertices). It is adjacent to y as well as the three
+most fourteen vertices). Such a neighbor exists since 14(n-delta)<n. It is adjacent to y as well as the three
 retained anchors. This either increases the overlap with D, or
 decreases the number of blockers for x without losing a member of D.
 When no blocker remains, add x by replacing a member of C outside D.
@@ -76,15 +76,30 @@ zero vector the value is trivially zero; every other edge's declared
 support contains at least three vertices, so each replacement union
 has at least eight vertices.
 
-For one swap, the four declared supports together use at most thirteen
-vertices (four swap vertices, r0, two reference endpoints, six path
-neighbors). Choose a single common-neighbor four-clique for this union.
-At its last greedy selection at most sixteen closed non-neighborhoods
-are forbidden, so 16(n-delta)<n suffices. By anchor independence every
-candidate edge value may be evaluated in this single induced set.
-Local compatibility and the identity that the signed sum of its four
-R vectors is the original swap now prove the candidate changes by the
-true lifted increment on any swap whose endpoints both avoid the target.
+We may also change the choice of path neighbor t_v. If an edge e is
+affected, the old and new supports together contain at most ten
+vertices, and we can adjoin a shared common-neighbor four-clique.
+Anchor independence lets us compare the two values within that one
+induced set. The difference of the old and new P_v is a signed swap
+on v,r0 and the two distinct path neighbors. Therefore the change in
+candidate weight is an increment of that swap times minus the incidence
+of v in e, plus that increment times the incidence of v in the
+reference edge. This holds simultaneously for all e, including the
+reference edge whose vector vanishes identically. Such a vertex
+potential plus an edge-independent constant contributes zero net
+change on any swap.
+
+For one swap, choose one common path neighbor t for its four vertices,
+the reference edge's endpoints and r0 (at most seven vertices).
+Change the relevant P_v to use that t; the swap's net candidate
+increment does not change. With this choice the four declared supports
+together use at most eight vertices: the four swap vertices, r0, two
+reference endpoints and t. Adjoin a single common-neighbor four-clique,
+which is possible since the last greedy step forbids at most eleven
+closed non-neighborhoods. Local compatibility and the identity that
+the signed sum of the four R vectors is the original swap prove that
+the candidate changes by the true lifted increment on any swap whose
+endpoints both avoid the target.
 
 For every matching, the candidate sum differs from its residue, modulo
 three, by a constant independent of the matching: sum the R formula;
@@ -98,7 +113,7 @@ increments must agree at every step with the congruent candidate
 increments, contradicting the extremum. The result returns a witness.
 
 The eight-vertex complements have perfect matchings by Dirac's theorem:
-the nonvacuous hypothesis has n>=18 and delta>15n/16>n/2+4. For
+the nonvacuous hypothesis has n>=16 and delta>13n/14>n/2+4. For
 reconfiguration, use Theorems 3.1 and 3.3 and the intervening simulations
 of arXiv:2604.17911. Their proof uses O(n) symmetric-difference reductions
 and a bounded number of successive smaller switches to simulate each
