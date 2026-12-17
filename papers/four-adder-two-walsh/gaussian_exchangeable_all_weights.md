@@ -220,3 +220,105 @@ analytic and awaits independent review, not Lean verification.
 
 <!-- prior-art-terms: {"queries":["Gu four-adder Gaussian exchangeable Hamming weight Renyi sharp Hausdorff Young complex Gaussian weighted convolution limit"],"declarations":[],"constants":[]} -->
 
+## Lattice phases of a hypothetical counterexample
+
+The weak-limit reduction can exclude all persistent lattice
+frequencies, not just non-Gaussian macroscopic weight shapes.
+Suppose W_n<=1 along an exchangeable sequence as above. Let K_n
+have its actual input layer law and X_n=(2K_n-n)/sqrt(n).
+If theta_n are angles with
+
+    sqrt(n) dist(theta_n,2 pi Z) -> infinity,
+
+then for every bounded continuous test psi on the line,
+
+    E[psi(X_n) exp(i theta_n K_n)] -> 0.                     (2)
+
+In particular for each fixed modulus m the joint law of
+(X_n, K_n mod m) converges to standard Gaussian times independent
+uniform residues. Also the unscaled input characteristic
+function approaches the fair binomial characteristic function
+uniformly on the whole torus.
+
+### The weighted output actually converges in variation
+
+Use the measures l_n and nu_n from the weak-limit argument, and
+write F_n=d l_n/d nu_n. Conditional Jensen gives
+int F_n^alpha d nu_n<=1. Using constant test and positive compact
+cutoffs in the local limit computation, the Gaussian weak limit
+of the input implies liminf l_n(total)>=1, since the limiting
+Gaussian likelihood is one. Holder gives l_n(total)<=1, so
+l_n(total)->1. Consequently
+
+    int [F_n^alpha - 1 - alpha (F_n-1)] d nu_n -> 0.
+
+The integrand is nonnegative. On |F_n-1|>=epsilon it
+dominates c_epsilon |F_n-1|^alpha by scalar strict convexity
+and its asymptotic ratio at infinity. On the complementary set
+the desired integral is at most epsilon^alpha. Hence F_n->1
+in relative L^alpha and in particular l_n-nu_n tends to zero
+in total variation.
+
+Under the fair total law nu_n, tests
+psi((2t-hn)/sqrt(n)) exp(i theta_n t) tend to zero at the
+frequencies in (2). For an exponential psi of the scaled
+variable this follows directly from the per-column
+characteristic function raised to the nth power: its modulus
+is bounded by exp(-c dist(theta,2 pi Z)^2) by full integer
+support. A fixed scaled frequency changes theta_n by O(1/sqrt n).
+For smooth compactly supported psi its integrable Fourier transform
+allows dominated convergence in the Fourier inversion integral.
+Gaussian tightness then extends this to bounded continuous psi.
+The variation bound transfers the result to l_n.
+
+### Recover the input phase from the sum
+
+Along any subsequence choose a further weak limit of
+(X_n, exp(i theta_n K_n)) on the line times the unit circle.
+The first marginal is already standard Gaussian. Let eta(dx)
+be the complex first-phase-moment measure of this limit.
+Its absolute variation is bounded by standard Gaussian.
+On a compact standardized h-row set, the same uniform local
+limit ratio as in the previous section tends to
+phi_Q/prod phi_1. The complement has arbitrarily small l_n
+mass after a sufficiently large cutoff, because l_n(total)->1
+and the limiting compact-cutoff masses increase to 1.
+With such cutoffs, weak convergence in the extended space
+therefore allows passage to any bounded continuous sum test
+multiplied by the product of the phases.
+
+The preceding weighted-output oscillation bound says that
+this complex sum pushforward is zero. But its explicit
+formula is the positive Gaussian ratio
+phi_(h^2 A)/phi_(h tau) times the h-fold convolution of the
+finite complex measure [phi_tau/phi_1] eta. The latter is
+finite because |eta|<=gamma_1. Taking its characteristic
+function shows its hth power is zero at every frequency,
+so the measure itself and hence eta vanish. This proves (2)
+along every subsequence.
+
+Fixed residues now follow from the finite character
+decomposition. For the uniform characteristic comparison,
+any failure would provide a sequence of testing angles. On
+subsequences with bounded scaled distance from zero, weak
+Gaussian convergence and tightness give comparison with
+the fair binomial after removing the common centering phase.
+On subsequences with scaled distance tending to infinity,
+both characteristic functions vanish. This contradiction
+proves the supremum comparison.
+
+This does not show variation convergence of the input layer
+probabilities: uniformly vanishing Fourier errors can coexist
+with many small oscillations. For example multiplying each
+fair mass by either 1+delta or 1-delta independently with equal probability, and normalizing, gives examples with total variation
+tending to delta/2 but uniform characteristic error
+O(n^(-1/4) sqrt(log n)). The latter follows from the
+Rademacher exponential tail bound, sum of squared fair masses
+O(n^(-1/2)), and a polynomial-size angle net using the
+O(n) derivative bound. Such examples exhibit a limitation
+of the necessary condition, not entropy counterexamples.
+The analytic phase argument above is not an independent
+review or a proof for arbitrary finite exchangeable inputs.
+
+<!-- prior-art-terms: {"queries":["Gu four-adder Renyi exchangeable counterexample lattice Fourier phase weight modular on Hamming layers Gaussian limit"],"declarations":[],"constants":[]} -->
+
