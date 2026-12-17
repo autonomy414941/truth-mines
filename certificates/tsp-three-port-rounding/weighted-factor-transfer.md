@@ -558,3 +558,54 @@ concrete intermediate-mass barrier to Hamilton-only rounding;
 the Eulerian enlargement is genuinely necessary for this approach.
 It does not obstruct metric shortcutting or prove an integrality gap
 above 4/3.
+
+## Complete unit bundles even with two factor cycles
+
+Decompose the layer circulation into normalized simple directed
+circuits. A circuit of winding k uses k distinct marked internal
+edges on each factor (a matching) and k distinct seams in each
+direction. Its x has marked edges 1-1/k, unmarked edges 1, and
+chosen seams 1/k. Winding one opens both factor cycles into paths
+and joins them into one Hamilton cycle.
+
+For k=2,3,4 compress each path of unmarked edges between two
+successive marks to a single compulsory edge. This preserves
+the edge budgets on expansion: each original path constituent
+receives exactly the multiplicity of the compulsory edge, so no
+internal vertex is lost and parity is preserved. Index marks
+along the directed circuit; the seam edges in the compressed
+core are A_Li--B_Ri and B_Li--A_R_(i+1). The factor cycles then
+vary only by their cyclic order of the marks and the two possible
+orientations at each mark. For winding 2 and 3 the first factor's
+order can be fixed by rotation and reflection; for winding 4 the
+checker verifies both factors' full order sets.
+
+### A 5/4 two-cycle bound and non-unit normalization
+
+The compact coverage extends to a 5/4 upper bound: for winding
+k=2,3 use the above order/direction sets; for k=4 enumerate the two
+cyclic marked orders and direction vectors, up to symmetries of
+the canonical alternating 16-edge marked/seam circuit preserving
+the edge types. There are 190 orbits, all exactly replayed in the [certificate checker](verify_two_cycle_winding_5_4.py). The
+checker generates all rooted cyclic orders on both factors (not
+just the reflection-normalized generator inputs), and independently
+identifies the orbits by numbering the circuit starting at every
+vertex and crossing its marked edge first. It also checks the
+mandatory unmarked paths and all connected Eulerian state budgets
+at 5/4. For k>=5 the restore-both-cycles, double-one-uniform-seam
+construction has seam ratio 1 and internal ratio k/(k-1)<=5/4.
+Mixing the normalized circuit laws proves coordinate 5/4 for any unit-bundle two-factor point. No optimality of the 5/4 bound is claimed.
+
+For two factor cycles suppose the two oriented bundles each have
+mass b>=1 and replace seam weights x by x/b and internal weights x
+by x'=1-(1-x)/b. Conservation preserves degree two and the sum of
+internal deficits becomes one on each factor. The normalized point
+satisfies all subtour cuts: if both cycles are split, each internal
+boundary has at least two edges and total deficit at most one; if
+just one is split, take the cut side omitting the whole unsplit
+cycle and use that the induced internal graph is a union of paths
+and x'<=1; if neither is split, there are two unit bundles across
+the cut. The unit 5/4 law for x' meets the original (4/3)x
+coordinate budget on the seams, and also on each internal edge
+satisfying (16b-15)x>=15(b-1), by direct multiplication. This is a
+sufficient condition only, not an obstruction at lower weights.
