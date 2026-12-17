@@ -1,6 +1,6 @@
 # Borsuk's conjecture below dimension nine
 
-Status: open
+Status: parked
 
 ## Target
 Does Borsuk's partition conjecture fail in some dimension d <= 8? Equivalently, is there a bounded set in R^d, d <= 8, that cannot be covered by d+1 sets of strictly smaller diameter? Optimization-constants table, constant 28: lower bound 4, upper bound 63 verified and 9 asterisked.
