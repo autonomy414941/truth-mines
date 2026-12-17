@@ -157,5 +157,6 @@ assigned complementary hybrids 221/100, 121/110, 122/010, 211/101,
 212/001, 112/011. Together with the self pairs these are distinct.
 Thus choosing direction locally, even after inspecting the local
 unordered letters and the whole code, is too restrictive; the Hall
-claim itself survives. Next test nonlocal switches by exchanging
+claim itself survives. See latest log for a collision-product test and exchanging
 outputs along collision blocks. No exponent or PR.
+
