@@ -1,0 +1,99 @@
+# Candidate one-primary boundary theorem and audit map
+
+**Target.** There is an epsilon>0 such that every six-element
+positive mass vector satisfying sum_(i!=j) m_i < epsilon m_j
+for some label j has finitely many physical planar central
+configurations modulo translations, direct rotations and positive
+rescaling. The same epsilon must work for all five normalized
+satellite ratios and all choices of j; no symmetry, convexity,
+genericity, or uniform numerical count is asserted. This is the
+proposed conclusion of the assembled author argument, not a
+machine-verified result.
+
+## Why the target differs from existing results
+
+[Tomar's Lean-checked generic six-body theorem](https://hexagonmath.org/pdf/2611.00377v1)
+excludes a proper algebraic set; its stated excluded set includes
+mass triples with three equal masses or with one mass equal to
+the sum of two others. The proposed open cone would contain
+`(1,t,t,t,2t,3t)` for all sufficiently small t>0, hence reaches
+both stated exclusions simultaneously. This comparison does not
+claim those configurations actually have infinite fibres or that
+every other theorem fails on that ray. [Liu–Liu](https://arxiv.org/abs/2612.21783)
+prove generic finiteness on the full mass space and generically
+on positive homogeneous hyperplanes; non-identical vanishing
+after fixing two masses also leaves exceptional points. These
+quantifiers do not imply an all-ratios uniform cone. The
+[Chen–Tong first-limit paper](https://arxiv.org/abs/2610.23329)
+restricts exceptional masses for specified diagram obligations
+but leaves their fibre finiteness open.
+
+[Deng–Hampton–Wang](https://arxiv.org/abs/2203.00163) treat
+symmetry and particular convex 1+5 angular classes, not arbitrary
+physical six-body configurations at positive satellite masses.
+[Xiao](https://arxiv.org/abs/2610.04563) obtains a ratio-independent
+threshold for the strictly convex 1+4 problem with one fewer
+satellite. Our threshold has the same type of quantification but
+its intended conclusion and configuration class are different.
+This is a comparison with these closest checked statements, not
+an exhaustive novelty or priority claim.
+
+## Logical assembly
+
+Normalize the dominant mass and multiplier to one. If no common
+epsilon exists, choose S_n->0 and a mass vector with an infinite
+fibre at each n. In the normalized gauge, the physical fibre is
+semialgebraic, using positive auxiliary distances; choose a
+nonisolated physical point of it. One relative position suffices
+to fix direct rotation locally because the compactness bounds
+keep all satellites separated from the primary. Take a subsequence
+in the compact normalized weight simplex and take convergent
+physical positions. The primary compactness audit gives
+nonzero unit-circle limiting sites and permits arbitrary zero
+weight fractions. Pass to fixed label allocations and to the
+subsequences needed for the finite-depth node choices. There is
+no assumption that masses lying in an infinite fibre are generic.
+
+If all limiting weight fractions are positive, coalescing groups
+use the radial chart and the angular base with at most four
+sites. When all five sites are distinct, the signed coorbital
+pole exhaustion supplies the isolated angular germ and the exact
+radial/tangential transfer supplies a finite nearby germ. If
+the weight support has size two, three, or four, use the
+proper-face audit and its dependencies. Support one uses the
+vertex scale selection and relative-row audits. These cover all
+limit supports, conditional on their hypotheses and certificates.
+In each case the chosen physical points eventually lie in
+a chart that forces local isolation, contradicting their choice.
+The varying chart lengths are functions of the masses and fixed
+label groups except the explicit weak-pair gap, which the
+proper-projection argument treats separately as a variable.
+
+## Independent verification order
+
+1. Check the normalization and the above quantifiers, then the
+   compactness and distinct-site transfer notes. For collision
+   charts check center constraints, exact weighted cancellation,
+   zero-weight test diagonals, inherited stiffness, and exhaustion
+   of node trees. For a multiple test root use the weak-pair
+   holomorphic projection, not an assumption of simple roots.
+2. Audit the reduction from a positive angular germ to a
+   projective extreme pole and the signed critical-value constancy.
+   Check all edge and cross signs, rank-one exclusion and the
+   second coefficient; include x=1, equal triplets and conjugation.
+3. Verify the computational obligations separately. The exact
+   equal-triplet and two-equal checks, common-phase simplex,
+   modulus entrance, all quotient and reciprocal charts, and the
+   real trace must replay. The corrected real-trace and secondary
+   tests independently vary pair and triplet orientation. The
+   exact rectangle union checker certifies joins only, not the
+   root enclosures or the physical reduction.
+4. A mergeable proof needs independent certificate checking or
+   a machine proof for the substantive computations and the
+   connection to this theorem. The author scripts and geometric
+   checks do not constitute that assurance.
+
+A proof of this boundary theorem would not rule out an exceptional
+positive-dimensional mass stratum confined to the interior of
+the positive simplex. In particular it is not a proof of Smale's
+sixth problem for all six positive masses.
