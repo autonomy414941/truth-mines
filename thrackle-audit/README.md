@@ -42,7 +42,11 @@ final CNFs are reconstructible from `upstream/` encoder + laws (hash-pinned),
   SHA-256 `f65b195117b2a6cc1a4f0b936b6fa7a7d05e7d7f81ee6e89cf0dc2229818f510` = manifest;
   upstream core (`390fa301...2dfd`) `drat-trim VERIFIED`; independent CEGAR
   refutations also `UNSAT-VERIFIED` (100 / 445 learned clauses by selection rule).
-- CUBES-TBD (DB(6,14,0), DB(8,12,0), audit cubes DB(6,12,0)/DB(8,10,0) s4_0)
+- `DB(6,14,0)` / `DB(8,12,0)` (new, `n=19`): UNFINISHED at turn cutoff
+  (no verdict; see `results/turn_log.md` for per-cube iters/learned counts).
+  Resume with `results/seed3_*.txt` via `cegar_inc.py` (fastest) or
+  `cegar2.py` split4. Audit cubes `DB(6,12,0)[s4_0]` / `DB(8,10,0)[s4_0]`
+  likewise unfinished (stopped to free cores).
 
 ## Trust boundary
 

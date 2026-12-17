@@ -100,14 +100,31 @@ same graph as seed clauses after an initial 8-minute v1 run (seed sizes:
 DB(6,14,0) 1955, DB(8,12,0) 1734, DB(6,12,0) 404 clauses; DB(8,10,0) seed empty,
 CNF was mid-write at kill). Final static CNF = base(+cube units)+seeds+learned;
 CaDiCaL DRAT checked by drat-trim inside driver, re-checked by collect.py.
-INTERIM 14:47 UTC: no cube finished yet. v3 (seed2 pools: 6,14:13757,
-8,12:16956, 6,12:3577, 8,10:6474 seed clauses; K=1) progress: DB(6,14,0) cubes
-iters 7-12 learned 13961-14089; DB(8,12,0) iters 19-22 learned 17444-17616;
-DB(6,12,0)[s4_0] iter 8 learned 3865 (in long solve since 14:40);
-DB(8,10,0)[s4_0] iter 32 learned 7134. Solves 40-230s/round and lengthening.
-Final per-cube table (learned, iters, wall, cnf_sha256, drat MB, VERIFIED)
-to be filled on completion; unfinished cubes will be handoff-preserved via
-learned_sofar pair dumps + seed files on branch, with no UNSAT claim.
+FINAL 15:59 UTC (turn cutoff, all solvers stopped by verified process-group
+kill; learned_sofar dumps are the state at last completed round):
+- DB(6,14,0) split4 v3: s4_0 iter32 learned14759 pairs1002; s4_1 iter36
+  learned14835 pairs1078; s4_2 iter29 learned14633 pairs876; s4_3 iter31
+  learned14621 pairs864. Incremental single: iter38, 956 new pairs
+  (14931 seeds; last rounds 0.2-347.7s). No UNSAT.
+- DB(8,12,0) split4 v3: s4_0 iter64 learned18888 pairs1932; s4_1 iter66
+  learned18584 pairs1628; s4_2 iter69 learned18776 pairs1820; s4_3 iter70
+  learned19012 pairs2056. Incremental single: iter92, 2024 new pairs
+  (19375 seeds; many 2-50s rounds late, longest 188.9s). No UNSAT.
+- Audit cubes stopped 14:52 to free cores: DB(6,12,0)[s4_0] v3 iter10
+  learned3881 pairs304; DB(8,10,0)[s4_0] v3 iter36 learned7210 pairs736.
+  No verdict, no claim (upstream claims for these cubes stand on upstream
+  proofs; this turn independently verified DB(6,6,0), DB(6,8,0), Theta(5,5,7)
+  artifacts end-to-end instead).
+- Resume seeds (seed_inc/seed2 + pooled v3/inc pairs, deduped DIMACS lines):
+  seed3_DB_6_14_0.txt 17623 clauses sha b9852b73e98a61486b3596130ecd57f23152e31c6801fefa1121a35a49a27b7c;
+  seed3_DB_8_12_0.txt 24572 clauses sha b08fb2e004ca9e8c7dbcbf14f0459656320bc18b68a1dc751f3ef6a71fbc44b2;
+  seed3_DB_6_12_0.txt 3881 clauses sha 17c5669b4ecaa32b13ec0e0c456093a43b84a2d6adb88c621fa400650294f498;
+  seed3_DB_8_10_0.txt 7210 clauses sha ae95431e7ab6cebe71fd5e6f93583f7e7c5d6d4dd534522a94eb73e112fff07f.
+  Resume: venv+python-sat, then
+  venv/bin/python cegar_inc.py DB,6,14,0 results/seed3_DB_6_14_0.txt outdir
+  (likewise 8,12). Incremental was fastest late (second-scale rounds);
+  non-incremental cube rounds reached 732s. Budget hours, not minutes;
+  consider cube16-style finer splitting + periodic cross-cube pooling.
 
 ## What was NOT done / not claimed
 - 50/41 discharging bridge + upstream Lean file: not audited. Do not cite
