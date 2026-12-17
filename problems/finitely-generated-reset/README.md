@@ -1,6 +1,6 @@
 # Finitely generated synchronizing automata
 
-Status: solved
+Status: parked
 
 ## Target
 
@@ -31,3 +31,30 @@ The proposed universal n−1 bound is refuted. The exact maximum remains open. S
 ## Branch / PR
 
 First turn. [Ready PR #633](https://github.com/tomato414941/truth-mines/pull/633) on `finitely-generated-reset`.
+
+## Remaining Upper-Bound Gap (n vs. 3n - 5)
+
+### Central gap
+
+Lowering the leading linear constant below `3` reduces completely to proving `min_{a : k(a) = k_min} |u_a| <= C * Delta` for any universal constant `C >= 2`, where `k_min = min_{c in Sigma} k(c) = n - Delta`: combining `|u_a| <= n - 1` with `|u_a| <= C * Delta` in `rt(A) <= 2 k(a) + |u_a|` immediately yields slope `3 - 2 / C < 3` (and `2n - 1` when `C = 2` with `|u_a| <= 2 Delta - 1`). Single-letter zero-primality cannot prove any `C * Delta` bound because maps `c` with `|m(c)| = 2` satisfy single-letter zero-primality vacuously while attaining `|u_a| = n - 1` and `rt(A) > 2n - 2`.
+
+### Verified progress
+
+- **Argument (zero-prime idempotent characterization, factor-minimal 3-condition criterion, co-accessible nested-pair DAG, and `u_a` trajectory exclusion).**
+  - A synchronizing DFA `A = (Q, Sigma)` is finitely generated (`Syn(A) = Sigma^* W Sigma^*` for finite `W`) iff every nonzero idempotent `e = e^2` in `T(A) / Z` is zero-prime (`rank(x e y) = 1 => rank(x e) = 1 or rank(e y) = 1`, equivalently every reachable `S subseteq im(e)` with `|S| >= 2` satisfies `Syn(S) = Syn(im(e))`).
+  - A word `w = c_1 ... c_L` (`L >= 1`) is factor-minimal in `Syn(A)` iff `|Q . w| = 1`, `|Q . (c_1 ... c_{L-1})| >= 2`, and `|Q . (c_2 ... c_L)| >= 2`; hence `A` is finitely generated iff the nested reachable subset-pair graph `{(S, T) : 2 <= |S| < |T|, S subsetneq T}` has no cycle co-accessible to a collapse step `|S . c| = 1 < |T . c|`.
+  - For any `a in Sigma` with `|m(a)| >= 2`, idempotent `e = a^omega`, minimal reachable `H_a subseteq m(a)` (`h = |H_a| >= 2`), and shortest word `u_a = c_1 ... c_L` with `|(m(a) . u_a) . e| = 1` (say `= {y_*}`), we have `a^{k(a)} = e . a^{k(a)}` on `Q` (so `rt(A) <= 2 k(a) + |u_a|`). Along `S_i = H_a . (c_1 ... c_i)` (`0 <= i < L`) and backward preimages `B_i = (c_{i+1} ... c_L e)^{-1}(y_*)` (`0 <= i <= L`): (i) `|S_i| = |S_i . e| = h`; (ii) `c_{j+1} ... c_L e in Syn(S_j) \ Syn(S_i)` for `0 <= i < j < L`, so `Syn(S_0), ..., Syn(S_{L-1})` are pairwise distinct and any nonzero idempotent `f = z^omega` contains at most one `S_i` in `im(f)`; (iii) whenever `S_i . z = S_i` for `z in Sigma^+`, zero-primality of `z^omega` forces `|(m(z) . c_{i+1} ... c_L) . e| = 1`; and (iv) `|S_i cap B_i| = h` for `0 <= i < L` while `c_{i+1} ... c_L e` is injective on `S_j` for all `0 <= j < i <= L`, giving `|S_j cap B_i| in {0, 1}`.
+- **Argument (fiber-sum stabilization for `|H_a| = |m(a)|`, all-Shape-I `Delta = 2` bound `2n - 1`, and height-branching budget).** When `h = |m(a)|` (in particular whenever `|m(a)| = 2`), `1_{H_a . p} - 1_{H_a}` lies in the `(n - |m(a)|)`-dimensional zero-fiber-sum subspace `W_e`, proving `|u_a| <= n - |m(a)| + 1`. In the all-Shape-I `Delta = 2` case (`forall c in Sigma, k(c) = n - 2` and `|m(c)| = 2` fixed pointwise), non-sink singleton fiber gives `|u_a| <= 3` (`rt(A) <= 2n - 1`) and global sink gives `|u_b| = 1` for an entering letter `b` (`rt(A) <= 2n - 3`). For `k(a) = n - Delta`, transient layers `L_t = {x : ht_a(x) = t}` (`1 <= t <= n - Delta`) satisfy `(|m(a)| - 2) + sum_{t=1}^{n-Delta} (|L_t| - 1) = Delta - 2`, and every letter `c` with `k(c) >= n - Delta` has deficiency `n - |Q . c| <= Delta - 1`.
+- **Computation (100% exhaustive `Delta = 2` Shape I/II scan up to `n = 7`, complete `S_5` scan, and `|u_a| <= 2 Delta - 1` verification up to `n = 8`).**
+  - Exhaustive `100%` scan of all binary `Delta = 2` (`k(a) = k(b) = n - 2`) pairs across all four `(Shape I / Shape II)^2` combinations at `n = 5, 6, 7` (`136`, `338`, `728` FG pairs out of `480`, `2,880`, `20,160` configurations): `max(|u_a|, |u_b|) = 3` in all four combinations, with `max min(|u_a|, |u_b|) = 1` for `I x I` and `2` for `I x II`, `II x I`, and `II x II` (whereas dropping multi-letter zero-primality on the exact same `Delta = 2` pairs allows `|u_a| = n - 1 = 4, 5, 6` at `n = 5, 6, 7` and `rt(A) = 13 > 2n - 2` at `n = 7` on `II x II`, each violated by `|m(ab)| >= 3`).
+  - Multi-alphabet and `Delta`-stratified SA across `n = 5..8` (`|Sigma| = 2, 3`) and exhaustive `S_5` orbit scan (`21,653` FG pairs, `37,046` single-`e_a`-zero-prime pairs): `0` failures of `|u_a| <= 2 Delta - 1` for `k(a) = k_min = n - Delta` (and `min_{k(c)=k_min} |u_c| <= 2 Delta - 2` for `Delta <= 3`), `0` failures of `rt(A) <= n`, `rt(m(a)) <= n`, and `rt(P) <= n` for reachable pairs `P`, and `0` rank defects of `1_{B_0}, ..., 1_{B_L}` on `Q`.
+
+### Ruled out
+
+- **Computation & Argument (substituting multi-letter words `w in Sigma^2` directly into Pribavkina-Rodaro's `2 |w| k(w) + (n - |m(w)| + 1)` template).** Exhaustive `Delta = 2` FG evaluation at `n = 5, 6, 7` shows `min_{|w| <= 2} (2 |w| k(w) + n - |m(w)| + 1) = 10, 13, 16 = 3n - 5`: in extremal `I x I` FG automata, every length-`2` word `w` has `|m(w)| = 2` and `k(w) = ceil((n - 2) / 2)`, so replacing `a in Sigma` by `w in Sigma^2` inside the single-idempotent template never lowers slope `3`.
+- **Argument & Computation (single-letter zero-primality sufficiency, forward `pushMap` stabilization on `H_a` when `|H_a| < |m(a)|`, `Q \ m(a)` restriction of `B_i`, and `rt({p, q}) <= n - 1`).** Single-letter zero-primality is vacuous when `|m(c)| = 2`, forward span on `H_a` stabilizes early when `2 = |H_a| < |m(a)|` (`n = 6`), restricting `1_{B_i}` to `Q \ m(a)` has `132` rank defects at `n = 5`, reachable subsets of size `>= 3` can require `2`-letter compression (`n = 5`: `a = (0,3,4,2,4), b = (0,1,0,2,3)`), and reachable pair `rt({0, 3}) = 5 = n` at `n = 5` (`a = (3,2,4,0,3), b = (2,1,2,1,3)`, where `{1, 2}` lies on a rank-`2` cycle under `abb` without violating FG).
+
+### Next
+
+1. Prove `min_{a : k(a) = k_min} |u_a| <= C * Delta` (ideally `C = 2`: `|u_a| <= 2 Delta - 1`, or any constant `C >= 2` for slope `3 - 2 / C < 3`) using the fact that for `k_min = n - Delta`, every letter has deficiency `<= Delta - 1`, `a` has `>= n - 2 Delta + 2` singleton height layers, and if `u_a` exceeds `C * Delta` steps then alternating `a`-chain descent with another letter `b` forces `|m(w)| >= 3` (with nested distinct-`Syn` subsets) for a short word `w`.
+2. Close the linear-algebraic proof of `rank(1_{B_0}, ..., 1_{B_L}) = L + 1` (giving `|u_a| <= n - 1` for `2 <= |H_a| < |m(a)|`) from `1_{B_{i-1}} = T_{c_i}^*(1_{B_i})` and the Gram-matrix property `|S_i cap B_i| = h >= 2`, `|S_j cap B_i| in {0, 1}` (`j < i`).
