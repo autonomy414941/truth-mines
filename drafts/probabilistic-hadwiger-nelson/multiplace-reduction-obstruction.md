@@ -288,3 +288,59 @@ The accompanying Gaussian-integer residue check tests the two-bit
 formula on a full exact finite norm model with levels 0,1,2,3,4.
 The proof, not that finite check, covers nonconsecutive outside levels
 and other residue-size-two places.
+
+### Actual pentagons can have any three prescribed valuation levels
+
+The valuation filter should not be mistaken for a reason to expect
+small gaps in real algebraic unit-distance graphs. At a residue-size-two
+place, any three distinct integer levels a<c<b occur on an induced
+real unit-distance pentagon, with multiplicities two, one, two.
+The coordinate field can be taken real of degree at most four,
+with a dyadic completion isomorphic to Q_2(i). The claim is about
+the marked valuations, not the existence of algebraic pentagons per se.
+
+It suffices to arrange c=0 at first. Work over F=Q(√7), with its
+chosen real embedding, and fix the place whose completion is
+Q_2(i) (−7 is a square in Q_2). Use the parameter
+s=(1+it)/(1−it) for real unit directions. Since this is also a
+rational parametrization of the nonzero split coordinates at this
+place, weak approximation on t simultaneously chooses unit
+directions A and B of local valuations a<0<b and makes their
+complex values at the real embedding arbitrarily close to i and −i,
+respectively. Set C=−(A+B+1), so 0<|C|<2. We seek two more
+directions with sum C and inverse sum `bar(C)`.
+
+Locally put the two unknown directions equal to
+−A−1−B²z and −B+B²z. Their sum is C. Adding their reciprocals to
+the reciprocals of A,B,1 leaves the local equation
+`1 + A⁻¹ − (A+1+B²z)⁻¹ − z/(1−Bz) = 0`.
+On the local integer ring it is congruent to 1−z, with unit
+derivative. Hensel gives a unit z solving it, and hence one local
+root of valuation a and one of valuation b. These distinct roots
+solve the quadratic with sum C and product C/`bar(C)`.
+
+Globally write ρ=4/(C`bar(C))−1>0. The two required directions are
+C(1±i√ρ)/2, each of real modulus one. The preceding local roots
+show that ρ is a square in the local completion, by the quadratic
+discriminant identity. Hence adjoining the positive real √ρ to F
+does not enlarge the completion for a suitable extended place.
+This gives the required simultaneous algebraic and local realization.
+For general c multiply all directions by a real unit vector over F
+with local s-valuation c, again using the rational parametrization
+and weak approximation.
+
+The five vectors sum to zero. No pair is opposite: only a pair of
+equal valuations could be opposite, and the two equal-valuation
+pair sums before rotation are −1−B²z and B²z, both nonzero.
+Thus the successive vertices of their closed walk are distinct
+(a zero contiguous sum of three would give a zero complementary
+pair). The residue-size-two completion does not contain a primitive
+cube root of unity: reduction of such a root would have to be a
+root of X²+X+1 in its residue field. Hence it cannot contain a
+unit equilateral triangle in split coordinates. Every chord of
+the pentagon would make such a triangle, so the pentagon is induced.
+
+This family shows that requiring exact real realizability and an odd
+cycle does not by itself constrain the gaps between occupied valuation
+levels. It is not a high-chromatic witness; a construction exploiting
+extra unit-edge incidence would still be needed.
