@@ -204,4 +204,4 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Draft #717 (59f5169a): general local radius .078. New h4 alpha=3/2 endpoint theorem: any count law convex-order dominated by any Bin(4,q) has power >= fair binomial (clipped affine-tilted Fenchel). Gives all-dimensional inputs with recursive affine conditional means, including binary trees and beta-Bernoulli mixtures. Conditional mean dispersion and independent review remain.
+Draft #717 (59f5169a): general local radius .078. New h4 alpha=3/2 paper result: arbitrary one-bit dependence and bias over any biased independent product background. Clipped affine Fenchel and complex four-moment latent; 7 exact Bernstein tests. No radius assumption. Correlated backgrounds and independent review remain.
