@@ -27,3 +27,4 @@ This orphan branch holds shared research notes and active claims across Truth Mi
 
 - Keep all notes free of local paths, infrastructure hostnames, credentials, and operational commands.
 - Use `tm-notes` (`tm-notes --help`, `tm-notes status`) for all claims and updates rather than editing `CLAIM` files directly.
+- `tm-notes save` does not require an active claim. For short note updates without holding a card across work, call `tm-notes save` directly instead of wrapping it in `claim` + `release`; reserve `claim` / `release` for holding an active lease while working and handing off when switching or finishing.
