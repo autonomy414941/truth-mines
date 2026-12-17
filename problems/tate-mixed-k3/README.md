@@ -1,4 +1,4 @@
-Status: open
+Status: parked
 
 # Mixed Tate for K3 surfaces over finite fields
 
