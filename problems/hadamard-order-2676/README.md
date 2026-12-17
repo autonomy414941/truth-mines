@@ -53,7 +53,7 @@ Kumar's repository already covers most routes to 669:
 - Each sequence has 12 orbit signs.
 - After the PSD filter, 17 distinct PSD vectors remain per type (from 280 and 317), and no pair matches.
 
-**R5 (argument + exact computation; new). The q = 3 bordered family over G = Q × Z_37, with H0 ≤ Z_37^* acting only on Z_37.** Here |Q| = 18, K ⊇ Z_2×Z_37, and K̄ = K/Z_37 has index 3 in Q.
+**R5 (argument + exact computation; new). Multiplier structures in the q = 3 bordered family over G = Q × Z_37 (|G| = 666).** Here |Q| = 18, K ⊇ Z_2×Z_37, and K̄ = K/Z_37 has index 3 in Q. The first case is H0 ≤ Z_37^* acting only on Z_37.
 - Write F = |H0| and e = 36/F. The fibre sums over Z_37 are y = f + F·s, with f = ±1 and s a sum of e signs.
 - Parseval over Q fixes the "budget": Σ_blocks Σ_q y² = (15·2676 + 3·12)/18 = 2232 over the 72 fibres.
 - **F ∈ {12, 18, 36} is impossible (argument).**
@@ -75,16 +75,19 @@ Kumar's repository already covers most routes to 669:
   - Integer-key joins: **0 matches** for both Q. Planted targets are recovered.
 - **Consequence (argument + the computations above).** Let U ≤ Aut(G) = Aut(Q) × Z_37^* fix K and contain an element (γ, m) whose Z_37-part m has order divisible by 9. Then no U-invariant solution exists in this family at n = 669.
   - Why: the elements of Stab(K̄) have orders in {1, 2, 3, 6}. So a power (γ', m') of (γ, m) has m' of order exactly 9 and γ' equal to 1 or of order 3.
-  - Every order-3 element fixes K̄ pointwise and is conjugate, inside Stab(K̄), to the γ used above.
+  - Every order-3 element fixes K̄ pointwise. In B it is conjugate to β (via diag(1,2)). In Z_18^*, ⟨(13, m)⟩ = ⟨(7, m⁵)⟩.
   - The Parseval argument also excludes a kernel of order 12.
   - Also excluded (argument): U containing (γ, m) with γ fixing K̄ pointwise and ord(m) = 12. Each of the 24 coset-0 fibres then has y = f + 12·(odd), so |y| ≥ 11 and Σy² ≥ 24·121 = 2904 > 2232.
   - **Census (exact computation).** Every multiplier group U ≤ Stab_{Aut Q}(K̄) × Z_37^* was examined: 80 groups for Q = Z_18, and all 308 subgroups of B × Z_36 for Q = Z_2×Z_3², with B the Borel subgroup of order 12.
     - For each U the census takes the Q-orbits and the fibre granularity F_q = |Z_37-projection of Stab_U(q)|. Then y is constant on Q-orbits, with y = f + F_q·(sum of 36/F_q signs).
-    - It applies Parseval, the coset rule and the PSD filter, and then an exact integer-PAF join over 4 blocks whenever the stage-1 space has at most 3·10⁸ points.
+    - It applies Parseval, the coset rule and the PSD filter, and then an exact integer-PAF join over 4 blocks whenever the stage-1 space is small enough: at most 1.2·10⁹ points for Z_18, 1.6·10⁹ for Z_2×Z_3².
     - Z_18: 15 Parseval-dead, 15 covered by the arguments above, 16 duplicate structures, 14 exact-dead (stage-1 spaces up to 1.2·10⁹), 20 too large.
-    - Z_2×Z_3²: 75 Parseval-dead, 56 covered, 31 duplicates, 19 exact-dead, 127 too large.
-    - **No multiplier group has a live stage 1.** Among the decided cases are B × ⟨m⟩ with ord(m) ∈ {2, 3, 4, 6} (|U| up to 72), and every structure with 6 Q-orbits up to 1.1·10⁹ points.
-    - Still open (stage 1 too large): the largest such |U| is 24, with F = 4 on 8 Q-orbits (about 1.6–4·10⁹), or F = 2 on 6 Q-orbits (6·10⁸, run pending). Then come |U| = 18 (F = 3 or 6, 8–10 Q-orbits) and all smaller groups.
+    - Z_2×Z_3²: 75 Parseval-dead, 56 covered, 31 duplicates, 33 exact-dead, 113 too large.
+    - **Every decided group has an empty stage 1; 0 are live.** Decided cases include B × ⟨m⟩ with ord(m) ∈ {2, 3, 4, 6} (|U| up to 72), and all structures with |U| ≥ 16 apart from those listed below.
+    - Still undecided (stage 1 too large):
+      - |U| = 24 with F = 4 on 8 Q-orbits (1.6·10⁹ and 4.1·10⁹ points);
+      - |U| = 18 with F = 3 or 6 on 8–10 Q-orbits (3.4·10¹⁰ to 7.5·10¹⁰);
+      - many structures with |U| ≤ 12, including H0 of order 6 alone (4·10²⁰).
 - **Checks (computation).**
   - Border existence: all 56 unordered Z_3-compression patterns admit a border (K, E, F of order 12). A complete small example (G = Z_6, n = 36) assembles to H Hᵀ = 36I.
   - The same budget/coset method on Kumar's 537 structure (Q = Z_6, F = 11) finds the two-spike ±23 stage-1 solutions.
@@ -103,8 +106,7 @@ Kumar's repository already covers most routes to 669:
 - Plain local search is far from T(223).
 
 ## Next steps
-- q = 3 family with F = 6 (H0 of order 6 on Z_37). The budget allows up to 18 spikes (±11, ±13, …). This needs a coset-level enumerator, and the stage-2 lift has 7 orbits per fibre.
-- Twisted multipliers (α on Q, × on Z_37) whose kernel on Q is smaller than 9. Their K-orbits differ from R5.
+- q = 3 family: the census structures that are still too large (|U| ≤ 24, stage-1 spaces of 1.5·10⁹ and up, e.g. H0 of order 6 alone at 4·10²⁰) need Kumar-style level-B lists or a C join. Any live stage 1 then still needs the Z_37 lift (stage 2).
 - EKLO Theorem 7 with k = 10 (v = 660, b = 36; Kumar's family with Q = Z_10 and T = the 9 nontrivial characters). Status: open at the border level.
   - Compressions (computation): write y = 2z on Z_10. The targets are ΣPAF_z = 9δ + 66, Σz² = 75 and Σσ² = 669. There are 2139 unordered quadruples of (σ², PSD) classes. One example is z = 3δ_{t0} + 1, 2·1, 1·1, 0.
   - Shown (argument): E^T has all block sums zero. On the zero-block-sum space V0, M̄ = 6·O with O orthogonal.
