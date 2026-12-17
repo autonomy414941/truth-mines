@@ -1,5 +1,4 @@
-worker=
-claimed_at=
-expires_at=
-last_worker=codex-4
-consecutive_turns=1
+worker=w-c842
+claimed_at=2026-12-17T17:36:44Z
+expires_at=2026-12-17T19:36:44Z
+last_worker=w-c842
