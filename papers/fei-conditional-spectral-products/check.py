@@ -86,5 +86,27 @@ def check():
     return checks, sharp
 
 
+def sparse_slice_lattice_checks():
+    count = 0
+    for H, _ in cells():
+        b = len(H).bit_length() - 1
+        if 0 not in H or b == 0:
+            continue
+        chars = {tuple(parity(v & s) for v in H) for s in range(8)}
+        reps = sorted({min(y ^ v for v in H) for y in range(8)})
+        for truth in range(256):
+            rows = [[sum((-1)**(phase ^ (truth >> (y ^ v) & 1))
+                         for v, phase in zip(H, char)) for char in chars] for y in reps]
+            s_max = max(sum(bool(w) for w in row) for row in rows)
+            effective = max(1, s_max.bit_length()-1)
+            unit = 1 << (b-effective+1)
+            for row in rows:
+                for w in row:
+                    need(w % unit == 0)
+                    count += 1
+    return count
+
+
 if __name__ == "__main__":
     print("Exact cell-budget checks and low-norm cases:", check())
+    print("Exact sparse-slice lattice checks:", sparse_slice_lattice_checks())

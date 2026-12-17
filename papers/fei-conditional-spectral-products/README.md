@@ -18,9 +18,17 @@ Ordinary marginal coding gives `H(P)<=I(P) log_2(e r/I(P))` from subadditivity a
 
 If b=0, the array uses all the mass, so each Q_j is a power of two. For an affine support dimension at most two, w_j has at most four entries. A primitive vector of at most four entries cannot have squared norm divisible by 8: odd squares are 1 modulo 8 and even squares are 0 or 4, so the only such sums with <=4 summands have all entries even. The remaining possible powers are 1,2,4, and primitive vectors at these norms have all nonzero entries equal to one. Any subset of at most two points is affine, and a four-point support of dimension at most two is a full affine plane. A uniform law on an affine support of dimension d has entropy d and mean degree at least d/2, by projecting onto d information coordinates. This gives H<=2I, attained by a two-variable bent sign.
 
+## Refined cost: entropy and sparsity, rather than separator rank
+
+For b>=1, let s_* be the maximum Fourier sparsity of a Boolean function on the b pivot-coordinate cube obtained by fixing a free-coordinate section value y after the above linear change. Write B_eff = max(1,floor(log_2 s_*)). Then the same proof gives
+`H(f) <= H(L(S)) + K B_eff + [2(K+1)+log_2(eK)] I(f)`.
+In particular the separator rank need not be O(I) if both its actual output entropy and log_2 s_* are O(I).
+
+Indeed [Gopalan–O'Donnell–Servedio–Shpilka–Wimmer, Theorem 8.1](https://www1.cs.columbia.edu/~rocco/Public/4-27-2011-gossw.pdf) shows that a Boolean function of Fourier sparsity s>=2 has its amplitudes in the grid with step 2^(1-floor(log_2 s)); for s=1 all amplitudes are integral. Apply this to every fixed-y Boolean tag slice. Its Fourier coefficients are exactly the cell values g_theta(y), so their common lattice step can be taken to be 2^(1-B_eff), regardless of separator rank or alphabet size. Replace b by B_eff in the denominator budget and the split at t=b, but keep the actual separator entropy in the chain rule. In particular this uses the exact Boolean phase compatibility inside physical tag slices. It does not follow from approximate independence or sparsity of an arbitrary dyadic law.
+
 ## Comparison and verification scope
 
 - [O'Donnell–Tan, A composition theorem for the Fourier Entropy–Influence conjecture](https://arxiv.org/abs/1304.1347) uses composition of functions over disjoint variables and biased FEI. Here only conditional independence of squared Fourier labels is assumed, irrespective of the phase and even when the separator is linear rather than coordinate-aligned.
 - [O'Donnell–Wright–Zhou, The Fourier Entropy–Influence Conjecture](https://www.cs.cmu.edu/~odonnell/papers/fei.pdf) gives FEI for bounded part-symmetric classes. A permutation-invariance hypothesis is not needed here, and is not assumed to imply the cell product condition.
 - The denominator argument uses the standard Boolean coefficient lattice and elementary gcd, not an approximate tensorization theorem. No priority claim is made about the general estimation tools. A robust replacement for exact conditional independence would still need to rule out near-product artificial laws and is not proven here.
-- Run `python3 -E -B -O papers/fei-conditional-spectral-products/check.py` for exact finite checks of the integer budget and normalization across all three-bit signs and affine frequency fibres. The general proof is not Lean-verified or independently certified.
+- Run `python3 -E -B -O papers/fei-conditional-spectral-products/check.py` for exact finite checks of the integer budget and normalization across all three-bit signs and affine frequency fibres, and the separate sparsity-dependent lattice on all small tag slices. The general proof is not Lean-verified or independently certified.
