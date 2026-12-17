@@ -89,3 +89,82 @@ at such a pair is a valid but uninformative equilibrium measure.
 Even an equilibrium with no directly cancelling pair still
 requires further colour-specific control. The argument supplies
 a necessary local certificate, not an exclusion of six colours.
+
+## Reduction to exceptional points for a locally C1 interface
+
+Consider instead proper open colour regions with dense union on an open
+neighbourhood of \(D\). In the
+stress construction use only points in those regions, whose closures
+still cover the disk. A regular point is an interior point or a
+point at which one embedded C1 interface separates two locally
+connected open sides of distinct colours. Denote the remaining set in \(D\) by \(E\). We make no curvature bound.
+
+* The stress, after cancelling opposite masses on each geometric
+  pair, is carried by straight chains of unit steps with endpoints in \(E\).
+  In particular it has finite support when \(E\) is finite.
+* Direct cancellation cannot use two regular points. If it uses
+  one regular point and one exceptional point, the interface at
+  the regular point must coincide locally with a unit circle
+  centred at the exceptional point.
+
+In particular, if no such circular germ occurs and no two
+exceptional points are separated by a positive integer distance,
+this local model cannot support a proper six-colouring near \(D\),
+even when \(E\) is infinite.
+
+To see this, note that if \(q\) is a limit of points of a label,
+then \(C(q)\) cannot intersect the open region of that label:
+an interior intersection would persist for centres near \(q\).
+There is thus no contact at an interior point. At a regular interface
+point \(p\), any contact \(pq\) is normal to the interface, since
+otherwise \(C(q)\) crosses both open sides near \(p\).
+
+Identify unordered geometric contact pairs, and subtract the negative
+measure from the positive one to obtain a signed measure \(m\).
+Orient each length-one pair by the canonical unit vector \(u\) in
+its unoriented direction (positive first coordinate, or positive
+second coordinate when the first is zero). The vector endpoint
+balance for \(m\) on regular interface points can be projected onto
+their Borel canonical unit normal, which equals \(u\) for every
+incident pair. The projection says exactly that the signed marginal
+of pairs entering these points equals the signed marginal of pairs
+leaving them. Each marginal has only one possible partner at each
+such point, so the restriction of \(m\) on incoming pairs is
+transported to outgoing pairs by \((p-u,p)\mapsto(p,p+u)\).
+This Borel bijection also transports the total variation; there is
+no cancellation in taking either marginal at a regular point.
+The direction does not change. Iteration in either direction must
+terminate within \(\lfloor 2R\rfloor+1\) steps, because endpoints
+remain in \(D\). Thus almost every pair for \(|m|\) lies in one of
+the claimed chains between exceptional points. Two distinct
+endpoints determine the direction and the unique unit-step chain,
+so there are finitely many possible chains if \(E\) is finite.
+
+For cancellation, each label at a regular interface point can
+supply only one sign at a fixed pair \(pq\). Indeed choose a fixed
+point \(z\) in that open side close to \(p\) with \(|z-q|\ne1\).
+For all sufficiently close \(q'\) of the label, the distance side
+of \(z\) persists, and is shared by all points on the locally
+connected side, by continuity and properness. If both signs at
+\(pq\) occur and \(p\) is regular, both its labels must therefore
+have \(q\) in their closures. Neither label can meet \(C(q)\)
+in its open region, so \(C(q)\) agrees with the interface near
+\(p\).
+
+If \(q\) is also regular, its two labels are exactly the same as
+at \(p\). This is impossible: every interface point \(r\) near
+\(p\) has both labels in its closure, so \(C(r)\) near \(q\) falls
+inside the interface there. The arc of \(C(p)\) at \(q\) already
+contains a relative neighbourhood of \(q\) in this embedded
+interface. For \(r\ne p\) close enough, the arc of \(C(r)\) near
+\(q\) has a nonempty open subarc in that neighbourhood (first take
+\(q+(r-p)\), and then nearby points on \(C(r)\)). Distinct circles
+cannot share a subarc.
+
+This compression of stress is distinct from the global polygonal
+colour exclusion of [Sokolov–Voronov, Theorem 2](https://arxiv.org/abs/2502.01958):
+it gives a local necessary contact configuration, but is not a
+new exclusion of unrestricted colourings. To apply it to the
+6-versus-7 problem, one still needs either regularization of an
+arbitrary proper colouring or a stress argument controlling its
+potentially unbounded exceptional set.
