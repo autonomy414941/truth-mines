@@ -352,8 +352,7 @@ palettes must realize that branch.
 ## The remaining two constant branches and the possible mixtures
 
 Keep the equally spaced limiting directions $-i v_l$ and common
-exclusion continua. The palette bound for weak six-colorings and the
-one-sided strips apply, but no particular palettes are assumed in the
+exclusion continua. The one-sided strips apply, but no particular palettes are assumed in the
 following reduction. At almost every base angle $s\in(0,k)$, choose
 any inner label from the palette at each of the six angles $jk+s$.
 Write its offset as $i_j\in\{1,2\}$. The change from offset 2 to
@@ -436,6 +435,71 @@ In summary no constant offset pair can occur for the equally spaced
 six-cycle. The remaining mixtures have at most one switch of
 each offset, in opposite monotone directions. No deduction is made
 here for those mixtures or for nonequally spaced limiting directions.
+
+### Any interior switch yields six new cyclic centers
+
+A character of the unresolved mixtures is that their switches create
+additional cyclic transition centers. In the side strips, the
+comparisons with the radius-one traces in the preceding proof give
+actual pure open pieces, not just a trace: at radii close enough to
+one, an inner angular offset of more than $|\beta(r)-k|$ on either
+side of a switch forces the corresponding inner color. From the
+outside the same holds for the outer color. Work in a compact
+subinterval of a physical sector, so the original side strips have
+uniform positive width throughout this argument.
+
+If $s$ is a switch of $i$ or $o$, let $p_j=e^{i(s+jk)}$. For every
+ball about $p_j$, the two different inner and outer labels on either
+fixed side of the switch give a transition edge: restrict to a smaller
+angular interval on that side and translate transversely across its
+unit-radius interface. The transition area is bounded below by a
+positive multiple of the translation length. If a side switches
+between its two labels, take a connected open cap on that side in
+the given ball, containing positive area of both labels and no
+others. The indicator of one label is not constant and so has a
+nonzero distributional derivative in some direction on the cap.
+Pair its difference quotient with a compactly supported smooth
+test function detecting that derivative. This gives a positive
+lower bound for the translation discrepancy divided by the
+translation length, certifying the edge between those two labels.
+Consequently the transition graph at $p_j$ contains a triangle for
+a switch on only one side, and a four-cycle for a simultaneous
+switch. Thus every remaining equally spaced six-cycle branch has,
+at distance one, six cyclic centers arranged as an exact regular
+unit hexagon.
+
+There are also exact exclusions back near the original center.
+For sufficiently small $q$, if $|q-p_j|>1$ then both limiting
+inner labels at that switch point (or the sole label on a
+non-switching inner side) are absent from the essential palette
+at the spatial point $q$. Here absence means exclusion from the
+spatial essential support of the corresponding color. Indeed,
+the radial coordinate of the unit circle about $q$ in direction
+$\theta$ is
+$$
+R_q(\theta)=q\cdot e^{i\theta}
+  +\sqrt{1-|q|^2+(q\cdot e^{i\theta})^2}.
+$$
+At the switch direction the radius is below 1. If its absolute
+deviation from 1 is $d>0$, move the angle by $\pm 4d$. The
+angular derivative of $R_q$ is $O(|q|)$, so for small $q$ the
+radius stays inside 1 and each angle is beyond the boundary
+width $|\beta(R_q)-k|$ of the corresponding pure piece. The
+unit circle of $q$ therefore meets the open regions of both
+inner limiting labels. If $q$ belonged to either label's
+essential support, a small common translation would give a
+unit edge of that color in positive area. For $|q-p_j|<1$
+the analogous statement excludes the outer labels. At equality
+we make no inference.
+
+For example, if the unit circle of $q$ is outside near three
+consecutive switch points indexed $m,m+1,m+2$ and inside near
+the other three, these exclusions leave just the two adjacent
+labels $m+2,m+3$ as possibilities. At an inner switch, in the
+thin direction range where two antipodal switch points both
+have distance greater than one from $q$, the four inner and
+two outer exclusions leave a singleton. These are necessary
+conditions on the remaining mixtures, not yet a contradiction.
 
 ## An exact obstruction to extending this particular coloring
 
