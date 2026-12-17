@@ -422,3 +422,53 @@ at least one would have the endpoint in its closure.
 It shows why bounds per chamber alone cannot eliminate the
 exceptional-unit-pair obstruction in a finite-palette model;
 one must use how the other labels fill around these points.
+
+The phenomenon can even occur **periodically in a proper Borel
+seven-colouring of the whole plane**. Tile by regular closed
+hexagons of circumradius \(s=9/20\), with triangular centre
+lattice having basis vectors of length \(\sqrt3\,s\) at angle
+\(60^\circ\). Give the tile of lattice index \((m,n)\) the
+label \(m+3n\bmod7\), resolving tile boundaries by any fixed
+Borel priority. The squared lattice norm in units of
+\(3s^2\) is \(m^2+mn+n^2\). For any nonzero same-label
+difference this is a positive multiple of seven, so same-label
+centres are separated by at least \(s\sqrt{21}\). The ordinary
+colouring is exact, since a tile has diameter \(2s<1\) and
+distinct same-label closed tiles have distance at least
+\(s\sqrt{21}-2s>1\).
+
+At each tile centre \(z\) insert a translated copy of the
+previous two-ball seed with endpoints \(z-(1/2,0)\) and
+\(z+(1/2,0)\), using \(\epsilon=1/100\). All its balls lie inside
+\(B_R(z)\), where \(R=21/40\), and are to receive the central
+tile's label. The insertion is safe relative to the original
+points of that label: cross distances to the central closed
+tile are at most \(R+s=39/40<1\), and those to any other
+same-label tile are at least \(s\sqrt{21}-R-s>1\).
+Cross distances between new seeds around distinct
+same-label centres exceed one because
+\(s\sqrt{21}-2R>1\) (equivalently \(9\sqrt{21}>41\)).
+
+The seed balls of different tiles do not overlap either.
+For their cluster endpoints, a difference before the
+small offsets is a lattice vector or a lattice vector plus
+or minus \((1,0)\). The nonzero lattice vectors have length
+\(\sqrt3 s\) or at least \(\sqrt6 s\). In the latter two
+cases of endpoint displacement, the reverse triangle
+inequality bounds the separation from below by
+\(\min(1-\sqrt3 s,\sqrt6 s-1)>1/10\), with the zero lattice
+vector giving distance one. Same-sign endpoints are
+separated by at least \(\sqrt3 s\). The seed radius plus
+offset is less than \(3\epsilon/2\), well below half the
+separation bound. Reassign just the seed open balls and
+leave every other point with its original label. This is a
+proper Borel seven-colouring, and its labels have a dense
+open interior model (away from the locally finite original
+tile boundaries and the boundaries of the countably
+assembled seed union). The two inserted endpoints in each
+tile give the same exceptional unit pair with no individual
+chamber closure at either endpoint, by the argument above.
+Thus a syndetic system of these contacts occurs in a
+full finite-palette model at the known upper bound; a
+six-colour contradiction must exploit the smaller palette,
+not only the geography of such contacts.
