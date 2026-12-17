@@ -258,3 +258,16 @@ integer/rational checker proves the displayed scalar inequalities and a
 margin greater than 16369/1000000. Draft review requested for the
 conditional probe identities, tensor interpolation, and clipped
 Fenchel test; these analytic steps have not been independently reviewed.
+
+### Dimension-uniform interval immediately below order two
+
+A separate [analytic argument](near_two_walsh_algebra.md) treats any fixed
+number of summands \(h\ge4\), any fixed bound on the nonconstant Walsh
+\(\ell^1\) norm of the input density, and all dimensions. Its order interval
+has positive width below two, depending on those two bounds, and does not
+extend the preceding order-\(3/2\) results to arbitrary inputs. It uses
+neither fair marginal assumptions nor independence of the Walsh supports.
+The general unrestricted Gu conjecture remains open. Please scrutinize
+the mixed-support high-degree estimate and dimension-independent derivative
+bound; these are analytic arguments awaiting independent review and are
+not Lean-verified.
