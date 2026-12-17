@@ -43,7 +43,13 @@ Question: does base + span<=W 4K2 clauses already refute DB(6,2q)?
 - DB(6,10,0): W=4 SAT at iter 2, surviving model genus 1; W=5 CEGAR UNSAT
   (50 iters, 2128 pairs); W=6 UNSAT (allowed 497/512). Threshold W* = 5
   (pending W=5 static verify at draft time).
-- DB(6,12,0) W=6: running.
+- DB(6,12,0) W=6: SAT at iter 85 (allowed 770/1063), survivor genus 1,
+  violates 0 base clauses and only span-7 (4/216) + span-8 (4/74) instances.
+  So W*(6,12) >= 7; W=7 run launched (pending). Threshold sequence
+  W*: C8->2, C10->5, C12->=7 grows with cycle length: bounded-window
+  automaton route via 4K2 arc-span is effectively ruled out as stated;
+  any uniform proof must use genuinely global coupling (consistent with
+  Filkovic's frontier remark).
 Reading: W* grew 2 -> 5 from C8 to C10; a fixed-window automaton proof for
 the whole C6 vee C_{2q} family looks unlikely via 4K2 spans alone unless
 W* stabilises at larger q. Window survivors are genus-1 patterns, consistent
