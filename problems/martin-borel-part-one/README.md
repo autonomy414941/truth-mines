@@ -101,3 +101,27 @@ shuffle recursively and use a strict majority of valid reports.
 Plan to use primitive recursive finite-prefix transformers as the
 standard oracle computation model. This is still a Lebesgue result,
 leaving the stated cone gap.
+
+**Completed step (Lean).** Proved `lebesgue_martin` for all Borel
+Turing-invariant self-maps with no fiber hypothesis. Either the output
+degree is constant almost everywhere or x ≤T F(x) almost everywhere,
+for fair coins. Turing computation is presented by primitive recursive
+finite-string maps producing correct initial segments with lengths
+tending to infinity on the given oracle. The proof uses the proposed
+branching decoder, with strict majority of all children required before
+reporting a bit. The conditional diagonal estimate produces tags
+injective on arbitrarily large sets, so a single fixed finite table of
+program indices per child suffices outside a small error set. On the
+safe part each input has fewer than a quarter of its children outside
+the safe part, uniformly in depth. This gives both correctness of
+every finite report and eventual termination for each digit. Recover
+the other rows by permutation.
+
+**Next direction (argument).** For F(b ⊕ x) we can also compare
+inputs by adding any row of b to the signal row. This should recover
+b along with x from diffuse output. In the remaining constant case
+the output degree may still depend on b. Fubini and associativity of
+join up to degree should identify this degree with that of F(b)
+for cofinally many bases when the above-identity branch fails on a
+cone. This still leaves constancy across such bases to establish.
+
