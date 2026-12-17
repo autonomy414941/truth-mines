@@ -70,21 +70,23 @@ Author audit of the late moving-cusp charts checked the normalized projection de
 
 ## Boundary regimes for the six-body problem
 
-Draft #526 joins the entire positive band Re d in [2, 257/64] at
-heights |Im d| in [1/64,6], including nine rigorously contained
-transfers to the earlier complex branch neighbourhood. The author
-replay checked 21,687 rectangles. An additional analytic Rouche
-argument, with six exact rational checks, excludes |d-3|<=1/1000,
-regardless of projection singularities; this patches one difficult
-part of the remaining low positive collar. Earlier negative,
-exterior, high central and local exclusions stand.
+Draft #526 now excludes the entire Re d >= 2 side of the remaining
+1+5 mixed-phase quotient. The positive collar used 2,475 ordinary
+or real-axis-deflated tests and 14 transfers. The reflected
+one-zero-weight corner is enlarged to radius 1/32768 by 256
+derivative tiles; the d=3 analytic disk and d=4 small-k Rouché
+test cover other ill-conditioned regions. The deflation uses an
+exact conjugate-pair identity on a real base and a strict outward
+vertical derivative enclosure. Author replays and the static gate
+passed; neither independent review nor unrestricted finiteness.
 
-Remaining 1+5 mixed-phase search: positive collar below 1/64 and
-central low domain. Next check the outer join of the 1+sqrt(2)
-zero-weight neighbourhood with a real-axis derivative or other
-non-squared phase test, and analogous regularization near d=4.
-Failure of the ordinary interval test there is not a compatible
-pole. Author replay and static gate passed; no independent review
-or all-positive-mass finiteness claim.
+The remaining quotient region lies in |Re d|<2, |Im d|<1.6
+outside the existing square, real axis, and local transfer boxes.
+Next continue centrally, splitting the negative reciprocal
+degree-drop collar from the ordinary charts, and exploit
+real-axis deflation for the low-height ordinary tiles. Completion
+would eliminate the remaining intermediate mixed-phase compact
+shape obstruction in the one-primary boundary, not the
+all-positive mass interior.
 
 Status: open
