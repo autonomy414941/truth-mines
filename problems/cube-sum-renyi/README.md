@@ -135,4 +135,5 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-Signed comparison fails just below 2 (not at 3/2).
+Signed comparison fails also at 3/2: #717 (27af122e).
+
