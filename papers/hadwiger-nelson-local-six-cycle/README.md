@@ -9,8 +9,10 @@ common-exclusion property of that paper's Section 7. Thus these local data
 alone cannot rule out the six-cycle branch of an analogous argument for the
 Hadwiger–Nelson six-versus-seven problem. The construction does not color the
 whole plane or prevent nonlocal constraints from
-excluding this branch. We also show that a global regular six-cycle
-cannot have an interior switch on the inner radial side.
+excluding this branch. In fact the arguments below exclude an
+assumed common-exclusion six-cycle in a global weak six-coloring.
+They do not supply the requisite cycle extraction or deal with
+shorter cycles in an arbitrary six-coloring.
 
 ## Definition
 
@@ -1656,6 +1658,137 @@ lie in the unit circle about $v_j+v_{j+1}$.
 This is a uniform geometric restriction on the
 remaining middle profiles, not their exclusion.
 
+### Exclusion of the remaining outer-only branch
+
+It remains to combine the right-circle constraint with
+the inner arcs already obtained. Continue with constant
+inner offset 1 and write $z_j=v_j+v_{j+1}$. We show the
+outer-only branch is impossible too.
+
+**Two opposite patches at the outer corner.**
+By the right-circle constraint, $S_j$ lies on the unit
+circle centered at $z_j$ and its outward tangent at
+$v_j$ has angle $jk-\pi/6$. The neighboring $S_{j+1}$
+has a strictly interior witness in the disk centered at
+$z_j$, because it lies in that disk and in the unit
+circle centered at its distinct right center $z_{j+1}$.
+The forced exterior-patch argument therefore gives
+open patches of color $j+2$ on a ray from $z_j$ with
+direction arbitrarily close to $jk-\pi/6$.
+For completeness, put $F_i(z)=|z-v_i|^2-1$ near $z_j$.
+In the outgoing tangent direction $jk-\pi/6$ the
+first derivative of $F_j$ is zero and that of $F_{j+1}$
+is positive. For a fixed sufficiently small nonterminal
+point $q$ of the circular seam $S_j$, this direction
+has positive dot product with $q-v_j$. A sufficiently
+small normal adjustment makes $F_j$ increase, but by
+less than the absolute first-order decrease in
+$|z-q|^2-|z-v_j|^2$. Thus $S_j$ and $S_{j+1}$ both
+straddle and $F_j,F_{j+1}>0$. Their four excluded labels
+and inner trace label $j+1$ leave $j+2$.
+
+There is also an open patch of color $j+4$ on a ray
+from $z_j$ with direction arbitrarily close to the
+opposite direction $jk+5\pi/6$. Use the opposite
+tangent at the first endpoint, making
+$F_{j+1}$ decrease. The fixed point of $S_j$ now has
+positive first-order distance difference relative to
+$v_j$. A small normal adjustment makes $F_j$ negative
+with absolute derivative smaller than this difference.
+Thus $S_j$ straddles. The inner seams $T_j,T_{j+1}$
+have fixed points strictly outside the unit disk about
+$z_j$, so they both straddle when $F_j,F_{j+1}<0$
+sufficiently close to $z_j$. The pairs
+$\{j+3,j+5\}$, $\{j,j+1\}$ and $\{j+1,j+2\}$
+then exclude all but $j+4$. In both descriptions the
+chosen ray, at all sufficiently small positive
+parameters, lies in the claimed open monochromatic
+region.
+
+**A second seam at the far end of the right circle.**
+Parametrize that circle by
+\[
+        s_j(t)=z_j-v_{j+1} e^{it},
+             \qquad 0\le t\le k .
+\]
+It runs from $v_j$ to $2v_j$. For $t<k$ sufficiently
+close to $k$, the unit circle about $s_j(t)$ intersects
+the central unit circle just to the left and right of
+angle $jk$. Indeed, with $\eta=k-t>0$, the radius
+is $2-(\sqrt3/2)\eta+O(\eta^2)$, the angular offset
+from $jk$ is $O(\eta)$, and the two intersection angles
+differ from the point's angle by
+$\pm\arccos(|s_j(t)|/2)$, of order $\sqrt{\eta}$.
+By taking $\eta$ small enough for the fixed interior
+switch, the traces there exclude inner labels $j,j+1$
+and outer labels $j+3,j+5$. All these comparisons
+are strict and persist in a neighborhood of each
+arc point, leaving only $j+2,j+4$.
+
+The vector $s_j(t)-z_j$ has positive dot product with
+the outgoing patch direction near $jk-\pi/6$ and
+negative dot product with the incoming patch direction
+near $jk+5\pi/6$, for $t$ sufficiently close to $k$.
+A point just outside the circle about $z_j$ therefore
+has its unit circle meet the outgoing patch: the
+distance to $z_j$ is initially greater than one,
+but moving on the ray of color $j+2$ decreases the
+distance through one. More precisely choose a fixed
+small positive ray parameter at which the distance
+from the arc point is less than one; this persists
+for nearby test points, so the contact occurs at
+a strictly positive parameter. In the same way a
+point just inside the circle meets the incoming
+patch of color $j+4$. This forces label $j+4$ on the
+outside and label $j+2$ on the inside near each of
+these arc points. The short terminal closed arc
+$R_j=\{s_j(t):k-\eta_0\le t\le k\}$ for sufficiently
+small fixed $\eta_0>0$ is consequently a
+common-exclusion continuum for $j+2,j+4$ by
+transverse circle crossing. It is not asserted to
+continue the original seam's label pair.
+
+**Incompatible straddles.** Rotate to $j=0$ and take
+\[
+      z=z_0+\epsilon\, z_0/\sqrt3-\epsilon^2v_2,
+                   \qquad \epsilon>0 .
+\]
+The endpoint-distance quantities at $2v_0,2v_1$ are
+respectively $-\epsilon^2+\epsilon^4$ and
+$3\epsilon^2+\epsilon^4$: at $z_0$ the corresponding
+unit vectors are $v_2,-v_2$, perpendicular to
+$z_0/\sqrt3$. A fixed nonterminal point of $R_0$
+near $2v_0$ is at unit distance from $z_0$ and its
+displacement from $2v_0$ is directed nearly opposite
+to $z_0/\sqrt3$. Its squared distance from $z$ exceeds
+one by a positive first-order quantity. Thus $R_0$
+straddles. A point of $R_1$ just before $2v_1$ is
+already strictly inside the unit circle about $z_0$:
+its displacement from $2v_1$ is approximately
+$-\eta\,i$, whose dot product with
+$z_0-2v_1=v_0-v_1$ is positive to first order.
+It remains inside, so $R_1$ straddles as well.
+
+Meanwhile $F_1(z)>0$ to first order, and the fixed
+strictly interior witness of $S_1$ gives its straddle.
+The three continua $R_0,R_1,S_1$ exclude respectively
+$\{2,4\}$, $\{3,5\}$ and $\{4,0\}$. Also
+$F_0(z)>0$ to first order, so the contact of the
+unit circle of $z$ near $v_0$ is on the right of
+$v_0$, and meets its open inner collar of color 1.
+All six labels are forbidden by strict exclusions
+in an open neighborhood. This contradiction is
+independent of the interior switch angle. By
+reflection this also rules out constant inner
+offset 2 with an outer switch.
+
+Together with the constant and inner-switch cases,
+and the phase classification below, this excludes
+the common-exclusion six-cycle in a global weak
+six-coloring. It does not extract a cycle from a
+general coloring or exclude common-exclusion cycles
+of lengths three, four, or five.
+
 ### Complementary connections at the common intersection
 
 When the two thresholds are distinct and interior, opposite slots
@@ -2037,8 +2170,8 @@ directions in cyclic label order or its reverse (only their
 phases modulo \(k\) coincide). Hence under the common-exclusion
 six-cycle hypotheses the ray directions must be regular.
 The two-switch regular mixtures are excluded by the global seam
-argument above. Inner-only switching is also excluded; the
-outer-only branch is only partially excluded. The hypothesized
+argument above. The one-sided switch families are also excluded
+by the subsequent geometric arguments. The hypothesized
 continua have not been extracted from an arbitrary six-colouring.
 
 Reproduce the exact integer and set computation with:
@@ -2053,9 +2186,11 @@ The geometric reduction remains a hand proof.
 
 The input being tested is the common-exclusion conclusion of Section 7
 of the cited preprint, with six labels rather than the paper's five.
-Its extraction uses global hypotheses; our construction only shows
-that the resulting local six-cycle data are consistent on a connected
-disk. It does not address other cycle lengths, or the existence of a plane six-coloring.
+Its extraction uses global hypotheses. Our local construction shows
+that the six-cycle data are consistent on a connected disk, while the
+global continuation arguments exclude such six-cycle data on the
+whole plane. Other cycle lengths and the existence of an arbitrary
+plane six-coloring are not settled.
 
 [Sokolov and Voronov, Proposition 6 and Theorem 1](https://arxiv.org/html/2502.01958v1)
 use a condition excluding unit-circle boundary arcs. The present
