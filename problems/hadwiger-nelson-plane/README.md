@@ -66,4 +66,4 @@ Local reduction (checked against [158] §7; conditional on Draft #735): change a
 
 Local BV obstruction: in a disk of diameter <1 put summable-radius disjoint two-color split disks accumulating on a positive-area closed nowhere-dense set F, with a third exterior color. Finite perimeter holds, and the three interfaces at each diameter endpoint give a transition triangle. Closedness makes F a subset of its accumulation locus. This rules out local BV alone, not a global weak six-coloring.
 
-Draft #518 95c821e9: angular Bessel countermodel passes cut-cone and complete unweighted six-color tests. 2-partition inequalities are automatic for size gaps 0,1 or >=6; searches for violations at gaps 2–5 and anchored triangle/Moser tests found none, not certified. Try the exact finite partition polytope.
+Draft #518 0722f194: stationary weak proper finite colorings with radial disagreement d(r)=O(r) satisfy Lr-d(r)>=c_k r² for small r, by three-color crossing excess and the no-hole mesh argument. This excludes the angular Bessel countermodel (zero quadratic term), not all candidates. Review pending.
