@@ -1,8 +1,5 @@
 "use strict";
 function check(ok,msg){if(!ok)throw Error(msg);}
-if(process.argv.includes("--negative")){
- check(2*(6-1)+2*0<=8,"wrong half-odd local budget");
-}
 const E=[];
 for(let i=0;i<5;i++)E.push([i,(i+1)%5],[i,i+5],[i+5,5+(i+2)%5]);
 const N=Array.from({length:10},(_,i)=>E.flatMap(([u,v])=>u===i?[v]:v===i?[u]:[]));
@@ -31,6 +28,7 @@ for(let mask=0;mask<4096;mask++){
  for(let j=0;j<marks.length;j++){const end=marks[(j+1)%marks.length]+(j+1===marks.length?12:0);
   for(let e=marks[j];e<end;e++){phases[0][e%12]=1+(j&1);phases[1][e%12]=2-(j&1);}
  }
+ if(mask===3&&process.argv.includes("--negative"))phases[0][0]=2;
  for(let j=0;j<12;j++){
   check(phases[0][j]+phases[1][j]===3,"incorrect fair cap");
   for(const p of phases)check((p[j]+p[(j+11)%12])%2===Number(Boolean(mask>>j&1)),"incorrect marked parity");
