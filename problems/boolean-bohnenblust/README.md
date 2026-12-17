@@ -1,6 +1,6 @@
 # Bohnenblust–Hille constants on the Boolean cube
 
-Status: open
+Status: parked
 
 ## Target
 
