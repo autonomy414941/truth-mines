@@ -21,3 +21,33 @@ supported on a countable Turing degree. Try to turn this restricted
 information loss into a decoder for b, or prove that failure forces
 a single output degree on a cone. In particular distinguish
 atomlessness of an output law from recovery of input points.
+
+**Strategy change (argument, unverified).** Repeated local decoding
+with hidden labels has an unresolved accumulation of selector errors.
+A different route may force countability of fibers for random inputs.
+View three independent binary streams as triples over the compact
+ring of power series over F₂. Act by elementary shears, with constants
+and shifts, and translations. These preserve Turing degrees. Given
+a Borel map into any countable orbit relation, sample two inputs
+independently conditional on the common output and their first M
+digits. This joining becomes approximately invariant in total
+variation under each fixed generator. Indeed the countable forward
+and reverse output selectors can be approximated in measure by
+functions of the prefix. On a large set the two conditioning maps
+then generate the same partition.
+
+**Proposed gap argument.** Approximate invariance should be uniform
+over all truncated series coefficients by relative spectral gap
+for two shears at a time. On their Fourier side, near-invariant mass
+away from the trivial character must avoid first bits by translation
+invariance. Shearing by high fixed shifts then gives incompatible
+disjoint images according to the first nonzero bit. Averaging over
+arbitrary series coefficients should smooth every off-diagonal pair
+to an absolutely continuous law relative to the product. If the
+output law is diffuse, the conditional joining has to concentrate
+on the diagonal. This would give essential countability on random
+extensions without any hypothesis on fiber size.
+
+**Remaining gap.** Even success on all random extensions leaves the
+possibility that for each high base the output degree is almost surely
+constant over that base, yet the constants vary with the base.
