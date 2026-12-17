@@ -135,7 +135,8 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-#717 3/2: Gaussian cone limit; no local kernel (fd2ac1de).
+#717 3/2: all finite Hamming layers; mixtures open (f44534b0).
+
 
 
 
