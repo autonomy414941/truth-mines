@@ -3,15 +3,17 @@ import TruthMines.ShannonCapacityComputability.LiteralMixedCondition
 import TruthMines.ShannonCapacityComputability.StronglyConnectedReversible
 import TruthMines.ShannonCapacityComputability.GeneralReversibleCapacity
 import TruthMines.ShannonCapacityComputability.PetersenAuxiliaryFactor
+import TruthMines.ShannonCapacityComputability.FourChromaticAuxiliaryFactor
 
 /-!
-# Meiburg's Reversible-Automaton Capacity Equality and Unmixed Quantum NPO Separations
+# Meiburg's Reversible-Automaton Capacity Equality, Unmixed Quantum NPO Separations, and Auxiliary-Factor Multiplicativity
 
-Main entry point for `TruthMines.ShannonCapacityComputability`, establishing three machine-checked
+Main entry point for `TruthMines.ShannonCapacityComputability`, establishing four machine-checked
 results on the quantum and finite-automaton graph-capacity formulations of Alexander Meiburg,
 *"Bounding the Graph Capacity With Quantum Mechanics and Finite Automata"*,
 *IEEE Transactions on Information Theory* **71**(5), 3305–3316 (May 2025),
-`DOI: 10.1109/TIT.2025.3544970` (`arXiv:2403.10985v1`):
+`DOI: 10.1109/TIT.2025.3544970` (`arXiv:2403.10985v1`), and on auxiliary-factor Shannon capacity
+multiplicativity `Λ(G) = α_f(G)` across `χ = 3` and `χ = 4` triangle-free graph families:
 
 ### 1. Exact Equality `Θ_REV(G) = Θ(G)` on Every Nonempty Finite Simple Graph (`GeneralReversibleCapacity.lean`, `PermutationConfig.lean`, `ReversibleCapacity.lean`, `StronglyConnectedReversible.lean`)
 
@@ -113,8 +115,37 @@ exact commuting-operator value on **every** nonempty finite simple graph `G`:
   `(⊤ : SimpleGraph V)` with `2 ≤ |V|`,
   `1 = meiburgForwardFiniteTensorValue ⊤ < √|V| = meiburgForwardSpatialTensorValue ⊤ < |V| = meiburgForwardCommutingValue ⊤`.
 
+### 4. Auxiliary-Factor Multiplicativity `Λ(G) = α_f(G)` Beyond `χ ≤ 3`: Monochromatic Cross-Split Certificates and `4`-Chromatic Benchmark Families (`OrderedFitFactor.lean`, `MatchingSplitFactor.lean`, `PetersenAuxiliaryFactor.lean`, `FourChromaticAuxiliaryFactor.lean`)
+
+* **`MonoCrossSplitCert.orderedFit_lexProd`**,
+  **`auxiliaryFactor_eq_fractionalIndependenceNumber_of_hom_monoCrossSplit_fractionalPerfectMatching`**,
+  and **`..._adjEquiv`** (`OrderedFitFactor.lean`, `MatchingSplitFactor.lean`):
+  Eliminating the maximum-degree-`≤ 2` restriction from `SlopeOrder` via degree-`(c₀ + 1)`
+  coefficient evaluation in `ℚ[X]_{≤ m}^2` and generalizing partial-matching cross-edges to
+  arbitrary monochromatic cross-neighborhoods (`MonoCrossSplitCert`) yields rational `OrderedFit`
+  certificates of dimension `2(m + 1)` on `lexProd H m` (`m ≥ 1`), certifying `Λ(G) ≥ |V(G)| / 2`
+  for any pullback along `G →g H`; paired with a fractional perfect matching
+  (`IsFractionalPerfectMatching`) or fixed-point-free adjacency equivalence on `G`, this proves
+  `Λ(G) = |V(G)| / 2 = α_f(G)` beyond the `χ ≤ 3` Brooks ceiling of degree-`≤ 3` matching-split
+  targets.
+* **`petersen_auxiliaryFactor_summary`** (`PetersenAuxiliaryFactor.lean`),
+  **`chvatalGraph_auxiliaryFactor_summary`**,
+  **`mycielskian_odd_cycleGraph_auxiliaryFactor_summary`**, and
+  **`schrijverGraph_auxiliaryFactor_summary`** (`FourChromaticAuxiliaryFactor.lean`):
+  Establishes unconditional exact equalities `Λ(G) = α_f(G)` for the Petersen graph `KG(5, 2)`
+  (`Λ = 5`, plus uniform triangle-free generalized Petersen graphs `GP(n, s)`), Chvátal's
+  `12`-vertex `4`-regular triangle-free `4`-chromatic graph (`Λ = 6`), all cycle Mycielskians
+  `μ(C_m)` for `m ≥ 6` (`Λ = (2m + 1) / 2`, covering every `4`-chromatic odd-cycle Mycielskian
+  `μ(C_{2k + 1})` for `2k + 1 ≥ 7`), and all triangle-free `4`-chromatic Schrijver graphs
+  `SG(2k + 2, k)` for `k ≥ 3` (`Λ = (k + 1)^2 / 2`).
+
 ### Explicit Open Scope Boundaries
 
+* **General auxiliary-factor multiplicativity `Λ(G) = α_f(G)` remains open:** While exact equality
+  holds across the `χ = 3` and `χ = 4` families above, whether `Λ(G) = α_f(G)` holds for all
+  nonempty finite simple graphs (including smaller `4`-chromatic instances such as the Grötzsch
+  graph `μ(C_5)`, where width-`2` `MonoCrossSplitCert` is obstructed, and higher-chromatic graphs)
+  remains open.
 * **Literal §6.2 mixed-positivity formulation remains open:** Because `attainedFockNPO` and
   `attainedFifoNPO` use the unmixed §6.4.1 / Appendix-B partial-isometry transition constraints
   rather than `0 ≤ U_{g,0} U_{0,g}† ≤ 1`, both Conjecture 1 and finite- vs. infinite-dimensional
@@ -408,5 +439,63 @@ theorem petersen_auxiliaryFactor_summary :
       auxiliaryFactor petersenGraph = fractionalIndependenceNumber petersenGraph :=
   ⟨petersen_auxiliaryFactor_eq_five,
    petersen_auxiliaryFactor_eq_fractionalIndependenceNumber⟩
+
+/-- **Auxiliary-Factor Multiplicativity on Chvátal's `12`-Vertex `4`-Regular Triangle-Free
+`4`-Chromatic Graph (`χ = 4`)**:
+Proves that `chvatalGraph` is triangle-free, `4`-regular, and `4`-chromatic (`Colorable 4` and
+`¬ Colorable 3`), with exact auxiliary-factor Shannon capacity `Λ(chvatalGraph) = 6 = α_f(chvatalGraph)`. -/
+theorem chvatalGraph_auxiliaryFactor_summary :
+    chvatalGraph.CliqueFree 3 ∧
+      (∀ v : Fin 12, (chvatalGraph.neighborFinset v).card = 4) ∧
+      chvatalGraph.Colorable 4 ∧
+      ¬ chvatalGraph.Colorable 3 ∧
+      auxiliaryFactor chvatalGraph = 6 ∧
+      auxiliaryFactor chvatalGraph = fractionalIndependenceNumber chvatalGraph :=
+  ⟨chvatalGraph_cliqueFree_three,
+   chvatalGraph_degree_four,
+   chvatalGraph_colorable_four,
+   chvatalGraph_not_colorable_three,
+   chvatalGraph_auxiliaryFactor_eq_six,
+   chvatalGraph_auxiliaryFactor_eq_fractionalIndependenceNumber⟩
+
+/-- **Auxiliary-Factor Multiplicativity on All `4`-Chromatic Odd-Cycle Mycielskians `μ(C_{2k + 1})`
+for `2k + 1 ≥ 7` (`k ≥ 3`, `χ = 4`)**:
+Proves that for every `k ≥ 3`, `μ(C_{2k + 1})` is triangle-free and `4`-chromatic (`Colorable 4` and
+`¬ Colorable 3`), with exact auxiliary-factor Shannon capacity
+`Λ(μ(C_{2k + 1})) = (2 * (2k + 1) + 1) / 2 = α_f(μ(C_{2k + 1}))` (a special case of
+`mycielskian_cycleGraph_auxiliaryFactor_eq` for all `m ≥ 6`). -/
+theorem mycielskian_odd_cycleGraph_auxiliaryFactor_summary (k : ℕ) (hk : 3 ≤ k) :
+    (mycielskian (SimpleGraph.cycleGraph (2 * k + 1))).CliqueFree 3 ∧
+      (mycielskian (SimpleGraph.cycleGraph (2 * k + 1))).Colorable 4 ∧
+      ¬ (mycielskian (SimpleGraph.cycleGraph (2 * k + 1))).Colorable 3 ∧
+      auxiliaryFactor (mycielskian (SimpleGraph.cycleGraph (2 * k + 1))) =
+        (2 * ((2 * k + 1 : ℕ) : ℝ) + 1) / 2 ∧
+      auxiliaryFactor (mycielskian (SimpleGraph.cycleGraph (2 * k + 1))) =
+        fractionalIndependenceNumber (mycielskian (SimpleGraph.cycleGraph (2 * k + 1))) := by
+  obtain ⟨hc4, hnc3⟩ := mycielskian_odd_cycleGraph_fourChromatic k (by omega)
+  exact ⟨mycielskian_cycleGraph_cliqueFree_three (2 * k + 1) (by omega),
+    hc4, hnc3,
+    mycielskian_cycleGraph_auxiliaryFactor_eq (2 * k + 1) (by omega),
+    mycielskian_cycleGraph_auxiliaryFactor_eq_fractionalIndependenceNumber (2 * k + 1) (by omega)⟩
+
+/-- **Auxiliary-Factor Multiplicativity on All Triangle-Free `4`-Chromatic Schrijver Graphs
+`SG(2k + 2, k)` (`k ≥ 3`)**:
+Proves that for every `k ≥ 3`, `SG(2k + 2, k)` has `(k + 1)^2` vertices, is triangle-free and
+`4`-colorable (with `¬ (SG(8, 3)).Colorable 3` witnessing `χ = 4` at `k = 3`), and has exact
+auxiliary-factor Shannon capacity `Λ(SG(2k + 2, k)) = (k + 1)^2 / 2 = α_f(SG(2k + 2, k))`. -/
+theorem schrijverGraph_auxiliaryFactor_summary (k : ℕ) (hk : 3 ≤ k) :
+    Fintype.card (SchrijverVert (2 * k + 2) k) = (k + 1) ^ 2 ∧
+      (schrijverGraph (2 * k + 2) k).CliqueFree 3 ∧
+      (schrijverGraph (2 * k + 2) k).Colorable 4 ∧
+      ¬ (schrijverGraph 8 3).Colorable 3 ∧
+      auxiliaryFactor (schrijverGraph (2 * k + 2) k) = ((k + 1 : ℝ) ^ 2) / 2 ∧
+      auxiliaryFactor (schrijverGraph (2 * k + 2) k) =
+        fractionalIndependenceNumber (schrijverGraph (2 * k + 2) k) :=
+  ⟨card_schrijverVert_two_mul_add_two k,
+   schrijverGraph_cliqueFree_three k hk,
+   schrijverGraph_colorable_four k (by omega),
+   schrijverGraph_8_3_not_colorable_three,
+   schrijverGraph_auxiliaryFactor_eq k hk,
+   schrijverGraph_auxiliaryFactor_eq_fractionalIndependenceNumber k hk⟩
 
 end TruthMines.ShannonCapacityComputability

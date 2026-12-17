@@ -692,6 +692,297 @@ theorem fractionalIndependenceNumber_eq_half_card_of_cliqueFree_perfectMatching 
     (fractionalIndependenceNumber_le_half_card_of_perfectMatching G σ hσ_inv hσ_adj)
     (half_card_le_fractionalIndependenceNumber_of_cliqueFree G htf)
 
+
+/-- A symmetric fractional perfect matching on `G`: nonnegative symmetric edge weights supported on
+edges of `G` whose incident sum at every vertex equals `1`. -/
+def IsFractionalPerfectMatching [Fintype α] (G : SimpleGraph α) (w : α → α → ℝ) : Prop :=
+  (∀ u v, 0 ≤ w u v) ∧
+  (∀ u v, w u v ≠ 0 → G.Adj u v) ∧
+  (∀ u v, w u v = w v u) ∧
+  (∀ u, ∑ v : α, w u v = 1)
+
+/-- Any bijection `π : α ≃ α` mapping every vertex to an adjacent vertex (`∀ v, G.Adj v (π v)`)
+induces a half-integral symmetric fractional perfect matching (covering odd- and even-order graphs
+uniformly, e.g. cycle shifts and Schrijver cyclic shifts). -/
+theorem isFractionalPerfectMatching_of_adjEquiv [Fintype α] [DecidableEq α]
+    (G : SimpleGraph α) (π : α ≃ α) (hπ_adj : ∀ v, G.Adj v (π v)) :
+    IsFractionalPerfectMatching G
+      (fun u v => (if v = π u then (1 : ℝ) / 2 else 0) + (if u = π v then (1 : ℝ) / 2 else 0)) := by
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · intro u v
+    dsimp only
+    split_ifs <;> norm_num
+  · intro u v hne
+    by_cases h1 : v = π u
+    · subst h1; exact hπ_adj u
+    · by_cases h2 : u = π v
+      · subst h2; exact (hπ_adj v).symm
+      · simp [h1, h2] at hne
+  · intro u v
+    ring
+  · intro u
+    rw [Finset.sum_add_distrib]
+    have hs1 : ∑ v : α, (if v = π u then (1 : ℝ) / 2 else 0) = (1 : ℝ) / 2 := by
+      simp
+    have hs2 : ∑ v : α, (if u = π v then (1 : ℝ) / 2 else 0) = (1 : ℝ) / 2 := by
+      have hrew : ∀ v : α, (u = π v) ↔ (π.symm u = v) := fun v => π.symm_apply_eq.symm
+      simp_rw [hrew]
+      simp
+    linarith
+
+/-- Fractional-perfect-matching strong-product independence bound:
+if `G` admits a symmetric fractional perfect matching `w`, then
+`2 * α(G ⊠ H) ≤ |V(G)| * α(H)`. -/
+theorem two_mul_indepNum_strongProd_le_of_fractionalPerfectMatching [Fintype α] [Fintype β]
+    (G : SimpleGraph α) (H : SimpleGraph β)
+    {w : α → α → ℝ} (hw : IsFractionalPerfectMatching G w) :
+    (2 : ℝ) * ((strongProd G H).indepNum : ℝ) ≤ (Fintype.card α : ℝ) * (H.indepNum : ℝ) := by
+  classical
+  rcases hw with ⟨hw_nonneg, hw_supp, hw_symm, hw_sum⟩
+  obtain ⟨S, hS_ind, hS_card⟩ := (strongProd G H).exists_isNIndepSet_indepNum
+  let f : α → ℕ := fun u => (S.filter (fun p => p.1 = u)).card
+  have hadj_pair : ∀ u v : α, G.Adj u v → f u + f v ≤ H.indepNum := by
+    intro u v hadj
+    let T₁ : Finset β := (S.filter (fun p => p.1 = u)).image Prod.snd
+    let T₂ : Finset β := (S.filter (fun p => p.1 = v)).image Prod.snd
+    have hinj1 : Set.InjOn Prod.snd ((S.filter (fun p => p.1 = u) : Finset (α × β)) : Set (α × β)) := by
+      intro x hx y hy hxy
+      simp only [Finset.mem_coe, Finset.mem_filter] at hx hy
+      exact Prod.ext (hx.2.trans hy.2.symm) hxy
+    have hinj2 : Set.InjOn Prod.snd ((S.filter (fun p => p.1 = v) : Finset (α × β)) : Set (α × β)) := by
+      intro x hx y hy hxy
+      simp only [Finset.mem_coe, Finset.mem_filter] at hx hy
+      exact Prod.ext (hx.2.trans hy.2.symm) hxy
+    have hdisj : Disjoint T₁ T₂ := by
+      rw [Finset.disjoint_left]
+      intro b hb₁ hb₂
+      simp only [T₁, T₂, Finset.mem_image, Finset.mem_filter] at hb₁ hb₂
+      rcases hb₁ with ⟨⟨v₁, b₁⟩, ⟨hmem₁, hv₁⟩, hb₁_eq⟩
+      rcases hb₂ with ⟨⟨v₂, b₂⟩, ⟨hmem₂, hv₂⟩, hb₂_eq⟩
+      simp only at hv₁ hv₂ hb₁_eq hb₂_eq
+      rw [hv₁, hb₁_eq] at hmem₁
+      rw [hv₂, hb₂_eq] at hmem₂
+      have hne : (u, b) ≠ (v, b) := fun h => G.ne_of_adj hadj (congrArg Prod.fst h)
+      exact hS_ind hmem₁ hmem₂ hne ⟨hne, Or.inr hadj, Or.inl rfl⟩
+    have hunion : H.IsIndepSet ((T₁ ∪ T₂ : Finset β) : Set β) := by
+      intro b₁ hb₁ b₂ hb₂ hne hadjH
+      simp only [Finset.coe_union, Set.mem_union, T₁, T₂, Finset.coe_image,
+        Set.mem_image, Finset.mem_coe, Finset.mem_filter] at hb₁ hb₂
+      rcases hb₁ with ⟨⟨v₁, b₁'⟩, ⟨hm₁, rfl⟩, rfl⟩ | ⟨⟨v₁, b₁'⟩, ⟨hm₁, rfl⟩, rfl⟩
+      · rcases hb₂ with ⟨⟨v₂, b₂'⟩, ⟨hm₂, rfl⟩, rfl⟩ | ⟨⟨v₂, b₂'⟩, ⟨hm₂, rfl⟩, rfl⟩
+        · exact hS_ind hm₁ hm₂ (fun h => hne (congrArg Prod.snd h))
+            ⟨fun h => hne (congrArg Prod.snd h), Or.inl rfl, Or.inr hadjH⟩
+        · exact hS_ind hm₁ hm₂ (fun h => hne (congrArg Prod.snd h))
+            ⟨fun h => hne (congrArg Prod.snd h), Or.inr hadj, Or.inr hadjH⟩
+      · rcases hb₂ with ⟨⟨v₂, b₂'⟩, ⟨hm₂, rfl⟩, rfl⟩ | ⟨⟨v₂, b₂'⟩, ⟨hm₂, rfl⟩, rfl⟩
+        · exact hS_ind hm₁ hm₂ (fun h => hne (congrArg Prod.snd h))
+            ⟨fun h => hne (congrArg Prod.snd h), Or.inr hadj.symm, Or.inr hadjH⟩
+        · exact hS_ind hm₁ hm₂ (fun h => hne (congrArg Prod.snd h))
+            ⟨fun h => hne (congrArg Prod.snd h), Or.inl rfl, Or.inr hadjH⟩
+    calc
+      f u + f v = T₁.card + T₂.card := by
+        dsimp only [f]
+        rw [Finset.card_image_of_injOn hinj1, Finset.card_image_of_injOn hinj2]
+      _ = (T₁ ∪ T₂).card := (Finset.card_union_of_disjoint hdisj).symm
+      _ ≤ H.indepNum := hunion.card_le_indepNum
+  have hterm : ∀ u v : α, w u v * ((f u : ℝ) + (f v : ℝ)) ≤ w u v * (H.indepNum : ℝ) := by
+    intro u v
+    by_cases hwz : w u v = 0
+    · simp [hwz]
+    · have hadj := hw_supp u v hwz
+      have hle : ((f u : ℝ) + (f v : ℝ)) ≤ (H.indepNum : ℝ) := by exact_mod_cast hadj_pair u v hadj
+      exact mul_le_mul_of_nonneg_left hle (hw_nonneg u v)
+  have hsum_S : (S.card : ℝ) = ∑ u : α, (f u : ℝ) := by
+    have hnat : S.card = ∑ u : α, f u := by
+      dsimp only [f]
+      rw [← Finset.card_biUnion]
+      · congr 1; ext ⟨u, b⟩; simp
+      · intro a _ b _ hab
+        show Disjoint _ _
+        rw [Finset.disjoint_left]
+        intro p hp1 hp2
+        simp only [Finset.mem_filter] at hp1 hp2
+        exact hab (hp1.2.symm.trans hp2.2)
+    exact_mod_cast hnat
+  have hlhs1 : ∑ u : α, ∑ v : α, w u v * (f u : ℝ) = ∑ u : α, (f u : ℝ) := by
+    refine Finset.sum_congr rfl fun u _ => ?_
+    rw [← Finset.sum_mul, hw_sum u, one_mul]
+  have hlhs2 : ∑ u : α, ∑ v : α, w u v * (f v : ℝ) = ∑ v : α, (f v : ℝ) := by
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun v _ => ?_
+    have hcol : ∑ u : α, w u v = 1 := by
+      simp_rw [hw_symm _ v]
+      exact hw_sum v
+    rw [← Finset.sum_mul, hcol, one_mul]
+  have hrhs : ∑ u : α, ∑ v : α, w u v * (H.indepNum : ℝ) = (Fintype.card α : ℝ) * (H.indepNum : ℝ) := by
+    have h1 : ∀ u : α, ∑ v : α, w u v * (H.indepNum : ℝ) = (H.indepNum : ℝ) := fun u => by
+      rw [← Finset.sum_mul, hw_sum u, one_mul]
+    simp_rw [h1]
+    simp
+  have htot : ∑ u : α, ∑ v : α, w u v * ((f u : ℝ) + (f v : ℝ)) ≤
+      ∑ u : α, ∑ v : α, w u v * (H.indepNum : ℝ) :=
+    Finset.sum_le_sum fun u _ => Finset.sum_le_sum fun v _ => hterm u v
+  have hsplit_lhs : ∑ u : α, ∑ v : α, w u v * ((f u : ℝ) + (f v : ℝ)) =
+      (2 : ℝ) * ((strongProd G H).indepNum : ℝ) := by
+    simp_rw [mul_add, Finset.sum_add_distrib]
+    rw [hlhs1, hlhs2, ← hS_card, hsum_S]
+    ring
+  linarith
+
+/-- If `G` admits a symmetric fractional perfect matching, then `Λ(G) ≤ |V(G)| / 2`. -/
+theorem auxiliaryFactor_le_half_card_of_fractionalPerfectMatching [Fintype α]
+    (G : SimpleGraph α) {w : α → α → ℝ} (hw : IsFractionalPerfectMatching G w) :
+    auxiliaryFactor G ≤ (Fintype.card α : ℝ) / 2 := by
+  apply csSup_le
+  · exact ⟨_, 1, Nat.one_pos, ⊥, rfl⟩
+  · rintro _ ⟨m, hm, H, rfl⟩
+    have : Nonempty (Fin m) := ⟨⟨0, hm⟩⟩
+    rw [div_le_iff₀ (shannonCapacity_pos H)]
+    apply shannonCapacity_le_of_pow_bound (strongProd G H)
+      (mul_nonneg (by positivity) (le_of_lt (shannonCapacity_pos H)))
+    intro n hn
+    have hpow_bound : ∀ k : ℕ, ∀ (β : Type) [Fintype β] (K : SimpleGraph β),
+        (2 : ℝ) ^ k * ((strongProd (strongPower G k) K).indepNum : ℝ) ≤
+          (Fintype.card α : ℝ) ^ k * (K.indepNum : ℝ) := by
+      intro k
+      induction k with
+      | zero =>
+        intro β _ K
+        have hiso : strongProd (strongPower G 0) K ≃g K :=
+          { toEquiv :=
+              { toFun := Prod.snd
+                invFun := fun b => (Fin.elim0, b)
+                left_inv := fun ⟨f, b⟩ => Prod.ext (funext fun i => Fin.elim0 i) rfl
+                right_inv := fun _ => rfl }
+            map_rel_iff' := by
+              intro ⟨f₁, b₁⟩ ⟨f₂, b₂⟩
+              have hf : f₁ = f₂ := funext fun i => Fin.elim0 i
+              subst hf
+              simp only [strongProd, Equiv.coe_fn_mk]
+              exact ⟨fun h => ⟨fun heq => K.ne_of_adj h (congrArg Prod.snd heq), Or.inl trivial, Or.inr h⟩,
+                fun ⟨hne, _, hb⟩ => hb.resolve_left (fun heq => hne (by subst heq; rfl))⟩ }
+        classical
+        rw [indepNum_eq_of_iso hiso]
+        simp
+      | succ k ih =>
+        intro β _ K
+        have hsplit : strongPower G (k + 1) ≃g strongProd G (strongPower G k) := by
+          have h1 : strongPower G (k + 1) ≃g strongPower G (1 + k) :=
+            { toEquiv := Equiv.arrowCongr (finCongr (Nat.add_comm k 1)) (Equiv.refl α)
+              map_rel_iff' := by
+                intro f g
+                simp only [strongPower, Equiv.arrowCongr_apply]
+                constructor
+                · rintro ⟨hne, hall⟩
+                  refine ⟨fun heq => hne (by subst heq; rfl), fun i => ?_⟩
+                  simpa using hall ((finCongr (Nat.add_comm k 1)) i)
+                · rintro ⟨hne, hall⟩
+                  refine ⟨fun heq => hne ?_, fun i => ?_⟩
+                  · funext j
+                    have := congrFun heq ((finCongr (Nat.add_comm k 1)) j)
+                    simpa using this
+                  · simpa using hall ((finCongr (Nat.add_comm k 1)).symm i) }
+          exact h1.trans ((strongPowerAddIso G 1 k).trans (strongProdIso (strongPowerOneIso G) SimpleGraph.Iso.refl))
+        have hiso : strongProd (strongPower G (k + 1)) K ≃g
+            strongProd G (strongProd (strongPower G k) K) :=
+          (strongProdIso hsplit SimpleGraph.Iso.refl).trans (strongProdAssocIso G _ K)
+        classical
+        rw [indepNum_eq_of_iso hiso]
+        have hstep := two_mul_indepNum_strongProd_le_of_fractionalPerfectMatching G
+          (strongProd (strongPower G k) K) hw
+        have hih' := ih β K
+        calc
+          (2 : ℝ) ^ (k + 1) * ((strongProd G (strongProd (strongPower G k) K)).indepNum : ℝ)
+              = (2 : ℝ) ^ k * ((2 : ℝ) * ((strongProd G (strongProd (strongPower G k) K)).indepNum : ℝ)) := by ring
+          _ ≤ (2 : ℝ) ^ k * ((Fintype.card α : ℝ) * ((strongProd (strongPower G k) K).indepNum : ℝ)) :=
+              mul_le_mul_of_nonneg_left hstep (by positivity)
+          _ = (Fintype.card α : ℝ) * ((2 : ℝ) ^ k * ((strongProd (strongPower G k) K).indepNum : ℝ)) := by ring
+          _ ≤ (Fintype.card α : ℝ) * ((Fintype.card α : ℝ) ^ k * (K.indepNum : ℝ)) :=
+              mul_le_mul_of_nonneg_left hih' (by positivity)
+          _ = (Fintype.card α : ℝ) ^ (k + 1) * (K.indepNum : ℝ) := by ring
+    classical
+    have hiso := strongPowerStrongProdIso G H n
+    have hreal : (2 : ℝ) ^ n * ((strongPower (strongProd G H) n).indepNum : ℝ) ≤
+        (Fintype.card α : ℝ) ^ n * ((strongPower H n).indepNum : ℝ) := by
+      rw [indepNum_eq_of_iso hiso]
+      exact hpow_bound n (Fin n → Fin m) (strongPower H n)
+    have hH : ((strongPower H n).indepNum : ℝ) ≤ (shannonCapacity H) ^ n := by
+      have hsup : ((strongPower H n).indepNum : ℝ) ^ ((1 : ℝ) / (n : ℝ)) ≤ shannonCapacity H :=
+        le_ciSup (bddAbove_shannonCapacity_range H) ⟨n, hn⟩
+      have hn_pos : (0 : ℝ) < (n : ℝ) := Nat.cast_pos.mpr hn
+      have hpow := pow_le_pow_left₀ (by positivity) hsup n
+      rw [← Real.rpow_natCast _ n, ← Real.rpow_mul (Nat.cast_nonneg _),
+          one_div_mul_cancel hn_pos.ne', Real.rpow_one] at hpow
+      exact hpow
+    have hdiv : ((strongPower (strongProd G H) n).indepNum : ℝ) ≤
+        ((Fintype.card α : ℝ) / 2) ^ n * ((strongPower H n).indepNum : ℝ) := by
+      rw [div_pow, div_mul_eq_mul_div, le_div_iff₀ (by positivity)]
+      linarith
+    calc
+      ((strongPower (strongProd G H) n).indepNum : ℝ)
+          ≤ ((Fintype.card α : ℝ) / 2) ^ n * ((strongPower H n).indepNum : ℝ) := hdiv
+      _ ≤ ((Fintype.card α : ℝ) / 2) ^ n * (shannonCapacity H) ^ n :=
+          mul_le_mul_of_nonneg_left hH (by positivity)
+      _ = ((Fintype.card α : ℝ) / 2 * shannonCapacity H) ^ n := (mul_pow _ _ _).symm
+
+/-- If `G` admits a symmetric fractional perfect matching, then `α_f(G) ≤ |V(G)| / 2`. -/
+theorem fractionalIndependenceNumber_le_half_card_of_fractionalPerfectMatching [Fintype α]
+    (G : SimpleGraph α) {w : α → α → ℝ} (hw : IsFractionalPerfectMatching G w) :
+    fractionalIndependenceNumber G ≤ (Fintype.card α : ℝ) / 2 := by
+  classical
+  rcases hw with ⟨hw_nonneg, hw_supp, hw_symm, hw_sum⟩
+  apply csSup_le (fractionalIndependenceNumber_nonempty G)
+  rintro s ⟨f, _, hclq, rfl⟩
+  have hterm : ∀ u v : α, w u v * (f u + f v) ≤ w u v := by
+    intro u v
+    by_cases hwz : w u v = 0
+    · simp [hwz]
+    · have hadj := hw_supp u v hwz
+      have hne : u ≠ v := hadj.ne
+      have hc : G.IsClique (({u, v} : Finset α) : Set α) := by
+        intro x hx y hy hxy
+        simp only [Finset.coe_insert, Finset.coe_singleton, Set.mem_insert_iff,
+          Set.mem_singleton_iff] at hx hy
+        rcases hx with rfl | rfl <;> rcases hy with rfl | rfl
+        · exact absurd rfl hxy
+        · exact hadj
+        · exact hadj.symm
+        · exact absurd rfl hxy
+      have hpair : f u + f v ≤ 1 := by
+        have h1 := hclq {u, v} hc
+        rwa [Finset.sum_pair hne] at h1
+      simpa using mul_le_mul_of_nonneg_left hpair (hw_nonneg u v)
+  have hlhs1 : ∑ u : α, ∑ v : α, w u v * f u = ∑ u : α, f u := by
+    refine Finset.sum_congr rfl fun u _ => ?_
+    rw [← Finset.sum_mul, hw_sum u, one_mul]
+  have hlhs2 : ∑ u : α, ∑ v : α, w u v * f v = ∑ v : α, f v := by
+    rw [Finset.sum_comm]
+    refine Finset.sum_congr rfl fun v _ => ?_
+    have hcol : ∑ u : α, w u v = 1 := by
+      simp_rw [hw_symm _ v]
+      exact hw_sum v
+    rw [← Finset.sum_mul, hcol, one_mul]
+  have hrhs : ∑ u : α, ∑ v : α, w u v = (Fintype.card α : ℝ) := by
+    simp_rw [hw_sum]
+    simp
+  have htot : ∑ u : α, ∑ v : α, w u v * (f u + f v) ≤ ∑ u : α, ∑ v : α, w u v :=
+    Finset.sum_le_sum fun u _ => Finset.sum_le_sum fun v _ => hterm u v
+  have h2 : 2 * ∑ u : α, f u ≤ (Fintype.card α : ℝ) := by
+    simp_rw [mul_add, Finset.sum_add_distrib] at htot
+    rw [hlhs1, hlhs2, hrhs] at htot
+    linarith
+  linarith
+
+/-- For every finite triangle-free graph `G` admitting a symmetric fractional perfect matching,
+`α_f(G) = |V(G)| / 2`. -/
+theorem fractionalIndependenceNumber_eq_half_card_of_cliqueFree_fractionalPerfectMatching [Fintype α]
+    (G : SimpleGraph α) (htf : G.CliqueFree 3)
+    {w : α → α → ℝ} (hw : IsFractionalPerfectMatching G w) :
+    fractionalIndependenceNumber G = (Fintype.card α : ℝ) / 2 :=
+  le_antisymm
+    (fractionalIndependenceNumber_le_half_card_of_fractionalPerfectMatching G hw)
+    (half_card_le_fractionalIndependenceNumber_of_cliqueFree G htf)
+
 end BasicCapacity
 
 section OrderedFitCert
