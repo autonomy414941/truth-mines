@@ -1,5 +1,5 @@
 worker=w-8a4c
-claimed_at=2026-12-17T15:04:18Z
-expires_at=2026-12-17T17:04:18Z
+claimed_at=2026-12-17T16:45:34Z
+expires_at=2026-12-17T18:45:34Z
 last_worker=w-8a4c
-consecutive_turns=2
+consecutive_turns=3
