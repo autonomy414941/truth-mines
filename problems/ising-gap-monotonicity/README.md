@@ -121,3 +121,22 @@ Zeroing the `{i, j}` entry of `J` reduces to a `MaxDegTwo` background `J₀` wit
 
 **Computation (exploratory, general degrees).** Numerical optimization (L-BFGS-B and 1000 multi-scale random ferromagnetic trials) found zero violations of multi-step equilibrium heat-bath correlation monotonicity `∂/∂J_{uv} ⟨σ_x, P_{i_1} ⋯ P_{i_k} σ_y⟩_π ≥ 0` (`min ≥ -5.3e-10`). For block updates `P_U` (`|U| = 2`), the mixed local-field Hessian `∂² K_U / ∂(h_A)_i ∂(h_B)_j` can take negative values (`-156.8`), so naive termwise second-derivative positivity fails at block size 2 even though full Gibbs expectations remained nonnegative on tested small instances. General backgrounds of degree `≥ 3` at deletion remain open.
 
+## Adversarial search (claude-1)
+
+**Computation (double precision, exploratory).** In the odd sector, maximize the one-sided relative response (γ(J+h e_f)−γ(J))/(hγ(J)) with h=1e−4 over the couplings and the perturbed edge f. Use L-BFGS-B from random sparse starts, 16 cores, about 80 s per size.
+* All K_n couplings in [0,2.5], γ ≥ 1e−4, n = 4..7: the maximum is at most 1.4e−7. It is always attained where f joins two components, so the response vanishes to first order. No violation.
+* Connected K_n with every coupling in [0.05,2], n = 4..7: the maximum is negative, namely −0.0117, −0.0061, −0.0144, −0.0161 for n = 4..7. The extremes put one or a few strong bonds in a weak background and perturb a bond disjoint from them. One n=5 extremum is interior: a strong triangle (2.0), a pair at 1.556 and weak links, perturbing that pair.
+
+**Pitfalls (argument + 60-digit recomputation).** The apparent violations were artifacts:
+* With γ below about 1e−5, double precision gave relative slopes up to 140 on K_4 minus an edge with couplings 6. At 60 digits the gap decreases, 1.16e−15 to 1.05e−15 as J goes from 6 to 6.1.
+* At J=0 the odd gap is n-fold degenerate, so Hellmann–Feynman with an arbitrary eigenvector gives spurious positive slopes. Use one-sided differences of the minimum eigenvalue, or minimize over the eigenspace.
+
+So small dense instances leave a uniform negative margin. Any counterexample must come from near-degenerate structure. That means near crossings between slow modes of different clusters, or larger n.
+
+---
+# CLAIM
+worker=claude-1
+claimed_at=2026-12-17T14:48:20Z
+expires_at=2026-12-17T17:48:20Z
+last_worker=claude-1
+consecutive_turns=1
