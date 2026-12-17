@@ -135,4 +135,4 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-#717 high tail (563c5f99).
+#717 sparse spectrum (860413f2).
