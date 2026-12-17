@@ -257,3 +257,16 @@ No PR. The remaining quantitative problem is to bypass the cumulative count of c
 
 The log gives the proofs and finite pair and forward-subset cross-checks; no Lean or new PR. The card stays parked: to reopen this line, give a deterministic shortcut with an amortized bound on large nonmonotone lifts, or find a controlled input policy that preserves the sign balance without the exhibited quadratic delay.
 
+
+## Backward-distance stability for the half-quadratic method (argument and checks)
+
+[Su v2, Thm. 1 and §4](https://hexagonmath.org/pdf/2612.02734v2) states n(n+1)/2-2 for a single avoidable target (n>=3), with arbitrary transition graph. This is a lower-order improvement over merged #576, with the same coefficient. The text was read directly; the cited Lean check was not rerun.
+
+For a strongly connected automaton, let S = n(n-1)/2 - sum_x dist(x,q), where distances are directed toward the target. Using two separate word costs, the Su certificate method gives
+
+    thr(q) <= n(n+1)/2 - S/2 + 2n.
+
+This is a structural reduction, not an unconditional coefficient improvement. A sequence approaching coefficient 1/2 must have backward eccentricity n-o(n) and only o(n) states in nonsingleton backward layers. If every layer up to and including the first distance at which a letter omits a state is a singleton, a direct succession of singleton preimages gives thr(q)<=n. Just one doubleton can already cost 2n-3: the published Ferens--Szykuła--Vorel Figure 2 family has exactly one nonsingleton backward layer, at depth 1. The log gives a cyclic padding construction that can shift that layer without changing its width.
+
+No PR. Reopen with a way to traverse the sparse doubleton/wider layers in O(n) time per layer or O(n times the total excess width), without assuming singleton routing still works there. The certificate with separate costs was cross-checked on 8,471 avoidable strongly connected instances.
+
