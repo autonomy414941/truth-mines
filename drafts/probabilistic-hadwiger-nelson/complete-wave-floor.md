@@ -686,3 +686,159 @@ on sufficiently long vertical windows, including the
 degenerate-height cases from before, and the column
 widths are bounded above and below. This gives a
 uniform positive liminf over growing squares.
+
+## Different measurable widths in every row
+
+**Theorem.** The uniform positive liminf defect result still holds
+when the horizontal width profile of each individual row is chosen
+separately. The independent palette choices, row heights and phases
+from the previous theorem are allowed, as are arbitrary orders of
+the three labels repeated with period three. If all palette heights
+lie in \([49/100,61/100]\), even the period-three colour order
+can be dropped: each row may choose any of its side's three labels.
+The model still requires that the two sides fill each column as
+intervals anchored to their respective walls, and uses the same
+bounds on column and side widths.
+
+First retain the period-three colour order. The earlier estimates
+for an inactive height or a change of the palette at a wall need
+only the lower width bound on destination rows and the colour
+order, not a repeated width profile. The finite-hitting
+argument for a separated adjacent height or an opposite order
+is also unchanged, with one point of bookkeeping: at each
+hit, check the width of the *other* palette at that physical
+height in the same source column. Either this width is at
+most \(49/50\), giving the cross-column overlap, or it
+exceeds \(49/50\), giving the same-tile overlap for that
+other palette. Thus we do not need its width to agree from
+one source row to the next. Summing over the bounded row
+block for each relative height and then integrating proves
+the same uniform lower bound.
+
+It remains to handle an active column with matching triples
+and corresponding cyclic orders at the interfaces used
+for its two neighbour comparisons, where both neighbouring
+heights differ by at most a small \(\delta\) from the
+respective source-palette heights. Write \(H_A,H_B\) for
+those two source heights. At physical height \(y\) let
+\(m_A(y),m_B(y)\) be the distances to the more distant
+boundaries of the source rows. For each side let \(d_A(y)\),
+\(d_B(y)\) denote the distance to the nearer of the two
+adjacent same-colour target rows selected as in the
+nearby-height proof. These are physical distances.
+The source upper width from the intra-tile constraint
+is \(c(m_A(y))\), and that from the adjacent column
+is \(L-c(d_A(y))\), where \(c(s)=\sqrt{1-s^2}\);
+the right palette is analogous. As before, the four
+squared positive width violations bound the summed
+angular overlap below, and the widths at the same
+physical height sum to \(L\). All relevant short
+displacement intervals fit the destination row and have
+semicircle derivative less than one when \(\delta\)
+is sufficiently small.
+
+If \(H_B\) exceeds \(H_A\) by at least \(\epsilon>0\),
+consider \(m_B-d_A\). In each complete right row the
+mean of \(m_B\) is \(3H_B/4\). In each complete left row,
+the mean of \(d_A\) is at most \(3H_A/4+4\delta\), by
+comparison to the ideal triangular displacement profile.
+Incomplete rows at the ends affect these averages by
+\(O(1/R)\), uniformly on windows of length \(R\).
+Choosing \(\delta\) sufficiently small compared to
+\(\epsilon\) and then \(R\) sufficiently large yields
+a positive lower bound, depending only on \(\epsilon\),
+on the mean of \((m_B-d_A)_+\). Whenever \(d_A<m_B\),
+\[
+ c(d_A)-c(m_B)
+ =\frac{m_B^2-d_A^2}{c(d_A)+c(m_B)}
+ \ge \frac{49}{400}(m_B-d_A),
+\]
+since \(m_B\ge49/200\). The two width constraints
+from left cross-column and right intra-tile overlap
+demand that their positive violations sum to at least
+this difference. Squaring and integrating (or using
+Cauchy--Schwarz for the positive vertical discrepancy)
+gives a uniform positive defect. For \(H_A-H_B\ge\epsilon\)
+exchange the roles.
+
+Finally take \(|H_A-H_B|<\epsilon\), with \(\epsilon\)
+small. On each complete left source row, parameterize
+by \(t\in[0,1]\). The actual right row coordinate is
+\[
+ t'_B=\{\lambda+(H_A/H_B)t\},
+\]
+where braces mean fractional part and \(\lambda\)
+is a row-dependent phase. Its ideal common-height
+coordinate is \(\{\lambda+t\}\). Except on a set of
+\(t\) of measure \(O(\epsilon)\) near a wrap point,
+these coordinates differ by \(O(\epsilon)\).
+At most three right source rows intersect this
+left row. Between consecutive right rows the
+right target phase changes by \(O(\delta)\) modulo
+three; the ideal triangle-distance function is
+Lipschitz in that cyclic phase. Together with the
+\(4\delta\) physical-distance perturbation, this
+shows that on the complement of the wrap exception
+all four width constraints differ from a single
+ideal common-height set of constraints by
+\(O(\epsilon+\delta)\), with absolute constants.
+The argument uses the ideal phase of one of the
+right rows as reference, and common ideal height
+\(H_A\); it does not compare width profiles at
+different heights or in different rows. All
+constraint endpoints are uniformly bounded also
+on the wrap exception. The actual positive residual
+therefore differs in \(L^2\) from the ideal residual
+by \(O(\sqrt{\epsilon}+\delta)\), uniformly on
+each left row. Take first \(\epsilon>0\) small
+relative to the compact common-height residual
+gap and then \(\delta>0\) small relative to both
+that gap and \(\epsilon\). The ideal gap persists.
+This gives the per-column lower bound in the
+last near-height case without repeating profiles.
+The same bounded-neighbour accounting proves the
+liminf assertion.
+
+To drop the cyclic order when all heights are active,
+note that any two rows of one palette with the same
+label and with index difference one or two already
+give an absolute positive angular overlap integral.
+For index difference one use vertical sizes in
+\([79/100,80/100]\); the vertical overlap is at
+least \(18/100\). For index difference two use
+\([97/100,98/100]\); the vertical overlap is at
+least \(36/100\). In both cases the horizontal
+overlap of two intervals of widths at least \(4/5\)
+at the same wall is positive uniformly. Thus a
+repeated label within index distance two can be
+charged to an actual positive defect in this
+finite vertical region.
+
+Partition the plane into blocks given by a single
+column and a vertical slab of a sufficiently large
+fixed length. For each block inspect the two palettes
+in its column and both immediate neighbours,
+including a fixed extra vertical margin on either
+side of the slab (of length three, for example).
+Any repeated label within index distance two in
+the inspected rows supplies the preceding defect
+charge. Otherwise each inspected label word follows
+a period-three cycle, because its three consecutive
+edges in the word give distinct labels and the
+next label is then determined by the previous two.
+Extend these local cycles hypothetically outside
+the inspection window, leaving all widths and
+palettes unchanged. The proof for periodic orders
+just given supplies a uniform defect in the block
+or a neighbouring column, using only a finite
+vertical-window estimate. Its counted unit edges
+are unaffected by the hypothetical extension:
+their endpoints are within distance one in
+height from the source window, and the extra
+margin includes the needed complete rows.
+Each defect contribution is charged by at most
+a bounded number of blocks, since every inspection
+uses only two immediate neighbours and a fixed
+vertical enlargement. Summing over complete blocks
+in large squares gives the positive uniform
+liminf.
