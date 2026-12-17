@@ -55,3 +55,9 @@ dividing the height correction by M², concavity constrains its
 Hessian by the baseline curvature and the benefit is a difference
 of two squared derivatives. A proof must allow moving flat-top
 boundaries and thin singular layers. No limiting reduction is proved.
+
+
+## Fixed-rim limiting functional
+**Hand argument, not Lean.** Set M=L+L^2/2, x=(r-1+L)/L, y=theta/L. On the rim use u=M-Lx+L^2(-x^2/2+v(x,y)) with v zero at x=0,1, and a flat top. The Hessian tends uniformly to D^2v-I for smooth periodic v with uniform derivative bounds, and the resistance change from v=0 is L^3/4 times the integral of v_x^2-v_y^2 over x and the actual angle. Boundary contact with the paraboloidal upper support at y-v_y gives v_y^2<=2v+x(1-x) by weighing the two boundary inequalities by 1-x and x. Optimizing the resulting one-dimensional bound (v=x(1-x)/2) gives integral gain at most 1/4 with angular average, or resistance coefficient at most pi/8 for this fixed-rim functional, not all profiles.
+
+For v=x(1-x)cos(k y)/8, k^2=30, the Hessian Frobenius norm is at most sqrt(241/4)/8<1. With n=floor(sqrt(30)/L) and k=Ln, the smooth profile is strictly concave on the rim for small L, joins the flat top with downward radial slope, and has the prescribed endpoints. The average coefficient gain is (k^2-10)/(240*64), tending to 1/768; integrating the actual angle gives pi/384. The v=0 savings are pi(L-L^3/3)+O(L^4), matching the radial upper bound from #720. Thus the whole radial-to-general gap has liminf divided by M^3 at least pi/384, if the hand expansion is audited. This is not existence of the limit. Next seek a sharp fixed-rim constant or a compactness/lower-bound argument covering moving top boundaries and profiles with no derivative control.
