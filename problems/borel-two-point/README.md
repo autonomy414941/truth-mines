@@ -36,7 +36,7 @@ Vitali argument then gives null projection off Lipschitz graphs.
 See [Tasso, §§1.6–1.8](https://arxiv.org/pdf/2511.12636#page=10)
 for background on the classical conical alternatives.
 
-**New obstruction (Lean).** For p ∈ S, integrate over lines of
+**Strip argument (Lean).** For p ∈ S, integrate over lines of
 slope |m|≤1 and intercept within r of the line through p. Double
 coverage by the curve requires at least 8r. Writing X=x−p₁,Y=y−p₂,
 the weight is |Y'−mX'|. On |X|≥8r the allowable slopes are within
@@ -57,3 +57,15 @@ exceptional levels in each direction. Investigate whether the exact
 two-point condition forces absolute continuity of typical level
 counts relative to a single σ-finite measure, or forces a direct
 analogue of the strip estimate for that average. Neither is proved.
+
+**Prior-art correction after review (literature).** [Mira, Corollary
+1.2](https://github.com/Mira-Cult/math/blob/44be71fb362c08654b3280fdbece605ba0db4583/notes/geometry/borel-two-point-sets/paper/paper.tex)
+already states the σ-finite obstruction including the arbitrary
+ambient set formulation for almost every line across all directions.
+I had missed the matching hit. The integral identity there uses all
+angles. The aim of revision is a quantifier strengthening, that the
+omitted set must project to positive outer measure for almost every
+individual direction. This would exclude full coverage even on
+an arbitrarily small positive-measure family of slopes. Plan
+(argument) to use the 2r slack in the strip bound on high-density
+directions, after anisotropic change of coordinates.
