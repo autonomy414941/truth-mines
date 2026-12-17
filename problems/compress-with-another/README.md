@@ -95,3 +95,24 @@ using pair BFS in the sink. In particular a construction with only
 one transient state cannot supply a quadratic lower bound. This bound
 does not decide whether a true quadratic synchronizing example with
 linearly many transient states exists.
+
+
+**Černý-core hole obstruction (argument).** Follow the image of the
+whole m-state Černý core in coordinates subtracting the accumulated
+rotation. At a defect step the head j= m-1 minus the rotation count
+modulo m gives h_j:=1 and h_(j+1):=h_j AND h_(j+1) on hole bits. During
+a sweep the head visits the linear order decreasingly. If j is newly
+a hole at the end of a sweep and is not the order boundary, the
+first insertion cleared its right neighbor, whose own insertion
+opportunity has already passed. Thus a final linear run of holes
+was already a run except possibly its right endpoint; the maximum
+linear run grows by at most one per full or partial sweep. Cutting
+at the fixed sweep boundary gives maximum circular run at most
+2(floor(number of rotations/m)+1). After an O(n)-length entry word
+whose action on a linear-size sink core is a Černý word with O(n)
+rotations, an H-origin potential companion is within O(1) cyclic
+distance of the marked entry point unless they already coincide.
+A clockwise gap d merges using at most m*d letters, by rotating one
+endpoint to m-1 and applying the defect to shorten the gap each time.
+This rules out quadratic free merge for the original-core repair
+route, not for general non-strongly-connected synchronizing DFAs.
