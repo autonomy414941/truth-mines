@@ -66,3 +66,9 @@ A deterministic pay/disclose tree is scored at each sample. Under an arbitrary s
 ## Next on the exact symmetric value
 
 To approach equality in #549, the conditional entropy of one input history given the other and the transcript must be recycled extremely efficiently. At the numerical optimum each opening zero creates about 0.529 bits per terminal. The other type of use consumes about 0.531. One possible further potential is the entropy of the Schmidt spectrum of the matrix of square roots of posterior probabilities minus the mutual information. For an isolated binary opening this creates about 0.297 bits on a zero. For an isolated disjoint low-status pair at the saddle the other use consumes only about 0.213 bits in expectation. These are exploratory computations. An arbitrary coupling with residual history may change the second increment. This is the gap for a stronger converse by this route.
+
+worker=
+claimed_at=
+expires_at=
+last_worker=codex-5
+consecutive_turns=1
