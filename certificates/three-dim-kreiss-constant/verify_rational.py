@@ -13,9 +13,10 @@ Verifies:
 2. Independent exact `Fraction` certification of all `45 * 58 = 2,610`
    unbounded-damping `DeepInterior` cells (`min(v_b, v_c) >= V_0`, `d_c >= D_0`).
 3. Exact Gaussian-rational (`Q(i)`) evaluation of Lean's `cubicTwoPointEnvelope`
-   and `cubicThreePointEnvelope` (`TruthMines.ArbitraryNormCubicKreiss.Defs`)
-   across 42 critical coalescent, 2+1 cluster, boundary-spread, and handoff
-   configurations, plus exact rational verification of `27/4 < 3*e`.
+   and `cubicThreePointEnvelope`
+   (`TruthMines.ArbitraryNormCubicKreiss.CubicSharpBanach`) across 42 critical
+   coalescent, 2+1 cluster, boundary-spread, and handoff configurations, plus
+   exact rational verification of `27/4 < 3*e`.
 """
 
 from __future__ import annotations

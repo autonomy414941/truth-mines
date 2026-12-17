@@ -812,27 +812,35 @@ double deep_interior_cell_hi(double u0, double u1, int k_lo, int k_hi,
   }
 
   // Case 3: dbc < S0 = 4.75, dc >= D1 = 4 * V0 (= 26), min(vb, vc) < 0.25 * dc
+  // Construct all non-dyadic rational constants (7/20, 12/5, 14/25, 8/5, 16/5, 39/10, 191/100)
+  // from exact binary64 integers with strict outward directed rounding.
   double db_min3 = dn_sub(D1, S0);
   double vm_ov_dc_hi = up_add(0.25, up_div_pos(up_mul_nn(0.5, S0), D1));
-  double A_min = dn_add(1.5, dn_mul_nn(0.35, V0));
+  double A_min = dn_add(1.5, dn_mul_nn(dn_div_pos(7.0, 20.0), V0));
   double rad_lo = dn_sub(1.0, up_div_pos(up_mul_nn(0.5, S0), D1));
   double chord_sq_lo = dn_sub(dn_mul_nn(rad_lo, rad_lo), up_mul_nn(vm_ov_dc_hi, vm_ov_dc_hi));
-  double tau_ov_dc_hi = up_add(up_div_pos(2.4, D1), up_mul_nn(0.56, vm_ov_dc_hi));
+  if (chord_sq_lo <= 0.0) return 1e9;
+  double tau_ov_dc_hi = up_add(up_div_pos(12.0, dn_mul_nn(5.0, D1)),
+                               up_mul_nn(up_div_pos(14.0, 25.0), vm_ov_dc_hi));
   double c0j_3 = dn_sub(dn_sqrt(chord_sq_lo), tau_ov_dc_hi);
-  if (c0j_3 <= 0.05) return 1e9;
+  if (c0j_3 <= 0.0625) return 1e9;
   double zja_ov_z0j = up_add(1.0, up_div_pos(wa, dn_mul_nn(c0j_3, D1)));
   double wx_ov_A = up_add(up_div_pos(27.0, 7.0),
                           up_div_pos(std::max(0.0, up_sub(u1, dn_div_pos(30.0, 7.0))), A_min));
-  double B_ov_A = up_add(up_hypot(wx_ov_A, 1.6), up_div_pos(up_mul_nn(0.5, S0), A_min));
-  double zb_zc_ov_2st = up_div_pos(up_mul_nn(B_ov_A, B_ov_A), 3.2); // 2 * 1.6 = 3.2 exact
-  double B_at_V0 = up_add(up_add(u1, up_add(3.9, up_mul_nn(0.5, S0))),
-                          up_add(up_mul_nn(1.91, up_mul_nn(0.5, S0)), up_mul_nn(1.91, V0)));
+  double B_ov_A = up_add(up_hypot(wx_ov_A, up_div_pos(8.0, 5.0)),
+                         up_div_pos(up_mul_nn(0.5, S0), A_min));
+  double zb_zc_ov_2st = up_div_pos(up_mul_nn(B_ov_A, B_ov_A), dn_div_pos(16.0, 5.0)); // 2 * (8/5) = 16/5
+  double c39_10_hi = up_div_pos(39.0, 10.0);
+  double c191_100_hi = up_div_pos(191.0, 100.0);
+  double B_at_V0 = up_add(up_add(u1, up_add(c39_10_hi, up_mul_nn(0.5, S0))),
+                          up_mul_nn(c191_100_hi, up_add(up_mul_nn(0.5, S0), V0)));
   double B1_dec1 = up_mul_nn(B_at_V0, dec1_V0_2);
   double B2_dec1 = up_mul_nn(up_mul_nn(B_at_V0, B_at_V0), dec1_V0_2);
   double B1_dec0 = up_mul_nn(B_at_V0, dec0_V0);
   double B2_dec0 = up_mul_nn(up_mul_nn(B_at_V0, B_at_V0), dec0_V0);
   double zj_a_ov_dc3 = up_add(up_add(1.0, up_div_pos(up_mul_nn(0.5, S0), D1)),
-                              up_add(up_mul_nn(1.91, vm_ov_dc_hi), up_div_pos(up_add(u1, 3.9), D1)));
+                              up_add(up_mul_nn(c191_100_hi, vm_ov_dc_hi),
+                                     up_div_pos(up_add(u1, c39_10_hi), D1)));
   double r0b_3 = up_add(1.0, up_div_pos(wa, db_min3));
   double r0c_3 = up_add(1.0, up_div_pos(wa, D1));
   double D1_sq = dn_mul_nn(D1, D1);
@@ -862,18 +870,20 @@ bool check_T3_box(double u0, double u1, double wb0, double wb1, double wc0, doub
                   double target_lo) noexcept {
   if (wb0 >= V0 && wc0 >= V0) return true; // Discharged by DeepInterior!
   if (k_hi > 0) {
-    if (2.0 * k_hi - wc0 < D0 || 2.0 * k_hi - wb0 < S0) return true;
+    double two_kh = 2.0 * static_cast<double>(k_hi);
+    if (up_sub(two_kh, wc0) < D0 || up_sub(two_kh, wb0) < S0) return true;
   }
+  // Downward-rounded half-sums guarantee std::ceil(...) <= exact integer k threshold.
   int k_eff = std::max({k_lo,
-                        static_cast<int>(std::ceil(0.5 * (D0 + wc0))),
-                        static_cast<int>(std::ceil(0.5 * (S0 + wb0)))});
+                        static_cast<int>(std::ceil(dn_mul_nn(0.5, dn_add(D0, wc0)))),
+                        static_cast<int>(std::ceil(dn_mul_nn(0.5, dn_add(S0, wb0))))});
   if (k_hi > 0 && k_eff > k_hi) return true;
 
   double ya = ya_band_hi(k_eff, u0);
   double yb = up_mul_nn(ya, dec_band_hi(wb0, k_eff, k_hi, 0));
   double yc = up_mul_nn(ya, dec_band_hi(wc0, k_eff, k_hi, 0));
-  bool b_valid = (wb1 < V_cap - 1e-6) && (wb1 < static_cast<double>(k_eff) - 0.125);
-  bool c_valid = (wc1 < V_cap - 1e-6) && (wc1 < static_cast<double>(k_eff) - 0.125);
+  bool b_valid = (wb1 < dn_sub(V_cap, 1e-6)) && (wb1 < dn_sub(static_cast<double>(k_eff), 0.125));
+  bool c_valid = (wc1 < dn_sub(V_cap, 1e-6)) && (wc1 < dn_sub(static_cast<double>(k_eff), 0.125));
 
   // Exhaustive 4-subcase partition of T3 (db >= S0, dbc >= S0, dc >= D0):
   //   sub = 0: dbc >= 0.5*dc, S0 <= db <= 16.0
@@ -890,8 +900,8 @@ bool check_T3_box(double u0, double u1, double wb0, double wb1, double wc0, doub
                  : ((!b_valid && wc1 < wb0) ? dn_sub(wb0, wc1)
                  : ((b_valid && c_valid) ? std::max({0.0, dn_sub(wb0, wc1), dn_sub(wc0, wb1)}) : 0.0));
     double dbc_min = std::max(dv_lo, is_dbc_half ? dn_mul_nn(0.5, D0) : S0);
-    if (k_hi > 0 && 2.0 * k_hi - wb0 < db_min) continue;
-    int kl_sub = std::max(k_eff, static_cast<int>(std::ceil(0.5 * (db_min + wb0))));
+    if (k_hi > 0 && up_sub(2.0 * static_cast<double>(k_hi), wb0) < db_min) continue;
+    int kl_sub = std::max(k_eff, static_cast<int>(std::ceil(dn_mul_nn(0.5, dn_add(db_min, wb0)))));
     if (k_hi > 0 && kl_sub > k_hi) continue;
     bool ok = false;
 
@@ -1048,11 +1058,12 @@ bool check_T1_box(double u0, double u1, double vb0, double vb1, double eb0, doub
   if (db0 > S0) return true;
   double db1 = std::min(S0, up_add(vb1, eb1));
   if (k_hi > 0) {
-    if (2.0 * k_hi - wc0 < D0 || 2.0 * k_hi - vb0 < db0) return true;
+    double two_kh = 2.0 * static_cast<double>(k_hi);
+    if (up_sub(two_kh, wc0) < D0 || up_sub(two_kh, vb0) < db0) return true;
   }
   int k_eff = std::max({k_lo,
-                        static_cast<int>(std::ceil(0.5 * (D0 + wc0))),
-                        static_cast<int>(std::ceil(0.5 * (db0 + vb0)))});
+                        static_cast<int>(std::ceil(dn_mul_nn(0.5, dn_add(D0, wc0)))),
+                        static_cast<int>(std::ceil(dn_mul_nn(0.5, dn_add(db0, vb0))))});
   if (k_hi > 0 && k_eff > k_hi) return true;
   double kl = static_cast<double>(k_eff);
 
@@ -1393,9 +1404,10 @@ bool check_T2_box(double u0, double u1, double vx0, double vx1, double dv0, doub
   double vy1 = up_add(vx1, dv1);
   double db_min = dn_sub(D0, dbc1);
   if (k_hi > 0) {
-    if (2.0 * k_hi - vy0 < db_min || (2.0 * k_hi - vx0 < D0 && 2.0 * k_hi - vy0 < D0)) return true;
+    double two_kh = 2.0 * static_cast<double>(k_hi);
+    if (up_sub(two_kh, vy0) < db_min || (up_sub(two_kh, vx0) < D0 && up_sub(two_kh, vy0) < D0)) return true;
   }
-  int k_eff = std::max(k_lo, static_cast<int>(std::ceil(0.5 * (db_min + vy0))));
+  int k_eff = std::max(k_lo, static_cast<int>(std::ceil(dn_mul_nn(0.5, dn_add(db_min, vy0)))));
   if (k_hi > 0 && k_eff > k_hi) return true;
   double kl = static_cast<double>(k_eff);
 
@@ -1754,12 +1766,13 @@ bool metric_compact_box_hi(double u0, double u1,
                            int k_lo, int k_hi, double target_lo) noexcept {
   if (k_hi > 0) {
     double two_kh = 2.0 * static_cast<double>(k_hi);
-    if (two_kh - vc0 < dc0 || two_kh - vb0 < db0 || two_kh - vb0 - vc0 < dbc0) return true;
+    if (up_sub(two_kh, vc0) < dc0 || up_sub(two_kh, vb0) < db0 || up_sub(up_sub(two_kh, vb0), vc0) < dbc0) return true;
   }
+  // Downward-rounded half-sums prevent FE_UPWARD from pushing a fractional lower bound across an integer before std::ceil.
   int k_eff = std::max({k_lo,
-                        static_cast<int>(std::ceil(0.5 * (dc0 + vc0))),
-                        static_cast<int>(std::ceil(0.5 * (db0 + vb0))),
-                        static_cast<int>(std::ceil(0.5 * (dbc0 + vb0 + vc0)))});
+                        static_cast<int>(std::ceil(dn_mul_nn(0.5, dn_add(dc0, vc0)))),
+                        static_cast<int>(std::ceil(dn_mul_nn(0.5, dn_add(db0, vb0)))),
+                        static_cast<int>(std::ceil(dn_mul_nn(0.5, dn_add(dbc0, dn_add(vb0, vc0)))))});
   if (k_hi > 0 && k_eff > k_hi) return true;
   double kl = static_cast<double>(k_eff);
 

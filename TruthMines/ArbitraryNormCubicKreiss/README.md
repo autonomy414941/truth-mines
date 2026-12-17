@@ -33,13 +33,19 @@ C(d) := \sup_{\dim_{\mathbb{C}} E = d} C_{\|\cdot\|}(E).$$
   $z \mapsto \phi((zI - A)^{-1} x)$ is a scalar rational function of degree at most $d$ bounded by
   $\mathcal{K}(A)/(|z| - 1)$ on $|z| > 1$, so Spijker's scalar contour-integral bound gives
   $|\phi(A^k x)| \le e d\,\mathcal{K}(A)$ and hence the universal arbitrary-norm bound
-  $C(d) \le e d$ (`3e ≈ 8.154845` at $d = 3$). Conversely, **N. Nikolski (2013, *Algebra i Analiz*
-  25(3), 1–51, §2, sharpness example (4), p. 27; English transl. *St. Petersburg Math. J.* 25(3),
-  2014)** constructs an index-$d$ nilpotent family achieving $\sup_{k \ge 0} \|A^k\| / \mathcal{K}(A)
-  \ge d\bigl(\frac{d}{d-1}\bigr)^{d-1} = \frac{d^d}{(d-1)^{d-1}}$ (`27/4` at $d = 3$). Following the
-  repository's 2D arbitrary-norm resolution `TruthMines.ArbitraryNormQuadraticKreiss`
-  ($C(2) = 4 = 2^2/1^1$), whether the matching upper bound $C(d) \le \frac{d^d}{(d-1)^{d-1}}$ holds
-  for $d = 3$ (and more generally for $d > 3$) remained open.
+  $C(d) \le e d$ (`3e ≈ 8.154845` at $d = 3$; see also M. N. Spijker, S. Tracogna, and
+  B. D. Welfert, *Math. Comp.* 72, 2003, 1859–1868, and N. Chalmoukis, S. Tsikalas, and
+  D. Yakubovich, `arXiv:2512.10025`, 2025, for Euclidean and fixed-$K$ asymptotic bounds).
+  Conversely, **N. Nikolski (2013, *Algebra i Analiz* 25(3), 1–51, §2.10.4(4), p. 27; English
+  transl. *St. Petersburg Math. J.* 25(3), 2014)** establishes the asymptotic rescaled nilpotent
+  limit $\lim_{b \to \infty} M(b N) / \mathcal{K}(b N) = d\bigl(\frac{d}{d-1}\bigr)^{d-1} =
+  \frac{d^d}{(d-1)^{d-1}}$ (`27/4` at $d = 3$; whereas every finite rescaling of the standard
+  Euclidean Jordan shift has $M(b J) / \mathcal{K}(b J) < \frac{d^d}{(d-1)^{d-1}}$), yielding the
+  supremum lower bound $C_{\|\cdot\|}(E) \ge \frac{d^d}{(d-1)^{d-1}}$ and hence
+  $C(d) \ge \frac{d^d}{(d-1)^{d-1}}$. Following the repository's 2D arbitrary-norm resolution
+  `TruthMines.ArbitraryNormQuadraticKreiss` ($C(2) = 4 = 2^2/1^1$), whether the matching upper
+  bound $C(d) \le \frac{d^d}{(d-1)^{d-1}}$ holds for $d = 3$ (and as a natural open question for
+  $d > 3$) remained open.
 
 ## Main Results
 
@@ -71,13 +77,14 @@ C(d) := \sup_{\dim_{\mathbb{C}} E = d} C_{\|\cdot\|}(E).$$
 
 ## Proof Architecture
 
-1. **Exact two-point and three-point operator resolvent interpolants (`Defs.lean`)**:
+1. **Exact two-point and three-point operator resolvent interpolants (`Defs.lean`,
+   `CubicSharpBanach.lean`)**:
    Telescoping the resolvent $(zI - A)^{-1}$ in the Newton divided-difference basis
    $\{I, A - aI, (A - aI)(A - bI)\}$ yields unconditional division-free two-point and three-point
-   discrete contour identities (`cubic_resolvent_two_point`, `cubic_resolvent_three_point`) valid
-   for arbitrary confluent or distinct roots $(a, b, c) \in \mathbb{C}^3$, reducing $\|A^k\| / K$
-   on any Banach space to the scalar $L^1$ multiplier envelopes `cubicTwoPointEnvelope` and
-   `cubicThreePointEnvelope`.
+   discrete contour identities (`cubic_resolvent_two_point`, `cubic_resolvent_three_point` in
+   `Defs.lean`) valid for arbitrary confluent or distinct roots $(a, b, c) \in \mathbb{C}^3$,
+   reducing $\|A^k\| / K$ on any Banach space to the scalar $L^1$ multiplier envelopes
+   `cubicTwoPointEnvelope` and `cubicThreePointEnvelope` (`CubicSharpBanach.lean`).
 2. **Low powers, quadratic degeneracy, and symmetry reduction (`SecondPower.lean`,
    `CubicSharpBanach.lean`)**:
    $k = 0, 1, 2$ hold across all Banach spaces without degree restrictions ($1 \le K$,

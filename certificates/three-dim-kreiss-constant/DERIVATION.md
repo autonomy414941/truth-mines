@@ -11,7 +11,7 @@ In `Defs.lean`, for $a, b, c \in \mathbb{C}$ and $k \in \mathbb{N}$:
 - For probes $z_1, z_2, z_3 \in \mathbb{C}$ with $|z_i| > 1$, the probe numerators (`cubicPhi` and `cubicPsi`) are
   $$\Phi_k(a, b, c; z_w) = D_k(b, c) - D^{(3)}_k(a, b, c)(z_w - a) = \bigl[a, b, c;\, (\zeta - z_w)\zeta^k\bigr],$$
   $$\Psi_k(a, b, c; z_p, z_q) = \bigl(b^k + (c - a) D_k(b, c)\bigr) - D_k(b, c)\bigl((z_p - a) + (z_q - a)\bigr) + D^{(3)}_k(a, b, c)(z_p - a)(z_q - a) = \bigl[a, b, c;\, (\zeta - z_p)(\zeta - z_q)\zeta^k\bigr].$$
-- By `cubic_resolvent_two_point` and `cubic_resolvent_three_point` (`Defs.lean`), using $\|1\| \le 1 \le K(A)$ and $\|(zI - A)^{-1}\| \le K(A)/(|z| - 1)$, the two-point and three-point resolvent envelopes (`cubicTwoPointEnvelope` and `cubicThreePointEnvelope`) are:
+- By `cubic_resolvent_two_point` and `cubic_resolvent_three_point` (`Defs.lean`), using $\|1\| \le 1 \le K(A)$ and $\|(zI - A)^{-1}\| \le K(A)/(|z| - 1)$, the two-point and three-point resolvent envelopes (`cubicTwoPointEnvelope` and `cubicThreePointEnvelope` in `CubicSharpBanach.lean:38–51`) are:
   $$E_2(a, b, c, k; z_1, z_2) = |\Psi_k(z_1, z_2)| + \frac{|\Phi_k(z_2)|\,|z_1 - a|\,|z_1 - b|\,|z_1 - c|}{|z_1 - z_2|\,(|z_1| - 1)} + \frac{|\Phi_k(z_1)|\,|z_2 - a|\,|z_2 - b|\,|z_2 - c|}{|z_2 - z_1|\,(|z_2| - 1)},$$
   $$E_3(a, b, c, k; z_1, z_2, z_3) = \sum_{\text{cyc}} \frac{|\Psi_k(z_2, z_3)|\,|z_1 - a|\,|z_1 - b|\,|z_1 - c|}{|z_1 - z_2|\,|z_1 - z_3|\,(|z_1| - 1)}.$$
 
@@ -297,5 +297,5 @@ To eliminate removable $0/0$ singularities near root coalescence, `precompute_co
 - **`verify_rational.py`** is a pure Python 3.12 standard-library exact `fractions.Fraction` + `math.isqrt` audit script (zero `assert` statements; all acceptance comparisons and certificate bounds use exact rational arithmetic, converting rationals to `float` solely for diagnostic summary output) that:
   1. Audits all `grid.json` schema and partition-exhaustiveness invariants.
   2. Independently certifies all $45 \times 58 = 2{,}610$ `DeepInterior` cells in exact rational arithmetic (matching `verify.cpp`'s `max_deep = 6.5905 <= 6.75`).
-  3. Directly evaluates Lean's exact `cubicTwoPointEnvelope` and `cubicThreePointEnvelope` (`Defs.lean`) in $\mathbb{Q}(i)$ on 42 benchmark configurations and verifies $27/4 < 3e$ and $(3/2 - 1)/(3/2)^3 = 4/27$ rationally.
+  3. Directly evaluates Lean's exact `cubicTwoPointEnvelope` and `cubicThreePointEnvelope` (`CubicSharpBanach.lean`) in $\mathbb{Q}(i)$ on 42 benchmark configurations and verifies $27/4 < 3e$ and $(3/2 - 1)/(3/2)^3 = 4/27$ rationally.
   - Note: `verify_rational.py` does **not** independently verify `T1`, `T2`, `T3`, or `CompactCore`; those regimes are certified exclusively by `verify.cpp`.
