@@ -735,3 +735,39 @@ hypothetical six-colouring, with exact unit edges and no
 assumptions on boundary shape. It does not force triple
 patches to exist, nor rule out their separation by regions
 of smaller support palette.
+
+The union \(T=\bigcup_{|P|=3}G_P\) of all triple support
+regions is regular open: \(\operatorname{int}\overline T=T\).
+Each \(G_P\) is itself regular open because each \(V_i\)
+is the interior of a closed set and finite intersections
+preserve regular openness. Suppose \(T\) were dense in an
+open ball \(B\) but the ball were not entirely contained
+in one \(G_P\). Some \(G_P\) meets \(B\) and has a
+boundary point there by connectedness of the ball.
+Arbitrarily close to that point inside \(B\) one can find
+a tangency to an inner ball of \(G_P\): take a nearby
+interior point and a nearest point of the closed
+complement. At this tangency \(p\) the connected component
+containing the inner ball approaches \(p\) in directions
+of width nearly \(\pi\). The preceding aperture argument
+therefore excludes all outside support interiors in a
+neighbourhood of \(p\). Since \(G_P\) is regular open and
+\(p\notin G_P\), within every such neighbourhood there is
+an open subball outside \(\overline{G_P}\). That subball
+has no triple support at all: the only possible triple
+was \(P\). This contradicts denseness of \(T\) in \(B\).
+Thus any ball on which \(T\) is dense lies in a single
+triple region, proving regular openness.
+
+Also each \(G_P\) is unit-independent. If \(x,y\in G_P\)
+had unit distance, then the open set \(G_P\cap(G_P+S^1)\)
+would contain \(x\). In it every label of \(P\) is forbidden
+by the sweep, and every label outside \(P\) is absent
+by the multiplicity bound. This contradicts the dense
+open representative. Consequently the components of
+\(T\), each in one triple region, have diameter at most
+one. In particular \(T\) cannot be dense throughout the
+plane, and there is a nonempty open region of multiplicity
+at most two. The complement of \(\overline T\) may still
+have arbitrarily small components; this argument supplies
+no lower scale or connectedness of that complement.
