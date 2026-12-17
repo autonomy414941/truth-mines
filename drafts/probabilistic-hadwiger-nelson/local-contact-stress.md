@@ -555,3 +555,115 @@ to *remove* points from the possible exceptional set. It
 makes no assertion that a proper Baire colouring is locally
 binary away from any prescribed small set. In particular it
 does not reduce arbitrary proper colourings to Jordan maps.
+
+## Replacing the Jordan chart by local connectedness of the two sides
+
+Let the six proper open labels \(A_i\) have dense union. They
+may first be normalized to \(U_i=\operatorname{int}\overline{A_i}\).
+The closures stay unchanged. The \(U_i\) remain disjoint:
+any open overlap would meet both original dense open subsets
+at the same point. Likewise if a unit translate of \(U_i\)
+overlaps \(U_i\), the corresponding two translated dense open
+subsets in that overlap have a common point, giving an original
+unit pair. Thus the normalization is proper.
+
+Call a boundary point **coherent** if precisely two original
+supports contain it and it satisfies the following for each of
+their labels \(i\): for every open ball \(W\) containing the
+point, there exists a smaller open neighbourhood \(V\) of the
+point such that \(U_i\cap V\) is contained in one connected
+component of \(U_i\cap W\). Use also as regular all points
+with just one support. This is a Borel condition: it suffices
+to range over a countable rational ball basis for \(W,V\),
+and the component test for each fixed pair of balls is
+independent of the point. The complement consists of
+points with at least three supports and points with two
+supports at which at least one open side has persistent
+local branching in the stated sense.
+
+**Conclusion.** Every disk of radius \(R>4\) has a unit-distance
+pair sharing an original support label, with both endpoints
+in this smaller exceptional set. In this statement neither
+endpoint can be regular even in the weaker coherent sense.
+
+To prove this, note that a one-support point is in its open
+normalized label. Around each coherent two-support point the
+other four supports are absent in a small ball \(W\).
+Within that ball the normalized sides \(U_A,U_B\) have the
+common-frontier property
+\[
+  W\setminus U_A=W\cap\overline{U_B},\qquad
+  W\setminus U_B=W\cap\overline{U_A}.
+\]
+Indeed their closures cover \(W\); a point outside one
+closure has a neighbourhood lying in the other closure,
+hence belongs to the corresponding normalized open side.
+
+Repeat the conditional stress at the endpoints using \(U_i\).
+For a contact of label \(i\) at a coherent point, all points
+of \(U_i\) sufficiently close to that point are on one
+strict side of the contact circle. To see this, the circle
+avoids \(U_i\); join the nearby points inside \(U_i\cap W\)
+using its one component from the definition. The side is
+also the sign of any associated same-labelled contact
+sequence: compare its nearby endpoints to a fixed point
+of the component, using connectedness and properness against
+each approximating centre. Thus the sign uniqueness and
+the one-label conditional balance proof are unchanged.
+
+If both local labels occur in the conditional measure, the
+two corresponding contact circles cannot be transverse.
+The circle avoiding \(U_B\) lies in the closure of \(U_A\)
+locally by the common-frontier identity. If it crossed a
+circle avoiding \(U_A\) transversely at the endpoint, it would
+have arbitrarily close points strictly on both sides of the
+latter. Each can be approximated by \(U_A\) points,
+contradicting the one-side conclusion just proved. Thus the
+forces again lie on one line. Two opposite near contacts
+require the one label to lie in both disjoint tangent disks,
+or both labels to occupy only their union, and are impossible
+by the same argument as in the Jordan-chart proof. The net
+negative measure has no coherent endpoint.
+
+In a direct cancellation at a coherent endpoint \(p\), the
+other end \(q\) lies in both local supports. Near \(p\) its
+circle avoids both open labels; each side label lies entirely
+on one of its geometric sides. The two labels must choose
+opposite geometric sides by density. On a smaller ball, every
+point strictly on either geometric side lies in the closure
+of the appropriate label and therefore, by normalization,
+in that open label. Thus the interface really is a smooth
+circle germ. If the other endpoint is also coherent, the
+same argument holds there, and the equal-palette obstruction
+excludes the pair. Otherwise continue the germ around \(C(q)\).
+At any putative coherent limit point of the germ both labels
+are in the supports, and the same one-side and normalization
+argument gives continuation. A genuine endpoint is exceptional
+and shares the two supports of \(q\); the full-circle case
+is still impossible from the compact semicircle bound.
+
+This strengthens the localization within the Baire model,
+rather than furnishing a Baire representative of an arbitrary
+proper colouring. In particular Lebesgue measurable colour
+classes alone do not give the dense open model used here.
+
+
+It would suffice to convert a measurable proper six-colouring
+of the graph with only rational unit displacement vectors into
+a proper six-colouring of that same graph with the Baire
+property. Indeed the rational directions are dense in the
+unit circle, by the usual rational parametrization. The open
+representatives of the Baire labels would avoid each rational
+unit shift, and hence avoid every unit shift: an open overlap
+with a unit translate persists for nearby displacements.
+This countable-displacement graph is abstractly bipartite.
+Each rational unit vector has, in a primitive Pythagorean
+triple, odd denominator and numerators of opposite parity.
+On each orbit of their generated subgroup, reduction of the
+sum of coordinates modulo two (using a fixed orbit origin)
+gives a proper abstract two-colouring. That orbit selection
+does not supply Baire labels; this explains why abstract
+bipartiteness is not a shortcut. The unresolved conversion is
+specifically one preserving six labels and their category
+regularity, not one requiring all unit directions at the
+outset.
