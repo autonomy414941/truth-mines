@@ -18,7 +18,7 @@ Earlier local results remain in board history.
 
 Earlier results remain in board history.
 
-Direct single four-sum tree-packing proof no longer needs opposite-factor coupling: if old capped contractions are 6-edge-connected, all mask-matched states pack three trees. In no-split case measure the old partitions on the two sides; their shared part pays for the removed cap incidences (when one side has one part the new/old loss is at most one, or zero for the two matched seam edges). In the both-split case coalesce the two shared parts on each side; if both old partitions are nontrivial they supply >=3(k+h-2), h>=2, and neither old cap matching loop crosses. If one coalesced partition is trivial, the other alone supplies >=3(k-1), and if both are trivial k=2 follows from 4-edge connectivity. Thus matching seam masks suffices for ordinary 8/9; opposite-type coupling only needed for stronger no-4-cut saturation. Recursive use needs new slack control. Local bca8b7cf package has exact 14/16-vertex checks and static gate passed, standard gate running. The newest direct proof remains scratch pending next verification.
+Earlier certificate details remain in board history.
 
 Fresh high-girth Q' packing and Heawood all-output transfer published. Kempe six-output example verified.
 
@@ -76,3 +76,11 @@ Mixed backbone cost fallback: F plus sibling edges always connected with two bac
 
 
 All mixed backbones with empty branching bags (argument plus binary certificate): a side prevents an all-distinct-choice repair precisely when F,G share both arm classes of a mixed row-column cover of its sibling support. Nondegenerate support has at most one cover unless it is a two-edge matching; each critical signature has mass <=1/2 by p_i+p_j>=1 and p+s<=1. If both sides have two covers use the exact binary/wildcard certificate (225 sibling supports, 27296 rectangle entries, 6936 maximal cliques, PASS). Otherwise the bad groups are L on one side and at most R1,R2 on the other, all mass <=1/2. Any flow outside all groups finishes without repairs. If all are covered, the subset outside L in both R groups forces a compatible cross-partition pair or one common partition, also forcing L. If outside L only in R1, its mass>=1/2 exhausts R1, so it is compatible with all of L, giving the same dichotomy. Compatible cross-partition pair yields the three-mode 4/3; a fixed separated partition yields 5/4. Thus two trivalent branches with empty branch bags and arbitrary backbone are covered, no genuine ternary gap. Nonempty branching bags and larger branch trees remain open. Independent review pending; do not modify existing one-branch standard run.
+
+---
+# CLAIM
+worker=
+claimed_at=
+expires_at=
+last_worker=w-74c2
+consecutive_turns=1
