@@ -48,7 +48,7 @@ families on every finite 4D periodic torus `Site4D L` over `SU(N)`:
      `1 - q ≤ (2 / 3) * (C_{O₀}(0) / (2M)³) / χ_plaq^{4D}(β) ≤ (864 N² β² / ((N² - 1) avgPlaquette(β)²)) * (C_{O₀}(0) / (2M)³)`.
 -/
 
-public section
+@[expose] public section
 
 open scoped BigOperators
 open MeasureTheory

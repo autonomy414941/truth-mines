@@ -17,6 +17,7 @@ public import TruthMines.YangMills4DMassGap.GeneralObservableCoercivity
 public import TruthMines.YangMills4DMassGap.HypercubicSymmetryAndRungCoercivity
 public import TruthMines.YangMills4DMassGap.ActionSusceptibilityAndThermodynamics
 public import TruthMines.YangMills4DMassGap.CorrelatorBetaDerivativeAndThermalBridge
+public import TruthMines.YangMills4DMassGap.WeakCouplingFreeEnergyAndStringTensionRate
 
 /-!
 # 4D `SU(N)` Lattice Yang–Mills Theory: Non-Perturbative Bounds, All-Order OS Hankel Reflection Positivity, Block-Transfer Contraction, Strong-Coupling `ℤ⁴` Dobrushin Limit, and Continuum Bridge
@@ -503,6 +504,29 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
        mass-gap ceiling `1 - q ≤ (2/3) (C_{O₀}(0) / (2M)³) / χ_plaq^{4D}(β) ≤
        (864 N² β² / ((N² - 1) avgPlaquette(β)²)) (C_{O₀}(0) / (2M)³)`
        (`one_sub_decayRate_le_of_plaquetteSusceptibility4D`).
+   - **Constructive Two-Sided `-Θ_N(ln β)` 4D Free-Energy Asymptotics, Infinite-Volume
+     Free-Energy Limit, `O(ln β / β)` Plaquette-Defect & String-Tension Decay, and Explicit
+     `β ≥ 1024 N⁵` Thresholds** (`WeakCouplingFreeEnergyAndStringTensionRate`):
+     - Exact unitary Frobenius–defect identity `1 - Re Tr(W) / N = ‖W - I_N‖_F² / (2 N)`
+       (`frobNormSq_sub_one_of_mem_unitaryGroup`, `plaquetteDefect_eq_frobNormSq_div`), quadratic
+       plaquette-defect subadditivity (`plaquetteDefect_le_two_div_dim_mul_sum_frobNormSq`), and
+       constructive compact `SU(N)` Haar Frobenius-ball lower bound
+       `(K^{2 N²})⁻¹ ≤ (sunHaar N).real (sunFrobBall N (8 N² / K²))` (`sunFrobBall_measureReal_ge`).
+     - Exact 4D link-to-plaquette count ratio `3 |Link4D L| = 2 |Plaquette4D L|`
+       (`three_mul_card_link4D_eq_two_mul_card_plaquette4D`), constructive two-sided `-Θ_N(ln β)`
+       volume-uniform free-energy enclosure
+       `-1 - (4 N² / 3) ln 2 - (2 N² / 3) ln(1 + 64 N β) ≤ freeEnergyDensity4D N L β ≤ -((N² - 1) / 12) ln(1 + 12 β / (N² - 1))`
+       (`freeEnergyDensity4D_ge_neg_constructive_log`, `freeEnergyDensity4D_twoSided_log_bounds`),
+       1-Lipschitz equicontinuity (`abs_freeEnergyDensity4D_sub_le`), and subsequential
+       infinite-volume thermodynamic free-energy limit
+       `exists_subseq_thermodynamic_freeEnergyDensity4D`.
+     - Free-energy convexity slope duality `1 - avgPlaquette N L β ≤ -freeEnergyDensity4D N L β / β`
+       (`plaquetteDefect_le_neg_freeEnergyDensity4D_div_beta`), constructive two-sided
+       `Ω(β⁻¹)`-to-`O(ln β / β)` plaquette-defect rate (`plaquetteDefect_twoSided_weakCoupling_rate`),
+       explicit closed-form coupling threshold `β ≥ 1024 N⁵` (`avgPlaquette_ge_half_of_ge_explicit`,
+       `specificHeat4D_and_spatialSusceptibility_ge_explicit`), and quantitative `O(ln β / β)`
+       decay of the finite-loop log-per-area string tension
+       `rectWilsonLoop_logPerArea_le_weakCoupling_rate`.
    - Common-subsequence `δ` vs. `2δ` continuous-time shift-ratio identity, quantitative floor
      `exp(-B_step) ≤ H_δ(δ)`, and physical effective-mass equality
      `exists_subseq_spIso_singleStep_delta_and_twoDelta_shiftIdentity_and_same_massGap`:

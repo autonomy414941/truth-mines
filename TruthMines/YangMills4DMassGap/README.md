@@ -1201,6 +1201,43 @@ witnesses for every continuum/thermodynamic interface predicate.
     $$\frac{N^2 - 1}{864\,N^2\,\beta^2}\,\mathrm{avgPlaquette}(N, L, \beta)^2 \;\le\; \frac{3}{2}\,\chi_{\mathrm{plaq}}^{4D}(N, L, \beta) \;\le\; \frac{1}{(2M)^3}\sum_{r < 2M} C_{O_0}(r),$$
     and under exponential decay $C_{O_0}(r) \le C_{O_0}(0)\,q^r$ ($0 \le q < 1$),
     $$1 - q \;\le\; \frac{2}{3}\,\frac{C_{O_0}(0)/(2M)^3}{\chi_{\mathrm{plaq}}^{4D}(N, L, \beta)} \;\le\; \frac{864\,N^2\,\beta^2}{(N^2 - 1)\,\mathrm{avgPlaquette}(N, L, \beta)^2}\,\frac{C_{O_0}(0)}{(2M)^3}.$$
+- **[WeakCouplingFreeEnergyAndStringTensionRate.lean](WeakCouplingFreeEnergyAndStringTensionRate.lean)**
+  upgrades the existential weak-coupling thresholds (`∃ β₀ > 0`) for the 4D average plaquette,
+  specific heat, spatial susceptibility, and rectangular Wilson-loop log-per-area string tension to
+  **explicit, closed-form, 4D-volume-uniform quantitative rates** and extracts a subsequential
+  infinite-volume thermodynamic free-energy density:
+  - *Exact unitary Frobenius–defect identity & constructive `SU(N)` Haar Frobenius-ball lower bound*
+    (`frobNormSq`, `frobNormSq_sub_one_of_mem_unitaryGroup`, `plaquetteDefect_eq_frobNormSq_div`,
+    `plaquetteDefect_le_two_div_dim_mul_sum_frobNormSq`, `sunFrobBall_measureReal_ge`): proves
+    $1 - \operatorname{Re}\operatorname{Tr}(W)/N = \|W - I_N\|_F^2/(2N)$ on $U(N)$, quadratic
+    plaquette-defect subadditivity $1 - \operatorname{Re}\operatorname{Tr}(U_p)/N \le (2/N)\sum_{k=0}^3 \|U_{e_k} - I_N\|_F^2$,
+    and the grid-covering + Haar left-invariance lower bound
+    $K^{-2N^2} \le (\mathrm{sunHaar}\;N).\mathrm{real}(\{W \in SU(N) : \|W - I_N\|_F^2 \le 8 N^2 / K^2\})$
+    for every $K \ge 1$.
+  - *Two-sided volume-uniform $-\Theta_N(\ln \beta)$ free-energy asymptotics & infinite-volume
+    thermodynamic limit* (`three_mul_card_link4D_eq_two_mul_card_plaquette4D`,
+    `freeEnergyDensity4D_ge_grid_bound`, `freeEnergyDensity4D_ge_neg_constructive_log`,
+    `freeEnergyDensity4D_twoSided_log_bounds`, `abs_freeEnergyDensity4D_sub_le`,
+    `exists_subseq_thermodynamic_freeEnergyDensity4D`): proves for all $N \ge 2$, $L_\mu \ge 2$,
+    $\beta \ge 0$:
+    $$-1 - \frac{4N^2}{3}\ln 2 - \frac{2N^2}{3}\ln(1 + 64N\beta) \;\le\; f(N, L, \beta) \;\le\; -\frac{N^2 - 1}{12}\ln\!\left(1 + \frac{12\beta}{N^2 - 1}\right) \;\le\; 0,$$
+    1-Lipschitz equicontinuity on $[0, \infty)$, and subsequential compact-uniform convergence along
+    any torus sequence $L_k$ ($L_{k,\mu} \ge 2$) to a convex, antitone, 1-Lipschitz thermodynamic
+    free-energy density $f_\infty : \mathbb{R} \to \mathbb{R}$ obeying the same $-\Theta_N(\ln \beta)$
+    bounds.
+  - *Convexity slope duality, constructive $O(\ln \beta / \beta)$ plaquette-defect & Wilson-loop
+    string-tension decay, and explicit $\beta \ge 1024 N^5$ thresholds*
+    (`plaquetteDefect_le_neg_freeEnergyDensity4D_div_beta`,
+    `plaquetteDefect_twoSided_weakCoupling_rate`, `avgPlaquette_ge_half_of_ge_explicit`,
+    `specificHeat4D_and_spatialSusceptibility_ge_explicit`,
+    `rectWilsonLoop_logPerArea_le_weakCoupling_rate`): deduces
+    $1 - \mathrm{avgPlaquette}(N, L, \beta) \le -f(N, L, \beta)/\beta$, yielding for all $\beta > 0$:
+    $$\frac{N^2 - 1}{(N^2 - 1) + 12\beta} \;\le\; 1 - \mathrm{avgPlaquette}(N, L, \beta) \;\le\; \frac{1 + \frac{4N^2}{3}\ln 2 + \frac{2N^2}{3}\ln(1 + 64N\beta)}{\beta},$$
+    and for all $\beta \ge 1024 N^5$: $\mathrm{avgPlaquette}(N, L, \beta) \ge 1/2$,
+    $(N^2 - 1)/(5184 N^2) \le C_v^{4D}(N, L, \beta)$,
+    $(N^2 - 1)/(3456 N^2 \beta^2) \le (2M)^{-3}\sum_{r < 2M} C_{O_0}(r)$, and the volume- and
+    loop-size-uniform Wilson-loop log-per-area string-tension rate
+    $$0 \;<\; \frac{-\ln(1 - e^{-12\beta})}{\min(2r, 2t)} \;\le\; \frac{-\ln(\operatorname{Re}\langle W_{(2r)\times(2t)}(x_0)\rangle_\beta)}{(2r)(2t)} \;\le\; \frac{2 + \frac{8N^2}{3}\ln 2 + \frac{4N^2}{3}\ln(1 + 64N\beta)}{\beta}.$$
 
 ## Comparison with Prior Literature, Public Benchmarks, and Remaining Continuum Obstacles
 
