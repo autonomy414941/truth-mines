@@ -753,3 +753,6 @@ over points and unit directions; the indicator layout has
 zero defect as well. It has the required architecture,
 contradicting the measurable zero-defect obstruction just
 proved. This establishes the uniform positive lower bound.
+
+An [explicit lower bound of \(10^{-20}\)](wave-one-cut-quantitative.md)
+for this model is also available, with a finite set-cover verifier.
