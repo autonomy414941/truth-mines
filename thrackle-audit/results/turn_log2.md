@@ -42,7 +42,10 @@ DB(6,6,0): base CNF alone UNSAT (0 learned; cnf sha = manifest base).
   61b16652...0714 142MB). Pairs: results/turn2/DB_8_10_0_full.learned.json.
   With DB(6,12,0) above, both n=17 even-even figure-eights are now
   independently refuted end-to-end (own CEGAR + drat-trim, no upstream
-  proof artifacts).
+  proof artifacts). Core (re-verified 1105s): 266,618 clauses; 1,268 core
+  pairs + 1,656 seed clauses; 534 instances (on C10/C8 split: LLLL 2,
+  LLLS 211, LLSS 250, LSSS 71); spans {2:95,3:58,4:112,5:99,6:97,7:2}.
+  Core pairs: results/turn2/DB_8_10_0_full.corepairs.json.
 - (pending at checkpoint 17:30) DB(6,12,0) seeded iter47/3951 pairs,
   DB(8,10,0) seeded iter76/5507, DB(6,14,0) fresh iter54/7949,
   DB(8,12,0) fresh iter89/11454, DB(6,12,0) W6 fresh iter60/4544,
