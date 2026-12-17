@@ -132,3 +132,4 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 #717 updated: arbitrary marginals and correlations under density deviation <=.33, certified by 2465 boxes. General case open.
+
