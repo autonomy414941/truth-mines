@@ -38,3 +38,11 @@ uses 18,254 tests, 313 transfers and maximum depth 23 with no
 unresolved box. Both sides therefore give the strict bound
 `|Re d| < 6`, joining the horizontal height-six result. The
 remaining side and low-imaginary regions are not closed.
+
+The positive-side replay now uses the exact binary threshold
+`S=4.125=33/8`. It covers the entire positive real side
+`Re d>=33/8`, with no restriction on the imaginary part.
+The wider half-disk uses 43,532 tests, 277 transfers and maximum
+depth 24, with no unresolved leaf. The interval extends past
+the most distant real exceptional reconstruction value d=4,
+which is outside this side domain and covered separately.

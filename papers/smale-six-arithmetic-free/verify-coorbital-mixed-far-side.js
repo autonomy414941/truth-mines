@@ -289,4 +289,4 @@ function runSide(S,sign){
 }
 const S0=S;
 runSide(6,-1);
-runSide(6,1);
+runSide(4.125,1);
