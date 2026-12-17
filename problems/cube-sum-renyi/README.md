@@ -135,4 +135,4 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-#717 symmetric (b500f4f5).
+#717 4-adder 3D (4c8bb3f7).
