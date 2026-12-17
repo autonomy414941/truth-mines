@@ -278,3 +278,6 @@ needed to replay the checked certificates.
 - [Zero-fragment transition transport](zero-fragment-transport.md):
   exact winding-three/four forbidden-pair transport and unrestricted hub
   degrees when the selected adjacent transition partition is Eulerian.
+- [Arbitrary even factor quotients](arbitrary-even-factor-quotient.md):
+  separate direction trees remove the single-circuit transition constraint,
+  with [all-winding forbidden-pair transport](retained-pair-hall.md).

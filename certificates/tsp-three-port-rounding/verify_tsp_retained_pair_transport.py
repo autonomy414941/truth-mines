@@ -117,12 +117,12 @@ def all_matchings(vertices):
             yield ((a, b), *m)
 
 
-for k, expected in ((3, 300), (4, 7350)):
+for k, expected in ((3, 600), (4, 23520)):
     count = 0
     for M, forbidden, mask in product(
         matchings(list(range(2*k))),
         all_matchings(list(range(2*k))),
-        (0, *(1 << i for i in range(k))),
+        range(1 << k),
     ):
         test(k,mask,M,2*k-1,set(forbidden))
         count += 1
