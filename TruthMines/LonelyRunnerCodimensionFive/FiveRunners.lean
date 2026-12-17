@@ -1946,24 +1946,4 @@ theorem codim_le_four_loneliness_ge_sixth {k n : ℕ} (hn : 0 < n) (hnk : n ≤ 
     linarith
   exact ⟨hml, hd⟩
 
-/-- **Global Extremality of `g2Subtorus` Across All Proper Subtori of Codimension `≤ 4`**:
-`g2Subtorus ⊆ (ℝ/ℤ)^6` attains the exact global minimum `1 / 6` of `subtorusMaxLoneliness`
-(and exact global maximum `1 / 3` of `subtorusCenterDist`) over every proper connected subtorus
-of codimension `≤ 4` in every dimension `n ≥ 1`. -/
-theorem g2_globally_extremal_codim_four :
-    IsSubtorusOfDim 2 6 g2Subtorus ∧
-    IsProperSubtorus g2Subtorus ∧
-    ¬ HasFreeCoordinate g2Subtorus ∧
-    subtorusMaxLoneliness g2Subtorus = 1 / 6 ∧
-    subtorusCenterDist g2Subtorus = 1 / 3 ∧
-    (∀ (k n : ℕ), 0 < n → n ≤ k + 4 → ∀ U : Set (Fin n → ℝ),
-      IsSubtorusOfDim k n U → IsProperSubtorus U →
-        subtorusMaxLoneliness g2Subtorus ≤ subtorusMaxLoneliness U ∧
-        subtorusCenterDist U ≤ subtorusCenterDist g2Subtorus) := by
-  rcases subtorusMaxLoneliness_g2Subtorus with ⟨hml, hd⟩
-  refine ⟨isSubtorusOfDim_g2Subtorus, isProperSubtorus_g2Subtorus, not_hasFreeCoordinate_g2Subtorus,
-    hml, hd, fun k n hn hnk U hU hprop ↦ ?_⟩
-  rw [hml, hd]
-  exact codim_le_four_loneliness_ge_sixth hn hnk hU hprop
-
 end TruthMines.LonelyRunnerCodimensionFive

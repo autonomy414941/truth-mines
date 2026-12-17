@@ -9,8 +9,7 @@ set_option autoImplicit false
 Self-contained kernel-checked proof of the Bohman–Holzman–Kleitman (2001) / Renault (2004)
 six-runner Lonely Runner Theorem (`LRC(5)`, i.e. five moving runners plus one stationary runner)
 in the repeated/signed-speed form required by higher-dimensional subtorus coalescing, together
-with the resulting codimension-`≤ 4` subtorus loneliness bound and global extremality of the
-`G₂` root subtorus:
+with the resulting codimension-`≤ 4` subtorus loneliness bound:
 
 1. **`lonely_runner_five_nat`**: for any five positive integers `v : Fin 5 → ℕ`, there exists
    `t : ℝ` such that `1 / 6 ≤ distInt (t * v i)` for all `i : Fin 5`
@@ -21,8 +20,6 @@ with the resulting codimension-`≤ 4` subtorus loneliness bound and global extr
 3. **`codim_le_four_loneliness_ge_sixth`**: for every `k ≤ n` with `0 < n ≤ k + 4` and every
    proper `k`-dimensional subtorus `U ⊆ (ℝ/ℤ)^n`, `1 / 6 ≤ subtorusMaxLoneliness U` and
    `subtorusCenterDist U ≤ 1 / 3`.
-4. **`g2_globally_extremal_codim_four`**: `g2Subtorus ⊆ (ℝ/ℤ)^6` attains the exact global minimum
-   `1 / 6` of `subtorusMaxLoneliness` over all proper subtori of codimension `≤ 4`.
 -/
 
 namespace TruthMines.LonelyRunnerCodimensionFive
@@ -147,10 +144,6 @@ lemma distInt_sub_le_abs (x y : ℝ) : distInt x - distInt y ≤ |x - y| := by
     have : x - (k : ℝ) = (x - y) + (y - (k : ℝ)) := by ring
     rw [this]; exact abs_add_le _ _
   linarith
-
-lemma abs_distInt_sub_le (x y : ℝ) : |distInt x - distInt y| ≤ |x - y| := by
-  rw [abs_le]
-  exact ⟨by linarith [distInt_sub_le_abs y x, abs_sub_comm x y], distInt_sub_le_abs x y⟩
 
 lemma distInt_add_rat_int_mul (x : ℝ) {d : ℕ} (hd : d ≠ 0) {v : ℕ} (hdiv : d ∣ v) (m : ℤ) :
     distInt ((x + (m : ℝ) / (d : ℝ)) * (v : ℝ)) = distInt (x * (v : ℝ)) := by

@@ -1,6 +1,7 @@
 import TruthMines.LonelyRunnerCodimensionFive.F5CodimFiveMasks
 
 set_option autoImplicit false
+set_option maxHeartbeats 600000
 
 /-!
 # Precompiled `625`-Bit `𝔽_5` Covering Mask Certificates (`s = 1`, Case A, `a_0 = 0`)
