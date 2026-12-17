@@ -1092,3 +1092,21 @@ name = "reject-duplicate-heawood-state"
 kind = "negative"
 argv = ["python3", "-E", "-B", "-O", "{family_dir}/verify_heawood_fresh_transfer.py", "--negative"]
 timeout_seconds = 15
+
+[[claims]]
+id = "separator-overlap-and-universal-cyclic4-transfer"
+summary = "Replay the 44-vertex unique cyclic cut and matched colors, check high-valence templates and the minimal virtual-port lift."
+tier = "standard"
+
+[[claims.checks]]
+name = "structural-overlap-and-color-transfer-fixtures"
+kind = "positive"
+argv = ["python3", "-E", "-B", "-O", "{family_dir}/verify_separator_overlap.py"]
+timeout_seconds = 90
+expect_stdout_contains = ["PASS 44-vertex overlap example and fresh Q6 extremes", "PASS Heawood color flexibility and arbitrary-degree torso fixtures", "PASS minimal low-girth virtual edge coupling"]
+
+[[claims.checks]]
+name = "reject-lost-cap-profile-extreme"
+kind = "negative"
+argv = ["python3", "-E", "-B", "-O", "{family_dir}/verify_separator_overlap.py", "--negative"]
+timeout_seconds = 15
