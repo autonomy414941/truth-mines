@@ -253,3 +253,38 @@ The full five-level count is bounded by
 from zero to eight, using the stated partitions. Maximizing this
 upper bound gives 168; it does not require simultaneous attainment
 of the optima in the four subnetworks.
+
+### One exact norm-condition improvement beyond the digit-only cutoff
+
+At a residue-size-two place of F(i), suppose the five distinct edge
+valuations are u<c−1<c<c+1<v. Then the actual configuration is
+four-colourable. Gaps at the two ends can be arbitrary. This uses the
+norm condition, so it does not contradict the five-level relaxation
+bound.
+
+Write d_j for the binary digit at position j in the chosen uniformizer.
+Use the following two colour bits (sums modulo two):
+* d_u(s) + d_(−c+1)(t);
+* d_(−v)(t) + d_c(s) + d_(c+1)(s).
+
+For an edge of level u or c−1 the first bit flips, by the rule for the
+first differing digit. For an edge of level c+1 or v the second bit
+flips for the same reason. At level c the first differing positions
+are c in s and −c in t. Compare the next digits of the two differences,
+after normalizing by π^c and π^(−c) respectively. The normalized
+differences multiply to one. Since (1+i)²=2i, the valuation of 2
+is at least two, so O/(π²) has characteristic two. Its units are
+1 and 1+π, each its own inverse. The two normalized differences
+therefore have the same next digit η modulo π². Because subtraction
+in this two-digit ring is addition, η is also the XOR of the next
+digits at the two endpoints in either coordinate; all lower
+digits agreed and cancelled. Thus the first colour bit changes by η,
+and the second by 1+η. One always changes.
+
+The resulting necessary filter is stronger than merely five different
+binary valuation levels: if a seven-chromatic embedding has exactly
+five at any such place, its middle three cannot be consecutive.
+The accompanying Gaussian-integer residue check tests the two-bit
+formula on a full exact finite norm model with levels 0,1,2,3,4.
+The proof, not that finite check, covers nonconsecutive outside levels
+and other residue-size-two places.
