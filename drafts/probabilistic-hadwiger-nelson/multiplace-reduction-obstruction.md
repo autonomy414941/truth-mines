@@ -511,3 +511,34 @@ functions can differ. This is a sufficient criterion on
 hypothetical hybrid constructions, not an existence proof;
 it neither covers fixed low residue sizes nor obtains a conull
 domain from mere continuity on the algebraic points.
+
+### One fixed family of large residue factors already suffices
+
+The limiting error argument has a stronger zero-defect counterpart:
+under the same Haar-conull determination hypothesis, a **single**
+hybrid construction with ρ<1/5 implies ordinary six-colourability
+of the real plane. In particular, the narrow condition q_v≥103
+at every remaining local factor is sufficient, independent of
+the size of any hypothetical finite real witness.
+
+Use the same conull fibres over any prescribed finite base graph
+H, after translation. At each vertex v select a colour i(v) of
+largest mean p_i^v, so p_i^v≥1/6. If an edge vw had the same
+selected colour i, write p=p_i^v, q=p_i^w. The two fibre colour
+sets have no simultaneous unit edge. The norm bound on T gives
+`p q ≤ ρ sqrt(p(1−p) q(1−q))` by testing just their two
+centred indicators, rather than the sum over colours.
+As p,q≥1/6, this is impossible when ρ<1/5 (and p=1 or q=1
+is also impossible). Thus the maximum-mean assignment is already
+a proper six-colouring of H, without randomized rounding.
+
+As above, use a finite real witness alone if there are no split
+factors, and otherwise its product with a sufficiently high
+chromatic rational split graph. This gives the same contradiction
+with the fixed hybrid construction. Equivalently, the local
+expander property that any two subsets of Haar measure at least
+1/6 have a unit edge allows one to project a six-colouring
+through those factors by selecting a largest fibre class.
+It does not assert that mere dense open determination gives
+conull fibres, nor does it treat low residue sizes at which the
+expander condition has not been verified.
