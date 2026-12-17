@@ -975,6 +975,91 @@ certificates in the preceding subsections remain
 independent tests on subranges, not ingredients in this
 argument.
 
+### What outer-only switching forces locally
+
+For this subsection assume the inner offset is constantly 1
+and the outer offset has an interior switch. The reflected
+case is the one with constant inner offset 2. The outer
+seams $S_j$ still exist by the preceding global argument.
+
+**Inner two-color seams.** Near angle $jk$ on the inside,
+the persistent strictly negative rays indexed $j+4,j+5$
+exclude $j+3,j+4,j+5$. In addition, each $q$ in $K_{j+3}$
+has $|q-v_{j+3}|\le1$: the inner trace has a label of
+that edge arbitrarily close to angle $(j+3)k$ from below,
+and a strict violation of this distance bound would put
+the corresponding open inner collar in $\Delta(K_{j+3})$.
+Since $v_{j+3}=-v_j$, any nonzero such $q$ has
+$|q-v_j|>1$, by tangency of the two closed unit disks.
+Fixing one such $q$ gives a strict exclusion of $j+2$
+in an inner collar across angle $jk$. Only $j,j+1$ remain.
+The inner trace on the left is $j$, and on the right is
+$j+1$. Consequently the same two-color rectangle crossing
+gives a compact connected inner seam $T_j$ from $v_j$ to
+some smaller radius, with common exclusion of $j,j+1$.
+
+This seam may be chosen in the band
+\[
+       |t|\le h(r)=\arccos(r/2)-k,\qquad r<1,\quad
+       \theta=jk+t .
+\]
+Indeed the left unit trace match has offset $t-h(r)$
+near angle $(j-1)k$, and forbids $j$ if $t>h(r)$.
+The right match has offset $t+h(r)$ near angle $(j+1)k$,
+and forbids $j+1$ if $t<-h(r)$. The complementary open
+regions are therefore monochromatic, and the limiting
+zero crossing cannot meet them. All nonterminal points
+of $T_j$ lie strictly outside each unit circle about
+$v_{j-1}+v_j$ and $v_j+v_{j+1}$. The least squared distance
+minus 1 on that band is bounded below by
+\[
+  r^2+2-2\sqrt3r\cos(\pi/6-h(r))
+     =r^2+2-\sqrt3r\sqrt{4-r^2}>0 ;
+\]
+squaring the positive terms yields the strict difference
+$4(r^2-1)^2>0$.
+
+**A one-sided disk constraint.** For $z_0=v_j+v_{j+1}$,
+the outer seam $S_{j+1}$ is contained in the closed unit
+disk about $z_0$. If it had a point strictly outside that
+disk, choose the sign $F_{j+1}<0$ close to $z_0$ so that
+both it and a fixed nonterminal point of $T_{j+1}$ give
+strict straddles. One can simultaneously arrange the
+straddle of $S_j$ with the same argument for a pair of
+seams above: use the independent $F_j$ if $S_j$ is not
+contained in the circle, and the tangent-normal
+perturbation if it is. The latter perturbation keeps
+$F_{j+1}<0$ and both strict outside witnesses. This
+would exclude the two labels of each of $S_j,S_{j+1}$
+and $T_{j+1}$, which are all six labels. The disk
+constraint alone does not force equality at its boundary.
+
+**Exact patches near the original center.** For a point
+$x$ sufficiently near zero and off the six unit circles
+about $v_j$, each index with $|x-v_j|>1$ forbids colors
+$j,j+1$ by $T_j$, and each index with $|x-v_j|<1$ forbids
+$j+3,j+5$ by $S_j$. Indeed a fixed nonterminal point of
+$T_j$ stays at distance less than one from $x$, and one
+of $S_j$ stays at distance greater than one. For $x\ne0$
+sufficiently small, the indices with $|x-v_j|<1$ are
+a consecutive block: they are given by
+$(x/|x|)\cdot v_j>|x|/2$. The angular length of the
+window is strictly between $2k$ and $3k$, so it contains
+either two or three indices. If the block is $m,m+1$,
+the only color not excluded is $m+1$. If the block is
+$m,m+1,m+2$, it is $m+2$. Thus these fixed unit circles
+determine the actual colors near the origin, almost
+everywhere. In particular, the active local interface
+between $j-1$ and $j$ is an arc of the unit circle
+centered at $v_j$, approaching the origin in direction
+$-i v_j$. The other branch of the same circle does not
+change the winning label.
+
+These are necessary restrictions on the outer-only
+branch, not a contradiction. They do not assume that
+the original common-exclusion continua were smooth or
+were themselves the observed color interfaces.
+
 ### Complementary connections at the common intersection
 
 When the two thresholds are distinct and interior, opposite slots
