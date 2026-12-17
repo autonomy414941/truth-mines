@@ -135,4 +135,4 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-#717 3/2: count forests; 3-state barrier (0ac834e2).
+#717 all h: stable endpoint windows (0fe51d10).
