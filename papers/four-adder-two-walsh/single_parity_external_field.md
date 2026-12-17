@@ -67,3 +67,56 @@ Let mu_i be the fair absolute-count escort on the i-th field coordinate, and mu_
 E_{prod mu_i'} ell_u^2 - E_{prod mu_i} ell_u^2 >= A^(r-1) sum_i TV_i / 4.
 ```
 The expectation difference for E(u) is bounded in absolute value by 6000 d lambda^m sum_i TV_i, by the product total variation bound. The numerical condition in the statement ensures that the leading gain dominates this possible loss. Therefore E_{prod mu_i'}G >= E_{prod mu_i}G. The input partition function of the tilted parity law relative to the zero-field law is product_i cosh(h_i), because at least one parity coordinate has zero field. The zero-field output escort on the field coordinates is invariant under their separate reflections, so its exponential moment equals the moment of the product of the cosh tilts. It is at least the corresponding product fair escort moment by the comparison for G. The scalar fair comparison in each coordinate now proves the output power comparison after division by product_i cosh(h_i)^6. If at least one field is nonzero the scalar inequality is strict. No conclusion is drawn for the dense-field range not covered by the displayed condition.
+
+## Arbitrary fields for sufficiently large parity support
+
+There exists an absolute finite N such that on a single parity support of size n>=N the fair uniform input maximizes four-adder order-3/2 Rényi entropy for
+```
+p(x) proportional to (1+delta product_i x_i) exp(sum_i h_i x_i)
+```
+with every field h_i arbitrary and |delta|<=1. Equality requires the fair uniform law. The dimension threshold below is only an existence bound. Unlike the preceding sparse-field comparison, this theorem compares to *fair uniform*, not in every case to the zero-field law at the same interaction parameter.
+
+Reflect coordinates so h_i>=0, absorbing any resulting parity sign into delta. Put W=(1+d^2 P+6d M+4 delta L(1+dP))^(3/2), the zero-field output power density ratio at the fair escort. It satisfies 0<=W<=64 and E W>=1 by the parity-gated theorem; d=delta^2. On the absolute levels 0,2,4 of a count, use the tilted masses proportional to
+```
+C=6 sqrt(6),   F=16 cosh(3h),   E=2 cosh(6h).
+```
+Write A_i for E[a_1^2] under this absolute-level distribution, so A_i>=A. Conditional on the levels, the tilted signs are independent with mean tanh(3h_i level_i/2). An exact formula for the output power divided by the fair baseline is
+```
+(product_i S(h_i)) E_tilt W / (1+delta product_i tanh h_i)^6,
+S(h)=[2 cosh(6h)+16 cosh(3h)+6 sqrt(6)]/[D cosh(h)^6].
+```
+This follows by taking the external fields outside the sum over the four input rows. The scalar comparison gives S(h)>1 for h!=0. Its Taylor coefficient at h^2 is 108/D-3>0, and its limit as h tends to infinity is 64/D>1.
+
+### Many weak fields
+
+Fix H=atanh(.99) and call a field weak if h_i<=H. On every absolute-level tilted law the moments
+```
+|E a_2|, E a_2^2, E |a_1|^3, |E a_4|, |E(a_1^2 a_4)|
+```
+are bounded by A_i. For the first two compare E-C/3 and E+C/9 to E+F/4, with the three weights as above; the bound for the negative side of the first uses C/3<=F/4. The third and fifth follow pointwise and by the triangle inequality. The fourth follows from C<=5F/4 and 3F/4<=C+2E; for the latter, write c=cosh(3h)>=1 and use 12c<=6 sqrt(6)+4(2c^2-1). All five ratios are strictly less than one for finite h, so there is a uniform ratio eta<1 over h in [0,H].
+
+For fixed absolute counts, split W into its average over all signs and the residual. Since the only sign-dependent term inside phi is L, the residual is a coefficient of absolute value at most 64 times the product of all the signs; it vanishes when a level is zero. To compare the even part, introduce the absolute-level tilts one coordinate at a time. Repeat the preceding Taylor expansion for one coordinate held fixed. Its leading coefficient is d c(d) times a_1(k)^2 times the product of the other A_i. Its error is bounded by 3000 d times that same product of A_i times eta raised to the number of weak coordinates other than the held coordinate. Indeed each error term is bounded by a product of one of the five moments above: the base residue uses E a_4, the first term E a_2, the pure quadratic E a_2^2, the signed quadratic E(a_1^2 a_4), and the remaining Taylor terms E a_2^2 or E |a_1|^3. The bounds apply whether each integrated coordinate has already been tilted or is still fair. The TV comparison for the held coordinate proves that its tilt never decreases the even expectation once the number of weak coordinates is sufficiently large, uniformly in n and all fields. In particular the even expectation is at least E W>=1.
+
+The absolute contribution of the residual is at most 64 T, with T=product_i tanh(6h_i). The denominator is at most 1+192 T by the mean-value theorem. If w is the number of weak coordinates, then
+```
+T <= tanh(6H)^(w-2) min(1, 18 sum_{weak i} h_i^2),
+```
+by removing two weak factors and using tanh(x)<=x and 2ab<=a^2+b^2. The product of scalar gains is at least 1+s where s=min(1,c_0 sum_{weak i} h_i^2) for some c_0>0: use the positive local Taylor coefficient and strictness on every compact positive subinterval up to H. For w sufficiently large, uniformly in the fields, 320 T<=s/2. Hence (1+s)(1-64T)>=1+192 T, with a strict gain if some weak field is nonzero. If all weak fields vanish the odd term vanishes and any nonzero strong field gives strict scalar gain. If all fields vanish use the strict parity-gated theorem unless delta=0.
+
+### Few weak fields, at least one weak
+
+Fix all counts except at one weak coordinate. If the remaining product of a_4 is negative, choose an odd absolute-count level, making P positive and M zero. If the remaining product of a_4 is positive and the remaining M is negative, choose the central level, making M nonnegative. Otherwise choose the extreme level. At a noncentral level choose the sign so the term linear in L is nonnegative. Then the output ratio before applying phi is at least 1. Since this coordinate is weak, the joint probability of the specified level and sign is at least
+```
+c_H=2/[D cosh(6H)(1+exp(12H))] > 0 .
+```
+Thus E_tilt W>=c_H. The denominator is at most 64. Since inf_{h>=H} S(h)>1 by continuity, strictness, and its limit at infinity, the scalar gain from the strong coordinates absorbs the factor 64/c_H when n is sufficiently large and the number of weak coordinates is bounded.
+
+### All fields strong
+
+Put b_i=tanh h_i>=.99. For delta>=0 each actual input mean is at least b_i. For delta<0 put t=|delta|, B=product_i b_i. The difference between b_i and the actual mean is
+```
+t (1-b_i^2) product_{j!=i} b_j / (1-t B).
+```
+Its sum over i is at most 2: the sum of (1-b_i) product_{j!=i} b_j is the probability of exactly one failure for independent Bernoulli trials with success probabilities b_j, bounded by 1-B. Therefore at most 22 of the actual means can be less than .9. For each remaining coordinate the Shannon entropy of the four-input count is at most four times the binary entropy at .05, by subadditivity before summation and entropy monotonicity under deterministic maps. This is <1 nat, whereas the fair single-column order-3/2 entropy is -2 log(D/64)>1 nat. The exceptional coordinate count entropies are at most log 5. Shannon subadditivity and monotonicity in Rényi order now give the strict fair comparison for sufficiently large n.
+
+Taking the largest of the finite cutoffs in these cases proves the theorem. The proof is analytical and has not been independently reviewed or Lean-checked. No result is asserted here at unrestricted parity support size with arbitrarily many fields, or with multiple interacting parity terms.
