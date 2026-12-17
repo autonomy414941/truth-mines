@@ -205,3 +205,10 @@ cut with neither a low-defect entrance nor a cheap pair path or a
 small-rank macro family. None of the arguments above settles that case.
 
 **Lean checkpoint:** [fork backup](https://github.com/autonomy414941/truth-mines/tree/backup/orbit-dense-transfer) verifies the bounded-set dense placement and the restricted short-fiber transfer across a word. Both use standard axioms only. The subcubic headline and the remaining mechanisms are not Lean-verified; no PR was opened.
+
+
+**Lean result:** [Ready PR #795](https://github.com/tomato414941/truth-mines/pull/795)
+proves uniform subcubic reset for dense orbit transfer, with no
+single-letter fiber bound. Scoped build, compiled axiom audit, and
+static gate passed. Unmerged. Continue with sparse retaining gates;
+general sparse orbit interactions remain unresolved.
