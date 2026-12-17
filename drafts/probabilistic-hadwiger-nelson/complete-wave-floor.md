@@ -553,3 +553,136 @@ This proves a uniform positive liminf in squares even for
 nonperiodic sequences of heights and phases. In particular
 no uniformity in the convergence of an irrational-orbit
 equidistribution average was assumed.
+
+## Independent heights, row orders and palette assignments on both sides
+
+**Theorem.** The uniform positive liminf defect bound above also
+holds if each side of each column may choose its own row height,
+three distinct colours, period-three order of those colours,
+vertical phase, and measurable width profile repeated on its rows.
+The two sides of each column use disjoint triples and continue to
+fill it with intervals anchored at the outside walls. The bounds
+\([9/5,2]\) on column widths and \([4/5,1]\) on side widths
+are retained.
+
+This removes any need for globally fixed triples, globally fixed
+cyclic orders, or a common height even between the two sides of
+one column. It does not cover nonperiodic row orders or shapes that
+are not wall-anchored intervals.
+
+### Different heights within a column
+
+If either side has height outside \([49/100,61/100]\),
+the single-palette estimates above supply a uniform floor;
+they do not depend on the opposite side. Suppose both heights
+\(H_A,H_B\) are active and distinct. In physical height
+coordinates the width on one side is complementary to the
+width on the other, almost everywhere. Therefore both width
+functions have both \(H_A\) and \(H_B\) as periods.
+
+If the ratio is irrational, a bounded measurable function
+with these periods is constant almost everywhere, by density
+of the group of periods and local \(L^1\) translation
+continuity. If the ratio in lowest terms is \(a/b\), then
+\(D=H_A/a=H_B/b\) is a common period by Bézout's identity.
+Both \(a,b\) are at least five: a nontrivial positive rational
+strictly between \(4/5\) and \(5/4\), in lowest terms, has
+numerator and denominator at least five. The bounds on the
+active heights place the ratio in that interval.
+In a row consisting of \(m\ge5\) repeats of length \(D\),
+each fibre of the reduction modulo \(D\) has at least
+\(\lfloor m/5\rfloor\ge m/10\) representatives in the
+first and last tenths of the row: these two ends form a
+single cyclic interval of length \(H/5\). Consequently
+at least a tenth of the measure of the height set where
+a given width is at least \(9/10\) occurs in the ends of
+each row of its own palette. For constant profiles the
+same assertion is immediate.
+
+At such an end, the intra-tile constraint has upper width
+at most \(\sqrt{1-(441/1000)^2}<899/1000\), since the
+farther row boundary is at distance at least
+\((9/10)(49/100)\). The squared-violation calculation
+in the middle height range therefore bounds the defect
+below by an absolute positive number per such height.
+Because the two widths sum to at least \(9/5\), at every
+physical height at least one is at least \(9/10\).
+The frequencies of their high-width sets over their
+respective periods thus sum to at least one, by averaging
+over long vertical windows. Their row-period remainders
+are uniformly bounded by \(61/100\); the positive
+per-column floor therefore holds on all sufficiently
+long windows, uniformly in the heights and profiles.
+
+### Changes of row order or of palette
+
+Among columns where both heights are equal and active,
+first consider an interface with matching triples on
+the two sides of the column decomposition, but opposite
+cyclic order in one palette across the interface.
+Matching that palette's colour to the adjacent column
+now gives the phase increment
+\((H+H')/(3H')\) modulo one, rather than
+\((H-H')/(3H')\). All possible increments form a compact
+subset of \((1/2,3/4)\); any rational there has reduced
+denominator at least three. Every orbit therefore hits
+the open arc \((-1/200,1/3+1/200)\) modulo one,
+whose length exceeds \(1/3\), in uniformly bounded time
+by the same compactness argument as before. At a hit,
+the source height is within \(3H'/200<1/100\) of a
+matching target row. Moving into it allows an interval
+of vertical displacements of length \(1/100\) and
+absolute size at most \(1/50\). The horizontal
+component is then greater than \(99/100\). At source
+heights where the other palette's width is at most
+\(49/50\), the cross-column overlap exceeds \(1/100\);
+at the other heights an intra-tile defect in that
+other palette follows as in the separated-height case.
+Thus whenever an opposite order occurs in the palette
+used to compare a column to its neighbour, that column
+has a uniform positive defect averaged over a bounded
+number of its source rows. If the orders agree, cyclic
+changes of the initial label are just changes of phase,
+as already allowed.
+
+If the left-palette triples differ across an interface
+between two active equal-within-column constructions,
+some colour is shared by the right side of the left
+column and the left side of the right column.
+Their tiles of this colour are anchored to the same
+wall, but on opposite sides. At each height of a source
+row of that colour, a matching target row is at vertical
+distance at most its row height \(H'\): the gaps between
+the target rows of that colour have length \(2H'\).
+Choose a vertical displacement interval of length
+\(1/100\) into the nearest matching row, all with
+magnitude at most \(62/100\); the target rows have
+length at least \(49/100\). Every corresponding
+positive horizontal component \(c\) is between \(3/4\)
+and \(1\). Two intervals of widths \(U,V\ge4/5\)
+anchored to opposite sides of a common wall give
+overlap of length \(\min(U,V,c,U+V-c)\ge3/5\)
+for this displacement. The source colour in question
+occupies one third of its palette's row heights. This
+gives a uniform positive lower bound in the left
+column over sufficiently long windows, independently
+of the target phase or row order.
+
+### Accounting
+
+A column with an inactive height, or with two different
+active heights, has its own defect lower bound. An
+interface between the other columns with changing
+triples supplies a lower bound in its left column.
+Every column not in or next to one of these categories
+has active equal-within-column heights and the same
+triples as both neighbours. If an applicable neighbour
+comparison reverses cyclic order, the preceding
+rotation argument gives a lower bound there; otherwise
+the previous variable-column-height theorem gives one.
+Thus every column either has a uniform floor or is
+next to a column with one. All estimates are uniform
+on sufficiently long vertical windows, including the
+degenerate-height cases from before, and the column
+widths are bounded above and below. This gives a
+uniform positive liminf over growing squares.
