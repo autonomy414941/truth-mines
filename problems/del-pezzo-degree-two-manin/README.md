@@ -1,0 +1,15 @@
+# Manin Upper Exponent for Smooth Del Pezzo Surfaces of Degree Two over Q
+
+Status: open
+
+## Target & External Benchmarks
+Establish the optimal Manin upper exponent $1 + \varepsilon$ unconditionally for **every** smooth del Pezzo surface of degree $2$ over $\mathbb{Q}$ in its anticanonical weighted projective model $X : y^2 = F(x_0, x_1, x_2) \subset \mathbb{P}(1, 1, 1, 2)$ ($F \in \mathbb{Z}[X_0, X_1, X_2]$ a smooth homogeneous quartic form), together with an unconditional **zero-excluded-subset** $O_\varepsilon(B^{1 + \varepsilon})$ bound on the minimal Picard-rank-$1$ Fermat double plane $x_0^4 + x_1^4 + x_2^4 = y^2$:
+- **Closest unconditional bounds:** N. Broberg, J. Number Theory 101 (2003), 195–207 ($B^{9/4 + \varepsilon}$); P. Salberger, Proc. LMS (3) 126(4) (2023), 1092–1133 ($B^{3/\sqrt{2} + \varepsilon} \approx B^{2.1213 + \varepsilon}$ over $\mathbb{Q}$, and announced $B^{11/6 + \varepsilon}$ when $X$ is split over $\mathbb{Q}$).
+- **Closest conditional bound:** J. Glas & L. Hochfilzer, `arXiv:2401.04759` (2024), Theorem 1.2 & Section 7: $N_U(B) \ll_{X, \varepsilon} B^{3/2 + \varepsilon}$ assuming the Elliptic Curve Rank Conjecture ($\operatorname{rank} E = o(\log N_E)$).
+- **Independence from Vojta / Bombieri–Lang:** Unlike surfaces of nonnegative Kodaira dimension ($\kappa \ge 0$), smooth del Pezzo surfaces have $\kappa = -\infty$ and anti-ample canonical class $K_X = -(-K_X)$, so Vojta's inequality without or with anticanonical normal-crossings boundary is vacuous for rational points; prior to this work Manin's conjecture (and the $B^{1+\varepsilon}$ upper bound) was unknown for any single smooth del Pezzo surface of degree $2$ over $\mathbb{Q}$ (Glas–Hochfilzer 2024, p. 2).
+
+## Planned Lean 4 Modules (`TruthMines/DelPezzoDegreeTwo/`)
+- `Model.lean`: `QuarticForm`, `SmoothQuartic`, Nullstellensatz `LossDP2`, `OnDP2`, `BaseSmall`, `WeightedSeparated`, `OffExceptional`, 3-chart permutation invariance, and $y = 0$ smooth plane-quartic bound `branch_locus_bound`.
+- `LineDeterminant.lean`: `ZMod (q^L)` Hensel polynomial square-root lift, $q^{N(N-1)/2}$ Vandermonde determinant vanishing ($N = 4(K + 1)$), UFD non-square root bound `line_locus_bound`, and uniform `curve_bound_dp2` + `extract_dp2`.
+- `Balance.lean`: `BatchDP2`, quadratic extension `IsTranscendenceBasis`, 3 ordinary logarithmic Kähler charts (`![b, c]`, `![a, c]`, `![a^2/c, b^2/c]`), placewise normalization, multi-prime relative-Jacobian contradiction, and `manin_degree_two_upper`.
+- `FermatDoublePlane.lean`: `fermatQuartic` ($X_0^4 + X_1^4 + X_2^4$), `fermatQuartic_smooth`, rational bitangent exclusion `fermatQuartic_offExceptional` (zero $\mathbb{Q}$-rational $(-1)$-curves), and `sum_three_fourth_powers_eq_square`.
