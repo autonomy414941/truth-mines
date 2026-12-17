@@ -135,7 +135,8 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 
 
 
-#717 3/2: flattening fails; noise and rank bounds 31ba9dd6.
+#717 3/2: noise/rank 31ba9dd6; Gaussian calibration local only.
+
 
 
 
