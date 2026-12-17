@@ -131,4 +131,4 @@ Paper proof pending independent review. Fixed n and 1<a<2: uniform is strictly o
 #717 updated (7b1c55a7): two-row dual proves finite four-adder at order 3/2 for small damped Fourier-l1, even with all XOR relations. Exact 128 column-moment checks and static gate passed; independent proof review and unrestricted correlated inputs remain open.
 
 
-#717 updated: certified weighted-spectrum two-row dual. The linear tangent test and second-moment factorization both fail globally; the unrestricted cubic comparison remains open.
+#717 updated: exact counterexample to center-symmetrization of the two-row witness; this does not refute the witness or entropy conjecture. General correlated-input bound remains open.
