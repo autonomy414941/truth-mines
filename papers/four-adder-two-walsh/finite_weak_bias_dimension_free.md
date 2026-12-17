@@ -131,3 +131,99 @@ analytic, not Lean-verified.
 
 <!-- prior-art-terms: {"queries":["finite weak biases product mixture binary adder Gu Renyi Lindeberg Gaussian replacement fourth powers"],"declarations":[],"constants":[]} -->
 
+## An all-input strong-noise window at order 3/2
+
+For h=4 and alpha=3/2 there is an absolute c>0 with the following
+finite-input consequence of the preceding estimates. Let p0 be
+any law on the n-cube. Independently flip each sign with probability
+(1-rho)/2, and let p be the resulting law. If
+
+    0 <= rho <= c sqrt(log(n+1)/n),
+
+the ordinary four-summand entropy of p is at most the uniform value,
+strictly unless p is uniform. This concerns the strongly noised
+input, not monotonicity in rho or the unnoised conjecture. In
+particular it does not conflict with the specified-block
+flattening counterexample.
+
+More generally, fix M and use any latent law with ||B||_2<=M.
+At this order the theorem requires no rank, mean, or nondegeneracy
+condition: sufficiently small maximum coordinate bias, depending
+only on M, suffices. A quantitative version is that
+max_i |B_i|<=1/8 and
+
+    E sum_i B_i^4 < c0 exp(-122 M^2)
+
+suffice, for an absolute c0>0. Neither constant is optimized.
+
+### The diffuse case is near uniform, not an obstruction
+
+Let f be the density of the input mixture with respect to the fair
+cube, Q=E BB^T, and q=||Q||_F. Use two independent latent draws B,B'.
+Averaging over the fair cube gives the exact identity
+
+    1+||f-1||_2^2 = E_{B,B'} prod_i (1+B_i B'_i).
+
+The product is bounded by exp(B dot B'). The bounded Taylor bound
+exp(x)<=1+x+exp(M^2)x^2/2 for |x|<=M^2 gives
+
+    ||f-1||_2^2 <= ||E B||_2^2 + exp(M^2) q^2/2
+                <= q + exp(M^2) q^2/2.
+
+For the last step use Q >= (E B)(E B)^T in positive-semidefinite
+order and the monotonicity of squared Frobenius norm on that cone.
+Choose an absolute eta>0 such that eta+eta^2/2 <= (39/500)^2.
+If q<=eta exp(-M^2/2) the [unrestricted L2-neighborhood
+result](README.md#uniform-l2-neighborhood-with-no-density-or-marginal-bound)
+already supplies the strict finite conclusion, whenever f is not
+identically one. In the other case q^2>eta^2 exp(-M^2).
+
+### Tracking dependence on M
+
+In the replacement proof, for the finite column likelihood L and
+d_I<=1/2, one has |L-1|<=2d_I and |E(L-1)|<=d_I^2 by the missing
+mean-linear term and the elementary symmetric coefficient sums.
+Hence E L^2<=1+6d_I^2. The Gaussian replacement has second moment
+exp(2B_0 T_I+A S_I^2)<=exp(2d_I^2). Thus E H_I^2 <= exp(96 M^2)
+for all hybrids, and E U^2 satisfies the same bound. The proof of
+the replacement estimate can therefore use C_M=C exp(96 M^2)
+with an absolute C at this fixed arity and order. The single-site
+Taylor constants depend only on h and alpha, not on M.
+
+For the Gaussian lower bound, ||S||^2+sum ||B_r||^2<=20 M^2, so
+exp(-10M^2)<=w_I<=exp(10M^2) for kappa in [0,1]. Also E R_kappa<=
+exp(10M^2) by the same Gaussian mgf. In the displayed
+Cauchy-Schwarz argument, the second factor squared is at most
+sqrt(3) A exp(5M^2), since alpha=3/2. Squaring the first-moment
+test and integrating the Gaussian derivative supplies
+c_M >= c' exp(-25M^2) with an absolute c'>0. Therefore outside the
+L2 ball the proved lower bound on W_bin-1 is positive provided
+
+    C exp(96M^2) E sum_i B_i^4 < c' eta^2 exp(-26M^2),
+
+as claimed.
+
+For independent sign noise on an arbitrary p0, take B=rho X with
+X~p0; then M^2=n rho^2 and E sum_i B_i^4=n rho^4. For sufficiently
+small absolute beta>0, setting rho^2<=beta log(n+1)/n gives
+
+    n rho^4 exp(122 n rho^2)
+      <= beta^2 log(n+1)^2 (n+1)^(122 beta)/n < c0
+
+uniformly for all integers n>=1. Indeed the expression after dividing
+by beta^2 is uniformly bounded for beta<=1/244. Decrease beta also
+to ensure rho<=1/8. This proves the stated window. The same
+substitution permits coordinate-dependent retention factors,
+with M^2 equal to their sum of squares and fourth error their
+sum of fourth powers.
+
+The small-L2 proof alone guarantees a retention window c/sqrt(n)
+by its uniform envelope on B dot B'; this combination gives the
+logarithmic improvement. We are not asserting an optimal noise
+threshold or using a monotonicity hypothesis beyond the proved
+window. The Gaussian and L2 inputs are separate results in this
+draft; the stitching and quantitative bound are analytic and
+await independent review.
+
+<!-- prior-art-terms: {"queries":["Gu binary adder Renyi finite entropy four summands strong noise sqrt log n retention input"],"declarations":[],"constants":[]} -->
+
