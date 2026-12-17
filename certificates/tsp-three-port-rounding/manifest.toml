@@ -1459,3 +1459,10 @@ kind = "positive"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_full_four_port.py"]
 timeout_seconds = 45
 expect_stdout_contains = ["PASS fully mixed port-order subdivisions 28 216 4/3"]
+
+[[claims.checks]]
+name = "uniform-vertex-cycle-substitution-classification"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_tsp_uniform_cycle_substitution.py"]
+timeout_seconds = 45
+expect_stdout_contains = ["PASS universal parity states 4 8", "PASS universal parity states 5 16", "PASS strict and tight cycle-substitution obstructions"]
