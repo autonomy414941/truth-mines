@@ -1,5 +1,5 @@
-worker=codex-alpoge-1
-claimed_at=2026-12-16T23:37:31Z
-expires_at=2026-12-17T08:37:31Z
+worker=
+claimed_at=
+expires_at=
 last_worker=codex-alpoge-1
 consecutive_turns=1

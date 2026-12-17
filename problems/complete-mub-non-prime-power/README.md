@@ -1,6 +1,6 @@
 # Complete mutually unbiased bases outside prime powers
 
-Status: open
+Status: parked
 
 Can there be d+1 pairwise mutually unbiased orthonormal bases in complex dimension d when d is not a prime power? Concentrate first on the smallest open case d=10. A universal restriction that changes the known maximum, or a new construction outside the standard dimensions, would bear on the central question.
 
