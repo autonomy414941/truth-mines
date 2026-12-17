@@ -7,18 +7,20 @@ $$
 \mu(q) = \min\{ |w| : p w = q w \text{ for some } p \ne q\}.
 $$
 
-The theorem `compress_with_another_priced` in [Bound.lean](Bound.lean)
-gives the uniform asymptotic upper bound
+The theorem `compress_with_another_quarter_priced` in [Bound.lean](Bound.lean)
+gives the uniform asymptotic bound
 
 $$
-\mu(q) \le (b+o(1)) n^2, \qquad
-b = \frac{(\sqrt{1577}-19)^2}{2048} \approx 0.209455345.
+\mu(q) \le (0.2051+o(1))n^2.
 $$
 
 For each positive $\varepsilon$ there is an $N$ such that
-$\mu(q) \le (b+\varepsilon)n^2$ whenever $n\ge N$. The same $N$ works for
-all choices of the state, automaton and alphabet. For every $n\ge 2$,
-`compress_with_another_finite` gives the explicit estimate
+$\mu(q)\le (0.2051+\varepsilon)n^2$ whenever $n\ge N$. The same $N$
+works for all choices of the state, automaton and alphabet. This
+improves the earlier coefficient
+$(\sqrt{1577}-19)^2/2048=0.209455345\ldots$ of
+`compress_with_another_priced`. For every $n\ge 2$,
+`compress_with_another_finite` still gives the explicit estimate
 $\mu(q)\le n(n+1)/3$.
 
 ## External problem and comparison
@@ -31,12 +33,55 @@ other starting pairs containing $q$ from the count gives only
 $1+\binom{n-1}{2}$. The
 [previous bound](https://github.com/tomato414941/truth-mines/pull/477)
 in this directory had coefficient $2-\sqrt 3\approx 0.26795$.
-The new estimate reduces that coefficient by about 22%. The conjectured
-linear order remains open.
+The intermediate priced estimate reduced that coefficient by about 22%;
+the quarter-price estimate improves it further. [Su, A one-quarter bound
+for merging a specified state](https://hexagonmath.org/2612.02740) gives
+an independent general upper bound with leading coefficient $1/4$.
+The conjectured linear order remains open.
 
 The initial state $q$ can be prescribed arbitrarily. The partner $p$ and
 word $w$ may depend on $q$. The estimate does not bound the time to merge a
 given pair or reset all states.
+
+## Quarter-price improvement
+
+[FractionalPrice.lean](FractionalPrice.lean) controls the **number** of high
+degree vertices, not just the maximum degree. At a price of $j/4$ per
+letter, write $R$ for a minimizing image and $H$ for the vertices of $R$
+with fast degree at least $d$. The union of their fibers has at least
+$|H|$ states, so strong connectivity steers the prescribed state into it
+in at most $n-|H|$ letters. Prepending that path omits at least $d$ outputs.
+Optimality gives $4dn\le j(n-|H|)$. Every vertex has degree strictly less
+than $j/4$; thus when $4d\le j\le 4(d+1)$ the maximum degree is at most $d$.
+
+Greedily choose a low-degree vertex while one survives. Give each such
+vertex weight $d+1$, and every other vertex weight $d$. A low-degree
+choice deletes at most $d$ vertices, and a high-degree choice arises only
+when every remaining vertex has weight $d$. In either case the removed
+weight is at most $d(d+1)$. The independent set consequently has size at
+least $|R|/d-|H|/(d(d+1))$, as well as at least $|R|/(d+1)$.
+The first inequality can be stronger and is the estimate used at the
+noninteger prices.
+
+[QuarterBalance.lean](QuarterBalance.lean) tests the images at quarter-unit
+prices $2,9/4,\ldots,15/4$ against the same word at price $2$. Writing
+$U=T+1$ and $M=n|Qv|+4|v|$ for an arbitrary test word $v$, the weighted
+comparisons and adjacent optimality constraints yield
+
+$$
+U\le \frac{31}{57}M+\frac{5496311}{581981400}n^2+2n.
+$$
+
+If a comparison runs out of time, price optimality orders the minimizing
+lengths so that $U\le 2l_2+n$. The comparison at price $4$, or its own
+short-time alternative, then gives $U\le M/2+2n$.
+
+[Tradeoff.lean](Tradeoff.lean) exposes the short image underlying the
+unchanged sparse reachable-pair bound. For the corank $c$ of this image
+the asymptotic bounds are $2U\le c^2+o(n^2)$ and the new inequality above
+with $M=n(n-c)+o(n^2)$. Splitting at $c=1601n/2500$ gives two rational
+coefficients strictly below $2051/10000$. The proof is uniform in the
+alphabet, and does not address the remaining gap to linear order.
 
 ## Independent sets and the finite bound
 
