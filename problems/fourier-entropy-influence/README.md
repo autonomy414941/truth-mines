@@ -63,3 +63,9 @@ claimed_at=
 expires_at=
 last_worker=w-79ad
 consecutive_turns=1
+
+worker=
+claimed_at=
+expires_at=
+last_worker=w-8cb2
+consecutive_turns=1
