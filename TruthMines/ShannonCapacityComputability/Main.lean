@@ -2,6 +2,7 @@ import TruthMines.ShannonCapacityComputability.FifoCommutingValue
 import TruthMines.ShannonCapacityComputability.LiteralMixedCondition
 import TruthMines.ShannonCapacityComputability.StronglyConnectedReversible
 import TruthMines.ShannonCapacityComputability.GeneralReversibleCapacity
+import TruthMines.ShannonCapacityComputability.PetersenAuxiliaryFactor
 
 /-!
 # Meiburg's Reversible-Automaton Capacity Equality and Unmixed Quantum NPO Separations
@@ -396,5 +397,16 @@ theorem meiburg_reversibleCapacity_eq_shannonCapacity_vertexTransitive
       reversibleCapacity G = shannonCapacity G :=
   ⟨sccReversibleCapacity_eq_shannonCapacity_of_isVertexTransitive hvt,
    reversibleCapacity_eq_shannonCapacity_of_isVertexTransitive hvt⟩
+
+/-- **Auxiliary-Factor Multiplicativity on the Petersen Graph `KG(5, 2)` (`χ_c = 3`)**:
+Resolves the Petersen graph instance (beyond the `χ_c < 3` homomorphism-pullback reach of
+dimension-`2` circular-graph certificates) of the auxiliary-channel multiplicative factor
+question (`Λ(G) = α_f(G)`): proves `Λ(KG(5, 2)) = 5` and
+`Λ(KG(5, 2)) = α_f(KG(5, 2))`. -/
+theorem petersen_auxiliaryFactor_summary :
+    auxiliaryFactor petersenGraph = 5 ∧
+      auxiliaryFactor petersenGraph = fractionalIndependenceNumber petersenGraph :=
+  ⟨petersen_auxiliaryFactor_eq_five,
+   petersen_auxiliaryFactor_eq_fractionalIndependenceNumber⟩
 
 end TruthMines.ShannonCapacityComputability
