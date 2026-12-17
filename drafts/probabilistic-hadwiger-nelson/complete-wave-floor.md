@@ -118,3 +118,134 @@ sequence that would imply a proper six-colouring by the
 finite-witness duality. This is a restriction of the proposed
 approximation route, not a lower bound for arbitrary
 periodic or arbitrary measurable six-colourings.
+
+## Allowing arbitrary row height and column stagger
+
+The sharp bound above is for the published family. The weaker
+uniform obstruction below also lets the row height and the
+adjacent-column vertical offset vary freely.
+
+**Theorem.** In the same two reflected palettes with three row
+labels apiece, let \(H>0\) and let the vertical phase of the
+\(i\)-th column be \(i\tau\) for any real \(\tau\). Keep
+\(9/10\le x\le1\), \(4/5\le r\le1\), and
+\(r(H-y)=r(y)\), \(r(y+H/2)=2x-r(y)\), with the wave heights and
+identities understood modulo the height period. Then the complete
+colouring has mean monochromatic unit-edge probability at least
+\(10^{-12}\). In particular varying \(H\) or \(\tau\), even
+by an unbounded or degenerating sequence, does not give defect
+tending to zero. The claimed constant is not an estimate of
+the optimum in this larger family.
+
+Write \(T=\{(v,y):0<y<H,\ 0<v<r(y)\}\). Each colour is a
+translate of its tile or reflected tile over the lattice
+\(\mathbb Z(2x,\tau)+\mathbb Z(0,3H)\). For each source tile,
+integrate the overlap with any chosen same-colour target tiles
+over the full circle of displacement directions, omitting other
+target tiles if desired. These contributions are nonnegative and
+add without multiplicity. The normalization factor for the six
+colours together is \(1/(2\pi xH)\), since the lattice has
+covolume \(6xH\), and the two tile types have equal angular
+integrals by reflection.
+
+Suppose first that \(1/4\le H\le5/8\). In an adjacent column,
+there is a same-colour copy of \(T\) at horizontal separation
+\(2x\) and a vertical separation of modulus \(h\le 3H/2\).
+By reflecting heights and displacement angles, it suffices to
+consider height shift \(h\ge0\). At a source height \(y\) and
+vertical displacement \(t\in[-1,1]\) directed into that column,
+the horizontal shift is \(c(t)=\sqrt{1-t^2}\). The target tile
+contains exactly the useful horizontal interval of length
+\((r(y)-2x+c(t))_+\) when \(h-y<t<h+H-y\): the apparent
+clipping by the target width is absent because the overlap is
+at most \(1/5<4/5\). On weighting by \(1/c(t)\) for angular
+integration, the kernel is
+\[
+ k_y(t)=\left(1-\frac{2x-r(y)}{\sqrt{1-t^2}}\right)_+ ,
+\]
+extended by zero outside \((-1,1)\). It is even and
+nonincreasing in \(|t|\). Its integral over an interval of
+length \(H\) is nonincreasing in the absolute value of the
+interval centre, as is seen by comparing the two end strips
+under a shift away from zero. Now
+\[
+ |h+H/2-y|\le 2H-y \qquad (0\le h\le3H/2,\ 0\le y\le H).
+\]
+Consequently the integrated adjacent-tile contribution is
+at least the one for a single copy at height shift \(3H/2\).
+We can use either sign for this reference shift, by reflection.
+
+Put \(f_H(y)=\sqrt{1-(H-y)^2}\) for \(0\le y\le H/2\).
+If \(r(y)-f_H(y)=g>0\), use a same-tile displacement of
+vertical size \(s\) in \([H-y-g/4,H-y]\), upward and
+horizontally left. Its overlap in the source horizontal
+coordinate has length at least \(g/2\): the horizontal
+component magnitude varies from \(f_H(y)\) by at most \(g/4\),
+and the shifted points have horizontal coordinate less than
+\(4/5\). Here \(g<1/4\) and \(|dc/ds|<1\) on the relevant
+interval. If instead \(f_H(y)-r(y)=g>0\), use source height
+\(y'=H/2-y\) for the reference adjacent tile at vertical shift
+\(-3H/2\). The symmetry gives \(r(y')=2x-r(y)\).
+Take downward vertical size \(s\) in
+\([H-y,H-y+g/4]\) and rightward horizontal size \(c(s)\).
+The target height is within \(g/4\) of \(H\), and the useful
+horizontal interval again has length at least \(g/2\):
+at the first endpoint its length is \(g\), and the horizontal
+size decreases by at most \(g/4\) over the interval. Endpoints
+of these intervals do not matter. In both cases the angular
+measure is at least the \(s\)-interval length. Thus the sum
+of same-tile and one adjacent-tile angular overlap integrals
+is at least
+\[
+ \frac18\int_0^{H/2}(r(y)-f_H(y))^2\,dy
+ \ \ge\ \frac1{32}\int_0^{H/2}
+       (2x-f_H(y)-f_H(H/2-y))^2\,dy .
+\]
+In the last step pair each height with its reflected half-period
+partner and use the elementary sum-of-squares inequality.
+
+With \(z=y/H\), the sum \(M_H(z)=f_H(Hz)+f_H(H/2-Hz)\)
+is symmetric around \(1/4\), and \(M_H''\le-2H^2\).
+Thus every value on \([7/32,9/32]\) exceeds every value on
+\([0,1/32]\) by at least
+\(H^2((7/32)^2-(1/32)^2)\ge3/1024\). On at least one
+of these two intervals the deviation from \(2x\) is everywhere
+at least \(3/2048\). The resulting normalized lower bound is
+\[
+ \overline p\ \ge\
+ \frac1{64\pi x}\cdot\frac1{32}\left(\frac3{2048}\right)^2
+ \ >\ 10^{-12}.
+\]
+
+For completeness the tails of the height range do not need angle
+optimization. In the following estimates, a vertical movement of
+size \(s\) has horizontal movement magnitude
+\(\sqrt{1-s^2}\); its angular measure is at least \(ds\).
+The source and target horizontal intervals have overlap at
+least \(4/5-\sqrt{1-s^2}\) whenever their horizontal base
+coordinates are the same.
+
+* If \(H\ge5/8\), use same-tile moves of size
+  \(s\in[61/100,62/100]\). The vertical overlap is at least
+  \(H/125\), and the horizontal overlap exceeds \(1/200\).
+* If \(H\le1/50\), there are at least \(1/(25H)\) multiples
+  \(s_0=3kH\) in \([18/25,9/10]\). For each such vertically
+  repeated same-colour tile use \(s\in[s_0,s_0+H/4]\).
+  These intervals are disjoint; vertical overlap is
+  at least \(3H/4\) and horizontal overlap exceeds \(1/10\).
+* If \(1/50<H<1/4\), take \(s_0=3H\lfloor1/(3H)\rfloor\).
+  If \(s_0\ge13/20\), use
+  \([s_0-H/10,s_0-H/20]\). Otherwise the floor is one
+  and \(H>1/6\); use \([s_0+19H/25,s_0+4H/5]\).
+  In both cases all \(s\) are at least \(5/8\), the
+  interval has length at least \(H/25\), and the vertical
+  and horizontal overlaps are at least \(H/5\) and
+  \(1/100\), respectively.
+
+All three estimates, after multiplying the overlap lengths by
+angular measure and dividing by \(2\pi xH\), are larger than
+\(10^{-12}\). As before, a partial wave with the same \(H,\tau,x,r\)
+and blank density \(\beta\) has defect plus \(2\beta\) at least
+this floor. No general six-colouring is assumed to have the two
+reflected palettes, the complementary width condition, or a
+fixed common row height.
