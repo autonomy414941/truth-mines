@@ -745,3 +745,25 @@ name = "reject-overstated-obstruction-dual"
 kind = "negative"
 argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_mixed_block_visits.py", "--negative"]
 timeout_seconds = 30
+
+[[claims]]
+id = "unequal-ladder-visits"
+summary = "Verify exact non-half-integral ladder endpoint laws and their indefinite thick extension."
+tier = "standard"
+
+[[claims.inputs]]
+path = "unequal_ladder_laws.json"
+sha256 = "d31414e45b9c5e855576f0529322b0d84494336595b21565816be009631e620f"
+
+[[claims.checks]]
+name = "unequal-ladder-laws"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_unequal_ladder_laws.py"]
+timeout_seconds = 30
+expect_stdout_contains = ["PASS six unequal ladder certificates and extension budgets"]
+
+[[claims.checks]]
+name = "reject-broken-ladder-row"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "{family_dir}/verify_unequal_ladder_laws.py", "--negative"]
+timeout_seconds = 30
