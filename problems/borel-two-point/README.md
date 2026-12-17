@@ -1,6 +1,6 @@
 # Borel two-point sets in the real plane
 
-Status: open
+Status: parked
 
 **Target.** Can a Borel subset of the plane meet every affine line
 in exactly two points? [He, Problem 5.1](https://arxiv.org/pdf/2608.26628#page=8)
@@ -79,3 +79,6 @@ analogue of the strip estimate for that average. Neither is proved.
 
 ## Incidence-density branch
 **Hand reduction only.** Average the two Borel point selections over the line-coordinate measure dm db on slopes |m|<=1 to get a locally finite measure nu. A radius-r ball has nu-mass O(r), by projecting it to the intercept axis and using multiplicity at most two. If nu-almost every point has positive upper 1-density, the positive-density points form a sigma-finite-length Borel core (5r covering at each bounded density threshold). Fubini for its fixed complement then gives full double coverage by that core in almost every direction, contradicting #745. So the missing central step is disparity: rule out a positive-incidence submeasure supported on zero-upper-1-density points using exact two-point incidences. Do not infer domination of individual directional measures by their average; delta_m averaged in m is the elementary counterexample to this abstract inference. Neither density lower bound nor an improvement to #745 is claimed.
+
+
+**Prior-art obstruction and reopening criterion.** Tasso, arXiv:2206.14044, Theorems 1.1 and 1.3, distinguishes finite integral-geometric measure with exponent p=1 from p>1. On the complement of the rectifiable core, typical projections of every finite supported measure are singular. In particular, each bounded restriction of the averaged count measure has a typical singular projection on that complement, while the directional counting measure there is lifted from Lebesgue intercept measure. Thus they are mutually singular in a typical direction, which is compatible with averaging (e.g. the measures delta_m). The paper cites Mattila's purely unrectifiable compact example with finite positive I_1. Uniformly bounded total line counts on compact pieces do not bound the partition supremum defining I_p. Reopen if the exact two-incidence constraint yields a nonzero absolutely continuous part of the posterior angle distribution specifically on the diffuse complement, or independently bounds I_p on a conull core for p>1. No such bound or machine-checked advance for the full problem is established.
