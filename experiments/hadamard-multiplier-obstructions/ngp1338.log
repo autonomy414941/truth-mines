@@ -1,0 +1,38 @@
+n 1338 cyclic subgroups found 15
+group (5, 222, 0, 1) vars 10
+  a vars 10 b vars 10 classes 5 a-ok 0 b-ok 0
+  candidates 0 verified 0 time 0.0s
+group (11, 222, 1, 1) vars 10
+  a vars 10 b vars 10 classes 5 a-ok 0 b-ok 0
+  candidates 0 verified 0 time 0.0s
+group (13, 74, 0, 1) vars 24
+  a vars 24 b vars 24 classes 12 a-ok 0 b-ok 0
+  candidates 0 verified 0 time 5.1s
+group (19, 222, 1, 1) vars 18
+  a vars 18 b vars 18 classes 9 a-ok 1152 b-ok 2304
+  candidates 0 verified 0 time 0.1s
+group (25, 111, 0, 1) vars 18
+  a vars 18 b vars 18 classes 9 a-ok 1152 b-ok 2304
+  candidates 0 verified 0 time 0.1s
+group (29, 222, 0, 1) vars 12
+  a vars 12 b vars 12 classes 6 a-ok 96 b-ok 192
+  candidates 0 verified 0 time 0.0s
+group (47, 222, 1, 1) vars 12
+  a vars 12 b vars 12 classes 6 a-ok 96 b-ok 192
+  candidates 0 verified 0 time 0.0s
+group (59, 74, 1, 1) vars 22
+  a vars 22 b vars 22 classes 11 a-ok 0 b-ok 0
+  candidates 0 verified 0 time 1.2s
+group (61, 222, 0, 1) vars 12
+  a vars 12 b vars 12 classes 6 a-ok 0 b-ok 0
+  candidates 0 verified 0 time 0.0s
+group (67, 222, 1, 1) vars 12
+  a vars 12 b vars 12 classes 6 a-ok 0 b-ok 0
+  candidates 0 verified 0 time 0.0s
+group (91, 74, 1, 1) vars 24
+  a vars 24 b vars 24 classes 12 a-ok 0 b-ok 0
+  candidates 0 verified 0 time 4.8s
+group (125, 74, 0, 1) vars 22
+  a vars 22 b vars 22 classes 11 a-ok 0 b-ok 0
+  candidates 0 verified 0 time 1.2s
+TOTAL 0
