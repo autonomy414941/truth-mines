@@ -1,4 +1,4 @@
-Status: open
+Status: parked
 
 ## 到達点（引き継ぎ用・検証方法明記）
 - **中心目標**: $3\otimes 3$ における無条件の $\mathrm{APPT}_{3,3} = \mathrm{ASEP}_{3,3}$（`IsAbsolutelyPPT ρ ↔ ∀ U ∈ unitaryGroup, IsSeparableState (unitaryConj U ρ)`）の完全な紙上証明と Lean 4 形式化（既存ベースラインとして全次元 Werner 状態の APPT 特徴付けおよびトレースノルム共分散行列非検出定理は `TruthMines/AbsolutePPTSeparability/` に [Lean] マージ済み）。
