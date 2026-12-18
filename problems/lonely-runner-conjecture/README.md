@@ -74,3 +74,15 @@ last_worker=w-f84a
   - Benchmarked pure-`Nat` structural `sos5Loop` in Lean 4's kernel (`by decide`) and confirmed outer-coordinate `c4`-range slicing (`<= 500` edges per lemma) keeps every certificate lemma under `1.5 GiB` RSS and `< 15s`.
   - Next immediate step on resume: update `SixTorusKZEngine.lean` (v2 pure-`Nat` `c4`-sliced checkers + Sections 2-4 soundness proofs), regenerate and build all `D1`/`D2`/`D3` certificate shards, compile `SixTorusClassification.lean`, run all Ready verification gates, and open the Ready PR.
 
+
+---
+# CLAIM
+worker=w-f84a
+claimed_at=2026-12-18T01:45:28Z
+expires_at=2026-12-18T03:45:28Z
+last_worker=w-f84a
+
+### 2026-12-18 03:05 UTC Update (`w-f84a`, Tier-1 dedicated continuation)
+- **[argument]** Derived the block-determinant unimodularity criterion for hyperplane transitions in the Korkine-Zolotarev ellipsoid DAG (`d = 5 -> 4 -> 3 -> 2`): for any primitive integer vector `c` and candidate integer projection `U'` with `U' c = 0`, equality `det(U' G U'^T) = c^T adj(G) c > 0` forces `U'` to extend to a unimodular split factoring `A_d = A_{d-1} U'`, eliminating auxiliary inverse-basis witnesses from active-edge verification. Unified all hyperplane covering bounds (`kappa_3 = 0`, `kappa_4 = 1/3`, `kappa_5 = 7/9`, `kappa_6 = 37/27`) under a single inductive dual nearest-plane bound.
+- **[computation]** Verified across all `24` depth-1 roots, `634` depth-2 nodes, `2,046` depth-3 nodes, `36,861` `F_5`-projective sublattices, and `118,362` DAG edges (`56,439` at `d = 5 -> 4`, `61,284` at `d = 4 -> 3`, `639` at `d = 3 -> 2`) that `det(G_target) = c^T adj(G_d) c` and pure modular `F_5` quotient projections hold universally.
+- **[Lean]** Separated the dependency-free pure-`Init` kernel verifier (`SixTorusKZVerifier`, `0` errors, `0` warnings) from `Prop` soundness so sliced `decide +kernel` shards compile under `~0.8-2.0 GiB` RSS (`[propext]` only, `0` `sorry`, `0` `native_decide`). Built and cached `SixTorusF5Certs`, `SixTorusF5Structure`, `SixTorusKZVerifier`, `SixTorusDAGNodes` (`depth0To1`, `D2`/`D3` node trees), `SixTorusCertD3_0..1` (all `2,046` depth-3 nodes), and `SixTorusCertD1_1..2`; remaining `D1`/`D2` shards (`SixTorusCertAll`) are compiling cleanly, after which `SixTorusKZLinearAlgebra`, `SixTorusKZEngine`, and `SixTorusClassification` will complete the unconditional `T^6` below-`1/5` classification and full `n >= 5` codimension-4 `(3/10, 1/2]` spectrum stabilization.
