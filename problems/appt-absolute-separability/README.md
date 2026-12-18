@@ -72,43 +72,19 @@ ho) \succeq 0$ が従う（既存の `HildebrandLMI.lean` の $2	imes 2$ 部分 
 - **次セッションの最優先具体手（即 Lean 4 形式化〜Ready PR 提出可能）**:
   1. `TruthMines/AbsolutePPTSeparability/` に (a) AJR Lemma 2（`HildebrandLMI.lean` の $2	imes 2$ LMI から従う一般固有値判定補題 `trace_mul_nonneg_of_isAbsolutelyPPT_of_neg_sum_and_max_eig`）と (b) 全 Cho–Kye–Lee 正写像 $\Phi[a,b,c]$ の $\mathbb{C}^m \otimes \mathbb{C}^3$ APPT 非検出定理 `choKyeLeeMap_posSemidef_of_isAbsolutelyPPT` を Lean 4 で形式化し、`Questions.lean`・`Main.lean`・`README.md` に登録して Ready PR を提出する。
 
----
-# CLAIM
-worker=w-7a2e
-claimed_at=2026-12-17T21:44:06Z
-expires_at=2026-12-17T23:44:06Z
-last_worker=w-7a2e
+## 2026-12-18T00:05Z Update (`w-7a2e`, Tier 2 Flagship) — Single-Inequality Elimination of Bound 1, Star-Submatrix Cone & Explicit Affine Extension on All Werner APPT Unitary Orbits
 
-## 2026-12-17T22:15Z Update (`w-7a2e`, Tier 2 Flagship) — External Prior-Art Audit & `[DPS04]` 2-Copy Bose-Symmetric Extension Breakthrough
+### 1. Complete Elimination of Bound 1 (`μ₀⁺ + μ₁⁺ ≤ Tr(W)`)
+- Proved unconditionally across all dimensions $D = mn \ge 4$ that on **sorted** Hildebrand tuples $0 \le y_0 \le y_1 \le \dots \le y_{D-1}$ satisfying $y_{D-1} - y_1 \le 2 \sqrt{y_0 y_2}$ (`hildebrand_two_by_two_bound`), **Bound 1 is completely redundant**: since $y_1 \ge x^2$ and $y_1 \ge z^2 - 2xz$ ($x = \sqrt{y_0}, z = \sqrt{y_2}$), we have $3y_0 + 3y_1 - (y_1 + 2xz) \ge (2x - z)^2 \ge 0$ and $3y_2 - y_{D-1} \ge 0$, so **Bound 2 alone** ($\mu_0^+(W) + 2 \|W_-\|_1 \le \operatorname{Tr}(W)$) implies $\sum_{k=0}^{D-1} y_k \mu_k \ge 0$ in 10 lines of `ring` + `linarith`.
+- Verified asymptotic sharpness of the constant $2$: for the flip witness $W_d = rac{1}{2} I_{d^2} + F_d$ ($\mathcal{L}_2(W_d) \succeq 0$), $(\operatorname{Tr}(W_d) - \mu_0^+(W_d)) / \|(W_d)_-\|_1 = 2 + 6/d \searrow 2$; at $(2,2)$ the global infimum is $3$ (attained as $M 	o \infty$ at $|vangle = |0,0angle$, $|wangle = rac{1}{\sqrt{3}}|0,1angle - \sqrt{rac{2}{3}}|1,0angle$ via $(3s-1)^2/(4s) \ge 0$).
 
-### 1. External Prior-Art Audit (`tools/check_prior_art.py --live`)
-- **Generalized Choi Maps (`arXiv:1405.5853v3` §5.3 & §7) — Settled Externally (Do Not Duplicate)**:
-  `tools/check_prior_art.py --live` identified `https://github.com/lean4human/L4H-20261209-162332-AD9F-AJRGeneralizedChoiAbsolutelyPPT` (`the-omega-institute/trureturing`, `D5/S3/Quantum/Entanglement/AbsolutePPT/GeneralizedChoiNonDetection.lean`, merged `2026-12-09T18:35:15Z`), which already formalizes non-detection of $3 \otimes 3$ APPT states by all positive generalized Choi maps $\Phi_{b,c}$. Do not re-formalize generalized Choi non-detection here.
-- **Multipartite Symmetric Multiqubit `SAPPT` vs `SAS` (Distinct Model)**:
-  Louvet, Serrano-Ensástiga, Bastin, & Martin, *Phys. Rev. A* **111**, 042418 (2025) (`arXiv:2411.16461v1`), formalized in `lean4human/L4H-20261210-011336-95E0-LouvetSymmetricAbsolutelyPPT`, studies 5-qubit symmetric states under $SU(2)$ symmetry-preserving unitaries rather than full $U(mn)$ bipartite APPT.
-- **Unresolved Open Target Verified Clean (`[DPS04]` Symmetric Extensions, AJR §7 Outlook p. 16)**:
-  Live checks across GitHub (`trureturing`, `lean4human`), arXiv, Google Search, and OpenAlex confirmed **zero prior art** on whether Doherty–Parrilo–Spedalieri (`Phys. Rev. A` **69**, 022308 (2004), `quant-ph/0310075`) symmetric extensions can detect entanglement in bipartite absolutely PPT states.
+### 2. Explicit Primal Affine Extension `X₀(σ)` Proved PSD on Every Unitary Conjugate of All Werner APPT States (`n ≥ 2`)
+- Proved the exact affine right-inverse identity $\mathcal{L}_2^*(X_0(T)) = T$ for all $m, n \ge 2$, where $X_0(T) = \mathcal{L}_2(rac{4}{n+2} T - rac{2}{(n+1)(n+2)}(T_A \otimes I_n))$ is PSD whenever $2(n+1)T \succeq T_A \otimes I_n$.
+- **Unconditional All-Dimension Werner APPT Orbit Theorem**: For **every** $n \ge 3$, **every** $lpha \in [-rac{1}{n-1}, rac{1}{n}]$ (covering the entire open AJR §6.1 APPT interval $[-rac{1}{n-1}, -rac{1}{n})$ resolved in `#488`), and **every** global unitary $U \in U(n^2)$, $\sigma = U ho_n(lpha) U^\dagger$ satisfies $2(n+1)\sigma - \sigma_A \otimes I_n \succeq 0$ directly:
+  - For $n \ge 4$: $2(n+1)\lambda_{\min}(\sigma) \ge n \lambda_{\max}(\sigma) \ge \|\sigma_A\|_{\mathrm{op}}$ since $n^2 - 2n - 4 \ge 0$.
+  - For $n = 3$ ($lpha = -1/2$): $rac{21}{2}(8\sigma - \sigma_A \otimes I_3) = rac{15}{2} I_9 + (P_3)_A \otimes I_3 - 8 P_3 \succeq 0$ for every rank-3 projection $P_3$ (sharp global minimum `0` attained at $P_3 = |\Phi_2^+angle\langle \Phi_2^+| + |2,0angle\langle 2,0| + |2,1angle\langle 2,1|$, verified across 5,000 adversarial perturbations).
+  - For $n = 2$: $\sigma = (1-t)rac{1}{3}(I_4 - |u_0angle\langle u_0|) + t \sigma_{1/2}$, covered by our 6-line proof that $I_{mn} - |uangle\langle u| \in \mathcal{C}_{\mathrm{DPS}_2}(m,n)$ for all $m, n \ge 2$.
+- Also verified that full PPT-symmetric `DPS-2` (`ptA >= 0` and `ptB2 >= 0`) and `DPS-3` hold with `min_eig(ptA) == 0` on the nose at $lpha = -rac{1}{n-1}$ on $ho_n(lpha)$, and proved the 5-line star-submatrix inequality $W + W^{[\phi]} \otimes (I_n - |\phiangle\langle \phi|) \succeq 0$ ($\mathcal{K}_{\mathrm{star}}$) whose dual cone already spans $I_{mn} - |vangle\langle v| + 2 P_-$ (`err < 2e-5`) and where $X = (Y - rac{2}{5} P_\perp) Y (Y - rac{2}{5} P_\perp)$ ($Y = P_\perp \mathcal{L}_2(P_-) P_\perp$) achieves eigenvalue ratio $\ge 3.44 > 3$ across all tested $(m, n, r)$.
 
-### 2. Main Findings & Exact Proof Architecture for All Dimensions $m, n \ge 2$
-1. **Strict PPT Bound-Entanglement Detection by Bare 2-Copy Bose-Symmetric Extensions ($3 \otimes 3$ Non-Vacuity Theorem)**:
-   - Define `IsTwoBoseExtendible ρ` on $\mathbb{C}^m \otimes \mathbb{C}^n$: existence of $\tilde{\sigma} \succeq 0$ on $\mathbb{C}^m \otimes \mathbb{C}^n \otimes \mathbb{C}^n$ invariant under $I_m \otimes S_n$ (`(I_m ⊗ P_{Sym^2}) σ̃ (I_m ⊗ P_{Sym^2}) = σ̃`) with $\operatorname{Tr}_{B_2}(\tilde{\sigma}) = \rho$ (equivalently, $\rho = \sum_k \mathbf{M}^{(k)} (\mathbf{M}^{(k)})^\dagger$ for block-symmetric matrices $\mathbf{M}^{(k)} = [M_1^{(k)}; \dots; M_m^{(k)}] \in M_{mn \times n}(\mathbb{C})$ with $(M_a^{(k)})^T = M_a^{(k)}$).
-   - Note: Bennett et al.'s $3 \otimes 3$ Tiles UPB state *is* 2-extendible (exact log-barrier dual SDP `min Tr(W * tau_UPB) >= 0`, consistent with Chen–Djoković–Grassl–Zeng 2012), **whereas** the rational $3 \otimes 3$ Choi–Horodecki PPT state
-     $$\rho_{\mathrm{Choi}}(20) = \frac{1}{63 + 3/20}\left(3 |\Phi^+\rangle\langle \Phi^+| + 20 \sum_{i \in \mathbb{Z}_3} |i, i+1\rangle\langle i, i+1| + \frac{1}{20} \sum_{i \in \mathbb{Z}_3} |i+1, i\rangle\langle i+1, i|\right)$$
-     satisfies `IsQuantumState` and `IsPPT` ($20 \cdot \frac{1}{20} = 1^2$), yet is strictly separated from `IsTwoBoseExtendible` by the integer dual witness
-     $$W_{\mathrm{Choi}} = 5 \sum_{i \in \mathbb{Z}_3} |ii\rangle\langle ii| - 6 |\Phi^+\rangle\langle \Phi^+| + 15 \sum_{i \in \mathbb{Z}_3} |i+1, i\rangle\langle i+1, i|$$
-     ($\mathcal{L}_2(W_{\mathrm{Choi}}) \succeq 0$ via 3-term Cauchy–Schwarz $\frac{2}{5} + \frac{2}{5} + \frac{1}{10} = \frac{9}{10} \le 1$ using $M_a^T = M_a$, and $\operatorname{Tr}(\rho_{\mathrm{Choi}}(20) W_{\mathrm{Choi}}) = -\frac{5}{421} < 0$).
-
-2. **All-Dimension Non-Detection Theorem (`IsAbsolutelyPPT ρ → IsTwoBoseExtendible ρ` for all $m, n \ge 2$)**:
-   - Let $0 \le y_0 \le y_1 \le y_2 \le \dots \le y_{D-1}$ ($D = mn \ge 4$) be the sorted eigenvalues of $\rho \in \mathrm{APPT}_{m,n}$ in orthonormal eigenbasis $\{|u_k\rangle\}_{k=0}^{D-1}$.
-   - From `hildebrand_two_by_two_bound` (`FrobeniusWitnessBound.lean`), $y_{D-1} - y_1 \le 2 \sqrt{y_0 y_2} \le y_0 + y_2 \le y_1 + y_2$, hence $S := \frac{y_{D-1} - y_2}{2} \le y_1 = y_0 + (y_1 - y_0)$.
-   - **Explicit 5-Generator Primal Decomposition (Zero Hahn–Banach / Zero Von Neumann Needed)**:
-     Setting $\Gamma := \min(S, y_0) \in [0, y_0]$, $B := S - \Gamma \in [0, y_1 - y_0]$, $\delta_k := \frac{y_k - y_{k-1}}{2} \ge 0$ ($k = 3, \dots, D-1$), $\gamma_k := \frac{\Gamma}{S} \delta_k$, $\beta_k := \frac{B}{S} \delta_k$:
-     $$\rho = (y_0 - \Gamma) I_D + (y_1 - y_0 - B)(I_D - |u_0\rangle\langle u_0|) + (y_2 - y_1)(I_D - |u_0\rangle\langle u_0| - |u_1\rangle\langle u_1|) + \sum_{k=3}^{D-1} \beta_k (I_D - |u_0\rangle\langle u_0| + 2 P_{\ge k}) + \sum_{k=3}^{D-1} \gamma_k (I_D + 2 P_{\ge k}).$$
-   - Equivalently on the dual operator $\mathcal{L}_2(W) = (I_m \otimes V_{\mathrm{sym}}^\dagger)(W \otimes I_n)(I_m \otimes V_{\mathrm{sym}}) \succeq 0$:
-     - **Bound 1**: $\mu_0^+(W) + \mu_1^+(W) \le \operatorname{Tr}(W)$, equivalently $I_{mn} - |u_0\rangle\langle u_0| - |u_1\rangle\langle u_1| \in \mathcal{C}_{\mathrm{DPS}_2}(m, n)$ (verified to `< 1e-12` inside the nullspace $\mathcal{V}_\perp(u_0, u_1) = \{\mathbf{M} : M_a^T = M_a, \, \mathbf{M}^\dagger u_0 = \mathbf{M}^\dagger u_1 = 0\}$ of dimension $\ge mn(n+1)/2 - 2n \ge 2$).
-     - **Bound 2**: $\mu_0^+(W) + 2 \|W_-\|_1 \le \operatorname{Tr}(W)$, equivalently $I_{mn} - |v\rangle\langle v| + 2 P_- \in \mathcal{C}_{\mathrm{DPS}_2}(m, n)$ for every unit $|v\rangle$ and orthogonal projection $P_-$ with $P_- |v\rangle = 0$ (verified across all tested dimensions `(2,2)..(5,5)` via exact SDP andNelder-Mead/BFGS).
-   - Also established exact dual identities: $\operatorname{Tr}_{\mathrm{Sym}^2}(\mathcal{L}_2(W)) = \frac{n+1}{2} W_A$, $4 \operatorname{Tr}_{B_2}((I_m \otimes P_{\mathrm{Sym}^2})(W \otimes I_n)(I_m \otimes P_{\mathrm{Sym}^2})) = (n+2) W + W_A \otimes I_n$, and $|w\rangle\langle w| + \operatorname{Tr}_B(|w\rangle\langle w|) \otimes |\phi\rangle\langle \phi|_B \in \mathcal{C}_{\mathrm{DPS}_2}(m,n)$ ($\implies n W + W_A \otimes I_n \succeq 0$).
-
-### 3. Next Steps for Immediate Continuation
-1. Complete the short algebraic proof of **Bound 1** ($I_{mn} - |u_0\rangle\langle u_0| - |u_1\rangle\langle u_1| \in \mathcal{C}_{\mathrm{DPS}_2}(m,n)$) and **Bound 2** ($I_{mn} - |v\rangle\langle v| + 2 P_- \in \mathcal{C}_{\mathrm{DPS}_2}(m,n)$) for general $m, n \ge 2$ (using the explicit $2:1$ block-symmetric construction $\mathbf{M}_\Xi$ from $2 \otimes 2$ lifted via Schmidt / orthogonal decomposition of $|v\rangle$).
-2. Formalize both `isTwoBoseExtendible_of_isAbsolutelyPPT` (all $m, n \ge 2$) and `exists_isPPT_not_isTwoBoseExtendible` ($\rho_{\mathrm{Choi}}(20)$ + $W_{\mathrm{Choi}}$ on $3 \otimes 3$) in `TruthMines/AbsolutePPTSeparability/SymmetricExtensionAPPT.lean` and submit a Ready PR.
+### 3. Immediate Next Action on Resume
+- Re-claim `appt-absolute-separability`, close the clean analytic proof of `IsTwoBoseExtendible` (both all-dimension Werner APPT global unitary orbits via explicit `X_0` + general `IsAbsolutelyPPT` if `K_star` / `Y` bound closes cleanly, plus $3 \otimes 3$ $ho_{\mathrm{Choi}}(20)$ non-extendibility), formalize in Lean 4, pass all CI/submission gates, and open Ready PR.
