@@ -173,18 +173,18 @@ lemma prefix_chain_of_mem {S : Finset α} {u v a : α} {L : List α}
       · rcases ih hInRest hv with ⟨L₁, hLt, hSub⟩
         exact ⟨c :: L₁, by simp; omega, IsChain.step hx hInter hSub⟩
 
-/-- In any connected cycle family `S` with `2 ≤ S.card`, choosing a cycle `a ∈ S \ {r}` of
-maximum chain distance from a root `r ∈ S` yields a non-cut-cycle: `S.erase a` remains connected
-on `covered A (S.erase a)` and `movedSet A a` intersects `covered A (S.erase a)`. -/
-lemma exists_nonCut_cycle [DecidableEq α] {S : Finset α}
+/-- In any connected cycle family `S` with `2 ≤ S.card` and root `r ∈ S`, choosing a cycle
+`a ∈ S \ {r}` of maximum chain distance from `r` yields a non-cut-cycle `a ≠ r`: `S.erase a`
+remains connected on `covered A (S.erase a)` and `movedSet A a` intersects
+`covered A (S.erase a)`. -/
+lemma exists_nonCut_cycle_ne [DecidableEq α] {S : Finset α}
     (hSingle : ∀ c ∈ S, IsSingleCycle A c)
     (hCard : 2 ≤ S.card)
-    (hConn : ∀ x ∈ covered A S, ∀ y ∈ covered A S, ReachOn A S x y) :
-    ∃ a ∈ S,
+    (hConn : ∀ x ∈ covered A S, ∀ y ∈ covered A S, ReachOn A S x y)
+    {r : α} (hr : r ∈ S) :
+    ∃ a ∈ S, a ≠ r ∧
       (∀ x ∈ covered A (S.erase a), ∀ y ∈ covered A (S.erase a), ReachOn A (S.erase a) x y) ∧
       (movedSet A a ∩ covered A (S.erase a)).Nonempty := by
-  have hSNonempty : S.Nonempty := Finset.card_pos.mp (by omega)
-  rcases hSNonempty with ⟨r, hr⟩
   have hEraseNonempty : (S.erase r).Nonempty := by
     apply Finset.card_pos.mp
     rw [Finset.card_erase_of_mem hr]; omega
@@ -218,7 +218,7 @@ lemma exists_nonCut_cycle [DecidableEq α] {S : Finset α}
       · have hMaxB : dist b ≤ dist a := haMax b (Finset.mem_erase.mpr ⟨hbR, hbS⟩)
         omega
     exact ⟨L, isChain_erase_of_not_mem hChain haNeR.symm hNotInL⟩
-  refine ⟨a, haS, ?_, ?_⟩
+  refine ⟨a, haS, haNeR, ?_, ?_⟩
   · intro x hx y hy
     rcases mem_covered_iff.mp hx with ⟨bx, hbx, hxMem⟩
     rcases mem_covered_iff.mp hy with ⟨byy, hby, hyMem⟩
@@ -233,6 +233,18 @@ lemma exists_nonCut_cycle [DecidableEq α] {S : Finset α}
     rcases Finset.mem_inter.mp hz with ⟨hzA, hzC⟩
     exact ⟨z, Finset.mem_inter.mpr
       ⟨hzA, mem_covered_iff.mpr ⟨c, Finset.mem_erase.mpr ⟨hcNeA, hcS⟩, hzC⟩⟩⟩
+
+/-- In any connected cycle family `S` with `2 ≤ S.card`, there exists a non-cut-cycle `a ∈ S`. -/
+lemma exists_nonCut_cycle [DecidableEq α] {S : Finset α}
+    (hSingle : ∀ c ∈ S, IsSingleCycle A c)
+    (hCard : 2 ≤ S.card)
+    (hConn : ∀ x ∈ covered A S, ∀ y ∈ covered A S, ReachOn A S x y) :
+    ∃ a ∈ S,
+      (∀ x ∈ covered A (S.erase a), ∀ y ∈ covered A (S.erase a), ReachOn A (S.erase a) x y) ∧
+      (movedSet A a ∩ covered A (S.erase a)).Nonempty := by
+  rcases Finset.card_pos.mp (by omega : 0 < S.card) with ⟨r, hr⟩
+  rcases exists_nonCut_cycle_ne hSingle hCard hConn hr with ⟨a, haS, _, hConn', hInter⟩
+  exact ⟨a, haS, hConn', hInter⟩
 
 /-- An irredundant connected finite family of proper coinciding cycles on `covered A S`. -/
 structure IsIrredundantConnected (A : Automaton Q α) (S : Finset α) : Prop where
@@ -325,14 +337,14 @@ lemma IsIrredundantConnected.toInv {S : Finset α} (H : IsIrredundantConnected A
     have hy' : y ∈ covered (invAutomaton A) T := by rwa [covered_invAutomaton hSingleT]
     exact (reachOn_invAutomaton_iff hSingleT).mp (hConnT y hy' x hx')
 
-lemma IsIrredundantConnected.peel [DecidableEq α] {S : Finset α}
-    (H : IsIrredundantConnected A S) (hCard : 3 ≤ S.card) :
-    ∃ a ∈ S,
+lemma IsIrredundantConnected.peel_ne [DecidableEq α] {S : Finset α}
+    (H : IsIrredundantConnected A S) (hCard : 3 ≤ S.card) {r : α} (hr : r ∈ S) :
+    ∃ a ∈ S, a ≠ r ∧
       IsIrredundantConnected A (S.erase a) ∧
       (movedSet A a ∩ covered A (S.erase a)).Nonempty ∧
       (covered A S \ covered A (S.erase a)).Nonempty ∧
       (covered A (S.erase a) \ movedSet A a).Nonempty := by
-  rcases exists_nonCut_cycle H.single (by omega) H.conn with ⟨a, haS, hConn', hInter⟩
+  rcases exists_nonCut_cycle_ne H.single (by omega) H.conn hr with ⟨a, haS, haNeR, hConn', hInter⟩
   have hSubS' : S.erase a ⊂ S := Finset.erase_ssubset haS
   have hCardS' : 2 ≤ (S.erase a).card := by
     rw [Finset.card_erase_of_mem haS]; omega
@@ -426,10 +438,76 @@ lemma IsIrredundantConnected.peel [DecidableEq α] {S : Finset α}
     rcases (H.single c hcS).exists_lt_iterStep_eq hx hy with ⟨t, _, hEq⟩
     exact ⟨List.replicate t c, wordIn_replicate (Finset.mem_singleton_self c) t,
       by rw [eval_replicate, hEq]⟩
-  refine ⟨a, haS, ?_, hInter, hSdiffPos, hUdiffPos⟩
+  refine ⟨a, haS, haNeR, ?_, hInter, hSdiffPos, hUdiffPos⟩
   exact ⟨fun c hc => H.single c (Finset.mem_of_mem_erase hc),
     fun b hb c hc => H.coincide b (Finset.mem_of_mem_erase hb) c (Finset.mem_of_mem_erase hc),
     hProper', hConn', hIrred'⟩
+
+lemma IsIrredundantConnected.peel [DecidableEq α] {S : Finset α}
+    (H : IsIrredundantConnected A S) (hCard : 3 ≤ S.card) :
+    ∃ a ∈ S,
+      IsIrredundantConnected A (S.erase a) ∧
+      (movedSet A a ∩ covered A (S.erase a)).Nonempty ∧
+      (covered A S \ covered A (S.erase a)).Nonempty ∧
+      (covered A (S.erase a) \ movedSet A a).Nonempty := by
+  rcases Finset.card_pos.mp (by omega : 0 < S.card) with ⟨r, hr⟩
+  rcases H.peel_ne hCard hr with ⟨a, haS, _, H', hInter, hSdiff, hUdiff⟩
+  exact ⟨a, haS, H', hInter, hSdiff, hUdiff⟩
+
+/-- Single-state routing inside `covered A S'` uses at most `(covered A S').card - 1` letters. -/
+lemma exists_shortest_reachOn_le {S' : Finset α}
+    (hSingle' : ∀ c ∈ S', IsSingleCycle A c)
+    (hConn' : ∀ x ∈ covered A S', ∀ y ∈ covered A S', ReachOn A S' x y)
+    {u v : Q} (hu : u ∈ covered A S') (hv : v ∈ covered A S') :
+    ∃ w : List α, WordIn (↑S' : Set α) w ∧
+      w.length ≤ (covered A S').card - 1 ∧
+      A.eval u w = v := by
+  let good : Set ℕ :=
+    {n | ∃ w : List α, w.length = n ∧ WordIn (↑S' : Set α) w ∧ A.eval u w = v}
+  have hNonempty : good.Nonempty := by
+    rcases hConn' u hu v hv with ⟨w, hw, hEval⟩
+    exact ⟨w.length, w, rfl, hw, hEval⟩
+  rcases Nat.sInf_mem hNonempty with ⟨best, hBestLen, hwBest, hDstBest⟩
+  refine ⟨best, hwBest, ?_, hDstBest⟩
+  by_contra hGt
+  have hPosCard : 1 ≤ (covered A S').card := Finset.card_pos.mpr ⟨u, hu⟩
+  have hLtLen : (covered A S').card < best.length + 1 := by omega
+  have prefix_mem : ∀ i : Fin (best.length + 1),
+      A.eval u (best.take i.val) ∈ covered A S' := by
+    intro i
+    have hTakeIn : WordIn (↑S' : Set α) (best.take i.val) :=
+      fun c hc => hwBest c (List.mem_of_mem_take hc)
+    exact eval_mem_covered hSingle' hu hTakeIn
+  have hCardLt :
+      Fintype.card {z : Q // z ∈ covered A S'} < Fintype.card (Fin (best.length + 1)) := by
+    rw [Fintype.card_coe, Fintype.card_fin]
+    exact hLtLen
+  obtain ⟨i, j, hne, hEqSub⟩ :=
+    Fintype.exists_ne_map_eq_of_card_lt
+      (fun idx : Fin (best.length + 1) => ⟨A.eval u (best.take idx.val), prefix_mem idx⟩) hCardLt
+  have hEqState : A.eval u (best.take i.val) = A.eval u (best.take j.val) :=
+    congrArg Subtype.val hEqSub
+  have splice : ∀ {lo hi : ℕ}, lo < hi → hi ≤ best.length →
+      A.eval u (best.take lo) = A.eval u (best.take hi) → False := by
+    intro lo hi hlt hhi hSame
+    let shorter := best.take lo ++ best.drop hi
+    have hShorterIn : WordIn (↑S' : Set α) shorter :=
+      wordIn_append (fun c hc => hwBest c (List.mem_of_mem_take hc))
+        (fun c hc => hwBest c (List.mem_of_mem_drop hc))
+    have hEvalShorter : A.eval u shorter = A.eval u best := by
+      dsimp [shorter]
+      rw [Automaton.eval_append, hSame, ← Automaton.eval_append, List.take_append_drop]
+    have hShorterLen : shorter.length < best.length := by
+      dsimp [shorter]
+      rw [List.length_append, List.length_take_of_le (by omega), List.length_drop]
+      omega
+    have hLeMin : sInf good ≤ shorter.length :=
+      Nat.sInf_le ⟨shorter, rfl, hShorterIn, hEvalShorter.trans hDstBest⟩
+    omega
+  rcases lt_trichotomy i.val j.val with hlt | hEq | hgt
+  · exact splice hlt (Nat.le_of_lt_succ j.isLt) hEqState
+  · exact hne (Fin.ext hEq)
+  · exact splice hgt (Nat.le_of_lt_succ i.isLt) hEqState.symm
 
 /-- Escape `movedSet A a ∩ U'` into `U' \ movedSet A a` using only `S'`-words of length at most
 `(movedSet A a ∩ U').card`. -/
@@ -888,6 +966,249 @@ theorem IsIrredundantConnected.pair_routing [DecidableEq α] :
         refine ⟨w₁ ++ w₂ ++ w₃, wordIn_append (wordIn_append hw₁ hw₂S) hw₃, ?_, ?_⟩
         · simp only [List.length_append]; omega
         · rw [Automaton.image_append, Automaton.image_append, hImg₁, hImg₂, hImg₃]
+
+/-- **Two-Leaf Duality Reduction (`|S| ≥ 3 → |S| = 2` at `2 M - 3`)**:
+If every two-cycle gadget `TwoCycleSetup A a b` routes unordered pairs in at most
+`2 * |S_a ∪ S_b| - 3` letters, then every irredundant connected proper coinciding-cycle family `S`
+routes every unordered pair in `covered A S` to every unordered pair in `covered A S` in at most
+`2 * (covered A S).card - 3` letters. -/
+theorem IsIrredundantConnected.pair_routing_of_twoCycleBound [DecidableEq α]
+    (hTwoCycle : ∀ {a b : α}, TwoCycleSetup A a b → ∀ {p q r s : Q},
+      p ∈ movedSet A a ∪ movedSet A b → q ∈ movedSet A a ∪ movedSet A b → p ≠ q →
+      r ∈ movedSet A a ∪ movedSet A b → s ∈ movedSet A a ∪ movedSet A b → r ≠ s →
+      ∃ w : List α, WordIn ({a, b} : Set α) w ∧
+        w.length ≤ 2 * (movedSet A a ∪ movedSet A b).card - 3 ∧
+        A.image ({p, q} : Finset Q) w = {r, s}) :
+    ∀ {m : ℕ} {S : Finset α}, S.card = m → S.Nonempty → IsIrredundantConnected A S →
+      ∀ {p q r s : Q},
+        p ∈ covered A S → q ∈ covered A S → p ≠ q →
+        r ∈ covered A S → s ∈ covered A S → r ≠ s →
+        ∃ w : List α, WordIn (↑S : Set α) w ∧
+          w.length ≤ 2 * (covered A S).card - 3 ∧
+          A.image ({p, q} : Finset Q) w = {r, s} := by
+  intro m
+  induction m using Nat.strong_induction_on with
+  | h m ih =>
+      intro S hCardEq hNonempty H p q r s hp hq hpq hr hs hrs
+      have hTwoLe : 2 ≤ m := hCardEq ▸ H.two_le_card hNonempty
+      by_cases hBase : m = 2
+      · have hCard2 : S.card = 2 := hCardEq.trans hBase
+        rcases Finset.card_eq_two.mp hCard2 with ⟨a, b, hab, rfl⟩
+        have haS : a ∈ ({a, b} : Finset α) := by simp
+        have hbS : b ∈ ({a, b} : Finset α) := by simp
+        have hCovPair : covered A {a, b} = movedSet A a ∪ movedSet A b := by
+          ext x; simp [covered]
+        have hDiffA : (movedSet A a \ movedSet A b).Nonempty := by
+          by_contra hEmpty
+          rw [Finset.not_nonempty_iff_eq_empty, Finset.sdiff_eq_empty_iff_subset] at hEmpty
+          have hEq : covered A {a, b} = movedSet A b := by
+            rw [hCovPair, Finset.union_eq_right.mpr hEmpty]
+          have hLt := H.proper b hbS
+          rw [hEq] at hLt
+          exact Nat.lt_irrefl _ hLt
+        have hDiffB : (movedSet A b \ movedSet A a).Nonempty := by
+          by_contra hEmpty
+          rw [Finset.not_nonempty_iff_eq_empty, Finset.sdiff_eq_empty_iff_subset] at hEmpty
+          have hEq : covered A {a, b} = movedSet A a := by
+            rw [hCovPair, Finset.union_eq_left.mpr hEmpty]
+          have hLt := H.proper a haS
+          rw [hEq] at hLt
+          exact Nat.lt_irrefl _ hLt
+        have hInterPos : 0 < (movedSet A a ∩ movedSet A b).card := by
+          rcases Finset.card_pos.mp (H.single a haS).card_pos with ⟨xa, hxa⟩
+          rcases Finset.card_pos.mp (H.single b hbS).card_pos with ⟨yb, hyb⟩
+          have hReach := H.conn xa (by rw [hCovPair]; exact Finset.mem_union_left _ hxa)
+            yb (by rw [hCovPair]; exact Finset.mem_union_right _ hyb)
+          rcases isChain_of_reachOn H.single haS hbS hxa hyb hReach with ⟨L, hChain⟩
+          rcases hChain.exists_ne_inter hab with ⟨c, hcMem, hcNeB, hInt⟩
+          have hcEqA : c = a := by
+            rcases Finset.mem_insert.mp hcMem with rfl | hcSingle
+            · rfl
+            · exact False.elim (hcNeB (Finset.mem_singleton.mp hcSingle))
+          subst hcEqA
+          exact Finset.card_pos.mpr (by simpa [Finset.inter_comm] using hInt)
+        rcases H.coincide a haS b hbS hInterPos with ⟨⟨qa, hqa, hArcA⟩, ⟨qb, hqb, hArcB⟩⟩
+        let setup : TwoCycleSetup A a b :=
+          ⟨H.single a haS, H.single b hbS, qa, hqa, hArcA, qb, hqb, hArcB, hDiffA, hDiffB⟩
+        rw [hCovPair] at hp hq hr hs ⊢
+        rcases hTwoCycle setup hp hq hpq hr hs hrs with ⟨w, hw, hLen, hImg⟩
+        refine ⟨w, ?_, hLen, hImg⟩
+        intro c hc
+        have hcSet : c ∈ ({a, b} : Set α) := hw c hc
+        simpa using hcSet
+      · have hThreeLe : 3 ≤ S.card := by omega
+        have hThreeCov : 3 ≤ (covered A S).card := H.three_le_covered hNonempty
+        have peel_target : ∀ {c : α}, c ∈ S →
+            IsIrredundantConnected A (S.erase c) →
+            (movedSet A c ∩ covered A (S.erase c)).Nonempty →
+            (covered A (S.erase c) \ movedSet A c).Nonempty →
+            r ∈ covered A (S.erase c) → s ∈ covered A (S.erase c) →
+            ∃ w : List α, WordIn (↑S : Set α) w ∧
+              w.length ≤ 2 * (covered A S).card - 3 ∧
+              A.image ({p, q} : Finset Q) w = {r, s} := by
+          intro c hcS H' hInter hOut hrU hsU
+          have hCardS' : (S.erase c).card = m - 1 := by
+            rw [Finset.card_erase_of_mem hcS]; omega
+          have hNonemptyS' : (S.erase c).Nonempty := Finset.card_pos.mp (by omega)
+          rcases entry_pair_le_two_mul hcS H.single H'.conn hInter hOut hp hq hpq
+            with ⟨p', hp', q', hq', hpq', w₁, hw₁, hLen₁, hImg₁⟩
+          rcases ih (m - 1) (by omega) hCardS' hNonemptyS' H' hp' hq' hpq' hrU hsU hrs
+            with ⟨w₂, hw₂, hLen₂, hImg₂⟩
+          have hw₂S : WordIn (↑S : Set α) w₂ :=
+            fun d hd => Finset.mem_of_mem_erase (hw₂ d hd)
+          have hSubCov : covered A (S.erase c) ⊆ covered A S := by
+            intro x hx
+            rcases mem_covered_iff.mp hx with ⟨d, hd, hxD⟩
+            exact mem_covered_iff.mpr ⟨d, Finset.mem_of_mem_erase hd, hxD⟩
+          have hCardSplit :
+              (covered A S \ covered A (S.erase c)).card + (covered A (S.erase c)).card =
+                (covered A S).card := by
+            have hInterEq : covered A S ∩ covered A (S.erase c) = covered A (S.erase c) :=
+              Finset.inter_eq_right.mpr hSubCov
+            have h := Finset.card_sdiff_add_card_inter (covered A S) (covered A (S.erase c))
+            rwa [hInterEq] at h
+          have hThreeU' : 3 ≤ (covered A (S.erase c)).card := H'.three_le_covered hNonemptyS'
+          refine ⟨w₁ ++ w₂, wordIn_append hw₁ hw₂S, ?_, ?_⟩
+          · simp only [List.length_append]; omega
+          · rw [Automaton.image_append, hImg₁, hImg₂]
+        have peel_source : ∀ {c : α}, c ∈ S →
+            IsIrredundantConnected A (S.erase c) →
+            (movedSet A c ∩ covered A (S.erase c)).Nonempty →
+            (covered A (S.erase c) \ movedSet A c).Nonempty →
+            p ∈ covered A (S.erase c) → q ∈ covered A (S.erase c) →
+            ∃ w : List α, WordIn (↑S : Set α) w ∧
+              w.length ≤ 2 * (covered A S).card - 3 ∧
+              A.image ({p, q} : Finset Q) w = {r, s} := by
+          intro c hcS H' hInter hOut hpU hqU
+          have hCardS' : (S.erase c).card = m - 1 := by
+            rw [Finset.card_erase_of_mem hcS]; omega
+          have hNonemptyS' : (S.erase c).Nonempty := Finset.card_pos.mp (by omega)
+          rcases exit_pair_le_two_mul H hcS H'.conn hInter hOut hr hs hrs
+            with ⟨u, hu, v, hv, huv, w₃, hw₃, hLen₃, hImg₃⟩
+          rcases ih (m - 1) (by omega) hCardS' hNonemptyS' H' hpU hqU hpq hu hv huv
+            with ⟨w₂, hw₂, hLen₂, hImg₂⟩
+          have hw₂S : WordIn (↑S : Set α) w₂ :=
+            fun d hd => Finset.mem_of_mem_erase (hw₂ d hd)
+          have hSubCov : covered A (S.erase c) ⊆ covered A S := by
+            intro x hx
+            rcases mem_covered_iff.mp hx with ⟨d, hd, hxD⟩
+            exact mem_covered_iff.mpr ⟨d, Finset.mem_of_mem_erase hd, hxD⟩
+          have hCardSplit :
+              (covered A S \ covered A (S.erase c)).card + (covered A (S.erase c)).card =
+                (covered A S).card := by
+            have hInterEq : covered A S ∩ covered A (S.erase c) = covered A (S.erase c) :=
+              Finset.inter_eq_right.mpr hSubCov
+            have h := Finset.card_sdiff_add_card_inter (covered A S) (covered A (S.erase c))
+            rwa [hInterEq] at h
+          have hThreeU' : 3 ≤ (covered A (S.erase c)).card := H'.three_le_covered hNonemptyS'
+          refine ⟨w₂ ++ w₃, wordIn_append hw₂S hw₃, ?_, ?_⟩
+          · simp only [List.length_append]; omega
+          · rw [Automaton.image_append, hImg₂, hImg₃]
+        rcases H.peel hThreeLe with ⟨c₁, hc₁S, H₁, hInter₁, hSdiff₁, hOut₁⟩
+        rcases H.peel_ne hThreeLe hc₁S with ⟨c₂, hc₂S, hc₂Ne, H₂, hInter₂, _, hOut₂⟩
+        by_cases hT₁ : r ∈ covered A (S.erase c₁) ∧ s ∈ covered A (S.erase c₁)
+        · exact peel_target hc₁S H₁ hInter₁ hOut₁ hT₁.1 hT₁.2
+        · by_cases hT₂ : r ∈ covered A (S.erase c₂) ∧ s ∈ covered A (S.erase c₂)
+          · exact peel_target hc₂S H₂ hInter₂ hOut₂ hT₂.1 hT₂.2
+          · by_cases hS₁ : p ∈ covered A (S.erase c₁) ∧ q ∈ covered A (S.erase c₁)
+            · exact peel_source hc₁S H₁ hInter₁ hOut₁ hS₁.1 hS₁.2
+            · by_cases hS₂ : p ∈ covered A (S.erase c₂) ∧ q ∈ covered A (S.erase c₂)
+              · exact peel_source hc₂S H₂ hInter₂ hOut₂ hS₂.1 hS₂.2
+              · have mem_moved_of_not_erase : ∀ {c : α} {x : Q},
+                    x ∈ covered A S → x ∉ covered A (S.erase c) → x ∈ movedSet A c := by
+                  intro c x hxCov hxNot
+                  rcases mem_covered_iff.mp hxCov with ⟨d, hdS, hxD⟩
+                  by_cases hdc : d = c
+                  · exact hdc ▸ hxD
+                  · exact False.elim (hxNot (mem_covered_iff.mpr
+                      ⟨d, Finset.mem_erase.mpr ⟨hdc, hdS⟩, hxD⟩))
+                have mem_erase_of_not_other : ∀ {x : Q},
+                    x ∈ covered A S → x ∉ covered A (S.erase c₂) →
+                    x ∈ covered A (S.erase c₁) ∧ x ∉ movedSet A c₁ := by
+                  intro x hxCov hxNot₂
+                  have hxC₂ : x ∈ movedSet A c₂ := mem_moved_of_not_erase hxCov hxNot₂
+                  have hxU₁ : x ∈ covered A (S.erase c₁) :=
+                    mem_covered_iff.mpr ⟨c₂, Finset.mem_erase.mpr ⟨hc₂Ne, hc₂S⟩, hxC₂⟩
+                  have hxNotC₁ : x ∉ movedSet A c₁ := fun hxC₁ =>
+                    hxNot₂ (mem_covered_iff.mpr
+                      ⟨c₁, Finset.mem_erase.mpr ⟨hc₂Ne.symm, hc₁S⟩, hxC₁⟩)
+                  exact ⟨hxU₁, hxNotC₁⟩
+                have route_private : ∀ {x₁ x₂ y₁ y₂ : Q},
+                    x₁ ∈ covered A S → x₁ ∉ covered A (S.erase c₁) →
+                    x₂ ∈ covered A S → x₂ ∉ covered A (S.erase c₂) →
+                    y₁ ∈ covered A S → y₁ ∉ covered A (S.erase c₁) →
+                    y₂ ∈ covered A S → y₂ ∉ covered A (S.erase c₂) →
+                    ∃ w : List α, WordIn (↑S : Set α) w ∧
+                      w.length ≤ 2 * (covered A S).card - 3 ∧
+                      A.image ({x₁, x₂} : Finset Q) w = {y₁, y₂} := by
+                  intro x₁ x₂ y₁ y₂ hx₁Cov hx₁Not hx₂Cov hx₂Not hy₁Cov hy₁Not hy₂Cov hy₂Not
+                  have hx₁C₁ : x₁ ∈ movedSet A c₁ := mem_moved_of_not_erase hx₁Cov hx₁Not
+                  have hy₁C₁ : y₁ ∈ movedSet A c₁ := mem_moved_of_not_erase hy₁Cov hy₁Not
+                  have ⟨hx₂U₁, hx₂NotC₁⟩ := mem_erase_of_not_other hx₂Cov hx₂Not
+                  have ⟨hy₂U₁, _⟩ := mem_erase_of_not_other hy₂Cov hy₂Not
+                  rcases (H.single c₁ hc₁S).exists_lt_iterStep_eq hx₁C₁ hy₁C₁ with ⟨t, htLt, hIter⟩
+                  rcases exists_shortest_reachOn_le H₁.single H₁.conn hx₂U₁ hy₂U₁
+                    with ⟨w₂, hw₂In, hw₂Len, hw₂Eval⟩
+                  let w₁ := List.replicate t c₁
+                  have hw₁In : WordIn (↑S : Set α) w₁ := wordIn_replicate hc₁S t
+                  have hw₂S : WordIn (↑S : Set α) w₂ :=
+                    fun d hd => Finset.mem_of_mem_erase (hw₂In d hd)
+                  have hEval₁ : A.eval x₁ (w₁ ++ w₂) = y₁ := by
+                    rw [Automaton.eval_append, eval_replicate, hIter,
+                      eval_eq_self_of_not_mem_covered hy₁Not hw₂In]
+                  have hEval₂ : A.eval x₂ (w₁ ++ w₂) = y₂ := by
+                    rw [Automaton.eval_append, eval_replicate,
+                      iterStep_eq_self_of_not_mem_movedSet A hx₂NotC₁ t, hw₂Eval]
+                  have hProperC₁ : (movedSet A c₁).card < (covered A S).card :=
+                    H.proper c₁ hc₁S
+                  have hSubCov₁ : covered A (S.erase c₁) ⊆ covered A S := by
+                    intro z hz
+                    rcases mem_covered_iff.mp hz with ⟨d, hd, hzD⟩
+                    exact mem_covered_iff.mpr ⟨d, Finset.mem_of_mem_erase hd, hzD⟩
+                  have hCardSplit₁ :
+                      (covered A S \ covered A (S.erase c₁)).card +
+                        (covered A (S.erase c₁)).card = (covered A S).card := by
+                    have hInterEq : covered A S ∩ covered A (S.erase c₁) =
+                        covered A (S.erase c₁) := Finset.inter_eq_right.mpr hSubCov₁
+                    have h := Finset.card_sdiff_add_card_inter (covered A S)
+                      (covered A (S.erase c₁))
+                    rwa [hInterEq] at h
+                  have hPosSdiff₁ : 1 ≤ (covered A S \ covered A (S.erase c₁)).card :=
+                    Finset.card_pos.mpr hSdiff₁
+                  refine ⟨w₁ ++ w₂, wordIn_append hw₁In hw₂S, ?_, ?_⟩
+                  · simp only [w₁, List.length_append, List.length_replicate]; omega
+                  · rw [image_pair_eq, hEval₁, hEval₂]
+                have split_pair : ∀ {u v : Q},
+                    u ∈ covered A S → v ∈ covered A S →
+                    ¬ (u ∈ covered A (S.erase c₁) ∧ v ∈ covered A (S.erase c₁)) →
+                    ¬ (u ∈ covered A (S.erase c₂) ∧ v ∈ covered A (S.erase c₂)) →
+                    (u ∉ covered A (S.erase c₁) ∧ v ∉ covered A (S.erase c₂)) ∨
+                    (v ∉ covered A (S.erase c₁) ∧ u ∉ covered A (S.erase c₂)) := by
+                  intro u v huCov hvCov hNot₁ hNot₂
+                  by_cases hu₁ : u ∈ covered A (S.erase c₁)
+                  · have hvNot₁ : v ∉ covered A (S.erase c₁) := fun hv₁ => hNot₁ ⟨hu₁, hv₁⟩
+                    have hv₂ : v ∈ covered A (S.erase c₂) :=
+                      mem_covered_iff.mpr ⟨c₁, Finset.mem_erase.mpr ⟨hc₂Ne.symm, hc₁S⟩,
+                        mem_moved_of_not_erase hvCov hvNot₁⟩
+                    have huNot₂ : u ∉ covered A (S.erase c₂) := fun hu₂ => hNot₂ ⟨hu₂, hv₂⟩
+                    exact Or.inr ⟨hvNot₁, huNot₂⟩
+                  · have hu₂ : u ∈ covered A (S.erase c₂) :=
+                      mem_covered_iff.mpr ⟨c₁, Finset.mem_erase.mpr ⟨hc₂Ne.symm, hc₁S⟩,
+                        mem_moved_of_not_erase huCov hu₁⟩
+                    have hvNot₂ : v ∉ covered A (S.erase c₂) := fun hv₂ => hNot₂ ⟨hu₂, hv₂⟩
+                    exact Or.inl ⟨hu₁, hvNot₂⟩
+                rcases split_pair hp hq hS₁ hS₂ with ⟨hpNot₁, hqNot₂⟩ | ⟨hqNot₁, hpNot₂⟩ <;>
+                  rcases split_pair hr hs hT₁ hT₂ with ⟨hrNot₁, hsNot₂⟩ | ⟨hsNot₁, hrNot₂⟩
+                · exact route_private hp hpNot₁ hq hqNot₂ hr hrNot₁ hs hsNot₂
+                · rcases route_private hp hpNot₁ hq hqNot₂ hs hsNot₁ hr hrNot₂
+                    with ⟨w, hw, hLen, hImg⟩
+                  exact ⟨w, hw, hLen, by simpa [Finset.pair_comm] using hImg⟩
+                · rcases route_private hq hqNot₁ hp hpNot₂ hr hrNot₁ hs hsNot₂
+                    with ⟨w, hw, hLen, hImg⟩
+                  exact ⟨w, hw, hLen, by simpa [Finset.pair_comm] using hImg⟩
+                · rcases route_private hq hqNot₁ hp hpNot₂ hs hsNot₁ hr hrNot₂
+                    with ⟨w, hw, hLen, hImg⟩
+                  exact ⟨w, hw, hLen, by simpa [Finset.pair_comm] using hImg⟩
 
 end SubalphabetConnectivity
 

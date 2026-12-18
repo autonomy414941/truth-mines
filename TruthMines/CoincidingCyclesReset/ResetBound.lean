@@ -463,6 +463,238 @@ theorem twoCycleWitnessAutomaton_valid (n : ℕ) (hn : 3 ≤ n) :
   · change (movedSet A wL0).card < n; rw [hCard0]; omega
   · change (movedSet A wL1).card < n; rw [hCard1]; omega
 
+/-- Explicit 1-Lipschitz pair potential on `Fin n` certifying the sharp `2 n - 3` unordered-pair
+diameter lower bound on `twoCycleWitnessAutomaton` for all `n ≥ 5`. -/
+private def witnessPairPotentialOrd (n x y : ℕ) : ℕ :=
+  if x = 0 then
+    if y ≤ 2 then n - 2 + y else y - 1
+  else if y - x = 1 then n - 1 + x
+  else if y - x = n - 2 then n - 1
+  else if x = 2 ∧ y = n - 1 then 0
+  else y - 2
+
+private def witnessPairPotential (n a b : ℕ) : ℕ :=
+  if a = b then 0
+  else if a < b then witnessPairPotentialOrd n a b
+  else witnessPairPotentialOrd n b a
+
+private lemma witnessPairPotential_symm (n a b : ℕ) :
+    witnessPairPotential n a b = witnessPairPotential n b a := by
+  dsimp [witnessPairPotential]
+  by_cases hEq : a = b
+  · subst hEq; simp
+  · have hEq' : b ≠ a := Ne.symm hEq
+    simp only [hEq, hEq', ↓reduceIte]
+    rcases lt_or_gt_of_ne hEq with hLt | hGt
+    · have hNot : ¬ (b < a) := by omega
+      simp [hLt, hNot]
+    · have hNot : ¬ (a < b) := by omega
+      simp [hGt, hNot]
+
+private lemma witnessPairPotential_lt {n a b : ℕ} (h : a < b) :
+    witnessPairPotential n a b = witnessPairPotentialOrd n a b := by
+  have hNe : a ≠ b := Nat.ne_of_lt h
+  simp [witnessPairPotential, hNe, h]
+
+private lemma witnessPairPotential_step_ord_le {n x y : ℕ} (hn : 5 ≤ n)
+    (hxy : x < y) (hy : y < n) :
+    witnessPairPotential n
+        (if x = 0 then 1 else if x = 1 then 0 else x)
+        (if y = 0 then 1 else if y = 1 then 0 else y) ≤
+      witnessPairPotentialOrd n x y + 1 ∧
+    witnessPairPotential n
+        (if x = 0 then 0 else if x + 1 < n then x + 1 else 1)
+        (if y = 0 then 0 else if y + 1 < n then y + 1 else 1) ≤
+      witnessPairPotentialOrd n x y + 1 := by
+  constructor
+  · by_cases hx0 : x = 0
+    · by_cases hy1 : y = 1
+      · subst hx0; subst hy1
+        simp only [Nat.one_ne_zero, ↓reduceIte]
+        rw [witnessPairPotential_symm, witnessPairPotential_lt (by omega : 0 < 1)]
+        dsimp [witnessPairPotentialOrd]; omega
+      · have h1y : 1 < y := by omega
+        have hyNe0 : y ≠ 0 := by omega
+        simp only [hx0, hy1, hyNe0, ↓reduceIte]
+        rw [witnessPairPotential_lt h1y]
+        dsimp [witnessPairPotentialOrd]; split_ifs <;> omega
+    · by_cases hx1 : x = 1
+      · have h0y : 0 < y := by omega
+        have hyNe0 : y ≠ 0 := by omega
+        have hyNe1 : y ≠ 1 := by omega
+        simp only [hx1, hyNe0, hyNe1, Nat.one_ne_zero, ↓reduceIte]
+        rw [witnessPairPotential_lt h0y]
+        dsimp [witnessPairPotentialOrd]; split_ifs <;> omega
+      · have hyNe0 : y ≠ 0 := by omega
+        have hyNe1 : y ≠ 1 := by omega
+        simp only [hx0, hx1, hyNe0, hyNe1, ↓reduceIte]
+        rw [witnessPairPotential_lt hxy]
+        omega
+  · by_cases hx0 : x = 0
+    · by_cases hyTop : y + 1 < n
+      · simp only [hx0, hyTop, show y ≠ 0 by omega, ↓reduceIte,
+          witnessPairPotential_lt (by omega : 0 < y + 1)]
+        dsimp [witnessPairPotentialOrd]; split_ifs <;> omega
+      · simp only [hx0, hyTop, show y ≠ 0 by omega, ↓reduceIte,
+          witnessPairPotential_lt (by omega : 0 < 1)]
+        dsimp [witnessPairPotentialOrd]; split_ifs <;> omega
+    · have hxTop : x + 1 < n := by omega
+      by_cases hyTop : y + 1 < n
+      · simp only [hx0, hxTop, hyTop, show y ≠ 0 by omega, ↓reduceIte,
+          witnessPairPotential_lt (by omega : x + 1 < y + 1)]
+        dsimp [witnessPairPotentialOrd]; split_ifs <;> omega
+      · simp only [hx0, hxTop, hyTop, show y ≠ 0 by omega, ↓reduceIte,
+          witnessPairPotential_symm n (x + 1) 1,
+          witnessPairPotential_lt (by omega : 1 < x + 1)]
+        dsimp [witnessPairPotentialOrd]; split_ifs <;> omega
+
+private lemma witnessPairPotential_step_le {n : ℕ} (hn3 : 3 ≤ n) (hn : 5 ≤ n)
+    (p q : Fin n) (hpq : p ≠ q) {a : Fin 3}
+    (ha : a ∈ ({wL0, wL1} : Set (Fin 3))) :
+    witnessPairPotential n
+        ((twoCycleWitnessAutomaton n hn3).step p a).val
+        ((twoCycleWitnessAutomaton n hn3).step q a).val ≤
+      witnessPairPotential n p.val q.val + 1 := by
+  have hStep0Val : ∀ u : Fin n,
+      ((twoCycleWitnessAutomaton n hn3).step u wL0).val =
+        if u.val = 0 then 1 else if u.val = 1 then 0 else u.val := by
+    intro u
+    dsimp [twoCycleWitnessAutomaton, wL0, wS0, wS1]
+    split_ifs <;> rfl
+  have hStep1Val : ∀ u : Fin n,
+      ((twoCycleWitnessAutomaton n hn3).step u wL1).val =
+        if u.val = 0 then 0 else if u.val + 1 < n then u.val + 1 else 1 := by
+    intro u
+    dsimp [twoCycleWitnessAutomaton, wL1, wS1]
+    split_ifs with h0 hLt
+    · exact h0
+    · rfl
+    · rfl
+  have hNeVal : p.val ≠ q.val := fun h => hpq (Fin.ext h)
+  rcases lt_or_gt_of_ne hNeVal with hLt | hGt
+  · have hOrd := witnessPairPotential_step_ord_le hn hLt q.isLt
+    rw [witnessPairPotential_lt hLt]
+    rcases ha with rfl | rfl
+    · rw [hStep0Val p, hStep0Val q]; exact hOrd.1
+    · rw [hStep1Val p, hStep1Val q]; exact hOrd.2
+  · have hOrd := witnessPairPotential_step_ord_le hn hGt p.isLt
+    rw [witnessPairPotential_symm n p.val q.val, witnessPairPotential_lt hGt,
+      witnessPairPotential_symm n ((twoCycleWitnessAutomaton n hn3).step p a).val _]
+    rcases ha with rfl | rfl
+    · rw [hStep0Val q, hStep0Val p]; exact hOrd.1
+    · rw [hStep1Val q, hStep1Val p]; exact hOrd.2
+
+private lemma witnessPairPotential_eval_le {n : ℕ} (hn3 : 3 ≤ n) (hn : 5 ≤ n)
+    (p q : Fin n) (hpq : p ≠ q) {w : List (Fin 3)}
+    (hw : WordIn ({wL0, wL1} : Set (Fin 3)) w) :
+    witnessPairPotential n
+        ((twoCycleWitnessAutomaton n hn3).eval p w).val
+        ((twoCycleWitnessAutomaton n hn3).eval q w).val ≤
+      witnessPairPotential n p.val q.val + w.length := by
+  induction w generalizing p q with
+  | nil => simp
+  | cons a rest ih =>
+      have ha : a ∈ ({wL0, wL1} : Set (Fin 3)) := hw a List.mem_cons_self
+      have hRest : WordIn ({wL0, wL1} : Set (Fin 3)) rest :=
+        fun c hc => hw c (List.mem_cons_of_mem a hc)
+      have hStepLe := witnessPairPotential_step_le hn3 hn p q hpq ha
+      have hSingleA : IsSingleCycle (twoCycleWitnessAutomaton n hn3) a :=
+        (twoCycleWitnessAutomaton_valid n hn3).2.1.singleCycle a ha
+      have hNeStep :
+          (twoCycleWitnessAutomaton n hn3).step p a ≠
+            (twoCycleWitnessAutomaton n hn3).step q a := by
+        intro hEq
+        have hIter :
+            iterStep (twoCycleWitnessAutomaton n hn3) a
+              ((movedSet (twoCycleWitnessAutomaton n hn3) a).card - 1)
+              ((twoCycleWitnessAutomaton n hn3).step p a) =
+            iterStep (twoCycleWitnessAutomaton n hn3) a
+              ((movedSet (twoCycleWitnessAutomaton n hn3) a).card - 1)
+              ((twoCycleWitnessAutomaton n hn3).step q a) := congrArg _ hEq
+        rw [← iterStep_succ_left, ← iterStep_succ_left] at hIter
+        have hm : (movedSet (twoCycleWitnessAutomaton n hn3) a).card - 1 + 1 =
+            (movedSet (twoCycleWitnessAutomaton n hn3) a).card := by
+          have := hSingleA.two_le; omega
+        rw [hm, hSingleA.iterStep_period p, hSingleA.iterStep_period q] at hIter
+        exact hpq hIter
+      have hIh := ih ((twoCycleWitnessAutomaton n hn3).step p a)
+        ((twoCycleWitnessAutomaton n hn3).step q a) hNeStep hRest
+      simp only [Automaton.eval_cons, List.length_cons]
+      omega
+
+/-- **Sharp `2 n - 3` Lower Bound (`n ≥ 5`)**: On `twoCycleWitnessAutomaton n` (`n ≥ 5`),
+every word over the coinciding-cycle subalphabet `Γ = {0, 1}` mapping `{2, n - 1}` to
+`{n - 2, n - 1}` has length at least `2 n - 3`. -/
+theorem twoCycleWitnessAutomaton_pair_routing_ge (n : ℕ) (hn : 5 ≤ n)
+    {w : List (Fin 3)}
+    (hw : WordIn ({⟨0, by decide⟩, ⟨1, by decide⟩} : Set (Fin 3)) w)
+    (hImg : (twoCycleWitnessAutomaton n (by omega)).image
+      ({⟨2, by omega⟩, ⟨n - 1, by omega⟩} : Finset (Fin n)) w =
+      ({⟨n - 2, by omega⟩, ⟨n - 1, by omega⟩} : Finset (Fin n))) :
+    2 * n - 3 ≤ w.length := by
+  have hn3 : 3 ≤ n := by omega
+  let p : Fin n := ⟨2, by omega⟩
+  let q : Fin n := ⟨n - 1, by omega⟩
+  let r : Fin n := ⟨n - 2, by omega⟩
+  let s : Fin n := ⟨n - 1, by omega⟩
+  have hpq : p ≠ q := by
+    intro h; have : 2 = n - 1 := congrArg Fin.val h; omega
+  have hPotLe := witnessPairPotential_eval_le hn3 hn p q hpq hw
+  have hStart : witnessPairPotential n p.val q.val = 0 := by
+    rw [witnessPairPotential_lt (by change 2 < n - 1; omega)]
+    change witnessPairPotentialOrd n 2 (n - 1) = 0
+    dsimp [witnessPairPotentialOrd]; split_ifs <;> omega
+  have hGoal : witnessPairPotential n r.val s.val = 2 * n - 3 := by
+    rw [witnessPairPotential_lt (by change n - 2 < n - 1; omega)]
+    change witnessPairPotentialOrd n (n - 2) (n - 1) = 2 * n - 3
+    dsimp [witnessPairPotentialOrd]; split_ifs <;> omega
+  have hPairEq :
+      ({(twoCycleWitnessAutomaton n hn3).eval p w,
+        (twoCycleWitnessAutomaton n hn3).eval q w} : Finset (Fin n)) = {r, s} := by
+    have hIm : (twoCycleWitnessAutomaton n hn3).image ({p, q} : Finset (Fin n)) w =
+        {(twoCycleWitnessAutomaton n hn3).eval p w,
+         (twoCycleWitnessAutomaton n hn3).eval q w} := by
+      ext z
+      simp only [Automaton.mem_image, Finset.mem_insert, Finset.mem_singleton]
+      constructor
+      · rintro ⟨x, rfl | rfl, rfl⟩
+        · exact Or.inl rfl
+        · exact Or.inr rfl
+      · rintro (rfl | rfl)
+        · exact ⟨p, Or.inl rfl, rfl⟩
+        · exact ⟨q, Or.inr rfl, rfl⟩
+    exact hIm.symm.trans hImg
+  have hpMem : (twoCycleWitnessAutomaton n hn3).eval p w ∈ ({r, s} : Finset (Fin n)) := by
+    rw [← hPairEq]; exact Finset.mem_insert_self _ _
+  have hqMem : (twoCycleWitnessAutomaton n hn3).eval q w ∈ ({r, s} : Finset (Fin n)) := by
+    rw [← hPairEq]; exact Finset.mem_insert_of_mem (Finset.mem_singleton_self _)
+  have hEvalNe :
+      (twoCycleWitnessAutomaton n hn3).eval p w ≠
+        (twoCycleWitnessAutomaton n hn3).eval q w := by
+    intro hEq
+    have hCard1 :
+        ({(twoCycleWitnessAutomaton n hn3).eval p w,
+          (twoCycleWitnessAutomaton n hn3).eval q w} : Finset (Fin n)).card = 1 := by
+      rw [hEq, Finset.pair_eq_singleton, Finset.card_singleton]
+    have hrs : r ≠ s := by
+      intro h; have : n - 2 = n - 1 := congrArg Fin.val h; omega
+    have hCard2 : ({r, s} : Finset (Fin n)).card = 2 := Finset.card_pair hrs
+    rw [hPairEq] at hCard1
+    omega
+  have hEndPot :
+      witnessPairPotential n
+        ((twoCycleWitnessAutomaton n hn3).eval p w).val
+        ((twoCycleWitnessAutomaton n hn3).eval q w).val = 2 * n - 3 := by
+    rcases Finset.mem_insert.mp hpMem with hpR | hpS
+    · rcases Finset.mem_insert.mp hqMem with hqR | hqS
+      · exact False.elim (hEvalNe (hpR.trans hqR.symm))
+      · rw [hpR, Finset.mem_singleton.mp hqS, hGoal]
+    · have hpS' := Finset.mem_singleton.mp hpS
+      rcases Finset.mem_insert.mp hqMem with hqR | hqS
+      · rw [hpS', hqR, witnessPairPotential_symm, hGoal]
+      · exact False.elim (hEvalNe (hpS'.trans (Finset.mem_singleton.mp hqS).symm))
+  omega
+
 end WitnessFamily
 
 end TruthMines.CoincidingCyclesReset
