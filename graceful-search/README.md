@@ -53,12 +53,13 @@ arXiv:1003.3045), so the search targets `n >= 36`.
 
 ## Instrument validation (summary)
 
-- The full max-degree-3 census at `n = 28` (`805,792` unlabeled trees
-  from `geng -D3`) is graceful: 797,296 labelings from the farm
-  portfolio plus the 8,496 deterministic-order stalls resolved by one
-  restart seed (`results/calib28_resolved.jsonl`). This is a
-  calibration set only (implied by Fang's `n <= 35`), but it exercises
-  the whole pipeline end to end.
+- A calibration slice at `n = 28`: `805,792` max-degree-3 trees
+  streamed from `geng -D3` (of `32,935,002` such trees in total; not a
+  census) are all graceful: 797,296 labelings from the farm portfolio
+  plus the 8,496 deterministic-order stalls resolved by one restart
+  seed (`results/calib28_resolved.jsonl`). This is a calibration set
+  only (implied by Fang's `n <= 35`), but it exercises the whole
+  pipeline end to end.
 - The single unresolved farm instance above `n = 28`
   (`r64_12_2310`, `n = 64`, diameter 13, degrees `{1,3,4}`) turned out
   to have over 1,000,000 graceful labelings; two independent labelings
