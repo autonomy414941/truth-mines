@@ -348,6 +348,111 @@ theorem delta_product {p q r s : X} (M : FacetModel F)
   refine ⟨G.coordinates M hconn,?_⟩
   exact G.adj_product M
 
+
+lemma SquareColor.constant_delta {b : X → X → Bool} (B : SquareColor F b)
+    {e f : X × X} (h : Delta F e f) : b e.1 e.2 = b f.1 f.2 := by
+  induction h with
+  | refl => rfl
+  | rel _ _ h =>
+    cases h with
+    | reverse _ => exact B.symmetric _ _
+    | unsquared h₁ h₂ h₃ => exact B.unsquared h₁ h₂ h₃
+    | opposite h => exact (B.opposite h).1
+  | symm _ _ _ ih => exact ih.symm
+  | trans _ _ _ _ _ ih₁ ih₂ => exact ih₁.trans ih₂
+
+section Product
+
+variable {I J : Type*} {A : I × J → Finset V} {R' : I → I → Prop} {S' : J → J → Prop}
+
+noncomputable def productColor (p q : I × J) : Bool := by
+  classical
+  exact decide (p.1 = q.1)
+
+lemma product_cross
+    (adj : ∀ p q, Adj (A p) (A q) ↔ (p.1 = q.1 ∧ S' p.2 q.2) ∨ (p.2 = q.2 ∧ R' p.1 q.1))
+    (ri : ∀ i, ¬ R' i i) (si : ∀ j, ¬ S' j j)
+    {p q r : I × J} (hq : p.1 = q.1 ∧ S' p.2 q.2) (hr : p.2 = r.2 ∧ R' p.1 r.1) :
+    InducedSquare A p q r (r.1,q.2) := by
+  have hn₁ : p.1 ≠ r.1 := by intro h; exact ri _ (h ▸ hr.2)
+  have hn₂ : p.2 ≠ q.2 := by intro h; exact si _ (h ▸ hq.2)
+  refine ⟨(adj _ _).mpr (Or.inl hq),(adj _ _).mpr (Or.inr hr),?_,?_,?_,?_,?_,?_⟩
+  · apply (adj _ _).mpr
+    right
+    exact ⟨rfl,hq.1 ▸ hr.2⟩
+  · apply (adj _ _).mpr
+    left
+    exact ⟨rfl,hr.1 ▸ hq.2⟩
+  · intro h
+    rcases (adj _ _).mp h with h | h
+    · exact hn₁ h.1
+    · exact hn₂ h.1
+  · intro h
+    rcases (adj _ _).mp h with h | h
+    · exact hn₁ (hq.1.trans h.1)
+    · exact hn₂ (hr.1.trans h.1.symm)
+  · intro h
+    have e := congrArg (fun z : I × J => z.1) h
+    exact hn₁ e
+  · exact fun h => hn₁ (hq.1.trans (congrArg Prod.fst h))
+
+theorem product_squareColor
+    (adj : ∀ p q, Adj (A p) (A q) ↔ (p.1 = q.1 ∧ S' p.2 q.2) ∨ (p.2 = q.2 ∧ R' p.1 q.1))
+    (ri : ∀ i, ¬ R' i i) (si : ∀ j, ¬ S' j j) :
+    SquareColor A productColor := by
+  classical
+  constructor
+  · intro p q
+    apply Bool.eq_iff_iff.mpr
+    simpa only [productColor, decide_eq_true_eq] using (eq_comm : p.1 = q.1 ↔ q.1 = p.1)
+  · intro p q r hpq hpr hns
+    apply Bool.eq_iff_iff.mpr
+    simp only [productColor, decide_eq_true_eq]
+    rcases (adj p q).mp hpq with hq | hq <;>
+      rcases (adj p r).mp hpr with hr | hr
+    · exact iff_of_true hq.1 hr.1
+    · exact False.elim (hns ⟨_,product_cross adj ri si hq hr⟩)
+    · have h := product_cross adj ri si hr hq
+      have h' : InducedSquare A p q r (q.1,r.2) := ⟨h.pr,h.pq,h.rs,h.qs,h.off₁,
+        (fun hn => h.off₂ ⟨hn.2,hn.1⟩),h.distinct₁,h.distinct₂.symm⟩
+      exact False.elim (hns ⟨_,h'⟩)
+    · have ha : p.1 ≠ q.1 := by intro e; exact ri _ (e ▸ hq.2)
+      have hb : p.1 ≠ r.1 := by intro e; exact ri _ (e ▸ hr.2)
+      simp [ha,hb]
+  · intro p q r s h
+    have hpq := (adj p q).mp h.pq
+    have hpr := (adj p r).mp h.pr
+    have hqs := (adj q s).mp h.qs
+    have hrs := (adj r s).mp h.rs
+    have h₁ : p.1 ≠ s.1 ∨ p.2 ≠ s.2 := by
+      by_contra! hn
+      exact h.distinct₁ (Prod.ext hn.1 hn.2)
+    have h₂ : q.1 ≠ r.1 ∨ q.2 ≠ r.2 := by
+      by_contra! hn
+      exact h.distinct₂ (Prod.ext hn.1 hn.2)
+    have ri' {a b : I} : R' a b → a ≠ b := by intro hh e; exact ri _ (e ▸ hh)
+    have si' {a b : J} : S' a b → a ≠ b := by intro hh e; exact si _ (e ▸ hh)
+    constructor <;> apply Bool.eq_iff_iff.mpr <;> simp only [productColor, decide_eq_true_eq] <;>
+      rcases hpq with hpq | hpq <;> rcases hpr with hpr | hpr <;>
+      rcases hqs with hqs | hqs <;> rcases hrs with hrs | hrs <;>
+      grind
+
+/-- A specified Cartesian product with an edge in both factors has distinct
+classes in the canonical local square relation. -/
+theorem product_separates
+    (adj : ∀ p q, Adj (A p) (A q) ↔ (p.1 = q.1 ∧ S' p.2 q.2) ∨ (p.2 = q.2 ∧ R' p.1 q.1))
+    (ri : ∀ i, ¬ R' i i) (si : ∀ j, ¬ S' j j)
+    {i k : I} {j l : J} (hR : R' i k) (_hS : S' j l) :
+    ¬ Delta A ((i,j),(k,j)) ((i,j),(i,l)) := by
+  intro h
+  have hh := (product_squareColor adj ri si).constant_delta h
+  classical
+  have hn : i ≠ k := fun e => ri _ (e ▸ hR)
+  simp [productColor,hn] at hh
+
+end Product
+
+#print axioms product_separates
 #print axioms delta_product
 #print axioms InducedSquare.unique
 #print axioms SquareColor.toTwoColors
