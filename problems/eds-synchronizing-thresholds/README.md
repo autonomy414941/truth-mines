@@ -85,3 +85,33 @@ or automata with D<m, and gives no general fixed-alphabet B3 bound.
 **Computation (local enumeration, not a proof).** The cycle-count formula
 agreed with all three-color assignments of the m-1 nonsink distance
 edges through m=10. No PR is proposed for this conditional step.
+
+## Bounded-period obstruction for one shared edge
+
+**Argument plus finite check, not Lean.** Consider a binary 0-injective DFA
+with eight nonsink states of distances 1 through 8. The descending
+distance-edge colors, starting with the edge 2 to 1, are
+b, both, a, b, a, b, a. Use descending rotations on maximal runs for the
+permutation completions and change only the outgoing a-transition from 1
+to a transition into the sink. There is one shared nonsink drop edge.
+
+For a nonempty period u, mark the initial nonsink positions whose
+completed trajectory encounters the absorbing a-transition during u.
+The states reset under repeated u are exactly the union of the cycles
+of the completed permutation for u that meet these marks. Enumerating
+all 62 periods of length at most 5 on the eight-state base gives at most
+four such states per period; none of these marked cycles uses the
+transition from state 8 under b during any microstep.
+
+Append any number of b-only distance edges above state 8. Among old
+states, only the transition from 8 under b changes. Thus the old marked
+cycles are preserved under each period. For each position of the
+absorbing a-transition within the period, the completed prefix is a
+permutation and therefore has a unique preimage of state 1; this preimage
+is still the one on the preserved marked cycle. Thus no new marked
+cycles arise, and every fixed period of length at most 5 still resets
+at most four states, independently of the number of appended states.
+
+This excludes constant-fraction progress via repetition of one period of
+length at most 5, even at D=m with one shared edge; it does not give a
+lower bound on reset threshold for changing or longer periods.
