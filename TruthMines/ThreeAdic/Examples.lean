@@ -15,7 +15,7 @@ X²−3X−1 is a nontorsion totally 3-adic unit.
 
 namespace TruthMines.ThreeAdic
 
-open Core.NumberTheory.Arith Emb TotallyPadic Real Polynomial
+open Core.NumberTheory.Arith Emb Core.NumberTheory.TotallyPadic Real Polynomial
 
 theorem integer_example :
     ∃ x ∈ totallyPadic three, Nontorsion x ∧ IsIntegral ℤ x ∧ height x = log 2 / 2 := by

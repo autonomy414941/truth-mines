@@ -14,7 +14,7 @@ among the (p-1)st roots of unity.
 
 namespace TruthMines.ProjectiveSplitting
 
-open Core.NumberTheory.Arith TotallyPadic Finset Real
+open Core.NumberTheory.Arith Core.NumberTheory.TotallyPadic Finset Real
 open scoped Classical
 attribute [local instance] primes_fact
 

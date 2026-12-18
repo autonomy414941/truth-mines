@@ -11,7 +11,7 @@ public import TruthMines.AngularLehmer.Filter
 namespace TruthMines.AngularLehmer
 
 open scoped Classical ComplexConjugate
-open Finset PowerSeries MahlerCount
+open Finset PowerSeries Core.NumberTheory.MahlerMeasure.SeriesFilter
 
 /-- The constant term of a moment sequence is zero. The two filtered
 sequences coincide up to the logarithmic derivatives of the filters. -/

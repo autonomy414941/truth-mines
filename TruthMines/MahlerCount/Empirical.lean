@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.MahlerCount.Energy
+public import TruthMines.Core.NumberTheory.MahlerMeasure.PowerSeriesFilter
 
 /-!
 # Finite averaging of truncated coefficient vectors
@@ -11,7 +11,7 @@ public import TruthMines.MahlerCount.Energy
 noncomputable section
 namespace TruthMines.MahlerCount
 open scoped Classical ComplexConjugate
-open Finset PowerSeries
+open Finset PowerSeries Core.NumberTheory.MahlerMeasure.SeriesFilter
 
 
 /-- The real inner product of two finite coefficient vectors. -/
@@ -62,10 +62,6 @@ theorem norm_each {d : ℕ} {u : Series} {L : ℝ} (h : ∀ k ≤ d, ‖coeff k 
     exact (sq_le_sq₀ (norm_nonneg _) ((norm_nonneg _).trans hh)).mpr hh
   · simp [nsmul_eq_mul]
 
-theorem energy_scaled (d : ℕ) (a : ℂ) (u : Series) :
-    energy d (C a * u) = ‖a‖^2 * energy d u := by
-  simp only [energy, coeff_C_mul, norm_mul, mul_pow, mul_sum]
-
 def averageWord {m : ℕ} (d : ℕ) (g : Fin m → Series) : Series :=
   C ((d:ℂ)/m) * ∑ j, g j
 
@@ -95,7 +91,7 @@ theorem choose_average {d m S : ℕ} (hd : 0 < d) (hm : 0 < m) (hsize : d ≤ m*
     simp only [v, sum_sub_distrib, ← mul_sum, sum_const, card_univ, Fintype.card_fin,
       nsmul_eq_mul, averageWord, mul_sub, ← mul_assoc, ← map_mul, mul_div_cancel₀ _ hm']
     simp only [map_natCast]
-  rw [hh, energy_scaled, Complex.norm_natCast] at ha
+  rw [hh, energy_C_mul, Complex.norm_natCast] at ha
   have hm' : 0 < (m:ℝ) := by positivity
   have hd' : 1 ≤ (d:ℝ) := by exact_mod_cast hd
   have hs : (d:ℝ) ≤ m * (S:ℝ) := by exact_mod_cast hsize

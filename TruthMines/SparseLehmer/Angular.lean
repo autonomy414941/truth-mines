@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.SparseLehmer.Bessel
+public import TruthMines.Core.NumberTheory.MahlerMeasure.AngularBessel
 public import TruthMines.SparseLehmer.Transfer
 public import Mathlib.Analysis.Real.Pi.Bounds
 
@@ -15,7 +15,7 @@ transfer to the small common scale used for taking prime powers.
 
 namespace TruthMines.SparseLehmer
 
-open Real Polynomial Finset Filter
+open Core.NumberTheory.MahlerMeasure.LogKernel Real Polynomial Finset Filter
 
 variable {ι : Type*} {s : Finset ι} {f : ι → ℂ} {k : ℕ}
 

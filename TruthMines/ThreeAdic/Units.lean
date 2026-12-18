@@ -15,7 +15,7 @@ reduces the coefficient sum enough to separate units from √(−2).
 
 namespace TruthMines.ThreeAdic
 
-open Core.NumberTheory.Arith Emb TotallyPadic Real TruthMines.ThreeAdic.Dense
+open Core.NumberTheory.Arith Emb Core.NumberTheory.TotallyPadic Real TruthMines.ThreeAdic.Dense
 
 lemma neg_two_height {x : A} (h : x^2 = -2) : height x = log 2 / 2 := by
   have he := height_pow x 2

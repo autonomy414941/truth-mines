@@ -11,7 +11,7 @@ public import TruthMines.AngularLehmer.Dilation
 namespace TruthMines.AngularLehmer
 
 open scoped Classical ComplexConjugate
-open Finset PowerSeries MahlerCount
+open Finset PowerSeries Core.NumberTheory.MahlerMeasure.SeriesFilter
 
 def mass (s : Finset ℕ) (u : ℕ → ℝ) : ℝ := ∑ i ∈ s, u i ^ 2
 def act (K : ℕ → ℕ → ℝ) (s : Finset ℕ) (u : ℕ → ℝ) (i : ℕ) :=

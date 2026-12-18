@@ -15,7 +15,7 @@ The middle infimum is separated from both others for the prime 3.
 
 namespace TruthMines.ThreeAdic
 
-open Core.NumberTheory.Arith TotallyPadic Real
+open Core.NumberTheory.Arith Core.NumberTheory.TotallyPadic Real
 
 /-- All three sets exclude zero and roots of unity. -/
 def heights (s : Set A) : Set ℝ :=

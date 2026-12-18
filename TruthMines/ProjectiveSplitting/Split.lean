@@ -10,7 +10,7 @@ public import TruthMines.ProjectiveSplitting.Polynomial
 
 namespace TruthMines.ProjectiveSplitting
 
-open Polynomial TotallyPadic Finset
+open Polynomial Core.NumberTheory.TotallyPadic Finset
 open scoped Classical
 
 variable {p : ℕ} [hp : Fact p.Prime]
@@ -35,7 +35,7 @@ private lemma outside (e c : ℤ_[p]) (hc : PadicInt.toZMod c ≠ 0) :
     exact hn
   refine ⟨_,mem_rootsIn.mpr (h1.inv hne),?_,?_⟩
   · rw [norm_inv, one_lt_inv₀ (norm_pos_iff.mpr hne), norm_includeInt,
-      TotallyPadic.norm_lt_one_iff_residue_zero]
+      norm_lt_one_iff_residue_zero]
     exact hu'
   · exact (algebraMap ℚ_[p] (PadicAlgCl p)).fieldRange.inv_mem
       (show includeInt p u ∈ _ from ⟨(u : ℚ_[p]),rfl⟩)

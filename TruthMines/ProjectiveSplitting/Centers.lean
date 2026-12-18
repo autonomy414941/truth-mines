@@ -13,7 +13,7 @@ The margins on both sides make all real fibers stay in (0,p²).
 
 namespace TruthMines.ProjectiveSplitting
 
-open Core.NumberTheory.Arith TotallyPadic
+open Core.NumberTheory.Arith Core.NumberTheory.TotallyPadic
 open scoped Classical
 attribute [local instance] primes_fact
 

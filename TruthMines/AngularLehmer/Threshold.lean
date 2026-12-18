@@ -11,7 +11,7 @@ public import TruthMines.AngularLehmer.Comparison
 namespace TruthMines.AngularLehmer
 
 open scoped Classical ComplexConjugate
-open Finset PowerSeries MahlerCount
+open Finset PowerSeries Core.NumberTheory.MahlerMeasure.SeriesFilter
 
 /-- The arithmetic input. Matching the first N power sums requires
 unbounded total squared binomial multiplicities. -/

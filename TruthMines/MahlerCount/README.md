@@ -36,7 +36,7 @@ and $U=-XF'/F$. Thus $[X^k]U=\sum_i\alpha_i^k$ for $k\ge 1$, where the
 roots $\alpha_i$ are listed with multiplicity. For two inputs with equal $a$,
 if $F$ first differs at coefficient $n$, then the first difference in $U$
 occurs at $n$ and equals $-n\Delta F_n/a$. In particular its modulus is at
-least $n/T$. See [Roots](Roots.lean) and [First](First.lean).
+least $n/T$. See [Roots](../Core/NumberTheory/MahlerMeasure/RootFilter.lean) and [First](../Core/NumberTheory/MahlerMeasure/RootFilter.lean).
 
 ### Separate and reflect the exceptional roots
 
@@ -55,7 +55,7 @@ B(X)=\prod_{\text{exceptional }i}\frac{b_i-X}{1-\overline{b_i}X},
 $$
 Then $|B(0)|\ge1/T$ and $B(U-V)=-XB'$.
 With $\|u\|_d^2=\sum_{k=0}^d |[X^k]u|^2$, multiplication by $B$ is a
-contraction. [Filter](Filter.lean) proves it by summing a one-step norm
+contraction. [Filter](../Core/NumberTheory/MahlerMeasure/PowerSeriesFilter.lean) proves it by summing a one-step norm
 identity for each factor. In particular $\|XB'\|_d\le d$.
 
 ### Describe the regular part and the filter

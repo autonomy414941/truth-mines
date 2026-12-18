@@ -14,7 +14,7 @@ The projective equation with e = −1 and c = 1 gives
 
 namespace TruthMines.ProjectiveSplitting
 
-open Core.NumberTheory.Arith Emb TotallyPadic Fili Finset Real
+open Core.NumberTheory.Arith Emb Core.NumberTheory.TotallyPadic Finset Real
 open scoped Classical
 
 abbrev two : Nat.Primes := ⟨2,Nat.prime_two⟩
@@ -47,14 +47,14 @@ private lemma binary_sum (σ : A →+* ℂ) :
   · obtain ⟨x,hx,hs⟩ := h
     have hz (y) (hy : y ∈ rootsIn 2 (-1:A) 1) (hne : y ≠ x) :
         localHeight y ⟨none,σ⟩ = 0 := by
-      apply low
+      apply local_low
       change ‖σ y‖ ≤ 1
       by_contra! hlt
       exact hne (σ.injective (outer_unique (arch_root hy σ) hlt.le (arch_root hx σ) hs))
     rw [sum_eq_single_of_mem x hx hz,local_high hs]
     exact log_le_log (zero_lt_one.trans_le hs) (outer_size (arch_root hx σ) hs).2.le
   · push Not at h
-    rw [sum_eq_zero (fun x hx ↦ low (h x hx).le)]
+    rw [sum_eq_zero (fun x hx ↦ local_low (h x hx).le)]
     exact log_nonneg (by norm_num)
 
 private lemma binary_strict : (log 2 + log (7/5)) / 3 < log 2 / 2 := by

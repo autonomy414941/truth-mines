@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.MahlerCount.First
+public import TruthMines.Core.NumberTheory.MahlerMeasure.RootFilter
 
 /-!
 # Harmonic weights and multiplication by a contractive series
@@ -11,7 +11,7 @@ public import TruthMines.MahlerCount.First
 noncomputable section
 namespace TruthMines.MahlerExponent
 open scoped Classical ComplexConjugate
-open Finset PowerSeries TruthMines.MahlerCount
+open Finset PowerSeries Core.NumberTheory.MahlerMeasure.SeriesFilter
 
 
 def mass (n : ℕ) (u : Series) : ℝ := ∑ k ∈ range (n+1), ‖coeff k u‖^2 / (k+1:ℝ)
@@ -78,9 +78,5 @@ theorem mass_euler {b : Series} (hb : Contractive b) (d : ℕ) :
 theorem mass_C_mul (n : ℕ) (z : ℂ) (u : Series) :
     mass n (C z * u) = ‖z‖^2 * mass n u := by
   simp only [mass, coeff_C_mul, norm_mul, mul_pow, mul_sum, mul_div_assoc]
-
-theorem energy_C_mul (n : ℕ) (z : ℂ) (u : Series) :
-    energy n (C z * u) = ‖z‖^2 * energy n u := by
-  simp only [energy, coeff_C_mul, norm_mul, mul_pow, mul_sum]
 
 end TruthMines.MahlerExponent

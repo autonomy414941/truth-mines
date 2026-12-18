@@ -15,7 +15,7 @@ products admit a Bézout identity modulo two.
 
 namespace TruthMines.ThreeAdic
 
-open TruthMines.ThreeAdic.Dense TotallyPadic
+open TruthMines.ThreeAdic.Dense Core.NumberTheory.TotallyPadic
 
 def auxiliary (a b c d : ℕ) (s : List ℤ) : List ℤ :=
   times (factors [([0,1], a), ([1,-1], b), ([1,2], c), ([2,1], d)]) s

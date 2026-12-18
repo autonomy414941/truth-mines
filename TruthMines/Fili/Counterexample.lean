@@ -15,7 +15,7 @@ radicals give the proportional improvement at each exact relative degree.
 
 namespace TruthMines.Fili
 
-open Core.NumberTheory.Arith TotallyPadic Real
+open Core.NumberTheory.Arith Core.NumberTheory.TotallyPadic TotallyPadic Real
 open scoped Classical
 attribute [local instance] primes_fact
 

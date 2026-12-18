@@ -15,7 +15,7 @@ of the prime quadratic form.
 
 namespace TruthMines.SparseGap
 
-open Polynomial Finset Real SparseLehmer SparseMahler
+open Polynomial Finset Real Core.NumberTheory.MahlerMeasure.LogKernel SparseLehmer SparseMahler
 open scoped Classical
 
 variable {s : Finset O} {φ : O →+* ℂ}

@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.MahlerCount.Roots
+public import TruthMines.Core.NumberTheory.MahlerMeasure.RootFilter
 public import Mathlib.RingTheory.Polynomial.Resultant.Basic
 
 /-!
@@ -12,7 +12,7 @@ public import Mathlib.RingTheory.Polynomial.Resultant.Basic
 noncomputable section
 namespace TruthMines.MahlerExponent
 open scoped Classical ComplexConjugate
-open Finset PowerSeries TruthMines.MahlerCount
+open Finset PowerSeries Core.NumberTheory.MahlerMeasure.SeriesFilter
 
 
 open Real

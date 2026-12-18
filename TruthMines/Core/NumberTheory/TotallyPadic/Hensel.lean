@@ -1,19 +1,19 @@
 module
 
-public import TruthMines.TotallyPadic.Frobenius
+public import TruthMines.Core.NumberTheory.TotallyPadic.Frobenius
 public import Mathlib.NumberTheory.Padics.Hensel
 
 /-!
-# Lifting a full fiber of the Petsche–Stacy map
+# Residue-class norms and Hensel fiber lifting
 
-For each integral p-adic input there is exactly one preimage in each
-residue class. We will choose a unit branch repeatedly and take the
-zero residue class only on the last step.
+Provides `p`-adic integer residue-class norm characterizations, the canonical
+embedding `includeInt : ℤ_[p] →+* PadicAlgCl p`, and full-fiber Hensel lifting
+for the Petsche–Stacy polynomial `X ^ p - (X + p * b)`.
 -/
 
 @[expose] public noncomputable section
 
-namespace TruthMines.TotallyPadic
+namespace TruthMines.Core.NumberTheory.TotallyPadic
 
 open Polynomial Finset
 open scoped Classical
@@ -51,7 +51,7 @@ lemma lift_residue (b : ℤ_[p]) (r : ZMod p) :
   have he : ‖aeval a (fiberPoly p b)‖ < ‖aeval a (derivative (fiberPoly p b))‖ ^ 2 := by
     rw [hd, one_pow, norm_lt_one_iff_residue_zero]
     simp [fiberPoly, ZMod.pow_card]
-  obtain ⟨z,hz,hza,_⟩ := hensels_lemma he
+  obtain ⟨z, hz, hza, _⟩ := hensels_lemma he
   rw [hd, norm_lt_one_iff_residue_zero, map_sub, sub_eq_zero] at hza
   refine ⟨z, ?_, ?_⟩
   · simpa [fiberPoly, sub_eq_zero] using hz
@@ -65,7 +65,7 @@ def includeInt (p : ℕ) [Fact p.Prime] : ℤ_[p] →+* PadicAlgCl p :=
   change ‖algebraMap ℚ_[p] (PadicAlgCl p) (z : ℚ_[p])‖ = _
   rw [norm_algebraMap', PadicInt.norm_coe]
 
-theorem split_fiber (b : ℤ_[p]) {z : PadicAlgCl p} (hz : z^p = z + p * includeInt p b) :
+theorem split_fiber (b : ℤ_[p]) {z : PadicAlgCl p} (hz : z ^ p = z + p * includeInt p b) :
     ∃ y : ℤ_[p], includeInt p y = z := by
   choose t ht ht' using lift_residue b
   let f := fun r ↦ includeInt p (t r)
@@ -76,36 +76,18 @@ theorem split_fiber (b : ℤ_[p]) {z : PadicAlgCl p} (hz : z^p = z + p * include
         algebraMap ℚ_[p] (PadicAlgCl p) (t j : ℚ_[p]) from he))
     exact (ht' i).symm.trans ((congrArg _ hij).trans (ht' j))
   let P := fiberPoly p (includeInt p b)
-  have hroot (x : PadicAlgCl p) : x ∈ P.roots.toFinset ↔ x^p = x + p * includeInt p b := by
+  have hroot (x : PadicAlgCl p) : x ∈ P.roots.toFinset ↔ x ^ p = x + p * includeInt p b := by
     rw [Multiset.mem_toFinset, mem_roots (fiber_ne _)]
     simp [IsRoot, fiberPoly, sub_eq_zero]
   have hs : univ.image f = P.roots.toFinset := by
     apply eq_of_subset_of_card_le
     · intro x hx
-      obtain ⟨r,_,rfl⟩ := mem_image.mp hx
+      obtain ⟨r, _, rfl⟩ := mem_image.mp hx
       rw [hroot]
       simpa only [f, map_pow, map_add, map_mul, map_natCast] using congrArg (includeInt p) (ht r)
     · rw [card_image_of_injective _ hi, card_univ, ZMod.card]
       exact (Multiset.toFinset_card_le _).trans ((card_roots' P).trans_eq (fiber_degree _))
-  obtain ⟨r,_,hr⟩ := mem_image.mp (hs.symm ▸ (hroot z).mpr hz : z ∈ univ.image f)
-  exact ⟨t r,hr⟩
+  obtain ⟨r, _, hr⟩ := mem_image.mp (hs.symm ▸ (hroot z).mpr hz : z ∈ univ.image f)
+  exact ⟨t r, hr⟩
 
-theorem unit_lift (b : ℤ_[p]) :
-    ∃ z : ℤ_[p], z^p = z + p*b ∧ ‖z‖ = 1 := by
-  obtain ⟨z,hz,he⟩ := lift_residue b 1
-  exact ⟨z,hz,norm_one_of_residue (he ▸ one_ne_zero)⟩
-
-theorem uniformizer_lift {b : ℤ_[p]} (hb : ‖b‖ = 1) :
-    ∃ z : ℤ_[p], z^p = z + p*b ∧ ‖z‖ = (p : ℝ)⁻¹ := by
-  obtain ⟨z,hz,he⟩ := lift_residue b 0
-  refine ⟨z,hz,?_⟩
-  have h1 : ‖z^(p-1) - 1‖ = 1 := by
-    apply norm_one_of_residue
-    have hp1 := Nat.sub_pos_of_lt hp.out.one_lt
-    rw [map_sub, map_pow, he, zero_pow hp1.ne', map_one, zero_sub]
-    exact neg_ne_zero.mpr one_ne_zero
-  have h2 : z * (z^(p-1) - 1) = p * b := by
-    rw [mul_sub, ← pow_succ', Nat.sub_add_cancel hp.out.pos, hz, mul_one, add_sub_cancel_left]
-  simpa only [norm_mul, h1, hb, mul_one, PadicInt.norm_p] using congrArg norm h2
-
-end TruthMines.TotallyPadic
+end TruthMines.Core.NumberTheory.TotallyPadic

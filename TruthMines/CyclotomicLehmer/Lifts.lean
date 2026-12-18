@@ -15,7 +15,7 @@ to the coefficient fields have prescribed actions at *every* embedding.
 
 namespace TruthMines.CyclotomicLehmer
 
-open RelativeLehmer TotallyPadic Core.NumberTheory.Arith Polynomial Finset Local
+open Core.NumberTheory.TotallyPadic Core.NumberTheory.Arith Polynomial Finset Local
 open scoped Classical
 attribute [local instance] primes_fact
 

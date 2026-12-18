@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.MahlerCount.First
+public import TruthMines.Core.NumberTheory.MahlerMeasure.RootFilter
 public import TruthMines.MahlerCount.Tests
 public import TruthMines.MahlerCount.Rare
 
@@ -13,7 +13,7 @@ public import TruthMines.MahlerCount.Rare
 noncomputable section
 namespace TruthMines.MahlerCount
 open scoped Classical ComplexConjugate
-open Finset PowerSeries
+open Finset PowerSeries Core.NumberTheory.MahlerMeasure.SeriesFilter
 
 
 /-- Conditions needed for the decoding, valid throughout a range of scales. -/
@@ -30,6 +30,13 @@ theorem Fine.pos (h : Fine d S T) : 1 ≤ S := le_trans (by decide) h.lower
 theorem Fine.le (h : Fine d S T) : S ≤ d :=
   (Nat.le_self_pow (by decide : 9 ≠ 0) S).trans h.upper
 theorem Fine.degree (h : Fine d S T) : 0 < d := h.pos.trans h.le
+
+private theorem coeff_mul_le {n d : ℕ} (hn : n ≤ d) {u v : Series} {a b : ℝ}
+    (ha : 0 ≤ a) (hb : 0 ≤ b) (hu : energy d u ≤ a ^ 2) (hv : energy d v ≤ b ^ 2) :
+    ‖coeff n (u * v)‖ ≤ a * b := by
+  apply (sq_le_sq₀ (norm_nonneg _) (mul_nonneg ha hb)).mp
+  rw [mul_pow]
+  exact (coeff_mul_bound hn u v).trans (mul_le_mul hu hv (energy_nonneg _ _) (sq_nonneg _))
 
 def crossed (n : ℕ) (z z' : Fin d → ℂ) (S : ℕ) (w : Word d S) :=
   ‖coeff n (mask z' S * residual z S w)‖

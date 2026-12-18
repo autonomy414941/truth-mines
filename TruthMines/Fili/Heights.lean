@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.Fili.LastFiber
+public import TruthMines.Core.NumberTheory.TotallyPadic.Local
 
 /-!
 # Exact average over a full fiber
@@ -14,24 +15,10 @@ removes the unit on the right, leaving just log p.
 
 namespace TruthMines.Fili
 
-open Core.NumberTheory.Arith Emb TotallyPadic Real Finset
+open Core.NumberTheory.Arith Emb Core.NumberTheory.TotallyPadic Real Finset
 open scoped Classical
 
 variable {p : Nat.Primes} {b x : A}
-
-def localHeight (x : A) (v : Emb A) := v.logsAff (fun _ : Unit ↦ x)
-
-lemma mean_local (x : A) : mean A (localHeight x) = height x :=
-  mean_logsAff Set.finite_range_const
-
-lemma local_high {v : Emb A} (h : 1 ≤ v.abv x) : localHeight x v = log (v.abv x) := by
-  have ht := zero_lt_one.trans_le h
-  exact le_antisymm (v.logsAff_le (log_nonneg h) (fun _ ↦ (exp_log ht).symm.le))
-    ((log_le_iff_le_exp ht).mpr (v.abv_le_exp_logsAff Set.finite_range_const ()))
-
-private lemma local_low {v : Emb A} (h : v.abv x ≤ 1) : localHeight x v = 0 :=
-  le_antisymm (v.logsAff_le le_rfl (fun _ ↦ h.trans_eq exp_zero.symm))
-    (v.logsAff_nonneg Set.finite_range_const)
 
 private lemma Annulus.sum_at (hp : 7 ≤ p.val) (hb : Annulus p b) (v : Emb A) :
     ∑ x ∈ lastFiber p b, localHeight x v = v.arch (log p.val) + log (v.abv b) := by

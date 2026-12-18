@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.Fili.Heights
-public import TruthMines.TotallyPadic.Lower
 
 /-!
 # The small member has a place of valuation one
@@ -15,7 +14,7 @@ that place to lie over p and the valuation to be exactly one.
 
 namespace TruthMines.Fili
 
-open Core.NumberTheory.Arith Emb TotallyPadic Real Polynomial
+open Core.NumberTheory.Arith Emb Core.NumberTheory.TotallyPadic Real Polynomial
 open scoped Classical
 attribute [local instance] primes_fact
 

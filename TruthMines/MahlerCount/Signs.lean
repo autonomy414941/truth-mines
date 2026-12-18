@@ -12,7 +12,7 @@ public import Mathlib.Combinatorics.SetFamily.Shatter
 noncomputable section
 namespace TruthMines.MahlerCount
 open scoped Classical ComplexConjugate
-open Finset PowerSeries
+open Finset PowerSeries Core.NumberTheory.MahlerMeasure.SeriesFilter
 
 
 variable {ι E : Type*} [DecidableEq ι] [AddCommGroup E] [Module ℝ E]

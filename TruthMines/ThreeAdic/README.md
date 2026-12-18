@@ -9,7 +9,7 @@ Use the absolute logarithmic Weil height on the field of algebraic numbers
 whose conjugates all lie in $\mathbb Q_3$. The infima over nonzero
 nontorsion points are $n_3$ for all such points, $i_3$ for algebraic
 integers and $u_3$ for algebraic units. A unit and its inverse must both be
-integral over $\mathbb Z$. The formal definitions use [the full field](../TotallyPadic/Basic.lean)
+integral over $\mathbb Z$. The formal definitions use [the full field](../Core/NumberTheory/TotallyPadic/Orbit.lean)
 and the [normalized height](../Core/NumberTheory/Arith/AlgHeight/Defs.lean).
 The proof checks nonemptiness of all three sets.
 
@@ -79,7 +79,7 @@ $3X^4+2X^3-X^2+2X+3$. Its traces $s=x+1/x$ satisfy $3s^2+2s=7$.
 each discriminant in $\mathbb Q_3$. At infinity the traces lie strictly
 between $-2$ and $2$. At each finite place the two reciprocal pairs
 together contribute at most $-\log |3|_v$ by [the trace identities](Circle.lean).
-Their four heights sum to at most $\log 3$. The [Frobenius estimate](../TotallyPadic/Lower.lean)
+Their four heights sum to at most $\log 3$. The [Frobenius estimate](../Core/NumberTheory/TotallyPadic/Local.lean)
 excludes torsion and reuses the [Alpöge–Anonymous–Claude calculation modulo the principal ideal](https://github.com/Deicyde/alpoge-dec14/blob/e4d4ff2f8631c051f6ddfc27bb8e47996bd4ff92/Arithmetic/project-11/src/P/M41683.lean#L12-L26)
 adapted in the relative height theorem.
 

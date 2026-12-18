@@ -1,8 +1,7 @@
 module
 
 public import TruthMines.AngularLehmer.Escape
-public import TruthMines.MahlerCount.Empirical
-public import TruthMines.SparseLehmer.Kernel
+public import TruthMines.Core.NumberTheory.MahlerMeasure.LogarithmicKernel
 
 /-!
 # A contractive transfer to the arguments of the roots
@@ -13,9 +12,9 @@ public import TruthMines.SparseLehmer.Kernel
 namespace TruthMines.AngularLehmer
 
 open scoped Classical ComplexConjugate
-open Finset PowerSeries MahlerCount
+open Finset PowerSeries Core.NumberTheory.MahlerMeasure.SeriesFilter
 
-open SparseLehmer (phase phase_norm)
+open Core.NumberTheory.MahlerMeasure.LogKernel (phase phase_norm)
 
 /-- Average an inner factor with 1. Its zero is at the projected point
 and the modulus of its constant is the arithmetic mean of 1 and the radius. -/
@@ -27,9 +26,9 @@ variable {b : ℂ}
 theorem project_contractive (hb : b ≠ 0) (hle : ‖b‖ ≤ 1) : Contractive (project b) := by
   intro d v
   have hc := contractive_discFactor (b := conj b) (by rwa [Complex.norm_conj]) d v
-  rw [project,mul_assoc,sub_mul,one_mul,mul_assoc,energy_scaled]
+  rw [project,mul_assoc,sub_mul,one_mul,mul_assoc,energy_C_mul]
   have h := energy_sub d v (C (-phase b) * (discFactor (conj b) * v))
-  rw [energy_scaled,norm_neg,phase_norm hb] at h
+  rw [energy_C_mul,norm_neg,phase_norm hb] at h
   norm_num [norm_div] at h ⊢
   linarith
 

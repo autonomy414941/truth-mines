@@ -11,7 +11,7 @@ public import TruthMines.AngularLehmer.Euler
 namespace TruthMines.AngularLehmer
 
 open scoped Classical ComplexConjugate
-open Finset PowerSeries MahlerCount
+open Finset PowerSeries Core.NumberTheory.MahlerMeasure.SeriesFilter
 
 /-- `T` is the stopping threshold for the squared integral exponents. -/
 structure Scale (R : ℕ) (T : ℝ) : Prop where

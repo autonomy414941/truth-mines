@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.MahlerExponent.Spacing
-public import TruthMines.SparseLehmer.Energy
+public import TruthMines.Core.NumberTheory.MahlerMeasure.LogarithmicKernel
 
 /-!
 # Bounding the diagonal and off-diagonal logarithmic energies
@@ -12,13 +12,13 @@ public import TruthMines.SparseLehmer.Energy
 noncomputable section
 namespace TruthMines.MahlerExponent
 open scoped Classical ComplexConjugate
-open Finset PowerSeries TruthMines.MahlerCount
+open Finset PowerSeries Core.NumberTheory.MahlerMeasure.SeriesFilter
 
 
 open Real
-open TruthMines.SparseLehmer (kernel cost kernel_chord point_norm point_inside
-  size_one size_pos norm_le_size denom)
-open TruthMines
+open Core.NumberTheory.MahlerMeasure.LogKernel (kernel cost kernel_chord kernel_self
+  size_one size_pos)
+open Core.NumberTheory.MahlerMeasure
 
 def time (d : ℕ) : ℝ := 1/(d+1:ℝ)
 theorem time_pos (d : ℕ) : 0 < time d := by unfold time; positivity
@@ -26,38 +26,12 @@ theorem time_pos (d : ℕ) : 0 < time d := by unfold time; positivity
 variable {d : ℕ} {T : ℝ} {p : Polynomial ℤ}
 
 private theorem diagonal (d : ℕ) (x : ℂ) :
-    kernel (SparseLehmer.point (time d) x) (SparseLehmer.point (time d) x) ≤ log (d+2:ℝ) := by
-  let z := SparseLehmer.point (time d) x
-  have hz : ‖z‖ ≤ (exp (time d))⁻¹ := by
-    rw [show z = SparseLehmer.point (time d) x from rfl, point_norm, denom,
-      div_le_iff₀ (mul_pos (exp_pos _) (pow_pos (size_pos _) _)),
-      inv_mul_cancel_left₀ (exp_pos _).ne']
-    exact (norm_le_size x).trans (le_self_pow₀ (size_one _) (by decide))
-  have he : (d+1:ℝ)/(d+2:ℝ) = (time d + 1)⁻¹ := by
-    unfold time
-    field_simp
-    ring
-  have hm : ‖z * conj z‖ ≤ (d+1:ℝ)/(d+2:ℝ) := by
-    rw [norm_mul, Complex.norm_conj, he]
-    exact (mul_le_of_le_one_right (norm_nonneg _) (point_inside (time_pos d) x).le).trans
-      (hz.trans (by
-        simpa only [one_div] using one_div_le_one_div_of_le
-          (add_pos (time_pos d) zero_lt_one) (add_one_le_exp (time d))))
-  have hh : (d+2:ℝ)⁻¹ ≤ ‖1 - z * conj z‖ := by
-    have hh := norm_sub_norm_le (1:ℂ) (z * conj z)
-    rw [norm_one] at hh
-    refine le_trans ?_ hh
-    rw [le_sub_iff_add_le]
-    refine le_trans (add_le_add_right hm _) ?_
-    field_simp
-    linarith
-  have hl := log_le_log (by positivity) hh
-  rw [log_inv] at hl
-  change -log ‖1 - z * conj z‖ ≤ _
-  linarith
+    kernel (LogKernel.point (time d) x) (LogKernel.point (time d) x) ≤ log (d+2:ℝ) := by
+  simpa only [time, add_assoc, one_add_one_eq_two] using
+    kernel_self (D := (d : ℝ) + 1) (by positivity) x
 
-def smooth (z : Fin d → ℂ) (i : Fin d) := SparseLehmer.point (time d) (z i)
-def potential (z : Fin d → ℂ) := SparseLehmer.energy univ (smooth z) (smooth z)
+def smooth (z : Fin d → ℂ) (i : Fin d) := LogKernel.point (time d) (z i)
+def potential (z : Fin d → ℂ) := LogKernel.energy univ (smooth z) (smooth z)
 
 theorem potential_sum {z : Fin d → ℂ} (hi : Function.Injective z) :
     potential z ≤ 2*d*(∑ i, cost (z i)) + d^2*time d - spacing z + d*log (d+2:ℝ) := by

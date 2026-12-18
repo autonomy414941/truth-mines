@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.ProjectiveSplitting.Fiber
-public import TruthMines.Fili.Heights
+public import TruthMines.Core.NumberTheory.TotallyPadic.Local
 
 /-!
 # Height sum on projectively split fibers
@@ -14,7 +14,7 @@ At every other finite prime all roots are integral.
 
 namespace TruthMines.ProjectiveSplitting
 
-open Core.NumberTheory.Arith Emb TotallyPadic Fili Finset Real
+open Core.NumberTheory.Arith Emb Core.NumberTheory.TotallyPadic Finset Real
 open scoped Classical
 attribute [local instance] primes_fact
 
@@ -41,10 +41,6 @@ private lemma Coeff.large_root (h : Coeff p e c) (hx : x ∈ rootsIn p.val e c)
     (heq.le.trans ((mul_le_of_le_one_left (v.abv.nonneg _) hc).trans h1))
   rwa [pow_succ',← mul_assoc,mul_le_iff_le_one_left (pow_pos (zero_lt_one.trans hl) _)] at hi
 
-lemma low {v : Emb A} (h : v.abv x ≤ 1) : localHeight x v = 0 :=
-  le_antisymm (v.logsAff_le le_rfl (fun _ ↦ h.trans_eq exp_zero.symm))
-    (v.logsAff_nonneg Set.finite_range_const)
-
 private lemma Coeff.finite_sum (h : Coeff p e c) {v : Emb A} (hv : v.base ≠ none) :
     log (v.abv (p.val:A)) + ∑ x ∈ rootsIn p.val e c, localHeight x v ≤ 0 := by
   obtain ⟨_|q,σ⟩ := v
@@ -52,7 +48,7 @@ private lemma Coeff.finite_sum (h : Coeff p e c) {v : Emb A} (hv : v.base ≠ no
   by_cases hq : q = p
   · subst q
     obtain ⟨z,hz,hz',hu⟩ := (h.describe σ).2.2
-    rw [sum_eq_single_of_mem z hz (fun x hx hne ↦ low (hu x hx hne)),local_high hz'.le]
+    rw [sum_eq_single_of_mem z hz (fun x hx hne ↦ local_low (hu x hx hne)),local_high hz'.le]
     have hn := (Emb.mk (some p) σ).abv.pos
       (show (p.val:A) ≠ 0 from Nat.cast_ne_zero.mpr p.property.ne_zero)
     have hz0 : 0 < (Emb.mk (some p) σ).abv z := zero_lt_one.trans hz'
@@ -64,7 +60,7 @@ private lemma Coeff.finite_sum (h : Coeff p e c) {v : Emb A} (hv : v.base ≠ no
         norm_algebraMap', Padic.norm_natCast_eq_one_iff, Nat.coprime_primes q.property p.property]
       exact fun he ↦ hq (Subtype.ext he)
     rw [hs,log_one,zero_add]
-    refine le_of_eq (sum_eq_zero fun x hx ↦ low ?_)
+    refine le_of_eq (sum_eq_zero fun x hx ↦ local_low ?_)
     by_contra! hlt
     have H := h.large_root hx hv hlt
     rw [hs, one_mul] at H
@@ -81,7 +77,9 @@ theorem Coeff.height_sum (h : Coeff p e c) {B : ℝ}
     simpa only [mean_add, product_formula, zero_add, mean_arch, mean_sum, mean_local] using H hi
   intro v
   by_cases hv : v.base = none
-  · rw [abv_prime p hv,arch,ite_eq_left hv]
+  · have hp : v.abv (p.val : A) = p.val := by
+      simpa using v.abv_intCast_of_base hv (p.val : ℤ)
+    rw [hp,arch,ite_eq_left hv]
     obtain ⟨q,σ⟩ := v
     change q = none at hv
     subst q

@@ -15,7 +15,7 @@ root of unity and the exact size of a cyclotomic difference.
 
 namespace TruthMines.CyclotomicLehmer
 
-open RelativeLehmer TotallyPadic Core.NumberTheory.Arith Polynomial Finset Local IntermediateField
+open Core.NumberTheory.TotallyPadic Core.NumberTheory.Arith Polynomial Finset Local IntermediateField
 open scoped Classical
 attribute [local instance] primes_fact
 

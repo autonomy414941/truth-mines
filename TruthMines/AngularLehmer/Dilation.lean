@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.MahlerCount.First
+public import TruthMines.Core.NumberTheory.MahlerMeasure.RootFilter
 public import Mathlib.Analysis.PSeries
 public import Mathlib.NumberTheory.Harmonic.Bounds
 public import Mathlib.NumberTheory.ArithmeticFunction.Moebius
@@ -14,7 +14,7 @@ public import Mathlib.NumberTheory.ArithmeticFunction.Moebius
 namespace TruthMines.AngularLehmer
 
 open scoped Classical ComplexConjugate
-open Finset PowerSeries MahlerCount
+open Finset PowerSeries Core.NumberTheory.MahlerMeasure.SeriesFilter
 
 /-- The dilation carrying index d to index n, with 0 for absent entries. -/
 def ratio (n d : ℕ) : ℕ := if d ∣ n then n / d else 0

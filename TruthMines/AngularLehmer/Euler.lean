@@ -11,7 +11,7 @@ public import TruthMines.AngularLehmer.Schur
 namespace TruthMines.AngularLehmer
 
 open scoped Classical ComplexConjugate
-open Finset PowerSeries MahlerCount
+open Finset PowerSeries Core.NumberTheory.MahlerMeasure.SeriesFilter
 
 open ArithmeticFunction
 open scoped ArithmeticFunction.Moebius

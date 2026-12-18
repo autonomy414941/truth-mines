@@ -15,6 +15,7 @@ gives exact equality. All coefficients of that prefix are kept unchanged.
 namespace TruthMines.SparseMahler
 
 open Polynomial Finset
+open Core.NumberTheory.MahlerMeasure.SeriesFilter (overC overC_ne_zero)
 
 variable {P : ℤ[X]} {U V R S : ℂ[X]} {k w N : ℕ}
 

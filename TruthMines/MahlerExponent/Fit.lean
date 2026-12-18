@@ -11,7 +11,7 @@ public import TruthMines.MahlerExponent.Weight
 noncomputable section
 namespace TruthMines.MahlerExponent
 open scoped Classical ComplexConjugate
-open Finset PowerSeries TruthMines.MahlerCount
+open Finset PowerSeries Core.NumberTheory.MahlerMeasure.SeriesFilter
 
 
 /-- The first coordinate is a filter, the second is its response. -/

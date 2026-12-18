@@ -15,7 +15,7 @@ the second relative bound in Dimitrov, §5.5, Theorem 9.
 
 namespace TruthMines.CyclotomicLehmer
 
-open RelativeLehmer TotallyPadic Core.NumberTheory.Arith Polynomial Finset Real
+open RelativeLehmer Core.NumberTheory.TotallyPadic Core.NumberTheory.Arith Polynomial Finset Real
 open scoped Classical
 attribute [local instance] primes_fact
 

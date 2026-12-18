@@ -15,7 +15,8 @@ allows arbitrary sizes of the nonzero integer coefficients.
 
 namespace TruthMines.SparseMahler
 
-open Polynomial Finset SparseLehmer Real
+open Polynomial Finset Core.NumberTheory.MahlerMeasure.LogKernel SparseLehmer Real
+open Core.NumberTheory.MahlerMeasure.SeriesFilter (overC overC_ne_zero)
 open scoped Classical ComplexConjugate
 
 variable {s : Finset O} {φ : O →+* ℂ} {P : ℤ[X]} {k : ℕ}

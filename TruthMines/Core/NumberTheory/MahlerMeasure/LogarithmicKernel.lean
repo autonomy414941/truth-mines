@@ -1,23 +1,28 @@
 module
 
 public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.SpecialFunctions.Complex.LogBounds
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
-import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.FieldSimp
+import Mathlib.Tactic.Linarith
+import Mathlib.Tactic.NormNum
+import Mathlib.Tactic.Positivity
+import Mathlib.Tactic.Ring
 
 /-!
 # The logarithmic kernel and radial contraction
 
-Fold each point outside the unit disk into the disk by reflection, then
-move it slightly inward. Chordal distances give lower bounds for the
-resulting pair factors, which are nonzero even on the diagonal.
+Fold each complex number outside the unit disk into the disk by reflection,
+then contract slightly inward. Chordal distances bound off-diagonal pair
+factors from above, while the Taylor expansion of `-log (1 - z)` yields
+positivity and moment series for finite logarithmic energies.
 -/
 
 @[expose] public noncomputable section
 
-namespace TruthMines.SparseLehmer
+namespace TruthMines.Core.NumberTheory.MahlerMeasure.LogKernel
 
-open Real
+open Real Finset
 open scoped ComplexConjugate
 
 def size (x : ℂ) : ℝ := max 1 ‖x‖
@@ -30,6 +35,7 @@ def kernel (u v : ℂ) : ℝ := -log ‖1 - u * conj v‖
 lemma size_one (x : ℂ) : 1 ≤ size x := le_max_left _ _
 lemma size_pos (x : ℂ) : 0 < size x := zero_lt_one.trans_le (size_one _)
 lemma norm_le_size (x : ℂ) : ‖x‖ ≤ size x := le_max_right _ _
+
 lemma size_pow (x : ℂ) (n : ℕ) : size (x ^ n) = size x ^ n := by
   unfold size
   rw [norm_pow]
@@ -40,14 +46,14 @@ lemma size_pow (x : ℂ) (n : ℕ) : size (x ^ n) = size x ^ n := by
 lemma cost_pow (x : ℂ) (n : ℕ) : cost (x ^ n) = n * cost x := by
   rw [cost, size_pow, log_pow, cost]
 
-lemma denom_pos (t : ℝ) (x : ℂ) : 0 < denom t x :=
+private lemma denom_pos (t : ℝ) (x : ℂ) : 0 < denom t x :=
   mul_pos (exp_pos _) (pow_pos (size_pos _) _)
 
-lemma sq_le_denom {t : ℝ} (ht : 0 ≤ t) (x : ℂ) : ‖x‖ ^ 2 ≤ denom t x :=
+private lemma sq_le_denom {t : ℝ} (ht : 0 ≤ t) (x : ℂ) : ‖x‖ ^ 2 ≤ denom t x :=
   (pow_le_pow_left₀ (norm_nonneg _) (norm_le_size _) _).trans
     (le_mul_of_one_le_left (sq_nonneg _) (one_le_exp_iff.mpr ht))
 
-lemma one_le_denom {t : ℝ} (ht : 0 ≤ t) (x : ℂ) : 1 ≤ denom t x :=
+private lemma one_le_denom {t : ℝ} (ht : 0 ≤ t) (x : ℂ) : 1 ≤ denom t x :=
   one_le_mul_of_one_le_of_one_le (one_le_exp_iff.mpr ht) (one_le_pow₀ (size_one x))
 
 lemma point_pow (t : ℝ) (x : ℂ) (n : ℕ) :
@@ -70,15 +76,6 @@ lemma phase_norm {x : ℂ} (hx : x ≠ 0) : ‖phase x‖ = 1 := by
   rw [phase, norm_div, Complex.norm_real, Real.norm_eq_abs, abs_norm,
     div_self (norm_ne_zero_iff.mpr hx)]
 
-lemma kernel_ne {u v : ℂ} (hu : ‖u‖ < 1) (hv : ‖v‖ < 1) : 1 - u * conj v ≠ 0 := by
-  apply sub_ne_zero.mpr
-  have h : ‖u * conj v‖ < 1 := by
-    rw [norm_mul, Complex.norm_conj]
-    exact (mul_le_of_le_one_right (norm_nonneg _) hv.le).trans_lt hu
-  intro he
-  rw [← he, norm_one] at h
-  exact lt_irrefl _ h
-
 private lemma chordal_sq (x y : ℂ) {R : ℝ} (hx : ‖x‖ ^ 2 ≤ R) (hy : ‖y‖ ^ 2 ≤ R) :
     R * ‖x - y‖ ^ 2 ≤ ‖(R : ℂ) - x * conj y‖ ^ 2 := by
   rw [Complex.sq_norm, Complex.sq_norm, Complex.normSq_sub, Complex.normSq_sub,
@@ -87,7 +84,7 @@ private lemma chordal_sq (x y : ℂ) {R : ℝ} (hx : ‖x‖ ^ 2 ≤ R) (hy : �
     Complex.conj_re]
   nlinarith [mul_nonneg (sub_nonneg.mpr hx) (sub_nonneg.mpr hy)]
 
-/-- Chordal comparison for two different conjugates, with their own smoothing parameters. -/
+/-- Chordal comparison for two distinct points, with independent smoothing parameters. -/
 theorem kernel_chord {t u : ℝ} (ht : 0 ≤ t) (hu : 0 ≤ u) {x y : ℂ} (hxy : x ≠ y) :
     kernel (point t x) (point u y) ≤ cost x + cost y + (t + u) / 2 - log ‖x - y‖ := by
   let R := denom t x * denom u y
@@ -115,63 +112,62 @@ theorem kernel_chord {t u : ℝ} (ht : 0 ≤ t) (hu : 0 ≤ u) {x y : ℂ} (hxy 
   norm_num at hl
   linarith
 
-/-- Moving a point towards the origin loses at most the logarithm of the scale. -/
-lemma log_contraction {z : ℂ} (hz : ‖z‖ < 1) {r : ℝ} (hr : 0 < r) (hr' : r ≤ 1) :
-    -log ‖1 - (r : ℂ) * z‖ ≤ -log ‖1 - z‖ - log r := by
-  have hne : 0 < ‖1 - z‖ :=
-    norm_pos_iff.mpr (sub_ne_zero.mpr fun h ↦ by rw [← h, norm_one] at hz; exact lt_irrefl _ hz)
-  have hsq : (r * ‖1 - z‖) ^ 2 ≤ ‖1 - (r : ℂ) * z‖ ^ 2 := by
-    rw [mul_pow, Complex.sq_norm, Complex.sq_norm, Complex.normSq_sub, Complex.normSq_sub,
-      Complex.normSq_mul, Complex.normSq_ofReal]
-    simp only [Complex.normSq_one, one_mul, Complex.conj_re, Complex.re_ofReal_mul]
-    have h := (Complex.re_le_norm z).trans hz.le
-    nlinarith [mul_nonneg (sub_nonneg.mpr hr')
-      (show 0 ≤ 1 + r - 2 * r * z.re by nlinarith)]
-  have he := log_le_log (mul_pos hr hne) (le_of_sq_le_sq hsq (norm_nonneg _))
-  rw [log_mul hr.ne' hne.ne'] at he
-  linarith
+/-- Uniform upper bound for the smoothed logarithmic kernel at displacement `1 / D`. -/
+lemma kernel_bound {D : ℝ} (hd : 0 < D) (x y : ℂ) :
+    kernel (point (1 / D) x) (point (1 / D) y) ≤ log (D + 1) := by
+  let z := point (1 / D) x
+  have ht : 0 < 1 / D := by positivity
+  have hu : ‖z‖ ≤ 1 / (1 + 1 / D) := by
+    rw [show z = point _ _ from rfl, point_norm, div_le_div_iff₀ (denom_pos _ _) (by positivity)]
+    rw [one_mul, mul_comm, denom]
+    exact mul_le_mul (by linarith [add_one_le_exp (1 / D)])
+      ((norm_le_size x).trans (le_self_pow₀ (size_one x) (by decide)))
+      (norm_nonneg _) (exp_pos _).le
+  have he : 1 / (D + 1) = 1 - 1 / (1 + 1 / D) := by field_simp; ring
+  have hdist : 1 / (D + 1) ≤ ‖1 - z * conj (point (1 / D) y)‖ := by
+    have h := norm_sub_norm_le (1 : ℂ) (z * conj (point (1 / D) y))
+    rw [norm_one, norm_mul, Complex.norm_conj] at h
+    rw [he]
+    exact le_trans (sub_le_sub_left ((mul_le_of_le_one_right (norm_nonneg z)
+      (point_inside ht y).le).trans hu) _) h
+  have hh := log_le_log (by positivity) hdist
+  rw [one_div, log_inv] at hh
+  exact neg_le.mp hh
 
-private def radial (x : ℂ) : ℝ := ‖x‖ / size x ^ 2
+lemma kernel_self {D : ℝ} (hd : 0 < D) (x : ℂ) :
+    kernel (point (1 / D) x) (point (1 / D) x) ≤ log (D + 1) :=
+  kernel_bound hd x x
 
-private lemma radial_pos {x : ℂ} (hx : x ≠ 0) : 0 < radial x :=
-  div_pos (norm_pos_iff.mpr hx) (pow_pos (size_pos _) _)
+variable {ι : Type*}
 
-private lemma radial_le (x : ℂ) : radial x ≤ 1 :=
-  (div_le_one (pow_pos (size_pos _) _)).mpr ((norm_le_size x).trans
-    (le_self_pow₀ (size_one x) (by decide)))
+def energy (s : Finset ι) (f g : ι → ℂ) : ℝ :=
+  ∑ x ∈ s, ∑ y ∈ s, kernel (f x) (g y)
 
-private lemma point_phase (t : ℝ) {x : ℂ} (hx : x ≠ 0) :
-    point t x = (radial x : ℂ) * (↑(exp (-t)) * phase x) := by
-  have hn := Complex.ofReal_ne_zero.mpr (norm_ne_zero_iff.mpr hx)
-  simp only [point, denom, radial, phase, exp_neg, Complex.ofReal_mul, Complex.ofReal_inv,
-    Complex.ofReal_div, Complex.ofReal_pow]
-  field_simp
+def moment (s : Finset ι) (f : ι → ℂ) (n : ℕ) : ℂ :=
+  ∑ x ∈ s, f x ^ n
 
-lemma norm_radius {t : ℝ} (ht : 0 < t) {z : ℂ} (hz : ‖z‖ = 1) :
-    ‖(exp (-t) : ℂ) * z‖ < 1 := by
-  rw [norm_mul, hz, mul_one, Complex.norm_real, Real.norm_eq_abs, abs_of_pos (exp_pos _)]
-  exact exp_lt_one_iff.mpr (neg_lt_zero.mpr ht)
-
-/-- Compare the reflected diagonal energy with the purely angular one. -/
-theorem kernel_phase {t : ℝ} (ht : 0 < t) {x y : ℂ} (hx : x ≠ 0) (hy : y ≠ 0) :
-    kernel (point t x) (point t y) ≤
-      kernel (↑(exp (-t)) * phase x) (↑(exp (-t)) * phase y) +
-        (2 * cost x - log ‖x‖) + (2 * cost y - log ‖y‖) := by
-  have hnorm : ‖((exp (-t) : ℂ) * phase x) * conj ((exp (-t) : ℂ) * phase y)‖ < 1 := by
+private lemma kernel_series {u v : ℂ} (hu : ‖u‖ < 1) (hv : ‖v‖ < 1) :
+    HasSum (fun n : ℕ ↦ (u ^ n * conj (v ^ n)).re / n) (kernel u v) := by
+  have hw : ‖u * conj v‖ < 1 := by
     rw [norm_mul, Complex.norm_conj]
-    exact (mul_le_of_le_one_right (norm_nonneg _)
-      (norm_radius ht (phase_norm hy)).le).trans_lt (norm_radius ht (phase_norm hx))
-  have h := log_contraction hnorm (mul_pos (radial_pos hx) (radial_pos hy))
-    ((mul_le_of_le_one_left (radial_pos hy).le (radial_le _)).trans (radial_le _))
-  have he : point t x * conj (point t y) = (↑(radial x * radial y) : ℂ) *
-      (((exp (-t) : ℂ) * phase x) * conj ((exp (-t) : ℂ) * phase y)) := by
-    rw [point_phase t hx, point_phase t hy, map_mul, Complex.conj_ofReal, Complex.ofReal_mul]
-    ring
-  have hl (z : ℂ) (hz : z ≠ 0) : log (radial z) = log ‖z‖ - 2 * cost z := by
-    rw [radial, log_div (norm_ne_zero_iff.mpr hz) (pow_ne_zero _ (size_pos z).ne'),
-      log_pow, cost, Nat.cast_ofNat]
-  rw [log_mul (radial_pos hx).ne' (radial_pos hy).ne', hl _ hx, hl _ hy] at h
-  rw [kernel, he, kernel]
-  linarith
+    exact (mul_le_of_le_one_right (norm_nonneg _) hv.le).trans_lt hu
+  simpa only [kernel, mul_pow, map_pow, Complex.div_natCast_re, Complex.neg_re, Complex.log_re]
+    using Complex.hasSum_re (Complex.hasSum_taylorSeries_neg_log hw)
 
-end TruthMines.SparseLehmer
+theorem energy_series {s : Finset ι} {f g : ι → ℂ}
+    (hf : ∀ x ∈ s, ‖f x‖ < 1) (hg : ∀ y ∈ s, ‖g y‖ < 1) :
+    HasSum (fun n : ℕ ↦ (moment s f n * conj (moment s g n)).re / n) (energy s f g) := by
+  have h := hasSum_sum (s := s) fun x hx ↦ hasSum_sum (s := s) fun y hy ↦
+    kernel_series (hf x hx) (hg y hy)
+  convert! h using 2 with n
+  simp only [moment, map_sum, sum_mul, mul_sum, Complex.re_sum, sum_div]
+  rw [sum_comm]
+
+lemma energy_nonneg {s : Finset ι} {f : ι → ℂ} (hf : ∀ x ∈ s, ‖f x‖ < 1) :
+    0 ≤ energy s f f := by
+  apply HasSum.nonneg _ (energy_series hf hf)
+  intro n
+  rw [Complex.mul_conj, Complex.ofReal_re, Complex.normSq_eq_norm_sq]
+  positivity
+
+end TruthMines.Core.NumberTheory.MahlerMeasure.LogKernel

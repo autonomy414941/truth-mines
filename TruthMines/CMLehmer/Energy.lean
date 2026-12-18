@@ -12,7 +12,7 @@ Retain the energy surplus of the reflected pair in each row.
 
 namespace TruthMines.CMLehmer
 
-open RelativeLehmer TotallyPadic Core.NumberTheory.Arith Polynomial Finset Emb Fili Real SparseLehmer
+open RelativeLehmer Core.NumberTheory.TotallyPadic Core.NumberTheory.Arith Polynomial Finset Emb Real Core.NumberTheory.MahlerMeasure.LogKernel
 open scoped Classical
 open scoped ComplexConjugate
 
@@ -47,7 +47,7 @@ private lemma row (σ : A →+* ℂ) {D : ℝ} (hd : 0 < D) (hx : x ≠ 0)
   have hs := single_le_sum (f := slack σ D y) hn hz
   refine le_trans ?_ (add_le_add_left hs _)
   rw [slack,ite_eq_right hne]
-  linarith [SparseMahler.kernel_bound hd (σ y) (σ z),show 0 ≤ 1/D by positivity]
+  linarith [kernel_bound hd (σ y) (σ z),show 0 ≤ 1/D by positivity]
 
 private lemma slack_sum (σ : A →+* ℂ) (x : A) :
     let D : ℝ := #(packet x)

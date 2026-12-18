@@ -11,7 +11,7 @@ public import TruthMines.ProjectiveSplitting.Height
 
 namespace TruthMines.ProjectiveSplitting
 
-open Core.NumberTheory.Arith Emb TotallyPadic Fili Finset Real
+open Core.NumberTheory.Arith Emb Core.NumberTheory.TotallyPadic Finset Real
 open scoped Classical
 attribute [local instance] primes_fact
 
@@ -43,7 +43,7 @@ theorem Twist.small (h : Twist p e) (hb : Input p b) :
   obtain ⟨c,hc⟩ := IsAlgClosed.exists_pow_nat_eq (e*b) (by decide : 0 < 2)
   have he := h.coeff hb hc
   have ha (σ : A →+* ℂ) : ∑ x ∈ rootsIn p.val e c, localHeight x ⟨none,σ⟩ ≤ 0 := by
-    exact le_of_eq (sum_eq_zero (fun x hx ↦ low (h.arch hb hc hx σ).le))
+    exact le_of_eq (sum_eq_zero (fun x hx ↦ local_low (h.arch hb hc hx σ).le))
   obtain ⟨x,hx,hsmall⟩ := he.average 0 ha
   rw [add_zero] at hsmall
   exact ⟨x,he.totally hx,h.nt he hx,hsmall,h.recover_eq hc hx⟩

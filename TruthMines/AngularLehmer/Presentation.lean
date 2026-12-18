@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.AngularLehmer.AngularGap
-public import TruthMines.SparseLehmer.Bessel
+public import TruthMines.Core.NumberTheory.MahlerMeasure.AngularBessel
 public import Mathlib.Analysis.Real.Pi.Bounds
 
 /-!
@@ -13,9 +13,9 @@ public import Mathlib.Analysis.Real.Pi.Bounds
 namespace TruthMines.AngularLehmer
 
 open scoped Classical ComplexConjugate
-open Finset PowerSeries MahlerCount
+open Finset PowerSeries Core.NumberTheory.MahlerMeasure.SeriesFilter
 
-open SparseLehmer (phase)
+open Core.NumberTheory.MahlerMeasure.LogKernel (phase)
 
 variable {A B : Polynomial ℂ} {P Q : Polynomial ℤ}
 
@@ -35,10 +35,10 @@ private theorem from_roots (h0 : A.coeff 0 ≠ 0) (N : ℕ) :
     rw [Polynomial.mem_support_iff] at hi ⊢
     conv_lhs => rw [h,Polynomial.coeff_C_mul]
     exact mul_ne_zero hl hi
-  have hb := SparseLehmer.sparse_bessel (s := univ) (fun i _ => enum_ne he h0 i) hs
+  have hb := Core.NumberTheory.MahlerMeasure.LogKernel.sparse_bessel (s := univ) (fun i _ => enum_ne he h0 i) hs
     (Icc 1 N) (fun _ hi => (mem_Icc.mp hi).1)
   have ha (m : ℕ) (hm : m ∈ Icc 1 N) :
-      coeff m (angles A) = SparseLehmer.moment univ (phase ∘ z) m := by
+      coeff m (angles A) = Core.NumberTheory.MahlerMeasure.LogKernel.moment univ (phase ∘ z) m := by
     rw [angles_enum he,powers,map_sum]
     exact sum_congr rfl fun i _ => by rw [coeff_moment,ite_eq_right (Nat.ne_of_gt (mem_Icc.mp hm).1)]
   unfold mass sample

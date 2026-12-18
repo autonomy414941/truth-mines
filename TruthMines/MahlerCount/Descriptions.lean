@@ -11,7 +11,7 @@ public import TruthMines.MahlerCount.Unique
 noncomputable section
 namespace TruthMines.MahlerCount
 open scoped Classical ComplexConjugate
-open Finset PowerSeries
+open Finset PowerSeries Core.NumberTheory.MahlerMeasure.SeriesFilter
 
 
 def words (d S : ℕ) : Finset (Word d S) :=

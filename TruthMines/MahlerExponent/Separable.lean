@@ -13,7 +13,7 @@ public import Mathlib.FieldTheory.Perfect
 noncomputable section
 namespace TruthMines.MahlerExponent
 open scoped Classical ComplexConjugate
-open Finset PowerSeries TruthMines.MahlerCount
+open Finset PowerSeries Core.NumberTheory.MahlerMeasure.SeriesFilter TruthMines.MahlerCount
 
 
 open Real

@@ -11,7 +11,7 @@ public import TruthMines.MahlerExponent.Digits
 noncomputable section
 namespace TruthMines.MahlerExponent
 open scoped Classical ComplexConjugate
-open Finset PowerSeries TruthMines.MahlerCount
+open Finset PowerSeries Core.NumberTheory.MahlerMeasure.SeriesFilter
 
 
 variable {T L : ℝ} {d k : ℕ} {p q : Polynomial ℤ}

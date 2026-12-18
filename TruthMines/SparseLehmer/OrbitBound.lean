@@ -21,7 +21,7 @@ Mahler measure is smaller than `ε`.
 
 namespace TruthMines.SparseLehmer
 
-open Real Polynomial Finset
+open Core.NumberTheory.MahlerMeasure.LogKernel Real Polynomial Finset
 
 private lemma cross_error {a b d t H T ε : ℝ}
     (hH : 0 ≤ H) (hH' : H ≤ ε) (he : d * t = ε) (ha : a ≤ T) (hb : b ≤ T)

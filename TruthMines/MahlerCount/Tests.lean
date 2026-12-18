@@ -13,7 +13,7 @@ public import TruthMines.MahlerCount.Signs
 noncomputable section
 namespace TruthMines.MahlerCount
 open scoped Classical ComplexConjugate
-open Finset PowerSeries
+open Finset PowerSeries Core.NumberTheory.MahlerMeasure.SeriesFilter
 
 
 abbrev Query := ℕ × ℂ × Bool

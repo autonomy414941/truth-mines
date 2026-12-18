@@ -16,7 +16,7 @@ every pair of distinct layers gains a full factor of p in each row.
 
 namespace TruthMines.CyclotomicLehmer
 
-open RelativeLehmer TotallyPadic Core.NumberTheory.Arith Polynomial Finset Real
+open RelativeLehmer Core.NumberTheory.TotallyPadic Core.NumberTheory.Arith Polynomial Finset Real
 open scoped Classical
 attribute [local instance] primes_fact
 

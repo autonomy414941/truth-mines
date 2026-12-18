@@ -11,7 +11,7 @@ public import TruthMines.MahlerExponent.Midpoint
 noncomputable section
 namespace TruthMines.MahlerExponent
 open scoped Classical ComplexConjugate
-open Finset PowerSeries TruthMines.MahlerCount
+open Finset PowerSeries Core.NumberTheory.MahlerMeasure.SeriesFilter
 
 
 variable {L T : ℝ} {d n k : ℕ} {u v : Series}

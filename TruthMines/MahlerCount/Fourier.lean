@@ -11,7 +11,7 @@ public import TruthMines.MahlerCount.Disk
 noncomputable section
 namespace TruthMines.MahlerCount
 open scoped Classical ComplexConjugate
-open Finset PowerSeries
+open Finset PowerSeries Core.NumberTheory.MahlerMeasure.SeriesFilter
 
 
 def unity (N : ℕ) := Complex.exp (2*Real.pi*Complex.I/N)

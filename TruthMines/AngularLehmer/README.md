@@ -52,7 +52,7 @@ $$
 Indeed $A_n$ is also the difference of the angular sums of the two polynomials
 in the sparse presentation. For a polynomial with $u$ terms, the squared
 sum of its normalized angular modes is at most $\pi^2(u+1)^2$ by the
-[finite Bessel estimate](../SparseLehmer/Bessel.lean). We remove powers of
+[finite Bessel estimate](../Core/NumberTheory/MahlerMeasure/AngularBessel.lean). We remove powers of
 $X$ and normalize the leading coefficient to apply it.
 
 ### Stop at the first costly binomial expansion
@@ -88,7 +88,7 @@ See [Dilation](Dilation.lean), [Schur](Schur.lean), [Euler](Euler.lean)
 and [Crossing](Crossing.lean).
 
 To compare the two sequences, reflect exterior roots of $P$ into the disk
-using the [Blaschke factors](../MahlerCount/Large.lean) with product $B_0$.
+using the [Blaschke factors](../Core/NumberTheory/MahlerMeasure/RootFilter.lean) with product $B_0$.
 For each folded root $b=ru$, $0<r\le1$ and $|u|=1$, take the factor
 
 $$

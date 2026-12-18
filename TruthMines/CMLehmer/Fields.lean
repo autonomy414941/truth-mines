@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.RelativeLehmer.Orbit
+public import TruthMines.Core.NumberTheory.TotallyPadic.Orbit
 
 /-!
 # The maximal totally real and CM fields
@@ -13,7 +13,7 @@ of −1 to the maximal totally real field to obtain the maximal CM field.
 
 namespace TruthMines.CMLehmer
 
-open RelativeLehmer TotallyPadic Core.NumberTheory.Arith Polynomial Finset Pointwise
+open Core.NumberTheory.TotallyPadic Core.NumberTheory.Arith Polynomial Finset Pointwise
 open scoped Classical
 open scoped ComplexConjugate
 

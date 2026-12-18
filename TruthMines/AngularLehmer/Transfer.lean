@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.AngularLehmer.Radial
-public import TruthMines.MahlerCount.Large
 
 /-!
 # Comparing a root tuple with its angular projection
@@ -12,9 +11,9 @@ public import TruthMines.MahlerCount.Large
 namespace TruthMines.AngularLehmer
 
 open scoped Classical ComplexConjugate
-open Finset PowerSeries MahlerCount
+open Finset PowerSeries Core.NumberTheory.MahlerMeasure.SeriesFilter
 
-open SparseLehmer (phase)
+open Core.NumberTheory.MahlerMeasure.LogKernel (phase)
 
 variable {d : ℕ} (z : Fin d → ℂ) {M : ℝ}
 
@@ -80,7 +79,7 @@ theorem transfer (hz : ∀ i, z i ≠ 0) (h0 : 1 ≤ ∏ i, ‖z i‖)
     project_contractive (folded_ne z hz i) (folded_small z i)
   refine ⟨?_,mask z 1,second z,flat_of_lower (mask_contractive z le_rfl) hM ?_,
     flat_of_lower h₂ hM (second_lower z hz h0 ht),?_⟩
-  · simp [powers,moment,MahlerCount.resolvent]
+  · simp [powers,moment,Core.NumberTheory.MahlerMeasure.SeriesFilter.resolvent]
   · exact h₁.trans (mul_le_mul_of_nonneg_right (by nlinarith only [hM]) (norm_nonneg _))
   · linear_combination second z * mask_log z (S := 1) le_rfl - mask z 1 * second_log z hz
 

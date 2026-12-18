@@ -2,7 +2,6 @@ module
 
 public import TruthMines.MahlerExponent.Potential
 public import TruthMines.MahlerExponent.Weight
-public import TruthMines.MahlerCount.Large
 
 /-!
 # From logarithmic energy to the reflected power sums
@@ -13,16 +12,16 @@ public import TruthMines.MahlerCount.Large
 noncomputable section
 namespace TruthMines.MahlerExponent
 open scoped Classical ComplexConjugate
-open Finset PowerSeries TruthMines.MahlerCount
+open Finset PowerSeries Core.NumberTheory.MahlerMeasure.SeriesFilter
 
 
-open Real TruthMines
+open Real Core.NumberTheory.MahlerMeasure
 
 variable {d : ℕ} (z : Fin d → ℂ)
 
 theorem smooth_eq (i : Fin d) : smooth z i = (exp (-time d):ℂ) * folded z 1 i := by
   have hd : 0 < d := Fin.pos i
-  simp only [smooth, SparseLehmer.point, SparseLehmer.denom, SparseLehmer.size,
+  simp only [smooth, LogKernel.point, LogKernel.denom, LogKernel.size,
     exp_neg, Complex.ofReal_mul, Complex.ofReal_inv, Complex.ofReal_pow, folded]
   split_ifs with h
   · have hh := large_gt z (by decide : 1 ≤ 1) h
@@ -37,22 +36,22 @@ theorem smooth_eq (i : Fin d) : smooth z i = (exp (-time d):ℂ) * folded z 1 i 
     simp [max_eq_left hh, div_eq_mul_inv, mul_comm]
 
 theorem potential_series :
-    HasSum (fun n : ℕ => ‖SparseLehmer.moment univ (smooth z) n‖^2 / (n:ℝ))
+    HasSum (fun n : ℕ => ‖LogKernel.moment univ (smooth z) n‖^2 / (n:ℝ))
       (potential z) := by
   have h (i : Fin d) (_ : i ∈ univ) : ‖smooth z i‖ < 1 :=
-    SparseLehmer.point_inside (time_pos d) _
+    LogKernel.point_inside (time_pos d) _
   simpa only [potential, Complex.mul_conj, Complex.ofReal_re, Complex.normSq_eq_norm_sq] using
-    SparseLehmer.energy_series h h
+    LogKernel.energy_series h h
 
 theorem damp_le {n : ℕ} (hn : n ≤ d) :
     ‖coeff n (powers (folded z 1))‖^2 / (n+1:ℝ) ≤
-      exp 2 * (‖SparseLehmer.moment univ (smooth z) n‖^2 / (n:ℝ)) := by
+      exp 2 * (‖LogKernel.moment univ (smooth z) n‖^2 / (n:ℝ)) := by
   by_cases hn0 : n = 0
   · simp [hn0, powers, map_sum]
   have hne : (0:ℝ) < n := by positivity
-  have he : SparseLehmer.moment univ (smooth z) n =
+  have he : LogKernel.moment univ (smooth z) n =
       (exp (-time d):ℂ)^n * coeff n (powers (folded z 1)) := by
-    simp only [SparseLehmer.moment, smooth_eq, mul_pow, powers, map_sum, coeff_moment,
+    simp only [LogKernel.moment, smooth_eq, mul_pow, powers, map_sum, coeff_moment,
       ite_eq_right hn0, mul_sum]
   have h : 1 ≤ exp 2 * (exp (-time d)^n)^2 := by
     rw [← exp_nat_mul, ← exp_nat_mul, ← exp_add, one_le_exp_iff]
