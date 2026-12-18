@@ -233,3 +233,33 @@ sequences of positive half-lengths with sum at most 12.
 
 This avoids the one-period obstruction by switching words once.
 It does not cover odd block sizes or arbitrary descending colours.
+
+## Linear bound when one letter has isolated drop edges
+
+**Argument and finite computation; not Lean or independently
+reviewed.** For binary 0-injective sink automata at maximum depth
+D=m, if every drop run of b has at most one edge, the reset
+threshold is at most 8m+1. Unlike the even-block result, this allows
+arbitrary a-blocks and arbitrary separated b drops, and either
+letter may carry absorption.
+
+The completion of ba fixes exactly the lower endpoints of shared
+b swaps, apart from possible degeneration of the one remaining
+cycle. Deleting these fixed points shortens the a rotations and
+removes the shared b swaps: the image of each upper endpoint is
+unchanged because its shortened a step substitutes for its old
+b-then-a step. The remaining product exchanges every path edge
+once, hence is one cycle. The actual word g=bbba has that same
+completion and marks this cycle. If b kills at distance one, b^3
+kills both members of its bottom swap or the fixed bottom point;
+at least one is in the main cycle. If a kills at distance one,
+the b preimage of the bottom cannot be a shared lower endpoint.
+After g^m only shared lower endpoints can remain. Applying a
+sends each to the main cycle or to the sink; adjacent shared swaps
+are impossible, and the wrap of an a-block ends at an upper
+endpoint. Thus g^m a g^m resets. Direct simulation agrees on
+16,377 colour and killing-letter assignments, with m=2..12,
+including the choice that both letters kill.
+
+The unresolved step is routing when both letters have longer
+drop runs, or when multiple representatives occur at distance tiers.
