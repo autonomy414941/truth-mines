@@ -1,8 +1,11 @@
 module
 import TruthMines.KalaiCartesianFactors.Main
+import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Data.Fintype.Card
 
 namespace CartesianDual
 open Finset
+open scoped BigOperators
 variable {V : Type*} [DecidableEq V]
 variable {C : Finset (Finset V)} {n : ℕ}
 
@@ -150,5 +153,86 @@ theorem ClosedSupport.simplex_boundary (H : ClosedSupport C n)
       rw [hpres z,same z x₀]
       exact (heOther hz).symm
 
+
+/-- Number of changes is odd precisely when the endpoint bits differ. -/
+theorem path_crossing_parity (f : ℕ → Bool) (n : ℕ) :
+    (∑ i ∈ Finset.range n, if f i = f (i+1) then (0 : ℕ) else 1) % 2 =
+      if f 0 = f n then 0 else 1 := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [Finset.sum_range_succ, Nat.add_mod, ih]
+    generalize h₀ : f 0 = a at *
+    generalize h₁ : f n = b at *
+    generalize h₂ : f (n+1) = c at *
+    cases a <;> cases b <;> cases c <;> simp_all
+
+theorem cyclic_crossing_parity (f : ℕ → Bool) (n : ℕ) (h : f n = f 0) :
+    (∑ i ∈ Finset.range n, if f i = f (i+1) then (0 : ℕ) else 1) % 2 = 0 := by
+  simp [path_crossing_parity,h]
+
+/-- Local evenness of the incidence counts below a boundary implies closed support. -/
+theorem ClosedSupport.of_even (hsize : ∀ T ∈ C, T.card = n)
+    (heven : ∀ T ∈ C, ∀ x ∈ T, (C.filter (fun U => T.erase x ⊆ U)).card % 2 = 0) :
+    ClosedSupport C n := by
+  refine ⟨hsize,?_⟩
+  intro T hT x hx
+  have ht : T ∈ C.filter (fun U => T.erase x ⊆ U) :=
+    Finset.mem_filter.mpr ⟨hT,Finset.erase_subset _ _⟩
+  by_contra h
+  have heq : C.filter (fun U => T.erase x ⊆ U) = {T} := by
+    ext U
+    simp only [Finset.mem_filter,Finset.mem_singleton]
+    constructor
+    · rintro ⟨hu,hs⟩
+      by_contra hn
+      exact h ⟨U,hu,hn,hs⟩
+    · rintro rfl
+      exact Finset.mem_filter.mp ht
+  have he := heven T hT x hx
+  rw [heq] at he
+  simp at he
+
+
+def Crossings (f : ℕ → Bool) (m : ℕ) : Finset ℕ :=
+  (Finset.range m).filter (fun i => f i ≠ f (i+1))
+
+lemma Crossings.card_even {f : ℕ → Bool} {m : ℕ} (h : f m = f 0) :
+    (Crossings f m).card % 2 = 0 := by
+  have he : (Crossings f m).card =
+      ∑ i ∈ Finset.range m, if f i = f (i+1) then (0 : ℕ) else 1 := by
+    have e := Finset.sum_filter (s := Finset.range m)
+      (fun i => f i ≠ f (i+1)) (fun _ => (1 : ℕ))
+    unfold Crossings
+    simpa [ne_eq] using e
+  rw [he]
+  exact cyclic_crossing_parity f m h
+
+/-- An abstract boundary chart: the support facets incident to a ridge are
+exactly the side changes around a closed link traversal. -/
+def CyclicBoundary (C : Finset (Finset V)) : Prop :=
+  ∀ T ∈ C, ∀ x ∈ T, ∃ (f : ℕ → Bool) (m : ℕ), f m = f 0 ∧
+    Nonempty (↥(C.filter (fun U => T.erase x ⊆ U)) ≃ ↥(Crossings f m))
+
+theorem ClosedSupport.of_cyclicBoundary (hsize : ∀ T ∈ C, T.card = n)
+    (hC : CyclicBoundary C) : ClosedSupport C n := by
+  apply ClosedSupport.of_even hsize
+  intro T ht x hx
+  obtain ⟨f,m,he,⟨e⟩⟩ := hC T ht x hx
+  have hc := Fintype.card_congr e
+  rw [Fintype.card_coe,Fintype.card_coe] at hc
+  rw [hc]
+  exact Crossings.card_even he
+
+/-- A nonempty smallest-size boundary with cyclic link charts is a simplex boundary. -/
+theorem cyclicBoundary_simplex (hsize : ∀ T ∈ C, T.card = n)
+    (hC : CyclicBoundary C) (hc : C.card = n+1) (hn : 0 < n)
+    {T : Finset V} (ht : T ∈ C) :
+    ∃ a ∉ T, C = (insert a T).image (fun x => (insert a T).erase x) :=
+  (ClosedSupport.of_cyclicBoundary hsize hC).simplex_boundary hc hn ht
+
+#print axioms cyclicBoundary_simplex
+#print axioms ClosedSupport.of_even
+#print axioms cyclic_crossing_parity
 #print axioms ClosedSupport.simplex_boundary
 end CartesianDual
