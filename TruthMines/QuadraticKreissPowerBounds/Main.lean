@@ -29,55 +29,11 @@ Main theorems formalizing `experiments/quadratic-kreiss-power-bounds/README.md`:
 set_option autoImplicit false
 
 open scoped ENNReal InnerProductSpace
+open TruthMines.Core.OperatorTheory.Kreiss
 
 namespace TruthMines.QuadraticKreissPowerBounds
 
 section ScalingHelper
-
-private lemma one_sub_mul_le_pow {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1) :
-    ∀ n : ℕ, 1 - (n : ℝ) * ε ≤ (1 - ε) ^ n
-  | 0 => by simp
-  | m + 1 => by
-      have ih := one_sub_mul_le_pow hε0 hε1 m
-      have h1ε : 0 ≤ 1 - ε := by linarith
-      have hmul : (1 - (m : ℝ) * ε) * (1 - ε) ≤ (1 - ε) ^ m * (1 - ε) :=
-        mul_le_mul_of_nonneg_right ih h1ε
-      have hquad : 0 ≤ (m : ℝ) * ε ^ 2 := by positivity
-      calc 1 - ((m + 1 : ℕ) : ℝ) * ε
-          ≤ (1 - (m : ℝ) * ε) * (1 - ε) := by push_cast; linarith
-        _ ≤ (1 - ε) ^ m * (1 - ε) := hmul
-        _ = (1 - ε) ^ (m + 1) := by rw [pow_succ]
-
-/-- If `η ^ k * x ≤ M` for all `η ∈ (0, 1)` with `0 ≤ M`, then `x ≤ M`. -/
-private theorem le_of_mul_pow_le_for_Ioo {x M : ℝ} (k : ℕ) (hM : 0 ≤ M)
-    (h : ∀ η : ℝ, 0 < η → η < 1 → η ^ k * x ≤ M) : x ≤ M := by
-  by_contra hgt
-  push Not at hgt
-  have hxpos : 0 < x := by linarith
-  rcases k with _ | m
-  · have hhalf := h (1 / 2) (by norm_num) (by norm_num)
-    simp only [pow_zero, one_mul] at hhalf
-    linarith
-  · set n : ℕ := m + 1
-    have hn_pos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast Nat.succ_pos m
-    set ε : ℝ := min (1 / 2) ((x - M) / (2 * (n : ℝ) * x))
-    have hε_pos : 0 < ε := by
-      have h1 : (0 : ℝ) < 1 / 2 := by norm_num
-      have h2 : 0 < (x - M) / (2 * (n : ℝ) * x) := div_pos (by linarith) (by positivity)
-      exact lt_min h1 h2
-    have hε_le_half : ε ≤ 1 / 2 := min_le_left _ _
-    have hε_le_rhs : ε ≤ (x - M) / (2 * (n : ℝ) * x) := min_le_right _ _
-    have hη0 : 0 < 1 - ε := by linarith
-    have hη1 : 1 - ε < 1 := by linarith
-    have hbound := h (1 - ε) hη0 hη1
-    have hbern := one_sub_mul_le_pow hε_pos.le (by linarith) n
-    have hstep1 : (1 - (n : ℝ) * ε) * x ≤ (1 - ε) ^ n * x :=
-      mul_le_mul_of_nonneg_right hbern hxpos.le
-    have hmul_ε : (n : ℝ) * ε * x ≤ (x - M) / 2 := by
-      have hden : 0 < 2 * (n : ℝ) * x := by positivity
-      have h1 : ε * (2 * (n : ℝ) * x) ≤ x - M := (le_div_iff₀ hden).mp hε_le_rhs
-      linarith
-    linarith
 
 private lemma clm_smul_pow {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     (c : ℂ) (T : E →L[ℂ] E) (n : ℕ) : (c • T) ^ n = c ^ n • T ^ n := by
@@ -631,55 +587,6 @@ end HilbertQuadratic
 
 section BanachQuadratic
 
-private theorem quadratic_comm {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
-    (A : E →L[ℂ] E) (a c : ℂ) :
-    (A - c • (1 : E →L[ℂ] E)) * (A - a • (1 : E →L[ℂ] E)) =
-      (A - a • (1 : E →L[ℂ] E)) * (A - c • (1 : E →L[ℂ] E)) := by
-  ext x
-  simp only [mul_apply_eq_comp, sub_apply, smul_apply, one_apply_eq_self, map_sub, map_smul,
-    smul_sub, smul_smul, mul_comm c a]
-  abel
-
-private theorem pow_eq_smul_one_add_dividedDiff {E : Type*} [NormedAddCommGroup E]
-    [NormedSpace ℂ E] {A : E →L[ℂ] E} {a c : ℂ}
-    (hfac : (A - a • (1 : E →L[ℂ] E)) * (A - c • (1 : E →L[ℂ] E)) = 0) (n : ℕ) :
-    A ^ n = c ^ n • (1 : E →L[ℂ] E) + dividedDiff a c n • (A - c • (1 : E →L[ℂ] E)) := by
-  have hmul : A * (A - c • (1 : E →L[ℂ] E)) = a • (A - c • (1 : E →L[ℂ] E)) := by
-    have h1 : A * (A - c • (1 : E →L[ℂ] E)) - a • (A - c • (1 : E →L[ℂ] E)) = 0 := by
-      simpa [sub_mul, smul_mul_assoc, one_mul] using hfac
-    exact sub_eq_zero.mp h1
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [pow_succ', ih, mul_add, mul_smul_comm, mul_one, mul_smul_comm, hmul, smul_smul,
-      dividedDiff_succ, add_smul, pow_succ']
-    have hA : c ^ n • A = (c * c ^ n) • (1 : E →L[ℂ] E) + c ^ n • (A - c • (1 : E →L[ℂ] E)) := by
-      rw [smul_sub, smul_smul, mul_comm c (c ^ n), add_sub_cancel]
-    rw [hA, mul_comm (dividedDiff a c n) a]
-    abel
-
-private theorem sub_smul_eq_resolvent {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
-    {A : E →L[ℂ] E} {a c z : ℂ}
-    (hfac : (A - a • (1 : E →L[ℂ] E)) * (A - c • (1 : E →L[ℂ] E)) = 0)
-    (hz : z ∈ resolventSet ℂ A) :
-    A - c • (1 : E →L[ℂ] E) =
-      ((z - a) * (z - c)) • resolvent A z - (z - a) • (1 : E →L[ℂ] E) := by
-  have hident :
-      (algebraMap ℂ (E →L[ℂ] E) z - A) * (A - c • (1 : E →L[ℂ] E)) =
-        ((z - a) * (z - c)) • (1 : E →L[ℂ] E) -
-          (z - a) • (algebraMap ℂ (E →L[ℂ] E) z - A) := by
-    have h1 : algebraMap ℂ (E →L[ℂ] E) z - A =
-        (z - a) • (1 : E →L[ℂ] E) - (A - a • (1 : E →L[ℂ] E)) := by
-      rw [Algebra.algebraMap_eq_smul_one, sub_smul]
-      abel
-    rw [h1, sub_mul, hfac, sub_zero, smul_mul_assoc, one_mul, ← h1,
-      Algebra.algebraMap_eq_smul_one, mul_smul, smul_sub, smul_sub, sub_smul z c, smul_sub]
-    abel
-  have hmul := congrArg (resolvent A z * ·) hident
-  rw [← mul_assoc, TruthMines.Core.resolvent_mul_eq_one hz, one_mul, mul_sub, mul_smul_comm,
-    mul_one, mul_smul_comm, TruthMines.Core.resolvent_mul_eq_one hz] at hmul
-  exact hmul
-
 private theorem norm_pow_banach_of_lt_one {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     {A : E →L[ℂ] E} {a c : ℂ} {K : ℝ} {k : ℕ}
     (hfac : (A - a • (1 : E →L[ℂ] E)) * (A - c • (1 : E →L[ℂ] E)) = 0)
@@ -840,25 +747,12 @@ theorem norm_pow_le_banach_quadratic
     · exact hdeg1 a ha_eq
     · by_cases hc_eq : A - c • (1 : E →L[ℂ] E) = 0
       · exact hdeg1 c hc_eq
-      · have hmem_spec : ∀ r s : ℂ,
-            (A - r • (1 : E →L[ℂ] E)) * (A - s • (1 : E →L[ℂ] E)) = 0 →
-            A - s • (1 : E →L[ℂ] E) ≠ 0 → ‖r‖ ≤ 1 := by
-          intro r s hfs hsne
-          have hex : ∃ x : E, (A - s • (1 : E →L[ℂ] E)) x ≠ 0 := by
-            by_contra hall
-            push Not at hall
-            exact hsne (ContinuousLinearMap.ext hall)
-          obtain ⟨x, hx⟩ := hex
-          have heig : A ((A - s • (1 : E →L[ℂ] E)) x) = r • ((A - s • (1 : E →L[ℂ] E)) x) := by
-            have h0 := congrArg (fun (L : E →L[ℂ] E) => L x) hfs
-            simp only [mul_apply_eq_comp, sub_apply, smul_apply, one_apply_eq_self, zero_apply] at h0
-            exact sub_eq_zero.mp h0
-          exact norm_le_one_of_mem_spectrum_of_isKreissBounded hA
-            (TruthMines.Core.mem_spectrum_of_eigenvector A hx heig)
-        have ha_le1 : ‖a‖ ≤ 1 := hmem_spec a c hfac hc_eq
+      · have ha_le1 : ‖a‖ ≤ 1 :=
+          norm_le_one_of_mul_eq_zero_of_isKreissBounded hA hfac hc_eq
         have hfac_sw : (A - c • (1 : E →L[ℂ] E)) * (A - a • (1 : E →L[ℂ] E)) = 0 := by
-          rw [quadratic_comm, hfac]
-        have hc_le1 : ‖c‖ ≤ 1 := hmem_spec c a hfac_sw ha_eq
+          rw [linear_factor_comm A c a, hfac]
+        have hc_le1 : ‖c‖ ≤ 1 :=
+          norm_le_one_of_mul_eq_zero_of_isKreissBounded hA hfac_sw ha_eq
         have hord : ∃ a₀ c₀ : ℂ, ‖c₀‖ ≤ ‖a₀‖ ∧ ‖a₀‖ ≤ 1 ∧
             (A - a₀ • (1 : E →L[ℂ] E)) * (A - c₀ • (1 : E →L[ℂ] E)) = 0 := by
           rcases le_total ‖c‖ ‖a‖ with hle | hle

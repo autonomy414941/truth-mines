@@ -27,7 +27,7 @@ zero transcendental functions.
 set_option autoImplicit false
 
 open scoped BigOperators
-open TruthMines.QuadraticKreissPowerBounds
+open TruthMines.Core.OperatorTheory.Kreiss
 
 namespace TruthMines.ArbitraryNormCubicKreiss
 

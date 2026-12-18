@@ -1,5 +1,4 @@
 import Mathlib.Analysis.Complex.ExponentialBounds
-import Mathlib.Analysis.InnerProductSpace.PiL2
 import TruthMines.ArbitraryNormCubicKreiss.CubicSharpBanach
 
 /-!
@@ -29,7 +28,7 @@ LeVeque–Trefethen 1984 / Spijker 1991 spectral-norm theory to arbitrary induce
 set_option autoImplicit false
 
 open scoped ENNReal
-open TruthMines.QuadraticKreissPowerBounds
+open TruthMines.Core.OperatorTheory.Kreiss
 open TruthMines.ArbitraryNormQuadraticKreiss
 
 namespace TruthMines.ArbitraryNormCubicKreiss
@@ -39,21 +38,9 @@ ranging over all three-dimensional complex normed spaces `E : Type`, the univers
 supremum `arbitraryNormKreissConstant 3` equals `27 / 4`. -/
 theorem arbitraryNormKreissConstant_three
     (hCert : BoundedCubicResolventCoverHolds) :
-    arbitraryNormKreissConstant 3 = (27 / 4 : ℝ≥0∞) := by
-  apply le_antisymm
-  · refine iSup_le fun E => iSup_le fun ng => iSup_le fun ns =>
-      iSup_le fun fd => iSup_le fun hdim => ?_
-    exact (@normKreissMultiplier_eq_twentySeven_div_four_of_finrank_eq_three hCert E ng ns fd hdim).le
-  · let E₀ : Type := EuclideanSpace ℂ (Fin 3)
-    have hdim₀ : Module.finrank ℂ E₀ = 3 := by simp [E₀]
-    have heq₀ : normKreissMultiplier E₀ = (27 / 4 : ℝ≥0∞) :=
-      normKreissMultiplier_eq_twentySeven_div_four_of_finrank_eq_three hCert hdim₀
-    rw [← heq₀]
-    exact le_iSup_of_le E₀ <|
-      le_iSup_of_le inferInstance <|
-        le_iSup_of_le inferInstance <|
-          le_iSup_of_le inferInstance <|
-            le_iSup_of_le hdim₀ le_rfl
+    arbitraryNormKreissConstant 3 = (27 / 4 : ℝ≥0∞) :=
+  arbitraryNormKreissConstant_eq_of_normKreissMultiplier_eq 3 (27 / 4 : ℝ≥0∞) fun _ _ _ _ hdim =>
+    normKreissMultiplier_eq_twentySeven_div_four_of_finrank_eq_three hCert hdim
 
 /-- **Strict improvement over the `3e` Spijker bound at `N = 3`** (Spijker's 1991 spectral-norm
 `e · N` bound extended to arbitrary operator norms by Hahn–Banach duality):
