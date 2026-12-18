@@ -575,3 +575,10 @@ For a two-run minimum diagnostic the fixed switch reduces to a zero stable corne
 **Argument, not Lean.** In the varying-margin rank-one-turn subclass, a d+4 overrun cannot have a two-run minimum four-seed diagnostic. In the flexible-switch saturation, the image of A is exhausted by its stable column and the single pure nil column chain. This forces a cancellation in the original gap map, giving an actual zero of length d+3.
 
 A possible d+4 overrun now has only three-to-five-run minima and at most three flexible positions in their exact product language. For a minimum A^i B^j A^k with saturated outer runs, the minimum middle rank rank(B)=j+1 forces d+2 unless j>=4 and rank(A)=i+k+3; in that residue the minimum word is unique. Parked; no PR. Reopen at the three-run middle-rank cases or the remaining four/five-run patterns. The unconditional d+4 for this subclass and the original DFA bounds are unchanged.
+
+
+## All exact three-run diagnostics are excluded
+
+**Argument, not Lean or independent review.** A possible d+4 overrun cannot have a three-run minimum four-seed diagnostic, for any rank or stable exponent of the middle letter. After saturating the two outer runs and naming the longer one i, the nil part of A^(i+2) is supported on the two pure endpoint chains. The stable-cap-one compressions of A^(i+2+h) B^j force that entire nil part to vanish, so the same defect is completed by an actual zero of length d+3.
+
+Parked; no PR. Only four- and five-run first diagnostics remain at the d+4 gate; the unconditional d+4 subclass bound and original DFA problem are unchanged.
