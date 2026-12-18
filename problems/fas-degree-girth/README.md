@@ -85,7 +85,9 @@ No subcubic orgraph with directed girth ≥ 7 on ≤ 17 vertices has fas > a/7. 
 - Every connected orgraph with Δ ≤ 5 on ≤ 8 vertices has 3 disjoint FAS. At n = 8 there are 82,894,895 such orgraphs up to isomorphism (nauty orientations).
 - All 6-vertex tournaments pass.
 - So do 2,100 random orientations of 5-regular graphs on 10–24 vertices; one hard case was resolved by CEGAR SAT.
+- Symmetric degree-5 family: all Z_N voltage lifts (N ≤ 8) of the 2-vertex bases with in/out (2,3) and (3,2) that are simple orgraphs pass. The 24 distinct instances the reachability solver left undecided, all bipartite lifts with 16 vertices and 40 arcs, are SAT under the cycle solver.
 - n = 9 is out of reach exhaustively: counting alone exceeded 10 minutes.
+- Note on obstructions: two out-arcs of a vertex never share a triangle. So the "triangle conflict graph" has clique number ≤ 3, and a K4,4-style pigeonhole proof of fasd(5,3) < 3 must use longer cycles or a parity structure.
 
 ### Dual planar Woodall τ = 3 [computation + arguments]
 
