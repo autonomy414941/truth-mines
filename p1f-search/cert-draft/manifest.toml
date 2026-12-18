@@ -1,0 +1,31 @@
+schema_version = 1
+family = "perfect-one-factorization-k290"
+description = "Perfect 1-factorization of K_290 from a U-invariant starter in F_289 (smallest unknown prime-power case q=289)."
+
+[[claims]]
+id = "k290-perfect-one-factorization"
+summary = "The complete graph K_290 has a perfect 1-factorization, induced by the U-invariant starter in F_289 encoded in starter.txt."
+tier = "standard"
+
+[[claims.inputs]]
+path = "starter.txt"
+sha256 = "TO_BE_FILLED"
+
+[[claims.inputs]]
+path = "starter_bad.txt"
+sha256 = "TO_BE_FILLED"
+
+[[claims.checks]]
+name = "verify-k290-starter"
+kind = "positive"
+argv = ["python3", "-E", "-B", "-O", "{family_dir}/verify.py", "{family_dir}/starter.txt"]
+timeout_seconds = 590
+expect_stdout_contains = ["OK: q=289", "factor-pairs checked=41616"]
+
+[[claims.checks]]
+name = "reject-tampered-starter"
+kind = "negative"
+argv = ["python3", "-E", "-B", "-O", "{family_dir}/verify.py", "{family_dir}/starter_bad.txt"]
+timeout_seconds = 590
+expect_exit = 1
+expect_stdout_contains = ["FAIL:"]
