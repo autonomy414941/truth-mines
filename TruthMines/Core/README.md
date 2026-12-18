@@ -1,0 +1,199 @@
+# TruthMines Core Foundations
+
+`TruthMines/Core/` is the shared Mathlib+ mathematical and pure-kernel verification foundation layer of Truth Mines. Import from here before re-proving reusable theorems or writing new pure-kernel certificate checkers.
+
+## Conventions
+
+* **Subject-aligned layout**: Place every **new** shared module in its matching subject directory (`Algebra/`, `Analysis/`, `Automata/`, `Combinatorics/`, `FieldTheory/`, `GameTheory/`, `Geometry/`, `InformationTheory/`, `LinearAlgebra/`, `MeasureTheory/`, `NumberTheory/`, `OperatorTheory/`, `Probability/`, `RingTheory/`, or `Verification/`).
+* **Stable legacy root modules**: Twenty-two high-fanout legacy modules remain at `TruthMines/Core/*.lean` (and `TruthMines/KroneckerSDP/` remains alongside `Core/`) to avoid multi-hundred-file rebuild churn in CI; all of them are indexed by mathematical subject below. Do not add new root-level `.lean` files under `TruthMines/Core/`.
+* **Lean 4.35 `module` isolation**: New modules must start with `module` (placed below any SPDX/copyright header), use explicit narrow `public import` statements (never broad `import Mathlib`), and wrap exported declarations in `@[expose] public section`.
+* **No upward inversions**: Modules under `TruthMines/Core/` must never import problem-specific packages outside `TruthMines/Core/`.
+* **No legacy re-export shims**: Migrate callers directly when refactoring instead of leaving compatibility shims behind.
+* **Licensing and provenance**: Most files are MIT-licensed (see repository [LICENSE](../../LICENSE)). External libraries adapted under `TruthMines/Core/` carry per-file SPDX headers and full provenance in [NOTICE](NOTICE) (with Apache-2.0 text in [LICENSE-APACHE](LICENSE-APACHE)).
+
+---
+
+## Domain Catalog
+
+### Algebra
+
+| Module | License | Summary |
+| --- | --- | --- |
+| [Algebra/AbelianCharacterFourier.lean](Algebra/AbelianCharacterFourier.lean) | MIT | `Matrix.circulant` row sums, `AddEquiv` determinant invariance, rank-1 shift determinants, cyclotomic root identities, orthogonal character pairings, and fraction-free Dedekind–Frobenius determinant diagonalization |
+| [Algebra/ArtinianMinorEngine.lean](Algebra/ArtinianMinorEngine.lean) | MIT | Shared balanced indexed binary tree (`BTree`), Fröberg Hilbert-series coefficients, exponent enumeration, Koszul pairs, and rank/determinant helpers for Artinian minor certificates |
+| [Algebra/FiniteAbelianTwoTorsion.lean](Algebra/FiniteAbelianTwoTorsion.lean) | MIT | Involutions, cyclic 2-primary quotients, and the sum of all elements in finite abelian groups |
+| [Algebra/GroupRingFrobenius.lean](Algebra/GroupRingFrobenius.lean) | MIT | Group-ring Frobenius powers, difference-set correlation coefficients, finite-group convolution, and integral $p$-adic Witt linearization on `AddMonoidAlgebra` |
+| [Algebra/IdealPte.lean](Algebra/IdealPte.lean) | MIT | Division-free Vieta–Newton power-sum identities for split monic polynomials (Prouhet–Tarry–Escott systems) |
+| [Algebra/MixedDifferences.lean](Algebra/MixedDifferences.lean) | MIT | Mixed differences and divisibility of integer linear functionals |
+| [Algebra/Polynomial/Circuit.lean](Algebra/Polynomial/Circuit.lean) | Apache-2.0 | Algebraic matroid circuit equation for multivariate polynomials |
+| [Algebra/Polynomial/WronskianOrders.lean](Algebra/Polynomial/WronskianOrders.lean) | Apache-2.0 | Determinants with prescribed leading Wronskian coefficients |
+| [Algebra/PowerSeries/LinearSystem.lean](Algebra/PowerSeries/LinearSystem.lean) | Apache-2.0 | Initial-value problem for formal power-series matrix differential equations |
+| [Algebra/TensorStrength.lean](Algebra/TensorStrength.lean) | MIT | Adiprasito–Kazhdan–Ziegler trilinear slice rank (`Table`, `sliceRank`, `descend`), base-$p$ digit tail bounds ($(27/32)^m$ gap), and $p$-nilpotent degree filtrations with tensor-product root shifting |
+
+### Analysis
+
+| Module | License | Summary |
+| --- | --- | --- |
+| [Analysis/BetaIntegral.lean](Analysis/BetaIntegral.lean) | MIT | Real beta integrals and the fundamental theorem of calculus on open intervals |
+| [Analysis/ExponentialGap.lean](Analysis/ExponentialGap.lean) | Apache-2.0 | Relative exponential decay estimates |
+| [Analysis/HarmonicTensors.lean](Analysis/HarmonicTensors.lean) | MIT | Integration-free symmetric traceless tensor feature maps reproducing spherical Gegenbauer PSD kernels of degrees $1$–$5$ in every dimension $d \ge 1$ |
+| [WeightedVariance.lean](WeightedVariance.lean) *(legacy root)* | MIT | Weighted Cauchy–Schwarz inequality and weighted-mean equality characterization on finite sets |
+| [BesselKernels.lean](BesselKernels.lean) *(legacy root)* | MIT | Integer-order Bessel functions $J_n$ via Hansen–Bessel's integral, 4D radial kernel $\Omega_4$, derivative and three-term recurrences, Bessel ODE, and quadratic interpolation bounds |
+| [BesselEnvelopes.lean](BesselEnvelopes.lean) *(legacy root)* | MIT | Lagrange Taylor remainders, Wallis alternating Bessel series remainders ($J_0, \Omega_4$), Pohlke $[4, \infty)$ ODE energy decay bounds, and $M = 3$ Hankel WKB enclosures on $[16, \infty)$ |
+| [TransportDual.lean](TransportDual.lean) *(legacy root)* | MIT | Kantorovich dual transport costs on compact spaces of diameter at most two |
+| [TransportGauge.lean](TransportGauge.lean) *(legacy root)* | MIT | Increasing transport cost gauges between power laws |
+| [TransportPlans.lean](TransportPlans.lean) *(legacy root)* | MIT | Simultaneous moment constraints on compact transport plans |
+| [RadialDecay.lean](RadialDecay.lean) *(legacy root)* | MIT | Polynomial radial decay and its integrability threshold |
+
+### Automata
+
+| Module | License | Summary |
+| --- | --- | --- |
+| [Automata/Basic.lean](Automata/Basic.lean) | MIT | Complete deterministic finite automata, word evaluation, subset image/preimage, reset words and reset threshold, unique sink strongly connected component, and corank sequences |
+| [Automata/Krylov.lean](Automata/Krylov.lean) | MIT | Rational pushforward operators `Automaton.pushMap`, Krylov difference-variation filtration `Automaton.variations`, dimension growth, and subspace stabilization obstructions |
+
+### Combinatorics
+
+| Module | License | Summary |
+| --- | --- | --- |
+| [Combinatorics/AhlswedeKatona.lean](Combinatorics/AhlswedeKatona.lean) | MIT | Ahlswede–Katona cherry and degree-square envelope theorem |
+| [Combinatorics/AntipodalShattering.lean](Combinatorics/AntipodalShattering.lean) | MIT | Counting antipodal sign families via VC-shattering (Cover's bound $2 V(n - 1, d)$) and Hamming-ball avoidance |
+| [Combinatorics/BinomialMode.lean](Combinatorics/BinomialMode.lean) | MIT | Largest term of an integer binomial expansion |
+| [Combinatorics/BipartiteListColoring.lean](Combinatorics/BipartiteListColoring.lean) | MIT | König's edge-coloring theorem, Gale–Shapley stable matching on parallel-edge contracts, and Galvin's bipartite multigraph list-chromatic index theorem |
+| [Combinatorics/ChvatalHanson.lean](Combinatorics/ChvatalHanson.lean) | MIT | Chvátal–Hanson maximum edge bound under bounded maximum degree and matching number |
+| [Combinatorics/DifferencePacking.lean](Combinatorics/DifferencePacking.lean) | MIT | Bit-packed $O(n k)$ mirror-shift `Nat` bitmask verifier and soundness for Difference Triangle Sets, OOCs, and cyclic difference families |
+| [Combinatorics/GraphDegeneracy.lean](Combinatorics/GraphDegeneracy.lean) | MIT | Strict time-ordered predecessor layers (`OrderData`), `SimpleGraph` $d$-degeneracy (`Degenerate`), edge-strict bounded-backward-degree vertex rankings, and greedy coloring constructions |
+| [Combinatorics/LovaszLocalLemma.lean](Combinatorics/LovaszLocalLemma.lean) | MIT | Finite uniform product spaces and the symmetric Lovász Local Lemma |
+| [Combinatorics/OrderStatisticTuran.lean](Combinatorics/OrderStatisticTuran.lean) | MIT | Hypergraph Turán $(n, s, r)$-systems, Katona–Nemetz–Simonovits monotonicity, order-statistic segment surgery, and calibrated bipartite double-counting |
+| [Combinatorics/SimplicialComplex.lean](Combinatorics/SimplicialComplex.lean) | MIT | Augmented finite simplicial complexes (including the empty face), Frohmader constructibility, Boolean interval partitions, and product-finset row fibers |
+| [Combinatorics/StanleyDecomposition.lean](Combinatorics/StanleyDecomposition.lean) | MIT | Fine-multigraded Stanley spaces (`Space`), finite decompositions (`Decomposes`), squarefree support interval lifting (Herzog–Vlădoiu–Zheng), and monomial-ideal ordinary powers |
+| [Combinatorics/Talagrand.lean](Combinatorics/Talagrand.lean) | MIT | Talagrand's convex-distance inequality and upward $(s, c)$-certificate concentration |
+| [Combinatorics/VanDerWaerden/BitWindows.lean](Combinatorics/VanDerWaerden/BitWindows.lean) | MIT | Pure-kernel (`Init`-only) packed bit-word stride gathering, cyclic window coverage verification (`check_sound`), and compile-time coset bitmask builders |
+| [Combinatorics/VanDerWaerden/Palette.lean](Combinatorics/VanDerWaerden/Palette.lean) | MIT | Interval palette inflation (`Avoids`, `Forces`, `Polychromatic`), Hales–Jewett forcing thresholds `W`, Lucas-primality generator dilation, and finite-field character blocks |
+| [Combinatorics/WellCoveredGraphs.lean](Combinatorics/WellCoveredGraphs.lean) | MIT | Induced-region and global well-covered simple graphs, two-leaf swap certificates, isolatable vertices, and graph distance powers |
+| [Combinatorics/Words/RauzyMarking.lean](Combinatorics/Words/RauzyMarking.lean) | MIT | Short-transition overlap links (`Links`), Rauzy branching markings (`Marking`), gap bounds, and forced-gap compression lookup tables |
+| [Combinatorics/Words/SubwordComplexity.lean](Combinatorics/Words/SubwordComplexity.lean) | MIT | Infinite-word subword complexity, radix-$b$ fractional digit blocks, free ultrafilter scale sampling (`Sampling`), and finite $q$-kernel automatic sequences |
+
+### Field Theory and Ring Theory
+
+| Module | License | Summary |
+| --- | --- | --- |
+| [FieldTheory/InseparableGeneration.lean](FieldTheory/InseparableGeneration.lean) | MIT | Finite generation over the subfield of $p$-th powers (`Generates`), uniform algebraic-closure generator bounds, independent Kummer $p$-th root towers, and the infinite-variable rational-function counterexample |
+| [FieldTheory/LinearDisjointOver.lean](FieldTheory/LinearDisjointOver.lean) | Apache-2.0 | Linear disjointness of field extensions over a common subfield |
+| [RingTheory/AdditivePolynomial.lean](RingTheory/AdditivePolynomial.lean) | Apache-2.0 | Additive polynomials in positive characteristic |
+
+### Game Theory
+
+| Module | License | Summary |
+| --- | --- | --- |
+| [GameTheory/ShapleyNetworkDesign.lean](GameTheory/ShapleyNetworkDesign.lean) | MIT | Undirected Shapley network design games (`ShapleyNetworkGame`), Rosenthal's exact potential and $H_n$-sandwich, pure Nash existence, price of stability, and pairwise acyclicity (properness) |
+
+### Geometry
+
+| Module | License | Summary |
+| --- | --- | --- |
+| [Geometry/Jung.lean](Geometry/Jung.lean) | MIT | Jung's enclosing-ball theorem in $\mathbb{R}^d$ with sharp radius $\sqrt{\frac{d}{2(d+1)}} \operatorname{diam}(S)$ via Helly's theorem |
+| [Geometry/QuaternionRotation.lean](Geometry/QuaternionRotation.lean) | MIT | Low-dimensional Euclidean helpers, Hamilton quaternion linear isometries on $\mathbb{R}^4$, $\mathrm{SO}(3)$ unit-quaternion rotations, and exact $B^4$ spherical-cap volume (`volume_b4_cap_eq`) |
+| [Geometry/RadoBallCovering.lean](Geometry/RadoBallCovering.lean) | MIT | Dimension-generic Radó congruent unit-ball covering constants, conflict-graph edge deletion, tie-broken Voronoi radial homothety, and Blichfeldt lattice counting |
+| [Geometry/TolerantPartition.lean](Geometry/TolerantPartition.lean) | MIT | Tolerant Tverberg partitions of finite point sets in $\mathbb{R}^d$ and exact `ENat` thresholds |
+| [NumberTheory/Transcendence/Packing.lean](NumberTheory/Transcendence/Packing.lean) | Apache-2.0 | Finite packing (`card_le`, `ncard_le`) and $\varepsilon$-net existence (`exists_net`) in finite-dimensional real normed spaces (retained at its Transcendence path due to deep `Vojta/` imports) |
+| [EuclideanPeriodization.lean](EuclideanPeriodization.lean) *(legacy root)* | MIT | Dimension-generic unit-distance-avoiding sets, upper cube density, measurable chromatic-number obstructions, periodic box colorings, and torus periodization in $\mathbb{R}^d$ |
+| [TorusSpectralDual.lean](TorusSpectralDual.lean) *(legacy root)* | MIT | Multidimensional torus Parseval autocorrelation, scale-derivative Bessel-ladder transfer, isotropic planar rotation frames, planar hypermetric cuts, and radial dual density bounds in $\mathbb{R}^d$ |
+| [SphericalRotationalAverage.lean](SphericalRotationalAverage.lean) *(legacy root)* | MIT | Normalized spherical Fourier kernel `sphericalOmega`, Wallis moments, derivative identities, series remainders, spherical caps, and `unitDistanceSupremeDensity_le_of_sphericalLadder` for $d \ge 2$ |
+
+### Information Theory
+
+| Module | License | Summary |
+| --- | --- | --- |
+| [InformationTheory/BinaryEntropy.lean](InformationTheory/BinaryEntropy.lean) | MIT | Pinsker's sharp quadratic tangent upper bound, unit-curvature tangent relaxation, and binary cross-entropy bound for `Real.binEntropy` |
+| [InformationTheory/DyadicLog.lean](InformationTheory/DyadicLog.lean) | MIT | Repeated dyadic-squaring integer-grid upper/lower bounds on `Real.exp` and `Real.log` certifiable by pure natural-number arithmetic (`decide +kernel`) |
+| [InformationTheory/FiniteEntropy.lean](InformationTheory/FiniteEntropy.lean) | MIT | Finite probability laws (`Law`) allowing zero masses, natural-log Shannon entropy, Gibbs variational inequality, subadditivity, and conditioning monotonicity |
+| [InformationTheory/SubsetEntropy.lean](InformationTheory/SubsetEntropy.lean) | MIT | Coordinate binary-entropy upper bounds (`Law.info_le_bits`), single-coordinate conditional entropy lower bounds (`Law.lower_bits`), and insertion-odds concavity (`phi_mix`, `Law.odds_lower`) |
+
+### Linear Algebra
+
+| Module | License | Summary |
+| --- | --- | --- |
+| [LinearAlgebra/Permanent.lean](LinearAlgebra/Permanent.lean) | MIT | `Matrix.permanent` identities (permutation invariance, conjugation, scaling, block-diagonal multiplicativity) |
+| [LinearAlgebra/RegularMatrixDecomposition.lean](LinearAlgebra/RegularMatrixDecomposition.lean) | MIT | Regular nonnegative integer matrices as sums of permutation matrices |
+| [LinearAlgebra/Unitary.lean](LinearAlgebra/Unitary.lean) | MIT | Complex Hilbert–Schmidt inner product, orthonormal Hermitian basis, commuting real-symmetric eigenbasis, and smooth unitary exponential curves |
+| [ArcMatrix.lean](ArcMatrix.lean) *(legacy root)* | MIT | Finite arcs, Chowdhury's determinant matrix, and the projective Vandermonde formula |
+| [LinearAlgebra/Determinant/Cyclic.lean](LinearAlgebra/Determinant/Cyclic.lean) | Apache-2.0 | Consecutive rows of a cyclic system over an integral domain |
+| [LinearAlgebra/Determinant/Jacobi.lean](LinearAlgebra/Determinant/Jacobi.lean) | Apache-2.0 | Jacobi's determinant formula for a derivation |
+| [LinearAlgebra/GeneralLinear/Basic.lean](LinearAlgebra/GeneralLinear/Basic.lean) | Apache-2.0 | Diagonal, permutation, and inverse-transpose matrices in $\mathrm{GL}_n$ |
+| [LinearAlgebra/GeneralLinear/Bruhat.lean](LinearAlgebra/GeneralLinear/Bruhat.lean) | Apache-2.0 | Gaussian elimination and Bruhat decomposition |
+| [LinearAlgebra/GeneralLinear/Unitriangular.lean](LinearAlgebra/GeneralLinear/Unitriangular.lean) | Apache-2.0 | Unipotent subgroups from root patterns (strict partial orders) |
+| [LinearAlgebra/GreedyBasis.lean](LinearAlgebra/GreedyBasis.lean) | Apache-2.0 | Single basis adapted to all weight thresholds |
+| [LinearAlgebra/Matrix/TraceTwo.lean](LinearAlgebra/Matrix/TraceTwo.lean) | Apache-2.0 | Two-dimensional trace relation (Cayley–Hamilton) |
+| [LinearAlgebra/Unitriangular/Basic.lean](LinearAlgebra/Unitriangular/Basic.lean) | Apache-2.0 | Unitriangular matrix primitives |
+
+### Measure Theory and Probability
+
+| Module | License | Summary |
+| --- | --- | --- |
+| [MeasureTheory/WeakLimit.lean](MeasureTheory/WeakLimit.lean) | Apache-2.0 | Ultralimits of probability laws on varying spaces |
+| [OrthogonalHaar.lean](OrthogonalHaar.lean) *(legacy root)* | MIT | Haar probability measure and the orthogonal group action on Euclidean space |
+| [ProbabilityMixtures.lean](ProbabilityMixtures.lean) *(legacy root)* | MIT | Equal mixtures of probability measures |
+| [Probability/NeymanPearson.lean](Probability/NeymanPearson.lean) | MIT | Randomized likelihood-ratio threshold tests attaining Neyman–Pearson oracle power and pointwise monotonicity across levels |
+| [Probability/ProbabilisticPolynomials.lean](Probability/ProbabilisticPolynomials.lean) | MIT | Ring-universal probabilistic polynomials (`ProbPoly`, `RInd`), weighted Hamming-ball Möbius interpolation (`ballPoly`, `compose`), uniform product Hoeffding bounds (`hoeffding_count`), and majority amplification |
+
+### Operator Theory
+
+| Module | License | Summary |
+| --- | --- | --- |
+| [OperatorTheory/Kreiss.lean](OperatorTheory/Kreiss.lean) | MIT | Discrete-time Kreiss constants and arbitrary-norm multipliers (`IsKreissBounded`, `kreissConstant`, `arbitraryNormKreissConstant`), divided differences, Banach first-power Cauchy bound, and nilpotent shift lower bounds |
+| [OperatorTheory/Resolvent.lean](OperatorTheory/Resolvent.lean) | MIT | Bounded-operator resolvent, isometric conjugation, finite-dimensional invariant restriction, and analytic inverse lemmas |
+| [OperatorTheory/CoupledBlocks/Blocks.lean](OperatorTheory/CoupledBlocks/Blocks.lean) | Apache-2.0 | Cyclic nilpotent blocks and weighted polynomial ideals $I_1^{(k)}$ |
+| [OperatorTheory/CoupledBlocks/Multipliers.lean](OperatorTheory/CoupledBlocks/Multipliers.lean) | Apache-2.0 | Root-of-unity polynomial multipliers with prescribed slot divisibility |
+| [OperatorTheory/CoupledBlocks/Slots.lean](OperatorTheory/CoupledBlocks/Slots.lean) | Apache-2.0 | Orthogonal slot direct sums $K^D$ |
+| [OperatorTheory/CoupledBlocks/Step.lean](OperatorTheory/CoupledBlocks/Step.lean) | Apache-2.0 | Coupled-block inductive steps (2-root and 3-root DFT splitting in $I_1^{(3)}$) |
+| [OperatorTheory/CoupledBlocks/Tower.lean](OperatorTheory/CoupledBlocks/Tower.lean) | Apache-2.0 | Coupled-block towers, Hilbert embeddings into $\ell^2$, SOT limit operators, and $(T^2, T^3)$-transitivity (`Tower.no_invariant_subspace_of_sq_and_cube`) |
+
+### Verification and Pure-Kernel Certificate Engines
+
+| Module | License | Summary |
+| --- | --- | --- |
+| [Verification/DegreeDiameterCertificate.lean](Verification/DegreeDiameterCertificate.lean) | MIT | Multi-slice `SimpleGraph` soundness bridge (`G.Connected`, `G.degree v ≤ Δ`, `G.dist u v ≤ D`) and diameter-3 two-slice soundness (`degreeDiameterLowerBound_of_twoSlices`) |
+| [Verification/IntervalBnB.lean](Verification/IntervalBnB.lean) | MIT | Exact rational interval arithmetic, box squared-distance enclosures, and adaptive branch-and-bound certificate trees |
+| [Verification/IntervalChainEngine.lean](Verification/IntervalChainEngine.lean) | MIT | Zero-Mathlib pure-kernel interval-chain, balanced-search, and `PTree` slot-stream engine |
+| [Verification/IntervalChainSoundness.lean](Verification/IntervalChainSoundness.lean) | MIT | Mathematical soundness for `IntervalChainEngine` |
+| [Verification/PureKernelGraphCert.lean](Verification/PureKernelGraphCert.lean) | MIT | Zero-Mathlib pure-kernel simple-graph degree/symmetry slice verifier, pairwise-coprime weight checker, and product-divisibility reachability evaluator |
+| [PureKernelStreamEngine.lean](PureKernelStreamEngine.lean) *(legacy root)* | MIT | Zero-Mathlib strict WHNF forcing combinators, pure `Nat` order/reciprocal/list helpers, even-odd binary radix lookup/coverage trees (`PTree`), and `O(1)` bitmask primitives |
+| [PureKernelStreamSoundness.lean](PureKernelStreamSoundness.lean) *(legacy root)* | MIT | Mathematical soundness proofs for `PureKernelStreamEngine` (`PTree` indexing/coverage, `Nat.testBit`, scaled ceiling reciprocals) |
+| [KernelFixedPoint.lean](KernelFixedPoint.lean) *(legacy root)* | MIT | Zero-Mathlib sign-magnitude fixed-point arithmetic (`SInt`), interval predicates, and range-reduced $2^{31}$-scale $(\sin, \cos)$ Horner evaluator for `decide +kernel` |
+| [TrigHornerSoundness.lean](TrigHornerSoundness.lean) *(legacy root)* | MIT | Real-analytic soundness for `KernelFixedPoint` (`SInt` semantics, Lagrange Taylor remainders, certified `evalSinCosNat` enclosures) |
+| [BesselFixedPoint.lean](BesselFixedPoint.lean) *(legacy root)* | MIT | Shared $2^{60}$-scale positive nested-ratio Horner Bessel series evaluators (`evalPosHorner`, `evalSeriesUW`) and denominator tables ($J_0, \Omega_4, \Omega_6, \Omega_8$) |
+| [BesselIntervalSoundness.lean](BesselIntervalSoundness.lean) *(legacy root)* | MIT | Fixed-point Bessel interval soundness bridging $2^{60}$-scale Horner evaluation on $[0, 16)$ and `SInt` Hankel WKB approximations on $[16, \infty)$ to real Bessel bounds |
+| [SphericalBesselChecker.lean](SphericalBesselChecker.lean) *(legacy root)* | MIT | Zero-Mathlib $2^{136}$/$2^{40}$-scale positive Horner series evaluator and radial dual LP / planar hypermetric cut checker (`RationalRadius`, `RawPlanarCut`) |
+| [SphericalBesselHorner.lean](SphericalBesselHorner.lean) *(legacy root)* | MIT | Mathlib-backed real-analytic soundness for `SphericalBesselChecker` (Horner error envelopes, $M = 3$ Hankel WKB bases, single-step recurrence and near-origin bounds) |
+| [SphericalDualLP.lean](SphericalDualLP.lean) *(legacy root)* | MIT | Real-analytic soundness for `SphericalBesselChecker` rational radius tables, integer-grid planar hypermetric cut embedding, and radial multiplier aggregation |
+| [../KroneckerSDP/README.md](../KroneckerSDP/README.md) *(sibling package)* | MIT | Zero-import Kronecker-product integer Gram/Cholesky/PSD certificate engine (`KroneckerSDP/Core.lean`, `KroneckerSDP/Sound.lean`) |
+
+---
+
+### Number Theory
+
+#### Standalone MIT Foundations
+
+| Module | Summary |
+| --- | --- |
+| [NumberTheory/DedekindIdealAndDiscriminantBounds.lean](NumberTheory/DedekindIdealAndDiscriminantBounds.lean) | Class-number-free $B (1 + \log B)^{[K:\mathbb{Q}]-1}$ bounded-norm Dedekind ideal count (`card_nonzero_ideals_absNorm_le_mul_log_pow`) and Serre–Dedekind–Hensel discriminant bound for extensions unramified outside $S$ (`natAbs_discr_le_of_unramified_outside`) |
+| [NumberTheory/MinkowskiFractionalIdealAndCovering.lean](NumberTheory/MinkowskiFractionalIdealAndCovering.lean) | Class-number-free Minkowski fractional-ideal generator scaling (`exists_minkowski_fractionalIdeal_generator`), Voronoi-cylinder $\mathcal{O}_K$ covering radius (`exists_ringOfIntegers_arch_approx`), and coprime Dedekind-ideal trace split (`exists_sIntegral_trace_approx`) |
+| [NumberTheory/ModPow.lean](NumberTheory/ModPow.lean) | Fuel-bounded $O(\log e)$ structurally recursive binary modular exponentiation (`modPowNat`, `modPowNat_eq`, `modPowNat_cast_zmod`); also serves as the CI Lean-config smoke target |
+| [NumberTheory/NumberFieldHeightsAndSUnits.lean](NumberTheory/NumberFieldHeightsAndSUnits.lean) | Degree-normalized absolute logarithmic Weil height (`absoluteLogHeight`), finite-place valuation orders (`ordPlace`), prime-unit fractional ideals (`primeUnitIdeal`), $S$-integrality (`IsSIntegral`), $S$-units (`IsSUnit`), `siegelLogConductor`, and base-change bounds |
+
+#### Public Entry-Point Map for Large Apache-2.0 Number Theory Libraries (~2,180 files)
+
+The nine subtrees below adapt large upstream number-theory libraries (see [NOTICE](NOTICE) for full attributions and revisions). Rather than scanning ~2,180 internal proof files, import directly from these public entry points:
+
+| Subtree (files) | Primary Importable Entry Points & Headline Results |
+| --- | --- |
+| **ExplicitPrimeBounds/** (1) | [NumberTheory/ExplicitPrimeBounds/ChebyshevEffective.lean](NumberTheory/ExplicitPrimeBounds/ChebyshevEffective.lean) — explicit Chebyshev $\psi(x)$ and $\theta(x)$ bounds (`chebyshev_psi_ge`, `chebyshev_psi_le`, `chebyshev_theta_error_bounds`, `sum_primes_Ioc_eq_theta_sub`) |
+| **Sieve/** (2) | [NumberTheory/Sieve/DivisorHarmonicBounds.lean](NumberTheory/Sieve/DivisorHarmonicBounds.lean) (`log_add_one_le_sum_inv`, `sum_pow_cardDistinctFactors_le_self_mul_log_pow`); [NumberTheory/Sieve/SelbergLinearForms.lean](NumberTheory/Sieve/SelbergLinearForms.lean) (`siftedSum_le_div_selbergSum_add`, `linearFormSolutionCount_mul_of_coprime`) |
+| **Approximation/** (1) | [NumberTheory/Approximation/Weak.lean](NumberTheory/Approximation/Weak.lean) — weak approximation over global fields (`weak_approximation`) |
+| **SingleFold/** (27) | [NumberTheory/SingleFold/Main.lean](NumberTheory/SingleFold/Main.lean) (`recursively_enumerable_sf`, `main`), plus reusable interfaces `DescentMap.lean`, `QuadraticHeight.lean`, `Rank.lean`, `CounterMachine.lean`, `RecursiveEnumeration.lean` |
+| **Arith/** (212) | Shared arithmetic foundations across places, heights, local fields, Artin $L$-functions, and Tate's thesis:<br>• **Places & adelic budgets**: [Arith/Adelic/Defs.lean](NumberTheory/Arith/Adelic/Defs.lean), [Arith/Place/Defs.lean](NumberTheory/Arith/Place/Defs.lean), [Arith/Place/Value.lean](NumberTheory/Arith/Place/Value.lean), [Arith/Place/Padic.lean](NumberTheory/Arith/Place/Padic.lean), [Arith/Place/Product.lean](NumberTheory/Arith/Place/Product.lean), [Arith/Place/Budget.lean](NumberTheory/Arith/Place/Budget.lean), [Arith/Place/LocalBounds.lean](NumberTheory/Arith/Place/LocalBounds.lean), [Arith/Place/Below.lean](NumberTheory/Arith/Place/Below.lean)<br>• **Algebraic heights & gauges**: [Arith/AlgHeight/Basic.lean](NumberTheory/Arith/AlgHeight/Basic.lean), [Arith/AlgHeight/Operations.lean](NumberTheory/Arith/AlgHeight/Operations.lean), [Arith/AlgHeight/Int.lean](NumberTheory/Arith/AlgHeight/Int.lean), [Arith/AlgHeight/Roots.lean](NumberTheory/Arith/AlgHeight/Roots.lean), [Arith/AlgHeight/Budget.lean](NumberTheory/Arith/AlgHeight/Budget.lean), [Arith/Gauge/NFLaws.lean](NumberTheory/Arith/Gauge/NFLaws.lean), [Arith/Gauge/SinglePlace.lean](NumberTheory/Arith/Gauge/SinglePlace.lean)<br>• **Local & cyclotomic fields**: [Arith/Local/CpEmb.lean](NumberTheory/Arith/Local/CpEmb.lean), [Arith/Local/CycBridge.lean](NumberTheory/Arith/Local/CycBridge.lean), [Arith/Local/CycloBasis.lean](NumberTheory/Arith/Local/CycloBasis.lean), [Arith/Local/ModCyc.lean](NumberTheory/Arith/Local/ModCyc.lean), [Arith/Local/StdEmb.lean](NumberTheory/Arith/Local/StdEmb.lean), [Arith/Local/Unramified.lean](NumberTheory/Arith/Local/Unramified.lean)<br>• **Artin formalism, CFT & Hecke $L$-functions**: [Arith/Artin/AnalyticContinuation.lean](NumberTheory/Arith/Artin/AnalyticContinuation.lean), [Arith/Artin/AnalyticDedekind.lean](NumberTheory/Arith/Artin/AnalyticDedekind.lean), [Arith/Artin/AnalyticLead.lean](NumberTheory/Arith/Artin/AnalyticLead.lean), [Arith/Artin/GaloisAPI.lean](NumberTheory/Arith/Artin/GaloisAPI.lean), [Arith/CFT/Field.lean](NumberTheory/Arith/CFT/Field.lean), [Arith/Thesis/Continuation.lean](NumberTheory/Arith/Thesis/Continuation.lean), [Arith/Thesis/LTheory.lean](NumberTheory/Arith/Thesis/LTheory.lean) |
+| **ABC/** (218) | [NumberTheory/ABC/Main.lean](NumberTheory/ABC/Main.lean) (`abc`, `abc.variants.quality`, `abc.variants.lt_constant_mul`), [ABC/Effective/Statement.lean](NumberTheory/ABC/Effective/Statement.lean), [ABC/HeightBounds.lean](NumberTheory/ABC/HeightBounds.lean), [ABC/Curve/HomogeneousEvaluation.lean](NumberTheory/ABC/Curve/HomogeneousEvaluation.lean), [ABC/Basic.lean](NumberTheory/ABC/Basic.lean) |
+| **Vojta/** (191) | [NumberTheory/Vojta/Unbounded/LinearForms/Bounds.lean](NumberTheory/Vojta/Unbounded/LinearForms/Bounds.lean) (`uniformFormsBound`), [Vojta/Unbounded/LinearForms/JointRadical.lean](NumberTheory/Vojta/Unbounded/LinearForms/JointRadical.lean) (`light_jointRad`), [Vojta/Unbounded/Switch/RationalJacobianBound.lean](NumberTheory/Vojta/Unbounded/Switch/RationalJacobianBound.lean) (`rationalJacobianBound_of_jointRadical`), [Vojta/Unbounded/BelyiPolynomial.lean](NumberTheory/Vojta/Unbounded/BelyiPolynomial.lean), [Vojta/Geometry/Ultrafield/Basic.lean](NumberTheory/Vojta/Geometry/Ultrafield/Basic.lean), [Vojta/Geometry/Ultrafield/BoundedHeight.lean](NumberTheory/Vojta/Geometry/Ultrafield/BoundedHeight.lean), [Vojta/Geometry/LogDifferential/Basic.lean](NumberTheory/Vojta/Geometry/LogDifferential/Basic.lean), [Vojta/Geometry/ArithmeticJacobian/Ramification.lean](NumberTheory/Vojta/Geometry/ArithmeticJacobian/Ramification.lean) |
+| **ExtendedRiemannHypothesis/** (540) | [NumberTheory/ExtendedRiemannHypothesis/FormalConjectures.lean](NumberTheory/ExtendedRiemannHypothesis/FormalConjectures.lean) (`exists_isDedekindZeta`, `IsDedekindZeta.eqOn`, `extended_riemann_hypothesis`), [ExtendedRiemannHypothesis/Main.lean](NumberTheory/ExtendedRiemannHypothesis/Main.lean) (`dedekindZeta_criticalLine`), [LFunction/ClassFieldTheory.lean](NumberTheory/ExtendedRiemannHypothesis/LFunction/ClassFieldTheory.lean), [LFunction/Galois.lean](NumberTheory/ExtendedRiemannHypothesis/LFunction/Galois.lean), [Zeta/Trivial.lean](NumberTheory/ExtendedRiemannHypothesis/Zeta/Trivial.lean) |
+| **Transcendence/** (988) | • **Assembled headline theorems**: [Proofs/CurvePeriodSubspace.lean](NumberTheory/Transcendence/Proofs/CurvePeriodSubspace.lean) (`ProjectiveTheorem.assembled`, `IntegerTheorem.assembled`), [Proofs/IndependentLogarithms.lean](NumberTheory/Transcendence/Proofs/IndependentLogarithms.lean) (`LogAI.assembled`), [Proofs/HoffmanBasis.lean](NumberTheory/Transcendence/Proofs/HoffmanBasis.lean) (`HoffmanBasis.assembled`, `FreeGenerators.assembled`, `PiOddIndependent.assembled`), [Proofs/ZetaAndExponentials.lean](NumberTheory/Transcendence/Proofs/ZetaAndExponentials.lean), [Proofs/CurvePeriodFoundations.lean](NumberTheory/Transcendence/Proofs/CurvePeriodFoundations.lean), [Exponential/LindemannWeierstrass.lean](NumberTheory/Transcendence/Exponential/LindemannWeierstrass.lean) (`independent`), [PadicLogarithms/Theorems.lean](NumberTheory/Transcendence/PadicLogarithms/Theorems.lean) (`MeasureBound.assembled`, `FourExponentials.assembled`), [PadicLogarithms/Regulators.lean](NumberTheory/Transcendence/PadicLogarithms/Regulators.lean)<br>• **Reusable algebra, fields & interpolation**: [Transcendence/Basic.lean](NumberTheory/Transcendence/Basic.lean), [Transcendence/Hermite.lean](NumberTheory/Transcendence/Hermite.lean), [Fields/Core.lean](NumberTheory/Transcendence/Fields/Core.lean), [Fields/Disjoint.lean](NumberTheory/Transcendence/Fields/Disjoint.lean), [Fields/Kaehler.lean](NumberTheory/Transcendence/Fields/Kaehler.lean), [Fields/Linear.lean](NumberTheory/Transcendence/Fields/Linear.lean), [Fields/TopAuto.lean](NumberTheory/Transcendence/Fields/TopAuto.lean), [Shared/Rank.lean](NumberTheory/Transcendence/Shared/Rank.lean), [Shared/KroneckerRank.lean](NumberTheory/Transcendence/Shared/KroneckerRank.lean), [Shared/IntegerSiegel.lean](NumberTheory/Transcendence/Shared/IntegerSiegel.lean), [Shared/PrimeLogs.lean](NumberTheory/Transcendence/Shared/PrimeLogs.lean), [Shared/GaloisOrbit.lean](NumberTheory/Transcendence/Shared/GaloisOrbit.lean), [Shared/DenseNF.lean](NumberTheory/Transcendence/Shared/DenseNF.lean), [MatrixApprox/Basic.lean](NumberTheory/Transcendence/MatrixApprox/Basic.lean), [MatrixApprox/Factor.lean](NumberTheory/Transcendence/MatrixApprox/Factor.lean)<br>• **Packing, spectral books & tensor rate**: [Transcendence/Packing.lean](NumberTheory/Transcendence/Packing.lean), [Shared/SpectralBooks/Energy.lean](NumberTheory/Transcendence/Shared/SpectralBooks/Energy.lean), [Shared/SpectralBooks/Extraction.lean](NumberTheory/Transcendence/Shared/SpectralBooks/Extraction.lean), [TensorRate/FlatLaw.lean](NumberTheory/Transcendence/TensorRate/FlatLaw.lean), [TensorRate/Rank.lean](NumberTheory/Transcendence/TensorRate/Rank.lean), [TensorRate/MeanWidth.lean](NumberTheory/Transcendence/TensorRate/MeanWidth.lean), [Schanuel/CAT/Basic.lean](NumberTheory/Transcendence/Schanuel/CAT/Basic.lean) |
