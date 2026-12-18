@@ -1,4 +1,4 @@
-import TruthMines.Core.SphericalBesselChecker
+import TruthMines.Core.Verification.SphericalBesselChecker
 
 /-!
 # Pure-Kernel Fixed-Point Interval Checker for `ℝ²⁵`

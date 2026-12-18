@@ -1,4 +1,4 @@
-import TruthMines.Core.KernelFixedPoint
+import TruthMines.Core.Verification.KernelFixedPoint
 import TruthMines.UnitDistanceDensity6D.BesselFixedPoint
 
 /-!

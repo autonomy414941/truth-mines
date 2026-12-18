@@ -1,8 +1,10 @@
-import TruthMines.Core.SphericalBesselChecker
-import TruthMines.Core.Geometry.TorusSpectralDual
-import TruthMines.Core.BesselIntervalSoundness
-import TruthMines.Core.TrigHornerSoundness
-import TruthMines.Core.KernelFixedPoint
+module
+
+public import TruthMines.Core.Verification.SphericalBesselChecker
+public import TruthMines.Core.Geometry.TorusSpectralDual
+public import TruthMines.Core.Verification.BesselIntervalSoundness
+public import TruthMines.Core.Verification.TrigHornerSoundness
+public import TruthMines.Core.Verification.KernelFixedPoint
 
 /-!
 # Dimension-Generic Spherical Radial Dual LP & Planar Hypermetric Cut Soundness
@@ -17,6 +19,8 @@ Real-analytic soundness infrastructure bridging the zero-Mathlib `RationalRadius
 2. **Exact integer-grid planar hypermetric cut soundness & multiplier aggregation**: `ptAt`, `bAt`,
    `toPlanarCut`, `aggregatedRadii_eq_unit_sub_planarCuts`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -489,3 +493,5 @@ theorem sumAlpha_toReal (rs : List RationalRadius) :
 end
 
 end TruthMines.Core.SphericalDualLP
+
+end

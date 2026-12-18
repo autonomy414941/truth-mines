@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.Core.SphericalBesselChecker
-public import TruthMines.Core.TrigHornerSoundness
+public import TruthMines.Core.Verification.SphericalBesselChecker
+public import TruthMines.Core.Verification.TrigHornerSoundness
 public import TruthMines.Core.Geometry.SphericalRotationalAverage
 
 import Mathlib.Tactic.FieldSimp

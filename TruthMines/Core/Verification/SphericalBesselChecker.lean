@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.KernelFixedPoint
+public import TruthMines.Core.Verification.KernelFixedPoint
 
 /-!
 # Dimension-Generic Pure-Kernel Spherical Bessel & Radial Dual LP Checker

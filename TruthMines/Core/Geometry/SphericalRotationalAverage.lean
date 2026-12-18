@@ -23,7 +23,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
-import TruthMines.Core.TrigHornerSoundness
+import TruthMines.Core.Verification.TrigHornerSoundness
 
 /-!
 # Dimension-Generic Spherical Bessel Kernel `Ω_d`, `O(d)` Rotational Averaging, and Planar Frames

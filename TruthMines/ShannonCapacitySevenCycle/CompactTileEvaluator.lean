@@ -1,4 +1,4 @@
-import TruthMines.Core.PureKernelStreamEngine
+import TruthMines.Core.Verification.PureKernelStreamEngine
 import TruthMines.ShannonCapacitySevenCycle.FastSymmEvaluator
 
 /-!

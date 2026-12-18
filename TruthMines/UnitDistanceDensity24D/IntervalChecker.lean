@@ -1,4 +1,4 @@
-import TruthMines.Core.KernelFixedPoint
+import TruthMines.Core.Verification.KernelFixedPoint
 
 /-!
 # Computable Fixed-Point Planar-Hypermetric and Bessel-Hankel Interval Checker for `ℝ²⁴`

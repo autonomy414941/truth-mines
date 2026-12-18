@@ -1,4 +1,4 @@
-import TruthMines.Core.BesselFixedPoint
+import TruthMines.Core.Verification.BesselFixedPoint
 
 /-!
 # Backwards-Compatible Re-Exports of Shared Integer Bessel Fixed-Point Evaluators

@@ -3,7 +3,7 @@ module
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Ring
-public import TruthMines.Core.KernelFixedPoint
+public import TruthMines.Core.Verification.KernelFixedPoint
 public import TruthMines.Core.Verification.IntervalChainEngine
 
 /-!

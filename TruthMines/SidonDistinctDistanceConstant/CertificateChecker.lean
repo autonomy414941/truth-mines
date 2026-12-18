@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.PureKernelStreamEngine
+public import TruthMines.Core.Verification.PureKernelStreamEngine
 
 /-!
 # Mathlib-Free Bitmask and Trie Certificate Verifiers for the Sidon Reciprocal Sum

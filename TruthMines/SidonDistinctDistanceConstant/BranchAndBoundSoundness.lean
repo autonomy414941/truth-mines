@@ -4,7 +4,7 @@ public import Mathlib.Data.Nat.Bitwise
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.NormNum
 public import Mathlib.Tactic.Ring
-public import TruthMines.Core.PureKernelStreamSoundness
+public import TruthMines.Core.Verification.PureKernelStreamSoundness
 public import TruthMines.SidonDistinctDistanceConstant.CertificateChecker
 public import TruthMines.SidonDistinctDistanceConstant.LindstromDifferenceBound
 

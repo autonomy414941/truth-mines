@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.PureKernelStreamEngine
+public import TruthMines.Core.Verification.PureKernelStreamEngine
 
 /-!
 # Pure-Kernel Interval-Chain, Balanced-Search, and `PTree` Slot-Stream Engine

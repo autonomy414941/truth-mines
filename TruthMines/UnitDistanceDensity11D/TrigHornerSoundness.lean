@@ -1,4 +1,4 @@
-import TruthMines.Core.TrigHornerSoundness
+import TruthMines.Core.Verification.TrigHornerSoundness
 import TruthMines.UnitDistanceDensity11D.SphericalProfiles
 import TruthMines.UnitDistanceDensity11D.IntervalChecker
 

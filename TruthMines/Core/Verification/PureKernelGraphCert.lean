@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.PureKernelStreamEngine
+public import TruthMines.Core.Verification.PureKernelStreamEngine
 
 /-!
 # Zero-Mathlib Pure-Kernel Simple-Graph Degree and Arbitrary-Diameter Certificate Evaluator

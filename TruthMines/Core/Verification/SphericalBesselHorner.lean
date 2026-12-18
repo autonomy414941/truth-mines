@@ -1,6 +1,8 @@
-import TruthMines.Core.SphericalBesselChecker
-import TruthMines.Core.BesselIntervalSoundness
-import TruthMines.Core.Geometry.SphericalRotationalAverage
+module
+
+public import TruthMines.Core.Verification.SphericalBesselChecker
+public import TruthMines.Core.Verification.BesselIntervalSoundness
+public import TruthMines.Core.Geometry.SphericalRotationalAverage
 
 /-!
 # Dimension-Generic Soundness of Fixed-Point Spherical Bessel Evaluation
@@ -21,6 +23,8 @@ Real-analytic soundness proofs for `TruthMines.Core.SphericalBesselChecker`, bri
 3. **Dimension-generic near-origin & second-derivative envelopes (`d ≥ 2`)**:
    - `abs_sphericalOmega_sub_one_le` and `abs_sphericalOmegaDeriv2_le_sum`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -1462,3 +1466,5 @@ theorem abs_sphericalOmegaDeriv2_le_sum {d : ℕ} (hd : 2 ≤ d) (x : ℝ) :
 end
 
 end TruthMines.Core.SphericalBesselHorner
+
+end

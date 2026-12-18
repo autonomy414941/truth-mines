@@ -1,4 +1,4 @@
-import TruthMines.Core.KernelFixedPoint
+import TruthMines.Core.Verification.KernelFixedPoint
 
 /-!
 # Computable Fixed-Point Planar-Hypermetric and Second-Order Taylor Interval Checker for `ℝ⁷`

@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.SphericalBesselChecker
+public import TruthMines.Core.Verification.SphericalBesselChecker
 
 /-!
 # Zero-Mathlib Pure-Kernel Dyadic Midpoint Taylor Verifier for `sphericalOmega d`

@@ -1,4 +1,4 @@
-import TruthMines.Core.KernelFixedPoint
+import TruthMines.Core.Verification.KernelFixedPoint
 
 /-!
 # Computable Fixed-Point Planar-Hypermetric and Decaying-Taylor Interval Checker for `ℝ¹¹`

@@ -1,6 +1,6 @@
 import TruthMines.UnitDistanceDensity10D.IntervalChecker
 import TruthMines.UnitDistanceDensity6D.BesselFixedPoint
-import TruthMines.Core.KernelFixedPoint
+import TruthMines.Core.Verification.KernelFixedPoint
 
 /-!
 # Computable Fixed-Point Planar-Hypermetric and Bessel-Hankel Interval Checker for `ℝ¹²`

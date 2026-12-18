@@ -1,4 +1,4 @@
-import TruthMines.Core.PureKernelStreamSoundness
+import TruthMines.Core.Verification.PureKernelStreamSoundness
 import TruthMines.ShannonCapacitySevenCycle.TileSoundness
 import TruthMines.ShannonCapacitySevenCycle.ShardHelpers
 import TruthMines.ShannonCapacitySevenCycle.CompactTileEvaluator

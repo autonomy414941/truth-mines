@@ -2,7 +2,7 @@ module
 
 public import Mathlib.Basic.Real.Basic
 public import Mathlib.Data.Nat.Bitwise
-public import TruthMines.Core.PureKernelStreamEngine
+public import TruthMines.Core.Verification.PureKernelStreamEngine
 
 /-!
 # Mathematical Soundness of the Pure-Kernel WHNF, Radix-Tree, and Bitmask Engine

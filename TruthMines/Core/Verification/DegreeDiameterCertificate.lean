@@ -4,7 +4,7 @@ public import Mathlib.Combinatorics.SimpleGraph.Finite
 public import Mathlib.Combinatorics.SimpleGraph.Metric
 public import Mathlib.Data.Fintype.Card
 public import Mathlib.Data.Nat.GCD.Basic
-public import TruthMines.Core.PureKernelStreamSoundness
+public import TruthMines.Core.Verification.PureKernelStreamSoundness
 public import TruthMines.Core.Verification.PureKernelGraphCert
 
 /-!

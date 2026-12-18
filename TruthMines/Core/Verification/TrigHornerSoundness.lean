@@ -5,7 +5,7 @@ public import Mathlib.Analysis.Calculus.Deriv.Pow
 public import Mathlib.Analysis.Real.Pi.Bounds
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
-public import TruthMines.Core.KernelFixedPoint
+public import TruthMines.Core.Verification.KernelFixedPoint
 
 /-!
 # Soundness of Kernel Fixed-Point Arithmetic and Trigonometric Horner Evaluation

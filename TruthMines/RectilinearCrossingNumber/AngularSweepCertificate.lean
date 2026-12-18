@@ -1,4 +1,4 @@
-import TruthMines.Core.PureKernelStreamSoundness
+import TruthMines.Core.Verification.PureKernelStreamSoundness
 import TruthMines.RectilinearCrossingNumber.PlanarCrossingFoundations
 
 /-!

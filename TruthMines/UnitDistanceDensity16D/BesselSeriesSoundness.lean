@@ -1,7 +1,7 @@
 import TruthMines.UnitDistanceDensity14D.BesselSeriesSoundness
 import TruthMines.UnitDistanceDensity16D.Spherical16DProfile
 import TruthMines.UnitDistanceDensity16D.IntervalChecker
-import TruthMines.Core.BesselIntervalSoundness
+import TruthMines.Core.Verification.BesselIntervalSoundness
 
 set_option autoImplicit false
 

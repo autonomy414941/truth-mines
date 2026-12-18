@@ -2,7 +2,7 @@
 Copyright (c) 2026 Truth Mines. All rights reserved.
 Released under Apache 2.0 license as described in the file LICENSE.
 -/
-import TruthMines.Core.PureKernelStreamSoundness
+import TruthMines.Core.Verification.PureKernelStreamSoundness
 import TruthMines.Core.Verification.IntervalChainSoundness
 import TruthMines.NonOverlappingCodes.SubThresholdBands
 import TruthMines.NonOverlappingCodes.HalfHorizonDuality

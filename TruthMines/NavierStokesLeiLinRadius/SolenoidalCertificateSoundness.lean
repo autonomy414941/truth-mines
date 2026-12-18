@@ -5,7 +5,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
-import TruthMines.Core.PureKernelStreamSoundness
+import TruthMines.Core.Verification.PureKernelStreamSoundness
 public import TruthMines.NavierStokesLeiLinRadius.SolenoidalCertificateEngine
 import TruthMines.NavierStokesLeiLinRadius.SolenoidalCertificatePart1
 import TruthMines.NavierStokesLeiLinRadius.SolenoidalCertificatePart2
