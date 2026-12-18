@@ -50,8 +50,30 @@ Find an amicable Hadamard pair of order 36, or rule out its natural structures. 
 - **Consequence.** No skew-Hadamard matrix of order 36 has a skew automorphism of order 5 or 7 with exactly one fixed point. So an amicable pair of order 36, if one exists, needs an M without such symmetry. Cases with more fixed points (6, 11, … for p = 5; 8, 15, … for p = 7) are open here.
 - Encoder validation: Paley cores of orders 8, 12 and 20 are found. So is the GF(27) translation structure (9 orbits of size 3) at order 28, in 5 s.
 
+**R5 (computation; DRAT-verified). Census of prime-order skew automorphisms at order 36.**
+- Definition: a skew automorphism is a permutation P with PMPᵀ = M. A monomial automorphism of odd order is diagonally conjugate to one, so this is no restriction for odd p.
+- Encoding: f fixed points and b regular p-orbits (f + bp = 36). The first fixed row is normalised to +1, which is WLOG by diagonal ±1 scaling constant on orbits. Fixed-to-orbit entries are constant per orbit, and the core is a block-circulant array.
+- Positive controls (all SAT and exactly valid), matching Paley theory:
+  - (f,b,p) = (2,2,5) and (0,4,3) at order 12 (PSL(2,11));
+  - (2,6,3) and (0,4,5) at order 20 (PSL(2,19));
+  - (1,9,3) translations and (4,8,3) Frobenius at order 28 (GF(27)).
+  - Negative controls also match theory: (3,3,3) at order 12 is UNSAT, and PSL(2,11) has no such element.
+- **Order 36, p ≥ 5: every admissible f is UNSAT.**
+  - p = 5: f = 1, 6, 11, 16.
+  - p = 7: f = 1, 8, 15.
+  - p = 11: f = 3, 14.
+  - p = 13: f = 10.
+  - p = 17: f = 2.
+  - p = 19, 23, 29, 31: f = 17, 13, 7, 5.
+  - Each DRAT proof is checked by drat-trim (s VERIFIED). p = 5 with f = 1 uses the sound symmetry breaking of R4; the others need none.
+  - The remaining admissible f (≥ 19, beyond n/2) are refuted outright by a parity/range contradiction in a row-orthogonality equation of the normal form.
+- **Order 36, p = 3:** f = 3, 6, 9, 12, 15 are UNSAT (with orbit symmetry breaking; DRAT verified), and f = 18 fails parity. **f = 0 (12 fixed-point-free 3-cycles) is SAT**: a skew-Hadamard matrix of order 36 with a fixed-point-free skew automorphism of order 3 exists (found in 292 s, verified exactly).
+- **Consequence (computation).** The skew automorphism group of any skew-Hadamard matrix of order 36 has order 2^a·3^b, and every element of order 3 in it is fixed-point-free. Hence no amicable pair of order 36 has an M with an automorphism of prime order ≥ 5. Symmetric searches for 36 must use 2- and 3-groups or no symmetry at all.
+- Follow-up on the f = 0 example (computation): with N invariant under the same order-3 automorphism, the partner subspaces have dimension 114 (all circulant blocks), 126 (all back-circulant), 102 (circulant diagonal, back-circulant off-diagonal) and 103 (the reverse). That is too large for the meet-in-the-middle join, and nothing was searched. It is a natural target for a dedicated SAT/PB run.
+- Caveat: I have not checked whether this census is already known, e.g. from classification work on skew-Hadamard matrices of order 36 (Araya–Harada–Kharaghani–Mohammadian 2024).
+
 ## Next steps
-- Use structures other than GS + typed partner and the bordered automorphism forms of R4. Examples: automorphisms of order 3 (12 regular orbits, or fixed points), or two-circulant cores over groups of order 18.
+- Use structures other than GS + typed partner. By R5, symmetric searches for 36 can only use 2-groups and fixed-point-free 3-elements: for example 12 regular orbits of size 3, or 2-group block structures such as two-circulant cores over groups of order 18 (non-cyclic).
 - Take known skew-Hadamard matrices of order 36 with large automorphism groups and solve the linear partner problem SN = −NS restricted to N invariant under a subgroup of Aut(M).
 - A found pair needs only exact matrix identities. Lean `decide` on 36×36 integer matrices is the natural certificate.
 
