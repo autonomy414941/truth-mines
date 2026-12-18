@@ -1,6 +1,7 @@
 module
 import TruthMines.KalaiCartesianFactors.Main
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Data.Fintype.Card
 
 namespace CartesianDual
@@ -231,6 +232,132 @@ theorem cyclicBoundary_simplex (hsize : ∀ T ∈ C, T.card = n)
     ∃ a ∉ T, C = (insert a T).image (fun x => (insert a T).erase x) :=
   (ClosedSupport.of_cyclicBoundary hsize hC).simplex_boundary hc hn ht
 
+
+def Ridges (T : Finset V) : Finset (Finset V) :=
+  T.image T.erase
+
+lemma ridge_filter_eq (T K : Finset V) :
+    (Ridges T).filter (fun U => K ⊆ U) =
+      if K ⊆ T then (T \ K).image T.erase else ∅ := by
+  classical
+  by_cases hsub : K ⊆ T
+  · simp only [hsub, ite_true]
+    ext U
+    constructor
+    · intro h
+      obtain ⟨h₁,h₂⟩ := Finset.mem_filter.mp h
+      obtain ⟨x,hx,rfl⟩ := Finset.mem_image.mp h₁
+      have hk : x ∉ K := fun h => (Finset.notMem_erase _ _) (h₂ h)
+      exact Finset.mem_image.mpr ⟨x,Finset.mem_sdiff.mpr ⟨hx,hk⟩,rfl⟩
+    · intro h
+      obtain ⟨x,hx,rfl⟩ := Finset.mem_image.mp h
+      obtain ⟨hxT,hxK⟩ := Finset.mem_sdiff.mp hx
+      refine Finset.mem_filter.mpr ⟨Finset.mem_image.mpr ⟨x,hxT,rfl⟩,?_⟩
+      intro y hy
+      exact Finset.mem_erase.mpr ⟨fun e => hxK (e ▸ hy),hsub hy⟩
+  · simp only [hsub, ite_false]
+    apply Finset.eq_empty_iff_forall_notMem.mpr
+    intro U h
+    obtain ⟨h₁,h₂⟩ := Finset.mem_filter.mp h
+    obtain ⟨x,_,rfl⟩ := Finset.mem_image.mp h₁
+    exact hsub (h₂.trans (Finset.erase_subset _ _))
+
+lemma card_middleRidges (T K : Finset V) (h : T.card = K.card + 2) :
+    ((Ridges T).filter (fun U => K ⊆ U)).card = if K ⊆ T then 2 else 0 := by
+  classical
+  rw [ridge_filter_eq]
+  split_ifs with hs
+  · have hi : Set.InjOn T.erase (↑(T \ K) : Set V) := by
+      intro x hx y hy he
+      have hxt := (Finset.mem_sdiff.mp hx).1
+      by_contra hne
+      have hmem : x ∈ T.erase y := Finset.mem_erase.mpr ⟨hne,hxt⟩
+      exact (Finset.notMem_erase _ _) (he.symm ▸ hmem)
+    rw [Finset.card_image_of_injOn hi,Finset.card_sdiff_of_subset hs,h]
+    omega
+  · simp
+
+
+def incidence (C : Finset (Finset V)) (U : Finset V) : ℕ :=
+  (C.filter (fun T => U ∈ Ridges T)).card
+
+def OddBoundary (C : Finset (Finset V)) : Finset (Finset V) :=
+  (C.biUnion Ridges).filter (fun U => incidence C U % 2 = 1)
+
+lemma sum_mod_two {A : Type*} [DecidableEq A] (L : Finset A) (f : A → ℕ) :
+    (∑ x ∈ L, f x) % 2 = (∑ x ∈ L, f x % 2) % 2 := by
+  induction L using Finset.induction_on with
+  | empty => simp
+  | insert x t h ih =>
+    rw [Finset.sum_insert h,Finset.sum_insert h]
+    calc
+      _ = ((f x % 2) + (∑ a ∈ t, f a) % 2) % 2 := Nat.add_mod ..
+      _ = ((f x % 2) + (∑ a ∈ t, f a % 2) % 2) % 2 := by rw [ih]
+      _ = _ := by
+        symm
+        simpa only [Nat.mod_mod] using (Nat.add_mod (f x % 2) (∑ a ∈ t, f a % 2) 2)
+
+lemma card_filter_as_sum {A : Type*} (L : Finset A) (q : A → Prop) [DecidablePred q] :
+    (L.filter q).card = ∑ x ∈ L, if q x then (1 : ℕ) else 0 := by
+  simpa using Finset.sum_filter (s := L) q (fun _ => (1 : ℕ))
+
+theorem oddBoundary_even (hsize : ∀ A ∈ C, A.card = n+1)
+    {K : Finset V} (hK : K.card + 1 = n) :
+    ((OddBoundary C).filter (fun U => K ⊆ U)).card % 2 = 0 := by
+  classical
+  let L := (C.biUnion Ridges).filter (fun U => K ⊆ U)
+  have hL : (OddBoundary C).filter (fun U => K ⊆ U) =
+      L.filter (fun U => incidence C U % 2 = 1) := by
+    ext U
+    simp only [OddBoundary,L,Finset.mem_filter]
+    tauto
+  rw [hL,card_filter_as_sum]
+  have hcount : (∑ U ∈ L, if incidence C U % 2 = 1 then (1 : ℕ) else 0) =
+      ∑ U ∈ L, incidence C U % 2 := by
+    apply Finset.sum_congr rfl
+    intro U _
+    split_ifs with h
+    · exact h.symm
+    · omega
+  rw [hcount, ← sum_mod_two]
+  have hdouble : (∑ U ∈ L, incidence C U) =
+      ∑ A ∈ C, ((Ridges A).filter (fun U => K ⊆ U)).card := by
+    simp only [incidence,card_filter_as_sum]
+    rw [Finset.sum_comm]
+    apply Finset.sum_congr rfl
+    intro A hA
+    have he : L.filter (fun U => U ∈ Ridges A) = (Ridges A).filter (fun U => K ⊆ U) := by
+      ext U
+      have hu : U ∈ Ridges A → U ∈ C.biUnion Ridges :=
+        fun h => Finset.mem_biUnion.mpr ⟨A,hA,h⟩
+      simp only [L,Finset.mem_filter]
+      tauto
+    exact (card_filter_as_sum L _).symm.trans ((congrArg Finset.card he).trans (card_filter_as_sum _ _))
+  rw [hdouble,sum_mod_two]
+  have hzero : (∑ A ∈ C, ((Ridges A).filter (fun U => K ⊆ U)).card % 2) = 0 := by
+    apply Finset.sum_eq_zero
+    intro A hA
+    have ha : A.card = K.card+2 := by rw [hsize A hA]; omega
+    rw [card_middleRidges A K ha]
+    split_ifs <;> rfl
+  simp [hzero]
+
+theorem oddBoundary_closed (hsize : ∀ A ∈ C, A.card = n+1) (hn : 0 < n) :
+    ClosedSupport (OddBoundary C) n := by
+  have hi : ∀ T ∈ OddBoundary C, T.card = n := by
+    intro T ht
+    obtain ⟨A,hA,hT⟩ := Finset.mem_biUnion.mp (Finset.mem_filter.mp ht).1
+    obtain ⟨x,hx,rfl⟩ := Finset.mem_image.mp hT
+    rw [Finset.card_erase_of_mem hx,hsize A hA]
+    omega
+  apply ClosedSupport.of_even hi
+  intro T ht x hx
+  apply oddBoundary_even hsize
+  rw [Finset.card_erase_of_mem hx,hi T ht]
+  omega
+
+#print axioms oddBoundary_closed
+#print axioms card_middleRidges
 #print axioms cyclicBoundary_simplex
 #print axioms ClosedSupport.of_even
 #print axioms cyclic_crossing_parity
