@@ -21,6 +21,7 @@ public import TruthMines.YangMills4DMassGap.WeakCouplingFreeEnergyAndStringTensi
 public import TruthMines.YangMills4DMassGap.SUNLieBallAndExactFreeEnergy
 public import TruthMines.YangMills4DMassGap.ChessboardPeierlsAndGaussianBochnerCorrelator
 public import TruthMines.YangMills4DMassGap.ExactPeriodicChessboardAndPolymerPeierls
+public import TruthMines.YangMills4DMassGap.CombGaugeSmallFieldAndTorellonBridge
 
 /-!
 # 4D `SU(N)` Lattice Yang–Mills Theory: Non-Perturbative Bounds, All-Order OS Hankel Reflection Positivity, Block-Transfer Contraction, Strong-Coupling `ℤ⁴` Dobrushin Limit, and Continuum Bridge
@@ -592,6 +593,26 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
        and constructive (`∃ β₀`-free) all-time polynomial positive-time correlator survival
        `constructive_weakCoupling_correlator_poly_survival_all_times` for all
        `β ≥ constructiveWeakCouplingThreshold N` and all Euclidean time lags `0 ≤ τ ≤ M 0`.
+   - **Comb-Gauge Small-Field Concentration, Two-Sided `Θ_N(β⁻²)` Glueball Variance & `Θ_N(1)`
+     Specific-Heat Scaling, Non-Abelian Cylinder Torellon–Collar Confinement Bridge, and
+     Logarithmic-Schedule Continuum Mass-Gap Bridge** (`CombGaugeSmallFieldAndTorellonBridge`):
+     - Explicit comb spanning-tree gauge transformation `combGaugeMap` / `combGaugeFix`
+       (`combGaugeFix_properties`), deterministic comb-sheet Stokes inequality
+       `frobNormSq_combGaugeFix_sub_one_le_combSheet`, and 4D-volume-independent `O_N(D_sp² / β)`
+       link fluctuation decay & sub-Gaussian small-field 4D box concentration
+       `combGaugeFix_weakCoupling_smallField_box_concentration`.
+     - Constructive two-sided `Θ_N(β⁻²)` equal-time glueball variance bounds
+       `weakCoupling_glueball_variance_twoSided_inv_beta_sq` and two-sided `Θ_N(1)` 4D specific-heat
+       & susceptibility tail-integral bounds
+       `weakCoupling_plaquetteSusceptibility_integral_and_specificHeat_twoSided`.
+     - Unbroken all-axis `ℤ_N` center symmetry `wilsonExpectationC_axisPolyakovLoopC_eq_zero`,
+       non-Abelian periodic cylinder trace-difference & Torellon–Collar confinement bridge
+       `spatialPolyakovLoop_timeShift_and_collarVariance_bridge` (`𝔼_β[‖P_i‖²] ≤ stage1CancelRate N · (ℓ L_{i+1})² / ((1 - q) β)`),
+       and 2-torus holonomy commutator & single-plane Peierls `'t Hooft` vortex-twist exponential
+       suppression `torus2D_holonomy_commutator_and_vortex_suppression`.
+     - Logarithmic-schedule (`((m_k)² ln β_k) / M_k → 0`) even-`spIsoTorus` 96-element
+       `O_h × ℤ_2^{(C)}` (`A_1^{++}`)-certified continuous-time continuum mass-gap bridge
+       `exists_subseq_spIso_A1ppCertified_continuousTime_massGap_of_singleStep_and_logSchedule`.
    - Common-subsequence `δ` vs. `2δ` continuous-time shift-ratio identity, quantitative floor
      `exp(-B_step) ≤ H_δ(δ)`, and physical effective-mass equality
      `exists_subseq_spIso_singleStep_delta_and_twoDelta_shiftIdentity_and_same_massGap`:
