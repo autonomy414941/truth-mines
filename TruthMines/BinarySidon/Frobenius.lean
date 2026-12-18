@@ -2,7 +2,7 @@ module
 
 public import Mathlib.Analysis.Matrix.Order
 public import Mathlib.LinearAlgebra.Matrix.Rank
-public import TruthMines.ManyAdder.Words
+public import TruthMines.Core.InformationTheory.BinaryAdder
 
 /-!
 # Frobenius estimates for real square matrices
@@ -22,7 +22,7 @@ open Matrix
 variable {ι : Type} [Fintype ι]
 
 abbrev Mat (ι : Type) := Matrix ι ι ℝ
-abbrev Word := ManyAdder.Word
+abbrev Word := Core.InformationTheory.BinaryAdder.Word
 abbrev Cube (n : ℕ) := Mat (Word n)
 
 def pair (A B : Mat ι) : ℝ := (Aᵀ * B).trace

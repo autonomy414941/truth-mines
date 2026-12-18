@@ -16,7 +16,7 @@ namespace TruthMines.AdderCube
 open Finset Function Real
 open scoped Classical
 
-open ManyAdder TruthMines.Core.InformationTheory
+open TruthMines.Core.InformationTheory TruthMines.Core.InformationTheory.BinaryAdder
 
 abbrev Draws (n : ℕ) := Fin n → Fin 3
 
@@ -65,7 +65,7 @@ def draws (n : ℕ) : Law (Draws n) where
 theorem draws_cons (f : Draws (n+1) → ℝ) :
     (s.draws (n+1)).mean f = (s.draws n).mean (fun w ↦
       (1-s.beta)*f (Fin.cons 0 w) + s.beta*((f (Fin.cons 1 w)+f (Fin.cons 2 w))/2)) := by
-  rw [Law.mean, ManyAdder.sum_cons, sum_comm, Law.mean]
+  rw [Law.mean, BinaryAdder.sum_cons, sum_comm, Law.mean]
   apply sum_congr rfl
   intro w _
   simp only [draws, Fin.sum_univ_succ, Fin.prod_univ_succ, Fin.cons_zero, Fin.cons_succ]

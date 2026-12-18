@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.SidonNoise.Entropy
-public import TruthMines.ManyAdder.Words
+public import TruthMines.Core.InformationTheory.BinaryAdder
 
 /-!
 # Independent noise across coordinates and its information variance
@@ -38,7 +38,7 @@ theorem iid_cons (p : Law Z) (b : Z) (x : Fin n → Z) :
 
 theorem iid_step (p : Law Z) (f : (Fin (n+1) → Z) → ℝ) :
     (iid p (n+1)).mean f = p.mean (fun b ↦ (iid p n).mean (fun x ↦ f (Fin.cons b x))) := by
-  rw [Law.mean, ManyAdder.sum_cons]
+  rw [Law.mean, Core.InformationTheory.BinaryAdder.sum_cons]
   simp only [Law.mean, iid_cons, mul_sum, mul_assoc]
 
 theorem iid_sum (p : Law Z) (f : Fin n → Z → ℝ) :

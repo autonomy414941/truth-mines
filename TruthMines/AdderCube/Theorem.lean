@@ -3,7 +3,6 @@ module
 public import TruthMines.AdderCube.Cube
 public import TruthMines.AdderCube.Phases
 public import TruthMines.AdderCube.Tensor
-public import TruthMines.ManyAdder.Theorem
 
 /-!
 # Gu's conjecture above order one for three copies of a binary vector
@@ -18,7 +17,7 @@ namespace TruthMines.AdderCube
 open Finset Function Real
 open scoped Classical
 
-open ManyAdder TruthMines.Core.InformationTheory
+open TruthMines.Core.InformationTheory TruthMines.Core.InformationTheory.BinaryAdder
 
 private theorem fair_factor (a : ℝ) :
     binPowers 3 a (1/2) = 2*(1/8:ℝ)^a + 2*(3/8:ℝ)^a := by
@@ -55,7 +54,7 @@ private theorem lower (v : Index) (p : Word n → ℝ) (hp : ∑ x, p x = 1) :
   exact le_of_sq_le_sq (by simpa only [one_pow] using hh)
     (mul_nonneg (pow_nonneg v.bound_pos.le _) (v.size_nonneg _))
 
-def copies (p : Law (Word n)) : Laws 3 n := fun _ ↦ p
+abbrev copies (p : Law (Word n)) : Laws 3 n := BinaryAdder.copies 3 p
 
 /-- The fair binomial power sum is a sharp lower bound for triple convolution. -/
 theorem power_sum_lower (p : Law (Word n)) (ha : 1 < a) (hu : a ≤ 2) :
@@ -71,11 +70,7 @@ theorem power_sum_lower (p : Law (Word n)) (ha : 1 < a) (hu : a ≤ 2) :
 /-- Gu, Conjecture 5.4, three independent draws from an arbitrary common law
 on binary words. Every coordinate of the output is an ordinary integer sum. -/
 theorem uniform_maximizes (p : Law (Word n)) (ha : 1 < a) (hu : a ≤ 2) :
-    sumEntropy a (copies p) ≤ sumEntropy a (fair 3 n) := by
-  have h0 : a ≠ 0 := by linarith
-  have hp := binPowers_pos 3 a (by norm_num : (0:ℝ) < 1/2) (by norm_num)
-  simp only [sumEntropy, h0, ite_false, fair_power_sum]
-  exact div_le_div_of_nonpos_of_le (sub_nonpos.mpr ha.le)
-    (log_le_log (pow_pos hp _) (power_sum_lower p ha hu))
+    sumEntropy a (copies p) ≤ sumEntropy a (fair 3 n) :=
+  sumEntropy_le_fair_of_power_sum_lower ha (power_sum_lower p ha hu)
 
 end TruthMines.AdderCube

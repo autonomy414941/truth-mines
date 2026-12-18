@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.SidonNoise.Dilation
+public import TruthMines.Core.InformationTheory.DyadicLog
 
 /-!
 # Natural-number checks for a finite law and an output weight

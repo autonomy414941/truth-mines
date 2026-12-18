@@ -1,8 +1,7 @@
 module
 
-public import TruthMines.ManyAdder.Uniform
-public import TruthMines.ManyAdder.Tilt
-public import TruthMines.IntegerAdder.Packing
+public import TruthMines.Core.InformationTheory.BinaryAdder
+public import TruthMines.Core.InformationTheory.ExponentialPacking
 
 /-!
 # Constant columns and the fair binomial benchmark
@@ -17,7 +16,8 @@ namespace TruthMines.UserGap
 open Finset Function Real
 open scoped Classical
 
-open ManyAdder TruthMines.Core.InformationTheory
+open TruthMines.Core.InformationTheory TruthMines.Core.InformationTheory.BinaryAdder
+open TruthMines.Core.InformationTheory.ExponentialPacking
 
 variable {h : ℕ}
 
@@ -85,9 +85,7 @@ def loss (h : ℕ) := h * log 2 - benchmark h
 
 def score (k : Count h) := log (bin (1/2) k)
 
-theorem fair_bin (k : Count h) : bin (1/2) k = ways k * (2^h : ℝ)⁻¹ := by
-  rw [bin, term, show (1:ℝ)-1/2 = 1/2 by norm_num, ← pow_add,
-    Nat.add_sub_of_le (Nat.le_of_lt_succ k.isLt), one_div, inv_pow]
+export Core.InformationTheory.BinaryAdder (fair_bin)
 
 theorem bin_score (k : Count h) : score k = log (ways k) - h * log 2 := by
   rw [score, fair_bin,log_mul (ways_pos _).ne' (by positivity),log_inv,log_pow,sub_eq_add_neg]

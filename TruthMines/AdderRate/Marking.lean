@@ -15,7 +15,7 @@ namespace TruthMines.AdderRate
 open Finset Function Real
 open scoped Classical
 
-open IntegerAdder Data
+open IntegerAdder Data TruthMines.Core.InformationTheory.ExponentialPacking
 
 def tag (β : ℝ) (u v : Letter 0) : Mark → ℝ
   | none => 1
@@ -74,13 +74,13 @@ theorem joint_total (h : Bounds f x) (w : ℝ) (z : A × B) :
   exact congrArg (· * _) (prod_congr rfl fun _ _ ↦ tag_total h ..)
 
 theorem joint_count (h : Bounds f x) (w : ℝ) (z : A × B) :
-    ∑ m, joint X Y b (f.beta x) w m z * count m =
+    ∑ m, joint X Y b (f.beta x) w m z * markCount m =
       tilted X Y b (f.t x) w z * (f.p.val x*centers X Y z) := by
   rw [← joint_total X Y b h]
   simp only [joint, mul_right_comm (mask X Y _ _ _) (weight X Y b w z), ← sum_mul]
   rw [mul_right_comm _ (weight X Y b w z)]
   congr 1
-  unfold count centers
+  unfold markCount centers
   simp only [mul_sum]
   rw [sum_comm]
   exact sum_congr rfl fun i _ ↦ moment (fun j ↦ tag (f.beta x) (X z.1 j) (Y z.2 j))

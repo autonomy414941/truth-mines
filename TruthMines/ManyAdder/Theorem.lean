@@ -18,11 +18,7 @@ open scoped Classical
 
 variable {h n : ℕ}
 
-/-- The Rényi entropy in nats of the coordinatewise integer sum of the
-independent words. At order zero use the logarithm of the support size. -/
-def sumEntropy (a : ℝ) (p : Laws h n) : ℝ :=
-  if a = 0 then log ((univ.filter fun s ↦ 0 < mass (weights p) s).card : ℝ)
-  else log (∑ s, mass (weights p) s ^ a) / (1 - a)
+export Core.InformationTheory.BinaryAdder (sumEntropy)
 
 private theorem exists_pos (p : Laws h n) : ∃ s, 0 < mass (weights p) s := by
   by_contra! h

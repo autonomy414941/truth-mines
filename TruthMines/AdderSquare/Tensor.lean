@@ -15,7 +15,8 @@ namespace TruthMines.AdderSquare
 open Finset Function Real
 open scoped Classical
 
-open ManyAdder
+open TruthMines.Core.Analysis.ReverseMinkowski
+open TruthMines.Core.InformationTheory.BinaryAdder
 
 namespace Param
 

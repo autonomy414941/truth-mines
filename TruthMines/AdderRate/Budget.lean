@@ -3,7 +3,7 @@ module
 public import TruthMines.AdderRate.Cosh
 public import TruthMines.AdderRate.Binary
 public import TruthMines.AdderRate.Controls
-public import TruthMines.IntegerAdder.Marks
+public import TruthMines.Core.InformationTheory.ExponentialPacking
 
 /-!
 # Summing the two orientations of a mark in a real field
@@ -18,7 +18,7 @@ namespace TruthMines.AdderRate
 open Finset Function Real
 open scoped Classical
 
-open IntegerAdder Data
+open IntegerAdder Data TruthMines.Core.InformationTheory.ExponentialPacking
 
 def bit (o : Bool) : Letter 0 := if o then 0 else 1
 
@@ -26,16 +26,14 @@ def forced (b : ℝ) : Mark → ℝ
   | none => 0
   | some o => field b (bit o) (bit (!o))
 
-def scale (β : ℝ) : Mark → ℝ
-  | none => 1
-  | some _ => β
+abbrev scale := markScale
 
 def budget (B C r ν β b : ℝ) : Mark → ℝ
   | none => exp (B+(r^2/C-r)*b^2)
   | some o => β*exp (r*forced b (some o)-ν)
 
-theorem scale_nonneg {β : ℝ} (h : 0 ≤ β) (m : Mark) : 0 ≤ scale β m := by
-  cases m <;> simp [scale,h]
+theorem scale_nonneg {β : ℝ} (h : 0 ≤ β) (m : Mark) : 0 ≤ scale β m :=
+  markScale_nonneg h m
 
 theorem budget_nonneg (B C r ν : ℝ) {β : ℝ} (h : 0 ≤ β) (b : ℝ) (m : Mark) :
     0 ≤ budget B C r ν β b m := by

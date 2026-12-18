@@ -56,7 +56,7 @@ $$
 \ln S\le \ln\sum J e^F-\mathbb E_{J/S}F.
 $$
 
-This is the weighted log inequality from [IntegerAdder](../IntegerAdder/Packing.lean).
+This is the weighted log inequality from [Core/InformationTheory/ExponentialPacking.lean](../Core/InformationTheory/ExponentialPacking.lean).
 
 ### First estimate, using the full set of orientations
 

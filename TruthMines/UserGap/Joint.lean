@@ -16,7 +16,8 @@ namespace TruthMines.UserGap
 open Finset Function Real
 open scoped Classical
 
-open ManyAdder TruthMines.Core.InformationTheory
+open TruthMines.Core.InformationTheory TruthMines.Core.InformationTheory.BinaryAdder
+open TruthMines.Core.InformationTheory.ExponentialPacking
 
 variable {h n : ℕ} {R : Fin h → Type} [∀ i, Fintype (R i)] {β : ℝ} (X : Books R n)
 
@@ -62,7 +63,7 @@ private theorem average (hh : 3 ≤ h) (hβ : 0 ≤ β) (z : Messages R) :
         drift h β * (tilt X (t β) z * dev X z) := by
   have he (m) : joint X β m z * charge X m z =
       joint X β m z * (-(n*benchmark h)-slope h*dev X z) +
-      improvement h * (joint X β m z * IntegerAdder.count m) := by unfold charge; ring
+      improvement h * (joint X β m z * markCount m) := by unfold charge; ring
   rw [sum_congr rfl fun m _ ↦ he m, sum_add_distrib, ← sum_mul, ← mul_sum,
     joint_total X hh hβ, joint_count X hh hβ,drift,dev]
   ring
@@ -72,7 +73,7 @@ theorem marked [∀ i, Nonempty (R i)] (hd : Decodes X) (hh : 3 ≤ h) (hβ : 0 
       drift h β * excess X (t β) - partition X (t β) * (n * saving h β) := by
   choose F ha hc using witness X hd hh hβ
   let ρ (v : labels n × Messages R) := joint X β v.1 v.2
-  have he := IntegerAdder.weighted_log ρ (fun v ↦ F v.1 v.2)
+  have he := weighted_log ρ (fun v ↦ F v.1 v.2)
     (fun _ ↦ joint_nonneg X hβ ..)
     (by unfold ρ; rw [mass _ hh hβ]; exact partition_pos ..)
     (exp_pos (n*cost h β)) (by

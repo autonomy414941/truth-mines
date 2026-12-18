@@ -65,7 +65,7 @@ theorem centered_mean (hp : p ∈ Set.Ioo (0:ℝ) 1) (n : ℕ) :
   induction n with
   | zero => simp [centered, prob, product]
   | succ n ih =>
-    rw [ManyAdder.sum_cons]
+    rw [Core.InformationTheory.BinaryAdder.sum_cons]
     have h (b : Bool) : ∑ x : Word n, prob p (Fin.cons b x) * centered p (Fin.cons b x) =
         law p b * noise p b := by
       simp only [prob_cons, centered_cons hp, mul_add, sum_add_distrib, mul_assoc,
@@ -78,7 +78,7 @@ theorem centered_square (hp : p ∈ Set.Ioo (0:ℝ) 1) (n : ℕ) :
   induction n with
   | zero => simp [centered, prob, product]
   | succ n ih =>
-    rw [ManyAdder.sum_cons]
+    rw [Core.InformationTheory.BinaryAdder.sum_cons]
     have h (b : Bool) :
         ∑ x : Word n, prob p (Fin.cons b x) * centered p (Fin.cons b x) ^ 2 =
         law p b * noise p b ^ 2 + law p b * (n * variance p) := by

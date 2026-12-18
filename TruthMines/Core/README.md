@@ -37,6 +37,7 @@
 | [Analysis/BetaIntegral.lean](Analysis/BetaIntegral.lean) | MIT | Real beta integrals and the fundamental theorem of calculus on open intervals |
 | [Analysis/ExponentialGap.lean](Analysis/ExponentialGap.lean) | Apache-2.0 | Relative exponential decay estimates |
 | [Analysis/HarmonicTensors.lean](Analysis/HarmonicTensors.lean) | MIT | Integration-free symmetric traceless tensor feature maps reproducing spherical Gegenbauer PSD kernels of degrees $1$–$5$ in every dimension $d \ge 1$ |
+| [Analysis/ReverseMinkowski.lean](Analysis/ReverseMinkowski.lean) | MIT | Nonnegative $\ell^a$ functional (`lp`, `lp_nonneg`, `lp_power`, `lp_scale`) and finite reverse Minkowski inequality for $0 < a < 1$ allowing zero rows (`reverse_minkowski`) |
 | [WeightedVariance.lean](WeightedVariance.lean) *(legacy root)* | MIT | Weighted Cauchy–Schwarz inequality and weighted-mean equality characterization on finite sets |
 | [BesselKernels.lean](BesselKernels.lean) *(legacy root)* | MIT | Integer-order Bessel functions $J_n$ via Hansen–Bessel's integral, 4D radial kernel $\Omega_4$, derivative and three-term recurrences, Bessel ODE, and quadratic interpolation bounds |
 | [BesselEnvelopes.lean](BesselEnvelopes.lean) *(legacy root)* | MIT | Lagrange Taylor remainders, Wallis alternating Bessel series remainders ($J_0, \Omega_4$), Pohlke $[4, \infty)$ ODE energy decay bounds, and $M = 3$ Hankel WKB enclosures on $[16, \infty)$ |
@@ -105,8 +106,10 @@
 
 | Module | License | Summary |
 | --- | --- | --- |
+| [InformationTheory/BinaryAdder.lean](InformationTheory/BinaryAdder.lean) | MIT | Binomial laws and order-$a$ power sums (`Count`, `bin`, `fair_bin`, `binPowers`), coordinatewise integer sums of independent binary word laws (`Word`, `Output`, `Inputs`, `mass`, `Laws`, `copies`, `fair`), and Rényi sum-entropy bounds (`sumEntropy_le_fair_of_power_sum_lower`) |
 | [InformationTheory/BinaryEntropy.lean](InformationTheory/BinaryEntropy.lean) | MIT | Pinsker's sharp quadratic tangent upper bound, unit-curvature tangent relaxation, and binary cross-entropy bound for `Real.binEntropy` |
 | [InformationTheory/DyadicLog.lean](InformationTheory/DyadicLog.lean) | MIT | Repeated dyadic-squaring integer-grid upper/lower bounds on `Real.exp` and `Real.log` certifiable by pure natural-number arithmetic (`decide +kernel`) |
+| [InformationTheory/ExponentialPacking.lean](InformationTheory/ExponentialPacking.lean) | MIT | Weighted and uniform exponential log-partition bounds (`weighted_log`, `uniform_log`), injective product and exponential packing bounds (`pack`, `pack_exp`), and oriented coordinate markings with first-moment factorization (`Mark`, `markScale`, `moment`) |
 | [InformationTheory/FiniteEntropy.lean](InformationTheory/FiniteEntropy.lean) | MIT | Finite probability laws (`Law`) allowing zero masses, natural-log Shannon entropy, Gibbs variational inequality, subadditivity, and conditioning monotonicity |
 | [InformationTheory/SubsetEntropy.lean](InformationTheory/SubsetEntropy.lean) | MIT | Coordinate binary-entropy upper bounds (`Law.info_le_bits`), single-coordinate conditional entropy lower bounds (`Law.lower_bits`), and insertion-odds concavity (`phi_mix`, `Law.odds_lower`) |
 

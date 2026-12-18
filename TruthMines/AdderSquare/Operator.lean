@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.AdderSquare.ThreePoint
-public import TruthMines.ManyAdder.Minkowski
+public import TruthMines.Core.Analysis.ReverseMinkowski
 
 /-!
 # Passing from the three-point inequality to a real operator bound
@@ -16,7 +16,7 @@ namespace TruthMines.AdderSquare
 open Finset Function Real
 open scoped Classical
 
-open ManyAdder
+open TruthMines.Core.Analysis.ReverseMinkowski
 
 namespace Param
 

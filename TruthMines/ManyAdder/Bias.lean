@@ -17,9 +17,7 @@ open scoped Classical
 
 variable {h : ℕ} {a p : ℝ}
 
-theorem binPowers_pos (h : ℕ) (a : ℝ) {p : ℝ} (hp : 0 < p) (hu : p < 1) :
-    0 < binPowers h a p :=
-  sum_pos (fun _ _ ↦ rpow_pos_of_pos (bin_pos _ hp hu) a) univ_nonempty
+export Core.InformationTheory.BinaryAdder (binPowers_pos)
 
 private theorem mean_bound {H m A B : ℝ} (hm : 0 < m) (ht : m < H)
     (ha : 0 < a) (hp : 0 < p) (hq : p < 1) (hB : 0 < B)

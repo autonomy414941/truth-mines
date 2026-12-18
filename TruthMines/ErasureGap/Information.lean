@@ -2,7 +2,7 @@ module
 
 public import TruthMines.ErasureGap.Binary
 public import TruthMines.ErasureGap.Stability
-public import TruthMines.Core.InformationTheory.FiniteEntropy
+public import TruthMines.Core.InformationTheory.ExponentialPacking
 
 /-!
 # The Shannon bound for an injective agreement channel
@@ -19,7 +19,7 @@ open scoped Classical
 
 open ErasureMAC
 
-open TruthMines.Core.InformationTheory
+open TruthMines.Core.InformationTheory TruthMines.Core.InformationTheory.ExponentialPacking
 
 variable {Ω C I : Type} [Fintype Ω] [Fintype C]
 
@@ -30,7 +30,7 @@ theorem info_sum (p : Law Ω) (f : Ω → C) :
 theorem info_bound [Fintype I] (p : Law Ω) {f : Ω → I → C} (hf : Injective f) :
     p.entropy ≤ ∑ i, p.info (fun z ↦ f z i) := by
   let w (i : I) := p.cell (fun z ↦ f z i)
-  have he := IntegerAdder.pack f hf w (fun _ _ ↦ p.cell_nonneg _ _) (fun _ ↦ 1)
+  have he := pack f hf w (fun _ _ ↦ p.cell_nonneg _ _) (fun _ ↦ 1)
     (fun _ ↦ (p.observe _).total.le)
   rw [prod_const_one] at he
   refine (p.gibbs _ (fun z ↦ prod_nonneg fun i _ ↦ p.cell_nonneg _ _) he

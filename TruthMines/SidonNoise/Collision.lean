@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.Core.InformationTheory.FiniteEntropy
-public import TruthMines.IntegerAdder.Packing
 
 /-!
 # A noise experiment with at most one collision per distinct pair of shifts

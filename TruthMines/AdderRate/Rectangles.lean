@@ -15,7 +15,7 @@ namespace TruthMines.AdderRate
 open Finset Function Real
 open scoped Classical
 
-open IntegerAdder
+open IntegerAdder TruthMines.Core.InformationTheory.ExponentialPacking
 
 variable {I A B : Type} (X : A → I → Letter 0) (Y : B → I → Letter 0)
   (m : I → Mark)
@@ -51,7 +51,7 @@ private theorem mask_embed (β : ℝ) (u : Left X m × Right Y m) :
   cases e : m i with
   | none => rfl
   | some o => simp only [embed, tag, u.1.property i o e, u.2.property i o e,
-      and_self, ite_true, scale]
+      and_self, ite_true, scale, markScale]
 
 private theorem of_mask_ne {β : ℝ} {z : A × B} (h : mask X Y β m z ≠ 0) :
     ∃ u, embed X Y m u = z := by
@@ -94,7 +94,7 @@ theorem fields_embed (b : I → ℝ) (u : Left X m × Right Y m) :
 
 theorem centers_embed (u : Left X m × Right Y m) :
     centers X Y (embed X Y m u) =
-      centers (restrictX X m) (restrictY Y m) u + count m := by
+      centers (restrictX X m) (restrictY Y m) u + markCount m := by
   let g (i : I) := center (addLetter (X u.1.val i) (Y u.2.val i))
   have he : ∑ i : Free m, marked (m i.val) = 0 :=
     sum_eq_zero fun i _ ↦ by rw [i.property,marked]
@@ -115,7 +115,7 @@ theorem centers_embed (u : Left X m × Right Y m) :
 /-- The budget factors into an unmarked product and a constant from all fixed letters. -/
 theorem budget_split (b : I → ℝ) (base C r ν β : ℝ) :
     ∏ i, budget base C r ν β (b i) (m i) =
-      (∏ i, scale β (m i)) * (exp (r*imposed m b - ν*count m) *
+      (∏ i, scale β (m i)) * (exp (r*imposed m b - ν*markCount m) *
         ∏ i : Free m, exp (base+(r^2/C-r)*(b i.val)^2)) := by
   let g (i : I) := if m i = none then exp (base+(r^2/C-r)*(b i)^2) else 1
   have he : (∏ i : Free m, exp (base+(r^2/C-r)*(b i.val)^2)) = ∏ i, g i := by
@@ -123,9 +123,9 @@ theorem budget_split (b : I → ℝ) (base C r ν β : ℝ) :
       prod_eq_one (f := fun i : {i // ¬ m i = none} ↦ g i.val)
         (fun i _ ↦ by simp [g,i.property]), mul_one]
     exact prod_congr rfl fun i _ ↦ by simp [g,i.property]
-  rw [he,imposed,count,mul_sum,mul_sum,← sum_sub_distrib,exp_sum,
+  rw [he,imposed,markCount,mul_sum,mul_sum,← sum_sub_distrib,exp_sum,
     ← prod_mul_distrib,← prod_mul_distrib]
   refine prod_congr rfl fun i _ ↦ ?_
-  cases e : m i <;> simp [budget, scale, forced, marked, g, e]
+  cases e : m i <;> simp [budget, scale, markScale, forced, marked, g, e]
 
 end TruthMines.AdderRate

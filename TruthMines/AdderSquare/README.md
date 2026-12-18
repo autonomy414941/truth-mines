@@ -19,7 +19,7 @@ The proof here concerns the common-law case with two summands.
 `power_sum_lower`, both in `TruthMines.AdderSquare`. The inputs are two
 independent copies of the entire word. There is no independence assumption
 between coordinates. The sum, fibers and reference distribution are those
-of [ManyAdder](../ManyAdder/Words.lean).
+of [Core/InformationTheory/BinaryAdder.lean](../Core/InformationTheory/BinaryAdder.lean).
 
 ## Evaluating the generating functions at two phases
 

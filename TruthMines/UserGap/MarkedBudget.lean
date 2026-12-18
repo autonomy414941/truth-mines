@@ -15,7 +15,8 @@ namespace TruthMines.UserGap
 open Finset Function Real
 open scoped Classical
 
-open ManyAdder
+open TruthMines.Core.InformationTheory TruthMines.Core.InformationTheory.BinaryAdder
+open TruthMines.Core.InformationTheory.ExponentialPacking
 
 variable {h n : ℕ} {R : Fin h → Type} {β : ℝ}
 
@@ -73,8 +74,8 @@ private theorem paid (hβ : 0 ≤ β) (m : labels n) (s : Word h) (u : Fin n →
   apply le_of_eq
   refine prod_congr rfl fun j _ ↦ ?_
   cases e : m j with
-  | none => simp [scale,localScore,entry]
-  | some b => simp [scale,localScore,entry,readout,column_orient,forced X ha e]
+  | none => simp [scale,markScale,localScore,entry]
+  | some b => simp [scale,markScale,localScore,entry,readout,column_orient,forced X ha e]
 
 theorem paid_sum [∀ i, Fintype (R i)] (hd : Decodes X) (hβ : 0 ≤ β)
     (m : labels n) (s : Word h) (u : Fin n → ℝ) :
@@ -82,7 +83,7 @@ theorem paid_sum [∀ i, Fintype (R i)] (hd : Decodes X) (hβ : 0 ≤ β)
   simp only [joint,mul_assoc,← mul_sum,budget]
   refine mul_le_mul_of_nonneg_left ?_ (exp_pos _).le
   exact (sum_le_sum (fun z _ ↦ paid X hβ m s u z)).trans
-    (IntegerAdder.pack _ (hd.orient s).inj (fun j ↦ entry β s (m j) (u j))
+    (pack _ (hd.orient s).inj (fun j ↦ entry β s (m j) (u j))
       (fun _ _ ↦ entry_nonneg hβ ..) _ (fun j ↦ entry_sum ..))
 
 end TruthMines.UserGap
