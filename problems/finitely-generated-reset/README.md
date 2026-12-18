@@ -459,3 +459,16 @@ Parked; no PR. Reopen at opposite rank six and index six, or higher opposite ran
 **Argument, not Lean.** A shifted stable column would force an impossible low grade for the terminal direction and its A-image, using the rank-two words B²P, PB² or PB³. With the true stable column restored, maximal scalar flags reduce the B-advance interval to one surviving arrangement. Its terminal pure tail has a rank-two projection killed by the three-letter marker, giving seven-letter padding. This closes all opposite ranks through six in the late one-marker case.
 
 Parked; no PR. Reopen at opposite rank at least seven. Uniform d+7 and the d+1 gate are unchanged.
+
+## The unshifted stable column closes at every opposite rank
+
+**Argument, not Lean.** In the last late one-marker branch, if the short marker and the opposite pure letter have the same stable column, the pure-column scalar has maximal delay. Its consecutive B-advance interval leaves at most two exceptional image grades. They reduce to three displayed terminal-tail patterns, including a nonregular chain with a separate killed line. In each, the same rank-two test yields seven-letter padding. The conclusion does not require a regular Jordan chain.
+
+Parked; no PR. The obstruction to uniform d+6 is now the shifted stable column Bv distinct from the pure B-stable column at opposite rank at least seven. Reopen by controlling that difference in the original scalar flags. The proven uniform rank-three bound remains d+7; the d+1 gate and the DFA problem are open.
+
+---
+# CLAIM
+worker=
+claimed_at=
+expires_at=
+last_worker=w-b2e4
