@@ -845,21 +845,24 @@ theorem chart_bound_campana {F : CubicForm} (h : F.IsHomogeneous 3) (hs : Smooth
   refine ⟨C, hC, fun B hB s hin hcs => ?_⟩
   simpa using hb B hB s ⟨hin, hcs⟩
 
-/-- **Log Manin's Conjecture (upper exponent) for klt Campana points on smooth plane cubic
-orbifolds `(ℙ², (1 - 1/m) D_F)` over `ℚ` (`m ∈ {2, 3}`)**.
+/-- **Log Manin's Conjecture (conjectured upper exponent) for `m`-full values of smooth
+ternary cubic forms and Campana points on `(ℙ², (1 - 1/m) 𝓓_F)` over `ℚ` (`m ∈ {2, 3}`)**.
 
 For every homogeneous ternary cubic form `F ∈ ℤ[X₀, X₁, X₂]` whose projective zero locus
-`D_F = {F = 0} ⊂ ℙ²` is smooth over `ℚ̄` (`SmoothCubic F`), every Campana orbifold weight
-`m ∈ {2, 3}`, and every `ε > 0`, there exists `C > 0` such that for every height bound
-`B ≥ 1`, any finite set `s` of pairwise projectively distinct (`ProjectiveSeparatedP2 s`)
-primitive integer triples `x = (x₀, x₁, x₂) ∈ ℤ³` (`IsPrimitiveP2 x`) of naive projective
-height `max(|x₀|, |x₁|, |x₂|) ≤ B` (`SmallP2 B x`) for which `F(x₀, x₁, x₂)` is `m`-full
-(`IsMFull m (eval x F)`) and `x` lies outside the finite union of `ℚ`-rational flex tangent
-lines of `D_F` (`OffFlexLines F x`) satisfies
+`D_F = {F = 0} ⊂ ℙ²` is smooth over `ℚ̄` (`SmoothCubic F`, with no coefficient-primitivity
+restriction on `F`), every weight `m ∈ {2, 3}`, and every `ε > 0`, there exists `C > 0` such
+that for every height bound `B ≥ 1`, any finite set `s` of pairwise projectively distinct
+(`ProjectiveSeparatedP2 s`) primitive integer triples `x = (x₀, x₁, x₂) ∈ ℤ³`
+(`IsPrimitiveP2 x`) of naive projective height `max(|x₀|, |x₁|, |x₂|) ≤ B` (`SmallP2 B x`)
+for which `F(x₀, x₁, x₂)` is `m`-full (`IsMFull m (eval x F)`) and `x` lies outside the
+finite union of `ℚ`-rational flex tangent lines of `D_F` (`OffFlexLines F x`) satisfies
 
 `#s ≤ C * B^(3 / m + ε)`
 
-unconditionally. -/
+unconditionally. When `F` is a primitive integral form (`gcd(coeffs(F)) = 1`), `{F = 0} ⊂ ℙ²_ℤ`
+is the Zariski closure `𝓓_F` of `D_F ⊂ ℙ²_ℚ`, and `IsMFull m (eval x F)` on primitive `x ∈ ℤ³`
+is the exact Campana `ℤ`-point condition on `(ℙ²_ℤ, (1 - 1/m) 𝓓_F)` in the sense of
+Pieropan–Smeets–Tanimoto–Várilly-Alvarado (§3.2, Definition 3.4). -/
 theorem plane_cubic_campana_upper {F : CubicForm} (h : F.IsHomogeneous 3)
     (hs : SmoothCubic F) {m : ℕ} (hm : m ∈ ({2, 3} : Set ℕ)) {ε : ℝ} (hε : 0 < ε) :
     ∃ C : ℝ, 0 < C ∧ ∀ B : ℕ, 0 < B → ∀ s : Finset PointP2, ProjectiveSeparatedP2 s →

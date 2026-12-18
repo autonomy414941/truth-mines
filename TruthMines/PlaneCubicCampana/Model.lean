@@ -7,17 +7,25 @@ import Mathlib.FieldTheory.IsAlgClosed.Basic
 # Campana orbifold points on projective space with a smooth plane cubic boundary
 
 Let `F ∈ ℤ[X₀, X₁, X₂]` be a homogeneous cubic form whose projective zero locus
-`D_F = {F = 0} ⊂ ℙ²` is smooth over `ℚ̄` (`SmoothCubic F`). For an integer orbifold
-multiplicity `m ≥ 2`, the Campana orbifold `(ℙ², (1 - 1/m) D_F)` counts projective points
-`[x₀ : x₁ : x₂] ∈ ℙ²(ℚ)` represented by primitive integer triples `(x₀, x₁, x₂) ∈ ℤ³`
-(`IsPrimitiveP2 x`) of naive projective height `max(|x₀|, |x₁|, |x₂|) ≤ B` (`SmallP2 B x`)
-for which `F(x₀, x₁, x₂)` is `m`-full (`IsMFull m (eval x F)`), outside the accumulating
-thin union of `ℚ`-rational flex tangent lines of `D_F` (`OffFlexLines F x`).
+`D_F = {F = 0} ⊂ ℙ²` is smooth over `ℚ̄` (`SmoothCubic F`). For an integer weight `m ≥ 2`,
+we count projective points `[x₀ : x₁ : x₂] ∈ ℙ²(ℚ)` represented by primitive integer triples
+`(x₀, x₁, x₂) ∈ ℤ³` (`IsPrimitiveP2 x`) of naive projective height
+`max(|x₀|, |x₁|, |x₂|) ≤ B` (`SmallP2 B x`) for which `F(x₀, x₁, x₂)` is `m`-full
+(`IsMFull m (eval x F)`), outside the finite union of `ℚ`-rational flex tangent lines of
+`D_F` (`OffFlexLines F x`).
 
-This module sets up the Campana orbifold model, coordinate permutations across the three
-standard affine charts `xᵢ ≠ 0`, `v`-adic unit-sphere and `m`-full valuation lemmas,
-nonvanishing of `F` on arbitrary rational lines in `ℙ²`, and the `O_{F, ε}(B^{1 + ε})`
-bound `cubic_zero_locus_bound` on the boundary curve `{F = 0}` itself.
+No coefficient-primitivity assumption is imposed on `F` in the arithmetic counting theorems.
+When `F` is primitive (content `gcd(coeffs(F)) = 1`, so no prime divides every coefficient of
+`F`), `{F = 0} ⊂ ℙ²_ℤ` is the flat Zariski-closure integral model `𝓓_F` of `D_F ⊂ ℙ²_ℚ` with
+no vertical components over `Spec ℤ` (Pieropan–Smeets–Tanimoto–Várilly-Alvarado, *Proc. London
+Math. Soc.* **123**(1) (2021), §3.2, Definition 3.4); for primitive `x ∈ ℤ³`, `v_p(F(x))` is
+then the exact local intersection multiplicity `n_p(𝓓_F, [x])`, so `IsMFull m (eval x F)` is
+literally the Campana `ℤ`-point condition on `(ℙ²_ℤ, (1 - 1/m) 𝓓_F)`.
+
+This module sets up the coordinate model, permutations across the three standard affine charts
+`xᵢ ≠ 0`, `v`-adic unit-sphere and `m`-full valuation lemmas, nonvanishing of `F` on arbitrary
+rational lines in `ℙ²`, and the `O_{F, ε}(B^{1 + ε})` bound `cubic_zero_locus_bound` on the
+boundary curve `{F = 0}` itself.
 -/
 
 open Real Finset Filter MvPolynomial NumberField

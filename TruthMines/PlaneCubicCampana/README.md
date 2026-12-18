@@ -9,41 +9,54 @@ $$
 -\bigl(K_{\mathbb P^2} + (1 - \tfrac{1}{m}) D_F\bigr) = \mathcal O_{\mathbb P^2}\!\left(\frac{3}{m}\right).
 $$
 
-Campana $\mathbb Z$-points of $(\mathbb P^2_{\mathbb Q}, (1 - \frac{1}{m}) D_F)$ correspond to
-projective points $[x_0 : x_1 : x_2] \in \mathbb P^2(\mathbb Q)$ represented by primitive
-integer triples $(x_0, x_1, x_2) \in \mathbb Z^3$ ($\gcd(|x_0|, |x_1|, |x_2|) = 1$, uniquely
-determined up to sign) for which $F(x_0, x_1, x_2)$ is **$m$-full** ($p \mid F(x) \implies
-p^m \mid F(x)$ for every prime $p$, i.e. squareful for $m = 2$ and cubeful for $m = 3$). Let
-$N_U(B)$ count such $\mathbb P^2(\mathbb Q)$-points of naive projective height
-$\max(|x_0|, |x_1|, |x_2|) \le B$ lying outside the finite union (at most $9$ geometric, at
-most $3$ $\mathbb Q$-rational) of $\mathbb Q$-rational flex tangent lines of $D_F$. Then for
-every $\varepsilon > 0$,
+On the standard integral model $\mathbb P^2_{\mathbb Z}$, the Zariski closure
+$\mathcal D_F \subset \mathbb P^2_{\mathbb Z}$ of the generic divisor $D_F \subset \mathbb P^2_{\mathbb Q}$
+([Pieropan, Smeets, Tanimoto, and Várilly-Alvarado, §3.2, Definition 3.4](https://arxiv.org/abs/1908.10263))
+is defined by a **primitive** integral homogeneous cubic form $F_0 \in \mathbb Z[X_0, X_1, X_2]$
+(content $\gcd(\operatorname{coeffs}(F_0)) = 1$, removing vertical prime divisors over
+$\operatorname{Spec} \mathbb Z$). For any primitive defining form $F_0$, Campana $\mathbb Z$-points
+of $(\mathbb P^2_{\mathbb Z}, (1 - \frac{1}{m}) \mathcal D_{F_0})$ correspond to projective points
+$[x_0 : x_1 : x_2] \in \mathbb P^2(\mathbb Q)$ represented by primitive integer triples
+$(x_0, x_1, x_2) \in \mathbb Z^3$ ($\gcd(|x_0|, |x_1|, |x_2|) = 1$, uniquely determined up to sign)
+for which $F_0(x_0, x_1, x_2)$ is **$m$-full** ($p \mid F_0(x) \implies p^m \mid F_0(x)$ for every
+prime $p$, i.e. squareful for $m = 2$ and cubeful for $m = 3$). More generally, for *every*
+smooth integral homogeneous ternary cubic form $F \in \mathbb Z[X_0, X_1, X_2]$ (without requiring
+coefficient primitivity; scaling $F = c F_0$ tests $m$-fullness of $c F_0(x)$, and specializing to
+primitive $F = F_0$ recovers the geometric Campana orbifold model), let $N_{U, F}(B)$ count
+primitive $\mathbb P^2(\mathbb Q)$-points of naive projective height
+$\max(|x_0|, |x_1|, |x_2|) \le B$ with $F(x_0, x_1, x_2)$ $m$-full lying outside the finite union
+(at most $9$ geometric, at most $3$ $\mathbb Q$-rational) of $\mathbb Q$-rational flex tangent
+lines of $D_F$. Then for every $\varepsilon > 0$,
 
 $$
-N_U(B) \ll_{F, \varepsilon} B^{3/m + \varepsilon}.
+N_{U, F}(B) \ll_{F, \varepsilon} B^{3/m + \varepsilon}.
 $$
 
 * [`plane_cubic_campana_upper`](Balance.lean) establishes this bound unconditionally for every
-  smooth plane cubic $D_F \subset \mathbb P^2$ over $\mathbb Q$ ([`SmoothCubic`](Model.lean)),
-  both klt log-Fano Campana weights $m \in \{2, 3\}$, and every finite set of pairwise
-  $\mathbb P^2(\mathbb Q)$-distinct ([`ProjectiveSeparatedP2`](Model.lean)) primitive triples
-  ([`IsPrimitiveP2`](Model.lean)) of height at most $B$ ([`SmallP2`](Model.lean)) satisfying
-  [`IsMFull`](Model.lean) and [`OffFlexLines`](Model.lean) (including boundary rational points
-  with $F(x) = 0$, which contribute $O_{F, \varepsilon}(B^{1 + \varepsilon}) \le
-  O_{F, \varepsilon}(B^{3/m + \varepsilon})$ by [`cubic_zero_locus_bound`](Model.lean)).
-* [`OffFlexLines`](Model.lean) excludes precisely the $\mathbb Q$-rational lines
+  smooth integral homogeneous ternary cubic $F$ ([`SmoothCubic`](Model.lean), with no
+  coefficient-primitivity hypothesis), both klt log-Fano weights $m \in \{2, 3\}$, and every
+  finite set of pairwise $\mathbb P^2(\mathbb Q)$-distinct ([`ProjectiveSeparatedP2`](Model.lean))
+  primitive triples ([`IsPrimitiveP2`](Model.lean)) of height at most $B$ ([`SmallP2`](Model.lean))
+  satisfying [`IsMFull`](Model.lean) and [`OffFlexLines`](Model.lean) (including boundary rational
+  points with $F(x) = 0$, which contribute $O_{F, \varepsilon}(B^{1 + \varepsilon}) \le
+  O_{F, \varepsilon}(B^{3/m + \varepsilon})$ by [`cubic_zero_locus_bound`](Model.lean)). Applied
+  to a primitive defining form of $D_F$, this gives the conjectured log-Manin upper exponent
+  $3/m + \varepsilon$ for Campana $\mathbb Z$-points on $(\mathbb P^2_{\mathbb Z}, (1 - \frac{1}{m}) \mathcal D_F)$.
+* [`OffFlexLines`](Model.lean) excludes the $\mathbb Q$-rational lines
   $L = \{\sum_{i=0}^2 a_i x_i = 0\} \subset \mathbb P^2$ on which $F|_L = c \cdot \ell^3$ is a
   rational scalar multiple of the cube of a $\mathbb Q$-rational linear form
-  ([`IsFlexLine`](Model.lean)). Whenever $c \in \mathbb Z \setminus \{0\}$ is $m$-full, such a
-  line genuinely carries $\Theta(B^2) \gg B^{3/m}$ primitive Campana points, so `OffFlexLines`
-  is the exact accumulating subvariety set.
+  ([`IsFlexLine`](Model.lean)). Whenever a primitive linear form $\ell$ on $L \cap \mathbb Z^3$
+  gives $F|_L = c \cdot \ell^3$ with $m$-full $c \in \mathbb Z \setminus \{0\}$, such a line
+  genuinely carries $\Theta(B^2) \gg B^{3/m}$ primitive points with $m$-full $F(x)$, so
+  `OffFlexLines` contains all accumulating rational lines (and removes at most $9$ lines in total).
 * [`diagCubic_campana_nonvacuous`](DiagonalCubic.lean) verifies joint satisfiability and
-  non-vacuity on $F_{\mathrm{diag}}(X_0, X_1, X_2) = X_0^3 + 2 X_1^3 + 4 X_2^3$: $D_{F_{\mathrm{diag}}}$
-  is smooth over $\overline{\mathbb Q}$, has no $\mathbb Q$-rational points by $2$-adic descent
-  ([`diagCubic_no_rat_zeros`](DiagonalCubic.lean)) and therefore no $\mathbb Q$-rational flex
-  tangent lines ([`diagCubic_offFlexLines`](DiagonalCubic.lean)), and admits the projectively
-  distinct primitive witnesses $[1 : 2 : 3]$ and $[-1 : -4 : 1]$ with
-  $F_{\mathrm{diag}} = \pm 125 = \pm 5^3$ (simultaneously $2$-full and $3$-full).
+  non-vacuity on the primitive form $F_{\mathrm{diag}}(X_0, X_1, X_2) = X_0^3 + 2 X_1^3 + 4 X_2^3$
+  ($\gcd(1, 2, 4) = 1$): $D_{F_{\mathrm{diag}}}$ is smooth over $\overline{\mathbb Q}$, has no
+  $\mathbb Q$-rational points by $2$-adic descent ([`diagCubic_no_rat_zeros`](DiagonalCubic.lean))
+  and therefore no $\mathbb Q$-rational flex tangent lines
+  ([`diagCubic_offFlexLines`](DiagonalCubic.lean)), and admits the projectively distinct primitive
+  Campana witnesses $[1 : 2 : 3]$ and $[-1 : -4 : 1]$ with $F_{\mathrm{diag}} = \pm 125 = \pm 5^3$
+  (simultaneously $2$-full and $3$-full).
 
 ## Comparison with existing results
 
@@ -54,26 +67,30 @@ Manin's conjecture for klt Campana orbifolds $(X, \Delta_{\mathbf m})$, predicti
 exponent $a(X, \Delta_{\mathbf m}) = 3 / m$ for $(\mathbb P^2, (1 - \frac{1}{m}) D_F)$ away from
 its accumulating thin subset. [`plane_cubic_campana_upper`](Balance.lean) establishes the
 conjectured upper exponent $3 / m + \varepsilon$ ($3/2 + \varepsilon$ for $m = 2$ and
-$1 + \varepsilon$ for $m = 3$), leaving the logarithmic power and leading constant open. The
-bound is ineffective and the implied constant depends on $F$ and $\varepsilon$.
+$1 + \varepsilon$ for $m = 3$), leaving a matching lower bound, the logarithmic power, and the
+leading constant open. The bound is ineffective and the implied constant depends on $F$ and
+$\varepsilon$.
 
-* **Prior Campana counting results:** Asymptotics and sharp log-Manin upper bounds for Campana
-  points were previously known for equivariant compactifications of vector groups
+* **Prior Campana counting and approximation results:** Asymptotics and log-Manin upper bounds for
+  Campana points were previously known for equivariant compactifications of vector groups
   ([Pieropan, Smeets, Tanimoto, and Várilly-Alvarado](https://arxiv.org/abs/1908.10263)), split
   toric varieties ([Pieropan and Schindler](https://arxiv.org/abs/2001.09815)), norm-form and
   hyperplane/diagonal configurations in high dimension
   ([Browning and Yamagishi](https://arxiv.org/abs/1902.07782);
-  [Streeter](https://arxiv.org/abs/2005.13339);
-  [Balestrieri et al.](https://arxiv.org/abs/2302.08164)), and dimension-$1$ orbifolds on
-  $\mathbb P^1$ or linear equations in powerful/squarefull numbers
+  [Streeter](https://arxiv.org/abs/2009.01106);
+  [Nakahara and Streeter](https://arxiv.org/abs/2010.12555), Theorem 1.3 and Corollary 1.4 on
+  failure of thinness for hyperplane boundaries via auxiliary diagonal covers;
+  [Balestrieri et al.](https://arxiv.org/abs/2302.08164)), smooth split quadric boundaries on
+  $\mathbb P^n$ ($n \ge 3$)
+  ([Mitankin, Nakahara, and Streeter](https://arxiv.org/abs/2209.15582), Theorem 1.3), singular
+  quadric-bundle cubic hypersurfaces $x^3 - (y_1^2 + \cdots + y_{4k}^2) z = 0$
+  ([Ito](https://arxiv.org/abs/2605.22371)), and dimension-$1$ orbifolds on $\mathbb P^1$ or
+  linear equations in powerful/squarefull numbers
   ([Shute](https://arxiv.org/abs/2104.06966);
   [Browning and Verzobio](https://arxiv.org/abs/2608.24512);
-  [Bernert and Diao](https://arxiv.org/pdf/2612.27163)). For smooth nonlinear boundary divisors
-  of degree $\ge 3$ on $\mathbb P^n$, only qualitative Campana weak approximation in high
-  dimension was previously established
-  ([Nakahara and Streeter](https://arxiv.org/abs/2010.12555);
-  [Mitankin, Nakahara, and Streeter](https://arxiv.org/abs/2209.15582)).
-* **Non-reducibility to general-type Vojta or Fano rational-point concentration:**
+  [Bernert and Diao](https://arxiv.org/pdf/2612.27163)). None of these cover smooth nonlinear
+  boundary divisors of degree $\ge 3$ on $\mathbb P^2$.
+* **Non-reducibility to general-type Vojta or Fano rational-point bounds on covers:**
   Directly on $(\mathbb P^2, D_F)$ (or any product power $(\mathbb P^2, D_F)^k$), the
   log-canonical divisor $K_{\mathbb P^2} + D_F = \mathcal O(-3 + 3) = \mathcal O_{\mathbb P^2}$
   is trivial (unlike $(\mathbb P^1, [0] + [1] + [\infty])^k$, where $K_{\mathbb P^1} + D =
@@ -81,21 +98,23 @@ bound is ineffective and the implied constant depends on $F$ and $\varepsilon$.
   ([OpenAI, *Vojta's conjecture and strong Bombieri–Lang*](https://math.mit.edu/~drew/vojta/))
   reduces to $O_F(1) \le N^{(1)}(D_F, x) + \varepsilon h(x) + C$ and holds trivially for every
   $x \in \mathbb P^2(\mathbb Q)$. Likewise, decomposing $m$-full values into rational points on
-  covers and applying uniform rational-point bounds on Fano surfaces
-  ([Barreto and Price, Theorems 1.3 and 3.1](https://hexagonmath.org/2612.02325v1); contrast
-  Theorem 7.3 for exact square values $t^2 = G(x)$ on a single fixed degree-$2$ del Pezzo
-  surface) sums over $\Theta(B^{3/4})$ cubeful cores $e = a^4 b^5 \ll B^3$ on cubic surfaces
-  $e z^3 = F(x)$ for $m = 3$ (yielding only $O_{F, \varepsilon}(B^{7/4 + \varepsilon}) \gg
-  B^{1 + \varepsilon}$) and over $\Theta(B)$ squareful cores $w$ in $F(x) = w^3 y^2$ for $m = 2$
-  (yielding only $O(B^{2 + \varepsilon})$).
+  auxiliary del Pezzo covers — such as the cubic surfaces $e z^3 = F(x_0, x_1, x_2) \subset
+  \mathbb P^3$ for $m = 3$ or degree-$2$ branched covers for $m = 2$ — does not yield the
+  exponent $3/m + \varepsilon$: individual surface bounds ([Glas and Hochfilzer](https://arxiv.org/abs/2401.04759))
+  depend non-uniformly on the twist parameter $e$, and even applying uniform rational-point bounds
+  on Fano surfaces ([Barreto and Price, Theorems 1.3 and 3.1](https://hexagonmath.org/2612.02325v1);
+  contrast Theorem 7.3 for exact square values $t^2 = G(x)$ on a single fixed degree-$2$ del Pezzo
+  surface) sums over $\Theta(B^{3/4})$ cubeful cores $e = a^4 b^5 \ll B^3$ for $m = 3$ (giving
+  only $O_{F, \varepsilon}(B^{7/4 + \varepsilon}) \gg B^{1 + \varepsilon}$) and over $\Theta(B)$
+  squareful cores $w$ in $F(x) = w^3 y^2$ for $m = 2$ (giving only $O(B^{2 + \varepsilon})$).
 
 ## Proof outline
 
 1. **Campana chart decomposition and boundary zero locus ([`Model.lean`](Model.lean)).**
    Boundary points with $F(x) = 0$ satisfy [`cubic_zero_locus_bound`](Model.lean)
    ($O_{F, \varepsilon}(B^{1 + \varepsilon})$) via [`smoothCubic_no_line`](Model.lean) and
-   mod-$q$ tangency. Strict Campana points ($F(x) \ne 0$) are covered across the three
-   coordinate permutations $e \in S_3$ by [`exists_chartCampana`](Model.lean) so that $x_2 \ne 0$
+   mod-$q$ tangency. Strict points ($F(x) \ne 0$) are covered across the three coordinate
+   permutations $e \in S_3$ by [`exists_chartCampana`](Model.lean) so that $x_2 \ne 0$
    ([`ChartCampana`](Model.lean)), embedding $(x_0, x_1, x_2)$ into
    [`SurfaceSieve.Point`](../Core/NumberTheory/SurfaceSieve/ProjectiveTangent.lean) with slot
    `2` recording $F(x_0, x_1, x_2)$.
@@ -104,27 +123,34 @@ bound is ineffective and the implied constant depends on $F$ and $\varepsilon$.
    curves $p \in \mathbb Q[U, V]$ of degree $2 \le \deg p \le d$,
    [`plane_curve_ge_two_bound`](CurveBound.lean) bounds `#(locus proj s p) ≤ X^(m K₀ + 3) ≤
    X^(3 K₀ + 3)` directly on the projective coordinates. For $\deg p = 1$ (rational lines
-   $L = \{\sum a_i x_i = 0\} \subset \mathbb P^2$), 2D Lagrange–Gauss reduction constructs a
-   $\mathbb Z$-basis $(e_1, e_2)$ of $L \cap \mathbb Z^3$ with $\|e_1\|_\infty \le 8 B$,
-   $\|e_2\|_\infty \le 2 B$, $c_3 = F(e_1) \ne 0$, and coordinates $|u| \le 2 B$, $|v| \le 8 B$:
+   $L = \{\sum a_i x_i = 0\} \subset \mathbb P^2$), any line containing at most one projectively
+   distinct point of height $\le B$ contributes $\le 1$ directly; whenever $L$ contains at least
+   two non-proportional points of height $\le B$, 2D Lagrange–Gauss reduction
+   ([`exists_shifted_line_basis`](CurveBound.lean)) constructs a shifted $\mathbb Z$-basis
+   $(e_1, e_2)$ of $L \cap \mathbb Z^3$ with $\|e_1\|_\infty \le 8 B$, $\|e_2\|_\infty \le 2 B$,
+   $c_3 = F(e_1) \ne 0$, and point coordinates $|u| \le 2 B$, $|v| \le 8 B$:
    * **Simple tangent lines ($\operatorname{Disc}(F|_L) = 0$, off flex lines):**
      [`simple_tangent_line_bound`](CurveBound.lean) uses `OffFlexLines` to show the Hessian
      leading coefficient of $F|_L$ is nonzero, factors $F|_L(u, v) = \ell_1(u, v)^2 \ell_2(u, v)$
      over $\mathbb Z$ with $\det(\ell_1, \ell_2) \ne 0$, and counts divisor pairs of $m$-full
      integers $|F(x)| \le C_F B^3$ to obtain $O_{F, \eta}(B^{3/m + \eta})$ uniformly in $L$.
    * **Transversal lines ($\operatorname{Disc}(F|_L) \ne 0$):**
-     [`weierstrass_uniform_rational_points_le`](WeierstrassFibre/UniformWeierstrassPoints.lean)
-     proves the curve-uniform bound $O_\theta(H^{{}\theta})$ for points of projective height
-     `weierstrassProjectiveHeight P = H([x : y : 1]) ≤ H` across all smooth Weierstrass elliptic
-     curves over $\mathbb Q$ (see [`NOTICE`](NOTICE) for provenance). For $m = 3$,
-     [`transversal_line_three_bound`](CurveBound.lean) decomposes $F(x) = e c^3$ ($O_F(B^{3/4})$
-     cubeful cores $e = \pm a^4 b^5$) and maps each fibre $\le 3$-to-$1$ via Cayley's syzygy
-     $(X, Y) = (4 H_L / c^2, 4 J_L / c^3)$ into the Mordell curve $Y^2 = X^3 - 432 D_L e^2$,
-     yielding $O_{F, \eta}(B^{3/4 + \eta}) \le O_{F, \eta}(B^{1 + \eta})$. For $m = 2$,
-     [`transversal_line_two_bound`](CurveBound.lean) writes $F(x) = w^3 y_0^2$ and splits at
-     $|w| = B^{1/5}$ between the Mordell syzygy ($|w| > B^{1/5}$, $|y_0| \ll_F B^{6/5}$) and the
-     quadratic Weierstrass twist $(w z) Y_0^2 = F|_L(X_0, 1)$ ($|w| \le B^{1/5}$, $v = z t^2$,
-     $|z| \le 8 B$), yielding $O_{F, \eta}(B^{6/5 + \eta}) \le O_{F, \eta}(B^{3/2 + \eta})$.
+     [`HalvingFieldRankBound.lean`](WeierstrassFibre/HalvingFieldRankBound.lean) establishes the
+     sub-polynomial Mordell–Weil rank bound [`elliptic_rank_le_rpow_conductor`](WeierstrassFibre/HalvingFieldRankBound.lean)
+     ($\operatorname{rank} E(\mathbb Q) \le C_\varepsilon \operatorname{rad}(\Delta_E)^\varepsilon$),
+     and [`UniformWeierstrassPoints.lean`](WeierstrassFibre/UniformWeierstrassPoints.lean) combines
+     this with Arakelov canonical-height lower bounds to prove [`weierstrass_uniform_rational_points_le`](WeierstrassFibre/UniformWeierstrassPoints.lean)
+     ($O_\theta(H^\theta)$ points of projective height `weierstrassProjectiveHeight P = H([x : y : 1]) ≤ H`
+     uniformly across all smooth Weierstrass elliptic curves over $\mathbb Q$; see [`NOTICE`](NOTICE)
+     for provenance). For $m = 3$, [`transversal_line_three_bound`](CurveBound.lean) decomposes
+     $F(x) = e c^3$ ($O_F(B^{3/4})$ cubeful cores $e = \pm a^4 b^5$) and maps each fibre
+     $\le 3$-to-$1$ via Cayley's syzygy $(X, Y) = (4 H_L / c^2, 4 J_L / c^3)$ into the Mordell
+     curve $Y^2 = X^3 - 432 D_L e^2$, yielding $O_{F, \eta}(B^{3/4 + \eta}) \le
+     O_{F, \eta}(B^{1 + \eta})$. For $m = 2$, [`transversal_line_two_bound`](CurveBound.lean)
+     writes $F(x) = w^3 y_0^2$ and splits at $|w| = B^{1/5}$ between the Mordell syzygy
+     ($|w| > B^{1/5}$, $|y_0| \ll_F B^{6/5}$) and the quadratic Weierstrass twist
+     $(w z) Y_0^2 = F|_L(X_0, 1)$ ($|w| \le B^{1/5}$, $v = z t^2$, $|z| \le 8 B$), yielding
+     $O_{F, \eta}(B^{6/5 + \eta}) \le O_{F, \eta}(B^{3/2 + \eta})$.
 3. **Four-chart logarithmic boundary relative-Jacobian balance ([`Balance.lean`](Balance.lean)).**
    Over the pure rational transcendence field generated by `m_batch = 18 r + 6` congruent affine
    points $(a_i, b_i) = (x_{i,0}/x_{i,2}, x_{i,1}/x_{i,2})$ sharing `n = 3 r + 1` primes in
