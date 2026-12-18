@@ -22,7 +22,7 @@ namespace TruthMines.AdderFourth
 open Finset Function Real Filter Topology
 open scoped Classical
 
-open ManyAdder Sandglass
+open Core.InformationTheory Core.InformationTheory.BinaryAdder Core.Analysis.ReverseMinkowski ManyAdder
 
 /-- Parameter bundle for Gu's Conjecture 5.4 at `h = 4` and `a = 1 + b ∈ (1, 2]`. -/
 structure Param where

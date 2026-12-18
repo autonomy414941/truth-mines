@@ -27,7 +27,7 @@ namespace TruthMines.AdderFourth
 open Finset Function Real
 open scoped Classical
 
-open ManyAdder
+open Core.InformationTheory Core.InformationTheory.BinaryAdder Core.Analysis.ReverseMinkowski ManyAdder
 
 namespace Kernel
 

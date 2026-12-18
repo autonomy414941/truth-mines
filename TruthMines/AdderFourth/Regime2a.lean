@@ -26,7 +26,7 @@ namespace TruthMines.AdderFourth
 open Finset Function Real
 open scoped Classical
 
-open ManyAdder Sandglass
+open Core.InformationTheory Core.InformationTheory.BinaryAdder Core.Analysis.ReverseMinkowski ManyAdder
 
 namespace Regime2a
 
@@ -1149,7 +1149,7 @@ private theorem mem_scale' {a : IAff} {t x : ℝ} (num den : ℤ) (ht0 : 0 ≤ t
 private theorem mem_eq {a : IAff} {t x y : ℝ} (h : a.Mem t x) (heq : x = y) : a.Mem t y :=
   heq ▸ h
 
-set_option maxHeartbeats 800000 in
+set_option maxHeartbeats 2400000 in
 /-- Soundness of `checkStep k = true` for any `v : Param` with `v.b = (k + t) / 300`, `t ∈ [0, 1]`. -/
 theorem bounded_of_checkStep (v : Param) (k : ℕ) (t : ℝ)
     (hb_lo : (11 / 50 : ℝ) ≤ v.b) (hb_hi : v.b ≤ 1 / 3)
@@ -1572,6 +1572,8 @@ theorem bounded_of_checkStep (v : Param) (k : ℕ) (t : ℝ)
     refine le_trans (le_of_eq ?_) (hdiv.trans_eq ?_)
     · field_simp [hS.ne']
     · field_simp [hS.ne']
+  have hB3nn' : 0 ≤ B3rNumZ := hB3nn
+  have hB1nn' : 0 ≤ B1rNumZ := hB1nn
   refine ⟨bounded_of_quartic_sos v hb_lo hb_hi hm4_pos hp0_pos.le
     ((M2hiZ : ℝ) / S) ((M4hiZ : ℝ) / S) ((M6hiZ : ℝ) / S)
     ((E3hiZ : ℝ) / S) ((E5hiZ : ℝ) / S)
@@ -1581,8 +1583,8 @@ theorem bounded_of_checkStep (v : Param) (k : ℕ) (t : ℝ)
     ⟨hE3r_le, hM3r_le⟩ ⟨hE5r_le, hM5a_le, hM5b_le⟩
     hc4_0_nn ⟨hc4_1_pos, hc4_1_le⟩ ⟨hc0_pos, hc0_le⟩ hc2_le
     hB3r_le hB1r_le hp01_le
-    (div_nonneg (by exact_mod_cast hB3nn) (sq_nonneg S))
-    (div_nonneg (by exact_mod_cast hB1nn) (sq_nonneg S))
+    (div_nonneg (Int.cast_nonneg.mpr hB3nn') (sq_nonneg S))
+    (div_nonneg (Int.cast_nonneg.mpr hB1nn') (sq_nonneg S))
     hSOS_R, hm4_pos, hp0_pos.le⟩
 
 /-- For any `v : Param` with `v.b ∈ [11/50, 1/3]`, `v.kernel3.Bounded v.a v.C`. -/

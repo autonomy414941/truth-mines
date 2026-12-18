@@ -36,7 +36,7 @@ def bernMatQ (n : ℕ) (a b : ℚ) (j m : ℕ) : ℚ :=
 
 noncomputable section
 
-open Finset Function Real ManyAdder Sandglass TruthMines.AdderFourth
+open Finset Function Real Core.InformationTheory Core.InformationTheory.BinaryAdder Core.Analysis.ReverseMinkowski ManyAdder TruthMines.AdderFourth
 
 /-! ### 1. Elementary pointwise power inequalities for `s ∈ (0, 1]` -/
 
@@ -1682,7 +1682,7 @@ end IAffExtra
 
 section CertData
 
-open Finset Function Real ManyAdder Sandglass TruthMines.AdderFourth
+open Finset Function Real Core.InformationTheory Core.InformationTheory.BinaryAdder Core.Analysis.ReverseMinkowski ManyAdder TruthMines.AdderFourth
 
 private def gridD : ℤ := 400
 private def a4Step : ℤ := 1003471748
@@ -2751,13 +2751,13 @@ private theorem bounded_of_checkStep (v : Param) (k : ℕ) (t : ℝ)
   have hbk3_mem : ∀ i : Fin 5, (bk3A i).Mem t (bk3 v i) := by
     intro i; fin_cases i
     · exact mem_eq (IAff.mem_mul ht0 ht1 (mem_scale' 1 4 ht0 ht1 htwoS_mem) hhalfS_mem)
-        (by simp [bk3, rk3]; rw [h4pow1]; ring)
+        (by simp only [bk3, rk3, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]; rw [h4pow1]; ring)
     · exact mem_eq hhalfS_mem (by simp [bk3, rk3])
     · exact mem_eq (IAff.mem_mul ht0 ht1 (mem_scale' 4 1 ht0 ht1 hinvTwoS_mem) hhalfS_mem)
-        (by simp [bk3, rk3]; rw [hqpow1]; ring)
+        (by simp only [bk3, rk3, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]; rw [hqpow1]; ring)
     · exact mem_eq hhalfS_mem (by simp [bk3, rk3])
     · exact mem_eq (IAff.mem_mul ht0 ht1 (mem_scale' 1 4 ht0 ht1 htwoS_mem) hhalfS_mem)
-        (by simp [bk3, rk3]; rw [h4pow1]; ring)
+        (by simp only [bk3, rk3, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val]; rw [h4pow1]; ring)
   have habk3_mem : ∀ i : Fin 5, (abk3A i).Mem t (abk3 v i) := fun i ↦
     IAff.mem_add (hak3_mem i) (hbk3_mem i)
   have hAu3_mem : Au3.Mem t (band3Au v) :=
@@ -2818,7 +2818,7 @@ private theorem bounded_of_checkStep (v : Param) (k : ℕ) (t : ℝ)
         (IAff.mem_mul ht0 ht1 (hgsG0_mem 4)
           (IAff.mem_mul ht0 ht1 htwoS_mem
             (IAff.mem_sub hone_mem (mem_scale' 3 8 ht0 ht1 hs_mem))))
-        (by unfold band2W0; rw [if_pos rfl]; ring)
+        (by dsimp [band2W0]; norm_num; ring)
   have hw21_mem : ∀ i : Fin 5, (w21A i).Mem t (band2W1 v i) := by
     intro i; fin_cases i
     · exact mem_eq (IAff.mem_mul ht0 ht1 (IAff.mem_mul ht0 ht1 (hgsG0_mem 0) (hinvG_mem 0)) hs_mem)
@@ -2832,7 +2832,7 @@ private theorem bounded_of_checkStep (v : Param) (k : ℕ) (t : ℝ)
     · exact mem_eq
         (IAff.mem_mul ht0 ht1 (IAff.mem_mul ht0 ht1 (hgsG0_mem 4) (hinvG_mem 4))
           (IAff.mem_mul ht0 ht1 htwoS_mem (mem_scale' 1 4 ht0 ht1 hs_mem)))
-        (by unfold band2W1; rw [if_pos rfl]; ring)
+        (by dsimp [band2W1]; norm_num; ring)
   have hw22_mem : ∀ i : Fin 5, (w22A i).Mem t (band2W2 v i) := by
     intro i; fin_cases i
     · exact mem_eq
@@ -2858,7 +2858,7 @@ private theorem bounded_of_checkStep (v : Param) (k : ℕ) (t : ℝ)
         (IAff.mem_mul ht0 ht1
           (IAff.mem_mul ht0 ht1 (hgsG0_mem 4) (IAff.mem_sq ht0 ht1 (hinvG_mem 4)))
           (IAff.mem_mul ht0 ht1 htwoS_mem (mem_scale' 1 8 ht0 ht1 hs_mem)))
-        (by unfold band2W2; rw [if_neg (by decide), if_pos rfl]; ring)
+        (by dsimp [band2W2]; norm_num; ring)
   have hmakePoly_mem : ∀ (negE : Bool),
       ∀ m : Fin 5, ∀ j : Fin 9,
         (makePolyA negE m j).Mem t (band2Poly v (if negE then -1 else 1) m j) := by

@@ -21,7 +21,7 @@ namespace TruthMines.AdderFourth
 open Finset Function Real
 open scoped Classical
 
-open ManyAdder Sandglass
+open Core.InformationTheory Core.InformationTheory.BinaryAdder Core.Analysis.ReverseMinkowski ManyAdder
 
 /-- Coordinatewise increment of an `Output h n` by a binary word `x : Word n`. -/
 def addWord {h n : ℕ} (a : Output h n) (x : Word n) : Output (h + 1) n :=
@@ -570,8 +570,8 @@ theorem energy_fair (h n : ℕ) (κ : Kernel h m r) :
     rw [Fintype.sum_unique] at ht
     simp only [Fintype.sum_unique, pow_zero, Finset.univ_eq_empty, prod_empty, mul_one, ht]
   | succ n ih =>
-    rw [ManyAdder.sum_cons, pow_succ']
-    simp_rw [ManyAdder.sum_cons, fair_cons, Fin.prod_univ_succ, Fin.cons_zero, Fin.cons_succ]
+    rw [BinaryAdder.sum_cons, pow_succ']
+    simp_rw [BinaryAdder.sum_cons, fair_cons, Fin.prod_univ_succ, Fin.cons_zero, Fin.cons_succ]
     calc (∑ i : Count (h + 1), ∑ s : Output (h + 1) n,
             ∑ j : Count (h + 1), ∑ s' : Output (h + 1) n,
               bin (1 / 2) i * mass (weights (fair (h + 1) n)) s *

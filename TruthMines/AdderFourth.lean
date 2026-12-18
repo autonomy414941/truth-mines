@@ -19,7 +19,7 @@ yielding Gu's Conjecture 5.4 for `h = 4`, all dimensions `n ≥ 1`, and all `a �
 
 namespace TruthMines.AdderFourth
 
-open ManyAdder Sandglass
+open Core.InformationTheory Core.InformationTheory.BinaryAdder Core.Analysis.ReverseMinkowski ManyAdder
 
 /-- **Gu's Conjecture 5.4 for `h = 4`, all dimensions `n ≥ 1`, and all orders `a ∈ [61/50, 17/10]`**:
 for any distribution `p` on `{0, 1}ⁿ`, the Rényi entropy of order `a` of the sum of four i.i.d.

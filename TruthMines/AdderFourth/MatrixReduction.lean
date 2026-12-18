@@ -1,5 +1,7 @@
 module
 
+public import TruthMines.Core.InformationTheory.BinaryAdder
+public import TruthMines.Core.Analysis.ReverseMinkowski
 public import TruthMines.ManyAdder.Theorem
 public import TruthMines.ManyAdder.Minkowski
 public import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -26,7 +28,7 @@ namespace TruthMines.AdderFourth
 open Finset Function Real
 open scoped Classical
 
-open ManyAdder Sandglass
+open Core.InformationTheory Core.InformationTheory.BinaryAdder Core.Analysis.ReverseMinkowski ManyAdder
 
 /-- Increment a count in `Count h` by a single bit `b : Bool`. -/
 def step {h : ℕ} (i : Count h) (b : Bool) : Count (h + 1) :=

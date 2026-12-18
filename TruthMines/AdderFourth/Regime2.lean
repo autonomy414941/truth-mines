@@ -26,7 +26,7 @@ namespace TruthMines.AdderFourth
 open Finset Function Real
 open scoped Classical
 
-open ManyAdder Sandglass
+open Core.InformationTheory Core.InformationTheory.BinaryAdder Core.Analysis.ReverseMinkowski ManyAdder
 
 namespace Regime2b
 
