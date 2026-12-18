@@ -19,8 +19,8 @@ Exact UNSAT coverage (CaDiCaL; constraints valid for every (3,10,40)-graph: degr
 - Delete-1-add-2 switching: 78/78 on the 2 seeds; 1638/1638 on 42 diverse bases (36 degree sequences).
 - Delete-2-add-3 switching: 1482/1482 (all pairs) on the 2 seeds; 529 further cases on diverse bases UNSAT (wave stopped early).
 - Delete-3-add-4 switching: 500/500 sampled triples on the 2 seeds UNSAT.
-- Neighborhood extension around a degree-9 vertex, H a sampled (3,9;30,88)-graph: 197/200 UNSAT (3 unfinished at cutoff).
-- Neighborhood extension around a degree-8 vertex, H a sampled (3,9;31,97)-graph: 82 UNSAT before cutoff.
+- Neighborhood extension around a degree-9 vertex, H a sampled (3,9;30,88)-graph: 200/200 UNSAT.
+- Neighborhood extension around a degree-8 vertex, H a sampled (3,9;31,97)-graph: 89 UNSAT before cutoff.
 No (3,10,40) witness was found; no witness file passed the independent checker.
 
 Triangle-free tabu local search directly at n=40 (4 runs, cut off at about 660s of a 2400s budget): best triangle-free 40-graphs still had 19, 61, 67, 70 independent 10-sets (best 19).
