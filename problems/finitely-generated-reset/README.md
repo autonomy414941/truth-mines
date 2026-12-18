@@ -435,3 +435,9 @@ Parked; no PR. Reopen at the one-dimensional surplus or the negative stabilized 
 **Argument, not Lean.** With the full B row image, A column height two would make u A take both zero and one on the B-terminal column. At B row height three, the terminal pivot becomes a scalar-zero product through B³ between two rank-one local factors, giving a zero word at d+6. In the remaining height range the two first pivots must use the same eta padding form; the early A-column span contains the difference B V_(beta−2)+V_(beta−1), with one further terminal coefficient forced zero.
 
 Parked; no PR. Up to transpose, reopen at B row height at least four and A column height at least three with one extra A coordinate, or at negative stabilized boundaries. Uniform d+7 unchanged; the d+1 gate remains open.
+
+## Negative stabilized boundaries at delay d−3 close
+
+**Argument plus an exact five-dimensional check, not Lean.** In the paired high-height branch the central defect forces A(v_B+h_B) to equal the terminal marker column. Stable cap on the two terminal pure powers then forces both A^a(v_B+h_B)=0 and its nonzero terminal value. The asymmetric low-height and fixed-seed ends are short or contradictory by pure rank-two markers and an exact affine flag. The remaining five-dimensional paired edge has no candidate meeting the first-defect tests.
+
+Parked; no PR. Only the positive one-surplus higher-height profiles remain in the marker-free d−3 branch. The higher opposite-rank one-marker branch is separate. Uniform d+7 unchanged; d+1 remains open.
