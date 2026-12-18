@@ -10,7 +10,7 @@ the sparse reachable-pair bound. Otherwise we use the lower bound on
 the slow degree of every vertex of the whole automaton.
 -/
 
-open Finset TruthMines.CernyCubicResetBound TruthMines.TripleRendezvous
+open Finset TruthMines.Core.Automata TruthMines.TripleRendezvous
   TruthMines.CompressWithAnother
 open scoped Classical
 

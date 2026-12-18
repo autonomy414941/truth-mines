@@ -1,4 +1,4 @@
-import TruthMines.CernyCubicResetBound.AutomataAndCorank
+import TruthMines.Core.Automata.Basic
 
 /-!
 # Signed endpoints
@@ -9,7 +9,7 @@ a nondecreasing letter keeps it. The two initial bits stay opposite
 even after the tracked states merge.
 -/
 
-open TruthMines.CernyCubicResetBound
+open TruthMines.Core.Automata
 
 namespace TruthMines.WeaklyMonotonic
 

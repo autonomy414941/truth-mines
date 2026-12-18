@@ -3,27 +3,15 @@ import TruthMines.CubicStrength.Division
 /-! Characterization of cubic strength by vanishing subspaces. Even allowing
 arbitrary generators of degree at most two cannot reduce the cost below strength. -/
 
-open Finset Module MvPolynomial TruthMines.Core.Algebra.TensorStrength
+open Finset Module MvPolynomial
+  TruthMines.Core.Algebra.TensorStrength
+  TruthMines.Core.Algebra.PolynomialStrength
 
 namespace TruthMines.CubicStrength
 
 noncomputable section
 
 variable {ι : Type} {K : Type} [Field K] {p r : ℕ}
-
-theorem eval_one {P : MvPolynomial ι K} (h : P.IsHomogeneous 1) :
-    ∃ f : (ι → K) →ₗ[K] K, ∀ x, f x = eval x P := by
-  induction h using IsWeightedHomogeneous.induction_on with
-  | zero => exact ⟨0,by simp⟩
-  | add _ _ _ _ h₁ h₂ =>
-    obtain ⟨f,hf⟩ := h₁
-    obtain ⟨g,hg⟩ := h₂
-    exact ⟨f+g,fun x => by simp [hf,hg]⟩
-  | monomial d r hr =>
-    have hd : d.degree = 1 := by rw [Finsupp.degree_eq_weight_one]; exact hr
-    obtain ⟨j,b,rfl,hb⟩ := peel d hd
-    rw [(Finsupp.degree_eq_zero_iff b).mp hb, monomial_add_single, monomial_zero', pow_one]
-    exact ⟨r • LinearMap.proj j,fun x => by simp⟩
 
 theorem odd_monomial (a : ι →₀ ℕ) (c : K) (h : a.degree ≤ 2) :
     ∃ f : (ι → K) →ₗ[K] K, ∀ x, f x = eval x (monomial a c) - eval (-x) (monomial a c) := by

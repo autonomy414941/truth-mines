@@ -4,7 +4,7 @@ import TruthMines.MultilinearStrength.Exterior
 the sum of Pfaffians up to a factor of two. -/
 
 namespace TruthMines.MultilinearStrength
-open Finset Module BorderStrength
+open Finset Module TruthMines.Core.Algebra.PolynomialStrength
 noncomputable section
 
 variable {R : Type} [CommRing R]

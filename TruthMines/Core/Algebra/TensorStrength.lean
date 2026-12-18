@@ -9,6 +9,7 @@ public import Mathlib.LinearAlgebra.Dual.Lemmas
 public import Mathlib.LinearAlgebra.Matrix.Dual
 public import Mathlib.LinearAlgebra.Matrix.Rank
 public import Mathlib.RingTheory.TensorProduct.Basic
+public import TruthMines.Core.FieldTheory.InseparableGeneration
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
 
@@ -22,7 +23,9 @@ polynomial cubic strength, higher-order partition rank, and Kronecker slice-rank
   matrix contractions `contraction`, trilinear evaluation `form` and `expand_form`, subspace
   codimension `codim` (with `codim_ker_le` and `finrank_quotient_eq_codim`), vanishing covers
   `Vanishes` / `HasCover`, `sliceRank`, `full_rank`, scalar extension `changeField` / `embed` /
-  `extend_form`, and finite-basis cover descent `entries` / `descend` / `define_cover`.
+  `extend_form`, finite-basis cover descent `entries` / `descend` / `define_cover`, and
+  `PowerBasis` degree-`⌈D / 3⌉` tower descent `Blocks` / `ev` / `lift_space` / `top_term` /
+  `bounded_generators`.
 * **Lower-tail digit price bound and `(27 / 32)^m` exponential gap**: length-`3m` base-`p` digit
   words `Digits`, low-weight slice `short`, integer AM–GM chord inequality `chord`, affine reverse
   prices `price`, tail bound `(short m p).card * 32^m ≤ p^(3*m) * 27^m` (`tail_bound`), and the
@@ -192,6 +195,270 @@ theorem define_cover (T : Table ι K) (U V W : Submodule E (ι → E))
   exact h _ (hA x hx) _ (hB y hy) _ (hC z hz)
 
 end SliceRank
+
+/-! ### `PowerBasis` leading-coefficient filtration and trilinear slice-rank tower descent -/
+
+section PowerBasisDescent
+
+variable {ι : Type} [Fintype ι] {K E : Type} [Field K] [Field E] [Algebra K E] {m : ℕ}
+
+/-- Degree-`< m` vector polynomials `Fin m → ι → K` over `K`. -/
+abbrev Blocks (ι K : Type) (m : ℕ) := Fin m → ι → K
+
+private def blockLayer (H : Submodule K (Blocks ι K m)) (j : ℕ) :
+    Submodule K (Blocks ι K m) where
+  carrier := {x | x ∈ H ∧ ∀ i : Fin m, j ≤ i.val → x i = 0}
+  zero_mem' := ⟨H.zero_mem, fun _ _ => rfl⟩
+  add_mem' := by
+    rintro a b ⟨ha, ha'⟩ ⟨hb, hb'⟩
+    exact ⟨H.add_mem ha hb, fun i h => by simp [ha' i h, hb' i h]⟩
+  smul_mem' := by
+    rintro c a ⟨ha, ha'⟩
+    exact ⟨H.smul_mem c ha, fun i h => by simp [ha' i h]⟩
+
+private def topMap (H : Submodule K (Blocks ι K m)) (j : Fin m) :
+    blockLayer H (j.val + 1) →ₗ[K] (ι → K) :=
+  (LinearMap.proj j).comp (blockLayer H (j.val + 1)).subtype
+
+private theorem jump (H : Submodule K (Blocks ι K m)) (j : Fin m) :
+    finrank K (blockLayer H (j.val + 1)) ≤ finrank K (blockLayer H j.val) +
+      finrank K (LinearMap.range (topMap H j)) := by
+  let L := topMap H j
+  let P := (blockLayer H (j.val + 1)).subtype.comp (LinearMap.ker L).subtype
+  have hp : Function.Injective P :=
+    Subtype.val_injective.comp Subtype.val_injective
+  have hh : LinearMap.range P ≤ blockLayer H j.val := by
+    rintro _ ⟨⟨⟨x, hx, hr⟩, h⟩, rfl⟩
+    refine ⟨hx, ?_⟩
+    intro i hi
+    by_cases he : i = j
+    · subst i
+      exact LinearMap.mem_ker.mp h
+    · exact hr i (by change j.val ≤ i.val at hi; omega)
+  have he := Submodule.finrank_mono hh
+  rw [LinearMap.finrank_range_of_inj hp] at he
+  rw [← L.finrank_range_add_finrank_ker, add_comm]
+  exact Nat.add_le_add_right he _
+
+private theorem leading (H : Submodule K (Blocks ι K m)) (hm : 0 < m) (b : ℕ)
+    (h : m * Fintype.card ι ≤ finrank K H + b) :
+    ∃ (j : Fin m) (V : Submodule K (ι → K)), m * codim V ≤ b ∧
+      ∀ x ∈ V, ∃ p ∈ H, p j = x ∧ ∀ i : Fin m, j < i → p i = 0 := by
+  by_contra! hno
+  have grow (s : ℕ) (hs : s ≤ m) :
+      m * finrank K (blockLayer H s) + s * (b + 1) ≤ s * (m * Fintype.card ι) := by
+    induction s with
+    | zero =>
+      have he : blockLayer H 0 = ⊥ := by
+        apply eq_bot_iff.mpr
+        intro x hx
+        rw [Submodule.mem_bot]
+        exact funext fun i => hx.2 i (Nat.zero_le _)
+      simp [he]
+    | succ s ih =>
+      let j : Fin m := ⟨s, hs⟩
+      let V := LinearMap.range (topMap H j)
+      have hd : b < m * codim V := by
+        by_contra! hv
+        obtain ⟨x, ⟨p, rfl⟩, hh⟩ := hno j V hv
+        obtain ⟨i, hi, hne⟩ := hh p.val p.property.1 rfl
+        exact hne (p.property.2 i hi)
+      have hv := V.finrank_le
+      rw [finrank_pi] at hv
+      have hb : b + 1 + m * finrank K V ≤ m * Fintype.card ι := by
+        have := Nat.add_le_add_right hd (m * finrank K V)
+        unfold codim at this
+        rwa [← Nat.mul_add, Nat.sub_add_cancel hv] at this
+      have hg := Nat.mul_le_mul_left m (jump H j)
+      rw [Nat.mul_add] at hg
+      change m * finrank K (blockLayer H (s + 1)) ≤ m * finrank K (blockLayer H s) +
+        m * finrank K V at hg
+      rw [Nat.succ_mul, Nat.succ_mul]
+      have := ih (by omega)
+      omega
+  have he : blockLayer H m = H := by
+    ext x
+    exact ⟨fun h => h.1, fun h => ⟨h, fun i hi => (not_le_of_gt i.isLt hi).elim⟩⟩
+  have hg := grow m le_rfl
+  rw [he, ← Nat.mul_add] at hg
+  have := Nat.le_of_mul_le_mul_left hg hm
+  omega
+
+/-- Evaluation map sending a degree-`< m` vector polynomial over `K` to `ι → E` at `α ∈ E`. -/
+def ev (α : E) (m : ℕ) : Blocks ι K m →ₗ[K] (ι → E) where
+  toFun p := ∑ i : Fin m, α ^ i.val • embed E (p i)
+  map_add' x y := by
+    funext a
+    simp [Finset.sum_apply, embed, mul_add, sum_add_distrib]
+  map_smul' t x := by
+    funext a
+    simp [Finset.sum_apply, embed, Algebra.smul_def, mul_sum, mul_left_comm]
+
+/-- Pull back a subspace `U ≤ (ι → E)` along `ev α m` when `[E : K] ≤ 3 m` to extract a leading
+coefficient subspace `V ≤ (ι → K)` with `codim V ≤ 3 * codim U`. -/
+theorem lift_space [FiniteDimensional K E] (α : E) (hm : 0 < m)
+    (hd : finrank K E ≤ 3 * m) (U : Submodule E (ι → E)) :
+    ∃ (j : Fin m) (V : Submodule K (ι → K)), codim V ≤ 3 * codim U ∧
+      ∀ x ∈ V, ∃ p : Blocks ι K m, ev α m p ∈ U ∧ p j = x ∧
+        ∀ i : Fin m, j < i → p i = 0 := by
+  let L := (U.mkQ.restrictScalars K).comp (ev (ι := ι) α m)
+  have he := L.finrank_range_add_finrank_ker
+  have hr := L.range.finrank_le
+  have hq : finrank E ((ι → E) ⧸ U) = codim U := finrank_quotient_eq_codim U
+  rw [← finrank_mul_finrank K E ((ι → E) ⧸ U), hq] at hr
+  have hs : finrank K (Blocks ι K m) = m * Fintype.card ι := by
+    rw [finrank_pi_fintype]
+    simp
+  rw [hs] at he
+  obtain ⟨j, V, hv, hl⟩ := leading L.ker hm (finrank K E * codim U) (by omega)
+  refine ⟨j, V, ?_, ?_⟩
+  · have := hv.trans (Nat.mul_le_mul_right (codim U) hd)
+    rw [mul_comm 3 m, mul_assoc] at this
+    exact Nat.le_of_mul_le_mul_left this hm
+  · intro x hx
+    obtain ⟨p, hp, hj, hi⟩ := hl x hx
+    exact ⟨p, (Submodule.Quotient.mk_eq_zero U).mp (LinearMap.mem_ker.mp hp), hj, hi⟩
+
+private theorem form_smul (T : Table ι K) (x y z : ι → K) (a b c : K) :
+    form T (a • x) (b • y) (c • z) = a * b * c * form T x y z := by
+  have he : contraction T (a • x) = a • contraction T x := by
+    simp [contraction, Finset.smul_sum, mul_smul]
+  rw [form, he, smul_mulVec, mulVec_smul, smul_dotProduct, smul_dotProduct,
+      dotProduct_smul, form, smul_eq_mul, smul_eq_mul, smul_eq_mul]
+  ac_rfl
+
+private theorem form_sum {J : Type} [Fintype J] (T : Table ι K) (x y z : J → ι → K) :
+    form T (∑ i, x i) (∑ i, y i) (∑ i, z i) = ∑ i, ∑ j, ∑ k, form T (x i) (y j) (z k) := by
+  have he : contraction T (∑ i, x i) = ∑ i, contraction T (x i) := by
+    simp only [contraction, Finset.sum_apply, Finset.sum_smul]
+    exact sum_comm
+  rw [form, he, sum_mulVec, sum_dotProduct]
+  refine sum_congr rfl fun i _ => ?_
+  rw [dotProduct_sum]
+  refine sum_congr rfl fun j _ => ?_
+  rw [mulVec_sum, sum_dotProduct]
+  rfl
+
+private theorem expansion (T : Table ι K) (α : E) (p q r : Blocks ι K m) :
+    form (changeField T) (ev α m p) (ev α m q) (ev α m r) =
+    ∑ i : Fin m, ∑ j : Fin m, ∑ k : Fin m,
+      form T (p i) (q j) (r k) • α ^ (i.val + j.val + k.val) := by
+  change form _ (∑ i, α ^ i.val • embed E (p i)) (∑ j, α ^ j.val • embed E (q j))
+    (∑ k, α ^ k.val • embed E (r k)) = _
+  rw [form_sum]
+  refine sum_congr rfl fun i _ => sum_congr rfl fun j _ => sum_congr rfl fun k _ => ?_
+  rw [form_smul, extend_form, Algebra.smul_def, pow_add, pow_add, mul_comm]
+
+/-- Vanishing of `changeField T` on three lifted vector polynomials below `P.dim` forces vanishing
+of `T` on their leading coefficients. -/
+theorem top_term (P : PowerBasis K E) (hd : 3 * (m - 1) < P.dim) (T : Table ι K)
+    (p q r : Blocks ι K m) (a b c : Fin m)
+    (hp : ∀ i, a < i → p i = 0) (hq : ∀ j, b < j → q j = 0)
+    (hr : ∀ k, c < k → r k = 0)
+    (h : form (changeField T) (ev P.gen m p) (ev P.gen m q) (ev P.gen m r) = 0) :
+    form T (p a) (q b) (r c) = 0 := by
+  let d : Fin P.dim := ⟨a.val + b.val + c.val, by omega⟩
+  let f := P.basis.coord d
+  rw [expansion] at h
+  have he := congrArg f h
+  simp only [map_sum, map_smul, map_zero, smul_eq_mul] at he
+  have ht (i j k : Fin m) :
+      f (P.gen ^ (i.val + j.val + k.val)) = if i.val + j.val + k.val = d.val then 1 else 0 := by
+    let l : Fin P.dim := ⟨i.val + j.val + k.val, by omega⟩
+    change f (P.gen ^ l.val) = if l.val = d.val then 1 else 0
+    rw [← P.basis_eq_pow l]
+    simp only [f, Basis.coord_apply, Basis.repr_self, Finsupp.single_apply, Fin.ext_iff]
+  have hs (i j k : Fin m) : form T (p i) (q j) (r k) *
+      f (P.gen ^ (i.val + j.val + k.val)) =
+      if i = a then if j = b then if k = c then form T (p a) (q b) (r c)
+      else 0 else 0 else 0 := by
+    rw [ht]
+    by_cases hi : a < i
+    · simp [hp i hi, ne_of_gt hi, form, contraction]
+    by_cases hj : b < j
+    · simp [hq j hj, ne_of_gt hj, form]
+    by_cases hk : c < k
+    · simp [hr k hk, ne_of_gt hk, form]
+    by_cases h0 : i.val + j.val + k.val = d.val
+    · change i.val + j.val + k.val = a.val + b.val + c.val at h0
+      have ei : i = a := by omega
+      have ej : j = b := by omega
+      have ek : k = c := by omega
+      simp [ei, ej, ek, d]
+    rw [ite_eq_right h0, mul_zero]
+    change i.val + j.val + k.val ≠ a.val + b.val + c.val at h0
+    split_ifs <;> first | rfl | omega
+  simp_rw [hs] at he
+  simpa using he
+
+private theorem simple [FiniteDimensional K E] (P : PowerBasis K E) (T : Table ι K) :
+    sliceRank T ≤ 3 * sliceRank (changeField T : Table ι E) := by
+  classical
+  let m := (P.dim + 2) / 3
+  have hd0 := finrank_pos (R := K) (M := E)
+  rw [P.finrank] at hd0
+  have hm : 0 < m := by unfold m; omega
+  have hd : finrank K E ≤ 3 * m := by rw [P.finrank]; unfold m; omega
+  have hh : 3 * (m - 1) < P.dim := by unfold m; omega
+  let S : Table ι E := changeField T
+  have hc : HasCover S (sliceRank S) := Nat.find_spec (cover_exists S)
+  obtain ⟨U, V, W, hv, hs⟩ := hc
+  obtain ⟨a, A, ha, hl⟩ := lift_space P.gen hm hd U
+  obtain ⟨b, B, hb, hj⟩ := lift_space P.gen hm hd V
+  obtain ⟨c, C, hcc, hk⟩ := lift_space P.gen hm hd W
+  apply sliceRank_le
+  refine ⟨A, B, C, ?_, ?_⟩
+  · intro x hx y hy z hz
+    obtain ⟨p, hp, rfl, ht⟩ := hl x hx
+    obtain ⟨q, hq, rfl, hu⟩ := hj y hy
+    obtain ⟨r, hr, rfl, hw⟩ := hk z hz
+    exact top_term P hh T p q r a b c ht hu hw (hv _ hp _ hq _ hr)
+  · change _ ≤ 3 * sliceRank S
+    omega
+
+private theorem tower [Algebra.IsAlgebraic K E] (T : Table ι K) (U V W : Submodule E (ι → E))
+    (h : Vanishes (changeField T) U V W) (l : List E)
+    (hs : entries U ∪ entries V ∪ entries W ⊆ (IntermediateField.adjoin K {x | x ∈ l} : Set E)) :
+    sliceRank T ≤ 3 ^ l.length * (codim U + codim V + codim W) := by
+  induction l generalizing K with
+  | nil =>
+    have hh : IntermediateField.adjoin K {x : E | x ∈ ([] : List E)} = ⊥ := by simp
+    rw [hh] at hs
+    simpa using define_cover T U V W h hs
+  | cons a l ih =>
+    let L := IntermediateField.adjoin K ({a} : Set E)
+    have ha : IsIntegral K a := (Algebra.IsAlgebraic.isAlgebraic a).isIntegral
+    let : FiniteDimensional K L := IntermediateField.adjoin.finiteDimensional ha
+    let : Algebra.IsAlgebraic L E :=
+      ⟨fun x => (Algebra.IsAlgebraic.isAlgebraic (R := K) x).tower_top L⟩
+    have he : (changeField (changeField T : Table ι L) : Table ι E) = changeField T := by
+      funext i j k
+      exact (IsScalarTower.algebraMap_apply K L E _).symm
+    rw [← he] at h
+    have hb : IntermediateField.adjoin K {x | x ∈ a :: l} ≤
+        (IntermediateField.adjoin L {x | x ∈ l}).restrictScalars K :=
+      TruthMines.Core.FieldTheory.InseparableGeneration.adjoin_cons_le_restrictScalars K a l
+    have hg := ih (changeField T : Table ι L) h (fun x hx => hb (hs hx))
+    refine (simple (IntermediateField.adjoin.powerBasis ha) T).trans ?_
+    rw [List.length_cons, pow_succ', mul_assoc]
+    exact Nat.mul_le_mul_left 3 hg
+
+/-- Uniform `3^k` trilinear slice-rank descent when every finite subset of an algebraic extension
+`E / K` lies in a tower generated by at most `k` elements. -/
+theorem bounded_generators [Algebra.IsAlgebraic K E] (k : ℕ)
+    (hg : ∀ s : Set E, s.Finite → ∃ l : List E, l.length ≤ k ∧
+      s ⊆ (IntermediateField.adjoin K {x | x ∈ l} : Set E)) (T : Table ι K) :
+    sliceRank T ≤ 3 ^ k * sliceRank (changeField T : Table ι E) := by
+  classical
+  let S : Table ι E := changeField T
+  have hc : HasCover S (sliceRank S) := Nat.find_spec (cover_exists S)
+  obtain ⟨U, V, W, hv, hs⟩ := hc
+  have hf (A : Submodule E (ι → E)) : (entries A).Finite := Set.finite_range _
+  obtain ⟨l, hl, he⟩ := hg _ (((hf U).union (hf V)).union (hf W))
+  exact (tower T U V W hv l he).trans
+    (Nat.mul_le_mul (Nat.pow_le_pow_right (by decide) hl) hs)
+
+end PowerBasisDescent
 
 /-! ### Lower-tail digit price bound and `(27 / 32)^m` exponential gap -/
 

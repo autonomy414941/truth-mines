@@ -12,7 +12,7 @@ With T = 4n/ρ, take the ceiling of 16 T (1 + log T).
 
 namespace TruthMines.CMLehmer
 
-open RelativeLehmer TotallyPadic Core.NumberTheory.Arith Polynomial Finset Real
+open RelativeLehmer Core.NumberTheory.TotallyPadic Core.NumberTheory.Arith Polynomial Finset Real
 open scoped Classical
 open scoped ComplexConjugate
 

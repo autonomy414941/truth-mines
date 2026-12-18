@@ -14,7 +14,7 @@ at most the size of its trace, truncated below at one.
 
 namespace TruthMines.ThreeAdic
 
-open Core.NumberTheory.Arith Emb TotallyPadic
+open Core.NumberTheory.Arith Emb Core.NumberTheory.TotallyPadic
 
 private lemma circle {z : ℂ} {s : ℝ} (hs : s^2 < 4)
     (hz : z^2 - s*z + 1 = 0) : ‖z‖ = 1 := by

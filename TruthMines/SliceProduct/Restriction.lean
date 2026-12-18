@@ -4,7 +4,7 @@ import TruthMines.SliceProduct.Saturation
 linear functional to the value. No separability or trace assumption. -/
 
 namespace TruthMines.SliceProduct
-open Finset Module SharpSlice
+open Finset Module Core.Algebra.SliceRank
 noncomputable section
 
 variable {K L S I J : Type} [Field K] [Field L] [Algebra K L] [Fintype I] [Fintype J]

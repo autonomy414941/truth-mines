@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.MahlerCount.Large
+public import TruthMines.Core.NumberTheory.MahlerMeasure.RootFilter
 public import TruthMines.MahlerCount.Empirical
 
 /-!
@@ -12,7 +12,7 @@ public import TruthMines.MahlerCount.Empirical
 noncomputable section
 namespace TruthMines.MahlerCount
 open scoped Classical ComplexConjugate
-open Finset PowerSeries
+open Finset PowerSeries Core.NumberTheory.MahlerMeasure.SeriesFilter
 
 
 abbrev Digit := ℤ × ℤ

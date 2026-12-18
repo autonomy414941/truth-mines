@@ -16,7 +16,7 @@ namespace TruthMines.TripleGap
 open Finset Function Real
 open scoped Classical
 
-open EvenSums OddSums
+open TruthMines.Core.InformationTheory.SubsetSum
 
 /-- For every sufficiently large number n of count tests there is a design
 for pairs supporting exponentially more items than *any* design for triples. -/

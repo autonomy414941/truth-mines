@@ -1,4 +1,4 @@
-import TruthMines.CernyCubicResetBound.AutomataAndCorank
+import TruthMines.Core.Automata.Basic
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.Field.Rat
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
@@ -13,7 +13,7 @@ We only use positive words. On a finite orbit any given word acts
 bijectively, so every member can be taken to every other member.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.TransitiveReset
 

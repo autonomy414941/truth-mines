@@ -16,6 +16,7 @@ general sparse theorem and the structure of the proof.
 namespace TruthMines.SparseMahler
 
 open Polynomial Finset Real
+open Core.NumberTheory.MahlerMeasure.SeriesFilter (overC overC_ne_zero)
 
 variable {P : ℤ[X]}
 

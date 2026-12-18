@@ -14,7 +14,7 @@ make 1/2 an algebraic integer.
 
 namespace TruthMines.ThreeAdic
 
-open TotallyPadic
+open Core.NumberTheory.TotallyPadic
 
 lemma half_nonintegral : ¬ IsIntegral ℤ ((1:A)/2) := by
   intro hi

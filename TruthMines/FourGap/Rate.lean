@@ -3,6 +3,7 @@ module
 public import TruthMines.FourGap.Upper
 public import TruthMines.FourGap.Numbers
 public import TruthMines.TripleGap.Lower
+public import TruthMines.BinarySidon.Typical
 
 /-!
 # An upper rate of 0.3994026 bits for binary four-subset-sum designs
@@ -17,7 +18,7 @@ namespace TruthMines.FourGap
 open Finset Function Real Filter
 open scoped Classical
 
-open EvenSums TripleGap
+open TruthMines.Core.InformationTheory.SubsetSum TripleGap
 
 variable {A : Type} [Fintype A] {a b : ℕ}
 

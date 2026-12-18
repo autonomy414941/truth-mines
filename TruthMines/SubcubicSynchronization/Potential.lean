@@ -14,7 +14,7 @@ An exact tangent identity translates the comparison at a mixture of
 prefixes into a bound on the dispersion of each output.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.SubcubicSynchronization
 

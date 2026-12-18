@@ -5,7 +5,7 @@ import TruthMines.SliceProduct.Squares
 multiplication tables to detect uniform slice-rank descent. -/
 
 namespace TruthMines.SliceProduct
-open Module SharpSlice Core.FieldTheory.InseparableGeneration
+open Module Core.Algebra.SliceRank Core.FieldTheory.InseparableGeneration
 noncomputable section
 
 variable {K : Type} [Field K] {d p : ℕ} [NeZero d]

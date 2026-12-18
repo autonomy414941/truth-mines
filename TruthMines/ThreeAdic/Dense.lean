@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.TotallyPadic.Basic
+public import TruthMines.Core.NumberTheory.TotallyPadic.Orbit
 
 /-!
 # Dense integer polynomials for height certificates

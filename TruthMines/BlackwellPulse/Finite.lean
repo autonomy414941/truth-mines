@@ -20,6 +20,7 @@ namespace TruthMines.BMC.Pulse
 
 open Finset Filter Real
 open scoped Classical
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 variable {A B : Type} {n L t r : ℕ}
 
 theorem Perfectly.pair [Fintype A] [Fintype B] [Nonempty A] [Nonempty B]

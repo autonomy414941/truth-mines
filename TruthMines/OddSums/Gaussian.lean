@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.OddSums.Average
-public import TruthMines.OddSums.Packing
 
 /-!
 # The Gaussian weight on the half-integer lattice
@@ -16,7 +15,7 @@ namespace TruthMines.OddSums
 open Finset Function Real
 open scoped Classical
 
-open EvenSums
+open EvenSums TruthMines.Core.InformationTheory.SubsetSum
 
 variable {A : Type} [Fintype A] {a b s : ℕ} {t : ℝ}
 

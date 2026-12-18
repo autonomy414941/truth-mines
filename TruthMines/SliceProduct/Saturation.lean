@@ -4,7 +4,7 @@ import TruthMines.SliceProduct.Optimal
 Rigidity forces an optimal ground-field product to be linear over the extension. -/
 
 namespace TruthMines.SliceProduct
-open Finset Module SharpSlice
+open Finset Module Core.Algebra.SliceRank
 open scoped Classical
 noncomputable section
 

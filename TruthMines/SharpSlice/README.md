@@ -45,7 +45,7 @@ the result. The unbounded losses for imperfect fields in
 
 ## Proof
 
-[Slices.lean](Slices.lean) defines rank as the minimum sum of codimensions
+[SliceRank.lean](../Core/Algebra/SliceRank.lean) defines rank as the minimum sum of codimensions
 of input subspaces on whose product the multilinear form vanishes. This
 is the usual slice rank. A slice decomposition gives such a product by
 intersecting kernels of the linear factors in each slot. Conversely, in
@@ -68,9 +68,9 @@ let $M(T,U)=\sum_{x\in U}w(T(x))$.
    form is nonzero. See [Orthogonality.lean](Orthogonality.lean).
 2. Enlarging one subspace can only increase $M$. Indeed, summing first
    over a different slot expresses the increment as a sum of nonnegative
-   contributions. A vanishing product of cost $r$ therefore implies
-   $M(T,\mathrm{full})\ge(q-1)q^{dL^2-r}$. See
-   [Fibers.lean](Fibers.lean) and [Mass.lean](Mass.lean).
+   contributions via the slotwise partial functionals in
+   [SliceRank.lean](../Core/Algebra/SliceRank.lean). A vanishing product of cost $r$
+   therefore implies $M(T,\mathrm{full})\ge(q-1)q^{dL^2-r}$. See [Mass.lean](Mass.lean).
 3. For a uniform linear functional $c$, the expected full sum of
    $c\circ B$ equals $(q-1)$ times the number of common zeros of $B$.
    [Projection.lean](Projection.lean) and [Lower.lean](Lower.lean)

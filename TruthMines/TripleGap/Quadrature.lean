@@ -15,7 +15,7 @@ namespace TruthMines.TripleGap
 open Finset Function Real
 open scoped Classical
 
-open EvenSums OddSums
+open TruthMines.Core.InformationTheory.SubsetSum
 
 private theorem disk {h x y : ℝ} (hh : 0 ≤ h) (he : x^2+y^2 ≤ h^2) :
     (3-4*r)*((h+x)^2+(h+y)^2) ≤ (3+4*r)*((h-x)^2+(h-y)^2) := by

@@ -11,7 +11,7 @@ prefix that makes the cell lose at least its entire surcharge. Summing
 over those choices bounds the next increment using slightly longer words.
 -/
 
-open TruthMines.CernyCubicResetBound Finset
+open TruthMines.Core.Automata Finset
 
 namespace TruthMines.TripleRendezvous.Pricing
 

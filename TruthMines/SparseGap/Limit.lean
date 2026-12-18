@@ -14,7 +14,7 @@ identifies the limiting mean.
 
 namespace TruthMines.SparseGap
 
-open Polynomial Finset Real MeasureTheory Filter SparseLehmer
+open Polynomial Finset Real MeasureTheory Filter Core.NumberTheory.MahlerMeasure.LogKernel
 open scoped Topology
 
 private lemma almost_ne {P : ℂ[X]} (hp : P ≠ 0) :

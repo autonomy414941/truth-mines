@@ -9,7 +9,7 @@ on the table is the number of labels times the maximum coefficient,
 independent of the number of states.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.TransitiveReset
 

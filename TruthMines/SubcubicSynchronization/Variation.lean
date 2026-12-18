@@ -10,7 +10,7 @@ a linear inequality in the moment, which we can solve on a sufficiently
 short quadratic time interval.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.SubcubicSynchronization
 

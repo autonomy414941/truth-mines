@@ -11,9 +11,9 @@ public import TruthMines.AngularLehmer.Angles
 namespace TruthMines.AngularLehmer
 
 open scoped Classical ComplexConjugate
-open Finset PowerSeries MahlerCount
+open Finset PowerSeries Core.NumberTheory.MahlerMeasure.SeriesFilter
 
-open SparseLehmer (phase)
+open Core.NumberTheory.MahlerMeasure.LogKernel (phase)
 
 variable {P Q : Polynomial ℤ} {k d : ℕ} {z : Fin d → ℂ}
 

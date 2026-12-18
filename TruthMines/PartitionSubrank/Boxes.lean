@@ -5,7 +5,7 @@ import TruthMines.PartitionSubrank.Box
 Build a whole s-dimensional subspace when the last slot of a cut is reached. -/
 
 open Finset Module
-open TruthMines.PartitionStability
+open TruthMines.Core.Algebra.PartitionRank
 
 namespace TruthMines.PartitionSubrank
 noncomputable section

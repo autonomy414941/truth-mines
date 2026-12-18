@@ -44,10 +44,10 @@ and growing additive gap addressed here.
 
 ## Definitions and degeneration
 
-[Quartic.lean](Quartic.lean) works in the ordinary multivariate polynomial
-ring. A strength decomposition groups homogeneous products by the two
+[Core/Algebra/PolynomialStrength.lean](../Core/Algebra/PolynomialStrength.lean) and [Quartic.lean](Quartic.lean) work in the ordinary multivariate polynomial
+ring. A strength decomposition (`Quartic.Splits`) groups homogeneous products by the two
 possible unordered degree splits, $(1,3)$ and $(2,2)$. The minimum is taken
-over their total number. `BorderAtMost` says that every polynomial equation
+over their total number (`Quartic.strength`). `Quartic.BorderAtMost` says that every polynomial equation
 in monomial coefficients valid on the bounded-strength locus is valid at
 the given form. This describes its Zariski closure. Every equation uses
 finitely many coefficients, and coefficients outside degree four vanish

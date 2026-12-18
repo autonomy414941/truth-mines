@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.TotallyPadic.Hensel
+public import TruthMines.Core.NumberTheory.TotallyPadic.Hensel
 
 /-!
 # An inverse map on totally p-adic units
@@ -13,7 +13,7 @@ Modulo p the p-1 nonzero residue classes are simple roots.
 
 namespace TruthMines.Fili
 
-open TotallyPadic Polynomial Finset
+open Core.NumberTheory.TotallyPadic Polynomial Finset
 open scoped Classical
 
 def half (p : ℕ) := (p-1)/2
@@ -43,10 +43,10 @@ private lemma unit_residue (b : ℤ_[p]) (r : (ZMod p)ˣ) :
     apply norm_one_of_residue
     simp [unitPoly, derivative_X_pow, derivative_mul, ha, hm, r.ne_zero]
   have he : ‖aeval a (unitPoly p b)‖ < ‖aeval a (derivative (unitPoly p b))‖ ^ 2 := by
-    rw [hd, one_pow, TotallyPadic.norm_lt_one_iff_residue_zero]
+    rw [hd, one_pow, norm_lt_one_iff_residue_zero]
     simp [unitPoly, ha, ZMod.pow_card_sub_one_eq_one r.ne_zero]
   obtain ⟨z,hz,hza,_⟩ := hensels_lemma he
-  rw [hd, TotallyPadic.norm_lt_one_iff_residue_zero, map_sub, sub_eq_zero, ha] at hza
+  rw [hd, norm_lt_one_iff_residue_zero, map_sub, sub_eq_zero, ha] at hza
   exact ⟨z, by simpa [unitPoly, sub_eq_zero] using hz, hza⟩
 
 lemma unit_split (b : ℤ_[p]) {z : PadicAlgCl p}

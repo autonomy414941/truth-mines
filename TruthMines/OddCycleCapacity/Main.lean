@@ -10,7 +10,7 @@ but use different numbers of fixed letters on different branches.
 
 noncomputable section
 
-open SimpleGraph TruthMines.ShannonCapacitySevenCycle
+open SimpleGraph TruthMines.Core.Combinatorics
 namespace TruthMines.OddCycleCapacity
 
 variable {k : ℕ}

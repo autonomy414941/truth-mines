@@ -13,7 +13,7 @@ larger set from above. The additive approximation to the group mean
 is sufficiently accurate to distinguish the two cardinalities.
 -/
 
-open Finset TruthMines.CernyCubicResetBound TruthMines.TransitiveReset
+open Finset TruthMines.Core.Automata TruthMines.TransitiveReset
 
 namespace TruthMines.SubcubicSynchronization
 

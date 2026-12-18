@@ -15,7 +15,7 @@ namespace TruthMines.OddCosine
 open Finset Function Real
 open scoped Classical ComplexConjugate
 
-open EvenSums OddSums
+open TruthMines.Core.InformationTheory.SubsetSum
 
 def LCos (s : ℕ) : ℝ :=
   1 + 2 * (s : ℝ) * rCos s / ((s : ℝ) + 1)

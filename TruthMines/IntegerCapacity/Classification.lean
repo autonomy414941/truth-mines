@@ -4,7 +4,7 @@ noncomputable section
 
 open Finset SimpleGraph
 open scoped Classical
-open TruthMines.FractionLattices TruthMines.ShannonCapacitySevenCycle
+open TruthMines.FractionLattices TruthMines.Core.Combinatorics
 namespace TruthMines.IntegerCapacity
 
 

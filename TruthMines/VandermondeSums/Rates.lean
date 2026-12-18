@@ -1,8 +1,7 @@
 module
 
 public import TruthMines.VandermondeSums.Moments
-public import TruthMines.EvenSums.Finite
-public import TruthMines.OddSums.Packing
+public import TruthMines.Core.InformationTheory.SubsetSumPacking
 public import TruthMines.BinarySidon.Typical
 
 /-!
@@ -18,7 +17,7 @@ namespace TruthMines.VandermondeSums
 open Finset Function Real Filter
 open scoped Classical
 
-open EvenSums OddSums
+open TruthMines.Core.InformationTheory.SubsetSum
 
 theorem base_zero : base 0 = 1 := by
   simp [base]
@@ -128,34 +127,6 @@ theorem VQ_even_upper {s m a b : ℕ} (hs : 1 ≤ s) {A : Type} [Fintype A]
     unfold simple bad VQ
     exact sum_filter_add_sum_filter_not (hits s f) Injective (vValue s m g)
   linarith
-
-private theorem digit_add_bit_eq_delta {s b : ℕ} {A : Type} (j : Slots s)
-    (g : A → Word b) (u : Tuple s A) (k : Fin b) :
-    (digit j g u k).val + bit j.1 (g (u j) k) = (delta g u k).val := by
-  have hadd : (digit j g u k).val + bit j.1 (g (u j) k) =
-      ∑ i : Slots s, bit i.1 (g (u i) k) := by
-    unfold digit
-    exact sum_erase_add univ (fun i ↦ bit i.1 (g (u i) k)) (mem_univ j)
-  have htrue : (∑ l : Fin s, bit true (g (u (true, l)) k)) = row g u true k := by
-    unfold row bit
-    apply sum_congr rfl
-    intro l _
-    cases g (u (true, l)) k <;> rfl
-  have hfalse : (∑ l : Fin s, bit false (g (u (false, l)) k)) + row g u false k = s := by
-    unfold row
-    rw [← sum_add_distrib]
-    refine (sum_congr rfl (g := fun _ ↦ 1) ?_).trans (by simp)
-    intro l _
-    unfold bit
-    cases g (u (false, l)) k <;> decide
-  have hsum : (∑ i : Slots s, bit i.1 (g (u i) k)) + row g u false k =
-      row g u true k + s := by
-    rw [Fintype.sum_prod_type, Fintype.sum_bool]
-    dsimp
-    omega
-  have hr := row_le g u false k
-  simp only [delta]
-  omega
 
 private theorem prod_fin_le_pow {b : ℕ} {M : ℝ} (hM0 : 0 ≤ M) (w : Fin b → ℝ)
     (hw0 : ∀ k, 0 ≤ w k) (hw : ∀ k, w k ≤ M) :

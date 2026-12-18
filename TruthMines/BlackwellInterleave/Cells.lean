@@ -21,6 +21,7 @@ namespace TruthMines.BMC.Corner.Interleave
 
 open Finset Filter Real
 open scoped Classical
+open TruthMines.Core.InformationTheory.UniformAverage
 
 abbrev Hub := Fin 9
 abbrev Thin := Fin 6

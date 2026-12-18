@@ -23,7 +23,7 @@ namespace TruthMines.VandermondeSums
 open Finset Function Real
 open scoped Classical
 
-open EvenSums OddSums
+open TruthMines.Core.InformationTheory.SubsetSum
 
 /-- Telescoping logarithmic increment bound for `base`. -/
 theorem log_base_add_sub_le (s m : ℕ) :

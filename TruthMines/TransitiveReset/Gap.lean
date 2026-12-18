@@ -9,7 +9,7 @@ both the cost of all eliminations and the orbit of the union of
 two overlapping subsets below the first cutoff.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.TransitiveReset
 

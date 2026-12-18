@@ -13,7 +13,7 @@ injectivity assumption on the words or rationality assumption on the
 masses.
 -/
 
-open Matrix Finset TruthMines.CernyCubicResetBound
+open Matrix Finset TruthMines.Core.Automata
 
 namespace TruthMines.SubcubicSynchronization
 

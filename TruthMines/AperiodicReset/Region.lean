@@ -1,4 +1,4 @@
-import TruthMines.AvoidingThreshold.Protected
+import TruthMines.Core.Automata.Basic
 
 /-!
 # Absorbing states outside a closed set
@@ -8,7 +8,7 @@ The hypotheses on that region allow its complement to have arbitrary
 internal dynamics.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.AperiodicReset
 

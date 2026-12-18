@@ -18,6 +18,8 @@ noncomputable section
 namespace TruthMines.BMC
 
 open Filter Real Corner Corner.Interleave
+open TruthMines.Core.InformationTheory.UniformAverage
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 
 variable {A B : Type} {k n : ℕ} {f : A → B → B} {g : A → B → A}
 

@@ -11,7 +11,7 @@ public import TruthMines.AngularLehmer.Binomial
 namespace TruthMines.AngularLehmer
 
 open scoped Classical ComplexConjugate
-open Finset PowerSeries MahlerCount
+open Finset PowerSeries Core.NumberTheory.MahlerMeasure.SeriesFilter
 
 private structure Record (U V : Series) (e : ℕ → ℤ) (b : ℕ) : Prop where
   realized : Realized V

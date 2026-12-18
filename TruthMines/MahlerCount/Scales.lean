@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.MahlerCount.Large
+public import TruthMines.Core.NumberTheory.MahlerMeasure.RootFilter
 
 /-!
 # Choosing an economical radial threshold by summing over scales
@@ -11,7 +11,7 @@ public import TruthMines.MahlerCount.Large
 noncomputable section
 namespace TruthMines.MahlerCount
 open scoped Classical ComplexConjugate
-open Finset PowerSeries
+open Finset PowerSeries Core.NumberTheory.MahlerMeasure.SeriesFilter
 
 
 def scale (N j : ℕ) := N^(2^j)

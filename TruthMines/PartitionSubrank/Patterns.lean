@@ -5,7 +5,7 @@ import TruthMines.PartitionSubrank.Subsets
 Columns sharing a label share all polynomial variables of that vector. -/
 
 open Finset MvPolynomial
-open TruthMines.PartitionStability
+open TruthMines.Core.Algebra.PartitionRank
 
 namespace TruthMines.PartitionSubrank
 noncomputable section

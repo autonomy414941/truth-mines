@@ -1,3 +1,4 @@
+import Mathlib.Tactic.Ring
 import TruthMines.AperiodicReset.Routes
 import TruthMines.AperiodicReset.Packing
 
@@ -9,7 +10,7 @@ The remaining charges are the ordinary greedy charges j+1 capped at
 triangular tail beyond d.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.AperiodicReset
 

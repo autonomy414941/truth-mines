@@ -17,7 +17,7 @@ leading coefficient and roots at zero.
 noncomputable section
 namespace TruthMines.MahlerCount
 open scoped Classical ComplexConjugate
-open Finset PowerSeries
+open Finset PowerSeries Core.NumberTheory.MahlerMeasure.SeriesFilter
 
 
 open Filter

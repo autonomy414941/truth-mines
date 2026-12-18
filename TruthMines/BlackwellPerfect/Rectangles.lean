@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.BlackwellPerfect.Budget
-public import TruthMines.BinaryMultiplyingChannel.Protocol
 
 /-!
 # Lower bound on the overlap of two path amplitudes
@@ -21,7 +20,8 @@ namespace TruthMines.BMC.Perfect
 open Finset Filter Real
 open scoped Classical
 
-open Converse (freq freq_nonneg freq_le sum_bits sum_parts part group extend group_extend)
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.History
 
 variable {A B I J : Type} [Fintype A] [Fintype B]
 

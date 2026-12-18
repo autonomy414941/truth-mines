@@ -9,7 +9,7 @@ same incidence count. Thus an additive cost averaged over all
 positions is the sum of the color means on the initial set.
 -/
 
-open Finset TruthMines.CernyCubicResetBound TruthMines.TransitiveReset
+open Finset TruthMines.Core.Automata TruthMines.TransitiveReset
 
 namespace TruthMines.OrbitReset
 

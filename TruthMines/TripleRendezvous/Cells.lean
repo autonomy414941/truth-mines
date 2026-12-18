@@ -11,7 +11,7 @@ in a graph containing all the two-element preimages. Weights two and one
 then give a linear equation that cannot persist until a reset.
 -/
 
-open TruthMines.CernyCubicResetBound Finset
+open TruthMines.Core.Automata Finset
 
 namespace TruthMines.TripleRendezvous
 

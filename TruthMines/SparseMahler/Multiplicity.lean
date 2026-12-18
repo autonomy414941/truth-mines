@@ -2,6 +2,7 @@ module
 
 public import Mathlib.Analysis.Complex.Polynomial.Basic
 public import Mathlib.Algebra.Polynomial.Derivative
+public import TruthMines.Core.NumberTheory.MahlerMeasure.RootFilter
 import Mathlib.Tactic.Ring
 
 /-!
@@ -18,11 +19,7 @@ at every order.
 namespace TruthMines.SparseMahler
 
 open Polynomial Finset
-
-abbrev overC (P : ℤ[X]) := P.map (Int.castRingHom ℂ)
-
-lemma overC_ne_zero {P : ℤ[X]} (hp : P ≠ 0) : overC P ≠ 0 :=
-  Polynomial.map_ne_zero_iff (f := Int.castRingHom ℂ) Int.cast_injective |>.mpr hp
+open Core.NumberTheory.MahlerMeasure.SeriesFilter (overC overC_ne_zero)
 
 lemma eval_overC (P : ℤ[X]) (z : ℂ) :
     eval z (overC P) = ∑ i ∈ P.support, (P.coeff i : ℂ) * z ^ i := by

@@ -11,7 +11,7 @@ optimality constraints eliminate the word lengths with explicit
 nonnegative weights.
 -/
 
-open TruthMines.CernyCubicResetBound Finset
+open TruthMines.Core.Automata Finset
 
 namespace TruthMines.CompressWithAnother
 

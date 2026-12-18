@@ -14,7 +14,7 @@ survives with magnitude at least one.
 
 namespace TruthMines.SparseGap
 
-open Finset Real SparseLehmer
+open Finset Real Core.NumberTheory.MahlerMeasure.LogKernel
 open scoped ComplexConjugate
 
 variable {ι : Type*} {s : Finset ι} {a : ι → ℕ} {c : ι → ℂ} {i : ι}

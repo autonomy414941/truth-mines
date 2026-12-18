@@ -7,7 +7,7 @@ noncomputable section
 
 open scoped Classical
 open Finset SimpleGraph Real TruthMines.Switching
-open TruthMines.ShannonCapacitySevenCycle
+open TruthMines.Core.Combinatorics
 namespace TruthMines.CapacityLift.Wheel
 
 theorem upper_wheel : orCapacity graph ≤ 1 + √5 := by

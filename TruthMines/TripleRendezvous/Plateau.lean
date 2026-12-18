@@ -10,7 +10,7 @@ dimensions, then summing over the remaining deficiency levels, gives the quadrat
 estimate of Gonze and Jungers with an arbitrary starting time.
 -/
 
-open TruthMines.CernyCubicResetBound
+open TruthMines.Core.Automata
 open Finset Module
 
 namespace TruthMines.TripleRendezvous

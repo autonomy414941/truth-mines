@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.BinaryMultiplyingChannel.Protocol
+public import TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 
 /-!
 # Perfect exchanges and public branching
@@ -18,6 +18,7 @@ namespace TruthMines.BMC.Feedback
 
 open Finset Filter Real
 open scoped Classical
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 
 variable {A B C D X Y : Type} {k l m n : ℕ}
 

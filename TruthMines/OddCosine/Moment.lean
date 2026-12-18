@@ -15,7 +15,7 @@ namespace TruthMines.OddCosine
 open Finset Function Real
 open scoped Classical ComplexConjugate
 
-open EvenSums OddSums
+open TruthMines.Core.InformationTheory.SubsetSum
 
 abbrev Probe (s a b : ℕ) := Points s a × (Fin b → Mode s)
 

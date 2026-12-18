@@ -49,7 +49,7 @@ theorem ties_card_eq_dp (q k : ℕ) : (ties q k).card = tiesCardDP q k := by
     cases k with
     | zero => exact ties_zero 0
     | succ k =>
-      have hempty : IsEmpty (EvenSums.Tuple (k + 1) (Fin 0)) :=
+      have hempty : IsEmpty (Core.InformationTheory.SubsetSum.Tuple (k + 1) (Fin 0)) :=
         ⟨fun v ↦ (v (true, 0)).elim0⟩
       simp [ties, tiesCardDP]
   | succ q ih =>

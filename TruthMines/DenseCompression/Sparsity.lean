@@ -1,4 +1,3 @@
-import TruthMines.AvoidingThreshold.Images
 import TruthMines.DenseCompression.Growth
 import TruthMines.TripleRendezvous.EdgeCounts
 
@@ -11,7 +10,7 @@ image we get a much smaller internal degree by steering from the complement
 of the high-degree vertices before applying the word giving that image.
 -/
 
-open Finset TruthMines.CernyCubicResetBound TruthMines.TripleRendezvous
+open Finset TruthMines.Core.Automata TruthMines.TripleRendezvous
 open scoped Classical
 
 namespace TruthMines.DenseCompression
@@ -46,8 +45,8 @@ lemma degree_bound (hsc : A.IsStronglyConnected) (hm : S.card + m = Fintype.card
     (hn : m < Fintype.card Q) (hs : A.IsMergeIndependent T S) (ht : t+m ≤ T) (x : Q) :
     #(neighbors (A.AreMergedWithin t) univ x) ≤ m := by
   obtain ⟨z, hz⟩ := card_pos.mp (show 0 < S.card by omega)
-  obtain ⟨w, hw, hx⟩ := AvoidingThreshold.steer A x S ⟨z, hz, hsc z x⟩
-  obtain ⟨he, hi⟩ := shift (t := t) (w := w) hs (by omega)
+  obtain ⟨w, hw, hx⟩ := A.steer x S ⟨z, hz, hsc z x⟩
+  obtain ⟨he, hi⟩ := A.isMergeIndependent_image_shift (t := t) (w := w) hs (by omega)
   refine le_trans (card_le_card ?_) (small_diff (S := A.image S w) univ (m := m) (by omega))
   intro y hy
   exact mem_sdiff.mpr ⟨mem_univ _, fun h => hi x hx y h
@@ -97,7 +96,7 @@ lemma stable_degree (hsc : A.IsStronglyConnected)
   obtain ⟨z, hz⟩ := card_pos.mp (show 0 < B.card by omega)
   intro x hx
   obtain ⟨y, _, rfl⟩ := A.mem_image.mp hx
-  obtain ⟨u, hu, hy⟩ := AvoidingThreshold.steer A y B ⟨z, hz, hsc z y⟩
+  obtain ⟨u, hu, hy⟩ := A.steer y B ⟨z, hz, hsc z y⟩
   obtain ⟨a, ha, rfl⟩ := A.mem_image.mp hy
   let Y := A.image univ (u ++ w)
   let N := neighbors (A.AreMergedWithin t) (A.image univ w) (A.eval (A.eval a u) w)

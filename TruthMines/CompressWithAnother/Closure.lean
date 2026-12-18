@@ -1,5 +1,5 @@
 import TruthMines.CompressWithAnother.PairCount
-import TruthMines.CernyCubicResetBound.MergeGraphsAndBlockCap
+import TruthMines.Core.Automata.MergeGraph
 
 /-!
 # Transporting closures under a letter
@@ -10,7 +10,7 @@ with an extra time allowance of `P` for the originating word. Thus all the
 short images are available for comparison even at the initial step.
 -/
 
-open TruthMines.CernyCubicResetBound TruthMines.TripleRendezvous Finset
+open TruthMines.Core.Automata TruthMines.TripleRendezvous Finset
 open scoped Classical
 
 namespace TruthMines.CompressWithAnother

@@ -17,6 +17,7 @@ on the polynomial being compressed.
 namespace TruthMines.SparseGap
 
 open Polynomial Finset Real SparseMahler
+open Core.NumberTheory.MahlerMeasure.SeriesFilter (overC overC_ne_zero)
 
 private lemma log_gap {P : ℤ[X]} (h : 1 < (overC P).mahlerMeasure) :
     1 / (10^19 * (#P.support : ℝ)^6) ≤ log (overC P).mahlerMeasure := by

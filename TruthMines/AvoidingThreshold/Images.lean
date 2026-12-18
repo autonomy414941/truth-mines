@@ -1,4 +1,4 @@
-import TruthMines.CernyCubicResetBound.PinFranklAndAvoiding
+import TruthMines.Core.Automata.Krylov
 
 /-!
 # Comparing images to shorten an avoiding word
@@ -9,41 +9,11 @@ a short path from the removed set to `q` forces a collision in the
 original image, as long as the longer word still covers `q`.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.AvoidingThreshold
 
 variable {Q α : Type*} [Fintype Q] [DecidableEq Q] {A : Automaton Q α} {q : Q} {T : ℕ}
-
-/-- A path from a set to a reachable target needs at most one step per missing state. -/
-lemma steer (A : Automaton Q α) (q : Q) (X : Finset Q)
-    (hx : ∃ x ∈ X, ∃ u, A.eval x u = q) :
-    ∃ u : List α, u.length + #X ≤ Fintype.card Q ∧ q ∈ A.image X u := by
-  by_cases hq : q ∈ X
-  · exact ⟨[], by simpa using card_le_univ X, by simpa⟩
-  have hex : ∃ x ∈ X, ∃ a : α, A.step x a ∉ X := by
-    by_contra! h
-    obtain ⟨x,hx,u,hu⟩ := hx
-    apply hq
-    rw [← hu]
-    clear hu
-    induction u generalizing x with
-    | nil => exact hx
-    | cons a u ih => exact ih _ (h x hx a)
-  obtain ⟨x,hx',a,ha⟩ := hex
-  have he : #(insert (A.step x a) X) = #X+1 := card_insert_of_notMem ha
-  have hsub : X ⊆ insert (A.step x a) X := subset_insert _ _
-  have hx'' := hx.imp fun _ h => And.intro (hsub h.1) h.2
-  obtain ⟨u,hu,hy⟩ := steer A q _ hx''
-  rw [he] at hu
-  obtain ⟨y,hy,hyq⟩ := A.mem_image.mp hy
-  rcases mem_insert.mp hy with rfl | hy
-  · exact ⟨a :: u, by rw [List.length_cons]; omega, A.mem_image.mpr ⟨x,hx',hyq⟩⟩
-  · exact ⟨u, by omega, A.mem_image.mpr ⟨y,hy,hyq⟩⟩
-termination_by Fintype.card Q - #X
-decreasing_by
-  have := card_le_univ (insert (A.step x a) X)
-  omega
 
 /-- The points of the current image that can still reach `q`. -/
 noncomputable def live (A : Automaton Q α) (q : Q) (w : List α) : Finset Q :=
@@ -116,7 +86,7 @@ lemma compare_images (h : ∀ z : List α, z.length ≤ T → q ∈ A.image univ
   have hc : #X + #(live A q (v ++ w)) = #(live A q w) := card_sdiff_add_card_eq_card hsub
   have hv := live_card_append A q v w
   obtain ⟨x,hx⟩ := card_pos.mp (by omega : 0 < #X)
-  obtain ⟨u,hu,he⟩ := steer A q X ⟨x,hx,(mem_live.mp (mem_sdiff.mp hx).1).2⟩
+  obtain ⟨u,hu,he⟩ := A.steer q X ⟨x,hx,(mem_live.mp (mem_sdiff.mp hx).1).2⟩
   refine ⟨u,by omega,?_⟩
   have hq := h (v ++ w ++ u) (by simp only [List.length_append]; omega)
   have hy := live_append A q (v ++ w) u (mem_live.mpr ⟨hq,[],rfl⟩)

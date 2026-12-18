@@ -1,3 +1,5 @@
+import TruthMines.Core.Verification.SignedKernelSoundness
+import TruthMines.Core.Verification.TrigHornerSoundness
 import TruthMines.UlrichBundleRankBounds.WhitneyChernIdentity
 import Mathlib.Data.Int.ModEq
 import Mathlib.Tactic.NormNum
@@ -27,7 +29,7 @@ This module builds two layers atop `WhitneyChernIdentity.lean`:
      `kCBound = 2^464` guaranteeing zero cross-limb carry, and proves end-to-end soundness
      (`checkKCertFast_sound`, `checkBatch_sound`) connecting pure-kernel `decide` certificates to
      `ulrichChern (r : ℚ) (D : ℚ) j` for **every** `D ≥ b`.
-   * Represents fixed-degree scalar recurrences over `SInt := Bool × ℕ` and proves end-to-end
+   * Represents fixed-degree scalar recurrences over `TruthMines.KernelFixedPoint.SInt` and proves end-to-end
      soundness (`checkScalarCert_sound`, `checkScalarBatch_sound`) combining Chern positivity
      (`C_j(r, D) ≥ 0`), rank vanishing (`C_j(r, D) = 0` for `r < j`), and integral Chow degree
      integrality (`D · C_j(r, D) ∈ ℤ`).
@@ -1736,48 +1738,88 @@ theorem checkBatch_sound {baseD scaleP : ℕ} {Ps : List KPoly} {batch : List (�
     · exact checkKCertFast_sound hbase hPs hx_ok
     · exact ih hbatch y hrest
 
-/-! ## Scalar Fixed-Degree Engine (`SInt := Bool × ℕ`) with Integral Chow Divisibility -/
+/-! ## Scalar Fixed-Degree Engine (`SInt`) with Integral Chow Divisibility -/
 
-abbrev SInt := Bool × ℕ
+open TruthMines.KernelFixedPoint TruthMines.Core.Verification.SignedKernel
 
-def sZero : SInt := (false, 0)
+@[inline] def sIsZero (a : SInt) : Bool :=
+  Nat.beq a.mag 0
 
-def sToInt (a : SInt) : ℤ :=
-  if a.1 then -(a.2 : ℤ) else (a.2 : ℤ)
+@[inline] def sIsNeg (a : SInt) : Bool :=
+  a.neg && !(Nat.beq a.mag 0)
 
-def sAdd (a b : SInt) : SInt :=
-  match a.1 == b.1 with
-  | true => (a.1, a.2 + b.2)
-  | false =>
-      if b.2 ≤ a.2 then (a.1, a.2 - b.2)
-      else (b.1, b.2 - a.2)
+def sExactDivNat? (a : SInt) (d : Nat) : Option SInt :=
+  if Nat.beq (Nat.mod a.mag d) 0 then
+    withStrictSInt ⟨a.neg, Nat.div a.mag d⟩ some
+  else
+    none
 
-def sMul (a b : SInt) : SInt :=
-  (xor a.1 b.1, a.2 * b.2)
+@[simp] private theorem sZero_toInt : sZero.toInt = 0 := by
+  have h : ((sZero.toInt : ℤ) : ℝ) = ((0 : ℤ) : ℝ) := by simp [cast_sInt_toInt]
+  exact_mod_cast h
 
-theorem sToInt_zero : sToInt sZero = 0 := rfl
+@[simp] private theorem sOfNat_toInt (n : Nat) : (sOfNat n).toInt = (n : ℤ) := by
+  have h : (((sOfNat n).toInt : ℤ) : ℝ) = ((n : ℤ) : ℝ) := by simp [cast_sInt_toInt]
+  exact_mod_cast h
 
-theorem sToInt_add (a b : SInt) : sToInt (sAdd a b) = sToInt a + sToInt b := by
+@[simp] private theorem sAdd_toInt (a b : SInt) : (sAdd a b).toInt = a.toInt + b.toInt := by
+  have h : (((sAdd a b).toInt : ℤ) : ℝ) = ((a.toInt + b.toInt : ℤ) : ℝ) := by
+    push_cast; simp [cast_sInt_toInt, sAdd_toReal]
+  exact_mod_cast h
+
+@[simp] private theorem sMul_toInt (a b : SInt) : (sMul a b).toInt = a.toInt * b.toInt := by
+  have h : (((sMul a b).toInt : ℤ) : ℝ) = ((a.toInt * b.toInt : ℤ) : ℝ) := by
+    push_cast; simp [cast_sInt_toInt, sMul_toReal]
+  exact_mod_cast h
+
+@[simp] private theorem sMulNat_toInt (a : SInt) (n : Nat) :
+    (sMulNat a n).toInt = a.toInt * (n : ℤ) := by
+  have h : (((sMulNat a n).toInt : ℤ) : ℝ) = ((a.toInt * (n : ℤ) : ℤ) : ℝ) := by
+    push_cast; simp [cast_sInt_toInt, sMulNat_toReal]
+  exact_mod_cast h
+
+@[simp] private theorem sInt_toInt_natAbs (a : SInt) : a.toInt.natAbs = a.mag := by
   rcases a with ⟨sa, na⟩
-  rcases b with ⟨sb, nb⟩
-  cases sa <;> cases sb <;> by_cases h : nb ≤ na <;> simp [sAdd, sToInt, h] <;> omega
+  cases sa <;> simp [SInt.toInt]
 
-theorem sToInt_mul (a b : SInt) : sToInt (sMul a b) = sToInt a * sToInt b := by
+private theorem sIsZero_iff (a : SInt) : sIsZero a = true ↔ a.toInt = 0 := by
   rcases a with ⟨sa, na⟩
-  rcases b with ⟨sb, nb⟩
-  cases sa <;> cases sb <;> simp [sMul, sToInt]
+  cases sa <;> simp [sIsZero, SInt.toInt]
 
-theorem sToInt_natAbs (a : SInt) : (sToInt a).natAbs = a.2 := by
+private theorem sIsNeg_iff (a : SInt) : sIsNeg a = true ↔ a.toInt < 0 := by
   rcases a with ⟨sa, na⟩
-  cases sa <;> simp [sToInt]
+  cases sa
+  · simp [sIsNeg, SInt.toInt]
+  · simp only [sIsNeg, SInt.toInt, Bool.true_and, Bool.not_eq_true', nat_beq_def,
+      beq_eq_false_iff_ne, ↓reduceIte]
+    omega
+
+private theorem sExactDivNat?_some {a q : SInt} {d : Nat} (h : sExactDivNat? a d = some q) :
+    a.toInt = (d : ℤ) * q.toInt := by
+  have hmod : a.mag % d = 0 := by
+    by_contra hne
+    simp [sExactDivNat?, nat_beq_def, nat_mod_def, hne] at h
+  have hq : ⟨a.neg, a.mag / d⟩ = q := by
+    simpa [sExactDivNat?, nat_beq_def, nat_mod_def, nat_div_def, hmod, withStrictSInt_eq] using h
+  subst hq
+  have hdiv : d * (a.mag / d) = a.mag := by
+    have hdm := Nat.div_add_mod a.mag d
+    omega
+  rcases a with ⟨sa, na⟩
+  dsimp at hdiv ⊢
+  cases sa
+  · simp only [SInt.toInt, Bool.false_eq_true, ↓reduceIte]
+    exact_mod_cast hdiv.symm
+  · simp only [SInt.toInt, ↓reduceIte]
+    have hz : (d : ℤ) * ((na / d : Nat) : ℤ) = (na : ℤ) := by exact_mod_cast hdiv
+    linarith
 
 def scalarVerifySumLoop (D j : ℕ) : ℕ → List ℕ → List SInt → SInt → SInt
   | _, _, [], acc => acc
   | i, c :: cs, p :: ps, acc =>
       let e := j - i
-      let nd : SInt := (e % 2 == 1, D ^ e)
-      let prod := sMul nd p
-      let term : SInt := (prod.1, c * prod.2)
+      let nd : SInt := ⟨e % 2 == 1, D ^ e⟩
+      let term : SInt := sMulNat (sMul nd p) c
       scalarVerifySumLoop D j (i + 1) cs ps (sAdd acc term)
   | _, [], _ :: _, acc => acc
 
@@ -1785,9 +1827,9 @@ def verifyScalarPowerSumsAux (D scaleP : ℕ) (Ps : List SInt) : ℕ → List SI
   | _, [] => true
   | j, _ :: rest =>
       let row := pascalRow (j + 1)
-      let init : SInt := (j % 2 == 0, scaleP)
+      let init : SInt := ⟨j % 2 == 0, scaleP⟩
       let diff := scalarVerifySumLoop D j 0 row (Ps.take (j + 1)) init
-      (diff.2 == 0) && verifyScalarPowerSumsAux D scaleP Ps (j + 1) rest
+      sIsZero diff && verifyScalarPowerSumsAux D scaleP Ps (j + 1) rest
 
 def verifyScalarPowerSums (D scaleP : ℕ) (Ps : List SInt) : Bool :=
   !Ps.isEmpty && decide (0 < scaleP) && verifyScalarPowerSumsAux D scaleP Ps 0 Ps
@@ -1795,11 +1837,11 @@ def verifyScalarPowerSums (D scaleP : ℕ) (Ps : List SInt) : Bool :=
 private theorem scalarVerifySumLoop_eval (D j : ℕ) :
     ∀ (i : ℕ) (cs : List ℕ) (ps : List SInt) (acc : SInt),
       (∀ idx < ps.length, cs[idx]? = some (Nat.choose (j + 1) (i + idx))) →
-      sToInt (scalarVerifySumLoop D j i cs ps acc) =
-        sToInt acc +
+      SInt.toInt (scalarVerifySumLoop D j i cs ps acc) =
+        SInt.toInt acc +
           ∑ idx ∈ Finset.range ps.length,
             (Nat.choose (j + 1) (i + idx) : ℤ) * (-(D : ℤ)) ^ (j - (i + idx)) *
-              sToInt (ps[idx]?.getD sZero) := by
+              SInt.toInt (ps[idx]?.getD sZero) := by
   intro i cs ps
   induction ps generalizing i cs with
   | nil => intro acc _; simp [scalarVerifySumLoop]
@@ -1813,33 +1855,28 @@ private theorem scalarVerifySumLoop_eval (D j : ℕ) :
       rw [ih (i + 1) csRest _ (fun idx hidx => by
         have := hCs (idx + 1) (by simp; omega)
         simpa [Nat.add_assoc, Nat.add_comm 1 idx] using this)]
-      rw [sToInt_add]
+      rw [sAdd_toInt]
       have hc_eq : c = Nat.choose (j + 1) i := by
         have := hCs 0 (by simp); simpa using this
-      have hnd_val : sToInt ((j - i) % 2 == 1, D ^ (j - i)) = (-(D : ℤ)) ^ (j - i) := by
+      have hnd_val : SInt.toInt ⟨(j - i) % 2 == 1, D ^ (j - i)⟩ = (-(D : ℤ)) ^ (j - i) := by
         set e := j - i
         rcases Nat.mod_two_eq_zero_or_one e with he0 | he1
         · obtain ⟨q, hq⟩ := Nat.dvd_of_mod_eq_zero he0
           have hbeq : (e % 2 == 1) = false := by simp [he0]
           have hpow : (-(D : ℤ)) ^ e = ((D ^ e : ℕ) : ℤ) := by
             rw [hq, pow_mul, neg_sq]; push_cast; ring
-          simp [sToInt, hbeq, hpow]
+          simp [SInt.toInt, hbeq, hpow]
         · have hbeq : (e % 2 == 1) = true := by simp [he1]
           have hodd : e = 2 * (e / 2) + 1 := by omega
           have hpow : (-(D : ℤ)) ^ e = -((D ^ e : ℕ) : ℤ) := by
             conv_lhs => rw [hodd, pow_add, pow_mul, neg_sq, pow_one]
             conv_rhs => rw [hodd]
             push_cast; ring
-          simp [sToInt, hbeq, hpow]
+          simp [SInt.toInt, hbeq, hpow]
       have hterm_val :
-          sToInt ((sMul ((j - i) % 2 == 1, D ^ (j - i)) p).1,
-            c * (sMul ((j - i) % 2 == 1, D ^ (j - i)) p).2) =
-          (Nat.choose (j + 1) i : ℤ) * (-(D : ℤ)) ^ (j - i) * sToInt p := by
-        set pr := sMul ((j - i) % 2 == 1, D ^ (j - i)) p
-        have hsc : sToInt (pr.1, c * pr.2) = (c : ℤ) * sToInt pr := by
-          rcases pr with ⟨sp, np⟩
-          cases sp <;> simp [sToInt]
-        rw [hsc, hc_eq, sToInt_mul, hnd_val]
+          SInt.toInt (sMulNat (sMul ⟨(j - i) % 2 == 1, D ^ (j - i)⟩ p) c) =
+          (Nat.choose (j + 1) i : ℤ) * (-(D : ℤ)) ^ (j - i) * SInt.toInt p := by
+        rw [sMulNat_toInt, sMul_toInt, hc_eq, hnd_val]
         ring
       simp only [List.length_cons]
       rw [hterm_val, Finset.sum_range_succ']
@@ -1847,10 +1884,10 @@ private theorem scalarVerifySumLoop_eval (D j : ℕ) :
       have hsum_eq :
           (∑ k ∈ Finset.range psRest.length,
             (Nat.choose (j + 1) (i + 1 + k) : ℤ) * (-(D : ℤ)) ^ (j - (i + 1 + k)) *
-              sToInt (psRest[k]?.getD sZero)) =
+              SInt.toInt (psRest[k]?.getD sZero)) =
           ∑ x ∈ Finset.range psRest.length,
             (Nat.choose (j + 1) (i + (x + 1)) : ℤ) * (-(D : ℤ)) ^ (j - (i + (x + 1))) *
-              sToInt ((p :: psRest)[x + 1]?.getD sZero) := by
+              SInt.toInt ((p :: psRest)[x + 1]?.getD sZero) := by
         refine Finset.sum_congr rfl fun x _ => ?_
         have : i + 1 + x = i + (x + 1) := by omega
         rw [this, List.getElem?_cons_succ]
@@ -1861,7 +1898,7 @@ theorem verifyScalarPowerSums_sound {D scaleP : ℕ} {Ps : List SInt}
     (hok : verifyScalarPowerSums D scaleP Ps = true) :
     0 < scaleP ∧
       ∀ j < Ps.length, ∃ pj, Ps[j]? = some pj ∧
-        (sToInt pj : ℚ) = (scaleP : ℚ) * ulrichPowerSum (D : ℚ) j := by
+        (SInt.toInt pj : ℚ) = (scaleP : ℚ) * ulrichPowerSum (D : ℚ) j := by
   unfold verifyScalarPowerSums at hok
   cases hne : Ps.isEmpty with
   | true => simp [hne] at hok
@@ -1875,7 +1912,7 @@ theorem verifyScalarPowerSums_sound {D scaleP : ℕ} {Ps : List SInt}
         ∀ m, j ≤ m → m < Ps.length →
           ∑ i ∈ Finset.range (m + 1),
             (Nat.choose (m + 1) i : ℤ) * (-(D : ℤ)) ^ (m - i) *
-              sToInt (Ps[i]?.getD sZero) = (-1 : ℤ) ^ m * (scaleP : ℤ) := by
+              SInt.toInt (Ps[i]?.getD sZero) = (-1 : ℤ) ^ m * (scaleP : ℤ) := by
       intro j rem
       induction rem generalizing j with
       | nil =>
@@ -1892,48 +1929,42 @@ theorem verifyScalarPowerSums_sound {D scaleP : ℕ} {Ps : List SInt}
           rw [htake] at hsplit
           have := congr_arg List.length hsplit
           simp at this
-        simp only [verifyScalarPowerSumsAux, Bool.and_eq_true, beq_iff_eq] at hrem
+        simp only [verifyScalarPowerSumsAux, Bool.and_eq_true] at hrem
         rcases hrem with ⟨hdiff0, hrest_ok⟩
         by_cases hmj : m = j
         · subst hmj
           have htake_len : (Ps.take (m + 1)).length = m + 1 := by
             simp [List.length_take, Nat.min_eq_left (by omega : m + 1 ≤ Ps.length)]
           have heval := scalarVerifySumLoop_eval D m 0 (pascalRow (m + 1)) (Ps.take (m + 1))
-            (m % 2 == 0, scaleP)
+            ⟨m % 2 == 0, scaleP⟩
             (fun idx hidx => by
               rw [htake_len] at hidx
               have hidx' : idx < m + 1 + 1 := Nat.lt_succ_of_lt hidx
               rw [pascalRow_eq_map_choose (m + 1), List.getElem?_map,
                 List.getElem?_range hidx']
               simp)
-          have hzero : sToInt (scalarVerifySumLoop D m 0 (pascalRow (m + 1))
-              (Ps.take (m + 1)) (m % 2 == 0, scaleP)) = 0 := by
-            set d := scalarVerifySumLoop D m 0 (pascalRow (m + 1))
-              (Ps.take (m + 1)) (m % 2 == 0, scaleP)
-            change d.2 = 0 at hdiff0
-            rcases d with ⟨sd, nd⟩
-            dsimp at hdiff0
-            subst hdiff0
-            cases sd <;> rfl
+          have hzero : SInt.toInt (scalarVerifySumLoop D m 0 (pascalRow (m + 1))
+              (Ps.take (m + 1)) ⟨m % 2 == 0, scaleP⟩) = 0 :=
+            (sIsZero_iff _).mp hdiff0
           rw [hzero, htake_len] at heval
-          have hinit_val : sToInt (m % 2 == 0, scaleP) = -((-1 : ℤ) ^ m * (scaleP : ℤ)) := by
+          have hinit_val : SInt.toInt ⟨m % 2 == 0, scaleP⟩ = -((-1 : ℤ) ^ m * (scaleP : ℤ)) := by
             rcases Nat.mod_two_eq_zero_or_one m with hm0 | hm1
             · obtain ⟨q, hq⟩ := Nat.dvd_of_mod_eq_zero hm0
               have hbeq : (m % 2 == 0) = true := by simp [hm0]
               have hpow : (-1 : ℤ) ^ m = 1 := by rw [hq, pow_mul]; norm_num
-              simp [sToInt, hbeq, hpow]
+              simp [SInt.toInt, hbeq, hpow]
             · have hbeq : (m % 2 == 0) = false := by simp [hm1]
               have hodd : m = 2 * (m / 2) + 1 := by omega
               have hpow : (-1 : ℤ) ^ m = -1 := by rw [hodd, pow_add, pow_mul]; norm_num
-              simp [sToInt, hbeq, hpow]
+              simp [SInt.toInt, hbeq, hpow]
           rw [hinit_val] at heval
           have hsum_take :
               (∑ idx ∈ Finset.range (m + 1),
                 (Nat.choose (m + 1) (0 + idx) : ℤ) * (-(D : ℤ)) ^ (m - (0 + idx)) *
-                  sToInt ((Ps.take (m + 1))[idx]?.getD sZero)) =
+                  SInt.toInt ((Ps.take (m + 1))[idx]?.getD sZero)) =
               ∑ idx ∈ Finset.range (m + 1),
                 (Nat.choose (m + 1) idx : ℤ) * (-(D : ℤ)) ^ (m - idx) *
-                  sToInt (Ps[idx]?.getD sZero) := by
+                  SInt.toInt (Ps[idx]?.getD sZero) := by
             refine Finset.sum_congr rfl fun idx hidx => ?_
             have hlt : idx < m + 1 := Finset.mem_range.mp hidx
             simp [List.getElem?_take_of_lt hlt]
@@ -1950,7 +1981,7 @@ theorem verifyScalarPowerSums_sound {D scaleP : ℕ} {Ps : List SInt}
             simpa using hsplit
           exact ih (j + 1) hsplit' hrest_ok m (by omega) hmlt
     have heval_all : ∀ j < Ps.length,
-        (sToInt (Ps[j]?.getD sZero) : ℚ) = (scaleP : ℚ) * ulrichPowerSum (D : ℚ) j := by
+        (SInt.toInt (Ps[j]?.getD sZero) : ℚ) = (scaleP : ℚ) * ulrichPowerSum (D : ℚ) j := by
       intro j
       induction j using Nat.strong_induction_on with
       | h j ihj =>
@@ -1958,7 +1989,7 @@ theorem verifyScalarPowerSums_sound {D scaleP : ℕ} {Ps : List SInt}
         have hrecZ := hall_rec 0 Ps (by simp) haux j (Nat.zero_le _) hj
         have hrecQ : ((∑ i ∈ Finset.range (j + 1),
             (Nat.choose (j + 1) i : ℤ) * (-(D : ℤ)) ^ (j - i) *
-              sToInt (Ps[i]?.getD sZero) : ℤ) : ℚ) =
+              SInt.toInt (Ps[i]?.getD sZero) : ℤ) : ℚ) =
             (((-1 : ℤ) ^ j * (scaleP : ℤ) : ℤ) : ℚ) := by
           exact_mod_cast hrecZ
         push_cast at hrecQ
@@ -1968,7 +1999,7 @@ theorem verifyScalarPowerSums_sound {D scaleP : ℕ} {Ps : List SInt}
         have hprev_eq :
             (∑ x ∈ Finset.range j,
               (Nat.choose (j + 1) x : ℚ) * (-(D : ℚ)) ^ (j - x) *
-                (sToInt (Ps[x]?.getD sZero) : ℚ)) =
+                (SInt.toInt (Ps[x]?.getD sZero) : ℚ)) =
             ∑ x ∈ Finset.range j,
               (scaleP : ℚ) * ((Nat.choose (j + 1) x : ℚ) * (-(D : ℚ)) ^ (j - x) *
                 ulrichPowerSum (D : ℚ) x) := by
@@ -1979,7 +2010,7 @@ theorem verifyScalarPowerSums_sound {D scaleP : ℕ} {Ps : List SInt}
         rw [hprev_eq] at hrecQ
         simp only [Nat.sub_self, pow_zero, mul_one, Nat.choose_succ_self_right,
           Nat.cast_add, Nat.cast_one] at hrecQ hfull
-        have hdiff : ((j : ℚ) + 1) * (sToInt (Ps[j]?.getD sZero) : ℚ) =
+        have hdiff : ((j : ℚ) + 1) * (SInt.toInt (Ps[j]?.getD sZero) : ℚ) =
             ((j : ℚ) + 1) * ((scaleP : ℚ) * ulrichPowerSum (D : ℚ) j) := by linarith
         have hj1_ne : ((j : ℚ) + 1) ≠ 0 := by positivity
         exact mul_left_cancel₀ hj1_ne hdiff
@@ -1994,28 +2025,26 @@ def scalarConvLoop (r : ℕ) : ℕ → List SInt → List SInt → SInt → SInt
   | i, p :: ps, c :: cs, acc =>
       let prod := sMul p c
       let flip := (i % 2 == 0)
-      let term : SInt := (xor prod.1 flip, r * prod.2)
+      let term : SInt := ⟨xor prod.neg flip, r * prod.mag⟩
       scalarConvLoop r (i + 1) ps cs (sAdd acc term)
 
 def checkScalarStepC (PsTail : List SInt) (scaleP r : ℕ) : ℕ → ℕ → List SInt → Option SInt
   | 0, _, revCs => revCs.head?
   | rem + 1, k, revCs =>
       let raw := scalarConvLoop r 1 PsTail revCs sZero
-      let denom := k * scaleP
-      if raw.2 % denom == 0 then
-        checkScalarStepC PsTail scaleP r rem (k + 1)
-          ((raw.1, raw.2 / denom) :: revCs)
-      else none
+      match sExactDivNat? raw (k * scaleP) with
+      | some q => checkScalarStepC PsTail scaleP r rem (k + 1) (q :: revCs)
+      | none => none
 
 def checkScalarCert (D : ℕ) (Ps : List SInt) (scaleP r jWit scaleC : ℕ) : Bool :=
   decide (0 < jWit) &&
   decide (jWit < Ps.length) &&
   decide (0 < scaleC) &&
-  match checkScalarStepC Ps.tail scaleP r jWit 1 [(false, scaleC)] with
+  match checkScalarStepC Ps.tail scaleP r jWit 1 [sOfNat scaleC] with
   | some cFinal =>
-      ((cFinal.2 != 0) && cFinal.1) ||
-      (decide (r < jWit) && (cFinal.2 != 0)) ||
-      ((D * cFinal.2) % scaleC != 0)
+      sIsNeg cFinal ||
+      (decide (r < jWit) && !sIsZero cFinal) ||
+      ((D * cFinal.mag) % scaleC != 0)
   | none => false
 
 def checkScalarBatch (D : ℕ) (Ps : List SInt) (scaleP : ℕ) : List (ℕ × ℕ × ℕ) → Bool
@@ -2029,11 +2058,11 @@ private theorem scalarConvLoop_eval (r : ℕ) :
     ∀ (i : ℕ) (ps cs : List SInt) (acc : SInt),
       1 ≤ i →
       cs.length ≤ ps.length →
-      sToInt (scalarConvLoop r i ps cs acc) =
-        sToInt acc +
+      SInt.toInt (scalarConvLoop r i ps cs acc) =
+        SInt.toInt acc +
           ∑ idx ∈ Finset.range cs.length,
             (-1 : ℤ) ^ (i + idx - 1) * (r : ℤ) *
-              sToInt (ps[idx]?.getD sZero) * sToInt (cs[idx]?.getD sZero) := by
+              SInt.toInt (ps[idx]?.getD sZero) * SInt.toInt (cs[idx]?.getD sZero) := by
   intro i ps cs
   induction cs generalizing i ps with
   | nil => intro acc _ _; cases ps <;> simp [scalarConvLoop]
@@ -2043,14 +2072,14 @@ private theorem scalarConvLoop_eval (r : ℕ) :
     | cons p psRest =>
       intro acc hi1 hlen
       simp only [scalarConvLoop]
-      rw [ih (i + 1) psRest _ (by omega) (by simp at hlen; omega), sToInt_add]
+      rw [ih (i + 1) psRest _ (by omega) (by simp at hlen; omega), sAdd_toInt]
       set pr := sMul p c
-      have hterm : sToInt (xor pr.1 (i % 2 == 0), r * pr.2) =
-          (-1 : ℤ) ^ (i - 1) * (r : ℤ) * sToInt p * sToInt c := by
-        have hflip : sToInt (xor pr.1 (i % 2 == 0), r * pr.2) =
-            (if (i % 2 == 0) = true then -(r : ℤ) else (r : ℤ)) * sToInt pr := by
+      have hterm : SInt.toInt ⟨xor pr.neg (i % 2 == 0), r * pr.mag⟩ =
+          (-1 : ℤ) ^ (i - 1) * (r : ℤ) * SInt.toInt p * SInt.toInt c := by
+        have hflip : SInt.toInt ⟨xor pr.neg (i % 2 == 0), r * pr.mag⟩ =
+            (if (i % 2 == 0) = true then -(r : ℤ) else (r : ℤ)) * SInt.toInt pr := by
           rcases pr with ⟨sp, np⟩
-          cases sp <;> cases (i % 2 == 0) <;> simp [sToInt]
+          cases sp <;> cases (i % 2 == 0) <;> simp [SInt.toInt]
         have hsign : (if (i % 2 == 0) = true then -(r : ℤ) else (r : ℤ)) =
             (-1 : ℤ) ^ (i - 1) * (r : ℤ) := by
           rcases Nat.mod_two_eq_zero_or_one i with hi0 | hi1_m
@@ -2062,7 +2091,7 @@ private theorem scalarConvLoop_eval (r : ℕ) :
             have heven : i - 1 = 2 * ((i - 1) / 2) := by omega
             have hpow : (-1 : ℤ) ^ (i - 1) = 1 := by rw [heven, pow_mul]; norm_num
             simp [hbeq, hpow]
-        rw [hflip, hsign, sToInt_mul]
+        rw [hflip, hsign, sMul_toInt]
         ring
       simp only [List.length_cons]
       rw [hterm, Finset.sum_range_succ']
@@ -2070,11 +2099,11 @@ private theorem scalarConvLoop_eval (r : ℕ) :
       have hsum_eq :
           (∑ k ∈ Finset.range csRest.length,
             (-1 : ℤ) ^ (i + 1 + k - 1) * (r : ℤ) *
-              sToInt (psRest[k]?.getD sZero) * sToInt (csRest[k]?.getD sZero)) =
+              SInt.toInt (psRest[k]?.getD sZero) * SInt.toInt (csRest[k]?.getD sZero)) =
           ∑ x ∈ Finset.range csRest.length,
             (-1 : ℤ) ^ (i + (x + 1) - 1) * (r : ℤ) *
-              sToInt ((p :: psRest)[x + 1]?.getD sZero) *
-              sToInt ((c :: csRest)[x + 1]?.getD sZero) := by
+              SInt.toInt ((p :: psRest)[x + 1]?.getD sZero) *
+              SInt.toInt ((c :: csRest)[x + 1]?.getD sZero) := by
         refine Finset.sum_congr rfl fun x _ => ?_
         have : i + 1 + x = i + (x + 1) := by omega
         rw [this, List.getElem?_cons_succ, List.getElem?_cons_succ]
@@ -2092,7 +2121,7 @@ theorem checkScalarCert_sound {D scaleP r jWit scaleC : ℕ} {Ps : List SInt}
     ∀ {m : ℕ}, jWit < m → IsEmpty (IntegralUlrichHypersurfaceChernData m D r) := by
   rcases verifyScalarPowerSums_sound hPs with ⟨hscP_pos, hPs_spec⟩
   unfold checkScalarCert at hcert
-  cases hstep_opt : checkScalarStepC Ps.tail scaleP r jWit 1 [(false, scaleC)] with
+  cases hstep_opt : checkScalarStepC Ps.tail scaleP r jWit 1 [sOfNat scaleC] with
   | none => simp only [hstep_opt, Bool.and_false] at hcert; nomatch hcert
   | some cFinal =>
     simp only [hstep_opt, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq,
@@ -2104,10 +2133,10 @@ theorem checkScalarCert_sound {D scaleP r jWit scaleC : ℕ} {Ps : List SInt}
           1 ≤ k →
           k + rem = jWit + 1 →
           (∀ idx < revCs.length,
-            (sToInt (revCs[idx]?.getD sZero) : ℚ) =
+            (SInt.toInt (revCs[idx]?.getD sZero) : ℚ) =
               (scaleC : ℚ) * ulrichChern (r : ℚ) (D : ℚ) (k - 1 - idx)) →
           checkScalarStepC Ps.tail scaleP r rem k revCs = some cFinal →
-          (sToInt cFinal : ℚ) = (scaleC : ℚ) * ulrichChern (r : ℚ) (D : ℚ) jWit := by
+          (SInt.toInt cFinal : ℚ) = (scaleC : ℚ) * ulrichChern (r : ℚ) (D : ℚ) jWit := by
       intro rem
       induction rem with
       | zero =>
@@ -2121,105 +2150,96 @@ theorem checkScalarCert_sound {D scaleP r jWit scaleC : ℕ} {Ps : List SInt}
       | succ rem' ih =>
         intro k revCs hk_len hk1 hk_sum hrev hgo
         simp only [checkScalarStepC] at hgo
-        split_ifs at hgo with hmod
         set raw := scalarConvLoop r 1 Ps.tail revCs sZero
         set denom := k * scaleP
-        have hdvd : denom * (raw.2 / denom) = raw.2 :=
-          Nat.mul_div_cancel' (Nat.dvd_of_mod_eq_zero (beq_iff_eq.mp hmod))
-        have hdivZ : (denom : ℤ) * sToInt (raw.1, raw.2 / denom) = sToInt raw := by
-          rcases raw with ⟨sr, nr⟩
-          dsimp at hdvd ⊢
-          have hcast : ((denom * (nr / denom) : ℕ) : ℤ) = (nr : ℤ) := by exact_mod_cast hdvd
-          cases sr <;> simp [sToInt] <;> linarith
-        have hconv := scalarConvLoop_eval r 1 Ps.tail revCs sZero le_rfl
-          (by simp [List.length_tail]; omega)
-        change sToInt raw = _ at hconv
-        rw [sToInt_zero, zero_add] at hconv
-        have hQ : ((denom : ℚ) * (sToInt (raw.1, raw.2 / denom) : ℚ)) =
-            ((∑ idx ∈ Finset.range revCs.length,
-              (-1 : ℤ) ^ (1 + idx - 1) * (r : ℤ) *
-                sToInt (Ps.tail[idx]?.getD sZero) *
-                sToInt (revCs[idx]?.getD sZero) : ℤ) : ℚ) := by
-          have hz : (denom : ℤ) * sToInt (raw.1, raw.2 / denom) = _ := hdivZ.trans hconv
-          exact_mod_cast hz
-        push_cast at hQ
-        rw [← hk_len] at hQ
-        have hmul_c := congr_arg ((scaleP : ℚ) * (scaleC : ℚ) * ·)
-          (ulrichChern_mul_index (r : ℚ) (D : ℚ) (by omega : k ≠ 0))
-        have hsum_eq :
-            (∑ x ∈ Finset.range k,
-              (-1 : ℚ) ^ (1 + x - 1) * (r : ℚ) *
-                (sToInt (Ps.tail[x]?.getD sZero) : ℚ) *
-                (sToInt (revCs[x]?.getD sZero) : ℚ)) =
-            (scaleP : ℚ) * (scaleC : ℚ) *
-              ((r : ℚ) * ∑ i ∈ Finset.Icc 1 k,
-                (-1 : ℚ) ^ (i - 1) * ulrichPowerSum (D : ℚ) i *
-                  ulrichChern (r : ℚ) (D : ℚ) (k - i)) := by
-          rw [Finset.mul_sum, Finset.mul_sum]
-          refine Finset.sum_bij (fun x _ => x + 1) ?_ ?_ ?_ ?_
-          · intro x hx
-            have hxl : x < k := Finset.mem_range.mp hx
-            exact Finset.mem_Icc.mpr ⟨by omega, by omega⟩
-          · intro x₁ _ x₂ _ h; omega
-          · intro i hi
-            rcases Finset.mem_Icc.mp hi with ⟨_, _⟩
-            exact ⟨i - 1, Finset.mem_range.mpr (by omega), by omega⟩
-          · intro x hx
-            have hxl : x < k := Finset.mem_range.mp hx
-            have h1 : x + 1 < Ps.length := by omega
-            rcases hPs_spec (x + 1) h1 with ⟨px, hpx, hpx_ev⟩
-            have htail_get : Ps.tail[x]?.getD sZero = px := by
-              rw [List.getElem?_tail, hpx]; rfl
-            rw [htail_get, hpx_ev, hrev x (by omega)]
-            have hsub1 : 1 + x - 1 = x + 1 - 1 := by omega
-            have hsub2 : k - 1 - x = k - (x + 1) := by omega
-            rw [hsub1, hsub2]
-            ring
-        rw [hsum_eq, ← hmul_c] at hQ
-        have hdenom_eq : (denom : ℚ) = (k : ℚ) * (scaleP : ℚ) := by push_cast [denom]; ring
-        rw [hdenom_eq] at hQ
-        have hks_ne : (k : ℚ) * (scaleP : ℚ) ≠ 0 := by positivity
-        have hck_ev : (sToInt (raw.1, raw.2 / denom) : ℚ) =
-            (scaleC : ℚ) * ulrichChern (r : ℚ) (D : ℚ) k :=
-          mul_left_cancel₀ hks_ne (by linarith)
-        refine ih (k + 1) ((raw.1, raw.2 / denom) :: revCs) (by simp [hk_len])
-          (by omega) (by omega) (fun idx hidx => ?_) hgo
-        cases idx with
-        | zero => simpa using hck_ev
-        | succ idx' =>
-          simp only [List.length_cons, Nat.add_lt_add_iff_right] at hidx
-          dsimp only [List.getElem?_cons_succ]
-          have hsub : k - 1 - idx' = k + 1 - 1 - (idx' + 1) := by omega
-          rw [← hsub]
-          exact hrev idx' hidx
-    have hcFinal_ev := hstep_sound jWit 1 [(false, scaleC)] rfl le_rfl (by omega)
+        cases hdiv : sExactDivNat? raw denom with
+        | none => simp [hdiv] at hgo
+        | some q =>
+          simp only [hdiv] at hgo
+          have hdivZ : (denom : ℤ) * SInt.toInt q = SInt.toInt raw :=
+            (sExactDivNat?_some hdiv).symm
+          have hconv := scalarConvLoop_eval r 1 Ps.tail revCs sZero le_rfl
+            (by simp [List.length_tail]; omega)
+          change SInt.toInt raw = _ at hconv
+          rw [sZero_toInt, zero_add] at hconv
+          have hQ : ((denom : ℚ) * (SInt.toInt q : ℚ)) =
+              ((∑ idx ∈ Finset.range revCs.length,
+                (-1 : ℤ) ^ (1 + idx - 1) * (r : ℤ) *
+                  SInt.toInt (Ps.tail[idx]?.getD sZero) *
+                  SInt.toInt (revCs[idx]?.getD sZero) : ℤ) : ℚ) := by
+            have hz : (denom : ℤ) * SInt.toInt q = _ := hdivZ.trans hconv
+            exact_mod_cast hz
+          push_cast at hQ
+          rw [← hk_len] at hQ
+          have hmul_c := congr_arg ((scaleP : ℚ) * (scaleC : ℚ) * ·)
+            (ulrichChern_mul_index (r : ℚ) (D : ℚ) (by omega : k ≠ 0))
+          have hsum_eq :
+              (∑ x ∈ Finset.range k,
+                (-1 : ℚ) ^ (1 + x - 1) * (r : ℚ) *
+                  (SInt.toInt (Ps.tail[x]?.getD sZero) : ℚ) *
+                  (SInt.toInt (revCs[x]?.getD sZero) : ℚ)) =
+              (scaleP : ℚ) * (scaleC : ℚ) *
+                ((r : ℚ) * ∑ i ∈ Finset.Icc 1 k,
+                  (-1 : ℚ) ^ (i - 1) * ulrichPowerSum (D : ℚ) i *
+                    ulrichChern (r : ℚ) (D : ℚ) (k - i)) := by
+            rw [Finset.mul_sum, Finset.mul_sum]
+            refine Finset.sum_bij (fun x _ => x + 1) ?_ ?_ ?_ ?_
+            · intro x hx
+              have hxl : x < k := Finset.mem_range.mp hx
+              exact Finset.mem_Icc.mpr ⟨by omega, by omega⟩
+            · intro x₁ _ x₂ _ h; omega
+            · intro i hi
+              rcases Finset.mem_Icc.mp hi with ⟨_, _⟩
+              exact ⟨i - 1, Finset.mem_range.mpr (by omega), by omega⟩
+            · intro x hx
+              have hxl : x < k := Finset.mem_range.mp hx
+              have h1 : x + 1 < Ps.length := by omega
+              rcases hPs_spec (x + 1) h1 with ⟨px, hpx, hpx_ev⟩
+              have htail_get : Ps.tail[x]?.getD sZero = px := by
+                rw [List.getElem?_tail, hpx]; rfl
+              rw [htail_get, hpx_ev, hrev x (by omega)]
+              have hsub1 : 1 + x - 1 = x + 1 - 1 := by omega
+              have hsub2 : k - 1 - x = k - (x + 1) := by omega
+              rw [hsub1, hsub2]
+              ring
+          rw [hsum_eq, ← hmul_c] at hQ
+          have hdenom_eq : (denom : ℚ) = (k : ℚ) * (scaleP : ℚ) := by push_cast [denom]; ring
+          rw [hdenom_eq] at hQ
+          have hks_ne : (k : ℚ) * (scaleP : ℚ) ≠ 0 := by positivity
+          have hck_ev : (SInt.toInt q : ℚ) =
+              (scaleC : ℚ) * ulrichChern (r : ℚ) (D : ℚ) k :=
+            mul_left_cancel₀ hks_ne (by linarith)
+          refine ih (k + 1) (q :: revCs) (by simp [hk_len])
+            (by omega) (by omega) (fun idx hidx => ?_) hgo
+          cases idx with
+          | zero => simpa using hck_ev
+          | succ idx' =>
+            simp only [List.length_cons, Nat.add_lt_add_iff_right] at hidx
+            dsimp only [List.getElem?_cons_succ]
+            have hsub : k - 1 - idx' = k + 1 - 1 - (idx' + 1) := by omega
+            rw [← hsub]
+            exact hrev idx' hidx
+    have hcFinal_ev := hstep_sound jWit 1 [sOfNat scaleC] rfl le_rfl (by omega)
       (fun idx hidx => by
         have h0 : idx = 0 := by simpa using hidx
         subst h0
-        simp [sToInt, ulrichChern_zero])
+        simp [sOfNat_toInt, ulrichChern_zero])
       hstep_opt
     intro m hjm
     refine ⟨fun d => ?_⟩
     have hscC_q : (0 : ℚ) < (scaleC : ℚ) := Nat.cast_pos.mpr hscC_pos
-    rcases hobs with (⟨hnz, hneg_sign⟩ | ⟨hr_lt, hnz⟩) | hnot_dvd
-    · have hnegZ : sToInt cFinal < 0 := by
-        rcases cFinal with ⟨sf, nf⟩
-        dsimp at hneg_sign hnz
-        subst hneg_sign
-        have hpos_nf : (0 : ℤ) < (nf : ℤ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hnz)
-        simp [sToInt]
-        linarith
-      have hnegQ : (sToInt cFinal : ℚ) < 0 := by exact_mod_cast hnegZ
+    rcases hobs with (hneg_sign | ⟨hr_lt, hnz⟩) | hnot_dvd
+    · have hnegZ : SInt.toInt cFinal < 0 := (sIsNeg_iff _).mp hneg_sign
+      have hnegQ : (SInt.toInt cFinal : ℚ) < 0 := by exact_mod_cast hnegZ
       rw [hcFinal_ev] at hnegQ
       have hnn := d.toUlrichHypersurfaceChernData.ulrichChern_nonneg_of_lt hD hjm
       have hprod_nn : (0 : ℚ) ≤ (scaleC : ℚ) * ulrichChern (r : ℚ) (D : ℚ) jWit :=
         mul_nonneg (le_of_lt hscC_q) hnn
       linarith
-    · have hneZ : sToInt cFinal ≠ 0 := by
-        rcases cFinal with ⟨sf, nf⟩
-        dsimp at hnz
-        cases sf <;> simp [sToInt, hnz]
-      have hneQ : (sToInt cFinal : ℚ) ≠ 0 := by exact_mod_cast hneZ
+    · have hneZ : SInt.toInt cFinal ≠ 0 := fun h0 => by
+        rw [(sIsZero_iff _).mpr h0] at hnz
+        simp at hnz
+      have hneQ : (SInt.toInt cFinal : ℚ) ≠ 0 := by exact_mod_cast hneZ
       rw [hcFinal_ev] at hneQ
       have hgamma_eq := d.toUlrichHypersurfaceChernData.gamma_eq_ulrichChern hD jWit hjm
       have hgamma0 := d.toUlrichHypersurfaceChernData.gamma_eq_zero_of_gt_rank jWit hr_lt
@@ -2228,17 +2248,17 @@ theorem checkScalarCert_sound {D scaleP r jWit scaleC : ℕ} {Ps : List SInt}
       rw [← hgamma_eq, mul_zero] at hneQ
       exact hneQ rfl
     · rcases d.deg_mul_ulrichChern_int hD hjm with ⟨z, hz⟩
-      have hmulQ : ((D : ℤ) * sToInt cFinal : ℚ) = ((scaleC : ℤ) * z : ℚ) := by
+      have hmulQ : ((D : ℤ) * SInt.toInt cFinal : ℚ) = ((scaleC : ℤ) * z : ℚ) := by
         push_cast
-        calc (D : ℚ) * (sToInt cFinal : ℚ)
+        calc (D : ℚ) * (SInt.toInt cFinal : ℚ)
             = (scaleC : ℚ) * ((D : ℚ) * ulrichChern (r : ℚ) (D : ℚ) jWit) := by
                 rw [hcFinal_ev]; ring
           _ = (scaleC : ℚ) * (z : ℚ) := by rw [hz]
-      have hmulZ : (D : ℤ) * sToInt cFinal = (scaleC : ℤ) * z := by exact_mod_cast hmulQ
+      have hmulZ : (D : ℤ) * SInt.toInt cFinal = (scaleC : ℤ) * z := by exact_mod_cast hmulQ
       have habs := congr_arg Int.natAbs hmulZ
       rw [Int.natAbs_mul, Int.natAbs_mul, Int.natAbs_natCast, Int.natAbs_natCast,
-        sToInt_natAbs] at habs
-      have hdvd : scaleC ∣ D * cFinal.2 := ⟨z.natAbs, habs⟩
+        sInt_toInt_natAbs] at habs
+      have hdvd : scaleC ∣ D * cFinal.mag := ⟨z.natAbs, habs⟩
       exact hnot_dvd (Nat.mod_eq_zero_of_dvd hdvd)
 
 theorem checkScalarBatch_sound {D scaleP : ℕ} {Ps : List SInt} {batch : List (ℕ × ℕ × ℕ)}

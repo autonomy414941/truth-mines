@@ -11,7 +11,7 @@ bound and shortening the horizon logarithmically many times makes it
 impossible to erase even one cell in the first `2n` steps.
 -/
 
-open TruthMines.CernyCubicResetBound Finset
+open TruthMines.Core.Automata Finset
 
 namespace TruthMines.TripleRendezvous.Pricing
 

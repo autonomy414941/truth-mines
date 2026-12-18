@@ -14,7 +14,7 @@ places every root on the unit circle.
 
 namespace TruthMines.ProjectiveSplitting
 
-open Core.NumberTheory.Arith TotallyPadic
+open Core.NumberTheory.Arith Core.NumberTheory.TotallyPadic
 open scoped ComplexConjugate
 attribute [local instance] primes_fact
 

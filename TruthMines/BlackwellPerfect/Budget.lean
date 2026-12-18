@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.BlackwellPerfect.Rule
-public import TruthMines.BlackwellConverse.Paths
+public import TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 
 /-!
 # Squared path amplitudes
@@ -21,7 +21,7 @@ namespace TruthMines.BMC.Perfect
 open Finset Filter Real
 open scoped Classical
 
-open Converse (freq freq_nonneg freq_le sum_bits sum_parts part group extend group_extend)
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.History
 
 variable {A B I J : Type}
 

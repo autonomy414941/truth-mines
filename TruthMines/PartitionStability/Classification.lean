@@ -9,11 +9,23 @@ p, linear comparison with partition rank over the algebraic closure is
 equivalent to finite generation over the subfield of p-th powers.
 -/
 
-open TruthMines.Core.FieldTheory.InseparableGeneration TruthMines.Core.Algebra.TensorStrength
+open TruthMines.Core.Algebra.PartitionRank
+  TruthMines.Core.FieldTheory.InseparableGeneration
+  TruthMines.Core.Algebra.TensorStrength
 
 namespace TruthMines.PartitionStability
 
 variable {n p : ℕ} {K : Type} [Field K]
+
+/-- A single field-dependent comparison, uniform in all dimensions. -/
+def Stable (n : ℕ) (K : Type) [Field K] : Prop :=
+  ∃ C : ℕ, ∀ (ι ο : Type) [Fintype ι] [Fintype ο] (T : Tensor n ι ο K),
+    rank T ≤ C * rank (change (AlgebraicClosure K) T)
+
+def SchmidtStable (n : ℕ) (K : Type) [Field K] : Prop :=
+  ∃ C : ℕ, ∀ (ι ο : Type) [Fintype ι] [Fintype ο] (T : Tensor n ι ο K),
+    schmidt (n+1) (multilinear T) ≤
+      C * schmidt (n+1) (MvPolynomial.map (algebraMap K (AlgebraicClosure K)) (multilinear T))
 
 theorem classification [Infinite K] [Fact p.Prime] [CharP K p] (hn : 2 ≤ n) :
     Stable n K ↔ ∃ b : List K, Generates p b := by
@@ -61,7 +73,8 @@ theorem multilinear_homogeneous {ι ο : Type} [Fintype ι] [Fintype ο] (T : Te
   have he := IsHomogeneous.prod Finset.univ
     (fun i : Fin n => (X (Sum.inl (i,f i)) : Form n ι ο K)) (fun _ => 1)
     (fun _ _ => isHomogeneous_X K _)
-  simpa [shift] using he.C_mul (T f o)
+  -- Disambiguate from `Core.Algebra.TensorStrength.shift` (opened via `Factors` and `Generator`).
+  simpa [Core.Algebra.PartitionRank.shift] using he.C_mul (T f o)
 
 /-- Negative answer to Adiprasito–Kazhdan–Ziegler Conjecture 1.7 in
 each order at least three, with the ground field fixed. -/

@@ -1,3 +1,4 @@
+import TruthMines.Core.Automata.Compression
 import TruthMines.FourRendezvous.LastCover
 import TruthMines.FourRendezvous.FrameScales
 
@@ -9,7 +10,7 @@ equation. After resetting outside the cell, the only nonzero test
 coordinate is that fixed one. This violates the equation by the
 entire price of the cell.
 -/
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 namespace TruthMines.FourRendezvous.Cover
 
 variable {Q α : Type*} [Fintype Q] [DecidableEq Q] {A : Automaton Q α} {N : ℕ}

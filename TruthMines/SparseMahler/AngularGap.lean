@@ -16,7 +16,8 @@ regardless of its distance from the circle.
 
 namespace TruthMines.SparseMahler
 
-open Polynomial Finset SparseLehmer
+open Polynomial Finset Core.NumberTheory.MahlerMeasure.LogKernel SparseLehmer
+open Core.NumberTheory.MahlerMeasure.SeriesFilter (overC overC_ne_zero)
 open scoped Classical
 
 variable {s : Finset ℕ} {c : ℕ → ℤ} {n k : ℕ} {P : ℤ[X]}

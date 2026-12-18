@@ -11,7 +11,7 @@ public import TruthMines.AngularLehmer.Realize
 namespace TruthMines.AngularLehmer
 
 open scoped Classical ComplexConjugate
-open Finset PowerSeries MahlerCount
+open Finset PowerSeries Core.NumberTheory.MahlerMeasure.SeriesFilter
 
 def pulse (n : ℕ) : Series := mk fun i => if 0 < i ∧ n ∣ i then n else 0
 

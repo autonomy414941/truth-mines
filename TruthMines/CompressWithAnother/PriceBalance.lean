@@ -8,7 +8,7 @@ the same word, a minimizer at price 2. Optimality at adjacent prices
 eliminates the intermediate ranks and lengths.
 -/
 
-open TruthMines.CernyCubicResetBound Finset
+open TruthMines.Core.Automata Finset
 
 namespace TruthMines.CompressWithAnother
 

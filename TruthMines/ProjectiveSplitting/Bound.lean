@@ -18,7 +18,7 @@ and Weighted error terms in lower bounds for totally p-adic integers, §1.
 
 namespace TruthMines.ProjectiveSplitting
 
-open Core.NumberTheory.Arith TotallyPadic Real
+open Core.NumberTheory.Arith Core.NumberTheory.TotallyPadic Real
 open scoped Classical
 
 /-- All points beating the strict benchmark and meeting the stronger

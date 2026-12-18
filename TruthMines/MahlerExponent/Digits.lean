@@ -11,7 +11,7 @@ public import TruthMines.MahlerExponent.Determinant
 noncomputable section
 namespace TruthMines.MahlerExponent
 open scoped Classical ComplexConjugate
-open Finset PowerSeries TruthMines.MahlerCount
+open Finset PowerSeries Core.NumberTheory.MahlerMeasure.SeriesFilter
 
 
 def weight {d : ℕ} (a : Fin d → ℕ) : ℝ := ∑ i, (i.val+1:ℝ) * (a i : ℝ)

@@ -7,7 +7,7 @@ in each positive characteristic and in every order at least three.
 -/
 
 namespace TruthMines.SliceProduct
-open Module SharpSlice Core.FieldTheory.InseparableGeneration
+open Module Core.Algebra.SliceRank Core.FieldTheory.InseparableGeneration
 open Core.Algebra.TensorStrength (tail_bound exp_gap_27_32)
 noncomputable section
 

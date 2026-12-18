@@ -1,5 +1,6 @@
 import TruthMines.PartitionSubrank.Patterns
 import Mathlib.Algebra.Ring.GeomSum
+import TruthMines.Core.NumberTheory.Transcendence.Shared.LinearNormalization
 
 /-!
 Normalize the pivot coefficient to 1 through order n by a finite
@@ -7,7 +8,8 @@ geometric series. This keeps the pivot column out of every partition sum.
 -/
 
 open Finset MvPolynomial
-open TruthMines.PartitionStability
+open TruthMines.Core.Algebra.PartitionRank
+open TruthMines.Core.NumberTheory.Transcendence.Shared.LinearNormalization (exists_base_nonzero)
 
 namespace TruthMines.PartitionSubrank
 noncomputable section
@@ -40,7 +42,8 @@ theorem center_relation [Infinite K] (c : J → MvPolynomial V K) (u : J) (hu : 
     (n : ℕ) : ∃ (b : V → K) (D : MvPolynomial V K),
       eval b (D * c u) = 1 ∧ ∀ (x : Fin n → V) (l : List (Fin n)), l.length ≤ n →
         eval b (diff x l (C (eval b (D * c u)) - D * c u)) = 0 := by
-  obtain ⟨b,hb⟩ := PartitionSubrank.point _ hu
+  obtain ⟨b,hb0⟩ := exists_base_nonzero K (E := K) hu
+  have hb : eval b (c u) ≠ 0 := by simpa using hb0
   let a : MvPolynomial V K := C (eval b (c u))⁻¹
   let Q := 1 - a * c u
   have hQ : eval b Q = 0 := by simp [Q,a,inv_mul_cancel₀ hb]

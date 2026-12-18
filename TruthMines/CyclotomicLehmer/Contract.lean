@@ -14,7 +14,7 @@ common powering multiplies the valuation of the product by p.
 
 namespace TruthMines.CyclotomicLehmer
 
-open RelativeLehmer TotallyPadic Core.NumberTheory.Arith Polynomial Finset
+open Core.NumberTheory.TotallyPadic Core.NumberTheory.Arith Polynomial Finset
 open scoped Classical
 attribute [local instance] primes_fact
 
@@ -43,8 +43,8 @@ private lemma frobenius_error {x y : PadicAlgCl q} (hx : ‖x‖ ≤ 1) (hy : �
 
 private lemma contract (x y : PadicAlgCl q) :
     chord (x^q) (y^q) ≤ max (1/(q:ℝ)) (chord x y ^ q) := by
-  obtain ⟨a,ha⟩ := RelativeLehmer.normalize x
-  obtain ⟨b,hb⟩ := RelativeLehmer.normalize y
+  obtain ⟨a,ha⟩ := Core.NumberTheory.TotallyPadic.normalize x
+  obtain ⟨b,hb⟩ := Core.NumberTheory.TotallyPadic.normalize y
   have hn : ‖a*b‖ = max 1 ‖x‖ * max 1 ‖y‖ := by rw [norm_mul,ha,hb]
   have hx : ‖x/(a*b)‖ ≤ 1 := by
     rw [norm_div,hn]

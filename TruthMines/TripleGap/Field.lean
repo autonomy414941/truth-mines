@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.OddSums.Design
+public import TruthMines.Core.InformationTheory.SubsetSumPacking
 public import Mathlib.FieldTheory.Finite.GaloisField
 public import Mathlib.LinearAlgebra.Dimension.Free
 
@@ -17,7 +17,7 @@ namespace TruthMines.TripleGap
 open Finset Function Real
 open scoped Classical
 
-open EvenSums OddSums
+open TruthMines.Core.InformationTheory.SubsetSum
 
 section
 variable {K : Type} [Field K] [CharP K 2] [DecidableEq K]

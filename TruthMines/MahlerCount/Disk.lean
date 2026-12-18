@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.MahlerCount.Large
+public import TruthMines.Core.NumberTheory.MahlerMeasure.RootFilter
 public import Mathlib.RingTheory.RootsOfUnity.Complex
 public import Mathlib.Analysis.SpecificLimits.Normed
 
@@ -13,7 +13,7 @@ public import Mathlib.Analysis.SpecificLimits.Normed
 noncomputable section
 namespace TruthMines.MahlerCount
 open scoped Classical ComplexConjugate
-open Finset PowerSeries
+open Finset PowerSeries Core.NumberTheory.MahlerMeasure.SeriesFilter
 
 
 def value (u : Series) (x : ℂ) : ℂ := ∑' k : ℕ, coeff k u * x^k
@@ -27,7 +27,7 @@ theorem Contractive.hasSum {u : Series} (h : Contractive u) {x : ℂ} (hx : ‖x
 
 theorem Contractive.tail {u : Series} (h : Contractive u) (M : ℕ) {x : ℂ} (hx : ‖x‖ < 1) :
     ‖value u x - ∑ k ∈ range M, coeff k u * x^k‖ ≤ (1-‖x‖)⁻¹ * ‖x‖^M := by
-  refine ((hasSum_nat_add_iff' M).mpr (h.hasSum hx)).norm_le_of_bounded
+  refine ((hasSum_nat_add_iff' M).mpr (Contractive.hasSum h hx)).norm_le_of_bounded
     ((hasSum_geometric_of_lt_one (norm_nonneg x) hx).mul_right (‖x‖ ^ M)) (fun k => ?_)
   rw [norm_mul, norm_pow, pow_add]
   exact mul_le_of_le_one_left (by positivity) (h.coeff_le _)
@@ -39,9 +39,9 @@ private theorem linear_sum {u : Series} (h : Contractive u) {x : ℂ} (hx : ‖x
   have hs : HasSum (fun k : ℕ => coeff k (X*u) * x^k) (x*value u x) := by
     rw [← hasSum_nat_add_iff' 1]
     simp only [coeff_succ_X_mul, sum_range_one, coeff_zero_X_mul, zero_mul, sub_zero]
-    exact ((h.hasSum hx).mul_left x).congr_fun (fun i => by rw [pow_succ]; ring)
+    exact ((Contractive.hasSum h hx).mul_left x).congr_fun (fun i => by rw [pow_succ]; ring)
   rw [sub_mul (a := a), mul_assoc b x]
-  refine (((h.hasSum hx).mul_left a).sub (hs.mul_left b)).congr_fun (fun i => ?_)
+  refine (((Contractive.hasSum h hx).mul_left a).sub (hs.mul_left b)).congr_fun (fun i => ?_)
   rw [sub_mul, mul_assoc, map_sub, coeff_C_mul, coeff_C_mul]
   ring
 

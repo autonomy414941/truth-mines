@@ -1,5 +1,5 @@
 import TruthMines.SubcubicSynchronization.Charge
-import TruthMines.TwoCycleReset.Compression
+import TruthMines.Core.Automata.Compression
 
 /-!
 # Subcubic synchronization with a transitive permutation group
@@ -11,7 +11,7 @@ has reset threshold at most n³/m. Singular letters are unrestricted.
 This advances Araújo, Cameron and Steinberg, Problem 12.37.
 -/
 
-open Finset TruthMines.CernyCubicResetBound TruthMines.TransitiveReset
+open Finset TruthMines.Core.Automata TruthMines.TransitiveReset
 
 namespace TruthMines.SubcubicSynchronization
 
@@ -43,7 +43,7 @@ private lemma pay (hs : A.IsSynchronizing)
           rw [Nat.sub_eq_zero_of_le he,mul_zero] at hu
           omega
         exact ⟨u,#S - #(A.image S u),hu.le.trans (mul_comm ..).le,hl,by omega⟩
-      obtain ⟨u,hu,hz⟩ := TwoCycleReset.cheap_pair hs hm
+      obtain ⟨u,hu,hz⟩ := A.exists_compression_le_sq hs hm
       refine ⟨u,k,Nat.mul_le_mul_left _ hu,hz,?_⟩
       have hh := Nat.mul_le_mul_left k (Nat.succ_le_of_lt hz)
       rw [Nat.mul_succ] at hh

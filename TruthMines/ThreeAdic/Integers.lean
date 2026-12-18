@@ -15,7 +15,7 @@ both certificates give just the elementary exceptional cases.
 
 namespace TruthMines.ThreeAdic
 
-open Core.NumberTheory.Arith TotallyPadic Real TruthMines.ThreeAdic.Dense
+open Core.NumberTheory.Arith Core.NumberTheory.TotallyPadic Real TruthMines.ThreeAdic.Dense
 
 private lemma lower_from_test {s : List ℤ} {x : A} (hp : x ∈ totallyPadic three)
     (hi : IsIntegral ℤ x) (hn : atPoint (x^2) s ≠ 0) {m d : ℕ}

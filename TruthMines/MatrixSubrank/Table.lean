@@ -4,7 +4,7 @@ import TruthMines.PartitionSubrank.Subrank
 /-! The ordinary subrank of square matrix multiplication over any field. -/
 
 open Finset Module
-open TruthMines.PartitionStability TruthMines.PartitionSubrank
+open TruthMines.Core.Algebra.PartitionRank TruthMines.PartitionSubrank
 open scoped Matrix
 
 namespace TruthMines.MatrixSubrank

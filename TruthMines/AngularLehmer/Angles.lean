@@ -11,9 +11,9 @@ public import TruthMines.AngularLehmer.Transfer
 namespace TruthMines.AngularLehmer
 
 open scoped Classical ComplexConjugate
-open Finset PowerSeries MahlerCount
+open Finset PowerSeries Core.NumberTheory.MahlerMeasure.SeriesFilter
 
-open SparseLehmer (phase)
+open Core.NumberTheory.MahlerMeasure.LogKernel (phase)
 
 /-- The positive angular Fourier modes, before division by the frequency. -/
 def angles (p : Polynomial ℂ) : Series := (p.roots.map (fun x => moment (phase x))).sum

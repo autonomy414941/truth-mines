@@ -19,6 +19,7 @@ namespace TruthMines.BMC.Feedback
 
 open Finset Filter Real
 open scoped Classical
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 
 private theorem sq_pow {v : ℕ} (h : 4 ≤ v) : v^2 ≤ 2^v := by
   induction h with

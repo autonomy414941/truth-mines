@@ -22,6 +22,7 @@ open scoped Classical
 namespace First
 
 open Lists
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 
 variable {p q m : ℕ}
 

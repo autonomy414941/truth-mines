@@ -3,7 +3,7 @@ import TruthMines.PartitionSubrank.Box
 /-! Ordinary subrank over the original field. The first n linear maps
 are specified by their columns. The last is a linear map of outputs. -/
 
-open TruthMines.PartitionStability
+open TruthMines.Core.Algebra.PartitionRank
 
 namespace TruthMines.PartitionSubrank
 noncomputable section

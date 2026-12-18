@@ -12,7 +12,7 @@ public import Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
 noncomputable section
 namespace TruthMines.MahlerExponent
 open scoped Classical ComplexConjugate
-open Finset PowerSeries TruthMines.MahlerCount
+open Finset PowerSeries Core.NumberTheory.MahlerMeasure.SeriesFilter TruthMines.MahlerCount
 
 
 variable {m : ℕ}

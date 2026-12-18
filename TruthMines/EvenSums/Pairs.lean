@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.EvenSums.TwoSlots
+public import TruthMines.Core.InformationTheory.SubsetSumFourier
 
 /-!
 # Correlation comparison between slots of like and unlike signs
@@ -14,6 +14,7 @@ namespace TruthMines.EvenSums
 
 open Finset Function Real
 open scoped Classical
+open TruthMines.Core.InformationTheory.SubsetSum
 
 open scoped ComplexConjugate
 

@@ -1,4 +1,5 @@
 import TruthMines.ExceptionalAbc.Logistic
+import TruthMines.Core.NumberTheory.AbcCounting.PrimeWordCollisions
 import Mathlib.Combinatorics.Pigeonhole
 
 /-!
@@ -10,26 +11,12 @@ the number of colors at that cost. On each large color class the distance
 estimate forces a short difference off the diagonal.
 -/
 
-open Finset Real
+open Finset Real TruthMines.Core.NumberTheory.AbcCounting.PrimeWords
 noncomputable section
 
 namespace ExceptionalAbc
 
 variable {ι : Type*} [Fintype ι] {d : ℕ} (w : Fin d → ℕ) (t : Fin d → ℝ)
-
-/-- The one-sided distance of two exponent vectors. -/
-def dist (x y : ι → ℕ) : ℝ := ∑ i, ((x i - y i : ℕ) : ℝ)
-
-lemma dist_comm_of_sum_eq {x y : ι → ℕ} (h : ∑ i, x i = ∑ i, y i) :
-    dist x y = dist y x := by
-  have e : ∑ i, (x i - y i) + ∑ i, y i = ∑ i, (y i - x i) + ∑ i, x i := by
-    rw [← sum_add_distrib, ← sum_add_distrib]
-    apply sum_congr rfl
-    intro i _
-    omega
-  rw [h] at e
-  unfold dist
-  exact_mod_cast Nat.add_right_cancel e
 
 def cost (s : ℝ) (x : ι → Letter w) : ℝ := ∑ i, price w t (x i).1 / s
 
@@ -136,10 +123,10 @@ private lemma off_diagonal {α : Type*} (C : Finset α) (D : α → α → ℝ)
 theorem close_pair (hw : ∀ k, 0 < w k) {s K ε : ℝ} (hs : 0 < s) (hK : 0 < K) (hε : 0 < ε)
     (C : Finset (ι → Letter w)) (hC : 1 + 1 / ε < (#C : ℝ))
     (hcost : ∀ x ∈ C, cost w t s x ≤ K) :
-    ∃ x ∈ C, ∃ y ∈ C, x ≠ y ∧ dist (code w ∘ x) (code w ∘ y) ≤ (1 + ε) * (s * K) := by
-  let D := fun x y : ι → Letter w => dist (code w ∘ x) (code w ∘ y)
-  refine off_diagonal C D (B := s * K) (by positivity) hε hC ?_ (by simp [D, dist])
-  unfold D dist
+    ∃ x ∈ C, ∃ y ∈ C, x ≠ y ∧ wordDist (code w ∘ x) (code w ∘ y) ≤ (1 + ε) * (s * K) := by
+  let D := fun x y : ι → Letter w => wordDist (code w ∘ x) (code w ∘ y)
+  refine off_diagonal C D (B := s * K) (by positivity) hε hC ?_ (by simp [D, wordDist])
+  unfold D wordDist
   calc
     _ = ∑ i, ∑ x ∈ C, ∑ y ∈ C, ((code w (x i) - code w (y i) : ℕ) : ℝ) := by
       conv_rhs => rw [sum_comm]

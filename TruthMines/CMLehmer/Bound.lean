@@ -14,7 +14,7 @@ off-circle proportions.
 
 namespace TruthMines.CMLehmer
 
-open RelativeLehmer TotallyPadic Core.NumberTheory.Arith Polynomial Finset Emb Fili Real
+open RelativeLehmer Core.NumberTheory.TotallyPadic Core.NumberTheory.Arith Polynomial Finset Emb Real
 open scoped Classical
 open scoped ComplexConjugate
 

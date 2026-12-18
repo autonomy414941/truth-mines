@@ -1,6 +1,4 @@
 import TruthMines.CubicStrength.Descent
-import TruthMines.CubicStrength.Extension
-import TruthMines.CubicStrength.Field
 import TruthMines.CubicStrength.Pairing
 
 /-! The precise field condition for stability of cubic strength in characteristic

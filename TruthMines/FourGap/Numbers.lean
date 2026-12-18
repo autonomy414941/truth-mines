@@ -16,7 +16,7 @@ namespace TruthMines.FourGap
 open Finset Function Real
 open scoped Classical
 
-open EvenSums TripleGap TruthMines.Core.InformationTheory TruthMines.Core.InformationTheory.Grid
+open TruthMines.Core.InformationTheory.SubsetSum TripleGap TruthMines.Core.InformationTheory TruthMines.Core.InformationTheory.Grid
 
 def fraction : ℝ := 0.64315220
 def exponent : ℝ := 0.27684473

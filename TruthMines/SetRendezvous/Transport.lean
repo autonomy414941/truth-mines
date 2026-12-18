@@ -10,7 +10,7 @@ weight estimate on the other two. Once the weight limit drops below
 against the deficit. We can then use all three layers together.
 -/
 
-open TruthMines.CernyCubicResetBound Finset
+open TruthMines.Core.Automata Finset
 
 namespace TruthMines.SetRendezvous.Column.Table
 

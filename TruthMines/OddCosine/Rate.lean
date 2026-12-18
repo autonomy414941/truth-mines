@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.OddCosine.Budget
+public import TruthMines.BinarySidon.Typical
 
 /-!
 # Closed-form cosine-kernel rate upper bound for all odd-order binary subset-sum designs
@@ -15,7 +16,7 @@ namespace TruthMines.OddCosine
 open Finset Function Real Filter
 open scoped Classical
 
-open EvenSums OddSums
+open TruthMines.Core.InformationTheory.SubsetSum
 
 def factorCost (s b : ℕ) : ℝ :=
   2 * labels s + (2 * penalty s b * ((2 * s : ℕ) : ℝ) ^ 2) ^ s

@@ -19,6 +19,7 @@ namespace TruthMines.BMC
 
 open Finset Filter Real
 open scoped Classical
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 
 /-- For every pair of finite nonempty alphabets and every block length,
 perfect decoding forces a sum rate at most 1.246 bits per use. -/

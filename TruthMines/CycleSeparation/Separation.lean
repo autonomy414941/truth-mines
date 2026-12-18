@@ -15,7 +15,7 @@ noncomputable section
 
 open Finset SimpleGraph Real
 open scoped Classical
-open TruthMines.ShannonCapacitySevenCycle
+open TruthMines.Core.Combinatorics
 namespace TruthMines.CycleSeparation
 
 open TruthMines.TriangularCapacity

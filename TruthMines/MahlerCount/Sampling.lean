@@ -11,7 +11,7 @@ public import TruthMines.MahlerCount.Fourier
 noncomputable section
 namespace TruthMines.MahlerCount
 open scoped Classical ComplexConjugate
-open Finset PowerSeries
+open Finset PowerSeries Core.NumberTheory.MahlerMeasure.SeriesFilter
 
 
 def radius (d : ℕ) : ℝ := 1 - (2*(d:ℝ))⁻¹
@@ -53,7 +53,7 @@ private theorem close_reading (hd : 0 < d) (hs : 0 < S) (ha : Accurate d S)
     {u : Series} (hu : Contractive u) (j : ℕ) :
     ‖value u (site d S j) - reading (d*S) (radius d) u j‖ ≤ 1/(S:ℝ)^10 := by
   obtain ⟨h,_,_,hp⟩ := radius_bounds hd
-  have ht := hu.tail (d*S) (site_inside hd hs j)
+  have ht := Contractive.tail hu (d*S) (site_inside hd hs j)
   refine ht.trans (le_trans ?_ ha)
   rw [site, node_norm (Nat.mul_pos hd hs) h.le, pow_mul,
     show (1 - radius d)⁻¹ = 2*d by simp [radius]]

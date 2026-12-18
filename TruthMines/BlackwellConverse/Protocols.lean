@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.BlackwellConverse.Paths
-public import TruthMines.BinaryMultiplyingChannel.Protocol
 
 /-!
 # The simultaneous prediction argument for arbitrary feedback codes
@@ -19,6 +18,8 @@ namespace TruthMines.BMC.Converse
 
 open Finset Real
 open scoped Classical
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.History
 
 variable {A B I J : Type} [Fintype A] [Fintype B] {w cap δ : ℝ}
 

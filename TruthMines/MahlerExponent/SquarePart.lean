@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.MahlerCount.Large
+public import TruthMines.Core.NumberTheory.MahlerMeasure.RootFilter
 public import Mathlib.FieldTheory.Perfect
 public import Mathlib.RingTheory.Polynomial.GaussLemma
 
@@ -13,7 +13,7 @@ public import Mathlib.RingTheory.Polynomial.GaussLemma
 noncomputable section
 namespace TruthMines.MahlerExponent
 open scoped Classical ComplexConjugate
-open Finset PowerSeries TruthMines.MahlerCount
+open Finset PowerSeries Core.NumberTheory.MahlerMeasure.SeriesFilter
 
 
 open scoped nonZeroDivisors

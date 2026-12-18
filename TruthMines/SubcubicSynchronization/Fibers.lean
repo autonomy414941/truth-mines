@@ -11,7 +11,7 @@ a separate count by mass and fiber size, leaves a quarter of the
 original number of states.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.SubcubicSynchronization
 

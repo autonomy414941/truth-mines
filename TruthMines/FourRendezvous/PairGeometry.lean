@@ -9,7 +9,7 @@ an endpoint of a diameter pair so that missing it leaves just a
 minimum pair or a singleton.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 open TruthMines.TripleRendezvous.Pricing
 
 namespace TruthMines.FourRendezvous.Cover

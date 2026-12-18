@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.OddCosine.Omission
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!
 # Conditional suffix price budget and moment upper bound for all odd orders
@@ -15,7 +16,7 @@ namespace TruthMines.OddCosine
 open Finset Function Real
 open scoped Classical
 
-open EvenSums OddSums
+open TruthMines.Core.InformationTheory.SubsetSum
 
 def tilt (s : ℕ) : ℝ :=
   log (((s : ℝ) + 1) / ((s : ℝ) - 1))

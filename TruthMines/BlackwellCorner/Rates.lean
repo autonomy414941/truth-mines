@@ -18,6 +18,8 @@ namespace TruthMines.BMC.Corner
 
 open Finset Filter Real
 open scoped Classical
+open TruthMines.Core.InformationTheory.UniformAverage
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 
 abbrev Stream := ℕ → Labels
 

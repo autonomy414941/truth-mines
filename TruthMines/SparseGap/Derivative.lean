@@ -13,7 +13,7 @@ the frequency in the denominator of the normalized derivative.
 
 namespace TruthMines.SparseGap
 
-open Finset Real SparseLehmer
+open Finset Real Core.NumberTheory.MahlerMeasure.LogKernel
 
 variable {ι : Type*} {s : Finset ι} {a : ι → ℕ} {d : ℕ} {r : ℝ}
 

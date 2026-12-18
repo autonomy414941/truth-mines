@@ -4,7 +4,7 @@ import Mathlib.Algebra.Polynomial.Roots
 /-! A punctured affine line in a bounded-strength locus gives a point
 of its coefficientwise Zariski closure. -/
 
-open MvPolynomial
+open MvPolynomial TruthMines.Core.Algebra.PolynomialStrength.Quartic
 
 namespace TruthMines.BorderStrength
 

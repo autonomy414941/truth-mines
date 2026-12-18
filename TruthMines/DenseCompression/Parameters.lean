@@ -10,7 +10,7 @@ cost has a factor b^b. All word lengths paid for these choices are
 linear in m for fixed p.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.DenseCompression
 

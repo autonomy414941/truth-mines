@@ -14,6 +14,7 @@ namespace TruthMines.EvenSums
 
 open Finset Function Real
 open scoped Classical
+open TruthMines.Core.InformationTheory.SubsetSum
 
 variable {A : Type} [Fintype A] {a b s : ℕ}
 

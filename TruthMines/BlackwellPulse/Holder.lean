@@ -19,6 +19,8 @@ namespace TruthMines.BMC.Pulse
 
 open Finset Filter Real
 open scoped Classical
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.History
 variable {k : ℕ}
 
 private theorem holder {I : Type} (s : Finset I) (hk : 1 < k)
@@ -62,7 +64,7 @@ theorem overlap_bound (rule : Moments.Rule k) (hk : 1 < k)
       (Fintype.card B:ℝ) * (Fintype.card A:ℝ)^(k-1) := by
   obtain ⟨L,R,hl,hr,ho⟩ := Moments.paths rule talk (fun _ ↦ ())
   have hh := sum_le_sum (s := univ) (fun a _ ↦ ho a () (fun b _ ↦ (he a b).1))
-  simp [Converse.group,nsmul_eq_mul] at hh
+  simp [group,nsmul_eq_mul] at hh
   have hc := holder (univ : Finset (A × B)) hk (f := fun p ↦ L p.1 p.2)
     (g := fun p ↦ R p.2 p.1) (fun _ ↦ hl.1 _ _) (fun _ ↦ hr.1 _ _)
   simp only [Fintype.sum_prod_type] at hc

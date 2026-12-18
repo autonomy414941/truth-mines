@@ -17,6 +17,7 @@ namespace TruthMines.BMC
 
 open Finset
 open scoped Classical
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 
 variable {X Y : Type}
 

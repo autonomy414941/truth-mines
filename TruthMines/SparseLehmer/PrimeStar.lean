@@ -14,7 +14,7 @@ diagonal bound `D`, and a saving `L` on each distinguished pair.
 
 namespace TruthMines.SparseLehmer
 
-open Finset
+open Core.NumberTheory.MahlerMeasure.LogKernel Finset
 
 variable {ι : Type*} {s : Finset ι} {S : Finset ℕ} {f : ℕ → ι → ℂ}
 

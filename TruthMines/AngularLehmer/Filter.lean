@@ -11,7 +11,7 @@ public import TruthMines.AngularLehmer.Crossing
 namespace TruthMines.AngularLehmer
 
 open scoped Classical ComplexConjugate
-open Finset PowerSeries MahlerCount
+open Finset PowerSeries Core.NumberTheory.MahlerMeasure.SeriesFilter
 
 /-- Multiplication contracts every prefix and the squared constant
 coefficient is within `m` of one. -/

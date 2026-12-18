@@ -127,6 +127,35 @@ lemma card_inter_image_univ_le_card_preimage [Fintype Q] [DecidableEq Q]
   (Finset.card_le_card (A.inter_image_univ_subset_image_preimage S w)).trans
     (A.card_image_le _ _)
 
+/-- A shortest route from inside `X` to outside `S` uses at most one initial vertex of `X` and
+otherwise only vertices in `S \ X` before it exits. -/
+lemma exit_path [DecidableEq Q] (X S : Finset Q) (hXS : X ⊆ S)
+    (hex : ∃ x ∈ X, ∃ w, A.eval x w ∉ S) :
+    ∃ w : List α, w.length + X.card ≤ S.card + 1 ∧ ∃ x ∈ X, A.eval x w ∉ S := by
+  have hstep : ∃ x ∈ X, ∃ a : α, A.step x a ∉ X := by
+    by_contra! h
+    obtain ⟨x, hx, w, hw⟩ := hex
+    apply hw
+    apply hXS
+    clear hw
+    induction w generalizing x with
+    | nil => exact hx
+    | cons a w ih => exact ih _ (h _ hx a)
+  obtain ⟨x, hx, a, ha⟩ := hstep
+  by_cases hs : A.step x a ∈ S
+  · have he := Finset.card_insert_of_notMem ha
+    obtain ⟨w, hw, y, hy, hy'⟩ := exit_path (insert (A.step x a) X) S
+      (Finset.insert_subset hs hXS) (hex.imp fun _ h => ⟨Finset.mem_insert_of_mem h.1, h.2⟩)
+    rcases Finset.mem_insert.mp hy with rfl | hy
+    · exact ⟨a :: w, by rw [List.length_cons]; omega, x, hx, hy'⟩
+    · exact ⟨w, by omega, y, hy, hy'⟩
+  · exact ⟨[a], by have := Finset.card_le_card hXS; simp; omega, x, hx, hs⟩
+termination_by S.card - X.card
+decreasing_by
+  have := Finset.card_le_card (Finset.insert_subset hs hXS)
+  rw [he] at this ⊢
+  omega
+
 /-- A word `w` resets `A` if it sends every state to a single common state. -/
 def IsResetWord (w : List α) : Prop :=
   ∃ target : Q, ∀ q : Q, A.eval q w = target
@@ -271,6 +300,37 @@ lemma exists_word_le_pred_card (hSC : A.IsStronglyConnected) (src dst : Q) :
   · exact splice_contradiction firstIdx secondIdx hLt hSameState
   · exact hNe (Fin.ext hEqVal)
   · exact splice_contradiction secondIdx firstIdx hGt hSameState.symm
+
+/-- A path from a state set `X` to a reachable target `q` needs at most one step per missing
+state. -/
+lemma steer (q : Q) (X : Finset Q)
+    (hx : ∃ x ∈ X, ∃ u, A.eval x u = q) :
+    ∃ u : List α, u.length + X.card ≤ Fintype.card Q ∧ q ∈ A.image X u := by
+  by_cases hq : q ∈ X
+  · exact ⟨[], by simpa using Finset.card_le_univ X, by simpa⟩
+  have hex : ∃ x ∈ X, ∃ a : α, A.step x a ∉ X := by
+    by_contra! h
+    obtain ⟨x, hx, u, hu⟩ := hx
+    apply hq
+    rw [← hu]
+    clear hu
+    induction u generalizing x with
+    | nil => exact hx
+    | cons a u ih => exact ih _ (h x hx a)
+  obtain ⟨x, hx', a, ha⟩ := hex
+  have he : (insert (A.step x a) X).card = X.card + 1 := Finset.card_insert_of_notMem ha
+  have hsub : X ⊆ insert (A.step x a) X := Finset.subset_insert _ _
+  have hx'' := hx.imp fun _ h => And.intro (hsub h.1) h.2
+  obtain ⟨u, hu, hy⟩ := steer q _ hx''
+  rw [he] at hu
+  obtain ⟨y, hy, hyq⟩ := A.mem_image.mp hy
+  rcases Finset.mem_insert.mp hy with rfl | hy
+  · exact ⟨a :: u, by rw [List.length_cons]; omega, A.mem_image.mpr ⟨x, hx', hyq⟩⟩
+  · exact ⟨u, by omega, A.mem_image.mpr ⟨y, hy, hyq⟩⟩
+termination_by Fintype.card Q - X.card
+decreasing_by
+  have := Finset.card_le_univ (insert (A.step x a) X)
+  omega
 
 /-- The sink strongly connected component: states reachable from every state of `Q`. -/
 noncomputable def sinkFinset : Finset Q :=

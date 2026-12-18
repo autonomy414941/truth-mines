@@ -1,4 +1,4 @@
-import TruthMines.ShannonCapacitySevenCycle.StrongProductCapacity
+import TruthMines.Core.Combinatorics.StrongProductCapacity
 import TruthMines.TriangularCapacity.Recursion
 
 /-!
@@ -13,7 +13,7 @@ noncomputable section
 
 open Finset SimpleGraph
 open scoped Classical
-open TruthMines.ShannonCapacitySevenCycle
+open TruthMines.Core.Combinatorics
 
 namespace TruthMines.TriangularCapacity
 

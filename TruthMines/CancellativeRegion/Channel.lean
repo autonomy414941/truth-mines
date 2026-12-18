@@ -20,6 +20,7 @@ namespace TruthMines.Cancellative
 open Finset Filter Real
 open scoped Classical
 open TruthMines.BMC TruthMines.BMC.Feedback
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 
 variable {A B : Type} [Fintype A] [Fintype B] {n : ℕ}
 

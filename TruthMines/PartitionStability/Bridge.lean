@@ -1,13 +1,12 @@
 import TruthMines.PartitionStability.Factors
 import TruthMines.PartitionStability.LowDegree
-import TruthMines.PartitionStability.Extraction
 
 /-!
 Project a lower-degree product decomposition onto the multidegree
 (1,...,1). The bound is valid for arbitrary factors, in all characteristics.
 -/
 
-open Finset MvPolynomial
+open Finset MvPolynomial TruthMines.Core.Algebra.PartitionRank
 
 namespace TruthMines.PartitionStability
 

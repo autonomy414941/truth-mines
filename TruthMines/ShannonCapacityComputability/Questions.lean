@@ -67,7 +67,7 @@ set_option autoImplicit false
 
 namespace TruthMines.ShannonCapacityComputability
 
-open TruthMines.ShannonCapacitySevenCycle
+open TruthMines.Core.Combinatorics
 
 /-! ## Settled questions -/
 

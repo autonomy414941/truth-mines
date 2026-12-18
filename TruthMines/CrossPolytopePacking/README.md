@@ -155,7 +155,7 @@ $6.7807$. Compare [Bright, Theorem 3.1](https://arxiv.org/pdf/2301.11056#page=8)
 with $6.56338$ and the [earlier logistic construction](../ExceptionalAbc/README.md)
 with $4\sqrt{e}=6.594885\ldots$.
 
-Use the [prime mass lemma](../ExceptionalAbc/PrimeMass.lean) at arbitrarily
+Use the [shared odd-prime supply lemma](../Core/NumberTheory/AbcCounting/OddPrimeSupply.lean) (`exists_oddPrimes`) at arbitrarily
 large $X$, with $n$ odd primes $p\le X$ and
 $G=\sum_p\log(X/p)>(1-\epsilon)X/\log X$. Put $s=X\exp(-0.89510)$.
 In [PrimeCodes](PrimeCodes.lean) color each word $x$ by its coordinate
@@ -168,7 +168,7 @@ cost of recording the coordinate sum since $n\ge(1-\epsilon)X/(\log X)^2$.
 Thus a close pair has the same color. Its two one-sided distances are equal,
 each at most $0.85172sn$. Cancel the common factor of the two products
 and subtract the smaller from the larger. The difference is divisible by
-$2^m$, and [PrimePowers](../ExceptionalAbc/PrimePowers.lean) gives a primitive
+$2^m$, and [Core/NumberTheory/AbcCounting/PrimeWordCollisions.lean](../Core/NumberTheory/AbcCounting/PrimeWordCollisions.lean) (`triple_of_collision`) gives a primitive
 triple of logarithmic height $H=\log c$ with
 
 $$
@@ -178,5 +178,5 @@ $$
 
 Now $\log B\ge (2-\epsilon)\log X$ for large $X$ and
 $(G+n)^2\ge4Gn$. Apply the monotonicity of $\sqrt H/\log H$ for
-$H\ge\exp 2$, as formalized in [Comparison](../ExceptionalAbc/Comparison.lean).
+$H\ge\exp 2$ via `compare_saving_with_factor` in [Core/NumberTheory/AbcCounting/PrimeWordCollisions.lean](../Core/NumberTheory/AbcCounting/PrimeWordCollisions.lean).
 The small slack $\epsilon$ can be chosen for each $\kappa$ in the stated range.

@@ -3,7 +3,7 @@ import TruthMines.BorderStrength.Obstruction
 
 /-! Exact strength from the obstruction for the quadratic map. -/
 
-open Finset MvPolynomial
+open Finset MvPolynomial TruthMines.Core.Algebra.PolynomialStrength.Quartic
 
 namespace TruthMines.BorderStrength
 

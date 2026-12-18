@@ -6,7 +6,7 @@ import Mathlib.LinearAlgebra.Dual.Defs
 import Mathlib.LinearAlgebra.Dual.Lemmas
 import Mathlib.LinearAlgebra.FreeModule.Finite.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
-import TruthMines.ShannonCapacitySevenCycle.StrongProductCapacity
+import TruthMines.Core.Combinatorics.StrongProductCapacity
 
 /-!
 # Ordered Fitting Certificates and Auxiliary-Factor Shannon Capacity
@@ -36,7 +36,7 @@ This file formalizes:
 namespace TruthMines.ShannonCapacityComputability
 
 open SimpleGraph BigOperators
-open TruthMines.ShannonCapacitySevenCycle
+open TruthMines.Core.Combinatorics
 
 section BasicCapacity
 

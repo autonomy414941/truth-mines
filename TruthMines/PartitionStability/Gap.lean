@@ -1,6 +1,7 @@
 import TruthMines.PartitionStability.High
 import TruthMines.PartitionStability.Slices
 import TruthMines.Core.FieldTheory.InseparableGeneration
+import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 
 /-!
 Large gaps over one fixed field. The same three legs suffice for the
@@ -8,7 +9,8 @@ upper bound in every order. The lower bound tests all bipartitions.
 -/
 
 open Module TensorProduct Algebra.TensorProduct
-open TruthMines.Core.Algebra.TensorStrength TruthMines.Core.FieldTheory.InseparableGeneration
+open TruthMines.Core.Algebra.PartitionRank TruthMines.Core.Algebra.TensorStrength
+  TruthMines.Core.FieldTheory.InseparableGeneration
 
 namespace TruthMines.PartitionStability
 

@@ -1,5 +1,5 @@
 import TruthMines.TwoCycleReset.Rendezvous
-import TruthMines.CernyCubicResetBound.PinFranklAndAvoiding
+import TruthMines.Core.Automata.Compression
 
 /-!
 # Compressing an arbitrary large subset
@@ -10,7 +10,7 @@ cycle. Build a fiber on that specific cycle, and rotate to make two
 of the points enter it.
 -/
 
-open Finset TruthMines.Core.Automata TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.TwoCycleReset
 
@@ -129,18 +129,6 @@ private lemma on_cycles [Nonempty Q] (H : AtMostTwoCycles A c)
   exact ⟨w++z,by rw [List.length_append]; omega,by rw [Automaton.image_append,← he]; exact hz'⟩
 
 
-lemma cheap_pair [Nonempty Q] (hs : A.IsSynchronizing) (hm : 2 ≤ #S) :
-    ∃ z, z.length ≤ Fintype.card Q ^ 2 ∧ #(A.image S z) < #S := by
-  let r := Fintype.card Q - #S
-  have hn := card_le_univ S
-  have hr : r + 2 ≤ Fintype.card Q := by unfold r; omega
-  obtain ⟨w,hw,he⟩ := A.exists_compression_le_choose hs (r := r)
-    (by omega) S (by unfold r; omega)
-  have hc : (r+2).choose 2 ≤ Fintype.card Q ^ 2 := by
-    have := Nat.mul_le_mul hr (by omega : r+2-1 ≤ Fintype.card Q)
-    rw [sq]; have := two_mul_choose_two (r+2); omega
-  exact ⟨w,hw.trans hc,by unfold r at he; omega⟩
-
 private lemma small (hn : 0 < n) (hd : n ≤ D*D)
     (h : D*m ≤ 6*n) : m^2 ≤ 36*n := by
   apply Nat.le_of_mul_le_mul_left _ hn
@@ -163,7 +151,7 @@ theorem compress [Nonempty Q] (H : AtMostTwoCycles A c) (hc : A.IsStronglyConnec
     ∃ z, z.length ≤ Fintype.card Q ^ 2 ∧
       #S ^ 2 * z.length ≤ 514 * Fintype.card Q ^ 3 * D ∧ #(A.image S z) < #S := by
   let n := Fintype.card Q
-  obtain ⟨w,hw,he⟩ := cheap_pair hs hm
+  obtain ⟨w,hw,he⟩ := A.exists_compression_le_sq hs hm
   let K := 2*n / #S + 1
   have h₁ : 2*n < K * #S := by
     rw [mul_comm K]; exact Nat.lt_mul_div_succ (2*n) (by omega : 0 < #S)

@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Fili.UnitFiber
-public import TruthMines.TotallyPadic.Basic
+public import TruthMines.Core.NumberTheory.TotallyPadic.Orbit
 
 /-!
 # An infinite family in a fixed complex annulus
@@ -15,7 +15,7 @@ directions, independently of the depth in the tree.
 
 namespace TruthMines.Fili
 
-open Core.NumberTheory.Arith TotallyPadic Polynomial
+open Core.NumberTheory.Arith Core.NumberTheory.TotallyPadic Polynomial
 open scoped Classical
 attribute [local instance] primes_fact
 

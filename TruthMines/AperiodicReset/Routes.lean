@@ -9,13 +9,12 @@ a fixed independent set. This bounds all exit distances even after
 the independent set has moved.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.AperiodicReset
 
 variable {Q α : Type*} [DecidableEq Q] {A : Automaton Q α} {U X S : Finset Q}
 
-open TruthMines.AvoidingThreshold
 
 private lemma walk (R : Region A U) {x : Q} (hx : x ∈ U) :
     ∃ w : List α, A.eval x w ∉ U ∧
@@ -89,7 +88,7 @@ lemma advance (R : Region A U) (hX : Independent A X) (hS : S ⊆ U) (hne : S.No
       #(remain A U S w) < #S := by
   obtain ⟨x,hx⟩ := hne
   obtain ⟨v,hv,he⟩ := distance R hX (hS hx)
-  obtain ⟨w,hw,y,hy,hy'⟩ := exit_path A S U hS ⟨x,hx,v,he⟩
+  obtain ⟨w,hw,y,hy,hy'⟩ := A.exit_path S U hS ⟨x,hx,v,he⟩
   by_cases h : w.length ≤ v.length
   · exact ⟨w,by omega,decrease A U hy (.inl hy')⟩
   exact ⟨v,by omega,decrease A U hx (.inl he)⟩

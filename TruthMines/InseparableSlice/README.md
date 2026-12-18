@@ -17,7 +17,7 @@ and the entrywise change of scalars are part of the statement.
 ask for a bound by a constant depending only on the tensor order, over
 any field, for a linear space of tensors. This gives a negative answer
 already in order three for the span of a single tensor. The rank in
-[Slice.lean](Slice.lean) is the minimum sum of codimensions of three
+[Core/Algebra/TensorStrength.lean](../Core/Algebra/TensorStrength.lean) is the minimum sum of codimensions of three
 subspaces on whose product the form vanishes. This is precisely their
 definition for a single generator, since vanishing for the generator is
 equivalent to vanishing for all its multiples. The same observation

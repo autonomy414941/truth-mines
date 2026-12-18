@@ -9,7 +9,7 @@ defect of the word so far. Budgeting singular letters separately is
 what keeps the next defect small.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.TransitiveReset
 

@@ -11,7 +11,7 @@ point forces every fast neighbor to be missing, even after steering
 the point to any prescribed state.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 open TruthMines.TripleRendezvous TruthMines.TripleRendezvous.Pricing
 
 namespace TruthMines.FourRendezvous.Cover

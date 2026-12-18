@@ -1,4 +1,5 @@
-import TruthMines.SharpSlice.Fibers
+import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import TruthMines.Core.Algebra.SliceRank
 
 /-!
 For two products on which a form vanishes, take the sum in one slot
@@ -8,7 +9,7 @@ exchanges preserve the sum of the costs.
 -/
 
 namespace TruthMines.SliceProduct
-open Finset Module SharpSlice
+open Finset Module Core.Algebra.SliceRank
 open scoped Classical
 noncomputable section
 

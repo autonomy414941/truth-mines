@@ -6,6 +6,8 @@ algebraic closure, even at order three over one fixed field. -/
 
 namespace TruthMines.InseparableSlice
 
+open TruthMines.Core.Algebra.TensorStrength
+
 noncomputable section
 
 abbrev Closure := AlgebraicClosure Ground

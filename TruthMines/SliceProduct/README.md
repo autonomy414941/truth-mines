@@ -56,7 +56,8 @@ for a basis $b$ of the extension. These are
 [full](Full.lean). Neither separability nor a trace pairing is required.
 
 * Slice rank is the minimum sum of codimensions of a product of subspaces on
-  which the form vanishes, as in [SharpSlice](../SharpSlice/README.md).
+  which the form vanishes ([SliceRank.lean](../Core/Algebra/SliceRank.lean), shared with
+  [SharpSlice](../SharpSlice/README.md)).
   The formal arrays use one index type per tensor, common to its slots.
   For clarity, the following padding observation is outside Lean.
   Arbitrary formats follow by zero padding. Adjoin the unused directions

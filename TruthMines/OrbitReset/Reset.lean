@@ -1,5 +1,6 @@
 import TruthMines.OrbitReset.Connected
 import TruthMines.OrbitReset.Sink
+import TruthMines.Core.Automata.Compression
 
 /-!
 # Subcubic synchronization with boundedly many permutation orbits
@@ -10,7 +11,7 @@ little-o of the cube of the state count. This allows unbounded defect,
 unboundedly many cycles per letter, and intransitive permutation groups.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.OrbitReset
 

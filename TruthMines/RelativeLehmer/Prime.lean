@@ -15,7 +15,7 @@ of layers pays for the archimedean diagonal.
 
 namespace TruthMines.RelativeLehmer
 
-open Core.NumberTheory.Arith Emb TotallyPadic Real Finset
+open Core.NumberTheory.Arith Emb Core.NumberTheory.TotallyPadic Real Finset
 open scoped Classical
 attribute [local instance] primes_fact
 

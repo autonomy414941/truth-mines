@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.CyclotomicLehmer.Lifts
-public import TruthMines.RelativeLehmer.Product
+public import TruthMines.Core.NumberTheory.TotallyPadic.Local
 
 /-!
 # A coefficient congruence controls a whole row of distances
@@ -15,7 +15,7 @@ any restriction on denominators.
 
 namespace TruthMines.CyclotomicLehmer
 
-open RelativeLehmer TotallyPadic Core.NumberTheory.Arith Polynomial Finset
+open Core.NumberTheory.TotallyPadic Core.NumberTheory.Arith Polynomial Finset
 open scoped Classical
 attribute [local instance] primes_fact
 

@@ -12,7 +12,7 @@ public import Mathlib.NumberTheory.MahlerMeasure
 namespace TruthMines.AngularLehmer
 
 open scoped Classical ComplexConjugate
-open Finset PowerSeries MahlerCount
+open Finset PowerSeries Core.NumberTheory.MahlerMeasure.SeriesFilter
 
 /-- The power sums for a monic polynomial. Roots at zero are harmless. -/
 structure Traces (p : Polynomial ℤ) (U : Series) : Prop where

@@ -48,8 +48,8 @@ two fails to contain $P$.
 `counterexample` in the namespace `TruthMines.CubicStrength`. The formulation
 uses `MvPolynomial`, coefficientwise scalar extension and literal polynomial
 equalities in [Cubic.lean](Cubic.lean). Taking natural number constants
-is sufficient by rounding up. The generator condition uses
-[Generates](../SliceBoundary/Generators.lean), which requires every
+is sufficient by rounding up. The generator condition uses `Generates` in
+[Core/FieldTheory/InseparableGeneration.lean](../Core/FieldTheory/InseparableGeneration.lean), which requires every
 subfield containing the $p$-th powers and the given list to be all of $K$.
 
 ## Proof
@@ -68,18 +68,23 @@ subfield containing the $p$-th powers and the given list to be all of $K$.
    $D$ using polynomials of degree below $\lceil D/3\rceil$. Some leading
    coefficient subspace costs at most three times the original codimension.
    Cubing the lift stays below degree $D$, so its top coefficient vanishes.
-   [Descent](Descent.lean) applies this argument to the diagonal of a
-   trilinear array. The [generator bound](../SliceBoundary/Generators.lean)
+   [Descent](Descent.lean) applies `lift_space` and `top_term` from
+   [Core/Algebra/TensorStrength.lean](../Core/Algebra/TensorStrength.lean) to the diagonal of a
+   trilinear array. The generator bound `generators` in
+   [Core/FieldTheory/InseparableGeneration.lean](../Core/FieldTheory/InseparableGeneration.lean)
    puts the finitely many basis coefficients of the subspace in a tower
    of at most $r+1$ simple extensions.
-3. **Construction.** Otherwise [Tower](Tower.lean) adjoins $3m$ independent
+3. **Construction.** Otherwise `independent_roots` in
+   [Core/FieldTheory/InseparableGeneration.lean](../Core/FieldTheory/InseparableGeneration.lean) adjoins $3m$ independent
    $p$-th roots $t_i$ to give a field $L/K$ of degree $N$. Choose a
    $K$-linear functional $D$ on $\overline K$ with $D(1)=1$ and use a
    basis of $L/K$ to write $P(x)=D(x^3)$ as a cubic polynomial. Polarizing
    on a vanishing subspace $U$ gives $D(xyz)=0$ on $U^3$. For nonzero
    $x\in U$ the pairing $(y,z)\mapsto D(xyz)$ on $L$ is perfect by
-   inversion. Hence $\dim U\le N/2$. See [Products](Products.lean) and
-   [Pairing](Pairing.lean). [Field](Field.lean) verifies that every finite
+   inversion. Hence $\dim U\le N/2$. See
+   [Core/Algebra/TensorStrength.lean](../Core/Algebra/TensorStrength.lean) and
+   [Pairing](Pairing.lean). `not_generated` in
+   [Core/FieldTheory/InseparableGeneration.lean](../Core/FieldTheory/InseparableGeneration.lean) verifies that every finite
    list in the stated rational function field misses a variable detected
    by a partial derivative.
 4. **Extension.** In $\overline K\otimes_K\overline K$ the elements
@@ -88,10 +93,10 @@ subfield containing the $p$-th powers and the given list to be all of $K$.
    terms of degree greater than $m(p-1)$ vanish, since some exponent then
    reaches $p$. Pull this subspace back to the inputs. Its codimension is
    at most the number of words in $3m$ digits from $0$ to $p-1$ with
-   total at most $m(p-1)$. See [Extension](Extension.lean) and
-   [Nilpotent](Nilpotent.lean).
+   total at most $m(p-1)$ (`extension` in
+   [Core/Algebra/TensorStrength.lean](../Core/Algebra/TensorStrength.lean)).
 5. **Count.** Give digit $j$ weight $2-j/(p-1)$, with average $3/2$.
    This weight is at least $2^{1-j/(p-1)}$ by the chord inequality.
    The words being counted have product weight at least $4^m$, giving
-   the claimed fraction. [Counting](Counting.lean) uses integer
-   arithmetic throughout.
+   the claimed fraction (`tail_bound` in
+   [Core/Algebra/TensorStrength.lean](../Core/Algebra/TensorStrength.lean)).

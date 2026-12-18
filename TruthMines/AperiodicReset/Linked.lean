@@ -7,7 +7,7 @@ Choose whichever orientation has fewer sources. For a nonsingleton
 linked set, the sources of the two orientations are disjoint.
 -/
 
-open Finset TruthMines.CernyCubicResetBound TruthMines.AvoidingThreshold
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.AperiodicReset.Orientation
 

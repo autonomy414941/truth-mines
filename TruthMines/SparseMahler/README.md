@@ -70,7 +70,7 @@ $$
 ### Locating a gap in the binomial exponents
 
 Let $A_m$ sum $(x/|x|)^m$ over all roots of $P$ with multiplicities.
-The [Descartes and Bessel argument](../SparseLehmer/Bessel.lean) bounds the
+The [Descartes and Bessel argument](../Core/NumberTheory/MahlerMeasure/AngularBessel.lean) bounds the
 sum of $|A_m/m|^2$ over any finite set of positive indices by $64k^2$.
 The contribution from torsion roots is $S_m=\sum_{n\mid m}n c_n$.
 In particular $|S_m-A_m|\le g$.

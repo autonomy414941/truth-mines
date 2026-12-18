@@ -9,7 +9,7 @@ their common size. A separate count of suffixes then imposes the
 length limit too.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.TransitiveReset
 

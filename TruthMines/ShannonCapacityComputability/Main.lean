@@ -176,7 +176,7 @@ set_option autoImplicit false
 
 namespace TruthMines.ShannonCapacityComputability
 
-open SimpleGraph TruthMines.ShannonCapacitySevenCycle
+open SimpleGraph TruthMines.Core.Combinatorics
 
 /-- **Separation Between Finite-Dimensional Tensor and Infinite-Dimensional Commuting/Tensor Values
 of Meiburg's Unmixed §6.2 Forward-Closed NPO**:

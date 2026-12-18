@@ -15,7 +15,7 @@ Repeatedly adding a transported solution makes every occupied color
 positive in at most as many steps as there are colors.
 -/
 
-open Finset TruthMines.CernyCubicResetBound TruthMines.TransitiveReset
+open Finset TruthMines.TransitiveReset
 open TruthMines.SubcubicSynchronization TruthMines.Core.Automata
 
 namespace TruthMines.OrbitReset

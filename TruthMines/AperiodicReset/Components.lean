@@ -7,7 +7,7 @@ An input word maps a component into a component. The vertices in one
 fiber of the projection form a linked set, including after any word.
 -/
 
-open Finset TruthMines.CernyCubicResetBound TruthMines.AvoidingThreshold
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.AperiodicReset.Orientation
 

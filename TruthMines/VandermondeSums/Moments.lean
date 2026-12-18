@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.VandermondeSums.Kernel
-public import TruthMines.EvenSums.Absorb
 
 /-!
 # Weighted prefix-suffix moments, bit-flip lower bound, and repeated-slot absorption
@@ -16,7 +15,7 @@ namespace TruthMines.VandermondeSums
 open Finset Function Real
 open scoped Classical ComplexConjugate
 
-open EvenSums
+open TruthMines.Core.InformationTheory.SubsetSum
 
 abbrev VProbe (s m a b : ℕ) := Points s a × (Fin b → Grid (s + m))
 
@@ -152,32 +151,32 @@ theorem VQ_fourier (s m : ℕ) {A : Type} [Fintype A] {a b : ℕ}
   simp only [hprod, ← Complex.ofReal_pow, Complex.ofReal_re]
 
 theorem vValue_flip (s m : ℕ) {A : Type} {b : ℕ} (μ : Word b) (g : A → Word b) (u : Tuple s A) :
-    vValue s m (EvenSums.flip μ g) u = vValue s m g u := by
+    vValue s m (Core.InformationTheory.SubsetSum.flip μ g) u = vValue s m g u := by
   unfold vValue
   apply prod_congr rfl
   intro k _
   cases hμ : μ k
-  · have hrow (d : Bool) : row (EvenSums.flip μ g) u d k = row g u d k := by
-      simp [row, EvenSums.flip, hμ]
+  · have hrow (d : Bool) : row (Core.InformationTheory.SubsetSum.flip μ g) u d k = row g u d k := by
+      simp [row, Core.InformationTheory.SubsetSum.flip, hμ]
     simp [delta, hrow]
-  · have hrow (d : Bool) : row (EvenSums.flip μ g) u d k + row g u d k = s := by
+  · have hrow (d : Bool) : row (Core.InformationTheory.SubsetSum.flip μ g) u d k + row g u d k = s := by
       unfold row
       rw [← sum_add_distrib]
       refine (sum_congr rfl (g := fun _ ↦ 1) ?_).trans (by simp)
       intro j _
-      simp only [EvenSums.flip, hμ, ite_true]
+      simp only [Core.InformationTheory.SubsetSum.flip, hμ, ite_true]
       cases g (u (d, j)) k <;> decide
     have ht := hrow true
     have hf := hrow false
-    have hval : (delta (EvenSums.flip μ g) u k).val = 2 * s - (delta g u k).val := by
+    have hval : (delta (Core.InformationTheory.SubsetSum.flip μ g) u k).val = 2 * s - (delta g u k).val := by
       simp only [delta]
       omega
     rw [hval, binomKernel_flip (by have := (delta g u k).isLt; omega)]
 
 theorem VQ_flip (s m : ℕ) {A : Type} [Fintype A] {a b : ℕ}
     (m₁ : Word a) (m₂ : Word b) (f : A → Word a) (g : A → Word b) :
-    VQ s m (EvenSums.flip m₁ f) (EvenSums.flip m₂ g) = VQ s m f g := by
-  have hhits : hits s (EvenSums.flip m₁ f) = hits s f := by
+    VQ s m (Core.InformationTheory.SubsetSum.flip m₁ f) (Core.InformationTheory.SubsetSum.flip m₂ g) = VQ s m f g := by
+  have hhits : hits s (Core.InformationTheory.SubsetSum.flip m₁ f) = hits s f := by
     ext u
     simp [flip_match]
   simp only [VQ, hhits, vValue_flip]
@@ -195,19 +194,19 @@ private theorem flip_grid_sum {n q : ℕ} (w : Word n) (τ : Fin n → Grid q) :
 
 private theorem flip_vSignal (s m : ℕ) {A : Type} [Fintype A] {a b : ℕ}
     (f : A → Word a) (g : A → Word b) (p : VProbe s m a b) :
-    ∑ μ : Word a × Word b, vSignal s m (EvenSums.flip μ.1 f) (EvenSums.flip μ.2 g) p =
+    ∑ μ : Word a × Word b, vSignal s m (Core.InformationTheory.SubsetSum.flip μ.1 f) (Core.InformationTheory.SubsetSum.flip μ.2 g) p =
       (Fintype.card A : ℂ) * (∏ i : Fin a, (ζ (p.1 i) + 1)) *
         (∏ k : Fin b, (ζ (p.2 k) + 1)) := by
   unfold vSignal vWave
   rw [sum_comm]
   have hx (x : A) :
       (∑ μ : Word a × Word b,
-          char (EvenSums.flip μ.1 f x) p.1 * vSpinChar s m (EvenSums.flip μ.2 g x) p.2) =
+          char (Core.InformationTheory.SubsetSum.flip μ.1 f x) p.1 * vSpinChar s m (Core.InformationTheory.SubsetSum.flip μ.2 g x) p.2) =
         (∏ i : Fin a, (ζ (p.1 i) + 1)) * (∏ k : Fin b, (ζ (p.2 k) + 1)) := by
     rw [Fintype.sum_prod_type]
     simp_rw [← mul_sum]
     rw [← sum_mul]
-    unfold char vSpinChar EvenSums.flip
+    unfold char vSpinChar Core.InformationTheory.SubsetSum.flip
     rw [flip_grid_sum (f x) p.1, flip_grid_sum (g x) p.2]
   simp_rw [hx]
   rw [sum_const, card_univ, nsmul_eq_mul, mul_assoc]
@@ -215,7 +214,7 @@ private theorem flip_vSignal (s m : ℕ) {A : Type} [Fintype A] {a b : ℕ}
 private theorem uniform_vMoment (s m : ℕ) {A : Type} [Fintype A] {a b : ℕ}
     (f : A → Word a) (g : A → Word b) :
     ∑ p : VProbe s m a b, vProbeWeight s m p *
-        ‖∑ μ : Word a × Word b, vSignal s m (EvenSums.flip μ.1 f) (EvenSums.flip μ.2 g) p‖ ^ (2 * s) =
+        ‖∑ μ : Word a × Word b, vSignal s m (Core.InformationTheory.SubsetSum.flip μ.1 f) (Core.InformationTheory.SubsetSum.flip μ.2 g) p‖ ^ (2 * s) =
       (Fintype.card A : ℝ) ^ (2 * s) * volume s a * ((2 * s).choose s : ℝ) ^ a *
         ((2 : ℝ) ^ (2 * s) * base m / base (s + m)) ^ b := by
   simp only [flip_vSignal, norm_mul, Complex.norm_natCast, norm_prod, mul_pow]
@@ -252,12 +251,12 @@ theorem VQ_lower (s m : ℕ) {A : Type} [Fintype A] {a b : ℕ}
   have hj := sum_le_sum (s := (univ : Finset (VProbe s m a b))) (fun p _ ↦
     mul_le_mul_of_nonneg_left
       (moment_jensen (fun μ : Word a × Word b ↦
-        vSignal s m (EvenSums.flip μ.1 f) (EvenSums.flip μ.2 g) p) (2 * s))
+        vSignal s m (Core.InformationTheory.SubsetSum.flip μ.1 f) (Core.InformationTheory.SubsetSum.flip μ.2 g) p) (2 * s))
       (vProbeWeight_nonneg s m p))
   have hlhs :
       (∑ p : VProbe s m a b, vProbeWeight s m p *
           (N * ‖∑ μ : Word a × Word b,
-            vSignal s m (EvenSums.flip μ.1 f) (EvenSums.flip μ.2 g) p‖ ^ (2 * s))) =
+            vSignal s m (Core.InformationTheory.SubsetSum.flip μ.1 f) (Core.InformationTheory.SubsetSum.flip μ.2 g) p‖ ^ (2 * s))) =
         N * ((Fintype.card A : ℝ) ^ (2 * s) * volume s a * ((2 * s).choose s : ℝ) ^ a *
           ((2 : ℝ) ^ (2 * s) * base m / base (s + m)) ^ b) := by
     simp_rw [← mul_assoc, mul_comm _ N, mul_assoc]
@@ -266,15 +265,15 @@ theorem VQ_lower (s m : ℕ) {A : Type} [Fintype A] {a b : ℕ}
   have hrhs :
       (∑ p : VProbe s m a b, vProbeWeight s m p *
           (N ^ (2 * s) * ∑ μ : Word a × Word b,
-            ‖vSignal s m (EvenSums.flip μ.1 f) (EvenSums.flip μ.2 g) p‖ ^ (2 * s))) =
+            ‖vSignal s m (Core.InformationTheory.SubsetSum.flip μ.1 f) (Core.InformationTheory.SubsetSum.flip μ.2 g) p‖ ^ (2 * s))) =
         N * (N ^ (2 * s) * (volume s a * VQ s m f g)) := by
     have hterm (p : VProbe s m a b) :
         vProbeWeight s m p *
             (N ^ (2 * s) * ∑ μ : Word a × Word b,
-              ‖vSignal s m (EvenSums.flip μ.1 f) (EvenSums.flip μ.2 g) p‖ ^ (2 * s)) =
+              ‖vSignal s m (Core.InformationTheory.SubsetSum.flip μ.1 f) (Core.InformationTheory.SubsetSum.flip μ.2 g) p‖ ^ (2 * s)) =
           N ^ (2 * s) * ∑ μ : Word a × Word b,
             vProbeWeight s m p *
-              ‖vSignal s m (EvenSums.flip μ.1 f) (EvenSums.flip μ.2 g) p‖ ^ (2 * s) := by
+              ‖vSignal s m (Core.InformationTheory.SubsetSum.flip μ.1 f) (Core.InformationTheory.SubsetSum.flip μ.2 g) p‖ ^ (2 * s) := by
       rw [← mul_assoc, mul_comm (vProbeWeight s m p), mul_assoc, mul_sum]
     simp_rw [hterm]
     rw [← mul_sum, sum_comm]

@@ -8,7 +8,7 @@ one subset. Besides bounds on the values and the total mass of a
 term, we keep a budget for its mean whenever the orbit is small.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.TransitiveReset
 

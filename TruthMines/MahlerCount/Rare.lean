@@ -11,7 +11,7 @@ public import TruthMines.MahlerCount.Sample
 noncomputable section
 namespace TruthMines.MahlerCount
 open scoped Classical ComplexConjugate
-open Finset PowerSeries
+open Finset PowerSeries Core.NumberTheory.MahlerMeasure.SeriesFilter
 
 
 variable {d S : ℕ}

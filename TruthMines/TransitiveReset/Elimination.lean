@@ -8,7 +8,7 @@ exceptional penalty. Such supersets have large orbits. This is the
 reason to remove a minimal support at each step.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.TransitiveReset
 

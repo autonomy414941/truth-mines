@@ -10,7 +10,7 @@ letters. Reversing that word recovers positive input letters at
 exactly the same length.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.TransitiveReset
 

@@ -15,7 +15,7 @@ namespace TruthMines.Composition
 open Finset Function Real
 open scoped Classical
 
-open EvenSums
+open EvenSums TruthMines.Core.InformationTheory.SubsetSum
 
 theorem tail_bound (f : ℕ → ℝ) (hf : ∀ i, 0 ≤ f i) {k n : ℕ} (hn : k ≤ n)
     {r : ℝ} (hr : r < 1) (he : ∀ i, k ≤ i → f (i+1) ≤ r*f i) :

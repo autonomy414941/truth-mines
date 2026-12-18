@@ -1,4 +1,4 @@
-import TruthMines.ShannonCapacitySevenCycle.StrongProductCapacity
+import TruthMines.Core.Combinatorics.StrongProductCapacity
 import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Algebra.Order.BigOperators.GroupWithZero.Finset
 import Mathlib.Tactic.Positivity
@@ -16,7 +16,7 @@ noncomputable section
 
 open Finset SimpleGraph Real
 open scoped Classical
-open TruthMines.ShannonCapacitySevenCycle
+open TruthMines.Core.Combinatorics
 namespace TruthMines.CycleSeparation
 
 variable {X J : Type} [Fintype X] [Fintype J] {G : SimpleGraph X}

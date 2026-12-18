@@ -22,7 +22,7 @@ namespace TruthMines.CompositionVandermonde
 open Finset Function Real
 open scoped Classical ComplexConjugate
 
-open TruthMines.EvenSums TruthMines.Composition
+open TruthMines.Core.InformationTheory.SubsetSum TruthMines.Composition
 
 abbrev QGrid (q N : ℕ) := Fin q → Grid N
 

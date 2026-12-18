@@ -37,7 +37,8 @@ specified height range.
 
 ## Proof
 
-1. Use the [spherical test](../CrossPolytopePacking/PrimeCodes.lean) with
+1. Use the [spherical test](../CrossPolytopePacking/Translate.lean) (`Good.collide`) and
+   [prime-word collision reduction](../Core/NumberTheory/AbcCounting/PrimeWordCollisions.lean) with
    one coordinate for each odd prime up to $X$. Write $n$ for their
    number, $P$ for the sum of their logarithms and
    $s=X\exp(-0.89510)$. Color exponent vectors by their exponent sum
@@ -52,7 +53,7 @@ specified height range.
 3. [Window](Window.lean) bounds the number of colors using the
    packing test. At log height at most $CXn\log X$ we get more than
    $e^U$ hits whenever $L+U\le n+n\log X-P$, for all large $X$.
-   [PrimeSupply](PrimeSupply.lean) and [Uniform](Uniform.lean) show that
+   [Core/NumberTheory/AbcCounting/OddPrimeSupply.lean](../Core/NumberTheory/AbcCounting/OddPrimeSupply.lean) and [Uniform](Uniform.lean) show that
    the height bound is asymptotic to $CX^2$ and both $n$ and
    $n\log X-P$ contribute $(1+o(1))X/\log X$. The latter estimate
    follows by partial summation. The needed prime number theorem is

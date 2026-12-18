@@ -18,6 +18,7 @@ namespace TruthMines.BMC
 
 open Finset
 open scoped Classical
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 
 abbrev Triple (U T D : Type) := Fin 3 × (D × U) × Light U T D × Light U T D
 

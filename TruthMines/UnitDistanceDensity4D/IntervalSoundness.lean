@@ -24,350 +24,35 @@ set_option autoImplicit false
 
 namespace TruthMines.UnitDistanceDensity4D
 
+open TruthMines.KernelFixedPoint TruthMines.Core.Verification.SignedKernel
+
 noncomputable section
 
 /-! ## Section 1: Fixed-Point Trigonometric Horner Soundness (`evalSinCosNat4`) -/
 
-theorem pi_half_hi_bounds4 :
-    (PI_HALF_HI : ℝ) < (Real.pi / 2) * (B_HI : ℝ) ∧
-    (Real.pi / 2) * (B_HI : ℝ) < (PI_HALF_HI : ℝ) + 1 := by
-  have hgt := Real.pi_gt_d20
-  have hlt := Real.pi_lt_d20
-  unfold PI_HALF_HI B_HI
-  constructor <;> linarith only [hgt, hlt]
+private def toSinCosVal4 (sc : TruthMines.KernelFixedPoint.SinCosVal) : SinCosVal4 :=
+  ⟨sc.ok, ⟨sc.sinNeg, sc.sinMag⟩, ⟨sc.cosNeg, sc.cosMag⟩⟩
 
-private theorem horner_step_bound4 {u c next d den : Nat} {U C CNext dR : ℝ}
-    (hnext : B_LO - (u * c) / den = next)
-    (hCNext : (B_LO : ℝ) - (U * C) / (dR * (B_LO : ℝ)) = CNext)
-    (hd : 1 ≤ d) (hdR_eq : dR = (d : ℝ)) (hden : den = d * B_LO)
-    (hu_le : u ≤ B_LO) (hc_le : c ≤ B_LO)
-    (hUu : |U - (u : ℝ)| ≤ 1)
-    (hC_bounds : 0 ≤ C ∧ C ≤ (B_LO : ℝ))
-    (hcC : |(c : ℝ) - C| ≤ 2) :
-    next ≤ B_LO ∧
-    |(next : ℝ) - CNext| ≤ 1 + 3 / dR := by
-  subst hnext hCNext hdR_eq hden
-  refine ⟨Nat.sub_le _ _, ?_⟩
-  have hBpos : 0 < B_LO := by unfold B_LO; norm_num
-  have hdB_pos : 0 < d * B_LO := Nat.mul_pos (Nat.pos_of_ne_zero (by omega)) hBpos
-  have hno_underflow : (u * c) / (d * B_LO) ≤ B_LO := by
-    have h1 : u * c ≤ B_LO * B_LO := Nat.mul_le_mul hu_le hc_le
-    have h2 : B_LO * B_LO ≤ B_LO * (d * B_LO) :=
-      Nat.mul_le_mul_left B_LO (Nat.le_mul_of_pos_left B_LO (by omega))
-    have hdiv := Nat.div_le_div_right (h1.trans h2) (c := d * B_LO)
-    rwa [Nat.mul_div_cancel B_LO hdB_pos] at hdiv
-  rw [Nat.cast_sub hno_underflow]
-  have hd_pos : (0 : ℝ) < (d : ℝ) := by exact_mod_cast (Nat.pos_of_ne_zero (by omega))
-  have hBLO : (0 : ℝ) < (B_LO : ℝ) := by exact_mod_cast hBpos
-  have hdBR : (0 : ℝ) < (d : ℝ) * (B_LO : ℝ) := mul_pos hd_pos hBLO
-  have ⟨ht0, ht1⟩ := nat_div_sub_le_one (u * c) (d * B_LO) hdB_pos
-  rw [Nat.cast_mul u c, Nat.cast_mul d B_LO] at ht0 ht1
-  have hdiff_eq :
-      ((B_LO : ℝ) - (((u * c) / (d * B_LO) : Nat) : ℝ)) -
-        ((B_LO : ℝ) - (U * C) / ((d : ℝ) * (B_LO : ℝ))) =
-      ((u : ℝ) * (c : ℝ) / ((d : ℝ) * (B_LO : ℝ)) - (((u * c) / (d * B_LO) : Nat) : ℝ)) +
-      (U * C - (u : ℝ) * (c : ℝ)) / ((d : ℝ) * (B_LO : ℝ)) := by ring
-  rw [hdiff_eq]
-  have huR_le : (u : ℝ) ≤ (B_LO : ℝ) := by exact_mod_cast hu_le
-  have hC_abs : |C| = C := abs_of_nonneg hC_bounds.1
-  have hu_abs : |(u : ℝ)| = (u : ℝ) := abs_of_nonneg (Nat.cast_nonneg u)
-  have hprod_diff : |U * C - (u : ℝ) * (c : ℝ)| ≤ 3 * (B_LO : ℝ) := by
-    have hsplit : U * C - (u : ℝ) * (c : ℝ) =
-        (U - (u : ℝ)) * C + (u : ℝ) * (C - (c : ℝ)) := by ring
-    rw [hsplit]
-    calc |(U - (u : ℝ)) * C + (u : ℝ) * (C - (c : ℝ))|
-      _ ≤ |(U - (u : ℝ)) * C| + |(u : ℝ) * (C - (c : ℝ))| := abs_add_le _ _
-      _ = |U - (u : ℝ)| * |C| + |(u : ℝ)| * |C - (c : ℝ)| := by rw [abs_mul, abs_mul]
-      _ ≤ 1 * (B_LO : ℝ) + (B_LO : ℝ) * 2 := by
-          rw [hC_abs, hu_abs, abs_sub_comm C (c : ℝ)]
-          exact add_le_add (mul_le_mul hUu hC_bounds.2 hC_bounds.1 zero_le_one)
-            (mul_le_mul huR_le hcC (abs_nonneg _) hBLO.le)
-      _ = 3 * (B_LO : ℝ) := by ring
-  have hq : |(U * C - (u : ℝ) * (c : ℝ)) / ((d : ℝ) * (B_LO : ℝ))| ≤ 3 / (d : ℝ) := by
-    rw [abs_div, abs_of_pos hdBR]
-    have : 3 * (B_LO : ℝ) / ((d : ℝ) * (B_LO : ℝ)) = 3 / (d : ℝ) := by
-      field_simp [hd_pos.ne', hBLO.ne']
-    rw [← this]
-    exact div_le_div_of_nonneg_right hprod_diff hdBR.le
-  calc |((u : ℝ) * (c : ℝ) / ((d : ℝ) * (B_LO : ℝ)) - (((u * c) / (d * B_LO) : Nat) : ℝ)) +
-          (U * C - (u : ℝ) * (c : ℝ)) / ((d : ℝ) * (B_LO : ℝ))|
-    _ ≤ |(u : ℝ) * (c : ℝ) / ((d : ℝ) * (B_LO : ℝ)) - (((u * c) / (d * B_LO) : Nat) : ℝ)| +
-          |(U * C - (u : ℝ) * (c : ℝ)) / ((d : ℝ) * (B_LO : ℝ))| := abs_add_le _ _
-    _ ≤ 1 + 3 / (d : ℝ) := by
-        rw [abs_of_nonneg ht0]; exact add_le_add ht1 hq
+private theorem evalSinCosNat4_eq_toSinCosVal4 (rHi tNum : Nat) :
+    evalSinCosNat4 rHi tNum =
+      toSinCosVal4 (TruthMines.KernelFixedPoint.evalSinCosNat T_GRID rHi tNum) := rfl
 
-private theorem horner_stage_bounds4 {U C CNext d : ℝ}
-    (hCNext : (B_LO : ℝ) - (U * C) / (d * (B_LO : ℝ)) = CNext)
-    (hd : 1 ≤ d) (hB : 0 < (B_LO : ℝ))
-    (hU0 : 0 ≤ U) (hU1 : U ≤ (B_LO : ℝ))
-    (hC0 : 0 ≤ C) (hC1 : C ≤ (B_LO : ℝ)) :
-    0 ≤ CNext ∧ CNext ≤ (B_LO : ℝ) := by
-  subst hCNext
-  have hdB : 0 < d * (B_LO : ℝ) := by positivity
-  have hnn : 0 ≤ (U * C) / (d * (B_LO : ℝ)) := div_nonneg (mul_nonneg hU0 hC0) hdB.le
-  have hub : (U * C) / (d * (B_LO : ℝ)) ≤ (B_LO : ℝ) := by
-    rw [div_le_iff₀ hdB]
-    have h1 : U * C ≤ (B_LO : ℝ) * (B_LO : ℝ) := mul_le_mul hU1 hC1 hC0 hB.le
-    have h2 : 1 * ((B_LO : ℝ) * (B_LO : ℝ)) ≤ d * ((B_LO : ℝ) * (B_LO : ℝ)) :=
-      mul_le_mul_of_nonneg_right hd (by positivity)
-    linarith only [h1, h2]
-  exact ⟨by linarith only [hub], by linarith only [hnn]⟩
+private theorem toSinCosVal4_ok (sc : TruthMines.KernelFixedPoint.SinCosVal) :
+    (toSinCosVal4 sc).ok = sc.ok := rfl
 
-private theorem real_cos_horner_chain4 (z : ℝ) :
-    ∃ (C4 C3 C2 C1 C0 : ℝ),
-      (B_LO : ℝ) - ((B_LO : ℝ) * z ^ 2) / 90 = C4 ∧
-      (B_LO : ℝ) - (((B_LO : ℝ) * z ^ 2) * C4) / ((56 : ℝ) * (B_LO : ℝ)) = C3 ∧
-      (B_LO : ℝ) - (((B_LO : ℝ) * z ^ 2) * C3) / ((30 : ℝ) * (B_LO : ℝ)) = C2 ∧
-      (B_LO : ℝ) - (((B_LO : ℝ) * z ^ 2) * C2) / ((12 : ℝ) * (B_LO : ℝ)) = C1 ∧
-      (B_LO : ℝ) - (((B_LO : ℝ) * z ^ 2) * C1) / ((2 : ℝ) * (B_LO : ℝ)) = C0 ∧
-      C0 = (B_LO : ℝ) * cosPoly10 z := by
-  refine ⟨_, _, _, _, _, rfl, rfl, rfl, rfl, rfl, ?_⟩
-  unfold B_LO cosPoly10; push_cast; ring
+private theorem toSinCosVal4_sinMag (sc : TruthMines.KernelFixedPoint.SinCosVal) :
+    (toSinCosVal4 sc).sinVal.mag = sc.sinMag := rfl
 
-private theorem real_sin_horner_chain4 (yAbs : Nat) :
-    let z : ℝ := (yAbs : ℝ) / (B_LO : ℝ)
-    ∃ (S4 S3 S2 S1 S0 : ℝ),
-      (B_LO : ℝ) - ((B_LO : ℝ) * z ^ 2) / 110 = S4 ∧
-      (B_LO : ℝ) - (((B_LO : ℝ) * z ^ 2) * S4) / ((72 : ℝ) * (B_LO : ℝ)) = S3 ∧
-      (B_LO : ℝ) - (((B_LO : ℝ) * z ^ 2) * S3) / ((42 : ℝ) * (B_LO : ℝ)) = S2 ∧
-      (B_LO : ℝ) - (((B_LO : ℝ) * z ^ 2) * S2) / ((20 : ℝ) * (B_LO : ℝ)) = S1 ∧
-      (B_LO : ℝ) - (((B_LO : ℝ) * z ^ 2) * S1) / ((6 : ℝ) * (B_LO : ℝ)) = S0 ∧
-      ((yAbs : ℝ) * S0) / (B_LO : ℝ) = (B_LO : ℝ) * sinPoly11 z := by
-  dsimp only
-  refine ⟨_, _, _, _, _, rfl, rfl, rfl, rfl, rfl, ?_⟩
-  unfold B_LO sinPoly11; push_cast; ring
+private theorem toSinCosVal4_cosMag (sc : TruthMines.KernelFixedPoint.SinCosVal) :
+    (toSinCosVal4 sc).cosVal.mag = sc.cosMag := rfl
 
-private theorem evalFromU4_unpack (quad : Nat) (yNeg : Bool) {yAbs : Nat} (u : Nat)
-    (hok : (evalFromU4 quad yNeg yAbs u).ok = true) :
-    yAbs ≤ 1687000000 ∧
-    ∃ (c4 c3 c2 c1 c0 s4 s3 s2 s1 s0 sMag : Nat),
-      B_LO - u / 90 = c4 ∧
-      B_LO - (u * c4) / 120259084288 = c3 ∧
-      B_LO - (u * c3) / 64424509440 = c2 ∧
-      B_LO - (u * c2) / 25769803776 = c1 ∧
-      B_LO - (u * c1) / 4294967296 = c0 ∧
-      B_LO - u / 110 = s4 ∧
-      B_LO - (u * s4) / 154618822656 = s3 ∧
-      B_LO - (u * s3) / 90194313216 = s2 ∧
-      B_LO - (u * s2) / 42949672960 = s1 ∧
-      B_LO - (u * s1) / 12884901888 = s0 ∧
-      (yAbs * s0) / B_LO = sMag ∧
-      evalFromU4 quad yNeg yAbs u =
-        match quad with
-        | 0 => ⟨true, ⟨yNeg, sMag⟩, ⟨false, c0⟩⟩
-        | 1 => ⟨true, ⟨false, c0⟩, ⟨!yNeg, sMag⟩⟩
-        | 2 => ⟨true, ⟨!yNeg, sMag⟩, ⟨true, c0⟩⟩
-        | _ => ⟨true, ⟨true, c0⟩, ⟨yNeg, sMag⟩⟩ := by
-  by_cases hy : yAbs ≤ 1687000000
-  · have hy_ble : Nat.ble yAbs 1687000000 = true := Nat.ble_eq.mpr hy
-    refine ⟨hy, _, _, _, _, _, _, _, _, _, _, _,
-      rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, ?_⟩
-    unfold evalFromU4
-    simp only [hy_ble, Bool.not_true, Bool.false_eq_true, ↓reduceIte,
-      nat_sub_def, nat_div_def, nat_mul_def]
-    rcases quad with _ | _ | _ | _ <;> rfl
-  · exfalso
-    have hy_ble : Nat.ble yAbs 1687000000 = false :=
-      Bool.eq_false_iff.mpr (fun h => hy (Nat.ble_eq.mp h))
-    unfold evalFromU4 at hok; simp [hy_ble] at hok
+private theorem toSinCosVal4_sinVal (sc : TruthMines.KernelFixedPoint.SinCosVal) :
+    (toSinCosVal4 sc).sinVal = sSigned (!sc.sinNeg) sc.sinMag := by
+  unfold toSinCosVal4 sSigned; rw [Bool.not_not]
 
-private theorem evalSinCosNat4_unpack (rHi tNum : Nat)
-    (hok : (evalSinCosNat4 rHi tNum).ok = true) :
-    ∃ (xHi q : Nat) (yNeg : Bool) (diffHi yAbs : Nat),
-      (rHi * tNum) / T_GRID = xHi ∧
-      (xHi + PI_FOURTH_HI) / PI_HALF_HI = q ∧
-      q ≤ 7000 ∧
-      (!(Nat.ble (q * PI_HALF_HI) xHi)) = yNeg ∧
-      (if yNeg then q * PI_HALF_HI - xHi else xHi - q * PI_HALF_HI) = diffHi ∧
-      diffHi / HI_TO_LO = yAbs ∧
-      evalSinCosNat4 rHi tNum = evalFromU4 (q % 4) yNeg yAbs ((yAbs * yAbs) / B_LO) := by
-  let xHi : Nat := (rHi * tNum) / T_GRID
-  let q : Nat := (xHi + PI_FOURTH_HI) / PI_HALF_HI
-  have hdef : evalSinCosNat4 rHi tNum = evalFromQ4 xHi q (q * PI_HALF_HI) := rfl
-  rw [hdef] at hok ⊢
-  by_cases hq : q ≤ 7000
-  · clear hok
-    have hq_ble : Nat.ble q 7000 = true := Nat.ble_eq.mpr hq
-    refine ⟨xHi, q, _, _, _, rfl, rfl, hq, rfl, rfl, rfl, ?_⟩
-    unfold evalFromQ4
-    simp only [hq_ble, Bool.not_true, Bool.false_eq_true, ↓reduceIte,
-      nat_mod_def, nat_div_def, nat_mul_def, nat_sub_def]
-  · exfalso
-    have hq_ble : Nat.ble q 7000 = false :=
-      Bool.eq_false_iff.mpr (fun h => hq (Nat.ble_eq.mp h))
-    unfold evalFromQ4 at hok; simp [hq_ble] at hok
-
-theorem evalFromU4_quad_sound (quad : Nat) (yNeg : Bool) {yAbs : Nat}
-    (hquad : quad < 4)
-    (hok : (evalFromU4 quad yNeg yAbs ((yAbs * yAbs) / B_LO)).ok = true) :
-    let sc := evalFromU4 quad yNeg yAbs ((yAbs * yAbs) / B_LO)
-    let ySigned : ℝ := if yNeg then -((yAbs : ℝ) / (B_LO : ℝ)) else (yAbs : ℝ) / (B_LO : ℝ)
-    sc.sinVal.mag ≤ B_LO ∧
-    sc.cosVal.mag ≤ B_LO ∧
-    |sc.sinVal.toReal - (B_LO : ℝ) * sinSeq quad ySigned| ≤ 3.8 ∧
-    |sc.cosVal.toReal - (B_LO : ℝ) * sinSeq (quad + 1) ySigned| ≤ 3.8 := by
-  dsimp only
-  generalize hu : (yAbs * yAbs) / B_LO = u at hok ⊢
-  rcases evalFromU4_unpack quad yNeg u hok with
-    ⟨hy, c4, c3, c2, c1, c0, s4, s3, s2, s1, s0, sMag,
-     hc4, hc3, hc2, hc1, hc0, hs4, hs3, hs2, hs1, hs0, hsMag, heval⟩
-  rw [heval]; clear heval
-  have hBLO_val : (B_LO : ℝ) = 2147483648 := by unfold B_LO; norm_num
-  have hBLO_pos : (0 : ℝ) < (B_LO : ℝ) := by rw [hBLO_val]; norm_num
-  generalize hz_def : (yAbs : ℝ) / (B_LO : ℝ) = z
-  have hyR : (yAbs : ℝ) ≤ 1687000000 := by exact_mod_cast hy
-  have hz0 : 0 ≤ z := by rw [← hz_def]; exact div_nonneg (Nat.cast_nonneg _) hBLO_pos.le
-  have hz_ub : z ≤ 4 / 5 := by rw [← hz_def, hBLO_val]; linarith only [hyR]
-  have hz2_ub : z ^ 2 ≤ 16 / 25 := by nlinarith only [hz0, hz_ub]
-  have hu_le : u ≤ B_LO := by
-    rw [← hu]
-    exact (Nat.div_le_div_right (Nat.mul_le_mul hy hy)).trans (by unfold B_LO; norm_num)
-  generalize hU_def : (B_LO : ℝ) * z ^ 2 = U
-  have hU_eq : U = ((yAbs * yAbs : Nat) : ℝ) / (B_LO : ℝ) := by
-    rw [← hU_def, ← hz_def]; push_cast; field_simp [hBLO_pos.ne']
-  have ⟨hUu0, hUu1⟩ : 0 ≤ U - (u : ℝ) ∧ U - (u : ℝ) ≤ 1 := by
-    rw [hU_eq, ← hu]; exact nat_div_sub_le_one (yAbs * yAbs) B_LO (by unfold B_LO; norm_num)
-  have hUu_abs : |U - (u : ℝ)| ≤ 1 := by
-    rw [abs_le]; exact ⟨by linarith only [hUu0, hUu1], by linarith only [hUu0, hUu1]⟩
-  have hU0 : 0 ≤ U := by rw [← hU_def]; positivity
-  have hU_le : U ≤ (B_LO : ℝ) := by rw [← hU_def]; nlinarith only [hz2_ub, hBLO_pos]
-  rcases real_cos_horner_chain4 z with ⟨C4, C3, C2, C1, C0, hC4, hC3, hC2, hC1, hC0, hC0_poly⟩
-  rw [hU_def] at hC4 hC3 hC2 hC1 hC0
-  have hC4_b : 0 ≤ C4 ∧ C4 ≤ (B_LO : ℝ) := by
-    rw [← hC4]; exact ⟨by linarith only [hU0, hU_le], by linarith only [hU0, hU_le]⟩
-  have hC3_b := horner_stage_bounds4 hC3 (by norm_num) hBLO_pos hU0 hU_le hC4_b.1 hC4_b.2
-  have hC2_b := horner_stage_bounds4 hC2 (by norm_num) hBLO_pos hU0 hU_le hC3_b.1 hC3_b.2
-  have hC1_b := horner_stage_bounds4 hC1 (by norm_num) hBLO_pos hU0 hU_le hC2_b.1 hC2_b.2
-  have hc4_le : c4 ≤ B_LO := by rw [← hc4]; exact Nat.sub_le _ _
-  have hc4_err : |(c4 : ℝ) - C4| ≤ 2 := by
-    have hsub : u / 90 ≤ B_LO := (Nat.div_le_self u 90).trans hu_le
-    rw [← hc4, ← hC4, Nat.cast_sub hsub]
-    have ⟨hd0, hd1⟩ := nat_div_sub_le_one u 90 (by norm_num)
-    rw [abs_le]; exact ⟨by linarith only [hUu0, hUu1, hd0, hd1], by linarith only [hUu0, hUu1, hd0, hd1]⟩
-  have hc3_step := horner_step_bound4 (d := 56) hc3 hC3 (by norm_num) (by norm_num)
-    (by unfold B_LO; norm_num) hu_le hc4_le hUu_abs hC4_b hc4_err
-  have hc2_step := horner_step_bound4 (d := 30) hc2 hC2 (by norm_num) (by norm_num)
-    (by unfold B_LO; norm_num) hu_le hc3_step.1 hUu_abs hC3_b (hc3_step.2.trans (by norm_num))
-  have hc1_step := horner_step_bound4 (d := 12) hc1 hC1 (by norm_num) (by norm_num)
-    (by unfold B_LO; norm_num) hu_le hc2_step.1 hUu_abs hC2_b (hc2_step.2.trans (by norm_num))
-  have hc0_step := horner_step_bound4 (d := 2) hc0 hC0 (by norm_num) (by norm_num)
-    (by unfold B_LO; norm_num) hu_le hc1_step.1 hUu_abs hC1_b (hc1_step.2.trans (by norm_num))
-  rcases real_sin_horner_chain4 yAbs with ⟨S4, S3, S2, S1, S0, hS4, hS3, hS2, hS1, hS0, hS0_poly⟩
-  rw [hz_def, hU_def] at hS4 hS3 hS2 hS1 hS0
-  rw [hz_def] at hS0_poly
-  have hS4_b : 0 ≤ S4 ∧ S4 ≤ (B_LO : ℝ) := by
-    rw [← hS4]; exact ⟨by linarith only [hU0, hU_le], by linarith only [hU0, hU_le]⟩
-  have hS3_b := horner_stage_bounds4 hS3 (by norm_num) hBLO_pos hU0 hU_le hS4_b.1 hS4_b.2
-  have hS2_b := horner_stage_bounds4 hS2 (by norm_num) hBLO_pos hU0 hU_le hS3_b.1 hS3_b.2
-  have hS1_b := horner_stage_bounds4 hS1 (by norm_num) hBLO_pos hU0 hU_le hS2_b.1 hS2_b.2
-  have hs4_le : s4 ≤ B_LO := by rw [← hs4]; exact Nat.sub_le _ _
-  have hs4_err : |(s4 : ℝ) - S4| ≤ 2 := by
-    have hsub : u / 110 ≤ B_LO := (Nat.div_le_self u 110).trans hu_le
-    rw [← hs4, ← hS4, Nat.cast_sub hsub]
-    have ⟨hd0, hd1⟩ := nat_div_sub_le_one u 110 (by norm_num)
-    rw [abs_le]; exact ⟨by linarith only [hUu0, hUu1, hd0, hd1], by linarith only [hUu0, hUu1, hd0, hd1]⟩
-  have hs3_step := horner_step_bound4 (d := 72) hs3 hS3 (by norm_num) (by norm_num)
-    (by unfold B_LO; norm_num) hu_le hs4_le hUu_abs hS4_b hs4_err
-  have hs2_step := horner_step_bound4 (d := 42) hs2 hS2 (by norm_num) (by norm_num)
-    (by unfold B_LO; norm_num) hu_le hs3_step.1 hUu_abs hS3_b (hs3_step.2.trans (by norm_num))
-  have hs1_step := horner_step_bound4 (d := 20) hs1 hS1 (by norm_num) (by norm_num)
-    (by unfold B_LO; norm_num) hu_le hs2_step.1 hUu_abs hS2_b (hs2_step.2.trans (by norm_num))
-  have hs0_step := horner_step_bound4 (d := 6) hs0 hS0 (by norm_num) (by norm_num)
-    (by unfold B_LO; norm_num) hu_le hs1_step.1 hUu_abs hS1_b (hs1_step.2.trans (by norm_num))
-  have hsMag_le : sMag ≤ B_LO := by
-    rw [← hsMag]
-    have hyB : yAbs ≤ B_LO := hy.trans (by unfold B_LO; norm_num)
-    have hBpos : 0 < B_LO := by unfold B_LO; norm_num
-    have hdiv := Nat.div_le_div_right (Nat.mul_le_mul hyB hs0_step.1) (c := B_LO)
-    rwa [Nat.mul_div_cancel B_LO hBpos] at hdiv
-  have hcos_tay : (B_LO : ℝ) * |Real.cos z - cosPoly10 z| ≤ 1 / 2 := by
-    have ht := abs_cos_sub_cosPoly10_le hz0
-    have hz12 : z ^ 12 ≤ (4 / 5 : ℝ) ^ 12 := pow_le_pow_left₀ hz0 hz_ub 12
-    have hmul : (B_LO : ℝ) * |Real.cos z - cosPoly10 z| ≤
-        (B_LO : ℝ) * ((4 / 5 : ℝ) ^ 12 / 479001600) :=
-      mul_le_mul_of_nonneg_left (ht.trans (div_le_div_of_nonneg_right hz12 (by norm_num))) hBLO_pos.le
-    rw [hBLO_val] at hmul ⊢; exact hmul.trans (by norm_num)
-  have hsin_tay : (B_LO : ℝ) * |Real.sin z - sinPoly11 z| ≤ 1 / 10 := by
-    have ht := abs_sin_sub_sinPoly11_le hz0
-    have hz13 : z ^ 13 ≤ (4 / 5 : ℝ) ^ 13 := pow_le_pow_left₀ hz0 hz_ub 13
-    have hmul : (B_LO : ℝ) * |Real.sin z - sinPoly11 z| ≤
-        (B_LO : ℝ) * ((4 / 5 : ℝ) ^ 13 / 6227020800) :=
-      mul_le_mul_of_nonneg_left (ht.trans (div_le_div_of_nonneg_right hz13 (by norm_num))) hBLO_pos.le
-    rw [hBLO_val] at hmul ⊢; exact hmul.trans (by norm_num)
-  have hc0_err : |(c0 : ℝ) - (B_LO : ℝ) * Real.cos z| ≤ 3.8 := by
-    have hrewrite : (c0 : ℝ) - (B_LO : ℝ) * Real.cos z =
-        ((c0 : ℝ) - C0) - (B_LO : ℝ) * (Real.cos z - cosPoly10 z) := by rw [hC0_poly]; ring
-    calc |(c0 : ℝ) - (B_LO : ℝ) * Real.cos z|
-      _ = |((c0 : ℝ) - C0) - (B_LO : ℝ) * (Real.cos z - cosPoly10 z)| := by rw [hrewrite]
-      _ ≤ |(c0 : ℝ) - C0| + |(B_LO : ℝ) * (Real.cos z - cosPoly10 z)| := abs_sub _ _
-      _ = |(c0 : ℝ) - C0| + (B_LO : ℝ) * |Real.cos z - cosPoly10 z| := by
-          rw [abs_mul, abs_of_pos hBLO_pos]
-      _ ≤ (1 + 3 / 2) + 1 / 2 := add_le_add hc0_step.2 hcos_tay
-      _ ≤ 3.8 := by norm_num
-  have hsMag_err : |(sMag : ℝ) - (B_LO : ℝ) * Real.sin z| ≤ 3.8 := by
-    have ⟨ht0, ht1⟩ := nat_div_sub_le_one (yAbs * s0) B_LO (by unfold B_LO; norm_num)
-    rw [Nat.cast_mul, hsMag] at ht0 ht1
-    have hs_div : |(sMag : ℝ) - ((yAbs : ℝ) * (s0 : ℝ)) / (B_LO : ℝ)| ≤ 1 := by
-      rw [abs_le]; exact ⟨by linarith only [ht0, ht1], by linarith only [ht0, ht1]⟩
-    have hs_horner : |(sMag : ℝ) - ((yAbs : ℝ) * S0) / (B_LO : ℝ)| ≤ 2.5 := by
-      have hsplit : (sMag : ℝ) - ((yAbs : ℝ) * S0) / (B_LO : ℝ) =
-          ((sMag : ℝ) - ((yAbs : ℝ) * (s0 : ℝ)) / (B_LO : ℝ)) + z * ((s0 : ℝ) - S0) := by
-        rw [← hz_def, div_mul_eq_mul_div, mul_sub, sub_div]; ring
-      rw [hsplit]
-      calc |((sMag : ℝ) - ((yAbs : ℝ) * (s0 : ℝ)) / (B_LO : ℝ)) + z * ((s0 : ℝ) - S0)|
-        _ ≤ |(sMag : ℝ) - ((yAbs : ℝ) * (s0 : ℝ)) / (B_LO : ℝ)| + |z * ((s0 : ℝ) - S0)| :=
-            abs_add_le _ _
-        _ ≤ 1 + (4 / 5) * (1 + 3 / 6) := by
-            refine add_le_add hs_div ?_
-            rw [abs_mul, abs_of_nonneg hz0]
-            exact mul_le_mul hz_ub hs0_step.2 (abs_nonneg _) (by norm_num)
-        _ ≤ 2.5 := by norm_num
-    have hrewrite : (sMag : ℝ) - (B_LO : ℝ) * Real.sin z =
-        ((sMag : ℝ) - ((yAbs : ℝ) * S0) / (B_LO : ℝ)) -
-        (B_LO : ℝ) * (Real.sin z - sinPoly11 z) := by rw [hS0_poly]; ring
-    calc |(sMag : ℝ) - (B_LO : ℝ) * Real.sin z|
-      _ = |((sMag : ℝ) - ((yAbs : ℝ) * S0) / (B_LO : ℝ)) -
-            (B_LO : ℝ) * (Real.sin z - sinPoly11 z)| := by rw [hrewrite]
-      _ ≤ |(sMag : ℝ) - ((yAbs : ℝ) * S0) / (B_LO : ℝ)| +
-            |(B_LO : ℝ) * (Real.sin z - sinPoly11 z)| := abs_sub _ _
-      _ = |(sMag : ℝ) - ((yAbs : ℝ) * S0) / (B_LO : ℝ)| +
-            (B_LO : ℝ) * |Real.sin z - sinPoly11 z| := by rw [abs_mul, abs_of_pos hBLO_pos]
-      _ ≤ 2.5 + 1 / 10 := add_le_add hs_horner hsin_tay
-      _ ≤ 3.8 := by norm_num
-  generalize hyS_def : (if yNeg = true then -z else z) = ySigned
-  have hsin_yS : Real.sin ySigned = if yNeg then -Real.sin z else Real.sin z := by
-    rw [← hyS_def]; cases yNeg <;> simp [Real.sin_neg]
-  have hcos_yS : Real.cos ySigned = Real.cos z := by
-    rw [← hyS_def]; cases yNeg <;> simp [Real.cos_neg]
-  have hs_pos : |(⟨yNeg, sMag⟩ : SInt).toReal - (B_LO : ℝ) * Real.sin ySigned| ≤ 3.8 := by
-    rw [hsin_yS]; unfold SInt.toReal
-    cases yNeg <;> simp only [Bool.false_eq_true, ↓reduceIte]
-    · exact hsMag_err
-    · have : -(sMag : ℝ) - (B_LO : ℝ) * (-Real.sin z) =
-          -((sMag : ℝ) - (B_LO : ℝ) * Real.sin z) := by ring
-      rw [this, abs_neg]; exact hsMag_err
-  have hs_neg : |(⟨!yNeg, sMag⟩ : SInt).toReal - (B_LO : ℝ) * (-Real.sin ySigned)| ≤ 3.8 := by
-    rw [hsin_yS]; unfold SInt.toReal
-    cases yNeg <;> simp only [Bool.not_false, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
-    · have : -(sMag : ℝ) - (B_LO : ℝ) * (-Real.sin z) =
-          -((sMag : ℝ) - (B_LO : ℝ) * Real.sin z) := by ring
-      rw [this, abs_neg]; exact hsMag_err
-    · have : (sMag : ℝ) - (B_LO : ℝ) * (-(-Real.sin z)) =
-          (sMag : ℝ) - (B_LO : ℝ) * Real.sin z := by ring
-      rw [this]; exact hsMag_err
-  have hc_pos : |(⟨false, c0⟩ : SInt).toReal - (B_LO : ℝ) * Real.cos ySigned| ≤ 3.8 := by
-    rw [hcos_yS]; simpa [SInt.toReal] using hc0_err
-  have hc_neg : |(⟨true, c0⟩ : SInt).toReal - (B_LO : ℝ) * (-Real.cos ySigned)| ≤ 3.8 := by
-    rw [hcos_yS]; unfold SInt.toReal; simp only [↓reduceIte]
-    have : -(c0 : ℝ) - (B_LO : ℝ) * (-Real.cos z) =
-        -((c0 : ℝ) - (B_LO : ℝ) * Real.cos z) := by ring
-    rw [this, abs_neg]; exact hc0_err
-  rcases quad with _ | _ | _ | _ | q4
-  · exact ⟨hsMag_le, hc0_step.1, by simpa [sinSeq] using hs_pos, by simpa [sinSeq] using hc_pos⟩
-  · exact ⟨hc0_step.1, hsMag_le, by simpa [sinSeq] using hc_pos, by simpa [sinSeq] using hs_neg⟩
-  · exact ⟨hsMag_le, hc0_step.1, by simpa [sinSeq] using hs_neg, by simpa [sinSeq] using hc_neg⟩
-  · exact ⟨hc0_step.1, hsMag_le, by simpa [sinSeq] using hc_neg, by simpa [sinSeq] using hs_pos⟩
-  · omega
+private theorem toSinCosVal4_cosVal (sc : TruthMines.KernelFixedPoint.SinCosVal) :
+    (toSinCosVal4 sc).cosVal = sSigned (!sc.cosNeg) sc.cosMag := by
+  unfold toSinCosVal4 sSigned; rw [Bool.not_not]
 
 theorem evalSinCosNat4_sound {rHi tNum : Nat} {r : ℝ}
     (ht : tNum ≤ T_TAIL_NUM)
@@ -380,125 +65,17 @@ theorem evalSinCosNat4_sound {rHi tNum : Nat} {r : ℝ}
     |sc.sinVal.toReal - (B_LO : ℝ) * Real.sin (r * ((tNum : ℝ) / 256))| ≤ 5 ∧
     |sc.cosVal.toReal - (B_LO : ℝ) * Real.cos (r * ((tNum : ℝ) / 256))| ≤ 5 := by
   dsimp only
-  rcases evalSinCosNat4_unpack rHi tNum hok with
-    ⟨xHi, q, yNeg, diffHi, yAbs, hxHi, hq, hq_ok, hyNeg, hdiff, hyAbs, heval_sc⟩
-  rw [heval_sc] at hok ⊢; clear heval_sc
-  generalize hsc : evalFromU4 (q % 4) yNeg yAbs ((yAbs * yAbs) / B_LO) = sc at hok ⊢
-  have hq4 : q % 4 < 4 := Nat.mod_lt q (by norm_num)
-  have hcore := evalFromU4_quad_sound (q % 4) yNeg hq4 (by rwa [hsc])
-  dsimp only at hcore
-  rw [hsc, sinSeq_mod_four, sinSeq_mod_four_succ] at hcore
-  rcases hcore with ⟨hsinMag, hcosMag, hsin_core, hcos_core⟩
-  generalize hz_def : (yAbs : ℝ) / (B_LO : ℝ) = z at hsin_core hcos_core
-  generalize hyS_def : (if yNeg = true then -z else z) = ySigned at hsin_core hcos_core
-  generalize hθ_def : r * ((tNum : ℝ) / 256) = θ
-  let θApprox : ℝ := ySigned + (q : ℝ) * (Real.pi / 2)
-  have hBLO_pos : (0 : ℝ) < (B_LO : ℝ) := by unfold B_LO; positivity
-  have hHI_pos : (0 : ℝ) < (HI_TO_LO : ℝ) := by unfold HI_TO_LO; positivity
-  have hBHI_split : (B_HI : ℝ) = (HI_TO_LO : ℝ) * (B_LO : ℝ) := by
-    unfold B_HI HI_TO_LO B_LO; norm_num
-  have hxHi_err : 0 ≤ (B_HI : ℝ) * θ - (xHi : ℝ) ∧ (B_HI : ℝ) * θ - (xHi : ℝ) ≤ 4097 := by
-    have hgrid : (T_GRID : ℝ) = 256 := by unfold T_GRID; norm_num
-    have ⟨hd0, hd1⟩ := nat_div_sub_le_one (rHi * tNum) T_GRID (by unfold T_GRID; norm_num)
-    rw [Nat.cast_mul, hgrid, hxHi] at hd0 hd1
-    have htR : (tNum : ℝ) / 256 ≤ 4096 := by
-      have htub : (tNum : ℝ) ≤ 1048576 := by unfold T_TAIL_NUM at ht; exact_mod_cast ht
-      linarith only [htub]
-    have ht_nn : 0 ≤ (tNum : ℝ) / 256 := by positivity
-    have hlo_mul := mul_le_mul_of_nonneg_right hr_lo ht_nn
-    have hhi_mul := mul_le_mul_of_nonneg_right hr_hi ht_nn
-    have hθ_eq : (B_HI : ℝ) * θ = ((B_HI : ℝ) * r) * ((tNum : ℝ) / 256) := by rw [← hθ_def]; ring
-    have hdiv_eq : (rHi : ℝ) * (tNum : ℝ) / 256 = (rHi : ℝ) * ((tNum : ℝ) / 256) := by ring
-    constructor <;> linarith only [hd0, hd1, htR, hlo_mul, hhi_mul, hθ_eq, hdiv_eq]
-  have ⟨hpi_lo, hpi_hi⟩ := pi_half_hi_bounds4
-  have hq_pi_err :
-      0 ≤ (q : ℝ) * ((Real.pi / 2) * (B_HI : ℝ) - (PI_HALF_HI : ℝ)) ∧
-      (q : ℝ) * ((Real.pi / 2) * (B_HI : ℝ) - (PI_HALF_HI : ℝ)) ≤ 7000 := by
-    have hqR : (q : ℝ) ≤ 7000 := by exact_mod_cast hq_ok
-    have hq_nn : (0 : ℝ) ≤ (q : ℝ) := Nat.cast_nonneg q
-    refine ⟨mul_nonneg hq_nn (by linarith only [hpi_lo]), ?_⟩
-    calc (q : ℝ) * ((Real.pi / 2) * (B_HI : ℝ) - (PI_HALF_HI : ℝ))
-      _ ≤ (q : ℝ) * 1 := mul_le_mul_of_nonneg_left (by linarith only [hpi_hi]) hq_nn
-      _ ≤ 7000 := by linarith only [hqR]
-  have hdHi_err :
-      |((xHi : ℝ) - (q : ℝ) * (PI_HALF_HI : ℝ)) - (HI_TO_LO : ℝ) * (B_LO : ℝ) * ySigned| ≤
-        (HI_TO_LO : ℝ) := by
-    have ⟨hy0, hy1⟩ := nat_div_sub_le_one diffHi HI_TO_LO (by unfold HI_TO_LO; norm_num)
-    rw [hyAbs] at hy0 hy1
-    have hz_mul : (B_LO : ℝ) * z = (yAbs : ℝ) := by
-      rw [← hz_def]; exact mul_div_cancel₀ _ hBLO_pos.ne'
-    by_cases hle : q * PI_HALF_HI ≤ xHi
-    · have hyNeg_f : yNeg = false := by rw [← hyNeg, Nat.ble_eq.mpr hle]; rfl
-      have hdiff_eq : (diffHi : ℝ) = (xHi : ℝ) - (q : ℝ) * (PI_HALF_HI : ℝ) := by
-        rw [← hdiff, hyNeg_f]; simp only [Bool.false_eq_true, ↓reduceIte, Nat.cast_sub hle, Nat.cast_mul]
-      have hyS_eq : (B_LO : ℝ) * ySigned = (yAbs : ℝ) := by
-        rw [← hyS_def, hyNeg_f]; simp only [Bool.false_eq_true, ↓reduceIte, hz_mul]
-      rw [mul_assoc, hyS_eq]; rw [hdiff_eq] at hy0 hy1
-      have hmul0 := mul_le_mul_of_nonneg_left hy0 hHI_pos.le
-      have hmul1 := mul_le_mul_of_nonneg_left hy1 hHI_pos.le
-      have hident : (HI_TO_LO : ℝ) * (((xHi : ℝ) - (q : ℝ) * (PI_HALF_HI : ℝ)) / (HI_TO_LO : ℝ) -
-          (yAbs : ℝ)) =
-          ((xHi : ℝ) - (q : ℝ) * (PI_HALF_HI : ℝ)) - (HI_TO_LO : ℝ) * (yAbs : ℝ) := by
-        rw [mul_sub, mul_div_cancel₀ _ hHI_pos.ne']
-      rw [hident, mul_zero] at hmul0; rw [hident, mul_one] at hmul1
-      rw [abs_le]; constructor <;> linarith only [hmul0, hmul1]
-    · have hle' : xHi ≤ q * PI_HALF_HI := Nat.le_of_not_le hle
-      have hble_f : Nat.ble (q * PI_HALF_HI) xHi = false :=
-        Bool.eq_false_iff.mpr (fun h => hle (Nat.ble_eq.mp h))
-      have hyNeg_t : yNeg = true := by rw [← hyNeg, hble_f]; rfl
-      have hdiff_eq : (diffHi : ℝ) = (q : ℝ) * (PI_HALF_HI : ℝ) - (xHi : ℝ) := by
-        rw [← hdiff, hyNeg_t]; simp only [↓reduceIte, Nat.cast_sub hle', Nat.cast_mul]
-      have hyS_eq : (B_LO : ℝ) * ySigned = -(yAbs : ℝ) := by
-        rw [← hyS_def, hyNeg_t]; simp only [↓reduceIte, mul_neg, hz_mul]
-      rw [mul_assoc, hyS_eq]; rw [hdiff_eq] at hy0 hy1
-      have hmul0 := mul_le_mul_of_nonneg_left hy0 hHI_pos.le
-      have hmul1 := mul_le_mul_of_nonneg_left hy1 hHI_pos.le
-      have hident : (HI_TO_LO : ℝ) * (((q : ℝ) * (PI_HALF_HI : ℝ) - (xHi : ℝ)) / (HI_TO_LO : ℝ) -
-          (yAbs : ℝ)) =
-          ((q : ℝ) * (PI_HALF_HI : ℝ) - (xHi : ℝ)) - (HI_TO_LO : ℝ) * (yAbs : ℝ) := by
-        rw [mul_sub, mul_div_cancel₀ _ hHI_pos.ne']
-      rw [hident, mul_zero] at hmul0; rw [hident, mul_one] at hmul1
-      rw [mul_neg, abs_le]; constructor <;> linarith only [hmul0, hmul1]
-  have hangle_err : (B_LO : ℝ) * |θ - θApprox| ≤ 1.2 := by
-    have hident : (B_HI : ℝ) * (θ - θApprox) =
-        ((B_HI : ℝ) * θ - (xHi : ℝ)) -
-        (q : ℝ) * ((Real.pi / 2) * (B_HI : ℝ) - (PI_HALF_HI : ℝ)) +
-        (((xHi : ℝ) - (q : ℝ) * (PI_HALF_HI : ℝ)) - (HI_TO_LO : ℝ) * (B_LO : ℝ) * ySigned) := by
-      dsimp only [θApprox]; rw [hBHI_split]; ring
-    have hHI_val : (HI_TO_LO : ℝ) = 131072 := by unfold HI_TO_LO; norm_num
-    have habs_BHI : |(B_HI : ℝ) * (θ - θApprox)| ≤ 141505 := by
-      rw [hident, hHI_val]
-      have hd := abs_le.mp hdHi_err
-      rw [hHI_val] at hd; rw [abs_le]
-      constructor <;>
-        linarith only [hxHi_err.1, hxHi_err.2, hq_pi_err.1, hq_pi_err.2, hd.1, hd.2]
-    rw [hBHI_split, mul_assoc, abs_mul, abs_of_pos hHI_pos, hHI_val, abs_mul,
-      abs_of_pos hBLO_pos] at habs_BHI
-    linarith only [habs_BHI]
-  rcases sin_add_nat_mul_pi_div_two q ySigned with ⟨hsin_q, hcos_q⟩
-  have hsin_lip : |(B_LO : ℝ) * sinSeq q ySigned - (B_LO : ℝ) * Real.sin θ| ≤ 1.2 := by
-    rw [← hsin_q, ← mul_sub, abs_mul, abs_of_pos hBLO_pos, abs_sub_comm]
-    exact (mul_le_mul_of_nonneg_left (Real.abs_sin_sub_sin_le θ θApprox) hBLO_pos.le).trans
-      hangle_err
-  have hcos_lip : |(B_LO : ℝ) * sinSeq (q + 1) ySigned - (B_LO : ℝ) * Real.cos θ| ≤ 1.2 := by
-    rw [← hcos_q, ← mul_sub, abs_mul, abs_of_pos hBLO_pos, abs_sub_comm]
-    exact (mul_le_mul_of_nonneg_left (Real.abs_cos_sub_cos_le θ θApprox) hBLO_pos.le).trans
-      hangle_err
-  refine ⟨hsinMag, hcosMag, ?_, ?_⟩
-  · calc |sc.sinVal.toReal - (B_LO : ℝ) * Real.sin θ|
-      _ = |(sc.sinVal.toReal - (B_LO : ℝ) * sinSeq q ySigned) +
-            ((B_LO : ℝ) * sinSeq q ySigned - (B_LO : ℝ) * Real.sin θ)| := by ring_nf
-      _ ≤ |sc.sinVal.toReal - (B_LO : ℝ) * sinSeq q ySigned| +
-            |(B_LO : ℝ) * sinSeq q ySigned - (B_LO : ℝ) * Real.sin θ| := abs_add_le _ _
-      _ ≤ 3.8 + 1.2 := add_le_add hsin_core hsin_lip
-      _ = 5 := by norm_num
-  · calc |sc.cosVal.toReal - (B_LO : ℝ) * Real.cos θ|
-      _ = |(sc.cosVal.toReal - (B_LO : ℝ) * sinSeq (q + 1) ySigned) +
-            ((B_LO : ℝ) * sinSeq (q + 1) ySigned - (B_LO : ℝ) * Real.cos θ)| := by ring_nf
-      _ ≤ |sc.cosVal.toReal - (B_LO : ℝ) * sinSeq (q + 1) ySigned| +
-            |(B_LO : ℝ) * sinSeq (q + 1) ySigned - (B_LO : ℝ) * Real.cos θ| := abs_add_le _ _
-      _ ≤ 3.8 + 1.2 := add_le_add hcos_core hcos_lip
-      _ = 5 := by norm_num
+  have ht' : tNum ≤ 26213 * T_GRID := ht.trans (by unfold T_TAIL_NUM T_GRID; omega)
+  have hgrid1 : 1 ≤ T_GRID := by unfold T_GRID; omega
+  have hok' : (TruthMines.KernelFixedPoint.evalSinCosNat T_GRID rHi tNum).ok = true := by
+    rwa [evalSinCosNat4_eq_toSinCosVal4, toSinCosVal4_ok] at hok
+  rcases TruthMines.KernelFixedPoint.evalSinCosNat_sound hgrid1 hr_lo hr_hi ht' hok' with
+    ⟨h1, h2, h3, h4⟩
+  have hgrid256 : (T_GRID : ℝ) = 256 := by unfold T_GRID; norm_num
+  rw [hgrid256] at h3 h4
+  rw [evalSinCosNat4_eq_toSinCosVal4, toSinCosVal4_sinMag, toSinCosVal4_cosMag,
+    toSinCosVal4_sinVal, toSinCosVal4_cosVal]
+  exact ⟨h1, h2, h3, h4⟩
 
 /-! ## Section 2: `checkSqrt24`, `scaleDivLb`, and 15-Term Positive Even/Odd Bessel Horner -/
 
@@ -562,7 +139,7 @@ theorem scaleDivLb_sound {wLo wUb shift denLo denHi : Nat} {W D V : ℝ} {val : 
           div_le_div_of_nonneg_left (by positivity) (by positivity) hden_le
       _ = (W * (shift : ℝ) / D) * ((vmag : ℝ) / (B_LO : ℝ)) := by ring
   · simp only [↓reduceIte, nat_mul_def]
-    have hc := cdivNat_ge (wUb * vmag * shift) (b := B_LO * denLo) (Nat.mul_le_mul hBpos hden1)
+    have hc := div_le_cdivNat (wUb * vmag * shift) (B_LO * denLo) (Nat.mul_le_mul hBpos hden1)
     rw [Nat.cast_mul, Nat.cast_mul, Nat.cast_mul] at hc
     have hnum_le : W * (vmag : ℝ) * (shift : ℝ) ≤ (wUb : ℝ) * (vmag : ℝ) * (shift : ℝ) :=
       mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_right hwUb (Nat.cast_nonneg _))
@@ -656,7 +233,7 @@ theorem le_evalPosHornerHi (kind wHi : Nat) {W : ℝ}
     simp only [hble0, ↓reduceIte, nat_add_def, nat_mul_def]
     refine le_evalPosHornerHi kind wHi hW0 hw j _ (by positivity) ?_
     rw [Nat.cast_add]
-    have hc := cdivNat_ge (wHi * accHi) (b := B_HI * posSeriesStepDen kind j)
+    have hc := div_le_cdivNat (wHi * accHi) (B_HI * posSeriesStepDen kind j)
       (Nat.mul_le_mul hB1 hd1)
     rw [Nat.cast_mul, Nat.cast_mul] at hc
     have hmul : ((B_HI : ℝ) * W) * ((B_HI : ℝ) * accR) ≤ (wHi : ℝ) * (accHi : ℝ) :=
@@ -755,7 +332,7 @@ private lemma wLo_wHi_bounds {zLo : Nat} {z : ℝ}
       _ ≤ (((B_HI : ℝ) * z) * ((B_HI : ℝ) * z)) / (B_HI : ℝ) :=
           div_le_div_of_nonneg_right hsq hB_pos.le
       _ = (B_HI : ℝ) * z ^ 2 := by field_simp [hB_pos.ne']
-  · have hc := cdivNat_ge ((zLo + 1) * (zLo + 1)) (b := B_HI) hB1
+  · have hc := div_le_cdivNat ((zLo + 1) * (zLo + 1)) (B_HI) hB1
     rw [Nat.cast_mul, Nat.cast_add, Nat.cast_one] at hc
     have hsq : ((B_HI : ℝ) * z) * ((B_HI : ℝ) * z) ≤ ((zLo : ℝ) + 1) * ((zLo : ℝ) + 1) :=
       mul_le_mul hz_hi hz_hi (by positivity) (by positivity)
@@ -783,9 +360,7 @@ theorem evalOmega4SmallLo_sound {zLo : Nat} {x : ℝ} (hx : |x| ≤ 16)
   have hodd : (B_HI : ℝ) * (z * posHornerReal 1 (z ^ 2) 14 1 / 2) ≤
       (cdivNat ((zLo + 1) * evalPosHornerHi 1 (cdivNat ((zLo + 1) * (zLo + 1)) B_HI) 14 B_HI)
         TWO_B_HI : ℝ) := by
-    have hc := cdivNat_ge
-      ((zLo + 1) * evalPosHornerHi 1 (cdivNat ((zLo + 1) * (zLo + 1)) B_HI) 14 B_HI)
-      (b := TWO_B_HI) h2B1
+    have hc := div_le_cdivNat ((zLo + 1) * evalPosHornerHi 1 (cdivNat ((zLo + 1) * (zLo + 1)) B_HI) 14 B_HI) (TWO_B_HI) h2B1
     rw [Nat.cast_mul, Nat.cast_add, Nat.cast_one, h2B_eq] at hc
     have hmul : ((B_HI : ℝ) * z) * ((B_HI : ℝ) * posHornerReal 1 (z ^ 2) 14 1) ≤
         ((zLo : ℝ) + 1) *
@@ -863,9 +438,7 @@ theorem evalJ0SmallLo_sound {zLo : Nat} {x : ℝ} (hx : |x| ≤ 16)
   have hodd : (B_HI : ℝ) * (z * posHornerReal 3 (z ^ 2) 14 1) ≤
       (cdivNat ((zLo + 1) * evalPosHornerHi 3 (cdivNat ((zLo + 1) * (zLo + 1)) B_HI) 14 B_HI)
         B_HI : ℝ) := by
-    have hc := cdivNat_ge
-      ((zLo + 1) * evalPosHornerHi 3 (cdivNat ((zLo + 1) * (zLo + 1)) B_HI) 14 B_HI)
-      (b := B_HI) hB1
+    have hc := div_le_cdivNat ((zLo + 1) * evalPosHornerHi 3 (cdivNat ((zLo + 1) * (zLo + 1)) B_HI) 14 B_HI) (B_HI) hB1
     rw [Nat.cast_mul, Nat.cast_add, Nat.cast_one] at hc
     have hmul : ((B_HI : ℝ) * z) * ((B_HI : ℝ) * posHornerReal 3 (z ^ 2) 14 1) ≤
         ((zLo : ℝ) + 1) *
@@ -1291,9 +864,8 @@ theorem evalJ2TermLb_sound {twoDAbsNum tNum sqrtT24 : Nat}
         rw [sSub_toReal, hj2_eq]; linarith
       have hB1 : 1 ≤ B_HI := by unfold B_HI; norm_num
       have hB_pos : (0 : ℝ) < (B_HI : ℝ) := by unfold B_HI; positivity
-      have hfl := (sFloorDiv_bounds
-        (sMulNat (sNeg (sSub (evalOmega4SmallHi zLo) (evalJ0SmallLo zLo)))
-          (Nat.mul B_SUB twoDAbsNum)) hB1).1
+      have hfl := sFloorDiv_toReal_le (sMulNat (sNeg (sSub (evalOmega4SmallHi zLo) (evalJ0SmallLo zLo)))
+          (Nat.mul B_SUB twoDAbsNum)) hB1
       rw [sMulNat_toReal, sNeg_toReal] at hfl
       simp only [nat_mul_def] at hfl ⊢
       refine hfl.trans ?_
@@ -1593,7 +1165,7 @@ theorem evalEndpointLb_sound {hdr : GlobalCertHeader4} {rads : List RadiusEntry4
     lb.toReal ≤ radialProfileScaled hdr rads ((tNum : ℝ) / 256) := by
   subst hok
   unfold checkTierSpec4 at hts
-  simp only [Bool.and_eq_true, Nat.ble_eq, Nat.beq_eq, listDropNat_eq, nat_mul_def] at hts
+  simp only [Bool.and_eq_true, Nat.ble_eq, Nat.beq_eq, nat_mul_def] at hts
   rcases hts with ⟨⟨⟨⟨⟨hkeep_le, _⟩, hdrop4⟩, hremW⟩, _⟩, _⟩
   unfold evalEndpointLb at heval
   by_cases ht0 : tNum = 0
@@ -1613,9 +1185,7 @@ theorem evalEndpointLb_sound {hdr : GlobalCertHeader4} {rads : List RadiusEntry4
             (rads.map radCoeffSign4).map (fun x => (B_SUB : ℝ) * x) := by
           rw [List.map_map]; rfl
         rw [hmap, ← list_mul_sum, sumZeroRadii4_eq]; linarith
-      · have hbf : Nat.beq ts.remW32Ub 0 = false :=
-          Bool.eq_false_iff.mpr (by simpa [Nat.beq_eq] using hrw0)
-        simp [hbf] at heval
+      · simp [hrw0] at heval
     · omega
   · have hbf0 : Nat.beq tNum 0 = false :=
       Bool.eq_false_iff.mpr (by simpa [Nat.beq_eq] using ht0)
@@ -1673,7 +1243,7 @@ theorem evalEndpointLb_sound {hdr : GlobalCertHeader4} {rads : List RadiusEntry4
               push_cast; linarith
             have hden_pos : (0 : ℝ) < ((tNum * sqrtT24 : Nat) : ℝ) := by
               exact_mod_cast (Nat.mul_pos (by omega) (by omega))
-            have hc := cdivNat_ge (ts.remW32Ub * SHIFT36) (b := tNum * sqrtT24)
+            have hc := div_le_cdivNat (ts.remW32Ub * SHIFT36) (tNum * sqrtT24)
               (Nat.mul_le_mul ht1 hs1)
             calc |(rads.drop ts.keepCount |>.map fun r =>
                     (B_SUB : ℝ) * radCoeffSign4 r * omega4 (radReal4 r * t)).sum|
@@ -1906,7 +1476,7 @@ private lemma evalRadiiCurvUb_sound {loNum sqrtLo24 : Nat}
                 rw [show Nat.mul r.curvC1Ub SHIFT36 = r.curvC1Ub * SHIFT36 from rfl,
                   Nat.cast_mul r.curvC1Ub SHIFT36]
                 exact div_le_div_of_nonneg_left (by positivity) hden1_pos hden1_le
-            _ ≤ _ := cdivNat_ge _ (Nat.mul_le_mul hlo1 hs1)
+            _ ≤ _ := div_le_cdivNat _ _ (Nat.mul_le_mul hlo1 hs1)
         have hc2 : (r.curvC2Ub : ℝ) / (a ^ 2 * Real.sqrt a) ≤
             (cdivNat (Nat.mul r.curvC2Ub SHIFT44) ((loNum * loNum) * sqrtLo24) : ℝ) := by
           have hsh : (SHIFT44 : ℝ) ≠ 0 := by unfold SHIFT44; norm_num
@@ -1918,7 +1488,7 @@ private lemma evalRadiiCurvUb_sound {loNum sqrtLo24 : Nat}
                 rw [show Nat.mul r.curvC2Ub SHIFT44 = r.curvC2Ub * SHIFT44 from rfl,
                   Nat.cast_mul r.curvC2Ub SHIFT44]
                 exact div_le_div_of_nonneg_left (by positivity) hden2_pos hden2_le
-            _ ≤ _ := cdivNat_ge _ (Nat.mul_le_mul (Nat.mul_le_mul hlo1 hlo1) hs1)
+            _ ≤ _ := div_le_cdivNat _ _ (Nat.mul_le_mul (Nat.mul_le_mul hlo1 hlo1) hs1)
         by_cases hdm :
             Nat.ble (cdivNat (Nat.mul r.curvC1Ub SHIFT36) (loNum * sqrtLo24) +
               cdivNat (Nat.mul r.curvC2Ub SHIFT44) ((loNum * loNum) * sqrtLo24)) r.curvMaxUb = true
@@ -1981,7 +1551,7 @@ theorem evalCurvatureUb_sound {hdr : GlobalCertHeader4} {rads : List RadiusEntry
       (evalCurvatureUb hdr.twoDAbsNum (rads.take ts.keepCount)
         ts.remCurvC1Ub ts.remCurvC2Ub loNum sqrtLo24 : ℝ) := by
   unfold checkTierSpec4 at hts
-  simp only [Bool.and_eq_true, Nat.ble_eq, Nat.beq_eq, listDropNat_eq, nat_mul_def] at hts
+  simp only [Bool.and_eq_true, Nat.ble_eq, Nat.beq_eq, nat_mul_def] at hts
   rcases hts with ⟨⟨⟨⟨⟨_, hkeep_or⟩, hdrop4⟩, _⟩, hremC1⟩, hremC2⟩
   unfold evalCurvatureUb
   by_cases h0 : (Nat.beq loNum 0 || Nat.beq sqrtLo24 0) = true
@@ -2051,7 +1621,7 @@ theorem evalCurvatureUb_sound {hdr : GlobalCertHeader4} {rads : List RadiusEntry
           _ ≤ (((B_SUB * hdr.twoDAbsNum * (loNum + 256) * SHIFT28 : Nat) : ℝ)) /
                 ((loNum * sqrtLo24 : Nat) : ℝ) :=
               div_le_div_of_nonneg_left (by positivity) hden_pos hden_le
-          _ ≤ _ := cdivNat_ge _ (Nat.mul_le_mul hlo1 hs1)
+          _ ≤ _ := div_le_cdivNat _ _ (Nat.mul_le_mul hlo1 hs1)
       · have h1024f := Bool.eq_false_iff.mpr h1024
         simp only [h1024f, Bool.false_eq_true, ↓reduceIte, Nat.cast_mul]
         rw [abs_mul, abs_neg, abs_of_nonneg (by positivity)]
@@ -2096,7 +1666,7 @@ theorem evalCurvatureUb_sound {hdr : GlobalCertHeader4} {rads : List RadiusEntry
               push_cast; field_simp [hsh1]
           _ ≤ ((ts.remCurvC1Ub * SHIFT36 : Nat) : ℝ) / ((loNum * sqrtLo24 : Nat) : ℝ) :=
               div_le_div_of_nonneg_left (by positivity) hden1_pos hden1_le
-          _ ≤ _ := cdivNat_ge _ (Nat.mul_le_mul hlo1 hs1)
+          _ ≤ _ := div_le_cdivNat _ _ (Nat.mul_le_mul hlo1 hs1)
       · calc (ts.remCurvC2Ub : ℝ) / (a ^ 2 * Real.sqrt a)
           _ = ((ts.remCurvC2Ub * SHIFT44 : Nat) : ℝ) /
                 ((SHIFT44 : ℝ) * (a ^ 2 * Real.sqrt a)) := by
@@ -2104,7 +1674,7 @@ theorem evalCurvatureUb_sound {hdr : GlobalCertHeader4} {rads : List RadiusEntry
           _ ≤ ((ts.remCurvC2Ub * SHIFT44 : Nat) : ℝ) /
                 (((loNum * loNum) * sqrtLo24 : Nat) : ℝ) :=
               div_le_div_of_nonneg_left (by positivity) hden2_pos hden2_le
-          _ ≤ _ := cdivNat_ge _ (Nat.mul_le_mul (Nat.mul_le_mul hlo1 hlo1) hs1)
+          _ ≤ _ := div_le_cdivNat _ _ (Nat.mul_le_mul (Nat.mul_le_mul hlo1 hlo1) hs1)
     have hpref_loop := evalRadiiCurvUb_sound hlo1 hs1 hsq_lo has (rads.take ts.keepCount) hrs_pref
       ((if Nat.ble 1024 loNum then
           cdivNat (B_SUB * hdr.twoDAbsNum * (loNum + 256) * SHIFT28) (loNum * sqrtLo24)
@@ -2222,7 +1792,7 @@ theorem checkChainLoop_sound {hdr : GlobalCertHeader4} {rads : List RadiusEntry4
                 rw [hw_eq]
                 have hq : (curv : ℝ) * ((w : ℝ) / 256) ^ 2 / 8 =
                     ((curv * (w * w) : Nat) : ℝ) / 524288 := by push_cast; ring
-                rw [hq]; exact cdivNat_ge _ (by norm_num)
+                rw [hq]; exact div_le_cdivNat _ _ (by norm_num)
               have hg3' := hg3
               simp only [Bool.and_eq_true, Nat.ble_eq] at hg3'
               have hcur_ge : (err : ℝ) + 1 ≤ curLb.toReal := by
@@ -2253,7 +1823,9 @@ theorem checkDyadicChain_sound {hdr : GlobalCertHeader4} {rads : List RadiusEntr
     ∀ t ∈ Set.Icc ((startNum : ℝ) / 256) ((endNum : ℝ) / 256),
       0 ≤ radialProfileScaled hdr rads t := by
   unfold checkDyadicChain at hchain
-  rw [listNthNat_zero] at hchain
+  have hnth : listNthNat tiers 0 tierIdx = tiers[tierIdx]? := by
+    simpa using listNthNat_eq_getElem?_sub tiers 0 tierIdx (Nat.zero_le _)
+  rw [hnth] at hchain
   cases hts_opt : tiers[tierIdx]? with
   | none => rw [hts_opt] at hchain; simp at hchain
   | some ts =>
@@ -2267,7 +1839,7 @@ theorem checkDyadicChain_sound {hdr : GlobalCertHeader4} {rads : List RadiusEntr
     · simp only [hokS, Bool.not_true, Bool.false_eq_true, ↓reduceIte, listTakeNat_eq] at hchain
       have hs' := hokS
       simp only [Bool.and_eq_true, Bool.or_eq_true, Nat.ble_eq, Nat.beq_eq,
-        listLenNat_eq, Nat.add_zero] at hs'
+        listLenNat_eq_length_add, Nat.add_zero] at hs'
       rcases hs' with ⟨⟨⟨⟨_, _⟩, hmin⟩, hzf⟩, hsq0⟩
       cases hev0 : evalEndpointLb hdr.c0Num hdr.twoDAbsNum (rads.take ts.keepCount)
         ts.remW32Ub startNum startSqrt24 with
@@ -2280,7 +1852,7 @@ theorem checkDyadicChain_sound {hdr : GlobalCertHeader4} {rads : List RadiusEntr
             revert hg0; cases ok0 <;> cases startLb.neg <;> simp
           have hlb0 := evalEndpointLb_sound hrads hts hmin hzf hsq0 hev0 hg0'.1
           exact (checkChainLoop_sound hrads hts steps hmin hzf hsq0 hg0'.2 hlb0 hchain).2
-    · simp [hokS] at hchain
+    · rw [Bool.eq_false_iff.mpr hokS] at hchain; simp at hchain
 
 end
 

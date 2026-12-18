@@ -5,7 +5,7 @@ Telescope on just three legs, leaving every other input in the residual
 product. This gives a partition decomposition in every order at least three.
 -/
 
-open Finset
+open Finset TruthMines.Core.Algebra.PartitionRank
 
 namespace TruthMines.PartitionStability
 

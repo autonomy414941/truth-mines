@@ -18,6 +18,7 @@ that order divides k factorial.
 namespace TruthMines.SparseMahler
 
 open Polynomial Finset
+open Core.NumberTheory.MahlerMeasure.SeriesFilter (overC overC_ne_zero)
 open scoped Classical
 
 def gaps (S : Finset ℕ) := ((S ×ˢ S).image (fun ij ↦ ij.1 - ij.2)).erase 0

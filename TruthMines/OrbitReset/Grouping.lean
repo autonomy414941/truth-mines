@@ -9,7 +9,7 @@ parts. Every union of two or more parts has a large orbit, since
 otherwise the parts in it could have been merged.
 -/
 
-open Finset TruthMines.CernyCubicResetBound TruthMines.TransitiveReset
+open Finset TruthMines.Core.Automata TruthMines.TransitiveReset
 
 namespace TruthMines.OrbitReset
 

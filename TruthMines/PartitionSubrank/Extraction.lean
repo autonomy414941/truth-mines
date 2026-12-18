@@ -4,7 +4,7 @@ import TruthMines.PartitionSubrank.Center
 column all labels not assigned to the scalar factor must be present. -/
 
 open Finset MvPolynomial
-open TruthMines.PartitionStability
+open TruthMines.Core.Algebra.PartitionRank
 open scoped Classical
 
 namespace TruthMines.PartitionSubrank.Pattern

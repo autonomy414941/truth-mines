@@ -4,14 +4,14 @@ import TruthMines.SliceProduct.Projections
 Averaging its cost loses at most the extension degree per block. -/
 
 namespace TruthMines.SliceProduct
-open Finset Module SharpSlice
+open Finset Module Core.Algebra.SliceRank
 noncomputable section
 
 variable {K L I J : Type} [Field K] [Field L] [Algebra K L] [Fintype I] [Fintype J]
   {d r : ℕ} [NeZero d]
 
 theorem copy_bound [FiniteDimensional K L] [Nonempty J] (T : (Fin d → I) → K)
-    (w : J → L) (hw : PartitionStability.Copies d K w)
+    (w : J → L) (hw : Core.Algebra.PartitionRank.Copies d K w)
     (hd : finrank K L ≤ r * Fintype.card J) :
     sliceRank T ≤ r * sliceRank (change L T) := by
   obtain ⟨U,hu,hc⟩ := optimal (change L T)

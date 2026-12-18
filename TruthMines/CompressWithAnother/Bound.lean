@@ -12,7 +12,7 @@ This is a partial result toward [Szykuła, Conjecture 6](https://arxiv.org/abs/2
 which asks for a linear bound.
 -/
 
-open TruthMines.CernyCubicResetBound Finset
+open TruthMines.Core.Automata Finset
 
 namespace TruthMines.CompressWithAnother
 

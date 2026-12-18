@@ -19,6 +19,8 @@ namespace TruthMines.BMC
 
 open Finset Filter
 open scoped Classical
+open TruthMines.Core.InformationTheory.UniformAverage
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 
 variable {Ω X Y J : Type} {x : Ω → X} {y : Ω → Y} {f : Ω → J}
 

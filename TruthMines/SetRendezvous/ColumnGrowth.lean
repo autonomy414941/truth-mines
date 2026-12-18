@@ -1,3 +1,4 @@
+import TruthMines.Core.Automata.Compression
 import TruthMines.SetRendezvous.Transport
 
 /-!
@@ -8,7 +9,7 @@ weight greater than `0.65n` cannot be merged. The total deficit leaves
 too few other states for such an independent set to exist.
 -/
 
-open TruthMines.CernyCubicResetBound Finset
+open TruthMines.Core.Automata Finset
 
 namespace TruthMines.SetRendezvous.Column
 

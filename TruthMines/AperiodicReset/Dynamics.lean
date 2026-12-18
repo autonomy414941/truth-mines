@@ -7,7 +7,7 @@ Every orbit of an individual word eventually stabilizes. In particular
 a word permuting a subset fixes that subset pointwise.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.AperiodicReset
 

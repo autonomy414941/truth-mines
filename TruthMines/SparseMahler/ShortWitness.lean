@@ -17,6 +17,7 @@ Compare E. Dobrowolski (2006), Theorem 2 and Corollaries 1 and 2.
 namespace TruthMines.SparseMahler
 
 open Polynomial Finset
+open Core.NumberTheory.MahlerMeasure.SeriesFilter (overC overC_ne_zero)
 open scoped Classical
 
 variable {P : ℤ[X]} {k B : ℕ}

@@ -1,3 +1,4 @@
+import Mathlib.Tactic.IntervalCases
 import TruthMines.AperiodicReset.Cost
 import TruthMines.AperiodicReset.Core
 
@@ -10,7 +11,7 @@ The independent set left at the end of that sequence shortens the
 worst-case paths for all subsequent steps.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.AperiodicReset
 

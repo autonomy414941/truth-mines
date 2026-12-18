@@ -4,7 +4,7 @@ import TruthMines.MultilinearStrength.TwoCuts
 the seven cuts. The lower bound therefore applies to ordinary partition rank. -/
 
 namespace TruthMines.MultilinearStrength
-open Finset PartitionStability
+open Finset TruthMines.Core.Algebra TruthMines.Core.Algebra.PartitionRank
 noncomputable section
 
 variable {K I : Type} [Field K] [Fintype I]
@@ -55,7 +55,7 @@ theorem piece_atom (P : Piece 3 (Idx I) (Idx I) K) : Atom (value P.entry) := by
   apply split <;> intro t ht <;> fin_cases t <;> simp [h] at ht ⊢
 
 theorem partition_lower [Infinite K] [NeZero (2 : K)] :
-    25 * Fintype.card I ≤ 4 * PartitionStability.rank (table I K) := by
+    25 * Fintype.card I ≤ 4 * PartitionRank.rank (table I K) := by
   obtain ⟨A,hA,P,hc,hP⟩ := attained (by decide : 0 < 3) (table I K)
   refine (atom_lower (fun i => value (P i).entry) (fun i => piece_atom (P i)) ?_).trans
     (Nat.mul_le_mul_left 4 hc)

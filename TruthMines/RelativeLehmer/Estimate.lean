@@ -14,7 +14,7 @@ move in the required directions under relative norm descent.
 
 namespace TruthMines.RelativeLehmer
 
-open Core.NumberTheory.Arith TotallyPadic Real Finset
+open Core.NumberTheory.Arith Core.NumberTheory.TotallyPadic Real Finset
 
 theorem layer_estimate (p : Nat.Primes) {x : A} (hx : Nontorsion x) {m : ℕ} (hm : 0 < m) :
     ((m:ℝ)^2-1)/3 * log p.val - 1 - log (relativeDegree p x * (m:ℝ)+1) ≤

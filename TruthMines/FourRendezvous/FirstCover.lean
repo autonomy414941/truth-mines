@@ -9,7 +9,7 @@ The subquadratic triple bound supplies long omission words. A
 polynomial base price suffices to find a cell surviving longer than
 all these words. This also supplies linear-length omission words.
 -/
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 open TruthMines.TripleRendezvous.Pricing
 namespace TruthMines.FourRendezvous.Cover
 

@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.TripleGap.Converse
+public import TruthMines.BinarySidon.Typical
 
 /-!
 # An upper rate strictly below one half for binary three-defective designs
@@ -15,7 +16,7 @@ namespace TruthMines.TripleGap
 open Finset Function Real
 open scoped Classical
 
-open EvenSums OddSums
+open TruthMines.Core.InformationTheory.SubsetSum
 
 open Filter
 

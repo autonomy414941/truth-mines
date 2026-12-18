@@ -21,6 +21,9 @@ open Finset Filter Real
 open scoped Classical
 
 open Converse
+open TruthMines.Core.InformationTheory.UniformAverage
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.History
 open scoped Topology
 
 variable {A B : Type} [Fintype A] [Fintype B] [Nonempty A] [Nonempty B]

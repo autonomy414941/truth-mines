@@ -11,7 +11,7 @@ pairs for the remaining time. Once a triple is present both rectangles
 are nonempty, and at least one has sum of side lengths at least `2n/3`.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 open scoped Classical
 
 namespace TruthMines.FourRendezvous

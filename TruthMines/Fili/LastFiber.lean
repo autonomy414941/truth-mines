@@ -14,7 +14,7 @@ the input has modulus at least 1/3, so every preimage has modulus > 1.
 
 namespace TruthMines.Fili
 
-open Core.NumberTheory.Arith TotallyPadic Polynomial Finset
+open Core.NumberTheory.Arith Core.NumberTheory.TotallyPadic TotallyPadic Polynomial Finset
 open scoped Classical
 attribute [local instance] primes_fact
 

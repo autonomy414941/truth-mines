@@ -1,3 +1,6 @@
+import Mathlib.Algebra.BigOperators.Ring.Finset
+import Mathlib.Algebra.Group.Action.Defs
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import TruthMines.AperiodicReset.Components
 import TruthMines.AperiodicReset.Linked
 
@@ -10,7 +13,7 @@ This is a coarse version of the argument of Volkov for strongly connected
 automata preserving a chain of partial orders.
 -/
 
-open Finset TruthMines.CernyCubicResetBound TruthMines.AvoidingThreshold
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.AperiodicReset.Orientation
 
@@ -45,7 +48,7 @@ private lemma singles (hc : A.IsStronglyConnected) (b : G.Blocks)
   by_cases hb : b ∈ T
   · obtain ⟨c,hc'⟩ := h
     obtain ⟨w,hw⟩ := G.connected hc b c
-    obtain ⟨v,hv,x,hx,he⟩ := exit_path G.factor {b} T (singleton_subset_iff.mpr hb)
+    obtain ⟨v,hv,x,hx,he⟩ := G.factor.exit_path {b} T (singleton_subset_iff.mpr hb)
       ⟨b,mem_singleton_self _,w,by simp [T,hw,hc']⟩
     rw [mem_singleton.mp hx] at he
     rw [card_singleton] at hv

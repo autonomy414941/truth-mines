@@ -56,7 +56,7 @@ accompanying scope-validation coloring witnesses:
 namespace TruthMines.ShannonCapacityComputability
 
 open SimpleGraph BigOperators
-open TruthMines.ShannonCapacitySevenCycle
+open TruthMines.Core.Combinatorics
 
 /-! ## Section 0: One-Sided Kernel-Verified `3`-Colorability Refutation Helper -/
 

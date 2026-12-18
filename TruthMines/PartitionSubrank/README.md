@@ -121,7 +121,7 @@ The extension to all infinite fields is substantive because
 The new bounds also specify constants for perfect infinite fields.
 The checked proofs here use no finite-field rank comparison.
 
-The coordinate representation uses [Rank.lean](../PartitionStability/Rank.lean)
+The coordinate representation uses [PartitionRank.lean](../Core/Algebra/PartitionRank.lean)
 with a common finite input index type and a separate output index type.
 For unequal input dimensions the rank statements follow by padding with
 zeros. Coordinate inclusion and projection preserve both ranks in opposite

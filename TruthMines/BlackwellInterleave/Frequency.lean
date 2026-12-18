@@ -17,6 +17,8 @@ namespace TruthMines.BMC.Corner.Interleave
 
 open Finset Filter Real
 open scoped Classical
+open TruthMines.Core.InformationTheory.UniformAverage
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 
 namespace Lists
 

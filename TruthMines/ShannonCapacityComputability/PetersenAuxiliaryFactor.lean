@@ -25,7 +25,7 @@ Applying `MatchingSplitCert` from `MatchingSplitFactor.lean`, this file proves:
 namespace TruthMines.ShannonCapacityComputability
 
 open SimpleGraph BigOperators
-open TruthMines.ShannonCapacitySevenCycle
+open TruthMines.Core.Combinatorics
 
 section StepGraphSlopeOrder
 

@@ -1,4 +1,5 @@
 import Mathlib.Algebra.Order.Ring.Pow
+import Mathlib.Tactic.FieldSimp
 import TruthMines.TripleRendezvous.Cells
 
 /-!
@@ -12,7 +13,7 @@ increase suffices to make the price of a slow pair equal to that of two
 singletons.
 -/
 
-open TruthMines.CernyCubicResetBound Finset
+open TruthMines.Core.Automata Finset
 
 namespace TruthMines.TripleRendezvous.Pricing
 

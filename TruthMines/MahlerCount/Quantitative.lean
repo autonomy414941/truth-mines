@@ -12,7 +12,7 @@ public import Mathlib.Data.Set.Card
 noncomputable section
 namespace TruthMines.MahlerCount
 open scoped Classical ComplexConjugate
-open Finset PowerSeries
+open Finset PowerSeries Core.NumberTheory.MahlerMeasure.SeriesFilter
 
 
 /-- All integer polynomials of exact degree `d` and Mahler measure at most `T`. -/

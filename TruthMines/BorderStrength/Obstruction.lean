@@ -3,7 +3,7 @@ import TruthMines.BorderStrength.Saturation
 /-! Two orthogonal subspaces whose dimensions sum to more than 2m cannot fit in
 the 2m-dimensional space of a putative decomposition. -/
 
-open Finset Module
+open Finset Module TruthMines.Core.Algebra.PolynomialStrength
 
 namespace TruthMines.BorderStrength
 

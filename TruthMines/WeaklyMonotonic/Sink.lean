@@ -1,5 +1,4 @@
 import TruthMines.WeaklyMonotonic.Track
-import TruthMines.AvoidingThreshold.Protected
 import Mathlib.Data.Finset.Max
 import Mathlib.Data.Finset.Prod
 
@@ -13,7 +12,7 @@ minimum. A shortest path can start at either of two signed states,
 and stops as soon as either of two targets is reached.
 -/
 
-open Finset TruthMines.CernyCubicResetBound TruthMines.AvoidingThreshold
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.WeaklyMonotonic
 
@@ -56,7 +55,7 @@ private lemma route (hs : A.IsSynchronizing) (hl : l ∈ A.sinkFinset) (hr : r �
   obtain ⟨p,hp,w,hw⟩ := target hs hl r σ
   have hex : ∃ q ∈ X, ∃ v, (track A σ).eval q v ∉ U \ T :=
     ⟨p,hp,w,by simp [hw,T]⟩
-  obtain ⟨v,hv,q,hq,hq'⟩ := exit_path (track A σ) X (U \ T) hxu hex
+  obtain ⟨v,hv,q,hq,hq'⟩ := (track A σ).exit_path X (U \ T) hxu hex
   have hmem : (track A σ).eval q v ∈ U := by
     have hh := (mem_product.mp (mem_sdiff.mp (hxu hq)).1).1
     exact mem_product.mpr ⟨by rw [state]; exact A.eval_mem_sinkFinset hh v,mem_univ _⟩

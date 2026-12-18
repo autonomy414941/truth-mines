@@ -12,7 +12,7 @@ public import TruthMines.MahlerCount.Scales
 noncomputable section
 namespace TruthMines.MahlerCount
 open scoped Classical ComplexConjugate
-open Finset PowerSeries
+open Finset PowerSeries Core.NumberTheory.MahlerMeasure.SeriesFilter
 
 
 structure Window (d N J : ℕ) (T : ℝ) : Prop where
@@ -68,7 +68,12 @@ def Cheap (d N J S t : ℕ) (T : ℝ) : Prop :=
 theorem exists_class (h : Window d N J T) {p : Polynomial ℤ}
     (hp : p.natDegree = d) (ht : (overC p).mahlerMeasure ≤ T) :
     ∃ S ≤ d, ∃ t ≤ d, Cheap d N J S t T ∧ classAt d S t T p := by
-  obtain ⟨P⟩ := root_data (h.pos.trans_le h.le) hp ht
+  have hne : p ≠ 0 := by
+    rintro rfl
+    simp at hp
+    have := h.pos.trans_le h.le
+    omega
+  obtain ⟨P, _⟩ := root_data_with_roots hne hp ht
   obtain ⟨j,hj,hc⟩ := economy h.pos h.levels P.budget
   have hr : (large P.z (scale N j)).card ≤ d := by
     exact (card_le_univ _).trans (Fintype.card_fin _).le

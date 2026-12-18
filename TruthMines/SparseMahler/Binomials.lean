@@ -17,6 +17,7 @@ with multiplicity.
 namespace TruthMines.SparseMahler
 
 open Polynomial Finset
+open Core.NumberTheory.MahlerMeasure.SeriesFilter (overC overC_ne_zero)
 open scoped Classical
 
 /-- Roots left after removing roots of unity. We will apply this to polynomials

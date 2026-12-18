@@ -8,7 +8,7 @@ opens at least one more. With h holes at the stopping time, this costs
 at most m(h+1-m), hence at most (h+1)²/4.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.AperiodicReset
 

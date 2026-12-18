@@ -57,8 +57,7 @@ warning- and kernel-suppression directives (`warn.sorry`, `guard_msgs`, `skipKer
 Because it never skips string or char literals, no lexer edge case (raw strings,
 interpolated strings, escaped quotes, `dbg_trace`, etc.) can desynchronize it.
 -/
-private def scanRawDirectives (input : String) : (Bool × Bool × Bool) := Id.run do
-  let chars := input.toList.toArray
+private def scanRawDirectives (chars : Array Char) : (Bool × Bool × Bool) := Id.run do
   let n := chars.size
   let mut i : Nat := 0
   let mut tokens : Array String := #[]
@@ -105,8 +104,8 @@ Combines the unconditional raw-text check (`scanRawDirectives`) for suppression 
 comment-split directives and bare `sorry` tokens.
 -/
 private def scanDisallowedDirectives (input : String) : DirectiveFindings := Id.run do
-  let (rawWarnSorry, rawGuardMsgs, rawSkipKernelTC) := scanRawDirectives input
   let chars := input.toList.toArray
+  let (rawWarnSorry, rawGuardMsgs, rawSkipKernelTC) := scanRawDirectives chars
   let n := chars.size
   let mut i : Nat := 0
   let mut tokens : Array String := #[]

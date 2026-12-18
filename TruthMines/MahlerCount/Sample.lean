@@ -11,7 +11,7 @@ public import TruthMines.MahlerCount.Grid
 noncomputable section
 namespace TruthMines.MahlerCount
 open scoped Classical ComplexConjugate
-open Finset PowerSeries
+open Finset PowerSeries Core.NumberTheory.MahlerMeasure.SeriesFilter
 
 
 def slots (d S : ℕ) := d/S + 1
@@ -27,6 +27,30 @@ def residual (z : Fin d → ℂ) (S : ℕ) (w : Word d S) : Series :=
 
 def IsSample (z : Fin d → ℂ) (S : ℕ) (w : Word d S) : Prop :=
   (∀ j, w j ∈ alphabet d) ∧ energy d (residual z S w) ≤ (10*(d:ℝ)*S^2)^2
+
+private theorem euler_le {B : Series} (hb : Contractive B) (d : ℕ) :
+    energy d (euler B) ≤ (d : ℝ) ^ 2 := by
+  calc
+    _ ≤ energy d B * (d : ℝ) ^ 2 := by
+      unfold energy
+      rw [sum_mul]
+      apply sum_le_sum
+      intro k hk
+      rw [coeff_euler, norm_mul, mul_pow, Complex.norm_natCast]
+      gcongr
+      exact Nat.le_of_lt_succ (mem_range.mp hk)
+    _ ≤ _ := mul_le_of_le_one_left (sq_nonneg _) (hb.energy_le _)
+
+private theorem residual_energy (z : Fin d → ℂ) (hS : 1 ≤ S) (W : Series) (M : ℝ)
+    (hw : energy d (powers (folded z S) - W) ≤ M) :
+    energy d (mask z S * (powers z - W)) ≤ 2 * M + 2 * (d : ℝ) ^ 2 := by
+  have hb := mask_contractive z hS
+  rw [show mask z S * (powers z - W) =
+        mask z S * (powers (folded z S) - W) - euler (mask z S) by
+        linear_combination mask_log z hS]
+  exact (energy_sub ..).trans (add_le_add
+    (mul_le_mul_of_nonneg_left ((hb _ _).trans hw) (by norm_num))
+    (mul_le_mul_of_nonneg_left (euler_le hb _) (by norm_num)))
 
 private theorem residual_budget {x y : ℝ} (hx : 1 ≤ x) (hy : 1 ≤ y) :
     2*(2*((x+1)*2^2) + 2*(8*x^2*y^3)) + 2*x^2 ≤ (10*x*y^2)^2 := by

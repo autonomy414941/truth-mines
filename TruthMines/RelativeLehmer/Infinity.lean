@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.RelativeLehmer.Energy
-public import TruthMines.SparseMahler.FirstMode
+public import TruthMines.Core.NumberTheory.MahlerMeasure.LogarithmicKernel
 
 /-!
 # Archimedean energy of the union of the layers
@@ -15,7 +15,7 @@ N diagonal terms pay a logarithmic cost.
 
 namespace TruthMines.RelativeLehmer
 
-open Core.NumberTheory.Arith Emb TotallyPadic SparseLehmer Real Finset
+open Core.NumberTheory.Arith Emb Core.NumberTheory.TotallyPadic Core.NumberTheory.MahlerMeasure.LogKernel Real Finset
 open scoped Classical
 
 variable {ι : Type*}
@@ -28,7 +28,7 @@ lemma arch_pair (σ : A →+* ℂ) {D : ℝ} (hd : 0 < D)
   by_cases h : i = j
   · subst j
     rw [ite_eq_left rfl]
-    exact (SparseMahler.kernel_self hd _).trans
+    exact (kernel_self hd _).trans
       (le_add_of_nonneg_left (add_nonneg (pair_diag ..) (by positivity)))
   rw [ite_eq_right h,add_zero,pair,local_eq,local_eq]
   have hne := σ.injective.ne (show f i ≠ f j from fun he ↦ h (hf hi hj he))

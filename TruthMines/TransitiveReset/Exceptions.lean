@@ -10,7 +10,7 @@ we move only from expensive starting positions and the squared
 jump of the whole table is bounded.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.TransitiveReset
 

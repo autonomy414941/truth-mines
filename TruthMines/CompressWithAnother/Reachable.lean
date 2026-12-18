@@ -11,7 +11,7 @@ There is a step at which all the activated sets are stationary. They then
 cover the images of `R` under arbitrary words.
 -/
 
-open TruthMines.CernyCubicResetBound TruthMines.TripleRendezvous Finset
+open TruthMines.Core.Automata TruthMines.TripleRendezvous Finset
 open scoped Classical
 
 namespace TruthMines.CompressWithAnother

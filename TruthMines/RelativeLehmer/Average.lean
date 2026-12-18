@@ -15,7 +15,7 @@ into the sum of the heights of the powered conjugates.
 
 namespace TruthMines.RelativeLehmer
 
-open Core.NumberTheory.Arith Emb TotallyPadic Real Finset
+open Core.NumberTheory.Arith Emb Core.NumberTheory.TotallyPadic Real Finset
 open scoped Classical
 
 variable {p : Nat.Primes} {x : A}

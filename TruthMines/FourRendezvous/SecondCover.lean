@@ -10,7 +10,7 @@ merging time is small enough that the first mandatory set recognizes
 it as a preimage, restoring a long interval of protection.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 open TruthMines.TripleRendezvous.Pricing
 namespace TruthMines.FourRendezvous.Cover
 

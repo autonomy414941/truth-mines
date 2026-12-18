@@ -7,7 +7,7 @@ The first two charges share one family of prefixes. The third may use
 a different family. In the first application we will also use a bound
 on growth from the initial value of the third charge.
 -/
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 open TruthMines.TripleRendezvous.Pricing
 
 namespace TruthMines.FourRendezvous.Cover

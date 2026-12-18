@@ -4,7 +4,7 @@ import TruthMines.MultilinearStrength.Coordinates
 to a four-tensor, using four blocks of independent coordinates. -/
 
 namespace TruthMines.MultilinearStrength
-open Finset MvPolynomial PartitionStability
+open Finset MvPolynomial TruthMines.Core.Algebra.PartitionRank
 noncomputable section
 
 abbrev Vars (I : Type) := Variables 3 (Idx I) (Idx I)

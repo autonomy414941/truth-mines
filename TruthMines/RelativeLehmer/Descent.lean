@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.RelativeLehmer.Orbit
+public import TruthMines.RelativeLehmer.Powers
 
 /-!
 # Descent to an orbit without power collisions
@@ -14,7 +14,7 @@ degree without increasing relative degree times height.
 
 namespace TruthMines.RelativeLehmer
 
-open TotallyPadic Core.NumberTheory.Arith Finset
+open Core.NumberTheory.TotallyPadic Core.NumberTheory.Arith Finset
 open scoped Classical
 
 variable {F : Subfield A} {x : A}
