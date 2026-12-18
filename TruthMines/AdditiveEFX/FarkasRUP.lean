@@ -1366,4 +1366,125 @@ theorem farkas_rup_direct_contra
               | provedGlobalFalse => rw [hr] at h4; exact h4
               | _ => simp [hr] at h_ok
 
+/-! ## Linear Checkpoint Chunking Extensions (`O(1)` Peak RSS Per Chunk, Zero Hint Overhead) -/
+
+def pmapUnitEq : PMap Unit → PMap Unit → Bool
+  | .empty, .empty => true
+  | .node none l1 r1, .node none l2 r2 => pmapUnitEq l1 l2 && pmapUnitEq r1 r2
+  | .node (some _) l1 r1, .node (some _) l2 r2 => pmapUnitEq l1 l2 && pmapUnitEq r1 r2
+  | _, _ => false
+
+theorem pmapUnitEq_sound {m1 m2 : PMap Unit} (h : pmapUnitEq m1 m2 = true) : m1 = m2 := by
+  induction m1 generalizing m2 with
+  | empty =>
+      cases m2 with
+      | empty => rfl
+      | node _ _ _ => simp [pmapUnitEq] at h
+  | node v1 l1 r1 ihl ihr =>
+      cases m2 with
+      | empty => simp [pmapUnitEq] at h
+      | node v2 l2 r2 =>
+          cases v1 with
+          | none =>
+              cases v2 with
+              | none =>
+                  simp only [pmapUnitEq, Bool.and_eq_true] at h
+                  rw [ihl h.1, ihr h.2]
+              | some _ => simp [pmapUnitEq] at h
+          | some u1 =>
+              cases v2 with
+              | none => simp [pmapUnitEq] at h
+              | some u2 =>
+                  cases u1
+                  cases u2
+                  simp only [pmapUnitEq, Bool.and_eq_true] at h
+                  rw [ihl h.1, ihr h.2]
+
+def checkInitPrefix (nArith : Nat)
+    (atoms : PMap8 (Int × List (Nat × Int)))
+    (subs db : PMap8 (List Int))
+    (timpsT : TimpTree) (fksT : FkTree)
+    (specs : List ClauseSpec) (cidOut : Nat) : Bool :=
+  match verifySpecsAt nArith atoms subs db specs 0 with
+  | none => false
+  | some cid1 =>
+      match verifyTimpDirect nArith subs db timpsT cid1 with
+      | none => false
+      | some cid2 =>
+          match verifyFkDirect nArith atoms db fksT cid2 with
+          | none => false
+          | some cid3 => Nat.beq cid3 cidOut
+
+theorem checkInitPrefix_idle (env : List Int)
+    {specs : List ClauseSpec}
+    (nArith : Nat)
+    (atoms : PMap8 (Int × List (Nat × Int)))
+    (subs db : PMap8 (List Int))
+    (timpsT : TimpTree) (fksT : FkTree) (cidOut : Nat)
+    (h_hyps : AllSpecsHold env specs)
+    (h_ok : checkInitPrefix nArith atoms subs db timpsT fksT specs cidOut = true := by rfl) :
+    RupStateValid (fullLitEval (satomEval env atoms) subs nArith) db (.idle cidOut PMap.empty) := by
+  refine ⟨?_, fsetValid_empty _⟩
+  unfold checkInitPrefix at h_ok
+  cases h1 : verifySpecsAt nArith atoms subs db specs 0 with
+  | none => simp [h1] at h_ok
+  | some cid1 =>
+      simp only [h1] at h_ok
+      have hdb1 := verifySpecsAt_sound env nArith atoms subs db h_hyps (dbPrefixValid_zero _ db) h1
+      cases h2 : verifyTimpDirect nArith subs db timpsT cid1 with
+      | none => simp [h2] at h_ok
+      | some cid2 =>
+          simp only [h2] at h_ok
+          have hdb2 := verifyTimpDirect_sound (satomEval env atoms) nArith subs db timpsT hdb1 h2
+          cases h3 : verifyFkDirect nArith atoms db fksT cid2 with
+          | none => simp [h3] at h_ok
+          | some cid3 =>
+              simp only [h3, Nat.beq_eq] at h_ok
+              subst h_ok
+              exact verifyFkDirect_sound env nArith atoms subs db fksT hdb2 h3
+
+def checkRupChunk (db : PMap8 (List Int)) (rupsT : RupTree)
+    (cidIn : Nat) (F0In : PMap Unit) (cidOut : Nat) (F0Out : PMap Unit) : Bool :=
+  match verifyRupDirect db rupsT (.idle cidIn F0In) with
+  | .idle c' F' => Nat.beq c' cidOut && pmapUnitEq F' F0Out
+  | _ => false
+
+theorem checkRupChunk_sound {av : Nat → Bool} {subs : PMap8 (List Int)} {nArith : Nat}
+    {db : PMap8 (List Int)} {rupsT : RupTree}
+    {cidIn : Nat} {F0In : PMap Unit} {cidOut : Nat} {F0Out : PMap Unit}
+    (hst : RupStateValid (fullLitEval av subs nArith) db (.idle cidIn F0In))
+    (hok : checkRupChunk db rupsT cidIn F0In cidOut F0Out = true) :
+    RupStateValid (fullLitEval av subs nArith) db (.idle cidOut F0Out) := by
+  unfold checkRupChunk at hok
+  have hs := verifyRupDirect_sound av subs nArith db rupsT (.idle cidIn F0In) hst
+  cases hvr : verifyRupDirect db rupsT (.idle cidIn F0In) with
+  | idle c' F' =>
+      rw [hvr] at hok hs
+      simp only [Bool.and_eq_true, Nat.beq_eq] at hok
+      rw [← hok.1, ← pmapUnitEq_sound hok.2]
+      exact hs
+  | failed => rw [hvr] at hok; nomatch hok
+  | inClause _ _ _ => rw [hvr] at hok; nomatch hok
+  | inFinal _ _ => rw [hvr] at hok; nomatch hok
+  | provedGlobalFalse => rw [hvr] at hok; nomatch hok
+
+def checkRupFinChunk (db : PMap8 (List Int)) (rupsT : RupTree)
+    (cidIn : Nat) (F0In : PMap Unit) : Bool :=
+  match verifyRupDirect db rupsT (.idle cidIn F0In) with
+  | .provedGlobalFalse => true
+  | _ => false
+
+theorem checkRupFinChunk_contra {av : Nat → Bool} {subs : PMap8 (List Int)} {nArith : Nat}
+    {db : PMap8 (List Int)} {rupsT : RupTree} {cidIn : Nat} {F0In : PMap Unit}
+    (hst : RupStateValid (fullLitEval av subs nArith) db (.idle cidIn F0In))
+    (hok : checkRupFinChunk db rupsT cidIn F0In = true) : False := by
+  unfold checkRupFinChunk at hok
+  have hs := verifyRupDirect_sound av subs nArith db rupsT (.idle cidIn F0In) hst
+  cases hvr : verifyRupDirect db rupsT (.idle cidIn F0In) with
+  | provedGlobalFalse => rw [hvr] at hs; exact hs
+  | failed => rw [hvr] at hok; nomatch hok
+  | idle _ _ => rw [hvr] at hok; nomatch hok
+  | inClause _ _ _ => rw [hvr] at hok; nomatch hok
+  | inFinal _ _ => rw [hvr] at hok; nomatch hok
+
 end TruthMines.AdditiveEFX
