@@ -1,0 +1,1171 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{placeins}
+\usepackage{microtype}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage{xurl}
+\usepackage[hidelinks,pdftitle={A Free Borel Action Forcing Turing-Cofinal Range and Marks' Conjecture on Treeable Equivalence Relations},pdfauthor={}]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\leB}{\le_B}
+\newcommand{\nleB}{\not\le_B}
+\newcommand{\leT}{\le_T}
+\newcommand{\eqT}{\equiv_T}
+\newcommand{\Einf}{E_\infty}
+\newcommand{\EinfT}{E_{\infty T}}
+\newcommand{\Xfree}{X_{\mathrm{free}}}
+\newcommand{\Sig}{\operatorname{Sig}}
+\newcommand{\Cr}{\operatorname{Cr}}
+\newcommand{\Safe}{\operatorname{Safe}}
+\newcommand{\Maj}{\operatorname{Maj}}
+\newcommand{\Dec}{\operatorname{Dec}}
+\newcommand{\Sym}{\operatorname{Sym}}
+
+\setlength{\emergencystretch}{2em}
+
+\title{A Free Borel Action Forcing Turing-Cofinal Range and\\ Marks' Conjecture on Treeable Equivalence Relations}
+
+\author{\small Human sponsor and submitter: Toru Tanaka\thanks{Human sponsor, project administrator, and submitter. No human authorship of the mathematical proof, Lean~4 formalization, or exposition is claimed, and none of the technical content has been verified or understood by a human at submission time. AI systems (OpenAI Codex, Google Gemini, and Anthropic Claude) were used across proof discovery, Lean~4 formalization, manuscript drafting, and pre-submission auditing (per-commit model identifiers were not logged in the upstream repository). Both Theorem~\ref{thm:main} and Corollary~\ref{cor:marks}(i)--(ii)---including Martin's Borel determinacy and Borel cone theorems, direct Borel Turing saturation, the mass-transport finite-fiber selector, Cayley-graph treeability, and the direct Borel reduction into the free shift $F(F_2, 2)$---are machine-checked end to end inside the Lean~4 kernel with no external verifiers and no axioms beyond the three standard Lean axioms in the public repository pinned at commit \nolinkurl{4a9e0c891f045f37bafcacdfe7dee1a14b56e0a7}; see Remark~\ref{rem:scope} and Section~\ref{sec:formalization}.}\\
+\small ORCID: \href{https://orcid.org/0009-0000-1892-9641}{\nolinkurl{0009-0000-1892-9641}}}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We construct an explicit free Borel action $\rho$ of the countably generated free group $F_\infty$ on a standard Borel space $S$ such that every countable-to-one Borel orbit homomorphism $F \colon S \to X$ into Turing equivalence $\eqT$ (on Cantor space $X \cong 8^\N$ equipped with its column oracles) has Turing-cofinal range: for every $b \in X$, there exists $p \in S$ with $\omega(b) \leT \omega(F(p))$.
+Theorem~\ref{thm:main} is proved in $\mathsf{ZFC}$ without any determinacy hypothesis; Corollary~\ref{cor:marks} additionally uses Martin's Borel determinacy theorem, a theorem of $\mathsf{ZFC}$.
+Using a mass-transport finite-fiber argument, a Borel lexicographic selector, direct Borel Turing saturation (avoiding Lusin--Novikov), and Martin's Borel cone theorem, we deduce that the two-copy orbit equivalence relation $E_\rho \sqcup E_\rho$ does not Borel reduce to Turing equivalence on $X$.
+By an explicit Borel reduction of $E_\rho \sqcup E_\rho$ into the free part $F(F_2, 2)$ of the Bernoulli shift of $F_2$ on $2^{F_2}$, we prove that the treeable countable Borel equivalence relation $F(F_2, 2)$ is not Borel reducible to Turing equivalence $\eqT^{2^\omega}$ on binary Cantor space $2^\omega$.
+This proves Conjecture~3.15 of Marks (\emph{J.\ Math.\ Log.}\ \textbf{17} (2017), 1750003): the universal treeable countable Borel equivalence relation $\EinfT$ is not Borel reducible to Turing equivalence ($\EinfT \nleB {\eqT^{2^\omega}}$), which in particular yields $\Einf \nleB {\eqT^{2^\omega}}$ (first proved by Steifer (2026) via ${\eqT} \sqcup {\eqT} \nleB {\eqT}$; we do not derive the latter from our theorem).
+
+The space $S = X \times \Xfree$ pairs a target oracle $b \in X$ with a three-row Bernoulli shift coordinate $x \in \Xfree$, where $F_\infty$ acts by infinitely many positive left shifts together with three comparison shifts that XOR the rows of $b$ onto a signal row along the free-group height homomorphism while shifting an auxiliary row to maintain freeness.
+Walsh--Fourier analysis with a longest-word head packing proves a spectral contraction for $k = 4096$ positive shifts, yielding safe sets of arbitrarily large measure in which strictly more than $3/4$ of every point's children remain safe.
+Combining conditional-distribution atomic tagging on countable fibers, Lusin--Suslin measurable factorization into finite prefix lookup tables, and a primitive recursive branching majority decoder recovers every bit of $b$ almost surely on each slice.
+Both Theorem~\ref{thm:main} and Corollary~\ref{cor:marks}(i)--(ii)---including Martin's Borel determinacy and Borel cone theorems and the direct reduction into $F(F_2, 2)$---are fully verified end to end inside the Lean~4 kernel on top of Mathlib ($38$ modules, $8{,}793$ lines) using only the three standard Lean axioms.
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} Primary 03E15; Secondary 03D30, 37A20, 28A05, 68V20.\\
+\noindent\textbf{Keywords:} Countable Borel equivalence relations, treeable equivalence relations, Turing equivalence, Marks' conjecture, Walsh--Fourier expansion, Lean~4 formalization.
+
+\section{Introduction and Main Results}
+\label{sec:intro}
+
+A \emph{countable Borel equivalence relation} (CBER) on a standard Borel space $Y$ is a Borel subset $E \subseteq Y \times Y$ that is an equivalence relation all of whose equivalence classes are countable.
+Given CBERs $E$ on $Y$ and $E'$ on $Y'$, a Borel map $f \colon Y \to Y'$ is a \emph{Borel homomorphism} from $E$ to $E'$ if $x \mathrel{E} y \implies f(x) \mathrel{E'} f(y)$, and a \emph{Borel reduction} (written $E \leB E'$) if $x \mathrel{E} y \iff f(x) \mathrel{E'} f(y)$ for all $x, y \in Y$.
+By the Feldman--Moore theorem~\cite{feldmanmoore1977}, every CBER is the orbit equivalence relation of a Borel action of a countable discrete group, and there exists a $\leB$-universal CBER $\Einf$~\cite{doughertyjacksonkechris1994,jacksonkechrislouveau2002}.
+A CBER $E$ on $Y$ is \emph{treeable} if there exists an acyclic Borel graph on $Y$ whose connected components are precisely the $E$-classes; in particular, the orbit equivalence relation of any free Borel action of a countable free group is treeable.
+Jackson, Kechris, and Louveau~\cite{jacksonkechrislouveau2002} proved that there is a universal treeable CBER $\EinfT$ (realized, for example, by the free part of the shift action of $F_2$ on $2^{F_2}$), and established the strict separation $\EinfT <_B \Einf$ using rigidity results of Adams and Spatzier~\cite{adamsspatzier1990}.
+
+Turing equivalence $\eqT$ on Cantor space $2^\omega$ is one of the central natural CBERs in descriptive set theory and computability theory~\cite{slamansteel1988,kechris1992,doughertykechris2000,thomas2009}.
+Kechris~\cite{kechris1992} raised the question of whether $\eqT$ is a universal CBER ($\Einf \leB {\eqT}$), subsequently formulated as a conjecture (see Dougherty--Kechris~\cite[Sections~1--2]{doughertykechris2000}).
+Dougherty and Kechris~\cite[Section~2]{doughertykechris2000} showed that Martin's conjecture on degree-invariant Borel maps would refute universality of $\eqT$, and Thomas~\cite{thomas2009} established stronger ergodicity consequences under Martin's conjecture.
+Marks~\cite{marks2016,marks2017} developed a determinacy-based approach to Borel combinatorics and universality questions for $\eqT$, and posed the following sharper conjecture~\cite[Conjecture~3.15]{marks2017}:
+\begin{quote}
+\emph{The universal treeable countable Borel equivalence relation is not Borel reducible to Turing equivalence} ($\EinfT \nleB {\eqT}$).
+\end{quote}
+Very recently, Steifer~\cite{steifer2026} proved in $\mathsf{ZF} + \mathsf{DC}$ that every countable-to-one Borel homomorphism from $\eqT$ to $\eqT$ has range meeting every Turing cone, deducing ${\eqT} \sqcup {\eqT} \nleB {\eqT}$ and hence refuting Kechris's universality conjecture ($\Einf \nleB {\eqT}$).
+
+In this paper, we prove Marks' Conjecture~3.15 by establishing the cofinal-range obstruction already for a single \emph{free Borel action of the countably generated free group $F_\infty$}, and embedding two copies of its orbit equivalence relation directly into the free Bernoulli shift $F(F_2, 2)$.
+Because $F(F_2, 2)$ is a treeable CBER, this yields $F(F_2, 2) \nleB {\eqT^{2^\omega}}$ and hence $\EinfT \nleB {\eqT^{2^\omega}}$, which in particular implies $\Einf \nleB {\eqT^{2^\omega}}$ since $\EinfT \leB \Einf$.
+We do not derive Steifer's two-copy nonreducibility theorem ${\eqT} \sqcup {\eqT} \nleB {\eqT}$ from our theorem, nor do we claim a proof in $\mathsf{ZF} + \mathsf{DC}$.
+
+At a high level, our argument shares several structural ingredients with Steifer's proof~\cite{steifer2026}: finite prefix tagging, high-probability prefix lookup tables for reductions, paired-input comparisons, branching decoding, and the final two-copy contradiction via Martin's Borel cone theorem.
+The new ingredients needed to descend from $\eqT$ to a treeable relation are: (i) realizing both the branching shifts and the target comparisons inside a single \emph{free} Borel $F_\infty$-action on $X \times \Xfree$ via an auxiliary free Bernoulli row and height-indexed signal patterns; (ii) replacing Steifer's column-shuffle estimate with a Walsh--Fourier spectral contraction for $k = 4096$ positive free-group shifts via a longest-word head packing in $F_\infty$, yielding recursively stable safe sets; (iii) using conditional-distribution atomic tagging on countable fibers together with Lusin--Suslin factorization; and (iv) a complete end-to-end Lean~4 formalization of both Theorem~\ref{thm:main} and Corollary~\ref{cor:marks}, including Martin's inductive proof of Borel determinacy~\cite{martin1985}, Martin's Borel cone theorem, a Lusin--Novikov-free mass-transport finite-fiber selector and direct Borel Turing saturation, Cayley-graph treeability, and an explicit Borel reduction into $F(F_2, 2)$.
+
+\subsection{Statement of the main theorem and resolution of Marks' conjecture}
+
+Let $\F_2 = \Z/2\Z$, let $R = \{r_0, r_1, r_{\mathrm{aux}}\}$ be a three-element set of rows, and let
+\[
+  X := (\F_2)^{R \times \N}
+\]
+be Cantor space organized as three binary streams $x(r, \cdot) \colon \N \to \F_2$ ($r \in R$), endowed with the product topology and its Borel $\sigma$-algebra.
+Each column $n \in \N$ of $x \in X$ defines a letter $\operatorname{col}_n(x) \in \Sigma := (\F_2)^R$ in an eight-letter alphabet; fixing a bijection $\operatorname{enc} \colon \Sigma \xrightarrow{\sim} \{0, \dots, 7\}$, we associate to $x \in X$ the total column oracle $\omega(x) \colon \N \to \N$, $\omega(x)(n) := \operatorname{enc}(\operatorname{col}_n(x))$.
+We write $\omega(y) \leT \omega(x)$ for standard Turing reducibility (relative computability via Kleene's inductive class of partial functions recursive in the oracle $\omega(x)$) and $\omega(y) \eqT \omega(x)$ for Turing equivalence ($\omega(y) \leT \omega(x)$ and $\omega(x) \leT \omega(y)$).
+
+Let $\mathcal{A} := \N \sqcup R$ and let $\Gamma := F(\mathcal{A}) \cong F_\infty$ be the free group on the countably infinite generating set $\mathcal{A}$.
+Our main theorem, completely machine-checked in Lean~4, is the following.
+
+\begin{theorem}[Free Borel $F_\infty$-action forcing Turing-cofinal range]
+\label{thm:main}
+There exist a standard Borel space $S$ (explicitly $S = X \times \Xfree$ for a conull Borel subset $\Xfree \subseteq X$) and a group homomorphism $\rho \colon \Gamma \to \Sym(S)$ such that:
+\begin{enumerate}[label=\textup{(\roman*)}, leftmargin=2.2em]
+  \item $\rho(g) \colon S \to S$ is Borel measurable for every $g \in \Gamma$;
+  \item $\rho$ is free: if $\rho(g)(p) = p$ for some $g \in \Gamma$ and $p \in S$, then $g = 1$;
+  \item for every Borel map $F \colon S \to X$ with countable fibers (i.e., $F^{-1}(\{y\})$ is countable for all $y \in X$) satisfying
+  \[
+    \omega(F(\rho(g)(p))) \leT \omega(F(p)) \qquad \text{for all } g \in \Gamma \text{ and } p \in S
+  \]
+  (in particular, for every countable-to-one Borel orbit homomorphism $F \colon S \to X$ satisfying $\omega(F(\rho(g)(p))) \eqT \omega(F(p))$ for all $g \in \Gamma$, $p \in S$), the image of $F$ meets every Turing cone in $X$:
+  \[
+    \forall b \in X,\ \exists p \in S,\quad \omega(b) \leT \omega(F(p)).
+  \]
+\end{enumerate}
+\end{theorem}
+
+Theorem~\ref{thm:main} requires no determinacy hypothesis; its proof works inside $\mathsf{ZFC}$ using only elementary measure theory, harmonic analysis, and relative recursion.
+Combining Theorem~\ref{thm:main} with Martin's Borel determinacy theorem~\cite{martin1975,martin1985}, Martin's Borel cone theorem~\cite{martin1968}, a mass-transport finite-fiber selector, direct Borel Turing saturation, and an explicit Borel embedding into the free Bernoulli shift $F(F_2, 2)$ proves Marks' Conjecture~3.15, completely machine-checked in Lean~4.
+
+\begin{corollary}[Proof of Marks' Conjecture~3.15]
+\label{cor:marks}
+Let $\eqT^{2^\omega}$ denote standard Turing equivalence on binary Cantor space $2^\omega = \{0, 1\}^\N$, and let $F(F_2, 2)$ denote the orbit equivalence relation of the free part $Y_2 \subseteq 2^{F_2}$ of the left Bernoulli shift of the free group $F_2$ on two generators.
+\begin{enumerate}[label=\textup{(\roman*)}, leftmargin=2.2em]
+  \item $F(F_2, 2)$ is a treeable countable Borel equivalence relation on the standard Borel space $Y_2$, and
+  \[
+    F(F_2, 2) \nleB {\eqT^{2^\omega}}.
+  \]
+  \item Consequently, for every universal treeable countable Borel equivalence relation $\EinfT$ on a standard Borel space,
+  \[
+    \EinfT \nleB {\eqT^{2^\omega}}.
+  \]
+\end{enumerate}
+In particular, since $\EinfT \leB \Einf$, Turing equivalence is not a universal countable Borel equivalence relation ($\Einf \nleB {\eqT^{2^\omega}}$).
+\end{corollary}
+
+\begin{proof}
+We present the self-contained deduction formalized in Lean~4, which avoids the Lusin--Novikov theorem by combining a mass-transport finite-fiber selector with direct Borel Turing saturation and a direct Borel reduction into $F(F_2, 2)$.
+
+\emph{Step 1: Martin's Borel cone theorem on $2^\omega$ and $X$.}
+By Gale--Stewart closed determinacy and Martin's inductive proof of Borel determinacy via $k$-coverings and closed unraveling~\cite{martin1975,martin1985}, every Borel game on $2^\omega$ is determined.
+By Martin's degree-game construction~\cite{martin1968} (encoding a winning strategy as a single real via primitive recursive list coding and interleaving moves), every Turing-invariant Borel subset of $2^\omega$ either contains a Turing cone or is disjoint from one.
+Define the canonical homeomorphism $\Phi \colon 2^\omega \xrightarrow{\sim} X$ packing consecutive triples of bits into the three rows:
+\[
+  \Phi(\alpha)(r_0, n) = \alpha(3n), \quad
+  \Phi(\alpha)(r_1, n) = \alpha(3n+1), \quad
+  \Phi(\alpha)(r_{\mathrm{aux}}, n) = \alpha(3n+2),
+\]
+identifying $\{0, 1\}$ with $\F_2$.
+Since $\operatorname{enc} \colon \Sigma \xrightarrow{\sim} \{0, \dots, 7\}$ is a bijection on a fixed eight-element set, both directions of $\alpha \eqT \omega(\Phi(\alpha))$ are primitive recursive; thus $\Phi$ is a Borel reduction from $\eqT^{2^\omega}$ to $\eqT$ on $X$ (and preserves Turing reducibility in both directions).
+Pulling back along $\Phi$, every Borel $\eqT$-invariant subset of $X$ either contains a Turing cone $\{x \in X : \omega(a) \leT \omega(x)\}$ or is disjoint from one.
+
+\emph{Step 2: Direct Borel Turing saturation on $X$.}
+Writing $\operatorname{read}_n(y) := [\operatorname{col}_0(y), \dots, \operatorname{col}_{n-1}(y)] \in \Sigma^*$ for the length-$n$ column prefix of $y \in X$, for any finite-string program $q \colon \Sigma^* \to \Sigma^*$ (Definition~\ref{def:valid}) define $E_q \colon X \to X$ by reading column $i$ from $q(\operatorname{read}_n(y))$ at the least prefix length $n$ with $|q(\operatorname{read}_n(y))| > i$ (and setting column $i$ to $0$ if no such $n$ exists).
+Because each prefix test $|q(\operatorname{read}_n(y))| > i$ and each coordinate read depend only on finitely many coordinates of $y$, $E_q$ is Borel measurable, and whenever $q$ is valid from $y$ to $x$ (meaning $q(\operatorname{read}_n(y)) = \operatorname{read}_{|q(\operatorname{read}_n(y))|}(x)$ for all $n$ with $|q(\operatorname{read}_n(y))| \to \infty$ as $n \to \infty$), $E_q(y) = x$.
+By Proposition~\ref{prop:turing-equiv}, $\omega(x) \eqT \omega(y)$ holds if and only if there exist primitive recursive programs $p, q$ with $q$ valid from $y$ to $x$ and $p$ valid from $x$ to $y$.
+Hence for any Borel set $A \subseteq X$, its Turing saturation
+\[
+  [A]_{\eqT}
+  = \bigcup_{p, q} \Bigl(E_q^{-1}(A) \cap \{y \in X : q \text{ valid from } y \text{ to } E_q(y)\} \cap \{y \in X : p \text{ valid from } E_q(y) \text{ to } y\}\Bigr)
+\]
+is a countable union of Borel sets, hence Borel.
+
+\emph{Step 3: Mass-transport finite fibers and lexicographic Borel selector.}
+Let $F \colon S \to X$ be a Borel map whose fibers lie in single $\rho(\Gamma)$-orbits ($F(p) = F(q) \implies \exists g \in \Gamma,\, \rho(g)(p) = q$) and whose values satisfy $\omega(F(\rho(g)(p))) \leT \omega(F(p))$ for all $g \in \Gamma$ and $p \in S$.
+For each fixed base slice $b \in X$, the generator bijections $\phi_a(b, \cdot) \in \Sym(X)$ ($a \in \mathcal{A}$, Section~\ref{sec:action}) induce a slice action $\rho_b \colon \Gamma \to \Sym(X)$ on all of $X$ (satisfying $\rho(g)(b, x) = (b, \rho_b(g)(x))$ on $S$) that preserves the Haar measure $\mu$ on $X$ because each $\phi_a(b, \cdot)$ is an affine relabeling of $X$ (Lemma~\ref{lem:affine-law}).
+Extending $x \mapsto F(b, x)$ on $\Xfree$ by $0$ outside $\Xfree$ gives a Borel map $H \colon X \to X$ with countable fibers on $\Xfree$.
+We claim that for $\mu$-a.e.\ $x \in X$, the $\Gamma$-fiber $\{g \in \Gamma : H(\rho_b(g)(x)) = H(x)\}$ is finite.
+Suppose for contradiction that the Borel set $E_{\mathrm{inf}} := \{x \in X : \{g \in \Gamma : H(\rho_b(g)(x)) = H(x)\} \text{ is infinite}\}$ has $\mu(E_{\mathrm{inf}}) > 0$.
+Applying Proposition~\ref{prop:large-tag} with $\varepsilon := \mu(E_{\mathrm{inf}})/2 > 0$ yields a prefix length $n$ and a Borel set $A \subseteq X$ with $\mu(A^c) \le \mu(E_{\mathrm{inf}})/2$ on which $x \mapsto \operatorname{tag}_n(x, H(x))$ is injective.
+Then $S_0 := E_{\mathrm{inf}} \cap A \cap \Xfree$ is Borel with $\mu(S_0) > 0$.
+Setting $I(g, x) := \mathbf{1}_{S_0}(x)\,\mathbf{1}_{H(\rho_b(g)(x)) = H(x)}$, Tonelli's theorem gives
+\[
+  \sum_{g \in \Gamma} \int_X I(g, x)\,d\mu(x)
+  = \int_X \sum_{g \in \Gamma} I(g, x)\,d\mu(x)
+  = \infty,
+\]
+since $\sum_g I(g, x) = \infty$ for every $x \in S_0$.
+On the other hand, changing variables $y = \rho_b(g)(x)$ by $\mu$-invariance of $\rho_b(g)^{-1}$ gives
+\[
+  \sum_{g \in \Gamma} \int_X I(g, x)\,d\mu(x)
+  = \int_X \sum_{g \in \Gamma} I\bigl(g, \rho_b(g)^{-1}(y)\bigr)\,d\mu(y).
+\]
+For any fixed $y \in X$, if $g_1, g_2 \in \Gamma$ satisfy $x_i := \rho_b(g_i)^{-1}(y) \in S_0$, $H(y) = H(x_i)$, and $\pi_n(x_1) = \pi_n(x_2)$, then $\operatorname{tag}_n(x_1, H(x_1)) = \operatorname{tag}_n(x_2, H(x_2))$, whence $x_1 = x_2$ by injectivity on $A$ and therefore $g_1 = g_2$ by freeness of $\rho$ on $(b, x_2) \in S$.
+Thus $\sum_{g \in \Gamma} I(g, \rho_b(g)^{-1}(y)) \le |B_n|$ for every $y \in X$, giving $\infty \le |B_n| < \infty$, a contradiction.
+
+Let $S_{\mathrm{fin}} := \{p \in S : \{g \in \Gamma : F(\rho(g)(p)) = F(p)\} \text{ is finite}\}$ (Borel), and endow $X$ with the Borel strict lexicographic linear order $<_{\mathrm{lex}}$ pulled back from $2^\omega$ along $\Phi^{-1}$.
+Define the Borel set
+\[
+  E := \bigl\{p \in S_{\mathrm{fin}} : \forall g \in \Gamma \setminus \{1\},\ F(\rho(g)(p)) = F(p) \implies x(p) <_{\mathrm{lex}} x(\rho(g)(p))\bigr\},
+\]
+where $x(p) \in \Xfree$ denotes the second coordinate of $p \in S$.
+Because every fiber of $F$ lies in a single $\Gamma$-orbit, $F$ is injective on $E$, so $B := F(E) \subseteq F(S)$ is Borel by the Lusin--Suslin theorem~\cite[Corollary~15.2]{kechris1995}.
+For any $b \in X$, Theorem~\ref{thm:slice} and the almost-sure finiteness lemma yield $x \in \Xfree$ with $\omega(b) \leT \omega(F(b, x))$ and finite $\Gamma$-fiber; selecting $g_0$ minimizing $x(\rho(g)(b, x))$ in that finite fiber places $p_{\min} := \rho(g_0)(b, x) \in E$ with $F(p_{\min}) = F(b, x)$.
+Thus $B \subseteq F(S)$ is Borel and Turing-cofinal in $X$.
+
+\emph{Step 4: Two-copy nonreducibility.}
+On $S' := \{0, 1\} \times S$ equipped with the free Borel $\Gamma$-action $\rho'(g)(i, p) := (i, \rho(g)(p))$ and orbit relation $E' := E_\rho \sqcup E_\rho$, suppose for contradiction that $f \colon S' \to X$ is a Borel reduction from $E'$ to $\eqT$ on $X$.
+Its restrictions $f_i(p) := f(i, p)$ ($i \in \{0, 1\}$) satisfy the hypotheses of Step~3, yielding Borel Turing-cofinal subsets $B_i \subseteq f_i(S)$.
+Their saturations $S_i := [B_i]_{\eqT}$ are Borel (Step~2), $\eqT$-invariant, and Turing-cofinal, hence by Step~1 each contains a Turing cone above some $a_i \in X$.
+Taking an effective Turing upper bound $z \in X$ of $a_0$ and $a_1$ (interleaving $\Phi^{-1}(a_0)$ and $\Phi^{-1}(a_1)$) yields $x_0 \in B_0$ and $x_1 \in B_1$ with $x_0 \eqT z \eqT x_1$.
+Writing $x_0 = f(0, p)$ and $x_1 = f(1, q)$ forces $(0, p) \mathrel{E'} (1, q)$, contradicting $0 \neq 1$.
+Hence $E' \nleB {\eqT}$ on $X$.
+
+\emph{Step 5: Treeability of $F(F_2, 2)$ and direct Borel reduction $E' \leB F(F_2, 2)$.}
+For any free Borel action of a countably generated free group on a standard Borel space, its Cayley graphing is Borel and acyclic (a simple cycle in the Schreier graph would yield a nonempty reduced word fixing a point, contradicting freeness); applying this to the free left Bernoulli shift of $F_2 = \langle a, b \rangle$ on the standard Borel subset $Y_2 := \{x \in 2^{F_2} : \forall g \neq 1,\, g \cdot x \neq x\}$ shows that $F(F_2, 2)$ is a treeable CBER.
+Fix an injection $e \colon \mathcal{A} \hookrightarrow \N$ and define the homomorphism $\psi \colon \Gamma \to F_2$ on generators by
+\[
+  \psi(\alpha) := a^{e(\alpha) + 2} b a^{-(e(\alpha) + 2)} \qquad (\alpha \in \mathcal{A}).
+\]
+For every nontrivial $g \in \Gamma$, grouping consecutive identical generators in the reduced word of $g$ as $\alpha_1^{m_1} \cdots \alpha_r^{m_r}$ ($r \ge 1$, $m_j \neq 0$, $\alpha_j \neq \alpha_{j+1}$) gives $\psi(g) = a^{e(\alpha_1) + 2} b^{m_1} a^{e(\alpha_2) - e(\alpha_1)} b^{m_2} \cdots b^{m_r} a^{-(e(\alpha_r) + 2)}$, which is already freely reduced since $e$ is injective and each $m_j \neq 0$; hence its first letter is $a$, whence $\psi(\Gamma) \cap \langle b \rangle = \{1\}$ and the coset elements $\psi(g) b^m$ ($g \in \Gamma$, $m \in \Z$) are pairwise distinct.
+Fix a Borel injection $\iota \colon S' \to 2^\N$ (interleaving the copy bit and $\Phi^{-1}$ of the two $X$-coordinates), and define $\Theta \colon S' \to 2^{F_2}$ by
+\[
+  \Theta(p)(h) := \begin{cases}
+    1 & \text{if } h = \psi(g) b^m \text{ for some } g \in \Gamma \text{ and } m \in \{0, 1, 2\},\\
+    \iota\bigl(\rho'(g^{-1})(p)\bigr)(n) & \text{if } h = \psi(g) b^{2n + 4} \text{ for some } g \in \Gamma \text{ and } n \in \N,\\
+    0 & \text{otherwise.}
+  \end{cases}
+\]
+Because data bits sit only at even powers $2n + 4 \ge 4$ separated by $0$'s, the coset origins $\psi(g)$ are uniquely characterized by three consecutive $1$'s in the $b$-direction:
+\[
+  \Theta(p)(h) = \Theta(p)(h b) = \Theta(p)(h b^2) = 1 \iff h \in \psi(\Gamma).
+\]
+By construction, $\Theta(p)(\psi(g_0)^{-1} h) = \Theta(\rho'(g_0)(p))(h)$ for all $g_0 \in \Gamma$ and $h \in F_2$.
+If $k \in F_2$ satisfies $k \cdot \Theta(p) = \Theta(q)$, evaluating the three-bit marker at $1, b, b^2$ forces $k^{-1} = \psi(g)$ for some $g \in \Gamma$, so $\Theta(\rho'(g^{-1})(p)) = \Theta(q)$; reading the data bits at $b^{2n + 4}$ then yields $\iota(\rho'(g^{-1})(p)) = \iota(q)$, hence $\rho'(g^{-1})(p) = q$.
+Taking $p = q$ and using freeness of $\rho'$ gives $g^{-1} = 1$, so $k = 1$, proving $\Theta(p) \in Y_2$.
+The same argument shows that $\Theta \colon S' \to Y_2$ is a Borel reduction $E' \leB F(F_2, 2)$.
+
+\emph{Step 6: Conclusion.}
+Combining $E' \leB F(F_2, 2)$ with $E' \nleB {\eqT}$ on $X$ gives $F(F_2, 2) \nleB {\eqT}$ on $X$, and composing with the Borel reduction $\Phi \colon 2^\omega \to X$ from $\eqT^{2^\omega}$ to $\eqT$ yields $F(F_2, 2) \nleB {\eqT^{2^\omega}}$, proving~(i).
+If $\EinfT$ is any universal treeable CBER on a standard Borel space, then $F(F_2, 2) \leB \EinfT$ by~(i), so $\EinfT \nleB {\eqT^{2^\omega}}$, proving~(ii).
+Finally, since $\EinfT \leB \Einf$ (where $\EinfT$ exists by~\cite[Theorem~3.17]{jacksonkechrislouveau2002}), $\Einf \nleB {\eqT^{2^\omega}}$ follows immediately.
+\end{proof}
+
+\begin{remark}[Formalization scope]
+\label{rem:scope}
+Both Theorem~\ref{thm:main} and Corollary~\ref{cor:marks}(i)--(ii)---including Gale--Stewart closed determinacy, Martin's inductive proof of Borel determinacy, Martin's Borel cone theorem, direct Borel Turing saturation, the mass-transport finite-fiber selector, Cayley-graph treeability of $F(F_2, 2)$, and the direct Borel reduction $E_\rho \sqcup E_\rho \leB F(F_2, 2)$---are completely formalized and kernel-checked in Lean~4 on top of Mathlib, using only the three standard Lean axioms (listed in Section~\ref{sec:formalization}) and no external verifiers.
+Three minor paper-only remarks remain outside the Lean statements: the auxiliary topological observation that $\Xfree$ is $G_\delta$ in Lemma~\ref{lem:free-part}(i) (the formalization proves that $\Xfree$ is Borel and conull, which is all the main theorems require), the existence of a universal treeable CBER $\EinfT$ itself (cited from Jackson--Kechris--Louveau~\cite[Theorem~3.17]{jacksonkechrislouveau2002}, whereas Corollary~\ref{cor:marks}(i) gives the unconditional concrete witness $F(F_2, 2)$ directly), and the final sentence of Corollary~\ref{cor:marks} ($\Einf \nleB {\eqT^{2^\omega}}$, deduced from the existence of $\Einf$~\cite{doughertyjacksonkechris1994} and $\EinfT \leB \Einf$).
+\end{remark}
+
+\subsection{Overview of the proof of Theorem~\ref{thm:main}}
+
+Fix a target oracle $b \in X$ and a countable-to-one Borel map $F \colon S \to X$ satisfying $\omega(F(\rho(g)(p))) \leT \omega(F(p))$ for all $g \in \Gamma$ and $p \in S$.
+Our strategy shows that, for each fixed target $b$, almost every point $x$ of the slice $\{b\} \times \Xfree$ satisfies $\omega(b) \leT \omega(F(b, x))$ (with the witnessing reduction allowed to depend on $x$), proceeding in four stages:
+\begin{enumerate}[label=\textbf{Stage~\arabic*.}, leftmargin=4.8em]
+  \item \emph{Action and signal geometry} (Section~\ref{sec:action}).
+  We enumerate $\Gamma$ by $\iota \colon \N \xrightarrow{\sim} \Gamma$ with $\iota(0) = 1$ and define $k$-ary positive shifts $\sigma_s$ ($s \in \N$) by left multiplication on $\Gamma$ across all three rows of $X$.
+  For each row $r \in R$, a comparison map $\gamma_{b, r}$ leaves the signal row $r_0$ unshifted, XORs it with the stream $b(r)$ indexed by the free-group height homomorphism $h \colon \Gamma \to \Z$, and shifts the remaining rows by the generator $e_r$ so that the auxiliary row $r_{\mathrm{aux}}$ carries a free Bernoulli action of $\Gamma$.
+  Crucially, the pairwise XOR of $x$ and $\gamma_{b,r}(x)$ encodes $b(r)$ along all non-negative heights, and applying any positive shift $\sigma_s$ drops the first bit of this signal while advancing height by $+1$.
+  \item \emph{Walsh--Fourier spectral expansion} (Section~\ref{sec:expansion}).
+  Using orthonormal Walsh characters on $(X, \mu)$ and a longest-word head packing in $\Gamma$, we prove a correlation inequality for $k = 4096 = 64^2$ positive shifts.
+  It implies that any measurable set $A \subseteq X$ with $\mu(A) \le 1/16$ has crowded set $\Cr_{4096}(A) = \{x : |\{s < 4096 : \sigma_s(x) \in A\}| \ge 1024\}$ of measure at most $\mu(A)/4$.
+  Iterating this contraction produces, from any bad set $U$ of measure $\le 1/32$, a safe set $\Safe_{4096}(U) \subseteq U^c$ of measure at least $1 - 2\mu(U)$ such that every safe point has strictly fewer than $1/4$ unsafe children; hence any pair $x, y \in \Safe_{4096}(U)$ shares strictly more than $1/2$ simultaneously safe children.
+  \item \emph{Finite-string reductions, atomic tagging, and uniform lookup} (Sections~\ref{sec:turing}--\ref{sec:lookup}).
+  We characterize Kleene relative recursion $\omega(y) \leT \omega(x)$ equivalently via primitive recursive finite-string programs $p \colon \Sigma^* \to \Sigma^*$ that emit valid prefixes of $y$ whose lengths tend to $\infty$ as the input prefix length tends to $\infty$.
+  Disintegrating $\mu$ along the slice map $H(x) = F(b, x)$ and using countability of fibers on $\Xfree$, almost every $x$ is an atom of its conditional distribution; prepending a sufficiently long finite prefix of $x$ to $H(x)$ preserves Turing degree while making the tagged map $D(x) = \operatorname{tag}_n(x, H(x))$ injective on a Borel set of measure $\ge 1 - \varepsilon$ and exposing the zeroth signal bit $x(r_0, 0)$ at column~$0$.
+  Lusin--Suslin measurable factorization and inner-regularity prefix approximation then compile the pointwise child reductions into a single fixed tuple of $4096$ primitive recursive programs $P_0, \dots, P_{4095}$ valid outside a bad set $U$ of measure $\le 2\varepsilon$.
+  \item \emph{Branching majority decoding} (Section~\ref{sec:decoding}).
+  A primitive recursive tree decoder reads column~$0$ at depth~$0$ and takes a strict majority vote (with abstentions) over the $4096$ child programs $P_s$ at each inductive step.
+  On any safe pair $(x, \gamma_{b, r}(x))$ with $x, \gamma_{b, r}(x) \in \Safe_{4096}(U)$, induction on depth recovers the entire stream $b(r)$ without ever emitting an erroneous bit.
+  Choosing $\varepsilon$ small enough relative to the failure set forces each binary stream $b(r)$ to be Turing computable from the column oracle $\omega(H(x))$ for $\mu$-a.e.\ $x$ and all three rows $r \in R$, yielding $\omega(b) \leT \omega(F(b, x))$ for some $x \in \Xfree$.
+\end{enumerate}
+
+\section{Base Space, Free Group Shifts, and the Free Borel Action}
+\label{sec:action}
+
+\subsection{Product space, normalized Haar measure, and prefix approximation}
+
+Let $\F_2 = \Z/2\Z$, let $R = \{r_0, r_1, r_{\mathrm{aux}}\}$ be a three-element set, and let $X = (\F_2)^{R \times \N}$.
+Under pointwise addition modulo~$2$, $X$ is a compact, second-countable, metrizable (hence Polish) abelian group.
+Let $\mu$ be the normalized Haar probability measure on $X$ (the fair product Bernoulli measure on $(\F_2)^{R \times \N}$).
+For each $n \in \N$, let $B_n := (\F_2)^{R \times \{0, \dots, n-1\}}$ with the discrete topology, and define the continuous prefix projection $\pi_n \colon X \to B_n$ by $\pi_n(x)(r, j) := x(r, j)$ for $j < n$.
+The family $(\pi_n)_{n \in \N}$ is continuous, monotone ($\pi_m(x) = \pi_m(y) \implies \pi_n(x) = \pi_n(y)$ for $n \le m$), and point-separating ($\bigl(\forall n \in \N,\, \pi_n(x) = \pi_n(y)\bigr) \implies x = y$).
+
+\begin{lemma}[Affine preservation of Haar measure]
+\label{lem:affine-law}
+Let $A, D$ be measurable abelian groups equipped with right-invariant probability measures $\mu_A, \mu_D$.
+If $f \colon A \to D$ is measurable and satisfies $\forall b \in D,\ \exists a \in A,\ \forall x \in A,\ f(x + a) = f(x) + b$, then $f$ is measure-preserving: $\mu_A(f^{-1}(E)) = \mu_D(E)$ for every measurable $E \subseteq D$.
+\end{lemma}
+
+\begin{proof}
+For any measurable $E \subseteq D$, let $W := \{(x, b) \in A \times D : f(x) + b \in E\}$.
+For each fixed $x \in A$, right-invariance of $\mu_D$ gives $\mu_D(\{b : f(x) + b \in E\}) = \mu_D(E)$.
+For each fixed $b \in D$, choosing $a \in A$ with $f(x + a) = f(x) + b$ for all $x$ and applying right-invariance of $\mu_A$ gives $\mu_A(\{x : f(x) + b \in E\}) = \mu_A(\{x : f(x + a) \in E\}) = \mu_A(f^{-1}(E))$.
+Evaluating $(\mu_A \otimes \mu_D)(W)$ by Tonelli's theorem in both orders yields $\mu_D(E) = \mu_A(f^{-1}(E))$.
+\end{proof}
+
+\begin{lemma}[Uniform prefix lookup and cylinder approximation]
+\label{lem:prefix-approx}
+Let $\nu$ be any finite Borel measure on $X$.
+\begin{enumerate}[label=\textup{(\roman*)}, leftmargin=2.2em]
+  \item For every Borel function $f \colon X \to \N$ and every $\varepsilon > 0$, there exist $n \in \N$ and a Borel set $E \subseteq X$ with $\nu(E^c) < \varepsilon$ such that $\pi_n(x) = \pi_n(y) \implies f(x) = f(y)$ for all $x, y \in E$.
+  \item For every Borel set $A \subseteq X$ and every $\varepsilon > 0$, there exist $n \in \N$, a Borel set $E \subseteq X$ with $\nu(E^c) < \varepsilon$, and a subset $U \subseteq B_n$ such that $x \in A \iff \pi_n(x) \in U$ for all $x \in E$.
+  In particular, $|\nu(A) - \nu(\pi_n^{-1}(U))| \le \nu(E^c) < \varepsilon$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (i), let $g(x) := (x, f(x)) \in X \times \N$ and let $G := \{(x, m) \in X \times \N : f(x) = m\}$ be the Borel graph of $f$.
+By inner regularity of the finite Borel measure $\nu \circ g^{-1}$ on the Polish space $X \times \N$, choose a compact set $K \subseteq G$ with $(\nu \circ g^{-1})(G \setminus K) < \varepsilon$, and set $E := g^{-1}(K)$; then $E$ is Borel and $\nu(E^c) = (\nu \circ g^{-1})(G \setminus K) < \varepsilon$.
+For each $n \in \N$, the set
+\[
+  W_n := \{(p, q) \in (X \times \N)^2 : p_2 = q_2 \text{ or } \pi_n(p_1) \neq \pi_n(q_1)\}
+\]
+is open and increasing in $n$.
+Because $K \subseteq G$ is the graph of a function and $(\pi_n)$ separates points, $\bigcup_{n \in \N} W_n$ covers the compact set $K \times K$.
+By compactness and monotonicity, $K \times K \subseteq W_n$ for some $n \in \N$, which yields (i).
+
+For (ii), apply (i) to the indicator function $\mathbf{1}_A \colon X \to \N$ and set $U := \pi_n(E \cap A) \subseteq B_n$.
+If $x \in E$ and $\pi_n(x) \in U$, then $\pi_n(x) = \pi_n(y)$ for some $y \in E \cap A$, so $\mathbf{1}_A(x) = \mathbf{1}_A(y) = 1$, i.e., $x \in A$.
+The measure estimate follows from $A \subseteq \pi_n^{-1}(U) \cup E^c$ and $\pi_n^{-1}(U) \subseteq A \cup E^c$.
+\end{proof}
+
+\subsection{The free group \texorpdfstring{$\Gamma$}{Gamma}, shifts, height signals, and comparison maps}
+
+Let $\mathcal{A} := \N \sqcup R$ and let $\Gamma := F(\mathcal{A})$ be the free group on $\mathcal{A}$, with generators $\ell_s \in \Gamma$ ($s \in \N$) for the left summand and $e_r \in \Gamma$ ($r \in R$) for the right summand.
+Since $\Gamma$ is countably infinite, fix a bijection $\iota \colon \N \xrightarrow{\sim} \Gamma$ such that $\iota(0) = 1$.
+For each $g \in \Gamma$, define the permutation $\lambda_g \colon \N \xrightarrow{\sim} \N$ by
+\[
+  \lambda_g(n) := \iota^{-1}(g \cdot \iota(n)), \qquad \text{so that } \iota(\lambda_g(n)) = g \cdot \iota(n).
+\]
+For any row-indexed family of bijections $\eta = (\eta_r)_{r \in R}$ with $\eta_r \colon \N \xrightarrow{\sim} \N$, the coordinate relabeling $R_\eta(x)(r, n) := x(r, \eta_r(n))$ is a Borel bijection of $X$ preserving $\mu$ by Lemma~\ref{lem:affine-law} (for any $y \in X$, take $a := R_{\eta^{-1}}(y)$).
+In particular, for every $s \in \N$, the \emph{positive shift} $\sigma_s \colon X \to X$ defined by
+\[
+  \sigma_s(x)(r, n) := x(r, \lambda_{\ell_s}(n))
+\]
+is $\mu$-preserving.
+
+Let $h \colon \Gamma \to \Z$ be the unique group homomorphism sending every generator $a \in \mathcal{A}$ to $+1$.
+Then $h(1) = 0$ and $h(\ell_s \cdot g) = 1 + h(g)$ for every $s \in \N$ and $g \in \Gamma$.
+
+\begin{definition}[Height signal and comparison maps]
+\label{def:signal}
+For $x, y \in X$ and a binary stream $u \colon \N \to \F_2$, we say that $(x, y)$ \emph{carries the signal $u$}, written $\Sig(x, y; u)$, if
+\[
+  \forall n \in \N,\quad h(\iota(n)) \ge 0 \implies x(r_0, n) + y(r_0, n) = u\bigl(h(\iota(n))\bigr) \quad \text{in } \F_2.
+\]
+For any $b \in X$ and $r \in R$, define the signal pattern $q_{b, r} \in X$ by
+\[
+  q_{b, r}(j, n) :=
+  \begin{cases}
+    b(r)\bigl(\max(0, h(\iota(n)))\bigr) & \text{if } j = r_0, \\
+    0 & \text{if } j \neq r_0,
+  \end{cases}
+\]
+define the row-relabeling $\eta^{(r)}$ by $\eta^{(r)}_{r_0} := \mathrm{id}_\N$ and $\eta^{(r)}_j := \lambda_{e_r}$ for $j \in \{r_1, r_{\mathrm{aux}}\}$, and set the \emph{comparison map} $\gamma_{b, r} \colon X \to X$ to be
+\[
+  \gamma_{b, r}(x) := R_{\eta^{(r)}}(x) + q_{b, r}.
+\]
+\end{definition}
+
+\begin{lemma}[Signal dynamics and measure preservation]
+\label{lem:signal}
+Let $b, x, y \in X$, $r \in R$, $s \in \N$, and $u \colon \N \to \F_2$.
+Write $\operatorname{drop}(u)(m) := u(m + 1)$ for the shifted stream.
+\begin{enumerate}[label=\textup{(\roman*)}, leftmargin=2.2em]
+  \item If $\Sig(x, y; u)$, then $x(r_0, 0) + y(r_0, 0) = u(0)$ and $\Sig(\sigma_s(x), \sigma_s(y); \operatorname{drop}(u))$.
+  \item $\gamma_{b, r}$ is $\mu$-preserving, and $\Sig(x, \gamma_{b, r}(x); b(r))$ holds for every $x \in X$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (i), since $\iota(0) = 1$ and $h(1) = 0$, taking $n = 0$ gives $x(r_0, 0) + y(r_0, 0) = u(0)$.
+For any $n \in \N$ with $h(\iota(n)) \ge 0$, we have $h(\iota(\lambda_{\ell_s}(n))) = h(\ell_s \cdot \iota(n)) = 1 + h(\iota(n)) \ge 1$, so
+\[
+  \sigma_s(x)(r_0, n) + \sigma_s(y)(r_0, n)
+  = x(r_0, \lambda_{\ell_s}(n)) + y(r_0, \lambda_{\ell_s}(n))
+  = u\bigl(h(\iota(n)) + 1\bigr) = \operatorname{drop}(u)\bigl(h(\iota(n))\bigr).
+\]
+For (ii), $\gamma_{b, r}$ is the composition of a coordinate relabeling and a constant translation in $X$, both of which preserve the Haar measure $\mu$.
+Moreover, on row $r_0$ we have $\gamma_{b, r}(x)(r_0, n) = x(r_0, n) + b(r)(h(\iota(n)))$ whenever $h(\iota(n)) \ge 0$, so adding $x(r_0, n)$ in $\F_2$ cancels $x(r_0, n)$ and leaves $b(r)(h(\iota(n)))$.
+\end{proof}
+
+\subsection{The free part and the free Borel \texorpdfstring{$\Gamma$}{Gamma}-action}
+
+For each $g \in \Gamma$, let $\operatorname{Fix}(g) := \{x \in X : \forall n \in \N,\ x(r_{\mathrm{aux}}, \lambda_g(n)) = x(r_{\mathrm{aux}}, n)\}$, and define the \emph{free part}
+\[
+  \Xfree := \{x \in X : \forall g \in \Gamma,\ x \in \operatorname{Fix}(g) \implies g = 1\} = \bigcap_{g \in \Gamma \setminus \{1\}} \operatorname{Fix}(g)^c.
+\]
+For each $g \in \Gamma$ and stream $v \colon \N \to \F_2$, write $\alpha_g(v)(n) := v(\lambda_g(n))$.
+Since $\lambda_{gh}(n) = \iota^{-1}(g h \iota(n)) = \lambda_g(\lambda_h(n))$, this defines a \emph{right} action of $\Gamma$ on $\F_2^\N$:
+\begin{equation}
+\label{eq:aux-right}
+  \alpha_h(\alpha_g(v)) = \alpha_{gh}(v) \qquad (g, h \in \Gamma).
+\end{equation}
+
+\begin{lemma}[Properties of $\Xfree$]
+\label{lem:free-part}
+\begin{enumerate}[label=\textup{(\roman*)}, leftmargin=2.2em]
+  \item $\Xfree$ is a Borel ($G_\delta$) subset of $X$, hence a standard Borel space, and $\mu(\Xfree) = 1$.
+  \item If $x, y \in X$ satisfy $y(r_{\mathrm{aux}}, \cdot) = \alpha_g(x(r_{\mathrm{aux}}, \cdot))$ for some $g \in \Gamma$, then $y \in \Xfree \iff x \in \Xfree$.
+  In particular, $\Xfree$ is invariant under $\sigma_s$ and $\gamma_{b, r}$ (and their inverses) for all $s \in \N$, $b \in X$, $r \in R$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Each $\operatorname{Fix}(g)$ is closed (intersection of coordinate equalities), so $\Xfree$ is a countable intersection of open sets, hence $G_\delta$ and standard Borel.
+To prove $\mu(\Xfree) = 1$, since $\Gamma$ is countable it suffices to show $\mu(\operatorname{Fix}(g)) = 0$ for every $g \neq 1$.
+Suppose for contradiction that $\mu(\operatorname{Fix}(g)) > 0$.
+By Lemma~\ref{lem:prefix-approx}(ii) with $\varepsilon = \mu(\operatorname{Fix}(g))/3$, choose $n \in \N$, a Borel set $E \subseteq X$ with $\mu(E^c) < \mu(\operatorname{Fix}(g))/3$, and $U \subseteq B_n$ such that $x \in \operatorname{Fix}(g) \iff \pi_n(x) \in U$ for all $x \in E$.
+Let $\delta \in X$ be the single-bit flip equal to $1$ at $(r_{\mathrm{aux}}, n)$ and $0$ elsewhere, and set $T(x) := x + \delta$.
+Then $\pi_n(T(x)) = \pi_n(x)$ for all $x$, whereas $\lambda_g(n) \neq n$ (because $g \cdot \iota(n) = \iota(n)$ would imply $g = 1$).
+Hence for any $x \in \operatorname{Fix}(g) \cap E \cap T^{-1}(E)$, we have $T(x) \in \operatorname{Fix}(g)$ (since $\pi_n(T(x)) = \pi_n(x) \in U$), which gives
+\[
+  x(r_{\mathrm{aux}}, \lambda_g(n)) = T(x)(r_{\mathrm{aux}}, \lambda_g(n)) = T(x)(r_{\mathrm{aux}}, n) = x(r_{\mathrm{aux}}, n) + 1 = x(r_{\mathrm{aux}}, \lambda_g(n)) + 1,
+\]
+a contradiction in $\F_2$.
+Thus $\operatorname{Fix}(g) \subseteq E^c \cup T^{-1}(E^c)$, so $\mu(\operatorname{Fix}(g)) \le 2\mu(E^c) < \frac{2}{3}\mu(\operatorname{Fix}(g))$, contradicting $\mu(\operatorname{Fix}(g)) > 0$.
+
+For (ii), if $y(r_{\mathrm{aux}}, \cdot) = \alpha_g(x(r_{\mathrm{aux}}, \cdot))$ and $y \in \operatorname{Fix}(h)$, then $\alpha_h(\alpha_g(x(r_{\mathrm{aux}}, \cdot))) = \alpha_g(x(r_{\mathrm{aux}}, \cdot))$; applying $\alpha_{g^{-1}}$ and using~\eqref{eq:aux-right} yields $\alpha_{g h g^{-1}}(x(r_{\mathrm{aux}}, \cdot)) = x(r_{\mathrm{aux}}, \cdot)$.
+Thus $x \in \Xfree$ forces $g h g^{-1} = 1$, hence $h = 1$, so $y \in \Xfree$.
+The converse follows by replacing $g$ with $g^{-1}$.
+Finally, $\sigma_s(x)(r_{\mathrm{aux}}, \cdot) = \alpha_{\ell_s}(x(r_{\mathrm{aux}}, \cdot))$ and $\gamma_{b, r}(x)(r_{\mathrm{aux}}, \cdot) = \alpha_{e_r}(x(r_{\mathrm{aux}}, \cdot))$.
+\end{proof}
+
+Now define the standard Borel space
+\[
+  S := X \times \Xfree.
+\]
+For each generator $a \in \mathcal{A} = \N \sqcup R$ and $(b, x) \in S$, define $\phi_a(b, x) \in X$ by
+\[
+  \phi_a(b, x) :=
+  \begin{cases}
+    \sigma_s(x) & \text{if } a = s \in \N, \\
+    \gamma_{b, r}(x) & \text{if } a = r \in R,
+  \end{cases}
+\]
+and set $M_a(b, x) := (b, \phi_a(b, x))$.
+By Lemma~\ref{lem:free-part}(ii), $M_a$ maps $S$ bijectively onto $S$, and $M_a$ is manifestly Borel measurable.
+Let $\rho \colon \Gamma \to \Sym(S)$ be the unique group homomorphism extending
+\[
+  \rho(a) := M_a^{-1} \qquad (a \in \mathcal{A}).
+\]
+(Inverting on the generators converts the right action~\eqref{eq:aux-right} on row $r_{\mathrm{aux}}$ into a left action.)
+
+\begin{proposition}[The free Borel $\Gamma$-action]
+\label{prop:action}
+The homomorphism $\rho \colon \Gamma \to \Sym(S)$ satisfies:
+\begin{enumerate}[label=\textup{(\roman*)}, leftmargin=2.2em]
+  \item $\rho(g)$ is Borel measurable for every $g \in \Gamma$;
+  \item for every $g \in \Gamma$ and $p = (b, x) \in S$, the auxiliary row satisfies $(\rho(g)(p))_2(r_{\mathrm{aux}}, \cdot) = \alpha_{g^{-1}}(x(r_{\mathrm{aux}}, \cdot))$;
+  \item $\rho$ is free: $\rho(g)(p) = p \implies g = 1$;
+  \item for every $a \in \mathcal{A}$ and $p \in S$, $\rho(a^{-1})(p) = M_a(p)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Property (iv) is immediate from $\rho(a) = M_a^{-1}$.
+For (i), each $M_a$ is a bijective Borel map on the standard Borel space $S$; by Lusin--Suslin, its inverse $\rho(a) = M_a^{-1}$ is also Borel measurable, and induction over words in $\Gamma$ shows every $\rho(g)$ is Borel.
+For (ii), we argue by induction on $\Gamma$ as generated by $\mathcal{A}$: for $g = 1$ it is immediate; for $g = a^{-1}$ it is the definition of $M_a$ on $r_{\mathrm{aux}}$; for $g = a$, setting $q = M_a^{-1}(p)$ we have $p_2(r_{\mathrm{aux}}, \cdot) = \alpha_a(q_2(r_{\mathrm{aux}}, \cdot))$, and applying $\alpha_{a^{-1}}$ using~\eqref{eq:aux-right} yields $q_2(r_{\mathrm{aux}}, \cdot) = \alpha_{a^{-1}}(p_2(r_{\mathrm{aux}}, \cdot))$; for a product $g_1 g_2$,~\eqref{eq:aux-right} gives
+\[
+  (\rho(g_1 g_2)(p))_2(r_{\mathrm{aux}}, \cdot)
+  = \alpha_{g_1^{-1}}\bigl(\alpha_{g_2^{-1}}(x(r_{\mathrm{aux}}, \cdot))\bigr)
+  = \alpha_{g_2^{-1} g_1^{-1}}(x(r_{\mathrm{aux}}, \cdot))
+  = \alpha_{(g_1 g_2)^{-1}}(x(r_{\mathrm{aux}}, \cdot)).
+\]
+Finally, (iii) follows directly from (ii): if $\rho(g)(b, x) = (b, x)$, then $x \in \operatorname{Fix}(g^{-1})$, and since $x \in \Xfree$ this implies $g^{-1} = 1$, hence $g = 1$.
+\end{proof}
+
+\section{Walsh--Fourier Expansion and Safe Sets for \texorpdfstring{$k = 4096$}{k = 4096}}
+\label{sec:expansion}
+
+\subsection{Walsh characters, Bessel's inequality, and cylinder polynomials}
+
+Define $\operatorname{sgn} \colon \F_2 \to \{-1, 1\} \subset \R$ by $\operatorname{sgn}(0) = 1$ and $\operatorname{sgn}(1) = -1$, so $\operatorname{sgn}(a + b) = \operatorname{sgn}(a)\operatorname{sgn}(b)$.
+Let $\mathcal{C} := R \times \N$ be the coordinate set and $\mathcal{F}$ the collection of all finite subsets of $\mathcal{C}$.
+For $d \in \mathcal{F}$, define the \emph{Walsh character} $\chi_d \colon X \to \{-1, 1\}$ by
+\[
+  \chi_d(x) := \prod_{(r, n) \in d} \operatorname{sgn}(x(r, n)).
+\]
+Each $\chi_d$ is continuous, satisfies $\chi_d(x + y) = \chi_d(x)\chi_d(y)$ and $\chi_d(x)^2 = 1$, and transforms under the positive shifts $\sigma_s$ via
+\[
+  \chi_d(\sigma_s(x)) = \chi_{\tau_s(d)}(x), \qquad
+  \tau_s(d) := \{(r, \lambda_{\ell_s}(n)) : (r, n) \in d\}.
+\]
+Moreover, $\{\chi_d\}_{d \in \mathcal{F}}$ is orthonormal in $L^2(X, \mu)$: for $d \neq e$, pick $c \in d \triangle e$ and translate by the single-bit flip $\delta_c \in X$ (equal to $1$ at $c$ and $0$ elsewhere); right-invariance of $\mu$ gives $\int \chi_d \chi_e\, d\mu = -\int \chi_d \chi_e\, d\mu$, hence $\int \chi_d \chi_e\, d\mu = 0$.
+
+For any finite set $D \subseteq \mathcal{F}$ and weights $a \colon \mathcal{F} \to \R$, the Walsh polynomial $f(x) = \sum_{d \in D} a_d \chi_d(x)$ is continuous and satisfies Parseval's identity $\int_X f^2\, d\mu = \sum_{d \in D} a_d^2$.
+For a measurable set $B \subseteq X$ and $d \in \mathcal{F}$, define the Walsh--Fourier coefficient
+\[
+  \widehat{\mathbf{1}_B}(d) := \int_B \chi_d\, d\mu.
+\]
+
+\begin{lemma}[Bessel's inequality and exact cylinder expansion]
+\label{lem:bessel-cyl}
+\begin{enumerate}[label=\textup{(\roman*)}, leftmargin=2.2em]
+  \item For every finite set $D \subseteq \mathcal{F}$ and every measurable $B \subseteq X$,
+  \[
+    \sum_{d \in D} \widehat{\mathbf{1}_B}(d)^2 \le \mu(B).
+  \]
+  \item For every $n \in \N$ and every subset $U \subseteq B_n$, letting $A := \pi_n^{-1}(U)$ and $D := \mathcal{P}(R \times \{0, \dots, n-1\})$, there exist coefficients $a \colon \mathcal{F} \to \R$ such that $\emptyset \in D$, $\mathbf{1}_A(x) = \sum_{d \in D} a_d \chi_d(x)$ for all $x \in X$, $a_\emptyset = \mu(A)$, and $\sum_{d \in D} a_d^2 = \mu(A)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (i), let $f(x) := \sum_{d \in D} \widehat{\mathbf{1}_B}(d)\chi_d(x)$.
+Pointwise on $X$ we have $2\mathbf{1}_B(x) f(x) \le f(x)^2 + \mathbf{1}_B(x)$ (since $(f(x) - 1)^2 \ge 0$ on $B$ and $f(x)^2 \ge 0$ outside $B$).
+Integrating against $\mu$ gives $2\sum_{d \in D} \widehat{\mathbf{1}_B}(d)^2 \le \sum_{d \in D} \widehat{\mathbf{1}_B}(d)^2 + \mu(B)$, proving (i).
+
+For (ii), set $C_n := R \times \{0, \dots, n-1\}$ and observe that for all $x, y \in X$,
+\[
+  \sum_{d \subseteq C_n} \chi_d(y)\chi_d(x)
+  = \prod_{c \in C_n} \bigl(1 + \operatorname{sgn}(y(c))\operatorname{sgn}(x(c))\bigr)
+  = \begin{cases}
+    2^{|C_n|} & \text{if } \pi_n(x) = \pi_n(y), \\
+    0 & \text{otherwise}.
+  \end{cases}
+\]
+For each $z \in B_n$, let $e(z) \in X$ extend $z$ by $0$ outside $C_n$, and define $a_d := 2^{-|C_n|}\sum_{z \in U} \chi_d(e(z))$.
+Interchanging sums yields $\sum_{d \in D} a_d \chi_d(x) = \mathbf{1}_A(x)$ for all $x \in X$.
+Parseval's identity gives $\sum_{d \in D} a_d^2 = \int \mathbf{1}_A^2\, d\mu = \mu(A)$, and integrating against $\chi_\emptyset \equiv 1$ gives $a_\emptyset = \mu(A)$.
+\end{proof}
+
+\subsection{Longest-word head packing and the \texorpdfstring{$k = 4096$}{k = 4096} correlation bound}
+
+For each coordinate $c = (r, n) \in \mathcal{C}$, define its \emph{level} $\operatorname{lev}(c)$ to be the length of the reduced word of $\iota(n)$ in the free group $\Gamma$.
+For $s \in \N$, say that $c = (r, n)$ is \emph{$s$-growing} if the reduced word of $\iota(n)$ does \emph{not} begin with $\ell_s^{-1}$.
+Writing $\pi'_s(r, n) := (r, \lambda_{\ell_s}(n))$ (so $\tau_s(d) = \pi'_s(d)$), free-group reduction immediately yields:
+\begin{itemize}[leftmargin=2em]
+  \item if $c$ is $s$-growing, then $\operatorname{lev}(\pi'_s(c)) = \operatorname{lev}(c) + 1$ and the reduced word of $\iota(\pi'_s(c)_2)$ begins with $\ell_s^{+1}$;
+  \item if $c$ is not $s$-growing, then $\operatorname{lev}(\pi'_s(c)) \le \operatorname{lev}(c)$.
+\end{itemize}
+For every nonempty $d \in \mathcal{F}$, pick a fixed coordinate $\operatorname{top}(d) \in d$ maximizing $\operatorname{lev}(c)$ over $c \in d$.
+
+\begin{lemma}[Leading-letter recovery]
+\label{lem:leading}
+If $d \in \mathcal{F}$ is nonempty and $\operatorname{top}(d)$ is $s$-growing, then the reduced word of $\iota(\operatorname{top}(\tau_s(d))_2)$ begins with $\ell_s^{+1}$.
+\end{lemma}
+
+\begin{proof}
+Let $L := \operatorname{lev}(\operatorname{top}(d)) = \max_{c \in d} \operatorname{lev}(c)$.
+Since $\operatorname{top}(d)$ is $s$-growing, $\pi'_s(\operatorname{top}(d)) \in \tau_s(d)$ has level $L + 1$.
+Write $\operatorname{top}(\tau_s(d)) = \pi'_s(c)$ for some $c \in d$; by maximality, $\operatorname{lev}(\pi'_s(c)) \ge L + 1$.
+If $c$ were not $s$-growing, we would have $\operatorname{lev}(\pi'_s(c)) \le \operatorname{lev}(c) \le L$, a contradiction.
+Hence $c$ is $s$-growing, so the reduced word of $\iota(\pi'_s(c)_2)$ begins with $\ell_s^{+1}$.
+\end{proof}
+
+\begin{proposition}[Uniform correlation inequality for $k = 4096$]
+\label{prop:correlation}
+Let $D \subseteq \mathcal{F} \setminus \{\emptyset\}$ be finite, let $a \colon \mathcal{F} \to \R$, and let $B \subseteq X$ be measurable.
+Then
+\[
+  \sum_{i = 0}^{4095} \sum_{d \in D} a_d\, \widehat{\mathbf{1}_B}(\tau_i(d))
+  \le 64 \sum_{d \in D} a_d^2 + 64\,\mu(B).
+\]
+\end{proposition}
+
+\begin{proof}
+Set $S_0 := \{0, \dots, 4095\} \times D$, and partition $S_0 = U \sqcup V$ where
+\[
+  U := \{(i, d) \in S_0 : \operatorname{top}(d) \text{ is } i\text{-growing}\}, \qquad
+  V := S_0 \setminus U.
+\]
+Write $f(i, d) := a_d$ and $g(i, d) := \widehat{\mathbf{1}_B}(\tau_i(d))$.
+We establish four quadratic bounds:
+\begin{enumerate}[label=(\arabic*), leftmargin=2.2em]
+  \item Over all of $S_0$, $\sum_{p \in S_0} f(p)^2 = 4096 \sum_{d \in D} a_d^2$.
+  \item For each fixed $i$, $\tau_i$ is injective on $\mathcal{F}$, so Bessel's inequality (Lemma~\ref{lem:bessel-cyl}(i)) gives $\sum_{d \in D} g(i, d)^2 \le \mu(B)$; summing over $i < 4096$ gives $\sum_{p \in S_0} g(p)^2 \le 4096\,\mu(B)$.
+  \item On $U$, the map $(i, d) \mapsto \tau_i(d)$ is injective: by Lemma~\ref{lem:leading}, if $(i, d), (j, e) \in U$ satisfy $\tau_i(d) = \tau_j(e)$, then the reduced word of $\iota(\operatorname{top}(\tau_i(d))_2)$ begins with both $\ell_i^{+1}$ and $\ell_j^{+1}$, forcing $i = j$, and injectivity of $\tau_i$ then gives $d = e$.
+  Applying Bessel's inequality to the image $\{\tau_i(d) : (i, d) \in U\}$ yields $\sum_{p \in U} g(p)^2 \le \mu(B)$.
+  \item On $V$, the projection $(i, d) \mapsto d$ is injective: if $(i, d), (j, d) \in V$, then the reduced word of $\iota(\operatorname{top}(d)_2)$ begins with both $\ell_i^{-1}$ and $\ell_j^{-1}$, forcing $i = j$.
+  Hence $\sum_{p \in V} f(p)^2 \le \sum_{d \in D} a_d^2$.
+\end{enumerate}
+For every $p \in U$, the identity $(f(p) - 64 g(p))^2 \ge 0$ implies $f(p) g(p) \le \frac{1}{128}\bigl(f(p)^2 + g(p)^2 + 4096 g(p)^2\bigr)$.
+For every $p \in V$, $(64 f(p) - g(p))^2 \ge 0$ implies $f(p) g(p) \le \frac{1}{128}\bigl(f(p)^2 + g(p)^2 + 4096 f(p)^2\bigr)$.
+Summing over $p \in S_0$ and substituting bounds (1)--(4) yields
+\begin{align*}
+  \sum_{p \in S_0} f(p) g(p)
+  &\le \frac{1}{128}\Biggl(\sum_{p \in S_0} f(p)^2 + \sum_{p \in S_0} g(p)^2 + 4096\sum_{p \in U} g(p)^2 + 4096\sum_{p \in V} f(p)^2\Biggr) \\
+  &\le \frac{1}{128}\Biggl(8192 \sum_{d \in D} a_d^2 + 8192\,\mu(B)\Biggr)
+  = 64 \sum_{d \in D} a_d^2 + 64\,\mu(B). \qedhere
+\end{align*}
+\end{proof}
+
+\subsection{Crowded-set contraction and safe sets}
+
+For $k \ge 1$ and a subset $A \subseteq X$, define the \emph{crowded set}
+\[
+  \Cr_k(A) := \Bigl\{x \in X : k \le 4 \cdot \bigl|\{i \in \{0, \dots, k-1\} : \sigma_i(x) \in A\}\bigr|\Bigr\},
+\]
+i.e., the set of points with at least a quarter of their $k$ children in $A$.
+Clearly $\Cr_k$ is monotone in $A$ and maps Borel sets to Borel sets.
+
+\begin{theorem}[Spectral expansion for $k = 4096$]
+\label{thm:expansion}
+For every measurable set $A \subseteq X$ with $\mu(A) \le 1/16$,
+\[
+  \mu\bigl(\Cr_{4096}(A)\bigr) \le \frac{\mu(A)}{4}.
+\]
+\end{theorem}
+
+\begin{proof}
+We first prove the bound for any cylinder set $A = \pi_n^{-1}(U)$ ($U \subseteq B_n$) satisfying the weaker hypothesis $\mu(A) \le 1/8$.
+Let $B := \Cr_{4096}(A)$, and let $D, a$ be the Walsh expansion of $\mathbf{1}_A$ given by Lemma~\ref{lem:bessel-cyl}(ii), with $E := D \setminus \{\emptyset\}$.
+Then $a_\emptyset = \mu(A)$ and $\sum_{d \in E} a_d^2 \le \sum_{d \in D} a_d^2 = \mu(A)$.
+For every $x \in B$, we have $\sum_{i = 0}^{4095} \mathbf{1}_A(\sigma_i(x)) \ge 1024$.
+Integrating over $B$ and using $\chi_d(\sigma_i(x)) = \chi_{\tau_i(d)}(x)$ together with Proposition~\ref{prop:correlation} yields
+\begin{align*}
+  1024\,\mu(B)
+  &\le \sum_{i = 0}^{4095} \int_B \mathbf{1}_A(\sigma_i(x))\, d\mu(x)
+  = \sum_{i = 0}^{4095} \Biggl(a_\emptyset\,\mu(B) + \sum_{d \in E} a_d\,\widehat{\mathbf{1}_B}(\tau_i(d))\Biggr) \\
+  &\le 4096\,\mu(A)\mu(B) + 64 \sum_{d \in E} a_d^2 + 64\,\mu(B) \\
+  &\le (4096\,\mu(A) + 64)\mu(B) + 64\,\mu(A).
+\end{align*}
+Since $\mu(A) \le 1/8$, we have $4096\,\mu(A) + 64 \le 512 + 64 = 576$, so $448\,\mu(B) \le 64\,\mu(A)$, whence $\mu(B) \le \frac{64}{448}\mu(A) = \frac{1}{7}\mu(A) \le \frac{1}{4}\mu(A)$.
+
+Now let $A \subseteq X$ be an arbitrary measurable set with $\mu(A) \le 1/16$, and suppose for contradiction that $\mu(\Cr_{4096}(A)) > \mu(A)/4$.
+Set $\varepsilon := \bigl(\mu(\Cr_{4096}(A)) - \mu(A)/4\bigr)/4097 > 0$.
+By Lemma~\ref{lem:prefix-approx}(ii), choose $n \in \N$, a Borel set $E \subseteq X$ with $\mu(E^c) < \min(\varepsilon, 1/16)$, and a cylinder $C := \pi_n^{-1}(U)$ agreeing with $A$ on $E$.
+Then $\mu(C) \le \mu(A) + \mu(E^c) < 1/16 + 1/16 = 1/8$, so the cylinder case applies to $C$ and gives $\mu(\Cr_{4096}(C)) \le \mu(C)/4$.
+Moreover, $\Cr_{4096}(A) \subseteq \Cr_{4096}(C) \cup \bigcup_{i = 0}^{4095} \sigma_i^{-1}(E^c)$, and since each $\sigma_i$ preserves $\mu$,
+\begin{align*}
+  \mu(\Cr_{4096}(A))
+  &\le \mu(\Cr_{4096}(C)) + 4096\,\mu(E^c) \\
+  &\le \frac{\mu(A) + \mu(E^c)}{4} + 4096\,\mu(E^c)
+  < \frac{\mu(A)}{4} + 4097\,\varepsilon
+  = \mu(\Cr_{4096}(A)),
+\end{align*}
+a contradiction.
+\end{proof}
+
+Given a measurable set $U \subseteq X$ and $k \ge 1$, define inductively the increasing sequence of \emph{faulty sets}
+\[
+  W_0(U) := U, \qquad W_{n+1}(U) := U \cup \Cr_k(W_n(U)),
+\]
+and define the \emph{safe set}
+\[
+  \Safe_k(U) := \Biggl(\bigcup_{n = 0}^\infty W_n(U)\Biggr)^c.
+\]
+
+\begin{proposition}[Measure and branching of safe sets]
+\label{prop:safe}
+Let $U \subseteq X$ be measurable.
+\begin{enumerate}[label=\textup{(\roman*)}, leftmargin=2.2em]
+  \item If $k = 4096$ and $\mu(U) \le 1/32$, then $\Safe_{4096}(U)$ is measurable and $\mu(\Safe_{4096}(U)^c) \le 2\mu(U)$.
+  \item For every $k \ge 1$ and $x \in \Safe_k(U)$, we have $x \notin U$ and
+  \[
+    4 \cdot \bigl|\{s \in \{0, \dots, k-1\} : \sigma_s(x) \notin \Safe_k(U)\}\bigr| < k.
+  \]
+  \item Consequently, for any pair $x, y \in \Safe_k(U)$, strictly more than $k/2$ indices $s \in \{0, \dots, k-1\}$ satisfy both $\sigma_s(x) \in \Safe_k(U)$ and $\sigma_s(y) \in \Safe_k(U)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (i), an induction on $n$ shows $W_n(U)$ is measurable and $\mu(W_n(U)) \le 2\mu(U)$ for all $n \in \N$: the base $n = 0$ is immediate, and for the step, $\mu(W_n(U)) \le 2\mu(U) \le 1/16$ allows Theorem~\ref{thm:expansion}, giving
+\[
+  \mu(W_{n+1}(U)) \le \mu(U) + \mu(\Cr_{4096}(W_n(U))) \le \mu(U) + \frac{2\mu(U)}{4} = \frac{3}{2}\mu(U) \le 2\mu(U).
+\]
+Since $(W_n(U))_{n \ge 0}$ is increasing, continuity of measure from below yields $\mu(\Safe_{4096}(U)^c) = \lim_{n \to \infty} \mu(W_n(U)) \le 2\mu(U)$.
+
+For (ii), $x \in \Safe_k(U)$ immediately gives $x \notin W_0(U) = U$.
+For each $s < k$ with $\sigma_s(x) \notin \Safe_k(U)$, there exists $i_s \in \N$ with $\sigma_s(x) \in W_{i_s}(U)$.
+Taking $n := \max\bigl(\{i_s : s < k,\ \sigma_s(x) \notin \Safe_k(U)\} \cup \{0\}\bigr)$, monotonicity gives $\sigma_s(x) \in W_n(U)$ for every unsafe child.
+If $4 \cdot |\{s < k : \sigma_s(x) \notin \Safe_k(U)\}| \ge k$, then $x \in \Cr_k(W_n(U)) \subseteq W_{n+1}(U)$, contradicting $x \in \Safe_k(U)$.
+
+Part (iii) follows by a union bound: the number of $s < k$ failing $\sigma_s(x) \in \Safe_k(U) \land \sigma_s(y) \in \Safe_k(U)$ is at most the sum of the numbers of unsafe children of $x$ and of $y$, hence strictly less than $k/4 + k/4 = k/2$.
+\end{proof}
+
+\section{Finite-String Turing Reductions and Relative Recursion}
+\label{sec:turing}
+
+Let $\Sigma := (\F_2)^R$ be the eight-letter column alphabet (equipped with a fixed primitive recursive bijection $\operatorname{enc} \colon \Sigma \xrightarrow{\sim} \{0, \dots, 7\}$), and let $\Sigma^*$ be the set of finite lists of letters (\emph{tapes}).
+For $x \in X$ and $n \in \N$, define the $n$-th column $\operatorname{col}_n(x) \in \Sigma$ by $\operatorname{col}_n(x)(r) := x(r, n)$ and the length-$n$ prefix tape $\operatorname{read}_n(x) := [\operatorname{col}_0(x), \dots, \operatorname{col}_{n-1}(x)] \in \Sigma^*$.
+Clearly $\operatorname{read}_n(x) = \operatorname{read}_n(y) \iff \pi_n(x) = \pi_n(y)$, so $x \mapsto \operatorname{read}_n(x)$ is Borel measurable.
+Recall that the column oracle of $x$ is the total function $\omega(x) \colon \N \to \N$ given by $\omega(x)(n) := \operatorname{enc}(\operatorname{col}_n(x))$.
+
+A \emph{program} is a primitive recursive function $p \colon \Sigma^* \to \Sigma^*$; the set $\mathcal{P}$ of all programs is countable.
+
+\begin{definition}[Finite-approximation Turing reducibility]
+\label{def:valid}
+A program $p \in \mathcal{P}$ is \emph{valid from $x$ to $y$}, written $\operatorname{Valid}(p, x, y)$, if:
+\begin{enumerate}[label=\textup{(\roman*)}, leftmargin=2.2em]
+  \item for every $n \in \N$, $p(\operatorname{read}_n(x)) = \operatorname{read}_{|p(\operatorname{read}_n(x))|}(y)$ (it emits only genuine prefixes of $y$);
+  \item $|p(\operatorname{read}_n(x))| \to \infty$ as $n \to \infty$.
+\end{enumerate}
+We write $y \preceq x$ if there exists $p \in \mathcal{P}$ with $\operatorname{Valid}(p, x, y)$, and $x \approx y$ if $x \preceq y$ and $y \preceq x$.
+\end{definition}
+
+It is immediate that $\preceq$ is reflexive and transitive (via composition of primitive recursive maps), and that $\approx$ is an equivalence relation.
+For any Borel maps $f, g \colon A \to X$ and any $p \in \mathcal{P}$, the condition $\operatorname{Valid}(p, f(a), g(a))$ is a countable Boolean combination of equality and inequality conditions on Borel maps $a \mapsto \operatorname{read}_m(f(a)), \operatorname{read}_m(g(a))$, hence $\{a \in A : \operatorname{Valid}(p, f(a), g(a))\}$ is Borel.
+Fixing a surjection $L \colon \N \twoheadrightarrow \mathcal{P}$, if $g(a) \preceq f(a)$ for all $a \in A$, then taking the least $m \in \N$ with $\operatorname{Valid}(L(m), f(a), g(a))$ gives a Borel index selector $c \colon A \to \N$.
+
+For any set $\alpha$, write $\alpha_\bot := \alpha \sqcup \{\bot\}$ for $\alpha$ adjoined with a distinguished abstention symbol $\bot$.
+To work with partial column computations, say that a sequence $a \colon \N \to \alpha_\bot$ \emph{produces} $v \in \alpha$ if $\forall n,\, a(n) \in \{\bot, v\}$ and $a(n) = v$ for all sufficiently large $n$.
+Given a binary primitive recursive function $f \colon \Sigma^* \times \N \to \Sigma_\bot$, define $\operatorname{compile}(f)(w) \in \Sigma^*$ by evaluating $f(w, i)$ for $i = 0, \dots, |w| - 1$ and keeping the longest initial segment of consecutive non-$\bot$ values (stopping at the first $\bot$).
+If $n \mapsto f(\operatorname{read}_n(x), i)$ produces $\operatorname{col}_i(y)$ for every $i \in \N$, then $\operatorname{compile}(f) \in \mathcal{P}$ satisfies $\operatorname{Valid}(\operatorname{compile}(f), x, y)$, so $y \preceq x$.
+
+\begin{proposition}[Equivalence with relative recursion]
+\label{prop:turing-equiv}
+For all $x, y \in X$,
+\[
+  y \preceq x \iff \omega(y) \leT \omega(x), \qquad
+  y \approx x \iff \omega(y) \eqT \omega(x).
+\]
+\end{proposition}
+
+\begin{proof}
+Here $\omega(y) \leT \omega(x)$ means that $\omega(y)$ belongs to Kleene's inductive class $\mathcal{R}(\omega(x))$ of partial functions $\N \rightharpoonup \N$ generated from zero, successor, the two projections associated with a fixed primitive recursive pairing bijection, and the oracle $\omega(x)$ under pairing, composition, primitive recursion, and unbounded $\mu$-minimization.
+
+($\Rightarrow$) Suppose $\operatorname{Valid}(p, x, y)$ with $p \in \mathcal{P}$.
+By relative primitive recursion using the oracle $\omega(x)$, the map $n \mapsto \operatorname{pack}(\operatorname{read}_n(x))$ lies in $\mathcal{R}(\omega(x))$ (where $\operatorname{pack}$ is the fixed primitive recursive encoding of tapes into $\N$).
+Composing with $p$, the map $n \mapsto \operatorname{pack}(p(\operatorname{read}_n(x)))$ lies in $\mathcal{R}(\omega(x))$.
+Because $|p(\operatorname{read}_n(x))| \to \infty$, for every $k \in \N$ there exists $n \in \N$ with $k < |p(\operatorname{read}_n(x))|$; unbounded search in $\mathcal{R}(\omega(x))$ yields a total function $t \in \mathcal{R}(\omega(x))$ with $k < |p(\operatorname{read}_{t(k)}(x))|$ for all $k$.
+Extracting the $k$-th entry of $p(\operatorname{read}_{t(k)}(x)) = \operatorname{read}_{|p(\operatorname{read}_{t(k)}(x))|}(y)$ computes $\omega(y)(k)$, showing $\omega(y) \leT \omega(x)$.
+
+($\Leftarrow$) Call a partial function $f \colon \N \rightharpoonup \N$ \emph{finitely simulable over $x$} if there exists a binary primitive recursive function $q \colon \Sigma^* \times \N \to \N_\bot$ such that for every $i \in \N$:
+(a) whenever $q(\operatorname{read}_n(x), i) = k \in \N$, we have $f(i) \simeq k$; and
+(b) whenever $f(i) \simeq k$, we have $q(\operatorname{read}_n(x), i) = k$ for all sufficiently large $n$.
+We show by structural induction that every $f \in \mathcal{R}(\omega(x))$ is finitely simulable over $x$:
+\begin{itemize}[leftmargin=2em]
+  \item \emph{Primitive recursive base functions} (zero, successor, projections): simulated directly without inspecting the tape.
+  \item \emph{Oracle $\omega(x)$}: simulated by $q(w, i) := \operatorname{enc}(w[i])$ if $i < |w|$ and $\bot$ otherwise.
+  \item \emph{Composition and pairing}: simulated by strict composition (propagating $\bot$) of the component simulators on the same tape $w$.
+  \item \emph{Primitive recursion}: given simulators $q_0, q_1$ for base and step, iterate $n$ strict steps (propagating $\bot$) on the same tape $w$; soundness and eventual completeness follow by induction on $n$.
+  \item \emph{Unbounded minimization} ($\mu j.\, g(i, j) = 0$): given a simulator $q$ for $g$, scan $j = 0, \dots, |w| - 1$ on the tape $w$ and return the least $k < |w|$ such that $q(w, \langle i, k \rangle) = 0$ and for every $j < k$ we have $q(w, \langle i, j \rangle) = a_j \in \N$ with $a_j \neq 0$ (otherwise return $\bot$).
+  Any non-$\bot$ output is certified exact by soundness of $q$; conversely, if the true minimum is $k$, then for all sufficiently large $n > k$ all $k + 1$ queries at $0, \dots, k$ settle simultaneously to their true values, so the bounded scan returns $k$.
+\end{itemize}
+Applying this to $f = \omega(y) \in \mathcal{R}(\omega(x))$, decoding $\N_\bot$ back to $\Sigma_\bot$ gives a primitive recursive column simulator producing $\operatorname{col}_i(y)$ for every $i \in \N$, so $\operatorname{compile}$ yields $y \preceq x$.
+\end{proof}
+
+We also record two elementary closure properties of $\preceq$ and $\approx$.
+For $n \in \N$ and $x, y \in X$, define the \emph{tagged point} $\operatorname{tag}_n(x, y) \in X$ by prepending the first $n$ columns of $x$ ahead of $y$:
+\[
+  \operatorname{tag}_n(x, y)(r, i) :=
+  \begin{cases}
+    x(r, i) & \text{if } i < n, \\
+    y(r, i - n) & \text{if } i \ge n.
+  \end{cases}
+\]
+For a stream $u \colon \N \to \F_2$, define $\operatorname{rep}(u) \in X$ by $\operatorname{rep}(u)(r, i) := u(i)$ for all $r \in R$.
+
+\begin{lemma}[Tagging invariance and row recombination]
+\label{lem:tag-rows}
+\begin{enumerate}[label=\textup{(\roman*)}, leftmargin=2.2em]
+  \item For every $n \in \N$ and $x, y \in X$, $\operatorname{tag}_n(x, y) \approx y$.
+  \item If $x, w \in X$ satisfy $\operatorname{rep}(x(r, \cdot)) \preceq w$ for every $r \in R$, then $x \preceq w$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (i), dropping one column ($x \mapsto (r, i) \mapsto x(r, i + 1)$) preserves $\approx$ via tail and cons on $\Sigma^*$; induction on $n$ gives $\operatorname{tag}_n(x, y) \approx y$.
+For (ii), if $y_1 \preceq w$ and $y_2 \preceq w$, extracting their $i$-th columns from valid programs gives two column simulators over $w$ which combine via any fixed function $\Sigma \times \Sigma \to \Sigma$ (automatically primitive recursive since $\Sigma \times \Sigma$ is finite) and $\operatorname{compile}$.
+Applying this twice combines the three rows $r_0, r_1, r_{\mathrm{aux}}$ into $x \preceq w$.
+\end{proof}
+
+\section{Disintegration Tagging and Uniform Child Lookup}
+\label{sec:lookup}
+
+\subsection{Injective tagging on a large Borel set via conditional distributions}
+
+Let $F \colon X \to X$ be a Borel map whose fibers on $\Xfree$ are countable:
+\[
+  \forall y \in X,\quad \{x \in \Xfree : F(x) = y\} \text{ is countable}.
+\]
+Because $X$ is a standard Borel space, there exists a regular conditional probability kernel $L \colon X \to \mathcal{M}_1(X)$ of the identity map given $F$ under $\mu$ (disintegrating $\mu$ along $F$ so that $(\mu \circ F^{-1}) \otimes L$ equals the law of $(F(x), x)$ under $\mu$).
+Set $K(x) := L(F(x))$ for $x \in X$.
+For each $n \in \N$ and $x \in X$, define the $n$-cell $C_n(x) := \{y \in X : \pi_n(y) = \pi_n(x)\}$ and the \emph{isolated set}
+\[
+  I_n := \bigl\{x \in X : K(x)(C_n(x)) < 2 K(x)(\{x\})\bigr\}.
+\]
+
+\begin{proposition}[Large injective tag]
+\label{prop:large-tag}
+Let $F \colon X \to X$ be Borel with $\{x \in \Xfree : F(x) = y\}$ countable for every $y \in X$.
+Then for every $\varepsilon > 0$, there exist an integer $n > 0$ and a Borel set $A \subseteq X$ with $\mu(A^c) \le \varepsilon$ such that the Borel map $x \mapsto \operatorname{tag}_n(x, F(x))$ is injective on $A$.
+\end{proposition}
+
+\begin{proof}
+For each fixed $y \in X$, the set $S_y := \{x \in \Xfree : F(x) = y\}$ is countable, so the set of non-atoms $\{x \in S_y : L(y)(\{x\}) = 0\}$ is a countable union of $L(y)$-null singletons and therefore has $L(y)$-measure~$0$.
+Hence for every $y \in X$, $L(y)$-a.e.\ $x$ satisfies $(x \in \Xfree \land F(x) = y) \implies L(y)(\{x\}) > 0$.
+Integrating against $\mu \circ F^{-1}$ via the disintegration identity $(\mu \circ F^{-1}) \otimes L = \mu \circ (F, \mathrm{id})^{-1}$ and intersecting with the conull set $\Xfree$ (Lemma~\ref{lem:free-part}(i)) shows that
+\[
+  K(x)(\{x\}) = L(F(x))(\{x\}) > 0 \qquad \text{for } \mu\text{-a.e.\ } x \in X.
+\]
+For every $x \in X$, the sets $C_n(x)$ decrease to $\bigcap_{n \in \N} C_n(x) = \{x\}$ (since $(\pi_n)$ separates points), so $K(x)(C_n(x)) \to K(x)(\{x\})$ as $n \to \infty$.
+Whenever $K(x)(\{x\}) > 0$, we have $K(x)(\{x\}) < 2 K(x)(\{x\})$, hence $x \in I_n$ for all sufficiently large $n$.
+Each $I_n$ is Borel (since $x \mapsto K(x)(\{x\})$ and $x \mapsto K(x)(C_n(x))$ are Borel by kernel measurability) and $I_n$ is increasing in $n$, with $\mu\bigl((\bigcup_{n \in \N} I_n)^c\bigr) = 0$.
+By continuity of measure, $\lim_{n \to \infty} \mu(I_n^c) = 0$, so there exists $n > 0$ with $\mu(I_n^c) < \varepsilon$.
+
+It remains to verify that $x \mapsto \operatorname{tag}_n(x, F(x))$ is injective on $A := I_n$.
+Suppose $x, y \in I_n$ satisfy $\operatorname{tag}_n(x, F(x)) = \operatorname{tag}_n(y, F(y))$.
+Reading columns $0, \dots, n-1$ gives $\pi_n(x) = \pi_n(y)$ (hence $C_n(x) = C_n(y)$), and reading columns $\ge n$ gives $F(x) = F(y)$ (hence $K(x) = K(y)$).
+If $x \neq y$, then $\{x\} \sqcup \{y\} \subseteq C_n(x)$, so
+\[
+  K(x)(\{x\}) + K(x)(\{y\}) \le K(x)(C_n(x)).
+\]
+Without loss of generality $K(x)(\{x\}) \le K(x)(\{y\})$; then $2 K(x)(\{x\}) \le K(x)(C_n(x))$, contradicting $x \in I_n$.
+Thus $x = y$.
+\end{proof}
+
+\subsection{Measurable factorization and finite-table compilation}
+
+\begin{lemma}[Measurable factorization on an injective domain]
+\label{lem:factor}
+Let $D \colon X \to X$ be Borel and injective on a Borel set $A \subseteq X$, and let $c \colon X \to \N$ be Borel.
+Then there exists a Borel function $g \colon X \to \N$ such that $g(D(x)) = c(x)$ for all $x \in A$.
+\end{lemma}
+
+\begin{proof}
+By the Lusin--Suslin theorem, for every Borel subset $B \subseteq A$ the image $D(B)$ is Borel in $X$.
+For each $k \in \N$, the set $R_k := D(A \cap c^{-1}(\{k\})) \cup (X \setminus D(A))$ is therefore Borel, and every $y \in X$ belongs to $R_k$ for some $k \in \N$.
+Defining $g(y) := \min\{k \in \N : y \in R_k\}$ yields a Borel map $g \colon X \to \N$.
+If $x \in A$, then $D(x) \in D(A)$, so $D(x) \in D(A \cap c^{-1}(\{g(D(x))\}))$; injectivity of $D$ on $A$ forces $c(x) = g(D(x))$.
+\end{proof}
+
+\begin{lemma}[Single-map finite lookup table]
+\label{lem:finite-lookup}
+Let $D, T \colon X \to X$ be Borel, let $A \subseteq X$ be Borel with $D$ injective on $A$, and suppose $T(x) \preceq D(x)$ for all $x \in X$.
+Then for every $\varepsilon > 0$, there exist a program $P \in \mathcal{P}$ and a Borel set $E \subseteq X$ with $\mu(E^c) < \varepsilon$ such that $\operatorname{Valid}(P, D(x), T(x))$ for every $x \in A \cap E$.
+\end{lemma}
+
+\begin{proof}
+Fix a surjection $L \colon \N \twoheadrightarrow \mathcal{P}$.
+As observed in Section~\ref{sec:turing}, since $T(x) \preceq D(x)$ for all $x$, there is a Borel selector $c \colon X \to \N$ such that $\operatorname{Valid}(L(c(x)), D(x), T(x))$ for all $x \in X$.
+By Lemma~\ref{lem:factor}, choose a Borel $g \colon X \to \N$ with $g(D(x)) = c(x)$ for all $x \in A$.
+Applying Lemma~\ref{lem:prefix-approx}(i) to the pushforward measure $\nu := \mu \circ D^{-1}$ and the function $g$ gives $m \in \N$ and a Borel set $E' \subseteq X$ with $\nu((E')^c) < \varepsilon$ such that $\pi_m(z_1) = \pi_m(z_2) \implies g(z_1) = g(z_2)$ for all $z_1, z_2 \in E'$.
+
+Consequently, $\operatorname{read}_m(z)$ uniquely determines $L(g(z)) \in \mathcal{P}$ for $z \in E'$.
+Since every length-$m$ tape in $\Sigma^m$ is equal to $\operatorname{read}_m(z)$ for some $z \in X$, there is a map $Q \colon \Sigma^m \to \mathcal{P}$ such that $Q(\operatorname{read}_m(z)) = L(g(z))$ for every $z \in E'$.
+Define $P \colon \Sigma^* \to \Sigma^*$ by
+\[
+  P(w) :=
+  \begin{cases}
+    [] & \text{if } |w| < m, \\
+    Q(\operatorname{pref}_m(w))(w) & \text{if } |w| \ge m,
+  \end{cases}
+\]
+where $\operatorname{pref}_m(w) \in \Sigma^m$ denotes the length-$m$ prefix of $w$ and $\Sigma^m$ is finite (of size $8^m$).
+Because $P$ switches among finitely many primitive recursive programs based on a primitive recursive prefix lookup, $P \in \mathcal{P}$.
+Set $E := D^{-1}(E')$; then $E$ is Borel and $\mu(E^c) = \nu((E')^c) < \varepsilon$.
+For every $x \in A \cap E$, we have $D(x) \in E'$, so $Q(\operatorname{read}_m(D(x))) = L(g(D(x))) = L(c(x))$, which is valid from $D(x)$ to $T(x)$.
+For every $n \ge m$, $P(\operatorname{read}_n(D(x))) = L(c(x))(\operatorname{read}_n(D(x)))$ (and for $n < m$ it outputs the empty prefix $[] = \operatorname{read}_0(T(x))$), so $\operatorname{Valid}(P, D(x), T(x))$.
+\end{proof}
+
+\begin{proposition}[Uniform child lookup]
+\label{prop:child-lookup}
+Let $k \ge 1$, let $D \colon X \to X$ be Borel, let $A \subseteq X$ be Borel with $D$ injective on $A$ and $\mu(A^c) \le \varepsilon$ ($\varepsilon > 0$), and suppose $D(\sigma_s(x)) \preceq D(x)$ for all $s \in \{0, \dots, k-1\}$ and $x \in X$.
+Then there exist a $k$-tuple of programs $P \colon \{0, \dots, k-1\} \to \mathcal{P}$ and a Borel set $U \subseteq X$ with $\mu(U) \le 2\varepsilon$ such that
+\[
+  \forall x \notin U,\ \forall s \in \{0, \dots, k-1\},\quad \operatorname{Valid}\bigl(P_s, D(x), D(\sigma_s(x))\bigr).
+\]
+\end{proposition}
+
+\begin{proof}
+For each $s \in \{0, \dots, k-1\}$, apply Lemma~\ref{lem:finite-lookup} with $T = D \circ \sigma_s$ and tolerance $\varepsilon/k$ to obtain $P_s \in \mathcal{P}$ and a Borel set $E_s \subseteq X$ with $\mu(E_s^c) < \varepsilon/k$ such that $\operatorname{Valid}(P_s, D(x), D(\sigma_s(x)))$ for all $x \in A \cap E_s$.
+Set $U := A^c \cup \bigcup_{s = 0}^{k-1} E_s^c$.
+Then $U$ is Borel, $\mu(U) \le \mu(A^c) + \sum_{s=0}^{k-1} \mu(E_s^c) \le \varepsilon + k \cdot (\varepsilon/k) = 2\varepsilon$, and every $x \notin U$ lies in $A \cap E_s$ for all $s < k$.
+\end{proof}
+
+\section{Branching Majority Decoding and Proof of Theorem~\ref{thm:main}}
+\label{sec:decoding}
+
+\subsection{Strict majority voting with abstentions and the branching decoder}
+
+For a finite index set $I$ and a vector $v \colon I \to (\F_2)_\bot$ of bits and abstentions, define the \emph{strict majority vote} $\Maj(v) \in (\F_2)_\bot$ to be $b \in \F_2$ if strictly more than $|I|/2$ indices $s \in I$ satisfy $v(s) = b$ (there is at most one such $b \in \F_2$), and $\bot$ otherwise.
+
+\begin{lemma}[Soundness and completeness of strict majority]
+\label{lem:vote}
+Let $p \subseteq I$ satisfy $2 \cdot |I \setminus p| < |I|$ (strictly fewer than half of $I$ lie outside $p$), and let $b \in \F_2$.
+\begin{enumerate}[label=\textup{(\roman*)}, leftmargin=2.2em]
+  \item \textup{(Soundness)} If $v(s) \in \{\bot, b\}$ for all $s \in p$, then $\Maj(v) \in \{\bot, b\}$.
+  \item \textup{(Completeness)} If $v(s) = b$ for all $s \in p$, then $\Maj(v) = b$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (i), any index $s$ voting $b' \in \F_2$ with $b' \neq b$ must lie in $I \setminus p$, so the number of such indices is at most $|I \setminus p| < |I|/2$; hence no $b' \neq b$ can win a strict majority.
+For (ii), at least $|p| = |I| - |I \setminus p| > |I|/2$ indices vote $b$, so $\Maj(v) = b$.
+\end{proof}
+
+Fix $k \ge 1$ and a tuple of programs $P \colon \{0, \dots, k-1\} \to \mathcal{P}$.
+Define $\beta_0 \colon \Sigma^* \times \Sigma^* \to (\F_2)_\bot$ by
+\[
+  \beta_0(w_1, w_2) :=
+  \begin{cases}
+    \bot & \text{if } |w_1| = 0 \text{ or } |w_2| = 0, \\
+    w_1[0](r_0) + w_2[0](r_0) & \text{otherwise},
+  \end{cases}
+\]
+and define the \emph{branching decoder} $\Dec_P \colon \N \times (\Sigma^* \times \Sigma^*) \to (\F_2)_\bot$ recursively on depth $d \in \N$ by
+\[
+  \Dec_P(0, w_1, w_2) := \beta_0(w_1, w_2), \qquad
+  \Dec_P(d + 1, w_1, w_2) := \Maj\Bigl(s \mapsto \Dec_P\bigl(d, P_s(w_1), P_s(w_2)\bigr)\Bigr).
+\]
+Because $k$ is fixed, each $P_s$ is primitive recursive, $\Maj$ is a function on a finite domain $((\F_2)_\bot)^k$, and the recursion branches over a fixed finite list of queries of strictly smaller depth $d$, the function $(d, (w_1, w_2)) \mapsto \Dec_P(d, w_1, w_2)$ is primitive recursive.
+
+Say that a triple $(D, U, P)$ (with $D \colon X \to X$, $U \subseteq X$, $P \colon \{0, \dots, k-1\} \to \mathcal{P}$) is \emph{prepared} if:
+\begin{enumerate}[label=(\alph*), leftmargin=2.2em]
+  \item $D(x)(r_0, 0) = x(r_0, 0)$ for every $x \in X$; and
+  \item $\operatorname{Valid}(P_s, D(x), D(\sigma_s(x)))$ for every $x \notin U$ and $s \in \{0, \dots, k-1\}$.
+\end{enumerate}
+
+\begin{theorem}[Correctness of branching decoding on safe pairs]
+\label{thm:decode}
+Suppose $(D, U, P)$ is prepared.
+Let $x, y \in \Safe_k(U)$ and let $u \colon \N \to \F_2$ satisfy $\Sig(x, y; u)$.
+\begin{enumerate}[label=\textup{(\roman*)}, leftmargin=2.2em]
+  \item For any sequences $a, b \colon \N \to \N$ with $a(n) \to \infty$ and $b(n) \to \infty$ and any depth $d \in \N$, the sequence
+  \[
+    n \longmapsto \Dec_P\bigl(d, \operatorname{read}_{a(n)}(D(x)), \operatorname{read}_{b(n)}(D(y))\bigr)
+  \]
+  produces $u(d)$.
+  \item If $w \in X$ satisfies $D(x) \preceq w$ and $D(y) \preceq w$, then $\operatorname{rep}(u) \preceq w$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We prove (i) by induction on $d \in \N$, uniformly over all $x, y \in \Safe_k(U)$, all $u$ with $\Sig(x, y; u)$, and all diverging sequences $a, b \colon \N \to \N$.
+
+\emph{Base case $d = 0$.}
+Whenever $a(n) > 0$ and $b(n) > 0$, preparedness~(a) and Lemma~\ref{lem:signal}(i) give
+\begin{align*}
+  \beta_0\bigl(\operatorname{read}_{a(n)}(D(x)), \operatorname{read}_{b(n)}(D(y))\bigr)
+  &= D(x)(r_0, 0) + D(y)(r_0, 0) \\
+  &= x(r_0, 0) + y(r_0, 0)
+  = u(0);
+\end{align*}
+if $a(n) = 0$ or $b(n) = 0$, $\beta_0$ returns $\bot$.
+Since $a(n), b(n) \to \infty$, we have $a(n) > 0$ and $b(n) > 0$ eventually, so the sequence produces $u(0)$.
+
+\emph{Inductive step $d \to d + 1$.}
+Let $p := \{s \in \{0, \dots, k-1\} : \sigma_s(x) \in \Safe_k(U) \text{ and } \sigma_s(y) \in \Safe_k(U)\}$.
+Since $x, y \in \Safe_k(U)$, Proposition~\ref{prop:safe}(ii)--(iii) gives $x, y \notin U$ and $2 \cdot |\{0, \dots, k-1\} \setminus p| < k$.
+For every $s \in p$, preparedness~(b) gives $\operatorname{Valid}(P_s, D(x), D(\sigma_s(x)))$ and $\operatorname{Valid}(P_s, D(y), D(\sigma_s(y)))$.
+Thus
+\[
+  P_s\bigl(\operatorname{read}_{a(n)}(D(x))\bigr) = \operatorname{read}_{a_s(n)}(D(\sigma_s(x))), \qquad
+  P_s\bigl(\operatorname{read}_{b(n)}(D(y))\bigr) = \operatorname{read}_{b_s(n)}(D(\sigma_s(y))),
+\]
+where $a_s(n) := |P_s(\operatorname{read}_{a(n)}(D(x)))| \to \infty$ and $b_s(n) := |P_s(\operatorname{read}_{b(n)}(D(y)))| \to \infty$.
+Moreover, Lemma~\ref{lem:signal}(i) gives $\Sig(\sigma_s(x), \sigma_s(y); \operatorname{drop}(u))$.
+Applying the induction hypothesis at depth $d$ to $(\sigma_s(x), \sigma_s(y), \operatorname{drop}(u), a_s, b_s)$ shows that for every $s \in p$, the child vote
+\[
+  v_n(s) := \Dec_P\bigl(d, P_s(\operatorname{read}_{a(n)}(D(x))), P_s(\operatorname{read}_{b(n)}(D(y)))\bigr)
+\]
+produces $(\operatorname{drop}(u))(d) = u(d + 1)$.
+By Lemma~\ref{lem:vote}(i), $\Maj(v_n) \in \{\bot, u(d + 1)\}$ for every $n \in \N$.
+Because $p$ is finite, for all sufficiently large $n$ we have $v_n(s) = u(d + 1)$ simultaneously for all $s \in p$, so Lemma~\ref{lem:vote}(ii) gives $\Maj(v_n) = u(d + 1)$.
+This proves (i).
+
+For (ii), choose programs $p, q \in \mathcal{P}$ with $\operatorname{Valid}(p, w, D(x))$ and $\operatorname{Valid}(q, w, D(y))$.
+Define $f \colon \Sigma^* \times \N \to \Sigma_\bot$ by mapping $z \in \Sigma^*$ and $i \in \N$ to the constant letter obtained from $\Dec_P(i, p(z), q(z)) \in (\F_2)_\bot$ (mapping $\bot$ to $\bot$).
+Then $f$ is primitive recursive.
+By validity of $p$ and $q$, $p(\operatorname{read}_n(w)) = \operatorname{read}_{a(n)}(D(x))$ and $q(\operatorname{read}_n(w)) = \operatorname{read}_{b(n)}(D(y))$ with $a(n), b(n) \to \infty$.
+Part~(i) implies that $n \mapsto f(\operatorname{read}_n(w), i)$ produces $\operatorname{col}_i(\operatorname{rep}(u))$ for every $i \in \N$, so $\operatorname{compile}(f)$ witnesses $\operatorname{rep}(u) \preceq w$.
+\end{proof}
+
+\subsection{Almost-sure slice recovery and proof of Theorem~\ref{thm:main}}
+
+\begin{theorem}[Almost-sure slice recovery]
+\label{thm:slice}
+Fix $b \in X$ and let $H \colon X \to X$ be a Borel map such that:
+\begin{enumerate}[label=\textup{(\roman*)}, leftmargin=2.2em]
+  \item $\{x \in \Xfree : H(x) = y\}$ is countable for every $y \in X$;
+  \item $\omega(H(\sigma_s(x))) \leT \omega(H(x))$ for every $s \in \{0, \dots, 4095\}$ and every $x \in \Xfree$;
+  \item $\omega(H(\gamma_{b, r}(x))) \leT \omega(H(x))$ for every $r \in R$ and every $x \in \Xfree$.
+\end{enumerate}
+Then $\omega(b) \leT \omega(H(x))$ for $\mu$-a.e.\ $x \in X$.
+\end{theorem}
+
+\begin{proof}
+Define the modified Borel map $G \colon X \to X$ by $G(x) := H(x)$ for $x \in \Xfree$ and $G(x) := 0$ for $x \notin \Xfree$.
+Then $G$ still has countable fibers on $\Xfree$.
+By Lemma~\ref{lem:free-part}(ii) and Proposition~\ref{prop:turing-equiv}, we have $G(\sigma_s(x)) \preceq G(x)$ for all $s < 4096$ and all $x \in X$ (trivially $0 \preceq 0$ outside $\Xfree$), and similarly $G(\gamma_{b, r}(x)) \preceq G(x)$ for all $r \in R$ and all $x \in X$.
+
+Fix a row $r \in R$ and set $g := \gamma_{b, r}$ and $u := b(r)$.
+We claim that $\operatorname{rep}(u) \preceq G(x)$ for $\mu$-a.e.\ $x \in X$.
+Let $N := \{x \in X : \operatorname{rep}(u) \npreceq G(x)\}$ (which is Borel since $\preceq$ is Borel on Borel maps), and suppose for contradiction that $\mu(N) > 0$.
+Set
+\[
+  \varepsilon := \min\Bigl(\frac{\mu(N)}{16}, \frac{1}{64}\Bigr) > 0.
+\]
+By Proposition~\ref{prop:large-tag}, there exist $n > 0$ and a Borel set $A \subseteq X$ with $\mu(A^c) \le \varepsilon$ such that $D(x) := \operatorname{tag}_n(x, G(x))$ is injective on $A$.
+By Lemma~\ref{lem:tag-rows}(i), $D(x) \approx G(x)$ for all $x \in X$, so $D(\sigma_s(x)) \preceq D(x)$ for all $s < 4096$ and $x \in X$.
+Applying Proposition~\ref{prop:child-lookup} with $k = 4096$ gives a tuple of programs $P \colon \{0, \dots, 4095\} \to \mathcal{P}$ and a Borel set $U \subseteq X$ with $\mu(U) \le 2\varepsilon \le 1/32$ such that $\operatorname{Valid}(P_s, D(x), D(\sigma_s(x)))$ for all $x \notin U$ and $s < 4096$.
+Since $n > 0$, we also have $D(x)(r_0, 0) = x(r_0, 0)$ for all $x \in X$, so $(D, U, P)$ is prepared.
+By Proposition~\ref{prop:safe}(i), $\Safe_{4096}(U)$ is measurable and $\mu(\Safe_{4096}(U)^c) \le 2\mu(U) \le 4\varepsilon$.
+
+For any $x \in X$ with $x \in \Safe_{4096}(U)$ and $g(x) \in \Safe_{4096}(U)$, Lemma~\ref{lem:signal}(ii) gives $\Sig(x, g(x); u)$, while $D(x) \preceq G(x)$ and $D(g(x)) \preceq G(g(x)) \preceq G(x)$; hence Theorem~\ref{thm:decode}(ii) yields $\operatorname{rep}(u) \preceq G(x)$, so $x \notin N$.
+Therefore $N \subseteq \Safe_{4096}(U)^c \cup g^{-1}(\Safe_{4096}(U)^c)$.
+Because $g = \gamma_{b, r}$ preserves $\mu$ (Lemma~\ref{lem:signal}(ii)),
+\[
+  \mu(N) \le 2\mu(\Safe_{4096}(U)^c) \le 8\varepsilon \le \frac{\mu(N)}{2},
+\]
+contradicting $\mu(N) > 0$.
+Thus $\operatorname{rep}(b(r)) \preceq G(x)$ for $\mu$-a.e.\ $x \in X$.
+
+Intersecting over the three rows $r \in R$ and the conull set $\Xfree$ (Lemma~\ref{lem:free-part}(i)), we find that for $\mu$-a.e.\ $x \in X$, $x \in \Xfree$ and $\operatorname{rep}(b(r)) \preceq G(x) = H(x)$ for all $r \in R$.
+By Lemma~\ref{lem:tag-rows}(ii) and Proposition~\ref{prop:turing-equiv}, $\omega(b) \leT \omega(H(x))$ for $\mu$-a.e.\ $x \in X$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Take $S = X \times \Xfree$ and $\rho \colon \Gamma \to \Sym(S)$ from Proposition~\ref{prop:action}; parts~(i) and~(ii) of Theorem~\ref{thm:main} are Proposition~\ref{prop:action}(i) and~(iii).
+For part~(iii), let $F \colon S \to X$ be a Borel map with countable fibers satisfying $\omega(F(\rho(g)(p))) \leT \omega(F(p))$ for all $g \in \Gamma$ and $p \in S$, and fix any $b \in X$.
+Define $H \colon X \to X$ by $H(x) := F(b, x)$ for $x \in \Xfree$ and $H(x) := 0$ for $x \notin \Xfree$.
+Since $\Xfree \subseteq X$ is Borel, $H$ is Borel measurable.
+For every $y \in X$, the set $\{x \in \Xfree : H(x) = y\}$ injects into $F^{-1}(\{y\})$ via $x \mapsto (b, x)$ and is therefore countable.
+For every generator $a \in \mathcal{A}$ and every $x \in \Xfree$, Proposition~\ref{prop:action}(iv) gives
+\[
+  \omega(H(\phi_a(b, x)))
+  = \omega(F(M_a(b, x)))
+  = \omega\bigl(F(\rho(a^{-1})(b, x))\bigr)
+  \leT \omega(F(b, x))
+  = \omega(H(x)).
+\]
+Specializing to $a = s \in \{0, \dots, 4095\}$ gives $\omega(H(\sigma_s(x))) \leT \omega(H(x))$, and specializing to $a = r \in R$ gives $\omega(H(\gamma_{b, r}(x))) \leT \omega(H(x))$.
+By Theorem~\ref{thm:slice}, $\omega(b) \leT \omega(H(x))$ for $\mu$-a.e.\ $x \in X$.
+Because $\mu(\Xfree) = 1$, there exists $x \in \Xfree$ with $\omega(b) \leT \omega(H(x)) = \omega(F(b, x))$; setting $p := (b, x) \in S$ completes the proof.
+\end{proof}
+
+\section{Machine-Checked Formalization in Lean~4}
+\label{sec:formalization}
+
+Both Theorem~\ref{thm:main} and Corollary~\ref{cor:marks}(i)--(ii) have been completely formalized and verified inside the Lean~4 kernel on top of Mathlib, with no external proof certificates or untrusted verifiers.
+The formalization consists of $38$ modules totaling $8{,}793$ lines of Lean~4 code under \texttt{TruthMines/Martin/} in the public repository pinned at commit
+\begin{center}
+  \url{https://github.com/tomato414941/truth-mines/tree/4a9e0c891f045f37bafcacdfe7dee1a14b56e0a7/TruthMines/Martin}
+\end{center}
+built with toolchain \texttt{leanprover/lean4:v4.35.0} and Mathlib \texttt{v4.35.0} (revision \nolinkurl{56a005855ea17e0b0958f73ec801ae140b0a1679}).
+Every module depends exclusively on Mathlib and earlier modules in \texttt{TruthMines.Martin} (pure Mathlib closure).
+
+\subsection{Verification summary and axiom audit}
+
+At pinned commit \nolinkurl{4a9e0c891f045f37bafcacdfe7dee1a14b56e0a7}, the formalization was audited by:
+\begin{enumerate}[label=\textup{(\arabic*)}, leftmargin=2.2em]
+  \item full compilation of the root target via \texttt{lake build TruthMines.Martin.MarksConjecture} ($3{,}178$ jobs, exit status~$0$);
+  \item compiled-environment verification via
+  \begin{center}
+    \small\texttt{python3 -E -B tools/verify\_lean.py {-}{-}compiled {-}{-}require-compiled {-}{-}json TruthMines/Martin/*.lean}
+  \end{center}
+  confirming \texttt{passed = true} across all $38$ files, $427$ compiled non-private theorem constants ($357$ explicit \texttt{theorem} declarations, including \texttt{private} helper theorems), and axiom usage confined strictly to \texttt{[propext, Classical.choice, Quot.sound]};
+  \item a static scan over \texttt{TruthMines/Martin/*.lean} confirming zero matches for word-boundary occurrences of \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, \texttt{unsafe}, \texttt{implemented\_by}, or \texttt{extern} and zero line-initial \texttt{axiom} declarations;
+  \item direct \texttt{\#print axioms} checks on $27$ core declarations in \texttt{TruthMines.Martin} via \texttt{lake env lean}:
+  \begin{quote}\small\raggedright
+    \texttt{marks\_conjecture\_3\_15}, \texttt{freeShiftF2\_not\_borelReducible\_turingCantor}, \texttt{freeShiftF2\_not\_borelReducible\_turing}, \texttt{twoCopyRel\_not\_borelReducible\_turing}, \texttt{freeShiftF2Rel\_isTreeableCBER}, \texttt{twoCopyRel\_le\_freeShiftF2}, \texttt{borel\_cofinal\_image\_of\_reduction}, \texttt{finite\_fiber\_ae}, \texttt{measurableSet\_turingSaturation}, \texttt{martin\_borel\_cone\_X}, \texttt{martin\_borel\_cone}, \texttt{borel\_determined\_cantor}, \texttt{borel\_determined}, \texttt{free\_cone\_meeting}, \texttt{hits\_cone}, \texttt{slice\_recovery}, \texttt{recover\_row}, \texttt{action\_free}, \texttt{action\_measurable}, \texttt{child\_expansion}, \texttt{safe\_bound}, \texttt{correlation}, \texttt{large\_tag}, \texttt{child\_lookup}, \texttt{Prepared.recovers}, \texttt{below\_iff\_turing}, and \texttt{same\_iff\_turing},
+  \end{quote}
+  every one of which reports solely \texttt{[propext, Classical.choice, Quot.sound]}.
+\end{enumerate}
+
+Expanding the abbreviations \texttt{Row := Option Bool}, \texttt{Stream := $\N$ $\to$ ZMod 2}, \texttt{Rows $\alpha$ := Row $\to$ $\alpha$}, \texttt{$\Gamma$ := FreeGroup ($\N$ $\oplus$ Row)} (\texttt{Tree}), \texttt{left : $\Gamma$ $\to$ Equiv.Perm $\N$} (\texttt{Tree}), \texttt{fixes} (\texttt{Free}), \texttt{col} (\texttt{Tapes}), \texttt{pack := Encodable.encode} (\texttt{RelativeRecursion}), and \texttt{digits x n := pack (col x n)} (\texttt{RelativeRecursion}), the core types entering Theorem~\ref{thm:main} (defined in \texttt{Walsh}, \texttt{Free}, \texttt{Action}, and \texttt{RelativeRecursion}) are:
+\begin{quote}\small\ttfamily\raggedright
+abbrev X := Rows Stream \quad\textnormal{(i.e., \texttt{Option Bool $\to$ $\N$ $\to$ ZMod 2})}\\
+def FreePart : Set X := \{x | $\forall$ g : $\Gamma$, x $\in$ fixes g $\to$ g = 1\}\\
+\quad\textnormal{(expanded: \texttt{\{x | $\forall$ g : $\Gamma$, ($\forall$ n, x (some true) (left g n) = x (some true) n) $\to$ g = 1\}})}\\
+abbrev Source := X $\times$ FreePart\\
+def oracle (x : X) : $\N$ $\to$. $\N$ := fun n => Part.some (digits x n)
+\end{quote}
+where \texttt{Source} carries the product standard Borel structure induced by the Borel subset \texttt{FreePart} (\texttt{measurable\_free.standardBorel}).
+In module \texttt{TruthMines.Martin.Cofinality}, Theorem~\ref{thm:main} is stated as \texttt{free\_cone\_meeting}:
+\begin{quote}\small\ttfamily
+theorem free\_cone\_meeting :\\
+\hspace*{1em}$\exists$ $\rho$ : FreeGroup ($\N$ $\oplus$ Option Bool) $\to$* Equiv.Perm Source,\\
+\hspace*{2em}($\forall$ g, Measurable ($\rho$ g)) $\land$ ($\forall$ g p, $\rho$ g p = p $\to$ g = 1) $\land$\\
+\hspace*{2em}$\forall$ F : Source $\to$ X, Measurable F $\to$ ($\forall$ y, \{p | F p = y\}.Countable) $\to$\\
+\hspace*{3em}($\forall$ g p, oracle (F ($\rho$ g p)) $\equiv^\text{T}$ oracle (F p)) $\to$\\
+\hspace*{3em}$\forall$ b : X, $\exists$ p, oracle b $\le^\text{T}$ oracle (F p)
+\end{quote}
+(where \texttt{hits\_cone} states the equivalent one-sided condition \texttt{oracle (F (action g p)) $\le^\text{T}$ oracle (F p)}---equivalent because the group action has inverses---while \texttt{slice\_recovery} uses genuinely one-sided generator reductions, and \texttt{free\_cone\_meeting} states Mathlib's Turing equivalence \texttt{TuringEquivalent}).
+
+For Corollary~\ref{cor:marks}, modules \texttt{Cone}, \texttt{Treeable}, and \texttt{MarksConjecture} define (expanding \texttt{cantorBit c n := if c n then 1 else 0} in \texttt{cantorOracle}, and omitting implicit type and \texttt{MeasurableSpace} binders in \texttt{BorelReducible}, \texttt{IsCBER}, and \texttt{IsTreeableCBER}):
+\begin{quote}\small\ttfamily\raggedright
+def cantorOracle (c : $\N$ $\to$ Bool) : $\N$ $\to$. $\N$ := fun n => Part.some (if c n then 1 else 0)\\
+def turingEquivCantor (x y : $\N$ $\to$ Bool) : Prop := cantorOracle x $\equiv^\text{T}$ cantorOracle y\\
+def BorelReducible (E : $\alpha$ $\to$ $\alpha$ $\to$ Prop) (F : $\beta$ $\to$ $\beta$ $\to$ Prop) : Prop :=\\
+\hspace*{1em}$\exists$ f : $\alpha$ $\to$ $\beta$, Measurable f $\land$ $\forall$ x y, E x y $\leftrightarrow$ F (f x) (f y)\\
+structure IsCBER (E : $\alpha$ $\to$ $\alpha$ $\to$ Prop) : Prop where\\
+\hspace*{1em}equiv : Equivalence E;\quad measurable : MeasurableSet \{p : $\alpha$ $\times$ $\alpha$ | E p.1 p.2\};\\
+\hspace*{1em}countable\_classes : $\forall$ x, \{y | E x y\}.Countable\\
+structure IsTreeableCBER (E : $\alpha$ $\to$ $\alpha$ $\to$ Prop) : Prop extends IsCBER E where\\
+\hspace*{1em}treeable : $\exists$ G : SimpleGraph $\alpha$, MeasurableSet \{p | G.Adj p.1 p.2\} $\land$ G.IsAcyclic $\land$\\
+\hspace*{2em}$\forall$ x y, E x y $\leftrightarrow$ G.Reachable x y\\
+def FreeShiftF2Part : Set (FreeGroup (Fin 2) $\to$ Bool) :=\\
+\hspace*{1em}\{x | $\forall$ g : FreeGroup (Fin 2), g $\neq$ 1 $\to$ (fun h => x (g$^{-1}$ * h)) $\neq$ x\}\\
+def freeShiftF2Rel (x y : FreeShiftF2Space) : Prop :=\\
+\hspace*{1em}$\exists$ g : FreeGroup (Fin 2), freeShiftF2Action g x = y
+\end{quote}
+where \texttt{FreeShiftF2Space := FreeShiftF2Part} carries the subtype standard Borel structure (\texttt{measurableSet\_\allowbreak{}freeShiftF2Part.\allowbreak{}standardBorel}).
+Modules \texttt{Treeable} and \texttt{MarksConjecture} verify Corollary~\ref{cor:marks}(i)--(ii) as:
+\begin{quote}\small\ttfamily\raggedright
+theorem freeShiftF2Rel\_isTreeableCBER : IsTreeableCBER freeShiftF2Rel\\[0.3em]
+theorem freeShiftF2\_not\_borelReducible\_turingCantor :\\
+\hspace*{1em}$\neg$ BorelReducible freeShiftF2Rel turingEquivCantor\\[0.3em]
+theorem marks\_conjecture\_3\_15 \{$\alpha$ : Type\} [MeasurableSpace $\alpha$] [StandardBorelSpace $\alpha$]\\
+\hspace*{1em}\{E : $\alpha$ $\to$ $\alpha$ $\to$ Prop\}\\
+\hspace*{1em}(huniv : $\forall$ ($\beta$ : Type) [MeasurableSpace $\beta$] [StandardBorelSpace $\beta$]\\
+\hspace*{2em}(F : $\beta$ $\to$ $\beta$ $\to$ Prop), IsTreeableCBER F $\to$ BorelReducible F E) :\\
+\hspace*{1em}$\neg$ BorelReducible E turingEquivCantor
+\end{quote}
+
+\subsection{Module-by-module correspondence}
+
+Table~\ref{tab:modules} maps the mathematical components of Sections~\ref{sec:intro}--\ref{sec:decoding} to all $38$ Lean~4 modules in \texttt{TruthMines/Martin/}.
+Two minor formalization conveniences deserve note: \texttt{Reads.approx} (\texttt{Events}) uses outer-measure monotonicity and therefore omits carrying a separate measurability witness for the approximating set $E$ in its return type (even though its internal witness from \texttt{Reads.lookup} is measurable), and \texttt{cylinder\_poly} (\texttt{Spectrum}) produces the Walsh polynomial representation while the mean and Parseval identities $a_\emptyset = \mu(A)$ and $\sum a_d^2 = \mu(A)$ are derived inside \texttt{cylinder\_bound} (\texttt{Mixing}).
+Additionally, the module docstring of \texttt{Cofinality} (preserved untouched from the earlier $31$-module formalization of Theorem~\ref{thm:main}) mentions an external Lusin--Novikov and Martin deduction; at pinned commit \nolinkurl{4a9e0c891f045f37bafcacdfe7dee1a14b56e0a7}, Corollary~\ref{cor:marks}(i)--(ii) are instead completely formalized inside Lean~4 via modules \texttt{Games} through \texttt{MarksConjecture}.
+
+\begin{table}[htbp]
+\centering
+\caption{Correspondence between paper results and all $38$ Lean~4 modules in \texttt{TruthMines/Martin/} ($8{,}793$ lines total, $427$ compiled non-private theorem constants / $357$ explicit \texttt{theorem} declarations).}
+\label{tab:modules}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.10}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{1.65cm}>{\raggedright\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash}p{5.0cm}>{\raggedright\arraybackslash}p{4.85cm}@{}}
+\toprule
+\textbf{Paper section} & \textbf{Lean modules (lines)} & \textbf{Key declarations} & \textbf{Mathematical content} \\
+\midrule
+Section~\ref{sec:action} &
+\texttt{Walsh} (46), \texttt{Prefix} (94), \texttt{Events} (53), \texttt{Law} (63) &
+\texttt{X}, \texttt{fair}, \texttt{affine\_law}, \texttt{Reads.lookup}, \texttt{Reads.approx} &
+Three-row Cantor space, Haar measure, prefix lookup and cylinder approximation (Lemmas~\ref{lem:affine-law}--\ref{lem:prefix-approx}). \\
+Sections~\ref{sec:action}--\ref{sec:expansion} &
+\texttt{Tree} (97), \texttt{Signal} (58), \texttt{Free} (110), \texttt{Action} (131) &
+\texttt{idx}, \texttt{child}, \texttt{leading}, \texttt{Signal}, \texttt{compareAt}, \texttt{FreePart}, \texttt{action}, \texttt{action\_free} &
+Free group shifts, head packing, height signals, comparison maps, conull free part, free Borel action (Lemmas~\ref{lem:signal}--\ref{lem:free-part}, \ref{lem:leading}, Prop.~\ref{prop:action}). \\
+Section~\ref{sec:expansion} &
+\texttt{Harmonic} (87), \texttt{Spectrum} (82), \texttt{Bounds} (95) &
+\texttt{chi}, \texttt{orthogonal}, \texttt{bessel}, \texttt{cylinder\_poly}, \texttt{correlation} &
+Walsh characters, Bessel bound, cylinder polynomials, $k=4096$ correlation (Lemma~\ref{lem:bessel-cyl}, Prop.~\ref{prop:correlation}). \\
+Section~\ref{sec:expansion} &
+\texttt{Mixing} (143), \texttt{Children} (72) &
+\texttt{crowded}, \texttt{cylinder\_bound}, \texttt{child\_expansion}, \texttt{safe\_bound}, \texttt{safe\_children} &
+Crowded-set contraction $\mu(\Cr_{4096}(A)) \le \mu(A)/4$ and safe-set measure/branching bounds (Thm.~\ref{thm:expansion}, Prop.~\ref{prop:safe}). \\
+Section~\ref{sec:turing} &
+\texttt{Tapes} (112), \texttt{Oracle} (116), \texttt{Machines} (46), \texttt{Tag} (42), \texttt{Collect} (90), \texttt{Columns} (59) &
+\texttt{Valid}, \texttt{Below}, \texttt{index\_of\_below}, \texttt{tag\_degree}, \texttt{below\_of\_columns}, \texttt{Below.combine} &
+Finite-string programs, Borel index selection, column compilation, tagging invariance (Def.~\ref{def:valid}, Lemma~\ref{lem:tag-rows}). \\
+Section~\ref{sec:turing} &
+\texttt{RelativeRecursion} (74), \texttt{ReadOracle} (90), \texttt{Simulate} (100), \texttt{Minimize} (107), \texttt{Recurse} (95) &
+\texttt{oracle}, \texttt{Below.turing}, \texttt{Sim}, \texttt{Sim.rfind}, \texttt{simulate}, \texttt{below\_iff\_turing}, \texttt{same\_iff\_turing} &
+Bidirectional equivalence between \texttt{Below}/\texttt{SameDegree} and Mathlib's \texttt{TuringReducible} / \texttt{TuringEquivalent} (Prop.~\ref{prop:turing-equiv}). \\
+Section~\ref{sec:lookup} &
+\texttt{Fiber} (138), \texttt{Lookup} (107) &
+\texttt{atom\_ae}, \texttt{isolated\_inj}, \texttt{large\_tag}, \texttt{measurable\_factor}, \texttt{finite\_lookup}, \texttt{child\_lookup} &
+Conditional-distribution atomic tagging, Lusin--Suslin factorization, uniform $4096$-child lookup tables (Props.~\ref{prop:large-tag},~\ref{prop:child-lookup}, Lemmas~\ref{lem:factor}--\ref{lem:finite-lookup}). \\
+Section~\ref{sec:decoding} &
+\texttt{Vote} (82), \texttt{Decoder} (98), \texttt{Correct} (101), \texttt{Recover} (85), \texttt{Cofinality} (83) &
+\texttt{vote}, \texttt{few\_children}, \texttt{decode\_pr}, \texttt{Prepared.recovers}, \texttt{from\_rows}, \texttt{slice\_recovery}, \texttt{hits\_cone}, \texttt{free\_cone\_meeting} &
+Majority voting, primitive recursive branching decoder, almost-sure slice recovery, and proof of Theorem~\ref{thm:main} (Lemma~\ref{lem:vote}, Thms.~\ref{thm:decode}--\ref{thm:slice}). \\
+Section~\ref{sec:intro} (Cor.~\ref{cor:marks}) &
+\texttt{Games} (1,281), \texttt{Determinacy} (2,570) &
+\texttt{PrunedTree}, \texttt{closed\_determined}, \texttt{Covering}, \texttt{unravel\_closed}, \texttt{borel\_determined}, \texttt{borel\_determined\_cantor} &
+Gale--Stewart closed determinacy, $k$-coverings, inverse-limit coverings, and Martin's inductive proof of Borel determinacy on $2^\omega$. \\
+Section~\ref{sec:intro} (Cor.~\ref{cor:marks}) &
+\texttt{Cone} (265), \texttt{Saturation} (360) &
+\texttt{cantorOracle}, \texttt{martin\_borel\_cone}, \texttt{packCantor}, \texttt{martin\_borel\_cone\_X}, \texttt{evalProg}, \texttt{measurableSet\_\allowbreak{}turingSaturation} &
+Martin's Borel cone theorem on $2^\omega$ and $X$, Turing-degree-preserving packing $\Phi$, and direct Borel Turing saturation without Lusin--Novikov. \\
+Section~\ref{sec:intro} (Cor.~\ref{cor:marks}) &
+\texttt{FiniteFiber} (506), \texttt{Treeable} (925), \texttt{MarksConjecture} (130) &
+\texttt{sliceAction\_\allowbreak{}measurePreserving}, \texttt{finite\_fiber\_ae}, \texttt{borel\_cofinal\_\allowbreak{}image\_of\_reduction}, \texttt{IsTreeableCBER}, \texttt{freeShiftF2Rel\_\allowbreak{}isTreeableCBER}, \texttt{twoCopyRel\_\allowbreak{}le\_freeShiftF2}, \texttt{marks\_conjecture\_3\_15} &
+Mass-transport finite fibers, lexicographic Borel selector, Cayley-graph treeability, direct reduction $E_\rho \sqcup E_\rho \leB F(F_2, 2)$, and proof of Corollary~\ref{cor:marks}(i)--(ii). \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\FloatBarrier
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}
