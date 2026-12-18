@@ -4,7 +4,7 @@ import TruthMines.DihedralPoints.Congruence
 # Congruence invariance of the permitted primitive parameters
 -/
 
-open SquarefulTriples QuadraticAlgebra
+open TruthMines.Core.NumberTheory.Campana QuadraticAlgebra
 
 namespace DihedralPoints
 

@@ -6,7 +6,8 @@ import TruthMines.SphericalPoints.PeriodSize
 # Summing the primitive estimates over admissible classes
 -/
 
-open Finset SquarefulTriples
+open Finset
+open TruthMines.Core.NumberTheory.Campana (density_pos)
 open scoped Classical
 
 noncomputable section
@@ -26,7 +27,8 @@ lemma card_sum (hX : 0 < X) :
     ext u
     rw [mem_filter,f.point_iff hX,Region.primitive,mem_filter,f.domain.mem_cell hX]
     exact ⟨fun h => ⟨⟨h.2,h.1.2.2⟩,h.1.1⟩,
-      fun h => ⟨⟨h.2,(show f.val.residue u = z from h.1.1).symm ▸ (f.val.mem_classes.mp hz),h.1.2⟩,h.1.1⟩⟩
+      fun h => ⟨⟨h.2,(show f.val.residue u = z from h.1.1).symm ▸
+        (f.val.mem_classes.mp hz),h.1.2⟩,h.1.1⟩⟩
   rw [he]
 
 def main := #f.val.classes * f.domain.coefficient f.val.period

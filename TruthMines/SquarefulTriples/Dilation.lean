@@ -17,8 +17,8 @@ variable {f : Form} {X : ℝ} {d : ℕ}
 lemma clear_scale (f : Form) (v : Coord) (d : ℕ) :
     f.Clear (v.scale ((d : ℤ)^2)) ↔ d.Coprime f.weight ∧ f.Clear v := by
   simp only [Clear,Coord.scale,Int.natAbs_mul,Int.natAbs_pow,Int.natAbs_natCast,
-    Nat.coprime_mul_iff_left,Nat.coprime_pow_left_iff (by decide : 0 < 2),weight,
-    Nat.coprime_mul_iff_right]
+    Nat.coprime_mul_iff_left,Nat.coprime_pow_left_iff (by decide : 0 < 2),
+    TruthMines.Core.NumberTheory.Campana.Form.weight,Nat.coprime_mul_iff_right]
   tauto
 
 namespace Slope

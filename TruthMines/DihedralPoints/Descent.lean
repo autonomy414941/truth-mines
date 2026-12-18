@@ -8,7 +8,7 @@ The multiplier and its norm are bounded independently of the solution
 height. No factorization in the order is used.
 -/
 
-open SquarefulTriples QuadraticAlgebra
+open TruthMines.Core.NumberTheory.Campana QuadraticAlgebra
 
 noncomputable section
 

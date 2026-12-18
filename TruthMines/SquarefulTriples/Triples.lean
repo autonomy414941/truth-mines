@@ -13,11 +13,9 @@ noncomputable section
 
 namespace SquarefulTriples
 
-deriving instance DecidableEq for Form
-
-@[ext]
-lemma Form.ext {f g : Form} (ha : f.a = g.a) (hb : f.b = g.b) (hc : f.c = g.c) : f = g := by
-  cases f; cases g; congr
+namespace Form
+export TruthMines.Core.NumberTheory.Campana.Form (ext)
+end Form
 
 def key (t : RawTriple) : Form :=
   ⟨part t.1,part t.2.1,part t.2.2,part_pos _,part_pos _,part_pos _⟩

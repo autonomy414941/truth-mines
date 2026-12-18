@@ -1,6 +1,6 @@
 import TruthMines.SphericalPoints.EquationCount
-import TruthMines.SquarefulTriples.Triples
-import TruthMines.DihedralPoints.Canonical
+import TruthMines.Core.NumberTheory.Campana.Powerful
+import TruthMines.Core.NumberTheory.Campana.EllipseSieve
 import TruthMines.Core.NumberTheory.ABC.Effective.Statement
 
 /-!
@@ -11,8 +11,8 @@ triple belongs to a unique stratum indexed by three residual coefficients.
 -/
 
 open Finset TruthMines.Core.NumberTheory.ABC.Effective
-open DihedralPoints (Full Residual coeff root coeff_pos root_pos coeff_residual)
-open SquarefulTriples (Form)
+open TruthMines.Core.NumberTheory.Campana
+  (Form Full Residual coeff root coeff_pos root_pos coeff_residual decompose)
 open scoped Classical
 
 noncomputable section
@@ -73,8 +73,8 @@ lemma decode (h : t ∈ stratum s B f) :
   obtain ⟨⟨ha,hx,hy,hz⟩,_⟩ := mem_triples.mp ht
   have hc : 0 < t.2.2 := by have := ha.1; have := ha.2.2.1; omega
   simp only [encode,label,rootsOf,vec,Int.toNat_natCast]
-  exact Prod.ext (DihedralPoints.decompose (s.ppos _) ha.1 hx) (Prod.ext
-    (DihedralPoints.decompose (s.ppos _) ha.2.1 hy)
-    (DihedralPoints.decompose (s.ppos _) hc hz))
+  exact Prod.ext (decompose (s.ppos _) ha.1 hx) (Prod.ext
+    (decompose (s.ppos _) ha.2.1 hy)
+    (decompose (s.ppos _) hc hz))
 
 end SphericalPoints

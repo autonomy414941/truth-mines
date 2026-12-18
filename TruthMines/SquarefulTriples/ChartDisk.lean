@@ -70,7 +70,7 @@ theorem domain_limit {m : ℕ} {δ : ℝ} (hm : 0 < m)
   have ht := Planar.binary_limit hm hp (Nat.cast_pos (α := ℝ) |>.mpr hc)
     (by exact_mod_cast hx) (by exact_mod_cast hD) hdet
   have hwt : (f.cube.a : ℝ)*f.cube.b*f.cube.c = (f.weight : ℝ)^3 := by
-    simp [cube,weight,mul_pow]
+    simp [cube,TruthMines.Core.NumberTheory.Campana.Form.weight,mul_pow]
   rw [hwt] at ht
   apply ht.congr'
   filter_upwards with n

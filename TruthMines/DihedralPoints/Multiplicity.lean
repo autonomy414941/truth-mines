@@ -8,7 +8,7 @@ The denominator lemma puts every element of this torsor back in the
 same integer lattice.
 -/
 
-open SquarefulTriples Finset Polynomial
+open TruthMines.Core.NumberTheory.Campana Finset Polynomial
 open scoped Classical
 
 noncomputable section

@@ -30,8 +30,8 @@ private lemma root_cost (hC : 0 < C) (h : f.Coprime) (hf : f.Reduced)
           ((roots_bound hf.2.2 hw).trans (hc _ f.hc)) (by positivity) (by positivity))
         (by positivity) (by positivity)
     _ = _ := by
-      rw [weight,Nat.cast_mul,Nat.cast_mul,mul_rpow (by positivity) (by positivity),
-        mul_rpow (by positivity) (by positivity)]
+      rw [TruthMines.Core.NumberTheory.Campana.Form.weight,Nat.cast_mul,Nat.cast_mul,
+        mul_rpow (by positivity) (by positivity),mul_rpow (by positivity) (by positivity)]
       ring
 
 theorem cost (hε : 0 < ε) :
@@ -42,7 +42,8 @@ theorem cost (hε : 0 < ε) :
   have hh : (2:ℝ)^(#f.odds) ≤ C * f.weight^(ε/2) := by
     refine le_trans ?_ (hc _ f.weight_pos)
     have he : #f.odds ≤ #f.weight.primeFactors := card_le_card (erase_subset _ _)
-    exact (pow_le_pow_left₀ (by norm_num) (by norm_num : (2:ℝ) ≤ 4) _).trans (pow_le_pow_right₀ (by norm_num) he)
+    exact (pow_le_pow_left₀ (by norm_num) (by norm_num : (2:ℝ) ≤ 4) _).trans
+      (pow_le_pow_right₀ (by norm_num) he)
   calc
     _ ≤ C^3 * (f.weight:ℝ)^(ε/2) * (120 * (C * f.weight^(ε/2))) := by
       unfold factor

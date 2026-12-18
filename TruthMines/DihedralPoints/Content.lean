@@ -8,7 +8,7 @@ denominator. All common prime factors of the two reconstructed
 summands also divide this denominator.
 -/
 
-open SquarefulTriples QuadraticAlgebra
+open TruthMines.Core.NumberTheory.Campana QuadraticAlgebra
 
 namespace DihedralPoints
 

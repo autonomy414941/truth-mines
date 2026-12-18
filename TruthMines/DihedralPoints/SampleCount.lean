@@ -4,7 +4,7 @@ import TruthMines.DihedralPoints.Samples
 # Counting integral lifts by primitive samples
 -/
 
-open SquarefulTriples Finset
+open TruthMines.Core.NumberTheory.Campana Finset
 open scoped Classical
 
 noncomputable section

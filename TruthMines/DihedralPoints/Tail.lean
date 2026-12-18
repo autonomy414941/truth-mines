@@ -5,7 +5,8 @@ import TruthMines.AbcCounting.Results
 # Large coefficients from the uniform abc ratio estimate
 -/
 
-open Finset SquarefulTriples TruthMines.Core.NumberTheory.ABC.Effective AbcCounting Real
+open Finset TruthMines.Core.NumberTheory.Campana
+open TruthMines.Core.NumberTheory.ABC.Effective AbcCounting Real
 
 noncomputable section
 

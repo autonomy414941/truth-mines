@@ -32,9 +32,8 @@ lemma summable_coefficient : Summable Form.coefficient := by
 
 def constant : ℝ := ∑' f : Form, f.coefficient
 
-lemma square_squareful (n : ℕ) : Squareful (n^2) := by
-  intro p hp h
-  exact pow_dvd_pow_of_dvd (hp.dvd_of_dvd_pow h) _
+lemma square_squareful (n : ℕ) : Squareful (n^2) :=
+  TruthMines.Core.NumberTheory.Campana.full_power le_rfl n
 
 lemma pythagorean : Good (9,16,25) :=
   ⟨⟨by decide,by decide,by decide,by decide⟩,square_squareful 3,
@@ -48,18 +47,7 @@ theorem constant_pos : 0 < constant := by
     (summable_coefficient.le_tsum (key t) fun f _ => f.coefficient_nonneg)
 
 lemma fiber_card (B : ℝ) :
-    HasSum (fun f : Form => (#(f.fiber B) : ℝ)) (#(triples B) : ℝ) := by
-  let S := (triples B).image key
-  have he : #(triples B) = ∑ f ∈ S, #(f.fiber B) :=
-    card_eq_sum_card_fiberwise (f := key) (fun _ ht => mem_image_of_mem key ht)
-  rw [he,Nat.cast_sum]
-  apply hasSum_sum_of_ne_finset_zero
-  intro f hf
-  have h : f.fiber B = ∅ := by
-    apply eq_empty_of_forall_notMem
-    intro t ht
-    obtain ⟨ht,he'⟩ := mem_filter.mp ht
-    exact hf (mem_image.mpr ⟨t,ht,he'⟩)
-  simp [h]
+    HasSum (fun f : Form => (#(f.fiber B) : ℝ)) (#(triples B) : ℝ) :=
+  TruthMines.Core.NumberTheory.Campana.fiberwise_hasSum (triples B) key
 
 end SquarefulTriples
