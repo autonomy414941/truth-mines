@@ -292,3 +292,32 @@ For d=2, direct simulation agreed on all 4,096 four-run inputs
 with run sizes 5 through 12, plus sampled longer run sequences.
 The switch to bundles of unequal sizes, and the case where only
 the opposite letter can absorb at distance one, are not handled.
+
+## No universal fixed period for widths one and two
+
+**Argument and finite computation; not Lean or independently
+reviewed.** No one period works for every alternating-run automaton
+with seam widths one or two, run sizes at least four, and absorption
+by the lowest run's letter a.
+
+To see this, use a width-one chain with terminal run of letter c and
+length a multiple of the count s of c in the period. The sole exit
+from this terminal rotation is at its lower port under the other
+letter. Modulo s, the c-position in the rotation at the phases of the
+other letter must cover all possible initial residues; otherwise a
+residue survives forever. Thus every cyclic gap between successive
+occurrences of c must contain the other letter. Terminal runs of b
+and a are both possible, with respectively two and three alternating
+runs. The common period must therefore be strictly alternating.
+A width-two seam has one shared drop edge; the completed alternating
+product then has two cycles and just one absorbing mark, so neither
+cyclic phase resets it. Single-letter periods fail immediately on
+width-one chains.
+
+A phase-boundary implementation produced counterexamples for all
+4,095 cyclic representatives ending in a of length at most 12.
+Each witness has two or three runs, and direct reverse reachability
+of the actual period maps verified all witnesses separately. This
+computation was exploratory; the argument above has no length
+bound. It does not rule out bounded input-dependent period menus,
+adaptive switching, or a linear reset threshold.
