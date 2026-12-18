@@ -3,6 +3,7 @@ import TruthMines.SquarefreeBoxes.Samples
 /-! # The common modulus and the diameter of a cluster -/
 
 open Real Finset NumberField TruthMines.Core.NumberTheory.Arith
+  TruthMines.Core.NumberTheory.AdelicPlaceCharges
   TruthMines.Core.NumberTheory.Vojta.Geometry.ArithmeticJacobian
 
 noncomputable section
@@ -48,11 +49,11 @@ lemma Sample.arch (h : Sample p c x b g) (v : InfinitePlace ℚ) {H R : ℝ}
   apply add_le_add
   · rw [← nsmul_eq_mul, ← card_univ, ← sum_const, ← sum_neg_distrib]
     refine sum_le_sum fun i _ => ?_
-    rw [ord, AbcCounting.at_infinity, Rat.cast_natCast, abs_of_nonneg (Nat.cast_nonneg _)]
+    rw [ord, at_infinity, Rat.cast_natCast, abs_of_nonneg (Nat.cast_nonneg _)]
     exact neg_le_neg (log_le_log (Nat.cast_pos.mpr (h.pos _)) (hh _).2)
   · rw [← nsmul_eq_mul, ← card_univ, ← sum_const, ← sum_neg_distrib]
     refine sum_le_sum fun j _ => ?_
-    rw [ord, AbcCounting.at_infinity, Rat.cast_intCast]
+    rw [ord, at_infinity, Rat.cast_intCast]
     exact neg_le_neg (log_le_log (abs_pos.mpr (Int.cast_ne_zero.mpr (h.distinct j))) (hr j))
 
 end SquarefreeBoxes

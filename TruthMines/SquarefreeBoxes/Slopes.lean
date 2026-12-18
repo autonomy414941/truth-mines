@@ -3,6 +3,7 @@ import TruthMines.SquarefreeBoxes.Differences
 /-! # The polynomial chart at a prime of good reduction -/
 
 open Real Finset TruthMines.Core.NumberTheory.Arith
+  TruthMines.Core.NumberTheory.AdelicPlaceCharges
   TruthMines.Core.NumberTheory.Vojta.Geometry.ArithmeticJacobian
 
 noncomputable section

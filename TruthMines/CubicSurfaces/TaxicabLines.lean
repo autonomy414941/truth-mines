@@ -2,7 +2,7 @@ import TruthMines.CubicSurfaces.Fermat
 
 /-! # Excluding all lines in the positive nontrivial taxicab problem -/
 
-open Finset MvPolynomial
+open Finset MvPolynomial TruthMines.Core.NumberTheory.SurfaceSieve
 open scoped Classical
 noncomputable section
 namespace CubicSurfaces

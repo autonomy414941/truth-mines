@@ -1,4 +1,5 @@
-import TruthMines.CubicSurfaces.Projective
+import TruthMines.Core.NumberTheory.AdelicPlaceCharges
+import TruthMines.Core.NumberTheory.SurfaceSieve.ProjectiveTangent
 import Mathlib.FieldTheory.IsAlgClosed.Basic
 
 /-!
@@ -9,13 +10,15 @@ Every smooth del Pezzo surface `X` of degree `2` over `ℚ` admits an anticanoni
 `F ∈ ℤ[X₀, X₁, X₂]` is a homogeneous quartic form whose plane branch locus `{F = 0} ⊂ ℙ²`
 is smooth over `ℚ̄`.
 
-We encode an integral tuple `(x₀, x₁, x₂, y)` as `x : CubicSurfaces.Point` (`Fin 4 → ℤ`)
+We encode an integral tuple `(x₀, x₁, x₂, y)` as `x : Point` (`Fin 4 → ℤ`)
 with `x 0 = x₀`, `x 1 = x₁`, `x 2 = y` (weight `2`), and `x 3 = x₂` (weight `1`), so that
-the affine base projection `CubicSurfaces.proj x = (x₀ / x₂, x₁ / x₂)` matches the
-`CubicSurfaces` sieve infrastructure directly.
+the affine base projection `proj x = (x₀ / x₂, x₁ / x₂)` matches the shared
+`SurfaceSieve` infrastructure directly.
 -/
 
-open Real Finset Filter MvPolynomial CubicSurfaces
+open Real Finset Filter MvPolynomial NumberField
+  TruthMines.Core.NumberTheory.AdelicPlaceCharges
+  TruthMines.Core.NumberTheory.SurfaceSieve
   TruthMines.Core.NumberTheory.Arith
   TruthMines.Core.NumberTheory.Arith.Gauge
 open scoped Classical
@@ -24,7 +27,6 @@ noncomputable section
 namespace TruthMines.DelPezzoDegreeTwo
 
 abbrev QuarticForm := MvPolynomial (Fin 3) ℤ
-abbrev RatForm3 := MvPolynomial (Fin 3) ℚ
 abbrev Perm3 := Equiv.Perm (Fin 3)
 
 /-- Embedding of the three weight-`1` base slots `(0, 1, 3)` into `Fin 4`. -/
@@ -348,14 +350,8 @@ lemma BaseSmall.perm {B : ℕ} {x : Point} (hb : BaseSmall B x) (e : Perm3) :
   exact hb (e.symm i)
 
 lemma SmoothQuartic.perm {F : QuarticForm} (hs : SmoothQuartic F) (e : Perm3) :
-    SmoothQuartic (rename e F) := by
-  intro u hu
-  have he : u ∘ e = 0 := by
-    refine hs _ fun j => ?_
-    have hh := hu (e j)
-    rwa [pderiv_rename e.injective, qValue_rename] at hh
-  ext j
-  simpa using congrFun he (e.symm j)
+    SmoothQuartic (rename e F) :=
+  ProjectiveSmooth.perm hs e
 
 lemma OffExceptional.perm {F : QuarticForm} {x : Point}
     (ho : OffExceptional F x) (e : Perm3) :
@@ -468,115 +464,14 @@ lemma choose_lifts_dp2 {F : QuarticForm} (h : F.IsHomogeneous 4)
   rw [baseFrame_rat x (hchart x hx).1] at hq
   simpa [φ, ← hfst] using hq
 
-/-- Embed `Fin 3` into the first three slots `(0, 1, 2)` of `Fin 4` for `UnitBox` transfer. -/
-private def slot3 : Fin 3 → Fin 4 := ![0, 1, 2]
-
-/-- Unit polydisc in `ℚ³` at a place `v`. -/
-def UnitBox3 (v : Place ℚ) (u : Fin 3 → ℚ) : Prop :=
-  ∀ j : Fin 3, v.abv (u j) ≤ 1
-
-/-- Uniform Nullstellensatz lower bound for the three partial derivatives of a smooth
-plane quartic on the unit sphere at every place of `ℚ`. -/
-structure LossDP2 (F : QuarticForm) where
-  e : Place ℚ → ℝ
-  light : Light e
-  nonneg : ∀ v, 0 ≤ e v
-  bound : ∀ (v : Place ℚ) (u : Fin 3 → ℚ), UnitBox3 v u → (∃ i : Fin 3, v.abv (u i) = 1) →
-    ∃ j : Fin 3, exp (-e v) ≤ v.abv (qValue (pderiv j F) u)
-
-private lemma alg_eval3 (p : QuarticForm) {L : Type} [Field L] [CharZero L] (u : Fin 3 → L) :
-    aeval u (MvPolynomial.map (Int.castRingHom ℚ) p) = qValue p u := by
-  unfold qValue
-  induction p using MvPolynomial.induction_on with
-  | C a => simp
-  | add p r hp hr => simp only [map_add, hp, hr]
-  | mul_X p i hp => simp only [map_mul, map_X, aeval_X, eval_X, hp]
-
-private def partials3 (F : QuarticForm) (j : Fin 3) : RatForm3 :=
-  MvPolynomial.map (Int.castRingHom ℚ) (pderiv j F)
-
-private lemma SmoothQuartic.coordinate {F : QuarticForm} (h : SmoothQuartic F) (r : Fin 3) :
-    ∃ k : ℕ, (X r : RatForm3) ^ k ∈ Ideal.span (Set.range (partials3 F)) := by
-  change X r ∈ (Ideal.span (Set.range (partials3 F))).radical
-  rw [← vanishingIdeal_zeroLocus_eq_radical (K := AlgebraicClosure ℚ), mem_vanishingIdeal_iff]
-  intro u hu
-  have he : u = 0 := by
-    refine h u fun j => ?_
-    rw [← alg_eval3]
-    exact mem_zeroLocus_iff.mp hu _ (Ideal.subset_span (Set.mem_range_self j))
-  rw [aeval_X, he]
-  rfl
-
-theorem SmoothQuartic.loss {F : QuarticForm} (h : SmoothQuartic F) : Nonempty (LossDP2 F) := by
-  choose k hk using h.coordinate
-  let g4 : Fin 4 → RatForm := fun j =>
-    if hj : j.val < 3 then rename slot3 (partials3 F ⟨j.val, hj⟩) else 0
-  have hspan (r : Fin 3) :
-      (X (slot3 r) : RatForm) ^ k r ∈ Ideal.span (Set.range g4) := by
-    have hr : rename slot3 ((X r : RatForm3) ^ k r) ∈
-        Ideal.map (rename slot3) (Ideal.span (Set.range (partials3 F))) :=
-      Ideal.mem_map_of_mem _ (hk r)
-    rw [Ideal.map_span] at hr
-    have hsub : (rename slot3 '' Set.range (partials3 F)) ⊆ Set.range g4 := by
-      rintro _ ⟨_, ⟨j, rfl⟩, rfl⟩
-      refine ⟨slot3 j, ?_⟩
-      fin_cases j <;> simp [g4, slot3]
-    simpa [map_pow, rename_X] using Ideal.span_mono hsub hr
-  choose C hC hc using fun r => ideal_bound g4 (hspan r)
-  let e (v : Place ℚ) := ∑ r : Fin 3, |C r v|
-  have hl : Light e := light_sum (f := fun r v => |C r v|) (fun r _ => (hC r).abs)
-  refine ⟨⟨e, hl, fun _ => sum_nonneg fun _ _ => abs_nonneg _, ?_⟩⟩
-  rintro v u hu ⟨r, hr⟩
-  let u4 : Vec ℚ := ![u 0, u 1, u 2, 0]
-  have hu4 : UnitBox v u4 := by
-    intro j
-    fin_cases j
-    · exact hu 0
-    · exact hu 1
-    · exact hu 2
-    · change v.abv 0 ≤ 1
-      rw [map_zero]
-      norm_num
-  have hcomp : u4 ∘ slot3 = u := by
-    ext j
-    fin_cases j <;> rfl
-  have he : C r v ≤ e v := (le_abs_self _).trans
-    (single_le_sum (f := fun i => |C i v|) (fun _ _ => abs_nonneg _) (mem_univ r))
-  obtain ⟨j, _, hj⟩ := exists_max_image univ
-    (fun i : Fin 3 => v.abv (qValue (pderiv i F) u)) univ_nonempty
-  refine ⟨j, ?_⟩
-  by_contra! hlt
-  let a := (v.abv (qValue (pderiv j F) u) + exp (-e v)) / 2
-  have hp : 0 < a := by
-    have := v.abv.nonneg (qValue (pderiv j F) u)
-    unfold a
-    positivity
-  have ha : a < exp (-e v) := by unfold a; linarith
-  have hh := hc r v u4 hu4 (log a) (fun l => by
-    rw [exp_log hp]
-    fin_cases l
-    · simpa [g4, partials3, eval_rename, hcomp, qValue] using
-        (hj 0 (mem_univ _)).trans (by unfold a; linarith)
-    · simpa [g4, partials3, eval_rename, hcomp, qValue] using
-        (hj 1 (mem_univ _)).trans (by unfold a; linarith)
-    · simpa [g4, partials3, eval_rename, hcomp, qValue] using
-        (hj 2 (mem_univ _)).trans (by unfold a; linarith)
-    · simp [g4, hp.le])
-  have hu4_r : v.abv (u4 (slot3 r)) = 1 := by
-    rw [show u4 (slot3 r) = (u4 ∘ slot3) r from rfl, hcomp]
-    exact hr
-  rw [map_pow, eval_X, map_pow, hu4_r, one_pow, one_le_exp_iff] at hh
-  have : log a < -e v := (log_lt_iff_lt_exp hp).mpr ha
-  linarith
-
 lemma quartic_unitBox_fin_le (F : QuarticForm) (w : FinPlace ℚ)
-    {u : Fin 3 → ℚ} (hu : UnitBox3 w.place u) :
+    {u : Fin 3 → ℚ} (hu : UnitBox w.place u) :
     w.abv (qValue F u) ≤ 1 := by
   unfold qValue
   induction F using MvPolynomial.induction_on with
   | C a =>
     simp only [map_C, eval_C, Int.coe_castRingHom]
-    exact SquarefreeBoxes.int_le w a
+    exact int_le w a
   | add p q hp hq =>
     rw [map_add, map_add]
     exact (FinPlace.isNonarchimedean w _ _).trans (max_le hp hq)
@@ -584,13 +479,13 @@ lemma quartic_unitBox_fin_le (F : QuarticForm) (w : FinPlace ℚ)
     rw [map_mul, map_X, map_mul, eval_X, map_mul]
     exact (mul_le_of_le_one_right (w.abv.nonneg _) (hu j)).trans hp
 
-lemma quartic_unitBox_inf_le (F : QuarticForm) (w : NumberField.InfinitePlace ℚ)
-    {u : Fin 3 → ℚ} (hu : UnitBox3 (Place.inf w) u) :
+lemma quartic_unitBox_inf_le (F : QuarticForm) (w : InfinitePlace ℚ)
+    {u : Fin 3 → ℚ} (hu : UnitBox (Place.inf w) u) :
     (Place.inf w).abv (qValue F u) ≤ (quarticSumCoeff F : ℝ) ^ 2 := by
-  rw [AbcCounting.at_infinity]
+  rw [at_infinity]
   have hu_abs (j : Fin 3) : |(u j : ℝ)| ≤ 1 := by
     have h1 : (Place.inf w).abv (u j) ≤ 1 := hu j
-    rwa [AbcCounting.at_infinity] at h1
+    rwa [at_infinity] at h1
   conv_lhs =>
     unfold qValue
     rw [F.as_sum, map_sum, map_sum, Rat.cast_sum]
@@ -622,95 +517,6 @@ lemma quartic_unitBox_inf_le (F : QuarticForm) (w : NumberField.InfinitePlace �
         nlinarith
 
 /-! ## A smooth plane quartic contains no line; bounding the `y = 0` branch locus -/
-
-private lemma coeff_top_mul {R : Type} [CommRing R] {p q : Polynomial R} {a b : ℕ}
-    (hp : ∀ k, a < k → p.coeff k = 0) (hq : ∀ k, b < k → q.coeff k = 0) :
-    (p * q).coeff (a + b) = p.coeff a * q.coeff b := by
-  rw [Polynomial.coeff_mul, Finset.sum_eq_single (a, b)]
-  · rintro ⟨i, j⟩ hij hne
-    rw [Finset.mem_antidiagonal] at hij
-    by_cases hi : a < i
-    · simp [hp i hi]
-    · have hj : b < j := by
-        have hne' : i ≠ a := fun h => hne (Prod.ext h (by omega))
-        omega
-      simp [hq j hj]
-  · simp
-
-private lemma linear_pow_top {R : Type} [CommRing R] (α β : R) (n : ℕ) :
-    (∀ k, n < k → ((Polynomial.C α + Polynomial.X * Polynomial.C β) ^ n).coeff k = 0) ∧
-      ((Polynomial.C α + Polynomial.X * Polynomial.C β) ^ n).coeff n = β ^ n := by
-  have hℓ_le1 : (Polynomial.C α + Polynomial.X * Polynomial.C β).natDegree ≤ 1 := by
-    refine (Polynomial.natDegree_add_le _ _).trans
-      (max_le (by rw [Polynomial.natDegree_C]; omega) ?_)
-    exact Polynomial.natDegree_mul_le.trans
-      (by rw [Polynomial.natDegree_C, add_zero]; exact Polynomial.natDegree_X_le)
-  induction n with
-  | zero =>
-    refine ⟨fun k hk => ?_, by simp⟩
-    rw [pow_zero, Polynomial.coeff_one]
-    exact ite_eq_right hk.ne'
-  | succ n ih =>
-    let ℓ : Polynomial R := Polynomial.C α + Polynomial.X * Polynomial.C β
-    have hℓ_deg : ∀ k, 1 < k → ℓ.coeff k = 0 := fun k hk =>
-      Polynomial.coeff_eq_zero_of_natDegree_lt (hℓ_le1.trans_lt hk)
-    have hℓ_one : ℓ.coeff 1 = β := by simp [ℓ]
-    refine ⟨fun k hk => ?_, ?_⟩
-    · have hd : (ℓ ^ (n + 1)).natDegree ≤ n + 1 := by
-        refine Polynomial.natDegree_pow_le.trans ?_
-        have hmul := Nat.mul_le_mul_left (n + 1) hℓ_le1
-        dsimp [ℓ]
-        omega
-      exact Polynomial.coeff_eq_zero_of_natDegree_lt (hd.trans_lt hk)
-    · rw [pow_succ, coeff_top_mul ih.1 hℓ_deg, ih.2, hℓ_one, pow_succ]
-
-lemma restrictLine_top_coeff {R : Type} [Field R] {H : Form} {n : ℕ}
-    (hH : H.IsHomogeneous n) (u v : Vec R) :
-    (restrictLine u v H).coeff n = value H v := by
-  conv_lhs => rw [H.as_sum, map_sum]
-  conv_rhs => unfold value; rw [H.as_sum, map_sum, map_sum]
-  rw [Polynomial.finsetSum_coeff]
-  refine sum_congr rfl fun m hm => ?_
-  have hdeg : m 0 + m 1 + m 2 + m 3 = n := by
-    have hd := hH.degree_eq_sum_deg_support hm
-    rw [sum_subset (subset_univ m.support) (fun i _ hi => Finsupp.notMem_support_iff.mp hi),
-      Fin.sum_univ_four] at hd
-    exact hd.symm
-  rw [restrictLine, eval₂Hom_monomial, RingHom.comp_apply, Polynomial.coeff_C_mul,
-    Finsupp.prod_fintype _ _ (by simp), Fin.prod_univ_four,
-    map_monomial, eval_monomial, Int.coe_castRingHom,
-    Finsupp.prod_fintype _ _ (by simp), Fin.prod_univ_four]
-  congr 1
-  let ℓ (i : Fin 4) := Polynomial.C (u i) + Polynomial.X * Polynomial.C (v i)
-  have h01 := coeff_top_mul (linear_pow_top (u 0) (v 0) (m 0)).1
-    (linear_pow_top (u 1) (v 1) (m 1)).1
-  have h01_deg : ∀ k, m 0 + m 1 < k → (ℓ 0 ^ m 0 * ℓ 1 ^ m 1).coeff k = 0 := by
-    intro k hk
-    rw [Polynomial.coeff_mul]
-    refine sum_eq_zero fun p hp => ?_
-    rw [Finset.mem_antidiagonal] at hp
-    by_cases h1 : m 0 < p.1
-    · dsimp [ℓ]; rw [(linear_pow_top (u 0) (v 0) (m 0)).1 p.1 h1, zero_mul]
-    · dsimp [ℓ]; rw [(linear_pow_top (u 1) (v 1) (m 1)).1 p.2 (by omega), mul_zero]
-  have h012 := coeff_top_mul h01_deg (linear_pow_top (u 2) (v 2) (m 2)).1
-  have h012_deg : ∀ k, m 0 + m 1 + m 2 < k →
-      (ℓ 0 ^ m 0 * ℓ 1 ^ m 1 * ℓ 2 ^ m 2).coeff k = 0 := by
-    intro k hk
-    rw [Polynomial.coeff_mul]
-    refine sum_eq_zero fun p hp => ?_
-    rw [Finset.mem_antidiagonal] at hp
-    by_cases h1 : m 0 + m 1 < p.1
-    · rw [h01_deg p.1 h1, zero_mul]
-    · dsimp [ℓ]; rw [(linear_pow_top (u 2) (v 2) (m 2)).1 p.2 (by omega), mul_zero]
-  have h0123 := coeff_top_mul h012_deg (linear_pow_top (u 3) (v 3) (m 3)).1
-  rw [← hdeg]
-  change (ℓ 0 ^ m 0 * ℓ 1 ^ m 1 * ℓ 2 ^ m 2 * ℓ 3 ^ m 3).coeff
-    (m 0 + m 1 + m 2 + m 3) = _
-  rw [h0123, h012, h01,
-    (linear_pow_top (u 0) (v 0) (m 0)).2,
-    (linear_pow_top (u 1) (v 1) (m 1)).2,
-    (linear_pow_top (u 2) (v 2) (m 2)).2,
-    (linear_pow_top (u 3) (v 3) (m 3)).2]
 
 lemma smoothQuartic_no_line {F : QuarticForm} (h : F.IsHomogeneous 4) (hs : SmoothQuartic F)
     {u v : Vec ℚ} (hu3 : u 3 = 1) (hv2 : v 2 = 0) (hv3 : v 3 = 0)

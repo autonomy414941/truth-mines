@@ -10,6 +10,7 @@ at any subset of the samples.
 -/
 
 open Polynomial TruthMines.Core.NumberTheory.Arith
+  TruthMines.Core.NumberTheory.AdelicPlaceCharges
   TruthMines.Core.NumberTheory.Vojta.Geometry.ArithmeticJacobian
 noncomputable section
 namespace SquarefreeBoxes

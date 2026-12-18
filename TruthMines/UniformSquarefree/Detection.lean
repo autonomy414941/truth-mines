@@ -9,7 +9,8 @@ m loses at most gcd(m,D), where D combines the content and the auxiliary
 Bézout identity. All remaining powers divide V with their full exponent.
 -/
 
-open Polynomial Real SquarefreeBoxes TruthMines.Core.NumberTheory.Arith
+open Polynomial Real SquarefreeBoxes TruthMines.Core.NumberTheory.AdelicPlaceCharges
+  TruthMines.Core.NumberTheory.Arith
   TruthMines.Core.NumberTheory.Vojta.Geometry.ArithmeticJacobian
 noncomputable section
 namespace UniformSquarefree

@@ -1,5 +1,6 @@
 import TruthMines.AbcDensity.ConicArc
 import TruthMines.AbcDensity.SmallRadicals
+import TruthMines.Core.NumberTheory.AdelicPlaceCharges
 
 /-!
 # Counting primitive points with fixed coefficients
@@ -10,6 +11,7 @@ averaging over coefficients instead of using a pointwise estimate.
 -/
 
 open Filter Real Finset AbcCounting TruthMines.Core.NumberTheory.ABC.Effective
+  TruthMines.Core.NumberTheory.AdelicPlaceCharges
 
 noncomputable section
 

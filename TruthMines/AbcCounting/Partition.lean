@@ -33,35 +33,6 @@ lemma defect_le {t : RawTriple} (ht : Admissible t) : defect t ≤ 2 * log t.2.2
   norm_num at hl
   linarith
 
-lemma bin_bound {α : Type} (s : Finset α) (f : α → ℝ)
-    {r w : ℝ} (hr : 0 < r) (hw : 0 ≤ w) (hf : ∀ i ∈ s, f i ∈ Set.Icc 0 w)
-    {B : ℕ} (h : ∀ t ⊆ s, (∀ i ∈ t, ∀ j ∈ t, |f i - f j| ≤ r) → #t ≤ B) :
-    (#s : ℝ) ≤ (w / r + 1) * B := by
-  let k (i) := ⌊f i / r⌋₊
-  let N := ⌊w / r⌋₊ + 1
-  have hk : Set.MapsTo k s (range N) := fun i hi => mem_range.mpr
-    (Nat.lt_succ_of_le (Nat.floor_mono (div_le_div_of_nonneg_right (hf i hi).2 hr.le)))
-  have hb : #s ≤ N * B := by
-    rw [card_eq_sum_card_fiberwise hk]
-    apply (sum_le_sum (g := fun _ => B) ?_).trans
-    · simp
-    intro b _
-    refine h _ (filter_subset _ _) ?_
-    have hb' (i) (hi : i ∈ s.filter fun t => k t = b) :
-        (b : ℝ) * r ≤ f i ∧ f i < (b + 1 : ℝ) * r := by
-      obtain ⟨hi, hki⟩ := mem_filter.mp hi
-      rw [← hki]
-      exact ⟨(le_div_iff₀ hr).mp (Nat.floor_le (div_nonneg (hf i hi).1 hr.le)),
-        (div_lt_iff₀ hr).mp (Nat.lt_floor_add_one _)⟩
-    intro i hi j hj
-    rw [abs_le]
-    constructor <;> linarith only [(hb' i hi).1, (hb' i hi).2, (hb' j hj).1, (hb' j hj).2]
-  refine (show (#s : ℝ) ≤ (N : ℝ) * B by exact_mod_cast hb).trans ?_
-  apply mul_le_mul_of_nonneg_right _ (Nat.cast_nonneg _)
-  unfold N
-  rw [Nat.cast_add, Nat.cast_one]
-  exact add_le_add_left (Nat.floor_le (div_nonneg hw hr.le)) _
-
 /-- A logarithmic coordinate measuring the distance to the closer endpoint
 when the smaller addend comes first. -/
 def position (t : RawTriple) : ℝ := -log (frac t : ℝ)

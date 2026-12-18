@@ -1,4 +1,5 @@
 import TruthMines.AbcCounting.Partition
+import TruthMines.Core.NumberTheory.AdelicPlaceCharges
 
 /-!
 # An area bound for triples with prescribed divisors
@@ -10,6 +11,7 @@ far from the diagonal.
 -/
 
 open Real Finset AbcCounting TruthMines.Core.NumberTheory.ABC.Effective
+  TruthMines.Core.NumberTheory.AdelicPlaceCharges
 
 noncomputable section
 

@@ -1,4 +1,5 @@
 import TruthMines.AbcCounting.Partition
+import TruthMines.Core.NumberTheory.AdelicPlaceCharges
 
 /-!
 # Uniform upper bounds from the cluster estimate
@@ -9,6 +10,7 @@ triples, including both orders of the addends.
 -/
 
 open Real Finset TruthMines.Core.NumberTheory.ABC.Effective
+  TruthMines.Core.NumberTheory.AdelicPlaceCharges
 
 noncomputable section
 

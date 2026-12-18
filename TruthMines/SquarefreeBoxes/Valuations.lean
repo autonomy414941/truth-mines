@@ -1,5 +1,5 @@
 import TruthMines.SquarefreeBoxes.Inequality
-import TruthMines.AbcCounting.Charges
+import TruthMines.Core.NumberTheory.AdelicPlaceCharges
 
 /-!
 # Local gains from triangular polynomial charts
@@ -10,12 +10,11 @@ entire chart.
 -/
 
 open Real Finset TruthMines.Core.NumberTheory.Arith
+  TruthMines.Core.NumberTheory.AdelicPlaceCharges
   TruthMines.Core.NumberTheory.Vojta.Geometry.ArithmeticJacobian
 
 noncomputable section
 namespace SquarefreeBoxes
-
-def ord (v : Place ℚ) (x : ℚ) := -log (v.abv x)
 
 variable {σ ι : Type}
 
@@ -48,43 +47,5 @@ lemma Smooth.log_jac (h : Smooth q z) (v : Place ℚ) :
       map_inv₀, log_inv, ord, ord, sub_neg_eq_add]
 
 end
-
-lemma int_le (v : FinPlace ℚ) (m : ℤ) : v.abv m ≤ 1 :=
-  IsNonarchimedean.apply_intCast_le_one (by simp) (map_one _) (fun x => by simp) v.isNonarchimedean
-
-lemma ord_nat (v : FinPlace ℚ) (m : ℕ) : 0 ≤ ord v.place m :=
-  neg_nonneg.mpr (log_nonpos (v.abv.nonneg _) (AbcCounting.nat_le v m))
-
-lemma ord_dvd (v : FinPlace ℚ) {m n : ℤ} (hn : n ≠ 0) (hd : m ∣ n) :
-    ord v.place m ≤ ord v.place n := by
-  obtain ⟨k, rfl⟩ := hd
-  refine neg_le_neg (log_le_log (v.abv.pos (Int.cast_ne_zero.mpr hn)) ?_)
-  rw [Int.cast_mul, map_mul]
-  exact mul_le_of_le_one_right (v.abv.nonneg _) (int_le v k)
-
-lemma ord_square (v : FinPlace ℚ) {g : ℕ} {n : ℤ} (hn : n ≠ 0) (hd : (g : ℤ)^2 ∣ n) :
-    2 * ord v.place g ≤ ord v.place n := by
-  refine le_trans ?_ (ord_dvd v hn hd)
-  simp [ord, map_pow, log_pow]
-
-lemma step_le_ord (v : FinPlace ℚ) {g : ℕ} (hg : 0 < g) (hne : v.abv g ≠ 1) :
-    step v.place ≤ ord v.place g := by
-  rw [step_eq_log]
-  exact AbcCounting.log_step_le v (Nat.cast_ne_zero.mpr hg.ne')
-    ((AbcCounting.nat_le v g).lt_of_ne hne)
-
-lemma unit_coprime (v : FinPlace ℚ) {g : ℕ} {z : ℤ} (hc : IsCoprime (g : ℤ) z)
-    (hne : v.abv g ≠ 1) : v.abv z = 1 := by
-  obtain ⟨a,b,h⟩ := hc
-  by_contra hn
-  have h' : (a : ℚ) * g + (b : ℚ) * z = 1 := by exact_mod_cast h
-  have hle := v.isNonarchimedean ((a : ℚ) * g) ((b : ℚ) * z)
-  rw [h',map_one,map_mul,map_mul] at hle
-  apply hle.not_gt
-  exact max_lt
-    ((mul_le_of_le_one_left (v.abv.nonneg _) (int_le v a)).trans_lt
-      ((AbcCounting.nat_le v g).lt_of_ne hne))
-    ((mul_le_of_le_one_left (v.abv.nonneg _) (int_le v b)).trans_lt
-      ((int_le v z).lt_of_ne hn))
 
 end SquarefreeBoxes

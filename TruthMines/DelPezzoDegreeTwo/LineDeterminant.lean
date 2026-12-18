@@ -1,4 +1,5 @@
 import TruthMines.DelPezzoDegreeTwo.Model
+import TruthMines.Core.NumberTheory.SurfaceSieve.ShearedJacobian
 import Mathlib.Algebra.Polynomial.FieldDivision
 import Mathlib.LinearAlgebra.Dimension.Finrank
 import Mathlib.LinearAlgebra.Matrix.ToLin
@@ -32,7 +33,7 @@ plane curve `p ∈ ℚ[U, V]` of bounded degree `≤ d`:
    mod-`q` class by `≤ 4 d` points.
 -/
 
-open Real Finset Filter MvPolynomial CubicSurfaces
+open Real Finset Filter MvPolynomial TruthMines.Core.NumberTheory.SurfaceSieve
 open scoped Classical
 noncomputable section
 
@@ -40,57 +41,28 @@ namespace TruthMines.DelPezzoDegreeTwo
 
 /-! ## Separating linear label with `y`-invertibility guard -/
 
-def labelDP2 (X K : ℕ) (x : Point) : Label :=
-  ⟨x 0 + slope X K * x 1, x 3, x 2⟩
+abbrev labelDP2 (X K : ℕ) (x : Point) : Label :=
+  slopeLabel (fun z => z 2) X K x
 
 def labelCostDP2 (K : ℕ) (F : QuarticForm) : ℕ :=
   max (3 * K + quarticSumCoeff F) (4 * K + 3)
-
-lemma labelDP2_det_expand (X K : ℕ) (x y : Point) :
-    (labelDP2 X K x).det (labelDP2 X K y) =
-      cross (zeroTwo x) (zeroTwo y) 0 + slope X K * cross (zeroTwo x) (zeroTwo y) 1 := by
-  simp only [labelDP2, Label.det, cross]
-  dsimp [zeroTwo]
-  ring
-
-lemma labelDP2_det_ne {F : QuarticForm} {X K : ℕ} (hX : 3 ≤ X)
-    {x y : Point} (hx : ChartDP2 F (X ^ K) x) (hy : ChartDP2 F (X ^ K) y)
-    (hne : proj x ≠ proj y) :
-    (labelDP2 X K x).det (labelDP2 X K y) ≠ 0 := by
-  intro he
-  rw [labelDP2_det_expand, add_eq_zero_iff_eq_neg] at he
-  have hsmx : Small (X ^ K) (zeroTwo x) := zeroTwo_small hx.small
-  have hsmy : Small (X ^ K) (zeroTwo y) := zeroTwo_small hy.small
-  have ha : cross (zeroTwo x) (zeroTwo y) 1 = 0 := by
-    by_contra hn
-    have hl := cross_bound hsmx hsmy 0
-    rw [he, Int.natAbs_neg, Int.natAbs_mul,
-      show slope X K = (X : ℤ) ^ (2 * K + 1) from rfl,
-      Int.natAbs_pow, Int.natAbs_natCast, pow_succ'] at hl
-    have hpos : 0 < X := by omega
-    exact (not_lt_of_ge ((Nat.le_mul_of_pos_right _ (Int.natAbs_pos.mpr hn)).trans hl))
-      (Nat.mul_lt_mul_of_pos_right hX (by positivity))
-  rw [ha, mul_zero, neg_zero] at he
-  have hw : (x 3 : ℚ) ≠ 0 := by exact_mod_cast hx.last
-  have hw' : (y 3 : ℚ) ≠ 0 := by exact_mod_cast hy.last
-  have hh (i : Fin 2) (hc : cross (zeroTwo x) (zeroTwo y) (ax i) = 0) :
-      proj x i = proj y i := by
-    fin_cases i <;>
-    · simp only [proj, frame, cross, ax] at hc ⊢
-      dsimp [zeroTwo] at hc
-      exact (div_eq_div_iff hw hw').mpr (by exact_mod_cast sub_eq_zero.mp hc)
-  exact hne (funext fun i => by fin_cases i; exact hh 0 he; exact hh 1 ha)
 
 lemma labelDP2_good {F : QuarticForm} (h : F.IsHomogeneous 4) {X K : ℕ} (hX : 3 ≤ X)
     {s : Finset Point} (hs : ∀ x ∈ s, ChartDP2 F (X ^ K) x) (hi : Set.InjOn proj s) :
     Good X (labelCostDP2 K F) (labelDP2 X K) s := by
   have hpos : 0 < X := by omega
+  have hdet_eq (x y : Point) :
+      (labelDP2 X K x).det (labelDP2 X K y) =
+        cross (zeroTwo x) (zeroTwo y) 0 + slope X K * cross (zeroTwo x) (zeroTwo y) 1 := by
+    rw [slopeLabel_det]
+    simp [cross, zeroTwo]
   constructor
   · intro x hx
     have hcx := hs x hx
     refine ⟨mul_ne_zero hcx.last hcx.y_ne, ?_⟩
     refine le_trans ?_ (Nat.pow_le_pow_right hpos (le_max_left _ _))
-    rw [Label.guard, labelDP2, Int.natAbs_mul]
+    rw [show (labelDP2 X K x).guard = x 3 * x 2 by simp [labelDP2, slopeLabel, Label.guard],
+      Int.natAbs_mul]
     have hx3 : (x 3).natAbs ≤ X ^ K := hcx.small 2
     have hx2 : (x 2).natAbs ≤ quarticSumCoeff F * (X ^ K) ^ 2 :=
       y_natAbs_le h hcx.small hcx.surface
@@ -108,25 +80,14 @@ lemma labelDP2_good {F : QuarticForm} (h : F.IsHomogeneous 4) {X K : ℕ} (hX : 
   · intro x hx y hy hn
     have hcx := hs x hx
     have hcy := hs y hy
-    refine ⟨labelDP2_det_ne hX hcx hcy (fun e => hn (hi hx hy e)), ?_⟩
-    refine le_trans ?_ (Nat.pow_le_pow_right hpos (le_max_right _ _))
-    rw [labelDP2_det_expand]
-    have hb (i : Fin 4) := cross_bound (zeroTwo_small hcx.small) (zeroTwo_small hcy.small) i
-    refine (Int.natAbs_add_le _ _).trans ?_
-    rw [Int.natAbs_mul, show slope X K = (X : ℤ) ^ (2 * K + 1) from rfl,
-      Int.natAbs_pow, Int.natAbs_natCast]
-    have he (i : Fin 4) : (cross (zeroTwo x) (zeroTwo y) i).natAbs ≤ X ^ (2 * K + 1) := by
-      rw [pow_succ']
-      exact (hb i).trans (Nat.mul_le_mul_right _ (by omega))
-    have ht (i : Fin 4) : (cross (zeroTwo x) (zeroTwo y) i).natAbs ≤ X ^ (4 * K + 2) :=
-      (he i).trans (Nat.pow_le_pow_right hpos (by omega))
-    rw [pow_succ' X (4 * K + 2)]
-    refine le_trans ?_ (Nat.mul_le_mul_right _ (show 2 ≤ X by omega))
-    rw [two_mul (X ^ (4 * K + 2))]
-    refine Nat.add_le_add (ht 0) ?_
-    refine (Nat.mul_le_mul_left _ (he 1)).trans ?_
-    rw [← pow_add]
-    exact Nat.pow_le_pow_right hpos (by omega)
+    rw [hdet_eq]
+    have hproj_ne : proj (zeroTwo x) ≠ proj (zeroTwo y) := by
+      rw [zeroTwo_proj, zeroTwo_proj]
+      exact fun e => hn (hi hx hy e)
+    exact ⟨slope_cross_ne hX (zeroTwo_small hcx.small) (zeroTwo_small hcy.small)
+      hcx.last hcy.last hproj_ne,
+      (slope_cross_natAbs_le (by omega) (zeroTwo_small hcx.small)
+        (zeroTwo_small hcy.small)).trans (Nat.pow_le_pow_right hpos (le_max_right _ _))⟩
 
 /-! ## Case 1: Irreducible plane curves of degree `≥ 2` -/
 
@@ -414,7 +375,9 @@ lemma plane_curve_ge_two_bound (K d : ℕ) :
       have habs : (x 3 * part H (ax i) (zeroTwo x)).natAbs ≤ X ^ planeTestCost K d := by
         rw [Int.natAbs_mul, planeTestCost, pow_add]
         exact Nat.mul_le_mul (hsm 3)
-          (cone_bound hX hsm hd ((support_size hd).trans hx) hv' i)
+          (cone_bound hX hsm hd
+            ((p.card_support_le.trans (Nat.pow_le_pow_left (Nat.add_le_add_right hd 1) 2)).trans hx)
+            hv' i)
       obtain ⟨q, hqt, hnd⟩ := hcov _ (mul_ne_zero (hr x hxr).2 hPne) habs
       exact mem_biUnion.mpr ⟨q, hqt, mem_filter.mpr ⟨hreg, hnd⟩⟩
     rw [← ht]

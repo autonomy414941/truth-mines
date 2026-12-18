@@ -2,7 +2,7 @@ import TruthMines.CubicSurfaces.Content
 
 /-! # The optimal upper exponent for nontrivial sums of two cubes -/
 
-open Real Finset MvPolynomial
+open Real Finset MvPolynomial TruthMines.Core.NumberTheory.SurfaceSieve
 open scoped Classical
 noncomputable section
 namespace CubicSurfaces

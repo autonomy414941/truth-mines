@@ -29,7 +29,7 @@ Specializing `manin_degree_two_upper` therefore yields:
    exponent `1 + ε` is optimal up to `B^ε`.
 -/
 
-open Real Finset MvPolynomial CubicSurfaces
+open Real Finset MvPolynomial TruthMines.Core.NumberTheory.SurfaceSieve
 open scoped Classical
 noncomputable section
 

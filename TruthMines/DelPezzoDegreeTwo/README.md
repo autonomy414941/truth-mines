@@ -118,20 +118,22 @@ is ineffective and the implied constant depends on $F$ and $\varepsilon$.
    class, and coprime cancellation in $\mathbb Q[u]$ ensures $A^2 - F|_\ell B^2 \ne 0$ of
    degree $\le 4 d_0$ whenever $F|_\ell$ is not a square in $\mathbb Q[u]$.
 3. **Three ordinary logarithmic charts and multi-prime relative Jacobian balance
-   ([`Balance.lean`](Balance.lean)).** Iterating the `CubicSurfaces` second-moment class
-   selector across $n = r + 1$ primes in $(X^\ell, X^{\ell + 1}]$ ($\ell = b_{r + 1} + r + 9$,
+   ([`Balance.lean`](Balance.lean)).** Iterating the shared second-moment class
+   selector ([`PlaneCurveSieve.lean`](../Core/NumberTheory/SurfaceSieve/PlaneCurveSieve.lean))
+   across $n = r + 1$ primes in $(X^\ell, X^{\ell + 1}]$ ($\ell = b_{r + 1} + r + 9$,
    $K = r \ell$, $m = 6(r + 1)$) produces algebraically independent generic tuples in the
    ultrafield limit, over which $c_i^2 = F(a_i, b_i, 1)$ is an algebraic extension of
    bounded height. Applying the
    [relative Jacobian theorem](../Core/NumberTheory/Vojta/Unbounded/RelativeJacobian.lean)
-   ([`Core/NOTICE`](../Core/NOTICE)) relative to $(da_i \wedge db_i) / c_i$, the three ordinary
+   ([`Core/NOTICE`](../Core/NOTICE)) via [`ShearedJacobian.lean`](../Core/NumberTheory/SurfaceSieve/ShearedJacobian.lean)
+   relative to $(da_i \wedge db_i) / c_i$, the three ordinary
    coordinate pairs $(b_i, c_i)$, $(a_i, c_i)$, and $(a_i^2 / c_i, b_i^2 / c_i)$ have Jacobians
    $-F_0 / (2 b_i c_i)$, $F_1 / (2 a_i c_i)$, and $F_2 / (a_i b_i c_i)$ (the last via Euler's
    identity $a_i F_0 + b_i F_1 + F_2 = 4 c_i^2$). Placewise rescaling by
    $t = x_2 / x_{\text{base } r}$ puts $(t a_i, t b_i, t)$ on the unit sphere, forces
    $|t^2 c_i|_v \le 1$ at every finite place, and bounds $\max_k |t^3 F_k|_v \ge e^{-E(v)}$
-   via the $3$-variable Nullstellensatz ([`SmoothQuartic.loss`](Model.lean)). Summing the
-   sheared gains at the $n$ selected primes against the relative Jacobian inequality
+   via the $3$-variable Nullstellensatz ([`ProjectiveSmooth.loss`](../Core/NumberTheory/AdelicPlaceCharges.lean)).
+   Summing the sheared gains at the $n$ selected primes against the relative Jacobian inequality
    contradicts the product formula for large $X$.
 
 The target `lake build TruthMines.DelPezzoDegreeTwo.FermatDoublePlane` compiles all four
