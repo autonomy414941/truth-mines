@@ -20,6 +20,7 @@ public import TruthMines.YangMills4DMassGap.CorrelatorBetaDerivativeAndThermalBr
 public import TruthMines.YangMills4DMassGap.WeakCouplingFreeEnergyAndStringTensionRate
 public import TruthMines.YangMills4DMassGap.SUNLieBallAndExactFreeEnergy
 public import TruthMines.YangMills4DMassGap.ChessboardPeierlsAndGaussianBochnerCorrelator
+public import TruthMines.YangMills4DMassGap.ExactPeriodicChessboardAndPolymerPeierls
 
 /-!
 # 4D `SU(N)` Lattice Yang–Mills Theory: Non-Perturbative Bounds, All-Order OS Hankel Reflection Positivity, Block-Transfer Contraction, Strong-Coupling `ℤ⁴` Dobrushin Limit, and Continuum Bridge
@@ -567,6 +568,30 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
        continuum UV contact-term horizon vanishing
        `tendsto_octahedralPlaquette_uvContactHorizon_zero_of_log_schedule` under
        `((m_k)² ln β_k) / M_k(0) → 0`.
+   - **Exact 4D Periodic Reflection-Positivity Chessboard Theorem, Multi-Plaquette Kotecký–Preiss /
+     Balaban Polymer Peierls Concentration, Large-Field Percolation Suppression & Constructive
+     Weak-Coupling Survival** (`ExactPeriodicChessboardAndPolymerPeierls`):
+     - Exact 1D & 4D periodic reflection-positivity chessboard theorem (`periodic_chessboard_1d`,
+       `planePlaqExpect_chessboard_4D`) via finite-maximizer constant-run doubling across arbitrary
+       even torus side lengths `L μ = 2 * M μ` (`2 ≤ M μ`, with **zero power-of-two `2^r`
+       restriction**) and arbitrary signed/inhomogeneous weights, combining OS site reflection
+       (in-plane axes) and mid-plane link reflection (orthogonal axes).
+     - Multi-plaquette polymer Peierls concentration (`singlePlane_polymer_peierls_exp_le`,
+       `polymer_largeField_peierls_exp_le`, `polymer_largeField_simultaneous_prob_le`) and all-order
+       joint multi-plaquette Frobenius curvature `O_N(β^{-k |Γ|})` moment scaling
+       (`joint_plaquette_frobNormSq_moment_le`) under spatial logarithmic extent
+       `∀ i : Fin 3, Real.log β ≤ (L i.succ : ℝ)` (requiring **no** `Real.log β ≤ L 0` temporal
+       hypothesis), together with 4D-volume-uniform connected polymer growth
+       `card_connectedPlaqPolymers_le` (`≤ 625 ^ (m - 1)`) and volume-independent exponential
+       suppression of macroscopic connected large-field disorder / vortex clusters
+       (`connected_largeField_polymer_cluster_prob_le`).
+     - Pointwise anisotropic `O_N(β⁻¹)` individual-plaquette defect bound
+       `individual_plaquetteDefect_le_inv_beta`, anisotropic even-torus rectangular Wilson-loop
+       `O_N(β⁻¹)` log-per-area string-tension upper bound
+       `anisotropic_rectWilsonLoop_logPerArea_le_inv_beta` (under `Real.log β ≤ (L 3 : ℝ)` alone),
+       and constructive (`∃ β₀`-free) all-time polynomial positive-time correlator survival
+       `constructive_weakCoupling_correlator_poly_survival_all_times` for all
+       `β ≥ constructiveWeakCouplingThreshold N` and all Euclidean time lags `0 ≤ τ ≤ M 0`.
    - Common-subsequence `δ` vs. `2δ` continuous-time shift-ratio identity, quantitative floor
      `exp(-B_step) ≤ H_δ(δ)`, and physical effective-mass equality
      `exists_subseq_spIso_singleStep_delta_and_twoDelta_shiftIdentity_and_same_massGap`:
