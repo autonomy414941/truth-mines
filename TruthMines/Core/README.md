@@ -115,6 +115,7 @@
 | [Geometry/EuclideanPeriodization.lean](Geometry/EuclideanPeriodization.lean) | MIT | Dimension-generic unit-distance-avoiding sets, upper cube density, measurable chromatic-number obstructions, periodic box colorings, and torus periodization in $\mathbb{R}^d$ |
 | [Geometry/TorusSpectralDual.lean](Geometry/TorusSpectralDual.lean) | MIT | Multidimensional torus Parseval autocorrelation, scale-derivative Bessel-ladder transfer, isotropic planar rotation frames, planar hypermetric cuts, and radial dual density bounds in $\mathbb{R}^d$ |
 | [Geometry/SphericalRotationalAverage.lean](Geometry/SphericalRotationalAverage.lean) | MIT | Normalized spherical Fourier kernel `sphericalOmega`, Wallis moments, derivative identities, series remainders, spherical caps, and `unitDistanceSupremeDensity_le_of_sphericalLadder` for $d \ge 2$ |
+| [Geometry/SphericalBesselProfiles.lean](Geometry/SphericalBesselProfiles.lean) | MIT | Bochner positive semidefiniteness (`sphericalOmega_matrix_posSemidef`), dimension-generic quadratic-quartic and second-order Taylor remainder envelopes (`abs_taylor1_of_deriv2_le`, `abs_sphericalOmega_taylor1_sub_le`), ultraspherical integrals, odd-dimensional closed forms and tail bounds ($d \in \{3, 5, 7, 9, 11\}$), and alternating trigonometric Taylor envelopes through degree 12 |
 
 ### Information Theory
 

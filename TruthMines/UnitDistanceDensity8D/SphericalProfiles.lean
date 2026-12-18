@@ -1,3 +1,4 @@
+import TruthMines.Core.Geometry.SphericalBesselProfiles
 import TruthMines.UnitDistanceDensity4D.BesselEnvelopes
 
 /-!
@@ -1146,132 +1147,9 @@ theorem abs_taylor1_of_deriv2_le {f f' f'' : ℝ → ℝ} {y_lo y₀ y M : ℝ}
     (hdf' : ∀ z : ℝ, y_lo ≤ z → HasDerivAt f' (f'' z) z)
     (hbnd : ∀ z : ℝ, y_lo ≤ z → |f'' z| ≤ M) :
     |f y - (f y₀ + f' y₀ * (y - y₀))| ≤ (M / 2) * (y - y₀) ^ 2 := by
-  let d : ℝ := |y - y₀|
-  have hd_nn : 0 ≤ d := abs_nonneg _
-  let s : ℝ := if y₀ ≤ y then 1 else -1
-  have hs_sq : s ^ 2 = 1 := by dsimp [s]; split_ifs <;> norm_num
-  have hs_mul_d : s * d = y - y₀ := by
-    dsimp [s, d]
-    split_ifs with h
-    · rw [abs_of_nonneg (sub_nonneg.mpr h), one_mul]
-    · push Not at h
-      rw [abs_of_neg (sub_neg.mpr h)]
-      ring
-  have hz_mem : ∀ u ∈ Set.Icc (0 : ℝ) d, y_lo ≤ y₀ + s * u := by
-    intro u hu
-    dsimp [s, d] at *
-    split_ifs with h
-    · rw [abs_of_nonneg (sub_nonneg.mpr h)] at hu
-      linarith [hu.1, hu.2]
-    · push Not at h
-      rw [abs_of_neg (sub_neg.mpr h)] at hu
-      linarith [hu.1, hu.2]
-  let G : ℝ → ℝ := fun u => f (y₀ + s * u) - (f y₀ + f' y₀ * (s * u))
-  let G' : ℝ → ℝ := fun u => s * (f' (y₀ + s * u) - f' y₀)
-  have hGd : ∀ u ∈ Set.Icc (0 : ℝ) d, HasDerivAt G (G' u) u := by
-    intro u hu
-    have hlin : HasDerivAt (fun v : ℝ => y₀ + s * v) s u := by
-      have h := (hasDerivAt_const u y₀).add ((hasDerivAt_id' u).const_mul s)
-      convert h using 1; ring
-    have hf_u : HasDerivAt (f ∘ fun v : ℝ => y₀ + s * v) (f' (y₀ + s * u) * s) u :=
-      (hdf (y₀ + s * u) (hz_mem u hu)).comp u hlin
-    change HasDerivAt (fun v : ℝ => f (y₀ + s * v)) _ u at hf_u
-    have hsub := hf_u.sub ((hasDerivAt_const u (f y₀)).add
-      (((hasDerivAt_id' u).const_mul s).const_mul (f' y₀)))
-    convert hsub using 1; dsimp [G']; ring
-  have hG'd : ∀ u ∈ Set.Icc (0 : ℝ) d, HasDerivAt G' (f'' (y₀ + s * u)) u := by
-    intro u hu
-    have hlin : HasDerivAt (fun v : ℝ => y₀ + s * v) s u := by
-      have h := (hasDerivAt_const u y₀).add ((hasDerivAt_id' u).const_mul s)
-      convert h using 1; ring
-    have hf'_u : HasDerivAt (f' ∘ fun v : ℝ => y₀ + s * v) (f'' (y₀ + s * u) * s) u :=
-      (hdf' (y₀ + s * u) (hz_mem u hu)).comp u hlin
-    change HasDerivAt (fun v : ℝ => f' (y₀ + s * v)) _ u at hf'_u
-    have hmul := (hf'_u.sub (hasDerivAt_const u (f' y₀))).const_mul s
-    convert hmul using 1
-    calc f'' (y₀ + s * u) = s ^ 2 * f'' (y₀ + s * u) := by rw [hs_sq, one_mul]
-      _ = s * (f'' (y₀ + s * u) * s - 0) := by ring
-  have hG'_ub : ∀ u ∈ Set.Icc (0 : ℝ) d, G' u ≤ M * u := by
-    intro u hu
-    let H1 : ℝ → ℝ := fun v => M * v - G' v
-    have hH1_0 : H1 0 = 0 := by simp [H1, G']
-    have hH1_d : ∀ v ∈ Set.Icc (0 : ℝ) d, HasDerivAt H1 (M - f'' (y₀ + s * v)) v := by
-      intro v hv
-      have hm : HasDerivAt (fun w : ℝ => M * w) M v := by
-        simpa using (hasDerivAt_id' v).const_mul M
-      exact hm.sub (hG'd v hv)
-    have hmono : MonotoneOn H1 (Set.Icc 0 d) := by
-      refine monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc 0 d)
-        (fun v hv => (hH1_d v hv).continuousAt.continuousWithinAt)
-        (fun v hv => (hH1_d v (interior_subset hv)).hasDerivWithinAt) ?_
-      intro v hv
-      have hb := (abs_le.mp (hbnd (y₀ + s * v) (hz_mem v (interior_subset hv)))).2
-      linarith
-    have hle := hmono ⟨le_rfl, hd_nn⟩ hu hu.1
-    rw [hH1_0] at hle
-    dsimp [H1] at hle; linarith
-  have hG'_lb : ∀ u ∈ Set.Icc (0 : ℝ) d, -M * u ≤ G' u := by
-    intro u hu
-    let H2 : ℝ → ℝ := fun v => G' v + M * v
-    have hH2_0 : H2 0 = 0 := by simp [H2, G']
-    have hH2_d : ∀ v ∈ Set.Icc (0 : ℝ) d, HasDerivAt H2 (f'' (y₀ + s * v) + M) v := by
-      intro v hv
-      have hm : HasDerivAt (fun w : ℝ => M * w) M v := by
-        simpa using (hasDerivAt_id' v).const_mul M
-      exact (hG'd v hv).add hm
-    have hmono : MonotoneOn H2 (Set.Icc 0 d) := by
-      refine monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc 0 d)
-        (fun v hv => (hH2_d v hv).continuousAt.continuousWithinAt)
-        (fun v hv => (hH2_d v (interior_subset hv)).hasDerivWithinAt) ?_
-      intro v hv
-      have hb := (abs_le.mp (hbnd (y₀ + s * v) (hz_mem v (interior_subset hv)))).1
-      linarith
-    have hle := hmono ⟨le_rfl, hd_nn⟩ hu hu.1
-    rw [hH2_0] at hle
-    dsimp [H2] at hle; linarith
-  have hG_ub : G d ≤ (M / 2) * d ^ 2 := by
-    let K1 : ℝ → ℝ := fun v => (M / 2) * v ^ 2 - G v
-    have hK1_0 : K1 0 = 0 := by simp [K1, G]
-    have hK1_d : ∀ v ∈ Set.Icc (0 : ℝ) d, HasDerivAt K1 (M * v - G' v) v := by
-      intro v hv
-      have hm : HasDerivAt (fun w : ℝ => (M / 2) * w ^ 2) (M * v) v := by
-        have h := (hasDerivAt_pow 2 v).const_mul (M / 2)
-        convert h using 1; push_cast; ring
-      exact hm.sub (hGd v hv)
-    have hmono : MonotoneOn K1 (Set.Icc 0 d) := by
-      refine monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc 0 d)
-        (fun v hv => (hK1_d v hv).continuousAt.continuousWithinAt)
-        (fun v hv => (hK1_d v (interior_subset hv)).hasDerivWithinAt) ?_
-      intro v hv
-      have hb := hG'_ub v (interior_subset hv)
-      linarith
-    have hle := hmono ⟨le_rfl, hd_nn⟩ ⟨hd_nn, le_rfl⟩ hd_nn
-    rw [hK1_0] at hle
-    dsimp [K1] at hle; linarith
-  have hG_lb : -(M / 2) * d ^ 2 ≤ G d := by
-    let K2 : ℝ → ℝ := fun v => G v + (M / 2) * v ^ 2
-    have hK2_0 : K2 0 = 0 := by simp [K2, G]
-    have hK2_d : ∀ v ∈ Set.Icc (0 : ℝ) d, HasDerivAt K2 (G' v + M * v) v := by
-      intro v hv
-      have hm : HasDerivAt (fun w : ℝ => (M / 2) * w ^ 2) (M * v) v := by
-        have h := (hasDerivAt_pow 2 v).const_mul (M / 2)
-        convert h using 1; push_cast; ring
-      exact (hGd v hv).add hm
-    have hmono : MonotoneOn K2 (Set.Icc 0 d) := by
-      refine monotoneOn_of_hasDerivWithinAt_nonneg (convex_Icc 0 d)
-        (fun v hv => (hK2_d v hv).continuousAt.continuousWithinAt)
-        (fun v hv => (hK2_d v (interior_subset hv)).hasDerivWithinAt) ?_
-      intro v hv
-      have hb := hG'_lb v (interior_subset hv)
-      linarith
-    have hle := hmono ⟨le_rfl, hd_nn⟩ ⟨hd_nn, le_rfl⟩ hd_nn
-    rw [hK2_0] at hle
-    dsimp [K2] at hle; linarith
-  have hGd_eq : G d = f y - (f y₀ + f' y₀ * (y - y₀)) := by
-    dsimp [G]; rw [hs_mul_d]; ring_nf
-  have hdsq : d ^ 2 = (y - y₀) ^ 2 := sq_abs _
-  rw [hGd_eq, hdsq] at hG_ub hG_lb
-  exact abs_le.mpr ⟨by linarith, hG_ub⟩
+  have h := TruthMines.Core.SphericalBesselProfiles.abs_taylor1_of_deriv2_le
+    hy₀ hy hdf hdf' hbnd
+  rwa [sub_add_eq_sub_sub]
 
 /-- Global first-order Taylor remainder bounds on `ℝ` for `omega4`, `omega6`, `omega8`. -/
 theorem abs_omega4_taylor1_sub_le (y₀ y : ℝ) :
