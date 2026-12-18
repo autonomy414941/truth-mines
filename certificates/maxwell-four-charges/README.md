@@ -62,3 +62,31 @@ charge index) are rejected.
 - *Negative apex charge.* The same degenerate-pyramid family continues to negative apex charges
   (axial degenerate point at height z0 > 1/sqrt(2)); numerically the counts stay at most 11
   (8 local + 3 forced).
+- *Positive flat points need many charges (Kelvin designs).* Under the Kelvin transform about a
+  point, "positive charges whose potential is flat there to order k+1" (all derivatives of orders
+  1..k vanish) is the same as "a positive point measure annihilating every harmonic polynomial of
+  degree 1..k". Test functions h = l*g (l a linear form, g a harmonic function of the two in-plane
+  variables of degree <= k-1) show that at least 2k atoms are needed for configurations in general
+  position (proof sketch; degenerate configurations not fully treated). Numerically
+  (`kelvin_design_search.py`, weights bounded below):
+
+  | atoms | degree | best residual |
+  |---|---|---|
+  | 5 | 3 | 0.12 |
+  | 6 | 3 | 1e-14 |
+  | 8 | 4 | 0.03-0.05, shrinking only as the weight floor goes to 0 |
+  | 9 | 4 | 1e-14 |
+
+  Consequences:
+  - five positive charges cannot have a third-order flat point;
+  - eight positive charges cannot have a fourth-order flat point, so Kintali's nine-charge Kelvin
+    design looks minimal, and an eight-charge flat-point attack on M+(8) >= 51 is closed.
+
+  The C2v (two pairs plus an axial charge) and C4v (square plus an axial charge) five-charge cases
+  can be excluded by hand, by Turan-type sign arguments.
+- *Six-charge third-order flat points.* Positive six-atom designs exist (a 4-parameter family).
+  For the sampled designs the remote equilibria number 0, 4 or 6, with local degree 5, 1 or 3.
+  So even a fully real 27-point morsification gives at most 33, and beating Kintali's M+(6) >= 31
+  would need that perfect case.
+- *Signed four-charge flat points.* For about 70 signed four-atom degree-2 designs, of all sign
+  patterns, at most 3 remote equilibria were found, so 8 + 3 = 11 again; no route to 13 here.
