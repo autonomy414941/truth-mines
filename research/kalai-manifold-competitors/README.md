@@ -43,6 +43,9 @@ finds their second torus plus isomorphic relabellings
 | 3,371 Freudenthal quotients of R^3 (3-tori, 15-30 vertices) | |Aut G| = |Aut T| in every case |
 | about 14,000 random bistellar descendants of knotted spheres and of the 4-simplex boundary (40-90 facets) | no manifold competitor |
 | random descendants of RP^3, L(3,1), (S^2 x S^1)#(S^2 x S^1) | no manifold competitor (partial run) |
+| 600-cell boundary and its antipodal RP^3 quotient (all edges of degree 5) | |Aut G| = |Aut M| (14,400 and 7,200); competitor search on RP^3 did not finish |
+| A15 (tetrahedrally close-packed) Delaunay 3-tori, 7 quotients with 64-96 vertices, edge degrees 5 and 6 only, dual graphs of girth >= 5 (`tcp.py`) | |Aut G| = |Aut T| in every case |
+| CP^2 (9 vertices), RP^4 (16 vertices), SU(3)/SO(3) (13 vertices) from Lutz's library | unique among manifolds |
 | graph-first (`graph_recon.py`): torus grids C_a x C_b, 3 <= a <= b <= 7 | exactly one closed 3-manifold each (the join), one labelling |
 | graph-first: the 52 connected circulants C_n(s,t), n <= 44, that are dual graphs of closed 3-manifolds | exactly one each, one labelling |
 | graph-first (`cayley.py`): sampled Cayley graphs of permutation groups of order <= 160 | at most one each; extra automorphisms only for a normal pseudomanifold with RP^2 links |
@@ -77,10 +80,12 @@ surface with <= 9 vertices.
 * `recon2.py` – incremental SAT competitor search (`run`).
 * `census2.py`, `census_nonsphere.py`, `vt.py`, `lib_run.py`, `t2.py` – runners over Lutz lists and library files.
 * `flips.py`, `flips_any.py` – random bistellar walks followed by a competitor search.
-* `susp.py`, `t3.py`, `prod.py`, `cell600.py` – suspensions, Freudenthal 3-torus quotients, product lifts, 600-cell quotient.
+* `susp.py`, `t3.py`, `prod.py`, `cell600.py`, `tcp.py` – suspensions, Freudenthal 3-torus quotients, product lifts, 600-cell quotient, A15 Delaunay torus quotients.
 * `collide.py`, `surf_collide.py`, `surfparse.py` – facet-ridge graph collision censuses.
 * `cand.py`, `cand_peripheral.py`, `cand_files.py`, `cand_surf.py`, `anal.py` – candidate vertex-star counts and analysis.
 * `pair2d.py`, `verify2d.py` – comparison and standalone verification of the surface pairs.
+* `census_normal.py` – competitors of 3-spheres with connected vertex links, with link Euler characteristics and edge-link connectivity.
+* `ident_check.py` – numerical check of the sink-count identities A + B = 2C and C - A = #sources - #sinks for random acyclic orientations (see the problem card).
 * `graph_recon.py`, `cayley.py` – enumerate all complexes (optionally closed manifolds) with a prescribed regular facet-ridge graph, up to isomorphism, with the index [Aut G : Aut K] per class.
 
 Requirements: Python 3, `python-sat`, nauty (`dreadnaut` on the path) and
