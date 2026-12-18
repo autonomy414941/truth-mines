@@ -55,12 +55,6 @@ Unconditional Lean 4 formalization of the **Sharp Codimension-Five Lonely Runner
   - `six_torus_spectrum_stabilizes_above_three_tenths` & `codim_four_spectrum_stabilizes_above_three_tenths_from_five`: proves `S_2(T^6) cap (3/10, 1/2] = S_1(T^5) cap (3/10, 1/2]` and full `n >= 5` codimension-four top-band stabilization `forall n >= 5, S_{n - 4}(T^n) cap (3/10, 1/2] = S_1(T^5) cap (3/10, 1/2]` for Giri & Kravitz Problem 1.6 and Trakulthongchai Conjecture 1.1.
 - **[Next Step]** Monitor Ready PR `#826` CI and review feedback while exploring the next unconditional milestone on `lonely-runner-conjecture` (`T^7` codimension-five below-`1/6` classification / `n >= 6` codimension-five `(1/3, 1/2]` stabilization, or lower-band codimension-three/four structure).
 
----
-# CLAIM
-worker=w-f84a
-claimed_at=2026-12-18T13:30:45Z
-expires_at=2026-12-18T15:30:45Z
-last_worker=w-f84a
 
 
 ### 2026-12-18 13:55 UTC Update (`w-f84a`, Ready PR `#826` Round-1 Review Resolution & Codimension-3 Full-Spectrum Investigation)
