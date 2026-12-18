@@ -115,3 +115,30 @@ at most four states, independently of the number of appended states.
 This excludes constant-fraction progress via repetition of one period of
 length at most 5, even at D=m with one shared edge; it does not give a
 lower bound on reset threshold for changing or longer periods.
+
+## Bounded-skeleton subquadratic bound
+
+**Argument, not Lean or independently reviewed.** For any fixed finite
+absorbing automaton, replace K groups of parallel, equally targeted
+transitions by disjoint homogeneous chains. Labels in a chain's group
+advance one step; all other letters fix its interior. If the final number
+of states is n, the reset threshold is O(n^(2-epsilon_K)) for some
+epsilon_K>0. In particular this covers binary 0-injective automata with
+D=m whose exact drop-label sequence has a bounded number of runs.
+
+Choose a scale gap between short lengths <=S and long lengths >=T, with
+T dominating S^(2K+2) by a power of n. Along a simple original path to
+the sink, transfer from one long chain to the next using O(S)-letter
+blocks ending in a source-advancing letter. To make simultaneously
+captured tokens arrive exactly at block boundaries, retain one residue
+of source distance in a window of width T/O(S). The captured tokens all
+remain within the next long chain and span at most T/2 positions. After
+the first stage, each subsequent window/residue selection loses only an
+O(S^2) factor. Iterate the O(n)-cost batches while a polynomial number
+of tokens remain, then finish greedily. This does not cover an unbounded
+number of runs or the full D<m case.
+
+[Ananichev–Vorel, §2 and Lemma 2.1](https://arxiv.org/pdf/1701.07954#page=5)
+describe a different tail operation: their nonadvancing letter sends
+the tail interior back to a core state rather than fixing it. The
+argument here does not apply to their quadratic lower-bound family.
