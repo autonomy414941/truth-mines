@@ -159,3 +159,8 @@ Periodic rank alone cannot shorten a *chosen* long-tail sandwich: an explicit st
 ## Mixed high/shallow phases need not return at the same time
 
 **Argument and exact finite checks, no Lean.** For a complementary pair entering near the top with either one shallow image or a small gap, an affine-width bound forces all other cycle images on the chosen chain into a shallow or a near-top band. A short sequence of spacings with chosen residues modulo the cycle then rules out trajectories staying entirely in the shallow class; any periodic core-return orbit must traverse the high tail. Return times can differ across phases. Bounded entrance length, cycle size, off-chain states and anchor parameters still give an Omega(n^(1/8)) saving from 3n. This covers mixed entrances rather than requiring all phases to enter high. No PR: there is still no guarantee of a short anchored entrance or control when images enter a different a-basin.
+
+
+## Other-basin exits can be absorbed in the entrance argument
+
+**Argument and exact finite checks, no Lean.** A short near-top anchored entrance need not keep the shallow endpoint or any other core phase in the dominant a-basin. A reachable closed exterior orbit yields a short actual reset because the final a-tail cost is then at most the number of exterior states. Otherwise use short escape words in the mixed return block. A spacing can be chosen safe for all those controls and phase offsets before the block is fixed, avoiding any joint-period hypothesis. With bounded entrance length and anchor/core parameters this still saves Omega(n^(1/8)) from 3n. No PR: the general problem still lacks a short anchored entrance when complementary images remain widely separated at intermediate heights.
