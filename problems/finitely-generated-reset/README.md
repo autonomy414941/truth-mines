@@ -365,3 +365,9 @@ Parked; no PR. The general rank-three bound remains d+7. Reopen at the one-marke
 **Argument plus independent finite checks, not Lean.** The full-projector replacement cost is unbounded even in the exact remaining one-fixed-phase shape. The prefix automata for aabab a^m (m>=2) have both mixed ranks three, rank((AB)^2)=2, first scalar defect at d-1 with two adjacent markers, and initial seed stabilization after two A's while the full A projector requires m. Their shortest zero is still d. In this family a rank-one mixed prefix bypasses the pure projector altogether.
 
 The replacement-free test for a general adjacent pair reduces to two explicit endpoint differences t,r: a one-letter kill of either suffices for d+6. Four nearby algebraic profiles defeat all four one-letter tests, but each violates stable cap on a short word. Parked; no PR. Reopen by using stable cap to control these endpoint differences, not by assuming the projector gap is bounded. The general rank-three bound remains d+7.
+
+## Adjacent markers: a six-letter completion without a pure projector
+
+**Argument plus an exact local replay, not Lean.** For a scalar-zero word split at an adjacent pair of rank-three markers, the two stable-seed endpoint differences cannot both survive one more mixed marker: the compression would then have a two-dimensional invertible restriction. One of the two orientations of padding by three mixed markers is therefore zero. This closes the adjacent two-marker branch at L=d-1 with mu<=d+5, including the unbounded pure-projector-gap examples. A one-letter end kill, when available, actually gives padding five rather than seven.
+
+For a single marker, a terminal direction lying above the defect's matching prefix or suffix grade gives a short adjacent-pair substitute whenever the opposite affine cut has no unused dimension. Parked; no PR. The uniform bound remains d+7; reopen at the residual one-marker configurations or the marker-free late cases.
