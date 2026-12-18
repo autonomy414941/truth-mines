@@ -413,3 +413,13 @@ Parked; no PR. The rank-five remainder has projector index five, equal short-pro
 **Argument, not Lean.** Two rank-two compressions with the short markers B A B and B² A B force their relevant test column to agree with the true B-stable column, and the corresponding scalar delay to be maximal. In the resulting full flags there are two possible grades for the lower A-kernel vector. One would make A fix an extra quotient; the other gives a renewed first defect completed with seven letters. Thus all opposite ranks through five are short in the late rank-one-square one-marker branch. The index-four argument also excludes higher opposite rank whenever B³ has rank two.
 
 Parked; no PR. Reopen at opposite rank at least six outside that index-four condition, or the late marker-free threshold. Uniform d+7 unchanged; the d+1 gate remains open.
+
+## Late marker-free defects: nine-letter padding and saturated terminal profiles
+
+**Argument and exact 3x3 replay, not Lean.** A scalar defect of length d−3 is short unless the reverse product BA has nil index four. In each of the eight hard local profiles, either Bc=0 or rA=0 permits a nine-letter completion. Thus with positive stabilized axes all nonsaturated pure-run cases are removed; the residual terminal tables require reverse rank four. A negative stabilized boundary can occur only at full pure-index saturation and a last exceptional exponent. When both seeds move it forces the dual negative boundary too, leaving reverse rank three at delay d−2, or reverse rank four and one forced interior pivot at delay d−3.
+
+Parked; no PR. Reopen at these saturated terminal profiles or the higher opposite-rank one-marker branch. Uniform d+7 unchanged; the d+1 gate remains open.
+
+## Marker-free delay d−2 is complete
+
+**Argument, not Lean.** Paired terminal defects cannot yield delay d−2 in both directions: the two terminal pure powers would be invertible on a two-dimensional subspace. The remaining reverse rank-one square gives a mixed rank-one compression through the length-three words BAB and ABA. The two length-five projections from the reverse projector give padding eight, closing the marker-free delay d−2 branch. For delay d−3, the saturated reverse-index-four profiles above remain.
