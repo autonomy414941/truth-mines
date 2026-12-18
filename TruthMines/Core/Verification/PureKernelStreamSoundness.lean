@@ -8,7 +8,7 @@ public import TruthMines.Core.Verification.PureKernelStreamEngine
 # Mathematical Soundness of the Pure-Kernel WHNF, Radix-Tree, and Bitmask Engine
 
 Establishes full Mathlib soundness for every primitive in
-`TruthMines.Core.PureKernelStreamEngine`:
+`TruthMines.Core.Verification.PureKernelStreamEngine`:
 
 1. **Order, reciprocal, and strict list helpers**: `natLt_iff`, `natLt_eq_true`, `natLt_eq_false`,
    `maxNat_eq_max`, `one_div_le_recipUpperScale_div_scale`,

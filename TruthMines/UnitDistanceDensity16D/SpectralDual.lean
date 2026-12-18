@@ -6,7 +6,7 @@ import TruthMines.UnitDistanceDensity16D.RotationalAverage
 /-!
 # Torus Parseval Identity, Seven-Rung Radial-Derivative Ladder, and Spectral Dual Synthesis in `ℝ¹⁶`
 
-Instantiates `TruthMines.Core.TorusSpectralDual` at `d = 16` with the `O(16)`-invariant planar frame
+Instantiates `TruthMines.Core.Geometry.TorusSpectralDual` at `d = 16` with the `O(16)`-invariant planar frame
 `(rotDomain, rot2D, omega16)` and the seven-rung even-dimensional spherical Bessel ladder
 `omega16 → omega14 → omega12 → omega10 → omega8 → omega6 → omega4 → besselJ 2`.
 -/

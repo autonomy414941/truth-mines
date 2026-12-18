@@ -4,8 +4,8 @@
 
 ## Conventions
 
-* **Subject-aligned layout**: Place every **new** shared module in its matching subject directory (`Algebra/`, `Analysis/`, `Automata/`, `Combinatorics/`, `Distributed/`, `FieldTheory/`, `GameTheory/`, `Geometry/`, `InformationTheory/`, `LinearAlgebra/`, `MeasureTheory/`, `NumberTheory/`, `OperatorTheory/`, `Probability/`, `RingTheory/`, or `Verification/`).
-* **Stable legacy root modules**: Twenty-two high-fanout legacy modules remain at `TruthMines/Core/*.lean` (and `TruthMines/KroneckerSDP/` remains alongside `Core/`) to avoid multi-hundred-file rebuild churn in CI; all of them are indexed by mathematical subject below. Do not add new root-level `.lean` files under `TruthMines/Core/`.
+* **Subject-aligned layout**: Place every shared module in its matching subject directory (`Algebra/`, `Analysis/`, `Automata/`, `Combinatorics/`, `Distributed/`, `FieldTheory/`, `GameTheory/`, `Geometry/`, `InformationTheory/`, `LinearAlgebra/`, `MeasureTheory/`, `NumberTheory/`, `OperatorTheory/`, `Probability/`, `RingTheory/`, or `Verification/`).
+* **No root-level Core modules**: All modules under `TruthMines/Core/` live in subject subdirectories (while `TruthMines/KroneckerSDP/` remains alongside `Core/`). Do not add root-level `.lean` files under `TruthMines/Core/`.
 * **Lean 4.35 `module` isolation**: New modules must start with `module` (placed below any SPDX/copyright header), use explicit narrow `public import` statements (never broad `import Mathlib`), and wrap exported declarations in `@[expose] public section`.
 * **No upward inversions**: Modules under `TruthMines/Core/` must never import problem-specific packages outside `TruthMines/Core/`.
 * **No legacy re-export shims**: Migrate callers directly when refactoring instead of leaving compatibility shims behind.
@@ -38,13 +38,13 @@
 | [Analysis/ExponentialGap.lean](Analysis/ExponentialGap.lean) | Apache-2.0 | Relative exponential decay estimates |
 | [Analysis/HarmonicTensors.lean](Analysis/HarmonicTensors.lean) | MIT | Integration-free symmetric traceless tensor feature maps reproducing spherical Gegenbauer PSD kernels of degrees $1$–$5$ in every dimension $d \ge 1$ |
 | [Analysis/ReverseMinkowski.lean](Analysis/ReverseMinkowski.lean) | MIT | Nonnegative $\ell^a$ functional (`lp`, `lp_nonneg`, `lp_power`, `lp_scale`) and finite reverse Minkowski inequality for $0 < a < 1$ allowing zero rows (`reverse_minkowski`) |
-| [WeightedVariance.lean](WeightedVariance.lean) *(legacy root)* | MIT | Weighted Cauchy–Schwarz inequality and weighted-mean equality characterization on finite sets |
-| [BesselKernels.lean](BesselKernels.lean) *(legacy root)* | MIT | Integer-order Bessel functions $J_n$ via Hansen–Bessel's integral, 4D radial kernel $\Omega_4$, derivative and three-term recurrences, Bessel ODE, and quadratic interpolation bounds |
-| [BesselEnvelopes.lean](BesselEnvelopes.lean) *(legacy root)* | MIT | Lagrange Taylor remainders, Wallis alternating Bessel series remainders ($J_0, \Omega_4$), Pohlke $[4, \infty)$ ODE energy decay bounds, and $M = 3$ Hankel WKB enclosures on $[16, \infty)$ |
-| [TransportDual.lean](TransportDual.lean) *(legacy root)* | MIT | Kantorovich dual transport costs on compact spaces of diameter at most two |
-| [TransportGauge.lean](TransportGauge.lean) *(legacy root)* | MIT | Increasing transport cost gauges between power laws |
-| [TransportPlans.lean](TransportPlans.lean) *(legacy root)* | MIT | Simultaneous moment constraints on compact transport plans |
-| [RadialDecay.lean](RadialDecay.lean) *(legacy root)* | MIT | Polynomial radial decay and its integrability threshold |
+| [Analysis/WeightedVariance.lean](Analysis/WeightedVariance.lean) | MIT | Weighted Cauchy–Schwarz inequality and weighted-mean equality characterization on finite sets |
+| [Analysis/BesselKernels.lean](Analysis/BesselKernels.lean) | MIT | Integer-order Bessel functions $J_n$ via Hansen–Bessel's integral, 4D radial kernel $\Omega_4$, derivative and three-term recurrences, Bessel ODE, and quadratic interpolation bounds |
+| [Analysis/BesselEnvelopes.lean](Analysis/BesselEnvelopes.lean) | MIT | Lagrange Taylor remainders, Wallis alternating Bessel series remainders ($J_0, \Omega_4$), Pohlke $[4, \infty)$ ODE energy decay bounds, and $M = 3$ Hankel WKB enclosures on $[16, \infty)$ |
+| [Analysis/TransportDual.lean](Analysis/TransportDual.lean) | MIT | Kantorovich dual transport costs on compact spaces of diameter at most two |
+| [Analysis/TransportGauge.lean](Analysis/TransportGauge.lean) | MIT | Increasing transport cost gauges between power laws |
+| [Analysis/TransportPlans.lean](Analysis/TransportPlans.lean) | MIT | Simultaneous moment constraints on compact transport plans |
+| [Analysis/RadialDecay.lean](Analysis/RadialDecay.lean) | MIT | Polynomial radial decay and its integrability threshold |
 
 ### Automata
 
@@ -106,9 +106,9 @@
 | [Geometry/RadoBallCovering.lean](Geometry/RadoBallCovering.lean) | MIT | Dimension-generic Radó congruent unit-ball covering constants, conflict-graph edge deletion, tie-broken Voronoi radial homothety, and Blichfeldt lattice counting |
 | [Geometry/TolerantPartition.lean](Geometry/TolerantPartition.lean) | MIT | Tolerant Tverberg partitions of finite point sets in $\mathbb{R}^d$ and exact `ENat` thresholds |
 | [NumberTheory/Transcendence/Packing.lean](NumberTheory/Transcendence/Packing.lean) | Apache-2.0 | Finite packing (`card_le`, `ncard_le`) and $\varepsilon$-net existence (`exists_net`) in finite-dimensional real normed spaces (retained at its Transcendence path due to deep `Vojta/` imports) |
-| [EuclideanPeriodization.lean](EuclideanPeriodization.lean) *(legacy root)* | MIT | Dimension-generic unit-distance-avoiding sets, upper cube density, measurable chromatic-number obstructions, periodic box colorings, and torus periodization in $\mathbb{R}^d$ |
-| [TorusSpectralDual.lean](TorusSpectralDual.lean) *(legacy root)* | MIT | Multidimensional torus Parseval autocorrelation, scale-derivative Bessel-ladder transfer, isotropic planar rotation frames, planar hypermetric cuts, and radial dual density bounds in $\mathbb{R}^d$ |
-| [SphericalRotationalAverage.lean](SphericalRotationalAverage.lean) *(legacy root)* | MIT | Normalized spherical Fourier kernel `sphericalOmega`, Wallis moments, derivative identities, series remainders, spherical caps, and `unitDistanceSupremeDensity_le_of_sphericalLadder` for $d \ge 2$ |
+| [Geometry/EuclideanPeriodization.lean](Geometry/EuclideanPeriodization.lean) | MIT | Dimension-generic unit-distance-avoiding sets, upper cube density, measurable chromatic-number obstructions, periodic box colorings, and torus periodization in $\mathbb{R}^d$ |
+| [Geometry/TorusSpectralDual.lean](Geometry/TorusSpectralDual.lean) | MIT | Multidimensional torus Parseval autocorrelation, scale-derivative Bessel-ladder transfer, isotropic planar rotation frames, planar hypermetric cuts, and radial dual density bounds in $\mathbb{R}^d$ |
+| [Geometry/SphericalRotationalAverage.lean](Geometry/SphericalRotationalAverage.lean) | MIT | Normalized spherical Fourier kernel `sphericalOmega`, Wallis moments, derivative identities, series remainders, spherical caps, and `unitDistanceSupremeDensity_le_of_sphericalLadder` for $d \ge 2$ |
 
 ### Information Theory
 
@@ -128,7 +128,7 @@
 | [LinearAlgebra/Permanent.lean](LinearAlgebra/Permanent.lean) | MIT | `Matrix.permanent` identities (permutation invariance, conjugation, scaling, block-diagonal multiplicativity) |
 | [LinearAlgebra/RegularMatrixDecomposition.lean](LinearAlgebra/RegularMatrixDecomposition.lean) | MIT | Regular nonnegative integer matrices as sums of permutation matrices |
 | [LinearAlgebra/Unitary.lean](LinearAlgebra/Unitary.lean) | MIT | Complex Hilbert–Schmidt inner product, orthonormal Hermitian basis, commuting real-symmetric eigenbasis, and smooth unitary exponential curves |
-| [ArcMatrix.lean](ArcMatrix.lean) *(legacy root)* | MIT | Finite arcs, Chowdhury's determinant matrix, and the projective Vandermonde formula |
+| [LinearAlgebra/ArcMatrix.lean](LinearAlgebra/ArcMatrix.lean) | MIT | Finite arcs, Chowdhury's determinant matrix, and the projective Vandermonde formula |
 | [LinearAlgebra/Determinant/Cyclic.lean](LinearAlgebra/Determinant/Cyclic.lean) | Apache-2.0 | Consecutive rows of a cyclic system over an integral domain |
 | [LinearAlgebra/Determinant/Jacobi.lean](LinearAlgebra/Determinant/Jacobi.lean) | Apache-2.0 | Jacobi's determinant formula for a derivation |
 | [LinearAlgebra/GeneralLinear/Basic.lean](LinearAlgebra/GeneralLinear/Basic.lean) | Apache-2.0 | Diagonal, permutation, and inverse-transpose matrices in $\mathrm{GL}_n$ |
@@ -143,8 +143,8 @@
 | Module | License | Summary |
 | --- | --- | --- |
 | [MeasureTheory/WeakLimit.lean](MeasureTheory/WeakLimit.lean) | Apache-2.0 | Ultralimits of probability laws on varying spaces |
-| [OrthogonalHaar.lean](OrthogonalHaar.lean) *(legacy root)* | MIT | Haar probability measure and the orthogonal group action on Euclidean space |
-| [ProbabilityMixtures.lean](ProbabilityMixtures.lean) *(legacy root)* | MIT | Equal mixtures of probability measures |
+| [MeasureTheory/OrthogonalHaar.lean](MeasureTheory/OrthogonalHaar.lean) | MIT | Haar probability measure and the orthogonal group action on Euclidean space |
+| [Probability/ProbabilityMixtures.lean](Probability/ProbabilityMixtures.lean) | MIT | Equal mixtures of probability measures |
 | [Probability/NeymanPearson.lean](Probability/NeymanPearson.lean) | MIT | Randomized likelihood-ratio threshold tests attaining Neyman–Pearson oracle power and pointwise monotonicity across levels |
 | [Probability/ProbabilisticPolynomials.lean](Probability/ProbabilisticPolynomials.lean) | MIT | Ring-universal probabilistic polynomials (`ProbPoly`, `RInd`), weighted Hamming-ball Möbius interpolation (`ballPoly`, `compose`), uniform product Hoeffding bounds (`hoeffding_count`), and majority amplification |
 
@@ -169,15 +169,15 @@
 | [Verification/IntervalChainEngine.lean](Verification/IntervalChainEngine.lean) | MIT | Zero-Mathlib pure-kernel interval-chain, balanced-search, and `PTree` slot-stream engine |
 | [Verification/IntervalChainSoundness.lean](Verification/IntervalChainSoundness.lean) | MIT | Mathematical soundness for `IntervalChainEngine` |
 | [Verification/PureKernelGraphCert.lean](Verification/PureKernelGraphCert.lean) | MIT | Zero-Mathlib pure-kernel simple-graph degree/symmetry slice verifier, pairwise-coprime weight checker, and product-divisibility reachability evaluator |
-| [PureKernelStreamEngine.lean](PureKernelStreamEngine.lean) *(legacy root)* | MIT | Zero-Mathlib strict WHNF forcing combinators, pure `Nat` order/reciprocal/list helpers, even-odd binary radix lookup/coverage trees (`PTree`), and `O(1)` bitmask primitives |
-| [PureKernelStreamSoundness.lean](PureKernelStreamSoundness.lean) *(legacy root)* | MIT | Mathematical soundness proofs for `PureKernelStreamEngine` (`PTree` indexing/coverage, `Nat.testBit`, scaled ceiling reciprocals) |
-| [KernelFixedPoint.lean](KernelFixedPoint.lean) *(legacy root)* | MIT | Zero-Mathlib sign-magnitude fixed-point arithmetic (`SInt`), interval predicates, and range-reduced $2^{31}$-scale $(\sin, \cos)$ Horner evaluator for `decide +kernel` |
-| [TrigHornerSoundness.lean](TrigHornerSoundness.lean) *(legacy root)* | MIT | Real-analytic soundness for `KernelFixedPoint` (`SInt` semantics, Lagrange Taylor remainders, certified `evalSinCosNat` enclosures) |
-| [BesselFixedPoint.lean](BesselFixedPoint.lean) *(legacy root)* | MIT | Shared $2^{60}$-scale positive nested-ratio Horner Bessel series evaluators (`evalPosHorner`, `evalSeriesUW`) and denominator tables ($J_0, \Omega_4, \Omega_6, \Omega_8$) |
-| [BesselIntervalSoundness.lean](BesselIntervalSoundness.lean) *(legacy root)* | MIT | Fixed-point Bessel interval soundness bridging $2^{60}$-scale Horner evaluation on $[0, 16)$ and `SInt` Hankel WKB approximations on $[16, \infty)$ to real Bessel bounds |
-| [SphericalBesselChecker.lean](SphericalBesselChecker.lean) *(legacy root)* | MIT | Zero-Mathlib $2^{136}$/$2^{40}$-scale positive Horner series evaluator and radial dual LP / planar hypermetric cut checker (`RationalRadius`, `RawPlanarCut`) |
-| [SphericalBesselHorner.lean](SphericalBesselHorner.lean) *(legacy root)* | MIT | Mathlib-backed real-analytic soundness for `SphericalBesselChecker` (Horner error envelopes, $M = 3$ Hankel WKB bases, single-step recurrence and near-origin bounds) |
-| [SphericalDualLP.lean](SphericalDualLP.lean) *(legacy root)* | MIT | Real-analytic soundness for `SphericalBesselChecker` rational radius tables, integer-grid planar hypermetric cut embedding, and radial multiplier aggregation |
+| [Verification/PureKernelStreamEngine.lean](Verification/PureKernelStreamEngine.lean) | MIT | Zero-Mathlib strict WHNF forcing combinators, pure `Nat` order/reciprocal/list helpers, even-odd binary radix lookup/coverage trees (`PTree`), and `O(1)` bitmask primitives |
+| [Verification/PureKernelStreamSoundness.lean](Verification/PureKernelStreamSoundness.lean) | MIT | Mathematical soundness proofs for `PureKernelStreamEngine` (`PTree` indexing/coverage, `Nat.testBit`, scaled ceiling reciprocals) |
+| [Verification/KernelFixedPoint.lean](Verification/KernelFixedPoint.lean) | MIT | Zero-Mathlib sign-magnitude fixed-point arithmetic (`SInt`), interval predicates, and range-reduced $2^{31}$-scale $(\sin, \cos)$ Horner evaluator for `decide +kernel` |
+| [Verification/TrigHornerSoundness.lean](Verification/TrigHornerSoundness.lean) | MIT | Real-analytic soundness for `KernelFixedPoint` (`SInt` semantics, Lagrange Taylor remainders, certified `evalSinCosNat` enclosures) |
+| [Verification/BesselFixedPoint.lean](Verification/BesselFixedPoint.lean) | MIT | Shared $2^{60}$-scale positive nested-ratio Horner Bessel series evaluators (`evalPosHorner`, `evalSeriesUW`) and denominator tables ($J_0, \Omega_4, \Omega_6, \Omega_8$) |
+| [Verification/BesselIntervalSoundness.lean](Verification/BesselIntervalSoundness.lean) | MIT | Fixed-point Bessel interval soundness bridging $2^{60}$-scale Horner evaluation on $[0, 16)$ and `SInt` Hankel WKB approximations on $[16, \infty)$ to real Bessel bounds |
+| [Verification/SphericalBesselChecker.lean](Verification/SphericalBesselChecker.lean) | MIT | Zero-Mathlib $2^{136}$/$2^{40}$-scale positive Horner series evaluator and radial dual LP / planar hypermetric cut checker (`RationalRadius`, `RawPlanarCut`) |
+| [Verification/SphericalBesselHorner.lean](Verification/SphericalBesselHorner.lean) | MIT | Mathlib-backed real-analytic soundness for `SphericalBesselChecker` (Horner error envelopes, $M = 3$ Hankel WKB bases, single-step recurrence and near-origin bounds) |
+| [Verification/SphericalDualLP.lean](Verification/SphericalDualLP.lean) | MIT | Real-analytic soundness for `SphericalBesselChecker` rational radius tables, integer-grid planar hypermetric cut embedding, and radial multiplier aggregation |
 | [../KroneckerSDP/README.md](../KroneckerSDP/README.md) *(sibling package)* | MIT | Zero-import Kronecker-product integer Gram/Cholesky/PSD certificate engine (`KroneckerSDP/Core.lean`, `KroneckerSDP/Sound.lean`) |
 
 ---

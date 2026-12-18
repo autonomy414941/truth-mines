@@ -18,7 +18,7 @@ theory:
 4. **Pure-kernel bitmask range and difference-sieve primitives**: `bitIsSet`, `allBitsSet`,
    `skipOnes`, `addNewDiffs`, and `shiftOrList`.
 
-Mathematical soundness proofs live in `TruthMines.Core.PureKernelStreamSoundness`.
+Mathematical soundness proofs live in `TruthMines.Core.Verification.PureKernelStreamSoundness`.
 -/
 
 @[expose] public section

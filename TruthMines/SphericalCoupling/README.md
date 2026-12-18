@@ -202,7 +202,7 @@ interpolants is required. [Transfer.lean](Transfer.lean) then lets $N$
 tend to infinity.
 
 Finally [Dual.lean](Dual.lean) applies these estimates to an additive
-cone of costs. [TransportPlans.lean](../Core/TransportPlans.lean)
+cone of costs. [TransportPlans.lean](../Core/Analysis/TransportPlans.lean)
 represents them all by one measure on the product, with the specified
 marginals. The cone contains
 $\min(t r^{d-1},r^{d+1}/t)$ for every $t>0$, with budget four, and

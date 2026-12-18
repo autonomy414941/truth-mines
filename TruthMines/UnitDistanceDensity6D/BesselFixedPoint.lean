@@ -4,7 +4,7 @@ import TruthMines.Core.Verification.BesselFixedPoint
 # Backwards-Compatible Re-Exports of Shared Integer Bessel Fixed-Point Evaluators
 
 The shared `2^60`-scale positive Horner Bessel series evaluators and denominator tables live in
-`TruthMines.Core.BesselFixedPoint` and are re-exported here in `TruthMines.BesselFixedPoint` so
+`TruthMines.Core.Verification.BesselFixedPoint` and are re-exported here in `TruthMines.BesselFixedPoint` so
 existing package certificate checkers resolve unchanged.
 -/
 

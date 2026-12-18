@@ -19,7 +19,7 @@ kernel reduction (`decide +kernel`) in certified numerical verifiers:
 4. **Range-reduced `2^31`-scale `(sin, cos)` Horner evaluator**: `SinCosVal`, `evalFromU`,
    `evalFromQ`, and grid-parameterized `evalSinCosNat tGrid rHi t0Num`.
 
-Real-analytic soundness proofs live in `TruthMines.Core.TrigHornerSoundness`.
+Real-analytic soundness proofs live in `TruthMines.Core.Verification.TrigHornerSoundness`.
 -/
 
 @[expose] public section

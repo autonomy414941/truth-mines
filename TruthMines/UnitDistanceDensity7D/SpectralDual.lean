@@ -6,7 +6,7 @@ import TruthMines.UnitDistanceDensity7D.RotationalAverage
 # Torus Parseval Identity, Three-Rung Radial-Derivative Ladder, and Hypermetric Dual Synthesis in `ℝ⁷`
 
 This module instantiates the dimension-generic spectral dual framework in
-`TruthMines.Core.TorusSpectralDual` at `d = 7` with the `O(7)`-invariant planar frame
+`TruthMines.Core.Geometry.TorusSpectralDual` at `d = 7` with the `O(7)`-invariant planar frame
 `(rotDomain, rot2D, omega7)` and the three-rung spherical Bessel ladder
 `omega7 → omega5 → Real.sinc → Real.cos`.
 -/

@@ -18,7 +18,7 @@ $$m_1(\mathbb{R}^{18}) \le \frac{69}{12500000} = 0.00000552 < \frac{1}{181159} \
 ## Mathematical Architecture
 
 1. **Thickened Unit-Gap Torus Periodization (`Defs.lean`, `Periodization.lean`)**:
-   Instantiates `TruthMines.Core.EuclideanPeriodization` at $d = 18$, including the explicit $10^{18}$-color proper Borel grid coloring (`boxColorCoord 5`) and periodic torus embedding $(\mathbb{R}/\mathbb{Z})^{18}$ at scale $L + 2$ with uniform shell exclusion $\|h\| \in (1 - \eta, 1 + \eta)$.
+   Instantiates `TruthMines.Core.Geometry.EuclideanPeriodization` at $d = 18$, including the explicit $10^{18}$-color proper Borel grid coloring (`boxColorCoord 5`) and periodic torus embedding $(\mathbb{R}/\mathbb{Z})^{18}$ at scale $L + 2$ with uniform shell exclusion $\|h\| \in (1 - \eta, 1 + \eta)$.
 2. **Eighteen-Dimensional Spherical Bessel Hierarchy & Rotational Frame (`Spherical18DProfile.lean`, `RotationalAverage.lean`)**:
    Defines the smooth entire radial kernel
    $$\Omega_{18}(x) = J_0(x) + \frac{16}{9} J_2(x) + \frac{56}{45} J_4(x) + \frac{16}{25} J_6(x) + \frac{14}{55} J_8(x) + \frac{112}{1485} J_{10}(x) + \frac{28}{1755} J_{12}(x) + \frac{16}{7293} J_{14}(x) + \frac{1}{6435} J_{16}(x) = \frac{32768}{6435\pi} \int_0^\pi \cos(x \cos\theta) \sin^{16}\theta\,d\theta = \frac{10321920 J_8(x)}{x^8},$$

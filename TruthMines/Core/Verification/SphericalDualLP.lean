@@ -10,7 +10,7 @@ public import TruthMines.Core.Verification.KernelFixedPoint
 # Dimension-Generic Spherical Radial Dual LP & Planar Hypermetric Cut Soundness
 
 Real-analytic soundness infrastructure bridging the zero-Mathlib `RationalRadius` and
-`RawPlanarCut` verifiers in `TruthMines.Core.SphericalBesselChecker` to
+`RawPlanarCut` verifiers in `TruthMines.Core.Verification.SphericalBesselChecker` to
 `TruthMines.Core.TorusSpectralDual.PlanarHypermetricCut` for any radial Fourier kernel
 `ω : ℝ → ℝ`:
 

@@ -5,7 +5,7 @@ public import TruthMines.Core.Verification.PureKernelStreamEngine
 /-!
 # Zero-Mathlib Pure-Kernel Simple-Graph Degree and Arbitrary-Diameter Certificate Evaluator
 
-Pure-`Init` (Mathlib-free, importing only `TruthMines.Core.PureKernelStreamEngine`) computational
+Pure-`Init` (Mathlib-free, importing only `TruthMines.Core.Verification.PureKernelStreamEngine`) computational
 primitives for verifying finite simple-graph degree bounds, irreflexivity, symmetry, and
 arbitrary-diameter `D ≥ 1` reachability inside Lean 4's kernel (`decide +kernel`, zero
 `native_decide`):

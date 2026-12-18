@@ -7,7 +7,7 @@ public import TruthMines.Core.Geometry.SphericalRotationalAverage
 /-!
 # Dimension-Generic Soundness of Fixed-Point Spherical Bessel Evaluation
 
-Real-analytic soundness proofs for `TruthMines.Core.SphericalBesselChecker`, bridging pure-kernel
+Real-analytic soundness proofs for `TruthMines.Core.Verification.SphericalBesselChecker`, bridging pure-kernel
 `Nat` / `SInt` evaluators at scale `B_EVAL = 2^40` and `B_SER = 2^136` to `sphericalOmega d`:
 
 1. **Dimension-generic series evaluation (`d ≥ 2`)**:

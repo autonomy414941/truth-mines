@@ -5,7 +5,7 @@ public import TruthMines.Core.Verification.KernelFixedPoint
 /-!
 # Dimension-Generic Pure-Kernel Spherical Bessel & Radial Dual LP Checker
 
-Zero-Mathlib Lean 4 core (importing only `TruthMines.Core.KernelFixedPoint`, using pure
+Zero-Mathlib Lean 4 core (importing only `TruthMines.Core.Verification.KernelFixedPoint`, using pure
 `Nat` / `Bool` / `List` primitives) shared across spherical Bessel and radial dual LP
 certificates:
 

@@ -113,7 +113,7 @@ itself only gives a square-root logarithm for the strong moment.
    summands, with the same $Y_h$ and $b_h$. [Dual](Dual.lean)
    therefore gives the required dual estimate for the combined cost,
    with no dependence on the number of powers. [Plan](Plan.lean)
-   invokes [`MomentCone.plan`](../Core/TransportPlans.lean) to obtain
+   invokes [`MomentCone.plan`](../Core/Analysis/TransportPlans.lean) to obtain
    a common coupling for the full family.
 
 All proofs are internal to Lean. The two existing interpolation lemmas

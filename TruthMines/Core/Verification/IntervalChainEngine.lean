@@ -5,7 +5,7 @@ public import TruthMines.Core.Verification.PureKernelStreamEngine
 /-!
 # Pure-Kernel Interval-Chain, Balanced-Search, and `PTree` Slot-Stream Engine
 
-Zero-Mathlib Lean 4 core foundation building on `TruthMines.Core.PureKernelStreamEngine`
+Zero-Mathlib Lean 4 core foundation building on `TruthMines.Core.Verification.PureKernelStreamEngine`
 (`PTree`, `ptreeLookupFast`, `forceNatK`) for `decide +kernel` and `rfl` interval-cover,
 Pareto-chain, and packed-table certificate verifiers:
 

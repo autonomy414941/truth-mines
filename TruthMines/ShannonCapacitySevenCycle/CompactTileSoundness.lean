@@ -8,7 +8,7 @@ import TruthMines.ShannonCapacitySevenCycle.CompactTileEvaluator
 
 Proves pure-kernel soundness of the pure-bitwise `PTree` tile verifier (`checkCompactTileAux` and
 `checkCompactTileBatch`), establishing `tileRectOK_of_compactBatch` via `Nat.testBit` monotonicity
-and `TruthMines.Core.PureKernelStreamSoundness`:
+and `TruthMines.Core.Verification.PureKernelStreamSoundness`:
 
 1. Linear-AST `Depth`-driven `BST` lookup (`bstLookupD_eq`, `bstGet14_eq`), `bstOfSortedLen_getD`,
    `sepBitBw_eq`, and unconditional adaptive-fuel `unpackPairsBw_eq` (`= unpackPairsFO`).

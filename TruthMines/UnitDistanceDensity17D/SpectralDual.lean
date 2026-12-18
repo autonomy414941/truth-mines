@@ -4,7 +4,7 @@ import TruthMines.UnitDistanceDensity17D.Defs
 /-!
 # Nine-Rung Spherical Bessel Scale-Derivative Spectral Dual in `ℝ¹⁷`
 
-Specializes `TruthMines.Core.SphericalRotationalAverage` and `TruthMines.Core.TorusSpectralDual`
+Specializes `TruthMines.Core.Geometry.SphericalRotationalAverage` and `TruthMines.Core.Geometry.TorusSpectralDual`
 to dimension `d = 17` across the full 9-rung odd-dimensional scale-derivative ladder
 `(Ω₁₇, Ω₁₅, Ω₁₃, Ω₁₁, Ω₉, Ω₇, Ω₅, Ω₃, cos)`:
 

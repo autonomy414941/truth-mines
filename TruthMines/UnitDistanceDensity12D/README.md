@@ -19,7 +19,7 @@ $$m_1(\mathbb{R}^{12}) \le \frac{1413}{4000000} = 0.00035325 < \frac{1}{2830} \a
 ## Mathematical Architecture
 
 1. **Thickened Unit-Gap Torus Periodization (`Defs.lean`, `Periodization.lean`)**:
-   Instantiates `TruthMines.Core.EuclideanPeriodization` at $d = 12$, including the explicit $8^{12}$-color proper Borel grid coloring (`boxColorCoord 4`) and periodic torus embedding $(\mathbb{R}/\mathbb{Z})^{12}$ at scale $L + 2$ with uniform shell exclusion $\|h\| \in (1 - \eta, 1 + \eta)$.
+   Instantiates `TruthMines.Core.Geometry.EuclideanPeriodization` at $d = 12$, including the explicit $8^{12}$-color proper Borel grid coloring (`boxColorCoord 4`) and periodic torus embedding $(\mathbb{R}/\mathbb{Z})^{12}$ at scale $L + 2$ with uniform shell exclusion $\|h\| \in (1 - \eta, 1 + \eta)$.
 2. **Twelve-Dimensional Spherical Bessel Hierarchy & Rotational Frame (`Spherical12DProfile.lean`, `RotationalAverage.lean`)**:
    Defines the smooth entire radial kernel
    $$\Omega_{12}(x) = J_0(x) + \frac{5}{3} J_2(x) + \frac{20}{21} J_4(x) + \frac{5}{14} J_6(x) + \frac{5}{63} J_8(x) + \frac{1}{126} J_{10}(x) = \frac{256}{63\pi} \int_0^\pi \cos(x \cos\theta) \sin^{10}\theta\,d\theta = \frac{3840 J_5(x)}{x^5},$$

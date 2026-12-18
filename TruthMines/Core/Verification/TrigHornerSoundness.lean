@@ -11,7 +11,7 @@ public import TruthMines.Core.Verification.KernelFixedPoint
 # Soundness of Kernel Fixed-Point Arithmetic and Trigonometric Horner Evaluation
 
 Mathlib real-analytic soundness bridge for the zero-Mathlib kernel fixed-point primitives in
-`TruthMines.Core.KernelFixedPoint`:
+`TruthMines.Core.Verification.KernelFixedPoint`:
 
 1. Real and integer semantics (`SInt.toReal`, `SInt.toInt`) and soundness of `SInt` arithmetic,
    rounding divisions (`sTdivNat`, `sFloorDiv`, `sCeilDiv`, `cdivNat`), and order/interval checks

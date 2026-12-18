@@ -4,7 +4,7 @@ import TruthMines.UnitDistanceDensity25D.Defs
 /-!
 # Twelve-Rung Spherical Ladder and Planar Hypermetric Spectral Dual in `ℝ²⁵`
 
-Specializes `TruthMines.Core.SphericalRotationalAverage` to dimension `d = 25`:
+Specializes `TruthMines.Core.Geometry.SphericalRotationalAverage` to dimension `d = 25`:
 
 1. The 12-rung odd scale-derivative ladder
    `(Ω₂₅, Ω₂₃, Ω₂₁, Ω₁₉, Ω₁₇, Ω₁₅, Ω₁₃, Ω₁₁, Ω₉, Ω₇, Ω₅, Ω₃)`

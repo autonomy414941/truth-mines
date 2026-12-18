@@ -3,7 +3,7 @@ import TruthMines.Core.Geometry.EuclideanPeriodization
 /-!
 # Definitions for Unit-Distance-Avoiding Density and Measurable Colorings in `ℝ²¹`
 
-Specializes the canonical dimension-generic definitions of `TruthMines.Core.EuclideanPeriodization`
+Specializes the canonical dimension-generic definitions of `TruthMines.Core.Geometry.EuclideanPeriodization`
 to dimension `d = 21`:
 
 * `Space21 = EuclideanSpace ℝ (Fin 21)` and centered cubes `centeredCube L = [-L/2, L/2]²¹`.
