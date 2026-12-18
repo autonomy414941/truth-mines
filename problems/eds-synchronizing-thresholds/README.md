@@ -373,3 +373,37 @@ is below every positive fixed point of F, so F(i)=0 by regressivity.
 Consequently E F loses rank, proving nonmembership in EDS.
 Any such upward idempotent is forbidden; this does not exclude
 returns by permutations whose idempotent powers are trivial.
+
+## An effective-resistance sufficient condition for nonsink injections
+
+**Argument, using standard Dirichlet-form inequalities; not Lean or
+independently reviewed.** Complete the nonsink maps of the two letters
+to permutations and take their undirected transition multigraph on
+m vertices. Ground the starts of the deleted edges (those absorbed
+by the real letters). Let lambda be the lowest eigenvalue of the
+graph energy with these ground penalties, normalized by counting
+measure. The reset threshold is O(lambda^(-1) log m). It is at most
+O(lambda^(-1)(1+log^+(m D lambda))) when followed by individual
+absorption of survivors at maximal distance D; use m D directly
+when better.
+
+For a uniform choice of identity and the two real letters, apply
+the row variance formula to the killed transition matrix. The
+identity mass compares each row to its source. A surviving edge
+pays the usual squared difference; a deleted edge pays the squared
+source value through the variance and the squared target value
+through the missing column mass. These pay the corresponding
+completed-edge difference and the ground penalty up to a constant.
+Thus the killed operator contracts squared Euclidean norm by
+1-O(lambda), and the expected survivors from all states decay
+exponentially. A word attaining this expectation bound exists.
+Effective resistance bounds lambda^(-1) above by the sum of
+resistances to the added ground node.
+
+For a family of completed graphs with constant edge expansion this
+gives O(m log log m): the spectral/ground estimate gives
+lambda >= const/m; balanced directed indegrees and outdegrees
+make incoming and outgoing BFS expand equally, so D=O(log m).
+Stop the probabilistic phase with at most m/log m survivors and
+finish them individually. This sufficient condition does not cover
+the sparse high-depth families driving the main question.
