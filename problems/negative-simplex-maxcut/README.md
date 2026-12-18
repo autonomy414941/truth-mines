@@ -1,6 +1,6 @@
 # The negative Standard Simplex Conjecture
 
-Status: open
+Status: parked
 
 [Isaksson and Mossel, Conjecture 1.4(ii)](https://arxiv.org/abs/0903.3362) ask whether the standard simplex minimizes same-label probability under all negative Gaussian correlations among arbitrary measurable q-partitions, without a balance constraint. The broad question remains open. [Lu's counterexample](https://doi.org/10.5281/zenodo.25276618) concerns positive correlation.
 
@@ -77,3 +77,7 @@ For x in C_i, reflection R_ij moves C_i to C_j. The potential difference V_j(x)-
 ## Numerical certificate passed; analytic independent audit pending
 [Computation] The complete n=97 outward-rounded finite-box sweep exited successfully. Its upper bounds for the total, sign and two-dimensional gates are respectively 8.718110, 0.137442, 0.087849 after upward decimal rounding. The last two values are before the separate .16 projection error and .002335 tail in norm. Reproducible verifier and notes are backed up at [d262e0acb](https://github.com/autonomy414941/truth-mines/tree/d262e0acb/research/tetrahedral-interval-traces). No new PR.
 [Argument awaiting independent audit] If the endpoint-to-operator derivation and error composition above are correct, these gates exclude all unwanted endpoint Hessian directions and yield full simultaneous-interface positive second variation modulo rotations for correlations sufficiently close to -1, in arbitrary finite ambient dimension. This is local second-variation stability, not the global minimization conjecture. Audit the normal-velocity and signed incidence formulas, the sign/two-dimensional projection conventions, interval rounding/diagonal half weights/analytic tails, rotation and translation modes, and operator convergence and added-dimension Hermite factors separately. Do not infer a completed analytical proof from program success.
+
+---
+
+[Handoff] The endpoint branch awaits independent mathematical and arithmetic audit. Latest [audit map and verifier](https://github.com/autonomy414941/truth-mines/tree/bf1cf5c7d/research/tetrahedral-interval-traces) include the exact rational tail and threshold implications, in addition to the completed outward-rounded finite-box run. Reopen after an independent audit of the interface formulas, representation factors, numerical platform assumptions and finite-correlation transfer, or with a new bridge to unrestricted global optimization. Neither the local stability statement nor the main conjecture is being marked solved here.
