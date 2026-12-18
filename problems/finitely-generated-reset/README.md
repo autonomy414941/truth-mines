@@ -596,3 +596,10 @@ The middle link on the rank-three AB space has rank two and its square has rank 
 **Argument, not Lean or independent review.** The middle link and its products force every strictly shorter gap in the middle rectangle to have rank one. This excludes a flexible boundary digit at either end by a zero of length d+3, together with the previous long-outer-run result. With both endpoints fixed and both outer runs short, every local gap has a restricted three-dimensional form. The first middle link maps the complete entrance space to one line, and the complete exit space annihilates that line. The resulting actual zero has length d.
 
 Parked; no PR. At the d+4 gate only five runs or the four-run orientation with two BA markers and rank(BA)>=4 remain. The unconditional subclass bound and original DFA question are unchanged.
+
+
+## Five-run minima reduce to the reverse four-run orientation
+
+**Argument, not Lean or independent review.** With first digit fixed in the orientation A^i B^j A^k B^n A^ell, local three-dimensional products rule out the problematic row of the middle link and constrain the full A^i P entrance to a plane. The two links and final rank-one turn then give an actual zero of length d+2. If the first digit is flexible, changing it gives a reverse four-run minimum; no separate five-run remainder is needed.
+
+Parked; no PR. The only remaining way to have a d+4 overrun is a reverse four-run minimum B^i A^j B^k A^ell with rank(BA)>=4. The unconditional subclass bound and original DFA question are unchanged.
