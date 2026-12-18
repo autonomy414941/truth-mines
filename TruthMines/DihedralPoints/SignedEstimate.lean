@@ -4,7 +4,7 @@ import TruthMines.DihedralPoints.PowerClass
 # An effective uniform asymptotic for the signed generalized Fermat equation
 -/
 
-open SquarefulTriples Finset Real
+open TruthMines.Core.NumberTheory.Campana Finset Real
 
 noncomputable section
 

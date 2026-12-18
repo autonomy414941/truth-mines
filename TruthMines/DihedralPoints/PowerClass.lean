@@ -4,7 +4,7 @@ import TruthMines.DihedralPoints.Growth
 # Counting points in one rational power class
 -/
 
-open SquarefulTriples Finset Real
+open TruthMines.Core.NumberTheory.Campana Finset Real
 
 noncomputable section
 

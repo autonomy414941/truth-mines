@@ -7,7 +7,7 @@ Only one conjugate factor of the long vector is needed to absorb the
 full power of the modulus.
 -/
 
-open SquarefulTriples QuadraticAlgebra
+open TruthMines.Core.NumberTheory.Campana QuadraticAlgebra
 
 namespace DihedralPoints
 

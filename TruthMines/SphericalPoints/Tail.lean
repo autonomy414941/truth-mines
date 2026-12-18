@@ -9,7 +9,7 @@ radius T^radiusPower. Normalizing by its square gives a uniform tail
 estimate for the distribution on the coefficient triples.
 -/
 
-open Finset SquarefulTriples AbcCounting Real
+open Finset TruthMines.Core.NumberTheory.Campana AbcCounting Real
 
 noncomputable section
 

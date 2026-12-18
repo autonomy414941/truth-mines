@@ -8,7 +8,8 @@ inverse stabilizer weights. The error grows at most polynomially in
 the product of the three coefficients.
 -/
 
-open Finset SquarefulTriples Real
+open Finset Real
+open TruthMines.Core.NumberTheory.Campana (sieveCost sieveCost_nonneg)
 
 noncomputable section
 

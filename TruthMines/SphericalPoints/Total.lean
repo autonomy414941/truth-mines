@@ -4,7 +4,7 @@ import TruthMines.SphericalPoints.Distribution
 # Summing all coefficient triples and undoing the change of height
 -/
 
-open Finset SquarefulTriples Real
+open Finset TruthMines.Core.NumberTheory.Campana Real
 
 noncomputable section
 
@@ -13,19 +13,8 @@ namespace SphericalPoints
 variable {s : Signature} {B : ℝ}
 
 lemma stratum_sum (s : Signature) (B : ℝ) :
-    HasSum (fun f : Form => (#(stratum s B f) : ℝ)) (#(s.points B) : ℝ) := by
-  let S := (s.points B).image (label s)
-  have he : #(s.points B) = ∑ f ∈ S, #(stratum s B f) :=
-    card_eq_sum_card_fiberwise (f := label s) (fun _ ht => mem_image_of_mem _ ht)
-  rw [he,Nat.cast_sum]
-  apply hasSum_sum_of_ne_finset_zero
-  intro f hf
-  have h : stratum s B f = ∅ := by
-    apply eq_empty_of_forall_notMem
-    intro t ht
-    obtain ⟨ht,he'⟩ := mem_stratum.mp ht
-    exact hf (mem_image.mpr ⟨t,ht,he'⟩)
-  simp [h]
+    HasSum (fun f : Form => (#(stratum s B f) : ℝ)) (#(s.points B) : ℝ) :=
+  fiberwise_hasSum (s.points B) (label s)
 
 lemma total_error (s : Signature) :
     ∃ K : ℝ, 0 < K ∧ ∀ T : ℝ, 1 ≤ T →
