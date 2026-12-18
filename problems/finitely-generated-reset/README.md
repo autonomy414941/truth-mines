@@ -582,3 +582,10 @@ A possible d+4 overrun now has only three-to-five-run minima and at most three f
 **Argument, not Lean or independent review.** A possible d+4 overrun cannot have a three-run minimum four-seed diagnostic, for any rank or stable exponent of the middle letter. After saturating the two outer runs and naming the longer one i, the nil part of A^(i+2) is supported on the two pure endpoint chains. The stable-cap-one compressions of A^(i+2+h) B^j force that entire nil part to vanish, so the same defect is completed by an actual zero of length d+3.
 
 Parked; no PR. Only four- and five-run first diagnostics remain at the d+4 gate; the unconditional d+4 subclass bound and original DFA problem are unchanged.
+
+
+## Four-run reduction with a fixed final B
+
+**Argument, not Lean or independent review.** For a first diagnostic A^i B^j A^k B^ell with two AB positions, both A-to-B boundaries are fixed. If the final B is fixed and i>=k, the exact flag rules out a d+4 overrun, including both choices of central-switch flexibility. Large A powers put the remaining output in the pure endpoint chains; when i=k a single extra row can remain, but the middle B power sends its additional part into the closed initial B flag. Two stable-rank compressions give an actual d+3 zero. Reversal with letter exchange gives the dual exclusion.
+
+The middle link on the rank-three AB space has rank two and its square has rank one even without these outer-length and final-digit hypotheses. Parked; no PR. Reopen at shorter outer runs, an unhandled flexible endpoint, the orientation with only one AB position, or five runs. No change to the unconditional d+4 or the original DFA bound.
