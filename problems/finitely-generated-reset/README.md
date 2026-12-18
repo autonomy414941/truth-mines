@@ -401,3 +401,9 @@ Parked; no PR. With exactly one fixed phase the remaining stabilized-prefix bran
 **Argument and exact local cross-check, not Lean.** With opposite letter rank four, the length-three marker B A B has rank at most two and admits a four-letter rank-one projector. If its scalar defect is maximal, the affine flag forces A B² instead to be a rank-two marker for the original projector. The switch gives mu<=d+6, closing the stabilized-prefix suffix-length-three edge and all opposite-rank-four cases. At opposite rank five B A B is still at most rank two; a height-three nil image gives the same switch. Local tests leave eight height-two profiles for each of the two nil types, not full-carrier counterexamples.
 
 Parked; no PR. Reopen at suffix length at least four with opposite rank at least five, first at a height-two image where the short projector costs one more letter. The late marker-free case and uniform d+7 bound are unchanged; the d+1 gate remains open.
+
+## Opposite-rank-five index four closes by the maximal scalar flag
+
+**Argument, not Lean.** The marker B A B has rank at most two without an opposite-rank restriction, since a larger image would force a common kernel via a finite nil restriction semigroup. At opposite rank five and projector index four, B³ either gives a short completion directly or its scalar flags are maximal. In the latter case the two kernel grades must be the only two adjacent B-advance grades. Their height-two and height-three directions force c to lie on the distinct line spanned by c+z, a contradiction. Differing short-projector columns likewise give a short defect or force c into the first column grade, where the original witness shortens.
+
+Parked; no PR. The rank-five remainder has projector index five, equal short-projector columns, and the height-two image outside the first column grade. Higher ranks and late marker-free defects remain; uniform d+7 and the open d+1 gate are unchanged.
