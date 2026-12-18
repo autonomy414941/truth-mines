@@ -472,3 +472,43 @@ growth therefore reduces to a strongly connected binary partial
 action with one perfect matching and one letter with one hole.
 The coding loses a constant factor in state count and is not a
 claim of equal cross-alphabet quadratic coefficients.
+
+## Common conveyors and two vertical matching edges
+
+**Argument, not Lean or independently reviewed.** In the binary
+single-hole core let a be the perfect matching and let b have the
+one missing edge. Measure distance to absorption, and call an
+a-edge vertical when its ends have different distances. If there
+are at most two vertical edges, the threshold is O(m log^2 m),
+without any maximum-depth assumption.
+
+The completed b decreases distance by one except at the hole
+source and at most one source per vertical edge. Cutting these
+at most three arcs leaves descending chains, so each distance
+tier has width at most three. A tier without a vertical endpoint
+has even width because a pairs it internally, hence width two.
+Between consecutive such tiers, with no exceptional b arc, the
+two-element bijection b intertwines the swaps a. Thus b and
+V=aba differ at only O(1) points. The words in b,V generate all
+original words of even a parity, so their action is annihilable:
+append a to any original reset word if necessary.
+
+More generally, if two partial-injection letters agree in their
+advance outside H marked core points, mark all exceptional
+sources and targets and the hole sources. Between core points
+the letters traverse the same conveyor step, and there are O(H)
+disjoint conveyors. A simple route from a selected conveyor to
+the sink has O(H) core-letter decisions at distinct times.
+A prime p=O(H^2 log m) avoiding all nonzero time differences
+makes all decisions occupy distinct phase slots. A period of p
+letters can therefore implement the route for all selected
+points of one distance residue on the conveyor. Each O(m)-cost
+batch (when p<=m) kills an Omega(1/(H p)) share while occupancy
+is larger than the core. Greedy finishes the O(H) core residual.
+The resulting bound is O(m H^3 log^2 m), or the known quadratic
+bound if better. The two-vertical-edge case has bounded H.
+
+This also applies when the number k of vertical edges and the
+total excess E of distance-tier widths over two satisfy that
+H=O(k+E+1) is sufficiently small. Many incompatible thin lanes
+or a linear number of vertical edges are not handled.
