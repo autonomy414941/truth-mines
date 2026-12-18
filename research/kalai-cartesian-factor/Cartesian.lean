@@ -495,6 +495,115 @@ theorem FacetModel.cartesian_factor_links {R : I → I → Prop} {S : J → J �
     exact link_right hd hi (pure_left hd hPure j₀) i T
 
 
+
+def Support {X : Type*} (F : X → Finset V) :=
+  {x : V // ∃ i, x ∈ F i}
+
+def FacetMap {W X : Type*} [DecidableEq W] (F : X → Finset V) (G : X → Finset W) :=
+  {e : Support F ≃ Support G // ∀ x i, x.val ∈ F i ↔ (e x).val ∈ G i}
+
+noncomputable def sumSupport {P : I → Finset V} {Q : J → Finset V}
+    (hD : ∀ i j, Disjoint (P i) (Q j)) (i₀ : I) (j₀ : J) :
+    Support P ⊕ Support Q ≃ Support (fun p : I × J => P p.1 ∪ Q p.2) := by
+  let φ : Support P ⊕ Support Q → Support (fun p : I × J => P p.1 ∪ Q p.2) :=
+    Sum.elim
+      (fun x => ⟨x.val, by
+        obtain ⟨i,hi⟩ := x.property
+        exact ⟨(i,j₀),Finset.mem_union_left _ hi⟩⟩)
+      (fun x => ⟨x.val, by
+        obtain ⟨j,hj⟩ := x.property
+        exact ⟨(i₀,j),Finset.mem_union_right _ hj⟩⟩)
+  apply Equiv.ofBijective φ
+  constructor
+  · intro x y h
+    cases x with
+    | inl x =>
+      cases y with
+      | inl y =>
+        have e : x.val = y.val := congrArg (fun z : Support (fun p : I × J => P p.1 ∪ Q p.2) => z.val) h
+        exact congrArg Sum.inl (Subtype.ext e)
+      | inr y =>
+        obtain ⟨i,hi⟩ := x.property
+        obtain ⟨j,hj⟩ := y.property
+        have e : x.val = y.val := congrArg (fun z : Support (fun p : I × J => P p.1 ∪ Q p.2) => z.val) h
+        exact False.elim (Finset.disjoint_left.mp (hD i j) hi (e.symm ▸ hj))
+    | inr x =>
+      cases y with
+      | inr y =>
+        have e : x.val = y.val := congrArg (fun z : Support (fun p : I × J => P p.1 ∪ Q p.2) => z.val) h
+        exact congrArg Sum.inr (Subtype.ext e)
+      | inl y =>
+        obtain ⟨i,hi⟩ := y.property
+        obtain ⟨j,hj⟩ := x.property
+        have e : x.val = y.val := congrArg (fun z : Support (fun p : I × J => P p.1 ∪ Q p.2) => z.val) h
+        exact False.elim (Finset.disjoint_left.mp (hD i j) hi (e ▸ hj))
+  · intro x
+    obtain ⟨⟨i,j⟩,hm⟩ := x.property
+    rcases Finset.mem_union.mp hm with hi | hj
+    · exact ⟨Sum.inl ⟨x.val,⟨i,hi⟩⟩,Subtype.ext rfl⟩
+    · exact ⟨Sum.inr ⟨x.val,⟨j,hj⟩⟩,Subtype.ext rfl⟩
+
+lemma sumSupport_inl {P : I → Finset V} {Q : J → Finset V}
+    (hD : ∀ i j, Disjoint (P i) (Q j)) (i₀ : I) (j₀ : J)
+    (x : Support P) (i : I) (j : J) :
+    (sumSupport hD i₀ j₀ (Sum.inl x)).val ∈ P i ∪ Q j ↔ x.val ∈ P i := by
+  change x.val ∈ P i ∪ Q j ↔ _
+  obtain ⟨k,hk⟩ := x.property
+  have hnot : x.val ∉ Q j := Finset.disjoint_left.mp (hD k j) hk
+  simp [hnot]
+
+lemma sumSupport_inr {P : I → Finset V} {Q : J → Finset V}
+    (hD : ∀ i j, Disjoint (P i) (Q j)) (i₀ : I) (j₀ : J)
+    (x : Support Q) (i : I) (j : J) :
+    (sumSupport hD i₀ j₀ (Sum.inr x)).val ∈ P i ∪ Q j ↔ x.val ∈ Q j := by
+  change x.val ∈ P i ∪ Q j ↔ _
+  obtain ⟨k,hk⟩ := x.property
+  have hnot : x.val ∉ P i := Finset.disjoint_left.mp (hD i k).symm hk
+  simp [hnot]
+
+/-- Reconstruction maps for the two factors combine into a reconstruction
+map for their join, preserving the specified product indexing. -/
+noncomputable def joinFacetMap {W : Type*} [DecidableEq W]
+    {P : I → Finset V} {Q : J → Finset V} {P' : I → Finset W} {Q' : J → Finset W}
+    (hD : ∀ i j, Disjoint (P i) (Q j)) (hD' : ∀ i j, Disjoint (P' i) (Q' j))
+    (i₀ : I) (j₀ : J) (eP : FacetMap P P') (eQ : FacetMap Q Q') :
+    FacetMap (fun p : I × J => P p.1 ∪ Q p.2) (fun p : I × J => P' p.1 ∪ Q' p.2) := by
+  let e := sumSupport hD i₀ j₀
+  let e' := sumSupport hD' i₀ j₀
+  refine ⟨e.symm.trans ((Equiv.sumCongr eP.val eQ.val).trans e'),?_⟩
+  rintro x ⟨i,j⟩
+  obtain ⟨s,rfl⟩ := e.surjective x
+  change (e s).val ∈ P i ∪ Q j ↔
+    (e' ((Equiv.sumCongr eP.val eQ.val) (e.symm (e s)))).val ∈ P' i ∪ Q' j
+  rw [e.symm_apply_apply]
+  cases s with
+  | inl z =>
+    change (sumSupport hD i₀ j₀ (Sum.inl z)).val ∈ P i ∪ Q j ↔
+      (sumSupport hD' i₀ j₀ (Sum.inl (eP.val z))).val ∈ P' i ∪ Q' j
+    rw [sumSupport_inl, sumSupport_inl]
+    exact eP.property z i
+  | inr z =>
+    change (sumSupport hD i₀ j₀ (Sum.inr z)).val ∈ P i ∪ Q j ↔
+      (sumSupport hD' i₀ j₀ (Sum.inr (eQ.val z))).val ∈ P' i ∪ Q' j
+    rw [sumSupport_inr, sumSupport_inr]
+    exact eQ.property z j
+
+
+omit [DecidableEq V] in
+theorem FacetMap.unique {W X : Type*} [DecidableEq W] {F : X → Finset V}
+    {H : X → Finset W} (M : FacetModel H) (e e' : FacetMap F H) : e = e' := by
+  apply Subtype.ext
+  ext x
+  apply Subtype.ext
+  obtain ⟨i,hi⟩ := x.property
+  have h1 := (e.property x i).mp hi
+  have h2 := (e'.property x i).mp hi
+  by_contra hne
+  obtain ⟨j,⟨hn,hsub⟩,_⟩ := M.closed i (e'.val x).val h2
+  have hkeep : (e.val x).val ∈ H j := hsub (by simp [h1,hne])
+  have hdrop := (M.other h2 hn hsub).2
+  exact hdrop ((e'.property x j).mp ((e.property x j).mpr hkeep))
+
 section SquareWitness
 
 private def boxFacet (p : Bool × Bool) : Finset (Sum Bool Bool) :=
@@ -529,6 +638,8 @@ private theorem box_adjacency (i k j l : Bool) :
 end SquareWitness
 
 #print axioms FacetModel.cartesian_factor_links
+#print axioms joinFacetMap
+#print axioms FacetMap.unique
 #print axioms link_left
 
 end CartesianDual
