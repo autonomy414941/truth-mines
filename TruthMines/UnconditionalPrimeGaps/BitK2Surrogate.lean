@@ -26,13 +26,25 @@ def kForceNat {α : Type} (n : Nat) (k : Nat → α) : α :=
 
 theorem kForceNat_eq {α : Type} (n : Nat) (k : Nat → α) : kForceNat n k = k n := rfl
 
+def bFastPow2 (s : Nat) : Nat :=
+  if Nat.ble s 256 then Nat.pow 2 s
+  else if Nat.blt s 65536 then
+    kForceNat (Nat.pow 2 256) fun p256 =>
+      Nat.mul (Nat.pow p256 (Nat.div s 256)) (Nat.pow 2 (Nat.mod s 256))
+  else
+    kForceNat (Nat.pow 2 256) fun p256 =>
+    kForceNat (Nat.pow p256 256) fun p65536 =>
+      Nat.mul (Nat.mul (Nat.pow p65536 (Nat.div s 65536))
+                       (Nat.pow p256 (Nat.mod (Nat.div s 256) 256)))
+              (Nat.pow 2 (Nat.mod s 256))
+
 def kForceInt {α : Type} (z : Int) (k : Int → α) : α :=
   match z with
   | .ofNat n => kForceNat n fun n' => k (.ofNat n')
   | .negSucc n => kForceNat n fun n' => k (.negSucc n')
 
 theorem kForceInt_eq {α : Type} (z : Int) (k : Int → α) : kForceInt z k = k z := by
-  cases z <;> rfl
+  cases z <;> simp [kForceInt, kForceNat_eq]
 
 def kForceListIntAux : List Int → List Int → List Int
   | [], acc => acc.reverse
@@ -119,7 +131,7 @@ def bChebRev (cs : List Int) : List Int :=
   bChebRevAux false cs []
 
 def bShiftDownErr (eHi sh : Nat) (cHi cLo : List Int) : Nat :=
-  let scNat := Nat.shiftLeft 1 sh
+  let scNat := bFastPow2 sh
   let scInt : Int := Int.ofNat scNat
   let diff := bChebSub cHi (bChebScale scInt cLo)
   bCeilDiv (Nat.add eHi (bChebL1 diff)) scNat
@@ -193,7 +205,7 @@ def bChebMul (as bs : List Int) : List Int :=
         if Nat.beq sA 0 || Nat.beq sB 0 then
           []
         else
-          let lim := Nat.shiftLeft 1 208
+          let lim := bFastPow2 208
           let L := Nat.sub (Nat.add M N) 1
           if Nat.ble L 256 && Nat.blt (Nat.mul sA sB) lim then
             let sh128 : List Nat := [13312, 6656, 3328, 1664, 832, 416, 208]
@@ -263,7 +275,7 @@ def bTubeMul88 (nKeep : Nat) (t1 t2 : List Int × Nat) : List Int × Nat :=
       let l1_1 := bChebL1 c1
       let l1_2 := bChebL1 c2
       let e177 := Nat.mul 2 (Nat.add (Nat.mul e1 (Nat.add l1_2 e2)) (Nat.mul l1_1 e2))
-      let sh89 := Nat.shiftLeft 1 89
+      let sh89 := bFastPow2 89
       let cLo := bDivListInt 1 sh89 (listTakeNat nKeep c12)
       let eLo := bShiftDownErr e177 89 c12 cLo
       (cLo, eLo)
@@ -416,7 +428,7 @@ structure BAffCtx where
 
 def bMkAffCtx (d bBits nMax : Nat) (pB pA : Int) (q : Nat) : BAffCtx :=
   let shB := kForceListInt ((mkShifts d bBits).map Int.ofNat) |>.map Int.toNat
-  kForceNat (Nat.shiftLeft 1 bBits) fun lim =>
+  kForceNat (bFastPow2 bBits) fun lim =>
     let basis := bBuildAffineBasis nMax pB pA q
     match bPackSignedColsAux shB (bSpan shB) lim basis true [] with
     | (ok, pCols) =>
@@ -499,7 +511,7 @@ def bBuildColsRec (shInt : Int) (padSh nRows : Nat) :
         bBuildColsRec shInt padSh nRows fuel k1 col0 e0 p1 ep1 cur ec (cLo :: accCols) (eLo :: accEs)
 
 def bBuildRectMat (j88 : List Int) (nCols nRows padSh : Nat) : List (List Int) × List Nat :=
-  kForceNat (Nat.shiftLeft 1 padSh) fun shNat =>
+  kForceNat (bFastPow2 padSh) fun shNat =>
     let shInt := Int.ofNat shNat
     let jPad := bChebScale shInt j88
     let col0 := bPolyIntZ 66 125 jPad
@@ -550,7 +562,7 @@ def bApplyPM (shConv : List Nat) (limConv nOut : Nat) (pm : BRectPM) (tP : List 
       let cP := kForceListInt (listTakeNat pm.nCols cPFull)
       let eP := bShiftDownErr ePFull 0 cPFull cP
       let supP := Nat.add (bChebL1 cP) eP
-      let p88 := Nat.shiftLeft 1 88
+      let p88 := bFastPow2 88
       let errJ := bCeilDiv (Nat.mul (Nat.mul 132 pm.eJ) supP) (Nat.mul 125 p88)
       let l1Jp := Nat.add pm.l1J (bCeilDiv (Nat.mul 132 pm.eJ) 125)
       let errPt := bCeilDiv (Nat.mul eP l1Jp) p88
@@ -576,7 +588,7 @@ def bAccumPMPairs :
         bAccumPMPairs rest ok accP accN sP sN ePert eComb rawAcc
       else
         let supP := Nat.add l1cP eP
-        let p88 := Nat.shiftLeft 1 88
+        let p88 := bFastPow2 88
         let errJ := bCeilDiv (Nat.mul (Nat.mul 132 pm.eJ) supP) (Nat.mul 125 p88)
         let l1Jp := Nat.add pm.l1J (bCeilDiv (Nat.mul 132 pm.eJ) 125)
         let errPt := bCeilDiv (Nat.mul eP l1Jp) p88
@@ -604,7 +616,7 @@ def bApplyPMSum (mult2a : Nat) (shConv : List Nat) (limConv nRowsPM nOut : Nat)
           kForceListInt (bPadTake nRowsPM (bVecSubNatToZ uP uN))
         else
           kForceListInt (bPadTake nRowsPM (bRawSumPairs rawPairs []))
-      let p88 := Nat.shiftLeft 1 88
+      let p88 := bFastPow2 88
       let cLo := bDivListInt 1 p88 (listTakeNat nOut combHi)
       let eOut1 := Nat.add ePert (bShiftDownErr eComb 88 combHi cLo)
       if Nat.beq mult2a 2 then
@@ -696,7 +708,7 @@ def bTube2DOuterRect (nRows nCols : Nat) (txIn tyIn : List Int × Nat) : List (L
   | (tx0, ex), (ty0, ey) =>
       let cx := kForceListInt (bPadTake nRows tx0)
       let cy := kForceListInt (bPadTake nCols ty0)
-      let sh88 := Nat.shiftLeft 1 88
+      let sh88 := bFastPow2 88
       match bTube2DOuterRows cy sh88 cx [] 0 with
       | (M, remL1) =>
           let eProd := Nat.add (Nat.mul ex (Nat.add (bChebL1 cy) ey)) (Nat.mul (bChebL1 cx) ey)
@@ -766,7 +778,7 @@ def bMkHalfSumRows (shHS : List Nat) (span lim nMax : Nat) (basis : List (List (
 
 def bMkHalfSumCtx (d bBits nMax : Nat) : BHalfSumCtx :=
   let shHS := kForceListInt ((mkShifts d bBits).map Int.ofNat) |>.map Int.toNat
-  kForceNat (Nat.shiftLeft 1 bBits) fun lim =>
+  kForceNat (bFastPow2 bBits) fun lim =>
     let basis := bBuildHSBasis nMax
     let rows := bMkHalfSumRows shHS (bSpan shHS) lim nMax basis nMax []
     { nMax := nMax, shHS := shHS, lim := lim, rows := rows }
@@ -774,7 +786,7 @@ def bMkHalfSumCtx (d bBits nMax : Nat) : BHalfSumCtx :=
 def bScale2PowersAux : Nat → List Int → List Int → List Int
   | _, [], acc => acc.reverse
   | sh, c :: cs, acc =>
-      let sc := if c == 0 then (0 : Int) else c * Int.ofNat (Nat.shiftLeft 1 sh)
+      let sc := if c == 0 then (0 : Int) else c * Int.ofNat (bFastPow2 sh)
       kForceInt sc fun sc' => bScale2PowersAux (Nat.sub sh 1) cs (sc' :: acc)
 
 def bEvalHSRows (ctx : BHalfSumCtx) (L rKeep cKeep scNat : Nat) (scInt : Int) (scaledCs : List Int) :
@@ -805,7 +817,7 @@ def bEvalHSRows (ctx : BHalfSumCtx) (L rKeep cKeep scNat : Nat) (scInt : Int) (s
 def bHalfSumTailDirect : List Int → List (List Int) → List (List Int) → List (List Int) → List (List Int)
   | [], _, _, acc => acc
   | c :: cs, tk, tk1, acc =>
-      let sc := c * Int.ofNat (Nat.shiftLeft 1 cs.length)
+      let sc := c * Int.ofNat (bFastPow2 cs.length)
       let acc' := if c == 0 then acc else bMat2DAdd acc (bMat2DScaleAux sc tk [])
       match cs with
       | [] => acc'
@@ -835,7 +847,7 @@ def bApplyHalfSum2D (ctx : BHalfSumCtx) (nInMax rKeep cKeep : Nat) (t2aIn : List
   | (c0 :: rest, eps) =>
       let L := Nat.add rest.length 1
       let sh := rest.length
-      kForceNat (Nat.shiftLeft 1 sh) fun scNat =>
+      kForceNat (bFastPow2 sh) fun scNat =>
         let scInt := Int.ofNat scNat
         if Nat.ble L ctx.nMax then
           let scaledCs := bScale2PowersAux sh (c0 :: rest) []
@@ -911,7 +923,7 @@ def bPrepConvCols :
   | _, _, [], eBase, acc => (eBase, acc.reverse)
   | nRowsIn, nCols2D, (pm, (M, eM)) :: rest, eBase, acc =>
       let eTerm := bCeilDiv (Nat.mul (Nat.add pm.l1J (bCeilDiv (Nat.mul 132 pm.eJ) 125)) eM)
-                            (Nat.shiftLeft 1 88)
+                            (bFastPow2 88)
       let Mt := bMat2DTranspose nRowsIn nCols2D M
       kForceNat (Nat.add eBase eTerm) fun eBase' =>
         bPrepConvCols nRowsIn nCols2D rest eBase' ((pm, Mt) :: acc)
@@ -949,7 +961,7 @@ def bUvs44ToT88Aux (sh44 : Int) :
 
 def bUvs44ToT88 (uvs : List (List Int × List Int)) :
     List ((List Int × Nat) × (List Int × Nat)) :=
-  bUvs44ToT88Aux (Int.ofNat (Nat.shiftLeft 1 44)) uvs []
+  bUvs44ToT88Aux (Int.ofNat (bFastPow2 44)) uvs []
 
 def bSplitC2AAux (aff2aToA : BAffCtx) :
     List ((List Int × Nat) × (List Int × Nat)) →
@@ -970,7 +982,7 @@ def bBuildPMList (shConv : List Nat) (limConv nCols nRows padSh : Nat) :
         (bMkRectPM shConv limConv nCols nRows padSh tJ :: acc)
 
 def bMkLinT (gNum gDen : Nat) : List Int × Nat :=
-  let sh88 := Nat.shiftLeft 1 88
+  let sh88 := bFastPow2 88
   let num := Nat.mul gNum sh88
   let den2 := Nat.mul 2 gDen
   kForceNat (Nat.div num den2) fun cNat =>
@@ -1044,7 +1056,7 @@ def bExactESep (isCL : Bool)
                         (Nat.add (Nat.mul ebpA l1Ep) (Nat.mul 3 (Nat.mul eepA l1Bp))))
                (Nat.mul cN3 (Nat.add (Nat.mul mBp eepC) (Nat.mul mEp ebpC))))
   let base := Nat.add (Nat.add numL1 numL2) (Nat.add numL3 numL4p1)
-  let den := Nat.mul (Nat.mul 24 d3) (Nat.shiftLeft 1 88)
+  let den := Nat.mul (Nat.mul 24 d3) (bFastPow2 88)
   (bCeilDiv (Nat.add base numL4p2I) den, bCeilDiv (Nat.add base numL4p2II) den)
 
 def bRestrictList (ctx : BAffCtx) (nKeep : Nat) :
@@ -1112,7 +1124,7 @@ def bBuildK2OneDir (isCL sameBE : Bool)
 
   -- Bit-packed contexts:
   let shConv := kForceListInt ((mkShifts 7 224).map Int.ofNat) |>.map Int.toNat
-  kForceNat (Nat.shiftLeft 1 224) fun limConv =>
+  kForceNat (bFastPow2 224) fun limConv =>
   let aff2aToA := bMkAffCtx 8 576 141 (-1) 1 2
   let affAcm   := bMkAffCtx 7 832 98 pBAcm pAAcm 11
   let affAup   := bMkAffCtx 7 832 98 pBAup pAAup 11
@@ -1125,14 +1137,14 @@ def bBuildK2OneDir (isCL sameBE : Bool)
   let tbpA := bTubeTrunc 96 (bAffineTubeDirect pBLa 11 qLa bpLz 0)
   let tepA := if sameBE then tbpA else bTubeTrunc 96 (bAffineTubeDirect pBLa 11 qLa epLz 0)
   let tBA  := bTubeTrunc 96 (bAffineTubeDirect pBLa 11 qLa bIntLz eBB)
-  let t1A  : List Int × Nat := ([Int.ofNat (Nat.shiftLeft 1 88)], 0)
+  let t1A  : List Int × Nat := ([Int.ofNat (bFastPow2 88)], 0)
 
   let ttA      := bMkLinT 132 125
   let tt2A     := bTubeMul88 8 ttA ttA
   let tt2a     := bMkLinT 264 125
   let trCm     := bMkLinT cMaxNum 125
   let tr2Cm    := bTubeMul88 8 trCm trCm
-  let tcmConst : List Int × Nat := ([Int.ofNat (Nat.div (Nat.mul cMaxNum (Nat.shiftLeft 1 88)) 125)], 1)
+  let tcmConst : List Int × Nat := ([Int.ofNat (Nat.div (Nat.mul cMaxNum (bFastPow2 88)) 125)], 1)
   let tcm2Const := bTubeMul88 4 tcmConst tcmConst
   let tcmw1    := bTubeSub tcmConst trCm
   let tcmw2    := bTubeMul88 8 tcmw1 tcmw1
@@ -1530,7 +1542,7 @@ def bCheckPanelSup11 (cXyI cQyI cXyII cQyII : List (List Int)) (epsTot88 : Nat)
   let affQDiag := bMkAffCtx 7 832 58 (-10) 1 11
   let affQOff  := [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map (fun d =>
     bMkAffCtx 7 832 58 (2 * Int.ofNat d - 11) 2 11)
-  let sh88 := Nat.shiftLeft 1 88
+  let sh88 := bFastPow2 88
   [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].all (fun px =>
     [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].all (fun py =>
       let pHi := if Nat.ble py px then px else py

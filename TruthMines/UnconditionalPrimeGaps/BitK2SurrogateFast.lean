@@ -127,21 +127,27 @@ def kSplitPosNegAux : List Int → List Nat → List Nat → Nat → Nat → Lis
 def kSplitPosNegRev (zs : List Int) : List Nat × List Nat × Nat × Nat :=
   kSplitPosNegAux zs [] [] 0 0
 
-def kPack1DFromRev (bBits : Nat) : List Nat → Nat → Nat
+def kPack1DBase (base : Nat) : List Nat → Nat → Nat
   | [], acc => acc
   | x :: xs, acc =>
-      kForceNat (Nat.add (Nat.shiftLeft acc bBits) x) fun acc' =>
-        kPack1DFromRev bBits xs acc'
+      kForceNat (Nat.add (Nat.mul acc base) x) fun acc' =>
+        kPack1DBase base xs acc'
 
-def kUnpackSub1D (bBits : Nat) : Nat → Nat → Nat → List Int → List Int
+def kPack1DFromRev (bBits : Nat) (xs : List Nat) (acc : Nat) : Nat :=
+  kForceNat (bFastPow2 bBits) fun base => kPack1DBase base xs acc
+
+def kUnpackSub1DBase (base : Nat) : Nat → Nat → Nat → List Int → List Int
   | 0, _, _, acc => acc.reverse
   | k + 1, nP, nN, acc =>
-      kForceNat (Nat.shiftRight nP bBits) fun hiP =>
-      kForceNat (Nat.sub nP (Nat.shiftLeft hiP bBits)) fun loP =>
-      kForceNat (Nat.shiftRight nN bBits) fun hiN =>
-      kForceNat (Nat.sub nN (Nat.shiftLeft hiN bBits)) fun loN =>
+      kForceNat (Nat.div nP base) fun hiP =>
+      kForceNat (Nat.mod nP base) fun loP =>
+      kForceNat (Nat.div nN base) fun hiN =>
+      kForceNat (Nat.mod nN base) fun loN =>
       kForceInt (Int.ofNat loP - Int.ofNat loN) fun v =>
-        kUnpackSub1D bBits k hiP hiN (v :: acc)
+        kUnpackSub1DBase base k hiP hiN (v :: acc)
+
+def kUnpackSub1D (bBits k nP nN : Nat) (acc : List Int) : List Int :=
+  kForceNat (bFastPow2 bBits) fun base => kUnpackSub1DBase base k nP nN acc
 
 def fChebMul (as bs : List Int) : List Int :=
   let M := as.length
@@ -156,7 +162,7 @@ def fChebMul (as bs : List Int) : List Int :=
         if Nat.beq sA 0 || Nat.beq sB 0 then
           []
         else
-          let lim := Nat.shiftLeft 1 208
+          let lim := bFastPow2 208
           let L := Nat.sub (Nat.add M N) 1
           if Nat.blt (Nat.mul sA sB) lim then
             kForceNat (kPack1DFromRev 208 revAP 0) fun paP =>
@@ -212,7 +218,7 @@ def fTubeMul88 (nKeep : Nat) (t1 t2 : List Int × Nat) : List Int × Nat :=
       let l1_1 := bChebL1 c1
       let l1_2 := bChebL1 c2
       let e177 := Nat.mul 2 (Nat.add (Nat.mul e1 (Nat.add l1_2 e2)) (Nat.mul l1_1 e2))
-      let sh89 := Nat.shiftLeft 1 89
+      let sh89 := bFastPow2 89
       kForceListCPS (bDivListInt 1 sh89 (listTakeNat nKeep c12)) fun cLo =>
       kForceNat (bShiftDownErr e177 89 c12 cLo) fun eLo => (cLo, eLo)
 
@@ -302,7 +308,7 @@ structure FAffCtx where
   rawCols : List (List Int)
 
 def fMkAffCtx (bBits nMax : Nat) (pB pA : Int) (q : Nat) : FAffCtx :=
-  kForceNat (Nat.shiftLeft 1 bBits) fun lim =>
+  kForceNat (bFastPow2 bBits) fun lim =>
     let basis := fBuildAffineBasis nMax pB pA q
     match fPackColsAux bBits lim basis true [] with
     | (ok, pCols) =>
@@ -381,7 +387,7 @@ def fBuildColsRec (shInt : Int) (padSh nRows : Nat) :
         fBuildColsRec shInt padSh nRows fuel k1 col0 e0 p1 ep1 cur ec (cLo :: accCols) (eLo :: accEs)
 
 def fBuildRectMat (j88 : List Int) (nCols nRows padSh : Nat) : List (List Int) × List Nat :=
-  kForceNat (Nat.shiftLeft 1 padSh) fun shNat =>
+  kForceNat (bFastPow2 padSh) fun shNat =>
     let shInt := Int.ofNat shNat
     kForceListCPS (bChebScale shInt j88) fun jPad =>
     kForceListCPS (bPolyIntZ 66 125 jPad) fun col0 =>
@@ -431,7 +437,7 @@ def fAccumPMPairs :
         fAccumPMPairs rest ok accP accN sP sN ePert eComb rawAcc
       else
         let supP := Nat.add l1cP eP
-        let p88 := Nat.shiftLeft 1 88
+        let p88 := bFastPow2 88
         let errJ := bCeilDiv (Nat.mul (Nat.mul 132 pm.eJ) supP) (Nat.mul 125 p88)
         let l1Jp := Nat.add pm.l1J (bCeilDiv (Nat.mul 132 pm.eJ) 125)
         let errPt := bCeilDiv (Nat.mul eP l1Jp) p88
@@ -452,7 +458,7 @@ def fApplyPMSum (mult2a bBits limConv nRowsPM nOut : Nat)
           kUnpackSub1D bBits nRowsPM accP accN []
         else
           kForceListCPS (bPadTake nRowsPM (bRawSumPairs rawPairs [])) fun r => r
-      let p88 := Nat.shiftLeft 1 88
+      let p88 := bFastPow2 88
       kForceListCPS (bDivListInt 1 p88 (listTakeNat nOut combHi)) fun cLo =>
       kForceNat (Nat.add ePert (bShiftDownErr eComb 88 combHi cLo)) fun eOut1 =>
       if Nat.beq mult2a 2 then
@@ -519,7 +525,7 @@ def fMkHalfSumRows (bBits lim nMax : Nat) (basis : List (List (List Int))) :
           fMkHalfSumRows bBits lim nMax basis rem ((ok, pCols, raw) :: acc)
 
 def fMkHalfSumCtx (bBits nMax : Nat) : FHalfSumCtx :=
-  kForceNat (Nat.shiftLeft 1 bBits) fun lim =>
+  kForceNat (bFastPow2 bBits) fun lim =>
     let basis := fBuildHSBasis nMax
     let rows := fMkHalfSumRows bBits lim nMax basis nMax []
     { nMax := nMax, bBits := bBits, lim := lim, rows := rows }
@@ -556,7 +562,7 @@ def fApplyHalfSum2D (ctx : FHalfSumCtx) (nInMax rKeep cKeep : Nat) (t2aIn : List
   | (c0 :: rest, eps) =>
       let L := Nat.add rest.length 1
       let sh := rest.length
-      kForceNat (Nat.shiftLeft 1 sh) fun scNat =>
+      kForceNat (bFastPow2 sh) fun scNat =>
         let scInt := Int.ofNat scNat
         if Nat.ble L ctx.nMax then
           let scaledCs := bScale2PowersAux sh (c0 :: rest) []
@@ -636,7 +642,7 @@ def fPrepConvCols :
   | _, _, [], eBase, acc => (eBase, acc.reverse)
   | nRowsIn, nCols2D, (pm, (M, eM)) :: rest, eBase, acc =>
       let eTerm := bCeilDiv (Nat.mul (Nat.add pm.l1J (bCeilDiv (Nat.mul 132 pm.eJ) 125)) eM)
-                            (Nat.shiftLeft 1 88)
+                            (bFastPow2 88)
       kForceMatCPS (bMat2DTranspose nRowsIn nCols2D M) fun Mt =>
       kForceNat (Nat.add eBase eTerm) fun eBase' =>
         fPrepConvCols nRowsIn nCols2D rest eBase' ((pm, Mt) :: acc)
@@ -669,7 +675,7 @@ def fApplyConvRowsSum (bBits limConv nRowsPM nRows2D nColsIn nColsOut : Nat)
 def fHalfSumTailDirect : List Int → List (List Int) → List (List Int) → List (List Int) → List (List Int)
   | [], _, _, acc => acc
   | c :: cs, tk, tk1, acc =>
-      let sc := c * Int.ofNat (Nat.shiftLeft 1 cs.length)
+      let sc := c * Int.ofNat (bFastPow2 cs.length)
       let accRaw := if c == 0 then acc else bMat2DAdd acc (bMat2DScaleAux sc tk [])
       kForceMatCPS accRaw fun acc' =>
       match cs with
@@ -684,7 +690,7 @@ def fApplyHalfSumDirect (nInMax rKeep cKeep : Nat) (t2aIn : List Int × Nat) :
   | ([], eps) => (bMat2DZero rKeep cKeep, eps)
   | (c0 :: rest, eps) =>
       let sh := rest.length
-      kForceNat (Nat.shiftLeft 1 sh) fun scNat =>
+      kForceNat (bFastPow2 sh) fun scNat =>
         let scInt := Int.ofNat scNat
         let MHi := fHalfSumTailDirect (c0 :: rest) [[1]] [[0, 1], [1]] []
         match bTruncHalfSumDirect rKeep cKeep scNat scInt 0 MHi [] 0 with
@@ -703,7 +709,7 @@ def fUvs44ToT88Aux (sh44 : Int) :
 
 def fUvs44ToT88 (uvs : List (List Int × List Int)) :
     List ((List Int × Nat) × (List Int × Nat)) :=
-  fUvs44ToT88Aux (Int.ofNat (Nat.shiftLeft 1 44)) uvs []
+  fUvs44ToT88Aux (Int.ofNat (bFastPow2 44)) uvs []
 
 def fSplitC2AAux (aff2aToA : FAffCtx) :
     List ((List Int × Nat) × (List Int × Nat)) →
@@ -785,13 +791,13 @@ def fStageA (isCL sameBE : Bool)
   let qLa   : Nat := if isCL then 30 else 26
   let pBL2a : Int := if isCL then -4 else -2
   let qL2a  : Nat := if isCL then 15 else 13
-  kForceNat (Nat.shiftLeft 1 224) fun limConv =>
+  kForceNat (bFastPow2 224) fun limConv =>
   let tbA  := fTubeTrunc 96 (fAffineTubeDirect pBLa 11 qLa bLz 0)
   let teA  := if sameBE then tbA else fTubeTrunc 96 (fAffineTubeDirect pBLa 11 qLa eLz 0)
   let tbpA := fTubeTrunc 96 (fAffineTubeDirect pBLa 11 qLa bpLz 0)
   let tepA := if sameBE then tbpA else fTubeTrunc 96 (fAffineTubeDirect pBLa 11 qLa epLz 0)
   let tBA  := fTubeTrunc 96 (fAffineTubeDirect pBLa 11 qLa bIntLz eBB)
-  let t1A  : List Int × Nat := ([Int.ofNat (Nat.shiftLeft 1 88)], 0)
+  let t1A  : List Int × Nat := ([Int.ofNat (bFastPow2 88)], 0)
   let ttA  := bMkLinT 132 125
   let tt2a := bMkLinT 264 125
   let sbAa  := fUvs44ToT88 sbAaUvs
@@ -850,7 +856,7 @@ def fStageB (isCL sameBE : Bool)
     (sbC2aUvs sbpC2aUvs seC2aUvs sepC2aUvs : List (List Int × List Int))
     (cXyBase0 : List (List Int) × Nat) : List (List Int) × Nat :=
   let intCmNum : Int := if isCL then 48 else 24
-  kForceNat (Nat.shiftLeft 1 224) fun limConv =>
+  kForceNat (bFastPow2 224) fun limConv =>
   let aff2aToA := fMkAffCtx 576 141 (-1) 1 2
   let sbC2a  := fUvs44ToT88 sbC2aUvs
   let sbpC2a := fUvs44ToT88 sbpC2aUvs
@@ -886,46 +892,89 @@ def fStageB (isCL sameBE : Bool)
     (fTube2DAdd (fTube2DAdd xyL4Ten (fTube2DScaleDiv 1 2 accL4Cx))
                 (fTube2DScaleDiv 1 2 accL4Cy))
 
-/-- Stage C: Line 4 Part 1 (`1/4 accL4Ct` added onto `cXyBase1` -> `cXyBase`). -/
-def fStageC (isCL sameBE : Bool)
-    (sbpC2aUvs sepC2aUvs : List (List Int × List Int))
-    (cXyBase1 : List (List Int) × Nat) : List (List Int) × Nat :=
+/-- Shared lightweight setup for Stage C (`vBp2a`, `vBpA`, `w2ListBp`; zero `FRectPM` allocation). -/
+def fBuildW2ListBp (isCL sameBE : Bool)
+    (sbpC2aUvs sepC2aUvs : List (List Int × List Int)) :
+    List (List Int × Nat) × List (List Int × Nat) × List (List Int × Nat) :=
   let intCmNum : Int := if isCL then 48 else 24
-  kForceNat (Nat.shiftLeft 1 224) fun limConv =>
   let aff2aToA := fMkAffCtx 576 141 (-1) 1 2
-  let ttA      := bMkLinT 132 125
-  let tt2a     := bMkLinT 264 125
   let sbpC2a := fUvs44ToT88 sbpC2aUvs
   match fSplitC2AAux aff2aToA sbpC2a [] [] [] with
   | (uBp, vBp2a, vBpA) =>
   match (if sameBE then (uBp, vBp2a, vBpA) else fSplitC2AAux aff2aToA (fUvs44ToT88 sepC2aUvs) [] [] []) with
   | (uEp, vEp2a, _vEpA) =>
-  let negVBpA   := kMap1D (fTubeScale (-1)) vBpA []
-  let pmNegVBpA := fBuildPMList 224 limConv 96 96 720 negVBpA []
-  let pmVBp2a   := fBuildPMList 224 limConv 128 128 900 vBp2a []
   let w2ListBp := kMap1D (fun ubpK =>
     kFoldl1D (fun wAcc (uepL, vepL2a) =>
       let iv := bTubeEvalAtEnd (fPolyIntTube intCmNum 125 (fTubeMul88 72 ubpK uepL))
       fTubeAdd wAcc (fTubeMul88 128 iv vepL2a)) ([], 0) (uEp.zip vEp2a)) uBp []
-  let ct2aRhs := kMap1D (fun w2 => fTubeMul88 128 tt2a w2) w2ListBp []
-  let csL4Sum := fApplyPMSum 2 224 limConv 128 128 (fZipPM1D pmVBp2a ct2aRhs [])
+  (vBp2a, vBpA, w2ListBp)
+
+/-- Stage C1a: first 16 terms of `csL4Sum` (`16` `128 × 128` `FRectPM`s, `< 2.2 GiB` RSS). -/
+def fStageC1a (isCL sameBE : Bool)
+    (sbpC2aUvs sepC2aUvs : List (List Int × List Int)) : List Int × Nat :=
+  kForceNat (bFastPow2 224) fun limConv =>
+  let tt2a := bMkLinT 264 125
+  match fBuildW2ListBp isCL sameBE sbpC2aUvs sepC2aUvs with
+  | (vBp2a, _vBpA, w2ListBp) =>
+  let vSub := listTakeNat 16 vBp2a
+  let wSub := listTakeNat 16 w2ListBp
+  let pmSub := fBuildPMList 224 limConv 128 128 900 vSub []
+  let rhsSub := kMap1D (fun w2 => fTubeMul88 128 tt2a w2) wSub []
+  fApplyPMSum 2 224 limConv 128 128 (fZipPM1D pmSub rhsSub [])
+
+/-- Stage C1b: remaining terms (`drop 16`) of `csL4Sum` (`≤ 16` `128 × 128` `FRectPM`s, `< 2.2 GiB` RSS). -/
+def fStageC1b (isCL sameBE : Bool)
+    (sbpC2aUvs sepC2aUvs : List (List Int × List Int)) : List Int × Nat :=
+  kForceNat (bFastPow2 224) fun limConv =>
+  let tt2a := bMkLinT 264 125
+  match fBuildW2ListBp isCL sameBE sbpC2aUvs sepC2aUvs with
+  | (vBp2a, _vBpA, w2ListBp) =>
+  let vSub := listDropNat 16 vBp2a
+  let wSub := listDropNat 16 w2ListBp
+  let pmSub := fBuildPMList 224 limConv 128 128 900 vSub []
+  let rhsSub := kMap1D (fun w2 => fTubeMul88 128 tt2a w2) wSub []
+  fApplyPMSum 2 224 limConv 128 128 (fZipPM1D pmSub rhsSub [])
+
+/-- Stage C2: column-convolution `ctC` (`32` `96 × 96` `FRectPM`s, `< 1.0 GiB` RSS). -/
+def fStageC2 (isCL sameBE : Bool)
+    (sbpC2aUvs sepC2aUvs : List (List Int × List Int)) : List (List Int) × Nat :=
+  kForceNat (bFastPow2 224) fun limConv =>
+  let ttA := bMkLinT 132 125
+  match fBuildW2ListBp isCL sameBE sbpC2aUvs sepC2aUvs with
+  | (_vBp2a, vBpA, w2ListBp) =>
+  let negVBpA   := kMap1D (fTubeScale (-1)) vBpA []
+  let pmNegVBpA := fBuildPMList 224 limConv 96 96 720 negVBpA []
   let t2dCtCols := kMap2D (fun w2 =>
     match fApplyHalfSumDirect 128 96 80 w2 with
     | (mHs, eHs) =>
         let mHsT := bMat2DTranspose 96 80 mHs
         match fMulMatColsByLin ttA mHsT [] (bCeilDiv (Nat.mul 132 eHs) 125) with
         | (mcT, eCm) => (bMat2DTranspose 80 96 mcT, eCm)) w2ListBp []
-  let ctC := fApplyConvColsSum 224 limConv 96 96 80 80 (fZipPMs pmNegVBpA t2dCtCols [])
+  fApplyConvColsSum 224 limConv 96 96 80 80 (fZipPMs pmNegVBpA t2dCtCols [])
+
+/-- Stage C3: row-convolution `ctR` + `HalfSum(csL4a + csL4b)` added onto `cXyBase1` (`< 1.0 GiB` RSS). -/
+def fStageC3 (isCL sameBE : Bool)
+    (sbpC2aUvs sepC2aUvs : List (List Int × List Int))
+    (cXyBase1 : List (List Int) × Nat)
+    (csL4a csL4b : List Int × Nat)
+    (ctC : List (List Int) × Nat) : List (List Int) × Nat :=
   let ctR :=
     if sameBE then
       kForceTube2DCPS (bMat2DTranspose 80 80 ctC.1, ctC.2) fun r => r
     else
+      kForceNat (bFastPow2 224) fun limConv =>
+      let ttA := bMkLinT 132 125
+      match fBuildW2ListBp isCL sameBE sbpC2aUvs sepC2aUvs with
+      | (_vBp2a, vBpA, w2ListBp) =>
+      let negVBpA   := kMap1D (fTubeScale (-1)) vBpA []
+      let pmNegVBpA := fBuildPMList 224 limConv 96 96 720 negVBpA []
       let t2dCtRows := kMap2D (fun w2 =>
         match fApplyHalfSumDirect 128 80 96 w2 with
         | (mHs, eHs) =>
             match fMulMatColsByLin ttA mHs [] (bCeilDiv (Nat.mul 132 eHs) 125) with
             | (mrRows, eRm) => (mrRows, eRm)) w2ListBp []
       fApplyConvRowsSum 224 limConv 96 80 96 80 (fZipPMs pmNegVBpA t2dCtRows [])
+  let csL4Sum := fTubeAdd csL4a csL4b
   let accL4Ct := fTube2DAdd (fTube2DAdd ctC ctR) (fApplyHalfSumDirect 128 80 80 csL4Sum)
   fTube2DAdd cXyBase1 (fTube2DScaleDiv 1 4 accL4Ct)
 
@@ -943,7 +992,7 @@ def fStageD (isCL sameBE : Bool)
   let pBAup : Int := if isCL then 8 else 4
   let pAAup : Int := if isCL then 3 else 7
   let cMaxNum : Nat := if isCL then 96 else 48
-  kForceNat (Nat.shiftLeft 1 224) fun limConv =>
+  kForceNat (bFastPow2 224) fun limConv =>
   let affAcm := fMkAffCtx 832 98 pBAcm pAAcm 11
   let affAup := fMkAffCtx 832 98 pBAup pAAup 11
   let tbA  := fTubeTrunc 96 (fAffineTubeDirect pBLa 11 qLa bLz 0)
@@ -952,7 +1001,7 @@ def fStageD (isCL sameBE : Bool)
   let tepA := if sameBE then tbpA else fTubeTrunc 96 (fAffineTubeDirect pBLa 11 qLa epLz 0)
   let ttA       := bMkLinT 132 125
   let tt2A      := fTubeMul88 8 ttA ttA
-  let tcmConst  : List Int × Nat := ([Int.ofNat (Nat.div (Nat.mul cMaxNum (Nat.shiftLeft 1 88)) 125)], 1)
+  let tcmConst  : List Int × Nat := ([Int.ofNat (Nat.div (Nat.mul cMaxNum (bFastPow2 88)) 125)], 1)
   let tcm2Const := fTubeMul88 4 tcmConst tcmConst
   let tHalfCm2  := fTubeDivNat 2 tcm2Const
   let tLiny     := fTubeSub (fTubeMul88 8 tcmConst ttA) tHalfCm2
@@ -1047,9 +1096,9 @@ def fStageE1 (isCL sameBE : Bool)
     (List (List Int) × Nat) × (List (List Int) × Nat) :=
   let cMaxNum  : Nat := if isCL then 96 else 48
   let intCmNum : Int := if isCL then 48 else 24
-  kForceNat (Nat.shiftLeft 1 224) fun limConv =>
+  kForceNat (bFastPow2 224) fun limConv =>
   let aff2aToA := fMkAffCtx 576 141 (-1) 1 2
-  let t1A  : List Int × Nat := ([Int.ofNat (Nat.shiftLeft 1 88)], 0)
+  let t1A  : List Int × Nat := ([Int.ofNat (bFastPow2 88)], 0)
   let trCm := bMkLinT cMaxNum 125
   match fSplitC2AAux aff2aToA (fUvs44ToT88 sbC2aUvs) [] [] [],
         fSplitC2AAux aff2aToA (fUvs44ToT88 sbpC2aUvs) [] [] [] with
@@ -1113,7 +1162,7 @@ def fStageE2 (isCL sameBE : Bool)
   let affAup   := fMkAffCtx 832 98 pBAup pAAup 11
   let trCm      := bMkLinT cMaxNum 125
   let tr2Cm     := fTubeMul88 8 trCm trCm
-  let tcmConst  : List Int × Nat := ([Int.ofNat (Nat.div (Nat.mul cMaxNum (Nat.shiftLeft 1 88)) 125)], 1)
+  let tcmConst  : List Int × Nat := ([Int.ofNat (Nat.div (Nat.mul cMaxNum (bFastPow2 88)) 125)], 1)
   let tcmw1     := fTubeSub tcmConst trCm
   let tcmw2     := fTubeMul88 8 tcmw1 tcmw1
   match fSplitC2AAux aff2aToA (fUvs44ToT88 sbpC2aUvs) [] [] [] with
@@ -1160,7 +1209,7 @@ def fStageE3 (isCL sameBE : Bool)
   let tBA      := fTubeTrunc 96 (fAffineTubeDirect pBLa 11 qLa bIntLz eBB)
   let trCm     := bMkLinT cMaxNum 125
   let tr2Cm    := fTubeMul88 8 trCm trCm
-  let tcmConst : List Int × Nat := ([Int.ofNat (Nat.div (Nat.mul cMaxNum (Nat.shiftLeft 1 88)) 125)], 1)
+  let tcmConst : List Int × Nat := ([Int.ofNat (Nat.div (Nat.mul cMaxNum (bFastPow2 88)) 125)], 1)
   let tcmw1    := fTubeSub tcmConst trCm
   match fSplitC2AAux aff2aToA (fUvs44ToT88 sbC2aUvs) [] [] [],
         fSplitC2AAux aff2aToA (fUvs44ToT88 sbpC2aUvs) [] [] [] with
@@ -1218,7 +1267,7 @@ def fStageE3 (isCL sameBE : Bool)
         { cXyI := mXyI, cQyI := mQyI, cXyII := mXyII, cQyII := mQyII,
           epsI := epsI, epsII := epsII }
 
-/-- Full 7-stage `K2` surrogate builder: identical output to `bBuildK2OneDir`, verifiable stage-by-stage! -/
+/-- Full 10-stage `K2` surrogate builder (`< 2.2 GiB` RSS per stage), verifiable stage-by-stage! -/
 def fBuildK2Staged (isCL sameBE : Bool)
     (bLz bpLz bIntLz : List Int) (eBB l1B l1Bp : Nat)
     (sbC2aUvs sbpC2aUvs sbAaUvs sbpAaUvs sBAaUvs : List (List Int × List Int))
@@ -1226,17 +1275,29 @@ def fBuildK2Staged (isCL sameBE : Bool)
     (eLz epLz : List Int) (l1E l1Ep : Nat)
     (seC2aUvs sepC2aUvs seAaUvs sepAaUvs : List (List Int × List Int))
     (eeC eepC eeA eepA : Nat) : BK2SurrOut :=
-  let sA  := fStageA isCL sameBE bLz bpLz bIntLz eBB sbAaUvs sBAaUvs eLz epLz seAaUvs sepAaUvs
-  let sB  := fStageB isCL sameBE sbC2aUvs sbpC2aUvs seC2aUvs sepC2aUvs sA.1
-  let sC  := fStageC isCL sameBE sbpC2aUvs sepC2aUvs sB
-  let sD  := fStageD isCL sameBE bLz bpLz sbpAaUvs eLz epLz sepAaUvs sC sA.2
-  let sE1 := fStageE1 isCL sameBE sbC2aUvs sbpC2aUvs seC2aUvs sepC2aUvs sD.2.1 sD.2.2.2
-  let sE2 := fStageE2 isCL sameBE sbpC2aUvs sepC2aUvs sD.1 sD.2.2.1
+  let sA   := fStageA isCL sameBE bLz bpLz bIntLz eBB sbAaUvs sBAaUvs eLz epLz seAaUvs sepAaUvs
+  let sB   := fStageB isCL sameBE sbC2aUvs sbpC2aUvs seC2aUvs sepC2aUvs sA.1
+  let sC1a := fStageC1a isCL sameBE sbpC2aUvs sepC2aUvs
+  let sC1b := fStageC1b isCL sameBE sbpC2aUvs sepC2aUvs
+  let sC2  := fStageC2 isCL sameBE sbpC2aUvs sepC2aUvs
+  let sC3  := fStageC3 isCL sameBE sbpC2aUvs sepC2aUvs sB sC1a sC1b sC2
+  let sD   := fStageD isCL sameBE bLz bpLz sbpAaUvs eLz epLz sepAaUvs sC3 sA.2
+  let sE1  := fStageE1 isCL sameBE sbC2aUvs sbpC2aUvs seC2aUvs sepC2aUvs sD.2.1 sD.2.2.2
+  let sE2  := fStageE2 isCL sameBE sbpC2aUvs sepC2aUvs sD.1 sD.2.2.1
   fStageE3 isCL sameBE bLz bpLz bIntLz eBB l1B l1Bp sbC2aUvs sbpC2aUvs
            ebC ebpC ebA ebpA eBA eLz epLz l1E l1Ep seC2aUvs sepC2aUvs eeC eepC eeA eepA
            sE2.1 sE2.2 sE1.1 sE1.2
 
 /-! ### Stage Equality Checkers & Propositional Soundness Lemmas -/
+
+def bTube1DEq (got exp : List Int × Nat) : Bool :=
+  (got.1 == exp.1) && (got.2 == exp.2)
+
+theorem eq_of_bTube1DEq {got exp : List Int × Nat} (h : bTube1DEq got exp = true) :
+    got = exp := by
+  rcases got with ⟨v1, e1⟩; rcases exp with ⟨v2, e2⟩
+  simp only [bTube1DEq, Bool.and_eq_true, beq_iff_eq] at h
+  rw [h.1, h.2]
 
 theorem eq_of_bMat2DEq : ∀ {A B : List (List Int)}, bMat2DEq A B = true → A = B
   | [], [], _ => rfl
@@ -1307,7 +1368,7 @@ def fCheckPanelSup11 (cXyI cQyI cXyII cQyII : List (List Int)) (epsTot88 : Nat)
   let affQDiag := fMkAffCtx 832 58 (-10) 1 11
   let affQOff  := [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map (fun d =>
     fMkAffCtx 832 58 (2 * Int.ofNat d - 11) 2 11)
-  let sh88 := Nat.shiftLeft 1 88
+  let sh88 := bFastPow2 88
   [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].all (fun px =>
     [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].all (fun py =>
       let pHi := if Nat.ble py px then px else py
