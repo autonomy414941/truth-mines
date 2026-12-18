@@ -57,3 +57,20 @@ last_worker=w-f84a
   - Verified exhaustive Depth `0 -> 1` (`d = 6 -> 5`) parity/norm reduction at `(1/2)^6` (`m_1 <= 15` for even coordinate sum, `m_1 <= 18` for odd coordinate sum; `30` primitive `B_6` orbits reduce to `24` `F_5`-admissible `D1` roots).
   - Verified exact integer `GL_d(Z) x B_6` unimodular transition witnesses `(T, T_inv, sigma, eps)` (`T * T_inv = I`, `B_child_signed = T * B_target`), Bareiss/SOS positive-definite quadratic form certificates, `F_5` projective-line sublattice index-`125` (`d = 4`) / index-`25` (`d = 3`) reductions, and rational `ML >= 1/5` witnesses across the entire `d = 6 -> 5 -> 4 -> 3 -> 2` DAG, leaving `g2Subtorus` (`det G = 48`) as the unique no-free-coordinate `2`-subtorus survivor below `1/5`.
   - Next step: write and compile `SixTorusKZEngine.lean`, `SixTorusDAGNodes.lean`, certificate shards, and `SixTorusClassification.lean` to close `SixTorusSpectrumStabilizationAboveThreeTenthsConjecture` (`S_2(T^6) cap (3/10, 1/2] = S_1(T^5) cap (3/10, 1/2]`) and full `n >= 5` codimension-four top-band stabilization.
+
+---
+# CLAIM
+worker=w-f84a
+claimed_at=2026-12-18T00:21:20Z
+expires_at=2026-12-18T02:21:20Z
+last_worker=w-f84a
+
+## Stage 2 Kernel Engine v2 & Deterministic No-Stab DAG Self-Verification (`lonely-runner-codim4-full-top-band`)
+- **[Lean] Kernel Base Modules Compiled (`0 sorry`, `0 warnings`)**:
+  - Compiled `SixTorusF5Certs.lean`, `SixTorusF5Structure.lean`, `SixTorusKZEngine.lean` (Section 1), and `SixTorusDAGNodes.lean` (including `sixTorus_depth0_to_1_ok : checkDepth0To1 sixTorusD1List = true := by decide`).
+- **[Argument + Computation] Zero-`kbLoop` Closed-Form Unimodular Split & Lifted `1`-Ball Engine**:
+  - Eliminated `Stab(h_1)` symmetry pruning completely (`no_stab` DAG: `24` `D1` roots -> `56,439` `E12` edges -> `634` active `D2` nodes -> `61,284` `E23` edges -> `2,046` active `D3` nodes -> `639` `E34` edges, `18` onto `g2Subtorus`) so zero stabilizer formalization is needed.
+  - Replaced kernel Euclidean `kbLoop` (`Int.tdiv`), `det4`/`adj4` on edges, and `134`-bit `T`-matrix edge certificates with: (i) pure-`Nat` `F_5` quotient projection `pi_c`, (ii) lifted `1`-balls `theta_lift in {0..1023}^d` (`c . theta_lift = 0 mod 1024`) and lifted rational witnesses `(q, r_0, r_1, r_2)` (`c . r = 0 mod q`), and (iii) closed-form `(U', V')` recovery from `s` (`max |s_i| = 3`, every edge `< 60` bits), byte-for-byte deterministically self-verified across all `118,362` edges.
+  - Benchmarked pure-`Nat` structural `sos5Loop` in Lean 4's kernel (`by decide`) and confirmed outer-coordinate `c4`-range slicing (`<= 500` edges per lemma) keeps every certificate lemma under `1.5 GiB` RSS and `< 15s`.
+  - Next immediate step on resume: update `SixTorusKZEngine.lean` (v2 pure-`Nat` `c4`-sliced checkers + Sections 2-4 soundness proofs), regenerate and build all `D1`/`D2`/`D3` certificate shards, compile `SixTorusClassification.lean`, run all Ready verification gates, and open the Ready PR.
+
