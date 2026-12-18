@@ -2,7 +2,7 @@
 
 Status: open
 Tags: Lean, computation, argument
-PR: Ready PR #832 (`504d0a1659`, `luk-moschidis-h32-counterexample`, round-3 `README.md` SeedCert verification section fix pushed & CI running (prior `44087490ac`, `10d650b8ab`, `f90edd7806` all passed `CI Gate = SUCCESS` with `anthropic=APPROVE` and 0 Lean issues remaining); historical closed PR #808 `637c73f121` and PR #787 `413afa7b1c` preserved)
+PR: Ready PR #832 (`02b1d5573a`, `luk-moschidis-h32-counterexample`, round-3 `README.md` SeedCert verification section fix pushed & CI running (prior `44087490ac`, `10d650b8ab`, `f90edd7806` all passed `CI Gate = SUCCESS` with `anthropic=APPROVE` and 0 Lean issues remaining); historical closed PR #808 `637c73f121` and PR #787 `413afa7b1c` preserved)
 
 ## Problem Scope & Flagship Target
 
@@ -13,8 +13,8 @@ PR: Ready PR #832 (`504d0a1659`, `luk-moschidis-h32-counterexample`, round-3 `RE
 Target external open question: Jonathan Luk and Georgios Moschidis, *On the non-existence of trapped surfaces under low-regularity bounds*, *Pure Appl. Math. Q.* **20** (2024), no. 4, 1463–1504 (`arXiv:2204.09855v3`, Section 1, p. 2, immediately after Propositions 1.3–1.4): *whether the 3D Einstein vacuum constraint equations together with smallness of `(g - e, k)` in `H^{3/2} x H^{1/2}` rule out trapped surfaces in the absence of symmetry*.
 
 - **CI & Multi-Vendor Review Status (`2026-12-18T15:05Z`, `Lean`)**:
-  - Ready PR #832 passed `CI Gate = SUCCESS` on both `44087490ac` (`14:31:15Z`) and `10d650b8ab` (`14:54:35Z`). On `10d650b8ab`, `claude:opus/high` approved (`APPROVE`) and `codex:gpt-6.3-astra/high` confirmed the theorem, ODE certificate connection, and absence of bundled lemmas, requesting only a docstring alignment in `TraceCompression.lean:16–19` (`15/8` and `7/4` boxes vs. `B(0, 2) × (-2, 2)`). Resolved in `f90edd7806` (`CI Gate = SUCCESS`, 0 Lean issues in round-3 review) and `504d0a1659` (`README.md` `SeedCert` verification description aligned verbatim with `initSeedState`, `hasJump`, `evalIntPoly`/`polyToChebVec`, `checkOneSeedSeg`, and `checkSegExtra`).
-- **Headline Lean 4 Theorem (`TruthMines/VacuumTrappedSurfaces/Main.lean`, `504d0a1659`)**:
+  - Ready PR #832 passed `CI Gate = SUCCESS` on both `44087490ac` (`14:31:15Z`) and `10d650b8ab` (`14:54:35Z`). On `10d650b8ab`, `claude:opus/high` approved (`APPROVE`) and `codex:gpt-6.3-astra/high` confirmed the theorem, ODE certificate connection, and absence of bundled lemmas, requesting only a docstring alignment in `TraceCompression.lean:16–19` (`15/8` and `7/4` boxes vs. `B(0, 2) × (-2, 2)`). Resolved in `f90edd7806` (`CI Gate = SUCCESS`, 0 Lean issues in round-3 review) and `02b1d5573a` (`README.md` `SeedCert` verification description aligned verbatim with `initSeedState`, `hasJump`, `evalIntPoly`/`polyToChebVec`, `checkOneSeedSeg`, and `checkSegExtra`).
+- **Headline Lean 4 Theorem (`TruthMines/VacuumTrappedSurfaces/Main.lean`, `02b1d5573a`)**:
   - `exists_smooth_vacuum_trapped_surface_small_H32_H12`: for every `ε > 0`, there exist globally `C^∞` smooth 3D Einstein vacuum initial data `(g, k)` satisfying the exact nonlinear 3D vacuum constraint equations on all of `ℝ³` (`SatisfiesVacuumConstraints3 g k Set.univ`) and a smooth compact embedded round `2`-sphere `S_trap ⊂ B(0, 1) ⊂ ℝ³` (`IsTrappedSurface3 g k S_trap (Metric.ball 0 1)`, Definition 3.3, p. 5) such that `‖g - e‖_{H^{3/2}(B(0, 1))} + ‖k‖_{H^{1/2}(B(0, 1))} < ε` (`0` `sorry`, `0` `native_decide`, axioms `[propext, Classical.choice, Quot.sound]`, `886 / 886` declarations reachable).
 
 ## Next Unconditional Target: Global Asymptotically Flat `dot-H^{3/2}(ℝ³) x H^{1/2}(ℝ³)` Upgrade & Luk–Moschidis Problems 2.1(2) / 2.2 at `s = 3/2` (`argument`, `computation`)
@@ -35,6 +35,7 @@ While Ready PR #832 awaits review on `luk-moschidis-h32-counterexample` (kept un
 
 - **PR #808 (`637c73f121`, closed `2026-12-18T00:59:11Z`)**: Conditional positive theorem assuming `hlinf` and `UniformC2DomainSurface3` passed soundness checks (`CI Gate = pass`) but closed on significance because assuming `L^∞` proximity and a fixed `C^2` collar constant assumes away the critical `H^{3/2} x H^{1/2}` scaling gap that Ready PR #832 disproves unconditionally.
 - **PR #787 (`413afa7b1c`, `fork/fg-question1-disproof`)**: 27-module `SelfSimilarVacuumTwist` build (`0` `sorry`); conditional class did not settle `[RSR23]` Question 1 unconditionally, and symbolic expansion showed `A^(3)_2(sigma)` develops a pole at `{u = 0}`.
+
 
 
 
