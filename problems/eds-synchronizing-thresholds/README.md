@@ -212,3 +212,24 @@ This removes the need to pay the least common multiple of the block
 sizes in this family but not in general. A common sufficient choice
 of u for arbitrary block sizes, alternative words when these congruences
 fail, and general descending colour sequences remain unresolved.
+
+## A switching word for all even block lengths
+
+**Argument and finite computation, not Lean or independently
+reviewed.** In the exact even-block model above, no arithmetic
+restriction on block sizes is needed for a linear threshold bound.
+With m nonsink positions, use (ba)^m a (ba)^ceil(m/2), of length at
+most 3m+2, where ba applies b before a.
+
+Every positive even position drops by two under ba, and position
+zero is absorbed. An odd position that is not a block endpoint is
+fixed under ba; an odd block endpoint advances to the next odd block
+endpoint or, at the top, to the terminal even singleton. There are
+at most (m-1)/2 blocks. Thus m repetitions remove all even states
+and all odd endpoints, leaving only fixed internal odd positions.
+The extra a sends these to even positions, which the final ba
+repetitions absorb. Direct simulation agrees on all 4,095 ordered
+sequences of positive half-lengths with sum at most 12.
+
+This avoids the one-period obstruction by switching words once.
+It does not cover odd block sizes or arbitrary descending colours.
