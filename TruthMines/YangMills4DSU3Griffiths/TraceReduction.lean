@@ -565,17 +565,41 @@ private theorem plaquetteRealTrace_coe_complex {M : ℕ} (U : GaugeConfig3 M) (p
   · simp; ring
   · simp
 
-private theorem totalPlaquetteRealTrace_coe_complex {M : ℕ} [NeZero M] (U : GaugeConfig3 M) :
-    ((totalPlaquetteRealTrace U : ℝ) : ℂ) =
+/-- Sum of normalized real plaquette traces restricted to a finite subset `S ⊆ Plaquette4D M`. -/
+noncomputable def subsetPlaquetteRealTrace {M : ℕ} (S : Finset (Plaquette4D M))
+    (U : GaugeConfig3 M) : ℝ :=
+  ∑ p ∈ S, plaquetteRealTrace U p
+
+theorem continuous_subsetPlaquetteRealTrace {M : ℕ} (S : Finset (Plaquette4D M)) :
+    Continuous (fun U : GaugeConfig3 M => subsetPlaquetteRealTrace S U) := by
+  unfold subsetPlaquetteRealTrace
+  exact continuous_finsetSum S fun p _ => continuous_plaquetteRealTrace p
+
+theorem abs_subsetPlaquetteRealTrace_le_card {M : ℕ} (S : Finset (Plaquette4D M))
+    (U : GaugeConfig3 M) :
+    |subsetPlaquetteRealTrace S U| ≤ (S.card : ℝ) := by
+  unfold subsetPlaquetteRealTrace
+  calc
+    |∑ p ∈ S, plaquetteRealTrace U p| ≤ ∑ p ∈ S, |plaquetteRealTrace U p| :=
+      Finset.abs_sum_le_sum_abs _ _
+    _ ≤ ∑ _p ∈ S, (1 : ℝ) :=
+      Finset.sum_le_sum fun p _ => abs_plaquetteRealTrace_le_one U p
+    _ = (S.card : ℝ) := by simp
+
+private theorem subsetPlaquetteRealTrace_coe_complex {M : ℕ} (S : Finset (Plaquette4D M))
+    (U : GaugeConfig3 M) :
+    ((subsetPlaquetteRealTrace S U : ℝ) : ℂ) =
       (1 / 6 : ℂ) *
-        ∑ pb : Plaquette4D M × Bool, (loopHolonomy U (plaquetteWord pb.1 pb.2)).1.trace := by
-  unfold totalPlaquetteRealTrace
+        ∑ pb : ↥S × Bool, (loopHolonomy U (plaquetteWord pb.1.1 pb.2)).1.trace := by
+  unfold subsetPlaquetteRealTrace
   push_cast
   simp_rw [plaquetteRealTrace_coe_complex, ← Finset.mul_sum]
   congr 1
   rw [Fintype.sum_prod_type]
-  refine Finset.sum_congr rfl fun p _ => ?_
-  rw [Fintype.sum_bool]
+  simp_rw [Fintype.sum_bool]
+  exact (Finset.sum_attach S fun p =>
+    (loopHolonomy U (plaquetteWord p true)).1.trace +
+      (loopHolonomy U (plaquetteWord p false)).1.trace).symm
 
 private theorem fintype_sum_pow {α : Type} [Fintype α] (f : α → ℂ) :
     ∀ (n : ℕ), (∑ x : α, f x) ^ n = ∑ t : (Fin n → α), ∏ i : Fin n, f (t i)
@@ -633,21 +657,35 @@ private theorem card_supp_chainOfTuple_le {M n : ℕ} [NeZero M]
     _ ≤ (Finset.univ : Finset (Fin n)).card := Finset.card_image_le
     _ = n := by simp
 
-private theorem integral_wilsonLoopReal_mul_pow_eq_re_sum {M : ℕ} [NeZero M] (n : ℕ) :
+private def forgetSubsetTuple {M n : ℕ} {S : Finset (Plaquette4D M)}
+    (tS : Fin n → ↥S × Bool) : Fin n → Plaquette4D M × Bool :=
+  fun i => ((tS i).1.1, (tS i).2)
+
+private theorem forgetSubsetTuple_inj {M n : ℕ} {S : Finset (Plaquette4D M)} :
+    Function.Injective (forgetSubsetTuple (M := M) (n := n) (S := S)) := by
+  intro t₁ t₂ h
+  funext i
+  have hi := Prod.mk.inj (congrFun h i)
+  exact Prod.ext (Subtype.ext hi.1) hi.2
+
+private theorem integral_wilsonLoopReal_mul_subsetPow_eq_re_sum {M : ℕ} [NeZero M]
+    (S : Finset (Plaquette4D M)) (n : ℕ) :
     (∫ U : GaugeConfig3 M,
-        wilsonLoopReal (witnessLoop M) U * (totalPlaquetteRealTrace U) ^ n ∂(configHaar3 M)) =
+        wilsonLoopReal (witnessLoop M) U *
+          (subsetPlaquetteRealTrace S U) ^ n ∂(configHaar3 M)) =
       (((1 / 6 : ℂ) ^ n *
-        ∑ t : (Fin n → Plaquette4D M × Bool),
-          ∫ U : GaugeConfig3 M, multiTrace U (tupleWords t) ∂(configHaar3 M)).re) / 3 := by
+        ∑ tS : (Fin n → ↥S × Bool),
+          ∫ U : GaugeConfig3 M,
+            multiTrace U (tupleWords (forgetSubsetTuple tS)) ∂(configHaar3 M)).re) / 3 := by
   have : CompactSpace (GaugeConfig3 M) := Pi.compactSpace
   have hpt : ∀ U : GaugeConfig3 M,
-      wilsonLoopReal (witnessLoop M) U * (totalPlaquetteRealTrace U) ^ n =
+      wilsonLoopReal (witnessLoop M) U * (subsetPlaquetteRealTrace S U) ^ n =
         (((loopHolonomy U (witnessLoop M)).1.trace *
-          (((totalPlaquetteRealTrace U : ℝ) : ℂ) ^ n)).re) / 3 := by
+          (((subsetPlaquetteRealTrace S U : ℝ) : ℂ) ^ n)).re) / 3 := by
     intro U
     unfold wilsonLoopReal
-    have hpow : (((totalPlaquetteRealTrace U : ℝ) : ℂ) ^ n) =
-        (((totalPlaquetteRealTrace U ^ n : ℝ) : ℂ)) := by norm_cast
+    have hpow : (((subsetPlaquetteRealTrace S U : ℝ) : ℂ) ^ n) =
+        (((subsetPlaquetteRealTrace S U ^ n : ℝ) : ℂ)) := by norm_cast
     rw [hpow, Complex.mul_re]
     simp only [Complex.ofReal_re, Complex.ofReal_im, mul_zero, sub_zero]
     ring
@@ -656,34 +694,34 @@ private theorem integral_wilsonLoopReal_mul_pow_eq_re_sum {M : ℕ} [NeZero M] (
   congr 1
   have hcont_c : Continuous (fun U : GaugeConfig3 M =>
       (loopHolonomy U (witnessLoop M)).1.trace *
-        (((totalPlaquetteRealTrace U : ℝ) : ℂ) ^ n)) :=
+        (((subsetPlaquetteRealTrace S U : ℝ) : ℂ) ^ n)) :=
     ((continuous_loopHolonomy (witnessLoop M)).subtype_val.matrix_trace).mul
-      ((Complex.continuous_ofReal.comp continuous_totalPlaquetteRealTrace).pow n)
+      ((Complex.continuous_ofReal.comp (continuous_subsetPlaquetteRealTrace S)).pow n)
   have hint_c : Integrable (fun U : GaugeConfig3 M =>
       (loopHolonomy U (witnessLoop M)).1.trace *
-        (((totalPlaquetteRealTrace U : ℝ) : ℂ) ^ n)) (configHaar3 M) :=
+        (((subsetPlaquetteRealTrace S U : ℝ) : ℂ) ^ n)) (configHaar3 M) :=
     hcont_c.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
   have hre : (∫ U : GaugeConfig3 M,
       (((loopHolonomy U (witnessLoop M)).1.trace *
-        (((totalPlaquetteRealTrace U : ℝ) : ℂ) ^ n)).re) ∂(configHaar3 M)) =
+        (((subsetPlaquetteRealTrace S U : ℝ) : ℂ) ^ n)).re) ∂(configHaar3 M)) =
       (∫ U : GaugeConfig3 M,
         (loopHolonomy U (witnessLoop M)).1.trace *
-          (((totalPlaquetteRealTrace U : ℝ) : ℂ) ^ n) ∂(configHaar3 M)).re :=
+          (((subsetPlaquetteRealTrace S U : ℝ) : ℂ) ^ n) ∂(configHaar3 M)).re :=
     Complex.reCLM.integral_comp_comm hint_c
   rw [hre]
   congr 1
   have hexp : ∀ U : GaugeConfig3 M,
       (loopHolonomy U (witnessLoop M)).1.trace *
-        (((totalPlaquetteRealTrace U : ℝ) : ℂ) ^ n) =
+        (((subsetPlaquetteRealTrace S U : ℝ) : ℂ) ^ n) =
       (1 / 6 : ℂ) ^ n *
-        ∑ t : (Fin n → Plaquette4D M × Bool), multiTrace U (tupleWords t) := by
+        ∑ tS : (Fin n → ↥S × Bool), multiTrace U (tupleWords (forgetSubsetTuple tS)) := by
     intro U
-    rw [totalPlaquetteRealTrace_coe_complex, mul_pow, fintype_sum_pow, ← mul_assoc,
+    rw [subsetPlaquetteRealTrace_coe_complex, mul_pow, fintype_sum_pow, ← mul_assoc,
       mul_comm ((loopHolonomy U (witnessLoop M)).1.trace) ((1 / 6 : ℂ) ^ n),
       mul_assoc, Finset.mul_sum]
     congr 1
-    refine Finset.sum_congr rfl fun t _ => ?_
-    unfold tupleWords
+    refine Finset.sum_congr rfl fun tS _ => ?_
+    unfold tupleWords forgetSubsetTuple
     rw [multiTrace_cons]
     congr 1
     unfold multiTrace
@@ -691,33 +729,40 @@ private theorem integral_wilsonLoopReal_mul_pow_eq_re_sum {M : ℕ} [NeZero M] (
     rfl
   simp_rw [hexp]
   rw [integral_const_mul, integral_finsetSum]
-  intro t _
-  exact (continuous_multiTrace (tupleWords t)).integrable_of_hasCompactSupport
+  intro tS _
+  exact (continuous_multiTrace (tupleWords (forgetSubsetTuple tS))).integrable_of_hasCompactSupport
     (HasCompactSupport.of_compactSpace _)
 
-/-- **Exact Lower-Order Moment Vanishing (`n < 56`)**:
-For all `M ≥ 63` and every `n < 56`,
-`∫ U, wilsonLoopReal (witnessLoop M) U * (totalPlaquetteRealTrace U) ^ n ∂(configHaar3 M) = 0`. -/
-theorem integral_wilsonLoopReal_mul_pow_eq_zero_of_lt {M : ℕ} [NeZero M] (hM : 63 ≤ M)
-    {n : ℕ} (hn : n < 56) :
+private theorem integral_multiTrace_tupleWords_eq_zero_of_lt {M : ℕ} [NeZero M] (hM : 63 ≤ M)
+    {n : ℕ} (hn : n < 56) (t : Fin n → Plaquette4D M × Bool) :
+    (∫ U : GaugeConfig3 M, multiTrace U (tupleWords t) ∂(configHaar3 M)) = 0 := by
+  have hex_flux : ∃ e : Link4D M, totalLinkFlux e (tupleWords t) ≠ 0 := by
+    by_contra hall0
+    simp only [not_exists, Classical.not_not] at hall0
+    have hbdry : ∀ e : Link4D M,
+        wordLinkFlux e (witnessLoop M) + torusBdryZ (chainOfTuple t) e = 0 := by
+      intro e; rw [← totalLinkFlux_tupleWords]; exact hall0 e
+    have hge56 := torus_minimal_z3_lower_bound hM (chainOfTuple t) hbdry
+    have hle_n := card_supp_chainOfTuple_le t
+    omega
+  rcases hex_flux with ⟨e₀, he₀⟩
+  exact integral_multiTrace_eq_zero_of_flux_ne_zero e₀ (tupleWords t) he₀
+
+/-- **Exact Lower-Order Subset Moment Vanishing (`n < 56`)**:
+For all `M ≥ 63`, every plaquette subset `S ⊆ Plaquette4D M`, and every `n < 56`,
+`∫ U, wilsonLoopReal (witnessLoop M) U * (subsetPlaquetteRealTrace S U) ^ n ∂(configHaar3 M) = 0`. -/
+theorem integral_wilsonLoopReal_mul_subsetPow_eq_zero_of_lt {M : ℕ} [NeZero M] (hM : 63 ≤ M)
+    (S : Finset (Plaquette4D M)) {n : ℕ} (hn : n < 56) :
     (∫ U : GaugeConfig3 M,
-        wilsonLoopReal (witnessLoop M) U * (totalPlaquetteRealTrace U) ^ n ∂(configHaar3 M)) =
+        wilsonLoopReal (witnessLoop M) U *
+          (subsetPlaquetteRealTrace S U) ^ n ∂(configHaar3 M)) =
       0 := by
-  rw [integral_wilsonLoopReal_mul_pow_eq_re_sum n]
-  have hsum0 : (∑ t : (Fin n → Plaquette4D M × Bool),
-      ∫ U : GaugeConfig3 M, multiTrace U (tupleWords t) ∂(configHaar3 M)) = 0 := by
-    refine Finset.sum_eq_zero fun t _ => ?_
-    have hex_flux : ∃ e : Link4D M, totalLinkFlux e (tupleWords t) ≠ 0 := by
-      by_contra hall0
-      simp only [not_exists, Classical.not_not] at hall0
-      have hbdry : ∀ e : Link4D M,
-          wordLinkFlux e (witnessLoop M) + torusBdryZ (chainOfTuple t) e = 0 := by
-        intro e; rw [← totalLinkFlux_tupleWords]; exact hall0 e
-      have hge56 := torus_minimal_z3_lower_bound hM (chainOfTuple t) hbdry
-      have hle_n := card_supp_chainOfTuple_le t
-      omega
-    rcases hex_flux with ⟨e₀, he₀⟩
-    exact integral_multiTrace_eq_zero_of_flux_ne_zero e₀ (tupleWords t) he₀
+  rw [integral_wilsonLoopReal_mul_subsetPow_eq_re_sum S n]
+  have hsum0 : (∑ tS : (Fin n → ↥S × Bool),
+      ∫ U : GaugeConfig3 M,
+        multiTrace U (tupleWords (forgetSubsetTuple tS)) ∂(configHaar3 M)) = 0 :=
+    Finset.sum_eq_zero fun tS _ =>
+      integral_multiTrace_tupleWords_eq_zero_of_lt hM hn (forgetSubsetTuple tS)
   rw [hsum0]
   simp
 
@@ -729,10 +774,14 @@ def sigmaEntryFin (j : Fin 56) : BoxAddr × Bool × F3 :=
 def sigmaTuple56 (M : ℕ) (j : Fin 56) : Plaquette4D M × Bool :=
   (embedBoxPlaq M (sigmaEntryFin j).1, (sigmaEntryFin j).2.1)
 
+/-- Explicit deterministic witness plaquette `Q₀(M) := (sigmaTuple56 M 0).1` in `Σ_4^(3)`. -/
+def witnessPlaquette (M : ℕ) : Plaquette4D M :=
+  (sigmaTuple56 M 0).1
+
 private theorem sigmaEntryFin_mem (j : Fin 56) : sigmaEntryFin j ∈ sigmaBoxEntries :=
   List.getElem_mem _
 
-private theorem sigmaEntryFin_valid (j : Fin 56) :
+theorem sigmaEntryFin_valid (j : Fin 56) :
     isValidPlaqAddr (sigmaEntryFin j).1 = true ∧
       sigmaBoxZ (sigmaEntryFin j).1 = (if (sigmaEntryFin j).2.1 then (1 : ZMod 3) else -1) := by
   have hpart := cert_tight_partition_and_sigma
@@ -837,143 +886,515 @@ private theorem perm_tupleWords_sigmaTuple56 (M : ℕ) (π : Equiv.Perm (Fin 56)
   rw [hofFn_comp, ← List.ofFn_eq_map] at *
   exact (hperm_fin.map g).trans (by rw [List.ofFn_eq_map] at hofFn_id; rw [hofFn_id])
 
-/-- **Exact 56-th Order Moment Theorem (`n = 56`, `M ≥ 63`)**:
-For all `M ≥ 63`,
-`∫ U, wilsonLoopReal (witnessLoop M) U * (totalPlaquetteRealTrace U) ^ 56 ∂(configHaar3 M) =
+private theorem integral_multiTrace_tupleWords_outside_sigmaPerm_eq_zero {M : ℕ} [NeZero M]
+    (hM : 63 ≤ M) (t : Fin 56 → Plaquette4D M × Bool)
+    (ht_not : ∀ π : Equiv.Perm (Fin 56), sigmaTuple56 M ∘ π ≠ t) :
+    (∫ U : GaugeConfig3 M, multiTrace U (tupleWords t) ∂(configHaar3 M)) = 0 := by
+  classical
+  have hM8 : 8 ≤ M := by omega
+  by_cases hflux : ∃ e : Link4D M, totalLinkFlux e (tupleWords t) ≠ 0
+  · rcases hflux with ⟨e₀, he₀⟩
+    exact integral_multiTrace_eq_zero_of_flux_ne_zero e₀ (tupleWords t) he₀
+  · exfalso
+    simp only [not_exists, Classical.not_not] at hflux
+    have hbdry : ∀ e : Link4D M,
+        wordLinkFlux e (witnessLoop M) + torusBdryZ (chainOfTuple t) e = 0 := by
+      intro e; rw [← totalLinkFlux_tupleWords]; exact hflux e
+    have hchain_eq : ∀ p : Plaquette4D M, chainOfTuple t p = sigmaTorus M p :=
+      (minimal_z3_surface_unique hM (chainOfTuple t) hbdry).2 (card_supp_chainOfTuple_le t)
+    have hsupp_eq : Finset.univ.filter (fun p => chainOfTuple t p ≠ 0) =
+        Finset.univ.image (fun j : Fin 56 => (sigmaTuple56 M j).1) := by
+      rw [image_sigmaTuple56_fst_eq_supp_sigmaTorus hM8]
+      ext p; simp [hchain_eq]
+    have hsub_img : Finset.univ.image (fun j : Fin 56 => (sigmaTuple56 M j).1) ⊆
+        Finset.univ.image (fun i : Fin 56 => (t i).1) := by
+      rw [← hsupp_eq]
+      intro p hp
+      have hnz : chainOfTuple t p ≠ 0 := (Finset.mem_filter.mp hp).2
+      rw [Finset.mem_image]
+      by_contra hnone
+      simp only [Finset.mem_univ, true_and, not_exists] at hnone
+      apply hnz
+      unfold chainOfTuple
+      exact Finset.sum_eq_zero fun i _ => by simp [hnone i]
+    have hcard_sig : (Finset.univ.image (fun j : Fin 56 => (sigmaTuple56 M j).1)).card = 56 := by
+      rw [Finset.card_image_of_injective _ (sigmaTuple56_fst_inj hM8)]; simp
+    have hcard_t_le : (Finset.univ.image (fun i : Fin 56 => (t i).1)).card ≤ 56 :=
+      Finset.card_image_le.trans (by simp)
+    have himg_eq : Finset.univ.image (fun j : Fin 56 => (sigmaTuple56 M j).1) =
+        Finset.univ.image (fun i : Fin 56 => (t i).1) :=
+      Finset.eq_of_subset_of_card_le hsub_img (by omega)
+    have hcard_t : (Finset.univ.image (fun i : Fin 56 => (t i).1)).card =
+        (Finset.univ : Finset (Fin 56)).card := by
+      rw [← himg_eq, hcard_sig]; simp
+    have ht_inj_on : Set.InjOn (fun i : Fin 56 => (t i).1)
+        (↑(Finset.univ : Finset (Fin 56)) : Set (Fin 56)) :=
+      Finset.injOn_of_card_image_eq hcard_t
+    have ht_inj : Function.Injective (fun i : Fin 56 => (t i).1) := fun a b hab =>
+      ht_inj_on (Finset.mem_coe.mpr (Finset.mem_univ a))
+        (Finset.mem_coe.mpr (Finset.mem_univ b)) hab
+    have hex_j : ∀ i : Fin 56, ∃ j : Fin 56, (sigmaTuple56 M j).1 = (t i).1 := by
+      intro i
+      have hi : (t i).1 ∈ Finset.univ.image (fun k : Fin 56 => (t k).1) :=
+        Finset.mem_image_of_mem _ (Finset.mem_univ i)
+      rw [← himg_eq, Finset.mem_image] at hi
+      rcases hi with ⟨j, _, hj⟩
+      exact ⟨j, hj⟩
+    let π_fn : Fin 56 → Fin 56 := fun i => Classical.choose (hex_j i)
+    have hπ_fst : ∀ i : Fin 56, (sigmaTuple56 M (π_fn i)).1 = (t i).1 := fun i =>
+      Classical.choose_spec (hex_j i)
+    have hπ_inj : Function.Injective π_fn := fun a b hab =>
+      ht_inj ((hπ_fst a).symm.trans ((congrArg (fun j => (sigmaTuple56 M j).1) hab).trans (hπ_fst b)))
+    let π : Equiv.Perm (Fin 56) :=
+      Equiv.ofBijective π_fn (Finite.injective_iff_bijective.mp hπ_inj)
+    apply ht_not π
+    funext i
+    have hfst_i : (sigmaTuple56 M (π i)).1 = (t i).1 := hπ_fst i
+    apply Prod.ext hfst_i
+    have hval_t : chainOfTuple t (t i).1 = (if (t i).2 then (1 : ZMod 3) else -1) := by
+      unfold chainOfTuple
+      rw [Finset.sum_eq_single i]
+      · simp
+      · intro k _ hki
+        have hne : (t k).1 ≠ (t i).1 := fun h => hki (ht_inj h)
+        simp [hne]
+      · intro hnot; exact absurd (Finset.mem_univ i) hnot
+    obtain ⟨hv_π, hsz_π⟩ := sigmaEntryFin_valid (π i)
+    have hval_sig : sigmaTorus M (t i).1 =
+        (if (sigmaTuple56 M (π i)).2 then (1 : ZMod 3) else -1) := by
+      rw [← hfst_i]
+      change sigmaTorus M (embedBoxPlaq M (sigmaEntryFin (π i)).1) =
+        if (sigmaEntryFin (π i)).2.1 then (1 : ZMod 3) else -1
+      rw [sigmaTorus_embedBoxPlaq hM8 hv_π, hsz_π]
+    have hsign_eq : (if (t i).2 then (1 : ZMod 3) else -1) =
+        (if (sigmaTuple56 M (π i)).2 then (1 : ZMod 3) else -1) := by
+      rw [← hval_t, hchain_eq (t i).1, hval_sig]
+    cases hb1 : (t i).2 <;> cases hb2 : (sigmaTuple56 M (π i)).2
+    · rfl
+    · rw [hb1, hb2] at hsign_eq; revert hsign_eq; decide
+    · rw [hb1, hb2] at hsign_eq; revert hsign_eq; decide
+    · rfl
+
+private theorem integral_multiTrace_sigmaPerm {M : ℕ} [NeZero M] (hM8 : 8 ≤ M)
+    (π : Equiv.Perm (Fin 56)) :
+    (∫ U : GaugeConfig3 M, multiTrace U (tupleWords (sigmaTuple56 M ∘ π)) ∂(configHaar3 M)) =
+      -((1 / 3 : ℂ) ^ 57) := by
+  have hperm := perm_tupleWords_sigmaTuple56 M π
+  have hcongr :
+      (∫ U : GaugeConfig3 M, multiTrace U (tupleWords (sigmaTuple56 M ∘ π)) ∂(configHaar3 M)) =
+      ∫ U : GaugeConfig3 M,
+        multiTrace U (embedTraceWords M initialSigmaTraceWords) ∂(configHaar3 M) :=
+    integral_congr_ae (Filter.Eventually.of_forall fun U => multiTrace_perm U hperm)
+  rw [hcongr, integral_multiTrace_sigmaSurface hM8]
+
+/-- **Exact 56-th Order Subset Moment Theorem (`n = 56`, `M ≥ 63`)**:
+For all `M ≥ 63` and every `S ⊆ Plaquette4D M` containing the 56 plaquettes of `Σ_4^(3)`,
+`∫ U, wilsonLoopReal (witnessLoop M) U * (subsetPlaquetteRealTrace S U) ^ 56 ∂(configHaar3 M) =
   -((Nat.factorial 56 : ℝ) / (9 * (18 : ℝ) ^ 56))`. -/
-theorem integral_wilsonLoopReal_mul_pow_fifty_six {M : ℕ} [NeZero M] (hM : 63 ≤ M) :
+theorem integral_wilsonLoopReal_mul_subsetPow_fifty_six {M : ℕ} [NeZero M] (hM : 63 ≤ M)
+    {S : Finset (Plaquette4D M)} (hS : ∀ j : Fin 56, (sigmaTuple56 M j).1 ∈ S) :
     (∫ U : GaugeConfig3 M,
-        wilsonLoopReal (witnessLoop M) U * (totalPlaquetteRealTrace U) ^ 56 ∂(configHaar3 M)) =
+        wilsonLoopReal (witnessLoop M) U *
+          (subsetPlaquetteRealTrace S U) ^ 56 ∂(configHaar3 M)) =
       -((Nat.factorial 56 : ℝ) / (9 * (18 : ℝ) ^ 56)) := by
   classical
   have hM8 : 8 ≤ M := by omega
-  rw [integral_wilsonLoopReal_mul_pow_eq_re_sum 56]
-  let Φ : Equiv.Perm (Fin 56) → (Fin 56 → Plaquette4D M × Bool) :=
-    fun π => sigmaTuple56 M ∘ π
-  have hΦ_inj : Function.Injective Φ := fun _ _ hfeq =>
-    Equiv.ext fun i => sigmaTuple56_fst_inj hM8 (congrArg Prod.fst (congrFun hfeq i))
-  -- Every tuple outside `Finset.univ.image Φ` has nonzero `ℤ₃` link flux, hence integral `0`
-  have hzero_outside : ∀ t : (Fin 56 → Plaquette4D M × Bool),
-      t ∉ Finset.univ.image Φ →
-      (∫ U : GaugeConfig3 M, multiTrace U (tupleWords t) ∂(configHaar3 M)) = 0 := by
-    intro t ht_not
-    by_cases hflux : ∃ e : Link4D M, totalLinkFlux e (tupleWords t) ≠ 0
-    · rcases hflux with ⟨e₀, he₀⟩
-      exact integral_multiTrace_eq_zero_of_flux_ne_zero e₀ (tupleWords t) he₀
-    · exfalso
-      apply ht_not
-      simp only [not_exists, Classical.not_not] at hflux
-      have hbdry : ∀ e : Link4D M,
-          wordLinkFlux e (witnessLoop M) + torusBdryZ (chainOfTuple t) e = 0 := by
-        intro e; rw [← totalLinkFlux_tupleWords]; exact hflux e
-      have hchain_eq : ∀ p : Plaquette4D M, chainOfTuple t p = sigmaTorus M p :=
-        (minimal_z3_surface_unique hM (chainOfTuple t) hbdry).2 (card_supp_chainOfTuple_le t)
-      have hsupp_eq : Finset.univ.filter (fun p => chainOfTuple t p ≠ 0) =
-          Finset.univ.image (fun j : Fin 56 => (sigmaTuple56 M j).1) := by
-        rw [image_sigmaTuple56_fst_eq_supp_sigmaTorus hM8]
-        ext p; simp [hchain_eq]
-      have hsub_img : Finset.univ.image (fun j : Fin 56 => (sigmaTuple56 M j).1) ⊆
-          Finset.univ.image (fun i : Fin 56 => (t i).1) := by
-        rw [← hsupp_eq]
-        intro p hp
-        have hnz : chainOfTuple t p ≠ 0 := (Finset.mem_filter.mp hp).2
-        rw [Finset.mem_image]
-        by_contra hnone
-        simp only [Finset.mem_univ, true_and, not_exists] at hnone
-        apply hnz
-        unfold chainOfTuple
-        exact Finset.sum_eq_zero fun i _ => by simp [hnone i]
-      have hcard_sig : (Finset.univ.image (fun j : Fin 56 => (sigmaTuple56 M j).1)).card = 56 := by
-        rw [Finset.card_image_of_injective _ (sigmaTuple56_fst_inj hM8)]; simp
-      have hcard_t_le : (Finset.univ.image (fun i : Fin 56 => (t i).1)).card ≤ 56 :=
-        Finset.card_image_le.trans (by simp)
-      have himg_eq : Finset.univ.image (fun j : Fin 56 => (sigmaTuple56 M j).1) =
-          Finset.univ.image (fun i : Fin 56 => (t i).1) :=
-        Finset.eq_of_subset_of_card_le hsub_img (by omega)
-      have hcard_t : (Finset.univ.image (fun i : Fin 56 => (t i).1)).card =
-          (Finset.univ : Finset (Fin 56)).card := by
-        rw [← himg_eq, hcard_sig]; simp
-      have ht_inj_on : Set.InjOn (fun i : Fin 56 => (t i).1)
-          (↑(Finset.univ : Finset (Fin 56)) : Set (Fin 56)) :=
-        Finset.injOn_of_card_image_eq hcard_t
-      have ht_inj : Function.Injective (fun i : Fin 56 => (t i).1) := fun a b hab =>
-        ht_inj_on (Finset.mem_coe.mpr (Finset.mem_univ a))
-          (Finset.mem_coe.mpr (Finset.mem_univ b)) hab
-      have hex_j : ∀ i : Fin 56, ∃ j : Fin 56, (sigmaTuple56 M j).1 = (t i).1 := by
-        intro i
-        have hi : (t i).1 ∈ Finset.univ.image (fun k : Fin 56 => (t k).1) :=
-          Finset.mem_image_of_mem _ (Finset.mem_univ i)
-        rw [← himg_eq, Finset.mem_image] at hi
-        rcases hi with ⟨j, _, hj⟩
-        exact ⟨j, hj⟩
-      let π_fn : Fin 56 → Fin 56 := fun i => Classical.choose (hex_j i)
-      have hπ_fst : ∀ i : Fin 56, (sigmaTuple56 M (π_fn i)).1 = (t i).1 := fun i =>
-        Classical.choose_spec (hex_j i)
-      have hπ_inj : Function.Injective π_fn := fun a b hab =>
-        ht_inj ((hπ_fst a).symm.trans ((congrArg (fun j => (sigmaTuple56 M j).1) hab).trans (hπ_fst b)))
-      let π : Equiv.Perm (Fin 56) :=
-        Equiv.ofBijective π_fn (Finite.injective_iff_bijective.mp hπ_inj)
-      rw [Finset.mem_image]
-      refine ⟨π, Finset.mem_univ π, ?_⟩
-      funext i
-      have hfst_i : (sigmaTuple56 M (π i)).1 = (t i).1 := hπ_fst i
-      apply Prod.ext hfst_i
-      -- Match orientation flag `(sigmaTuple56 M (π i)).2 = (t i).2` via `chainOfTuple t (t i).1`
-      have hval_t : chainOfTuple t (t i).1 = (if (t i).2 then (1 : ZMod 3) else -1) := by
-        unfold chainOfTuple
-        rw [Finset.sum_eq_single i]
-        · simp
-        · intro k _ hki
-          have hne : (t k).1 ≠ (t i).1 := fun h => hki (ht_inj h)
-          simp [hne]
-        · intro hnot; exact absurd (Finset.mem_univ i) hnot
-      obtain ⟨hv_π, hsz_π⟩ := sigmaEntryFin_valid (π i)
-      have hval_sig : sigmaTorus M (t i).1 =
-          (if (sigmaTuple56 M (π i)).2 then (1 : ZMod 3) else -1) := by
-        rw [← hfst_i]
-        change sigmaTorus M (embedBoxPlaq M (sigmaEntryFin (π i)).1) =
-          if (sigmaEntryFin (π i)).2.1 then (1 : ZMod 3) else -1
-        rw [sigmaTorus_embedBoxPlaq hM8 hv_π, hsz_π]
-      have hsign_eq : (if (t i).2 then (1 : ZMod 3) else -1) =
-          (if (sigmaTuple56 M (π i)).2 then (1 : ZMod 3) else -1) := by
-        rw [← hval_t, hchain_eq (t i).1, hval_sig]
-      cases hb1 : (t i).2 <;> cases hb2 : (sigmaTuple56 M (π i)).2
-      · rfl
-      · rw [hb1, hb2] at hsign_eq; revert hsign_eq; decide
-      · rw [hb1, hb2] at hsign_eq; revert hsign_eq; decide
-      · rfl
-  -- Evaluate the integral on every `Φ π`
-  have heval_Φ : ∀ π : Equiv.Perm (Fin 56),
-      (∫ U : GaugeConfig3 M, multiTrace U (tupleWords (Φ π)) ∂(configHaar3 M)) =
+  rw [integral_wilsonLoopReal_mul_subsetPow_eq_re_sum S 56]
+  let ΦS : Equiv.Perm (Fin 56) → (Fin 56 → ↥S × Bool) :=
+    fun π i => (⟨(sigmaTuple56 M (π i)).1, hS (π i)⟩, (sigmaTuple56 M (π i)).2)
+  have hforget_ΦS : ∀ π : Equiv.Perm (Fin 56),
+      forgetSubsetTuple (ΦS π) = sigmaTuple56 M ∘ π := fun _ => rfl
+  have hΦS_inj : Function.Injective ΦS := fun π₁ π₂ hfeq =>
+    Equiv.ext fun i => sigmaTuple56_fst_inj hM8
+      (congrArg (fun x : ↥S × Bool => x.1.1) (congrFun hfeq i))
+  have hzero_outside : ∀ tS : (Fin 56 → ↥S × Bool),
+      tS ∉ Finset.univ.image ΦS →
+      (∫ U : GaugeConfig3 M,
+        multiTrace U (tupleWords (forgetSubsetTuple tS)) ∂(configHaar3 M)) = 0 := by
+    intro tS ht_not
+    refine integral_multiTrace_tupleWords_outside_sigmaPerm_eq_zero hM (forgetSubsetTuple tS) ?_
+    intro π hπ
+    apply ht_not
+    rw [Finset.mem_image]
+    refine ⟨π, Finset.mem_univ π, forgetSubsetTuple_inj ?_⟩
+    rw [hforget_ΦS π, hπ]
+  have heval_ΦS : ∀ π : Equiv.Perm (Fin 56),
+      (∫ U : GaugeConfig3 M,
+        multiTrace U (tupleWords (forgetSubsetTuple (ΦS π))) ∂(configHaar3 M)) =
         -((1 / 3 : ℂ) ^ 57) := by
     intro π
-    have hperm := perm_tupleWords_sigmaTuple56 M π
-    have hcongr :
-        (∫ U : GaugeConfig3 M, multiTrace U (tupleWords (Φ π)) ∂(configHaar3 M)) =
-        ∫ U : GaugeConfig3 M,
-          multiTrace U (embedTraceWords M initialSigmaTraceWords) ∂(configHaar3 M) :=
-      integral_congr_ae (Filter.Eventually.of_forall fun U => multiTrace_perm U hperm)
-    rw [hcongr, integral_multiTrace_sigmaSurface hM8]
+    rw [hforget_ΦS π]
+    exact integral_multiTrace_sigmaPerm hM8 π
   have hsum_collapse :
-      (∑ t : (Fin 56 → Plaquette4D M × Bool),
-        ∫ U : GaugeConfig3 M, multiTrace U (tupleWords t) ∂(configHaar3 M)) =
-      ∑ t ∈ Finset.univ.image Φ,
-        ∫ U : GaugeConfig3 M, multiTrace U (tupleWords t) ∂(configHaar3 M) := by
+      (∑ tS : (Fin 56 → ↥S × Bool),
+        ∫ U : GaugeConfig3 M,
+          multiTrace U (tupleWords (forgetSubsetTuple tS)) ∂(configHaar3 M)) =
+      ∑ tS ∈ Finset.univ.image ΦS,
+        ∫ U : GaugeConfig3 M,
+          multiTrace U (tupleWords (forgetSubsetTuple tS)) ∂(configHaar3 M) := by
     symm
-    refine Finset.sum_subset (Finset.subset_univ _) fun t _ hnot => hzero_outside t hnot
-  rw [hsum_collapse, Finset.sum_image (fun a _ b _ hab => hΦ_inj hab)]
-  simp_rw [heval_Φ]
+    refine Finset.sum_subset (Finset.subset_univ _) fun tS _ hnot => hzero_outside tS hnot
+  rw [hsum_collapse, Finset.sum_image (fun a _ b _ hab => hΦS_inj hab)]
+  simp_rw [heval_ΦS]
   rw [Finset.sum_const, Finset.card_univ, Fintype.card_perm, Fintype.card_fin, nsmul_eq_mul]
-  -- Pure rational arithmetic in `ℂ` and `.re`
-  have hcast_re : (((1 / 6 : ℂ) ^ 56 *
-      ((Nat.factorial 56 : ℂ) * -((1 / 3 : ℂ) ^ 57))).re) / 3 =
-      -((Nat.factorial 56 : ℝ) / (9 * (18 : ℝ) ^ 56)) := by
-    have hc_eq : (1 / 6 : ℂ) ^ 56 * ((Nat.factorial 56 : ℂ) * -((1 / 3 : ℂ) ^ 57)) =
-        (((-((Nat.factorial 56 : ℝ) / (3 * (18 : ℝ) ^ 56)) : ℝ) : ℂ)) := by
-      push_cast
-      ring
-    rw [hc_eq, Complex.ofReal_re]
+  have hc_eq : (1 / 6 : ℂ) ^ 56 * ((Nat.factorial 56 : ℂ) * -((1 / 3 : ℂ) ^ 57)) =
+      (((-((Nat.factorial 56 : ℝ) / (3 * (18 : ℝ) ^ 56)) : ℝ) : ℂ)) := by
+    push_cast
     ring
-  exact hcast_re
+  rw [hc_eq, Complex.ofReal_re]
+  ring
+
+private def consSubsetTuple {M n : ℕ} {S : Finset (Plaquette4D M)} (Q : Plaquette4D M)
+    (bt : Bool × (Fin n → ↥S × Bool)) : Fin (n + 1) → Plaquette4D M × Bool :=
+  Fin.cons (Q, bt.1) (forgetSubsetTuple bt.2)
+
+private theorem consSubsetTuple_inj {M n : ℕ} {S : Finset (Plaquette4D M)} (Q : Plaquette4D M) :
+    Function.Injective (consSubsetTuple (M := M) (n := n) (S := S) Q) := by
+  intro bt₁ bt₂ h
+  have h0 : (Q, bt₁.1) = (Q, bt₂.1) := by
+    simpa [consSubsetTuple] using congrFun h 0
+  have htail : forgetSubsetTuple bt₁.2 = forgetSubsetTuple bt₂.2 := by
+    funext i
+    simpa [consSubsetTuple] using congrFun h i.succ
+  exact Prod.ext (Prod.mk.inj h0).2 (forgetSubsetTuple_inj htail)
+
+private theorem integral_wilsonLoopReal_mul_plaq_mul_subsetPow_eq_re_sum {M : ℕ} [NeZero M]
+    (Q : Plaquette4D M) (S : Finset (Plaquette4D M)) (n : ℕ) :
+    (∫ U : GaugeConfig3 M,
+        wilsonLoopReal (witnessLoop M) U * plaquetteRealTrace U Q *
+          (subsetPlaquetteRealTrace S U) ^ n ∂(configHaar3 M)) =
+      (((1 / 6 : ℂ) ^ (n + 1) *
+        ∑ bt : Bool × (Fin n → ↥S × Bool),
+          ∫ U : GaugeConfig3 M,
+            multiTrace U (tupleWords (consSubsetTuple Q bt)) ∂(configHaar3 M)).re) / 3 := by
+  have : CompactSpace (GaugeConfig3 M) := Pi.compactSpace
+  have hpt : ∀ U : GaugeConfig3 M,
+      wilsonLoopReal (witnessLoop M) U * plaquetteRealTrace U Q *
+          (subsetPlaquetteRealTrace S U) ^ n =
+        (((loopHolonomy U (witnessLoop M)).1.trace *
+          (((plaquetteRealTrace U Q : ℝ) : ℂ) *
+            (((subsetPlaquetteRealTrace S U : ℝ) : ℂ) ^ n))).re) / 3 := by
+    intro U
+    unfold wilsonLoopReal
+    have hpow : (((plaquetteRealTrace U Q : ℝ) : ℂ) *
+        (((subsetPlaquetteRealTrace S U : ℝ) : ℂ) ^ n)) =
+        (((plaquetteRealTrace U Q * subsetPlaquetteRealTrace S U ^ n : ℝ) : ℂ)) := by norm_cast
+    rw [hpow, Complex.mul_re]
+    simp only [Complex.ofReal_re, Complex.ofReal_im, mul_zero, sub_zero]
+    ring
+  simp_rw [hpt]
+  rw [integral_div]
+  congr 1
+  have hcont_c : Continuous (fun U : GaugeConfig3 M =>
+      (loopHolonomy U (witnessLoop M)).1.trace *
+        (((plaquetteRealTrace U Q : ℝ) : ℂ) *
+          (((subsetPlaquetteRealTrace S U : ℝ) : ℂ) ^ n))) :=
+    ((continuous_loopHolonomy (witnessLoop M)).subtype_val.matrix_trace).mul
+      ((Complex.continuous_ofReal.comp (continuous_plaquetteRealTrace Q)).mul
+        ((Complex.continuous_ofReal.comp (continuous_subsetPlaquetteRealTrace S)).pow n))
+  have hint_c : Integrable (fun U : GaugeConfig3 M =>
+      (loopHolonomy U (witnessLoop M)).1.trace *
+        (((plaquetteRealTrace U Q : ℝ) : ℂ) *
+          (((subsetPlaquetteRealTrace S U : ℝ) : ℂ) ^ n))) (configHaar3 M) :=
+    hcont_c.integrable_of_hasCompactSupport (HasCompactSupport.of_compactSpace _)
+  have hre : (∫ U : GaugeConfig3 M,
+      (((loopHolonomy U (witnessLoop M)).1.trace *
+        (((plaquetteRealTrace U Q : ℝ) : ℂ) *
+          (((subsetPlaquetteRealTrace S U : ℝ) : ℂ) ^ n))).re) ∂(configHaar3 M)) =
+      (∫ U : GaugeConfig3 M,
+        (loopHolonomy U (witnessLoop M)).1.trace *
+          (((plaquetteRealTrace U Q : ℝ) : ℂ) *
+            (((subsetPlaquetteRealTrace S U : ℝ) : ℂ) ^ n)) ∂(configHaar3 M)).re :=
+    Complex.reCLM.integral_comp_comm hint_c
+  rw [hre]
+  congr 1
+  have hexp : ∀ U : GaugeConfig3 M,
+      (loopHolonomy U (witnessLoop M)).1.trace *
+        (((plaquetteRealTrace U Q : ℝ) : ℂ) *
+          (((subsetPlaquetteRealTrace S U : ℝ) : ℂ) ^ n)) =
+      (1 / 6 : ℂ) ^ (n + 1) *
+        ∑ bt : Bool × (Fin n → ↥S × Bool),
+          multiTrace U (tupleWords (consSubsetTuple Q bt)) := by
+    intro U
+    have hQ : ((plaquetteRealTrace U Q : ℝ) : ℂ) =
+        (1 / 6 : ℂ) * ∑ b : Bool, (loopHolonomy U (plaquetteWord Q b)).1.trace := by
+      rw [plaquetteRealTrace_coe_complex, Fintype.sum_bool]
+    rw [hQ, subsetPlaquetteRealTrace_coe_complex, mul_pow]
+    set trW : ℂ := (loopHolonomy U (witnessLoop M)).1.trace
+    set sumB : ℂ := ∑ b : Bool, (loopHolonomy U (plaquetteWord Q b)).1.trace
+    set sumS : ℂ := ∑ tS : (Fin n → ↥S × Bool),
+      ∏ i : Fin n, (loopHolonomy U (plaquetteWord (tS i).1.1 (tS i).2)).1.trace
+    rw [fintype_sum_pow]
+    change trW * ((1 / 6 : ℂ) * sumB * ((1 / 6 : ℂ) ^ n * sumS)) = _
+    have hpul : trW * ((1 / 6 : ℂ) * sumB * ((1 / 6 : ℂ) ^ n * sumS)) =
+        (1 / 6 : ℂ) ^ (n + 1) * (trW * (sumB * sumS)) := by
+      rw [pow_succ']; ring
+    rw [hpul]
+    congr 1
+    dsimp only [sumB, sumS]
+    rw [Finset.sum_mul_sum, ← Fintype.sum_prod_type', Finset.mul_sum]
+    refine Finset.sum_congr rfl fun bt _ => ?_
+    unfold tupleWords consSubsetTuple forgetSubsetTuple
+    rw [multiTrace_cons]
+    congr 1
+    unfold multiTrace
+    rw [List.ofFn_succ, List.map_cons, List.prod_cons, List.map_ofFn, List.prod_ofFn]
+    rfl
+  simp_rw [hexp]
+  rw [integral_const_mul, integral_finsetSum]
+  intro bt _
+  exact (continuous_multiTrace (tupleWords (consSubsetTuple Q bt))).integrable_of_hasCompactSupport
+    (HasCompactSupport.of_compactSpace _)
+
+/-- **Lower-Order Witness-Plaquette Subset Moment Vanishing (`n < 55`)**:
+For all `M ≥ 63`, every plaquette `Q`, every `S ⊆ Plaquette4D M`, and every `n < 55`,
+`∫ U, wilsonLoopReal (witnessLoop M) U * plaquetteRealTrace U Q * (subsetPlaquetteRealTrace S U) ^ n = 0`. -/
+theorem integral_wilsonLoopReal_mul_plaq_mul_subsetPow_eq_zero_of_lt {M : ℕ} [NeZero M]
+    (hM : 63 ≤ M) (Q : Plaquette4D M) (S : Finset (Plaquette4D M)) {n : ℕ} (hn : n < 55) :
+    (∫ U : GaugeConfig3 M,
+        wilsonLoopReal (witnessLoop M) U * plaquetteRealTrace U Q *
+          (subsetPlaquetteRealTrace S U) ^ n ∂(configHaar3 M)) = 0 := by
+  rw [integral_wilsonLoopReal_mul_plaq_mul_subsetPow_eq_re_sum Q S n]
+  have hn1 : n + 1 < 56 := by omega
+  have hsum0 : (∑ bt : Bool × (Fin n → ↥S × Bool),
+      ∫ U : GaugeConfig3 M,
+        multiTrace U (tupleWords (consSubsetTuple Q bt)) ∂(configHaar3 M)) = 0 :=
+    Finset.sum_eq_zero fun bt _ =>
+      integral_multiTrace_tupleWords_eq_zero_of_lt hM hn1 (consSubsetTuple Q bt)
+  rw [hsum0]
+  simp
+
+/-- **Lower-Order Subset-Times-Subset Moment Vanishing (`n < 55`)**:
+For all `M ≥ 63`, any `S₁, S₂ ⊆ Plaquette4D M`, and every `n < 55`,
+`∫ U, wilsonLoopReal (witnessLoop M) U * subsetPlaquetteRealTrace S₁ U *
+  (subsetPlaquetteRealTrace S₂ U) ^ n = 0`. -/
+theorem integral_wilsonLoopReal_mul_subset_mul_subsetPow_eq_zero_of_lt {M : ℕ} [NeZero M]
+    (hM : 63 ≤ M) (S₁ S₂ : Finset (Plaquette4D M)) {n : ℕ} (hn : n < 55) :
+    (∫ U : GaugeConfig3 M,
+        wilsonLoopReal (witnessLoop M) U * subsetPlaquetteRealTrace S₁ U *
+          (subsetPlaquetteRealTrace S₂ U) ^ n ∂(configHaar3 M)) = 0 := by
+  have : CompactSpace (GaugeConfig3 M) := Pi.compactSpace
+  have hpt : (fun U : GaugeConfig3 M =>
+      wilsonLoopReal (witnessLoop M) U * subsetPlaquetteRealTrace S₁ U *
+        (subsetPlaquetteRealTrace S₂ U) ^ n) =
+      fun U => ∑ Q ∈ S₁,
+        wilsonLoopReal (witnessLoop M) U * plaquetteRealTrace U Q *
+          (subsetPlaquetteRealTrace S₂ U) ^ n := by
+    funext U
+    have hS₁ : subsetPlaquetteRealTrace S₁ U = ∑ Q ∈ S₁, plaquetteRealTrace U Q := rfl
+    rw [hS₁, Finset.mul_sum, Finset.sum_mul]
+  have hsum_int := integral_finsetSum (μ := configHaar3 M) S₁
+    (f := fun (Q : Plaquette4D M) (U : GaugeConfig3 M) =>
+      wilsonLoopReal (witnessLoop M) U * plaquetteRealTrace U Q *
+        (subsetPlaquetteRealTrace S₂ U) ^ n)
+    (fun Q _ =>
+      (((continuous_wilsonLoopReal (witnessLoop M)).mul
+        (continuous_plaquetteRealTrace Q)).mul
+        ((continuous_subsetPlaquetteRealTrace S₂).pow n)).integrable_of_hasCompactSupport
+        (HasCompactSupport.of_compactSpace _))
+  rw [hpt, hsum_int]
+  exact Finset.sum_eq_zero fun Q _ =>
+    integral_wilsonLoopReal_mul_plaq_mul_subsetPow_eq_zero_of_lt hM Q S₂ hn
+
+private def liftPermFixZero (τ : Equiv.Perm (Fin 55)) : Equiv.Perm (Fin 56) where
+  toFun := Fin.cases 0 (fun i => (τ i).succ)
+  invFun := Fin.cases 0 (fun i => (τ.symm i).succ)
+  left_inv k := by refine Fin.cases rfl (fun i => ?_) k; simp
+  right_inv k := by refine Fin.cases rfl (fun i => ?_) k; simp
+
+private def liftPermAt (j : Fin 56) (τ : Equiv.Perm (Fin 55)) : Equiv.Perm (Fin 56) :=
+  Equiv.swap 0 j * liftPermFixZero τ
+
+private theorem integral_wilsonLoopReal_mul_sigmaPlaq_mul_subsetPow_fifty_five
+    {M : ℕ} [NeZero M] (hM : 63 ≤ M) (j : Fin 56) {S : Finset (Plaquette4D M)}
+    (hS : ∀ k : Fin 56, (sigmaTuple56 M k).1 ∈ S) :
+    (∫ U : GaugeConfig3 M,
+        wilsonLoopReal (witnessLoop M) U * plaquetteRealTrace U (sigmaTuple56 M j).1 *
+          (subsetPlaquetteRealTrace S U) ^ 55 ∂(configHaar3 M)) =
+      -((Nat.factorial 55 : ℝ) / (9 * (18 : ℝ) ^ 56)) := by
+  classical
+  have hM8 : 8 ≤ M := by omega
+  rw [integral_wilsonLoopReal_mul_plaq_mul_subsetPow_eq_re_sum (sigmaTuple56 M j).1 S 55]
+  let ΨS : Equiv.Perm (Fin 55) → Bool × (Fin 55 → ↥S × Bool) :=
+    fun τ => ((sigmaTuple56 M j).2,
+      fun i =>
+        let idx := Equiv.swap 0 j (τ i).succ
+        (⟨(sigmaTuple56 M idx).1, hS idx⟩, (sigmaTuple56 M idx).2))
+  have hcons_ΨS : ∀ τ : Equiv.Perm (Fin 55),
+      consSubsetTuple (sigmaTuple56 M j).1 (ΨS τ) = sigmaTuple56 M ∘ liftPermAt j τ := by
+    intro τ
+    funext k
+    refine Fin.cases ?_ (fun i => ?_) k
+    · simp [consSubsetTuple, ΨS, liftPermAt, liftPermFixZero]
+    · simp [consSubsetTuple, forgetSubsetTuple, ΨS, liftPermAt, liftPermFixZero]
+  have hΨS_inj : Function.Injective ΨS := by
+    intro τ₁ τ₂ h
+    have h2 := congrArg Prod.snd h
+    ext i
+    have hi := sigmaTuple56_fst_inj hM8
+      (congrArg (fun x : ↥S × Bool => x.1.1) (congrFun h2 i))
+    have hswap := (Equiv.swap 0 j).injective hi
+    exact congrArg Fin.val (Fin.succ_inj.mp hswap)
+  have hzero_outside : ∀ bt : Bool × (Fin 55 → ↥S × Bool),
+      bt ∉ Finset.univ.image ΨS →
+      (∫ U : GaugeConfig3 M,
+        multiTrace U (tupleWords (consSubsetTuple (sigmaTuple56 M j).1 bt)) ∂(configHaar3 M)) = 0 := by
+    intro bt hbt_not
+    refine integral_multiTrace_tupleWords_outside_sigmaPerm_eq_zero hM
+      (consSubsetTuple (sigmaTuple56 M j).1 bt) ?_
+    intro π hπ
+    apply hbt_not
+    have h0 := congrFun hπ 0
+    simp only [Function.comp_apply, consSubsetTuple, Fin.cons_zero] at h0
+    have hπ0 : π 0 = j :=
+      sigmaTuple56_fst_inj hM8 (Prod.mk.inj h0).1
+    let π' : Equiv.Perm (Fin 56) := Equiv.swap 0 j * π
+    have hπ'0 : π' 0 = 0 := by simp [π', hπ0]
+    have hne0 : ∀ i : Fin 55, π' i.succ ≠ 0 := fun i h =>
+      Fin.succ_ne_zero i (π'.injective (h.trans hπ'0.symm))
+    let τ_fn : Fin 55 → Fin 55 := fun i => (π' i.succ).pred (hne0 i)
+    have hτ_succ : ∀ i : Fin 55, (τ_fn i).succ = π' i.succ := fun i =>
+      Fin.succ_pred (π' i.succ) (hne0 i)
+    have hτ_inj : Function.Injective τ_fn := fun a b hab =>
+      Fin.succ_inj.mp (π'.injective ((hτ_succ a).symm.trans
+        ((congrArg Fin.succ hab).trans (hτ_succ b))))
+    let τ : Equiv.Perm (Fin 55) :=
+      Equiv.ofBijective τ_fn (Finite.injective_iff_bijective.mp hτ_inj)
+    have hlift' : liftPermFixZero τ = π' := by
+      ext k
+      refine Fin.cases ?_ (fun i => ?_) k
+      · change (0 : Fin 56).val = (π' 0).val
+        rw [hπ'0]
+      · exact congrArg Fin.val (hτ_succ i)
+    have hlift : liftPermAt j τ = π := by
+      unfold liftPermAt
+      rw [hlift']
+      ext k
+      simp [π']
+    rw [Finset.mem_image]
+    refine ⟨τ, Finset.mem_univ τ, consSubsetTuple_inj (sigmaTuple56 M j).1 ?_⟩
+    rw [hcons_ΨS τ, hlift, hπ]
+  have heval_ΨS : ∀ τ : Equiv.Perm (Fin 55),
+      (∫ U : GaugeConfig3 M,
+        multiTrace U (tupleWords (consSubsetTuple (sigmaTuple56 M j).1 (ΨS τ))) ∂(configHaar3 M)) =
+        -((1 / 3 : ℂ) ^ 57) := by
+    intro τ
+    rw [hcons_ΨS τ]
+    exact integral_multiTrace_sigmaPerm hM8 (liftPermAt j τ)
+  have hsum_collapse :
+      (∑ bt : Bool × (Fin 55 → ↥S × Bool),
+        ∫ U : GaugeConfig3 M,
+          multiTrace U (tupleWords (consSubsetTuple (sigmaTuple56 M j).1 bt)) ∂(configHaar3 M)) =
+      ∑ bt ∈ Finset.univ.image ΨS,
+        ∫ U : GaugeConfig3 M,
+          multiTrace U (tupleWords (consSubsetTuple (sigmaTuple56 M j).1 bt)) ∂(configHaar3 M) := by
+    symm
+    refine Finset.sum_subset (Finset.subset_univ _) fun bt _ hnot => hzero_outside bt hnot
+  rw [hsum_collapse, Finset.sum_image (fun a _ b _ hab => hΨS_inj hab)]
+  simp_rw [heval_ΨS]
+  rw [Finset.sum_const, Finset.card_univ, Fintype.card_perm, Fintype.card_fin, nsmul_eq_mul]
+  have hc_eq : (1 / 6 : ℂ) ^ 56 * ((Nat.factorial 55 : ℂ) * -((1 / 3 : ℂ) ^ 57)) =
+      (((-((Nat.factorial 55 : ℝ) / (3 * (18 : ℝ) ^ 56)) : ℝ) : ℂ)) := by
+    push_cast
+    ring
+  rw [hc_eq, Complex.ofReal_re]
+  ring
+
+/-- **Exact 55-th Order Witness-Plaquette Subset Moment (`n = 55`, `M ≥ 63`)**:
+For all `M ≥ 63` and every `S ⊆ Plaquette4D M` containing the 56 plaquettes of `Σ_4^(3)`,
+`∫ U, wilsonLoopReal (witnessLoop M) U * plaquetteRealTrace U (witnessPlaquette M) *
+  (subsetPlaquetteRealTrace S U) ^ 55 ∂(configHaar3 M) =
+  -((Nat.factorial 55 : ℝ) / (9 * (18 : ℝ) ^ 56))`. -/
+theorem integral_wilsonLoopReal_mul_witnessPlaq_mul_subsetPow_fifty_five {M : ℕ} [NeZero M]
+    (hM : 63 ≤ M) {S : Finset (Plaquette4D M)}
+    (hS : ∀ j : Fin 56, (sigmaTuple56 M j).1 ∈ S) :
+    (∫ U : GaugeConfig3 M,
+        wilsonLoopReal (witnessLoop M) U * plaquetteRealTrace U (witnessPlaquette M) *
+          (subsetPlaquetteRealTrace S U) ^ 55 ∂(configHaar3 M)) =
+      -((Nat.factorial 55 : ℝ) / (9 * (18 : ℝ) ^ 56)) :=
+  integral_wilsonLoopReal_mul_sigmaPlaq_mul_subsetPow_fifty_five hM 0 hS
+
+private theorem integral_wilsonLoopReal_mul_plaq_outside_sigma_mul_subsetPow_fifty_five
+    {M : ℕ} [NeZero M] (hM : 63 ≤ M) (Q : Plaquette4D M) (S : Finset (Plaquette4D M))
+    (hQ : Q ∉ Finset.univ.image (fun j : Fin 56 => (sigmaTuple56 M j).1)) :
+    (∫ U : GaugeConfig3 M,
+        wilsonLoopReal (witnessLoop M) U * plaquetteRealTrace U Q *
+          (subsetPlaquetteRealTrace S U) ^ 55 ∂(configHaar3 M)) = 0 := by
+  rw [integral_wilsonLoopReal_mul_plaq_mul_subsetPow_eq_re_sum Q S 55]
+  have hsum0 : (∑ bt : Bool × (Fin 55 → ↥S × Bool),
+      ∫ U : GaugeConfig3 M,
+        multiTrace U (tupleWords (consSubsetTuple Q bt)) ∂(configHaar3 M)) = 0 := by
+    refine Finset.sum_eq_zero fun bt _ =>
+      integral_multiTrace_tupleWords_outside_sigmaPerm_eq_zero hM (consSubsetTuple Q bt) ?_
+    intro π hπ
+    apply hQ
+    have h0 := congrFun hπ 0
+    simp only [Function.comp_apply, consSubsetTuple, Fin.cons_zero] at h0
+    rw [Finset.mem_image]
+    exact ⟨π 0, Finset.mem_univ _, (Prod.mk.inj h0).1⟩
+  rw [hsum0]
+  simp
+
+/-- **Exact 55-th Order Subset-Times-Subset Moment (`n = 55`, `M ≥ 63`)**:
+For all `M ≥ 63` and any `S₁, S₂ ⊆ Plaquette4D M` containing the 56 plaquettes of `Σ_4^(3)`,
+`∫ U, wilsonLoopReal (witnessLoop M) U * subsetPlaquetteRealTrace S₁ U *
+  (subsetPlaquetteRealTrace S₂ U) ^ 55 ∂(configHaar3 M) =
+  -((Nat.factorial 56 : ℝ) / (9 * (18 : ℝ) ^ 56))`. -/
+theorem integral_wilsonLoopReal_mul_subset_mul_subsetPow_fifty_five {M : ℕ} [NeZero M]
+    (hM : 63 ≤ M) {S₁ S₂ : Finset (Plaquette4D M)}
+    (hS₁ : ∀ j : Fin 56, (sigmaTuple56 M j).1 ∈ S₁)
+    (hS₂ : ∀ j : Fin 56, (sigmaTuple56 M j).1 ∈ S₂) :
+    (∫ U : GaugeConfig3 M,
+        wilsonLoopReal (witnessLoop M) U * subsetPlaquetteRealTrace S₁ U *
+          (subsetPlaquetteRealTrace S₂ U) ^ 55 ∂(configHaar3 M)) =
+      -((Nat.factorial 56 : ℝ) / (9 * (18 : ℝ) ^ 56)) := by
+  classical
+  have : CompactSpace (GaugeConfig3 M) := Pi.compactSpace
+  have hM8 : 8 ≤ M := by omega
+  have hpt : (fun U : GaugeConfig3 M =>
+      wilsonLoopReal (witnessLoop M) U * subsetPlaquetteRealTrace S₁ U *
+        (subsetPlaquetteRealTrace S₂ U) ^ 55) =
+      fun U => ∑ Q ∈ S₁,
+        wilsonLoopReal (witnessLoop M) U * plaquetteRealTrace U Q *
+          (subsetPlaquetteRealTrace S₂ U) ^ 55 := by
+    funext U
+    have hS₁_def : subsetPlaquetteRealTrace S₁ U = ∑ Q ∈ S₁, plaquetteRealTrace U Q := rfl
+    rw [hS₁_def, Finset.mul_sum, Finset.sum_mul]
+  have hsum_int := integral_finsetSum (μ := configHaar3 M) S₁
+    (f := fun (Q : Plaquette4D M) (U : GaugeConfig3 M) =>
+      wilsonLoopReal (witnessLoop M) U * plaquetteRealTrace U Q *
+        (subsetPlaquetteRealTrace S₂ U) ^ 55)
+    (fun Q _ =>
+      (((continuous_wilsonLoopReal (witnessLoop M)).mul
+        (continuous_plaquetteRealTrace Q)).mul
+        ((continuous_subsetPlaquetteRealTrace S₂).pow 55)).integrable_of_hasCompactSupport
+        (HasCompactSupport.of_compactSpace _))
+  rw [hpt, hsum_int]
+  let imgSig : Finset (Plaquette4D M) :=
+    Finset.univ.image (fun j : Fin 56 => (sigmaTuple56 M j).1)
+  have himg_sub : imgSig ⊆ S₁ := by
+    intro Q hQ
+    rw [Finset.mem_image] at hQ
+    rcases hQ with ⟨j, _, rfl⟩
+    exact hS₁ j
+  have hcollapse :
+      (∑ Q ∈ S₁,
+        ∫ U : GaugeConfig3 M,
+          wilsonLoopReal (witnessLoop M) U * plaquetteRealTrace U Q *
+            (subsetPlaquetteRealTrace S₂ U) ^ 55 ∂(configHaar3 M)) =
+      ∑ Q ∈ imgSig,
+        ∫ U : GaugeConfig3 M,
+          wilsonLoopReal (witnessLoop M) U * plaquetteRealTrace U Q *
+            (subsetPlaquetteRealTrace S₂ U) ^ 55 ∂(configHaar3 M) := by
+    symm
+    refine Finset.sum_subset himg_sub fun Q _ hnot =>
+      integral_wilsonLoopReal_mul_plaq_outside_sigma_mul_subsetPow_fifty_five hM Q S₂ hnot
+  rw [hcollapse, Finset.sum_image (fun a _ b _ hab => sigmaTuple56_fst_inj hM8 hab)]
+  simp_rw [integral_wilsonLoopReal_mul_sigmaPlaq_mul_subsetPow_fifty_five hM _ hS₂]
+  rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul]
+  have hfac56 : (Nat.factorial 56 : ℝ) = 56 * (Nat.factorial 55 : ℝ) := by
+    rw [Nat.factorial_succ 55, Nat.cast_mul]; norm_num
+  rw [hfac56]
+  ring
 
 end TruthMines.YangMills4DSU3Griffiths
