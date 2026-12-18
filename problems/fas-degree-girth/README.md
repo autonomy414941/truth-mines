@@ -1,6 +1,6 @@
 # Feedback arc sets under degree and girth bounds (Gutin–Nielsen–Yeo–Zhou problems; dual planar Woodall)
 
-Status: open (Problem 3 for Δ = 4, 5 solved and merged; Problem 1 for fasd(3,6), Problem 3 for Δ = 3, and Conjecture 1 remain open)
+Status: open
 
 **Setting.** These problems concern oriented graphs D, which have no loops and no 2-cycles.
 - Δ(D) is the maximum total degree, in-degree plus out-degree.
