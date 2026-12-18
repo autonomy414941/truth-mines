@@ -1,4 +1,4 @@
-import TruthMines.Core.BesselEnvelopes
+import TruthMines.Core.Analysis.BesselEnvelopes
 import TruthMines.UnitDistanceDensity4D.BesselKernels
 
 /-!

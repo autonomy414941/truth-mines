@@ -1,5 +1,5 @@
 import TruthMines.Core.TrigHornerSoundness
-import TruthMines.Core.BesselEnvelopes
+import TruthMines.Core.Analysis.BesselEnvelopes
 import TruthMines.Core.BesselFixedPoint
 
 /-!

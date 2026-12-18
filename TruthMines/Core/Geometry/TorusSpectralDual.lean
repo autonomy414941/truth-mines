@@ -3,7 +3,7 @@ module
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Fourier.AddCircleMulti
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
-public import TruthMines.Core.EuclideanPeriodization
+public import TruthMines.Core.Geometry.EuclideanPeriodization
 
 import Mathlib.Analysis.Normed.Group.Tannery
 import Mathlib.MeasureTheory.Function.LpSpace.Indicator

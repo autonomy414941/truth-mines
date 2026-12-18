@@ -1,9 +1,12 @@
-import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.Real.Pi.Bounds
-import Mathlib.Analysis.SpecialFunctions.Sqrt
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
-import TruthMines.Core.BesselKernels
+module
+
+public import Mathlib.Analysis.Calculus.Deriv.MeanValue
+public import Mathlib.Analysis.Calculus.MeanValue
+public import Mathlib.Analysis.Real.Pi.Bounds
+public import Mathlib.Analysis.SpecialFunctions.Sqrt
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+public import TruthMines.Core.Analysis.BesselKernels
 
 /-!
 # Small-Argument Taylor Series, Pohlke Energy Bounds, and Hankel WKB Enclosures for Bessel Kernels
@@ -27,6 +30,8 @@ spectral Bessel profiles on `[0, ∞)`:
      `|√x J₂(x) - hankelH2 x| ≤ 1 / 5000000` for all `x ≥ 16`, proved via an inhomogeneous Hill
      regularized Lyapunov functional `G_n'(x) ≤ 0` matched at `x = 16`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -1839,5 +1844,7 @@ theorem abs_besselJ_two_sub_hankelH2_div_le {x : ℝ} (hx : 16 ≤ x) :
         field_simp [hsq_pos.ne']
 
 end TruthMines.Core.BesselEnvelopes
+
+end
 
 end

@@ -1,6 +1,6 @@
 import TruthMines.Core.SphericalBesselChecker
 import TruthMines.Core.BesselIntervalSoundness
-import TruthMines.Core.SphericalRotationalAverage
+import TruthMines.Core.Geometry.SphericalRotationalAverage
 
 /-!
 # Dimension-Generic Soundness of Fixed-Point Spherical Bessel Evaluation

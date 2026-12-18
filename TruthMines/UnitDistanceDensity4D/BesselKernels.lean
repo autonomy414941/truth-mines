@@ -1,4 +1,4 @@
-import TruthMines.Core.BesselKernels
+import TruthMines.Core.Analysis.BesselKernels
 
 /-!
 # Backwards-Compatible Re-Exports of Integer-Order Bessel Kernels

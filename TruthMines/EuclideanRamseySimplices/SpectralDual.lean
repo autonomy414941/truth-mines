@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.TorusSpectralDual
+public import TruthMines.Core.Geometry.TorusSpectralDual
 public import TruthMines.EuclideanRamseySimplices.Defs
 public import TruthMines.EuclideanRamseySimplices.IsotropicFrame
 

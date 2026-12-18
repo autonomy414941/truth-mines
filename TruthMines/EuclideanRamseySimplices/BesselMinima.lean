@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.SphericalRotationalAverage
+public import TruthMines.Core.Geometry.SphericalRotationalAverage
 
 import Mathlib.Tactic.FieldSimp
 import Mathlib.Tactic.Linarith

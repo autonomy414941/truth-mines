@@ -1,5 +1,5 @@
-import TruthMines.Core.SphericalRotationalAverage
-import TruthMines.Core.TorusSpectralDual
+import TruthMines.Core.Geometry.SphericalRotationalAverage
+import TruthMines.Core.Geometry.TorusSpectralDual
 import TruthMines.UnitDistanceDensity16D.Periodization
 import TruthMines.UnitDistanceDensity16D.RotationalAverage
 

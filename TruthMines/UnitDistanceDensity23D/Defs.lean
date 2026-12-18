@@ -1,4 +1,4 @@
-import TruthMines.Core.EuclideanPeriodization
+import TruthMines.Core.Geometry.EuclideanPeriodization
 
 /-!
 # Definitions for Unit-Distance-Avoiding Density and Measurable Colorings in `ℝ²³`

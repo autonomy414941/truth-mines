@@ -1,5 +1,5 @@
 import TruthMines.Core.SphericalBesselChecker
-import TruthMines.Core.TorusSpectralDual
+import TruthMines.Core.Geometry.TorusSpectralDual
 import TruthMines.Core.BesselIntervalSoundness
 import TruthMines.Core.TrigHornerSoundness
 import TruthMines.Core.KernelFixedPoint

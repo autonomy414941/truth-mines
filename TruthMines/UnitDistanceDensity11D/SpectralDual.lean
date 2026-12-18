@@ -1,4 +1,4 @@
-import TruthMines.Core.TorusSpectralDual
+import TruthMines.Core.Geometry.TorusSpectralDual
 import TruthMines.UnitDistanceDensity11D.Periodization
 import TruthMines.UnitDistanceDensity11D.RotationalAverage
 

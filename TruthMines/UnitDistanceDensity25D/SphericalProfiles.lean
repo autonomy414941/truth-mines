@@ -1,4 +1,4 @@
-import TruthMines.Core.SphericalRotationalAverage
+import TruthMines.Core.Geometry.SphericalRotationalAverage
 import TruthMines.Core.BesselIntervalSoundness
 import TruthMines.Core.SphericalBesselHorner
 import TruthMines.UnitDistanceDensity23D.SphericalProfiles
