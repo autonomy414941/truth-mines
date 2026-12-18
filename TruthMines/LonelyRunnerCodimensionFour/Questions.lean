@@ -1,4 +1,4 @@
-import TruthMines.LonelyRunnerCodimensionFour.CodimensionFourCollapse
+import TruthMines.LonelyRunnerCodimensionFour.SixTorusClassification
 
 set_option autoImplicit false
 
@@ -10,7 +10,7 @@ subtorus spectra `S_{n - 4}(𝕋^n)` (`lonelyRunnerSpectrum (n - 4) n`, Giri & K
 *Math. Proc. Cambridge Philos. Soc.* 180(2), 2026, 343–361, Theorems 1.3–1.4, Conjecture 1.5 &
 Problem 1.6; Trakulthongchai, `arXiv:2611.38398v1`, Conjecture 1.1; Yi, Gill, Kim & Bu,
 `arXiv:2610.40694v3`, Supplement A Theorem A4.1; Bonfioli, `doi:10.5281/zenodo.24357912`,
-Theorem 1 & Section 7 Conjecture 6):
+Theorem 1 & Section 8 Conjecture 19):
 
 * `CodimensionFourNoFreeCoordFifthThreshold` (settled): for every `n ≥ 7` and every proper
   `(n - 4)`-dimensional connected subtorus `U ⊆ (ℝ/ℤ)^n` without a free coordinate
@@ -29,9 +29,21 @@ Theorem 1 & Section 7 Conjecture 6):
   band `(3 / 10, 1 / 2]` above the codimension-`3` accumulation ceiling `3 / 10`
   (`codim_le_three_loneliness_ge_fifth`):
   `∀ n ≥ 6, S_{n - 4}(𝕋^n) ∩ (3 / 10, 1 / 2] = S_2(𝕋^6) ∩ (3 / 10, 1 / 2]`.
-* `SixTorusSpectrumStabilizationAboveThreeTenthsConjecture` (open on `(3 / 10, 7 / 22]`):
-  does `S_2(𝕋^6) ∩ (3 / 10, 1 / 2] = S_1(𝕋^5) ∩ (3 / 10, 1 / 2]` hold?
-* `CodimensionFourSubtorusSpectrumConjecture` (open): Giri & Kravitz Problem 1.6 /
+* `SixTorusNoFreeCoordBelowFifthClassification` (settled): complete classification of proper
+  no-free-coordinate `2`-dimensional connected subtori `U ⊆ (ℝ/ℤ)^6` with
+  `subtorusMaxLoneliness U < 1 / 5` as signed coordinate permutations of `g2Subtorus`
+  (`ML = 1 / 6`, `D = 1 / 3 ∈ S_1(𝕋^5)`), settling the corrected subtorus (`GL_2(ℚ)`) formulation
+  of Bonfioli's Section 8 conjecture (`doi:10.5281/zenodo.24357912`, Section 8 Conjecture 19 /
+  `conj:gap`, where literal unsaturated `GL_2(ℤ)` list-equivalence fails on scaled lists such as
+  `2 · F_{G_2}`) at `n = 6` and closing the `[2 / 11, 1 / 5)` gap (`3 / 10 < D ≤ 7 / 22`) on `𝕋^6`
+  left open by Yi, Gill, Kim & Bu (`arXiv:2610.40694v3`, Supplement A Theorem A4.1).
+* `SixTorusSpectrumStabilizationAboveThreeTenths` & `FullCodimensionFourTopBandStabilization`
+  (settled): `S_2(𝕋^6) ∩ (3 / 10, 1 / 2] = S_1(𝕋^5) ∩ (3 / 10, 1 / 2]`, which combined with the
+  `n ≥ 6` theorem `CodimensionFourSpectrumStabilizationAboveThreeTenths` (and the tautological
+  `n = 5` base identity) yields `∀ n ≥ 5, S_{n - 4}(𝕋^n) ∩ (3 / 10, 1 / 2] = S_1(𝕋^5) ∩ (3 / 10, 1 / 2]`,
+  settling Giri & Kravitz Problem 1.6 and Trakulthongchai Conjecture 1.1 in codimension `4` across
+  the top band `(3 / 10, 1 / 2]`.
+* `CodimensionFourSubtorusSpectrumConjecture` (open on `[0, 3 / 10]`): Giri & Kravitz Problem 1.6 /
   Trakulthongchai Conjecture 1.1 at codimension `4` (`∀ n ≥ 5, S_{n - 4}(𝕋^n) = S_1(𝕋^5)`).
 -/
 
@@ -101,27 +113,61 @@ theorem codimensionFourSpectrumStabilizationAboveThreeTenths_proved :
     codim_four_hasFreeCoordinate_of_centerDist_gt_three_tenths hn7 hU hprop hgt,
    codim_four_spectrum_stabilizes_above_three_tenths⟩
 
-/-! ### Open Frontier Conjectures -/
+/-- **Theorem 4 (Complete Classification of `2`-Dimensional Subtori of `𝕋^6` Below `1 / 5`,
+Settling the Corrected Subtorus Formulation of V. Bonfioli's Section 8 Conjecture at `n = 6` and
+Closing the `[2 / 11, 1 / 5)` Gap of Yi, Gill, Kim & Bu on `𝕋^6`)**:
+every proper `2`-dimensional connected subtorus `U ⊆ (ℝ/ℤ)^6` without a free coordinate satisfying
+`subtorusMaxLoneliness U < 1 / 5` is a signed coordinate permutation of `g2Subtorus`, and hence
+satisfies `subtorusMaxLoneliness U = 1 / 6` and `subtorusCenterDist U = 1 / 3 ∈ S_1(𝕋^5)`. -/
+def SixTorusNoFreeCoordBelowFifthClassification : Prop :=
+  ∀ U : Set (Fin 6 → ℝ),
+    IsSubtorusOfDim 2 6 U → IsProperSubtorus U → ¬ HasFreeCoordinate U →
+      subtorusMaxLoneliness U < 1 / 5 →
+        IsSignedCoordPerm U g2Subtorus ∧
+        subtorusMaxLoneliness U = 1 / 6 ∧
+        subtorusCenterDist U = 1 / 3 ∧
+        subtorusCenterDist U ∈ lonelyRunnerSpectrum 1 5
 
-/-- **Open Frontier — `n = 6` to `n = 5` Top-Band Spectrum Stabilization Conjecture**
-(Giri & Kravitz, *Math. Proc. Cambridge Philos. Soc.* 180(2), 2026, Problem 1.6 at `k = 1, n = 5`
-restricted to `(3 / 10, 1 / 2]`; cf. Yi, Gill, Kim & Bu, `arXiv:2610.40694v3`, Supplement A
-Theorem A4.1 settling `(7 / 22, 1 / 2]` via the classification of proper `2`-subtori of `𝕋^6`
-below `2 / 11` into the two free-coordinate products `T_{(1, 2, 3, 4, 5)} × 𝕋`,
-`T_{(1, 3, 4, 5, 9)} × 𝕋` and the unique no-free-coordinate class `g2Subtorus`, and Bonfioli,
-`doi:10.5281/zenodo.24357912`, Section 7 Conjecture 6 at `n = 6`):
-does `S_2(𝕋^6) ∩ (3 / 10, 1 / 2] = S_1(𝕋^5) ∩ (3 / 10, 1 / 2]` hold? Together with Theorem 3,
-this is equivalent to full `n ≥ 5` top-band stabilization
-`∀ n ≥ 5, S_{n - 4}(𝕋^n) ∩ (3 / 10, 1 / 2] = S_1(𝕋^5) ∩ (3 / 10, 1 / 2]`. -/
-def SixTorusSpectrumStabilizationAboveThreeTenthsConjecture : Prop :=
+theorem sixTorusNoFreeCoordBelowFifthClassification_proved :
+    SixTorusNoFreeCoordBelowFifthClassification :=
+  fun _ hdim hprop hnofree hlt ↦
+    six_torus_no_free_coord_below_fifth_eq_g2 hdim hprop hnofree hlt
+
+/-- **Theorem 5 (`n = 6` to `n = 5` Top-Band Spectrum Stabilization Above `3 / 10`)**:
+on `(3 / 10, 1 / 2]`, the `2`-dimensional subtorus spectrum of `𝕋^6` coincides identically with the
+classical five-runner spectrum `S_1(𝕋^5)`:
+`S_2(𝕋^6) ∩ (3 / 10, 1 / 2] = S_1(𝕋^5) ∩ (3 / 10, 1 / 2]`. -/
+def SixTorusSpectrumStabilizationAboveThreeTenths : Prop :=
   lonelyRunnerSpectrum 2 6 ∩ Set.Ioc (3 / 10) (1 / 2) =
     lonelyRunnerSpectrum 1 5 ∩ Set.Ioc (3 / 10) (1 / 2)
+
+theorem sixTorusSpectrumStabilizationAboveThreeTenths_proved :
+    SixTorusSpectrumStabilizationAboveThreeTenths :=
+  six_torus_spectrum_stabilizes_above_three_tenths
+
+/-- **Theorem 6 (Full `n ≥ 5` Top-Band Dimension-Stabilization of Codimension-Four Lonely Runner
+Spectra Above `3 / 10`)**:
+combining Theorem 5 (`n = 6`) with Theorem 3 (`n ≥ 6`, and the tautological `n = 5` base identity),
+across all dimensions `n ≥ 5` the codimension-`4` Lonely Runner spectrum stabilizes to the
+classical five-runner spectrum `S_1(𝕋^5)` on `(3 / 10, 1 / 2]`:
+`∀ n ≥ 5, S_{n - 4}(𝕋^n) ∩ (3 / 10, 1 / 2] = S_1(𝕋^5) ∩ (3 / 10, 1 / 2]`. -/
+def FullCodimensionFourTopBandStabilization : Prop :=
+  ∀ n : ℕ, 5 ≤ n →
+    lonelyRunnerSpectrum (n - 4) n ∩ Set.Ioc (3 / 10) (1 / 2) =
+      lonelyRunnerSpectrum 1 5 ∩ Set.Ioc (3 / 10) (1 / 2)
+
+theorem fullCodimensionFourTopBandStabilization_proved :
+    FullCodimensionFourTopBandStabilization :=
+  codim_four_spectrum_stabilizes_above_three_tenths_from_five
+
+/-! ### Open Frontier Conjectures -/
 
 /-- **Open Frontier — Codimension-Four Subtorus Spectrum Stabilization Conjecture**
 (Giri & Kravitz, *Math. Proc. Cambridge Philos. Soc.* 180(2), 2026, Problem 1.6 at `k = n - 4`;
 Trakulthongchai, `arXiv:2611.38398v1`, Conjecture 1.1 at codimension `4`):
 does the full codimension-`4` Lonely Runner spectrum `S_{n - 4}(𝕋^n)` equal `S_1(𝕋^5)` for every
-`n ≥ 5`? -/
+`n ≥ 5`? (Theorem 6 completely settles the discrete top band `(3 / 10, 1 / 2]` above the first
+accumulation ceiling `3 / 10` across all `n ≥ 5`, leaving `[0, 3 / 10]` open.) -/
 def CodimensionFourSubtorusSpectrumConjecture : Prop :=
   ∀ n : ℕ, 5 ≤ n → lonelyRunnerSpectrum (n - 4) n = lonelyRunnerSpectrum 1 5
 
