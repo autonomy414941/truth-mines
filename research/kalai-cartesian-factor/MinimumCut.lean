@@ -1350,6 +1350,33 @@ theorem connected_minimum_dual_cuts_noncrossing {A C D : Finset (Finset V)}
   minimum_dual_cuts_noncrossing M hCA hDA hsize hn
     (fun _ he => dual_cut_lower M he hsize (by omega) hconn) hc hd h11 h10 h01 h00
 
+
+/-- Orienting all minimum cuts away from a fixed facet produces a laminar
+family; neither a shelling nor any geometric embedding is needed. -/
+theorem rooted_minimum_dual_cuts_laminar {A C D : Finset (Finset V)}
+    (M : FacetModel (fun p : ↥A => p.val)) (hCA : C ⊆ A) (hDA : D ⊆ A)
+    (hsize : ∀ T ∈ A, T.card = n+1) (hn : 2 ≤ n)
+    (hconn : ∀ T ∈ A, ∀ U ∈ A, Relation.ReflTransGen
+      (fun P Q => P ∈ A ∧ Q ∈ A ∧ Adj P Q) T U)
+    (hc : (CutArcs A C).card = n+1) (hd : (CutArcs A D).card = n+1)
+    {root : Finset V} (ha : root ∈ A) (hC : root ∉ C) (hD : root ∉ D) :
+    Disjoint C D ∨ C ⊆ D ∨ D ⊆ C := by
+  classical
+  by_contra! h
+  have h₁ : (C ∩ D).Nonempty := by
+    by_contra! he
+    exact h.1 (Finset.disjoint_left.mpr (fun _ hx hy => (Finset.notMem_empty _) (he ▸ Finset.mem_inter.mpr ⟨hx,hy⟩)))
+  have h₂ : (C \ D).Nonempty := by
+    by_contra! he
+    exact h.2.1 (fun x hx => by by_contra hn'; exact (Finset.notMem_empty _) (he ▸ Finset.mem_sdiff.mpr ⟨hx,hn'⟩))
+  have h₃ : (D \ C).Nonempty := by
+    by_contra! he
+    exact h.2.2 (fun x hx => by by_contra hn'; exact (Finset.notMem_empty _) (he ▸ Finset.mem_sdiff.mpr ⟨hx,hn'⟩))
+  have h₄ : (A \ (C ∪ D)).Nonempty :=
+    ⟨root,Finset.mem_sdiff.mpr ⟨ha,fun hr => (Finset.mem_union.mp hr).elim hC hD⟩⟩
+  exact connected_minimum_dual_cuts_noncrossing M hCA hDA hsize hn hconn hc hd h₁ h₂ h₃ h₄
+
+#print axioms rooted_minimum_dual_cuts_laminar
 #print axioms connected_minimum_dual_cuts_noncrossing
 #print axioms minimum_dual_cuts_noncrossing
 #print axioms cut_uncross
