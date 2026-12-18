@@ -1,4 +1,4 @@
-Status: parked
+Status: open
 
 # Unconditional Bounded Prime Gaps via Classical Bombieri–Vinogradov (`DHL 49 2` / `BoundedPrimeGapAtMost 1 240`)
 
