@@ -121,3 +121,13 @@ If an FG DFA has a letter whose periodic points are exactly two fixed points, th
 
 For any two-point periodic image (including a transposition), a separate pumping argument shaves the two tail payments when the two middle images have different heights and the opposite-fiber images are shallow. In the fixed-point case, near-3n schemes must send both endpoints into the thin, high end of the long tail. The log states the exact inequality, the new rank tradeoff, and small finite checks. The transposition case has no uniform savings here: the binary extremal-height check through n=10 only supplies short explicit pumps in those finite cases. No Lean or PR. Reopen by extending the rank-loss tradeoff to a genuinely balanced periodic partition or a periodic image of three or more states.
 
+
+
+## The remaining near-3n obstruction has a rank-two half-turn
+
+**Argument, exact finite checks, no Lean or PR.** For any positive periodic idempotent E, let h be the smallest nonconstant image of an element of ETE. The shortest middle L can be tested between copies of one rank-h idempotent F in ETE. If h>=3, a quadratic-form argument in characteristic p dividing h gives L<=binom(n-L,2), independent of the local permutation group. This shaves Omega(sqrt(n)) from 3n for this branch. In particular no h>=3 local group has to be excluded to get a subtractive improvement. If the local difference action has t trivial composition factors, the stronger linear estimate t L<=n-1 also holds (t>=2 for intransitive or cyclic local groups when h>=3).
+
+If h=2, define phase signatures of the dominant cycle using all rank-two terminal cuts and all its rotations. If no rotation complements the joint signature, an effective small cut exists, giving Y^3+4Y>=4n for Y=3n-rt. This applies whenever that cycle is odd, and in particular gives a subtractive Omega(n^(1/3)) improvement for all aperiodic FG DFAs. In the remaining half-turn case (including a transposition of the two roots), every word has at most n+1-L periodic points; this follows from a language-relevant simple F2 difference factor of dimension at least L. Thus an asymptotically near-3n counterexample must combine an even effective phase half-turn, local rank two, and small periodic images for *all* mixed words, not just the letters.
+
+The log gives a sharp-order abstract obstruction to improving the h>=3 quadratic bound from the cut data alone, and a balanced path obstruction for h=2. These are not DFA counterexamples. General leading-coefficient improvement and the endpoint rt<=n remain open. Reopen by using word/transition consistency to rule out the balanced half-turn regime, not by a larger census.
+
