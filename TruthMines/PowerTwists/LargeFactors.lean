@@ -9,7 +9,7 @@ the extracted power cancels the slack in the signed triple count
 uniformly in the height and the relative label budget.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

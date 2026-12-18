@@ -1,6 +1,8 @@
-import TruthMines.Core.TrigHornerSoundness
-import TruthMines.Core.BesselEnvelopes
-import TruthMines.Core.BesselFixedPoint
+module
+
+public import TruthMines.Core.Verification.TrigHornerSoundness
+public import TruthMines.Core.Analysis.BesselEnvelopes
+public import TruthMines.Core.Verification.BesselFixedPoint
 
 /-!
 # Fixed-point Bessel interval bounds
@@ -9,6 +11,8 @@ The positive Horner evaluator splits the 30-term series at scale 2^60 into
 even and odd parts. The Hankel bounds use the 2^31 output scale on [16, ∞).
 The profile-specific estimates enter as hypotheses.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -1580,3 +1584,5 @@ theorem evalHankelHPair_sound {p1 q1 p2 q2 sVal cVal : SInt} {y : ℝ}
 end
 
 end TruthMines.Core.BesselIntervalSoundness
+
+end

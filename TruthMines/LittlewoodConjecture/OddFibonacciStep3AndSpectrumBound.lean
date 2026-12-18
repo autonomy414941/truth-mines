@@ -1,4 +1,4 @@
-import TruthMines.Core.PureKernelStreamSoundness
+import TruthMines.Core.Verification.PureKernelStreamSoundness
 import TruthMines.Core.Verification.IntervalChainSoundness
 import TruthMines.LittlewoodConjecture.Step3CertificateData
 import TruthMines.LittlewoodConjecture.SternBrocotAndExactTwoFifthsSupremum

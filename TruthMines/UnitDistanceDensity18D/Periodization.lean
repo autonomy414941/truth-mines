@@ -4,7 +4,7 @@ import TruthMines.UnitDistanceDensity18D.Defs
 # Compact Distance-Gap Thickening and Periodic Torus Embedding in `ℝ¹⁸`
 
 This module instantiates the dimension-generic periodization layer from
-`TruthMines.Core.EuclideanPeriodization` at dimension `d = 18`.
+`TruthMines.Core.Geometry.EuclideanPeriodization` at dimension `d = 18`.
 -/
 
 set_option autoImplicit false

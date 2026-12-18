@@ -1,5 +1,5 @@
 import TruthMines.SquarefreeBoxes.Comparison
-import TruthMines.PolynomialPowerFree.Series
+import TruthMines.Core.NumberTheory.PowerFree.PeriodicCRT
 
 /-!
 # An average estimate for local root frequencies
@@ -58,7 +58,7 @@ lemma localWeight_nonneg (F : MvPolynomial α ℤ) (m : ℕ) : 0 ≤ localWeight
   unfold localWeight; split <;> positivity
 
 theorem prefix_local [Nonempty α] (hF : Squarefree (MvPolynomial.map (Int.castRingHom ℚ) F))
-    {ε : ℝ} (he : 0 < ε) : PolynomialPowerFree.Prefix (localWeight F) ε := by
+    {ε : ℝ} (he : 0 < ε) : TruthMines.Core.NumberTheory.PowerFree.Prefix (localWeight F) ε := by
   obtain ⟨C,hC,h⟩ := weighted hF (half_pos he)
   let d := Fintype.card α
   refine ⟨2^d * (C + degree F), by positivity, ?_⟩

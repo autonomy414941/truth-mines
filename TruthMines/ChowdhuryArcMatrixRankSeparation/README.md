@@ -5,7 +5,7 @@ per `b`-subset `C` and one column per disjoint pair `(U,S)` of sizes
 `e` and `b − 1`. If `S ⊆ C` and `C ∩ U = ∅`, the entry is the product of
 `det(vᵤ,v_C)` over `u ∈ U`, with the labels of `C` in increasing order.
 All other entries are zero. A coordinate unit is a standard
-basis vector in the matrix's column space. [Shared definitions](../Core/ArcMatrix.lean) · [Experiment and references](../../experiments/chowdhury-arc-matrix-rank-separation/README.md)
+basis vector in the matrix's column space. [Shared definitions](../Core/LinearAlgebra/ArcMatrix.lean) · [Experiment and references](../../experiments/chowdhury-arc-matrix-rank-separation/README.md)
 
 ## Eight points in dimension five
 

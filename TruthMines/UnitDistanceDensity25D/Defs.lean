@@ -1,9 +1,9 @@
-import TruthMines.Core.EuclideanPeriodization
+import TruthMines.Core.Geometry.EuclideanPeriodization
 
 /-!
 # Definitions for Unit-Distance-Avoiding Density and Measurable Colorings in `ℝ²⁵`
 
-Specializes the canonical dimension-generic definitions of `TruthMines.Core.EuclideanPeriodization`
+Specializes the canonical dimension-generic definitions of `TruthMines.Core.Geometry.EuclideanPeriodization`
 to dimension `d = 25`:
 
 * `Space25 = EuclideanSpace ℝ (Fin 25)` and centered cubes `centeredCube L = [-L/2, L/2]²⁵`.

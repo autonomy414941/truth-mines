@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.EvenSlicing.Pulse
-public import TruthMines.Core.TransportGauge
+public import TruthMines.Core.Analysis.TransportGauge
 
 /-!
 # Compact envelopes for the transport dual

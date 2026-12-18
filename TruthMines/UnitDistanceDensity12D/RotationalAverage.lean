@@ -1,4 +1,4 @@
-import TruthMines.Core.SphericalRotationalAverage
+import TruthMines.Core.Geometry.SphericalRotationalAverage
 import TruthMines.UnitDistanceDensity12D.Defs
 import TruthMines.UnitDistanceDensity12D.Spherical12DProfile
 

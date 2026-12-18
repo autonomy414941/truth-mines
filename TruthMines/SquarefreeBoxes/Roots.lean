@@ -1,4 +1,5 @@
-import TruthMines.PolynomialPowerFree.ChineseRemainder
+import TruthMines.Core.NumberTheory.PowerFree.PeriodicCRT
+import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.RingTheory.Polynomial.Content
 
 /-!
@@ -9,7 +10,7 @@ the primitive part when counting squarefree values along a fibre.
 In both cases the primes of bad reduction are allowed.
 -/
 
-open Finset Polynomial PolynomialPowerFree
+open Finset Polynomial TruthMines.Core.NumberTheory.PowerFree
 noncomputable section
 namespace SquarefreeBoxes
 

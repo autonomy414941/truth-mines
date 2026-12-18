@@ -10,7 +10,7 @@ as (a,b) and (c,e). Each of the pairs (a/b,c/b) and (a/b,e/b) lies on
 a proper plane curve. Both curves can be chosen independently of height.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

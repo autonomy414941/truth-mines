@@ -11,7 +11,7 @@ number of possible denominators and the cost of the box then use
 exactly the two grades in the scale sum.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

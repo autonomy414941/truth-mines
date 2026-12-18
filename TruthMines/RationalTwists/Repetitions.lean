@@ -10,7 +10,7 @@ We count the projected first representatives. There is no assumption
 of bounded multiplicity on the exceptional set.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

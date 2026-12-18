@@ -8,7 +8,7 @@ contributes at least Y^(k-1) to the power-divisor moment on one
 of the two rays. This works even for arbitrarily large Y.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

@@ -1,13 +1,13 @@
-import TruthMines.Core.SphericalRotationalAverage
-import TruthMines.Core.BesselIntervalSoundness
-import TruthMines.Core.SphericalBesselHorner
+import TruthMines.Core.Geometry.SphericalRotationalAverage
+import TruthMines.Core.Verification.BesselIntervalSoundness
+import TruthMines.Core.Verification.SphericalBesselHorner
 import TruthMines.UnitDistanceDensity23D.SphericalProfiles
 
 /-!
 # Twenty-Five-Dimensional Spherical Bessel Profile `Ω₂₅` and 70-Term Horner Truncation
 
 Extends `TruthMines.UnitDistanceDensity23D.SphericalProfiles` and
-`TruthMines.Core.SphericalBesselHorner` to dimension `d = 25`:
+`TruthMines.Core.Verification.SphericalBesselHorner` to dimension `d = 25`:
 
 1. Exact closed-form `(sin x, cos x)` representation `sphericalOmega_25_eq` (`x ≠ 0`) derived from
    `sq_mul_sphericalOmega_add_two` at `d = 23`.

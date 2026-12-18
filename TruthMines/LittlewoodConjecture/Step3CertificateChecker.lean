@@ -1,5 +1,5 @@
-import TruthMines.Core.PureKernelStreamEngine
-import TruthMines.Core.KernelFixedPoint
+import TruthMines.Core.Verification.PureKernelStreamEngine
+import TruthMines.Core.Verification.KernelFixedPoint
 import TruthMines.Core.Verification.IntervalChainEngine
 
 /-!

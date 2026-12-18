@@ -8,7 +8,7 @@ changing the sign of the second coordinate permits both signs of d.
 The count of signed twists is then twice the count of distinct labels.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

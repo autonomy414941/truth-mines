@@ -8,7 +8,7 @@ labels becomes a homogeneous polynomial equation. The ordering is by
 the rational parameter. Both tests are unchanged by positive dilation.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

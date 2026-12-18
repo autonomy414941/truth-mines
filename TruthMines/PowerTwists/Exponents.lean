@@ -8,7 +8,7 @@ denominator. It is never a maximizer. In genus at least two the
 optimum is strictly below the threshold for the local root sum.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

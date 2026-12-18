@@ -7,7 +7,7 @@ A telescoping comparison suffices for both removing large common
 divisors and retaining a positive fraction of the first quadrant.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

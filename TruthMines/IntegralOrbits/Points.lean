@@ -10,7 +10,7 @@ multipliers are integers and we keep track of the first primitive
 representative in order to count distinct twists.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

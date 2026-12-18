@@ -9,7 +9,7 @@ Use half-open cells for the count, and their closures for testing the
 signs. Each cell has limiting density d²/m² in each residue class.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

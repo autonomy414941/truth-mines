@@ -1,5 +1,5 @@
 import TruthMines.SquarefreeBoxes.Incidences
-import TruthMines.PolynomialPowerFree.Moment
+import TruthMines.Core.NumberTheory.PowerFree.MomentBounds
 
 /-!
 # A first moment truncated at the side of the cube
@@ -29,11 +29,11 @@ theorem weighted_restriction (F : MvPolynomial α ℤ) (k : ℕ)
   have hd : 0 < d+ε/2 := by unfold d; positivity
   have hp : 1 < p := (one_lt_div hd).mpr (by linarith)
   obtain ⟨A,hA,h⟩ := pair_tail F k hC (half_pos he)
-  have hs' := PolynomialPowerFree.series_pos hp
-  refine ⟨A^p * PolynomialPowerFree.series p,by positivity,?_⟩
+  have hs' := TruthMines.Core.NumberTheory.PowerFree.series_pos hp
+  refine ⟨A^p * TruthMines.Core.NumberTheory.PowerFree.series p,by positivity,?_⟩
   intro N hN r hr ht s hs
   have hn : (0 : ℝ) < N := by positivity
-  have hm := PolynomialPowerFree.moment_of_distribution (trunc (α := α) N)
+  have hm := TruthMines.Core.NumberTheory.PowerFree.moment_of_distribution (trunc (α := α) N)
     (fun i => by unfold trunc; positivity) hp (by positivity : 0 ≤ A * (N : ℝ)^(d+ε/2))
     (s.sigma (onSet F r)) (h N hN r hr ht s hs)
   have hu : ∑ m ∈ s, min (m : ℝ) (N : ℝ) * #(onSet F r m) =

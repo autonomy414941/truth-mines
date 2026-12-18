@@ -1,10 +1,10 @@
-import TruthMines.Core.BesselKernels
+import TruthMines.Core.Analysis.BesselKernels
 
 /-!
 # Backwards-Compatible Re-Exports of Integer-Order Bessel Kernels
 
 The shared integer-order Bessel function `J_n` and four-dimensional radial spherical kernel `Ω₄`
-foundations live in `TruthMines.Core.BesselKernels` and are re-exported here in
+foundations live in `TruthMines.Core.Analysis.BesselKernels` and are re-exported here in
 `TruthMines.UnitDistanceDensity4D` so existing packages and concurrent branches resolve unchanged.
 -/
 

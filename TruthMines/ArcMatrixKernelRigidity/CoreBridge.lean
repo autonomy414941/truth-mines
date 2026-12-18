@@ -1,16 +1,16 @@
-import TruthMines.Core.ArcMatrix
+import TruthMines.Core.LinearAlgebra.ArcMatrix
 import TruthMines.ArcMatrixKernelRigidity.ChowdhuryMatrix
 
 set_option autoImplicit false
 
 /-!
-# Exact Bridge Between `TruthMines.ArcMatrixKernelRigidity` and `TruthMines.Core.ArcMatrix`
+# Exact Bridge Between `TruthMines.ArcMatrixKernelRigidity` and `TruthMines.Core.LinearAlgebra.ArcMatrix`
 
 Connects the curried point-configuration predicates `IsArc`, `detRow`, and
 `InChowdhuryLeftKernel` used throughout `ArcMatrixKernelRigidity` and
 `FanSubfieldObstruction` to the shared matrix definitions `TruthMines.ArcMatrix.IsArc`,
 `TruthMines.ArcMatrix.minor`, and `TruthMines.ArcMatrix.chowdhury` in
-`TruthMines/Core/ArcMatrix.lean`.
+`TruthMines/Core/LinearAlgebra/ArcMatrix.lean`.
 -/
 
 namespace TruthMines.ArcMatrixKernelRigidity

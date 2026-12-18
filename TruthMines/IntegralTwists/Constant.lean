@@ -9,7 +9,7 @@ interval by y^(k/n). Its density is the inclusion-exclusion series
 `mass`. The two rays have identical densities.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

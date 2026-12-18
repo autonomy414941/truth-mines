@@ -4,7 +4,7 @@ import Mathlib.Algebra.Polynomial.Taylor
 
 /-! # A colliding pair forces a divisor of the auxiliary resultant -/
 
-open Real Finset SquarefreeBoxes Polynomial PolynomialPowerFree
+open Real Finset SquarefreeBoxes Polynomial TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical
 noncomputable section
 namespace UniformSquarefree

@@ -1,4 +1,4 @@
-import TruthMines.Core.TorusSpectralDual
+import TruthMines.Core.Geometry.TorusSpectralDual
 import TruthMines.UnitDistanceDensity11D.Periodization
 import TruthMines.UnitDistanceDensity11D.RotationalAverage
 
@@ -6,7 +6,7 @@ import TruthMines.UnitDistanceDensity11D.RotationalAverage
 # Torus Parseval Identity, Five-Rung Radial-Derivative Ladder, and Hypermetric Dual Synthesis in `ℝ¹¹`
 
 This module instantiates the dimension-generic spectral dual framework in
-`TruthMines.Core.TorusSpectralDual` at `d = 11` with the `O(11)`-invariant planar frame
+`TruthMines.Core.Geometry.TorusSpectralDual` at `d = 11` with the `O(11)`-invariant planar frame
 `(rotDomain, rot2D, omega11)` on `B¹¹ × B¹¹` (periodized volume `(volume K).toReal / (L + 2)¹¹`)
 and the five-rung spherical Bessel ladder
 `omega11 → omega9 → omega7 → omega5 → Real.sinc → Real.cos`.

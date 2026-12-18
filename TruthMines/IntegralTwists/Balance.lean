@@ -9,7 +9,7 @@ from the collisions. The sieve term (X T^r)^(1/k) is smaller.
 -/
 
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

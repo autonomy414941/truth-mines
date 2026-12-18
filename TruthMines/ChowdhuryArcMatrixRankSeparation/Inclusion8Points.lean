@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.ArcMatrix
+public import TruthMines.Core.LinearAlgebra.ArcMatrix
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.NormNum
 

@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.ArcMatrix
+public import TruthMines.Core.LinearAlgebra.ArcMatrix
 public import Mathlib.Data.Matrix.Mul
 
 /-!

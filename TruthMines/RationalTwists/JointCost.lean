@@ -8,7 +8,7 @@ If all the raw entries are supported on M, then a single log M bounds
 the joint radical, independently of repetitions in any of the entries.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

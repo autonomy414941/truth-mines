@@ -1,5 +1,4 @@
-import TruthMines.Core.NumberTheory.AbcCounting.SignedTriples
-import TruthMines.PolynomialPowerFree.Count
+import TruthMines.Core.NumberTheory.PowerFree.BelyiDivisors
 
 /-!
 # Power-free values of arbitrary separable integer polynomials
@@ -8,9 +7,12 @@ For fixed k ≥ 2 the error is O(N^(1/k+ε)). More strongly, the
 absolute discrepancies in the counts of m^k-divisibility have
 this bound after summation over all m. The input from the counting
 theorem for primitive triples is uniform in the radical/height ratio.
+The reusable Belyi two-fibre pullback, divisor-excess moment bounds,
+and periodic Euler-product sieve live in
+`TruthMines.Core.NumberTheory.PowerFree`.
 -/
 
-open Filter Polynomial Real Finset
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical
 
 noncomputable section
@@ -18,16 +20,6 @@ noncomputable section
 namespace PolynomialPowerFree
 
 variable {F : ℤ[X]} {k : ℕ}
-
-theorem large_values (hF : Simple F) {ε : ℝ} (he : 0 < ε) : LargeValues F ε :=
-  hF.large_values TruthMines.Core.NumberTheory.AbcCounting.signed_count he
-
-theorem power_divisors (hF : Simple F) (ε : ℝ) (he : 0 < ε) : Weighted F ε :=
-  weighted_of_tails (fun _ => large_values hF) he
-
-theorem frequencies (hF : Simple F) (hk : 2 ≤ k) : Summable (frequency F k) := by
-  obtain ⟨l,rfl⟩ := Nat.exists_eq_succ_of_ne_zero (show k ≠ 0 by omega)
-  exact summable_frequency hF.ne_zero (power_divisors hF) (by omega)
 
 theorem power_distribution (hF : Simple F) (hk : 2 ≤ k) {σ ε : ℝ}
     (hσ : 0 ≤ σ) (hσ' : σ < (k : ℝ) - 1) (he : 0 < ε) : Distribution F k σ ε := by

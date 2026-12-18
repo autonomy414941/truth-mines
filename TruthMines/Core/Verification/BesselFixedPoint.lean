@@ -1,6 +1,10 @@
-import TruthMines.Core.KernelFixedPoint
+module
+
+public import TruthMines.Core.Verification.KernelFixedPoint
 
 /-! # Integer Bessel evaluators shared by the radial certificate checkers -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -42,3 +46,5 @@ def evalSeriesUW (nuPlus1 : Nat) (evenDens oddDens : List Nat) (u w : Nat) : SIn
   else ⟨true, Nat.div (Nat.sub od ev) SER_TO_LO⟩
 
 end TruthMines.Core.BesselFixedPoint
+
+end

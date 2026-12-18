@@ -1,11 +1,11 @@
 module
 
-public import TruthMines.Core.SphericalBesselChecker
+public import TruthMines.Core.Verification.SphericalBesselChecker
 
 /-!
 # Zero-Mathlib Pure-Kernel Dyadic Midpoint Taylor Verifier for `sphericalOmega d`
 
-Pure `Nat` / `Bool` / `List` verifier (importing only `TruthMines.Core.SphericalBesselChecker`,
+Pure `Nat` / `Bool` / `List` verifier (importing only `TruthMines.Core.Verification.SphericalBesselChecker`,
 with zero Mathlib imports) for fast, low-memory kernel reduction (`decide +kernel`) across modular
 band certificates for `d ∈ {3, 4, 8, 24}`.
 -/

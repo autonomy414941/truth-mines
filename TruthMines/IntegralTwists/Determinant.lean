@@ -9,7 +9,7 @@ factor's size pays for the other factor's error. Only the ratio of
 the two extraction scales remains.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

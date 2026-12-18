@@ -3,7 +3,7 @@ import Mathlib.Data.Finset.Sort
 import Mathlib.LinearAlgebra.Matrix.Adjugate
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.LinearAlgebra.Vandermonde
-import TruthMines.Core.ArcMatrix
+import TruthMines.Core.LinearAlgebra.ArcMatrix
 
 /-!
 # Characteristic-Free Local GRS Binary-Form Duality for Chowdhury's Lifted Arc Matrix

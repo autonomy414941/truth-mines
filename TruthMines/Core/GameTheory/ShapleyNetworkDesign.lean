@@ -1,14 +1,16 @@
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
-import Mathlib.Combinatorics.SimpleGraph.Acyclic
-import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
-import Mathlib.Combinatorics.SimpleGraph.DegreeSum
-import Mathlib.Combinatorics.SimpleGraph.Paths
-import Mathlib.Combinatorics.SimpleGraph.Trails
-import Mathlib.Combinatorics.SimpleGraph.Walk.Counting
-import Mathlib.NumberTheory.Harmonic.Defs
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.Ring
+module
+
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Combinatorics.SimpleGraph.Acyclic
+public import Mathlib.Combinatorics.SimpleGraph.Connectivity.Finite
+public import Mathlib.Combinatorics.SimpleGraph.DegreeSum
+public import Mathlib.Combinatorics.SimpleGraph.Paths
+public import Mathlib.Combinatorics.SimpleGraph.Trails
+public import Mathlib.Combinatorics.SimpleGraph.Walk.Counting
+public import Mathlib.NumberTheory.Harmonic.Defs
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.Positivity
+public import Mathlib.Tactic.Ring
 
 /-!
 # Undirected Shapley Network Design Games, Rosenthal's Potential, and Pairwise Properness
@@ -34,6 +36,8 @@ Shared game-theoretic foundations for undirected Shapley network design games
 * `nash_pair_isAcyclic`, `nash_subpath_eq`: pairwise acyclicity (properness) and shared-subpath
   uniqueness of pure Nash equilibria under strictly positive edge costs.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -858,3 +862,5 @@ theorem nash_subpath_eq
 end ShapleyNetworkGame
 
 end TruthMines.Core.GameTheory
+
+end

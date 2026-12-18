@@ -1,11 +1,11 @@
-import TruthMines.Core.SphericalRotationalAverage
+import TruthMines.Core.Geometry.SphericalRotationalAverage
 import TruthMines.UnitDistanceDensity22D.Defs
 import TruthMines.UnitDistanceDensity24D.Spherical22DProfile
 
 /-!
 # Rotational averaging in dimension 22
 
-Specializes the `O(22)`-invariant planar rotation frame from `TruthMines.Core.SphericalRotationalAverage`
+Specializes the `O(22)`-invariant planar rotation frame from `TruthMines.Core.Geometry.SphericalRotationalAverage`
 and identifies `TruthMines.UnitDistanceDensity24D.omega22` with `sphericalOmega 22`.
 -/
 

@@ -8,7 +8,7 @@ division by a bounded integer. The primes in the denominator of the
 rational argument are accounted for by the fibre at infinity.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

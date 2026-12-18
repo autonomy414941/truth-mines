@@ -2,7 +2,7 @@ import TruthMines.UniformSquarefree.Amplify
 
 /-! # The absolute discrepancy on an arbitrary finite collection of moduli -/
 
-open Real Finset SquarefreeBoxes Polynomial PolynomialPowerFree
+open Real Finset SquarefreeBoxes Polynomial TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical
 noncomputable section
 namespace UniformSquarefree

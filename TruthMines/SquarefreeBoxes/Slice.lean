@@ -28,12 +28,12 @@ lemma slice_sub {t : τ → ℕ} {N : ℕ} (ht : t ∈ cube τ N) : slice t N �
 
 lemma slice_actual (F : MvPolynomial (Option τ) ℤ) (t : τ → ℕ) (N m : ℕ) :
     (#(onSet F (slice t N) m) : ℝ) =
-      PolynomialPowerFree.actual (fibre (optionEquivLeft ℤ τ F) t) 2 N m := by
+      TruthMines.Core.NumberTheory.PowerFree.actual (fibre (optionEquivLeft ℤ τ F) t) 2 N m := by
   have hi : Function.Injective (liftTuple t) := fun _ _ h => congrFun h none
   rw [onSet, slice, filter_image, card_image_of_injective _ hi, ← sum_boole]
-  unfold PolynomialPowerFree.actual
+  unfold TruthMines.Core.NumberTheory.PowerFree.actual
   refine sum_congr rfl fun n _ => ?_
-  simp only [output_fibre, PolynomialPowerFree.hit, PolynomialPowerFree.value, Int.natAbs_ne_zero,
+  simp only [output_fibre, TruthMines.Core.NumberTheory.PowerFree.hit, TruthMines.Core.NumberTheory.PowerFree.value, Int.natAbs_ne_zero,
     ← Int.natCast_dvd, Nat.cast_pow]
 
 lemma slice_tail {t : τ → ℕ} {N : ℕ} {F : MvPolynomial (Option τ) ℤ} {C ε : ℝ}
@@ -83,7 +83,7 @@ theorem axis_moment {F : MvPolynomial (Option τ) ℤ}
     ∀ N : ℕ, 0 < N → ∀ t ∈ cube τ N, aeval (point t) q ≠ 0 →
     let f := fibre (optionEquivLeft ℤ τ F) t
     Squarefree f.content → ∀ s : Finset ℕ, (∀ m ∈ s, Squarefree m) →
-      ∑ m ∈ s, min (m : ℝ) (N : ℝ) * PolynomialPowerFree.actual f 2 N m ≤
+      ∑ m ∈ s, min (m : ℝ) (N : ℝ) * TruthMines.Core.NumberTheory.PowerFree.actual f 2 N m ≤
         A * (N : ℝ)^(1+ε) := by
   let p := optionEquivLeft ℤ τ F
   have he' := half_pos (half_pos he)

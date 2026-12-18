@@ -7,7 +7,7 @@ Equality requires the first slot and zero denominator correction.
 For a cubic twist of a quartic all three slots have the same ratio.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

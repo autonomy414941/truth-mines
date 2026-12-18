@@ -10,7 +10,7 @@ for a second representation needs only finitely many local tests,
 even when the linear map giving it is singular.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

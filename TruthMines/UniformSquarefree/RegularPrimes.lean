@@ -2,7 +2,7 @@ import TruthMines.UniformSquarefree.Collision
 
 /-! # Controlling the prime factors of the density -/
 
-open Real Finset SquarefreeBoxes Polynomial PolynomialPowerFree
+open Real Finset SquarefreeBoxes Polynomial TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical
 noncomputable section
 namespace UniformSquarefree

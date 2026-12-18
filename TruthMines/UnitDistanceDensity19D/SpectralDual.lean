@@ -1,10 +1,10 @@
-import TruthMines.Core.SphericalRotationalAverage
+import TruthMines.Core.Geometry.SphericalRotationalAverage
 import TruthMines.UnitDistanceDensity19D.Defs
 
 /-!
 # Nine-Rung Spherical Ladder and Collinear Hypermetric Spectral Dual in `ℝ¹⁹`
 
-Specializes `TruthMines.Core.SphericalRotationalAverage` to dimension `d = 19`:
+Specializes `TruthMines.Core.Geometry.SphericalRotationalAverage` to dimension `d = 19`:
 
 1. Collinear three-point hypermetric cuts `(0, r₁, r₁ + r₂) ⊂ ℝ × {0}` with integer weights
    `b = (1, -1, 1)` (`r₁, r₂, w ≥ 0`), whose isotropic `O(19)` radial response equals

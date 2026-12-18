@@ -2,7 +2,7 @@ import TruthMines.UniformSquarefree.Moduli
 
 /-! # Summing the local error over the small residual moduli -/
 
-open Real Finset SquarefreeBoxes Polynomial PolynomialPowerFree
+open Real Finset SquarefreeBoxes Polynomial TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical
 noncomputable section
 namespace UniformSquarefree

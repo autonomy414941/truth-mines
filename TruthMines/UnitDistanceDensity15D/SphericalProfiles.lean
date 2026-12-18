@@ -1,6 +1,6 @@
-import TruthMines.Core.SphericalRotationalAverage
-import TruthMines.Core.BesselIntervalSoundness
-import TruthMines.Core.SphericalBesselHorner
+import TruthMines.Core.Geometry.SphericalRotationalAverage
+import TruthMines.Core.Verification.BesselIntervalSoundness
+import TruthMines.Core.Verification.SphericalBesselHorner
 
 /-!
 # Odd-Dimensional Spherical Bessel Profiles `Ω₃, Ω₅, Ω₇, Ω₉, Ω₁₁, Ω₁₃, Ω₁₅`

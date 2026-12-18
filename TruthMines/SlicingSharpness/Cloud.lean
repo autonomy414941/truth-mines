@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.SlicingSharpness.Noise
-public import TruthMines.Core.ProbabilityMixtures
+public import TruthMines.Core.Probability.ProbabilityMixtures
 
 /-!
 # Transverse smoothing with a compactly supported law

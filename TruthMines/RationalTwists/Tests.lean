@@ -10,7 +10,7 @@ on the residue class of the integer point. Finite Boolean operations
 preserve this property.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

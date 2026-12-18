@@ -1,11 +1,11 @@
-import TruthMines.Core.TorusSpectralDual
+import TruthMines.Core.Geometry.TorusSpectralDual
 import TruthMines.UnitDistanceDensity22D.Periodization
 import TruthMines.UnitDistanceDensity22D.RotationalAverage
 
 /-!
 # Torus Parseval Identity, Ten-Rung Radial-Derivative Ladder, and Spectral Dual Synthesis in `ℝ²²`
 
-Instantiates `TruthMines.Core.TorusSpectralDual` at `d = 22` with the `O(22)`-invariant planar frame
+Instantiates `TruthMines.Core.Geometry.TorusSpectralDual` at `d = 22` with the `O(22)`-invariant planar frame
 `(rotDomain, rot2D, omega22)` and the ten-rung even-dimensional spherical Bessel ladder
 `omega22 → omega20 → omega18 → omega16 → omega14 → omega12 → omega10 → omega8 → omega6 → omega4 → besselJ 2`.
 -/

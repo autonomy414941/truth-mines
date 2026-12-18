@@ -11,7 +11,7 @@ This disproves Conjecture 2(i) of A. Granville's preprint
 hyperelliptic curve*.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

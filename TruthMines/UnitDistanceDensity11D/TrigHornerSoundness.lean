@@ -1,4 +1,4 @@
-import TruthMines.Core.TrigHornerSoundness
+import TruthMines.Core.Verification.TrigHornerSoundness
 import TruthMines.UnitDistanceDensity11D.SphericalProfiles
 import TruthMines.UnitDistanceDensity11D.IntervalChecker
 
@@ -6,7 +6,7 @@ import TruthMines.UnitDistanceDensity11D.IntervalChecker
 # Soundness of Fixed-Point `(sin, cos)`, `(omega5, omega7)`, and `(omega9, omega11)` Evaluators for `ℝ¹¹`
 
 Re-exports the shared `SInt`, `minNat`, Taylor remainder, and range-reduced trigonometric Horner
-soundness engine from `TruthMines.Core.TrigHornerSoundness`, specializes `evalSinCosNat_sound` to
+soundness engine from `TruthMines.Core.Verification.TrigHornerSoundness`, specializes `evalSinCosNat_sound` to
 the 11D dyadic grid `T_GRID = 1024`, and proves degree-10 and degree-16 polynomial enclosures and
 uniform `2^31`-scale error bounds for `evalOm5Om7Nat` (`≤ 7` / `≤ 25`) and `evalOm9Om11Nat`
 (`≤ 16` / `≤ 20`) across both small and large arguments.

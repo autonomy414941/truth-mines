@@ -1,7 +1,9 @@
-import Mathlib.Analysis.Calculus.LocalExtr.Rolle
-import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
+module
+
+public import Mathlib.Analysis.Calculus.LocalExtr.Rolle
+public import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 
 /-!
 # Integer-Order Bessel Functions `J_n`, the 4D Spherical Kernel `Ω₄`, and Recurrences
@@ -28,6 +30,8 @@ and proves from first principles:
    `|omega4''(x)| ≤ 1 / 4` and `|J_2''(x)| ≤ 1`, Bessel's second-order ODE, and the quadratic
    linear-interpolation lower bound `le_of_second_deriv_bound`.
 -/
+
+@[expose] public section
 
 set_option autoImplicit false
 
@@ -822,3 +826,5 @@ theorem le_of_second_deriv_bound {f f' f'' : ℝ → ℝ} {a b M : ℝ}
 end
 
 end TruthMines.Core.BesselKernels
+
+end

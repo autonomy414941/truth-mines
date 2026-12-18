@@ -9,7 +9,7 @@ is a periodic condition on p. For the other conditions, apply the
 matrix directly to the scaled real point.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

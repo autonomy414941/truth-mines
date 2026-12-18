@@ -9,7 +9,7 @@ size of the form, O(H^n) and X^n y², cross at y = (H/X)^(n/2).
 Using the weaker threshold (H/X)^3 suffices in every degree n ≥ 6.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

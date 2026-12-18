@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.PureKernelStreamEngine
+public import TruthMines.Core.Verification.PureKernelStreamEngine
 
 /-!
 # Pure-Kernel `Nat` Bitstream Certificate Engine for 3D Navier–Stokes Solenoidal Tensor Duality

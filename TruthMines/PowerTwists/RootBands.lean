@@ -9,7 +9,7 @@ to the denominator. The numerator therefore belongs to one of the
 ordinary root classes of F scaled by that denominator.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

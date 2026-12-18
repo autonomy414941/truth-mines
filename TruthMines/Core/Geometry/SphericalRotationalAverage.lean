@@ -4,8 +4,8 @@ public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-public import TruthMines.Core.EuclideanPeriodization
-public import TruthMines.Core.TorusSpectralDual
+public import TruthMines.Core.Geometry.EuclideanPeriodization
+public import TruthMines.Core.Geometry.TorusSpectralDual
 
 import Mathlib.Analysis.Calculus.Deriv.Pow
 import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
@@ -23,7 +23,7 @@ import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
-import TruthMines.Core.TrigHornerSoundness
+import TruthMines.Core.Verification.TrigHornerSoundness
 
 /-!
 # Dimension-Generic Spherical Bessel Kernel `Ω_d`, `O(d)` Rotational Averaging, and Planar Frames

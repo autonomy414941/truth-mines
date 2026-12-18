@@ -155,7 +155,7 @@ dual estimate. See [Commutator](Commutator.lean),
 
 ### Passing to one probability
 
-[TransportPlans](../Core/TransportPlans.lean) proves simultaneous
+[TransportPlans](../Core/Analysis/TransportPlans.lean) proves simultaneous
 compact-space duality for a cone of moment constraints. For every
 nonnegative combination, [Dual](Dual.lean) verifies that feasible pairs
 have payoff at most the combined allowance. This consistency lets us

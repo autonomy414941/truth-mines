@@ -1,6 +1,6 @@
 import TruthMines.UnitDistanceDensity24D.BesselSeriesSoundness
 import TruthMines.UnitDistanceDensity24D.BesselHankelEvalSoundness
-import TruthMines.Core.SphericalDualLP
+import TruthMines.Core.Verification.SphericalDualLP
 
 /-!
 # Top-Level Soundness of `evalUnitBessel24D` and `evalOm22Om24Nat`

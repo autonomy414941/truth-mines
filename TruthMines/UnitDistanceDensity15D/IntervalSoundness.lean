@@ -1,5 +1,5 @@
-import TruthMines.Core.TrigHornerSoundness
-import TruthMines.Core.BesselIntervalSoundness
+import TruthMines.Core.Verification.TrigHornerSoundness
+import TruthMines.Core.Verification.BesselIntervalSoundness
 import TruthMines.UnitDistanceDensity15D.IntervalChecker
 import TruthMines.UnitDistanceDensity15D.SphericalProfiles
 import TruthMines.UnitDistanceDensity15D.SpectralDual

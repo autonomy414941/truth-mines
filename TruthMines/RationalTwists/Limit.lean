@@ -9,7 +9,7 @@ the finite exceptions of the cover. This argument uses no uniform
 bound on the number of rational points on a twist.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

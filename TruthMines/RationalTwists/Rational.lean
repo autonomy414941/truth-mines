@@ -8,7 +8,7 @@ integer square factor after multiplying the second coordinate by
 b^(n/2). Squarefreeness of the signed label forces integrality.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

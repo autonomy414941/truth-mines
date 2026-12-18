@@ -1,8 +1,9 @@
 import TruthMines.UniformSquarefree.Residue
+import Mathlib.Algebra.BigOperators.Field
 
 /-! # A pointwise error estimate with no dependence on bad reduction -/
 
-open Finset Polynomial PolynomialPowerFree
+open Finset Polynomial TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical
 noncomputable section
 namespace UniformSquarefree

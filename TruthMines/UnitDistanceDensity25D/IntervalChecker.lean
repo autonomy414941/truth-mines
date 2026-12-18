@@ -1,14 +1,14 @@
-import TruthMines.Core.SphericalBesselChecker
+import TruthMines.Core.Verification.SphericalBesselChecker
 
 /-!
 # Pure-Kernel Fixed-Point Interval Checker for `ℝ²⁵`
 
-Zero-Mathlib Lean 4 verifier (importing only `TruthMines.Core.SphericalBesselChecker`) for the
+Zero-Mathlib Lean 4 verifier (importing only `TruthMines.Core.Verification.SphericalBesselChecker`) for the
 25D unit-distance-avoiding radial dual LP certificate:
 
 1. Reuses `RationalRadius`, `RawPlanarCut`, `checkAllRadii`, `countUnitRadii`,
    `checkAllPlanarCuts`, `checkRadiiAggregation`, `allCutsSumAt`, `sumAlpha`, `evalPosHorner`,
-   and `evalSeriesUW` from `TruthMines.Core.SphericalBesselChecker` at scale `B_EVAL = 2^40` and
+   and `evalSeriesUW` from `TruthMines.Core.Verification.SphericalBesselChecker` at scale `B_EVAL = 2^40` and
    `B_SER = 2^136`.
 2. Evaluates `(Ω₃, Ω₅, …, Ω₂₅)` across `(0, ∞)` by combining 70-term (`N = 34`) positive even/odd
    nested-ratio Horner series on `(0, 40)` with range-reduced trigonometric upward Bessel

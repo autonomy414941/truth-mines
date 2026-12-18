@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.KernelFixedPoint
+public import TruthMines.Core.Verification.KernelFixedPoint
 
 /-!
 # Zero-Mathlib Extended Binary Golay Code `𝒢₂₄` and Leech Minimal-Shell Index Tables

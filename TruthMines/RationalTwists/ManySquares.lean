@@ -10,7 +10,7 @@ its distribution by transporting the signed abc estimate, then use
 the moment comparison for power divisors.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section
