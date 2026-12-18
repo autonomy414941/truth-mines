@@ -512,3 +512,50 @@ This also applies when the number k of vertical edges and the
 total excess E of distance-tier widths over two satisfy that
 H=O(k+E+1) is sufficiently small. Many incompatible thin lanes
 or a linear number of vertical edges are not handled.
+
+## Bounded vertical matching count without a common conveyor
+
+**Argument; not Lean or independently reviewed.** With k vertical
+edges of a and maximum distance-layer width W<=k+1, the binary
+single-hole core has reset length O(m 2^{O(kW)} log m). This is
+O_k(m log m) for each fixed k, without the previous width-two or
+common-permutation requirement.
+
+Mark the O(k+1) heights involved in vertical a edges, nondescending
+completed b edges, their endpoints and immediate neighbors. Outside
+these heights, b and aba both go down one tier by bijections. In
+a block of such layers, average the two choices independently.
+Starting at one point, support size of its distribution does not
+shrink. If unchanged at a step, the two permutations have the same
+image of that support, so the minimum positive mass does not fall.
+Only support-growth steps may halve the minimum; there are at most
+W-1 of them. Thus any reachable desired exit has probability at
+least 2^{-(W-1)}, regardless of the block length.
+
+Take a shortest original absorption path, append a if its a parity
+is odd, and replace b's by b or aba according to the running parity,
+omitting the a's. Its positions are original path positions or
+their a partners, so each bad height is visited at most three times.
+By following the prescribed action at bad heights and the prescribed
+exit in each good block, the random macro word kills each point
+within m steps with probability at least 2^{-O(kW)}. Repeated
+independent batches give an annihilator at the stated length.
+
+The exponential lane estimate can be tight even for actual
+conjugate b,aba layers: use b as the identity on coordinates,
+and at each layer change the active a pair and a fresh pair into
+two crossed pairs. The two macro choices send the active tracked
+point to different pairs. Retire the wrong pair forever and
+continue tracking the correct one. Only the designated sequence
+reaches the designated exit. This is a local obstruction, not
+a reset-threshold lower bound.
+
+There is no exponential cost for the initial full layers if a
+short word u kills B points of the exit layer. Repeat u: on each
+source layer whose arrival is aligned to a period boundary,
+the full layer maps bijectively to the exit layer before u.
+It therefore contributes B killed points. Moreover, if u kills
+the whole exit bundle, this applies to arbitrary live inputs:
+choose the period phase using the most occupied source-distance
+residue. The requirement of a short annihilator of the entire
+exit bundle is unresolved in the general core.
