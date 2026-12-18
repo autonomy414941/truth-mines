@@ -287,3 +287,9 @@ If any gap scalar vanishes, writing Q,T for one less than the pure stabilization
 **Argument and exact computation, not Lean.** In the binary F2 rank-two-mixed branch, mu<=d+1 now holds if both stabilized gap boundaries are scalar-positive and the two pure seed orbits already generate rowim(B) and im(A), so m=n=0. A putative interior defect reduces to a triangular tail of width at most three. The other marker row and column act as shift convolutions on that tail. The local rank-one determinant, support of the double convolution, and the saturated zero corner settle unbounded chains. At both short heights, 34,721 exact mask visits give 15 dimension-matching cases, all checked separately by full matrix closure.
 
 Parked; no PR. For positive stabilized boundaries, the remaining near-threshold cases have m+n=1 or 2. A defective stabilized boundary is a separate unresolved branch; the full n-bound remains open.
+
+## Positive stabilized boundaries are complete at mixed rank two
+
+**Argument and exact computation, not Lean.** A simple binary F2 carrier with nonnil rank-two AB has mu<=d+1 whenever both stabilized gap boundaries are scalar-positive, including with interior defects. The previous m=n=0 proof is now complemented by the remaining positive quotient dimensions: sum two forces the forbidden saturated corner, and sum one leaves at most two cells. The local determinants or a one-letter endpoint deletion close those cases. The exact formula was checked in 4,883 dimension-matching tail visits, with selected sharp cases also closed as matrix monoids.
+
+Parked; no PR. The rank-two remainder now requires an actually defective stabilized boundary. For a negative stable corner, only the asymmetric saturated pure-block case with both adjacent products nonzero can resist the d+1 shortcut. Higher ranks and the unconditional n-bound remain open.
