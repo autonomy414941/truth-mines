@@ -69,5 +69,7 @@ assert Q(1732,1000)**2 < 3
 assert 2*rho/(1-rho)<Q(1,280)
 assert Q(2,5)**2 < (Q(3,7)-Q(14,10**9))**2
 assert (Q(3,7)+Q(14,10**9))**2+Q(14,10**9)**2 < Q(43,100)**2
-run(["node",str(Path(__file__).with_name("verify-coorbital-mixed-cubic-quotient.js"))],
+name = ("verify-coorbital-mixed-cubic-quotient-dyadic.js" if "--dyadic" in __import__("sys").argv
+        else "verify-coorbital-mixed-cubic-quotient.js")
+run(["node",str(Path(__file__).with_name(name))],
  input=json.dumps([cf,dc,out,pzero]),text=True,check=True)
