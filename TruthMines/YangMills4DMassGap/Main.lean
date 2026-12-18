@@ -28,6 +28,7 @@ public import TruthMines.YangMills4DMassGap.SpecialUnitaryRGFlowAndGlobalToronCo
 public import TruthMines.YangMills4DMassGap.DecimatedLatticeRGAndTwistedToronCoercivity
 public import TruthMines.YangMills4DMassGap.InterScaleRGFluctuationAndTemporalCorrelatorRatio
 public import TruthMines.YangMills4DMassGap.BlockAxialHaarIntegrationAndEffectiveRGAction
+public import TruthMines.YangMills4DMassGap.MultiscaleConditionalRGVarianceAndUVFiberCoercivity
 
 /-!
 # 4D `SU(N)` Lattice Yang–Mills Theory: Non-Perturbative Bounds, All-Order OS Hankel Reflection Positivity, Block-Transfer Contraction, Strong-Coupling `ℤ⁴` Dobrushin Limit, and Continuum Bridge
@@ -764,6 +765,36 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
        sharpened constructive (`exists beta_0`-free) `1 / (2592 N^2 beta^2)` susceptibility &
        `1 / (5184 N^2 beta^2)` positive-time drop bounds
        (`dyadicEffectiveRGTower_degreeOfFreedom_cascade_and_zeroMomentum_glueball_positivity`).
+   - **Multi-Scale Conditional RG Variance Cascade, UV-Chord Glauber Coercivity & Two-Sided
+     Glueball Sandwiches, and 4D-Volume-Uniform `O_{N, k}(1 / beta)` Macroscopic-Lag Correlator
+     Approximation** (`MultiscaleConditionalRGVarianceAndUVFiberCoercivity`):
+     - Exact non-Abelian backbone bridge `pureDecimatedGaugeConfig U ec = interScaleFluctuation U (coarseBackboneEmbed ec) * rgDecimatedGaugeConfig U ec`,
+       pure `45`-chord inter-scale fluctuation `pureInterScaleFluctuation` reconstructing
+       `blockAxialGaugeFix U` via `dressCoarseProlongation`, fiberwise & global `L^2(mu_beta)`
+       Pythagorean variational identities, and constructive `O_N(1 / beta)` conditional RG
+       variance, prolongation discrepancy, and even-time correlator bounds
+       (`pureInterScaleFluctuation_backbone_bridge_and_condRGVariance_inv_beta_upper`).
+     - Pointwise UV-chord invariance of `pureDecimatedGaugeConfig`, multi-link UV-chord Glauber
+       orthogonal conditional-variance floor, universal UV-chord boundary coverage of every `1 x 1`
+       plaquette, and constructive (`exists beta_0`-free) two-sided polynomial sandwiches for
+       single plaquettes (`1 / (1152 N^2 beta^2)`), `S_3`-cubic clovers (`1 / (10368 N^2 beta^2)`),
+       `O_h`-octahedral clovers (`1 / (165888 N^2 beta^2)`), and the 4D-volume-uniform (`M`-free)
+       floor `(N^2 - 1) / (2592 N^2 beta^2)` on `effectiveRGExpectation beta (condRGVariance beta (sliceZeroMomentumOctahedralClover 0))`
+       (`condRGVariance_uvChord_glauber_coercivity_and_twoSided_glueball_sandwich`).
+     - Arbitrary-depth `k`-scale cast-free Wilson-Balaban effective-RG martingale tower
+       (`rgScaleLattice`, `pureRGDecimate`, `prolongRGScale`, `iteratedPushWeight`,
+       `iteratedCondExpectation`, `iteratedExpectedUVVarianceSum`), `k`-scale Tower Law,
+       `L^2(mu_w)` orthogonality, `k`-scale Martingale Law of Total Variance, `k`-scale
+       Pythagorean Variational Identity, and macroscopic-lag (`2^k * tau`) orthogonal temporal
+       correlator cascade (`multiscaleEffectiveRG_martingale_variance_and_correlator_cascade`).
+     - Color-independent `4^k` pure-decimation Wilson action stability
+       `wilsonAction beta (pureRGDecimate k U) <= 4^k * wilsonAction beta U`, multi-scale
+       block-axial gauge telescope `multiscaleBlockAxialGaugeFix k`, all-coupling (`beta > 0`)
+       global `((64^k - 1) / 63)` & `2^k`-sublattice `((8^k - 1) / 7)` UV coercivity, and
+       **4D-volume-uniform (`M`-independent)** constructive `O_{N, k}(1 / beta)` decay of
+       `iteratedExpectedUVVarianceSum k`, `k`-scale prolongation discrepancy, and macroscopic-lag
+       (`2^k * tau`) effective-RG temporal correlator approximation uniformly across all `tau : Nat`
+       (`multiscaleCondRGVariance_volumeFree_inv_beta_decay_and_correlator_approximation`).
    - Common-subsequence `δ` vs. `2δ` continuous-time shift-ratio identity, quantitative floor
      `exp(-B_step) ≤ H_δ(δ)`, and physical effective-mass equality
      `exists_subseq_spIso_singleStep_delta_and_twoDelta_shiftIdentity_and_same_massGap`:
