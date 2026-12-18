@@ -25,6 +25,7 @@ public import TruthMines.YangMills4DMassGap.CombGaugeSmallFieldAndTorellonBridge
 public import TruthMines.YangMills4DMassGap.ToronModuliObstructionAndMaxwellRGLinearization
 public import TruthMines.YangMills4DMassGap.ToronModuliClassificationAndSmallFieldCoercivity
 public import TruthMines.YangMills4DMassGap.SpecialUnitaryRGFlowAndGlobalToronCoercivity
+public import TruthMines.YangMills4DMassGap.DecimatedLatticeRGAndTwistedToronCoercivity
 
 /-!
 # 4D `SU(N)` Lattice Yang–Mills Theory: Non-Perturbative Bounds, All-Order OS Hankel Reflection Positivity, Block-Transfer Contraction, Strong-Coupling `ℤ⁴` Dobrushin Limit, and Continuum Bridge
@@ -680,6 +681,34 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
        global moduli localization & `k`-step coarse action expectation bounds
        (`global_toronQuotient_and_allSlice_luscher_action_coercivity`,
        `weakCoupling_global_toronQuotient_and_rgIterated_action_localization`).
+   - **Genuine Scale-Decimated Multi-Scale (`2^k • M → M`) `SU(N)` Lattice RG Blocking, Lüscher
+     Twisted Covariant Exterior Derivative `d_W` Cohomology & Root-Mode Mass Lifting, and
+     Infinite-Time-Horizon (`L_0`-Uniform) Periodic-Cylinder Balaban Coercivity**
+     (`DecimatedLatticeRGAndTwistedToronCoercivity`):
+     - Genuine `2×` and `2^k×` dyadic scale-decimated `SU(N)` lattice RG blocking operators
+       `rgDecimatedGaugeConfig : GaugeConfig N (fun α => 2 * M α) → GaugeConfig N M` and
+       `rgDyadicGaugeConfig k : GaugeConfig N (dyadicLattice k M) → GaugeConfig N M` with
+       unconditional coarse-sublattice `SU(N)` gauge equivariance, single-hyperplane `ℤ_N`
+       center-twist pushforward with unbroken `ℤ_N` Polyakov confinement symmetry across **all**
+       `N ≥ 2` (including `SU(2)`) and all dyadic scales `k ∈ ℕ`, exact preservation `W ↦ W` of
+       fundamental-group toron holonomies `toronFlatConfig W`, `(4 · (5 + 30240 N))^k` multi-scale
+       action stability, and `O_N((R + T) / √β)` rescaled `(R, T)` vs. `(2R, 2T)` rectangular
+       Wilson-loop RG matching (`rgDecimatedGaugeConfig_symmetry_toronFlow_and_observable_rescaling`,
+       `rgDecimatedGaugeConfig_weakCoupling_plaquette_and_rescaled_wilsonLoop_matching`,
+       `rgDyadicGaugeConfig_multiscale_tower_symmetry_and_action_scaling`).
+     - Lüscher twisted covariant exterior derivative `twistedToronExteriorDeriv W A` (`d_W A`)
+       around arbitrary toron backgrounds `W : Fin 4 → SUN N`, complete Zariski-tangent 1st
+       cohomology `ker(d_W)` characterization & `W`-independent global `𝕋⁴` Poincaré inequality on
+       comb-tree-vanishing 1-forms, explicit `4 (‖τ_{i_0 i_1}‖² + ‖τ_{i_1 i_0}‖²)` non-Cartan root
+       zero-mode mass lifting by `π / 2` Cartan backgrounds, and exact quartic non-Abelian
+       plaquette curvature linearization around `(SU(N)⁴)_{comm}`
+       (`twistedToronExteriorDeriv_cohomology_modeLifting_and_plaquette_linearization`).
+     - Infinite-time-horizon (`L_0`-uniform) full periodic-Euclidean-time cylinder (`x_0 ∈ ZMod (L 0)`
+       unrestricted, closing the wrapping temporal seam `(x 0).val + 1 = L 0`) & global `𝕋⁴`
+       (`S_max¹`) non-Abelian Balaban small-field quadratic coercivity around `combToronProjection U`
+       with spatial-only constant `C_sp = (R_1 + R_2 + R_3)(R_1 + 1)(R_2 + 1)(R_3 + 1)` completely
+       independent of `L_0` and exponential Peierls suppression of cylinder coercivity failure
+       (`periodicCylinder_timeUniform_and_global_twistedToron_balaban_coercivity`).
    - Common-subsequence `δ` vs. `2δ` continuous-time shift-ratio identity, quantitative floor
      `exp(-B_step) ≤ H_δ(δ)`, and physical effective-mass equality
      `exists_subseq_spIso_singleStep_delta_and_twoDelta_shiftIdentity_and_same_massGap`:
