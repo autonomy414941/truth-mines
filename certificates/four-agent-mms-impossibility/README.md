@@ -5,10 +5,14 @@ This branch holds tools for trying to improve the 20/21 impossibility bound for 
 It contains no new impossibility claim.
 
 - `search_exact.py`: an exact CP-SAT model (see its docstring). It rediscovers the Ezra–Garbuz instance at T=21 (2+2 types, partition sizes 3,3,3,2) in about 1-2 minutes.
-- `TruthMines/FourAgentMMSImpossibility/Checker.lean`: generic Lean machinery.
+- `exact_n.py`: the same exact model for any number n of agents. Agent groups are split recursively into balanced halves, and each split level adds 3^m three-literal clauses.
+- `wsearch.py`: a structured search over "weighted exact-cover" instances (described below).
+- `verify_inst.py`: an independent subset-DP check of a candidate instance. It checks the hidden partitions and confirms that no allocation reaches theta.
+- `TruthMines/MMSImpossibility/Checker.lean`: generic Lean machinery for any number n of agents.
   - `bnb_sound` proves the structurally recursive branch-and-bound checker sound.
   - `not_alphaMMS_of_bnb` turns a `decide +kernel` run of that checker, together with hidden-partition sums, into non-existence of alpha-MMS allocations for alpha > (theta-1)/T.
-  - Re-checking the Ezra–Garbuz instance this way takes about 50 s.
+  - `ezra_garbuz_example.lean` re-checks the Ezra–Garbuz instance (a known result) in about 25 s, of which the kernel check is about 9 s.
+  - List the goods in decreasing order of value. With the original unsorted order, the kernel check went past 11 GB of memory and did not finish.
 
 ## Search observations (2026-12-18; CP-SAT verdicts, not certified)
 
@@ -26,4 +30,28 @@ It contains no new impossibility claim.
   - mixed (20,20)+(41,40);
   - T=21 with both Ezra-Garbuz valuations excluded;
   - 12 goods: T=20 with 2+2 types (shapes 3333, 4332) and (41,40) with 2+2 types (shape 3333).
+
+## Structured family: weighted exact covers
+
+Take valuations v_t(x) = K*w(x) + e_t(x), where w is a common nonnegative integer weight with total n*Tw. Assume:
+- every set of weight Tw - j has e_t-sum at most j*K - 1;
+- every v_t(x) is nonnegative.
+
+Then any allocation giving everyone at least K*Tw uses n disjoint sets of weight exactly Tw. The instance is therefore a counterexample exactly when:
+- each type has a perfect matching of the exact-weight hypergraph H made of sets with e_t >= 0;
+- no perfect matching of H can be labelled consistently with the agent types.
+
+`wsearch.py` enumerates weight vectors and solves for e with CP-SAT. Breaking symmetry lexicographically among equal-weight goods is essential.
+
+The Ezra–Garbuz instance is not in this family.
+
+## Further observations (later on 2026-12-18; CP-SAT verdicts, not certified)
+
+- Five agents, 11 goods, exact model:
+  - INFEASIBLE at T = theta = 20 (shape 32222, types 00001 and 00011), at T = 18 (types 00011), and at T = 16 (types 00111).
+  - Lifting Ezra–Garbuz to 5 agents (a good worth 21 to all, plus a copy agent) admits an allocation.
+- Weighted family, 4 agents, 11 goods, T = 20, 2+2 types:
+  - Positive weights: every weight vector is infeasible for (Tw, K) = (4, 5), (5, 4) and (10, 2).
+  - Up to three zero-weight goods: every vector is infeasible for (5, 4).
+- Weighted family, 12-13 goods or 5 agents: no instance found, though some vectors with many weight-1 goods stayed UNKNOWN.
 - See the `mms-impossibility-four-agents` card on the notes branch.

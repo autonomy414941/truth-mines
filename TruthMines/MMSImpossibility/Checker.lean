@@ -1,6 +1,6 @@
 /-
 Copyright (c) 2026 Truth Mines contributors. All rights reserved.
-Released under Apache 2.0 license as described in the file LICENSE.
+Released under MIT license as described in the file LICENSE.
 -/
 module
 
@@ -8,10 +8,10 @@ public import TruthMines.ThreeAgentMMS.Defs
 public import Mathlib.Algebra.BigOperators.Fin
 
 /-!
-# Kernel-checked impossibility certificates for four-agent maximin shares
+# Kernel-checked impossibility certificates for maximin shares
 
-A four-agent additive-goods instance is given by a list `cols` of item columns (agent values per
-item). If the structurally recursive branch-and-bound checker `bnb θ cols [0,0,0,0] rem` evaluates
+An `n`-agent additive-goods instance is given by a list `cols` of item columns (agent values per
+item). If the structurally recursive branch-and-bound checker `bnb θ cols (List.replicate n 0) rem` evaluates
 to `true` (by `decide +kernel`), then every allocation leaves some agent with value `< θ`
 (`bnb_sound`). Combined with hidden partitions certifying `maximinShare ≥ T` for each agent,
 `not_alphaMMS_of_bnb` rules out `α`-MMS allocations for every `α > (θ - 1) / T`.
@@ -26,7 +26,7 @@ set_option autoImplicit false
 open TruthMines.ThreeAgentMMS
 open scoped BigOperators
 
-namespace TruthMines.FourAgentMMSImpossibility
+namespace TruthMines.MMSImpossibility
 
 
 def anyBelow (θ : Nat) : List Nat → List Nat → Bool
@@ -129,6 +129,11 @@ lemma colSum_cons (col : List Nat) (rest : List (List Nat)) (i : Nat) :
   rw [List.length_cons, Finset.sum_range_succ']
   simp
 
+lemma getD_replicate_zero : ∀ (n i : Nat), (List.replicate n 0).getD i 0 = 0
+  | 0, _ => rfl
+  | _ + 1, 0 => rfl
+  | n + 1, i + 1 => getD_replicate_zero n i
+
 theorem bnb_sound (θ n : Nat) (cols : List (List Nat)) :
     ∀ (cur rem : List Nat), bnb θ cols cur rem = true → cur.length = n → rem.length = n →
       (∀ col ∈ cols, col.length = n) → (∀ i < n, colSum cols i ≤ rem.getD i 0) →
@@ -167,7 +172,7 @@ theorem bnb_sound (θ n : Nat) (cols : List (List Nat)) :
 
 
 /-- Item weights read from columns: agent `i`'s value for item `j`. -/
-def colW (cols : List (List Nat)) (m : Nat) (i : Fin 4) (j : Fin m) : Nat :=
+def colW {n : Nat} (cols : List (List Nat)) (m : Nat) (i : Fin n) (j : Fin m) : Nat :=
   (cols.getD j []).getD i 0
 
 lemma isPartition_fiber {M : Type*} [Fintype M] [DecidableEq M] {n : ℕ} (f : M → Fin n) :
@@ -180,11 +185,11 @@ lemma isPartition_fiber {M : Type*} [Fintype M] [DecidableEq M] {n : ℕ} (f : M
   · ext a
     simp
 
-lemma bundleVal_eq_gainR {m : Nat} (cols : List (List Nat)) (hlen : cols.length = m)
-    (A : Fin 4 → Finset (Fin m)) (hA : IsPartition 4 A) (owner : Fin m → Fin 4)
-    (howner : ∀ j, j ∈ A (owner j)) (i : Fin 4) :
+lemma bundleVal_eq_gainR {n m : Nat} (cols : List (List Nat)) (hlen : cols.length = m)
+    (A : Fin n → Finset (Fin m)) (hA : IsPartition n A) (owner : Fin m → Fin n)
+    (howner : ∀ j, j ∈ A (owner j)) (i : Fin n) :
     bundleVal (fun j => (colW cols m i j : ℝ)) (A i) =
-      (gainR cols (fun t => if h : t < m then ((owner ⟨t, h⟩ : Fin 4) : ℕ) else 0) i : ℝ) := by
+      (gainR cols (fun t => if h : t < m then ((owner ⟨t, h⟩ : Fin n) : ℕ) else 0) i : ℝ) := by
   have hmem : ∀ j, j ∈ A i ↔ owner j = i := by
     intro j
     constructor
@@ -201,42 +206,41 @@ lemma bundleVal_eq_gainR {m : Nat} (cols : List (List Nat)) (hlen : cols.length 
   simp only [j.isLt, ↓reduceDIte, Fin.eta, colW]
   by_cases h : owner j = i
   · simp [h]
-  · have : ((owner j : Fin 4) : ℕ) ≠ (i : ℕ) := fun h' => h (Fin.ext h')
+  · have : ((owner j : Fin n) : ℕ) ≠ (i : ℕ) := fun h' => h (Fin.ext h')
     simp [h, this]
 
 /-- Generic impossibility: if the kernel checker certifies that every assignment leaves some
 agent below `θ`, and every agent has a hidden partition into bundles worth at least `T`, then no
 `α`-MMS allocation exists for `α > (θ - 1) / T`. -/
-theorem not_alphaMMS_of_bnb {m : Nat} (cols : List (List Nat)) (hlen : cols.length = m)
+theorem not_alphaMMS_of_bnb {n m : Nat} (hn : 0 < n) (cols : List (List Nat)) (hlen : cols.length = m)
     (θ T : Nat) (hT : 0 < T) (rem : List Nat)
-    (hcheck : bnb θ cols [0, 0, 0, 0] rem = true) (hrem : rem.length = 4)
-    (hcolLen : ∀ col ∈ cols, col.length = 4) (hsum : ∀ i < 4, colSum cols i ≤ rem.getD i 0)
-    (hp : Fin 4 → Fin m → Fin 4)
+    (hcheck : bnb θ cols (List.replicate n 0) rem = true) (hrem : rem.length = n)
+    (hcolLen : ∀ col ∈ cols, col.length = n) (hsum : ∀ i < n, colSum cols i ≤ rem.getD i 0)
+    (hp : Fin n → Fin m → Fin n)
     (hpart : ∀ i k, T ≤ ∑ j ∈ Finset.univ.filter (fun j => hp i j = k), colW cols m i j)
     (α : ℝ) (hα : ((θ : ℝ) - 1) / T < α) :
-    ¬ ∃ A : Fin 4 → Finset (Fin m), IsAlphaMMSGoods α (fun i j => (colW cols m i j : ℝ)) A := by
+    ¬ ∃ A : Fin n → Finset (Fin m), IsAlphaMMSGoods α (fun i j => (colW cols m i j : ℝ)) A := by
   rintro ⟨A, hA, hval⟩
   have hTpos : (0 : ℝ) < T := by exact_mod_cast hT
   have hexists : ∀ j, ∃ i, j ∈ A i := hA.exists_mem
   choose owner howner using hexists
-  obtain ⟨i, hi, hlt⟩ := bnb_sound θ 4 cols [0, 0, 0, 0] rem hcheck rfl hrem hcolLen hsum
-    (fun t => if h : t < m then ((owner ⟨t, h⟩ : Fin 4) : ℕ) else 0)
-    (fun t => by split_ifs <;> simp [Fin.is_lt])
-  set i' : Fin 4 := ⟨i, hi⟩
-  have hmms : (T : ℝ) ≤ maximinShare 4 (fun j => (colW cols m i' j : ℝ)) := by
-    refine le_maximinShare_of_isPartition (by norm_num) (isPartition_fiber (hp i')) fun k => ?_
+  obtain ⟨i, hi, hlt⟩ := bnb_sound θ n cols (List.replicate n 0) rem hcheck (by simp) hrem hcolLen hsum
+    (fun t => if h : t < m then ((owner ⟨t, h⟩ : Fin n) : ℕ) else 0)
+    (fun t => by split_ifs <;> first | exact Fin.is_lt _ | exact hn)
+  set i' : Fin n := ⟨i, hi⟩
+  have hmms : (T : ℝ) ≤ maximinShare n (fun j => (colW cols m i' j : ℝ)) := by
+    refine le_maximinShare_of_isPartition hn (isPartition_fiber (hp i')) fun k => ?_
     rw [bundleVal, ← Nat.cast_sum]
     exact_mod_cast hpart i' k
   have hv := hval i'
   rw [bundleVal_eq_gainR cols hlen A hA owner howner i'] at hv
-  have hg : gainR cols (fun t => if h : t < m then ((owner ⟨t, h⟩ : Fin 4) : ℕ) else 0) i ≤ θ - 1 := by
-    have : ([0, 0, 0, 0] : List Nat).getD i 0 = 0 := by
-      interval_cases i <;> rfl
+  have hg : gainR cols (fun t => if h : t < m then ((owner ⟨t, h⟩ : Fin n) : ℕ) else 0) i ≤ θ - 1 := by
+    have : (List.replicate n 0).getD i 0 = 0 := getD_replicate_zero n i
     omega
   have hθ : 1 ≤ θ := by
-    have : ([0, 0, 0, 0] : List Nat).getD i 0 = 0 := by interval_cases i <;> rfl
+    have : (List.replicate n 0).getD i 0 = 0 := getD_replicate_zero n i
     omega
-  have hgR : (gainR cols (fun t => if h : t < m then ((owner ⟨t, h⟩ : Fin 4) : ℕ) else 0) i : ℝ)
+  have hgR : (gainR cols (fun t => if h : t < m then ((owner ⟨t, h⟩ : Fin n) : ℕ) else 0) i : ℝ)
       ≤ (θ : ℝ) - 1 := by
     have := (Nat.cast_le (α := ℝ)).mpr hg
     rw [Nat.cast_sub hθ] at this
@@ -254,4 +258,4 @@ theorem not_alphaMMS_of_bnb {m : Nat} (cols : List (List Nat)) (hlen : cols.leng
   rw [div_lt_iff₀ hTpos] at hα
   linarith
 
-end TruthMines.FourAgentMMSImpossibility
+end TruthMines.MMSImpossibility
