@@ -1,7 +1,7 @@
 module
 
 public import Mathlib.Combinatorics.SimpleGraph.Clique
-public import TruthMines.HighGirthDegeneracy.Ordering
+public import TruthMines.Core.Combinatorics.GraphDegeneracy
 public import TruthMines.LocalDegeneracy.Start
 
 /-!
@@ -17,7 +17,7 @@ namespace TruthMines.LocalDegeneracy
 
 variable {V : Type*}
 
-open HighGirthDegeneracy SimpleGraph
+open TruthMines.Core.Combinatorics SimpleGraph
 
 namespace Zone
 

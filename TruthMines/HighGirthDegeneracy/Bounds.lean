@@ -20,14 +20,7 @@ open SimpleGraph
 
 variable [Fintype V] {G : SimpleGraph V} {d k l t : ℕ}
 
-private theorem roundUp {r : ℕ} (hr : 0 < r) (le : r ≤ d) :
-    d ≤ (d / r + 1) * r ∧ (d / r + 1) * r ≤ 2*d := by
-  constructor
-  · rw [mul_comm]
-    exact (Nat.lt_mul_div_succ d hr).le
-  · rw [add_mul, one_mul]
-    have := Nat.div_mul_le_self d r
-    omega
+open TruthMines.Core.Combinatorics (roundUp_mul)
 
 /-- An explicit threshold for saving a factor of l at depth k. -/
 def threshold (k l : ℕ) : ℕ :=
@@ -50,8 +43,8 @@ theorem sublinear (hk : 0 < k) (hl : 0 < l) (big : threshold k l ≤ d)
   let s := d/b+1
   have large : 4*2^t ≤ m :=
     ((Nat.le_div_iff_mul_le ht).mpr big).trans (Nat.le_succ _)
-  obtain ⟨bound, cap⟩ : d ≤ m*t ∧ m*t ≤ 2*d := roundUp ht td
-  obtain ⟨step, cost⟩ : d ≤ s*b ∧ s*b ≤ 2*d := roundUp hb (bt.trans td)
+  obtain ⟨bound, cap⟩ : d ≤ m*t ∧ m*t ≤ 2*d := roundUp_mul ht td
+  obtain ⟨step, cost⟩ : d ≤ s*b ∧ s*b ≤ 2*d := roundUp_mul hb (bt.trans td)
   have pay : 48*m*b^k + k*s ≤ d/l := by
     apply (Nat.le_div_iff_mul_le hl).mpr
     unfold t at cap
@@ -113,7 +106,7 @@ theorem logarithmic (big : logBase k ≤ d)
     ((Nat.le_div_iff_mul_le (by positivity : 0 < b^t*t)).mpr good).trans (Nat.le_succ _)
   have hm : 0 < m := Nat.succ_pos _
   have low := (Nat.le_mul_of_pos_left (b^t*t) (by positivity : 0 < 4*2^t)).trans good
-  obtain ⟨bound, cap⟩ : d ≤ m*(b^t*t) ∧ m*(b^t*t) ≤ 2*d := roundUp (by positivity) low
+  obtain ⟨bound, cap⟩ : d ≤ m*(b^t*t) ∧ m*(b^t*t) ≤ 2*d := roundUp_mul (by positivity) low
   rw [mul_left_comm, ← mul_assoc] at bound cap
   have small : d^k ≤ (b*m*t)^(k+1) := by
     apply Nat.le_of_mul_le_mul_left _ hd

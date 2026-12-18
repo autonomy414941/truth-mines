@@ -17,7 +17,7 @@ namespace TruthMines.CliqueFreeFractional
 
 universe u
 
-open HighGirthDegeneracy
+open TruthMines.Core.Combinatorics
 
 theorem sublinear (r : ℕ) (hr : 3 ≤ r) : Sublinear.{u} r := by
   induction r, hr using Nat.le_induction with

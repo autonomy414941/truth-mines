@@ -11,13 +11,11 @@ public import TruthMines.HighGirthDegeneracy.Palette
 open Finset
 open scoped Classical
 
-namespace TruthMines.HighGirthDegeneracy
+namespace TruthMines.Core.Combinatorics.OrderData
 
-variable {V : Type*}
+open TruthMines.HighGirthDegeneracy
 
-namespace OrderData
-
-variable {A : OrderData V} {s k q r d t : ℕ} {W X Y : Finset V}
+variable {V : Type*} {A : OrderData V} {s k q r d t : ℕ} {W X Y : Finset V}
 
 /-- Keep only vertices with at least s predecessors still present. -/
 def core (A : OrderData V) (W : Finset V) (s : ℕ) : ℕ → Finset V
@@ -89,6 +87,13 @@ theorem paint_residual (tree : A.Branches (k+2))
     eq_empty_of_forall_notMem fun x hx => (thin x).not_ge (core_large tree le_rfl hx)
   simpa only [e, sdiff_empty] using paint_layers cost k
 
+end TruthMines.Core.Combinatorics.OrderData
+
+namespace TruthMines.HighGirthDegeneracy
+
+namespace OrderData
+export TruthMines.Core.Combinatorics.OrderData
+  (core core_step core_sub core_large paint_layers paint_residual)
 end OrderData
 
 end TruthMines.HighGirthDegeneracy

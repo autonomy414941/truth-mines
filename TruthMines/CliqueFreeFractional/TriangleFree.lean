@@ -21,18 +21,11 @@ variable {V : Type u}
 variable {G : SimpleGraph V} {S T U : Finset V} {x y z : V} {d r : ℕ} {p : ℝ}
 variable {f : V → ℕ} {a c : ℝ} {m : ℕ}
 
-open FractionalDP HighGirthDegeneracy
+open FractionalDP TruthMines.Core.Combinatorics
 
-theorem Bound.induce (bound : Bound G f S d) (strict : Strict G f S) :
-    Degenerate (G.induce (S : Set V)) d := by
-  intro T ht
-  obtain ⟨x,hx,maximal⟩ := T.exists_max_image (fun x => f x.val) ht
-  refine ⟨x,hx, le_trans (card_le_card_of_injOn Subtype.val ?_
-    (Set.injOn_of_injective Subtype.val_injective)) (bound x x.property)⟩
-  intro y hy
-  obtain ⟨hy,e⟩ := mem_filter.mp hy
-  exact mem_back.mpr ⟨y.property,e,lt_of_le_of_ne (maximal y hy)
-    (strict y y.property x x.property (SimpleGraph.induce_adj.mp e).symm)⟩
+namespace Bound
+export TruthMines.Core.Combinatorics.Bound (induce)
+end Bound
 
 theorem Avoids.induce (free : Avoids G S 3) : FanFree (G.induce (S : Set V)) 1 := by
   intro x B h R hr U hu r u edges

@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.FractionalDP.Cover
-public import TruthMines.HighGirthDegeneracy.Ordering
+public import TruthMines.Core.Combinatorics.GraphDegeneracy
 
 /-!
 # Passing from a degeneracy order to every DP-cover
@@ -16,7 +16,7 @@ namespace TruthMines.FractionalDP
 
 variable {V : Type*}
 
-open HighGirthDegeneracy
+open TruthMines.Core.Combinatorics
 
 variable {W : Type*} {G : SimpleGraph V} {t d q : ℕ} [Fintype V] [Fintype W]
 
