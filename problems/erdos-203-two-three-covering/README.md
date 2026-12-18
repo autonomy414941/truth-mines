@@ -103,4 +103,4 @@ These force each target to satisfy that −1/t_p is a D-th power mod p.
 - For R2-type certificates, bound the joint effect of the x^D target restriction and the E_d / E_A events exactly, not just by greedy.
 
 ## Branch / PR
-No submission: these are route-level results, not progress on the problem statement itself.
+No submission: these are route-level results, not progress on the problem statement itself. Reproduction scripts (prime-order table, completeness check, Hunter–Worsley and clique bounds, greedy heuristics with 1D calibration) are on fork branch `w-5/erdos-203-covering-route`, folder `certificates/erdos-203-two-three-covering/`. No PR.
