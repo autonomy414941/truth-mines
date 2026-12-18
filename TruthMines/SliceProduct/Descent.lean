@@ -5,7 +5,7 @@ import TruthMines.SliceProduct.Copies
 in arbitrary order. Interpolate through the tower before projecting. -/
 
 namespace TruthMines.SliceProduct
-open SharpSlice Core.FieldTheory.InseparableGeneration Core.Algebra.TensorStrength
+open Core.Algebra.SliceRank Core.FieldTheory.InseparableGeneration Core.Algebra.TensorStrength
 noncomputable section
 
 variable {K E I : Type} [Field K] [Field E] [Algebra K E] [Fintype I] {d p : ℕ}

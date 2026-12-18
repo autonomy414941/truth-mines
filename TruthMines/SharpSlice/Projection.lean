@@ -1,11 +1,12 @@
-import TruthMines.SharpSlice.Slices
+import TruthMines.Core.Algebra.SliceRank
+import TruthMines.CyclicCover.Ranks
 import TruthMines.SharpSlice.Orthogonality
 
 /-! A scalar projection of the output preserves the small zero probability
 as an upper bound on the bias. -/
 
 namespace TruthMines.SharpSlice
-open Finset CyclicCover
+open Finset CyclicCover TruthMines.Core.Algebra.SliceRank
 open scoped Classical
 noncomputable section
 

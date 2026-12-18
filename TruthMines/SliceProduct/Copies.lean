@@ -4,7 +4,7 @@ import TruthMines.SliceProduct.Projections
 Averaging its cost loses at most the extension degree per block. -/
 
 namespace TruthMines.SliceProduct
-open Finset Module SharpSlice
+open Finset Module Core.Algebra.SliceRank
 noncomputable section
 
 variable {K L I J : Type} [Field K] [Field L] [Algebra K L] [Fintype I] [Fintype J]

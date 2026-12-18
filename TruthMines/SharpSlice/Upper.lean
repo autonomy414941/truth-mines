@@ -5,7 +5,7 @@ import TruthMines.CyclicCover.SplitCount
 scalar projections. -/
 
 namespace TruthMines.SharpSlice
-open Finset Module
+open Finset Module TruthMines.Core.Algebra.SliceRank
 open scoped Classical
 noncomputable section
 

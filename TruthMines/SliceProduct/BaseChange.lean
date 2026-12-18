@@ -4,7 +4,7 @@ import TruthMines.SliceProduct.Projections
 In the reverse direction, finitely many basis entries define a cover. -/
 
 namespace TruthMines.SliceProduct
-open Finset Module SharpSlice
+open Finset Module Core.Algebra.SliceRank
 open Core.Algebra.TensorStrength (embed entries descend)
 noncomputable section
 

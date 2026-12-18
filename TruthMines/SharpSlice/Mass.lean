@@ -1,14 +1,53 @@
-import TruthMines.SharpSlice.Fibers
+import Mathlib.FieldTheory.Finiteness
+import Mathlib.LinearAlgebra.Dimension.Constructions
+import TruthMines.Core.Algebra.SliceRank
+import TruthMines.SharpSlice.Orthogonality
 
-/-! Any vanishing product of subspaces contributes its full volume as a
-lower bound on the unnormalized bias. -/
+/-! On each fiber the unnormalized character sum is nonnegative. It
+therefore increases when we enlarge any set of other input spaces, so any
+vanishing product of subspaces contributes its full volume as a lower bound
+on the unnormalized bias. -/
 
 namespace TruthMines.SharpSlice
 open Finset Module
+open TruthMines.Core.Algebra.SliceRank
 open scoped Classical
 noncomputable section
 
 variable {F I S : Type} [Field F] [Fintype F] [Fintype I] [Fintype S] [DecidableEq S]
+
+def mass (T : (S → I) → F) (U : Box S I F) : ℤ :=
+  ∑ x, if ∀ i, x i ∈ U i then weight (form T x) else 0
+
+def fiber (T : (S → I) → F) (i : S) (y : Rest i I F) (V : Submodule F (I → F)) : ℤ :=
+  ∑ z : V, weight (functional T i y z)
+
+theorem fiber_nonneg (T : (S → I) → F) (i : S) (y : Rest i I F) (V : Submodule F (I → F)) :
+    0 ≤ fiber T i y V := weight_sum_nonneg ((functional T i y).comp V.subtype)
+
+theorem mass_split (T : (S → I) → F) (U : Box S I F) (i : S) :
+    mass T U =
+      ∑ y : Rest i I F, if ∀ j, y j ∈ U j.val then fiber T i y (U i) else 0 := by
+  rw [mass, ← (Equiv.piSplitAt i (fun _ => I → F)).symm.sum_comp,
+    Fintype.sum_prod_type_right]
+  apply sum_congr rfl
+  intro y _
+  have he (z : I → F) :
+      (∀ j, plug i y z j ∈ U j) ↔ z ∈ U i ∧ ∀ j, y j ∈ U j.val := by
+    constructor
+    · intro h
+      exact ⟨by simpa using h i,fun j => by simpa only [plug_other j.property] using h j.val⟩
+    · rintro ⟨hz,hy⟩ j
+      by_cases hj : j = i
+      · simpa [hj] using hz
+      rw [plug_other hj]
+      exact hy ⟨j,hj⟩
+  change (∑ z, if ∀ j, plug i y z j ∈ U j then weight (form T (plug i y z)) else 0) = _
+  by_cases hy : ∀ j, y j ∈ U j.val
+  · simp only [he,hy,implies_true,and_true,↓reduceIte,← functional_apply]
+    rw [← sum_filter]
+    exact sum_subtype (p := fun z => z ∈ U i) _ (fun z => by simp) (fun z => weight (functional T i y z))
+  · simp only [he,hy,and_false,↓reduceIte,sum_const_zero]
 
 theorem mass_mono_at (T : (S → I) → F) {U V : Box S I F} (h : U ≤ V)
     (i : S) (hi : U i = V i) : mass T U ≤ mass T V := by

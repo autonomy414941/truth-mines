@@ -5,7 +5,7 @@ import TruthMines.CyclicCover.GroundCount
 /-! A tensor in the output span with large ground-field slice rank. -/
 
 namespace TruthMines.SharpSlice
-open Finset Module
+open Finset Module TruthMines.Core.Algebra.SliceRank
 open scoped Classical
 noncomputable section
 

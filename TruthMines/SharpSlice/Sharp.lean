@@ -4,7 +4,7 @@ import TruthMines.SharpSlice.Upper
 /-! The d/2 factor in slice-rank descent is sharp over each finite field. -/
 
 namespace TruthMines.SharpSlice
-open Module
+open Module TruthMines.Core.Algebra.SliceRank
 noncomputable section
 
 variable {F : Type} [Field F] [Fintype F] {d n L : ℕ} [NeZero d]

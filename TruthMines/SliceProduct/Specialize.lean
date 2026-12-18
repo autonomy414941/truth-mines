@@ -5,7 +5,7 @@ import Mathlib.RingTheory.Nullstellensatz
 to an algebraic closure, preserving dimensions using dual coordinates. -/
 
 namespace TruthMines.SliceProduct
-open Finset Module SharpSlice MvPolynomial
+open Finset Module Core.Algebra.SliceRank MvPolynomial
 noncomputable section
 
 private theorem specialize (K E : Type) [Field K] [Field E] [Algebra K E] [IsAlgClosed E]

@@ -1,5 +1,5 @@
 import TruthMines.Core.Algebra.PartitionRank
-import TruthMines.SharpSlice.Slices
+import TruthMines.Core.Algebra.SliceRank
 import TruthMines.Core.Algebra.TensorStrength
 
 /-! Pull back an extension-field subspace along simultaneous interpolation.
@@ -7,7 +7,7 @@ The sum of codimensions of all block projections is bounded by the cost
 of the pulled-back constraints. -/
 
 namespace TruthMines.SliceProduct
-open Finset Module SharpSlice
+open Finset Module Core.Algebra.SliceRank
 noncomputable section
 
 variable {K L I J : Type} [Field K] [Field L] [Algebra K L] [Fintype I] [Fintype J]

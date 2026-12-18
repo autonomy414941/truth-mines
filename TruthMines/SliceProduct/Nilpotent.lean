@@ -6,7 +6,7 @@ corresponding generators on the two sides become nilpotent. A common
 subspace of three slots suffices to kill all multilinear products. -/
 
 namespace TruthMines.SliceProduct
-open Finset Module SharpSlice
+open Finset Module Core.Algebra.SliceRank
 open Core.Algebra.TensorStrength (codim short assemble extend extend_eval right shifted_high_space)
 open scoped TensorProduct
 noncomputable section
