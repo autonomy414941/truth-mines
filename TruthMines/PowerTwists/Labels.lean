@@ -4,7 +4,7 @@ import TruthMines.PowerTwists.Classes
 # Signed and absolute twist labels
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

@@ -1,11 +1,11 @@
-import TruthMines.Core.PureKernelStreamEngine
+import TruthMines.Core.Verification.PureKernelStreamEngine
 import TruthMines.ShannonCapacitySevenCycle.FastSymmEvaluator
 
 /-!
 # Pure-Bitwise `PTree` Kronecker Tile Evaluator for `C₇^{\boxtimes d}`
 
 Accelerates pure-kernel `2D` product tile verification (`checkCompactTileBatch`) on top of
-`TruthMines.Core.PureKernelStreamEngine` (`PTree`, `ptreeLookupFast`, `forceNatK`, `bitIsSet`,
+`TruthMines.Core.Verification.PureKernelStreamEngine` (`PTree`, `ptreeLookupFast`, `forceNatK`, `bitIsSet`,
 `natLt`, `listLen`) by replacing multi-hundred-kilobit base-`X`/`Z` polynomial multiplications and
 Euclidean divisions with strict WHNF-forced `1`-bit boolean bitwise operations:
 

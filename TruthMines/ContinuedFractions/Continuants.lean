@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.ContinuedFractions.TracePeriod
-public import TruthMines.MahlerPeriods.WordCount
+public import TruthMines.Core.Combinatorics.Words.SubwordComplexity
 import Mathlib.Tactic.FinCases
 
 /-!
@@ -16,7 +16,7 @@ noncomputable section
 
 namespace TruthMines.ContinuedFractions
 
-open Matrix MahlerPeriods.Digits
+open Matrix Core.Combinatorics.Words
 
 def letter (a : ℤ) : Mat ℤ := !![a, 1; 1, 0]
 

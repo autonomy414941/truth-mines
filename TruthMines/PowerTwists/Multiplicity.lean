@@ -9,7 +9,7 @@ label enters the radical only once. The saving forces every such
 tuple at large height onto a fixed proper algebraic locus.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

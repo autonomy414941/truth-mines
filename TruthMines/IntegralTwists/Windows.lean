@@ -10,7 +10,7 @@ between the true set and an interval sieve. The bound is uniform
 in the extraction factor.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

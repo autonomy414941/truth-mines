@@ -8,7 +8,7 @@ All constants in the excluded range and all multiplicities in the
 passage between counting conventions are absorbed in this way.
 -/
 
-open Filter Real Finset AbcCounting TruthMines.Core.NumberTheory.ABC.Effective
+open Filter Real Finset TruthMines.Core.NumberTheory.AbcCounting TruthMines.Core.NumberTheory.ABC.Effective
 
 noncomputable section
 

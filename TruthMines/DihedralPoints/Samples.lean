@@ -4,7 +4,7 @@ import TruthMines.DihedralPoints.Charts
 # Coordinates on the open quadrants of each parameter ellipse
 -/
 
-open SquarefulTriples Finset
+open TruthMines.Core.NumberTheory.Campana Finset
 open scoped Classical
 
 noncomputable section

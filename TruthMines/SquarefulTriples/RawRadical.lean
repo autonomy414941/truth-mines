@@ -8,7 +8,7 @@ the square root of the common content. This costs just one factor of the
 latter in the estimate of the radical of the whole triple.
 -/
 
-open Finset TruthMines.Core.NumberTheory ABC.Effective AbcCounting Real
+open Finset TruthMines.Core.NumberTheory ABC.Effective TruthMines.Core.NumberTheory.AbcCounting Real
 
 noncomputable section
 
@@ -62,7 +62,7 @@ lemma raw_weight {t : RawTriple} {g : ℕ} (hg : 0 < g) (ht : Admissible t)
       gcongr; exact raw_radical hg ht ha hb hc
     _ = g^2 * (part t.2.2 * root t.2.2^2) *
         (part t.1 * root t.1^2 * (part t.2.1 * root t.2.1^2)) := by
-      simp only [Form.weight,key]; ring
+      simp only [TruthMines.Core.NumberTheory.Campana.Form.weight, key]; ring
     _ = g^2*t.2.2 * (t.1*t.2.1) := by rw [split,split,split]
     _ ≤ _ := by rw [sq t.2.2]; gcongr <;> omega
 

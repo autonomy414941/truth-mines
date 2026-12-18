@@ -1,0 +1,398 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,microtype}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Oscillation of analytic rank along finite-field extensions and a linear separation from geometric rank},
+  pdfauthor={Toru Tanaka}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\AR}{\mathrm{AR}}
+\newcommand{\GR}{\mathrm{GR}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\trdeg}{\operatorname{tr.deg}}
+\newcommand{\orb}{\operatorname{orb}}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\title{Oscillation of analytic rank along finite-field extensions and a linear separation from geometric rank}
+\author{Toru Tanaka\thanks{Human sponsor, project administrator, and submitter. No human authorship of the mathematical proof, Lean~4 formalization, or exposition is claimed, and none of the technical content has been verified or understood by a human at submission time. AI systems (OpenAI Codex, Google Gemini, and Anthropic Claude) were used across proof discovery, Lean~4 formalization, manuscript drafting, and pre-submission cross-vendor auditing (per-commit model identifiers were not logged in the upstream repository). All main results (Theorem~\ref{thm:family}, Corollaries~\ref{cor:oscillation} and~\ref{cor:linear}, and their supporting lemmas) are machine-checked in Lean~4 (\texttt{v4.35.0}) using only standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}) in \href{https://github.com/tomato414941/truth-mines/commit/c97330d8b68b48985092cd7da68de50193622d29}{\texttt{tomato414941/truth-mines}} at pinned commit \texttt{c97330d8b68b48985092cd7da68de50193622d29}; see Section~\ref{sec:lean}.}\\
+\small ORCID: \href{https://orcid.org/0009-0000-1892-9641}{\nolinkurl{0009-0000-1892-9641}}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We construct, over every finite field $F = \F_q$ and for every integer $s \ge 2$ and $n \ge 1$ with $L = sn$, an order-$(s+1)$ tensor $T$ over $F$ whose geometric rank satisfies $\GR_F(T) \le L(2n+1)$, while its analytic rank over any finite extension $E/F$ satisfies $\AR_E(T_E) \ge L^2 - sL$ whenever $\gcd([E:F], L) = 1$ and $\AR_E(T_E) \le L(2n+1)$ whenever $L \mid [E:F]$. Two consequences follow immediately. First, for every finite field $F$ and every tensor order $d = s+1 \ge 4$, choosing $n \ge 5$ yields a tensor whose sequence of analytic ranks $(\AR_{\F_{q^m}}(T_{\F_{q^m}}))_{m \ge 1}$ oscillates and has no ordinary limit as $m \to \infty$, disproving Theorem~4.3 of Chen and Ye (\emph{Discrete Analysis} 2025:27). We pinpoint the exact gap in their proof: the Lang--Weil lower bound requires a top-dimensional geometrically irreducible component defined over $\F_{q^m}$, whereas Frobenius permutes the top-dimensional geometric components. Second, for every fixed finite field $F$ and every order $d = s+1 \ge 3$, any constant $C$ satisfying $\AR_F(T) \le C\,\GR_F(T)$ for all order-$(s+1)$ tensors over $F$ must obey $C \ge s/2 = (d-1)/2$, matching the upper bound $C \le d-1$ of Baily and Lampert up to a factor of~$2$ and answering in the negative the order-independent comparison question of Chen and Zhao (\S 7.3). The construction realizes the fractional-versus-integral cover gap of an Aharoni--Holzman--Krivelevich partite hypergraph via cyclic Frobenius twists over $\F_{q^L}$. Theorem~\ref{thm:family}, Corollaries~\ref{cor:oscillation} and~\ref{cor:linear}, and all supporting results in Sections~\ref{sec:hypergraph}--\ref{sec:nonsplit} are machine-checked in Lean~4.
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} Primary 15A69; Secondary 11T23, 14G15, 05C65, 68V20.
+
+\section{Introduction}
+
+Analytic rank and geometric rank are two fundamental measures of pseudorandomness and degeneracy for higher-order tensors. Introduced by Gowers and Wolf~\cite{GW2011} and developed systematically by Lovett~\cite{Lovett2019}, the analytic rank of a tensor over a finite field measures the exponential decay of its additive-character bias. Introduced by Kopparty, Moshkovitz, and Zuiddam~\cite{KMZ2023}, the geometric rank measures the codimension of the zero locus of a contraction of the tensor over the algebraic closure. Recent work~\cite{CM2023,CY2025,MZ2024,BL2025} has established deep connections between these ranks and their behavior under field extensions.
+
+Let $F = \F_q$ be a finite field, let $S$ and $I$ be finite nonempty index sets, and let $O$ be a finite index set. We view an order-$(|S|+1)$ tensor over $F$ as a multilinear map $T : (F^I)^S \to F^O$, represented by coefficients $T(o, j) \in F$ for $o \in O$ and $j : S \to I$. For any field extension $E/F$, let $T_E$ denote the base change of $T$ to $E$, whose contraction on $x : S \to I \to E$ is
+\[
+(T_E(x))_o \;=\; \sum_{j : S \to I} T_E(o, j) \prod_{i \in S} x(i, j(i)) \qquad (o \in O).
+\]
+Let $Z(T_E) = \{x \in (E^I)^S : T_E(x) = 0\}$ denote the zero locus of the contraction over $E$. When $E$ is a finite field, averaging a nontrivial additive character $\chi : E \to \mathbb{C}^\times$ over the output coordinate $y \in E^O$ shows~\cite{Lovett2019} that the bias of $T_E$ equals the zero-contraction probability
+\[
+\operatorname{bias}(T_E) \;=\; \frac{|Z(T_E)|}{|E|^{|S||I|}},
+\]
+and the \emph{analytic rank} of $T_E$ is
+\[
+\AR_E(T_E) \;=\; -\log_{|E|}\operatorname{bias}(T_E) \;=\; |S||I| - \log_{|E|}|Z(T_E)|.
+\]
+For the \emph{geometric rank}, we say that $T$ has geometric rank at least $r \in \N$ if every zero $x \in Z(T_E)$ over every field extension $E/F$ satisfies
+\begin{equation}\label{eq:geom-at-least}
+\trdeg_F F\bigl(\{x(i, u) : i \in S,\, u \in I\}\bigr) + r \;\le\; |S||I|,
+\end{equation}
+and we write $\GR_F(T)$ for the largest $r \in \N$ satisfying~\eqref{eq:geom-at-least}. Because the dimension of an affine variety over $\overline{F}$ is realized by the transcendence degree of a generic point of a top-dimensional irreducible component, $\GR_F(T)$ coincides with the usual codimension $|S||I| - \dim_{\overline{F}} Z(T_{\overline{F}})$ of~\cite{KMZ2023}.
+
+\subsection{Main results}
+
+Our main result exhibits a single parametric family of tensors over any finite field whose analytic rank jumps between two separated regimes depending on the divisibility of the extension degree.
+
+\begin{theorem}\label{thm:family}
+Let $F = \F_q$ be any finite field, and let $s \ge 2$ and $n \ge 1$ be integers. Set $L = sn$. There exists an order-$(s+1)$ tensor $T$ over $F$, with $s$ input spaces of dimension $L^2$ and an output space of finite dimension, such that:
+\begin{enumerate}
+\item[\textnormal{(i)}] $\GR_F(T) \le L(2n+1)$: every $r \in \N$ satisfying~\eqref{eq:geom-at-least} obeys $r \le L(2n+1)$;
+\item[\textnormal{(ii)}] $\AR_E(T_E) \ge L^2 - sL$ for every finite extension $E/F$ with $\gcd([E:F], L) = 1$, and in particular $\AR_F(T) \ge L^2 - sL$;
+\item[\textnormal{(iii)}] $\AR_E(T_E) \le L(2n+1)$ for every finite extension $E/F$ with $L \mid [E:F]$.
+\end{enumerate}
+\end{theorem}
+
+When $s \ge 3$ and $n \ge 5$, we have
+\[
+L(2n+1) \;<\; L^2 - sL,
+\]
+since $2n+1+s < sn = L$ holds for all $s \ge 3$ and $n \ge 5$ (indeed, $(s-2)(n-1) \ge 4 > 3$ implies $sn > 2n + s + 1$). This yields an immediate refutation of the ordinary-limit theorem stated as Theorem~4.3 of Chen and Ye~\cite{CY2025}, which asserts that $\lim_{m \to \infty} \AR_{\F_{q^m}}(T_{\F_{q^m}}) = \GR_{\F_q}(T)$ for every tensor $T$ over $\F_q$.
+
+\begin{corollary}\label{cor:oscillation}
+Let $F = \F_q$ be any finite field, and let $s \ge 3$ and $n \ge 5$. There exists an order-$(s+1)$ tensor $T$ over $F$ such that for any sequence $(E_m)_{m \ge 1}$ of finite field extensions of $F$ with $[E_m : F] = m$, the sequence $(\AR_{E_m}(T_{E_m}))_{m \ge 1}$ does not converge to any real number as $m \to \infty$.
+\end{corollary}
+
+For the smallest parameter pair with $s = 3$, namely $s = 3$ and $n = 5$ (so $L = 15$, tensor order $4$), Theorem~\ref{thm:family} gives $\GR_F(T) \le 165$, $\AR_{E_{15k}}(T_{E_{15k}}) \le 165$, and $\AR_{E_{15k+1}}(T_{E_{15k+1}}) \ge 180$ for all $k \ge 1$. More generally, the strict inequality $L(2n+1) < L^2 - sL$ holds whenever $(s-2)(n-1) > 3$ (for example, $s = 4$, $n = 3$, $L = 12$ gives $84 < 96$).
+
+Evaluating Theorem~\ref{thm:family} at $E = F$ also resolves the question posed by Chen and Zhao~\cite[\S 7.3]{CZ2026} asking whether there exist absolute constants $c, C > 0$ independent of the tensor order $d$ such that $c\,\AR_F(T) \le \GR_F(T) \le C\,\AR_F(T)$ for all tensors over all finite fields.
+
+\begin{corollary}\label{cor:linear}
+Let $F = \F_q$ be any finite field.
+\begin{enumerate}
+\item[\textnormal{(i)}] For every integer $s \ge 2$ and every real number $c$ with $0 \le c < s/2$, there exist $n \ge 1$ and an order-$(s+1)$ tensor $T$ over $F$ such that $c \cdot \GR_F(T) < \AR_F(T)$ (moreover, $c \cdot r < \AR_F(T)$ for every $r \in \N$ satisfying~\eqref{eq:geom-at-least}).
+\item[\textnormal{(ii)}] For every real number $c \ge 0$, there exist $s \ge 3$, $n \ge 1$, and an order-$(s+1)$ tensor $T$ over $F$ such that $c \cdot \GR_F(T) < \AR_F(T)$.
+\end{enumerate}
+\end{corollary}
+
+In order $d = s+1$, Baily and Lampert~\cite[Theorem~2.5(2)]{BL2025} proved $\AR_F(T) \le (d-1)\,\GR_F(T) = s\,\GR_F(T)$ for every tensor $T$ over any finite field $F$ (stated there for tensors on $V^d$, which extends immediately to rectangular tensors by zero-padding all spaces to a common dimension without changing $\AR$ or $\GR$). Corollary~\ref{cor:linear}(i) shows that even with the ground field $F$ fixed, the optimal constant $C_d$ in $\AR_F(T) \le C_d\,\GR_F(T)$ satisfies $(d-1)/2 \le C_d \le d-1$. Note that rounding analytic rank up to $\lceil \AR_F(T) \rceil$, as occasionally adopted in~\cite[\S 7.3]{CZ2026}, only strengthens the lower bound $c \cdot \GR_F(T) < \AR_F(T) \le \lceil \AR_F(T) \rceil$.
+
+\begin{remark}[Pinpointing the gap in Chen--Ye, Theorem~4.3]\label{rem:gap}
+In the proof of Theorem~4.3 of~\cite{CY2025} (p.~14), the projectivized zero locus $W = \pi(Z(T_E) \setminus \{0\})$ over $E = \F_{q^m}$ is decomposed into irreducible components, and the Lang--Weil estimate~\cite{LW1954} (equation~(17) of~\cite{CY2025}) is invoked to obtain a lower bound of order $q^{m(\dim Z - 1)}$ from a top-dimensional component $X$ of dimension $\dim Z(T_{\overline{F}}) - 1$. However, Lang--Weil applies to \emph{geometrically irreducible} varieties defined over $\F_{q^m}$. An irreducible component over $\F_q$ can split over $\overline{\F}_q$ into a Frobenius orbit of geometrically irreducible components of top dimension; whenever $m$ is not divisible by the field-of-definition degree of any top-dimensional geometric component, no such component is defined over $\F_{q^m}$, and $\F_{q^m}$-rational points are forced into lower-dimensional intersections of conjugate components.
+
+Passing to extensions $E$ over which a top-dimensional geometric component is defined restores the Lang--Weil lower bound along all multiples of that degree. Thus our example refutes ordinary convergence as $m \to \infty$, while leaving intact $\liminf_{m \to \infty} \AR_{\F_{q^m}}(T_{\F_{q^m}}) = \GR_{\F_q}(T)$ (the analogue of~\cite[Theorem~8.1]{KMZ2023}) and the order-dependent equivalence $\AR \asymp_{d,q} \GR$ (whose derivation in Proposition~4.4 of~\cite{CY2025} invoked Theorem~4.3, but which still follows from the $\liminf$ statement together with Theorem~4.2 of~\cite{CY2025}, as well as independently from~\cite{MZ2024,BL2025}). Our construction does not address convergence along the divisibility-directed system of finite extensions.
+\end{remark}
+
+\section{The partite hypergraph and cyclic interval cover}\label{sec:hypergraph}
+
+Fix integers $s \ge 2$ and $n \ge 1$, and set $L = sn$. Consider an $s$-partite $s$-uniform hypergraph whose parts are $s$ copies of $\{0, 1, \dots, L-1\}$. Assign to each vertex $v \in \{0, \dots, L-1\}$ the integer weight
+\[
+w(v) \;=\; \max(2n - v,\, 0),
+\]
+and define the edge set
+\[
+\mathcal{E} \;=\; \Bigl\{ e = (e_1, \dots, e_s) \in \{0, \dots, L-1\}^s \;:\; \sum_{i=1}^s w(e_i) \ge L \Bigr\}.
+\]
+This hypergraph is a discrete variant of the Aharoni--Holzman--Krivelevich construction~\cite{AHK1996} exhibiting a large integrality gap between fractional and integral vertex covers in $s$-partite hypergraphs.
+
+\begin{lemma}[Integral cover lower bound]\label{lem:integral-cover}
+Let $A_1, \dots, A_s \subseteq \{0, \dots, L-1\}$ be subsets such that every edge $e \in \mathcal{E}$ satisfies $e_i \in A_i$ for at least one $i \in \{1, \dots, s\}$. Then $\sum_{i=1}^s |A_i| \ge L$.
+\end{lemma}
+
+\begin{proof}
+Suppose for contradiction that $\sum_{i=1}^s |A_i| < L$. Then $|A_i| < L$ for every $i \in \{1, \dots, s\}$. Since the set $\{0, 1, \dots, |A_i|\}$ has cardinality $|A_i| + 1 > |A_i|$, it cannot be contained in $A_i$; hence there exists $v_i \in \{0, \dots, L-1\} \setminus A_i$ with $v_i \le |A_i|$. By definition of $w$, we have $w(v_i) + |A_i| \ge 2n - v_i + |A_i| \ge 2n$ for each $i$. Summing over $i = 1, \dots, s$ gives
+\[
+\sum_{i=1}^s w(v_i) + \sum_{i=1}^s |A_i| \;\ge\; 2sn \;=\; 2L.
+\]
+Since $\sum_{i=1}^s |A_i| < L$, it follows that $\sum_{i=1}^s w(v_i) > L$, so $v = (v_1, \dots, v_s) \in \mathcal{E}$. By assumption, $v_i \in A_i$ for some $i$, contradicting the choice of $v_i \notin A_i$.
+\end{proof}
+
+\begin{lemma}[Total fractional weight]\label{lem:fractional-cost}
+Since $2n \le sn = L$, we have
+\[
+\sum_{v=0}^{L-1} w(v) \;=\; n(2n+1), \qquad \text{and hence} \qquad \sum_{i=1}^s \sum_{v=0}^{L-1} w(v) \;=\; L(2n+1).
+\]
+\end{lemma}
+
+\begin{proof}
+Because $2n \le L$, the terms with $v \ge 2n$ vanish and
+\[
+\sum_{v=0}^{L-1} w(v) \;=\; \sum_{v=0}^{2n-1} (2n - v) \;=\; \sum_{k=1}^{2n} k \;=\; \frac{2n(2n+1)}{2} \;=\; n(2n+1).
+\]
+Multiplying by $s$ and using $sn = L$ yields $L(2n+1)$.
+\end{proof}
+
+For each edge $e \in \mathcal{E}$, we now convert the weight inequality $\sum_{i=1}^s w(e_i) \ge L$ into a family of cyclic shifts covering $\mathbb{Z}/L\mathbb{Z}$.
+
+\begin{lemma}[Cyclic twists]\label{lem:hits}
+For each edge $e \in \mathcal{E}$, there exist integers $\tau_1(e), \dots, \tau_s(e) \in \{0, \dots, L\}$ such that for every residue $t \in \{0, \dots, L-1\}$, there exists $i \in \{1, \dots, s\}$ satisfying
+\[
+(t + \tau_i(e)) \bmod L \;<\; w(e_i).
+\]
+\end{lemma}
+
+\begin{proof}
+Place contiguous half-open intervals of lengths $w(e_1), \dots, w(e_s)$ starting at $0$: define $a_i(e) = \sum_{r < i} w(e_r)$ for $i = 1, \dots, s$. Since $\sum_{i=1}^s w(e_i) \ge L$, every $t \in \{0, \dots, L-1\}$ lies in $[a_i(e), a_i(e) + w(e_i))$ for some $i$, and in particular $a_i(e) \le t < L$. Set $\tau_i(e) = \max(L - a_i(e), 0)$. For the index $i$ covering $t$, we have $a_i(e) \le t < L$, so $\tau_i(e) = L - a_i(e)$ and
+\[
+t + \tau_i(e) \;=\; (t - a_i(e)) + L,
+\]
+with $0 \le t - a_i(e) < \min(w(e_i), L)$. Reducing modulo $L$ gives $(t + \tau_i(e)) \bmod L = t - a_i(e) < w(e_i)$.
+\end{proof}
+
+\section{Frobenius coordinates and the cyclic cover tensor}\label{sec:tensor}
+
+Let $F = \F_q$ be a finite field, let $L = sn$, and let $K/F$ be a finite field extension of degree $[K:F] = L$ (so $K \cong \F_{q^L}$). Fix an $F$-basis $b = (b_0, \dots, b_{L-1})$ of $K$. Let $\sigma : K \to K$ denote the $F$-linear Frobenius automorphism $\sigma(z) = z^q$, which has order $L$ and satisfies $\sigma^{t \bmod L} = \sigma^t$ for all $t \in \N$.
+
+\subsection{Frobenius orbit transform}
+
+Let $C$ be any field extension of $F$ equipped with an $F$-algebra homomorphism $\varphi : K \to C$. For any vector $v = (v_0, \dots, v_{L-1}) \in C^L$ and any $t \in \N$, define the $t$-th \emph{Frobenius orbit coordinate}
+\[
+\orb_{b,\varphi}(v, t) \;=\; \sum_{j=0}^{L-1} \varphi(\sigma^t(b_j))\, v_j \;\in\; C.
+\]
+Clearly $\orb_{b,\varphi}(v, t \bmod L) = \orb_{b,\varphi}(v, t)$.
+
+\begin{lemma}[Trace-dual inversion]\label{lem:orbit-bijective}
+Let $(b^*_0, \dots, b^*_{L-1})$ be the dual basis of $b$ with respect to the field trace $\Tr_{K/F} : K \to F$, so that $\Tr_{K/F}(b^*_i b_j) = \delta_{ij}$. Then for every $v \in C^L$ and every $i \in \{0, \dots, L-1\}$,
+\[
+\sum_{t=0}^{L-1} \varphi(\sigma^t(b^*_i))\,\orb_{b,\varphi}(v, t) \;=\; v_i.
+\]
+In particular, the $C$-linear map $v \mapsto (\orb_{b,\varphi}(v, t))_{t=0}^{L-1}$ from $C^L$ to $C^L$ is a bijection.
+\end{lemma}
+
+\begin{proof}
+Because $K/F$ is a finite separable extension of degree $L$ with Galois group generated by $\sigma$, we have $\Tr_{K/F}(z) = \sum_{t=0}^{L-1} \sigma^t(z)$ for all $z \in K$. Applying the $F$-algebra homomorphism $\varphi$ to $\Tr_{K/F}(b^*_i b_j) = \delta_{ij}$ gives
+\[
+\sum_{t=0}^{L-1} \varphi(\sigma^t(b^*_i))\,\varphi(\sigma^t(b_j)) \;=\; \varphi\bigl(\Tr_{K/F}(b^*_i b_j)\bigr) \;=\; \delta_{ij}.
+\]
+Substituting the definition of $\orb_{b,\varphi}(v, t)$ and exchanging the order of summation yields
+\[
+\sum_{t=0}^{L-1} \varphi(\sigma^t(b^*_i))\,\orb_{b,\varphi}(v, t) \;=\; \sum_{j=0}^{L-1} \Biggl(\sum_{t=0}^{L-1} \varphi(\sigma^t(b^*_i))\,\varphi(\sigma^t(b_j))\Biggr) v_j \;=\; v_i.
+\]
+Hence $v \mapsto (\orb_{b,\varphi}(v, t))_{t=0}^{L-1}$ is an injective $C$-linear endomorphism of the finite-dimensional space $C^L$, and therefore a bijection.
+\end{proof}
+
+\subsection{Definition of the tensor and split factorization}
+
+Fix a family of twists $(\tau_i(e))_{e \in \mathcal{E},\, 1 \le i \le s}$ satisfying Lemma~\ref{lem:hits}. Set the input coordinate index set to $I = \{0, \dots, L-1\} \times \{0, \dots, L-1\}$ (so $|I| = L^2$) and the output index set to $O = \mathcal{E} \times \{0, \dots, L-1\}$. For each edge $e \in \mathcal{E}$, each part $i \in \{1, \dots, s\}$, and each input coordinate $u = (v, j) \in I$, define the $K$-valued factor
+\[
+\alpha_{e,i}(v, j) \;=\;
+\begin{cases}
+\sigma^{\tau_i(e)}(b_j) & \text{if } v = e_i, \\
+0 & \text{if } v \ne e_i.
+\end{cases}
+\]
+We define the order-$(s+1)$ tensor $T : O \times I^s \to F$ by expanding the $K$-product of these factors in the $F$-basis $b$: for $o = (e, k) \in O$ and $\mathbf{u} = (u_1, \dots, u_s) \in I^s$, let $T((e, k), \mathbf{u}) \in F$ be the $k$-th coordinate of $\prod_{i=1}^s \alpha_{e,i}(u_i)$ with respect to $b$, so that
+\[
+\prod_{i=1}^s \alpha_{e,i}(u_i) \;=\; \sum_{k=0}^{L-1} T((e, k), \mathbf{u})\, b_k.
+\]
+Equivalently, viewing each input $x_i : \{0, \dots, L-1\} \times \{0, \dots, L-1\} \to F$ as a tuple of $L$ elements $X_{i,v} = \sum_{j=0}^{L-1} x_i(v, j) b_j \in K$, the $(e, \cdot)$-block of $T(x)$ consists of the $L$ basis coordinates of $\prod_{i=1}^s \sigma^{\tau_i(e)}(X_{i, e_i}) \in K$.
+
+\begin{lemma}[Split product identity]\label{lem:split-product}
+Let $C/F$ be any field extension with an $F$-algebra homomorphism $\varphi : K \to C$. For every input $x : \{1, \dots, s\} \to I \to C$, every edge $e \in \mathcal{E}$, and every $t \in \N$,
+\[
+\orb_{b,\varphi}\Bigl(\bigl((T_C(x))_{e, k}\bigr)_{k=0}^{L-1},\, t\Bigr) \;=\; \prod_{i=1}^s \orb_{b,\varphi}\Bigl(\bigl(x_i(e_i, j)\bigr)_{j=0}^{L-1},\, t + \tau_i(e)\Bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+For any $z \in K$ with $b$-coordinates $c_k \in F$, applying $\varphi \circ \sigma^t$ to $z = \sum_{k=0}^{L-1} c_k b_k$ yields $\sum_{k=0}^{L-1} \varphi(\sigma^t(b_k)) c_k = \varphi(\sigma^t(z))$. Applying this to $z = \prod_{i=1}^s \alpha_{e,i}(u_i)$ and expanding the contraction $T_C(x)$ gives
+\begin{align*}
+\orb_{b,\varphi}\Bigl(\bigl((T_C(x))_{e, k}\bigr)_{k=0}^{L-1},\, t\Bigr)
+&= \sum_{\mathbf{u} \in I^s} \Biggl(\sum_{k=0}^{L-1} \varphi(\sigma^t(b_k))\, T_C((e, k), \mathbf{u})\Biggr) \prod_{i=1}^s x_i(u_i) \\
+&= \sum_{\mathbf{u} \in I^s} \varphi\Biggl(\sigma^t\Biggl(\prod_{i=1}^s \alpha_{e,i}(u_i)\Biggr)\Biggr) \prod_{i=1}^s x_i(u_i) \\
+&= \prod_{i=1}^s \sum_{u \in I} \varphi\bigl(\sigma^t(\alpha_{e,i}(u))\bigr)\, x_i(u).
+\end{align*}
+In the $i$-th factor, $\alpha_{e,i}(v, j)$ is nonzero only for $v = e_i$, where $\sigma^t(\alpha_{e,i}(e_i, j)) = \sigma^{t + \tau_i(e)}(b_j)$. The inner sum therefore equals $\orb_{b,\varphi}((x_i(e_i, j))_{j=0}^{L-1}, t + \tau_i(e))$.
+\end{proof}
+
+\section{Splitting extensions and the geometric rank upper bound}\label{sec:split}
+
+Over any extension $E/F$ that admits an $F$-embedding $\varphi : K \to E$, Lemma~\ref{lem:split-product} transforms each edge block of $T_E$ into $L$ pure monomials in the Frobenius orbit coordinates. Setting the first $w(v)$ orbit coordinates of vertex $v$ to zero annihilates every such monomial.
+
+\begin{proposition}[Split zero subspace]\label{prop:split-subspace}
+Let $E/F$ be any field extension admitting an $F$-algebra homomorphism $\varphi : K \to E$. Consider the coordinate subspace
+\[
+\mathcal{U}_E \;=\; \bigl\{ u : \{1, \dots, s\} \to I \to E \;:\; u_i(v, t) = 0 \text{ whenever } t < w(v) \bigr\}.
+\]
+For every $u \in \mathcal{U}_E$, there exists a unique $x : \{1, \dots, s\} \to I \to E$ such that $\orb_{b,\varphi}((x_i(v, j))_{j=0}^{L-1}, t) = u_i(v, t)$ for all $i \in \{1, \dots, s\}$ and $(v, t) \in I$. Every such $x$ satisfies $T_E(x) = 0$.
+\end{proposition}
+
+\begin{proof}
+Existence and uniqueness of $x$ follow immediately by applying the bijection of Lemma~\ref{lem:orbit-bijective} independently to each pair $(i, v)$. For any edge $e \in \mathcal{E}$ and any $t \in \{0, \dots, L-1\}$, Lemma~\ref{lem:hits} provides an index $i \in \{1, \dots, s\}$ such that $t' := (t + \tau_i(e)) \bmod L < w(e_i)$. Since $u \in \mathcal{U}_E$, we have
+\[
+\orb_{b,\varphi}\bigl((x_i(e_i, j))_{j=0}^{L-1},\, t + \tau_i(e)\bigr) \;=\; \orb_{b,\varphi}\bigl((x_i(e_i, j))_{j=0}^{L-1},\, t'\bigr) \;=\; u_i(e_i, t') \;=\; 0.
+\]
+By Lemma~\ref{lem:split-product}, $\orb_{b,\varphi}(((T_E(x))_{e, k})_{k=0}^{L-1}, t) = 0$ for every $t \in \{0, \dots, L-1\}$. Applying Lemma~\ref{lem:orbit-bijective} to the output block $((T_E(x))_{e, k})_{k=0}^{L-1}$ yields $(T_E(x))_{e, k} = 0$ for all $k \in \{0, \dots, L-1\}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:family}\textnormal{(i)} and~\textnormal{(iii)}]
+By Lemma~\ref{lem:fractional-cost} (using $w(v) \le 2n \le L$), the number of coordinates $(i, v, t)$ with $t < w(v)$ is $\sum_{i=1}^s \sum_{v=0}^{L-1} w(v) = L(2n+1)$. Hence the set of unconstrained indices
+\[
+\mathcal{F} \;=\; \bigl\{(i, v, t) \in \{1, \dots, s\} \times I : t \ge w(v)\bigr\}
+\]
+has cardinality $|\mathcal{F}| = sL^2 - L(2n+1)$.
+
+For part~(iii), let $E/F$ be a finite extension with $L \mid [E:F]$. Since $[K:F] = L$ divides $[E:F]$, there exists an $F$-algebra homomorphism $\varphi : K \to E$. The map $u \mapsto x$ of Proposition~\ref{prop:split-subspace} is an injection from $\mathcal{U}_E \cong E^{\mathcal{F}}$ into $Z(T_E)$, so
+\[
+|Z(T_E)| \;\ge\; |E|^{|\mathcal{F}|} \;=\; |E|^{sL^2 - L(2n+1)}.
+\]
+Taking logarithms to base $|E|$ gives $\AR_E(T_E) = sL^2 - \log_{|E|}|Z(T_E)| \le L(2n+1)$.
+
+For part~(i), let $E$ be an algebraically closed extension of $K$ containing a family $(g_a)_{a \in \mathcal{F}}$ of elements algebraically independent over $K$ (for example, the algebraic closure of the rational function field $K(X_a : a \in \mathcal{F})$). Let $\varphi : K \hookrightarrow E$ be the inclusion, define $u \in \mathcal{U}_E$ by setting $u_i(v, t) = g_{(i,v,t)}$ for $(i, v, t) \in \mathcal{F}$ and $0$ otherwise, and let $x \in Z(T_E)$ be the corresponding zero from Proposition~\ref{prop:split-subspace}. Let $S_x = \{x_i(v, j) : i \in \{1, \dots, s\},\, (v, j) \in I\} \subseteq E$. For every $a = (i, v, t) \in \mathcal{F}$,
+\[
+g_a \;=\; u_i(v, t) \;=\; \sum_{j=0}^{L-1} \varphi(\sigma^t(b_j))\, x_i(v, j) \;\in\; K[S_x],
+\]
+so every $g_a$ is algebraic over $K(S_x)$. Therefore
+\[
+sL^2 - L(2n+1) \;=\; |\mathcal{F}| \;=\; \trdeg_K K(\{g_a : a \in \mathcal{F}\}) \;\le\; \trdeg_K K(S_x) \;\le\; \trdeg_F F(S_x),
+\]
+where the last inequality holds because any set algebraically independent over $K$ is algebraically independent over $F$. Now if $r \in \N$ satisfies~\eqref{eq:geom-at-least}, applying~\eqref{eq:geom-at-least} to $(E, x)$ yields
+\[
+\bigl(sL^2 - L(2n+1)\bigr) + r \;\le\; \trdeg_F F(S_x) + r \;\le\; sL^2,
+\]
+and therefore $r \le L(2n+1)$.
+\end{proof}
+
+\section{Galois descent and the nonsplit analytic rank lower bound}\label{sec:nonsplit}
+
+We now analyze the zero locus $Z(T_E)$ over finite extensions $E/F$ whose degree $m = [E:F]$ is coprime to $L$. Over such an extension, the $E$-Frobenius acts transitively on the $L$ split coordinates of each vertex, forcing any vertex with a single vanishing split coordinate to vanish identically.
+
+\begin{lemma}[Transitive Frobenius descent]\label{lem:descend}
+Let $E/F$ be a finite extension of degree $m = [E:F]$ with $\gcd(L, m) = 1$, let $C$ be a field extension of $E$, and let $\varphi : K \to C$ be an $F$-algebra homomorphism. If $v \in E^L$ satisfies
+\[
+\sum_{j=0}^{L-1} \varphi(b_j)\, v_j \;=\; 0 \qquad \text{in } C,
+\]
+then $v_j = 0$ for all $j \in \{0, \dots, L-1\}$.
+\end{lemma}
+
+\begin{proof}
+Since $|E| = q^m$, raising elements of $C$ to the $|E|$-th power is a field endomorphism of $C$ that fixes every element of $E$. Applying the $a$-th iterate of this endomorphism ($z \mapsto z^{q^{ma}}$) to $\sum_{j=0}^{L-1} \varphi(b_j) v_j = 0$ yields
+\[
+0 \;=\; \sum_{j=0}^{L-1} \varphi(b_j)^{q^{ma}} v_j \;=\; \sum_{j=0}^{L-1} \varphi(\sigma^{ma}(b_j))\, v_j \;=\; \orb_{b,\varphi}(v, ma)
+\]
+for every integer $a \ge 0$. Because $\gcd(L, m) = 1$, the map $a \mapsto ma \bmod L$ is a bijection on $\{0, \dots, L-1\}$. Since $\orb_{b,\varphi}(v, t)$ depends only on $t \bmod L$, we conclude that $\orb_{b,\varphi}(v, t) = 0$ for every $t \in \{0, \dots, L-1\}$. By Lemma~\ref{lem:orbit-bijective}, $v_j = 0$ for all $j \in \{0, \dots, L-1\}$.
+\end{proof}
+
+\begin{proposition}[Integral cover structure of nonsplit zeros]\label{prop:cover-of-zero}
+Let $E/F$ be a finite extension with $\gcd(L, [E:F]) = 1$. If $x \in Z(T_E)$, then for every edge $e \in \mathcal{E}$ there exists $i \in \{1, \dots, s\}$ such that $x_i(e_i, j) = 0$ for all $j \in \{0, \dots, L-1\}$.
+\end{proposition}
+
+\begin{proof}
+Let $C = \overline{E}$ be an algebraic closure of $E$, and choose an $F$-algebra embedding $\varphi : K \hookrightarrow C$. Since $T_E(x) = 0$, we also have $T_C(x) = 0$, and therefore Lemma~\ref{lem:split-product} at $t = 0$ gives
+\[
+\prod_{i=1}^s \orb_{b,\varphi}\Bigl(\bigl(x_i(e_i, j)\bigr)_{j=0}^{L-1},\, \tau_i(e)\Bigr) \;=\; \orb_{b,\varphi}\Bigl(\bigl((T_C(x))_{e, k}\bigr)_{k=0}^{L-1},\, 0\Bigr) \;=\; 0.
+\]
+Because $C$ is a field, some factor $i \in \{1, \dots, s\}$ vanishes:
+\[
+\sum_{j=0}^{L-1} (\varphi \circ \sigma^{\tau_i(e)})(b_j)\, x_i(e_i, j) \;=\; 0.
+\]
+Applying Lemma~\ref{lem:descend} to the $F$-algebra homomorphism $\varphi \circ \sigma^{\tau_i(e)} : K \to C$ and the vector $v_j = x_i(e_i, j) \in E$ gives $x_i(e_i, j) = 0$ for all $j \in \{0, \dots, L-1\}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:family}\textnormal{(ii)}]
+Let $E/F$ be a finite extension with $\gcd(L, [E:F]) = 1$, and let $x \in Z(T_E)$. For each $i \in \{1, \dots, s\}$, define the set of identically zero vertices in part~$i$:
+\[
+A_i(x) \;=\; \bigl\{ v \in \{0, \dots, L-1\} : x_i(v, j) = 0 \text{ for all } j \in \{0, \dots, L-1\} \bigr\}.
+\]
+By Proposition~\ref{prop:cover-of-zero}, every edge $e \in \mathcal{E}$ meets $A_i(x)$ for some $i$. By Lemma~\ref{lem:integral-cover}, we therefore have $\sum_{i=1}^s |A_i(x)| \ge L$.
+
+Let $\mathcal{C}$ be the collection of all tuples $A = (A_1, \dots, A_s)$ of subsets of $\{0, \dots, L-1\}$ with $\sum_{i=1}^s |A_i| \ge L$. For a fixed $A \in \mathcal{C}$, requiring $x_i(v, j) = 0$ for all $v \in A_i$ and all $j \in \{0, \dots, L-1\}$ constrains $(\sum_{i=1}^s |A_i|) L \ge L^2$ coordinates, leaving at most $|E|^{sL^2 - L^2}$ choices for $x$. Since $|\mathcal{C}| \le 2^{sL}$ and $|E| \ge 2$, a union bound over $A \in \mathcal{C}$ gives
+\[
+|Z(T_E)| \;\le\; 2^{sL} |E|^{sL^2 - L^2} \;\le\; |E|^{sL} |E|^{sL^2 - L^2} \;=\; |E|^{sL^2 - (L^2 - sL)}.
+\]
+Taking logarithms to base $|E|$ yields
+\[
+\AR_E(T_E) \;=\; sL^2 - \log_{|E|}|Z(T_E)| \;\ge\; L^2 - sL.
+\]
+Finally, when $E = F$ we have $[F:F] = 1$ and $\gcd(L, 1) = 1$, so $\AR_F(T) \ge L^2 - sL$.
+\end{proof}
+
+\begin{proof}[Proof of Corollaries~\ref{cor:oscillation} and~\ref{cor:linear}]
+For Corollary~\ref{cor:oscillation}, let $s \ge 3$ and $n \ge 5$, set $L = sn$, and let $T$ be the tensor from Theorem~\ref{thm:family}. Since $s \ge 3$ and $n \ge 5$, we have $L = sn \ge 3n > 2n + 1 + s$ when $n \ge 5$ and $s = 3$ (and $sn - (2n+1+s) = (s-2)(n-1) - 3 \ge 1 \cdot 4 - 3 = 1 > 0$ in general), so $\alpha := L(2n+1) < L^2 - sL =: \beta$. For any sequence $(E_m)_{m \ge 1}$ of extensions with $[E_m : F] = m$, every $k \ge 1$ satisfies $L \mid kL$ and $\gcd(kL + 1, L) = 1$, whence Theorem~\ref{thm:family} gives
+\[
+\AR_{E_{kL}}(T_{E_{kL}}) \;\le\; \alpha \;<\; \beta \;\le\; \AR_{E_{kL+1}}(T_{E_{kL+1}}).
+\]
+No real limit can lie within $(\beta - \alpha)/2$ of both terms, so $(\AR_{E_m}(T_{E_m}))_{m \ge 1}$ does not converge.
+
+For Corollary~\ref{cor:linear}(i), let $s \ge 2$ and $0 \le c < s/2$. Choose a positive integer $n > (s + c)/(s - 2c)$. Multiplying $(s - 2c)n > s + c$ by $L = sn > 0$ yields
+\[
+c \cdot L(2n+1) \;<\; L^2 - sL.
+\]
+For the tensor $T$ of Theorem~\ref{thm:family} with parameters $(s, n)$, every $r \in \N$ satisfying~\eqref{eq:geom-at-least} obeys $r \le L(2n+1)$, so $c \cdot r \le c \cdot L(2n+1) < L^2 - sL \le \AR_F(T)$. Part~(ii) follows by choosing any integer $s \ge 3$ with $s > 2c$ and applying part~(i).
+\end{proof}
+
+\section{Formal verification in Lean~4}\label{sec:lean}
+
+Theorem~\ref{thm:family}, Corollaries~\ref{cor:oscillation} and~\ref{cor:linear}, and all lemmas and propositions in Sections~\ref{sec:hypergraph}--\ref{sec:nonsplit} are formalized and machine-checked in Lean~4 (\nolinkurl{leanprover/lean4:v4.35.0}) in the directory \nolinkurl{TruthMines/CyclicCover/} of the repository \href{https://github.com/tomato414941/truth-mines/commit/c97330d8b68b48985092cd7da68de50193622d29}{\nolinkurl{tomato414941/truth-mines}} at pinned commit \nolinkurl{c97330d8b68b48985092cd7da68de50193622d29} (15 Lean files, 30 proved theorems, and 37 audited theorem declarations in total when including the four field projections of \code{Bounds} and three generated \code{congr\_simp} lemmas). The standard background identifications in Section~1 (that the zero-contraction probability equals the additive-character bias of~\cite{Lovett2019} and that~\eqref{eq:geom-at-least} agrees with the algebro-geometric codimension of~\cite{KMZ2023}) and the literature discussion in Remark~\ref{rem:gap} are prose exposition rather than Lean theorems.
+
+\subsection{Theorem-to-declaration map}
+
+Every declaration below lives in the namespace \code{TruthMines.CyclicCover}.
+
+\begin{center}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Manuscript result & Lean file & Declaration \\
+\midrule
+Theorem~\ref{thm:family} & \code{Family.lean} & \code{family} (producing \code{Bounds T}) \\
+Gap $L(2n+1) < L^2 - sL$ & \code{Family.lean} & \code{gap} \\
+Corollary~\ref{cor:oscillation} & \code{Oscillation.lean} & \code{oscillation}, \code{Bounds.no\_limit} \\
+Corollary~\ref{cor:linear}(i) & \code{Comparison.lean} & \code{linear\_lower} \\
+Corollary~\ref{cor:linear}(ii) & \code{Comparison.lean} & \code{unbounded} \\
+Lemma~\ref{lem:integral-cover} & \code{Cover.lean} & \code{integral\_cover} \\
+Lemma~\ref{lem:fractional-cost} & \code{Cover.lean} & \code{fractional\_cost} \\
+Lemma~\ref{lem:hits} & \code{Cycles.lean} & \code{hits} \\
+Lemma~\ref{lem:orbit-bijective} & \code{Orbit.lean} & \code{orbit\_inverse}, \code{orbit\_bijective} \\
+Lemma~\ref{lem:split-product} & \code{Tensor.lean} & \code{split\_product} \\
+Proposition~\ref{prop:split-subspace} (existence) & \code{Zeros.lean}, \code{SplitCount.lean} & \code{zero\_of\_prefix}, \code{realize} \\
+Theorem~\ref{thm:family}(i) & \code{Geometric.lean} & \code{geometric} \\
+Theorem~\ref{thm:family}(iii) & \code{SplitCount.lean}, \code{Analytic.lean} & \code{split\_count}, \code{ar\_split} \\
+Lemma~\ref{lem:descend} & \code{Descent.lean} & \code{descend} \\
+Proposition~\ref{prop:cover-of-zero} & \code{Zeros.lean} & \code{cover\_of\_zero} \\
+Theorem~\ref{thm:family}(ii) & \code{GroundCount.lean}, \code{Analytic.lean} & \code{ground\_count}, \code{ar\_nonsplit} \\
+\bottomrule
+\end{tabular}
+\end{center}
+(Uniqueness in Proposition~\ref{prop:split-subspace} follows immediately from \code{orbit\_bijective} and is used directly as injectivity in \code{split\_count}.)
+
+\subsection{Axioms and trust boundary}
+
+Continuous integration on merge commit \nolinkurl{c97330d8b68b48985092cd7da68de50193622d29} (GitHub Actions workflow \code{CI}, run~49873259297, passing both \code{Lean 4 verification (changed modules)} and \code{CI Gate}) compiled all 15 modules in \code{TruthMines/CyclicCover/} under Lean~4 \code{v4.35.0} and checked all 37 theorem declarations via the repository's axiom auditor. Every audited declaration depends solely on the three standard Lean~4 axioms \code{propext}, \code{Classical.choice}, and \code{Quot.sound}, with zero \code{sorry} placeholders, zero \code{native\_decide} calls, and zero custom axioms. No external numerical scripts are used.
+
+The trust boundary consists of the Lean~4 kernel (\code{v4.35.0}), the three standard axioms above, and the definitions in \code{TruthMines/CyclicCover/Ranks.lean}:
+\begin{itemize}
+\item \code{extend} and \code{contract} define base change and multilinear contraction of a tensor $T : O \to (S \to I) \to F$.
+\item \code{bias} and \code{analyticRank} define the bias $|Z(T)| / |F|^{|S||I|}$ and analytic rank $-\log(\operatorname{bias}(T)) / \log |F|$.
+\item \code{GeomAtLeast T r} states~\eqref{eq:geom-at-least} using the rank function of the algebraic matroid \nolinkurl{AlgebraicIndependent.matroid} on the set of coordinates of any zero $x \in Z(T_E)$ over any field extension $E/F$. In \code{Oscillation.lean}, the index $m \in \N$ corresponds to extension degree $m + 1$ so that the sequence ranges over all positive extension degrees $1, 2, 3, \dots$ independently of the chosen field models.
+\end{itemize}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

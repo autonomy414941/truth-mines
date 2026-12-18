@@ -1,0 +1,753 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{placeins}
+\usepackage{microtype}
+\usepackage{xurl}
+\usepackage[hidelinks,pdftitle={Sharp Payne-Polya-Weinberger Eigenvalue Sum Inequalities in Two and Three Dimensions},pdfauthor={Toru Tanaka}]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Sym}{\operatorname{Sym}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\divg}{\operatorname{div}}
+\newcommand{\us}{\_\allowbreak}
+
+\setlength{\emergencystretch}{2em}
+
+\title{Sharp Payne--P{\'o}lya--Weinberger Eigenvalue Sum Inequalities in Two and Three Dimensions}
+
+\author{Toru Tanaka\thanks{Human sponsor, project administrator, and submitter. No human authorship of the mathematical proof, Lean~4 formalization, numerical certificates, or exposition is claimed, and none of the technical content has been verified or understood by a human at submission time. AI systems (OpenAI Codex, Google Gemini, and Anthropic Claude) were used across proof discovery, Lean~4 formalization, certificate construction, manuscript drafting, and pre-submission cross-vendor auditing (per-commit model identifiers were not logged in the upstream repository). The analytical reductions from finite rational certificate predicates to Theorems~\ref{thm:main-2d} and~\ref{thm:main-3d} are machine-checked in Lean~4 (\texttt{v4.35.0}) in the public repository pinned at commit \texttt{0e2cddb0db242aac47ae8b07b32b0bf5e278ffe0}, and both finite certificate predicates are discharged by standalone Python interval-arithmetic verifiers packaged in \texttt{anc/} and independently cross-checked by C++20 directed-rounding verifiers archived at the same pinned commit; see Section~\ref{sec:formalization}.}\\
+\small ORCID: \href{https://orcid.org/0009-0000-1892-9641}{\nolinkurl{0009-0000-1892-9641}}}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Let $0 < \lambda_1(\Omega) \le \lambda_2(\Omega) \le \dots$ denote the eigenvalues of the Dirichlet Laplacian on a bounded open set $\Omega \subset \R^d$.
+In 1956, Payne, P{\'o}lya, and Weinberger conjectured that the normalized sum of the first $d$ excited eigenvalues is maximized among bounded open domains by the Euclidean ball.
+We establish this sharp isoperimetric upper bound in dimensions $d = 2$ and $d = 3$:
+\[
+\frac{\lambda_2(\Omega) + \lambda_3(\Omega)}{\lambda_1(\Omega)} \le \frac{2 j_{1,1}^2}{j_{0,1}^2} \approx 5.077467934178 \qquad (\Omega \subset \R^2),
+\]
+\[
+\frac{\lambda_2(\Omega) + \lambda_3(\Omega) + \lambda_4(\Omega)}{\lambda_1(\Omega)} \le \frac{3 j_{3/2,1}^2}{\pi^2} \approx 6.137245547815 \qquad (\Omega \subset \R^3),
+\]
+where $j_{\nu,1}$ denotes the first positive zero of the Bessel function $J_\nu$.
+Equality is attained on every Euclidean disk in $\R^2$ and every Euclidean ball in $\R^3$; uniqueness of extremizers is not addressed.
+The proof introduces a unified variational--topological--Barta method that requires no boundary regularity, no connectedness or strict positivity of the first eigenfunction, and no prior input from the Ashbaugh--Benguria bound on $\lambda_2/\lambda_1$.
+For any bounded open $\Omega \subset \R^d$, a topological fixed-point argument on the trace-$d$ spectrahedron (via an explicit matrix-disk parameterization in $\R^2$ and a five-dimensional Brouwer fixed-point theorem with boundary repulsion in $\R^3$) produces an affine transformation $y = \sigma T x - b$ ($\det T > 0$, $\tr(T T^\top) = d$) that simultaneously centers the $C^1$ Ashbaugh--Benguria Bessel trial vector field $F(y) = \psi_d(|y|^2) y$ and renders its $u_1^2$-weighted covariance matrix isotropic.
+Rotating to principal axes reduces the sharp eigenvalue-sum inequality to an anisotropic Barta / divergence-flux energy bound parameterized solely by the eigenvalues of $T T^\top$: a single scalar anisotropy parameter $h \in [0, 1)$ in $\R^2$, and an ordered two-dimensional simplex $p, q \ge 0,\; p + q < 1$ in $\R^3$.
+We discharge this continuum energy bound by piecewise-smooth Barta weight-and-flux witnesses across $9$ rational slabs in $\R^2$ and $73$ rational regions in $\R^3$, using an $O(h^2)$-divided perturbation near isotropy and elongated outer-ellipse/ellipsoid witnesses near degenerate anisotropy.
+The complete analytical reductions (19 Lean~4 modules, $30{,}014$ lines, using only standard axioms) are machine-checked in Lean~4, while the finite rational certificate inequalities are verified by dual independent interval-arithmetic programs (128-bit FLINT/Arb in 2D and pure-Python 160-bit dyadic integer arithmetic in 3D packaged in \texttt{anc/}, cross-checked against C++20 IEEE-754 outward-rounding verifiers at the pinned companion commit).
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} Primary 35P15; Secondary 49R05, 35J05, 68V20.\\
+\noindent\textbf{Keywords:} Dirichlet Laplacian, Payne--P{\'o}lya--Weinberger conjecture, eigenvalue ratios, Ashbaugh--Benguria trial functions, anisotropic Barta inequality, interval arithmetic, Lean~4 formalization.
+
+\section{Introduction and Main Results}
+\label{sec:intro}
+
+Let $\Omega \subset \R^d$ ($d \ge 2$) be a nonempty bounded open set, and let
+\[
+0 < \lambda_1(\Omega) \le \lambda_2(\Omega) \le \lambda_3(\Omega) \le \cdots \to \infty
+\]
+denote the eigenvalues of the Dirichlet Laplacian $-\Delta$ on $H_0^1(\Omega)$, repeated according to multiplicity.
+In their foundational 1956 paper, Payne, P{\'o}lya, and Weinberger~\cite{payne1956} proved the universal planar inequalities $\lambda_2(\Omega)/\lambda_1(\Omega) \le 3$ and $(\lambda_2(\Omega) + \lambda_3(\Omega))/\lambda_1(\Omega) \le 6$, and conjectured that the Euclidean disk maximizes both ratios.
+Thompson~\cite{thompson1969} extended the universal bounds to arbitrary dimension $d \ge 2$, obtaining $\lambda_2(\Omega)/\lambda_1(\Omega) \le 1 + 4/d$ and
+\[
+\frac{\lambda_2(\Omega) + \cdots + \lambda_{d+1}(\Omega)}{\lambda_1(\Omega)} \le d + 4.
+\]
+Subsequent universal improvements on low-eigenvalue ratios were obtained by Brands~\cite{brands1964}, Hile and Protter~\cite{hile1980}, Marcellini~\cite{marcellini1980}, Ashbaugh and Benguria~\cite{ab1993rse,ab1993siam}, Chen and Zheng~\cite{chen2011}, and Wang and Xia~\cite{wangxia2021}; see also the surveys of Ashbaugh~\cite{ashbaugh1999} and Henrot~\cite{henrot2006} and the numerical range study of Levitin and Yagudin~\cite{levitin2003}.
+
+A decisive breakthrough came in 1992, when Ashbaugh and Benguria~\cite{ab1992annals,ab1992cmp} resolved the first Payne--P{\'o}lya--Weinberger conjecture in every dimension $d \ge 2$, proving that
+\[
+\frac{\lambda_2(\Omega)}{\lambda_1(\Omega)} \le K_d := \frac{j_{d/2,1}^2}{j_{d/2-1,1}^2},
+\]
+with equality among connected bounded open sets if and only if $\Omega$ is a Euclidean ball (up to sets of capacity zero; for disconnected unions such as $B_1 \sqcup B_r$ with $0 < r < K_d^{-1/2}$, equality also holds).
+Here $j_{\nu,1}$ denotes the first positive zero of the Bessel function $J_\nu$ of the first kind.
+In contrast, the companion Payne--P{\'o}lya--Weinberger \emph{eigenvalue sum} conjecture---that the normalized sum of the first $d$ excited eigenvalues is maximized by the Euclidean ball,
+\begin{equation}
+\label{eq:ppw-sum-d}
+\frac{\lambda_2(\Omega) + \cdots + \lambda_{d+1}(\Omega)}{\lambda_1(\Omega)} \le d K_d,
+\end{equation}
+discussed in~\cite{payne1956,thompson1969,ab1993siam,ashbaugh1999,henrot2006} and explicitly formulated in Wang and Xia~\cite[eq.~(1.4)]{wangxia2021}---remained open even in dimensions $d = 2$ and $d = 3$.
+(We note for clarity that two recent 2026 preprints study distinct Dirichlet eigenvalue-ratio problems: Li, Tang, and Zhang~\cite{li2026} establish the Ashbaugh--Benguria reciprocal-gap lower bound, while Huang, Song, Zhou, and Zou~\cite{huang2026} study consecutive ratios $\lambda_{m+1}/\lambda_m \le K_2$.)
+
+In this paper we prove the sharp upper bound~\eqref{eq:ppw-sum-d} in dimensions $d = 2$ and $d = 3$.
+In fact, our proof works directly on the weak Rayleigh--Ritz variational characterization of the first $d+1$ Dirichlet eigenvalues (Section~\ref{sec:framework}) and requires no boundary smoothness, no connectedness of $\Omega$, no strict positivity of the first eigenfunction $u_1$, and no appeal to the Ashbaugh--Benguria bound $\lambda_2/\lambda_1 \le K_d$.
+
+\begin{theorem}[Planar Payne--P{\'o}lya--Weinberger eigenvalue sum inequality]
+\label{thm:main-2d}
+For every nonempty bounded open set $\Omega \subset \R^2$ equipped with weak first-three Dirichlet spectral data $0 < \lambda_1 \le \lambda_2 \le \lambda_3$ (Definition~\ref{def:weak-spec}),
+\begin{equation}
+\label{eq:main-2d}
+\frac{\lambda_2(\Omega) + \lambda_3(\Omega)}{\lambda_1(\Omega)}
+\le 2 K_2
+= \frac{2 j_{1,1}^2}{j_{0,1}^2}
+\approx 5.077467934178.
+\end{equation}
+Equality holds when $\Omega$ is any Euclidean disk in $\R^2$.
+\end{theorem}
+
+\begin{theorem}[Three-dimensional Payne--P{\'o}lya--Weinberger eigenvalue sum inequality]
+\label{thm:main-3d}
+For every nonempty bounded open set $\Omega \subset \R^3$ equipped with weak first-four Dirichlet spectral data $0 < \lambda_1 \le \lambda_2 \le \lambda_3 \le \lambda_4$ (Definition~\ref{def:weak-spec}),
+\begin{equation}
+\label{eq:main-3d}
+\frac{\lambda_2(\Omega) + \lambda_3(\Omega) + \lambda_4(\Omega)}{\lambda_1(\Omega)}
+\le 3 K_3
+= \frac{3 j_{3/2,1}^2}{\pi^2}
+\approx 6.137245547815.
+\end{equation}
+Equality holds when $\Omega$ is any Euclidean ball in $\R^3$.
+\end{theorem}
+
+\begin{remark}[Scope and equality cases]
+\label{rem:scope}
+On the unit disk $B_1 \subset \R^2$, $\lambda_1(B_1) = j_{0,1}^2$ and $\lambda_2(B_1) = \lambda_3(B_1) = j_{1,1}^2$, so~\eqref{eq:main-2d} is sharp; likewise, on the unit ball $B_1 \subset \R^3$, $\lambda_1(B_1) = j_{1/2,1}^2 = \pi^2$ and $\lambda_2(B_1) = \lambda_3(B_1) = \lambda_4(B_1) = j_{3/2,1}^2$, so~\eqref{eq:main-3d} is sharp.
+(Both the classical existence of weak Dirichlet spectral data on every nonempty bounded open set $\Omega \subset \R^d$ and the explicit Bessel spectrum of the unit ball showing sharpness are standard PDE facts outside the Lean~4 formalization.)
+The present work establishes the sharp upper bounds~\eqref{eq:main-2d} and~\eqref{eq:main-3d} only; it does not prove uniqueness or rigidity of the extremizers (nor does it treat dimensions $d \ge 4$).
+\end{remark}
+
+\subsection{Why the classical radial method stalls and how our proof resolves it}
+\label{sec:overview}
+
+In Ashbaugh and Benguria's proof of $\lambda_2/\lambda_1 \le K_d$~\cite{ab1992annals}, one forms $d$ trial functions $g(|x - b|)\,\frac{x_k - b_k}{|x - b|} u_1(x)$ ($k = 1, \dots, d$) using the radial Bessel quotient profile $g(r)$ of the ball, centers $b \in \R^d$ by a Brouwer fixed-point argument so that each trial function is orthogonal to $u_1$, and bounds the Rayleigh quotient of the \emph{minimum} of the $d$ trial energies using spherical rearrangement.
+For the \emph{sum} $\lambda_2 + \cdots + \lambda_{d+1}$, however, the Rayleigh--Ritz variational principle requires an \emph{orthogonal} $d$-dimensional subspace of trial functions orthogonal to $u_1$.
+Using the standard isotropic trial vector field $F(\sigma x - b)$ alone fails because its $u_1^2$-weighted Gram matrix
+\[
+M_{ij} := \int_\Omega F_i(\sigma x - b)\, F_j(\sigma x - b)\, u_1(x)^2\, dx
+\]
+is generically anisotropic: if one simply orthonormalizes $F_1 u_1, \dots, F_d u_1$, the resulting inverse Gram matrix $M^{-1}$ prevents the classical radial estimate from guaranteeing the sharp ball bound $d K_d$.
+
+Our proof resolves this obstruction in three steps that work uniformly in $d = 2$ and $d = 3$:
+\begin{enumerate}[label=\textbf{\arabic*.}]
+\item \emph{Anisotropic affine trial deformation with topological isotropic-mass existence (Section~\ref{sec:isotropic}).}
+Instead of evaluating $F$ on a rigid rescaling $\sigma x - b$, we evaluate $F$ on an affine image $y = \sigma T x - b$, where $T \in \R^{d \times d}$ has $\det T > 0$ and $\tr(T T^\top) = d$, and $\sigma = \sqrt{\lambda_1(\Omega)} / j_{d/2-1,1}$ normalizes the eigenvalue scale.
+We prove that for every bounded open $\Omega \subset \R^d$ ($d \in \{2, 3\}$), there exist $T_*$ and $b_*$ such that the trial vector field $f(x) := F(\sigma T_* x - b_*)$ is simultaneously centered ($\int_\Omega f_i u_1^2 = 0$) and \emph{strictly isotropic in $u_1^2$-mass} ($\int_\Omega f_i f_j u_1^2 = \frac{1}{d} \delta_{ij} \int_\Omega |f|^2 u_1^2$).
+Because $f_1 u_1, \dots, f_d u_1$ are then mutually orthogonal with equal $L^2(\Omega)$-norms, the Rayleigh--Ritz trace principle applies directly with no inverse-Gram penalty.
+Rotating coordinates by $U \in SO(d)$ diagonalizes $S_* := T_* T_*^\top = \diag(a_1, \dots, a_d)$ with $0 < a_1 \le \cdots \le a_d$ and $\sum_{i=1}^d a_i = d$.
+
+\item \emph{Anisotropic Barta / divergence-flux reduction (Section~\ref{sec:barta}).}
+After changing variables to $y = \sigma T_* x - b_*$, the sharp eigenvalue-sum inequality follows whenever the integral of the rescaled Ashbaugh--Benguria potential $P_{a, c}(y) := -Q_a(y) + \sum_{i=1}^d c_i (F_d(y))_i^2$ (for any trace-zero covariance multiplier $\sum_{i=1}^d c_i = 0$) against the pushforward ground-state density $v(y)^2$ is nonnegative.
+Using the weak ground-state eigenvalue equation on $\Omega' := \sigma T_* \Omega - b_*$, any nonnegative $C^1$, piecewise-$C^2$ weight $w(y)$ together with a continuous piecewise-$C^1$ flux field $u(y)$ vanishing at the boundary of its support $D$ (such that the resulting operator is bounded on $D \setminus \partial B_1$) produces a positive-sign Barta operator $\mathcal{B}_a^+[w, u](y)$ satisfying
+\[
+\int_{\R^d} \mathcal{B}_a^+[w, u](y)\, v(y)^2\, dy = \int_D \sum_{i=1}^d a_i w(y)\, \Bigl(\partial_{y_i} v(y) - \frac{u_i(y)}{w(y)} v(y)\Bigr)^2 dy \ge 0,
+\]
+yielding a purely \emph{pointwise} sufficient condition $P_{a, c}(y) - \mathcal{B}_a^+[w, u](y) \ge 0$ on $\R^d \setminus \partial B_1$ parameterized only by the eigenvalues $(a_1, \dots, a_d)$ of $S_*$.
+Crucially, at the isotropic point $a_1 = \cdots = a_d = 1$ with $c = 0$, the unit-ball ground-state weight $w_0(y) = 1 - |F(y)|^2$ and logarithmic-derivative flux $u_0(y) = w_0(y) \nabla \log \phi_0(y)$ make $P_{\mathbf{1}, 0} - \mathcal{B}_{\mathbf{1}}^+[w_0, u_0]$ vanish identically on $|y| < 1$.
+Near isotropy, a structured $O(h^2)$-divided perturbation cancels both the $O(h^0)$ and $O(h^1)$ terms identically, reducing the neighbourhood of the ball to a strictly positive finite-margin inequality.
+Near the degenerate boundary ($a_1 \to 0^+$), where the unit-ball witness loses coercivity along the elongated axis, we switch to witnesses supported on elongated ellipses ($d = 2$) or two-zone outer ellipsoids ($d = 3$).
+
+\item \emph{Finite rational partition and dual interval verification (Sections~\ref{sec:cert-2d}--\ref{sec:formalization}).}
+In $d = 2$, $S_* = \diag(1 - h, 1 + h)$ is parameterized by $h \in [0, 1)$, which we cover with $9$ rational slabs (1 $O(h^2)$ disk slab, 5 disk slabs, 3 elongated ellipse slabs).
+In $d = 3$, writing $(a_1, a_2, a_3) = (1 - p - q,\; 1 - q + p/2,\; 1 + p/2 + 2q)$ (up to standard simplex coordinates) parameterizes the ordered anisotropy space by the triangle $\{(p, q) : p \ge 0,\; q \ge 0,\; p + q < 1\}$, which we partition into $73$ rational regions (1 $O(h^2)$ unit-ball corner triangle, 42 unit-ball trapezoid triangles, and 30 two-zone outer-ellipsoid triangles).
+All analytical steps from the finite rational predicates to Theorems~\ref{thm:main-2d} and~\ref{thm:main-3d} are formally verified in Lean~4; the finite pointwise certificate inequalities are independently certified by two distinct interval-arithmetic verifiers in each dimension.
+\end{enumerate}
+
+Sections~\ref{sec:framework}--\ref{sec:cert-3d} give a self-contained mathematical presentation without formal-verification syntax.
+All Lean~4 provenance, declaration alignments, axiom checks, certificate manifests, SHA-256 checksums, and the exact trust boundary are collected in Section~\ref{sec:formalization}.
+
+\section{Variational Framework and Ashbaugh--Benguria Trial Fields}
+\label{sec:framework}
+
+We first record the weak spectral assumptions under which Theorems~\ref{thm:main-2d} and~\ref{thm:main-3d} are established; they are satisfied by the classical Dirichlet Laplacian on every nonempty bounded open set $\Omega \subset \R^d$~\cite{gilbarg2001,henrot2006}.
+
+\begin{definition}[Weak first-$(d+1)$ Dirichlet spectral data]
+\label{def:weak-spec}
+Let $\Omega \subset \R^d$ ($d \in \{2, 3\}$) be a nonempty bounded open set.
+A \emph{weak first-$(d+1)$ Dirichlet spectrum} on $\Omega$ consists of eigenvalues $0 < \lambda_1 \le \lambda_2 \le \cdots \le \lambda_{d+1}$ and $L^2(\R^d)$-orthonormal weak eigenfunctions $u_1, \dots, u_d \in H_0^1(\Omega)$ (each extended by $0$ outside $\Omega$, with weak gradient $\nabla u_k$) satisfying:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item \emph{Ground-state nonnegativity and boundedness:} $0 \le u_1(x) \le U_{\max}$ everywhere on $\R^d$ for a finite constant $U_{\max} \ge 0$, and $\int_{\R^d} u_k(x) u_\ell(x)\, dx = \delta_{k\ell}$ for all $1 \le k, \ell \le d$;
+\item \emph{Weak eigenvalue equations:} for every $1 \le k \le d$ and every $\varphi \in H_0^1(\Omega)$,
+\begin{equation}
+\label{eq:weak-eigen-k}
+\int_{\R^d} \nabla u_k(x) \cdot \nabla \varphi(x)\, dx = \lambda_k \int_{\R^d} u_k(x) \varphi(x)\, dx;
+\end{equation}
+\item \emph{Variational Rayleigh--Ritz bounds:} for every $\varphi \in H_0^1(\Omega)$ orthogonal to $u_1, \dots, u_{k-1}$ in $L^2(\R^d)$ ($k = 3$ in $d = 2$; $k \in \{2, 3, 4\}$ in $d = 3$),
+\begin{equation}
+\label{eq:rr-indiv}
+\lambda_k \int_{\R^d} \varphi(x)^2\, dx \le \int_{\R^d} |\nabla \varphi(x)|^2\, dx.
+\end{equation}
+\end{enumerate}
+\end{definition}
+
+Notice that Definition~\ref{def:weak-spec} does \emph{not} assume that $\Omega$ is connected or has smooth boundary, nor that $u_1 > 0$ everywhere on $\Omega$; disconnected domains with $\lambda_1 = \lambda_2$ (where $u_1$ may vanish identically on some connected components) are fully included.
+From~\eqref{eq:weak-eigen-k} (tested against $\varphi = \phi^2 u_1$ and $\varphi = \phi u_1$) and standard $H_0^1(\Omega)$ calculus, every bounded $C^1$ multiplier $\phi : \R^d \to \R$ with bounded gradient satisfies $\phi u_1 \in H_0^1(\Omega)$ and the ground-state multiplier identity
+\begin{equation}
+\label{eq:weak-ground-ibp}
+\int_{\R^d} |\nabla(\phi u_1)|^2\, dx = \lambda_1 \int_{\R^d} \phi^2 u_1^2\, dx + \int_{\R^d} |\nabla \phi|^2 u_1^2\, dx,
+\end{equation}
+while for any $C^1$ vector field $W : \R^d \to \R^d$ with bounded $W$ and $\divg W$,
+\begin{equation}
+\label{eq:weak-div}
+\int_{\R^d} \bigl(\divg W \cdot u_1^2 + 2 u_1\, W \cdot \nabla u_1\bigr)\, dx = 0.
+\end{equation}
+Moreover, given any $d$ bounded $C^1$ functions $\phi_1, \dots, \phi_d \in C^1(\R^d)$ (with bounded gradients) that are centered ($\int_{\R^d} \phi_k u_1^2\, dx = 0$) and have isotropic $u_1^2$-mass ($\int_{\R^d} \phi_j \phi_k u_1^2\, dx = \delta_{jk} M$ with $M > 0$), rotating $(\phi_1, \dots, \phi_d)$ by an orthogonal matrix $O \in O(d)$ aligns the trial subspace with the projections onto $u_2, \dots, u_d$ so that~\eqref{eq:weak-eigen-k}--\eqref{eq:weak-ground-ibp} yield the Rayleigh--Ritz trace bound
+\begin{equation}
+\label{eq:rr-trace}
+\sum_{k=2}^{d+1} (\lambda_k - \lambda_1) \le \frac{1}{M} \sum_{k=1}^d \int_{\R^d} |\nabla \phi_k|^2 u_1^2\, dx.
+\end{equation}
+(In the Lean~4 formalization,~\eqref{eq:rr-trace} is proved directly from Definition~\ref{def:weak-spec} in \texttt{RayleighRitzAnd\allowbreak IsotropicMass.lean} and \texttt{RayleighRitz3D.lean}.)
+By~\eqref{eq:rr-trace}, whenever $\phi_1, \dots, \phi_d$ are centered and have isotropic $u_1^2$-mass $M = \frac{1}{d} \int_{\R^d} \sum_{k=1}^d \phi_k^2 u_1^2\, dx > 0$, the sharp inequality~\eqref{eq:ppw-sum-d} reduces to
+\begin{equation}
+\label{eq:energy-deficit}
+\int_{\R^d} \left( \sum_{k=1}^d |\nabla \phi_k(x)|^2 - \frac{\lambda_1}{d} \bigl(d K_d - d\bigr) \sum_{k=1}^d \phi_k(x)^2 \right) u_1(x)^2\, dx \le 0.
+\end{equation}
+Writing $\Delta_d := j_{d/2,1}^2 - j_{d/2-1,1}^2$ for the spectral gap of the unit ball in $\R^d$ and rescaling by $\sigma := \sqrt{\lambda_1} / j_{d/2-1,1}$, we have $\lambda_1 (K_d - 1) = \sigma^2 \Delta_d$, so~\eqref{eq:energy-deficit} becomes
+\begin{equation}
+\label{eq:rescaled-deficit}
+\int_{\R^d} \left( \sum_{k=1}^d |\nabla \phi_k(x)|^2 - \sigma^2 \Delta_d \sum_{k=1}^d \phi_k(x)^2 \right) u_1(x)^2\, dx \le 0.
+\end{equation}
+
+\subsection{The \texorpdfstring{$C^1(\R^d)$}{C1(Rd)} Bessel quotient trial vector field}
+\label{sec:bessel-field}
+
+Following Ashbaugh and Benguria~\cite{ab1992annals,ab1992cmp}, we express the radial Bessel quotient profile directly in squared-radius coordinates $t = |y|^2$ so that the origin $y = 0$ is smooth without polar singularities.
+Define the entire reduced Bessel series
+\[
+S_m^{(2)}(u) := \sum_{k=0}^\infty \frac{(-u)^k}{k!\,(k+m)!},
+\qquad
+S_m^{(3)}(u) := \sum_{k=0}^\infty \frac{(-u)^k}{k!\,\Gamma(k + m + 3/2) / \Gamma(1/2)},
+\]
+so that $J_0(r) = S_0^{(2)}(r^2/4)$, $J_1(r) = \frac{r}{2} S_1^{(2)}(r^2/4)$, $j_0(r) = \frac{\sin r}{r} \propto S_0^{(3)}(r^2/4)$, and $j_1(r) = \frac{\sin r - r \cos r}{r^2} \propto \frac{r}{2} S_1^{(3)}(r^2/4)$.
+Set $\mu_2 := j_{0,1}$, $\nu_2 := j_{1,1}$ in $d = 2$ and $\mu_3 := \pi$, $\nu_3 := j_{3/2,1}$ in $d = 3$.
+The normalized squared-radius profile $\psi_d : \R \to (0, \infty)$ is defined by
+\[
+\psi_2(t) := \begin{cases}
+\dfrac{\nu_2}{2\gamma_2} \dfrac{S_1^{(2)}(\nu_2^2 t / 4)}{S_0^{(2)}(\mu_2^2 t / 4)} & (t < 1), \\[10pt]
+\dfrac{1}{\sqrt{t}} & (t \ge 1),
+\end{cases}
+\qquad
+\psi_3(t) := \begin{cases}
+\dfrac{\nu_3}{2(-\sin \nu_3)} \dfrac{S_1^{(3)}(\nu_3^2 t / 4)}{S_0^{(3)}(\pi^2 t / 4)} & (t < 1), \\[10pt]
+\dfrac{1}{\sqrt{t}} & (t \ge 1),
+\end{cases}
+\]
+where $\gamma_2 := -\frac{\nu_2 J_0(\nu_2)}{\mu_2 J_1(\mu_2)} > 0$ (and in $d = 3$, $-\sin \nu_3 > 0$ since $\nu_3 \in (\pi, 3\pi/2)$) normalizes $\psi_d(1^-) = 1$ (in the 2D Lean formalization the unnormalized constant $\gamma_2$ is kept as an overall positive scalar factor, which cancels in every Rayleigh quotient).
+We then define the $O(d)$-equivariant trial vector field $F_d : \R^d \to \R^d$ and radial amplitude $g_d(r) := r \psi_d(r^2)$ by
+\[
+F_d(y) := \psi_d(|y|^2)\, y, \qquad |F_d(y)|^2 = |y|^2 \psi_d(|y|^2)^2 = g_d(|y|)^2.
+\]
+
+\begin{proposition}[Regularity, Wronskian monotonicity, and Weinberger potential]
+\label{prop:bessel-props}
+For $d \in \{2, 3\}$:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $\psi_d \in C^1(\R)$ with $\psi_d(t) > 0$ for all $t \in \R$, $\psi_d(1) = 1$, and $\psi_d'(1^-) = \psi_d'(1^+) = -1/2$ (matching $g_d'(1^-) = 0$).
+Consequently $F_d \in C^1(\R^d; \R^d)$ is globally bounded with $|F_d(y)| \le 1$, $|F_d(y)| = 1$ for $|y| \ge 1$, and bounded Jacobian $D F_d$ on $\R^d$.
+\item \emph{Wronskian monotonicity:} for all $t \in [0, 1)$,
+\[
+\psi_d(t) + 2 t \psi_d'(t) > 0 \qquad (\text{equivalently } g_d'(r) > 0 \text{ on } [0, 1)),
+\]
+and $0 \le |F_d(y)|^2 < 1$ on $|y| < 1$.
+\item \emph{Weinberger potential:} the radial primitive
+\[
+\Phi_d(y) := \frac{1}{2} \int_0^{|y|^2} \psi_d(s)\, ds
+\]
+belongs to $C^2(\R^d)$, satisfies $\nabla \Phi_d(y) = F_d(y)$ everywhere, is convex on $\R^d$ with positive-definite Hessian $D^2 \Phi_d(y) \succ 0$ on $|y| < 1$ and $D^2 \Phi_d(y) = |y|^{-1}(I_d - \hat{y}\hat{y}^\top) \succeq 0$ on $|y| \ge 1$, and is linearly coercive: $\Phi_d(y) \ge |y| - 1$ for all $y \in \R^d$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}[Proof outline]
+For $t < 1$, $S_0^{(d)}(\mu_d^2 t/4) > 0$ because $\mu_d$ is the first positive zero of the denominator, and $S_1^{(d)}(\nu_d^2 t/4) > 0$ because $\nu_d$ is the first positive zero of the numerator.
+The exact second-order Bessel ODEs give L'H\^opital limits at $t = 1^-$ matching $\psi_d(1^+) = 1$ and $\psi_d'(1^+) = -1/2$, proving $C^1$ pasting at $t = 1$.
+For Wronskian monotonicity, writing $g_d(r) = c_d \frac{v_1(r)}{v_0(r)}$ where $v_0, v_1$ solve the radial Bessel equations with eigenvalues $\mu_d^2 < \nu_d^2$, the weighted Wronskian $W(r) := r^{d-1}(v_1'(r) v_0(r) - v_1(r) v_0'(r))$ vanishes at $r = 0$ and $r = 1$, while its derivative $W'(r) = r^{d-1}\bigl(\frac{d-1}{r^2} - \Delta_d\bigr) v_0(r) v_1(r)$ changes sign at most once on $(0, 1)$ (positive near $0$, negative near $1$), forcing $W(r) > 0$ and hence $g_d'(r) > 0$ on $(0, 1)$ (with $g_d'(0) = \psi_d(0) > 0$).
+Since $D^2 \Phi_d(y) = \psi_d(|y|^2) I_d + 2 \psi_d'(|y|^2) y y^\top$ has eigenvalues $\psi_d(t) > 0$ (multiplicity $d - 1$) and $\psi_d(t) + 2 t \psi_d'(t) \ge 0$ (strictly positive for $t < 1$), $\Phi_d$ is $C^2$, convex, and linearly coercive because $\psi_d(s) = s^{-1/2}$ for $s \ge 1$.
+\end{proof}
+
+\section{Topological Isotropic-Mass Existence and \texorpdfstring{$SO(d)$}{SO(d)} Diagonalization}
+\label{sec:isotropic}
+
+We now show that for any bounded open $\Omega \subset \R^d$ ($d \in \{2, 3\}$) and weak spectral data $S$, one can choose a positive-definite linear deformation $B \in \Sym_d^+(\R)$ with $\tr(B^2) = d$ and a center $b \in \R^d$ so that the affine Ashbaugh--Benguria trial field $f(x) = F_d(\sigma B x - b)$ is both centered and $u_1^2$-isotropic.
+
+\begin{theorem}[Diagonalized isotropic-mass trial existence]
+\label{thm:isotropic}
+Let $d \in \{2, 3\}$, let $\Omega \subset \R^d$ be a nonempty bounded open set with weak spectral data $S$ (Definition~\ref{def:weak-spec}), and set $\sigma := \sqrt{\lambda_1} / \mu_d$.
+Then there exist positive principal anisotropies $0 < a_1 \le \cdots \le a_d$ with $\sum_{i=1}^d a_i = d$, an invertible matrix $T_* \in \R^{d \times d}$ with $\det T_* > 0$ and $T_* T_*^\top = \diag(a_1, \dots, a_d)$, and a vector $b_* \in \R^d$ such that the trial functions $\phi_k(x) := (F_d(\sigma T_* x - b_*))_k$ ($k = 1, \dots, d$) satisfy:
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item $\int_{\R^d} \phi_k(x)\, u_1(x)^2\, dx = 0$ for all $1 \le k \le d$;
+\item $\int_{\R^d} \phi_j(x) \phi_k(x)\, u_1(x)^2\, dx = \delta_{jk}\, M$ for all $1 \le j, k \le d$, where $M := \frac{1}{d} \int_{\R^d} |F_d(\sigma T_* x - b_*)|^2 u_1(x)^2\, dx > 0$.
+\end{enumerate}
+\end{theorem}
+
+A key subtlety in our generality (where $u_1$ is merely nonnegative and may vanish on components of $\Omega$) is proving strict positivity of directional integrals without assuming $u_1 > 0$ on $\Omega$.
+This follows from the elementary fact that every hyperplane $\{x \in \R^d : c \cdot x = c_0\}$ ($c \neq 0$) has $d$-dimensional Lebesgue measure zero: hence any continuous nonnegative function on $\R^d$ whose zero set is contained in a single hyperplane has strictly positive $u_1^2$-weighted integral.
+
+\subsection{Weinberger centering on the trace-\texorpdfstring{$d$}{d} spectrahedron}
+\label{sec:weinberger-center}
+
+Let $\mathcal{K}_d := \{S \in \Sym_d(\R) : S \succeq 0,\; \tr S = d\}$ be the compact convex trace-$d$ spectrahedron, and for $\varepsilon \in (0, 1)$ let $\mathcal{K}_{d,\varepsilon} := \{S \in \mathcal{K}_d : S \succeq \varepsilon I_d\}$.
+Every $S \in \mathcal{K}_d$ has a unique symmetric positive semidefinite square root $B(S) = S^{1/2}$, continuous on $\mathcal{K}_d$.
+For any $S \in \mathcal{K}_d$, define the convex Weinberger potential functional
+\[
+J_S(b) := \int_{\R^d} \Phi_d(\sigma B(S) x - b)\, u_1(x)^2\, dx \qquad (b \in \R^d).
+\]
+By Proposition~\ref{prop:bessel-props}(iii), $J_S \in C^1(\R^d)$ with gradient $\nabla J_S(b) = -\int_{\R^d} F_d(\sigma B(S) x - b)\, u_1(x)^2\, dx$.
+Since $\Omega \subset B(0, R_\Omega)$ and $\|B(S)\|_{\mathrm{op}} \le \sqrt{d}$, for $|b| > \sigma \sqrt{d} R_\Omega$ every $x \in \Omega$ satisfies $(\sigma B(S) x - b) \cdot b < 0$, which implies $\nabla J_S(b) \cdot b > 0$.
+Thus every minimizer $b$ of $J_S$ lies in the uniform closed ball $\overline{B}(0, \sigma \sqrt{d} R_\Omega)$.
+
+When $S \succ 0$ (so $B(S)$ is invertible), $J_S$ is \emph{strictly} convex: for any distinct $b_1, b_2 \in \R^d$, the directional derivative of $t \mapsto J_S(b_1 + t(b_2 - b_1))$ has integrand whose difference can vanish only where $\sigma B(S) x - b_1$ is collinear with $b_2 - b_1$ (a line of measure zero in $\R^d$).
+Consequently $J_S$ has a unique minimizer $b(S) \in \overline{B}(0, \sigma \sqrt{d} R_\Omega)$, which satisfies the exact centering identity $\int_{\R^d} F_d(\sigma B(S) x - b(S))\, u_1(x)^2\, dx = 0$ and depends continuously on $S \in \mathcal{K}_{d,\varepsilon}$ by closed-graph compactness.
+
+\subsection{Two-dimensional matrix-disk proof}
+\label{sec:iso-2d}
+
+In $d = 2$, $\mathcal{K}_2$ is parameterized explicitly by the closed unit disk $\overline{\mathbb{D}} = \{z = (z_1, z_2) \in \R^2 : z_1^2 + z_2^2 \le 1\}$ via
+\[
+S(z) := \begin{pmatrix} 1 - z_1 & z_2 \\ z_2 & 1 + z_1 \end{pmatrix},
+\qquad
+\det S(z) = 1 - |z|^2.
+\]
+Its symmetric square root $B(z) = S(z)^{1/2}$ admits the closed-form expression
+\[
+B(z) = \frac{1}{\sqrt{2 + 2\sqrt{1 - |z|^2}}} \begin{pmatrix} 1 - z_1 + \sqrt{1 - |z|^2} & z_2 \\ z_2 & 1 + z_1 + \sqrt{1 - |z|^2} \end{pmatrix},
+\]
+which is continuous on $\overline{\mathbb{D}}$ and satisfies $\det B(z) = \sqrt{1 - |z|^2} > 0$ on $|z| < 1$.
+For each $z \in \mathbb{D}$, let $M(z) \in \Sym_2(\R)$ be the centered Gram matrix of $F_2(\sigma B(z) x - b(z))$, and define the traceless covariance deficit
+\[
+\delta_2(z) := \bigl(M_{22}(z) - M_{11}(z),\; 2 M_{12}(z)\bigr) \in \R^2.
+\]
+Then $\delta_2(z) = 0$ if and only if $M(z)$ is a scalar multiple of $I_2$.
+On the boundary $|z| = 1$, $B(z)$ has rank $1$ with range spanned by a single unit vector $e(z) = (\cos\theta, \sin\theta)$ satisfying $S(z) = 2 e(z) e(z)^\top$.
+For any limit sequence $z_n \to z \in \partial \mathbb{D}$ with $b(z_n) \to b_*$, the affine map $\sigma B(z) x - b_*$ takes values in a single affine line parallel to $e(z)$; its orthogonal projection onto $e(z)^\perp$ is constant, and since the centered field has zero $u_1^2$-mean, the orthogonal component of $F_2(\sigma B(z) x - b_*)$ vanishes identically while the parallel component is nonzero on a set of positive $u_1^2$-measure.
+Hence the limit Gram matrix $M_*$ is proportional to $e(z) e(z)^\top$, giving $\delta_2(z_n) \cdot z_n \to \tr(M_* (S(z) - I_2)) = \tr(M_*) > 0$.
+In particular, on a circle $|z| = 1 - \varepsilon$ for sufficiently small $\varepsilon > 0$, $\delta_2(z)$ never points opposite to $z$, so its winding number around the origin is $1$, forcing a zero $z_* \in \mathbb{D}$ with $S_* = S(z_*) \succ 0$.
+Diagonalizing $S_* = U \diag(a_1, a_2) U^\top$ with $U \in SO(2)$ and $0 < a_1 \le a_2$ ($a_1 + a_2 = 2$) and setting $T_* := U^\top B(z_*)$ and $b_* := U^\top b(z_*)$ yields Theorem~\ref{thm:isotropic} for $d = 2$ by $O(2)$-equivariance of $F_2$.
+
+\subsection{Three-dimensional spectrahedral Brouwer proof and boundary repulsion}
+\label{sec:iso-3d}
+
+In $d = 3$, the trace-3 spectrahedron $\mathcal{K}_3$ is five-dimensional (isometric to a compact convex subset of $\R^5$ via the traceless symmetric coordinates).
+To obtain a self-contained proof (and formalization from first principles without external homology libraries), we establish the finite-dimensional Brouwer fixed-point theorem on $[-R, R]^m$ via Kuhn's cubical-simplicial triangulation of $\{0, \dots, M+1\}^m$ and a parity argument on a fixed-point-free door involution, yielding an odd number of panchromatic Kuhn $m$-simplices for every Sperner boundary labeling.
+
+For each $\varepsilon \in (0, 1/2)$, consider the compact convex set $\mathcal{K}_{3,\varepsilon} \subset \mathcal{K}_3$.
+For $S \in \mathcal{K}_{3,\varepsilon}$, let $M(S) \in \Sym_3(\R)$ be the centered Gram matrix of $F_3(\sigma B(S) x - b(S))$, and define the traceless covariance deficit
+\[
+D(S) := M(S) - \frac{\tr M(S)}{3} I_3 \in \Sym_3^0(\R).
+\]
+Let $\Pi_\varepsilon : \Sym_3(\R) \to \mathcal{K}_{3,\varepsilon}$ denote the Frobenius-norm nearest-point projection onto $\mathcal{K}_{3,\varepsilon}$.
+By the five-dimensional Brouwer fixed-point theorem applied to the continuous self-map $S \mapsto \Pi_\varepsilon(S - D(S))$ (extended to a bounding box $[-3, 3]^5$ via $\Pi_\varepsilon$), there exists a fixed point $S_\varepsilon \in \mathcal{K}_{3,\varepsilon}$ satisfying the variational inequality
+\begin{equation}
+\label{eq:var-ineq-3d}
+\langle D(S_\varepsilon),\, Y - S_\varepsilon \rangle_F \ge 0 \qquad \text{for all } Y \in \mathcal{K}_{3,\varepsilon}.
+\end{equation}
+Taking a sequence $\varepsilon_m \to 0^+$ and extracting a convergent subsequence $S_{\varepsilon_m} \to S_* \in \mathcal{K}_3$ and $b(S_{\varepsilon_m}) \to b_0 \in \overline{B}(0, \sigma \sqrt{3} R_\Omega)$, for any $Y \in \mathcal{K}_3$ the perturbed test matrix $Y_m := (1 - \varepsilon_m) Y + \varepsilon_m I_3 \in \mathcal{K}_{3,\varepsilon_m}$ converges to $Y$; passing to the limit in~\eqref{eq:var-ineq-3d} shows that the limit Gram matrix $M_*$ and deficit $D_* := M_* - \frac{\tr M_*}{3} I_3$ satisfy $\langle D_*, Y - S_* \rangle_F \ge 0$ for all $Y \in \mathcal{K}_3$.
+
+\begin{lemma}[Unified boundary repulsion in $\R^3$]
+\label{lem:repulsion-3d}
+The limit matrix $S_*$ is strictly positive definite ($S_* \succ 0$), and hence $D_* = 0$.
+\end{lemma}
+
+\begin{proof}
+Suppose for contradiction that $S_*$ is singular, and let $v \in \R^3$ be a unit vector with $S_* v = 0$, so $B(S_*) v = 0$.
+Choose the test matrix $Y := 3 v v^\top \in \mathcal{K}_3$.
+Because $B(S_*)$ has range orthogonal to $v$, the affine image $\sigma B(S_*) x - b_0$ lies in a single affine hyperplane perpendicular to $v$; thus $v \cdot (\sigma B(S_*) x - b_0) = -v \cdot b_0$ is constant on $\Omega$.
+Since $\int_{\R^3} F_3(\sigma B(S_*) x - b_0)\, u_1(x)^2\, dx = 0$ and $\psi_3 > 0$, we must have $v \cdot b_0 = 0$, so $v \cdot F_3(\sigma B(S_*) x - b_0) = 0$ identically on $\Omega$, and therefore $v^\top M_* v = 0$.
+On the other hand, since $\tr S_* = 3$, the image of $B(S_*)$ has dimension at least $1$, so the zero set of $x \mapsto \sigma B(S_*) x - b_0$ is contained in a hyperplane of measure zero; hence $\tr M_* = \int_{\R^3} |F_3(\sigma B(S_*) x - b_0)|^2 u_1^2\, dx > 0$.
+Furthermore, since $S_*$ is symmetric positive semidefinite with $S_* \neq 0$ and $B(S_*)$ has the same range as $S_*$, the function $x \mapsto F_3(\sigma B(S_*) x - b_0)^\top S_* F_3(\sigma B(S_*) x - b_0)$ is nonnegative and vanishes only when $S_*(\sigma B(S_*) x - b_0) = 0$, i.e.\ on a proper affine subspace of measure zero.
+Therefore $\tr(M_* S_*) > 0$.
+Substituting $Y = 3 v v^\top$ into the limit variational inequality gives
+\[
+0 \le \langle D_*, 3 v v^\top - S_* \rangle_F
+= 3 v^\top M_* v - \tr(M_* S_*) - \frac{\tr M_*}{3}(\tr(3 v v^\top) - \tr S_*)
+= -\tr(M_* S_*) < 0,
+\]
+a contradiction.
+Thus $S_* \succ 0$ lies in the relative interior of $\mathcal{K}_3$: for every $H \in \Sym_3^0(\R)$ and sufficiently small $|\tau| > 0$, both $S_* \pm \tau H \in \mathcal{K}_3$, so $\langle D_*, \pm H \rangle_F \ge 0$, forcing $D_* = 0$.
+\end{proof}
+
+Sorting the positive eigenvalues of $S_*$ as $0 < a_1 \le a_2 \le a_3$ ($a_1 + a_2 + a_3 = 3$) and choosing an orthonormal eigenbasis $U \in SO(3)$ (flipping one column sign if needed so $\det U = +1$) gives $T_* := U^\top B(S_*)$ and $b_* := U^\top b_0$, completing Theorem~\ref{thm:isotropic} for $d = 3$.
+
+\section{Anisotropic Barta and Divergence-Flux Reduction}
+\label{sec:barta}
+
+Fix $d \in \{2, 3\}$ and the diagonalized isotropic-mass trial data $(a, T_*, b_*)$ from Theorem~\ref{thm:isotropic}, with $0 < a_1 \le \cdots \le a_d$, $\sum_{i=1}^d a_i = d$, and $T_* T_*^\top = \diag(a_1, \dots, a_d)$.
+Let $y = \sigma T_* x - b_*$ be the affine coordinate change, and let $v(y) := u_1((\sigma T_*)^{-1}(y + b_*))$ be the pushforward ground state.
+By the chain rule,
+\[
+\sum_{k=1}^d |\nabla_x (F_d(\sigma T_* x - b_*))_k|^2 = \sigma^2 \sum_{i=1}^d a_i \bigl|\partial_{y_i} F_d(y)\bigr|^2.
+\]
+Hence, changing variables in~\eqref{eq:rescaled-deficit} (which multiplies by the constant Jacobian $(\sigma^d \det T_*)^{-1} > 0$), Theorems~\ref{thm:main-2d} and~\ref{thm:main-3d} reduce to proving the rescaled anisotropic energy inequality
+\begin{equation}
+\label{eq:aniso-energy}
+\int_{\R^d} Q_a(y)\, v(y)^2\, dy \le 0,
+\qquad
+Q_a(y) := \sum_{i=1}^d a_i \bigl|\partial_{y_i} F_d(y)\bigr|^2 - \Delta_d |F_d(y)|^2.
+\end{equation}
+Meanwhile, pushing forward the weak ground-state eigenvalue equation on $\Omega$ under $y = \sigma T_* x - b_*$ shows that $v$ solves the anisotropic weak eigenvalue equation
+\begin{equation}
+\label{eq:aniso-pde}
+\int_{\Omega'} \sum_{i=1}^d a_i (\partial_{y_i} v)(\partial_{y_i} \varphi)\, dy
+= \mu_d^2 \int_{\Omega'} v \varphi\, dy
+\qquad \text{for all } \varphi \in H_0^1(\Omega'),
+\end{equation}
+on the transformed open set $\Omega' := \sigma T_* \Omega - b_*$.
+Extending $v$ by zero outside $\Omega'$, the weak identities~\eqref{eq:weak-ground-ibp}--\eqref{eq:weak-div} push forward to the global multiplier identities on $\R^d$: for every bounded $C^1$ multiplier $\phi$ with bounded gradient,
+\[
+\int_{\R^d} \sum_{i=1}^d a_i \bigl(\partial_{y_i}(\phi v)\bigr)^2\, dy
+= \mu_d^2 \int_{\R^d} \phi^2 v^2\, dy + \int_{\R^d} \sum_{i=1}^d a_i (\partial_{y_i} \phi)^2 v^2\, dy,
+\]
+and for every bounded continuous flux field $u : \R^d \to \R^d$ that is piecewise $C^1$ with bounded weak divergence,
+\[
+\int_{\R^d} \Bigl(\sum_{i=1}^d \partial_{y_i} u_i \cdot v^2 + 2 v \sum_{i=1}^d u_i \partial_{y_i} v\Bigr)\, dy = 0.
+\]
+(Note that the zero-extended function $v$ does \emph{not} satisfy $-\sum_i a_i \partial_{y_i}^2 v = \mu_d^2 v$ distributionally across $\partial \Omega'$ because of boundary flux terms; the proof uses only the weak equation~\eqref{eq:aniso-pde} on $\Omega'$ and the resulting global multiplier identities above.)
+
+\subsection{The piecewise-smooth anisotropic Barta identity}
+\label{sec:piecewise-barta}
+
+To prove~\eqref{eq:aniso-energy} without knowing $v$, we combine an anisotropic generalization of Barta's method for $L_a := \sum_{i=1}^d a_i \partial_{y_i}^2$ with a trace-zero covariance multiplier $c = (c_1, \dots, c_d) \in \R^d$ ($\sum_{i=1}^d c_i = 0$).
+Because the isotropic-mass condition of Theorem~\ref{thm:isotropic}(ii) pushes forward to $\int_{\R^d} (F_d(y))_i^2 v(y)^2\, dy = M'$ for every $i = 1, \dots, d$, any vector $c$ with $\sum_{i=1}^d c_i = 0$ satisfies
+\begin{equation}
+\label{eq:trace-zero-cov}
+\int_{\R^d} \Bigl(\sum_{i=1}^d c_i (F_d(y))_i^2\Bigr) v(y)^2\, dy = M' \sum_{i=1}^d c_i = 0.
+\end{equation}
+Accordingly, define the shifted Barta potential
+\begin{equation}
+\label{eq:barta-potential}
+P_{a,c}(y) := -Q_a(y) + \sum_{i=1}^d c_i (F_d(y))_i^2
+= \Delta_d |F_d(y)|^2 - \sum_{i=1}^d a_i \bigl|\partial_{y_i} F_d(y)\bigr|^2 + \sum_{i=1}^d c_i (F_d(y))_i^2.
+\end{equation}
+Then~\eqref{eq:aniso-energy} is equivalent to $\int_{\R^d} P_{a,c}(y)\, v(y)^2\, dy \ge 0$.
+
+Now let $D \subset \R^d$ be a bounded open support domain (either the unit ball $B_1$ or an axis-aligned ellipsoid $E_R = \{y : \sum_{i=1}^d y_i^2 / R_i^2 < 1\}$ containing $B_1$).
+We consider a weight $w \in C^1(\R^d)$ with $w \ge 0$, $\operatorname{supp} w \subset \overline{D}$, $w > 0$ on $D$, and $w$ piecewise $C^2$ on $D$ (smooth on $B_1$ and on $E_R \setminus \overline{B_1}$ with bounded second derivatives, and vanishing together with $\nabla w$ on $\partial D$), together with a flux field $u = (u_1, \dots, u_d) \in C^0(\R^d; \R^d)$ supported in $\overline{D}$ that vanishes on $\partial D$ and is piecewise $C^1$ on $D$ (smooth on $B_1$ and on $E_R \setminus \overline{B_1}$ with bounded first derivatives, continuous across $\partial B_1$).
+Completing the square in the anisotropic Dirichlet form yields the following positive-sign Barta identity.
+
+\begin{proposition}[Anisotropic piecewise Barta inequality]
+\label{prop:barta-identity}
+Let $w$ and $u = (u_1, \dots, u_d)$ satisfy the piecewise regularity and support conditions above, with $w(y) > 0$ on $D$.
+Define the positive-sign anisotropic Barta operator
+\begin{equation}
+\label{eq:barta-op}
+\mathcal{B}_a^+[w, u](y) :=
+\begin{cases}
+\displaystyle \mu_d^2 w(y) + \sum_{i=1}^d a_i \!\left(\frac{1}{2} \partial_{y_i}^2 w(y) + \partial_{y_i} u_i(y) + \frac{u_i(y)^2}{w(y)}\right) & (y \in D \setminus \partial B_1), \\[12pt]
+0 & (y \notin D).
+\end{cases}
+\end{equation}
+If $\mathcal{B}_a^+[w, u]$ is bounded on $D \setminus \partial B_1$, then for every pushforward weak ground state $v$ of~\eqref{eq:aniso-pde},
+\begin{equation}
+\label{eq:barta-integral}
+\int_{\R^d} \mathcal{B}_a^+[w, u](y)\, v(y)^2\, dy
+= \int_D \sum_{i=1}^d a_i w(y) \left(\partial_{y_i} v(y) - \frac{u_i(y)}{w(y)} v(y)\right)^2 dy \ge 0.
+\end{equation}
+Consequently, if there exists a trace-zero vector $c \in \R^d$ ($\sum_{i=1}^d c_i = 0$) such that
+\begin{equation}
+\label{eq:pointwise-barta}
+P_{a,c}(y) - \mathcal{B}_a^+[w, u](y) \ge 0 \qquad \text{for all } y \in \R^d \setminus \partial B_1,
+\end{equation}
+then $\int_{\R^d} Q_a(y)\, v(y)^2\, dy = -\int_{\R^d} P_{a,c}(y)\, v(y)^2\, dy \le -\int_{\R^d} \mathcal{B}_a^+[w, u](y)\, v(y)^2\, dy \le 0$.
+\end{proposition}
+
+\begin{proof}[Proof outline]
+By the weak ground-state multiplier identity on $\Omega'$ (applied via bounded piecewise-$C^1$ truncations of $w$ and dominated convergence across the measure-zero seam $\partial B_1$ and $\partial D$), we have
+\[
+\int_D \Bigl(\mu_d^2 w + \frac{1}{2} \sum_{i=1}^d a_i \partial_{y_i}^2 w\Bigr) v^2\, dy
+= \int_D \sum_{i=1}^d a_i w (\partial_{y_i} v)^2\, dy.
+\]
+Similarly, since $u \in C^0(\R^d; \R^d)$ is piecewise $C^1$ on $D$ and vanishes on $\partial D$ (so interior jumps across $\partial B_1$ cancel by continuity of $u$), the divergence identity for $a_i u_i$ gives
+\[
+\int_D \sum_{i=1}^d a_i (\partial_{y_i} u_i)\, v^2\, dy
+= -2 \int_D \sum_{i=1}^d a_i u_i v\, \partial_{y_i} v\, dy.
+\]
+Adding these two identities and then adding $\int_D \sum_{i=1}^d a_i \frac{u_i^2}{w} v^2\, dy$ to both sides completes the square and yields~\eqref{eq:barta-integral}.
+Multiplying~\eqref{eq:pointwise-barta} by $v(y)^2 \ge 0$, integrating over $\R^d$ (ignoring the Lebesgue-null sphere $\partial B_1$), and invoking~\eqref{eq:trace-zero-cov} gives $\int_{\R^d} Q_a v^2\, dy \le 0$.
+\end{proof}
+
+Notice what happens outside $D$: on $|y| \ge 1$, $|F_d(y)|^2 = 1$ and $F_d(y) = y/|y|$, so
+\[
+-Q_a(y) = \Delta_d - \sum_{i=1}^d a_i \frac{|y|^2 - y_i^2}{|y|^4} = \Delta_d - \frac{d - \sum_{i=1}^d a_i \hat{y}_i^2}{|y|^2},
+\]
+where $\hat{y} = y/|y| \in S^{d-1}$.
+Since $\Delta_2 = j_{1,1}^2 - j_{0,1}^2 \approx 8.89878$ and $\Delta_3 = j_{3/2,1}^2 - \pi^2 \approx 10.32112$, the unshifted exterior potential satisfies $-Q_a(y) \ge \Delta_d - \frac{d - a_1}{|y|^2} > 0$ strictly everywhere on $|y| \ge 1$ (since $2 < 8.898$ and $3 < 10.321$).
+Outside the support $\R^d \setminus D$, we certify $P_{a,c}(y) \ge 0$ algebraically (so~\eqref{eq:pointwise-barta} holds automatically there, as $\mathcal{B}_a^+[w, u] = 0$).
+Why, then, do we still need outer-ellipse ($d=2$) and outer-ellipsoid ($d=3$) witnesses when $a_1$ is small?
+Because on $B_1$ itself, the boundary condition $w = 0, \nabla w = 0, u = 0$ on $\partial B_1$ forces the Barta operator near $\partial B_1$ to match the radial unit-ball geometry, which becomes too tight when $a_1 \ll 1$ and $a_d$ is large.
+Extending the support of $(w, u)$ into an elongated ellipse/ellipsoid $E_R \supset B_1$ moves the zero-weight/zero-flux boundary condition outward to $\partial E_R$, where the unshifted exterior margin $-Q_a(y)$ is larger; on the outer shell $E_R \setminus \overline{B_1}$ itself, $P_{a,c}(y)$ need not remain pointwise positive when $c$ has large negative entries (for instance, along the $y_1$-axis in Slab~6), and we instead certify the full Barta deficit $P_{a,c}(y) - \mathcal{B}_a^+[w, u](y) \ge 0$ while certifying $P_{a,c}(y) \ge 0$ outside $E_R$.
+
+\subsection{Exact \texorpdfstring{$O(h^0)$}{O(h0)} and \texorpdfstring{$O(h^1)$}{O(h1)} cancellation near isotropy}
+\label{sec:oh2}
+
+At the isotropic point $a = \mathbf{1} := (1, \dots, 1)$ with $c = 0$, let $\phi_0(y) := S_0^{(d)}(\mu_d^2 |y|^2 / 4)$ be the unit-ball Dirichlet ground state, and define the isotropic baseline weight and flux on $t = |y|^2 < 1$:
+\[
+w_0(y) := 1 - |F_d(y)|^2 = (1 - t)^2 H_{w_0}(t),
+\qquad
+u_0(y) := w_0(y)\, \frac{\nabla \phi_0(y)}{\phi_0(y)} = 2 (1 - t) K_0(t)\, y,
+\]
+where $H_{w_0}(t) = (1 - t \psi_d(t)^2)/(1 - t)^2 > 0$ and $K_0(t) = H_{w_0}(t) \cdot (1 - t)\phi_0'(t)/\phi_0(t)$ extend smoothly to $t \in [0, 1]$.
+Because $\phi_0$ solves $-\Delta \phi_0 = \mu_d^2 \phi_0$ and each component of $F_d \phi_0$ is a second Dirichlet eigenfunction of the unit ball with eigenvalue $\nu_d^2 = \mu_d^2 + \Delta_d$, a direct computation shows that at $a = \mathbf{1}$ and $c = 0$,
+\[
+\mathcal{B}_{\mathbf{1}}^+[w_0, u_0](y) = P_{\mathbf{1}, 0}(y) = -Q_{\mathbf{1}}(y) \qquad \text{identically for all } y \in B_1.
+\]
+Now perturb $a = \mathbf{1} + h \hat{\eta}$ where $\sum_{i=1}^d \hat{\eta}_i = 0$ and $h > 0$ is the scalar anisotropy radius (namely $h = 1 - a_1$ in $d = 2$ and $h = p + q = 1 - a_1$ in $d = 3$).
+Because $w_0, u_0, F_d$ are radially symmetric, the $O(h^1)$ variation of $P_{a,c}(y) - \mathcal{B}_a^+[w_0, u_0](y)$ is a pure spherical harmonic of degree $2$ (linear in $\sum_{i=1}^d \hat{\eta}_i y_i^2$).
+By choosing the first-order trace-zero multiplier $c = h c^{(1)} + h^2 c^{(2)}$ together with a radial-times-harmonic perturbation
+\[
+w(y) = w_0(y) + h (1 - t)^2 \sum_{i=1}^d \hat{\eta}_i y_i^2\, \widetilde{P}_1(t) + h^2\, \delta w_2(y),
+\qquad
+u_i(y) = u_{0,i}(y) + h (1 - t)\, \delta u_{1,i}(y) + h^2\, \delta u_{2,i}(y),
+\]
+the $O(h^0)$ and $O(h^1)$ terms of $P_{a,c}(y) - \mathcal{B}_a^+[w, u](y)$ cancel \emph{identically} (using the Bessel ODE for $\phi_0$).
+(In $d = 3$, $\widetilde{P}_1 = P_1$ directly; in $d = 2$, where $\hat{\eta} = (-1, 1)$ so $\sum \hat{\eta}_i y_i^2 = y_2^2 - y_1^2 = -(x - z)$, the 2D certificate parameterizes the angular harmonic by $q := x - z$ and stores $P_1(t) := -\widetilde{P}_1(t)$, so the first-order weight perturbation is $+h(1 - t)^2 (x - z) P_1(t)$.)
+Dividing the remaining pointwise inequality $P_{a,c}(y) - \mathcal{B}_a^+[w, u](y) \ge 0$ by $h^2 > 0$ eliminates the vanishing-margin singularity at $h = 0$ completely, yielding a strictly positive margin uniformly down to $h = 0$.
+
+\section{Planar 9-Slab Rational Certificate Architecture (\texorpdfstring{$d = 2$}{d = 2})}
+\label{sec:cert-2d}
+
+In dimension $d = 2$, the ordered positive anisotropy eigenvalues with $a_1 + a_2 = 2$ are
+\[
+a_1 = 1 - h, \qquad a_2 = 1 + h, \qquad h \in [0, 1).
+\]
+The trace-zero covariance multiplier has a single scalar degree of freedom $c = (\alpha, -\alpha)$, contributing $\alpha\bigl((F_2(y))_1^2 - (F_2(y))_2^2\bigr)$ to $P_{a,c}$.
+Using squared coordinates $(x, z) := (y_1^2, y_2^2) \in [0, \infty)^2$ and $t := x + z = |y|^2$, all even-symmetric quantities in $y_1, y_2$ become functions of $(x, z)$ alone.
+We partition the closed anisotropy interval $[0, 1]$ into $9$ rational slabs $[h_a, h_b] \subset [0, 1]$ with common denominator $h_{\mathrm{den}} = 200$, as summarized in Table~\ref{tab:slabs-2d}.
+All polynomial and multiplier coefficients in the certificate are exact dyadic rationals with common denominator $2^{30} = 1{,}073{,}741{,}824$ (except four fixed $O(h)$ baseline coefficients in Slab~0 stored with denominator $c_{p1,\mathrm{den}} = 100$), stored in the shifted Chebyshev basis $T_k(2v - 1)$ on $[0, 1]$ (for bivariate polynomials in $(x, z)$ or normalized ellipse coordinates) or the monomial basis in $t$ (for univariate radial profiles).
+
+\begin{table}[htbp]
+\centering
+\caption{The $9$-slab rational partition of $h \in [0, 1]$ for Theorem~\ref{thm:main-2d} (denominator $h_{\mathrm{den}} = 200$; free polynomial degrees shown).}
+\label{tab:slabs-2d}
+\footnotesize
+\begin{tabular}{@{}clllc@{}}
+\toprule
+Slab & Regime & $h$ (in $1/200$) & Support & Free polynomial degrees \\
+\midrule
+$0$ & Regime~I ($O(h^2)$ disk) & $[0, 36]$ & Disk $B_1$ & $\deg P_2 = 4,\; \deg K_2 = 6,\; \deg P_{A,\mathrm{sub}} = 4$ ($P_A$: $5$) \\
+$1$ & Regime~II (disk) & $[36, 56]$ & Disk $B_1$ & $\deg P_w = 4,\; \deg P_{u_i} = 7$ \\
+$2$ & Regime~II (disk) & $[56, 84]$ & Disk $B_1$ & $\deg P_w = 4,\; \deg P_{u_i} = 7$ \\
+$3$ & Regime~II (disk) & $[84, 116]$ & Disk $B_1$ & $\deg P_w = 4,\; \deg P_{u_i} = 7$ \\
+$4$ & Regime~II (disk) & $[116, 146]$ & Disk $B_1$ & $\deg P_w = 4,\; \deg P_{u_i} = 7$ \\
+$5$ & Regime~II (disk) & $[146, 170]$ & Disk $B_1$ & $\deg P_w = 4,\; \deg P_{u_i} = 7$ \\
+$6$ & Regime~II (ellipse) & $[170, 181]$ & $E(11/4,\, 28/25)$ & $\deg P_E = 5,\; \deg P_{u_i} = 7$ \\
+$7$ & Regime~II (ellipse) & $[181, 191]$ & $E(149/50,\, 28/25)$ & $\deg P_E = 5,\; \deg P_{u_i} = 7$ \\
+$8$ & Regime~II (ellipse) & $[191, 200]$ & $E(159/50,\, 28/25)$ & $\deg P_E = 5,\; \deg P_{u_i} = 7$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Three regimes across \texorpdfstring{$h \in [0, 1)$}{h in [0, 1)}}
+
+\begin{enumerate}[label=\textbf{\arabic*.}]
+\item \emph{Slab~0 ($h \in [0, 36/200]$): $O(h^2)$-divided disk perturbation.}
+On $B_1$, the weight and flux are perturbed around $(w_0, u_0)$ using the $O(h)$ weight correction $+h(1 - t)^2 (x - z) P_1(t)$ (where $P_1$ has degree $3$ with stored coefficients $(38, 3, 72, 31)/100$, denominator $100$), the $O(h)$ flux profile built from the reconstructed degree-$5$ polynomial $P_A(t) = \frac{1}{3} + 2 P_1(1) + (1 - t) P_{A,\mathrm{sub}}(t)$ (free degree-$4$ polynomial $P_{A,\mathrm{sub}}$), and $O(h^2)$ shifted-Chebyshev bivariate corrections $P_2$ ($\deg 4$) for the weight and $K_{2,1}, K_{2,2}$ ($\deg 6$) for the flux, paired with the trace-zero covariance multiplier $\alpha(h) = -h \Delta_2 + h^2 \alpha_2$ where $\alpha_2 = 74{,}195{,}135 / 2^{30}$.
+Because the Slab~0 weight quotient $H_h(t, \xi) := H_{w_0}(t) + h (x - z) P_1(t) + h^2 P_2(x, z)$ (with angular coordinate $\xi \in [0, 1]$ defined by $x = t \xi,\; z = t(1 - \xi)$, taking $\xi = 1/2$ at $t = 0$) itself depends on $h$, Lean bounds it below on $h \in [0, h_1]$ ($h_1 = 36/200$) by the affine lower envelope $H_{\mathrm{aff}}(h, t, \xi) := H_{w_0}(t) + h\bigl((x - z) P_1(t) - h_1 c_0\bigr) \le H_h(t, \xi)$ (using $P_2 + c_0 > 0$).
+Combining exact $O(h^0)$ and $O(h^1)$ cancellation (proved algebraically via the Bessel ODE $4 t \phi_0''(t) + 4 \phi_0'(t) + j_{0,1}^2 \phi_0(t) = 0$) with this lower envelope and quadratic endpoint bounds in $h$ reduces the $O(h^2)$-divided pointwise Barta condition to five strictly positive mode inequalities on $(t, \xi) \in [0, 1) \times [0, 1]$ covering all $h \in (0, 36/200]$.
+
+\item \emph{Slabs~1--5 ($h \in [36/200, 170/200]$): disk-supported Barta witnesses.}
+On each slab $[h_a, h_b]$, the weight is fixed in $(x, z)$ as a Bessel baseline plus a shifted-Chebyshev polynomial perturbation:
+\[
+w(x, z) = c_{w,0}\bigl(1 - t \psi_2(t)^2\bigr) + (1 - t)^2 P_w(x, z)
+= (1 - t)^2 \bigl(c_{w,0} H_{w_0}(t) + P_w(x, z)\bigr),
+\]
+with $\deg P_w \le 4$.
+At each slab endpoint $h \in \{h_a, h_b\}$, the witness specifies a flux field
+\[
+u_1(y) = y_1 (1 - t)\bigl(2 c_{1,0} K_0(t) + P_{u_1}(x, z)\bigr),
+\qquad
+u_2(y) = y_2 (1 - t)\bigl(2 c_{2,0} K_0(t) + P_{u_2}(x, z)\bigr)
+\]
+($\deg P_{u_i} \le 7$) and a trace-zero covariance multiplier $\alpha \in 2^{-30}\Z$.
+To interpolate to any interior $h = (1 - \theta) h_a + \theta h_b$ ($\theta \in [0, 1]$), we interpolate $\alpha(h)$ and the \emph{weighted flux} $J_i(h) := a_i(h) u_i(h)$ affinely:
+\[
+J_i(h) = (1 - \theta) a_i(h_a) u_i^{(a)} + \theta a_i(h_b) u_i^{(b)},
+\qquad
+u_i(h) := \frac{J_i(h)}{a_i(h)}.
+\]
+Because $a_i u_i^2 / w = J_i^2 / (a_i w)$ is \emph{jointly convex} in $(a_i, J_i)$ on $(0, \infty) \times \R$ for fixed $w > 0$ (perspective convexity), while all other terms in $P_{a,c} - \mathcal{B}_a^+[w, u]$ are affine in $(a, c, J)$, certifying the pointwise inequality at the two endpoints $h_a$ and $h_b$ (together with the algebraic exterior bounds on $|y| \ge 1$) implies it for every $h \in [h_a, h_b]$.
+
+\item \emph{Slabs~6--8 ($h \in [170/200, 1)$): elongated ellipse-supported witnesses.}
+For $h \ge 170/200$ ($a_1 \le 3/20$), we enlarge the support to an axis-aligned ellipse $E(R_1, R_2) = \{y : y_1^2/R_1^2 + y_2^2/R_2^2 < 1\}$ with $R_2 = 28/25 = 1.12$ and $R_1 \in \{11/4, 149/50, 159/50\} = \{2.75, 2.98, 3.18\}$.
+Setting $\hat{x} := y_1^2/R_1^2$, $\hat{z} := y_2^2/R_2^2$, and $s := \hat{x} + \hat{z}$, the weight is assembled in two zones: on the outer shell $E(R_1, R_2) \setminus B_1$ it is $w(y) = (1 - s)^2 P_E(\hat{x}, \hat{z})$ ($\deg P_E \le 5$), while on the inner disk $B_1$ ($t < 1$) it adds a $C^1$-matched inner correction:
+\[
+w(y) = (1 - s)^2 P_E(\hat{x}, \hat{z}) + (1 - t)^2\bigl(c_{w,0} H_{w_0}(t) + c_{w,1} + c_{w,2}(x - z)\bigr).
+\]
+Likewise, each endpoint flux combines the outer polynomial term $(1 - s) R_i^{-1} y_i P_{u_i}(\hat{x}, \hat{z})$ ($\deg P_{u_i} \le 7$) with an inner disk correction $(1 - t) y_i \bigl(2 c_{i,0} K_0(t) + c_{i,1} + c_{i,2}(x - z)\bigr)$ on $B_1$, which vanishes on $\partial B_1$ so that $u \in C^0(\R^2; \R^2)$ is piecewise $C^1$ across $\partial B_1$.
+Interior points $h \in [h_a, h_b]$ are again discharged by affine interpolation of $(a, \alpha, J_1, J_2)$ and perspective convexity of $J_i^2 / (a_i w)$.
+Notably, Slab~8 certifies up to the closed degenerate endpoint $h_b = 1$ ($a_1 = 0, a_2 = 2$), where the $i = 1$ flux term vanishes identically ($J_1^{(b)} \equiv 0$), covering all $h \in [191/200, 1)$ uniformly.
+\end{enumerate}
+
+Every pointwise inequality in the 2D certificate predicate is verified over the full continuum by two independent adaptive branch-and-bound interval-arithmetic verifiers using second-order Taylor models (Jet2): a compiled C++20 program using IEEE-754 outward directed rounding (\texttt{FE\_UPWARD}) and an independent Python program using 128-bit FLINT/Arb ball arithmetic.
+
+\section{Three-Dimensional 73-Region Rational Certificate Architecture (\texorpdfstring{$d = 3$}{d = 3})}
+\label{sec:cert-3d}
+
+In dimension $d = 3$, the ordered positive anisotropy eigenvalues $0 < a_1 \le a_2 \le a_3$ with $a_1 + a_2 + a_3 = 3$ are parameterized by the half-open two-dimensional simplex
+\[
+\mathcal{T} := \{(p, q) \in \R^2 : p \ge 0,\; q \ge 0,\; p + q < 1\}
+\]
+via the affine bijection
+\begin{equation}
+\label{eq:pq-param}
+a_1 = 1 - p - q, \qquad a_2 = 1 + \frac{p}{2} - q, \qquad a_3 = 1 + \frac{p}{2} + 2 q.
+\end{equation}
+Here $(p, q) = (0, 0)$ is the isotropic ball $(1, 1, 1)$, the edge $q = 0$ corresponds to prolate-type triples $(1 - p, 1 + p/2, 1 + p/2)$, the edge $p = 0$ corresponds to oblate-type triples $(1 - q, 1 - q, 1 + 2q)$, and the hypotenuse $p + q = 1$ is the degenerate boundary $a_1 = 0$.
+
+We partition $\mathcal{T}$ into $73$ rational regions (Table~\ref{tab:regions-3d}) with dyadic coefficient denominator $2^{20} = 1{,}048{,}576$:
+\begin{enumerate}[label=\textbf{\arabic*.}]
+\item \emph{Regime~I corner ($0 \le p + q \le 1/8$, 1 region).}
+Writing $h := p + q \in (0, 1/8]$ and parameterizing the angular direction along the simplex by $\theta := q/h \in [0, 1]$, we perturb around the 3D unit-ball isotropic baseline $(w_0, u_0)$ with an exact $O(h)$ spherical-harmonic correction (cancelling both $O(h^0)$ and $O(h^1)$ deficits identically via the 3D spherical-Bessel ODE) and $O(h^2)$ free radial polynomial corrections of degree $\le 4$ (yielding a reconstructed degree-$5$ polynomial $P_A$).
+Dividing by $h^2$ produces a strictly positive finite-margin inequality across all $(p, q)$ with $0 < p + q \le 1/8$.
+
+\item \emph{Unit-ball trapezoid mesh ($42$ triangles, $p + q \in [1/8, 3/4]$).}
+On each rational triangle $T_m \subset \mathcal{T}$ with vertices $v^{(0)}, v^{(1)}, v^{(2)}$ (stored with denominator $16$ on $12$ triangles and $8$ on $30$ triangles, hence on the common $1/16$ lattice), we construct a unit-ball Barta witness supported on $B_1$ using degree-$\le 3$ trivariate polynomials in squared coordinates $e = (y_1^2, y_2^2, y_3^2)$ ($20$ monomials): a common triangle weight
+\[
+w(e) = c_{w,0}\bigl(1 - t \psi_3(t)^2\bigr) + (1 - t)^2 P_w(e)
+= (1 - t)^2\bigl(c_{w,0} H_{w_0}^{(3)}(t) + P_w(e)\bigr)
+\]
+(with $t = e_1 + e_2 + e_3$), three vertex trace-zero covariance multipliers $c^{(\ell)} = (g_1^{(\ell)}, g_2^{(\ell)}, -g_1^{(\ell)} - g_2^{(\ell)}) \in (2^{-20}\Z)^3$ ($\ell \in \{0, 1, 2\}$), and three vertex \emph{weighted} flux fields
+\[
+J_k^{(\ell)}(y) = y_k (1 - t)\bigl(2 c_{k,0}^{(\ell)} K_0^{(3)}(t) + P_k^{(\ell)}(e)\bigr)
+\qquad (k \in \{1, 2, 3\}),
+\]
+with $J_k^{(\ell)} \equiv 0$ (flux block deactivated) whenever $a_k^{(\ell)} = 0$.
+At any convex combination $(p, q) = \sum_{\ell=0}^2 \lambda_\ell v^{(\ell)} \in T_m$, we set $c = \sum_\ell \lambda_\ell c^{(\ell)}$, $J_k = \sum_\ell \lambda_\ell J_k^{(\ell)}$, and $u_k := J_k / a_k$.
+By joint perspective convexity of $(a_k, J_k) \mapsto J_k^2 / (a_k w)$ and affinity of the remaining terms in $(a, c, J)$, certifying the pointwise interior and algebraic exterior inequalities at the three vertices of $T_m$ implies them throughout $T_m$.
+
+\item \emph{Two-zone outer-ellipsoid trapezoid mesh ($30$ triangles, $p + q \in [5/8, 1]$).}
+Near the degenerate hypotenuse $p + q \to 1^-$ (where $a_1 \to 0^+$), we enlarge the support to an axis-aligned ellipsoid $E_R = \{y \in \R^3 : \sum_{k=1}^3 y_k^2 / R_k^2 < 1\}$ with rational semi-axes $R_k \ge 17/16$ (denominator $16$, triangle vertices stored with denominator $8$).
+Setting $\hat{e} := (y_1^2/R_1^2, y_2^2/R_2^2, y_3^2/R_3^2)$ and $s := \hat{e}_1 + \hat{e}_2 + \hat{e}_3$, the common weight is $w(y) = (1 - s)^3 P_w(\hat{e})$ on the outer shell $E_R \setminus B_1$ and $w(y) = (1 - s)^3 P_w(\hat{e}) + c_{w,0}(1 - t\psi_3(t)^2)$ on the inner ball $B_1$ (making $w \in C^1(\R^3)$ piecewise $C^2$).
+Similarly, each active vertex weighted flux combines the outer polynomial term $(1 - s)^2 y_k P_k^{(\ell)}(\hat{e})$ with the inner ball term $2 c_{k,0}^{(\ell)} y_k u_0^{(3)}(t)$ on $B_1$ (where $u_0^{(3)}(t) = (1 - t) K_0^{(3)}(t)$ vanishes on $\partial B_1$, so $J_k^{(\ell)} \in C^0(\R^3)$ is piecewise $C^1$ across $\partial B_1$), and is deactivated ($J_k^{(\ell)} \equiv 0$) whenever $a_k^{(\ell)} = 0$ on the closed hypotenuse $p + q = 1$.
+Certifying all three vertices of each triangle (with the same perspective-convex interpolation of $(a, c, J)$) discharges the entire remaining portion of $\mathcal{T}$.
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\caption{The $73$-region rational partition of the ordered 3D anisotropy simplex $\mathcal{T} = \{p \ge 0,\; q \ge 0,\; p + q < 1\}$ for Theorem~\ref{thm:main-3d} (coefficient denominator $2^{20} = 1{,}048{,}576$).}
+\label{tab:regions-3d}
+\footnotesize
+\begin{tabular}{@{}llccc@{}}
+\toprule
+Zone & Region type & Count & $p + q$ range & Free polynomial basis \\
+\midrule
+Regime~I & $O(h^2)$ unit-ball corner & $1$ & $[0, 1/8]$ & 1D radial ($\deg \le 4$; $P_A$ of $\deg 5$) \\
+Regime~II (ball) & Ball mesh triangles & $42$ & $[1/8, 3/4]$ & 3D ($\deg \le 3$, 20 terms) \\
+Regime~II (outer) & Outer-ellipsoid triangles & $30$ & $[5/8, 1]$ & 3D ($\deg \le 3$, 20 terms) \\
+\midrule
+Total & Full cover of $\mathcal{T}$ & $73$ & $[0, 1]$ & Dual interval certified \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+All $73$ regions are certified over the full continuum by two independent verifiers: a compiled C++20 program using IEEE-754 outward directed rounding (\texttt{FE\_UPWARD}), and a completely independent pure-Python 3.12 standard-library verifier using 160-bit exact dyadic integer interval arithmetic and Bernstein polynomial subdivision (requiring no third-party numerical libraries).
+
+\section{Formalization, Certificate Verification, and Trust Boundary}
+\label{sec:formalization}
+
+The entire analytical proof of Sections~\ref{sec:framework}--\ref{sec:cert-3d}---including the Bessel and spherical-Bessel $C^1$ trial calculus, the 2D matrix-disk and 3D 5D-Brouwer isotropic-mass existence theorems, the piecewise-smooth anisotropic Barta reduction, and the exact encoding of both finite rational certificates---is formally verified in Lean~4 (\texttt{leanprover/lean4:v4.35.0}) over Mathlib in the public repository pinned at commit \texttt{0e2cddb0db242aac47ae8b07b32b0bf5e278ffe0}:
+\begin{center}
+\url{https://github.com/tomato414941/truth-mines/tree/0e2cddb0db242aac47ae8b07b32b0bf5e278ffe0}
+\end{center}
+The companion ancillary directory \texttt{anc/} packaged with this manuscript contains the exact byte-identical rational certificate data files and standalone Python interval verifiers for both dimensions together with a SHA-256 manifest (\texttt{anc/manifest.yaml}), while the dual C++20 verifiers and declarative TOML manifests are archived at the pinned commit above.
+
+\subsection{Lean~4 architecture, codebase metrics, and axiom audit}
+\label{sec:lean-arch}
+
+The formalization spans $19$ Lean~4 modules totalling $30{,}014$ lines of code ($10$ modules / $12{,}540$ lines under \texttt{TruthMines/PPWEigenvalueSumConjecture/} for $d = 2$, and $9$ modules / $17{,}474$ lines under \texttt{TruthMines/PPWEigenvalueSumConjecture3D/} for $d = 3$).
+Table~\ref{tab:lean-map} records the correspondence between the mathematical components of this paper and the machine-checked Lean~4 modules and fully qualified declarations (note that the Lean namespaces are \texttt{TruthMines.PPWEigenvalueSumConjecture} and \texttt{TruthMines.PPWEigenvalueSumConjecture3D}, without \texttt{.Main}).
+
+\begin{table}[htbp]
+\centering
+\caption{Exact correspondence between mathematical results, Lean~4 modules, and fully qualified declarations at pinned commit \texttt{0e2cddb0db242aac47ae8b07b32b0bf5e278ffe0}.}
+\label{tab:lean-map}
+\footnotesize
+\begin{tabular}{@{} >{\raggedright\arraybackslash}p{0.25\textwidth} >{\raggedright\arraybackslash}p{0.31\textwidth} >{\raggedright\arraybackslash}p{0.38\textwidth} @{}}
+\toprule
+Lean~4 module(s) & Fully qualified declaration(s) & Verified mathematical content \\
+\midrule
+\texttt{PPWEigenvalueSum\allowbreak Conjecture/Main.lean} & \texttt{TruthMines.PPWEigenvalue\allowbreak SumConjecture.planar\us ppw\us\allowbreak eigenvalue\us sum\us conjecture} & Theorem~\ref{thm:main-2d}: $(\lambda_2 + \lambda_3)/\lambda_1 \le 2 K_2$ for any \texttt{DirichletFirst3Spectrum $\Omega$}, assuming \texttt{PlanarPPWBartaCoverHolds}. \\
+\texttt{PPWEigenvalueSum\allowbreak Conjecture/Main.lean} & \texttt{TruthMines.PPWEigenvalue\allowbreak SumConjecture.planarPayne\allowbreak PolyaWeinbergerDiskSum\allowbreak Conjecture\us of\us certificate} & Discharges the open conjecture statement in \texttt{DirichletEigenvalueRatioBounds.\allowbreak Questions} without assuming $\lambda_2/\lambda_1 \le K_2$. \\
+\texttt{BesselQuotientCalculus}, \texttt{WeinbergerIsotropicMass} & (under \texttt{PPWEigenvalue\allowbreak SumConjecture}) & Proposition~\ref{prop:bessel-props} ($d=2$), Theorem~\ref{thm:isotropic} ($d=2$), 2D matrix-disk parameterization, and $SO(2)$ diagonalization. \\
+\texttt{PiecewiseBartaCalculus}, \texttt{DiskBartaWitness}, \texttt{EllipseBartaWitness}, \texttt{CertificateData}, \texttt{AnisotropicBartaReduction} & \texttt{PlanarPPWBartaCoverHolds} & Proposition~\ref{prop:barta-identity} ($d=2$), $O(h^2)$ cancellation, and 1-to-1 reduction from the $9$-slab certificate to~\eqref{eq:aniso-energy}. \\
+\midrule
+\texttt{PPWEigenvalueSum\allowbreak Conjecture3D/Main.lean} & \texttt{TruthMines.PPWEigenvalue\allowbreak SumConjecture3D.three\us dim\us\allowbreak ppw\us eigenvalue\us sum\us conjecture} & Theorem~\ref{thm:main-3d}: $(\lambda_2 + \lambda_3 + \lambda_4)/\lambda_1 \le 3 K_3$ for any \texttt{DirichletFirst4Spectrum3D $\Omega$}, assuming \texttt{ThreeDimPPWBartaCoverHolds}. \\
+\texttt{SphericalBessel\allowbreak Quotient3D}, \texttt{BrouwerFixedPoint5D}, \texttt{Weinberger\allowbreak IsotropicMass3D} & (under \texttt{PPWEigenvalue\allowbreak SumConjecture3D}) & Proposition~\ref{prop:bessel-props} ($d=3$), Kuhn cubical Sperner parity + 5D Brouwer fixed-point theorem, Lemma~\ref{lem:repulsion-3d}, and Theorem~\ref{thm:isotropic} ($d=3$). \\
+\texttt{PiecewiseBarta3D}, \texttt{WitnessRegularity3D}, \texttt{CertificateData3D}, \texttt{AnisotropicBarta\allowbreak Reduction3D} & \texttt{ThreeDimPPW\allowbreak BartaCoverHolds} & Proposition~\ref{prop:barta-identity} ($d=3$), $O(h^2)$ cancellation, and 1-to-1 reduction from the $73$-region certificate to~\eqref{eq:aniso-energy}. \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Building both entry-point targets (\texttt{lake build} on \nolinkurl{TruthMines.PPWEigenvalueSumConjecture.Main} and \nolinkurl{TruthMines.PPWEigenvalueSumConjecture3D.Main}) succeeds cleanly, and the compiled audit (\texttt{tools/verify\us lean.py --compiled --require-compiled}) passes on all $19$ modules with zero errors, zero \texttt{sorry}, zero \texttt{native\us decide}, and zero custom axioms.
+Direct \texttt{\#print axioms} inspection on all three main theorems (\texttt{planar\us ppw\us eigenvalue\us sum\us conjecture}, \texttt{planarPaynePolyaWeinberger\allowbreak DiskSumConjecture\us of\us certificate}, and \texttt{three\us dim\us ppw\us eigenvalue\us sum\us conjecture}) reports strictly the three standard Lean axioms: \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+
+\subsection{Ancillary certificate bundle, SHA-256 checksums, and verification runs}
+\label{sec:anc-bundle}
+
+The ancillary directory \texttt{anc/} packaged with this manuscript contains the four JSON certificate data and Python verifier files (\texttt{anc/2d/certificate\us data.json}, \texttt{anc/2d/verify\us arb.py}, \texttt{anc/3d/certificate\us data.json}, and \texttt{anc/3d/verify\us dyadic.py}) together with \texttt{anc/manifest.yaml}; all four data and script files are byte-identical to the corresponding files under \nolinkurl{certificates/ppw-eigenvalue-sum-conjecture/} and \nolinkurl{certificates/ppw-eigenvalue-sum-conjecture-3d/} at pinned commit \nolinkurl{0e2cddb0db242aac47ae8b07b32b0bf5e278ffe0}.
+The companion C++20 verifiers (\texttt{verify.cpp}) and declarative \texttt{manifest.toml} files reside at the same pinned commit (omitted from \texttt{anc/} to match Hexagon's accepted ancillary file-type policy).
+Table~\ref{tab:sha256} lists all six verified data and verifier files with their locations and SHA-256 digests.
+
+\begin{table}[htbp]
+\centering
+\caption{SHA-256 digests of the certificate data and verifier files (in \texttt{anc/} and at the pinned commit).}
+\label{tab:sha256}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+File path & Location & SHA-256 digest \\
+\midrule
+\texttt{anc/2d/certificate\us data.json} & \texttt{anc/} & \texttt{24320059113332f3ebedfc990ce9e5252b9b6ff3915c99ec1fea9f6c73eba296} \\
+\texttt{anc/2d/verify\us arb.py} & \texttt{anc/} & \texttt{c2c0d3c9674f57c8275f1f9a4bc0091420ed6a3a99af278cdb27d39a4ac38099} \\
+\texttt{2d/verify.cpp} & pinned commit & \texttt{3055917cbd5fb458f5abb528c8c0d5f29acb521366049219c2168fa620041c50} \\
+\texttt{anc/3d/certificate\us data.json} & \texttt{anc/} & \texttt{ab338d3ef99a863e906af3bcb4bbd54b6c7ff806d48f73f88565cd82a12cfaba} \\
+\texttt{anc/3d/verify\us dyadic.py} & \texttt{anc/} & \texttt{6b5c485a70eb4c62e08142d4006864bce743594aa10e2de66d4813287e4e348f} \\
+\texttt{3d/verify.cpp} & pinned commit & \texttt{341007b4d8cf97cca76b6cceea2dbba4ccb1147ffe1fcee51047bcd90d8ec17f} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Both certificate families pass end-to-end under \texttt{tools/verify\us certificates.py --tier standard} ($23/23$ checks passed: $4$ positive continuum certifications and $19$ negative tamper controls, zero errors):
+\begin{itemize}
+\item \textbf{2D:}
+  \texttt{anc/2d/verify\us arb.py} (packaged in \texttt{anc/}, executed under \texttt{python3 -E -B -O} with \texttt{python-flint}, containing zero \texttt{assert} statements) independently certifies the full $9$-slab cover $[0, 1]$ and rejects $4/4$ tampered inputs.
+  \texttt{verify.cpp} (at the pinned commit, compiled with \texttt{g++ -std=c++20 -O3 -frounding-math -ffp-contract=off -Wall -Wextra -Werror}) independently certifies the same $9$-slab cover and rejects $5/5$ tampered inputs (overclaimed $\Delta_2$, dropped slab, and zeroed vector fields on Slabs~0, 4, and~8).
+\item \textbf{3D:}
+  \texttt{anc/3d/verify\us dyadic.py} (packaged in \texttt{anc/}, executed under \texttt{python3 -E -B -O}, pure Python standard library, containing zero \texttt{assert} statements) independently certifies all $73$ regions and rejects $5/5$ tampered inputs.
+  \texttt{verify.cpp} (at the pinned commit, same strict C++20 directed-rounding flags) independently certifies all $73$ regions and rejects $5/5$ tampered inputs (overclaimed $\Delta_3$, dropped triangle, and zeroed flux fields on Regime~I, ball triangle~0, and outer triangle~65).
+\end{itemize}
+Exact standalone replay commands for all four verifiers are documented in \texttt{anc/manifest.yaml}.
+
+\subsection{Explicit trust boundary and provenance}
+\label{sec:trust-boundary}
+
+For complete transparency, the machine-checked proof of Theorems~\ref{thm:main-2d} and~\ref{thm:main-3d} consists of two cleanly separated layers:
+\begin{enumerate}[label=\textup{(\arabic*)}]
+\item \emph{Lean~4 kernel layer:} Every analytical reduction---from the weak Dirichlet spectral axioms (Definition~\ref{def:weak-spec}) through the Bessel/spherical-Bessel $C^1$ calculus, topological isotropic-mass existence, $SO(d)$ diagonalization, piecewise Barta calculus, and exact rational coefficient lookup to the finite pointwise certificate predicates \texttt{PlanarPPWBartaCoverHolds} ($d = 2$) and \texttt{ThreeDimPPWBartaCoverHolds} ($d = 3$)---is verified inside the Lean~4 kernel using only standard axioms.
+\item \emph{External interval-arithmetic certificate layer:} The two predicates \texttt{PlanarPPWBartaCoverHolds} and \texttt{ThreeDimPPWBartaCoverHolds} are \emph{hypotheses} to the Lean main theorems rather than reduced inside the Lean kernel; they are discharged externally by dual independent continuum interval-arithmetic verifiers for each dimension (the standalone Python verifiers \texttt{anc/2d/verify\us arb.py} and \texttt{anc/3d/verify\us dyadic.py} packaged with the rational certificate data in \texttt{anc/}, cross-checked against the C++20 directed-rounding verifiers at the pinned commit), each audited against negative tamper controls and pinned by SHA-256 digests matching the rational arrays embedded in \texttt{CertificateData.lean} and \texttt{CertificateData3D.lean}.
+\end{enumerate}
+
+Finally, regarding attribution: Toru Tanaka acts solely as the human sponsor, project administrator, and submitter of this work.
+No human authorship of the mathematical proof, Lean~4 formalization, numerical certificates, or exposition is claimed, and none of the technical content has been verified or understood by a human prior to submission.
+AI systems (OpenAI Codex, Google Gemini, and Anthropic Claude) were used across proof discovery, Lean~4 formalization, certificate construction, manuscript drafting, and pre-submission cross-vendor auditing.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

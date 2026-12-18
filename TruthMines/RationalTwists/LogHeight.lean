@@ -7,14 +7,14 @@ The primitive triple gives a reduced presentation up to sign. Passing
 to the usual height of a rational number therefore loses at most log 2.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section
 
 namespace RationalTwists
 
-open AbcCounting TruthMines.Core.NumberTheory.Arith
+open TruthMines.Core.NumberTheory.AbcCounting TruthMines.Core.NumberTheory.Arith
 
 private lemma peak_den {t : Signed} {z : ℚ} (ht : Primitive t)
     (hz : z = t.1 / (-(t.2.2 : ℚ))) :

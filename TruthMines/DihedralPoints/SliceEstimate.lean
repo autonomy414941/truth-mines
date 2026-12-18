@@ -4,7 +4,7 @@ import TruthMines.DihedralPoints.PointBijection
 # Uniform asymptotic on each canonical label
 -/
 
-open SquarefulTriples Finset Real
+open TruthMines.Core.NumberTheory.Campana Finset Real
 open scoped Classical
 
 noncomputable section

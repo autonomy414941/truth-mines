@@ -8,7 +8,7 @@ signed labels. Positive m-free integers are unique in their rational
 power class, including when the multiplier has a denominator.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

@@ -2,7 +2,7 @@ import TruthMines.CubicSurfaces.TaxicabLines
 
 /-! # From projective points to ordered positive quadruples -/
 
-open Finset MvPolynomial
+open Finset MvPolynomial TruthMines.Core.NumberTheory.SurfaceSieve
 open scoped Classical
 noncomputable section
 namespace CubicSurfaces

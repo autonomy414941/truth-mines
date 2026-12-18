@@ -1,7 +1,7 @@
 module
 
-public import TruthMines.Core.AntipodalShattering
-public import TruthMines.Core.TolerantPartition
+public import TruthMines.Core.Combinatorics.AntipodalShattering
+public import TruthMines.Core.Geometry.TolerantPartition
 public import Mathlib.Analysis.Convex.Radon
 public import Mathlib.Analysis.Convex.Topology
 public import Mathlib.Analysis.LocallyConvex.Separation

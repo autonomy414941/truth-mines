@@ -17,7 +17,7 @@ set_option autoImplicit false
 
 namespace TruthMines.UnitDistanceDensity2D
 
-open TruthMines.UnitDistanceDensity4D
+open TruthMines.KernelFixedPoint TruthMines.Core.Verification.SignedKernel TruthMines.UnitDistanceDensity4D
 
 noncomputable section
 
@@ -384,7 +384,7 @@ theorem evalJ0SmallHi_sound {zLo : Nat} {x : ℝ} (hx : |x| ≤ 16)
           div_le_div_of_nonneg_right hsq hB_pos.le
       _ = (B_HI : ℝ) * z ^ 2 := by field_simp [hB_pos.ne']
   have hwHi : (B_HI : ℝ) * z ^ 2 ≤ (cdivNat ((zLo + 1) * (zLo + 1)) B_HI : ℝ) := by
-    have hc := cdivNat_ge ((zLo + 1) * (zLo + 1)) (b := B_HI) hB1
+    have hc := div_le_cdivNat ((zLo + 1) * (zLo + 1)) (B_HI) hB1
     rw [Nat.cast_mul, Nat.cast_add, Nat.cast_one] at hc
     have hsq : ((B_HI : ℝ) * z) * ((B_HI : ℝ) * z) ≤ ((zLo : ℝ) + 1) * ((zLo : ℝ) + 1) :=
       mul_le_mul hz_hi hz_hi (by positivity) (by positivity)
@@ -436,52 +436,37 @@ theorem evalJ0SmallHi_sound {zLo : Nat} {x : ℝ} (hx : |x| ≤ 16)
         (B_HI : ℝ) * (z * posHornerReal 3 (z ^ 2) 14 1) := by rw [← hser]; ring
   linarith
 
-private lemma sLeB_sound (a b : SInt) :
-    (sLeB a b = true → a.toReal ≤ b.toReal) ∧ (sLeB a b = false → b.toReal ≤ a.toReal) := by
-  rcases a with ⟨an, am⟩; rcases b with ⟨bn, bm⟩
-  unfold sLeB SInt.toReal
-  cases an <;> cases bn <;> simp only [Bool.false_eq_true, ↓reduceIte]
-  · constructor
-    · intro h; exact_mod_cast Nat.ble_eq.mp h
-    · intro h
-      have hlt : bm < am := by
-        by_contra hge
-        exact Bool.noConfusion (h.symm.trans (Nat.ble_eq.mpr (Nat.le_of_not_lt hge)))
-      exact_mod_cast hlt.le
-  · constructor
-    · intro h
-      simp only [Bool.and_eq_true, Nat.beq_eq] at h
-      rcases h with ⟨rfl, rfl⟩; push_cast; norm_num
-    · intro _; linarith [(by positivity : (0 : ℝ) ≤ am), (by positivity : (0 : ℝ) ≤ bm)]
-  · constructor
-    · intro _; linarith [(by positivity : (0 : ℝ) ≤ am), (by positivity : (0 : ℝ) ≤ bm)]
-    · intro h; exact False.elim (Bool.noConfusion h)
-  · constructor
-    · intro h
-      have hba : (bm : ℝ) ≤ (am : ℝ) := by exact_mod_cast Nat.ble_eq.mp h
-      linarith
-    · intro h
-      have hlt : am < bm := by
-        by_contra hge
-        exact Bool.noConfusion (h.symm.trans (Nat.ble_eq.mpr (Nat.le_of_not_lt hge)))
-      have : (am : ℝ) ≤ (bm : ℝ) := by exact_mod_cast hlt.le
-      linarith
+private lemma sLe_dichotomy (a b : SInt) :
+    (sLe a b = true → a.toReal ≤ b.toReal) ∧ (sLe a b = false → b.toReal ≤ a.toReal) := by
+  refine ⟨sLe_sound, fun h => ?_⟩
+  have hsub := sSub_toReal b a
+  unfold sLe sGeNat at h
+  rcases hba : sSub b a with ⟨sn, sm⟩
+  rw [hba] at h hsub
+  cases sn
+  · dsimp at h
+    rw [Nat.ble_eq.mpr (Nat.zero_le sm)] at h
+    cases h
+  · have hval : ({ neg := true, mag := sm } : SInt).toReal = -(sm : ℝ) := rfl
+    have hsm : (0 : ℝ) ≤ (sm : ℝ) := Nat.cast_nonneg sm
+    rw [hval] at hsub
+    linarith
 
 private lemma sMin2D_le (a b : SInt) :
     (sMin2D a b).toReal ≤ a.toReal ∧ (sMin2D a b).toReal ≤ b.toReal := by
   unfold sMin2D
-  by_cases h : sLeB a b = true
-  · simp [h, (sLeB_sound a b).1 h]
-  · have hf : sLeB a b = false := Bool.eq_false_iff.mpr h
-    simp [hf, (sLeB_sound a b).2 hf]
+  by_cases h : sLe a b = true
+  · simp [h, (sLe_dichotomy a b).1 h]
+  · have hf : sLe a b = false := Bool.eq_false_iff.mpr h
+    simp [hf, (sLe_dichotomy a b).2 hf]
 
 private lemma le_sMax2D (a b : SInt) :
     a.toReal ≤ (sMax2D a b).toReal ∧ b.toReal ≤ (sMax2D a b).toReal := by
   unfold sMax2D
-  by_cases h : sLeB a b = true
-  · simp [h, (sLeB_sound a b).1 h]
-  · have hf : sLeB a b = false := Bool.eq_false_iff.mpr h
-    simp [hf, (sLeB_sound a b).2 hf]
+  by_cases h : sLe a b = true
+  · simp [h, (sLe_dichotomy a b).1 h]
+  · have hf : sLe a b = false := Bool.eq_false_iff.mpr h
+    simp [hf, (sLe_dichotomy a b).2 hf]
 
 theorem checkSqrt1024_sound {tNum1024 s24 : Nat} (h : checkSqrt1024 tNum1024 s24 = true) :
     (s24 : ℝ) ≤ (SHIFT28 : ℝ) * Real.sqrt ((tNum1024 : ℝ) / 1024) ∧
@@ -836,8 +821,7 @@ theorem evalRadius2DLb_sound {qExp : QQuad4} {wExp : Bool × Nat} {e : RadiusEnt
           · exact (sMin2D_le _ _).1.trans (evalJ0SmallLo_sound hx16_le hz_lo hcase)
           · have hlo2 : (zHiA : ℝ) ≤ (B_HI : ℝ) * (x ^ 2 / 4) := by linarith
             exact (sMin2D_le _ _).2.trans (evalJ0SmallLo_sound hx16_le hlo2 hz_hi)
-        have hfl := (sFloorDiv_bounds
-          (sMulNat (sMin2D (evalJ0SmallLo zLoA) (evalJ0SmallLo zHiA)) e.wMag) hB1).1
+        have hfl := sFloorDiv_toReal_le (sMulNat (sMin2D (evalJ0SmallLo zLoA) (evalJ0SmallLo zHiA)) e.wMag) hB1
         rw [sMulNat_toReal] at hfl
         refine hfl.trans ?_
         rw [div_le_iff₀ hB_pos]; unfold radW; rw [hwn]; simp only [Bool.false_eq_true, ↓reduceIte]
@@ -852,8 +836,7 @@ theorem evalRadius2DLb_sound {qExp : QQuad4} {wExp : Bool × Nat} {e : RadiusEnt
           · exact (evalJ0SmallHi_sound hx16_le hz_lo hcase).trans (le_sMax2D _ _).1
           · have hlo2 : (zHiA : ℝ) ≤ (B_HI : ℝ) * (x ^ 2 / 4) := by linarith
             exact (evalJ0SmallHi_sound hx16_le hlo2 hz_hi).trans (le_sMax2D _ _).2
-        have hfl := (sFloorDiv_bounds
-          (sMulNat (sNeg (sMax2D (evalJ0SmallHi zLoA) (evalJ0SmallHi zHiA))) e.wMag) hB1).1
+        have hfl := sFloorDiv_toReal_le (sMulNat (sNeg (sMax2D (evalJ0SmallHi zLoA) (evalJ0SmallHi zHiA))) e.wMag) hB1
         rw [sMulNat_toReal, sNeg_toReal] at hfl
         refine hfl.trans ?_
         rw [div_le_iff₀ hB_pos]; unfold radW; rw [hwn]; simp only [↓reduceIte]
@@ -1268,7 +1251,7 @@ private lemma sumAtZero2D_eq (es : List RadiusEntry2D) (acc : SInt) :
   | cons e rest ih =>
     simp only [sumAtZero2D, ih, sAdd_toReal, List.map_cons, List.sum_cons, mul_zero,
       TruthMines.UnitDistanceDensity4D.besselJ_zero_at_zero, mul_one]
-    have hw : (SInt.mk e.wNeg e.wMag).toReal = radW e := rfl
+    have hw : (⟨e.wNeg, e.wMag⟩ : SInt).toReal = radW e := rfl
     rw [hw]; ring
 
 private lemma evalRadii2DLoop_sound {tNum1024 s24 : Nat}
@@ -1295,13 +1278,10 @@ private lemma evalRadii2DLoop_sound {tNum1024 s24 : Nat}
     · simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte] at heval
       rcases hes e List.mem_cons_self with ⟨_, _, hRS⟩
       have hterm := evalRadius2DLb_sound hRS ht1 htUb hs1 hsq heq rfl
-      rcases hacc' : sAdd acc termE with ⟨ng, mg⟩
-      rw [strictNat_eq] at heval
-      simp only [hacc'] at heval
+      rw [withStrictSInt_eq] at heval
       have hih := evalRadii2DLoop_sound ht1 htUb hs1 hsq rest
-        (fun b hb => hes b (List.mem_cons_of_mem e hb)) ⟨ng, mg⟩ heval rfl
-      have htr : (SInt.mk ng mg).toReal = acc.toReal + termE.toReal := by
-        rw [← hacc', sAdd_toReal]
+        (fun b hb => hes b (List.mem_cons_of_mem e hb)) (sAdd acc termE) heval rfl
+      rw [sAdd_toReal] at hih
       simp only [List.map_cons, List.sum_cons]
       linarith
 
@@ -1425,7 +1405,7 @@ private lemma evalCurv2DLoop_bound {loNum1024 s24 : Nat}
           have hs24_pos : (0 : ℝ) < (s24 : ℝ) := by exact_mod_cast (by omega : 0 < s24)
           have hsqr_pos : 0 < Real.sqrt (radR e) := Real.sqrt_pos.mpr hRS.r_pos
           have hsqlo_pos : 0 < Real.sqrt ((loNum1024 : ℝ) / 1024) := Real.sqrt_pos.mpr hlo_pos
-          have hcdiv := cdivNat_ge (e.curvDecayUb * 1024) (b := s24) hs1
+          have hcdiv := div_le_cdivNat (e.curvDecayUb * 1024) (s24) hs1
           rw [Nat.cast_mul, Nat.cast_ofNat] at hcdiv
           rw [abs_mul, abs_mul, habsW, abs_of_nonneg (sq_nonneg _)]
           calc (e.wMag : ℝ) * (radR e) ^ 2 * |besselJ0Deriv2 (radR e * s)|
@@ -1549,7 +1529,7 @@ private lemma checkProfile2DLoop_sound {c0Minus1 : Nat} {rads : List RadiusEntry
             have hq_le : (curv : ℝ) * ((nextNum : ℝ) / 1024 - (curNum : ℝ) / 1024) ^ 2 / 8 ≤
                 (err1 : ℝ) := by
               rw [hw_eq]
-              have hc := cdivNat_ge (curv * (w * w)) (b := 8388608) (by norm_num)
+              have hc := div_le_cdivNat (curv * (w * w)) (8388608) (by norm_num)
               rw [Nat.cast_mul, Nat.cast_mul, Nat.cast_ofNat] at hc
               have herr1_def : (err1 : ℝ) = (cdivNat (curv * (w * w)) 8388608 : ℝ) + 1 := by
                 change ((cdivNat (curv * (w * w)) 8388608 + 1 : Nat) : ℝ) = _

@@ -23,20 +23,16 @@ set_option autoImplicit false
 
 namespace TruthMines.UnitDistanceDensity3D
 
+open TruthMines.KernelFixedPoint TruthMines.Core.Verification.SignedKernel
+
 noncomputable section
 
-/-! ### `Poly10` Evaluation, Ruffini-Horner Taylor Shift, and Unit-Interval Lower Bound -/
+/-! ### `Poly10` Evaluation, Ruffini–Horner Taylor Shift, and `[-1, 1]` Dyadic Subdivision -/
 
-/-- Real polynomial evaluation `c₀ + c₁ x + ... + c₉ x⁹` of a `Poly10` record. -/
 def Poly10.eval (p : Poly10) (x : ℝ) : ℝ :=
   p.c0.toReal + p.c1.toReal * x + p.c2.toReal * x ^ 2 + p.c3.toReal * x ^ 3 +
   p.c4.toReal * x ^ 4 + p.c5.toReal * x ^ 5 + p.c6.toReal * x ^ 6 +
   p.c7.toReal * x ^ 7 + p.c8.toReal * x ^ 8 + p.c9.toReal * x ^ 9
-
-theorem Poly10.eval_eq_sum (p : Poly10) (x : ℝ) :
-    p.eval x = ∑ m ∈ Finset.range 10, (p.coeff m).toReal * x ^ m := by
-  simp only [Finset.sum_range_succ, Finset.range_zero, Finset.sum_empty, Poly10.coeff, Poly10.eval]
-  ring
 
 theorem zeroPoly10_coeff_toReal (m : Nat) : (zeroPoly10.coeff m).toReal = 0 := by
   rcases m with _ | _ | _ | _ | _ | _ | _ | _ | _ | _ <;>
@@ -46,6 +42,12 @@ theorem addPoly10_coeff_toReal (a b : Poly10) (m : Nat) :
     ((addPoly10 a b).coeff m).toReal = (a.coeff m).toReal + (b.coeff m).toReal := by
   rcases m with _ | _ | _ | _ | _ | _ | _ | _ | _ | _ <;>
     simp [addPoly10, Poly10.coeff, sAdd_toReal]
+
+theorem scalePoly10Homog_eval (p : Poly10) (nSub : Nat) (s : ℝ) :
+    (scalePoly10Homog p nSub).eval ((nSub : ℝ) * s) = (nSub : ℝ) ^ 9 * p.eval s := by
+  unfold scalePoly10Homog Poly10.eval
+  simp only [sMulNat_toReal, powNat_eq, Nat.cast_pow]
+  ring
 
 theorem taylorShiftPoly10_eval (r : Poly10) (c : SInt) (σ : ℝ) :
     (taylorShiftPoly10 r c).eval σ = r.eval (c.toReal + σ) := by
@@ -94,7 +96,7 @@ theorem polyLowerBoundUnit_le (q : Poly10) {σ : ℝ} (hσ : |σ| ≤ 1) :
   have h9 : -|q.c9.toReal| ≤ q.c9.toReal * σ ^ 9 := abs_term_lb q.c9.toReal σ hσ 9
   linarith only [h1, h2, h3, h4, h5, h6, h7, h8, h9]
 
-theorem checkSubdivCells_at {rScaled : Poly10} {nSub target : Nat} :
+private theorem checkSubdivCells_at {rScaled : Poly10} {nSub target : Nat} :
     ∀ {rem k : Nat}, k < rem → checkSubdivCells rScaled nSub target rem = true →
       let ci : SInt := sAdd ⟨true, nSub⟩ ⟨false, 2 * k + 1⟩
       (target : ℝ) ≤ (polyLowerBoundUnit (taylorShiftPoly10 rScaled ci)).toReal
@@ -110,39 +112,15 @@ theorem checkSubdivCells_at {rScaled : Poly10} {nSub target : Nat} :
 theorem checkSubdivCells_sound {pPoly : Poly10} {nSub errTotal : Nat}
     (hnSub : 1 ≤ nSub)
     (hcells :
-      checkSubdivCells
-        ⟨true,
-          sMulNat pPoly.c0 (powNat nSub 9),
-          sMulNat pPoly.c1 (powNat nSub 8),
-          sMulNat pPoly.c2 (powNat nSub 7),
-          sMulNat pPoly.c3 (powNat nSub 6),
-          sMulNat pPoly.c4 (powNat nSub 5),
-          sMulNat pPoly.c5 (powNat nSub 4),
-          sMulNat pPoly.c6 (powNat nSub 3),
-          sMulNat pPoly.c7 (powNat nSub 2),
-          sMulNat pPoly.c8 nSub,
-          pPoly.c9⟩
+      checkSubdivCells (scalePoly10Homog pPoly nSub)
         nSub (Nat.mul (powNat nSub 9) errTotal) nSub = true) :
     ∀ s : ℝ, |s| ≤ 1 → (errTotal : ℝ) ≤ pPoly.eval s := by
   intro s hs
-  let rScaled : Poly10 :=
-    ⟨true,
-      sMulNat pPoly.c0 (powNat nSub 9),
-      sMulNat pPoly.c1 (powNat nSub 8),
-      sMulNat pPoly.c2 (powNat nSub 7),
-      sMulNat pPoly.c3 (powNat nSub 6),
-      sMulNat pPoly.c4 (powNat nSub 5),
-      sMulNat pPoly.c5 (powNat nSub 4),
-      sMulNat pPoly.c6 (powNat nSub 3),
-      sMulNat pPoly.c7 (powNat nSub 2),
-      sMulNat pPoly.c8 nSub,
-      pPoly.c9⟩
+  let rScaled : Poly10 := scalePoly10Homog pPoly nSub
   let N : ℝ := (nSub : ℝ)
   have hN_pos : 0 < N := by dsimp [N]; exact_mod_cast (Nat.pos_of_ne_zero (by omega))
-  have hrScaled_eval : rScaled.eval (N * s) = N ^ 9 * pPoly.eval s := by
-    dsimp [rScaled, N, Poly10.eval]
-    simp only [sMulNat_toReal, powNat_eq, Nat.cast_pow]
-    ring
+  have hrScaled_eval : rScaled.eval (N * s) = N ^ 9 * pPoly.eval s :=
+    scalePoly10Homog_eval pPoly nSub s
   have hs_bounds := abs_le.mp hs
   let x : ℝ := (N * s + N) / 2
   have hx0 : 0 ≤ x := by dsimp [x]; nlinarith only [hN_pos, hs_bounds.1]
@@ -179,13 +157,12 @@ theorem checkSubdivCells_sound {pPoly : Poly10} {nSub errTotal : Nat}
   have hshift_eq : ci.toReal + σ = N * s := by dsimp [σ]; ring
   have hlb := polyLowerBoundUnit_le (taylorShiftPoly10 rScaled ci) hσ_abs
   rw [taylorShiftPoly10_eval, hshift_eq, hrScaled_eval] at hlb
-  have htarget_eq : ((Nat.mul (powNat nSub 9) errTotal : Nat) : ℝ) = N ^ 9 * (errTotal : ℝ) := by
-    simp only [nat_mul_def, powNat_eq, Nat.cast_mul, Nat.cast_pow]
-    rfl
-  rw [htarget_eq] at hcell
+  have htarget_cast :
+      ((Nat.mul (powNat nSub 9) errTotal : Nat) : ℝ) = N ^ 9 * (errTotal : ℝ) := by
+    simp [N, powNat_eq]
+  rw [htarget_cast] at hcell
   have hN9_pos : 0 < N ^ 9 := pow_pos hN_pos 9
-  have hcomb : N ^ 9 * (errTotal : ℝ) ≤ N ^ 9 * pPoly.eval s := hcell.trans hlb
-  exact le_of_mul_le_mul_left hcomb hN9_pos
+  nlinarith only [hcell, hlb, hN9_pos]
 
 /-! ### Per-Radius Taylor Coefficient Soundness (`buildRadiusPoly` and `sumRadiiPolyCount`) -/
 
@@ -524,7 +501,7 @@ theorem sumRadiiPolyCount_delta_err {t0Num : Nat} (ht0 : t0Num ≤ T_TAIL_NUM)
     intro j d _ hd
     subst hd
     push_cast
-    have hc := cdivNat_ge (5 * sumWeJTake j rads ts.keepCount) hB
+    have hc := div_le_cdivNat (5 * sumWeJTake j rads ts.keepCount) B_LO hB
     rw [Nat.cast_mul, Nat.cast_ofNat] at hc
     linarith only [hc]
   have ho_step : ∀ (j d : Nat), j < 5 →
@@ -533,7 +510,7 @@ theorem sumRadiiPolyCount_delta_err {t0Num : Nat} (ht0 : t0Num ≤ T_TAIL_NUM)
     intro j d _ hd
     subst hd
     push_cast
-    have hc := cdivNat_ge (5 * sumWoJTake j rads ts.keepCount) hB
+    have hc := div_le_cdivNat (5 * sumWoJTake j rads ts.keepCount) B_LO hB
     rw [Nat.cast_mul, Nat.cast_ofNat] at hc
     linarith only [hc]
   intro m hm
@@ -716,7 +693,7 @@ private theorem scaled_div_coeff_err {approx : SInt} {exact : ℝ} {delta num de
         ((delta * num : Nat) : ℝ) / (den : ℝ) := by
       rw [Nat.cast_mul]
       exact div_le_div_of_nonneg_right hmul hden_pos.le
-    exact hdiv.trans (cdivNat_ge (delta * num) hden)
+    exact hdiv.trans (div_le_cdivNat (delta * num) den hden)
   calc |((sTdivNat (sMulNat approx num) den).toReal - (approx.toReal * (num : ℝ)) / (den : ℝ)) +
         ((approx.toReal - exact) * (num : ℝ)) / (den : ℝ)|
     _ ≤ |(sTdivNat (sMulNat approx num) den).toReal - (approx.toReal * (num : ℝ)) / (den : ℝ)| +
@@ -892,7 +869,7 @@ private theorem buildBlockPolyAndErr_sound_core
     unfold blockDeltaBeta
     simp only [nat_add_def, nat_mul_def]
     push_cast
-    have hc := cdivNat_ge (5 * (hdr.bScaled + 1)) (b := B_LO) (by unfold B_LO; norm_num)
+    have hc := div_le_cdivNat (5 * (hdr.bScaled + 1)) B_LO (by unfold B_LO; norm_num)
     push_cast at hc
     linarith only [hc]
   have hbetaC_err :
@@ -1269,7 +1246,7 @@ private theorem buildBlockPolyAndErr_sound_core
       unfold blockETayRad
       simp only [nat_mul_def, powNat_eq, factNat_eq]
     rw [hdef]
-    exact hraw.trans (cdivNat_ge _ hden10)
+    exact hraw.trans (div_le_cdivNat _ _ hden10)
   have hcos_tay_err :
       |β * (t₀ + h * s) * Real.cos (t₀ + h * s) -
         ∑ m ∈ Finset.range 10,
@@ -1312,7 +1289,7 @@ private theorem buildBlockPolyAndErr_sound_core
       unfold blockETayCos
       simp only [nat_add_def, nat_mul_def, powNat_eq, factNat_eq]
     rw [hdef]
-    exact hmul.trans (cdivNat_ge _ hden11)
+    exact hmul.trans (div_le_cdivNat _ _ hden11)
   -- Final triangle inequality
   have htot_decomp :
       (B_W : ℝ) * (t₀ + h * s) *
@@ -1497,7 +1474,9 @@ theorem checkMacroBlock_sound {hdr : GlobalCertHeader} {rads : List RadiusEntry}
     ∀ t : ℝ, (blk.loNum : ℝ) / 64 ≤ t → t ≤ ((blk.loNum + 2 * blk.hNum : Nat) : ℝ) / 64 →
       0 ≤ dualProfile (hdrB hdr) (hdrA hdr) (hdrCos hdr) validCuts t := by
   unfold checkMacroBlock at hblk
-  simp only [nat_add_def, nat_mul_def, listNthNat_zero] at hblk
+  have hnth : listNthNat tiers 0 blk.tierIdx = tiers[blk.tierIdx]? := by
+    simpa using listNthNat_eq_getElem?_sub tiers 0 blk.tierIdx (Nat.zero_le _)
+  simp only [nat_add_def, nat_mul_def, hnth] at hblk
   by_cases hcond : (Nat.ble 16 blk.loNum && Nat.ble 1 blk.hNum &&
       Nat.ble (blk.loNum + 2 * blk.hNum) T_TAIL_NUM && Nat.ble blk.subDepth 6) = true
   · rw [hcond] at hblk

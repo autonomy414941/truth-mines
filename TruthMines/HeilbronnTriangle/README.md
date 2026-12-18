@@ -97,7 +97,7 @@ Run the checks from the repository root:
 
 ```sh
 python3 -E -B -O experiments/heilbronn-disk-interior/verify_orientations.py
-lake build TruthMines.Core.IntervalBnB TruthMines.HeilbronnTriangle.Questions TruthMines.HeilbronnTriangle.DiskInteriorRigidity
+lake build TruthMines.Core.Verification.IntervalBnB TruthMines.HeilbronnTriangle.Questions TruthMines.HeilbronnTriangle.DiskInteriorRigidity
 python3 tools/verify_lean.py --compiled --jobs 2 --timeout 900 --json \
-  TruthMines/Core/IntervalBnB.lean TruthMines/HeilbronnTriangle/*.lean
+  TruthMines/Core/Verification/IntervalBnB.lean TruthMines/HeilbronnTriangle/*.lean
 ```

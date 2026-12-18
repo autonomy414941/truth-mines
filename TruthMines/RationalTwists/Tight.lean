@@ -8,7 +8,7 @@ and square factors y ≤ T. The loss is measured in parameters,
 so the estimate remains valid when taking distinct twists.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

@@ -8,7 +8,7 @@ identities come from the diagonal. Every other line contributes at
 most the degree for each permitted sign.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

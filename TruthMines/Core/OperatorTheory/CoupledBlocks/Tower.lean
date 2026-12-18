@@ -12,12 +12,14 @@ generalized to cubic polynomial ideals `I1K 3` (`gam (n+1) = 40 * LconstK 3 (T n
 that joint `(T^2, T^3)`-invariance suffices to exclude every proper non-zero closed subspace
 (`Tower.no_invariant_subspace_of_sq_and_cube`).
 -/
-import TruthMines.Core.OperatorTheory.CoupledBlocks.Blocks
-import Mathlib.Analysis.InnerProductSpace.Adjoint
-import Mathlib.Analysis.InnerProductSpace.PiL2
-import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
-import Mathlib.Analysis.InnerProductSpace.l2Space
-import Mathlib.Topology.Algebra.Module.Basic
+module
+
+public import TruthMines.Core.OperatorTheory.CoupledBlocks.Blocks
+public import Mathlib.Analysis.InnerProductSpace.Adjoint
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.InnerProductSpace.Projection.Submodule
+public import Mathlib.Analysis.InnerProductSpace.l2Space
+public import Mathlib.Topology.Algebra.Module.Basic
 
 /-!
 # Coupled-Block Towers in `I₁^{(3)}`, Hilbert Embeddings into `ℓ²`, and `(T², T³)`-Transitivity
@@ -32,6 +34,8 @@ Abstract coupled-block `Tower` structure for the cubic polynomial ideal `I1K 3`,
   invariant under both `T ^ 2` and `T ^ 3` is `{0}` or `H` (with `Tower.no_invariant_subspace` as an
   immediate corollary).
 -/
+
+@[expose] public section
 
 open Polynomial Module Filter Topology
 open scoped InnerProductSpace
@@ -200,7 +204,7 @@ private theorem norm_Vp_le (n : ℕ) (u : 𝔗.K (n + 1)) : ‖𝔗.Vp n u‖ �
     rw [mul_pow, Real.sq_sqrt (by norm_num)]; nlinarith [sq_nonneg ‖𝔗.Vm n u‖]
   exact (abs_le_of_sq_le_sq' h2 (by positivity)).2
 
-private def sep (n : ℕ) (Bp Bm : 𝔗.K n →L[ℂ] 𝔗.K n) : 𝔗.K (n + 1) →L[ℂ] 𝔗.K (n + 1) :=
+def sep (n : ℕ) (Bp Bm : 𝔗.K n →L[ℂ] 𝔗.K n) : 𝔗.K (n + 1) →L[ℂ] 𝔗.K (n + 1) :=
   (1 / 2 : ℂ) • (ContinuousLinearMap.adjoint (𝔗.Vp n) ∘L Bp ∘L 𝔗.Vp n +
     ContinuousLinearMap.adjoint (𝔗.Vm n) ∘L Bm ∘L 𝔗.Vm n)
 

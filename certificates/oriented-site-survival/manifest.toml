@@ -1,0 +1,36 @@
+schema_version = 1
+family = "oriented-site-survival"
+description = "Survival from one wet site for oriented site percolation on the square lattice."
+
+[[claims]]
+id = "oriented-site-upper-577-800"
+summary = "The critical site probability is at most 577/800, with conditional survival at least one half there."
+tier = "standard"
+lean_reduction = ["TruthMines.OrientedSiteSurvival.Certified"]
+
+[[claims.inputs]]
+path = "tables.json"
+sha256 = "89dd8b5018cf1088399229a12f64c1460ac994aa67e51530b405a0fa2cbeaf9a"
+
+[[claims.checks]]
+name = "two-generation-drift"
+kind = "positive"
+argv = ["python3", "-E", "-B", "-O", "{family_dir}/verify.py", "{family_dir}/tables.json"]
+timeout_seconds = 60
+expect_stdout_contains = ["Verified 278528 local drift inequalities (243218 strict)."]
+
+[[claims.checks]]
+name = "bad-height"
+kind = "negative"
+argv = ["python3", "-E", "-B", "-O", "{family_dir}/verify.py", "{family_dir}/tables.json", "--break-height"]
+timeout_seconds = 20
+expect_exit = 1
+expect_stderr_contains = ["height"]
+
+[[claims.checks]]
+name = "subcritical-trial"
+kind = "negative"
+argv = ["python3", "-E", "-B", "-O", "{family_dir}/verify.py", "{family_dir}/tables.json", "--lower-p"]
+timeout_seconds = 60
+expect_exit = 1
+expect_stderr_contains = ["negative drift"]

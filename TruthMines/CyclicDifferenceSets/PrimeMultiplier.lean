@@ -1,4 +1,4 @@
-import TruthMines.Core.GroupRingFrobenius
+import TruthMines.Core.Algebra.GroupRingFrobenius
 import Mathlib.FieldTheory.Finite.Basic
 import Mathlib.Tactic.Linarith
 

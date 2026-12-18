@@ -8,7 +8,7 @@ from twice the discriminant. We only need the norm and trace, so
 neither a splitting test nor the maximal order is required.
 -/
 
-open SquarefulTriples QuadraticAlgebra
+open TruthMines.Core.NumberTheory.Campana QuadraticAlgebra
 
 namespace DihedralPoints
 

@@ -628,53 +628,9 @@ end TwoTerminal
 
 namespace ShapleyNetworkGame
 
-variable {V Player : Type*} [Fintype V] [DecidableEq V] [Fintype Player] [DecidableEq Player]
-variable (G : ShapleyNetworkGame V Player)
-
-/-- The 1-edge simple path between `u` and `v` given `hadj : G.graph.Adj u v`. -/
-def singleEdgePath {u v : V} (hadj : G.graph.Adj u v) : G.graph.Path u v :=
-  ⟨Walk.cons hadj Walk.nil, Walk.IsPath.cons (by simp) (by simp [hadj.ne])⟩
-
-@[simp]
-lemma pathEdgeFinset_singleEdgePath {u v : V} (hadj : G.graph.Adj u v) :
-    G.pathEdgeFinset (G.singleEdgePath hadj) = {s(u, v)} := by
-  simp [pathEdgeFinset, singleEdgePath]
-
-/-- Exact payment when player `i` unilaterally deviates to a direct edge
-`hadj : G.graph.Adj (src i) (dst i)`. -/
-lemma playerCost_update_singleEdge (σ : G.Profile) (i : Player)
-    (hadj : G.graph.Adj (G.src i) (G.dst i)) :
-    G.playerCost (Function.update σ i (G.singleEdgePath hadj)) i =
-      G.cost s(G.src i, G.dst i) / ((G.edgeLoadOther σ i s(G.src i, G.dst i) : ℝ) + 1) := by
-  unfold playerCost
-  set p' := G.singleEdgePath hadj
-  set σ' := Function.update σ i p'
-  have hσ'i : σ' i = p' := Function.update_self i p' σ
-  rw [hσ'i, G.pathEdgeFinset_singleEdgePath hadj, sum_singleton]
-  have hload := G.edgeLoad_eq_edgeLoadOther_add σ' i s(G.src i, G.dst i)
-  rw [G.edgeLoadOther_update σ i p', hσ'i, G.pathEdgeFinset_singleEdgePath hadj] at hload
-  simp only [mem_singleton, ↓reduceIte] at hload
-  rw [hload]
-  push_cast
-  rfl
-
-lemma playerCost_update_singleEdge_le_cost (σ : G.Profile) (i : Player)
-    (hadj : G.graph.Adj (G.src i) (G.dst i)) :
-    G.playerCost (Function.update σ i (G.singleEdgePath hadj)) i ≤
-      G.cost s(G.src i, G.dst i) := by
-  rw [G.playerCost_update_singleEdge σ i hadj]
-  exact div_le_self (G.cost_nonneg _)
-    (by linarith [Nat.cast_nonneg (α := ℝ) (G.edgeLoadOther σ i s(G.src i, G.dst i))])
-
-lemma playerCost_update_singleEdge_of_notMem (σ : G.Profile) (i : Player)
-    (hadj : G.graph.Adj (G.src i) (G.dst i))
-    (hnot : s(G.src i, G.dst i) ∉ G.pathEdgeFinset (σ i)) :
-    G.playerCost (Function.update σ i (G.singleEdgePath hadj)) i =
-      G.cost s(G.src i, G.dst i) / ((G.edgeLoad σ s(G.src i, G.dst i) : ℝ) + 1) := by
-  rw [G.playerCost_update_singleEdge σ i hadj]
-  have hload := G.edgeLoad_eq_edgeLoadOther_add σ i s(G.src i, G.dst i)
-  simp only [hnot, ↓reduceIte, add_zero] at hload
-  rw [hload]
+export TruthMines.Core.GameTheory.ShapleyNetworkGame
+  (singleEdgePath pathEdgeFinset_singleEdgePath playerCost_update_singleEdge
+   playerCost_update_singleEdge_le_cost playerCost_update_singleEdge_of_notMem)
 
 end ShapleyNetworkGame
 

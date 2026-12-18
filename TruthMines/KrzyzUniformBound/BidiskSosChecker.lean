@@ -1,4 +1,4 @@
-import TruthMines.Core.PureKernelStreamEngine
+import TruthMines.Core.Verification.PureKernelStreamEngine
 
 /-!
 # Mathlib-Free Integer Kernel Checker for Eighth-Coefficient Bidisk Harmonic SOS Certificates

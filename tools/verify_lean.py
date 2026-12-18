@@ -554,12 +554,13 @@ def _run_compiled_batch(
     audit_script: pathlib.Path,
     lean_version: str | None,
     _timeout_splits_remaining: list[int] | None = None,
+    _oom_splits_remaining: list[int] | None = None,
 ) -> tuple[
     dict[pathlib.Path, VerificationResult],
     list[_CompiledCandidate],
     dict[pathlib.Path, _FallbackDetail],
 ]:
-    """Audit a batch of certified-fresh Lake modules, bisecting on import collision or timeout."""
+    """Audit a batch of certified-fresh Lake modules, bisecting on import collision, timeout, or OOM/signal kill."""
     if not batch:
         return {}, [], {}
 
@@ -568,6 +569,7 @@ def _run_compiled_batch(
         if _timeout_splits_remaining is not None
         else [max(8, (len(batch) - 1).bit_length() * 2)]
     )
+    oom_budget = _oom_splits_remaining if _oom_splits_remaining is not None else [len(batch)]
 
     manifest_items = [
         {
@@ -721,11 +723,15 @@ def _run_compiled_batch(
         )
 
     if unresolved:
+        oom_or_signal = (not timed_out) and (not fatal_exec) and exit_code in (-9, 137)
         should_split_collision = has_import_collision and not fatal_exec and len(unresolved) > 1
         should_split_timeout = timed_out and len(unresolved) > 1 and timeout_budget[0] > 0
-        if should_split_collision or should_split_timeout:
+        should_split_oom = oom_or_signal and len(unresolved) > 1 and oom_budget[0] > 0
+        if should_split_collision or should_split_timeout or should_split_oom:
             if should_split_timeout:
                 timeout_budget[0] -= 1
+            elif should_split_oom:
+                oom_budget[0] -= 1
             mid = len(unresolved) // 2
             res_l, fb_l, det_l = _run_compiled_batch(
                 lake_root,
@@ -740,6 +746,7 @@ def _run_compiled_batch(
                 audit_script=audit_script,
                 lean_version=lean_version,
                 _timeout_splits_remaining=timeout_budget,
+                _oom_splits_remaining=oom_budget,
             )
             res_r, fb_r, det_r = _run_compiled_batch(
                 lake_root,
@@ -754,6 +761,7 @@ def _run_compiled_batch(
                 audit_script=audit_script,
                 lean_version=lean_version,
                 _timeout_splits_remaining=timeout_budget,
+                _oom_splits_remaining=oom_budget,
             )
             resolved_map.update(res_l)
             resolved_map.update(res_r)

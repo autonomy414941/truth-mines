@@ -9,7 +9,7 @@ many rational planes, two different (a,b) with the same b cannot
 use the same L-cell in (a,c), except on O_L(H) projected points.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

@@ -7,7 +7,7 @@ Scaling the abscissa and the value by fixed nonzero integers
 changes the height of the twist label by at most fixed factors.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

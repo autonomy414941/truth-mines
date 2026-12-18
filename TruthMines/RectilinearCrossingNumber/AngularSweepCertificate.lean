@@ -1,4 +1,4 @@
-import TruthMines.Core.PureKernelStreamSoundness
+import TruthMines.Core.Verification.PureKernelStreamSoundness
 import TruthMines.RectilinearCrossingNumber.PlanarCrossingFoundations
 
 /-!
@@ -6,7 +6,7 @@ import TruthMines.RectilinearCrossingNumber.PlanarCrossingFoundations
 
 This module implements an `O(n^2 log n)` pure-kernel certificate checker `verifyNatSweepCert`
 using `Nat`-shifted integer coordinates and the shared binary lookup/coverage trees (`PTree` from
-`TruthMines.Core.PureKernelStreamEngine`), and proves that `verifyNatSweepCert t pts ords c = true`
+`TruthMines.Core.Verification.PureKernelStreamEngine`), and proves that `verifyNatSweepCert t pts ords c = true`
 implies `RectilinearCrossingUpperBound pts.length c` directly from
 `eight_mul_cr_eq_sum_imbalance_sq`.
 -/

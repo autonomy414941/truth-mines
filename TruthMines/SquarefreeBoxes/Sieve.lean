@@ -1,10 +1,10 @@
 import TruthMines.SquarefreeBoxes.Density
-import TruthMines.PolynomialPowerFree.Count
+import TruthMines.Core.NumberTheory.PowerFree.EulerSieve
 
 /-! # The finite sieve and its limit on the cube -/
 
 open Filter Finset MvPolynomial
-open PolynomialPowerFree (modulus modulus_insert modulus_injective modulus_coprime)
+open TruthMines.Core.NumberTheory.PowerFree (modulus modulus_insert modulus_injective modulus_coprime modulus_squarefree)
 open scoped Classical Topology
 noncomputable section
 namespace SquarefreeBoxes
@@ -25,13 +25,13 @@ def count (F : MvPolynomial α ℤ) (N : ℕ) :=
 lemma survives_eventually (y : ℤ) :
     ∀ᶠ s in atTop, survives y s = if Squarefree y then 1 else 0 := by
   by_cases hn : Squarefree y
-  · have hh := (PolynomialPowerFree.free_two _).mpr (Int.squarefree_natAbs.mpr hn)
+  · have hh := (TruthMines.Core.NumberTheory.PowerFree.free_two _).mpr (Int.squarefree_natAbs.mpr hn)
     apply Eventually.of_forall
     intro s
     rw [ite_eq_left hn, survives, ite_eq_right hn.ne_zero]
     exact prod_eq_one (fun p _ => by rw [indicator, ite_eq_right (hh p), sub_zero])
   · rw [ite_eq_right hn]
-    rw [← Int.squarefree_natAbs, ← PolynomialPowerFree.free_two, PolynomialPowerFree.Free] at hn
+    rw [← Int.squarefree_natAbs, ← TruthMines.Core.NumberTheory.PowerFree.free_two, TruthMines.Core.NumberTheory.PowerFree.Free] at hn
     push Not at hn
     obtain ⟨p,hp⟩ := hn
     filter_upwards [eventually_ge_atTop ({p} : Finset Nat.Primes)] with s hs

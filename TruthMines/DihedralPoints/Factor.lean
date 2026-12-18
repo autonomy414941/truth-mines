@@ -1,11 +1,10 @@
 import TruthMines.DihedralPoints.Height
-import TruthMines.SquarefulTriples.Signs
 
 /-!
 # Factoring out the content of a lift
 -/
 
-open SquarefulTriples QuadraticAlgebra Finset
+open TruthMines.Core.NumberTheory.Campana QuadraticAlgebra Finset
 
 noncomputable section
 

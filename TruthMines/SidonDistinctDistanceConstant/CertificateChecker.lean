@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.PureKernelStreamEngine
+public import TruthMines.Core.Verification.PureKernelStreamEngine
 
 /-!
 # Mathlib-Free Bitmask and Trie Certificate Verifiers for the Sidon Reciprocal Sum
@@ -8,7 +8,7 @@ public import TruthMines.Core.PureKernelStreamEngine
 Defines pure Lean `Init` (`Nat`, `Bool`, `List`, `MaskTree`, `BitTrie`) certificate structures and
 boolean verifiers for both the upper-bound branch-and-bound witness tree (`verifyMaskTree`, built
 on the shared pure-kernel bitmask and WHNF-forcing primitives in
-`TruthMines.Core.PureKernelStreamEngine`) and the `130`-element Kleinwaks positive Sidon
+`TruthMines.Core.Verification.PureKernelStreamEngine`) and the `130`-element Kleinwaks positive Sidon
 lower-bound prefix (`checkPositiveSidonTrie`, `sumFloorRecipScaled`). Keeping these data structures
 and `rfl` reductions independent of Mathlib avoids `OfNat` typeclass synthesis overhead while
 preserving standard pure-kernel reduction.

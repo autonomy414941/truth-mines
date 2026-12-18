@@ -1,0 +1,627 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs,microtype}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Undecidability of strict stability for finite families of rational matrices},
+  pdfauthor={Toru Tanaka}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\Zp}{\mathbb{Z}_2}
+\newcommand{\Qbar}{\overline{\mathbb{Q}}}
+\newcommand{\JSR}{\widehat{\rho}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\code}[1]{\texttt{#1}}
+
+\title{Undecidability of strict stability for finite families of rational matrices}
+\author{Toru Tanaka\thanks{Human sponsor, project administrator, and submitter. No human authorship of the mathematical proof, Lean~4 formalization, or exposition is claimed, and none of the technical content has been verified or understood by a human at submission time. AI systems (OpenAI Codex, Google Gemini, and Anthropic Claude) were used across proof discovery, Lean~4 formalization, manuscript drafting, and pre-submission cross-vendor auditing (per-commit model identifiers were not logged in the upstream repository). All main results (Theorems~\ref{thm:reduction}, \ref{thm:clock}, and~\ref{thm:universal}, Corollaries~\ref{cor:boundary} and~\ref{cor:undecidable}, Proposition~\ref{prop:equiv}, and their supporting lemmas) are machine-checked in Lean~4 (\texttt{v4.35.0}) using only standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}) in \href{https://github.com/tomato414941/truth-mines/tree/45a57acdef36601f532695097bbf4b380f8afbb3/TruthMines/StrictStability}{\texttt{tomato414941/truth-mines}} at pinned commit \texttt{45a57acdef36601f532695097bbf4b380f8afbb3}; see Section~\ref{sec:lean}.}\\
+\small Human sponsor and submitter (no human authorship claimed) $\cdot$ ORCID: \href{https://orcid.org/0009-0000-1892-9641}{\nolinkurl{0009-0000-1892-9641}}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove that the strict stability problem $\JSR(\mathcal{A}) < 1$ is undecidable for finite nonempty families of square matrices with rational entries, answering negatively the uniform all-dimensions formulation (Jungers 2009, \S2.2.3, Open Question~1; \text{OP-00162}) of the decidability problem raised as Open Problem~2 by Blondel and Tsitsiklis (1999); the fixed-dimension variant remains open. More precisely, there exist a fixed integer $k > 0$ and a primitive recursive map $n \mapsto \mathcal{A}_n$ producing for each $n \in \N$ a family $\mathcal{A}_n = (A_{n,0},\dots,A_{n,k-1})$ of rational square matrices of positive dimension $d_n$ such that all finite products from $\mathcal{A}_n$ are uniformly bounded and $\mathcal{A}_n$ is strictly stable if and only if the $n$-th partial recursive program halts on input~$0$. Consequently, the boundary $\JSR(\mathcal{A}) = 1$ is not recursively enumerable even among product-bounded rational families, and deciding $\JSR(\mathcal{A}) < 1$ remains undecidable under the product-boundedness promise.
+
+The proof combines three modular ingredients. First, starting from a complex $2 \times 2$ folding identity and an odd-order root-of-unity filter adapted from Du (\texttt{hexagon:2612.02259v1}), we obtain a Galois-invariant rational trace series of finite Hankel rank; applying a coefficientwise scalar-descent argument over $\Q$ and a generalized Hankel inverse yields a single pair of rational matrices whose product norms enforce arbitrarily long $2$-adic paperfolding words while remaining uniformly bounded. Second, we construct a fixed finite bounded-speed controller whose synchronized multi-wire $2$-adic clocks implement a binary-tree register layout simulating a universal counter machine, with cyclic period-$2^{2^n}$ pinning encoding the input~$n$. Third, tensoring wire payloads over the controller's phase graph yields a product-bounded rational matrix family whose non-decay is equivalent, via simultaneous multi-wire unfolding and Tychonoff compactness, to the existence of an infinite non-halting run, while a finite-address lookup description makes the family primitive recursive in~$n$. The entire proof is machine-checked in Lean~4 using only standard axioms.
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} Primary 15A60, 03D35; Secondary 15A18, 68V20.
+
+\section{Introduction}
+
+Let $S$ be a finite nonempty index set, let $d \ge 1$ be an integer, and let $\mathcal{A} = (A_s)_{s \in S}$ be a family of $d \times d$ matrices with rational entries. For a finite word $w = s_1 s_2 \cdots s_m \in S^*$, we denote the ordered matrix product by
+\[
+  A_w \;=\; A_{s_1} A_{s_2} \cdots A_{s_m},
+\]
+with $A_\varepsilon = I_d$ for the empty word $\varepsilon$. Viewing $\mathcal{A}$ as defining a discrete-time switched linear system $x_{t+1} = A_{s_t} x_t$, its asymptotic growth rate is governed by the \emph{joint spectral radius} of Rota and Strang~\cite{RotaStrang1960}: equipping $\R^{d \times d}$ with the induced $\ell_\infty$ operator norm $\|M\|_\infty = \max_{1 \le i \le d} \sum_{j=1}^d |M_{ij}|$, define
+\[
+  \Lambda_n(\mathcal{A}) \;=\; \max_{|w| = n} \|A_w\|_\infty, \qquad
+  \JSR(\mathcal{A}) \;=\; \limsup_{n \to \infty} \Lambda_n(\mathcal{A})^{1/n}.
+\]
+Because all norms on $\R^{d \times d}$ are equivalent, $\JSR(\mathcal{A})$ is independent of the chosen matrix norm and equals $\lim_{n \to \infty} \Lambda_n(\mathcal{A})^{1/n}$ by submultiplicativity; moreover, by the Berger--Wang theorem~\cite{BergerWang1992}, $\JSR(\mathcal{A}) = \limsup_{n \to \infty} \max_{|w|=n} \rho(A_w)^{1/n}$, where $\rho$ denotes the ordinary spectral radius.
+
+Three fundamental dynamical properties of a matrix family $\mathcal{A}$ are:
+\begin{itemize}
+  \item \emph{Strict stability}: there exist real constants $C > 0$ and $0 < \rho < 1$ such that $|(A_w)_{ij}| \le C \rho^{|w|}$ for every word $w \in S^*$ and all indices $i, j$.
+  \item \emph{Uniform decay}: for every $\varepsilon > 0$ there exists $N \in \N$ such that $|(A_w)_{ij}| < \varepsilon$ for every word $w \in S^*$ with $|w| \ge N$ and all indices $i, j$.
+  \item \emph{Product boundedness}: there exists $C > 0$ such that $|(A_w)_{ij}| \le C$ for every word $w \in S^*$ and all indices $i, j$.
+\end{itemize}
+Strict stability, uniform decay, and the strict inequality $\JSR(\mathcal{A}) < 1$ are equivalent, while product boundedness forces $\JSR(\mathcal{A}) \le 1$.
+
+\begin{proposition}\label{prop:equiv}
+Let $\mathcal{A} = (A_s)_{s \in S}$ be a finite nonempty family of matrices in $\Q^{d \times d}$ ($d \ge 1$). Then:
+\begin{enumerate}
+  \item[\textnormal{(i)}] $\mathcal{A}$ is strictly stable if and only if $\mathcal{A}$ has uniform decay.
+  \item[\textnormal{(ii)}] $\JSR(\mathcal{A}) < 1$ if and only if $\mathcal{A}$ is strictly stable.
+  \item[\textnormal{(iii)}] If $\mathcal{A}$ is product-bounded, then $\JSR(\mathcal{A}) \le 1$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) Strict stability implies uniform decay immediately since $C \rho^n \to 0$. Conversely, if $\mathcal{A}$ has uniform decay, choose $m \ge 1$ so that $|(A_w)_{ij}| < (2d)^{-1}$ for all $|w| = m$ and all $i,j$; then $\|A_w\|_\infty \le \frac{1}{2}$ for every word of length~$m$. Letting $B = \max(1, \max_{|r| < m} \|A_r\|_\infty)$ and writing any word $w$ as $q = \lfloor |w|/m \rfloor$ blocks of length~$m$ followed by a remainder of length $r < m$, submultiplicativity gives $\|A_w\|_\infty \le B \cdot 2^{-q} \le 2B \cdot (2^{-1/m})^{|w|}$, establishing strict stability with $\rho = 2^{-1/m} < 1$.
+
+(ii) If $\mathcal{A}$ is strictly stable with constants $C > 0$ and $\rho \in (0, 1)$, then $\Lambda_n(\mathcal{A}) \le d C \rho^n$, so $\Lambda_n(\mathcal{A})^{1/n} \le (dC)^{1/n} \rho \to \rho < 1$, whence $\JSR(\mathcal{A}) \le \rho < 1$. Conversely, if $\JSR(\mathcal{A}) < 1$, choose $r \in (\JSR(\mathcal{A}), 1)$; by definition of $\limsup$, there exists $N \ge 1$ such that $\Lambda_n(\mathcal{A})^{1/n} < r$ for all $n \ge N$, so $|(A_w)_{ij}| \le \|A_w\|_\infty \le r^{|w|}$ for all $|w| \ge N$. Since $r^n \to 0$, $\mathcal{A}$ has uniform decay and is strictly stable by~(i).
+
+(iii) If $|(A_w)_{ij}| \le C$ for all $w, i, j$, then $\Lambda_n(\mathcal{A}) \le dC$, hence $\Lambda_n(\mathcal{A})^{1/n} \le (dC)^{1/n} \to 1$, giving $\JSR(\mathcal{A}) \le 1$.
+\end{proof}
+
+\subsection{Background and main results}
+
+The algorithmic decidability of stability properties for finite sets of rational matrices has been a central question in control theory and matrix analysis since the late 1990s~\cite{TsitsiklisBlondel1997,BlondelTsitsiklis1999,BlondelTsitsiklis2000,Jungers2009}. Blondel and Tsitsiklis~\cite{BlondelTsitsiklis2000} proved that product boundedness and the weak inequality $\JSR(\mathcal{A}) \le 1$ are undecidable, already for pairs of rational matrices. In contrast, the strict inequality $\JSR(\mathcal{A}) < 1$ is recursively enumerable (semidecidable): by the submultiplicativity argument in the proof of Proposition~\ref{prop:equiv}, $\JSR(\mathcal{A}) < 1$ holds if and only if there exists $m \ge 1$ with $\Lambda_m(\mathcal{A}) < 1$, which can be verified by exact rational arithmetic.
+
+As emphasized by Blondel and Tsitsiklis~\cite{BlondelTsitsiklis1999} and Jungers and Blondel~\cite{JungersBlondel2008}, the complementary search testing whether $\max_{|w|=m} \rho(A_w)^{1/m} \ge 1$ halts whenever $\JSR(\mathcal{A}) > 1$ or whenever $\JSR(\mathcal{A}) = 1$ is attained by a finite product. Thus, if every rational family satisfied the Lagarias--Wang finiteness conjecture~\cite{LagariasWang1995} (that $\JSR(\mathcal{A}) = \rho(A_w)^{1/|w|}$ for some nonempty word~$w$), strict stability would be decidable. Counterexamples to the finiteness conjecture for real matrices were constructed by Bousch and Mairesse~\cite{BouschMairesse2002}, Blondel, Theys, and Vladimirov~\cite{BlondelTheysVladimirov2003}, Kozyakin~\cite{Kozyakin2007}, and Hare, Morris, Sidorov, and Theys~\cite{HareMorrisSidorovTheys2011}, while the rational finiteness conjecture remained open (combining Corollary~\ref{cor:undecidable} with the semidecidability argument above non-constructively implies the existence of rational counterexamples, though that implication lies outside our Lean formalization); very recently, Du~\cite{Du2026} proposed an explicitly defined candidate counterexample over~$\Q$ based on a $2 \times 2$ folding identity and an odd-order root-of-unity filter. Blondel and Tsitsiklis~\cite{BlondelTsitsiklis1999} posed as Open Problem~2 for which fixed values of $(n, m)$ stability of all infinite products of $m$ real $n \times n$ matrices is decidable (for finite families, convergence of all infinite products to~$0$ is equivalent to $\JSR(\mathcal{A}) < 1$; our variable-dimension reduction settles no fixed pair $(n, m)$). Jungers~\cite[\S2.2.3]{Jungers2009} stated the uniform all-dimensions formulation for rational matrices as Open Question~1, catalogued as \text{OP-00162} in~\cite{OP00162} (where the general problem remains open, the partial-resolution note there concerning only a restricted common-range class).
+
+To state our main results precisely, we represent a finite family $\mathcal{A} = (A_0, \dots, A_{k-1}) \in (\Q^{d \times d})^k$ by its reduced-fraction table $\tau(\mathcal{A}) \in \mathcal{T}$, a finite nested list of length~$k$ of $d \times d$ arrays of pairs $(p, q) \in \Z \times \N$ with $q > 0$, $\gcd(|p|, q) = 1$, and $p/q = (A_e)_{ij}$. Let $H \subseteq \N$ denote the standard halting set of the universal enumeration of unary partial recursive functions evaluated at~$0$.
+
+\begin{theorem}\label{thm:reduction}
+There exist a positive integer $k > 0$ and a primitive recursive function $f : \N \to \mathcal{T}$ such that for every $n \in \N$, there exist a positive integer $d_n > 0$ and a family $\mathcal{A}_n = (A_{n,0}, \dots, A_{n,k-1})$ of matrices in $\Q^{d_n \times d_n}$ satisfying:
+\begin{enumerate}
+  \item[\textnormal{(i)}] $f(n) = \tau(\mathcal{A}_n)$;
+  \item[\textnormal{(ii)}] $\mathcal{A}_n$ is product-bounded;
+  \item[\textnormal{(iii)}] $\mathcal{A}_n$ is strictly stable if and only if $n \in H$.
+\end{enumerate}
+\end{theorem}
+
+Because product boundedness forces $\JSR(\mathcal{A}_n) \le 1$ by Proposition~\ref{prop:equiv}(iii), the family $\mathcal{A}_n$ satisfies $\JSR(\mathcal{A}_n) < 1$ when $n \in H$ and $\JSR(\mathcal{A}_n) = 1$ when $n \notin H$. Since $H$ is recursively enumerable and its complement $\N \setminus H$ is not, Theorem~\ref{thm:reduction} immediately yields two consequences.
+
+\begin{corollary}\label{cor:boundary}
+There is no recursively enumerable predicate $P \subseteq \mathcal{T}$ such that $P(\tau(\mathcal{A}))$ holds if and only if $\JSR(\mathcal{A}) = 1$ for every product-bounded nonempty finite family $\mathcal{A}$ of rational square matrices of positive dimension.
+\end{corollary}
+
+\begin{corollary}\label{cor:undecidable}
+There is no computable function $T : \mathcal{T} \to \{\mathrm{false}, \mathrm{true}\}$ deciding whether $\JSR(\mathcal{A}) < 1$ for every product-bounded nonempty finite family $\mathcal{A}$ of rational square matrices of positive dimension. In particular, strict stability is undecidable for nonempty finite families of rational square matrices of positive dimension.
+\end{corollary}
+
+\begin{proof}[Proof of Corollaries~\ref{cor:boundary} and~\ref{cor:undecidable}]
+Let $k > 0$ and $f : \N \to \mathcal{T}$ be given by Theorem~\ref{thm:reduction}. For every $n \in \N$, the associated product-bounded family $\mathcal{A}_n$ satisfies $\JSR(\mathcal{A}_n) \le 1$ by Proposition~\ref{prop:equiv}(iii) and $\JSR(\mathcal{A}_n) < 1 \iff n \in H$ by Proposition~\ref{prop:equiv}(ii) and Theorem~\ref{thm:reduction}(iii); hence $\JSR(\mathcal{A}_n) = 1 \iff n \notin H$.
+
+If a recursively enumerable predicate $P \subseteq \mathcal{T}$ satisfied $P(\tau(\mathcal{A})) \iff \JSR(\mathcal{A}) = 1$ on all product-bounded families, then $P \circ f$ would be recursively enumerable (as $f$ is primitive recursive) and would coincide with $\N \setminus H$. Since $H$ is also recursively enumerable, Post's theorem would make $H$ computable, a contradiction. This proves Corollary~\ref{cor:boundary}.
+
+Similarly, if a computable function $T : \mathcal{T} \to \{\mathrm{false}, \mathrm{true}\}$ decided $\JSR(\mathcal{A}) < 1$ on all product-bounded families, then $T \circ f$ would compute~$H$, a contradiction. By Proposition~\ref{prop:equiv}(ii), no computable function decides strict stability on all nonempty finite families of rational square matrices of positive dimension.
+\end{proof}
+
+\begin{remark}[Fixed cardinality versus fixed dimension]
+Theorem~\ref{thm:reduction} establishes undecidability already at a fixed (finite) number of matrices $k > 0$ and under the promise of uniform product boundedness, while the matrix dimension $d_n = D_{2^n} = 2^{2^n} \cdot q$ (where $q = 2|U|^{|I|} > 0$ is a fixed constant constructed in Section~\ref{sec:routing}, with the period-$2^M$ routed family $\mathcal{S}_M$ of dimension $D_M = 2^M \cdot q$ evaluated at $M = 2^n$) grows doubly exponentially with the input~$n$. The formalized reduction does not optimize the number of matrices~$k$ or establish undecidability at any fixed matrix dimension~$d$ (or fixed pair $(d, k)$).
+\end{remark}
+
+\subsection{Architecture of the proof}
+
+The proof is organized into three self-contained layers that meet at a clean interface:
+\begin{enumerate}
+  \item \emph{A rational paperfolding matrix clock} (Section~\ref{sec:clock}): We build a single pair of rational matrices $B_0, B_1 \in \Q^{U \times U}$ whose product norms are uniformly bounded above and remain uniformly bounded away from zero along paperfolding words, while every long word with non-decaying norm must contain arbitrarily long finite-depth paperfolding subwords (Theorem~\ref{thm:clock}). The analytic core adapts Du's $2 \times 2$ folding identity and odd-order root-of-unity filter~\cite{Du2026}, and the descent from $\C$ to $\Q$ uses finite Hankel rank and a coefficientwise linear-functional argument inspired by~\cite{Sutherland2026,AlpogeDeobfuscated2026} together with classical rational realization~\cite{CarlylePaz1971,Fliess1974,BerstelReutenauer2010}.
+  \item \emph{A universal bounded-speed controller on $2$-adic clocks} (Section~\ref{sec:controller}): Using $2$-adic probe identities on synchronized clocks running at bounded integer speeds, we build a fixed finite controller $D$ (independent of~$n$) whose infinite valid clock-consistent runs at cyclic period~$2^{2^n}$ encode non-halting computations of a universal counter machine on input~$n$ (Theorem~\ref{thm:universal}).
+  \item \emph{Multi-wire matrix routing, compactness, and primitive recursiveness} (Section~\ref{sec:routing}): Tensoring wire payloads from $(B_0, B_1)$ over the phase-transition graph of $D$ at period~$2^M$ produces a product-bounded rational matrix family $\mathcal{S}_M$ of fixed cardinality~$k$ whose strict stability is equivalent to the absence of infinite valid runs of~$D$ (Proposition~\ref{prop:display-iff}). Because each entry depends only on a fixed finite lookup table indexed by packet index, local state, and modular phase flags, the map $n \mapsto \tau(\mathcal{S}_{2^n})$ is primitive recursive (Proposition~\ref{prop:display-primrec}), yielding Theorem~\ref{thm:reduction}.
+\end{enumerate}
+
+\section{A rational paperfolding matrix clock}\label{sec:clock}
+
+We identify binary words $w \in \{0,1\}^*$ with lists of Booleans ($\mathrm{false} = 0$, $\mathrm{true} = 1$) and write $\sigma(0) = +1$, $\sigma(1) = -1$ for their spins. Let $\Zp$ denote the ring of $2$-adic integers.
+
+\begin{definition}[$2$-adic clocks and $k$-legal words]\label{def:clock}
+A \emph{clock} is a pair $A = (a, b)$ consisting of an origin $a \in \Zp$ and a bit sequence $b : \N \to \{0,1\}$. For $j \in \N$, $e \in \{0,1\}$, and $z \in \Zp$, we write $\operatorname{Dir}(j, e, z)$ if $z = 2^j(\sigma(e) + 4t)$ for some $t \in \Zp$. A bit $c \in \{0,1\}$ is \emph{consistent with $A$ at $x \in \Zp$} if for all $j \in \N$ and $e \in \{0,1\}$, $\operatorname{Dir}(j, e, x - a)$ implies $c = b(j) \oplus e$ (where $\oplus$ is Boolean XOR). Note that at $x = a$, $\operatorname{Dir}(j, e, 0)$ never holds, so either bit is permitted.
+
+For a level $k \in \N$, a bit sequence $b : \N \to \{0,1\}$, and a starting offset $x \in \Zp$, a word $w = c_1 c_2 \cdots c_m \in \{0,1\}^*$ \emph{spells $(k, b, x)$} if for every $1 \le r \le m$ and every $j < k$ and $e \in \{0,1\}$, $\operatorname{Dir}(j, e, x + r)$ implies $c_r = b(j) \oplus e$. A word $w \in \{0,1\}^*$ is \emph{$k$-legal} if there exist $x \in \Zp$ and $b : \N \to \{0,1\}$ such that $w$ spells $(k, b, x)$.
+\end{definition}
+
+Intuitively, a $k$-legal word agrees with a $2$-adic paperfolding sequence at every position whose $2$-adic valuation relative to $-x$ is strictly less than~$k$; in particular, every $0$-legal word is unrestricted, $1$-legal words alternate on every second position, and higher $k$ enforces recursive paperfolding structure at scales $2^0, 2^1, \dots, 2^{k-1}$.
+
+The goal of this section is the following rational realization theorem.
+
+\begin{theorem}\label{thm:clock}
+There exist a finite nonempty index set $U$, a pair of rational matrices $B_0, B_1 \in \Q^{U \times U}$, uniform real constants $C, B, \delta > 0$, a real parameter $s \in (0, \delta]$ (chosen rational in the construction), a constant $R \in \R$ (necessarily $R \ge 0$ by~\textnormal{(i)}) with budget $\beta := 10^9 C + 10^4 B$ satisfying $s \le 10^{-3}$ and $4\beta s \le 1$, and an energy functional $E_s : \{0,1\}^* \to \R$ such that:
+\begin{enumerate}
+  \item[\textnormal{(i)}] \emph{Uniform entry-energy equivalence:} for every nonempty word $w \in \{0,1\}^*$,
+  \[
+    \exp\bigl(-R + 210\, E_s(w)\bigr)
+    \;\le\; \max_{i,j \in U} |(B_w)_{ij}|
+    \;\le\; \exp\bigl(R + 210\, E_s(w)\bigr).
+  \]
+  \item[\textnormal{(ii)}] \emph{Uniform energy ceiling:} $E_s(w) \le \beta s$ for all $w \in \{0,1\}^*$.
+  \item[\textnormal{(iii)}] \emph{Legal lower bound:} for every $n \in \N$ and every $n$-legal word $w \in \{0,1\}^*$ with $|w| \le 2^n$,
+  \[
+    E_s(w) \;\ge\; -26\,\beta s.
+  \]
+  \item[\textnormal{(iv)}] \emph{Paperfolding extraction:} for every $k \in \N$, every target length $L \in \N$, and every threshold $m \in \R$, there exists $N \in \N$ such that every word $w \in \{0,1\}^*$ with $|w| \ge N$ and $E_s(w) \ge m$ contains a $k$-legal contiguous subword of length at least~$L$.
+\end{enumerate}
+\end{theorem}
+
+\subsection{Complex \texorpdfstring{$2 \times 2$}{2x2} folding identity and odd-order root-of-unity filter}
+
+Adapting the construction of Du~\cite{Du2026}, for each admissible parameter $K \in \{1, 2, 3\}$ and complex variable $u \in \C$ near~$0$, set
+\[
+  X_K(u) \;=\; 1 + 2(2 - K)(1 - K)\, u^2, \qquad
+  P_K(u) \;=\; \frac{X_K(u) + \sqrt{X_K(u)^2 - 4(2-K)^2 u^2}}{2},
+\]
+taking the principal complex square root so that $P_K(u) \to 1$ as $u \to 0$ and $P_K(u)^2 + (2-K)^2 u^2 = X_K(u) P_K(u)$. Define $p_K(u) = \sqrt{P_K(u)}$, $q_K(u) = (2-K)u / p_K(u)$, and $a_K(u) = \sqrt{K u}$, and associate to each letter $c \in \{0, 1\}$ the $2 \times 2$ matrix
+\[
+  M_K(u, c) \;=\; \begin{pmatrix} p_K(u) & -\sigma(c)\, a_K(u) \\ \sigma(c)\, a_K(u) & q_K(u) \end{pmatrix}.
+\]
+Then $M_K(u, 1) = M_K(u, 0)^\top$, $\det M_K(u, c) = p_K(u) q_K(u) + a_K(u)^2 = 2u$, and $p_K(u)^2 + q_K(u)^2 = X_K(u)$. For any word $w \in \{0, 1\}^*$, write $M_K(u, w)$ for the ordered product of $M_K(u, c)$ along~$w$.
+
+Define the interleaving (padding) operator $\operatorname{pad}_b : \{0, 1\}^* \to \{0, 1\}^*$ recursively by $\operatorname{pad}_b(\varepsilon) = \varepsilon$ and $\operatorname{pad}_b(c\,w) = b\,c\,\operatorname{pad}_{\neg b}(w)$, so that $|\operatorname{pad}_b(w)| = 2|w|$. A direct algebraic computation using the four-trace recursion for $2 \times 2$ matrices establishes the exact folding identity at squared scale $u \mapsto 2u^2$.
+
+\begin{lemma}[Exact trace folding]\label{lem:trace-fold}
+For every $K \in \{1, 2, 3\}$, every nonzero $u \in \C$ such that both $(K, u)$ and $(K, 2u^2)$ satisfy the smallness inequalities $|z| \le 10^{-3}$ and $|P_K(z) - 1| \le 1/8$, and every word $w \in \{0, 1\}^*$ of even length,
+\[
+  \tr\bigl(M_K(u, \operatorname{pad}_0(w))\bigr) \;=\; \tr\bigl(M_K(2u^2, w)\bigr).
+\]
+\end{lemma}
+
+To isolate the paperfolding-sensitive terms in the Taylor expansion of $\log \tr M_K(u, w)$ while keeping all multiplicities positive and invariant under both squaring and Galois conjugation, we construct an explicit multiset of roots of unity in $\Qbar \subset \C$ following~\cite{Du2026}. For each integer $n \ge 1$, let $\mu_n^+ \subset \Qbar$ be the set of all $n$-th roots of unity, and let $\mu_n^- = \mu_{11n}^+ \setminus \mu_n^+$ be its complement among the $11n$-th roots. Since $11n > 8$ for all $n \ge 1$, the power-sum moments $m_j(Z) = \sum_{\zeta \in Z} \zeta^j$ satisfy, for all $1 \le j \le 8$,
+\[
+  m_j(\mu_n^+) \;=\; n \cdot \mathbf{1}_{n \mid j}, \qquad
+  m_j(\mu_n^-) \;=\; -n \cdot \mathbf{1}_{n \mid j}.
+\]
+Form the positive-multiplicity multisets
+\begin{align*}
+  Z_+ &\;=\; 105\,\mu_1^+ + 70\,\mu_3^- + 21\,\mu_5^- + 15\,\mu_7^-, \\
+  Z_- &\;=\; 105\,\mu_1^- + 70\,\mu_3^+ + 21\,\mu_5^+ + 15\,\mu_7^+,
+\end{align*}
+of cardinalities $|Z_+| = 4305$ and $|Z_-| = 1470$, and define the combined sample multiset $\Sigma \subset \{1, 2, 3\} \times \Qbar$ of total cardinality $33180$ by
+\[
+  \Sigma \;=\; 4 \cdot (\{1\} \times Z_+) \;+\; 5 \cdot (\{2\} \times Z_-) \;+\; 2 \cdot (\{3\} \times Z_+).
+\]
+Because every root appearing in $Z_+$ and $Z_-$ has odd order dividing $11 \cdot 105$, the squaring map $\zeta \mapsto \zeta^2$ permutes each $\mu_n^\pm$ bijectively, and so does every automorphism in $\operatorname{Gal}(\Qbar / \Q)$. Hence $\Sigma$ is invariant under $(K, \zeta) \mapsto (K, \zeta^2)$ and under the Galois action on the second coordinate. Furthermore, for $1 \le j \le 8$,
+\[
+  m_j(Z_+) \;=\; -m_j(Z_-) \;=\; 105 \cdot \nu_j, \qquad
+  \nu_j \;=\; \begin{cases}
+    -1 & \text{if } j \in \{3, 6\}, \\
+    0  & \text{if } j \in \{5, 7\}, \\
+    +1 & \text{if } j \in \{1, 2, 4, 8\}.
+  \end{cases}
+\]
+
+For a real scale $s > 0$ and sample $e = (K, \zeta) \in \Sigma$, evaluate at the point $u_s(e) = \frac{s}{2}\zeta$. Notice that $2\, u_s(K, \zeta)^2 = \frac{s^2}{2}\zeta^2 = u_{s^2}(K, \zeta^2)$, so the exact folding identity of Lemma~\ref{lem:trace-fold} interacts cleanly with the squaring invariance of~$\Sigma$: for the filtered squared-trace product
+\begin{equation}\label{eq:trace-series}
+  T_s(w) \;=\; \prod_{(K, \zeta) \in \Sigma} \tr\bigl(M_K(u_s(K, \zeta), w)\bigr)^2,
+\end{equation}
+whenever $s > 0$ is sufficiently small that both $u_s(e)$ and $u_{s^2}(e)$ satisfy the smallness conditions of Lemma~\ref{lem:trace-fold} for every $e \in \Sigma$, we have the exact scaling identity $T_s(\operatorname{pad}_0(w)) = T_{s^2}(w)$ for every even-length word~$w$.
+
+To analyze $\log|T_s(w)|$ locally, consider the projective slope recursion $r_K(u, \varepsilon) = 0$ and
+\[
+  r_K(u, c\,w) \;=\; \sigma(c) + \frac{2u\, r_K(u, w)}{D_K(u, c, r_K(u, w))}, \qquad
+  D_K(u, c, x) \;=\; P_K(u) - K\sigma(c)\, u x.
+\]
+For $|u| \le 10^{-3}$ and $|P_K(u) - 1| \le 1/8$, the map $x \mapsto \sigma(c) + 2ux / D_K(u, c, x)$ preserves the disk $\{|x| \le 2\}$ and is a contraction with Lipschitz constant $8|u| \le 8 \cdot 10^{-3}$, giving exponential memory loss:
+\[
+  \bigl|r_K(u, w t) - r_K(u, w)\bigr| \;\le\; 2\,(8|u|)^{|w|}.
+\]
+Defining the local logarithmic increment
+\[
+  \ell_K(u, c, w) \;=\; 2 \log D_K\bigl(u, c, r_K(u, w)\bigr) - \log P_K(u),
+\]
+the filtered step weight and word energy are given by
+\[
+  \omega_s(c, w) \;=\; \frac{1}{210} \sum_{e=(K,\zeta) \in \Sigma} \operatorname{Re}\bigl(\ell_K(u_s(e), c, w)\bigr), \qquad
+  E_s(c_1 \cdots c_m) \;=\; \sum_{r=1}^m \omega_s(c_r, c_{r+1} \cdots c_m).
+\]
+By tracking the $(0,0)$-entry of $M_K(u, w)$ via the projective slope, one obtains for every nonempty word~$w$ and sufficiently small $s > 0$ the uniform comparison
+\begin{equation}\label{eq:trace-energy}
+  \bigl|\log |T_s(w)| - 210\, E_s(w)\bigr| \;\le\; 64\,|\Sigma|\, s.
+\end{equation}
+Moreover, the $8$-jet of $840\,\ell_K(u, c, w)$ has integer coefficients in $u$, and combining the linear mixture $4\,\ell_1 - 5\,\ell_2 + 2\,\ell_3$ with the moments $m_j(Z_\pm)$ annihilates the degrees $1, 2, 5, 7$ in the filtered expansion of $\omega_s(c, w)$ whenever $|w| \ge 8$, yielding an $O(s^9)$ local expansion in the four surviving degrees $s^3, s^4, s^6, s^8$.
+
+\subsection{Window potentials, scale-squaring induction, extraction, and lower bound}
+
+In any length-$9$ window $v = c_0 c_1 \cdots c_8$, define the match indicator $h_i(v) = \mathbf{1}_{c_i = c_{i+2}}$ (for $0 \le i \le 6$). A \emph{distance-$1$ conflict} occurs if $h_0(v) = h_1(v) = 1$, a \emph{distance-$3$ conflict} if $h_0(v) = h_3(v) = 1$, and a \emph{last-position fault} if either $h_0(v) = h_5(v) = 1$ or the flat pattern $h_1(v) = h_3(v) = h_5(v) = 0$ with $h_0(v) = h_2(v) = h_4(v)$ occurs. A window $v$ has a \emph{fault} if any of these three conditions holds; for an arbitrary word~$w$, let $\operatorname{hits}(w)$ count the number of starting positions of faulty length-$9$ subwords, and call $w$ \emph{clean} if $\operatorname{hits}(w) = 0$.
+
+For any word $v \in \{0, 1\}^*$, write $\operatorname{pref}_8(v)$ for the prefix of $v$ of length $\min(8, |v|)$. Exhaustive exact integer arithmetic over all $2^9 = 512$ binary windows (verified inside the Lean kernel) establishes the existence of four bounded integer-valued local potentials $\phi_3, \phi_4, \phi_6, \phi_8 : \{0,1\}^{\le 8} \to \Z$ whose finite differences $\Delta \phi_d(c, w) = (\phi_d(w) - \phi_d(\operatorname{pref}_8(c\,w)))/8$ satisfy, on every length-$9$ window $c\,w$ (with $|w| = 8$):
+\begin{itemize}
+  \item the $s^3$-coefficient equals $\Delta \phi_3(c, w)$ exactly;
+  \item the $s^4$-coefficient equals $\Delta \phi_4(c, w) - 4 x$, where $x \in \{0, 1\}$ indicates a distance-$1$ conflict;
+  \item the $s^6$-coefficient is at most $\Delta \phi_6(c, w) - 4 y + 125000 x$, where $y \in \{0, 1\}$ indicates a distance-$3$ conflict;
+  \item the $s^8$-coefficient is at most $\Delta \phi_8(c, w) - z + 125000(x + y)$, where $z \in \{0, 1\}$ indicates a last-position fault.
+\end{itemize}
+Since every fault is covered by $x + y + z \ge 1$, summing over a word telescopes the four potentials up to bounded endpoint errors independent of $|w|$.
+
+For clean intervals, local phase propagation shows that every clean word $w$ decomposes as
+\begin{equation}\label{eq:clean-decomp}
+  w \;=\; p \cdot \operatorname{pad}_0(v) \cdot t, \qquad |p| \le 3,\quad |t| \le 12,\quad |v| \text{ even},
+\end{equation}
+where the folded parent word $v$ has zero distance-$1$ conflicts. To pass cleanly between scales $s$ and~$s^2$, decompose the energy as
+\[
+  E_s(w) \;=\; L_s(w) + H_s(w) + R_{8,s}(w) + F_s(w), \qquad R_{4,s}(w) \;:=\; R_{8,s}(w) + H_s(w),
+\]
+where $L_s(w)$ and $H_s(w)$ sum the degree-$3, 4$ and degree-$6, 8$ window jet terms over all positions with at least $8$ following letters, $R_{8,s}(w)$ sums the corresponding local $O(s^9)$ remainders, and $F_s(w)$ is the contribution of the final positions with fewer than $8$ following letters. Uniform asymptotic estimates over the $512$ length-$9$ windows and the contraction bounds furnish uniform constants $C, B, \delta > 0$ valid for all scales $s \in (0, \delta]$, controlling the potentials, the local $O(s^9)$ remainders, exponential memory loss, and the trace-energy comparison~\eqref{eq:trace-energy}.
+
+For any even-length word $v$, define the degree-$\le 8$ discrepancy polynomial
+\[
+  D_s(w) \;:=\; L_s(\operatorname{pad}_0(w)) + H_s(\operatorname{pad}_0(w)) - L_{s^2}(w).
+\]
+When $|v| \ge 8$, the length-$9$ windows and trailing endpoint terms shift identically under prepending~$v$, so replicating $v$ and comparing $\log|T_s(\operatorname{pad}_0(v)^m)| = \log|T_{s^2}(v^m)|$ via~\eqref{eq:trace-energy} together with quasi-additivity of $R_{8,s}$ and $R_{4,s^2}$ yields
+\[
+  \bigl|\bigl(R_{8,s}(\operatorname{pad}_0(v)) - R_{4,s^2}(v)\bigr) + \bigl(D_s(v\,v) - D_s(v)\bigr)\bigr| \;\le\; \bigl(2 \cdot 10^8 C + 3000 B\bigr)\, s^9
+\]
+for all $s \in (0, \delta]$. Combined with the linear-in-$|v|$ remainder bound $|R_{8,s}(\operatorname{pad}_0(v)) - R_{4,s^2}(v)| \le |v|(2 \cdot 10^5 C + 2B) s^9$, this forces the degree-$\le 8$ polynomial $D_s(v\,v) - D_s(v)$ to be $O(s^9)$ as $s \to 0$, so $D_s(v\,v) - D_s(v) = 0$ identically for all even-length $v$ with $|v| \ge 8$. When $|v| < 8$, the linear-in-$|v|$ bound applies directly (since $8(2 \cdot 10^5 C + 2B) \le 2 \cdot 10^8 C + 3000 B$). In both cases, we obtain the uniform remainder transfer
+\[
+  \bigl|R_{8,s}(\operatorname{pad}_0(v)) - R_{4,s^2}(v)\bigr| \;\le\; \bigl(2 \cdot 10^8 C + 3000 B\bigr)\, s^9
+\]
+for every even-length word $v$ and all $s \in (0, \delta]$.
+
+Call a scale $s$ \emph{admissible} if $0 < s \le \delta$, $s \le 10^{-3}$, and $4\beta s \le 1$, where $\beta := 10^9 C + 10^4 B$; note that admissibility persists under squaring $s \mapsto s^2$. A simultaneous induction on word length and scale squaring—cutting an arbitrary word at its first faulty window and applying~\eqref{eq:clean-decomp} together with the $R_{8,s} \leftrightarrow R_{4,s^2}$ transfer to each clean piece—yields $R_{8,s}(w) \le \beta s^9(2\operatorname{hits}(w) + 1)$ for every word~$w$. Combining this with the telescoped low-order bound $L_s(w) \le 4Bs - 4 x(w) s^4$ (where $x(w)$ counts distance-$1$ conflicts), the high-order penalty bound $H_s(w) \le 4Bs^6 + 250001\, x(w) s^6 - \operatorname{hits}(w) s^8$, the ending bound $|F_s(w)| \le 16Cs$, and the inequalities $250001 s^6 \le 4 s^4$ (from $s \le 10^{-3}$) and $2\beta s^9 \le s^8 / 2$ (from $4\beta s \le 1$) establishes the following global estimate.
+
+\begin{proposition}[Global energy-defect bound and legal lower bound]\label{prop:global-energy}
+For every word $w \in \{0, 1\}^*$ and every admissible scale $s$ (in particular $s, s^2, s^4, \dots$, where we pick a single rational admissible scale $s \in \Q \cap (0, \delta]$),
+\[
+  E_s(w) \;\le\; \beta s - \frac{s^8}{2}\operatorname{hits}(w).
+\]
+In particular, $E_s(w) \le \beta s$ for all~$w$. Moreover, for every $n \in \N$ and every $n$-legal word $w$ of length $|w| \le 2^n$,
+\[
+  E_s(w) \;\ge\; -26\,\beta s.
+\]
+\end{proposition}
+
+The legal lower bound follows by induction on~$n$. In the base case $n = 0$, every word $w$ of length $|w| \le 1$ satisfies $|E_s(w)| \le \beta s \le 26\beta s$ directly from the uniform single-step bound. For the inductive step, an $(n+1)$-legal word $w$ of length $\le 2^{n+1}$ decomposes as $w = p \cdot \operatorname{pad}_a(v) \cdot t$ with $|p| \le 1$, $|t| \le 1$, $a \in \{0, 1\}$, and $v$ an $n$-legal word of length $|v| \le 2^n$. Embedding $\operatorname{pad}_a(v)$ as a subword of $\operatorname{pad}_0(p' v t')$ (with $|p'|, |t'| \le 1$ chosen so that $|p' v t'|$ is even) transfers $E_s(\operatorname{pad}_a(v))$ to $E_{s^2}(v)$ at a boundary cost of at most $9\beta s$, while trimming $p$ and $t$ costs at most $4\beta s$. Since $s^2 \le s/2$, the inductive lower bound $-26\beta s^2 \ge -13\beta s$ on $E_{s^2}(v)$ combines with $4\beta s + 9\beta s = 13\beta s$ to preserve the bound $-26\beta s$ at every level. Conversely, if $E_s(w) \ge m$ for a very long word~$w$, Proposition~\ref{prop:global-energy} bounds $\operatorname{hits}(w) \le 2(\beta s - m)/s^8$; pigeonholing yields a long clean subword whose folded parent~$v$ has energy bounded below at scale~$s^2$. Iterating this unfolding $k$ times establishes the extraction property of Theorem~\ref{thm:clock}(iv).
+
+\subsection{Rationalization via finite Hankel rank and scalar descent}
+
+It remains to realize the scalar series $T_s(w)$ from~\eqref{eq:trace-series} by a finite-dimensional pair of \emph{rational} matrices $B_0, B_1 \in \Q^{U \times U}$ for our fixed rational scale $s > 0$.
+
+First, for every word $w \in \{0, 1\}^*$, since $\det M_K(u, w) = (2u)^{|w|}$, the Cayley--Hamilton identity for $2 \times 2$ matrices yields
+\[
+  \tr\bigl(M_K(u, w)\bigr)^2 \;=\; \tr\bigl(M_K(u, w\,w)\bigr) + 2(2u)^{|w|}.
+\]
+Because $w\,w$ has even length, the four-trace recursion expresses $\tr(M_K(u, w\,w))$ as an explicit rational function of $(K, u)$—free of all square roots, including both the outer roots $p_K, a_K$ and the inner square root in $P_K$. Consequently, each factor $\tr(M_K(\frac{s}{2}\zeta, w))^2$ is given by a fixed rational expression over~$\Q$ evaluated at~$\zeta$, so every $\sigma \in \operatorname{Gal}(\Qbar/\Q)$ acts directly on the root~$\zeta$. Since $\Sigma$ is $\operatorname{Gal}(\Qbar/\Q)$-invariant, $T_s(w)$ is fixed by $\operatorname{Gal}(\Qbar/\Q)$ and therefore lies in~$\Q$.
+
+Second, the Hankel kernel $K(u, v) = T_s(uv)$ on $\{0, 1\}^* \times \{0, 1\}^*$ has finite rank over~$\C$: each factor $\tr(M_K(u_s(e), uv)) = \sum_{i,j \in \{0,1\}} (M_K(u_s(e), u))_{ij} (M_K(u_s(e), v))_{ji}$ is a sum of $4$ separated products, and finite products of finite-rank kernels have finite rank.
+
+To descend from $\C$ to $\Q$ without losing the finite sample set, we use a clean linear-functional argument inspired by the coefficientwise scalar-descent lemma in the Alp\"oge--Anonymous--Claude Lean proof suite~\cite{Sutherland2026,AlpogeDeobfuscated2026}.
+
+\begin{lemma}[Scalar descent for rational Hankel kernels]\label{lem:scalar-descent}
+Let $f : \{0, 1\}^* \to \Q$ be a rational-valued function whose Hankel kernel $(u, v) \mapsto f(uv)$ has finite rank over~$\C$. Then there exist finite lists of words $u_1, \dots, u_r$ and $v_1, \dots, v_c$ in $\{0, 1\}^*$ such that:
+\begin{enumerate}
+  \item[\textnormal{(i)}] for every $x \in \{0, 1\}^*$, there exist rational weights $\alpha_1, \dots, \alpha_r \in \Q$ with $f(xy) = \sum_{i=1}^r \alpha_i f(u_i y)$ for all $y \in \{0, 1\}^*$;
+  \item[\textnormal{(ii)}] for every $y \in \{0, 1\}^*$, there exist rational weights $\beta_1, \dots, \beta_c \in \Q$ with $f(xy) = \sum_{j=1}^c \beta_j f(x v_j)$ for all $x \in \{0, 1\}^*$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Over $\C$, the translates $y \mapsto f(xy)$ lie in a finite-dimensional $\C$-subspace of $\C^{\{0,1\}^*}$, hence are spanned over~$\C$ by finitely many translates corresponding to words $u_1, \dots, u_r$. Fix any $\Q$-linear functional $\ell : \C \to \Q$ satisfying $\ell(1) = 1$ (which exists by extending the identity on $\Q \cdot 1$ using a $\Q$-basis of~$\C$). Given $x \in \{0, 1\}^*$, write $f(xy) = \sum_{i=1}^r \gamma_i f(u_i y)$ with $\gamma_i \in \C$. Since $f(xy), f(u_i y) \in \Q$, applying $\ell$ to both sides yields
+\[
+  f(xy) \;=\; \ell(f(xy)) \;=\; \sum_{i=1}^r \ell(\gamma_i)\, f(u_i y) \qquad \text{for all } y \in \{0, 1\}^*,
+\]
+giving~(i) with $\alpha_i = \ell(\gamma_i) \in \Q$. Applying the same argument to the transposed kernel $(v, u) \mapsto f(uv)$ yields~(ii).
+\end{proof}
+
+We now pass from Lemma~\ref{lem:scalar-descent} to a rational matrix representation (the Carlyle--Paz--Fliess realization~\cite{CarlylePaz1971,Fliess1974,BerstelReutenauer2010}), streamlined by using a generalized inner inverse of the rational Hankel block.
+
+\begin{lemma}[Rational Hankel realization]\label{lem:hankel-realization}
+Under the hypotheses of Lemma~\ref{lem:scalar-descent}, let $u_1, \dots, u_r$ and $v_1, \dots, v_c$ be the resulting sample words, and for each $w \in \{0, 1\}^*$ define the rational $r \times c$ matrix $(H_w)_{ij} = f(u_i w v_j)$. Choose any rational $c \times r$ matrix $G$ satisfying $H_\varepsilon G H_\varepsilon = H_\varepsilon$, and set $B_a = H_a G \in \Q^{r \times r}$ for $a \in \{0, 1\}$. Then for every nonempty word $w \in \{0, 1\}^*$,
+\[
+  B_w \;=\; H_w G \qquad \text{and} \qquad B_w H_\varepsilon \;=\; H_w.
+\]
+\end{lemma}
+
+\begin{proof}
+Every field matrix admits a generalized inner inverse $G$ with $H_\varepsilon G H_\varepsilon = H_\varepsilon$ (by picking a basis complement to $\ker H_\varepsilon$ and $\operatorname{im} H_\varepsilon$). By Lemma~\ref{lem:scalar-descent}, for any words $w_1, w_2$ there exist rational matrices $L_{w_1} \in \Q^{r \times r}$ and $R_{w_2} \in \Q^{c \times c}$ such that $H_{w_1} = L_{w_1} H_\varepsilon$, $H_{w_2} = H_\varepsilon R_{w_2}$, and $H_{w_1 w_2} = L_{w_1} H_\varepsilon R_{w_2}$. Therefore
+\[
+  H_{w_1} G H_{w_2} \;=\; L_{w_1} (H_\varepsilon G H_\varepsilon) R_{w_2} \;=\; L_{w_1} H_\varepsilon R_{w_2} \;=\; H_{w_1 w_2}.
+\]
+In particular, $H_w G H_\varepsilon = H_w$, and induction on $|w| \ge 1$ gives $B_{aw} = H_a G H_w G = H_{aw} G$.
+\end{proof}
+
+Applying Lemma~\ref{lem:hankel-realization} to $f = T_s$ (ensuring that the empty word $\varepsilon$ is included among the left and right samples $u_i, v_j$, so $T_s(w)$ appears directly as an entry of $H_w = B_w H_\varepsilon$), we obtain a pair of rational matrices $B_0, B_1 \in \Q^{U \times U}$ ($U = \{1, \dots, r\}$). On the one hand, each entry of $B_w = H_w G$ is a fixed rational linear combination of values $T_s(u_i w v_j)$, and by~\eqref{eq:trace-energy} and the exponential memory loss of $\omega_s$, each $E_s(u_i w v_j)$ differs from $E_s(w)$ by a constant depending only on the finite sample set. On the other hand, $T_s(w)$ is an entry of $B_w H_\varepsilon$, so $\max_{i,j} |(B_w)_{ij}|$ is bounded below by a fixed positive multiple of $|T_s(w)|$. Combining both sides with~\eqref{eq:trace-energy} and Proposition~\ref{prop:global-energy} yields a single constant $R \in \R$ (with $R \ge 0$) satisfying all four clauses of Theorem~\ref{thm:clock}.
+
+\section{Synchronization and universal computation over \texorpdfstring{$2$-adic}{2-adic} clocks}\label{sec:controller}
+
+We now show how to compile any recursively enumerable predicate $p \subseteq \N$ into a fixed finite bounded-speed controller whose infinite runs on synchronized $2$-adic clocks detect $\neg p(n)$ at cyclic period~$2^{2^n}$.
+
+\begin{definition}[Bounded-speed controller]\label{def:device}
+A \emph{bounded-speed controller} is a tuple
+\[
+  D \;=\; (E, I, \mathrm{src}, \mathrm{dst}, \mathrm{allow}, \mathrm{speed}, \mathrm{out})
+\]
+consisting of finite sets of edges~$E$ and wires~$I$, source and destination $1$-bit control states $\mathrm{src}, \mathrm{dst} : E \to \{0, 1\}$, an admissibility predicate $\mathrm{allow}(e, \mathrm{zero}, \mathrm{odd})$ depending on two external truth-valued flags, positive integer speeds $\mathrm{speed}(e, i) \ge 1$, and observed output bits $\mathrm{out}(e, i) \in \{0, 1\}$.
+
+For an edge sequence $e : \N \to E$ (with index~$0$ unused), define the cumulative time coordinate on wire $i \in I$ by
+\[
+  \mathrm{coord}_i(e, 0) = 0, \qquad \mathrm{coord}_i(e, t+1) = \mathrm{coord}_i(e, t) + \mathrm{speed}(e(t+1), i) \in \Zp.
+\]
+Given $M \in \N$ and an offset $a \in \N$ (we apply this with $M \ge 1$, in particular $M = 2^n$, below), a sequence $e : \N \to E$ is a \emph{valid path of $D$ at period $2^M$} if:
+\begin{enumerate}
+  \item[\textnormal{(i)}] for every $t \ge 1$, $\mathrm{allow}(e(t),\; 2^M \mid (a+t),\; 2 \nmid (a+t))$ holds and $\mathrm{src}(e(t+1)) = \mathrm{dst}(e(t))$;
+  \item[\textnormal{(ii)}] for every wire $i \in I$, there exists a clock $A_i = (a_i, b_i)$ such that for all $t \ge 1$, $\mathrm{out}(e(t), i)$ is consistent with $A_i$ at $\mathrm{coord}_i(e, t)$.
+\end{enumerate}
+We write $D.\mathrm{Runs}(M)$ if there exist $a \in \N$ and a valid path $e$ of $D$ at period~$2^M$.
+\end{definition}
+
+The main theorem of this section is the following universality result.
+
+\begin{theorem}\label{thm:universal}
+For every recursively enumerable predicate $p \subseteq \N$, there exist finite sets $E$ and $I$ and a bounded-speed controller $D$ on $(E, I)$ (independent of~$n$) such that for every $n \in \N$,
+\[
+  D.\mathrm{Runs}(2^n) \;\iff\; \neg p(n).
+\]
+\end{theorem}
+
+\subsection{Probe synchronization and tape extraction}
+
+How can a finite local constraint extract an infinite tape $f : \N \to L$ from $2$-adic clocks and compare symbols at different $2$-adic valuations? Let $u, v : \N \to \Zp$ be two $2$-adic time sequences. Say that $(u, v)$ has the \emph{grid property} if for every $k \in \N$ and every pair of residues $(x_0, y_0) \in \Zp^2$, there exists $t \ge 1$ with $u(t) \equiv x_0 \pmod{2^k}$ and $v(t) \equiv y_0 \pmod{2^k}$.
+
+The key rigidity mechanism is the following four-clock synchronization lemma.
+
+\begin{lemma}[Probe synchronization]\label{lem:probe}
+Suppose $(u, v)$ has the grid property, let $r, s \in \Zp$ with $s \neq 0$, and let $A, B, C, D$ be four clocks read along $u$, $v$, $u + rv$, and $v + su$, respectively. Suppose that at every step $t \ge 1$, the outputs $(a(t), b(t), c(t), d(t))$ satisfy the disjunction
+\[
+  c(t) = a(t) \quad\lor\quad d(t) = b(t).
+\]
+Then $C$ is the translate of $A$ by $r \cdot B.\mathrm{origin}$, i.e., $C.\mathrm{origin} = A.\mathrm{origin} + r \cdot B.\mathrm{origin}$ and $C.\mathrm{bit} = A.\mathrm{bit}$.
+\end{lemma}
+
+\begin{proof}
+We show that $A$ and $\operatorname{translate}(C, -r \cdot B.\mathrm{origin})$ agree at every regular point $x \in \Zp$ (i.e., $x \neq A.\mathrm{origin}$, $x + r \cdot B.\mathrm{origin} \neq C.\mathrm{origin}$, and $B.\mathrm{origin} + s x \neq D.\mathrm{origin}$). Fix such an~$x$, and let $w_0 \in \{0, 1\}$ be the unique output consistent with $D$ at $B.\mathrm{origin} + s x$. Because $x$, $x + r \cdot B.\mathrm{origin}$, and $B.\mathrm{origin} + s x$ avoid the origins of $A$, $C$, and $D$, their outputs are locally constant on $2$-adic neighborhoods of finite precision. Choosing $y \in \Zp \setminus \{B.\mathrm{origin}\}$ arbitrarily $2$-adically close to $B.\mathrm{origin}$ such that $B$ outputs $\neg w_0$ at~$y$, and applying the grid property of $(u, v)$ to find $t \ge 1$ with $u(t) \equiv x$ and $v(t) \equiv y$ to sufficiently high $2$-adic precision, we obtain simultaneously $d(t) = w_0$ and $b(t) = \neg w_0$, so $d(t) \neq b(t)$. The disjunction then forces $c(t) = a(t)$, so the output of $A$ at~$x$ equals the output of $C$ at $x + r \cdot B.\mathrm{origin}$. Since $s \neq 0$, the excluded points are finite in number, and rigidity of $2$-adic clocks (two clocks agreeing on all but finitely many regular points have identical origins and bit sequences) yields $C = \operatorname{translate}(A, r \cdot B.\mathrm{origin})$.
+\end{proof}
+
+Building on Lemma~\ref{lem:probe}, a \emph{face} for a finite label alphabet $\Lambda$ bundles a raw sign clock along a coordinate~$u$ together with auxiliary probe clocks along $u + rv$ for slopes $r \in \{1, 2, 4, 8\}$ and one selector clock per label $\lambda \in \Lambda$. Local Boolean disjunctions enforced on each controller edge yield two consequences whenever $(u, v)$ has the grid property:
+\begin{enumerate}
+  \item \emph{Tape extraction:} Each face defines a unique label sequence $f : \N \to \Lambda$ such that whenever $v_2(u(t) - A.\mathrm{origin}) = i$, the face outputs label $f(i)$.
+  \item \emph{Level comparison:} Given two faces $X$ (on $(u, v)$) and $Y$ (on $(v, u)$), auxiliary probes at slopes $(2, 2)$ detect when $v_2(u(t) - a_X) = v_2(v(t) - a_Y)$ (equality of valuations, forcing $f_X(i) = f_Y(i)$), while probes at slopes $(4, 1)$ detect when $v_2(u(t) - a_X) = v_2(v(t) - a_Y) + 1$ (successor valuations, enforcing an arbitrary local transition relation $R_{\mathrm{next}}(f(i), f(i+1))$).
+\end{enumerate}
+
+\subsection{Three time coordinates, dyadic halving, and cyclic pinning}
+
+Successor comparisons $i \mapsto i+1$ alone give only a finite-state shift on $\N$. To obtain universal computation, we need a second non-local relation: comparing valuation $i$ with valuation $2i$ so that the valuation index set $\N$ carries the full structure of a binary tree ($i \mapsto 2i$ and $i \mapsto 2i+1$).
+
+We achieve this with three positive bounded-speed time coordinates driven by a $1$-bit control state $d \in \{0, 1\}$ and a $4$-color cycle $\operatorname{color}(i) = i \bmod 4$ stored alongside each tape label in $\Lambda = (\Z/4\Z) \times L$:
+\begin{itemize}
+  \item \emph{Direct coordinate $u(t) = t$}: constant speed~$1$.
+  \item \emph{Slow coordinate $v(t)$}: step speed $\mathrm{slowStep}(s_X) \in \{1, 2\}$ depending on the raw sign $s_X$ of the direct face~$X$. Because $s_X$ is read from a $2$-adic clock $A$ along $u(t) = t$, the increments of $v$ are balanced over dyadic blocks, and residue lifting proves that $(u, v)$ satisfies the grid property.
+  \item \emph{Rate coordinate $w(t)$}: step speed $\mathrm{rateStep}(d) \in \{1, 3\}$ depending on the $1$-bit controller state $d \in \{0, 1\}$, which toggles after step~$t$ according to the color component $c \in \{0, 1, 2, 3\}$ of the label extracted by the direct face~$X$ at step~$t$ and its raw sign $s_X(t)$:
+  \[
+    \sigma(d_{t+1}) \;=\; (-1)^{\lfloor c/2 \rfloor} \cdot \bigl(\mathbf{1}_{2 \mid c}\,\sigma(s_X(t)) + \mathbf{1}_{2 \nmid c}\bigr) \cdot \sigma(d_t).
+  \]
+  Over every aligned dyadic block $[n, n + 4^j)$ of $u$ with $n \equiv A.\mathrm{origin} \pmod{4^j}$, induction on $j$ (base case $j = 0$, length~$1$, where the single-step relative displacement is $w(n+1) - w(n) - 2 = \sigma(d_n) \in \{\pm 1\}$; and for $j \ge 1$, the four subblocks of length $4^{j-1}$ carry sign weights $(+1, b, b, -1)$ for a sign $b \in \{\pm 1\}$) yields a net relative displacement $w(n+4^j) - w(n) - 2 \cdot 4^j = \pm 2^j$ of exact $2$-adic valuation~$j$.
+\end{itemize}
+
+This displacement identity has two decisive consequences. First, residue lifting shows that $(w, v)$ also has the grid property. Second, placing four faces $(X, Y, Z, P)$ on the coordinate pairs $(u, v)$, $(v, u)$, $(w, v)$, and $(v, w)$ respectively, requiring $Y$ and $P$ to agree on their raw signs and labels on every edge (while allowing their mixed probe readings along the different partner coordinates $u$ and $w$ to differ) so that both pairs extract the same tape $f : \N \to (\Z/4\Z) \times L$, and comparing $X$ against $Z$ forces exact dyadic alignment ($n \equiv a_X \pmod{4^k} \implies w(n) \equiv a_Z \pmod{2^k}$) and hence $v_2(w(t) - a_Z) = i$ whenever $v_2(u(t) - a_X) = 2i$. A single edgewise check therefore enforces an arbitrary doubling relation $R_{\mathrm{twice}}(f(i), f(2i))$ for all $i \in \N$.
+
+Finally, the two external cyclic flags $\mathrm{zero}_t \equiv (2^M \mid a + t)$ and $\mathrm{odd}_t \equiv (2 \nmid a + t)$ pin the beginning of the tape without prescribing the unknown initial offset $a \in \N$. On every edge, the controller enforces the biconditional $\mathrm{marked}(X_t) \iff \neg\mathrm{zero}_t$ together with $\mathrm{odd}_t \implies \bigl(\mathrm{color}(X_t) = 0 \land R.\mathrm{start}(X_t)\bigr)$, while the successor rule $R_{\mathrm{next}}$ enforces forward monotonicity $\mathrm{marked}(f(i+1)) \implies \mathrm{marked}(f(i))$. If $a_X \not\equiv -a \pmod{2^M}$, then the valuation $i = v_2(a_X + a) < M$ occurs at a step where $2^M \mid a + t$, forcing $\neg\mathrm{marked}(f(i))$, whereas level~$M$ occurs at a step where $2^M \nmid a + t$, forcing $\mathrm{marked}(f(M))$, contradicting monotonicity. Hence $a_X \equiv -a \pmod{2^M}$, pinning precisely the first $M$ levels $i = 0, 1, \dots, M-1$ to carry the input-length marker while $i \ge M$ is unmarked. Conversely, every sequence $f : \N \to L$ satisfying the start, marker, successor, and doubling rules extends to a genuine valid path of the controller at period~$2^M$.
+
+\subsection{Binary-tree simulation of a universal counter machine}
+
+Index the nodes of an infinite rooted binary tree by positive integers $i \ge 1$, with sentinel at $i = 0$: row~$r$ ($r \ge 0$) consists of the $2^r$ indices $2^r \le i < 2^{r+1}$. Within this layout:
+\begin{itemize}
+  \item Horizontal adjacency within row~$r$ is the successor relation $i \mapsto i + 1$ (checked by $R_{\mathrm{next}}$), and the transition from the end of row~$r$ ($2^{r+1}-1$) to the start of row~$r+1$ ($2^{r+1}$) is detected by boundary flags carried in the finite label set~$L$.
+  \item Vertical parent-to-child links are $i \mapsto 2i$ (left child, checked by $R_{\mathrm{twice}}$) and $i \mapsto 2i + 1$ (right child, checked by combining $R_{\mathrm{twice}}$ with $R_{\mathrm{next}}$).
+\end{itemize}
+
+Given any recursively enumerable predicate $p \subseteq \N$, we compile $p$ into a finite counter machine $\mathcal{M}$ (with a finite set of control states and $m$ nonnegative integer registers supporting increment, zero-test, and decrement) such that $\mathcal{M}$ halts on input~$n$ if and only if $p(n)$ holds. Each row~$r$ of the binary tree represents a configuration of $\mathcal{M}$: the control state is broadcast horizontally across row~$r$, and each register value $c \le 2^r$ is represented by the total number of tokens in row~$r$, without requiring the tokens to be contiguous. From row~$r$ to row~$r+1$, each token is copied to its left child except that a decrement suppresses the first token, an increment creates a token at the right child of the first cell, and a horizontal prefix-seen bit propagated via $i \mapsto i+1$ identifies the first token and tests whether the register is nonzero, giving the exact transition $c' = \max(c - \mathrm{dec}, 0) + \mathrm{inc}$. To inspect both children $2i$ and $2i+1$ locally through the single doubling relation $R_{\mathrm{twice}}$, each tape letter stores an overlapping pair of consecutive cells $(f(i), f(i+1))$ synchronized by $R_{\mathrm{next}}$.
+
+When the cyclic period parameter is set to $M = 2^n$, the marked prefix $0 \le i < 2^n$ covers precisely the sentinel $i = 0$ and rows $0, 1, \dots, n - 1$, while row~$n$ begins at the first unmarked index $i = 2^n$. During the marked rows $r < n$, the controller initializes the input register by incrementing once per row, so that row~$n$ enters the simulation of $\mathcal{M}$ with input register equal to~$n$ and all auxiliary registers equal to~$0$. For all rows $r \ge n$, the controller simulates one step of $\mathcal{M}$ per row while forbidding the halting state. Thus an infinite tape satisfying the rules exists at $M = 2^n$ if and only if $\mathcal{M}$ never halts on input~$n$, i.e., if and only if $\neg p(n)$. Combining this encoding with the soundness and completeness of the comparison controller proves Theorem~\ref{thm:universal}.
+
+\section{Multi-wire matrix routing, compactness, and primitive recursiveness}\label{sec:routing}
+
+We now couple the rational matrix clock of Theorem~\ref{thm:clock} with the universal bounded-speed controller of Theorem~\ref{thm:universal} to produce the explicit rational matrix families of Theorem~\ref{thm:reduction}.
+
+\subsection{Packets, tensor wire payloads, and the routed matrix family}
+
+Fix a bounded-speed controller $D = (E, I, \mathrm{src}, \mathrm{dst}, \mathrm{allow}, \mathrm{speed}, \mathrm{out})$ and a rational matrix clock $(U, B_0, B_1, s, C, B, R, E_s)$ from Theorem~\ref{thm:clock}. Because an edge $e \in E$ advances wire $i \in I$ by $\mathrm{speed}(e, i) \ge 1$ steps while inspecting only the final bit $\mathrm{out}(e, i)$, we define a \emph{packet} to be a pair
+\[
+  p \;=\; \bigl(e,\; (\eta_i)_{i \in I}\bigr), \qquad e \in E,\quad \eta_i \in \{0, 1\}^{\mathrm{speed}(e, i) - 1},
+\]
+specifying the $\mathrm{speed}(e, i) - 1$ unobserved letters on every wire~$i$. The set $\mathcal{P}(D)$ of all packets is finite and completely independent of the period parameter~$M$; whenever $E$ is nonempty (which will hold in our application), $\mathcal{P}(D)$ is nonempty and its cardinality $k = |\mathcal{P}(D)| > 0$ will be the fixed family size in Theorem~\ref{thm:reduction}.
+
+For a packet $p = (e, \eta)$ and wire $i \in I$, let $\mathrm{portion}(p, i) = \eta_i \cdot \mathrm{out}(e, i) \in \{0, 1\}^{\mathrm{speed}(e, i)}$ be the nonempty word emitted on wire~$i$, and for a packet word $w = p_1 \cdots p_m \in \mathcal{P}(D)^*$, let $\mathrm{tape}(w, i) = \mathrm{portion}(p_1, i) \cdots \mathrm{portion}(p_m, i)$. Define the tensor payload matrix $\Pi(p) \in \Q^{U^I \times U^I}$ by
+\[
+  \Pi(p)_{x, y} \;=\; \prod_{i \in I} \bigl(B_{\mathrm{portion}(p, i)}\bigr)_{x(i), y(i)} \qquad (x, y \in U^I).
+\]
+By multiplicativity of the Kronecker product, the matrix product along any packet word $w$ satisfies
+\begin{equation}\label{eq:payload-prod}
+  \bigl(\Pi_w\bigr)_{x, y} \;=\; \prod_{i \in I} \bigl(B_{\mathrm{tape}(w, i)}\bigr)_{x(i), y(i)}.
+\end{equation}
+
+For any integer $M \ge 1$, define the routed state space
+\[
+  \mathcal{X}_M \;=\; \bigl(\Z / 2^M \Z \times \{0, 1\}\bigr) \times U^I,
+\]
+of dimension $D_M = 2^M \cdot q$ where $q = 2 |U|^{|I|} > 0$ is independent of~$M$. For each packet $p = (e, \eta) \in \mathcal{P}(D)$, define the rational matrix $S_M(p) \in \Q^{\mathcal{X}_M \times \mathcal{X}_M}$ by
+\[
+  S_M(p)_{((r, d), x),\, ((r', d'), y)} \;=\;
+  \begin{cases}
+    \Pi(p)_{x, y} & \text{if } \mathrm{src}(e) = d,\; \mathrm{allow}\bigl(e,\, 2^M \mid r+1,\, 2 \nmid r+1\bigr), \\
+                  & \quad r' \equiv r + 1 \pmod{2^M},\; \text{and } d' = \mathrm{dst}(e), \\
+    0             & \text{otherwise.}
+  \end{cases}
+\]
+Fixing arbitrary bijections $\mathrm{Fin}(k) \simeq \mathcal{P}(D)$ and $\mathrm{Fin}(q) \simeq \{0, 1\} \times U^I$ induces an indexing $\mathrm{Fin}(2^M \cdot q) \simeq \mathcal{X}_M$ and presents $\mathcal{S}_M = (S_M(p))_{p \in \mathcal{P}(D)}$ as an explicit rational matrix family in $(\Q^{D_M \times D_M})^k$.
+
+Say that a packet word $w = p_1 \cdots p_m$ is a \emph{valid walk} from $(r, d)$ at period~$2^M$ if every step $t = 1, \dots, m$ satisfies the edge admissibility condition at phase $r + t - 1$ and the control states glue continuously. Because every state $((r, d), x)$ has at most one successor phase-control pair $(r+1 \bmod 2^M, \mathrm{dst}(e))$ under a given packet $p$, induction on~$|w|$ shows that for every $w \in \mathcal{P}(D)^*$:
+\begin{equation}\label{eq:routed-prod}
+  \bigl(S_M(w)\bigr)_{((r, d), x),\, ((r', d'), y)} \;=\;
+  \begin{cases}
+    \Pi(w)_{x, y} & \text{if } w \text{ is a valid walk from } (r, d) \text{ ending at } (r', d'), \\
+    0             & \text{otherwise.}
+  \end{cases}
+\end{equation}
+
+\subsection{Product boundedness and equivalence with non-halting runs}
+
+\begin{proposition}\label{prop:display-iff}
+For every $M \ge 1$:
+\begin{enumerate}
+  \item[\textnormal{(i)}] The matrix family $\mathcal{S}_M$ is product-bounded.
+  \item[\textnormal{(ii)}] $\mathcal{S}_M$ is strictly stable if and only if $\neg D.\mathrm{Runs}(M)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) For any nonempty packet word $w$, every wire tape $\mathrm{tape}(w, i)$ is nonempty. Combining~\eqref{eq:routed-prod}, \eqref{eq:payload-prod}, and Theorem~\ref{thm:clock}(i)--(ii), every entry of $S_M(w)$ satisfies
+\[
+  \bigl|S_M(w)_{z, z'}\bigr|
+  \;\le\; \prod_{i \in I} \exp\bigl(R + 210\, E_s(\mathrm{tape}(w, i))\bigr)
+  \;\le\; \exp\bigl(|I|\,(R + 210\,\beta s)\bigr),
+\]
+and the empty word gives the identity matrix (entries $\le 1$). Thus $\mathcal{S}_M$ is product-bounded with constant $C_0 = \max\bigl(1, \exp(|I|(R + 210\beta s))\bigr)$.
+
+(ii) By Proposition~\ref{prop:equiv}(i), it suffices to prove that $\mathcal{S}_M$ fails to have uniform decay if and only if $D.\mathrm{Runs}(M)$.
+
+Suppose first that $D.\mathrm{Runs}(M)$ holds, witnessed by offset $a \in \N$, edge sequence $e : \N \to E$, and clocks $(A_i)_{i \in I}$. At each step $t \ge 1$ and each wire $i \in I$, we fill the $\mathrm{speed}(e(t), i) - 1$ unobserved symbols on wire~$i$ using consistent outputs of the clock $A_i$, obtaining an infinite packet sequence $p : \N \to \mathcal{P}(D)$ whose length-$N$ prefixes $w_N = p_1 \cdots p_N$ are valid walks from $(a \bmod 2^M, \mathrm{src}(e(1)))$ such that every wire tape $\mathrm{tape}(w_N, i)$ is $k$-legal for every $k \in \N$. Choosing $k$ with $|\mathrm{tape}(w_N, i)| \le 2^k$, Theorem~\ref{thm:clock}(i) and~(iii) furnish indices $x(i), y(i) \in U$ with
+\[
+  \bigl|(B_{\mathrm{tape}(w_N, i)})_{x(i), y(i)}\bigr| \;\ge\; \exp\bigl(-R - 210 \cdot 26\,\beta s\bigr).
+\]
+By~\eqref{eq:payload-prod} and~\eqref{eq:routed-prod}, for every $N \ge 1$ the matrix $S_M(w_N)$ has an entry of absolute value at least $\theta := \exp\bigl(|I|(-R - 210 \cdot 26\,\beta s)\bigr) > 0$, contradicting uniform decay.
+
+Conversely, suppose $\mathcal{S}_M$ does not have uniform decay. Then there exists $\varepsilon > 0$ such that for every $N \in \N$ there exists a packet word $w$ of length $|w| \ge \max(N, 1)$ with some entry $|S_M(w)_{z, z'}| \ge \varepsilon$. By~\eqref{eq:routed-prod}, $w$ must be a valid walk, and by~\eqref{eq:payload-prod} and Theorem~\ref{thm:clock}(i)--(ii), for every wire $i \in I$,
+\[
+  \varepsilon \;\le\; \exp\Bigl(|I| R + 210 \sum_{j \in I} E_s(\mathrm{tape}(w, j))\Bigr)
+  \;\le\; \exp\Bigl(|I| R + 210(|I| - 1)\beta s + 210\, E_s(\mathrm{tape}(w, i))\Bigr),
+\]
+so every wire simultaneously satisfies the uniform energy floor
+\[
+  E_s(\mathrm{tape}(w, i)) \;\ge\; m_0 \;:=\; \frac{\log \varepsilon - |I| R}{210} - |I|\,\beta s.
+\]
+We claim that for every $n \in \N$, every finite subset $J \subseteq I$, and every target length $L \in \N$, there exists $N \in \N$ such that every valid walk $w$ of length $|w| \ge N$ satisfying $E_s(\mathrm{tape}(w, i)) \ge m_0$ for all $i \in I$ contains a contiguous packet subwalk $v$ of length $|v| \ge L$ whose wire tape $\mathrm{tape}(v, i)$ is $n$-legal for every $i \in J$. We prove this by induction on~$J$. For $J = \emptyset$, take $N = L$ and $v = w$. For the inductive step adding $i_0 \notin J$, let $S_{\max} = \max_{e, i} \mathrm{speed}(e, i) \ge 1$. For any contiguous subwalk $u$ of~$w$, quasi-additivity and the uniform energy ceiling of Proposition~\ref{prop:global-energy} applied to the trimmed prefix and suffix yield the infix bound $E_s(\mathrm{tape}(w, i_0)) \le E_s(\mathrm{tape}(u, i_0)) + 4\beta s$, and hence the fixed shifted floor $E_s(\mathrm{tape}(u, i_0)) \ge m_0 - 4\beta s$ (independent of~$|J|$). Applying Theorem~\ref{thm:clock}(iv) to wire~$i_0$ at level~$n$, threshold $m_0 - 4\beta s$, and wire target length $L S_{\max} + S_{\max}$ gives a threshold $N'$; applying the inductive hypothesis on~$J$ with target length $N'$ gives $N$. Given a valid walk $w$ of length $\ge N$, the inductive hypothesis produces a contiguous subwalk $u$ of $w$ of length $|u| \ge N'$ that is $n$-legal on~$J$; since $|\mathrm{tape}(u, i_0)| \ge |u| \ge N'$ and $E_s(\mathrm{tape}(u, i_0)) \ge m_0 - 4\beta s$, wire~$i_0$ contains an $n$-legal subword of length at least $L S_{\max} + S_{\max}$. Rounding its endpoints inward to packet boundaries extracts a contiguous packet subwalk $v$ of $u$ (hence of~$w$) of length $|v| \ge L$ that remains a valid walk, remains $n$-legal on every $j \in J$ (since $n$-legality is hereditary under subwords), and is now $n$-legal on~$i_0$ as well.
+
+Taking $J = I$ and applying this simultaneous extraction for every $n \ge 1$ with $L = n + 1$ yields a \emph{trial} tuple
+\[
+  \bigl(r_n,\; e_n,\; x_n,\; b_n\bigr) \;\in\; K \;:=\; \mathrm{Fin}(2^M) \times E^{\N} \times \Zp^I \times \bigl(\{0, 1\}^{\N}\bigr)^I
+\]
+satisfying edge admissibility and $n$-level clock consistency at all steps $1 \le t \le n$, and state gluing $\mathrm{src}(e_n(t+1)) = \mathrm{dst}(e_n(t))$ at all steps $1 \le t \le n - 1$. Equipped with the product topology (where $\mathrm{Fin}(2^M)$, $E$, and $\{0, 1\}$ are finite discrete spaces and $\Zp$ is compact), the space $K$ is compact and metrizable (hence sequentially compact) by Tychonoff's theorem. Extracting a convergent subsequence $(r_{n_k}, e_{n_k}, x_{n_k}, b_{n_k}) \to (r, e, x, b) \in K$, every finite-step constraint (edge admissibility at step~$t$, gluing at step~$t$, and clock consistency at step~$t$ and valuation~$j$) is closed—in fact clopen—and holds eventually along the subsequence, hence holds at the limit $(r, e, x, b)$ for all $t \ge 1$ and all $j \in \N$. Setting $A_i = (-x(i), b(i))$ yields a valid infinite path of $D$ at period~$2^M$, proving $D.\mathrm{Runs}(M)$.
+\end{proof}
+
+\subsection{Finite-address lookup and the main reduction}
+
+Finally, we verify that the table encoding $n \mapsto \tau(\mathcal{S}_{2^n})$ is primitive recursive.
+
+\begin{proposition}\label{prop:display-primrec}
+For any fixed bounded-speed controller $D$ and rational matrix clock $A$, the map $n \mapsto \tau(\mathcal{S}_{2^n})$ from $\N$ to $\mathcal{T}$ is primitive recursive.
+\end{proposition}
+
+\begin{proof}
+Recall that $q = 2|U|^{|I|} > 0$ and $k = |\mathcal{P}(D)|$ are fixed constants independent of~$M = 2^n$, while the matrix dimension is $D_M = 2^M \cdot q$. Under the row-major product indexing $\mathrm{Fin}(2^M \cdot q) \simeq \mathrm{Fin}(2^M) \times \mathrm{Fin}(q)$, an index $i \in \{0, \dots, D_M - 1\}$ corresponds to phase $r = \lfloor i / q \rfloor \in \mathrm{Fin}(2^M)$ and local state $u = i \bmod q \in \mathrm{Fin}(q)$. By definition of $S_M(p)$, the reduced-fraction entry $\mathrm{fraction}((\mathcal{S}_M(e))_{i, j}) \in \Z \times \N$ depends on $(e, M, i, j)$ \emph{exclusively} through the pair $\bigl(e,\, \mathrm{addr}_q(M, i, j)\bigr)$, where
+\begin{align*}
+  \mathrm{addr}_q(M, i, j) \;=\; \Bigl(
+    & i \bmod q,\; j \bmod q,\;
+      \mathbf{1}_{(\lfloor i/q \rfloor + 1) \equiv 0 \pmod{2^M}}, \\
+    & \mathbf{1}_{(\lfloor i/q \rfloor + 1) \not\equiv 0 \pmod{2}},\;
+      \mathbf{1}_{\lfloor j/q \rfloor = (\lfloor i/q \rfloor + 1) \bmod 2^M}
+  \Bigr)
+\end{align*}
+ranges over the fixed finite set $\mathrm{Addr}(q) = \mathrm{Fin}(q) \times \mathrm{Fin}(q) \times \{0, 1\}^3$. Every function on the finite domain $\mathrm{Fin}(k) \times \mathrm{Addr}(q)$ into $\Z \times \N$ is primitive recursive (by finite case dispatch). Since $n \mapsto 2^{2^n}$, integer division, remainders, equality tests, and bounded list tabulation are primitive recursive, the table map $n \mapsto \tau(\mathcal{S}_{2^n})$ is primitive recursive.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:reduction}]
+Apply Theorem~\ref{thm:universal} to the halting predicate $H \subseteq \N$ (which is recursively enumerable) to obtain a fixed bounded-speed controller $D$ on finite sets $(E, I)$ such that $D.\mathrm{Runs}(2^n) \iff n \notin H$ for all $n \in \N$. Since $H$ is not computable, $H \neq \N$; choosing $n_0 \notin H$ gives $D.\mathrm{Runs}(2^{n_0})$, which exhibits an edge $e_0 \in E$. Setting $\eta_i = 0^{\mathrm{speed}(e_0, i) - 1}$ for each $i \in I$ produces a packet $(e_0, \eta) \in \mathcal{P}(D)$, so $k = |\mathcal{P}(D)| > 0$. Pair $D$ with the rational matrix clock of Theorem~\ref{thm:clock} and set $\mathcal{A}_n := \mathcal{S}_{2^n}$, $d_n := D_{2^n} = 2^{2^n} \cdot 2|U|^{|I|} > 0$, and $f(n) := \tau(\mathcal{A}_n) = \tau(\mathcal{S}_{2^n})$. By Proposition~\ref{prop:display-primrec}, $f$ is primitive recursive. For every $n \in \N$, $\mathcal{A}_n \in (\Q^{d_n \times d_n})^k$ is product-bounded by Proposition~\ref{prop:display-iff}(i) and satisfies
+\[
+  \mathcal{A}_n \text{ is strictly stable}
+  \;\iff\; \neg D.\mathrm{Runs}(2^n)
+  \;\iff\; n \in H
+\]
+by Proposition~\ref{prop:display-iff}(ii) and Theorem~\ref{thm:universal}.
+\end{proof}
+
+\section{Formal verification in Lean~4 and trust boundary}\label{sec:lean}
+
+All results proved in Sections~1--4 are formalized and machine-checked in Lean~4 (\nolinkurl{leanprover/lean4:v4.35.0}) in the directory \nolinkurl{TruthMines/StrictStability/} of the repository \href{https://github.com/tomato414941/truth-mines/tree/45a57acdef36601f532695097bbf4b380f8afbb3/TruthMines/StrictStability}{\nolinkurl{tomato414941/truth-mines}} at pinned commit \nolinkurl{45a57acdef36601f532695097bbf4b380f8afbb3} (65 Lean files totaling 7,589 lines), together with 26 transitively imported supporting Lean modules under \nolinkurl{TruthMines/Core/NumberTheory/SingleFold/} (providing the Mathlib-based counter-machine compilation via \code{RecursiveEnumeration}) in the same repository. The background remarks in Section~1 (norm independence of $\JSR$, equality of $\limsup$ with $\lim$, and the Berger--Wang theorem) and Section~1.1 (semidecidability of $\JSR(\mathcal{A}) < 1$, the finiteness conjecture literature, and the non-constructive rational counterexample remark) are prose context rather than Lean theorems.
+
+\subsection{Theorem-to-declaration map}
+
+Every declaration in Table~\ref{tab:lean-map} resides in the namespace \code{TruthMines.StrictStability}.
+
+\begin{table}[ht]
+\centering
+\footnotesize
+\begin{tabular}{@{}lll@{}}
+\toprule
+Manuscript result & Lean module & Declaration(s) \\
+\midrule
+Proposition~\ref{prop:equiv}(i) & \code{Stability.lean} & \code{stable\_iff\_decay} \\
+Proposition~\ref{prop:equiv}(ii) & \code{Radius.lean} & \code{radius\_iff} \\
+Proposition~\ref{prop:equiv}(iii) & \code{Radius.lean} & \code{bounded\_radius} \\
+Theorem~\ref{thm:reduction} & \code{Undecidable.lean} & \code{halting\_reduction} \\
+Corollary~\ref{cor:boundary} & \code{Undecidable.lean} & \code{boundary\_not\_re} \\
+Corollary~\ref{cor:undecidable} & \code{Undecidable.lean} & \code{joint\_spectral\_radius\_undecidable}, \\
+                                &                         & \code{strict\_stability\_undecidable} \\
+Theorem~\ref{thm:clock} & \code{RationalClock.lean}, & \code{rational\_clock}, \code{ClockMatrix.upper}, \\
+                        & \code{Compactness.lean},   & \code{ClockMatrix.witness}, \code{ClockMatrix.states}, \\
+                        & \code{Global.lean}, \code{Lower.lean}, & \code{Fine.upper}, \code{Fine.legal\_lower}, \\
+                        & \code{Extraction.lean}     & \code{Fine.extract} \\
+Lemma~\ref{lem:trace-fold} & \code{Folding.lean} & \code{Small.trace\_fold} \\
+Equation~\eqref{eq:trace-energy} & \code{Scores.lean} & \code{trace\_cost} \\
+Proposition~\ref{prop:global-energy} & \code{Global.lean}, \code{Lower.lean} & \code{Fine.loss}, \code{Fine.upper}, \code{Fine.legal\_lower} \\
+Extraction (Theorem~\ref{thm:clock}(iv)) & \code{Extraction.lean} & \code{Fine.extract} \\
+Lemma~\ref{lem:scalar-descent} & \code{ScalarDescent.lean}, & \code{samples\_exist}, \\
+                               & \code{Interpolation.lean}  & \code{finite\_representation} \\
+Lemma~\ref{lem:hankel-realization} & \code{Interpolation.lean} & \code{inner\_inverse}, \code{Interpolator.product}, \\
+                                   &                           & \code{Interpolator.reconstruct} \\
+Theorem~\ref{thm:universal} & \code{Universal.lean} & \code{universal\_clock} \\
+Lemma~\ref{lem:probe} & \code{Probes.lean} & \code{probe} \\
+Proposition~\ref{prop:display-iff}(i) & \code{Critical.lean} & \code{display\_bounded} \\
+Proposition~\ref{prop:display-iff}(ii) & \code{Tables.lean} & \code{display\_iff} \\
+Proposition~\ref{prop:display-primrec} & \code{Effective.lean} & \code{display\_primrec} \\
+\bottomrule
+\end{tabular}
+\caption{Correspondence between manuscript results and Lean~4 declarations in \nolinkurl{TruthMines.StrictStability} (\code{ClockMatrix.upper} and \code{ClockMatrix.witness} are structure fields rather than standalone theorems).}
+\label{tab:lean-map}
+\end{table}
+
+\subsection{Kernel verification, axioms, and trust boundary}
+
+Building \code{TruthMines.StrictStability.Undecidable} cleanly at commit \nolinkurl{45a57acdef36601f532695097bbf4b380f8afbb3} under Lean~4 \code{v4.35.0} succeeds with zero warnings from sorry or custom axioms. Running \code{\#print axioms} on all twelve top-level and interface declarations—
+\begin{center}
+\footnotesize
+\begin{tabular}{@{}lll@{}}
+\code{halting\_reduction} & \code{boundary\_not\_re} & \code{joint\_spectral\_radius\_undecidable} \\
+\code{strict\_stability\_undecidable} & \code{radius\_iff} & \code{stable\_iff\_decay} \\
+\code{bounded\_radius} & \code{display\_iff} & \code{display\_primrec} \\
+\code{display\_bounded} & \code{universal\_clock} & \code{rational\_clock}
+\end{tabular}
+\end{center}
+confirms that each depends solely on the three standard Lean~4 axioms:
+\[
+  \texttt{propext}, \qquad \texttt{Classical.choice}, \qquad \texttt{Quot.sound}.
+\]
+There are zero \code{sorry} placeholders, zero \code{axiom} declarations, zero \code{implemented\_by} overrides, and zero \code{native\_decide} calls anywhere in \code{TruthMines/StrictStability/} (65 files) or in its 26 transitively imported modules under \code{TruthMines/Core/NumberTheory/SingleFold/}. In particular, the exhaustive verification of all $2^9 = 512$ length-$9$ window inequalities in \code{Windows.lean} (split into 16 batches), the finite phase checks in \code{Unfold.lean} (2 checks), and the finite combinatorial checks in \code{SingleFold/Duplication.lean} (6 checks) are evaluated strictly inside the Lean kernel via \code{decide +kernel}. No external computational scripts are used.
+
+The trust boundary consists of the Lean~4 kernel (\code{v4.35.0}), the three standard axioms above, and the specification definitions entering the top-level statements:
+\begin{itemize}
+  \item \emph{Matrix encoding (\code{Tables.lean}):} \code{Table} is \code{List (List (List ($\Z \times \N$)))}; \code{fraction q} returns \code{(q.num, q.den)} (Mathlib's reduced integer numerator and positive natural denominator); \code{table A} serializes \code{A : Fin k $\to$ Matrix (Fin d) (Fin d) $\Q$} via nested \code{List.ofFn}.
+  \item \emph{Matrix products and stability (\code{TwoByTwo.lean}, \code{Stability.lean}, \code{Radius.lean}):} \code{wordProd A w} is \code{(w.map A).prod}; \code{StrictlyStable A}, \code{Decays A}, and \code{ProductBounded A} match the definitions in Section~1 verbatim; \code{largestRow A n} takes the supremum of row $\ell_1$-sums over all length-$n$ words and rows; and \code{jointSpectralRadius A} is \code{Filter.limsup (fun n => largestRow A n \^{} ((n : $\R$)\textsuperscript{-1})) Filter.atTop}.
+  \item \emph{Computability and halting (\code{Universal.lean}, \code{Undecidable.lean}, Mathlib):} The predicates \code{Primrec}, \code{Computable}, and \code{REPred} are Mathlib's standard primitively recursive, computable, and recursively enumerable predicates over \code{Primcodable} types (with the canonical encoding of \code{Table} derived from \code{List}, \code{Prod}, \code{$\Z$}, and \code{$\N$}); \code{halts n} is \code{(Nat.Partrec.Code.eval (Denumerable.ofNat Nat.Partrec.Code n) 0).Dom}.
+\end{itemize}
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

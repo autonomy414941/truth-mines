@@ -1,0 +1,27 @@
+schema_version = 1
+family = "markov-deletion-capacity"
+description = "Markov run lengths and conditional entropy of competing alignments for the binary deletion channel."
+
+[[claims]]
+id = "high-deletion-coefficient"
+summary = "The limiting binary deletion channel capacity per surviving bit exceeds 0.13067."
+tier = "standard"
+
+[[claims.inputs]]
+path = "verify.py"
+sha256 = "e6e9c4b5abe392e371ddc63c0e0dd7f8f899be0f28107fa7f17419cdd92c80d6"
+
+[[claims.checks]]
+name = "certify-markov-rate"
+kind = "positive"
+argv = ["{python}", "-E", "-B", "-O", "verify.py"]
+timeout_seconds = 240
+expect_stdout_contains = ["normalized rate >= 0.130672951574", "PASS"]
+
+[[claims.checks]]
+name = "reject-inflated-coefficient"
+kind = "negative"
+argv = ["{python}", "-E", "-B", "-O", "verify.py", "--min-rate", "131/1000"]
+expect_exit = 1
+timeout_seconds = 240
+expect_stderr_contains = ["normalized capacity threshold"]

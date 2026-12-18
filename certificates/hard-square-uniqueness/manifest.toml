@@ -1,0 +1,86 @@
+schema_version = 1
+family = "hard-square-uniqueness"
+description = "Uniqueness for the nearest-neighbor hard-core gas on the square lattice."
+
+[[claims]]
+id = "hard-square-uniqueness-288"
+summary = "There is exactly one Gibbs law for every uniform activity in (0, 72/25]."
+tier = "standard"
+lean_reduction = ["TruthMines.HardSquareMixing.Certified"]
+
+[[claims.inputs]]
+path = "contraction.xz"
+sha256 = "1579024f7ed35b2d722c6f2ba7994e027a84a40b1931c40289c8c9dcecccb511"
+
+[[claims.inputs]]
+path = "falsehole.xz"
+sha256 = "49450dbcf7a9371475a585fd16e340c47cfd51d3b16a71157883ddf019cf238b"
+
+[[claims.inputs]]
+path = "flatrow.xz"
+sha256 = "011222001e5cc3db03d9179922fc6fe7dc34743231616492dda6e864f598e485"
+
+[[claims.inputs]]
+path = "bad-test.txt"
+sha256 = "33d87320ec095f0af61eb970bf389f5716ac38b5f472c869181d73c6c56e95e9"
+
+[[claims.inputs]]
+path = "bands/275-279.txt"
+sha256 = "ac1e042a3e7c179ffc44cc948befcfd93b3a6895c81b6917f1c395223d506651"
+
+[[claims.inputs]]
+path = "bands/279-282.txt"
+sha256 = "b0f6c945f73154186d2242eafee867ad58e55b03f4923db58585a09c174690a3"
+
+[[claims.inputs]]
+path = "bands/282-285.txt"
+sha256 = "df7eec70a40e59cc46969612c18f0c61b429cdbe1b0405a46eb432e07667c918"
+
+[[claims.inputs]]
+path = "bands/285-288.txt"
+sha256 = "df4215dee6a14a3094720f4a43eaf5f1c69177cf2c448ac630795d5475e4afbc"
+
+[[claims.build]]
+name = "compile-annulus"
+argv = ["g++", "-std=c++20", "-O3", "-march=native", "-Wall", "-Wextra", "-Wshadow", "{family_dir}/annulus.cpp", "-o", "{build_dir}/annulus"]
+timeout_seconds = 60
+
+[[claims.checks]]
+name = "contraction-through-11-over-4"
+kind = "positive"
+argv = ["python3", "-E", "-B", "-O", "{family_dir}/verify.py", "{family_dir}/contraction.xz"]
+timeout_seconds = 180
+expect_stdout_contains = ["Verified 22081 deletion types plus the root and 2826496 endpoint bounds through activity 11/4."]
+
+[[claims.checks]]
+name = "four-shell-bands"
+kind = "positive"
+argv = ["python3", "-E", "-B", "-O", "{family_dir}/shell.py", "{build_dir}/annulus", "275", "288",
+  "{family_dir}/bands/275-279.txt", "{family_dir}/bands/279-282.txt",
+  "{family_dir}/bands/282-285.txt", "{family_dir}/bands/285-288.txt"]
+timeout_seconds = 600
+expect_stdout_contains = ["Verified 21887887 strict comparisons on the entire band.", "Verified the continuous interval [275/100, 288/100]."]
+
+[[claims.checks]]
+name = "spurious-deletion"
+kind = "negative"
+argv = ["python3", "-E", "-B", "-O", "{family_dir}/verify.py", "{family_dir}/falsehole.xz"]
+timeout_seconds = 10
+expect_exit = 1
+expect_stderr_contains = ["false deletion"]
+
+[[claims.checks]]
+name = "noncontracting-row"
+kind = "negative"
+argv = ["python3", "-E", "-B", "-O", "{family_dir}/verify.py", "{family_dir}/flatrow.xz"]
+timeout_seconds = 10
+expect_exit = 1
+expect_stderr_contains = ["contraction fails at type 0"]
+
+[[claims.checks]]
+name = "single-observation-fails"
+kind = "negative"
+argv = ["python3", "-E", "-B", "-O", "{family_dir}/shell.py", "{build_dir}/annulus", "285", "288", "{family_dir}/bad-test.txt"]
+timeout_seconds = 200
+expect_exit = 1
+expect_stderr_contains = ["strict monotonicity not certified"]

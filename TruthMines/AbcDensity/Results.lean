@@ -1,5 +1,5 @@
 import TruthMines.AbcDensity.Optimization
-import TruthMines.AbcCounting.Results
+import TruthMines.Core.NumberTheory.AbcCounting.SignedTriples
 
 /-!
 # Secondary exponential lower bounds for counts of abc triples
@@ -10,7 +10,7 @@ power must be strictly positive. In particular the product result
 does not extend to the boundary exponent 1.
 -/
 
-open Filter Real Finset AbcCounting TruthMines.Core.NumberTheory
+open Filter Real Finset TruthMines.Core.NumberTheory.AbcCounting TruthMines.Core.NumberTheory
 
 noncomputable section
 

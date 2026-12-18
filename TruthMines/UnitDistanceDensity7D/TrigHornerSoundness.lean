@@ -1,4 +1,4 @@
-import TruthMines.Core.TrigHornerSoundness
+import TruthMines.Core.Verification.TrigHornerSoundness
 import TruthMines.UnitDistanceDensity7D.SphericalProfiles
 import TruthMines.UnitDistanceDensity7D.IntervalChecker
 
@@ -6,7 +6,7 @@ import TruthMines.UnitDistanceDensity7D.IntervalChecker
 # Soundness of Fixed-Point `(sin, cos)` and `(omega5, omega7)` Horner Evaluators for `ℝ⁷`
 
 Re-exports the shared `SInt`, Taylor remainder, and range-reduced trigonometric Horner soundness
-engine from `TruthMines.Core.TrigHornerSoundness`, specializes `evalSinCosNat_sound` to the 7D
+engine from `TruthMines.Core.Verification.TrigHornerSoundness`, specializes `evalSinCosNat_sound` to the 7D
 dyadic grid `T_GRID = 1024`, and proves degree-10 polynomial approximations `omega5Poly10` and
 `omega7Poly10` with remainder bounds `y^12 / (65 * 12!)` and `y^12 / (221 * 12!)`, yielding
 uniform `2^31`-scale error bounds (`≤ 7` for `omega5`, `≤ 25` for `omega7`) for `evalOm5Om7Nat`

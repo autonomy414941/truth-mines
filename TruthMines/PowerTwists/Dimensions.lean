@@ -4,7 +4,7 @@ import TruthMines.PowerTwists.Exponents
 # Height, volume and label size of a box
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

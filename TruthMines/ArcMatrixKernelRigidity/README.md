@@ -42,15 +42,6 @@ for every disjoint pair $(S, U)$ with $|S| = r$ and $|U| = e$.
 - `H4StarFiveRigidity.lean`: bridge from `InFanKernelD` to `FanSystemConicRigidity`, all-char ($\ne 2$) rigidity (`h4star5_rigidity_any_char_ne_two`), unconditional full row rank outside char $2, 3$ (`h4star5_full_row_rank_char_ne_two_three`), explicit homogeneous NRC kernel witness in char $3$ (`homMomentVec5_chowdhury_kernel_nonzero`), and exact char-$3$ equivalence (`h4star5_char_three_iff`).
 - `ProjectedNrcObstruction.lean`: `projCurve`, Schur–Vandermonde determinant (`det_projCurve`), `assignSum` combinatorics and greedy nonvanishing (`exists_assignSum_ne_zero`), universal char-$p$ projected-NRC kernel obstruction (`projCurve_chowdhury_kernel_nonzero`), all-char non-NRC rigidity (`projCurve_no_nrc_subarc`), refutation of $D(3)$ (`disproof_of_nrc_defect_stratification_j3`), and MDS slope barrier theorems (`projected_nrc_mds_slope_barrier`, `projected_nrc_slope_strictly_inside_open_band`, `projected_nrc_mds_barrier_char3`).
 - `FormRelationKernel.lean`: degree-$e$ form relations (`IsFormRelation`) give left-kernel vectors of $M_v^{\uparrow e}$: products for even $e > 0$ (`formRelation_product_mem_chowdhuryLeftKernel`) and maximal minors of $k-1$ relations for odd $e$ (`formRelation_minor_mem_chowdhuryLeftKernel`). Arcs with $k \le m \le e(k-1)+1$ have no such relation (`formRelation_eq_zero_of_isArc`), in particular at the $H4^*$ level for $k \ge 6$ (`formRelation_eq_zero_at_h4star_level`) and one projection below it for $k \ge 7$ (`formRelation_eq_zero_at_projected_h4star_level`).
-- `CoreBridge.lean`: exact equivalences `isArc_iff_core_isArc`, `detRow_eq_core_minor`, and `inChowdhuryLeftKernel_iff_core_chowdhury` connecting curried configurations to `TruthMines.Core.ArcMatrix`.
+- `CoreBridge.lean`: exact equivalences `isArc_iff_core_isArc`, `detRow_eq_core_minor`, and `inChowdhuryLeftKernel_iff_core_chowdhury` connecting curried configurations to `TruthMines.Core.LinearAlgebra.ArcMatrix`.
 - `Main.lean`: package root re-exporting all headline theorems.
 - `Questions.lean`: `@[open_question]` frontier declarations and settlement proofs.
-
-## Verification commands
-
-Run these commands from the repository root:
-
-```bash
-lake build TruthMines.ArcMatrixKernelRigidity.Questions
-check-lean-claim TruthMines/ArcMatrixKernelRigidity/Questions.lean
-```

@@ -3,7 +3,7 @@ import Mathlib.Combinatorics.SimpleGraph.Connectivity.Connected
 import Mathlib.Combinatorics.SimpleGraph.Prod
 import Mathlib.Data.Fintype.Card
 import Mathlib.Data.Fintype.Powerset
-import TruthMines.Core.WellCoveredGraphs
+import TruthMines.Core.Combinatorics.WellCoveredGraphs
 
 /-!
 # Well-covered prisms of triangle-free graphs

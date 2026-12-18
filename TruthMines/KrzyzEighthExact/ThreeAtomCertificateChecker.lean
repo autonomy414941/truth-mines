@@ -1,4 +1,4 @@
-import TruthMines.Core.IntervalChainEngine
+import TruthMines.Core.Verification.IntervalChainEngine
 
 /-!
 # Mathlib-Free Integer Certificate Checker and `B_2` Interval Table for Three-Atom Support

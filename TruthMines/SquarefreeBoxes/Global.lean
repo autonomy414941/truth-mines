@@ -10,26 +10,11 @@ number of samples because its nonunit penalty is paid just once.
 
 open Real NumberField Finset TruthMines.Core.NumberTheory.Arith
   TruthMines.Core.NumberTheory.Arith.Gauge
+  TruthMines.Core.NumberTheory.AdelicPlaceCharges
   TruthMines.Core.NumberTheory.Vojta.Geometry.ArithmeticJacobian
 
 noncomputable section
 namespace SquarefreeBoxes
-
-def contribution (m : ℕ) (v : Place ℚ) : ℝ := arch v (log m) + ord v m
-
-lemma contribution_mean (m : ℕ) : HasMean (contribution m) (log m) := by
-  unfold contribution ord
-  simpa only [abv_place, neg_zero, add_zero, sub_eq_add_neg] using
-    (hasMean_arch (P := Place ℚ) (log m)).sub (hasMean_log (m : ℚ))
-
-lemma contribution_fin (v : FinPlace ℚ) (m : ℕ) :
-    contribution m v.place = ord v.place m := by
-  rw [contribution, arch_eq_zero (by simp [FinPlace.place, Place.IsInf]), zero_add]
-
-lemma contribution_inf (v : InfinitePlace ℚ) (m : ℕ) :
-    contribution m (.inf v) = 0 := by
-  rw [contribution, arch_eq (by simp [Place.IsInf]), ord, AbcCounting.at_infinity, Rat.cast_natCast,
-    abs_of_nonneg (Nat.cast_nonneg _), add_neg_cancel]
 
 variable {σ ι A : Type} [Fintype σ] [Fintype ι] [Fintype A]
 

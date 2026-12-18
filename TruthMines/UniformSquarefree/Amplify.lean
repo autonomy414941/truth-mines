@@ -2,7 +2,7 @@ import TruthMines.UniformSquarefree.Doubling
 
 /-! # Doubling an excess over the proposed bound -/
 
-open Real Finset SquarefreeBoxes Polynomial PolynomialPowerFree
+open Real Finset SquarefreeBoxes Polynomial TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical
 noncomputable section
 namespace UniformSquarefree

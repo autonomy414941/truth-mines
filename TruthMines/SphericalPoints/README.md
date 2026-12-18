@@ -98,7 +98,7 @@ Set $W=abc$, $k=\max(p,q,r)$ and $\rho=1/(k(k+1))$.
 
 $$\frac{\operatorname{rad}(uvw)}{w}\le B^\Delta D^{-\rho}.$$
 
-The [uniform abc ratio estimate](../AbcCounting/Results.lean) bounds this
+The [uniform abc ratio estimate](../Core/NumberTheory/AbcCounting/RatioCount.lean) bounds this
 whole tail by $O_\epsilon(B^{\Delta+\epsilon}D^{-\rho})$. At parameter
 $T\ge1$ choose $X=T^{2(d+4)}$. Summing the normalized small-label errors
 over $W\le T$ costs at most $3^d/T$ since there are at most $T^3$ labels.

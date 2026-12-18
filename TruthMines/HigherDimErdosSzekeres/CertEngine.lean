@@ -676,24 +676,22 @@ theorem exists_certMask_of_allSubsetsCovered :
           omega
         exact ih (Nat.succ need) mask certMasks chosen hCov.right hBoundIdx hCard
 
-/-- A valid barycentric certificate whose interior point and vertices all lie in `sub` refutes
-`InConvexPosition dim sub`. -/
-theorem not_inConvexPosition_of_cert {count dim : ℕ} {coords : ℕ → ℕ → ℤ}
+/-- A valid certificate puts the indicated point in the hull of the supporting
+points, even when the indicated point is outside the selected subset. -/
+theorem mem_convexHull_erase_of_cert {count dim : ℕ} {coords : ℕ → ℕ → ℤ}
     {sub : Finset (Fin dim → ℝ)} {cert : BaryCert}
     (hDist : distinctPoints count dim coords = true)
     (hValid : certValid count dim coords cert = true)
-    (hInterior : ∀ hLt : cert.interior < count,
-      intPointReal dim coords ⟨cert.interior, hLt⟩ ∈ sub)
+    (hLt : cert.interior < count)
     (hVertices : ∀ pair ∈ cert.terms, ∀ hLt : pair.1 < count,
       intPointReal dim coords ⟨pair.1, hLt⟩ ∈ sub) :
-    ¬ InConvexPosition dim sub := by
+    intPointReal dim coords ⟨cert.interior, hLt⟩ ∈
+      convexHull ℝ (↑(sub.erase (intPointReal dim coords ⟨cert.interior, hLt⟩)) :
+        Set (Fin dim → ℝ)) := by
   have hInj := intPointReal_injective_of_distinctPoints hDist
   simp only [certValid, Bool.and_eq_true, decide_eq_true_eq, List.all_eq_true] at hValid
   rcases hValid with ⟨⟨⟨hIntLt, hWtPos⟩, hTermsOk⟩, hCoordsOk⟩
   let interiorPt : Fin dim → ℝ := intPointReal dim coords ⟨cert.interior, hIntLt⟩
-  have hIntMem : interiorPt ∈ sub := hInterior hIntLt
-  intro hConv
-  refine hConv interiorPt hIntMem ?_
   let wtFn : Fin cert.terms.length → ℝ := fun idx => ((cert.terms[idx]).2 : ℝ)
   let ptFn : Fin cert.terms.length → (Fin dim → ℝ) :=
     fun idx axis => (coords (cert.terms[idx]).1 axis.val : ℝ)
@@ -739,7 +737,25 @@ theorem not_inConvexPosition_of_cert {count dim : ℕ} {coords : ℕ → ℕ →
     have hWtNe : ((certWeightSum cert.terms : ℕ) : ℝ) ≠ 0 :=
       ne_of_gt (Nat.cast_pos.mpr hWtPos)
     exact inv_mul_cancel_left₀ hWtNe (interiorPt axis)
-  exact hCenterEq ▸ hCenterMem
+  rw [hCenterEq] at hCenterMem
+  exact hCenterMem
+
+/-- A valid barycentric certificate whose interior point and vertices all lie in `sub` refutes
+`InConvexPosition dim sub`. -/
+theorem not_inConvexPosition_of_cert {count dim : ℕ} {coords : ℕ → ℕ → ℤ}
+    {sub : Finset (Fin dim → ℝ)} {cert : BaryCert}
+    (hDist : distinctPoints count dim coords = true)
+    (hValid : certValid count dim coords cert = true)
+    (hInterior : ∀ hLt : cert.interior < count,
+      intPointReal dim coords ⟨cert.interior, hLt⟩ ∈ sub)
+    (hVertices : ∀ pair ∈ cert.terms, ∀ hLt : pair.1 < count,
+      intPointReal dim coords ⟨pair.1, hLt⟩ ∈ sub) :
+    ¬ InConvexPosition dim sub := by
+  have hLt : cert.interior < count := by
+    simp only [certValid, Bool.and_eq_true, decide_eq_true_eq] at hValid
+    exact hValid.1.1.1
+  exact fun hConv => hConv _ (hInterior hLt)
+    (mem_convexHull_erase_of_cert hDist hValid hLt hVertices)
 
 /-- Soundness of the full cover checker: if `noConvexPolytopeCert` evaluates to `true`, then
 `intPointFinset count dim coords` contains no `size`-element subset in convex position. -/
@@ -904,16 +920,15 @@ theorem exists_certMask_of_allSubsetsCoveredPruned :
             chosen hCov.right hBoundIdx hCard with ⟨cm, hCmFilter, hCmBits⟩
         exact ⟨cm, (List.mem_filter.mp hCmFilter).left, hCmBits⟩
 
-/-- Soundness of the pruned cover checker: if `noConvexPolytopeCertPruned` evaluates to `true`,
-then `intPointFinset count dim coords` contains no `size`-element subset in convex position. -/
-theorem not_hasConvexPolytope_of_pruned_cert {count dim size : ℕ} {coords : ℕ → ℕ → ℤ}
-    {certs : List BaryCert}
+/-- Extract a certificate for a selected subset. The mask specifies which
+indices must be selected, allowing holes to use just the support indices. -/
+theorem exists_cert_of_pruned_cover {count dim size : ℕ} {coords : ℕ → ℕ → ℤ}
+    {certs : List BaryCert} {sub : Finset (Fin dim → ℝ)} (mask : BaryCert → ℕ)
     (hDist : distinctPoints count dim coords = true)
-    (hCert : noConvexPolytopeCertPruned count dim size coords certs = true) :
-    ¬ HasConvexPolytope dim size (intPointFinset count dim coords) := by
-  simp only [noConvexPolytopeCertPruned, Bool.and_eq_true, List.all_eq_true] at hCert
-  rcases hCert with ⟨hAllValid, hAllCovered⟩
-  rintro ⟨sub, hSub, hCard, hConv⟩
+    (hAllCovered : allSubsetsCoveredPruned count size 0 (certs.map mask) = true)
+    (hSub : sub ⊆ intPointFinset count dim coords) (hCard : sub.card = size) :
+    ∃ cert ∈ certs, ∀ {idx : ℕ} (hLt : idx < count),
+      (mask cert).testBit idx = true → intPointReal dim coords ⟨idx, hLt⟩ ∈ sub := by
   have hInj := intPointReal_injective_of_distinctPoints hDist
   let idxFin : Finset (Fin count) :=
     Finset.univ.filter fun idx => intPointReal dim coords idx ∈ sub
@@ -935,21 +950,32 @@ theorem not_hasConvexPolytope_of_pruned_cert {count dim size : ℕ} {coords : �
     exact idx.isLt
   have hChosenCard : chosen.card = size := by
     rw [Finset.card_image_of_injective idxFin Fin.val_injective, hIdxFinCard]
-  rcases exists_certMask_of_allSubsetsCoveredPruned count size 0 (certs.map certMask) chosen
+  rcases exists_certMask_of_allSubsetsCoveredPruned count size 0 (certs.map mask) chosen
       hAllCovered hChosenBound hChosenCard with ⟨cm, hCmMem, hCmBits⟩
   rcases List.mem_map.mp hCmMem with ⟨cert, hCertMem, rfl⟩
-  have hMemOfBit : ∀ {idx : ℕ} (hLt : idx < count),
-      (certMask cert).testBit idx = true →
-      intPointReal dim coords ⟨idx, hLt⟩ ∈ sub := by
-    intro idx hLt hBit
-    have hInChosen : idx ∈ chosen := by
-      rcases hCmBits idx hBit with hBaseBit | hIn
-      · simp at hBaseBit
-      · exact hIn
-    rcases Finset.mem_image.mp hInChosen with ⟨jFin, hJMem, hJEq⟩
-    have hFinEq : (⟨idx, hLt⟩ : Fin count) = jFin := Fin.ext hJEq.symm
-    rw [hFinEq]
-    exact (Finset.mem_filter.mp hJMem).right
+  refine ⟨cert, hCertMem, ?_⟩
+  intro idx hLt hBit
+  have hInChosen : idx ∈ chosen := by
+    rcases hCmBits idx hBit with hBaseBit | hIn
+    · simp at hBaseBit
+    · exact hIn
+  rcases Finset.mem_image.mp hInChosen with ⟨jFin, hJMem, hJEq⟩
+  have hFinEq : (⟨idx, hLt⟩ : Fin count) = jFin := Fin.ext hJEq.symm
+  rw [hFinEq]
+  exact (Finset.mem_filter.mp hJMem).right
+
+/-- Soundness of the pruned cover checker: if `noConvexPolytopeCertPruned` evaluates to `true`,
+then `intPointFinset count dim coords` contains no `size`-element subset in convex position. -/
+theorem not_hasConvexPolytope_of_pruned_cert {count dim size : ℕ} {coords : ℕ → ℕ → ℤ}
+    {certs : List BaryCert}
+    (hDist : distinctPoints count dim coords = true)
+    (hCert : noConvexPolytopeCertPruned count dim size coords certs = true) :
+    ¬ HasConvexPolytope dim size (intPointFinset count dim coords) := by
+  simp only [noConvexPolytopeCertPruned, Bool.and_eq_true, List.all_eq_true] at hCert
+  rcases hCert with ⟨hAllValid, hAllCovered⟩
+  rintro ⟨sub, hSub, hCard, hConv⟩
+  obtain ⟨cert, hCertMem, hMemOfBit⟩ :=
+    exists_cert_of_pruned_cover certMask hDist hAllCovered hSub hCard
   refine not_inConvexPosition_of_cert hDist (hAllValid cert hCertMem) ?_ ?_ hConv
   · intro hLt
     refine hMemOfBit hLt ?_

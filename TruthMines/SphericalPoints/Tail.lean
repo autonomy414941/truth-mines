@@ -1,5 +1,5 @@
 import TruthMines.SphericalPoints.Ratio
-import TruthMines.AbcCounting.Results
+import TruthMines.Core.NumberTheory.AbcCounting.RatioCount
 
 /-!
 # Counting large residual coefficients
@@ -9,7 +9,7 @@ radius T^radiusPower. Normalizing by its square gives a uniform tail
 estimate for the distribution on the coefficient triples.
 -/
 
-open Finset SquarefulTriples AbcCounting Real
+open Finset TruthMines.Core.NumberTheory.Campana TruthMines.Core.NumberTheory.AbcCounting Real
 
 noncomputable section
 

@@ -6,7 +6,7 @@ import TruthMines.SphericalPoints.Radical
 The common degree m lets us clear the three reciprocal exponents at once.
 -/
 
-open TruthMines.Core.NumberTheory.ABC.Effective AbcCounting Real
+open TruthMines.Core.NumberTheory.ABC.Effective TruthMines.Core.NumberTheory.AbcCounting Real
 
 noncomputable section
 

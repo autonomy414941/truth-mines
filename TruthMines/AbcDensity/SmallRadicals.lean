@@ -4,7 +4,7 @@ import TruthMines.AbcDensity.Remainders
 # Repetitions whose radical product is at most the height
 -/
 
-open Filter Real Finset AbcCounting TruthMines.Core.NumberTheory.ABC.Effective
+open Filter Real Finset TruthMines.Core.NumberTheory.AbcCounting TruthMines.Core.NumberTheory.ABC.Effective
 
 noncomputable section
 

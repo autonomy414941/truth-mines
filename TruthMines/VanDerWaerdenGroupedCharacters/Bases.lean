@@ -3,7 +3,6 @@ module
 public import TruthMines.VanDerWaerdenGroupedCharacters.Checks
 public import TruthMines.VanDerWaerdenGroupedCharacters.Generators
 public import TruthMines.VanDerWaerdenGroupedCharacters.SquareWords
-public import TruthMines.VanDerWaerden17.Blocks
 
 /-!
 # Binary bases at lengths 22 and 25
@@ -18,21 +17,18 @@ the intermediate bit strings.
 
 namespace TruthMines.VanDerWaerdenGroupedCharacters
 
-open VanDerWaerden17
-
-private theorem more {f : ℕ → Bool} {n : ℕ} (h : f n = true) (prev : allBelow f n = true) :
-    allBelow f (n+1) = true := by rw [allBelow, h, prev, Bool.and_true]
+open TruthMines.Core.Combinatorics.VanDerWaerden
 
 private theorem checks_22 :
     allBelow (test 122954173 5 22 22 squares22) 30 = true := by
-  iterate 30 (refine more ?_ ?_; · decide +kernel)
+  iterate 30 (refine allBelow_succ ?_ ?_; · decide +kernel)
   rfl
 
 set_option maxRecDepth 4096 in
 set_option maxHeartbeats 3000000 in
 private theorem checks_25 :
     allBelow (test 1138900957 2 25 22 squares25) 272 = true := by
-  iterate 272 (refine more ?_ ?_; · decide +kernel)
+  iterate 272 (refine allBelow_succ ?_ ?_; · decide +kernel)
   rfl
 
 theorem binary_22 : Avoids 2 2582037634 22 :=

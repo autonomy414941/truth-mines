@@ -1,5 +1,5 @@
 import TruthMines.IntegralTwists.Distribution
-import TruthMines.PolynomialPowerFree.Results
+import TruthMines.Core.NumberTheory.PowerFree.BelyiDivisors
 
 /-!
 # Size and positivity of the distribution of extraction factors
@@ -9,7 +9,7 @@ If every fixed extraction had density zero, the total discrepancy
 would have to account for every nonzero value of F.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

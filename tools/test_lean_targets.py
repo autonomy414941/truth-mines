@@ -180,15 +180,15 @@ class SelectionTests(SharedLibraryFixture):
 class SmokeTests(_RepoTestCase):
     def setUp(self) -> None:
         super().setUp()
-        self.smoke = self.module("TruthMines/Core/ModPow.lean", "Lean", body="namespace TruthMines.Core\n")
-        self.user = self.module("TruthMines/Topic/Main.lean", "TruthMines.Core.ModPow", "Mathlib.Data.Real.Basic")
+        self.smoke = self.module("TruthMines/Core/NumberTheory/ModPow.lean", "Lean", body="namespace TruthMines.Core\n")
+        self.user = self.module("TruthMines/Topic/Main.lean", "TruthMines.Core.NumberTheory.ModPow", "Mathlib.Data.Real.Basic")
 
     def test_config_only_change_builds_smoke_target_alone_with_a_cache_probe(self) -> None:
         targets = self.select(["lean-toolchain", "lake-manifest.json"], lean_config_changed=True)
         self.assertTrue(targets.smoke_only)
-        self.assertEqual(targets.changed, ("TruthMines/Core/ModPow.lean",))
+        self.assertEqual(targets.changed, ("TruthMines/Core/NumberTheory/ModPow.lean",))
         self.assertEqual(targets.downstream, ())
-        self.assertEqual(targets.build_groups(), [("TruthMines/Core", ["TruthMines.Core.ModPow"])])
+        self.assertEqual(targets.build_groups(), [("TruthMines/Core", ["TruthMines.Core.NumberTheory.ModPow"])])
         self.assertEqual(targets.upstream.cache_imports, ("Mathlib.Init",))
 
     def test_config_change_with_lean_changes_builds_changes_and_dependents(self) -> None:
@@ -199,7 +199,7 @@ class SmokeTests(_RepoTestCase):
         self.assertEqual(
             targets.build_groups(),
             [
-                ("TruthMines/Core", ["TruthMines.Core.ModPow"]),
+                ("TruthMines/Core", ["TruthMines.Core.NumberTheory.ModPow"]),
                 ("downstream TruthMines/Topic", ["TruthMines.Topic.Main"]),
             ],
         )
@@ -339,7 +339,7 @@ class CommandLineTests(_RepoTestCase):
         )
         self.assertEqual(
             output_path.read_text(encoding="utf-8"),
-            "has_targets=true\nchanged_count=2\ndownstream_count=2\n",
+            "has_targets=true\nchanged_count=2\ndownstream_count=2\nshard_count=1\nshards=[0]\n",
         )
         self.assertIn("Lean targets: 2 changed, 2 downstream", stdout.getvalue())
         self.assertIn("downstream TruthMines/Beta (1 module(s))", stdout.getvalue())
@@ -354,7 +354,7 @@ class CommandLineTests(_RepoTestCase):
         self.git("init", "-q", "-b", "main")
         self.git("config", "user.email", "ci@example.invalid")
         self.git("config", "user.name", "CI")
-        self.module("TruthMines/Core/ModPow.lean", "Lean")
+        self.module("TruthMines/Core/NumberTheory/ModPow.lean", "Lean")
         self.git("add", "-A")
         self.git("commit", "-q", "-m", "base")
         output_path = self.out / "github_output.txt"
@@ -364,6 +364,58 @@ class CommandLineTests(_RepoTestCase):
         self.assertEqual(code, 0)
         self.assertEqual(smoke_code, 0)
         self.assertIn("has_targets=false\n", output_path.read_text(encoding="utf-8"))
+        self.assertIn("shard_count=1\nshards=[0]\n", output_path.read_text(encoding="utf-8"))
+
+
+class ShardingTests(_RepoTestCase):
+    def test_small_diff_stays_single_shard(self) -> None:
+        self.module("TruthMines/Core/Shared.lean")
+        self.module("TruthMines/Alpha/A.lean", "TruthMines.Core.Shared")
+        self.module("TruthMines/Beta/B.lean", "TruthMines.Core.Shared")
+        targets = self.select(["TruthMines/Core/Shared.lean"])
+        self.assertEqual(lean_targets.plan_shard_count(self.root, targets), 1)
+
+    def test_large_multi_package_diff_partitions_disjointly_and_preserves_all_changed(self) -> None:
+        self.module("TruthMines/Core/Shared.lean")
+        self.write("Standalone.lean", "theorem t : True := trivial\n")
+        for pkg_idx in range(4):
+            pkg = f"Pkg{pkg_idx}"
+            for file_idx in range(12):
+                body = "import TruthMines.Core.Shared\n" + ("-- decide +kernel\n" if file_idx % 2 == 0 else "")
+                self.write(f"TruthMines/{pkg}/F{file_idx}.lean", body)
+
+        targets = self.select(["TruthMines/Core/Shared.lean", "Standalone.lean"])
+        shard_count = lean_targets.plan_shard_count(self.root, targets, max_shards=4)
+        self.assertGreater(shard_count, 1)
+        self.assertLessEqual(shard_count, 4)
+
+        seen_changed: list[str] = []
+        seen_downstream: list[str] = []
+        for idx in range(shard_count):
+            shard = lean_targets.select_shard(self.root, targets, idx, shard_count)
+            seen_changed.extend(shard.changed)
+            seen_downstream.extend(shard.downstream)
+            self.assertEqual(shard.to_json()["all_changed"], list(targets.changed))
+            if idx == 0:
+                self.assertIn("Standalone.lean", shard.changed)
+            else:
+                self.assertNotIn("Standalone.lean", shard.changed)
+
+        self.assertEqual(sorted(seen_changed), list(targets.changed))
+        self.assertEqual(len(seen_changed), len(set(seen_changed)))
+        self.assertEqual(sorted(seen_downstream), list(targets.downstream))
+        self.assertEqual(len(seen_downstream), len(set(seen_downstream)))
+
+    def test_out_of_range_active_shard_is_cleanly_empty(self) -> None:
+        self.module("TruthMines/Core/Shared.lean")
+        self.module("TruthMines/Alpha/A.lean", "TruthMines.Core.Shared")
+        targets = self.select(["TruthMines/Core/Shared.lean"])
+        # Only 2 build groups, requested 4 shards -> shards 2 and 3 are empty.
+        empty_shard = lean_targets.select_shard(self.root, targets, 3, 4)
+        self.assertEqual(empty_shard.changed, ())
+        self.assertEqual(empty_shard.downstream, ())
+        self.assertEqual(empty_shard.files, ())
+        self.assertEqual(empty_shard.to_json()["all_changed"], ["TruthMines/Core/Shared.lean"])
 
 
 if __name__ == "__main__":

@@ -3,7 +3,7 @@ import Mathlib.Analysis.SpecialFunctions.Complex.Circle
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 import Mathlib.Topology.Order.LocalExtr
-import TruthMines.Core.Unitary
+import TruthMines.Core.LinearAlgebra.Unitary
 
 /-!
 # Almost-Hadamard Amplification: Core Definitions and Flat Global Extremality

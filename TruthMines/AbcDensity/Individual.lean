@@ -7,7 +7,7 @@ The three tilt parameters are free. We retain the smaller coefficient
 for asymmetric exponents by optimizing them separately.
 -/
 
-open Filter Real Finset AbcCounting TruthMines.Core.NumberTheory ABC.Effective
+open Filter Real Finset TruthMines.Core.NumberTheory.AbcCounting TruthMines.Core.NumberTheory ABC.Effective
 
 noncomputable section
 

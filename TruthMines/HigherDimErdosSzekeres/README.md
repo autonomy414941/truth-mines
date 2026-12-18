@@ -30,7 +30,29 @@ The main results establish:
   - Bridges nonzero integer difference determinants to `AffineIndependent ℝ` (`affineIndependent_of_diffMatrix_det_ne`) and proves strict general position from strictly increasing simplex checks (`inGeneralPosition_4_of_cert`, `inGeneralPosition_5_of_cert`).
   - Implements a dimension-generic exact positive-integer barycentric containment certificate checker (`BaryCert`, `certValid`, `allSubsetsCovered`, `noConvexPolytopeCert`) and proves soundness via `Finset.centerMass_mem_convexHull` (`not_hasConvexPolytope_of_cert`).
 - **Concrete witnesses (`Dim5Gon9.lean`, `Dim4Gon8.lean`)**: embed exact 12-point integer witnesses together with compact greedy barycentric covers (41 certificates in `ℝ^5` covering all 220 9-subsets; 64 certificates in `ℝ^4` covering all 495 8-subsets), checked purely inside the Lean kernel via `decide`.
-- **Assembly and frontier (`Main.lean`, `Questions.lean`)**: re-exports the flagship bounds and registers the settled lower bounds alongside open follow-up questions (`SpatialSevenHoleLowerBound`, `FourDimNineGonLowerBound`).
+- **Assembly and frontier (`Main.lean`, `Questions.lean`)**: re-exports the flagship bounds and records `SpatialSevenHoleLowerBound` among the settled lower bounds.
+
+## The spatial seven-hole threshold
+
+[Spatial7Hole.lean](Spatial7Hole.lean) proves `exists_dim_3_no_7_hole_witness` and
+`convexHoleThreshold_3_7_ge_fourteen`. In the notation of [Defs.lean](Defs.lean),
+the latter is $14 \le h^{(3)}(7)$. [Questions.lean](Questions.lean) records this
+as `spatial7HoleLowerBound_proved`.
+
+The 13 points have integer coordinates. Lean checks the 715 nonzero tetrahedron
+determinants and 63 barycentric identities with positive integer weights. Every
+seven-element subset contains all four support points of at least one identity.
+If the represented point is selected, it belongs to the convex hull of the other
+six. If it is unselected, it violates emptiness. This explains why the cover uses
+only the four support indices. The existing 12-point example excludes smaller
+thresholds, since the definition quantifies over sets of exactly the given size.
+
+[Scheucher, Theorem 2 and the discussion following it](https://cgt-journal.org/index.php/cgt/article/download/12/21/284#page=4)
+gives $h^{(3)}(7) \le 14$ and reports that the corresponding abstract witness
+is unrealizable. The coordinates here give a different, realizable order type.
+Combining the published upper bound with the formal lower bound gives
+$h^{(3)}(7)=14$. The Lean proof establishes the lower bound unconditionally.
+The upper bound is cited only in prose. Priority for the construction is unconfirmed.
 
 ## Spatial 3-dimensional extensions (`SpatialMain.lean`, `SpatialQuestions.lean`)
 

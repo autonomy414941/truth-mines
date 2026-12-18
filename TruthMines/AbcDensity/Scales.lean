@@ -9,7 +9,7 @@ to dominate logarithmic errors while the product of those primes still
 costs only o(x) in logarithmic height.
 -/
 
-open Filter Real Finset AbcCounting
+open Filter Real Finset TruthMines.Core.NumberTheory.AbcCounting
 open scoped Topology
 
 noncomputable section

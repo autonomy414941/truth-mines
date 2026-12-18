@@ -3,7 +3,7 @@ import Mathlib.Analysis.SpecialFunctions.Integrability.Basic
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.Prod
-import TruthMines.Core.BetaIntegral
+import TruthMines.Core.Analysis.BetaIntegral
 import TruthMines.ReciprocalGammaLogConcavity.Defs
 import TruthMines.ReciprocalGammaLogConcavity.Series
 

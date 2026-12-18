@@ -17,34 +17,17 @@ set_option autoImplicit false
 
 namespace TruthMines.UlrichBundleRankBounds
 
+open TruthMines.KernelFixedPoint TruthMines.Core.Verification.SignedKernel
+
 /-! ## Strict `SInt` Evaluation Wrappers and Tail-Recursive Rank Coverage -/
-
-def strictSInt (a : SInt) : SInt :=
-  match a.1 with
-  | false =>
-      match a.2 with
-      | 0 => (false, 0)
-      | k + 1 => (false, k + 1)
-  | true =>
-      match a.2 with
-      | 0 => (true, 0)
-      | k + 1 => (true, k + 1)
-
-theorem strictSInt_eq (a : SInt) : strictSInt a = a := by
-  rcases a with ⟨b, n⟩
-  cases b <;> cases n <;> rfl
 
 def scalarVerifySumStrict (D j : ℕ) : ℕ → List ℕ → List SInt → SInt → SInt
   | _, _, [], acc => acc
   | i, c :: cs, p :: ps, acc =>
       let e := j - i
-      let nd : SInt := (e % 2 == 1, D ^ e)
-      let prod := sMul nd p
-      let term : SInt := (prod.1, c * prod.2)
-      let acc' := sAdd acc term
-      match acc'.1, acc'.2 with
-      | b, 0 => scalarVerifySumStrict D j (i + 1) cs ps (b, 0)
-      | b, m + 1 => scalarVerifySumStrict D j (i + 1) cs ps (b, m + 1)
+      let nd : SInt := ⟨e % 2 == 1, D ^ e⟩
+      let term : SInt := sMulNat (sMul nd p) c
+      withStrictSInt (sAdd acc term) (scalarVerifySumStrict D j (i + 1) cs ps)
   | _, [], _ :: _, acc => acc
 
 theorem scalarVerifySumStrict_eq (D j : ℕ) :
@@ -58,19 +41,16 @@ theorem scalarVerifySumStrict_eq (D j : ℕ) :
       cases cs with
       | nil => rfl
       | cons c csRest =>
-          dsimp only [scalarVerifySumStrict, scalarVerifySumLoop]
-          set acc' := sAdd acc ((sMul ((j - i) % 2 == 1, D ^ (j - i)) p).1,
-            c * (sMul ((j - i) % 2 == 1, D ^ (j - i)) p).2)
-          rcases acc' with ⟨b, n⟩
-          cases n <;> exact ih (i + 1) csRest _
+          simp only [scalarVerifySumStrict, scalarVerifySumLoop, withStrictSInt_eq]
+          exact ih (i + 1) csRest _
 
 def verifyScalarPowerSumsAuxStrict (D scaleP : ℕ) (Ps : List SInt) : ℕ → List SInt → Bool
   | _, [] => true
   | j, _ :: rest =>
       let row := pascalRow (j + 1)
-      let init : SInt := (j % 2 == 0, scaleP)
+      let init : SInt := ⟨j % 2 == 0, scaleP⟩
       let diff := scalarVerifySumStrict D j 0 row (Ps.take (j + 1)) init
-      (diff.2 == 0) && verifyScalarPowerSumsAuxStrict D scaleP Ps (j + 1) rest
+      sIsZero diff && verifyScalarPowerSumsAuxStrict D scaleP Ps (j + 1) rest
 
 theorem verifyScalarPowerSumsAuxStrict_eq (D scaleP : ℕ) (Ps : List SInt) :
     ∀ (j : ℕ) (rem : List SInt),
@@ -99,10 +79,8 @@ def scalarConvStrict (r : ℕ) : ℕ → List SInt → List SInt → SInt → SI
   | _, _, [], acc => acc
   | i, p :: ps, c :: cs, acc =>
       let prod := sMul p c
-      let acc' := sAdd acc (xor prod.1 (i % 2 == 0), r * prod.2)
-      match acc'.1, acc'.2 with
-      | b, 0 => scalarConvStrict r (i + 1) ps cs (b, 0)
-      | b, m + 1 => scalarConvStrict r (i + 1) ps cs (b, m + 1)
+      withStrictSInt (sAdd acc ⟨xor prod.neg (i % 2 == 0), r * prod.mag⟩)
+        (scalarConvStrict r (i + 1) ps cs)
 
 theorem scalarConvStrict_eq (r : ℕ) :
     ∀ (i : ℕ) (ps cs : List SInt) (acc : SInt),
@@ -115,21 +93,16 @@ theorem scalarConvStrict_eq (r : ℕ) :
       cases cs with
       | nil => rfl
       | cons c csRest =>
-          dsimp only [scalarConvStrict, scalarConvLoop]
-          set acc' := sAdd acc (xor (sMul p c).1 (i % 2 == 0), r * (sMul p c).2)
-          rcases acc' with ⟨b, n⟩
-          cases n <;> exact ih (i + 1) csRest _
+          simp only [scalarConvStrict, scalarConvLoop, withStrictSInt_eq]
+          exact ih (i + 1) csRest _
 
 def checkScalarStepStrict (PsTail : List SInt) (scaleP r : ℕ) : ℕ → ℕ → List SInt → Option SInt
   | 0, _, revCs => revCs.head?
   | rem + 1, k, revCs =>
       let raw := scalarConvStrict r 1 PsTail revCs sZero
-      let denom := k * scaleP
-      if raw.2 % denom == 0 then
-        match raw.2 / denom with
-        | 0 => checkScalarStepStrict PsTail scaleP r rem (k + 1) ((raw.1, 0) :: revCs)
-        | q + 1 => checkScalarStepStrict PsTail scaleP r rem (k + 1) ((raw.1, q + 1) :: revCs)
-      else none
+      match sExactDivNat? raw (k * scaleP) with
+      | some q => checkScalarStepStrict PsTail scaleP r rem (k + 1) (q :: revCs)
+      | none => none
 
 theorem checkScalarStepStrict_eq (PsTail : List SInt) (scaleP r : ℕ) :
     ∀ (rem k : ℕ) (revCs : List SInt),
@@ -137,24 +110,19 @@ theorem checkScalarStepStrict_eq (PsTail : List SInt) (scaleP r : ℕ) :
         checkScalarStepC PsTail scaleP r rem k revCs
   | 0, _, _ => rfl
   | rem + 1, k, revCs => by
-      dsimp only [checkScalarStepStrict, checkScalarStepC]
-      rw [scalarConvStrict_eq]
-      set raw := scalarConvLoop r 1 PsTail revCs sZero
-      by_cases hmod : (raw.2 % (k * scaleP) == 0) = true
-      · simp only [hmod, ↓reduceIte]
-        cases raw.2 / (k * scaleP) <;>
-          exact checkScalarStepStrict_eq PsTail scaleP r rem (k + 1) _
-      · simp [hmod]
+      simp only [checkScalarStepStrict, checkScalarStepC, scalarConvStrict_eq]
+      cases sExactDivNat? (scalarConvLoop r 1 PsTail revCs sZero) (k * scaleP) <;>
+        simp [checkScalarStepStrict_eq PsTail scaleP r rem (k + 1)]
 
 def checkScalarCertStrict (D : ℕ) (Ps : List SInt) (scaleP r jWit scaleC : ℕ) : Bool :=
   decide (0 < jWit) &&
   decide (jWit < Ps.length) &&
   decide (0 < scaleC) &&
-  match checkScalarStepStrict Ps.tail scaleP r jWit 1 [(false, scaleC)] with
+  match checkScalarStepStrict Ps.tail scaleP r jWit 1 [sOfNat scaleC] with
   | some cFinal =>
-      ((cFinal.2 != 0) && cFinal.1) ||
-      (decide (r < jWit) && (cFinal.2 != 0)) ||
-      ((D * cFinal.2) % scaleC != 0)
+      sIsNeg cFinal ||
+      (decide (r < jWit) && !sIsZero cFinal) ||
+      ((D * cFinal.mag) % scaleC != 0)
   | none => false
 
 def checkScalarBatchStrict (D : ℕ) (Ps : List SInt) (scaleP : ℕ) : List (ℕ × ℕ × ℕ) → Bool
@@ -224,26 +192,26 @@ theorem rank_ge_of_coversSBig {D : ℕ} {batches : List (List (ℕ × ℕ × ℕ
 /-! ## Fixed-Degree Integral Chow Family `s2` (`D = 2`) -/
 def s2ScaleP : ℕ := 16
 def s2PChunk0 : List SInt := [
-  (false, 16),
-  (false, 8),
-  (false, 0),
-  (true, 4),
-  (false, 0),
-  (false, 8),
-  (false, 0),
-  (true, 34),
-  (false, 0),
-  (false, 248),
-  (false, 0),
-  (true, 0xacc),
-  (false, 0),
-  (false, 0xaaa8),
-  (false, 0),
-  (true, 0xe2f21)
+  ⟨false, 16⟩,
+  ⟨false, 8⟩,
+  ⟨false, 0⟩,
+  ⟨true, 4⟩,
+  ⟨false, 0⟩,
+  ⟨false, 8⟩,
+  ⟨false, 0⟩,
+  ⟨true, 34⟩,
+  ⟨false, 0⟩,
+  ⟨false, 248⟩,
+  ⟨false, 0⟩,
+  ⟨true, 0xacc⟩,
+  ⟨false, 0⟩,
+  ⟨false, 0xaaa8⟩,
+  ⟨false, 0⟩,
+  ⟨true, 0xe2f21⟩
 ]
 def s2PChunk1 : List SInt := [
-  (false, 0),
-  (false, 0x186e798)
+  ⟨false, 0⟩,
+  ⟨false, 0x186e798⟩
 ]
 def s2STable : List SInt := (s2PChunk0 ++ s2PChunk1)
 private theorem s2PChunk0_ok :
@@ -332,73 +300,73 @@ theorem s2AllBatches_sound :
 /-! ## Fixed-Degree Integral Chow Family `s3` (`D = 3`) -/
 def s3ScaleP : ℕ := 27
 def s3PChunk0 : List SInt := [
-  (false, 27),
-  (false, 27),
-  (false, 9),
-  (true, 27),
-  (true, 27),
-  (false, 117),
-  (false, 189),
-  (true, 0x453),
-  (true, 0x97b),
-  (false, 0x46c5),
-  (false, 0xc2cd),
-  (true, 0x6ed63),
-  (true, 0x16e82b),
-  (false, 0xf650b5),
-  (false, 0x3b6849d),
-  (true, 0x2e0f9ef3)
+  ⟨false, 27⟩,
+  ⟨false, 27⟩,
+  ⟨false, 9⟩,
+  ⟨true, 27⟩,
+  ⟨true, 27⟩,
+  ⟨false, 117⟩,
+  ⟨false, 189⟩,
+  ⟨true, 0x453⟩,
+  ⟨true, 0x97b⟩,
+  ⟨false, 0x46c5⟩,
+  ⟨false, 0xc2cd⟩,
+  ⟨true, 0x6ed63⟩,
+  ⟨true, 0x16e82b⟩,
+  ⟨false, 0xf650b5⟩,
+  ⟨false, 0x3b6849d⟩,
+  ⟨true, 0x2e0f9ef3⟩
 ]
 def s3PChunk1 : List SInt := [
-  (true, 0xcb274cdb),
-  (false, 0xb28251da5),
-  (false, 0x375bff096d),
-  (true, 0x365db6be783),
-  (true, 0x12bbc44ab28b),
-  (false, 0x1455778765395),
-  (false, 0x7b5127ffc353d),
-  (true, 0x9299831e175f13),
-  (true, 0x3c9e53b532ed93b),
-  (false, 0x4e546d796aefa285),
-  (false, 0x2316945dcd48cb80d),
-  (true, 0x30f7a681b4cb2db5a3),
-  (true, 0x179f5ba45b07ccfd0eb),
-  (false, 0x236889e8bd3d71c25a75),
-  (false, 0x124d321b00cbd5d0b01dd),
-  (true, 0x1d5316561c8232349f1b33)
+  ⟨true, 0xcb274cdb⟩,
+  ⟨false, 0xb28251da5⟩,
+  ⟨false, 0x375bff096d⟩,
+  ⟨true, 0x365db6be783⟩,
+  ⟨true, 0x12bbc44ab28b⟩,
+  ⟨false, 0x1455778765395⟩,
+  ⟨false, 0x7b5127ffc353d⟩,
+  ⟨true, 0x9299831e175f13⟩,
+  ⟨true, 0x3c9e53b532ed93b⟩,
+  ⟨false, 0x4e546d796aefa285⟩,
+  ⟨false, 0x2316945dcd48cb80d⟩,
+  ⟨true, 0x30f7a681b4cb2db5a3⟩,
+  ⟨true, 0x179f5ba45b07ccfd0eb⟩,
+  ⟨false, 0x236889e8bd3d71c25a75⟩,
+  ⟨false, 0x124d321b00cbd5d0b01dd⟩,
+  ⟨true, 0x1d5316561c8232349f1b33⟩
 ]
 def s3PChunk2 : List SInt := [
-  (true, 0x102adfc6605e7615023a99b),
-  (false, 0x1b9391abc3d3495f8736cb65),
-  (false, 0x1027674669ae9fa12926082ad),
-  (true, 0x1d39249d6de4552914bbdebfc3),
-  (true, 0x12202440ab552cdb7361015734b),
-  (false, 0x22a9e8ce017c1aa724f1af524555),
-  (false, 0x16b1c691e045661084b040969aa7d),
-  (true, 0x2dbf52fa7905864d3942b874fad353),
-  (true, 0x1f86fd3f66bfc1a398c387c54c53dfb),
-  (false, 0x42cfcd462768f2158b1f130428071845),
-  (false, 0x3058a394cf877239c798588cd9625e94d),
-  (true, 0x6b73a1dc8fea2f21c104758558dfcc85e3),
-  (true, 0x5174e8e2ba1d0ff7aa397ed3235ab1819ab),
-  (false, 0xbd762c9c52898a2a65cb0c861ab60d049435),
-  (false, 0x9627af42518dfca19770cfe71e3595aa7af1d),
-  (true, 0x16cc5412ff501fc9e9f7bdcffd2023475a80773)
+  ⟨true, 0x102adfc6605e7615023a99b⟩,
+  ⟨false, 0x1b9391abc3d3495f8736cb65⟩,
+  ⟨false, 0x1027674669ae9fa12926082ad⟩,
+  ⟨true, 0x1d39249d6de4552914bbdebfc3⟩,
+  ⟨true, 0x12202440ab552cdb7361015734b⟩,
+  ⟨false, 0x22a9e8ce017c1aa724f1af524555⟩,
+  ⟨false, 0x16b1c691e045661084b040969aa7d⟩,
+  ⟨true, 0x2dbf52fa7905864d3942b874fad353⟩,
+  ⟨true, 0x1f86fd3f66bfc1a398c387c54c53dfb⟩,
+  ⟨false, 0x42cfcd462768f2158b1f130428071845⟩,
+  ⟨false, 0x3058a394cf877239c798588cd9625e94d⟩,
+  ⟨true, 0x6b73a1dc8fea2f21c104758558dfcc85e3⟩,
+  ⟨true, 0x5174e8e2ba1d0ff7aa397ed3235ab1819ab⟩,
+  ⟨false, 0xbd762c9c52898a2a65cb0c861ab60d049435⟩,
+  ⟨false, 0x9627af42518dfca19770cfe71e3595aa7af1d⟩,
+  ⟨true, 0x16cc5412ff501fc9e9f7bdcffd2023475a80773⟩
 ]
 def s3PChunk3 : List SInt := [
-  (true, 0x12da9ad0ba673111033755b9918a50b03e48165b),
-  (false, 0x2fc02ee07d77786e1aac85d59f143461ef2870925),
-  (false, 0x29228a2634754166674c25768c7eb93d37d5046bed),
-  (true, 0x6c6eefed97a1a2183d34d446ceba4337b4a5a0c8803),
-  (true, 0x61257e8b8fbb9cdd76ff7f932e437377eba88674440b),
-  (false, 0x10a1fe07f6822139077bb1e089fe4a54d6afda9d27c715),
-  (false, 0xf797f69b14598ad86e37674096ffd20924937150448fbd),
-  (true, 0x2bfdb45d3f771d310d783db14820578be8a5224146543793),
-  (true, 0x2a71949a0d117d7b025f91ec09f984ec9b46800203c30b2bb),
-  (false, 0x7d0bc79a602b743c7cf86b9a6a7f78cc5cbc689c4506ad1e05),
-  (false, 0x7cf4d8e1c713676c9a8326917b353de14741fef4468e8538a8d),
-  (true, 0x17d0f341e54bc21ec9e9e0e54840696f1e44517339fe2e0644623),
-  (true, 0x189eabeb6d2399670ae145a61c52beeafa8f727f0fc3f52116726b)
+  ⟨true, 0x12da9ad0ba673111033755b9918a50b03e48165b⟩,
+  ⟨false, 0x2fc02ee07d77786e1aac85d59f143461ef2870925⟩,
+  ⟨false, 0x29228a2634754166674c25768c7eb93d37d5046bed⟩,
+  ⟨true, 0x6c6eefed97a1a2183d34d446ceba4337b4a5a0c8803⟩,
+  ⟨true, 0x61257e8b8fbb9cdd76ff7f932e437377eba88674440b⟩,
+  ⟨false, 0x10a1fe07f6822139077bb1e089fe4a54d6afda9d27c715⟩,
+  ⟨false, 0xf797f69b14598ad86e37674096ffd20924937150448fbd⟩,
+  ⟨true, 0x2bfdb45d3f771d310d783db14820578be8a5224146543793⟩,
+  ⟨true, 0x2a71949a0d117d7b025f91ec09f984ec9b46800203c30b2bb⟩,
+  ⟨false, 0x7d0bc79a602b743c7cf86b9a6a7f78cc5cbc689c4506ad1e05⟩,
+  ⟨false, 0x7cf4d8e1c713676c9a8326917b353de14741fef4468e8538a8d⟩,
+  ⟨true, 0x17d0f341e54bc21ec9e9e0e54840696f1e44517339fe2e0644623⟩,
+  ⟨true, 0x189eabeb6d2399670ae145a61c52beeafa8f727f0fc3f52116726b⟩
 ]
 def s3STable : List SInt := (s3PChunk0 ++ (s3PChunk1 ++ (s3PChunk2 ++ s3PChunk3)))
 private theorem s3PChunk0_ok :
@@ -858,73 +826,73 @@ theorem s3AllBatches_sound :
 /-! ## Fixed-Degree Integral Chow Family `s5` (`D = 5`) -/
 def s5ScaleP : ℕ := 25
 def s5PChunk0 : List SInt := [
-  (false, 25),
-  (false, 50),
-  (false, 50),
-  (true, 100),
-  (true, 370),
-  (false, 0x44c),
-  (false, 0x1b26),
-  (true, 0x6e8c),
-  (true, 0x3bf92),
-  (false, 0x13883c),
-  (false, 0xd57136),
-  (true, 0x54debbc),
-  (true, 0x45ada742),
-  (false, 0x20bc1a20c),
-  (false, 0x1f5e2cbe06),
-  (true, 0x1100addc26c)
+  ⟨false, 25⟩,
+  ⟨false, 50⟩,
+  ⟨false, 50⟩,
+  ⟨true, 100⟩,
+  ⟨true, 370⟩,
+  ⟨false, 0x44c⟩,
+  ⟨false, 0x1b26⟩,
+  ⟨true, 0x6e8c⟩,
+  ⟨true, 0x3bf92⟩,
+  ⟨false, 0x13883c⟩,
+  ⟨false, 0xd57136⟩,
+  ⟨true, 0x54debbc⟩,
+  ⟨true, 0x45ada742⟩,
+  ⟨false, 0x20bc1a20c⟩,
+  ⟨false, 0x1f5e2cbe06⟩,
+  ⟨true, 0x1100addc26c⟩
 ]
 def s5PChunk1 : List SInt := [
-  (true, 0x129f4700f0f2),
-  (false, 0xb708d1f2d0dc),
-  (false, 0xe188850b6a5d6),
-  (true, 0x9ad8364b80d21c),
-  (true, 0xd3ffc972d7f43a2),
-  (false, 0xa0dfa46c68b2f6ac),
-  (false, 0xf247815d89c283ca6),
-  (true, 0xc95c6bf7dadfa742cc),
-  (true, 0x14ad2b0766a2e2707f52),
-  (false, 0x12adc015b8cf58fe1037c),
-  (false, 0x213ec791c252629c67d276),
-  (true, 0x206f8f3c49f4f480a3f447c),
-  (true, 0x3e2be8a987cde6d20fac1402),
-  (false, 0x4126a3d8b454ec290cf69c74c),
-  (false, 0x85cc664b367a7d0bcf81227746),
-  (true, 0x95e14d1c30f0cb2b4fb7c68872c)
+  ⟨true, 0x129f4700f0f2⟩,
+  ⟨false, 0xb708d1f2d0dc⟩,
+  ⟨false, 0xe188850b6a5d6⟩,
+  ⟨true, 0x9ad8364b80d21c⟩,
+  ⟨true, 0xd3ffc972d7f43a2⟩,
+  ⟨false, 0xa0dfa46c68b2f6ac⟩,
+  ⟨false, 0xf247815d89c283ca6⟩,
+  ⟨true, 0xc95c6bf7dadfa742cc⟩,
+  ⟨true, 0x14ad2b0766a2e2707f52⟩,
+  ⟨false, 0x12adc015b8cf58fe1037c⟩,
+  ⟨false, 0x213ec791c252629c67d276⟩,
+  ⟨true, 0x206f8f3c49f4f480a3f447c⟩,
+  ⟨true, 0x3e2be8a987cde6d20fac1402⟩,
+  ⟨false, 0x4126a3d8b454ec290cf69c74c⟩,
+  ⟨false, 0x85cc664b367a7d0bcf81227746⟩,
+  ⟨true, 0x95e14d1c30f0cb2b4fb7c68872c⟩
 ]
 def s5PChunk2 : List SInt := [
-  (true, 0x1485304bd8c0017ada15b60ab71b2),
-  (false, 0x18783c7e1e84286d2cf70c98b7121c),
-  (false, 0x38f3f44a205741e594cd15d5b603b16),
-  (true, 0x4807c40881bde911b1a06cb42fd3badc),
-  (true, 0xb1830080e068639508a375131d3710862),
-  (false, 0xed5581474aed30847871e5be59bd11b3ec),
-  (false, 0x2696152be5b4f1b7d76faddca8d97f182de6),
-  (true, 0x3660efcbfd267a915854f29b44d72d46a8f8c),
-  (true, 0x94e6a78e5872a30456f41b337d7e87d0e84812),
-  (false, 0xdc9a874a8555e7c52f55f6c5ebcfff59b117cbc),
-  (false, 0x27a43f42dfbf8e39d86f9696150754913a1005fb6),
-  (true, 0x3d9882cc7af9535bf9d74fa031c5a48a4593ffb53c),
-  (true, 0xb987803e0b9015a2f9171dbb6166488d85d90d5a0c2),
-  (false, 0x12dafcde029742b52dc0ef686e6c3e1bab10cb1ed3c8c),
-  (false, 0x3b5ffc015647357432e3f0f0bceb8750e47751e31de086),
-  (true, 0x64d700fbf00f21180be386d9a07e370cecdef33af7edbec)
+  ⟨true, 0x1485304bd8c0017ada15b60ab71b2⟩,
+  ⟨false, 0x18783c7e1e84286d2cf70c98b7121c⟩,
+  ⟨false, 0x38f3f44a205741e594cd15d5b603b16⟩,
+  ⟨true, 0x4807c40881bde911b1a06cb42fd3badc⟩,
+  ⟨true, 0xb1830080e068639508a375131d3710862⟩,
+  ⟨false, 0xed5581474aed30847871e5be59bd11b3ec⟩,
+  ⟨false, 0x2696152be5b4f1b7d76faddca8d97f182de6⟩,
+  ⟨true, 0x3660efcbfd267a915854f29b44d72d46a8f8c⟩,
+  ⟨true, 0x94e6a78e5872a30456f41b337d7e87d0e84812⟩,
+  ⟨false, 0xdc9a874a8555e7c52f55f6c5ebcfff59b117cbc⟩,
+  ⟨false, 0x27a43f42dfbf8e39d86f9696150754913a1005fb6⟩,
+  ⟨true, 0x3d9882cc7af9535bf9d74fa031c5a48a4593ffb53c⟩,
+  ⟨true, 0xb987803e0b9015a2f9171dbb6166488d85d90d5a0c2⟩,
+  ⟨false, 0x12dafcde029742b52dc0ef686e6c3e1bab10cb1ed3c8c⟩,
+  ⟨false, 0x3b5ffc015647357432e3f0f0bceb8750e47751e31de086⟩,
+  ⟨true, 0x64d700fbf00f21180be386d9a07e370cecdef33af7edbec⟩
 ]
 def s5PChunk3 : List SInt := [
-  (true, 0x14b58bdc8f8efb8d2fc6e4f4109446019c979b320a7c68272),
-  (false, 0x24ab10b27a892ff0552cb42e3283f6794249fdb167c9cac35c),
-  (false, 0x7d81de6ae6f154bd13bfbec69c69eb993219603e002b454c056),
-  (true, 0xe74c14aa2fcbd2818ee3360b85dfdc8aff1d6c158a36d51cb39c),
-  (true, 0x33758c951930c3342db3154a81fc2b303eed3dbc860930e6015d22),
-  (false, 0x628d9215a522d29f9b6514970a181fd6460dfc1f750d90f930ee12c),
-  (false, 0x16c4fb836af34261b4558c09cf888a1bdbbbae726ce98c32096f80f26),
-  (true, 0x2d40bfc6369bb73f141d4e3117964946198983ffc1e0e498f25786ec4c),
-  (true, 0xad7a4e856d7211d1106a973a90497b14108c619f4af54102e9d6775a0d2),
-  (false, 0x1655058d5229ef01b7bd9374a4f2542b339a8f3f9f17d353bfa7dacad65fc),
-  (false, 0x58ab02f5243e2bbec9407ce6f0874d1937fbcf992be2be7391cb631e59dcf6),
-  (true, 0xbd09d8f59ff05e1bb2f0cf693849c33e551d55cb1aa162bba130446761435fc),
-  (true, 0x30871da232262c705bc7e556e8607f63579ffafd16f7878ef3512019444abbd82)
+  ⟨true, 0x14b58bdc8f8efb8d2fc6e4f4109446019c979b320a7c68272⟩,
+  ⟨false, 0x24ab10b27a892ff0552cb42e3283f6794249fdb167c9cac35c⟩,
+  ⟨false, 0x7d81de6ae6f154bd13bfbec69c69eb993219603e002b454c056⟩,
+  ⟨true, 0xe74c14aa2fcbd2818ee3360b85dfdc8aff1d6c158a36d51cb39c⟩,
+  ⟨true, 0x33758c951930c3342db3154a81fc2b303eed3dbc860930e6015d22⟩,
+  ⟨false, 0x628d9215a522d29f9b6514970a181fd6460dfc1f750d90f930ee12c⟩,
+  ⟨false, 0x16c4fb836af34261b4558c09cf888a1bdbbbae726ce98c32096f80f26⟩,
+  ⟨true, 0x2d40bfc6369bb73f141d4e3117964946198983ffc1e0e498f25786ec4c⟩,
+  ⟨true, 0xad7a4e856d7211d1106a973a90497b14108c619f4af54102e9d6775a0d2⟩,
+  ⟨false, 0x1655058d5229ef01b7bd9374a4f2542b339a8f3f9f17d353bfa7dacad65fc⟩,
+  ⟨false, 0x58ab02f5243e2bbec9407ce6f0874d1937fbcf992be2be7391cb631e59dcf6⟩,
+  ⟨true, 0xbd09d8f59ff05e1bb2f0cf693849c33e551d55cb1aa162bba130446761435fc⟩,
+  ⟨true, 0x30871da232262c705bc7e556e8607f63579ffafd16f7878ef3512019444abbd82⟩
 ]
 def s5STable : List SInt := (s5PChunk0 ++ (s5PChunk1 ++ (s5PChunk2 ++ s5PChunk3)))
 private theorem s5PChunk0_ok :
@@ -1319,19 +1287,19 @@ theorem s5AllBatches_sound :
 /-! ## Fixed-Degree Integral Chow Family `s6` (`D = 6`) -/
 def s6ScaleP : ℕ := 72
 def s6PChunk0 : List SInt := [
-  (false, 72),
-  (false, 180),
-  (false, 240),
-  (true, 450),
-  (true, 0x990),
-  (false, 0x1af4),
-  (false, 0xfff0),
-  (true, 0x3e049),
-  (true, 0x32c290),
-  (false, 0xfc222c),
-  (false, 0x103fcef0),
-  (true, 0x62920146),
-  (true, 0x7a3332b90)
+  ⟨false, 72⟩,
+  ⟨false, 180⟩,
+  ⟨false, 240⟩,
+  ⟨true, 450⟩,
+  ⟨true, 0x990⟩,
+  ⟨false, 0x1af4⟩,
+  ⟨false, 0xfff0⟩,
+  ⟨true, 0x3e049⟩,
+  ⟨true, 0x32c290⟩,
+  ⟨false, 0xfc222c⟩,
+  ⟨false, 0x103fcef0⟩,
+  ⟨true, 0x62920146⟩,
+  ⟨true, 0x7a3332b90⟩
 ]
 def s6STable : List SInt := s6PChunk0
 private theorem s6PChunk0_ok :

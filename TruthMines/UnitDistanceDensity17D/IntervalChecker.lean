@@ -1,4 +1,4 @@
-import TruthMines.Core.KernelFixedPoint
+import TruthMines.Core.Verification.KernelFixedPoint
 
 /-!
 # Zero-Mathlib Pure-Kernel Interval Checker for `ℝ¹⁷` (`t ∈ [1, 40]`)

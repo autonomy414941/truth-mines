@@ -18,7 +18,7 @@ def density (F : MvPolynomial α ℤ) := ∏' p : Nat.Primes, (1 - frequency F p
 lemma prime_frequency [Nonempty α]
     (hF : Squarefree (MvPolynomial.map (Int.castRingHom ℚ) F)) :
     Summable fun p : Nat.Primes => frequency F p.val := by
-  have hs := PolynomialPowerFree.summable_of_prefix _ (localWeight_nonneg F)
+  have hs := TruthMines.Core.NumberTheory.PowerFree.summable_of_prefix _ (localWeight_nonneg F)
     (show (0:ℝ) < 1 by norm_num) (prefix_local hF (by norm_num))
   refine (hs.comp_injective (show Function.Injective (fun p : Nat.Primes => p.val)
     from fun _ _ he => Subtype.ext he)).congr ?_

@@ -1,4 +1,4 @@
-import TruthMines.Core.DedekindIdealAndDiscriminantBounds
+import TruthMines.Core.NumberTheory.DedekindIdealAndDiscriminantBounds
 import TruthMines.UniformAbcAndHyperbolicSiegelSubexponential.FieldUniformSubexponentialAbc
 
 /-!

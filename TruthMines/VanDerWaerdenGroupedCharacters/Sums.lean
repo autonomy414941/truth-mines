@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.VanDerWaerdenJacobi.Product
+public import Mathlib.Data.Nat.ChineseRemainder
+public import TruthMines.Core.Combinatorics.VanDerWaerden.Palette
 
 /-!
 # Adding character indices at coprime periods
@@ -19,8 +20,7 @@ every label on its own. This is the single-prime window hypothesis.
 
 namespace TruthMines.VanDerWaerdenGroupedCharacters
 
-open VanDerWaerden17
-open VanDerWaerdenJacobi (normalize stretch bit_stretch seen bit_seen)
+open TruthMines.Core.Combinatorics.VanDerWaerden
 
 variable {h p q u z k : ℕ} {v w : ℕ → ℕ}
 
@@ -105,8 +105,8 @@ theorem sum_block (hh : 0 < h) (hk : 0 < k)
     exact ⟨i, hi, by unfold f; rwa [add_comm]⟩
   by_cases dq : d%q = 0
   · exact single hh left gp dp dq c.val
-  obtain ⟨x, m, hp⟩ := normalize hh left gp a d dp
-  obtain ⟨y, n, hq⟩ := normalize hh right gq a d dq
+  obtain ⟨x, m, hp⟩ := Windows.normalize hh left gp a d dp
+  obtain ⟨y, n, hq⟩ := Windows.normalize hh right gq a d dq
   let s := Nat.chineseRemainder co x y
   have lt := Nat.chineseRemainder_lt_mul co x y gp.prime.ne_zero gq.prime.ne_zero
   let t : ZMod h := c.val - ((m : ZMod h) + n)

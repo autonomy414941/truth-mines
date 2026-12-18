@@ -7,7 +7,7 @@ The coordinate n·lc(F)·x + [X^(n-1)]F is integral. It is the
 centred variable with denominators cleared, including at the bad primes.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

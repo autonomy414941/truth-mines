@@ -98,7 +98,7 @@ theorem conway99LocalAndSecondNeighborhoodStructure_proved :
         (secondNeighborhood_bij_nonBladePairs hG v₀).2,
         fun w hw => secondNeighborhood_internal_degree hG v₀ w hw⟩⟩
 
-/-- **Conway's 99-Graph Existence Problem** (J. H. Conway, *Five $1,000 problems*, OEIS A248380):
+/-- **Conway's 99-Graph Existence Problem** (J. H. Conway, *Five $1,000 Problems*):
 does there exist a simple graph on `99` vertices in which every adjacent pair has `1` common
 neighbor and every distinct non-adjacent pair has `2` common neighbors? -/
 def Conway99GraphExistence : Prop :=

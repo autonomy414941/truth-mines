@@ -36,7 +36,7 @@ private lemma other {a b : ℕ} (h : a.Coprime b) (ha : 2 ∣ a) : ¬2 ∣ b :=
 lemma two_factor (h : f.Coprime) :
     f.parityFactor * twoCount f.a ((f.b:ℤ)*f.c) * twoCount f.b ((f.a:ℤ)*f.c) *
       twoCount f.c (-(f.a:ℤ)*f.b) = f.rawTwo := by
-  unfold parityFactor twoCount rawTwo weight
+  unfold parityFactor twoCount rawTwo TruthMines.Core.NumberTheory.Campana.Form.weight
   simp only [Nat.prime_two.dvd_mul]
   push_cast
   by_cases ha : 2 ∣ f.a

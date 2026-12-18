@@ -294,74 +294,7 @@ end HilbertFirstPower
 
 section BanachFirstPower
 
-/-- All-dimension Banach-space first-power Kreiss bound: if `A` is a bounded operator on a
-complex Banach space with `IsKreissBounded A K` and `1 ≤ K`, then `‖A‖ ≤ 4 * K`. -/
-theorem norm_le_four_mul_of_banach {E : Type*} [NormedAddCommGroup E]
-    [NormedSpace ℂ E] [CompleteSpace E] {A : E →L[ℂ] E} {K : ℝ}
-    (hK : 1 ≤ K) (hA : IsKreissBounded A K) :
-    ‖A‖ ≤ 4 * K := by
-  have _ : 0 ≤ K := zero_le_one.trans hK
-  let g : ℂ → (E →L[ℂ] E) := fun w => Ring.inverse (1 - (w / 2) • A)
-  have hunit : ∀ w ∈ Metric.closedBall (0 : ℂ) 1, IsUnit (1 - (w / 2) • A) := by
-    intro w hw
-    rw [Metric.mem_closedBall, dist_zero_right] at hw
-    by_cases hw0 : w = 0
-    · simp [hw0]
-    · have hw2_ne : w / 2 ≠ 0 := div_ne_zero hw0 (by norm_num)
-      have hwpos : 0 < ‖w‖ := norm_pos_iff.mpr hw0
-      have hnorm : ‖(w / 2)⁻¹‖ = 2 / ‖w‖ := by
-        rw [norm_inv, norm_div, Complex.norm_ofNat, inv_div]
-      have hgt : 1 < ‖(w / 2)⁻¹‖ := by
-        rw [hnorm, one_lt_div hwpos]
-        linarith
-      exact (TruthMines.Core.isUnit_one_sub_smul_iff hw2_ne).mpr (hA _ hgt).1
-  have hg_diff : DifferentiableOn ℂ g (Metric.closedBall (0 : ℂ) 1) := by
-    intro w hw
-    have hinv : DifferentiableAt ℂ (fun ζ : ℂ => Ring.inverse (1 - ζ • A)) (w / 2) :=
-      TruthMines.Core.differentiableAt_ringInverse_one_sub_smul A (hunit w hw)
-    have hdiv : DifferentiableAt ℂ (fun z : ℂ => z / 2) w :=
-      differentiableAt_id.div_const (2 : ℂ)
-    exact (hinv.comp w hdiv).differentiableWithinAt
-  have hcauchy : ∮ z in C((0 : ℂ), 1), (1 / (z - 0) ^ 2) • g z =
-      (2 * ↑π * Complex.I) • deriv g 0 :=
-    hg_diff.deriv_eq_smul_circleIntegral zero_lt_one
-  have hderiv_eq : deriv g 0 =
-      (2 * ↑π * Complex.I)⁻¹ • ∮ z in C((0 : ℂ), 1), (1 / (z - 0) ^ 2) • g z := by
-    rw [hcauchy, inv_smul_smul₀ Complex.two_pi_I_ne_zero]
-  have hcircle_bound : ∀ z ∈ Metric.sphere (0 : ℂ) 1,
-      ‖(1 / (z - 0) ^ 2) • g z‖ ≤ 2 * K := by
-    intro z hz
-    rw [Metric.mem_sphere, dist_zero_right] at hz
-    have hz0 : z ≠ 0 := by
-      intro h
-      rw [h, norm_zero] at hz
-      norm_num at hz
-    have hz2_ne : z / 2 ≠ 0 := div_ne_zero hz0 (by norm_num)
-    have hinv_norm : ‖(z / 2)⁻¹‖ = 2 := by
-      rw [norm_inv, norm_div, hz, Complex.norm_ofNat]
-      norm_num
-    have hgt : 1 < ‖(z / 2)⁻¹‖ := by rw [hinv_norm]; norm_num
-    obtain ⟨hres, hbound⟩ := hA _ hgt
-    rw [hinv_norm] at hbound
-    have hgz : g z = (z / 2)⁻¹ • resolvent A (z / 2)⁻¹ :=
-      TruthMines.Core.ringInverse_one_sub_smul hz2_ne hres
-    rw [norm_smul, sub_zero, norm_div, norm_one, norm_pow, hz, one_pow, div_one, one_mul,
-      hgz, norm_smul, hinv_norm]
-    linarith
-  have hderiv_norm : ‖deriv g 0‖ ≤ 2 * K := by
-    rw [hderiv_eq]
-    have h := circleIntegral.norm_two_pi_i_inv_smul_integral_le_of_norm_le_const
-      zero_le_one hcircle_bound
-    simpa using h
-  have hg_deriv : HasDerivAt g ((1 / 2 : ℂ) • A) 0 := by
-    have h0 := TruthMines.Core.hasDerivAt_ringInverse_one_sub_smul_zero A
-    have hdiv : HasDerivAt (fun z : ℂ => z / 2) (1 / 2 : ℂ) 0 := by
-      simpa using (hasDerivAt_id (0 : ℂ)).div_const (2 : ℂ)
-    exact h0.scomp_of_eq (0 : ℂ) hdiv (by simp)
-  rw [hg_deriv.deriv, norm_smul] at hderiv_norm
-  have hhalf : ‖(1 / 2 : ℂ)‖ = (1 / 2 : ℝ) := by norm_num
-  rw [hhalf] at hderiv_norm
-  linarith
+export TruthMines.Core.OperatorTheory.Kreiss (norm_le_four_mul_of_banach)
 
 end BanachFirstPower
 

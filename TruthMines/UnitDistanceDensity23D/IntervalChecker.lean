@@ -1,4 +1,4 @@
-import TruthMines.Core.KernelFixedPoint
+import TruthMines.Core.Verification.KernelFixedPoint
 
 /-!
 # Pure-Kernel Fixed-Point Interval Checker for `ℝ²³`

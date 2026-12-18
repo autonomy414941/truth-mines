@@ -1,4 +1,5 @@
 import TruthMines.DihedralPoints.Equation
+import Mathlib.RingTheory.Int.Basic
 
 /-!
 # A short representative in the congruence lattice
@@ -7,7 +8,7 @@ The two coordinates have size at most the integer square root of the
 modulus. In the application this bounds the norm after dividing by z.
 -/
 
-open SquarefulTriples QuadraticAlgebra
+open TruthMines.Core.NumberTheory.Campana QuadraticAlgebra
 
 namespace DihedralPoints
 

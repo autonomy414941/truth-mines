@@ -9,7 +9,7 @@ cannot make disjoint translates intersect. Labeling points by the resulting
 classes and applying the linear obstruction leaves just one class.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 open scoped Classical
 
 namespace TruthMines.FourRendezvous

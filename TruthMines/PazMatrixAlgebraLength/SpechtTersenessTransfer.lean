@@ -1,5 +1,5 @@
 import Mathlib.Analysis.Complex.Polynomial.Basic
-import TruthMines.Core.Unitary
+import TruthMines.Core.LinearAlgebra.Unitary
 import TruthMines.PazMatrixAlgebraLength.ShortcutLengthRecordAndBarrier
 
 /-!

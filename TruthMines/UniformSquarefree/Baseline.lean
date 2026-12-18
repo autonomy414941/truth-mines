@@ -2,7 +2,7 @@ import TruthMines.UniformSquarefree.Distribution
 
 /-! # A positive comparison product depending only on the degree bound -/
 
-open Real Finset SquarefreeBoxes Polynomial PolynomialPowerFree
+open Real Finset SquarefreeBoxes Polynomial TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical
 noncomputable section
 namespace UniformSquarefree

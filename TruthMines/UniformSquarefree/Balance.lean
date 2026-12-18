@@ -2,7 +2,7 @@ import TruthMines.UniformSquarefree.Lower
 
 /-! # Balancing the counting error against the local density -/
 
-open Real Finset SquarefreeBoxes Polynomial PolynomialPowerFree
+open Real Finset SquarefreeBoxes Polynomial TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical
 noncomputable section
 namespace UniformSquarefree

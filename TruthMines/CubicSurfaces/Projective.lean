@@ -2,7 +2,7 @@ import TruthMines.CubicSurfaces.Permutation
 
 /-! # The exponent in Manin's conjecture for every smooth cubic surface over ℚ -/
 
-open Real Finset MvPolynomial
+open Real Finset MvPolynomial TruthMines.Core.NumberTheory.SurfaceSieve
 open scoped Classical
 noncomputable section
 namespace CubicSurfaces

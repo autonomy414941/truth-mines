@@ -8,7 +8,7 @@ coefficient is a nonzero polynomial. On all other slices each root
 belongs to at most two of the closed intervals.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

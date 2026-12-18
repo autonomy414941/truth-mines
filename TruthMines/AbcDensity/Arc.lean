@@ -8,7 +8,7 @@ Using the form with diagonal (1,1,−1) makes its square a product
 of the three chord lengths squared, divided by four.
 -/
 
-open Real Finset AbcCounting TruthMines.Core.NumberTheory.ABC.Effective
+open Real Finset TruthMines.Core.NumberTheory.AbcCounting TruthMines.Core.NumberTheory.ABC.Effective
 
 noncomputable section
 

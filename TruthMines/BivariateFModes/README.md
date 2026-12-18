@@ -46,7 +46,7 @@ $M = C + b$, and $T = 1$ when $e = 0$. This package formalizes the three-part cl
   conjugated Gauss ODE for `profileJ`, kernel elasticity bounds, and a three-step Rolle
   variation-reduction certificate over exact integer Beta moments. The open-interval and real Beta
   integral lemmas are shared with the reciprocal Gamma formalization in
-  [Core/BetaIntegral.lean](../Core/BetaIntegral.lean).
+  [Core/Analysis/BetaIntegral.lean](../Core/Analysis/BetaIntegral.lean).
 - [`Questions.lean`](Questions.lean): registers `BivariateFJointModesAndTP2Classification` and
   `BivariateFConditionalBimodality` for `#frontier`.
 

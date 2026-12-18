@@ -17,10 +17,10 @@ $$m_1(\mathbb{R}^{15}) \le \frac{2023}{50000000} = 0.00004046 < \frac{1}{24715} 
 
 ## Mathematical Architecture
 
-1. **Thickened Unit-Gap Torus Periodization (`Defs.lean`, `TruthMines.Core.EuclideanPeriodization`)**:
-   Specializes the canonical dimension-generic periodization and measurable chromatic framework of `TruthMines.Core.EuclideanPeriodization` to $d = 15$, embedding compact unit-distance-avoiding subsets of $[-L/2, L/2]^{15}$ into $(\mathbb{R}/\mathbb{Z})^{15}$ at scale $L + 2$ with uniform shell exclusion $\|h\| \in (1 - \eta, 1 + \eta)$.
+1. **Thickened Unit-Gap Torus Periodization (`Defs.lean`, `TruthMines.Core.Geometry.EuclideanPeriodization`)**:
+   Specializes the canonical dimension-generic periodization and measurable chromatic framework of `TruthMines.Core.Geometry.EuclideanPeriodization` to $d = 15$, embedding compact unit-distance-avoiding subsets of $[-L/2, L/2]^{15}$ into $(\mathbb{R}/\mathbb{Z})^{15}$ at scale $L + 2$ with uniform shell exclusion $\|h\| \in (1 - \eta, 1 + \eta)$.
 2. **Six-Rung Odd-Dimensional Radial-Derivative Ladder & Collinear Hypermetric Dual (`SpectralDual.lean`, `SphericalProfiles.lean`)**:
-   Uses `TruthMines.Core.SphericalRotationalAverage` and `TruthMines.Core.TorusSpectralDual` for the odd-dimensional ultraspherical Fourier profiles
+   Uses `TruthMines.Core.Geometry.SphericalRotationalAverage` and `TruthMines.Core.Geometry.TorusSpectralDual` for the odd-dimensional ultraspherical Fourier profiles
    $$\Omega_d(x) = \frac{1}{\int_0^\pi \sin^{d-2}\theta\,d\theta} \int_0^\pi \cos(x \cos\theta) \sin^{d-2}\theta\,d\theta \qquad (d \in \{3, 5, 7, 9, 11, 13, 15\}),$$
    combining six successive scale-derivative transfers $x\,\Omega_d'(x) = (d - 2)(\Omega_{d-2}(x) - \Omega_d(x))$ across $(\Omega_{15}, \Omega_{13}, \Omega_{11}, \Omega_9, \Omega_7, \Omega_5, \Omega_3)$ with nine asymmetric dyadic collinear $b = (1, -1, 1)$ hypermetric cuts $(i, j)/256 \in \{(1,21), (2,20), (3,20), (4,19), (5,19), (6,18), (8,17), (9,16), (11,15)\}/256$ across $22$ reduced rational radii. Also proves exact trigonometric-polynomial closed forms, alternating power-series Taylor remainders on $[0, 16]$, sensitivity bounds on $[11, \infty)$, and $O(x^{-(d-1)/2})$ asymptotic decay envelopes through $\Omega_{17}$.
 3. **Zero-Mathlib Fixed-Point Interval Verifier & Analytic Soundness (`IntervalChecker.lean`, `IntervalSoundness.lean`)**:

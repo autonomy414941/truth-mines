@@ -8,7 +8,7 @@ Bracketing the cutoff between consecutive terms controls both the
 power of the height and the power of its logarithm.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

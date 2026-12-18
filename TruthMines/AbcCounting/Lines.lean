@@ -10,7 +10,7 @@ are negligible when the volume is small compared to X² and each modulus
 is small compared to X. Neither condition requires balanced moduli.
 -/
 
-open Real Finset
+open Real Finset TruthMines.Core.NumberTheory.AbcCounting
 
 noncomputable section
 

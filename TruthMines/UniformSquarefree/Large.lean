@@ -2,7 +2,7 @@ import TruthMines.UniformSquarefree.Change
 
 /-! # A value contributes at most once per divisor -/
 
-open Real Finset SquarefreeBoxes Polynomial PolynomialPowerFree
+open Real Finset SquarefreeBoxes Polynomial TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical
 noncomputable section
 namespace UniformSquarefree

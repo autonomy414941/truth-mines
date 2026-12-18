@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.SlicingSharpness.Shift
-public import TruthMines.Core.RadialDecay
+public import TruthMines.Core.Analysis.RadialDecay
 
 /-!
 # The angular profile of the projected distances

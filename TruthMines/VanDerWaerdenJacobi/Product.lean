@@ -1,7 +1,7 @@
 module
 
+public import TruthMines.Core.Combinatorics.VanDerWaerden.Palette
 public import TruthMines.VanDerWaerdenJacobi.PairedWindows
-public import TruthMines.VanDerWaerden17.Blocks
 
 /-!
 # Two-prime binary colourings
@@ -18,7 +18,7 @@ to allow one extra endpoint.
 
 namespace TruthMines.VanDerWaerdenJacobi
 
-open VanDerWaerden17
+open TruthMines.Core.Combinatorics.VanDerWaerden
 
 variable {p q b k u z : ℕ} {v w : ℕ → ℕ}
 
@@ -30,36 +30,8 @@ noncomputable def digit (p : ℕ) (v : ℕ → ℕ) (a : ℕ) :=
 theorem normalize {h : ℕ} (hh : 0 < h) (win : Windows p h b v k u) (g : Generator p u)
     (a d : ℕ) (hd : d%p ≠ 0) :
     ∃ x n : ℕ, ∀ i j : ℕ, j < h → (v j).testBit ((x+i)%p) →
-      a+i*d ≠ 0 ∧ (label h hh v ((a+i*d)%p)).val = (j+n)%h := by
-  have : Fact p.Prime := ⟨g.prime⟩
-  have dn : (d : ZMod p) ≠ 0 := by
-    intro eq
-    apply hd
-    rw [← ZMod.val_natCast, eq, ZMod.val_zero]
-  obtain ⟨n, hn⟩ := g.power _ dn
-  let x : ZMod p := a / (d : ZMod p)
-  refine ⟨x.val, n, ?_⟩
-  intro i j hj bit
-  have hits (m : ℕ) :
-      (v ((j+m)%h)).testBit (((u : ZMod p)^m * (x+i)).val) := by
-    induction m with
-    | zero =>
-      rw [pow_zero, one_mul, Nat.add_zero, Nat.mod_eq_of_lt hj, ← ZMod.natCast_zmod_val x,
-        ← Nat.cast_add, ZMod.val_natCast]
-      exact bit
-    | succ m ih =>
-      have next := win.dilate _ (Nat.mod_lt _ hh) _ (ZMod.val_lt _) ih
-      rw [Nat.mod_add_mod, Nat.add_assoc] at next
-      rw [pow_succ', mul_assoc, ZMod.val_mul, ZMod.val_natCast, Nat.mod_eq_of_lt g.large]
-      exact next
-  have hit := hits n
-  rw [hn, mul_add, mul_div_cancel₀ _ dn, mul_comm (d : ZMod p), ← Nat.cast_mul,
-    ← Nat.cast_add, ZMod.val_natCast] at hit
-  have lt := Nat.mod_lt (j+n) hh
-  refine ⟨?_, label_of_bit win.unique hh lt hit⟩
-  intro eq
-  rw [eq, Nat.zero_mod, win.unused _ lt] at hit
-  contradiction
+      a+i*d ≠ 0 ∧ (label h hh v ((a+i*d)%p)).val = (j+n)%h :=
+  Windows.normalize hh win g a d hd
 
 private theorem both (left : Windows p 2 b v k u) (gp : Generator p u)
     (right : Windows q 2 b w k z) (gq : Generator q z) (co : p.Coprime q)

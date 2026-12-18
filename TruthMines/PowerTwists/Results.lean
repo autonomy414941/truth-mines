@@ -10,7 +10,7 @@ Here we compare with that scale on both sides of the divisibility
 condition, and spell out a case with three competing denominator scales.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

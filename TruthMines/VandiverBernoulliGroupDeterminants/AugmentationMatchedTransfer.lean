@@ -1,4 +1,4 @@
-import TruthMines.Core.AbelianCharacterFourier
+import TruthMines.Core.Algebra.AbelianCharacterFourier
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Algebra.Polynomial.Roots
 import Mathlib.LinearAlgebra.Matrix.Determinant.Basic

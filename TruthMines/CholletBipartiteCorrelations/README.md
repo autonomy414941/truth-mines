@@ -64,7 +64,7 @@ All main theorems in `Main.lean` hold for arbitrary finite index types `ι : Typ
 
 ## Files
 
-- `TruthMines/Core/Permanent.lean`: shared `Matrix.permanent` identities reused here
+- `TruthMines/Core/LinearAlgebra/Permanent.lean`: shared `Matrix.permanent` identities reused here
   (permutation/reindexing invariance, `map`, `map star`, `conjTranspose`, zero row/column,
   diagonal scaling, block-diagonal multiplicativity, `2 × 2` expansion, nonnegative lower bounds).
 - `Defs.lean`: `supportGraph`, `diagonalNormalization`, `bipartiteBlock`, `symEdgeGap`,
@@ -86,8 +86,8 @@ All main theorems in `Main.lean` hold for arbitrary finite index types `ι : Typ
 From the repository root:
 
 ```bash
-lake build TruthMines.Core.Permanent TruthMines.CholletBipartiteCorrelations.Questions
-python3 tools/verify_lean.py --compiled --jobs 2 --timeout 900 --json TruthMines/Core/Permanent.lean TruthMines/CholletBipartiteCorrelations/*.lean
+lake build TruthMines.Core.LinearAlgebra.Permanent TruthMines.CholletBipartiteCorrelations.Questions
+python3 tools/verify_lean.py --compiled --jobs 2 --timeout 900 --json TruthMines/Core/LinearAlgebra/Permanent.lean TruthMines/CholletBipartiteCorrelations/*.lean
 ```
 
 The proofs use no `sorry` and no `native_decide`, and depend only on the standard Lean axioms

@@ -8,7 +8,7 @@ factor 8Z to spare, then the parameter rectangle has both sides at
 least Z. The sieve boundary terms can then be paid for uniformly.
 -/
 
-open Finset AbcCounting
+open Finset TruthMines.Core.NumberTheory.AbcCounting
 
 namespace AbcDensity
 

@@ -114,7 +114,7 @@ constant times D times the ℓ² norm of the normalized values.
 * [Bills](Bills.lean) and [Dual](Dual.lean) pair the resulting square
   bounds with the spectral estimate and apply Cauchy–Schwarz across
   scales. [Plan](Plan.lean) uses the simultaneous moment construction
-  from [TransportPlans](../Core/TransportPlans.lean) on the whole cone.
+  from [TransportPlans](../Core/Analysis/TransportPlans.lean) on the whole cone.
 * The cost at threshold t in [Threshold](Threshold.lean) is
 
       rᵖ min{ (t/r)^δ, (r/t)^δ }     for r > 0.

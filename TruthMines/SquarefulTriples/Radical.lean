@@ -9,7 +9,7 @@ It follows that the square of the radical times the product of the three
 squarefree parts is at most the cube of the largest entry.
 -/
 
-open Finset TruthMines.Core.NumberTheory ABC.Effective AbcCounting Real
+open Finset TruthMines.Core.NumberTheory ABC.Effective TruthMines.Core.NumberTheory.AbcCounting Real
 
 noncomputable section
 
@@ -45,7 +45,8 @@ lemma radical_weight (ht : Good t) : (key t).weight * (rad t)^2 ≤ t.2.2^3 := b
     _ ≤ (key t).weight * (root t.1 * root t.2.1 * root t.2.2)^2 := by
       gcongr; exact radical_roots ht
     _ = part t.1 * root t.1^2 * (part t.2.1 * root t.2.1^2) *
-        (part t.2.2 * root t.2.2^2) := by simp only [Form.weight,key]; ring
+        (part t.2.2 * root t.2.2^2) := by
+      simp only [TruthMines.Core.NumberTheory.Campana.Form.weight, key]; ring
     _ = t.1 * t.2.1 * t.2.2 := by rw [split,split,split]
     _ ≤ _ := by
       rw [pow_succ,sq]

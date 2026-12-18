@@ -1,9 +1,9 @@
-import TruthMines.Core.KernelFixedPoint
+import TruthMines.Core.Verification.KernelFixedPoint
 
 /-!
 # Computable Fixed-Point Planar-Hypermetric and Second-Order Taylor Interval Checker for `ℝ⁷`
 
-Zero-Mathlib Lean 4 verifier (importing only `TruthMines.Core.KernelFixedPoint`, using pure
+Zero-Mathlib Lean 4 verifier (importing only `TruthMines.Core.Verification.KernelFixedPoint`, using pure
 `Nat` / `Bool` / `List` primitives without `Int` or `Decidable` proof terms in kernel reduction)
 for the 7D unit-distance-avoiding dual certificate:
 

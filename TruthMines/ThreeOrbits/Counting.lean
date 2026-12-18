@@ -16,7 +16,7 @@ noncomputable section
 
 namespace ThreeOrbits
 
-open PolynomialPowerFree (free_two Free)
+open TruthMines.Core.NumberTheory.PowerFree (free_two Free)
 open IntegralTwists (exact_signed box mem_box)
 open RationalTwists (twists exact_unique)
 

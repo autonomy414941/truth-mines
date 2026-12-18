@@ -9,23 +9,25 @@ https://github.com/anthropics/formal-math/tree/6bb031d7ecd6f25331359cd20e5d4333f
 (Lean 4.34.1 → Lean 4.35.0), generalized from `X ^ 2` polynomial ideals to arbitrary vanishing
 order `AlgK m` (`X ^ m * ℂ[X]`) for higher-order DFT coupled-block steps.
 -/
-import Mathlib.Algebra.Polynomial.AlgebraMap
-import Mathlib.Algebra.Polynomial.Div
-import Mathlib.Algebra.Polynomial.FieldDivision
-import Mathlib.Analysis.Complex.Basic
-import Mathlib.Analysis.InnerProductSpace.Basic
-import Mathlib.Analysis.Normed.Operator.ContinuousLinearMap
-import Mathlib.Analysis.Normed.Operator.NormedSpace
-import Mathlib.LinearAlgebra.Dimension.Finrank
-import Mathlib.LinearAlgebra.Dimension.OrzechProperty
-import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
-import Mathlib.LinearAlgebra.FreeModule.Finite.Basic
-import Mathlib.RingTheory.Polynomial.Basic
-import Mathlib.RingTheory.UniqueFactorizationDomain.Basic
-import Mathlib.Topology.Algebra.Module.FiniteDimension
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.LinearCombination
-import Mathlib.Tactic.Positivity
+module
+
+public import Mathlib.Algebra.Polynomial.AlgebraMap
+public import Mathlib.Algebra.Polynomial.Div
+public import Mathlib.Algebra.Polynomial.FieldDivision
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.InnerProductSpace.Basic
+public import Mathlib.Analysis.Normed.Operator.ContinuousLinearMap
+public import Mathlib.Analysis.Normed.Operator.NormedSpace
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import Mathlib.LinearAlgebra.Dimension.OrzechProperty
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+public import Mathlib.LinearAlgebra.FreeModule.Finite.Basic
+public import Mathlib.RingTheory.Polynomial.Basic
+public import Mathlib.RingTheory.UniqueFactorizationDomain.Basic
+public import Mathlib.Topology.Algebra.Module.FiniteDimension
+public import Mathlib.Tactic.Linarith
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.Positivity
 
 /-!
 # Cyclic Nilpotent Blocks and Weighted Polynomial Ideals
@@ -43,6 +45,8 @@ and the norm-bounded polynomial ideals `I₁^{(m)}(t) = {A ∈ t^m ℂ[t] : ‖A
 * `IsBlock.reachK`: algebraic reachability inside `t^m ℂ[t]` from `ξ ∉ ran t^k` to `ker t^k`
   whenever `2 * k + m ≤ Q`.
 -/
+
+@[expose] public section
 
 open Polynomial Module
 open scoped InnerProductSpace

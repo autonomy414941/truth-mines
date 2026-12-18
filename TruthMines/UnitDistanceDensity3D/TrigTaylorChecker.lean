@@ -1,9 +1,11 @@
+import TruthMines.Core.Verification.KernelFixedPoint
+
 /-!
 # Computable Fixed-Point Trigonometric and Macro-Block Taylor Certificate Checker
 
-Pure Lean 4 core (`Nat` / `Bool` / `List`, zero external imports, zero `Int` or `Decidable` proof
-terms in kernel reduction) verifier for the 3D unit-distance-avoiding radial-derivative dual
-certificate:
+Pure Lean 4 core (`Nat` / `Bool` / `List`, zero Mathlib imports, building on
+`TruthMines.Core.Verification.KernelFixedPoint`) verifier for the 3D unit-distance-avoiding
+radial-derivative dual certificate:
 
 1. Exact Boolean quadric cut nonnegativity on `{0, 1}^m`, exact squared-distance cross-multiplication
    on shifted nonnegative integer point coordinates, and exact rational multiplier aggregation over
@@ -20,11 +22,127 @@ set_option autoImplicit false
 
 namespace TruthMines.UnitDistanceDensity3D
 
+open TruthMines.KernelFixedPoint
+
+def factNat : Nat → Nat
+  | 0 => 1
+  | k + 1 => Nat.mul (Nat.add k 1) (factNat k)
+
+@[inline] def sMinZero (a : SInt) : SInt :=
+  if a.neg then a else sZero
+
+@[inline] def sSubAbs (acc z : SInt) : SInt :=
+  sAdd acc ⟨true, z.mag⟩
+
+structure Poly10 where
+  ok : Bool
+  c0 : SInt
+  c1 : SInt
+  c2 : SInt
+  c3 : SInt
+  c4 : SInt
+  c5 : SInt
+  c6 : SInt
+  c7 : SInt
+  c8 : SInt
+  c9 : SInt
+
+def zeroPoly10 : Poly10 :=
+  ⟨true, sZero, sZero, sZero, sZero, sZero, sZero, sZero, sZero, sZero, sZero⟩
+
+def badPoly10 : Poly10 :=
+  ⟨false, sZero, sZero, sZero, sZero, sZero, sZero, sZero, sZero, sZero, sZero⟩
+
+def Poly10.coeff (p : Poly10) : Nat → SInt
+  | 0 => p.c0 | 1 => p.c1 | 2 => p.c2 | 3 => p.c3 | 4 => p.c4
+  | 5 => p.c5 | 6 => p.c6 | 7 => p.c7 | 8 => p.c8 | _ => p.c9
+
+def addPoly10 (a b : Poly10) : Poly10 :=
+  ⟨a.ok && b.ok,
+   sAdd a.c0 b.c0, sAdd a.c1 b.c1, sAdd a.c2 b.c2, sAdd a.c3 b.c3, sAdd a.c4 b.c4,
+   sAdd a.c5 b.c5, sAdd a.c6 b.c6, sAdd a.c7 b.c7, sAdd a.c8 b.c8, sAdd a.c9 b.c9⟩
+
+def scalePoly10Homog (p : Poly10) (nSub : Nat) : Poly10 :=
+  ⟨p.ok,
+    sMulNat p.c0 (powNat nSub 9),
+    sMulNat p.c1 (powNat nSub 8),
+    sMulNat p.c2 (powNat nSub 7),
+    sMulNat p.c3 (powNat nSub 6),
+    sMulNat p.c4 (powNat nSub 5),
+    sMulNat p.c5 (powNat nSub 4),
+    sMulNat p.c6 (powNat nSub 3),
+    sMulNat p.c7 (powNat nSub 2),
+    sMulNat p.c8 nSub,
+    p.c9⟩
+
+def taylorShiftPoly10 (r : Poly10) (c : SInt) : Poly10 :=
+  let a8 := sAdd r.c8 (sMul c r.c9)
+  let a7 := sAdd r.c7 (sMul c a8)
+  let a6 := sAdd r.c6 (sMul c a7)
+  let a5 := sAdd r.c5 (sMul c a6)
+  let a4 := sAdd r.c4 (sMul c a5)
+  let a3 := sAdd r.c3 (sMul c a4)
+  let a2 := sAdd r.c2 (sMul c a3)
+  let a1 := sAdd r.c1 (sMul c a2)
+  let q0 := sAdd r.c0 (sMul c a1)
+  let b8 := sAdd a8 (sMul c r.c9)
+  let b7 := sAdd a7 (sMul c b8)
+  let b6 := sAdd a6 (sMul c b7)
+  let b5 := sAdd a5 (sMul c b6)
+  let b4 := sAdd a4 (sMul c b5)
+  let b3 := sAdd a3 (sMul c b4)
+  let b2 := sAdd a2 (sMul c b3)
+  let q1 := sAdd a1 (sMul c b2)
+  let d8 := sAdd b8 (sMul c r.c9)
+  let d7 := sAdd b7 (sMul c d8)
+  let d6 := sAdd b6 (sMul c d7)
+  let d5 := sAdd b5 (sMul c d6)
+  let d4 := sAdd b4 (sMul c d5)
+  let d3 := sAdd b3 (sMul c d4)
+  let q2 := sAdd b2 (sMul c d3)
+  let e8 := sAdd d8 (sMul c r.c9)
+  let e7 := sAdd d7 (sMul c e8)
+  let e6 := sAdd d6 (sMul c e7)
+  let e5 := sAdd d5 (sMul c e6)
+  let e4 := sAdd d4 (sMul c e5)
+  let q3 := sAdd d3 (sMul c e4)
+  let f8 := sAdd e8 (sMul c r.c9)
+  let f7 := sAdd e7 (sMul c f8)
+  let f6 := sAdd e6 (sMul c f7)
+  let f5 := sAdd e5 (sMul c f6)
+  let q4 := sAdd e4 (sMul c f5)
+  let g8 := sAdd f8 (sMul c r.c9)
+  let g7 := sAdd f7 (sMul c g8)
+  let g6 := sAdd f6 (sMul c g7)
+  let q5 := sAdd f5 (sMul c g6)
+  let h8 := sAdd g8 (sMul c r.c9)
+  let h7 := sAdd g7 (sMul c h8)
+  let q6 := sAdd g6 (sMul c h7)
+  let i8 := sAdd h8 (sMul c r.c9)
+  let q7 := sAdd h7 (sMul c i8)
+  let q8 := sAdd i8 (sMul c r.c9)
+  ⟨true, q0, q1, q2, q3, q4, q5, q6, q7, q8, r.c9⟩
+
+def polyLowerBoundUnit (q : Poly10) : SInt :=
+  let v1 := sSubAbs q.c0 q.c1
+  let v2 := sAdd v1 (sMinZero q.c2)
+  let v3 := sSubAbs v2 q.c3
+  let v4 := sAdd v3 (sMinZero q.c4)
+  let v5 := sSubAbs v4 q.c5
+  let v6 := sAdd v5 (sMinZero q.c6)
+  let v7 := sSubAbs v6 q.c7
+  let v8 := sAdd v7 (sMinZero q.c8)
+  sSubAbs v8 q.c9
+
+def checkSubdivCells (rScaled : Poly10) (nSub target : Nat) : Nat → Bool
+  | 0 => true
+  | k + 1 =>
+    let ci : SInt := sAdd ⟨true, nSub⟩ ⟨false, Nat.add (Nat.mul 2 k) 1⟩
+    let q := taylorShiftPoly10 rScaled ci
+    sGeNat (polyLowerBoundUnit q) target && checkSubdivCells rScaled nSub target k
+
 /-- Common denominator `10^14` for rational dual multipliers `(B, a, b, y_j)`. -/
 def W_DEN : Nat := 100000000000000
-
-/-- High-precision angle scale `2^48`. -/
-def B_HI : Nat := 281474976710656
 
 /-- Square of `B_HI`, i.e. `2^96`. -/
 def B_HI_SQ : Nat := 79228162514264337593543950336
@@ -32,30 +150,12 @@ def B_HI_SQ : Nat := 79228162514264337593543950336
 /-- Polynomial weight and accumulator scale `2^36`. -/
 def B_W : Nat := 68719476736
 
-/-- Trigonometric Horner scale `2^31`. -/
-def B_LO : Nat := 2147483648
-
-/-- Scale ratio `B_HI / B_LO = 2^17`. -/
-def HI_TO_LO : Nat := 131072
-
-/-- Certified floor `⌊(π / 2) * 2^48⌋` (`PI_HALF_HI < (π / 2) * 2^48 < PI_HALF_HI + 1`). -/
-def PI_HALF_HI : Nat := 442139859501777
-
-/-- Half of `PI_HALF_HI` (`⌊PI_HALF_HI / 2⌋`). -/
-def PI_FOURTH_HI : Nat := 221069929750888
-
 /-- Dyadic grid denominator `64` for block midpoints `t0 = t0Num / 64` and half-widths `h = hNum / 64`. -/
 def T_GRID : Nat := 64
 
 /-- Asymptotic tail cutoff `T = 10432` (`T_TAIL_NUM = 10432 * 64 = 667648`). -/
 def T_TAIL : Nat := 10432
 def T_TAIL_NUM : Nat := 667648
-
-/-- Sign-magnitude integer `(-1)^neg * mag` built purely from `Bool` and `Nat` primitives for fast
-kernel reduction without `Int` typeclass or `Decidable` proof-term overhead. -/
-structure SInt where
-  neg : Bool
-  mag : Nat
 
 /-- Single upper-triangular entry `(i, j, ±cMag)` of a Boolean quadric cut, tagged with `radIdx`
 (`0` for diagonal/zero distance, `k + 1` for entry `k` of the positive-radii table). -/
@@ -128,63 +228,6 @@ structure MacroBlock where
   hNum : Nat
   tierIdx : Nat
   subDepth : Nat
-
-/-! ### Pure `Nat` and `SInt` arithmetic helpers -/
-
-@[inline] def cdivNat (a b : Nat) : Nat :=
-  Nat.div (Nat.add a (Nat.sub b 1)) b
-
-@[inline] def natAbsDiff (a b : Nat) : Nat :=
-  Nat.add (Nat.sub a b) (Nat.sub b a)
-
-@[inline] def sZero : SInt := ⟨false, 0⟩
-
-@[inline] def sOfNat (n : Nat) : SInt := ⟨false, n⟩
-
-@[inline] def sSigned (pos : Bool) (n : Nat) : SInt := ⟨!pos, n⟩
-
-@[inline] def sNeg (a : SInt) : SInt := ⟨!a.neg, a.mag⟩
-
-@[inline] def sAdd (a b : SInt) : SInt :=
-  if Bool.beq a.neg b.neg then ⟨a.neg, Nat.add a.mag b.mag⟩
-  else if Nat.ble b.mag a.mag then ⟨a.neg, Nat.sub a.mag b.mag⟩
-  else ⟨b.neg, Nat.sub b.mag a.mag⟩
-
-@[inline] def sMul (a b : SInt) : SInt :=
-  ⟨!(Bool.beq a.neg b.neg), Nat.mul a.mag b.mag⟩
-
-@[inline] def sMulNat (a : SInt) (n : Nat) : SInt :=
-  ⟨a.neg, Nat.mul a.mag n⟩
-
-@[inline] def sTdivNat (a : SInt) (b : Nat) : SInt :=
-  ⟨a.neg, Nat.div a.mag b⟩
-
-@[inline] def sMinZero (a : SInt) : SInt :=
-  if a.neg then a else ⟨false, 0⟩
-
-@[inline] def sSubAbs (acc z : SInt) : SInt :=
-  sAdd acc ⟨true, z.mag⟩
-
-@[inline] def sGeNat (a : SInt) (target : Nat) : Bool :=
-  if a.neg then Nat.beq target 0 && Nat.beq a.mag 0
-  else Nat.ble target a.mag
-
-def powNat (base : Nat) : Nat → Nat
-  | 0 => 1
-  | k + 1 => Nat.mul base (powNat base k)
-
-def factNat : Nat → Nat
-  | 0 => 1
-  | k + 1 => Nat.mul (Nat.add k 1) (factNat k)
-
-def listLenNat {α : Type} : List α → Nat → Nat
-  | [], acc => acc
-  | _ :: xs, acc => listLenNat xs (Nat.add acc 1)
-
-def listNthNat {α : Type} : List α → Nat → Nat → Option α
-  | [], _, _ => none
-  | x :: xs, cur, target =>
-    if Nat.beq cur target then some x else listNthNat xs (Nat.add cur 1) target
 
 /-- Depth-10 binary radix trie (`0 .. 1023`) for `O(log N)` pure-`Nat` table lookup and weight
 accumulation in `checkGlobalData`. -/
@@ -341,11 +384,8 @@ def sumWe0Drop : List RadiusEntry → Nat
   | [] => 0
   | r :: rs => Nat.add (Nat.add r.we0 2) (sumWe0Drop rs)
 
-def sumWe0DropAfter : List RadiusEntry → Nat → Nat
-  | [], _ => 0
-  | r :: rs, skip =>
-    if Nat.beq skip 0 then Nat.add (Nat.add r.we0 2) (sumWe0Drop rs)
-    else sumWe0DropAfter rs (Nat.sub skip 1)
+def sumWe0DropAfter (rs : List RadiusEntry) (skip : Nat) : Nat :=
+  sumWe0Drop (rs.drop skip)
 
 def sumWr10Take : List RadiusEntry → Nat → Nat
   | [], _ => 0
@@ -440,65 +480,8 @@ def checkGlobalData (hdr : GlobalCertHeader) (cuts : List RawCut)
 
 /-! ### Fast `Nat` range-reduced `(sin, cos)` and Macro-Block Taylor polynomial verifier -/
 
-structure SinCosVal where
-  ok : Bool
-  sinNeg : Bool
-  sinMag : Nat
-  cosNeg : Bool
-  cosMag : Nat
-
-def evalFromU (quad : Nat) (yNeg : Bool) (yAbs u : Nat) : SinCosVal :=
-  if !(Nat.ble yAbs 1687000000) then ⟨false, false, 0, false, 0⟩ else
-  let c4 := Nat.sub B_LO (Nat.div u 90)
-  let c3 := Nat.sub B_LO (Nat.div (Nat.mul u c4) 120259084288)
-  let c2 := Nat.sub B_LO (Nat.div (Nat.mul u c3) 64424509440)
-  let c1 := Nat.sub B_LO (Nat.div (Nat.mul u c2) 25769803776)
-  let c0 := Nat.sub B_LO (Nat.div (Nat.mul u c1) 4294967296)
-  let s4 := Nat.sub B_LO (Nat.div u 110)
-  let s3 := Nat.sub B_LO (Nat.div (Nat.mul u s4) 154618822656)
-  let s2 := Nat.sub B_LO (Nat.div (Nat.mul u s3) 90194313216)
-  let s1 := Nat.sub B_LO (Nat.div (Nat.mul u s2) 42949672960)
-  let s0 := Nat.sub B_LO (Nat.div (Nat.mul u s1) 12884901888)
-  let sVal := Nat.div (Nat.mul yAbs s0) B_LO
-  match quad with
-  | 0 => ⟨true, yNeg, sVal, false, c0⟩
-  | 1 => ⟨true, false, c0, !yNeg, sVal⟩
-  | 2 => ⟨true, !yNeg, sVal, true, c0⟩
-  | _ => ⟨true, true, c0, yNeg, sVal⟩
-
-def evalFromQ (xHi q qpi : Nat) : SinCosVal :=
-  if !(Nat.ble q 7000) then ⟨false, false, 0, false, 0⟩ else
-  let yNeg := !(Nat.ble qpi xHi)
-  let yAbs := Nat.div (if yNeg then Nat.sub qpi xHi else Nat.sub xHi qpi) HI_TO_LO
-  evalFromU (Nat.mod q 4) yNeg yAbs (Nat.div (Nat.mul yAbs yAbs) B_LO)
-
-def evalSinCosNat (rHi t0Num : Nat) : SinCosVal :=
-  let xHi := Nat.div (Nat.mul rHi t0Num) T_GRID
-  let q := Nat.div (Nat.add xHi PI_FOURTH_HI) PI_HALF_HI
-  evalFromQ xHi q (Nat.mul q PI_HALF_HI)
-
-structure Poly10 where
-  ok : Bool
-  c0 : SInt
-  c1 : SInt
-  c2 : SInt
-  c3 : SInt
-  c4 : SInt
-  c5 : SInt
-  c6 : SInt
-  c7 : SInt
-  c8 : SInt
-  c9 : SInt
-
-def zeroPoly10 : Poly10 :=
-  ⟨true, sZero, sZero, sZero, sZero, sZero, sZero, sZero, sZero, sZero, sZero⟩
-
-def badPoly10 : Poly10 :=
-  ⟨false, sZero, sZero, sZero, sZero, sZero, sZero, sZero, sZero, sZero, sZero⟩
-
-def Poly10.coeff (p : Poly10) : Nat → SInt
-  | 0 => p.c0 | 1 => p.c1 | 2 => p.c2 | 3 => p.c3 | 4 => p.c4
-  | 5 => p.c5 | 6 => p.c6 | 7 => p.c7 | 8 => p.c8 | _ => p.c9
+@[inline] def evalSinCosNat (rHi t0Num : Nat) : SinCosVal :=
+  TruthMines.KernelFixedPoint.evalSinCosNat T_GRID rHi t0Num
 
 def TierSpec.delta (ts : TierSpec) : Nat → Nat
   | 0 => ts.delta0 | 1 => ts.delta1 | 2 => ts.delta2 | 3 => ts.delta3 | 4 => ts.delta4
@@ -522,94 +505,12 @@ def buildRadiusPoly (e : RadiusEntry) (sc : SinCosVal) : Poly10 :=
     sSigned ePos    (Nat.div (Nat.mul sm e.we4) B_LO),
     sSigned oPos    (Nat.div (Nat.mul cm e.wo4) B_LO)⟩
 
-def addPoly10 (a b : Poly10) : Poly10 :=
-  ⟨a.ok && b.ok,
-   sAdd a.c0 b.c0, sAdd a.c1 b.c1, sAdd a.c2 b.c2, sAdd a.c3 b.c3, sAdd a.c4 b.c4,
-   sAdd a.c5 b.c5, sAdd a.c6 b.c6, sAdd a.c7 b.c7, sAdd a.c8 b.c8, sAdd a.c9 b.c9⟩
-
 def sumRadiiPolyCount (t0Num : Nat) : List RadiusEntry → Nat → Poly10
   | [], _ => zeroPoly10
   | e :: es, rem =>
     if Nat.beq rem 0 then zeroPoly10
     else addPoly10 (buildRadiusPoly e (evalSinCosNat e.rHi t0Num))
                    (sumRadiiPolyCount t0Num es (Nat.sub rem 1))
-
-/-- Exact closed-form Ruffini-Horner Taylor shift of a degree-9 polynomial
-`R_0 + R_1 X + ... + R_9 X^9` to `X = c + σ`, returning `(Q_0, ..., Q_9)`. -/
-def taylorShiftPoly10 (r : Poly10) (c : SInt) : Poly10 :=
-  -- Pass 0
-  let a8 := sAdd r.c8 (sMul c r.c9)
-  let a7 := sAdd r.c7 (sMul c a8)
-  let a6 := sAdd r.c6 (sMul c a7)
-  let a5 := sAdd r.c5 (sMul c a6)
-  let a4 := sAdd r.c4 (sMul c a5)
-  let a3 := sAdd r.c3 (sMul c a4)
-  let a2 := sAdd r.c2 (sMul c a3)
-  let a1 := sAdd r.c1 (sMul c a2)
-  let q0 := sAdd r.c0 (sMul c a1)
-  -- Pass 1
-  let b8 := sAdd a8 (sMul c r.c9)
-  let b7 := sAdd a7 (sMul c b8)
-  let b6 := sAdd a6 (sMul c b7)
-  let b5 := sAdd a5 (sMul c b6)
-  let b4 := sAdd a4 (sMul c b5)
-  let b3 := sAdd a3 (sMul c b4)
-  let b2 := sAdd a2 (sMul c b3)
-  let q1 := sAdd a1 (sMul c b2)
-  -- Pass 2
-  let d8 := sAdd b8 (sMul c r.c9)
-  let d7 := sAdd b7 (sMul c d8)
-  let d6 := sAdd b6 (sMul c d7)
-  let d5 := sAdd b5 (sMul c d6)
-  let d4 := sAdd b4 (sMul c d5)
-  let d3 := sAdd b3 (sMul c d4)
-  let q2 := sAdd b2 (sMul c d3)
-  -- Pass 3
-  let e8 := sAdd d8 (sMul c r.c9)
-  let e7 := sAdd d7 (sMul c e8)
-  let e6 := sAdd d6 (sMul c e7)
-  let e5 := sAdd d5 (sMul c e6)
-  let e4 := sAdd d4 (sMul c e5)
-  let q3 := sAdd d3 (sMul c e4)
-  -- Pass 4
-  let f8 := sAdd e8 (sMul c r.c9)
-  let f7 := sAdd e7 (sMul c f8)
-  let f6 := sAdd e6 (sMul c f7)
-  let f5 := sAdd e5 (sMul c f6)
-  let q4 := sAdd e4 (sMul c f5)
-  -- Pass 5
-  let g8 := sAdd f8 (sMul c r.c9)
-  let g7 := sAdd f7 (sMul c g8)
-  let g6 := sAdd f6 (sMul c g7)
-  let q5 := sAdd f5 (sMul c g6)
-  -- Pass 6
-  let h8 := sAdd g8 (sMul c r.c9)
-  let h7 := sAdd g7 (sMul c h8)
-  let q6 := sAdd g6 (sMul c h7)
-  -- Pass 7
-  let i8 := sAdd h8 (sMul c r.c9)
-  let q7 := sAdd h7 (sMul c i8)
-  -- Pass 8
-  let q8 := sAdd i8 (sMul c r.c9)
-  ⟨true, q0, q1, q2, q3, q4, q5, q6, q7, q8, r.c9⟩
-
-def polyLowerBoundUnit (q : Poly10) : SInt :=
-  let v1 := sSubAbs q.c0 q.c1
-  let v2 := sAdd v1 (sMinZero q.c2)
-  let v3 := sSubAbs v2 q.c3
-  let v4 := sAdd v3 (sMinZero q.c4)
-  let v5 := sSubAbs v4 q.c5
-  let v6 := sAdd v5 (sMinZero q.c6)
-  let v7 := sSubAbs v6 q.c7
-  let v8 := sAdd v7 (sMinZero q.c8)
-  sSubAbs v8 q.c9
-
-def checkSubdivCells (rScaled : Poly10) (nSub target : Nat) : Nat → Bool
-  | 0 => true
-  | k + 1 =>
-    let ci : SInt := sAdd ⟨true, nSub⟩ ⟨false, Nat.add (Nat.mul 2 k) 1⟩
-    let q := taylorShiftPoly10 rScaled ci
-    sGeNat (polyLowerBoundUnit q) target && checkSubdivCells rScaled nSub target k
 
 def buildBlockPolyAndErr (hdr : GlobalCertHeader) (rads : List RadiusEntry)
     (ts : TierSpec) (loNum hNum : Nat) : Poly10 × Nat :=
@@ -681,18 +582,7 @@ def checkMacroBlock (hdr : GlobalCertHeader) (rads : List RadiusEntry)
       let (pPoly, errTotal) := buildBlockPolyAndErr hdr rads ts blk.loNum blk.hNum
       if !pPoly.ok then false else
       let nSub := powNat 2 blk.subDepth
-      let rScaled : Poly10 :=
-        ⟨true,
-          sMulNat pPoly.c0 (powNat nSub 9),
-          sMulNat pPoly.c1 (powNat nSub 8),
-          sMulNat pPoly.c2 (powNat nSub 7),
-          sMulNat pPoly.c3 (powNat nSub 6),
-          sMulNat pPoly.c4 (powNat nSub 5),
-          sMulNat pPoly.c5 (powNat nSub 4),
-          sMulNat pPoly.c6 (powNat nSub 3),
-          sMulNat pPoly.c7 (powNat nSub 2),
-          sMulNat pPoly.c8 nSub,
-          pPoly.c9⟩
+      let rScaled : Poly10 := scalePoly10Homog pPoly nSub
       let target : Nat := Nat.mul (powNat nSub 9) errTotal
       checkSubdivCells rScaled nSub target nSub
 

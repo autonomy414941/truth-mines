@@ -1,7 +1,10 @@
+import TruthMines.Core.Verification.KernelFixedPoint
+
 /-!
 # Pure-Kernel Fixed-Point Bessel-Hankel & Dyadic Interval Certificate Checker (4D)
 
-Zero-import pure Lean 4 core (`Nat` / `Bool` / `List`) verifier for the 4D unit-distance-avoiding
+Pure Lean 4 core (`Nat` / `Bool` / `List`, zero Mathlib imports, building on
+`TruthMines.Core.Verification.KernelFixedPoint`) verifier for the 4D unit-distance-avoiding
 radial-derivative dual certificate (`B = 447209 / 5000000`):
 
 1. Exact Boolean quadric cut nonnegativity on `{0, 1}^m` for all 21 rational-coordinate 4D
@@ -23,6 +26,13 @@ set_option autoImplicit false
 
 namespace TruthMines.UnitDistanceDensity4D
 
+open TruthMines.KernelFixedPoint
+
+def listTakeNat {α : Type} : Nat → List α → List α
+  | 0, _ => []
+  | _ + 1, [] => []
+  | k + 1, x :: xs => x :: listTakeNat k xs
+
 def W_DEN : Nat := 10000000000000
 def B_SUB : Nat := 256
 def SCALE_W : Nat := 2560000000000000
@@ -30,13 +40,10 @@ def T_GRID : Nat := 256
 def T_TAIL : Nat := 4096
 def T_TAIL_NUM : Nat := 1048576
 
-def B_HI : Nat := 281474976710656
 def TWO_B_HI : Nat := 562949953421312
 def B_HI_SQ : Nat := 79228162514264337593543950336
 def B_HI_4 : Nat := 6277101735386680763835789423207666416102355444464034512896
 
-def B_LO : Nat := 2147483648
-def HI_TO_LO : Nat := 131072
 def B_LO_SHIFT40 : Nat := 2361183241434822606848
 def MIN_XLO40 : Nat := 16492674416640
 
@@ -46,8 +53,6 @@ def SHIFT32 : Nat := 4294967296
 def SHIFT36 : Nat := 68719476736
 def SHIFT44 : Nat := 17592186044416
 
-def PI_HALF_HI : Nat := 442139859501777
-def PI_FOURTH_HI : Nat := 221069929750888
 def HANKEL_AMP_HI : Nat := 158805249889499
 
 /-- Degree-30 (`15` even + `15` odd terms) alternating series remainders at scale `B_HI = 2^48`
@@ -59,10 +64,6 @@ def REM30_J2 : Nat := 6329
 /-- Certified `B_LO = 2^31`-scale total error pads for point-Hankel `H₁` and `H₂` on `[16, ∞)`. -/
 def PAD_H1_BLO : Nat := 350
 def PAD_H2_BLO : Nat := 465
-
-structure SInt where
-  neg : Bool
-  mag : Nat
 
 structure RawCutEntry4 where
   i : Nat
@@ -107,68 +108,6 @@ structure GlobalCertHeader4 where
   shellWeightNum : Nat
   shellRadIdx : Nat
   c0Num : Nat
-
-/-! ### Pure `Nat` and `SInt` arithmetic helpers -/
-
-@[inline] def cdivNat (a b : Nat) : Nat :=
-  Nat.div (Nat.add a (Nat.sub b 1)) b
-
-@[inline] def natAbsDiff (a b : Nat) : Nat :=
-  Nat.add (Nat.sub a b) (Nat.sub b a)
-
-@[inline] def sZero : SInt := ⟨false, 0⟩
-@[inline] def sOfNat (n : Nat) : SInt := ⟨false, n⟩
-@[inline] def sNegNat (n : Nat) : SInt := ⟨true, n⟩
-@[inline] def sNeg (a : SInt) : SInt := ⟨!a.neg, a.mag⟩
-
-@[inline] def sDiffNat (pos neg : Nat) : SInt :=
-  if Nat.ble neg pos then ⟨false, Nat.sub pos neg⟩
-  else ⟨true, Nat.sub neg pos⟩
-
-@[inline] def sAdd (a b : SInt) : SInt :=
-  if Bool.beq a.neg b.neg then ⟨a.neg, Nat.add a.mag b.mag⟩
-  else if Nat.ble b.mag a.mag then ⟨a.neg, Nat.sub a.mag b.mag⟩
-  else ⟨b.neg, Nat.sub b.mag a.mag⟩
-
-@[inline] def sSub (a b : SInt) : SInt :=
-  sAdd a (sNeg b)
-
-@[inline] def sMul (a b : SInt) : SInt :=
-  ⟨!(Bool.beq a.neg b.neg), Nat.mul a.mag b.mag⟩
-
-@[inline] def sMulNat (a : SInt) (n : Nat) : SInt :=
-  ⟨a.neg, Nat.mul a.mag n⟩
-
-@[inline] def sFloorDiv (a : SInt) (b : Nat) : SInt :=
-  if a.neg then ⟨true, cdivNat a.mag b⟩
-  else ⟨false, Nat.div a.mag b⟩
-
-@[inline] def sCeilDiv (a : SInt) (b : Nat) : SInt :=
-  if a.neg then ⟨true, Nat.div a.mag b⟩
-  else ⟨false, cdivNat a.mag b⟩
-
-def powNat (base : Nat) : Nat → Nat
-  | 0 => 1
-  | k + 1 => Nat.mul base (powNat base k)
-
-def listLenNat {α : Type} : List α → Nat → Nat
-  | [], acc => acc
-  | _ :: xs, acc => listLenNat xs (Nat.add acc 1)
-
-def listNthNat {α : Type} : List α → Nat → Nat → Option α
-  | [], _, _ => none
-  | x :: xs, cur, target =>
-    if Nat.beq cur target then some x else listNthNat xs (Nat.add cur 1) target
-
-def listDropNat {α : Type} : Nat → List α → List α
-  | 0, xs => xs
-  | _ + 1, [] => []
-  | k + 1, _ :: xs => listDropNat k xs
-
-def listTakeNat {α : Type} : Nat → List α → List α
-  | 0, _ => []
-  | _ + 1, [] => []
-  | k + 1, x :: xs => x :: listTakeNat k xs
 
 /-! ### Monomorphic depth-8 binary radix tries (`0 .. 255`) -/
 
@@ -364,7 +303,7 @@ def checkAllDroppedGe4 (minLo2 : Nat) : List RadiusEntry4 → Bool
     checkAllDroppedGe4 minLo2 rs
 
 def checkTierSpec4 (nRads : Nat) (rads : List RadiusEntry4) (ts : TierSpec4) : Bool :=
-  let dropped := listDropNat ts.keepCount rads
+  let dropped := rads.drop ts.keepCount
   let minLo2 := Nat.mul ts.minLoNum ts.minLoNum
   Nat.ble ts.keepCount nRads &&
   (Nat.beq ts.keepCount nRads || Nat.ble 1 ts.minLoNum) &&
@@ -431,37 +370,9 @@ structure SinCosVal4 where
   sinVal : SInt
   cosVal : SInt
 
-def evalFromU4 (quad : Nat) (yNeg : Bool) (yAbs u : Nat) : SinCosVal4 :=
-  if !(Nat.ble yAbs 1687000000) then ⟨false, sZero, sZero⟩ else
-  let c4 := Nat.sub B_LO (Nat.div u 90)
-  let c3 := Nat.sub B_LO (Nat.div (Nat.mul u c4) 120259084288)
-  let c2 := Nat.sub B_LO (Nat.div (Nat.mul u c3) 64424509440)
-  let c1 := Nat.sub B_LO (Nat.div (Nat.mul u c2) 25769803776)
-  let c0 := Nat.sub B_LO (Nat.div (Nat.mul u c1) 4294967296)
-  let s4 := Nat.sub B_LO (Nat.div u 110)
-  let s3 := Nat.sub B_LO (Nat.div (Nat.mul u s4) 154618822656)
-  let s2 := Nat.sub B_LO (Nat.div (Nat.mul u s3) 90194313216)
-  let s1 := Nat.sub B_LO (Nat.div (Nat.mul u s2) 42949672960)
-  let s0 := Nat.sub B_LO (Nat.div (Nat.mul u s1) 12884901888)
-  let sMag := Nat.div (Nat.mul yAbs s0) B_LO
-  match quad with
-  | 0 => ⟨true, ⟨yNeg, sMag⟩, ⟨false, c0⟩⟩
-  | 1 => ⟨true, ⟨false, c0⟩, ⟨!yNeg, sMag⟩⟩
-  | 2 => ⟨true, ⟨!yNeg, sMag⟩, ⟨true, c0⟩⟩
-  | _ => ⟨true, ⟨true, c0⟩, ⟨yNeg, sMag⟩⟩
-
-def evalFromQ4 (xHi q qpi : Nat) : SinCosVal4 :=
-  if !(Nat.ble q 7000) then ⟨false, sZero, sZero⟩ else
-  let yNeg := !(Nat.ble qpi xHi)
-  let diffHi := if yNeg then Nat.sub qpi xHi else Nat.sub xHi qpi
-  let yAbs := Nat.div diffHi HI_TO_LO
-  let u := Nat.div (Nat.mul yAbs yAbs) B_LO
-  evalFromU4 (Nat.mod q 4) yNeg yAbs u
-
-def evalSinCosNat4 (rHi tNum : Nat) : SinCosVal4 :=
-  let xHi := Nat.div (Nat.mul rHi tNum) T_GRID
-  let q := Nat.div (Nat.add xHi PI_FOURTH_HI) PI_HALF_HI
-  evalFromQ4 xHi q (Nat.mul q PI_HALF_HI)
+@[inline] def evalSinCosNat4 (rHi tNum : Nat) : SinCosVal4 :=
+  let sc := TruthMines.KernelFixedPoint.evalSinCosNat T_GRID rHi tNum
+  ⟨sc.ok, ⟨sc.sinNeg, sc.sinMag⟩, ⟨sc.cosNeg, sc.cosMag⟩⟩
 
 /-- Step denominator `(2j+1)(2j+2)^2(2j+3)`, `(2j+2)(2j+3)^2(2j+4)`, `(2j+1)^2(2j+2)^2`, or
 `(2j+2)^2(2j+3)^2` for the 4 positive series (`kind ∈ {0, 1, 2, 3}`). -/

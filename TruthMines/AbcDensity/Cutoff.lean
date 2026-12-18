@@ -1,6 +1,6 @@
 import TruthMines.AbcDensity.Summation
 import TruthMines.AbcDensity.Tilt
-import TruthMines.AbcCounting.Results
+import TruthMines.Core.NumberTheory.AbcCounting.SignedTriples
 
 /-!
 # Discarding excessively large repeated factors
@@ -10,7 +10,7 @@ at most X have negligible total cardinality. A uniform estimate for
 the ratio of the radical to the height takes care of the other points.
 -/
 
-open Filter Real Finset AbcCounting TruthMines.Core.NumberTheory.ABC.Effective
+open Filter Real Finset TruthMines.Core.NumberTheory.AbcCounting TruthMines.Core.NumberTheory.ABC.Effective
 
 noncomputable section
 

@@ -16,7 +16,7 @@ noncomputable section
 
 namespace TruthMines.BetaExpansions
 
-open Core.NumberTheory Arith MahlerPeriods.Digits
+open Core.NumberTheory Arith Core.Combinatorics.Words
 open scoped Classical
 
 variable {K : Type} [Field K] {α : K} {f : ℤ → K} {d : ℕ → ℤ}
@@ -25,14 +25,9 @@ variable {K : Type} [Field K] {α : K} {f : ℤ → K} {d : ℕ → ℤ}
 private theorem commuting (α : K) (f : ℤ → K) (h : Links d m n R)
     (hr : R i r) (hs : R j s) (ht : R p t) (hrs : r ≤ s) (hrt : r ≤ t) :
     chunk α f d (i+r) (s-r) * (1 - α ^ (t-r)) =
-      (1 - α ^ (s-r)) * chunk α f d (i+r) (t-r) := by
-  have h₁ := chunk_eq α f (h.overlap hr hs hrs
-    (show t - r < n by have := h.short ht; omega))
-  have h₂ := chunk_eq α f (h.overlap hr ht hrt
-    (show s - r < n by have := h.short hs; omega))
-  have he := congrArg (chunk α f d (i+r)) (Nat.add_comm (s-r) (t-r))
-  rw [chunk_add, chunk_add, h₁, h₂] at he
-  linear_combination he
+      (1 - α ^ (s-r)) * chunk α f d (i+r) (t-r) :=
+  h.commute_cocycle (chunk α f d) (fun _ k => α ^ k) (chunk_eq α f) (chunk_add α f d)
+    hr hs ht hrs hrt
 
 variable [NumberField K] {C : ℝ}
 

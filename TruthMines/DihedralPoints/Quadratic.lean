@@ -1,4 +1,4 @@
-import TruthMines.SquarefulTriples.Quadrant
+import TruthMines.Core.NumberTheory.Campana.EllipseSieve
 import Mathlib.Algebra.QuadraticAlgebra.Basic
 
 /-!
@@ -9,7 +9,7 @@ root of `-ab`. In particular we need neither unique factorization nor
 an estimate on its class group.
 -/
 
-open SquarefulTriples QuadraticAlgebra
+open TruthMines.Core.NumberTheory.Campana QuadraticAlgebra
 
 noncomputable section
 

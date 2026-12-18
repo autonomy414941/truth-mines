@@ -2,7 +2,7 @@ import TruthMines.UniformSquarefree.CellCount
 
 /-! # A disjoint residue class decomposition for prime powers -/
 
-open Finset Polynomial PolynomialPowerFree
+open Finset Polynomial TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical
 noncomputable section
 namespace UniformSquarefree

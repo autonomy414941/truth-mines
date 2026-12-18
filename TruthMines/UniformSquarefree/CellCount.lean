@@ -2,7 +2,7 @@ import TruthMines.UniformSquarefree.Cells
 
 /-! # The cell count does not depend on the discriminant or the precision -/
 
-open Finset Polynomial PolynomialPowerFree
+open Finset Polynomial TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical
 noncomputable section
 namespace UniformSquarefree

@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.RadialDecay
+public import TruthMines.Core.Analysis.RadialDecay
 public import TruthMines.SphericalSlicing.NormalShift
 
 /-!

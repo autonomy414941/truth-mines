@@ -1,5 +1,5 @@
-import TruthMines.Core.SphericalRotationalAverage
-import TruthMines.Core.TorusSpectralDual
+import TruthMines.Core.Geometry.SphericalRotationalAverage
+import TruthMines.Core.Geometry.TorusSpectralDual
 import TruthMines.UnitDistanceDensity10D.Periodization
 import TruthMines.UnitDistanceDensity10D.RotationalAverage
 
@@ -7,7 +7,7 @@ import TruthMines.UnitDistanceDensity10D.RotationalAverage
 # Torus Parseval Identity, Four-Rung Radial-Derivative Ladder, and Spectral Dual Synthesis in `ℝ¹⁰`
 
 This module instantiates the dimension-generic spectral dual framework in
-`TruthMines.Core.TorusSpectralDual` at `d = 10` with the `O(10)`-invariant planar frame
+`TruthMines.Core.Geometry.TorusSpectralDual` at `d = 10` with the `O(10)`-invariant planar frame
 `(rotDomain, rot2D, omega10)` and the even-dimensional spherical Bessel ladder
 `omega10 → omega8 → omega6 → omega4 → besselJ 2` (via `besselJ 2 = omega4 - besselJ 0`).
 -/
@@ -73,7 +73,7 @@ abbrev rotFrame10D :
   setIntegral_cos_inner := setIntegral_rotDomain_cos_inner
   abs_kernel_le_one := abs_omega10_le_one
 
-/-- Planar integer hypermetric cut type imported from `TruthMines.Core.TorusSpectralDual`. -/
+/-- Planar integer hypermetric cut type imported from `TruthMines.Core.Geometry.TorusSpectralDual`. -/
 abbrev PlanarHypermetricCut : Type :=
   TruthMines.Core.TorusSpectralDual.PlanarHypermetricCut
 

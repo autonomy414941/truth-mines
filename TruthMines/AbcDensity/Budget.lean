@@ -9,7 +9,7 @@ Choosing b above 1/2 makes both the cost of the selected primes and
 their share of the prime sum negligible.
 -/
 
-open Filter Real Finset AbcCounting
+open Filter Real Finset TruthMines.Core.NumberTheory.AbcCounting
 open scoped Topology
 
 noncomputable section

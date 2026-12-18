@@ -12,7 +12,7 @@ factors. Passing from absolute labels to signed labels costs at
 most a factor of two.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

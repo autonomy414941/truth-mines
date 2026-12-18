@@ -20,7 +20,7 @@ namespace TruthMines.DigitIndependence
 open Core.NumberTheory Arith Transcendence IndependentBases MahlerPeriods Cobham PadicDynamics Filter Real Topology
 open scoped Classical
 
-open MahlerPeriods.Digits BetaExpansions
+open Core.Combinatorics.Words BetaExpansions
 
 open IntermediateField
 
@@ -39,7 +39,7 @@ private theorem remove_algebraics {T : Set ℂ} {z : ℂ}
 theorem Sampled.mem [Sampling] (ha : 1 < a) (h : Sampled a x) :
     (x : ℂ) ∈ finiteApproximationField := by
   obtain ⟨B,hB⟩ := h
-  exact FiniteRep.mem ⟨⊥,inferInstance,represent_of_few_words ⊥ ha hB⟩
+  exact FiniteRep.mem ⟨⊥,inferInstance,MahlerPeriods.Digits.represent_of_few_words ⊥ ha hB⟩
 
 private theorem coefficients [Sampling] (hK : ProductField K) :
     K.AlgebraicDisjoint finiteApproximationField := by

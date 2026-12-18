@@ -1,5 +1,5 @@
 import TruthMines.SquarefulTriples.Sectors
-import TruthMines.SquarefulTriples.Primitive
+import TruthMines.SquarefulTriples.PrimitiveDensity
 
 /-!
 # Admissible residue classes in each open quadrant
@@ -8,7 +8,7 @@ A single representative determines the normalization, the prescribed
 divisibilities, and therefore the ellipse radius for the entire class.
 -/
 
-open Finset
+open Finset TruthMines.Core.NumberTheory.Campana.Form
 
 noncomputable section
 

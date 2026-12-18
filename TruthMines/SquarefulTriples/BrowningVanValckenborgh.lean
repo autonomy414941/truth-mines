@@ -50,7 +50,8 @@ lemma oddFactors_eq (m : ℕ) (n : ℤ) :
   field_simp
 
 lemma squarefree_weight (f : Form) : Squarefree f.weight ↔ f.Reduced ∧ f.Coprime := by
-  rw [weight,Nat.squarefree_mul_iff,Nat.squarefree_mul_iff,Nat.coprime_mul_iff_left]
+  rw [TruthMines.Core.NumberTheory.Campana.Form.weight,Nat.squarefree_mul_iff,
+    Nat.squarefree_mul_iff,Nat.coprime_mul_iff_left]
   exact ⟨fun ⟨⟨hac,hbc⟩,⟨hab,ha,hb⟩,hc⟩ => ⟨⟨ha,hb,hc⟩,⟨hab,hac,hbc⟩⟩,
     fun ⟨⟨ha,hb,hc⟩,h⟩ => ⟨⟨h.ac,h.bc⟩,⟨h.ab,ha,hb⟩,hc⟩⟩
 

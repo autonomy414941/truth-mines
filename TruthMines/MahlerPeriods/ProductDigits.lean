@@ -44,7 +44,7 @@ theorem prefix_distance (hb : 1 < b) (hx : Irrational x)
     ∀ᶠ N : ℕ in atTop, ∀ d : ℕ → ℤ, (∀ i < N, 0 ≤ d i ∧ d i < (b : ℤ)) →
       PrefixBound d N K → C * Real.log N < (distance b x d N : ℝ) := by
   filter_upwards [hamming_growth_of ⊥ hb hx (hK.algebraic_of_digits ha) (K + 1) C] with N hN d hd h
-  obtain ⟨y, hy, he⟩ := h.realize hb hd x
+  obtain ⟨y, hy, he⟩ := PrefixBound.realize h hb hd x
   rw [← he]
   exact hN _ hy
 

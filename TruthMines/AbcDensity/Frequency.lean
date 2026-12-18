@@ -8,7 +8,7 @@ use the integer part of their geometric mean. The case a = 1
 uses the empty product.
 -/
 
-open Filter Real AbcCounting
+open Filter Real TruthMines.Core.NumberTheory.AbcCounting
 
 noncomputable section
 

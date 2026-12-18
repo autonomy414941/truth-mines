@@ -1,8 +1,7 @@
 module
 
 public import TruthMines.BetaExpansions.Prefixes
-public import TruthMines.MahlerPeriods.FiniteWords
-public import TruthMines.MahlerPeriods.DyadicWindows
+public import TruthMines.Core.Combinatorics.Words.SubwordComplexity
 
 /-!
 # Extracting a window of small Hamming distance
@@ -22,7 +21,7 @@ open TruthMines.MahlerPeriods TruthMines.BetaExpansions TruthMines.Cobham
 open Filter Real Finset
 open scoped Classical Topology
 
-open Digits
+open TruthMines.Core.Combinatorics.Words
 
 variable {d w : ℕ → ℤ} {K N R : ℕ} {C : ℝ}
 

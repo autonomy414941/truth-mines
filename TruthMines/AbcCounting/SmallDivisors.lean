@@ -10,7 +10,7 @@ The ordered primitive triple together with g recovers the lattice
 point. Thus at worst another factor X^σ is lost in the count.
 -/
 
-open Filter Real Finset TruthMines.Core.NumberTheory
+open Filter Real Finset TruthMines.Core.NumberTheory TruthMines.Core.NumberTheory.AbcCounting
 
 noncomputable section
 

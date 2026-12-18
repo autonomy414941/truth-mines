@@ -1,10 +1,10 @@
-import TruthMines.Core.EuclideanPeriodization
+import TruthMines.Core.Geometry.EuclideanPeriodization
 
 /-!
 # Centered-Cube Upper Density and Measurable Colorings of Unit-Distance-Avoiding Sets in `ℝ¹²`
 
 This module instantiates the dimension-generic unit-distance density and measurable coloring
-framework from `TruthMines.Core.EuclideanPeriodization` at dimension `d = 12`, exposing
+framework from `TruthMines.Core.Geometry.EuclideanPeriodization` at dimension `d = 12`, exposing
 `Space12 = ℝ¹²`, centered cubes `centeredCube L = [-L/2, L/2]¹²`, `IsUnitDistanceAvoiding`,
 `upperCubeDensity`, `unitDistanceSupremeDensity` (`m₁(ℝ¹²)`), `IsMeasurableUnitDistanceColoring`,
 and `measurableChromaticNumber` (`χ_m(ℝ¹²)`).

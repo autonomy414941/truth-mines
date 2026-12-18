@@ -9,7 +9,7 @@ All regular representatives are covered by the scale sum. The finite
 exceptional set of the cover is paid for just once.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

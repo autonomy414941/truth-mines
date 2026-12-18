@@ -36,7 +36,7 @@
 
 \title{Two Simultaneous Neighbourhoods and a Machine-Checked Upper Bound of $3.115^k$ for Diagonal Ramsey Numbers}
 
-\author{Toru Tanaka\thanks{Human sponsor and submitter. No human authorship of the mathematical proof or prose is claimed, and none of this contribution has been checked or understood by a human at submission time. Proof engineering, Lean~4 formalization, manuscript drafting, and cross-vendor auditing were performed with AI systems (OpenAI Codex, Google Gemini, and Anthropic Claude). All formal mathematical claims rest on Lean~4 kernel verification in the standalone repository pinned at commit \texttt{d4c86f1d9d70b650e6f0175f1dd542f06734247d}; see Section~\ref{sec:formalization}.}\\
+\author{Toru Tanaka\thanks{Human sponsor, project administrator, and submitter. No human authorship of the mathematical proof, Lean~4 formalization, or exposition is claimed, and none of the technical content has been verified or understood by a human at submission time. Earlier formalization metadata (\texttt{formalization.yaml}, the standalone repository \texttt{README.md}, and the brief formalization report \texttt{iis:2612.01473}~\cite{truthmines2026iis}) list Toru Tanaka as author/responsible maintainer under repository-governance conventions; that attribution reflects project administration and sponsorship only, not human mathematical authorship or verification. AI systems (OpenAI Codex, Google Gemini, and Anthropic Claude) were used across proof engineering, Lean~4 formalization, manuscript drafting, and pre-submission cross-vendor auditing (per-commit model identifiers were not logged in the upstream repository, as documented in \texttt{formalization.yaml}). All formal mathematical claims rest on Lean~4 kernel verification in the standalone repository pinned at commit \texttt{d4c86f1d9d70b650e6f0175f1dd542f06734247d}; see Section~\ref{sec:formalization}.}\\
 \small ORCID: \href{https://orcid.org/0009-0000-1892-9641}{\nolinkurl{0009-0000-1892-9641}}}
 
 \date{December 2026}
@@ -47,7 +47,7 @@
 
 \begin{abstract}
 Let $R(k, k)$ denote the two-colour diagonal Ramsey number, namely the least integer $n \ge 1$ such that every two-colouring of the edges of the complete graph $K_n$ contains a monochromatic clique of order $k$.
-Following the exponential breakthrough of Campos, Griffiths, Morris, and Sahasrabudhe ($R(k,k) \le (4 - 2^{-7})^k$), successive refinements by Gupta--Ndiaye--Norin--Wei ($3.7992\ldots^{k+o(k)}$), Puerto ($3.7698^{k+o(k)}$), Lu--Wang ($3.69507^k$), Zhao--Booth-Clibborn--Schwahn ($3.4986238^k$), and Chen--Fan--Wang ($3.4451^k$) lowered the asymptotic upper base for Erd{\H{o}}s Problem~\#77.
+Following the exponential breakthrough of Campos, Griffiths, Morris, and Sahasrabudhe ($R(k,k) \le (4 - 2^{-7})^k$), subsequent bounds---ordered by upper base---by Gupta--Ndiaye--Norin--Wei ($3.7992\ldots^{k+o(k)}$), Puerto ($3.76973^{k+o(k)}$, titled $3.7698^{k+o(k)}$), Lu--Wang ($3.69507^k$), Kim--Liu ($3.546^k$, computer-free), Zhao--Booth-Clibborn--Schwahn ($3.4986238^k$), and Chen--Fan--Wang ($3.4451^k$) lowered the asymptotic upper base for Erd{\H{o}}s Problem~\#77.
 We prove that for every sufficiently large integer $k$,
 \[
 R(k, k) \le \left\lfloor \left(\frac{623}{200}\right)^k \right\rfloor = \lfloor 3.115^k \rfloor,
@@ -74,30 +74,32 @@ On the lower side, Erd{\H{o}}s's probabilistic method~\cite{erdos1947} gives $R(
 
 For nearly nine decades, improvements over $4^k$ were strictly sub-exponential, culminating in the bounds of Conlon~\cite{conlon2009} and Sah~\cite{sah2023}.
 In a landmark breakthrough, Campos, Griffiths, Morris, and Sahasrabudhe~\cite{cgms2026} established the first exponential improvement, proving $R(k, k) \le (4 - 2^{-7})^k$ for all sufficiently large $k$ via a book-algorithm density-boosted induction.
-A rapid sequence of refinements followed, summarized in Table~\ref{tab:history}: Gupta, Ndiaye, Norin, and Wei~\cite{gnnw2024} streamlined the book algorithm to reach $(3.7992\ldots)^{k+o(k)}$; Puerto~\cite{puerto2026} iterated their scheme to $3.7698^{k+o(k)}$; Lu and Wang~\cite{luwang2026} introduced retained-set descent conditional on internal density to obtain $3.69507^k$; Zhao, Booth-Clibborn, and Schwahn~\cite{zbs2026} developed a weighted two-set induction formalized in Lean~4 achieving $3.4986238^k$; and Chen, Fan, and Wang~\cite{chenfanwang2026} combined an initial blue run with a fixed-weight argument to prove $R(k, k) \le \lceil C e^{1.236948 k}\rceil$, giving an eventual base of $3.4451$.
+A rapid wave of subsequent improvements followed, ordered by upper bound in Table~\ref{tab:history} (with 2026 release months noted to distinguish chronology from bound strength): Gupta, Ndiaye, Norin, and Wei~\cite{gnnw2024} (July 2024; revised August 2026) streamlined the book algorithm to reach $(3.7992\ldots)^{k+o(k)}$; Puerto~\cite{puerto2026} (November 2026) iterated their scheme to obtain $3.76973^{k+o(k)}$ in the abstract (titled $3.7698^{k+o(k)}$); Lu and Wang~\cite{luwang2026} (September 2026) introduced retained-set descent conditional on internal density to obtain $3.69507^k$; Kim and Liu~\cite{kimliu2026} (December 2026) obtained a computer-free bound of $3.546^k$ via weighted book reading that retains all pages while reweighting in blue steps; Zhao, Booth-Clibborn, and Schwahn~\cite{zbs2026} (October 2026) developed a weighted two-set induction formalized in Lean~4 achieving $3.4986238^k$; and Chen, Fan, and Wang~\cite{chenfanwang2026} (December 2026) combined an initial blue run with a fixed-weight argument to prove $R(k, k) \le \lceil C e^{1.236948 k}\rceil$, giving an eventual base of $3.4451$.
 
 \begin{table}[htbp]
 \centering
-\caption{Selected upper bounds on the exponential base of two-colour diagonal Ramsey numbers $R(k, k)$.}
+\caption{Selected upper bounds on the exponential growth rate $\limsup_{k \to \infty} R(k, k)^{1/k}$ of two-colour diagonal Ramsey numbers (ordered by bound strength).}
 \label{tab:history}
 \small
-\begin{tabular}{@{}p{0.42\textwidth}p{0.21\textwidth}p{0.31\textwidth}@{}}
+\begin{tabular}{@{}p{0.40\textwidth}p{0.23\textwidth}p{0.31\textwidth}@{}}
 \toprule
-Reference & Eventual base bound & Method / Verification \\
+Reference & Upper bound on exponential growth rate & Method / Verification \\
 \midrule
 Erd{\H{o}}s--Szekeres (1935)~\cite{erdosszekeres1935} & $4$ & Binomial recurrence \\
 Campos--Griffiths--Morris--Sahasrabudhe (2026)~\cite{cgms2026} & $4 - 2^{-7} \approx 3.9922$ & Book algorithm \\
-Gupta--Ndiaye--Norin--Wei (2024/2026)~\cite{gnnw2024} & $3.7992\ldots$ & Optimized book algorithm \\
-Puerto (2026)~\cite{puerto2026} & $3.7698$ & Iterated GNNW, computer-verified \\
-Lu--Wang (2026)~\cite{luwang2026} & $3.69507$ & Retained-set descent, Lean~4 \\
-Zhao--Booth-Clibborn--Schwahn (2026)~\cite{zbs2026} & $3.4986238$ & Weighted two-set induction, Lean~4 \\
-Chen--Fan--Wang (2026)~\cite{chenfanwang2026} & $3.4451$ & Blue run + fixed-weight induction \\
-\textbf{Present work (2026)} & $\mathbf{623/200 = 3.115}$ & \textbf{Two simultaneous neighbourhoods, Lean~4} \\
+Gupta--Ndiaye--Norin--Wei (2024/Aug 2026)~\cite{gnnw2024} & $3.7992\ldots$ & Optimized book algorithm \\
+Puerto (Nov 2026)~\cite{puerto2026} & $3.76973$ ($3.7698$ in title) & Iterated GNNW, computer-verified \\
+Lu--Wang (Sep 2026)~\cite{luwang2026} & $3.69507$ & Retained-set descent, Lean~4 \\
+Kim--Liu (Dec 2026)~\cite{kimliu2026} & $3.546$ & Weighted book reading (computer-free) \\
+Zhao--Booth-Clibborn--Schwahn (Oct 2026)~\cite{zbs2026} & $3.4986238$ & Weighted two-set induction, Lean~4 \\
+Chen--Fan--Wang (Dec 2026)~\cite{chenfanwang2026} & $3.4451$ & Blue run + fixed-weight induction \\
+\textbf{Present work (Dec 2026)} & $\mathbf{623/200 = 3.115}$ & \textbf{Two simultaneous neighbourhoods, Lean~4} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
 The main theorem of this paper lowers the eventual exponential base from $3.4451$ to $623/200 = 3.115$.
+A brief formalization record announcing this exact Lean~4 proof (pinned at the same standalone commit) was previously published as \texttt{iis:2612.01473}~\cite{truthmines2026iis}; the present manuscript provides the complete self-contained mathematical exposition, proof derivations, and certificate structure underlying that verified formalization.
 
 \begin{theorem}[Eventual upper bound for diagonal Ramsey numbers]
 \label{thm:main}
@@ -481,7 +483,8 @@ Choosing $\varepsilon > 0$ small enough makes the right-hand side strictly small
 \label{cor:one-colour-proj}
 \leavevmode
 \begin{enumerate}[label=\textup{(\roman*)}]
-\item If the weighted estimate~\eqref{eq:weighted-bound} holds with parameters $(p, w, a, b, c)$ for arbitrarily large saving $L$, then $(p, \frac{a}{1+w}, \frac{b+c}{1+w})$ is a local density estimate.
+\item Suppose that for all sufficiently small $\rho > 0$ and all sufficiently small $\varepsilon > 0$ (depending on $\rho$), the weighted estimate~\eqref{eq:weighted-bound} with parameters $(p, w, a, b, c)$ holds for every saving $L \in \R$ and all sufficiently large $C$ (depending on $\rho, \varepsilon, L$, uniformly in $G, k, m, \ell$).
+Then $(p, \frac{a}{1+w}, \frac{b+c}{1+w})$ is a local density estimate.
 \item Let $(A, B) \in \Gamma$ and suppose there exist a local density estimate $(p, u, v)$, a global line $(A', B')$ in $\widetilde{\Gamma}$, and a mixing weight $\alpha \in (0, 1]$ such that
 \[
 \alpha u + (1 - \alpha) A' \le A, \qquad \alpha v + (1 - \alpha) B' \le B, \qquad e^{-B} < 1 - p.
@@ -491,13 +494,16 @@ Then $(A, B)$ improves its additive constant $C$ by a fixed $\delta > 0$ for all
 \end{corollary}
 
 \begin{proof}
-For~(i), take $X = Y = S$ and $m = \ell$ with uniform weights $\mu_i = \nu_y = 1/|S|$.
-If $S$ satisfies~\eqref{eq:blue-density}, then $\sum_{x, y \in S} A_{xy} \ge p |S|^2 - |S|$, so
+For~(i), fix a sufficiently small $\rho > 0$ and a sufficiently small $\varepsilon > 0$ (depending on $\rho$) for which the hypothesis holds, and let $L_{\mathrm{loc}} \in \R$ be any target saving.
+Let $S \subseteq V(G)$ be a nonempty $(k, \ell)$-free set satisfying~\eqref{eq:blue-density}.
+If $|S| \le 4 / \rho$, then since $a, b, c \ge 0$, we immediately have $\log |S| \le \log(4/\rho) \le \frac{a k + (b+c)\ell}{1+w} + C - L_{\mathrm{loc}}$ once $C \ge L_{\mathrm{loc}} + \log(4/\rho)$.
+Assume now that $|S| > 4 / \rho$, and take $X = Y = S$ and $m = \ell$ with uniform weights $\mu_i = \nu_y = 1/|S|$.
+Because $S$ satisfies~\eqref{eq:blue-density}, $\sum_{x, y \in S} A_{xy} \ge p |S|^2 - |S|$, so
 \[
-P(S, S; \mu, \nu) = |S|^{-(s+h)} \sum_{x, y \in S} (A_{xy} - d) \ge |S|^{2 - s - h} \left(\frac{\rho}{2} - \frac{1}{|S|}\right).
+P(S, S; \mu, \nu) = |S|^{-(s+h)} \sum_{x, y \in S} (A_{xy} - d) \ge |S|^{2 - s - h} \left(\frac{\rho}{2} - \frac{1}{|S|}\right) \ge \frac{\rho}{4} |S|^{2 - s - h}.
 \]
 Here $2 - s - h = \varepsilon(w + j) = \varepsilon(1 + w) + \varepsilon(j - 1)$.
-Comparing with~\eqref{eq:weighted-bound} cancels $|S|^{\varepsilon(j-1)}$ and gives $\log |S| \le \frac{a k + (b+c)\ell}{1+w} + C - \frac{L - O_{\varepsilon, \rho}(1)}{1+w}$, establishing the local density estimate since $L$ is arbitrary.
+Choosing the weighted-estimate saving $L := (1 + w) L_{\mathrm{loc}} + \varepsilon^{-1} \log(4/\rho)$ and taking $C$ sufficiently large (for these fixed $\rho, \varepsilon, L$), comparing with~\eqref{eq:weighted-bound} cancels $|S|^{\varepsilon(j-1)}$ and gives $\log |S| \le \frac{a k + (b+c)\ell}{1+w} + C - L_{\mathrm{loc}}$, establishing the local density estimate.
 
 For~(ii), let $S$ be any nonempty $(k, \ell)$-free set.
 If $S$ satisfies~\eqref{eq:blue-density}, interpolating~\eqref{eq:local-bound} (with saving $L$) and the global bound $(A', B')$ with weights $\alpha$ and $1 - \alpha$ yields $\log |S| \le A k + B \ell + C - \alpha L$, giving any desired decrement $\delta > 0$.
@@ -531,7 +537,7 @@ Set
 \[
 u := \tau a, \qquad z := \sigma b, \qquad \eta := 10^{-6}, \qquad J := \tau + \eta, \qquad K := \sigma + \eta.
 \]
-In all certified segments we have $J, K \le 5.63$.
+Assume that $J, K \le 5.63$ (which holds in all certified segments and guarantees the three unrestricted negative-tilt price bounds of Section~\ref{sec:gram}).
 For a sufficiently large integer $H$ (in particular $H \ge 10^{36}$), set $h := 1 - J/H$ and $h' := 1 - K/H$.
 Given probability distributions $\nu$ on $Y$ and $\omega$ on $Z$, and threshold increments $\delta, \gamma \in (0, 1]$, put $d := p + \delta$, $e := q + \gamma$, and define
 \begin{equation}
@@ -544,7 +550,7 @@ where $x_+ := \max(x, 0)$.
 
 \begin{theorem}[Joint simultaneous-neighbourhood bound]
 \label{thm:joint}
-Under the assumptions above, provided the certified move-price and polynomial-profile conditions of Section~\ref{sec:gram} hold, for all sufficiently large $H$ and all $(k, m, \ell, n, X, Y, Z)$ satisfying~\eqref{eq:four-cliques}, every choice of probability weights $(\nu, \omega)$ on $Y \times Z$ and increments $\delta, \gamma \in (0, 1]$ satisfies
+Under the assumptions above---in particular $p, q \ge 0.16$, $p + q = 0.9999999$, and $J, K \le 5.63$ (supplying the three unrestricted negative-tilt price bounds of Section~\ref{sec:gram})---provided the certified move-price inequality~\eqref{eq:price-bound} and uniform polynomial-profile conditions of Section~\ref{sec:gram} hold, for all sufficiently large $H$ and all $(k, m, \ell, n, X, Y, Z)$ satisfying~\eqref{eq:four-cliques}, every choice of probability weights $(\nu, \omega)$ on $Y \times Z$ and increments $\delta, \gamma \in (0, 1]$ satisfies
 \begin{equation}
 \label{eq:joint-bound}
 (\delta \gamma)^H S(\nu, \omega, \delta, \gamma)
@@ -693,7 +699,7 @@ The second crucial structural observation is that optimizing the functional simu
 \begin{lemma}[Simultaneous threshold concentration]
 \label{lem:threshold}
 At the maximizer $(\nu, \omega, \delta, \gamma)$, set $r := 1 + d/\delta$ and $s := 1 + e/\gamma$.
-For all sufficiently large $H$ (in particular $H \ge 10^{36}$ for the threshold Markov bound and $H$ large enough that $\exp(15 H (2(1-h)/\alpha)^2) \le 1 + 10^{-36}$, which holds for $H \gtrsim 2.4 \cdot 10^{53}$ at $J \le 5.63$), there exists a subset of active rows $F \subseteq \operatorname{supp}(\mu)$ with $\mu(F) \ge 1 - 10^{-10}$ such that every $i \in F$ satisfies
+For all sufficiently large $H$ (in particular $H \ge 10^{36}$ for the threshold Markov bound and $H$ large enough that $\exp(15 H (2(1-h)/\alpha)^2) \le 1 + 10^{-36}$ and its blue counterpart with $(h', \alpha')$ hold, which is guaranteed for all $H \ge 2.42 \cdot 10^{53}$ whenever $J, K \le 5.63$, since $240 \cdot 5.63^4 \cdot 10^{48} < 2.42 \cdot 10^{53}$), there exists a subset of active rows $F \subseteq \operatorname{supp}(\mu)$ with $\mu(F) \ge 1 - 10^{-10}$ such that every $i \in F$ satisfies
 \begin{equation}
 \label{eq:good-rows}
 |\Delta_i| \le 10^{-6}, \qquad |\Delta'_i| \le 10^{-6}, \qquad |r_i - r| \le 10^{-9} r, \qquad |s_i - s| \le 10^{-9} s.
@@ -784,7 +790,7 @@ Thus \emph{both edge colours and the diagonal evaluate the exact same polynomial
 
 \begin{theorem}[Schur-positivity contradiction]
 \label{thm:gram-contradiction}
-Suppose that for all $(x, y, t, u') \in \R^4$ satisfying~\eqref{eq:coord-approx} and all sufficiently large $H$, the red profile satisfies
+Suppose there exists $H_0$ such that for all $H \ge H_0$ and all $(x, y, t, u') \in \R^4$ satisfying~\eqref{eq:coord-approx}, the red profile satisfies
 \begin{equation}
 \label{eq:pointwise-red}
 C_0 + Q_{\mathrm{red}}(x, y)
@@ -837,7 +843,7 @@ Then for every $\varepsilon_0 > 0$, every saving $L \in \R$, and all sufficientl
 \item \emph{Convex interval sweep:} Fix a closed interval $[p_0, p_1]$ with $0.16 \le p_0 < p_1$ and complementary blue thresholds $q_i := 0.9999999 - p_i \ge 0.16$.
 Because $-\log p$ and $D(p, \theta)$ are convex in $p \in (0, 1)$, the left-hand side of the move-price inequality~\eqref{eq:price-bound} is convex along the segment $p \in [p_0, p_1]$ (with $q = 0.9999999 - p$).
 Hence verifying~\eqref{eq:price-bound} at the two endpoints $(p_0, q_0)$ and $(p_1, q_1)$ alone certifies~\eqref{eq:price-bound} throughout $[p_0, p_1]$.
-Subdividing $[p_0, p_1]$ into finitely many subintervals of mesh at most $10^{-8}$ and taking a dyadic pigeonhole split (where each split retains at least half the rows) certifies the bound $\log N \le U_1 k + V_1 m + C - L$ whenever all vertices of $S$ have red degree $\ge (p_0 + 10^{-8}) N$ and blue degree $\ge (q_1 + 10^{-8}) N$ (since $p_1 + q_1 = 0.9999999$ and red degree $+$ blue degree $= N - 1$, this corresponds to red degree in $[p_0 + 10^{-8}, p_1 + 9 \cdot 10^{-8}]$ for large $N$).
+Subdividing $[p_0, p_1]$ into finitely many subintervals of mesh at most $10^{-8}$ and taking a dyadic pigeonhole split (where each split retains at least half the rows) certifies the bound $\log N \le U_1 k + V_1 m + C - L$ whenever all vertices of $S$ have red degree $\ge (p_0 + 10^{-8}) N$ and blue degree $\ge (q_1 + 10^{-8}) N$ (since $p_1 + q_1 = 0.9999999$ and $d_R(v) + d_B(v) = N - 1$, this corresponds to red-degree fraction $d_R(v)/N \in [p_0 + 10^{-8},\, p_1 + 9 \cdot 10^{-8} - 1/N]$).
 \item \emph{Two-colour global closure:} Let $(A, B) \in \Gamma$.
 Suppose a finite chain of consecutive intervals $[p_0, p_1], [p_1, p_2], \ldots, [p_{r-1}, p_r]$ (with complementary thresholds $q_j := 0.9999999 - p_j$) has each segment's projected slopes $(U_1, V_1)$ interpolating with some global line in $\widetilde{\Gamma}$ (giving the segment a strictly positive share) to lie below $(A, B)$.
 Set the lower red and blue degree thresholds $v_{\min} := p_0 + 10^{-8}$ and $w_{\min} := q_r + 10^{-8}$.
@@ -906,7 +912,7 @@ $D_0$ & $0$ & $0.00052$ \\
 \begin{proposition}[Global pointwise verification of~\eqref{eq:pointwise-red}]
 \label{prop:enclosure}
 Both profiles in Table~\ref{tab:profiles} satisfy the parameter bounds $\phi, \theta \in [0.2, 1)$, $\lambda \ge 1$, $0 \le C_0, A_0, A_1, B_0, D_0 \le 1$, and $0 \le w \le 0.25$.
-For both profiles (in both red and blue orientations), inequality~\eqref{eq:pointwise-red} holds for all $(x, y) \in \R^2$, all $(t, u')$ satisfying~\eqref{eq:coord-approx}, and all sufficiently large $H$.
+For both profiles (in both red and blue orientations), there exists $H_0$ such that for all $H \ge H_0$, all $(x, y) \in \R^2$, and all $(t, u')$ satisfying~\eqref{eq:coord-approx}, inequality~\eqref{eq:pointwise-red} holds.
 \end{proposition}
 
 \begin{proof}[Proof outline]
@@ -950,7 +956,7 @@ Specifically, to certify strict lower bounds $n / d < e^{u / 10^{11}}$ without f
 The symmetric negative-exponent engine certifies $n / d < e^{-u / 10^{11}}$; in particular, the final diagonal step verifies $2 U = 1.136216 < \log(623/200)$ by certifying $200 / 623 < e^{-1.136216}$ (equivalently $e^{1.136216} < 623 / 200$).
 
 Table~\ref{tab:certificate} summarizes the exact structure of the complete 66-line witness that closes $\Gamma$ and yields Theorem~\ref{thm:main}.
-As a concrete illustration of the final diagonal line $(0.568108, 0.568108)$, its seven balanced intervals cover the degree band with red degree $\ge 0.43340333434$ and blue degree $\ge 0.43340323434$ (i.e., red degree in $[0.43340333434, 0.56659676566]$); the middle interval $[0.49918807140, 0.50333528045]$ covering $p = 0.5$ uses $\tau \approx 3.1805$, $\sigma \approx 3.1408$, $a \approx 1.0117$, $b \approx 1.0182$, and the balanced profile $(\phi = \theta = 0.28, \lambda = 1)$, where the two move bounds sum to roughly $0.82008$ at $p = 0.5$ and at most $0.820134$ at the interval endpoints, against $L_0 = 0.82014314850 < C_0 = 0.820173149$.
+As a concrete illustration of the final diagonal line $(0.568108, 0.568108)$, its seven balanced intervals cover the degree band with red degree $\ge 0.43340333434 N$ and blue degree $\ge 0.43340323434 N$ (i.e., red-degree fraction $d_R(v)/N \in [0.43340333434,\, 0.56659676566 - 1/N]$, since $d_R(v) + d_B(v) = N - 1$); the middle interval $[0.49918807140, 0.50333528045]$ covering $p = 0.5$ uses $\tau \approx 3.1805$, $\sigma \approx 3.1408$, $a \approx 1.0117$, $b \approx 1.0182$, and the balanced profile $(\phi = \theta = 0.28, \lambda = 1)$, where the two move bounds sum to roughly $0.82008$ at $p = 0.5$ and at most $0.820134$ at the interval endpoints, against $L_0 = 0.82014314850 < C_0 = 0.820173149$.
 
 \begin{table}[htbp]
 \centering
@@ -990,18 +996,22 @@ The entire mathematical argument of Sections~\ref{sec:simultaneous}--\ref{sec:ce
 \subsection{Repositories, codebase metrics, and axiom audit}
 \label{sec:repo}
 
-Two pinned GitHub snapshots provide the full machine-checked artifact:
+Two pinned GitHub snapshots and a companion formalization record provide the full machine-checked artifact:
 \begin{itemize}
 \item \textbf{Standalone Comparator verification repository} (primary formal-claim snapshot):\\
 \url{https://github.com/truth-mines/diagonal-ramsey-bound/tree/d4c86f1d9d70b650e6f0175f1dd542f06734247d}
 \item \textbf{Upstream development monorepo} (pull request \#453):\\
 \url{https://github.com/tomato414941/truth-mines/tree/1fd8fcaab915589c50e4ab690a7b03d0b465ff5e/TruthMines/DiagonalRamsey}
+\item \textbf{Prior formalization report and verification receipt} (\texttt{iis:2612.01473}~\cite{truthmines2026iis}):\\
+\url{https://isitsolved.com/lean/receipts/c696b7fe686c}
 \end{itemize}
 
 In the upstream monorepo, the core proof library under \texttt{TruthMines/\allowbreak DiagonalRamsey/} comprises $36$ self-contained Lean~4 modules totalling $7{,}373$ lines of code (namespace \texttt{TruthMines.\allowbreak DiagonalRamsey}).
 The standalone Comparator repository embeds the same $36$-module core (renamed into namespace \texttt{DiagonalRamseyImpl}) under \texttt{DiagonalRamseyImpl/} together with five interface and export files (\texttt{Challenge.lean}, \texttt{Solution.lean}, \texttt{DiagonalRamseyImpl.lean}, \texttt{DiagonalRamseyImpl/\allowbreak ChallengeDefs.lean}, and \texttt{DiagonalRamseyImpl/\allowbreak Export.lean}; $41$ Lean files in total), exporting all nine declarations of Table~\ref{tab:lean-alignment} in namespace \texttt{DiagonalRamsey}.
 All witness checks—including all $390$ tradeoff tests, all $96$ two-colour degree-band intervals, and all $231 + 141 + 347$ four-corner enclosure checks—execute purely via Lean kernel reduction (\texttt{decide +kernel}), with zero \texttt{sorry}, zero custom \texttt{axiom}, and zero \texttt{native\us decide}. (In the Comparator interface, \texttt{Challenge.lean} states only the nine target signatures using \texttt{sorry} placeholders, and Comparator verifies that \texttt{Solution.lean} discharges every signature completely without \texttt{sorry}.)
-In the standalone repository, the automated continuous-integration workflow \emph{Palomar mechanical preflight} (run \texttt{49454855459}, completed 2026-12-15) built all modules cleanly, verified \texttt{Challenge.lean} against the proof target using Comparator, and confirmed that every exported declaration depends solely on the three standard Lean axioms: \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
+Two distinct automated checks attest to the build and axiom audit on the pinned standalone commit:
+(1)~the GitHub Actions workflow \emph{Palomar mechanical preflight} (run \texttt{49454855459}, completed 2026-12-15, \texttt{mode: full}, Lean~\texttt{4.35.0}) built all modules cleanly and passed Comparator verification of \texttt{Challenge.lean} against \texttt{Solution.lean} with \texttt{permitted\us axioms} in \texttt{comparator.json} restricted to \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}; and
+(2)~the independent source-build and axiom-audit verification receipt \texttt{c696b7fe686c} (published alongside \texttt{iis:2612.01473}~\cite{truthmines2026iis}) directly confirmed on the same pinned commit that all nine exported declarations ($537$ checked declarations in total) compile from source with zero \texttt{sorry}, zero \texttt{native\us decide}, and dependence solely on the three standard Lean axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
 
 \subsection{Declaration alignment and definition fidelity}
 \label{sec:alignment}
@@ -1023,7 +1033,7 @@ Lean~4 declaration & Verified mathematical statement \\
 \texttt{diagonalRamseyNumber\us one} & Exact small anchor $R(1, 1) = 1$. \\
 \texttt{diagonalRamseyNumber\us two} & Exact small anchor $R(2, 2) = 2$. \\
 \texttt{diagonalRamseyNumber\us three} & Exact small anchor $R(3, 3) = 6$. \\
-\texttt{diagonal\us ramsey} & Theorem~\ref{thm:main} (\texttt{EventualUpper (623 / 200)}): $\exists K,\, \forall k \ge K,\, (623/200)^k < n + 1 \Rightarrow$ every \texttt{SimpleGraph (Fin n)} has a $k$-clique or $k$-independent set. \\
+\texttt{diagonal\us ramsey} & Theorem~\ref{thm:main} (\texttt{EventualUpper (623 / 200)}): $\exists K,\, \forall k \ge K,\, \forall n \in \N,\, (623/200)^k < n + 1 \Rightarrow$ every \texttt{SimpleGraph (Fin n)} has a $k$-clique or $k$-independent set. \\
 \texttt{ramsey\us two\us edge\us colours} & Theorem~\ref{thm:main}(i): $\exists K,\, \forall k \ge K$, \texttt{ForcesMono k $\lfloor (623/200)^k \rfloor$}. \\
 \texttt{diagonalRamseyNumber\us le\us floor} & Theorem~\ref{thm:main}(ii): $\exists K,\, \forall k \ge K$, $R(k, k) \le \lfloor (623/200)^k \rfloor$. \\
 \texttt{diagonalRamseyNumber\us growth\us rate} & Theorem~\ref{thm:main}(iii): $\limsup_{k \to \infty} R(k, k)^{1/k} \le 623/200$ (non-degenerate \texttt{Filter.limsup} in $\R$, certified bounded by \texttt{diagonalRamseyNumber\us le\us floor}). \\
@@ -1049,9 +1059,11 @@ We note the exact scope boundaries of Theorem~\ref{thm:main}:
 \item This work establishes an eventual upper bound on two-colour diagonal Ramsey numbers only; it provides no explicit threshold $K$, no improved lower bound, no off-diagonal or multicolour Ramsey bounds, and does not resolve the existence or value of $\lim_{k \to \infty} R(k, k)^{1/k}$.
 \end{itemize}
 
-Finally, in keeping with transparent scientific attribution, Toru Tanaka acts solely as the human sponsor and submitter of this manuscript.
+Finally, in keeping with transparent scientific attribution, Toru Tanaka acts solely as the human sponsor, project administrator, and submitter of this manuscript.
 No human authorship of the mathematical proof, Lean~4 formalization, or exposition is claimed, and none of the technical content has been verified or understood by a human prior to submission.
-Proof discovery, Lean~4 formalization, manuscript drafting, and cross-vendor auditing were carried out with AI systems (OpenAI Codex, Google Gemini, and Anthropic Claude); the correctness of Theorem~\ref{thm:main} rests strictly on machine-checked verification by the Lean~4 kernel.
+For clarity regarding earlier public records, the standalone repository metadata (\texttt{formalization.yaml} and \texttt{README.md}) and the companion formalization report \texttt{iis:2612.01473}~\cite{truthmines2026iis} list Toru Tanaka as author and responsible maintainer under repository-governance conventions; those entries record project administration and submission sponsorship rather than human mathematical authorship or human verification of the proof.
+AI systems (OpenAI Codex, Google Gemini, and Anthropic Claude) were used across proof discovery, Lean~4 formalization, manuscript drafting, and pre-submission cross-vendor auditing, while upstream per-commit model identifiers were not logged (as noted in \texttt{formalization.yaml}).
+The correctness of Theorem~\ref{thm:main} rests strictly on machine-checked verification by the Lean~4 kernel.
 
 \bibliographystyle{plain}
 \bibliography{references}

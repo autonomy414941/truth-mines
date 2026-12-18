@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.TolerantPartition
+public import TruthMines.Core.Geometry.TolerantPartition
 public import Mathlib.Tactic.Linarith
 
 /-! # Monotonicity and lower bounds for the tolerant Tverberg threshold -/

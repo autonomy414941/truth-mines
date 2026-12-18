@@ -7,7 +7,7 @@ After discarding the restriction on the product, each of the three
 divisor sums costs only the square of a harmonic sum.
 -/
 
-open Filter Real Finset AbcCounting TruthMines.Core.NumberTheory.ABC.Effective
+open Filter Real Finset TruthMines.Core.NumberTheory.AbcCounting TruthMines.Core.NumberTheory.ABC.Effective
 
 noncomputable section
 

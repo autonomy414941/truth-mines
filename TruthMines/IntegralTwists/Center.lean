@@ -1,4 +1,4 @@
-import TruthMines.PolynomialPowerFree.Count
+import TruthMines.Core.NumberTheory.PowerFree.EulerSieve
 
 /-!
 # The centred coordinate
@@ -9,7 +9,7 @@ absolute polynomial value is O(1/root). This extra factor of a root
 is what makes integral determinants useful.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

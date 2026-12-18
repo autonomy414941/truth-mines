@@ -1,12 +1,12 @@
 module
 
-public import TruthMines.Core.ModPow
-public import TruthMines.VanDerWaerden17.Characters
+public import TruthMines.Core.Combinatorics.VanDerWaerden.Palette
+public import TruthMines.Core.NumberTheory.ModPow
 
 /-!
 # Primitive roots for the binary inputs
 
-Use modular exponentiation from `TruthMines.Core.ModPow` for the order checks,
+Use modular exponentiation from `TruthMines.Core.NumberTheory.ModPow` for the order checks,
 including the test at exponent 1,138,900,956.
 -/
 
@@ -14,7 +14,7 @@ including the test at exponent 1,138,900,956.
 
 namespace TruthMines.VanDerWaerdenGroupedCharacters
 
-open VanDerWaerden17
+open TruthMines.Core.Combinatorics.VanDerWaerden
 
 private theorem generator {p u : ℕ} (h : 0 < u ∧ u < p) (hp : p < 2^31)
     (e : TruthMines.Core.modPowNat p u 31 (p-1) = 1)

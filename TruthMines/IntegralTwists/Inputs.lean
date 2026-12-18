@@ -8,7 +8,7 @@ for each possible twist. The root-height characterization has no
 extraneous cutoff on the variable x.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

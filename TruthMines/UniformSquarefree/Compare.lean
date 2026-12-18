@@ -3,7 +3,7 @@ import TruthMines.UniformSquarefree.Baseline
 
 /-! # Comparing the local factors prime by prime -/
 
-open Real Finset SquarefreeBoxes Polynomial PolynomialPowerFree
+open Real Finset SquarefreeBoxes Polynomial TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical
 noncomputable section
 namespace UniformSquarefree

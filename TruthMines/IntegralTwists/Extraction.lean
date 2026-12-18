@@ -1,4 +1,4 @@
-import TruthMines.PolynomialPowerFree.Count
+import TruthMines.Core.NumberTheory.PowerFree.EulerSieve
 
 /-!
 # Extracting the full power from a polynomial value
@@ -7,7 +7,7 @@ We sieve on the quotient after removing a prescribed power. In particular
 the primes dividing the prescribed factor are still included in the sieve.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

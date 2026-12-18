@@ -1,4 +1,4 @@
-import TruthMines.Core.RadoBallCovering
+import TruthMines.Core.Geometry.RadoBallCovering
 
 /-!
 # General-Dimension Voronoi Partition and Radial Homothety

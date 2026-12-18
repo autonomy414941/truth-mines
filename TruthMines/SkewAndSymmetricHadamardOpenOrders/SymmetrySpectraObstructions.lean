@@ -10,7 +10,7 @@ import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
-import TruthMines.Core.ModPow
+import TruthMines.Core.NumberTheory.ModPow
 import TruthMines.SkewAndSymmetricHadamardOpenOrders.Defs
 
 /-!

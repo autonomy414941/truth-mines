@@ -10,7 +10,7 @@ admissible pairs of modulus and residue, each costing O(U²/Y⁴).
 The resulting saving Y^(-1/4) is summable on dyadic blocks.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

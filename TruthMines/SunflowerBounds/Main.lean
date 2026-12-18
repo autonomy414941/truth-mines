@@ -1,4 +1,4 @@
-import TruthMines.Core.ChvatalHanson
+import TruthMines.Core.Combinatorics.ChvatalHanson
 import Mathlib.Data.Finset.Basic
 import Mathlib.Data.Finset.Card
 import Mathlib.Data.Finset.Powerset

@@ -1,5 +1,5 @@
 import Mathlib.Analysis.Real.Sqrt
-import TruthMines.Core.HarmonicTensors
+import TruthMines.Core.Analysis.HarmonicTensors
 
 /-!
 # Kissing Configurations, Projective Codes, and Near-Antipodal Bisector Reduction

@@ -10,7 +10,7 @@ Three fixed triples suffice for all the exceptional signatures.
 -/
 
 open Filter Finset TruthMines.Core.NumberTheory.ABC.Effective
-open DihedralPoints (Full)
+open TruthMines.Core.NumberTheory.Campana (Full full_power)
 
 namespace SphericalPoints
 
@@ -21,10 +21,6 @@ def Witness (p q r : ℕ) := ∃ t : RawTriple, Good p q r t
 lemma Witness.swap (h : Witness p q r) : Witness q p r := by
   obtain ⟨⟨a,b,c⟩,⟨ha,hb,he,hc⟩,hx,hy,hz⟩ := h
   exact ⟨(b,a,c),⟨hb,ha,(add_comm b a).trans he,hc.symm⟩,hy,hx,hz⟩
-
-lemma full_power {n : ℕ} (h : k ≤ n) (x : ℕ) : Full k (x^n) := by
-  intro p hp hd
-  exact (pow_dvd_pow_of_dvd (hp.dvd_of_dvd_pow hd) _).trans (pow_dvd_pow x h)
 
 lemma witness_sum (hk : 2 ≤ k) : Witness 2 2 k := by
   obtain ⟨B,hB⟩ := ((DihedralPoints.asymptotic hk).eventually

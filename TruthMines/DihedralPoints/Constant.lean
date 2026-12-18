@@ -8,7 +8,7 @@ zero coordinate. Descent through its class proves positivity even
 though the triples being counted must have both summands positive.
 -/
 
-open Finset SquarefulTriples
+open Finset TruthMines.Core.NumberTheory.Campana
 open scoped Classical
 
 noncomputable section
@@ -61,18 +61,7 @@ theorem constant_pos (hk : 2 ≤ k) : 0 < constant k :=
     ((summable_coefficient hk).le_tsum unitLabel fun f _ => coefficient_nonneg k f)
 
 lemma slice_card (k : ℕ) (B : ℝ) :
-    HasSum (fun f : Form => (#(slice k B f) : ℝ)) (#(triples k B) : ℝ) := by
-  let S := (triples k B).image (label k)
-  have he : #(triples k B) = ∑ f ∈ S, #(slice k B f) :=
-    card_eq_sum_card_fiberwise (f := label k) (fun _ ht => mem_image_of_mem _ ht)
-  rw [he,Nat.cast_sum]
-  apply hasSum_sum_of_ne_finset_zero
-  intro f hf
-  have h : slice k B f = ∅ := by
-    apply eq_empty_of_forall_notMem
-    intro t ht
-    obtain ⟨ht,he'⟩ := mem_filter.mp ht
-    exact hf (mem_image.mpr ⟨t,ht,he'⟩)
-  simp [h]
+    HasSum (fun f : Form => (#(slice k B f) : ℝ)) (#(triples k B) : ℝ) :=
+  fiberwise_hasSum (triples k B) (label k)
 
 end DihedralPoints

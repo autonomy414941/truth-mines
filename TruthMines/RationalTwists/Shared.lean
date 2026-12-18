@@ -9,14 +9,14 @@ supports with its square root, times the two complementary factors.
 This gives a strict saving compared with the sum of the heights.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section
 
 namespace RationalTwists
 
-open AbcCounting TruthMines.Core.NumberTheory Vojta.Unbounded.LinearForms
+open TruthMines.Core.NumberTheory.AbcCounting TruthMines.Core.NumberTheory Vojta.Unbounded.LinearForms
 
 def linked (F : ℤ[X]) (n : ℕ) (p q : Point) :=
   ∃ r : ℕ, r^2 = (form F n p).natAbs * (form F n q).natAbs

@@ -1,0 +1,1133 @@
+\documentclass[11pt]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{array,booktabs,microtype}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={An Erd\H{o}s--Ko--Rado Theorem for Polygon Triangulations: Proof of the Kalai--Meagher Conjecture},
+  pdfauthor={Toru Tanaka}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\cT}{\mathcal{T}}
+\newcommand{\cF}{\mathcal{F}}
+\newcommand{\cE}{\mathcal{E}}
+\newcommand{\cR}{\mathcal{R}}
+\newcommand{\cC}{\mathcal{C}}
+\newcommand{\cM}{\mathcal{M}}
+\newcommand{\code}[1]{\texttt{#1}}
+\newcommand{\mass}{\operatorname{mass}}
+\newcommand{\excess}{\operatorname{excess}}
+\newcommand{\moves}{\operatorname{moves}}
+\newcommand{\exits}{\operatorname{exits}}
+\newcommand{\ext}{\operatorname{ext}}
+\newcommand{\rec}{\operatorname{rec}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Adj}{\operatorname{Adj}}
+\newcommand{\layers}{\operatorname{layers}}
+\newcommand{\pairSum}{\operatorname{pairSum}}
+\newcommand{\spanlen}{\operatorname{span}}
+
+\title{An Erd\H{o}s--Ko--Rado Theorem for Polygon Triangulations:\\Proof of the Kalai--Meagher Conjecture}
+\author{Toru Tanaka\thanks{Human sponsor, project administrator, and submitter. No human authorship of the mathematical proof, Lean~4 formalization, or exposition is claimed, and none of the technical content has been verified or understood by a human at submission time. The general-diagonal reduction and Lean~4 formalization (\texttt{TruthMines/KalaiMeagher/}) were contributed under the MIT license by an anonymous external contributor using AI systems (Astra~6.2, Astra~6.3, and Sol~6.2) building on the repository's ear-intersecting base theorem (\texttt{TruthMines/EarIntersectingTriangulations/}, Palomar Registry \texttt{PALOMAR-2026-12-06-000008}). Independent formal verification, manuscript drafting, and cross-vendor auditing used OpenAI Codex, Google Gemini, and Anthropic Claude. Theorem~\ref{thm:main} is machine-checked in Lean~4 (\texttt{v4.35.0}), via a formalization following the same proof architecture and using only standard axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}), in \href{https://github.com/tomato414941/truth-mines/tree/cba3d7d2c3c0977907f38836d0916e8755ecc33b/TruthMines/KalaiMeagher}{\texttt{tomato414941/truth-mines}} at pinned commit \texttt{cba3d7d2c3c0977907f38836d0916e8755ecc33b}; see Section~\ref{sec:lean}.}\\
+\small Human sponsor and submitter $\cdot$ ORCID: \href{https://orcid.org/0009-0000-1892-9641}{\nolinkurl{0009-0000-1892-9641}}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We prove the Kalai--Meagher conjecture (2012) on intersecting families of triangulations of a convex $n$-gon. For every integer $n \ge 4$, let $\cT_n$ denote the set of all triangulations of a convex $n$-gon, which has cardinality equal to the Catalan number $C_{n-2} = \frac{1}{n-1}\binom{2n-4}{n-2}$. We show that every pairwise intersecting family $\cF \subseteq \cT_n$ (meaning every two triangulations in $\cF$ share at least one diagonal) satisfies $|\cF| \le C_{n-3}$, and equality holds if and only if $\cF$ consists of all triangulations containing a single fixed ear (a diagonal cutting off one triangle).
+
+The proof reduces the conjecture by strong induction on the set of allowed shared diagonals to the ear-intersecting case previously formalized and registered as Palomar entry \texttt{PALOMAR-2026-12-06-000008}. At each inductive step, we eliminate a shortest non-ear allowed diagonal $f$ of span $s \ge 3$ by constructing outcome families that meet on the remaining allowed diagonals and whose weighted average size over adjacent pairs of ear positions along the shorter arc of~$f$ is at least that of the original family. Non-negativity of this weighted average reduces to a purely combinatorial cut inequality on stable subsets of $\{1,\dots,s-1\}$ weighted by ear-record Catalan counts. For $3 \le s \le 12$, the cut inequality is established by finite kernel-checked transfer certificates covering all $605$ stable records (which already suffices for all $4 \le n \le 25$). For $s \ge 13$, we introduce an exchange cancellation identity, express the ear-record counts through monic Chebyshev polynomials of the second kind and nonnegative half-line lattice walks, and decompose the resulting bilinear form into local gap inequalities proved by explicit finite interval certificates for gap lengths $L \le 13$ and an inductive detour-path trimming argument for $L \ge 14$. Theorem~\ref{thm:main}, together with the ear-intersecting base theorem and all finite certificates, is machine-checked in Lean~4 following the same proof architecture and using only the standard axioms.
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} Primary 05D05; Secondary 05A15, 68V20.
+
+\section{Introduction}\label{sec:intro}
+
+Let $n \ge 4$ be an integer, and label the vertices of a convex $n$-gon cyclically by $\Z/n\Z = \{0, 1, \dots, n-1\}$. A \emph{diagonal} (or \emph{chord}) is an unordered pair of non-adjacent vertices $\{u,v\}$; its \emph{span} is the cyclic distance $\spanlen(\{u,v\}) = \min((v-u)\bmod n,\,(u-v)\bmod n) \in \{2,\dots,\lfloor n/2 \rfloor\}$. A diagonal of span~$2$ is called an \emph{ear}; if $v \equiv u+2 \pmod n$, the ear $\{u,v\}$ cuts off the triangle $\{u, u+1, u+2\}$ with \emph{ear tip} $u+1$. Two diagonals \emph{cross} if their endpoints strictly alternate in cyclic order. A \emph{triangulation} of the $n$-gon is a maximal set of pairwise non-crossing diagonals, equivalently a set of $n-3$ pairwise non-crossing diagonals. Let $\cT_n$ denote the set of all triangulations of the $n$-gon, so $|\cT_n| = C_{n-2}$, where $C_m = \frac{1}{m+1}\binom{2m}{m}$ is the $m$-th Catalan number (by convention, $\cT_3 = \{\emptyset\}$ consists of the unique empty triangulation of a triangle, with $|\cT_3| = C_1 = 1$).
+
+A family $\cF \subseteq \cT_n$ is \emph{intersecting} if any two distinct triangulations $T, T' \in \cF$ share at least one diagonal, i.e., $T \cap T' \neq \emptyset$. For any diagonal $d$, the \emph{star} centered at $d$ is $\cE_d = \{T \in \cT_n : d \in T\}$. When $d$ is an ear, deleting the cut-off triangle identifies $\cE_d$ with $\cT_{n-1}$, so $|\cE_d| = C_{n-3}$; we call $\cE_d$ a \emph{full ear star}. By contrast, any diagonal $d$ of span $s \ge 3$ splits the $n$-gon into an $(s+1)$-gon and an $(n-s+1)$-gon, so $|\cE_d| = C_{s-1} C_{n-s-1} < C_{n-3}$ (Lemma~\ref{lem:non-ear-star}).
+
+Motivated by the Erd\H{o}s--Ko--Rado theorem~\cite{ErdosKoRado1961}, Gil Kalai asked on MathOverflow in~2012~\cite{Kalai2012MO} (noting that Karen Meagher had independently raised the same question) whether every intersecting family of triangulations of a convex $n$-gon has size at most $C_{n-3}$, matching the size of a full ear star. Leader and Tan~\cite{LeaderTan2026} studied intersecting families of triangulations and focused on \emph{ear-intersecting} families (where every two triangulations share an ear), proving, for $n \ge 6$, the finite upper bound $|\cF| \le C_{n-3} + C_{n-5} = (\tfrac{17}{16} + o(1)) C_{n-3}$ in the ear-intersecting setting and posing the exact ear-intersecting bound $|\cF| \le C_{n-3}$ as their main open problem. In the present paper, we resolve the general Kalai--Meagher conjecture completely, establishing both the sharp upper bound $|\cF| \le C_{n-3}$ and the classification of extremal families for all $n \ge 4$.
+
+\begin{theorem}[Kalai--Meagher Conjecture]\label{thm:main}
+Let $n \ge 4$ and let $\cF \subseteq \cT_n$ be an intersecting family of triangulations of a convex $n$-gon. Then
+\[
+  |\cF| \le C_{n-3},
+\]
+and equality holds if and only if $\cF = \cE_e$ for some ear $e$ of the $n$-gon.
+\end{theorem}
+
+Our proof builds directly on the ear-intersecting case, where every pair of distinct triangulations in $\cF$ is assumed to share an ear. That base theorem was previously proved and formally verified in Lean~4 using discrete ear-avoidance Catalan weights, ear-compression and left-shifting, cross-intersection inequalities, and Kruskal--Katona shadow bounds~\cite{Tanaka2026Palomar}:
+
+\begin{theorem}[Ear-intersecting base case~\cite{Tanaka2026Palomar}]\label{thm:ear-base}
+Let $n \ge 4$ and let $\cF \subseteq \cT_n$ be a family such that every two distinct triangulations $T, T' \in \cF$ share an ear. Then $|\cF| \le C_{n-3}$, with equality if and only if $\cF = \cE_e$ for some ear~$e$.
+\end{theorem}
+
+\subsection{Overview of the proof}
+
+To pass from arbitrary shared diagonals to shared ears, we work with families $\cF \subseteq \cT_n$ that \emph{meet on} a subset $E$ of diagonals containing all ears (written $\cF$ \emph{meets on} $E$, meaning $T \cap T' \cap E \neq \emptyset$ for all distinct $T, T' \in \cF$). We prove by strong induction on $|E|$ that whenever $\cF$ meets on $E$ and $|\cF| \ge C_{n-3}$, $\cF$ must be a full ear star. When $E$ consists solely of ears, this is Theorem~\ref{thm:ear-base}.
+
+If $E$ contains a non-ear diagonal, choose $f \in E$ of minimum span $s \ge 3$ and rotate the $n$-gon so that $f = \{0,s\}$. Because $f$ is shortest among non-ears in $E$, every diagonal in $E \setminus \{f\}$ that does not cross $f$ and has an endpoint in $I_s = \{1,\dots,s-1\}$ must be an ear at some tip in $I_s$. Thus the restriction of a triangulation $T \ni f$ to its allowed diagonals other than $f$ is completely determined by its \emph{exterior} $W = \ext_f(T)$ (the chords of $T$ avoiding $I_s$ and distinct from $f$) and its \emph{ear record} $S = \rec_f(T) \subseteq I_s$ (the set of ear tips of $T$ in $I_s$). Adjacent ear chords cross, so $S$ is a \emph{stable} subset of $I_s$.
+
+Call a triangulation $A \in \cF$ containing $f$ \emph{marked} if $A$ has a partner $B \in \cF \setminus \{A\}$ with $A \cap B \cap E = \{f\}$. For each exterior $W$ and record $S$, removing the requirement $f \in T$ enlarges the class of completions of $(W,S)$ from size $u_s(S)$ to size $w_s(S)$ (counts of triangulations of an $(s+1)$-gon and an $(s+2)$-gon with ear-tip set~$S$ on $I_s$). For every ordered pair $(i,j) \in I_s^2$ with $|i-j|=1$, we form a new family $\cF_{i,j}$ by retaining all unmarked triangulations in $\cF$, keeping only those marked triangulations whose record $S$ satisfies either $i \in S$ or $j \in \exits_s(M_W, S)$ (an admissible ear addition leaving the marked set $M_W$), and replacing each kept class by its enlarged completion class of size $w_s(S)$. Every $\cF_{i,j}$ meets on $E \setminus \{f\}$ (Theorem~\ref{thm:outcome-valid}).
+
+Averaging $|\cF_{i,j}|$ against an explicit positive ticket distribution on adjacent pairs $(i,j)$ reduces the inequality $\max_{i,j} |\cF_{i,j}| \ge |\cF|$ to a purely local \emph{cut inequality} (Definition~\ref{def:path-bound}) depending only on the span~$s$ and an arbitrary set $M$ of stable records in~$I_s$. When $|\cF| \ge C_{n-3}$, the inductive hypothesis forces every $\cF_{i,j}$ to have size at most $C_{n-3} \le |\cF|$, whence equality holds for every $(i,j)$ and every $\cF_{i,j}$ is a full ear star. A short separating-triangulation argument using chords crossing $f$ at two distinct exterior endpoints shows that all $\cF_{i,j}$ share the same ear center, forcing $\cF$ itself to be that full ear star (Theorem~\ref{thm:common-star}).
+
+The remainder of the paper proves the cut inequality for every $s \ge 3$:
+\begin{enumerate}
+  \item For $3 \le s \le 12$, the cut inequality is established by finite kernel-checked transfer certificates covering all $605$ stable records (Section~\ref{sec:certificates}). Because every diagonal of an $n$-gon has span at most $\lfloor n/2 \rfloor$, this already proves Theorem~\ref{thm:main} for all $4 \le n \le 25$ (Remark~\ref{rem:through-25}).
+  \item For $s \ge 13$, an \emph{exchange cancellation identity} (Theorem~\ref{thm:cancellation}) rewrites the weighted excess sum as a sum of edge differences along single-ear insertions $S \to S \cup \{i\}$ with explicit coefficients $X_s(S,i)$.
+  \item Using monic Chebyshev polynomials $K_g(X)$ of the second kind and half-line lattice walks $W_m(h,j)$, we prove that $u_s(S)$ and the move counts $V_s(S,i) = u_s(S \cup \{i\})$ form exact \emph{walk profiles} on each maximal unused interval (gap) of $S$, and that $w_s(S) \ge 3 u_s(S)$ for all $s \ge 13$ (Section~\ref{sec:chebyshev}).
+  \item Decomposing the global cancellation sum by maximal gaps of $S$ and charging boundary-adjacent transitions injectively to interior gap comparisons reduces the cut inequality to a local interval inequality $\mathrm{GapBound}(e, L, R)$ depending only on the gap length $L$ and boundary type $e \in \{\text{whole}, \text{one}, \text{tight}, \text{inner}\}$ (Section~\ref{sec:gaps}).
+  \item For $L \le 13$, $\mathrm{GapBound}$ and an auxiliary interior bound $\mathrm{Middle}$ (for $L \in \{12,13\}$) are established by $479$ finite linear-combination certificates checked in the Lean kernel (Section~\ref{sec:certificates}). For $L \ge 14$, both $\mathrm{Middle}$ and $\mathrm{GapBound}$ are proved uniformly by induction on $L$ using edge-disjoint detour paths and total-positivity walk ratios (Section~\ref{sec:gaps}).
+\end{enumerate}
+
+Section~\ref{sec:lean} documents the complete Lean~4 formalization, the exact module closure and axiom audit, and the formalization trust boundary.
+
+\section{Ear records, Catalan counts, and the cut inequality}\label{sec:records}
+
+We first record the strict inequality showing that non-ear stars are strictly smaller than ear stars.
+
+\begin{lemma}\label{lem:non-ear-star}
+For every integer $n \ge 4$ and every non-ear diagonal $f$ of span $s \in \{3, \dots, \lfloor n/2 \rfloor\}$,
+\[
+  |\cE_f| \;=\; C_{s-1} C_{n-s-1} \;<\; C_{n-3}.
+\]
+\end{lemma}
+
+\begin{proof}
+Splitting the $n$-gon along $f$ yields an $(s+1)$-gon and an $(n-s+1)$-gon whose triangulations can be chosen independently, so $|\cE_f| = C_{s-1} C_{n-s-1}$. Since $C_0 = 1$, $C_1 = 1$, and $C_{k+1}/C_k = \frac{4k+2}{k+2} = 4 - \frac{6}{k+2}$ is strictly increasing in $k \ge 0$, for any integers $a, b \ge 2$ we have
+\[
+  \frac{C_a C_b}{C_{a+b-1}}
+  \;=\; \frac{C_a / C_1}{C_{a+b-1} / C_b}
+  \;=\; \prod_{j=1}^{a-1} \frac{C_{j+1}/C_j}{C_{b+j}/C_{b+j-1}} \;<\; 1,
+\]
+because $j < b+j-1$ for every $1 \le j \le a-1$ (as $b \ge 2$). Applying this with $a = s-1 \ge 2$ and $b = n-s-1 \ge 2$ (since $s \le n/2$ implies $n-s \ge s \ge 3$) gives $C_{s-1} C_{n-s-1} < C_{n-3}$.
+\end{proof}
+
+Fix an integer $s \ge 3$, and set $I_s = \{1, 2, \dots, s-1\}$. Two integers $i, j \in \N$ are \emph{adjacent}, written $\Adj(i,j)$, if $|i-j| = 1$.
+
+\begin{definition}[Stable records and moves]
+A subset $S \subseteq I_s$ is a \emph{stable record} (or simply a \emph{record}) if no two elements of $S$ are adjacent, i.e., $i \in S \implies i+1 \notin S$. Let $\cR_s$ denote the set of all stable records in $I_s$. Note that $|\cR_s| = F_{s+1}$, the $(s+1)$-st Fibonacci number ($F_1=F_2=1$, $F_4=3$, $F_{13}=233$).
+
+For $S \in \cR_s$, the set of \emph{admissible moves} is
+\[
+  \moves_s(S) \;=\; \{i \in I_s \setminus S : S \cup \{i\} \in \cR_s\}
+  \;=\; \{i \in I_s \setminus S : i-1 \notin S \text{ and } i+1 \notin S\}.
+\]
+For any family $M \subseteq \cR_s$ and $S \in \cR_s$, the set of \emph{exits} from $M$ at $S$ is
+\[
+  \exits_s(M, S) \;=\; \{i \in \moves_s(S) : S \cup \{i\} \notin M\}.
+\]
+\end{definition}
+
+For $r \ge s$, label the vertices of a convex $(r+1)$-gon by $\{0, 1, \dots, r\}$. For each $i \in I_s$, let $e_i$ be the ear $\{i-1, i+1\}$ with tip $i$. Given a triangulation $T \in \cT_{r+1}$, define its \emph{tip record} on $I_s$ by
+\[
+  \mathrm{tips}_s(T) \;=\; \{i \in I_s : e_i \in T\}.
+\]
+Because the ears $e_i$ and $e_{i+1}$ cross (their endpoints $i-1 < i < i+1 < i+2$ alternate in cyclic order), $\mathrm{tips}_s(T) \in \cR_s$ for every $T \in \cT_{r+1}$.
+
+\begin{definition}[Record counts $u_s$ and $w_s$]
+For $s \ge 3$ and $S \in \cR_s$, define
+\[
+  u_s(S) \;=\; \bigl|\{T \in \cT_{s+1} : \mathrm{tips}_s(T) = S\}\bigr|, \qquad
+  w_s(S) \;=\; \bigl|\{T \in \cT_{s+2} : \mathrm{tips}_s(T) = S\}\bigr|.
+\]
+\end{definition}
+
+Geometrically, if a diagonal $f = \{0,s\}$ splits a convex $n$-gon into the $(s+1)$-gon $\{0,1,\dots,s\}$ and an exterior $(n-s+1)$-gon whose triangle on the outside of $f$ has apex~$v_{\mathrm{out}}$, then the triangulations of the $n$-gon extending a fixed exterior triangulation $W$ and having ear record $S$ on $I_s$ correspond bijectively to triangulations of the $(s+1)$-gon $\{0,\dots,s\}$ with tip record $S$ when $f$ is present (there are $u_s(S)$ of them), and to triangulations of the $(s+2)$-gon $\{0,1,\dots,s,v_{\mathrm{out}}\}$ with tip record $S$ when $f$ is not required to be present (there are $w_s(S)$ of them).
+
+\begin{lemma}[Prescribed-ear upper sums]\label{lem:prescribed}
+For every $s \ge 3$ and every $D \in \cR_s$,
+\[
+  \sum_{\substack{S \in \cR_s \\ D \subseteq S}} u_s(S) \;=\; C_{s-1-|D|}
+  \qquad\text{and}\qquad
+  \sum_{\substack{S \in \cR_s \\ D \subseteq S}} w_s(S) \;=\; C_{s-|D|}.
+\]
+\end{lemma}
+
+\begin{proof}
+Let $r \in \{s, s+1\}$. Because $D$ is stable, the $|D|$ ears $\{e_i : i \in D\}$ are pairwise non-crossing in the $(r+1)$-gon. Cutting off the $|D|$ triangles at the tips in $D$ leaves a convex $(r+1-|D|)$-gon, whose triangulations are in bijection with $\{T \in \cT_{r+1} : \{e_i : i \in D\} \subseteq T\} = \{T \in \cT_{r+1} : D \subseteq \mathrm{tips}_s(T)\}$. There are $C_{r-1-|D|}$ such triangulations. Setting $r = s$ and $r = s+1$ yields the two identities.
+\end{proof}
+
+\begin{lemma}[Support of $u_s$]\label{lem:support}
+For every $s \ge 3$ and every $S \in \cR_s$, we have $u_s(S) > 0$ if and only if $S \neq \emptyset$.
+\end{lemma}
+
+\begin{proof}
+Every triangulation of a convex $(s+1)$-gon ($s \ge 3$) has at least two ear tips (corresponding to the leaves of its dual tree). Since $0$ and $s$ are adjacent along the boundary of the $(s+1)$-gon, their ears $\{s,1\}$ and $\{s-1,0\}$ cross each other for every $s \ge 3$. Hence at most one of $0$ and $s$ can be an ear tip, so at least one ear tip lies in $I_s = \{1,\dots,s-1\}$. Thus $u_s(S) > 0$ implies $S \neq \emptyset$.
+
+Conversely, suppose $S \in \cR_s$ is nonempty, and choose $i \in S$. Because $s \ge 3$ and $S$ is stable, at least one neighbor $j \in \{i-1, i+1\}$ lies in $I_s \setminus S$. Remove the vertices of $S$ from the $(s+1)$-gon by inserting the pairwise non-crossing ears $\{e_r : r \in S\}$, leaving a convex $m$-gon on $V = \{0,\dots,s\} \setminus S$ listed in increasing order as $v_0 < v_1 < \dots < v_{m-1}$ with $v_0 = 0$, $v_{m-1} = s$, and $j = v_k$ for some $1 \le k \le m-2$. Define a set $C$ of diagonals of the $m$-gon $V$ as follows:
+\begin{itemize}
+  \item If $k = 1$, let $C = \{\{v_0, v_r\} : 2 \le r \le m-2\}$.
+  \item If $k \ge 2$, let $C = \{\{v_r, v_{k+1}\} : 1 \le r < k\} \cup \{\{v_1, v_r\} : k+1 \le r \le m-2\}$.
+\end{itemize}
+Every diagonal in $C$ is a valid non-boundary chord of $V$ (noting $\{v_r, v_{k+1}\}$ has $r < k < k+1$, and $\{v_1, v_r\}$ has $r \ge k+1 \ge 3$ and $r \le m-2$), and the diagonals in $C$ are pairwise non-crossing: for $k=1$ they all share endpoint $v_0$; for $k \ge 2$ the first group shares endpoint $v_{k+1}$ inside $\{v_1,\dots,v_{k+1}\}$, the second group shares endpoint $v_1$ with upper endpoints $\ge k+1$, and no chord of the first group crosses any chord of the second group since $1 \le r < k < k+1 \le r'$. Moreover, every interior vertex $v_r \in V \setminus \{v_0, v_k, v_{m-1}\}$ is incident to a chord in $C$. Extending $C$ to a triangulation of $V$ and adjoining $\{e_r : r \in S\}$ produces a triangulation $T \in \cT_{s+1}$ in which every vertex of $I_s \setminus (S \cup \{j\})$ has an incident chord in $T$ and therefore cannot be an ear tip. Finally, $j$ is adjacent in the $(s+1)$-gon to $i \in S$, so $e_j$ crosses $e_i \in T$ and hence $e_j \notin T$. Thus $\mathrm{tips}_s(T) = S$ and $u_s(S) > 0$.
+\end{proof}
+
+We now define the position weights and the cut inequality.
+
+\begin{definition}[Weights, excess, and $\mathrm{PathBound}$]\label{def:path-bound}
+For $s \ge 3$, define the weight function $p_s : I_s \to \Z$ by
+\[
+  p_s(i) \;=\; \begin{cases}
+    3, & i \in \{1, s-1\},\\
+    4, & 2 \le i \le s-2,
+  \end{cases}
+\]
+and set $P_s = \sum_{i \in I_s} p_s(i) = 4s - 6$. For $S \in \cR_s$, define
+\[
+  \mass_s(S) \;=\; \sum_{i \in S} p_s(i), \qquad
+  \excess_s(S) \;=\; P_s u_s(S) - \mass_s(S) w_s(S).
+\]
+We say that the \emph{cut inequality} $\mathrm{PathBound}(s)$ holds if for every subset $M \subseteq \cR_s$,
+\begin{equation}\label{eq:path-bound}
+  3 \sum_{S \in M} \excess_s(S)
+  \;\le\; c_s \sum_{S \in M} |\exits_s(M, S)|\, w_s(S),
+  \qquad\text{where}\quad
+  c_s = \begin{cases}
+    6, & s \le 12,\\
+    8, & s \ge 13.
+  \end{cases}
+\end{equation}
+\end{definition}
+
+By Lemma~\ref{lem:prescribed}, the total excess always sums to zero:
+\[
+  \sum_{S \in \cR_s} \excess_s(S)
+  \;=\; P_s \sum_{S \in \cR_s} u_s(S) - \sum_{i \in I_s} p_s(i) \sum_{\substack{S \in \cR_s \\ i \in S}} w_s(S)
+  \;=\; P_s C_{s-1} - P_s C_{s-1} \;=\; 0.
+\]
+For example, at $s = 4$ (where $P_4 = 10$ with $p_4 = (3,4,3)$), direct enumeration of the $C_3 = 5$ triangulations of a pentagon and $C_4 = 14$ triangulations of a hexagon gives $(u_4, w_4, \excess_4)$ equal to $(0,1,0)$ at $\emptyset$, $(1,3,1)$ at $\{1\}$ and $\{3\}$, $(2,5,0)$ at $\{2\}$, and $(1,2,-2)$ at $\{1,3\}$, summing to $\sum u_4 = 5$, $\sum w_4 = 14$, and $\sum \excess_4 = 0$. The boundary weights $p_s(1)=p_s(s-1)=3$ and interior weights $p_s(i)=4$ are chosen specifically to match the exchange cancellation identity in Section~\ref{sec:cancellation}.
+
+\section{Geometric reduction: eliminating the shortest non-ear diagonal}\label{sec:reduction}
+
+For any subset $E$ of diagonals of the convex $n$-gon ($n \ge 4$), say that a family $\cF \subseteq \cT_n$ \emph{meets on} $E$ if for every two distinct $A, B \in \cF$ there exists $d \in E \cap A \cap B$. Say that $E$ is \emph{sharp} if every family $\cF \subseteq \cT_n$ that meets on $E$ and satisfies $|\cF| \ge C_{n-3}$ is a full ear star. Notice that if every maximum-size family meeting on $E$ with size $\ge C_{n-3}$ is a full ear star, then $E$ is sharp: if $\cF$ meets on $E$ with $|\cF| \ge C_{n-3}$ and $\mathcal{G}$ is a maximum-size family meeting on $E$, then $|\mathcal{G}| \ge |\cF| \ge C_{n-3}$, so $\mathcal{G}$ is a full ear star of size $C_{n-3}$, forcing $|\cF| = |\mathcal{G}|$ and hence $\cF$ itself is maximum and therefore a full ear star.
+
+Throughout this section, fix $n \ge 4$, a diagonal set $E$ containing all ears, a maximum-size family $\cF \subseteq \cT_n$ meeting on $E$, and a non-ear diagonal $f \in E$ of minimum span $s = \spanlen(f) \ge 3$ among all non-ears in $E$. By cyclic rotation, assume without loss of generality that $f = \{0, s\}$.
+
+\begin{lemma}[Short-side chords in $E$]\label{lem:short-side-ear}
+Let $d \in E \setminus \{f\}$ be a diagonal that does not cross $f$ and has at least one endpoint in $I_s = \{1,\dots,s-1\}$. Then $d$ is an ear $e_i = \{i-1, i+1\}$ for some $i \in I_s$.
+\end{lemma}
+
+\begin{proof}
+Since $d$ does not cross $f = \{0,s\}$ and has an endpoint in $\{1,\dots,s-1\}$, both endpoints of $d$ lie in $\{0,1,\dots,s\}$. Write $d = \{u,v\}$ with $0 \le u < v \le s$. Because $d \neq f$, we have $v - u < s$, so $\spanlen(d) \le v - u < s$. By minimality of $s = \spanlen(f)$ among non-ears in $E$, the diagonal $d$ must be an ear, so $v - u = 2$ and $d = e_{u+1}$ with $u+1 \in I_s$.
+\end{proof}
+
+For any $T \in \cT_n$, define its \emph{exterior} and \emph{record} relative to $f = \{0,s\}$ by
+\[
+  \ext(T) \;=\; \{d \in T : d \neq f \text{ and } d \cap I_s = \emptyset\}, \qquad
+  \rec(T) \;=\; \{i \in I_s : e_i \in T\} \in \cR_s.
+\]
+If $f \in T$, then by Lemma~\ref{lem:short-side-ear} the set $(T \cap E) \setminus \{f\}$ is completely determined by $\ext(T)$ and $\rec(T)$: a diagonal $d \in E \setminus \{f\}$ belongs to $T$ if and only if either $d \in \ext(T)$ or $d = e_i$ for some $i \in \rec(T)$.
+
+Let $\mathcal{W} = \{\ext(T) : T \in \cF,\, f \in T\}$. For $W \in \mathcal{W}$ and $S \in \cR_s$, define the \emph{original} and \emph{enlarged} completion classes
+\begin{align*}
+  \mathrm{Orig}(W, S) &\;=\; \{T \in \cT_n : f \in T,\; \ext(T) = W,\; \rec(T) = S\},\\
+  \mathrm{Enl}(W, S) &\;=\; \{T \in \cT_n : W \subseteq T,\; \rec(T) = S\}.
+\end{align*}
+Since any $W \in \mathcal{W}$ is a triangulation of the exterior $(n-s+1)$-gon $\{s, s+1, \dots, n-1, 0\}$, every chord of $T \in \mathrm{Enl}(W, S)$ lying outside $I_s$ (and distinct from $f$) already belongs to $W$, so $\ext(T) = W$ and $\mathrm{Orig}(W, S) = \{T \in \mathrm{Enl}(W, S) : f \in T\}$.
+
+\begin{lemma}[Filling counts]\label{lem:filling-counts}
+For every $W \in \mathcal{W}$ and every $S \in \cR_s$,
+\[
+  |\mathrm{Orig}(W, S)| \;=\; u_s(S) \qquad\text{and}\qquad |\mathrm{Enl}(W, S)| \;=\; w_s(S).
+\]
+\end{lemma}
+
+\begin{proof}
+Because $W \in \mathcal{W}$ triangulates the exterior $(n-s+1)$-gon $\{s, s+1, \dots, n-1, 0\}$, there is a unique vertex $v_{\mathrm{out}} \in \{s+1, \dots, n-1\}$ forming a triangle $\{0, s, v_{\mathrm{out}}\}$ on the exterior side of $f = \{0,s\}$ in $W$. Every triangulation $T \in \mathrm{Enl}(W, S)$ is uniquely determined by $W$ together with its remaining chords, all of which must lie inside the convex $(s+2)$-gon $P^+ = \{0, 1, \dots, s, v_{\mathrm{out}}\}$ (any chord from $I_s$ to a vertex outside $P^+$ would cross one of the two boundary edges $\{0, v_{\mathrm{out}}\}, \{s, v_{\mathrm{out}}\}$ of that exterior triangle, which are either polygon sides or chords of $W$). Identifying $P^+$ cyclically with $\{0, 1, \dots, s, s+1\}$ via $v_{\mathrm{out}} \mapsto s+1$ preserves cyclic order and all ears $e_i$ ($i \in I_s$), giving a bijection between $\mathrm{Enl}(W, S)$ and $\{T' \in \cT_{s+2} : \mathrm{tips}_s(T') = S\}$, so $|\mathrm{Enl}(W, S)| = w_s(S)$. Restricting to $T \ni f$ corresponds to triangulating the $(s+1)$-gon $\{0, 1, \dots, s\}$ with tip record $S$, giving $|\mathrm{Orig}(W, S)| = u_s(S)$.
+\end{proof}
+
+We now classify triangulations in $\cF$ according to whether $f$ is indispensable for meeting some other member of $\cF$.
+
+\begin{definition}[Partners and marked triangulations]
+Two triangulations $A, B \in \cT_n$ are \emph{partners} if $A \neq B$, $f \in A \cap B$, and $A \cap B \cap E = \{f\}$. A triangulation $A \in \cF$ is \emph{marked} if there exists $B \in \cF$ such that $A$ and $B$ are partners. For each $W \in \mathcal{W}$, define the set of marked records at $W$:
+\[
+  M_W \;=\; \{\rec(T) : T \in \cF,\; T \text{ is marked},\; \ext(T) = W\} \;\subseteq\; \cR_s.
+\]
+\end{definition}
+
+The maximality of $\cF$ enforces strong structural closure properties on $\mathrm{Orig}(W, S)$ and $\mathrm{Enl}(W, S)$.
+
+\begin{lemma}[Maximality closure]\label{lem:maximality-closure}
+Let $A \in \cF$ with $f \in A$, and set $W = \ext(A)$ and $S = \rec(A)$.
+\begin{enumerate}
+  \item[\textnormal{(i)}] (\emph{Monotonicity in records}) For every $R \in \cR_s$ with $S \subseteq R$, we have $\mathrm{Orig}(W, R) \subseteq \cF$.
+  \item[\textnormal{(ii)}] (\emph{Marking is constant on original classes}) If $B \in \mathrm{Orig}(W, S)$, then $B \in \cF$, and $B$ is marked if and only if $A$ is marked.
+  \item[\textnormal{(iii)}] (\emph{Partners contain exit tips}) Suppose $A$ and $B \in \cF$ are partners, and let $j \in \exits_s(M_W, S)$. Then $j \in \rec(B)$.
+  \item[\textnormal{(iv)}] (\emph{Enlarged non-$f$ triangulations are outside $\cF$}) If $A$ is marked and $T \in \mathrm{Enl}(W, S)$ satisfies $f \notin T$, then $T \notin \cF$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Let $B \in \mathrm{Orig}(W, R)$. For any $T \in \cF$, if $f \in T$ then $f \in B \cap T \cap E$. If $f \notin T$, then $T \neq A$, so $A$ and $T$ share some $d \in E \setminus \{f\}$. Because $f \in A$, Lemma~\ref{lem:short-side-ear} implies that $d \in W$ or $d = e_i$ with $i \in S \subseteq R$; in either case $d \in B$. Thus $\cF \cup \{B\}$ meets on $E$, and maximality of $\cF$ gives $B \in \cF$.
+
+(ii) By~(i), $B \in \cF$. Suppose $A$ is marked with partner $C \in \cF$. Note that $S \neq \emptyset$ by Lemma~\ref{lem:support} (since $u_s(S) = |\mathrm{Orig}(W,S)| \ge 1$). Choosing $i \in S$, we have $e_i \in A \cap B$, whereas $e_i \notin C$ (otherwise $e_i \in A \cap C \cap E = \{f\}$, contradicting $e_i \neq f$), so $B \neq C$. Any $d \in B \cap C \cap (E \setminus \{f\})$ lies in $W \cup \{e_i : i \in S\} \subseteq A$, contradicting $A \cap C \cap E = \{f\}$. Thus $C$ is also a partner of $B$, so $B$ is marked. Symmetry gives the converse.
+
+(iii) Since $j \in \exits_s(M_W, S)$, the record $R = S \cup \{j\}$ lies in $\cR_s \setminus M_W$ and is nonempty, so $u_s(R) > 0$ by Lemma~\ref{lem:support}. By Lemma~\ref{lem:filling-counts} and~(i), there exists $T \in \mathrm{Orig}(W, R) \subseteq \cF$. Suppose for contradiction that $j \notin \rec(B)$, i.e., $e_j \notin B$. Then $T \neq B$ (since $e_j \in T$). If $T$ and $B$ shared some $d \in E \setminus \{f\}$, then by Lemma~\ref{lem:short-side-ear} either $d \in W \subseteq A$ or $d = e_i$ for some $i \in S \cup \{j\}$; since $e_j \notin B$, we must have $i \in S$ and hence $d \in A$, contradicting $A \cap B \cap E = \{f\}$. Therefore $T$ and $B$ are partners, so $T$ is marked and $R = \rec(T) \in M_W$, contradicting $j \in \exits_s(M_W, S)$.
+
+(iv) Suppose for contradiction that $T \in \cF$, and let $C \in \cF$ be a partner of $A$. Since $f \notin T$ and $f \in C$, we have $T \neq C$, so there exists $d \in T \cap C \cap E$, necessarily $d \neq f$. Because $d, f \in C$, the chords $d$ and $f$ do not cross. If $d$ has an endpoint in $I_s$, then Lemma~\ref{lem:short-side-ear} yields $d = e_i$ for some $i \in \rec(T) = S$, so $d \in A$. If $d$ has no endpoint in $I_s$, then $d$ lies in the exterior $(n-s+1)$-gon triangulated by $W \subseteq T$, forcing $d \in W \subseteq A$. Either way $d \in A \cap C \cap E = \{f\}$, contradicting $d \neq f$.
+\end{proof}
+
+Now let $\cC_s = \{(i,j) \in I_s \times I_s : |i-j| = 1\}$ be the set of ordered adjacent pairs in $I_s$. For each $(i,j) \in \cC_s$, define the \emph{keep predicate} on $M \subseteq \cR_s$ and $S \in \cR_s$ by
+\[
+  \mathrm{keep}_s(M, (i,j), S) \;\Longleftrightarrow\; i \in S \;\lor\; j \in \exits_s(M, S).
+\]
+Notice that the two disjuncts are mutually exclusive: since $|i-j| = 1$, if $j \in \exits_s(M,S)$ then $S \cup \{j\} \in \cR_s$, so $i \notin S$.
+
+Define the set of \emph{chosen} marked triangulations and the \emph{outcome} family for $(i,j) \in \cC_s$:
+\begin{align*}
+  \mathrm{Chosen}(i,j) &\;=\; \{A \in \cF : A \text{ is marked and } \mathrm{keep}_s(M_{\ext(A)}, (i,j), \rec(A))\},\\
+  \cF_{i,j} &\;=\; \{T \in \cF : T \text{ is unmarked}\} \;\cup\; \bigcup_{A \in \mathrm{Chosen}(i,j)} \mathrm{Enl}(\ext(A), \rec(A)).
+\end{align*}
+
+\begin{theorem}[Validity of every outcome family]\label{thm:outcome-valid}
+For every $(i,j) \in \cC_s$, the family $\cF_{i,j}$ meets on $E \setminus \{f\}$.
+\end{theorem}
+
+\begin{proof}
+First we check that no two $A, B \in \mathrm{Chosen}(i,j)$ are partners. Suppose $A, B \in \mathrm{Chosen}(i,j)$ were partners. Because $i \in \rec(A)$ implies $j \notin \rec(A)$ (by stability) and $j \in \exits_s(M_{\ext(A)}, \rec(A))$ also implies $j \notin \rec(A)$, we have $j \notin \rec(A)$ and similarly $j \notin \rec(B)$. If $i \in \rec(A)$ and $i \in \rec(B)$, then $e_i \in A \cap B \cap (E \setminus \{f\})$, contradicting that $A, B$ are partners. Otherwise at least one of $A, B$ satisfies the second disjunct—say $j \in \exits_s(M_{\ext(A)}, \rec(A))$—and Lemma~\ref{lem:maximality-closure}(iii) forces $j \in \rec(B)$, a contradiction.
+
+Now let $T, U \in \cF_{i,j}$ be distinct. Each of $T, U$ comes from a source $A, B \in \cF$: either $A = T$ is unmarked, or $A \in \mathrm{Chosen}(i,j)$ and $T \in \mathrm{Enl}(\ext(A), \rec(A))$ (and similarly for $U, B$). In both cases, every diagonal $d \in A \cap (E \setminus \{f\})$ also belongs to $T$ (by Lemma~\ref{lem:short-side-ear} when $f \in A$). If $A = B$, then $A$ cannot be unmarked (since $T \neq U$), so $A \in \mathrm{Chosen}(i,j)$ is marked and thus $f \in A$; by Lemma~\ref{lem:support}, $\rec(A) \neq \emptyset$, and any $k \in \rec(A)$ gives $e_k \in T \cap U \cap (E \setminus \{f\})$. If $A \neq B$, then $A$ and $B$ are not partners (if either is unmarked, it has no partner; if both are in $\mathrm{Chosen}(i,j)$, we just ruled out partnership). Since $\cF$ meets on $E$, $A$ and $B$ must share some $d \in E \setminus \{f\}$, which is retained in both $T$ and $U$.
+\end{proof}
+
+Next we compare $|\cF_{i,j}|$ with $|\cF|$ via a weighted average over $\cC_s$. Define the integer \emph{ticket weight} $\omega_s : \cC_s \to \Z_{>0}$ by
+\[
+  \omega_s(i,j) \;=\; p_s(i) \cdot \begin{cases}
+    6, & i \in \{1, s-1\},\\
+    3, & i \notin \{1, s-1\} \text{ and } s = 4,\\
+    4, & i \notin \{1, s-1\},\; s \neq 4,\text{ and } j \in \{1, s-1\},\\
+    2, & i \in \{2, s-2\},\; s \neq 4,\text{ and } j \notin \{1, s-1\},\\
+    3, & \text{otherwise}.
+  \end{cases}
+\]
+
+\begin{lemma}[Ticket marginals]\label{lem:ticket-marginals}
+For every $s \ge 3$ and every $i \in I_s$,
+\[
+  \sum_{\substack{j \in I_s \\ |i-j|=1}} \omega_s(i,j) \;=\; 6 p_s(i)
+  \qquad\text{and}\qquad
+  \sum_{\substack{j \in I_s \\ |i-j|=1}} \omega_s(j,i) \;\ge\; 2 c_s \;=\; \begin{cases}
+    12, & 3 \le s \le 12,\\
+    16, & s \ge 13.
+  \end{cases}
+\]
+In particular, $\sum_{(i,j) \in \cC_s} \omega_s(i,j) = 6 P_s$.
+\end{lemma}
+
+\begin{proof}
+For the first marginal: if $i \in \{1, s-1\}$, $i$ has a unique neighbor $j \in I_s$ and $\omega_s(i,j) = 6 p_s(i)$. If $2 \le i \le s-2$, then $i$ has two neighbors $i-1, i+1 \in I_s$: when $s=4$ ($i=2$), both give $3 p_4(2)$ (sum $6 p_4(2)$); when $s \ge 5$ and $i \in \{2, s-2\}$, one neighbor is an endpoint (factor $4$) and the other is interior (factor $2$), summing to $6 p_s(i)$; when $3 \le i \le s-3$, both neighbors give factor $3$, summing to $6 p_s(i)$.
+
+For the second marginal: if $s = 3$, the sole neighbor of $i \in \{1,2\}$ gives $3 \cdot 6 = 18 \ge 12$. If $s = 4$, $i \in \{1,3\}$ gets $\omega_4(2,i) = 4 \cdot 3 = 12$ and $i=2$ gets $18 + 18 = 36 \ge 12$. If $s \ge 5$: for $i \in \{1, s-1\}$, the sole neighbor is $2$ or $s-2$, giving $4 \cdot 4 = 16$; for $i \in \{2, s-2\}$, one neighbor is an endpoint giving $3 \cdot 6 = 18$ alone; for $3 \le i \le s-3$, both neighbors are interior with factors in $\{2,3\}$, giving at least $4 \cdot 2 + 4 \cdot 2 = 16$. Summing the first marginal over $i \in I_s$ gives $\sum_{(i,j) \in \cC_s} \omega_s(i,j) = 6 P_s$.
+\end{proof}
+
+\begin{proposition}[Weighted average inequality]\label{prop:weighted-average}
+If $\mathrm{PathBound}(s)$ holds, then
+\[
+  6 P_s |\cF| \;=\; \sum_{(i,j) \in \cC_s} \omega_s(i,j) |\cF|
+  \;\le\; \sum_{(i,j) \in \cC_s} \omega_s(i,j) |\cF_{i,j}|.
+\]
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:maximality-closure}(ii), the marked triangulations in $\cF$ partition into the disjoint classes $\mathrm{Orig}(W, S)$ over $W \in \mathcal{W}$ and $S \in M_W$. By Lemma~\ref{lem:maximality-closure}(ii) and~(iv), the enlarged classes $\mathrm{Enl}(W, S)$ for $W \in \mathcal{W}$ and $S \in M_W$ with $\mathrm{keep}_s(M_W, (i,j), S)$ are pairwise disjoint (because $T \in \mathrm{Enl}(W,S)$ determines $\ext(T) = W$ and $\rec(T) = S$) and disjoint from the unmarked triangulations in $\cF$. Applying Lemma~\ref{lem:filling-counts},
+\[
+  |\cF_{i,j}| - |\cF| \;=\; \sum_{W \in \mathcal{W}} \left(
+    \sum_{\substack{S \in M_W \\ \mathrm{keep}_s(M_W, (i,j), S)}} w_s(S)
+    \;-\; \sum_{S \in M_W} u_s(S)
+  \right).
+\]
+Fix $W \in \mathcal{W}$ and $S \in M_W$. Because the two disjuncts $i \in S$ and $j \in \exits_s(M_W, S)$ in $\mathrm{keep}_s(M_W, (i,j), S)$ are mutually exclusive, Lemma~\ref{lem:ticket-marginals} gives
+\[
+  \sum_{\substack{(i,j) \in \cC_s \\ \mathrm{keep}_s(M_W, (i,j), S)}} \omega_s(i,j)
+  \;\ge\; 6 \mass_s(S) + 2 c_s |\exits_s(M_W, S)|.
+\]
+Multiplying by $w_s(S)$, summing over $S \in M_W$, and using $\sum_{(i,j) \in \cC_s} \omega_s(i,j) = 6 P_s$, we obtain
+\begin{align*}
+  &\sum_{(i,j) \in \cC_s} \omega_s(i,j) \left(
+    \sum_{\substack{S \in M_W \\ \mathrm{keep}_s(M_W, (i,j), S)}} w_s(S)
+    - \sum_{S \in M_W} u_s(S)
+  \right)\\
+  &\qquad\ge\; \sum_{S \in M_W} \bigl(6 \mass_s(S) + 2 c_s |\exits_s(M_W, S)|\bigr) w_s(S) - 6 P_s \sum_{S \in M_W} u_s(S)\\
+  &\qquad=\; 2\left(c_s \sum_{S \in M_W} |\exits_s(M_W, S)| w_s(S) - 3 \sum_{S \in M_W} \excess_s(S)\right) \;\ge\; 0,
+\end{align*}
+where the final inequality is $\mathrm{PathBound}(s)$ applied to $M_W$. Summing over $W \in \mathcal{W}$ yields the claim.
+\end{proof}
+
+\begin{theorem}[Uniqueness of the common ear star]\label{thm:common-star}
+Assume $\mathrm{PathBound}(s)$ holds, $|\cF| \ge C_{n-3}$, and $E \setminus \{f\}$ is sharp. Then $\cF$ is a full ear star.
+\end{theorem}
+
+\begin{proof}
+For every $(i,j) \in \cC_s$, Theorem~\ref{thm:outcome-valid} shows that $\cF_{i,j}$ meets on $E \setminus \{f\}$. If $|\cF_{i,j}| > |\cF|$, then $|\cF_{i,j}| > C_{n-3}$, so sharpness of $E \setminus \{f\}$ would force $\cF_{i,j}$ to be a full ear star of size $C_{n-3}$, contradiction. Thus $|\cF_{i,j}| \le |\cF|$ for all $(i,j) \in \cC_s$. Because $\omega_s(i,j) > 0$ everywhere, Proposition~\ref{prop:weighted-average} forces $|\cF_{i,j}| = |\cF| \ge C_{n-3}$ for every $(i,j) \in \cC_s$, and by sharpness of $E \setminus \{f\}$ each $\cF_{i,j}$ is a full ear star $\cE_{\eta_{i,j}}$ for some ear $\eta_{i,j}$.
+
+If $\cF$ has no marked triangulations, then $\cF_{i,j} = \cF$ for any $(i,j) \in \cC_s$ (which is nonempty since $s \ge 3$), so $\cF = \cE_{\eta_{i,j}}$ is immediately a full ear star. Assume therefore that $\cF$ contains at least one marked triangulation.
+
+We first establish two non-crossing properties of the ear centers $\eta_{i,j}$:
+\begin{enumerate}
+  \item \emph{No two centers cross each other.} Because $f$ is a non-ear, Lemma~\ref{lem:non-ear-star} gives $|\cE_f| < C_{n-3} \le |\cF|$, so there exists $T_0 \in \cF$ with $f \notin T_0$. Since every marked triangulation contains $f$, $T_0$ is unmarked and thus belongs to $\cF_{i,j} = \cE_{\eta_{i,j}}$ for every $(i,j) \in \cC_s$. Hence $\eta_{i,j} \in T_0$ for all $(i,j) \in \cC_s$, so no two centers $\eta_{i,j}$ and $\eta_{i',j'}$ cross.
+  \item \emph{No center crosses $f$.} For every $(i,j) \in \cC_s$, the set $\mathrm{Chosen}(i,j)$ is nonempty: otherwise $\cF_{i,j}$ would be the set of unmarked triangulations in $\cF$, which is a proper subset of $\cF$ (as $\cF$ contains a marked triangulation), contradicting $|\cF_{i,j}| = |\cF|$. Picking $A \in \mathrm{Chosen}(i,j)$, we have $f \in A$ (since $A$ is marked) and $A \in \mathrm{Orig}(\ext(A), \rec(A)) \subseteq \mathrm{Enl}(\ext(A), \rec(A)) \subseteq \cF_{i,j} = \cE_{\eta_{i,j}}$, so $\eta_{i,j} \in A$. Because $A$ is a triangulation containing both $\eta_{i,j}$ and $f$, $\eta_{i,j}$ does not cross~$f$.
+\end{enumerate}
+
+We now claim that all centers $\eta_{i,j}$ are equal. Suppose for contradiction that $\eta = \eta_{i,j}$ and $\eta' = \eta_{i',j'}$ are distinct. Call a triangulation $U \in \cT_n$ a \emph{two-ends} triangulation if $U$ contains two chords crossing $f = \{0,s\}$ whose endpoints in $O_s = \{s+1,\dots,n-1\}$ are distinct. No triangulation $U \in \mathrm{Enl}(\ext(A), \rec(A))$ (with $f \in A$) can be two-ends: in the exterior triangulation $\ext(A)$, the unique triangle on the outside of $f$ has a single apex $v_{\mathrm{out}} \in O_s$, so every chord crossing $f$ without crossing $\ext(A)$ must terminate at $v_{\mathrm{out}}$. Consequently, if a two-ends triangulation $U$ belongs to some $\cF_{i,j} = \cE_{\eta_{i,j}}$, it cannot come from any enlarged class; it must be an unmarked triangulation in $\cF$, and therefore $U$ belongs to \emph{every} $\cF_{i',j'}$.
+
+Let $t_1, t_2 \in \{0,1,\dots,n-1\}$ be the ear tips of $\eta$ and $\eta'$ respectively. Since $s \ge 3$ and $n - s \ge s \ge 3$ (so $n \ge 6$), a chord crosses an ear if and only if one of its endpoints is the ear's tip. Because neither $\eta$ nor $\eta'$ crosses $f = \{0,s\}$, we have $t_1, t_2 \notin \{0, s\}$, i.e., $t_1, t_2 \in I_s \cup O_s$. Because $\eta \neq \eta'$ and $\eta, \eta'$ do not cross each other, we have $t_1 \neq t_2$ and $|t_1 - t_2| \neq 1$.
+
+We construct a triple $(x, y, z)$ with $x \in I_s$, distinct $y, z \in O_s$, $t_1 \notin \{x, y, z\}$, and $t_2 \in \{x, y, z\}$, possibly after swapping the roles of $(\eta, t_1)$ and $(\eta', t_2)$:
+\begin{itemize}
+  \item First, if $n = s + 3$ and $t_1 > s$, swap $(\eta, t_1)$ with $(\eta', t_2)$. Since $|O_s| = n - s - 1 = 2$ (namely $O_s = \{s+1, s+2\}$) and $t_1, t_2$ are distinct and non-adjacent, we cannot also have $t_2 > s$; hence after this optional swap we always have $n > s + 3$ (so $|O_s| \ge 3$) or $t_1 \le s$ (so $t_1 \notin O_s$).
+  \item Choose $x \in I_s \setminus \{t_1\}$ by taking $x = t_2$ if $t_2 \in I_s$, and otherwise picking $x \in \{1, 2\} \setminus \{t_1\}$ (possible since $s \ge 3$ gives $\{1,2\} \subseteq I_s$).
+  \item Choose $y \in O_s \setminus \{t_1\}$ by taking $y = t_2$ if $t_2 \in O_s$, and otherwise picking $y \in \{s+1, s+2\} \setminus \{t_1\}$ (possible since $n - s \ge 3$ gives $\{s+1, s+2\} \subseteq O_s$).
+  \item Choose $z \in O_s \setminus \{t_1, y\}$: if $t_1 \notin O_s$ then $|O_s \setminus \{t_1, y\}| = |O_s| - 1 \ge 1$; if $t_1 \in O_s$ then $n > s + 3$, so $|O_s| \ge 3$ and $|O_s \setminus \{t_1, y\}| \ge 1$.
+\end{itemize}
+Consider the two chords $c_1 = \{x, y\}$ and $c_2 = \{x, z\}$. Both cross $f$ (as $x \in I_s$ and $y, z \in O_s$), have distinct exterior endpoints $y \neq z$, and do not cross each other (they share endpoint $x$). Neither $c_1$ nor $c_2$ has $t_1$ as an endpoint, so neither crosses $\eta$. Hence $\{\eta, c_1, c_2\}$ is pairwise non-crossing and extends to a two-ends triangulation $U \in \cT_n$ containing $\eta$. On the other hand, $t_2 \in \{x, y, z\}$ is an endpoint of at least one of $c_1, c_2$, so that chord crosses $\eta'$ and forces $\eta' \notin U$. Thus $U \in \cE_{\eta} \setminus \cE_{\eta'}$ (or $\cE_{\eta'} \setminus \cE_{\eta}$ if we swapped), contradicting that every two-ends triangulation in one outcome family lies in all of them.
+
+This contradiction proves that all $\cF_{i,j}$ equal a single full ear star $\cE_\eta$. Finally, every $A \in \cF$ belongs to $\bigcup_{(i,j) \in \cC_s} \cF_{i,j}$: unmarked triangulations belong to every $\cF_{i,j}$, and any marked $A \in \cF$ has $\rec(A) \neq \emptyset$ by Lemma~\ref{lem:support}, so picking $i \in \rec(A)$ and any neighbor $j \in I_s$ puts $A \in \mathrm{Orig}(\ext(A), \rec(A)) \subseteq \mathrm{Enl}(\ext(A), \rec(A)) \subseteq \cF_{i,j}$. Hence $\cF \subseteq \cE_\eta$; since $|\cF| \ge C_{n-3} = |\cE_\eta|$, we conclude $\cF = \cE_\eta$.
+\end{proof}
+
+\begin{corollary}[Reduction to $\mathrm{PathBound}$]\label{cor:reduction}
+Let $n \ge 4$ and let $E$ be a set of diagonals of the $n$-gon containing all ears. If $\mathrm{PathBound}(\spanlen(f))$ holds for every non-ear $f \in E$, then $E$ is sharp.
+\end{corollary}
+
+\begin{proof}
+By strong induction on $|E|$. If $E$ contains no non-ear, then $E$ is the set of all ears, which is sharp by Theorem~\ref{thm:ear-base}. Otherwise, pick a non-ear $f \in E$ of minimum span; by the induction hypothesis, $E \setminus \{f\}$ is sharp, and Theorem~\ref{thm:common-star} implies that every maximum-size family meeting on $E$ with size $\ge C_{n-3}$ is a full ear star, whence $E$ is sharp.
+\end{proof}
+
+\begin{remark}\label{rem:through-25}
+Every diagonal of a convex $n$-gon has span at most $\lfloor n/2 \rfloor$. Consequently, proving $\mathrm{PathBound}(s)$ for $3 \le s \le 12$ (Section~\ref{sec:certificates}) already implies Theorem~\ref{thm:main} for all $4 \le n \le 25$ via Corollary~\ref{cor:reduction}.
+\end{remark}
+
+\section{Exchange cancellation identity}\label{sec:cancellation}
+
+To prove $\mathrm{PathBound}(s)$ for $s \ge 13$, we reformulate the linear functional $h \mapsto \sum_{S \in \cR_s} \excess_s(S) h(S)$ as a sum of edge differences $h(S) - h(S \cup \{i\})$ over admissible moves $i \in \moves_s(S)$.
+
+For $S \in \cR_s$ and $i \in I_s$, define the \emph{forcing map}
+\[
+  \phi_i(S) \;=\; \{i\} \cup \{k \in S : \neg \Adj(i, k)\} \;\in\; \cR_s,
+\]
+which inserts $i$ after erasing any neighbors of $i$ in $S$. For adjacent $i, j \in I_s$, define the \emph{outside restriction}
+\[
+  \mathrm{out}_{i,j}(S) \;=\; \{k \in S : k \notin \{i, j\} \text{ and } \neg \Adj(i,k) \text{ and } \neg \Adj(j,k)\} \;\in\; \cR_s.
+\]
+
+\begin{lemma}[Forcing fibers and adjacent-swap symmetry]\label{lem:forcing-swap}
+Let $s \ge 3$ and $i \in I_s$.
+\begin{enumerate}
+  \item[\textnormal{(i)}] For every $T \in \cR_s$ with $i \in T$,
+  \[
+    \sum_{\substack{S \in \cR_s \\ \phi_i(S) = T}} u_s(S) \;=\; w_s(T).
+  \]
+  \item[\textnormal{(ii)}] For every $j \in I_s$ with $|i-j|=1$ and every $D \in \cR_s$,
+  \[
+    \sum_{\substack{S \in \cR_s,\, i \in S \\ \mathrm{out}_{i,j}(S) = D}} u_s(S)
+    \;=\; \sum_{\substack{S \in \cR_s,\, j \in S \\ \mathrm{out}_{i,j}(S) = D}} u_s(S).
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Both identities are proved by Möbius inversion on the inclusion poset of stable records via Lemma~\ref{lem:prescribed}.
+
+For~(i), fix $T \in \cR_s$ with $i \in T$, and let $D \in \cR_s$ satisfy $i \in D$. A record $S \in \cR_s$ satisfies $D \subseteq \phi_i(S)$ if and only if $D \setminus \{i\} \subseteq S$ (since $i \in D$ and $D$ is stable, no element of $D \setminus \{i\}$ is adjacent to~$i$). Therefore, by Lemma~\ref{lem:prescribed},
+\[
+  \sum_{\substack{T \in \cR_s \\ D \subseteq T}} \sum_{\substack{S \in \cR_s \\ \phi_i(S) = T}} u_s(S)
+  \;=\; \sum_{\substack{S \in \cR_s \\ D \setminus \{i\} \subseteq S}} u_s(S)
+  \;=\; C_{s-1 - (|D|-1)} \;=\; C_{s - |D|}
+  \;=\; \sum_{\substack{T \in \cR_s \\ D \subseteq T}} w_s(T).
+\]
+By downward induction on $|D|$ (Möbius inversion on $\{T \in \cR_s : i \in T\}$), the two inner functions agree for every $T \ni i$.
+
+For~(ii), let $\mathcal{U}_{i,j} = \{D \in \cR_s : \mathrm{out}_{i,j}(D) = D\}$. For any $U \in \mathcal{U}_{i,j}$, a record $S \in \cR_s$ with $i \in S$ satisfies $U \subseteq \mathrm{out}_{i,j}(S)$ if and only if $U \cup \{i\} \subseteq S$, because $U$ contains no element equal or adjacent to $i$ or $j$. By Lemma~\ref{lem:prescribed},
+\[
+  \sum_{\substack{D \in \mathcal{U}_{i,j} \\ U \subseteq D}} \sum_{\substack{S \in \cR_s,\, i \in S \\ \mathrm{out}_{i,j}(S) = D}} u_s(S)
+  \;=\; \sum_{\substack{S \in \cR_s \\ U \cup \{i\} \subseteq S}} u_s(S)
+  \;=\; C_{s-1-(|U|+1)}.
+\]
+The right-hand side is symmetric in $i$ and $j$; Möbius inversion on $\mathcal{U}_{i,j}$ yields~(ii).
+\end{proof}
+
+Define the \emph{move count} $V_s(S,i)$ and the \emph{edge coefficient} $X_s(S,i)$ for $S \in \cR_s$ and $i \in I_s$ by
+\[
+  V_s(S, i) \;=\; \begin{cases}
+    u_s(S \cup \{i\}), & i \in \moves_s(S),\\
+    0, & \text{otherwise},
+  \end{cases}
+\]
+and
+\begin{equation}\label{eq:X-def}
+  X_s(S, i) \;=\; p_s(i) u_s(S) + \sum_{\substack{j \in I_s \\ |i-j|=1}} \Bigl((p_s(i)-2) V_s(S, j) - (p_s(j)-2) V_s(S, i)\Bigr).
+\end{equation}
+
+\begin{theorem}[Exchange cancellation identity]\label{thm:cancellation}
+For every $s \ge 3$ and every function $h : \cR_s \to \Z$,
+\begin{equation}\label{eq:cancellation}
+  \sum_{S \in \cR_s} \excess_s(S)\, h(S)
+  \;=\; \sum_{S \in \cR_s} \sum_{i \in \moves_s(S)} X_s(S, i)\,\bigl(h(S) - h(S \cup \{i\})\bigr).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Extend $h$ by $0$ to arbitrary subsets of $I_s$ outside $\cR_s$ so that every expression below is well-defined even where multiplied by a zero indicator. By Lemma~\ref{lem:forcing-swap}(i), summing over fibers of $\phi_i$ gives $\sum_{S \in \cR_s} u_s(S) h(\phi_i(S)) = \sum_{T \ni i} w_s(T) h(T)$. Weighting by $p_s(i)$ and summing over $i \in I_s$ gives
+\[
+  \sum_{S \in \cR_s} \excess_s(S) h(S)
+  \;=\; \sum_{i \in I_s} \sum_{S \in \cR_s} p_s(i) u_s(S) \bigl(h(S) - h(\phi_i(S))\bigr).
+\]
+For each $(S,i)$, let $B(S,i) = \{j \in S : |i-j| = 1\}$ be the set of neighbors of $i$ blocking insertion of $i$ into $S$; thus $|B(S,i)| \in \{0,1,2\}$. We claim that for every $S \in \cR_s$ and $i \in I_s$,
+\begin{align}\label{eq:force-route}
+  p_s(i)\bigl(h(S) - h(\phi_i(S))\bigr)
+  &\;=\; \mathbf{1}_{i \in \moves_s(S)}\, p_s(i)\bigl(h(S) - h(S \cup \{i\})\bigr) \nonumber\\
+  &\quad + \sum_{j \in B(S,i)} \Bigl[
+    (p_s(i)-2)\bigl(h(S) - h(S \setminus \{j\})\bigr) \nonumber\\
+  &\qquad\quad + \mathbf{1}_{i \in \moves_s(S \setminus \{j\})}\, (p_s(i)-2)\bigl(h(S \setminus \{j\}) - h((S \setminus \{j\}) \cup \{i\})\bigr) \nonumber\\
+  &\qquad\quad + 2\bigl(h(\mathrm{out}_{i,j}(S) \cup \{j\}) - h(\mathrm{out}_{i,j}(S) \cup \{i\})\bigr)
+  \Bigr].
+\end{align}
+Indeed, check the three cases for $B(S,i)$:
+\begin{itemize}
+  \item $B(S,i) = \emptyset$: if $i \in S$ then $\phi_i(S) = S$ and both sides vanish; if $i \notin S$ then $i \in \moves_s(S)$ and $\phi_i(S) = S \cup \{i\}$, matching identically.
+  \item $B(S,i) = \{j\}$: then $i \notin S$, $S \setminus \{j\} = \mathrm{out}_{i,j}(S)$, $i \in \moves_s(S \setminus \{j\})$, and $\phi_i(S) = (S \setminus \{j\}) \cup \{i\}$. The right-hand side telescopes to $(p_s(i)-2)(h(S) - h(\phi_i(S))) + 2(h(S) - h(\phi_i(S))) = p_s(i)(h(S) - h(\phi_i(S)))$.
+  \item $B(S,i) = \{i-1, i+1\}$: then $2 \le i \le s-2$, so $p_s(i) = 4$ and $p_s(i) - 2 = 2$. Moreover, $i \notin \moves_s(S)$ and $i \notin \moves_s(S \setminus \{j\})$ for both $j \in \{i-1,i+1\}$. Note that for $j = i-1$, $\mathrm{out}_{i,j}(S) = S \setminus \{i-1, i+1\}$ because $i-2 \notin S$ (by stability since $i-1 \in S$), so $\mathrm{out}_{i,j}(S) \cup \{i-1\} = S \setminus \{i+1\}$ and $\mathrm{out}_{i,j}(S) \cup \{i\} = \phi_i(S)$; symmetrically for $j = i+1$. Summing over $j \in \{i-1,i+1\}$ gives
+  \begin{align*}
+    &2\bigl(h(S) - h(S\setminus\{i-1\})\bigr) + 2\bigl(h(S\setminus\{i+1\}) - h(\phi_i(S))\bigr) \\
+    &\quad + 2\bigl(h(S) - h(S\setminus\{i+1\})\bigr) + 2\bigl(h(S\setminus\{i-1\}) - h(\phi_i(S))\bigr),
+  \end{align*}
+  which simplifies identically to $4(h(S) - h(\phi_i(S))) = p_s(i)(h(S) - h(\phi_i(S)))$.
+\end{itemize}
+
+Now multiply~\eqref{eq:force-route} by $u_s(S)$ and sum over $S \in \cR_s$ and $i \in I_s$. The third term inside the bracket contributes
+\[
+  \sum_{(i,j) \in \cC_s} \sum_{\substack{S \in \cR_s \\ j \in S}} 2 u_s(S)\bigl(h(\mathrm{out}_{i,j}(S) \cup \{j\}) - h(\mathrm{out}_{i,j}(S) \cup \{i\})\bigr),
+\]
+which vanishes identically because Lemma~\ref{lem:forcing-swap}(ii) shows that the inner sum for $(i,j)$ is the negative of the inner sum for $(j,i)$.
+
+In the remaining terms, reindex $(S, j)$ with $j \in B(S, i)$ via $T = S \setminus \{j\}$ (so $j \in \moves_s(T)$ and $S = T \cup \{j\}$, $u_s(S) = V_s(T, j)$):
+\begin{itemize}
+  \item The first term inside the bracket gives
+  \[
+    -\sum_{T \in \cR_s} \sum_{j \in \moves_s(T)} \sum_{\substack{i \in I_s \\ |i-j|=1}} (p_s(i)-2) V_s(T, j)\bigl(h(T) - h(T \cup \{j\})\bigr).
+  \]
+  \item The second term inside the bracket gives
+  \[
+    +\sum_{T \in \cR_s} \sum_{i \in \moves_s(T)} \sum_{\substack{j \in I_s \\ |j-i|=1}} (p_s(i)-2) V_s(T, j)\bigl(h(T) - h(T \cup \{i\})\bigr).
+  \]
+\end{itemize}
+Swapping the dummy names $i \leftrightarrow j$ in the first bullet and combining with the $\mathbf{1}_{i \in \moves_s(S)} p_s(i) u_s(S)$ term yields~\eqref{eq:cancellation}.
+\end{proof}
+
+Applying Theorem~\ref{thm:cancellation} to the indicator function $h = \mathbf{1}_M$ of a subset $M \subseteq \cR_s$ gives a direct handle on $\sum_{S \in M} \excess_s(S)$: an edge $(S, S \cup \{i\})$ contributes $+X_s(S,i)$ when $S \in M$ and $S \cup \{i\} \notin M$ (an exit), $-X_s(S,i)$ when $S \notin M$ and $S \cup \{i\} \in M$ (an entry), and $0$ otherwise.
+
+\section{Chebyshev block polynomials and lattice-walk profiles}\label{sec:chebyshev}
+
+To control the coefficients $X_s(S,i)$ uniformly for all $s \ge 13$, we compute $u_s(S)$ and $w_s(S)$ algebraically via monic Chebyshev polynomials of the second kind and half-line lattice walks.
+
+\subsection{Block polynomials and the walk model}
+
+Define the monic Chebyshev polynomials of the second kind $K_g(X) \in \Z[X]$ ($g \ge 0$) by
+\[
+  K_0(X) = 1, \qquad K_1(X) = X, \qquad K_{g+2}(X) = X K_{g+1}(X) - K_g(X).
+\]
+Equivalently, $K_g(2\cos\theta) = \frac{\sin((g+1)\theta)}{\sin\theta}$ for $\sin\theta \neq 0$ (extended continuously at $\theta \in \pi\Z$). Standard Clebsch--Gordan multiplication gives the fusion identity
+\begin{equation}\label{eq:fusion}
+  K_p(X) K_q(X) \;=\; \sum_{r=0}^{\min(p,q)} K_{p+q-2r}(X)
+  \qquad (p, q \ge 0).
+\end{equation}
+
+For any record $S \in \cR_s$, let $\mathrm{used}(S) = S \cup (S+1) \subseteq \{1,\dots,s\}$. Because $S$ is stable, each $i \in S$ uses the disjoint pair $\{i, i+1\}$, and the complement $\{1,\dots,s\} \setminus \mathrm{used}(S)$ decomposes into maximal contiguous runs (blocks) of unused integers. Define the \emph{record polynomial} $\Pi_s(S) \in \Z[X]$ recursively from left to right (starting at a base offset $a$ over length $m$, with $\Pi_s(S) = \mathrm{recordPoly}(0, s, S)$): if $m = 0$ it is $1$; if $S \cap \{a+1,\dots,a+m-1\} = \emptyset$ it is $K_m(X)$; otherwise let $k$ be the least element of $S$ in that interval, contributing a factor $K_{k-a-1}(X)$ for the unused run before $k$, and recurse on the remainder starting at $k+1$ of length $a+m-k-1$. Thus $\Pi_s(S)$ is the product of $K_g(X)$ over all maximal unused runs of length $g$ in $\{1,\dots,s\} \setminus \mathrm{used}(S)$.
+
+\begin{lemma}[Upper-sum identity for record polynomials]\label{lem:poly-upper}
+For every $s \ge 3$ and every $D \in \cR_s$,
+\[
+  \sum_{\substack{S \in \cR_s \\ D \subseteq S}} \Pi_s(S) \;=\; X^{s - 2|D|}.
+\]
+\end{lemma}
+
+\begin{proof}
+We prove the statement for general intervals of length $m$ by strong induction on $m$. When $D = \emptyset$, partitioning the stable subsets $S$ of $\{1,\dots,m-1\}$ according to whether $S = \emptyset$ (giving $K_m(X)$) or according to the least element $k = \min S \in \{1,\dots,m-1\}$ (leaving a prefix run of length $k-1$ and an arbitrary stable subset of the suffix of length $m-k-1$) expresses the sum by the induction hypothesis as $K_m(X) + \sum_{k=1}^{m-1} K_{k-1}(X) X^{m-k-1}$. This equals $X^m$ by induction using $K_m = X K_{m-1} - K_{m-2}$: indeed, $K_0 = 1$, $K_1 = X$, and for $m \ge 2$,
+\[
+  K_m + \sum_{k=1}^{m-1} K_{k-1} X^{m-k-1}
+  \;=\; (X K_{m-1} - K_{m-2}) + K_{m-2} + X \sum_{k=1}^{m-2} K_{k-1} X^{m-k-2}
+  \;=\; X \cdot X^{m-1} = X^m.
+\]
+When $D \neq \emptyset$, splitting at the smallest element $k \in D$ factors the sum into the independent prefix of length $k-1$ (empty $D$-part, summing to $X^{k-1}$) and suffix of length $m-k-1$ (containing $|D|-1$ elements of $D$, summing to $X^{m-k-1-2(|D|-1)}$), whose product is $X^{m-2|D|}$.
+\end{proof}
+
+Now define the half-line adjacency operator $A$ on functions $f : \N \to \Z$ by $(Af)(h) = f(h+1) + \mathbf{1}_{h>0} f(h-1)$. For $m, h, j \in \N$, let $W_m(h, j) = (A^m \delta_j)(h)$ be the number of length-$m$ nonnegative lattice walks from height $h$ to height~$j$ with steps $\pm 1$. Any polynomial $Q(X) = \sum_d c_d X^d \in \Z[X]$ acts on $\delta_j$ via $Q(A)$, yielding $\mathrm{val}(Q, h, j) = (Q(A)\delta_j)(h)$.
+
+\begin{lemma}[Walk-model representation of $u_s$ and $w_s$]\label{lem:walk-model}
+For every $s \ge 3$ and every $S \in \cR_s$,
+\begin{enumerate}
+  \item[\textnormal{(i)}] $W_{2r}(0, 0) = C_r$ for every $r \ge 0$, and $K_g(A)\delta_0 = \delta_g$ for every $g \ge 0$.
+  \item[\textnormal{(ii)}] $u_s(S) = \mathrm{val}(\Pi_s(S) X^{s-2}, 0, 0)$ and $w_s(S) = \mathrm{val}(\Pi_s(S) X^s, 0, 0)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) The walks of length $2r$ from $0$ to $0$ staying in $\N$ are Dyck paths of semilength $r$, counted by $C_r$. The identity $K_g(A)\delta_0 = \delta_g$ follows by induction on $g$: $K_0(A)\delta_0 = \delta_0$, $K_1(A)\delta_0 = A\delta_0 = \delta_1$, and $K_{g+2}(A)\delta_0 = A \delta_{g+1} - \delta_g = (\delta_{g+2} + \delta_g) - \delta_g = \delta_{g+2}$.
+
+(ii) For any $D \in \cR_s$, Lemma~\ref{lem:poly-upper} gives
+\[
+  \sum_{\substack{S \in \cR_s \\ D \subseteq S}} \mathrm{val}(\Pi_s(S) X^{s-2}, 0, 0)
+  = \mathrm{val}(X^{2s-2-2|D|}, 0, 0)
+  = W_{2(s-1-|D|)}(0,0)
+  = C_{s-1-|D|}
+  = \sum_{\substack{S \in \cR_s \\ D \subseteq S}} u_s(S),
+\]
+and replacing $X^{s-2}$ by $X^s$ similarly yields $C_{s-|D|} = \sum_{S \supseteq D} w_s(S)$. Möbius inversion on $\cR_s$ establishes both equalities.
+\end{proof}
+
+\subsection{Reflection formula, total positivity, and gap profiles}
+
+By the reflection principle, for $m, h, j \in \N$, $W_m(h, j) = 0$ if $m + h \not\equiv j \pmod 2$, and when $m + h \equiv j \pmod 2$,
+\[
+  W_m(h, j) \;=\; \binom{m}{(m+h-j)/2} - \binom{m}{(m-h-j)/2 - 1}
+\]
+(with $\binom{m}{k} = 0$ for $k < 0$ or $k > m$). At $h = 0$, whenever $j \le m$ and $m \equiv j \pmod 2$, this yields the ballot identity
+\begin{equation}\label{eq:ballot}
+  (m+1) W_m(0, j) \;=\; (j+1) \binom{m+1}{(m-j)/2}.
+\end{equation}
+Moreover, the walk kernel $W_m(h, j)$ satisfies the parity-restricted $2 \times 2$ total-positivity inequality: for all $h_1 \le h_2$ and $j_1 \le j_2$ with $j_1 \equiv j_2 \pmod 2$,
+\begin{equation}\label{eq:tp2}
+  W_m(h_1, j_1) W_m(h_2, j_2) \;\ge\; W_m(h_1, j_2) W_m(h_2, j_1).
+\end{equation}
+Indeed, \eqref{eq:tp2} follows by induction on $m$: at $m = 0$, if $j_1 < j_2$ then $h_1 = j_2$ and $h_2 = j_1$ cannot both hold since $h_1 \le h_2$, so the right-hand side vanishes; for the step $m \to m+1$ with $j_1 < j_2$, the parity condition gives $j_1 + 2 \le j_2$, so expanding $W_{m+1}(h, j) = W_m(h, j+1) + \mathbf{1}_{j>0} W_m(h, j-1)$ decomposes the $2 \times 2$ minor into two (if $j_1 = 0$) or four (if $j_1 > 0$) $2 \times 2$ minors at step~$m$ whose endpoints stay ordered and share the same parity, each nonnegative by the induction hypothesis. In particular, the ratio $W_m(h, j+2) / W_m(h, j)$ is non-decreasing in $h$ (where defined).
+
+\begin{definition}[Walk profiles and layers]
+For $m \in \N$, a function $R : \N \to \Z$ is an \emph{$m$-step walk profile}, written $\mathrm{Rows}(m, R)$, if there exist a finite set $H \subseteq \N$ and nonnegative integers $\alpha_h \ge 0$ ($h \in H$) such that
+\[
+  R(j) \;=\; \sum_{h \in H} \alpha_h W_m(h, j) \qquad \text{for all } j \in \N.
+\]
+For $L \ge 1$ and $i \in \{1, \dots, L\}$, define the \emph{layer sum}
+\[
+  \layers(L, R, i) \;=\; \sum_{r = 0}^{\min(i,\, L+1-i)-1} R(L - 1 - 2r).
+\]
+\end{definition}
+
+A \emph{gap} of $S \in \cR_s$ of length $L \ge 1$ at offset $a \in \{0, \dots, s-L-1\}$ is a maximal contiguous unused block $\{a+1, \dots, a+L+1\} \subseteq \{1,\dots,s\} \setminus \mathrm{used}(S)$ (meaning $a = 0$ or $a \in \mathrm{used}(S)$, and $a+L+1 = s$ or $a+L+2 \in \mathrm{used}(S)$). The $L$ positions $a+1, \dots, a+L$ are precisely the moves in $\moves_s(S)$ belonging to this gap.
+
+\begin{proposition}[Gap profile theorem]\label{prop:gap-profile}
+Let $s \ge 3$, $S \in \cR_s$, and suppose $\{a+1, \dots, a+L+1\}$ is a gap of $S$ of length $L \ge 1$. Let $Q \in \Z[X]$ be the product of $K_g(X)$ over all unused runs of $S$ \emph{other} than this gap, so $\Pi_s(S) = Q(X) K_{L+1}(X)$. Set $R(j) = \mathrm{val}(Q(X) X^{s-2}, 0, j)$. Then:
+\begin{enumerate}
+  \item[\textnormal{(i)}] $R$ is an $(s-2)$-step walk profile, i.e., $\mathrm{Rows}(s-2, R)$ holds.
+  \item[\textnormal{(ii)}] $u_s(S) = R(L+1)$.
+  \item[\textnormal{(iii)}] For every $i \in \{1, \dots, L\}$, $V_s(S, a+i) = u_s(S \cup \{a+i\}) = \layers(L, R, i)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) Repeated application of the fusion identity~\eqref{eq:fusion} expresses any product $Q(X) = \prod_r K_{g_r}(X)$ as a nonnegative integer linear combination $\sum_{h \in H} \alpha_h K_h(X)$ ($\alpha_h \ge 0$). Since $A$ is self-adjoint on $\ell^2(\N)$ and $K_h(A)\delta_0 = \delta_h$ by Lemma~\ref{lem:walk-model}(i), we have
+\[
+  R(j) \;=\; \langle Q(A) A^{s-2} \delta_j,\, \delta_0 \rangle
+  \;=\; \sum_{h \in H} \alpha_h \langle A^{s-2} \delta_j,\, \delta_h \rangle
+  \;=\; \sum_{h \in H} \alpha_h W_{s-2}(h, j),
+\]
+so $\mathrm{Rows}(s-2, R)$ holds. (Moreover, when $S = \emptyset$ and $L+1 = s$, $Q(X) = 1$, so $R(j) = W_{s-2}(0, j) = W_{L-1}(0, j)$ starts at height $h = 0$.)
+
+(ii) By Lemma~\ref{lem:walk-model}, $u_s(S) = \mathrm{val}(Q K_{L+1} X^{s-2}, 0, 0) = \langle Q(A) A^{s-2} \delta_{L+1}, \delta_0 \rangle = R(L+1)$.
+
+(iii) Inserting $a+i$ ($1 \le i \le L$) into $S$ removes $\{a+i, a+i+1\}$ from the unused block $\{a+1, \dots, a+L+1\}$, splitting it into two unused runs of lengths $i-1$ and $L-i$. Hence $\Pi_s(S \cup \{a+i\}) = Q(X) K_{i-1}(X) K_{L-i}(X)$. By the fusion identity~\eqref{eq:fusion},
+\[
+  K_{i-1}(X) K_{L-i}(X) \;=\; \sum_{r = 0}^{\min(i-1,\, L-i)} K_{L - 1 - 2r}(X)
+  \;=\; \sum_{r = 0}^{\min(i,\, L+1-i)-1} K_{L - 1 - 2r}(X).
+\]
+Applying $\mathrm{val}(\cdot\, Q X^{s-2}, 0, 0)$ yields $V_s(S, a+i) = \sum_{r=0}^{\min(i, L+1-i)-1} R(L-1-2r) = \layers(L, R, i)$.
+\end{proof}
+
+The same walk representation also yields the uniform expansion lower bound $w_s(S) \ge 3 u_s(S)$ for $s \ge 13$ (and indeed for all $s \ge 10$; the Lean formalization states it for $s \ge 13$, where it is used).
+
+\begin{proposition}[Expansion factor for $s \ge 13$]\label{prop:expansion}
+For every $s \ge 13$ and every $S \in \cR_s$,
+\[
+  w_s(S) \;\ge\; 3 u_s(S).
+\]
+\end{proposition}
+
+\begin{proof}
+Write $\Pi_s(S) = \sum_{h \in H} \alpha_h K_h(X)$ with $\alpha_h \ge 0$ via~\eqref{eq:fusion}. Notice that every $h$ appearing in the expansion satisfies $h \le \deg \Pi_s(S) = s - 2|S| \le s$. By Lemma~\ref{lem:walk-model},
+\[
+  u_s(S) \;=\; \sum_{h \in H} \alpha_h W_{s-2}(h, 0), \qquad
+  w_s(S) \;=\; \sum_{h \in H} \alpha_h W_s(h, 0).
+\]
+Since $\alpha_h \ge 0$, it suffices to show $W_s(h, 0) \ge 3 W_{s-2}(h, 0)$ for every $h \le s$. When $h \equiv s \pmod 2$ and $h \le s-2$ (otherwise $W_{s-2}(h, 0) = 0$), let $k = (s - 2 - h)/2 \ge 0$. By the ballot formula $(m+1) W_m(h, 0) = (h+1)\binom{m+1}{(m-h)/2}$ (using symmetry $W_m(h,0) = W_m(0,h)$),
+\[
+  \frac{W_s(h, 0)}{W_{s-2}(h, 0)}
+  \;=\; \frac{s-1}{s+1} \cdot \frac{\binom{s+1}{k+1}}{\binom{s-1}{k}}
+  \;=\; \frac{s(s-1)}{(k+1)(s-k)}
+  \;=\; \frac{4 s (s-1)}{(s - h)(s + h + 2)}.
+\]
+The denominator $(s-h)(s+h+2) = (s+1)^2 - (h+1)^2$ is maximized at $h = 0$ (or $h = 1$), where it is at most $(s+1)^2 - 1 = s(s+2)$. Therefore
+\[
+  \frac{W_s(h, 0)}{W_{s-2}(h, 0)} \;\ge\; \frac{4 s (s-1)}{s(s+2)} \;=\; \frac{4(s-1)}{s+2} \;\ge\; 3
+  \qquad \Longleftrightarrow \qquad 4s - 4 \ge 3s + 6 \;\Longleftrightarrow\; s \ge 10.
+\]
+In particular, $w_s(S) \ge 3 u_s(S)$ holds for all $s \ge 10$, and hence for all $s \ge 13$.
+\end{proof}
+
+\section{Gap decomposition and local interval inequalities}\label{sec:gaps}
+
+Throughout this section, assume $s \ge 13$. By Proposition~\ref{prop:expansion}, $w_s(S) \ge 3 u_s(S)$ for all $S \in \cR_s$. Consequently, to prove $\mathrm{PathBound}(s)$ for $s \ge 13$, namely
+\[
+  3 \sum_{S \in M} \excess_s(S) \;\le\; 8 \sum_{S \in M} |\exits_s(M,S)|\, w_s(S),
+\]
+it suffices to prove the stronger inequality
+\begin{equation}\label{eq:u-bound}
+  \sum_{S \in M} \excess_s(S) \;\le\; 8 \sum_{S \in M} |\exits_s(M, S)|\, u_s(S).
+\end{equation}
+
+Fix $M \subseteq \cR_s$ and let $h = \mathbf{1}_M$. Applying Theorem~\ref{thm:cancellation}, the left-hand side of~\eqref{eq:u-bound} equals
+\[
+  \sum_{S \in \cR_s} \sum_{i \in \moves_s(S)} X_s(S, i)\bigl(h(S) - h(S \cup \{i\})\bigr).
+\]
+Splitting $X_s(S,i) = 4 u_s(S) + (X_s(S,i) - 4 u_s(S))$, note that the $4 u_s(S)$ term contributes $+4 u_s(S)$ when $h(S) - h(S \cup \{i\}) = 1$ (an exit), $-4 u_s(S)$ when $h(S) - h(S \cup \{i\}) = -1$ (an entry), and $0$ otherwise. Grouping the remaining edges by the maximal gaps of $S$, we will show that every gap $g$ of $S$ absorbs its own $(X_s(S,i) - 4 u_s(S))$ fluctuation using (i) the remaining $4 u_s(S)$ budget on exits (plus the $+4 u_s(S)$ spare on entries) and (ii) a nonnegative pairwise comparison term charged injectively to exits and entries of neighboring records $S \cup \{i\}$.
+
+\subsection{The four boundary shapes and the local gap inequality}
+
+Every gap $g = \{a+1, \dots, a+L+1\}$ of $S \in \cR_s$ falls into one of four boundary shapes $e = \mathrm{shape}(s, a, L) \in \{\text{whole}, \text{one}, \text{tight}, \text{inner}\}$:
+\begin{itemize}
+  \item $\text{whole}$: $L + 1 = s$ (so $S = \emptyset$ and both ends are free);
+  \item $\text{one}$: exactly one boundary is free (i.e., $a = 0$ or $a + L + 1 = s$, with $L + 1 < s$); we orient the local index $k \in \{1,\dots,L\}$ so that local position~$1$ is the free end and local position~$L$ is the bordered end;
+  \item $\text{tight}$: both ends are bordered ($a > 0$ and $a + L + 1 < s$) and $s = L + 5$ (the minimal possible span for a two-sided bordered gap, since each bordering element of $S$ uses two positions and can sit at $1$ or $s-1$);
+  \item $\text{inner}$: both ends are bordered and $s \ge L + 6$.
+\end{itemize}
+
+For each shape $e$, Table~\ref{tab:shapes} lists the local weights $p_e(k) = p_s(\text{localPos}_k)$, the border-charge parameter $\tau_4(e)$, the pairwise comparison coefficient $\mathrm{pair}_4(e; i, j)$ (for $1 \le i < j \le L$ with $j \ge i+2$), and the minimum number of steps outside the gap, $\mathrm{outMin}(e)$.
+
+\begin{table}[ht]
+\centering
+\caption{Parameters for the four gap boundary shapes $e \in \{\text{whole}, \text{one}, \text{tight}, \text{inner}\}$.}\label{tab:shapes}
+\begin{tabular}{@{}lcccc@{}}
+\toprule
+Shape $e$ & Local weights $p_e(k)$ ($1 \le k \le L$) & $\tau_4(e)$ & $\mathrm{pair}_4(e; i, j)$ ($j \ge i+2$) & $\mathrm{outMin}(e)$ \\
+\midrule
+\text{whole} & $p_e(1)=p_e(L)=3$, else $4$ & $0$ & $6$ & $0$ \\
+\text{one}   & $p_e(1)=3$, else $4$ & $6$ & $3$ if $i=1$, else $4$ & $2$ \\
+\text{tight} & $4$ everywhere & $6$ & $4$ & $4$ \\
+\text{inner} & $4$ everywhere & $8$ & $4$ & $5$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Given a gap $g$ of shape $e$ and length $L$ with profile $R$ (so $u_s(S) = R(L+1)$ and $v(k) = \layers(L, R, k) = V_s(S, \text{localPos}_k)$), let $z(k) \in \{0,1\}$ denote the indicator of whether the edge from $S$ at local position $k$ crosses the boundary of $M$ (specifically, $z(k) = h(S) - h(S \cup \{\text{localPos}_k\})$ when $S \in M$, or $h(S \cup \{\text{localPos}_k\}) - h(S)$ when $S \notin M$). A direct algebraic calculation expanding~\eqref{eq:X-def} shows that multiplying $\sum_{k=1}^L (X_s(S, \text{localPos}_k) - 4 u_s(S)) z(k)$ by~$4$ gives the linear form
+\begin{align}\label{eq:gap-linear}
+  \mathrm{gapLinear}(e, L, R, z)
+  &\;=\; 4 \sum_{k=1}^L (p_e(k) - 4) R(L+1) z(k) \nonumber\\
+  &\quad + 4 \sum_{k=1}^{L-1} \bigl((p_e(k)-2) v(k+1) - (p_e(k+1)-2) v(k)\bigr) (z(k) - z(k+1)) \nonumber\\
+  &\quad - \mathbf{1}_{e \neq \text{whole}}\, 8 v(L) z(L) - \mathbf{1}_{e \in \{\text{tight}, \text{inner}\}}\, 8 v(1) z(1).
+\end{align}
+The last two terms arise from the bordering positions $0$ and $L+1$ outside the gap, where $p_s = 4$ and $V_s = 0$ (since a bordering position is blocked by an element of $S$).
+
+Define the pairwise comparison functional for any weight function $w(i,j)$ and binary vector $z : \{1,\dots,L\} \to \{0,1\}$ by
+\[
+  \pairSum(L, w, v, z) \;=\; \sum_{i=1}^L \sum_{j=i+2}^L w(i, j) \min\bigl(v(i),\, v(j)\bigr)\, |z(i) - z(j)|.
+\]
+
+\begin{definition}[Local gap inequality $\mathrm{GapBound}$]\label{def:gap-bound}
+For a shape $e$, length $L \ge 1$, and profile $R : \N \to \Z$, we say $\mathrm{GapBound}(e, L, R)$ holds if for every binary vector $z : \{1,\dots,L\} \to \{0,1\}$,
+\begin{equation}\label{eq:gap-bound}
+  \bigl|\mathrm{gapLinear}(e, L, R, z)\bigr|
+  \;\le\; (16 - \tau_4(e))\, R(L+1) \sum_{k=1}^L z(k)
+  \;+\; \pairSum\bigl(L, \mathrm{pair}_4(e), \layers(L, R), z\bigr).
+\end{equation}
+\end{definition}
+
+Let us verify how $\mathrm{GapBound}$ implies~\eqref{eq:u-bound} via an injective border-charging scheme.
+
+\begin{theorem}[Global cut inequality from $\mathrm{GapBound}$]\label{thm:global-from-gap}
+Let $s \ge 13$. If $\mathrm{GapBound}(\mathrm{shape}(s,a,L), L, R)$ holds for every gap $\{a+1,\dots,a+L+1\}$ of each $S \in \cR_s$ and its $(s-2)$-step profile $R$, then~\eqref{eq:u-bound}---and hence $\mathrm{PathBound}(s)$---holds.
+\end{theorem}
+
+\begin{proof}
+Fix $M \subseteq \cR_s$ and let $h = \mathbf{1}_M$. For each $S \in \cR_s$ and each gap $g = \{a+1,\dots,a+L+1\}$ of shape $e$, set $z_g(k) = |h(S) - h(S \cup \{\text{localPos}_k\})| \in \{0,1\}$. Then $h(S) - h(S \cup \{\text{localPos}_k\}) = \sigma(S) z_g(k)$, where $\sigma(S) = 1$ if $S \in M$ and $\sigma(S) = -1$ if $S \notin M$. Multiplying the decomposition $X_s(S, \text{localPos}_k) = 4 u_s(S) + (X_s(S, \text{localPos}_k) - 4 u_s(S))$ by~$4$, the contribution of gap $g$ to $4 \sum_{S \in M} \excess_s(S)$ equals
+\[
+  16 \sigma(S)\, u_s(S) \sum_{k=1}^L z_g(k) \;+\; \sigma(S)\,\mathrm{gapLinear}(e, L, R, z_g).
+\]
+Bounding $\sigma(S)\,\mathrm{gapLinear}(e, L, R, z_g) \le |\mathrm{gapLinear}(e, L, R, z_g)|$ by~\eqref{eq:gap-bound} (with $R(L+1) = u_s(S)$) yields the upper bound:
+\begin{itemize}
+  \item If $S \in M$: $(32 - \tau_4(e)) u_s(S) \sum_{k=1}^L z_g(k) + \pairSum(L, \mathrm{pair}_4(e), v, z_g)$.
+  \item If $S \notin M$: $-\tau_4(e) u_s(S) \sum_{k=1}^L z_g(k) + \pairSum(L, \mathrm{pair}_4(e), v, z_g)$.
+\end{itemize}
+Comparing with the target $32 u_s(S) \sum_{k=1}^L z_g(k)$ on exits (when $S \in M$) and $0$ on entries (when $S \notin M$), every gap $g$ retains a nonnegative \emph{border credit} of $\tau_4(e) u_s(S) \sum_{k=1}^L z_g(k)$ and needs to pay for $\pairSum(L, \mathrm{pair}_4(e), v, z_g)$.
+
+Consider any non-adjacent pair $1 \le i < j \le L$ ($j \ge i+2$) in gap $g$ of $S$ with $|z_g(i) - z_g(j)| = 1$. Let $p = \text{localPos}_i$ and $q = \text{localPos}_j$ be the corresponding global positions; since $|p-q| \ge 2$, the record $S \cup \{p, q\}$ is stable, and exactly one of $S \cup \{p\}$ and $S \cup \{q\}$ lies on the same side of $M$ as $S$, while the other lies on the opposite side. Orient $\{x, y\} = \{p, q\}$ so that $h(S \cup \{x\}) = h(S)$ and $h(S \cup \{y\}) \neq h(S)$. Examining $h(S \cup \{x, y\})$: if $h(S \cup \{x\}) \neq h(S \cup \{x, y\})$, set $(t, r) = (x, y)$; otherwise $h(S \cup \{x, y\}) = h(S \cup \{x\}) = h(S) \neq h(S \cup \{y\})$, so set $(t, r) = (y, x)$. In either case $\{t, r\} = \{p, q\}$, $T^* = S \cup \{t\}$ admits the boundary-crossing move $r \in \moves_s(T^*)$ with $T^* \cup \{r\} = S \cup \{p, q\}$, and $u_s(T^*) = V_s(S, t) \ge \min(V_s(S, p), V_s(S, q)) = \min(v(i), v(j))$.
+
+Crucially, in $T^* = S \cup \{t\}$, the newly inserted element $t$ creates a border immediately adjacent to the gap $g'$ of $T^*$ containing $r$:
+\begin{enumerate}
+  \item The map $(S, g, \{i, j\}) \mapsto (T^*, r, \text{side})$ is \emph{injective into} pairs consisting of a boundary-crossing move $(T^*, r)$ and one of the bordering elements of $T^*$ adjacent to the gap $g'$ of $T^*$ containing $r$. Indeed, given $T^*$ and the chosen border of the gap $g'$ containing $r$, the unique element $t \in T^*$ sitting immediately across that border recovers $S = T^* \setminus \{t\}$ uniquely, and $\{p, q\} = \{t, r\}$.
+  \item Each gap $g'$ of $T^*$ of shape $e'$ has $\mathrm{bord}(e')$ borders ($\mathrm{bord}(\text{whole}) = 0$, $\mathrm{bord}(\text{one}) = 1$, $\mathrm{bord}(\text{tight}) = \mathrm{bord}(\text{inner}) = 2$), and its border credit $\tau_4(e') u_s(T^*)$ per boundary-crossing move $r$ splits evenly across its $\mathrm{bord}(e')$ borders:
+  \[
+    \text{capacity per border}(e') \;=\; \frac{\tau_4(e')}{\mathrm{bord}(e')} \;=\; \begin{cases}
+      6, & e' = \text{one},\\
+      3, & e' = \text{tight},\\
+      4, & e' = \text{inner}.
+    \end{cases}
+  \]
+  \item Every charge $\mathrm{pair}_4(e; i, j) \min(v(i), v(j))$ fits within $\text{capacity per border}(e') \cdot u_s(T^*)$. Indeed:
+  \begin{itemize}
+    \item If $e = \text{whole}$, then $S = \emptyset$ and $T^* = \{t\}$ has only one element, so $g'$ cannot have two borders; thus $e' = \text{one}$, with border capacity $6 = \mathrm{pair}_4(\text{whole})$.
+    \item If $e \neq \text{whole}$, then $\mathrm{pair}_4(e; i, j) \le 4$. Whenever $e' \in \{\text{one}, \text{inner}\}$, the border capacity is $6$ or $4 \ge \mathrm{pair}_4(e; i, j)$. The only shape with border capacity $3$ is $e' = \text{tight}$, which has span $s = L' + 5$. For $T^* = S \cup \{t\}$ to produce a $\text{tight}$ gap of length $L'$, $T^*$ can have only two elements (sitting at $1$ and $s-1$) and $S = T^* \setminus \{t\}$ can have only one element, with $t \in \{1, s-1\}$ at the free end of a $\text{one}$-gap $g$. That forces $e = \text{one}$ and $i = 1$, where $\mathrm{pair}_4(\text{one}; 1, j) = 3 = \text{capacity}(\text{tight})$.
+  \end{itemize}
+\end{enumerate}
+Summing over all $S \in \cR_s$ and all gaps $g$, every $\pairSum$ term is paid for by the injective border credits, leaving $4 \sum_{S \in M} \excess_s(S) \le 32 \sum_{S \in M} |\exits_s(M, S)| u_s(S)$, which is~\eqref{eq:u-bound}.
+\end{proof}
+
+\subsection{Inductive proof of \texorpdfstring{$\mathrm{Middle}$}{Middle} and \texorpdfstring{$\mathrm{GapBound}$}{GapBound} for \texorpdfstring{$L \ge 14$}{L >= 14}}
+
+We first record a uniform walk-ratio inequality deduced from total positivity~\eqref{eq:tp2}.
+
+\begin{lemma}[Linear walk-ratio bound]\label{lem:walk-ratio-linear}
+Let $r \ge 0$, and let $R$ satisfy $\mathrm{Rows}(r, R)$. For every $j \ge 2$ and $k \ge 0$ with $j + 2k \le r + 1$,
+\begin{equation}\label{eq:walk-ratio-linear}
+  (k + 1) R(j - 2) \;\le\; (j + k - 1) R(j).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+By linearity over nonnegative combinations of rows $W_r(h, \cdot)$, it suffices to prove $(k+1) W_r(h, j-2) \le (j+k-1) W_r(h, j)$ for each $h \ge 0$ with $r + h \equiv j \pmod 2$ (otherwise both sides vanish). Let $\delta = h \bmod 2 \in \{0, 1\}$ and $t = r + \delta$. Since $W_r(1, \ell) = W_{r+1}(0, \ell)$ for every $\ell \ge 0$, we have $W_r(\delta, \ell) = W_t(0, \ell)$. Moreover $m := j + 2k \le t$: if $\delta = 1$ then $m \le r + 1 = t$, while if $\delta = 0$ then $j \equiv r \pmod 2$ so $j + 2k \neq r + 1$, forcing $m \le r = t$.
+
+By~\eqref{eq:tp2} applied to $\delta \le h$ and $j - 2 < j$ (with $j-2 \equiv j \pmod 2$), we have
+\[
+  W_r(h, j-2)\, W_t(0, j) \;\le\; W_r(h, j)\, W_t(0, j-2).
+\]
+Since $t \ge m \ge j$ and $t \equiv j \pmod 2$, $W_t(0, j) > 0$. By the ballot formula~\eqref{eq:ballot}, for any $x \ge j$ with $x \equiv j \pmod 2$,
+\[
+  \frac{W_x(0, j-2)}{W_x(0, j)}
+  \;=\; \frac{j - 1}{j + 1} \cdot \frac{\binom{x+1}{(x-j+2)/2}}{\binom{x+1}{(x-j)/2}}
+  \;=\; \frac{(j - 1)(x + j + 2)}{(j + 1)(x - j + 2)},
+\]
+which is decreasing in $x$ (as $(x+j+2)/(x-j+2) = 1 + 2j/(x-j+2)$). Evaluating at $x = t \ge m = j + 2k$ gives
+\[
+  \frac{W_t(0, j-2)}{W_t(0, j)}
+  \;\le\; \frac{(j - 1)(2j + 2k + 2)}{(j + 1)(2k + 2)}
+  \;=\; \frac{(j - 1)(j + k + 1)}{(j + 1)(k + 1)}
+  \;\le\; \frac{j + k - 1}{k + 1},
+\]
+because $(j+1)(j+k-1) - (j-1)(j+k+1) = 2k \ge 0$. Multiplying through yields $(k+1) W_r(h, j-2) \le (j+k-1) W_r(h, j)$.
+\end{proof}
+
+Moreover, because concatenating walks gives
+\[
+  W_m(h, j) \;=\; \sum_{h' \ge 0} W_{m-r}(h, h')\, W_r(h', j)
+  \qquad (0 \le r \le m),
+\]
+any profile satisfying $\mathrm{Rows}(m, R)$ also satisfies $\mathrm{Rows}(r, R)$ for every $0 \le r \le m$. Because the profile $R$ in Proposition~\ref{prop:gap-profile} satisfies $\mathrm{Rows}(m, R)$ with $m = s - 2 \ge \max(11, L - 1 + \mathrm{outMin}(e))$ (and $R(j) = W_{L-1}(0, j)$ when $e = \text{whole}$), we define the step-count thresholds
+\[
+  m_{\text{gap}}(e, L) \;=\; \max\bigl(11,\, L - 1 + \mathrm{outMin}(e)\bigr),
+  \qquad
+  m_{\text{mid}}(\ell, \text{whole}) \;=\; \begin{cases}
+    \ell + 1, & \text{whole} = \text{true},\\
+    \ell + 3, & \text{whole} = \text{false}.
+  \end{cases}
+\]
+We first establish an interior oscillation inequality $\mathrm{Middle}(\ell, \text{whole}, R)$ for all $\ell \ge 12$. A binary vector $z : \{1,\dots,\ell\} \to \{0,1\}$ is \emph{mixed} if it is not constant on $\{1,\dots,\ell\}$. Define
+\[
+  \mathrm{middleLinear}(\ell, z, R) \;=\; 8 \sum_{k=1}^{\ell-1} \bigl(\layers(\ell, R, k+1) - \layers(\ell, R, k)\bigr)\bigl(z(k) - z(k+1)\bigr).
+\]
+Set $c_{\text{mid}}(\text{true}) = 6$ and $c_{\text{mid}}(\text{false}) = 4$. We say $\mathrm{Middle}(\ell, \text{whole}, R)$ holds if for every mixed binary vector $z$ on $\{1,\dots,\ell\}$,
+\begin{equation}\label{eq:middle}
+  \bigl|\mathrm{middleLinear}(\ell, z, R)\bigr| + 8 R(\ell - 1)
+  \;\le\; \pairSum\bigl(\ell,\, c_{\text{mid}}(\text{whole}),\, \layers(\ell, R),\, z\bigr).
+\end{equation}
+
+\begin{lemma}[Detour paths and walk-ratio bound]\label{lem:detour-ratio}
+Let $\ell \ge 14$ and $c = c_{\text{mid}}(\text{whole}) \in \{4, 6\}$.
+\begin{enumerate}
+  \item[\textnormal{(i)}] (\emph{Walk ratio}) For every profile $R$ satisfying $\mathrm{Rows}(m_{\text{mid}}(\ell, \text{whole}), R)$,
+  \[
+    8 R(\ell - 3) \;\le\; c(\ell - 4) R(\ell - 1).
+  \]
+  \item[\textnormal{(ii)}] (\emph{Edge-disjoint detours}) For every binary vector $z$ on $\{1,\dots,\ell\}$, set $\delta = z(1) + z(\ell) - z(2) - z(\ell-1)$ and $E_{\text{comp}}(z) = \sum_{1 \le i < j \le \ell,\, j \ge i+2} |z(i) - z(j)|$. Then
+  \[
+    (\ell - 4) |\delta| \;\le\; E_{\text{comp}}(z).
+  \]
+  Moreover, if $z$ is mixed on $\{1,\dots,\ell\}$ then $E_{\text{comp}}(z) \ge \ell - 3$, and if $z$ is constant on $\{2,\dots,\ell-1\}$ while mixed on $\{1,\dots,\ell\}$ then $(\ell - 4)|\delta| + 2 \le E_{\text{comp}}(z)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Apply Lemma~\ref{lem:walk-ratio-linear} with $j = \ell - 1$. When $\text{whole} = \text{true}$ ($r = \ell + 1$, $c = 6$), taking $k = 1$ gives $2 R(\ell - 3) \le (\ell - 1) R(\ell - 1)$, whence $8 R(\ell - 3) \le 4(\ell - 1) R(\ell - 1) \le 6(\ell - 4) R(\ell - 1)$ since $\ell \ge 10$. When $\text{whole} = \text{false}$ ($r = \ell + 3$, $c = 4$), taking $k = 2$ gives $3 R(\ell - 3) \le \ell R(\ell - 1)$, whence $24 R(\ell - 3) \le 8\ell R(\ell - 1) \le 12(\ell - 4) R(\ell - 1)$ since $\ell \ge 12$.
+
+(ii) Define the two disjoint sets of comparison edges (all satisfying $j \ge i+2$)
+\begin{align*}
+  D_+ &\;=\; \{(1, \ell-1)\} \cup \{(1, k) : 4 \le k \le \ell-2\} \cup \{(k, \ell-1) : 3 \le k \le \ell-3\},\\
+  D_- &\;=\; \{(2, \ell)\} \cup \{(2, k) : 4 \le k \le \ell-2\} \cup \{(k, \ell) : 3 \le k \le \ell-3\},
+\end{align*}
+both disjoint from the three reserved comparison edges $E_0 = \{(1,\ell), (1,3), (\ell-2, \ell)\}$ (since $\ell \ge 6$). In the signed sums
+\begin{align*}
+  \sum_{(i,j) \in D_+} \bigl(z(i) - z(j)\bigr) &\;=\; (\ell - 4)\bigl(z(1) - z(\ell-1)\bigr) - \sum_{k=4}^{\ell-2} z(k) + \sum_{k=3}^{\ell-3} z(k),\\
+  \sum_{(i,j) \in D_-} \bigl(z(i) - z(j)\bigr) &\;=\; (\ell - 4)\bigl(z(2) - z(\ell)\bigr) - \sum_{k=4}^{\ell-2} z(k) + \sum_{k=3}^{\ell-3} z(k),
+\end{align*}
+the intermediate sums cancel identically upon subtraction, yielding
+\[
+  (\ell - 4)\delta \;=\; \sum_{(i,j) \in D_+} \bigl(z(i) - z(j)\bigr) - \sum_{(i,j) \in D_-} \bigl(z(i) - z(j)\bigr).
+\]
+By the triangle inequality, $(\ell - 4)|\delta| \le \sum_{(i,j) \in D_+ \cup D_-} |z(i) - z(j)| \le E_{\text{comp}}(z)$. Moreover:
+\begin{itemize}
+  \item When $z$ is constant on $\{2, \dots, \ell-1\}$ (say equal to $v$) and mixed on $\{1,\dots,\ell\}$, at least one of $z(1), z(\ell)$ differs from $v$; checking the three cases ($z(1) \neq v = z(\ell)$, $z(1) = v \neq z(\ell)$, and $z(1) = z(\ell) \neq v$) shows that the three reserved edges $E_0 = \{(1,\ell), (1,3), (\ell-2, \ell)\}$ contribute at least~$2$ (from $(1,\ell)$ and $(1,3)$, from $(1,\ell)$ and $(\ell-2,\ell)$, or from $(1,3)$ and $(\ell-2,\ell)$ respectively), giving $(\ell-4)|\delta| + 2 \le E_{\text{comp}}(z)$.
+  \item For any mixed binary $z$ with $q_0$ zeros and $q_1 = \ell - q_0$ ones (assuming $1 \le q_0 \le q_1$ by $0 \leftrightarrow 1$ symmetry), every zero has at least $q_1 - 2$ non-adjacent ones, so $E_{\text{comp}}(z) \ge q_0(q_1-2) \ge \ell - 3$ since $(q_0-1)(q_1-3) \ge 0$ for $\ell \ge 6$. \qedhere
+\end{itemize}
+\end{proof}
+
+\begin{proposition}[Inductive step for $\mathrm{Middle}$]\label{prop:middle}
+For every $\ell \ge 12$, every $\text{whole} \in \{\text{false}, \text{true}\}$, and every profile $R$ with $\mathrm{Rows}(m_{\text{mid}}(\ell, \text{whole}), R)$, $\mathrm{Middle}(\ell, \text{whole}, R)$ holds.
+\end{proposition}
+
+\begin{proof}
+The base cases $\ell \in \{12, 13\}$ are established by the $56$ kernel-checked finite certificates in Section~\ref{sec:certificates}. For $\ell \ge 14$, proceed by strong induction on $\ell$, assuming $\mathrm{Middle}(\ell - 2, \text{whole}, R)$ (valid since an $m$-step walk profile is also an $(m-2)$-step walk profile via $W_m(h, \cdot) = \sum_{h'} W_2(h, h') W_{m-2}(h', \cdot)$).
+
+Let $z$ be mixed on $\{1,\dots,\ell\}$, and let $\tilde{z}(k) = z(k+1)$ on $\{1,\dots,\ell-2\}$. By definition of $\layers$, for every $k \in \{1, \dots, \ell-2\}$,
+\[
+  \layers(\ell, R, k+1) \;=\; R(\ell - 1) + \layers(\ell - 2, R, k),
+\]
+while $\layers(\ell, R, 1) = \layers(\ell, R, \ell) = R(\ell - 1)$. Set $b = R(\ell - 1) \ge 0$ and $d = R(\ell - 3) \ge 0$. A direct telescoping calculation gives
+\[
+  \mathrm{middleLinear}(\ell, z, R) \;=\; \mathrm{middleLinear}(\ell - 2, \tilde{z}, R) + 8 d \delta,
+\]
+where $\delta = z(1) + z(\ell) - z(2) - z(\ell - 1)$, while the pairwise comparison sum decomposes cleanly as
+\[
+  \pairSum(\ell, c, \layers(\ell, R), z) \;=\; c b E_{\text{comp}}(z) + \pairSum(\ell - 2, c, \layers(\ell - 2, R), \tilde{z}),
+\]
+because $\min(\layers(\ell, R, i), \layers(\ell, R, j)) = b + \min(\layers(\ell-2, R, i-1), \layers(\ell-2, R, j-1))$ for interior pairs $2 \le i < j \le \ell-1$ and equals $b$ for boundary pairs touching $1$ or $\ell$.
+
+By Lemma~\ref{lem:detour-ratio}(i), $8d \le c(\ell - 4) b$. If $\tilde{z}$ is mixed on $\{1,\dots,\ell-2\}$, the induction hypothesis yields $|\mathrm{middleLinear}(\ell-2, \tilde{z}, R)| + 8d \le \pairSum(\ell-2, c, \layers(\ell-2, R), \tilde{z})$. It therefore suffices to check $|8 d \delta| + 8 b \le 8 d + c b E_{\text{comp}}(z)$. When $b \le d$, $|8 d \delta| \le c b (\ell-4)|\delta| \le c b E_{\text{comp}}(z)$ by Lemma~\ref{lem:detour-ratio}(ii) and $8b \le 8d$. When $b > d$, note that $8 \le c(\ell-4)$ (as $c \ge 4$, $\ell \ge 14$), so $|8 d \delta| \le c d E_{\text{comp}}(z)$, and $E_{\text{comp}}(z) \ge \ell - 3 \ge 2$ gives $8(b - d) \le c(b - d) E_{\text{comp}}(z)$; adding yields the bound.
+
+If instead $\tilde{z}$ is constant on $\{1,\dots,\ell-2\}$, then $\mathrm{middleLinear}(\ell-2, \tilde{z}, R) = 0$, and Lemma~\ref{lem:detour-ratio}(ii) gives $(\ell - 4)|\delta| + 2 \le E_{\text{comp}}(z)$, whence
+\[
+  |8 d \delta| + 8 b \;\le\; c b (\ell - 4)|\delta| + 2 c b \;\le\; c b E_{\text{comp}}(z) \;\le\; \pairSum(\ell, c, \layers(\ell, R), z). \qedhere
+\]
+\end{proof}
+
+\begin{theorem}[Local gap inequality for all $L \ge 1$]\label{thm:gap-bound-all}
+Let $e \in \{\text{whole}, \text{one}, \text{tight}, \text{inner}\}$ be a boundary shape and $L \ge 1$ (with $L \ge 12$ when $e = \text{whole}$). Then $\mathrm{GapBound}(e, L, R)$ holds for every walk profile $R$ satisfying $\mathrm{Rows}(m_{\text{gap}}(e, L), R)$ (and $R(j) = W_{L-1}(0, j)$ when $e = \text{whole}$).
+\end{theorem}
+
+\begin{proof}
+For $1 \le L \le 13$, $\mathrm{GapBound}(e, L, R)$ is proved by the $423$ kernel-checked finite certificates in Section~\ref{sec:certificates}. Now assume $L \ge 14$, and set $u = R(L+1) \ge 0$, $b = R(L-1) \ge 0$, $d = R(L-3) \ge 0$, and $c = c_{\text{mid}}(\mathbf{1}_{e = \text{whole}}) \in \{4, 6\}$. Note that $m_{\text{gap}}(e, L) = L - 1 + \mathrm{outMin}(e) \ge m_{\text{mid}}(L-2, \mathbf{1}_{e = \text{whole}})$ (for $e = \text{whole}$, $R = W_{L-1}(0, \cdot)$ already satisfies $\mathrm{Rows}(L-1, R)$, and $m_{\text{mid}}(L-2, \text{true}) = L - 1$). Thus Proposition~\ref{prop:middle} applies to $R$ at $\ell = L - 2 \ge 12$. Moreover, Lemma~\ref{lem:walk-ratio-linear} (and the explicit formula $W_{L-1}(0, L-1) = 1$, $W_{L-1}(0, L-3) = L-2$, $W_{L-1}(0, L+1) = 0$ for $\text{whole}$) yields the shape-dependent walk ratios:
+\begin{align*}
+  \text{whole}\ (m = L-1)&:\quad u = 0,\quad b = 1,\quad d = (L-2)b,\\
+  \text{one}\ (m = L+1)&:\quad 2d \le (L-1)b\ (k=1),\qquad b \le L u\ (k=0),\\
+  \text{tight}\ (m = L+3)&:\quad 3d \le L b\ (k=2),\qquad 2b \le (L+1)u\ (k=1),\\
+  \text{inner}\ (m = L+4)&:\quad 3d \le L b\ (k=2),\qquad 3b \le (L+2)u\ (k=2).
+\end{align*}
+
+Let $z : \{1,\dots,L\} \to \{0,1\}$ be any binary vector, and let $\tilde{z}(k) = z(k+1)$ on $\{1,\dots,L-2\}$. Define the end-contribution functions
+\[
+  B_{\mathrm{free}}(x, y) \;=\; 4(d - b)(x - y), \qquad
+  B_{\mathrm{bord}}(x, y) \;=\; 8d(x - y) - 8bx,
+\]
+and write $B_{\mathrm{L}}, B_{\mathrm{R}} \in \{B_{\mathrm{free}}, B_{\mathrm{bord}}\}$ according to whether the left and right ends of shape $e$ are free or bordered. Because $p_e(k) = 4$ for all interior positions $2 \le k \le L-1$, separating endpoints $1$ and $L$ in~\eqref{eq:gap-linear} gives
+\[
+  \mathrm{gapLinear}(e, L, R, z) \;=\; I + Z - F,
+\]
+where
+\begin{align*}
+  I &\;=\; \mathrm{middleLinear}(L-2, \tilde{z}, R),\\
+  Z &\;=\; B_{\mathrm{L}}\bigl(z(1), z(2)\bigr) + B_{\mathrm{R}}\bigl(z(L), z(L-1)\bigr),\\
+  F &\;=\; 4 u\bigl(\mathbf{1}_{\text{left free}}\, z(1) + \mathbf{1}_{\text{right free}}\, z(L)\bigr).
+\end{align*}
+Similarly, since $\mathrm{pair}_4(e; i, j) = c$ on all interior pairs $2 \le i < j \le L-1$, the layer identity $\layers(L, R, k+1) = b + \layers(L-2, R, k)$ yields
+\[
+  \pairSum(L, \mathrm{pair}_4(e), \layers(L, R), z) \;=\; P + b W,
+\]
+where $P = \pairSum(L-2, c, \layers(L-2, R), \tilde{z})$ and $W = \sum_{1 \le i < j \le L,\, j \ge i+2} \mathrm{pair}_4(e; i, j)\,|z(i) - z(j)|$. Setting $C = (16 - \tau_4(e)) u \ge 4u$, we have $|F| \le 4u(z(1) + z(L)) \le C(z(1) + z(L))$, so $|F| + C\sum_{k=2}^{L-1} z(k) \le C \sum_{k=1}^L z(k)$. By the triangle inequality $|I + Z - F| \le |I| + |Z| + |F|$, it suffices to prove
+\begin{equation}\label{eq:outer-core}
+  |I| + |Z| \;\le\; P + b W + C \sum_{k=2}^{L-1} z(k).
+\end{equation}
+
+\medskip\noindent\emph{Case 1: $\tilde{z}$ is mixed on $\{1,\dots,L-2\}$.}
+By Proposition~\ref{prop:middle}, $|I| + 8d \le P$. Since $z$ is also mixed on $\{1,\dots,L\}$, Lemma~\ref{lem:detour-ratio}(ii) and $\mathrm{pair}_4(e; i, j) \ge \mathrm{pair}_4(e; 1, 3)$ give $W \ge \mathrm{pair}_4(e; 1, 3)(L - 3)$. Because $C \sum_{k=2}^{L-1} z(k) \ge 0$,~\eqref{eq:outer-core} reduces to
+\[
+  |Z| \;\le\; 8d + b\,\mathrm{pair}_4(e; 1, 3)(L - 3).
+\]
+For $x, y \in \{0, 1\}$, we have $|B_{\mathrm{free}}(x, y)| \le 4|d - b|$ and $|B_{\mathrm{bord}}(x, y)| \le 8\max(b, d)$. Using the walk ratios above and $L \ge 14$:
+\begin{itemize}
+  \item $e = \text{whole}$ ($\mathrm{pair}_4(e; 1, 3) = 6$): $|Z| \le 8|d - b| \le 8d + 8b \le 8d + 6(L-3)b$.
+  \item $e = \text{one}$ ($\mathrm{pair}_4(e; 1, 3) = 3$, $2d \le (L-1)b$): $|Z| \le 4|d-b| + 8\max(b, d)$. If $b \le d$, this equals $12d - 4b = 8d + 4(d-b) \le 8d + 2(L-3)b \le 8d + 3(L-3)b$; if $d < b$, it is $12b - 4d \le 8d + 3(L-3)b$ since $12 \le 3(L-3)$ for $L \ge 7$.
+  \item $e \in \{\text{tight}, \text{inner}\}$ ($\mathrm{pair}_4(e; 1, 3) = 4$, $3d \le Lb$): $|Z| \le 16\max(b, d)$. If $b \le d$, $16d = 8d + 8d \le 8d + \frac{8}{3}Lb \le 8d + 4(L-3)b$ for $L \ge 9$; if $d < b$, $16b \le 8d + 4(L-3)b$ for $L \ge 7$.
+\end{itemize}
+
+\medskip\noindent\emph{Case 2: $\tilde{z}$ is constant on $\{1,\dots,L-2\}$, say $\tilde{z} \equiv v_0 \in \{0, 1\}$.}
+Then $I = 0$, $P \ge 0$, and $\sum_{k=2}^{L-1} z(k) = (L-2)v_0$. Set $Z_0 = B_{\mathrm{L}}(v_0, v_0) + B_{\mathrm{R}}(v_0, v_0)$, so $|Z| \le |Z_0| + |Z - Z_0|$. To prove~\eqref{eq:outer-core}, we establish separately $|Z_0| \le C(L-2)v_0$ and $|Z - Z_0| \le b W$.
+
+First, $|Z_0| \le C(L-2)v_0$ is trivial when $v_0 = 0$; when $v_0 = 1$, $B_{\mathrm{free}}(1, 1) = 0$ and $B_{\mathrm{bord}}(1, 1) = -8b$, so:
+\begin{itemize}
+  \item $e = \text{whole}$: $|Z_0| = 0 \le 16(L-2)u$.
+  \item $e = \text{one}$ ($\tau_4 = 6$, $b \le Lu$): $|Z_0| = 8b \le 8Lu \le 10(L-2)u = C(L-2)$ for $L \ge 10$.
+  \item $e = \text{tight}$ ($\tau_4 = 6$, $2b \le (L+1)u$): $|Z_0| = 16b \le 8(L+1)u \le 10(L-2)u = C(L-2)$, which holds precisely for $L \ge 14$ (explaining the threshold $L = 14$ of the uniform inductive regime).
+  \item $e = \text{inner}$ ($\tau_4 = 8$, $3b \le (L+2)u$): $|Z_0| = 16b \le \frac{16}{3}(L+2)u \le 8(L-2)u = C(L-2)$ for $L \ge 10$.
+\end{itemize}
+
+Second, note that $B_{\mathrm{free}}(x, v_0) - B_{\mathrm{free}}(v_0, v_0) = 4(d-b)(x - v_0)$ and $B_{\mathrm{bord}}(x, v_0) - B_{\mathrm{bord}}(v_0, v_0) = 8(d-b)(x - v_0)$. Letting $\sigma_{\mathrm{L}}, \sigma_{\mathrm{R}} \in \{4, 8\}$ be the corresponding slopes ($4$ for a free end, $8$ for a bordered end), we have
+\[
+  |Z - Z_0| \;\le\; \sigma_{\mathrm{L}}|d - b|\,|z(1) - v_0| + \sigma_{\mathrm{R}}|d - b|\,|z(L) - v_0|.
+\]
+From the walk ratios and $L \ge 14$, we check $\sigma_{\mathrm{L}}|d-b| \le \mathrm{pair}_4(e; 1, 3)(L-3)b$ and $\sigma_{\mathrm{R}}|d-b| \le \mathrm{pair}_4(e; 2, L)(L-3)b$: for $\text{whole}$, $4|d-b| = 4(L-3)b \le 6(L-3)b$; for $\text{one}$, $\text{tight}$, and $\text{inner}$, we have $2d \le (L-1)b$ (directly for $\text{one}$, and from $3d \le L b$ since $2L \le 3(L-1)$ for $L \ge 3$ in the $\text{tight}$ and $\text{inner}$ cases), which implies $2|d-b| \le (L-3)b$ (clear when $d \ge b$, and $2(b-d) \le 2b \le (L-3)b$ when $d < b$), giving $4|d-b| \le 2(L-3)b \le 3(L-3)b$ at a free left end and $8|d-b| \le 4(L-3)b$ at every bordered end. Finally, the two sets of comparison edges
+\[
+  A_{\mathrm{L}} \;=\; \{(1, j) : 3 \le j \le L - 1\}, \qquad
+  A_{\mathrm{R}} \;=\; \{(i, L) : 2 \le i \le L - 2\}
+\]
+are disjoint and each has size $L - 3$; since $z(k) = v_0$ for all $2 \le k \le L-1$, restricting $W$ to $A_{\mathrm{L}} \cup A_{\mathrm{R}}$ gives
+\[
+  W \;\ge\; \mathrm{pair}_4(e; 1, 3)(L-3)|z(1) - v_0| + \mathrm{pair}_4(e; 2, L)(L-3)|z(L) - v_0|.
+\]
+Multiplying by $b \ge 0$ yields $|Z - Z_0| \le b W$, completing~\eqref{eq:outer-core} and the proof.
+\end{proof}
+
+Combining Proposition~\ref{prop:gap-profile}, Proposition~\ref{prop:expansion}, Theorem~\ref{thm:global-from-gap}, and Theorem~\ref{thm:gap-bound-all} proves $\mathrm{PathBound}(s)$ for every $s \ge 13$.
+
+\section{Kernel-verified finite certificates}\label{sec:certificates}
+
+All remaining base cases---the short-span cut inequalities ($3 \le s \le 12$), the base middle inequalities ($\ell \in \{12, 13\}$), and the short gap inequalities ($1 \le L \le 13$)---are reduced to finite arithmetic inequalities over $\Z$ and certified inside the Lean~4 kernel by \code{decide +kernel} (zero \code{native\_decide}, zero external untrusted solvers). Table~\ref{tab:certs} summarizes the exact counts of all verified certificates.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Summary of finite certificates verified by \code{decide +kernel} in \code{TruthMines/KalaiMeagher/}. The four verifier theorems are private declarations in \code{Main.lean}.}\label{tab:certs}
+\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{0.31\textwidth}
+  >{\raggedright\arraybackslash}p{0.31\textwidth}
+  r
+  >{\raggedright\arraybackslash}p{0.23\textwidth}@{}}
+\toprule
+Certificate family & Scope & Entries & Lean verifier \\
+\midrule
+Short-span transfers (\code{shortData}) & $3 \le s \le 12$ ($F_{s+1}$ records each) & $605$ & \code{validShortData} \\
+Nonadjacent cycles (\code{cycleVertex}) & $L \in \{12, 13\}$ & $2$ & \code{cycle\_valid} \\
+Middle (\code{intervalData0}, \code{intervalData1}) & $\ell \in \{12, 13\}$, $\text{whole} \in \{\text{false}, \text{true}\}$ & $56$ & \code{valid\_middle\_table} \\
+Gap (\code{intervalData2}--\code{intervalData5}) & $1 \le L \le 13$ ($\text{whole}$: $L \in \{12,13\}$) & $423$ & \code{valid\_gap\_table} \\
+\midrule
+\textbf{Total interval certificates} & Middle ($56$) $+$ Gap ($423$) & \textbf{479} & \\
+\textbf{Total short-span records} & $\sum_{s=3}^{12} F_{s+1} = 3+5+\cdots+233$ & \textbf{605} & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Short-span transfer certificates (\texorpdfstring{$3 \le s \le 12$}{3 <= s <= 12})}
+
+For each span $3 \le s \le 12$, the set $\cR_s$ has $F_{s+1}$ elements (from $F_4 = 3$ at $s=3$ to $F_{13} = 233$ at $s=12$, totaling $\sum_{s=3}^{12} F_{s+1} = 605$ records). To prove $\mathrm{PathBound}(s)$ simultaneously for all $2^{F_{s+1}}$ subsets $M \subseteq \cR_s$, we use LP duality (an unscaled nonnegative flow certificate): a table of integer transfer weights $x_s(S, i)$ for each $S \in \cR_s$ and $i \in \moves_s(S)$ such that:
+\begin{enumerate}
+  \item \emph{Capacity}: $0 \le x_s(S, i) \le 2 w_s(S)$ for all $S \in \cR_s$ and $i \in \moves_s(S)$.
+  \item \emph{Divergence}: for every $S \in \cR_s$,
+  \[
+    \sum_{i \in \moves_s(S)} x_s(S, i) \;-\; \sum_{j \in S} x_s(S \setminus \{j\},\, j) \;=\; \excess_s(S).
+  \]
+\end{enumerate}
+Summing the divergence equality over any $M \subseteq \cR_s$ cancels every internal edge $(S, S \cup \{i\})$ with both endpoints in $M$, drops the nonpositive contribution $-x_s(S \setminus \{j\}, j) \le 0$ from edges entering $M$, and bounds each exit edge $(S, S \cup \{i\})$ ($S \in M, S \cup \{i\} \notin M$) by $x_s(S, i) \le 2 w_s(S)$. Multiplying by~$3$ yields
+\[
+  3 \sum_{S \in M} \excess_s(S) \;\le\; 6 \sum_{S \in M} |\exits_s(M, S)|\, w_s(S),
+\]
+establishing $\mathrm{PathBound}(s)$ (with $c_s = 6$ for $s \le 12$). The private verifier \code{validShortData} checks exact integer arithmetic of the candidate values $u_s(S)$ and $w_s(S)$ via their Catalan upper sums (which uniquely determine the true counts by M\"obius inversion on $\cR_s$), together with capacity and divergence across all $605$ records in \code{PathCertificateData.lean}.
+
+\subsection{Interval certificates for \texorpdfstring{$\mathrm{Middle}$}{Middle} (\texorpdfstring{$\ell \in \{12, 13\}$}{l in {12, 13}}) and \texorpdfstring{$\mathrm{GapBound}$}{GapBound} (\texorpdfstring{$1 \le L \le 13$}{1 <= L <= 13})}
+
+For any fixed length $L$ and any nonnegative walk profile $R$, the layer values satisfy $\layers(L, R, i) \le \layers(L, R, j)$ whenever $\min(i, L+1-i) \le \min(j, L+1-j)$, because the smaller range of indices is a subset of the larger and $R \ge 0$. Consequently,
+\[
+  \min\bigl(\layers(L, R, i),\, \layers(L, R, j)\bigr) \;=\; \layers(L, R, i^*),
+\]
+where $i^* \in \{i, j\}$ minimizes $\min(k, L+1-k)$, independently of $R$. Thus $\pairSum(L, w, \layers(L, R), z)$ is \emph{linear} on nonnegative profiles $R$, while $|\mathrm{middleLinear}(\ell, z, R)|$ and $|\mathrm{gapLinear}(e, L, R, z)|$ are \emph{subadditive} in $R$. Since every profile satisfying $\mathrm{Rows}(m, R)$ is a nonnegative linear combination of the rows $W_m(h, \cdot)$, verifying $\mathrm{Middle}$ or $\mathrm{GapBound}$ for \emph{all} profiles $R$ reduces to verifying it on each individual basis row $W_m(h, \cdot)$ whose support meets the active indices: $0 \le h \le m + \ell - 1$ with $h + m \equiv \ell - 1 \pmod 2$ for $\mathrm{Middle}$, and $0 \le h \le m + L + 1$ with $h + m \equiv L + 1 \pmod 2$ for $\mathrm{GapBound}$ (except $e = \text{whole}$, where $R = W_{L-1}(0, \cdot)$ has only $h = 0$ and $L \in \{12, 13\}$).
+
+To eliminate the $2^L$ quantification over binary vectors $z \in \{0,1\}^L$ without enumerating up to $2^{13} = 8192$ cases per row inside the kernel, each interval certificate encodes a finite \emph{dual flow} $f(i, j) \in \Z$ supported on ordered nonadjacent pairs $1 \le i < j \le L$ ($j \ge i+2$). Its net divergence at vertex $k \in \{1, \dots, L\}$ is
+\[
+  \mathrm{div}(f)_k \;=\; \sum_{j = k+2}^L f(k, j) \;-\; \sum_{i = 1}^{k-2} f(i, k),
+\]
+which satisfies the summation-by-parts identity $\sum_{k=1}^L \mathrm{div}(f)_k z(k) = \sum_{1 \le i < j \le L,\, j \ge i+2} f(i, j)(z(i) - z(j))$ and hence $|\sum_{k=1}^L \mathrm{div}(f)_k z(k)| \le \sum_{1 \le i < j \le L,\, j \ge i+2} |f(i, j)|\,|z(i) - z(j)|$ for \emph{every} binary $z$ automatically:
+\begin{itemize}
+  \item For $\mathrm{Middle}(\ell, \text{whole}, W_m(h, \cdot))$ ($\ell \in \{12, 13\}$; $14+15 = 29$ basis rows for $\text{whole}=\text{false}$ and $13+14 = 27$ basis rows for $\text{whole}=\text{true}$, total $56$ certificates): we first embed an explicit Hamiltonian cycle on $\{1,\dots,\ell\}$ whose edges are all nonadjacent pairs ($|p - q| \ge 2$):
+  \begin{align*}
+    \ell = 12 &:\; (1, 12, 2, 4, 6, 8, 10, 3, 5, 7, 9, 11),\\
+    \ell = 13 &:\; (1, 13, 2, 4, 6, 8, 10, 12, 3, 5, 7, 9, 11).
+  \end{align*}
+  Every mixed binary vector $z$ cuts this cycle in at least $2$ edges, so allocating a fixed reserve $4 W_m(h, \ell-1)$ along every cycle edge automatically pays for the constant $+8 W_m(h, \ell-1)$ term on the left-hand side of~\eqref{eq:middle}. The certificate then specifies edge flows $f(i, j)$ on ordered nonadjacent pairs whose magnitude fits within the remaining comparison capacity and whose vertex divergence $\mathrm{div}(f)_k$ matches the exact coefficient of $z(k)$ in $\mathrm{middleLinear}$.
+  \item For $\mathrm{GapBound}(e, L, W_m(h, \cdot))$ ($1 \le L \le 13$; $2$ certificates for $\text{whole}$ at $L \in \{12,13\}$, $137$ for $\text{one}$, $142$ for $\text{tight}$, and $142$ for $\text{inner}$, totaling $423$ certificates): writing $\mathrm{gapLinear}(e, L, W_m(h, \cdot), z) = \sum_{k=1}^L a_k z(k)$, each certificate provides a single flow table $f(i, j)$ on ordered nonadjacent pairs satisfying
+  \[
+    \bigl|a_k - \mathrm{div}(f)_k\bigr| \;\le\; (16 - \tau_4(e)) u \qquad (1 \le k \le L),
+  \]
+  and $|f(i, j)| \le \mathrm{pair}_4(e; i, j) \min(v(i), v(j))$ for all $1 \le i < j \le L$ with $j \ge i+2$. For every binary $z$, writing $\sum_k a_k z(k) = \sum_k (a_k - \mathrm{div}(f)_k) z(k) + \sum_k \mathrm{div}(f)_k z(k)$ and applying the triangle inequality immediately yields~\eqref{eq:gap-bound}.
+\end{itemize}
+All $56$ middle certificates and $423$ gap certificates are stored in \code{IntervalCertificateData.lean} and checked by the private verifiers \code{valid\_middle\_table} and \code{valid\_gap\_table} using \code{decide +kernel}.
+
+\subsection{Completing the proof of Theorem~\ref{thm:main}}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+For every $s \ge 3$, $\mathrm{PathBound}(s)$ holds: for $3 \le s \le 12$ by the kernel-verified short-span transfer certificates, and for $s \ge 13$ by Proposition~\ref{prop:gap-profile}, Proposition~\ref{prop:expansion}, Theorem~\ref{thm:global-from-gap}, and Theorem~\ref{thm:gap-bound-all}. Applying Corollary~\ref{cor:reduction} with $E$ equal to the set of all diagonals of the convex $n$-gon ($n \ge 4$) shows that every intersecting family $\cF \subseteq \cT_n$ with $|\cF| \ge C_{n-3}$ is a full ear star. In particular, $|\cF| \le C_{n-3}$ (if $|\cF| > C_{n-3}$ then $\cF$ would be a full ear star of size $C_{n-3}$, contradiction), and $|\cF| = C_{n-3}$ if and only if $\cF$ is a full ear star.
+\end{proof}
+
+\section{Formal verification in Lean~4 and trust boundary}\label{sec:lean}
+
+Theorem~\ref{thm:main}---via a formal proof following the architecture presented above, including the ear-intersecting base theorem (Theorem~\ref{thm:ear-base}) and all $605$ short-span records and $479$ interval certificates---is formally verified in Lean~4 (\code{v4.35.0}, with Mathlib \code{v4.35.0} pinned at commit \nolinkurl{56a005855ea17e0b0958f73ec801ae140b0a1679}) in the public repository \href{https://github.com/tomato414941/truth-mines/tree/cba3d7d2c3c0977907f38836d0916e8755ecc33b/TruthMines/KalaiMeagher}{\nolinkurl{tomato414941/truth-mines}} at pinned commit \nolinkurl{cba3d7d2c3c0977907f38836d0916e8755ecc33b} (also mirrored as a standalone package at \href{https://github.com/truth-mines/kalai-meagher-conjecture/tree/59e221e8e987003a574d21d8950acedd262cac89}{\nolinkurl{truth-mines/kalai-meagher-conjecture}}, commit \nolinkurl{59e221e8e987003a574d21d8950acedd262cac89}). The imported ear-intersecting base package is separately archived at \href{https://github.com/truth-mines/ear-intersecting-triangulations/tree/5bae80a8218b2efc8a67aebf4c325e53d099900e}{\nolinkurl{truth-mines/ear-intersecting-triangulations}} (commit \nolinkurl{5bae80a8218b2efc8a67aebf4c325e53d099900e}) and registered as Palomar entry \href{https://palomar-registry.org/entry.html?id=PALOMAR-2026-12-06-000008&version=1}{\nolinkurl{PALOMAR-2026-12-06-000008}} (version~1)~\cite{Tanaka2026Palomar}.
+
+The repository-local transitive import closure (excluding Lean core and Mathlib) of \nolinkurl{TruthMines.KalaiMeagher.Questions} comprises $11$ Lean~4 modules totaling $19{,}404$ lines of code:
+\begin{itemize}
+  \item \nolinkurl{TruthMines/KalaiMeagher/} ($5$ files, $7{,}877$ lines): \nolinkurl{BlockWalk.lean} ($217$ lines), \nolinkurl{PathCertificateData.lean} ($29$ lines), \nolinkurl{IntervalCertificateData.lean} ($93$ lines), \nolinkurl{Main.lean} ($7{,}500$ lines), and \nolinkurl{Questions.lean} ($38$ lines).
+  \item \nolinkurl{TruthMines/EarIntersectingTriangulations/} ($6$ imported files, $11{,}527$ lines): \nolinkurl{Polygon.lean} ($3{,}068$ lines), \nolinkurl{CatalanWeights.lean} ($921$ lines), \nolinkurl{KruskalBounds.lean} ($1{,}191$ lines), \nolinkurl{EarCompression.lean} ($2{,}978$ lines), \nolinkurl{CrossIntersection.lean} ($2{,}736$ lines), and \nolinkurl{Main.lean} ($633$ lines).
+\end{itemize}
+
+Compiled-module verification confirms zero \code{sorry}, zero \code{native\_decide}, zero \code{implemented\_by}, and zero custom axioms across all $11$ modules. Every exported theorem depends solely on the three standard Lean~4 axioms \code{propext}, \code{Classical.choice}, and \code{Quot.sound}. Table~\ref{tab:lean-map} maps the main theorems in this paper to their public Lean~4 declarations.
+
+\begin{table}[ht]
+\centering
+\small
+\caption{Correspondence between paper statements and public machine-checked Lean~4 declarations (all verified with standard axioms \code{propext}, \code{Classical.choice}, \code{Quot.sound} only).}\label{tab:lean-map}
+\begin{tabular}{@{}
+  >{\raggedright\arraybackslash}p{0.34\textwidth}
+  >{\raggedright\arraybackslash}p{0.62\textwidth}@{}}
+\toprule
+Paper statement & Lean~4 declaration (\nolinkurl{TruthMines.*}) \\
+\midrule
+Theorem~\ref{thm:main} (conjecture) & \nolinkurl{KalaiMeagher.kalaiMeagherConjecture_proved} \\
+Theorem~\ref{thm:main} (upper bound) & \nolinkurl{KalaiMeagher.intersecting_card_le} \\
+Theorem~\ref{thm:main} (uniqueness) & \nolinkurl{KalaiMeagher.intersecting_card_eq_iff} \\
+Remark~\ref{rem:through-25} ($4 \le n \le 25$) & \nolinkurl{KalaiMeagher.intersecting_card_le_through_twenty_five}, \nolinkurl{KalaiMeagher.intersecting_card_eq_iff_through_twenty_five} \\
+Theorem~\ref{thm:ear-base} (base case) & \nolinkurl{EarIntersectingTriangulations.kalai_meagher_ear_intersecting_theorem} \\
+Theorem~\ref{thm:outcome-valid} & \nolinkurl{KalaiMeagher.Step.outcome_valid} \\
+Proposition~\ref{prop:weighted-average} & \nolinkurl{KalaiMeagher.Step.average} \\
+Theorem~\ref{thm:common-star} & \nolinkurl{KalaiMeagher.Step.common_star}, \nolinkurl{KalaiMeagher.Step.remove} \\
+Theorem~\ref{thm:cancellation} & \nolinkurl{KalaiMeagher.cancellation} \\
+Proposition~\ref{prop:gap-profile} & \nolinkurl{KalaiMeagher.gap_profile} \\
+Proposition~\ref{prop:expansion} & \nolinkurl{KalaiMeagher.expansion_factor} \\
+Theorem~\ref{thm:global-from-gap} & \nolinkurl{KalaiMeagher.path_long_of_profiles}, \nolinkurl{KalaiMeagher.local_bound_of_profiles}, \nolinkurl{KalaiMeagher.charge_borders} \\
+Proposition~\ref{prop:middle} & \nolinkurl{KalaiMeagher.middle_bound} \\
+Theorem~\ref{thm:gap-bound-all} & \nolinkurl{KalaiMeagher.gap_bound}, \nolinkurl{KalaiMeagher.outer_ends} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Formalization trust boundary}
+
+Because machine checking guarantees logical validity relative to the stated definitions, an external reader auditing Theorem~\ref{thm:main} need only inspect the mathematical definitions in \nolinkurl{TruthMines/EarIntersectingTriangulations/Polygon.lean}, \nolinkurl{TruthMines/KalaiMeagher/Main.lean}, and \nolinkurl{TruthMines/KalaiMeagher/Questions.lean} (together with Mathlib's standard \code{catalan} function):
+\begin{itemize}
+  \item \code{Chord n} (\nolinkurl{Polygon.lean}): pairs \code{(lo, hi)} in $\mathrm{Fin}\, n \times \mathrm{Fin}\, n$ satisfying $\code{lo.val} + 2 \le \code{hi.val}$ and $\code{hi.val} + 1 < \code{lo.val} + n$, representing precisely the non-boundary diagonals of a convex $n$-gon labeled cyclically by $\mathrm{Fin}\, n$.
+  \item \code{ChordsCross c d} (\nolinkurl{Polygon.lean}): strict cyclic alternation,
+  \begin{align*}
+    &(\code{c.lo.val} < \code{d.lo.val} \land \code{d.lo.val} < \code{c.hi.val} \land \code{c.hi.val} < \code{d.hi.val}) \\
+    &\qquad \lor\; (\code{d.lo.val} < \code{c.lo.val} \land \code{c.lo.val} < \code{d.hi.val} \land \code{d.hi.val} < \code{c.hi.val}).
+  \end{align*}
+  \item \code{Triangulation n} (\nolinkurl{Polygon.lean}): finite sets of $n-3$ pairwise non-crossing chords in \code{Chord n}.
+  \item \code{Intersecting F} (\nolinkurl{Main.lean}): for all $A, B \in F$ with $A \neq B$, there exists $d \in A \cap B$.
+  \item \code{IsEar d} and \code{IsEarStar e F} (\nolinkurl{Main.lean}): \code{IsEar d} asserts that the cyclic distance between \code{d.lo} and \code{d.hi} is~$2$ ($\code{d.hi.val} = \code{d.lo.val} + 2 \lor \code{d.lo.val} + n = \code{d.hi.val} + 2$); \code{IsEarStar e F} is the two-argument predicate asserting $\forall T \in \cT_n,\; T \in F \leftrightarrow e \in T$ (without itself asserting \code{IsEar e}).
+  \item \code{KalaiMeagherConjecture} (\nolinkurl{Questions.lean}): for every $n \ge 4$ and every intersecting $F \subseteq \cT_n$, $|F| \le \code{catalan (n - 3)}$ and $|F| = \code{catalan (n - 3)} \leftrightarrow \exists e : \code{Chord n},\; \code{IsEar e} \land \code{IsEarStar e F}$.
+\end{itemize}
+The four \code{decide +kernel} calls reside in private verification theorems (\nolinkurl{cycle_valid}, \nolinkurl{valid_middle_table}, \nolinkurl{valid_gap_table}, and \nolinkurl{validShortData}) in \nolinkurl{Main.lean} and are evaluated directly inside the Lean~4 kernel, so no external computation or compiler-trusting mechanism enters the trust base.
+
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

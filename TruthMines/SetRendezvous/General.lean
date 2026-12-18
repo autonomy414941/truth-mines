@@ -118,6 +118,39 @@ private lemma connected (hsync : A.IsSynchronizing) (hsc : A.IsStronglyConnected
     nlinarith
   omega
 
+/-- A sink smaller than the target can first absorb a k-set. Resetting
+inside the sink then costs at most one sixth of the cube of its size. -/
+lemma small_sink (hsync : A.IsSynchronizing) {k : ℕ} (hkn : k ≤ Fintype.card Q)
+    (hm : ¬ k ≤ Fintype.card A.SinkState) :
+    ∃ (w : List α) (x : Q), 6*w.length ≤ k * Fintype.card Q * (k + 6) ∧
+      k ≤ #{q | A.eval q w = x} := by
+  let n := Fintype.card Q
+  let m := Fintype.card A.SinkState
+  have hmn : m ≤ n := Fintype.card_subtype_le _
+  have hs := A.sinkAutomaton_isSynchronizing hsync
+  obtain ⟨x, hx⟩ := A.sinkFinset_nonempty_of_isSynchronizing hsync
+  have : Nonempty A.SinkState := ⟨⟨x, hx⟩⟩
+  obtain ⟨S, _, hS⟩ := exists_subset_card_eq (show k ≤ #(univ : Finset Q) by simpa)
+  obtain ⟨u, hu, habs⟩ := A.exists_word_absorb_into_sinkFinset hsync S
+  have hu' : u.length ≤ k * n := hu.trans (Nat.mul_le_mul
+    ((card_le_card sdiff_subset).trans hS.le) (Nat.sub_le _ _))
+  obtain ⟨v, hv, y, he⟩ := A.sinkAutomaton.exists_resetWord_of_isSynchronizing hs
+  have hv' : 6*v.length ≤ k*n*k := by
+    rw [hv]
+    refine (A.sinkAutomaton.six_mul_resetThreshold_le_cube_sub hs).trans ((Nat.sub_le _ _).trans ?_)
+    rw [pow_succ, sq]
+    exact Nat.mul_le_mul (Nat.mul_le_mul (by omega) hmn) (by omega)
+  refine ⟨u ++ v, y.val, ?_, ?_⟩
+  · change 6*(u ++ v).length ≤ k*n*(k+6)
+    rw [List.length_append]
+    linarith only [hu', hv']
+  · rw [← hS]
+    apply card_le_card
+    intro q hq
+    have hq' := habs (A.mem_image.mpr ⟨q, hq, rfl⟩)
+    refine mem_filter.mpr ⟨mem_univ _, ?_⟩
+    simpa [A.eval_append] using congrArg Subtype.val (he ⟨A.eval q u, hq'⟩)
+
 /-- Every synchronizing automaton on `n` states has a word of length at most
 `k n (n + k + 5) / 6` sending at least `k` distinct states to the same state. -/
 theorem set_rendezvous (hsync : A.IsSynchronizing) {k : ℕ}
@@ -136,28 +169,7 @@ theorem set_rendezvous (hsync : A.IsSynchronizing) {k : ℕ}
     intro q hq
     refine mem_filter.mpr ⟨mem_univ _, ?_⟩
     rw [← A.sinkAutomaton_eval_val, (mem_filter.mp hq).2]
-  -- A smaller sink can absorb an arbitrary k-set and then reset internally.
-  obtain ⟨x, hx⟩ := A.sinkFinset_nonempty_of_isSynchronizing hsync
-  have : Nonempty A.SinkState := ⟨⟨x, hx⟩⟩
-  obtain ⟨S, _, hS⟩ := exists_subset_card_eq (show k ≤ #(univ : Finset Q) by simpa)
-  obtain ⟨u, hu, habs⟩ := A.exists_word_absorb_into_sinkFinset hsync S
-  have hu' : u.length ≤ k * n := hu.trans (Nat.mul_le_mul
-    ((card_le_card sdiff_subset).trans hS.le) (Nat.sub_le _ _))
-  obtain ⟨v, hv, y, he⟩ := A.sinkAutomaton.exists_resetWord_of_isSynchronizing hs
-  have hv' : 6*v.length ≤ k*n*n := by
-    rw [hv]
-    refine (A.sinkAutomaton.six_mul_resetThreshold_le_cube_sub hs).trans ((Nat.sub_le _ _).trans ?_)
-    rw [pow_succ, sq]
-    exact Nat.mul_le_mul (Nat.mul_le_mul (by omega) hmn) hmn
-  refine ⟨u ++ v, y.val, ?_, ?_⟩
-  · change 6*(u ++ v).length ≤ k*n*(n+k+5)
-    rw [List.length_append]
-    nlinarith [Nat.mul_le_mul_left (k*n) (show 6 ≤ k+5 by omega)]
-  · rw [← hS]
-    apply card_le_card
-    intro q hq
-    have hq' := habs (A.mem_image.mpr ⟨q, hq, rfl⟩)
-    refine mem_filter.mpr ⟨mem_univ _, ?_⟩
-    simpa [A.eval_append] using congrArg Subtype.val (he ⟨A.eval q u, hq'⟩)
+  obtain ⟨w, x, hw, hx⟩ := small_sink hsync hkn hm
+  exact ⟨w, x, hw.trans (Nat.mul_le_mul_left _ (by omega)), hx⟩
 
 end TruthMines.SetRendezvous

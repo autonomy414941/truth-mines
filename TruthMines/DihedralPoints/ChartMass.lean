@@ -4,7 +4,7 @@ import TruthMines.DihedralPoints.SampleCount
 # Uniform lattice error for a single multiplier
 -/
 
-open SquarefulTriples Finset Real
+open TruthMines.Core.NumberTheory.Campana Finset Real
 
 noncomputable section
 

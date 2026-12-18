@@ -9,7 +9,7 @@ triples is uniform all the way down to arbitrarily small ratios.
 This is what permits a convergent summation with a power saving.
 -/
 
-open Filter Real Finset
+open Filter Real Finset TruthMines.Core.NumberTheory.AbcCounting
 
 noncomputable section
 

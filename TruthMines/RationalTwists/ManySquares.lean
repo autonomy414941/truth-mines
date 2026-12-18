@@ -10,14 +10,14 @@ its distribution by transporting the signed abc estimate, then use
 the moment comparison for power divisors.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section
 
 namespace RationalTwists
 
-open AbcCounting UniqueFactorizationMonoid
+open TruthMines.Core.NumberTheory.AbcCounting UniqueFactorizationMonoid
 
 private lemma save_excess {t : Signed} {g a : ℕ} (h : Supports t (g*a)) :
     productRad t * excess a ≤ g*a := by

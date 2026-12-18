@@ -9,7 +9,7 @@ with coprime parameters, guarantees primitivity. Both conditions will
 be used to read the prescribed powers back from the output triple.
 -/
 
-open Finset AbcCounting
+open Finset TruthMines.Core.NumberTheory.AbcCounting
 
 namespace AbcDensity
 

@@ -8,27 +8,20 @@ If all the raw entries are supported on M, then a single log M bounds
 the joint radical, independently of repetitions in any of the entries.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section
 
 namespace RationalTwists
 
-open AbcCounting NumberField TruthMines.Core.NumberTheory Arith
+open TruthMines.Core.NumberTheory.AbcCounting NumberField TruthMines.Core.NumberTheory AdelicPlaceCharges Arith
 open Arith.Gauge hiding height
 open Vojta.Unbounded.LinearForms Vojta.Geometry.ArithmeticJacobian
 
-private lemma unit_factor (v : FinPlace ℚ) {m n : ℕ} (h : m ∣ n)
-    (hu : v.abv n = 1) : v.abv m = 1 := by
-  obtain ⟨k,rfl⟩ := h
-  rw [Nat.cast_mul,map_mul] at hu
-  exact le_antisymm (nat_le v m)
-    (hu.symm.le.trans (mul_le_of_le_one_right (v.abv.nonneg _) (nat_le v k)))
-
 private lemma unit_int (v : FinPlace ℚ) {a : ℤ} {n : ℕ} (h : a.natAbs ∣ n)
     (hu : v.abv n = 1) : v.abv a = 1 := by
-  have hh := unit_factor v h hu
+  have hh := unit_of_dvd v h hu
   rcases le_total 0 a with ha | ha
   · rw [Nat.cast_natAbs,abs_of_nonneg ha] at hh
     exact hh
@@ -41,7 +34,7 @@ private lemma unit_cover (v : FinPlace ℚ) (hp : regular f p)
     (h : Supports (raw f p) M) (hu : v.abv M = 1) :
     v.abv (coverValue f p) = 1 ∧ v.abv (1 - coverValue f p) = 1 := by
   obtain ⟨_,m,hm⟩ := h
-  have hh : v.abv (entries (raw f p)) = 1 := unit_factor v hm (by rw [Nat.cast_pow,map_pow,hu,one_pow])
+  have hh : v.abv (entries (raw f p)) = 1 := unit_of_dvd v hm (by rw [Nat.cast_pow,map_pow,hu,one_pow])
   simp only [entries,raw,Int.natAbs_neg] at hh
   have ha := unit_int v (dvd_mul_of_dvd_left (dvd_mul_right _ _) _) hh
   have hb := unit_int v (dvd_mul_of_dvd_left (dvd_mul_left _ _) _) hh
@@ -51,29 +44,20 @@ private lemma unit_cover (v : FinPlace ℚ) (hp : regular f p)
     ha,hb,hc,div_one]
   exact ⟨rfl,rfl⟩
 
-private def charge (M : ℕ) (v : Place ℚ) := arch v (log M) - log (v.abv (M : ℚ))
-
-private lemma charge_mean (M : ℕ) : HasMean (charge M) (log M) := by
-  unfold charge
-  simpa only [abv_place,sub_zero] using
-    (hasMean_arch (P := Place ℚ) (log M)).sub (hasMean_log (M : ℚ))
-
 lemma joint_cost {ι : Type} [Finite ι] (u : ι → Point) (hM : 0 < M)
     (h : ∀ i, regular f (u i) ∧ Supports (raw f (u i)) M) :
     mean (jointRad (coverValue f ∘ u)) ≤ log M := by
   have hg (i : ι) := coverValue_good f (h i).1
   apply (light_jointRad (z := coverValue f ∘ u) (fun i => (hg i).1)
-    (fun i => (hg i).2)).hasMean.le (charge_mean M)
+    (fun i => (hg i).2)).hasMean.le (contribution_mean M)
   intro v
   cases v with
   | inf w =>
-    rw [charge,arch_eq (by simp [Place.IsInf]),at_infinity,Rat.cast_natCast,
-      abs_of_nonneg (Nat.cast_nonneg _),sub_self]
-    rw [jointRad]
+    rw [contribution_inf, jointRad]
     split <;> exact le_rfl
   | fin w =>
-    rw [charge,arch_eq_zero (by simp [Place.IsInf]),zero_sub,jointRad]
-    change _ ≤ -log (w.abv (M : ℚ))
+    change _ ≤ contribution M w.place
+    rw [contribution_fin, ord, jointRad]
     split
     · exact neg_nonneg.mpr (log_nonpos (w.abv.nonneg _) (nat_le w _))
     next he =>

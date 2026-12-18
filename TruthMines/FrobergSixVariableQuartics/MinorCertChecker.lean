@@ -1,4 +1,4 @@
-import TruthMines.Core.ArtinianMinorEngine
+import TruthMines.Core.Algebra.ArtinianMinorEngine
 
 /-!
 # Pure-Kernel 24-Bit Packed Binary-Search-Tree `GF(2)` Minor Certificate Checker

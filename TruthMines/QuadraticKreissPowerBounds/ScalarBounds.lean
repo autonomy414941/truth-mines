@@ -188,28 +188,7 @@ theorem radial_factorization_bound {h D ℓ B : ℝ}
       rw [← Real.sqrt_mul hrad1_nn, hfac, Real.sqrt_sq hrhs_nn, mul_div_cancel_left₀ _ hspos.ne']
     linarith
 
-theorem banach_radial_bound {h D B : ℝ}
-    (hh : 0 < h) (hD : 0 ≤ D)
-    (hB : ∀ s : ℝ, 0 < s → B ≤ (h + s) * (h + D + s) / s + (h + s)) :
-    B ≤ 3 * h + D + 2 * Real.sqrt (2 * h * (h + D)) := by
-  have hhD : 0 < h + D := by linarith
-  have harg : 0 < h * (h + D) / 2 := by positivity
-  set s : ℝ := Real.sqrt (h * (h + D) / 2)
-  have hspos : 0 < s := Real.sqrt_pos.mpr harg
-  have hssq : s ^ 2 = h * (h + D) / 2 := Real.sq_sqrt harg.le
-  have hBs := hB s hspos
-  have heq : (h + s) * (h + D + s) / s + (h + s) = 3 * h + D + 4 * s := by
-    field_simp [hspos.ne']
-    nlinarith [hssq]
-  have h4s : 4 * s = 2 * Real.sqrt (2 * h * (h + D)) := by
-    have h4eq : 2 * Real.sqrt (h * (h + D) / 2) = Real.sqrt (2 * h * (h + D)) := by
-      calc 2 * Real.sqrt (h * (h + D) / 2)
-          = Real.sqrt (2 ^ 2) * Real.sqrt (h * (h + D) / 2) := by rw [Real.sqrt_sq (by norm_num)]
-        _ = Real.sqrt (2 ^ 2 * (h * (h + D) / 2)) := (Real.sqrt_mul (by norm_num) _).symm
-        _ = Real.sqrt (2 * h * (h + D)) := by congr 1; ring
-    dsimp [s]
-    linarith
-  linarith
+export TruthMines.Core.OperatorTheory.Kreiss (banach_radial_bound)
 
 end RadialOptimization
 
@@ -392,68 +371,7 @@ end DividedDiffCrossover
 
 section BinomialAndEnvelopes
 
-private lemma one_add_quad_le_pow {t : ℝ} (ht : 0 ≤ t) :
-    ∀ n : ℕ, 1 + (n : ℝ) * t + ((n : ℝ) * ((n : ℝ) - 1) / 2) * t ^ 2 ≤ (1 + t) ^ n
-  | 0 => by simp
-  | m + 1 => by
-      have ih := one_add_quad_le_pow ht m
-      have h1t : 0 ≤ 1 + t := by linarith
-      have hmul : (1 + (m : ℝ) * t + ((m : ℝ) * ((m : ℝ) - 1) / 2) * t ^ 2) * (1 + t)
-          ≤ (1 + t) ^ m * (1 + t) := mul_le_mul_of_nonneg_right ih h1t
-      have hm_nn : 0 ≤ (m : ℝ) * ((m : ℝ) - 1) := by
-        rcases m with _ | m
-        · simp
-        · have : ((m + 1 : ℕ) : ℝ) * (((m + 1 : ℕ) : ℝ) - 1) = ((m : ℝ) + 1) * (m : ℝ) := by
-            push_cast
-            ring
-          rw [this]
-          positivity
-      have ht3 : 0 ≤ ((m : ℝ) * ((m : ℝ) - 1) / 2) * t ^ 3 := by positivity
-      have hstep :
-          1 + ((m + 1 : ℕ) : ℝ) * t + (((m + 1 : ℕ) : ℝ) * (((m + 1 : ℕ) : ℝ) - 1) / 2) * t ^ 2
-            ≤ (1 + (m : ℝ) * t + ((m : ℝ) * ((m : ℝ) - 1) / 2) * t ^ 2) * (1 + t) := by
-        push_cast
-        linarith
-      calc 1 + ((m + 1 : ℕ) : ℝ) * t + (((m + 1 : ℕ) : ℝ) * (((m + 1 : ℕ) : ℝ) - 1) / 2) * t ^ 2
-          ≤ (1 + (m : ℝ) * t + ((m : ℝ) * ((m : ℝ) - 1) / 2) * t ^ 2) * (1 + t) := hstep
-        _ ≤ (1 + t) ^ m * (1 + t) := hmul
-        _ = (1 + t) ^ (m + 1) := by rw [pow_succ]
-
-theorem pow_le_inv_sq_of_ge_two {ρ : ℝ} {k : ℕ}
-    (hk : 2 ≤ k) (hρ0 : 0 < ρ) (hρ1 : ρ < 1) :
-    ρ ^ k ≤ 1 / (1 + ((k : ℝ) * (1 - ρ) / ρ) / 2) ^ 2 := by
-  set t : ℝ := (1 - ρ) / ρ
-  have ht : 0 ≤ t := by positivity
-  have h1t : 1 + t = ρ⁻¹ := by
-    dsimp [t]
-    field_simp
-    ring
-  have hk2 : (2 : ℝ) ≤ (k : ℝ) := by exact_mod_cast hk
-  have hbin := one_add_quad_le_pow ht k
-  rw [h1t, inv_pow] at hbin
-  have hquad :
-      (1 + ((k : ℝ) * (1 - ρ) / ρ) / 2) ^ 2
-        ≤ 1 + (k : ℝ) * t + ((k : ℝ) * ((k : ℝ) - 1) / 2) * t ^ 2 := by
-    have hdiff :
-        1 + (k : ℝ) * t + ((k : ℝ) * ((k : ℝ) - 1) / 2) * t ^ 2
-          - (1 + ((k : ℝ) * (1 - ρ) / ρ) / 2) ^ 2
-          = ((k : ℝ) * ((k : ℝ) - 2) / 4) * t ^ 2 := by
-      have hkt : (k : ℝ) * (1 - ρ) / ρ = (k : ℝ) * t := by
-        dsimp [t]
-        ring
-      rw [hkt]
-      ring
-    have hnn : 0 ≤ ((k : ℝ) * ((k : ℝ) - 2) / 4) * t ^ 2 := by
-      have hksub : 0 ≤ (k : ℝ) - 2 := by linarith
-      positivity
-    linarith
-  have hle_inv : (1 + ((k : ℝ) * (1 - ρ) / ρ) / 2) ^ 2 ≤ (ρ ^ k)⁻¹ := hquad.trans hbin
-  have hden_pos : 0 < (1 + ((k : ℝ) * (1 - ρ) / ρ) / 2) ^ 2 := by positivity
-  have hpow_pos : 0 < ρ ^ k := pow_pos hρ0 k
-  rw [le_div_iff₀ hden_pos]
-  calc ρ ^ k * (1 + ((k : ℝ) * (1 - ρ) / ρ) / 2) ^ 2
-      ≤ ρ ^ k * (ρ ^ k)⁻¹ := mul_le_mul_of_nonneg_left hle_inv hpow_pos.le
-    _ = 1 := mul_inv_cancel₀ hpow_pos.ne'
+export TruthMines.Core.OperatorTheory.Kreiss (pow_le_inv_sq_of_ge_two)
 
 theorem euclidean_endpoint_ineq {u ℓ y : ℝ}
     (hu : 0 ≤ u) (hℓ0 : 0 ≤ ℓ) (hℓ1 : ℓ ≤ 1) (hy0 : 0 ≤ y)

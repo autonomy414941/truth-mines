@@ -2,7 +2,7 @@ import TruthMines.UniformSquarefree.Linear
 
 /-! # Exact Euler product for a reduced residue class -/
 
-open Real Finset SquarefreeBoxes Polynomial PolynomialPowerFree
+open Real Finset SquarefreeBoxes Polynomial TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical
 noncomputable section
 namespace UniformSquarefree

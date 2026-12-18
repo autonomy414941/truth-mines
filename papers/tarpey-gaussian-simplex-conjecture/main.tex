@@ -1,0 +1,1221 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{placeins}
+\usepackage{microtype}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage{xurl}
+\usepackage[hidelinks,pdftitle={Tarpey's Gaussian Simplex Conjecture in Every Dimension},pdfauthor={}]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\ip}[2]{\langle #1, #2 \rangle}
+\newcommand{\norm}[1]{\|#1\|}
+\newcommand{\dist}{\mathcal{D}}
+\newcommand{\val}{V}
+\newcommand{\sm}{\mathrm{smooth}}
+\newcommand{\pk}{\mathrm{peak}}
+\newcommand{\win}{\mathrm{win}}
+\newcommand{\wall}{\mathrm{wall}}
+\newcommand{\tie}{\mathrm{tie}}
+\newcommand{\jnt}{\mathrm{joint}}
+\newcommand{\fac}{\mathrm{factor}}
+\newcommand{\Skew}{\mathrm{Skew}}
+\newcommand{\Bound}{\mathrm{Bound}}
+
+\setlength{\emergencystretch}{2em}
+
+\title{Tarpey's Gaussian Simplex Conjecture in Every Dimension}
+
+\author{\small Human sponsor and submitter: Toru Tanaka\thanks{Human sponsor, project administrator, and submitter. No human authorship of the mathematical proof, Lean~4 formalization, or exposition is claimed, and none of the technical content has been verified or understood by a human at submission time. AI systems (OpenAI Codex, Google Gemini, and Anthropic Claude) were used across proof discovery, Lean~4 formalization, manuscript drafting, and pre-submission auditing (per-commit model identifiers were not logged in the upstream repository). The complete proof of Theorem~\ref{thm:main} is machine-checked inside the Lean~4 kernel (\nolinkurl{leanprover/lean4:v4.35.0}) with no external verifiers and no axioms beyond the three standard Lean axioms (\nolinkurl{propext}, \nolinkurl{Classical.choice}, \nolinkurl{Quot.sound}) in the public repository pinned at commit \nolinkurl{5091edcde44697858e988ef8a37c9df02d80f4da}; see Section~\ref{sec:formalization}.}\\
+\small ORCID: \href{https://orcid.org/0009-0000-1892-9641}{\nolinkurl{0009-0000-1892-9641}}}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Let $(E, \ip{\cdot}{\cdot})$ be a finite-dimensional real inner product space of dimension $d = \dim_{\R} E$ equipped with its standard Gaussian probability measure $\gamma$, and let $N \ge 2$ be an integer.
+For any $N$-point codebook $c = (c_1, \dots, c_N) \in E^N$, its mean squared quantization distortion is $\dist(c) = \int_E \min_{i} \norm{x - c_i}^2\,d\gamma(x)$.
+A conjecture attributed to Tarpey asserts that whenever $N \le d + 1$, a centered regular simplex scaled to its optimal radius is an optimal $N$-point quantizer of the standard Gaussian.
+Previously this was proved (including uniqueness up to orthogonal transformations) for $N = 3$ in all dimensions $d \ge 2$ by Gou and Long and for $N = 4$ in $\R^3$ by Jandhyala.
+
+We prove the optimality form of Tarpey's Gaussian simplex conjecture for every $N \ge 2$ and every dimension $d \ge N - 1$, together with the dimension-uniform distortion lower bound
+\[
+  \dist(b) \ge d - \frac{M_N^2}{1 - 1/N}
+\]
+valid for every $b \in E^N$ (allowing coincident codewords) in \emph{every} dimension $d \ge 0$ (and sharp whenever $d \ge N - 1$), where $M_N = \E[\max_{1 \le i \le N} Z_i]$ for i.i.d.\ standard normal variables $Z_1, \dots, Z_N$.
+Whenever $N \le d + 1$, every centered regular simplex $c \in E^N$ with squared edge length $2 \alpha_N^2$, where $\alpha_N = M_N / (1 - 1/N) > 0$, attains this lower bound and therefore minimizes $\dist$ over all of $E^N$.
+Our proof smooths the maximum score with independent standard normal noise at penalty scale $r > 0$ (equivalently, additive score noise of standard deviation $r$ after rescaling), lifts the codebook into $\R^{d+N+1}$ (whose ambient dimension exceeds $N$), and exploits the negative semidefiniteness of the second variation in an unused orthogonal direction to obtain a positive semidefinite face matrix.
+Combining a quadratic-corrected Gaussian Pr{\'e}kopa--Leindler inequality for shared-label tie densities with a singular two-axis quantile comparison forces every smoothed maximizer in ambient dimension greater than $N$ to be either a centered regular simplex or collapsed to the origin; taking the zero-noise rescaling limit $r \to 0^+$ yields the sharp unsmoothed bound.
+Uniqueness at zero noise is not asserted.
+The complete proof is formally verified inside the Lean~4 kernel on top of Mathlib ($31$ modules, $3{,}653$ lines) using no axioms beyond the three standard Lean axioms.
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} Primary 60E15; Secondary 94A29, 52A40, 62H30, 68V20.\\
+\noindent\textbf{Keywords:} Gaussian quantization, Tarpey's conjecture, principal points, regular simplex, Pr{\'e}kopa--Leindler inequality, Lean~4 formalization.
+
+\section{Introduction and Main Result}
+\label{sec:intro}
+
+Let $E$ be a finite-dimensional real inner product space of dimension $d := \dim_{\R} E$ equipped with its Borel $\sigma$-algebra and its standard Gaussian probability measure $\gamma = \gamma_E$, characterized by the property that for every orthonormal basis $(e_1, \dots, e_d)$ of $E$ the coordinates $\ip{e_1}{X}, \dots, \ip{e_d}{X}$ of $X \sim \gamma$ are independent standard normal random variables $\mathcal{N}(0,1)$.
+For a finite nonempty index set $\iota$ of cardinality $N := |\iota|$ and an $N$-point \emph{codebook} (or \emph{quantizer}) $c : \iota \to E$, the \emph{mean squared quantization distortion} is
+\begin{equation}
+  \label{eq:distortion-def}
+  \dist(c) := \int_E \min_{i \in \iota} \norm{x - c_i}^2\,d\gamma(x).
+\end{equation}
+In statistics, minimizers of $\dist$ are known as \emph{$N$ principal points} of $\gamma$, introduced by Flury~\cite{flury1990}; in probability and information theory, they are \emph{$L^2$-optimal $N$-point quantizers} of the standard Gaussian measure~\cite{graf_luschgy2000}.
+
+For symmetric multivariate distributions, Tarpey~\cite{tarpey1995,tarpey1998} investigated self-consistent configurations (stationary points of $\dist$ in which each codeword equals the conditional mean of its Voronoi cell), and Gou and Long~\cite{gou_long2026} (see also~\cite{jandhyala2026}) attribute to Tarpey~\cite[\S 5.1]{tarpey1998} the conjecture that the centered regular simplex yields $N = d + 1$ optimal principal points of the standard normal distribution in $\R^d$.
+For any codebook $b : \iota \to E$ in ambient dimension $d \ge N - 1$, fixing any $i_0 \in \iota$, choosing an $(N - 1)$-dimensional subspace $W \subseteq E$ containing $\mathrm{span}\{b_i - b_{i_0} : i \in \iota\}$, and decomposing $b_i = v_i + w$ with $v_i \in W$ and $w \in W^\perp$ gives $\dist_E(b) = \dist_W(v) + (d - (N - 1)) + \norm{w}^2$ by orthogonal Gaussian independence, reducing the regime $N \le d + 1$ to dimension $N - 1$ (our proof below also establishes the distortion lower bound directly in every dimension $d \ge 0$ via Proposition~\ref{prop:value-le}).
+
+To state the sharp value cleanly, let $N = |\iota| \ge 2$, define the \emph{simplex shape factor}
+\begin{equation}
+  \label{eq:shape-def}
+  \sigma_N := 1 - \frac{1}{N} > 0,
+\end{equation}
+and define the \emph{expected Gaussian maximum}
+\begin{equation}
+  \label{eq:price-def}
+  M_N := \int_{\R^\iota} \max_{i \in \iota} z_i\,d\gamma_{\R^\iota}(z),
+\end{equation}
+where $\gamma_{\R^\iota}$ is the standard Gaussian measure on $\R^\iota$ (so $(z_i)_{i \in \iota}$ are i.i.d.\ $\mathcal{N}(0,1)$).
+We also set the \emph{optimal radius factor} and \emph{optimal Gaussian improvement} to
+\begin{equation}
+  \label{eq:radius-opt-def}
+  \alpha_N := \frac{M_N}{\sigma_N}, \qquad V_N^* := \frac{M_N^2}{2\sigma_N}.
+\end{equation}
+Our main theorem establishes the optimality form of Tarpey's Gaussian simplex conjecture for every $N \ge 2$ and every dimension $d \ge N - 1$, together with the dimension-uniform distortion lower bound in all dimensions.
+
+\begin{theorem}[Tarpey's Gaussian simplex conjecture in every dimension]
+\label{thm:main}
+Let $\iota$ be a finite set of cardinality $N = |\iota| \ge 2$, and let $E$ be a finite-dimensional real inner product space of dimension $d = \dim_{\R} E$ equipped with its standard Gaussian measure $\gamma$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textup{(Unconditional lower bound.)} We have $M_N > 0$ and $\alpha_N > 0$, and for every $N$-tuple $b : \iota \to E$ \textup{(}allowing coincident points\textup{)} in every dimension $d \ge 0$,
+  \begin{equation}
+    \label{eq:distortion-bound}
+    \dist(b) \ge d - \frac{M_N^2}{1 - 1/N}.
+  \end{equation}
+  \item \textup{(Realization and optimality of the centered regular simplex.)} Whenever $N \le d + 1$, there exists a centered regular simplex $c : \iota \to E$ satisfying
+  \begin{equation}
+    \label{eq:simplex-cond}
+    \sum_{i \in \iota} c_i = 0 \qquad \text{and} \qquad \norm{c_i - c_j}^2 = 2\alpha_N^2 \quad (\forall\, i \ne j).
+  \end{equation}
+  Moreover, every $c : \iota \to E$ satisfying~\eqref{eq:simplex-cond} attains
+  \[
+    \dist(c) = d - \frac{M_N^2}{1 - 1/N} \le \dist(b) \qquad \text{for every } b : \iota \to E.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}[Geometry of the optimal simplex]
+\label{rem:geom}
+For any $c : \iota \to E$ satisfying~\eqref{eq:simplex-cond}, summing $\norm{c_i - c_j}^2 = \norm{c_i}^2 - 2\ip{c_i}{c_j} + \norm{c_j}^2$ over $j \in \iota$ and using $\sum_j c_j = 0$ shows that every codeword has common circumradius
+\[
+  \norm{c_i} = \alpha_N \sqrt{1 - \frac{1}{N}} = \frac{M_N}{\sqrt{1 - 1/N}}
+\]
+and pairwise edge length $\norm{c_i - c_j} = \sqrt{2}\,\alpha_N = \frac{\sqrt{2}\,N}{N-1} M_N$ for $i \ne j$.
+When $N = 2$ and $d \ge 1$, $M_2 = \E[\max(Z_1, Z_2)] = \frac{1}{2}\E|Z_1 - Z_2| = 1/\sqrt{\pi}$, $\sigma_2 = 1/2$, $\alpha_2 = 2/\sqrt{\pi}$, so the optimal pair consists of antipodal points $\pm \sqrt{2/\pi}\,u$ ($\norm{u}=1$) with distortion $d - 2/\pi$.
+\end{remark}
+
+\begin{remark}[Scope regarding uniqueness at zero noise]
+\label{rem:uniqueness}
+Theorem~\ref{thm:main} establishes global optimality of every centered regular simplex~\eqref{eq:simplex-cond} and the dimension-uniform lower bound~\eqref{eq:distortion-bound} (sharp whenever $d \ge N - 1$) over all $N$-tuples $b \in E^\iota$, without asserting uniqueness of the optimal quantizer at zero noise ($r \to 0^+$).
+As explained in Sections~\ref{sec:rigidity}--\ref{sec:limit}, every maximizer of the smoothed objective $J_r$ ($r > 0$) in ambient dimension greater than $N$ is proved to be either a centered regular simplex or collapsed to $c \equiv 0$, whereas the zero-noise rescaling limit removes an additive smoothing error bounded in $[-N, N^2]$ for $J_r$ (hence $O(r)$ after rescaling by $r$) and therefore yields the exact value bound without transferring strict uniqueness to $r = 0$.
+\end{remark}
+
+\paragraph{Relation to prior work and proof strategy.}
+Following Flury~\cite{flury1990}, Tarpey~\cite{tarpey1995,tarpey1998}, and the monograph of Graf and Luschgy~\cite{graf_luschgy2000}, the optimal three-point Gaussian quantizer ($N = 3$, $d \ge 2$) was proved to be uniquely (up to orthogonal transformations) the centered equilateral triangle by Gou and Long~\cite{gou_long2026}, who attribute the general simplex question to Tarpey~\cite[\S 5.1]{tarpey1998}.
+The four-point case ($N = 4$ in $\R^3$, including uniqueness) was established by Jandhyala~\cite{jandhyala2026}.
+In a closely related spherical-placement setting, Mulgund~\cite{mulgund2026} and Jin, Li, Tan, and Wang~\cite{jin_li_tan_wang2026} studied Gaussian maxima and the spherical cap conjecture; the adjacent-facet comparison via the critical Borell--Brascamp--Lieb inequality~\cite{borell1975,brascamp_lieb1976} in~\cite{jin_li_tan_wang2026} motivates our singular two-axis quantile comparison (Section~\ref{sec:two-axes}), which avoids passing to a critical limit while preserving strict inequality.
+Our shared-label quadratic correction (Section~\ref{sec:placement}) is inspired by the Euclidean shared-label placement cost in OpenAI's \emph{Euclidean geometry in the asymptotic spectrum of tensors}~\cite{openai2026} (Family~379, \S 5, Theorem~5.3).
+Beyond standard results of real analysis and Gaussian probability provided by Mathlib (Gaussian measures, characteristic functions, independence of uncorrelated Gaussians, dominated convergence, and Fubini--Tonelli), every problem-specific ingredient used in this paper is proved below and formalized in Lean~4 (Section~\ref{sec:formalization}).
+
+The proof proceeds in seven stages:
+\begin{enumerate}[label=\arabic*.]
+  \item \emph{Gaussian Pr{\'e}kopa--Leindler with Hilbert gain} (Section~\ref{sec:prekopa}): prove a strictness-preserving one-dimensional Pr{\'e}kopa--Leindler inequality via upper-tail quantile transport and tensorize it to $\gamma_E$, retaining the squared Hilbert distance gain $\frac{ab}{2}\norm{x-y}^2$.
+  \item \emph{Smoothed objective, attainment, and first/second variation} (Section~\ref{sec:smoothing}): replace $\max_i s_{r,c}(x)_i$ by an explicitly differentiable smoothed maximum $\sm(s_{r,c}(x))$ corresponding to independent $\mathcal{N}(0,1)$ score noise, prove global attainment of $\max_c J_r(c)$ for every $r > 0$, and compute the first and second variations.
+  \item \emph{Perpendicular variation} (Section~\ref{sec:perpendicular}): when $N < d$, choose a unit vector $e \perp \mathrm{span}\{c_i\}$; Gaussian independence converts the vertical second variation into positive semidefiniteness of an explicit $N \times N$ face matrix with diagonal $D_i = r p_i - \sum_{j \ne i} E_{ij} \ge 0$ and off-diagonal entries $E_{ij} > 0$ satisfying $E_{ij}^2 \le D_i D_j$.
+  \item \emph{Quadratic-corrected two-score log-concavity} (Section~\ref{sec:placement}): combine an exact completing-the-square identity with strict log-concavity of $\Phi$ and Gaussian Pr{\'e}kopa--Leindler to establish a quadratically corrected log-concavity bound for the averaged tie density $F_{ij}(v, w)$, with strictness whenever some third codeword $c_k$ fails to lie on the perpendicular bisector of $c_i$ and $c_j$, and extract a right-derivative tangent inequality via the midpoint $z = 1/2$ without losing strictness.
+  \item \emph{Singular two-axis quantile comparison} (Section~\ref{sec:two-axes}): match upper quantiles of $f(s)\,ds/s$ and $g(t)\,dt/t$ along the two reflected gap axes $F_{ij}(0, s)$ and $F_{ji}(0, t)$, obtaining $(E_{ij} - \rho_{ij}(E_{ij} - D_i))(E_{ij} - \rho_{ij}(E_{ij} - D_j)) \le E_{ij}^2$ (strict under skewness), where $\rho_{ij} = \norm{c_i - c_j}^2 / (2 + \norm{c_i - c_j}^2)$.
+  \item \emph{Rigidity of smoothed maximizers} (Section~\ref{sec:rigidity}): juxtapose the two-axis bound with $E_{ij}^2 \le D_i D_j$ to rule out skewness, prove equidistance of all distinct pairs, equate cell probabilities when codewords are distinct, and conclude that every smoothed maximizer in dimension $d > N$ is centered and equidistant (possibly collapsed to $0$).
+  \item \emph{Gram reduction, radial optimization, and zero-noise limit} (Section~\ref{sec:limit}): express every centered equidistant codebook via its Gram matrix as a scaled regular simplex, maximize over the radius to get $V_N^*$, rescale $r \to 0^+$ to remove the additive smoothing error bounded in $[-N, N^2]$ for $J_r$ (hence $O(r)$ after rescaling) when $N < d$, lift arbitrary dimensions via $E \hookrightarrow \R^{d+N+1}$, and realize the optimal simplex whenever $N \le d + 1$.
+\end{enumerate}
+
+\section{Gaussian Calculus and Pr{\'e}kopa--Leindler with Hilbert Gain}
+\label{sec:prekopa}
+
+Let $\gamma_1 = \mathcal{N}(0,1)$ denote the standard normal measure on $\R$, with density $\varphi(x) := (2\pi)^{-1/2} e^{-x^2/2}$ and cumulative distribution function
+\[
+  \Phi(x) := \int_{-x}^{\infty} \varphi(u)\,du = \int_{-\infty}^{x} \varphi(u)\,du.
+\]
+Clearly $0 < \varphi(x) \le 1$, $|x\,\varphi(x)| \le 1$, $\varphi'(x) = -x\,\varphi(x)$, $0 < \Phi(x) \le 1$, and $\Phi'(x) = \varphi(x)$.
+For any integrable function $f$ on $(s, \infty)$, we write its upper tail as $\mathrm{tail}(f, s) := \int_s^\infty f(u)\,du$.
+To carry sufficient conditions for strict inequality uniformly through derivatives and integrals, we use the following shorthand: for a proposition $P$ and real numbers $a, b$, we write
+\[
+  \Bound(P, a, b) \quad \Longleftrightarrow \quad \bigl(a \le b \;\text{ and }\; (P \implies a < b)\bigr).
+\]
+Notice that $\Bound(P, a, b)$ composes with weak inequalities on either side, positive scaling, and translation, and if $F : D \to \R$ is differentiable on an interval $D$ with $\Bound(P, 0, F'(t))$ for all $t \in D$, then $\Bound(P, F(t), F(u))$ whenever $t < u$ in $D$.
+
+\begin{lemma}[Gap moments and strict log-concavity of $\Phi$]
+\label{lem:phi-strict}
+For every $x \in \R$,
+\begin{equation}
+  \label{eq:gap-moments}
+  \int_0^\infty \varphi(x - s)\,ds = \Phi(x), \qquad
+  \int_0^\infty s\,\varphi(x - s)\,ds = \varphi(x) + x\,\Phi(x) > 0.
+\end{equation}
+Consequently, $\log \Phi : \R \to \R$ is strictly concave.
+\end{lemma}
+
+\begin{proof}
+Since $\frac{d}{ds}\bigl(-\Phi(x - s)\bigr) = \varphi(x - s)$ and $\Phi(x - s) \to 0$ as $s \to +\infty$, the first identity in~\eqref{eq:gap-moments} follows by the fundamental theorem of calculus.
+Likewise, $\frac{d}{ds}\varphi(x - s) = (x - s)\varphi(x - s)$ and $\varphi(x - s) \to 0$ as $s \to +\infty$, so
+\[
+  -\varphi(x) = \int_0^\infty (x - s)\varphi(x - s)\,ds = x\,\Phi(x) - \int_0^\infty s\,\varphi(x - s)\,ds,
+\]
+giving the second identity; positivity holds because $s\,\varphi(x - s) > 0$ on $(0,\infty)$.
+Finally, $(\log \Phi)'(x) = \varphi(x)/\Phi(x)$ has derivative
+\[
+  \frac{-x\,\varphi(x)\Phi(x) - \varphi(x)^2}{\Phi(x)^2} = -\frac{\varphi(x)\bigl(\varphi(x) + x\,\Phi(x)\bigr)}{\Phi(x)^2} < 0,
+\]
+so $(\log \Phi)'$ is strictly decreasing and $\log \Phi$ is strictly concave on $\R$.
+\end{proof}
+
+We next recall the one-dimensional Pr{\'e}kopa--Leindler inequality~\cite{prekopa1971,leindler1972,prekopa1973} in a form that tracks strictness via $\Bound(P, \cdot, \cdot)$.
+
+\begin{proposition}[One-dimensional Pr{\'e}kopa--Leindler with strictness]
+\label{prop:line-pl}
+Let $P$ be a proposition, let $a, b \ge 0$ satisfy $a + b = 1$, and let $f, g, h : \R \to (0, \infty)$ be continuous and integrable.
+Suppose that for all $x, y \in \R$,
+\[
+  \Bound\bigl(P,\; a \log f(x) + b \log g(y),\; \log h(ax + by)\bigr).
+\]
+Then
+\[
+  \Bound\biggl(P,\; a \log \int_{\R} f + b \log \int_{\R} g,\; \log \int_{\R} h\biggr).
+\]
+\end{proposition}
+
+\begin{proof}
+Set $F := \int_{\R} f > 0$, $G := \int_{\R} g > 0$, $H := \int_{\R} h > 0$, and $k := \exp(a \log F + b \log G)$.
+The normalized upper-tail map $s \mapsto F^{-1}\int_s^\infty f(u)\,du$ has strictly negative derivative $-f(s)/F$ on $\R$ and maps $\R$ bijectively onto $(0,1)$, so its inverse $x : (0,1) \to \R$ satisfies $x'(t) = -F / f(x(t))$ for all $t \in (0,1)$.
+Similarly, let $y : (0,1) \to \R$ satisfy $y'(t) = -G / g(y(t))$.
+Put $z(t) := ax(t) + by(t)$ and $U(t) := \int_{z(t)}^\infty h(s)\,ds$.
+Then $0 \le U(t) \le H$ for every $t \in (0,1)$, and
+\[
+  \frac{d}{dt}\bigl(U(t) - kt\bigr) = h(z(t))\biggl(a\frac{F}{f(x(t))} + b\frac{G}{g(y(t))}\biggr) - k.
+\]
+By convexity of $\exp$,
+\[
+  a\frac{F}{f(x(t))} + b\frac{G}{g(y(t))} \ge \exp\biggl(a \log \frac{F}{f(x(t))} + b \log \frac{G}{g(y(t))}\biggr).
+\]
+Multiplying by $h(z(t)) = \exp(\log h(z(t)))$ and applying the hypothesis at $(x(t), y(t))$ gives
+\[
+  \Bound\Bigl(P,\; k,\; h(z(t))\Bigl(a\frac{F}{f(x(t))} + b\frac{G}{g(y(t))}\Bigr)\Bigr),
+\]
+and hence $\Bound(P, 0, \frac{d}{dt}(U(t) - kt))$ for every $t \in (0,1)$.
+
+In particular, $t \mapsto U(t) - kt$ is nondecreasing on $(0,1)$.
+For any $t \in (0,1)$ and $0 < u < t$, we have $-ku \le U(u) - ku \le U(t) - kt$; letting $u \to 0^+$ yields $0 \le U(t) - kt$.
+Likewise, for $t < u < 1$, we have $U(t) - kt \le U(u) - ku \le H - ku$; letting $u \to 1^-$ yields $U(t) - kt \le H - k$.
+Evaluating at $t = 1/3$ and $u = 2/3$ gives
+\[
+  0 \le U(1/3) - \frac{k}{3}, \qquad \Bound\Bigl(P,\; U(1/3) - \frac{k}{3},\; U(2/3) - \frac{2k}{3}\Bigr), \qquad U(2/3) - \frac{2k}{3} \le H - k,
+\]
+whence $\Bound(P, k, H)$.
+Taking logarithms yields the claim.
+\end{proof}
+
+We say that $f : X \to \R$ on a topological space $X$ is a \emph{unit weight} if $f$ is continuous and satisfies $0 < f(x) \le 1$ for all $x \in X$.
+If $X$ is equipped with a Borel probability measure $\mu$, then every unit weight is $\mu$-integrable with $0 < \int_X f\,d\mu \le 1$; moreover, if $Y$ is a first-countable topological space, each $g(y, \cdot)$ is a unit weight on $X$, and $g(\cdot, x)$ is continuous for every $x \in X$, then the marginal $y \mapsto \int_X g(y, x)\,d\mu(x)$ is a unit weight on $Y$ by dominated convergence.
+
+\begin{theorem}[Gaussian Pr{\'e}kopa--Leindler with squared Hilbert distance gain]
+\label{thm:gaussian-pl}
+Let $P$ be a proposition, let $a, b \ge 0$ satisfy $a + b = 1$, and let $f, g, h : E \to (0,1]$ be unit weights on a finite-dimensional real inner product space $E$.
+Suppose that for all $x, y \in E$,
+\begin{equation}
+  \label{eq:gpl-hyp}
+  \Bound\biggl(P,\; a \log f(x) + b \log g(y),\; \log h(ax + by) + \frac{ab}{2}\norm{x - y}^2\biggr).
+\end{equation}
+Then
+\[
+  \Bound\biggl(P,\; a \log \int_E f\,d\gamma + b \log \int_E g\,d\gamma,\; \log \int_E h\,d\gamma\biggr).
+\]
+\end{theorem}
+
+\begin{proof}
+We first treat the one-dimensional case with an arbitrary additive constant $c \in \R$: if $f, g, h : \R \to (0,1]$ are unit weights satisfying
+\[
+  \Bound\biggl(P,\; a \log f(x) + b \log g(y),\; \log h(ax + by) + c + \frac{ab}{2}(x - y)^2\biggr)
+\]
+for all $x, y \in \R$, then using the identity $(ax + by)^2 = ax^2 + by^2 - ab(x - y)^2$ and $\log \varphi(u) = \log(2\pi)^{-1/2} - u^2/2$, we obtain
+\[
+  \Bound\bigl(P,\; a \log(\varphi(x)f(x)) + b \log(\varphi(y)g(y)),\; \log\bigl(e^c \varphi(ax + by) h(ax + by)\bigr)\bigr).
+\]
+Applying Proposition~\ref{prop:line-pl} to $\varphi f$, $\varphi g$, and $e^c \varphi h$ gives
+\[
+  \Bound\biggl(P,\; a \log \int_{\R} f\,d\gamma_1 + b \log \int_{\R} g\,d\gamma_1,\; \log \int_{\R} h\,d\gamma_1 + c\biggr).
+\]
+
+Next, we prove by induction on $n \ge 0$ that for unit weights $f, g, h$ on $\R^n$ with product standard Gaussian measure $\gamma_1^{\otimes n}$ and any $c \in \R$, if
+\[
+  \Bound\biggl(P,\; a \log f(x) + b \log g(y),\; \log h(ax + by) + c + \frac{ab}{2}\sum_{m=1}^n (x_m - y_m)^2\biggr)
+\]
+for all $x, y \in \R^n$, then $\Bound(P, a \log \int f\,d\gamma_1^{\otimes n} + b \log \int g\,d\gamma_1^{\otimes n}, \log \int h\,d\gamma_1^{\otimes n} + c)$.
+The base case $n = 0$ is immediate since $\gamma_1^{\otimes 0}$ is a point mass at $0$.
+For $n + 1$, split $\R^{n+1} \cong \R \times \R^n$ as $(r, x)$ and integrate out $x \in \R^n$ first: for fixed $r, s \in \R$, the induction hypothesis with constant $c + \frac{ab}{2}(r - s)^2$ applies to the sections $f(r, \cdot)$, $g(s, \cdot)$, and $h(ar + bs, \cdot)$, producing the exact one-dimensional hypothesis for the marginals $r \mapsto \int_{\R^n} f(r, x)\,d\gamma_1^{\otimes n}(x)$, $s \mapsto \int_{\R^n} g(s, y)\,d\gamma_1^{\otimes n}(y)$, and $t \mapsto \int_{\R^n} h(t, z)\,d\gamma_1^{\otimes n}(z)$.
+Applying the one-dimensional step completes the induction.
+
+Finally, choose an orthonormal basis $(e_1, \dots, e_d)$ of $E$ and pull back along the linear isometry $T : \R^d \to E$, $T(u) = \sum_{m=1}^d u_m e_m$.
+Since $\gamma = T_*(\gamma_1^{\otimes d})$ and $\norm{T(u) - T(v)}^2 = \sum_{m=1}^d (u_m - v_m)^2$, the claim follows with $c = 0$.
+\end{proof}
+
+\section{Gaussian Smoothing, Attainment, and Variational Equations}
+\label{sec:smoothing}
+
+Throughout this section, let $\iota$ be a finite nonempty index set of size $N = |\iota|$.
+For $i, j \in \iota$, set $\mathrm{others}(i) := \iota \setminus \{i\}$ and $\mathrm{rest}(i, j) := \iota \setminus \{i, j\}$.
+For a score vector $y \in \R^\iota$, write $\pk(y) := \max_{i \in \iota} y_i$.
+Given a codebook $c : \iota \to E$, a penalty scale $r \in \R$, and $x \in E$, define the \emph{penalized score}
+\begin{equation}
+  \label{eq:score-def}
+  s_{r,c}(x)_i := \ip{c_i}{x} - \frac{r}{2}\norm{c_i}^2 \qquad (i \in \iota),
+\end{equation}
+and define the unsmoothed Gaussian improvement
+\begin{equation}
+  \label{eq:value-def}
+  \val(c) := \int_E \pk(s_{1,c}(x))\,d\gamma(x).
+\end{equation}
+
+\begin{lemma}[Distortion-to-score reduction]
+\label{lem:distortion-eq}
+For every codebook $c : \iota \to E$, $\int_E \norm{x}^2\,d\gamma(x) = d$ and
+\[
+  \dist(c) = d - 2\,\val(c).
+\]
+\end{lemma}
+
+\begin{proof}
+Expanding in an orthonormal basis $(e_1, \dots, e_d)$ of $E$ gives
+\[
+  \int_E \norm{x}^2\,d\gamma(x) = \sum_{m=1}^d \int_E \ip{e_m}{x}^2\,d\gamma(x) = d.
+\]
+For every $x \in E$ and $i \in \iota$, $\norm{x - c_i}^2 = \norm{x}^2 - 2 s_{1,c}(x)_i$, so $\min_i \norm{x - c_i}^2 = \norm{x}^2 - 2\,\pk(s_{1,c}(x))$.
+Integrating against $\gamma$ yields $\dist(c) = d - 2\val(c)$.
+\end{proof}
+
+\subsection{The smoothed maximum and its derivatives}
+
+For any subset $S \subseteq \iota$, $y \in \R^\iota$, and $t \in \R$, define the \emph{wall function}
+\[
+  \wall_S(y, t) := \prod_{k \in S} \Phi(t - y_k), \qquad
+  \partial_k \wall_S(y, t) := \varphi(t - y_k)\,\wall_{S \setminus \{k\}}(y, t).
+\]
+(Here $\partial_k \wall_S(y, t)$ denotes the $k$-th summand of $\frac{\partial}{\partial t}\wall_S(y, t)$ for $k \in S$, not $\frac{\partial}{\partial y_k}\wall_S(y, t)$, which has the opposite sign for $k \in S$ and vanishes for $k \notin S$.)
+For $i, j \in \iota$ and offsets $v, w \in \R$, define the \emph{winning probability}, \emph{offset tie integrand}, \emph{offset tie density}, and \emph{tie density} by
+\begin{align*}
+  \win_i(y) &:= \int_{\R} \wall_{\mathrm{others}(i)}(y, u + y_i)\,d\gamma_1(u), \\
+  \fac_{ij}(y; v, w, u) &:= \varphi\bigl(u + y_i + v - (y_j + w)\bigr)\,\wall_{\mathrm{rest}(i,j)}(y, u + y_i + v), \\
+  \jnt_{ij}(y; v, w) &:= \int_{\R} \fac_{ij}(y; v, w, u)\,d\gamma_1(u), \\
+  \tie_{ij}(y) &:= \jnt_{ij}(y; 0, 0).
+\end{align*}
+All of $\wall_S$, $\win_i$, $\fac_{ij}$, $\jnt_{ij}$, and $\tie_{ij}$ are unit weights (continuous and valued in $(0,1]$).
+Changing variables $t = u + y_i + v$ in the Gaussian integral $\int \cdots d\gamma_1(u) = \int \varphi(u)\cdots du$ gives the symmetric representation
+\begin{equation}
+  \label{eq:joint-formula}
+  \jnt_{ij}(y; v, w) = \int_{\R} \varphi\bigl(t - (y_i + v)\bigr)\,\varphi\bigl(t - (y_j + w)\bigr)\,\wall_{\mathrm{rest}(i,j)}(y, t)\,dt,
+\end{equation}
+from which $\jnt_{ij}(y; v, w) = \jnt_{ji}(y; w, v)$ and $\tie_{ij}(y) = \tie_{ji}(y)$ are immediate.
+Similarly, $\win_i(y) = \int_{\R} \partial_i \wall_\iota(y, t)\,dt$.
+Since $\frac{d}{dt}\wall_\iota(y, t) = \sum_{i \in \iota} \partial_i \wall_\iota(y, t)$ with limits $0$ at $-\infty$ and $1$ at $+\infty$, we have the partition of unity
+\begin{equation}
+  \label{eq:win-sum}
+  \sum_{i \in \iota} \win_i(y) = 1 \qquad (\forall\, y \in \R^\iota).
+\end{equation}
+Moreover, Gaussian integration by parts $\int_{\R} g'(u)\,d\gamma_1(u) = \int_{\R} u\,g(u)\,d\gamma_1(u)$ (valid for any unit weight $g$ with continuous bounded derivative $g'$) applied to $g(u) = \wall_{\mathrm{others}(i)}(y, u + y_i)$ yields
+\begin{equation}
+  \label{eq:win-moment}
+  \int_{\R} u\,\wall_{\mathrm{others}(i)}(y, u + y_i)\,d\gamma_1(u) = \sum_{k \in \mathrm{others}(i)} \tie_{ik}(y).
+\end{equation}
+
+We now define the \emph{smoothed maximum} $\sm : \R^\iota \to \R$ by
+\begin{equation}
+  \label{eq:smooth-def}
+  \begin{aligned}
+  \sm(y) &:= \sum_{i \in \iota} \biggl(y_i\,\win_i(y) + \int_{\R} u\,\wall_{\mathrm{others}(i)}(y, u + y_i)\,d\gamma_1(u)\biggr) \\
+  &\phantom{:}= \sum_{i \in \iota} \biggl(y_i\,\win_i(y) + \sum_{k \in \mathrm{others}(i)} \tie_{ik}(y)\biggr).
+  \end{aligned}
+\end{equation}
+Probabilistically, if $Z_1, \dots, Z_N$ are i.i.d.\ $\mathcal{N}(0,1)$ random variables, then conditioning on $Z_i = u$ and using that ties have probability zero yields $\win_i(y) = \mathbb{P}(y_i + Z_i = \max_k (y_k + Z_k))$ and $\sm(y) = \sum_i \E[(y_i + Z_i)\,\mathbf{1}_{\{y_i + Z_i = \max_k(y_k + Z_k)\}}] = \E[\max_{i \in \iota} (y_i + Z_i)]$.
+This probabilistic interpretation is an expository remark (not formalized as a separate Lean declaration); all analytic properties below follow directly from the one-dimensional integral formula~\eqref{eq:smooth-def}.
+
+\begin{proposition}[Derivatives, bounds, and monotonicity of $\sm$]
+\label{prop:smooth-props}
+Let $y : \R \to \R^\iota$ be differentiable with continuous derivative $v = y' : \R \to \R^\iota$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item For every $i \in \iota$ and $z \in \R$,
+  \[
+    \frac{d}{dt}\Big|_{t=z} \win_i(y(t)) = \sum_{k \in \mathrm{others}(i)} (v_i(z) - v_k(z))\,\tie_{ik}(y(z)).
+  \]
+  \item For every $z \in \R$,
+  \[
+    \frac{d}{dt}\Big|_{t=z} \sm(y(t)) = \sum_{i \in \iota} v_i(z)\,\win_i(y(z)).
+  \]
+  \item For every $y \in \R^\iota$,
+  \begin{equation}
+    \label{eq:smooth-sandwich-pt}
+    \pk(y) - N \le \sm(y) \le \pk(y) + N^2.
+  \end{equation}
+  \item If $y_i \le z_i$ for all $i \in \iota$, then $\sm(y) \le \sm(z)$.
+  Moreover, if $y \le z$ componentwise, $y_i \le -1$, $z_i = 0$, and $z_j \le K$ for all $j \in \iota$, then
+  \begin{equation}
+    \label{eq:smooth-gain}
+    \sm(z) - \sm(y) \ge \win_i\bigl(K^{(i \leftarrow -1)}\bigr),
+  \end{equation}
+  where $K^{(i \leftarrow -1)} \in \R^\iota$ has entry $-1$ at coordinate $i$ and $K$ at all $j \ne i$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For any $w \in L^1(\gamma_1)$, define $\mathrm{test}_w(y, i) := \int_{\R} w(u)\,\wall_{\mathrm{others}(i)}(y, u + y_i)\,d\gamma_1(u)$ and $\mathrm{seam}_w(y, i, k) := \int_{\R} w(u)\,\partial_k \wall_{\mathrm{others}(i)}(y, u + y_i)\,d\gamma_1(u)$.
+Differentiation under the integral sign (justified locally on $[z-1, z+1]$ since $v$ is continuous and $|\partial_k \wall| \le 1$) gives
+\[
+  \frac{d}{dt}\Big|_{t=z} \mathrm{test}_w(y(t), i) = \sum_{k \in \mathrm{others}(i)} (v_i(z) - v_k(z))\,\mathrm{seam}_w(y(z), i, k).
+\]
+Taking $w \equiv 1$ gives~(i).
+For~(ii), take $w(u) = u$ and differentiate each summand $y_i(t)\win_i(y(t)) + \mathrm{test}_{\mathrm{id}}(y(t), i)$:
+\begin{align*}
+  \frac{d}{dt}\Big|_{t=z} \sm(y(t))
+  &= \sum_{i \in \iota} v_i(z)\,\win_i(y(z)) \\
+  &\quad + \sum_{i \in \iota} \sum_{j \in \mathrm{others}(i)} (v_i(z) - v_j(z))\bigl(y_i(z)\tie_{ij}(y(z)) + \mathrm{seam}_{\mathrm{id}}(y(z), i, j)\bigr).
+\end{align*}
+Changing variables $t = u + y_i$ shows that
+\[
+  y_i \tie_{ij}(y) + \mathrm{seam}_{\mathrm{id}}(y, i, j) = \int_{\R} t\,\varphi(t - y_i)\varphi(t - y_j)\,\wall_{\mathrm{rest}(i,j)}(y, t)\,dt,
+\]
+which is symmetric in $i$ and $j$.
+Hence the double sum is antisymmetric in $(i, j)$ and vanishes identically, proving~(ii).
+
+For~(iii), the upper bound follows directly from~\eqref{eq:smooth-def}, \eqref{eq:win-sum}, and $0 < \tie_{ik}(y) \le 1$:
+\[
+  \sm(y) \le \sum_{i \in \iota} \bigl(\pk(y)\win_i(y) + N\bigr) = \pk(y) + N^2.
+\]
+For the lower bound, fix $j \in \iota$ attaining $\pk(y) = y_j$.
+We claim that for every $i \in \iota$,
+\[
+  y_j\,\win_i(y) - 1 \le y_i\,\win_i(y) + \mathrm{test}_{\mathrm{id}}(y, i).
+\]
+When $i = j$ this is immediate because $\mathrm{test}_{\mathrm{id}}(y, i) = \sum_{k \ne i}\tie_{ik}(y) \ge 0$.
+When $i \ne j$, Lemma~\ref{lem:phi-strict} gives $\varphi(u + y_i - y_j) + (u + y_i - y_j)\Phi(u + y_i - y_j) > 0$ for every $u \in \R$.
+Multiplying by $\wall_{\mathrm{rest}(i,j)}(y, u + y_i) > 0$ and integrating against $d\gamma_1(u)$ gives
+\[
+  \tie_{ij}(y) + \mathrm{test}_{\mathrm{id}}(y, i) + (y_i - y_j)\win_i(y) \ge 0.
+\]
+Since $\tie_{ij}(y) \le 1$, the claim follows.
+Summing over $i \in \iota$ and using~\eqref{eq:win-sum} yields $\pk(y) - N \le \sm(y)$.
+
+For~(iv), applying the mean value theorem to $t \mapsto \sm(y + t(z - y))$ via~(ii) yields $\tau \in (0,1)$ with $\sm(z) - \sm(y) = \sum_i (z_i - y_i)\win_i(y + \tau(z - y)) \ge 0$ whenever $y \le z$.
+Under the stronger assumptions for~\eqref{eq:smooth-gain}, let $w$ agree with $z$ except at $w_i = -1$.
+Then $y \le w$, so $\sm(z) - \sm(y) \ge \sm(z) - \sm(w) = \win_i(w + \tau(z - w))$ for some $\tau \in (0,1)$.
+For every $k \ne i$, we have $(w + \tau(z - w))_i = -1 + \tau \ge -1$ and $(w + \tau(z - w))_k = z_k \le K$, so monotonicity of $\Phi$ gives $\win_i(w + \tau(z - w)) \ge \win_i(K^{(i \leftarrow -1)})$.
+\end{proof}
+
+\subsection{The smoothed objective and existence of global maximizers}
+
+For $r > 0$ and $c : \iota \to E$, define the \emph{smoothed Gaussian objective}
+\begin{equation}
+  \label{eq:objective-def}
+  J_r(c) := \int_E \sm\bigl(s_{r,c}(x)\bigr)\,d\gamma(x).
+\end{equation}
+Under the probabilistic interpretation of $\sm$, rescaling $c = b / r$ gives
+\[
+  r\,J_r(b/r) = \E\biggl[\max_{i \in \iota}\Bigl(\ip{b_i}{X} - \frac{1}{2}\norm{b_i}^2 + r Z_i\Bigr)\biggr]
+\]
+for $X \sim \gamma$ independent of i.i.d.\ $Z_i \sim \mathcal{N}(0,1)$, so $r > 0$ acts as the quadratic penalty scale in $J_r$ and as the additive score-noise standard deviation after rescaling (see Section~\ref{sec:limit}).
+Since $|s_{r,c}(x)_i| \le \norm{c}_\infty \norm{x} + \frac{|r|}{2}\norm{c}_\infty^2$, where $\norm{c}_\infty := \max_i \norm{c_i}$, the sandwich bound~\eqref{eq:smooth-sandwich-pt} shows that both $\pk(s_{r,c}(\cdot))$ and $\sm(s_{r,c}(\cdot))$ are $\gamma$-integrable and that $c \mapsto J_r(c)$ is continuous on $E^\iota$ by dominated convergence.
+Moreover, completing the square gives the uniform pointwise upper bound
+\begin{equation}
+  \label{eq:score-bound}
+  s_{r,c}(x)_i = \ip{c_i}{x} - \frac{r}{2}\norm{c_i}^2 \le \frac{\norm{x}^2}{2r} \qquad (\forall\, r > 0,\; c \in E^\iota,\; x \in E,\; i \in \iota).
+\end{equation}
+
+\begin{proposition}[Global attainment for the smoothed objective]
+\label{prop:attainment}
+For every $r > 0$, there exists $c^* \in E^\iota$ such that $J_r(b) \le J_r(c^*)$ for all $b \in E^\iota$.
+\end{proposition}
+
+\begin{proof}
+For $i \in \iota$ and $x \in E$, define $\mathrm{bonus}_{r,i}(x) := \win_i\bigl((\norm{x}^2/(2r))^{(i \leftarrow -1)}\bigr)$, which is a unit weight on $E$ and hence has strictly positive Gaussian mean $\int_E \mathrm{bonus}_{r,i}\,d\gamma > 0$.
+For $M > 0$, define
+\[
+  g_{r,M,i}(x) :=
+  \begin{cases}
+    \mathrm{bonus}_{r,i}(x) & \text{if } \norm{x} \le M, \\
+    -\bigl(\frac{\norm{x}^2}{2r} + N^2 + N\bigr) & \text{if } \norm{x} > M.
+  \end{cases}
+\]
+Because $|g_{r,M,i}(x)| \le 1 + \frac{\norm{x}^2}{2r} + N^2 + N \in L^1(\gamma)$ and $g_{r,M,i}(x) \to \mathrm{bonus}_{r,i}(x)$ pointwise as $M \to \infty$, dominated convergence provides $M > 0$ such that $\int_E g_{r,M,i}\,d\gamma > 0$ for every $i \in \iota$.
+
+Set $R := 1 + \frac{2(M + 1)}{r} > 0$.
+Since $E^\iota$ is finite-dimensional and $J_r$ is continuous, $J_r$ attains a maximum on the compact closed ball $\overline{B}(0, R) = \{c \in E^\iota : \forall k,\; \norm{c_k} \le R\}$ at some $c^*$.
+We claim that $J_r(b) \le J_r(c^*)$ for every $b \in E^\iota$.
+If $b \in \overline{B}(0, R)$ this holds by definition.
+Otherwise, choose $i \in \iota$ with $\norm{b_i} > R$, and define $b' \in \overline{B}(0, R)$ by setting $b'_k := b_k$ when $\norm{b_k} \le R$ and $b'_k := 0$ when $\norm{b_k} > R$.
+Whenever $\norm{x} \le M$ and $\norm{b_k} > R$, the choice of $R$ gives $\norm{b_k} > 1$ and $\frac{r}{2}\norm{b_k} > M + 1$, while Cauchy--Schwarz gives $\ip{b_k}{x} \le \norm{b_k} M$, so
+\[
+  s_{r,b}(x)_k \le \norm{b_k}\Bigl(M - \frac{r}{2}\norm{b_k}\Bigr) \le -\norm{b_k} \le -1 < 0 = s_{r,b'}(x)_k.
+\]
+Hence on $\{\norm{x} \le M\}$ we have $s_{r,b}(x) \le s_{r,b'}(x)$ componentwise, $s_{r,b}(x)_i \le -1$, $s_{r,b'}(x)_i = 0$, and $s_{r,b'}(x)_k \le \norm{x}^2/(2r)$ by~\eqref{eq:score-bound}, so Proposition~\ref{prop:smooth-props}(iv) gives
+\[
+  \sm(s_{r,b'}(x)) - \sm(s_{r,b}(x)) \ge \mathrm{bonus}_{r,i}(x) = g_{r,M,i}(x).
+\]
+When $\norm{x} > M$, using $\pk(s_{r,b'}(x)) \ge s_{r,b'}(x)_i = 0$, \eqref{eq:smooth-sandwich-pt}, and~\eqref{eq:score-bound} gives
+\[
+  \sm(s_{r,b'}(x)) - \sm(s_{r,b}(x)) \ge -N - \Bigl(\frac{\norm{x}^2}{2r} + N^2\Bigr) = g_{r,M,i}(x).
+\]
+Integrating against $\gamma$ yields $J_r(b') - J_r(b) \ge \int_E g_{r,M,i}\,d\gamma > 0$, whence $J_r(b) < J_r(b') \le J_r(c^*)$.
+\end{proof}
+
+\subsection{First and second variation}
+
+For a codebook $c \in E^\iota$ and penalty scale $r \in \R$, define the averaged cell probabilities, face tie densities, vertex degrees, diagonal entries, and score excesses by
+\begin{align}
+  \label{eq:avg-defs}
+  p_i &:= \int_E \win_i(s_{r,c}(x))\,d\gamma(x), &
+  E_{ij} &:= \int_E \tie_{ij}(s_{r,c}(x))\,d\gamma(x), \\
+  \label{eq:diag-excess-defs}
+  \deg_i &:= \sum_{k \in \mathrm{others}(i)} E_{ik}, &
+  D_i &:= r p_i - \deg_i, \\
+  \label{eq:excess-def}
+  \mathrm{excess}_{ij} &:= \int_E \bigl(s_{r,c}(x)_i - s_{r,c}(x)_j\bigr)\,\win_i(s_{r,c}(x))\,d\gamma(x).
+\end{align}
+Note that $p_i > 0$, $E_{ij} = E_{ji} > 0$, and all integrals are finite since $\norm{x} \in L^2(\gamma)$.
+
+Given a perturbation $h \in E^\iota$, set $c(t) := c + t h$ and
+\[
+  v_i(t, x) := \frac{d}{dt} s_{r,c(t)}(x)_i = \ip{h_i}{x} - r\ip{c_i}{h_i} - t r \norm{h_i}^2.
+\]
+Then $|v_i(t, x)| \le \norm{h_i}\norm{x} + |r\ip{c_i}{h_i}| + |r|\norm{h_i}^2 \in L^2(\gamma)$ uniformly on $|t| \le 1$.
+Differentiating~\eqref{eq:objective-def} twice under the integral sign via Proposition~\ref{prop:smooth-props}(i)--(ii) yields
+\begin{equation}
+  \label{eq:first-var}
+  \frac{d}{dt} J_r(c + t h) = \sum_{i \in \iota} \int_E v_i(t, x)\,\win_i(s_{r,c(t)}(x))\,d\gamma(x),
+\end{equation}
+and at $t = 0$ the second derivative equals $\sum_{i \in \iota} \int_E A_{r,c,h}(i, x)\,d\gamma(x)$, where
+\begin{equation}
+  \label{eq:accel-def}
+  A_{r,c,h}(i, x) := -r\norm{h_i}^2 \win_i(s_{r,c}(x)) + \sum_{j \in \mathrm{others}(i)} v_i(0,x)\bigl(v_i(0,x) - v_j(0,x)\bigr)\,\tie_{ij}(s_{r,c}(x)).
+\end{equation}
+(Here the corresponding second-derivative integrand at time $t$, obtained by replacing $c$ with $c(t) = c + th$ and $v_i(0, x)$ with $v_i(t, x)$ in~\eqref{eq:accel-def}, is dominated uniformly for $|t| \le 1$ by an integrable quadratic function $C(1 + \norm{x}^2)$ since $L^2(\gamma)$ products lie in $L^1(\gamma)$.)
+
+\begin{proposition}[First- and second-order optimality conditions]
+\label{prop:first-second}
+Let $r > 0$ and let $c \in E^\iota$ be a global maximizer of $J_r$.
+Then:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textup{(Centroid identity.)} For every $i \in \iota$ and $u \in E$,
+  \[
+    \int_E \bigl(\ip{u}{x} - r\ip{c_i}{u}\bigr)\,\win_i(s_{r,c}(x))\,d\gamma(x) = 0.
+  \]
+  \item \textup{(Weighted center.)} $\sum_{i \in \iota} p_i c_i = 0$.
+  \item \textup{(Excess identity.)} For all $i, j \in \iota$,
+  \begin{equation}
+    \label{eq:excess-id}
+    \mathrm{excess}_{ij} = \frac{r}{2} p_i \norm{c_i - c_j}^2.
+  \end{equation}
+  \item \textup{(Second variation.)} For every $h \in E^\iota$,
+  \[
+    \sum_{i \in \iota} \int_E A_{r,c,h}(i, x)\,d\gamma(x) \le 0.
+  \]
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Because $t \mapsto J_r(c + t h)$ attains a global maximum at $t = 0$, its first derivative vanishes and its second derivative is nonpositive at $t = 0$, immediately giving~(iv).
+Taking $h_k = u$ for $k = i$ and $h_k = 0$ for $k \ne i$ in~\eqref{eq:first-var} at $t = 0$ gives~(i).
+For~(ii), summing~(i) over $i \in \iota$ and using~\eqref{eq:win-sum} together with $\int_E \ip{u}{x}\,d\gamma(x) = 0$ yields $r\ip{\sum_i p_i c_i}{u} = 0$ for every $u \in E$; since $r > 0$, taking $u = \sum_i p_i c_i$ gives $\sum_i p_i c_i = 0$.
+For~(iii), substitute $u = c_i - c_j$ into~(i) and use the algebraic identity
+\[
+  \ip{c_i - c_j}{x} - r\ip{c_i}{c_i - c_j} = s_{r,c}(x)_i - s_{r,c}(x)_j - \frac{r}{2}\norm{c_i - c_j}^2.
+\]
+Integrating against $\win_i(s_{r,c}(x))\,d\gamma(x)$ yields $\mathrm{excess}_{ij} - \frac{r}{2}p_i\norm{c_i - c_j}^2 = 0$.
+\end{proof}
+
+\section{Perpendicular Variation and the Face Matrix}
+\label{sec:perpendicular}
+
+When the ambient dimension strictly exceeds the number of codewords ($N < d$), there is an unused direction orthogonal to all codewords.
+Varying along this direction decouples the Gaussian perturbation from all scores and produces an explicit quadratic form in the face matrix.
+
+\begin{definition}[Stability conditions]
+\label{def:stable}
+For $r \in \R$ and $c \in E^\iota$, we say that $c$ is \emph{$r$-stable} if:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $\mathrm{excess}_{ij} = \frac{r}{2} p_i \norm{c_i - c_j}^2$ for all $i, j \in \iota$;
+  \item $D_i \ge 0$ for all $i \in \iota$;
+  \item $E_{ij}^2 \le D_i D_j$ for all $i \ne j$ in $\iota$.
+\end{enumerate}
+\end{definition}
+
+\begin{proposition}[Positive semidefiniteness of the face matrix]
+\label{prop:psd-face}
+Suppose $N < d = \dim_{\R} E$, let $r > 0$, and let $c \in E^\iota$ be a global maximizer of $J_r$.
+Then for every vector $a \in \R^\iota$,
+\begin{equation}
+  \label{eq:psd-quad}
+  \sum_{i \in \iota} a_i \biggl(D_i a_i + \sum_{j \in \mathrm{others}(i)} E_{ij} a_j\biggr) \ge 0.
+\end{equation}
+In particular, $c$ is $r$-stable.
+\end{proposition}
+
+\begin{proof}
+Since $\dim_{\R} \mathrm{span}\{c_i : i \in \iota\} \le N < d$, the orthogonal complement of $\mathrm{span}\{c_i : i \in \iota\}$ is nontrivial, so there exists a unit vector $e \in E$ with $\norm{e} = 1$ and $\ip{c_i}{e} = 0$ for all $i \in \iota$.
+Under $\gamma$, the Gaussian random variable $\ip{e}{X}$ has zero covariance with every $\ip{c_i}{X}$ and is therefore independent of the vector $(\ip{c_i}{X})_{i \in \iota}$, hence independent of $\tie_{ij}(s_{r,c}(X))$.
+Since $\int_E \ip{e}{x}^2\,d\gamma(x) = \norm{e}^2 = 1$, independence yields
+\[
+  \int_E \ip{e}{x}^2\,\tie_{ij}(s_{r,c}(x))\,d\gamma(x) = E_{ij} \qquad (\forall\, i, j \in \iota).
+\]
+
+Now set $h_i := a_i e$ in~\eqref{eq:accel-def}.
+Because $\ip{c_i}{h_i} = 0$, $\norm{h_i}^2 = a_i^2$, and $v_i(0, x) = a_i \ip{e}{x}$, we obtain
+\[
+  A_{r,c,h}(i, x) = -r a_i^2 \win_i(s_{r,c}(x)) + \sum_{j \in \mathrm{others}(i)} a_i(a_i - a_j)\ip{e}{x}^2 \tie_{ij}(s_{r,c}(x)).
+\]
+Integrating against $\gamma$ and recalling $D_i = r p_i - \sum_{j \ne i} E_{ij}$ gives
+\[
+  \int_E A_{r,c,h}(i, x)\,d\gamma(x) = -r p_i a_i^2 + \sum_{j \in \mathrm{others}(i)} a_i(a_i - a_j) E_{ij}
+  = -a_i \biggl(D_i a_i + \sum_{j \in \mathrm{others}(i)} E_{ij} a_j\biggr).
+\]
+Summing over $i \in \iota$ and applying Proposition~\ref{prop:first-second}(iv) yields~\eqref{eq:psd-quad}.
+
+To verify $r$-stability, condition~(i) is Proposition~\ref{prop:first-second}(iii), and testing~\eqref{eq:psd-quad} on the basis vector $a_k = \delta_{ki}$ gives $D_i \ge 0$, which is~(ii).
+For~(iii), fix $i \ne j$ and test~\eqref{eq:psd-quad} on $a = \alpha e_i + \beta e_j$, using $E_{ij} = E_{ji}$:
+\[
+  Q(\alpha, \beta) := D_i \alpha^2 + 2 E_{ij}\alpha\beta + D_j \beta^2 \ge 0 \qquad (\forall\, \alpha, \beta \in \R).
+\]
+Setting $(\alpha, \beta) = (1, -1)$ gives $D_i + D_j \ge 2 E_{ij} > 0$.
+Evaluating $Q(E_{ij}, -D_i) = D_i(D_i D_j - E_{ij}^2) \ge 0$ and $Q(-D_j, E_{ij}) = D_j(D_i D_j - E_{ij}^2) \ge 0$ and adding the two inequalities gives $(D_i + D_j)(D_i D_j - E_{ij}^2) \ge 0$.
+Dividing by $D_i + D_j > 0$ yields $E_{ij}^2 \le D_i D_j$.
+\end{proof}
+
+\section{Quadratic-Corrected Shared-Label Log-Concavity}
+\label{sec:placement}
+
+For a codebook $c \in E^\iota$ and indices $i, j \in \iota$, define the \emph{width}, \emph{rate}, and \emph{skewness} predicate by
+\begin{equation}
+  \label{eq:width-rate-skew}
+  W_{ij} := 2 + \norm{c_i - c_j}^2, \qquad
+  \rho_{ij} := 1 - \frac{2}{W_{ij}} = \frac{\norm{c_i - c_j}^2}{2 + \norm{c_i - c_j}^2},
+\end{equation}
+and
+\begin{equation}
+  \label{eq:skew-def}
+  \Skew(c, i, j) \quad :\Longleftrightarrow \quad \exists\, k \in \mathrm{rest}(i, j),\quad 2\ip{c_i - c_k}{c_i - c_j} \ne \norm{c_i - c_j}^2.
+\end{equation}
+Note that $W_{ij} = W_{ji} \ge 2$, $\rho_{ij} = \rho_{ji} \in [0, 1)$, and $\Skew(c, i, j) \iff \Skew(c, j, i)$ because $c_j - c_k = (c_i - c_k) - (c_i - c_j)$ implies
+\[
+  2\ip{c_j - c_k}{c_j - c_i} - \norm{c_j - c_i}^2 = -\bigl(2\ip{c_i - c_k}{c_i - c_j} - \norm{c_i - c_j}^2\bigr).
+\]
+Geometrically, since $\norm{c_j - c_k}^2 = \norm{c_i - c_k}^2 - 2\ip{c_i - c_k}{c_i - c_j} + \norm{c_i - c_j}^2$, the condition $\neg\Skew(c, i, j)$ states precisely that every other codeword $c_k$ ($k \notin \{i, j\}$) is equidistant from $c_i$ and $c_j$.
+
+The following elementary identity supplies the quadratic gain for moving two score labels simultaneously.
+
+\begin{lemma}[Shared-label wire bound]
+\label{lem:wire-bound}
+Let $q, \delta \in E$, let $s, t > 0$, and let $u, v \in \R$ satisfy $v = u + \ip{\delta}{q} - s - t$.
+Then
+\begin{equation}
+  \label{eq:wire-bound}
+  \frac{4st}{2 + \norm{\delta}^2} \le \norm{q}^2 + u^2 + v^2.
+\end{equation}
+Moreover, if equality holds in~\eqref{eq:wire-bound}, then for every $e \in E$ satisfying $u + \ip{e}{q} - t = 0$, we have $2\ip{e}{\delta} = \norm{\delta}^2$.
+\end{lemma}
+
+\begin{proof}
+Set $w := (s + t)/(2 + \norm{\delta}^2) > 0$.
+Direct expansion using $v = u + \ip{\delta}{q} - s - t$ verifies the exact identity
+\[
+  \norm{q}^2 + u^2 + v^2 - \frac{4st}{2 + \norm{\delta}^2}
+  = \norm{q - w \delta}^2 + (u - w)^2 + (v + w)^2 + \frac{(s - t)^2}{2 + \norm{\delta}^2} \ge 0.
+\]
+If equality holds, all four nonnegative terms vanish, giving $q = w \delta$, $u = w$, and $s = t$, so $2t = s + t = w(2 + \norm{\delta}^2)$.
+Substituting $q = w \delta$ and $u = w$ into $u + \ip{e}{q} - t = 0$ yields $w\bigl(1 + \ip{e}{\delta}\bigr) = \frac{w}{2}(2 + \norm{\delta}^2)$; cancelling $w > 0$ gives $2\ip{e}{\delta} = \norm{\delta}^2$.
+\end{proof}
+
+For fixed $r \in \R$, $c \in E^\iota$, and $i, j \in \iota$, define the \emph{averaged tie density}
+\begin{equation}
+  \label{eq:face-def}
+  F_{ij}(v, w) := \int_E \jnt_{ij}\bigl(s_{r,c}(x); v, w\bigr)\,d\gamma(x) \qquad (v, w \in \R).
+\end{equation}
+Clearly $F_{ij}(v, w) > 0$, $F_{ij}(v, w) = F_{ji}(w, v)$, and $F_{ij}(0, 0) = E_{ij}$.
+
+\begin{theorem}[Quadratic-corrected log-concavity of $F_{ij}$]
+\label{thm:face-mix}
+Let $a, b > 0$ satisfy $a + b = 1$, let $s, t > 0$, and let $r, l \in \R$.
+Then for every $c \in E^\iota$ and $i, j \in \iota$,
+\begin{equation}
+  \label{eq:face-mix}
+  \Bound\biggl(\Skew(c, i, j),\; a \log F_{ij}(0, l + s) + b \log F_{ij}(t, l),\; \log F_{ij}(bt, l + as) - \frac{2ab\,st}{W_{ij}}\biggr).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Fix $x, y \in E$ and $u, v \in \R$, and set
+\[
+  X := u + s_{r,c}(x)_i, \qquad Y := v + s_{r,c}(y)_i + t, \qquad Z := (au + bv) + s_{r,c}(ax + by)_i + bt.
+\]
+Because $x \mapsto s_{r,c}(x)_k$ is affine, $Z - s_{r,c}(ax + by)_k = a(X - s_{r,c}(x)_k) + b(Y - s_{r,c}(y)_k)$ for every $k \in \iota$.
+By strict log-concavity of $\Phi$ (Lemma~\ref{lem:phi-strict}) summed over $k \in R := \mathrm{rest}(i, j)$,
+\begin{equation}
+  \label{eq:wall-mix}
+  \Bound\Bigl(Q,\; a \log \wall_R(s_{r,c}(x), X) + b \log \wall_R(s_{r,c}(y), Y),\; \log \wall_R(s_{r,c}(ax + by), Z)\Bigr),
+\end{equation}
+where $Q$ is the proposition that there exists $k \in \mathrm{rest}(i,j)$ with $X - s_{r,c}(x)_k \ne Y - s_{r,c}(y)_k$.
+
+Now put $A := X - (s_{r,c}(x)_j + l + s)$ and $B := Y - (s_{r,c}(y)_j + l)$, so that $Z - (s_{r,c}(ax + by)_j + l + as) = aA + bB$ and
+\[
+  A - B = (u - v) + \ip{c_i - c_j}{x - y} - s - t.
+\]
+Lemma~\ref{lem:wire-bound} applied to $q = x - y$, $\delta = c_i - c_j$, and the scalars $u - v$ and $A - B$ gives
+\begin{equation}
+  \label{eq:wire-app}
+  \frac{4st}{W_{ij}} \le \norm{x - y}^2 + (u - v)^2 + (A - B)^2.
+\end{equation}
+Moreover, if equality holds in~\eqref{eq:wire-app} and $\Skew(c, i, j)$ holds via some $k \in \mathrm{rest}(i,j)$, then $X - s_{r,c}(x)_k \ne Y - s_{r,c}(y)_k$; indeed, equality $X - s_{r,c}(x)_k = Y - s_{r,c}(y)_k$ rearranges to $(u - v) + \ip{c_i - c_k}{x - y} - t = 0$, which by Lemma~\ref{lem:wire-bound} forces $2\ip{c_i - c_k}{c_i - c_j} = \norm{c_i - c_j}^2$, contradicting the choice of $k$.
+
+Recalling $\log \varphi(aA + bB) = a\log \varphi(A) + b\log \varphi(B) + \frac{ab}{2}(A - B)^2$ and adding~\eqref{eq:wall-mix} to $\frac{ab}{2}$ times~\eqref{eq:wire-app} (noting that if~\eqref{eq:wire-app} is strict we get strictness immediately, while if it is an equality then $\Skew(c,i,j) \implies Q$ makes~\eqref{eq:wall-mix} strict), we obtain for $\fac_{ij}$:
+\begin{align*}
+  \Bound\Bigl(\Skew(c,i,j),\;& a \log \fac_{ij}(s_{r,c}(x); 0, l+s, u) + b \log \fac_{ij}(s_{r,c}(y); t, l, v), \\
+  & \log \fac_{ij}(s_{r,c}(ax+by); bt, l+as, au+bv) \\
+  &\quad + \frac{ab}{2}\norm{x-y}^2 - \frac{2ab\,st}{W_{ij}} + \frac{ab}{2}(u-v)^2\Bigr).
+\end{align*}
+For fixed $x, y \in E$, applying the one-dimensional step of Theorem~\ref{thm:gaussian-pl} in $u, v \in \R$ (with quadratic gain $\frac{ab}{2}(u - v)^2$ and constant shift $\frac{ab}{2}\norm{x-y}^2 - \frac{2ab\,st}{W_{ij}}$) yields the corresponding bound for $\jnt_{ij}$ with gain $\frac{ab}{2}\norm{x-y}^2$ and shift $-\frac{2ab\,st}{W_{ij}}$.
+Absorbing the factor $\exp(-2ab\,st/W_{ij}) \in (0, 1]$ into the target unit weight and applying Theorem~\ref{thm:gaussian-pl} on $E$ gives~\eqref{eq:face-mix}.
+\end{proof}
+
+To pass from~\eqref{eq:face-mix} to a differential inequality at the boundary without losing strictness in the limit, we split the segment $[0,1]$ at its midpoint $z = 1/2$.
+
+\begin{corollary}[Midpoint tangent inequality]
+\label{cor:face-tangent}
+Let $s, t > 0$, $r \in \R$, $c \in E^\iota$, and $i, j \in \iota$.
+Suppose the map $z \mapsto F_{ij}(zt, s - zs)$ has derivative $D$ at $z = 0$.
+Then
+\begin{equation}
+  \label{eq:face-tangent}
+  \Bound\biggl(\Skew(c, i, j),\; \log F_{ij}(t, 0) - \log F_{ij}(0, s),\; \frac{D}{F_{ij}(0, s)} - \frac{2st}{W_{ij}}\biggr).
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+Set $f(z) := \log F_{ij}(zt, s - zs)$ and $w := 2st/W_{ij}$, so $f'(0) = D / F_{ij}(0, s)$.
+For every $z \in (0, 1/2)$, applying the weak inequality of Theorem~\ref{thm:face-mix} with weights $a = 1 - 2z$, $b = 2z$, steps $s/2, t/2$, and shift $l = s/2$ gives
+\[
+  (1 - 2z) f(0) + 2z f(1/2) \le f(z) - 2z(1 - 2z)\frac{w}{4},
+\]
+which rearranges to
+\[
+  2\bigl(f(1/2) - f(0)\bigr) + (1 - 2z)\frac{w}{2} \le \frac{f(z) - f(0)}{z}.
+\]
+Letting $z \to 0^+$ yields $2(f(1/2) - f(0)) + w/2 \le f'(0)$.
+Independently, applying Theorem~\ref{thm:face-mix} at the midpoint $a = b = 1/2$ with steps $s, t$ and $l = 0$ retains strictness:
+\[
+  \Bound\biggl(\Skew(c, i, j),\; \frac{1}{2} f(0) + \frac{1}{2} f(1),\; f(1/2) - \frac{w}{4}\biggr),
+\]
+equivalently $\Bound\bigl(\Skew(c, i, j),\, f(1) - f(0),\, 2(f(1/2) - f(0)) - w/2\bigr)$.
+Combining this with $2(f(1/2) - f(0)) \le f'(0) - w/2$ yields $\Bound(\Skew(c, i, j), f(1) - f(0), f'(0) - w)$, which is~\eqref{eq:face-tangent}.
+\end{proof}
+
+\section{Singular Two-Axis Quantile Comparison}
+\label{sec:two-axes}
+
+We now prove the abstract two-axis inequality that turns Corollary~\ref{cor:face-tangent} into a bilinear bound on the boundary values $F_{ij}(0, 0) = E_{ij}$.
+This replaces a critical Borell--Brascamp--Lieb limit while preserving strictness under $P$.
+
+\begin{definition}[Axis density and tangent data]
+\label{def:axis-tangent}
+A function $f : \R \to \R$ is an \emph{axis density} if $f$ is differentiable on $\R$, $f(s) > 0$ for all $s \in \R$, $f$ is integrable on $(0,\infty)$, and $\lim_{s \to +\infty} f(s) = 0$.
+Given a proposition $P$, an axis density $f$, a positive function $g : \R \to (0,\infty)$, and a function $\kappa : \R \to \R$, we say that $(f, g, \kappa)$ satisfies the \emph{$P$-tangent condition} if $\kappa$ is continuous on $\R$, $\kappa$ is integrable on $(0,\infty)$, and for all $s, t > 0$,
+\begin{equation}
+  \label{eq:tangent-cond}
+  \Bound\biggl(P,\; \log g(t) - \log f(s),\; \frac{(t - s) f'(s) + t\,\kappa(s)}{f(s)}\biggr).
+\end{equation}
+\end{definition}
+
+\begin{lemma}[Singular quantile map]
+\label{lem:singular-quantile}
+If $f$ is an axis density, then the singular upper-tail map $H(s) := \int_s^\infty \frac{f(u)}{u}\,du$ is a strictly decreasing $C^1$ bijection from $(0,\infty)$ onto $(0,\infty)$.
+Its inverse $x : (0,\infty) \to (0,\infty)$ satisfies
+\[
+  x'(t) = -\frac{x(t)}{f(x(t))} \quad (t > 0), \qquad \lim_{t \to 0^+} x(t) = +\infty, \qquad \lim_{t \to +\infty} x(t) = 0.
+\]
+\end{lemma}
+
+\begin{proof}
+For any $s > 0$, $0 < f(u)/u \le f(u)/s$ on $(s,\infty)$, so $u \mapsto f(u)/u$ is integrable on $(s,\infty)$ and $H'(s) = -f(s)/s < 0$, with $\lim_{s \to +\infty} H(s) = 0$.
+Near $0^+$, since $f$ is continuous and $f(0) > 0$, pick $b > 0$ such that $f(u) > c := f(0)/2$ on $(0, b]$.
+For any $t > 0$, setting $a := b\,e^{-t/c} \in (0, b)$ gives
+\[
+  H(a) \ge \int_a^b \frac{c}{u}\,du = c \log \frac{b}{a} = t.
+\]
+By the intermediate value theorem, $H$ maps $(0,\infty)$ bijectively onto $(0,\infty)$, and its inverse $x$ has derivative $1/H'(x(t)) = -x(t)/f(x(t))$ and the stated boundary limits.
+\end{proof}
+
+\begin{theorem}[Singular two-axis comparison]
+\label{thm:two-axes}
+Let $P$ be a proposition, and suppose $(f, g, \kappa)$ and $(g, f, \eta)$ both satisfy the $P$-tangent condition (Definition~\ref{def:axis-tangent}).
+Assume further that
+\[
+  f(0) - \int_0^\infty \kappa(u)\,du > 0 \qquad \text{and} \qquad g(0) - \int_0^\infty \eta(u)\,du > 0.
+\]
+Then
+\begin{equation}
+  \label{eq:two-axes}
+  \Bound\biggl(P,\; \Bigl(f(0) - \int_0^\infty \kappa(u)\,du\Bigr)\Bigl(g(0) - \int_0^\infty \eta(u)\,du\Bigr),\; f(0)\,g(0)\biggr).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Let $x, y : (0,\infty) \to (0,\infty)$ be the singular quantile maps of $f$ and $g$ from Lemma~\ref{lem:singular-quantile}.
+Define the balance function
+\[
+  B(t) := \int_{x(t)}^\infty \kappa(u)\,du + f(x(t))\biggl(\frac{x(t)}{y(t)} - 1\biggr) \qquad (t > 0).
+\]
+Differentiating with respect to $t > 0$ using $x' = -x/f(x)$ and $y' = -y/g(y)$ yields, writing $s = x(t)$ and $\tau = y(t)$ for brevity,
+\begin{align*}
+  B'(t)
+  &= -\kappa(s)\Bigl(-\frac{s}{f(s)}\Bigr) + f'(s)\Bigl(-\frac{s}{f(s)}\Bigr)\Bigl(\frac{s}{\tau} - 1\Bigr) + f(s)\,\frac{-(s/f(s))\tau - s(-\tau/g(\tau))}{\tau^2} \\
+  &= \frac{s}{\tau}\biggl(\frac{(\tau - s)f'(s) + \tau\,\kappa(s)}{f(s)} - \Bigl(1 - \frac{f(s)}{g(\tau)}\Bigr)\biggr).
+\end{align*}
+Since $1 - \frac{f(s)}{g(\tau)} \le \log\frac{g(\tau)}{f(s)} = \log g(\tau) - \log f(s)$ (from $\log u \le u - 1$ at $u = f(s)/g(\tau)$), the $P$-tangent condition~\eqref{eq:tangent-cond} multiplied by $s/\tau > 0$ gives
+\[
+  \Bound\bigl(P,\; 0,\; B'(t)\bigr) \qquad (\forall\, t > 0).
+\]
+Hence $\Bound(P, B(t), B(u))$ whenever $0 < t < u$.
+
+As $t \to 0^+$, we have $x(t) \to +\infty$, so $\int_{x(t)}^\infty \kappa(u)\,du - f(x(t)) \to 0$.
+Because $f(x(t))\frac{x(t)}{y(t)} > 0$, we have $\int_{x(t)}^\infty \kappa(u)\,du - f(x(t)) \le B(t) \le B(1/2)$ for all $t \in (0, 1/2)$, whence $0 \le B(1/2)$.
+Together with $\Bound(P, B(1/2), B(1))$, this yields
+\[
+  \Bound(P,\; 0,\; a), \qquad \text{where } a := B(1).
+\]
+By symmetry, the companion balance function $\widetilde{B}(t) := \int_{y(t)}^\infty \eta(u)\,du + g(y(t))(\frac{y(t)}{x(t)} - 1)$ satisfies $b := \widetilde{B}(1) \ge 0$.
+
+Now for every $t > 1$, monotonicity $a = B(1) \le B(t)$ rearranges to
+\[
+  a + f(x(t)) - \int_{x(t)}^\infty \kappa(u)\,du \le f(x(t))\,\frac{x(t)}{y(t)},
+\]
+and symmetrically
+\[
+  b + g(y(t)) - \int_{y(t)}^\infty \eta(u)\,du \le g(y(t))\,\frac{y(t)}{x(t)}.
+\]
+As $t \to +\infty$, both $x(t)$ and $y(t)$ tend to $0^+$, so the left-hand sides converge to $A := a + f(0) - \int_0^\infty \kappa > 0$ and $B^* := b + g(0) - \int_0^\infty \eta > 0$ respectively (note that $s \mapsto \int_s^\infty \kappa(u)\,du$ is continuous at $s = 0$ because $\kappa$ is continuous on $\R$ and integrable on $(0,\infty)$).
+In particular, both left-hand sides are eventually positive for large $t$.
+Multiplying the two inequalities cancels $\frac{x(t)}{y(t)} \cdot \frac{y(t)}{x(t)} = 1$, giving
+\[
+  \biggl(a + f(x(t)) - \int_{x(t)}^\infty \kappa\biggr)\biggl(b + g(y(t)) - \int_{y(t)}^\infty \eta\biggr) \le f(x(t))\,g(y(t))
+\]
+for all sufficiently large $t$.
+Taking $t \to +\infty$ yields $A B^* \le f(0)\,g(0)$.
+Finally, since $\Bound(P, f(0) - \int_0^\infty \kappa, A)$, $g(0) - \int_0^\infty \eta > 0$, and $g(0) - \int_0^\infty \eta \le B^*$, we obtain
+\[
+  \Bound\biggl(P,\; \Bigl(f(0) - \int_0^\infty \kappa\Bigr)\Bigl(g(0) - \int_0^\infty \eta\Bigr),\; A B^*\biggr),
+\]
+and composing with $A B^* \le f(0)\,g(0)$ yields~\eqref{eq:two-axes}.
+\end{proof}
+
+\section{Rigidity of Smoothed Maximizers}
+\label{sec:rigidity}
+
+We now apply Theorem~\ref{thm:two-axes} to the reflected gap slices $f(s) := F_{ij}(0, s)$ and $g(t) := F_{ji}(0, t) = F_{ij}(t, 0)$ for distinct labels $i \ne j$ at an $r$-stable codebook $c \in E^\iota$.
+
+\subsection{Derivatives and moments along the gap slice}
+
+For $y \in \R^\iota$, $i, j \in \iota$, and $v, w, u \in \R$, put $\xi := u + y_i + v - (y_j + w)$ and define the bounded continuous fluxes
+\begin{align*}
+  R_{ij}(y; v, w, u) &:= \xi\,\fac_{ij}(y; v, w, u), \\
+  L_{ij}(y; v, w, u) &:= -R_{ij}(y; v, w, u) + \varphi(\xi)\,\sum_{k \in \mathrm{rest}(i,j)} \partial_k \wall_{\mathrm{rest}(i,j)}(y, u + y_i + v).
+\end{align*}
+Since $|x\varphi(x)| \le 1$, we have $|R_{ij}| \le 1$ and $|L_{ij}| \le 1 + |\mathrm{rest}(i,j)|$.
+Directly differentiating $\fac_{ij}(y; v(z), w(z), u(z))$ gives
+\[
+  \frac{d}{dz}\fac_{ij}(y; v(z), w(z), u(z)) = \bigl(u'(z) + v'(z)\bigr)L_{ij} + w'(z) R_{ij}.
+\]
+In particular, $\frac{\partial}{\partial u}\fac_{ij} = L_{ij}$, so Gaussian integration by parts in $u$ gives
+\begin{equation}
+  \label{eq:flux-diff}
+  \int_{\R} L_{ij}\,d\gamma_1(u) - \int_{\R} R_{ij}\,d\gamma_1(u)
+  = \int_{\R} (u - \xi)\,\fac_{ij}\,d\gamma_1(u)
+  = \bigl(w - v - (y_i - y_j)\bigr)\,\jnt_{ij}(y; v, w).
+\end{equation}
+Differentiating under the integral sign along linear paths $(v(z), w(z))$ with constant velocities $(a, b)$ shows that $z \mapsto F_{ij}(v(z), w(z))$ is differentiable with derivative
+\[
+  \int_E \biggl(a\int_{\R} L_{ij}\,d\gamma_1(u) + b\int_{\R} R_{ij}\,d\gamma_1(u)\biggr)d\gamma(x).
+\]
+
+Introduce the weighted gap density and change function
+\begin{align}
+  \label{eq:weighted-change-def}
+  \mathrm{weighted}_{ij}(s) &:= \int_E \bigl(s_{r,c}(x)_i - s_{r,c}(x)_j\bigr)\,\jnt_{ij}\bigl(s_{r,c}(x); 0, s\bigr)\,d\gamma(x), \\
+  \mathrm{change}_{ij}(s) &:= \rho_{ij}\,s\,F_{ij}(0, s) - \mathrm{weighted}_{ij}(s).
+\end{align}
+
+\begin{lemma}[Axis, tangent, and mass identities for $F_{ij}(0, \cdot)$]
+\label{lem:face-tangent-data}
+Let $r \in \R$, $c \in E^\iota$, and $i \ne j$ in $\iota$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item The slice $f(s) := F_{ij}(0, s)$ is an axis density (Definition~\ref{def:axis-tangent}), and $\mathrm{change}_{ij}$ is continuous on $\R$ and integrable on $(0,\infty)$.
+  \item For all $s, t \in \R$,
+  \begin{equation}
+    \label{eq:transverse-deriv}
+    \frac{d}{dz}\Big|_{z=0} F_{ij}(zt, s - zs) = (t - s)f'(s) + t\bigl(s\,f(s) - \mathrm{weighted}_{ij}(s)\bigr).
+  \end{equation}
+  Consequently, $(F_{ij}(0, \cdot),\, F_{ji}(0, \cdot),\, \mathrm{change}_{ij})$ satisfies the $\Skew(c, i, j)$-tangent condition.
+  \item We have the exact integrals
+  \begin{equation}
+    \label{eq:weighted-and-moment}
+    \int_0^\infty \mathrm{weighted}_{ij}(s)\,ds = \mathrm{excess}_{ij}, \qquad
+    \int_0^\infty s\,F_{ij}(0, s)\,ds = E_{ij} + \deg_i + \mathrm{excess}_{ij}.
+  \end{equation}
+  In particular, whenever $\mathrm{excess}_{ij} = \frac{r}{2} p_i \norm{c_i - c_j}^2$,
+  \begin{equation}
+    \label{eq:change-mass}
+    \int_0^\infty \mathrm{change}_{ij}(s)\,ds = \rho_{ij}(E_{ij} - D_i).
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+We first evaluate the pointwise $s$-integrals of $\jnt_{ij}(y; 0, s)$ for fixed $y \in \R^\iota$ and $i \ne j$.
+Using Lemma~\ref{lem:phi-strict} and Tonelli's theorem (since $\fac_{ij} > 0$),
+\[
+  \int_0^\infty \jnt_{ij}(y; 0, s)\,ds = \int_{\R} \biggl(\int_0^\infty \varphi(u + y_i - y_j - s)\,ds\biggr)\wall_{\mathrm{rest}(i,j)}(y, u + y_i)\,d\gamma_1(u) = \win_i(y),
+\]
+because $\Phi(u + y_i - y_j)\wall_{\mathrm{rest}(i,j)}(y, u + y_i) = \wall_{\mathrm{others}(i)}(y, u + y_i)$.
+Likewise, writing $\Delta(u) := u + y_i - y_j$, the second identity in~\eqref{eq:gap-moments} together with~\eqref{eq:win-moment} gives
+\begin{align*}
+  \int_0^\infty s\,\jnt_{ij}(y; 0, s)\,ds
+  &= \int_{\R} \bigl(\varphi(\Delta(u)) + \Delta(u)\Phi(\Delta(u))\bigr)\,\wall_{\mathrm{rest}(i,j)}(y, u + y_i)\,d\gamma_1(u) \\
+  &= \tie_{ij}(y) + \sum_{k \in \mathrm{others}(i)} \tie_{ik}(y) + (y_i - y_j)\win_i(y).
+\end{align*}
+Applying Fubini--Tonelli over $(x, s) \in E \times (0,\infty)$ (where $\int_0^\infty \jnt_{ij}(s_{r,c}(x); 0, s)\,ds = \win_i(s_{r,c}(x)) \le 1$ and $|s_{r,c}(x)_i - s_{r,c}(x)_j| \in L^1(\gamma)$) proves that $f$ is integrable on $(0,\infty)$, that both $s f(s)$ and $\mathrm{weighted}_{ij}(s)$ are integrable on $(0,\infty)$, and that~\eqref{eq:weighted-and-moment} holds.
+Moreover, $f$ is positive and differentiable on $\R$ with $f'(s) = \int_E \int_{\R} R_{ij}(s_{r,c}(x); 0, s, u)\,d\gamma_1(u)\,d\gamma(x)$, and dominated convergence yields $f(s) \to 0$ as $s \to +\infty$ and continuity of $\mathrm{weighted}_{ij}$ and $\mathrm{change}_{ij}$, proving~(i).
+
+For~(ii), at $(v, w) = (0, s)$ with velocities $(a, b) = (t, -s)$, equation~\eqref{eq:flux-diff} implies the pointwise identity
+\[
+  t \int L_{ij} - s \int R_{ij} = (t - s)\int R_{ij} + t\bigl(s - (y_i - y_j)\bigr)\jnt_{ij}(y; 0, s).
+\]
+Integrating over $x \in E$ gives~\eqref{eq:transverse-deriv}.
+Substituting $D = (t - s)f'(s) + t(s f(s) - \mathrm{weighted}_{ij}(s))$ into Corollary~\ref{cor:face-tangent} and noting that $F_{ij}(t, 0) = F_{ji}(0, t)$ and $1 - \frac{2}{W_{ij}} = \rho_{ij}$ gives
+\[
+  \frac{D}{f(s)} - \frac{2st}{W_{ij}} = \frac{(t - s)f'(s) + t\bigl(\rho_{ij}\,s\,f(s) - \mathrm{weighted}_{ij}(s)\bigr)}{f(s)} = \frac{(t - s)f'(s) + t\,\mathrm{change}_{ij}(s)}{f(s)},
+\]
+verifying the $\Skew(c,i,j)$-tangent condition.
+
+For~(iii), combining~\eqref{eq:weighted-and-moment} with $\mathrm{excess}_{ij} = \frac{r}{2}p_i\norm{c_i - c_j}^2$ and the identity $(\rho_{ij} - 1)\frac{r}{2}p_i\norm{c_i - c_j}^2 = -\frac{2}{W_{ij}}\frac{r}{2}p_i\norm{c_i - c_j}^2 = -\rho_{ij} r p_i$ gives
+\[
+  \int_0^\infty \mathrm{change}_{ij}(s)\,ds = \rho_{ij}(E_{ij} + \deg_i) + (\rho_{ij} - 1)\,\mathrm{excess}_{ij} = \rho_{ij}(E_{ij} + \deg_i - r p_i) = \rho_{ij}(E_{ij} - D_i).
+  \qedhere
+\]
+\end{proof}
+
+\subsection{From stability to regularity}
+
+We call a codebook $c : \iota \to E$ \emph{regular} if it is centered and equidistant (allowing collapse to $0$):
+\[
+  \sum_{i \in \iota} c_i = 0 \qquad \text{and} \qquad \norm{c_i - c_j} = \norm{c_k - c_l} \quad (\forall\, i \ne j,\; k \ne l).
+\]
+
+\begin{theorem}[Rigidity of $r$-stable configurations and smoothed maximizers]
+\label{thm:rigidity}
+Let $r \in \R$ and $c \in E^\iota$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item If $c$ is $r$-stable (Definition~\ref{def:stable}), then for every $i \ne j$ in $\iota$,
+  \[
+    \neg\,\Skew(c, i, j) \qquad \text{and} \qquad \bigl(c_i \ne c_j \implies D_i = E_{ij}\bigr).
+  \]
+  Consequently, all pairwise distances $\norm{c_i - c_j}$ ($i \ne j$) are equal; moreover, if $r > 0$ and $c$ is injective, then $p_i = p_j$ for all $i, j \in \iota$.
+  \item If $r > 0$, $N < d = \dim_{\R} E$, and $c$ is a global maximizer of $J_r$, then $c$ is regular.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(i), fix $i \ne j$ and let $w := E_{ij} > 0$, $a := D_i \ge 0$, $b := D_j \ge 0$, and $\rho := \rho_{ij} = \rho_{ji} \in [0, 1)$.
+By $r$-stability, $w^2 \le ab$, and by Lemma~\ref{lem:face-tangent-data}(iii),
+\[
+  F_{ij}(0, 0) - \int_0^\infty \mathrm{change}_{ij} = w - \rho(w - a) = (1 - \rho)w + \rho a > 0,
+\]
+and similarly $F_{ji}(0, 0) - \int_0^\infty \mathrm{change}_{ji} = w - \rho(w - b) > 0$.
+Because $\Skew(c, j, i) \iff \Skew(c, i, j)$, Lemma~\ref{lem:face-tangent-data}(ii) and Theorem~\ref{thm:two-axes} yield
+\begin{equation}
+  \label{eq:rigidity-upper}
+  \Bound\Bigl(\Skew(c, i, j),\; \bigl(w - \rho(w - a)\bigr)\bigl(w - \rho(w - b)\bigr),\; w^2\Bigr).
+\end{equation}
+On the other hand, expanding the left-hand side directly gives the exact identity
+\begin{equation}
+  \label{eq:rigidity-lower}
+  \bigl(w - \rho(w - a)\bigr)\bigl(w - \rho(w - b)\bigr) - w^2
+  = \rho(1 - \rho)\,w\,(a + b - 2w) + \rho^2(ab - w^2).
+\end{equation}
+Because $a, b \ge 0$ and $ab \ge w^2$, we have $(a + b)^2 - 4w^2 = (a - b)^2 + 4(ab - w^2) \ge 0$, hence $a + b - 2w \ge 0$.
+Thus both summands on the right-hand side of~\eqref{eq:rigidity-lower} are nonnegative, so $(w - \rho(w - a))(w - \rho(w - b)) \ge w^2$.
+Comparing with~\eqref{eq:rigidity-upper} immediately forces $\neg\Skew(c, i, j)$.
+
+If in addition $c_i \ne c_j$, then $\rho = \norm{c_i - c_j}^2/(2 + \norm{c_i - c_j}^2) > 0$ and $1 - \rho > 0$.
+Since the sum of the two nonnegative terms in~\eqref{eq:rigidity-lower} is at most $0$, the first term must vanish, forcing $a + b = 2w$, i.e.\ $b = 2w - a$.
+Substituting into $w^2 \le ab = a(2w - a)$ gives $(a - w)^2 \le 0$, whence $a = w$, i.e.\ $D_i = E_{ij}$.
+
+Now let $i, j, k \in \iota$ with $i \ne k$ and $j \ne k$.
+If $i \ne j$, then $\neg\Skew(c, i, j)$ gives $2\ip{c_i - c_k}{c_i - c_j} = \norm{c_i - c_j}^2$, so
+\[
+  \norm{c_j - c_k}^2 = \norm{(c_i - c_k) - (c_i - c_j)}^2 = \norm{c_i - c_k}^2 - 2\ip{c_i - c_k}{c_i - c_j} + \norm{c_i - c_j}^2 = \norm{c_i - c_k}^2,
+\]
+and hence $\norm{c_i - c_k} = \norm{c_j - c_k}$ (trivially true if $i = j$).
+For arbitrary $i \ne j$ and $k \ne l$, if $k = j$ then $\norm{c_i - c_j} = \norm{c_l - c_j} = \norm{c_k - c_l}$; otherwise $\norm{c_i - c_j} = \norm{c_k - c_j} = \norm{c_j - c_k} = \norm{c_l - c_k} = \norm{c_k - c_l}$.
+Thus all pairwise distances are equal.
+
+If $c$ is injective, then $E_{ak} = D_a$ for every $k \ne a$, so $\deg_a = (N - 1)D_a$.
+For any $i \ne j$, $D_i = E_{ij} = E_{ji} = D_j$, hence $\deg_i = \deg_j$ and $r p_i = D_i + \deg_i = D_j + \deg_j = r p_j$; dividing by $r > 0$ gives $p_i = p_j$.
+
+For~(ii), Proposition~\ref{prop:psd-face} ensures that $c$ is $r$-stable, so all pairwise distances are equal by~(i), and Proposition~\ref{prop:first-second}(ii) gives $\sum_i p_i c_i = 0$.
+Pick any $k \in \iota$.
+If $c$ is injective, then $p_i = p_k > 0$ for all $i$, so $p_k \sum_i c_i = \sum_i p_i c_i = 0$, whence $\sum_i c_i = 0$.
+If $c$ is not injective, then $c_i = c_j$ for some $i \ne j$; by equidistance, $\norm{c_l - c_k} = \norm{c_i - c_j} = 0$ for every $l \ne k$, so $c_l = c_k$ for all $l \in \iota$.
+Then $(\sum_l p_l) c_k = 0$ with $\sum_l p_l > 0$ forces $c_k = 0$, so $c \equiv 0$ and $\sum_l c_l = 0$.
+Thus $c$ is regular.
+\end{proof}
+
+\section{Gram Reduction, Optimal Radius, and the Zero-Noise Limit}
+\label{sec:limit}
+
+It remains to compute the optimal value over regular codebooks, remove the smoothing noise by rescaling $r \to 0^+$, and lift the bound from $N < d$ to every dimension.
+
+\begin{lemma}[Gram invariance of $\val$]
+\label{lem:gram-value}
+Let $E$ and $F$ be finite-dimensional real inner product spaces, and let $c : \iota \to E$ and $b : \iota \to F$ satisfy $\ip{c_i}{c_j}_E = \ip{b_i}{b_j}_F$ for all $i, j \in \iota$.
+Then $\val(c) = \val(b)$.
+In particular, $\val(L \circ c) = \val(c)$ for every linear isometry $L : E \to F$.
+\end{lemma}
+
+\begin{proof}
+Define $T_c : E \to \R^\iota$ by $T_c(x)_i := \ip{c_i}{x}_E$ and $T_b : F \to \R^\iota$ similarly.
+For every $u \in \R^\iota$, the characteristic function of $(T_c)_* \gamma_E$ at $u$ is
+\[
+  \int_E \exp\bigl(i\ip{T_c(x)}{u}\bigr)\,d\gamma_E(x)
+  = \int_E \exp\biggl(i\Bigl\langle x, \sum_{k \in \iota} u_k c_k\Bigr\rangle\biggr)\,d\gamma_E(x)
+  = \exp\biggl(-\frac{1}{2}\Bigl\|\sum_{k \in \iota} u_k c_k\Bigr\|_E^2\biggr).
+\]
+Because $\norm{\sum_k u_k c_k}_E^2 = \sum_{k,l} u_k u_l \ip{c_k}{c_l}_E = \norm{\sum_k u_k b_k}_F^2$, the pushforward measures $(T_c)_* \gamma_E$ and $(T_b)_* \gamma_F$ on $\R^\iota$ have identical characteristic functions and are therefore equal.
+Since $\norm{c_i}_E^2 = \norm{b_i}_F^2$ for every $i \in \iota$,
+\[
+  \val(c) = \int_{\R^\iota} \pk\Bigl(z_i - \frac{1}{2}\norm{c_i}_E^2\Bigr)\,d((T_c)_* \gamma_E)(z)
+  = \int_{\R^\iota} \pk\Bigl(z_i - \frac{1}{2}\norm{b_i}_F^2\Bigr)\,d((T_b)_* \gamma_F)(z) = \val(b). \qedhere
+\]
+\end{proof}
+
+Now let $(e_i)_{i \in \iota}$ be the standard orthonormal basis of $\R^\iota$, define the barycenter $b_\iota := \frac{1}{N}\sum_{i \in \iota} e_i$, and define the \emph{standard centered simplex template} $v : \iota \to \R^\iota$ by
+\[
+  v_i := e_i - b_\iota \qquad (i \in \iota).
+\]
+Direct calculation verifies:
+\[
+  \sum_{i \in \iota} v_i = 0, \qquad
+  \ip{v_i}{b_\iota} = 0, \qquad
+  \ip{v_i}{v_j} = \delta_{ij} - \frac{1}{N}, \qquad
+  \norm{v_i}^2 = \sigma_N, \qquad
+  \norm{v_i - v_j}^2 = 2 \quad (i \ne j).
+\]
+
+\begin{lemma}[Radial evaluation and optimization]
+\label{lem:radial}
+Assume $N = |\iota| \ge 2$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $M_N > 0$ and $\alpha_N = M_N / \sigma_N > 0$.
+  \item For every $a \ge 0$,
+  \[
+    \val(a v) = a M_N - \frac{a^2}{2}\sigma_N \le V_N^* = \frac{M_N^2}{2\sigma_N},
+  \]
+  with equality at $a = \alpha_N$.
+  \item Every regular codebook $c : \iota \to E$ satisfies $\val(c) \le V_N^*$.
+  Moreover, every centered codebook $c : \iota \to E$ with $\norm{c_i - c_j}^2 = 2\alpha_N^2$ for all $i \ne j$ satisfies $\val(c) = V_N^*$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(i), suppose toward a contradiction that $M_N \le 0$.
+For each $k \in \iota$, $\max_l z_l - z_k \ge 0$ everywhere on $\R^\iota$ and has Gaussian integral $M_N - 0 \le 0$, so $\max_l z_l = z_k$ $\gamma_{\R^\iota}$-a.e.
+Choosing distinct $i \ne j$ in $\iota$ gives $z_i = z_j$ a.e., whence $0 = \int (z_i - z_j)^2\,d\gamma_{\R^\iota} = \norm{e_i - e_j}^2 = 2$, a contradiction.
+Thus $M_N > 0$, and since $\sigma_N = 1 - 1/N > 0$ we get $\alpha_N > 0$.
+
+For~(ii), for $a \ge 0$ and $z \in \R^\iota$ we have $s_{1, av}(z)_i = a z_i - \bigl(a\ip{b_\iota}{z} + \frac{a^2}{2}\sigma_N\bigr)$, so
+\[
+  \pk\bigl(s_{1, av}(z)\bigr) = a\,\pk(z) - a\ip{b_\iota}{z} - \frac{a^2}{2}\sigma_N.
+\]
+Integrating against $\gamma_{\R^\iota}$ and using $\int \ip{b_\iota}{z}\,d\gamma_{\R^\iota}(z) = 0$ yields $\val(a v) = a M_N - \frac{a^2}{2}\sigma_N$.
+Completing the square gives $V_N^* - \bigl(a M_N - \frac{a^2}{2}\sigma_N\bigr) = \frac{(a\sigma_N - M_N)^2}{2\sigma_N} \ge 0$, with equality at $a = M_N / \sigma_N = \alpha_N$.
+
+For~(iii), observe first that if $c : \iota \to E$ and $b : \iota \to F$ are both centered ($\sum c_i = 0$ and $\sum b_i = 0$) and have identical pairwise squared distances $\norm{c_i - c_j}_E^2 = \norm{b_i - b_j}_F^2$ for all $i, j$, then they have identical Gram matrices: indeed, expanding $\sum_j \norm{c_i - c_j}^2 = N\norm{c_i}^2 + \sum_j \norm{c_j}^2$ and summing over $i$ yields $2N\sum_j \norm{c_j}^2 = \sum_{i,j}\norm{c_i - c_j}^2$, which determines $\sum_j \norm{c_j}^2$, hence each $\norm{c_i}^2$, and hence each $\ip{c_i}{c_j} = \frac{1}{2}(\norm{c_i}^2 + \norm{c_j}^2 - \norm{c_i - c_j}^2)$.
+Now if $c$ is regular, pick any $k \ne l$ and set $a := \sqrt{\norm{c_k - c_l}^2 / 2} \ge 0$; then $c$ and $a v$ are both centered with identical pairwise squared distances, so Lemma~\ref{lem:gram-value} and~(ii) give $\val(c) = \val(a v) \le V_N^*$.
+When $\norm{c_i - c_j}^2 = 2\alpha_N^2$ for all $i \ne j$, the same argument with $a = \alpha_N$ gives $\val(c) = \val(\alpha_N v) = V_N^*$.
+\end{proof}
+
+We now remove the Gaussian smoothing by rescaling and finish the proof of Theorem~\ref{thm:main}.
+
+\begin{proposition}[Dimension-uniform upper bound on $\val$ in every dimension]
+\label{prop:value-le}
+Let $N = |\iota| \ge 2$ and let $E$ be any finite-dimensional real inner product space (of any dimension $d \ge 0$).
+Then $\val(b) \le V_N^*$ for every $b : \iota \to E$ (sharp whenever $d \ge N - 1$).
+\end{proposition}
+
+\begin{proof}
+We first assume $N < \dim_{\R} E$.
+Suppose for contradiction that $\val(b) > V_N^*$ for some $b : \iota \to E$, and set
+\[
+  r := \frac{\val(b) - V_N^*}{N^2 + N + 1} > 0.
+\]
+Observe that for any $q : \iota \to E$ and $r > 0$, we have $s_{1, rq}(x)_i = r\,s_{r,q}(x)_i$, so $\pk(s_{1, rq}(x)) = r\,\pk(s_{r,q}(x))$ and hence
+\begin{equation}
+  \label{eq:scaled-value}
+  \val(r q) = r \int_E \pk(s_{r,q}(x))\,d\gamma(x).
+\end{equation}
+Also, integrating~\eqref{eq:smooth-sandwich-pt} against $\gamma$ gives
+\begin{equation}
+  \label{eq:smooth-sandwich}
+  \int_E \pk(s_{r,q}(x))\,d\gamma(x) - N \le J_r(q) \le \int_E \pk(s_{r,q}(x))\,d\gamma(x) + N^2.
+\end{equation}
+By Proposition~\ref{prop:attainment}, let $c \in E^\iota$ be a global maximizer of $J_r$.
+Since $N < \dim_{\R} E$, Theorem~\ref{thm:rigidity}(ii) shows that $c$ is regular, whence $r c$ is also regular; by Lemma~\ref{lem:radial}(iii) and~\eqref{eq:scaled-value},
+\[
+  r \int_E \pk(s_{r,c}(x))\,d\gamma(x) = \val(rc) \le V_N^*.
+\]
+On the other hand, setting $q := r^{-1} b$ gives $r \int_E \pk(s_{r,q}(x))\,d\gamma(x) = \val(b)$ by~\eqref{eq:scaled-value}.
+Using~\eqref{eq:smooth-sandwich} and $J_r(q) \le J_r(c)$ yields
+\[
+  \int_E \pk(s_{r,q}(x))\,d\gamma(x) - N \le J_r(q) \le J_r(c) \le \int_E \pk(s_{r,c}(x))\,d\gamma(x) + N^2.
+\]
+Multiplying by $r > 0$ gives
+\[
+  \val(b) - r N \le \val(rc) + r N^2 \le V_N^* + r N^2,
+\]
+so $\val(b) - V_N^* \le r(N^2 + N) < r(N^2 + N + 1) = \val(b) - V_N^*$, a contradiction.
+Hence $\val(b) \le V_N^*$ whenever $N < \dim_{\R} E$.
+
+For arbitrary $E$, let $m := \dim_{\R} E + N + 1$ and $F := \R^m$.
+Since $\dim_{\R} E \le m$, there exists a linear isometry $L : E \to F$.
+By Lemma~\ref{lem:gram-value} and the large-dimension case ($N < m$), $\val(b) = \val(L \circ b) \le V_N^*$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Part~(i) follows immediately from Lemma~\ref{lem:radial}(i), Lemma~\ref{lem:distortion-eq}, and Proposition~\ref{prop:value-le}: for every $b : \iota \to E$,
+\[
+  \dist(b) = d - 2\,\val(b) \ge d - 2 V_N^* = d - \frac{M_N^2}{1 - 1/N}.
+\]
+For~(ii), assume $N \le d + 1$.
+Let $S := \mathrm{span}\{v_i : i \in \iota\} \subseteq \R^\iota$.
+Because $\ip{v_i}{b_\iota} = 0$ for all $i$ while $\ip{e_i}{b_\iota} = 1/N > 0$ (so $b_\iota \ne 0$), $S$ is a proper subspace of $\R^\iota$, hence $\dim_{\R} S \le N - 1 \le d = \dim_{\R} E$.
+Therefore there exists a linear isometry $L : S \to E$.
+Setting $c_i := \alpha_N L(v_i) \in E$ gives $\ip{L(v_i)}{L(v_j)}_E = \ip{v_i}{v_j}_{\R^\iota}$, whence
+\[
+  \sum_{i \in \iota} c_i = \alpha_N L\biggl(\sum_{i \in \iota} v_i\biggr) = 0, \qquad
+  \norm{c_i - c_j}_E^2 = \alpha_N^2 \norm{v_i - v_j}_{\R^\iota}^2 = 2\alpha_N^2 \quad (i \ne j),
+\]
+establishing existence of a centered regular simplex satisfying~\eqref{eq:simplex-cond}.
+Finally, for \emph{any} $c : \iota \to E$ satisfying~\eqref{eq:simplex-cond}, Lemma~\ref{lem:distortion-eq} and Lemma~\ref{lem:radial}(iii) yield
+\[
+  \dist(c) = d - 2\,\val(c) = d - 2 V_N^* = d - \frac{M_N^2}{1 - 1/N},
+\]
+which by~(i) satisfies $\dist(c) \le \dist(b)$ for every $b : \iota \to E$.
+\end{proof}
+
+\section{Lean 4 Formalization and Verification}
+\label{sec:formalization}
+
+The complete proof of Theorem~\ref{thm:main} is formally verified in Lean~4 using toolchain \nolinkurl{leanprover/lean4:v4.35.0} and Mathlib (pinned to \nolinkurl{v4.35.0}, commit \nolinkurl{56a005855ea17e0b0958f73ec801ae140b0a1679}), organized across $31$ modules ($3{,}653$ lines total, importing only Mathlib and modules inside \nolinkurl{TruthMines.Quantization}) in the public repository at pinned commit
+\begin{center}
+  \url{https://github.com/tomato414941/truth-mines/tree/5091edcde44697858e988ef8a37c9df02d80f4da/TruthMines/Quantization}
+\end{center}
+Table~\ref{tab:modules} summarizes all $31$ modules in dependency order together with their line counts and primary declarations.
+
+\paragraph{Theorem correspondence.}
+In \nolinkurl{Tarpey.lean}, \nolinkurl{TruthMines.Quantization.distortion_bound} formalizes Theorem~\ref{thm:main}(i) (with positivity of \nolinkurl{price} and \nolinkurl{radiusFactor} proved as \nolinkurl{TruthMines.Quantization.price_pos} and \nolinkurl{TruthMines.Quantization.radius_pos} in \nolinkurl{Radial.lean}), and \nolinkurl{TruthMines.Quantization.tarpey} formalizes Theorem~\ref{thm:main}(ii) under the Lean typeclass assumptions \nolinkurl{[Fintype} $\iota$\nolinkurl{]}, \nolinkurl{[DecidableEq} $\iota$\nolinkurl{]}, \nolinkurl{[Nontrivial} $\iota$\nolinkurl{]}, \nolinkurl{[NormedAddCommGroup E]}, \nolinkurl{[InnerProductSpace} $\R$ \nolinkurl{E]}, \nolinkurl{[FiniteDimensional} $\R$ \nolinkurl{E]}, \nolinkurl{[MeasurableSpace E]}, and \nolinkurl{[BorelSpace E]} (where \nolinkurl{DecidableEq} is supplied classically and imposes no mathematical restriction), together with $\text{\nolinkurl{Fintype.card}}\ \iota \le \text{\nolinkurl{Module.finrank}}\ \R\ E + 1$.
+The expository observations in Section~\ref{sec:intro} (the orthogonal-projection reduction to dimension $N - 1$, Remark~\ref{rem:geom}, and Remark~\ref{rem:uniqueness}) and the probabilistic characterization of $\sm$ in Section~\ref{sec:smoothing} are not formalized as separate Lean declarations.
+
+\paragraph{Kernel verification and axiom audit.}
+Building \nolinkurl{lake build TruthMines.Quantization.Tarpey} succeeds with zero errors and zero \nolinkurl{sorry} warnings (emitting only six unused-section-variable linter warnings), and running the repository verifier
+\begin{center}
+  \nolinkurl{python3 tools/verify_lean.py --compiled TruthMines/Quantization/*.lean}
+\end{center}
+confirms that all $31$ modules compile with zero \nolinkurl{sorry} warnings and no axioms outside [\nolinkurl{propext}, \nolinkurl{Classical.choice}, \nolinkurl{Quot.sound}] (which also excludes \nolinkurl{native_decide} and custom axioms); a direct source scan confirms zero occurrences of \nolinkurl{sorry}, \nolinkurl{admit}, \nolinkurl{native_decide}, \nolinkurl{unsafe}, \nolinkurl{implemented_by}, \nolinkurl{extern}, or custom \nolinkurl{axiom} declarations.
+Direct inspection via \nolinkurl{#print axioms} on \nolinkurl{tarpey}, \nolinkurl{distortion_bound}, \nolinkurl{value_le}, \nolinkurl{Best.regular}, \nolinkurl{exists_best}, \nolinkurl{two_axes}, \nolinkurl{face_mix}, \nolinkurl{gaussian_marginal}, and \nolinkurl{radial_max} confirms that each declaration depends only on axioms in [\nolinkurl{propext}, \nolinkurl{Classical.choice}, \nolinkurl{Quot.sound}].
+
+\begin{table}[htbp]
+  \centering
+  \caption{Lean~4 modules under \nolinkurl{TruthMines/Quantization/} at commit \nolinkurl{5091edcd} ($31$ files, $3{,}653$ lines).}
+  \label{tab:modules}
+  \footnotesize
+  \renewcommand{\arraystretch}{0.95}
+  \begin{tabular}{@{}l r >{\raggedright\arraybackslash}p{10.4cm}@{}}
+    \toprule
+    Module & Lines & Primary formalized results \\
+    \midrule
+    \nolinkurl{Tail.lean} & 140 & \nolinkurl{tail}, \nolinkurl{tail_deriv}, \nolinkurl{inverse_deriv}, \nolinkurl{Bound}, \nolinkurl{bound_of_deriv}, \nolinkurl{line_transport} \\
+    \nolinkurl{Normal.lean} & 148 & \nolinkurl{bell}, \nolinkurl{Phi}, \nolinkurl{gap_mass}, \nolinkurl{gap_moment}, \nolinkurl{Phi_strict} \\
+    \nolinkurl{Line.lean} & 97 & \nolinkurl{line_marginal} (1D Pr{\'e}kopa--Leindler with strictness) \\
+    \nolinkurl{Marginal.lean} & 101 & \nolinkurl{UnitWeight}, \nolinkurl{quad_mix}, \nolinkurl{normal_marginal} \\
+    \nolinkurl{Prekopa.lean} & 109 & \nolinkurl{gaussian_marginal} (Gaussian Pr{\'e}kopa--Leindler with Hilbert gain) \\
+    \nolinkurl{Scores.lean} & 135 & \nolinkurl{wall}, \nolinkurl{win}, \nolinkurl{factor}, \nolinkurl{joint}, \nolinkurl{tie}, \nolinkurl{joint_formula}, \nolinkurl{joint_symm} \\
+    \nolinkurl{Flux.lean} & 110 & \nolinkurl{ibp}, \nolinkurl{bounded_deriv}, \nolinkurl{partialWall}, \nolinkurl{rim}, \nolinkurl{win_moment} \\
+    \nolinkurl{Winner.lean} & 105 & \nolinkurl{test}, \nolinkurl{seam}, \nolinkurl{test_deriv}, \nolinkurl{win_deriv}, \nolinkurl{seam_symm} \\
+    \nolinkurl{Smoothing.lean} & 205 & \nolinkurl{win_sum}, \nolinkurl{smooth}, \nolinkurl{smooth_deriv}, \nolinkurl{peak}, \nolinkurl{smooth_lower}, \nolinkurl{smooth_upper}, \nolinkurl{smooth_gain} \\
+    \nolinkurl{Placement.lean} & 126 & \nolinkurl{score}, \nolinkurl{width}, \nolinkurl{Skew}, \nolinkurl{wire_bound}, \nolinkurl{log_wall_mix} \\
+    \nolinkurl{Correction.lean} & 155 & \nolinkurl{face}, \nolinkurl{face_mix}, \nolinkurl{face_tangent} \\
+    \nolinkurl{Direction.lean} & 150 & \nolinkurl{rightFlux}, \nolinkurl{leftFlux}, \nolinkurl{flux_diff}, \nolinkurl{joint_deriv} \\
+    \nolinkurl{Integration.lean} & 101 & \nolinkurl{positive_swap}, \nolinkurl{plain_swap}, \nolinkurl{joint_mass}, \nolinkurl{joint_moment} \\
+    \nolinkurl{Gap.lean} & 119 & \nolinkurl{Axis}, \nolinkurl{Quantile}, \nolinkurl{Axis.quantile} \\
+    \nolinkurl{Comparison.lean} & 119 & \nolinkurl{Tangent}, \nolinkurl{two_axes} (singular two-axis quantile comparison) \\
+    \nolinkurl{Averages.lean} & 175 & \nolinkurl{prob}, \nolinkurl{edge}, \nolinkurl{degree}, \nolinkurl{diag}, \nolinkurl{excess}, \nolinkurl{weighted}, \nolinkurl{rate}, \nolinkurl{change}, \nolinkurl{change_mass}, \nolinkurl{face_axis} \\
+    \nolinkurl{Objective.lean} & 109 & \nolinkurl{score_bound}, \nolinkurl{objective}, \nolinkurl{value}, \nolinkurl{objective_cont} \\
+    \nolinkurl{Attainment.lean} & 131 & \nolinkurl{exists_best} (global maximizer for $J_r$, $r > 0$) \\
+    \nolinkurl{Variation.lean} & 116 & \nolinkurl{moved}, \nolinkurl{speed}, \nolinkurl{objective_deriv}, \nolinkurl{Best}, \nolinkurl{Best.first} \\
+    \nolinkurl{Centroid.lean} & 81 & \nolinkurl{Best.centroid}, \nolinkurl{Best.excess_eq}, \nolinkurl{Best.weighted_center} \\
+    \nolinkurl{Hessian.lean} & 99 & \nolinkurl{acceleration}, \nolinkurl{changeValue_deriv}, \nolinkurl{Best.second} \\
+    \nolinkurl{Perpendicular.lean} & 114 & \nolinkurl{spare}, \nolinkurl{square_mean}, \nolinkurl{independent_square}, \nolinkurl{vertical_term} \\
+    \nolinkurl{Stability.lean} & 129 & \nolinkurl{transverse_deriv}, \nolinkurl{axis_tangent}, \nolinkurl{Stable}, \nolinkurl{Stable.rigid} \\
+    \nolinkurl{Optimality.lean} & 82 & \nolinkurl{Best.quadratic}, \nolinkurl{Best.one}, \nolinkurl{Best.pair}, \nolinkurl{Best.stable} \\
+    \nolinkurl{Regular.lean} & 97 & \nolinkurl{Regular}, \nolinkurl{Stable.bisector}, \nolinkurl{Stable.sides}, \nolinkurl{Stable.probs}, \nolinkurl{Best.regular} \\
+    \nolinkurl{Coordinates.lean} & 89 & \nolinkurl{embedding}, \nolinkurl{gram_value}, \nolinkurl{isometry_value} \\
+    \nolinkurl{Simplex.lean} & 106 & \nolinkurl{bary}, \nolinkurl{vertex}, \nolinkurl{shape}, \nolinkurl{vertex_gram}, \nolinkurl{vertex_side}, \nolinkurl{realization} \\
+    \nolinkurl{Radial.lean} & 116 & \nolinkurl{price}, \nolinkurl{price_pos}, \nolinkurl{radiusFactor}, \nolinkurl{optimum}, \nolinkurl{radial}, \nolinkurl{radial_le}, \nolinkurl{radial_max} \\
+    \nolinkurl{Similarity.lean} & 86 & \nolinkurl{centered_gram}, \nolinkurl{Regular.template}, \nolinkurl{Regular.value_le} \\
+    \nolinkurl{Limit.lean} & 85 & \nolinkurl{scaled_value}, \nolinkurl{smooth_sandwich}, \nolinkurl{large_dimension}, \nolinkurl{value_le} \\
+    \nolinkurl{Tarpey.lean} & 118 & \nolinkurl{distortion}, \nolinkurl{standard_moment}, \nolinkurl{distortion_eq}, \nolinkurl{distortion_bound}, \nolinkurl{template_eq}, \nolinkurl{tarpey} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\FloatBarrier
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

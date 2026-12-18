@@ -8,14 +8,14 @@ division by a bounded integer. The primes in the denominator of the
 rational argument are accounted for by the fibre at infinity.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section
 
 namespace RationalTwists
 
-open AbcCounting
+open TruthMines.Core.NumberTheory.AbcCounting
 
 private lemma form_dvd {P Q : ℤ[X]} {p : Point} (hp : p.2 ≠ 0) (h : P ∣ Q) (hq : Q ≠ 0) :
     form P P.natDegree p ∣ form Q Q.natDegree p := by

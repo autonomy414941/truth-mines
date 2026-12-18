@@ -16,7 +16,7 @@ noncomputable section
 
 namespace TruthMines.PadicDynamics.Lattice
 
-open Core.NumberTheory Arith MahlerPeriods Digits Real Finset
+open Core.NumberTheory Arith MahlerPeriods Core.Combinatorics.Words Real Finset
 
 variable {p : ℕ} [hp : Fact p.Prime] {r t : ℤ → ℚ} {d u : ℕ → ℤ}
   {i j m : ℕ}

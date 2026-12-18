@@ -8,7 +8,7 @@ the disjoint contributions. After that coordinate is selected, erase
 its support from the pool available to the next coordinate.
 -/
 
-open Filter Real Finset AbcCounting TruthMines.Core.NumberTheory
+open Filter Real Finset TruthMines.Core.NumberTheory.AbcCounting TruthMines.Core.NumberTheory
 
 noncomputable section
 

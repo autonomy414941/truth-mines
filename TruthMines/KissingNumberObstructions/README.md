@@ -9,11 +9,11 @@ Two structural gaps remained open across these developments:
 1. **Near-antipodal stability (`Nyam-Osor 2026, Section 7.2`)**: existing typed pair caps apply only to exact antipodal pairs `⟨x, y⟩ = -1` and establish no quantitative cap for near-antipodal pairs `⟨x, y⟩ ≤ -1 + ε`.
 2. **Above-record antipodal pair caps in `ℝ⁶` (`73 ≤ |X| ≤ 76`) and `ℝ⁷` (`127 ≤ |X| ≤ 132`)**: no formal antipodal or near-antipodal pair caps existed for hypothetical above-record kissing configurations in dimensions `6` and `7`.
 
-This package addresses both open directions in a self-contained, integration-free Lean 4 formalization resting solely on standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), backed by shared spherical harmonic tensor infrastructure in [`TruthMines/Core/HarmonicTensors.lean`](../Core/HarmonicTensors.lean).
+This package addresses both open directions in a self-contained, integration-free Lean 4 formalization resting solely on standard Lean axioms (`propext`, `Classical.choice`, `Quot.sound`), backed by shared spherical harmonic tensor infrastructure in [`TruthMines/Core/Analysis/HarmonicTensors.lean`](../Core/Analysis/HarmonicTensors.lean).
 
 ## Main verified results
 
-1. **Shared integration-free harmonic tensor kernels ([`TruthMines/Core/HarmonicTensors.lean`](../Core/HarmonicTensors.lean))**:
+1. **Shared integration-free harmonic tensor kernels ([`TruthMines/Core/Analysis/HarmonicTensors.lean`](../Core/Analysis/HarmonicTensors.lean))**:
    Constructs explicit symmetric traceless tensor feature maps `phi2`, `phi3`, `phi4`, and `phi5` over `Fin d` whose finite Euclidean inner products reproduce the unnormalized Gegenbauer spherical harmonic kernels on `S^{d-1}` for degrees `k = 1, 2, 3, 4, 5` and every `d ≥ 1` without Haar measure or spherical integration.
 2. **Quantitative near-antipodal stability (`Defs.lean` & `AntipodalAndNearBounds.lean`)**:
    - Proves the exact matching threshold `near_antipodal_unique_partner`: pairs `{x, y} ⊆ X` with `⟨x, y⟩ < -√3 / 2` have maximum degree at most `1`, and `p` distinct unordered pairs with `⟨x, y⟩ ≤ -1 + ε` (`0 ≤ ε ≤ 1 / 10`) induce a `p`-element projective spherical code of unit bisectors `(x_i - y_i) / ‖x_i - y_i‖` with correlation threshold `s(ε) = (1 + ε) / (2 - ε)`.
@@ -30,7 +30,7 @@ This package addresses both open directions in a self-contained, integration-fre
 
 ## Modules
 
-- `TruthMines/Core/HarmonicTensors.lean`: Shared Euclidean inner product `euclidDot`, explicit symmetric traceless tensor feature maps `phi2`, `phi3`, `phi4`, `phi5`, and PSD sum-of-squares identities for spherical Gegenbauer kernels of degrees `1..5`.
+- `TruthMines/Core/Analysis/HarmonicTensors.lean`: Shared Euclidean inner product `euclidDot`, explicit symmetric traceless tensor feature maps `phi2`, `phi3`, `phi4`, `phi5`, and PSD sum-of-squares identities for spherical Gegenbauer kernels of degrees `1..5`.
 - `TruthMines/KissingNumberObstructions/Defs.lean`: Kissing configurations, antipodal/unpaired decomposition, lexicographic two-to-one projective half-code reduction, `no_obtuse_triangle`, `-√3 / 2` near-antipodal matching theorem, and bisector projective-code reduction.
 - `TruthMines/KissingNumberObstructions/AntipodalAndNearBounds.lean`: Universal degree-4 projective code budget & equality rigidity, `ℝ⁵` Gram-integrality elimination, quantitative near-antipodal pair caps (`5 ≤ d ≤ 8`), and integer `E₈`-slice constructions of `D₅`, `E₆`, `E₇`, `E₈`.
 - `TruthMines/KissingNumberObstructions/TypedPairCaps.lean`: Closed-form degree-5 Schur-complement master theorem, unconditional above-record antipodal pair caps in `ℝ⁶` (`73 ≤ |X| ≤ 76`) and `ℝ⁷` (`127 ≤ |X| ≤ 132`), and elementary cover-free `ℝ⁵` Ramsey `R(3, 3) = 6` / 2-point library baselines.
@@ -47,15 +47,3 @@ Checked against classical literature and public formalization repositories as of
 - **Toya Nishiwaki**, *Eighteen antipodal pairs in a 41-point kissing configuration: Lean 4 proof and cover data* ([`doi:10.5281/zenodo.24638988`](https://doi.org/10.5281/zenodo.24638988), v1, `2026-11-29`): gives the first unconditional Lean 4 proof of `τ_ant(5) ≤ 40` (`Anti40`), proves `k ≤ 18` at `N = 41`, and further proves `k ≤ 17` (`|antipodalPart X| ≤ 34`) at `d = 5, N = 41` via cover data (stronger than our cover-free `N ≥ 41 ⟹ k ≤ 18` Ramsey baseline and implying `N ≥ 42 ⟹ k ≤ 17`).
 - **Uchral Nyam-Osor**, *The unpaired part of 41- and 42-point kissing configurations in R^5 with 17 antipodal pairs, and pair caps conditional on uniqueness of the antipodal 40-point configuration* ([`doi:10.5281/zenodo.24668793`](https://doi.org/10.5281/zenodo.24668793), `2026-11-30`), *Upper bounds for line packings in R^5* ([`doi:10.5281/zenodo.24763452`](https://doi.org/10.5281/zenodo.24763452), `2026-12-02`), and *Structure of hypothetical 41–43 point kissing configurations in R^5* ([`doi:10.5281/zenodo.24814540`](https://doi.org/10.5281/zenodo.24814540), v5, `2026-12-04`): synthesizes `ℝ⁵` structural bounds including the 2-point LP bound `k ≤ 12` at `N = 43` (stronger than our single-parameter `k ≤ 13` baseline) and conditional reductions assuming `D₅` uniqueness (`K5-ANTI40-ROOT`), without treating near-antipodal stability or dimensions `d = 6, 7`.
 - **Katsutoshi Hashimoto**, *Algebraic Positivity, Arnoldi–Fekete Conditioning, and Denominator-Bounded Rational Semidefinite Certificates for Spherical Codes and Kissing Numbers* ([`doi:10.5281/zenodo.24815979`](https://doi.org/10.5281/zenodo.24815979), `2026-12-04`): formalizes untyped Delsarte LP bounds `τ(1)=2, τ(2)=6, τ(3)=12, τ(4)=24, τ(8)=240, τ(24) ≤ 196560` in Lean 4 without typed antipodal pair caps or near-antipodal stability bounds in `5 ≤ d ≤ 7`.
-
-## Reproduce
-
-```sh
-check-lean-claim --standalone --jobs 1 --timeout 600 \
-  TruthMines/Core/HarmonicTensors.lean \
-  TruthMines/KissingNumberObstructions/Defs.lean \
-  TruthMines/KissingNumberObstructions/AntipodalAndNearBounds.lean \
-  TruthMines/KissingNumberObstructions/TypedPairCaps.lean \
-  TruthMines/KissingNumberObstructions/Questions.lean
-python3 -E -B tools/check_submission.py --diff main
-```

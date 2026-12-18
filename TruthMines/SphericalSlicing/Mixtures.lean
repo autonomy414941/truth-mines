@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.ProbabilityMixtures
+public import TruthMines.Core.Probability.ProbabilityMixtures
 public import TruthMines.SphericalSlicing.Sheets
 public import TruthMines.SphericalSlicing.Differences
 

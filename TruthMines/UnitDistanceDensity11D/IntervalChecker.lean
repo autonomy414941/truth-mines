@@ -1,9 +1,9 @@
-import TruthMines.Core.KernelFixedPoint
+import TruthMines.Core.Verification.KernelFixedPoint
 
 /-!
 # Computable Fixed-Point Planar-Hypermetric and Decaying-Taylor Interval Checker for `ℝ¹¹`
 
-Zero-Mathlib Lean 4 verifier (importing only `TruthMines.Core.KernelFixedPoint`, using pure
+Zero-Mathlib Lean 4 verifier (importing only `TruthMines.Core.Verification.KernelFixedPoint`, using pure
 `Nat` / `Bool` / `List` primitives without `Int` or `Decidable` proof terms in kernel reduction)
 for the 11D unit-distance-avoiding dual certificate:
 

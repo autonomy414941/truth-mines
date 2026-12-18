@@ -7,22 +7,13 @@ The origin is excluded by the region. All remaining multiples are obtained
 bijectively by shrinking the scale and dividing the residue by a unit.
 -/
 
-open Finset SquarefulTriples.Form
+open Finset TruthMines.Core.NumberTheory.Campana TruthMines.Core.NumberTheory.Campana.Form
 
 noncomputable section
 
 namespace SphericalPoints.Region
 
 variable (S : Region) {m d : ℕ} (z : ZMod m × ZMod m) {X : ℝ}
-
-private lemma div_residue {a b : ZMod m} (hc : Nat.Coprime d m) :
-    (d : ZMod m)*a = b ↔ a = (d : ZMod m)⁻¹*b := by
-  have hd := (ZMod.isUnit_iff_coprime d m).mpr hc
-  constructor
-  · intro h
-    rw [← h, ← mul_assoc, ZMod.inv_mul_of_unit _ hd, one_mul]
-  · intro h
-    rw [h, ← mul_assoc, ZMod.mul_inv_of_unit _ hd, one_mul]
 
 lemma scale_mem (hX : 0 < X) (hd : 0 < d) (hc : Nat.Coprime d m) (x y : ℤ) :
     ((d:ℤ)*x,(d:ℤ)*y) ∈ S.cell z X ↔

@@ -1,4 +1,5 @@
-import TruthMines.CrossPolytopePacking.PrimeCodes
+import TruthMines.CrossPolytopePacking.Translate
+import TruthMines.Core.NumberTheory.AbcCounting.PrimeWordCollisions
 
 /-!
 # Many short multiplicative relations
@@ -9,7 +10,8 @@ than the number of forbidden triples, even when many pairs lead to the
 same reduced fraction. The extra color goes into the spherical test.
 -/
 
-open Finset Real UniqueFactorizationMonoid ExceptionalAbc CrossPacking
+open Finset Real UniqueFactorizationMonoid CrossPacking
+  TruthMines.Core.NumberTheory.AbcCounting.PrimeWords
 open scoped Classical
 noncomputable section
 
@@ -81,10 +83,10 @@ theorem multiplicity (h : Good s F) (hp : ∀ i, (p i).Prime)
     exact congrArg (fun z => z.1.2.val) he
   have eq : f (V x) = f (V y) := congrArg Prod.snd he
   simp only [id_eq] at hd
-  rw [← CrossPacking.dist_add, dist_comm_of_sum_eq e] at hd
+  rw [← wordDist_add, wordDist_comm_of_sum_eq e] at hd
   obtain ⟨a, b, c, ha, hb, hab, hc, hl, hu, hr, hq⟩ :=
     triple_with_ratio hp hinj hodd hX hx (h.inj.ne hxy) hm
-      (B := 0.85172 * s * n) (by rw [dist_comm_of_sum_eq e]; unfold n; linarith)
+      (B := 0.85172 * s * n) (by rw [wordDist_comm_of_sum_eq e]; unfold n; linarith)
       (by unfold n; linarith)
   have ht := hR a b c ha hb hab hc hl hu hr
   have hbc : b < c := by omega

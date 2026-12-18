@@ -4,7 +4,7 @@ import Mathlib.MeasureTheory.Constructions.Pi
 import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 import Mathlib.MeasureTheory.Integral.Prod
-import TruthMines.Core.RadoBallCovering
+import TruthMines.Core.Geometry.RadoBallCovering
 import TruthMines.RadoLatticeCovering.OrthogonalHaar
 
 /-!

@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.VanDerWaerden17.Blocks
+public import TruthMines.Core.Combinatorics.VanDerWaerden.Palette
 
 /-!
 # Five-label cyclic blocks
@@ -14,7 +14,7 @@ period 65. Any unassigned residues get label zero by default.
 
 namespace TruthMines.VanDerWaerdenFiveColours
 
-open VanDerWaerden17
+open TruthMines.Core.Combinatorics.VanDerWaerden
 
 /-- Check each nonzero step, testing all starting points in parallel. -/
 def cyclicCheck (q h k : ℕ) (w : ℕ → ℕ) : Bool :=

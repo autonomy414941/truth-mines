@@ -7,7 +7,7 @@ Write the height as the (2k)-th power of X. The free coordinates
 then lie in an ellipse of radius proportional to X.
 -/
 
-open SquarefulTriples Real
+open TruthMines.Core.NumberTheory.Campana Real
 
 noncomputable section
 

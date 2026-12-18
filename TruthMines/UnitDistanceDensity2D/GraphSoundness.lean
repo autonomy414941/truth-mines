@@ -1167,7 +1167,7 @@ private lemma checkCongBlob16_sound :
         have hmI_ne : (checkCongPairs (fuelOfNat 10) k pI pJ 0 0).a ≠ 0xffffffff := by
           rw [fuelOfNat_10, hcp]
           intro heq
-          exact absurd (Nat.beq_eq.mpr heq) (by simp [hbad])
+          exact Bool.noConfusion (hbad.symm.trans (Nat.beq_eq.mpr heq))
         rcases checkCongPairs_sound 10 k pI pJ 0 0 hk.2 hk.2 (by positivity) hmI_ne with
           ⟨hpair_eq, hidx, hdist⟩
         rw [fuelOfNat_10, hcp] at hpair_eq

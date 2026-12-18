@@ -1,10 +1,10 @@
 import TruthMines.SquarefreeBoxes.Distribution
-import TruthMines.PolynomialPowerFree.ChineseRemainder
+import TruthMines.Core.NumberTheory.PowerFree.PeriodicCRT
 
 /-! # Multiplicativity of the local root frequencies -/
 
 open Finset MvPolynomial
-open PolynomialPowerFree (modulus modulus_insert modulus_pos modulus_coprime)
+open TruthMines.Core.NumberTheory.PowerFree (modulus modulus_insert modulus_pos modulus_coprime)
 open scoped Classical
 noncomputable section
 namespace SquarefreeBoxes
@@ -63,12 +63,5 @@ lemma frequency_prod (F : MvPolynomial α ℤ) (s : Finset Nat.Primes) :
   | @insert p s hp ih =>
     rw [modulus_insert hp, frequency_mul _ p.property.pos (modulus_pos _) (modulus_coprime hp),
       ih, prod_insert hp]
-
-lemma modulus_squarefree (s : Finset Nat.Primes) : Squarefree (modulus s) := by
-  induction s using Finset.induction_on with
-  | empty => simp [modulus]
-  | @insert p s hp ih =>
-    rw [modulus_insert hp, Nat.squarefree_mul (modulus_coprime hp)]
-    exact ⟨p.property.squarefree,ih⟩
 
 end SquarefreeBoxes

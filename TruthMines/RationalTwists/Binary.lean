@@ -1,4 +1,4 @@
-import TruthMines.PolynomialPowerFree.Results
+import TruthMines.Core.NumberTheory.PowerFree.BelyiDivisors
 
 /-!
 # Binary evaluation and primitive representatives
@@ -8,7 +8,7 @@ For an odd degree hyperelliptic equation we include the simple root
 at infinity by increasing the degree by one.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

@@ -2,7 +2,7 @@ import TruthMines.UniformSquarefree.Balance
 
 /-! # Uniform bound on the first input giving a power-free value -/
 
-open Real Finset SquarefreeBoxes Polynomial PolynomialPowerFree
+open Real Finset SquarefreeBoxes Polynomial TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical
 noncomputable section
 namespace UniformSquarefree
@@ -35,7 +35,7 @@ theorem squarefree_values (d : ℕ) {ε : ℝ} (he : 0 < ε) :
       (f.map (algebraMap ℤ ℚ)).Separable → Bounded f H → 0 < N → (N : ℝ) ≤ H →
       |(#((range N).filter (fun n : ℕ => Squarefree (f.eval (n : ℤ)))) : ℝ) - N * density f 2| ≤
         C * (N : ℝ)^(1/2 : ℝ) * H^ε := by
-  simpa only [count, free_two, PolynomialPowerFree.value, Int.squarefree_natAbs, Nat.cast_ofNat] using
+  simpa only [count, free_two, TruthMines.Core.NumberTheory.PowerFree.value, Int.squarefree_natAbs, Nat.cast_ofNat] using
     UniformSquarefree.power_free d (le_refl 2) he
 
 end UniformSquarefree

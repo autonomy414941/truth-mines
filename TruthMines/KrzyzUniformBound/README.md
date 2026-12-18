@@ -39,11 +39,3 @@ Writing `f(z) = ζ exp(-p(z))` (`|ζ| = 1`, `p(0) = t > 0`, `Re p > 0`) and rota
 5. `Coeff8WienerAndLaguerre.lean`: F. Wiener's inequality (`|a_8| ≤ 1 - |f(0)|^2`), `147 / 200 < 2 / e`, Cayley–Laguerre composition identity, `antitone_B0Sq`, `antitone_B2Sq`, and Rolle quadratic interpolation (`quad_interp_upper_bound`).
 6. `Coeff8BidiskSubordination.lean`: Kronecker dot-product soundness, Bidisk Harmonic SOS Master Inequality, Rank-1 `L²` subordination, certificate chain soundness, and main `n = 8` theorems.
 7. `KrzyzUniformBound.lean` and `Questions.lean`: top-level exports and `#frontier` declarations.
-
-## Verification
-
-```bash
-lake build TruthMines.KrzyzUniformBound.Questions
-check-lean-claim --standalone TruthMines/KrzyzUniformBound/Coeff8BidiskSubordination.lean TruthMines/KrzyzUniformBound/Questions.lean
-python3 -E -B tools/check_submission.py --diff main --run-verifiers
-```

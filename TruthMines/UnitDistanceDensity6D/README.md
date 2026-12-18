@@ -19,7 +19,7 @@ $$m_1(\mathbb{R}^6) \le \frac{911}{50000} = 0.01822 < \frac{1}{54} \approx 0.018
 ## Mathematical Architecture
 
 1. **Thickened Unit-Gap Torus Periodization (`Defs.lean`, `Periodization.lean`)**:
-   Instantiates `TruthMines.Core.EuclideanPeriodization` at $d = 6$, embedding any compact unit-distance-avoiding subset $K \subseteq [-L/2, L/2]^6$ into the periodic torus $(\mathbb{R}/\mathbb{Z})^6$ at scale $L + 2$ with uniform shell exclusion $\|h\| \in (1 - \eta, 1 + \eta)$.
+   Instantiates `TruthMines.Core.Geometry.EuclideanPeriodization` at $d = 6$, embedding any compact unit-distance-avoiding subset $K \subseteq [-L/2, L/2]^6$ into the periodic torus $(\mathbb{R}/\mathbb{Z})^6$ at scale $L + 2$ with uniform shell exclusion $\|h\| \in (1 - \eta, 1 + \eta)$.
 2. **Six-Dimensional Spherical Bessel Hierarchy & Rotational Frame (`SphericalProfiles.lean`, `RotationalAverage.lean`)**:
    Defines the smooth entire radial kernel
    $$\Omega_6(x) = J_0(x) + \frac{4}{3} J_2(x) + \frac{1}{3} J_4(x) = \frac{8}{3\pi} \int_0^\pi \cos(x \cos\theta) \sin^4\theta\,d\theta = \frac{8 J_2(x)}{x^2},$$

@@ -3,7 +3,7 @@ import Mathlib.LinearAlgebra.Matrix.Hadamard
 import Mathlib.Combinatorics.SimpleGraph.Bipartite
 import Mathlib.Data.Matrix.Block
 import Mathlib.Analysis.Complex.Basic
-import TruthMines.Core.Permanent
+import TruthMines.Core.LinearAlgebra.Permanent
 
 /-!
 # Definitions, Normalization, and Bipartite Block Form

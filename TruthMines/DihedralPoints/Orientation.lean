@@ -1,11 +1,10 @@
 import TruthMines.DihedralPoints.Factor
-import TruthMines.SquarefulTriples.Primitive
 
 /-!
 # Signed coordinates and residue classes in the ellipse
 -/
 
-open SquarefulTriples QuadraticAlgebra Finset
+open TruthMines.Core.NumberTheory.Campana QuadraticAlgebra Finset
 
 noncomputable section
 
@@ -16,7 +15,8 @@ variable (f : Form)
 def shape : Form := ⟨1,disc f,1,by decide,disc_pos f,by decide⟩
 
 def orient (b : Signs) (w : ℕ × ℕ) : O f :=
-  ⟨SquarefulTriples.signed b.1 w.1,SquarefulTriples.signed b.2 w.2⟩
+  ⟨TruthMines.Core.NumberTheory.Campana.signed b.1 w.1,
+    TruthMines.Core.NumberTheory.Campana.signed b.2 w.2⟩
 
 def pair (v : O f) := (v.re.natAbs,v.im.natAbs)
 
@@ -52,9 +52,10 @@ lemma orient_inj {b c : Signs} {u w : ℕ × ℕ} (hu : 0 < u.1 ∧ 0 < u.2)
   exact ⟨Prod.ext (signed_inj hu.1 (congrArg re h)) (signed_inj hu.2 (congrArg im h)),rfl⟩
 
 lemma signed_dvd {m x y : ℕ} (b : Bool) (h : (x : ZMod m) = y) :
-    m ∣ (SquarefulTriples.signed b x - SquarefulTriples.signed b y).natAbs := by
+    m ∣ (TruthMines.Core.NumberTheory.Campana.signed b x -
+      TruthMines.Core.NumberTheory.Campana.signed b y).natAbs := by
   rw [← Int.natCast_dvd,← ZMod.intCast_zmod_eq_zero_iff_dvd]
-  cases b <;> simp [SquarefulTriples.signed,h]
+  cases b <;> simp [TruthMines.Core.NumberTheory.Campana.signed,h]
 
 lemma orient_mod {m : ℕ} {u w : ℕ × ℕ} (b : Signs) (h : residue m u = residue m w) :
     (m : O f) ∣ orient f b u - orient f b w := by

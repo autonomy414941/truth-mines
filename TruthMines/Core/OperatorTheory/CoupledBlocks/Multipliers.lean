@@ -10,14 +10,16 @@ https://github.com/anthropics/formal-math/tree/6bb031d7ecd6f25331359cd20e5d4333f
 `descPochhammer_smeval_eq_prod`, and generalized to root-of-unity orders `r ∈ {2, 3}` with
 prescribed slot-count divisibility `M ∣ (d + 1)`.
 -/
-import TruthMines.Core.OperatorTheory.CoupledBlocks.Blocks
-import Mathlib.Algebra.Order.Archimedean.Real.Basic
-import Mathlib.Algebra.Order.Floor.Ring
-import Mathlib.Analysis.Complex.Polynomial.Basic
-import Mathlib.RingTheory.Binomial
-import Mathlib.RingTheory.Polynomial.Pochhammer
-import Mathlib.RingTheory.PowerSeries.Binomial
-import Mathlib.RingTheory.PowerSeries.Trunc
+module
+
+public import TruthMines.Core.OperatorTheory.CoupledBlocks.Blocks
+public import Mathlib.Algebra.Order.Archimedean.Real.Basic
+public import Mathlib.Algebra.Order.Floor.Ring
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.RingTheory.Binomial
+public import Mathlib.RingTheory.Polynomial.Pochhammer
+public import Mathlib.RingTheory.PowerSeries.Binomial
+public import Mathlib.RingTheory.PowerSeries.Trunc
 
 /-!
 # Root-of-Unity Polynomial Multipliers with Prescribed Slot Divisibility
@@ -27,6 +29,8 @@ both `m = 2` (boundary multipliers `(-1, 1)`) and `m = 3` (primitive cube-root-o
 `(ω₃, ω₃², 1)`), while padding interior zero multipliers so that `M ∣ (d + 1)` for any prescribed
 positive integer `M`.
 -/
+
+@[expose] public section
 
 open Polynomial
 

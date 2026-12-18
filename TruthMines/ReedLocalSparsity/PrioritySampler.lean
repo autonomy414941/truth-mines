@@ -23,8 +23,8 @@ public import Mathlib.Tactic.IntervalCases
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.Ring
-public import TruthMines.Core.ExtremalGraphTheory.AhlswedeKatona
-public import TruthMines.Core.ProbabilisticCombinatorics.LovaszLocalLemma
+public import TruthMines.Core.Combinatorics.AhlswedeKatona
+public import TruthMines.Core.Combinatorics.LovaszLocalLemma
 public import TruthMines.ReedLocalSparsity.Defs
 
 /-!

@@ -1,9 +1,9 @@
 import TruthMines.UniformSquarefree.Finite
-import TruthMines.PolynomialPowerFree.Results
+import TruthMines.Core.NumberTheory.PowerFree.BelyiDivisors
 
 /-! # Uniform power-free distribution in short intervals -/
 
-open Real Finset SquarefreeBoxes Polynomial PolynomialPowerFree
+open Real Finset SquarefreeBoxes Polynomial TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical
 noncomputable section
 namespace UniformSquarefree

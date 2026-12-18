@@ -1,5 +1,5 @@
 import TruthMines.BorsukLowDimension.SimplePolytopeCert
-import TruthMines.Core.QuaternionRotation
+import TruthMines.Core.Geometry.QuaternionRotation
 import Mathlib.Analysis.Convex.Caratheodory
 import Mathlib.Analysis.Convex.Topology
 import Mathlib.LinearAlgebra.AffineSpace.FiniteDimensional

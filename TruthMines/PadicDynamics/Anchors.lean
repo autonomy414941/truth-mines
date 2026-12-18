@@ -17,7 +17,7 @@ noncomputable section
 
 namespace TruthMines.PadicDynamics
 
-open MahlerPeriods Digits Filter
+open MahlerPeriods Core.Combinatorics.Words Filter
 
 variable {A : Type} [Fintype A] {W : A → ℕ → List ℤ} {d : ℕ → ℤ}
   [Sampling] {D M : ℕ}

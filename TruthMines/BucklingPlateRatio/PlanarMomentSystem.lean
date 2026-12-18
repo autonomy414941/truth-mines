@@ -1,5 +1,5 @@
 
-import TruthMines.Core.IntervalChainEngine
+import TruthMines.Core.Verification.IntervalChainEngine
 
 /-!
 # Exact integer moment algebra and SDP-Farkas certificate verifier for planar plates

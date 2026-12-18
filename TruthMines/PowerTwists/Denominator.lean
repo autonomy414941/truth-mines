@@ -8,7 +8,7 @@ can absorb an arbitrary m-th power. The correction exponent
 is the least nonnegative residue of −r e modulo m.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

@@ -9,7 +9,7 @@ with valuation exactly i+1. Thus the rational argument determines
 all the parameters.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

@@ -63,7 +63,7 @@ algebraicity over the rationals if the value is algebraic over K. -/
 theorem algebraic_of_not_growth {K : IntermediateField qbar ℂ} (hK : ProductField K)
     {d : ℕ → ℤ} {b : ℕ} (hd : Alphabet d b)
     (ha : IsAlgebraic K (value d : ℂ))
-    (h : ¬ Tendsto (fun n : ℕ => (Digits.words d n : ℝ) / n) atTop atTop) :
+    (h : ¬ Tendsto (fun n : ℕ => (Core.Combinatorics.Words.words d n : ℝ) / n) atTop atTop) :
     (value d : ℂ) ∈ qbar := by
   obtain ⟨k, hk⟩ := few_of_not_growth hd h
   obtain ⟨σ, hs⟩ := sampling_of_frequently hk

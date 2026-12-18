@@ -10,7 +10,7 @@ and the second remains transcendental after adjoining the first. We
 will use this criterion in an ultrapower of the rationals.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

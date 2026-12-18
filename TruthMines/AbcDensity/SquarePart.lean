@@ -8,7 +8,7 @@ greater than X has a decomposition with squarefree coefficients
 of product at most X.
 -/
 
-open Filter Real Finset AbcCounting TruthMines.Core.NumberTheory ABC.Effective
+open Filter Real Finset TruthMines.Core.NumberTheory.AbcCounting TruthMines.Core.NumberTheory ABC.Effective
 
 noncomputable section
 

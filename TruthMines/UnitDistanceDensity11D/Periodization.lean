@@ -4,7 +4,7 @@ import TruthMines.UnitDistanceDensity11D.Defs
 # Compact Distance-Gap Thickening and Periodic Torus Embedding in `ℝ¹¹`
 
 This module instantiates the dimension-generic periodization layer from
-`TruthMines.Core.EuclideanPeriodization` at dimension `d = 11`: embedding a compact
+`TruthMines.Core.Geometry.EuclideanPeriodization` at dimension `d = 11`: embedding a compact
 unit-distance-avoiding `K ⊆ centeredCube L` into `(-1 / 2, 1 / 2)¹¹` and projecting to
 `UnitAddTorus (Fin 11) = (ℝ / ℤ)¹¹` of Haar probability measure `(volume K).toReal / (L + 2)¹¹`.
 -/

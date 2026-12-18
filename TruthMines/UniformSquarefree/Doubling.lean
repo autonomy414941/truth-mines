@@ -4,7 +4,7 @@ import TruthMines.UniformSquarefree.Compactness
 
 /-! # A doubling inequality uniform over all finite sets of moduli -/
 
-open Real Finset SquarefreeBoxes Polynomial PolynomialPowerFree
+open Real Finset SquarefreeBoxes Polynomial TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical
 noncomputable section
 namespace UniformSquarefree

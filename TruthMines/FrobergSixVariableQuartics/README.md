@@ -67,7 +67,7 @@ characteristic `2`).
 
 | Module | Contents |
 |---|---|
-| [Core/ArtinianMinorEngine.lean](../Core/ArtinianMinorEngine.lean) | Shared `BTree`, Fröberg coefficients, exponent enumeration, Koszul pairs, rank and determinant lemmas. |
+| [Core/Algebra/ArtinianMinorEngine.lean](../Core/Algebra/ArtinianMinorEngine.lean) | Shared `BTree`, Fröberg coefficients, exponent enumeration, Koszul pairs, rank and determinant lemmas. |
 | `GradedPolynomialHilbert.lean` | Six-variable graded subspaces, Macaulay maps, injectivity/surjectivity propagation, and arbitrary-characteristic two-step Koszul lexicographic lower bound (`r ≥ 7`). |
 | `MinorCertChecker.lean` | `Mon6`, 24-bit base-16 packed monomial keys `packMon6`, `RowBST`, `ColTree`, `verifyMinorCert`, and the universal 120-form sparse `{0, 1}` quartic sequence `quarticWitnessForms6Vars` (`quarticWitnessForms6Vars_valid`). |
 | `Quartic7And8Certificates.lean` | 7 pure-kernel `decide`-verified `GF(2)` left-inverse certificates for `r ∈ {7, 8}` (`s ∈ {1, 2}`, degrees `8..11`, up to `546 × 546`). |

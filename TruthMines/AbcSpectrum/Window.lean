@@ -8,7 +8,8 @@ All logarithms are natural. A triple in the window saves strictly more than
 counts only newly occurring triples as the parameter grows.
 -/
 
-open Filter Finset Real UniqueFactorizationMonoid ExceptionalAbc CrossPacking
+open Finset Real UniqueFactorizationMonoid CrossPacking
+  TruthMines.Core.NumberTheory.AbcCounting.PrimeWords
 open scoped Classical
 noncomputable section
 

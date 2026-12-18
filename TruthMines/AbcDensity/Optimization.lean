@@ -8,7 +8,7 @@ time the supply parameter approaches 2 and the fraction of height
 left for the simplex approaches 1.
 -/
 
-open Filter Real AbcCounting
+open Filter Real TruthMines.Core.NumberTheory.AbcCounting
 open scoped Topology
 
 noncomputable section

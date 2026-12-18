@@ -5,7 +5,7 @@ import TruthMines.SphericalPoints.Campana
 -/
 
 open TruthMines.Core.NumberTheory.ABC.Effective
-open SquarefulTriples (Form)
+open TruthMines.Core.NumberTheory.Campana (Form)
 
 noncomputable section
 

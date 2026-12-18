@@ -21,7 +21,7 @@ omit either endpoint. The levels 0.01 and 0.05, for example, give a loss of 0.20
 
 ## Proof
 
-The [Neyman–Pearson module](../Core/NeymanPearson.lean) constructs nested optimal tests by
+The [Neyman–Pearson module](../Core/Probability/NeymanPearson.lean) constructs nested optimal tests by
 randomizing at atoms of the likelihood ratio. The pooled score averages the likelihood ratio
 over the top $a$ fraction of the null and uses the remaining ranks up to $b$.
 `measure_levelwise_upper` bounds its loss at every positive level between the endpoints by
@@ -42,5 +42,5 @@ power of every score through the same integral error.
 ```sh
 lake build TruthMines.PostHocOraclePowerLoss.Questions
 python3 tools/verify_lean.py --compiled --jobs 2 --timeout 900 --json \
-  TruthMines/Core/NeymanPearson.lean TruthMines/PostHocOraclePowerLoss/*.lean
+  TruthMines/Core/Probability/NeymanPearson.lean TruthMines/PostHocOraclePowerLoss/*.lean
 ```

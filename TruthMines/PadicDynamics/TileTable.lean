@@ -17,7 +17,7 @@ noncomputable section
 
 namespace TruthMines.PadicDynamics
 
-open Core.NumberTheory Arith MahlerPeriods Digits Cobham Filter
+open Core.NumberTheory Arith MahlerPeriods Core.Combinatorics.Words Cobham Filter
 open scoped Classical
 
 variable {K A : Type} [Field K] [NumberField K] [Sampling]

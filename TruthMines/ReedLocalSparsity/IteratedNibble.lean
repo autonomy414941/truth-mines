@@ -25,8 +25,8 @@ public import Mathlib.Tactic.FieldSimp
 public import Mathlib.Tactic.Linarith
 public import Mathlib.Tactic.Positivity
 public import Mathlib.Tactic.Ring
-public import TruthMines.Core.ProbabilisticCombinatorics.LovaszLocalLemma
-public import TruthMines.Core.ProbabilisticCombinatorics.Talagrand
+public import TruthMines.Core.Combinatorics.LovaszLocalLemma
+public import TruthMines.Core.Combinatorics.Talagrand
 public import TruthMines.ReedLocalSparsity.Defs
 public import TruthMines.ReedLocalSparsity.PrioritySampler
 

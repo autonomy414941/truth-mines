@@ -20,7 +20,7 @@ namespace TruthMines.DigitIndependence
 open Core.NumberTheory Arith Transcendence IndependentBases MahlerPeriods Cobham PadicDynamics Filter Real Topology
 open scoped Classical
 
-open MahlerPeriods.Digits BetaExpansions
+open Core.Combinatorics.Words BetaExpansions
 
 variable {a B n K : ℕ} {x : ℝ} {T : Type}
 

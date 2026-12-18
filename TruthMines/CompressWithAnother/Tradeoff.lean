@@ -1,4 +1,4 @@
-import TruthMines.CompressWithAnother.Independent
+import TruthMines.CompressWithAnother.PriceBalance
 import TruthMines.CompressWithAnother.Reachable
 import TruthMines.TripleRendezvous.Balance
 
@@ -12,7 +12,7 @@ neighbor of that vertex. The rank estimate bounds these omissions, so we
 can apply the sparse reachable-pair count.
 
 For corank `c` the two competing inequalities are `2T ≤ c²` and
-`T ≤ (n-c)n`, up to lower-order terms.
+`32T ≤ 19(n-c)n`, up to lower-order terms.
 -/
 
 open TruthMines.CernyCubicResetBound TruthMines.TripleRendezvous Finset
@@ -20,14 +20,7 @@ open TruthMines.CernyCubicResetBound TruthMines.TripleRendezvous Finset
 namespace TruthMines.CompressWithAnother
 
 variable {Q α : Type*} [Fintype Q] [DecidableEq Q] {A : Automaton Q α}
-  {q : Q} {T L t P h b e : ℕ} {v : List α}
-
-private lemma Isolated.image (hT : Isolated A q T) (ht : v.length + t ≤ T)
-    {y : Q} (hy : y ∈ A.image univ v) : ¬ A.AreMergedWithin t (A.eval q v) y := by
-  obtain ⟨p, _, rfl⟩ := A.mem_image.mp hy
-  rintro ⟨hne, w, hw, he⟩
-  exact hT p ⟨fun h => hne (by rw [h]), v ++ w, by rw [List.length_append]; omega,
-    by simpa using he⟩
+  {q : Q} {T L t P h b e : ℕ}
 
 variable [Nonempty Q]
 
@@ -56,26 +49,10 @@ private lemma Isolated.low_corank (hT : Isolated A q T)
     rwa [A.image_append] at hh
   have hd (u : List α) (hu : u.length ≤ P) (x : Q) (hx : x ∈ A.image R u) :
       #(neighbors (A.AreMergedWithin (t+P)) (A.image R u) x) ≤ e := by
-    obtain ⟨z, _, hzx⟩ := A.mem_image.mp (show x ∈ A.image univ (v ++ u) by
-      rwa [A.image_append])
-    obtain ⟨a, ha, haz⟩ := A.exists_word_le_pred_card hsc q z
-    let w := a ++ (v ++ u)
-    have hw : w.length ≤ L + Fintype.card Q + P := by
-      simp only [w, List.length_append]
-      omega
-    have hwx : A.eval q w = x := by rw [show w = a ++ (v ++ u) from rfl, A.eval_append, haz, hzx]
-    have hsub : A.image univ w ⊆ A.image R u := by
-      have hh := A.image_univ_append_subset a (v ++ u)
-      rwa [A.image_append univ v u] at hh
-    have hcut : neighbors (A.AreMergedWithin (t+P)) (A.image R u) x ⊆
-        A.image R u \ A.image univ w := by
-      intro y hy
-      obtain ⟨hy, he⟩ := mem_neighbors.mp hy
-      rw [← hwx] at he
-      exact mem_sdiff.mpr ⟨hy, fun h => hT.image (by omega) h he⟩
-    apply (card_le_card hcut).trans
-    rw [card_sdiff_of_subset hsub]
-    have := hrank w (by omega)
+    obtain ⟨a, ha, hcut⟩ := hT.omissions (t := t+P) hsc (v ++ u)
+      (by rw [List.length_append]; omega) x (by rwa [A.image_append])
+    rw [A.image_append univ v u, ← show R = A.image univ v from rfl] at hcut
+    have := hrank (a ++ (v ++ u)) (by simp only [List.length_append]; omega)
     have := A.card_image_le R u
     omega
   have hq : A.eval q v ∈ R := A.mem_image.mpr ⟨q,mem_univ _,rfl⟩
@@ -86,8 +63,72 @@ private lemma Isolated.low_corank (hT : Isolated A q T)
   have hu := hl.trans (sparse_reachable_count (by omega) ⟨_,hq⟩ hb herr hsep hP hloss hd)
   exact square_estimate hn hc hu
 
+/-- A short reachable image witnesses the corank in the reachable-pair bound.
+The constants are uniform over the automaton and the alphabet. -/
+lemma short_image_pair_tradeoff (k : ℕ) (hk : 0 < k) :
+    ∃ D C : ℕ, ∀ {Q α : Type*} [Fintype Q] [DecidableEq Q] [Nonempty Q]
+      (A : Automaton Q α), A.IsSynchronizing → A.IsStronglyConnected →
+      2 ≤ Fintype.card Q → ∀ (q : Q) (T : ℕ), Isolated A q T →
+      ∃ (v : List α) (c : ℕ), v.length ≤ D*Fintype.card Q ∧
+        #(A.image univ v)+c = Fintype.card Q ∧
+        2*k*(T+1) ≤ k*c^2 + Fintype.card Q^2 + C*Fintype.card Q := by
+  obtain ⟨D, hp⟩ := parameters k hk
+  let C := 24*k + 4*k*D
+  refine ⟨D, C, ?_⟩
+  intro Q α _ _ _ A hsync hsc hn q T hT
+  let n := Fintype.card Q
+  obtain ⟨b, h, M, P, hM, hb, herr, _, hsep, hP, hscale, hcost⟩ := hp n (by dsimp [n]; omega)
+  obtain ⟨L, hL, hu, hslow⟩ := slow_growth A P hM
+  have hD : L ≤ D*n := hu.trans hscale
+  let c := A.maxCorankAtLength L
+  change 2 ≤ n at hn
+  change 2*P+n ≤ L at hL
+  obtain ⟨v, hv, _, hcard⟩ := A.exists_word_maxCorankAtLength hsync L
+  refine ⟨v, c, hv.trans hD, hcard, ?_⟩
+  let t := T - (L+n+2*P)
+  let e := n/M
+  have hlow : 2*t ≤ c^2 + (3*h + 9*e + 6 + b^b*e)*n := by
+    by_cases ht : L+n+2*P ≤ T
+    · exact hT.low_corank hsync hsc hn (by unfold t; change L+n+2*P+_ ≤ T; omega)
+        hslow hb ((Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (by decide : 2 ≤ 4))).trans herr) hsep hP
+    · rw [show t = 0 by unfold t; omega, mul_zero]
+      exact Nat.zero_le _
+  have herror : k * (3*h + 9*e + 6 + b^b*e) ≤ n + 22*k := by
+    change 4*k*(12*e + 4*h + b^b*(6*e)) ≤ n + 16*k at hcost
+    linarith only [hcost, Nat.zero_le (k*e), Nat.zero_le (k*h), Nat.zero_le (k*b^b*e)]
+  have htime : 2*(T+1) ≤ 2*t + 4*D*n + 2*n := by
+    unfold t
+    rw [mul_assoc 4 D n]
+    omega
+  change 2*k*(T+1) ≤ k*c^2 + n^2 + C*n
+  unfold C
+  linarith only [Nat.mul_le_mul_left k htime, Nat.mul_le_mul_left k hlow,
+    Nat.mul_le_mul_right n herror]
+
 /-- Two bounds at a common corank, uniform over both the automaton and the
 alphabet. The integer `k` sets the desired precision of the quadratic term. -/
+lemma priced_tradeoff (k : ℕ) (hk : 0 < k) :
+    ∃ C : ℕ, ∀ {Q α : Type*} [Fintype Q] [DecidableEq Q] [Nonempty Q]
+      (A : Automaton Q α), A.IsSynchronizing → A.IsStronglyConnected →
+      2 ≤ Fintype.card Q → ∀ (q : Q) (T : ℕ), Isolated A q T →
+      ∃ c : ℕ, c ≤ Fintype.card Q ∧
+        32*(T+1) + 19*c*Fintype.card Q ≤ 19*Fintype.card Q^2 + C*Fintype.card Q ∧
+        2*k*(T+1) ≤ k*c^2 + Fintype.card Q^2 + C*Fintype.card Q := by
+  obtain ⟨D, C, hh⟩ := short_image_pair_tradeoff k hk
+  refine ⟨C+76*D+64, ?_⟩
+  intro Q α _ _ _ A hsync hsc hn q T hT
+  obtain ⟨v,c,hv,hcard,hsmall⟩ := hh A hsync hsc hn q T hT
+  let n := Fintype.card Q
+  have hc : c ≤ n := by change #(A.image univ v)+c=n at hcard; omega
+  have hprice := hT.rank_price_bound hsync hsc hn v
+  change 32*(T+1) ≤ 19*(#(A.image univ v)*n+4*v.length)+64*n at hprice
+  refine ⟨c,hc,?_, ?_⟩
+  · change 32*(T+1) + 19*c*n ≤ 19*n^2 + (C+76*D+64)*n
+    linarith only [hprice,hv,congrArg (·*n) hcard,Nat.zero_le (C*n)]
+  · change 2*k*(T+1) ≤ k*c^2+n^2+(C+76*D+64)*n
+    linarith only [hsmall,Nat.zero_le (D*n),Nat.zero_le n]
+
+/-- The original comparison follows by relaxing the first inequality. -/
 lemma tradeoff (k : ℕ) (hk : 0 < k) :
     ∃ C : ℕ, ∀ {Q α : Type*} [Fintype Q] [DecidableEq Q] [Nonempty Q]
       (A : Automaton Q α), A.IsSynchronizing → A.IsStronglyConnected →
@@ -95,45 +136,10 @@ lemma tradeoff (k : ℕ) (hk : 0 < k) :
       ∃ c : ℕ, c ≤ Fintype.card Q ∧
         T+1+c*Fintype.card Q ≤ Fintype.card Q^2 + C*Fintype.card Q ∧
         2*k*(T+1) ≤ k*c^2 + Fintype.card Q^2 + C*Fintype.card Q := by
-  obtain ⟨D, hp⟩ := parameters k hk
-  let C := 24*k + 4*k*D
+  obtain ⟨C, hC⟩ := priced_tradeoff k hk
   refine ⟨C, ?_⟩
   intro Q α _ _ _ A hsync hsc hn q T hT
-  let n := Fintype.card Q
-  obtain ⟨b, h, M, P, hM, hb, herr, _, hsep, hP, hscale, hcost⟩ := hp n (by dsimp [n]; omega)
-  obtain ⟨L, hL, hu, hslow⟩ := slow_growth A P hM
-  have hD : L ≤ D*n := hu.trans hscale
-  let c := A.maxCorankAtLength L
-  have hc : c ≤ n := (A.maxCorankAtLength_lt_card L).le
-  change 2 ≤ n at hn
-  change 2*P+n ≤ L at hL
-  refine ⟨c, hc, ?_, ?_⟩
-  · obtain ⟨v, hv, _, hcard⟩ := A.exists_word_maxCorankAtLength hsync L
-    change #(A.image univ v) + c = n at hcard
-    have hle := Nat.mul_le_mul (Nat.sub_le #(A.image univ v) 1) (Nat.sub_le n 1)
-    have hr := hT.rank_bound hsync hn v
-    change T < v.length + _ * (n-1) at hr
-    have hDC : D ≤ C := by unfold C; nlinarith only [hk, Nat.zero_le D]
-    change T+1+c*n ≤ n^2 + C*n
-    linarith only [hr, hv, hle, hD, Nat.mul_le_mul_right n hDC, congrArg (· * n) hcard]
-  · let t := T - (L+n+2*P)
-    let e := n/M
-    have hlow : 2*t ≤ c^2 + (3*h + 9*e + 6 + b^b*e)*n := by
-      by_cases ht : L+n+2*P ≤ T
-      · exact hT.low_corank hsync hsc hn (by unfold t; change L+n+2*P+_ ≤ T; omega)
-          hslow hb ((Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (by decide : 2 ≤ 4))).trans herr) hsep hP
-      · rw [show t = 0 by unfold t; omega, mul_zero]
-        exact Nat.zero_le _
-    have herror : k * (3*h + 9*e + 6 + b^b*e) ≤ n + 22*k := by
-      change 4*k*(12*e + 4*h + b^b*(6*e)) ≤ n + 16*k at hcost
-      linarith only [hcost, Nat.zero_le (k*e), Nat.zero_le (k*h), Nat.zero_le (k*b^b*e)]
-    have htime : 2*(T+1) ≤ 2*t + 4*D*n + 2*n := by
-      unfold t
-      rw [mul_assoc 4 D n]
-      omega
-    change 2*k*(T+1) ≤ k*c^2 + n^2 + C*n
-    unfold C
-    linarith only [Nat.mul_le_mul_left k htime, Nat.mul_le_mul_left k hlow,
-      Nat.mul_le_mul_right n herror]
+  obtain ⟨c, hc, hlarge, hsmall⟩ := hC A hsync hsc hn q T hT
+  exact ⟨c, hc, by linarith only [hlarge, Nat.zero_le T, Nat.zero_le (C*Fintype.card Q)], hsmall⟩
 
 end TruthMines.CompressWithAnother

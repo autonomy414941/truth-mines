@@ -3,7 +3,7 @@ import TruthMines.SquarefreeBoxes.Uniform
 
 /-! # A short interval bound for the reduced moduli -/
 
-open Real Finset SquarefreeBoxes Polynomial PolynomialPowerFree
+open Real Finset SquarefreeBoxes Polynomial TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical
 noncomputable section
 namespace UniformSquarefree
@@ -34,7 +34,7 @@ lemma sparse (hc : ShortClassBound p t H ε C) (hD : Resultant (fibre p t) D)
   intro _ i hi
   obtain ⟨m,hm,hg,hd⟩ := (mem_filter.mp (hs hi)).2.2
   have hg' : 1 < residual m (f.content * D).natAbs := by exact_mod_cast ht.trans_lt hg
-  rw [PolynomialPowerFree.value,← Int.natCast_dvd, Nat.cast_pow] at hd
+  rw [TruthMines.Core.NumberTheory.PowerFree.value,← Int.natCast_dvd, Nat.cast_pow] at hd
   refine ⟨_, detection hD hq hr hm hg' (hz i hi).2 hd, ?_⟩
   rw [Nat.cast_one,one_mul,Nat.cast_pow]
   exact pow_lt_pow_left₀ hg (zero_lt_one.trans_le ht).le hr.ne'

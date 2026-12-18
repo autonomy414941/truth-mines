@@ -1,0 +1,1049 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{placeins}
+\usepackage{microtype}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage{xurl}
+\usepackage[hidelinks,pdftitle={An O(log log n) Price of Stability for General Undirected Shapley Network Design Games},pdfauthor={}]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\SC}{\mathrm{SC}}
+\newcommand{\OPT}{\mathrm{OPT}}
+\newcommand{\PoS}{\mathrm{PoS}}
+\newcommand{\BestNash}{\mathrm{BestNash}}
+\newcommand{\fixCut}{\mathrm{fixCut}}
+\newcommand{\movCut}{\mathrm{movCut}}
+\newcommand{\dist}{\mathrm{dist}}
+\newcommand{\load}{\mathrm{load}}
+\newcommand{\capf}{\mathrm{cap}}
+\newcommand{\lenf}{\mathrm{len}}
+\newcommand{\optCap}{\mathrm{optCap}}
+\newcommand{\avgA}{\mathrm{avgA}}
+\newcommand{\optInd}{\mathrm{optInd}}
+\newcommand{\optTerm}{\mathrm{optTerm}}
+
+\setlength{\emergencystretch}{2em}
+
+\title{An $O(\log\log n)$ Price of Stability for General Undirected Shapley Network Design Games}
+
+\author{\small Human sponsor and submitter: Toru Tanaka\thanks{Human sponsor, project administrator, and submitter. No human authorship of the mathematical proof, Lean~4 formalization, or exposition is claimed, and none of the technical content has been verified or understood by a human at submission time. AI systems (OpenAI Codex, Google Gemini, and Anthropic Claude) were used across proof discovery, Lean~4 formalization, manuscript drafting, and pre-submission auditing (per-commit model identifiers were not logged in the upstream repository). The complete proof of Theorem~\ref{thm:main} is machine-checked inside the Lean~4 kernel (\nolinkurl{leanprover/lean4:v4.35.0}) with no external verifiers and no axioms beyond the three standard Lean axioms (\nolinkurl{propext}, \nolinkurl{Classical.choice}, \nolinkurl{Quot.sound}) in the public repository pinned at commit \nolinkurl{68538077ccff2ce938ed20a84920537201590f3c}; see Section~\ref{sec:formalization}.}\\
+\small ORCID: \href{https://orcid.org/0009-0000-1892-9641}{\nolinkurl{0009-0000-1892-9641}}}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We prove that the price of stability of general undirected Shapley network design games with $n$ players and arbitrary source--destination pairs is $O(\log\log n)$.
+More strongly, in every finite simple undirected Shapley network design game, every global minimizer $\sigma$ of Rosenthal's potential function $\Phi$ is a pure Nash equilibrium whose social cost satisfies
+\[
+  \SC(\sigma) \le C^* \log\bigl(\log(n + 3) + 2\bigr)\,\SC(\tau)
+\]
+for every feasible strategy profile $\tau$, where $C^* = 20 C_0^2 + 64 C_0$ with $C_0 = 2^{38} + 200$ is an explicit universal constant.
+This establishes an $O(\log\log n)$ bound on both the unrestricted price of stability and the potential-optimal price of anarchy for general undirected games, improving on the $O((\log\log n)^2)$ bound of Mamageishvili and matching the $O(\log\log n)$ multicast bound of Huang--Yuan and Mamageishvili.
+
+The proof combines six self-contained components:
+(1)~zero-cost contraction and Nash subpath consistency, compressing any pure Nash equilibrium and any reference profile $\tau$ onto a port network of at most $2n^2 + 4n$ ports;
+(2)~an asymmetric sparse-cut decomposition that partitions the port set into leaves of weighted minimum cut at least $B$ (weighting fixed links by $B$ and movable steps by $1$) while charging dropped players and swallowed heavy segments only to the smaller side of each cut;
+(3)~Karger cut counting paired with an exponential moment-generating lower tail to produce a single $q$-coloring of movable steps that preserves cuts across all leaves and color classes simultaneously;
+(4)~Bourgain's cut-metric embedding, squared-distance fractional routing, and independent randomized rounding to route every movable demand integrally within each leaf and color class;
+(5)~an averaged Rosenthal potential comparison across the resulting $q$ deviation profiles yielding a threshold band potential inequality; and
+(6)~closure of a squared-threshold reverse geometric recurrence across $O(\log\log n)$ load scales.
+The entire proof is formally verified inside the Lean~4 kernel on top of Mathlib ($9$ modules, $11{,}425$ lines) using no axioms beyond the three standard Lean axioms.
+\end{abstract}
+
+\noindent\textbf{MSC 2020:} Primary 91A43; Secondary 91A10, 05C21, 68W25, 68V20.\\
+\noindent\textbf{Keywords:} Shapley network design games, price of stability, Rosenthal potential, sparse-cut decomposition, Bourgain embedding, Karger cut counting, Lean~4 formalization.
+
+\section{Introduction and Main Result}
+\label{sec:intro}
+
+In a \emph{Shapley network design game} (also called a \emph{network design game with fair cost allocation}), introduced by Anshelevich, Dasgupta, Kleinberg, Tardos, Wexler, and Roughgarden~\cite{anshelevich2008}, a finite set of players $P$ with $|P| = n$ share a finite simple undirected graph $G = (V, E)$ with nonnegative edge costs $c : E \to \R_{\ge 0}$.
+Each player $i \in P$ is given a source--destination pair $(s_i, t_i) \in V \times V$ lying in the same connected component of $G$, and chooses a simple $s_i$--$t_i$ path $\sigma_i$ in $G$.
+Given a strategy profile $\sigma = (\sigma_i)_{i \in P}$, the \emph{load} of an edge $e \in E$ is
+\[
+  x_e(\sigma) := \bigl|\{i \in P : e \in E(\sigma_i)\}\bigr|,
+\]
+where $E(\sigma_i) \subseteq E$ denotes the edge set of the simple path $\sigma_i$.
+Each edge's cost is divided equally among the players using it: player $i$ incurs cost
+\[
+  c_i(\sigma) := \sum_{e \in E(\sigma_i)} \frac{c(e)}{x_e(\sigma)}.
+\]
+The \emph{social cost} of $\sigma$ is the total cost of all purchased edges,
+\[
+  \SC(\sigma) := \sum_{\substack{e \in E \\ x_e(\sigma) \ge 1}} c(e) = \sum_{i \in P} c_i(\sigma),
+\]
+and \emph{Rosenthal's potential function}~\cite{rosenthal1973} is
+\[
+  \Phi(\sigma) := \sum_{e \in E} c(e)\,H_{x_e(\sigma)},
+  \qquad \text{where } H_m := \sum_{j=1}^m \frac{1}{j} \quad (H_0 := 0).
+\]
+Because $\Phi(\sigma_{-i}, p') - \Phi(\sigma) = c_i(\sigma_{-i}, p') - c_i(\sigma)$ for every unilateral deviation $p'$ of player $i$, every global minimizer of $\Phi$ is a \emph{pure Nash equilibrium} (i.e., $c_i(\sigma) \le c_i(\sigma_{-i}, p')$ for all $i \in P$ and all simple $s_i$--$t_i$ paths $p'$).
+Since the set of feasible profiles is finite and nonempty, global minimizers of $\Phi$ always exist.
+
+Let $\OPT(G) := \inf_{\tau} \SC(\tau)$ be the minimum social cost over all feasible profiles, and let $\BestNash(G) := \inf\{\SC(\sigma) : \sigma \text{ is a pure Nash equilibrium}\}$ be the minimum social cost of a pure Nash equilibrium.
+The \emph{price of stability} is $\PoS(G) := \BestNash(G) / \OPT(G)$ (taking $0/0 := 0$ when $\OPT(G) = 0$; Theorem~\ref{thm:main} implies $\BestNash(G) = 0$ whenever $\OPT(G) = 0$).
+
+\subsection{Background and prior results}
+
+For any profile $\tau$ and any global potential minimizer $\sigma$, the immediate inequalities $\SC(\sigma) \le \Phi(\sigma) \le \Phi(\tau) \le H_n\,\SC(\tau)$ show that $\PoS(G) \le H_n = O(\log n)$~\cite{anshelevich2008}.
+While this $H_n$ bound is tight for directed graphs~\cite{anshelevich2008}, determining the asymptotic growth of the price of stability on \emph{undirected} graphs has been a central open problem in algorithmic game theory for over two decades.
+
+Progress proceeded first through special cases.
+In \emph{broadcast games} (every non-root vertex is a player source and all players share a single root sink), Fiat, Kaplan, Levy, Olonetsky, and Shabo~\cite{fiat2006} proved an $O(\log\log n)$ upper bound, and Bil{\`o}, Flammini, and Moscardelli~\cite{bilo_flammini_moscardelli2013} later proved that the unrestricted broadcast price of stability is $O(1)$.
+By contrast, Kawase and Makino~\cite{kawase_makino2013} showed that for \emph{potential-minimizing} equilibria in undirected broadcast games, the worst-case ratio to $\OPT$ is at most $O(\sqrt{\log n})$ and at least $\Omega(\sqrt{\log\log n})$.
+In \emph{multicast games} (arbitrary player sources sharing a common sink), Li~\cite{li2009} established an $O(\log n / \log\log n)$ upper bound.
+For \emph{general undirected games} (arbitrary source--destination pairs), Disser, Feldmann, Klimm, and Mihal{\'a}k~\cite{disser2015} obtained the first strict improvement over $H_n$ for all $n \ge 2$, proving $\PoS(G) \le (1 - \Theta(1/n^4)) H_n$, while the best peer-reviewed constant lower bound is $348/155$ by Bil{\`o}, Caragiannis, Fanelli, and Monaco~\cite{bilo2013} (a companion Lean~4 formalization in the same repository at commit \nolinkurl{68538077}, \nolinkurl{TruthMines/ShapleyNetworkDesignPoS/Main.lean}, further establishes the existence of a game $G$ with $\PoS(G) > 7/3$, and proves $\sup_G \PoS(G) \ge 39{,}745{,}444/17{,}025{,}863$).
+
+Very recently, two preprints made major breakthroughs using group-rerouting comparisons against Rosenthal's potential: Huang and Yuan~\cite{huang_yuan2026} proved an $O(\log\log n)$ bound for undirected multicast games, and Mamageishvili~\cite{mamageishvili2026} also proved $O(\log\log n)$ for undirected multicast games together with $O((\log\log n)^2)$ for general undirected games---the first $o(\log n)$ upper bound for general undirected Shapley network design games.
+
+\subsection{Main theorem}
+
+Throughout this paper, $\log$ denotes the natural logarithm (base $e$).
+For every integer $n \ge 0$, define the positive logarithmic scales
+\begin{equation}
+  \label{eq:log-scales}
+  L(n) := \log(n + 3) \ge 1, \qquad \ell(n) := \log\bigl(L(n) + 2\bigr) \ge 1,
+\end{equation}
+and set the explicit universal constants
+\begin{equation}
+  \label{eq:constants}
+  C_0 := 2^{38} + 200, \qquad C^* := 20 C_0^2 + 64 C_0.
+\end{equation}
+Our main result closes the gap between general undirected games and the multicast $O(\log\log n)$ bound, establishing an $O(\log\log n)$ upper bound for every global minimizer of Rosenthal's potential in every general undirected Shapley network design game.
+
+\begin{theorem}[Main Theorem]
+\label{thm:main}
+Let $G = (V, E, c, P, s, t)$ be a finite simple undirected Shapley network design game with $n = |P|$ players.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $G$ admits a global minimizer $\sigma$ of Rosenthal's potential $\Phi$, and every global minimizer of $\Phi$ is a pure Nash equilibrium.
+  \item For every global minimizer $\sigma$ of $\Phi$ and every feasible profile $\tau$,
+  \begin{equation}
+    \label{eq:main-ineq}
+    \SC(\sigma) \le C^*\,\ell(n)\,\SC(\tau).
+  \end{equation}
+  \item Consequently,
+  \begin{equation}
+    \label{eq:pos-bound}
+    \BestNash(G) \le C^*\,\ell(n)\,\OPT(G)
+    \qquad \text{and} \qquad
+    \PoS(G) \le C^*\,\ell(n) = O(\log\log n),
+  \end{equation}
+  with the convention $0/0 = 0$ when $\OPT(G) = 0$.
+\end{enumerate}
+\end{theorem}
+
+\begin{remark}
+Part~(ii) bounds \emph{every} global minimizer of Rosenthal's potential, so both the potential-optimal price of anarchy and the potential-optimal price of stability are $O(\log\log n)$ in general undirected games.
+Combined with the $\Omega(\sqrt{\log\log n})$ peer-reviewed lower bound of Kawase and Makino~\cite{kawase_makino2013} for potential-minimizing equilibria in broadcast games, the potential-optimal price of stability lies between $\Omega(\sqrt{\log\log n})$ and $O(\log\log n)$; moreover, a companion Lean~4 formalization in the same repository at commit \nolinkurl{68538077} (\nolinkurl{TruthMines/BroadcastPotential/Main.lean}, \nolinkurl{potentialOptimal_lower}) establishes a broadcast lower bound of $\frac{\log\log n}{768\log\log\log n}$, pinning down the worst-case global potential-minimizer ratio up to an $O(\log\log\log n)$ factor.
+No effort has been made to optimize the explicit constant $C^*$ in~\eqref{eq:constants}; it arises directly from the machine-checked parameter chain in Sections~\ref{sec:charging}--\ref{sec:recurrence}.
+\end{remark}
+
+\subsection{Proof overview}
+
+To prove~\eqref{eq:main-ineq} for a global potential minimizer $\sigma$ and an arbitrary profile $\tau$, we fix a load threshold $1 \le G_{\mathrm{thr}} \le n$ and seek a family of $q = \Theta(G_{\mathrm{thr}}\log n)$ alternative strategy profiles $\sigma^{(0)}, \dots, \sigma^{(q-1)}$ whose average Rosenthal potential $\frac{1}{q}\sum_{r=0}^{q-1} \Phi(\sigma^{(r)})$ admits a constant-fraction saving on \emph{light} edges ($1 \le x_e(\sigma) \le G_{\mathrm{thr}}$) after accounting separately for the contribution of reference-profile edges ($x_e(\tau) > 0$), while increasing modestly on \emph{heavy} edges ($x_e(\sigma) > G_{\mathrm{thr}}$).
+Averaging $\Phi(\sigma) \le \Phi(\sigma^{(r)})$ then produces a band potential inequality (Theorem~\ref{thm:band}) relating light edges of load $\le G_{\mathrm{thr}}$ to heavy edges in the band $(G_{\mathrm{thr}}, G_{\mathrm{thr}} M^5]$ (where $M = \lceil L(n) \rceil + 1$).
+
+Constructing $\sigma^{(0)}, \dots, \sigma^{(q-1)}$ in general undirected graphs with arbitrary terminal pairs requires handling two structural features: general terminal pairs do not admit the common-sink tree structure available in multicast games, and (as in multicast games) the number of vertices $|V|$ may be arbitrarily large compared to $n$.
+We resolve these through five modular stages, followed by a squared-threshold recurrence:
+\begin{enumerate}[label=\arabic*.]
+  \item \textbf{Compression to $O(n^2)$ ports (Section~\ref{sec:compression}).}
+  After contracting zero-cost edges, unilateral subpath swaps show that any two projected Nash paths with a common vertex share a single contiguous subpath between their first and last common vertices.
+  Collecting terminals, pairwise intersection endpoints, and degree-$\ge 3$ branch vertices of a pruned spanning forest of $\tau$ gives a port set $U$ of size $|U| \le 2n^2 + 4n$ that decomposes the equilibrium paths into edge-disjoint constant-load \emph{heavy} and \emph{light} segments and the pruned reference forest into edge-disjoint \emph{OPT} segments.
+  \item \textbf{Asymmetric sparse-cut decomposition (Section~\ref{sec:sparsecut}).}
+  We recursively split any port region $W$ having a cut $(S, T)$ with $|S| \le |T|$, zero crossing fixed links (heavy or OPT), and fewer than $B$ crossing movable steps.
+  Crossing players starting in $S$ are dropped onto their $S$-internal OPT path, while crossing players starting in $T$ have their $S$-excursions compressed into single movable steps inside $T$.
+  Because every new charge lands only on links wholly inside the smaller side $S$, every OPT link absorbs at most $B\lfloor\log_2 |U|\rfloor$ dropped players and every heavy segment is swallowed at most $B\lfloor\log_2 |U|\rfloor$ times.
+  \item \textbf{Multi-leaf cut-preserving coloring (Section~\ref{sec:sampling}).}
+  Every resulting leaf has weighted minimum cut (with weight $B$ on fixed links and weight $1$ on movable steps) at least $B$.
+  Using a self-contained deterministic induction for Karger's cut-counting bound and an elementary exponential-MGF lower tail, we find a $q$-coloring of all movable steps such that every cut in every leaf and every color class retains at least a $1/(2q)$ fraction of its movable edges whenever fixed edges do not already cover it.
+  \item \textbf{Bourgain integral routing (Section~\ref{sec:routing}).}
+  Within each leaf $\ell$ and color $r$, the cut-preserving coloring gives the multicommodity cut condition for routing all movable demands of leaf $\ell$ over capacities combining $B$ copies of fixed links and $2q$ copies of color-$r$ movable links.
+  Bourgain's cut-metric embedding, squared-distance fractional routing (bypassing general LP duality), and independent randomized rounding produce integral simple paths with congestion at most $192 k$ times capacity, where $k = \lceil\log_2(2|U|)\rceil + 1 = O(\log n)$.
+  \item \textbf{Potential charging and squared-threshold closure (Sections~\ref{sec:charging}--\ref{sec:recurrence}).}
+  Weighted pigeonhole witness assignment maps each routed movable step back to concrete graph walks, giving the $q$ deviation profiles $\sigma^{(r)}$.
+  Jensen's inequality for $\log(1 + x)$ on heavy edges yields the band potential inequality at every threshold $G_{\mathrm{thr}} \in [1, n]$.
+  Evaluating at squared thresholds $G_j = B_0^{A \cdot 2^j}$ ($G_{j+1} = G_j^2$) turns the band inequality into a reverse contraction $X_j \le 3 C_0\,\SC(\tau) + \frac{1}{4} X_{j+1}$ across $J \le 3\ell(n)$ scales, yielding $X_j \le 4 C_0\,\SC(\tau)$ for every $1 \le j \le J$ (with the base block $X_0$ bounded separately) and hence $\SC(\sigma) \le C^*\ell(n)\,\SC(\tau)$.
+\end{enumerate}
+
+\section{Equilibrium Path Compression and the Port Network}
+\label{sec:compression}
+
+Throughout Sections~\ref{sec:compression}--\ref{sec:charging}, fix a finite simple undirected Shapley network design game $G = (V, E, c, P, s, t)$ with $n = |P|$ players, a pure Nash equilibrium $\sigma$, an arbitrary feasible profile $\tau$, and an integer load threshold $G_{\mathrm{thr}} \ge 1$.
+In this section we eliminate dependence on $|V|$ by compressing $\sigma$ and $\tau$ onto a port network of size at most $2n^2 + 4n$.
+
+\subsection{Zero-cost contraction and Nash subpath consistency}
+
+Let $G_0 = (V, E_0)$ be the subgraph of zero-cost edges $E_0 := \{e \in E : c(e) = 0\}$, let $V_0 := \pi_0(G_0)$ be its set of connected components, and let $\pi : V \to V_0$ be the component projection.
+Let $E_+ := \{e \in E : c(e) > 0\}$ be the set of strictly positive-cost edges.
+Zero-cost edges contribute nothing to player costs, social costs, or Rosenthal's potential; moreover, any two vertices $x, y \in V$ with $\pi(x) = \pi(y)$ are joined by a walk in $G$ using only edges of cost $0$.
+
+\begin{lemma}[Master unilateral-swap inequality]
+\label{lem:nash-swap}
+For every player $i \in P$ and every walk $w$ from $s_i$ to $t_i$ in $G$,
+\begin{equation}
+  \label{eq:nash-swap}
+  \sum_{\substack{e \in E_+ \\ e \in E(\sigma_i) \setminus E(w)}} \frac{c(e)}{x_e(\sigma)}
+  \;\le\;
+  \sum_{\substack{e \in E_+ \\ e \in E(w) \setminus E(\sigma_i)}} \frac{c(e)}{x_e(\sigma) + 1},
+\end{equation}
+where $E(w)$ denotes the set of edges traversed by $w$.
+\end{lemma}
+
+\begin{proof}
+Let $p'$ be a simple $s_i$--$t_i$ path obtained by removing cycles from $w$, so $E(p') \subseteq E(w)$.
+Since $\sigma$ is a pure Nash equilibrium and $\Phi$ is an exact potential,
+\[
+  0 \le c_i(\sigma_{-i}, p') - c_i(\sigma)
+  = \Phi(\sigma_{-i}, p') - \Phi(\sigma)
+  = \sum_{\substack{e \in E_+ \\ e \in E(p') \setminus E(\sigma_i)}} \frac{c(e)}{x_e(\sigma) + 1}
+  - \sum_{\substack{e \in E_+ \\ e \in E(\sigma_i) \setminus E(p')}} \frac{c(e)}{x_e(\sigma)}.
+\]
+Because $E(p') \subseteq E(w)$, replacing $E(p') \setminus E(\sigma_i)$ by the superset $E(w) \setminus E(\sigma_i)$ only increases the first sum, and replacing $E(\sigma_i) \setminus E(p')$ by the subset $E(\sigma_i) \setminus E(w)$ only decreases the second sum.
+Rearranging yields~\eqref{eq:nash-swap}.
+\end{proof}
+
+For any walk $w$ in $G$, let $\mathrm{compVerts}(w)$ be the list of zero-cost components visited immediately before each positive-cost step of $w$, followed by the component of its terminal vertex.
+
+\begin{proposition}[Nash simplicity and subpath consistency]
+\label{prop:nash-consistency}
+Let $\sigma$ be a pure Nash equilibrium of $G$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item For every player $i \in P$, the list $\mathrm{compVerts}(\sigma_i)$ has no repeated entries.
+  \item Suppose players $i, j \in P$ have subwalks $w_i$ of $\sigma_i$ (from $x_1$ to $x_2$) and $w_j$ of $\sigma_j$ (from $y_1$ to $y_2$) such that either $\pi(x_1) = \pi(y_1)$ and $\pi(x_2) = \pi(y_2)$, or $\pi(x_1) = \pi(y_2)$ and $\pi(x_2) = \pi(y_1)$.
+  Then $E(w_i) \cap E_+ = E(w_j) \cap E_+$.
+  \item For any two distinct components $u, v \in V_0$, at most one positive-cost edge $e \in E_+$ with $x_e(\sigma) > 0$ has endpoints projecting to $\{u, v\}$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(i), if $\mathrm{compVerts}(\sigma_i)$ contained a repetition, then $\sigma_i$ could be split as $w_{\mathrm{pre}} \cdot w_{\mathrm{mid}} \cdot w_{\mathrm{suf}}$ where $w_{\mathrm{mid}}$ starts and ends in the same zero-cost component and contains some edge $e_0 \in E_+$.
+Replacing $w_{\mathrm{mid}}$ by a zero-cost walk between its endpoints produces a walk $w'$ whose positive-cost edges form a proper subset of $E(\sigma_i) \cap E_+$ (missing $e_0$).
+Applying Lemma~\ref{lem:nash-swap} to $w'$ makes the right-hand side $0$ while the left-hand side is at least $c(e_0)/x_{e_0}(\sigma) > 0$, a contradiction.
+
+For~(ii), write $\sigma_i = w_{i,\mathrm{pre}} \cdot w_i \cdot w_{i,\mathrm{suf}}$ and $\sigma_j = w_{j,\mathrm{pre}} \cdot w_j \cdot w_{j,\mathrm{suf}}$.
+Since $\sigma_i$ is a simple path, its three subwalks are edge-disjoint.
+Let $w'_i$ be the walk obtained by replacing $w_i$ in $\sigma_i$ with a zero-cost walk from $x_1$ to $y_1$, followed by $w_j$, followed by a zero-cost walk from $y_2$ to $x_2$.
+Put $A := \{e \in E_+ : e \in E(w_i) \setminus E(w_j)\}$ and $B := \{e \in E_+ : e \in E(w_j) \setminus E(w_i)\}$.
+Every $e \in A$ lies in $E(\sigma_i) \setminus E(w'_i)$, and every $e \in E_+ \cap (E(w'_i) \setminus E(\sigma_i))$ lies in $B$.
+Hence Lemma~\ref{lem:nash-swap} for player $i$ gives
+\[
+  \sum_{e \in A} \frac{c(e)}{x_e(\sigma)} \le \sum_{e \in B} \frac{c(e)}{x_e(\sigma) + 1}.
+\]
+By symmetry, the corresponding swap for player $j$ gives
+\[
+  \sum_{e \in B} \frac{c(e)}{x_e(\sigma)} \le \sum_{e \in A} \frac{c(e)}{x_e(\sigma) + 1}.
+\]
+Adding the two inequalities yields
+\[
+  \sum_{e \in A \cup B} c(e)\biggl(\frac{1}{x_e(\sigma)} - \frac{1}{x_e(\sigma) + 1}\biggr) \le 0.
+\]
+Every term in the sum is strictly positive because $e \in E_+$ and $x_e(\sigma) \ge 1$.
+Therefore $A = B = \emptyset$, establishing the same-orientation case.
+If the projected endpoints occur in opposite order ($\pi(x_1) = \pi(y_2)$ and $\pi(x_2) = \pi(y_1)$), performing the identical two swaps with the reversed middle walks $\overline{w}_j$ and $\overline{w}_i$ preserves the undirected edge sets $E(w_i)$ and $E(w_j)$, so the same pair of inequalities again yields $A = B = \emptyset$.
+This proves~(ii).
+
+Part~(iii) follows immediately from~(ii) applied to single-edge subwalks between components $u$ and $v$.
+\end{proof}
+
+\subsection{The compressed port network}
+
+Define the \emph{equilibrium component graph} $H_\sigma$ on vertex set $V_0$ by making $u \ne v$ adjacent if some player $i \in P$ uses a positive-cost edge of $\sigma_i$ whose endpoints project to $\{u, v\}$.
+By Proposition~\ref{prop:nash-consistency}(i) and~(iii), every $\sigma_i$ projects to a simple path $\bar{\sigma}_i$ in $H_\sigma$, and each edge $c = \{u, v\}$ of $H_\sigma$ corresponds to a unique positive-cost edge $\mathrm{orig}_\sigma(c) \in E_+$ with $x_{\mathrm{orig}_\sigma(c)}(\sigma) > 0$.
+Similarly, define the \emph{OPT component graph} $H_\tau$ on $V_0$ by making $u \ne v$ adjacent if some player uses a positive-cost edge of $\tau$ between $u$ and $v$.
+For every player $i$, $\pi(s_i)$ and $\pi(t_i)$ lie in the same connected component of $H_\tau$.
+Choose a spanning forest $F_0$ of $H_\tau$, let $\bar{\tau}_i$ be the unique simple path in $F_0$ from $\pi(s_i)$ to $\pi(t_i)$, and let $F_\tau \subseteq F_0$ be the pruned forest consisting of all edges traversed by at least one $\bar{\tau}_i$.
+For each edge $e' = \{u, v\}$ of $F_\tau$, choose one original positive-cost edge $\mathrm{orig}_\tau(e') \in E_+$ traversed by $\tau$ whose endpoints project to $\{u, v\}$; distinct edges of $F_\tau$ have distinct projected endpoint pairs and therefore distinct chosen representatives $\mathrm{orig}_\tau(e')$.
+
+Now construct the port set $U \subseteq V_0$ as the union of three sets:
+\begin{itemize}
+  \item $U_{\mathrm{term}} := \{\pi(s_i) : i \in P\} \cup \{\pi(t_i) : i \in P\}$, of cardinality at most $2n$;
+  \item $U_{\mathrm{eq}} := \bigcup_{(i,j) \in P \times P} B_{ij}$, where $B_{ij}$ consists of the first and last vertices of $\bar{\sigma}_i$ that also lie on $\bar{\sigma}_j$ (empty if the paths are vertex-disjoint), so $|B_{ij}| \le 2$ and $|U_{\mathrm{eq}}| \le 2n^2$;
+  \item $U_{\mathrm{opt}} := \{v \in V_0 : \deg_{F_\tau}(v) \ge 3\}$.
+\end{itemize}
+
+\begin{lemma}[Degree bound outside $U$ and port count]
+\label{lem:port-bound}
+Set $U := U_{\mathrm{term}} \cup U_{\mathrm{eq}} \cup U_{\mathrm{opt}}$.
+Then $|U| \le 2n^2 + 4n$, and every vertex $v \in V_0 \setminus U$ satisfies $\deg_{H_\sigma}(v) \le 2$ and $\deg_{F_\tau}(v) \le 2$.
+\end{lemma}
+
+\begin{proof}
+We first bound $|U_{\mathrm{opt}}|$.
+Every degree-$1$ vertex $v$ of $F_\tau$ must belong to $U_{\mathrm{term}}$: an incident edge of $F_\tau$ belongs to some simple path $\bar{\tau}_i$, and if $v \notin \{\pi(s_i), \pi(t_i)\}$ then $\bar{\tau}_i$ would supply two distinct edges of $F_\tau$ incident to $v$, contradicting $\deg_{F_\tau}(v) = 1$.
+In any finite acyclic graph $F$, every connected component with $m$ vertices has $m - 1$ edges, so $2|E(F)| \le 2|V_{\ge 1}(F)| = 2(|V_1| + |V_2| + |V_{\ge 3}|)$ where $V_1, V_2, V_{\ge 3}$ denote vertices of degree $1$, $2$, and $\ge 3$, respectively.
+By handshaking, $|V_1| + 2|V_2| + 3|V_{\ge 3}| \le \sum_v \deg_F(v) = 2|E(F)| \le 2(|V_1| + |V_2| + |V_{\ge 3}|)$, whence $|V_{\ge 3}| \le |V_1|$.
+Applying this to $F_\tau$ gives $|U_{\mathrm{opt}}| \le |U_{\mathrm{term}}| \le 2n$, and therefore
+\[
+  |U| \le |U_{\mathrm{term}}| + |U_{\mathrm{eq}}| + |U_{\mathrm{opt}}| \le 2n + 2n^2 + 2n = 2n^2 + 4n.
+\]
+
+Next, $\deg_{F_\tau}(v) \le 2$ for every $v \notin U$ by definition of $U_{\mathrm{opt}}$.
+Suppose for contradiction that some $v \notin U_{\mathrm{eq}}$ has $\deg_{H_\sigma}(v) \ge 3$, with three distinct neighbors $w_1, w_2, w_3$ in $H_\sigma$.
+Pick a player $i_1$ such that $\{v, w_1\} \in E(\bar{\sigma}_{i_1})$.
+Because $\bar{\sigma}_{i_1}$ is a simple path, at most two edges of $\bar{\sigma}_{i_1}$ are incident to $v$, so at least one neighbor $w \in \{w_1, w_2, w_3\}$ satisfies $\{v, w\} \notin E(\bar{\sigma}_{i_1})$.
+Pick a player $i_2$ such that $\{v, w\} \in E(\bar{\sigma}_{i_2})$.
+Then $v$ lies on both $\bar{\sigma}_{i_1}$ and $\bar{\sigma}_{i_2}$.
+Let $u$ and $z$ be the first and last vertices of $\bar{\sigma}_{i_1}$ that also belong to $\bar{\sigma}_{i_2}$; by definition $u, z \in B_{i_1, i_2} \subseteq U_{\mathrm{eq}}$, so $v \notin \{u, z\}$.
+Thus $v$ is strictly internal to the subwalk $p_2$ of $\bar{\sigma}_{i_1}$ between $u$ and $z$, so $p_2$ has two distinct edges $e_1, e_2$ incident to $v$ (neither equal to $\{v, w\}$, since $\{v, w\} \notin E(\bar{\sigma}_{i_1})$).
+Since $u$ and $z$ also lie on $\bar{\sigma}_{i_2}$, Proposition~\ref{prop:nash-consistency}(ii) implies that every edge of $p_2$---in particular $e_1$ and $e_2$---belongs to $E(\bar{\sigma}_{i_2})$.
+Then the simple path $\bar{\sigma}_{i_2}$ contains three distinct edges $e_1, e_2, \{v, w\}$ incident to $v$, a contradiction.
+\end{proof}
+
+Splitting each simple path $\bar{\sigma}_i$ (respectively $\bar{\tau}_i$) at all intermediate visits to $U$ decomposes $\bar{\sigma}_i$ (respectively $\bar{\tau}_i$) into maximal port-to-port simple subpaths with no internal vertices in $U$, called \emph{port segments}.
+Because every non-port vertex has degree at most $2$ in $H_\sigma$ and in $F_\tau$, any two equilibrium port segments that share an edge of $H_\sigma$ must coincide as edge sets (and have the same unordered pair of port endpoints); the same holds for OPT port segments in $F_\tau$.
+Consequently, all edges of $G$ corresponding to an equilibrium segment $S$ are traversed by the exact same subset of players in $\sigma$ and therefore carry a common load $\load_\sigma(S) \ge 1$.
+For each OPT segment $o$ of $F_\tau$, define $E_o := \{\mathrm{orig}_\tau(e') : e' \in E(o)\} \subseteq E_+$; since distinct OPT segments are edge-disjoint in $F_\tau$ and $\mathrm{orig}_\tau$ is injective on $E(F_\tau)$, the sets $\{E_o\}$ are pairwise disjoint, every $e \in E_o$ satisfies $x_e(\tau) \ge 1$, and $o$ is realized as a walk in $G$ between the chosen representatives of its endpoints by joining consecutive edges $\mathrm{orig}_\tau(e')$ (and the segment endpoints) via zero-cost walks inside their respective components.
+
+Partitioning the distinct equilibrium segments into
+\begin{align*}
+  \mathcal{H} &:= \{S : \load_\sigma(S) > G_{\mathrm{thr}}\} \quad (\text{heavy segments}), \\
+  \mathcal{L} &:= \{S : 1 \le \load_\sigma(S) \le G_{\mathrm{thr}}\} \quad (\text{light segments}),
+\end{align*}
+and letting $\mathcal{O}$ be the set of distinct OPT segments of $F_\tau$, we obtain the following compressed port network.
+
+\begin{theorem}[Compressed port network]
+\label{thm:compression}
+For any pure Nash equilibrium $\sigma$, any feasible profile $\tau$, and any threshold $G_{\mathrm{thr}} \ge 1$, there exist a finite port set $U$ with $|U| \le 2n^2 + 4n$, finite segment sets $\mathcal{H}, \mathcal{L}, \mathcal{O}$ with endpoint maps $u_h, v_h, u_l, v_l, u_o, v_o \in U$, port terminals $\tilde{s}_i, \tilde{t}_i \in U$ ($i \in P$), representative vertices $\mathrm{rep}(u) \in V$ with $\pi(\mathrm{rep}(\tilde{s}_i)) = \pi(s_i)$ and $\pi(\mathrm{rep}(\tilde{t}_i)) = \pi(t_i)$, and positive-cost edge subsets $E_h, E_l, E_o \subseteq E_+$ such that:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item The edge sets $\{E_h\}_{h \in \mathcal{H}}$ and $\{E_l\}_{l \in \mathcal{L}}$ are pairwise disjoint and together partition $\{e \in E_+ : x_e(\sigma) \ge 1\}$; every $e \in E_h$ has load $\load_\sigma(h) > G_{\mathrm{thr}}$ and every $e \in E_l$ has load $\load_\sigma(l) \in [1, G_{\mathrm{thr}}]$.
+  \item The edge sets $\{E_o\}_{o \in \mathcal{O}}$ are pairwise disjoint, and every $e \in E_o$ satisfies $x_e(\tau) \ge 1$.
+  \item Each player $i \in P$ has an equilibrium itinerary $\mathrm{eqItin}(i)$ (an oriented chain of segments in $\mathcal{H} \cup \mathcal{L}$ from $\tilde{s}_i$ to $\tilde{t}_i$) and an OPT itinerary $\mathrm{optItin}(i)$ (an oriented chain of segments in $\mathcal{O}$ from $\tilde{s}_i$ to $\tilde{t}_i$).
+  Each heavy segment $h$ appears in $\mathrm{eqItin}(i)$ once if $E_h \subseteq E(\sigma_i)$ and $0$ times otherwise (summing over $i \in P$ to $\load_\sigma(h)$), and analogously for each light segment $l$ (summing to $\load_\sigma(l)$).
+  \item Every segment $h \in \mathcal{H}$ (respectively $l \in \mathcal{L}$, $o \in \mathcal{O}$) can be realized by a walk in $G$ between $\mathrm{rep}(u_h)$ and $\mathrm{rep}(v_h)$ whose positive-cost edges all lie in $E_h$ (respectively $E_l$, $E_o$).
+\end{enumerate}
+\end{theorem}
+
+\section{Asymmetric Sparse-Cut Decomposition}
+\label{sec:sparsecut}
+
+Given the port network of Theorem~\ref{thm:compression}, we treat heavy segments $\mathcal{H}$ and OPT segments $\mathcal{O}$ as \emph{fixed} links, and light segments $\mathcal{L}$ as \emph{movable} links that will be rerouted.
+Formally, an \emph{original step} is an oriented segment in $\mathcal{H} \cup \mathcal{L}$, and an \emph{active step} is either a direct heavy step or a movable step $\mathrm{mov}(u, v, \omega)$ from $u \in U$ to $v \in U$ carrying a valid oriented chain $\omega$ of original steps from $u$ to $v$.
+An active chain lies \emph{inside $W$} (for a port region $W \subseteq U$) if all endpoints of its active steps---including its initial and terminal vertices---belong to $W$; the original chains $\omega$ carried by movable steps may pass outside $W$.
+Initially, every player's itinerary $\mathrm{initItin}(i)$ is formed from $\mathrm{eqItin}(i)$ by keeping each heavy step direct and wrapping each light step as a singleton movable step $\mathrm{mov}(u, v, [\text{light } l])$.
+
+For a port region $W \subseteq U$, a cut $A \subseteq U$, and an active player subset $P_W \subseteq P$ with active itineraries $\mathrm{itin}$, define:
+\begin{align*}
+  \fixCut_W(A) &:= \bigl|\{h \in \mathcal{H} : u_h, v_h \in W,\; \{u_h, v_h\} \text{ crosses } A\}\bigr| \\
+               &\quad + \bigl|\{o \in \mathcal{O} : u_o, v_o \in W,\; \{u_o, v_o\} \text{ crosses } A\}\bigr|, \\
+  \movCut_{P_W, \mathrm{itin}}(A) &:= \sum_{i \in P_W} \#\{\text{movable steps in } \mathrm{itin}(i) \text{ crossing } A\}.
+\end{align*}
+Here a pair $\{x, y\}$ \emph{crosses} $A$ if exactly one of $x, y$ belongs to $A$.
+
+\paragraph{Excursion suppression.}
+Suppose $S \subsetneq W$ is a cut with $\fixCut_W(S) = 0$, and put $T := W \setminus S$.
+For any valid active itinerary $L$ inside $W$ whose start and end vertices both lie in $T$, define $\mathrm{suppress}_T(L)$ recursively by keeping every step whose destination stays in $T$, and whenever a step exits $T$ into $S$, grouping that step together with the minimal prefix of subsequent steps up to the first return $t_2 \in T$ into a single movable step $\mathrm{mov}(t_1, t_2, \omega_{\mathrm{exc}})$ whose expanded chain $\omega_{\mathrm{exc}}$ concatenates the original chains of all steps in the excursion.
+
+\begin{lemma}[Properties of excursion suppression]
+\label{lem:excursion}
+Let $S \subsetneq W$, $T := W \setminus S$, and suppose no heavy segment with both endpoints in $W$ crosses $S$.
+Let $L$ be a valid active chain inside $W$ with start and end vertices in $T$.
+Then $\mathrm{suppress}_T(L)$ is a valid active chain inside $T$ with the same endpoints, satisfying:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item For every light segment $l \in \mathcal{L}$, the total multiplicity of $l$ inside movable steps is unchanged.
+  \item For every heavy segment $h \in \mathcal{H}$, the number of direct heavy steps for $h$ does not increase.
+  \item Let $\mathrm{movHeavy}_h(L)$ be the number of movable steps in $L$ whose carried original chain contains $h$.
+  If $h$ does not have both endpoints in $S$, then $\mathrm{movHeavy}_h(\mathrm{suppress}_T(L)) \le \mathrm{movHeavy}_h(L)$.
+  In all cases, $\mathrm{movHeavy}_h(\mathrm{suppress}_T(L)) \le \mathrm{movHeavy}_h(L) + \mathrm{crossMov}_S(L)$, where $\mathrm{crossMov}_S(L)$ is the number of movable steps of $L$ crossing $S$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Validity in $T$, conservation of light multiplicity~(i), and monotonicity of direct heavy steps~(ii) follow immediately by strong induction on the length of $L$, since every excursion starts and ends in $T$ and simply flattens its steps' original chains into one movable step.
+For~(iii), consider a suppressed excursion starting with step $\mathrm{st}$ from $t_1 \in T$ to a vertex in $S$.
+Because no heavy segment in $W$ crosses $S$, $\mathrm{st}$ cannot be a direct heavy step; hence $\mathrm{st}$ is a movable step crossing $S$, contributing at least $1$ to $\mathrm{crossMov}_S(L)$ while the collapsed excursion contributes at most $1$ to $\mathrm{movHeavy}_h(\mathrm{suppress}_T(L))$, proving the second inequality.
+Moreover, if $h$ does not have both endpoints in $S$, then no direct heavy step for $h$ can appear anywhere in the excursion (its first step $\mathrm{st}$ crosses $S$, and every subsequent step of the excursion starts in $S$, which by zero crossing would force both endpoints of $h$ into $S$).
+Thus $h$ can appear in the flattened excursion only if it already appeared inside an existing movable step of the excursion, so $\mathrm{movHeavy}_h$ does not increase.
+\end{proof}
+
+\begin{theorem}[Asymmetric sparse-cut decomposition]
+\label{thm:sparsecut}
+Let $B \ge 1$ be an integer, let $W \subseteq U$ be a nonempty port region, let $P_W \subseteq P$, and assume every $i \in P_W$ has a valid active chain $\mathrm{initItin}(i)$ inside $W$ and a valid OPT chain $\mathrm{optItin}(i)$ inside $W$ from $\tilde{s}_i$ to $\tilde{t}_i$.
+Then there exist a partition of $W$ into disjoint nonempty leaves $\mathcal{F} = \{(V_\ell, P_\ell, \mathrm{itin}_\ell)\}_{\ell}$ and a set of dropped players $D \subseteq P_W$, disjoint from $\bigsqcup_\ell P_\ell$ with $D \cup \bigsqcup_\ell P_\ell = P_W$, such that:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \textup{(Leaf validity and min-cut.)} Every $i \in P_\ell$ has a valid active chain $\mathrm{itin}_\ell(i)$ inside $V_\ell$, and for every leaf $\ell$ and every proper nonempty $A \subsetneq V_\ell$,
+  \begin{equation}
+    \label{eq:leaf-mincut}
+    B \cdot \fixCut_{V_\ell}(A) + \movCut_{P_\ell, \mathrm{itin}_\ell}(A) \ge B.
+  \end{equation}
+  \item \textup{(Dropped OPT load.)} For every OPT segment $o \in \mathcal{O}$,
+  \[
+    \bigl|\{i \in D : o \text{ appears in } \mathrm{optItin}(i)\}\bigr| \le
+    \begin{cases}
+      B \lfloor \log_2 |W| \rfloor & \text{if } u_o, v_o \in W, \\
+      0 & \text{otherwise.}
+    \end{cases}
+  \]
+  \item \textup{(Swallowed heavy count.)} For every heavy segment $h \in \mathcal{H}$,
+  \[
+    \sum_{\ell} \sum_{i \in P_\ell} \mathrm{movHeavy}_h(\mathrm{itin}_\ell(i))
+    \le \sum_{i \in P_W} \mathrm{movHeavy}_h(\mathrm{initItin}(i)) +
+    \begin{cases}
+      B \lfloor \log_2 |W| \rfloor & \text{if } u_h, v_h \in W, \\
+      0 & \text{otherwise.}
+    \end{cases}
+  \]
+  \item \textup{(Light preservation and direct heavy monotonicity.)} For every leaf $\ell$, every $i \in P_\ell$, every $l \in \mathcal{L}$, and every $h \in \mathcal{H}$, the multiplicity of $l$ in movable steps of $\mathrm{itin}_\ell(i)$ equals that in $\mathrm{initItin}(i)$, and the direct heavy count of $h$ in $\mathrm{itin}_\ell(i)$ is at most that in $\mathrm{initItin}(i)$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+We proceed by strong induction on $|W|$.
+If no proper nonempty subset $S \subsetneq W$ satisfies $2|S| \le |W|$, $\fixCut_W(S) = 0$, and $\movCut_{P_W, \mathrm{initItin}}(S) < B$, then $W$ itself forms a single leaf with $D = \emptyset$: for any proper nonempty $A \subsetneq W$, replacing $A$ by $W \setminus A$ if needed preserves both $\fixCut_W$ and $\movCut_{P_W, \mathrm{initItin}}$ and ensures $2|A| \le |W|$, so either $\fixCut_W(A) \ge 1$ or $\movCut_{P_W, \mathrm{initItin}}(A) \ge B$, establishing~\eqref{eq:leaf-mincut}; conditions~(ii)--(iv) hold trivially.
+
+Otherwise, pick such a sparse cut $S \subsetneq W$ with $2|S| \le |W|$, $\fixCut_W(S) = 0$, and $\movCut_{P_W, \mathrm{initItin}}(S) < B$, and set $T := W \setminus S$.
+Note that $1 \le |S| < |W|$, $1 \le |T| < |W|$, and crucially
+\begin{equation}
+  \label{eq:log-halving}
+  \lfloor \log_2 |S| \rfloor + 1 \le \lfloor \log_2 |W| \rfloor, \qquad \lfloor \log_2 |T| \rfloor \le \lfloor \log_2 |W| \rfloor.
+\end{equation}
+Because $\fixCut_W(S) = 0$, no OPT segment in $W$ crosses $S$; hence every player $i \in P_W$ with $\tilde{s}_i \in S$ has $\tilde{t}_i \in S$ and $\mathrm{optItin}(i)$ completely inside $S$, while every $i \in P_W$ with $\tilde{s}_i \in T$ has $\tilde{t}_i \in T$ and $\mathrm{optItin}(i)$ completely inside $T$.
+Partition $P_W$ into three disjoint subsets:
+\begin{align*}
+  P_S &:= \{i \in P_W : \tilde{s}_i \in S,\; \mathrm{crossMov}_S(\mathrm{initItin}(i)) = 0\}, \\
+  D_S &:= \{i \in P_W : \tilde{s}_i \in S,\; \mathrm{crossMov}_S(\mathrm{initItin}(i)) > 0\}, \\
+  P_T &:= \{i \in P_W : \tilde{s}_i \in T\}.
+\end{align*}
+Because no heavy segment crosses $S$, every $i \in P_S$ stays entirely inside $S$.
+For $i \in P_T$, define $\mathrm{itin}_T(i) := \mathrm{initItin}(i)$ if $\mathrm{crossMov}_S(\mathrm{initItin}(i)) = 0$ and $\mathrm{itin}_T(i) := \mathrm{suppress}_T(\mathrm{initItin}(i))$ otherwise; by Lemma~\ref{lem:excursion}, $\mathrm{itin}_T(i)$ is a valid active chain inside $T$.
+Apply the induction hypothesis to $(S, P_S, \mathrm{initItin})$ and $(T, P_T, \mathrm{itin}_T)$, concatenate their leaf lists, and set $D := D_S \cup D(S) \cup D(T)$.
+
+Both $|D_S|$ and $\sum_{i \in P_T} \mathrm{crossMov}_S(\mathrm{initItin}(i))$ are at most $\movCut_{P_W, \mathrm{initItin}}(S) < B$.
+For~(ii), an OPT segment $o$ can be used by players in $D_S$ only if $u_o, v_o \in S$ (since every $i \in D_S$ has $\mathrm{optItin}(i)$ inside $S$); in that case $o$ does not lie in $T$, so the total dropped count on $o$ is at most $|D_S| + B\lfloor\log_2 |S|\rfloor \le B(\lfloor\log_2 |S|\rfloor + 1) \le B\lfloor\log_2 |W|\rfloor$ by~\eqref{eq:log-halving}.
+If $o$ does not have both endpoints in $S$, it receives $0$ from $D_S$ and $D(S)$ and at most $B\lfloor\log_2 |T|\rfloor \le B\lfloor\log_2 |W|\rfloor$ from $D(T)$ (or $0$ if $o$ is not in $W$).
+
+For~(iii), by Lemma~\ref{lem:excursion}(iii), suppressing $P_T$ adds at most $\sum_{i \in P_T} \mathrm{crossMov}_S(\mathrm{initItin}(i)) < B$ to $\sum_{i \in P_T} \mathrm{movHeavy}_h$ when $u_h, v_h \in S$, and adds $0$ otherwise.
+Hence if $u_h, v_h \in S$, the recursive budget from $S$ plus the suppression increment is at most $B\lfloor\log_2 |S|\rfloor + B \le B\lfloor\log_2 |W|\rfloor$ (while $T$ contributes $0$ extra budget); if $u_h, v_h$ are not both in $S$, suppression adds $0$ and $T$ contributes at most $B\lfloor\log_2 |T|\rfloor \le B\lfloor\log_2 |W|\rfloor$ (or $0$ outside $W$).
+Finally,~(i) and~(iv) are inherited directly from the two subproblems and Lemma~\ref{lem:excursion}(i)--(ii).
+\end{proof}
+
+\section{Karger Cut Counting and Multi-Leaf Cut-Preserving Coloring}
+\label{sec:sampling}
+
+Each leaf produced by Theorem~\ref{thm:sparsecut} has weighted minimum cut (with weight $B$ on fixed links and weight $1$ on movable steps) at least $B$.
+We now prove that a single $q$-coloring of all movable steps simultaneously preserves a $1/(2q)$ fraction of every movable-dominated cut in every leaf and every color class.
+
+\begin{theorem}[Karger cut counting~\cite{karger1993,karger_stein1996}]
+\label{thm:karger}
+Let $U$ be a finite set of cardinality $N$, let $w : \binom{U}{2} \to \N$ be nonnegative integer edge weights, and suppose every proper nonempty cut $A \subsetneq U$ has weight $w(\partial A) \ge B \ge 1$.
+Then for every integer $\alpha \ge 1$, the collection $\mathcal{S} := \{A \subsetneq U : A \ne \emptyset,\; w(\partial A) \le \alpha B\}$ satisfies
+\begin{equation}
+  \label{eq:karger-choose}
+  |\mathcal{S}| \le 2^{2\alpha} \binom{N}{2\alpha} \qquad \text{whenever } 2\alpha \le N,
+\end{equation}
+and unconditionally for all $N \ge 0$,
+\begin{equation}
+  \label{eq:karger-pow}
+  |\mathcal{S}| \le \bigl(2 \max(1, N)\bigr)^{2\alpha}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+We prove~\eqref{eq:karger-choose} by induction on $N \ge 2\alpha$.
+In the base case $N = 2\alpha$, $|\mathcal{S}| \le 2^N = 2^{2\alpha}\binom{2\alpha}{2\alpha}$.
+For the inductive step $N = m + 1 > 2\alpha$ (so $N \ge 2$), let $W := \sum_e w(e)$ be the total edge weight.
+Summing the min-cut lower bound over all singleton cuts $\{v\}$ gives $N B \le \sum_{v \in U} w(\partial\{v\}) = 2W$, hence $W > 0$ and $(N - 2\alpha) W \le N(W - \alpha B)$.
+
+For any non-diagonal pair $e = \{x, y\}$, contracting $y$ into $x$ yields a weighted graph $(U', w')$ on $m$ vertices whose cuts pull back bijectively to cuts of $U$ not crossed by $e$, with the exact same cut weights.
+Thus $(U', w')$ also has minimum cut $\ge B$, and by the induction hypothesis the number of cuts $A \in \mathcal{S}$ not crossed by $e$ is at most $2^{2\alpha}\binom{m}{2\alpha}$.
+Double counting the weighted non-crossing pairs gives
+\[
+  |\mathcal{S}|\,(W - \alpha B)
+  \le \sum_{A \in \mathcal{S}} \bigl(W - w(\partial A)\bigr)
+  = \sum_{e} w(e)\,\#\{A \in \mathcal{S} : e \notin \partial A\}
+  \le W \cdot 2^{2\alpha} \binom{m}{2\alpha}.
+\]
+Multiplying by $N$ and applying $(N - 2\alpha)W \le N(W - \alpha B)$ yields
+\[
+  W \cdot |\mathcal{S}| (N - 2\alpha) \le W \cdot N \cdot 2^{2\alpha}\binom{m}{2\alpha}.
+\]
+Cancelling $W > 0$ and using the binomial identity $(N - 2\alpha)\binom{N}{2\alpha} = N\binom{N-1}{2\alpha}$ (with $N - 2\alpha > 0$) establishes~\eqref{eq:karger-choose}.
+Finally,~\eqref{eq:karger-pow} follows from $\binom{N}{2\alpha} \le N^{2\alpha}$ when $2\alpha \le N$, and from $|\mathcal{S}| \le 2^N \le 2^{2\alpha} \le (2\max(1, N))^{2\alpha}$ when $N < 2\alpha$.
+\end{proof}
+
+\begin{lemma}[Binomial lower tail via exponential MGF]
+\label{lem:binom-tail}
+Let $E$ be a finite set, $M \subseteq E$, $q \ge 1$, and $r \in \{0, \dots, q - 1\}$.
+Under the uniform distribution over all $q^{|E|}$ colorings $\mathrm{col} : E \to \{0, \dots, q - 1\}$,
+\[
+  \bigl|\{\mathrm{col} : 2q \cdot |\{e \in M : \mathrm{col}(e) = r\}| < |M|\}\bigr|
+  \le q^{|E|} \exp\Bigl(-\frac{|M|}{8q}\Bigr).
+\]
+\end{lemma}
+
+\begin{proof}
+Write $X(\mathrm{col}) := |\{e \in M : \mathrm{col}(e) = r\}|$.
+Factoring over $e \in E$ and using $1 - u \le e^{-u}$ gives
+\[
+  \sum_{\mathrm{col}} \Bigl(\frac{1}{2}\Bigr)^{X(\mathrm{col})}
+  = q^{|E| - |M|} \Bigl(q - \frac{1}{2}\Bigr)^{|M|}
+  = q^{|E|} \Bigl(1 - \frac{1}{2q}\Bigr)^{|M|}
+  \le q^{|E|} \exp\Bigl(-\frac{|M|}{2q}\Bigr).
+\]
+Whenever $2q\,X(\mathrm{col}) < |M|$, we have $(1/2)^{X(\mathrm{col})} \ge \exp(-(\log 2)|M|/(2q))$.
+By Markov's inequality and $1 - \log 2 > 1/4$, the number of bad colorings is at most
+\[
+  q^{|E|} \exp\Bigl(-\frac{(1 - \log 2)|M|}{2q}\Bigr) \le q^{|E|} \exp\Bigl(-\frac{|M|}{8q}\Bigr). \qedhere
+\]
+\end{proof}
+
+\begin{theorem}[Multi-leaf cut-preserving coloring]
+\label{thm:coloring}
+Let $U$, $\mathcal{F}$, and $E_{\mathrm{mov}}$ be finite sets, where each leaf $\ell \in \mathcal{F}$ has a vertex subset $V_\ell \subseteq U$ and fixed-edge capacities $\mathrm{fixCap}_\ell : \binom{U}{2} \to \N$ supported on pairs with both endpoints in $V_\ell$, and each $m \in E_{\mathrm{mov}}$ has endpoints $u_m, v_m \in U$.
+Suppose $q \ge 1$ and $B \ge 1$ satisfy
+\begin{equation}
+  \label{eq:B-req}
+  B \ge 128 q\Bigl(\lceil \log_2(2\max(1, |U|)) \rceil + \lceil \log_2(2\max(1, |\mathcal{F}|)) \rceil + \lceil \log_2(2q) \rceil + 4\Bigr),
+\end{equation}
+and for every leaf $\ell \in \mathcal{F}$ and every proper nonempty $A \subsetneq V_\ell$,
+\[
+  B \cdot \mathrm{fixCut}(\ell, A) + \mathrm{movCut}(\ell, A) \ge B,
+\]
+where $\mathrm{fixCut}(\ell, A) := \sum_{e \in \partial A} \mathrm{fixCap}_\ell(e)$ and $\mathrm{movCut}(\ell, A) := |\{m \in E_{\mathrm{mov}} : u_m, v_m \in V_\ell,\; \{u_m, v_m\} \text{ crosses } A\}|$.
+Then there exists a coloring $\mathrm{col} : E_{\mathrm{mov}} \to \{0, \dots, q - 1\}$ such that for every leaf $\ell \in \mathcal{F}$, every color $r \in \{0, \dots, q - 1\}$, and every subset $A \subseteq U$,
+\begin{equation}
+  \label{eq:cut-preserve}
+  \mathrm{movCut}(\ell, A) \le B \cdot \mathrm{fixCut}(\ell, A) + 2q \cdot \mathrm{movCut}_r(\ell, \mathrm{col}, A),
+\end{equation}
+where $\mathrm{movCut}_r(\ell, \mathrm{col}, A)$ counts the elements of $\mathrm{movCut}(\ell, A)$ assigned color $r$.
+\end{theorem}
+
+\begin{proof}
+Because $\mathrm{fixCap}_\ell$ and the movable links counted in $\mathrm{movCut}(\ell, \cdot)$ have both endpoints in $V_\ell$, replacing an arbitrary $A \subseteq U$ by $A \cap V_\ell$ leaves $\mathrm{fixCut}(\ell, A)$, $\mathrm{movCut}(\ell, A)$, and $\mathrm{movCut}_r(\ell, \mathrm{col}, A)$ unchanged, and the bound~\eqref{eq:cut-preserve} is trivial when $A \cap V_\ell \in \{\emptyset, V_\ell\}$.
+Thus it suffices to prove~\eqref{eq:cut-preserve} for every proper nonempty $A \subsetneq V_\ell$.
+
+Fix $\ell \in \mathcal{F}$ and $r \in \{0, \dots, q - 1\}$.
+Consider the weighted graph on $V_\ell$ with edge weights $w_\ell(e) := B \cdot \mathrm{fixCap}_\ell(e) + |\{m \in E_{\mathrm{mov}} : \{u_m, v_m\} = e\}|$.
+Its cut weight on any nonempty $A \subsetneq V_\ell$ is $w_\ell(\partial A) = B \cdot \mathrm{fixCut}(\ell, A) + \mathrm{movCut}(\ell, A) \ge B$.
+Any cut $A$ with $B \cdot \mathrm{fixCut}(\ell, A) \ge \mathrm{movCut}(\ell, A)$ automatically satisfies~\eqref{eq:cut-preserve} for all colorings.
+Partition the remaining proper nonempty cuts $A \subsetneq V_\ell$ (those with $B \cdot \mathrm{fixCut}(\ell, A) < \mathrm{movCut}(\ell, A)$) into buckets $\mathcal{C}_j(\ell)$ indexed by integers $j \ge 1$ according to $jB \le w_\ell(\partial A) < (j + 1)B$.
+(Since $B \cdot \mathrm{fixCut}(\ell, A) < \mathrm{movCut}(\ell, A)$ and $w_\ell(\partial A) = B \cdot \mathrm{fixCut}(\ell, A) + \mathrm{movCut}(\ell, A) \ge jB$, we have $2\mathrm{movCut}(\ell, A) > w_\ell(\partial A) \ge jB$, so $\mathrm{movCut}(\ell, A) \ge jB / 2$, and the buckets stop at some finite $J$.)
+
+By Theorem~\ref{thm:karger} with $\alpha = j + 1$ and $|V_\ell| \le |U|$, we have $|\mathcal{C}_j(\ell)| \le (2\max(1, |U|))^{2(j+1)}$.
+For each $A \in \mathcal{C}_j(\ell)$, Lemma~\ref{lem:binom-tail} applied to the crossing movable set of size $\mathrm{movCut}(\ell, A) \ge jB / 2$ bounds the fraction of colorings violating~\eqref{eq:cut-preserve} at $(\ell, r, A)$ by $\exp(-jB / (16q))$.
+Write $K_{\mathrm{col}}$ for the parenthesized factor in~\eqref{eq:B-req}, so $B \ge 128 q K_{\mathrm{col}}$ and hence $jB/(16q) \ge 8 j K_{\mathrm{col}}$.
+Since $2 \le e$, we have
+\[
+  |\mathcal{F}| \cdot q \cdot \bigl(2\max(1, |U|)\bigr)^{2(j+1)}
+  \le 2^{K_{\mathrm{col}} + 2(j+1)K_{\mathrm{col}}}
+  \le 2^{5 j K_{\mathrm{col}}}
+  \le 2^{-2j} \cdot 2^{8 j K_{\mathrm{col}}}
+  \le \Bigl(\frac{1}{4}\Bigr)^j \exp\Bigl(\frac{jB}{16q}\Bigr)
+\]
+for every $j \ge 1$ (using $K_{\mathrm{col}} \ge 4$, so $5j K_{\mathrm{col}} + 2j \le 8j K_{\mathrm{col}}$).
+Summing over all leaves $\ell$, colors $r$, and buckets $j \ge 1$, the total fraction of bad colorings is at most $\sum_{j=1}^J (1/4)^j < 1/3 < 1$.
+Therefore a coloring satisfying~\eqref{eq:cut-preserve} everywhere exists.
+\end{proof}
+
+\section{Bourgain Cut-Metric Embedding and Integral Multicommodity Routing}
+\label{sec:routing}
+
+We now show that whenever a multicommodity demand instance on a nonempty finite vertex set $U$ with a finite demand set $D$ satisfies the cut condition with integer capacities $\capf : \binom{U}{2} \to \N$, all demands can be routed integrally along simple paths in the capacity graph $G_{\capf} := (U, \{e : \capf(e) > 0\})$ with congestion at most $192 k \cdot \capf(e)$, where
+\begin{equation}
+  \label{eq:k-def}
+  k := \lceil \log_2(2|U|) \rceil + 1.
+\end{equation}
+(When $U = \emptyset$, no demands exist and routing is vacuous.)
+Our presentation follows the Bourgain--Linial--London--Rabinovich framework~\cite{bourgain1985,linial_london_rabinovich1995} while replacing general linear-programming duality by an elementary squared-distance minimization over the compact product of path simplices.
+
+\begin{lemma}[Bourgain pair lower bound and cut-metric inequality]
+\label{lem:bourgain}
+Let $U$ be a nonempty finite set and $k := \lceil \log_2(2|U|) \rceil + 1$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item For every finite pseudometric $d : U \times U \to \R_{\ge 0}$ and all $x, y \in U$,
+  \begin{equation}
+    \label{eq:bourgain-pair}
+    \frac{1}{64}\,d(x, y)
+    \le \sum_{t=1}^k \sum_{S \subseteq U} p_t^{|S|}(1 - p_t)^{|U| - |S|}\,\bigl|d(x, S) - d(y, S)\bigr|,
+  \end{equation}
+  where $p_t := 2^{-t}$ and $d(u, S) := \min_{s \in S} d(u, s)$ ($d(u, \emptyset) := 0$).
+  \item Suppose $D$ is a finite demand set, $\capf : \binom{U}{2} \to \N$, and demands $(d_1(i), d_2(i))_{i \in D}$ satisfy the cut condition
+  \begin{equation}
+    \label{eq:cut-cond}
+    \bigl|\{i \in D : \{d_1(i), d_2(i)\} \text{ crosses } A\}\bigr| \le \sum_{e \in \partial A} \capf(e)
+    \qquad (\forall\, A \subseteq U).
+  \end{equation}
+  Then for every edge-length function $\lenf : \binom{U}{2} \to \R_{\ge 0}$, letting $\dist_{\lenf}$ denote shortest-path distance in $G_{\capf}$ with edge lengths $\lenf$,
+  \begin{equation}
+    \label{eq:cut-metric}
+    \sum_{i \in D} \dist_{\lenf}(d_1(i), d_2(i)) \le 64 k \sum_{e} \capf(e)\,\lenf(e).
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(i), assume $d(x, y) > 0$.
+Let $\bar{B}(u, \rho) := \{z \in U : d(u, z) \le \rho\}$ and $B(u, \rho) := \{z \in U : d(u, z) < \rho\}$.
+For $0 \le t \le k$, define $r_t$ to be the minimum of $d(x, y)/2$ and the least $\rho \in \{0, d(x,y)/2\} \cup \{d(x,z), d(y,z) : z \in U\}$ such that both $|\bar{B}(x, \rho)| \ge 2^t$ and $|\bar{B}(y, \rho)| \ge 2^t$ (or $d(x, y)/2$ if no such $\rho$ exists).
+Then $r_0 = 0 \le r_1 \le \dots \le r_k = d(x, y)/2$ (since $2^k \ge 2|U| > |U|$).
+Fix $1 \le t \le k$ with $r_{t-1} < r_t$.
+By definition, $|\bar{B}(x, r_{t-1})| \ge 2^{t-1}$ and $|\bar{B}(y, r_{t-1})| \ge 2^{t-1}$, while at least one of $|B(x, r_t)|, |B(y, r_t)|$ is strictly less than $2^t$.
+Assume without loss of generality that $A := B(x, r_t)$ has $|A| < 2^t$, and put $B' := \bar{B}(y, r_{t-1})$, so $|B'| \ge 2^{t-1}$.
+Since $r_t, r_{t-1} \le d(x, y)/2$, the triangle inequality implies $A \cap B' = \emptyset$.
+Whenever a random subset $S \subseteq U$ (including each element independently with probability $p_t = 2^{-t}$) satisfies $S \cap A = \emptyset$ and $S \cap B' \ne \emptyset$, we have $d(x, S) \ge r_t$ and $d(y, S) \le r_{t-1}$, hence $|d(x, S) - d(y, S)| \ge r_t - r_{t-1}$.
+Elementary bounds give $(1 - 2^{-t})^{|A|} \ge (1 - 2^{-t})^{2^t} \ge 1/8$ (using $e^{-2} \ge 1/8$ and $e^{-2u} \le 1 - u$ for $0 \le u \le 1/4$, plus direct check at $t = 1$) and $1 - (1 - 2^{-t})^{|B'|} \ge 1 - (1 - 2^{-t})^{2^{t-1}} \ge 1 - e^{-1/2} \ge 1/4$.
+Thus the $t$-th inner sum in~\eqref{eq:bourgain-pair} is at least $\frac{1}{8}\cdot\frac{1}{4}(r_t - r_{t-1}) = \frac{1}{32}(r_t - r_{t-1})$.
+Summing over $t = 1, \dots, k$ telescopes to $\frac{1}{32}(r_k - r_0) = \frac{1}{64} d(x, y)$.
+
+For~(ii), first note that~\eqref{eq:cut-cond} implies every demand pair $(d_1(i), d_2(i))$ lies in the same connected component of $G_{\capf}$ (otherwise taking $A$ to be the component of $d_1(i)$ gives left-hand side $\ge 1$ and right-hand side $0$).
+Set $M_{\lenf} := 1 + \sum_{e \in \binom{U}{2}} \lenf(e)$, and define $d(u, v) := \dist_{\lenf}(u, v)$ if $u$ and $v$ lie in the same connected component of $G_{\capf}$, and $d(u, v) := M_{\lenf}$ otherwise.
+Because every shortest simple path in $G_{\capf}$ traverses each edge at most once, $\dist_{\lenf}(u, v) \le M_{\lenf}$ whenever $u$ and $v$ are connected; consequently $d$ satisfies the triangle inequality on all of $U$ (if $u, v, w$ lie in the same connected component, this is the triangle inequality for $\dist_{\lenf}$; if $u, v$ are disconnected, then $d(u, w) + d(w, v) \ge M_{\lenf} = d(u, v)$ since at least one pair is disconnected; and if $u, v$ are connected while $w$ lies in another component, then $d(u, v) \le M_{\lenf} \le 2M_{\lenf} = d(u, w) + d(w, v)$).
+Thus $d$ is a finite pseudometric on $U$ that agrees with $\dist_{\lenf}$ on every demand pair $(d_1(i), d_2(i))$ and satisfies $d(u, v) \le \lenf(\{u, v\})$ for every active edge $\{u, v\}$.
+For any function $f : U \to \R$, sorting its distinct values $y_0 < y_1 < \dots < y_m$ yields the exact cut decomposition
+\[
+  |f(u) - f(v)| = \sum_{j=0}^{m-1} (y_{j+1} - y_j)\,\mathbf{1}_{\partial A_j}(\{u, v\}),
+  \qquad A_j := \{z \in U : f(z) \le y_j\}.
+\]
+Applying the cut condition~\eqref{eq:cut-cond} to each $A_j$ and summing over $j$ gives
+\[
+  \sum_{i \in D} |f(d_1(i)) - f(d_2(i))| \le \sum_{e = \{u, v\}} \capf(e)\,|f(u) - f(v)|.
+\]
+Taking $f(u) := d(u, S)$, which is $1$-Lipschitz with respect to $d$ (so $|f(u) - f(v)| \le d(u, v) \le \lenf(\{u, v\})$ whenever $\capf(\{u, v\}) > 0$), averaging over $S \subseteq U$ with weights $p_t^{|S|}(1 - p_t)^{|U| - |S|}$, summing over $t = 1, \dots, k$, and applying~(i) gives
+\[
+  \frac{1}{64} \sum_{i \in D} d(d_1(i), d_2(i)) \le k \sum_{e} \capf(e)\,\lenf(e),
+\]
+which is~\eqref{eq:cut-metric}.
+\end{proof}
+
+\begin{proposition}[Fractional routing via squared-distance minimization]
+\label{prop:frac-routing}
+Under the cut condition~\eqref{eq:cut-cond}, there exists a fractional assignment $x = (x_{i, p})$ of probability distributions over simple $d_1(i)$--$d_2(i)$ paths $p$ in $G_{\capf}$ such that every edge $e$ has fractional load
+\[
+  \load_x(e) := \sum_{i \in D} \sum_{p \ni e} x_{i, p} \le 64 k\,\capf(e).
+\]
+\end{proposition}
+
+\begin{proof}
+Let $\mathcal{P}_i$ be the finite nonempty set of simple $d_1(i)$--$d_2(i)$ paths in $G_{\capf}$, and let $\Delta := \prod_{i \in D} \Delta(\mathcal{P}_i)$ be the compact nonempty product of probability simplices.
+Put $\alpha := 64 k$, and consider the continuous nonnegative objective
+\[
+  F(x) := \sum_{e} \max\bigl(\load_x(e) - \alpha\,\capf(e),\, 0\bigr)^2 \qquad (x \in \Delta).
+\]
+Let $x^* \in \Delta$ minimize $F$ on $\Delta$.
+Suppose for contradiction that $F(x^*) > 0$, and define nonnegative edge lengths $\lenf(e) := \max(\load_{x^*}(e) - \alpha\,\capf(e), 0)$.
+For any $y \in \Delta$ and $\varepsilon \in (0, 1)$, convexity of $t \mapsto \max(t - \alpha\,\capf(e), 0)^2$ and the elementary upper bound $\max(a + \varepsilon b, 0)^2 - \max(a, 0)^2 \le 2\varepsilon \max(a, 0) b + \varepsilon^2 b^2$ give
+\[
+  0 \le F\bigl((1 - \varepsilon)x^* + \varepsilon y\bigr) - F(x^*)
+  \le 2\varepsilon \sum_{e} \lenf(e)\bigl(\load_y(e) - \load_{x^*}(e)\bigr) + O(\varepsilon^2).
+\]
+Dividing by $\varepsilon$ and letting $\varepsilon \to 0^+$ yields $\sum_e \lenf(e)\,\load_{x^*}(e) \le \sum_e \lenf(e)\,\load_y(e)$ for all $y \in \Delta$.
+Taking $y$ to place probability $1$ on a $\lenf$-shortest simple path $p_i^* \in \mathcal{P}_i$ for each $i \in D$ gives
+\[
+  \sum_{e} \lenf(e)\,\load_{x^*}(e) \le \sum_{i \in D} \dist_{\lenf}(d_1(i), d_2(i)).
+\]
+On the other hand, because $\lenf(e) = 0$ whenever $\load_{x^*}(e) \le \alpha\,\capf(e)$,
+\begin{align*}
+  \sum_{e} \lenf(e)\,\load_{x^*}(e)
+  &= \sum_{e} \lenf(e)\bigl(\load_{x^*}(e) - \alpha\,\capf(e)\bigr) + \alpha \sum_{e} \capf(e)\,\lenf(e) \\
+  &= F(x^*) + \alpha \sum_{e} \capf(e)\,\lenf(e).
+\end{align*}
+Since $F(x^*) > 0$, this implies $\sum_{i \in D} \dist_{\lenf}(d_1(i), d_2(i)) > 64 k \sum_e \capf(e)\,\lenf(e)$, contradicting Lemma~\ref{lem:bourgain}(ii).
+Hence $F(x^*) = 0$, so $\load_{x^*}(e) \le 64 k\,\capf(e)$ for every edge $e$.
+\end{proof}
+
+\begin{theorem}[Integral multicommodity routing]
+\label{thm:int-routing}
+Under the cut condition~\eqref{eq:cut-cond}, there exists an integral assignment of simple paths $(P_i)_{i \in D}$ in $G_{\capf}$ (with $P_i$ from $d_1(i)$ to $d_2(i)$) such that for every edge $e$,
+\[
+  \bigl|\{i \in D : e \in E(P_i)\}\bigr| \le 192 k\,\capf(e),
+  \qquad \text{where } k = \lceil \log_2(2|U|) \rceil + 1.
+\]
+\end{theorem}
+
+\begin{proof}
+Let $x^*$ be a fractional routing from Proposition~\ref{prop:frac-routing}, and choose each $P_i \in \mathcal{P}_i$ independently with probability $x^*_{i, P_i}$.
+Let $E_{\mathrm{act}} := \{e \in \binom{U}{2} : \capf(e) \ge 1\}$ be the set of active edges; every non-active edge has load $0$ deterministically.
+Fix $e \in E_{\mathrm{act}}$, let $L_e := |\{i \in D : e \in E(P_i)\}|$, and put $a_e := 64 k\,\capf(e) \ge 64 k$ and $t_e := 3 a_e = 192 k\,\capf(e)$.
+By independence and $1 + u \le e^u$,
+\[
+  \E\bigl[2^{L_e}\bigr]
+  = \prod_{i \in D} \biggl(1 + \sum_{p \ni e} x^*_{i, p}\biggr)
+  \le \exp\bigl(\load_{x^*}(e)\bigr)
+  \le e^{a_e}.
+\]
+Because $\log 2 \ge 2/3$, we have $2^{t_e} = \exp(3 a_e \log 2) \ge e^{2 a_e}$, so Markov's inequality yields
+\[
+  \Pr\bigl[L_e > t_e\bigr] \le \frac{\E[2^{L_e}]}{2^{t_e}} \le e^{-a_e} \le e^{-64 k}.
+\]
+Finally, $|E_{\mathrm{act}}| \le |U|^2 < (2^k)^2 = 2^{2k} \le e^{2k} \le e^{64 k}$ (since $2|U| \le 2^k$ and $2 \le e$).
+By the union bound, $\Pr[\exists e \in E_{\mathrm{act}},\; L_e > t_e] \le |E_{\mathrm{act}}|\,e^{-64k} < 1$, so an integral routing satisfying $L_e \le 192 k\,\capf(e)$ for all $e$ exists.
+\end{proof}
+
+\section{Colored Deviations and the Band Potential Inequality}
+\label{sec:charging}
+
+We now assemble Theorems~\ref{thm:compression}, \ref{thm:sparsecut}, \ref{thm:coloring}, and~\ref{thm:int-routing} to construct a $q$-colored family of deviation profiles and derive the band potential inequality.
+Assume $n = |P| \ge 1$, fix a global potential minimizer $\sigma$, an arbitrary feasible profile $\tau$, and an integer threshold $1 \le G_{\mathrm{thr}} \le n$.
+Let $N$ be the compressed port network of Theorem~\ref{thm:compression} at threshold $G_{\mathrm{thr}}$, with port set $U$ of size $u := |U| \le 2n^2 + 4n$ (note $u \ge 1$ since $n \ge 1$).
+Write $L := L(n) = \log(n + 3)$, $\ell := \ell(n) = \log(L + 2)$, $M := \lceil L \rceil + 1$, and define
+\begin{align}
+  k &:= \lceil \log_2(2u) \rceil + 1, \qquad q := 128\,G_{\mathrm{thr}}\,M, \label{eq:params-kq}\\
+  B &:= 128 q\bigl(2\lceil \log_2(2\max(1, u)) \rceil + \lceil \log_2(2q) \rceil + 4\bigr), \label{eq:params-B}\\
+  \optCap &:= (192 k + \lfloor \log_2 u \rfloor) B, \qquad
+  \avgA := 192 k B + 384 k B \lfloor \log_2 u \rfloor. \label{eq:params-cap}
+\end{align}
+
+\begin{proposition}[Colored deviation family]
+\label{prop:colored-dev}
+There exist $q$ feasible strategy profiles $\sigma^{(0)}, \dots, \sigma^{(q-1)}$ of $G$, together with nonnegative integer weights $c_r(l)$ ($l \in \mathcal{L}$) and $d_r(h)$ ($h \in \mathcal{H}$) for $0 \le r < q$, satisfying:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $\sum_{r=0}^{q-1} c_r(l) \le \load_\sigma(l)$ for every $l \in \mathcal{L}$, and $\sum_{r=0}^{q-1} d_r(h) \le B \lfloor \log_2 u \rfloor$ for every $h \in \mathcal{H}$;
+  \item For every $0 \le r < q$ and every positive-cost edge $e \in E_+$, letting $\optInd(e) := \optCap$ if $e \in \bigcup_{o \in \mathcal{O}} E_o$ and $\optInd(e) := 0$ otherwise:
+  \begin{align*}
+    e \in E_l\ (l \in \mathcal{L}) &\implies x_e(\sigma^{(r)}) \le 384 k q\,c_r(l) + \optInd(e), \\
+    e \in E_h\ (h \in \mathcal{H}) &\implies x_e(\sigma^{(r)}) \le \load_\sigma(h) + 192 k B + 384 k q\,d_r(h) + \optInd(e), \\
+    x_e(\sigma) = 0 &\implies x_e(\sigma^{(r)}) \le \optInd(e).
+  \end{align*}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Apply Theorem~\ref{thm:sparsecut} on $W = U$ with parameter $B$ and initial itineraries $\mathrm{initItin}(i)$ formed from $\mathrm{eqItin}(i)$ (so initially $\mathrm{movHeavy}_h(\mathrm{initItin}(i)) = 0$ for every $h$ and $i$).
+This yields disjoint nonempty leaves $\mathcal{F} = \{(V_\ell, P_\ell, \mathrm{itin}_\ell)\}$ (hence $|\mathcal{F}| \le u$) and dropped players $D$.
+Let $E_{\mathrm{mov}}$ be the index set of all movable steps occurring across all leaves $\ell \in \mathcal{F}$ and active players $i \in P_\ell$; each $m \in E_{\mathrm{mov}}$ belongs to a unique leaf $\ell(m)$, connects endpoints $u_m, v_m \in V_{\ell(m)}$, and carries a valid original chain $\omega_m$.
+
+Since $|\mathcal{F}| \le u$, the choice of $B$ in~\eqref{eq:params-B} satisfies~\eqref{eq:B-req}, and Theorem~\ref{thm:sparsecut}(i) supplies the leaf min-cut hypothesis.
+Theorem~\ref{thm:coloring} therefore produces a $q$-coloring $\mathrm{col} : E_{\mathrm{mov}} \to \{0, \dots, q - 1\}$ such that for every leaf $\ell$ and color $r$, the movable demands in leaf $\ell$ satisfy the cut condition~\eqref{eq:cut-cond} with capacities
+\[
+  \capf_{\ell, r}(e) := B \cdot \mathrm{fixCap}_\ell(e) + 2q \cdot \bigl|\{m \in E_{\mathrm{mov}} : \ell(m) = \ell,\; \mathrm{col}(m) = r,\; \{u_m, v_m\} = e\}\bigr|,
+\]
+where $\mathrm{fixCap}_\ell(e)$ counts heavy and OPT segments with both endpoints in $V_\ell$ and unordered endpoint pair $e$.
+By Theorem~\ref{thm:int-routing}, for each $(\ell, r)$ there is an integral routing assigning to every movable step $m$ of leaf $\ell$ a simple path $P_{\ell, r}(m)$ in $G_{\capf_{\ell, r}}$ whose edge loads are at most $192 k \cdot \capf_{\ell, r}(e)$.
+
+For each $(\ell, r)$ and each port pair $e \in \binom{U}{2}$, $\capf_{\ell, r}(e)$ is the sum of witness weights $w_{\mathrm{wit}}(\xi)$ over the finite set $\mathcal{W}_{\ell, r}(e)$ of concrete witnesses spanning $e$ inside $V_\ell$: heavy segments (weight $B$), OPT segments (weight $B$), and color-$r$ movable steps in leaf $\ell$ (weight $2q$).
+By weighted pigeonhole assignment (injecting the at most $192 k \sum_{\xi \in \mathcal{W}_{\ell, r}(e)} w_{\mathrm{wit}}(\xi)$ routed demands that traverse $e$ into $\bigsqcup_{\xi} \{1, \dots, 192 k\,w_{\mathrm{wit}}(\xi)\}$), we assign every pair $(m, e)$ with $e \in E(P_{\ell, r}(m))$ to a witness $\xi \in \mathcal{W}_{\ell, r}(e)$ so that each witness $\xi$ is assigned at most $192 k\,w_{\mathrm{wit}}(\xi)$ times:
+at most $192 k B$ times per heavy or OPT segment, and at most $192 k \cdot 2q = 384 k q$ times per color-$r$ movable step.
+
+Now construct the $r$-th deviation profile $\sigma^{(r)}$ as follows:
+\begin{itemize}
+  \item If $i \in D$ (dropped), realize $\mathrm{optItin}(i)$ as a walk in $G$ between $\mathrm{rep}(\tilde{s}_i)$ and $\mathrm{rep}(\tilde{t}_i)$ using Theorem~\ref{thm:compression}(iv), close it with zero-cost walks to $s_i$ and $t_i$, and shorten to a simple path $\sigma^{(r)}_i$.
+  \item If $i \in P_\ell$, traverse $\mathrm{itin}_\ell(i)$: keep every direct heavy step as its walk from Theorem~\ref{thm:compression}(iv), and replace each movable step $m$ by the concatenation of walks realizing the assigned witnesses along $P_{\ell, r}(m)$ (where a witness $m' \in E_{\mathrm{mov}}$ is realized by concatenating the walks of its original chain $\omega_{m'}$).
+  Close with zero-cost walks to $s_i$ and $t_i$, and shorten to a simple path $\sigma^{(r)}_i$.
+\end{itemize}
+Define
+\[
+  c_r(l) := \sum_{\substack{m \in E_{\mathrm{mov}} \\ \mathrm{col}(m) = r}} \mathrm{mult}(l, \omega_m),
+  \qquad
+  d_r(h) := \bigl|\{m \in E_{\mathrm{mov}} : \mathrm{col}(m) = r,\; h \text{ appears in } \omega_m\}\bigr|.
+\]
+Summing $c_r(l)$ over $r$ counts the total multiplicity of $l$ across all leaf movable steps, which by Theorem~\ref{thm:sparsecut}(iv) and Theorem~\ref{thm:compression}(iii) is at most $\load_\sigma(l)$.
+Summing $d_r(h)$ over $r$ equals $\sum_\ell \sum_{i \in P_\ell} \mathrm{movHeavy}_h(\mathrm{itin}_\ell(i))$, which by Theorem~\ref{thm:sparsecut}(iii) is at most $B\lfloor \log_2 u \rfloor$.
+This proves~(i).
+
+For~(ii), fix $r$ and $e \in E_+$.
+Because the OPT edge sets $\{E_o\}$ are pairwise disjoint, any player $i$ using $e$ via an OPT witness (either because $i \in D$ or via an OPT witness assigned during routing) must use the unique $o \in \mathcal{O}$ with $e \in E_o$ (if one exists).
+By Theorem~\ref{thm:sparsecut}(ii) and witness capacities, at most $B\lfloor\log_2 u\rfloor + 192 k B = \optCap$ players can use $e$ through $o$, contributing at most $\optInd(e)$ to $x_e(\sigma^{(r)})$.
+Similarly, by pairwise disjointness of $\{E_h\}$ and $\{E_l\}$:
+\begin{itemize}
+  \item If $x_e(\sigma) = 0$, $e$ lies in no $E_h$ or $E_l$, so only OPT witnesses can use $e$, giving $x_e(\sigma^{(r)}) \le \optInd(e)$.
+  \item If $e \in E_l$, no direct heavy step or heavy witness can use $e$; each non-OPT user of $e$ comes from a color-$r$ movable witness $m'$ with $\mathrm{mult}(l, \omega_{m'}) \ge 1$, and each such $m'$ serves at most $384 k q \le 384 k q\,\mathrm{mult}(l, \omega_{m'})$ players, giving at most $384 k q\,c_r(l) + \optInd(e)$ users.
+  \item If $e \in E_h$, players can use $e$ directly (at most $\load_\sigma(h)$ players by Theorem~\ref{thm:sparsecut}(iv) and Theorem~\ref{thm:compression}(iii)), via $h$ as a routed heavy witness (at most $192 k B$ players), via a color-$r$ movable witness $m'$ containing $h$ (at most $384 k q\,d_r(h)$ players), or via an OPT witness (at most $\optInd(e)$ players).
+\end{itemize}
+Summing these contributions gives~(ii).
+\end{proof}
+
+\begin{lemma}[Parameter inequalities]
+\label{lem:params}
+For $1 \le G_{\mathrm{thr}} \le n$ and $u \le 2n^2 + 4n$, the parameters in~\eqref{eq:params-kq}--\eqref{eq:params-cap} satisfy:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item $2 G_{\mathrm{thr}}\bigl(1 + H_{384 k q} + H_{G_{\mathrm{thr}}}\bigr) \le q$,
+  \item $H_{\optCap} \le 60(\log G_{\mathrm{thr}} + \ell)$,
+  \item $\log\bigl(1 + \avgA / G_{\mathrm{thr}}\bigr) \le 60\ell$,
+  \item $\avgA / (G_{\mathrm{thr}} M^5) \le 2^{36} / L$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Note that $1 \le L$, $1 \le \ell$, $L + 1 \le M \le L + 2 \le 3L$, $\log M \le \ell$, $\log L \le L$, and $\log 2 \in [1/2, 1]$.
+Also $2\max(1, u) \le 2(2n^2 + 4n) \le (n + 3)^4$.
+Using $\lceil \log_2 m \rceil \le 2\log m + 2$ and $\lfloor \log_2 m \rfloor \le 2\log m + 1$ (from $\log 2 \ge 1/2$), we obtain
+\[
+  \lceil \log_2(2\max(1, u)) \rceil \le 8L + 2 \le 10 M, \qquad
+  k \le 11 M, \qquad
+  \lfloor \log_2 u \rfloor \le 8L + 1 \le 9 M.
+\]
+For~(i), $384 k q \le 384(11 M)(128 G_{\mathrm{thr}} M) \le 384 \cdot 11 \cdot 128 \cdot 9 (n + 3) L^2 \le 2^{23}(n + 3) L^2$, so $H_{384kq} \le 1 + \log(384kq) \le 1 + 23\log 2 + L + 2\log L \le 27 M$, and $H_{G_{\mathrm{thr}}} \le 1 + L \le 2 M$.
+Hence $1 + H_{384 k q} + H_{G_{\mathrm{thr}}} \le 30 M$, giving $2 G_{\mathrm{thr}}(1 + H_{384 k q} + H_{G_{\mathrm{thr}}}) \le 60 G_{\mathrm{thr}} M \le 128 G_{\mathrm{thr}} M = q$.
+
+Next, $2q = 256 G_{\mathrm{thr}} M \le 768(n + 3)L \le 2^{10}(n + 3)L$, so $\lceil \log_2(2q) \rceil \le 2(10\log 2 + L + \log L) + 2 \le 26 M$.
+Thus the parenthesized factor in~\eqref{eq:params-B} is at most $2(10 M) + 26 M + 4 \le 48 M$, whence
+\[
+  B \le 128 \cdot 128 \cdot 48\, G_{\mathrm{thr}} M^2 \le 2^{20} G_{\mathrm{thr}} M^2.
+\]
+For~(ii), $192 k + \lfloor \log_2 u \rfloor \le (192 \cdot 11 + 9) M \le 2^{12} M$, so $\optCap \le 2^{32} G_{\mathrm{thr}} M^3$, giving
+\[
+  H_{\optCap} \le 1 + 32\log 2 + \log G_{\mathrm{thr}} + 3\log M \le 33 + \log G_{\mathrm{thr}} + 3\ell \le 60(\log G_{\mathrm{thr}} + \ell).
+\]
+Finally, $\avgA \le 384 k B(1 + \lfloor \log_2 u \rfloor) \le 384(11 M)(2^{20} G_{\mathrm{thr}} M^2)(10 M) \le 2^{36} G_{\mathrm{thr}} M^4$.
+Therefore $1 + \avgA / G_{\mathrm{thr}} \le 2^{37} M^4$, giving $\log(1 + \avgA / G_{\mathrm{thr}}) \le 37\log 2 + 4\log M \le 60\ell$ (proving~(iii)), and $\avgA / (G_{\mathrm{thr}} M^5) \le 2^{36}/M \le 2^{36}/L$ (proving~(iv)).
+\end{proof}
+
+We also record three elementary harmonic inequalities (see Section~\ref{sec:formalization}):
+\begin{itemize}
+  \item $H_{a + b} \le H_a + H_b$ for all $a, b \in \N$, and $H_{a+b} - H_a \le \log(1 + b/a)$ for $a \ge 1$;
+  \item $H_{A c} \le c(1 + H_A + H_G)$ for all $A, c, G \in \N$ with $c \le G$ (clear for $c = 0$ or $A = 0$, and for $c, A \ge 1$ since $H_{Ac} \le 1 + \log A + \log c \le 1 + H_A + H_G \le c(1 + H_A + H_G)$);
+  \item $\frac{1}{q}\sum_{r=0}^{q-1} \log(1 + x_r) \le \log\bigl(1 + \frac{1}{q}\sum_{r=0}^{q-1} x_r\bigr)$ for $x_r \ge 0$ (concavity of $\log(1+x)$).
+\end{itemize}
+
+\begin{theorem}[Band potential inequality]
+\label{thm:band}
+Let $\sigma$ be a global minimizer of $\Phi$, let $\tau$ be any feasible profile, and let $1 \le G_{\mathrm{thr}} \le n$.
+With $C_0 = 2^{38} + 200$, $L = L(n)$, $\ell = \ell(n)$, and $M = \lceil L \rceil + 1$,
+\begin{equation}
+  \label{eq:band-ineq}
+  \sum_{\substack{e \in E \\ 1 \le x_e(\sigma) \le G_{\mathrm{thr}}}} c(e)\,H_{x_e(\sigma)}
+  \;\le\; C_0\bigl(\log G_{\mathrm{thr}} + \ell\bigr)\,\SC(\tau)
+  + C_0\,\ell \sum_{\substack{e \in E \\ G_{\mathrm{thr}} < x_e(\sigma) \le G_{\mathrm{thr}} M^5}} c(e).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Let $\sigma^{(0)}, \dots, \sigma^{(q-1)}$ be the profiles from Proposition~\ref{prop:colored-dev}.
+Averaging $\Phi(\sigma) \le \Phi(\sigma^{(r)})$ over $r \in \{0, \dots, q - 1\}$ and writing $\overline{H}_e := \frac{1}{q}\sum_{r=0}^{q-1} H_{x_e(\sigma^{(r)})}$ gives
+\begin{equation}
+  \label{eq:avg-pot}
+  0 \le \sum_{e \in E_+} c(e)\,\bigl(\overline{H}_e - H_{x_e(\sigma)}\bigr).
+\end{equation}
+Set $\optTerm(e) := H_{\optCap}$ if $e \in \bigcup_{o \in \mathcal{O}} E_o$ and $0$ otherwise (so $H_{\optInd(e)} = \optTerm(e)$).
+We bound $\overline{H}_e - H_{x_e(\sigma)}$ on each $e \in E_+$ according to its equilibrium load $x_e(\sigma)$:
+\begin{enumerate}[label=\arabic*.]
+  \item \emph{Zero load ($x_e(\sigma) = 0$).}
+  By Proposition~\ref{prop:colored-dev}(ii), $H_{x_e(\sigma^{(r)})} \le \optTerm(e)$ for every $r$, so $\overline{H}_e - H_0 \le \optTerm(e)$.
+  \item \emph{Light edges ($1 \le x_e(\sigma) \le G_{\mathrm{thr}}$).}
+  Then $e \in E_l$ for a unique $l \in \mathcal{L}$ with $\load_\sigma(l) \le G_{\mathrm{thr}}$.
+  For each $r$, subadditivity of $H$ and $c_r(l) \le G_{\mathrm{thr}}$ give
+  \[
+    H_{x_e(\sigma^{(r)})} \le H_{384 k q\, c_r(l)} + \optTerm(e)
+    \le c_r(l)\bigl(1 + H_{384 k q} + H_{G_{\mathrm{thr}}}\bigr) + \optTerm(e).
+  \]
+  Summing over $r$, using $\sum_r c_r(l) \le \load_\sigma(l) \le G_{\mathrm{thr}}$ and Lemma~\ref{lem:params}(i), gives $\overline{H}_e \le \frac{1}{2} + \optTerm(e)$.
+  Since $H_{x_e(\sigma)} \ge 1$, we obtain
+  \[
+    \overline{H}_e - H_{x_e(\sigma)} \le \optTerm(e) - \frac{1}{2}\,H_{x_e(\sigma)}.
+  \]
+  \item \emph{Heavy edges ($x_e(\sigma) > G_{\mathrm{thr}}$).}
+  Then $e \in E_h$ for a unique $h \in \mathcal{H}$ with $\load_\sigma(h) = x_e(\sigma)$.
+  Put $y_r := (192 k B + 384 k q\,d_r(h)) / x_e(\sigma) \ge 0$.
+  By Proposition~\ref{prop:colored-dev}(ii) and $H_{a+b} - H_a \le \log(1 + b/a)$,
+  \[
+    H_{x_e(\sigma^{(r)})} - H_{x_e(\sigma)} \le \log(1 + y_r) + \optTerm(e).
+  \]
+  Since $\frac{1}{q}\sum_{r=0}^{q-1} y_r \le \avgA / x_e(\sigma)$ by Proposition~\ref{prop:colored-dev}(i), Jensen's inequality gives
+  \[
+    \overline{H}_e - H_{x_e(\sigma)} \le \log\biggl(1 + \frac{\avgA}{x_e(\sigma)}\biggr) + \optTerm(e).
+  \]
+  Now split into two subcases:
+  \begin{itemize}
+    \item If $G_{\mathrm{thr}} < x_e(\sigma) \le G_{\mathrm{thr}} M^5$ (\emph{band edges} $E_{\mathrm{band}}$), then Lemma~\ref{lem:params}(iii) gives $\log(1 + \avgA/x_e(\sigma)) \le \log(1 + \avgA/G_{\mathrm{thr}}) \le 60\ell$.
+    \item If $x_e(\sigma) > G_{\mathrm{thr}} M^5$ (\emph{tail edges} $E_{\mathrm{tail}}$), then $\log(1 + t) \le t$ and Lemma~\ref{lem:params}(iv) give $\log(1 + \avgA/x_e(\sigma)) \le \avgA / (G_{\mathrm{thr}} M^5) \le 2^{36}/L$.
+  \end{itemize}
+\end{enumerate}
+
+Multiplying these four bounds by $c(e) \ge 0$, summing over $e \in E_+$, and substituting into~\eqref{eq:avg-pot} yields
+\begin{equation}
+  \label{eq:band-raw}
+  \frac{1}{2}\sum_{e \in E_{\mathrm{light}}} c(e)\,H_{x_e(\sigma)}
+  \le \sum_{e \in E_+} c(e)\,\optTerm(e)
+  + 60\ell \sum_{e \in E_{\mathrm{band}}} c(e)
+  + \frac{2^{36}}{L} \sum_{e \in E_{\mathrm{tail}}} c(e),
+\end{equation}
+where $E_{\mathrm{light}} := \{e \in E_+ : 1 \le x_e(\sigma) \le G_{\mathrm{thr}}\}$.
+
+Every edge $e$ with $\optTerm(e) > 0$ belongs to some $E_o$ and hence satisfies $x_e(\tau) \ge 1$ by Theorem~\ref{thm:compression}(ii); by Lemma~\ref{lem:params}(ii),
+\[
+  \sum_{e \in E_+} c(e)\,\optTerm(e) \le H_{\optCap}\,\SC(\tau) \le 60(\log G_{\mathrm{thr}} + \ell)\,\SC(\tau).
+\]
+For the heavy tail, global potential minimality gives $\sum_{e \in E_{\mathrm{tail}}} c(e) \le \SC(\sigma) \le \Phi(\sigma) \le \Phi(\tau) \le H_n\,\SC(\tau) \le (1 + \log n)\,\SC(\tau) \le 2L\,\SC(\tau)$, so
+\[
+  \frac{2^{36}}{L} \sum_{e \in E_{\mathrm{tail}}} c(e) \le 2^{37}\,\SC(\tau).
+\]
+Doubling~\eqref{eq:band-raw}, noting that zero-cost edges contribute $0$ on both sides, and using $1 \le \log G_{\mathrm{thr}} + \ell$ gives
+\[
+  \sum_{\substack{e \in E \\ 1 \le x_e(\sigma) \le G_{\mathrm{thr}}}} c(e)\,H_{x_e(\sigma)}
+  \le \bigl(120(\log G_{\mathrm{thr}} + \ell) + 2^{38}\bigr)\,\SC(\tau) + 120\ell \sum_{e \in E_{\mathrm{band}}} c(e),
+\]
+which implies~\eqref{eq:band-ineq} since $120 + 2^{38} \le 2^{38} + 200 = C_0$.
+\end{proof}
+
+\section{Closing the Squared-Threshold Recurrence and Proof of Theorem~\ref{thm:main}}
+\label{sec:recurrence}
+
+The final step converts the family of band potential inequalities~\eqref{eq:band-ineq} into the $O(\log\log n)$ social-cost bound~\eqref{eq:main-ineq}.
+We state the recurrence closure in its general form.
+
+\begin{theorem}[Squared-threshold recurrence closure]
+\label{thm:recurrence}
+Let $E$ be a finite set with nonnegative costs $c : E \to \R_{\ge 0}$ and integer loads $\lambda : E \to \N$ bounded by $n \ge 1$, and let $\OPT \ge 0$ and $C \ge 1$ be real parameters and $K \ge 1$ be an integer.
+Put $L := L(n) = \log(n + 3)$, $\ell := \ell(n) = \log(L + 2)$, and $M := \lceil L \rceil + 1$.
+Suppose that for every integer $1 \le G_{\mathrm{thr}} \le n$,
+\begin{equation}
+  \label{eq:abstract-band}
+  \sum_{\substack{e \in E \\ 1 \le \lambda(e) \le G_{\mathrm{thr}}}} c(e)\,H_{\lambda(e)}
+  \;\le\; C\bigl(\log G_{\mathrm{thr}} + \ell\bigr)\,\OPT
+  + C\,\ell \sum_{\substack{e \in E \\ G_{\mathrm{thr}} < \lambda(e) \le G_{\mathrm{thr}} M^K}} c(e).
+\end{equation}
+Then
+\begin{equation}
+  \label{eq:recurrence-conclusion}
+  \sum_{\substack{e \in E \\ \lambda(e) \ge 1}} c(e)
+  \;\le\; \bigl(20 C^2 + 8 C K + 24 C\bigr)\,\ell\,\OPT.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Set $B_0 := \lceil L \rceil + 2 = M + 1 \ge 3$ and $A := \max(K, \lceil 4C \rceil + 1) \ge 1$, so $A \le 4C + K + 2$ and
+\[
+  \ell = \log(L + 2) \le \log B_0 \le \log(L + 3) \le \log\bigl((L + 2)^2\bigr) = 2\ell.
+\]
+Define the doubly exponential threshold sequence $G_j := B_0^{A \cdot 2^j}$ for $j \in \N$.
+Then $G_{j+1} = G_j^2$, $\log G_j = A \cdot 2^j \log B_0 \ge 4 C \ell$, and
+\[
+  G_j M^K \le G_j B_0^A = G_j G_0 \le G_j^2 = G_{j+1} \qquad (\forall\, j \in \N).
+\]
+
+\emph{Case~1: $n \le G_0$.}
+Apply~\eqref{eq:abstract-band} at $G_{\mathrm{thr}} = n$.
+Since $\lambda(e) \le n$ for all $e$, the upper band sum is empty and $H_{\lambda(e)} \ge 1$ whenever $\lambda(e) \ge 1$, giving
+\begin{align*}
+  \sum_{\lambda(e) \ge 1} c(e)
+  &\le C(\log n + \ell)\,\OPT
+  \le C(\log G_0 + \ell)\,\OPT \\
+  &\le C(2A + 1)\,\ell\,\OPT
+  \le (20 C^2 + 8 C K + 24 C)\,\ell\,\OPT.
+\end{align*}
+
+\emph{Case~2: $G_0 < n$.}
+Let $J \ge 1$ be the least integer with $n \le G_J$, so $G_{J-1} < n$.
+Because $A \ge 1$ and $\log B_0 \ge \ell \ge 1$, we have
+\[
+  2^{J - 1} \le A \cdot 2^{J - 1}\log B_0 = \log G_{J-1} < \log n \le L.
+\]
+Taking logarithms and using $\log 2 \ge 1/2$ yields $(J - 1)/2 \le (J - 1)\log 2 \le \log L \le \ell$, hence $J \le 2\ell + 1 \le 3\ell$.
+
+Define the band cost sums
+\[
+  X_0 := \sum_{1 \le \lambda(e) \le G_0} c(e), \qquad
+  X_j := \sum_{G_{j-1} < \lambda(e) \le \min(n, G_j)} c(e) \quad (1 \le j \le J), \qquad
+  X_j := 0 \quad (j > J).
+\]
+Fix $1 \le j \le J$ and set $\tilde{G}_j := \min(n, G_j) \in [1, n]$.
+Every edge contributing to $X_j$ satisfies $\lambda(e) > G_{j-1}$, hence $H_{\lambda(e)} \ge \log(\lambda(e) + 1) \ge \log G_{j-1}$.
+Moreover, if $j = J$ then $\tilde{G}_J = n$ and the upper band $(\tilde{G}_J, \tilde{G}_J M^K]$ is empty (cost $0 = X_{J+1}$), while if $j < J$ then $\tilde{G}_j = G_j$ and $G_j M^K \le G_{j+1}$ ensures that every edge in $(G_j, G_j M^K]$ contributes to $X_{j+1}$.
+Applying~\eqref{eq:abstract-band} at $G_{\mathrm{thr}} = \tilde{G}_j$ therefore gives
+\[
+  (\log G_{j-1})\,X_j \le C(\log \tilde{G}_j + \ell)\,\OPT + C\ell\,X_{j+1}.
+\]
+Because $\log \tilde{G}_j \le \log G_j = 2\log G_{j-1}$ and $C\ell \le \frac{1}{4}\log G_{j-1}$ (which also implies $\ell \le \log G_{j-1}$ since $C \ge 1$), dividing by $\log G_{j-1} > 0$ yields the reverse contraction
+\[
+  X_j \le 3 C\,\OPT + \frac{1}{4}\,X_{j+1} \qquad (1 \le j \le J).
+\]
+Since $X_{J+1} = 0$, downward induction from $j = J$ to $j = 1$ gives $X_j \le 4 C\,\OPT$ for every $1 \le j \le J$ (indeed, $3C\,\OPT + \frac{1}{4}(4C\,\OPT) = 4C\,\OPT$).
+
+Applying~\eqref{eq:abstract-band} at $G_{\mathrm{thr}} = G_0 < n$ and using $G_0 M^K \le G_1$ and $X_1 \le 4C\,\OPT$ gives
+\[
+  X_0 \le C(\log G_0 + \ell)\,\OPT + C\ell\,X_1 \le C(2A + 1)\,\ell\,\OPT + 4 C^2 \ell\,\OPT.
+\]
+Finally, every edge with $\lambda(e) \ge 1$ falls into the disjoint union of the base block $[1, G_0]$ and the $J$ bands $(G_{j-1}, \min(n, G_j)]$, so using $J \le 3\ell$ and $A \le 4C + K + 2$ gives
+\[
+  \sum_{\lambda(e) \ge 1} c(e)
+  \le X_0 + \sum_{j=1}^J X_j
+  \le \bigl(C(2A + 1) + 4 C^2 + 12 C\bigr)\,\ell\,\OPT
+  \le \bigl(20 C^2 + 8 C K + 24 C\bigr)\,\ell\,\OPT. \qedhere
+\]
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Part~(i) is classical~\cite{rosenthal1973}: the set of strategy profiles $\prod_{i \in P} \mathcal{P}_i$ is finite and nonempty (by reachability of $(s_i, t_i)$), so $\Phi$ attains a global minimum at some profile $\sigma$; for any unilateral deviation $p'$ of player $i$, $c_i(\sigma_{-i}, p') - c_i(\sigma) = \Phi(\sigma_{-i}, p') - \Phi(\sigma) \ge 0$, so $\sigma$ is a pure Nash equilibrium.
+
+For~(ii), let $\sigma$ be any global minimizer of $\Phi$ and $\tau$ any feasible profile.
+If $n = 0$, no edge carries positive load in $\sigma$, so $\SC(\sigma) = 0 \le C^*\ell(0)\,\SC(\tau)$.
+If $n \ge 1$, Theorem~\ref{thm:band} verifies hypothesis~\eqref{eq:abstract-band} for $E = E(G)$, costs $c$, loads $\lambda(e) = x_e(\sigma) \le n$, $\OPT = \SC(\tau) \ge 0$, $C = C_0 = 2^{38} + 200$, and $K = 5$.
+Theorem~\ref{thm:recurrence} immediately yields
+\[
+  \SC(\sigma) \le \bigl(20 C_0^2 + 8 C_0 \cdot 5 + 24 C_0\bigr)\,\ell(n)\,\SC(\tau)
+  = C^*\,\ell(n)\,\SC(\tau).
+\]
+
+For~(iii), choose a global potential minimizer $\sigma^*$ by~(i); then $\BestNash(G) \le \SC(\sigma^*) \le C^*\ell(n)\,\SC(\tau)$ for every feasible profile $\tau$.
+Taking the infimum over all feasible profiles $\tau$ yields $\BestNash(G) \le C^*\ell(n)\,\OPT(G)$.
+If $\OPT(G) = 0$, then $\PoS(G) = 0 \le C^*\ell(n)$ by convention; if $\OPT(G) > 0$, dividing by $\OPT(G)$ gives $\PoS(G) \le C^*\ell(n)$.
+\end{proof}
+
+\section{Lean 4 Formalization and Verification}
+\label{sec:formalization}
+
+The complete proof of Theorem~\ref{thm:main} is formally verified in Lean~4 using toolchain \nolinkurl{leanprover/lean4:v4.35.0} and Mathlib (pinned to \nolinkurl{v4.35.0}, commit \nolinkurl{56a005855ea17e0b0958f73ec801ae140b0a1679}), organized across $9$ modules ($11{,}425$ lines total, importing only Mathlib and modules within this closure): the $8$ modules in
+\begin{center}
+  \url{https://github.com/tomato414941/truth-mines/tree/68538077ccff2ce938ed20a84920537201590f3c/TruthMines/ShapleyPoSLogLog}
+\end{center}
+together with the shared game-theoretic base module
+\begin{center}
+  \url{https://github.com/tomato414941/truth-mines/blob/68538077ccff2ce938ed20a84920537201590f3c/TruthMines/Core/GameTheory/ShapleyNetworkDesign.lean}
+\end{center}
+Table~\ref{tab:modules} summarizes all $9$ modules in dependency order together with their line counts and primary declarations.
+
+\paragraph{Theorem correspondence.}
+In \nolinkurl{TruthMines/ShapleyPoSLogLog/Main.lean}, the declarations \nolinkurl{exists_rosenthalMinimizer}, \nolinkurl{rosenthalMinimizer_socialCost_le_logLog}, \nolinkurl{bestNashSocialCost_le_logLog}, \nolinkurl{priceOfStability_le_logLog}, and \nolinkurl{exists_const_priceOfStability_le_logLog} in namespace \nolinkurl{TruthMines.ShapleyPoSLogLog}, together with \nolinkurl{IsRosenthalMinimizer.isPureNash} in \nolinkurl{TruthMines/Core/GameTheory/ShapleyNetworkDesign.lean}, formalize Theorem~\ref{thm:main}(i)--(iii) directly on the general undirected game structure \nolinkurl{TruthMines.Core.GameTheory.ShapleyNetworkGame V Player} under the Lean typeclass assumptions \nolinkurl{[Fintype V]}, \nolinkurl{[DecidableEq V]}, \nolinkurl{[Fintype Player]}, and \nolinkurl{[DecidableEq Player]} (where \nolinkurl{DecidableEq} is supplied classically and imposes no mathematical restriction).
+The game definition fixes a finite simple undirected graph (\nolinkurl{SimpleGraph V}), nonnegative real edge costs (\nolinkurl{cost : Sym2 V -> R}, \nolinkurl{cost_nonneg}), terminal maps \nolinkurl{src dst : Player -> V}, and a reachability proof \nolinkurl{reachable : forall i, graph.Reachable (src i) (dst i)}; strategy profiles assign a simple path (\nolinkurl{G.graph.Path (G.src i) (G.dst i)}) to each player.
+Note that \nolinkurl{ShapleyNetworkGame.priceOfStability} uses real division in Lean, where division by $0$ evaluates to $0$; when \nolinkurl{optSocialCost = 0}, \nolinkurl{bestNashSocialCost_le_logLog} yields \nolinkurl{bestNashSocialCost <= 0} (which mathematically implies \nolinkurl{bestNashSocialCost = 0} since pure Nash equilibria exist and have nonnegative social cost, though that equality is not stated as a separate Lean lemma).
+
+\paragraph{Kernel verification and axiom audit.}
+Building \nolinkurl{lake build TruthMines.ShapleyPoSLogLog.Main} succeeds with zero errors and zero \nolinkurl{sorry} warnings (emitting only routine Lean linter and deprecation warnings), and running the repository verifier
+\begin{center}
+  \nolinkurl{python3 tools/verify_lean.py --compiled TruthMines/Core/GameTheory/ShapleyNetworkDesign.lean TruthMines/ShapleyPoSLogLog/*.lean}
+\end{center}
+confirms that all $9$ modules ($325$ checked declarations) compile cleanly with zero \nolinkurl{sorry} warnings and no axioms outside [\nolinkurl{propext}, \nolinkurl{Classical.choice}, \nolinkurl{Quot.sound}] (excluding \nolinkurl{native_decide} and custom axioms).
+A direct source scan confirms zero occurrences of \nolinkurl{sorry}, \nolinkurl{admit}, \nolinkurl{native_decide}, \nolinkurl{unsafe}, \nolinkurl{implemented_by}, \nolinkurl{extern}, or custom \nolinkurl{axiom} declarations.
+Direct inspection via \nolinkurl{#print axioms} on \nolinkurl{exists_rosenthalMinimizer}, \nolinkurl{rosenthalMinimizer_socialCost_le_logLog}, \nolinkurl{bestNashSocialCost_le_logLog}, \nolinkurl{priceOfStability_le_logLog}, \nolinkurl{exists_const_priceOfStability_le_logLog}, \nolinkurl{band_potential_inequality}, \nolinkurl{close_squared_threshold_recurrence}, \nolinkurl{exists_compressedNetwork}, \nolinkurl{exists_sparseCutOutput}, \nolinkurl{exists_cut_preserving_coloring}, and \nolinkurl{exists_integral_routing} confirms that every declaration depends only on axioms in [\nolinkurl{propext}, \nolinkurl{Classical.choice}, \nolinkurl{Quot.sound}].
+
+\begin{table}[htbp]
+  \centering
+  \caption{Lean~4 modules in the verification closure at commit \nolinkurl{68538077} ($9$ files, $11{,}425$ lines).}
+  \label{tab:modules}
+  \footnotesize
+  \renewcommand{\arraystretch}{1.05}
+  \begin{tabular}{@{}l r >{\raggedright\arraybackslash}p{7.8cm}@{}}
+    \toprule
+    Module & Lines & Primary formalized results \\
+    \midrule
+    \nolinkurl{Core/GameTheory/ShapleyNetworkDesign.lean} & 860 & \nolinkurl{ShapleyNetworkGame}, \nolinkurl{rosenthalPotential}, \nolinkurl{IsPureNash}, \nolinkurl{priceOfStability}, \nolinkurl{harmonicSum_add_le}, \nolinkurl{IsRosenthalMinimizer.isPureNash} \\
+    \nolinkurl{ShapleyPoSLogLog/Harmonic.lean} & 122 & \nolinkurl{log_add_one_le_harmonicSum}, \nolinkurl{harmonicSum_le_one_add_log}, \nolinkurl{harmonicSum_add_sub_le_log}, \nolinkurl{avg_log_one_add_le} \\
+    \nolinkurl{ShapleyPoSLogLog/Recurrence.lean} & 532 & \nolinkurl{logScale}, \nolinkurl{logLogScale}, \nolinkurl{reverse_quarter_recurrence}, \nolinkurl{close_squared_threshold_recurrence} \\
+    \nolinkurl{ShapleyPoSLogLog/BourgainRouting.lean} & 1{,}538 & \nolinkurl{bourgain_pair_lower_bound}, \nolinkurl{bourgain_cut_metric_ineq}, \nolinkurl{exists_fractional_routing}, \nolinkurl{exists_integral_routing} \\
+    \nolinkurl{ShapleyPoSLogLog/CutSampling.lean} & 1{,}188 & \nolinkurl{karger_cut_count_choose}, \nolinkurl{karger_cut_count}, \nolinkurl{binomial_lower_tail_card}, \nolinkurl{exists_cut_preserving_coloring} \\
+    \nolinkurl{ShapleyPoSLogLog/SparseCut.lean} & 1{,}255 & \nolinkurl{suppressExcursions}, \nolinkurl{SparseCutOutput}, \nolinkurl{exists_sparseCutOutput} \\
+    \nolinkurl{ShapleyPoSLogLog/Compression.lean} & 3{,}384 & \nolinkurl{nash_swap_ineq}, \nolinkurl{nash_compVerts_nodup}, \nolinkurl{nash_subpath_posEdges_eq}, \nolinkurl{nash_subpath_posEdges_eq_rev}, \nolinkurl{CompressedNetwork}, \nolinkurl{exists_compressedNetwork} \\
+    \nolinkurl{ShapleyPoSLogLog/Charging.lean} & 2{,}415 & \nolinkurl{charging_param_bounds}, \nolinkurl{exists_colored_deviations}, \nolinkurl{band_potential_inequality} \\
+    \nolinkurl{ShapleyPoSLogLog/Main.lean} & 131 & \nolinkurl{shapleyPoSConst}, \nolinkurl{rosenthalMinimizer_socialCost_le_logLog}, \nolinkurl{bestNashSocialCost_le_logLog}, \nolinkurl{priceOfStability_le_logLog} \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\FloatBarrier
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}

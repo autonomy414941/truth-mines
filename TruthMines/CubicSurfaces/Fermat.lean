@@ -2,7 +2,7 @@ import TruthMines.CubicSurfaces.Projective
 
 /-! # The cubic surface of sums of two cubes -/
 
-open Finset MvPolynomial
+open Finset MvPolynomial TruthMines.Core.NumberTheory.SurfaceSieve
 open scoped Classical
 noncomputable section
 namespace CubicSurfaces

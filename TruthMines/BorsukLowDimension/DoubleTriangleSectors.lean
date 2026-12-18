@@ -1,4 +1,4 @@
-import TruthMines.Core.QuaternionRotation
+import TruthMines.Core.Geometry.QuaternionRotation
 
 /-!
 # The two contact triangles at equality in the planar Jung bound
