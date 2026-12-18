@@ -23,3 +23,13 @@
 - Wave 1 exact search (launched ~01:33 UTC): 1 deterministic
   (seed 0, budget 5e9 nodes) + 15 randomized (seeds 1-15, budget 2e9
   nodes each) on 16 cores. Outcome: PENDING AT LOG WRITE TIME.
+
+## Wave-1 outcome (harvest 2026-12-18 03:23 UTC)
+- Deterministic (seed 0) + randomized seeds 1-3 ran 01:32-03:23 (~111 min);
+  seeds 4-15 ran 02:16-03:23 (~67 min; relaunched after driver early-exit
+  bug: empty output files of early seeds made later seeds exit at once).
+- No starter found: all 16 output files empty at harvest (terminated runs
+  report no node count; estimated aggregate ~7e9 nodes at the 98k-170k
+  nodes/s/core diagnostic rates under the same contention).
+- K290 and K248 cards parked with quantified obstructions; claims released.
+  No PR this turn (no new theorem; solver stack is branch-only work product).
