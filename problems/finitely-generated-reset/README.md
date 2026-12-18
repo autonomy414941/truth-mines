@@ -603,3 +603,10 @@ Parked; no PR. At the d+4 gate only five runs or the four-run orientation with t
 **Argument, not Lean or independent review.** With first digit fixed in the orientation A^i B^j A^k B^n A^ell, local three-dimensional products rule out the problematic row of the middle link and constrain the full A^i P entrance to a plane. The two links and final rank-one turn then give an actual zero of length d+2. If the first digit is flexible, changing it gives a reverse four-run minimum; no separate five-run remainder is needed.
 
 Parked; no PR. The only remaining way to have a d+4 overrun is a reverse four-run minimum B^i A^j B^k A^ell with rank(BA)>=4. The unconditional subclass bound and original DFA question are unchanged.
+
+
+## Rigid reverse four-run minima are excluded
+
+**Argument and exact local enumeration, not Lean or independent review.** If every digit of the first reverse four-run diagnostic is fixed, any secondary stabilized margin direction is orthogonal to the principal opposite direction and can occur on at most one side. This restricts the local witness to three pairs. The determinant of the fully centered gap series factors in each case. Its separate B and A degrees force a rank sum at least one above Sylvester's upper bound, excluding the rigid case.
+
+Parked; no PR. Reopen at flexible reverse four-run minima with rank(BA)>=4. The unconditional subclass bound and original DFA question are unchanged.
