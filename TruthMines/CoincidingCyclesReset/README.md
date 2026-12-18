@@ -38,16 +38,23 @@ bound is strictly tighter for every $n\ge 4$. This is a reset-threshold
 improvement, not an improvement of the arbitrary unordered-pair diameter
 to $2n-3$, nor a proof of the Černý conjecture for the class.
 
-The core lemma sends any pair into a target subset with $r$ holes in at
-most $4r$ cycle letters, when the witnessing cycles are proper. It
-normalizes to one letter per maximal support. Two-cycle routing handles
-leaf reductions; when the pair starts on the same support, shortest
-routes to two occupied points yield a path, a Y, or a triangle, including
-the case where one cycle of an initial path is replaced. In the inverse
-automaton the lemma supplies a compression word of length at most
-$4r+1$ including the merging letter. Starting with one merging letter
-and summing over $1\le r\le n-2$ gives the stated bound. If there is a
-cycle on all states the existing circular bound suffices instead.
+Let $S$ be a target subset with **at least two states** and $r=n-|S|$ holes.
+For proper witnessing cycles, the core lemma sends any pair of distinct states
+into $S$ in at most $4r$ cycle letters. It retains one letter per maximal
+support and uses two-cycle routing for leaf reductions. For pairs starting on
+the same support, shortest routes to two occupied points yield a path, a Y,
+or a triangle, including the case where one cycle of an initial path is replaced.
+
+To compress $S$ in the **original automaton** $A$, choose a letter $c$ of
+$A$ that merges distinct states $p,q$. Apply the filling lemma in the inverse
+automaton to send $p,q$ into $S$ by a word $w$. Reading the reversed word
+$w^{\mathrm{rev}}$ in $A$ puts $p,q$ in the image of $S$; appending $c$
+strictly decreases the image cardinality. The resulting word
+$w^{\mathrm{rev}}c$ acts on $A$ and has length at most $4r+1$.
+The inverse automaton is used only for filling, not for compression.
+Starting with one merging letter and summing over $1\le r\le n-2$ gives
+the stated bound. If a cycle moves all states, the existing circular
+bound suffices instead.
 
 A related theorem of [Zhu (FSTTCS 2024, Theorem 4)](https://doi.org/10.4230/LIPIcs.FSTTCS.2024.34)
 assumes every letter has image size at least $n-1$. Its smaller bound on
@@ -61,12 +68,12 @@ full coinciding-cycles class for arbitrary cycle lengths and arbitrary alphabets
   is a $\Gamma$-word $w$ of length at most
   $$4 n - 9$$
   such that $\delta(\{p, q\}, w) = \{r, s\}$, strictly improving Ruszil's $6 n$ bound for every $n \ge 3$.
-- **Reset-threshold bound (`resetThreshold_le_coincidingCycles` and
+- **Earlier reset-threshold bound (`resetThreshold_le_coincidingCycles` and
   `resetThreshold_le_coincidingCycles_of_nonempty` in `ResetBound.lean`)**: Every synchronizing $n$-state
   automaton $A$ ($n \ge 2$, or equivalently $\Gamma \neq \emptyset$) with coinciding cycles satisfies
   $$\operatorname{rt}(A) \le 4 n^2 + 17 - 16 n = 4 (n - 2)^2 + 1,$$
   matching the exact threshold $1$ at $n = 2$ and strictly improving $6 n^2 - 11 n - 1$ for all $n \ge 3$
-  (`coincidingCycles_bound_lt_ruszil`).
+  (`coincidingCycles_bound_lt_ruszil`). The coefficient-two bound above supersedes this bound for $n\ge4$.
 - **Circular subcase (`circular_resetThreshold_le` in `CircularExtension.lean`)**: When some $a \in \Gamma$
   moves all $n$ states, $A$ is circular and satisfies $\operatorname{rt}(A) \le 2 n^2 + 5 - 6 n$ via
   hyperplane-codimension variation detection and cyclic shift averaging (Dubuc, 1998 proves $(n - 1)^2$).
@@ -97,3 +104,8 @@ full coinciding-cycles class for arbitrary cycle lengths and arbitrary alphabets
   length $(4 n - 9) + 1 = 4 (n - 2)$ in the proper-cycle regime ($1 + 4 (n - 2)^2$), merges with the circular
   branch when $\exists a \in \Gamma,\, |S_a| = n$, proves strict improvement over $6 n^2 - 11 n - 1$, and
   constructs `twoCycleWitnessAutomaton`.
+
+- `CoefficientTwo.lean`: Proves the proper-cycle hole-counted filling theorem using
+  two-cycle routing and the path/Y/triangle reduction. It normalizes to maximal
+  supports, uses inverse words to build compression words in the original
+  automaton, and sums the hole-dependent costs.

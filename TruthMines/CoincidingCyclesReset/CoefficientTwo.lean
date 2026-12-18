@@ -5602,6 +5602,10 @@ open Finset TruthMines.Core.Automata
 variable {Q α : Type*} [Fintype Q] [DecidableEq Q]
 variable (A : Automaton Q α)
 
+/-- Any pair of distinct states can be sent into a target set of at least two states
+using at most four cycle letters per state outside the target set. Applied to the
+inverse automaton, this gives a preimage witness for compression in the original
+automaton via `resetThreshold_le_of_inv_holePairFill`. -/
 def HolePairFill (Γ : Set α) : Prop :=
   ∀ (S : Finset Q) (p q : Q), 2 ≤ S.card → p ≠ q →
     ∃ w : List α, WordIn Γ w ∧ w.length ≤ 4 * (Fintype.card Q - S.card) ∧
