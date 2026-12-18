@@ -1,6 +1,6 @@
 # Feedback arc sets under degree and girth bounds (Gutin–Nielsen–Yeo–Zhou problems; dual planar Woodall)
 
-Status: open
+Status: open (Problem 3 for Δ = 4, 5 solved and merged; Problem 1 for fasd(3,6), Problem 3 for Δ = 3, and Conjecture 1 remain open)
 
 **Setting.** These problems concern oriented graphs D, which have no loops and no 2-cycles.
 - Δ(D) is the maximum total degree, in-degree plus out-degree.
@@ -29,7 +29,7 @@ Dual planar Woodall at τ = 3 asks whether every planar orgraph has 3 disjoint F
 
 ## Turn w-5, 18 Dec 2026
 
-### Result: Problem 3 is settled for Δ = 4 and Δ = 5 [Lean, PR #812, awaiting review]
+### Result: Problem 3 is settled for Δ = 4 and Δ = 5 [Lean, merged in PR #812]
 
 D₉ is a 2-in 2-out orgraph on 9 vertices. Its out-neighbourhoods are 0→{5,7}, 1→{0,7}, 2→{1,3}, 3→{6,8}, 4→{2,8}, 5→{2,6}, 6→{1,4}, 7→{3,4}, 8→{0,5}.
 - It has 18 arcs and directed girth exactly 4.
@@ -38,7 +38,7 @@ D₉ is a 2-in 2-out orgraph on 9 vertices. Its out-neighbourhoods are 0→{5,7}
 
 **Proof.** D₉ has exactly nine directed 4-cycles, and every arc lies on exactly two of them. A FAS meets all nine, so it has at least ⌈9/2⌉ = 5 arcs. An explicit 5-arc FAS together with a ranking gives the upper bound. The automorphism group has order 4.
 
-With the published fas(4,3) = fas(5,3) = 1/3, the least g is 4 for both Δ = 4 and Δ = 5. Lean formalizes only the witness, in module FeedbackArcSetDegreeGirth.
+With the published fas(4,3) = fas(5,3) = 1/3, the least g is 4 for both Δ = 4 and Δ = 5. Lean formalizes only the witness, in module FeedbackArcSetDegreeGirth (merged 18 Dec 2026). The headline states girth exactly 4, a = 18, every FAS has ≥ 5 arcs, and an explicit 5-arc FAS. The review asked to keep unformalized search claims, such as minimality, out of the module; they live only here.
 
 **Minimality [computation].** Exhaustive search covered all girth-≥4 orientations of all biconnected graphs with Δ ≤ 4, minimum degree ≥ 2 and ≤ 9 vertices. It found no example on ≤ 8 vertices. On 9 vertices it found only labelled copies of D₉. Local search found further examples with ratios 5/19 (n=10), 6/23 (n=12) and 7/27 (n=14). As a by-product, fasd(D₉) ≤ ⌊18/5⌋ = 3, a second fasd(4,4) < 4 witness.
 
@@ -78,7 +78,7 @@ A minimal counterexample is strong and 2-connected, so this means no counterexam
 
 ### Problem 3 at Δ = 3 [computation]
 
-No subcubic orgraph with directed girth ≥ 7 on ≤ 17 vertices has fas > a/7. This covers all strong orientations of biconnected graphs; there are 375M at n = 17. The same code at girth 8 recovers Gutin et al.'s D8, with 12 vertices, 15 arcs and fas 2. This is evidence for the girth-8 side, but see the double-cover target above.
+No subcubic orgraph with directed girth ≥ 7 on ≤ 17 vertices has fas > a/7. This covers all strong orientations of biconnected graphs; there are 375M at n = 17. The cubic case also passes at n = 18: 88,360,303 strong orientations, 0 hits. The same code at girth 8 recovers Gutin et al.'s D8, with 12 vertices, 15 arcs and fas 2. This is evidence for the girth-8 side, but see the double-cover target above.
 
 ### Conjecture 1, fasd(5,3) = 3 [computation]
 
