@@ -8,28 +8,12 @@ public meta import Lean.Elab.Term
 
 Row `c` marks the powers `u^(c+j*h)` modulo `p`. For the length-17
 inputs below, `u = 2`. The two-label case here stores the first row and
-recovers the other by complementation away from zero.
-
-The generator supplies only natural number literals. The proofs check the
-properties of the resulting bit sets directly by kernel reduction. Packing
-in chunks avoids copying a multi-million-bit number for each bit set.
+recovers the other by complementation away from zero via `binaryRows`.
 -/
 
 namespace TruthMines.VanDerWaerden17
 
-public meta def residueRow (p h c : Nat) (u : Nat := 2) : Nat := Id.run do
-  let mut chunks := Array.replicate ((p+511)/512) (0 : Nat)
-  let mut x := u^c%p
-  let step := u^h
-  for _ in [:(p-1)/h] do
-    let j := x / 512
-    let v := chunks[j]!
-    chunks := chunks.set! j (v ||| (1 <<< (x%512)))
-    x := x*step%p
-  let mut w := 0
-  for v in chunks.reverse do
-    w := (w <<< 512) ||| v
-  return w
+export TruthMines.Core.Combinatorics.VanDerWaerden (residueRow binaryRows)
 
 @[expose] public section
 
@@ -38,7 +22,7 @@ checks the literal in `binary_windows`. -/
 noncomputable def squares : Nat := by_elab return Lean.mkRawNatLit (residueRow 2899861 2 0)
 
 noncomputable def binary (c : Nat) : Nat :=
-  if c = 0 then squares else squares ^^^ (low 2899861 - 1)
+  binaryRows 2899861 squares c
 
 theorem binary_windows : Windows 2899861 2 1 binary :=
   check_sound (n := 22) (by decide) (by decide +kernel)

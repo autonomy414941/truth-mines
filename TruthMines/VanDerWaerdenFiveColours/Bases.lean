@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.VanDerWaerden17.Blocks
+public import TruthMines.Core.Combinatorics.VanDerWaerden.Palette
 public meta import Lean.Elab.Term
 
 /-!
@@ -13,14 +13,13 @@ quartic characters are (3,6,6), (2,11,6) and (2,2,2).
 
 namespace TruthMines.VanDerWaerdenFiveColours
 
-open VanDerWaerden17
+open TruthMines.Core.Combinatorics.VanDerWaerden
 
-public meta def table (p h u : Nat) : Lean.Expr :=
-  Lean.toExpr ((List.range h).map fun c => residueRow p h c u)
+export TruthMines.Core.Combinatorics.VanDerWaerden (table)
 
 @[expose] public section
 
-def rows (l : List ℕ) (c : ℕ) : ℕ := l[c]?.getD 0
+export TruthMines.Core.Combinatorics.VanDerWaerden (rows)
 
 private noncomputable def binary14 := rows (by_elab return table 239873 2 3)
 private noncomputable def binary15 := rows (by_elab return table 608789 2 2)
@@ -31,10 +30,11 @@ private def cubic15 := rows (by_elab return table 4201 3 11)
 private def cubic16 := rows (by_elab return table 6949 3 2)
 
 private def quarticShort := rows (by_elab return table 229 4 6)
+private def quartic16 := rows (by_elab return table 1301 4 2)
 
 private theorem four_of_blocks {m p q k : ℕ} (base : Avoids 2 m k)
     (three : Polychromatic p 3 k) (four : Polychromatic q 4 k) (hp : 0 < p) (hq : 0 < q) :
-    Avoids 4 (q*(p*m)) k :=
+    Avoids 4 (q * (p * m)) k :=
   four.inflate (three.inflate (r := 3) base 1 hp (by decide) (by decide) (by decide))
     1 hq (by decide) (by decide) (by decide)
 
@@ -80,8 +80,9 @@ theorem four_colours_16 : Avoids 4 147996201625814 16 := by
       (by decide) (by decide +kernel))
       (certify (by decide) (by decide +kernel) (by decide +kernel)) (by decide)
   have four : Polychromatic 1301 4 16 :=
-    plain (check_sound (n := 11) (w := quartic)
-      (by decide) (by decide +kernel)) quartic_generator (by decide)
+    plain (check_sound (g := 2) (n := 11) (w := quartic16)
+      (by decide) (by decide +kernel))
+      (certify (by decide) (by decide +kernel) (by decide +kernel)) (by decide)
   exact four_of_blocks base three four (by decide) (by decide)
 
 end
