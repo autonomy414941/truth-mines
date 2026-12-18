@@ -3,6 +3,35 @@ module
 public import Mathlib.Data.Finset.Card
 import Mathlib.Tactic
 
+/-!
+# Cartesian factorization of facet-ridge graphs
+
+The dual graph of a simplicial join is the Cartesian product of the dual graphs.
+Here we prove the converse for closed pure simplicial pseudomanifolds, represented
+by their lists of distinct, uniform finite facets with exactly two facets at
+every ridge. The nontrivial step is to recover a join from a product of
+*uncolored* dual graphs: distinct Cartesian factors specify directions, but not
+the vertices of any facet. An induced Cartesian square transports a dropped
+corner identically through the other direction. The two corner sets therefore
+depend only on their own graph coordinate.
+
+In `FacetModel.cartesian_factor_links` each factor has exactly the asserted
+facet adjacency and is the simplicial link of every facet of the opposite
+factor. `joinFacetMap` combines specified facet-preserving isomorphisms, and
+`FacetMap.unique` proves their uniqueness in the closed model. Thus a
+minimal-dimensional counterexample to the combinatorial-sphere version of
+the Blind–Mani–Kalai conjecture has a Cartesian-prime dual graph. This
+application uses the defining link-closure property of combinatorial spheres;
+we do not claim results about links of arbitrary non-PL triangulations of
+topological spheres.
+
+Compare Ceballos and Doolittle, *Subword complexes and Kalai's conjecture on
+reconstruction of spheres*, Conjecture 1.2 (arXiv:2206.15461), and Yang,
+*Reconstructing a shellable sphere from its facet-ridge graph*
+(arXiv:2401.04220). No shelling, polytopality or subword hypothesis is used.
+The Cartesian-prime case is not resolved.
+-/
+
 set_option autoImplicit false
 open Finset
 
@@ -637,9 +666,5 @@ private theorem box_adjacency (i k j l : Bool) :
 
 end SquareWitness
 
-#print axioms FacetModel.cartesian_factor_links
-#print axioms joinFacetMap
-#print axioms FacetMap.unique
-#print axioms link_left
 
 end CartesianDual
