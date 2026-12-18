@@ -263,3 +263,32 @@ including the choice that both letters kill.
 
 The unresolved step is routing when both letters have longer
 drop runs, or when multiple representatives occur at distance tiers.
+
+## Uniform-width overlapping runs without inverse periods
+
+**Argument, not Lean or independently reviewed.** Suppose D=m and
+the completed alternating descending runs form a chain. Consecutive
+runs share exactly d states; nonconsecutive runs are disjoint. In
+each run its bottom and top bundles of d states are disjoint, and
+the lowest run's letter a kills at distance one. Then (a^d b^d)^m
+resets, of length 2dm. This includes d=2 chains even when both
+letters' inverse exponents are prohibitively large.
+
+Keep exactly the end bundles. The d-th power of a given run rotation
+first-returns by swapping its two bundles, not necessarily with
+identity maps between their positions. The other letter fixes all
+deleted pure interior points. For a product step, an excursion
+in an a-interior repeats a^d with b^d acting trivially until a
+bundle is reached; likewise an excursion in a b-interior repeats
+b^d with a^d trivial. Thus the first-return permutation of the
+product is the product of the two bundle permutations, and all
+its cycles meet bundles. On bundle indices the letters exchange
+alternate adjacent pairs, so their product is a single cycle
+(each path edge is used once). Every actual completed cycle
+meets the lowest bundle. The initial a^d kills every position
+in that bundle, yielding the claimed reset word.
+
+For d=2, direct simulation agreed on all 4,096 four-run inputs
+with run sizes 5 through 12, plus sampled longer run sequences.
+The switch to bundles of unequal sizes, and the case where only
+the opposite letter can absorb at distance one, are not handled.
