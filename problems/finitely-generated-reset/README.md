@@ -293,3 +293,9 @@ Parked; no PR. For positive stabilized boundaries, the remaining near-threshold 
 **Argument and exact computation, not Lean.** A simple binary F2 carrier with nonnil rank-two AB has mu<=d+1 whenever both stabilized gap boundaries are scalar-positive, including with interior defects. The previous m=n=0 proof is now complemented by the remaining positive quotient dimensions: sum two forces the forbidden saturated corner, and sum one leaves at most two cells. The local determinants or a one-letter endpoint deletion close those cases. The exact formula was checked in 4,883 dimension-matching tail visits, with selected sharp cases also closed as matrix monoids.
 
 Parked; no PR. The rank-two remainder now requires an actually defective stabilized boundary. For a negative stable corner, only the asymmetric saturated pure-block case with both adjacent products nonzero can resist the d+1 shortcut. Higher ranks and the unconditional n-bound remain open.
+
+## Vanishing stable seeds: absorption and the short rank-three side
+
+**Argument and exact computation, not Lean.** If u E_B=0 then P^2 E_B=a b a b^(Q+1), so one B is absorbed by the stable power. A counterexample to d+1 must then have Q=d-2, B of rank d-1, and A of rank three (or the transpose). The binary F2 tail argument closes the case where A stabilizes in two powers, and where it stabilizes in three with E_A E_B nonzero. The remaining vanished-seed branch has E_A E_B=0, E_B E_A nonzero and A c nonzero. For a cyclic v on the short side its coefficient sequence has an order-at-most-two recurrence away from the ends. Exact dimension-eight subcase checks reused the earlier generator.
+
+Parked; no PR. The residual three-power case and unsafe boundaries with nonzero seeds remain. The maximal scalar delay d-1 itself is no longer a barrier, since a fixed phase makes all gaps positive there.
