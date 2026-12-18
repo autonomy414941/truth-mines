@@ -610,3 +610,10 @@ Parked; no PR. The only remaining way to have a d+4 overrun is a reverse four-ru
 **Argument and exact local enumeration, not Lean or independent review.** If every digit of the first reverse four-run diagnostic is fixed, any secondary stabilized margin direction is orthogonal to the principal opposite direction and can occur on at most one side. This restricts the local witness to three pairs. The determinant of the fully centered gap series factors in each case. Its separate B and A degrees force a rank sum at least one above Sylvester's upper bound, excluding the rigid case.
 
 Parked; no PR. Reopen at flexible reverse four-run minima with rank(BA)>=4. The unconditional subclass bound and original DFA question are unchanged.
+
+
+## The rank-one-turn bound improves from d+4 to d+3
+
+**Argument and exact local enumeration, not Lean or independent review.** All flexible reverse four-run minima are excluded. With fixed endpoint letters, the exact shifted margin profiles and finite local matrix checks yield factored centered determinants with B/A degrees exceeding the rank budget. With a flexible endpoint, the forced entrance has the exit's first column in its kernel, so the two-link product has rank at most one and gives a d+3 zero.
+
+Combining the run exclusions proves mu<=d+3 for the binary F2 simple normalized stable-cap-one carrier with rank(AB)=3 and rank(ABA),rank(BAB)<=1. This is one unit off the previous subclass bound, not a proof of d+1 in that subclass, the arbitrary mixed-rank-three bound, or the original DFA problem. Parked; no PR. Reopen at independent verification of the assembled case split, or at the d+3 and d+2 residues.
