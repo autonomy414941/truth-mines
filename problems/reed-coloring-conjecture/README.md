@@ -43,3 +43,55 @@ None.
 - **[argument + computation] Small-$\sigma$ Quadratic Coefficient $1/8$ vs. Asymptotic Reed Transfer:**
   - The priority-sampler kernel in `TruthMines/ReedLocalSparsity/PrioritySampler.lean` already satisfies $J(G_A) \ge (1 - (1 - s)^{3/2})/3 = s/2 - s^2/8 - s^3/48 - \cdots$ for all $s \in [0, 3/10]$ (attaining equality on regular triangle-free neighbourhoods with $t_B = 0$), whereas Uyar's December 2026 asymptotic $\varepsilon = 41/250 = 0.164$ manuscript (`doi:10.5281/zenodo.24852161`) leaves universal graph-colouring transfer outside Lean and is bottlenecked near $\alpha = 1 - \omega/(D+1) \approx 0.90$ where the clique term dominates rather than the small-$\sigma$ sparse regime. Held back from a standalone `ReedLocalSparsity` parameter PR per `REVIEW.md` Item 2.
 
+
+
+## Turn w-5, 18 Dec 2026: counterexample routes for case 2 (Δ = 5, ω = 2); no Lean claim, no PR
+
+Case 2 is Grünbaum's 1970 question, also Vizing's. A counterexample is a 5-critical triangle-free graph with all degrees in {4,5}.
+
+**Size and degree frontier [literature, checked].** By [Goedgebeur, arXiv:1707.07581](https://arxiv.org/abs/1707.07581) (Table 1, Claim 10), every triangle-free 5-chromatic graph on ≤ 24 vertices has Δ ≥ 7. Table 1 has 0 graphs in the "Δ < 7" column at n = 22, 23 and 24. So a counterexample has ≥ 25 vertices.
+
+No triangle-free 5-chromatic graph with **Δ = 6** appears in that census, and I found none in the literature. Whether Reed's bound is attained at (Δ, ω) = (6, 2) therefore also looks open. Equivalently: does a triangle-free graph with Δ = 6 and χ = 5 exist? Meloux's χ ≤ 5 for that case is cited above. [Kang–Rosenfeld, arXiv:2309.10876](https://arxiv.org/abs/2309.10876) prove the triangle-free Reed bound only for Δ ≥ 524.
+
+**Tool: exact host-subgraph CEGAR [computation; soundness by argument].** The question is whether a host H has a non-4-colourable subgraph F with Δ(F) ≤ D.
+- The master SAT problem has one variable per host edge, with deg_F(v) ≤ D and deg_F(v) ∈ {0} ∪ [4, D]. Critical subgraphs have minimum degree ≥ 4.
+- Each candidate F is tested for 4-colourability by an incremental SAT oracle with edge selectors, with colours fixed on one edge.
+- If F has a colouring c, then c is locally improved and the clause "F contains an H-edge monochromatic under c" is added.
+- Every non-4-colourable F satisfies all such clauses, so UNSAT certifies that none exists in H.
+- Two independent implementations agree on the SG(11,4) thresholds: from-scratch CaDiCaL CLI, and incremental PySAT/CaDiCaL. Verdicts are solver outputs, not DRAT-checked.
+
+**Results [computation].**
+- *Topological hosts need high degree.*
+  - Schrijver SG(11,4) has 55 vertices, is triangle-free with χ = 5, and has degrees 8/11/13. The minimum Δ of its 5-chromatic subgraphs is exactly 8: Δ ≤ 7 is UNSAT in ≤ 45 iterations, and there is a witness at Δ = 8. Greedy edge-critical subgraphs average degree ≈ 7.2.
+  - For case 1, SG(10,3) has 50 vertices, is K4-free with χ = 6, and has degrees 16–18. Its 6-chromatic subgraphs need Δ ≥ 12; Δ = 12 is attained.
+  - For generalized Mycielskians M_r(M_s(C_{2t+1})) the optimum always equals the apex degree, so they are uninformative.
+- *Blow-ups, i.e. homomorphic preimages.* Subgraphs of G0[t] (each vertex replaced by an independent t-set) are exactly the graphs with a homomorphism to G0 whose fibres have ≤ t vertices. So high-degree vertices of G0 may split.
+  - Myc(Grötzsch)[2] (46 vertices) and M_2(Grötzsch)[2] (68 vertices): the minimum Δ of a 5-chromatic subgraph is 8. It drops from 11 for t = 1 but no further.
+  - Myc(Grötzsch)[3] (69 vertices) and SG(11,4)[2] (110 vertices): no 5-chromatic subgraph with Δ ≤ 5. SG(11,4)[2] also has none with Δ ≤ 6.
+  - **Census hosts** from the House of Graphs triangle-free 5-chromatic critical lists. G0[2] has no 5-chromatic subgraph with Δ ≤ 6 for:
+    - 19 of the 21 critical graphs on 22 vertices (all those with Δ ≥ 8);
+    - 10 of the 304 critical graphs on 23 vertices with Δ = 7;
+    - 57 of the 60 critical graphs on 24 vertices with Δ = 7 and the fewest degree-7 vertices. Among the 8,531 with Δ = 7, the minimum is 7 such vertices.
+  - For the two Δ = 7 graphs on 22 vertices, Δ ≤ 5 is UNSAT at t = 2, but the Δ ≤ 6 runs did not finish within the turn. The t = 3 runs did not finish either.
+  - Myc(Grötzsch)[3] (69 vertices) also has no 5-chromatic subgraph with Δ ≤ 6.
+  - Hence no triangle-free 5-chromatic graph with Δ ≤ 6 has a homomorphism with fibres of size ≤ 2 to a completed host. Such a graph has ≤ 48 vertices.
+- *Vertex-transitive graphs.* 734,688 connected triangle-free 5-valent Cayley graphs on metacyclic groups Z_m ⋊_u Z_k of order 6–120 were tested. Connection sets were 1 involution + 2 inverse pairs, 3 + 1, or 5 involutions; they were enumerated fully up to 4,000 per group, otherwise 4,000 were sampled. All are 4-colourable, each with an explicit tabu-search colouring.
+  - By Shearer's bound α ≥ 0.2529n at average degree 5, a vertex-transitive counterexample has χ_f < 4. It would need χ − χ_f > 1.
+- *Polycirculants.* About 3·10⁶ random t-circulants were tested, with t = 2..5 orbits, n ≤ 60, triangle-free and degrees in {4,5}. All are 4-colourable, with explicit colourings.
+- *Δ = 6 variants of these searches* (for the tightness question above). No triangle-free graph with Δ ≤ 6 and χ = 5 turned up; every graph tested got an explicit tabu-search 4-colouring:
+  - 1,630,568 connected triangle-free 6-valent Cayley graphs on Z_m ⋊_u Z_k of order 10–250, with random connection sets (≤ 1,500 per group up to order 160, ≤ 500 beyond);
+  - 6,581,101 random triangle-free t-circulants (t = 2..5) with degrees in [4, 6] and n ≤ 90 (one seed n ≤ 150).
+  - A further 463,933 random 5-valent Cayley graphs of order 41–150 were also all 4-colourable.
+  - For a vertex-transitive graph, χ = 5 would follow from α < n/4. Shearer's bound for Δ = 6 is ≈ 0.230n, so it does not exclude this. In a quick search I found no published lower bound on the triangle-free independence ratio at Δ = 6 (not verified).
+- *Random maximal triangle-free graphs* on 26–40 vertices (≈ 650) were all 4-colourable, so they are useless as hosts.
+
+**Ruled out [computation].** The Brooks shortcut fails. It would take an independent set I with Δ(G − I) ≤ 3 in every triangle-free Δ ≤ 5 graph, and Brooks would then give χ ≤ 4. No such I exists for 89 of 620 random maximal triangle-free Δ ≤ 5 graphs on 10–40 vertices; the smallest has 19 vertices.
+
+**Reading (opinion, not a claim).** In every host family, non-4-colourability survives only with degree ≥ 7 or 8, including when vertices may split. This is consistent with the census. It suggests the stronger statement "triangle-free and Δ ≤ 6 ⇒ 4-colourable" may hold at moderate orders. A proof attempt for case 2 might aim at that, using Meloux-style partitions with one more colour class.
+
+**Next (if resuming).**
+1. Use larger blow-up factors (t = 3, 4) of the Δ = 7 census graphs, adding fibre symmetry breaking (the copy-1 vertex is used only if the copy-0 vertex is used).
+2. Run the CEGAR on the remaining 23-vertex hosts and on the 8,531 Δ = 7 hosts on 24 vertices.
+3. If a Δ = 6 witness appears, certify non-4-colourability with an LRAT proof before any claim.
+
+Code is on fork branch `reed-delta5-search`, directory `experiments/reed-delta5/`. The census data is downloaded separately from houseofgraphs.org `/data/kchromatic/5chromatic/`.
