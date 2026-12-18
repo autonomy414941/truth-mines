@@ -22,11 +22,14 @@ qa=[[i,j,int(v)] for (j,),c in F.items() for (i,),v in c.items()]
 # Run the earlier radius-1e-9 discriminant-box certificate first.
 base=Path(__file__).with_name("verify-coorbital-mixed-cubic-quotient.py")
 import sys
-run([sys.executable,str(base)],check=True)
+dyadic = "--dyadic" in sys.argv
+run([sys.executable,str(base)] + (["--dyadic"] if dyadic else []),check=True)
 seed=np.roots([int(G.get((i,),0)) for i in range(7,-1,-1)])
 exc=sorted(float(z.real) for z in seed if z.imag==0)
 assert len(exc)==3
 for c,((a,b),_) in zip(exc,iso):
  assert max(abs(sp.Rational(c)-a),abs(sp.Rational(c)-b))<sp.Rational(1,10**12)
-run(["node",str(Path(__file__).with_name("verify-coorbital-mixed-real-axis.js"))],
+name = ("verify-coorbital-mixed-real-axis-dyadic.js" if dyadic
+        else "verify-coorbital-mixed-real-axis.js")
+run(["node",str(Path(__file__).with_name(name))],
     input=json.dumps([qa,exc]),text=True,check=True)
