@@ -423,3 +423,9 @@ Parked; no PR. Reopen at these saturated terminal profiles or the higher opposit
 ## Marker-free delay d−2 is complete
 
 **Argument, not Lean.** Paired terminal defects cannot yield delay d−2 in both directions: the two terminal pure powers would be invertible on a two-dimensional subspace. The remaining reverse rank-one square gives a mixed rank-one compression through the length-three words BAB and ABA. The two length-five projections from the reverse projector give padding eight, closing the marker-free delay d−2 branch. For delay d−3, the saturated reverse-index-four profiles above remain.
+
+## Positive cyclic marker-free profiles at delay d−3 close
+
+**Argument plus an exact five-dimensional check, not Lean.** The two hard local padding orientations cannot coexist in one exterior flag. At the extreme terminal pivots the fully cyclic pure images rule out the two orientations, respectively. If just one pure height is three, positivity would make the two letters share their stable row or column. The both-height-three edge has no candidate among the exactly enumerated normalized lifts. This closes the positive saturated case with no pure-image surplus.
+
+Parked; no PR. Reopen at the one-dimensional surplus or the negative stabilized boundaries, or at higher opposite ranks in the late one-marker branch. Uniform d+7 unchanged; the d+1 gate remains open.
