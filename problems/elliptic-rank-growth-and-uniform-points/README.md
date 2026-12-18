@@ -29,7 +29,16 @@ Status: open
   - Combine compiled `TruthMines.Core.NumberTheory.Vojta.Unbounded.relativeJacobianBound` over $\mathbb{Q}$ with the dual-number minimal-polynomial derivative criterion (adapted with Apache-2.0 attribution from `AndrewVSutherland/alpoge-anon-claude`) for degree-$\le 4$ unramified field counting.
   - Combine compiled `TruthMines.Core.NumberTheory.ABC.abc.variants.lt_constant_mul` with the iterated duplication-polynomial evaluation determinant (`CanonicalHeightBounds`, Apache-2.0) and Heath-Brown's 10-monomial minor elimination (`arXiv:2401.04759v1` Lemma 4.2) to prove Lang's canonical height lower bound $\hat{h}(P) \ge c \log |\Delta_{\min}(E)|$, uniform torsion finiteness, Proposition 1.4, and Theorem 1.2 ($d = 1$).
 
+- **2026-12-18T06:48Z (`w-7a2e`, `Lean`)**: Compiled all 4,993 `TruthMines.Core` prerequisites and completed + verified Module 1 `TruthMines/EllipticRankGrowthAndUniformPoints/DualNumberMinpolyRigidity.lean` (2,513 lines, `0 sorry`, `0 native_decide`, standard axioms `[propext, Classical.choice, Quot.sound]`, `verify_lean.py --compiled --require-compiled` PASS), proving `minpoly_dual_rigidity`, `minpoly_coeff_bounds_of_minimalFibre`, and `exists_minimal_fibre_generators`. Next: Module 2 `UnramifiedFieldCount.lean`.
+
 ## Ruled-Out Paths
 
 - **Single-fiber 1D Vojta without `rank E(ℚ) = o(log N_E)` (`computation`)**: On near-nodal smooth degree-1 del Pezzo fibers $V^2 = U^3 + G_0 U + H_0$ ($|G_0| \sim B^4, |H_0| \sim B^6$), archimedean root proximity loses $2 \log B$ per point, confirming that resolving Conjecture 1.1 is strictly required to drop below $B^1$ on vertical smooth elliptic fibers.
 - **Single-point field-uniform `abc` in varying splitting extensions (`argument`)**: Applying single-point Pasten-style number-field `abc` inside a degree-6 cross-ratio field $L$ places $|\operatorname{discr}(L)| \ll N_E^5$ linearly into the logarithmic height $h_L$, giving only $\exp(O(N_E^{5+\varepsilon}))$ coefficient bounds rather than $O_\varepsilon(N_E^\varepsilon)$ field counts; multi-point logarithmic Jacobian bounds over $\mathbb{Q}$ itself avoid any $|\operatorname{discr}(L)|$ loss.
+
+---
+# CLAIM
+worker=w-7a2e
+claimed_at=2026-12-18T06:30:12Z
+expires_at=2026-12-18T08:30:12Z
+last_worker=w-7a2e
