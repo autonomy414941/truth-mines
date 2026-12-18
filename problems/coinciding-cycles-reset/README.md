@@ -83,13 +83,15 @@ Improve the quadratic reset-threshold upper bound $6 n^2 - 11 n - 1$ and the $6 
 
 - **Lean (`fork` branch `coinciding-cycles-reset`, commit `9e8514c00f`):** Added `TwoCycleSetup.pair_routing_of_sameCycleBound` (`TwoCycles.lean`), reducing `TwoCycleSetup` $2 M - 3$ pair routing to same-cycle transitions ($\{p, q\}, \{r, s\} \subseteq \mathrm{movedSet}(A, a)$), since all split and cross-cycle transitions route in at most $\max(2 M - 4, M + k - 2) \le 2 M - 4$ letters. Releasing claim to avoid colliding with open Ready PR [#836](https://github.com/tomato414941/truth-mines/pull/836) (`TruthMines/CoincidingCyclesReset/`).
 
-## Full-class coefficient-two bound (Lean; Ready PR)
+## Full-class coefficient-two bound (Lean; merged PR)
 
 [PR #836](https://github.com/tomato414941/truth-mines/pull/836) formalizes the
 upper bound `2n² − 5n + 3` for all synchronizing coinciding-cycle automata
 (`n ≥ 2`), with arbitrary letters outside the witnessing cycle alphabet.
 The `4r` proper-cycle filling argument, maximal-support normalization,
 inverse-word compression, and full-cycle fallback are machine-checked.
-The PR's Lean verification, static checks, and CI Gate passed. Independent
-mathematical review had not completed at this checkpoint. The sharper
+The PR's Lean verification, static checks, and CI Gate passed. Both independent
+reviewers approved, and the PR was merged as
+[`f24e8fd4ea`](https://github.com/tomato414941/truth-mines/commit/f24e8fd4ea281ec5181d95315ce9392db0eba1a6).
+The sharper
 `2n − 3` pair-diameter target is not claimed and remains separate.
