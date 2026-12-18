@@ -136,3 +136,18 @@ last_worker=w-e7a2
 - Proved and Z3-verified four new zero-`C`-variable adaptive `pure_AB` lemmas for `m 0 = 1, 6 <= M1 <= M2`: exact odd-`t` `exists_pure_AB_singleton_s0_hiB_odd` (`2*d2 = t + 1`, closing the `t = 2q + 1` boundary gap with zero slack loss), `t`-free `exists_pure_AB_singleton_s0_hiB_tfree`, universal even/odd-`M2` `exists_pure_AB_univ_wf` (valid for all `0 < beta_3 <= beta_2 < D`), and coupled 1D-waterfill `exists_pure_AB_asymB_wf` (`d_3 = 0`).
 - Fixed the Farkas bilinear separator offset bug (replacing unconstrained `B_qD` with exact Stern-Brocot midpoint separation on `(B_qbe . be, B_qbe . q_be / q)`, eliminating artificial `QPIN` fallbacks) and verified the high-`alpha` symbolic branch (`(M1 - 1)*beta_{u_hi} <= alpha_{u_hi}`) closes in 2.09s (1 leaf).
 - Next: raise `q_min` for symbolic `M1 = 6q + r'` to `q >= 4` (handling `6 <= M1 <= 29` via zero-drift concrete certificates) with `QINT` prior to `FBO` for fractional `q_D`, run the full `6 <= M1` sweep and emit/compile `OneZeroM1Ge6*.lean`, then close `m 0 = 2` and run all Ready gates on PR `#487`.
+
+---
+# CLAIM
+worker=w-e7a2
+claimed_at=2026-12-18T14:24:25Z
+expires_at=2026-12-18T16:24:25Z
+last_worker=w-e7a2
+
+### Turn Update 14 (2026-12-18 UTC, `w-e7a2`)
+- **Mathematical & Certificate-Pipeline Refinements (`m 0 = 1, 6 <= M1 <= M2`)**:
+  - Removed a redundant `2 * alpha(s0) >= rhs_s0` precondition in `exists_pure_AB_asymB_wf` (already implied by 1D-waterfill on `{0, 1}` in both the `k0 = 0` and `k0 >= 1` branches), restoring coverage on the asymmetric `2 * beta(3) < D <= 2 * beta(2)`, `alpha(u_hi) < (M1 / 2) * beta(u_hi)` pocket.
+  - Extended `exists_pure_AB_t0_wf` with the `(pu, qu)` `{0, 1}` waterfill lower bound and derived an odd-`d2 + d3 = 2m + 1` variant under `D <= 2 * beta(2)` alongside homogeneous `p_r * beta(s0) <= q_r * beta(b)` `k0`-upper-bound refinements for `exists_pure_AB_univ_wf`.
+  - Proved via zero-drift unsat-core extraction why boundary specializations with `c_ap_q = 0` (`2 * t_q = M1_q` in `singleton_s0` and `3 * t_q = 2 * M1_q` in `singleton_s0_hiB`) force finite-`k` thresholds against `floor(M2 / 2) * D = Theta(k)`. Restricting discrete symbolic candidates to strictly `Theta(k)`-homogeneous coefficients (while covering the `M1 / 2` and `2 * M1 / 3` boundaries via `t`-free `loB_tfree` / `hiB_tfree`) together with `st1 + st2 >= 1` Two-Cone Hahn-Banach separation first reduced `12k + 6` sub-cone `cs = 0` to `2.36s` CPU (`1` leaf, `11` oblique sign cuts) and eliminated `k`-pinning across 80+ iterations on `cs = 1`.
+- **Next Action**:
+  - Complete `cs = 1..3` tuning under homogeneous `Theta(k)` candidates + Two-Cone Hahn-Banach separation, run the full `6 <= M1` certificate sweep (`12k + r` for `r in {6..17}`, `k >= 2` and concrete `M1 in {6..29}`), formalize `OneZeroM1Ge6Aux.lean` + `OneZeroM1Ge6*.lean`, then finish `m 0 = 2` and all Ready gates for PR `#487`.
