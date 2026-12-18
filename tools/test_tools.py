@@ -622,8 +622,8 @@ class VerifyLeanTests(unittest.TestCase):
                     if len(argv) >= 5 and argv[0] == "--run" and argv[2] == "--compiled-batch":
                         with pathlib.Path({str(batch_calls_log)!r}).open("a", encoding="utf-8") as fh:
                             fh.write("batch\\n")
-                        # Simulate OOM / uncaught crash with no output JSON.
-                        raise SystemExit(137)
+                        # Simulate non-OOM uncaught crash (e.g., SIGSEGV) with no output JSON.
+                        raise SystemExit(139)
                     if len(argv) >= 4 and argv[0] == "--run":
                         pathlib.Path(argv[3]).write_text(json.dumps({{
                             "imports": [],
@@ -930,6 +930,118 @@ class VerifyLeanTests(unittest.TestCase):
             self.assertTrue(any("timed out" in e for e in res_req[1].errors))
             self.assertFalse(source_calls_log.exists())
 
+    def test_compiled_batch_oom_or_signal_bisects_and_isolates_crashing_module(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            demo_dir = root / "Demo"
+            demo_dir.mkdir()
+            (root / "lakefile.toml").write_text('name = "demo"\n', encoding="utf-8")
+            lib_dir = root / ".lake" / "build" / "lib" / "lean" / "Demo"
+            lib_dir.mkdir(parents=True)
+
+            files = []
+            for stem in ("ModA", "ModB", "ModC", "ModD"):
+                f = demo_dir / f"{stem}.lean"
+                f.write_text("theorem ok : True := trivial\n", encoding="utf-8")
+                (lib_dir / f"{stem}.olean").write_bytes(b"fake")
+                (lib_dir / f"{stem}.trace").write_text(
+                    json.dumps({"synthetic": False, "log": []}), encoding="utf-8"
+                )
+                files.append(f)
+
+            fake_lean = root / "fake_oom_lean.py"
+            fake_lean.write_text(
+                textwrap.dedent(
+                    """\
+                    #!/usr/bin/env python3
+                    import json, os, pathlib, signal, sys
+                    argv = sys.argv[1:]
+                    if "--version" in argv:
+                        print("Lean (version 4.35.0, fake-oom)")
+                        raise SystemExit(0)
+                    if len(argv) >= 5 and argv[0] == "--run" and argv[2] == "--compiled-batch":
+                        manifest = json.loads(pathlib.Path(argv[3]).read_text(encoding="utf-8"))
+                        mode = os.environ.get("FAKE_OOM_MODE", "exit137_gt2")
+                        if mode == "exit137_gt2" and len(manifest) > 2:
+                            raise SystemExit(137)
+                        if mode == "sigkill_gt2" and len(manifest) > 2:
+                            os.kill(os.getpid(), signal.SIGKILL)
+                        if mode == "single_137" and any(item["module"] == "Demo.ModB" for item in manifest):
+                            raise SystemExit(137)
+                        results = {}
+                        for item in manifest:
+                            results[item["file"]] = {
+                                "imports": [],
+                                "broad_imports": [],
+                                "compile_ok": True,
+                                "has_sorry_warning": False,
+                                "theorems": ["ok"],
+                                "types": {"ok": "True"},
+                                "axioms": {"ok": []},
+                                "local_disallowed_axioms": {},
+                                "missing_requested": [],
+                                "messages": [],
+                                "fallback_to_source": False,
+                            }
+                        pathlib.Path(argv[4]).write_text(
+                            json.dumps({"results": results}), encoding="utf-8"
+                        )
+                        raise SystemExit(0)
+                    raise SystemExit(2)
+                    """
+                ),
+                encoding="utf-8",
+            )
+            fake_lean.chmod(fake_lean.stat().st_mode | stat.S_IXUSR)
+
+            fake_lake = root / "fake_oom_lake.py"
+            fake_lake.write_text(
+                textwrap.dedent(
+                    """\
+                    #!/usr/bin/env python3
+                    import os, subprocess, sys
+                    argv = sys.argv[1:]
+                    if len(argv) >= 2 and argv[0] == "build" and argv[1] == "--no-build":
+                        raise SystemExit(0)
+                    if len(argv) >= 2 and argv[0] == "env":
+                        os.execv(argv[1], argv[1:])
+                    raise SystemExit(2)
+                    """
+                ),
+                encoding="utf-8",
+            )
+            fake_lake.chmod(fake_lake.stat().st_mode | stat.S_IXUSR)
+
+            for mode in ("exit137_gt2", "sigkill_gt2"):
+                with mock.patch.dict(os.environ, {"FAKE_OOM_MODE": mode}):
+                    res = verifier.verify_files(
+                        files,
+                        require_compiled=True,
+                        compiled_batch_size=4,
+                        lean_bin=str(fake_lean),
+                        lake_bin=str(fake_lake),
+                    )
+                self.assertEqual([(r.passed, r.mode) for r in res], [(True, "lake-compiled")] * 4)
+
+            with mock.patch.dict(os.environ, {"FAKE_OOM_MODE": "single_137"}):
+                res_fail = verifier.verify_files(
+                    files,
+                    require_compiled=True,
+                    compiled_batch_size=4,
+                    lean_bin=str(fake_lean),
+                    lake_bin=str(fake_lake),
+                )
+            self.assertEqual(
+                [(r.passed, r.mode) for r in res_fail],
+                [
+                    (True, "lake-compiled"),
+                    (False, "lake-compiled"),
+                    (True, "lake-compiled"),
+                    (True, "lake-compiled"),
+                ],
+            )
+            self.assertTrue(any("137" in e for e in res_fail[1].errors))
+
     def test_require_compiled_fails_fast_without_source_fallback_and_keeps_standalone_working(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
@@ -1078,7 +1190,7 @@ class VerifyLeanTests(unittest.TestCase):
             ]
             self.assertEqual(source_lean_targets, [str(standalone_file.resolve())])
 
-            # Non-collision compiled batch crash under require_compiled fails fast without bisection or source fallback.
+            # Non-collision, non-OOM compiled batch crash under require_compiled fails fast without bisection or source fallback.
             crash_log = root / "req_crash_log.txt"
             crash_lean = root / "fake_req_crash_lean.py"
             crash_lean.write_text(
@@ -1093,7 +1205,7 @@ class VerifyLeanTests(unittest.TestCase):
                     if len(argv) >= 5 and argv[0] == "--run" and argv[2] == "--compiled-batch":
                         with pathlib.Path({str(crash_log)!r}).open("a", encoding="utf-8") as fh:
                             fh.write("batch\\n")
-                        raise SystemExit(137)
+                        raise SystemExit(139)
                     with pathlib.Path({str(crash_log)!r}).open("a", encoding="utf-8") as fh:
                         fh.write("source\\n")
                     raise SystemExit(0)
@@ -1112,7 +1224,7 @@ class VerifyLeanTests(unittest.TestCase):
                 [(r.passed, r.mode) for r in res_crash],
                 [(False, "lake-compiled"), (False, "lake-compiled")],
             )
-            self.assertTrue(all(any("137" in e for e in r.errors) for r in res_crash))
+            self.assertTrue(all(any("139" in e for e in r.errors) for r in res_crash))
             self.assertEqual(crash_log.read_text(encoding="utf-8").splitlines(), ["batch"])
 
             # --require-compiled cannot be combined with --standalone.

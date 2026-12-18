@@ -272,7 +272,7 @@ jobs:
     needs: static-checks
     if: needs.static-checks.outputs.run_lean == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 360
     strategy:
       fail-fast: false
       matrix:
@@ -401,32 +401,189 @@ jobs:
           set -euo pipefail
           python3 -E -B tools/lean_cache.py restore ${WARM_FLAG:+"$WARM_FLAG"} < "$RUNNER_TEMP/lean_targets.json"
           python3 -B - <<'PY'
-          import json, os, pathlib, subprocess, sys, time
+          import json, os, pathlib, re, shutil, subprocess, sys, tempfile, time
 
-          deadline = time.monotonic() + 260 * 60
+          is_warm = bool(os.environ.get("WARM_FLAG"))
+          start_all = time.monotonic()
+          warm_deadline = start_all + 260 * 60
+          verify_soft_deadline = start_all + 330 * 60
           plan = json.loads((pathlib.Path(os.environ["RUNNER_TEMP"]) / "lean_targets.json").read_text(encoding="utf-8"))
           sorry_lines: list[str] = []
           groups = plan["build_groups"]
-          for idx, group in enumerate(groups, start=1):
-              if os.environ.get("WARM_FLAG") and time.monotonic() >= deadline:
-                  # Resume a cold seed on the next push under a non-exact key.
-                  with open(os.environ["GITHUB_OUTPUT"], "a") as output:
-                      print("partial=true", file=output)
-                  break
-              label, mods = group["label"], group["modules"]
-              print(f"=== [{idx}/{len(groups)}] Building {label} ({len(mods)} module(s)) ===", flush=True)
-              proc = subprocess.Popen(["lake", "build", *mods], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-              for line in proc.stdout or ():
-                  sys.stdout.write(line); sys.stdout.flush()
-                  if "uses 'sorry'" in line or "uses `sorry`" in line: sorry_lines.append(line.rstrip("\n"))
-              if (rc := proc.wait()) != 0:
-                  if label.startswith("downstream "):
-                      print(f"ERROR: {label} no longer builds. These modules are unchanged, but they import a module that this diff changes, deletes, or renames.", flush=True)
-                  sys.exit(rc)
+          metrics: list[dict[str, object]] = []
 
-          subprocess.run(["df", "-h", "/"], check=False)
-          if sorry_lines:
-              sys.exit("ERROR: lake build emitted a sorry warning (including unnamed examples):\n" + "\n".join(f"  {s}" for s in sorry_lines))
+          time_bin = "/usr/bin/time" if pathlib.Path("/usr/bin/time").is_file() else None
+          cwd = str(pathlib.Path.cwd().resolve())
+          oom_re = re.compile(
+              r"(?:exited with code (?:137|-9)\b|std::bad_alloc|\bKilled\b|Out of memory|Cannot allocate memory)",
+              re.IGNORECASE,
+          )
+
+          def build_env_prefix(lean_threads: int | None) -> list[str]:
+              cmd = ["env", f"PATH={os.environ.get('PATH', '')}"]
+              for key in ("HOME", "ELAN_HOME", "LAKE_NO_CACHE", "TMPDIR", "XDG_CACHE_HOME"):
+                  if key in os.environ:
+                      cmd.append(f"{key}={os.environ[key]}")
+              if lean_threads is not None:
+                  cmd.append(f"LEAN_NUM_THREADS={lean_threads}")
+              return cmd
+
+          use_cgroup_scope = False
+          scope_prefix: list[str] = []
+          if os.geteuid() != 0 and shutil.which("sudo") and shutil.which("systemd-run"):
+              candidate = [
+                  "sudo", "-n", "systemd-run", "--scope", "--quiet",
+                  f"--uid={os.getuid()}", f"--gid={os.getgid()}",
+                  f"--working-directory={cwd}",
+                  "-p", "MemoryMax=13G", "-p", "MemorySwapMax=0",
+                  "--",
+              ]
+              probe = subprocess.run(
+                  [*candidate, *build_env_prefix(None), "lake", "--version"],
+                  stdout=subprocess.DEVNULL,
+                  stderr=subprocess.DEVNULL,
+                  check=False,
+              )
+              if probe.returncode == 0:
+                  use_cgroup_scope = True
+                  scope_prefix = candidate
+          print(
+              f"Build guard: cgroup_scope={'enabled (MemoryMax=13G, MemorySwapMax=0)' if use_cgroup_scope else 'unavailable (direct execution)'}, "
+              f"rss_meter={'GNU time' if time_bin else 'unavailable'}",
+              flush=True,
+          )
+
+          def count_decide_kernel_files(mods: list[str]) -> int:
+              count = 0
+              for m in mods:
+                  p = pathlib.Path(*m.split(".")).with_suffix(".lean")
+                  if p.is_file() and b"decide +kernel" in p.read_bytes():
+                      count += 1
+              return count
+
+          def run_group(mods: list[str], lean_threads: int | None) -> tuple[int, list[str], float, float | None, bool]:
+              rss_tmp: pathlib.Path | None = None
+              if time_bin:
+                  with tempfile.NamedTemporaryFile(prefix="tm_rss_", suffix=".txt", delete=False) as tf:
+                      rss_tmp = pathlib.Path(tf.name)
+              inner = [*( [time_bin, "-f", "%M", "-o", str(rss_tmp)] if rss_tmp else [] ), "lake", "build", *mods]
+              if use_cgroup_scope:
+                  cmd = [*scope_prefix, *build_env_prefix(lean_threads), *inner]
+                  env = None
+              else:
+                  cmd = inner
+                  env = os.environ.copy()
+                  if lean_threads is None:
+                      env.pop("LEAN_NUM_THREADS", None)
+                  else:
+                      env["LEAN_NUM_THREADS"] = str(lean_threads)
+
+              t0 = time.monotonic()
+              attempt_sorry: list[str] = []
+              saw_oom_text = False
+              try:
+                  proc = subprocess.Popen(cmd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+                  for line in proc.stdout or ():
+                      sys.stdout.write(line)
+                      sys.stdout.flush()
+                      if "uses 'sorry'" in line or "uses `sorry`" in line:
+                          attempt_sorry.append(line.rstrip("\n"))
+                      if oom_re.search(line):
+                          saw_oom_text = True
+                  rc = proc.wait()
+              finally:
+                  elapsed = time.monotonic() - t0
+                  peak_mib: float | None = None
+                  if rss_tmp is not None:
+                      try:
+                          raw = rss_tmp.read_text(encoding="utf-8", errors="replace").strip().splitlines()
+                          if raw:
+                              peak_mib = round(int(raw[-1].strip()) / 1024.0, 1)
+                      except (OSError, ValueError):
+                          peak_mib = None
+                      try:
+                          rss_tmp.unlink()
+                      except OSError:
+                          pass
+              oom_suspected = rc in (137, -9) or (rc != 0 and saw_oom_text)
+              return rc, attempt_sorry, elapsed, peak_mib, oom_suspected
+
+          def emit_summary() -> None:
+              if not metrics:
+                  return
+              lines = [
+                  "### Lean Build Metrics",
+                  "",
+                  "| Group | Modules | `decide +kernel` files | `LEAN_NUM_THREADS` | Elapsed | Peak RSS | Status |",
+                  "| --- | ---: | ---: | ---: | ---: | ---: | --- |",
+              ]
+              for row in metrics:
+                  rss_str = f"{row['peak_mib']:.1f} MiB" if row["peak_mib"] is not None else "n/a"
+                  threads_str = str(row["threads"]) if row["threads"] is not None else "default"
+                  lines.append(
+                      f"| {row['label']} | {row['mods']} | {row['dk_files']} | {threads_str} | {row['elapsed']:.1f}s | {rss_str} | {row['status']} |"
+                  )
+              table = "\n".join(lines) + "\n"
+              print("\n" + table, flush=True)
+              summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
+              if summary_path:
+                  with open(summary_path, "a", encoding="utf-8") as fh:
+                      fh.write("\n" + table)
+
+          try:
+              for idx, group in enumerate(groups, start=1):
+                  now = time.monotonic()
+                  if is_warm and now >= warm_deadline:
+                      # Resume a cold seed on the next push under a non-exact key.
+                      with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
+                          print("partial=true", file=output)
+                      break
+                  if (not is_warm) and now >= verify_soft_deadline:
+                      sys.exit(
+                          f"ERROR: lean-verify reached the 330-minute soft deadline before group [{idx}/{len(groups)}] "
+                          f"({group['label']}). Check the Lean Build Metrics table above for per-group elapsed times and peak RSS."
+                      )
+
+                  label, mods = group["label"], group["modules"]
+                  dk_files = count_decide_kernel_files(mods)
+                  lean_threads: int | None = 1 if dk_files > 0 else None
+                  threads_note = f"LEAN_NUM_THREADS={lean_threads}" if lean_threads is not None else "default concurrency"
+                  print(
+                      f"=== [{idx}/{len(groups)}] Building {label} ({len(mods)} module(s), {dk_files} decide+kernel file(s), {threads_note}) ===",
+                      flush=True,
+                  )
+
+                  rc, attempt_sorry, elapsed, peak_mib, oom_suspected = run_group(mods, lean_threads)
+                  if rc != 0 and oom_suspected and lean_threads != 1:
+                      metrics.append({
+                          "label": label, "mods": len(mods), "dk_files": dk_files,
+                          "threads": lean_threads, "elapsed": elapsed, "peak_mib": peak_mib,
+                          "status": f"oom-retry (rc={rc})",
+                      })
+                      print(
+                          f"WARNING: {label} failed with suspected OOM (rc={rc}); retrying with LEAN_NUM_THREADS=1 (reusing already-built .olean artifacts).",
+                          flush=True,
+                      )
+                      lean_threads = 1
+                      rc, attempt_sorry, elapsed, peak_mib, oom_suspected = run_group(mods, lean_threads)
+
+                  status = "ok" if rc == 0 else f"failed (rc={rc})"
+                  metrics.append({
+                      "label": label, "mods": len(mods), "dk_files": dk_files,
+                      "threads": lean_threads, "elapsed": elapsed, "peak_mib": peak_mib,
+                      "status": status,
+                  })
+                  if rc != 0:
+                      if label.startswith("downstream "):
+                          print(f"ERROR: {label} no longer builds. These modules are unchanged, but they import a module that this diff changes, deletes, or renames.", flush=True)
+                      sys.exit(rc)
+                  sorry_lines.extend(attempt_sorry)
+
+              subprocess.run(["df", "-h", "/"], check=False)
+              if sorry_lines:
+                  sys.exit("ERROR: lake build emitted a sorry warning (including unnamed examples):\n" + "\n".join(f"  {s}" for s in sorry_lines))
+          finally:
+              emit_summary()
           PY
 
       # Downstream modules are audited too: a changed module's macros, elaborators, and tactics run
