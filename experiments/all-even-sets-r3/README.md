@@ -76,6 +76,10 @@ Encoding checks:
 - no all-even S ⊂ S_8 × {0..H} for H ≤ 5;
 - no spanning line-all-even S ⊂ S_8 × {0..H} for H ≤ 10. The planar affine lifts of S_8 are line-all-even, so they are excluded as non-spanning.
 
+`cyc8.py` enumerates the 8-point cyclotomic planar all-even sets for n = 13 and 14, up to dihedral symmetry. It finds the four sets of Kalmanovich–Nivasch Table 1: three for n = 13 and one for n = 14.
+
+`cylnum.py` is a floating-point version of `cyl.py` for these bases. It returns UNSAT for heights 0..6, but the result is trivial. Parallel chords of a regular 13- or 14-gon have irrational length ratios unless they are the same chord. So with rational heights, a non-horizontal secant direction is parallel only to secants between the same two fibres. The secant from the lowest point of one fibre to the highest point of the other is then the only secant in its direction, and its line count is odd. A nontrivial cylinder over a cyclotomic base needs heights in the cyclotomic field.
+
 ### Few vertical lines
 
 A spanning line-all-even set S with a direction d where n_S(d) = 8 would give a non-height-rigid planar all-even set with an 8-line direction. Through the rigidity reduction (Theorem 3.3), that would answer Problem 9.2 of Kalmanovich–Nivasch negatively.
@@ -120,7 +124,7 @@ As in R^3, only two kinds of U need checking:
   - with |K| = 5 and |k| ≤ 16, the only solution is K = {−16, −9, 9, 12, 16} up to sign. This is the 40-point set of arXiv:2612.11566 and doubles as a positive control.
 - For the 10-point planar all-even set {(0,0),(0,6),(2,0),(2,1),(2,3),(2,4),(2,5),(3,3),(4,0),(4,6)}: none with |K| ≤ 3.
 
-`lae_cone_cyc.py` runs the same search numerically over the cyclotomic 8-point bases (n = 13 and 14). The cone apex is placed over the centre, over a base point, or over the midpoint of a pair of base points. `computation`: there is no solution with |K| = 3 (|k| ≤ 10) or |K| = 4 (|k| ≤ 8). `lae_cone_tr.py` searches cones over the integer translates S_8 + t with t ∈ {−3..3}^2 and finds no solution with |K| = 3 (|k| ≤ 12).
+`lae_cone_cyc.py` runs the same search numerically over the cyclotomic 8-point bases (n = 13 and 14). The cone apex is placed over the centre, over a base point, or over the midpoint of a pair of base points. `computation`: there is no solution with |K| = 3 (|k| ≤ 10) or |K| = 4 (|k| ≤ 8). `lae_cone_tr.py` searches cones over the integer translates S_8 + t with t ∈ {−3..3}^2 and finds no solution with |K| = 3 (|k| ≤ 12). With t ∈ {−4..4}^2 it finds none with |K| = 4 (|k| ≤ 16). The |K| = 3 search over translates of the 10-point set also finds none.
 
 `admissible.py` computes the admissible height space of the generic planar projection of a set in R^3, by rank modulo two large primes.
 
