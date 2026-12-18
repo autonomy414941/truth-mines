@@ -4,6 +4,9 @@ import sympy as S
 u,v,q=S.symbols('u v q')
 w=(1,v,-(1+v)/u)
 E=[(0,1),(0,2),(1,2)]
+Bweights = (1,1,u)
+wronskians = tuple(S.cancel(Bweights[i]*Bweights[j]*(w[i]*S.diff(w[j],v)-w[j]*S.diff(w[i],v))) for i,j in E)
+assert wronskians == (1,-1,1)
 X=[(w[i]+w[j])**2/(w[i]*w[j]*(w[i]-w[j])**4) for i,j in E]
 R=[S.cancel(1/((S.diff(w[i],v)/w[i]+S.diff(w[j],v)/w[j])/2-(S.diff(w[i],v)-S.diff(w[j],v))/(w[i]-w[j]))) for i,j in E]
 F=S.factor(S.together(sum(x*x for x in X)-2*(X[0]*X[1]+X[0]*X[2]+X[1]*X[2])).as_numer_denom()[0])
@@ -26,9 +29,14 @@ T,Q=ring('q',R)
 def cv(expr):
  return T.from_dict({(k,):R.from_expr(c) for (k,),c in S.Poly(expr,q).terms()})
 F=cv(Fq); P=cv(Pq); D=cv(Dq)
+# The Sylvester determinant is at most degree eleven in E.
+# Check that specializing E does not shrink the Sylvester matrix.
+assert (F.degree(), P.degree(), D.degree()) == (11,7,7)
+assert P.LC.degree() == 6 and D.LC.degree() == 5
 # Interpolate in E from exact univariate-in-u resultants.
 vs=[]
 for k in range(12):
+ assert (P-k*D).degree() == 7
  z=F.resultant(P-k*D)
  vs.append(z)
 S2, e=ring('Y',R)
