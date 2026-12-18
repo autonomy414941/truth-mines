@@ -17,22 +17,26 @@ with `fas(Δ, g) > 1/g`; they record that this `g` lies in `{4, …, 8}` for `Δ
 
 This file exhibits a `2`-in, `2`-out oriented graph `D₉` on `9` vertices with `18` arcs and
 directed girth `4` whose minimum feedback arc set has exactly `5` arcs, so
-`fas(D₉) / a(D₉) = 5/18 > 1/4`. Hence `fas(4, 4) ≥ 5/18 > 1/4` and `fas(5, 4) ≥ 5/18 > 1/4`, and
-the least `g` in Problem 3 equals `4` for both `Δ = 4` and `Δ = 5`.
+`fas(D₉) / a(D₉) = 5/18 > 1/4`. Hence `fas(4, 4) ≥ 5/18 > 1/4` and `fas(5, 4) ≥ 5/18 > 1/4`.
 
-The lower bound `fas(D₉) ≥ 5` is a double-counting argument: the nine directed `4`-cycles of `D₉`
-cover every arc exactly twice, so a feedback arc set, which meets each of these nine cycles, has at
-least `9/2` arcs.
+What is formalized here is the witness (the existential statement below). The conclusion that
+the least `g` in Problem 3 equals `4` for both `Δ = 4` and `Δ = 5` additionally uses the published
+theorems `fas(4, 3) = 1/3` (Hanauer–Brandenburg–Auer) and `fas(5, 3) = 1/3`
+(Gutin–Lei–Yeo–Zhou), which are cited, not formalized.
+
+The lower bound `fas(D₉) ≥ 5` is a double-counting argument: nine listed directed `4`-cycles of
+`D₉` cover every arc exactly twice, so a feedback arc set, which meets each of these nine cycles,
+has at least `9/2` arcs.
 
 Main results:
 
 * `TruthMines.FeedbackArcSetDegreeGirth.d9_isOrgraph`, `d9_inDegree`, `d9_outDegree`,
-  `d9_maxDegreeLE`, `d9_card`, `d9_girth`: `D₉` is an oriented graph, `2`-in `2`-out, with `18` arcs
-  and directed girth at least `4` (`d9_has_fourCycle` shows the girth is exactly `4`).
+  `d9_maxDegreeLE`, `d9_card`, `d9_girth`, `d9_has_fourCycle`: `D₉` is an oriented graph, `2`-in
+  `2`-out, with `18` arcs and directed girth exactly `4`.
 * `five_le_card_of_isFeedbackArcSet`: every feedback arc set of `D₉` has at least `5` arcs.
 * `d9_fiveArc_isFeedbackArcSet`: an explicit feedback arc set with `5` arcs (so `fas(D₉) = 5`).
 * `exists_orgraph_degree_four_girth_four_fas_gt_quarter`: the headline statement
-  `∃ D, Δ(D) ≤ 4, g(D) ≥ 4, a(D) < 4 · fas(D)`.
+  `∃ D, Δ(D) ≤ 4, g(D) = 4, a(D) = 18, fas(D) = 5` (in particular `a(D) < 4 · fas(D)`).
 -/
 
 namespace TruthMines.FeedbackArcSetDegreeGirth
@@ -189,8 +193,14 @@ theorem cycArcs_load (e : Fin 9 × Fin 9) (he : e ∈ d9) :
 /-- At most two of the nine listed `4`-cycles pass through any given pair. -/
 theorem cycArcs_load_le (e : Fin 9 × Fin 9) :
     (Finset.univ.filter fun j : Fin 9 => e ∈ cycArcs j).card ≤ 2 := by
-  revert e
-  decide
+  by_cases he : e ∈ d9
+  · exact (cycArcs_load e he).le
+  · have hempty : (Finset.univ.filter fun j : Fin 9 => e ∈ cycArcs j) = ∅ := by
+      apply Finset.filter_false_of_mem
+      intro j _ hj
+      exact he (cycArcs_subset j hj)
+    rw [hempty]
+    simp
 
 /-- Each listed vertex list is a closed walk in any arc set containing its arcs. -/
 theorem isClosedWalk_cyc {S : Finset (Fin 9 × Fin 9)} (j : Fin 9) (h : cycArcs j ⊆ S) :
@@ -247,15 +257,17 @@ theorem fiveArc_subset : fiveArc ⊆ d9 := by decide
 
 /-! ### Headline statement -/
 
-/-- **`fas(4, 4) > 1/4`.** There is an oriented graph of maximum total degree at most `4` and
-directed girth at least `4` in which every feedback arc set has more than a quarter of the arcs.
-The witness `D₉` has `18` arcs and minimum feedback arc set size exactly `5`. -/
+/-- **Witness for `fas(4, 4) > 1/4`.** There is an oriented graph of maximum total degree at most
+`4` and directed girth exactly `4` in which every feedback arc set has more than a quarter of the
+arcs. The witness `D₉` has `18` arcs and minimum feedback arc set size exactly `5`. (Passing to the
+least `g` in Problem 3 uses the cited theorems `fas(4, 3) = fas(5, 3) = 1/3`.) -/
 theorem exists_orgraph_degree_four_girth_four_fas_gt_quarter :
     ∃ A : Finset (Fin 9 × Fin 9), IsOrgraph A ∧ MaxDegreeLE A 4 ∧ DirectedGirthGE A 4 ∧
+      (∃ w, IsClosedWalk A w ∧ w.length = 4) ∧
       A.card = 18 ∧ (∀ F, IsFeedbackArcSet A F → A.card < 4 * F.card) ∧
       (∃ F ⊆ A, IsFeedbackArcSet A F ∧ F.card = 5) := by
-  refine ⟨d9, d9_isOrgraph, d9_maxDegreeLE, d9_girth, d9_card, ?_, ⟨fiveArc, fiveArc_subset,
-    d9_fiveArc_isFeedbackArcSet, fiveArc_card⟩⟩
+  refine ⟨d9, d9_isOrgraph, d9_maxDegreeLE, d9_girth, ⟨[0, 7, 3, 8], d9_has_fourCycle, rfl⟩,
+    d9_card, ?_, ⟨fiveArc, fiveArc_subset, d9_fiveArc_isFeedbackArcSet, fiveArc_card⟩⟩
   intro F hF
   have := five_le_card_of_isFeedbackArcSet F hF
   rw [d9_card]
