@@ -8,7 +8,7 @@ its quotient in the last slot. Thus the product of corrections
 is m-free even if the denominator is very far from squarefree.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

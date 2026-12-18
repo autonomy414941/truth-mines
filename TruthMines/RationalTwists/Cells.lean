@@ -9,7 +9,7 @@ Record b and the two grid intervals of side L containing a and c.
 At each b the curve bound costs O(H/L) possible pairs of intervals.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

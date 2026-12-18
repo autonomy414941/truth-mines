@@ -1,4 +1,5 @@
-import TruthMines.SquarefreeBoxes.Prefix
+import TruthMines.SquarefreeBoxes.CRT
+import TruthMines.Core.NumberTheory.PowerFree.EulerSieve
 import TruthMines.SquarefreeBoxes.Slice
 
 /-! # Stability of the squarefree proportion in a single coordinate -/
@@ -17,9 +18,9 @@ variable {τ : Type}
 
 lemma mean_test (F : MvPolynomial (Option τ) ℤ) (t : τ → ℕ) (N : ℕ) :
     mean (test F ∘ liftTuple t) N =
-      (PolynomialPowerFree.count (fibre (optionEquivLeft ℤ τ F) t) 2 N : ℝ) / N := by
-  simp only [mean, Function.comp_apply, test, output_fibre, PolynomialPowerFree.count,
-    PolynomialPowerFree.free_two, PolynomialPowerFree.value, Int.squarefree_natAbs, sum_boole]
+      (TruthMines.Core.NumberTheory.PowerFree.count (fibre (optionEquivLeft ℤ τ F) t) 2 N : ℝ) / N := by
+  simp only [mean, Function.comp_apply, test, output_fibre, TruthMines.Core.NumberTheory.PowerFree.count,
+    TruthMines.Core.NumberTheory.PowerFree.free_two, TruthMines.Core.NumberTheory.PowerFree.value, Int.squarefree_natAbs, sum_boole]
 
 lemma bad_content {F : MvPolynomial (Option τ) ℤ} {t : τ → ℕ}
     (h : ¬Squarefree (fibre (optionEquivLeft ℤ τ F) t).content) (N : ℕ) :
@@ -51,7 +52,7 @@ theorem axis_stability {F : MvPolynomial (Option τ) ℤ}
   by_cases hu : Squarefree f.content
   · rw [mean_test, mean_test]
     have hf : f ≠ 0 := mt Polynomial.content_eq_zero_iff.mpr hu.ne_zero
-    apply (PolynomialPowerFree.prefix_means hf hn hl hh hA he (h H hh t ht hqt hu)).trans
+    apply (TruthMines.Core.NumberTheory.PowerFree.prefix_means hf hn hl hh hA he (h H hh t ht hqt hu)).trans
     have hd : f.natDegree ≤ p.natDegree := Polynomial.natDegree_map_le
     gcongr
   · rw [bad_content hu, bad_content hu, sub_self, abs_zero]

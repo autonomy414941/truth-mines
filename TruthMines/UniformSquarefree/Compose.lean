@@ -2,7 +2,7 @@ import TruthMines.UniformSquarefree.Classes
 
 /-! # Multiplying the classes with the Chinese remainder theorem -/
 
-open Finset Polynomial PolynomialPowerFree
+open Finset Polynomial TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical
 noncomputable section
 namespace UniformSquarefree

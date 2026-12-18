@@ -9,7 +9,7 @@ representations to ordered pairs. The small-factor sum then has a
 two-sided comparison with the full set of twist labels.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

@@ -8,7 +8,7 @@ order H^(m+2-n), where m is the degree of the cover. At odd polynomial
 degree one power of the denominator is already in the binary form.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

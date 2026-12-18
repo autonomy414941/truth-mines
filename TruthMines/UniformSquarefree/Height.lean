@@ -2,7 +2,7 @@ import TruthMines.UniformSquarefree.Costs
 
 /-! # Subpolynomial factors in the common height parameter -/
 
-open Real Finset SquarefreeBoxes Polynomial PolynomialPowerFree
+open Real Finset SquarefreeBoxes Polynomial TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical
 noncomputable section
 namespace UniformSquarefree
@@ -28,7 +28,7 @@ lemma value_height {f : ℤ[X]} {d N n : ℕ} {H : ℝ} (h : Input f d N H) (hn 
     (value f n : ℝ) ≤ (d + 1 : ℝ) * H ^ (d+1) := by
   have hp := zero_lt_one.trans_le h.one
   have hn' : (n : ℝ) ≤ H := le_trans (by exact_mod_cast hn.le : (n : ℝ) ≤ 2 * N) h.fits
-  rw [PolynomialPowerFree.value,abs_cast,eval_eq_sum_range' (n := d+1) (by have := h.degree; omega)]
+  rw [TruthMines.Core.NumberTheory.PowerFree.value,abs_cast,eval_eq_sum_range' (n := d+1) (by have := h.degree; omega)]
   push_cast
   refine (abs_sum_le_sum_abs ..).trans ?_
   calc

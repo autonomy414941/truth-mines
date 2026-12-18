@@ -9,7 +9,7 @@ modulus m^k. However y must divide m and for a fixed y the index is
 unique. The resulting divisor loss fits in the weight of the envelope.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

@@ -10,7 +10,7 @@ bounded set outside one proper algebraic locus. There is no bound
 on the extraction factors in this argument.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

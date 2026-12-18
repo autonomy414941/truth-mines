@@ -11,7 +11,7 @@ is prime to the modulus. Removing it allows the use of the global
 weighted estimate, summed over possible common divisors.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

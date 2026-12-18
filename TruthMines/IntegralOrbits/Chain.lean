@@ -8,7 +8,7 @@ chain is unmatched. In odd degree the scalar from the shared
 factors is a square.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

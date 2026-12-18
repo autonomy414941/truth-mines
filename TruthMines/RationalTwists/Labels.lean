@@ -8,7 +8,7 @@ with d squarefree and y positive. We take the image of the parameter
 set under this label, so that each signed twist counts once.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

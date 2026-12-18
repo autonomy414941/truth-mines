@@ -8,7 +8,7 @@ the same twist, we instead pay for the common label once and
 keep just the slots where the correction exponent vanishes.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

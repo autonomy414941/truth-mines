@@ -21,7 +21,7 @@ lemma majorant_summable [Nonempty α]
     (hF : Squarefree (MvPolynomial.map (Int.castRingHom ℚ) F)) (hd : 0 < δ) :
     Summable (majorant F δ) := by
   have hs : Summable (fun m : ℕ => (m : ℝ)^(-(1+δ))) := summable_nat_rpow.mpr (by linarith)
-  have hw := PolynomialPowerFree.summable_of_prefix _ (localWeight_nonneg F) hd
+  have hw := TruthMines.Core.NumberTheory.PowerFree.summable_of_prefix _ (localWeight_nonneg F) hd
     (prefix_local hF (half_pos hd))
   refine ((hs.mul_left (degree F : ℝ)).add (hw.mul_left (boundary (Fintype.card α)+1))).congr ?_
   intro m

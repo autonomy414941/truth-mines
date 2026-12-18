@@ -8,7 +8,7 @@ radical and height. This gives a linear saving in any common lower
 bound for the square extraction.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

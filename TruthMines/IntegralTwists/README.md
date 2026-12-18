@@ -41,7 +41,7 @@ $$
 
 The formal results include the limit of $N_{F,k}(D)/D^{1/n}$ and
 hold without any unproved number-theoretic hypothesis. The [twist
-definition](Twists.lean) uses [`Free`](../PolynomialPowerFree/Count.lean)
+definition](Twists.lean) uses [`Free`](../Core/NumberTheory/PowerFree/EulerSieve.lean)
 on $|d|$, excluding zero and all multiples of a prime $k$th power.
 
 ## The constant
@@ -85,7 +85,7 @@ to $2x\ge c$.
    of exact extraction counts even with a different endpoint for every
    $y$. For endpoints at most $M$ the sum is $O(M^{1/k+\delta})$
    for each $\delta>0$. This uses the repository's existing
-   [power-divisor estimate](../PolynomialPowerFree/Results.lean)
+   [power-divisor estimate](../Core/NumberTheory/PowerFree/BelyiDivisors.lean)
    and the fact that a modulus $m=yj$ occurs for at most $\tau(m)$
    different extractions.
 2. **Passing to distinct twists.** Fix two extractions $y,v$ and a

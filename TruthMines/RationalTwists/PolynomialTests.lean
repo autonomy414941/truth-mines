@@ -4,7 +4,7 @@ import TruthMines.RationalTwists.Compact
 # Polynomial descriptions of the real tests
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

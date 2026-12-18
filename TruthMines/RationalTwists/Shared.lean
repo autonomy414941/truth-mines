@@ -9,7 +9,7 @@ supports with its square root, times the two complementary factors.
 This gives a strict saving compared with the sum of the heights.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

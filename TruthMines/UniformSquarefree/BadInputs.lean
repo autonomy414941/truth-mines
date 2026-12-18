@@ -2,7 +2,7 @@ import TruthMines.UniformSquarefree.Sparse
 
 /-! # Counting also the exceptional inputs of the projection -/
 
-open Real Finset SquarefreeBoxes Polynomial PolynomialPowerFree
+open Real Finset SquarefreeBoxes Polynomial TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical
 noncomputable section
 namespace UniformSquarefree

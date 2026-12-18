@@ -9,7 +9,7 @@ Write N for the largest root. Putting x = N+(2N−1)u² makes
 positive power of 3+2√2 and keep an exponential upper bound on x.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

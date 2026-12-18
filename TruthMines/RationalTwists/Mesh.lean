@@ -10,7 +10,7 @@ bottom edge, or a zero of the vertical derivative inside the square.
 The reduction is uniform in the side length and location.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

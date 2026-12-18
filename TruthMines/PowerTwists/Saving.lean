@@ -8,7 +8,7 @@ then pays for the individual support, one k-th of the twist,
 and any prescribed additive constant outside a bounded set.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

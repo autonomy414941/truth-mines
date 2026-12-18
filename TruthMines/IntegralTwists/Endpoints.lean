@@ -9,7 +9,7 @@ Below the root use periodicity. The resulting simultaneous bounds can
 be summed even with a small positive power of m as weight.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

@@ -11,7 +11,7 @@ of the original form. The other error comes from large common divisors
 of the coordinates, which are counted before imposing primitivity.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

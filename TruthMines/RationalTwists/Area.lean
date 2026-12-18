@@ -8,7 +8,7 @@ multiple of X², eventually in X. No compatibility of the approximating
 constants across stages is needed.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

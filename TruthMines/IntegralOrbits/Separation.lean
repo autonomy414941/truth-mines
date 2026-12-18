@@ -8,7 +8,7 @@ the smallest finite root halves to a nonroot. Each branch permutation
 can account for only finitely many of the pairs (x,2x).
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

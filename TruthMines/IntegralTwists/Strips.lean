@@ -9,7 +9,7 @@ each a union of boundedly many parallel lines. We count the integer
 levels before solving the linear equation over the rationals.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

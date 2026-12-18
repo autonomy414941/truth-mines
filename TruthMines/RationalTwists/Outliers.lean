@@ -9,7 +9,7 @@ suffice, at a cost O(X^(31/16)). Inside these cutoffs, the lattice
 estimate applies since y² H² ≤ X³.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

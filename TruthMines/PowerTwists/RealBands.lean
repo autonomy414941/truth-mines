@@ -9,7 +9,7 @@ direction bound also allows a vertical direction. In that case the
 leading coefficient forces a large value, so slope zero suffices.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

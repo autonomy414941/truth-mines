@@ -8,7 +8,7 @@ for odd k. We identify these two signs temporarily. A reflection
 preserving the resulting values has at most one possible centre.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

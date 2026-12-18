@@ -52,27 +52,27 @@ $k\ge2$, including reducible separable polynomials.
 
 ## Proof
 
-1. [Pullback](Pullback.lean) applies a polynomial Belyi construction at
+1. [BelyiDivisors](../Core/NumberTheory/PowerFree/BelyiDivisors.lean) applies a polynomial Belyi construction at
    the roots of $F$. After clearing denominators it gives $P,T\in\mathbb Z[X]$
    and nonzero integers $B,D$ with $F\mid T$,
    $\deg T=1+\deg P\ge2$ and $P(P-D)\mid B T^w$ for some $w$.
 2. Write $Q(y)=|y|/\operatorname{rad}(|y|)$ for $y\ne0$, and $Q(0)=0$.
-   [Projection](Projection.lean) and [Growth](Growth.lean) use the
+   [BelyiDivisors](../Core/NumberTheory/PowerFree/BelyiDivisors.lean) uses the
    primitive reduction of $(P(n),D-P(n),-D)$. A large $Q(F(n))$
    forces the ratio of the product radical to the height to be
    $\ll_F (n+1)/Q(F(n))$ away from a fixed finite set. The cover has bounded multiplicity.
    Apply the [uniform signed count](../Core/NumberTheory/AbcCounting/SignedTriples.lean)
-   to obtain [a bound uniform in $Y>0$](Tails.lean),
+   to obtain a bound uniform in $Y>0$,
    $$
    Y\,\#\{0\le n<N: Q(F(n))\ge Y\}\ll_{F,\epsilon}N^{1+\epsilon}.
    $$
-3. [Moment](Moment.lean) and [Divisibility](Divisibility.lean) turn
+3. [MomentBounds](../Core/NumberTheory/PowerFree/MomentBounds.lean) turns
    this into $\sum_m m^{k-1}D_m(N)\ll_{F,\epsilon}N^{1+\epsilon}$.
    The crucial divisibility is $m^{k-1}\mid Q(F(n))$ whenever
    $F(n)\ne0$ and $m^k\mid F(n)$. Counting complete periods gives
-   matching estimates on [sums of root counts](Residues.lean).
-4. [Distribution](Distribution.lean) splits at $m=N^{1/k}$.
+   matching estimates on [sums of root counts](../Core/NumberTheory/PowerFree/PeriodicCRT.lean).
+4. [PeriodicCRT](../Core/NumberTheory/PowerFree/PeriodicCRT.lean) splits at $m=N^{1/k}$.
    Below the split, sum the incomplete-period errors. Above it, bound
-   both tails with the weighted estimates. [Count](Count.lean) passes
+   both tails with the weighted estimates. [EulerSieve](../Core/NumberTheory/PowerFree/EulerSieve.lean) passes
    from the absolute discrepancy to the Euler product using finite
    inclusion-exclusion and a limit.

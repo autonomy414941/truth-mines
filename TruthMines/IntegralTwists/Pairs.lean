@@ -9,7 +9,7 @@ coordinate. This includes pairs for which the extraction factors
 are equal.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

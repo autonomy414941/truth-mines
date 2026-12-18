@@ -10,7 +10,7 @@ of such values by the total degree. This works for arbitrary k,
 with no dependence on the height of the label.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

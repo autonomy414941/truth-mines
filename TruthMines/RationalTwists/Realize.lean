@@ -8,7 +8,7 @@ The polynomial relation produced by specialization can be used
 on a real grid without changing its zero set on rational points.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

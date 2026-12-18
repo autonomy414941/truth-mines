@@ -14,7 +14,7 @@ points on quadratic twists of a given hyperelliptic curve* (preprint
 numbering). No splitting or local-solubility assumptions are used.
 -/
 
-open Filter Polynomial Real Finset PolynomialPowerFree
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical Topology
 
 noncomputable section

@@ -2,7 +2,7 @@ import TruthMines.UniformSquarefree.First
 
 /-! # Polynomial data for a finite progression -/
 
-open Real Finset SquarefreeBoxes Polynomial PolynomialPowerFree
+open Real Finset SquarefreeBoxes Polynomial TruthMines.Core.NumberTheory.PowerFree
 open scoped Classical
 noncomputable section
 namespace UniformSquarefree
@@ -10,7 +10,7 @@ namespace UniformSquarefree
 def affine (a q : ℕ) : ℤ[X] := C (q : ℤ) * X + C (a : ℤ)
 
 lemma value_affine (a q n : ℕ) : value (affine a q) n = a + q*n := by
-  rw [PolynomialPowerFree.value,affine,eval_add,eval_mul,eval_C,eval_X,eval_C,
+  rw [TruthMines.Core.NumberTheory.PowerFree.value,affine,eval_add,eval_mul,eval_C,eval_X,eval_C,
     ← Nat.cast_mul,← Nat.cast_add,Int.natAbs_natCast,add_comm]
 
 variable {q a : ℕ} {H : ℝ}
