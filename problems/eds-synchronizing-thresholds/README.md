@@ -142,3 +142,35 @@ number of runs or the full D<m case.
 describe a different tail operation: their nonadvancing letter sends
 the tail interior back to a core state rather than fixing it. The
 argument here does not apply to their quadratic lower-bound family.
+
+## From near-maximum depth to a bounded skeleton
+
+**Argument; not Lean or independently reviewed.** In a binary
+0-injective sink automaton, let k=m-D. Complete each nonsink partial
+injection to a permutation, take first return on one representative
+per positive distance, and repair downward jumps by image swaps.
+There are at most k first-return changes and 2k swap-modified origins
+per letter. Exact drops already present are preserved by the repairs.
+An edge with singleton target tier has at least one such drop, so at
+most k distance edges have neither drop label.
+
+Let R count maximal runs of the repaired drop-label sets (including
+the empty set). Retain the sink, nonrepresentatives, run endpoints,
+endpoints of all empty-label edges, and the origins and actual
+destinations of transitions differing from the repaired model. The
+last set has size O(k+1): apart from first-return and repair changes,
+completion can affect only transitions to the sink, whose origins
+lie at distance one. In the repaired model each letter rotates its
+maximal descending interval, with its upward wrap joining retained
+endpoints. Between successive retained representatives, each
+remaining interval is therefore a homogeneous chain: its drop labels
+advance and other letters fix its interior. Any actual transition
+into the interior either advances along this chain or is an interior
+fixed point; exceptional destinations have been retained. Thus the
+true automaton, not merely its quotient, is a homogeneous subdivision
+of a core with O(k+R+1) states and chains.
+
+The preceding subquadratic bound now covers bounded k and bounded R,
+including D<m. This is a bridge across bounded duplication of distance
+tiers, not across an unbounded run count or the general binary EDS
+problem.
