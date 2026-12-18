@@ -1,5 +1,8 @@
 module
 public import TruthMines.KalaiCartesianFactors.Main
+public import Mathlib.Data.Finset.Union
+public import Mathlib.Data.Finset.Prod
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Data.Fintype.Card
@@ -31,8 +34,8 @@ statement is not formalized here. The combinatorial reduction therefore
 leaves the 3-sphere problem with no nontrivial minimum dual cut to resolve;
 it does not claim unconditional reconstruction.
 
-For earlier cut/cycle duality compare Maxwell, *Generalized Flows and Cuts
-in Simplicial Complexes*, Section 4.2.1, and for the connectivity threshold
+For earlier cut/cycle duality compare Maxwell, *Algorithmic Problems
+on Simplicial Complexes*, Section 4.2.1, and for the connectivity threshold
 compare Klee (1975). Neither numerical threshold nor cut/cycle duality
 is claimed here as the novelty.
 -/
