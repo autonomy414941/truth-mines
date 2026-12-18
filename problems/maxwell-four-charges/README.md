@@ -56,6 +56,7 @@ Maxwell (1873), in the Gabrielov–Novikov–Shapiro form: if all critical point
    - So eight positive charges cannot be fourth-order flat. Kintali's nine-atom design appears minimal, and an eight-charge flat-point attack on M⁺(8) ≥ 51 is closed.
 6. **Six positive charges, third-order flat point.** Designs exist (a 4-parameter family). Sampled designs have 0, 4 or 6 remote equilibria (local degree 5, 1 or 3). The total is ≤ 27 + 6 = 33 even if the morsification is fully real, so this is not a credible way past 31.
 7. **Signed four-charge flat points.** About 70 designs of all sign patterns show at most 3 remote equilibria, so 8 + 3 = 11 again. No route to 13 found.
+   - With zero total charge the far field is a dipole, the index at infinity changes, and the parity of N flips. Seven zero-charge flat designs were found, all with sign pattern ++−−, and every one had 0 remote equilibria. That gives at most 8, so this route is closed too.
 8. **Code:** fork branch research/maxwell-four-charge-exact-count, under certificates/maxwell-four-charges/. It contains the 11-point certificate and checker, plus the exploration scripts.
 
 ## Next steps / leads
