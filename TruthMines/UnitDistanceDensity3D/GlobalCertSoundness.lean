@@ -1,6 +1,8 @@
 import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Sinc
+import TruthMines.Core.Verification.TrigHornerSoundness
+import TruthMines.Core.Verification.SignedKernelSoundness
 import TruthMines.UnitDistanceDensity3D.SpectralDual
 import TruthMines.UnitDistanceDensity3D.TrigTaylorChecker
 
@@ -11,7 +13,7 @@ Bridges the pure-`Nat`/`Bool` certificate checks in `TrigTaylorChecker.lean`
 (`checkGlobalData hdr cuts rads tiers = true`) to the real-analytic `ValidRealCut` and
 `dualProfile` structures in `SpectralDual.lean`:
 
-1. Soundness of sign-magnitude `SInt` arithmetic, ceiling division `cdivNat`, list indexing, and
+1. Shared `SInt` real-analytic soundness from `TrigHornerSoundness` / `SignedKernelSoundness` and
    depth-10 binary radix tries (`NatTrie`).
 2. Construction of `ValidRealCut` from each `RawCut` certified by `checkSingleCut` via boolean-mask
    completeness on `{0, 1}^m` and shifted nonnegative integer coordinates.
@@ -26,16 +28,28 @@ set_option autoImplicit false
 
 namespace TruthMines.UnitDistanceDensity3D
 
+open TruthMines.KernelFixedPoint TruthMines.Core.Verification.SignedKernel
+
+@[simp] theorem factNat_eq (k : Nat) : factNat k = k.factorial := by
+  induction k with
+  | zero => rfl
+  | succ k ih => simp [factNat, ih, Nat.factorial_succ]
+
 noncomputable section
 
-/-! ### Normalization bridges for kernel-primitive `Nat` / `Bool` operations -/
+theorem sMinZero_toReal (a : SInt) : (sMinZero a).toReal = min 0 a.toReal := by
+  rcases a with ⟨an, am⟩
+  unfold sMinZero SInt.toReal
+  cases an
+  · simp [sZero]
+  · dsimp
+    have hle : -(am : ℝ) ≤ 0 := neg_nonpos.mpr (Nat.cast_nonneg am)
+    exact (min_eq_right hle).symm
 
-@[simp] theorem nat_add_def (a b : Nat) : Nat.add a b = a + b := rfl
-@[simp] theorem nat_sub_def (a b : Nat) : Nat.sub a b = a - b := rfl
-@[simp] theorem nat_mul_def (a b : Nat) : Nat.mul a b = a * b := rfl
-@[simp] theorem nat_div_def (a b : Nat) : Nat.div a b = a / b := rfl
-@[simp] theorem nat_mod_def (a b : Nat) : Nat.mod a b = a % b := rfl
-@[simp] theorem bool_beq_def (a b : Bool) : Bool.beq a b = (a == b) := rfl
+theorem sSubAbs_toReal (acc z : SInt) :
+    (sSubAbs acc z).toReal = acc.toReal - |z.toReal| := by
+  rw [sSubAbs, sAdd_toReal, abs_sInt_toReal]
+  simp [SInt.toReal, sub_eq_add_neg]
 
 theorem list_mul_sum (c : ℝ) (xs : List ℝ) :
     c * xs.sum = (xs.map fun x => c * x).sum := by
@@ -51,176 +65,6 @@ theorem list_sum_map_sub {α : Type} (f g : α → ℝ) (xs : List α) :
     simp only [List.map_cons, List.sum_cons]
     rw [← ih]
     ring
-
-/-! ### `SInt` and pure-`Nat` helper soundness -/
-
-/-- Real value `(-1)^neg * mag` represented by a sign-magnitude integer `SInt`. -/
-def SInt.toReal (a : SInt) : ℝ :=
-  if a.neg then -(a.mag : ℝ) else (a.mag : ℝ)
-
-@[simp] theorem sZero_toReal : sZero.toReal = 0 := by
-  simp [sZero, SInt.toReal]
-
-@[simp] theorem sOfNat_toReal (n : Nat) : (sOfNat n).toReal = (n : ℝ) := by
-  simp [sOfNat, SInt.toReal]
-
-theorem sSigned_toReal (pos : Bool) (n : Nat) :
-    (sSigned pos n).toReal = if pos then (n : ℝ) else -(n : ℝ) := by
-  cases pos <;> simp [sSigned, SInt.toReal]
-
-@[simp] theorem sNeg_toReal (a : SInt) : (sNeg a).toReal = -a.toReal := by
-  cases ha : a.neg <;> simp [sNeg, SInt.toReal, ha]
-
-@[simp] theorem abs_sInt_toReal (a : SInt) : |a.toReal| = (a.mag : ℝ) := by
-  unfold SInt.toReal
-  cases a.neg <;> simp
-
-theorem sAdd_toReal (a b : SInt) : (sAdd a b).toReal = a.toReal + b.toReal := by
-  rcases a with ⟨an, am⟩
-  rcases b with ⟨bn, bm⟩
-  unfold sAdd SInt.toReal
-  cases an <;> cases bn
-  · simp
-  · by_cases hle : bm ≤ am
-    · have hble : Nat.ble bm am = true := Nat.ble_eq.mpr hle
-      simp only [bool_beq_def, nat_sub_def, hble]
-      dsimp
-      rw [Nat.cast_sub hle]
-      ring
-    · have hble : Nat.ble bm am = false :=
-        Bool.eq_false_iff.mpr (fun h => hle (Nat.ble_eq.mp h))
-      have hle' : am ≤ bm := Nat.le_of_not_le hle
-      simp only [bool_beq_def, nat_sub_def, hble]
-      dsimp
-      rw [Nat.cast_sub hle']
-      ring
-  · by_cases hle : bm ≤ am
-    · have hble : Nat.ble bm am = true := Nat.ble_eq.mpr hle
-      simp only [bool_beq_def, nat_sub_def, hble]
-      dsimp
-      rw [Nat.cast_sub hle]
-      ring
-    · have hble : Nat.ble bm am = false :=
-        Bool.eq_false_iff.mpr (fun h => hle (Nat.ble_eq.mp h))
-      have hle' : am ≤ bm := Nat.le_of_not_le hle
-      simp only [bool_beq_def, nat_sub_def, hble]
-      dsimp
-      rw [Nat.cast_sub hle']
-      ring
-  · simp
-    ring
-
-theorem sMul_toReal (a b : SInt) : (sMul a b).toReal = a.toReal * b.toReal := by
-  rcases a with ⟨an, am⟩
-  rcases b with ⟨bn, bm⟩
-  unfold sMul SInt.toReal
-  cases an <;> cases bn <;> simp
-
-theorem sMulNat_toReal (a : SInt) (n : Nat) : (sMulNat a n).toReal = a.toReal * (n : ℝ) := by
-  rcases a with ⟨an, am⟩
-  unfold sMulNat SInt.toReal
-  cases an <;> simp
-
-theorem nat_div_sub_le_one (m b : Nat) (hb : 1 ≤ b) :
-    0 ≤ (m : ℝ) / (b : ℝ) - ((m / b : Nat) : ℝ) ∧
-      (m : ℝ) / (b : ℝ) - ((m / b : Nat) : ℝ) ≤ 1 := by
-  have hb_pos : (0 : ℝ) < (b : ℝ) := by exact_mod_cast (Nat.pos_of_ne_zero (by omega))
-  have h1 : b * (m / b) ≤ m := Nat.mul_div_le m b
-  have h2 : m ≤ b * (m / b + 1) := le_of_lt (Nat.lt_mul_div_succ m (by omega))
-  have h1r : (b : ℝ) * ((m / b : Nat) : ℝ) ≤ (m : ℝ) := by exact_mod_cast h1
-  have h2r : (m : ℝ) ≤ (b : ℝ) * (((m / b : Nat) : ℝ) + 1) := by exact_mod_cast h2
-  constructor
-  · rw [sub_nonneg, le_div_iff₀ hb_pos]; linarith
-  · rw [sub_le_iff_le_add, div_le_iff₀ hb_pos]; linarith
-
-theorem abs_sTdivNat_sub_div_le (a : SInt) {b : Nat} (hb : 1 ≤ b) :
-    |(sTdivNat a b).toReal - a.toReal / (b : ℝ)| ≤ 1 := by
-  rcases a with ⟨an, am⟩
-  unfold sTdivNat SInt.toReal
-  have ⟨h0, h1⟩ := nat_div_sub_le_one am b hb
-  cases an
-  · simp only [Bool.false_eq_true, ↓reduceIte, nat_div_def]
-    rw [abs_le]; constructor <;> linarith
-  · simp only [↓reduceIte, nat_div_def, neg_div]
-    rw [abs_le]; constructor <;> linarith
-
-theorem sMinZero_toReal (a : SInt) : (sMinZero a).toReal = min 0 a.toReal := by
-  rcases a with ⟨an, am⟩
-  unfold sMinZero SInt.toReal
-  cases an
-  · simp
-  · dsimp
-    have hle : -(am : ℝ) ≤ 0 := neg_nonpos.mpr (Nat.cast_nonneg am)
-    exact (min_eq_right hle).symm
-
-theorem sSubAbs_toReal (acc z : SInt) :
-    (sSubAbs acc z).toReal = acc.toReal - |z.toReal| := by
-  rw [sSubAbs, sAdd_toReal, abs_sInt_toReal]
-  simp [SInt.toReal, sub_eq_add_neg]
-
-theorem sGeNat_sound {a : SInt} {target : Nat} (h : sGeNat a target = true) :
-    (target : ℝ) ≤ a.toReal := by
-  rcases a with ⟨an, am⟩
-  unfold sGeNat SInt.toReal at *
-  cases an
-  · simp only [Bool.false_eq_true, ↓reduceIte, Nat.ble_eq] at h ⊢
-    exact_mod_cast h
-  · simp only [↓reduceIte, Bool.and_eq_true, Nat.beq_eq] at h ⊢
-    rcases h with ⟨rfl, hmag⟩
-    simp [hmag]
-
-theorem cdivNat_ge (a : Nat) {b : Nat} (hb : 1 ≤ b) :
-    (a : ℝ) / (b : ℝ) ≤ (cdivNat a b : ℝ) := by
-  have hb_pos : (0 : ℝ) < (b : ℝ) := by exact_mod_cast (Nat.pos_of_ne_zero (by omega))
-  rw [div_le_iff₀ hb_pos]
-  unfold cdivNat
-  simp only [nat_div_def, nat_add_def, nat_sub_def]
-  have hmod : (a + (b - 1)) % b < b := Nat.mod_lt _ (by omega)
-  have hdiv : b * ((a + (b - 1)) / b) + (a + (b - 1)) % b = a + (b - 1) :=
-    Nat.div_add_mod (a + (b - 1)) b
-  have hle : a ≤ b * ((a + (b - 1)) / b) := by omega
-  have hler : (a : ℝ) ≤ (b : ℝ) * (((a + (b - 1)) / b : Nat) : ℝ) := by exact_mod_cast hle
-  linarith
-
-@[simp] theorem powNat_eq (base k : Nat) : powNat base k = base ^ k := by
-  induction k with
-  | zero => rfl
-  | succ k ih => simp [powNat, ih, Nat.pow_succ, Nat.mul_comm]
-
-@[simp] theorem factNat_eq (k : Nat) : factNat k = k.factorial := by
-  induction k with
-  | zero => rfl
-  | succ k ih => simp [factNat, ih, Nat.factorial_succ]
-
-theorem listLenNat_eq {α : Type} (xs : List α) (acc : Nat) :
-    listLenNat xs acc = xs.length + acc := by
-  induction xs generalizing acc with
-  | nil => simp [listLenNat]
-  | cons _ rest ih =>
-    simp only [listLenNat, nat_add_def, ih, List.length_cons]
-    omega
-
-theorem listNthNat_eq {α : Type} (xs : List α) (cur target : Nat) :
-    listNthNat xs cur target = if cur ≤ target then xs[target - cur]? else none := by
-  induction xs generalizing cur with
-  | nil => simp [listNthNat]
-  | cons x rest ih =>
-    unfold listNthNat
-    simp only [Nat.beq_eq, nat_add_def]
-    by_cases hct : cur = target
-    · subst hct; simp
-    · simp only [hct, ↓reduceIte, ih]
-      by_cases hle : cur ≤ target
-      · have hle1 : cur + 1 ≤ target := by omega
-        have hsub : target - cur = (target - (cur + 1)) + 1 := by omega
-        simp [hle, hle1, hsub]
-      · have hle1 : ¬(cur + 1 ≤ target) := by omega
-        simp [hle, hle1]
-
-@[simp] theorem listNthNat_zero {α : Type} (xs : List α) (target : Nat) :
-    listNthNat xs 0 target = xs[target]? := by
-  rw [listNthNat_eq]
-  simp
 
 /-! ### `NatTrie` lookup and accumulation soundness -/
 
@@ -273,7 +117,7 @@ theorem trieGet_trieSet_ne {α : Type} :
     split_ifs with hi
     · subst hi
       have hj : ¬(j = 0) := fun h => hne h.symm
-      cases t <;> simp [trieGet, Nat.beq_eq, hj]
+      cases t <;> simp [trieGet, hj]
     · rfl
   | d + 1, i, j, hne, v, t => by
     cases t with
@@ -628,13 +472,8 @@ theorem sumWe0Drop_eq (rs : List RadiusEntry) :
       List.sum_cons]
 
 theorem sumWe0DropAfter_eq (rs : List RadiusEntry) (skip : Nat) :
-    sumWe0DropAfter rs skip = sumWe0Drop (rs.drop skip) := by
-  induction rs generalizing skip with
-  | nil => simp [sumWe0DropAfter, sumWe0Drop]
-  | cons r rest ih =>
-    cases skip with
-    | zero => simp [sumWe0DropAfter, sumWe0Drop]
-    | succ k => simp [sumWe0DropAfter, ih]
+    sumWe0DropAfter rs skip = sumWe0Drop (rs.drop skip) :=
+  rfl
 
 theorem sumWr10Take_eq (rs : List RadiusEntry) (rem : Nat) :
     (sumWr10Take rs rem : ℝ) = ((rs.take rem).map fun r => (r.wr10Ub : ℝ)).sum := by
@@ -935,7 +774,9 @@ theorem checkCutEntriesGeom_sound {arity divisor : Nat} (hdiv : 1 ≤ divisor)
   | nil => intro _ hm; simp at hm
   | cons e rest ih =>
     unfold checkCutEntriesGeom at hgeom
-    simp only [Bool.and_eq_true, Nat.ble_eq, nat_add_def, listNthNat_zero] at hgeom
+    have hnth : ∀ (i : Nat), listNthNat pts 0 i = pts[i]? := fun i => by
+      simpa using listNthNat_eq_getElem?_sub pts 0 i (Nat.zero_le i)
+    simp only [Bool.and_eq_true, Nat.ble_eq, nat_add_def, hnth] at hgeom
     rcases hgeom with ⟨⟨⟨hij, hja⟩, hokG⟩, hrestG⟩
     have hi_lt : e.i < pts.length := by omega
     have hj_lt : e.j < pts.length := by omega
@@ -1007,7 +848,7 @@ def rawCutToValidRealCut {rads : List RadiusEntry} (hlen : rads.length ≤ 2 ^ T
   have hdiv : 1 ≤ c.divisor := Nat.ble_eq.mp hdivB
   have hpts : c.pts.length = c.arity := by
     have := Nat.beq_eq.mp hptsB
-    rw [listLenNat_eq, Nat.add_zero] at this
+    rw [listLenNat_eq_length_add, Nat.add_zero] at this
     exact this
   have hgeomS := checkCutEntriesGeom_sound hdiv hpts hlen hrads hgeom
   refine
@@ -1074,7 +915,7 @@ theorem rawCutToValidRealCut_weight_response {rads : List RadiusEntry}
   have hdiv : 1 ≤ c.divisor := Nat.ble_eq.mp hdivB
   have hpts : c.pts.length = c.arity := by
     have := Nat.beq_eq.mp hptsB
-    rw [listLenNat_eq, Nat.add_zero] at this
+    rw [listLenNat_eq_length_add, Nat.add_zero] at this
     exact this
   have hgeomS := checkCutEntriesGeom_sound hdiv hpts hlen hrads hgeom
   have hidx : ∀ e ∈ c.entries, e.i < c.arity ∧ e.j < c.arity := by
@@ -1243,7 +1084,7 @@ theorem cuts_response_eq_partition {rads : List RadiusEntry}
         unfold checkSingleCut at hc; simp only [Bool.and_eq_true] at hc
         exact ⟨hc.1.1.1.2, hc.1.1.2, hc.2⟩
       have hpts : c.pts.length = c.arity := by
-        have := Nat.beq_eq.mp hc_u.2.1; rw [listLenNat_eq, Nat.add_zero] at this; exact this
+        have := Nat.beq_eq.mp hc_u.2.1; rw [listLenNat_eq_length_add, Nat.add_zero] at this; exact this
       intro e he
       obtain ⟨_, _, _, h2, _⟩ :=
         checkCutEntriesGeom_sound (Nat.ble_eq.mp hc_u.1) hpts hlen hrads hc_u.2.2 e he
@@ -1365,7 +1206,7 @@ theorem dualProfile_eq_radialSum {hdr : GlobalCertHeader} {cuts : List RawCut}
   rcases hg with ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨hokLen, hokZ⟩, hokUnit⟩, hokAgg⟩, hokCuts⟩, hokRads⟩, _⟩, _⟩, _⟩, _⟩, _⟩
   have hlen1 : rads.length + 1 ≤ 2 ^ TRIE_DEPTH := by
     have := Nat.ble_eq.mp hokLen
-    rw [listLenNat_eq, Nat.add_zero, nat_add_def, powNat_eq] at this
+    rw [listLenNat_eq_length_add, Nat.add_zero, nat_add_def, powNat_eq] at this
     exact this
   have hlen : rads.length ≤ 2 ^ TRIE_DEPTH := by omega
   have hrads := checkAllRadii_sound hokRads
@@ -1556,7 +1397,7 @@ theorem checkGlobalData_master {hdr : GlobalCertHeader} {cuts : List RawCut}
     ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨_, _⟩, _⟩, _⟩, _⟩, hokRads⟩, hokTiers⟩, hokH0⟩, hokOrigin⟩, hokBS⟩, hokTail⟩
   have hrads := checkAllRadii_sound hokRads
   have htiers : ∀ ts ∈ tiers, checkTierSpec rads.length rads ts = true := by
-    rw [listLenNat_eq, Nat.add_zero] at hokTiers
+    rw [listLenNat_eq_length_add, Nat.add_zero] at hokTiers
     exact checkAllTiers_mem hokTiers
   have hW : (0 : ℝ) < (W_DEN : ℝ) := by unfold W_DEN; positivity
   have hBW : (0 : ℝ) < (B_W : ℝ) := by unfold B_W; positivity

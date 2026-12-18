@@ -96,10 +96,10 @@ $m_1(\mathbb{R}^3) < 1/7$ stays open in `Questions.lean`.
 - `GlobalCertSoundness.lean` — Proves `checkGlobalData_master`, constructing certified
   `ValidRealCut` witnesses, exact radial sine/cosine decompositions of `(B_W : ℝ) * t * H(t)`, and
   analytic positivity at `t = 0`, `t ∈ (0, 1/4]`, and `t ≥ 10432`.
-- `TrigHornerSoundness.lean` — Proves the 20-digit enclosure of `π / 2` from
-  `Mathlib.Analysis.Real.Pi.Bounds` (`pi_gt_d20` / `pi_lt_d20`), quadrant-reduction + Horner
-  polynomial soundness `evalSinCosNat_sound` (`≤ 5` ulp at scale `2^31`), and degree-9 Lagrange
-  Taylor remainder bounds `abs_sin_taylor10_sub_le` and `abs_tCos_taylor10_sub_le`.
+- `TrigHornerSoundness.lean` — Specializes the shared 20-digit `π / 2` enclosure, quadrant-reduced
+  `2^31`-scale Horner trigonometric soundness (`evalSinCosNat_sound`, `≤ 5` ulp), and generic
+  Lagrange Taylor remainder bounds from `TruthMines.Core.Verification.TrigHornerSoundness` to the
+  degree-9 3D macro-block bounds `abs_sin_taylor10_sub_le` and `abs_tCos_taylor10_sub_le`.
 - `TrigTaylorSoundness.lean` — Proves `taylorShiftPoly10_eval`, `polyLowerBoundUnit_le`,
   `checkSubdivCells_sound`, `buildBlockPolyAndErr_sound`, `checkMacroBlock_sound`,
   `checkBlockChain_sound`, and `dualProfile_valid_of_global_and_chain`.
