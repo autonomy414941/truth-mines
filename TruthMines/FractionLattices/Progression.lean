@@ -7,7 +7,7 @@ Codenotti–Gerace–Resta and Donahue families. -/
 
 noncomputable section
 
-open SimpleGraph TruthMines.ShannonCapacitySevenCycle
+open SimpleGraph TruthMines.Core.Combinatorics
 namespace TruthMines.FractionLattices
 
 private theorem fifth_count (j : ℕ) :

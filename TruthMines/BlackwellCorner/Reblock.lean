@@ -18,6 +18,7 @@ namespace TruthMines.BMC.Corner
 
 open Finset Filter Real
 open scoped Classical
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 
 namespace Blocks
 

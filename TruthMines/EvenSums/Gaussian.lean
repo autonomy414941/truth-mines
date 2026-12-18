@@ -1,8 +1,7 @@
 module
 
 public import TruthMines.EvenSums.Variance
-public import TruthMines.EvenSums.Colors
-public import TruthMines.EvenSums.Absorb
+public import TruthMines.Core.InformationTheory.SubsetSumPacking
 
 /-!
 # Packing the suffix differences with a product of discrete Gaussian weights
@@ -16,6 +15,7 @@ namespace TruthMines.EvenSums
 
 open Finset Function Real
 open scoped Classical
+open TruthMines.Core.InformationTheory.SubsetSum
 
 variable {A : Type} [Fintype A] {a b s : ℕ} {t : ℝ}
 

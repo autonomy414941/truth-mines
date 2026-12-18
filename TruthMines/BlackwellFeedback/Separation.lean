@@ -20,6 +20,7 @@ namespace TruthMines.BMC.Feedback
 
 open Finset Filter Real
 open scoped Classical
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 variable {A B : Type} {n : ℕ}
 
 def NoFeedback (u : A → Word Bool n) (v : B → Word Bool n) : Prop :=

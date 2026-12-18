@@ -1,4 +1,5 @@
 import TruthMines.CycleSeparation.Orthogonal
+import Mathlib.Combinatorics.SimpleGraph.CycleGraph
 import TruthMines.CircularTheta.Angles
 import Mathlib.Tactic.Ring
 import Mathlib.Tactic.Linarith
@@ -14,7 +15,7 @@ noncomputable section
 
 open Finset SimpleGraph Real
 open scoped Classical
-open TruthMines.ShannonCapacitySevenCycle
+open TruthMines.Core.Combinatorics
 namespace TruthMines.CycleSeparation
 
 open TruthMines.CircularTheta

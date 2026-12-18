@@ -6,7 +6,7 @@ minimum over a sufficiently long finite prefix. -/
 
 noncomputable section
 
-open Finset TruthMines.ShannonCapacitySevenCycle
+open Finset TruthMines.Core.Combinatorics
 namespace TruthMines.OddCycleCapacity
 
 variable {k d : ℕ} {z : ℝ}

@@ -20,6 +20,7 @@ open Finset Filter Real
 open scoped Classical
 
 open Feedback
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 
 variable {K t n l a D : ℕ} {r : ℝ}
 

@@ -1,5 +1,5 @@
 import TruthMines.Switching.Bound
-import TruthMines.ShannonCapacitySevenCycle.StrongProductCapacity
+import TruthMines.Core.Combinatorics.StrongProductCapacity
 
 /-!
 # Failure of the Shannon OR-capacity product rule at exactly six
@@ -12,7 +12,7 @@ noncomputable section
 
 open scoped Classical
 open Finset SimpleGraph
-open TruthMines.ShannonCapacitySevenCycle TruthMines.HaemersProduct
+open TruthMines.Core.Combinatorics TruthMines.HaemersProduct
 namespace TruthMines.Switching
 
 variable {V I : Type} [Fintype V] [Fintype I] {G : SimpleGraph V} {n : ℕ}

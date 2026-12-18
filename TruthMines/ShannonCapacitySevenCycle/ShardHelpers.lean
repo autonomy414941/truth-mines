@@ -16,6 +16,8 @@ set_option autoImplicit false
 
 namespace TruthMines.ShannonCapacitySevenCycle
 
+open TruthMines.Core.Combinatorics
+
 noncomputable section
 
 /-! ## 1. Positional `baseEval` Polynomial Representation for `spreadFull` and `transEight` -/

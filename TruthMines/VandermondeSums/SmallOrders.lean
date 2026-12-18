@@ -16,7 +16,7 @@ namespace TruthMines.VandermondeSums
 open Finset Function Real
 open scoped Classical
 
-open EvenSums OddSums TruthMines.Core.InformationTheory TruthMines.Core.InformationTheory.Grid
+open TruthMines.Core.InformationTheory.SubsetSum TruthMines.Core.InformationTheory TruthMines.Core.InformationTheory.Grid
 
 private theorem base_vals :
     base 2 = 8 / 3 ∧ base 3 = 16 / 5 ∧ base 4 = 128 / 35 ∧

@@ -16,7 +16,7 @@ namespace TruthMines.FourGap
 open Finset Function Real
 open scoped Classical
 
-open EvenSums TripleGap
+open TruthMines.Core.InformationTheory.SubsetSum TripleGap
 
 variable {A : Type} {a b : ℕ}
 

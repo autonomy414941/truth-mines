@@ -30,6 +30,8 @@ set_option autoImplicit false
 
 namespace TruthMines.ShannonCapacitySevenCycle
 
+open TruthMines.Core.Combinatorics
+
 /-! ## Settled questions -/
 
 /-- **Cross-Decomposition Lower Bound for the Shannon Capacity of the Seven-Cycle**:

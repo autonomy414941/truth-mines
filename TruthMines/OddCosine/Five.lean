@@ -14,7 +14,7 @@ noncomputable section
 namespace TruthMines.OddCosine
 
 open Real
-open EvenSums OddSums TruthMines.Core.InformationTheory TruthMines.Core.InformationTheory.Grid
+open TruthMines.Core.InformationTheory.SubsetSum TruthMines.Core.InformationTheory TruthMines.Core.InformationTheory.Grid
 
 private theorem sqrt_five_bounds : 2.2360679774 < √5 ∧ √5 < 2.2360679776 := by
   constructor

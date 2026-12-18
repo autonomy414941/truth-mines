@@ -2,7 +2,7 @@ module
 
 public import TruthMines.FourGap.Budget
 public import TruthMines.TripleGap.Repeats
-public import TruthMines.EvenSums.Colors
+public import TruthMines.Core.InformationTheory.SubsetSumPacking
 
 /-!
 # An upper bound on the fourth moment from four-subset-sum uniqueness
@@ -17,7 +17,7 @@ namespace TruthMines.FourGap
 open Finset Function Real
 open scoped Classical
 
-open EvenSums TripleGap
+open TruthMines.Core.InformationTheory.SubsetSum TripleGap
 
 variable {A : Type} [Fintype A] {a b : ℕ}
 

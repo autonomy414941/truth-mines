@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.BlackwellPerfect.Budget
-public import TruthMines.BinaryMultiplyingChannel.Protocol
 
 /-!
 # An overlap bound for each individual left message
@@ -22,7 +21,8 @@ namespace TruthMines.BMC.Moments
 open Finset Filter Real
 open scoped Classical
 
-open Converse (freq freq_nonneg freq_le sum_bits sum_parts part group extend group_extend)
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.History
 open TruthMines.BMC.Perfect (advance PowerBudget power_stop power_step)
 
 open TruthMines.BMC.Perfect (Fraction prob prob_nonneg listen)

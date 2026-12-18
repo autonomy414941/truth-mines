@@ -18,6 +18,8 @@ noncomputable section
 namespace TruthMines.BMC
 
 open Finset Filter Real Topology
+open TruthMines.Core.InformationTheory.UniformAverage
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 
 theorem ln2_pos : 0 < log 2 := log_pos (by norm_num)
 

@@ -15,7 +15,7 @@ namespace TruthMines.OddCosine
 open Finset Function Real
 open scoped Classical
 
-open EvenSums OddSums
+open TruthMines.Core.InformationTheory.SubsetSum
 
 def outer (s n : ℕ) : ℕ :=
   if n + 2 = s ∨ n = s + 1 then 1 else 0

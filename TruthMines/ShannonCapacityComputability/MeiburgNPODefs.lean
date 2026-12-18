@@ -1,4 +1,4 @@
-import TruthMines.ShannonCapacitySevenCycle.StrongProductCapacity
+import TruthMines.Core.Combinatorics.StrongProductCapacity
 import Mathlib.Analysis.InnerProductSpace.Positive
 import Mathlib.Analysis.InnerProductSpace.l2Space
 
@@ -30,7 +30,7 @@ set_option autoImplicit false
 
 namespace TruthMines.ShannonCapacityComputability
 
-open SimpleGraph ContinuousLinearMap InnerProductSpace TruthMines.ShannonCapacitySevenCycle
+open SimpleGraph ContinuousLinearMap InnerProductSpace TruthMines.Core.Combinatorics
 open scoped ComplexConjugate
 
 noncomputable section

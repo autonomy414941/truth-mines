@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.OddSums.Rate
+public import TruthMines.Core.InformationTheory.SubsetSumPacking
+public import Mathlib.Algebra.BigOperators.Field
 
 /-!
 # Discrete cosine phase distributions with compactly supported kernels
@@ -15,7 +16,7 @@ namespace TruthMines.OddCosine
 open Finset Function Real
 open scoped Classical ComplexConjugate
 
-open EvenSums OddSums
+open TruthMines.Core.InformationTheory.SubsetSum
 
 abbrev Mode (s : ℕ) := Fin (s + 2)
 

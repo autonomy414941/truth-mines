@@ -20,6 +20,7 @@ namespace TruthMines.BMC.Pulse
 
 open Finset Filter Real
 open scoped Classical
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 variable {k : ℕ} (h : Large k)
 
 include h

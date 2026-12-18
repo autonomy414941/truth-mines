@@ -1,4 +1,5 @@
 import TruthMines.ShannonCapacityComputability.FiniteTensorSoundness
+import Mathlib.Combinatorics.SimpleGraph.CycleGraph
 
 /-!
 # Model-Fidelity Analysis of the Literal Section 6.2 Mixed Positivity Formula `0 ≤ U_{g,0} U_{0,g}† ≤ 1`
@@ -39,7 +40,7 @@ set_option autoImplicit false
 
 namespace TruthMines.ShannonCapacityComputability
 
-open SimpleGraph ContinuousLinearMap InnerProductSpace RCLike TruthMines.ShannonCapacitySevenCycle
+open SimpleGraph ContinuousLinearMap InnerProductSpace RCLike TruthMines.Core.Combinatorics
 open scoped ComplexConjugate
 
 noncomputable section

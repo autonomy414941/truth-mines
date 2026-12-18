@@ -19,6 +19,7 @@ namespace TruthMines.BMC.Corner.Interleave
 
 open Finset Filter Real
 open scoped Classical
+open TruthMines.Core.InformationTheory.UniformAverage
 
 def gapGain := 2 * ent 9 6 / 21 - toll
 

@@ -51,7 +51,7 @@ for every `m ≥ 1` and proves exact auxiliary-factor multiplicativity on the Gr
 namespace TruthMines.ShannonCapacityComputability
 
 open SimpleGraph BigOperators
-open TruthMines.ShannonCapacitySevenCycle
+open TruthMines.Core.Combinatorics
 
 section GrotzschPolynomialShift
 

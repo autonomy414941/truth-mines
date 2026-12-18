@@ -20,6 +20,7 @@ namespace TruthMines.BMC.Corner.Interleave
 
 open Finset Filter Real
 open scoped Classical
+open TruthMines.Core.InformationTheory.UniformAverage
 
 private abbrev Root := Opening.Rect Hub Thin Big Unit
 

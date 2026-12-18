@@ -1,8 +1,6 @@
 module
 
-public import TruthMines.EvenSums.Lower
 public import TruthMines.EvenSums.Gaussian
-public import Mathlib.Data.Nat.Choose.Bounds
 
 /-!
 # A finite two-block inequality for every even subset size
@@ -16,13 +14,9 @@ namespace TruthMines.EvenSums
 
 open Finset Function Real
 open scoped Classical
+open TruthMines.Core.InformationTheory.SubsetSum
 
 variable {A : Type} [Fintype A] {a b s : ℕ} {t : ℝ}
-
-theorem base_gt (hs : 2 ≤ s) : 1 < base s := by
-  apply (one_lt_div (Nat.cast_pos.mpr (Nat.choose_pos (by omega)) :
-    0 < ((2*s).choose s : ℝ))).mpr
-  exact_mod_cast Nat.choose_lt_two_pow (2*s) s (by omega)
 
 theorem mass_ge (s : ℕ) (ht : 0 ≤ t) : 1 ≤ mass s t := by
   let i : Grid s := ⟨s,by omega⟩
@@ -31,8 +25,6 @@ theorem mass_ge (s : ℕ) (ht : 0 ≤ t) : 1 ≤ mass s t := by
   simp only [i, weight, sub_self, ne_eq, OfNat.ofNat_ne_zero, not_false_eq_true,
     zero_pow, sub_zero, one_le_exp_iff]
   positivity
-
-theorem labels_nonneg (s : ℕ) : 0 ≤ labels s := Nat.cast_nonneg _
 
 theorem positive_root {x y z d : ℝ} (hd : 0 ≤ d) (hy : 0 ≤ y) (hz : 0 ≤ z)
     (h : x^2 ≤ d * (y + z * x)) : x ≤ y + d * (1 + z) := by

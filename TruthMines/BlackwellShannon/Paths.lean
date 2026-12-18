@@ -2,7 +2,6 @@ module
 
 public import TruthMines.BlackwellShannon.Weights
 public import TruthMines.BlackwellShannon.Moments
-public import TruthMines.BinaryMultiplyingChannel.Protocol
 
 /-!
 # An overlap bound for each individual left message
@@ -23,7 +22,8 @@ namespace TruthMines.BMC.Asymmetric
 open Finset Filter Real
 open scoped Classical
 
-open Converse (group)
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.History
 open TruthMines.BMC.Perfect (PowerBudget)
 
 variable {A B J : Type}

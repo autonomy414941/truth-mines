@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.BinaryMultiplyingChannel.Protocol
+public import TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 
 /-!
 # A deterministic coloring with uniformly short lists

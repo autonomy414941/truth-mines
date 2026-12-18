@@ -1,11 +1,12 @@
 import TruthMines.FractionLattices.Rounding
-import TruthMines.ShannonCapacitySevenCycle.StrongProductCapacity
+import Mathlib.Combinatorics.SimpleGraph.CycleGraph
+import TruthMines.Core.Combinatorics.StrongProductCapacity
 import Mathlib.Tactic.Ring
 
 noncomputable section
 
 open Finset SimpleGraph
-open TruthMines.ShannonCapacitySevenCycle
+open TruthMines.Core.Combinatorics
 open scoped Classical
 namespace TruthMines.FractionLattices
 

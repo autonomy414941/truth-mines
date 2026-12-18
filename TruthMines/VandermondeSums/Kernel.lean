@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.EvenSums.Lower
+public import TruthMines.Core.InformationTheory.SubsetSumFourier
 
 /-!
 # Multi-band binomial suffix kernels on a discrete phase grid
@@ -20,7 +20,7 @@ namespace TruthMines.VandermondeSums
 open Finset Function Real
 open scoped Classical ComplexConjugate
 
-open EvenSums
+open TruthMines.Core.InformationTheory.SubsetSum
 
 /-- Nonnegative discrete phase weights of order `m` on `Grid (s + m)`. -/
 def vProb (s m : ℕ) (j : Grid (s + m)) : ℝ :=

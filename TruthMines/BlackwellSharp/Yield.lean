@@ -21,6 +21,7 @@ open Finset Filter Real
 open scoped Classical
 
 open Pairs Shares
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 
 def front (q x : ℝ) := q * ent 1 x / (1 + q*x)
 

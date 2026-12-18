@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.OddSums.Rate
+public import TruthMines.Core.InformationTheory.SubsetSumPacking
 
 /-!
 # A conjugate pair of phases at angle π/4
@@ -15,7 +15,7 @@ namespace TruthMines.TripleGap
 open Finset Function Real
 open scoped Classical
 
-open EvenSums OddSums
+open TruthMines.Core.InformationTheory.SubsetSum
 
 open scoped ComplexConjugate
 

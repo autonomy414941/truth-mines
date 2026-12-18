@@ -19,6 +19,7 @@ namespace TruthMines.BMC.Feedback
 
 open Finset Filter Real
 open scoped Classical
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 
 theorem Realized.achievable {r : ℝ} (h : Realized r) : ZeroErrorAchievable r := by
   obtain ⟨l,a,hl,ha,hr,hx⟩ := h

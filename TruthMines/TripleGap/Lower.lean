@@ -15,22 +15,22 @@ namespace TruthMines.TripleGap
 open Finset Function Real
 open scoped Classical
 
-open EvenSums OddSums
+open TruthMines.Core.InformationTheory.SubsetSum
 
 variable {A : Type} {a b : ℕ}
 
 theorem flip_value (m : Word b) (g : A → Word b) (u : Quad A) :
-    value (EvenSums.flip m g) u = value g u := by
+    value (Core.InformationTheory.SubsetSum.flip m g) u = value g u := by
   apply prod_congr rfl
   intro i _
   cases h : m i
-  · simp [row, EvenSums.flip, h]
-  · have he (d : Bool) : row (EvenSums.flip m g) u d i + row g u d i = 2 := by
+  · simp [row, Core.InformationTheory.SubsetSum.flip, h]
+  · have he (d : Bool) : row (Core.InformationTheory.SubsetSum.flip m g) u d i + row g u d i = 2 := by
       unfold row
       rw [← sum_add_distrib]
       refine (sum_congr rfl (g := fun _ ↦ 1) ?_).trans (by simp)
       intro j _
-      simp only [EvenSums.flip, h, ite_true]
+      simp only [Core.InformationTheory.SubsetSum.flip, h, ite_true]
       cases g (u (d,j)) i <;> decide
     have := he true
     have := he false
@@ -40,17 +40,17 @@ theorem flip_value (m : Word b) (g : A → Word b) (u : Quad A) :
 variable [Fintype A]
 
 theorem flip_Q (m : Word b) (f : A → Word a) (g : A → Word b) :
-    Q f (EvenSums.flip m g) = Q f g := by simp [Q, flip_value]
+    Q f (Core.InformationTheory.SubsetSum.flip m g) = Q f g := by simp [Q, flip_value]
 
 theorem sum_signal (f : A → Word a) (g : A → Word b) (p : Probe a b) :
-    ∑ m : Word b, signal f (EvenSums.flip m g) p = amp f p.1 * ∏ i, (rotor (p.2 i)+1) := by
+    ∑ m : Word b, signal f (Core.InformationTheory.SubsetSum.flip m g) p = amp f p.1 * ∏ i, (rotor (p.2 i)+1) := by
   unfold signal wave amp
   rw [sum_comm, sum_mul]
   apply sum_congr rfl
   intro x _
   rw [← mul_sum]
   congr 1
-  unfold spinChar EvenSums.flip
+  unfold spinChar Core.InformationTheory.SubsetSum.flip
   rw [← Fintype.prod_sum (fun i (d : Bool) ↦
     rotor (p.2 i) ^ (if d then !(g x i) else g x i).toNat)]
   apply prod_congr rfl
@@ -62,7 +62,7 @@ theorem energy_weight (f : A → Word a) (g : A → Word b) :
     gamma^b * energy 2 f ≤ Q f g := by
   have hc : (Fintype.card (Word b) : ℝ) = 2^b := by simp [Word]
   have hi := sum_le_sum (s := (univ : Finset (Probe a b))) (fun p _ ↦
-    moment_jensen (fun m ↦ signal f (EvenSums.flip m g) p) 4)
+    moment_jensen (fun m ↦ signal f (Core.InformationTheory.SubsetSum.flip m g) p) 4)
   simp_rw [← mul_sum, sum_signal, norm_mul, norm_prod, mul_pow, ← prod_pow, rotor_four,
     prod_const, card_univ, Fintype.card_fin] at hi
   rw [sum_comm, Fintype.sum_prod_type] at hi

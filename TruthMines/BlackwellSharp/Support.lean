@@ -24,6 +24,8 @@ open Finset Filter Real
 open scoped Classical
 
 open Converse
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel.History
 
 structure Support (ν L C : ℝ) where
   left : Loss

@@ -23,6 +23,7 @@ open scoped Classical
 namespace Second
 
 open Lists Tags
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 
 variable {k r : ℕ} (h : Fin (k+1))
 

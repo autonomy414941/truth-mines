@@ -21,6 +21,8 @@ open Finset Filter Real
 open scoped Classical
 
 open Sharp
+open TruthMines.Core.InformationTheory.UniformAverage
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 
 variable {Ω X Y I : Type} [Fintype Ω] [Fintype X] [Fintype Y]
   {x : Ω → X} {y : Ω → Y} {c : Ω → ℝ}

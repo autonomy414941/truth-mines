@@ -16,7 +16,7 @@ namespace TruthMines.CompositionVandermonde
 open Finset Function Real
 open scoped Classical ComplexConjugate
 
-open TruthMines.EvenSums TruthMines.Composition
+open TruthMines.Core.InformationTheory.SubsetSum TruthMines.Composition
 
 abbrev CProbe (q s m a b : ℕ) := Points s (a * q) × (Fin b → QGrid q (s + m))
 

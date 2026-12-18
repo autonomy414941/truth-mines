@@ -19,6 +19,7 @@ namespace TruthMines.BMC.Pulse
 
 open Finset Filter Real
 open scoped Classical
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 variable {A B : Type} {L r t n : ℕ}
 
 abbrev Payload (L r t : ℕ) := (Fin L → Letter t) × (Fin t → Letter r)

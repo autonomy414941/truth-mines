@@ -6,7 +6,7 @@ import TruthMines.OddCycleCapacity.Pattern
 noncomputable section
 
 open scoped Classical
-open Finset SimpleGraph TruthMines.ShannonCapacitySevenCycle
+open Finset SimpleGraph TruthMines.Core.Combinatorics
 namespace TruthMines.OddCycleCapacity
 
 abbrev graph (k : ℕ) := (cycleGraph (2*k+1))ᶜ

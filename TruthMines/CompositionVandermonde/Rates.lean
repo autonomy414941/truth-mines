@@ -2,8 +2,7 @@ module
 
 public import TruthMines.CompositionVandermonde.Moments
 public import TruthMines.Composition.Histograms
-public import TruthMines.EvenSums.Finite
-public import TruthMines.OddSums.Packing
+public import TruthMines.Core.InformationTheory.SubsetSumPacking
 public import TruthMines.BinarySidon.Typical
 
 /-!
@@ -19,7 +18,7 @@ namespace TruthMines.CompositionVandermonde
 open Finset Function Real Filter
 open scoped Classical
 
-open TruthMines.EvenSums TruthMines.OddSums TruthMines.Composition
+open TruthMines.Core.InformationTheory.SubsetSum TruthMines.Composition
 
 theorem inverseChance_pos {q : ℕ} (hq : 2 ≤ q) (k : ℕ) :
     0 < inverseChance q k := by
@@ -368,34 +367,6 @@ theorem CQ_even_upper {q s m a b : ℕ} (hq : 2 ≤ q) (hs : 1 ≤ s) {A : Type}
     unfold simple bad CQ
     exact sum_filter_add_sum_filter_not (hits s (expand f)) Injective (cValue q s m g)
   linarith
-
-private theorem digit_add_bit_eq_delta {s n : ℕ} {A : Type} (j : Slots s)
-    (w : A → Word n) (u : Tuple s A) (idx : Fin n) :
-    (digit j w u idx).val + bit j.1 (w (u j) idx) = (delta w u idx).val := by
-  have hadd : (digit j w u idx).val + bit j.1 (w (u j) idx) =
-      ∑ i : Slots s, bit i.1 (w (u i) idx) := by
-    unfold digit
-    exact sum_erase_add univ (fun i ↦ bit i.1 (w (u i) idx)) (mem_univ j)
-  have htrue : (∑ l : Fin s, bit true (w (u (true, l)) idx)) = row w u true idx := by
-    unfold row bit
-    apply sum_congr rfl
-    intro l _
-    cases w (u (true, l)) idx <;> rfl
-  have hfalse : (∑ l : Fin s, bit false (w (u (false, l)) idx)) + row w u false idx = s := by
-    unfold row
-    rw [← sum_add_distrib]
-    refine (sum_congr rfl (g := fun _ ↦ 1) ?_).trans (by simp)
-    intro l _
-    unfold bit
-    cases w (u (false, l)) idx <;> decide
-  have hsum : (∑ i : Slots s, bit i.1 (w (u i) idx)) + row w u false idx =
-      row w u true idx + s := by
-    rw [Fintype.sum_prod_type, Fintype.sum_bool]
-    dsimp
-    omega
-  have hr := row_le w u false idx
-  simp only [delta]
-  omega
 
 /-- Every `Separates (2 * s - 1) f` code induces `OddSums.Shared s` on any prefix/suffix split. -/
 theorem separates_odd_shared {q s a b : ℕ} {A : Type} {f : A → Column q (a + b)}

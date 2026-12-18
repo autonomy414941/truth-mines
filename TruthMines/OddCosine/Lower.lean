@@ -15,23 +15,23 @@ namespace TruthMines.OddCosine
 open Finset Real
 open scoped Classical
 
-open EvenSums OddSums
+open TruthMines.Core.InformationTheory.SubsetSum
 
 variable {A : Type} {a b : ℕ}
 
 theorem flip_value (s : ℕ) (m : Word b) (g : A → Word b) (u : Tuple s A) :
-    value s (EvenSums.flip m g) u = value s g u := by
+    value s (Core.InformationTheory.SubsetSum.flip m g) u = value s g u := by
   unfold value
   apply prod_congr rfl
   intro k _
   cases hm : m k
-  · simp [row, EvenSums.flip, hm]
-  · have hsum (d : Bool) : row (EvenSums.flip m g) u d k + row g u d k = s := by
+  · simp [row, Core.InformationTheory.SubsetSum.flip, hm]
+  · have hsum (d : Bool) : row (Core.InformationTheory.SubsetSum.flip m g) u d k + row g u d k = s := by
       unfold row
       rw [← sum_add_distrib]
       refine (sum_congr rfl (g := fun _ ↦ 1) ?_).trans (by simp)
       intro j _
-      simp only [EvenSums.flip, hm, ↓reduceIte]
+      simp only [Core.InformationTheory.SubsetSum.flip, hm, ↓reduceIte]
       cases g (u (d, j)) k <;> decide
     have htrue := hsum true
     have hfalse := hsum false
@@ -48,9 +48,9 @@ theorem flip_Q (s : ℕ) (m : Word b) (f : A → Word a) (g : A → Word b) :
   simp_rw [flip_value]
 
 theorem flip_signal (s : ℕ) (f : A → Word a) (g : A → Word b) (p : Probe s a b) :
-    ∑ m : Word b, signal s f (EvenSums.flip m g) p =
+    ∑ m : Word b, signal s f (Core.InformationTheory.SubsetSum.flip m g) p =
       amp f p.1 * ∏ k : Fin b, (rotor s (p.2 k) + 1) := by
-  unfold signal wave amp spinChar EvenSums.flip
+  unfold signal wave amp spinChar Core.InformationTheory.SubsetSum.flip
   rw [sum_comm]
   rw [sum_mul]
   apply sum_congr rfl
@@ -91,7 +91,7 @@ theorem lower_card {s : ℕ} (hs : 1 ≤ s) (f : A → Word a) (g : A → Word b
       prob s m * ‖rotor s m + 1‖ ^ (2 * s))]
     simp [unit_moment hs, mul_pow]
   have hrhs :
-      (∑ p : Probe s a b, probeWeight s p * ∑ m : Word b, ‖signal s f (EvenSums.flip m g) p‖ ^ (2 * s)) =
+      (∑ p : Probe s a b, probeWeight s p * ∑ m : Word b, ‖signal s f (Core.InformationTheory.SubsetSum.flip m g) p‖ ^ (2 * s)) =
         N * (volume s a * Q s f g) := by
     simp_rw [mul_sum]
     rw [sum_comm]

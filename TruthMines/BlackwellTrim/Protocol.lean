@@ -17,6 +17,7 @@ namespace TruthMines.BMC.Payload.Trim
 
 open Finset Real Feedback
 open scoped Classical BigOperators
+open TruthMines.Core.InformationTheory.BinaryMultiplyingChannel
 
 variable {n m j k t : ℕ}
 

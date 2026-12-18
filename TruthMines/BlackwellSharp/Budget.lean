@@ -20,6 +20,7 @@ namespace TruthMines.BMC.Corner.Sharp
 
 open Finset Filter Real
 open scoped Classical
+open TruthMines.Core.InformationTheory.UniformAverage
 
 def charge (q : ℝ) := q * log 2 + 10 * q^2
 

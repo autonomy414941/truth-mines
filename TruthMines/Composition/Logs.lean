@@ -16,7 +16,7 @@ namespace TruthMines.Composition
 open Finset Function Real
 open scoped Classical
 
-open EvenSums
+open EvenSums TruthMines.Core.InformationTheory.SubsetSum
 
 open TruthMines.Core.InformationTheory TruthMines.Core.InformationTheory.Grid
 

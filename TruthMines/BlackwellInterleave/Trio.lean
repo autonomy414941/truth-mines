@@ -19,6 +19,7 @@ namespace TruthMines.BMC.Corner.Interleave
 
 open Finset Filter Real
 open scoped Classical
+open TruthMines.Core.InformationTheory.UniformAverage
 
 abbrev Arms := (Big × Hub) × (Hub × Big)
 abbrev Data := Arms × Hole

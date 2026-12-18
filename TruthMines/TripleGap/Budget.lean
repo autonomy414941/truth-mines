@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.TripleGap.Omission
+public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 
 /-!
 # Conditional weights for the four possible triple counts
@@ -15,7 +16,7 @@ namespace TruthMines.TripleGap
 open Finset Function Real
 open scoped Classical
 
-open EvenSums OddSums
+open TruthMines.Core.InformationTheory.SubsetSum
 
 variable {A : Type} {b : ℕ}
 

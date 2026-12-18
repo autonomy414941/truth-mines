@@ -16,7 +16,7 @@ namespace TruthMines.Composition
 open Finset Function Real
 open scoped Classical
 
-open EvenSums
+open EvenSums TruthMines.Core.InformationTheory.SubsetSum
 
 variable {A : Type} [Fintype A] {q a b s : ℕ} {t : ℝ}
 
