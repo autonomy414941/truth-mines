@@ -551,6 +551,147 @@ theorem minimum_dual_cut_is_simplex {A C : Finset (Finset V)}
   · rw [Finset.card_insert_of_notMem ha,H.uniform S hS]
   · rw [← cut_image M hCA,he]
 
+
+lemma incident_exact_pair {A : Finset (Finset V)}
+    (M : FacetModel (fun p : ↥A => p.val))
+    {P Q U : Finset V} (hPA : P ∈ A) (hQA : Q ∈ A)
+    (hPU : U ∈ Ridges P) (hQU : U ∈ Ridges Q) (hne : P ≠ Q) :
+    Incident A U = {P,Q} := by
+  have hU : U ∈ A.biUnion Ridges := Finset.mem_biUnion.mpr ⟨P,hPA,hPU⟩
+  obtain ⟨B,D,hBD,hI⟩ := model_twoRidges M hU
+  symm
+  apply Finset.eq_of_subset_of_card_le
+  · intro x hx
+    rcases Finset.mem_insert.mp hx with rfl | h
+    · exact Finset.mem_filter.mpr ⟨hPA,hPU⟩
+    · obtain rfl := Finset.mem_singleton.mp h
+      exact Finset.mem_filter.mpr ⟨hQA,hQU⟩
+  · rw [hI,Finset.card_insert_of_notMem (show B ∉ ({D} : Finset (Finset V)) by simpa using hBD),
+      Finset.card_insert_of_notMem (show P ∉ ({Q} : Finset (Finset V)) by simpa using hne),
+      Finset.card_singleton,Finset.card_singleton]
+
+/-- If the cut boundary is an existing facet's boundary, every neighbor of that
+facet lies on its opposite side. -/
+theorem present_cap_neighbors_cross {A C : Finset (Finset V)}
+    (M : FacetModel (fun p : ↥A => p.val)) (hCA : C ⊆ A)
+    {T W : Finset V} (hT : T ∈ A) (hW : W ∈ A) (ha : Adj T W)
+    (hb : (CutArcs A C).image (fun p => p.1 ∩ p.2) = Ridges T) :
+    T ∈ C ↔ W ∉ C := by
+  classical
+  have hne : T ≠ W := by
+    intro he
+    subst W
+    simp [Adj] at ha
+  obtain ⟨htU,hwU⟩ := ridge_of_adj ha
+  have hodd : T ∩ W ∈ OddBoundary C := by rw [cut_image M hCA,hb]; exact htU
+  have hI := incident_exact_pair M hT hW htU hwU hne
+  have h := (incidence_two hCA hne hI).mp (Finset.mem_filter.mp hodd).2
+  tauto
+
+/-- Every cut edge whose ridge belongs to an existing cap facet touches that cap. -/
+theorem present_cap_cut_incidence {A C : Finset (Finset V)}
+    (M : FacetModel (fun p : ↥A => p.val)) (hCA : C ⊆ A)
+    {T P Q : Finset V} (hT : T ∈ A) (hArc : (P,Q) ∈ CutArcs A C)
+    (hb : (CutArcs A C).image (fun p => p.1 ∩ p.2) = Ridges T) :
+    P = T ∨ Q = T := by
+  classical
+  obtain ⟨hm,ha⟩ := Finset.mem_filter.mp hArc
+  obtain ⟨hp,hq⟩ := Finset.mem_product.mp hm
+  have hQ := Finset.mem_sdiff.mp hq
+  have hne : P ≠ Q := fun he => hQ.2 (he ▸ hp)
+  obtain ⟨hpU,hqU⟩ := ridge_of_adj ha
+  have htU : P ∩ Q ∈ Ridges T := by
+    rw [← hb]
+    exact Finset.mem_image.mpr ⟨(P,Q),hArc,rfl⟩
+  have hI := incident_exact_pair M (hCA hp) hQ.1 hpU hqU hne
+  have htI : T ∈ Incident A (P ∩ Q) := Finset.mem_filter.mpr ⟨hT,htU⟩
+  rw [hI] at htI
+  simp only [Finset.mem_insert,Finset.mem_singleton] at htI
+  exact htI.imp Eq.symm Eq.symm
+
+
+theorem present_cap_trivial_cut {A C : Finset (Finset V)}
+    (M : FacetModel (fun p : ↥A => p.val)) (hCA : C ⊆ A)
+    {T : Finset V} (hT : T ∈ A)
+    (hconn : ∀ W ∈ A, Relation.ReflTransGen
+      (fun P Q => P ∈ A ∧ Q ∈ A ∧ Adj P Q) T W)
+    (hb : (CutArcs A C).image (fun p => p.1 ∩ p.2) = Ridges T) :
+    C = {T} ∨ A \ C = {T} := by
+  classical
+  have invariant {W : Finset V} (hW : Relation.ReflTransGen
+      (fun P Q => P ∈ A ∧ Q ∈ A ∧ Adj P Q) T W) :
+      W = T ∨ (W ∈ C ↔ T ∉ C) := by
+    induction hW with
+    | refl => exact Or.inl rfl
+    | @tail P Q _ hstep ih =>
+      obtain ⟨hPA,hQA,ha⟩ := hstep
+      by_cases hQT : Q = T
+      · exact Or.inl hQT
+      right
+      rcases ih with hPT | hOpp
+      · subst P
+        have hh := present_cap_neighbors_cross M hCA hT hQA ha hb
+        tauto
+      · have hpq : P ∈ C ↔ Q ∈ C := by
+          by_cases hp : P ∈ C <;> by_cases hq : Q ∈ C
+          · simp [hp,hq]
+          · have hc : (P,Q) ∈ CutArcs A C := Finset.mem_filter.mpr
+              ⟨Finset.mem_product.mpr ⟨hp,Finset.mem_sdiff.mpr ⟨hQA,hq⟩⟩,ha⟩
+            rcases present_cap_cut_incidence M hCA hT hc hb with he | he
+            · exact False.elim ((hOpp.mp hp) (he ▸ hp))
+            · exact False.elim (hQT he)
+          · have hc : (Q,P) ∈ CutArcs A C := Finset.mem_filter.mpr
+              ⟨Finset.mem_product.mpr ⟨hq,Finset.mem_sdiff.mpr ⟨hPA,hp⟩⟩,⟨ha.2,ha.1⟩⟩
+            rcases present_cap_cut_incidence M hCA hT hc hb with he | he
+            · exact False.elim (hQT he)
+            · exact False.elim (hp (hOpp.mpr (he ▸ hp)))
+          · simp [hp,hq]
+        exact hpq.symm.trans hOpp
+  by_cases htC : T ∈ C
+  · left
+    ext W
+    simp only [Finset.mem_singleton]
+    constructor
+    · intro hw
+      rcases invariant (hconn W (hCA hw)) with e | e
+      · exact e
+      · exact False.elim ((e.mp hw) htC)
+    · rintro rfl
+      exact htC
+  · right
+    ext W
+    simp only [Finset.mem_sdiff,Finset.mem_singleton]
+    constructor
+    · rintro ⟨hw,hwn⟩
+      rcases invariant (hconn W hw) with e | e
+      · exact e
+      · exact False.elim (hwn (e.mpr htC))
+    · rintro rfl
+      exact ⟨hT,htC⟩
+
+
+/-- In a connected closed simplicial pseudomanifold, a cut of facet-size
+cardinality with neither side a singleton determines a missing facet. -/
+theorem minimum_nontrivial_dual_cut_missing {A C : Finset (Finset V)}
+    (M : FacetModel (fun p : ↥A => p.val)) (hCA : C ⊆ A)
+    (hsize : ∀ A' ∈ A, A'.card = n+1) (hn : 0 < n)
+    (hmin : (CutArcs A C).card = n+1)
+    (hconn : ∀ T ∈ A, ∀ W ∈ A, Relation.ReflTransGen
+      (fun P Q => P ∈ A ∧ Q ∈ A ∧ Adj P Q) T W)
+    (hL : ∀ T : Finset V, C ≠ {T}) (hR : ∀ T : Finset V, A \ C ≠ {T}) :
+    ∃ T : Finset V, T.card = n+1 ∧ T ∉ A ∧
+      (CutArcs A C).image (fun p => p.1 ∩ p.2) = Ridges T := by
+  obtain ⟨T,hT,hb⟩ := minimum_dual_cut_is_simplex M hCA hsize hn hmin
+  refine ⟨T,hT,?_,hb⟩
+  intro hTA
+  rcases present_cap_trivial_cut M hCA hTA (hconn T hTA) hb with h | h
+  · exact hL T h
+  · exact hR T h
+
+#print axioms minimum_nontrivial_dual_cut_missing
+#print axioms present_cap_trivial_cut
+#print axioms present_cap_neighbors_cross
+#print axioms present_cap_cut_incidence
 #print axioms minimum_dual_cut_is_simplex
 #print axioms cut_image
 #print axioms model_twoRidges
