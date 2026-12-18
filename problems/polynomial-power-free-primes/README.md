@@ -1,6 +1,6 @@
 # Power-Free and Squarefree Values of Separable Polynomials at Prime Arguments
 
-Status: open
+Status: solved
 
 ## Problem Statement
 
@@ -14,8 +14,7 @@ For a single polynomial $F \in \mathbb{Z}[X]$ at modulus $q = 1$ and $k = 2$, th
 
 ## Progress & Verified Results (`Lean`)
 
-- **Ready PR `#843` submitted** (`TruthMines/PrimePolynomialPowerFree/` + shared PNT in arithmetic progressions in `TruthMines/Core/NumberTheory/Arith/Prime/PrimeCounting.lean`):
-  - `PrimePolynomialPowerFree.family_progression_power_free` (`Lean`, pure kernel verification, standard 3 axioms `[propext, Classical.choice, Quot.sound]`): unconditional asymptotic density $\sim c_{\mathcal{F}, k, q, a} \pi(N) \sim c_{\mathcal{F}, k, q, a} N / \log N$ for arbitrary finite families $\mathcal{F}$ of $\mathbb{Q}$-separable integer polynomials, every $k \ge 2$, and every coprime progression $p \equiv a \pmod q$.
-  - `PrimePolynomialPowerFree.family_progression_positivity_dichotomy` (`Lean`): 4-way local-to-global positivity equivalence and sharp `Subsingleton` bound when $c_{\mathcal{F}, k, q, a} = 0$.
+- **Solved and merged into `main` in PR `#843` (`a984883032`)** (`TruthMines/PrimePolynomialPowerFree/` + shared PNT in arithmetic progressions in `TruthMines/Core/NumberTheory/Arith/Prime/PrimeCounting.lean`):
+  - `PrimePolynomialPowerFree.family_progression_power_free` (`Lean`, pure kernel verification, standard 3 axioms `[propext, Classical.choice, Quot.sound]`): unconditional universal normalized limits $\to c_{\mathcal{F}, k, q, a}$ against both $\pi(N)$ and $N / \log N$ (yielding $\sim c_{\mathcal{F}, k, q, a} \pi(N) \sim c_{\mathcal{F}, k, q, a} N / \log N$ whenever $c_{\mathcal{F}, k, q, a} > 0$, and $o(\pi(N))$ when $c_{\mathcal{F}, k, q, a} = 0$) for arbitrary finite families $\mathcal{F}$ of $\mathbb{Q}$-separable integer polynomials, every $k \ge 2$, and every coprime progression $p \equiv a \pmod q$.
+  - `PrimePolynomialPowerFree.family_progression_positivity_dichotomy` (`Lean`): 4-way local-to-global positivity equivalence and sharp `Subsingleton` bound ($\le 1$ prime) when $c_{\mathcal{F}, k, q, a} = 0$.
   - `PrimePolynomialPowerFree.prime_power_free`, `PrimePolynomialPowerFree.prime_squarefree_values`, and `PrimePolynomialPowerFree.prime_squarefree_dichotomy` (`Lean`): modulus-$1$ single-polynomial theorems in terms of `singlePrimeDensity F k` and Mathlib's `Squarefree (F.eval (p : ℤ))`.
-  - Passed all gates (`lean_targets.py` + 41-module `lake build`, `verify_lean.py --compiled --require-compiled`, `check_submission.py --diff upstream/main`, and `check_prior_art.py`). Awaiting CI and review on PR `#843`.
