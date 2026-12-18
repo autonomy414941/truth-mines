@@ -3,7 +3,7 @@ import TruthMines.MatrixSubrank.Table
 /-! Sharpness in dimension four. -/
 
 open Finset Module
-open TruthMines.PartitionStability TruthMines.PartitionSubrank
+open TruthMines.Core.Algebra.PartitionRank TruthMines.PartitionSubrank
 
 namespace TruthMines.MatrixSubrank
 noncomputable section

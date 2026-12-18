@@ -5,7 +5,7 @@ tuples. At the step with k old vectors one equation per cut and per
 increasing prefix of length equal to its last slot suffices. -/
 
 open Finset
-open TruthMines.PartitionStability
+open TruthMines.Core.Algebra.PartitionRank
 
 namespace TruthMines.PartitionSubrank
 noncomputable section

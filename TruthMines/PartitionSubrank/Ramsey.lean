@@ -6,7 +6,7 @@ import Mathlib.LinearAlgebra.Alternating.Basic
 ordinary alternating multilinear maps, including in characteristic two. -/
 
 open Finset
-open TruthMines.PartitionStability
+open TruthMines.Core.Algebra.PartitionRank
 
 namespace TruthMines.PartitionSubrank
 noncomputable section

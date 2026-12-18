@@ -143,10 +143,10 @@ and [Lower](Lower.lean).
 ## Formal definitions
 
 [Partition](Partition.lean) checks all seven masks in the existing
-[partition rank](../PartitionStability/Rank.lean) and turns a decomposition
+[partition rank](../Core/Algebra/PartitionRank.lean) and turns a decomposition
 into the cover used above. [Coordinates](Coordinates.lean) and
 [Evaluation](Evaluation.lean) connect the table of basis entries with
-the [multilinear polynomial](../PartitionStability/Schmidt.lean) on
+the [multilinear polynomial](../Core/Algebra/PartitionRank.lean) on
 the direct sum of the four coordinate spaces. The strength in
 [Quartic](../BorderStrength/Quartic.lean) allows both homogeneous degree
 splits $1+3$ and $2+2$, with no block constraint.

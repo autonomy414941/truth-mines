@@ -6,7 +6,7 @@ has too few output coordinates, and its partition rank is full.
 -/
 
 open Finset
-open TruthMines.PartitionStability
+open TruthMines.Core.Algebra.PartitionRank
 
 namespace TruthMines.PartitionSubrank
 noncomputable section
@@ -25,20 +25,10 @@ theorem diagonal_full (hn : 0 < n) (N : ℕ) : rank (unitTable K n N) = N := by
     simpa using rank_le hp
   by_contra! h
   obtain ⟨A,hA,P,hc,hP⟩ := attained hn T
-  let c (a : A) := (P a).toCut
-  let G (a : A) (x : Fin n → Fin N → K) := (c a).eval x = 0
-  obtain ⟨x,q,p,hq,hp,hx,hg⟩ := solve (fun _ _ => (1 : K)) (fun a => (c a).last) G
-    (fun a x y he hz => ((c a).congr x y he).symm.trans hz)
-    (fun a x => ⟨(c a).row x,fun v hv => ((c a).linear _ _).trans hv⟩)
-  have hc' : (p.image Prod.snd).card < (univ : Finset (Fin N)).card := by
-    rw [card_univ,Fintype.card_fin]
-    exact card_image_le.trans_lt (hp.trans_lt (hc.trans_lt h))
-  obtain ⟨j,_,hj⟩ := exists_mem_notMem_of_card_lt_card hc'
+  obtain ⟨x,j,hxj,hg⟩ := avoid (fun a => (P a).toCut) (by simpa using hc.trans_lt h)
   have hz : ∏ i, x i j = 0 := by
     simpa [contract,T,unitTable] using hP.zero x hg j
-  refine (prod_ne_zero_iff.mpr fun i _ => ?_) hz
-  rw [hx i j (fun hij => hj (mem_image_of_mem _ hij)),mul_one]
-  exact hq i
+  exact (prod_ne_zero_iff.mpr fun i _ => hxj i) hz
 
 theorem extremal (hn : 0 < n) (r : ℕ) (hr : 0 < r) :
     ∃ T : Tensor n (Fin (r^n-1)) (Fin (r^n-1)) K,

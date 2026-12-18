@@ -18,7 +18,7 @@ theorem closure_bound [IsAlgClosed E] [CharP E p] [Algebra.IsAlgebraic K E]
   let s := ⋃ i, entries (U i)
   have hs : s.Finite := Set.finite_iUnion fun i => Set.finite_range _
   obtain ⟨l,hl,hg⟩ := generators b hb s hs
-  obtain ⟨L,hL,hA,hD,g,J,hJ,hj,w,hf,hw,hd⟩ := PartitionStability.tower
+  obtain ⟨L,hL,hA,hD,g,J,hJ,hj,w,hf,hw,hd⟩ := Core.Algebra.PartitionRank.tower
     (NeZero.pos d) _ _ hg
   have he := descend_table T U hu g (fun i => (Set.subset_iUnion (fun j => entries (U j)) i).trans hf)
   exact (copy_bound T w hw hd).trans

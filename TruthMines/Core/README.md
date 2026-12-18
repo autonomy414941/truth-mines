@@ -28,6 +28,7 @@
 | [Algebra/Polynomial/Circuit.lean](Algebra/Polynomial/Circuit.lean) | Apache-2.0 | Algebraic matroid circuit equation for multivariate polynomials |
 | [Algebra/Polynomial/WronskianOrders.lean](Algebra/Polynomial/WronskianOrders.lean) | Apache-2.0 | Determinants with prescribed leading Wronskian coefficients |
 | [Algebra/PowerSeries/LinearSystem.lean](Algebra/PowerSeries/LinearSystem.lean) | Apache-2.0 | Initial-value problem for formal power-series matrix differential equations |
+| [Algebra/PartitionRank.lean](Algebra/PartitionRank.lean) | MIT | Coordinate higher-order tensor partition rank (`Tensor`, `Cut`, `Piece`, `rank`, `contract`), division-free ordered pivot elimination and cut avoidance (`solve`, `avoid`, `lower`), Lagrange extension-tower copies (`Copies`, `tower`, `block`), slotwise Leibniz derivatives, nonvanishing specialization, and partition extraction (`diff`, `recover`, `point`, `extract`, `multilinear`) |
 | [Algebra/TensorStrength.lean](Algebra/TensorStrength.lean) | MIT | Adiprasito–Kazhdan–Ziegler trilinear slice rank (`Table`, `sliceRank`, `descend`), base-$p$ digit tail bounds ($(27/32)^m$ gap), and $p$-nilpotent degree filtrations with tensor-product root shifting |
 
 ### Analysis

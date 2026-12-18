@@ -5,7 +5,7 @@ import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 where a chosen coordinate minor is nonzero. -/
 
 open Finset MvPolynomial
-open TruthMines.PartitionStability
+open TruthMines.Core.Algebra.PartitionRank
 
 namespace TruthMines.PartitionSubrank
 noncomputable section

@@ -11,7 +11,7 @@ variable {K L I J : Type} [Field K] [Field L] [Algebra K L] [Fintype I] [Fintype
   {d r : ℕ} [NeZero d]
 
 theorem copy_bound [FiniteDimensional K L] [Nonempty J] (T : (Fin d → I) → K)
-    (w : J → L) (hw : PartitionStability.Copies d K w)
+    (w : J → L) (hw : Core.Algebra.PartitionRank.Copies d K w)
     (hd : finrank K L ≤ r * Fintype.card J) :
     sliceRank T ≤ r * sliceRank (change L T) := by
   obtain ⟨U,hu,hc⟩ := optimal (change L T)

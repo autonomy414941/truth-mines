@@ -1,4 +1,5 @@
-import TruthMines.PartitionStability.Extraction
+import Mathlib.LinearAlgebra.LinearIndependent.Basic
+import TruthMines.Core.NumberTheory.Transcendence.Shared.LinearNormalization
 
 /-!
 A polynomial matrix with no injective specialization has a polynomial
@@ -7,6 +8,7 @@ principal open set available for specialization.
 -/
 
 open Finset MvPolynomial
+open TruthMines.Core.NumberTheory.Transcendence.Shared.LinearNormalization (exists_base_nonzero)
 
 namespace TruthMines.PartitionSubrank
 noncomputable section
@@ -61,18 +63,14 @@ private theorem restore [DecidableEq J] {s : Finset J} {a : J} (ha : a ∉ s)
     exact (mul_eq_zero.mp he).resolve_right hu
   exact hs j hj
 
-theorem point [Infinite K] (Q : MvPolynomial V K) (hQ : Q ≠ 0) : ∃ b, eval b Q ≠ 0 := by
-  by_contra! h
-  exact hQ (MvPolynomial.funext fun b => by simp [h])
-
 private theorem specialize [Infinite K] (s : Finset J) (H : J → O → MvPolynomial V K)
     (Q : MvPolynomial V K) (hQ : Q ≠ 0) (h : Free s H) :
     ∃ b, eval b Q ≠ 0 ∧ Free s (fun j o => eval b (H j o)) := by
   classical
   induction s using Finset.induction_on generalizing H Q with
   | empty =>
-    obtain ⟨b,hb⟩ := point Q hQ
-    exact ⟨b,hb,by simp [Free]⟩
+    obtain ⟨b,hb⟩ := exists_base_nonzero K (E := K) hQ
+    exact ⟨b,by simpa using hb,by simp [Free]⟩
   | @insert a s ha ih =>
     obtain ⟨u,hu,h'⟩ := reduce ha h
     obtain ⟨b,hb,hb'⟩ := ih _ _ (mul_ne_zero hQ hu) h'

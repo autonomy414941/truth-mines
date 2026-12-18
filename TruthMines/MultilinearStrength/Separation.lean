@@ -6,7 +6,8 @@ import Mathlib.Basic.Complex.Basic
 gap grows linearly already on direct sums of a fixed four-tensor. -/
 
 namespace TruthMines.MultilinearStrength
-open PartitionStability BorderStrength
+open TruthMines.Core.Algebra BorderStrength
+open TruthMines.Core.Algebra.PartitionRank (multilinear)
 noncomputable section
 
 theorem separation (K : Type) [Field K] [Infinite K] [NeZero (2 : K)] (t : ℕ) :
@@ -15,8 +16,8 @@ theorem separation (K : Type) [Field K] [Infinite K] [NeZero (2 : K)] (t : ℕ) 
     (multilinear T).IsHomogeneous 4 ∧
     Splits (multilinear T) (6*t) ∧
     strength (multilinear T) ≤ 6*t ∧
-    25*t ≤ 4 * PartitionStability.rank T ∧
-    4 * strength (multilinear T) + t ≤ 4 * PartitionStability.rank T := by
+    25*t ≤ 4 * PartitionRank.rank T ∧
+    4 * strength (multilinear T) + t ≤ 4 * PartitionRank.rank T := by
   obtain ⟨hh,hs,hu⟩ := strength_upper (I := Fin t) (K := K)
   have hl := partition_lower (I := Fin t) (K := K)
   rw [Fintype.card_fin] at hs hu hl
@@ -26,8 +27,8 @@ theorem complex_example :
     let T := table (Fin 1) ℂ
     Fintype.card (Idx (Fin 1)) = 8 ∧
     (multilinear T).IsHomogeneous 4 ∧
-    strength (multilinear T) ≤ 6 ∧ 7 ≤ PartitionStability.rank T ∧
-    strength (multilinear T) < PartitionStability.rank T := by
+    strength (multilinear T) ≤ 6 ∧ 7 ≤ PartitionRank.rank T ∧
+    strength (multilinear T) < PartitionRank.rank T := by
   let : Infinite ℂ := Infinite.of_injective (fun n : ℕ => (n : ℂ)) Nat.cast_injective
   obtain ⟨hc,hh,_,hu,hl,_⟩ := separation ℂ 1
   exact ⟨hc,hh,hu,by omega,by omega⟩

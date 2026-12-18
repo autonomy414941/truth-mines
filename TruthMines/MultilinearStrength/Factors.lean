@@ -5,7 +5,8 @@ import TruthMines.BorderStrength.Quartic
 quadratics per block. Verify the coefficient identity in MvPolynomial. -/
 
 namespace TruthMines.MultilinearStrength
-open Finset MvPolynomial PartitionStability
+open Finset MvPolynomial
+open TruthMines.Core.Algebra.PartitionRank (multilinear)
 noncomputable section
 
 abbrev Six := Fin 3 ⊕ Fin 3

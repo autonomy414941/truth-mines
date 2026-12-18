@@ -1,9 +1,10 @@
-import TruthMines.PartitionStability.Avoidance
+import TruthMines.Core.Algebra.PartitionRank
+import TruthMines.Core.Algebra.TensorStrength
 
 /-! A multiplication pairing of a finite field extension has full partition
 rank over the ground field in every order. -/
 
-open Finset Module TruthMines.Core.Algebra.TensorStrength
+open Finset Module TruthMines.Core.Algebra.PartitionRank TruthMines.Core.Algebra.TensorStrength
 
 namespace TruthMines.PartitionStability
 

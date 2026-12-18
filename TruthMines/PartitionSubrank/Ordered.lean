@@ -8,7 +8,7 @@ vectors. Mark the forced labels and record only the remaining labels.
 -/
 
 open Finset
-open TruthMines.PartitionStability
+open TruthMines.Core.Algebra.PartitionRank
 
 namespace TruthMines.PartitionSubrank
 noncomputable section

@@ -4,7 +4,7 @@ import TruthMines.PartitionSubrank.Ordered
 Only the entries preceding the last slot of a cut have to be specified. -/
 
 open Finset Module
-open TruthMines.PartitionStability
+open TruthMines.Core.Algebra.PartitionRank
 
 namespace TruthMines.PartitionSubrank
 noncomputable section

@@ -7,7 +7,7 @@ pivot encodings need not be paid for.
 -/
 
 open Finset
-open TruthMines.PartitionStability
+open TruthMines.Core.Algebra.PartitionRank
 
 namespace TruthMines.PartitionSubrank
 noncomputable section

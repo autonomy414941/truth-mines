@@ -1,9 +1,10 @@
-import TruthMines.PartitionStability.Tower
-import TruthMines.PartitionStability.Extraction
+import TruthMines.Core.Algebra.PartitionRank
+import TruthMines.Core.FieldTheory.InseparableGeneration
+import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 
 /-! The positive half of the partition rank classification. -/
 
-open Module TruthMines.Core.FieldTheory.InseparableGeneration
+open Module TruthMines.Core.Algebra.PartitionRank TruthMines.Core.FieldTheory.InseparableGeneration
 
 namespace TruthMines.PartitionStability
 

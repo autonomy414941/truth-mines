@@ -1,4 +1,4 @@
-import TruthMines.PartitionStability.Tower
+import TruthMines.Core.Algebra.PartitionRank
 import TruthMines.SharpSlice.Slices
 import TruthMines.Core.Algebra.TensorStrength
 

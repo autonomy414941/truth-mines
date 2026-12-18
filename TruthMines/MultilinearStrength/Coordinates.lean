@@ -1,11 +1,11 @@
 import TruthMines.MultilinearStrength.Budgets
-import TruthMines.PartitionStability.Schmidt
+import TruthMines.Core.Algebra.PartitionRank
 
 /-! Coordinates in eight dimensions per block. Use the existing tensor
 partition rank and associated coefficient polynomial. -/
 
 namespace TruthMines.MultilinearStrength
-open Module LinearMap Finset PartitionStability
+open Module LinearMap Finset TruthMines.Core.Algebra.PartitionRank
 noncomputable section
 
 abbrev Idx (I : Type) := I × (Fin 4 ⊕ Fin 4)

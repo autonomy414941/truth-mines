@@ -1,11 +1,11 @@
-import TruthMines.PartitionStability.Leibniz
+import TruthMines.Core.Algebra.PartitionRank
 import Mathlib.Algebra.BigOperators.Group.Finset.Powerset
 import Mathlib.Data.Fintype.Powerset
 
 /-! Keep the exact subset of derivatives hitting each scalar coefficient. -/
 
 open Finset MvPolynomial
-open TruthMines.PartitionStability
+open TruthMines.Core.Algebra.PartitionRank
 
 namespace TruthMines.PartitionSubrank
 noncomputable section

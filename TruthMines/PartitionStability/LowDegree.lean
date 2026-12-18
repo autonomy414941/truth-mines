@@ -1,8 +1,8 @@
-import TruthMines.PartitionStability.Schmidt
+import TruthMines.PartitionStability.Factors
 
 /-! Full mixed derivatives annihilate every polynomial of lower degree. -/
 
-open Finset MvPolynomial
+open Finset MvPolynomial TruthMines.Core.Algebra.PartitionRank
 
 namespace TruthMines.PartitionStability
 
