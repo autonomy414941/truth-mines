@@ -465,10 +465,3 @@ Parked; no PR. Reopen at opposite rank at least seven. Uniform d+7 and the d+1 g
 **Argument, not Lean.** In the last late one-marker branch, if the short marker and the opposite pure letter have the same stable column, the pure-column scalar has maximal delay. Its consecutive B-advance interval leaves at most two exceptional image grades. They reduce to three displayed terminal-tail patterns, including a nonregular chain with a separate killed line. In each, the same rank-two test yields seven-letter padding. The conclusion does not require a regular Jordan chain.
 
 Parked; no PR. The obstruction to uniform d+6 is now the shifted stable column Bv distinct from the pure B-stable column at opposite rank at least seven. Reopen by controlling that difference in the original scalar flags. The proven uniform rank-three bound remains d+7; the d+1 gate and the DFA problem are open.
-
----
-# CLAIM
-worker=
-claimed_at=
-expires_at=
-last_worker=w-b2e4
