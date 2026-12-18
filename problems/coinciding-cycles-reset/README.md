@@ -57,7 +57,7 @@ Improve the quadratic reset-threshold upper bound $6 n^2 - 11 n - 1$ and the $6 
 ## Hole-count extension route
 
 - **Lean, auxiliary only.** The guarded-component union crossing argument and the distinct-unique-occupant disjointness lemma were checked without axioms. They are steps toward the mixed-initial-pair reduction, not a proof of the reset bound.
-- **Paper candidate, not machine-checked.** Route a collision pair backwards into any set with $r$ holes within $4r$ letters, then apply a singular letter. Summation would give $2n^2-5n+3$ for the full D5 class; handle full cyclic supports by the existing circular theorem. This is a separate route from the sharp $2n-3$ pair diameter and does not imply it. The key induction splits into zero, one, or at least two occupants in a guarded component, with a two-cycle fallback when restriction leaves a single support.
+- **Historical paper candidate; now verified below.** Route a collision pair backwards into any set with $r$ holes within $4r$ letters, then apply a singular letter. Summation would give $2n^2-5n+3$ for the full D5 class; handle full cyclic supports by the existing circular theorem. This is a separate route from the sharp $2n-3$ pair diameter and does not imply it. The key induction splits into zero, one, or at least two occupants in a guarded component, with a two-cycle fallback when restriction leaves a single support.
 - **Next concrete verification.** Prove the guarded reachability closure over allowed cycle supports, then validate preservation of connectivity and hole-count disjointness after deleting the guarded component's internal supports. In parallel audit the two-cycle case splits and the same-support multi-cycle reduction. [Volkov's D5/D6 comparison](https://arxiv.org/pdf/2508.15655#page=19) distinguishes the arbitrary-defect setting here from Zhu's rank-defect-at-most-one alphabet assumption.
 
 ## Independent one-hub hole-routing check
@@ -82,3 +82,14 @@ Improve the quadratic reset-threshold upper bound $6 n^2 - 11 n - 1$ and the $6 
 ## Rebased two-cycle same-cycle reduction checkpoint (2026-12-18)
 
 - **Lean (`fork` branch `coinciding-cycles-reset`, commit `9e8514c00f`):** Added `TwoCycleSetup.pair_routing_of_sameCycleBound` (`TwoCycles.lean`), reducing `TwoCycleSetup` $2 M - 3$ pair routing to same-cycle transitions ($\{p, q\}, \{r, s\} \subseteq \mathrm{movedSet}(A, a)$), since all split and cross-cycle transitions route in at most $\max(2 M - 4, M + k - 2) \le 2 M - 4$ letters. Releasing claim to avoid colliding with open Ready PR [#836](https://github.com/tomato414941/truth-mines/pull/836) (`TruthMines/CoincidingCyclesReset/`).
+
+## Full-class coefficient-two bound (Lean; Ready PR)
+
+[PR #836](https://github.com/tomato414941/truth-mines/pull/836) formalizes the
+upper bound `2n² − 5n + 3` for all synchronizing coinciding-cycle automata
+(`n ≥ 2`), with arbitrary letters outside the witnessing cycle alphabet.
+The `4r` proper-cycle filling argument, maximal-support normalization,
+inverse-word compression, and full-cycle fallback are machine-checked.
+The PR's Lean verification, static checks, and CI Gate passed. Independent
+mathematical review had not completed at this checkpoint. The sharper
+`2n − 3` pair-diameter target is not claimed and remains separate.
