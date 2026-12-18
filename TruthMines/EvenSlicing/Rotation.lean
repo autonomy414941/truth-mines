@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.Core.OrthogonalHaar
+public import TruthMines.Core.MeasureTheory.OrthogonalHaar
 public import Mathlib.Analysis.InnerProductSpace.Projection.Basic
 public import Mathlib.MeasureTheory.Integral.DominatedConvergence
 

@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.PlanarSlicing.Uniform
-public import TruthMines.Core.TransportDual
+public import TruthMines.Core.Analysis.TransportDual
 
 /-!
 # Transport and sliced transport

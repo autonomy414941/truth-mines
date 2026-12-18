@@ -1,4 +1,4 @@
-import TruthMines.Core.ArcMatrix
+import TruthMines.Core.LinearAlgebra.ArcMatrix
 import TruthMines.ArcMatrixKernelRigidity.ChowdhuryMatrix
 
 set_option autoImplicit false
