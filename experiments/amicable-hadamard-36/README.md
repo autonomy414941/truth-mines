@@ -31,3 +31,8 @@ Partners are found and verified exactly at:
 - `bord_sb.py b v nsol timeout`: `bord7.py` plus sound symmetry breaking. Each s_0j (j ≥ 1) is lex-max among its rotations, and the codes of s_01, …, s_0(b−1) are non-increasing.
   - At order 36, (7,5) is UNSAT in 58 s, with a DRAT proof checked by drat-trim; (5,7) is likewise UNSAT and DRAT-verified.
   - The Paley-28 positive case (9,3) stays SAT.
+- `bordf.py f b p timeout [sb]`: the general census encoder for a skew automorphism of prime order p with f fixed points and b regular orbits (f + bp = n).
+  - Positive controls match Paley theory: (2,2,5) and (0,4,3) at order 12, (2,6,3) and (0,4,5) at order 20, (1,9,3) and (4,8,3) at order 28. The negative control (3,3,3) at order 12 is UNSAT.
+  - At order 36, every p ≥ 5 case and every p = 3 case with f ≥ 3 is UNSAT, with DRAT proofs checked by drat-trim (drat-trim prints its verdict after a carriage return). Cases with f ≥ 19 fail parity outright.
+  - (0,12,3) is SAT; the matrix is saved by the script.
+- `partner3.py`: dimensions of the order-3-invariant partner subspaces for that matrix (102–126).
