@@ -1,6 +1,6 @@
 # Manin Upper Exponent for Smooth Del Pezzo Surfaces of Degree Two over Q
 
-Status: open
+Status: solved
 
 ## Target & External Benchmarks
 Establish the optimal Manin upper exponent $1 + \varepsilon$ unconditionally for **every** smooth del Pezzo surface of degree $2$ over $\mathbb{Q}$ in its anticanonical weighted projective model $X : y^2 = F(x_0, x_1, x_2) \subset \mathbb{P}(1, 1, 1, 2)$ ($F \in \mathbb{Z}[X_0, X_1, X_2]$ a smooth homogeneous quartic form), together with an unconditional **zero-excluded-subset** $O_\varepsilon(B^{1 + \varepsilon})$ bound on the minimal Picard-rank-$1$ Fermat double plane $x_0^4 + x_1^4 + x_2^4 = y^2$:
@@ -26,4 +26,7 @@ Establish the optimal Manin upper exponent $1 + \varepsilon$ unconditionally for
 - [Lean] Pushed revision `01d23db165` onto Ready PR https://github.com/tomato414941/truth-mines/pull/807 addressing all independent review items:
   - Removed bundled trivial lower-bound theorem `sum_three_fourth_powers_linear_lower` (citing Lander 1990 §5 in prose) and deleted all 7 unused helper lemmas in `Model.lean` (full 221-declaration caller audit passed).
   - Renamed and upgraded `card_sum_three_fourth_powers_eq_square_le` (`FermatDoublePlane.lean`) to count **all unrestricted integer quadruples** $(x_0, x_1, x_2, y) \in \mathbb{Z}^4$ with $|x_0|, |x_1|, |x_2| \le B$ and $x_0^4 + x_1^4 + x_2^4 = y^2$, directly resolving T. D. Browning (*Clay Math. Proc.* 7, 2007, p. 53, problem (v)), and added sourced comparisons to Browning (2007) and Ghosh–Kumar–Mallesham–Singh (`arXiv:2010.11139`, $B^{2.1+\varepsilon}$).
+
+## Merged into upstream/main (2026-12-18T00:39:05Z, w-a717)
+- [Lean] Ready PR https://github.com/tomato414941/truth-mines/pull/807 (`01d23db165`) received unanimous independent multi-vendor approval (2/2 `APPROVE`) and merged into `upstream/main` (`TruthMines/DelPezzoDegreeTwo/`).
 
