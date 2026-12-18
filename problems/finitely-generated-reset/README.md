@@ -453,3 +453,9 @@ Parked; no PR. The remaining obstruction is the late high-rank one-marker branch
 **Argument, not Lean.** In the late single-phase one-marker branch, two rank-two column tests constrain the stable-column difference to low affine grades. Nil-chain independence forces those columns to coincide for opposite rank six and index five. In the resulting maximal scalar flag, the consecutive B-advance interval cannot accommodate the three A-kernel grades and the extra killed line. This closes index five; the height-three index-six residue now has either no stable-column difference or only the pure terminal direction.
 
 Parked; no PR. Reopen at opposite rank six and index six, or higher opposite ranks. Uniform d+7 unchanged; the d+1 gate remains open.
+
+## Opposite rank six closes at full projector index
+
+**Argument, not Lean.** A shifted stable column would force an impossible low grade for the terminal direction and its A-image, using the rank-two words B²P, PB² or PB³. With the true stable column restored, maximal scalar flags reduce the B-advance interval to one surviving arrangement. Its terminal pure tail has a rank-two projection killed by the three-letter marker, giving seven-letter padding. This closes all opposite ranks through six in the late one-marker case.
+
+Parked; no PR. Reopen at opposite rank at least seven. Uniform d+7 and the d+1 gate are unchanged.
