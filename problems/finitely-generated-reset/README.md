@@ -429,3 +429,9 @@ Parked; no PR. Reopen at these saturated terminal profiles or the higher opposit
 **Argument plus an exact five-dimensional check, not Lean.** The two hard local padding orientations cannot coexist in one exterior flag. At the extreme terminal pivots the fully cyclic pure images rule out the two orientations, respectively. If just one pure height is three, positivity would make the two letters share their stable row or column. The both-height-three edge has no candidate among the exactly enumerated normalized lifts. This closes the positive saturated case with no pure-image surplus.
 
 Parked; no PR. Reopen at the one-dimensional surplus or the negative stabilized boundaries, or at higher opposite ranks in the late one-marker branch. Uniform d+7 unchanged; the d+1 gate remains open.
+
+## Positive one-surplus branch: low-height ends close
+
+**Argument, not Lean.** With the full B row image, A column height two would make u A take both zero and one on the B-terminal column. At B row height three, the terminal pivot becomes a scalar-zero product through B³ between two rank-one local factors, giving a zero word at d+6. In the remaining height range the two first pivots must use the same eta padding form; the early A-column span contains the difference B V_(beta−2)+V_(beta−1), with one further terminal coefficient forced zero.
+
+Parked; no PR. Up to transpose, reopen at B row height at least four and A column height at least three with one extra A coordinate, or at negative stabilized boundaries. Uniform d+7 unchanged; the d+1 gate remains open.
