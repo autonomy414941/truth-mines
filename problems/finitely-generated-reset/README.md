@@ -383,3 +383,9 @@ Parked; no PR. The d+7 uniform bound remains. Reopen at the two local residues w
 **Argument and exact local replay, not Lean.** For a rank-two squared marker, a rank-two local product with just one terminal bit nonzero has a forced local form. Combining it with the tight affine cuts excludes both orientations in the L=d−1 single-phase branch after the pure prefix is stabilized on its seed. When both phases are fixed, upper-triangularity of the two nil blocks disposes of the entire one-marker branch with a rank-two square, even the rank-one local product. A one-sided survival case of the remaining duplication residue also reduces to equal pure-flank lengths with a two-chain pure module and opposite letter rank at most five.
 
 Parked; no PR. The uniform bound is still d+7. The rank-two-square one-marker additive loss can now remain only in the single-phase rank-one local product with both terminal bits one. The rank-one square and marker-free thresholds are separate; the d+1 gate is open.
+
+## Both late one-marker survival orientations close when the square has rank two
+
+**Argument and exact local cross-check, not Lean.** For L=d−1 and rank(P²)=2, no shorter adjacent substitute forces the early pure compressed powers to be either the stable projector or the original rank-two link. A surviving left endpoint would make the terminal row annihilate an entire cyclic pure-column space it is known to detect. A surviving right endpoint gives a row that the pure-chain triangular pairings force into ker(A), although it survives AB. Hence the whole late one-marker branch with a rank-two square has mu<=d+6. The 3x3 local replay found 16 surviving cases in each orientation, all with the required form; the contradictions use the full-dimensional flags.
+
+Parked; no PR. The uniform d+7 bound remains. Reopen at a rank-one square and late rank-two compression, or the late marker-free thresholds. The d+1 gate remains open.
