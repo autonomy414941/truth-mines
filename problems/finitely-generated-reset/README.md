@@ -131,3 +131,11 @@ If h=2, define phase signatures of the dominant cycle using all rank-two termina
 
 The log gives a sharp-order abstract obstruction to improving the h>=3 quadratic bound from the cut data alone, and a balanced path obstruction for h=2. These are not DFA counterexamples. General leading-coefficient improvement and the endpoint rt<=n remain open. Reopen by using word/transition consistency to rule out the balanced half-turn regime, not by a larger census.
 
+
+
+## Periodic-rank witnesses on a common long tail (argument and checks)
+
+For the transposition branch there is now a direct obstruction when one letter jumps from the lower core to the top of a long tail mostly shared with the other letter. A periodic mixed word with an even spacing between jumps gives a literal K-cycle plus a fixed point. The periodic-rank ceiling from the preceding turn therefore forces L<=n-K, with K of order min(sqrt(n/(e+1)), n/m) when the lower exceptional zone has size m and there are e relevant tail disagreements. If the lower zone is also the first possible phase defect, its independent lower bound on L can contradict this. The proof handles bounded total downward skips and does not assume all defect positions agree.
+
+Periodic rank alone cannot shorten a *chosen* long-tail sandwich: an explicit strongly connected FG family has a transposition letter with height n-2, all words have at most two periodic points, and its same-letter shortest middle is n-1. Its actual reset threshold is n-1 because the other letter gives a short rank-two prefix. The exact extremal affine-flag form of such a long middle gives a second diagnostic in a simple F2 representation. A normalized maximal-delay family was exhausted through dimension seven (33,554,432 visits in dimension seven), with no over-budget binary zero length there, but the form does not cover all representations. All results are arguments or exact finite checks, not Lean. No PR. Reopen by treating changes of order along two simultaneously long tails, or by analytically controlling the two tail residues in the maximal-delay form.
+
