@@ -26,7 +26,7 @@ Nothing here is a proof. Every statement below is labelled `computation` (finite
 
 ## Searches
 
-All searches use CryptoMiniSat (`pycryptosat`) with native XOR clauses. For each line or plane class there is an occupancy OR-gadget, and the occupancies of each direction are constrained by an XOR. Plane and line constraints are added lazily: a counterexample-guided loop adds the conditions violated by each proposed set until the solver returns UNSAT.
+The SAT searches use CryptoMiniSat (`pycryptosat`) with native XOR clauses; `lat.py` can use CaDiCaL instead. For each line or plane class there is an occupancy OR-gadget, and the occupancies of each direction are constrained by an XOR. Plane and line constraints are added lazily: a counterexample-guided loop adds the conditions violated by each proposed set until the solver returns UNSAT.
 
 | script | family | result |
 |---|---|---|
@@ -108,6 +108,24 @@ As in R^3, only two kinds of U need checking:
 
 - **Hypercube subsets.** These are excluded by an `argument`. Differences of points of {0,1}^N lie in {−1,0,1}^N, so two such differences are parallel only if they are equal or opposite. No three cube vertices are collinear, and a generic linear map adds no new parallelisms. Take the argmin and argmax of a generic functional; their difference is realised by no other pair. That direction is therefore singly determined, and its line count is |T| − 1, which is odd (compare KN Lemma 7.1). The SAT runs (N ≤ 6) and `lat_brute.py` (N ≤ 4) only confirm this; they are a sanity check of the encoding, not evidence. A nontrivial lattice family needs k ≥ 2: `lat.py 4 2` searches {0,1,2}^4.
 - **Cyclotomic sets.** No J ⊂ Z_n with n ≤ 30 and 2 ≤ m ≤ n/2 works. Each case is refuted within 3 CEGAR rounds. `argument`: for m ≠ ±1, two distinct chords are almost never parallel in both coordinates with the same ratio, so most line counts are |J| − 1, which is odd. The same code with the planar embedding (m-list {1}, line conditions only) recovers the cyclotomic planar all-even sets of Kalmanovich–Nivasch, for example 8 points at n = 13 and P_15∖P_3. This serves as a sanity check.
+
+### Line-all-even cones and admissible heights
+
+`lae_cone.py` searches exhaustively for K ⊂ Z∖{0}, with gcd 1 and up to sign, such that the cone K·(B×{1}) is line-all-even.
+
+`computation`:
+
+- For B = S_8:
+  - none with |K| = 2 (|k| ≤ 30), |K| = 3 (|k| ≤ 20) or |K| = 4 (|k| ≤ 30);
+  - with |K| = 5 and |k| ≤ 16, the only solution is K = {−16, −9, 9, 12, 16} up to sign. This is the 40-point set of arXiv:2612.11566 and doubles as a positive control.
+- For the 10-point planar all-even set {(0,0),(0,6),(2,0),(2,1),(2,3),(2,4),(2,5),(3,3),(4,0),(4,6)}: none with |K| ≤ 3.
+
+`lae_cone_cyc.py` runs the same search numerically over the cyclotomic 8-point bases (n = 13 and 14). The cone apex is placed over the centre, over a base point, or over the midpoint of a pair of base points. `computation`: there is no solution with |K| = 3 (|k| ≤ 10) or |K| = 4 (|k| ≤ 8). `lae_cone_tr.py` searches cones over the integer translates S_8 + t with t ∈ {−3..3}^2 and finds no solution with |K| = 3 (|k| ≤ 12).
+
+`admissible.py` computes the admissible height space of the generic planar projection of a set in R^3, by rank modulo two large primes.
+
+- `computation`: for the 40-point set the space is 4-dimensional, spanned by the constants and the three coordinates. So every line-all-even lift of that planar projection is an affine image of the 40-point set, and none is all-even.
+- `computation`: S_8 itself gives dimension 3, so S_8 is height-rigid, consistent with Kalmanovich–Nivasch Theorem 8.1.
 
 ## Running
 
