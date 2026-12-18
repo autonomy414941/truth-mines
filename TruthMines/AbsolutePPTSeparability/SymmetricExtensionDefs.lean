@@ -2,14 +2,17 @@ import TruthMines.AbsolutePPTSeparability.CovarianceMatrixDefs
 import TruthMines.AbsolutePPTSeparability.OrthogonalRowBessel
 
 /-!
-# Two-Copy Bose-Symmetric Extensions, Dual Witnesses, and Affine Right-Inverse Lift
+# Two-Copy Bose-Symmetric Extensions and Affine Right-Inverse Lift
 
-Faithful Lean 4 formalization of the two-copy Bose-symmetric extension separability criterion of
-A. C. Doherty, P. A. Parrilo, and F. M. Spedalieri, *"Complete family of separability criteria"*,
-*Phys. Rev. A* **69**, 022308 (2004) (`arXiv:quant-ph/0310075`, Section II, Eq. (3)), referenced as
-criterion [56] in Section 7 (Outlook) of S. Arunachalam, N. Johnston, and V. Russo,
-*"Is Absolute Separability Determined by the Partial Transpose?"*, *Quantum Inf. Comput.*
-**15**(7&8), 0694–0720 (2015) (`arXiv:1405.5853v3`):
+Faithful Lean 4 formalization of the bare (`(1, 2)`) two-copy Bose-symmetric extension criterion of
+M. Navascués, M. Owari, and M. B. Plenio, *"Power of symmetric extensions for entanglement
+detection"*, *Phys. Rev. A* **80**, 052306 (2009) (`arXiv:0906.2731`, Definition 1, p. 2) — the
+base non-PPT Bose-symmetric extension condition of A. C. Doherty, P. A. Parrilo, and
+F. M. Spedalieri, *"Complete family of separability criteria"*, *Phys. Rev. A* **69**, 022308
+(2004) (`arXiv:quant-ph/0308032`, Section II, Eqs. (5)–(6), before adjoining the PPT constraints of
+Eqs. (7)–(8)), referenced as criterion `[56]` in Section 7 (Outlook) of S. Arunachalam,
+N. Johnston, and V. Russo, *"Is Absolute Separability Determined by the Partial Transpose?"*,
+*Quantum Inf. Comput.* **15**(7&8), 0694–0720 (2015) (`arXiv:1405.5853v3`):
 
 - `swapB12`, `IsBoseSymmetricTwoCopy`, and `symmProjB12`: tripartite support on
   `ℂ^α ⊗ Sym²(ℂ^β)` inside `(ℂ^α ⊗ ℂ^β) ⊗ ℂ^β`, with the exact projector characterization
@@ -17,11 +20,9 @@ criterion [56] in Section 7 (Outlook) of S. Arunachalam, N. Johnston, and V. Rus
 - `IsTwoBoseExtendible ρ` and `IsAbsolutelyTwoBoseExtendible ρ`: existence of a positive
   semidefinite Bose-symmetric two-copy extension `σ` with `Tr_{B₂}(σ) = ρ`, and persistence across
   every global unitary conjugate `U ρ Uᴴ` (`U ∈ U(α × β)`).
-- `isTwoBoseExtendible_of_isSeparableState`: soundness on all separable quantum states across
-  arbitrary finite local dimensions.
-- `boseSymmetrize`, `trace_mul_re_nonneg_of_isTwoBoseExtendible`, and
-  `isTwoBoseExtendible_of_two_mul_succ_smul_sub_kron_posSemidef`: dual Bose-symmetric entanglement
-  witnesses and the exact affine right-inverse extension when `2(n + 1) ρ - ρ_A ⊗ I_n ≥ 0`.
+- `boseSymmetrize`, `four_smul_partialTraceB_boseSymmetrize`, and
+  `isTwoBoseExtendible_of_two_mul_succ_smul_sub_kron_posSemidef`: explicit Bose-symmetrized lift
+  and affine right-inverse extension when `2(n + 1) ρ - ρ_A ⊗ I_n ≥ 0`.
 -/
 
 set_option autoImplicit false
@@ -40,17 +41,6 @@ theorem swapB12_swapB12 {α β : Type*} (p : (α × β) × β) :
     swapB12 (swapB12 p) = p := by
   rcases p with ⟨⟨a, b₁⟩, b₂⟩; rfl
 
-theorem swapB12_bijective {α β : Type*} :
-    Function.Bijective (swapB12 : (α × β) × β → (α × β) × β) :=
-  Function.Involutive.bijective swapB12_swapB12
-
-/-- Equiv exchanging the two copies of `β` in `(α × β) × β`. -/
-def swapB12Equiv (α β : Type*) : ((α × β) × β) ≃ ((α × β) × β) where
-  toFun := swapB12
-  invFun := swapB12
-  left_inv := swapB12_swapB12
-  right_inv := swapB12_swapB12
-
 /-- A tripartite matrix `σ` on `(α × β) × β` is supported on the Bose-symmetric subspace
 `ℂ^α ⊗ Sym²(ℂ^β)` if it is invariant on both sides under exchanging the two `β` copies. -/
 def IsBoseSymmetricTwoCopy {α β : Type*}
@@ -58,7 +48,7 @@ def IsBoseSymmetricTwoCopy {α β : Type*}
   (∀ p q, σ (swapB12 p) q = σ p q) ∧ (∀ p q, σ p (swapB12 q) = σ p q)
 
 /-- Orthogonal projection `I_α ⊗ P_{Sym²(ℂ^β)} = (1 / 2) • (1 + S_{B₁, B₂})` onto
-`ℂ^α ⊗ Sym²(ℂ^β)` (`[DPS04]`, Section II, Eq. (3)). -/
+`ℂ^α ⊗ Sym²(ℂ^β)` (Navascués–Owari–Plenio `arXiv:0906.2731`, Definition 1). -/
 noncomputable def symmProjB12 {α β : Type*} [DecidableEq α] [DecidableEq β] :
     Matrix ((α × β) × β) ((α × β) × β) ℂ :=
   ((1 / 2 : ℝ) : ℂ) • Matrix.of fun p q =>
@@ -133,8 +123,9 @@ theorem mul_symmProjB12_apply {α β : Type*} [Fintype α] [Fintype β]
       simp [hne]
     · intro h; exact (h (Finset.mem_univ _)).elim
 
-/-- Exact equivalence with the textbook projector condition
-`(I_α ⊗ P_{Sym²}) σ = σ ∧ σ (I_α ⊗ P_{Sym²}) = σ` (`[DPS04]`, Section II, Eq. (3)). -/
+/-- Exact equivalence with the projector condition
+`(I_α ⊗ P_{Sym²}) σ = σ ∧ σ (I_α ⊗ P_{Sym²}) = σ` (Navascués–Owari–Plenio `arXiv:0906.2731`,
+Definition 1; Doherty–Parrilo–Spedalieri `arXiv:quant-ph/0308032`, Section II, Eq. (6)). -/
 theorem isBoseSymmetricTwoCopy_iff_mul_symmProj {α β : Type*} [Fintype α] [Fintype β]
     [DecidableEq α] [DecidableEq β]
     (σ : Matrix ((α × β) × β) ((α × β) × β) ℂ) :
@@ -157,10 +148,20 @@ theorem isBoseSymmetricTwoCopy_iff_mul_symmProj {α β : Type*} [Fintype α] [Fi
       rw [mul_symmProjB12_apply, hhalf] at h2
       linear_combination 2 * h2
 
+theorem symmProjB12_mul_self {α β : Type*} [Fintype α] [Fintype β]
+    [DecidableEq α] [DecidableEq β] :
+    symmProjB12 (α := α) (β := β) * symmProjB12 (α := α) (β := β) =
+      symmProjB12 (α := α) (β := β) := by
+  apply Matrix.ext; intro p q
+  rw [symmProjB12_mul_apply]
+  simp only [symmProjB12, Matrix.smul_apply, Matrix.of_apply, swapB12_swapB12, smul_eq_mul]
+  push_cast; ring
+
 /-- A bipartite operator `ρ` on `ℂ^α ⊗ ℂ^β` admits a **two-copy Bose-symmetric extension** on the
-second subsystem (`[DPS04]`, Section II, Eq. (3)) if there exists a positive semidefinite
-tripartite operator `σ` supported on `ℂ^α ⊗ Sym²(ℂ^β)` whose partial trace over the second copy of
-`β` equals `ρ`. -/
+second subsystem (Navascués–Owari–Plenio `arXiv:0906.2731`, Definition 1; the non-PPT base condition
+of Doherty–Parrilo–Spedalieri `arXiv:quant-ph/0308032`, Section II, Eqs. (5)–(6)) if there exists a
+positive semidefinite tripartite operator `σ` supported on `ℂ^α ⊗ Sym²(ℂ^β)` whose partial trace
+over the second copy of `β` equals `ρ`. -/
 def IsTwoBoseExtendible {α β : Type*} [Fintype β]
     (ρ : Matrix (α × β) (α × β) ℂ) : Prop :=
   ∃ σ : Matrix ((α × β) × β) ((α × β) × β) ℂ,
@@ -332,16 +333,6 @@ theorem isTwoBoseExtendible_kron_pureStateProj {α β : Type*} [Fintype α] [Fin
       rw [hc, hφ, Complex.ofReal_one]
     rw [h1, mul_one]
 
-/-- **Soundness on Separable States (`[DPS04]`, Section II)**: every separable quantum state `ρ`
-across arbitrary finite dimensions `α, β` admits a two-copy Bose-symmetric extension. -/
-theorem isTwoBoseExtendible_of_isSeparableState {α β : Type*} [Fintype α] [Fintype β]
-    {ρ : Matrix (α × β) (α × β) ℂ} (hρ : IsSeparableState ρ) :
-    IsTwoBoseExtendible ρ := by
-  rcases hρ with ⟨k, p, ψ, φ, hp_nn, _, _, hφ_norm, rfl⟩
-  refine isTwoBoseExtendible_finset_sum Finset.univ _ fun t _ => ?_
-  exact (isTwoBoseExtendible_kron_pureStateProj
-    (pureStateProj_posSemidef (ψ t)) (hφ_norm t)).smul_ofReal (hp_nn t)
-
 /-- Bose-symmetrized lift `boseSymmetrize A = (I_α ⊗ P_{Sym²}) (A ⊗ 1) (I_α ⊗ P_{Sym²})`. -/
 noncomputable def boseSymmetrize {α β : Type*} [Fintype α] [Fintype β]
     [DecidableEq α] [DecidableEq β]
@@ -372,91 +363,11 @@ theorem boseSymmetrize_isBoseSymmetricTwoCopy {α β : Type*} [Fintype α] [Fint
     [DecidableEq α] [DecidableEq β]
     (A : Matrix (α × β) (α × β) ℂ) :
     IsBoseSymmetricTwoCopy (boseSymmetrize A) := by
+  rw [isBoseSymmetricTwoCopy_iff_mul_symmProj]
   unfold boseSymmetrize
-  constructor
-  · intro p q
-    rw [Matrix.mul_assoc, symmProjB12_mul_apply, symmProjB12_mul_apply, swapB12_swapB12, add_comm]
-  · intro p q
-    rw [mul_symmProjB12_apply, mul_symmProjB12_apply, swapB12_swapB12, add_comm]
-
-theorem trace_mul_re_nonneg_of_posSemidef {ι : Type*} [Fintype ι] [DecidableEq ι]
-    {A B : Matrix ι ι ℂ} (hA : A.PosSemidef) (hB : B.PosSemidef) :
-    0 ≤ (A * B).trace.re := by
-  let hH := hA.isHermitian
-  let U : Matrix ι ι ℂ := (hH.eigenvectorUnitary : Matrix _ _ ℂ)
-  let lam : ι → ℝ := hH.eigenvalues
-  have hU_mem : U ∈ Matrix.unitaryGroup ι ℂ := hH.eigenvectorUnitary.2
-  have hU_inv : Uᴴ * U = 1 := by
-    simpa [Matrix.star_eq_conjTranspose] using (Matrix.mem_unitaryGroup_iff'.mp hU_mem)
-  have hA_spec : A = U * Matrix.diagonal (fun i => (lam i : ℂ)) * Uᴴ := by
-    simpa [U, lam, Unitary.conjStarAlgAut_apply, Matrix.star_eq_conjTranspose,
-      Function.comp_def] using hH.spectral_theorem
-  have hlam_nn : ∀ i : ι, 0 ≤ lam i := fun i => by
-    let ui : ι → ℂ := fun x => U x i
-    have hnn := (Complex.le_def.mp (hA.dotProduct_mulVec_nonneg ui)).1
-    have hdiag_eq : Uᴴ * A * U = Matrix.diagonal (fun r => (lam r : ℂ)) := by
-      rw [hA_spec]
-      calc Uᴴ * (U * Matrix.diagonal (fun r => (lam r : ℂ)) * Uᴴ) * U
-          = (Uᴴ * U) * Matrix.diagonal (fun r => (lam r : ℂ)) * (Uᴴ * U) := by
-            simp only [Matrix.mul_assoc]
-        _ = Matrix.diagonal (fun r => (lam r : ℂ)) := by
-            rw [hU_inv, Matrix.one_mul, Matrix.mul_one]
-    have hii : (Uᴴ * A * U) i i = (lam i : ℂ) := by rw [hdiag_eq, Matrix.diagonal_apply_eq]
-    have hquad : (Uᴴ * A * U) i i = star ui ⬝ᵥ A.mulVec ui := by
-      simp only [ui, Matrix.mul_apply, Matrix.conjTranspose_apply, dotProduct, Matrix.mulVec,
-        Pi.star_apply, Finset.sum_mul, Finset.mul_sum]
-      rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl fun x₁ _ => Finset.sum_congr rfl fun x₂ _ => by ring
-    rw [hquad] at hii
-    have hre := congrArg Complex.re hii
-    simp only [Complex.zero_re, Complex.ofReal_re] at hnn hre
-    linarith
-  have htr : (A * B).trace.re =
-      ∑ i : ι, lam i * (star (fun x => U x i) ⬝ᵥ B.mulVec (fun x => U x i)).re := by
-    have h1 : (A * B).trace = (Matrix.diagonal (fun i => (lam i : ℂ)) * (Uᴴ * B * U)).trace := by
-      rw [hA_spec]
-      calc (U * Matrix.diagonal (fun i => (lam i : ℂ)) * Uᴴ * B).trace
-          = (U * (Matrix.diagonal (fun i => (lam i : ℂ)) * Uᴴ * B)).trace := by
-            simp only [Matrix.mul_assoc]
-        _ = ((Matrix.diagonal (fun i => (lam i : ℂ)) * Uᴴ * B) * U).trace :=
-            Matrix.trace_mul_comm _ _
-        _ = (Matrix.diagonal (fun i => (lam i : ℂ)) * (Uᴴ * B * U)).trace := by
-            simp only [Matrix.mul_assoc]
-    rw [h1]
-    simp only [Matrix.trace, Matrix.diag, Matrix.diagonal_mul, Complex.re_sum]
-    refine Finset.sum_congr rfl fun i _ => ?_
-    have hquad : (Uᴴ * B * U) i i = star (fun x => U x i) ⬝ᵥ B.mulVec (fun x => U x i) := by
-      simp only [Matrix.mul_apply, Matrix.conjTranspose_apply, dotProduct, Matrix.mulVec,
-        Pi.star_apply, Finset.sum_mul, Finset.mul_sum]
-      rw [Finset.sum_comm]
-      refine Finset.sum_congr rfl fun x₁ _ => Finset.sum_congr rfl fun x₂ _ => by ring
-    rw [hquad]
-    simp [Complex.mul_re]
-  rw [htr]
-  refine Finset.sum_nonneg fun i _ =>
-    mul_nonneg (hlam_nn i) (Complex.le_def.mp (hB.dotProduct_mulVec_nonneg _)).1
-
-/-- **Dual Two-Bose Witness Soundness**: if `ρ` is two-copy Bose-symmetric extendible and
-`boseSymmetrize W` is positive semidefinite, then `0 ≤ Re Tr(ρ W)`. -/
-theorem trace_mul_re_nonneg_of_isTwoBoseExtendible {α β : Type*} [Fintype α] [Fintype β]
-    [DecidableEq α] [DecidableEq β]
-    {ρ W : Matrix (α × β) (α × β) ℂ}
-    (hρ : IsTwoBoseExtendible ρ) (hW : (boseSymmetrize W).PosSemidef) :
-    0 ≤ (ρ * W).trace.re := by
-  rcases hρ with ⟨σ, hσ_psd, hσ_sym, rfl⟩
-  rcases (isBoseSymmetricTwoCopy_iff_mul_symmProj σ).mp hσ_sym with ⟨hL, hR⟩
-  have heq : (partialTraceB σ * W).trace = (σ * boseSymmetrize W).trace := by
-    rw [← trace_mul_kron_one σ W]
-    unfold boseSymmetrize
-    calc (σ * kron W 1).trace
-        = ((σ * symmProjB12) * kron W 1).trace := by rw [hR]
-      _ = (σ * (symmProjB12 * kron W 1)).trace := by rw [Matrix.mul_assoc]
-      _ = ((symmProjB12 * kron W 1) * σ).trace := Matrix.trace_mul_comm _ _
-      _ = ((symmProjB12 * kron W 1) * (symmProjB12 * σ)).trace := by rw [hL]
-      _ = ((symmProjB12 * kron W 1 * symmProjB12) * σ).trace := by simp only [Matrix.mul_assoc]
-      _ = (σ * (symmProjB12 * kron W 1 * symmProjB12)).trace := Matrix.trace_mul_comm _ _
-  rw [heq]
-  exact trace_mul_re_nonneg_of_posSemidef hσ_psd hW
+  refine ⟨?_, ?_⟩
+  · rw [← Matrix.mul_assoc, ← Matrix.mul_assoc, symmProjB12_mul_self]
+  · rw [Matrix.mul_assoc, symmProjB12_mul_self]
 
 /-- Exact partial-trace formula for `boseSymmetrize A`:
 `4 Tr_{B₂}(boseSymmetrize A) = (|β| + 2) A + Tr_B(A) ⊗ I_β`. -/

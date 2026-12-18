@@ -15,14 +15,18 @@ Transpose?"*, *Quantum Inf. Comput.* **15**(7&8), 0694–0720 (2015), `arXiv:140
 > the answer."
 
 Here `[56]` is A. C. Doherty, P. A. Parrilo, and F. M. Spedalieri, *"Complete family of
-separability criteria"*, *Phys. Rev. A* **69**, 022308 (2004), `arXiv:quant-ph/0310075`. Focusing on
-the fundamental first level (`k = 2` two-copy Bose-symmetric extension criterion, `[DPS04]`
-Section II, Eq. (3)), we prove unconditionally
+separability criteria"*, *Phys. Rev. A* **69**, 022308 (2004), `arXiv:quant-ph/0308032`. Focusing on
+the bare (`(1, 2)`) two-copy Bose-symmetric extension criterion of M. Navascués, M. Owari, and
+M. B. Plenio, *Phys. Rev. A* **80**, 052306 (2009), `arXiv:0906.2731` (Definition 1, p. 2; the
+base non-PPT Bose-symmetric extension condition of `[DPS04]`, Section II, Eqs. (5)–(6), before
+adding the PPT constraints of Eqs. (7)–(8)), we prove unconditionally
 (`wernerState_isAbsolutelyTwoBoseExtendible_of_isAbsolutelyPPT`) that for **every** local dimension
-`n ≥ 2` and **every** `α ∈ [-1 / (n - 1), 1 / n]` — including the entire open Section 6.1 interval
-`[-1 / (n - 1), -1 / n)` for `n ≥ 3` where absolute separability remains unresolved — **every**
-global unitary conjugate `U (wernerState n α) Uᴴ` (`U ∈ U(n × n)`) admits an explicit two-copy
-Bose-symmetric extension (`IsAbsolutelyTwoBoseExtendible (wernerState n α)`).
+`n ≥ 2` and **every** `α ∈ [-1 / (n - 1), 1 / n]` — including the subinterval
+`[-1 / (n - 1), -n / (n² - 2))` for `n ≥ 3` outside the Gurvits–Barnum separable ball
+(`Phys. Rev. A` **66**, 062311 (2002), `arXiv:quant-ph/0204159`, Corollary 3) where absolute
+separability remains unresolved — **every** global unitary conjugate
+`U (wernerState n α) Uᴴ` (`U ∈ U(n × n)`) admits an explicit two-copy Bose-symmetric extension
+(`IsAbsolutelyTwoBoseExtendible (wernerState n α)`).
 
 ## Proof Architecture
 
@@ -1077,10 +1081,13 @@ theorem wernerState_isAbsolutelyTwoBoseExtendible_of_mem_Icc {n : ℕ} (hn : 2 �
     ((isTwoBoseExtendible_upperEndpoint hn hU).smul_ofReal ht0)).smul_ofReal hZ_inv_nn
 
 /-- **All-Dimension Absolute Two-Copy Bose-Symmetric Extendibility of APPT Werner States**
-(partial resolution of the symmetric-extension open problem in S. Arunachalam, N. Johnston, and
+(partial progress on the symmetric-extension open problem in S. Arunachalam, N. Johnston, and
 V. Russo, *Quantum Inf. Comput.* **15**(7&8), 0694–0720 (2015), `arXiv:1405.5853v3`, Section 7,
-across the full Section 6.1 APPT Werner family, including the open interval
-`[-1 / (n - 1), -1 / n)` for `n ≥ 3`):
+across the full Section 6.1 APPT Werner family, including the subinterval
+`[-1 / (n - 1), -n / (n² - 2))` for `n ≥ 3` outside the Gurvits–Barnum separable ball, for the bare
+two-copy Bose-symmetric extension criterion of M. Navascués, M. Owari, and M. B. Plenio,
+`arXiv:0906.2731`, Definition 1 / Doherty–Parrilo–Spedalieri, `arXiv:quant-ph/0308032`, Section II,
+Eqs. (5)–(6)):
 for every local dimension `n ≥ 2` and every `α : ℝ`, if `wernerState n α` is absolutely PPT, then
 `wernerState n α` is absolutely two-copy Bose-symmetric extendible (`U (wernerState n α) Uᴴ`
 admits a two-copy Bose-symmetric extension for every `U ∈ U(n × n)`). -/

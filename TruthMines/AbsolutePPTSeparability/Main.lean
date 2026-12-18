@@ -33,29 +33,24 @@ Transpose?"*, *Quantum Inf. Comput.* **15**(7&8) (2015), 0694–0720 (`arXiv:140
    - **`bellState_violates_covarianceMatrixCriterion`** (`TwoQubitCovariancePPT.lean`): explicit
      non-vacuity witness showing the 2-qubit Bell state achieves `‖C‖_Tr^2 = 9 / 4 > 1 / 4`.
 
-3. **All-Dimension Absolute Two-Copy Bose-Symmetric Extendibility of APPT Werner and Boundary
-   Singular APPT States** (partial progress on `arXiv:1405.5853v3`, Section 7, for the first level
-   `k = 2` two-copy Bose-symmetric extension criterion of A. C. Doherty, P. A. Parrilo, and
-   F. M. Spedalieri, *Phys. Rev. A* **69**, 022308 (2004), `arXiv:quant-ph/0310075`, Section II,
-   Eq. (3)):
-   - **`wernerState_isAbsolutelyTwoBoseExtendible_of_isAbsolutelyPPT`**
-     (`SymmetricExtensionAPPT.lean`): for every `n ≥ 2` and every `α : ℝ` with
-     `IsAbsolutelyPPT (wernerState n α)` (i.e., `-1 / (n - 1) ≤ α ≤ 1 / n`, including the open
-     Section 6.1 interval `[-1 / (n - 1), -1 / n)` for `n ≥ 3`), every global unitary conjugate
-     `U (wernerState n α) Uᴴ` (`U ∈ U(n × n)`) admits a two-copy Bose-symmetric extension.
-   - **`isAbsolutelyTwoBoseExtendible_of_isAbsolutelyPPT_of_det_eq_zero`** and
-     **`isTwoBoseExtendible_of_isAbsolutelyPPT_of_det_eq_zero`**
-     (`SymmetricExtensionIdentityMinusPure.lean`): for all `m, n ≥ 2`, every boundary (singular,
-     `ρ.det = 0`) absolutely PPT state `ρ` on `ℂ^m ⊗ ℂ^n` equals `(mn - 1)⁻¹ • (1 - |u₀⟩⟨u₀|)` and
-     is absolutely two-copy Bose-symmetric extendible across all `U ∈ U(m × n)`.
-   - **`isTwoBoseExtendible_of_isSeparableState`** (`SymmetricExtensionDefs.lean`) and
-     **`exists_isPPT_not_isTwoBoseExtendible`** (`SymmetricExtensionIdentityMinusPure.lean`):
-     soundness on all separable states across arbitrary finite dimensions, together with strict
-     separation beyond PPT on `ℂ^3 ⊗ ℂ^3` via an explicit rational Choi–Horodecki PPT
-     bound-entangled state certified as non-extendible (`Re Tr(ρ_Choi W_Choi) = -5 / 421 < 0`).
-   - General interior full-rank non-Werner APPT states for `m, n ≥ 3`, PPT-constrained `[DPS04]`
-     symmetric extensions (`k ≥ 2`), higher `k ≥ 3` Bose-symmetric extensions on APPT states, and
-     absolute separability of `wernerState n α` on `[-1 / (n - 1), -1 / n)` remain open.
+3. **All-Dimension Absolute Two-Copy Bose-Symmetric Extendibility of APPT Werner States**
+   (partial progress on `arXiv:1405.5853v3`, Section 7, across the Section 6.1 APPT Werner family
+   for the bare `(1, 2)` two-copy Bose-symmetric extension criterion of M. Navascués, M. Owari,
+   and M. B. Plenio, *Phys. Rev. A* **80**, 052306 (2009), `arXiv:0906.2731`, Definition 1 — the
+   base non-PPT Bose-symmetric extension condition of A. C. Doherty, P. A. Parrilo, and
+   F. M. Spedalieri, *Phys. Rev. A* **69**, 022308 (2004), `arXiv:quant-ph/0308032`, Section II,
+   Eqs. (5)–(6)):
+   - **`wernerState_isAbsolutelyTwoBoseExtendible_of_isAbsolutelyPPT`** and
+     **`three_by_three_affine_bose_posSemidef`** (`SymmetricExtensionAPPT.lean`): for every
+     `n ≥ 2` and every `α : ℝ` with `IsAbsolutelyPPT (wernerState n α)` (i.e.,
+     `-1 / (n - 1) ≤ α ≤ 1 / n`, including the unresolved subinterval
+     `[-1 / (n - 1), -n / (n^2 - 2))` for `n ≥ 3` outside the Gurvits–Barnum separable ball
+     `[-n / (n^2 - 2), 1 / n]`), every global unitary conjugate `U (wernerState n α) Uᴴ`
+     (`U ∈ U(n × n)`) admits an explicit two-copy Bose-symmetric extension.
+   - General full-rank non-Werner APPT states for `m, n ≥ 3`, PPT-constrained symmetric extensions
+     (adjoining `[DPS04]` Eqs. (7)–(8), `k ≥ 2`), higher `k ≥ 3` Bose-symmetric extensions on APPT
+     states, and absolute separability of `wernerState n α` on `[-1 / (n - 1), -n / (n^2 - 2))` for
+     `n ≥ 3` remain open.
 -/
 
 set_option autoImplicit false
@@ -95,16 +90,19 @@ theorem wernerState_lowerBoundary_satisfies_covarianceMatrixCriterion
   have hn2 : 2 ≤ n := by omega
   exact ⟨hW, nuclearNorm_crossCovarianceMatrix_sq_le_of_isAbsolutelyPPT hn2 hn2 hW hA hB⟩
 
-/-- Explicit non-vacuity witness at the lower APPT Werner boundary `α = -1 / (n - 1)` (`n ≥ 3`),
-strictly outside the known `[-1 / n, 1 / n]` absolutely separable interval, certifying simultaneous
-absolute PPT and absolute two-copy Bose-symmetric extendibility across all `U ∈ U(n × n)`. -/
+/-- Endpoint non-vacuity example instantiating `wernerState_isAbsolutelyTwoBoseExtendible_of_isAbsolutelyPPT`
+at the lower APPT Werner boundary `α = -1 / (n - 1)` for `n ≥ 3`, strictly outside the
+Gurvits–Barnum separable-ball interval `[-n / (n^2 - 2), 1 / n]`. -/
 theorem wernerState_lowerBoundary_isAbsolutelyTwoBoseExtendible {n : ℕ} (hn : 3 ≤ n) :
     let ρ := wernerState n (-1 / ((n : ℝ) - 1))
     IsAbsolutelyPPT ρ ∧ IsAbsolutelyTwoBoseExtendible ρ ∧
-      -1 / ((n : ℝ) - 1) < -1 / (n : ℝ) := by
+      -1 / ((n : ℝ) - 1) < -(n : ℝ) / ((n : ℝ) ^ 2 - 2) := by
   intro ρ
-  rcases wernerState_lowerBoundary_isAbsolutelyPPT hn with ⟨hAPPT, hlt⟩
+  have hAPPT := (wernerState_lowerBoundary_isAbsolutelyPPT hn).1
   have hn2 : 2 ≤ n := by omega
-  exact ⟨hAPPT, wernerState_isAbsolutelyTwoBoseExtendible_of_isAbsolutelyPPT hn2 hAPPT, hlt⟩
+  have hnR : (3 : ℝ) ≤ (n : ℝ) := by exact_mod_cast hn
+  refine ⟨hAPPT, wernerState_isAbsolutelyTwoBoseExtendible_of_isAbsolutelyPPT hn2 hAPPT, ?_⟩
+  rw [div_lt_div_iff₀ (by linarith) (by nlinarith)]
+  nlinarith
 
 end TruthMines.AbsolutePPTSeparability

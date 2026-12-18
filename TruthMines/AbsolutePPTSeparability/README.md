@@ -20,29 +20,21 @@ Transpose?"*, *Quantum Information & Computation* **15**(7&8) (2015), 0694–072
    $$\|C(\rho, A, B)\|_{\mathrm{Tr}}^2 \le \bigl(1 - \operatorname{Tr}(\rho_A^2)\bigr)\bigl(1 - \operatorname{Tr}(\rho_B^2)\bigr)$$
    holds unconditionally, where
    $C(\rho, A, B)_{i,j} = \operatorname{Re}\operatorname{Tr}(\rho(A_i \otimes B_j)) - \operatorname{Re}\operatorname{Tr}(\rho_A A_i)\operatorname{Re}\operatorname{Tr}(\rho_B B_j)$.
-3. **All-dimension absolute two-copy Bose-symmetric extendibility of APPT Werner and boundary
-   singular APPT states** (partial progress on `arXiv:1405.5853v3`, Section 7, for the first level
-   $k = 2$ two-copy Bose-symmetric extension criterion of A. C. Doherty, P. A. Parrilo, and
-   F. M. Spedalieri, *Phys. Rev. A* **69**, 022308 (2004), `arXiv:quant-ph/0310075`, Section II,
-   Eq. (3)):
-   - **APPT Werner states (`wernerState_isAbsolutelyTwoBoseExtendible_of_isAbsolutelyPPT`)**: for
-     every local dimension $n \ge 2$ and every $\alpha \in [-\frac{1}{n-1}, \frac{1}{n}]$ —
-     including the entire open Section 6.1 interval $[-\frac{1}{n-1}, -\frac{1}{n})$ for $n \ge 3$
-     — every global unitary conjugate $U \rho_n(\alpha) U^\dagger$ ($U \in U(n^2)$) admits an
-     explicit positive semidefinite two-copy Bose-symmetric extension $\sigma_{A B_1 B_2}$ on
+3. **All-dimension absolute two-copy Bose-symmetric extendibility of APPT Werner states**
+   (partial progress on `arXiv:1405.5853v3`, Section 7, across the Section 6.1 APPT Werner family
+   for the bare $(1, 2)$ two-copy Bose-symmetric extension criterion of M. Navascués, M. Owari,
+   and M. B. Plenio, *Phys. Rev. A* **80**, 052306 (2009), `arXiv:0906.2731`, Definition 1 — the
+   base non-PPT Bose-symmetric extension condition of A. C. Doherty, P. A. Parrilo, and
+   F. M. Spedalieri, *Phys. Rev. A* **69**, 022308 (2004), `arXiv:quant-ph/0308032`, Section II,
+   Eqs. (5)–(6)):
+   - **`wernerState_isAbsolutelyTwoBoseExtendible_of_isAbsolutelyPPT`** (`SymmetricExtensionAPPT.lean`):
+     for every local dimension $n \ge 2$ and every $\alpha \in [-\frac{1}{n-1}, \frac{1}{n}]$ —
+     including the unresolved subinterval $[-\frac{1}{n-1}, -\frac{n}{n^2-2})$ for $n \ge 3$
+     outside the Gurvits–Barnum separable ball — every global unitary conjugate
+     $U \rho_n(\alpha) U^\dagger$ ($U \in U(n^2)$) admits an explicit positive semidefinite
+     two-copy Bose-symmetric extension $\sigma_{A B_1 B_2}$ supported on
      $\mathbb{C}^n \otimes \operatorname{Sym}^2(\mathbb{C}^n)$ with
      $\operatorname{Tr}_{B_2}(\sigma) = U \rho_n(\alpha) U^\dagger$.
-   - **Boundary singular APPT states (`isAbsolutelyTwoBoseExtendible_of_isAbsolutelyPPT_of_det_eq_zero`)**:
-     for all $m, n \ge 2$, every singular ($\det \rho = 0$) absolutely PPT state $\rho$ on
-     $\mathbb{C}^m \otimes \mathbb{C}^n$ equals $(mn - 1)^{-1}(I_{mn} - |u_0\rangle\langle u_0|)$
-     for a unit vector $|u_0\rangle$ and is absolutely two-copy Bose-symmetric extendible across all
-     $U \in U(mn)$.
-   - **Separable soundness and strict separation beyond PPT (`isTwoBoseExtendible_of_isSeparableState`,
-     `exists_isPPT_not_isTwoBoseExtendible`)**: every separable state across arbitrary finite
-     dimensions admits a two-copy Bose-symmetric extension, whereas an explicit rational $3 \otimes 3$
-     Choi–Horodecki PPT bound-entangled state $\rho_{\mathrm{Choi}}$ is certified as non-extendible
-     ($\operatorname{Re}\operatorname{Tr}(\rho_{\mathrm{Choi}} W_{\mathrm{Choi}}) = -5/421 < 0$) by
-     an integer dual Bose-symmetric witness $W_{\mathrm{Choi}}$.
 
 ## Background and Literature Comparison
 
@@ -51,9 +43,16 @@ In Theorem 5 of `arXiv:1405.5853v3` (Section 6.1, p. 13), Arunachalam, Johnston,
 that $\rho_n(\alpha)$ is absolutely separable (hence absolutely PPT) when $-1/n \le \alpha \le 1/n$
 and is *not* absolutely PPT when $\alpha < -1/(n - 1)$ or $\alpha > 1/n$, leaving open whether
 $\rho_n(\alpha)$ is absolutely PPT on $[-1/(n - 1), -1/n)$ for general $n$. We settle the full
-equivalence uniformly for all $n \ge 2$ via sharp partial-transpose bounds for
+APPT equivalence uniformly for all $n \ge 2$ via sharp partial-transpose bounds for
 sub-antisymmetric-rank Hermitian effects (`effect_partialTransposeB_bounds` in
-`WernerProjectionPT.lean`).
+`WernerProjectionPT.lean`). Note that since
+$\operatorname{Tr}(\rho_n(\alpha)^2) = \frac{n(1 + \alpha^2) - 2\alpha}{n(n - \alpha)^2}$ is
+invariant under global unitary conjugation, the Gurvits–Barnum separable-ball theorem (*Phys. Rev. A*
+**66**, 062311 (2002), `arXiv:quant-ph/0204159`, Corollary 3, $\operatorname{Tr}(\rho^2) \le \frac{1}{n^2 - 1}$)
+guarantees absolute separability on the larger subinterval
+$-\frac{n}{n^2 - 2} \le \alpha \le \frac{1}{n}$ (covering all of $[-1, 1/2]$ for $n = 2$ and
+reaching $-3/7$ for $n = 3$), leaving $[-\frac{1}{n-1}, -\frac{n}{n^2 - 2})$ for $n \ge 3$ (e.g.,
+$[-1/2, -3/7)$ for $n = 3$) unresolved for absolute separability.
 
 ### 2. Trace-norm Covariance Matrix Criterion on APPT states (`CovarianceMatrixAPPT.lean`)
 In Section 5.1 (Theorem 1) of `arXiv:1405.5853v3`, Arunachalam, Johnston, and Russo showed that
@@ -78,48 +77,52 @@ non-vacuity certified on the 2-qubit Bell state (`bellState_violates_covarianceM
 The full block-matrix CMC $\gamma(\rho) \ge \kappa_A \oplus \kappa_B$ and its locally filtered
 strengthenings remain open on APPT states for $m, n \ge 3$.
 
-### 3. Two-copy Bose-symmetric extensions on APPT Werner and singular APPT states (`SymmetricExtensionAPPT.lean`, `SymmetricExtensionIdentityMinusPure.lean`)
+### 3. Two-copy Bose-symmetric extensions on APPT Werner states (`SymmetricExtensionAPPT.lean`)
 Reference `[56]` in Section 7 of `arXiv:1405.5853v3` is A. C. Doherty, P. A. Parrilo, and
-F. M. Spedalieri (`arXiv:quant-ph/0310075`), whose hierarchy tests whether $\rho_{AB}$ admits a
-$k$-copy Bose-symmetric extension on $\mathcal{H}_A \otimes \operatorname{Sym}^k(\mathcal{H}_B)$
-(Section II, Eq. (3) for bare Bose-symmetric extensions; Eq. (4) with additional PPT constraints).
-Even at the first level $k = 2$ without PPT constraints on the extension, `IsTwoBoseExtendible`
-strictly separates separable states from PPT bound entanglement already in $3 \otimes 3$
-(`exists_isPPT_not_isTwoBoseExtendible`), and unlike linear witness families with
-$mn \operatorname{Tr}(W^2) \le 3 (\operatorname{Tr} W)^2$, dual two-Bose witnesses
-(`boseSymmetrize W ≥ 0`) violate the Frobenius witness cap (`mn \operatorname{Tr}(W^2) / (\operatorname{Tr} W)^2`
-grows linearly with $n$). Compared with recent non-detection results for generalized Choi map
-witnesses on APPT states, symmetric extensions form an SDP feasibility hierarchy rather than a
-fixed positive-map witness cone.
+F. M. Spedalieri (*Phys. Rev. A* **69**, 022308 (2004), `arXiv:quant-ph/0308032`), whose Section II
+formulates $k$-copy Bose-symmetric extensions on $\mathcal{H}_A \otimes \operatorname{Sym}^k(\mathcal{H}_B)$
+via swap/projector support and partial-trace constraints (Eqs. (5)–(6)) together with PPT
+constraints on the extension (Eqs. (7)–(8)). The bare $(1, k)$ Bose-symmetric extension hierarchy —
+requiring $\sigma \succeq 0$, $(I_A \otimes P_{\operatorname{Sym}^k})\sigma = \sigma = \sigma(I_A \otimes P_{\operatorname{Sym}^k})$,
+and $\operatorname{Tr}_{B_2 \dots B_k}(\sigma) = \rho$ without additional PPT constraints on $\sigma$ —
+is studied directly in M. Navascués, M. Owari, and M. B. Plenio (*Phys. Rev. A* **80**, 052306
+(2009), `arXiv:0906.2731`, Definition 1). At level $k = 2$, bare Bose-symmetric extendibility
+(`IsTwoBoseExtendible`) is incomparable with ordinary PPT in general (it rules out families of PPT
+bound-entangled states, while bare two-copy Bose-symmetric extendibility alone does not imply PPT),
+and its dual witnesses violate the $mn \operatorname{Tr}(W^2) \le 3 (\operatorname{Tr} W)^2$
+Frobenius cap used for linear/CMC criteria.
 
-Our proof constructs **explicit primal two-copy Bose-symmetric extensions** through three ingredients:
+For unrotated ($U \otimes U$-invariant) Werner states, P. D. Johnson and L. Viola (*Phys. Rev. A*
+**88**, 032323 (2013), `arXiv:1305.1342`) determined exact ordinary $k$-extendibility thresholds.
+Those thresholds do not settle the *absolute* Bose-symmetric problem, because conjugating
+$\rho_n(\alpha)$ by an arbitrary global unitary $U \in U(n^2)$ breaks $U \otimes U$ Werner symmetry
+and deforms the reduced marginal $\operatorname{Tr}_B(U \rho_n(\alpha) U^\dagger)$ away from
+$\frac{1}{n} I_n$.
+
+By affine interpolation between the APPT Werner endpoints $\alpha = 1/n$ and $\alpha = -1/(n - 1)$,
+our proof constructs explicit primal two-copy Bose-symmetric extensions across all $U \in U(n^2)$:
 
 1. **Affine right-inverse lift (`SymmetricExtensionDefs.lean`,
+   `four_smul_partialTraceB_boseSymmetrize`,
    `isTwoBoseExtendible_of_two_mul_succ_smul_sub_kron_posSemidef`)**:
    Computing $4 \operatorname{Tr}_{B_2}(\text{boseSymmetrize } A) = (n + 2) A + \operatorname{Tr}_B(A) \otimes I_n$
-   (`four_smul_partialTraceB_boseSymmetrize`) shows that any $\rho$ on
-   $\mathbb{C}^m \otimes \mathbb{C}^n$ satisfying $2(n + 1)\rho - \rho_A \otimes I_n \succeq 0$
-   admits an explicit two-copy Bose-symmetric extension. This immediately resolves the upper Werner
-   APPT endpoint $\alpha = 1/n$ for all $n \ge 2$ (`isTwoBoseExtendible_upperEndpoint`) and the
-   lower Werner APPT endpoint $\alpha = -1/(n - 1)$ for all $n \ge 4$
-   (`isTwoBoseExtendible_lowerEndpoint_ge_four`).
-2. **Universal rank-$(mn - 1)$ extension and singular APPT characterization
-   (`SymmetricExtensionIdentityMinusPure.lean`, `isTwoBoseExtendible_one_sub_pureStateProj`,
-   `eq_smul_one_sub_pureStateProj_of_isAbsolutelyPPT_of_det_eq_zero`)**:
-   Using Schmidt decomposition $|u\rangle = \sum_k s_k |\hat{w}_k\rangle \otimes |v_k\rangle$ and
-   the Bose-symmetric tripartite vectors
-   $|\Phi_{k,l}\rangle = s_l |\hat{w}_k\rangle \otimes (|v_k, v_l\rangle + |v_l, v_k\rangle) - s_k |\hat{w}_l\rangle \otimes |v_l, v_l\rangle$,
-   every $I_{mn} - |u\rangle\langle u|$ ($\|u\| = 1$) across arbitrary dimensions $m, n$ admits an
-   explicit two-copy Bose-symmetric extension. Combining this with Hildebrand's $2 \times 2$
-   eigenvalue inequality at a zero eigenvalue proves that every singular ($\det \rho = 0$) APPT
-   state on $\mathbb{C}^m \otimes \mathbb{C}^n$ ($m, n \ge 2$) equals
-   $(mn - 1)^{-1}(I_{mn} - |u_0\rangle\langle u_0|)$ and is therefore absolutely two-copy
-   Bose-symmetric extendible (`isAbsolutelyTwoBoseExtendible_of_isAbsolutelyPPT_of_det_eq_zero`),
-   also settling the $n = 2, \alpha = -1$ Werner endpoint.
-3. **Sharp $3 \otimes 3$ sub-rank-3 operator bound (`SymmetricExtensionAPPT.lean`,
+   shows that any $\sigma$ on $\mathbb{C}^m \otimes \mathbb{C}^n$ satisfying
+   $2(n + 1)\sigma - \sigma_A \otimes I_n \succeq 0$ admits an explicit two-copy Bose-symmetric
+   extension. This directly handles the upper endpoint $\alpha = 1/n$ for all $n \ge 2$ and the
+   lower endpoint $\alpha = -1/(n - 1)$ for all $n \ge 4$ (where the identity margin
+   $(n^2 - 2n - 4)/2 \ge 2$ is non-negative).
+2. **Two-qubit lower endpoint $n = 2, \alpha = -1$ (`SymmetricExtensionIdentityMinusPure.lean`,
+   `isTwoBoseExtendible_one_sub_pureStateProj`,
+   `isTwoBoseExtendible_unitaryConj_one_sub_pureStateProj`)**:
+   For $n = 2$, $[-1, 1/2]$ already lies inside the Gurvits–Barnum separable ball (and Johnston's
+   2013 $2 \otimes n$ `APPT = ASEP` theorem); to keep our all-dimension Lean theorem self-contained
+   without formalizing the Gurvits–Barnum ball, we give a direct Schmidt-pair sum-of-squares
+   Bose-symmetric extension of $I_{mn} - |u\rangle\langle u|$ covering $1 + S_2 = 2(I_4 - |\Psi^-\rangle\langle\Psi^-|)$.
+3. **Sharp $3 \otimes 3$ trace-3 projection operator bound (`SymmetricExtensionAPPT.lean`,
    `three_by_three_affine_bose_posSemidef`)**:
-   At the critical three-qutrit lower endpoint $n = 3, \alpha = -1/2$, where the naive identity
-   margin $(n^2 - 2n - 4)/2 = -1/2$ becomes negative, we prove
+   The genuinely critical case outside known absolute-separability bounds is the three-qutrit
+   subinterval $\alpha \in [-1/2, -3/7)$, controlled by the lower endpoint $n = 3, \alpha = -1/2$
+   where the naive identity margin $(n^2 - 2n - 4)/2 = -1/2$ becomes negative. We prove
    $\frac{15}{2} I_9 + (P_A \otimes I_3) - 8 P \succeq 0$ for every $3 \otimes 3$ orthogonal
    projection $P$ ($P^2 = P = P^\dagger$) of trace $3$ by combining reduced-state eigenbasis
    sorting, slice Cauchy–Schwarz $p \mu_i \ge E_i$, $\mu_0 + \mu_1 + \mu_2 = 3$, and the rational
@@ -136,8 +139,9 @@ python3 -E -B -O tools/check_submission.py --diff upstream/main
 All proofs are pure Lean 4 kernel-checked (`propext`, `Classical.choice`, `Quot.sound`), with zero
 `sorry`, zero `native_decide`, and zero external certificates. Open problems remaining beyond these
 theorems include: (i) two-copy Bose-symmetric extendibility of general full-rank non-Werner APPT
-states for $m, n \ge 3$, (ii) PPT-constrained symmetric extensions (`[DPS04]` Eq. (4), $k \ge 2$)
-and higher $k \ge 3$ Bose-symmetric extensions on APPT states, (iii) the full block-matrix
-Covariance Matrix Criterion $\gamma(\rho) \ge \kappa_A \oplus \kappa_B$ on APPT states, and (iv)
-whether $\rho_n(\alpha)$ is absolutely separable on $[-1/(n - 1), -1/n)$ for $n \ge 3$ (and the
-general $\mathrm{APPT}_{m,n} = \mathrm{ASEP}_{m,n}$ problem).
+states for $m, n \ge 3$, (ii) PPT-constrained symmetric extensions (`[DPS04]` Eqs. (7)–(8),
+$k \ge 2$) and higher $k \ge 3$ Bose-symmetric extensions on APPT states, (iii) the full
+block-matrix Covariance Matrix Criterion $\gamma(\rho) \ge \kappa_A \oplus \kappa_B$ on APPT
+states, and (iv) whether $\rho_n(\alpha)$ is absolutely separable on
+$[-\frac{1}{n - 1}, -\frac{n}{n^2 - 2})$ for $n \ge 3$ (and the general
+$\mathrm{APPT}_{m,n} = \mathrm{ASEP}_{m,n}$ problem).

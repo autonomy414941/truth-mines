@@ -19,16 +19,15 @@ N. Johnston, and V. Russo, *"Is Absolute Separability Determined by the Partial 
   block-matrix Covariance Matrix Criterion (`γ(ρ) ≥ κ_A ⊕ κ_B`, Proposition III.1) and its
   locally filtered strengthenings remain open on APPT states for `m, n ≥ 3`.
 * `AllDimensionWernerAPPTAbsoluteTwoBoseExtendibility` (**proved**, partial progress on Section 7
-  across the full Section 6.1 APPT Werner family): for all `n ≥ 2` and `α : ℝ`, every absolutely
-  PPT Werner state `wernerState n α` (including the open Section 6.1 interval
-  `[-1 / (n - 1), -1 / n)` for `n ≥ 3`) is absolutely two-copy Bose-symmetric extendible
-  (`IsAbsolutelyTwoBoseExtendible`, `[DPS04]` Section II, Eq. (3)).
-* `AllDimensionSingularAPPTAbsoluteTwoBoseExtendibility` (**proved**, partial progress on
-  Section 7 across the full singular boundary of `APPT_{m, n}`): for all `m, n ≥ 2`, every
-  singular (`ρ.det = 0`) absolutely PPT state `ρ` on `ℂ^m ⊗ ℂ^n` is absolutely two-copy
-  Bose-symmetric extendible (`IsAbsolutelyTwoBoseExtendible ρ`). General interior full-rank
-  non-Werner APPT states (`m, n ≥ 3`), PPT-constrained `[DPS04]` extensions (`k ≥ 2`), and higher
-  `k ≥ 3` Bose-symmetric extensions on APPT states remain open.
+  across the Section 6.1 APPT Werner family): for all `n ≥ 2` and `α : ℝ`, every absolutely PPT
+  Werner state `wernerState n α` — including the unresolved subinterval
+  `[-1 / (n - 1), -n / (n^2 - 2))` for `n ≥ 3` outside the Gurvits–Barnum separable ball — is
+  absolutely two-copy Bose-symmetric extendible (`IsAbsolutelyTwoBoseExtendible`, formalizing the
+  bare `(1, 2)` Bose-symmetric extension criterion of Navascués–Owari–Plenio `arXiv:0906.2731`,
+  Definition 1 / Doherty–Parrilo–Spedalieri `arXiv:quant-ph/0308032`, Section II, Eqs. (5)–(6)).
+  General full-rank non-Werner APPT states (`m, n ≥ 3`), PPT-constrained symmetric extensions
+  (`[DPS04]` Eqs. (7)–(8), `k ≥ 2`), and higher `k ≥ 3` Bose-symmetric extensions on APPT states
+  remain open.
 -/
 
 set_option autoImplicit false
@@ -70,9 +69,10 @@ theorem allDimensionTraceNormCovarianceMatrixAPPTNonDetection_proved :
   exact nuclearNorm_crossCovarianceMatrix_sq_le_of_isAbsolutelyPPT hm hn hρ hA hB
 
 /-- **All-Dimension Absolute Two-Copy Bose-Symmetric Extendibility of APPT Werner States**
-(partial progress on Arunachalam–Johnston–Russo 2015, §7, `arXiv:1405.5853v3`, across the full §6.1
-APPT Werner family for the two-copy Bose-symmetric extension criterion of Doherty–Parrilo–Spedalieri
-2004, `arXiv:quant-ph/0310075`, §II, Eq. (3)):
+(partial progress on Arunachalam–Johnston–Russo 2015, §7, `arXiv:1405.5853v3`, across the §6.1
+APPT Werner family for the bare two-copy Bose-symmetric extension criterion of
+Navascués–Owari–Plenio 2009, `arXiv:0906.2731`, Definition 1 / Doherty–Parrilo–Spedalieri 2004,
+`arXiv:quant-ph/0308032`, §II, Eqs. (5)–(6)):
 For every local dimension `n ≥ 2` and every `α : ℝ`, if `wernerState n α` is absolutely PPT, then
 `wernerState n α` is absolutely two-copy Bose-symmetric extendible (`U (wernerState n α) Uᴴ`
 admits a two-copy Bose-symmetric extension for every `U ∈ U(n × n)`). -/
@@ -83,22 +83,5 @@ def AllDimensionWernerAPPTAbsoluteTwoBoseExtendibility : Prop :=
 theorem allDimensionWernerAPPTAbsoluteTwoBoseExtendibility_proved :
     AllDimensionWernerAPPTAbsoluteTwoBoseExtendibility :=
   fun {_} hn {_} hρ => wernerState_isAbsolutelyTwoBoseExtendible_of_isAbsolutelyPPT hn hρ
-
-/-- **All-Dimension Boundary (Singular) APPT Absolute Two-Copy Bose-Symmetric Extendibility**
-(partial progress on Arunachalam–Johnston–Russo 2015, §7, `arXiv:1405.5853v3`, across all boundary
-singular absolutely PPT states for Doherty–Parrilo–Spedalieri 2004, `arXiv:quant-ph/0310075`, §II,
-Eq. (3)):
-For every pair of local dimensions `m, n ≥ 2`, every singular (`ρ.det = 0`) absolutely PPT state `ρ`
-on `ℂ^m ⊗ ℂ^n` is absolutely two-copy Bose-symmetric extendible (`U ρ Uᴴ` admits a two-copy
-Bose-symmetric extension for every `U ∈ U(m × n)`). -/
-def AllDimensionSingularAPPTAbsoluteTwoBoseExtendibility : Prop :=
-  ∀ {m n : ℕ}, 2 ≤ m → 2 ≤ n →
-    ∀ {ρ : Matrix (Fin m × Fin n) (Fin m × Fin n) ℂ},
-      IsAbsolutelyPPT ρ → ρ.det = 0 → IsAbsolutelyTwoBoseExtendible ρ
-
-theorem allDimensionSingularAPPTAbsoluteTwoBoseExtendibility_proved :
-    AllDimensionSingularAPPTAbsoluteTwoBoseExtendibility :=
-  fun {_ _} hm hn {_} hρ hdet =>
-    isAbsolutelyTwoBoseExtendible_of_isAbsolutelyPPT_of_det_eq_zero hm hn hρ hdet
 
 end TruthMines.AbsolutePPTSeparability
