@@ -407,3 +407,34 @@ make incoming and outgoing BFS expand equally, so D=O(log m).
 Stop the probabilistic phase with at most m/log m survivors and
 finish them individually. This sufficient condition does not cover
 the sparse high-depth families driving the main question.
+
+## Fixed-alphabet transfer from partial injections to all EDS
+
+**Argument, by specializing the published mortality proof; not Lean
+or independently reviewed.** In
+[Almeida–Steinberg, Propositions 3.1–3.2 and Theorem 4.2](https://cmup.fc.up.pt/cmup/jalmeida/preprints/Almeida-Steinberg-Matrix_mortality_and_Cerny-Pin_conjecture.pdf#page=7),
+the regular J-class of each simple constituent of the augmentation
+representation gives an r_i-point quotient partial-injection action
+of the same generating alphabet, with r_i at most the constituent
+dimension. A word annihilating that quotient also annihilates the
+constituent. For a synchronizing n-state automaton, the augmentation
+space has dimension n-1. Concatenating one annihilator per constituent
+in descending composition-series order gives a reset word.
+
+Let A_k(r) be the maximal annihilation length of r-point partial
+injection automata with at most k letters and an annihilator. Then
+rt <= sum_i A_k(r_i), with sum_i r_i <= n-1, and therefore
+rt <= (n-1) max_{r<=n-1} A_k(r)/r. Conversely, a partial-injection
+automaton acquires a sink upon completion and has commuting
+idempotents (partial identities on the nonsink states), so is EDS.
+Thus fixed-k uniform subquadratic growth is equivalent for these
+two classes, as is their limsup normalized by the square of the
+number of nonsink/augmentation states. In particular an EDS
+quadratic lower bound forces a linearly large partial-injection
+constituent with a quadratic lower bound, rather than coming from
+a sum of short annihilators in small constituents.
+
+This transfer does not assume a sink for the original EDS automaton.
+It does not transfer the special upper bounds above without proving
+that the relevant partial-injection quotient actions satisfy the
+extra hypotheses in those bounds.
