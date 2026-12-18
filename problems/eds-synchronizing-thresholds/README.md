@@ -438,3 +438,37 @@ This transfer does not assume a sink for the original EDS automaton.
 It does not transfer the special upper bounds above without proving
 that the relevant partial-injection quotient actions satisfy the
 extra hypotheses in those bounds.
+
+## Reduction to a strongly connected single-hole binary core
+
+**Argument, using standard SCC decomposition and alphabet coding;
+not Lean or independently reviewed.** In a partial-injection
+automaton, process nonsink strongly connected components in
+topological order. Treat all exits from the current component as
+undefined, annihilate the restricted action, then continue. Words
+cannot return to previously processed components. The global
+threshold is bounded by the sum of the component thresholds.
+
+Within a strongly connected component, keep exactly one undefined
+transition and complete the others to unused image points for each
+letter. The result remains partial-injective and strongly
+connected and can reach the remaining hole from every point. A word
+annihilating the completed action also annihilates the original.
+Together with the fixed-alphabet EDS transfer, this proves equality
+of the limsup quadratic coefficients, for each fixed alphabet,
+with the strongly connected single-hole subclass.
+
+For k letters use states (q,j) with j modulo k. One binary letter
+increments j; the other applies the j-th original letter to q
+at the same j. This preserves partial injectivity, the single
+undefined transition, and strong connectivity. It is annihilable
+by targeting each initial slice in turn. Conversely, restricting
+any binary annihilator to one initial slice transcribes a word of
+no greater length over the original alphabet. Thus binary
+subquadratic growth suffices for all fixed alphabets. Applying the
+same coding with k=2 makes the index increment a fixed-point-free
+involution. The full fixed-alphabet EDS question of subquadratic
+growth therefore reduces to a strongly connected binary partial
+action with one perfect matching and one letter with one hole.
+The coding loses a constant factor in state count and is not a
+claim of equal cross-alphabet quadratic coefficients.
