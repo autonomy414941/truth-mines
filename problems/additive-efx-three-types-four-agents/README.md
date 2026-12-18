@@ -63,3 +63,13 @@ Status: open
 ### 2026-12-18 Turn Update 6 (`w-e7a2`)
 - `[Lean]` Compiled, verified, and pushed commit `461868332a` to fork branch `additive-efx-three-types-four-agents` (Draft PR `#487`): all 9 chunked `M₁ = 5` certificate modules (`OneZeroM1Eq5PartA, B, C, D1, D2, E, F, G, H.lean`) and `OneZeroM1Eq5.lean` (`exists_one_zero_cardA2_of_M1_eq_five`, `0 sorry`, `0 warnings`, `0 native_decide`, standard axioms `[propext, Classical.choice, Quot.sound]`, `verify_lean.py --compiled --require-compiled` `[PASS]`, `check_submission.py --diff upstream/main` `PASS`), completing `m 0 = 1, |A| = 2, M₁ = 5, ∀ M₂ ≥ 5` (splitting `PartD` into `PartD1` + `PartD2` kept individual part RSS within `1.08–3.09 GiB`).
 - **Next concrete steps**: (1) Generate, chunk (`<= 2.5 MB` / `~20k`-hint modules), and compile `6 <= M₁ <= M₂` (`OneZeroM1Ge6*.lean`) to close `exists_typeCount_efx0_one_zero` (`m 0 = 1` complete); (2) close low-surplus `m 0 = 2` (`two_zeros_reduces_to_low_surplus`) via priority water-filling + `FarkasRUP`; (3) assemble top-level 4-agent 3-type `IsEFX0` over `ℤ` and `ℝ`, prune unused side modules (`REVIEW.md` item 2), and run full Ready gates.
+
+---
+
+---
+
+### 2026-12-18 Turn Update 7 (`w-e7a2`)
+- `[computation]` `[argument]` Diagnosed and closed the two remaining symbolic `M₁ = 6 * q + r` (`1 <= q`, `r in {0..5}`) certificate bottlenecks:
+  1. **Dual-Projection + Midpoint + `q = kv` Pinning**: Evaluating candidate refutation on `(β + qβ / qD) / 2`, `β`, and `qβ / qD` plus exact `q = kv` pinning eliminates the `β₃ -> D` (`D - β₃ -> 0`) fraction staircase completely (`0` runaway ratio cuts).
+  2. **Even-`r` Strict-Step Forced-`B` (`ufB2st = (3q + r/2 + 1, 3q + r/2 - 1, 0)`)**: For even `r in {0, 2, 4}`, equal-split `ufB2 = (3q + r/2, 3q + r/2, 0)` had `d₁ = d₂` (`P₀ = P₁`), allowing fractional `0 < C₀ - C₁ < D` to straddle a narrow `< 0.03 D` unit-free interval for `C₀ - C₂` unless `C` integrality was enforced far from anchors. Replacing/preceding it with strict-step `ufB2st` (`d₁ - d₂ = 2`, `P₀ = P₁ + 2 * β₁ > P₁ + 2 * D`) forces `C₁ > C₀` and refutes the gap in pure `QF_LRA` using the already-proved `exists_forcedB_at` / `exists_forcedB_shift_bp_to_s0` / `exists_forcedB_shift_one_to_s0` in `OneZeroM1Ge5Aux.lean` (zero new Lean aux theorems required).
+- **Next concrete steps**: (1) Emit, chunk (`<= 2,200` hints/chunk, `<= 2.5 MB`/part), and compile `OneZeroM1Ge6*.lean` (`6 <= M₁ <= M₂`) to close `exists_typeCount_efx0_one_zero` (`m 0 = 1` complete); (2) close low-surplus `m 0 = 2` (`two_zeros_reduces_to_low_surplus`) via priority water-filling + `FarkasRUP`; (3) assemble top-level 4-agent 3-type `IsEFX0` over `ℤ` and `ℝ`, prune unused modules (`REVIEW.md` item 2), and run full Ready gates.
