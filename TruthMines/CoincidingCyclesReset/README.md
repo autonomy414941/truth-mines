@@ -3,9 +3,8 @@
 ## Problem and Prior Bounds
 
 Let $A = (Q, \Sigma, \delta)$ be a synchronizing deterministic finite automaton on $n = |Q|$ states.
-Following Ruszil ([DLT 2023](https://doi.org/10.1007/978-3-031-33264-7_17)) and Volkov's survey
-([arXiv:2508.15655](https://arxiv.org/abs/2508.15655), Item D5, pp. 19–20), $A$ has *coinciding cycles*
-with respect to a subalphabet $\Gamma \subseteq \Sigma$ if:
+The repository predicate `HasCoincidingCycles` uses the following conditions on a
+witnessing subalphabet $\Gamma \subseteq \Sigma$:
 
 1. Each letter $a \in \Gamma$ acts as a single cycle of length $|S_a| \ge 2$ on its moved set
    $S_a = \{q \in Q \mid \delta(q, a) \neq q\}$ and fixes $Q \setminus S_a$ pointwise.
@@ -14,11 +13,22 @@ with respect to a subalphabet $\Gamma \subseteq \Sigma$ if:
    traversed in the same relative order).
 3. The restriction of $A$ to $\Gamma$ is strongly connected on $Q$.
 
-For arbitrary cycle lengths in this class, Ruszil ([DLT 2023](https://doi.org/10.1007/978-3-031-33264-7_17),
-Lemma 5 and Theorem 2) proved that every unordered pair of distinct states can be mapped to every unordered
-pair of distinct states by a $\Gamma$-word of length at most $6 n$, yielding the reset-threshold upper bound
+This model includes the proper-cycle setting of
+[Ruszil (DLT 2023)](https://doi.org/10.1007/978-3-031-33264-7_17)
+but also allows a singleton witnessing alphabet and full-support cycles.
+[Volkov's survey](https://arxiv.org/pdf/2508.15655#page=19), item D5, specifies
+more than one witnessing letter. Ruszil's original overlap condition and
+[thesis, Observation 2](https://ruj.uj.edu.pl/server/api/core/bitstreams/65342bff-04bc-4ace-aa9b-9138a03adf52/content#page=37)
+exclude full-support witnessing cycles.
 
-$$\operatorname{rt}(A) \le 6 n^2 - 11 n - 1.$$
+In Ruszil's setting, Lemma 5 gives an unordered-pair routing bound of $6n$,
+and Theorem 2 gives the reset-threshold upper bound
+$\operatorname{rt}(A)\le 6n^2-11n-1$. The routing comparison in this
+repository is only for proper witnessing cycles. In the broader model, a
+singleton witnessing alphabet consisting of a four-cycle is allowed;
+its powers cannot send an adjacent pair to an opposite pair. A singular
+letter outside the witnessing alphabet (for example, a constant letter)
+can make the automaton synchronizing without fixing this routing failure.
 
 Concurrent formalizations for restricted cycle lengths treated transpositions ($|S_a| = 2$) or cycles of
 length at most $3$, leaving general cycle lengths in Ruszil's class at $6 n^2 - 11 n - 1$.
@@ -27,7 +37,7 @@ length at most $3$, leaving general cycle lengths in Ruszil's class at $6 n^2 - 
 
 ### Leading-coefficient-two reset bound
 
-For the same class, with arbitrary letters outside the witnessing cycle subalphabet
+For the repository model, with arbitrary letters outside the witnessing cycle subalphabet
 and no restriction on their deficiencies, [`CoefficientTwo.lean`](CoefficientTwo.lean) proves
 
 $$\operatorname{rt}(A) \le 2n^2-5n+3 \qquad (n\ge 2).$$
@@ -61,7 +71,7 @@ assumes every letter has image size at least $n-1$. Its smaller bound on
 that class does not apply to the arbitrary-deficiency letters allowed here.
 
 The original formalization established an improved unordered-pair routing and reset-threshold bound across the
-full coinciding-cycles class for arbitrary cycle lengths and arbitrary alphabets:
+proper-cycle model for pair routing and the broader repository model for reset thresholds:
 
 - **Unordered-pair routing (`exists_pair_routing_word` in `PairRouting.lean`)**: If $n \ge 3$ and every
   $a \in \Gamma$ is a proper cycle ($|S_a| < n$), then for any distinct pairs $\{p, q\}$ and $\{r, s\}$ there
@@ -72,7 +82,7 @@ full coinciding-cycles class for arbitrary cycle lengths and arbitrary alphabets
   `resetThreshold_le_coincidingCycles_of_nonempty` in `ResetBound.lean`)**: Every synchronizing $n$-state
   automaton $A$ ($n \ge 2$, or equivalently $\Gamma \neq \emptyset$) with coinciding cycles satisfies
   $$\operatorname{rt}(A) \le 4 n^2 + 17 - 16 n = 4 (n - 2)^2 + 1,$$
-  matching the exact threshold $1$ at $n = 2$ and strictly improving $6 n^2 - 11 n - 1$ for all $n \ge 3$
+  matching the exact threshold $1$ at $n = 2$. On Ruszil's class this improved $6 n^2 - 11 n - 1$ for all $n \ge 3$
   (`coincidingCycles_bound_lt_ruszil`). The coefficient-two bound above supersedes this bound for $n\ge4$.
 - **Circular subcase (`circular_resetThreshold_le` in `CircularExtension.lean`)**: When some $a \in \Gamma$
   moves all $n$ states, $A$ is circular and satisfies $\operatorname{rt}(A) \le 2 n^2 + 5 - 6 n$ via
