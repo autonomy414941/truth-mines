@@ -193,3 +193,9 @@ Away from that symmetry, simultaneous regular corank one in an irreducible binar
 
 Rank-one connectivity alone still produces rank-two local cuts, but does not imply either a letter resetting by itself or FG from the individual periodic caps. Three- and four-state witnesses separate the two failures. The general gap remains parked: reopen at projected difference rank two, or find a way to constrain it for both long tails. No PR.
 
+
+## Projected difference rank two is closed in the rank-two local-cut branch
+
+**Argument and exact computation, not Lean.** An irreducible binary F2 pair with every positive word of stable rank at most one and letter difference rank at most two has dimension at most three. The letter coranks sum to at most the difference rank, reducing to two corank-one letters. Their second exterior powers are jointly nilpotent. For a transverse pair of kernel lines the exterior flag splits into three sectors, which instead give a nonvanishing cyclic path in dimension at least four. In the other configuration the joint exterior kernels would strictly increase forever inside a proper subspace. The finite check independently excludes dimensions 4 through 9 and has sharp dimension-three examples.
+
+Thus in binary FG, a rank-two state cut whose simple local factor has projected difference rank at most two gives a middle word of length at most three (rt <= 2h+3 at letter height h). With a global rank-two difference and at most two periodic points for every word, the DFA bound is rt <= n, using the composition-factor budget and the exact dimension-three check. The general problem is still parked: projected rank at least three or local state rank at least three is not covered. A prime-length two-hole example shows short-word periodic screens still fail even at difference rank two. No PR.
