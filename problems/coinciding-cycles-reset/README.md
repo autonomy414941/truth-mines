@@ -77,3 +77,8 @@ Improve the quadratic reset-threshold upper bound $6 n^2 - 11 n - 1$ and the $6 
   - *4-corner hub-split vs. 3-block gap-conversion check:* Allowing all four hub entry/exit corners ($p$ or $q$ at $u_a$; $\alpha_1$ or $\alpha_2$ at $u_b$) resolves single-transposition cases like $\pi = (1\ 17)$ at $k = 20$ (`(2, 3) -> (12, 14)` in $37 \le 41$ via $a^{18} b^1 a^2 b^{16}$), while $\pi = (0\ 19)(1\ 17)$ on `(2, 5) -> (14, 16)` still requires $43 > 41$ under all 4-corner hub-splits and is solved in $33 \le 41$ by 3-block non-splitting gap conversion $a^{17} b^2 a^{14}$.
 - **Next concrete step:** Formalize the remaining two-cycle theorem `TwoCycleSetup.pair_routing_sharp` ($\le 2 M - 3$) in `TwoCycles.lean` and plug it into `pair_routing_of_twoCycleBound` and `ResetBound.lean` to complete the sharp $2 n - 3$ unordered-pair diameter and $2 n^2 - 6 n + 5$ global reset threshold.
 
+
+
+## Rebased two-cycle same-cycle reduction checkpoint (2026-12-18)
+
+- **Lean (`fork` branch `coinciding-cycles-reset`, commit `9e8514c00f`):** Added `TwoCycleSetup.pair_routing_of_sameCycleBound` (`TwoCycles.lean`), reducing `TwoCycleSetup` $2 M - 3$ pair routing to same-cycle transitions ($\{p, q\}, \{r, s\} \subseteq \mathrm{movedSet}(A, a)$), since all split and cross-cycle transitions route in at most $\max(2 M - 4, M + k - 2) \le 2 M - 4$ letters. Releasing claim to avoid colliding with open Ready PR [#836](https://github.com/tomato414941/truth-mines/pull/836) (`TruthMines/CoincidingCyclesReset/`).
