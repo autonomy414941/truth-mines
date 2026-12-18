@@ -74,47 +74,63 @@ def lexProdHom {G : SimpleGraph α} {H : SimpleGraph β} (φ : G →g H) (m : �
     · exact Or.inl (φ.map_rel hadj)
     · exact Or.inr ⟨rfl, hne⟩
 
+/-- If `G ∘ K_m` admits an ordered fitting certificate over a field `F` of dimension `2m + c`
+(for a fixed additive rank offset `c : ℕ`) for every `m ≥ 1`, then `Λ(G) ≥ |V(G)| / 2`. -/
+theorem auxiliaryFactor_ge_half_of_lexProd_orderedFit_offset [Fintype α]
+    (G : SimpleGraph α) (c : ℕ)
+    (hfit : ∀ m : ℕ, 0 < m → ∃ B : ℕ, Nonempty (OrderedFit (lexProd G m) F (2 * m + c) B)) :
+    (Fintype.card α : ℝ) / 2 ≤ auxiliaryFactor G := by
+  classical
+  by_cases hα : Nonempty α
+  · have hbound : ∀ m : ℕ, 0 < m →
+        ((m : ℝ) / (2 * (m : ℝ) + (c : ℝ))) * (Fintype.card α : ℝ) ≤ auxiliaryFactor G := by
+      intro m hm
+      obtain ⟨B, ⟨cert⟩⟩ := hfit m hm
+      have : Nonempty (Fin m) := ⟨⟨0, hm⟩⟩
+      have h1 := cert.auxiliaryFactor_ge (by omega)
+      have h2 := auxiliaryFactor_lexProd_le G m
+      have h3 := le_trans h1 h2
+      simp only [Fintype.card_prod, Fintype.card_fin, Nat.cast_mul, Nat.cast_add,
+        Nat.cast_ofNat] at h3
+      calc
+        ((m : ℝ) / (2 * (m : ℝ) + (c : ℝ))) * (Fintype.card α : ℝ)
+            = (Fintype.card α : ℝ) * (m : ℝ) / (2 * (m : ℝ) + (c : ℝ)) := by ring
+        _ ≤ auxiliaryFactor G := h3
+    have htend : Filter.Tendsto
+        (fun m : ℕ => ((m : ℝ) / (2 * (m : ℝ) + (c : ℝ))) * (Fintype.card α : ℝ))
+        Filter.atTop (nhds ((Fintype.card α : ℝ) / 2)) := by
+      have hfrac : Filter.Tendsto (fun m : ℕ => (m : ℝ) / (2 * (m : ℝ) + (c : ℝ)))
+          Filter.atTop (nhds (1 / 2)) := by
+        have hinv : Filter.Tendsto (fun m : ℕ => (c : ℝ) / (m : ℝ)) Filter.atTop (nhds 0) :=
+          tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop
+        have hden : Filter.Tendsto (fun m : ℕ => 2 + (c : ℝ) / (m : ℝ))
+            Filter.atTop (nhds 2) := by
+          simpa using hinv.const_add 2
+        have hdiv : Filter.Tendsto (fun m : ℕ => (1 : ℝ) / (2 + (c : ℝ) / (m : ℝ)))
+            Filter.atTop (nhds (1 / 2)) :=
+          tendsto_const_nhds.div hden (by norm_num)
+        refine hdiv.congr' ?_
+        filter_upwards [Filter.eventually_gt_atTop 0] with m hm
+        have hm_ne : (m : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt hm)
+        field_simp [hm_ne]
+      simpa [div_eq_mul_inv, mul_comm] using hfrac.mul_const (Fintype.card α : ℝ)
+    exact le_of_tendsto htend (by
+      filter_upwards [Filter.eventually_gt_atTop 0] with m hm
+      exact hbound m hm)
+  · have hcard0 : Fintype.card α = 0 := Fintype.card_eq_zero_iff.mpr (not_nonempty_iff.mp hα)
+    rw [hcard0]
+    simpa using auxiliaryFactor_nonneg G
+
 /-- If `G ∘ K_m` admits an ordered fitting certificate of dimension `2(m + 1)` (rank `≤ 2(m + 1)`) for every `m ≥ 1`,
 then `Λ(G) ≥ |V(G)| / 2`. -/
 theorem auxiliaryFactor_ge_half_of_lexProd_orderedFit [Fintype α] [Nonempty α]
     (G : SimpleGraph α)
     (hfit : ∀ m : ℕ, 0 < m → ∃ B : ℕ, Nonempty (OrderedFit (lexProd G m) ℚ (2 * (m + 1)) B)) :
-    (Fintype.card α : ℝ) / 2 ≤ auxiliaryFactor G := by
-  have hbound : ∀ m : ℕ, 0 < m →
-      ((m : ℝ) / (2 * ((m : ℝ) + 1))) * (Fintype.card α : ℝ) ≤ auxiliaryFactor G := by
+    (Fintype.card α : ℝ) / 2 ≤ auxiliaryFactor G :=
+  auxiliaryFactor_ge_half_of_lexProd_orderedFit_offset (F := ℚ) G 2 (by
     intro m hm
     obtain ⟨B, ⟨cert⟩⟩ := hfit m hm
-    haveI : Nonempty (Fin m) := ⟨⟨0, hm⟩⟩
-    have h1 := cert.auxiliaryFactor_ge (by omega)
-    have h2 := auxiliaryFactor_lexProd_le G m
-    have h3 := le_trans h1 h2
-    simp only [Fintype.card_prod, Fintype.card_fin, Nat.cast_mul, Nat.cast_add, Nat.cast_one,
-      Nat.cast_ofNat] at h3
-    calc
-      ((m : ℝ) / (2 * ((m : ℝ) + 1))) * (Fintype.card α : ℝ)
-          = (Fintype.card α : ℝ) * (m : ℝ) / (2 * ((m : ℝ) + 1)) := by ring
-      _ ≤ auxiliaryFactor G := h3
-  have htend : Filter.Tendsto
-      (fun m : ℕ => ((m : ℝ) / (2 * ((m : ℝ) + 1))) * (Fintype.card α : ℝ))
-      Filter.atTop (nhds ((Fintype.card α : ℝ) / 2)) := by
-    have hfrac : Filter.Tendsto (fun m : ℕ => (m : ℝ) / (2 * ((m : ℝ) + 1)))
-        Filter.atTop (nhds (1 / 2)) := by
-      have hinv : Filter.Tendsto (fun m : ℕ => (1 : ℝ) / (m : ℝ)) Filter.atTop (nhds 0) :=
-        tendsto_const_nhds.div_atTop tendsto_natCast_atTop_atTop
-      have hden : Filter.Tendsto (fun m : ℕ => 2 * (1 + (1 : ℝ) / (m : ℝ)))
-          Filter.atTop (nhds 2) := by
-        simpa using (hinv.const_add 1).const_mul 2
-      have hdiv : Filter.Tendsto (fun m : ℕ => (1 : ℝ) / (2 * (1 + (1 : ℝ) / (m : ℝ))))
-          Filter.atTop (nhds (1 / 2)) :=
-        tendsto_const_nhds.div hden (by norm_num)
-      refine hdiv.congr' ?_
-      filter_upwards [Filter.eventually_gt_atTop 0] with m hm
-      have hm_ne : (m : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr (Nat.ne_of_gt hm)
-      field_simp [hm_ne]
-    simpa [div_eq_mul_inv, mul_comm] using hfrac.mul_const (Fintype.card α : ℝ)
-  exact le_of_tendsto htend (by
-    filter_upwards [Filter.eventually_gt_atTop 0] with m hm
-    exact hbound m hm)
+    exact ⟨B, ⟨by simpa [Nat.mul_add] using cert⟩⟩)
 
 end HomPullback
 

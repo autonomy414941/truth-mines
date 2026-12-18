@@ -4,6 +4,7 @@ import TruthMines.ShannonCapacityComputability.StronglyConnectedReversible
 import TruthMines.ShannonCapacityComputability.GeneralReversibleCapacity
 import TruthMines.ShannonCapacityComputability.PetersenAuxiliaryFactor
 import TruthMines.ShannonCapacityComputability.FourChromaticAuxiliaryFactor
+import TruthMines.ShannonCapacityComputability.GrotzschAuxiliaryFactor
 
 /-!
 # Meiburg's Reversible-Automaton Capacity Equality, Unmixed Quantum NPO Separations, and Auxiliary-Factor Multiplicativity
@@ -115,7 +116,7 @@ exact commuting-operator value on **every** nonempty finite simple graph `G`:
   `(⊤ : SimpleGraph V)` with `2 ≤ |V|`,
   `1 = meiburgForwardFiniteTensorValue ⊤ < √|V| = meiburgForwardSpatialTensorValue ⊤ < |V| = meiburgForwardCommutingValue ⊤`.
 
-### 4. Auxiliary-Factor Multiplicativity `Λ(G) = α_f(G)` via Monochromatic Cross-Split Certificates (`OrderedFitFactor.lean`, `MatchingSplitFactor.lean`, `PetersenAuxiliaryFactor.lean`, `FourChromaticAuxiliaryFactor.lean`)
+### 4. Auxiliary-Factor Multiplicativity `Λ(G) = α_f(G)` via Monochromatic Cross-Split and Odd-Rank Polynomial-Shift Certificates (`OrderedFitFactor.lean`, `MatchingSplitFactor.lean`, `PetersenAuxiliaryFactor.lean`, `FourChromaticAuxiliaryFactor.lean`, `GrotzschAuxiliaryFactor.lean`)
 
 * **`MonoCrossSplitCert.orderedFit_lexProd`**,
   **`auxiliaryFactor_eq_fractionalIndependenceNumber_of_hom_monoCrossSplit_fractionalPerfectMatching`**,
@@ -126,9 +127,9 @@ exact commuting-operator value on **every** nonempty finite simple graph `G`:
   certificates of dimension `2(m + 1)` on `lexProd H m` (`m ≥ 1`), certifying `Λ(G) ≥ |V(G)| / 2`
   for any pullback along `G →g H`; paired with a symmetric fractional perfect matching
   (`IsFractionalPerfectMatching`) or fixed-point-free adjacency bijection on `G`, this proves
-  `Λ(G) = |V(G)| / 2 = α_f(G)` beyond both Chen et al.'s `χ_c < 3` circular-graph pullback reach
-  (`arXiv:2612.24294v1`, Theorem 26.1) and the `χ(H) ≤ 3` method ceiling of degree-`≤ 2`
-  partial-matching `MatchingSplitCert` targets.
+  `Λ(G) = |V(G)| / 2 = α_f(G)` beyond both the `χ_c < 3` pullback reach of Chen et al.'s
+  dimension-`2` `G_far` certificate (`arXiv:2612.24294v1`, Theorem 26.1) and the `χ(H) ≤ 3` method
+  ceiling of degree-`≤ 2` partial-matching `MatchingSplitCert` targets.
 * **`petersen_auxiliaryFactor_summary`** (`PetersenAuxiliaryFactor.lean`),
   **`chvatalGraph_auxiliaryFactor_summary`**,
   **`mycielskian_odd_cycleGraph_auxiliaryFactor_summary`**, and
@@ -140,14 +141,25 @@ exact commuting-operator value on **every** nonempty finite simple graph `G`:
   `μ(C_{2k + 1})` for `2k + 1 ≥ 7`), and all triangle-free Schrijver graphs `SG(2k + 2, k)` for
   `k ≥ 3` (`Λ = (k + 1)^2 / 2`, with machine-checked `Colorable 4` for all `k ≥ 1` and
   `¬ (SG(8, 3)).Colorable 3`; general `χ(SG(2k + 2, k)) = 4` is classical by Schrijver 1978).
+* **`grotzsch_auxiliaryFactor_summary`** and
+  **`auxiliaryFactor_eq_fractionalIndependenceNumber_of_hom_grotzsch_fractionalPerfectMatching`**
+  (`GrotzschAuxiliaryFactor.lean`):
+  Constructs an explicit odd-rank (`2m + 1`) `8`-block polynomial-shift `OrderedFit` in
+  `ℚ^m ⊕ ℚ^{m+1}` on `μ(C_5) ∘ K_m` (`grotzsch_lexProd_orderedFit`, ordering `Y_0`, `z`, `Y_4`,
+  alternating `(Y_1, X_0)`, alternating `(Y_3, X_4)`, alternating `(X_2, X_3)`, `X_1`, `Y_2` with
+  reversed scores), proving `Λ(μ(C_5)) = 11 / 2 = α_f(μ(C_5))` on the `11`-vertex Grötzsch graph
+  `μ(C_5)` (Mycielski 1955; the smallest triangle-free `4`-chromatic graph, which lay outside the
+  `m ≥ 6` `MonoCrossSplitCert` construction), together with the general pullback corollary
+  `Λ(H) = |V(H)| / 2 = α_f(H)` for any finite triangle-free graph `H` admitting a homomorphism
+  `H →g μ(C_5)` and a symmetric fractional perfect matching.
 
 ### Explicit Open Scope Boundaries
 
 * **General auxiliary-factor multiplicativity `Λ(G) = α_f(G)` remains open:** While exact equality
-  holds across the `χ = 3` and `χ = 4` families above, whether `Λ(G) = α_f(G)` holds for all
-  nonempty finite simple graphs (including smaller `4`-chromatic triangle-free instances such as the
-  `11`-vertex Grötzsch graph `μ(C_5)`, which lies outside the `m ≥ 6` construction, and
-  higher-chromatic graphs) remains open.
+  holds across the `χ = 3` and `χ = 4` families above (including the Grötzsch graph `μ(C_5)` and
+  every finite triangle-free fractional-perfect-matching graph mapping homomorphically to `μ(C_5)`),
+  whether `Λ(G) = α_f(G)` holds for all nonempty finite simple graphs (including non-circular
+  prime-order circulants and higher-chromatic graphs) remains open.
 * **Literal §6.2 mixed-positivity formulation remains open:** Because `attainedFockNPO` and
   `attainedFifoNPO` use the unmixed §6.4.1 / Appendix-B partial-isometry transition constraints
   rather than `0 ≤ U_{g,0} U_{0,g}† ≤ 1`, both Conjecture 1 and finite- vs. infinite-dimensional
@@ -500,5 +512,22 @@ theorem schrijverGraph_auxiliaryFactor_summary (k : ℕ) (hk : 3 ≤ k) :
    schrijverGraph_8_3_not_colorable_three,
    schrijverGraph_auxiliaryFactor_eq k hk,
    schrijverGraph_auxiliaryFactor_eq_fractionalIndependenceNumber k hk⟩
+
+/-- **Auxiliary-Factor Multiplicativity on the Grötzsch Graph `μ(C_5)` (`11` Vertices, `χ = 4`)**:
+Proves that the Grötzsch graph `μ(C_5)` (Mycielski 1955; the smallest triangle-free `4`-chromatic
+graph) is triangle-free and `4`-chromatic (`Colorable 4` and `¬ Colorable 3`), with exact
+auxiliary-factor Shannon capacity `Λ(μ(C_5)) = 11 / 2 = α_f(μ(C_5))`. -/
+theorem grotzsch_auxiliaryFactor_summary :
+    (mycielskian (SimpleGraph.cycleGraph 5)).CliqueFree 3 ∧
+      (mycielskian (SimpleGraph.cycleGraph 5)).Colorable 4 ∧
+      ¬ (mycielskian (SimpleGraph.cycleGraph 5)).Colorable 3 ∧
+      auxiliaryFactor (mycielskian (SimpleGraph.cycleGraph 5)) = 11 / 2 ∧
+      auxiliaryFactor (mycielskian (SimpleGraph.cycleGraph 5)) =
+        fractionalIndependenceNumber (mycielskian (SimpleGraph.cycleGraph 5)) := by
+  obtain ⟨hc4, hnc3⟩ := mycielskian_odd_cycleGraph_fourChromatic 2 (by omega)
+  exact ⟨grotzsch_cliqueFree_three,
+    hc4, hnc3,
+    grotzsch_auxiliaryFactor_eq,
+    grotzsch_auxiliaryFactor_eq_fractionalIndependenceNumber⟩
 
 end TruthMines.ShannonCapacityComputability
