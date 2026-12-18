@@ -347,3 +347,9 @@ For a nonnil rank-three marker, the flag geometry shortens the padding of a firs
 **Argument, plus an exact sharp-delay example; not Lean.** The carrier bound improves to mu<=d+8. In fact a carrier with mu>d+7 must have first scalar defect length exactly d, and a shortest scalar defect must contain ab. The previously problematic late marker-free case is removed by the saturated kernels and by routing the cyclic, one-cell pairing through the opposite rank-two marker. If both mixed ranks are at most three then mu<=d+7: the maximal affine flag fixes one phase on each side, lowering the first scalar delay of the reverse marker to d-2. 
 
 Parked; no PR. The next additive-loss branch is the maximal first scalar delay with reverse mixed rank at least four. Neither the d+1 carrier gate nor the general DFA n bound is settled at mixed rank three.
+
+## Mixed rank three: maximal scalar delay no longer costs eight letters
+
+**Argument, not Lean.** If the first scalar defect has two ab markers and the squared mixed marker has rank two, those markers must be adjacent. Otherwise the two complementary terminal differences would make the intervening word act invertibly on the squared marker's two-dimensional image. At delay d, the complete affine flags give independent letter choices on consecutive grades. At adjacent markers either changing a middle letter gives a one-marker defect of the same length, or both pure ends are already stabilized on their seeds. The remaining one-marker case is resolved by the pure nil-chain pairings. Thus maximal delay gives mu<=d+6, and the preceding reductions improve the general mixed-rank-three bound to mu<=d+7.
+
+Parked; no PR. This removes the maximal-delay additive obstruction, not the d+1 gate. Reopen at nonmaximal scalar padding, especially a length d-1 scalar defect containing ab, or the near-terminal marker-free branch at the next tighter threshold.
