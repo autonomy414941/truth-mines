@@ -11,8 +11,8 @@ public import TruthMines.Nonrobust.Tables
 namespace TruthMines.Nonrobust
 
 open scoped Classical
-open Finset Function TwoShot SubConsensus
-open TwoShot.Config
+open Finset Function Core.Distributed.SharedMemory Core.Distributed.WaitFreeSystems
+open Core.Distributed.SharedMemory.Config
 
 namespace Mixed
 

@@ -8,24 +8,13 @@ public import TruthMines.TwoShot.Obstruction
 
 @[expose] public section
 
-namespace TruthMines.TwoShot
+namespace TruthMines.Core.Distributed.SharedMemory.Protocol
 
 open Function
-
 open scoped Classical
+open TruthMines.TwoShot
 
 variable {P : Type} {K : Kit}
-
-/-- Each process starts from its own proposal. A call tree terminates on
-every path. The depth bound is uniform over all local paths. -/
-structure Protocol (P : Type) (K : Kit) where
-  mem : Memory P K
-  code : P → Bool → Tree P K Bool
-
-namespace Protocol
-
-def start (M : Protocol P K) (u : P → Bool) : Config P K Bool :=
-  ⟨M.mem,fun i => M.code i (u i)⟩
 
 structure Solves (M : Protocol P K) : Prop where
   bounded : ∃ n, ∀ u, (M.start u).Bound n
@@ -37,13 +26,13 @@ variable {M : Protocol P K}
 
 theorem Solves.bivalent [Fintype P] [Nontrivial P] (h : M.Solves) :
     ∃ u, (M.start u).Both := by
-  obtain ⟨n,hb⟩ := h.bounded
+  obtain ⟨n, hb⟩ := h.bounded
   by_contra ht
   have unique (u : P → Bool) {d e : Bool} (hd : (M.start u).Possible d)
       (he : (M.start u).Possible e) : d = e := by
     by_contra ne
     apply ht
-    refine ⟨u,?_⟩
+    refine ⟨u, ?_⟩
     intro w
     have eq : w = d ∨ w = e := by cases w <;> cases d <;> cases e <;> simp_all
     rcases eq with rfl | rfl
@@ -54,28 +43,39 @@ theorem Solves.bivalent [Fintype P] [Nontrivial P] (h : M.Solves) :
     induction s using Finset.induction_on with
     | empty =>
       obtain ⟨p⟩ := (inferInstance : Nonempty P)
-      obtain ⟨d,hp⟩ := Config.solo _ p (hb (input ∅) p)
-      have hd : (M.start (input ∅)).Possible d := ⟨_,_,hp⟩
-      obtain ⟨j,hj⟩ := h.valid _ _ hd
+      obtain ⟨d, hp⟩ := Config.solo _ p (hb (input ∅) p)
+      have hd : (M.start (input ∅)).Possible d := ⟨_, _, hp⟩
+      obtain ⟨j, hj⟩ := h.valid _ _ hd
       simp [input] at hj
       rwa [← hj]
     | @insert p S _ ih =>
-      obtain ⟨j,hj⟩ := exists_ne p
+      obtain ⟨j, hj⟩ := exists_ne p
       have e : (M.start (input S)).pc j = (M.start (input (insert p S))).pc j := by
-        simp [start,input,hj]
-      obtain ⟨d,h1,h2⟩ := Config.common (x := M.start (input S)) (y := M.start (input (insert p S)))
-        rfl e (hb _ _)
+        simp [start, input, hj]
+      obtain ⟨d, h1, _⟩ := Config.common (x := M.start (input S))
+        (y := M.start (input (insert p S))) rfl e (hb _ _)
       rwa [← unique _ h1 ih]
-  obtain ⟨p,hp⟩ := h.valid _ _ (no Finset.univ)
+  obtain ⟨p, hp⟩ := h.valid _ _ (no Finset.univ)
   simp [input] at hp
 
 theorem Solves.necessary [Fintype P] [Nontrivial P] (h : M.Solves) :
     ∃ i : K.Id, Pass P (K.obj i) := by
-  obtain ⟨u,hu⟩ := h.bivalent
-  obtain ⟨n,hb⟩ := h.bounded
-  obtain ⟨x,hx,hq,_,hs⟩ := hu.critical (h.safe u) (hb u) (h.twice u)
+  obtain ⟨u, hu⟩ := h.bivalent
+  obtain ⟨n, hb⟩ := h.bounded
+  obtain ⟨x, hx, hq, _, hs⟩ := hu.critical (h.safe u) (hb u) (h.twice u)
   exact hs.passes hx hq
 
+end TruthMines.Core.Distributed.SharedMemory.Protocol
+
+namespace TruthMines.TwoShot
+
+export Core.Distributed.SharedMemory (Protocol)
+
+namespace Protocol
+export Core.Distributed.SharedMemory.Protocol (mk mem code start Solves)
+namespace Solves
+export Core.Distributed.SharedMemory.Protocol.Solves (bivalent necessary)
+end Solves
 end Protocol
 
 end TruthMines.TwoShot

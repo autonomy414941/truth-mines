@@ -12,8 +12,8 @@ public import Mathlib.Data.Nat.Prime.Infinite
 namespace TruthMines.CycleLibrary
 
 open scoped Classical
-open Finset Function TwoShot SubConsensus
-open TwoShot.Config
+open Finset Function Core.Distributed.SharedMemory Core.Distributed.WaitFreeSystems SubConsensus
+open Core.Distributed.SharedMemory.Config
 
 def Room (S : Set ℕ) := PrimeSet S ∧ ∃ f : ℕ ↪ ℕ, ∀ j, (f j).Prime ∧ f j ∉ S
 

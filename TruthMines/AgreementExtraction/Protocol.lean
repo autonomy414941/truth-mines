@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.AgreementExtraction.Objects
-public import TruthMines.SubConsensus.System
+public import TruthMines.Core.Distributed.WaitFreeSystems
 
 /-!
 # One call, followed on a changed reply by withdrawing and collecting an input
@@ -14,7 +14,8 @@ namespace TruthMines.AgreementExtraction
 open scoped Classical
 open Finset Function
 
-open TwoShot SubConsensus
+open Core.Distributed.SharedMemory Core.Distributed.WaitFreeSystems
+open Core.Distributed.LinearizableObjects
 
 /-- A winner keeps its input. A copier remembers which register supplied its value. -/
 inductive Local (I D : Type)
@@ -27,14 +28,10 @@ inductive Local (I D : Type)
 
 variable {P V I D : Type}
 
-abbrev shared (f : Table P V) : Object where
-  State := History P V
-  Op := P × V
-  Reply := V
-  run a h := (a :: h, f h a)
+abbrev shared (f : Table P V) : Object := sharedObject f
 
 /-- One initialized instance and one single-writer register per process. -/
-abbrev kit (f : Table P V) (I D : Type) : Kit := ⟨Unit,fun _ => shared f,I,Option D⟩
+abbrev kit (f : Table P V) (I D : Type) : Kit := singleObjectKit f I D
 
 abbrev W (f : Table P V) (I D : Type) := World I (kit f I D) (Local I D)
 
@@ -78,7 +75,7 @@ theorem publish (h : w.pc p = .start d) :
 theorem query (h : w.pc p = .ready d) :
     (algorithm f t D).step w p = issue w p (t.call p)
       (if f (w.mem.cells ()) (t.call p) = f t.init (t.call p) then .win d else .withdraw d) := by
-  simp [System.step,algorithm,h,Call.eval,issue,kit,shared]
+  simp [System.step, algorithm, h, Call.eval, issue, kit, singleObjectKit, sharedObject]
   refine ⟨?_,rfl⟩
   funext a
   cases a

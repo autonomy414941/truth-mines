@@ -11,7 +11,7 @@ public import TruthMines.Nonrobust.Squares
 namespace TruthMines.Nonrobust
 
 open scoped Classical
-open Finset Function TwoShot SubConsensus
+open Finset Function Core.Distributed.SharedMemory Core.Distributed.WaitFreeSystems
 
 variable {d : Bool} {x y : Label}
 

@@ -11,8 +11,8 @@ public import TruthMines.CycleLibrary.Lines
 namespace TruthMines.CycleLibrary
 
 open scoped Classical
-open Finset Function TwoShot SubConsensus
-open TwoShot.Config
+open Finset Function Core.Distributed.SharedMemory Core.Distributed.WaitFreeSystems SubConsensus
+open Core.Distributed.SharedMemory.Config
 
 def OddLine (g : Pt → Pt) (r : Pt) : Prop := ∃ y, weight (g ∘ pt r) y ≠ 0
 

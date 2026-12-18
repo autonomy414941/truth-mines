@@ -14,8 +14,8 @@ public import Mathlib.Data.Fintype.BigOperators
 namespace TruthMines.Nonrobust
 
 open scoped Classical
-open Finset Function TwoShot SubConsensus
-open TwoShot.Config
+open Finset Function Core.Distributed.SharedMemory Core.Distributed.WaitFreeSystems
+open Core.Distributed.SharedMemory.Config
 
 theorem actor_count : Fintype.card Actor = 8912896 := by
   let e : Actor ≃ Bool × Bool × Fin 17 × (Fin 17 → Bool) :=

@@ -11,8 +11,8 @@ public import TruthMines.CycleLibrary.Tables
 namespace TruthMines.CycleLibrary
 
 open scoped Classical
-open Finset Function TwoShot SubConsensus
-open TwoShot.Config
+open Finset Function Core.Distributed.SharedMemory Core.Distributed.WaitFreeSystems SubConsensus
+open Core.Distributed.SharedMemory.Config
 
 abbrev Run (P : Type) (S : Set ℕ) (I R V D : Type) := Config P (kit S I R V) D
 abbrev Words (P : Type) (S : Set ℕ) (I R V D : Type) := Tree P (kit S I R V) D

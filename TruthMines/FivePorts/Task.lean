@@ -14,18 +14,20 @@ namespace TruthMines.FivePorts
 open scoped Classical
 open Finset Function
 
-open AgreementExtraction SubConsensus TwoShot
+open Core.Distributed.LinearizableObjects Core.Distributed.SharedMemory
+open Core.Distributed.WaitFreeSystems
 
 variable {P V D : Type} {s : Setup P V} {w y : W s D} {i j : Actor}
 
 
 variable {u : Actor → D} {l : List Actor}
 
-def Uses (s : Setup P V) (u : Actor → D) (l : List Actor) (i : Actor) (a : P × V) : Prop :=
-  ∃ g, (s.protocol D).next i (((s.protocol D).run u l).pc i) = .ask (.use () a) g
+abbrev Uses (s : Setup P V) (u : Actor → D) (l : List Actor) (i : Actor)
+    (a : P × V) : Prop :=
+  UsesPort s.table (s.protocol D) u l i a
 
-def DisjointPorts (s : Setup P V) (D : Type) : Prop :=
-  ∀ (u v : Actor → D) l r i j a b, Uses s u l i a → Uses s v r j b → a.1 = b.1 → i = j
+abbrev DisjointPorts (s : Setup P V) (D : Type) : Prop :=
+  Core.Distributed.LinearizableObjects.DisjointPorts s.table (s.protocol D)
 
 theorem uses_script {a : P × V} (h : Uses s u l i a) :
     ∃ x ∈ s.plan.script i, a = s.op x := by

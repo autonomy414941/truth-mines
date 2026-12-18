@@ -3,7 +3,6 @@ module
 public import TruthMines.CycleLibrary.Cover
 public import TruthMines.EqualPower.Numbers
 public import TruthMines.EqualPower.Race
-public import TruthMines.TwoShot.Tape
 
 /-!
 # A family of total deterministic objects with cyclic menus
@@ -14,8 +13,8 @@ public import TruthMines.TwoShot.Tape
 namespace TruthMines.CycleLibrary
 
 open scoped Classical
-open Finset Function TwoShot SubConsensus
-open TwoShot.Config
+open Finset Function Core.Distributed.SharedMemory Core.Distributed.WaitFreeSystems SubConsensus
+open Core.Distributed.SharedMemory.Config
 
 abbrev Book := Set (Reader × Tag)
 abbrev Trials := Set ((Pt × Hue) × Hue × Bool)

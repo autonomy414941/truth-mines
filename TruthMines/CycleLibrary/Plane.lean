@@ -14,8 +14,8 @@ public import Mathlib.Data.ZMod.Basic
 namespace TruthMines.CycleLibrary
 
 open scoped Classical
-open Finset Function TwoShot SubConsensus
-open TwoShot.Config
+open Finset Function Core.Distributed.SharedMemory Core.Distributed.WaitFreeSystems SubConsensus
+open Core.Distributed.SharedMemory.Config
 
 abbrev Pt := Fin 31
 abbrev Ix := Fin 6

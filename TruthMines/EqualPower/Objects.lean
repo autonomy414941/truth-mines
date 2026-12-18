@@ -13,7 +13,7 @@ namespace TruthMines.EqualPower
 
 open Function
 open scoped Classical
-open TwoShot SubConsensus
+open Core.Distributed.SharedMemory Core.Distributed.WaitFreeSystems SubConsensus
 
 /-- The six arguments 0 through 5 in Lo and Hadzilacos, Fig. 3. -/
 inductive Ticket

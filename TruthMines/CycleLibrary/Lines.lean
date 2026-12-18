@@ -11,8 +11,8 @@ public import TruthMines.CycleLibrary.Fibers
 namespace TruthMines.CycleLibrary
 
 open scoped Classical
-open Finset Function TwoShot SubConsensus
-open TwoShot.Config
+open Finset Function Core.Distributed.SharedMemory Core.Distributed.WaitFreeSystems SubConsensus
+open Core.Distributed.SharedMemory.Config
 
 variable {f : Ix → Pt} {s c : Hue} {r : Patch} {a b y : Pt}
 

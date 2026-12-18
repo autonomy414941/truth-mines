@@ -11,8 +11,8 @@ public import TruthMines.CycleLibrary.Experiments
 namespace TruthMines.CycleLibrary
 
 open scoped Classical
-open Finset Function TwoShot SubConsensus
-open TwoShot.Config
+open Finset Function Core.Distributed.SharedMemory Core.Distributed.WaitFreeSystems SubConsensus
+open Core.Distributed.SharedMemory.Config
 
 variable {P I R V D E : Type} {S : Set ℕ} {x y : Run P S I R V D} {i j : I}
   {p q : P} {k m : ℕ} {A W : Finset P} {z z' : Page}

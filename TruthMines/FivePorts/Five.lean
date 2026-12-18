@@ -15,7 +15,8 @@ namespace TruthMines.FivePorts
 open scoped Classical
 open Finset Function
 
-open AgreementExtraction SubConsensus TwoShot
+open Core.Distributed.LinearizableObjects Core.Distributed.SharedMemory
+open Core.Distributed.WaitFreeSystems
 
 variable {P V D : Type} {s : Setup P V} {w y : W s D} {i j : Actor}
 

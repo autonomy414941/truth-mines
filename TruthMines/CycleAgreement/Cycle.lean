@@ -1,6 +1,7 @@
 module
 
-public import TruthMines.AgreementExtraction.Objects
+public import TruthMines.Core.Distributed.LinearizableObjects
+public import Mathlib.Data.Fintype.EquivFin
 public import Mathlib.Data.Finset.Max
 
 /-!

@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.SubConsensus.Pulse
-public import TruthMines.TwoShot.Parts
+public import TruthMines.Core.Distributed.SharedMemory
 
 /-!
 # Eliminating triples of candidates with a fixed finite type
@@ -13,7 +13,7 @@ namespace TruthMines.SubConsensus
 
 open Function
 open scoped Classical
-open TwoShot
+open Core.Distributed.SharedMemory
 
 variable {P D : Type}
 
@@ -70,31 +70,24 @@ def rounds : List (Triple P) → Stage P → Prop
   | [] => fun _ => False
   | g :: l => fun t => t = .race g ∨ rounds l t
 
-open TwoShot.Separation (Ordinary)
-
 structure Cost {E : Type} (x : Code P D E) (R : Stage P → Prop) (n : ℕ) : Prop where
-  ordinary : Ordinary x
+  ordinary : x.Ordinary
   short : x.Short n
   uses : x.Uses tag R
 
 variable {E F : Type} {x : Code P D E} {R S : Stage P → Prop} {n m : ℕ}
 
 theorem Cost.bind {f : E → Code P D F} (h : Cost x R n) (hg : ∀ i, Cost (f i) S m) :
-    Cost (x.bind f) (fun t => R t ∨ S t) (n+m) := by
-  refine ⟨?_,h.short.bind (fun i => (hg i).short),
+    Cost (x.bind f) (fun t => R t ∨ S t) (n+m) :=
+  ⟨h.ordinary.bind (fun i => (hg i).ordinary), h.short.bind (fun i => (hg i).short),
     (h.uses.weaken (S := fun t => R t ∨ S t) (fun t => Or.inl)).bind
       fun i => (hg i).uses.weaken fun t => Or.inr⟩
-  have ho := h.ordinary
-  clear h
-  induction x with
-  | done i => exact (hg i).ordinary
-  | ask c k ih => exact ⟨ho.1,fun v => ih v (ho.2 v)⟩
 
 theorem play_cost (g : Triple P) (p : P) : Cost (D := D) (play g p) (· = .race g) 4 := by
   unfold play
   split
   · refine ⟨?_,?_,?_⟩
-    · simp [test,act,Ordinary,Separation.OrdinaryCall]
+    · simp [test,act,Tree.Ordinary,OrdinaryCall]
     · exact ⟨3,by decide,fun _ => ⟨2,by decide,fun _ => ⟨1,by decide,fun _ =>
         ⟨0,by decide,fun _ => trivial⟩⟩⟩⟩
     · simp [test,act,Tree.Uses,tag]

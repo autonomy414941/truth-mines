@@ -37,10 +37,8 @@ theorem Cost.step {a : Cmd P} {f : a.Result → Code P}
     fun i => ⟨v i,hq _,fun r => (h r).shots _⟩,ht,fun r => (h r).uses⟩
 
 theorem ordinary_bind {g : Bool → Code P} (h : Ordinary x) (hg : ∀ d, Ordinary (g d)) :
-    Ordinary (x.bind g) := by
-  induction x with
-  | done => exact hg _
-  | ask _ _ ih => exact ⟨h.1,fun r => ih r (h.2 r)⟩
+    Ordinary (x.bind g) :=
+  h.bind hg
 
 theorem Cost.bind {g : Bool → Code P} (h : Cost x n u R)
     (hg : ∀ d, Cost (g d) m v S) :

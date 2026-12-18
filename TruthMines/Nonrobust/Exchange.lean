@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.Nonrobust.Tables
-public import TruthMines.TwoShot.Tape
 
 /-!
 # State commutation away from the first mark
@@ -12,7 +11,7 @@ public import TruthMines.TwoShot.Tape
 namespace TruthMines.Nonrobust
 
 open scoped Classical
-open Finset Function TwoShot SubConsensus
+open Finset Function Core.Distributed.SharedMemory Core.Distributed.WaitFreeSystems
 
 variable {K : Kind} {a : Actor} {m s : Marks} {c : Book}
 

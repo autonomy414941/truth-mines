@@ -15,7 +15,7 @@ namespace TruthMines.SubConsensus
 
 open Function
 open scoped Classical
-open TwoShot
+open Core.Distributed.SharedMemory Core.Distributed.WaitFreeSystems
 
 variable {P D : Type}
 

@@ -11,7 +11,7 @@ public import TruthMines.EqualPower.Race
 
 namespace TruthMines.EqualPower.Client
 
-open Function TwoShot SubConsensus
+open Function Core.Distributed.SharedMemory Core.Distributed.WaitFreeSystems SubConsensus
 open scoped Classical
 open Role Phase
 

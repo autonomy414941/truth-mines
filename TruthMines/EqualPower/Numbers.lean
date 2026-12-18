@@ -13,7 +13,7 @@ namespace TruthMines.EqualPower
 
 open Function
 open scoped Classical
-open TwoShot SubConsensus
+open Core.Distributed.SharedMemory Core.Distributed.WaitFreeSystems SubConsensus
 
 variable {T : Object} {P I K V : Type} {i : I}
 

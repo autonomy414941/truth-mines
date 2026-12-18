@@ -12,7 +12,7 @@ namespace TruthMines.SubConsensus
 
 open Function
 open scoped Classical
-open TwoShot
+open Core.Distributed.SharedMemory
 
 variable {P D : Type}
 

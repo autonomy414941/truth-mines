@@ -13,7 +13,8 @@ namespace TruthMines.FivePorts
 open scoped Classical
 open Finset Function
 
-open AgreementExtraction SubConsensus TwoShot
+open Core.Distributed.LinearizableObjects Core.Distributed.SharedMemory
+open Core.Distributed.WaitFreeSystems
 
 variable {P V D : Type} {s : Setup P V} {w y : W s D} {i j : Actor}
 
@@ -89,7 +90,8 @@ theorem moves (s : Setup P V) (w : W s D) (i : Actor) :
       simp [System.step,Setup.protocol,h,he,f,Call.eval,write,update_agrees]
     | cons x xs =>
       convert Move.request (s := s) (w := w) (i := i) h he using 1
-      simp [System.step,Setup.protocol,h,he,Call.eval,issue,Setup.kit,kit,shared,update_agrees]
+      simp [System.step, Setup.protocol, h, he, Call.eval, issue, Setup.kit,
+        singleObjectKit, sharedObject, update_agrees]
       funext a
       cases a
       exact @update_self Unit (fun _ => History P V) (fun a b => Classical.propDecidable (a = b)) _ _ _

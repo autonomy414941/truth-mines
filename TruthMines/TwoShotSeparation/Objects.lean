@@ -16,14 +16,8 @@ namespace TruthMines.TwoShot.Separation
 open Function
 open scoped Classical
 
-/-- No use of the proper-subset helpers, even on unreachable branches. -/
-def OrdinaryCall {P : Type} {K : Kit} : Call P K → Prop
-  | .post .. => False
-  | _ => True
-
-def Ordinary {P D : Type} {K : Kit} : Tree P K D → Prop
-  | .done _ => True
-  | .ask c f => OrdinaryCall c ∧ ∀ r, Ordinary (f r)
+export Core.Distributed.SharedMemory (OrdinaryCall)
+export Core.Distributed.SharedMemory.Tree (Ordinary)
 
 /-- Wait-free consensus with register snapshots, blind writes, and at most
 two calls per physical process per instance from the collection C. -/

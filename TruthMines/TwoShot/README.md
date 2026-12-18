@@ -59,8 +59,11 @@ and make no assertion about unrestricted general robustness.
 
 ## Model
 
-[`Machine`](Machine.lean) and [`Consensus`](Consensus.lean) define the
-semantics. A process starts with its identity and its own input bit.
+[`TruthMines/Core/Distributed/SharedMemory.lean`](../Core/Distributed/SharedMemory.lean)
+defines the shared-memory objects, decision trees, and configuration steps,
+which [`Machine`](Machine.lean) and [`Consensus`](Consensus.lean) re-export
+and specialize with two-shot quota and consensus predicates. A process starts
+with its identity and its own input bit.
 Its deterministic decision tree branches only on local responses.
 One step selects one process and executes its next atomic instruction.
 Stopping a process models delay or crash. Agreement and validity hold
