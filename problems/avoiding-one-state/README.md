@@ -270,3 +270,12 @@ This is a structural reduction, not an unconditional coefficient improvement. A 
 
 No PR. Reopen with a way to traverse the sparse doubleton/wider layers in O(n) time per layer or O(n times the total excess width), without assuming singleton routing still works there. The certificate with separate costs was cross-checked on 8,471 avoidable strongly connected instances.
 
+
+## One wide layer, with a single corank-one letter (argument and checks)
+
+The exact 2n-2 bound holds if there is just one nonpermutation letter, of rank n-1, and the target's backward-layer excess is at most one, in a strongly connected DFA. No condition on the permutation group is needed. In the nontrivial R-system, backward heights toward the merge pair have width two at height zero and one at every positive height. The two open partial-injection chains must then consist of one descending consecutive chain and one isolated endpoint. A backward pair can be placed on the right chain or captured directly at m; the tight T<=2r-1 calculation includes the case where both chains are isolated. 59,480 finite and 1,548 infinite generated thin R-systems agreed with the construction.
+
+With more wide layers, let E and M be the maximum backward heights of the two partial-injection chains (roots e and m). If there is a singleton height j with E<j<=M, any inverse pair crossing this height with its other coordinate already higher can be finished along the m-chain. Before that happens every live pair has a coordinate at height <=j, giving T<=(|B_j|+2)r. In this orientation the bound is O(r times the total height excess). The reverse orientation and the missing singleton separator remain open.
+
+The previous Su-profile bound also starts from an arbitrary short rank-deficient prefix. Consequently any strongly connected sequence approaching coefficient 1/2 must have not just o(n) states in wide reverse layers, but o(n) defect for every o(n^2)-length word, and o(n) noncyclic states for every o(n)-length word. This refines the general obstruction but does not lower the unconditional coefficient. Proofs and checks are in the log. No Lean or new PR; retain parked until the sparse-wide reduction handles arbitrary singular letters or the nonsymmetric remaining R-systems.
+
