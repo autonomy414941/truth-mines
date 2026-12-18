@@ -46,10 +46,6 @@ abbrev Sym2Field3 : Type := Vec3 → Matrix (Fin 3) (Fin 3) ℝ
 def euclidMetric3 : Sym2Field3 :=
   fun _ => (1 : Matrix (Fin 3) (Fin 3) ℝ)
 
-/-- Zero `(0, 2)` tensor field on `ℝ³`. -/
-def zeroTensor3 : Sym2Field3 :=
-  fun _ => (0 : Matrix (Fin 3) (Fin 3) ℝ)
-
 /-- Pointwise Frobenius norm squared `∑_{i,j} (T_{ij})²` of a `3 × 3` matrix. -/
 def frobNormSq3 (M : Matrix (Fin 3) (Fin 3) ℝ) : ℝ :=
   ∑ i : Fin 3, ∑ j : Fin 3, (M i j) ^ 2
@@ -114,7 +110,11 @@ structure SatisfiesVacuumConstraints3 (g k : Sym2Field3) (Ω : Set Vec3) : Prop 
     covDiv3 g k x i - pderiv3 i (covTrace3 g k) x = 0
 
 /-- Compact embedded `C²` closed `2`-surface `S = {x ∈ ℝ³ | definingFn x = 0}` in `ℝ³`,
-oriented by the outward normal pointing toward `{x | 0 < definingFn x}`. -/
+encoded as the regular zero level set of a global `C²` function `definingFn : ℝ³ → ℝ` and
+oriented by the outward unit normal pointing toward `{x | 0 < definingFn x}`. Every connected
+smooth compact embedded `2`-surface `S ⊆ ℝ³` in the sense of Luk–Moschidis (`arXiv:2204.09855v3`,
+Section 3.3, Definitions 3.2–3.3) admits such a global smooth defining function via a signed
+tubular neighborhood function with `{definingFn < 0} = K_int`. -/
 structure ClosedSurface3 where
   definingFn : Vec3 → ℝ
   contDiff_definingFn : ContDiff ℝ 2 definingFn
@@ -152,9 +152,11 @@ def meanCurvature3 (g : Sym2Field3) (F : Vec3 → ℝ) (x : Vec3) : ℝ :=
     ∑ a : Fin 3, ∑ b : Fin 3, tangentialProj3 g F x a b *
       (pderiv3 a (pderiv3 b F) x - ∑ c : Fin 3, christoffel3 g x c a b * pderiv3 c F x)
 
-/-- Luk–Moschidis Definition 3.3 (`arXiv:2204.09855v3`): a compact embedded `2`-surface `S ⊆ Ω`
-is a **trapped surface** in `(Ω, g, k)` if both outgoing and ingoing null expansions are strictly
-negative at every point of `S`:
+/-- `C²` level-set formulation of Luk–Moschidis Definition 3.3 (`arXiv:2204.09855v3`, stated
+there for smooth compact embedded `2`-surfaces): a compact embedded `C²` closed `2`-surface
+`S ⊆ Ω` is a **trapped surface** in `(Ω, g, k)` if both outgoing and ingoing null expansions with
+respect to the outward `g`-unit normal `N_g = unitNormal3 g S.definingFn` are strictly negative at
+every point of `S`:
 `tr_{S,g}(k + h_g) = tr_{S,g} k + H_g < 0` and `tr_{S,g}(k - h_g) = tr_{S,g} k - H_g < 0`. -/
 def IsTrappedSurface3 (g k : Sym2Field3) (S : ClosedSurface3) (Ω : Set Vec3) : Prop :=
   S.carrier ⊆ Ω ∧

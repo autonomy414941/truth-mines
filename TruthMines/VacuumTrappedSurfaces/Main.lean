@@ -1,41 +1,41 @@
 module
 
+public import Mathlib.Analysis.Normed.Module.FiniteDimension
 public import Mathlib.LinearAlgebra.Matrix.Adjugate
-public import TruthMines.VacuumTrappedSurfaces.CapacitarySharpness
+public import Mathlib.Topology.MetricSpace.Bounded
+public import TruthMines.VacuumTrappedSurfaces.SobolevEndpoint
 
 /-!
-# Scale-critical 3D Einstein vacuum trapped-surface non-existence and `H^{3/2}` sharpness
+# Conditional scale-critical 3D Einstein vacuum trapped-surface exclusion without symmetry
 
-This module proves the main theorems of `TruthMines.VacuumTrappedSurfaces` addressing the
-scale-critical low-regularity trapped-surface open problem posed by Jonathan Luk and Georgios
-Moschidis, *On the non-existence of trapped surfaces under low-regularity bounds*,
-*Pure and Applied Mathematics Quarterly* **20** (2024), no. 4, `arXiv:2204.09855v3`,
-Abstract and Section 1, pp. 2–3:
+This module proves conditional scale-critical trapped-surface exclusion theorems without symmetry
+assumptions for three-dimensional Einstein vacuum initial data sets `(g, k)`, motivated by the
+low-regularity `H^{3/2} × H^{1/2}` vacuum trapped-surface question discussed by Jonathan Luk and
+Georgios Moschidis in *On the non-existence of trapped surfaces under low-regularity bounds*,
+*Pure and Applied Mathematics Quarterly* **20** (2024), no. 4, 1511–1531 (`arXiv:2204.09855v3`,
+Section 1, pp. 1–3):
 
-1. **Scale-critical non-symmetric 3D vacuum trapped-surface non-existence**:
-   * `no_trapped_surface_vacuum_w13_l3`: for every dimensionless shape bound `Λ ≥ 1`, there exists
-     an explicit `ε₀(Λ) > 0` such that no compact `C²` domain-bounding closed `2`-surface `S` of
-     arbitrary genus satisfying `UniformC2DomainSurface3 S Ω Λ` can be a trapped surface in any
-     `C² × C¹` solution `(g, k)` of the 3D Einstein vacuum constraint equations on `Ω` (with **no**
-     symmetry assumption) satisfying pointwise `L^∞` metric proximity
-     `∀ x ∈ Ω, frobNormSq3 (g x - euclidMetric3 x) ≤ ε₀(Λ)²` and scale-invariant `(Ẇ^{1,3}, L³)`
-     smallness `∫ x in Ω, (gradFrobNormSq3 g x)^{3/2} ≤ ε₀(Λ)³` and
-     `∫ x in Ω, (frobNormSq3 (k x))^{3/2} ≤ ε₀(Λ)³`.
-   * `no_trapped_surface_vacuum_dotH32_dotH12` and `no_trapped_surface_vacuum_h32_h12`: global
-     scale-critical trapped-surface non-existence in `(L^∞ ∩ Ḣ^{3/2}(ℝ³)) × Ḣ^{1/2}(ℝ³)` and
-     `(L^∞ ∩ H^{3/2}(ℝ³)) × H^{1/2}(ℝ³)` without symmetry, deduced via the endpoint 3D
-     Fourier–Sobolev embeddings `Ḣ^{3/2}(ℝ³) → Ẇ^{1,3}(ℝ³)` and `Ḣ^{1/2}(ℝ³) → L³(ℝ³)`.
-   * `no_trapped_roundSphere_vacuum_dotH32_dotH12` and `no_trapped_roundSphere_vacuum_h32_h12`:
-     unconditional all-centers, all-radii (`x₀ ∈ ℝ³`, `R > 0`) round `2`-sphere trapped-surface
-     non-existence under a single universal `(L^∞ ∩ Ḣ^{3/2}(ℝ³)) × Ḣ^{1/2}(ℝ³)` or
-     `(L^∞ ∩ H^{3/2}(ℝ³)) × H^{1/2}(ℝ³)` threshold independent of `(x₀, R)`.
-2. **Sharpness of `L^∞` metric ellipticity and non-vacuity**:
-   * `sharpness_linfty_hypothesis_vacuum_h32`: inside the exact global `C^∞(ℝ³)` 3D Einstein
-     vacuum constraint manifold, arbitrarily small `‖g - e‖_{H^{3/2}(ℝ³)} < ε` allows both
-     arbitrarily large metric blow-up `g(0)_{00} > M` and (even under a uniform global `L^∞` bound
-     on `g`) arbitrarily severe inverse-metric degeneration `(g(0)⁻¹)_{00} > M`.
-   * `large_vacuum_data_admits_trapped_surface`: global `C^∞(ℝ³)` non-flat 3D Einstein vacuum data
-     admit an explicit compact embedded trapped `2`-sphere (`horoTrappedSphere3`).
+* `no_trapped_surface_vacuum_w13_l3`: conditional on pointwise `L^∞` metric proximity
+  `∀ x ∈ Ω, frobNormSq3 (g x - euclidMetric3 x) ≤ ε₀(Λ)²` in Cartesian coordinates and quantitative
+  scale-invariant `C²` collar regularity `UniformC2DomainSurface3 S Ω Λ` (`Λ ≥ 1`), there exists an
+  explicit threshold `ε₀(Λ) = vacuumW13Threshold3 Λ > 0` such that no compact `C²` closed
+  `2`-surface `S ⊆ Ω` of arbitrary genus (with no convexity or star-shapedness assumption) can be
+  trapped in any `C² × C¹` solution `(g, k)` of the 3D Einstein vacuum constraint equations on `Ω`
+  with `‖∇g‖_{L³(Ω)}³ ≤ ε₀(Λ)³` and `‖k‖_{L³(Ω)}³ ≤ ε₀(Λ)³`.
+* `no_trapped_surface_vacuum_gradL2DotH12_l2DotH12`: global conditional exclusion on `ℝ³` under
+  pointwise `L^∞` metric proximity, `UniformC2DomainSurface3 S Set.univ Λ`, and small homogeneous
+  `Ḣ^{1/2}(ℝ³)` seminorms for `∂_m g_{ab} ∈ L²(ℝ³) ∩ Ḣ^{1/2}(ℝ³)` and
+  `k_{ab} ∈ L²(ℝ³) ∩ Ḣ^{1/2}(ℝ³)` (requiring no `L²(ℝ³)` membership on `g - e` itself, hence
+  admitting `O(|x|⁻¹)` asymptotically flat decay).
+* `no_trapped_surface_vacuum_l2DotH32_l2DotH12` and `no_trapped_surface_vacuum_h32_h12`: global
+  conditional exclusions on `ℝ³` under pointwise `L^∞` metric proximity and
+  `UniformC2DomainSurface3 S Set.univ Λ` for `L²(ℝ³)` data with small homogeneous
+  `Ḣ^{3/2}(ℝ³) × Ḣ^{1/2}(ℝ³)` seminorms and for inhomogeneous `H^{3/2}(ℝ³) × H^{1/2}(ℝ³)` data.
+* `no_trapped_roundSphere_vacuum_gradL2DotH12_l2DotH12`,
+  `no_trapped_roundSphere_vacuum_l2DotH32_l2DotH12`, and
+  `no_trapped_roundSphere_vacuum_h32_h12`: all-centers, all-radii (`x₀ ∈ ℝ³`, `R > 0`) round
+  `2`-sphere exclusions conditional on pointwise `L^∞` metric proximity, with a single universal
+  threshold `vacuumH32Threshold3 roundSphereShapeConst3 > 0` independent of `(x₀, R)`.
 -/
 
 @[expose] public section
@@ -3552,12 +3552,13 @@ private lemma vacuumFlux3_c1_and_div_bound {Ω : Set Vec3} {g k : Sym2Field3}
   have hnn4 : 0 ≤ D₀ * Kx ^ 2 := by positivity
   linarith
 
-/-- **Scale-critical 3D Einstein vacuum trapped-surface non-existence in
+/-- **Conditional scale-critical 3D Einstein vacuum trapped-surface exclusion in
 `(L^∞(Ω) ∩ Ẇ^{1,3}(Ω)) × L³(Ω)` without symmetry assumptions.**
 
-For every dimensionless shape parameter `Λ ≥ 1`, every open domain `Ω ⊆ ℝ³`, every `C² × C¹`
-solution `(g, k)` of the 3D Einstein vacuum constraint equations on `Ω` satisfying
-* pointwise `L^∞` metric proximity `∀ x ∈ Ω, frobNormSq3 (g x - euclidMetric3 x) ≤ ε₀(Λ)²`,
+For every dimensionless collar/shape parameter `Λ ≥ 1`, every open domain `Ω ⊆ ℝ³`, and every
+`C² × C¹` solution `(g, k)` of the 3D Einstein vacuum constraint equations on `Ω` satisfying
+* pointwise `L^∞` metric proximity `∀ x ∈ Ω, frobNormSq3 (g x - euclidMetric3 x) ≤ ε₀(Λ)²` in
+  Cartesian coordinates,
 * scale-invariant `Ẇ^{1,3}(Ω)` metric-gradient smallness
   `∫ x in Ω, (√(gradFrobNormSq3 g x))³ ≤ ε₀(Λ)³`, and
 * scale-invariant `L³(Ω)` extrinsic-curvature smallness
@@ -4243,8 +4244,8 @@ theorem no_trapped_surface_vacuum_w13_l3 {Λ : ℝ} {Ω : Set Vec3} {g k : Sym2F
   have hpos_rhs : 0 < Λ⁻¹ * D₀ ^ 2 := by positivity
   linarith
 
-/-- Explicit positive scale-critical `(L^∞ ∩ Ḣ^{3/2}(ℝ³)) × Ḣ^{1/2}(ℝ³)` threshold `ε_H(Λ) > 0`
-for arbitrary-genus `C²` closed surfaces satisfying `UniformC2DomainSurface3 S Set.univ Λ`. -/
+/-- Explicit positive fractional-Sobolev threshold `ε_H(Λ) > 0` for compact `C²` closed surfaces
+satisfying `UniformC2DomainSurface3 S Set.univ Λ` under pointwise `L^∞` metric proximity. -/
 def vacuumH32Threshold3 (Λ : ℝ) : ℝ :=
   vacuumW13Threshold3 Λ /
     (1 + 27 * (2 * Real.pi) * (1 + sobolevEndpointConst3))
@@ -4256,29 +4257,32 @@ theorem vacuumH32Threshold3_pos (Λ : ℝ) : 0 < vacuumH32Threshold3 Λ := by
   have h3 : 0 < Real.pi := Real.pi_pos
   positivity
 
-/-- **Scale-critical 3D Einstein vacuum trapped-surface non-existence in
-`(L^∞(ℝ³) ∩ Ḣ^{3/2}(ℝ³)) × Ḣ^{1/2}(ℝ³)` without symmetry assumptions.**
+/-- **Conditional 3D Einstein vacuum trapped-surface exclusion on `ℝ³` for
+`∇g, k ∈ L²(ℝ³) ∩ Ḣ^{1/2}(ℝ³)` without `L²(ℝ³)` decay on `g - e`.**
 
-For every dimensionless shape bound `Λ ≥ 1`, every global `C² × C¹` solution `(g, k)` of the
-3D Einstein vacuum constraint equations on `ℝ³` with `g - e ∈ L^∞(ℝ³) ∩ Ḣ^{3/2}(ℝ³)` and
-`k ∈ Ḣ^{1/2}(ℝ³)` satisfying
-* `∀ x ∈ ℝ³, frobNormSq3 (g x - euclidMetric3 x) ≤ (vacuumH32Threshold3 Λ)²`,
-* `∑_{a,b} ‖(g - e)_{ab}‖_{Ḣ^{3/2}(ℝ³)}² ≤ (vacuumH32Threshold3 Λ)²`, and
-* `∑_{a,b} ‖k_{ab}‖_{Ḣ^{1/2}(ℝ³)}² ≤ (vacuumH32Threshold3 Λ)²`,
-no compact `C²` closed `2`-surface `S` of arbitrary genus satisfying
-`UniformC2DomainSurface3 S Set.univ Λ` can be a trapped surface in `(ℝ³, g, k)`. -/
-theorem no_trapped_surface_vacuum_dotH32_dotH12 {Λ : ℝ} {g k : Sym2Field3}
+For every dimensionless collar/shape bound `Λ ≥ 1` and every global `C² × C¹` solution `(g, k)`
+of the 3D Einstein vacuum constraint equations on `ℝ³` with
+`∂_m g_{ab} ∈ L²(ℝ³) ∩ Ḣ^{1/2}(ℝ³)` (`MemL2DotH12_3`) and
+`k_{ab} ∈ L²(ℝ³) ∩ Ḣ^{1/2}(ℝ³)` (`MemL2DotH12_3`) satisfying
+* pointwise `L^∞` metric proximity `∀ x ∈ ℝ³, frobNormSq3 (g x - euclidMetric3 x) ≤ ε_H(Λ)²`,
+* `∀ m, ∑_{a,b} ‖∂_m g_{ab}‖_{Ḣ^{1/2}(ℝ³)}² ≤ (2π · ε_H(Λ))²`, and
+* `∑_{a,b} ‖k_{ab}‖_{Ḣ^{1/2}(ℝ³)}² ≤ ε_H(Λ)²`
+with `ε_H(Λ) = vacuumH32Threshold3 Λ > 0` (imposing no `L²(ℝ³)` membership on `g - e` itself, so
+`O(|x|⁻¹)` asymptotically flat metrics are permitted), no compact `C²` closed `2`-surface `S`
+satisfying `UniformC2DomainSurface3 S Set.univ Λ` can be a trapped surface in `(ℝ³, g, k)`. -/
+theorem no_trapped_surface_vacuum_gradL2DotH12_l2DotH12 {Λ : ℝ} {g k : Sym2Field3}
     {S : ClosedSurface3}
     (hg_c2 : ∀ a b : Fin 3, ContDiff ℝ 2 (fun x => g x a b))
     (hk_c1 : ∀ a b : Fin 3, ContDiff ℝ 1 (fun x => k x a b))
     (hvac : SatisfiesVacuumConstraints3 g k Set.univ)
     (hS : UniformC2DomainSurface3 S Set.univ Λ)
-    (hg_dotH32 : ∀ a b : Fin 3, MemDotH32_3 (fun x => (g x - euclidMetric3 x) a b))
-    (hk_dotH12 : ∀ a b : Fin 3, MemDotH12_3 (fun x => k x a b))
+    (hdg_H12 : ∀ m a b : Fin 3, MemL2DotH12_3 (pderiv3 m (fun x => g x a b)))
+    (hk_H12 : ∀ a b : Fin 3, MemL2DotH12_3 (fun x => k x a b))
     (hlinf : ∀ x : Vec3, frobNormSq3 (g x - euclidMetric3 x) ≤ (vacuumH32Threshold3 Λ) ^ 2)
-    (hg_small : (∑ a : Fin 3, ∑ b : Fin 3,
-        dotH32SeminormSq3 (fun x => (g x - euclidMetric3 x) a b)) ≤
-        (vacuumH32Threshold3 Λ) ^ 2)
+    (hdg_small : ∀ m : Fin 3,
+      (∑ a : Fin 3, ∑ b : Fin 3,
+        dotH12SeminormSq3 (pderiv3 m (fun x => g x a b))) ≤
+        (2 * Real.pi * vacuumH32Threshold3 Λ) ^ 2)
     (hk_small : (∑ a : Fin 3, ∑ b : Fin 3,
         dotH12SeminormSq3 (fun x => k x a b)) ≤
         (vacuumH32Threshold3 Λ) ^ 2) :
@@ -4323,56 +4327,44 @@ theorem no_trapped_surface_vacuum_dotH32_dotH12 {Λ : ℝ} {g k : Sym2Field3}
       _ = (27 * (2 * Real.pi) * (1 + sobolevEndpointConst3)) ^ 3 := by ring
       _ ≤ den ^ 3 := hcube1
   -- Gradient `L³(ℝ³)` bound for `g`:
-  have hpd_eq : ∀ (m a b : Fin 3) (x : Vec3),
-      pderiv3 m (fun y => g y a b) x =
-        pderiv3 m (fun y => (g y - euclidMetric3 y) a b) x := by
-    intro m a b x
-    symm
-    change fderiv ℝ (fun y : Vec3 => g y a b - (1 : Matrix (Fin 3) (Fin 3) ℝ) a b) x
-        (basisVec3 m) = _
-    rw [fderiv_sub_const]
-    rfl
-  have hge_c1 : ∀ a b : Fin 3, ContDiff ℝ 1 (fun x => (g x - euclidMetric3 x) a b) :=
-    fun a b => by
-      change ContDiff ℝ 1 (fun x => g x a b - (1 : Matrix (Fin 3) (Fin 3) ℝ) a b)
-      exact ((hg_c2 a b).of_le one_le_two).sub contDiff_const
   have hdg_L3 : ∀ m a b : Fin 3,
       Integrable (fun x : Vec3 => |pderiv3 m (fun y => g y a b) x| ^ 3) ∧
       (∫ x : Vec3, |pderiv3 m (fun y => g y a b) x| ^ 3) ≤
         (2 * Real.pi) ^ 3 * sobolevEndpointConst3 * ε_H ^ 3 := by
     intro m a b
-    obtain ⟨hmem, hint_le⟩ := endpoint_sobolev_grad_dotH32_to_L3 m (hge_c1 a b) (hg_dotH32 a b)
+    obtain ⟨hmem, hint_le⟩ := endpoint_sobolev_l2DotH12_to_L3 (hdg_H12 m a b)
     have hint : Integrable
-        (fun x : Vec3 => |pderiv3 m (fun y => (g y - euclidMetric3 y) a b) x| ^ 3) := by
+        (fun x : Vec3 => |pderiv3 m (fun y => g y a b) x| ^ 3) := by
       simpa [Real.norm_eq_abs] using hmem.integrable_norm_pow (by norm_num)
-    have hfun_eq : (fun x : Vec3 => |pderiv3 m (fun y => g y a b) x| ^ 3) =
-        fun x : Vec3 => |pderiv3 m (fun y => (g y - euclidMetric3 y) a b) x| ^ 3 := by
-      ext x; rw [hpd_eq m a b x]
-    rw [hfun_eq]
     refine ⟨hint, hint_le.trans ?_⟩
-    have hsq_le : dotH32SeminormSq3 (fun x => (g x - euclidMetric3 x) a b) ≤ ε_H ^ 2 := by
-      have h1 : dotH32SeminormSq3 (fun x => (g x - euclidMetric3 x) a b) ≤
-          ∑ q : Fin 3, dotH32SeminormSq3 (fun x => (g x - euclidMetric3 x) a q) :=
-        single_le_sum (f := fun q => dotH32SeminormSq3 (fun x => (g x - euclidMetric3 x) a q))
+    have hsq_le :
+        dotH12SeminormSq3 (pderiv3 m (fun y => g y a b)) ≤ (2 * Real.pi * ε_H) ^ 2 := by
+      have h1 : dotH12SeminormSq3 (pderiv3 m (fun y => g y a b)) ≤
+          ∑ q : Fin 3, dotH12SeminormSq3 (pderiv3 m (fun y => g y a q)) :=
+        single_le_sum (f := fun q => dotH12SeminormSq3 (pderiv3 m (fun y => g y a q)))
           (fun q _ => by
-            unfold dotH32SeminormSq3
+            unfold dotH12SeminormSq3
             exact integral_nonneg fun ξ => by positivity) (mem_univ b)
-      have h2 : (∑ q : Fin 3, dotH32SeminormSq3 (fun x => (g x - euclidMetric3 x) a q)) ≤
-          ∑ p : Fin 3, ∑ q : Fin 3, dotH32SeminormSq3 (fun x => (g x - euclidMetric3 x) p q) :=
+      have h2 : (∑ q : Fin 3, dotH12SeminormSq3 (pderiv3 m (fun y => g y a q))) ≤
+          ∑ p : Fin 3, ∑ q : Fin 3, dotH12SeminormSq3 (pderiv3 m (fun y => g y p q)) :=
         single_le_sum
-          (f := fun p => ∑ q : Fin 3, dotH32SeminormSq3 (fun x => (g x - euclidMetric3 x) p q))
+          (f := fun p => ∑ q : Fin 3, dotH12SeminormSq3 (pderiv3 m (fun y => g y p q)))
           (fun p _ => sum_nonneg fun q _ => by
-            unfold dotH32SeminormSq3
+            unfold dotH12SeminormSq3
             exact integral_nonneg fun ξ => by positivity) (mem_univ a)
-      exact (h1.trans h2).trans hg_small
-    have hsemi : dotH32Seminorm3 (fun x => (g x - euclidMetric3 x) a b) ≤ ε_H := by
-      unfold dotH32Seminorm3
+      exact (h1.trans h2).trans (hdg_small m)
+    have hsemi : dotH12Seminorm3 (pderiv3 m (fun y => g y a b)) ≤ 2 * Real.pi * ε_H := by
+      unfold dotH12Seminorm3
       calc
-        Real.sqrt (dotH32SeminormSq3 (fun x => (g x - euclidMetric3 x) a b))
-            ≤ Real.sqrt (ε_H ^ 2) := Real.sqrt_le_sqrt hsq_le
-        _ = ε_H := Real.sqrt_sq (le_of_lt hεH_pos)
-    exact mul_le_mul_of_nonneg_left
-      (pow_le_pow_left₀ (Real.sqrt_nonneg _) hsemi 3) (by positivity)
+        Real.sqrt (dotH12SeminormSq3 (pderiv3 m (fun y => g y a b)))
+            ≤ Real.sqrt ((2 * Real.pi * ε_H) ^ 2) := Real.sqrt_le_sqrt hsq_le
+        _ = 2 * Real.pi * ε_H := Real.sqrt_sq (by positivity)
+    calc
+      sobolevEndpointConst3 * (dotH12Seminorm3 (pderiv3 m (fun y => g y a b))) ^ 3
+          ≤ sobolevEndpointConst3 * (2 * Real.pi * ε_H) ^ 3 :=
+            mul_le_mul_of_nonneg_left
+              (pow_le_pow_left₀ (Real.sqrt_nonneg _) hsemi 3) (by positivity)
+      _ = (2 * Real.pi) ^ 3 * sobolevEndpointConst3 * ε_H ^ 3 := by ring
   have hG_pw : ∀ x : Vec3,
       (Real.sqrt (gradFrobNormSq3 g x)) ^ 3 ≤
         729 * ∑ m : Fin 3, ∑ a : Fin 3, ∑ b : Fin 3,
@@ -4445,7 +4437,7 @@ theorem no_trapped_surface_vacuum_dotH32_dotH12 {Λ : ℝ} {g k : Sym2Field3}
       Integrable (fun x : Vec3 => |k x a b| ^ 3) ∧
       (∫ x : Vec3, |k x a b| ^ 3) ≤ sobolevEndpointConst3 * ε_H ^ 3 := by
     intro a b
-    obtain ⟨hmem, hint_le⟩ := endpoint_sobolev_dotH12_to_L3 (hk_dotH12 a b)
+    obtain ⟨hmem, hint_le⟩ := endpoint_sobolev_l2DotH12_to_L3 (hk_H12 a b)
     have hint : Integrable (fun x : Vec3 => |k x a b| ^ 3) := by
       simpa [Real.norm_eq_abs] using hmem.integrable_norm_pow (by norm_num)
     refine ⟨hint, hint_le.trans ?_⟩
@@ -4538,10 +4530,73 @@ theorem no_trapped_surface_vacuum_dotH32_dotH12 {Λ : ℝ} {g k : Sym2Field3}
     (integrableOn_univ.mpr hG_int_glob) hG_le_W
     (integrableOn_univ.mpr hK_int_glob) hK_le_W
 
-/-- **Scale-critical 3D Einstein vacuum trapped-surface non-existence in
+/-- **Conditional 3D Einstein vacuum trapped-surface exclusion on `ℝ³` for `L²(ℝ³)` perturbations
+with small homogeneous `Ḣ^{3/2}(ℝ³) × Ḣ^{1/2}(ℝ³)` seminorms.**
+
+For every dimensionless collar/shape bound `Λ ≥ 1` and every global `C² × C¹` solution `(g, k)` of
+the 3D Einstein vacuum constraint equations on `ℝ³` with
+`(g - e)_{ab} ∈ L²(ℝ³) ∩ Ḣ^{3/2}(ℝ³)` (`MemL2DotH32_3`, with no bound imposed on `‖g - e‖_{L²}`)
+and `k_{ab} ∈ L²(ℝ³) ∩ Ḣ^{1/2}(ℝ³)` (`MemL2DotH12_3`, with no bound imposed on `‖k‖_{L²}`)
+satisfying
+* pointwise `L^∞` metric proximity `∀ x ∈ ℝ³, frobNormSq3 (g x - euclidMetric3 x) ≤ ε_H(Λ)²`,
+* `∑_{a,b} ‖(g - e)_{ab}‖_{Ḣ^{3/2}(ℝ³)}² ≤ ε_H(Λ)²`, and
+* `∑_{a,b} ‖k_{ab}‖_{Ḣ^{1/2}(ℝ³)}² ≤ ε_H(Λ)²`,
+no compact `C²` closed `2`-surface `S` satisfying `UniformC2DomainSurface3 S Set.univ Λ` can be
+trapped in `(ℝ³, g, k)`. -/
+theorem no_trapped_surface_vacuum_l2DotH32_l2DotH12 {Λ : ℝ} {g k : Sym2Field3}
+    {S : ClosedSurface3}
+    (hg_c2 : ∀ a b : Fin 3, ContDiff ℝ 2 (fun x => g x a b))
+    (hk_c1 : ∀ a b : Fin 3, ContDiff ℝ 1 (fun x => k x a b))
+    (hvac : SatisfiesVacuumConstraints3 g k Set.univ)
+    (hS : UniformC2DomainSurface3 S Set.univ Λ)
+    (hg_l2DotH32 : ∀ a b : Fin 3, MemL2DotH32_3 (fun x => (g x - euclidMetric3 x) a b))
+    (hk_l2DotH12 : ∀ a b : Fin 3, MemL2DotH12_3 (fun x => k x a b))
+    (hlinf : ∀ x : Vec3, frobNormSq3 (g x - euclidMetric3 x) ≤ (vacuumH32Threshold3 Λ) ^ 2)
+    (hg_small : (∑ a : Fin 3, ∑ b : Fin 3,
+        dotH32SeminormSq3 (fun x => (g x - euclidMetric3 x) a b)) ≤
+        (vacuumH32Threshold3 Λ) ^ 2)
+    (hk_small : (∑ a : Fin 3, ∑ b : Fin 3,
+        dotH12SeminormSq3 (fun x => k x a b)) ≤
+        (vacuumH32Threshold3 Λ) ^ 2) :
+    ¬ IsTrappedSurface3 g k S Set.univ := by
+  have hpd_eq : ∀ (m a b : Fin 3),
+      pderiv3 m (fun y => g y a b) = pderiv3 m (fun y => (g y - euclidMetric3 y) a b) := by
+    intro m a b; ext x; symm
+    change fderiv ℝ (fun y : Vec3 => g y a b - (1 : Matrix (Fin 3) (Fin 3) ℝ) a b) x
+        (basisVec3 m) = _
+    rw [fderiv_sub_const]; rfl
+  have hge_c1 : ∀ a b : Fin 3, ContDiff ℝ 1 (fun x => (g x - euclidMetric3 x) a b) :=
+    fun a b => by
+      change ContDiff ℝ 1 (fun x => g x a b - (1 : Matrix (Fin 3) (Fin 3) ℝ) a b)
+      exact ((hg_c2 a b).of_le one_le_two).sub contDiff_const
+  have hdg_H12 : ∀ m a b : Fin 3, MemL2DotH12_3 (pderiv3 m (fun x => g x a b)) := fun m a b => by
+    rw [hpd_eq m a b]
+    exact (memL2DotH12_pderiv3_of_memL2DotH32 m (hge_c1 a b) (hg_l2DotH32 a b)).1
+  have hdg_small : ∀ m : Fin 3,
+      (∑ a : Fin 3, ∑ b : Fin 3,
+        dotH12SeminormSq3 (pderiv3 m (fun x => g x a b))) ≤
+        (2 * Real.pi * vacuumH32Threshold3 Λ) ^ 2 := fun m => by
+    calc
+      (∑ a : Fin 3, ∑ b : Fin 3, dotH12SeminormSq3 (pderiv3 m (fun x => g x a b)))
+          ≤ ∑ a : Fin 3, ∑ b : Fin 3,
+              (2 * Real.pi) ^ 2 * dotH32SeminormSq3 (fun x => (g x - euclidMetric3 x) a b) := by
+            refine sum_le_sum fun a _ => sum_le_sum fun b _ => ?_
+            rw [hpd_eq m a b]
+            exact (memL2DotH12_pderiv3_of_memL2DotH32 m (hge_c1 a b) (hg_l2DotH32 a b)).2
+      _ = (2 * Real.pi) ^ 2 * ∑ a : Fin 3, ∑ b : Fin 3,
+            dotH32SeminormSq3 (fun x => (g x - euclidMetric3 x) a b) := by
+          simp_rw [← mul_sum]
+      _ ≤ (2 * Real.pi) ^ 2 * (vacuumH32Threshold3 Λ) ^ 2 :=
+          mul_le_mul_of_nonneg_left hg_small (by positivity)
+      _ = (2 * Real.pi * vacuumH32Threshold3 Λ) ^ 2 := by ring
+  exact no_trapped_surface_vacuum_gradL2DotH12_l2DotH12 hg_c2 hk_c1 hvac hS
+    hdg_H12 hk_l2DotH12 hlinf hdg_small hk_small
+
+/-- **Conditional 3D Einstein vacuum trapped-surface exclusion in
 `(L^∞(ℝ³) ∩ H^{3/2}(ℝ³)) × H^{1/2}(ℝ³)` without symmetry assumptions**
-(advancing Luk–Moschidis, *Pure Appl. Math. Q.* **20** (2024), no. 4, `arXiv:2204.09855v3`,
-Abstract & Section 1, pp. 2–3). -/
+(conditional counterpart to the `H^{3/2} × H^{1/2}` vacuum question of Luk–Moschidis,
+*Pure Appl. Math. Q.* **20** (2024), no. 4, `arXiv:2204.09855v3`, Section 1, p. 2, under
+pointwise `L^∞` metric proximity and `UniformC2DomainSurface3 S Set.univ Λ`). -/
 theorem no_trapped_surface_vacuum_h32_h12 {Λ : ℝ} {g k : Sym2Field3}
     {S : ClosedSurface3}
     (hg_c2 : ∀ a b : Fin 3, ContDiff ℝ 2 (fun x => g x a b))
@@ -4581,23 +4636,48 @@ theorem no_trapped_surface_vacuum_h32_h12 {Λ : ℝ} {g k : Sym2Field3}
       unfold h12NormSq3; exact integral_nonneg fun ξ => by positivity
     have hsq := pow_le_pow_left₀ (Real.sqrt_nonneg _) hle 2
     rwa [Real.sq_sqrt hnn1, Real.sq_sqrt hnn2] at hsq
-  exact no_trapped_surface_vacuum_dotH32_dotH12 hg_c2 hk_c1 hvac hS
-    (fun a b => (hg_H32 a b).memDotH32_3)
-    (fun a b => (hk_H12 a b).memDotH12_3)
+  exact no_trapped_surface_vacuum_l2DotH32_l2DotH12 hg_c2 hk_c1 hvac hS
+    (fun a b => (hg_H32 a b).memL2DotH32_3)
+    (fun a b => (hk_H12 a b).memL2DotH12_3)
     hlinf
     ((sum_le_sum fun a _ => sum_le_sum fun b _ => hg_dot_le a b).trans hg_small)
     ((sum_le_sum fun a _ => sum_le_sum fun b _ => hk_dot_le a b).trans hk_small)
 
-/-- **All-centers, all-radii scale-critical trapped `2`-sphere non-existence in
-`(L^∞(ℝ³) ∩ Ḣ^{3/2}(ℝ³)) × Ḣ^{1/2}(ℝ³)`**: under a single universal threshold
-`vacuumH32Threshold3 roundSphereShapeConst3 > 0` independent of `x₀ ∈ ℝ³` and `R > 0`,
-no round `2`-sphere `roundSphere3 x₀ R` can be a trapped surface in `(ℝ³, g, k)`. -/
-theorem no_trapped_roundSphere_vacuum_dotH32_dotH12 {g k : Sym2Field3}
+/-- **All-centers, all-radii conditional trapped round `2`-sphere exclusion on `ℝ³` for
+`∇g, k ∈ L²(ℝ³) ∩ Ḣ^{1/2}(ℝ³)`** (conditional on pointwise `L^∞` metric proximity, under a
+single universal threshold independent of `x₀ ∈ ℝ³` and `R > 0`, and requiring no `L²(ℝ³)`
+membership on `g - e`). -/
+theorem no_trapped_roundSphere_vacuum_gradL2DotH12_l2DotH12 {g k : Sym2Field3}
     (hg_c2 : ∀ a b : Fin 3, ContDiff ℝ 2 (fun x => g x a b))
     (hk_c1 : ∀ a b : Fin 3, ContDiff ℝ 1 (fun x => k x a b))
     (hvac : SatisfiesVacuumConstraints3 g k Set.univ)
-    (hg_dotH32 : ∀ a b : Fin 3, MemDotH32_3 (fun x => (g x - euclidMetric3 x) a b))
-    (hk_dotH12 : ∀ a b : Fin 3, MemDotH12_3 (fun x => k x a b))
+    (hdg_H12 : ∀ m a b : Fin 3, MemL2DotH12_3 (pderiv3 m (fun x => g x a b)))
+    (hk_H12 : ∀ a b : Fin 3, MemL2DotH12_3 (fun x => k x a b))
+    (hlinf : ∀ x : Vec3,
+      frobNormSq3 (g x - euclidMetric3 x) ≤
+        (vacuumH32Threshold3 roundSphereShapeConst3) ^ 2)
+    (hdg_small : ∀ m : Fin 3,
+      (∑ a : Fin 3, ∑ b : Fin 3,
+        dotH12SeminormSq3 (pderiv3 m (fun x => g x a b))) ≤
+        (2 * Real.pi * vacuumH32Threshold3 roundSphereShapeConst3) ^ 2)
+    (hk_small : (∑ a : Fin 3, ∑ b : Fin 3,
+        dotH12SeminormSq3 (fun x => k x a b)) ≤
+        (vacuumH32Threshold3 roundSphereShapeConst3) ^ 2)
+    (x₀ : Vec3) {R : ℝ} (hR : 0 < R) :
+    ¬ IsTrappedSurface3 g k (roundSphere3 x₀ R hR) Set.univ :=
+  no_trapped_surface_vacuum_gradL2DotH12_l2DotH12 hg_c2 hk_c1 hvac
+    (uniformC2DomainSurface3_roundSphere3 x₀ hR)
+    hdg_H12 hk_H12 hlinf hdg_small hk_small
+
+/-- **All-centers, all-radii conditional trapped round `2`-sphere exclusion on `ℝ³` for `L²(ℝ³)`
+data with small homogeneous `Ḣ^{3/2}(ℝ³) × Ḣ^{1/2}(ℝ³)` seminorms** (conditional on pointwise
+`L^∞` metric proximity, under a single universal threshold independent of `x₀ ∈ ℝ³` and `R > 0`). -/
+theorem no_trapped_roundSphere_vacuum_l2DotH32_l2DotH12 {g k : Sym2Field3}
+    (hg_c2 : ∀ a b : Fin 3, ContDiff ℝ 2 (fun x => g x a b))
+    (hk_c1 : ∀ a b : Fin 3, ContDiff ℝ 1 (fun x => k x a b))
+    (hvac : SatisfiesVacuumConstraints3 g k Set.univ)
+    (hg_l2DotH32 : ∀ a b : Fin 3, MemL2DotH32_3 (fun x => (g x - euclidMetric3 x) a b))
+    (hk_l2DotH12 : ∀ a b : Fin 3, MemL2DotH12_3 (fun x => k x a b))
     (hlinf : ∀ x : Vec3,
       frobNormSq3 (g x - euclidMetric3 x) ≤
         (vacuumH32Threshold3 roundSphereShapeConst3) ^ 2)
@@ -4609,13 +4689,13 @@ theorem no_trapped_roundSphere_vacuum_dotH32_dotH12 {g k : Sym2Field3}
         (vacuumH32Threshold3 roundSphereShapeConst3) ^ 2)
     (x₀ : Vec3) {R : ℝ} (hR : 0 < R) :
     ¬ IsTrappedSurface3 g k (roundSphere3 x₀ R hR) Set.univ :=
-  no_trapped_surface_vacuum_dotH32_dotH12 hg_c2 hk_c1 hvac
+  no_trapped_surface_vacuum_l2DotH32_l2DotH12 hg_c2 hk_c1 hvac
     (uniformC2DomainSurface3_roundSphere3 x₀ hR)
-    hg_dotH32 hk_dotH12 hlinf hg_small hk_small
+    hg_l2DotH32 hk_l2DotH12 hlinf hg_small hk_small
 
-/-- **All-centers, all-radii scale-critical trapped `2`-sphere non-existence in
-`(L^∞(ℝ³) ∩ H^{3/2}(ℝ³)) × H^{1/2}(ℝ³)`** under a single universal threshold independent of
-center `x₀ ∈ ℝ³` and radius `R > 0`. -/
+/-- **All-centers, all-radii conditional trapped round `2`-sphere exclusion in
+`(L^∞(ℝ³) ∩ H^{3/2}(ℝ³)) × H^{1/2}(ℝ³)`** (conditional on pointwise `L^∞` metric proximity, under
+a single universal threshold independent of center `x₀ ∈ ℝ³` and radius `R > 0`). -/
 theorem no_trapped_roundSphere_vacuum_h32_h12 {g k : Sym2Field3}
     (hg_c2 : ∀ a b : Fin 3, ContDiff ℝ 2 (fun x => g x a b))
     (hk_c1 : ∀ a b : Fin 3, ContDiff ℝ 1 (fun x => k x a b))
@@ -4636,60 +4716,5 @@ theorem no_trapped_roundSphere_vacuum_h32_h12 {g k : Sym2Field3}
   no_trapped_surface_vacuum_h32_h12 hg_c2 hk_c1 hvac
     (uniformC2DomainSurface3_roundSphere3 x₀ hR)
     hg_H32 hk_H12 hlinf hg_small hk_small
-
-/-- **Sharpness of the pointwise `L^∞` metric ellipticity hypothesis in 3D vacuum `H^{3/2}(ℝ³)`
-geometry**: for every `ε > 0` and every `M > 0`, inside the global `C^∞(ℝ³)` 3D Einstein vacuum
-constraint manifold (`k ≡ 0`), arbitrarily small `‖g - e‖_{H^{3/2}(ℝ³)}² < ε²` permits both
-1. arbitrarily large pointwise metric blow-up `g(0)_{00} > M`, and
-2. even under a uniform global upper bound `frobNormSq3 (g x) ≤ 20736` on `ℝ³`, arbitrarily
-   severe inverse-metric degeneration `g(0)_{00} < M⁻¹` and `(g(0)⁻¹)_{00} > M`. -/
-theorem sharpness_linfty_hypothesis_vacuum_h32 {ε M : ℝ} (hε : 0 < ε) (hM : 0 < M) :
-    (∃ g : Sym2Field3,
-      (∀ c d : Fin 3, ContDiff ℝ (⊤ : ℕ∞ω) (fun x => g x c d)) ∧
-      SatisfiesVacuumConstraints3 g zeroTensor3 Set.univ ∧
-      (∀ c d : Fin 3, MemH32_3 (fun x => (g x - euclidMetric3 x) c d)) ∧
-      (∑ c : Fin 3, ∑ d : Fin 3,
-        h32NormSq3 (fun x => (g x - euclidMetric3 x) c d) < ε ^ 2) ∧
-      M < g 0 0 0) ∧
-    (∃ g : Sym2Field3,
-      (∀ c d : Fin 3, ContDiff ℝ (⊤ : ℕ∞ω) (fun x => g x c d)) ∧
-      (∀ x : Vec3, frobNormSq3 (g x) ≤ 20736) ∧
-      SatisfiesVacuumConstraints3 g zeroTensor3 Set.univ ∧
-      (∀ c d : Fin 3, MemH32_3 (fun x => (g x - euclidMetric3 x) c d)) ∧
-      (∑ c : Fin 3, ∑ d : Fin 3,
-        h32NormSq3 (fun x => (g x - euclidMetric3 x) c d) < ε ^ 2) ∧
-      g 0 0 0 < M⁻¹ ∧
-      M < (g 0)⁻¹ 0 0) := by
-  obtain ⟨g₁, hg₁_smooth, _, hg₁_vac, hg₁_mem, hg₁_small, hg₁_big⟩ :=
-    capacitary_vacuum_h32_unbounded_metric hε M
-  obtain ⟨g₂, hg₂_smooth, _, hg₂_bdd, hg₂_vac, hg₂_mem, hg₂_small, hg₂_tiny, hg₂_inv⟩ :=
-    capacitary_vacuum_h32_inverse_degeneration hε hM
-  exact ⟨⟨g₁, hg₁_smooth, hg₁_vac, hg₁_mem, hg₁_small, hg₁_big⟩,
-    ⟨g₂, hg₂_smooth, hg₂_bdd, hg₂_vac, hg₂_mem, hg₂_small, hg₂_tiny, hg₂_inv⟩⟩
-
-/-- **Non-vacuity and large-data trapped-surface witnesses for 3D Einstein vacuum initial data**:
-1. On every bounded ball `B(0, R)` (`R > 0`) and for every smallness threshold `ε > 0`, there
-   exists a genuinely non-flat (`Ric(g)(0)_{11} ≠ 0`) global smooth solution `(g, k)` of the
-   exact 3D Einstein vacuum constraint equations whose perturbation `(g - e, ∇g, k)` is pointwise
-   `< ε` across `closedBall 0 R`.
-2. Without smallness, the global smooth non-flat 3D Einstein vacuum initial data set
-   `(horoVacuumMetric3 1, horoVacuumExtrinsic3 1)` admits the explicit compact embedded trapped
-   `2`-sphere `horoTrappedSphere3` on `ℝ³`. -/
-theorem nonflat_small_and_trapped_vacuum_witnesses3 {R ε : ℝ} (hR : 0 < R) (hε : 0 < ε) :
-    (∃ α > 0,
-      SatisfiesVacuumConstraints3 (horoVacuumMetric3 α) (horoVacuumExtrinsic3 α) Set.univ ∧
-      ricci3 (horoVacuumMetric3 α) 0 1 1 ≠ 0 ∧
-      (∀ x ∈ Metric.closedBall (0 : Vec3) R,
-        frobNormSq3 (horoVacuumMetric3 α x - euclidMetric3 x) < ε ^ 2 ∧
-        gradFrobNormSq3 (horoVacuumMetric3 α) x < ε ^ 2 ∧
-        frobNormSq3 (horoVacuumExtrinsic3 α x) < ε ^ 2)) ∧
-    (SatisfiesVacuumConstraints3 (horoVacuumMetric3 1) (horoVacuumExtrinsic3 1) Set.univ ∧
-      ricci3 (horoVacuumMetric3 1) 0 1 1 ≠ 0 ∧
-      IsTrappedSurface3 (horoVacuumMetric3 1) (horoVacuumExtrinsic3 1)
-        horoTrappedSphere3 Set.univ) :=
-  ⟨horoVacuum_small_on_ball R ε hR hε,
-    ⟨satisfiesVacuumConstraints3_horoVacuum 1,
-      (ricci3_horoVacuumMetric3_nonflat one_ne_zero).2.1,
-      isTrappedSurface3_horoTrappedSphere3⟩⟩
 
 end TruthMines.VacuumTrappedSurfaces

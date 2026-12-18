@@ -10,28 +10,23 @@ public import Mathlib.MeasureTheory.Measure.Lebesgue.EqHaar
 public import TruthMines.VacuumTrappedSurfaces.CompensatedIdentities
 
 /-!
-# Scale-critical 3D Fourier-Sobolev embeddings and vacuum `H^{3/2}(ℝ³)` metric degeneration
+# Scale-critical 3D Fourier–Sobolev endpoint embeddings on `L²(ℝ³)`
 
-This module develops the functional-analytic and sharp counterexample layer for the
-scale-critical 3D Einstein vacuum trapped-surface problem on `ℝ³` (`Vec3`):
+This module develops the functional-analytic Sobolev embedding layer for the conditional
+scale-critical 3D Einstein vacuum trapped-surface exclusion theorems on `ℝ³` (`Vec3`):
 
 1. **`L²` Plancherel Fourier transform and fractional Sobolev spaces on `ℝ³`**:
-   Defines `l2Fourier3` via Mathlib's `L²` Fourier isometry `MeasureTheory.Lp.fourierTransformₗᵢ`
-   and the homogeneous/inhomogeneous Sobolev predicates and norms `MemDotH12_3`, `MemH12_3`,
-   `MemDotH32_3`, and `MemH32_3`.
-2. **Sharp 3D endpoint Sobolev embeddings (`endpoint_sobolev_dotH12_to_L3`,
-   `endpoint_sobolev_grad_dotH32_to_L3`)**:
-   Proves `‖f‖_{L³(ℝ³)}³ ≤ C_Sob3 ‖f‖_{Ḣ^{1/2}(ℝ³)}³` and
-   `‖∂_k h‖_{L³(ℝ³)}³ ≤ (2π)³ C_Sob3 ‖h‖_{Ḣ^{3/2}(ℝ³)}³` via the Gérard–Meyer–Oru
-   frequency decomposition, Plancherel's identity, and Cavalieri's layer-cake formula.
-3. **Global smooth 3D Einstein vacuum `H^{3/2}(ℝ³)` metric blow-up and inverse degeneration
-   (`capacitary_vacuum_h32_unbounded_metric`, `capacitary_vacuum_h32_inverse_degeneration`)**:
-   Constructs an explicit two-parameter dyadic Gaussian diffeomorphism pullback family of global
-   `C^∞(ℝ³)` exact 3D vacuum initial data `(g, 0)` (`Ric(g) = 0`) with arbitrarily small
-   `‖g - e‖_{H^{3/2}(ℝ³)} < ε` for which either `g(0)_{00} ≥ M` (unbounded metric blow-up) or
-   `(g(0)⁻¹)_{00} ≥ M_inv` and `g(0)_{00} ≤ M_inv⁻¹` (arbitrarily severe elliptic degeneration).
-   This establishes why pointwise `L^∞` metric ellipticity cannot be omitted in un-gauged
-   Cartesian coordinates.
+   Defines `l2Fourier3` via Mathlib's `L²` Fourier isometry `MeasureTheory.Lp.fourierTransformₗᵢ`,
+   together with the `L²`-based homogeneous-seminorm predicates `MemL2DotH12_3` (`L²(ℝ³) ∩ Ḣ^{1/2}(ℝ³)`)
+   and `MemL2DotH32_3` (`L²(ℝ³) ∩ Ḣ^{3/2}(ℝ³)`), their homogeneous seminorms `dotH12Seminorm3`
+   and `dotH32Seminorm3`, and the inhomogeneous Bessel-potential spaces `MemH12_3` (`H^{1/2}(ℝ³)`)
+   and `MemH32_3` (`H^{3/2}(ℝ³)`).
+2. **Sharp 3D endpoint Sobolev embedding (`endpoint_sobolev_l2DotH12_to_L3`,
+   `memL2DotH12_pderiv3_of_memL2DotH32`)**:
+   Proves `‖f‖_{L³(ℝ³)}³ ≤ C_Sob3 ‖f‖_{Ḣ^{1/2}(ℝ³)}³` for `f ∈ L²(ℝ³) ∩ Ḣ^{1/2}(ℝ³)` and
+   `∂_k h ∈ L²(ℝ³) ∩ Ḣ^{1/2}(ℝ³)` with `‖∂_k h‖_{Ḣ^{1/2}(ℝ³)} ≤ 2π ‖h‖_{Ḣ^{3/2}(ℝ³)}` for `C¹`
+   functions `h ∈ L²(ℝ³) ∩ Ḣ^{3/2}(ℝ³)` via the Gérard–Meyer–Oru frequency-ball cutoff,
+   Plancherel's identity, and Cavalieri's layer-cake formula.
 -/
 
 @[expose] public section
@@ -114,21 +109,22 @@ theorem integral_norm_sq_l2Fourier3 {f : Vec3 → ℝ}
   filter_upwards [hfC.coeFn_toLp] with x hx
   rw [hx, Complex.norm_real, Real.norm_eq_abs, sq_abs]
 
-/-- Homogeneous `Ḣ^{1/2}(ℝ³)` membership (`f ∈ L²(ℝ³)` with `∫ ‖ξ‖ |𝓕 f(ξ)|² dξ < ∞`). -/
-def MemDotH12_3 (f : Vec3 → ℝ) : Prop :=
+/-- `L²(ℝ³) ∩ Ḣ^{1/2}(ℝ³)` membership (`f ∈ L²(ℝ³)` with finite homogeneous `Ḣ^{1/2}(ℝ³)`
+seminorm `∫ ‖ξ‖ |𝓕 f(ξ)|² dξ < ∞`). -/
+def MemL2DotH12_3 (f : Vec3 → ℝ) : Prop :=
   MemLp f 2 (volume : Measure Vec3) ∧
   Integrable (fun ξ : Vec3 => ‖ξ‖ * ‖l2Fourier3 f ξ‖ ^ 2)
 
-/-- Squared homogeneous `Ḣ^{1/2}(ℝ³)` seminorm `∫ ‖ξ‖ |𝓕 f(ξ)|² dξ`. -/
+/-- Squared homogeneous `Ḣ^{1/2}(ℝ³)` seminorm `∫ ‖ξ‖ |𝓕 f(ξ)|² dξ` (for `f ∈ L²(ℝ³)`). -/
 def dotH12SeminormSq3 (f : Vec3 → ℝ) : ℝ :=
   ∫ ξ : Vec3, ‖ξ‖ * ‖l2Fourier3 f ξ‖ ^ 2
 
-/-- Homogeneous `Ḣ^{1/2}(ℝ³)` seminorm `(∫ ‖ξ‖ |𝓕 f(ξ)|² dξ)^{1/2}`. -/
+/-- Homogeneous `Ḣ^{1/2}(ℝ³)` seminorm `(∫ ‖ξ‖ |𝓕 f(ξ)|² dξ)^{1/2}` (for `f ∈ L²(ℝ³)`). -/
 def dotH12Seminorm3 (f : Vec3 → ℝ) : ℝ :=
   Real.sqrt (dotH12SeminormSq3 f)
 
 /-- Inhomogeneous Bessel-potential `H^{1/2}(ℝ³)` membership
-(`∫ (1 + ‖ξ‖²)^{1/2} |𝓕 f(ξ)|² dξ < ∞`). -/
+(`f ∈ L²(ℝ³)` with `∫ (1 + ‖ξ‖²)^{1/2} |𝓕 f(ξ)|² dξ < ∞`). -/
 def MemH12_3 (f : Vec3 → ℝ) : Prop :=
   MemLp f 2 (volume : Measure Vec3) ∧
   Integrable (fun ξ : Vec3 => (1 + ‖ξ‖ ^ 2) ^ (1 / 2 : ℝ) * ‖l2Fourier3 f ξ‖ ^ 2)
@@ -141,21 +137,23 @@ def h12NormSq3 (f : Vec3 → ℝ) : ℝ :=
 def h12Norm3 (f : Vec3 → ℝ) : ℝ :=
   Real.sqrt (h12NormSq3 f)
 
-/-- Homogeneous `Ḣ^{3/2}(ℝ³)` membership (`f ∈ L²(ℝ³)` with `∫ ‖ξ‖³ |𝓕 f(ξ)|² dξ < ∞`). -/
-def MemDotH32_3 (f : Vec3 → ℝ) : Prop :=
+/-- `L²(ℝ³) ∩ Ḣ^{3/2}(ℝ³)` membership (`f ∈ L²(ℝ³)` with finite homogeneous `Ḣ^{3/2}(ℝ³)`
+seminorm `∫ ‖ξ‖³ |𝓕 f(ξ)|² dξ < ∞`). Note that because `l2Fourier3` is the `L²` Plancherel
+transform, `MemL2DotH32_3 f` requires `f ∈ L²(ℝ³)` (with no bound imposed on `‖f‖_{L²}`). -/
+def MemL2DotH32_3 (f : Vec3 → ℝ) : Prop :=
   MemLp f 2 (volume : Measure Vec3) ∧
   Integrable (fun ξ : Vec3 => ‖ξ‖ ^ 3 * ‖l2Fourier3 f ξ‖ ^ 2)
 
-/-- Squared homogeneous `Ḣ^{3/2}(ℝ³)` seminorm `∫ ‖ξ‖³ |𝓕 f(ξ)|² dξ`. -/
+/-- Squared homogeneous `Ḣ^{3/2}(ℝ³)` seminorm `∫ ‖ξ‖³ |𝓕 f(ξ)|² dξ` (for `f ∈ L²(ℝ³)`). -/
 def dotH32SeminormSq3 (f : Vec3 → ℝ) : ℝ :=
   ∫ ξ : Vec3, ‖ξ‖ ^ 3 * ‖l2Fourier3 f ξ‖ ^ 2
 
-/-- Homogeneous `Ḣ^{3/2}(ℝ³)` seminorm `(∫ ‖ξ‖³ |𝓕 f(ξ)|² dξ)^{1/2}`. -/
+/-- Homogeneous `Ḣ^{3/2}(ℝ³)` seminorm `(∫ ‖ξ‖³ |𝓕 f(ξ)|² dξ)^{1/2}` (for `f ∈ L²(ℝ³)`). -/
 def dotH32Seminorm3 (f : Vec3 → ℝ) : ℝ :=
   Real.sqrt (dotH32SeminormSq3 f)
 
 /-- Inhomogeneous Bessel-potential `H^{3/2}(ℝ³)` membership
-(`∫ (1 + ‖ξ‖²)^{3/2} |𝓕 f(ξ)|² dξ < ∞`). -/
+(`f ∈ L²(ℝ³)` with `∫ (1 + ‖ξ‖²)^{3/2} |𝓕 f(ξ)|² dξ < ∞`). -/
 def MemH32_3 (f : Vec3 → ℝ) : Prop :=
   MemLp f 2 (volume : Measure Vec3) ∧
   Integrable (fun ξ : Vec3 => (1 + ‖ξ‖ ^ 2) ^ (3 / 2 : ℝ) * ‖l2Fourier3 f ξ‖ ^ 2)
@@ -184,21 +182,8 @@ lemma norm_cube_le_one_add_norm_sq_rpow_three_halves (ξ : Vec3) :
       rw [← Real.rpow_natCast, ← Real.rpow_mul (by positivity)]
       norm_num
 
-lemma one_add_norm_sq_rpow_three_halves_le (ξ : Vec3) :
-    (1 + ‖ξ‖ ^ 2) ^ (3 / 2 : ℝ) ≤ 2 * (1 + ‖ξ‖ ^ 3) := by
-  have ht : 0 ≤ ‖ξ‖ := norm_nonneg ξ
-  have hsq : ((1 + ‖ξ‖ ^ 2) ^ (3 / 2 : ℝ)) ^ (2 : ℕ) = (1 + ‖ξ‖ ^ 2) ^ (3 : ℕ) := by
-    rw [← Real.rpow_natCast ((1 + ‖ξ‖ ^ 2) ^ (3 / 2 : ℝ)) 2,
-      ← Real.rpow_mul (by positivity)]
-    norm_num
-  have hpoly : (1 + ‖ξ‖ ^ 2) ^ 3 ≤ (2 * (1 + ‖ξ‖ ^ 3)) ^ 2 := by
-    nlinarith [sq_nonneg ((‖ξ‖ ^ 2 - 1)), sq_nonneg ‖ξ‖, pow_nonneg ht 3]
-  have hle_sq : ((1 + ‖ξ‖ ^ 2) ^ (3 / 2 : ℝ)) ^ 2 ≤ (2 * (1 + ‖ξ‖ ^ 3)) ^ 2 := by
-    linarith [hsq, hpoly]
-  exact le_of_sq_le_sq hle_sq (by positivity)
-
-theorem MemH12_3.memDotH12_3 {f : Vec3 → ℝ} (hf : MemH12_3 f) :
-    MemDotH12_3 f := by
+theorem MemH12_3.memL2DotH12_3 {f : Vec3 → ℝ} (hf : MemH12_3 f) :
+    MemL2DotH12_3 f := by
   refine ⟨hf.1, ?_⟩
   have hmeas : AEStronglyMeasurable
       (fun ξ : Vec3 => ‖ξ‖ * ‖l2Fourier3 f ξ‖ ^ 2) volume :=
@@ -212,11 +197,11 @@ theorem dotH12Seminorm3_le_h12Norm3 {f : Vec3 → ℝ} (hf : MemH12_3 f) :
     dotH12Seminorm3 f ≤ h12Norm3 f := by
   unfold dotH12Seminorm3 h12Norm3 dotH12SeminormSq3 h12NormSq3
   apply Real.sqrt_le_sqrt
-  refine integral_mono hf.memDotH12_3.2 hf.2 fun ξ => ?_
+  refine integral_mono hf.memL2DotH12_3.2 hf.2 fun ξ => ?_
   exact mul_le_mul_of_nonneg_right (norm_le_one_add_norm_sq_rpow_half ξ) (sq_nonneg _)
 
-theorem MemH32_3.memDotH32_3 {f : Vec3 → ℝ} (hf : MemH32_3 f) :
-    MemDotH32_3 f := by
+theorem MemH32_3.memL2DotH32_3 {f : Vec3 → ℝ} (hf : MemH32_3 f) :
+    MemL2DotH32_3 f := by
   refine ⟨hf.1, ?_⟩
   have hmeas : AEStronglyMeasurable
       (fun ξ : Vec3 => ‖ξ‖ ^ 3 * ‖l2Fourier3 f ξ‖ ^ 2) volume :=
@@ -231,43 +216,11 @@ theorem dotH32Seminorm3_le_h32Norm3 {f : Vec3 → ℝ} (hf : MemH32_3 f) :
     dotH32Seminorm3 f ≤ h32Norm3 f := by
   unfold dotH32Seminorm3 h32Norm3 dotH32SeminormSq3 h32NormSq3
   apply Real.sqrt_le_sqrt
-  refine integral_mono hf.memDotH32_3.2 hf.2 fun ξ => ?_
+  refine integral_mono hf.memL2DotH32_3.2 hf.2 fun ξ => ?_
   exact mul_le_mul_of_nonneg_right (norm_cube_le_one_add_norm_sq_rpow_three_halves ξ)
     (sq_nonneg _)
 
-theorem memH32_3_of_memDotH32_3 {f : Vec3 → ℝ} (hf : MemDotH32_3 f) :
-    MemH32_3 f ∧
-      h32NormSq3 f ≤ 2 * ((∫ x : Vec3, (f x) ^ 2) + dotH32SeminormSq3 f) := by
-  have hdom_int : Integrable
-      (fun ξ : Vec3 => 2 * (‖l2Fourier3 f ξ‖ ^ 2 + ‖ξ‖ ^ 3 * ‖l2Fourier3 f ξ‖ ^ 2)) :=
-    ((integrable_norm_sq_l2Fourier3 f).add hf.2).const_mul 2
-  have hmeas : AEStronglyMeasurable
-      (fun ξ : Vec3 => (1 + ‖ξ‖ ^ 2) ^ (3 / 2 : ℝ) * ‖l2Fourier3 f ξ‖ ^ 2) volume := by
-    have hcont : Continuous (fun ξ : Vec3 => (1 + ‖ξ‖ ^ 2) ^ (3 / 2 : ℝ)) := by
-      fun_prop
-    exact hcont.aestronglyMeasurable.mul (integrable_norm_sq_l2Fourier3 f).aestronglyMeasurable
-  have hint : Integrable
-      (fun ξ : Vec3 => (1 + ‖ξ‖ ^ 2) ^ (3 / 2 : ℝ) * ‖l2Fourier3 f ξ‖ ^ 2) := by
-    refine hdom_int.mono hmeas (Eventually.of_forall fun ξ => ?_)
-    rw [Real.norm_of_nonneg (by positivity), Real.norm_of_nonneg (by positivity)]
-    have h1 := one_add_norm_sq_rpow_three_halves_le ξ
-    nlinarith [sq_nonneg ‖l2Fourier3 f ξ‖]
-  refine ⟨⟨hf.1, hint⟩, ?_⟩
-  unfold h32NormSq3 dotH32SeminormSq3
-  calc
-    (∫ ξ : Vec3, (1 + ‖ξ‖ ^ 2) ^ (3 / 2 : ℝ) * ‖l2Fourier3 f ξ‖ ^ 2)
-        ≤ ∫ ξ : Vec3, 2 * (‖l2Fourier3 f ξ‖ ^ 2 + ‖ξ‖ ^ 3 * ‖l2Fourier3 f ξ‖ ^ 2) := by
-          refine integral_mono hint hdom_int fun ξ => ?_
-          have h1 := one_add_norm_sq_rpow_three_halves_le ξ
-          nlinarith [sq_nonneg ‖l2Fourier3 f ξ‖]
-    _ = 2 * ((∫ ξ : Vec3, ‖l2Fourier3 f ξ‖ ^ 2) +
-          ∫ ξ : Vec3, ‖ξ‖ ^ 3 * ‖l2Fourier3 f ξ‖ ^ 2) := by
-          rw [integral_const_mul, integral_add (integrable_norm_sq_l2Fourier3 f) hf.2]
-    _ = 2 * ((∫ x : Vec3, (f x) ^ 2) +
-          ∫ ξ : Vec3, ‖ξ‖ ^ 3 * ‖l2Fourier3 f ξ‖ ^ 2) := by
-          rw [integral_norm_sq_l2Fourier3 hf.1]
-
-/-! ### 2. Sharp 3D endpoint Sobolev embedding `Ḣ^{1/2}(ℝ³) ↪ L³(ℝ³)` -/
+/-! ### 2. Sharp 3D endpoint Sobolev embedding `L²(ℝ³) ∩ Ḣ^{1/2}(ℝ³) ↪ L³(ℝ³)` -/
 
 /-- Explicit 3D endpoint Sobolev constant `24 √((8/3) |B_1|)` on `ℝ³`. -/
 def sobolevEndpointConst3 : ℝ :=
@@ -463,7 +416,7 @@ lemma lintegral_inv_norm_ball3_le {R : ℝ} (hR : 0 < R) :
           rw [tsum_mul_left, tsum_geometric_of_lt_one (by norm_num) (by norm_num)]
           ring
 
-lemma integrable_low_freq_ball3 {f : Vec3 → ℝ} (hf : MemDotH12_3 f) {R : ℝ} (hR : 0 < R)
+lemma integrable_low_freq_ball3 {f : Vec3 → ℝ} (hf : MemL2DotH12_3 f) {R : ℝ} (hR : 0 < R)
     (hS : 0 < dotH12Seminorm3 f) :
     let Flow : Vec3 → ℂ := (Metric.ball (0 : Vec3) R).indicator (l2Fourier3 f)
     Integrable Flow ∧
@@ -568,10 +521,10 @@ lemma integrable_low_freq_ball3 {f : Vec3 → ℝ} (hf : MemDotH12_3 f) {R : ℝ
       field_simp [hsqrt_ne, hR_ne, hS_ne]
       nlinarith [hsqC]
 
-/-- **Sharp 3D endpoint Sobolev embedding `Ḣ^{1/2}(ℝ³) ↪ L³(ℝ³)`**:
-Every `f ∈ Ḣ^{1/2}(ℝ³)` belongs to `L³(ℝ³)` with
+/-- **Sharp 3D endpoint Sobolev embedding `L²(ℝ³) ∩ Ḣ^{1/2}(ℝ³) ↪ L³(ℝ³)`**:
+Every `f ∈ L²(ℝ³) ∩ Ḣ^{1/2}(ℝ³)` (`MemL2DotH12_3 f`) belongs to `L³(ℝ³)` with
 `∫ |f(x)|³ dx ≤ sobolevEndpointConst3 * ‖f‖_{Ḣ^{1/2}(ℝ³)}³`. -/
-theorem endpoint_sobolev_dotH12_to_L3 {f : Vec3 → ℝ} (hf : MemDotH12_3 f) :
+theorem endpoint_sobolev_l2DotH12_to_L3 {f : Vec3 → ℝ} (hf : MemL2DotH12_3 f) :
     MemLp f 3 (volume : Measure Vec3) ∧
       (∫ x : Vec3, |f x| ^ 3) ≤ sobolevEndpointConst3 * (dotH12Seminorm3 f) ^ 3 := by
   let B1 : ℝ := (volume (Metric.ball (0 : Vec3) 1)).toReal
@@ -1027,11 +980,12 @@ theorem l2Fourier3_pderiv3_ae (k : Fin 3) {h : Vec3 → ℝ}
   filter_upwards [hzero] with ξ hξ
   exact sub_eq_zero.mp hξ
 
-/-- Every `C¹` function `h ∈ Ḣ^{3/2}(ℝ³)` automatically has `∂_k h ∈ L²(ℝ³) ∩ Ḣ^{1/2}(ℝ³)`
-with `‖∂_k h‖_{Ḣ^{1/2}(ℝ³)} ≤ 2π ‖h‖_{Ḣ^{3/2}(ℝ³)}`. -/
-theorem memDotH12_pderiv3_of_memDotH32 (k : Fin 3) {h : Vec3 → ℝ}
-    (hh : ContDiff ℝ 1 h) (hh_H32 : MemDotH32_3 h) :
-    MemDotH12_3 (pderiv3 k h) ∧
+/-- Every `C¹` function `h ∈ L²(ℝ³) ∩ Ḣ^{3/2}(ℝ³)` (`MemL2DotH32_3 h`) automatically has
+`∂_k h ∈ L²(ℝ³) ∩ Ḣ^{1/2}(ℝ³)` (`MemL2DotH12_3 (pderiv3 k h)`) with
+`‖∂_k h‖_{Ḣ^{1/2}(ℝ³)}² ≤ (2π)² ‖h‖_{Ḣ^{3/2}(ℝ³)}²`. -/
+theorem memL2DotH12_pderiv3_of_memL2DotH32 (k : Fin 3) {h : Vec3 → ℝ}
+    (hh : ContDiff ℝ 1 h) (hh_H32 : MemL2DotH32_3 h) :
+    MemL2DotH12_3 (pderiv3 k h) ∧
       dotH12SeminormSq3 (pderiv3 k h) ≤ (2 * Real.pi) ^ 2 * dotH32SeminormSq3 h := by
   let Gk : Vec3 → ℂ := fun ξ => (2 * Real.pi * Complex.I * (ξ k : ℂ)) * l2Fourier3 h ξ
   have hcoord_le : ∀ ξ : Vec3, |ξ k| ≤ ‖ξ‖ := fun ξ => by
@@ -1247,35 +1201,5 @@ theorem memDotH12_pderiv3_of_memDotH32 (k : Fin 3) {h : Vec3 → ℝ}
           integral_mono_ae hint_dh hdom hpw_le
     _ = (2 * Real.pi) ^ 2 * ∫ ξ : Vec3, ‖ξ‖ ^ 3 * ‖l2Fourier3 h ξ‖ ^ 2 :=
           integral_const_mul _ _
-
-/-- **Sharp 3D gradient endpoint Sobolev embedding `∇ : Ḣ^{3/2}(ℝ³) → L³(ℝ³)`**:
-For every `C¹` function `h ∈ Ḣ^{3/2}(ℝ³)` and every coordinate direction `k : Fin 3`,
-`∂_k h ∈ L³(ℝ³)` with
-`∫ |∂_k h(x)|³ dx ≤ (2π)³ * sobolevEndpointConst3 * ‖h‖_{Ḣ^{3/2}(ℝ³)}³`. -/
-theorem endpoint_sobolev_grad_dotH32_to_L3 (k : Fin 3) {h : Vec3 → ℝ}
-    (hh : ContDiff ℝ 1 h) (hh_H32 : MemDotH32_3 h) :
-    MemLp (pderiv3 k h) 3 (volume : Measure Vec3) ∧
-      (∫ x : Vec3, |pderiv3 k h x| ^ 3) ≤
-        (2 * Real.pi) ^ 3 * sobolevEndpointConst3 * (dotH32Seminorm3 h) ^ 3 := by
-  obtain ⟨hdh_H12, hsq_le⟩ := memDotH12_pderiv3_of_memDotH32 k hh hh_H32
-  obtain ⟨hmem3, hint3_le⟩ := endpoint_sobolev_dotH12_to_L3 hdh_H12
-  refine ⟨hmem3, ?_⟩
-  have hsemi_le : dotH12Seminorm3 (pderiv3 k h) ≤ 2 * Real.pi * dotH32Seminorm3 h := by
-    unfold dotH12Seminorm3 dotH32Seminorm3
-    calc
-      Real.sqrt (dotH12SeminormSq3 (pderiv3 k h))
-          ≤ Real.sqrt ((2 * Real.pi) ^ 2 * dotH32SeminormSq3 h) := Real.sqrt_le_sqrt hsq_le
-      _ = 2 * Real.pi * Real.sqrt (dotH32SeminormSq3 h) := by
-          rw [Real.sqrt_mul (by positivity), Real.sqrt_sq (by positivity)]
-  have hpow_le : (dotH12Seminorm3 (pderiv3 k h)) ^ 3 ≤
-      (2 * Real.pi * dotH32Seminorm3 h) ^ 3 :=
-    pow_le_pow_left₀ (Real.sqrt_nonneg _) hsemi_le 3
-  have hc_pos : 0 ≤ sobolevEndpointConst3 := le_of_lt sobolevEndpointConst3_pos
-  calc
-    (∫ x : Vec3, |pderiv3 k h x| ^ 3)
-        ≤ sobolevEndpointConst3 * (dotH12Seminorm3 (pderiv3 k h)) ^ 3 := hint3_le
-    _ ≤ sobolevEndpointConst3 * (2 * Real.pi * dotH32Seminorm3 h) ^ 3 :=
-        mul_le_mul_of_nonneg_left hpow_le hc_pos
-    _ = (2 * Real.pi) ^ 3 * sobolevEndpointConst3 * (dotH32Seminorm3 h) ^ 3 := by ring
 
 end TruthMines.VacuumTrappedSurfaces

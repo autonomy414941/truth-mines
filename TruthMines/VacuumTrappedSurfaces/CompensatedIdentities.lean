@@ -17,13 +17,14 @@ vacuum constraint equations without any symmetry assumptions:
    For `W^m(g) := g^{ij} Γ^m_{ij} - g^{im} Γ^j_{ij}`,
    `∑_m ∂_m W^m(g) = R(g) + Q(g⁻¹, ∂g)` where `Q` is purely quadratic in `∂g` (no second
    derivatives of `g` remain).
-2. **Momentum-constraint Euclidean divergence & surface-trace identity
+2. **Momentum-constraint Euclidean divergence & double normal contraction
    (`div_momentumFlux3_eq`, `momentumFlux3_normal_contraction`)**:
    For the mixed momentum tensor `π̃_i^b := g^{bc} k_{ic} - (tr_g k) δ_{ib}`, the vacuum
-   momentum constraint yields a purely bilinear `(∂g) * k` Euclidean divergence while
-   contracting on `S` to `-|dF|_g² tr_{S,g} k`.
+   momentum constraint yields a purely bilinear `(∂g) * k` Euclidean divergence while its double
+   normal scalar contraction on `S` equals `-|dF|_g² tr_{S,g} k`.
 3. **Chart-free mean-curvature normal-derivative cancellation & curl reduction
-   (`christoffel_normal_compensated_eq`, `curlGrad3_div_eq_zero`, `curlGrad3_normal_sq_sum`)**:
+   (`compensatedNormalForm3_normal_eq_zero`, `christoffel_normal_compensated_eq`,
+   `curlGrad3_div_eq_zero`)**:
    On any `C²` level-set surface `S = {F = 0}` with Euclidean unit normal `n`,
    `-P_g^{ab} Γ^c_{ab}(g) n_c` decomposes into `-(1/2) (W(g) · n)` plus a linear functional
    evaluated purely on the intrinsic tangential gradient `∇_T^S (g - e)`, whose components are
@@ -1041,5 +1042,58 @@ theorem curlGrad3_div_eq_zero (m : Fin 3) {h : Vec3 → ℝ} {x : Vec3}
   fin_cases m <;>
   · simp only [Fin.sum_univ_three, curlGrad3, pderiv3_const, hneg]
     linarith
+
+/-! ### 4. Coordinate partial-derivative and squared Euclidean-norm helpers on `ℝ³` -/
+
+lemma hasFDerivAt_coord3 (j : Fin 3) (x : Vec3) :
+    HasFDerivAt (fun y : Vec3 => y j) (EuclideanSpace.proj j : Vec3 →L[ℝ] ℝ) x :=
+  (EuclideanSpace.proj j : Vec3 →L[ℝ] ℝ).hasFDerivAt
+
+lemma differentiableAt_coord3 (j : Fin 3) (x : Vec3) :
+    DifferentiableAt ℝ (fun y : Vec3 => y j) x :=
+  (hasFDerivAt_coord3 j x).differentiableAt
+
+lemma contDiff_coord3 {n : ℕ∞ω} (j : Fin 3) :
+    ContDiff ℝ n (fun y : Vec3 => y j) :=
+  (EuclideanSpace.proj j : Vec3 →L[ℝ] ℝ).contDiff
+
+lemma pderiv3_coord3 (i j : Fin 3) (x : Vec3) :
+    pderiv3 i (fun y : Vec3 => y j) x = if i = j then 1 else 0 := by
+  unfold pderiv3
+  rw [(hasFDerivAt_coord3 j x).fderiv]
+  simp [basisVec3, EuclideanSpace.single, eq_comm]
+
+lemma pderiv3_const_mul (i : Fin 3) (c : ℝ) {f : Vec3 → ℝ} {x : Vec3}
+    (_hf : DifferentiableAt ℝ f x) :
+    pderiv3 i (fun y => c * f y) x = c * pderiv3 i f x := by
+  unfold pderiv3
+  rw [fderiv_const_mul _hf]
+  rfl
+
+lemma pderiv3_neg (i : Fin 3) (f : Vec3 → ℝ) (x : Vec3) :
+    pderiv3 i (fun y => - f y) x = - pderiv3 i f x := by
+  change fderiv ℝ (-f) x (basisVec3 i) = - pderiv3 i f x
+  rw [fderiv_neg]
+  rfl
+
+lemma pderiv3_sq (i : Fin 3) {f : Vec3 → ℝ} {x : Vec3} (hf : DifferentiableAt ℝ f x) :
+    pderiv3 i (fun y => (f y) ^ 2) x = 2 * f x * pderiv3 i f x := by
+  have hsq : (fun y => (f y) ^ 2) = fun y => f y * f y := by ext y; ring
+  rw [hsq, pderiv3_mul i hf hf]
+  ring
+
+/-- Squared Euclidean norm `∑_{p=0}^2 (y_p)²` on `ℝ³`. -/
+def gaussSq3 (y : Vec3) : ℝ :=
+  ∑ p : Fin 3, (y p) ^ 2
+
+lemma gaussSq3_eq_norm_sq (y : Vec3) : gaussSq3 y = ‖y‖ ^ 2 := by
+  rw [EuclideanSpace.norm_sq_eq]
+  simp [gaussSq3, Real.norm_eq_abs, sq_abs]
+
+lemma sq_le_gaussSq3 (y : Vec3) (p : Fin 3) : (y p) ^ 2 ≤ gaussSq3 y :=
+  single_le_sum (fun q _ => sq_nonneg (y q)) (mem_univ p)
+
+lemma contDiff_gaussSq3 {n : ℕ∞ω} : ContDiff ℝ n gaussSq3 :=
+  ContDiff.sum fun p _ => (contDiff_coord3 p).pow 2
 
 end TruthMines.VacuumTrappedSurfaces
