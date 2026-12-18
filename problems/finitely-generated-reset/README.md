@@ -407,3 +407,9 @@ Parked; no PR. Reopen at suffix length at least four with opposite rank at least
 **Argument, not Lean.** The marker B A B has rank at most two without an opposite-rank restriction, since a larger image would force a common kernel via a finite nil restriction semigroup. At opposite rank five and projector index four, B³ either gives a short completion directly or its scalar flags are maximal. In the latter case the two kernel grades must be the only two adjacent B-advance grades. Their height-two and height-three directions force c to lie on the distinct line spanned by c+z, a contradiction. Differing short-projector columns likewise give a short defect or force c into the first column grade, where the original witness shortens.
 
 Parked; no PR. The rank-five remainder has projector index five, equal short-projector columns, and the height-two image outside the first column grade. Higher ranks and late marker-free defects remain; uniform d+7 and the open d+1 gate are unchanged.
+
+## The last opposite-rank-five one-marker residue closes
+
+**Argument, not Lean.** Two rank-two compressions with the short markers B A B and B² A B force their relevant test column to agree with the true B-stable column, and the corresponding scalar delay to be maximal. In the resulting full flags there are two possible grades for the lower A-kernel vector. One would make A fix an extra quotient; the other gives a renewed first defect completed with seven letters. Thus all opposite ranks through five are short in the late rank-one-square one-marker branch. The index-four argument also excludes higher opposite rank whenever B³ has rank two.
+
+Parked; no PR. Reopen at opposite rank at least six outside that index-four condition, or the late marker-free threshold. Uniform d+7 unchanged; the d+1 gate remains open.
