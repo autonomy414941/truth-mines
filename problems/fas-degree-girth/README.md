@@ -1,6 +1,6 @@
 # Feedback arc sets under degree and girth bounds (Gutin–Nielsen–Yeo–Zhou problems; dual planar Woodall)
 
-Status: open
+Status: open (Problem 3 for Δ = 4, 5 solved and merged; Problem 1 for fasd(3,6), Problem 3 for Δ = 3, and Conjecture 1 remain open)
 
 **Setting.** These problems concern oriented graphs D, which have no loops and no 2-cycles.
 - Δ(D) is the maximum total degree, in-degree plus out-degree.
@@ -52,6 +52,7 @@ If k directed cycles cover every arc exactly t times, then fas ≥ ⌈k/t⌉. Th
 A double cover by 7-cycles alone forces k to be even and gains nothing. For girth 6 such odd covers cannot exist in subcubic graphs, because fas(3,6) = 1/6 is a theorem. The exhaustive search below rules this out for k ≤ 7, which means ≤ 17 vertices. The natural next size is k = 9, with about 32 arcs and about 21 vertices. **Correction: this double-cover route is impossible at Δ = 3 [argument].** The cycle loads of any fractional directed-cycle packing form a circulation. At an in1/out2 vertex, the in-arc load equals the sum of the two out-arc loads, so not every arc can have load ≤ 2 with equality. More precisely, total load is at most the number of vertices n, since each vertex's out-arcs carry total load ≤ 1. So with girth ≥ g, ν* ≤ n/g. When some vertex has degree 3, n < a and hence ν* < a/g. Fractional cycle-packing certificates, of which D₉'s double cover is one, therefore cannot prove fas > a/g in subcubic graphs. A Δ = 3, g = 7 example needs a genuine integrality gap, as in Gutin's D8 at g = 8, where ν* ≤ 12/8 < fas = 2.
 - Consistent with this, voltage lifts (Z_N, N ≤ 30) of all 2- and 4-vertex cubic base multidigraphs have no saturating 7-cycle (or 8-cycle) packing.
 - Turning D₉ subcubic by splitting each vertex according to the transitions its nine 4-cycles use also fails: 8 of the 9 vertices use all four in→out transitions.
+- **Subdivision-class search, girth 7 [computation].** Subdividing arcs of a cubic base H keeps fas(H) and lengthens cycles. So for each strong in1/out2–in2/out1 orientation of a cubic graph H on ≤ 12 vertices, an exact ILP computed the minimum total arc length making directed girth ≥ 7. Gutin's D8 has exactly this form at girth 8: the 6-vertex split-K3* base, fas 2, total length 15, which the search rediscovers. At girth 7 the best ratio is exactly 1/7, from the same base: fas 2, length 14 (D_7-type). The 12-vertex bases (23,779 orientations with fas ≥ 3) reach only fas 3 against length 24, ratio 1/8. So no subdivided cubic base on ≤ 12 vertices beats 1/7, including graphs of 18–27 vertices outside the exhaustive range.
 - The next idea is to look for integrality-gap gadgets in the style of D8 (paths between hubs, Theorem 10 of Gutin et al.) with mixed path lengths at girth 7. A SAT search over "hub plus path-length" templates with ≥ 18 vertices is the natural next step.
 
 ### fasd(3,6) = 6? No counterexample on ≤ 17 vertices [computation]
