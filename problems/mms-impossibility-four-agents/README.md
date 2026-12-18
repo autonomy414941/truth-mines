@@ -1,3 +1,5 @@
+Status: open
+
 # MMS impossibility: improve the 20/21 bound (additive goods)
 
 ## Problem
