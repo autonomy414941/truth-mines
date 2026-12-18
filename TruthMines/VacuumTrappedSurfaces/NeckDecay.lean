@@ -3238,7 +3238,7 @@ private lemma contDiff_infty_jacobianMat3_neckDiffeo3 (n : ℕ) (a b : Fin 3) :
     ((hA.mul contDiff_const).add
       (((contDiff_const.mul hdA).mul (coordCLM3 a).contDiff).mul (coordCLM3 b).contDiff))
 
-private lemma contDiff_infty_gNeck_entry (S : SeedLift4) (n : ℕ) (i j : Fin 3) :
+lemma contDiff_infty_gNeck_entry (S : SeedLift4) (n : ℕ) (i j : Fin 3) :
     ContDiff ℝ (⊤ : ℕ∞) (fun x : Vec3 => gNeck n S.gSeed x i j) := by
   have hfn : (fun x : Vec3 => gNeck n S.gSeed x i j) =
       fun x : Vec3 => (((lamNeck n)⁻¹) ^ 2) *
@@ -3256,7 +3256,7 @@ private lemma contDiff_infty_gNeck_entry (S : SeedLift4) (n : ℕ) (i j : Fin 3)
         ((S.g_smooth a b).comp (contDiff_neckDiffeo3 n))).mul
         (contDiff_infty_jacobianMat3_neckDiffeo3 n b j))
 
-private lemma contDiff_infty_kNeck_entry (S : SeedLift4) (n : ℕ) (i j : Fin 3) :
+lemma contDiff_infty_kNeck_entry (S : SeedLift4) (n : ℕ) (i j : Fin 3) :
     ContDiff ℝ (⊤ : ℕ∞) (fun x : Vec3 => kNeck n S.kSeed x i j) := by
   have hfn : (fun x : Vec3 => kNeck n S.kSeed x i j) =
       fun x : Vec3 => ((lamNeck n)⁻¹) *
@@ -3410,5 +3410,112 @@ theorem exists_compressed_vacuum_trapped_surface (S : SeedLift4) {ε : ℝ} (hε
     hvac, htrap, hmemG, hmemK, ?_⟩
   rw [hsqrt_n] at hnorm
   exact lt_of_le_of_lt hnorm hlt_ε
+
+/-- Quantitative `O(2^{-n/2})` global `H^{3/2}(ℝ³)` and `H^{1/2}(ℝ³)` bounds for the spatially
+cutoff local neck perturbations `x ↦ cutoff4 (x, 0) * ((gNeck n S.gSeed - euclidMetric3) x i j)`
+and `x ↦ cutoff4 (x, 0) * kNeck n S.kSeed x i j`, together with the open-ball `B(0, 1)`
+restriction-norm bound for `(gNeck n S.gSeed, kNeck n S.kSeed)`. -/
+theorem exists_cutoff_neck_local_bounds (S : SeedLift4) :
+    ∃ C_loc : ℝ, 0 ≤ C_loc ∧
+      ∀ {n : ℕ}, 1 ≤ n →
+        (∀ i j : Fin 3,
+          MemH32_3 (fun x : Vec3 =>
+            cutoff4 (x, 0) * ((gNeck n S.gSeed - euclidMetric3) x i j)) ∧
+          h32Norm3 (fun x : Vec3 =>
+            cutoff4 (x, 0) * ((gNeck n S.gSeed - euclidMetric3) x i j)) ≤
+              C_loc * Real.sqrt (lambdaCore n) ∧
+          MemH12_3 (fun x : Vec3 => cutoff4 (x, 0) * kNeck n S.kSeed x i j) ∧
+          h12Norm3 (fun x : Vec3 => cutoff4 (x, 0) * kNeck n S.kSeed x i j) ≤
+            C_loc * Real.sqrt (lambdaCore n)) ∧
+        (∀ i j : Fin 3,
+          MemH32Restrict3 (Metric.ball (0 : Vec3) 1)
+            (fun x => (gNeck n S.gSeed - euclidMetric3) x i j)) ∧
+        (∀ i j : Fin 3,
+          MemH12Restrict3 (Metric.ball (0 : Vec3) 1) (fun x => kNeck n S.kSeed x i j)) ∧
+        sym2H32RestrictNorm3 (Metric.ball (0 : Vec3) 1) (gNeck n S.gSeed - euclidMetric3) +
+          sym2H12RestrictNorm3 (Metric.ball (0 : Vec3) 1) (kNeck n S.kSeed) ≤
+            C_loc * Real.sqrt (lambdaCore n) := by
+  let C_loc : ℝ := 9 * Real.sqrt (CG_seed S) + 9 * Real.sqrt (CK_seed S)
+  refine ⟨C_loc, by dsimp only [C_loc]; positivity, fun {n} hn => ?_⟩
+  have hFG_eq : ∀ i j : Fin 3,
+      (fun x : Vec3 => FG_lift S n i j (x, 0)) =
+        (fun x : Vec3 => cutoff4 (x, 0) * ((gNeck n S.gSeed - euclidMetric3) x i j)) := by
+    intro i j
+    ext x
+    have hY : Y4 n (x, 0) = (neckDiffeo3 n x, 0) := Y4_slice_eq_neckDiffeo3 n x
+    have hG : S.G4 (Y4 n (x, 0)) = S.gSeed (neckDiffeo3 n x) := by rw [hY, S.G4_slice]
+    have hL_ne : lamNeck n ≠ 0 := ne_of_gt (lamNeck_pos n)
+    have hRHS : (gNeck n S.gSeed - euclidMetric3) x i j =
+        (∑ a : Fin 3, ∑ b : Fin 3,
+          J4 n (x, 0) a i * S.gSeed (neckDiffeo3 n x) a b * J4 n (x, 0) b j) -
+        (1 : Matrix (Fin 3) (Fin 3) ℝ) i j := by
+      change gNeck n S.gSeed x i j - euclidMetric3 x i j = _
+      unfold gNeck euclidMetric3
+      rw [Matrix.smul_apply, smul_eq_mul, pullbackSym2_3_apply]
+      congr 1
+      simp_rw [jacobianMat3_neckDiffeo3_eq_J4_slice]
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun a _ => ?_
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun b _ => ?_
+      field_simp [hL_ne]
+    rw [hRHS]
+    unfold FG_lift FG1_term FG2_term
+    simp only [hG]
+    rw [Fintype.sum_prod_type]
+    simp only [Fin.sum_univ_three]
+    fin_cases i <;> fin_cases j <;> simp <;> ring
+  have hFK_eq : ∀ i j : Fin 3,
+      (fun x : Vec3 => FK_lift S n i j (x, 0)) =
+        (fun x : Vec3 => cutoff4 (x, 0) * kNeck n S.kSeed x i j) := by
+    intro i j
+    ext x
+    have hY : Y4 n (x, 0) = (neckDiffeo3 n x, 0) := Y4_slice_eq_neckDiffeo3 n x
+    have hK : S.K4 (Y4 n (x, 0)) = S.kSeed (neckDiffeo3 n x) := by rw [hY, S.K4_slice]
+    have hL_ne : lamNeck n ≠ 0 := ne_of_gt (lamNeck_pos n)
+    unfold FK_lift FK_term kNeck
+    simp only [hK, Matrix.smul_apply, smul_eq_mul, pullbackSym2_3_apply,
+      jacobianMat3_neckDiffeo3_eq_J4_slice]
+    rw [Fintype.sum_prod_type, Finset.mul_sum, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun a _ => ?_
+    rw [Finset.mul_sum, Finset.mul_sum]
+    refine Finset.sum_congr rfl fun b _ => ?_
+    field_simp [hL_ne]
+  obtain ⟨hmemG, hmemK, hrest⟩ := compressed_restrict_norm_bound S hn
+  refine ⟨fun i j => ?_, hmemG, hmemK, hrest⟩
+  obtain ⟨hmG, hsqG⟩ := memH32_3_of_lift4 (contDiff_FG_lift S n i j) (FG_lift_supp S n i j)
+  have hintG := integral_lift4Energy2_FG_lift_le S hn i j
+  obtain ⟨hmK, hsqK⟩ := memH12_3_of_lift4 (contDiff_FK_lift S n i j)
+    (vanish_fifteen_eighths_of_seven_fourths (FK_lift_supp S n i j))
+  have hintK := integral_lift4Energy1_FK_lift_le S hn i j
+  rw [hFG_eq i j] at hmG hsqG
+  rw [hFK_eq i j] at hmK hsqK
+  have hC1 : Real.sqrt (CG_seed S) ≤ C_loc := by
+    have h1 := Real.sqrt_nonneg (CG_seed S)
+    have h2 := Real.sqrt_nonneg (CK_seed S)
+    change Real.sqrt (CG_seed S) ≤ 9 * Real.sqrt (CG_seed S) + 9 * Real.sqrt (CK_seed S)
+    linarith
+  have hC2 : Real.sqrt (CK_seed S) ≤ C_loc := by
+    have h1 := Real.sqrt_nonneg (CG_seed S)
+    have h2 := Real.sqrt_nonneg (CK_seed S)
+    change Real.sqrt (CK_seed S) ≤ 9 * Real.sqrt (CG_seed S) + 9 * Real.sqrt (CK_seed S)
+    linarith
+  have hG_le : h32Norm3 (fun x : Vec3 =>
+      cutoff4 (x, 0) * ((gNeck n S.gSeed - euclidMetric3) x i j)) ≤
+      C_loc * Real.sqrt (lambdaCore n) := by
+    calc h32Norm3 (fun x : Vec3 =>
+          cutoff4 (x, 0) * ((gNeck n S.gSeed - euclidMetric3) x i j))
+        ≤ Real.sqrt (CG_seed S * lambdaCore n) := Real.sqrt_le_sqrt (hsqG.trans hintG)
+      _ = Real.sqrt (CG_seed S) * Real.sqrt (lambdaCore n) := Real.sqrt_mul (CG_seed_nonneg S) _
+      _ ≤ C_loc * Real.sqrt (lambdaCore n) :=
+          mul_le_mul_of_nonneg_right hC1 (Real.sqrt_nonneg _)
+  have hK_le : h12Norm3 (fun x : Vec3 => cutoff4 (x, 0) * kNeck n S.kSeed x i j) ≤
+      C_loc * Real.sqrt (lambdaCore n) := by
+    calc h12Norm3 (fun x : Vec3 => cutoff4 (x, 0) * kNeck n S.kSeed x i j)
+        ≤ Real.sqrt (CK_seed S * lambdaCore n) := Real.sqrt_le_sqrt (hsqK.trans hintK)
+      _ = Real.sqrt (CK_seed S) * Real.sqrt (lambdaCore n) := Real.sqrt_mul (CK_seed_nonneg S) _
+      _ ≤ C_loc * Real.sqrt (lambdaCore n) :=
+          mul_le_mul_of_nonneg_right hC2 (Real.sqrt_nonneg _)
+  exact ⟨hmG, hG_le, hmK, hK_le⟩
 
 end TruthMines.VacuumTrappedSurfaces

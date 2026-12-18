@@ -5194,7 +5194,9 @@ private lemma seed_terminal_of_state {st : SeedState}
     (1 / 5 : ℝ) < seedY (11 / 2 : ℝ) 1 ∧ seedY (11 / 2 : ℝ) 1 < (7 / 5 : ℝ) ∧
     0 < seedY (11 / 2 : ℝ) 2 ∧
     (63 / 1000 : ℝ) ^ 2 * seedY (11 / 2 : ℝ) 0 < (seedY (11 / 2 : ℝ) 2) ^ 2 ∧
-    (seedY (11 / 2 : ℝ) 2) ^ 2 < (19 / 250 : ℝ) ^ 2 * seedY (11 / 2 : ℝ) 0 := by
+    (seedY (11 / 2 : ℝ) 2) ^ 2 < (19 / 250 : ℝ) ^ 2 * seedY (11 / 2 : ℝ) 0 ∧
+    ((3 / 4 : ℝ) ≤ seedY (11 / 2 : ℝ) 0 ∧ seedY (11 / 2 : ℝ) 0 ≤ (4 / 5 : ℝ) ∧
+      (1 : ℝ) ≤ seedY (11 / 2 : ℝ) 1 ∧ seedY (11 / 2 : ℝ) 1 ≤ (11 / 10 : ℝ)) := by
   have hSR : (0 : ℝ) < (seedS : ℝ) := seedS_pos
   have hBR : (0 : ℝ) < (seedB : ℝ) := seedB_pos
   have hTDR : (0 : ℝ) < (seedTDen : ℝ) := seedTDen_pos
@@ -5353,7 +5355,8 @@ private lemma seed_terminal_of_state {st : SeedState}
       _ < (19 / 250 : ℝ) ^ 2 * seedY (11 / 2 : ℝ) 0 :=
           mul_lt_mul_of_pos_right (by norm_num) hw_pos
   exact ⟨hK1_end, hq_pos, hq_lt7, by linarith, by linarith, by linarith, by linarith,
-    ht_pos, hX_lo_real, hX_hi_real⟩
+    ht_pos, hX_lo_real, hX_hi_real,
+    ⟨by linarith, by linarith, by linarith, by linarith⟩⟩
 
 private lemma seed_terminal_at_eleven_halves :
     (∀ τ ∈ Set.Icc (0 : ℝ) (11 / 2 : ℝ), SeedK1 τ (seedY τ)) ∧
@@ -5363,7 +5366,9 @@ private lemma seed_terminal_at_eleven_halves :
     (1 / 5 : ℝ) < seedY (11 / 2 : ℝ) 1 ∧ seedY (11 / 2 : ℝ) 1 < (7 / 5 : ℝ) ∧
     0 < seedY (11 / 2 : ℝ) 2 ∧
     (63 / 1000 : ℝ) ^ 2 * seedY (11 / 2 : ℝ) 0 < (seedY (11 / 2 : ℝ) 2) ^ 2 ∧
-    (seedY (11 / 2 : ℝ) 2) ^ 2 < (19 / 250 : ℝ) ^ 2 * seedY (11 / 2 : ℝ) 0 :=
+    (seedY (11 / 2 : ℝ) 2) ^ 2 < (19 / 250 : ℝ) ^ 2 * seedY (11 / 2 : ℝ) 0 ∧
+    ((3 / 4 : ℝ) ≤ seedY (11 / 2 : ℝ) 0 ∧ seedY (11 / 2 : ℝ) 0 ≤ (4 / 5 : ℝ) ∧
+      (1 : ℝ) ≤ seedY (11 / 2 : ℝ) 1 ∧ seedY (11 / 2 : ℝ) 1 ≤ (11 / 10 : ℝ)) :=
   seed_terminal_of_state finalSeedState_inv checkAllSeedSegs_eq_true
 
 /-! ### 4. 6-face positive invariance on `[11/2, ∞)` and global uncutoff ODE identities -/
@@ -5657,7 +5662,7 @@ private lemma exists_first_exit_seedTailBox {t1 : ℝ}
   have hterm := seed_terminal_at_eleven_halves
   have hinit_open : SeedTailBoxOpen (seedY (11 / 2 : ℝ)) :=
     ⟨hterm.2.2.2.1, hterm.2.2.2.2.1, hterm.2.2.2.2.2.1, hterm.2.2.2.2.2.2.1,
-      hterm.2.2.2.2.2.2.2.1, hterm.2.2.2.2.2.2.2.2.1, hterm.2.2.2.2.2.2.2.2.2⟩
+      hterm.2.2.2.2.2.2.2.1, hterm.2.2.2.2.2.2.2.2.1, hterm.2.2.2.2.2.2.2.2.2.1⟩
   have htStar_gt : (11 / 2 : ℝ) < tStar := by
     refine lt_of_le_of_ne htStar_ge ?_
     intro heq
@@ -6650,5 +6655,50 @@ theorem exists_seed_global_decay :
       (hb8 t).trans (by dsimp only [C_ode]; linarith),
       (hb9 t).trans (by dsimp only [C_ode]; linarith),
       (hb10 t).trans (by dsimp only [C_ode]; linarith)⟩
+
+/-- Certified handoff invariants at `t = 11/2` and on `[11/2, ∞)` used by the global
+asymptotically flat radial seed extension `GlobalSeedODE.lean`. -/
+theorem seed_handoff_at_eleven_halves :
+    (∀ t : ℝ, (1 : ℝ) ≤ t → seedSigma t = (5 / 4 : ℝ)) ∧
+    ((3 / 4 : ℝ) ≤ seedW (11 / 2 : ℝ) ∧ seedW (11 / 2 : ℝ) ≤ (4 / 5 : ℝ)) ∧
+    ((1 : ℝ) ≤ seedPi (11 / 2 : ℝ) ∧ seedPi (11 / 2 : ℝ) ≤ (11 / 10 : ℝ)) ∧
+    (0 < seedQS1Sq (11 / 2 : ℝ) ∧ seedQS1Sq (11 / 2 : ℝ) < 7) ∧
+    (∀ t : ℝ, (11 / 2 : ℝ) ≤ t →
+      seedQS1Sq t = seedQS1Sq (11 / 2 : ℝ) * Real.exp (-(1 / 2 : ℝ) * (t - (11 / 2 : ℝ)))) ∧
+    (∀ t : ℝ, (11 / 2 : ℝ) ≤ t →
+      (1 / 5 : ℝ) < seedPi t ∧ seedPi t < (7 / 5 : ℝ) ∧
+      0 < seedT t ∧
+      (63 / 1000 : ℝ) < (Real.sqrt (seedW t))⁻¹ * seedT t ∧
+      (Real.sqrt (seedW t))⁻¹ * seedT t < (19 / 250 : ℝ)) ∧
+    (∀ t : ℝ, (1 / 100 : ℝ) ≤ seedDiscRRaw (seedSigma t) ((Real.sqrt (seedW t))⁻¹) (seedT t)) := by
+  have hterm := seed_terminal_at_eleven_halves
+  rcases hterm.2.2.2.2.2.2.2.2.2.2 with ⟨hw0, hw1, hpi0, hpi1⟩
+  refine ⟨fun _ ht => seedSigma_eq_five_fourths_of_ge ht,
+    ⟨hw0, hw1⟩, ⟨hpi0, hpi1⟩, ⟨hterm.2.1, hterm.2.2.1⟩,
+    fun _ ht => seedQS1Sq_tail_eq ht, fun t ht => ?_, seedDiscR_ge_one_hundredth⟩
+  have ho := seedTailBoxOpen_of_ge_eleven_halves t ht
+  rcases ho with ⟨hW0, _, hPi0, hPi1, hT_pos, hX0, hX1⟩
+  change (1 / 2 : ℝ) < seedW t at hW0
+  change (1 / 5 : ℝ) < seedPi t at hPi0
+  change seedPi t < (7 / 5 : ℝ) at hPi1
+  change (0 : ℝ) < seedT t at hT_pos
+  change (63 / 1000 : ℝ) ^ 2 * seedW t < (seedT t) ^ 2 at hX0
+  change (seedT t) ^ 2 < (19 / 250 : ℝ) ^ 2 * seedW t at hX1
+  have hW_pos : 0 < seedW t := by linarith
+  set X : ℝ := (Real.sqrt (seedW t))⁻¹ * seedT t
+  have hX_pos : 0 < X := mul_pos (inv_pos.mpr (Real.sqrt_pos.mpr hW_pos)) hT_pos
+  have hX_sq : X ^ 2 * seedW t = (seedT t) ^ 2 := by
+    dsimp only [X]
+    rw [mul_pow, inv_pow, Real.sq_sqrt (le_of_lt hW_pos), mul_comm ((seedW t)⁻¹),
+      mul_assoc, inv_mul_cancel₀ (ne_of_gt hW_pos), mul_one]
+  have hsq_lo : (63 / 1000 : ℝ) ^ 2 < X ^ 2 :=
+    lt_of_mul_lt_mul_right (by rw [hX_sq]; exact hX0) (le_of_lt hW_pos)
+  have hlo : (63 / 1000 : ℝ) < X :=
+    (sq_lt_sq₀ (by norm_num) (le_of_lt hX_pos)).mp hsq_lo
+  have hsq_hi : X ^ 2 < (19 / 250 : ℝ) ^ 2 :=
+    lt_of_mul_lt_mul_right (by rw [hX_sq]; exact hX1) (le_of_lt hW_pos)
+  have hhi : X < (19 / 250 : ℝ) :=
+    (sq_lt_sq₀ (le_of_lt hX_pos) (by norm_num)).mp hsq_hi
+  exact ⟨hPi0, hPi1, hT_pos, hlo, hhi⟩
 
 end TruthMines.VacuumTrappedSurfaces
