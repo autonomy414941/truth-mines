@@ -724,7 +724,7 @@ def BoundedPoly (g : ℕ) {σ : Type*} (P : MvPolynomial σ ℤ) : Prop :=
 def polyBoundOf {σ Φ : Type*} [Fintype Φ] (ξ : Φ → MvPolynomial σ ℤ) : ℕ :=
   Finset.univ.sup fun φ => (ξ φ).totalDegree + ∑ d ∈ (ξ φ).support, ((ξ φ).coeff d).natAbs
 
-lemma boundedPoly_polyBoundOf {σ Φ : Type*} [Fintype Φ] (ξ : Φ → MvPolynomial σ ℤ) (φ : Φ) :
+private lemma boundedPoly_polyBoundOf {σ Φ : Type*} [Fintype Φ] (ξ : Φ → MvPolynomial σ ℤ) (φ : Φ) :
     BoundedPoly (polyBoundOf ξ) (ξ φ) := by
   have hle : (ξ φ).totalDegree + ∑ d ∈ (ξ φ).support, ((ξ φ).coeff d).natAbs ≤ polyBoundOf ξ :=
     Finset.le_sup (f := fun i => (ξ i).totalDegree + ∑ d ∈ (ξ i).support, ((ξ i).coeff d).natAbs)

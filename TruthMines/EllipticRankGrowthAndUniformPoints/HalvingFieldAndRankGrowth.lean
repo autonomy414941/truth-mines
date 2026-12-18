@@ -80,13 +80,13 @@ no prime `p` satisfies `p⁴ ∣ A` and `p⁶ ∣ B`. -/
 def IsScalingMinimal (A B : ℤ) : Prop :=
   ¬∃ p : ℕ, p.Prime ∧ (p : ℤ) ^ 4 ∣ A ∧ (p : ℤ) ^ 6 ∣ B
 
-lemma shortWeierstrass_c₄ (A B : ℤ) :
+private lemma shortWeierstrass_c₄ (A B : ℤ) :
     (shortWeierstrass A B).c₄ = (-48 * A : ℤ) := by
   simp only [shortWeierstrass, WeierstrassCurve.c₄, WeierstrassCurve.b₂, WeierstrassCurve.b₄]
   push_cast
   ring
 
-lemma shortWeierstrass_c₆ (A B : ℤ) :
+private lemma shortWeierstrass_c₆ (A B : ℤ) :
     (shortWeierstrass A B).c₆ = (-864 * B : ℤ) := by
   simp only [shortWeierstrass, WeierstrassCurve.c₆, WeierstrassCurve.b₂, WeierstrassCurve.b₄,
     WeierstrassCurve.b₆]
@@ -509,7 +509,7 @@ lemma mem_ellipticBadPlacesRat_iff (W : WeierstrassCurve ℚ) [W.IsElliptic] (v 
     (ratPlaceDVR_val_eq_one_iff v (minimal_Δ_ne_zero_rat v W)).mpr (le_antisymm hle1 hge1)
   exact hbad ((WeierstrassCurve.hasGoodReduction_iff (ratPlaceDVR v) _).mpr ⟨hM, hvalD⟩)
 
-lemma ellipticBadPlacesRat_smul (W : WeierstrassCurve ℚ) [W.IsElliptic]
+private lemma ellipticBadPlacesRat_smul (W : WeierstrassCurve ℚ) [W.IsElliptic]
     (C : WeierstrassCurve.VariableChange ℚ) :
     ellipticBadPlacesRat (C • W) = ellipticBadPlacesRat W := by
   ext v

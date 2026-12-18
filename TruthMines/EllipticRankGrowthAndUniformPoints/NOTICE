@@ -1,0 +1,69 @@
+# Third-party attributions under `TruthMines/EllipticRankGrowthAndUniformPoints/`
+
+Most of Truth Mines is licensed under the MIT license (see repository root
+[LICENSE](../../LICENSE)). Files under
+`TruthMines/EllipticRankGrowthAndUniformPoints/` carry per-file
+`SPDX-License-Identifier: Apache-2.0` headers and incorporate adapted algebraic
+and diophantine proof engines from the MIT readable edition of
+Alpöge–Anonymous–Claude under the
+[Apache License, Version 2.0](../Core/LICENSE-APACHE):
+
+* Upstream repository:
+  [AndrewVSutherland/alpoge-anon-claude](https://github.com/AndrewVSutherland/alpoge-anon-claude)
+  (companion documentation and dependency explorer at
+  `https://math.mit.edu/~drew/alpoge-anon-claude/`),
+  Copyright 2026 Levent Alpöge; Copyright 2026 Andrew V. Sutherland,
+  licensed under the Apache License, Version 2.0.
+
+## Summary of adaptations and new mathematical modules
+
+None of the 41 main theorems or 60 further theorems of
+`AndrewVSutherland/alpoge-anon-claude` (nor any theorem of `openai/math`) is
+restated or duplicated here. Instead, four internal algebraic and height-rigidity
+mechanisms from `alpoge-anon-claude` were extracted, refactored to narrow
+`Mathlib.*` imports for Lean and Mathlib v4.35.0 under namespace
+`TruthMines.EllipticRankGrowthAndUniformPoints`, and combined with new
+elliptic-curve 2-descent, generalized Weierstrass Cramer reduction, Mordell–Weil
+lattice ball packing, and weighted projective degree-1 del Pezzo fibration
+arguments:
+
+1. `DualNumberMinpolyRigidity.lean` (Apache-2.0):
+   Adapts the dual-number (`TrivSqZeroExt R R`) directional-derivative calculus,
+   Vieta symmetric root elimination, and minimal-polynomial tangent rigidity
+   mechanism from `statements/unramified_field_count.lean` (originally structured
+   around degree-6 subfields in `alpoge-anon-claude`) to arbitrary degree bounds
+   `d ≥ 1`, narrow Mathlib v4.35.0 imports, and `private` internal helpers.
+2. `UnramifiedFieldCount.lean` (Apache-2.0):
+   Adapts the finite-place / ultrafilter compactness assembly from
+   `statements/unramified_field_count.lean` to prove the general-degree subfield
+   counting engine `card_subfields_unramified_outside_le_rpow` (`O_{d, ε}(m^ε)`
+   subfields of degree `≤ d` inside any characteristic-zero field `Ω` whose
+   discriminant primes divide `m`), used solely as an internal step for 2-descent
+   halving fields on elliptic curves.
+3. `HalvingFieldAndRankGrowth.lean` (Apache-2.0):
+   New Truth Mines formalization of rational elliptic-curve conductor radicals
+   via Mathlib's `WeierstrassCurve.minimal` and `HasGoodReduction`, explicit
+   cubic-splitting 2-descent halving fields `ℚ(e_i, √(x(P) - e_i))` of degree
+   `≤ 6` unramified outside `6 · rad(N_W)`, weak Mordell–Weil finiteness,
+   Mathlib canonical-height Northcott descent, and the unconditional Elliptic
+   Curve Rank Growth Conjecture over `ℚ` (`elliptic_rank_growth_conjecture`).
+4. `DoublingArakelovDeterminant.lean` and `CanonicalHeightLowerBound.lean`
+   (Apache-2.0):
+   Adapts the projective `x`-coordinate doubling polynomial resultant, homogeneous
+   iterated-doubling Sylvester/Wronskian linear independence, and Arakelov
+   `4^j × 4^j` determinant engine (compare the curve-doubling height techniques
+   in `further/lang_height_conjecture.lean` of `alpoge-anon-claude`, which
+   targeted a fixed base curve over varying number fields rather than varying
+   elliptic curves over `ℚ`) to prove `shortWeierstrass_canonicalHeight_sub_naiveHeight_le`,
+   `shortWeierstrass_canonicalHeight_lower_bound`, and
+   `shortWeierstrass_torsion_card_bound` across all scaling-minimal integral
+   short Weierstrass elliptic curves over `ℚ`.
+5. `UniformEllipticAndDelPezzoOne.lean` (Apache-2.0):
+   New Truth Mines formalization of Jordan–von Neumann quadratic lattice embedding
+   into Euclidean ball packing (`TruthMines.Core.NumberTheory.Transcendence.Packing`),
+   `5 × 5` Cramer coefficient recovery on generalized Weierstrass equations,
+   curve-uniform `O_ε(B^ε)` rational point bounds on smooth Weierstrass elliptic
+   curves over `ℚ` (`weierstrass_uniform_rational_points_bound`), and
+   surface-uniform `O_ε(B^{2+ε})` rational point bounds on smooth degree-1
+   del Pezzo surfaces in `ℙ_ℚ(3, 2, 1, 1)`
+   (`delPezzoDegreeOne_uniform_rational_points_bound`).

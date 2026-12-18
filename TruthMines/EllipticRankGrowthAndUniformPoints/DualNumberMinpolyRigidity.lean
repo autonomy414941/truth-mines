@@ -79,7 +79,7 @@ lemma derivEval_C {σ R : Type*} [Fintype σ] [CommRing R] (e v : σ → R) (c :
     derivEval e v (MvPolynomial.C c) = 0 := by
   simp [derivEval]
 
-lemma derivEval_X {σ R : Type*} [Fintype σ] [DecidableEq σ] [CommRing R]
+private lemma derivEval_X {σ R : Type*} [Fintype σ] [DecidableEq σ] [CommRing R]
     (e v : σ → R) (j : σ) :
     derivEval e v (MvPolynomial.X j) = v j := by
   unfold derivEval
@@ -99,13 +99,13 @@ lemma derivEval_sub {σ R : Type*} [Fintype σ] [CommRing R]
     derivEval e v (p - q) = derivEval e v p - derivEval e v q := by
   simp [derivEval, mul_sub, Finset.sum_sub_distrib]
 
-lemma derivEval_sum {σ ι R : Type*} [Fintype σ] [CommRing R]
+private lemma derivEval_sum {σ ι R : Type*} [Fintype σ] [CommRing R]
     (e v : σ → R) (s : Finset ι) (f : ι → MvPolynomial σ ℤ) :
     derivEval e v (∑ k ∈ s, f k) = ∑ k ∈ s, derivEval e v (f k) := by
   simp only [derivEval, map_sum, Finset.mul_sum]
   exact Finset.sum_comm
 
-lemma derivEval_C_mul {σ R : Type*} [Fintype σ] [CommRing R]
+private lemma derivEval_C_mul {σ R : Type*} [Fintype σ] [CommRing R]
     (e v : σ → R) (c : ℤ) (f : MvPolynomial σ ℤ) :
     derivEval e v (MvPolynomial.C c * f) = (c : R) * derivEval e v f := by
   unfold derivEval
@@ -143,7 +143,7 @@ lemma derivEval_rename {σ τ R : Type*} [Fintype σ] [Fintype τ] [CommRing R]
       exact hi (Finset.mem_map.2 ⟨l, Finset.mem_univ _, rfl⟩)
     simp [MvPolynomial.pderiv_eq_zero_of_notMem_vars hnv]
 
-lemma aeval_comp_ringHom {σ A B : Type*} [CommRing A] [CommRing B]
+private lemma aeval_comp_ringHom {σ A B : Type*} [CommRing A] [CommRing B]
     (φ : A →+* B) (e : σ → A) (f : MvPolynomial σ ℤ) :
     MvPolynomial.aeval (φ ∘ e) f = φ (MvPolynomial.aeval e f) := by
   induction f using MvPolynomial.induction_on with
@@ -151,12 +151,12 @@ lemma aeval_comp_ringHom {σ A B : Type*} [CommRing A] [CommRing B]
   | add p q hp hq => simp [hp, hq]
   | mul_X p i hp => simp [hp]
 
-lemma derivEval_comp_ringHom {σ A B : Type*} [Fintype σ] [CommRing A] [CommRing B]
+private lemma derivEval_comp_ringHom {σ A B : Type*} [Fintype σ] [CommRing A] [CommRing B]
     (φ : A →+* B) (e v : σ → A) (f : MvPolynomial σ ℤ) :
     derivEval (φ ∘ e) (φ ∘ v) f = φ (derivEval e v f) := by
   simp only [derivEval, map_sum, map_mul, aeval_comp_ringHom, Function.comp_apply]
 
-lemma aeval_dualVec {ι A : Type*} [CommRing A] [Fintype ι]
+private lemma aeval_dualVec {ι A : Type*} [CommRing A] [Fintype ι]
     (y v : ι → A) (f : MvPolynomial ι ℤ) :
     MvPolynomial.aeval (dualVec y v) f = inl (MvPolynomial.aeval y f) + inr (derivEval y v f) := by
   classical
@@ -204,7 +204,7 @@ private lemma prod_add_sqZero {ι R : Type*} [CommRing R] [DecidableEq ι]
     rw [Finset.sum_congr rfl hs, ← Finset.mul_sum]
     linear_combination (q c * ∑ b ∈ s, q b * ∏ a ∈ s.erase b, p a) * he
 
-lemma vietaCoeff_dualVec {d : ℕ} {A : Type*} [CommRing A] (z β : Fin d → A) :
+private lemma vietaCoeff_dualVec {d : ℕ} {A : Type*} [CommRing A] (z β : Fin d → A) :
     vietaCoeff (dualVec z β) = dualVec (vietaCoeff z) (vietaDerivCoeff z β) := by
   classical
   let e : Polynomial (DualNumber A) := Polynomial.C (inr 1)
@@ -284,7 +284,7 @@ def elimOneRoot {d : ℕ} {τ : Type*} (u : Fin d → τ) (H : MvPolynomial (Opt
   exact Polynomial.resultant (specPoly u) (MvPolynomial.optionEquivLeft ℤ τ H)
     d (MvPolynomial.optionEquivLeft ℤ τ H).natDegree
 
-lemma aeval_elimOneRoot {d : ℕ} {τ A : Type*} [CommRing A]
+private lemma aeval_elimOneRoot {d : ℕ} {τ A : Type*} [CommRing A]
     (u : Fin d → τ) (H : MvPolynomial (Option τ) ℤ)
     (z : Fin d → A) (y : τ → A) (hy : y ∘ u = vietaCoeff z) :
     MvPolynomial.aeval y (elimOneRoot u H) =
@@ -332,7 +332,7 @@ private lemma prod_fin_cons {M : Type*} [CommMonoid M] {d k : ℕ}
   rw [← Fintype.prod_equiv (Fin.consEquiv fun _ => Fin d) (fun p => f (Fin.cons p.1 p.2)) f
     (fun _ => rfl), Fintype.prod_prod_type, Finset.prod_comm]
 
-lemma aeval_elimRoots (k : ℕ) {d : ℕ} {τ A : Type*} [CommRing A]
+private lemma aeval_elimRoots (k : ℕ) {d : ℕ} {τ A : Type*} [CommRing A]
     (u : Fin d → τ) (H : MvPolynomial (Fin k ⊕ τ) ℤ)
     (z : Fin d → A) (y : τ → A) (hy : y ∘ u = vietaCoeff z) :
     MvPolynomial.aeval y (elimRoots k u H) =
@@ -385,7 +385,7 @@ def symmFamilyPoly {σ : Type*} [Fintype σ] {d : ℕ}
     ∑ p : σ, MvPolynomial.rename Sum.inl (x p) * MvPolynomial.X (Sum.inr (Sum.inl p))
   (MvPolynomial.sumAlgEquiv ℤ σ (Fin d) (elimRoots d Sum.inr H)).coeff α
 
-lemma aeval_symmFamilyPoly {σ : Type*} [Fintype σ] {d : ℕ}
+private lemma aeval_symmFamilyPoly {σ : Type*} [Fintype σ] {d : ℕ}
     (x : σ → MvPolynomial (Fin d) ℤ) {A : Type*} [CommRing A]
     (z : Fin d → A) (α : σ →₀ ℕ) :
     MvPolynomial.aeval (vietaCoeff z) (symmFamilyPoly x α) =
@@ -432,7 +432,7 @@ structure LamSlack {F : Type*} [Field F] (w : AbsoluteValue F ℝ) (B : ℕ) (θ
     s.card ≤ B → 0 ≤ x → (∀ i ∈ s, w (a i) ≤ x) → θ * w (∑ i ∈ s, a i) ≤ x
   nat : ∀ n : ℕ, 0 < n → n ≤ B → θ ≤ w n
 
-lemma nonarchimedean_sum_le {F ι : Type*} [Field F] {w : AbsoluteValue F ℝ}
+private lemma nonarchimedean_sum_le {F ι : Type*} [Field F] {w : AbsoluteValue F ℝ}
     (hw : IsNonarchimedean w) (s : Finset ι) (a : ι → F) {x : ℝ}
     (hx : 0 ≤ x) (h : ∀ i ∈ s, w (a i) ≤ x) :
     w (∑ i ∈ s, a i) ≤ x := by
@@ -444,11 +444,11 @@ lemma nonarchimedean_sum_le {F ι : Type*} [Field F] {w : AbsoluteValue F ℝ}
     exact (hw _ _).trans (sup_le (h b (Finset.mem_insert_self b s))
       (ih fun i hi => h i (Finset.mem_insert_of_mem hi)))
 
-lemma nonarchimedean_natCast_le_one {F : Type*} [Field F] {w : AbsoluteValue F ℝ}
+private lemma nonarchimedean_natCast_le_one {F : Type*} [Field F] {w : AbsoluteValue F ℝ}
     (hw : IsNonarchimedean w) (n : ℕ) : w n ≤ 1 :=
   hw.apply_natCast_le_one (by simp) (map_one w)
 
-lemma lamSlack_complex (B : ℕ) (hB : 0 < B) :
+private lemma lamSlack_complex (B : ℕ) (hB : 0 < B) :
     LamSlack (NormedField.toAbsoluteValue ℂ) B (1 / (B : ℝ)) := by
   have hB' : (1 : ℝ) ≤ B := by exact_mod_cast hB
   have hB0 : (0 : ℝ) < B := by exact_mod_cast hB
@@ -468,7 +468,7 @@ lemma lamSlack_complex (B : ℕ) (hB : 0 < B) :
     have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
     exact (div_le_one_of_le₀ hB' hB0.le).trans hn1
 
-lemma lamSlack_nonarchimedean (B : ℕ) {F : Type*} [Field F] [CharZero F]
+private lemma lamSlack_nonarchimedean (B : ℕ) {F : Type*} [Field F] [CharZero F]
     (w : AbsoluteValue F ℝ) (hw : IsNonarchimedean w) :
     LamSlack w B (w B.factorial) := by
   have hle := nonarchimedean_natCast_le_one hw B.factorial
@@ -1445,7 +1445,7 @@ private lemma singleAuxFamily_dual_bound {d B : ℕ} (x : MvPolynomial (Fin d) �
     rw [map_one, one_mul, neg_add_eq_zero]
     exact Finset.sum_congr rfl fun p _ => by ring
 
-lemma auxPolyFamily_linear_bound (d n : ℕ) (lam : Fin d → ℤ)
+private lemma auxPolyFamily_linear_bound (d n : ℕ) (lam : Fin d → ℤ)
     (hlam : ∀ a, (lam a).natAbs ≤ n + 1)
     {F : Type*} [Field F] (w : AbsoluteValue F ℝ) {θ Λ : ℝ}
     (z β : Fin d → F) (r : F) (hT : LamSlack w (slackScale d n) θ)
@@ -1641,7 +1641,7 @@ private lemma squarefree_span_prime_of_not_dvd_discr {K : Type*} [Field K] [Numb
   · rw [Multiset.count_eq_zero.mpr hP]
     exact zero_le_one
 
-lemma unramifiedRadicalCond_of_discr_dvd {K : Type*} [Field K] [NumberField K]
+private lemma unramifiedRadicalCond_of_discr_dvd {K : Type*} [Field K] [NumberField K]
     (σ : K →+* ℂ) (m : ℕ) (x : K)
     (hm : ∀ p : ℕ, p.Prime → (p : ℤ) ∣ NumberField.discr K → p ∣ m) :
     UnramifiedRadicalCond m (σ x) := by
