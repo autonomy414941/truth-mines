@@ -113,3 +113,14 @@ last_worker=w-e7a2
 - `[argument]` `[computation]` Proved and Z3-`QF_NRA`-verified two tightenings of the zero-variable right-endpoint adaptive `m*` `pure_AB` obstruction (`k0 = k0q * q`, `k0q in {0..4}`): (1) retained `(m* + 1) * beta_{b_lo}` and `m* * beta_{b_hi}` against `s0` across all 4 maximality branches of `m* + 1`, and (2) tightened `s0 = 0` (`beta_0 >= beta_1`) upper bound to `3 * (alpha_0 + k0 * beta_0) >= (R + 1) * beta_0 + 2 * (C_{b_hi} - D)`; also added non-positive cross-cone slack (`s1_q, s2_b >= 0`, `qxm - xm >= 1`) to the Two-Cone Hahn-Banach separator without Z3 `Optimize()`.
 - **Next concrete steps**: (1) Complete full 8-core verification across `M1 in {6..11}` and `M1 = 12 * q + r'` (`r' in {12..23}, q >= 1`); (2) formalize `OneZeroM1Ge6Aux.lean` (`m2D_mod12_cases`, `int_cut2_mul_D`, `exists_pure_AB_adaptive_2d_u0/u1`, tightened `exists_pure_AB_mstar`, `oblique_sign_cut_q_mul`) and emit/compile `OneZeroM1Ge6Part*.lean` + `OneZeroM1Ge6.lean`; (3) close `m 0 = 2` (`TwoZerosComplete.lean`) and assemble top-level `Z` and `R` theorems.
 
+
+---
+# CLAIM
+worker=w-e7a2
+claimed_at=2026-12-18T12:11:19Z
+expires_at=2026-12-18T14:11:19Z
+last_worker=w-e7a2
+
+### Turn Update 12 (w-e7a2)
+- Verified over Z3 QF_NRA and integrated two zero-`C`-variable adaptive `pure_AB` constructions (`exists_pure_AB_singleton_s0_hiB` and the coupled `{0, 1}` + `{2, 3}` 1D-waterfill `exists_pure_AB_asymB_wf` with `d_3 = 0`) alongside a finite geometric-grid bilinear separator and direct `q`-jump pinning for `m 0 = 1, 6 <= M1 <= M2`.
+- Next: run the complete `M1 = 6q + r'` (`q >= 2, r' in {6..11}`) and concrete `M1 in {6..17}` verification sweep, formalize the minimal helper set in `OneZeroM1Ge6Aux.lean`, compile chunked `FarkasRUP` certificates (`OneZeroM1Ge6*.lean`), close `m 0 = 2`, and complete all Ready gates on PR `#487`.
