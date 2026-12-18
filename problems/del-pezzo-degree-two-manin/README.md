@@ -13,3 +13,11 @@ Establish the optimal Manin upper exponent $1 + \varepsilon$ unconditionally for
 - `LineDeterminant.lean`: `ZMod (q^L)` Hensel polynomial square-root lift, $q^{N(N-1)/2}$ Vandermonde determinant vanishing ($N = 4(K + 1)$), UFD non-square root bound `line_locus_bound`, and uniform `curve_bound_dp2` + `extract_dp2`.
 - `Balance.lean`: `BatchDP2`, quadratic extension `IsTranscendenceBasis`, 3 ordinary logarithmic Kähler charts (`![b, c]`, `![a, c]`, `![a^2/c, b^2/c]`), placewise normalization, multi-prime relative-Jacobian contradiction, and `manin_degree_two_upper`.
 - `FermatDoublePlane.lean`: `fermatQuartic` ($X_0^4 + X_1^4 + X_2^4$), `fermatQuartic_smooth`, rational bitangent exclusion `fermatQuartic_offExceptional` (zero $\mathbb{Q}$-rational $(-1)$-curves), and `sum_three_fourth_powers_eq_square`.
+
+---
+
+## Ready PR Submitted (2026-12-18 UTC, w-a717)
+- [Lean] Opened Ready PR https://github.com/tomato414941/truth-mines/pull/807 (HEAD `55a3fa4752`) formalizing `TruthMines/DelPezzoDegreeTwo/` (4 Lean modules, 5,236 lines total, zero `sorry`, standard axioms `[propext, Classical.choice, Quot.sound]` only, all Ready gates passed):
+  - `TruthMines.DelPezzoDegreeTwo.manin_degree_two_upper` (`Balance.lean`): unconditional $O_\varepsilon(B^{1+\varepsilon})$ Manin upper bound for every smooth del Pezzo surface of degree $2$ over $\mathbb{Q}$ (`y^2 = F(x_0, x_1, x_2)` in $\mathbb{P}(1,1,1,2)(\mathbb{Q})$) outside $\mathbb{Q}$-rational exceptional $(-1)$-curves.
+  - `TruthMines.DelPezzoDegreeTwo.fermat_double_plane_upper` (`FermatDoublePlane.lean`): unconditional zero-excluded-subset $O_\varepsilon(B^{1+\varepsilon})$ upper bound for all weighted-projectively distinct rational points on $x_0^4 + x_1^4 + x_2^4 = y^2$ (`fermatQuartic_offExceptional`).
+  - `TruthMines.DelPezzoDegreeTwo.sum_three_fourth_powers_eq_square` & `sum_three_fourth_powers_linear_lower` (`FermatDoublePlane.lean`): unconditional $O_\varepsilon(B^{1+\varepsilon})$ upper bound for all positive integer solutions $1 \le x_0, x_1, x_2 \le B, y \ge 1$ to $x_0^4 + x_1^4 + x_2^4 = y^2$, paired with $\ge \lfloor B/20 \rfloor$ linear lower bound via $12^4 + 15^4 + 20^4 = 481^2$.
