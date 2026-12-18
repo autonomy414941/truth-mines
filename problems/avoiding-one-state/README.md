@@ -279,3 +279,13 @@ With more wide layers, let E and M be the maximum backward heights of the two pa
 
 The previous Su-profile bound also starts from an arbitrary short rank-deficient prefix. Consequently any strongly connected sequence approaching coefficient 1/2 must have not just o(n) states in wide reverse layers, but o(n) defect for every o(n^2)-length word, and o(n) noncyclic states for every o(n)-length word. This refines the general obstruction but does not lower the unconditional coefficient. Proofs and checks are in the log. No Lean or new PR; retain parked until the sparse-wide reduction handles arbitrary singular letters or the nonsymmetric remaining R-systems.
 
+
+## Bidirectional near-extremal profile (argument and finite checks)
+
+For a strongly connected DFA and avoidable q, let S+ and S- be n(n-1)/2 minus the summed directed distances from and to q, respectively. Balancing the two actual certificate budgets in [Su v2](https://hexagonmath.org/pdf/2612.02734v2) gives
+
+    thr(q) <= n(n+1)/2 - S-/2 - S+/3 + 39n.
+
+The bound has the same unconditional quadratic coefficient. A family approaching coefficient 1/2 must be thin in *both* distance profiles and over all but o(n) states has a common block order: within a block the forward geodesic and the directed path to q follow the same descending reverse-depth order, and a transition between retained blocks can go only from a block's tail to its neighboring block's head. A cycle of a letter avoiding the exceptional states is a consecutive interval in a block or a loop through two entire neighboring blocks. The exact progress and block arguments were checked on generated finite instances, not in Lean.
+
+Fixed reverse width two and deleting the far end of the ladder are not sound even with only one doubleton backward layer. The log gives a five-state binary witness for the width cap, and the published FSV lower family has threshold 2n-3 whereas its farthest-state-to-sink truncation has threshold n-1. No PR. Keep parked until rank/holes can be controlled on routes that revisit the exceptional blocks, or the two-sided structure yields a uniform strict reduction of the leading coefficient.
