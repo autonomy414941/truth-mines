@@ -589,3 +589,10 @@ Parked; no PR. Only four- and five-run first diagnostics remain at the d+4 gate;
 **Argument, not Lean or independent review.** For a first diagnostic A^i B^j A^k B^ell with two AB positions, both A-to-B boundaries are fixed. If the final B is fixed and i>=k, the exact flag rules out a d+4 overrun, including both choices of central-switch flexibility. Large A powers put the remaining output in the pure endpoint chains; when i=k a single extra row can remain, but the middle B power sends its additional part into the closed initial B flag. Two stable-rank compressions give an actual d+3 zero. Reversal with letter exchange gives the dual exclusion.
 
 The middle link on the rank-three AB space has rank two and its square has rank one even without these outer-length and final-digit hypotheses. Parked; no PR. Reopen at shorter outer runs, an unhandled flexible endpoint, the orientation with only one AB position, or five runs. No change to the unconditional d+4 or the original DFA bound.
+
+
+## All four-run minima with two AB markers are excluded
+
+**Argument, not Lean or independent review.** The middle link and its products force every strictly shorter gap in the middle rectangle to have rank one. This excludes a flexible boundary digit at either end by a zero of length d+3, together with the previous long-outer-run result. With both endpoints fixed and both outer runs short, every local gap has a restricted three-dimensional form. The first middle link maps the complete entrance space to one line, and the complete exit space annihilates that line. The resulting actual zero has length d.
+
+Parked; no PR. At the d+4 gate only five runs or the four-run orientation with two BA markers and rank(BA)>=4 remain. The unconditional subclass bound and original DFA question are unchanged.
