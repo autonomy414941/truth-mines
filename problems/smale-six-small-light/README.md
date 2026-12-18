@@ -129,4 +129,6 @@ Exact root-witness cross-check (author verification; backup 0ff29e75e): on the f
 
 Exact physical filters (author cross-check; backup 651d29d9c): the positive collar replay now checks its nontransfer physical decisions separately in exact dyadic arithmetic, in addition to its root tubes. 3,721 ordinary filter calls (including cleared real-energy polynomials), 206 small-k threshold checks and three real-axis-anchored derivative checks all passed. The 14 earlier local transfers, real-trace exclusion and global ratio cutoff are separate prerequisites. This is not a full-domain independent review or Ready certificate; next extend exact checks to the other panels and audit the physical reduction. Draft #526 unchanged.
 
+Exact continuation replay (author computation): the central join, including the five coarse energy proposals replaced by ten exact child exclusions, is reproduced by the checker at backup 11f0465af. On the central-left rectangle the same exact acceptance rule passed 283,719 quotient, 724,947 reconstruction, 1,069,089 separation, and 195,319 ordinary predicate checks with no failures. Its 33 transfers rely on the prior local chart near -1. Negative-join replay and end-to-end review of the physical reduction remain separate. Draft #526 unchanged; neither independent review nor a Ready claim.
+
 Status: open
