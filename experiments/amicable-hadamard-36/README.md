@@ -28,3 +28,6 @@ Partners are found and verified exactly at:
 - `bord7.py b v nsol timeout`: SAT search for a bordered skew-Hadamard matrix of order 1 + b·v, M = [[1, 1ᵀ], [−1, I + S]], where S is a b×b array of Z_v circulants. This is the case of a skew automorphism with b regular orbits on the core.
   - Validation: Paley cores (1,7), (1,11), (1,19) are found, and so is the GF(27) translation structure (9,3) at order 28.
   - At order 36, (5,7) is UNSAT (CaDiCaL, about 35 s; no DRAT proof kept).
+- `bord_sb.py b v nsol timeout`: `bord7.py` plus sound symmetry breaking. Each s_0j (j ≥ 1) is lex-max among its rotations, and the codes of s_01, …, s_0(b−1) are non-increasing.
+  - At order 36, (7,5) is UNSAT in 58 s, with a DRAT proof checked by drat-trim; (5,7) is likewise UNSAT and DRAT-verified.
+  - The Paley-28 positive case (9,3) stays SAT.
