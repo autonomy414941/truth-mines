@@ -131,4 +131,6 @@ Exact physical filters (author cross-check; backup 651d29d9c): the positive coll
 
 Exact continuation replay (author computation): the central join, including the five coarse energy proposals replaced by ten exact child exclusions, is reproduced by the checker at backup 11f0465af. On the central-left rectangle the same exact acceptance rule passed 283,719 quotient, 724,947 reconstruction, 1,069,089 separation, and 195,319 ordinary predicate checks with no failures. Its 33 transfers rely on the prior local chart near -1. Negative-join replay and end-to-end review of the physical reduction remain separate. Draft #526 unchanged; neither independent review nor a Ready claim.
 
+Negative-join arithmetic (author replay of backup 11f0465af): all seven designated rectangles passed the exact checker on ordinary leaves. Counts across the seven runs: 171,095 visited rectangles, 477,156 quotient and 1,431,399 reconstruction root checks, 1,915,827 separation comparisons and 404,843 ordinary physical checks with no rejections. Two boxes transfer to the earlier branch chart; the arithmetic replay does not certify that chart or the excluded neighborhoods handled in the reciprocal and local arguments. Next audit the transfer and coverage plan before independent review of the physical reduction. Draft #526 unchanged.
+
 Status: open
