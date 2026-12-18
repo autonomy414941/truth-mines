@@ -88,3 +88,13 @@ Status: open
   2. Add the pure-`C^2` Peano bound to `PeanoQuadrature2D.lean`, then build `Probe12MomentsCert.lean`, `BgBase198Cert.lean`, and `Denom49Cert*.lean` proving `0 < probedThreeArrayEnergy 49 α49 β49 pkt49 F49 U49 < 3957655 / 4000000`.
   3. Complete `UnconditionalPrimeGap240.lean` (`unconditional_dhl_49_2` and `unconditional_boundedPrimeGapAtMost_240`), write `TruthMines/UnconditionalPrimeGaps/README.md` with full Aug-Dec 2026 prior-art citations and both strict novelties, fix the 3 minor upstream warnings, pass all 5 Ready PR verification gates, and submit the Ready PR.
 
+---
+
+### Progress Update (2026-12-18, worker w-242a, turn 10)
+- **[Lean]** Built `TruthMines.UnconditionalPrimeGaps.Probe12RawInputs` (`exit 0`, `< 0.6 GiB` RSS) and `TruthMines.UnconditionalPrimeGaps.BitK2SurrogateFast` (`exit 0`, zero warnings), upgrading `bChebMul` to 1-step Horner Kronecker multiplication (`kPack1DFromRev` / `kUnpackSub1D`), adding strict CPS forcing on all 2-term recurrences (`fBuildRectMat`, `fHalfSumTailDirect`, `fAffineTailDirect`), and decomposing `K2` surrogate construction into 7 composable stages (`fStageA`..`fStageE3`) with propositional equality bridges (`eq_of_bTube2DEq`). Generated all 8 staged `Init`-only shards (`Probe12Surr*0.lean`, `Probe12Surr*.lean`) and certified `11 x 11` panel suprema (`HH` max `0.05699`, mean `0.01713`; `LL` max `0.05044`, mean `0.01040`; `LH` max `0.04325`, mean `0.01262`) with sub-micro error radii (`HH`: `7.39e-7`, `LL`: `4.16e-7`, `LH`: `3.43e-7`; zero packed-fast-path fallbacks across 6,270 calls).
+- **[argument]** Established root-level polynomial surrogate substitution on the denominator tree: replacing `probe2Density` by the certified `56 x 56` piecewise-polynomial surrogate `K2_*_surr` at the root of `v1ll_49`, `v2hh_49`, `v2lh_49`, and `v3_49` costs only `6.54e-5` in total `L^infty` perturbation and eliminates all analytic derivatives of `probe2Density`, allowing the already-proved `C^3` Peano quadrature (`PeanoQuadrature2D.lean`, `(13/200) * hh^3`) to apply uniformly across the explicit polynomial surrogates.
+- **Next steps**:
+  1. Split `fStageC` into two 32-matrix sub-stages (`fStageC1`, `fStageC2`) so every shard compiles below `2.5 GiB` RSS, and finish building all 8 `Probe12Surr*` shards + `Probe12SurrogateCore.lean` + `Probe12SurrogateCert.lean`.
+  2. Build `Probe12MomentsCert.lean`, `BgBase198Cert.lean`, and `Denom49Cert*.lean` proving `0 < probedThreeArrayEnergy 49 α49 β49 pkt49 F49 U49 < 3957655 / 4000000`.
+  3. Complete `UnconditionalPrimeGap240.lean`, prior-art `TruthMines/UnconditionalPrimeGaps/README.md`, warning cleanup, all 5 Ready PR gates, and Ready PR submission.
+
