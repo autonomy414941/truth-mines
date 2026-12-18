@@ -18,6 +18,17 @@ N. Johnston, and V. Russo, *"Is Absolute Separability Determined by the Partial 
   `‖C(ρ, A, B)‖_Tr^2 ≤ (1 - Tr(ρ_A^2)) (1 - Tr(ρ_B^2))` holds unconditionally. The full
   block-matrix Covariance Matrix Criterion (`γ(ρ) ≥ κ_A ⊕ κ_B`, Proposition III.1) and its
   locally filtered strengthenings remain open on APPT states for `m, n ≥ 3`.
+* `AllDimensionWernerAPPTAbsoluteTwoBoseExtendibility` (**proved**, partial progress on Section 7
+  across the full Section 6.1 APPT Werner family): for all `n ≥ 2` and `α : ℝ`, every absolutely
+  PPT Werner state `wernerState n α` (including the open Section 6.1 interval
+  `[-1 / (n - 1), -1 / n)` for `n ≥ 3`) is absolutely two-copy Bose-symmetric extendible
+  (`IsAbsolutelyTwoBoseExtendible`, `[DPS04]` Section II, Eq. (3)).
+* `AllDimensionSingularAPPTAbsoluteTwoBoseExtendibility` (**proved**, partial progress on
+  Section 7 across the full singular boundary of `APPT_{m, n}`): for all `m, n ≥ 2`, every
+  singular (`ρ.det = 0`) absolutely PPT state `ρ` on `ℂ^m ⊗ ℂ^n` is absolutely two-copy
+  Bose-symmetric extendible (`IsAbsolutelyTwoBoseExtendible ρ`). General interior full-rank
+  non-Werner APPT states (`m, n ≥ 3`), PPT-constrained `[DPS04]` extensions (`k ≥ 2`), and higher
+  `k ≥ 3` Bose-symmetric extensions on APPT states remain open.
 -/
 
 set_option autoImplicit false
@@ -57,5 +68,37 @@ theorem allDimensionTraceNormCovarianceMatrixAPPTNonDetection_proved :
     AllDimensionTraceNormCovarianceMatrixAPPTNonDetection := by
   intro _ _ hm hn _ _ _ hρ _ _ hA hB
   exact nuclearNorm_crossCovarianceMatrix_sq_le_of_isAbsolutelyPPT hm hn hρ hA hB
+
+/-- **All-Dimension Absolute Two-Copy Bose-Symmetric Extendibility of APPT Werner States**
+(partial progress on Arunachalam–Johnston–Russo 2015, §7, `arXiv:1405.5853v3`, across the full §6.1
+APPT Werner family for the two-copy Bose-symmetric extension criterion of Doherty–Parrilo–Spedalieri
+2004, `arXiv:quant-ph/0310075`, §II, Eq. (3)):
+For every local dimension `n ≥ 2` and every `α : ℝ`, if `wernerState n α` is absolutely PPT, then
+`wernerState n α` is absolutely two-copy Bose-symmetric extendible (`U (wernerState n α) Uᴴ`
+admits a two-copy Bose-symmetric extension for every `U ∈ U(n × n)`). -/
+def AllDimensionWernerAPPTAbsoluteTwoBoseExtendibility : Prop :=
+  ∀ {n : ℕ}, 2 ≤ n → ∀ {α : ℝ},
+    IsAbsolutelyPPT (wernerState n α) → IsAbsolutelyTwoBoseExtendible (wernerState n α)
+
+theorem allDimensionWernerAPPTAbsoluteTwoBoseExtendibility_proved :
+    AllDimensionWernerAPPTAbsoluteTwoBoseExtendibility :=
+  fun {_} hn {_} hρ => wernerState_isAbsolutelyTwoBoseExtendible_of_isAbsolutelyPPT hn hρ
+
+/-- **All-Dimension Boundary (Singular) APPT Absolute Two-Copy Bose-Symmetric Extendibility**
+(partial progress on Arunachalam–Johnston–Russo 2015, §7, `arXiv:1405.5853v3`, across all boundary
+singular absolutely PPT states for Doherty–Parrilo–Spedalieri 2004, `arXiv:quant-ph/0310075`, §II,
+Eq. (3)):
+For every pair of local dimensions `m, n ≥ 2`, every singular (`ρ.det = 0`) absolutely PPT state `ρ`
+on `ℂ^m ⊗ ℂ^n` is absolutely two-copy Bose-symmetric extendible (`U ρ Uᴴ` admits a two-copy
+Bose-symmetric extension for every `U ∈ U(m × n)`). -/
+def AllDimensionSingularAPPTAbsoluteTwoBoseExtendibility : Prop :=
+  ∀ {m n : ℕ}, 2 ≤ m → 2 ≤ n →
+    ∀ {ρ : Matrix (Fin m × Fin n) (Fin m × Fin n) ℂ},
+      IsAbsolutelyPPT ρ → ρ.det = 0 → IsAbsolutelyTwoBoseExtendible ρ
+
+theorem allDimensionSingularAPPTAbsoluteTwoBoseExtendibility_proved :
+    AllDimensionSingularAPPTAbsoluteTwoBoseExtendibility :=
+  fun {_ _} hm hn {_} hρ hdet =>
+    isAbsolutelyTwoBoseExtendible_of_isAbsolutelyPPT_of_det_eq_zero hm hn hρ hdet
 
 end TruthMines.AbsolutePPTSeparability

@@ -1,8 +1,9 @@
 import TruthMines.AbsolutePPTSeparability.WernerStatesAPPT
 import TruthMines.AbsolutePPTSeparability.CovarianceMatrixAPPT
+import TruthMines.AbsolutePPTSeparability.SymmetricExtensionAPPT
 
 /-!
-# Absolutely PPT Quantum States: All-Dimension Werner Characterization and Trace-Norm Covariance Matrix Non-Detection
+# Absolutely PPT Quantum States: Werner Characterization, Covariance Matrix Non-Detection, and Two-Copy Bose-Symmetric Extensions
 
 Main entry point for `TruthMines.AbsolutePPTSeparability`, addressing open problems from
 S. Arunachalam, N. Johnston, and V. Russo, *"Is Absolute Separability Determined by the Partial
@@ -31,6 +32,30 @@ Transpose?"*, *Quantum Inf. Comput.* **15**(7&8) (2015), 0694–0720 (`arXiv:140
      all separable states across all dimensions `m, n ≥ 1`.
    - **`bellState_violates_covarianceMatrixCriterion`** (`TwoQubitCovariancePPT.lean`): explicit
      non-vacuity witness showing the 2-qubit Bell state achieves `‖C‖_Tr^2 = 9 / 4 > 1 / 4`.
+
+3. **All-Dimension Absolute Two-Copy Bose-Symmetric Extendibility of APPT Werner and Boundary
+   Singular APPT States** (partial progress on `arXiv:1405.5853v3`, Section 7, for the first level
+   `k = 2` two-copy Bose-symmetric extension criterion of A. C. Doherty, P. A. Parrilo, and
+   F. M. Spedalieri, *Phys. Rev. A* **69**, 022308 (2004), `arXiv:quant-ph/0310075`, Section II,
+   Eq. (3)):
+   - **`wernerState_isAbsolutelyTwoBoseExtendible_of_isAbsolutelyPPT`**
+     (`SymmetricExtensionAPPT.lean`): for every `n ≥ 2` and every `α : ℝ` with
+     `IsAbsolutelyPPT (wernerState n α)` (i.e., `-1 / (n - 1) ≤ α ≤ 1 / n`, including the open
+     Section 6.1 interval `[-1 / (n - 1), -1 / n)` for `n ≥ 3`), every global unitary conjugate
+     `U (wernerState n α) Uᴴ` (`U ∈ U(n × n)`) admits a two-copy Bose-symmetric extension.
+   - **`isAbsolutelyTwoBoseExtendible_of_isAbsolutelyPPT_of_det_eq_zero`** and
+     **`isTwoBoseExtendible_of_isAbsolutelyPPT_of_det_eq_zero`**
+     (`SymmetricExtensionIdentityMinusPure.lean`): for all `m, n ≥ 2`, every boundary (singular,
+     `ρ.det = 0`) absolutely PPT state `ρ` on `ℂ^m ⊗ ℂ^n` equals `(mn - 1)⁻¹ • (1 - |u₀⟩⟨u₀|)` and
+     is absolutely two-copy Bose-symmetric extendible across all `U ∈ U(m × n)`.
+   - **`isTwoBoseExtendible_of_isSeparableState`** (`SymmetricExtensionDefs.lean`) and
+     **`exists_isPPT_not_isTwoBoseExtendible`** (`SymmetricExtensionIdentityMinusPure.lean`):
+     soundness on all separable states across arbitrary finite dimensions, together with strict
+     separation beyond PPT on `ℂ^3 ⊗ ℂ^3` via an explicit rational Choi–Horodecki PPT
+     bound-entangled state certified as non-extendible (`Re Tr(ρ_Choi W_Choi) = -5 / 421 < 0`).
+   - General interior full-rank non-Werner APPT states for `m, n ≥ 3`, PPT-constrained `[DPS04]`
+     symmetric extensions (`k ≥ 2`), higher `k ≥ 3` Bose-symmetric extensions on APPT states, and
+     absolute separability of `wernerState n α` on `[-1 / (n - 1), -1 / n)` remain open.
 -/
 
 set_option autoImplicit false
@@ -69,5 +94,17 @@ theorem wernerState_lowerBoundary_satisfies_covarianceMatrixCriterion
   have hW := (wernerState_lowerBoundary_isAbsolutelyPPT hn).1
   have hn2 : 2 ≤ n := by omega
   exact ⟨hW, nuclearNorm_crossCovarianceMatrix_sq_le_of_isAbsolutelyPPT hn2 hn2 hW hA hB⟩
+
+/-- Explicit non-vacuity witness at the lower APPT Werner boundary `α = -1 / (n - 1)` (`n ≥ 3`),
+strictly outside the known `[-1 / n, 1 / n]` absolutely separable interval, certifying simultaneous
+absolute PPT and absolute two-copy Bose-symmetric extendibility across all `U ∈ U(n × n)`. -/
+theorem wernerState_lowerBoundary_isAbsolutelyTwoBoseExtendible {n : ℕ} (hn : 3 ≤ n) :
+    let ρ := wernerState n (-1 / ((n : ℝ) - 1))
+    IsAbsolutelyPPT ρ ∧ IsAbsolutelyTwoBoseExtendible ρ ∧
+      -1 / ((n : ℝ) - 1) < -1 / (n : ℝ) := by
+  intro ρ
+  rcases wernerState_lowerBoundary_isAbsolutelyPPT hn with ⟨hAPPT, hlt⟩
+  have hn2 : 2 ≤ n := by omega
+  exact ⟨hAPPT, wernerState_isAbsolutelyTwoBoseExtendible_of_isAbsolutelyPPT hn2 hAPPT, hlt⟩
 
 end TruthMines.AbsolutePPTSeparability

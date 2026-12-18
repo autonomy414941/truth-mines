@@ -160,7 +160,7 @@ private theorem exists_perm_map_four {ι : Type*} [DecidableEq ι]
   · have hne : π₃ a₃ ≠ b₂ := by rw [← h32]; exact π₃.injective.ne ha₂₃.symm
     simp [π₄, h32, Equiv.swap_apply_of_ne_of_ne hne.symm hb₂₃]
 
-private theorem hildebrand_two_by_two_bound {m n : ℕ} (hm : 2 ≤ m) (hmn : m ≤ n)
+theorem hildebrand_two_by_two_bound {m n : ℕ} (hm : 2 ≤ m) (hmn : m ≤ n)
     {ρ U₀ : Matrix (Fin m × Fin n) (Fin m × Fin n) ℂ}
     (hU₀ : U₀ ∈ Matrix.unitaryGroup (Fin m × Fin n) ℂ)
     {lam : Fin m × Fin n → ℝ} (hlam_nn : ∀ p, 0 ≤ lam p)
