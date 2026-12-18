@@ -45,6 +45,16 @@ Any finite matrix A with disc(A) > 1 + √2 is a new record. Its certificate is 
 1. Splitting a non-tree cover on a variable leaves "shared" rows that do not fix it. With λ = 1/2 the inductive step fails once the IH distributions put comparable aligned mass on shared rows. Example: the 3-row tree rooted at x2, split on x1 instead, gives 2.444 > c.
 2. For two-sided covers the potential itself is false: the conference matrix has min_q Φ + c‖q‖ = √3 + c/2 ≈ 2.939 > c, although val = √3 < c.
 
+**Exact reformulation (argument).** For one-sided structures the following are equivalent, with c = 1 + √2:
+(i) the one-sided sup J (over all matrices, or over exact covers) is at most c;
+(ii) for every finite gadget [α | G] (Σα_c² ≤ 1, columns of G of norm ≤ 1), min_z max_c (c·α_c + G_c·z) ≤ c;
+(iii) for exact covers: every cover P has a distribution q with Φ(q) + c‖q‖₂ ≤ c.
+- (ii) ⇔ (iii) is minimax: the bonus vector α is the dual of the ‖q‖ term.
+- Failure of (ii) gives J > c: stack trees of value v_k → c and attach the violating gadget with inheritance weights α (negative α allowed by sign-flipping inherited rows).
+- (iii) ⇒ val ≤ c(1 − ‖q‖) < c.
+So any proof or counterexample is a statement about one recursion step only. The tree potential proof above is exactly (iii) for decision trees.
+- (computation, weak) The offset-gadget local search for p ≤ 9, t ≤ 6 returned gain 0, but it often converges to the trivial single-row solution.
+
 **Search for non-tree covers (computation).** Adversarial local search over one-sided minimal covers with t ≤ 6 found no cover with val(P) > (1 + √2)(1 − p^(-1/2)). The two-sided search was too weak to be informative.
 
 ## Ruled out (not worth retrying without a new idea)
