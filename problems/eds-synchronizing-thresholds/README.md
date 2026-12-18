@@ -353,3 +353,23 @@ The regular J-class is not closed under product; the
 idempotent-generated monoid is not DS. This directly excludes the
 known quadratic reset tails as B3 lower-bound examples even
 without assuming nonsink injectivity.
+
+## An upward idempotent obstructs countdown tails
+
+**Argument, not Lean or independently reviewed.** The preceding
+tail obstruction does not require the return map to be monotone
+or to send all surviving tail points to the same height. Assume
+a descends the tail 0..k one step and permutes the body. Let B be
+an idempotent that fixes the body, preserves the tail and its sink,
+and raises at least one tail point. Put d=max_x(B(x)-x)>0.
+Both B a^d and a^d B act regressively on each height. Their
+idempotent powers E,F are the identity on the body. The positive
+fixed points of E are the heights i with B(i)=i+d, and those of F
+are the corresponding heights i+d. Idempotence of B implies
+B(i+d)=i+d, so E sends i+d to i. Thus E B F E=E and F E B F=F,
+in word order: they lie in the same regular J-class of the
+idempotent-generated monoid. The least positive fixed point i of E
+is below every positive fixed point of F, so F(i)=0 by regressivity.
+Consequently E F loses rank, proving nonmembership in EDS.
+Any such upward idempotent is forbidden; this does not exclude
+returns by permutations whose idempotent powers are trivial.
