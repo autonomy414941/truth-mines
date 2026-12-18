@@ -561,3 +561,10 @@ Parked; no PR. This closes the pure-axis subclass, not the general mixed-rank-th
 **Argument and exact matrix replays, not Lean.** If ABA and BAB have rank at most one and both stabilized margins are a common nonzero rank-one profile, the carrier has mu<=d+1 without assuming the pure axes are constant. In a putative overrun the maximal-delay affine flag forces the pure axes to equal the stabilized ones, so the preceding theorem applies. With genuinely varying margins the same rank-one turns give the unconditional subclass bound mu<=d+4; both pure-axis scalars must stay positive in an overrun. If there is a shortest anchored cross-scalar defect, any remaining variation takes just one step on either margin.
 
 A simple exact example with ranks(AB,BAB,ABA)=(3,1,1) and constant pure axes has a varying stabilized margin. Its first cross-scalar defect is uniquely unanchored, and direct two-sided centering creates an invertible local link. It therefore rules out identifying or subtracting the varying margins as a general reduction. Parked; no PR. Reopen at the unanchored first defect, the one-step margin case, or the zero cross-corner. The original DFA problem remains open.
+
+
+## Exact four-seed delay sharply restricts the varying-margin residue
+
+**Argument and exact example replays, not Lean.** A zero stable cross-corner now gives mu<=d+3 directly. Any possible d+4 residue has first four-seed delay d−2, an exact leading-letter product language, positive stable cross-corners in both orders, and no first diagnostic word with more than five runs. First/last digit choices also force some stable row and some stable column to be reachable from the short rank-one seeds in at most one pure step.
+
+For a two-run minimum diagnostic the fixed switch reduces to a zero stable corner. If the switch can shift, a d+4 residue forces, up to letter exchange and reverse-transpose, the exact ranks rank(B)=q+4, rank(A)=p+1, rank(BA)=3 and pure exponents q+4,p+1 for the minimum word B^q A^p, with p>=4. Parked; no PR. This narrows the varying-margin residue but does not improve the unconditional d+4 for the whole rank-one-turn subclass.
