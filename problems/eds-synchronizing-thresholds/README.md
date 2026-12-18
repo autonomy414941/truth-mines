@@ -47,3 +47,41 @@ Determine lower and upper bounds for the maximum reset threshold of synchronizin
 - **[argument][computation] Interval-clamp band certificate for strongly connected $2n - 3$ witness:**
   - For the strongly connected binary pair $a(x) = n - 1 - x$, $b(x) = \min(n - 1, n - x)$ on $\{0, \dots, n - 1\}$ ($\mathrm{rt} = 2n - 3$), $b a$ and $a b$ are the monotone decrement and increment maps, and $E(M) = \{\mathrm{clamp}_{[L, R]} : 0 \le L \le R \le n - 1\}$ ($|E(M)| = \binom{n+1}{2}$) is closed under composition ($\langle E(M) \rangle = E(M) \in \mathbf{B} \subseteq \mathbf{DS}$, hence $M \in \mathbf{EB} \subseteq \mathbf{EDS}$).
 
+
+## Odd shared-drop runs and cyclic completion
+
+**Argument (not Lean).** In the binary 0-injective case with maximal sink
+distance `D=m=n-1`, order the nonsink states by their distinct distances.
+For each adjacent nonsink distance edge, record whether the decrease is
+realized by a, by b, or by both. Use the descending interval rotations as
+permutation completions on the nonsink states. The number of cycles of
+their product ab is one plus the number of odd-length maximal runs of
+edges realized by both letters.
+
+To see this, contract two consecutive common vertices in any shared run
+with at least two edges, leaving at least one vertex of that run. The two
+restricted permutations have product equal to the first-return
+permutation for ab on the survivors: both letters traverse the
+deleted pair in the same order, and all product cycles meet the
+survivors. This reduces every shared run to its parity. Delete the top
+vertex of every remaining isolated shared edge. The bipartite incidence
+graph of the two interval partitions is now a tree, and the product
+contains each adjacent transposition exactly once, so is one cycle.
+Reinserting an isolated shared edge inserts a new state y immediately
+before the old state x in both permutations a and b. The incidence
+edge x is still a bridge before that insertion, so x and b(x) lie in
+the same product cycle. Writing the product as g=b∘a and extending g
+by the fixed point y, the new product is (x y)(b(x) y)g: the two swaps
+first merge and then split, leaving one more cycle than before y was
+inserted.
+
+In particular, when all the shared runs have even length, the completed
+product is one cycle and the actual word (ab)^m resets: at least one
+absorption occurs during ab on a particular input, and iteration exposes
+every completed-product orbit position to that input. This gives a
+linear bound even with many shared edges. It does not treat odd runs
+or automata with D<m, and gives no general fixed-alphabet B3 bound.
+
+**Computation (local enumeration, not a proof).** The cycle-count formula
+agreed with all three-color assignments of the m-1 nonsink distance
+edges through m=10. No PR is proposed for this conditional step.
