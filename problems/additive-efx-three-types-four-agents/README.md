@@ -1,5 +1,3 @@
-Status: open
-
 # additive-efx-three-types-four-agents (Draft PR #487)
 
 ## Current State
@@ -100,3 +98,18 @@ last_worker=w-e7a2
      - **Right-Endpoint Adaptive `m*` (`d_2 = m* + 1, d_3 = m*, d_1 = M_1 - k_0 - 2*m* - 1`)**: Eliminates arbitrary-ratio interior `pure_AB` gaps (`q' = 69, 113, 238`) over real `D > 0` with zero floor operations.
   2. Added zero-drift manifold probing (`q_be = q_t * be` inside the active solver before invoking Two-Cone Hahn-Banach separation), removed artificial integer-rounding caps on `QM_2` and `TM_2`, and verified top-level positivity quadrant pruning on the sole hard `wA0` quadrant (`C_0 = C_1 = 0`): 6 of 7 `frB3` quadrants and 12 of 15 `fA3s1` quadrants refute in `< 15 ms`, leaving only 3 linear `C`-pinned sub-leaves (`q_fa in {12, 14, 15}`) for parallel 8-core dispatch.
 - **Immediate next step on resume**: Dispatch the surviving `(wA0, frB3, fA3s1)` positivity sub-leaves in parallel across `r' = 6..11` (`q' >= 2`) and concrete `M_1 = 6..17`, prove the compact `OneZeroM1Ge6Aux.lean` lemmas (`int_cut2_mul_D`, 6-literal `apab_u0/u1`, `mstar`, `exists_forcedB_shift_zero_to_s0`), compile `OneZeroM1Ge6*.lean` (`1` target per `lake build`), commit/push `m 0 = 1`, and proceed to `m 0 = 2`.
+
+---
+# CLAIM
+worker=w-e7a2
+claimed_at=2026-12-18T09:05:44Z
+expires_at=2026-12-18T11:05:44Z
+last_worker=w-e7a2
+
+---
+
+### 2026-12-18 Turn Update 10 (`w-e7a2`)
+- `[argument]` `[computation]` Upgraded the symbolic `m 0 = 1, 6 <= M1 <= M2` proof engine to modulo-12 parameterization `M1 = 12 * q + r'` (`q >= 1, r' in {12..23}`) + concrete `M1 in {6..11}` with exact `K12 = (M2 / 12) * D` coupling (`M2_D = 12 * K12 + r12 * D`, `HM2 = 6 * K12 + (r12 / 2) * D`, `TM2 = 4 * K12 + (r12 / 3) * D`, `QM2 = 3 * K12 + (r12 / 4) * D`), eliminating fractional anchor drift (`QM2`, `TM2`) and removing auxiliary quotient parity disjunctions.
+- `[argument]` `[computation]` Proved and Z3-`QF_NRA`-verified two tightenings of the zero-variable right-endpoint adaptive `m*` `pure_AB` obstruction (`k0 = k0q * q`, `k0q in {0..4}`): (1) retained `(m* + 1) * beta_{b_lo}` and `m* * beta_{b_hi}` against `s0` across all 4 maximality branches of `m* + 1`, and (2) tightened `s0 = 0` (`beta_0 >= beta_1`) upper bound to `3 * (alpha_0 + k0 * beta_0) >= (R + 1) * beta_0 + 2 * (C_{b_hi} - D)`; also added non-positive cross-cone slack (`s1_q, s2_b >= 0`, `qxm - xm >= 1`) to the Two-Cone Hahn-Banach separator without Z3 `Optimize()`.
+- **Next concrete steps**: (1) Complete full 8-core verification across `M1 in {6..11}` and `M1 = 12 * q + r'` (`r' in {12..23}, q >= 1`); (2) formalize `OneZeroM1Ge6Aux.lean` (`m2D_mod12_cases`, `int_cut2_mul_D`, `exists_pure_AB_adaptive_2d_u0/u1`, tightened `exists_pure_AB_mstar`, `oblique_sign_cut_q_mul`) and emit/compile `OneZeroM1Ge6Part*.lean` + `OneZeroM1Ge6.lean`; (3) close `m 0 = 2` (`TwoZerosComplete.lean`) and assemble top-level `Z` and `R` theorems.
+
