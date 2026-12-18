@@ -547,3 +547,10 @@ Parked; no PR. The degree test excluded all surviving rank-two witness trials in
 **Argument and exact small profile checks, not Lean.** The remaining pure-axis overrun needs both the incoming and outgoing boundary spans to be two-dimensional, and a cell active on both boundaries. Otherwise the gap determinant factors and the previous phase-degree bound excludes it. The total rectangular slack must be two or three. All boundary-active cells then lie in two downward triangles of radius at most three, hence at most twenty cells in a common rectangle of coordinate width at most six. Every other deviation is in a single fixed nil rank-one direction. An exact rectangular minor forces a neutral cell in a column without active cells to have B exponent at most two; dually for a row without active cells.
 
 Parked; no PR. For the remaining phase-rank obstruction the support can be reduced to finite affine degree comparisons, with bounded-memory linear equations on at most two neutral strips where a coordinate is small. That reduction has not been exhausted. The unrestricted carrier bound and original DFA question are unchanged.
+
+
+## The pure-axis rank-one case closes by exhaustive phase feasibility
+
+**Argument and exact enumeration, not Lean or independent replay.** In the binary F2 simple normalized stable-cap-one carrier with rank(AB)=3, if both stabilized margins and both pure gap axes are the same rank-one profile, **mu<=d+1**. The bounded boundary-cell search tested 35,627,884 active assignments. Neutral-independent rectangular rank completion left 876 assignments; exact linear phase constraints reject every one, including all neutral completions in the unbounded one-small-coordinate strips. The log gives the finite coverage and separate replay counts.
+
+Parked; no PR. This closes the pure-axis subclass, not the general mixed-rank-three carrier or DFA question. Reopen at genuinely varying pure axes, and independently replay the enumeration before citing as a verified external result.
