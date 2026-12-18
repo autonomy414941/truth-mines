@@ -161,8 +161,66 @@ def bChebMulAux (bs : List Int) : Nat → List Int → List Int → List Int
         let acc' := kForceListInt (bChebMulRow m a 0 bs acc)
         bChebMulAux bs (Nat.add m 1) as acc'
 
+def bTrimZerosAux : List Int → List Int
+  | [] => []
+  | 0 :: xs => bTrimZerosAux xs
+  | x :: xs => (x :: xs).reverse
+
+def bTrimZeros (xs : List Int) : List Int :=
+  bTrimZerosAux xs.reverse
+
+def kBitPack : List Nat → List Nat → Nat × List Nat
+  | _, [] => (0, [])
+  | [], x :: xs => (x, xs)
+  | s :: ps, x :: xs =>
+      match kBitPack ps (x :: xs) with
+      | (lo, []) => (lo, [])
+      | (lo, y :: ys) =>
+          match kBitPack ps (y :: ys) with
+          | (hi, xs2) =>
+              kForceNat (Nat.add lo (Nat.shiftLeft hi s)) fun res => (res, xs2)
+
 def bChebMul (as bs : List Int) : List Int :=
-  bChebMulAux bs 0 as []
+  let M := as.length
+  let N := bs.length
+  if Nat.ble M 4 || Nat.ble N 4 then
+    bChebMulAux bs 0 as []
+  else
+    match bSplitPosNeg1D as, bSplitPosNeg1D bs with
+    | (aP, aN), (bP, bN) =>
+        let sA := Nat.add (bRowSumNat aP) (bRowSumNat aN)
+        let sB := Nat.add (bRowSumNat bP) (bRowSumNat bN)
+        if Nat.beq sA 0 || Nat.beq sB 0 then
+          []
+        else
+          let lim := Nat.shiftLeft 1 208
+          let L := Nat.sub (Nat.add M N) 1
+          if Nat.ble L 256 && Nat.blt (Nat.mul sA sB) lim then
+            let sh128 : List Nat := [13312, 6656, 3328, 1664, 832, 416, 208]
+            let sh := if Nat.ble L 128 then sh128 else 26624 :: sh128
+            let span := if Nat.ble L 128 then 128 else 256
+            match bSplitPosNeg1D bs.reverse with
+            | (rbP, rbN) =>
+                kForceNat (kBitPack sh aP).1 fun paP =>
+                kForceNat (kBitPack sh aN).1 fun paN =>
+                kForceNat (kBitPack sh bP).1 fun pbP =>
+                kForceNat (kBitPack sh bN).1 fun pbN =>
+                kForceNat (kBitPack sh rbP).1 fun prP =>
+                kForceNat (kBitPack sh rbN).1 fun prN =>
+                kForceNat (Nat.add (Nat.mul paP pbP) (Nat.mul paN pbN)) fun abP =>
+                kForceNat (Nat.add (Nat.mul paP pbN) (Nat.mul paN pbP)) fun abN =>
+                kForceNat (Nat.add (Nat.mul paP prP) (Nat.mul paN prN)) fun arP =>
+                kForceNat (Nat.add (Nat.mul paP prN) (Nat.mul paN prP)) fun arN =>
+                  let cCauchy := bVecSubNatToZ (bitUnpackWin sh 0 span 0 L abP [])
+                                               (bitUnpackWin sh 0 span 0 L abN [])
+                  let cCross  := bVecSubNatToZ (bitUnpackWin sh 0 span 0 L arP [])
+                                               (bitUnpackWin sh 0 span 0 L arN [])
+                  let nSub1 := Nat.sub N 1
+                  let cCrossPos := listDropNat nSub1 cCross
+                  let cCrossNeg := (0 : Int) :: (listTakeNat nSub1 cCross).reverse
+                  bTrimZeros (bChebAdd cCauchy (bChebAdd cCrossPos cCrossNeg))
+          else
+            bChebMulAux bs 0 as []
 
 def bTubeAdd (t1 t2 : List Int × Nat) : List Int × Nat :=
   match t1, t2 with
