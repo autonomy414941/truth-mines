@@ -40,10 +40,32 @@ Maxwell (1873), in the Gabrielov–Novikov–Shapiro form: if all critical point
    - An asymmetric pair adds an axial cubic and a linear term; a random scan never exceeded 21.
    - Beating 21 locally needs a non-axisymmetric quartic leading term: at least three small charges, or a third-order flat point.
 
+5. **Kelvin-design bound on flat points (route analysis).**
+   - Setup: under the Kelvin transform, positive charges that are flat to order k+1 at a point (all derivatives of orders 1..k vanish) correspond to a positive point measure annihilating harmonic polynomials of degree 1..k.
+   - Bound: test functions h = l·g (l linear, g a planar harmonic of degree ≤ k−1) show that ≥ 2k atoms are needed in general position. This is a sketch; degenerate configurations are not treated.
+   - Numerics (best residual with weights bounded below):
+
+     | atoms | degree | best residual |
+     |---|---|---|
+     | 5 | 3 | 0.12 |
+     | 6 | 3 | 1e-14 |
+     | 8 | 4 | 0.03–0.05, → 0 only as weights → 0 |
+     | 9 | 4 | 1e-14 |
+
+   - So five positive charges cannot be third-order flat; C2v and C4v five-charge cases are also excluded by hand with Turán-type sign arguments.
+   - So eight positive charges cannot be fourth-order flat. Kintali's nine-atom design appears minimal, and an eight-charge flat-point attack on M⁺(8) ≥ 51 is closed.
+6. **Six positive charges, third-order flat point.** Designs exist (a 4-parameter family). Sampled designs have 0, 4 or 6 remote equilibria (local degree 5, 1 or 3). The total is ≤ 27 + 6 = 33 even if the morsification is fully real, so this is not a credible way past 31.
+7. **Signed four-charge flat points.** About 70 designs of all sign patterns show at most 3 remote equilibria, so 8 + 3 = 11 again. No route to 13 found.
+8. **Code:** fork branch research/maxwell-four-charge-exact-count, under certificates/maxwell-four-charges/. It contains the 11-point certificate and checker, plus the exploration scripts.
+
 ## Next steps / leads
-- **M(5) ≥ 26 via a third-order flat point.**
-  - Gradient, Hessian and cubic all vanish: 15 conditions on 15 parameters. Five-charge solutions exist only with mixed signs, according to the point-charges study.
-  - The harmonic quartic leading term then has up to 27 local critical points.
-  - Need ≥ 23 real locally plus ≥ 3 elsewhere. A crude hill-climb by others reached 13 of 27.
-  - Tools needed: tracking all 27 complex points while pushing imaginary parts to zero, then a global certificate with mixed signs (no convex-hull lemma; use a far-field bound instead).
-- Do not repeat: random-start searches for 4-charge flat points plus extras (others mapped 32,300 and found ≤ 11); ABK pair insertion with asymmetric pairs (capped at 21, see 4).
+- **M(4) ≥ 13** remains the headline question; all local mechanisms checked here and by the point-charges study stop at 11.
+  - Untested: configurations with two separate degenerate points; signed charges with Q = 0, where the index identity changes and the far field is dipolar.
+- **M(5) ≥ 26:** a third-order flat point needs mixed signs, per item 5.
+  - Mixed-sign five-atom degree-3 designs exist, per the point-charges study.
+  - Needed: a real-morsification optimiser for the 27-point quartic, then a global certificate. Mixed signs mean no convex-hull lemma, so use a far-field bound instead.
+- **Exact global count for Kintali-type witnesses:** this branch has n = 4. For n ≥ 5 none is published, as far as checked. That would be a strengthening only, not a record.
+- **Do not repeat:**
+  - random flat-point searches for four charges;
+  - ABK pair insertion with any lower-order terms (capped at 21, item 4);
+  - positive flat points with fewer than 2k charges (item 5).
