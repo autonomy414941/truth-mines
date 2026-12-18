@@ -447,3 +447,9 @@ Parked; no PR. Only the positive one-surplus higher-height profiles remain in th
 **Argument, not Lean.** Neither hard rank-two form can have the stable column in its image: for the second orientation that would make its restriction to the image invertible. At the forced positive-surplus terminal pivot, the image of Pw is contained in a two-dimensional plane containing the stable column. This closes the last marker-free branch at the d+6 threshold. Only the late high-rank one-marker branch still prevents uniform d+6.
 
 Parked; no PR. The remaining obstruction is the late high-rank one-marker branch, not a marker-free case. The d+1 gate remains open.
+
+## Opposite rank six: projector index five closes
+
+**Argument, not Lean.** In the late single-phase one-marker branch, two rank-two column tests constrain the stable-column difference to low affine grades. Nil-chain independence forces those columns to coincide for opposite rank six and index five. In the resulting maximal scalar flag, the consecutive B-advance interval cannot accommodate the three A-kernel grades and the extra killed line. This closes index five; the height-three index-six residue now has either no stable-column difference or only the pure terminal direction.
+
+Parked; no PR. Reopen at opposite rank six and index six, or higher opposite ranks. Uniform d+7 unchanged; the d+1 gate remains open.
