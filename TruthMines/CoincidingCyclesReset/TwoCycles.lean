@@ -559,6 +559,511 @@ theorem TwoCycleSetup.pair_routing {a b : α} (H : TwoCycleSetup A a b)
   · simp only [List.length_append]; omega
   · rw [Automaton.image_append, hImg1, hImg2]
 
+/-- Closure of `TwoCycleSetup` under letterwise permutation inversion (`invAutomaton`). -/
+def TwoCycleSetup.toInv {a b : α} (H : TwoCycleSetup A a b) :
+    TwoCycleSetup (invAutomaton A) a b where
+  hCa := H.hCa.invAutomaton
+  hCb := H.hCb.invAutomaton
+  qa := iterStep A a ((movedSet A a ∩ movedSet A b).card - 1) H.qa
+  hqa := by
+    rw [movedSet_invAutomaton H.hCa, movedSet_invAutomaton H.hCb]
+    have hMem : iterStep A a ((movedSet A a ∩ movedSet A b).card - 1) H.qa ∈
+        cycleArc A a H.qa (movedSet A a ∩ movedSet A b).card :=
+      (mem_cycleArc A).mpr ⟨_, Nat.sub_lt H.inter_card_pos Nat.one_pos, rfl⟩
+    rwa [← H.hArcA] at hMem
+  hArcA := by
+    rw [movedSet_invAutomaton H.hCa, movedSet_invAutomaton H.hCb,
+      invAutomaton_cycleArc_eq H.hCa H.qa H.inter_card_pos, ← H.hArcA]
+  qb := iterStep A b ((movedSet A a ∩ movedSet A b).card - 1) H.qb
+  hqb := by
+    rw [movedSet_invAutomaton H.hCa, movedSet_invAutomaton H.hCb]
+    have hMem : iterStep A b ((movedSet A a ∩ movedSet A b).card - 1) H.qb ∈
+        cycleArc A b H.qb (movedSet A a ∩ movedSet A b).card :=
+      (mem_cycleArc A).mpr ⟨_, Nat.sub_lt H.inter_card_pos Nat.one_pos, rfl⟩
+    rwa [← H.hArcB] at hMem
+  hArcB := by
+    rw [movedSet_invAutomaton H.hCa, movedSet_invAutomaton H.hCb,
+      invAutomaton_cycleArc_eq H.hCb H.qb H.inter_card_pos, ← H.hArcB]
+  hDiffA := by
+    simpa [movedSet_invAutomaton H.hCa, movedSet_invAutomaton H.hCb] using H.hDiffA
+  hDiffB := by
+    simpa [movedSet_invAutomaton H.hCa, movedSet_invAutomaton H.hCb] using H.hDiffB
+
+/-- Dual of `from_split_pair_le`: any pair `{p, q} ⊆ S_a ∪ S_b` (`p ≠ q`) reaches any split pair
+`{r ∈ S_a \ S_b, s ∈ S_b \ S_a}` in at most `2 M - 4` letters over `{a, b}`. -/
+lemma TwoCycleSetup.to_split_pair_le {a b : α} (H : TwoCycleSetup A a b)
+    {p q r s : Q}
+    (hp : p ∈ movedSet A a ∪ movedSet A b) (hq : q ∈ movedSet A a ∪ movedSet A b) (hpq : p ≠ q)
+    (hr : r ∈ movedSet A a \ movedSet A b) (hs : s ∈ movedSet A b \ movedSet A a) :
+    ∃ w : List α,
+      WordIn ({a, b} : Set α) w ∧
+      w.length ≤ 2 * (movedSet A a ∪ movedSet A b).card - 4 ∧
+      A.image ({p, q} : Finset Q) w = {r, s} := by
+  have hMa := movedSet_invAutomaton H.hCa
+  have hMb := movedSet_invAutomaton H.hCb
+  rcases H.toInv.from_split_pair_le
+      (by simpa [hMa, hMb] using hr) (by simpa [hMa, hMb] using hs)
+      (by simpa [hMa, hMb] using hp) (by simpa [hMa, hMb] using hq) hpq
+    with ⟨w, hw, hLen, hImgInv⟩
+  rw [hMa, hMb] at hLen
+  have hSingleW : ∀ c ∈ w, IsSingleCycle A c := by
+    intro c hc
+    rcases hw c hc with rfl | rfl
+    · exact H.hCa
+    · exact H.hCb
+  refine ⟨w.reverse, wordIn_reverse hw, by simpa using hLen, ?_⟩
+  rw [← hImgInv, image_invAutomaton_reverse ({r, s} : Finset Q) hSingleW]
+
+/-- Strict cross-cycle routing (`AI → BI`) in at most `M + k - 2` letters. -/
+lemma TwoCycleSetup.sdiffA_inter_to_sdiffB_inter {a b : α} (H : TwoCycleSetup A a b)
+    {p q r s : Q}
+    (hp : p ∈ movedSet A a \ movedSet A b) (hq : q ∈ movedSet A a ∩ movedSet A b)
+    (hr : r ∈ movedSet A b \ movedSet A a) (hs : s ∈ movedSet A a ∩ movedSet A b) :
+    ∃ w : List α,
+      WordIn ({a, b} : Set α) w ∧
+      w.length ≤ (movedSet A a ∪ movedSet A b).card + (movedSet A a ∩ movedSet A b).card - 2 ∧
+      A.image ({p, q} : Finset Q) w = {r, s} := by
+  rcases H.hCb.exists_lt_iterStep_eq (Finset.mem_inter.mp hq).2 (Finset.mem_sdiff.mp hr).1
+    with ⟨f, hf, hEqR⟩
+  rcases H.hCa.exists_lt_iterStep_eq (Finset.mem_sdiff.mp hp).1 (Finset.mem_inter.mp hs).1
+    with ⟨e, he, hEqS⟩
+  let w := List.replicate f b ++ List.replicate e a
+  refine ⟨w, wordIn_append (wordIn_replicate (by simp) f) (wordIn_replicate (by simp) e), ?_, ?_⟩
+  · have hM := H.card_union
+    have hLa := H.card_movedSet_a
+    have hLb := H.card_movedSet_b
+    simp only [w, List.length_append, List.length_replicate]; omega
+  · dsimp [w]
+    rw [Automaton.image_append, image_pair_eq, eval_replicate, eval_replicate,
+      iterStep_eq_self_of_not_mem_movedSet A (Finset.mem_sdiff.mp hp).2 f, hEqR,
+      image_pair_eq, eval_replicate, eval_replicate, hEqS,
+      iterStep_eq_self_of_not_mem_movedSet A (Finset.mem_sdiff.mp hr).2 e, Finset.pair_comm]
+
+/-- Telescoping cross-cycle routing (`AA → BI`) in at most `M + k - 2` letters. -/
+lemma TwoCycleSetup.sdiffA_sdiffA_to_sdiffB_inter {a b : α} (H : TwoCycleSetup A a b)
+    {p q r s : Q}
+    (hp : p ∈ movedSet A a \ movedSet A b) (hq : q ∈ movedSet A a \ movedSet A b) (hpq : p ≠ q)
+    (hr : r ∈ movedSet A b \ movedSet A a) (hs : s ∈ movedSet A a ∩ movedSet A b) :
+    ∃ w : List α,
+      WordIn ({a, b} : Set α) w ∧
+      w.length ≤ (movedSet A a ∪ movedSet A b).card + (movedSet A a ∩ movedSet A b).card - 2 ∧
+      A.image ({p, q} : Finset Q) w = {r, s} := by
+  let k := (movedSet A a ∩ movedSet A b).card
+  let ma := (movedSet A a \ movedSet A b).card
+  let aStart := iterStep A a k H.qa
+  rcases (mem_cycleArc A).mp (H.sdiff_eq_cycleArc ▸ hp) with ⟨ip, hip, hEqP⟩
+  rcases (mem_cycleArc A).mp (H.sdiff_eq_cycleArc ▸ hq) with ⟨iq, hiq, hEqQ⟩
+  rcases (mem_cycleArc A).mp (H.hArcA ▸ hs) with ⟨is, his, hEqS⟩
+  have hIdxNe : ip ≠ iq := fun hEq => hpq (by rw [← hEqP, ← hEqQ, hEq])
+  have aux : ∀ {x y : Q} {ix iy : ℕ}, ix < iy → iy < ma →
+      iterStep A a ix aStart = x → iterStep A a iy aStart = y →
+      ∃ w : List α, WordIn ({a, b} : Set α) w ∧
+        w.length ≤ (movedSet A a ∪ movedSet A b).card + k - 2 ∧
+        A.image ({x, y} : Finset Q) w = {r, s} := by
+    intro x y ix iy hlt hiy hx hy
+    let e₁ := ma - iy
+    let u := iterStep A a (e₁ + ix) aStart
+    have huNotB : u ∉ movedSet A b := by
+      have huMem : u ∈ movedSet A a \ movedSet A b := by
+        rw [H.sdiff_eq_cycleArc]
+        exact (mem_cycleArc A).mpr ⟨e₁ + ix, by omega, rfl⟩
+      exact (Finset.mem_sdiff.mp huMem).2
+    rcases H.hCb.exists_lt_iterStep_eq (Finset.mem_inter.mp H.hqa).2 (Finset.mem_sdiff.mp hr).1
+      with ⟨f, hf, hEqR⟩
+    let e₂ := (iy - ix) + is
+    let w := List.replicate e₁ a ++ List.replicate f b ++ List.replicate e₂ a
+    refine ⟨w, wordIn_append
+      (wordIn_append (wordIn_replicate (by simp) e₁) (wordIn_replicate (by simp) f))
+      (wordIn_replicate (by simp) e₂), ?_, ?_⟩
+    · have hM := H.card_union
+      have hLb := H.card_movedSet_b
+      simp only [w, List.length_append, List.length_replicate]; omega
+    · dsimp [w]
+      rw [Automaton.image_append, Automaton.image_append, image_pair_eq, eval_replicate,
+        eval_replicate, ← hx, ← hy, ← iterStep_add A a e₁ ix, ← iterStep_add A a e₁ iy]
+      have hWrapY : iterStep A a (e₁ + iy) aStart = H.qa := by
+        dsimp [aStart]
+        rw [← iterStep_add]
+        have hLen : e₁ + iy + k = (movedSet A a).card := by
+          have := H.card_movedSet_a; omega
+        rw [hLen, H.hCa.iterStep_period H.qa]
+      rw [hWrapY, image_pair_eq, eval_replicate, eval_replicate]
+      change A.image ({iterStep A b f u, iterStep A b f H.qa} : Finset Q) (List.replicate e₂ a) =
+        {r, s}
+      rw [iterStep_eq_self_of_not_mem_movedSet A huNotB f, hEqR,
+        image_pair_eq, eval_replicate, eval_replicate,
+        iterStep_eq_self_of_not_mem_movedSet A (Finset.mem_sdiff.mp hr).2 e₂]
+      have hUToS : iterStep A a e₂ u = s := by
+        dsimp [u, aStart, e₁, e₂]
+        rw [← iterStep_add, ← iterStep_add]
+        have hLa := H.card_movedSet_a
+        have hSplit : (iy - ix + is) + (ma - iy + ix) + k = is + (movedSet A a).card := by omega
+        rw [hSplit, iterStep_add, H.hCa.iterStep_period H.qa, hEqS]
+      rw [hUToS, Finset.pair_comm]
+  rcases lt_or_gt_of_ne hIdxNe with hlt | hgt
+  · exact aux hlt hiq hEqP hEqQ
+  · rcases aux hgt hip hEqQ hEqP with ⟨w, hw, hLen, hImg⟩
+    exact ⟨w, hw, hLen, by simpa [Finset.pair_comm] using hImg⟩
+
+/-- Double-telescoping cross-cycle routing (`AA → BB`) in at most `M + k - 2` letters. -/
+lemma TwoCycleSetup.sdiffA_sdiffA_to_sdiffB_sdiffB {a b : α} (H : TwoCycleSetup A a b)
+    {p q r s : Q}
+    (hp : p ∈ movedSet A a \ movedSet A b) (hq : q ∈ movedSet A a \ movedSet A b) (hpq : p ≠ q)
+    (hr : r ∈ movedSet A b \ movedSet A a) (hs : s ∈ movedSet A b \ movedSet A a) (hrs : r ≠ s) :
+    ∃ w : List α,
+      WordIn ({a, b} : Set α) w ∧
+      w.length ≤ (movedSet A a ∪ movedSet A b).card + (movedSet A a ∩ movedSet A b).card - 2 ∧
+      A.image ({p, q} : Finset Q) w = {r, s} := by
+  let k := (movedSet A a ∩ movedSet A b).card
+  let ma := (movedSet A a \ movedSet A b).card
+  let mb := (movedSet A b \ movedSet A a).card
+  let aStart := iterStep A a k H.qa
+  let bStart := iterStep A b k H.qb
+  have hSymmSdiff : movedSet A b \ movedSet A a = cycleArc A b bStart mb := by
+    have h := H.symm.sdiff_eq_cycleArc
+    have hI : (movedSet A b ∩ movedSet A a).card = k := by simp [k, Finset.inter_comm]
+    simpa [TwoCycleSetup.symm, bStart, mb, hI] using h
+  rcases (mem_cycleArc A).mp (H.sdiff_eq_cycleArc ▸ hp) with ⟨ip, hip, hEqP⟩
+  rcases (mem_cycleArc A).mp (H.sdiff_eq_cycleArc ▸ hq) with ⟨iq, hiq, hEqQ⟩
+  rcases (mem_cycleArc A).mp (hSymmSdiff ▸ hr) with ⟨jr, hjr, hEqR⟩
+  rcases (mem_cycleArc A).mp (hSymmSdiff ▸ hs) with ⟨js, hjs, hEqS⟩
+  have hIdxNeA : ip ≠ iq := fun hEq => hpq (by rw [← hEqP, ← hEqQ, hEq])
+  have hIdxNeB : jr ≠ js := fun hEq => hrs (by rw [← hEqR, ← hEqS, hEq])
+  rcases (mem_cycleArc A).mp (H.hArcB ▸ H.hqa) with ⟨j₀, hj₀, hEqQaB⟩
+  let bEndI := iterStep A b (k - 1) H.qb
+  have hbEndIMem : bEndI ∈ movedSet A a ∩ movedSet A b := by
+    rw [H.hArcB]
+    exact (mem_cycleArc A).mpr ⟨k - 1, Nat.sub_lt H.inter_card_pos Nat.one_pos, rfl⟩
+  rcases (mem_cycleArc A).mp (H.hArcA ▸ hbEndIMem) with ⟨i₁, hi₁, hEqBEndIA⟩
+  have aux : ∀ {x y z t : Q} {ix iy jz jt : ℕ},
+      ix < iy → iy < ma → jz < jt → jt < mb →
+      iterStep A a ix aStart = x → iterStep A a iy aStart = y →
+      iterStep A b jz bStart = z → iterStep A b jt bStart = t →
+      ∃ w : List α, WordIn ({a, b} : Set α) w ∧
+        w.length ≤ (movedSet A a ∪ movedSet A b).card + k - 2 ∧
+        A.image ({x, y} : Finset Q) w = {z, t} := by
+    intro x y z t ix iy jz jt hltA hiy hltB hjt hx hy hz ht
+    let e₁ := ma - iy
+    let u := iterStep A a (e₁ + ix) aStart
+    have huNotB : u ∉ movedSet A b := by
+      have huMem : u ∈ movedSet A a \ movedSet A b := by
+        rw [H.sdiff_eq_cycleArc]
+        exact (mem_cycleArc A).mpr ⟨e₁ + ix, by omega, rfl⟩
+      exact (Finset.mem_sdiff.mp huMem).2
+    let f₁ := (k - j₀) + (jt - jz - 1)
+    let v₀ := iterStep A b (jt - jz - 1) bStart
+    have hv₀NotA : v₀ ∉ movedSet A a := by
+      have hv₀Mem : v₀ ∈ movedSet A b \ movedSet A a := by
+        rw [hSymmSdiff]
+        exact (mem_cycleArc A).mpr ⟨jt - jz - 1, by omega, rfl⟩
+      exact (Finset.mem_sdiff.mp hv₀Mem).2
+    let e₂ := (iy - ix) + i₁
+    let f₂ := jz + 1
+    let w := List.replicate e₁ a ++ List.replicate f₁ b ++
+      List.replicate e₂ a ++ List.replicate f₂ b
+    refine ⟨w, wordIn_append
+      (wordIn_append
+        (wordIn_append (wordIn_replicate (by simp) e₁) (wordIn_replicate (by simp) f₁))
+        (wordIn_replicate (by simp) e₂))
+      (wordIn_replicate (by simp) f₂), ?_, ?_⟩
+    · have hM := H.card_union
+      simp only [w, List.length_append, List.length_replicate]; omega
+    · dsimp [w]
+      rw [Automaton.image_append, Automaton.image_append, Automaton.image_append,
+        image_pair_eq, eval_replicate, eval_replicate, ← hx, ← hy,
+        ← iterStep_add A a e₁ ix, ← iterStep_add A a e₁ iy]
+      have hWrapY : iterStep A a (e₁ + iy) aStart = H.qa := by
+        dsimp [aStart]
+        rw [← iterStep_add]
+        have hLen : e₁ + iy + k = (movedSet A a).card := by
+          have := H.card_movedSet_a; omega
+        rw [hLen, H.hCa.iterStep_period H.qa]
+      rw [hWrapY, image_pair_eq, eval_replicate, eval_replicate]
+      change A.image (A.image ({iterStep A b f₁ u, iterStep A b f₁ H.qa} : Finset Q)
+        (List.replicate e₂ a)) (List.replicate f₂ b) = {z, t}
+      have hQaToV₀ : iterStep A b f₁ H.qa = v₀ := by
+        rw [← hEqQaB, ← iterStep_add]
+        dsimp [v₀, bStart, f₁]
+        rw [← iterStep_add]
+        have hAdd : k - j₀ + (jt - jz - 1) + j₀ = jt - jz - 1 + k := by omega
+        rw [hAdd]
+      rw [iterStep_eq_self_of_not_mem_movedSet A huNotB f₁, hQaToV₀,
+        image_pair_eq, eval_replicate, eval_replicate,
+        iterStep_eq_self_of_not_mem_movedSet A hv₀NotA e₂]
+      have hUToBEnd : iterStep A a e₂ u = bEndI := by
+        dsimp [u, aStart, e₁, e₂]
+        rw [← iterStep_add, ← iterStep_add]
+        have hLa := H.card_movedSet_a
+        have hSplit : (iy - ix + i₁) + (ma - iy + ix) + k = i₁ + (movedSet A a).card := by omega
+        rw [hSplit, iterStep_add, H.hCa.iterStep_period H.qa, hEqBEndIA]
+      rw [hUToBEnd, image_pair_eq, eval_replicate, eval_replicate]
+      have hBEndToZ : iterStep A b f₂ bEndI = z := by
+        dsimp [bEndI, f₂]
+        rw [← iterStep_add]
+        have hkPos := H.inter_card_pos
+        have hSub : jz + 1 + (k - 1) = jz + k := by omega
+        rw [hSub, iterStep_add, hz]
+      have hV₀ToT : iterStep A b f₂ v₀ = t := by
+        dsimp [v₀, f₂]
+        rw [← iterStep_add]
+        have hSub : jz + 1 + (jt - jz - 1) = jt := by omega
+        rw [hSub, ht]
+      rw [hBEndToZ, hV₀ToT]
+  rcases lt_or_gt_of_ne hIdxNeA with hltA | hgtA <;>
+    rcases lt_or_gt_of_ne hIdxNeB with hltB | hgtB
+  · exact aux hltA hiq hltB hjs hEqP hEqQ hEqR hEqS
+  · rcases aux hltA hiq hgtB hjr hEqP hEqQ hEqS hEqR with ⟨w, hw, hLen, hImg⟩
+    exact ⟨w, hw, hLen, by simpa [Finset.pair_comm] using hImg⟩
+  · rcases aux hgtA hip hltB hjs hEqQ hEqP hEqR hEqS with ⟨w, hw, hLen, hImg⟩
+    exact ⟨w, hw, hLen, by simpa [Finset.pair_comm] using hImg⟩
+  · rcases aux hgtA hip hgtB hjr hEqQ hEqP hEqS hEqR with ⟨w, hw, hLen, hImg⟩
+    exact ⟨w, hw, hLen, by simpa [Finset.pair_comm] using hImg⟩
+
+/-- Telescoping cross-cycle routing (`AI → BB`) in at most `M + k - 2` letters, via `toInv.symm`
+duality with `AA → BI`. -/
+lemma TwoCycleSetup.sdiffA_inter_to_sdiffB_sdiffB {a b : α} (H : TwoCycleSetup A a b)
+    {p q r s : Q}
+    (hp : p ∈ movedSet A a \ movedSet A b) (hq : q ∈ movedSet A a ∩ movedSet A b)
+    (hr : r ∈ movedSet A b \ movedSet A a) (hs : s ∈ movedSet A b \ movedSet A a) (hrs : r ≠ s) :
+    ∃ w : List α,
+      WordIn ({a, b} : Set α) w ∧
+      w.length ≤ (movedSet A a ∪ movedSet A b).card + (movedSet A a ∩ movedSet A b).card - 2 ∧
+      A.image ({p, q} : Finset Q) w = {r, s} := by
+  have hMa := movedSet_invAutomaton H.hCa
+  have hMb := movedSet_invAutomaton H.hCb
+  rcases H.toInv.symm.sdiffA_sdiffA_to_sdiffB_inter
+      (by simpa [hMa, hMb] using hr) (by simpa [hMa, hMb] using hs) hrs
+      (by simpa [hMa, hMb] using hp) (by simpa [hMa, hMb, Finset.inter_comm] using hq)
+    with ⟨w, hw, hLen, hImgInv⟩
+  have hSetEq : ({b, a} : Set α) = {a, b} := Set.pair_comm b a
+  rw [hSetEq] at hw
+  rw [hMa, hMb, Finset.union_comm, Finset.inter_comm] at hLen
+  have hSingleW : ∀ c ∈ w, IsSingleCycle A c := by
+    intro c hc
+    rcases hw c hc with rfl | rfl
+    · exact H.hCa
+    · exact H.hCb
+  refine ⟨w.reverse, wordIn_reverse hw, by simpa using hLen, ?_⟩
+  rw [← hImgInv, image_invAutomaton_reverse ({r, s} : Finset Q) hSingleW]
+
+/-- **Same-Cycle Reduction of Two-Cycle Pair Routing (`2 M - 3`)**:
+Every split-source, split-target, or cross-cycle pair transition on `TwoCycleSetup A a b` already
+routes in at most `2 M - 4` letters; consequently, `≤ 2 M - 3` routing across all unordered pairs
+in `S_a ∪ S_b` reduces completely to routing pairs `{p, q}, {r, s}` that lie within the same single
+cycle (`S_a` or `S_b`). -/
+theorem TwoCycleSetup.pair_routing_of_sameCycleBound {a b : α} (H : TwoCycleSetup A a b)
+    (hSameA : ∀ {p q r s : Q},
+      p ∈ movedSet A a → q ∈ movedSet A a → p ≠ q →
+      r ∈ movedSet A a → s ∈ movedSet A a → r ≠ s →
+      ∃ w : List α, WordIn ({a, b} : Set α) w ∧
+        w.length ≤ 2 * (movedSet A a ∪ movedSet A b).card - 3 ∧
+        A.image ({p, q} : Finset Q) w = {r, s})
+    (hSameB : ∀ {p q r s : Q},
+      p ∈ movedSet A b → q ∈ movedSet A b → p ≠ q →
+      r ∈ movedSet A b → s ∈ movedSet A b → r ≠ s →
+      ∃ w : List α, WordIn ({a, b} : Set α) w ∧
+        w.length ≤ 2 * (movedSet A a ∪ movedSet A b).card - 3 ∧
+        A.image ({p, q} : Finset Q) w = {r, s})
+    {p q r s : Q}
+    (hp : p ∈ movedSet A a ∪ movedSet A b) (hq : q ∈ movedSet A a ∪ movedSet A b) (hpq : p ≠ q)
+    (hr : r ∈ movedSet A a ∪ movedSet A b) (hs : s ∈ movedSet A a ∪ movedSet A b) (hrs : r ≠ s) :
+    ∃ w : List α,
+      WordIn ({a, b} : Set α) w ∧
+      w.length ≤ 2 * (movedSet A a ∪ movedSet A b).card - 3 ∧
+      A.image ({p, q} : Finset Q) w = {r, s} := by
+  have hM := H.card_union
+  have hmaPos := H.sdiffA_card_pos
+  have hmbPos := H.sdiffB_card_pos
+  have partition_mem : ∀ x ∈ movedSet A a ∪ movedSet A b,
+      x ∈ movedSet A a \ movedSet A b ∨
+      x ∈ movedSet A b \ movedSet A a ∨
+      x ∈ movedSet A a ∩ movedSet A b := by
+    intro x hx
+    rcases Finset.mem_union.mp hx with hxA | hxB
+    · by_cases hxB' : x ∈ movedSet A b
+      · exact Or.inr (Or.inr (Finset.mem_inter.mpr ⟨hxA, hxB'⟩))
+      · exact Or.inl (Finset.mem_sdiff.mpr ⟨hxA, hxB'⟩)
+    · by_cases hxA' : x ∈ movedSet A a
+      · exact Or.inr (Or.inr (Finset.mem_inter.mpr ⟨hxA', hxB⟩))
+      · exact Or.inr (Or.inl (Finset.mem_sdiff.mpr ⟨hxB, hxA'⟩))
+  have wrap_le : ∀ {p' q' r' s' : Q}
+      (res : ∃ w : List α, WordIn ({a, b} : Set α) w ∧
+        w.length ≤ (movedSet A a ∪ movedSet A b).card + (movedSet A a ∩ movedSet A b).card - 2 ∧
+        A.image ({p', q'} : Finset Q) w = {r', s'}),
+      ∃ w : List α, WordIn ({a, b} : Set α) w ∧
+        w.length ≤ 2 * (movedSet A a ∪ movedSet A b).card - 3 ∧
+        A.image ({p', q'} : Finset Q) w = {r', s'} := by
+    rintro p' q' r' s' ⟨w, hw, hLen, hImg⟩
+    exact ⟨w, hw, by omega, hImg⟩
+  have wrap_symm : ∀ {p' q' r' s' : Q}
+      (res : ∃ w : List α, WordIn ({b, a} : Set α) w ∧
+        w.length ≤ (movedSet A b ∪ movedSet A a).card + (movedSet A b ∩ movedSet A a).card - 2 ∧
+        A.image ({p', q'} : Finset Q) w = {r', s'}),
+      ∃ w : List α, WordIn ({a, b} : Set α) w ∧
+        w.length ≤ 2 * (movedSet A a ∪ movedSet A b).card - 3 ∧
+        A.image ({p', q'} : Finset Q) w = {r', s'} := by
+    rintro p' q' r' s' ⟨w, hw, hLen, hImg⟩
+    have hSetEq : ({b, a} : Set α) = {a, b} := Set.pair_comm b a
+    rw [hSetEq] at hw
+    rw [Finset.union_comm, Finset.inter_comm] at hLen
+    exact ⟨w, hw, by omega, hImg⟩
+  have wrap_split : ∀ {p' q' r' s' : Q}
+      (res : ∃ w : List α, WordIn ({a, b} : Set α) w ∧
+        w.length ≤ 2 * (movedSet A a ∪ movedSet A b).card - 4 ∧
+        A.image ({p', q'} : Finset Q) w = {r', s'}),
+      ∃ w : List α, WordIn ({a, b} : Set α) w ∧
+        w.length ≤ 2 * (movedSet A a ∪ movedSet A b).card - 3 ∧
+        A.image ({p', q'} : Finset Q) w = {r', s'} := by
+    rintro p' q' r' s' ⟨w, hw, hLen, hImg⟩
+    exact ⟨w, hw, by omega, hImg⟩
+  have comm_src : ∀ {p' q' r' s' : Q}
+      (res : ∃ w : List α, WordIn ({a, b} : Set α) w ∧
+        w.length ≤ 2 * (movedSet A a ∪ movedSet A b).card - 3 ∧
+        A.image ({q', p'} : Finset Q) w = {r', s'}),
+      ∃ w : List α, WordIn ({a, b} : Set α) w ∧
+        w.length ≤ 2 * (movedSet A a ∪ movedSet A b).card - 3 ∧
+        A.image ({p', q'} : Finset Q) w = {r', s'} := by
+    rintro p' q' r' s' ⟨w, hw, hLen, hImg⟩
+    exact ⟨w, hw, hLen, by simpa [Finset.pair_comm] using hImg⟩
+  have comm_dst : ∀ {p' q' r' s' : Q}
+      (res : ∃ w : List α, WordIn ({a, b} : Set α) w ∧
+        w.length ≤ 2 * (movedSet A a ∪ movedSet A b).card - 3 ∧
+        A.image ({p', q'} : Finset Q) w = {s', r'}),
+      ∃ w : List α, WordIn ({a, b} : Set α) w ∧
+        w.length ≤ 2 * (movedSet A a ∪ movedSet A b).card - 3 ∧
+        A.image ({p', q'} : Finset Q) w = {r', s'} := by
+    rintro p' q' r' s' ⟨w, hw, hLen, hImg⟩
+    exact ⟨w, hw, hLen, by simpa [Finset.pair_comm] using hImg⟩
+  rcases partition_mem p hp with hpA | hpB | hpI <;>
+    rcases partition_mem q hq with hqA | hqB | hqI
+  · -- Source AA
+    rcases partition_mem r hr with hrA | hrB | hrI <;>
+      rcases partition_mem s hs with hsA | hsB | hsI
+    · exact hSameA (Finset.mem_sdiff.mp hpA).1 (Finset.mem_sdiff.mp hqA).1 hpq
+        (Finset.mem_sdiff.mp hrA).1 (Finset.mem_sdiff.mp hsA).1 hrs
+    · exact wrap_split (H.to_split_pair_le hp hq hpq hrA hsB)
+    · exact hSameA (Finset.mem_sdiff.mp hpA).1 (Finset.mem_sdiff.mp hqA).1 hpq
+        (Finset.mem_sdiff.mp hrA).1 (Finset.mem_inter.mp hsI).1 hrs
+    · exact comm_dst (wrap_split (H.to_split_pair_le hp hq hpq hsA hrB))
+    · exact wrap_le (H.sdiffA_sdiffA_to_sdiffB_sdiffB hpA hqA hpq hrB hsB hrs)
+    · exact wrap_le (H.sdiffA_sdiffA_to_sdiffB_inter hpA hqA hpq hrB hsI)
+    · exact hSameA (Finset.mem_sdiff.mp hpA).1 (Finset.mem_sdiff.mp hqA).1 hpq
+        (Finset.mem_inter.mp hrI).1 (Finset.mem_sdiff.mp hsA).1 hrs
+    · exact comm_dst (wrap_le (H.sdiffA_sdiffA_to_sdiffB_inter hpA hqA hpq hsB hrI))
+    · exact hSameA (Finset.mem_sdiff.mp hpA).1 (Finset.mem_sdiff.mp hqA).1 hpq
+        (Finset.mem_inter.mp hrI).1 (Finset.mem_inter.mp hsI).1 hrs
+  · -- Source AB
+    exact wrap_split (H.from_split_pair_le hpA hqB hr hs hrs)
+  · -- Source AI
+    rcases partition_mem r hr with hrA | hrB | hrI <;>
+      rcases partition_mem s hs with hsA | hsB | hsI
+    · exact hSameA (Finset.mem_sdiff.mp hpA).1 (Finset.mem_inter.mp hqI).1 hpq
+        (Finset.mem_sdiff.mp hrA).1 (Finset.mem_sdiff.mp hsA).1 hrs
+    · exact wrap_split (H.to_split_pair_le hp hq hpq hrA hsB)
+    · exact hSameA (Finset.mem_sdiff.mp hpA).1 (Finset.mem_inter.mp hqI).1 hpq
+        (Finset.mem_sdiff.mp hrA).1 (Finset.mem_inter.mp hsI).1 hrs
+    · exact comm_dst (wrap_split (H.to_split_pair_le hp hq hpq hsA hrB))
+    · exact wrap_le (H.sdiffA_inter_to_sdiffB_sdiffB hpA hqI hrB hsB hrs)
+    · exact wrap_le (H.sdiffA_inter_to_sdiffB_inter hpA hqI hrB hsI)
+    · exact hSameA (Finset.mem_sdiff.mp hpA).1 (Finset.mem_inter.mp hqI).1 hpq
+        (Finset.mem_inter.mp hrI).1 (Finset.mem_sdiff.mp hsA).1 hrs
+    · exact comm_dst (wrap_le (H.sdiffA_inter_to_sdiffB_inter hpA hqI hsB hrI))
+    · exact hSameA (Finset.mem_sdiff.mp hpA).1 (Finset.mem_inter.mp hqI).1 hpq
+        (Finset.mem_inter.mp hrI).1 (Finset.mem_inter.mp hsI).1 hrs
+  · -- Source BA
+    exact comm_src (wrap_split (H.from_split_pair_le hqA hpB hr hs hrs))
+  · -- Source BB
+    rcases partition_mem r hr with hrA | hrB | hrI <;>
+      rcases partition_mem s hs with hsA | hsB | hsI
+    · exact wrap_symm (H.symm.sdiffA_sdiffA_to_sdiffB_sdiffB hpB hqB hpq hrA hsA hrs)
+    · exact wrap_split (H.to_split_pair_le hp hq hpq hrA hsB)
+    · exact wrap_symm (H.symm.sdiffA_sdiffA_to_sdiffB_inter hpB hqB hpq hrA
+        (by simpa [Finset.inter_comm] using hsI))
+    · exact comm_dst (wrap_split (H.to_split_pair_le hp hq hpq hsA hrB))
+    · exact hSameB (Finset.mem_sdiff.mp hpB).1 (Finset.mem_sdiff.mp hqB).1 hpq
+        (Finset.mem_sdiff.mp hrB).1 (Finset.mem_sdiff.mp hsB).1 hrs
+    · exact hSameB (Finset.mem_sdiff.mp hpB).1 (Finset.mem_sdiff.mp hqB).1 hpq
+        (Finset.mem_sdiff.mp hrB).1 (Finset.mem_inter.mp hsI).2 hrs
+    · exact comm_dst (wrap_symm (H.symm.sdiffA_sdiffA_to_sdiffB_inter hpB hqB hpq hsA
+        (by simpa [Finset.inter_comm] using hrI)))
+    · exact hSameB (Finset.mem_sdiff.mp hpB).1 (Finset.mem_sdiff.mp hqB).1 hpq
+        (Finset.mem_inter.mp hrI).2 (Finset.mem_sdiff.mp hsB).1 hrs
+    · exact hSameB (Finset.mem_sdiff.mp hpB).1 (Finset.mem_sdiff.mp hqB).1 hpq
+        (Finset.mem_inter.mp hrI).2 (Finset.mem_inter.mp hsI).2 hrs
+  · -- Source BI
+    have hqI' : q ∈ movedSet A b ∩ movedSet A a := by simpa [Finset.inter_comm] using hqI
+    rcases partition_mem r hr with hrA | hrB | hrI <;>
+      rcases partition_mem s hs with hsA | hsB | hsI
+    · exact wrap_symm (H.symm.sdiffA_inter_to_sdiffB_sdiffB hpB hqI' hrA hsA hrs)
+    · exact wrap_split (H.to_split_pair_le hp hq hpq hrA hsB)
+    · exact wrap_symm (H.symm.sdiffA_inter_to_sdiffB_inter hpB hqI' hrA
+        (by simpa [Finset.inter_comm] using hsI))
+    · exact comm_dst (wrap_split (H.to_split_pair_le hp hq hpq hsA hrB))
+    · exact hSameB (Finset.mem_sdiff.mp hpB).1 (Finset.mem_inter.mp hqI).2 hpq
+        (Finset.mem_sdiff.mp hrB).1 (Finset.mem_sdiff.mp hsB).1 hrs
+    · exact hSameB (Finset.mem_sdiff.mp hpB).1 (Finset.mem_inter.mp hqI).2 hpq
+        (Finset.mem_sdiff.mp hrB).1 (Finset.mem_inter.mp hsI).2 hrs
+    · exact comm_dst (wrap_symm (H.symm.sdiffA_inter_to_sdiffB_inter hpB hqI' hsA
+        (by simpa [Finset.inter_comm] using hrI)))
+    · exact hSameB (Finset.mem_sdiff.mp hpB).1 (Finset.mem_inter.mp hqI).2 hpq
+        (Finset.mem_inter.mp hrI).2 (Finset.mem_sdiff.mp hsB).1 hrs
+    · exact hSameB (Finset.mem_sdiff.mp hpB).1 (Finset.mem_inter.mp hqI).2 hpq
+        (Finset.mem_inter.mp hrI).2 (Finset.mem_inter.mp hsI).2 hrs
+  · -- Source IA
+    rcases partition_mem r hr with hrA | hrB | hrI <;>
+      rcases partition_mem s hs with hsA | hsB | hsI
+    · exact hSameA (Finset.mem_inter.mp hpI).1 (Finset.mem_sdiff.mp hqA).1 hpq
+        (Finset.mem_sdiff.mp hrA).1 (Finset.mem_sdiff.mp hsA).1 hrs
+    · exact wrap_split (H.to_split_pair_le hp hq hpq hrA hsB)
+    · exact hSameA (Finset.mem_inter.mp hpI).1 (Finset.mem_sdiff.mp hqA).1 hpq
+        (Finset.mem_sdiff.mp hrA).1 (Finset.mem_inter.mp hsI).1 hrs
+    · exact comm_dst (wrap_split (H.to_split_pair_le hp hq hpq hsA hrB))
+    · exact comm_src (wrap_le (H.sdiffA_inter_to_sdiffB_sdiffB hqA hpI hrB hsB hrs))
+    · exact comm_src (wrap_le (H.sdiffA_inter_to_sdiffB_inter hqA hpI hrB hsI))
+    · exact hSameA (Finset.mem_inter.mp hpI).1 (Finset.mem_sdiff.mp hqA).1 hpq
+        (Finset.mem_inter.mp hrI).1 (Finset.mem_sdiff.mp hsA).1 hrs
+    · exact comm_src (comm_dst (wrap_le (H.sdiffA_inter_to_sdiffB_inter hqA hpI hsB hrI)))
+    · exact hSameA (Finset.mem_inter.mp hpI).1 (Finset.mem_sdiff.mp hqA).1 hpq
+        (Finset.mem_inter.mp hrI).1 (Finset.mem_inter.mp hsI).1 hrs
+  · -- Source IB
+    have hpI' : p ∈ movedSet A b ∩ movedSet A a := by simpa [Finset.inter_comm] using hpI
+    rcases partition_mem r hr with hrA | hrB | hrI <;>
+      rcases partition_mem s hs with hsA | hsB | hsI
+    · exact comm_src (wrap_symm (H.symm.sdiffA_inter_to_sdiffB_sdiffB hqB hpI' hrA hsA hrs))
+    · exact wrap_split (H.to_split_pair_le hp hq hpq hrA hsB)
+    · exact comm_src (wrap_symm (H.symm.sdiffA_inter_to_sdiffB_inter hqB hpI' hrA
+        (by simpa [Finset.inter_comm] using hsI)))
+    · exact comm_dst (wrap_split (H.to_split_pair_le hp hq hpq hsA hrB))
+    · exact hSameB (Finset.mem_inter.mp hpI).2 (Finset.mem_sdiff.mp hqB).1 hpq
+        (Finset.mem_sdiff.mp hrB).1 (Finset.mem_sdiff.mp hsB).1 hrs
+    · exact hSameB (Finset.mem_inter.mp hpI).2 (Finset.mem_sdiff.mp hqB).1 hpq
+        (Finset.mem_sdiff.mp hrB).1 (Finset.mem_inter.mp hsI).2 hrs
+    · exact comm_src (comm_dst (wrap_symm (H.symm.sdiffA_inter_to_sdiffB_inter hqB hpI' hsA
+        (by simpa [Finset.inter_comm] using hrI))))
+    · exact hSameB (Finset.mem_inter.mp hpI).2 (Finset.mem_sdiff.mp hqB).1 hpq
+        (Finset.mem_inter.mp hrI).2 (Finset.mem_sdiff.mp hsB).1 hrs
+    · exact hSameB (Finset.mem_inter.mp hpI).2 (Finset.mem_sdiff.mp hqB).1 hpq
+        (Finset.mem_inter.mp hrI).2 (Finset.mem_inter.mp hsI).2 hrs
+  · -- Source II
+    rcases partition_mem r hr with hrA | hrB | hrI <;>
+      rcases partition_mem s hs with hsA | hsB | hsI
+    · exact hSameA (Finset.mem_inter.mp hpI).1 (Finset.mem_inter.mp hqI).1 hpq
+        (Finset.mem_sdiff.mp hrA).1 (Finset.mem_sdiff.mp hsA).1 hrs
+    · exact wrap_split (H.to_split_pair_le hp hq hpq hrA hsB)
+    · exact hSameA (Finset.mem_inter.mp hpI).1 (Finset.mem_inter.mp hqI).1 hpq
+        (Finset.mem_sdiff.mp hrA).1 (Finset.mem_inter.mp hsI).1 hrs
+    · exact comm_dst (wrap_split (H.to_split_pair_le hp hq hpq hsA hrB))
+    · exact hSameB (Finset.mem_inter.mp hpI).2 (Finset.mem_inter.mp hqI).2 hpq
+        (Finset.mem_sdiff.mp hrB).1 (Finset.mem_sdiff.mp hsB).1 hrs
+    · exact hSameB (Finset.mem_inter.mp hpI).2 (Finset.mem_inter.mp hqI).2 hpq
+        (Finset.mem_sdiff.mp hrB).1 (Finset.mem_inter.mp hsI).2 hrs
+    · exact hSameA (Finset.mem_inter.mp hpI).1 (Finset.mem_inter.mp hqI).1 hpq
+        (Finset.mem_inter.mp hrI).1 (Finset.mem_sdiff.mp hsA).1 hrs
+    · exact hSameB (Finset.mem_inter.mp hpI).2 (Finset.mem_inter.mp hqI).2 hpq
+        (Finset.mem_inter.mp hrI).2 (Finset.mem_sdiff.mp hsB).1 hrs
+    · exact hSameA (Finset.mem_inter.mp hpI).1 (Finset.mem_inter.mp hqI).1 hpq
+        (Finset.mem_inter.mp hrI).1 (Finset.mem_inter.mp hsI).1 hrs
+
 end TwoCycleGadget
 
 end TruthMines.CoincidingCyclesReset
