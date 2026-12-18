@@ -9,6 +9,8 @@ public import Mathlib.Basic.ENNReal.Real
 public import Mathlib.FieldTheory.IsAlgClosed.Basic
 public import Mathlib.LinearAlgebra.Charpoly.Basic
 public import TruthMines.Core.Resolvent
+import Mathlib.Algebra.Order.Ring.Pow
+import Mathlib.Algebra.Ring.GeomSum
 
 /-!
 # Discrete-Time Kreiss Constants, Divided Differences, and Banach Power Bounds
@@ -235,18 +237,6 @@ theorem norm_le_one_of_mul_eq_zero_of_isKreissBounded {A B : E →L[ℂ] E} {K :
   exact norm_le_one_of_mem_spectrum_of_isKreissBounded hA
     (TruthMines.Core.mem_spectrum_of_eigenvector A hx heig)
 
-private theorem one_sub_mul_le_pow {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1) :
-    ∀ n : ℕ, 1 - (n : ℝ) * ε ≤ (1 - ε) ^ n
-  | 0 => by simp
-  | m + 1 => by
-      have ih := one_sub_mul_le_pow hε0 hε1 m
-      have hmul := mul_le_mul_of_nonneg_right ih (by linarith : 0 ≤ 1 - ε)
-      have hquad : 0 ≤ (m : ℝ) * ε ^ 2 := by positivity
-      calc 1 - ((m + 1 : ℕ) : ℝ) * ε
-          ≤ (1 - (m : ℝ) * ε) * (1 - ε) := by push_cast; linarith
-        _ ≤ (1 - ε) ^ m * (1 - ε) := hmul
-        _ = (1 - ε) ^ (m + 1) := by rw [pow_succ]
-
 /-- Radial scaling limit: if `η ^ k * x ≤ M` for all `η ∈ (0, 1)` with `0 ≤ M`, then `x ≤ M`. -/
 theorem le_of_mul_pow_le_for_Ioo {x M : ℝ} (k : ℕ) (hM : 0 ≤ M)
     (h : ∀ η : ℝ, 0 < η → η < 1 → η ^ k * x ≤ M) : x ≤ M := by
@@ -264,7 +254,8 @@ theorem le_of_mul_pow_le_for_Ioo {x M : ℝ} (k : ℕ) (hM : 0 ≤ M)
     have hε_le_half : ε ≤ 1 / 2 := min_le_left _ _
     have hε_le_rhs : ε ≤ (x - M) / (2 * (n : ℝ) * x) := min_le_right _ _
     have hbound := h (1 - ε) (by linarith) (by linarith)
-    have hbern := one_sub_mul_le_pow hε_pos.le (by linarith) n
+    have hbern : 1 - (n : ℝ) * ε ≤ (1 - ε) ^ n := by
+      simpa [sub_eq_add_neg] using one_add_mul_le_pow (a := -ε) (by linarith) n
     have hstep1 : (1 - (n : ℝ) * ε) * x ≤ (1 - ε) ^ n * x :=
       mul_le_mul_of_nonneg_right hbern hxpos.le
     have hmul_ε : (n : ℝ) * ε * x ≤ (x - M) / 2 := by
@@ -457,39 +448,24 @@ theorem dividedDiff_zero (a c : ℂ) : dividedDiff a c 0 = 0 := by
 theorem dividedDiff_one (a c : ℂ) : dividedDiff a c 1 = 1 := by
   simp [dividedDiff]
 
+private theorem dividedDiff_eq_geom_sum₂ (a c : ℂ) (k : ℕ) :
+    dividedDiff a c k = ∑ j ∈ Finset.range k, c ^ j * a ^ (k - 1 - j) :=
+  Finset.sum_congr rfl fun _ _ => mul_comm _ _
+
 theorem dividedDiff_succ (a c : ℂ) (k : ℕ) :
     dividedDiff a c (k + 1) = a * dividedDiff a c k + c ^ k := by
-  unfold dividedDiff
-  rw [Finset.sum_range_succ, Finset.mul_sum]
-  simp only [Nat.add_sub_cancel, tsub_self, pow_zero, one_mul]
-  congr 1
-  refine Finset.sum_congr rfl fun j hj => ?_
-  have hjk : j < k := Finset.mem_range.mp hj
-  have hexp : k - j = (k - 1 - j) + 1 := by omega
-  rw [hexp, pow_succ', mul_assoc]
+  rw [dividedDiff_eq_geom_sum₂, dividedDiff_eq_geom_sum₂]
+  simpa [Nat.add_sub_cancel, add_comm] using geom_sum₂_succ_eq c a (n := k)
 
 theorem mul_dividedDiff (a c : ℂ) (k : ℕ) :
     (a - c) * dividedDiff a c k = a ^ k - c ^ k := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [dividedDiff_succ, mul_add, ← mul_assoc, mul_comm (a - c) a, mul_assoc, ih]
-    ring
+  rw [dividedDiff_eq_geom_sum₂, geom_sum₂_comm]
+  exact (Commute.all a c).mul_geom_sum₂ k
 
 theorem dividedDiff_comm (a b : ℂ) (k : ℕ) :
     dividedDiff a b k = dividedDiff b a k := by
-  unfold dividedDiff
-  refine Finset.sum_bij (fun j _ => k - 1 - j) ?_ ?_ ?_ ?_
-  · intro j hj; have := Finset.mem_range.mp hj; exact Finset.mem_range.mpr (by omega)
-  · intro i hi j hj _
-    have := Finset.mem_range.mp hi; have := Finset.mem_range.mp hj; omega
-  · intro j hj
-    have := Finset.mem_range.mp hj
-    exact ⟨k - 1 - j, Finset.mem_range.mpr (by omega), by omega⟩
-  · intro j hj
-    have := Finset.mem_range.mp hj
-    have hsub : k - 1 - (k - 1 - j) = j := by omega
-    rw [hsub, mul_comm]
+  rw [dividedDiff_eq_geom_sum₂, dividedDiff_eq_geom_sum₂]
+  exact geom_sum₂_comm b a k
 
 theorem norm_dividedDiff_le_mul {a c : ℂ} {ρ : ℝ} (ha : ‖a‖ ≤ ρ) (hc : ‖c‖ ≤ ρ) (k : ℕ) :
     ‖dividedDiff a c k‖ ≤ (k : ℝ) * ρ ^ (k - 1) := by

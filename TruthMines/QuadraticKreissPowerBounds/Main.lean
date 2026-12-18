@@ -747,25 +747,12 @@ theorem norm_pow_le_banach_quadratic
     · exact hdeg1 a ha_eq
     · by_cases hc_eq : A - c • (1 : E →L[ℂ] E) = 0
       · exact hdeg1 c hc_eq
-      · have hmem_spec : ∀ r s : ℂ,
-            (A - r • (1 : E →L[ℂ] E)) * (A - s • (1 : E →L[ℂ] E)) = 0 →
-            A - s • (1 : E →L[ℂ] E) ≠ 0 → ‖r‖ ≤ 1 := by
-          intro r s hfs hsne
-          have hex : ∃ x : E, (A - s • (1 : E →L[ℂ] E)) x ≠ 0 := by
-            by_contra hall
-            push Not at hall
-            exact hsne (ContinuousLinearMap.ext hall)
-          obtain ⟨x, hx⟩ := hex
-          have heig : A ((A - s • (1 : E →L[ℂ] E)) x) = r • ((A - s • (1 : E →L[ℂ] E)) x) := by
-            have h0 := congrArg (fun (L : E →L[ℂ] E) => L x) hfs
-            simp only [mul_apply_eq_comp, sub_apply, smul_apply, one_apply_eq_self, zero_apply] at h0
-            exact sub_eq_zero.mp h0
-          exact norm_le_one_of_mem_spectrum_of_isKreissBounded hA
-            (TruthMines.Core.mem_spectrum_of_eigenvector A hx heig)
-        have ha_le1 : ‖a‖ ≤ 1 := hmem_spec a c hfac hc_eq
+      · have ha_le1 : ‖a‖ ≤ 1 :=
+          norm_le_one_of_mul_eq_zero_of_isKreissBounded hA hfac hc_eq
         have hfac_sw : (A - c • (1 : E →L[ℂ] E)) * (A - a • (1 : E →L[ℂ] E)) = 0 := by
           rw [linear_factor_comm A c a, hfac]
-        have hc_le1 : ‖c‖ ≤ 1 := hmem_spec c a hfac_sw ha_eq
+        have hc_le1 : ‖c‖ ≤ 1 :=
+          norm_le_one_of_mul_eq_zero_of_isKreissBounded hA hfac_sw ha_eq
         have hord : ∃ a₀ c₀ : ℂ, ‖c₀‖ ≤ ‖a₀‖ ∧ ‖a₀‖ ≤ 1 ∧
             (A - a₀ • (1 : E →L[ℂ] E)) * (A - c₀ • (1 : E →L[ℂ] E)) = 0 := by
           rcases le_total ‖c‖ ‖a‖ with hle | hle
