@@ -1,3 +1,4 @@
+import Mathlib.Analysis.Complex.ExponentialBounds
 import TruthMines.ArbitraryNormQuadraticKreiss.QuadraticSharpBanach
 
 /-!
@@ -22,7 +23,7 @@ Spijker 1991):
 set_option autoImplicit false
 
 open scoped ENNReal
-open TruthMines.QuadraticKreissPowerBounds
+open TruthMines.Core.OperatorTheory.Kreiss
 
 namespace TruthMines.ArbitraryNormQuadraticKreiss
 
@@ -30,21 +31,9 @@ namespace TruthMines.ArbitraryNormQuadraticKreiss
 ranging over all two-dimensional complex normed spaces `E : Type`, the universal Kreiss multiplier
 supremum `arbitraryNormKreissConstant 2` equals `4`. -/
 theorem arbitraryNormKreissConstant_two :
-    arbitraryNormKreissConstant 2 = (4 : ℝ≥0∞) := by
-  apply le_antisymm
-  · refine iSup_le fun E => iSup_le fun ng => iSup_le fun ns =>
-      iSup_le fun fd => iSup_le fun hdim => ?_
-    exact (@normKreissMultiplier_eq_four_of_finrank_eq_two E ng ns fd hdim).le
-  · let E₀ : Type := EuclideanSpace ℂ (Fin 2)
-    have hdim₀ : Module.finrank ℂ E₀ = 2 := by simp [E₀]
-    have heq₀ : normKreissMultiplier E₀ = (4 : ℝ≥0∞) :=
-      normKreissMultiplier_eq_four_of_finrank_eq_two hdim₀
-    rw [← heq₀]
-    exact le_iSup_of_le E₀ <|
-      le_iSup_of_le inferInstance <|
-        le_iSup_of_le inferInstance <|
-          le_iSup_of_le inferInstance <|
-            le_iSup_of_le hdim₀ le_rfl
+    arbitraryNormKreissConstant 2 = (4 : ℝ≥0∞) :=
+  arbitraryNormKreissConstant_eq_of_normKreissMultiplier_eq 2 (4 : ℝ≥0∞) fun _ _ _ _ hdim =>
+    normKreissMultiplier_eq_four_of_finrank_eq_two hdim
 
 /-- **Strict improvement over Spijker's 1991 arbitrary-norm bound at `N = 2`**:
 `arbitraryNormKreissConstant 2 = 4 < 2e`. -/
@@ -52,7 +41,7 @@ theorem arbitraryNormKreissConstant_two_lt_spijker :
     arbitraryNormKreissConstant 2 < ENNReal.ofReal (2 * Real.exp 1) := by
   rw [arbitraryNormKreissConstant_two]
   have h4 : (4 : ℝ≥0∞) = ENNReal.ofReal 4 := by norm_num
-  have hlt : (4 : ℝ) < 2 * Real.exp 1 := by linarith [five_lt_two_mul_exp_one]
+  have hlt : (4 : ℝ) < 2 * Real.exp 1 := by linarith [Real.exp_one_gt_d9]
   rw [h4]
   exact (ENNReal.ofReal_lt_ofReal_iff (by linarith)).mpr hlt
 

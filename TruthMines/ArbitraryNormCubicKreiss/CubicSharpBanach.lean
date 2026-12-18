@@ -27,7 +27,7 @@ constant problem originating from LeVeque–Trefethen (*BIT* 24, 1984, 584–591
 set_option autoImplicit false
 
 open scoped BigOperators ENNReal
-open TruthMines.QuadraticKreissPowerBounds
+open TruthMines.Core.OperatorTheory.Kreiss
 open TruthMines.ArbitraryNormQuadraticKreiss
 
 namespace TruthMines.ArbitraryNormCubicKreiss
@@ -220,38 +220,6 @@ private theorem cubic_factor_swap13 {E : Type*} [NormedAddCommGroup E] [NormedSp
       (A - c • (1 : E →L[ℂ] E)) * (A - b • (1 : E →L[ℂ] E)) * (A - a • (1 : E →L[ℂ] E)) := by
   rw [cubic_factor_swap23 A a b c, cubic_factor_swap12 A a c b, cubic_factor_swap23 A c a b]
 
-private theorem le_of_mul_pow_le_for_Ioo_cubic {x M : ℝ} (k : ℕ) (hM : 0 ≤ M)
-    (h : ∀ η : ℝ, 0 < η → η < 1 → η ^ k * x ≤ M) : x ≤ M := by
-  by_contra hgt
-  push Not at hgt
-  have hxpos : 0 < x := by linarith
-  rcases k with _ | m
-  · have hhalf := h (1 / 2) (by norm_num) (by norm_num)
-    simp only [pow_zero, one_mul] at hhalf; linarith
-  · set n : ℕ := m + 1
-    have hn_pos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast Nat.succ_pos m
-    set ε : ℝ := min (1 / 2) ((x - M) / (2 * (n : ℝ) * x))
-    have hε_pos : 0 < ε := lt_min (by norm_num) (div_pos (by linarith) (by positivity))
-    have hε_le_half : ε ≤ 1 / 2 := min_le_left _ _
-    have hε_le_rhs : ε ≤ (x - M) / (2 * (n : ℝ) * x) := min_le_right _ _
-    have hbound := h (1 - ε) (by linarith) (by linarith)
-    have hbern' : 1 - (n : ℝ) * ε ≤ (1 - ε) ^ n := by
-      clear hbound hε_le_rhs hn_pos h
-      induction n with
-      | zero => simp
-      | succ j ih =>
-        rw [pow_succ, Nat.cast_add, Nat.cast_one]
-        have hj := mul_le_mul_of_nonneg_right ih (by linarith : 0 ≤ 1 - ε)
-        have hnn : 0 ≤ (j : ℝ) * ε ^ 2 := by positivity
-        linarith [show (1 - (j : ℝ) * ε) * (1 - ε) = 1 - ((j : ℝ) + 1) * ε + (j : ℝ) * ε ^ 2 by ring]
-    have hstep1 : (1 - (n : ℝ) * ε) * x ≤ (1 - ε) ^ n * x :=
-      mul_le_mul_of_nonneg_right hbern' hxpos.le
-    have hmul_ε : (n : ℝ) * ε * x ≤ (x - M) / 2 := by
-      have hden : 0 < 2 * (n : ℝ) * x := by positivity
-      have h1 : ε * (2 * (n : ℝ) * x) ≤ x - M := (le_div_iff₀ hden).mp hε_le_rhs
-      linarith
-    linarith
-
 /-- Normalized strict-disk reduction (`a = (ρ : ℂ)`, `0 < ρ < 1`, `‖b‖ ≤ ρ`, `‖c‖ ≤ ρ`,
 `c.im ≤ 0`, `‖a - b‖ ≤ ‖a - c‖`, `3 ≤ k`), combining `norm_pow_le_of_large_u` for `28 ≤ u` with
 `BoundedCubicResolventCoverHolds` for `u < 28`. -/
@@ -399,21 +367,8 @@ theorem norm_pow_le_twentySeven_div_four_mul_banach_cubic
                 (A - t • (1 : E →L[ℂ] E)) = 0 →
               (A - s • (1 : E →L[ℂ] E)) * (A - t • (1 : E →L[ℂ] E)) ≠ 0 → ‖r‖ ≤ 1 := by
             intro r s t hfst hst_ne
-            have hex : ∃ x : E, ((A - s • (1 : E →L[ℂ] E)) * (A - t • (1 : E →L[ℂ] E))) x ≠ 0 := by
-              by_contra hall; push Not at hall
-              exact hst_ne (ContinuousLinearMap.ext hall)
-            obtain ⟨x, hx⟩ := hex
-            have heig : A (((A - s • (1 : E →L[ℂ] E)) * (A - t • (1 : E →L[ℂ] E))) x) =
-                r • (((A - s • (1 : E →L[ℂ] E)) * (A - t • (1 : E →L[ℂ] E))) x) := by
-              have hfst' : (A - r • (1 : E →L[ℂ] E)) *
-                  ((A - s • (1 : E →L[ℂ] E)) * (A - t • (1 : E →L[ℂ] E))) = 0 := by
-                rw [← mul_assoc]; exact hfst
-              have h0 := congrArg (fun (L : E →L[ℂ] E) => L x) hfst'
-              change A (((A - s • (1 : E →L[ℂ] E)) * (A - t • (1 : E →L[ℂ] E))) x) -
-                r • (((A - s • (1 : E →L[ℂ] E)) * (A - t • (1 : E →L[ℂ] E))) x) = 0 at h0
-              exact sub_eq_zero.mp h0
-            exact norm_le_one_of_mem_spectrum_of_isKreissBounded hA
-              (TruthMines.Core.mem_spectrum_of_eigenvector A hx heig)
+            rw [mul_assoc] at hfst
+            exact norm_le_one_of_mul_eq_zero_of_isKreissBounded hA hfst hst_ne
           have ha_le1 : ‖a‖ ≤ 1 := hmem_spec a b c hfac hbc0
           have hfac_bac : (A - b • (1 : E →L[ℂ] E)) * (A - a • (1 : E →L[ℂ] E)) *
               (A - c • (1 : E →L[ℂ] E)) = 0 := by
@@ -445,7 +400,7 @@ theorem norm_pow_le_twentySeven_div_four_mul_banach_cubic
             · refine ⟨a₁, c₁, b₁, hc₁, hb₁, ha₁_le1, hle, ?_⟩
               rw [← cubic_factor_swap23 A a₁ b₁ c₁]; exact hfac₁
           obtain ⟨a₀, b₀, c₀, hb₀, hc₀, ha₀_le1, habc₀, hfac₀⟩ := hord
-          refine le_of_mul_pow_le_for_Ioo_cubic (m + 3) (by positivity) fun η hη0 hη1 => ?_
+          refine le_of_mul_pow_le_for_Ioo (m + 3) (by positivity) fun η hη0 hη1 => ?_
           have hηA : IsKreissBounded ((η : ℂ) • A) K :=
             isKreissBounded_smul_of_mem_Ioo hη0 hη1 hA
           have hfac' : ((η : ℂ) • A - ((η : ℂ) * a₀) • (1 : E →L[ℂ] E)) *
@@ -487,34 +442,12 @@ theorem powerSup_div_kreissConstant_le_twentySeven_div_four_of_finrank_le_three
     (hdim : Module.finrank ℂ E ≤ 3) (A : E →L[ℂ] E) (hfin : kreissConstant A ≠ ⊤) :
     powerSup A / kreissConstant A ≤ (27 / 4 : ℝ≥0∞) := by
   have : CompleteSpace E := FiniteDimensional.complete ℂ E
-  by_cases hnt : Nontrivial E
-  · set K : ℝ := (kreissConstant A).toReal
-    have hA : IsKreissBounded A K := isKreissBounded_toReal hfin
-    have hK1 : 1 ≤ K := one_le_of_isKreissBounded hA
-    have hKpos : 0 < K := by linarith
-    have hcubic : IsAnnihilatedByCubic A :=
-      isAnnihilatedByCubic_of_finrank_le_three hdim A
-    have hKA_eq : kreissConstant A = ENNReal.ofReal K := (ENNReal.ofReal_toReal hfin).symm
-    have hpow_le : powerSup A ≤ ENNReal.ofReal ((27 / 4) * K) :=
-      iSup_le fun k => ENNReal.ofReal_le_ofReal
-        (norm_pow_le_twentySeven_div_four_mul_banach_cubic hCert hcubic hK1 hA k)
-    have h274 : ENNReal.ofReal (27 / 4 : ℝ) = (27 / 4 : ℝ≥0∞) := by
-      rw [ENNReal.ofReal_div_of_pos (by norm_num : (0 : ℝ) < 4)]
-      norm_num
-    calc powerSup A / kreissConstant A
-        ≤ ENNReal.ofReal ((27 / 4) * K) / ENNReal.ofReal K := by
-          rw [hKA_eq]; exact ENNReal.div_le_div_right hpow_le (ENNReal.ofReal K)
-      _ = ENNReal.ofReal (((27 / 4) * K) / K) := (ENNReal.ofReal_div_of_pos hKpos).symm
-      _ = ENNReal.ofReal (27 / 4 : ℝ) := by rw [mul_div_cancel_right₀ _ hKpos.ne']
-      _ = (27 / 4 : ℝ≥0∞) := h274
-  · rw [not_nontrivial_iff_subsingleton] at hnt
-    have hpow0 : powerSup A = 0 := by
-      unfold powerSup
-      refine le_antisymm (iSup_le fun k => ?_) bot_le
-      have h0 : A ^ k = 0 := Subsingleton.elim _ _
-      simp [h0]
-    rw [hpow0, ENNReal.zero_div]
-    exact bot_le
+  have hle := powerSup_div_kreissConstant_le_of_norm_pow_le (C := (27 / 4 : ℝ)) hfin
+    fun K hK1 hA k => norm_pow_le_twentySeven_div_four_mul_banach_cubic hCert
+      (isAnnihilatedByCubic_of_finrank_le_three hdim A) hK1 hA k
+  have h274 : ENNReal.ofReal (27 / 4 : ℝ) = (27 / 4 : ℝ≥0∞) := by
+    rw [ENNReal.ofReal_div_of_pos (by norm_num : (0 : ℝ) < 4)]; norm_num
+  rwa [h274] at hle
 
 /-- On any finite-dimensional complex normed space `E` with `Module.finrank ℂ E ≤ 3`,
 `normKreissMultiplier E ≤ 27 / 4`. -/
@@ -522,9 +455,14 @@ theorem normKreissMultiplier_le_twentySeven_div_four_of_finrank_le_three
     (hCert : BoundedCubicResolventCoverHolds)
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
     (hdim : Module.finrank ℂ E ≤ 3) :
-    normKreissMultiplier E ≤ (27 / 4 : ℝ≥0∞) :=
-  iSup_le fun A => iSup_le fun hfin =>
-    powerSup_div_kreissConstant_le_twentySeven_div_four_of_finrank_le_three hCert hdim A hfin
+    normKreissMultiplier E ≤ (27 / 4 : ℝ≥0∞) := by
+  have : CompleteSpace E := FiniteDimensional.complete ℂ E
+  have hle := normKreissMultiplier_le_of_norm_pow_le E (C := (27 / 4 : ℝ)) fun A K hK1 hA k =>
+    norm_pow_le_twentySeven_div_four_mul_banach_cubic hCert
+      (isAnnihilatedByCubic_of_finrank_le_three hdim A) hK1 hA k
+  have h274 : ENNReal.ofReal (27 / 4 : ℝ) = (27 / 4 : ℝ≥0∞) := by
+    rw [ENNReal.ofReal_div_of_pos (by norm_num : (0 : ℝ) < 4)]; norm_num
+  rwa [h274] at hle
 
 /-- **Exact three-dimensional arbitrary-norm Kreiss multiplier theorem (`C_{‖·‖}(E) = 27 / 4`)**: on
 every three-dimensional complex normed space `E`, the supremum `normKreissMultiplier E` equals

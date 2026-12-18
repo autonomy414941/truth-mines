@@ -15,7 +15,7 @@ degree at most `3` (`IsAnnihilatedByCubic`) and second-order divided differences
 set_option autoImplicit false
 
 open scoped BigOperators ENNReal
-open TruthMines.QuadraticKreissPowerBounds
+open TruthMines.Core.OperatorTheory.Kreiss
 open TruthMines.ArbitraryNormQuadraticKreiss
 
 namespace TruthMines.ArbitraryNormCubicKreiss
@@ -30,13 +30,7 @@ satisfies this condition via its characteristic polynomial. -/
 def IsAnnihilatedByCubic (A : E →L[ℂ] E) : Prop :=
   ∃ p : Polynomial ℂ, p ≠ 0 ∧ p.natDegree ≤ 3 ∧ Polynomial.aeval A p = 0
 
-/-- Linear factors `(A - r • 1)` and `(A - s • 1)` commute in `E →L[ℂ] E`. -/
-theorem linear_factor_comm (A : E →L[ℂ] E) (r s : ℂ) :
-    (A - r • (1 : E →L[ℂ] E)) * (A - s • (1 : E →L[ℂ] E)) =
-      (A - s • (1 : E →L[ℂ] E)) * (A - r • (1 : E →L[ℂ] E)) := by
-  simp only [mul_sub, sub_mul, smul_sub, smul_mul_assoc, mul_smul_comm,
-    one_mul, mul_one, smul_smul, mul_comm r s]
-  abel
+export TruthMines.Core.OperatorTheory.Kreiss (linear_factor_comm)
 
 /-- Over `ℂ`, being annihilated by a nonzero polynomial of degree at most `3` is equivalent to
 `(A - a • 1) * (A - b • 1) * (A - c • 1) = 0` for some `a, b, c : ℂ`. -/
@@ -141,20 +135,7 @@ end CubicAnnihilation
 
 section SecondDividedDiff
 
-theorem dividedDiff_comm (a b : ℂ) (k : ℕ) :
-    dividedDiff a b k = dividedDiff b a k := by
-  unfold dividedDiff
-  refine Finset.sum_bij (fun j _ => k - 1 - j) ?_ ?_ ?_ ?_
-  · intro j hj; have := Finset.mem_range.mp hj; exact Finset.mem_range.mpr (by omega)
-  · intro i hi j hj _
-    have := Finset.mem_range.mp hi; have := Finset.mem_range.mp hj; omega
-  · intro j hj
-    have := Finset.mem_range.mp hj
-    exact ⟨k - 1 - j, Finset.mem_range.mpr (by omega), by omega⟩
-  · intro j hj
-    have := Finset.mem_range.mp hj
-    have hsub : k - 1 - (k - 1 - j) = j := by omega
-    rw [hsub, mul_comm]
+export TruthMines.Core.OperatorTheory.Kreiss (dividedDiff_comm)
 
 /-- Second-order polynomial divided difference `[a, b, c; X^k] = ∑_{j < k} a^{k-1-j} [b, c; X^j]`,
 valid unconditionally for all `a, b, c : ℂ` (including confluent triples). -/

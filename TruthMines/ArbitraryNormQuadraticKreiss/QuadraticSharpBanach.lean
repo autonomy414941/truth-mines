@@ -2,7 +2,6 @@ import Mathlib.Analysis.Normed.Module.FiniteDimension
 import TruthMines.ArbitraryNormQuadraticKreiss.Defs
 import TruthMines.ArbitraryNormQuadraticKreiss.NilpotentLowerBounds
 import TruthMines.ArbitraryNormQuadraticKreiss.QuadraticSharpBanachCert
-import TruthMines.QuadraticKreissPowerBounds.ScalarBounds
 
 /-!
 # Sharp Arbitrary-Norm Quadratic Kreiss Theorem (`C(2) = 4`)
@@ -23,7 +22,7 @@ LeVeque–Trefethen (*BIT* 24, 1984, 584–591) and Spijker (*BIT* 31, 1991, 551
 set_option autoImplicit false
 
 open scoped BigOperators ENNReal
-open TruthMines.QuadraticKreissPowerBounds
+open TruthMines.Core.OperatorTheory.Kreiss
 
 namespace TruthMines.ArbitraryNormQuadraticKreiss
 
@@ -431,65 +430,6 @@ end AlgebraicIdentities
 
 section OperatorProbes
 
-private theorem quadratic_comm {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
-    (A : E →L[ℂ] E) (a c : ℂ) :
-    (A - c • (1 : E →L[ℂ] E)) * (A - a • (1 : E →L[ℂ] E)) =
-      (A - a • (1 : E →L[ℂ] E)) * (A - c • (1 : E →L[ℂ] E)) := by
-  ext x
-  simp only [mul_apply_eq_comp, sub_apply, smul_apply, one_apply_eq_self, map_sub, map_smul,
-    smul_sub, smul_smul, mul_comm c a]
-  abel
-
-private theorem pow_eq_smul_one_add_dividedDiff {E : Type*} [NormedAddCommGroup E]
-    [NormedSpace ℂ E] {A : E →L[ℂ] E} {a c : ℂ}
-    (hfac : (A - a • (1 : E →L[ℂ] E)) * (A - c • (1 : E →L[ℂ] E)) = 0) (n : ℕ) :
-    A ^ n = c ^ n • (1 : E →L[ℂ] E) + dividedDiff a c n • (A - c • (1 : E →L[ℂ] E)) := by
-  have hmul : A * (A - c • (1 : E →L[ℂ] E)) = a • (A - c • (1 : E →L[ℂ] E)) := by
-    have h1 : A * (A - c • (1 : E →L[ℂ] E)) - a • (A - c • (1 : E →L[ℂ] E)) = 0 := by
-      simpa [sub_mul, smul_mul_assoc, one_mul] using hfac
-    exact sub_eq_zero.mp h1
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [pow_succ', ih, mul_add, mul_smul_comm, mul_one, mul_smul_comm, hmul, smul_smul,
-      dividedDiff_succ, add_smul, pow_succ']
-    have hA : c ^ n • A = (c * c ^ n) • (1 : E →L[ℂ] E) + c ^ n • (A - c • (1 : E →L[ℂ] E)) := by
-      rw [smul_sub, smul_smul, mul_comm c (c ^ n), add_sub_cancel]
-    rw [hA, mul_comm (dividedDiff a c n) a]
-    abel
-
-private theorem sub_smul_eq_resolvent {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
-    {A : E →L[ℂ] E} {a c z : ℂ}
-    (hfac : (A - a • (1 : E →L[ℂ] E)) * (A - c • (1 : E →L[ℂ] E)) = 0)
-    (hz : z ∈ resolventSet ℂ A) :
-    A - c • (1 : E →L[ℂ] E) =
-      ((z - a) * (z - c)) • resolvent A z - (z - a) • (1 : E →L[ℂ] E) := by
-  have hident :
-      (algebraMap ℂ (E →L[ℂ] E) z - A) * (A - c • (1 : E →L[ℂ] E)) =
-        ((z - a) * (z - c)) • (1 : E →L[ℂ] E) -
-          (z - a) • (algebraMap ℂ (E →L[ℂ] E) z - A) := by
-    have h1 : algebraMap ℂ (E →L[ℂ] E) z - A =
-        (z - a) • (1 : E →L[ℂ] E) - (A - a • (1 : E →L[ℂ] E)) := by
-      rw [Algebra.algebraMap_eq_smul_one, sub_smul]
-      abel
-    rw [h1, sub_mul, hfac, sub_zero, smul_mul_assoc, one_mul, ← h1,
-      Algebra.algebraMap_eq_smul_one, mul_smul, smul_sub, smul_sub, sub_smul z c, smul_sub]
-    abel
-  have hmul := congrArg (resolvent A z * ·) hident
-  rw [← mul_assoc, TruthMines.Core.resolvent_mul_eq_one hz, one_mul, mul_sub, mul_smul_comm,
-    mul_one, mul_smul_comm, TruthMines.Core.resolvent_mul_eq_one hz] at hmul
-  exact hmul
-
-private theorem dividedDiff_sub_mul (a c : ℂ) :
-    ∀ n : ℕ, (a - c) * dividedDiff a c n = a ^ n - c ^ n
-  | 0 => by simp
-  | m + 1 => by
-      rw [dividedDiff_succ]
-      calc (a - c) * (a * dividedDiff a c m + c ^ m)
-          = a * ((a - c) * dividedDiff a c m) + (a - c) * c ^ m := by ring
-        _ = a * (a ^ m - c ^ m) + (a - c) * c ^ m := by rw [dividedDiff_sub_mul a c m]
-        _ = a ^ (m + 1) - c ^ (m + 1) := by rw [pow_succ', pow_succ']; ring
-
 /-- Two-ray spectral projection identity:
 `(a - c) • A ^ n = a ^ n • (A - c • 1) - c ^ n • (A - a • 1)`. -/
 private theorem sub_smul_pow_eq_two_ray {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
@@ -498,7 +438,7 @@ private theorem sub_smul_pow_eq_two_ray {E : Type*} [NormedAddCommGroup E] [Norm
     (a - c) • A ^ n =
       a ^ n • (A - c • (1 : E →L[ℂ] E)) - c ^ n • (A - a • (1 : E →L[ℂ] E)) := by
   rw [pow_eq_smul_one_add_dividedDiff hfac n, smul_add, smul_smul, smul_smul,
-    dividedDiff_sub_mul a c n]
+    mul_dividedDiff a c n]
   ext x
   simp only [add_apply, sub_apply, smul_apply, one_apply_eq_self, smul_sub, sub_smul, mul_smul]
   module
@@ -511,20 +451,10 @@ private theorem pow_eq_midpoint_add_dividedDiff {E : Type*} [NormedAddCommGroup 
     A ^ n = ((a ^ n + c ^ n) / 2) • (1 : E →L[ℂ] E) +
       dividedDiff a c n • (A - ((a + c) / 2) • (1 : E →L[ℂ] E)) := by
   have hfac_sw : (A - c • (1 : E →L[ℂ] E)) * (A - a • (1 : E →L[ℂ] E)) = 0 := by
-    rw [quadratic_comm, hfac]
+    rw [linear_factor_comm A c a, hfac]
   have h1 := pow_eq_smul_one_add_dividedDiff hfac n
   have h2 := pow_eq_smul_one_add_dividedDiff hfac_sw n
-  have hdd_symm : dividedDiff c a n = dividedDiff a c n := by
-    unfold dividedDiff
-    rw [← Finset.sum_range_reflect]
-    refine Finset.sum_congr rfl fun j hj => ?_
-    have hjn : j ≤ n - 1 := by
-      rcases n with _ | m
-      · simp at hj
-      · simp only [Finset.mem_range] at hj; omega
-    have hsub : n - 1 - (n - 1 - j) = j := by omega
-    rw [hsub, mul_comm]
-  rw [hdd_symm] at h2
+  rw [dividedDiff_comm c a n] at h2
   ext x
   have hx1 := congrArg (fun (L : E →L[ℂ] E) => L x) h1
   have hx2 := congrArg (fun (L : E →L[ℂ] E) => L x) h2
@@ -548,7 +478,7 @@ private theorem sub_midpoint_eq_resolvent {E : Type*} [NormedAddCommGroup E] [No
     A - ((a + c) / 2) • (1 : E →L[ℂ] E) =
       ((z - a) * (z - c)) • resolvent A z - (z - (a + c) / 2) • (1 : E →L[ℂ] E) := by
   have hfac_sw : (A - c • (1 : E →L[ℂ] E)) * (A - a • (1 : E →L[ℂ] E)) = 0 := by
-    rw [quadratic_comm, hfac]
+    rw [linear_factor_comm A c a, hfac]
   have h1 := sub_smul_eq_resolvent hfac hz
   have h2 := sub_smul_eq_resolvent hfac_sw hz
   rw [mul_comm (z - c) (z - a)] at h2
@@ -704,7 +634,7 @@ private theorem radial_c_probe_scaled {E : Type*} [NormedAddCommGroup E] [Normed
   have hres_le : ‖resolvent A z₂‖ ≤ K / s₂ := (le_div_iff₀ hs₂_pos).mpr (by linarith)
   have hid1 : ‖(1 : E →L[ℂ] E)‖ ≤ 1 := ContinuousLinearMap.norm_id_le
   have hfac_sw : (A - c • (1 : E →L[ℂ] E)) * (A - a • (1 : E →L[ℂ] E)) = 0 := by
-    rw [quadratic_comm, hfac]
+    rw [linear_factor_comm A c a, hfac]
   set zaScaled : ℝ := ((k : ℝ) / ρ) * ‖z₂ - a‖
   refine ⟨zaScaled, by positivity, ?_, ?_⟩
   · have hcos := norm_one_add_mul_sub_sq c a β
@@ -1267,7 +1197,7 @@ private theorem pow_le_of_midCS_bound {E : Type*} [NormedAddCommGroup E] [Normed
   set d : ℝ := (k : ℝ) * ‖a - c‖ / ρ
   set m : ℂ := (a + c) / 2
   have hdd_mul : (a - c) * dividedDiff a c k = a ^ k - c ^ k :=
-    dividedDiff_sub_mul a c k
+    mul_dividedDiff a c k
   have hpar_ak : ‖(a ^ k + c ^ k) / 2‖ ^ 2 + ((‖a - c‖ / 2) * ‖dividedDiff a c k‖) ^ 2 ≤
       (yaR ^ 2 + ycR ^ 2) / 2 := by
     have hp := complex_parallelogram_sq (a ^ k) (c ^ k)
@@ -2583,42 +2513,6 @@ end CertificateSoundness
 
 section MainQuadraticTheorems
 
-private theorem one_sub_mul_le_pow {ε : ℝ} (hε0 : 0 ≤ ε) (hε1 : ε ≤ 1) :
-    ∀ n : ℕ, 1 - (n : ℝ) * ε ≤ (1 - ε) ^ n
-  | 0 => by simp
-  | m + 1 => by
-      have ih := one_sub_mul_le_pow hε0 hε1 m
-      have hmul := mul_le_mul_of_nonneg_right ih (by linarith : 0 ≤ 1 - ε)
-      have hquad : 0 ≤ (m : ℝ) * ε ^ 2 := by positivity
-      calc 1 - ((m + 1 : ℕ) : ℝ) * ε
-          ≤ (1 - (m : ℝ) * ε) * (1 - ε) := by push_cast; linarith
-        _ ≤ (1 - ε) ^ m * (1 - ε) := hmul
-        _ = (1 - ε) ^ (m + 1) := by rw [pow_succ]
-
-private theorem le_of_mul_pow_le_for_Ioo {x M : ℝ} (k : ℕ) (hM : 0 ≤ M)
-    (h : ∀ η : ℝ, 0 < η → η < 1 → η ^ k * x ≤ M) : x ≤ M := by
-  by_contra hgt
-  push Not at hgt
-  have hxpos : 0 < x := by linarith
-  rcases k with _ | m
-  · have hhalf := h (1 / 2) (by norm_num) (by norm_num)
-    simp only [pow_zero, one_mul] at hhalf; linarith
-  · set n : ℕ := m + 1
-    have hn_pos : (0 : ℝ) < (n : ℝ) := by exact_mod_cast Nat.succ_pos m
-    set ε : ℝ := min (1 / 2) ((x - M) / (2 * (n : ℝ) * x))
-    have hε_pos : 0 < ε := lt_min (by norm_num) (div_pos (by linarith) (by positivity))
-    have hε_le_half : ε ≤ 1 / 2 := min_le_left _ _
-    have hε_le_rhs : ε ≤ (x - M) / (2 * (n : ℝ) * x) := min_le_right _ _
-    have hbound := h (1 - ε) (by linarith) (by linarith)
-    have hbern := one_sub_mul_le_pow hε_pos.le (by linarith) n
-    have hstep1 : (1 - (n : ℝ) * ε) * x ≤ (1 - ε) ^ n * x :=
-      mul_le_mul_of_nonneg_right hbern hxpos.le
-    have hmul_ε : (n : ℝ) * ε * x ≤ (x - M) / 2 := by
-      have hden : 0 < 2 * (n : ℝ) * x := by positivity
-      have h1 : ε * (2 * (n : ℝ) * x) ≤ x - M := (le_div_iff₀ hden).mp hε_le_rhs
-      linarith
-    linarith
-
 private theorem norm_pow_four_of_lt_one {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
     {A : E →L[ℂ] E} {a c : ℂ} {K : ℝ} {k : ℕ}
     (hfac : (A - a • (1 : E →L[ℂ] E)) * (A - c • (1 : E →L[ℂ] E)) = 0)
@@ -2712,24 +2606,12 @@ theorem norm_pow_le_four_mul_banach_quadratic
     · exact hdeg1 a ha_eq
     · by_cases hc_eq : A - c • (1 : E →L[ℂ] E) = 0
       · exact hdeg1 c hc_eq
-      · have hmem_spec : ∀ r s : ℂ,
-            (A - r • (1 : E →L[ℂ] E)) * (A - s • (1 : E →L[ℂ] E)) = 0 →
-            A - s • (1 : E →L[ℂ] E) ≠ 0 → ‖r‖ ≤ 1 := by
-          intro r s hfs hsne
-          have hex : ∃ x : E, (A - s • (1 : E →L[ℂ] E)) x ≠ 0 := by
-            by_contra hall; push Not at hall
-            exact hsne (ContinuousLinearMap.ext hall)
-          obtain ⟨x, hx⟩ := hex
-          have heig : A ((A - s • (1 : E →L[ℂ] E)) x) = r • ((A - s • (1 : E →L[ℂ] E)) x) := by
-            have h0 := congrArg (fun (L : E →L[ℂ] E) => L x) hfs
-            simp only [mul_apply_eq_comp, sub_apply, smul_apply, one_apply_eq_self, zero_apply] at h0
-            exact sub_eq_zero.mp h0
-          exact norm_le_one_of_mem_spectrum_of_isKreissBounded hA
-            (TruthMines.Core.mem_spectrum_of_eigenvector A hx heig)
-        have ha_le1 : ‖a‖ ≤ 1 := hmem_spec a c hfac hc_eq
+      · have ha_le1 : ‖a‖ ≤ 1 :=
+          norm_le_one_of_mul_eq_zero_of_isKreissBounded hA hfac hc_eq
         have hfac_sw : (A - c • (1 : E →L[ℂ] E)) * (A - a • (1 : E →L[ℂ] E)) = 0 := by
-          rw [quadratic_comm, hfac]
-        have hc_le1 : ‖c‖ ≤ 1 := hmem_spec c a hfac_sw ha_eq
+          rw [linear_factor_comm A c a, hfac]
+        have hc_le1 : ‖c‖ ≤ 1 :=
+          norm_le_one_of_mul_eq_zero_of_isKreissBounded hA hfac_sw ha_eq
         have hord : ∃ a₀ c₀ : ℂ, ‖c₀‖ ≤ ‖a₀‖ ∧ ‖a₀‖ ≤ 1 ∧
             (A - a₀ • (1 : E →L[ℂ] E)) * (A - c₀ • (1 : E →L[ℂ] E)) = 0 := by
           rcases le_total ‖c‖ ‖a‖ with hle | hle
@@ -2762,39 +2644,23 @@ theorem powerSup_div_kreissConstant_le_four_of_finrank_le_two
     (hdim : Module.finrank ℂ E ≤ 2) (A : E →L[ℂ] E) (hfin : kreissConstant A ≠ ⊤) :
     powerSup A / kreissConstant A ≤ (4 : ℝ≥0∞) := by
   have : CompleteSpace E := FiniteDimensional.complete ℂ E
-  by_cases hnt : Nontrivial E
-  · set K : ℝ := (kreissConstant A).toReal
-    have hA : IsKreissBounded A K := isKreissBounded_toReal hfin
-    have hK1 : 1 ≤ K := one_le_of_isKreissBounded hA
-    have hKpos : 0 < K := by linarith
-    have hquad : IsAnnihilatedByQuadratic A :=
-      isAnnihilatedByQuadratic_of_finrank_le_two hdim A
-    have hKA_eq : kreissConstant A = ENNReal.ofReal K := (ENNReal.ofReal_toReal hfin).symm
-    have hpow_le : powerSup A ≤ ENNReal.ofReal (4 * K) :=
-      iSup_le fun k => ENNReal.ofReal_le_ofReal (norm_pow_le_four_mul_banach_quadratic hquad hK1 hA k)
-    have h4 : ENNReal.ofReal 4 = (4 : ℝ≥0∞) := by norm_num
-    calc powerSup A / kreissConstant A
-        ≤ ENNReal.ofReal (4 * K) / ENNReal.ofReal K := by
-          rw [hKA_eq]; exact ENNReal.div_le_div_right hpow_le (ENNReal.ofReal K)
-      _ = ENNReal.ofReal ((4 * K) / K) := (ENNReal.ofReal_div_of_pos hKpos).symm
-      _ = ENNReal.ofReal 4 := by rw [mul_div_cancel_right₀ _ hKpos.ne']
-      _ = (4 : ℝ≥0∞) := h4
-  · rw [not_nontrivial_iff_subsingleton] at hnt
-    have hpow0 : powerSup A = 0 := by
-      unfold powerSup
-      refine le_antisymm (iSup_le fun k => ?_) bot_le
-      have h0 : A ^ k = 0 := Subsingleton.elim _ _
-      simp [h0]
-    rw [hpow0, ENNReal.zero_div]
-    exact bot_le
+  have hle := powerSup_div_kreissConstant_le_of_norm_pow_le (C := 4) hfin fun K hK1 hA k =>
+    norm_pow_le_four_mul_banach_quadratic (isAnnihilatedByQuadratic_of_finrank_le_two hdim A)
+      hK1 hA k
+  have h4 : ENNReal.ofReal 4 = (4 : ℝ≥0∞) := by norm_num
+  rwa [h4] at hle
 
 /-- On any complex normed space `E` of dimension at most `2`, `normKreissMultiplier E ≤ 4`. -/
 theorem normKreissMultiplier_le_four_of_finrank_le_two
     {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [FiniteDimensional ℂ E]
     (hdim : Module.finrank ℂ E ≤ 2) :
-    normKreissMultiplier E ≤ (4 : ℝ≥0∞) :=
-  iSup_le fun A => iSup_le fun hfin =>
-    powerSup_div_kreissConstant_le_four_of_finrank_le_two hdim A hfin
+    normKreissMultiplier E ≤ (4 : ℝ≥0∞) := by
+  have : CompleteSpace E := FiniteDimensional.complete ℂ E
+  have hle := normKreissMultiplier_le_of_norm_pow_le E (C := 4) fun A K hK1 hA k =>
+    norm_pow_le_four_mul_banach_quadratic (isAnnihilatedByQuadratic_of_finrank_le_two hdim A)
+      hK1 hA k
+  have h4 : ENNReal.ofReal 4 = (4 : ℝ≥0∞) := by norm_num
+  rwa [h4] at hle
 
 /-- **Exact two-dimensional arbitrary-norm Kreiss multiplier theorem (`C_{‖·‖}(E) = 4`)**: on every
 two-dimensional complex normed space `E`, the supremum `normKreissMultiplier E` equals `4`. -/

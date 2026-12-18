@@ -1,6 +1,5 @@
 import Mathlib.Analysis.Complex.CauchyIntegral
-import TruthMines.QuadraticKreissPowerBounds.Defs
-import TruthMines.QuadraticKreissPowerBounds.FirstPower
+import TruthMines.Core.OperatorTheory.Kreiss
 
 /-!
 # Universal Banach Second-Power Kreiss Bound (`‖A ^ 2‖ ≤ (27 / 4) * K`)
@@ -13,7 +12,7 @@ satisfying `IsKreissBounded A K` with `1 ≤ K` satisfies `‖A ^ 2‖ ≤ (27 /
 set_option autoImplicit false
 
 open scoped Real
-open TruthMines.QuadraticKreissPowerBounds
+open TruthMines.Core.OperatorTheory.Kreiss
 
 namespace TruthMines.ArbitraryNormCubicKreiss
 

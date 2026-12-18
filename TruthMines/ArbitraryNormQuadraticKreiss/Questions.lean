@@ -25,7 +25,7 @@ instantiates `Type 0` so that it lives in `Prop` with no universe parameters.
 set_option autoImplicit false
 
 open scoped ENNReal
-open TruthMines.QuadraticKreissPowerBounds
+open TruthMines.Core.OperatorTheory.Kreiss
 
 namespace TruthMines.ArbitraryNormQuadraticKreiss
 
