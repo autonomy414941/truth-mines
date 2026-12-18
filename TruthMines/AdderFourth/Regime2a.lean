@@ -1149,6 +1149,17 @@ private theorem mem_scale' {a : IAff} {t x : ℝ} (num den : ℤ) (ht0 : 0 ≤ t
 private theorem mem_eq {a : IAff} {t x y : ℝ} (h : a.Mem t x) (heq : x = y) : a.Mem t y :=
   heq ▸ h
 
+private theorem int_cast_nonneg' {z : ℤ} (h : 0 ≤ z) : (0 : ℝ) ≤ (z : ℝ) := by
+  exact_mod_cast h
+
+private theorem sos_int_cast {c0 p01 b3 c41 s b1 c2 : ℤ}
+    (h : c0 * (p01 * (b3 * b3)) + c41 * s * (p01 * (b1 * b1)) ≤
+      4 * c41 * c0 * c2 * s * s) :
+    (c0 : ℝ) * ((p01 : ℝ) * ((b3 : ℝ) * (b3 : ℝ))) +
+    (c41 : ℝ) * (s : ℝ) * ((p01 : ℝ) * ((b1 : ℝ) * (b1 : ℝ))) ≤
+    4 * (c41 : ℝ) * (c0 : ℝ) * (c2 : ℝ) * (s : ℝ) * (s : ℝ) := by
+  exact_mod_cast h
+
 set_option maxHeartbeats 2400000 in
 /-- Soundness of `checkStep k = true` for any `v : Param` with `v.b = (k + t) / 300`, `t ∈ [0, 1]`. -/
 theorem bounded_of_checkStep (v : Param) (k : ℕ) (t : ℝ)
@@ -1565,8 +1576,7 @@ theorem bounded_of_checkStep (v : Param) (k : ℕ) (t : ℝ)
         (c0NumZ : ℝ) * ((p01A.hi : ℝ) * ((B3rNumZ : ℝ) * (B3rNumZ : ℝ))) +
         (c4_1A.lo : ℝ) * S * ((p01A.hi : ℝ) * ((B1rNumZ : ℝ) * (B1rNumZ : ℝ))) ≤
         4 * (c4_1A.lo : ℝ) * (c0NumZ : ℝ) * (c2NumZ : ℝ) * S * S := by
-      simp only [S]
-      exact_mod_cast hSOS_int'
+      simpa only [S] using sos_int_cast hSOS_int'
     have hS7 : 0 < S ^ 7 := pow_pos hS 7
     have hdiv := div_le_div_of_nonneg_right hcast hS7.le
     refine le_trans (le_of_eq ?_) (hdiv.trans_eq ?_)
@@ -1583,8 +1593,8 @@ theorem bounded_of_checkStep (v : Param) (k : ℕ) (t : ℝ)
     ⟨hE3r_le, hM3r_le⟩ ⟨hE5r_le, hM5a_le, hM5b_le⟩
     hc4_0_nn ⟨hc4_1_pos, hc4_1_le⟩ ⟨hc0_pos, hc0_le⟩ hc2_le
     hB3r_le hB1r_le hp01_le
-    (div_nonneg (Int.cast_nonneg.mpr hB3nn') (sq_nonneg S))
-    (div_nonneg (Int.cast_nonneg.mpr hB1nn') (sq_nonneg S))
+    (div_nonneg (int_cast_nonneg' hB3nn') (sq_nonneg S))
+    (div_nonneg (int_cast_nonneg' hB1nn') (sq_nonneg S))
     hSOS_R, hm4_pos, hp0_pos.le⟩
 
 /-- For any `v : Param` with `v.b ∈ [11/50, 1/3]`, `v.kernel3.Bounded v.a v.C`. -/
