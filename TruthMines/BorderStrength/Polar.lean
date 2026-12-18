@@ -1,4 +1,4 @@
-import TruthMines.BorderStrength.Pairing
+import TruthMines.Core.Algebra.PolynomialStrength
 import Mathlib.Tactic.Ring
 
 /-!
@@ -7,7 +7,7 @@ The mixed terms disappear when the first argument pairs to zero with
 both arguments from the second group.
 -/
 
-open Module
+open Module TruthMines.Core.Algebra.PolynomialStrength
 
 namespace TruthMines.BorderStrength
 
@@ -27,7 +27,7 @@ theorem even (F : Map₂ K V B) (hs : ∀ x y, F x y = F y x) (x y : V) :
     norm F (x+y) + norm F (x-y) =
       2 * norm F x + 2 * norm F y + 4 * mixed F x y := by
   simp only [norm,mixed,map_add,map_sub,LinearMap.add_apply,LinearMap.sub_apply,
-    hs y x,symm (F y y) (F x x)]
+    hs y x,pair_symm (F y y) (F x x)]
   ring
 
 def cross {X Y : Type} [Add X] [Add Y] (q : X → Y → K) (a x : X) (u y : Y) :=

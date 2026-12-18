@@ -3,7 +3,7 @@ import TruthMines.InseparableSlice.Factors
 /-! Over an extension containing a square root r of t, replace u by u+r.
 Apply the tensor product of these involutions to each of the three legs. -/
 
-open Matrix Finset
+open Matrix Finset TruthMines.Core.Algebra.TensorStrength
 
 namespace TruthMines.InseparableSlice
 

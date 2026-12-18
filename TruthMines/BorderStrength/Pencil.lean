@@ -5,7 +5,7 @@ The four-term degeneration of Ballico, Bik, Oneto and Ventura, applied
 simultaneously to all blocks with the same parameter and auxiliary variables.
 -/
 
-open Finset MvPolynomial
+open Finset MvPolynomial TruthMines.Core.Algebra.PolynomialStrength.Quartic
 
 namespace TruthMines.BorderStrength
 

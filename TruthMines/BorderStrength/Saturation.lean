@@ -4,7 +4,7 @@ import Mathlib.Tactic.LinearCombination
 /-! Equality in the first orthogonality bound is impossible if the
 all-ones specialization gives a nonsingular diagonal quadric. -/
 
-open Finset Module
+open Finset Module TruthMines.Core.Algebra.PolynomialStrength
 
 namespace TruthMines.BorderStrength
 
@@ -17,7 +17,7 @@ theorem odd (F : Map₂ K V B) (hs : ∀ x y, F x y = F y x) (x y : V) :
     norm F (x+y) - norm F (x-y) =
       8 * (pair B K (F x x) (F x y) + pair B K (F y y) (F x y)) := by
   simp only [norm,map_add,map_sub,LinearMap.add_apply,LinearMap.sub_apply,
-    hs y x,symm (F x y) (F x x),symm (F x y) (F y y)]
+    hs y x,pair_symm (F x y) (F x x),pair_symm (F x y) (F y y)]
   ring
 
 theorem odd_zero [CharZero K] (F : Map₂ K V B) (hs : ∀ x y, F x y = F y x) (x y : V)
@@ -38,7 +38,7 @@ theorem saturated (U W : Submodule K (Hyper B K))
     {z : Hyper B K} (hz : ∀ b ∈ W, pair B K b z = 0) : z ∈ U := by
   have he : U ≤ (pair B K).orthogonal W :=
     fun a ha => LinearMap.BilinForm.mem_orthogonal_iff.mpr fun b hb =>
-      (symm _ _).trans (h a ha b hb)
+      (pair_symm _ _).trans (h a ha b hb)
   have heq : U = (pair B K).orthogonal W := by
     apply Submodule.eq_of_le_of_finrank_le he
     rw [LinearMap.BilinForm.finrank_orthogonal (nondegenerate B K),dimension]

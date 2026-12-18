@@ -4,7 +4,7 @@ import TruthMines.InseparableSlice.Anisotropic
 /-! A contraction followed by a fixed coordinate permutation is a sum
 of commuting multiplication operators with scalar squares. -/
 
-open Matrix Finset
+open Matrix Finset TruthMines.Core.Algebra.TensorStrength
 
 namespace TruthMines.InseparableSlice
 

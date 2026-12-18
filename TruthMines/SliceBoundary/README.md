@@ -55,9 +55,8 @@ by using arbitrarily long finite lists of independent variables.
    most $Dc/m\le3c$. Choose the level separately on each leg. The
    expansion of the trilinear form on lifted vectors has degree at most
    $3(m-1)<D$, so its top coefficient vanishes. This coefficient is
-   exactly the form on the three selected leading vectors. See
-   [Filtration](Filtration.lean), [Lift](Lift.lean),
-   [Expansion](Expansion.lean) and [Simple](Simple.lean).
+   exactly the form on the three selected leading vectors (`lift_space`
+   and `top_term` in [Core/Algebra/TensorStrength.lean](../Core/Algebra/TensorStrength.lean)).
 2. **Finite sets of coefficients.** Only finitely many basis entries
    of a minimizing cover are needed. A common $p^e$ power sends them
    into a finite separable extension with a primitive element $z$.
@@ -65,8 +64,9 @@ by using arbitrarily long finite lists of independent variables.
    $p^e$ powers of the resulting field contain $K$, and hence $K(z)$.
    Frobenius injectivity puts the original entries in this tower.
    Iterating the leading coefficient estimate at most $r+1$ times
-   proves the bound. See [Witness](Witness.lean), [Tower](Tower.lean),
-   [Primitive](Primitive.lean) and [Generators](Generators.lean).
+   proves the bound (`bounded_generators` in
+   [Core/Algebra/TensorStrength.lean](../Core/Algebra/TensorStrength.lean) and
+   `generators` in [Core/FieldTheory/InseparableGeneration.lean](../Core/FieldTheory/InseparableGeneration.lean)).
 3. **Necessity in characteristic two.** When no finite list generates
    over the squares, any finite list lies in a proper subfield containing
    the squares. Choose a new element outside that subfield. A relation

@@ -1,9 +1,12 @@
-import TruthMines.CubicStrength.Products
+import TruthMines.Core.Algebra.TensorStrength
+import TruthMines.Core.Algebra.PolynomialStrength
 import Mathlib.RingTheory.MvPolynomial.Homogeneous
 
 /-! Cubic polynomials and the product definition of their strength. -/
 
-open Finset Module MvPolynomial TruthMines.Core.Algebra.TensorStrength
+open Finset Module MvPolynomial
+  TruthMines.Core.Algebra.TensorStrength
+  TruthMines.Core.Algebra.PolynomialStrength
 
 namespace TruthMines.CubicStrength
 
@@ -18,19 +21,6 @@ def Splits (P : MvPolynomial ι K) (r : ℕ) : Prop :=
 
 /-- Used on homogeneous cubics. -/
 def strength (P : MvPolynomial ι K) : ℕ := sInf {r | Splits P r}
-
-theorem peel {n : ℕ} (a : ι →₀ ℕ) (h : a.degree = n+1) :
-    ∃ (i : ι) (b : ι →₀ ℕ), a = b + Finsupp.single i 1 ∧ b.degree = n := by
-  have hh : ∃ i, 1 ≤ a i := by
-    by_contra! hn
-    have hz : a = 0 := by ext i; simp; have := hn i; omega
-    simp [hz] at h
-  obtain ⟨i,hi⟩ := hh
-  have he := tsub_add_cancel_of_le (Finsupp.single_le_iff.mpr hi)
-  refine ⟨i,_,he.symm,?_⟩
-  have hd := congrArg Finsupp.degree he
-  rw [map_add, Finsupp.degree_single, h] at hd
-  exact Nat.succ.inj hd
 
 theorem cubic_induction {P : MvPolynomial ι K} (h : P.IsHomogeneous 3)
     {q : MvPolynomial ι K → Prop} (zero : q 0)

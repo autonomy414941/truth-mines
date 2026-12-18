@@ -5,7 +5,7 @@ import TruthMines.BorderStrength.Polar
 translating the first argument of the mixed expression along the auxiliary
 variables has no effect when the second argument is purely auxiliary. -/
 
-open Finset
+open Finset TruthMines.Core.Algebra.PolynomialStrength
 
 namespace TruthMines.BorderStrength
 

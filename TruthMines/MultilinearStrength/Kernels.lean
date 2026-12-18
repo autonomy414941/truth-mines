@@ -5,7 +5,7 @@ import TruthMines.MultilinearStrength.Mix
 projection of the mixed output with the same six-dimensional quotient. -/
 
 namespace TruthMines.MultilinearStrength
-open Module LinearMap BorderStrength
+open Module LinearMap TruthMines.Core.Algebra.PolynomialStrength
 noncomputable section
 
 variable {K : Type} [Field K]

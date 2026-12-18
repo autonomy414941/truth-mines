@@ -1,11 +1,11 @@
 import TruthMines.CubicStrength.Equations
-import TruthMines.SliceBoundary.Tower
+import TruthMines.Core.Algebra.TensorStrength
 import TruthMines.Core.FieldTheory.InseparableGeneration
 
 /-! A diagonal version of slice descent. All three inputs use the same lift
 so one need only know vanishing of the cubic on the chosen subspace. -/
 
-open Finset Module MvPolynomial IntermediateField TruthMines.SliceBoundary
+open Finset Module MvPolynomial IntermediateField
 open TruthMines.Core.Algebra.TensorStrength TruthMines.Core.FieldTheory.InseparableGeneration
 
 namespace TruthMines.CubicStrength

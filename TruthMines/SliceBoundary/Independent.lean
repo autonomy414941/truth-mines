@@ -1,10 +1,10 @@
-import TruthMines.SliceBoundary.Generators
+import TruthMines.Core.FieldTheory.InseparableGeneration
 import TruthMines.InseparableSlice.Nonsingular
 
 /-! A field with no finite generators over the squares has arbitrarily
 long lists of independent squarefree monomials. -/
 
-open TruthMines.InseparableSlice
+open TruthMines.InseparableSlice TruthMines.Core.FieldTheory.InseparableGeneration
 
 namespace TruthMines.SliceBoundary
 

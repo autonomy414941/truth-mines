@@ -147,6 +147,6 @@ and [Lower](Lower.lean).
 into the cover used above. [Coordinates](Coordinates.lean) and
 [Evaluation](Evaluation.lean) connect the table of basis entries with
 the [multilinear polynomial](../Core/Algebra/PartitionRank.lean) on
-the direct sum of the four coordinate spaces. The strength in
-[Quartic](../BorderStrength/Quartic.lean) allows both homogeneous degree
+the direct sum of the four coordinate spaces. The quartic strength `Quartic.strength` in
+[Core/Algebra/PolynomialStrength.lean](../Core/Algebra/PolynomialStrength.lean) allows both homogeneous degree
 splits $1+3$ and $2+2$, with no block constraint.

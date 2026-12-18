@@ -3,7 +3,7 @@ import TruthMines.MultilinearStrength.Generic
 /-! Orthogonality estimates for the skew matrices and the balanced flattening. -/
 
 namespace TruthMines.MultilinearStrength
-open Module LinearMap Finset BorderStrength
+open Module LinearMap Finset TruthMines.Core.Algebra.PolynomialStrength
 noncomputable section
 
 variable {K A I : Type} [Field K] [AddCommGroup A] [Module K A] [Fintype I]
@@ -73,7 +73,7 @@ theorem pairing_nd (K : Type) [Field K] : (pairing K).Nondegenerate := by
     · simpa [pairing] using hx (v,0)
     · simpa [pairing] using hx (0,v)
   exact ⟨h,fun y hy => h _ fun x => by
-    rw [show pairing K y x = pairing K x y by simp [pairing,BorderStrength.symm]]
+    rw [show pairing K y x = pairing K x y by simp [pairing,pair_symm]]
     exact hy x⟩
 
 end

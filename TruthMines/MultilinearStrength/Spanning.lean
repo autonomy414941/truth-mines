@@ -4,7 +4,7 @@ import TruthMines.MultilinearStrength.Samples
 wedging with arbitrary partners. One nonzero vector generates three. -/
 
 namespace TruthMines.MultilinearStrength
-open Module LinearMap Finset BorderStrength
+open Module LinearMap Finset TruthMines.Core.Algebra.PolynomialStrength
 noncomputable section
 
 abbrev Triple (A : Type) := Fin 3 → A
@@ -39,7 +39,7 @@ theorem collect_full (x : Triple (Four K)) (h : 3 ≤ finrank K (generated x)) :
       apply mem_ker.mpr
       funext i
       rw [← dot_unit (skew v (x j)) i,skew_spec]
-      exact (BorderStrength.symm v _).trans
+      exact (pair_symm v _).trans
         (LinearMap.BilinForm.mem_orthogonal_iff.mp hv _ (collect_mem x j _))
     have hi := Submodule.finrank_mono hu
     have hd := finrank_range_add_finrank_ker (skew v)

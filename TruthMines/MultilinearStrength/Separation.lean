@@ -6,7 +6,7 @@ import Mathlib.Basic.Complex.Basic
 gap grows linearly already on direct sums of a fixed four-tensor. -/
 
 namespace TruthMines.MultilinearStrength
-open TruthMines.Core.Algebra BorderStrength
+open TruthMines.Core.Algebra TruthMines.Core.Algebra.PolynomialStrength.Quartic
 open TruthMines.Core.Algebra.PartitionRank (multilinear)
 noncomputable section
 

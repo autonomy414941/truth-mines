@@ -4,7 +4,7 @@ import TruthMines.MultilinearStrength.Kernels
 the matrix rank of the resulting contraction in the other two. -/
 
 namespace TruthMines.MultilinearStrength
-open Module LinearMap BorderStrength
+open Module LinearMap TruthMines.Core.Algebra.PolynomialStrength
 noncomputable section
 
 variable {K : Type} [Field K]

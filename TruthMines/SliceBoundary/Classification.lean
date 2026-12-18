@@ -1,10 +1,13 @@
-import TruthMines.SliceBoundary.Tower
+import TruthMines.Core.Algebra.TensorStrength
+import TruthMines.Core.FieldTheory.InseparableGeneration
 import TruthMines.SliceBoundary.Independent
 import TruthMines.InseparableSlice.Instability
 
 /-! Characteristic-two classification of trilinear slice-rank stability. -/
 
 open TruthMines.InseparableSlice
+  TruthMines.Core.Algebra.TensorStrength
+  TruthMines.Core.FieldTheory.InseparableGeneration
 
 namespace TruthMines.SliceBoundary
 

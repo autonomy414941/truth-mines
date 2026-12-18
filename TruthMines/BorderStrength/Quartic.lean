@@ -1,41 +1,18 @@
-import TruthMines.CubicStrength.Equations
+import TruthMines.Core.Algebra.PolynomialStrength
 import TruthMines.BorderStrength.Images
 
 /-!
-Strength of a quartic. Group factors by the two possible unordered degree
-splits, (1,3) and (2,2). All polynomial identities are coefficient identities.
+Two-group diagonal-quadric quartic forms `∑_i x_i^2 ∑_j w_{ij} y_j^2` and their `(2, 2)` strength
+upper bound via `TruthMines.Core.Algebra.PolynomialStrength.Quartic`.
 -/
 
-open Finset MvPolynomial
+open Finset MvPolynomial TruthMines.Core.Algebra.PolynomialStrength.Quartic
 
 namespace TruthMines.BorderStrength
 
 noncomputable section
 
-variable {V I J K : Type} [Field K]
-
-def Splits (P : MvPolynomial V K) (r : ℕ) : Prop :=
-  ∃ (A B : Type) (_ : Fintype A) (_ : Fintype B)
-      (L C : A → MvPolynomial V K) (Q R : B → MvPolynomial V K),
-    Fintype.card A + Fintype.card B ≤ r ∧
-    (∀ i, (L i).IsHomogeneous 1 ∧ (C i).IsHomogeneous 3) ∧
-    (∀ i, (Q i).IsHomogeneous 2 ∧ (R i).IsHomogeneous 2) ∧
-    P = (∑ i, L i * C i) + ∑ i, Q i * R i
-
-/-- Used on quartics with an exhibited decomposition. -/
-def strength (P : MvPolynomial V K) : ℕ := sInf {r | Splits P r}
-
-/-- Coefficientwise Zariski closure of the locus of strength at most r.
-An equation may use any finite set of monomial coefficients. -/
-def BorderAtMost (P : MvPolynomial V K) (r : ℕ) : Prop :=
-  ∀ f : MvPolynomial (V →₀ ℕ) K, (∀ Q : MvPolynomial V K,
-    Splits Q r → eval (fun a => Q.coeff a) f = 0) → eval (fun a => P.coeff a) f = 0
-
-theorem quadrics {B : Type} [Fintype B] (Q R : B → MvPolynomial V K)
-    (h : ∀ i, (Q i).IsHomogeneous 2 ∧ (R i).IsHomogeneous 2) :
-    Splits (∑ i, Q i * R i) (Fintype.card B) :=
-  ⟨Empty,B,inferInstance,inferInstance,Empty.elim,Empty.elim,Q,R,by simp,
-    fun i => isEmptyElim i,h,by simp⟩
+variable {I J K : Type} [Field K]
 
 abbrev Form (I J K : Type) [Field K] := MvPolynomial (I ⊕ J) K
 

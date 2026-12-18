@@ -26,11 +26,12 @@
 | [Algebra/IdealPte.lean](Algebra/IdealPte.lean) | MIT | Division-free Vieta–Newton power-sum identities for split monic polynomials (Prouhet–Tarry–Escott systems) |
 | [Algebra/MixedDifferences.lean](Algebra/MixedDifferences.lean) | MIT | Mixed differences and divisibility of integer linear functionals |
 | [Algebra/PartitionRank.lean](Algebra/PartitionRank.lean) | MIT | Coordinate higher-order tensor partition rank (`Tensor`, `Cut`, `Piece`, `rank`, `contract`), division-free ordered pivot elimination and cut avoidance (`solve`, `avoid`, `lower`), Lagrange extension-tower copies (`Copies`, `tower`, `block`), slotwise Leibniz derivatives, and partition extraction (`diff`, `recover`, `extract`, `multilinear`) |
+| [Algebra/PolynomialStrength.lean](Algebra/PolynomialStrength.lean) | MIT | Homogeneous monomial single-variable peeling and linear-form evaluation (`peel`, `eval_one`), split hyperbolic symmetric bilinear pairings and orthogonal dimension bounds (`Hyper`, `pair`, `pair_symm`, `nondegenerate`, `dimension`, `orthogonal_bound`), and quartic `(1, 3) + (2, 2)` polynomial strength and coefficientwise Zariski-closure border strength (`Quartic.Splits`, `Quartic.strength`, `Quartic.BorderAtMost`, `Quartic.quadrics`) |
 | [Algebra/Polynomial/Circuit.lean](Algebra/Polynomial/Circuit.lean) | Apache-2.0 | Algebraic matroid circuit equation for multivariate polynomials |
 | [Algebra/Polynomial/WronskianOrders.lean](Algebra/Polynomial/WronskianOrders.lean) | Apache-2.0 | Determinants with prescribed leading Wronskian coefficients |
 | [Algebra/PowerSeries/LinearSystem.lean](Algebra/PowerSeries/LinearSystem.lean) | Apache-2.0 | Initial-value problem for formal power-series matrix differential equations |
 | [Algebra/SliceRank.lean](Algebra/SliceRank.lean) | MIT | Higher-order multilinear subspace-box slice rank (`form`, `change`, `Box`, `cost`, `Vanishes`, `HasCover`, `sliceRank`, `sliceRank_le`, `optimal`) and slotwise coordinate splitting / partial linear functionals (`Rest`, `plug`, `functional`, `functional_apply`) |
-| [Algebra/TensorStrength.lean](Algebra/TensorStrength.lean) | MIT | Adiprasito–Kazhdan–Ziegler trilinear slice rank (`Table`, `sliceRank`, `descend`), base-$p$ digit tail bounds ($(27/32)^m$ gap), and $p$-nilpotent degree filtrations with tensor-product root shifting |
+| [Algebra/TensorStrength.lean](Algebra/TensorStrength.lean) | MIT | Adiprasito–Kazhdan–Ziegler trilinear slice rank (`Table`, `sliceRank`, `descend`), `PowerBasis` degree-$\lceil D / 3 \rceil$ tower descent (`Blocks`, `ev`, `lift_space`, `top_term`, `bounded_generators`), base-$p$ digit tail bounds ($(27/32)^m$ gap), and $p$-nilpotent degree filtrations with tensor-product root shifting |
 
 ### Analysis
 

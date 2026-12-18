@@ -1,4 +1,4 @@
-import TruthMines.BorderStrength.Pairing
+import TruthMines.Core.Algebra.PolynomialStrength
 import TruthMines.BorderStrength.Testing
 
 /-!
@@ -6,7 +6,7 @@ A sufficiently large subspace of the auxiliary variables produces more
 than m independent directions in the 2m-dimensional space of paired quadrics.
 -/
 
-open Finset Module
+open Finset Module TruthMines.Core.Algebra.PolynomialStrength
 
 namespace TruthMines.BorderStrength
 

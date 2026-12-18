@@ -1,11 +1,11 @@
 import TruthMines.MultilinearStrength.Evaluation
-import TruthMines.BorderStrength.Quartic
+import TruthMines.Core.Algebra.PolynomialStrength
 
 /-! The two Pfaffians furnish six products of actual homogeneous
 quadratics per block. Verify the coefficient identity in MvPolynomial. -/
 
 namespace TruthMines.MultilinearStrength
-open Finset MvPolynomial
+open Finset MvPolynomial TruthMines.Core.Algebra.PolynomialStrength
 open TruthMines.Core.Algebra.PartitionRank (multilinear)
 noncomputable section
 
@@ -62,14 +62,14 @@ theorem factors_eq [Infinite K] :
 
 theorem strength_upper [Infinite K] :
     (multilinear (table I K)).IsHomogeneous 4 ∧
-      BorderStrength.Splits (multilinear (table I K)) (6 * Fintype.card I) ∧
-      BorderStrength.strength (multilinear (table I K)) ≤ 6 * Fintype.card I := by
+      Quartic.Splits (multilinear (table I K)) (6 * Fintype.card I) ∧
+      Quartic.strength (multilinear (table I K)) ≤ 6 * Fintype.card I := by
   rw [factors_eq]
-  have h := BorderStrength.quadrics (quadL (I := I) (K := K)) quadR degree_two
+  have h := Quartic.quadrics (quadL (I := I) (K := K)) quadR degree_two
   rw [show Fintype.card (I × Six) = 6 * Fintype.card I by simp [Six,mul_comm]] at h
   exact ⟨IsHomogeneous.sum _ _ _ (fun i _ =>
     (degree_two i).1.mul (degree_two i).2), h,
-    Nat.sInf_le (s := {r | BorderStrength.Splits (∑ p : I × Six, quadL p * quadR p : Poly I K) r}) h⟩
+    Nat.sInf_le (s := {r | Quartic.Splits (∑ p : I × Six, quadL p * quadR p : Poly I K) r}) h⟩
 
 end
 end TruthMines.MultilinearStrength

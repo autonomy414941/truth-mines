@@ -1,10 +1,10 @@
-import TruthMines.InseparableSlice.Slice
+import TruthMines.Core.Algebra.TensorStrength
 import TruthMines.InseparableSlice.Parameters
 
 /-! Quadratic multiplication on each binary leg. The coefficient of u
 in a product of three basis elements of K[u]/(u²−t) gives the local table. -/
 
-open Matrix Finset
+open Matrix Finset TruthMines.Core.Algebra.TensorStrength
 
 namespace TruthMines.InseparableSlice
 
@@ -19,8 +19,6 @@ def localTable (t : K) : Table Bool K
 
 def tensor (t : Fin n → K) : Table (Word n) K :=
   fun a b c => ∏ i, localTable (t i) (a i) (b i) (c i)
-
-export TruthMines.Core.Algebra.TensorStrength (changeField)
 
 theorem change_tensor {L : Type} [Field L] [Algebra K L] (t : Fin n → K) :
     (changeField (tensor t) : Table (Word n) L) = tensor (fun i => algebraMap K L (t i)) := by

@@ -1,11 +1,11 @@
-import TruthMines.BorderStrength.Pairing
+import TruthMines.Core.Algebra.PolynomialStrength
 import Mathlib.Data.Fin.Tuple.Reflection
 import Mathlib.Tactic.Ring
 
 /-! The six Plücker coordinates in three complementary pairs. -/
 
 namespace TruthMines.MultilinearStrength
-open Finset BorderStrength
+open Finset TruthMines.Core.Algebra.PolynomialStrength
 noncomputable section
 
 abbrev Four (R : Type) := Fin 4 → R

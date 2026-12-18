@@ -9,6 +9,8 @@ The number of variables is linear in k.
 
 namespace TruthMines.BorderStrength
 
+open TruthMines.Core.Algebra.PolynomialStrength.Quartic
+
 noncomputable section
 
 def size (k : ℕ) := 4*k + 4*(4*k - 1) - 3

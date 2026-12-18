@@ -4,7 +4,7 @@ import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 
 /-! A common subspace for the three legs after extending the field. -/
 
-open Finset Matrix Module
+open Finset Matrix Module TruthMines.Core.Algebra.TensorStrength
 
 namespace TruthMines.InseparableSlice
 

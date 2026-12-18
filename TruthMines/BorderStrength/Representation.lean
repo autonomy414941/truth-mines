@@ -5,6 +5,8 @@ import TruthMines.BorderStrength.Polar
 imposing the linear factors. -/
 
 open Finset MvPolynomial
+  TruthMines.Core.Algebra.PolynomialStrength
+  TruthMines.Core.Algebra.PolynomialStrength.Quartic
 
 namespace TruthMines.BorderStrength
 
@@ -23,8 +25,8 @@ theorem bilinear {P : MvPolynomial V K} (h : P.IsHomogeneous 2) :
     exact ⟨B+D,fun x y => congrArg₂ (· + ·) (hB x y) (hD x y),by simp [eB,eD]⟩
   | monomial d c hc =>
     have hd : d.degree = 2 := by rw [Finsupp.degree_eq_weight_one]; exact hc
-    obtain ⟨j,a,rfl,ha⟩ := CubicStrength.peel d hd
-    obtain ⟨i,b,rfl,hb⟩ := CubicStrength.peel a ha
+    obtain ⟨j,a,rfl,ha⟩ := peel d hd
+    obtain ⟨i,b,rfl,hb⟩ := peel a ha
     rw [(Finsupp.degree_eq_zero_iff b).mp hb,monomial_add_single,monomial_add_single,
       monomial_zero',pow_one,pow_one]
     let B : (V → K) →ₗ[K] (V → K) →ₗ[K] K := LinearMap.mk₂ K
@@ -45,7 +47,7 @@ theorem representation {P : MvPolynomial V K} {s : ℕ} (h : Splits P s) :
       Fintype.card A + Fintype.card B ≤ s ∧ (∀ x y, F x y = F y x) ∧
       ∀ v, L v = 0 → norm F v = 2 * eval v P := by
   obtain ⟨A,B,hA,hB,l,c,Q,R,hc,hl,hq,hP⟩ := h
-  choose L hL using fun i => CubicStrength.eval_one (hl i).1
+  choose L hL using fun i => eval_one (hl i).1
   choose q sq eq using fun i => bilinear (hq i).1
   choose r sr er using fun i => bilinear (hq i).2
   let F : Map₂ K (V → K) B := LinearMap.mk₂ K
