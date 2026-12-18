@@ -554,3 +554,10 @@ Parked; no PR. For the remaining phase-rank obstruction the support can be reduc
 **Argument and exact enumeration, not Lean or independent replay.** In the binary F2 simple normalized stable-cap-one carrier with rank(AB)=3, if both stabilized margins and both pure gap axes are the same rank-one profile, **mu<=d+1**. The bounded boundary-cell search tested 35,627,884 active assignments. Neutral-independent rectangular rank completion left 876 assignments; exact linear phase constraints reject every one, including all neutral completions in the unbounded one-small-coordinate strips. The log gives the finite coverage and separate replay counts.
 
 Parked; no PR. This closes the pure-axis subclass, not the general mixed-rank-three carrier or DFA question. Reopen at genuinely varying pure axes, and independently replay the enumeration before citing as a verified external result.
+
+
+## Rank-one turns separate the pure axes from the stable margins
+
+**Argument and exact matrix replays, not Lean.** If ABA and BAB have rank at most one and both stabilized margins are a common nonzero rank-one profile, the carrier has mu<=d+1 without assuming the pure axes are constant. In a putative overrun the maximal-delay affine flag forces the pure axes to equal the stabilized ones, so the preceding theorem applies. With genuinely varying margins the same rank-one turns give the unconditional subclass bound mu<=d+4; both pure-axis scalars must stay positive in an overrun. If there is a shortest anchored cross-scalar defect, any remaining variation takes just one step on either margin.
+
+A simple exact example with ranks(AB,BAB,ABA)=(3,1,1) and constant pure axes has a varying stabilized margin. Its first cross-scalar defect is uniquely unanchored, and direct two-sided centering creates an invertible local link. It therefore rules out identifying or subtracting the varying margins as a general reduction. Parked; no PR. Reopen at the unanchored first defect, the one-step margin case, or the zero cross-corner. The original DFA problem remains open.
