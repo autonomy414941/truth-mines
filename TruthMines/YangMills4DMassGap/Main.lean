@@ -27,6 +27,7 @@ public import TruthMines.YangMills4DMassGap.ToronModuliClassificationAndSmallFie
 public import TruthMines.YangMills4DMassGap.SpecialUnitaryRGFlowAndGlobalToronCoercivity
 public import TruthMines.YangMills4DMassGap.DecimatedLatticeRGAndTwistedToronCoercivity
 public import TruthMines.YangMills4DMassGap.InterScaleRGFluctuationAndTemporalCorrelatorRatio
+public import TruthMines.YangMills4DMassGap.BlockAxialHaarIntegrationAndEffectiveRGAction
 
 /-!
 # 4D `SU(N)` Lattice Yang–Mills Theory: Non-Perturbative Bounds, All-Order OS Hankel Reflection Positivity, Block-Transfer Contraction, Strong-Coupling `ℤ⁴` Dobrushin Limit, and Continuum Bridge
@@ -738,6 +739,31 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
        and `O ∘ pureDecimatedGaugeConfig`
        (`temporalCorrelator_periodicTurnaround_secantRoot_and_weakCoupling_stepRatio_bounds`,
        `dyadicRG_timeShift_equivariance_and_rescaled_temporalCorrelator_matching`).
+   - **Balaban Block-Axial Haar Gauge Elimination, Exact Wilson-Balaban Effective RG Action,
+     Orthogonal UV-IR Conditional Variance Decomposition, and Zero-Momentum Glueball Step-Ratio
+     Positivity** (`BlockAxialHaarIntegrationAndEffectiveRGAction`):
+     - Exact `15 + 4 + 45 = 64` block-axial link partition (`blockTreeProject`,
+       `isCoarseBackboneLink`, `isUVChordLink`, `spliceCoarseBackbone`, `dressCoarseProlongation`),
+       exact Haar gauge elimination `int F(blockAxialGaugeFix U) = int F(blockTreeProject U)`, and
+       Fubini-Haar coarse-backbone x UV-fiber factorization
+       (`blockTreeProject_and_spliceCoarseBackbone_exact_haar_elimination`).
+     - Exact coarse effective RG Boltzmann weight & action (`effectiveRGBoltzmannWeight`,
+       `effectiveRGAction`), partition-function conservation, coarse observable & even-time
+       correlator pushforward, coarse `SU(N)^M` gauge & time-shift symmetry, unbroken `Z_N`
+       Polyakov confinement, and 45-stage boundary-loss-free block-axial UV plaquette DAG peeling
+       giving the matching two-sided `45(N^2 - 1)` Lie-dimensional effective action sandwich
+       (`effectiveRGAction_symmetry_pushforward_and_twoSided_lieDim_sandwich`).
+     - Conditional RG fiber expectation & variance (`condRGExpectation`, `condRGVariance`),
+       `L^2(mu_beta)` UV-IR orthogonality, non-perturbative Law of Total Variance, orthogonal
+       even-time two-point correlator decomposition
+       (`condRGExpectation_orthogonal_uvIr_variance_and_correlator_decomposition`), `3(16^k - 1)`
+       multi-scale dyadic UV peeling cascade eliminating comb-tree boundary surface loss down to
+       the topological `3(N^2 - 1)` global toron count, coarse effective-RG OS spectral
+       positivity & log-convexity inheritance, all-coupling (`beta > 0`) all-time strict
+       positivity & step-ratio hierarchy of `sliceZeroMomentumOctahedralClover 0`, and 576x
+       sharpened constructive (`exists beta_0`-free) `1 / (2592 N^2 beta^2)` susceptibility &
+       `1 / (5184 N^2 beta^2)` positive-time drop bounds
+       (`dyadicEffectiveRGTower_degreeOfFreedom_cascade_and_zeroMomentum_glueball_positivity`).
    - Common-subsequence `δ` vs. `2δ` continuous-time shift-ratio identity, quantitative floor
      `exp(-B_step) ≤ H_δ(δ)`, and physical effective-mass equality
      `exists_subseq_spIso_singleStep_delta_and_twoDelta_shiftIdentity_and_same_massGap`:
