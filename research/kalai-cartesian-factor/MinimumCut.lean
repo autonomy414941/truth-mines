@@ -3,6 +3,7 @@ import TruthMines.KalaiCartesianFactors.Main
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Data.Fintype.Card
+import Mathlib.Algebra.Order.BigOperators.Group.Finset
 
 namespace CartesianDual
 open Finset
@@ -1095,6 +1096,265 @@ theorem no_overlapping_simplex_boundaries {T T' : Finset V} {C D E : Finset (Fin
   · exact Finset.disjoint_left.mp hCD h hx
   · exact Finset.disjoint_left.mp hDE hx h
 
+
+lemma oddBoundary_in_ambient {C : Finset (Finset V)} {U : Finset V} :
+    U ∈ OddBoundary C ↔ incidence C U % 2 = 1 := by
+  constructor
+  · exact fun h => (Finset.mem_filter.mp h).2
+  · intro h
+    have hf : 0 < (Incident C U).card := by
+      change (Incident C U).card % 2 = 1 at h
+      omega
+    obtain ⟨T,hT⟩ := Finset.card_pos.mp hf
+    obtain ⟨ht,hur⟩ := Finset.mem_filter.mp hT
+    exact Finset.mem_filter.mpr ⟨Finset.mem_biUnion.mpr ⟨T,ht,hur⟩,h⟩
+
+lemma oddBoundary_disjoint_union {C D : Finset (Finset V)} (h : Disjoint C D) :
+    OddBoundary (C ∪ D) =
+      (OddBoundary C \ OddBoundary D) ∪ (OddBoundary D \ OddBoundary C) := by
+  classical
+  ext U
+  simp only [Finset.mem_union,Finset.mem_sdiff,oddBoundary_in_ambient]
+  have hc : incidence (C ∪ D) U = incidence C U + incidence D U := by
+    unfold incidence
+    rw [Finset.filter_union]
+    apply Finset.card_union_of_disjoint
+    apply Finset.disjoint_left.mpr
+    intro T hl hr
+    exact Finset.disjoint_left.mp h (Finset.mem_filter.mp hl).1 (Finset.mem_filter.mp hr).1
+  rw [hc]
+  omega
+
+lemma symdiff_card_identity {X : Type*} [DecidableEq X] (P Q : Finset X) :
+    ((P \ Q) ∪ (Q \ P)).card + 2 * (P ∩ Q).card = P.card + Q.card := by
+  have hD : Disjoint (P \ Q) (Q \ P) := by
+    apply Finset.disjoint_left.mpr
+    intro x hx hy
+    exact (Finset.mem_sdiff.mp hx).2 (Finset.mem_sdiff.mp hy).1
+  rw [Finset.card_union_of_disjoint hD]
+  have h₁ := Finset.card_sdiff_add_card_inter P Q
+  have h₂ := Finset.card_sdiff_add_card_inter Q P
+  rw [Finset.inter_comm] at h₂
+  omega
+
+/-- In dimension at least two, two disjoint facet sets cannot both determine
+minimum cuts while their union determines another minimum cut. -/
+theorem no_three_minimum_dual_cuts {A C D : Finset (Finset V)}
+    (M : FacetModel (fun p : ↥A => p.val)) (hC : C ⊆ A) (hD : D ⊆ A)
+    (hCD : Disjoint C D) (hsize : ∀ T ∈ A, T.card = n+1) (hn : 2 ≤ n)
+    (hc : (CutArcs A C).card = n+1) (hd : (CutArcs A D).card = n+1)
+    (hu : (CutArcs A (C ∪ D)).card = n+1) : False := by
+  have hcu : C ∪ D ⊆ A := Finset.union_subset hC hD
+  have sizeBoundary {E : Finset (Finset V)} (hEA : E ⊆ A) : (OddBoundary E).card = (CutArcs A E).card := by
+    rw [cut_image M hEA,Finset.card_image_of_injOn (cut_image_injective M hEA)]
+  have cC := (sizeBoundary hC).trans hc
+  have cD := (sizeBoundary hD).trans hd
+  have cU := (sizeBoundary hcu).trans hu
+  rw [oddBoundary_disjoint_union hCD] at cU
+  have hcard := symdiff_card_identity (OddBoundary C) (OddBoundary D)
+  rw [cU,cC,cD] at hcard
+  have hlarge : 2 ≤ (OddBoundary C ∩ OddBoundary D).card := by omega
+  obtain ⟨T,_,hT⟩ := minimum_dual_cut_is_simplex M hC hsize (by omega) hc
+  obtain ⟨W,_,hW⟩ := minimum_dual_cut_is_simplex M hD hsize (by omega) hd
+  rw [← cut_image M hC] at hT
+  rw [← cut_image M hD] at hW
+  change OddBoundary C = Ridges T at hT
+  change OddBoundary D = Ridges W at hW
+  have he := cap_boundary_eq_of_common
+    (show OddBoundary C ∩ OddBoundary D ⊆ Ridges T by rw [← hT]; exact Finset.inter_subset_left)
+    (show OddBoundary C ∩ OddBoundary D ⊆ Ridges W by rw [← hW]; exact Finset.inter_subset_right)
+    hlarge
+  have hEq : OddBoundary C = OddBoundary D := hT.trans (he ▸ hW.symm)
+  rw [hEq] at cU
+  simp at cU
+
+
+lemma oddBoundary_ambient {A C : Finset (Finset V)} (hCA : C ⊆ A) :
+    OddBoundary C = (A.biUnion Ridges).filter (fun U => incidence C U % 2 = 1) := by
+  ext U
+  constructor
+  · intro h
+    obtain ⟨ha,ho⟩ := Finset.mem_filter.mp h
+    obtain ⟨T,ht,hr⟩ := Finset.mem_biUnion.mp ha
+    exact Finset.mem_filter.mpr ⟨Finset.mem_biUnion.mpr ⟨T,hCA ht,hr⟩,ho⟩
+  · intro h
+    exact oddBoundary_in_ambient.mpr (Finset.mem_filter.mp h).2
+
+theorem cut_uncross {A C D : Finset (Finset V)}
+    (M : FacetModel (fun p : ↥A => p.val)) (hCA : C ⊆ A) (hDA : D ⊆ A) :
+    (CutArcs A (C ∩ D)).card + (CutArcs A (C ∪ D)).card ≤
+      (CutArcs A C).card + (CutArcs A D).card := by
+  classical
+  have hi : C ∩ D ⊆ A := Finset.inter_subset_left.trans hCA
+  have hu : C ∪ D ⊆ A := Finset.union_subset hCA hDA
+  have sizeBoundary {E : Finset (Finset V)} (hEA : E ⊆ A) : (OddBoundary E).card = (CutArcs A E).card := by
+    rw [cut_image M hEA,Finset.card_image_of_injOn (cut_image_injective M hEA)]
+  rw [← sizeBoundary hi,← sizeBoundary hu,← sizeBoundary hCA,← sizeBoundary hDA,
+    oddBoundary_ambient hi,oddBoundary_ambient hu,oddBoundary_ambient hCA,oddBoundary_ambient hDA]
+  simp only [card_filter_as_sum,← Finset.sum_add_distrib]
+  apply Finset.sum_le_sum
+  intro U hU
+  obtain ⟨P,Q,hne,hpair⟩ := model_twoRidges M hU
+  simp only [incidence_two hi hne hpair,incidence_two hu hne hpair,
+    incidence_two hCA hne hpair,incidence_two hDA hne hpair]
+  by_cases hPC : P ∈ C <;> by_cases hQC : Q ∈ C <;> by_cases hPD : P ∈ D <;>
+    by_cases hQD : Q ∈ D <;> simp [hPC,hQC,hPD,hQD]
+
+theorem cut_complement_card {A C : Finset (Finset V)}
+    (M : FacetModel (fun p : ↥A => p.val)) (hCA : C ⊆ A) :
+    (CutArcs A (A \ C)).card = (CutArcs A C).card := by
+  classical
+  have hs : A \ C ⊆ A := Finset.sdiff_subset
+  have sizeBoundary {E : Finset (Finset V)} (hEA : E ⊆ A) : (OddBoundary E).card = (CutArcs A E).card := by
+    rw [cut_image M hEA,Finset.card_image_of_injOn (cut_image_injective M hEA)]
+  rw [← sizeBoundary hs,← sizeBoundary hCA,oddBoundary_ambient hs,oddBoundary_ambient hCA]
+  congr 1
+  ext U
+  simp only [Finset.mem_filter]
+  constructor <;> rintro ⟨hU,h⟩ <;> refine ⟨hU,?_⟩
+  all_goals
+    obtain ⟨P,Q,hne,hp⟩ := model_twoRidges M hU
+    have hPA := (incident_pair hp).1.1
+    have hQA := (incident_pair hp).2.1
+    rw [incidence_two hs hne hp] at *
+    rw [incidence_two hCA hne hp] at *
+    simp only [Finset.mem_sdiff,hPA,hQA,true_and] at *
+    tauto
+
+
+/-- Under the standard lower bound of one facet-size for every proper cut,
+two facet-size cuts cannot cross when dimension is at least two. -/
+theorem minimum_dual_cuts_noncrossing {A C D : Finset (Finset V)}
+    (M : FacetModel (fun p : ↥A => p.val)) (hCA : C ⊆ A) (hDA : D ⊆ A)
+    (hsize : ∀ T ∈ A, T.card = n+1) (hn : 2 ≤ n)
+    (mincut : ∀ E ⊆ A, E.Nonempty → (A \ E).Nonempty → n+1 ≤ (CutArcs A E).card)
+    (hc : (CutArcs A C).card = n+1) (hd : (CutArcs A D).card = n+1)
+    (h11 : (C ∩ D).Nonempty) (h10 : (C \ D).Nonempty)
+    (h01 : (D \ C).Nonempty) (h00 : (A \ (C ∪ D)).Nonempty) : False := by
+  classical
+  have hCint : C ∩ D ⊆ A := Finset.inter_subset_left.trans hCA
+  have hCun : C ∪ D ⊆ A := Finset.union_subset hCA hDA
+  have h11' : (A \ (C ∩ D)).Nonempty := by
+    obtain ⟨x,hx⟩ := h00
+    obtain ⟨ha,hn⟩ := Finset.mem_sdiff.mp hx
+    exact ⟨x,Finset.mem_sdiff.mpr ⟨ha,fun hh => hn (Finset.mem_union_left _ (Finset.mem_inter.mp hh).1)⟩⟩
+  have h11min := mincut (C ∩ D) hCint h11 h11'
+  have hUnmin := mincut (C ∪ D) hCun (h11.mono (by intro x hx; exact Finset.mem_union_left _ (Finset.mem_inter.mp hx).1)) h00
+  have hle := cut_uncross M hCA hDA
+  have hicut : (CutArcs A (C ∩ D)).card = n+1 := by omega
+  have hs : A \ D ⊆ A := Finset.sdiff_subset
+  have hEq : C ∩ (A \ D) = C \ D := by
+    ext x
+    have h : x ∈ C → x ∈ A := @hCA x
+    simp only [Finset.mem_inter,Finset.mem_sdiff]
+    tauto
+  have hle' := cut_uncross M hCA hs
+  rw [hEq,cut_complement_card M hDA] at hle'
+  have hUn' : (C ∪ (A \ D)).Nonempty := by
+    obtain ⟨x,hx⟩ := h10
+    exact ⟨x,Finset.mem_union_left _ (Finset.mem_sdiff.mp hx).1⟩
+  have hUnC' : (A \ (C ∪ (A \ D))).Nonempty := by
+    obtain ⟨x,hx⟩ := h01
+    obtain ⟨hxd,hxc⟩ := Finset.mem_sdiff.mp hx
+    exact ⟨x,Finset.mem_sdiff.mpr ⟨hDA hxd,fun hh =>
+      (Finset.mem_union.mp hh).elim hxc (fun hd' => (Finset.mem_sdiff.mp hd').2 hxd)⟩⟩
+  have h10' : (A \ (C \ D)).Nonempty := by
+    obtain ⟨x,hx⟩ := h11
+    obtain ⟨hxc,hxd⟩ := Finset.mem_inter.mp hx
+    exact ⟨x,Finset.mem_sdiff.mpr ⟨hCA hxc,fun hh => (Finset.mem_sdiff.mp hh).2 hxd⟩⟩
+  have h10min := mincut (C \ D) (Finset.sdiff_subset.trans hCA) h10 h10'
+  have hUnmin' := mincut (C ∪ (A \ D)) (Finset.union_subset hCA hs) hUn' hUnC'
+  have hdcut : (CutArcs A (C \ D)).card = n+1 := by omega
+  have hdj : Disjoint (C ∩ D) (C \ D) := by
+    apply Finset.disjoint_left.mpr
+    intro x h₁ h₂
+    exact (Finset.mem_sdiff.mp h₂).2 (Finset.mem_inter.mp h₁).2
+  have hUn : (C ∩ D) ∪ (C \ D) = C := by
+    ext x
+    simp only [Finset.mem_union,Finset.mem_inter,Finset.mem_sdiff]
+    tauto
+  exact no_three_minimum_dual_cuts M hCint (Finset.sdiff_subset.trans hCA) hdj
+    hsize hn hicut hdcut (hUn.symm ▸ hc)
+
+
+lemma ClosedSupport.card_lower (H : ClosedSupport C n) (hc : C.Nonempty) : n+1 ≤ C.card := by
+  classical
+  obtain ⟨T,ht⟩ := hc
+  have hw (x : ↥T) : ∃ U ∈ C, U ≠ T ∧ T.erase x.val ⊆ U :=
+    H.partner T ht x.val x.property
+  choose U hU hne hsub using hw
+  have hdrop (x : ↥T) : x.val ∉ U x := by
+    obtain ⟨a,ha,he⟩ := H.exchange ht (hU x) (hne x) x.property (hsub x)
+    rw [he]
+    have hh : x.val ≠ a := fun e => ha (e ▸ x.property)
+    simp [hh]
+  have hind : Function.Injective U := by
+    intro x y e
+    by_contra hh
+    have hn : x.val ≠ y.val := fun he => hh (Subtype.ext he)
+    have hm : x.val ∈ U y := hsub y (Finset.mem_erase.mpr ⟨hn,x.property⟩)
+    exact hdrop x (e ▸ hm)
+  have hTn : T ∉ T.attach.image U := by
+    intro hh
+    obtain ⟨x,_,he⟩ := Finset.mem_image.mp hh
+    exact hne x he
+  have hs : insert T (T.attach.image U) ⊆ C := by
+    intro P hp
+    rcases Finset.mem_insert.mp hp with rfl | ho
+    · exact ht
+    · obtain ⟨x,_,rfl⟩ := Finset.mem_image.mp ho
+      exact hU x
+  have htcard := Finset.card_le_card hs
+  rw [Finset.card_insert_of_notMem hTn,Finset.card_image_of_injective _ hind,
+    Finset.card_attach,H.uniform T ht] at htcard
+  exact htcard
+
+theorem dual_cut_lower {A C : Finset (Finset V)}
+    (M : FacetModel (fun p : ↥A => p.val)) (hCA : C ⊆ A)
+    (hsize : ∀ T ∈ A, T.card = n+1) (hn : 0 < n)
+    (hconn : ∀ T ∈ A, ∀ W ∈ A, Relation.ReflTransGen
+      (fun P Q => P ∈ A ∧ Q ∈ A ∧ Adj P Q) T W)
+    (hc : C.Nonempty) (hd : (A \ C).Nonempty) :
+    n+1 ≤ (CutArcs A C).card := by
+  classical
+  obtain ⟨T,hT⟩ := hc
+  obtain ⟨W,hW⟩ := hd
+  obtain ⟨hWA,hWC⟩ := Finset.mem_sdiff.mp hW
+  have hex : (CutArcs A C).Nonempty := by
+    by_contra hne
+    have hStay {Q : Finset V} (hP : Relation.ReflTransGen
+        (fun P Q => P ∈ A ∧ Q ∈ A ∧ Adj P Q) T Q) : Q ∈ C := by
+      induction hP with
+      | refl => exact hT
+      | @tail X Y _ hadj ih =>
+        by_contra hh
+        obtain ⟨_,hYA,ha⟩ := hadj
+        have hArc : (X,Y) ∈ CutArcs A C := Finset.mem_filter.mpr
+          ⟨Finset.mem_product.mpr ⟨ih,Finset.mem_sdiff.mpr ⟨hYA,hh⟩⟩,ha⟩
+        exact hne ⟨(X,Y),hArc⟩
+    exact hWC (hStay (hconn T (hCA hT) W hWA))
+  have hB : (OddBoundary C).Nonempty := by
+    rw [cut_image M hCA]
+    exact hex.image _
+  have hL := (oddBoundary_closed (fun U hU => hsize U (hCA hU)) hn).card_lower hB
+  rwa [cut_image M hCA,Finset.card_image_of_injOn (cut_image_injective M hCA)] at hL
+
+theorem connected_minimum_dual_cuts_noncrossing {A C D : Finset (Finset V)}
+    (M : FacetModel (fun p : ↥A => p.val)) (hCA : C ⊆ A) (hDA : D ⊆ A)
+    (hsize : ∀ T ∈ A, T.card = n+1) (hn : 2 ≤ n)
+    (hconn : ∀ T ∈ A, ∀ U ∈ A, Relation.ReflTransGen
+      (fun P Q => P ∈ A ∧ Q ∈ A ∧ Adj P Q) T U)
+    (hc : (CutArcs A C).card = n+1) (hd : (CutArcs A D).card = n+1)
+    (h11 : (C ∩ D).Nonempty) (h10 : (C \ D).Nonempty)
+    (h01 : (D \ C).Nonempty) (h00 : (A \ (C ∪ D)).Nonempty) : False :=
+  minimum_dual_cuts_noncrossing M hCA hDA hsize hn
+    (fun _ he => dual_cut_lower M he hsize (by omega) hconn) hc hd h11 h10 h01 h00
+
+#print axioms connected_minimum_dual_cuts_noncrossing
+#print axioms minimum_dual_cuts_noncrossing
+#print axioms cut_uncross
+#print axioms cut_complement_card
+#print axioms no_three_minimum_dual_cuts
 #print axioms no_overlapping_simplex_boundaries
 #print axioms simplex_split_boundary_full
 #print axioms cap_pair_exact
