@@ -299,3 +299,9 @@ Parked; no PR. The rank-two remainder now requires an actually defective stabili
 **Argument and exact computation, not Lean.** If u E_B=0 then P^2 E_B=a b a b^(Q+1), so one B is absorbed by the stable power. A counterexample to d+1 must then have Q=d-2, B of rank d-1, and A of rank three (or the transpose). The binary F2 tail argument closes the case where A stabilizes in two powers, and where it stabilizes in three with E_A E_B nonzero. The remaining vanished-seed branch has E_A E_B=0, E_B E_A nonzero and A c nonzero. For a cyclic v on the short side its coefficient sequence has an order-at-most-two recurrence away from the ends. Exact dimension-eight subcase checks reused the earlier generator.
 
 Parked; no PR. The residual three-power case and unsafe boundaries with nonzero seeds remain. The maximal scalar delay d-1 itself is no longer a barrier, since a fixed phase makes all gaps positive there.
+
+## Vanished seeds are complete; a finite-state negative-corner check
+
+**Argument and exact computation, not Lean.** At binary F2 mixed rank two, the preceding vanished-stable-seed residue is closed. In the asymmetric rank-three side, only the last four pure positions need be checked: 234 cyclic and 248 noncyclic local prefixes pass their rank tests, and every one gives a short endpoint, a zero triple, or a contradiction to simplicity. No dimension cutoff is needed.
+
+For a negative stable corner with both pure seed orbits cyclic, a pair of finite-state checks closes all heights Q,T>=5. The only compatible pair of reached summaries violates the saturated kernel inclusion. Both heights <=4 were also checked exactly (863 dimension-matching visits). Parked; no PR. The remaining negative-corner cases have nonzero seed quotients or one short and one long pure height. With both seeds nonzero, partially defective stabilized boundaries also remain.
