@@ -67,3 +67,23 @@ theorem one_change_no_closure {α : Type} (f : Nat → α)
         · rw [h]
   intro h
   exact change (hleft.symm.trans (h.trans (hright n hk (Nat.le_refl n)).symm))
+
+def swapNat (i j x : Nat) (enabled : Bool) : Nat :=
+  if enabled then (if x = i then j else if x = j then i else x) else x
+
+def squareProduct (u v : Nat) (a b c d : Bool) (x : Nat) : Nat :=
+  swapNat 0 1 (swapNat u v (swapNat 0 1 (swapNat u v x d) c) b) a
+
+/-- All distinct pairs of enabled transpositions on their joint support
+reduce to the intersecting or the disjoint case by renaming coordinates. -/
+theorem square_transport_two_cases (overlap a b c d : Bool)
+    (h₀ : squareProduct (if overlap then 1 else 2) (if overlap then 2 else 3)
+      a b c d 0 = 0)
+    (h₁ : squareProduct (if overlap then 1 else 2) (if overlap then 2 else 3)
+      a b c d 1 = 1)
+    (h₂ : squareProduct (if overlap then 1 else 2) (if overlap then 2 else 3)
+      a b c d 2 = 2)
+    (h₃ : squareProduct (if overlap then 1 else 2) (if overlap then 2 else 3)
+      a b c d 3 = 3) : a = c ∧ b = d := by
+  cases overlap <;> cases a <;> cases b <;> cases c <;> cases d <;>
+    simp_all [squareProduct, swapNat]
