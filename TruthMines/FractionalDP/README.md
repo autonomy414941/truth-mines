@@ -37,7 +37,7 @@ $$
 whenever $d>0$, $2\log d\ge128$ and the numerator is positive.
 All logarithms are natural. There is no bound on graph order or maximum degree.
 
-* [Degenerate](../HighGirthDegeneracy/Ordering.lean) asks for a vertex
+* [Degenerate](../Core/Combinatorics/GraphDegeneracy.lean) asks for a vertex
   of degree at most $d$ in each nonempty induced subgraph.
 * [FanFree](Tuples.lean) forbids two sets of $t$ neighbors of the same
   vertex with all cross edges present. Looplessness makes the sets disjoint.

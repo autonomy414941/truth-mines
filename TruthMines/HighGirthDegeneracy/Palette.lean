@@ -11,13 +11,11 @@ public import TruthMines.HighGirthDegeneracy.OneRound
 open Finset
 open scoped Classical
 
-namespace TruthMines.HighGirthDegeneracy
+namespace TruthMines.Core.Combinatorics.OrderData
 
-variable {V : Type*}
+open TruthMines.HighGirthDegeneracy
 
-namespace OrderData
-
-variable {A : OrderData V} {s k q r d t : ℕ} {W X Y : Finset V}
+variable {V : Type*} {A : OrderData V} {s k q r d t : ℕ} {W X Y : Finset V}
 
 /-- A proper coloring on W using indices strictly below q. -/
 def Paint (A : OrderData V) (W : Finset V) (q : ℕ) : Prop :=
@@ -91,6 +89,18 @@ theorem greedy (deg : ∀ x ∈ W, #(A.pred x ∩ W) < s) : A.Paint W s := by
     · rw [not_nonempty_iff_eq_empty.mp e]
       exact paint_empty A s
 
+end TruthMines.Core.Combinatorics.OrderData
+
+namespace TruthMines.HighGirthDegeneracy
+
+namespace OrderData
+export TruthMines.Core.Combinatorics.OrderData (Paint Limit paint_empty greedy)
+namespace Quiet
+export TruthMines.Core.Combinatorics.OrderData.Quiet (paint)
+end Quiet
+namespace Paint
+export TruthMines.Core.Combinatorics.OrderData.Paint (mono union)
+end Paint
 end OrderData
 
 end TruthMines.HighGirthDegeneracy

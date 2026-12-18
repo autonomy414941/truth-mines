@@ -16,7 +16,7 @@ namespace TruthMines.LocalDegeneracy
 
 variable {V : Type*}
 
-open HighGirthDegeneracy
+open TruthMines.Core.Combinatorics
 
 variable {K : Type*} {A : OrderData V} {x y : V}
 

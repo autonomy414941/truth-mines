@@ -11,13 +11,11 @@ public import TruthMines.HighGirthDegeneracy.Reduction
 open Finset
 open scoped Classical
 
-namespace TruthMines.HighGirthDegeneracy
+namespace TruthMines.Core.Combinatorics.OrderData
 
-variable {V : Type*}
+open TruthMines.HighGirthDegeneracy
 
-namespace OrderData
-
-variable {A : OrderData V} {s k q r d t : ℕ} {W X Y : Finset V}
+variable {V : Type*} {A : OrderData V} {s k q r d t : ℕ} {W X Y : Finset V}
 
 variable [Fintype V] {b m j : ℕ}
 
@@ -59,6 +57,12 @@ theorem single (tree : A.Branches (k+2)) (limit : A.Limit W d)
     A.Paint W (48*m*b^k + k*s) :=
   reduction tree limit large bound hd size stride (fun _ _ deg => greedy deg)
 
+end TruthMines.Core.Combinatorics.OrderData
+
+namespace TruthMines.HighGirthDegeneracy
+
+namespace OrderData
+export TruthMines.Core.Combinatorics.OrderData (iterate single)
 end OrderData
 
 end TruthMines.HighGirthDegeneracy

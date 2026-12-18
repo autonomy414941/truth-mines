@@ -1,5 +1,6 @@
 module
 
+public import Mathlib.Data.Nat.Log
 public import TruthMines.LocalDegeneracy.Lists
 
 /-!
@@ -15,7 +16,7 @@ namespace TruthMines.LocalDegeneracy
 
 variable {V : Type*}
 
-open HighGirthDegeneracy SimpleGraph
+open TruthMines.Core.Combinatorics SimpleGraph
 
 variable [Fintype V] {G : SimpleGraph V} [DecidableRel G.Adj] {d n k : ℕ}
 

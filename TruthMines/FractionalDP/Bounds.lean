@@ -18,7 +18,7 @@ open Real
 
 variable {t d : ℕ} {X L : ℝ}
 
-open Filter HighGirthDegeneracy
+open Filter TruthMines.Core.Combinatorics
 
 universe u v
 

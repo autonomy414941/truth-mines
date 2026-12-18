@@ -11,13 +11,11 @@ public import TruthMines.HighGirthDegeneracy.Peel
 open Finset
 open scoped Classical
 
-namespace TruthMines.HighGirthDegeneracy
+namespace TruthMines.Core.Combinatorics.OrderData
 
-variable {V : Type*}
+open TruthMines.HighGirthDegeneracy
 
-namespace OrderData
-
-variable {A : OrderData V} {s k q r d t : ℕ} {W X Y : Finset V}
+variable {V : Type*} {A : OrderData V} {s k q r d t : ℕ} {W X Y : Finset V}
 
 variable [Fintype V] {a : ℚ} {J : Finset (Finset V)}
 
@@ -85,6 +83,12 @@ theorem hit_all (limit : ∀ x, #(A.pred x) ≤ d) (tree : A.Branches (k+2))
     card_pos.mpr ⟨U, mem_filter.mpr ⟨mem, dis⟩⟩
   exact lt.not_ge (by exact_mod_cast pos)
 
+end TruthMines.Core.Combinatorics.OrderData
+
+namespace TruthMines.HighGirthDegeneracy
+
+namespace OrderData
+export TruthMines.Core.Combinatorics.OrderData (rounds marks marked marks_card hit_all)
 end OrderData
 
 end TruthMines.HighGirthDegeneracy

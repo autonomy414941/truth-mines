@@ -11,17 +11,25 @@ public import TruthMines.HighGirthDegeneracy.Factors
 open Finset
 open scoped Classical
 
+namespace TruthMines.Core.Combinatorics.OrderData
+
+def Quiet {V : Type*} (A : OrderData V) (I : Finset V) : Prop :=
+  ∀ ⦃x y⦄, x ∈ I → y ∈ I → y ∉ A.pred x
+
+def Marked {V : Type*} (A : OrderData V) (k t : ℕ) (J : Finset (Finset V)) : Prop :=
+  ∀ U ∈ J, #U = t ∧ ∃ v, U ⊆ A.layer k v
+
+end TruthMines.Core.Combinatorics.OrderData
+
 namespace TruthMines.HighGirthDegeneracy
 
 variable {V : Type*}
 
 variable {A : OrderData V} {a : ℚ} {k d t : ℕ} {J : Finset (Finset V)}
 
-def OrderData.Quiet (A : OrderData V) (I : Finset V) : Prop :=
-  ∀ ⦃x y⦄, x ∈ I → y ∈ I → y ∉ A.pred x
-
-def OrderData.Marked (A : OrderData V) (k t : ℕ) (J : Finset (Finset V)) : Prop :=
-  ∀ U ∈ J, #U = t ∧ ∃ v, U ⊆ A.layer k v
+namespace OrderData
+export TruthMines.Core.Combinatorics.OrderData (Quiet Marked)
+end OrderData
 
 namespace Stage
 
