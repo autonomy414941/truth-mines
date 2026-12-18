@@ -11,12 +11,22 @@ Target: Complete resolution of Erdős Problem #153 (`Erdos153.erdos_153`: `Tends
   - `1337isnot1337/solved-conjectures` (`results/erdos-153-sidon-gaps/`): 3-family parabola construction (`GAP-TAIL.md`) giving $N_A(h) \asymp n^2/h^2$ and $Q(A) \asymp \log n$ (uniform density yields $\log n$ endpoint divergence), plus conditional divergence under triple-relation transfer or structured subsets.
 
 ## Key Structural Observation (Argument)
-- For any $\alpha \in (0, 1/2)$, the continuous symmetric singular density $\rho(x) = c n^{-1/2} (x^{-\alpha} + (D - x)^{-\alpha})$ on $[0, D]$ with $D = C n^2$ (large constant $C$) satisfies all continuous Sidon constraints: $\int_0^D \rho = n$, $(\rho * \rho)(s) \le 1$ everywhere, and $(\rho * \tilde{\rho})(d) \le \int_0^D \rho^2 \ll 1$ everywhere (evading dyadic energy barriers at every scale), while $(\rho * \rho)(s) \asymp s^{1-2\alpha}/n$ near $0$ and $2D$ makes $\frac{1}{n^2} \int_0^{2D} \frac{ds}{(\rho * \rho)(s)} = O(1)$ convergent.
-- Consequently, no purely macroscopic density or autoconvolution/autocorrelation inequality can resolve #153. Either discrete Sidon sets can realize a singular endpoint-concentrated profile with $Q(A) = O(1)$ (disproving #153), or a genuine discrete arithmetic obstruction prevents such realization (pointing to a proof of #153).
+- For any $\alpha \in (0, 1/2)$, the continuous symmetric singular density $\rho(x) = c n^{-1/2} (x^{-\alpha} + (D - x)^{-\alpha})$ on $[0, D]$ with $D = C n^2$ (large constant $C$) satisfies all continuous Sidon constraints: $\int_0^D \rho = n$, $(\rho * \rho)(s) \le 1$, $(\rho * \tilde{\rho})(d) \le \int_0^D \rho^2 \ll 1$, and both $L^2$/$L^4$ Fourier identities, while $\frac{1}{n^2} \int_0^{2D} \frac{ds}{(\rho * \rho)(s)} = O(C^2)$ converges.
+- Consequently, no purely macroscopic density, autoconvolution, or dyadic energy inequality can resolve #153.
 
-## Active Investigation Plan
-- Empirical & structural C++17 probe suite:
-  1. Exact $O(n^2)$ Sidon verifier & 128-bit `Q(A)` evaluator on baselines (Erdős-Turán, Singer with optimal cyclic rotation, Ruzsa, 3-family parabola `GAP-TAIL`, symmetric greedy) up to $n \sim 2000$.
-  2. Fast incremental simulated annealing / local search minimizing $Q(A)$ directly for $n \in \{12, \dots, 384\}$ across fixed $\kappa$ and free $D \le 20 n^2$, inspecting endpoint concentration ($\alpha_{\text{eff}}$), dyadic energy, and gap tails.
-  3. Direct discrete realizability tests for singular profile $\rho(x) \propto x^{-\alpha}$ ($\alpha \in \{1/4, 1/3\}$) up to $n = 2048$ (endpoint-first greedy, multi-scale nested Singer/ET + outer shell filling, non-uniform parabola variants).
-  4. Quantitative diagnostics and scaling regressions ($O(1)$ vs $\log \log n$ vs $\log n$).
+## Verified Computational Findings (2026-12-18, exact brute-force verified)
+1. **Baselines (Exp 1, up to $n = 1920$)**:
+   - Optimal cyclic cuts of Singer ($n \le 642$) and Ruzsa ($n \le 1282$) both exhibit constant bulk cost $Q_{\text{bulk}} \approx 19.0$ and logarithmic endpoint divergence $Q_{\text{end}} \approx 9.1\text{--}9.5 \log n$ ($Q = 61.08$ at $n = 642$ Singer; $Q = 71.09$ at $n = 1282$ Ruzsa).
+   - `GAP-TAIL` 3-family parabola has constant $Q_{\text{bulk}}$ ($2.25\times 10^4$ compact $\kappa \approx 32$; $6.4\times 10^6$ canonical $\kappa \approx 543$) and logarithmic $Q_{\text{end}}$.
+2. **Direct SA minimizing $Q(A)$ (Exp 2, $n = 12..384$, $\kappa_{\text{cap}} \le 20$)**:
+   - Even with free diameter up to $20 n^2$, SA collapses $\kappa \to 0.83\text{--}1.05$, matching $Q_{\text{bulk}} \approx 18.9$ and $Q^*(n) \approx 17.45 \log n - 38.50$ ($R^2 = 0.965$ for $n \ge 32$; $Q^* = 65.67$ at $n = 384$). Large-$C$ singular profiles have $Q = O(C^2) \gg 60$ at small $n$, so direct $Q$-minimization at $n \le 384$ cannot reach them.
+3. **Singular profile realizability (Exp 3 & Exp 5C, $n = 128..2048$)**:
+   - Whenever a discrete Sidon set achieves $\rho(x) \propto x^{-\alpha} + (D - x)^{-\alpha}$ ($\alpha \in \{1/4, 1/3\}$) at fixed $\kappa = C$, BOTH $Q_{\text{end}}$ and $Q_{\text{bulk}}$ flatten completely with zero $\log n$ growth (e.g. $C = 25$: $Q \approx 23{,}300$ for $n = 128 \to 512$; $C = 60$: $Q \approx 135{,}000$ for $n = 128 \to 1024$).
+   - Random/greedy/nested-Singer/warped-parabola builders hit the generic $D^{1/3}$ random-packing ceiling near $n_{\text{crit}} \approx 18 C$.
+   - Starting from a full $n$-element scaled Singer set at $C = 10$ ($n_{\text{crit}} \approx 180$), SA profile deformation (Exp 5C) pushed past the random wall to $n = 512$ ($\alpha = 1/4$: $Q = 4006 \to 4446 \to 4343$ flat across $n = 128 \to 256 \to 512$, `end16_fill = 0.966`, `end64_fill = 1.051`, $\alpha_{\text{eff}} = 0.268$), spontaneously keeping the bulk on the initial sublattice (`9Z` / `3Z` / `4Z`) while relocating endpoint elements to complementary residue classes to avoid $B + B - B$ collisions. At $n = 1024, C = 10$ and $n \ge 512, C = 4$, single-move SA acceptance froze (`acc < 1e-4`), stalling `end16_fill` at `0.40–0.61`.
+4. **Two-scale concentration & packing (Exp 5A & 5B)**:
+   - Unstructured random bulk packing alongside a pre-placed dense endpoint $E \subset [0, D/K]$ stalls at the $D^{1/3}$ ceiling regardless of `mod 3` separation or `free_E`.
+   - Maximizing $|A \cap [0, D/K]|$ from Singer seeds at $K \in \{64, 256\}$ shows `M*/M_Kapoor` declining sharply as $n$ grows (e.g. $C = 4, K = 64$: $M^* = 15, 15, 18, 18, 27$ for $n = 64..512$, `acc < 1e-4`).
+
+## Current Bottleneck & Next Phase
+- Decide whether the spontaneous sublattice-bulk + off-lattice-endpoint mechanism discovered by Exp 5C (or an algebraic generalization of it) can be extended analytically to all $n \to \infty$, OR whether cross-scale difference disjointness $(A_{\text{end}} - A_{\text{end}}) \cap (A_{\text{bulk}} - A_{\text{bulk}}) = \{0\}$ imposes a genuine discrete obstruction that resolves #153 affirmatively.
