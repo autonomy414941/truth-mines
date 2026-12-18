@@ -23,6 +23,7 @@ public import TruthMines.YangMills4DMassGap.ChessboardPeierlsAndGaussianBochnerC
 public import TruthMines.YangMills4DMassGap.ExactPeriodicChessboardAndPolymerPeierls
 public import TruthMines.YangMills4DMassGap.CombGaugeSmallFieldAndTorellonBridge
 public import TruthMines.YangMills4DMassGap.ToronModuliObstructionAndMaxwellRGLinearization
+public import TruthMines.YangMills4DMassGap.ToronModuliClassificationAndSmallFieldCoercivity
 
 /-!
 # 4D `SU(N)` Lattice Yang–Mills Theory: Non-Perturbative Bounds, All-Order OS Hankel Reflection Positivity, Block-Transfer Contraction, Strong-Coupling `ℤ⁴` Dobrushin Limit, and Continuum Bridge
@@ -635,6 +636,28 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
        `O_N(D_p⁴ / β²)` `L²(μ_β)` curvature linearization and `O_N(D_p² / √β) → 0` `L¹(μ_β)`
        convergence of the `β`-scaled 4D `SU(N)` Wilson plaquette action density to the free Maxwell
        quadratic gauge action in comb gauge (`combGauge_nonAbelian_to_maxwell_action_linearization`).
+   - **Complete 4D Toron Flat-Connection Moduli Classification & Lüscher Commutator Action,
+     Time-Uniform Box Maxwell / Balaban Small-Field Coercivity, and Exact Newton–Schulz Unitary
+     Polar RG Blocking** (`ToronModuliClassificationAndSmallFieldCoercivity`):
+     - Exact Lüscher non-perturbative quartic toron commutator action on `toronFlatConfig W`,
+       canonical comb-gauge toron projection `combToronModes` / `combToronProjection` with global
+       4D Poincaré–Stokes inequality across all bulk and wrapping links, complete zero-action flat
+       connection classification (`wilsonAction β U = 0 ↔ combGaugeFix U = combToronProjection U ∧
+       ∀ μ < ν, [W_μ(U), W_ν(U)] = 0`), and dynamical `O_N(β⁻¹)` / sub-Gaussian Peierls localization
+       onto `(SU(N)⁴)_{comm}` (`luscher_toron_commutator_action_and_moduli_classification`,
+       `weakCoupling_toron_commutator_and_moduli_localization`).
+     - Exact discrete Maxwell 1st cohomology `H¹(𝕋⁴)` (`ker(discreteExteriorDeriv) = {linearToron1Form τ}`
+       on comb-tree-vanishing 1-forms) & global torus Poincaré inequality
+       `discreteMaxwell_hodgeToron_cohomology_and_poincare`, together with Euclidean-time-uniform
+       (`R_0`-free) strict 4D box Maxwell Poincaré and constructive Balaban small-field non-Abelian
+       Wilson action coercivity `combGauge_box_timeUniform_maxwell_and_balaban_coercivity`.
+     - Exact Newton–Schulz unitary polar RG block-link projection `rgPolarUnitaryProj` (strict
+       `U(N)` unitarity, dimension-free closeness `q / (√2 (1 - q))`, unconditional two-sided
+       `U(N)` gauge covariance, and 7-path 4D stapled block-link concentration
+       `rgPolarUnitaryProj_exact_unitarity_and_staple_stability`) and coarse unitary RG-blocked
+       plaquette holonomy `rgPolarBlockedPlaquette` with unconditional local `SU(N)` gauge invariance
+       and 4D-volume-uniform `O_N(1 / β)` expected defect
+       `rgPolarBlockedPlaquette_gaugeInvariance_and_weakCoupling_stability`.
    - Common-subsequence `δ` vs. `2δ` continuous-time shift-ratio identity, quantitative floor
      `exp(-B_step) ≤ H_δ(δ)`, and physical effective-mass equality
      `exists_subseq_spIso_singleStep_delta_and_twoDelta_shiftIdentity_and_same_massGap`:
