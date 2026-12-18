@@ -248,23 +248,23 @@ theorem IsZeroSliceSpatialObservable.shifted_succ_congr_linkPosHalf {N : ℕ}
   rw [ZMod.val_natCast_of_lt hlt]
   omega
 
-private abbrev CrossingSub (M : ℕ) (L : Fin 4 → ℕ) :=
+abbrev CrossingSub (M : ℕ) (L : Fin 4 → ℕ) :=
   { e : Link4D L // IsCrossingLink M e }
 
-private abbrev NonCrossingSub (M : ℕ) (L : Fin 4 → ℕ) :=
+abbrev NonCrossingSub (M : ℕ) (L : Fin 4 → ℕ) :=
   { e : Link4D L // ¬IsCrossingLink M e }
 
-private def IsPosNonCrossing (M : ℕ) {L : Fin 4 → ℕ} (e : NonCrossingSub M L) : Prop :=
+def IsPosNonCrossing (M : ℕ) {L : Fin 4 → ℕ} (e : NonCrossingSub M L) : Prop :=
   IsLinkPosHalf M e.1
 
-private instance instDecidablePredIsPosNonCrossing (M : ℕ) {L : Fin 4 → ℕ} :
+instance instDecidablePredIsPosNonCrossing (M : ℕ) {L : Fin 4 → ℕ} :
     DecidablePred (IsPosNonCrossing M (L := L)) := by
   intro e; unfold IsPosNonCrossing; infer_instance
 
-private abbrev LinkPosSub (M : ℕ) (L : Fin 4 → ℕ) :=
+abbrev LinkPosSub (M : ℕ) (L : Fin 4 → ℕ) :=
   { e : NonCrossingSub M L // IsPosNonCrossing M e }
 
-private abbrev LinkNegSub (M : ℕ) (L : Fin 4 → ℕ) :=
+abbrev LinkNegSub (M : ℕ) (L : Fin 4 → ℕ) :=
   { e : NonCrossingSub M L // ¬IsPosNonCrossing M e }
 
 private theorem piEquiv_symm_pos {ι : Type*} (α : ι → Type*)
@@ -331,7 +331,7 @@ private theorem linkReflectPartner_eq_self_of_isCrossingLink
     exact zmod_neg_eq_self_of_val_zero_or_half heven ht
   · simp [siteReflect, Function.update_of_ne hτ]
 
-private theorem not_isCrossingLink_linkReflectPartner
+theorem not_isCrossingLink_linkReflectPartner
     {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M : ℕ} (heven : L 0 = 2 * M)
     {e : Link4D L} (hNC : ¬IsCrossingLink M e) :
     ¬IsCrossingLink M (linkReflectPartner e) := by
@@ -341,7 +341,7 @@ private theorem not_isCrossingLink_linkReflectPartner
   rw [← hfix] at hC
   exact hNC hC
 
-private theorem isPosNonCrossing_reflect_iff
+theorem isPosNonCrossing_reflect_iff
     {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M)
     (e : NonCrossingSub M L) :
     IsPosNonCrossing M ⟨linkReflectPartner e.1,
@@ -359,7 +359,7 @@ private theorem isPosNonCrossing_reflect_iff
   · simp only [linkReflectPartner, hμ, ↓reduceIte, linkReflectSite_time_val (by omega : 2 ≤ L 0)]
     split_ifs with h0 h1 <;> omega
 
-private def linkPartnerPosNegEquiv {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+def linkPartnerPosNegEquiv {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M) :
     LinkPosSub M L ≃ LinkNegSub M L where
   toFun ep :=
@@ -375,7 +375,7 @@ private def linkPartnerPosNegEquiv {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     ext1; ext1
     exact linkReflectPartner_involutive en.1.1
 
-private noncomputable def posToNegLinkMeasurableEquiv (N : ℕ)
+noncomputable def posToNegLinkMeasurableEquiv (N : ℕ)
     {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M) :
     (LinkPosSub M L → SUN N) ≃ᵐ (LinkNegSub M L → SUN N) :=
   (MeasurableEquiv.piCongrLeft (fun _ : LinkNegSub M L => SUN N)
@@ -445,7 +445,7 @@ private theorem measurePreserving_posToNegLink (N : ℕ)
   · simp only [h, ↓reduceIte]; exact Measure.measurePreserving_inv (sunHaar N)
   · simp only [h, ↓reduceIte]; exact MeasurePreserving.id (sunHaar N)
 
-private noncomputable def assembleLinkCfg {N : ℕ} {L : Fin 4 → ℕ} {M : ℕ}
+noncomputable def assembleLinkCfg {N : ℕ} {L : Fin 4 → ℕ} {M : ℕ}
     (uC : CrossingSub M L → SUN N)
     (uP : LinkPosSub M L → SUN N)
     (uN : LinkNegSub M L → SUN N) : GaugeConfig N L :=
@@ -479,24 +479,24 @@ private theorem assembleLinkCfg_neg {N : ℕ} {L : Fin 4 → ℕ} {M : ℕ}
   dsimp only
   exact piEquiv_symm_neg (fun _ : NonCrossingSub M L => SUN N) _ _ hn
 
-private noncomputable def pairLinkCfg {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+noncomputable def pairLinkCfg {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M)
     (uP vP : LinkPosSub M L → SUN N) : GaugeConfig N L :=
   assembleLinkCfg (fun _ => 1) uP (posToNegLinkMeasurableEquiv N heven hM2 vP)
 
-private theorem pairLinkCfg_crossing {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+theorem pairLinkCfg_crossing {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M)
     (uP vP : LinkPosSub M L → SUN N) {e : Link4D L} (he : IsCrossingLink M e) :
     pairLinkCfg heven hM2 uP vP e = 1 :=
   assembleLinkCfg_crossing _ _ _ he
 
-private theorem pairLinkCfg_pos {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+theorem pairLinkCfg_pos {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M)
     (uP vP : LinkPosSub M L → SUN N) {e : Link4D L} (hp : IsLinkPosHalf M e) :
     pairLinkCfg heven hM2 uP vP e = uP ⟨⟨e, not_isCrossingLink_of_isLinkPosHalf hp⟩, hp⟩ :=
   assembleLinkCfg_pos _ _ _ hp
 
-private theorem continuous_pairLinkCfg {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+theorem continuous_pairLinkCfg {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M) :
     Continuous (fun q : (LinkPosSub M L → SUN N) × (LinkPosSub M L → SUN N) =>
       pairLinkCfg heven hM2 q.1 q.2) := by
@@ -530,7 +530,7 @@ private theorem continuous_pairLinkCfg {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, Ne
       · simp only [h0, ↓reduceIte]
         exact (continuous_apply ep).comp continuous_snd
 
-private theorem linkReflectConfig_pairLinkCfg {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+theorem linkReflectConfig_pairLinkCfg {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M)
     (uP vP : LinkPosSub M L → SUN N) :
     linkReflectConfig (pairLinkCfg heven hM2 uP vP) = pairLinkCfg heven hM2 vP uP := by
@@ -699,18 +699,18 @@ private theorem measurePreserving_leftRightMulPiEquiv {N : ℕ} {ι : Type*} [Fi
 
 /-! ### Three-Way Link-Reflection Plaquette Decomposition & Matrix-Entry Factorization -/
 
-private def IsCrossingPlaquette (M : ℕ) {L : Fin 4 → ℕ} (p : Plaquette4D L) : Prop :=
+def IsCrossingPlaquette (M : ℕ) {L : Fin 4 → ℕ} (p : Plaquette4D L) : Prop :=
   p.1.2.1 = 0 ∧ ((p.1.1 0).val = 0 ∨ (p.1.1 0).val = M)
 
-private instance instDecidablePredIsCrossingPlaquette (M : ℕ) {L : Fin 4 → ℕ} :
+instance instDecidablePredIsCrossingPlaquette (M : ℕ) {L : Fin 4 → ℕ} :
     DecidablePred (IsCrossingPlaquette M (L := L)) := by
   intro p; unfold IsCrossingPlaquette; infer_instance
 
-private def IsLinkPosPlaquette (M : ℕ) {L : Fin 4 → ℕ} (p : Plaquette4D L) : Prop :=
+def IsLinkPosPlaquette (M : ℕ) {L : Fin 4 → ℕ} (p : Plaquette4D L) : Prop :=
   if p.1.2.1 = 0 then 1 ≤ (p.1.1 0).val ∧ (p.1.1 0).val < M
   else 1 ≤ (p.1.1 0).val ∧ (p.1.1 0).val ≤ M
 
-private instance instDecidablePredIsLinkPosPlaquette (M : ℕ) {L : Fin 4 → ℕ} :
+instance instDecidablePredIsLinkPosPlaquette (M : ℕ) {L : Fin 4 → ℕ} :
     DecidablePred (IsLinkPosPlaquette M (L := L)) := by
   intro p; unfold IsLinkPosPlaquette; infer_instance
 
@@ -728,11 +728,11 @@ private theorem not_isCrossingPlaquette_of_isLinkPosPlaquette {M : ℕ} {L : Fin
   simp only [hμ, ↓reduceIte] at hp
   omega
 
-private def linkReflectPlaquette {L : Fin 4 → ℕ} (p : Plaquette4D L) : Plaquette4D L :=
+def linkReflectPlaquette {L : Fin 4 → ℕ} (p : Plaquette4D L) : Plaquette4D L :=
   ⟨(timeShiftSite 1 (reflectPlaquette p).1.1, (reflectPlaquette p).1.2.1,
     (reflectPlaquette p).1.2.2), (reflectPlaquette p).2⟩
 
-private theorem linkReflectPlaquette_apply {L : Fin 4 → ℕ} (p : Plaquette4D L) :
+theorem linkReflectPlaquette_apply {L : Fin 4 → ℕ} (p : Plaquette4D L) :
     linkReflectPlaquette p =
       if p.1.2.1 = 0 then ⟨(siteReflect p.1.1, 0, p.1.2.2), p.1.2.1.zero_le.trans_lt p.2⟩
       else ⟨(linkReflectSite p.1.1, p.1.2.1, p.1.2.2), p.2⟩ := by
@@ -752,7 +752,7 @@ private theorem linkReflectPlaquette_apply {L : Fin 4 → ℕ} (p : Plaquette4D 
   · unfold linkReflectPlaquette reflectPlaquette
     simp [hμ, linkReflectSite]
 
-private theorem linkReflectPlaquette_involutive {L : Fin 4 → ℕ} (p : Plaquette4D L) :
+theorem linkReflectPlaquette_involutive {L : Fin 4 → ℕ} (p : Plaquette4D L) :
     linkReflectPlaquette (linkReflectPlaquette p) = p := by
   rcases p with ⟨⟨x, μ, ν⟩, hlt⟩
   by_cases hμ : μ = 0
@@ -760,7 +760,7 @@ private theorem linkReflectPlaquette_involutive {L : Fin 4 → ℕ} (p : Plaquet
     simp [linkReflectPlaquette_apply, siteReflect_involutive]
   · simp [linkReflectPlaquette_apply, hμ, linkReflectSite_involutive]
 
-private theorem plaquetteHolonomy_linkReflectConfig_re_trace {N : ℕ}
+theorem plaquetteHolonomy_linkReflectConfig_re_trace {N : ℕ}
     {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] (U : GaugeConfig N L) (p : Plaquette4D L) :
     (plaquetteHolonomy (linkReflectConfig U) p).1.trace.re =
       (plaquetteHolonomy U (linkReflectPlaquette p)).1.trace.re := by
@@ -829,13 +829,13 @@ private theorem isLinkNegPlaquette_iff_reflect_pos {L : Fin 4 → ℕ} [∀ μ, 
       linkReflectSite_time_val (by omega : 2 ≤ L 0)]
     split_ifs with h0 h1 <;> omega
 
-private noncomputable def actionLinkPos {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+noncomputable def actionLinkPos {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M)
     (β : ℝ) (uP : LinkPosSub M L → SUN N) : ℝ :=
   β * ∑ p ∈ (Finset.univ : Finset (Plaquette4D L)).filter (IsLinkPosPlaquette M),
     (1 - (plaquetteHolonomy (pairLinkCfg heven hM2 uP (fun _ => 1)) p).1.trace.re / (N : ℝ))
 
-private theorem continuous_actionLinkPos {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+theorem continuous_actionLinkPos {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M) (β : ℝ) :
     Continuous (actionLinkPos (N := N) heven hM2 β) := by
   unfold actionLinkPos
@@ -845,10 +845,10 @@ private theorem continuous_actionLinkPos {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, 
     ((continuous_pairLinkCfg heven hM2).comp
       (continuous_id.prodMk continuous_const))).subtype_val).matrix_trace
 
-private abbrev CrossingPlaqSub (M : ℕ) (L : Fin 4 → ℕ) :=
+abbrev CrossingPlaqSub (M : ℕ) (L : Fin 4 → ℕ) :=
   { p : Plaquette4D L // IsCrossingPlaquette M p }
 
-private def crossPosLink {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+def crossPosLink {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M)
     (pc : CrossingPlaqSub M L) : LinkPosSub M L :=
   let x := pc.1.1.1
@@ -874,14 +874,14 @@ private def crossPosLink {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
       omega
     ⟨⟨(x, ν), not_isCrossingLink_of_isLinkPosHalf hpos⟩, hpos⟩
 
-private theorem re_trace_sun_inv {N : ℕ} (g : SUN N) :
+theorem re_trace_sun_inv {N : ℕ} (g : SUN N) :
     (g⁻¹).1.trace.re = g.1.trace.re := by
   have hinv : (g⁻¹).1 = (g.1)ᴴ := by
     change (star g).1 = (g.1)ᴴ
     simp [Matrix.star_eq_conjTranspose]
   rw [hinv, Matrix.trace_conjTranspose, Complex.star_def, Complex.conj_re]
 
-private theorem crossingPlaquette_trace_pairLinkCfg {N : ℕ}
+theorem crossingPlaquette_trace_pairLinkCfg {N : ℕ}
     {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M)
     (uP vP : LinkPosSub M L → SUN N) (pc : CrossingPlaqSub M L) :
     (plaquetteHolonomy (pairLinkCfg heven hM2 uP vP) pc.1).1.trace.re =
@@ -979,22 +979,22 @@ private theorem crossingPlaquette_trace_pairLinkCfg {N : ℕ}
     rw [hhol, re_trace_sun_inv]
 
 /-- Real and imaginary components `cPart 0 z = z.re`, `cPart 1 z = z.im` of a complex number. -/
-private def cPart (s : Fin 2) (z : ℂ) : ℝ :=
+def cPart (s : Fin 2) (z : ℂ) : ℝ :=
   if s = 0 then z.re else z.im
 
-private theorem continuous_cPart (s : Fin 2) : Continuous (cPart s) := by
+theorem continuous_cPart (s : Fin 2) : Continuous (cPart s) := by
   unfold cPart
   by_cases hs : s = 0
   · simp only [hs, ↓reduceIte]; exact Complex.continuous_re
   · simp only [hs, ↓reduceIte]; exact Complex.continuous_im
 
-private theorem abs_cPart_le_norm (s : Fin 2) (z : ℂ) : |cPart s z| ≤ ‖z‖ := by
+theorem abs_cPart_le_norm (s : Fin 2) (z : ℂ) : |cPart s z| ≤ ‖z‖ := by
   unfold cPart
   by_cases hs : s = 0
   · simp only [hs, ↓reduceIte]; exact Complex.abs_re_le_norm z
   · simp only [hs, ↓reduceIte]; exact Complex.abs_im_le_norm z
 
-private theorem re_trace_mul_inv_eq_sum_cPart {N : ℕ} (A B : SUN N) :
+theorem re_trace_mul_inv_eq_sum_cPart {N : ℕ} (A B : SUN N) :
     ((A * B⁻¹).1.trace).re =
       ∑ a : Fin N, ∑ b : Fin N, ∑ s : Fin 2,
         cPart s (A.1 a b) * cPart s (B.1 a b) := by
@@ -1012,15 +1012,15 @@ private theorem re_trace_mul_inv_eq_sum_cPart {N : ℕ} (A B : SUN N) :
   rw [Fin.sum_univ_two]
   simp [cPart, Complex.mul_re, Complex.conj_re, Complex.conj_im]
 
-private abbrev CrossEntryIdx (N M : ℕ) (L : Fin 4 → ℕ) :=
+abbrev CrossEntryIdx (N M : ℕ) (L : Fin 4 → ℕ) :=
   CrossingPlaqSub M L × Fin N × Fin N × Fin 2
 
-private def crossEntryFn {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+def crossEntryFn {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M)
     (α : CrossEntryIdx N M L) (uP : LinkPosSub M L → SUN N) : ℝ :=
   cPart α.2.2.2 ((uP (crossPosLink heven hM2 α.1)).1 α.2.1 α.2.2.1)
 
-private theorem continuous_crossEntryFn {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+theorem continuous_crossEntryFn {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M) (α : CrossEntryIdx N M L) :
     Continuous (crossEntryFn heven hM2 α) := by
   unfold crossEntryFn
@@ -1028,7 +1028,7 @@ private theorem continuous_crossEntryFn {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, N
   exact ((continuous_apply α.2.2.1).comp ((continuous_apply α.2.1).comp
     ((continuous_apply (crossPosLink heven hM2 α.1)).subtype_val)))
 
-private theorem abs_crossEntryFn_le_one {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+theorem abs_crossEntryFn_le_one {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M)
     (α : CrossEntryIdx N M L) (uP : LinkPosSub M L → SUN N) :
     |crossEntryFn heven hM2 α uP| ≤ 1 := by
@@ -1198,7 +1198,7 @@ private noncomputable def linkBaseWt {N : ℕ}
     (β : ℝ) (F : GaugeConfig N L → ℂ) (uP : LinkPosSub M L → SUN N) : ℂ :=
   (Real.exp (-actionLinkPos heven hM2 β uP) : ℂ) * F (pairLinkCfg heven hM2 uP (fun _ => 1))
 
-private theorem continuous_pairLinkCfg_one {N : ℕ}
+theorem continuous_pairLinkCfg_one {N : ℕ}
     {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M) :
     Continuous (fun uP : LinkPosSub M L → SUN N =>
       pairLinkCfg heven hM2 uP (fun _ => 1)) := by
@@ -2009,7 +2009,7 @@ theorem sliceConnectedCorrelator_unit_le_of_blockTransferContraction {N : ℕ}
 
 /-! ## Section 4: Strict All-Coupling (`β > 0`) Positive-Time Non-Vanishing of Spatial-Plaquette Correlators -/
 
-private def cSign (conj : Bool) (s : Fin 2) : ℂ :=
+def cSign (conj : Bool) (s : Fin 2) : ℂ :=
   if s = 0 then 1 else if conj then -Complex.I else Complex.I
 
 private theorem complex_eq_sum_cPart (z : ℂ) :
@@ -2022,7 +2022,7 @@ private theorem star_complex_eq_sum_cPart (z : ℂ) :
   rw [Fin.sum_univ_two]
   apply Complex.ext <;> simp [cPart, cSign, Complex.conj_re, Complex.conj_im]
 
-private def coeff4 (s : Fin 4 → Fin 2) : ℝ :=
+def coeff4 (s : Fin 4 → Fin 2) : ℝ :=
   (cSign false (s 0) * cSign false (s 1) * cSign true (s 2) * cSign true (s 3)).re
 
 private theorem re_mul4_conj_eq_sum_cPart (z₀ z₁ z₂ z₃ : ℂ) :
@@ -2096,7 +2096,7 @@ private theorem re_mul4_conj_eq_sum_cPart (z₀ z₁ z₂ z₃ : ℂ) :
       (cPart s₀ z₀ * cPart s₁ z₁ * cPart s₂ z₂ * cPart s₃ z₃)
   ring
 
-private theorem trace_re_four_sun_eq_sum {N : ℕ} (A B C D : SUN N) :
+theorem trace_re_four_sun_eq_sum {N : ℕ} (A B C D : SUN N) :
     ((A * B * C⁻¹ * D⁻¹).1.trace).re =
       ∑ a : Fin N, ∑ d : Fin N, ∑ c : Fin N, ∑ b : Fin N, ∑ s : (Fin 4 → Fin 2),
         coeff4 s *
@@ -2119,12 +2119,12 @@ private theorem trace_re_four_sun_eq_sum {N : ℕ} (A B C D : SUN N) :
         Finset.sum_congr rfl fun b _ => ?_
   exact re_mul4_conj_eq_sum_cPart (A.1 a b) (B.1 b c) (C.1 d c) (D.1 a d)
 
-private def pcOfZeroSliceLink {L : Fin 4 → ℕ} (M : ℕ)
+def pcOfZeroSliceLink {L : Fin 4 → ℕ} (M : ℕ)
     (y : Site4D L) (hy0 : y 0 = 0) {μ : Fin 4} (hμ : μ ≠ 0) : CrossingPlaqSub M L :=
   ⟨⟨(y, 0, μ), Fin.pos_iff_ne_zero.mpr hμ⟩,
     ⟨rfl, Or.inl (by dsimp only; rw [hy0, ZMod.val_zero])⟩⟩
 
-private theorem shifted_pairLinkCfg_zeroSliceLink {N : ℕ}
+theorem shifted_pairLinkCfg_zeroSliceLink {N : ℕ}
     {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M)
     (uP : LinkPosSub M L → SUN N) (y : Site4D L) (hy0 : y 0 = 0) {μ : Fin 4} (hμ : μ ≠ 0) :
     timeShiftConfig 1 (pairLinkCfg heven hM2 uP (fun _ => 1)) (y, μ) =
@@ -2674,7 +2674,7 @@ theorem sliceConnectedCorrelator_ge_pow_unit_ratio {N : ℕ}
       rw [zero_pow (Nat.succ_ne_zero t), mul_zero]
       exact hC_nn (t + 1)
 
-private theorem abs_coeff4_le_one (s : Fin 4 → Fin 2) : |coeff4 s| ≤ 1 := by
+theorem abs_coeff4_le_one (s : Fin 4 → Fin 2) : |coeff4 s| ≤ 1 := by
   have hnorm : ∀ (b : Bool) (t : Fin 2), ‖cSign b t‖ = 1 := by
     intro b t
     fin_cases b <;> fin_cases t <;> simp [cSign]
@@ -2683,7 +2683,7 @@ private theorem abs_coeff4_le_one (s : Fin 4 → Fin 2) : |coeff4 s| ≤ 1 := by
   rw [norm_mul, norm_mul, norm_mul, hnorm, hnorm, hnorm, hnorm]
   norm_num
 
-private theorem linkReflect_real_integral_eq_pairIntegral {N : ℕ}
+theorem linkReflect_real_integral_eq_pairIntegral {N : ℕ}
     {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M)
     {G : GaugeConfig N L → ℝ} (hG_cont : Continuous G)
     (hG_gauge : ∀ (g : Site4D L → SUN N) (U : GaugeConfig N L), G (gaugeTransform g U) = G U) :
@@ -2709,37 +2709,37 @@ private theorem linkReflect_real_integral_eq_pairIntegral {N : ℕ}
   rw [h1, h2] at hC
   exact Complex.ofReal_injective hC
 
-private abbrev SubCrossEntryIdx (N M : ℕ) (L : Fin 4 → ℕ)
+abbrev SubCrossEntryIdx (N M : ℕ) (L : Fin 4 → ℕ)
     (S : Finset (CrossingPlaqSub M L)) :=
   { pc : CrossingPlaqSub M L // pc ∈ S } × Fin N × Fin N × Fin 2
 
-private def subCrossEntryFn {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+def subCrossEntryFn {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M)
     {S : Finset (CrossingPlaqSub M L)} (α : SubCrossEntryIdx N M L S)
     (uP : LinkPosSub M L → SUN N) : ℝ :=
   crossEntryFn heven hM2 (α.1.1, α.2.1, α.2.2.1, α.2.2.2) uP
 
-private theorem continuous_subCrossEntryFn {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+theorem continuous_subCrossEntryFn {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M)
     {S : Finset (CrossingPlaqSub M L)} (α : SubCrossEntryIdx N M L S) :
     Continuous (subCrossEntryFn heven hM2 α) :=
   continuous_crossEntryFn heven hM2 _
 
-private theorem abs_subCrossEntryFn_le_one {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+theorem abs_subCrossEntryFn_le_one {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M)
     {S : Finset (CrossingPlaqSub M L)} (α : SubCrossEntryIdx N M L S)
     (uP : LinkPosSub M L → SUN N) :
     |subCrossEntryFn heven hM2 α uP| ≤ 1 :=
   abs_crossEntryFn_le_one heven hM2 _ uP
 
-private noncomputable def linkCrossSubSum {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+noncomputable def linkCrossSubSum {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M)
     (S : Finset (CrossingPlaqSub M L)) (β : ℝ)
     (uP vP : LinkPosSub M L → SUN N) : ℝ :=
   (β / (N : ℝ)) * ∑ α : SubCrossEntryIdx N M L S,
     subCrossEntryFn heven hM2 α uP * subCrossEntryFn heven hM2 α vP
 
-private theorem continuous_linkCrossSubSum {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+theorem continuous_linkCrossSubSum {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M)
     (S : Finset (CrossingPlaqSub M L)) (β : ℝ) :
     Continuous (fun q : (LinkPosSub M L → SUN N) × (LinkPosSub M L → SUN N) =>
@@ -2749,7 +2749,7 @@ private theorem continuous_linkCrossSubSum {N : ℕ} {L : Fin 4 → ℕ} [∀ μ
   exact ((continuous_subCrossEntryFn heven hM2 α).comp continuous_fst).mul
     ((continuous_subCrossEntryFn heven hM2 α).comp continuous_snd)
 
-private theorem linkCrossSubSum_symm {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+theorem linkCrossSubSum_symm {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M)
     (S : Finset (CrossingPlaqSub M L)) (β : ℝ)
     (uP vP : LinkPosSub M L → SUN N) :
@@ -2757,20 +2757,20 @@ private theorem linkCrossSubSum_symm {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZe
   unfold linkCrossSubSum
   refine congrArg (_ * ·) (Finset.sum_congr rfl fun α _ => mul_comm _ _)
 
-private noncomputable def actionCrossSub {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+noncomputable def actionCrossSub {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M)
     (S : Finset (CrossingPlaqSub M L)) (β : ℝ)
     (uP vP : LinkPosSub M L → SUN N) : ℝ :=
   β * (S.card : ℝ) - linkCrossSubSum heven hM2 S β uP vP
 
-private noncomputable def actionRestSub {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+noncomputable def actionRestSub {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M)
     (S : Finset (CrossingPlaqSub M L)) (β : ℝ)
     (uP vP : LinkPosSub M L → SUN N) : ℝ :=
   actionLinkPos heven hM2 β uP + actionLinkPos heven hM2 β vP +
     actionCrossSub heven hM2 (Finset.univ \ S) β uP vP
 
-private theorem sum_subCrossEntryIdx_eq {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+theorem sum_subCrossEntryIdx_eq {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M)
     (S : Finset (CrossingPlaqSub M L)) (uP vP : LinkPosSub M L → SUN N) :
     (∑ α : SubCrossEntryIdx N M L S,
@@ -2783,7 +2783,7 @@ private theorem sum_subCrossEntryIdx_eq {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, N
   rw [← Finset.sum_attach S]
   rfl
 
-private theorem wilsonAction_pairLinkCfg_eq_rest_add_sub {N : ℕ}
+theorem wilsonAction_pairLinkCfg_eq_rest_add_sub {N : ℕ}
     {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M)
     (S : Finset (CrossingPlaqSub M L)) (β : ℝ) (uP vP : LinkPosSub M L → SUN N) :
     wilsonAction β (pairLinkCfg heven hM2 uP vP) =
@@ -2812,38 +2812,44 @@ private theorem wilsonAction_pairLinkCfg_eq_rest_add_sub {N : ℕ}
   rw [hprod_sum, ← hcard, ← hsum_split]
   ring
 
-private theorem actionCrossSub_bounds {N : ℕ} (hN : 1 ≤ N)
+theorem actionCrossSub_eq_sum_defect {N : ℕ} (hN : 1 ≤ N)
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M)
+    (S : Finset (CrossingPlaqSub M L)) (β : ℝ)
+    (uP vP : LinkPosSub M L → SUN N) :
+    actionCrossSub heven hM2 S β uP vP =
+      ∑ pc ∈ S, β *
+        (1 - (plaquetteHolonomy (pairLinkCfg heven hM2 uP vP) pc.1).1.trace.re / (N : ℝ)) := by
+  have _ := hN
+  unfold actionCrossSub linkCrossSubSum
+  rw [sum_subCrossEntryIdx_eq]
+  have hterm : ∀ pc : CrossingPlaqSub M L,
+      (∑ a : Fin N, ∑ b : Fin N, ∑ s : Fin 2,
+        crossEntryFn heven hM2 (pc, a, b, s) uP * crossEntryFn heven hM2 (pc, a, b, s) vP) =
+      (plaquetteHolonomy (pairLinkCfg heven hM2 uP vP) pc.1).1.trace.re := by
+    intro pc
+    rw [crossingPlaquette_trace_pairLinkCfg, re_trace_mul_inv_eq_sum_cPart]
+    rfl
+  simp_rw [hterm]
+  rw [Finset.mul_sum]
+  have hsub :
+      (∑ pc ∈ S, β *
+        (1 - (plaquetteHolonomy (pairLinkCfg heven hM2 uP vP) pc.1).1.trace.re / (N : ℝ))) =
+      (∑ _pc ∈ S, β) -
+        ∑ pc ∈ S, (β / (N : ℝ)) *
+          (plaquetteHolonomy (pairLinkCfg heven hM2 uP vP) pc.1).1.trace.re := by
+    rw [← Finset.sum_sub_distrib]
+    refine Finset.sum_congr rfl fun pc _ => ?_
+    ring
+  rw [hsub, Finset.sum_const, nsmul_eq_mul, mul_comm (S.card : ℝ) β]
+
+theorem actionCrossSub_bounds {N : ℕ} (hN : 1 ≤ N)
     {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M)
     (S : Finset (CrossingPlaqSub M L)) {β : ℝ} (hβ : 0 ≤ β)
     (uP vP : LinkPosSub M L → SUN N) :
     0 ≤ actionCrossSub heven hM2 S β uP vP ∧
       actionCrossSub heven hM2 S β uP vP ≤ 2 * β * (S.card : ℝ) := by
   have hNr_pos : (0 : ℝ) < (N : ℝ) := Nat.cast_pos.mpr (by omega)
-  have hNr_ne : (N : ℝ) ≠ 0 := ne_of_gt hNr_pos
-  have heq : actionCrossSub heven hM2 S β uP vP =
-      ∑ pc ∈ S, β *
-        (1 - (plaquetteHolonomy (pairLinkCfg heven hM2 uP vP) pc.1).1.trace.re / (N : ℝ)) := by
-    unfold actionCrossSub linkCrossSubSum
-    rw [sum_subCrossEntryIdx_eq]
-    have hterm : ∀ pc : CrossingPlaqSub M L,
-        (∑ a : Fin N, ∑ b : Fin N, ∑ s : Fin 2,
-          crossEntryFn heven hM2 (pc, a, b, s) uP * crossEntryFn heven hM2 (pc, a, b, s) vP) =
-        (plaquetteHolonomy (pairLinkCfg heven hM2 uP vP) pc.1).1.trace.re := by
-      intro pc
-      rw [crossingPlaquette_trace_pairLinkCfg, re_trace_mul_inv_eq_sum_cPart]
-      rfl
-    simp_rw [hterm]
-    rw [Finset.mul_sum]
-    have hsub :
-        (∑ pc ∈ S, β *
-          (1 - (plaquetteHolonomy (pairLinkCfg heven hM2 uP vP) pc.1).1.trace.re / (N : ℝ))) =
-        (∑ _pc ∈ S, β) -
-          ∑ pc ∈ S, (β / (N : ℝ)) *
-            (plaquetteHolonomy (pairLinkCfg heven hM2 uP vP) pc.1).1.trace.re := by
-      rw [← Finset.sum_sub_distrib]
-      refine Finset.sum_congr rfl fun pc _ => ?_
-      ring
-    rw [hsub, Finset.sum_const, nsmul_eq_mul, mul_comm (S.card : ℝ) β]
+  have heq := actionCrossSub_eq_sum_defect hN heven hM2 S β uP vP
   rw [heq]
   refine ⟨Finset.sum_nonneg fun pc _ => ?_, ?_⟩
   · exact mul_nonneg hβ (plaquetteDefect_nonneg hN _ _)
@@ -2862,13 +2868,13 @@ private theorem actionCrossSub_bounds {N : ℕ} (hN : 1 ≤ N)
             nlinarith
       _ = 2 * β * (S.card : ℝ) := by simp [mul_comm]
 
-private noncomputable def restKernel {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+noncomputable def restKernel {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M)
     (S : Finset (CrossingPlaqSub M L)) (β : ℝ)
     (uP vP : LinkPosSub M L → SUN N) : ℝ :=
   Real.exp (-actionRestSub heven hM2 S β uP vP)
 
-private theorem continuous_restKernel {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+theorem continuous_restKernel {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M)
     (S : Finset (CrossingPlaqSub M L)) (β : ℝ) :
     Continuous (fun q : (LinkPosSub M L → SUN N) × (LinkPosSub M L → SUN N) =>
@@ -2879,7 +2885,7 @@ private theorem continuous_restKernel {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZ
     ((continuous_actionLinkPos heven hM2 β).comp continuous_snd)).add
     (continuous_const.sub (continuous_linkCrossSubSum heven hM2 (Finset.univ \ S) β))
 
-private theorem restKernel_symm {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+theorem restKernel_symm {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M)
     (S : Finset (CrossingPlaqSub M L)) (β : ℝ)
     (uP vP : LinkPosSub M L → SUN N) :
@@ -2887,7 +2893,7 @@ private theorem restKernel_symm {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L
   unfold restKernel actionRestSub actionCrossSub
   rw [linkCrossSubSum_symm, add_comm (actionLinkPos heven hM2 β vP)]
 
-private theorem restKernel_bounds {N : ℕ} (hN : 1 ≤ N)
+theorem restKernel_bounds {N : ℕ} (hN : 1 ≤ N)
     {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M)
     (S : Finset (CrossingPlaqSub M L)) {β : ℝ} (hβ : 0 ≤ β)
     (uP vP : LinkPosSub M L → SUN N) :
@@ -2901,7 +2907,7 @@ private theorem restKernel_bounds {N : ℕ} (hN : 1 ≤ N)
   rw [← Real.exp_add]
   exact Real.exp_le_exp.mpr (by linarith [hb.2])
 
-private noncomputable def restPair {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+noncomputable def restPair {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M)
     (S : Finset (CrossingPlaqSub M L)) (β : ℝ)
     (f g : (LinkPosSub M L → SUN N) → ℝ) : ℝ :=
@@ -2911,7 +2917,7 @@ private noncomputable def restPair {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero
       (Measure.pi fun _ : LinkPosSub M L => sunHaar N))) /
     partitionFunction N L β
 
-private theorem restPair_symm {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+theorem restPair_symm {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M)
     (S : Finset (CrossingPlaqSub M L)) (β : ℝ)
     (f g : (LinkPosSub M L → SUN N) → ℝ) :
@@ -2934,7 +2940,7 @@ private theorem restPair_symm {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L �
   rw [restKernel_symm heven hM2 S β vP uP]
   ring
 
-private theorem restPair_self_nonneg {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+theorem restPair_self_nonneg {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M)
     (S : Finset (CrossingPlaqSub M L)) {β : ℝ} (hβ : 0 ≤ β)
     {f : (LinkPosSub M L → SUN N) → ℝ} (hf : Continuous f) :
@@ -3094,7 +3100,7 @@ private theorem restPair_self_nonneg {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZe
   rw [integral_prod_mul (μ := μP) (ν := μP) (ψ g) (ψ g)]
   exact mul_self_nonneg _
 
-private theorem restPair_cauchy_schwarz {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
+theorem restPair_cauchy_schwarz {N : ℕ} {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)]
     {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M)
     (S : Finset (CrossingPlaqSub M L)) {β : ℝ} (hβ : 0 ≤ β)
     {f g : (LinkPosSub M L → SUN N) → ℝ} (hf : Continuous f) (hg : Continuous g) :
@@ -3235,7 +3241,109 @@ private theorem restPair_one_one_le {N : ℕ} (hN : 1 ≤ N)
     _ = Real.exp (2 * β * (S.card : ℝ)) * partitionFunction N L β := by
           rw [integral_const_mul, ← hZ_pair]
 
-private theorem correlator_zero_and_one_localized_bounds {N : ℕ} (hN : 1 ≤ N)
+theorem restPair_one_one_eq_wilsonExpectation_exp {N : ℕ} (hN : 1 ≤ N)
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M)
+    (S : Finset (CrossingPlaqSub M L)) (β : ℝ) :
+    restPair (N := N) heven hM2 S β (fun _ => 1) (fun _ => 1) =
+      wilsonExpectation N L β (fun U =>
+        Real.exp (∑ pc ∈ S,
+          β * (1 - (plaquetteHolonomy U pc.1).1.trace.re / (N : ℝ)))) := by
+  let μP : Measure (LinkPosSub M L → SUN N) := Measure.pi fun _ => sunHaar N
+  let F : GaugeConfig N L → ℝ := fun U =>
+    Real.exp (∑ pc ∈ S, β * (1 - (plaquetteHolonomy U pc.1).1.trace.re / (N : ℝ)))
+  have hF_cont : Continuous F := by
+    refine Real.continuous_exp.comp (continuous_finsetSum _ fun pc _ => ?_)
+    refine continuous_const.mul (continuous_const.sub ((Complex.continuous_re.comp ?_).div_const _))
+    exact ((continuous_plaquetteHolonomy pc.1).subtype_val).matrix_trace
+  have hF_gauge : ∀ (g : Site4D L → SUN N) (U : GaugeConfig N L),
+      F (gaugeTransform g U) = F U := by
+    intro g U
+    dsimp only [F]
+    congr 1
+    refine Finset.sum_congr rfl fun pc _ => ?_
+    rw [trace_plaquetteHolonomy_gaugeTransform]
+  unfold restPair wilsonExpectation
+  apply congrArg (· / partitionFunction N L β)
+  have hpair := linkReflect_real_integral_eq_pairIntegral heven hM2
+    (G := fun U => F U * boltzmannWeight β U)
+    (hF_cont.mul (continuous_boltzmannWeight β))
+    (fun g U => by unfold boltzmannWeight; rw [hF_gauge, wilsonAction_gaugeTransform])
+  rw [hpair]
+  refine integral_congr_ae (Filter.Eventually.of_forall fun ⟨uP, vP⟩ => ?_)
+  dsimp only [F]
+  rw [mul_one, mul_one, ← actionCrossSub_eq_sum_defect hN heven hM2 S β uP vP]
+  unfold restKernel boltzmannWeight
+  rw [wilsonAction_pairLinkCfg_eq_rest_add_sub heven hM2 S β uP vP, ← Real.exp_add]
+  congr 1
+  ring
+
+theorem sliceConnectedCorrelator_one_eq_pairIntegral {N : ℕ}
+    {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M)
+    (β : ℝ) {O : GaugeConfig N L → ℝ} (hO : IsZeroSliceSpatialObservable O)
+    (hO_gauge : ∀ (g : Site4D L → SUN N) (U : GaugeConfig N L), O (gaugeTransform g U) = O U)
+    (hO_cont : Continuous O) :
+    let H : (LinkPosSub M L → SUN N) → ℝ := fun uP =>
+      O (timeShiftConfig 1 (pairLinkCfg heven hM2 uP (fun _ => 1))) -
+        wilsonExpectation N L β O
+    sliceConnectedCorrelator N L β O 1 =
+      (∫ q : (LinkPosSub M L → SUN N) × (LinkPosSub M L → SUN N),
+        boltzmannWeight β (pairLinkCfg heven hM2 q.1 q.2) * (H q.2 * H q.1)
+        ∂((Measure.pi fun _ : LinkPosSub M L => sunHaar N).prod
+          (Measure.pi fun _ : LinkPosSub M L => sunHaar N))) /
+        partitionFunction N L β := by
+  let μP : Measure (LinkPosSub M L → SUN N) := Measure.pi fun _ => sunHaar N
+  set μO : ℝ := wilsonExpectation N L β O
+  let Otilde : GaugeConfig N L → ℝ := fun U => O U - μO
+  have hOtilde : IsZeroSliceSpatialObservable Otilde := hO.sub_const _
+  have hOtilde_cont : Continuous Otilde := hO_cont.sub continuous_const
+  let H : (LinkPosSub M L → SUN N) → ℝ := fun uP =>
+    O (timeShiftConfig 1 (pairLinkCfg heven hM2 uP (fun _ => 1))) - μO
+  have hH_pair : ∀ uP vP : LinkPosSub M L → SUN N,
+      Otilde (timeShiftConfig 1 (pairLinkCfg heven hM2 uP vP)) = H uP := by
+    intro uP vP
+    have h1 : (1 : ZMod (L 0)) = (((0 + 1 : ℕ) : ZMod (L 0))) := by norm_num
+    dsimp only [Otilde, H]
+    change Otilde (timeShiftConfig 1 (pairLinkCfg heven hM2 uP vP)) =
+      Otilde (timeShiftConfig 1 (pairLinkCfg heven hM2 uP (fun _ => 1)))
+    rw [h1]
+    refine hOtilde.shifted_succ_congr_linkPosHalf heven (j := 0) (by omega) fun e he => ?_
+    rw [pairLinkCfg_pos heven hM2 uP vP he, pairLinkCfg_pos heven hM2 uP (fun _ => 1) he]
+  have hcorr := wilsonExpectationC_linkReflect_shifted_eq_correlator heven β hO 0 0
+  rw [show 0 + 0 + 1 = 1 by omega] at hcorr
+  have h1 : (((0 + 1 : ℕ) : ZMod (L 0))) = 1 := by norm_num
+  simp_rw [h1] at hcorr
+  have hpt : (fun U : GaugeConfig N L =>
+      (((O (timeShiftConfig 1 (linkReflectConfig U)) -
+          wilsonExpectation N L β O : ℝ) : ℂ)) *
+      (((O (timeShiftConfig 1 U) -
+          wilsonExpectation N L β O : ℝ) : ℂ))) =
+      fun U =>
+        (((Otilde (timeShiftConfig 1 (linkReflectConfig U)) *
+            Otilde (timeShiftConfig 1 U) : ℝ)) : ℂ) := by
+    funext U; dsimp only [Otilde]; push_cast; rfl
+  rw [hpt, wilsonExpectationC_ofReal] at hcorr
+  have hreal := Complex.ofReal_injective hcorr
+  rw [← hreal]
+  unfold wilsonExpectation
+  apply congrArg (· / partitionFunction N L β)
+  have hG1_pair := linkReflect_real_integral_eq_pairIntegral heven hM2
+    (G := fun U =>
+      (Otilde (timeShiftConfig 1 (linkReflectConfig U)) *
+        Otilde (timeShiftConfig 1 U)) * boltzmannWeight β U)
+    (((hOtilde_cont.comp ((continuous_timeShiftConfig 1).comp continuous_linkReflectConfig)).mul
+      (hOtilde_cont.comp (continuous_timeShiftConfig 1))).mul
+      (continuous_boltzmannWeight β))
+    (fun g U => by
+      dsimp only [Otilde]
+      unfold boltzmannWeight
+      rw [wilsonAction_gaugeTransform, linkReflectConfig_gaugeTransform,
+        timeShiftConfig_gaugeTransform, timeShiftConfig_gaugeTransform, hO_gauge, hO_gauge])
+  rw [hG1_pair]
+  refine integral_congr_ae (Filter.Eventually.of_forall fun ⟨uP, vP⟩ => ?_)
+  dsimp only
+  rw [linkReflectConfig_pairLinkCfg, hH_pair vP uP, hH_pair uP vP, mul_comm]
+
+theorem correlator_zero_and_one_localized_bounds {N : ℕ} (hN : 1 ≤ N)
     {L : Fin 4 → ℕ} [∀ μ, NeZero (L μ)] {M : ℕ} (heven : L 0 = 2 * M) (hM2 : 2 ≤ M)
     (S : Finset (CrossingPlaqSub M L)) {β : ℝ} (hβ : 0 ≤ β)
     {O : GaugeConfig N L → ℝ} (hO : IsZeroSliceSpatialObservable O)

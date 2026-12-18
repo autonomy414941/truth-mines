@@ -18,6 +18,8 @@ public import TruthMines.YangMills4DMassGap.HypercubicSymmetryAndRungCoercivity
 public import TruthMines.YangMills4DMassGap.ActionSusceptibilityAndThermodynamics
 public import TruthMines.YangMills4DMassGap.CorrelatorBetaDerivativeAndThermalBridge
 public import TruthMines.YangMills4DMassGap.WeakCouplingFreeEnergyAndStringTensionRate
+public import TruthMines.YangMills4DMassGap.SUNLieBallAndExactFreeEnergy
+public import TruthMines.YangMills4DMassGap.ChessboardPeierlsAndGaussianBochnerCorrelator
 
 /-!
 # 4D `SU(N)` Lattice Yang–Mills Theory: Non-Perturbative Bounds, All-Order OS Hankel Reflection Positivity, Block-Transfer Contraction, Strong-Coupling `ℤ⁴` Dobrushin Limit, and Continuum Bridge
@@ -527,6 +529,44 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
        `specificHeat4D_and_spatialSusceptibility_ge_explicit`), and quantitative `O(ln β / β)`
        decay of the finite-loop log-per-area string tension
        `rectWilsonLoop_logPerArea_le_weakCoupling_rate`.
+   - **Exact `(N² - 1)`-Dimensional `SU(N)` Lie-Algebra Haar Scaling, Comb Spanning-Tree Gauge
+     Fixing, Exact `-((N² - 1)/4) ln β` 4D Free-Energy Slope & Log-Free `Θ_N(β⁻¹)` Plaquette
+     Defect** (`SUNLieBallAndExactFreeEnergy`):
+     - Two-sided `(N² - 1)`-dimensional `SU(N)` Haar Frobenius-ball volume sandwich
+       (`sunFrobBall_measureReal_twoSided_lieDim`) via an explicit real Lie-algebra exponential
+       chart `sunLieExp` and compact volumetric packing, plus single-link Gaussian Haar integral
+       upper bound `integral_exp_neg_frobNormSq_le_lieDim` (`O_N(β^{-(N² - 1)/2})`).
+     - 4D comb axial spanning-tree gauge fixing (`combTreeGauge`,
+       `integral_gaugeInvariant_eq_combTreeProject`) fixing `(L₀ L₁ L₂ L₃ - 1)` tree links to `I_N`,
+       and Stage-1 triangular Haar peeling (`inhomogeneousPartition_le_stage1_peeling`).
+     - Exact `-((N² - 1)/4) ln β` 4D free-energy lower and upper bounds
+       (`freeEnergyDensity4D_ge_exact_lie_slope`, `freeEnergyDensity4D_le_exact_lie_slope`),
+       `O_N(1)`-tight thermodynamic free-energy limit `thermodynamic_freeEnergyDensity4D_exact_lie_slope`,
+       and log-free `Θ_N(β⁻¹)` weak-coupling plaquette-defect and string-tension rate bounds
+       (`plaquetteDefect_twoSided_inv_beta`, `rectWilsonLoop_logPerArea_le_inv_beta`).
+   - **4D Periodic Block-Link Chessboard Reflection Positivity, Balaban Large-Field Peierls
+     Exponential Concentration, and Gaussian Bochner–Fourier Elimination of `e^{-cβ}` Positive-Time
+     Correlator Collapse** (`ChessboardPeierlsAndGaussianBochnerCorrelator`):
+     - 1D Gaussian Bochner–Fourier representation of mid-plane crossing kernels (`cexp_gaussCoordFactor_eq_integral`),
+       unitary sphere cancellation (`prod_gaussCoordFactor_eq_exp_neg_card_mul_prod`), and
+       coordinate-by-coordinate inductive Bochner transfer (`bochnerPairC_prod_gaussCoordFactor_sq_le`,
+       `plaquetteAvg_correlator_zero_sq_le_poly_mul_restPair_one`).
+     - 4D periodic block-link reflection-positivity chessboard replication (`plaqWeightExp_chessboard_4D`)
+       combined with Stage-1 Haar peeling cancellation (`wilsonExpectation_plaqWeightExp_le_of_avoid_axis3`),
+       proving `β`- and `L`-uniform **Balaban large-field Peierls exponential concentration**
+       (`balaban_largeField_peierls_exp_le_const`, `balaban_largeField_markov_tail_le`) and
+       unconditional polynomial / `O_N(1)` bounds on `restPair`
+       (`restPair_spatialPlaquette_le_const_of_log_le`, `restPair_one_one_le_poly_of_spatialBox`).
+     - Unconditional polynomial-in-`β` equal-time-to-unit-time correlator ratio bounds
+       (`zeroSliceSpatialPlaquette_correlator_zero_sq_le_sharp_poly_one_of_log_le`,
+       `zeroSliceSpatialPlaquette_correlator_zero_sq_le_poly_one`,
+       `zeroSliceCubicScalarPlaquette_correlator_zero_sq_le_poly_one`,
+       `zeroSliceOctahedralScalarPlaquette_correlator_zero_sq_le_poly_one`), polynomial-in-`β⁻¹`
+       positive-time correlator survival and `O_N(ln β)` lattice effective-mass ceiling
+       (`weakCoupling_positiveTime_correlator_poly_lower_and_log_mass_ceiling`), and logarithmic-schedule
+       continuum UV contact-term horizon vanishing
+       `tendsto_octahedralPlaquette_uvContactHorizon_zero_of_log_schedule` under
+       `((m_k)² ln β_k) / M_k(0) → 0`.
    - Common-subsequence `δ` vs. `2δ` continuous-time shift-ratio identity, quantitative floor
      `exp(-B_step) ≤ H_δ(δ)`, and physical effective-mass equality
      `exists_subseq_spIso_singleStep_delta_and_twoDelta_shiftIdentity_and_same_massGap`:
