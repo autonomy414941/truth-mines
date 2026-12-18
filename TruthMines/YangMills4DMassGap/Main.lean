@@ -26,6 +26,7 @@ public import TruthMines.YangMills4DMassGap.ToronModuliObstructionAndMaxwellRGLi
 public import TruthMines.YangMills4DMassGap.ToronModuliClassificationAndSmallFieldCoercivity
 public import TruthMines.YangMills4DMassGap.SpecialUnitaryRGFlowAndGlobalToronCoercivity
 public import TruthMines.YangMills4DMassGap.DecimatedLatticeRGAndTwistedToronCoercivity
+public import TruthMines.YangMills4DMassGap.InterScaleRGFluctuationAndTemporalCorrelatorRatio
 
 /-!
 # 4D `SU(N)` Lattice Yang–Mills Theory: Non-Perturbative Bounds, All-Order OS Hankel Reflection Positivity, Block-Transfer Contraction, Strong-Coupling `ℤ⁴` Dobrushin Limit, and Continuum Bridge
@@ -709,6 +710,34 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
        with spatial-only constant `C_sp = (R_1 + R_2 + R_3)(R_1 + 1)(R_2 + 1)(R_3 + 1)` completely
        independent of `L_0` and exponential Peierls suppression of cylinder coercivity failure
        (`periodicCylinder_timeUniform_and_global_twistedToron_balaban_coercivity`).
+   - **Balaban Block-Axial Inter-Scale `SU(N)` RG Fluctuation Separation, Volume-Free UV Mass
+     Coercivity & Effective Action Sandwich, and Positive-Time Temporal Correlator Step-Ratio &
+     Dyadic RG Matching** (`InterScaleRGFluctuationAndTemporalCorrelatorRatio`):
+     - `2⁴` hypercube block-axial spanning-tree gauge fixing `blockAxialGaugeFix` trivializing
+       `15 · ∏_α M_α` intra-block links per step, coarse-to-fine prolongation section
+       `prolongCoarseConfig` / `prolongDyadicConfig k` (`rgDyadicGaugeConfig k (prolongDyadicConfig k V) = V`
+       on flat configurations, exact `4^k · wilsonAction β V` tree-level action scaling), and exact
+       non-Abelian inter-scale factorization
+       `blockAxialGaugeFix U e = interScaleFluctuation U e * prolongCoarseConfig (rgDecimatedGaugeConfig U) e`
+       (`blockAxialGaugeFix_and_prolongCoarseConfig_exact_section_and_action_scaling`).
+     - Coarse-block adjoint covariance, flat/toron annihilation, **unconditional 4D-volume-independent
+       (`M`-free) global UV mass coercivity**
+       `∑_e ‖interScaleFluctuation U e - I_N‖_F² ≤ ((706176 N²) / β) · wilsonAction β U`, two-sided
+       effective Wilson action sandwich, multi-scale `k`-step `dyadicTotalFluctuationSq k` vacuum
+       equivalence `wilsonAction β U = 0 ↔ wilsonAction β (rgDyadicGaugeConfig k U) = 0 ∧ dyadicTotalFluctuationSq k U = 0`,
+       and weak-coupling sub-Gaussian Peierls tail & `O_N(1 / β)` variance bounds
+       (`interScaleFluctuation_adjointCovariance_volumeFree_coercivity_and_action_sandwich`,
+       `interScaleFluctuation_weakCoupling_peierls_and_multiscale_dyadic_tower`).
+     - Universal periodic-torus midpoint turnaround `1 ≤ C(M_0 + 1) / C(M_0)`, positive-time
+       monotone step-ratio hierarchy `C(1)/C(0) ≤ C(τ_1 + 1)/C(τ_1) ≤ C(τ_2 + 1)/C(τ_2) ≤ 1`,
+       secant-to-single-step root sharpening `exp(-ln(C(t_0)/C(m))/(m - t_0)) ≤ C(m + 1)/C(m)`,
+       constructive (`∃ β₀`-free, `e^{-cβ}`-free) polynomial consecutive & multi-step ratio lower
+       bounds across `0 ≤ τ < M_0`, Euclidean `timeShiftConfig` equivariance (`2^k · τ ↦ τ`),
+       all-scale OS log-convexity of `O ∘ pureDyadicGaugeConfig k`, and `3520 √(N c_Stage1(N) / β)`
+       weak-coupling connected temporal correlator matching between `O ∘ rgDecimatedGaugeConfig`
+       and `O ∘ pureDecimatedGaugeConfig`
+       (`temporalCorrelator_periodicTurnaround_secantRoot_and_weakCoupling_stepRatio_bounds`,
+       `dyadicRG_timeShift_equivariance_and_rescaled_temporalCorrelator_matching`).
    - Common-subsequence `δ` vs. `2δ` continuous-time shift-ratio identity, quantitative floor
      `exp(-B_step) ≤ H_δ(δ)`, and physical effective-mass equality
      `exists_subseq_spIso_singleStep_delta_and_twoDelta_shiftIdentity_and_same_massGap`:
