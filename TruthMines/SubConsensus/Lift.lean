@@ -13,7 +13,7 @@ namespace TruthMines.SubConsensus
 
 open Function
 open scoped Classical
-open TwoShot
+open Core.Distributed.SharedMemory Core.Distributed.WaitFreeSystems
 
 namespace Lift
 
@@ -94,14 +94,13 @@ theorem waitFree {n : ℕ} (h : ∀ p d, (code p d).Short n) :
         exact hf _
   exact dec n 0 (by rw [hi]; exact h p (u p))
 
-open TwoShot.Separation (Ordinary)
-
-theorem ordinary (h : ∀ p d, Ordinary (code p d)) : (system m code).Ordinary := by
+theorem ordinary (h : ∀ p d, Tree.Ordinary (code p d)) : (system m code).Ordinary := by
   intro u l p q v f
-  have hy : ∀ i, Ordinary ((config ((system m code).run u l)).pc i) := by
+  have hy : ∀ i, Tree.Ordinary ((config ((system m code).run u l)).pc i) := by
     rw [run]
     let c : Config P K D := ⟨m,fun i => code i (u i)⟩
-    suffices ∀ y : Config P K D, (∀ i, Ordinary (y.pc i)) → ∀ i, Ordinary ((y.run l).pc i) from
+    suffices ∀ y : Config P K D, (∀ i, Tree.Ordinary (y.pc i)) →
+        ∀ i, Tree.Ordinary ((y.run l).pc i) from
       this c (fun i => h i _)
     induction l with
     | nil => exact fun _ hh => hh
@@ -121,7 +120,7 @@ theorem ordinary (h : ∀ p d, Ordinary (code p d)) : (system m code).Ordinary :
           exact hn.2 _
       · rw [Config.other e]; exact hh i
   specialize hy p
-  change Ordinary (((system m code).run u l).pc p) at hy
+  change Tree.Ordinary (((system m code).run u l).pc p) at hy
   change next p _ ≠ _
   cases hx : ((system m code).run u l).pc p with
   | done => simp [next]

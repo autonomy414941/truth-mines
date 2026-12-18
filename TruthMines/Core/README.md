@@ -4,7 +4,7 @@
 
 ## Conventions
 
-* **Subject-aligned layout**: Place every **new** shared module in its matching subject directory (`Algebra/`, `Analysis/`, `Automata/`, `Combinatorics/`, `FieldTheory/`, `GameTheory/`, `Geometry/`, `InformationTheory/`, `LinearAlgebra/`, `MeasureTheory/`, `NumberTheory/`, `OperatorTheory/`, `Probability/`, `RingTheory/`, or `Verification/`).
+* **Subject-aligned layout**: Place every **new** shared module in its matching subject directory (`Algebra/`, `Analysis/`, `Automata/`, `Combinatorics/`, `Distributed/`, `FieldTheory/`, `GameTheory/`, `Geometry/`, `InformationTheory/`, `LinearAlgebra/`, `MeasureTheory/`, `NumberTheory/`, `OperatorTheory/`, `Probability/`, `RingTheory/`, or `Verification/`).
 * **Stable legacy root modules**: Twenty-two high-fanout legacy modules remain at `TruthMines/Core/*.lean` (and `TruthMines/KroneckerSDP/` remains alongside `Core/`) to avoid multi-hundred-file rebuild churn in CI; all of them are indexed by mathematical subject below. Do not add new root-level `.lean` files under `TruthMines/Core/`.
 * **Lean 4.35 `module` isolation**: New modules must start with `module` (placed below any SPDX/copyright header), use explicit narrow `public import` statements (never broad `import Mathlib`), and wrap exported declarations in `@[expose] public section`.
 * **No upward inversions**: Modules under `TruthMines/Core/` must never import problem-specific packages outside `TruthMines/Core/`.
@@ -74,6 +74,14 @@
 | [Combinatorics/WellCoveredGraphs.lean](Combinatorics/WellCoveredGraphs.lean) | MIT | Induced-region and global well-covered simple graphs, two-leaf swap certificates, isolatable vertices, and graph distance powers |
 | [Combinatorics/Words/RauzyMarking.lean](Combinatorics/Words/RauzyMarking.lean) | MIT | Short-transition overlap links (`Links`), Rauzy branching markings (`Marking`), gap bounds, and forced-gap compression lookup tables |
 | [Combinatorics/Words/SubwordComplexity.lean](Combinatorics/Words/SubwordComplexity.lean) | MIT | Infinite-word subword complexity, radix-$b$ fractional digit blocks, free ultrafilter scale sampling (`Sampling`), and finite $q$-kernel automatic sequences |
+
+### Distributed Computing
+
+| Module | License | Summary |
+| --- | --- | --- |
+| [Distributed/LinearizableObjects.lean](Distributed/LinearizableObjects.lean) | MIT | Sequential histories and deterministic linearizable $k$-set agreement specifications (`History`, `Table`, `answers`, `DLSA`, `DLSA.first`), single-instance shared-object kits (`sharedObject`, `singleObjectKit`), and disjoint-port predicates (`UsesPort`, `DisjointPorts`) |
+| [Distributed/SharedMemory.lean](Distributed/SharedMemory.lean) | MIT | Deterministic shared objects, kits, registers, and proper-subset helper logs (`Object`, `Kit`, `Memory`, `Call`, `OrdinaryCall`, `Call.classify`), well-founded local decision trees (`Tree`, `Short`, `Limit`, `Ordinary`, `Uses`), critical split configurations (`Config`, `Both`, `Split`, `Split.location`, `common`), and execution tapes (`Tape`, `Did`, `Part`, `Protocol`) |
+| [Distributed/WaitFreeSystems.lean](Distributed/WaitFreeSystems.lean) | MIT | Unrestricted shared-memory transition systems (`Instruction`, `System`, `World`), infinite-schedule wait-freedom and ranking-measure termination (`WaitFree`, `waitFree_of_measure`), single-location register reads (`Narrow`), and finite-actor `[Fintype P]` Kőnig active-depth bounds (`Depth`, `WaitFree.depth`), existential quota-free consensus split configurations (`Consensus`, `Fuel`, `critical`), and uniform-cutoff tree compilation (`Solves.compile`) |
 
 ### Field Theory and Ring Theory
 

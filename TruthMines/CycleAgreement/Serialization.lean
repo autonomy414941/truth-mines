@@ -18,7 +18,7 @@ variable {k : ℕ} {V : Type}
 /-- A serialization is a single order of the retained calls. It includes
 every completed call and may include pending ones. For each of its replies
 we test the actual sequential table on the entire history of predecessors. -/
-def Linearizes (f : AgreementExtraction.Table (Port k) V)
+def Linearizes (f : Core.Distributed.LinearizableObjects.Table (Port k) V)
     (invoked completed : Call k → Prop) (start finish : Call k → ℕ)
     (request : Call k → Port k × V) (out : Call k → V) : Prop :=
   ∃ (keep : Call k → Prop) (place : Call k → ℕ),

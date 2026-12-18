@@ -95,7 +95,7 @@ theorem matches_run (f : Table P V) (t : Test P V I) (u : I → D) (l : List I) 
       exact mem_filter.trans (and_iff_left (by trivial))
     rw [e]; exact .init
   | append_singleton l p ih =>
-    rw [SubConsensus.System.run,List.foldl_append]
+    rw [Core.Distributed.WaitFreeSystems.System.run,List.foldl_append]
     exact ih.step (inputs f t u l) (moves t _ p)
 
 end TruthMines.AgreementExtraction

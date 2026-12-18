@@ -13,7 +13,7 @@ namespace TruthMines.FivePorts
 open scoped Classical
 open Finset Function
 
-open AgreementExtraction
+open Core.Distributed.LinearizableObjects
 
 def values (r : Rule) : Word → Finset Name
   | [] => ∅

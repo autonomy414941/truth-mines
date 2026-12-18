@@ -14,18 +14,19 @@ namespace TruthMines.AgreementExtraction
 open scoped Classical
 open Finset Function
 
-open TwoShot SubConsensus
+open Core.Distributed.SharedMemory Core.Distributed.WaitFreeSystems
+open Core.Distributed.LinearizableObjects
 
 variable {P V I D S : Type} {f : Table P V} {t : Test P V I} {w y : W f I D}
     {u : I → D} {l : List I} {p q : I} {op : P × V}
 
-def Uses (M : System I (kit f I D) S D) (u : I → D) (l : List I) (p : I)
+abbrev Uses (M : System I (kit f I D) S D) (u : I → D) (l : List I) (p : I)
     (a : P × V) : Prop :=
-  ∃ g, M.next p ((M.run u l).pc p) = .ask (.use () a) g
+  Core.Distributed.LinearizableObjects.UsesPort f M u l p a
 
 /-- Different actors never use the same port, even in different executions. -/
-def DisjointPorts (M : System I (kit f I D) S D) : Prop :=
-  ∀ u v l r p q a b, Uses M u l p a → Uses M v r q b → a.1 = b.1 → p = q
+abbrev DisjointPorts (M : System I (kit f I D) S D) : Prop :=
+  Core.Distributed.LinearizableObjects.DisjointPorts f M
 
 def AtMostOnce (M : System I (kit f I D) S D) : Prop :=
   ∀ u l p a, Uses M u l p a → ∀ r b, ¬Uses M u (l ++ p :: r) p b

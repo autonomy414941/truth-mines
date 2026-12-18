@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.SubConsensus.Prune
+public import TruthMines.Core.Distributed.WaitFreeSystems
 public import Mathlib.Data.Fintype.Prod
 public import Mathlib.Data.Fintype.Sum
 public import Mathlib.Algebra.Group.Fin.Basic
@@ -15,7 +15,7 @@ public import Mathlib.Tactic.DeriveFintype
 namespace TruthMines.Nonrobust
 
 open scoped Classical
-open Finset Function TwoShot SubConsensus
+open Finset Function Core.Distributed.SharedMemory Core.Distributed.WaitFreeSystems
 
 abbrev Label := Fin 17
 abbrev Keys := Label → Bool

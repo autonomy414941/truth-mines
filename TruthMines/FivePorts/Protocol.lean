@@ -2,7 +2,7 @@ module
 
 public import TruthMines.FivePorts.Keeper
 public import TruthMines.FivePorts.Replies
-public import TruthMines.AgreementExtraction.Protocol
+public import TruthMines.Core.Distributed.LinearizableObjects
 
 /-!
 # One instance, three local scripts and two collects
@@ -15,7 +15,8 @@ namespace TruthMines.FivePorts
 open scoped Classical
 open Finset Function
 
-open AgreementExtraction SubConsensus TwoShot
+open Core.Distributed.LinearizableObjects Core.Distributed.SharedMemory
+open Core.Distributed.WaitFreeSystems
 
 structure Setup (P V : Type) where
   table : Table P V
@@ -31,7 +32,7 @@ variable (s : Setup P V)
 
 abbrev response := rule s.table s.ports s.labels
 abbrev op := call s.ports s.labels
-abbrev kit := AgreementExtraction.kit s.table Actor (D × Bool)
+abbrev kit := singleObjectKit s.table Actor (D × Bool)
 
 def winner := Win s.response s.plan.init s.plan.script
 

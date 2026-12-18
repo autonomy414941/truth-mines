@@ -13,7 +13,7 @@ public import Mathlib.Data.Fintype.Sigma
 namespace TruthMines.Nonrobust
 
 open scoped Classical
-open Finset Function TwoShot SubConsensus
+open Finset Function Core.Distributed.SharedMemory Core.Distributed.WaitFreeSystems
 
 /-- X checks commitments. Y distributes partial information. -/
 inductive Kind | X | Y

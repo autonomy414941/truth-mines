@@ -13,7 +13,7 @@ namespace TruthMines.CycleAgreement
 open scoped Classical
 open Finset Function
 
-open AgreementExtraction
+open Core.Distributed.LinearizableObjects
 
 variable {k : ℕ} {V : Type} {h : History (Port k) V}
 

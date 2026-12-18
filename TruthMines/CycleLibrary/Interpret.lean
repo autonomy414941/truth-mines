@@ -11,8 +11,8 @@ public import TruthMines.CycleLibrary.Serial
 namespace TruthMines.CycleLibrary
 
 open scoped Classical
-open Finset Function TwoShot SubConsensus
-open TwoShot.Config
+open Finset Function Core.Distributed.SharedMemory Core.Distributed.WaitFreeSystems SubConsensus
+open Core.Distributed.SharedMemory.Config
 
 variable {S T : Set ℕ} {a : Name} {b : ℕ} {e : Test b} {p q : Reader} {d : Hue}
   {m : Set Name} {c s : Set Reader} {l : Pt} {out : Reader → Report} {z : Cell}

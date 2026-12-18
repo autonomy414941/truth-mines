@@ -13,7 +13,8 @@ namespace TruthMines.FivePorts
 open scoped Classical
 open Finset Function
 
-open AgreementExtraction SubConsensus TwoShot
+open Core.Distributed.LinearizableObjects Core.Distributed.SharedMemory
+open Core.Distributed.WaitFreeSystems
 
 variable {P V D : Type} {s : Setup P V} {w y : W s D} {i j : Actor}
 
@@ -40,31 +41,11 @@ theorem Move.shorter (a : Move s w i y) (ha : (s.protocol D).Active w i) :
   | @seek j js e => cases w.mem.regs j <;> simp [cost,advance,e,PC.take,PC.set]
   | stop h => exact (ha _ (done.mpr h)).elim
 
-theorem progress (s : Setup P V) (D : Type) : (s.protocol D).WaitFree := by
-  intro u seq x _ he p often
-  by_contra! h
-  let c := fun n => cost ((x n).pc p)
-  have st (n : ℕ) (e : seq n = p) : c (n+1) < c n := by
-    unfold c
-    rw [he,e]
-    exact (moves s _ p).shorter (h n)
-  have dec : Antitone c := by
-    apply antitone_nat_of_succ_le
-    intro n
-    by_cases hn : seq n = p
-    · exact (st _ hn).le
-    · unfold c; rw [he,System.other _ _ (Ne.symm hn)]
-  have ex : ∃ b, ∃ j, c j = b := ⟨_,0,rfl⟩
-  obtain ⟨n,hn⟩ := Nat.find_spec ex
-  obtain ⟨i,hi,hs⟩ := often n
-  have sm := (st i hs).trans_le (dec hi)
-  rw [hn] at sm
-  exact Nat.find_min ex sm ⟨_,rfl⟩
+theorem progress (s : Setup P V) (D : Type) : (s.protocol D).WaitFree :=
+  (s.protocol D).waitFree_of_measure cost fun w i ha => (moves s w i).shorter ha
 
 /-- Each read continuation depends on just one register. -/
-def Narrow (M : System Actor (s.kit (D := D)) (PC D) D) : Prop :=
-  ∀ p x g, M.next p x = .ask .read g →
-    ∃ r : Actor, ∀ a b : Actor → Option (D × Bool), a r = b r → g a = g b
+abbrev Narrow (M : System Actor (s.kit (D := D)) (PC D) D) : Prop := M.Narrow
 
 theorem width (s : Setup P V) (D : Type) : Narrow (s := s) (s.protocol D) := by
   intro p l g h

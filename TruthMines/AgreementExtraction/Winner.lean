@@ -87,7 +87,7 @@ theorem guard_run (f : Table P V) (t : Test P V I) (u : I → D) (l : List I) :
   induction l using List.reverseRecOn with
   | nil => exact ⟨.inl rfl,fun _ _ h => (by cases h),fun _ _ _ h => (by cases h)⟩
   | append_singleton l p ih =>
-    rw [SubConsensus.System.run,List.foldl_append]
+    rw [Core.Distributed.WaitFreeSystems.System.run,List.foldl_append]
     exact ih.step (inputs f t u l) (moves t _ p)
 
 omit [Fintype I] in

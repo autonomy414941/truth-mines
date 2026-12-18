@@ -25,9 +25,14 @@ variable {P : Type} {T : Object}
 abbrev Queries (P : Type) (T : Object) := P → Option T.Op
 abbrev Replies (P : Type) (T : Object) := P → T.Reply
 
-def Object.probe (T : Object) (s : T.State) : Option T.Op → T.State × Option T.Reply
+def _root_.TruthMines.Core.Distributed.SharedMemory.Object.probe
+    (T : Object) (s : T.State) : Option T.Op → T.State × Option T.Reply
   | none => (s,none)
   | some a => ((T.run a s).1, some (T.run a s).2)
+
+namespace Object
+export Core.Distributed.SharedMemory.Object (probe)
+end Object
 
 structure Contest (P : Type) (T : Object) where
   start : T.State

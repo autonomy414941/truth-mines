@@ -11,8 +11,8 @@ public import TruthMines.Nonrobust.Costs
 namespace TruthMines.Nonrobust
 
 open scoped Classical
-open Finset Function TwoShot SubConsensus
-open TwoShot.Config
+open Finset Function Core.Distributed.SharedMemory Core.Distributed.WaitFreeSystems
+open Core.Distributed.SharedMemory.Config
 
 variable {K : Kind} {I R V : Type} {x y : Run K I R V} {i j : I} {p q : Actor}
   {n : ℕ} {a b : Actor} {m s : Marks} {c : Book}

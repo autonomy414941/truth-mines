@@ -87,9 +87,16 @@ theorem smaller [Fintype P] (hl : Full l) {m : List P} (hm : Full m)
 
 end Site
 
-namespace Config
+end TruthMines.TwoShot
 
-theorem Split.passes [Fintype P] {x : Config P K Bool} {team : P → Bool}
+namespace TruthMines.Core.Distributed.SharedMemory.Config
+
+open Function
+open scoped Classical
+open TruthMines.TwoShot
+
+theorem Split.passes {P : Type} {K : Kit} {n : ℕ} [Fintype P]
+    {x : Config P K Bool} {team : P → Bool}
     (h : x.Split team) (hb : x.Bound n) (ht : x.Twice) :
     ∃ i : K.Id, Pass P (K.obj i) := by
   induction n generalizing x team with
@@ -111,6 +118,8 @@ theorem Split.passes [Fintype P] {x : Config P K Bool} {team : P → Bool}
     obtain ⟨y,hy,hq,t,h'⟩ := u.smaller r l hl hm bad
     exact ih h' hy hq
 
-end Config
+end TruthMines.Core.Distributed.SharedMemory.Config
 
-end TruthMines.TwoShot
+namespace TruthMines.TwoShot.Config.Split
+export Core.Distributed.SharedMemory.Config.Split (passes)
+end TruthMines.TwoShot.Config.Split

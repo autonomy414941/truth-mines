@@ -11,8 +11,8 @@ public import TruthMines.CycleLibrary.Transport
 namespace TruthMines.CycleLibrary
 
 open scoped Classical
-open Finset Function TwoShot SubConsensus
-open TwoShot.Config
+open Finset Function Core.Distributed.SharedMemory Core.Distributed.WaitFreeSystems SubConsensus
+open Core.Distributed.SharedMemory.Config
 
 variable {P D E H : Type} {K : Kit} {S T : Set ℕ} {j k : ℕ}
 

@@ -13,7 +13,7 @@ namespace TruthMines.SubConsensus
 
 open Function
 open scoped Classical
-open TwoShot
+open Core.Distributed.SharedMemory Core.Distributed.WaitFreeSystems
 
 variable {P I K V : Type} {x y : Config P (bank I K V) Bool} {i : I} {p q : P}
 

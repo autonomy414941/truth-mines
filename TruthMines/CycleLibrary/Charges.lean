@@ -11,8 +11,8 @@ public import TruthMines.CycleLibrary.Packet
 namespace TruthMines.CycleLibrary
 
 open scoped Classical
-open Finset Function TwoShot SubConsensus
-open TwoShot.Config
+open Finset Function Core.Distributed.SharedMemory Core.Distributed.WaitFreeSystems SubConsensus
+open Core.Distributed.SharedMemory.Config
 
 def Allowance (S : Set ℕ) (B : Page → Page → ℕ → Prop) : Prop :=
   ∀ ⦃z z' n⦄, B z z' n → ∀ o : Job, ∃ l ≤ n,

@@ -1,6 +1,10 @@
 module
 
-public import TruthMines.TwoShotSeparation.Objects
+public import TruthMines.Core.Distributed.SharedMemory
+public import Mathlib.Data.Fintype.Fin
+public import Mathlib.Data.Fintype.Sigma
+public import Mathlib.Data.Fintype.Sum
+public import Mathlib.Tactic.DeriveFintype
 
 /-!
 # A finite object exposing one of two stored choices at a time
@@ -12,7 +16,7 @@ namespace TruthMines.SubConsensus
 
 open Function
 open scoped Classical
-open TwoShot
+open Core.Distributed.SharedMemory
 
 abbrev Letter := Fin 3
 

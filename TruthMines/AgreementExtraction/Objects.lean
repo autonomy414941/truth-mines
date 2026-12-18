@@ -1,9 +1,7 @@
 module
 
-public import Mathlib.Algebra.Order.BigOperators.Group.Finset
+public import TruthMines.Core.Distributed.LinearizableObjects
 public import Mathlib.Data.Fintype.EquivFin
-public import Mathlib.Data.Fintype.Pi
-public import Mathlib.Data.List.Basic
 
 /-!
 # Sequential specifications and sets of calls with incompatible solo replies
@@ -16,26 +14,13 @@ namespace TruthMines.AgreementExtraction
 open scoped Classical
 open Finset Function
 
-/-- A call specifies both the port and the proposal. Histories put the newest call first. -/
-abbrev History (P V : Type) := List (P × V)
+export Core.Distributed.LinearizableObjects (History Table answers DLSA)
 
-/-- The reply at every prefix may depend on all preceding arguments and ports. -/
-abbrev Table (P V : Type) := History P V → P × V → V
+namespace DLSA
+export Core.Distributed.LinearizableObjects.DLSA (first)
+end DLSA
 
-variable {P V I : Type} {k : ℕ}
-
-def answers (f : Table P V) : History P V → Finset V
-  | [] => ∅
-  | a :: h => insert (f h a) (answers f h)
-
-/-- The sequential specification of a deterministic linearizable set agreement
-object. In particular there is no one-call restriction on a port. -/
-structure DLSA (f : Table P V) (k : ℕ) : Prop where
-  valid : ∀ h a, f h a = a.2 ∨ ∃ b ∈ h, f h a = b.2
-  bound : ∀ h, (answers f h).card ≤ k
-
-theorem DLSA.first {f : Table P V} (hf : DLSA f k) (a : P × V) :
-    f [] a = a.2 := by simpa using hf.valid [] a
+variable {P V I : Type}
 
 /-- Only the actors in `active` call the instance. Other actors keep their inputs. -/
 structure Test (P V I : Type) where

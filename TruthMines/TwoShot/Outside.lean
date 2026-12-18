@@ -100,7 +100,14 @@ theorem Away.common {n : ℕ} (hm : Away i x.mem y.mem) (he : x.pc p = y.pc p)
         (by rw [Config.moved e]; simp only [update_self]; exact hl.tail _)
       exact ⟨d, dx.of_next, dy.of_next⟩
 
-namespace Tree
+end TruthMines.TwoShot
+
+namespace TruthMines.Core.Distributed.SharedMemory.Tree
+
+open Function
+open scoped Classical
+
+variable {P : Type} {K : Kit} {i : K.Id}
 
 noncomputable def after (i : K.Id) (v : Option (K.obj i).Reply) :
     Tree P K Bool → Tree P K Bool
@@ -130,6 +137,8 @@ theorem after_limit {t : Tree P K Bool} (h : t.Limit i 1) (g : t.Gate i)
     | none => rw [after,dite_eq_left (Call.use_here _)]; exact trivial
     | some v => rw [after_use]; exact (hf v).mono (by omega)
 
-end Tree
+end TruthMines.Core.Distributed.SharedMemory.Tree
 
-end TruthMines.TwoShot
+namespace TruthMines.TwoShot.Tree
+export Core.Distributed.SharedMemory.Tree (after after_use after_limit)
+end TruthMines.TwoShot.Tree

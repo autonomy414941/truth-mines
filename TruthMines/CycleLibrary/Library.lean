@@ -11,8 +11,8 @@ public import TruthMines.CycleLibrary.Interpret
 namespace TruthMines.CycleLibrary
 
 open scoped Classical
-open Finset Function TwoShot SubConsensus
-open TwoShot.Config
+open Finset Function Core.Distributed.SharedMemory Core.Distributed.WaitFreeSystems SubConsensus
+open Core.Distributed.SharedMemory.Config
 
 /-- Private state persists between calls. A library sees only the
 invocation at entry, and its own base responses while serving it. -/

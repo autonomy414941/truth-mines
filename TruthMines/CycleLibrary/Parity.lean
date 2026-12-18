@@ -11,8 +11,8 @@ public import TruthMines.CycleLibrary.Plane
 namespace TruthMines.CycleLibrary
 
 open scoped Classical
-open Finset Function TwoShot SubConsensus
-open TwoShot.Config
+open Finset Function Core.Distributed.SharedMemory Core.Distributed.WaitFreeSystems SubConsensus
+open Core.Distributed.SharedMemory.Config
 
 set_option maxHeartbeats 600000 in
 theorem covers : ∀ t : Pt, t ≠ 0 → ∃ i j, diff i - diff j = t := by decide

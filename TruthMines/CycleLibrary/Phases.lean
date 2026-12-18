@@ -11,8 +11,8 @@ public import TruthMines.CycleLibrary.Direct
 namespace TruthMines.CycleLibrary
 
 open scoped Classical
-open Finset Function TwoShot SubConsensus
-open TwoShot.Config
+open Finset Function Core.Distributed.SharedMemory Core.Distributed.WaitFreeSystems SubConsensus
+open Core.Distributed.SharedMemory.Config
 
 namespace Direct
 variable {S T : Set ℕ} {f : Simulation (library T) (library S)} {b : ℕ} {e : Test b} {d : Hue}

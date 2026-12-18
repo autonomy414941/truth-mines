@@ -14,7 +14,8 @@ namespace TruthMines.AgreementExtraction
 open scoped Classical
 open Finset Function
 
-open TwoShot SubConsensus
+open Core.Distributed.SharedMemory Core.Distributed.WaitFreeSystems
+open Core.Distributed.LinearizableObjects
 
 variable {P V I D : Type} {f : Table P V} {t : Test P V I} {j k : ℕ}
 
