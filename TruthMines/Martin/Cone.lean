@@ -2,10 +2,6 @@ module
 
 public import TruthMines.Martin.Determinacy
 public import TruthMines.Martin.RelativeRecursion
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
 
 /-! # Martin's Borel Cone Theorem on Cantor space `ℕ → Bool`
 

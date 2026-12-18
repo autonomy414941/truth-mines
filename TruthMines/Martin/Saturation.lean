@@ -2,10 +2,6 @@ module
 
 public import TruthMines.Martin.Cone
 public import TruthMines.Martin.Recurse
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
 
 /-! # Cantor space packing, Martin's Cone Theorem on `X`, and Borel Turing saturation
 

@@ -1,19 +1,17 @@
 module
 
 public import TruthMines.Martin.Treeable
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
 
-/-! # Resolution of Marks' Conjecture 3.15: `E_{∞T} ≰_B ≡_T^{2^ω}`
+/-! # Proof of Marks' Conjecture 3.15: `E_{∞T} ≰_B ≡_T^{2^ω}`
 
 Combining Martin's Borel Cone Theorem (`martin_borel_cone_X`), Borel Turing saturation
 (`measurableSet_turingSaturation`), the mass-transport finite-fiber lexicographic selector
 (`borel_cofinal_image_of_reduction`), and the direct Borel reduction `twoCopyRel ≤_B F(F_2, 2)`
-(`twoCopyRel_le_freeShiftF2`), we prove that neither `twoCopyRel` nor `F(F_2, 2)` — and hence
-neither any universal treeable countable Borel equivalence relation nor any universal countable
-Borel equivalence relation — is Borel reducible to Turing equivalence on `X` or on `ℕ → Bool`.
+(`twoCopyRel_le_freeShiftF2`), we prove that neither `twoCopyRel` nor the free Bernoulli shift
+`F(F_2, 2)` — and hence no universal treeable countable Borel equivalence relation — is Borel
+reducible to Turing equivalence on `X` or on Cantor space `ℕ → Bool`, proving Conjecture 3.15
+of A. S. Marks, *Uniformity, Universality, and Computability Theory*, J. Math. Logic 17 (2017),
+1750003 (arXiv:1606.01976, p. 35).
 -/
 
 @[expose] public noncomputable section
@@ -26,7 +24,7 @@ namespace TruthMines.Martin
 /-- Turing equivalence on standard Cantor space `ℕ → Bool`. -/
 def turingEquivCantor (x y : ℕ → Bool) : Prop := cantorOracle x ≡ᵀ cantorOracle y
 
-/-- `SameDegree` on `X` is Borel reducible to `turingEquivCantor` on `ℕ → Bool` (and conversely). -/
+/-- Turing equivalence on Cantor space `ℕ → Bool` is Borel reducible to `SameDegree` on `X`. -/
 theorem turingEquivCantor_le_sameDegree : BorelReducible turingEquivCantor SameDegree := by
   refine ⟨packCantor, measurable_packCantor, fun x y => ?_⟩
   rw [same_iff_turing]
@@ -117,17 +115,10 @@ theorem freeShiftF2_not_borelReducible_turingCantor :
     ¬ BorelReducible freeShiftF2Rel turingEquivCantor :=
   fun h => freeShiftF2_not_borelReducible_turing (h.trans turingEquivCantor_le_sameDegree)
 
-/-- There exists a treeable countable Borel equivalence relation on a standard Borel space
-that is not Borel reducible to Turing equivalence on `ℕ → Bool`. -/
-theorem exists_treeable_cber_not_borelReducible_turing :
-    ∃ (α : Type) (_ : MeasurableSpace α) (_ : StandardBorelSpace α) (E : α → α → Prop),
-      IsTreeableCBER E ∧ ¬ BorelReducible E turingEquivCantor :=
-  ⟨FreeShiftF2Space, inferInstance, inferInstance, freeShiftF2Rel,
-   freeShiftF2Rel_isTreeableCBER, freeShiftF2_not_borelReducible_turingCantor⟩
-
-/-- Marks' Conjecture 3.15 (negative resolution): no universal treeable countable Borel
-equivalence relation `E` on a standard Borel space is Borel reducible to Turing equivalence
-on `ℕ → Bool`. -/
+/-- Proof of Marks' Conjecture 3.15 (A. S. Marks, *Uniformity, Universality, and Computability
+Theory*, J. Math. Logic 17 (2017), 1750003; arXiv:1606.01976, Conjecture 3.15, p. 35): no
+universal treeable countable Borel equivalence relation `E` on a standard Borel space is Borel
+reducible to Turing equivalence on `ℕ → Bool`. -/
 theorem marks_conjecture_3_15 {α : Type} [MeasurableSpace α] [StandardBorelSpace α]
     {E : α → α → Prop}
     (huniv : ∀ (β : Type) [MeasurableSpace β] [StandardBorelSpace β] (F : β → β → Prop),
@@ -135,14 +126,5 @@ theorem marks_conjecture_3_15 {α : Type} [MeasurableSpace α] [StandardBorelSpa
     ¬ BorelReducible E turingEquivCantor :=
   fun h => freeShiftF2_not_borelReducible_turingCantor
     ((huniv FreeShiftF2Space freeShiftF2Rel freeShiftF2Rel_isTreeableCBER).trans h)
-
-/-- Corollary for universal countable Borel equivalence relations (`E_∞ ≰_B ≡_T^{2^ω}`). -/
-theorem universal_cber_not_borelReducible_turing {α : Type} [MeasurableSpace α]
-    [StandardBorelSpace α] {E : α → α → Prop}
-    (huniv : ∀ (β : Type) [MeasurableSpace β] [StandardBorelSpace β] (F : β → β → Prop),
-      IsCBER F → BorelReducible F E) :
-    ¬ BorelReducible E turingEquivCantor :=
-  fun h => freeShiftF2_not_borelReducible_turingCantor
-    ((huniv FreeShiftF2Space freeShiftF2Rel freeShiftF2Rel_isTreeableCBER.toIsCBER).trans h)
 
 end TruthMines.Martin

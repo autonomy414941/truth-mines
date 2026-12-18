@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.Martin.Games
-import Mathlib.Tactic.Linarith
 
 /-! # Martin's Borel Determinacy via k-coverings and closed unraveling -/
 
@@ -76,46 +75,6 @@ theorem shortestSuffix_length_le {A : Type} (P : List A → Prop) (u : List A)
     ⟨w.length, hw.length_le, by rwa [suffixOfLen_eq_of_suffix hw]⟩
   rw [suffixOfLen_length (Nat.find_spec hex).1]
   exact Nat.find_min' hex ⟨hw.length_le, by rwa [suffixOfLen_eq_of_suffix hw]⟩
-
-theorem shortestSuffix_eq_of_suffix {A : Type} (P : List A → Prop) {u u' : List A}
-    (hsub : u <:+ u') (hu : ∃ v, v <:+ u ∧ P v) (hu' : ∃ v, v <:+ u' ∧ P v) :
-    shortestSuffix P u' hu' = shortestSuffix P u hu := by
-  have hle1 : (shortestSuffix P u' hu').length ≤ (shortestSuffix P u hu).length :=
-    shortestSuffix_length_le P u' hu' ((shortestSuffix_suffix P u hu).trans hsub)
-      (shortestSuffix_prop P u hu)
-  have hle_u : (shortestSuffix P u' hu').length ≤ u.length :=
-    le_trans hle1 (shortestSuffix_suffix P u hu).length_le
-  have hsuf_u : shortestSuffix P u' hu' <:+ u := by
-    have h1 := suffixOfLen_eq_of_suffix (shortestSuffix_suffix P u' hu')
-    rw [suffixOfLen_of_suffix hsub hle_u] at h1
-    rw [← h1]
-    exact suffixOfLen_suffix u _
-  have hle2 : (shortestSuffix P u hu).length ≤ (shortestSuffix P u' hu').length :=
-    shortestSuffix_length_le P u hu hsuf_u (shortestSuffix_prop P u' hu')
-  exact eq_of_suffix_same_length
-    (shortestSuffix_suffix P u' hu')
-    ((shortestSuffix_suffix P u hu).trans hsub)
-    (le_antisymm hle1 hle2)
-
-theorem shortestSuffix_takeRev {A : Type} (P : List A → Prop) (x : ℕ → A)
-    (hex : ∃ n, P (takeRev n x)) {m : ℕ} (hm : Nat.find hex ≤ m) :
-    shortestSuffix P (takeRev m x)
-      ⟨takeRev (Nat.find hex) x, takeRev_suffix hm x, Nat.find_spec hex⟩ =
-      takeRev (Nat.find hex) x := by
-  set n₀ := Nat.find hex
-  have hex' : ∃ v, v <:+ takeRev m x ∧ P v := ⟨takeRev n₀ x, takeRev_suffix hm x, Nat.find_spec hex⟩
-  have h1 := shortestSuffix_suffix P (takeRev m x) hex'
-  have hlen1 : (shortestSuffix P (takeRev m x) hex').length ≤ n₀ := by
-    have := shortestSuffix_length_le P (takeRev m x) hex'
-      (takeRev_suffix hm x) (Nat.find_spec hex)
-    simpa using this
-  have hteq : takeRev (shortestSuffix P (takeRev m x) hex').length x =
-      shortestSuffix P (takeRev m x) hex' := takeRev_eq_of_suffix h1
-  have hP : P (takeRev (shortestSuffix P (takeRev m x) hex').length x) := by
-    rw [hteq]; exact shortestSuffix_prop P (takeRev m x) hex'
-  have hlen2 : n₀ ≤ (shortestSuffix P (takeRev m x) hex').length := Nat.find_min' hex hP
-  exact eq_of_suffix_same_length h1 (takeRev_suffix hm x)
-    (by rw [takeRev_length]; exact le_antisymm hlen1 hlen2)
 
 /-! ## Quasi-strategies for Martin's Closed Unraveling Lemma -/
 
@@ -329,11 +288,6 @@ def unravelMem {A : Type} (T : PrunedTree A) (S : List A → Prop) (k : ℕ) :
     List (UnravelMove A) → Prop
   | [] => True
   | a' :: s' => unravelMem T S k s' ∧ stepLegal T S k a' s'
-
-theorem stepLegal_lt {A : Type} {T : PrunedTree A} {S : List A → Prop} {k : ℕ}
-    {a' : UnravelMove A} {s' : List (UnravelMove A)} (h : s'.length < 2 * k) :
-    stepLegal T S k a' s' ↔ ∃ a, a' = .plain a ∧ T.mem (a :: s'.map UnravelMove.step) := by
-  simp only [stepLegal, h, ↓reduceIte]
 
 theorem stepLegal_eq {A : Type} {T : PrunedTree A} {S : List A → Prop} {k : ℕ}
     {a' : UnravelMove A} {s' : List (UnravelMove A)} (h : s'.length = 2 * k) :

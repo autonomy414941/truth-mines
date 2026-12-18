@@ -4,8 +4,6 @@ public import TruthMines.Martin.Cofinality
 public import TruthMines.Martin.Saturation
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
 
 /-! # Mass-transport finite fibers and lexicographic Borel selector
 
@@ -348,8 +346,9 @@ private theorem exists_lexLt_min (s : Finset X) (hs : s.Nonempty) :
         · exact hmin y hys hym
 
 /-- Given a Borel map `f : Source → X` whose fibers lie in single `action`-orbits and whose
-values are `action`-orbit-monotone for `≤ᵀ`, there is a Borel subset `E ⊆ Source` on which
-`f` is injective such that `f '' E` is Borel and Turing-cofinal. -/
+values are `action`-orbit-monotone for `≤ᵀ`, there is a Borel subset `B ⊆ range f` that is
+Turing-cofinal in `X` (constructed internally as the image of a Borel subset `E ⊆ Source` on
+which `f` is injective). -/
 theorem borel_cofinal_image_of_reduction {f : Source → X} (hf : Measurable f)
     (hsep : ∀ p q : Source, f p = f q → ∃ g : Γ, action g p = q)
     (horbit : ∀ g : Γ, ∀ p : Source, oracle (f (action g p)) ≤ᵀ oracle (f p)) :

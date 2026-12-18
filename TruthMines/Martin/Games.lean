@@ -1,7 +1,6 @@
 module
 
 public import Mathlib.MeasureTheory.Constructions.BorelSpace.Basic
-import Mathlib.Tactic.Linarith
 
 /-! # Pruned trees, Gale-Stewart closed determinacy, and k-coverings -/
 
@@ -318,10 +317,6 @@ inductive OpenWins {A : Type} (R target : List A → Prop) (openPlayer : Bool) :
       OpenWins R target openPlayer (a :: u) → OpenWins R target openPlayer u
   | move_closed {u} : R u → isTurnII u ≠ openPlayer →
       (∀ a, R (a :: u) → OpenWins R target openPlayer (a :: u)) → OpenWins R target openPlayer u
-
-theorem OpenWins.mem {A : Type} {R target : List A → Prop} {openPlayer : Bool} {u : List A}
-    (h : OpenWins R target openPlayer u) : R u := by
-  cases h <;> assumption
 
 /-- Local strategy for `openPlayer` inside `R` starting from position `u₀` that forces
 every consistent play in `R` to visit `target`. -/

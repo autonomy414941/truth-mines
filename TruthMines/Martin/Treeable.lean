@@ -2,10 +2,6 @@ module
 
 public import TruthMines.Martin.FiniteFiber
 public import Mathlib.Combinatorics.SimpleGraph.Acyclic
-import Mathlib.Tactic.Linarith
-import Mathlib.Tactic.Positivity
-import Mathlib.Tactic.FieldSimp
-import Mathlib.Tactic.Ring
 
 /-! # Treeable countable Borel equivalence relations and embedding into `F(F_2, 2)`
 
@@ -27,10 +23,6 @@ namespace TruthMines.Martin
 def BorelReducible {α β : Type} [MeasurableSpace α] [MeasurableSpace β]
     (E : α → α → Prop) (F : β → β → Prop) : Prop :=
   ∃ f : α → β, Measurable f ∧ ∀ x y, E x y ↔ F (f x) (f y)
-
-theorem BorelReducible.refl {α : Type} [MeasurableSpace α] (E : α → α → Prop) :
-    BorelReducible E E :=
-  ⟨id, measurable_id, fun _ _ => Iff.rfl⟩
 
 theorem BorelReducible.trans {α β γ : Type} [MeasurableSpace α] [MeasurableSpace β]
     [MeasurableSpace γ] {E : α → α → Prop} {F : β → β → Prop} {G : γ → γ → Prop}
@@ -306,9 +298,6 @@ theorem twoCopyAction_free (g : Γ) (p : TwoCopy) (h : twoCopyAction g p = p) : 
 
 /-- Orbit equivalence relation of `twoCopyAction` on `TwoCopy`. -/
 def twoCopyRel (p q : TwoCopy) : Prop := ∃ g : Γ, twoCopyAction g p = q
-
-theorem twoCopyRel_isTreeableCBER : IsTreeableCBER twoCopyRel :=
-  freeGroupAction_isTreeableCBER twoCopyAction twoCopyAction_measurable twoCopyAction_free
 
 /-- Free part of the left Bernoulli shift of `F_2 = FreeGroup (Fin 2)` on `2^{F_2}`. -/
 def FreeShiftF2Part : Set (FreeGroup (Fin 2) → Bool) :=
@@ -644,14 +633,6 @@ theorem ψ_toWord_head {g : Γ} (hg : g ≠ 1) : (ψ g).toWord.head? = some (0, 
     have hpos : (0 : ℤ) ≤ (alphaNat α : ℤ) + 2 := by omega
     have htoNat : ((alphaNat α : ℤ) + 2).toNat = alphaNat α + 2 := by omega
     simp [genRun, hpos, htoNat, List.replicate_succ]
-
-theorem ψ_injective : Function.Injective ψ := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  by_contra hne
-  have hh := ψ_toWord_head hne
-  rw [hg, FreeGroup.toWord_one] at hh
-  simp at hh
 
 theorem ψ_disjoint_zpowers_b (g : Γ) (m : ℤ) (h : ψ g = fgB ^ m) : g = 1 ∧ m = 0 := by
   have hg1 : g = 1 := by
