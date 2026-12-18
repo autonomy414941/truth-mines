@@ -21,7 +21,7 @@ namespace TruthMines.LowComplexityNumbers
 open Core.NumberTheory Arith Transcendence IndependentBases DigitIndependence MahlerPeriods Cobham PadicDynamics Filter Real Topology
 open scoped Classical
 
-open MahlerPeriods.Digits MvPolynomial
+open Core.Combinatorics.Words MvPolynomial
 
 variable [Sampling] {I : Type} [Fintype I] [Nonempty I] {a : I → ℕ} {x : I → ℝ}
 

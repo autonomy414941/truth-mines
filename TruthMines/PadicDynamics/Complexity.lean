@@ -2,7 +2,6 @@ module
 
 public import TruthMines.PadicDynamics.Reading
 import TruthMines.PadicDynamics.Compression
-public import TruthMines.MahlerPeriods.ComplexityGrowth
 
 /-!
 # Large states force superlinear complexity
@@ -17,7 +16,7 @@ noncomputable section
 
 namespace TruthMines.PadicDynamics
 
-open Core.NumberTheory Arith MahlerPeriods Digits Cobham Filter
+open Core.NumberTheory Arith MahlerPeriods Core.Combinatorics.Words Cobham Filter
 open BetaExpansions (Key)
 open scoped Classical
 

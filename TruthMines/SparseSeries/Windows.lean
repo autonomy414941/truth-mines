@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.SparseSeries.Density
-public import TruthMines.MahlerPeriods.LinearComplexity
 
 /-!
 # Common sampling scales

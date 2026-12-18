@@ -15,7 +15,7 @@ noncomputable section
 
 namespace TruthMines.BetaExpansions
 
-open Core.NumberTheory Arith MahlerPeriods Digits Cobham Filter Real
+open Core.NumberTheory Arith MahlerPeriods Core.Combinatorics.Words Cobham Filter Real
 open scoped Classical
 
 variable {K : Type} [Field K] [NumberField K] {α Z : K} {f : ℤ → K} {d : ℕ → ℤ}

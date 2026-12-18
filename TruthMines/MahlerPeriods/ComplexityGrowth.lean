@@ -19,34 +19,10 @@ namespace TruthMines.MahlerPeriods.Digits
 
 open Core.NumberTheory.Transcendence Filter
 
+export TruthMines.Core.Combinatorics.Words
+  (few_at_multiples few_at_multiples_of_four few_blocks_of_not_growth few_words_of_not_growth)
+
 variable {b : ℕ} {x : ℝ}
-
-theorem few_at_multiples_of_four {f : ℕ → ℕ} (hf : Monotone f)
-    (h : ¬ Tendsto (fun n : ℕ => (f n : ℝ) / n) atTop atTop) :
-    ∃ K : ℕ, ∃ᶠ n in atTop, f (4 * n) ≤ K * n := by
-  rw [tendsto_atTop, not_forall] at h
-  obtain ⟨C, hC⟩ := h
-  obtain ⟨D, hD⟩ := exists_nat_gt C
-  refine ⟨D * 8, frequently_atTop.mpr fun N => ?_⟩
-  obtain ⟨n, hn, hh⟩ := frequently_atTop.mp (not_eventually.mp hC) (4 * (N + 1))
-  have hn' : 0 < n := by omega
-  have he : (f n : ℝ) < D * (n : ℝ) :=
-    (div_lt_iff₀ (by positivity)).mp ((lt_of_not_ge hh).trans hD)
-  have he' : f n ≤ D * n := by exact_mod_cast he.le
-  refine ⟨n / 4, by omega, ?_⟩
-  rw [mul_assoc]
-  exact (hf (show 4 * (n / 4) ≤ n by omega)).trans
-    (he'.trans (Nat.mul_le_mul_left D (by omega)))
-
-theorem few_blocks_of_not_growth {d : ℕ → ℤ} (hd : (Set.range d).Finite)
-    (h : ¬ Tendsto (fun n : ℕ => (words d n : ℝ) / n) atTop atTop) :
-    ∃ K : ℕ, ∃ᶠ n in atTop, words d (4 * n) ≤ K * n :=
-  few_at_multiples_of_four (fun _ _ hle => words_mono hd hle) h
-
-theorem few_words_of_not_growth (hb : 1 < b)
-    (h : ¬ Tendsto (fun n : ℕ => (complexity b x n : ℝ) / n) atTop atTop) :
-    ∃ K : ℕ, ∃ᶠ n in atTop, complexity b x (4 * n) ≤ K * n :=
-  few_blocks_of_not_growth (finite_digits hb x) h
 
 /-- In every integer base the ratio of block complexity to block
 length tends to infinity for every irrational real algebraic over

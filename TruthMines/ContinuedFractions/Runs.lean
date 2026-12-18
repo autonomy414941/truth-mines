@@ -16,7 +16,7 @@ noncomputable section
 
 namespace TruthMines.ContinuedFractions
 
-open Matrix MahlerPeriods.Digits
+open Matrix Core.Combinatorics.Words
 
 variable {d : ℕ → ℤ} {b i n a k p : ℕ}
 

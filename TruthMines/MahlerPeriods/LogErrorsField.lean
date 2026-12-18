@@ -36,7 +36,7 @@ theorem LogErrors.comparison {b K R : ℕ} {x : ℝ} (h : LogErrors b x K R) (hb
       (hamming b x y N : ℝ) ≤ R * Real.log N := by
   filter_upwards [h] with N hN
   obtain ⟨d,hd,hc,he⟩ := hN
-  obtain ⟨y,hy,he'⟩ := hc.realize hb hd x
+  obtain ⟨y,hy,he'⟩ := PrefixBound.realize hc hb hd x
   exact ⟨y,hy,by rw [he']; exact he⟩
 
 theorem finite_sampling_over (s : Finset ℂ) (hs : ∀ z ∈ s, approximated z) :

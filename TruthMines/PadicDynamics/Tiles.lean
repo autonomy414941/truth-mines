@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Cobham.Prefixes
-public import TruthMines.MahlerPeriods.MarkedWords
+public import TruthMines.Core.Combinatorics.Words.RauzyMarking
 
 /-!
 # Moving words and the scales of substitution images
@@ -18,7 +18,7 @@ noncomputable section
 
 namespace TruthMines.PadicDynamics
 
-open MahlerPeriods Digits Cobham.Morphism Filter
+open MahlerPeriods Core.Combinatorics.Words Cobham.Morphism Filter
 open scoped Classical
 
 variable {A : Type} {d : ℕ → ℤ} {i j : ℕ} {u w : List ℤ}

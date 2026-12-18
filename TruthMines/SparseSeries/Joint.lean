@@ -19,7 +19,7 @@ open TruthMines.Core.NumberTheory.Arith TruthMines.Core.NumberTheory.Transcenden
 open TruthMines.MahlerPeriods Filter Real Finset Module
 open scoped Classical Topology
 
-open TruthMines.ContinuedFractions Digits
+open TruthMines.ContinuedFractions Digits TruthMines.Core.Combinatorics.Words
 
 theorem digits_admit {b K R : ℕ} {x : ℝ} (hb : 1 < b) (h : LogErrors b x K R) :
     Admits (x : ℂ) := by

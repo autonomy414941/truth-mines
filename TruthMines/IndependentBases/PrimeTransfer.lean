@@ -21,7 +21,7 @@ namespace TruthMines.IndependentBases
 open Core.NumberTheory Arith MahlerPeriods Cobham PadicDynamics Filter Real Topology
 open scoped Classical
 
-open MahlerPeriods.Digits BetaExpansions
+open Core.Combinatorics.Words BetaExpansions
 
 variable {a p q B : ℕ} [hp : Fact p.Prime] [hq : Fact q.Prime] {d e : ℕ → ℤ}
 

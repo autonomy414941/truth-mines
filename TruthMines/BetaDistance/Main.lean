@@ -23,7 +23,7 @@ open TruthMines.MahlerPeriods TruthMines.BetaExpansions TruthMines.Cobham
 open Filter Real Finset
 open scoped Classical Topology
 
-open Digits
+open TruthMines.Core.Combinatorics.Words
 
 variable {β x : ℝ} {S : Finset ℕ} {q : ℕ → ℤ}
 

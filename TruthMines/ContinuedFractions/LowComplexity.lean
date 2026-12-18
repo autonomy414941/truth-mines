@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.ContinuedFractions.Reading
-public import TruthMines.MahlerPeriods.LinearComplexity
+public import TruthMines.Core.Combinatorics.Words.SubwordComplexity
 
 /-!
 # Low word complexity gives simultaneous approximation actions
@@ -15,7 +15,7 @@ noncomputable section
 
 namespace TruthMines.ContinuedFractions
 
-open Filter MahlerPeriods MahlerPeriods.Digits
+open Filter MahlerPeriods Core.Combinatorics.Words
 
 variable {b K : ℕ} {d : ℕ → ℤ}
 
@@ -56,18 +56,11 @@ theorem LinearComplexity.action [Sampling] (hc : LinearComplexity d) (hd : Alpha
 theorem few_of_not_growth (hd : Alphabet d b)
     (h : ¬ Tendsto (fun n : ℕ => (words d n : ℝ) / n) atTop atTop) :
     ∃ K, ∃ᶠ n in atTop, Few d K n := by
-  rw [tendsto_atTop, not_forall] at h
-  obtain ⟨C, hC⟩ := h
-  obtain ⟨D, hD⟩ := exists_nat_gt C
-  refine ⟨D*8, frequently_atTop.mpr fun N => ?_⟩
-  obtain ⟨n, hn, hh⟩ := frequently_atTop.mp (not_eventually.mp hC) (96*(N+1))
-  have hn' : 0 < n := by omega
-  have he : (words d n : ℝ) < D * (n : ℝ) :=
-    (div_lt_iff₀ (by positivity)).mp ((lt_of_not_ge hh).trans hD)
-  have he' : words d n ≤ D*n := by exact_mod_cast he.le
-  refine ⟨n/96-1, by omega, ?_⟩
-  rw [Few, Nat.mul_assoc D]
-  apply (words_mono hd.finite (by unfold window; omega : 4*(3*window (n/96-1)) ≤ n)).trans
-  exact he'.trans (Nat.mul_le_mul_left D (by unfold window; omega))
+  obtain ⟨K, hK⟩ := few_at_multiples (c := 96) (by decide) (words_mono hd.finite) h
+  refine ⟨K, frequently_atTop.mpr fun N => ?_⟩
+  obtain ⟨m, hm, hw⟩ := frequently_atTop.mp hK (N + 1)
+  refine ⟨m - 1, by omega, ?_⟩
+  simpa only [Few, window, show 4 * (3 * (8 * (m - 1 + 1))) = 96 * m by omega] using
+    hw.trans (Nat.mul_le_mul_left K (by omega))
 
 end TruthMines.ContinuedFractions

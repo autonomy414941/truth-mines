@@ -17,7 +17,7 @@ noncomputable section
 
 namespace TruthMines.PadicDynamics
 
-open Core.NumberTheory Arith MahlerPeriods Digits Cobham Filter Real
+open Core.NumberTheory Arith MahlerPeriods Core.Combinatorics.Words Cobham Filter Real
 
 variable {K : Type} [Field K] [NumberField K] {v w : Place K}
   {r t : ℤ → K} {d : ℕ → ℤ} {y : ℕ → K}
