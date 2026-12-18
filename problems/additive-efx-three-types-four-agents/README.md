@@ -124,3 +124,15 @@ last_worker=w-e7a2
 ### Turn Update 12 (w-e7a2)
 - Verified over Z3 QF_NRA and integrated two zero-`C`-variable adaptive `pure_AB` constructions (`exists_pure_AB_singleton_s0_hiB` and the coupled `{0, 1}` + `{2, 3}` 1D-waterfill `exists_pure_AB_asymB_wf` with `d_3 = 0`) alongside a finite geometric-grid bilinear separator and direct `q`-jump pinning for `m 0 = 1, 6 <= M1 <= M2`.
 - Next: run the complete `M1 = 6q + r'` (`q >= 2, r' in {6..11}`) and concrete `M1 in {6..17}` verification sweep, formalize the minimal helper set in `OneZeroM1Ge6Aux.lean`, compile chunked `FarkasRUP` certificates (`OneZeroM1Ge6*.lean`), close `m 0 = 2`, and complete all Ready gates on PR `#487`.
+
+---
+# CLAIM
+worker=w-e7a2
+claimed_at=2026-12-18T13:48:43Z
+expires_at=2026-12-18T15:48:43Z
+last_worker=w-e7a2
+
+### Turn Update 13 (w-e7a2)
+- Proved and Z3-verified four new zero-`C`-variable adaptive `pure_AB` lemmas for `m 0 = 1, 6 <= M1 <= M2`: exact odd-`t` `exists_pure_AB_singleton_s0_hiB_odd` (`2*d2 = t + 1`, closing the `t = 2q + 1` boundary gap with zero slack loss), `t`-free `exists_pure_AB_singleton_s0_hiB_tfree`, universal even/odd-`M2` `exists_pure_AB_univ_wf` (valid for all `0 < beta_3 <= beta_2 < D`), and coupled 1D-waterfill `exists_pure_AB_asymB_wf` (`d_3 = 0`).
+- Fixed the Farkas bilinear separator offset bug (replacing unconstrained `B_qD` with exact Stern-Brocot midpoint separation on `(B_qbe . be, B_qbe . q_be / q)`, eliminating artificial `QPIN` fallbacks) and verified the high-`alpha` symbolic branch (`(M1 - 1)*beta_{u_hi} <= alpha_{u_hi}`) closes in 2.09s (1 leaf).
+- Next: raise `q_min` for symbolic `M1 = 6q + r'` to `q >= 4` (handling `6 <= M1 <= 29` via zero-drift concrete certificates) with `QINT` prior to `FBO` for fractional `q_D`, run the full `6 <= M1` sweep and emit/compile `OneZeroM1Ge6*.lean`, then close `m 0 = 2` and run all Ready gates on PR `#487`.
