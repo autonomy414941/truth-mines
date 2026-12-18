@@ -25,7 +25,35 @@ length at most $3$, leaving general cycle lengths in Ruszil's class at $6 n^2 - 
 
 ## Main Results
 
-This directory proves an improved unordered-pair routing bound and quadratic reset-threshold bound across the
+### Leading-coefficient-two reset bound
+
+For the same class, with arbitrary letters outside the witnessing cycle subalphabet
+and no restriction on their deficiencies, [`CoefficientTwo.lean`](CoefficientTwo.lean) proves
+
+$$\operatorname{rt}(A) \le 2n^2-5n+3 \qquad (n\ge 2).$$
+
+The Lean theorem is `coinciding_cycles_reset_threshold_coefficient_two`.
+The prior project bound $4(n-2)^2+1$ is still tighter at $n=3$; the new
+bound is strictly tighter for every $n\ge 4$. This is a reset-threshold
+improvement, not an improvement of the arbitrary unordered-pair diameter
+to $2n-3$, nor a proof of the Černý conjecture for the class.
+
+The core lemma sends any pair into a target subset with $r$ holes in at
+most $4r$ cycle letters, when the witnessing cycles are proper. It
+normalizes to one letter per maximal support. Two-cycle routing handles
+leaf reductions; when the pair starts on the same support, shortest
+routes to two occupied points yield a path, a Y, or a triangle, including
+the case where one cycle of an initial path is replaced. In the inverse
+automaton the lemma supplies a compression word of length at most
+$4r+1$ including the merging letter. Starting with one merging letter
+and summing over $1\le r\le n-2$ gives the stated bound. If there is a
+cycle on all states the existing circular bound suffices instead.
+
+A related theorem of [Zhu (FSTTCS 2024, Theorem 4)](https://doi.org/10.4230/LIPIcs.FSTTCS.2024.34)
+assumes every letter has image size at least $n-1$. Its smaller bound on
+that class does not apply to the arbitrary-deficiency letters allowed here.
+
+The original formalization established an improved unordered-pair routing and reset-threshold bound across the
 full coinciding-cycles class for arbitrary cycle lengths and arbitrary alphabets:
 
 - **Unordered-pair routing (`exists_pair_routing_word` in `PairRouting.lean`)**: If $n \ge 3$ and every
