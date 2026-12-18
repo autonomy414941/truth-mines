@@ -8,7 +8,7 @@ Here `X` bounds the prime support in the multiplicative relation. It
 can be chosen independently at each sufficiently large real value.
 -/
 
-open Filter Real CrossPacking
+open Filter Real CrossPacking TruthMines.Core.NumberTheory.Arith.Prime
 open scoped Topology Classical
 
 noncomputable section
@@ -21,7 +21,7 @@ def coefficient : ℝ := 0.85172 * exp (-0.89510)
 lemma coefficient_pos : 0 < coefficient := by unfold coefficient; positivity
 
 theorem number_atTop : Tendsto number atTop atTop := by
-  apply (number_ratio.pos_mul_atTop zero_lt_one tendsto_size).congr'
+  apply (number_ratio.pos_mul_atTop zero_lt_one tendsto_div_log_atTop).congr'
   filter_upwards [eventually_gt_atTop 1] with x hx
   exact div_mul_cancel₀ _ (div_pos (zero_lt_one.trans hx) (log_pos hx)).ne'
 
