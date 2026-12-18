@@ -1,9 +1,43 @@
 module
-import TruthMines.KalaiCartesianFactors.Main
+public import TruthMines.KalaiCartesianFactors.Main
 import Mathlib.Algebra.BigOperators.Group.Finset.Basic
 import Mathlib.Algebra.BigOperators.Group.Finset.Sigma
 import Mathlib.Data.Fintype.Card
 import Mathlib.Algebra.Order.BigOperators.Group.Finset
+
+/-!
+# Minimum dual cuts of a simplicial pseudomanifold do not cross
+
+For a finite connected closed pure simplicial pseudomanifold of dimension
+at least two, every minimum dual edge cut has cardinality equal to the size
+of a facet, and its cut ridges form the boundary of a simplex.
+The main theorem `connected_minimum_dual_cuts_noncrossing` strengthens the
+cut-size statement: the bipartitions of two minimum cuts cannot have all
+four intersections nonempty. Orienting them away from a root yields
+`rooted_minimum_dual_cuts_laminar`.
+
+The proof identifies the dual cut with the mod-two boundary of its facet
+chain, then applies equality in cut submodularity. If two cuts crossed,
+two disjoint facet sets and their union would all give minimum cuts.
+Their simplex boundaries would share at least two ridges and hence would
+coincide, contradicting the nonempty cut of the union.
+
+For the Blind–Mani–Kalai problem, a nontrivial minimum cut detects a missing
+facet; the capped dual graphs and the facet-preserving gluing maps are also
+verified below. In dimension three a PL 2-sphere interface in a PL 3-sphere
+bounds PL balls on both sides by Alexander's PL Schoenflies theorem (e.g.
+Schleimer, *Waldhausen's theorem*, Theorem 2.5). This external topological
+statement is not formalized here. The combinatorial reduction therefore
+leaves the 3-sphere problem with no nontrivial minimum dual cut to resolve;
+it does not claim unconditional reconstruction.
+
+For earlier cut/cycle duality compare Maxwell, *Generalized Flows and Cuts
+in Simplicial Complexes*, Section 4.2.1, and for the connectivity threshold
+compare Klee (1975). Neither numerical threshold nor cut/cycle duality
+is claimed here as the novelty.
+-/
+
+@[expose] public section
 
 namespace CartesianDual
 open Finset
@@ -156,23 +190,6 @@ theorem ClosedSupport.simplex_boundary (H : ClosedSupport C n)
       exact (heOther hz).symm
 
 
-/-- Number of changes is odd precisely when the endpoint bits differ. -/
-theorem path_crossing_parity (f : ℕ → Bool) (n : ℕ) :
-    (∑ i ∈ Finset.range n, if f i = f (i+1) then (0 : ℕ) else 1) % 2 =
-      if f 0 = f n then 0 else 1 := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [Finset.sum_range_succ, Nat.add_mod, ih]
-    generalize h₀ : f 0 = a at *
-    generalize h₁ : f n = b at *
-    generalize h₂ : f (n+1) = c at *
-    cases a <;> cases b <;> cases c <;> simp_all
-
-theorem cyclic_crossing_parity (f : ℕ → Bool) (n : ℕ) (h : f n = f 0) :
-    (∑ i ∈ Finset.range n, if f i = f (i+1) then (0 : ℕ) else 1) % 2 = 0 := by
-  simp [path_crossing_parity,h]
-
 /-- Local evenness of the incidence counts below a boundary implies closed support. -/
 theorem ClosedSupport.of_even (hsize : ∀ T ∈ C, T.card = n)
     (heven : ∀ T ∈ C, ∀ x ∈ T, (C.filter (fun U => T.erase x ⊆ U)).card % 2 = 0) :
@@ -194,44 +211,6 @@ theorem ClosedSupport.of_even (hsize : ∀ T ∈ C, T.card = n)
   have he := heven T hT x hx
   rw [heq] at he
   simp at he
-
-
-def Crossings (f : ℕ → Bool) (m : ℕ) : Finset ℕ :=
-  (Finset.range m).filter (fun i => f i ≠ f (i+1))
-
-lemma Crossings.card_even {f : ℕ → Bool} {m : ℕ} (h : f m = f 0) :
-    (Crossings f m).card % 2 = 0 := by
-  have he : (Crossings f m).card =
-      ∑ i ∈ Finset.range m, if f i = f (i+1) then (0 : ℕ) else 1 := by
-    have e := Finset.sum_filter (s := Finset.range m)
-      (fun i => f i ≠ f (i+1)) (fun _ => (1 : ℕ))
-    unfold Crossings
-    simpa [ne_eq] using e
-  rw [he]
-  exact cyclic_crossing_parity f m h
-
-/-- An abstract boundary chart: the support facets incident to a ridge are
-exactly the side changes around a closed link traversal. -/
-def CyclicBoundary (C : Finset (Finset V)) : Prop :=
-  ∀ T ∈ C, ∀ x ∈ T, ∃ (f : ℕ → Bool) (m : ℕ), f m = f 0 ∧
-    Nonempty (↥(C.filter (fun U => T.erase x ⊆ U)) ≃ ↥(Crossings f m))
-
-theorem ClosedSupport.of_cyclicBoundary (hsize : ∀ T ∈ C, T.card = n)
-    (hC : CyclicBoundary C) : ClosedSupport C n := by
-  apply ClosedSupport.of_even hsize
-  intro T ht x hx
-  obtain ⟨f,m,he,⟨e⟩⟩ := hC T ht x hx
-  have hc := Fintype.card_congr e
-  rw [Fintype.card_coe,Fintype.card_coe] at hc
-  rw [hc]
-  exact Crossings.card_even he
-
-/-- A nonempty smallest-size boundary with cyclic link charts is a simplex boundary. -/
-theorem cyclicBoundary_simplex (hsize : ∀ T ∈ C, T.card = n)
-    (hC : CyclicBoundary C) (hc : C.card = n+1) (hn : 0 < n)
-    {T : Finset V} (ht : T ∈ C) :
-    ∃ a ∉ T, C = (insert a T).image (fun x => (insert a T).erase x) :=
-  (ClosedSupport.of_cyclicBoundary hsize hC).simplex_boundary hc hn ht
 
 
 def Ridges (T : Finset V) : Finset (Finset V) :=
@@ -781,14 +760,12 @@ theorem cut_vertex_overlap {A C : Finset (Finset V)} {T : Finset V}
       exact hx ((ridges_iff.mp h).1 (Finset.mem_inter.mpr ⟨hxL,hxR⟩))
   exact hq (hi hpath)
 
-#print axioms cut_vertex_overlap
-#print axioms cap_left_dual
-#print axioms cap_right_dual
 
 section Gluing
 
 variable {W : Type*} {L R : Set V} {L' R' : Set W}
 
+omit [DecidableEq V] in
 /-- Two compatible isomorphisms of the capped sides combine to an isomorphism
 on their total support. The conditions on the intersection are on vertices,
 not on orientations or topological realizations. -/
@@ -836,6 +813,7 @@ theorem glue_bijOn {f g : V → W}
 
 variable [DecidableEq W]
 
+omit [DecidableEq V] in
 /-- Agreement on paired opposite ridges yields agreement on cap vertices.
 This is the combinatorial compatibility check when reconstruction maps of the
 two capped dual graphs preserve the specified cut edges. -/
@@ -940,18 +918,6 @@ theorem cut_reconstruction_glue
 end Gluing
 
 
-def VertexSupport (D : Finset (Finset V)) : Finset V := D.biUnion id
-
-lemma mem_vertexSupport {D : Finset (Finset V)} {x : V} :
-    x ∈ VertexSupport D ↔ ∃ U ∈ D, x ∈ U := Finset.mem_biUnion
-
-lemma oddBoundary_support_subset (D : Finset (Finset V)) :
-    VertexSupport (OddBoundary D) ⊆ VertexSupport D := by
-  intro x hx
-  obtain ⟨T,hT,hxT⟩ := mem_vertexSupport.mp hx
-  obtain ⟨P,hP,hTP⟩ := Finset.mem_biUnion.mp (Finset.mem_filter.mp hT).1
-  exact mem_vertexSupport.mpr ⟨P,hP,(ridges_iff.mp hTP).1 hxT⟩
-
 lemma ridge_erase_of_notMem {T P : Finset V} {x : V} (hP : P ∈ Ridges T) (hx : x ∈ T)
     (hn : x ∉ P) : P = T.erase x := by
   have ⟨hs,hc⟩ := ridges_iff.mp hP
@@ -960,104 +926,6 @@ lemma ridge_erase_of_notMem {T P : Finset V} {x : V} (hP : P ∈ Ridges T) (hx :
     exact Finset.mem_erase.mpr ⟨fun h => hn (h ▸ hy),hs hy⟩
   · rw [Finset.card_erase_of_mem hx,hc]
     omega
-
-lemma cap_pair_exact {T P Q : Finset V} (hP : P ∈ Ridges T) (hQ : Q ∈ Ridges T)
-    (hne : P ≠ Q) : Incident (Ridges T) (P ∩ Q) = {P,Q} := by
-  classical
-  have hp := ridges_iff.mp hP
-  have hq := ridges_iff.mp hQ
-  have hPcard : P.card = Q.card := by omega
-  have hCard : (P ∩ Q).card + 1 = P.card := by
-    have hlt : (P ∩ Q).card < P.card := by
-      by_contra! h
-      have e1 := Finset.eq_of_subset_of_card_le (Finset.inter_subset_left : P ∩ Q ⊆ P) h
-      have e2 := Finset.eq_of_subset_of_card_le (Finset.inter_subset_right : P ∩ Q ⊆ Q)
-        (by omega)
-      exact hne (e1.symm.trans e2)
-    obtain ⟨x,hx,hxP⟩ := Finset.mem_image.mp hP
-    obtain ⟨y,hy,hyQ⟩ := Finset.mem_image.mp hQ
-    have hXY : x ≠ y := fun e => hne (hxP.symm.trans (e.symm ▸ hyQ))
-    have hxQ : x ∈ Q := by rw [← hyQ]; exact Finset.mem_erase.mpr ⟨hXY,hx⟩
-    have hPsd : P \ Q = {y} := by
-      rw [← hxP,← hyQ]
-      ext z
-      simp only [Finset.mem_sdiff,Finset.mem_erase,Finset.mem_singleton]
-      grind
-    have h := Finset.card_sdiff_add_card_inter P Q
-    rw [hPsd,Finset.card_singleton] at h
-    omega
-  have hKcard : T.card = (P ∩ Q).card + 2 := by omega
-  have he : Incident (Ridges T) (P ∩ Q) =
-      (Ridges T).filter (fun U => P ∩ Q ⊆ U) := by
-    ext U
-    simp only [Incident,Finset.mem_filter,ridges_iff]
-    constructor
-    · exact fun ⟨hu,hs,_⟩ => ⟨hu,hs⟩
-    · rintro ⟨hu,hs⟩
-      have hl := hu.2
-      exact ⟨hu,hs,by omega⟩
-  have hsub : P ∩ Q ⊆ T := Finset.inter_subset_left.trans hp.1
-  have hcard : (Incident (Ridges T) (P ∩ Q)).card = 2 := by
-    rw [he,card_middleRidges T (P ∩ Q) hKcard]
-    simp [hsub]
-  symm
-  apply Finset.eq_of_subset_of_card_le
-  · intro U hU
-    rw [he]
-    rcases Finset.mem_insert.mp hU with rfl | hx
-    · exact Finset.mem_filter.mpr ⟨hP,Finset.inter_subset_left⟩
-    · obtain rfl := Finset.mem_singleton.mp hx
-      exact Finset.mem_filter.mpr ⟨hQ,Finset.inter_subset_right⟩
-  · rw [hcard,Finset.card_insert_of_notMem (show P ∉ ({Q} : Finset (Finset V)) by simpa using hne),
-      Finset.card_singleton]
-
-
-
-
-theorem simplex_split_boundary_full {T : Finset V} {C D : Finset (Finset V)}
-    (hC : C ⊆ Ridges T) (hD : D ⊆ Ridges T) (hd : Disjoint C D)
-    (hc : 2 ≤ C.card) (hdc : 2 ≤ D.card) :
-    T ⊆ VertexSupport (OddBoundary C) := by
-  classical
-  intro x hx
-  have hxP : ∃ P ∈ C, x ∈ P := by
-    by_contra hn
-    have hs : C ⊆ {T.erase x} := by
-      intro P hP
-      by_cases h : x ∈ P
-      · exact False.elim (hn ⟨P,hP,h⟩)
-      · exact Finset.mem_singleton.mpr (ridge_erase_of_notMem (hC hP) hx h)
-    have hh := Finset.card_le_card hs
-    rw [Finset.card_singleton] at hh
-    omega
-  have hxQ : ∃ Q ∈ D, x ∈ Q := by
-    by_contra hn
-    have hs : D ⊆ {T.erase x} := by
-      intro Q hQ
-      by_cases h : x ∈ Q
-      · exact False.elim (hn ⟨Q,hQ,h⟩)
-      · exact Finset.mem_singleton.mpr (ridge_erase_of_notMem (hD hQ) hx h)
-    have hh := Finset.card_le_card hs
-    rw [Finset.card_singleton] at hh
-    omega
-  obtain ⟨P,hP,hPm⟩ := hxP
-  obtain ⟨Q,hQ,hQm⟩ := hxQ
-  have hnQ : Q ∉ C := fun hh => Finset.disjoint_left.mp hd hh hQ
-  have hne : P ≠ Q := fun he => hnQ (he ▸ hP)
-  have hpR := hC hP
-  have hqR := hD hQ
-  have hPair := cap_pair_exact hpR hqR hne
-  have hpAdj := (adj_of_ridges (U := P ∩ Q) ?_ ?_ hne).1
-  · have hr := (ridge_of_adj hpAdj).1
-    have hp : P ∩ Q ∈ C.biUnion Ridges := Finset.mem_biUnion.mpr ⟨P,hP,hr⟩
-    have hb : P ∩ Q ∈ OddBoundary C := Finset.mem_filter.mpr
-      ⟨hp,(incidence_two hC hne hPair).mpr (Or.inl ⟨hP,hnQ⟩)⟩
-    exact mem_vertexSupport.mpr ⟨P ∩ Q,hb,Finset.mem_inter.mpr ⟨hPm,hQm⟩⟩
-  · have hp := Finset.mem_filter.mp (show P ∈ Incident (Ridges T) (P ∩ Q) by rw [hPair]; simp)
-    exact hp.2
-  · have hq := Finset.mem_filter.mp (show Q ∈ Incident (Ridges T) (P ∩ Q) by rw [hPair]; simp)
-    exact hq.2
-
 
 lemma cap_two_ridges_union {T P Q : Finset V} (hP : P ∈ Ridges T)
     (hQ : Q ∈ Ridges T) (hne : P ≠ Q) : P ∪ Q = T := by
@@ -1080,22 +948,6 @@ theorem cap_boundary_eq_of_common {T T' : Finset V} {C : Finset (Finset V)}
   obtain ⟨P,hP,Q,hQ,hne⟩ := Finset.one_lt_card.mp hh
   exact (cap_two_ridges_union (hC hP) (hC hQ) hne).symm.trans
     (cap_two_ridges_union (hC' hP) (hC' hQ) hne)
-
-/-- The equality-case obstruction in minimum-cut uncrossing: two boundaries
-cannot share a nontrivial common group while their nonempty other groups are
-disjoint. -/
-theorem no_overlapping_simplex_boundaries {T T' : Finset V} {C D E : Finset (Finset V)}
-    (h₁ : C ∪ D = Ridges T) (h₂ : C ∪ E = Ridges T') (hc : 2 ≤ C.card)
-    (hd : D.Nonempty) (hCD : Disjoint C D) (hDE : Disjoint D E) : False := by
-  have hCT : C ⊆ Ridges T := fun x hx => h₁ ▸ Finset.mem_union_left _ hx
-  have hCT' : C ⊆ Ridges T' := fun x hx => h₂ ▸ Finset.mem_union_left _ hx
-  have he := cap_boundary_eq_of_common hCT hCT' hc
-  obtain ⟨x,hx⟩ := hd
-  have h : x ∈ C ∪ E := h₂.symm ▸ (he ▸ (h₁ ▸ Finset.mem_union_right _ hx))
-  rcases Finset.mem_union.mp h with h | h
-  · exact Finset.disjoint_left.mp hCD h hx
-  · exact Finset.disjoint_left.mp hDE hx h
-
 
 lemma oddBoundary_in_ambient {C : Finset (Finset V)} {U : Finset V} :
     U ∈ OddBoundary C ↔ incidence C U % 2 = 1 := by
@@ -1376,31 +1228,4 @@ theorem rooted_minimum_dual_cuts_laminar {A C D : Finset (Finset V)}
     ⟨root,Finset.mem_sdiff.mpr ⟨ha,fun hr => (Finset.mem_union.mp hr).elim hC hD⟩⟩
   exact connected_minimum_dual_cuts_noncrossing M hCA hDA hsize hn hconn hc hd h₁ h₂ h₃ h₄
 
-#print axioms rooted_minimum_dual_cuts_laminar
-#print axioms connected_minimum_dual_cuts_noncrossing
-#print axioms minimum_dual_cuts_noncrossing
-#print axioms cut_uncross
-#print axioms cut_complement_card
-#print axioms no_three_minimum_dual_cuts
-#print axioms no_overlapping_simplex_boundaries
-#print axioms simplex_split_boundary_full
-#print axioms cap_pair_exact
-#print axioms cut_reconstruction_glue
-#print axioms cap_agreement_of_arcs
-#print axioms glue_bijOn
-#print axioms cap_maps_agree
-#print axioms minimum_nontrivial_dual_cut_missing
-#print axioms present_cap_trivial_cut
-#print axioms present_cap_neighbors_cross
-#print axioms present_cap_cut_incidence
-#print axioms minimum_dual_cut_is_simplex
-#print axioms cut_image
-#print axioms model_twoRidges
-#print axioms adj_of_ridges
-#print axioms oddBoundary_closed
-#print axioms card_middleRidges
-#print axioms cyclicBoundary_simplex
-#print axioms ClosedSupport.of_even
-#print axioms cyclic_crossing_parity
-#print axioms ClosedSupport.simplex_boundary
 end CartesianDual
