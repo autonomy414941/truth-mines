@@ -15,7 +15,7 @@ For corank `c` the two competing inequalities are `2T ≤ c²` and
 `32T ≤ 19(n-c)n`, up to lower-order terms.
 -/
 
-open TruthMines.CernyCubicResetBound TruthMines.TripleRendezvous Finset
+open TruthMines.Core.Automata TruthMines.TripleRendezvous Finset
 
 namespace TruthMines.CompressWithAnother
 

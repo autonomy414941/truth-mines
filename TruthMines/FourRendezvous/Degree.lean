@@ -10,7 +10,7 @@ almost the entire rank. We also transport the degree estimate to every
 vertex of every short image.
 -/
 
-open Finset TruthMines.CernyCubicResetBound TruthMines.TripleRendezvous
+open Finset TruthMines.Core.Automata TruthMines.TripleRendezvous
 open scoped Classical
 
 namespace TruthMines.FourRendezvous

@@ -53,8 +53,10 @@
 
 | Module | License | Summary |
 | --- | --- | --- |
-| [Automata/Basic.lean](Automata/Basic.lean) | MIT | Complete deterministic finite automata, word evaluation, subset image/preimage, reset words and reset threshold, unique sink strongly connected component, and corank sequences |
+| [Automata/Basic.lean](Automata/Basic.lean) | MIT | Complete deterministic finite automata, word evaluation, subset image/preimage, shortest exit and steering paths (`exit_path`, `steer`), reset words and reset threshold, unique sink strongly connected component, and corank sequences |
+| [Automata/Compression.lean](Automata/Compression.lean) | MIT | Frankl's two-uniform skew set-pairs inequality (`frankl_two_uniform_skew_bound`), Pin–Frankl subset compression (`exists_compression_le_choose`, `exists_compression_le_sq`), classical cubic reset bound (`six_mul_resetThreshold_le_cube_sub`), and Szykuła's avoiding-or-compressing word lemma (`exists_avoiding_or_compressing_word`) |
 | [Automata/Krylov.lean](Automata/Krylov.lean) | MIT | Rational pushforward operators `Automaton.pushMap`, Krylov difference-variation filtration `Automaton.variations`, dimension growth, and subspace stabilization obstructions |
+| [Automata/MergeGraph.lean](Automata/MergeGraph.lean) | MIT | Calm-step pigeonhole selection (`exists_calm_step`), length-bounded merge graphs (`AreMergedWithin`, `mergeNeighbors`, `mergeDeg`, `minMergeDeg`, `maxMergeDeg`), merge-graph independent sets and image shifting (`IsMergeIndependent`, `isMergeIndependent_image_shift`), and Hong's degree transport inequality (`maxMergeDeg_le_shortCorank_add_minMergeDeg`) |
 
 ### Combinatorics
 

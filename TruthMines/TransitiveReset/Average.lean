@@ -8,7 +8,7 @@ Transitivity gives the exact mean on each orbit, and disjointness
 of the parts makes the initial total the number of misses.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.TransitiveReset
 

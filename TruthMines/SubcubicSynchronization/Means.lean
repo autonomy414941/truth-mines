@@ -8,7 +8,7 @@ estimate to complementary costs gives the other direction, possibly
 with a different word.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.TransitiveReset
 

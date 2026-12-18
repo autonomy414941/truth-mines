@@ -9,7 +9,7 @@ up to a positive fraction of the quadratic scale. On linear time
 intervals the maximum error tends to zero.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.SubcubicSynchronization
 

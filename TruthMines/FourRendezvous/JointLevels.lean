@@ -9,7 +9,7 @@ vertices. Having chosen one arrow, the third vertex must point to
 one of its two endpoints. Hence at most `2 n D²` triples have all
 indegrees below `D`.
 -/
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 open TruthMines.TripleRendezvous.Pricing
 
 namespace TruthMines.FourRendezvous.Cover

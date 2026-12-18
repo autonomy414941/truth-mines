@@ -9,7 +9,7 @@ destination. Each unit has its own pair-distance constraint. Reserve
 `n` letters for initial steering and `h` letters for a common continuation.
 -/
 
-open TruthMines.CernyCubicResetBound TruthMines.TripleRendezvous Finset
+open TruthMines.Core.Automata TruthMines.TripleRendezvous Finset
 open scoped Classical
 
 namespace TruthMines.SetRendezvous.Column

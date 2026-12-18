@@ -15,7 +15,7 @@ we account for just one unit at a time. This gives a discrete
 logarithmic bound with no limiting or rounding assumptions.
 -/
 
-open Finset TruthMines.CernyCubicResetBound Real
+open Finset TruthMines.Core.Automata Real
 
 namespace TruthMines.AvoidingThreshold
 

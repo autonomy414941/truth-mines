@@ -11,7 +11,7 @@ For n ≥ 2 the upper bound is 2n−3. For n = 1 subtraction in the
 natural numbers gives zero.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.WeaklyMonotonic
 

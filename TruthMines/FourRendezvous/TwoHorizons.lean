@@ -8,7 +8,7 @@ we need only double markers, of length at most `n`. We first iterate
 on this shorter scale to bound the initial joint charge. We can
 then bound the entire long interval using its growth from time zero.
 -/
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 namespace TruthMines.FourRendezvous.Cover
 
 namespace TwoHorizons

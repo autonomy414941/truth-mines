@@ -8,7 +8,7 @@ there may be additional permutations there. Coarsen the inherited
 coloring by taking one representative of each new orbit.
 -/
 
-open Finset TruthMines.CernyCubicResetBound TruthMines.TransitiveReset
+open Finset TruthMines.Core.Automata TruthMines.TransitiveReset
 
 namespace TruthMines.OrbitReset
 

@@ -1,4 +1,4 @@
-import TruthMines.AvoidingThreshold.Protected
+import TruthMines.Core.Automata.Basic
 
 /-!
 # Sending both extremes into the sink
@@ -9,7 +9,7 @@ route from the pair to the sink therefore needs at most r−1 letters.
 The other state can then enter in at most r further letters.
 -/
 
-open Finset TruthMines.CernyCubicResetBound TruthMines.AvoidingThreshold
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.WeaklyMonotonic
 
@@ -31,7 +31,7 @@ private lemma first (hs : A.IsSynchronizing) (hne : l ≠ r)
     simp only [mem_insert,mem_singleton] at hx
     rcases hx with rfl|rfl <;> simp [S,hl,hr]
   obtain ⟨w,_,hw⟩ := A.exists_word_to_sinkFinset hs l
-  obtain ⟨v,hv,x,hx,hx'⟩ := exit_path A {l,r} S hsub
+  obtain ⟨v,hv,x,hx,hx'⟩ := A.exit_path {l,r} S hsub
     ⟨l,by simp,w,by simp [S,hw]⟩
   rw [card_pair hne] at hv
   refine ⟨v,by omega,?_⟩

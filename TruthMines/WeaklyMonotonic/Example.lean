@@ -1,4 +1,4 @@
-import TruthMines.CernyCubicResetBound.AutomataAndCorank
+import TruthMines.Core.Automata.Basic
 
 /-!
 # Attainment at every order
@@ -9,7 +9,7 @@ sends every larger state to 0. Merging the extremes needs at least
 k steps on either side of the change from a pair {0,j} to {1,j}.
 -/
 
-open TruthMines.CernyCubicResetBound
+open TruthMines.Core.Automata
 
 namespace TruthMines.WeaklyMonotonic
 

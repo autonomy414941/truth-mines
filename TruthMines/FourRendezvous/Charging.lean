@@ -8,7 +8,7 @@ All cells use the same list of prefixes. This allows us to sum the
 losses for each prefix before bounding them by the gross increases.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 open TruthMines.TripleRendezvous.Pricing
 
 namespace TruthMines.FourRendezvous.Cover

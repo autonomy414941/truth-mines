@@ -1,3 +1,4 @@
+import TruthMines.Core.Automata.Compression
 import TruthMines.SetRendezvous.ColumnGrowth
 import TruthMines.SetRendezvous.General
 import TruthMines.TripleRendezvous.Subquadratic
@@ -11,7 +12,7 @@ inputs absorb the possible overshoot. For targets larger than two thirds
 of the states, a full reset already fits the budget.
 -/
 
-open TruthMines.CernyCubicResetBound TruthMines.TripleRendezvous Finset
+open TruthMines.Core.Automata TruthMines.TripleRendezvous Finset
 
 namespace TruthMines.SetRendezvous
 

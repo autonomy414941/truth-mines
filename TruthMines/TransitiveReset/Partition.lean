@@ -8,7 +8,7 @@ given set of labels. We start with one cost per part and reserve
 all proper supersets of parts for exceptional penalties.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.TransitiveReset
 

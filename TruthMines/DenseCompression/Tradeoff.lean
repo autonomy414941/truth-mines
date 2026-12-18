@@ -11,7 +11,7 @@ The upper bound is quadratic in the defect of v up to errors measured
 only in the defect of the original set.
 -/
 
-open Finset TruthMines.CernyCubicResetBound TruthMines.TripleRendezvous
+open Finset TruthMines.Core.Automata TruthMines.TripleRendezvous
   TruthMines.CompressWithAnother
 open scoped Classical
 
@@ -37,7 +37,7 @@ private lemma stable_word [Nonempty Q] (hsync : A.IsSynchronizing)
   obtain ⟨v, hv, _, hc⟩ := A.exists_word_maxCorankAtLength hsync (i*(2*P))
   refine ⟨v, by omega, ?_⟩
   intro w hw
-  have h₁ := independent_fits hs (show w.length ≤ T by omega)
+  have h₁ := A.card_le_card_image_univ_of_isMergeIndependent hs (show w.length ≤ T by omega)
   have h₂ := A.corank_le_maxCorankAtLength (show w.length ≤ i*(2*P)+2*P by omega)
   unfold f at hstep
   omega
@@ -45,7 +45,7 @@ private lemma stable_word [Nonempty Q] (hsync : A.IsSynchronizing)
 private lemma many_reachable (hsync : A.IsSynchronizing) (hs : A.IsMergeIndependent T S)
     (hcard : 1 < S.card) {v : List α} (hv : v.length+t ≤ T) :
     2*t ≤ #(edges (Reachable A (A.image univ v) t) univ univ) := by
-  obtain ⟨he, hi⟩ := shift hs hv
+  obtain ⟨he, hi⟩ := A.isMergeIndependent_image_shift hs hv
   obtain ⟨x, hx, y, hy, hne⟩ := one_lt_card.mp (show 1 < #(A.image S v) by omega)
   have hsub := A.image_subset_image (subset_univ S) v
   exact reachable_lower hsync (hsub hx) (hsub hy) hne
@@ -70,7 +70,7 @@ private lemma pair_budget (hsc : A.IsStronglyConnected) (hsync : A.IsSynchronizi
     few_internal hm (A.isMergeIndependent_mono (by omega) hs)
       (fun x _ => degree_bound hsc hm (by omega) hs ht x)
   have hlarge (u : List α) (hu : u.length ≤ P) : Fintype.card Q ≤ #(A.image R u) + m := by
-    have hc := independent_fits hs (w := v ++ u) (by rw [List.length_append]; omega)
+    have hc := A.card_le_card_image_univ_of_isMergeIndependent hs (w := v ++ u) (by rw [List.length_append]; omega)
     rw [A.image_append] at hc
     unfold R
     omega
@@ -127,7 +127,7 @@ lemma tradeoff (hsc : A.IsStronglyConnected) (hsync : A.IsSynchronizing)
     unfold d
     omega
   have hdm : d ≤ m := by
-    have := independent_fits hs (w := v) (by omega)
+    have := A.card_le_card_image_univ_of_isMergeIndependent hs (w := v) (by omega)
     omega
   refine ⟨d, hdm, ?_, pair_budget hsc hsync hm hn hs hm' hk hnk hpk hD hnd hb he
     herr hsep hsmall hP (by omega) hrank⟩

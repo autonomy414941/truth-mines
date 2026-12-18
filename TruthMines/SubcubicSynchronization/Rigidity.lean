@@ -10,7 +10,7 @@ is guaranteed by linear span. Compare the original test with this
 new preimage, using the remaining time on inverse permutation words.
 -/
 
-open Finset TruthMines.CernyCubicResetBound TruthMines.TransitiveReset
+open Finset TruthMines.Core.Automata TruthMines.TransitiveReset
 
 namespace TruthMines.SubcubicSynchronization
 

@@ -9,7 +9,7 @@ target belongs to a terminal component, we then apply the strongly
 connected result inside that component.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.AvoidingThreshold
 
@@ -23,7 +23,7 @@ private lemma drain (A : Automaton Q α) (X : Finset Q)
       2*w.length + (#X - #S)*(#X - #S + 1) ≤ #X*(#X+1) := by
   rcases S.eq_empty_or_nonempty with rfl | ⟨x, hx⟩
   · exact ⟨[], by simp⟩
-  obtain ⟨a, ha, y, hy, he⟩ := exit_path A S X hS ⟨x, hx, hex x (hS hx)⟩
+  obtain ⟨a, ha, y, hy, he⟩ := A.exit_path S X hS ⟨x, hx, hex x (hS hx)⟩
   let R := A.image S a ∩ X
   have hr : #R < #S := by
     refine lt_of_lt_of_le (card_lt_card ?_) (A.card_image_le S a)

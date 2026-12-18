@@ -8,7 +8,7 @@ bound. It suffices to check the general result without assuming any
 external theorem about the strongly connected case.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.AperiodicReset
 

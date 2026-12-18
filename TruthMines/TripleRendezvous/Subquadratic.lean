@@ -10,7 +10,7 @@ The alphabet is arbitrary. The finite bound in `triple_rendezvous_subquadratic`
 uses a square to express the estimate entirely in natural numbers.
 -/
 
-open TruthMines.CernyCubicResetBound Finset
+open TruthMines.Core.Automata Finset
 
 namespace TruthMines.TripleRendezvous
 

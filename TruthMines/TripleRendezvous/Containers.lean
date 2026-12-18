@@ -1,4 +1,4 @@
-import TruthMines.CernyCubicResetBound.MergeGraphsAndBlockCap
+import TruthMines.Core.Automata.MergeGraph
 import TruthMines.TripleRendezvous.Agreement
 import TruthMines.TripleRendezvous.Packing
 
@@ -18,7 +18,7 @@ Alex Gu, [Reset thresholds of synchronizing automata are at most
 relation records choices within pairs of states.
 -/
 
-open TruthMines.CernyCubicResetBound
+open TruthMines.Core.Automata
 open Finset
 open scoped Classical
 

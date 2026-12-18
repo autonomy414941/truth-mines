@@ -9,7 +9,7 @@ capturing either all preimages or at least three. Every other
 triple extending this pair with a later deadline must then differ
 in the presence of the remaining vertex on the witnessing word.
 -/
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 open TruthMines.TripleRendezvous.Pricing
 
 namespace TruthMines.FourRendezvous.Cover

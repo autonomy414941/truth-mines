@@ -12,7 +12,7 @@ these edges are covered by the containers. Combining this with the projection
 bound gives the estimate for low corank.
 -/
 
-open TruthMines.CernyCubicResetBound
+open TruthMines.Core.Automata
 open Finset
 
 namespace TruthMines.TripleRendezvous

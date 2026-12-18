@@ -14,7 +14,7 @@ on words of length up to the number of states. Linear span extends
 them to all words, contradicting synchronization.
 -/
 
-open Finset TruthMines.CernyCubicResetBound TruthMines.TransitiveReset
+open Finset TruthMines.Core.Automata TruthMines.TransitiveReset
 
 namespace TruthMines.OrbitReset
 

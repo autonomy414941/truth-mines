@@ -11,7 +11,7 @@ A second rounding, this time simultaneous over the orbits, gives
 the same exact target on every small preimage.
 -/
 
-open Finset TruthMines.CernyCubicResetBound TruthMines.TransitiveReset
+open Finset TruthMines.Core.Automata TruthMines.TransitiveReset
 open TruthMines.SubcubicSynchronization
 
 namespace TruthMines.OrbitReset

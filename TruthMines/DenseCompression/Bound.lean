@@ -9,7 +9,7 @@ Dong's Conjecture 13. The quadratic coefficient drops from 1/2 to 1/3.
 The conjectured bound is linear.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.DenseCompression
 

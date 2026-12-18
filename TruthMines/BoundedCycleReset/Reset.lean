@@ -18,7 +18,7 @@ variable {Q α ι : Type*} [Fintype Q] [DecidableEq Q] [Nonempty Q] {A : Automat
 private lemma small (hs : A.IsSynchronizing) (S : Finset Q) :
     ∃ w, w.length ≤ #S * Fintype.card Q ^ 2 ∧ #(A.image S w) ≤ 1 := by
   by_cases hm : 2 ≤ #S
-  · obtain ⟨u,hu,hl⟩ := TwoCycleReset.cheap_pair hs hm
+  · obtain ⟨u,hu,hl⟩ := A.exists_compression_le_sq hs hm
     obtain ⟨v,hv,hz⟩ := small hs (A.image S u)
     refine ⟨u++v,?_,by rwa [Automaton.image_append]⟩
     rw [List.length_append]

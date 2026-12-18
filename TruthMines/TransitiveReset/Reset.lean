@@ -1,6 +1,6 @@
 import TruthMines.TransitiveReset.Placement
 import TruthMines.TransitiveReset.Fiber
-import TruthMines.TwoCycleReset.Compression
+import TruthMines.Core.Automata.Compression
 
 /-!
 # Subcubic synchronization for transitive permutation groups
@@ -12,7 +12,7 @@ family of subpolynomial defect. No bound on a group diameter is
 assumed.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.TransitiveReset
 
@@ -60,7 +60,7 @@ private lemma finish (hs : A.IsSynchronizing)
       rcases le_total (Fintype.card Q) (m*#S) with hle|hle
       · obtain ⟨u,hu,hz⟩ := hc S hle
         exact ⟨u,2,hu,hz,by omega⟩
-      obtain ⟨u,hu,hz⟩ := TwoCycleReset.cheap_pair hs h
+      obtain ⟨u,hu,hz⟩ := A.exists_compression_le_sq hs h
       refine ⟨u,m,Nat.mul_le_mul_left _ hu,hz,?_⟩
       have hh := Nat.mul_le_mul_left m (Nat.succ_le_of_lt hz)
       rw [Nat.mul_succ] at hh

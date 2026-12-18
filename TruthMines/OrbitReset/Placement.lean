@@ -10,7 +10,7 @@ per orbit of points. Only the size of the test set, cost bound
 and desired time saving enter the cutoff.
 -/
 
-open Finset TruthMines.CernyCubicResetBound TruthMines.TransitiveReset
+open Finset TruthMines.Core.Automata TruthMines.TransitiveReset
 
 namespace TruthMines.OrbitReset
 

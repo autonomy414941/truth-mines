@@ -12,7 +12,7 @@ smaller side forces an overlap on the larger one. Uncrossing bounds
 the size of the two differences on the smaller side.
 -/
 
-open Finset TruthMines.CernyCubicResetBound TruthMines.TripleRendezvous
+open Finset TruthMines.Core.Automata TruthMines.TripleRendezvous
 open scoped Classical
 
 namespace TruthMines.FourRendezvous

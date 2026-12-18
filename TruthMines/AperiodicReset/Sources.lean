@@ -8,7 +8,7 @@ minimum-height point of its fiber. Steering any source to a global
 maximum excludes it as such a lift unless the new image is a singleton.
 -/
 
-open Finset TruthMines.CernyCubicResetBound TruthMines.AvoidingThreshold
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.AperiodicReset.Orientation
 
@@ -60,7 +60,7 @@ private lemma shrink (hc : A.IsStronglyConnected) (h : G.Linked S) (hs : 1 < #S)
   obtain ⟨x,hx⟩ := nonempty G (card_pos.mp (by omega : 0 < #S))
   have : Nonempty Q := ⟨x⟩
   obtain ⟨z,_,hz⟩ := exists_max_image univ G.height univ_nonempty
-  obtain ⟨w,hw,hz'⟩ := steer A z (G.sources S) ⟨x,hx,hc x z⟩
+  obtain ⟨w,hw,hz'⟩ := A.steer z (G.sources S) ⟨x,hx,hc x z⟩
   refine ⟨w,hw,?_⟩
   rcases le_or_gt #(A.image S w) 1 with ht|ht
   · exact .inl ht

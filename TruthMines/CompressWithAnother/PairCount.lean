@@ -1,4 +1,4 @@
-import TruthMines.CernyCubicResetBound.PinFranklAndAvoiding
+import TruthMines.Core.Automata.Compression
 import TruthMines.TripleRendezvous.EdgeCounts
 
 /-!
@@ -15,7 +15,7 @@ new vertex induce only this one marked pair, up to orientation. Its complement
 meets every other marked pair. Repeat after unmarking both orientations.
 -/
 
-open TruthMines.CernyCubicResetBound TruthMines.TripleRendezvous Finset
+open TruthMines.Core.Automata TruthMines.TripleRendezvous Finset
 open scoped Classical
 
 namespace TruthMines.CompressWithAnother

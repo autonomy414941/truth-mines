@@ -9,7 +9,7 @@ one-unit approximation to that mean using a subquadratic length
 budget. The group diameter does not occur.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.TransitiveReset
 

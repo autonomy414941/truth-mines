@@ -9,7 +9,7 @@ same word can be appended to every row. This induces a constraint on
 each column of the resulting table.
 -/
 
-open TruthMines.CernyCubicResetBound Finset
+open TruthMines.Core.Automata Finset
 
 namespace TruthMines.SetRendezvous.Column
 

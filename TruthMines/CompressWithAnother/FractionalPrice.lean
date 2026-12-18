@@ -1,4 +1,3 @@
-import TruthMines.AvoidingThreshold.Protected
 import TruthMines.CompressWithAnother.RankPrice
 
 /-!
@@ -10,7 +9,7 @@ can occur. A weighted greedy deletion converts the degree count to a
 larger independent set.
 -/
 
-open TruthMines.CernyCubicResetBound TruthMines.TripleRendezvous Finset
+open TruthMines.Core.Automata TruthMines.TripleRendezvous Finset
 
 namespace TruthMines.CompressWithAnother
 
@@ -74,7 +73,7 @@ private lemma reach_set (A : Automaton Q α) (hsc : A.IsStronglyConnected)
   obtain ⟨z, hz⟩ := hB
   obtain ⟨u, hu⟩ := hsc q z
   have hqS : q ∈ S := mem_sdiff.mpr ⟨mem_univ _, hq⟩
-  obtain ⟨a, ha, y, hy, hya⟩ := TruthMines.AvoidingThreshold.exit_path A {q} S
+  obtain ⟨a, ha, y, hy, hya⟩ := A.exit_path {q} S
     (singleton_subset_iff.mpr hqS)
     ⟨q, mem_singleton_self _, u, by rw [hu]; exact fun h => (mem_sdiff.mp h).2 hz⟩
   rw [mem_singleton.mp hy] at hya

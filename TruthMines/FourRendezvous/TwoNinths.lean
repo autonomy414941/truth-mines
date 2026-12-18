@@ -1,4 +1,5 @@
 import Mathlib.Algebra.Order.Archimedean.Real.Basic
+import TruthMines.Core.Automata.Compression
 import TruthMines.FourRendezvous.Uniform
 
 /-!
@@ -9,7 +10,7 @@ strongly connected automata there. If its size is bounded, absorb four
 states into it and then reset it at bounded cost.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.FourRendezvous
 

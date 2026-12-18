@@ -10,7 +10,7 @@ accuracy, then the fraction of quadratic time available for short
 permutations, then the state count needed for placement.
 -/
 
-open Finset TruthMines.CernyCubicResetBound TruthMines.TransitiveReset
+open Finset TruthMines.Core.Automata TruthMines.TransitiveReset
 open TruthMines.SubcubicSynchronization
 
 namespace TruthMines.OrbitReset

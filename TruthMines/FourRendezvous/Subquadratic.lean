@@ -9,7 +9,7 @@ a word of length `O(n^(63/32))` sending four distinct inputs to the
 same state. The alphabet is arbitrary. We give both the finite scale
 bound and the uniform power inequality.
 -/
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 namespace TruthMines.FourRendezvous
 
 /-- Finite form with an auxiliary integer scale. -/

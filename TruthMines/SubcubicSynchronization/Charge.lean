@@ -8,7 +8,7 @@ fraction of the quadratic scale. Choose the fraction after fixing
 the required accuracy, then take n beyond the placement cutoff.
 -/
 
-open Finset TruthMines.CernyCubicResetBound TruthMines.TransitiveReset
+open Finset TruthMines.Core.Automata TruthMines.TransitiveReset
 
 namespace TruthMines.SubcubicSynchronization
 

@@ -1,10 +1,12 @@
 import Mathlib.Combinatorics.Hall.Finite
-import TruthMines.CernyCubicResetBound.MergeGraphsAndBlockCap
+import Mathlib.Tactic.NormNum
+import TruthMines.Core.Automata.Krylov
+import TruthMines.Core.Automata.MergeGraph
 
 /-!
 # Triple rendezvous and the deficiency of the merge graph
 
-We use the automata and merge graphs from `CernyCubicResetBound`. At a time when no
+We use the automata and merge graphs from `Core.Automata`. At a time when no
 three states have met, requiring that every word send at most two units of nonnegative
 mass to any one state is exactly the system of vertex and edge constraints below.
 
@@ -15,7 +17,7 @@ bipartite double cover with dummy vertices gives both the optimum and a *common*
 set of tight equations for every optimal mass distribution.
 -/
 
-open TruthMines.CernyCubicResetBound
+open TruthMines.Core.Automata
 open Finset
 
 namespace TruthMines.TripleRendezvous

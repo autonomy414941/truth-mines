@@ -9,7 +9,7 @@ The difference between its total and the mass actually present therefore
 controls the total amount by which columns fall short of `n`.
 -/
 
-open TruthMines.CernyCubicResetBound Finset
+open TruthMines.Core.Automata Finset
 
 namespace TruthMines.SetRendezvous.Column.Table
 

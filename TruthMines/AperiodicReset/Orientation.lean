@@ -9,7 +9,7 @@ edge of its orbit has the same oriented image under that word. Pullbacks
 of a cut therefore give a strictly increasing height along every edge.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.AperiodicReset
 

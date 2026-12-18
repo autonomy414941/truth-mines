@@ -9,7 +9,7 @@ two triples with the same pair, the two remaining states stay in
 the same class until at least the earlier deadline.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 open TruthMines.TripleRendezvous.Pricing
 open scoped Classical
 

@@ -9,7 +9,7 @@ we can remove all moved positions at once, or merge two endpoints
 of an occupied edge at cost at most m.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.AperiodicReset
 

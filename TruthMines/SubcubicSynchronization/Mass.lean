@@ -1,5 +1,5 @@
 import TruthMines.SubcubicSynchronization.Design
-import TruthMines.CernyCubicResetBound.AutomataAndCorank
+import TruthMines.Core.Automata.Basic
 
 /-!
 # Distributions of words and state masses
@@ -9,7 +9,7 @@ We take a weighted sample of words of mean length at most one which
 detects discrepancies on the fibers of *every* subsequent word.
 -/
 
-open Matrix Finset TruthMines.CernyCubicResetBound
+open Matrix Finset TruthMines.Core.Automata
 
 namespace TruthMines.SubcubicSynchronization
 

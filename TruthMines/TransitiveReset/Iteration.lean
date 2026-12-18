@@ -9,7 +9,7 @@ their value bound B, and the desired time saving D. It is independent
 of n. We spend at most 3n²/D letters at each step.
 -/
 
-open Finset TruthMines.CernyCubicResetBound
+open Finset TruthMines.Core.Automata
 
 namespace TruthMines.TransitiveReset
 
