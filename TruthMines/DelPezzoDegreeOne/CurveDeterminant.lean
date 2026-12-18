@@ -13,14 +13,14 @@ plane `𝔸²` via `proj (toSievePoint p) = ![u / v, x / v²]`, we establish a u
    `#(locus proj s p) > (2 d + 1)²`, division-free elimination (`lift_relation`) and planar
    Bézout (`plane_bezout`) replace `p` by an associate `G = P_int.map ℚ` with integer
    coefficients bounded by `X ^ liftCost (2 * K) d` and identical zero locus.
-2. **`(1, 2)`-weighted degree `w = 1` (`vertical_fibre_dp1_bound`, `curve_wdeg_one_bound`)**:
-   Every curve of `(1, 2)`-weight `1` is a vertical line `u / v = u₀ / v₀`. By
-   `OffAccumulatingDP1`, the Weierstrass fibre `Y² = X³ + g(u₀, v₀) X + h(u₀, v₀)` is smooth;
-   `vertical_fibre_dp1_bound` applies `weierstrass_uniform_rational_points_le` at exponent `ε / 3`
-   on projective height `H([x : y : 1]) ≤ c_{g, h} B³` in `ℙ²(ℚ)` to yield `O_{g, h, ε}(B^ε)`
-   points per fibre, and `curve_wdeg_one_bound` instantiates `vertical_fibre_dp1_bound` at
-   exponent `ε = 1` on `B = X ^ K` to obtain `≤ C_fib * X ^ K ≤ X ^ (K + 4)` for
-   `X ≥ ⌈C_fib⌉₊ + 1`.
+2. **`(1, 2)`-weighted degree `w ≤ 1` (`vertical_fibre_dp1_bound`, `curve_wdeg_one_bound`)**:
+   Every prime curve of `(1, 2)`-weight `≤ 1` has `w = 1` and defines a vertical line
+   `u / v = u₀ / v₀`. By `OffAccumulatingDP1`, the Weierstrass fibre
+   `Y² = X³ + g(u₀, v₀) X + h(u₀, v₀)` is smooth; `vertical_fibre_dp1_bound` applies
+   `weierstrass_uniform_rational_points_le` at exponent `ε / 3` on projective height
+   `H([x : y : 1]) ≤ c_{g, h} B³` in `ℙ²(ℚ)` to yield `O_{g, h, ε}(B^ε)` points per fibre, and
+   `curve_wdeg_one_bound` instantiates `vertical_fibre_dp1_bound` at exponent `ε = 1` on
+   `B = X ^ K` to obtain `≤ C_fib * X ^ K ≤ X ^ (K + 4)` for `X ≥ ⌈C_fib⌉₊ + 1`.
 3. **`(1, 2)`-weighted degree `w ∈ {2, 3}` (`curve_wdeg_two_three_bound`)**: Writing
    `P_int = L(U) V - M(U)` (`deg L ≤ 1`, `deg M ≤ 3`) substitutes `x / v² = M(a) / L(a)` into the
    surface equation to yield `w_y² = H(a)` (`deg H ≤ 10`), where `H` is non-square in `ℚ[T]`

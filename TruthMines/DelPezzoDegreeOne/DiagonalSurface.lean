@@ -18,16 +18,15 @@ satisfiable and non-vacuous:
    Mordell fibres `Y² = X³ - 432` over `[1 : 0], [0 : 1]` and `Y² = X³ - 27648` over `[1 : ±1]`
    contradicts the quadratic parallelogram identity
    `A₂(1, 1) + A₂(1, -1) = 2 (A₂(1, 0) + A₂(0, 1))`, ruling out `ℚ`-rational `(-1)`-curves.
-3. **Explicit separated rational point witnesses & specialization (`diagonalDP1_nonvacuous`)**:
+3. **Explicit separated rational point witnesses (`diagonalDP1_nonvacuous`)**:
    Exhibits pairwise `ℙ(1, 1, 2, 3)(ℚ)`-inequivalent nonzero integral points `[2 : 3 : 192 : 684]`
-   and `[3 : 4 : 489 : 8163]` satisfying `WeightedSmallDP1 23`, `OnDP1`, and `OffAccumulatingDP1`,
-   and instantiates `manin_degree_one_upper` on `X_diag` with no excluded subvariety.
+   and `[3 : 4 : 489 : 8163]` satisfying `WeightedSmallDP1 23`, `OnDP1`, and `OffAccumulatingDP1`.
 -/
 
-import TruthMines.DelPezzoDegreeOne.Balance
+import TruthMines.DelPezzoDegreeOne.Model
 import Mathlib.NumberTheory.FLT.Three
 
-open Real Finset MvPolynomial
+open Finset MvPolynomial
 open scoped Classical BigOperators
 noncomputable section
 
@@ -269,55 +268,45 @@ theorem diagonalDP1_offAccumulating (p : DP1Point) :
         linarith
     nlinarith
 
-/-- Non-vacuity and specialization witness for `manin_degree_one_upper` on
+/-- Non-vacuity witness for `manin_degree_one_upper` on
 `X_diag : y² = x³ - 432 (u⁶ + 31 u⁴ v² + 31 u² v⁴ + v⁶) ⊂ ℙ(1, 1, 2, 3)`:
-all surface hypotheses hold (`IsHomogeneous 4`, `IsHomogeneous 6`, `SmoothDP1`), the surface
+all surface hypotheses hold (`IsHomogeneous 4`, `IsHomogeneous 6`, `SmoothDP1`), and the surface
 contains pairwise `ℙ(1, 1, 2, 3)(ℚ)`-inequivalent nonzero integral rational points
 (`![2, 3, 192, 684]` and `![3, 4, 489, 8163]`) satisfying `WeightedSmallDP1 23`, `OnDP1`, and
-`OffAccumulatingDP1`, and `manin_degree_one_upper` applies across all rational points of `X_diag`
-with no excluded curve or subvariety. -/
+`OffAccumulatingDP1`. -/
 theorem diagonalDP1_nonvacuous :
     diagG.IsHomogeneous 4 ∧
     diagH.IsHomogeneous 6 ∧
     SmoothDP1 diagG diagH ∧
-    (∃ s : Finset DP1Point, 2 ≤ #s ∧ WeightedSeparatedDP1 s ∧
+    ∃ s : Finset DP1Point, 2 ≤ #s ∧ WeightedSeparatedDP1 s ∧
       ∀ p ∈ s, p ≠ 0 ∧ WeightedSmallDP1 23 p ∧
-        OnDP1 diagG diagH p ∧ OffAccumulatingDP1 diagG diagH p) ∧
-    (∀ {ε : ℝ}, 0 < ε → ∃ C : ℝ, 0 < C ∧
-      ∀ B : ℕ, 0 < B → ∀ s : Finset DP1Point, WeightedSeparatedDP1 s →
-        (∀ p ∈ s, p ≠ 0 ∧ WeightedSmallDP1 B p ∧ OnDP1 diagG diagH p) →
-          (#s : ℝ) ≤ C * (B : ℝ) ^ (1 + ε)) := by
-  refine ⟨diagG_isHomogeneous, diagH_isHomogeneous, diagonalDP1_smooth, ?_, ?_⟩
-  · let p₁ : DP1Point := ![2, 3, 192, 684]
-    let p₂ : DP1Point := ![3, 4, 489, 8163]
-    have hne12 : p₁ ≠ p₂ := fun h => absurd (congrFun h 0) (by decide)
-    refine ⟨{p₁, p₂}, ?_, ?_, ?_⟩
-    · rw [card_pair hne12]
-    · intro q₁ hq₁ q₂ hq₂ ⟨c, _, h0, h1, _, _⟩
-      simp only [mem_insert, mem_singleton] at hq₁ hq₂
-      rcases hq₁ with rfl | rfl <;> rcases hq₂ with rfl | rfl
-      · rfl
-      · exfalso
-        simp only [p₁, p₂, Matrix.cons_val_zero, Matrix.cons_val_one, Int.cast_ofNat] at h0 h1
-        linarith
-      · exfalso
-        simp only [p₁, p₂, Matrix.cons_val_zero, Matrix.cons_val_one, Int.cast_ofNat] at h0 h1
-        linarith
-      · rfl
-    · intro p hp
-      simp only [mem_insert, mem_singleton] at hp
-      rcases hp with rfl | rfl
-      · refine ⟨fun h => absurd (congrFun h 0) (by decide), ⟨by decide, by decide, by decide⟩,
-          ?_, diagonalDP1_offAccumulating p₁⟩
-        rw [onDP1_diag_iff]; norm_num [p₁]
-      · refine ⟨fun h => absurd (congrFun h 0) (by decide), ⟨by decide, by decide, by decide⟩,
-          ?_, diagonalDP1_offAccumulating p₂⟩
-        rw [onDP1_diag_iff]; norm_num [p₂]
-  · intro ε hε
-    obtain ⟨C, hC, hmanin⟩ :=
-      manin_degree_one_upper diagG_isHomogeneous diagH_isHomogeneous diagonalDP1_smooth hε
-    exact ⟨C, hC, fun B hB s hsep hpts => hmanin B hB s hsep fun p hp =>
-      ⟨(hpts p hp).1, (hpts p hp).2.1, (hpts p hp).2.2, diagonalDP1_offAccumulating p⟩⟩
+        OnDP1 diagG diagH p ∧ OffAccumulatingDP1 diagG diagH p := by
+  refine ⟨diagG_isHomogeneous, diagH_isHomogeneous, diagonalDP1_smooth, ?_⟩
+  let p₁ : DP1Point := ![2, 3, 192, 684]
+  let p₂ : DP1Point := ![3, 4, 489, 8163]
+  have hne12 : p₁ ≠ p₂ := fun h => absurd (congrFun h 0) (by decide)
+  refine ⟨{p₁, p₂}, ?_, ?_, ?_⟩
+  · rw [card_pair hne12]
+  · intro q₁ hq₁ q₂ hq₂ ⟨c, _, h0, h1, _, _⟩
+    simp only [mem_insert, mem_singleton] at hq₁ hq₂
+    rcases hq₁ with rfl | rfl <;> rcases hq₂ with rfl | rfl
+    · rfl
+    · exfalso
+      simp only [p₁, p₂, Matrix.cons_val_zero, Matrix.cons_val_one, Int.cast_ofNat] at h0 h1
+      linarith
+    · exfalso
+      simp only [p₁, p₂, Matrix.cons_val_zero, Matrix.cons_val_one, Int.cast_ofNat] at h0 h1
+      linarith
+    · rfl
+  · intro p hp
+    simp only [mem_insert, mem_singleton] at hp
+    rcases hp with rfl | rfl
+    · refine ⟨fun h => absurd (congrFun h 0) (by decide), ⟨by decide, by decide, by decide⟩,
+        ?_, diagonalDP1_offAccumulating p₁⟩
+      rw [onDP1_diag_iff]; norm_num [p₁]
+    · refine ⟨fun h => absurd (congrFun h 0) (by decide), ⟨by decide, by decide, by decide⟩,
+        ?_, diagonalDP1_offAccumulating p₂⟩
+      rw [onDP1_diag_iff]; norm_num [p₂]
 
 end TruthMines.DelPezzoDegreeOne
 

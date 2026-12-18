@@ -50,8 +50,8 @@ accumulating genus-$0$ curves ([`OffAccumulatingDP1`](Model.lean)), requiring ne
 sign choice. [`SmoothDP1`](Model.lean) tests the three partial derivatives of $F(u, v, x)$ over
 $\overline{\mathbb Q}$.
 
-[`DiagonalSurface.lean`](DiagonalSurface.lean) provides a concrete non-vacuity and specialization
-witness ([`diagonalDP1_nonvacuous`](DiagonalSurface.lean)) on
+[`DiagonalSurface.lean`](DiagonalSurface.lean) provides a concrete non-vacuity witness
+([`diagonalDP1_nonvacuous`](DiagonalSurface.lean)) on
 
 $$
 X_{\mathrm{diag}} : y^2 = x^3 - 432\bigl(u^6 + 31 u^4 v^2 + 31 u^2 v^4 + v^6\bigr)
@@ -62,9 +62,9 @@ verifying smoothness over $\overline{\mathbb Q}$ ([`diagonalDP1_smooth`](Diagona
 pairwise inequivalent nonzero integral witness points $[2 : 3 : 192 : 684]$ and $[3 : 4 : 489 : 8163]$,
 and unconditional absence of both $\mathbb Q$-rational $(-1)$-curves and $\mathbb Q$-rational singular
 fibres ([`diagonalDP1_offAccumulating`](DiagonalSurface.lean), via Fermat's Last Theorem for exponent
-$3$ on the Mordell fibres over $[1 : 0], [0 : 1], [1 : \pm 1]$), so $N(B) \ll_\varepsilon B^{1 + \varepsilon}$
-holds across all $\mathbb P(1, 1, 2, 3)(\mathbb Q)$-distinct points of $X_{\mathrm{diag}}$ with no
-excluded subvariety.
+$3$ on the Mordell fibres over $[1 : 0], [0 : 1], [1 : \pm 1]$). Specializing `manin_degree_one_upper`
+with `diagonalDP1_offAccumulating` therefore bounds all $\mathbb P(1, 1, 2, 3)(\mathbb Q)$-distinct
+points of $X_{\mathrm{diag}}$ by $O_\varepsilon(B^{1 + \varepsilon})$ with no excluded subvariety.
 
 ## Comparison with existing results
 
@@ -152,11 +152,14 @@ and [Heath-Brown and Loughran, §1](https://arxiv.org/pdf/2506.02829)).
      and [Goel, `hexagon:2612.01114v1`, Theorem A](https://hexagonmath.org/2612.01114v1)).
    * [`DoublingArakelovDeterminant.lean`](WeierstrassFibre/DoublingArakelovDeterminant.lean) and
      [`CanonicalHeightLowerBound.lean`](WeierstrassFibre/CanonicalHeightLowerBound.lean) give
-     self-contained internal proofs of uniform torsion finiteness and Lang's logarithmic
-     canonical-height lower bound $c \cdot \operatorname{logCurveHeight}(A, B) \le \hat h(P)$ on
-     non-torsion points of scaling-minimal short Weierstrass models (`IsScalingMinimal A B`, where
+     self-contained internal proofs (using [`TruthMines.Core.NumberTheory.ABC`](../Core/NumberTheory/ABC/Main.lean))
+     of uniform torsion finiteness and Lang's logarithmic canonical-height lower bound
+     $c \cdot \operatorname{logCurveHeight}(A, B) \le \hat h(P)$ on non-torsion points of
+     scaling-minimal short Weierstrass models (`IsScalingMinimal A B`, where
      $\operatorname{logCurveHeight}(A, B) = \log \max(|A|^3, B^2, 2)$) via threshold-selected
-     $4^{m + 1} \times 4^{m + 1}$ doubling Arakelov evaluation determinants, and
+     $4^{m + 1} \times 4^{m + 1}$ doubling Arakelov evaluation determinants (deduced conditionally on
+     Szpiro's conjecture by Hindry and Silverman, *Invent. Math.* **93** (1988), Corollary 4.2, and
+     unconditionally in `LangSilvermanConjecture` of `alpoge-anon-claude`), and
      [`UniformWeierstrassPoints.lean`](WeierstrassFibre/UniformWeierstrassPoints.lean) combines these
      with Mordell–Weil sphere packing to obtain `weierstrass_uniform_rational_points_le`, bounding
      rational points of projective height $H([x : y : 1]) \le B$ in $\mathbb P^2(\mathbb Q)$ by
@@ -167,11 +170,12 @@ and [Heath-Brown and Loughran, §1](https://arxiv.org/pdf/2506.02829)).
    (`prime_curve_int_coeffs`) replaces any prime curve $p \in \mathbb Q[U, V]$ of total degree $\le d$
    having $> (2 d + 1)^2$ points with an integer-coefficient associate $P_{\mathrm{int}}$ of bounded
    height, and `curve_bound_dp1` splits on its $(1, 2)$-weighted degree $w = \operatorname{wdeg}_{1, 2}(P_{\mathrm{int}})$:
-   * $w \le 1$ (`curve_wdeg_one_bound`): vertical lines $u / v = u_0 / v_0$, which by
-     `OffAccumulatingDP1` correspond to smooth Weierstrass fibres of projective height
-     $H([x : y : 1]) \le c_{g, h} B^3$ and are bounded via `vertical_fibre_dp1_bound` (instantiating
-     Step 2 at exponent $\varepsilon / 3$, specialized at $\varepsilon = 1$ in `curve_wdeg_one_bound`
-     so $C_{\mathrm{fib}} X^K \le X^{K + 4}$ for $X \ge \lceil C_{\mathrm{fib}} \rceil + 1$).
+   * $w \le 1$ (`curve_wdeg_one_bound`): prime curves of $(1, 2)$-weight $\le 1$ have $w = 1$ and define
+     vertical lines $u / v = u_0 / v_0$, which by `OffAccumulatingDP1` correspond to smooth Weierstrass
+     fibres of projective height $H([x : y : 1]) \le c_{g, h} B^3$ and are bounded via
+     `vertical_fibre_dp1_bound` (instantiating Step 2 at exponent $\varepsilon / 3$, specialized at
+     $\varepsilon = 1$ in `curve_wdeg_one_bound` so $C_{\mathrm{fib}} X^K \le X^{K + 4}$ for
+     $X \ge \lceil C_{\mathrm{fib}} \rceil + 1$).
    * $w \in \{2, 3\}$ (`curve_wdeg_two_three_bound`): curves $L(U) V - M(U) = 0$ ($\deg L \le 1$,
      $\deg M \le 3$), where substituting $x / v^2 = M(a) / L(a)$ into $y^2 = F(u, v, x)$ produces
      $w_y^2 = H(a)$ with $H \in \mathbb Q[T]$ non-square (by `OffAccumulatingDP1` when $w = 2$, and
@@ -181,10 +185,14 @@ and [Heath-Brown and Loughran, §1](https://arxiv.org/pdf/2506.02829)).
      mod $q^L$ with a $(1, 2)$-weighted L-shaped monomial basis avoiding the leading monomial of
      $P_{\mathrm{int}}$ yields a non-multiple auxiliary polynomial on each mod-$q$ residue class,
      bounding each $w \ge 4$ curve directly by $\le X^{K + 4}$ without needing to rule out higher-degree
-     square pullbacks of $F$. The same $w \ge 4$ determinant (together with weighted Bézout on
-     weight-$\le 3$ factors) bounds the $y = 0$ branch locus $x^3 + g(u, v)\, x + h(u, v) = 0$ by
-     $O_{g, h, \varepsilon}(B^{1 + \varepsilon})$ (`branch_locus_dp1_bound`, combined with the $y \ne 0$
-     charts in [`Balance.lean`](Balance.lean)).
+     square pullbacks of $F$. For the $y = 0$ branch locus $F_{\mathrm{aff}}(a, b) = b^3 + g(a, 1)\, b + h(a, 1) = 0$
+     (`branch_locus_dp1_bound`), monicity of $F_{\mathrm{aff}}$ in $b$ forces the $(1, 2)$-leading
+     monomial of every prime factor $q \mid F_{\mathrm{aff}}$ in $\mathbb Q[U, V]$ to be a pure power of
+     $b$, so any prime factor of $(1, 2)$-weight $< 4$ has weight $2$ ($q = c_1 b - Q_q(a)$ with
+     $\deg Q_q \le 2$) and defines a $\mathbb Q$-rational $(-1)$-curve section $(A_2, 0)$ excluded by
+     `OffAccumulatingDP1`, while every prime factor of weight $\ge 4$ is bounded by
+     `curve_wdeg_ge_four_bound` to give $O_{g, h, \varepsilon}(B^{1 + \varepsilon})$ (combined with the
+     $y \ne 0$ charts in [`Balance.lean`](Balance.lean)).
 4. **Weight-$1$ placewise rescaling and three rational logarithmic relative-Jacobian charts
    ([`Balance.lean`](Balance.lean)).** Iterating the second-moment residue-class selector
    ([`PlaneCurveSieve.lean`](../Core/NumberTheory/SurfaceSieve/PlaneCurveSieve.lean)) across
@@ -210,5 +218,5 @@ and [Heath-Brown and Loughran, §1](https://arxiv.org/pdf/2506.02829)).
    $\ell$, the congruence gain $(m - 2) n \ell = (6 r^2 + 10 r + 4) \ell$ strictly exceeds the total
    cost $(6 r^2 + 10 r) \ell + 2$, contradicting the product formula for large $X$.
 
-The target `lake build TruthMines.DelPezzoDegreeOne.DiagonalSurface` compiles all modules and theorems
-in `TruthMines/DelPezzoDegreeOne/`.
+The targets `lake build TruthMines.DelPezzoDegreeOne.Balance TruthMines.DelPezzoDegreeOne.DiagonalSurface`
+compile all modules and theorems in `TruthMines/DelPezzoDegreeOne/`.

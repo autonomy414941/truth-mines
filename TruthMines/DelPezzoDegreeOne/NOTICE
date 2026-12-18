@@ -40,15 +40,17 @@ claimed as a headline result here. Specifically:
      `arXiv:2401.04759v1`, Conjecture 1.1 over `ℚ`; compare Goel,
      `hexagon:2612.01114v1`, Theorem A).
    * `DoublingArakelovDeterminant.lean` and `CanonicalHeightLowerBound.lean`
-     provide self-contained internal proofs of uniform torsion finiteness over `ℚ`
-     (known externally by Mazur's theorem and `TorsionConjecture` in
-     `alpoge-anon-claude`) and Lang's logarithmic canonical-height lower bound
+     provide self-contained internal proofs (using `TruthMines.Core.NumberTheory.ABC`)
+     of uniform torsion finiteness over `ℚ` (known externally by Mazur's theorem
+     and `TorsionConjecture` in `alpoge-anon-claude`) and Lang's logarithmic
+     canonical-height lower bound
      `c * logCurveHeight A B ≤ ellipticCanonicalHeight (shortWeierstrass A B) P`
      on scaling-minimal short Weierstrass models (`IsScalingMinimal A B`, where
      `logCurveHeight A B = log max(|A|³, B², 2)`) via threshold-selected
-     `4^(m + 1) × 4^(m + 1)` doubling Arakelov evaluation determinants (known
-     externally via Szpiro / Hindry–Silverman and `LangSilvermanConjecture` in
-     `alpoge-anon-claude`).
+     `4^(m + 1) × 4^(m + 1)` doubling Arakelov evaluation determinants (deduced
+     conditionally on Szpiro's conjecture by Hindry and Silverman, *Invent. Math.*
+     **93** (1988), Corollary 4.2, and unconditionally in `LangSilvermanConjecture`
+     of `alpoge-anon-claude`).
    * `UniformWeierstrassPoints.lean` combines these inputs with Euclidean sphere
      packing to bound rational points of projective height `H([x : y : 1]) ≤ B`
      in `ℙ²(ℚ)` by `O_ε(B^ε)` across all smooth Weierstrass elliptic curves over
