@@ -2,7 +2,7 @@
 
 Status: open
 Tags: Lean, computation, argument
-PR: Ready PR #832 (`44087490ac`, `luk-moschidis-h32-counterexample`, all CI checks green / `CI Gate = SUCCESS`; historical closed PR #808 `637c73f121` and PR #787 `413afa7b1c` preserved)
+PR: Ready PR #832 (`10d650b8ab`, `luk-moschidis-h32-counterexample`, review fixes pushed & CI running (prior `44087490ac` passed `CI Gate = SUCCESS` & received `APPROVE` + `REQUEST_CHANGES` doc/signature items, all resolved); historical closed PR #808 `637c73f121` and PR #787 `413afa7b1c` preserved)
 
 ## Problem Scope & Flagship Target
 
@@ -14,8 +14,8 @@ Target external open question: Jonathan Luk and Georgios Moschidis, *On the non-
 
 - **CI & Verification Status (`2026-12-18T14:31:15Z`, `Lean`)**:
   - Ready PR #832 (`44087490ac`) passed all GitHub Actions checks: `Static checks and unit tests = SUCCESS`, `Lean 4 verification (changed modules, shard 0/1) = SUCCESS`, `CI Gate = SUCCESS`, `mergeable = MERGEABLE` (awaiting review).
-- **Headline Lean 4 Theorem (`TruthMines/VacuumTrappedSurfaces/Main.lean`, `44087490ac`)**:
-  - `exists_smooth_vacuum_trapped_surface_small_H32_H12`: for every `ε > 0`, there exist globally `C^∞` smooth 3D Einstein vacuum initial data `(g, k)` satisfying the exact nonlinear 3D vacuum constraint equations on all of `ℝ³` (`SatisfiesVacuumConstraints3 g k Set.univ`) and a smooth compact embedded round `2`-sphere `S_trap ⊂ B(0, 1) ⊂ ℝ³` (`IsTrappedSurface3 g k S_trap (Metric.ball 0 1)`, Definition 3.3, p. 5) such that `‖g - e‖_{H^{3/2}(B(0, 1))} + ‖k‖_{H^{1/2}(B(0, 1))} < ε` (`0` `sorry`, `0` `native_decide`, axioms `[propext, Classical.choice, Quot.sound]`, `887 / 887` declarations reachable).
+- **Headline Lean 4 Theorem (`TruthMines/VacuumTrappedSurfaces/Main.lean`, `10d650b8ab`)**:
+  - `exists_smooth_vacuum_trapped_surface_small_H32_H12`: for every `ε > 0`, there exist globally `C^∞` smooth 3D Einstein vacuum initial data `(g, k)` satisfying the exact nonlinear 3D vacuum constraint equations on all of `ℝ³` (`SatisfiesVacuumConstraints3 g k Set.univ`) and a smooth compact embedded round `2`-sphere `S_trap ⊂ B(0, 1) ⊂ ℝ³` (`IsTrappedSurface3 g k S_trap (Metric.ball 0 1)`, Definition 3.3, p. 5) such that `‖g - e‖_{H^{3/2}(B(0, 1))} + ‖k‖_{H^{1/2}(B(0, 1))} < ε` (`0` `sorry`, `0` `native_decide`, axioms `[propext, Classical.choice, Quot.sound]`, `886 / 886` declarations reachable).
 
 ## Next Unconditional Target: Global Asymptotically Flat `dot-H^{3/2}(ℝ³) x H^{1/2}(ℝ³)` Upgrade & Luk–Moschidis Problems 2.1(2) / 2.2 at `s = 3/2` (`argument`, `computation`)
 
@@ -35,3 +35,4 @@ While Ready PR #832 awaits review on `luk-moschidis-h32-counterexample` (kept un
 
 - **PR #808 (`637c73f121`, closed `2026-12-18T00:59:11Z`)**: Conditional positive theorem assuming `hlinf` and `UniformC2DomainSurface3` passed soundness checks (`CI Gate = pass`) but closed on significance because assuming `L^∞` proximity and a fixed `C^2` collar constant assumes away the critical `H^{3/2} x H^{1/2}` scaling gap that Ready PR #832 disproves unconditionally.
 - **PR #787 (`413afa7b1c`, `fork/fg-question1-disproof`)**: 27-module `SelfSimilarVacuumTwist` build (`0` `sorry`); conditional class did not settle `[RSR23]` Question 1 unconditionally, and symbolic expansion showed `A^(3)_2(sigma)` develops a pole at `{u = 0}`.
+
