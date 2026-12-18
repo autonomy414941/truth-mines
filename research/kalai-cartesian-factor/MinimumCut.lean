@@ -896,8 +896,49 @@ theorem cap_agreement_of_arcs
   · intro hh
     exact hxq ((hq' x hx).mp ((Finset.mem_inter.mp (hY ▸ hh)).2))
 
+
+/-- A common ordered cut pairing makes the two side reconstructions compatible.
+The remaining hypotheses about supports are exactly what capping and star
+connectivity provide: both supports meet on the cap, and every original
+facet is contained in the support of its side. -/
+theorem cut_reconstruction_glue
+    {A C : Finset (Finset V)} {A' C' : Finset (Finset W)}
+    {T : Finset V} {T' : Finset W} {f g : V → W}
+    (hCA : C ⊆ A) (hT : T ∉ A)
+    (hb : (CutArcs A C).image (fun p => p.1 ∩ p.2) = Ridges T)
+    (hb' : (CutArcs A' C').image (fun p => p.1 ∩ p.2) = Ridges T')
+    (hIntersect : L ∩ R = (↑T : Set V)) (hIntersect' : L' ∩ R' = (↑T' : Set W))
+    (hf : Set.BijOn f L L') (hg : Set.BijOn g R R')
+    (hfT : Set.BijOn f (↑T : Set V) (↑T' : Set W))
+    (hgT : Set.MapsTo g (↑T : Set V) (↑T' : Set W))
+    {I : Type*} (D : I → Prop) (P : I → Finset V) (P' : I → Finset W)
+    (hLP : ∀ i, D i → (↑(P i) : Set V) ⊆ L)
+    (hRP : ∀ i, ¬ D i → (↑(P i) : Set V) ⊆ R)
+    (hLf : ∀ i, D i → f '' (↑(P i) : Set V) = ↑(P' i))
+    (hRg : ∀ i, ¬ D i → g '' (↑(P i) : Set V) = ↑(P' i))
+    (hmatch : ∀ P Q, (P,Q) ∈ CutArcs A C →
+      ∃ P' Q', (P',Q') ∈ CutArcs A' C' ∧
+        (∀ x ∈ T, f x ∈ P' ↔ x ∈ P) ∧ (∀ x ∈ T, g x ∈ Q' ↔ x ∈ Q)) :
+    ∃ h : V → W, Set.BijOn h (L ∪ R) (L' ∪ R') ∧
+      ∀ i, h '' (↑(P i) : Set V) = ↑(P' i) := by
+  classical
+  have hSame := cap_agreement_of_arcs hCA hT hb hb' hfT.1 hgT hmatch
+  have hB : Set.BijOn f (L ∩ R) (L' ∩ R') := by rw [hIntersect,hIntersect']; exact hfT
+  have hE : Set.EqOn f g (L ∩ R) := by rw [hIntersect]; exact hSame
+  obtain ⟨h,hBij,hL,hR⟩ := glue_bijOn hf hg hB hE
+  refine ⟨h,hBij,?_⟩
+  intro i
+  by_cases hi : D i
+  · have eq : h '' (↑(P i) : Set V) = f '' (↑(P i) : Set V) :=
+      (hL.mono (hLP i hi)).image_eq
+    exact eq.trans (hLf i hi)
+  · have eq : h '' (↑(P i) : Set V) = g '' (↑(P i) : Set V) :=
+      (hR.mono (hRP i hi)).image_eq
+    exact eq.trans (hRg i hi)
+
 end Gluing
 
+#print axioms cut_reconstruction_glue
 #print axioms cap_agreement_of_arcs
 #print axioms glue_bijOn
 #print axioms cap_maps_agree
