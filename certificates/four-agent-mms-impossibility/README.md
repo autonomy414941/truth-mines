@@ -17,7 +17,13 @@ It contains no new impossibility claim.
   - (T, theta) = (41, 40), integer radius <= 6;
   - (62, 60), radius <= 3;
   - (40, 39), radius <= 3.
-- The following hit the time limit (about 40 minutes each, on a heavily loaded host) without a verdict:
-  - T=20 with 4 distinct types;
-  - T=20 with 2+2 types, shape 4322;
-  - (41, 40) with 2+2 types.
+- The exact model is INFEASIBLE for: type 0 at (41,40) with shape 3332, type 1 at (20,20), 2+2 types.
+- The following hit the time limit (40-58 minutes each, on a heavily loaded host) without a verdict:
+  - T=20 with 2+2 types, shapes 4322, 4331, 5222;
+  - T=20 with 4 types, shapes 3332 and 4322;
+  - (41,40) with 2+2 types, shapes 3332 and 4322;
+  - (41,40) with 4 types, shape 3332;
+  - mixed (20,20)+(41,40);
+  - T=21 with both Ezra-Garbuz valuations excluded;
+  - 12 goods: T=20 with 2+2 types (shapes 3333, 4332) and (41,40) with 2+2 types (shape 3333).
+- See the `mms-impossibility-four-agents` card on the notes branch.
