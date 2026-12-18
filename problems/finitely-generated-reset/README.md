@@ -441,3 +441,9 @@ Parked; no PR. Up to transpose, reopen at B row height at least four and A colum
 **Argument plus an exact five-dimensional check, not Lean.** In the paired high-height branch the central defect forces A(v_B+h_B) to equal the terminal marker column. Stable cap on the two terminal pure powers then forces both A^a(v_B+h_B)=0 and its nonzero terminal value. The asymmetric low-height and fixed-seed ends are short or contradictory by pure rank-two markers and an exact affine flag. The remaining five-dimensional paired edge has no candidate meeting the first-defect tests.
 
 Parked; no PR. Only the positive one-surplus higher-height profiles remain in the marker-free d−3 branch. The higher opposite-rank one-marker branch is separate. Uniform d+7 unchanged; d+1 remains open.
+
+## The last marker-free profile closes by its stable-column plane
+
+**Argument, not Lean.** Neither hard rank-two form can have the stable column in its image: for the second orientation that would make its restriction to the image invertible. At the forced positive-surplus terminal pivot, the image of Pw is contained in a two-dimensional plane containing the stable column. This closes the last marker-free branch at the d+6 threshold. Only the late high-rank one-marker branch still prevents uniform d+6.
+
+Parked; no PR. The remaining obstruction is the late high-rank one-marker branch, not a marker-free case. The d+1 gate remains open.
