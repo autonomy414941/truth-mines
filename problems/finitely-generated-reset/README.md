@@ -317,3 +317,9 @@ For a positive stable corner with defective stabilized sides, the cyclic case is
 **Argument and exact finite computation, not Lean.** The binary F2 mixed-rank-two case with both pure seed orbits cyclic now has mu<=d+1 at every pair of heights and both stable corner values. The positive mixed short/long case leaves 752 reached summaries after endpoint shortcuts, all excluded by the raw off-diagonal signals or exact row-image intersection identities. This log also corrects the previous negative mixed-height walk's initial parity: the correctly counted 18 residual summaries all fail the saturated identities, so its conclusion is unchanged.
 
 With a positive corner and a defective side one has m+n<=tau+1. At equality, a single boundary stripe forces c' A^n=0 when Q>m, closing tau=0 even with a nonzero quotient. Parked; no PR. Remaining rank-two branches have a nonzero quotient: a negative corner on the short noncyclic side, or a positive corner beyond the maximal-stripe transfer.
+
+## Negative stabilized corners are complete at binary mixed rank two
+
+**Argument and two exact finite checks, not Lean.** In the saturated negative-corner residue with a noncyclic seed, the last pure B row both hits the A stable projection and annihilates two explicit A-nil preimage columns. Its rank-one link determinant then forces the other marker column, after its stable shear, to be exactly the last column of the pure A chain. This removes the uncontrolled long coefficient sequence. The remaining rank and kernel identities reduce to Q<=4; the surviving local profiles give the short pure word A^2 B^(Q+1). Together with the corrected cyclic result, the negative-corner branch now has mu<=d+1 at all heights.
+
+Parked; no PR. At binary F2 mixed rank two the remaining case is a **positive** stable corner with a defective stabilized side and a nonzero seed quotient, beyond the maximal-stripe transfer. Higher mixed ranks and the unconditional DFA n-bound remain open.
