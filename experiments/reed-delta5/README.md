@@ -22,6 +22,8 @@ Requirements: Python 3, CaDiCaL on `PATH` (`cadical`), and a C++17 compiler. The
 - `sg.py`, `sg6.py`: Schrijver graph degree profiles, and the K4-free Δ = 6 analogue using SG(10,3).
 - `cay.cpp`: triangle-free 5-valent Cayley graphs on Z_m ⋊_u Z_k, coloured by tabu search.
 - `poly.cpp`: random t-circulants with degrees in {4,5}, coloured by tabu search.
+- `cay6.cpp`: random D-valent triangle-free Cayley graphs on Z_m ⋊_u Z_k. Arguments: `minN maxN D q samples-per-group`. With D = 6 it tests the Δ = 6 question: does a triangle-free graph with Δ = 6 and χ = 5 exist?
+- `poly6.cpp`: `poly.cpp` with the maximum degree and order as parameters (`seed samples DMAX NMAX`).
 
 ## Example
 
