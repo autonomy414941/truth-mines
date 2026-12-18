@@ -356,6 +356,205 @@ theorem oddBoundary_closed (hsize : ∀ A ∈ C, A.card = n+1) (hn : 0 < n) :
   rw [Finset.card_erase_of_mem hx,hi T ht]
   omega
 
+
+lemma ridges_iff {P U : Finset V} : U ∈ Ridges P ↔ U ⊆ P ∧ P.card = U.card+1 := by
+  constructor
+  · intro hu
+    obtain ⟨x,hx,rfl⟩ := Finset.mem_image.mp hu
+    refine ⟨Finset.erase_subset _ _,?_⟩
+    rw [Finset.card_erase_of_mem hx]
+    have hp : 0 < P.card := Finset.card_pos.mpr ⟨x,hx⟩
+    omega
+  · rintro ⟨hs,hc⟩
+    have hd : (P \ U).card = 1 := by rw [Finset.card_sdiff_of_subset hs,hc]; omega
+    obtain ⟨x,hx⟩ := Finset.card_eq_one.mp hd
+    have hxu : x ∈ P ∧ x ∉ U := Finset.mem_sdiff.mp (by rw [hx]; simp)
+    refine Finset.mem_image.mpr ⟨x,hxu.1,?_⟩
+    ext y
+    simp only [Finset.mem_erase]
+    have he : y ∈ P ∧ y ∉ U ↔ y = x := by
+      rw [← Finset.mem_sdiff,hx,Finset.mem_singleton]
+    constructor
+    · rintro ⟨hy,hp⟩
+      by_contra hn
+      exact hy (he.mp ⟨hp,hn⟩)
+    · intro hu
+      exact ⟨fun hz => hxu.2 (hz ▸ hu),hs hu⟩
+
+def Incident (A : Finset (Finset V)) (U : Finset V) : Finset (Finset V) :=
+  A.filter (fun P => U ∈ Ridges P)
+
+lemma model_twoRidges {A : Finset (Finset V)}
+    (M : FacetModel (fun p : ↥A => p.val)) {U : Finset V} (hu : U ∈ A.biUnion Ridges) :
+    ∃ P Q : Finset V, P ≠ Q ∧ Incident A U = {P,Q} := by
+  obtain ⟨P,hPa,hPr⟩ := Finset.mem_biUnion.mp hu
+  obtain ⟨x,hx,hxe⟩ := Finset.mem_image.mp hPr
+  subst U
+  let p : ↥A := ⟨P,hPa⟩
+  have hd : P \ {x} = P.erase x := by ext y; simp [and_comm]
+  obtain ⟨q,⟨hqp,hsub⟩,hun⟩ := M.closed p x hx
+  change P \ {x} ⊆ q.val at hsub
+  have he : q.val.card = P.card := M.pure q p
+  have hc := (ridges_iff.mp hPr).2
+  have hQr : P.erase x ∈ Ridges q.val :=
+    ridges_iff.mpr ⟨hd ▸ hsub,he.trans hc⟩
+  refine ⟨P,q.val,fun hh => hqp (Subtype.ext hh.symm),?_⟩
+  ext W
+  simp only [Incident,Finset.mem_filter,Finset.mem_insert,Finset.mem_singleton]
+  constructor
+  · rintro ⟨hWA,hWr⟩
+    by_cases h : W = P
+    · exact Or.inl h
+    · let w : ↥A := ⟨W,hWA⟩
+      have hw : w ≠ p := fun e => h (congrArg Subtype.val e)
+      have hs : P \ {x} ⊆ W := hd.symm ▸ (ridges_iff.mp hWr).1
+      exact Or.inr (congrArg Subtype.val (hun w ⟨hw,hs⟩))
+  · rintro (rfl | rfl)
+    · exact ⟨hPa,hPr⟩
+    · exact ⟨q.property,hQr⟩
+
+noncomputable def CutArcs (A C : Finset (Finset V)) : Finset (Finset V × Finset V) := by
+  classical
+  exact (C ×ˢ (A \ C)).filter (fun p => Adj p.1 p.2)
+
+lemma ridge_of_adj {P Q : Finset V} (h : Adj P Q) :
+    P ∩ Q ∈ Ridges P ∧ P ∩ Q ∈ Ridges Q := by
+  refine ⟨ridges_iff.mpr ⟨Finset.inter_subset_left,?_⟩,
+    ridges_iff.mpr ⟨Finset.inter_subset_right,?_⟩⟩
+  · have e := Finset.card_sdiff_add_card_inter P Q
+    rw [h.1] at e
+    omega
+  · have e := Finset.card_sdiff_add_card_inter Q P
+    rw [h.2,Finset.inter_comm] at e
+    omega
+
+lemma adj_of_ridges {U P Q : Finset V} (hp : U ∈ Ridges P) (hq : U ∈ Ridges Q)
+    (hne : P ≠ Q) : Adj P Q ∧ P ∩ Q = U := by
+  have hp' := ridges_iff.mp hp
+  have hq' := ridges_iff.mp hq
+  have hs : U ⊆ P ∩ Q := fun x hx => Finset.mem_inter.mpr ⟨hp'.1 hx,hq'.1 hx⟩
+  have hcard : (P ∩ Q).card ≤ U.card := by
+    by_contra! hh
+    have he₁ : P ∩ Q = P := Finset.eq_of_subset_of_card_le Finset.inter_subset_left (by omega)
+    have he₂ : P ∩ Q = Q := Finset.eq_of_subset_of_card_le Finset.inter_subset_right (by omega)
+    exact hne (he₁.symm.trans he₂)
+  have hh := (Finset.eq_of_subset_of_card_le hs hcard).symm
+  have h := Finset.card_sdiff_add_card_inter P Q
+  have h' := Finset.card_sdiff_add_card_inter Q P
+  rw [hh] at h
+  rw [Finset.inter_comm,hh] at h'
+  exact ⟨⟨by omega,by omega⟩,hh⟩
+
+
+private lemma incident_filter {A C : Finset (Finset V)} {U : Finset V} (hCA : C ⊆ A) :
+    Incident C U = (Incident A U).filter (fun P => P ∈ C) := by
+  ext T
+  have hh := @hCA T
+  simp only [Incident,Finset.mem_filter]
+  tauto
+
+lemma incidence_two {A C : Finset (Finset V)} {U P Q : Finset V}
+    (hCA : C ⊆ A) (hPQ : P ≠ Q) (hI : Incident A U = {P,Q}) :
+    incidence C U % 2 = 1 ↔ (P ∈ C ∧ Q ∉ C) ∨ (Q ∈ C ∧ P ∉ C) := by
+  change (Incident C U).card % 2 = 1 ↔ _
+  rw [incident_filter hCA,hI]
+  by_cases hp : P ∈ C <;> by_cases hq : Q ∈ C <;>
+    simp [Finset.filter_insert,Finset.filter_singleton,hp,hq,hPQ,Finset.card_insert_of_notMem]
+
+private lemma incident_pair {A : Finset (Finset V)} {U P Q : Finset V}
+    (hI : Incident A U = {P,Q}) :
+    (P ∈ A ∧ U ∈ Ridges P) ∧ (Q ∈ A ∧ U ∈ Ridges Q) := by
+  constructor
+  · have h : P ∈ Incident A U := by rw [hI]; simp
+    exact Finset.mem_filter.mp h
+  · have h : Q ∈ Incident A U := by rw [hI]; simp
+    exact Finset.mem_filter.mp h
+
+theorem cut_image {A C : Finset (Finset V)} (M : FacetModel (fun p : ↥A => p.val))
+    (hCA : C ⊆ A) :
+    OddBoundary C = (CutArcs A C).image (fun p => p.1 ∩ p.2) := by
+  classical
+  ext U
+  constructor
+  · intro h
+    obtain ⟨hU,hodd⟩ := Finset.mem_filter.mp h
+    obtain ⟨B,hB,hUB⟩ := Finset.mem_biUnion.mp hU
+    have hUa : U ∈ A.biUnion Ridges := Finset.mem_biUnion.mpr ⟨B,hCA hB,hUB⟩
+    obtain ⟨P,Q,hn,hI⟩ := model_twoRidges M hUa
+    have hp := (incident_pair hI).1
+    have hq := (incident_pair hI).2
+    rcases (incidence_two hCA hn hI).mp hodd with ⟨hc,hd⟩ | ⟨hc,hd⟩
+    · obtain ⟨ha,he⟩ := adj_of_ridges hp.2 hq.2 hn
+      exact Finset.mem_image.mpr ⟨(P,Q),Finset.mem_filter.mpr
+        ⟨Finset.mem_product.mpr ⟨hc,Finset.mem_sdiff.mpr ⟨hq.1,hd⟩⟩,ha⟩,he⟩
+    · obtain ⟨ha,he⟩ := adj_of_ridges hq.2 hp.2 hn.symm
+      exact Finset.mem_image.mpr ⟨(Q,P),Finset.mem_filter.mpr
+        ⟨Finset.mem_product.mpr ⟨hc,Finset.mem_sdiff.mpr ⟨hp.1,hd⟩⟩,ha⟩,he⟩
+  · intro h
+    obtain ⟨⟨P,Q⟩,h,he⟩ := Finset.mem_image.mp h
+    obtain ⟨hc,ha⟩ := Finset.mem_filter.mp h
+    obtain ⟨hp,hq⟩ := Finset.mem_product.mp hc
+    obtain ⟨hQa,hQc⟩ := Finset.mem_sdiff.mp hq
+    have hR := ridge_of_adj ha
+    have hPn : U ∈ Ridges P := he ▸ hR.1
+    have hQn : U ∈ Ridges Q := he ▸ hR.2
+    have hCu : U ∈ C.biUnion Ridges := Finset.mem_biUnion.mpr ⟨P,hp,hPn⟩
+    have hAu : U ∈ A.biUnion Ridges := Finset.mem_biUnion.mpr ⟨P,hCA hp,hPn⟩
+    obtain ⟨B,D,hBD,hI⟩ := model_twoRidges M hAu
+    have hpI : P ∈ Incident A U := Finset.mem_filter.mpr ⟨hCA hp,hPn⟩
+    have hqI : Q ∈ Incident A U := Finset.mem_filter.mpr ⟨hQa,hQn⟩
+    rw [hI] at hpI hqI
+    have hp' := Finset.mem_insert.mp hpI
+    have hq' := Finset.mem_insert.mp hqI
+    simp only [Finset.mem_singleton] at hp' hq'
+    refine Finset.mem_filter.mpr ⟨hCu,(incidence_two hCA hBD hI).mpr ?_⟩
+    rcases hp' with e | e <;> rcases hq' with f | f <;> grind
+
+
+lemma cut_image_injective {A C : Finset (Finset V)} (M : FacetModel (fun p : ↥A => p.val))
+    (hCA : C ⊆ A) :
+    Set.InjOn (fun p : Finset V × Finset V => p.1 ∩ p.2) (↑(CutArcs A C) : Set _) := by
+  classical
+  rintro ⟨P,Q⟩ hp ⟨W,Z⟩ hq he
+  change (P ∩ Q) = (W ∩ Z) at he
+  obtain ⟨hpa,hpadj⟩ := Finset.mem_filter.mp hp
+  obtain ⟨hqa,hqadj⟩ := Finset.mem_filter.mp hq
+  obtain ⟨hPC,hQ⟩ := Finset.mem_product.mp hpa
+  obtain ⟨hWC,hZ⟩ := Finset.mem_product.mp hqa
+  obtain ⟨hQA,hQC⟩ := Finset.mem_sdiff.mp hQ
+  obtain ⟨hZA,hZC⟩ := Finset.mem_sdiff.mp hZ
+  obtain ⟨hpR,hqR⟩ := ridge_of_adj hpadj
+  obtain ⟨hwR,hzR⟩ := ridge_of_adj hqadj
+  have hUa : P ∩ Q ∈ A.biUnion Ridges := Finset.mem_biUnion.mpr ⟨P,hCA hPC,hpR⟩
+  obtain ⟨B,D,_,hI⟩ := model_twoRidges M hUa
+  have hmP : P ∈ Incident A (P ∩ Q) := Finset.mem_filter.mpr ⟨hCA hPC,hpR⟩
+  have hmQ : Q ∈ Incident A (P ∩ Q) := Finset.mem_filter.mpr ⟨hQA,hqR⟩
+  have hmW : W ∈ Incident A (P ∩ Q) := Finset.mem_filter.mpr ⟨hCA hWC,he.symm ▸ hwR⟩
+  have hmZ : Z ∈ Incident A (P ∩ Q) := Finset.mem_filter.mpr ⟨hZA,he.symm ▸ hzR⟩
+  rw [hI] at hmP hmQ hmW hmZ
+  simp only [Finset.mem_insert,Finset.mem_singleton] at hmP hmQ hmW hmZ
+  apply Prod.ext <;> grind
+
+theorem minimum_dual_cut_is_simplex {A C : Finset (Finset V)}
+    (M : FacetModel (fun p : ↥A => p.val)) (hCA : C ⊆ A)
+    (hsize : ∀ A' ∈ A, A'.card = n+1) (hn : 0 < n)
+    (hmin : (CutArcs A C).card = n+1) :
+    ∃ T : Finset V, T.card = n+1 ∧
+      (CutArcs A C).image (fun p => p.1 ∩ p.2) = T.image T.erase := by
+  have hc : (OddBoundary C).card = n+1 := by
+    rw [cut_image M hCA,Finset.card_image_of_injOn (cut_image_injective M hCA),hmin]
+  have hp : 0 < (OddBoundary C).card := by rw [hc]; omega
+  obtain ⟨S,hS⟩ := Finset.card_pos.mp hp
+  have H := oddBoundary_closed (fun A' h => hsize A' (hCA h)) hn
+  obtain ⟨a,ha,he⟩ := H.simplex_boundary hc hn hS
+  refine ⟨insert a S,?_,?_⟩
+  · rw [Finset.card_insert_of_notMem ha,H.uniform S hS]
+  · rw [← cut_image M hCA,he]
+
+#print axioms minimum_dual_cut_is_simplex
+#print axioms cut_image
+#print axioms model_twoRidges
+#print axioms adj_of_ridges
 #print axioms oddBoundary_closed
 #print axioms card_middleRidges
 #print axioms cyclicBoundary_simplex
