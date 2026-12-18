@@ -51,7 +51,7 @@ Each item is labelled `argument` (informal proof) or `computation` (search outpu
 
    So its generic planar projection is a non-height-rigid all-even set whose smallest directional line count is 20. KN Problem 9.2 concerns 8.
 
-5. **Searches** (`computation`). CryptoMiniSat with native XOR, or CaDiCaL with XOR chains. Plane and line conditions are added lazily. Each result below is "no set exists" within the stated family:
+5. **Searches** (`computation`). CryptoMiniSat with native XOR, or CaDiCaL with XOR chains. Plane and line conditions are added lazily. Unless stated otherwise, each result below is "no set exists" within the stated family:
    - no all-even subset of {0..3}^3;
    - no spanning line-all-even subset of {0..3}^3 with at most 16 points;
    - **cones**, P ⊂ {−3..3}^2:
@@ -61,6 +61,7 @@ Each item is labelled `argument` (informal proof) or `computation` (search outpu
    - **cylinders** (vertical projection S_8, integer heights 0..H, every fibre nonempty):
      - no all-even set for H ≤ 5;
      - no spanning line-all-even set for H ≤ 10;
+   - **cylinders over the four cyclotomic 8-point sets** (KN Table 1; re-enumerated for n = 13 and 14): with rational heights these are trivially impossible (`argument`). Parallel chords of the 13- or 14-gon have irrational length ratios, so the secant from the lowest point of one fibre to the highest point of another is the only secant in its direction, and its line count is odd. Nontrivial cases need heights in Q(ζ_n).
    - **few columns**: no spanning line-all-even subset of {0..3}^3 lying on at most 8 vertical lines;
    - **C3-invariant** under (x,y,z) → (y,z,x): none in [−2,2]^3, even line-all-even (all-even agrees with Jain);
    - **cyclotomic lifts** T = {(ζ^j, ζ^{mj}) : j ∈ J} ⊂ R^4, with ζ = e^{2πi/n}, n ≤ 30 and every 2 ≤ m ≤ n/2: no J satisfies the conditions in 2.
@@ -70,8 +71,9 @@ Each item is labelled `argument` (informal proof) or `computation` (search outpu
      - none with |K| = 2 or 3 (|k| ≤ 30 and ≤ 20);
      - none with |K| = 4 (|k| ≤ 30);
      - with |K| = 5 and |k| ≤ 16, the only solution is K = {−16, −9, 9, 12, 16} (the known 40-point set, up to sign). This doubles as a positive control.
-     - Over the 10-point planar all-even set {(0,0),(0,6),(2,0),(2,1),(2,3),(2,4),(2,5),(3,3),(4,0),(4,6)}: none with |K| ≤ 3.
-     - Over the cyclotomic 8-point bases, checked numerically with tolerance (n = 13, J = {0,1,2,3,4,5,8,10}; n = 14, J = {0,1,3,4,9,10,12,13}), with the apex over the centre, a base point, or a midpoint of two base points: none with |K| = 3 (|k| ≤ 10). CYC4
+     - Over the 10-point planar all-even set {(0,0),(0,6),(2,0),(2,1),(2,3),(2,4),(2,5),(3,3),(4,0),(4,6)}: none with |K| ≤ 3, and none with |K| = 3 (|k| ≤ 12) over its translates by t ∈ {−3..3}^2.
+     - Over integer translates S_8 + t, t ∈ {−3..3}^2 (the cone depends on the apex position): none with |K| = 3 (|k| ≤ 12); for t ∈ {−4..4}^2, none with |K| = 4 (|k| ≤ 16). So no line-all-even cone over a translate of S_8 has fewer than 40 points in these ranges.
+     - Over the cyclotomic 8-point bases, checked numerically with tolerance (n = 13, J = {0,1,2,3,4,5,8,10}; n = 14, J = {0,1,3,4,9,10,12,13}), with the apex over the centre, a base point, or a midpoint of two base points: none with |K| = 3 (|k| ≤ 10) or |K| = 4 (|k| ≤ 8).
    - **Admissible heights** (`computation`, rank modulo two large primes):
      - The generic planar projection of the 40-point set has a 4-dimensional admissible height space, spanned by the affine functions and the third coordinate. So its only line-all-even lifts are affine images of the 40-point set, and none is all-even. This parallels Jain's dimension-4 result for the 164-point set.
      - S_8 has dimension 3 (height-rigid).
@@ -90,13 +92,17 @@ Each item is labelled `argument` (informal proof) or `computation` (search outpu
 
 ## What stalled
 
-Lazy SAT on boxes beyond {0..3}^3 stalls. The examples are C3-invariant sets in [−3,3]^3, cylinders over S_8 with height above 8, and few-column boxes {0..4}^3. In each, the solver spends minutes to tens of minutes per proposal while proposing tiny sets. Multithreaded pycryptosat also crashed occasionally, including a Gauss-elimination assertion.
+Lazy SAT on boxes beyond {0..3}^3 stalls. Unfinished runs of 15–60 minutes:
+- C3-invariant sets in [−3,3]^3, both all-even and line-all-even;
+- all-even cylinders over S_8 with H = 8, and line-all-even ones with H = 14;
+- few-column boxes {0..4}^3;
+- lattice lifts {0,1,2}^4 (killed after 70 min). In each, the solver spends minutes to tens of minutes per proposal while proposing tiny sets. Multithreaded pycryptosat also crashed occasionally, including a Gauss-elimination assertion.
 
 ## Next steps
 
 - **Lattice lifts** {0..k}^N with k ≥ 2 and N = 4, 5 under the weaker conditions in 2 (k = 1 is trivially dead). Their generic projections lie outside every small integer box searched so far.
-- **Better encodings.** Add cardinality lower bounds: |S| ≥ 12, at least 8 lines per direction, at least 4 planes per direction. Add short-direction constraints eagerly. Try CaDiCaL with XOR chains rather than CryptoMiniSat.
-- **All-even analogue of KN Problem 9.2.** Can an all-even S have a direction meeting exactly 8 lines? If so, π_d(S) is an 8-point planar all-even set: S_8, or one of the four cyclotomic 8-point sets in KN Table 1. The cylinder searches over S_8 found none so far.
+- **Better encodings.** Add cardinality lower bounds: |S| ≥ 10 (a generic planar projection is non-height-rigid, and KN show such sets have ≥ 10 points), at least 8 lines per direction, at least 4 planes per direction. Add short-direction constraints eagerly. Try CaDiCaL with XOR chains rather than CryptoMiniSat.
+- **All-even analogue of KN Problem 9.2.** Can an all-even S have a direction meeting exactly 8 lines? If so, π_d(S) is an 8-point planar all-even set. S_8 and four cyclotomic examples are known (KN Table 1), but no classification of 8-point planar all-even sets exists. The cylinder searches over S_8 found none so far.
 - **Admissible heights.** Harvest planar all-even sets A and compute dim H(A) = dim ker R(A). A non-affine part of dimension 1 (dim H = 4) gives only affine images of one lift, so only dim H ≥ 5 yields new candidates. For those, coplanarity of 4 lifted points is linear in the heights, so all-evenness of the lifts is constant on the faces of a finite hyperplane arrangement in projectivised height space. That makes it a finite exact check. Sources of A: generic projections of new line-all-even sets, unions and overlays of known ones, and cyclotomic sets.
 
 Code: fork branch `research/all-even-sets-r3`, directory `experiments/all-even-sets-r3/` (exploratory, not for merge).
