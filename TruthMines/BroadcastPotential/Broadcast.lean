@@ -12,7 +12,7 @@ transfer potential minimality.
 
 namespace TruthMines.BroadcastPotential
 
-open ShapleyNetworkDesignPoS ShapleyNetworkGame SimpleGraph Finset
+open TruthMines.Core.GameTheory ShapleyNetworkGame SimpleGraph Finset
 open scoped Classical
 
 noncomputable section

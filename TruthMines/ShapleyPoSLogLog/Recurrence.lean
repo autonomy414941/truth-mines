@@ -14,7 +14,7 @@ set_option autoImplicit false
 
 namespace TruthMines.ShapleyPoSLogLog
 
-open Finset Real TruthMines.ShapleyNetworkDesignPoS
+open Finset Real TruthMines.Core.GameTheory
 open ShapleyNetworkGame (harmonicSum)
 
 /-- Scale `L(n) = log (n + 3)`. -/

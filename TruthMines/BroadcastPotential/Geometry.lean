@@ -1,5 +1,6 @@
 import Mathlib.Data.Nat.Dist
-import TruthMines.ShapleyNetworkDesignPoS.Properness
+import Mathlib.Data.Nat.Factorization.Basic
+import TruthMines.Core.GameTheory.ShapleyNetworkDesign
 
 /-!
 # A hierarchy of shortcut prices for broadcast games

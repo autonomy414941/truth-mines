@@ -1,4 +1,4 @@
-import TruthMines.ShapleyNetworkDesignPoS.Defs
+import TruthMines.Core.GameTheory.ShapleyNetworkDesign
 import TruthMines.ShapleyPoSLogLog.Harmonic
 import TruthMines.ShapleyPoSLogLog.Recurrence
 import TruthMines.ShapleyPoSLogLog.BourgainRouting
@@ -19,7 +19,7 @@ namespace TruthMines.ShapleyPoSLogLog
 
 open scoped BigOperators
 open SimpleGraph
-open TruthMines.ShapleyNetworkDesignPoS
+open TruthMines.Core.GameTheory
 open ShapleyNetworkGame (harmonicSum)
 
 section Helpers
@@ -29,11 +29,8 @@ variable {V Player : Type*} [Fintype V] [DecidableEq V] [Fintype Player] [Decida
 /-- Any global minimizer of Rosenthal's potential is a pure Nash equilibrium. -/
 theorem isPureNash_of_rosenthalMinimizer (G : ShapleyNetworkGame V Player) (σ : G.Profile)
     (hMin : ∀ σ' : G.Profile, G.rosenthalPotential σ ≤ G.rosenthalPotential σ') :
-    G.IsPureNash σ := by
-  intro i p'
-  have hle := hMin (Function.update σ i p')
-  have hsub := G.rosenthalPotential_update_sub σ i p'
-  linarith
+    G.IsPureNash σ :=
+  ShapleyNetworkGame.IsRosenthalMinimizer.isPureNash hMin
 
 /-- Weighted pigeonhole assignment: if `|D| ≤ K * ∑_{w ∈ W} cap w`, then each `d ∈ D` can be
 assigned a witness `w ∈ W` so that each `w ∈ W` receives at most `K * cap w` elements of `D`. -/

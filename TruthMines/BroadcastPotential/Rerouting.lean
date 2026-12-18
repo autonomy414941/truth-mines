@@ -12,7 +12,7 @@ variation estimate counts the resulting savings even for overlapping paths.
 
 namespace TruthMines.BroadcastPotential
 
-open Finset ShapleyNetworkDesignPoS.ShapleyNetworkGame
+open Finset TruthMines.Core.GameTheory.ShapleyNetworkGame
 
 local notation "H" => harmonicSum
 

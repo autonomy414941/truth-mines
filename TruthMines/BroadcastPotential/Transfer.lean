@@ -9,7 +9,7 @@ function of load. The compulsory leaf toll is the same in both comparisons.
 
 namespace TruthMines.BroadcastPotential
 
-open ShapleyNetworkDesignPoS ShapleyNetworkGame SimpleGraph Finset
+open TruthMines.Core.GameTheory ShapleyNetworkGame SimpleGraph Finset
 open scoped Classical
 
 noncomputable section
@@ -18,9 +18,8 @@ variable {m a : ℕ}
 
 def toll (m a : ℕ) := (game m a).optSocialCost / ((leaves m a).card + 1 : ℝ)
 
-lemma base_nonneg (m a : ℕ) : 0 ≤ (game m a).optSocialCost := by
-  obtain ⟨σ, h⟩ := (game m a).exists_optSocialCost_eq
-  exact h ▸ (game m a).socialCost_nonneg σ
+lemma base_nonneg (m a : ℕ) : 0 ≤ (game m a).optSocialCost :=
+  (game m a).optSocialCost_nonneg
 
 lemma toll_nonneg (m a : ℕ) : 0 ≤ toll m a :=
   div_nonneg (base_nonneg _ _) (by positivity)
@@ -136,7 +135,7 @@ lemma compress (σ : (broadcast m a).Profile) :
     intro i hi
     exact mem_filter.mpr ⟨mem_univ _, List.mem_toFinset.mpr (hp i e
       ((p i).edges_toPath_subset_edges (List.mem_toFinset.mp (mem_filter.mp hi).2)))⟩
-  refine ⟨τ, lower_charge σ τ hc _ H_mono (by simp [harmonicSum]), ?_⟩
+  refine ⟨τ, lower_charge σ τ hc _ H_mono harmonicSum_one, ?_⟩
   simpa only [charge_used] using lower_charge σ τ hc _ used_mono (by simp [used])
 
 lemma expand (τ : (game m a).Profile) :
@@ -161,7 +160,7 @@ lemma expand (τ : (game m a).Profile) :
     exact card_le_one.mpr fun j hj l hl =>
       (hu j (List.mem_toFinset.mp (mem_filter.mp hj).2)).symm.trans
         (hu l (List.mem_toFinset.mp (mem_filter.mp hl).2))
-  refine ⟨σ, upper_charge σ τ hc hl _ H_mono (by simp [harmonicSum]), ?_⟩
+  refine ⟨σ, upper_charge σ τ hc hl _ H_mono harmonicSum_one, ?_⟩
   simpa only [charge_used] using upper_charge σ τ hc hl _ used_mono (by simp [used])
 
 lemma opt_bounds (hm : 0 < m) (a : ℕ) :

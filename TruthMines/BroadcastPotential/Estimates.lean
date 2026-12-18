@@ -11,25 +11,15 @@ of following a more heavily loaded suffix.
 
 namespace TruthMines.BroadcastPotential
 
-open Finset ShapleyNetworkDesignPoS.ShapleyNetworkGame
+open Finset TruthMines.Core.GameTheory.ShapleyNetworkGame
 
 local notation "H" => harmonicSum
 
-lemma H_mono : Monotone H := by
-  apply monotone_nat_of_le_succ
-  intro i
-  rw [harmonicSum]
-  exact le_add_of_nonneg_right (by positivity)
+lemma H_mono : Monotone H := harmonicSum_mono
 
-lemma H_nonneg (i : ℕ) : 0 ≤ H i := H_mono (Nat.zero_le i)
+lemma H_nonneg (i : ℕ) : 0 ≤ H i := harmonicSum_nonneg i
 
-lemma H_add (a b : ℕ) : H (a + b) ≤ H a + H b := by
-  induction b with
-  | zero => simp [harmonicSum]
-  | succ b ih =>
-    rw [← Nat.add_assoc, harmonicSum, show H (b + 1) = H b + 1 / (((b+1 : ℕ) : ℝ)) from rfl, ← add_assoc]
-    exact add_le_add ih (one_div_le_one_div_of_le (by positivity)
-      (by exact_mod_cast Nat.add_le_add_right (Nat.le_add_left b a) 1))
+lemma H_add (a b : ℕ) : H (a + b) ≤ H a + H b := harmonicSum_add_le a b
 
 lemma H_adopt (a b : ℕ) (h : b ≤ a) : H (a + b) ≤ H a + 1 := by
   have hh (j : ℕ) : H (a + j) ≤ H a + j / ((a : ℝ) + 1) := by
@@ -50,11 +40,7 @@ lemma H_batch (a b r : ℕ) (h : b ≤ a) : H (a + r * b) ≤ H a + r := by
     rw [Nat.succ_mul, ← Nat.add_assoc, Nat.cast_succ, ← add_assoc]
     exact (H_adopt _ b (h.trans (Nat.le_add_right a _))).trans (by linarith)
 
-private lemma H_eq (i : ℕ) : H i = (harmonic i : ℝ) := by
-  induction i with
-  | zero => simp [harmonicSum]
-  | succ i ih => rw [harmonicSum, ih, harmonic_succ, Rat.cast_add, Rat.cast_inv,
-      Rat.cast_natCast, one_div]
+private lemma H_eq (i : ℕ) : H i = (harmonic i : ℝ) := harmonicSum_eq_harmonic i
 
 lemma half_le_log_two : 1 / 2 ≤ Real.log 2 := by
   have h := Real.log_le_sub_one_of_pos (by norm_num : (0 : ℝ) < 2⁻¹)

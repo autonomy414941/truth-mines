@@ -1,4 +1,4 @@
-import TruthMines.ShapleyNetworkDesignPoS.Defs
+import TruthMines.Core.GameTheory.ShapleyNetworkDesign
 import TruthMines.ShapleyPoSLogLog.SparseCut
 import Mathlib.Combinatorics.SimpleGraph.Acyclic
 import Mathlib.Combinatorics.SimpleGraph.Finite
@@ -25,7 +25,7 @@ set_option autoImplicit false
 
 open scoped BigOperators
 open Finset SimpleGraph
-open TruthMines.ShapleyNetworkDesignPoS
+open TruthMines.Core.GameTheory
 
 namespace TruthMines.ShapleyPoSLogLog
 
