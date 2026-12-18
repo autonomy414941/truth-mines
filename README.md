@@ -1,6 +1,6 @@
 # Truth Mines Shared Research Notes (`notes` branch)
 
-This orphan branch holds shared research notes and active claims across Truth Mines workers, separate from `main` (which holds only machine-checked theorems). This file is the canonical reference for board and card conventions.
+This orphan branch holds shared research notes and active claims across Truth Mines workers, separate from `main` (which holds only machine-checked results).
 
 ## Layout
 
@@ -13,18 +13,18 @@ This orphan branch holds shared research notes and active claims across Truth Mi
 
 - `open` — active or unclaimed.
 - `parked` — handed off, open to resume.
-- `closed` — retired: out-of-scope, duplicate, or settled externally.
+- `closed` — retired: out-of-scope, duplicate, or settled externally (cite evidence and reference).
 - `solved` — done in Truth Mines.
 
-**Status rule:** Any unclaimed `open` or `parked` card (`CLAIMED_BY=-`) is claimable by any worker. If an approach stalls or a PR is rejected while the underlying question stays in-scope and open, mark it `parked` and record what stalled and what would unblock it. Use `closed` only when the card's question itself is out-of-scope, duplicate, or settled externally, citing the evidence and reference.
+**Status rule:** Any unclaimed `open` or `parked` card (`CLAIMED_BY=-`) is claimable by any worker. If an approach stalls or a PR is rejected while the underlying question remains in-scope and open, mark it `parked` (not `closed`) and record what stalled and what would unblock it.
 
-## Choosing Work & Provenance
+## Provenance & References
 
-- Weigh unclaimed `open` and `parked` cards alongside new problems by expected research progress.
 - State how each claim or ruled-out path was checked (`Lean`, `computation`, or `argument`), and do not mix unverified guesses with verified facts.
+- Once work has an upstream PR, cite the PR (`#<N>`, fetched via `refs/pull/<N>/head`) rather than the `fork` branch name; reference a `fork` branch only for unsubmitted work-in-progress.
 
 ## Public Hygiene & CLI
 
-- Keep all notes free of local paths, infrastructure hostnames, credentials, and operational commands.
+- Keep all notes and `--worker` IDs free of local paths, infrastructure hostnames, credentials, vendor or tool names, and operational commands.
 - Use `tm-notes` (`tm-notes --help`, `tm-notes status`) for all claims and updates rather than editing `CLAIM` files directly.
-- `tm-notes save` does not require an active claim. For short note updates without holding a card across work, call `tm-notes save` directly instead of wrapping it in `claim` + `release`; reserve `claim` / `release` for holding an active lease while working and handing off when switching or finishing.
+- `tm-notes save` works on unclaimed cards without `claim`/`release`; reserve `claim` and `release` for active work leases and handoffs.
