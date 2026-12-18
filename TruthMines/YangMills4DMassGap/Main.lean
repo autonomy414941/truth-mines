@@ -30,6 +30,7 @@ public import TruthMines.YangMills4DMassGap.InterScaleRGFluctuationAndTemporalCo
 public import TruthMines.YangMills4DMassGap.BlockAxialHaarIntegrationAndEffectiveRGAction
 public import TruthMines.YangMills4DMassGap.MultiscaleConditionalRGVarianceAndUVFiberCoercivity
 public import TruthMines.YangMills4DMassGap.QuadraticRGVarianceAndEffectiveOSCorrelator
+public import TruthMines.YangMills4DMassGap.CoarseEffectiveRGCorrelatorFloorAndStepRatioBridge
 
 /-!
 # 4D `SU(N)` Lattice Yang–Mills Theory: Non-Perturbative Bounds, All-Order OS Hankel Reflection Positivity, Block-Transfer Contraction, Strong-Coupling `ℤ⁴` Dobrushin Limit, and Continuum Bridge
@@ -820,6 +821,28 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
        instantiated unconditionally for `zeroSliceSpatialPlaquette`, `zeroSliceCubicScalarPlaquette`,
        `zeroSliceOctahedralScalarPlaquette`, and `sliceZeroMomentumOctahedralClover 0`
        (`multiscaleSlabCollarVariance_decomposition_and_macroscopicLag_stepRatio_bridge`).
+   - **Direct Coarse-Scale Effective-RG Temporal Correlator Polynomial Lower Bounds, Arbitrary-Size
+     Rectangular Wilson-Loop Sharp Perimeter Bochner Transfer, and `L^2(w_k)` Covariance Projection**
+     (`CoarseEffectiveRGCorrelatorFloorAndStepRatioBridge`):
+     - Arbitrary-size `R x T` spatial rectangular Wilson loop sharp `2 N^2 (R + T)`-degree
+       Bochner-Fourier inequality
+       `(C_{W_{R x T}}(0))^2 <= rectLoopSharpPolyConst N R T * beta ^ (2 N^2 (R + T)) * C_{W_{R x T}}(1)`
+       eliminating the exponential `e^{2(R + T) beta}` UV factor via 4D chessboard Peierls
+       concentration on box `![2, R + 1, T + 1, 1]`, plus all-time (`0 <= tau <= M 0`) constructive
+       polynomial survival and consecutive step-ratio floors
+       (`planarRectWilsonLoopRe_sharp_perimeter_bochner_and_allTime_correlator_survival`).
+     - Direct 4D-volume-uniform (`M`-independent) constructive polynomial lower bounds on coarse
+       effective-RG temporal correlators `weightedConnectedCorrelator wk (zeroSliceSpatialPlaquette y) tau`
+       across all scale depths `k : Nat` and all coarse times `0 <= tau <= M 0` (plus all-time
+       `forall tau : Nat` strict positivity, coarse step-ratio sandwiches, and closed-loop
+       unconditional macroscopic-lag `2^k * tau` fine step-ratio bounds discharging `c_IR` directly
+       in Module #45's bridge: `coarseEffectiveRG_correlator_allTime_poly_lower_and_stepRatio_bounds`).
+     - Exact `k`-scale `L^2(w_k)` covariance projection identity
+       `Cov_{w_k}(E_k, G) = Cov_beta(F, G o pureRGDecimate k)`, Cauchy-Schwarz coarse variance
+       projection floor `(Cov_beta(F, G o pureRGDecimate k))^2 <= Var_{w_k}(E_k) * Var_{w_k}(G)`,
+       and constructive `O_{N, k}(1 / beta^2)` two-sided coarse temporal correlator envelopes across
+       all canonical `0^{++}` glueball channels
+       (`iteratedCondExpectation_covariance_projection_and_coarseCorrelator_floors`).
    - Common-subsequence `δ` vs. `2δ` continuous-time shift-ratio identity, quantitative floor
      `exp(-B_step) ≤ H_δ(δ)`, and physical effective-mass equality
      `exists_subseq_spIso_singleStep_delta_and_twoDelta_shiftIdentity_and_same_massGap`:
