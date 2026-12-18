@@ -113,3 +113,11 @@ An independent proof handles the case where minimum nonzero matrix rank h>=d-2 i
 
 In particular any FG DFA counterexample to rt<=n needs a recurrent F2 quotient and language-realizing irreducible factor both of dimension at least six for two letters, or at least five for any alphabet. The binary factor itself, not only the full quotient, is now excluded in dimension five. A binary counterexample factor in dimension d must also have minimum nonzero rank h<=d/3, both generator ranks in [2h,d-1], and neither generator stable at its first power. No general bound rt<=n follows. Reopen with the d=6 binary cases h=1 or h=2, or with a proof handling the rank-one case beyond the alphabet reduction.
 
+
+
+## A rank-loss alternative to paying for both long tails (argument and checks)
+
+If an FG DFA has a letter whose periodic points are exactly two fixed points, then with Y=3n-rt one has 3Y^2+Y>=2n. Thus this branch saves Omega(sqrt(n)) from 3n, without assuming the letter has minimum height. The small basin S can be sent to one point outside S, or its fixed point can never leave S (the latter gives rt<=2n-3). In the first case a long shortest middle u forces a short basin-displacing word v to have low rank: rank(v)<=n-|u|+|v|+|S|. Apply the existing FG sandwich argument to v instead of the original letter. With letter coranks bounded by a fixed D, the same construction gives leading coefficient 3-1/(D+2), hence 8/3 for D=1. A six-state FG example disproves replacing the mixed exit by a power of a single letter.
+
+For any two-point periodic image (including a transposition), a separate pumping argument shaves the two tail payments when the two middle images have different heights and the opposite-fiber images are shallow. In the fixed-point case, near-3n schemes must send both endpoints into the thin, high end of the long tail. The log states the exact inequality, the new rank tradeoff, and small finite checks. The transposition case has no uniform savings here: the binary extremal-height check through n=10 only supplies short explicit pumps in those finite cases. No Lean or PR. Reopen by extending the rank-loss tradeoff to a genuinely balanced periodic partition or a periodic image of three or more states.
+
