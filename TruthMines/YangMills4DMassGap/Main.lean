@@ -24,6 +24,7 @@ public import TruthMines.YangMills4DMassGap.ExactPeriodicChessboardAndPolymerPei
 public import TruthMines.YangMills4DMassGap.CombGaugeSmallFieldAndTorellonBridge
 public import TruthMines.YangMills4DMassGap.ToronModuliObstructionAndMaxwellRGLinearization
 public import TruthMines.YangMills4DMassGap.ToronModuliClassificationAndSmallFieldCoercivity
+public import TruthMines.YangMills4DMassGap.SpecialUnitaryRGFlowAndGlobalToronCoercivity
 
 /-!
 # 4D `SU(N)` Lattice Yang–Mills Theory: Non-Perturbative Bounds, All-Order OS Hankel Reflection Positivity, Block-Transfer Contraction, Strong-Coupling `ℤ⁴` Dobrushin Limit, and Continuum Bridge
@@ -658,6 +659,27 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
        plaquette holonomy `rgPolarBlockedPlaquette` with unconditional local `SU(N)` gauge invariance
        and 4D-volume-uniform `O_N(1 / β)` expected defect
        `rgPolarBlockedPlaquette_gaugeInvariance_and_weakCoupling_stability`.
+   - **Exact Special-Unitary (`SU(N)`) Iterated Lattice RG Flow, Perimeter-Renormalized Wilson
+     Loops, and Global Periodic-Torus Toron-Quotient Coercivity**
+     (`SpecialUnitaryRGFlowAndGlobalToronCoercivity`):
+     - Complex Hadamard determinant inequality, sharp unitary determinant Lipschitz bound
+       `‖U.det - 1‖ ≤ √N ‖U - I_N‖_F`, and dimension-free (`N`-independent) special-unitary
+       (`det = 1`) polar-determinant RG projection `rgSUNProj`
+       (`unitary_det_lipschitz_and_rgSUNProj_dimensionFree_stability`).
+     - Endomorphic single-step & `k`-step 4D `SU(N)` RG flow `rgCoarseGaugeConfig` /
+       `rgIteratedGaugeConfig` on `GaugeConfig N L` with unconditional `k`-step local `SU(N)` gauge
+       equivariance, unbroken `k`-step `ℤ_N` center confinement symmetry
+       `⟨axisPolyakovLoopC μ x (rgIteratedGaugeConfig k U)⟩_β = 0`, exact flat-connection &
+       commuting-toron fixed-point preservation, action-controlled global `L²(𝕋⁴)` link drift,
+       `k`-fold Wilson action stability (`rgIteratedGaugeConfig_symmetry_fixedPoints_and_action_stability`),
+       and perimeter-only `O_N((R + T) / √β)` rectangular `R × T` Wilson-loop RG renormalization
+       stability (`rgCoarseGaugeConfig_weakCoupling_perimeter_wilsonLoop_renormalization`).
+     - Variationally sharp all-slice Lüscher holonomy-commutator lower bound
+       `(β / (2 N)) · allSliceToronCommutatorEnergy U ≤ wilsonAction β U`, global periodic-torus
+       non-Abelian Poincaré–Lüscher coercivity modulo `(SU(N)⁴)_{comm}`, and `O_N(1 / β)` weak-coupling
+       global moduli localization & `k`-step coarse action expectation bounds
+       (`global_toronQuotient_and_allSlice_luscher_action_coercivity`,
+       `weakCoupling_global_toronQuotient_and_rgIterated_action_localization`).
    - Common-subsequence `δ` vs. `2δ` continuous-time shift-ratio identity, quantitative floor
      `exp(-B_step) ≤ H_δ(δ)`, and physical effective-mass equality
      `exists_subseq_spIso_singleStep_delta_and_twoDelta_shiftIdentity_and_same_massGap`:
