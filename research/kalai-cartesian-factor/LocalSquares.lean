@@ -262,6 +262,93 @@ theorem SquareColor.toTwoColors {b : X → X → Bool} (B : SquareColor F b) :
     obtain ⟨a,b'⟩ := B.opposite H
     exact ⟨s,⟨H.qs,b'.symm.trans cr⟩,⟨H.rs,a.symm.trans cq⟩,H.off₁,H.off₂⟩
 
+
+inductive SquareStep (F : X → Finset V) : X × X → X × X → Prop
+  | reverse {p q} : Adj (F p) (F q) → SquareStep F (p,q) (q,p)
+  | unsquared {p q r} : Adj (F p) (F q) → Adj (F p) (F r) →
+      (¬ ∃ s, InducedSquare F p q r s) → SquareStep F (p,q) (p,r)
+  | opposite {p q r s} : InducedSquare F p q r s → SquareStep F (p,q) (r,s)
+
+abbrev Delta (F : X → Finset V) := Relation.EqvGen (SquareStep F)
+
+noncomputable def deltaColor (F : X → Finset V) (e : X × X) (p q : X) : Bool := by
+  classical
+  exact decide (Delta F e (p,q))
+
+lemma deltaColor_eq {e x y : X × X} (h : Delta F x y) :
+    deltaColor F e x.1 x.2 = deltaColor F e y.1 y.2 := by
+  rw [Bool.eq_iff_iff]
+  classical
+  simp only [deltaColor, decide_eq_true_eq, Prod.mk.eta]
+  exact ⟨fun a => EqvGen.trans _ _ _ a h, fun a => EqvGen.trans _ _ _ a (EqvGen.symm _ _ h)⟩
+
+theorem delta_squareColor {p q : X} (hedge : Adj (F p) (F q)) :
+    SquareColor F (deltaColor F (p,q)) := by
+  constructor
+  · intro a b
+    by_cases h : Adj (F a) (F b)
+    · exact deltaColor_eq (EqvGen.rel _ _ (SquareStep.reverse h))
+    · have ha {x y : X × X} (d : Delta F x y) :
+          Adj (F x.1) (F x.2) → Adj (F y.1) (F y.2) := by
+        have both : (Adj (F x.1) (F x.2) ↔ Adj (F y.1) (F y.2)) := by
+          induction d with
+          | refl => rfl
+          | rel _ _ he =>
+            cases he with
+            | reverse hh => exact iff_of_true hh ⟨hh.2,hh.1⟩
+            | unsquared h₁ h₂ _ => exact iff_of_true h₁ h₂
+            | opposite hs => exact iff_of_true hs.pq hs.rs
+          | symm _ _ _ ih => exact ih.symm
+          | trans _ _ _ _ _ ih₁ ih₂ => exact ih₁.trans ih₂
+        exact both.mp
+      classical
+      have h₁ : ¬ Delta F (p,q) (a,b) := fun d => h (ha d hedge)
+      have h₂ : ¬ Delta F (p,q) (b,a) := fun d =>
+        let hh := ha d hedge
+        h ⟨hh.2,hh.1⟩
+      simp [deltaColor,h₁,h₂]
+  · intro a b c h₁ h₂ hs
+    exact deltaColor_eq (EqvGen.rel _ _ (SquareStep.unsquared h₁ h₂ hs))
+  · intro a b c d h
+    have h' : InducedSquare F a c b d := ⟨h.pr,h.pq,h.rs,h.qs,h.off₁,
+      (fun hn => h.off₂ ⟨hn.2,hn.1⟩),h.distinct₁,h.distinct₂.symm⟩
+    exact ⟨deltaColor_eq (EqvGen.rel _ _ (SquareStep.opposite h)),
+      deltaColor_eq (EqvGen.rel _ _ (SquareStep.opposite h'))⟩
+
+lemma TwoColors.distinct_over_edge (G : TwoColors F R S) (M : FacetModel F)
+    {p q : X} (h : R p q) : component S p ≠ component S q := by
+  intro he
+  have hpq := G.components_unique M (ReflTransGen.single h) ((component_eq G.ssym).mp he)
+  subst q
+  have hh := (G.adj p p).mpr (Or.inl h)
+  simp [Adj] at hh
+
+/-- Two distinct square classes force a nontrivial Cartesian decomposition of the
+actual dual graph, not merely of its quotient. -/
+theorem delta_product {p q r s : X} (M : FacetModel F)
+    (conn : ∀ a b, ReflTransGen (fun x y => Adj (F x) (F y)) a b)
+    (hpq : Adj (F p) (F q)) (hrs : Adj (F r) (F s))
+    (hne : ¬ Delta F (p,q) (r,s)) :
+    let R := BoolColor F (deltaColor F (p,q)) false
+    let S := BoolColor F (deltaColor F (p,q)) true
+    (∃ a b : Component R, a ≠ b) ∧ (∃ a b : Component S, a ≠ b) ∧
+    ∃ e : X ≃ Component R × Component S, ∀ a b,
+      Adj (F a) (F b) ↔
+        ((e a).1 = (e b).1 ∧ QuotAdj S R (e a).2 (e b).2) ∨
+        ((e a).2 = (e b).2 ∧ QuotAdj R S (e a).1 (e b).1) := by
+  classical
+  dsimp only
+  let G := (delta_squareColor hpq).toTwoColors
+  have ht : BoolColor F (deltaColor F (p,q)) true p q :=
+    ⟨hpq,by simp [deltaColor, EqvGen.refl]⟩
+  have hf : BoolColor F (deltaColor F (p,q)) false r s :=
+    ⟨hrs,by simp [deltaColor, hne]⟩
+  refine ⟨⟨_,_,G.swap.distinct_over_edge M ht⟩,⟨_,_,G.distinct_over_edge M hf⟩,?_⟩
+  have hconn a b := ReflTransGen.mono (fun (_x _y) h => (G.adj _x _y).mp h) a b (conn a b)
+  refine ⟨G.coordinates M hconn,?_⟩
+  exact G.adj_product M
+
+#print axioms delta_product
 #print axioms InducedSquare.unique
 #print axioms SquareColor.toTwoColors
 #print axioms TwoColors.coordinates
