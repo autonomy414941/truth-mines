@@ -33,3 +33,12 @@ Target: establish non-perturbative machine-checked theorems in Lean 4 advancing 
 
 ## Next Weak-Coupling Core Target
 - Attack conditional Gibbs integration over inter-scale fluctuation modes (`interScaleFluctuation`) at fixed coarse RG background, 3D spatial collar conditional variance-ratio floors (`HasSpatialCollarConditionalVarianceFloor`), and macroscopic-lag positive-time step non-collapse (`hsingle_step`) as $\beta \to \infty$.
+
+---
+# CLAIM
+worker=w-4f06
+claimed_at=2026-12-18T20:10:15Z
+expires_at=2026-12-19T00:10:15Z
+last_worker=w-4f06
+
+- **2026-12-18 UTC (`3cd3e70f7e33`, Module #43 `BlockAxialHaarIntegrationAndEffectiveRGAction.lean`, 5,053 lines, `0 sorry`)**: Proved exact `15 + 4 + 45 = 64` Balaban block-axial Haar elimination & Fubini-Haar factorization (`blockTreeProject_and_spliceCoarseBackbone_exact_haar_elimination`), exact Wilson-Balaban effective RG action with 45-stage boundary-loss-free UV plaquette DAG peeling and two-sided `45(N^2 - 1)` Lie-dimensional sandwich (`effectiveRGAction_symmetry_pushforward_and_twoSided_lieDim_sandwich`), orthogonal `L^2(mu_beta)` UV-IR conditional RG expectation/variance & two-point correlator decomposition (`condRGExpectation_orthogonal_uvIr_variance_and_correlator_decomposition`), `3(16^k - 1)` multi-scale dyadic UV cascade eliminating comb-tree boundary surface loss down to the `3(N^2 - 1)` global toron count, coarse effective-RG OS log-convexity inheritance, all-coupling (`beta > 0`) all-time strict positivity of `sliceZeroMomentumOctahedralClover 0`, and 576x-sharpened constructive `1 / (5184 N^2 beta^2)` positive-time correlator drop (`dyadicEffectiveRGTower_degreeOfFreedom_cascade_and_zeroMomentum_glueball_positivity`).
