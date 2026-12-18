@@ -174,3 +174,41 @@ The preceding subquadratic bound now covers bounded k and bounded R,
 including D<m. This is a bridge across bounded duplication of distance
 tiers, not across an unbounded run count or the general binary EDS
 problem.
+
+## Six-letter period for alternating even blocks
+
+**Argument and finite computation, not Lean or independently reviewed.**
+Partition the nonsink positions into successive even blocks and a
+terminal singleton. The completion of a rotates each block down by
+one cyclically, and the completion of b swaps (1,2),(3,4),... in
+zero-based coordinates. The real transition from position 0 under a
+is to the sink. If the block half-lengths are all coprime to 3,
+repeating babaaa m times resets the automaton with m nonsink states.
+The ordinary two-power periods need not suffice, even allowing
+arbitrary exponents: a lower alternating matching segment together
+with an upper sequence of blocks of size four forces an unmarked
+orbit for every b^t a^s, by the parity of s and t.
+
+More generally, in the completed b a b a^(2u-1) on a single block
+of size 2k with its terminal singleton, the permutation on the
+even and odd positions starts with rotations by -(u+1) and
+-(u-1) modulo k. Insert the terminal position on the edge out of
+0 and exchange the successors of position 2 and the final odd
+position (k=1 is checked directly). The exchange merges different
+cycles, leaving gcd(k,u+1)+gcd(k,u-1)-1 cycles. An exhaustive
+direct computation for 1<=k<=160 and 1<=u<=100 agrees.
+
+To glue, write the product as a^(2u) (a^-1 b a) b. Appending a
+block at old terminal L replaces the old conjugate-matching edge
+x--L with x--(L+1) and introduces L--(L+2k). The old product
+arrows from b^-1(L) and b^-1(x) are each subdivided by a directed
+path from the new single-block product if that product is one cycle:
+the paths are obtained by cutting after L and L+2. The first block
+is the standalone case. Thus the same period is one cycle on every
+sequence of blocks if each half-length is coprime to u-1 and u+1.
+The real period kills at least one state, so its repetition kills all.
+
+This removes the need to pay the least common multiple of the block
+sizes in this family but not in general. A common sufficient choice
+of u for arbitrary block sizes, alternative words when these congruences
+fail, and general descending colour sequences remain unresolved.
