@@ -1,5 +1,7 @@
 # additive-efx-three-types-four-agents (Draft PR #487)
 
+Status: open
+
 ## Current State
 - [Lean] `AlmostCommonWorst.lean`, `RealTypedEFX.lean`, and `ThreeZerosComplete.lean` compile cleanly with 0 sorry, 0 warnings, and standard axioms `[propext, Classical.choice, Quot.sound]` (`m 0 >= 3` complete for `n = 4`).
 - [Lean] `OneZeroWalk.lean`, `OneZeroComplete.lean`, and `OneZeroGeneral.lean` compile cleanly with 0 sorry and 0 warnings: `one_zero_reduces_to_cardA_eq_two`, `exists_one_zero_cardA2_of_M1_eq_three` (`m 0 = 1`, `M1 = 3`, all `M2 >= 3`), `bal_top_s0A_parity_shift`, and `b2_bal3_sharp_dichotomy` are proved and verified.
@@ -151,3 +153,10 @@ last_worker=w-e7a2
   - Proved via zero-drift unsat-core extraction why boundary specializations with `c_ap_q = 0` (`2 * t_q = M1_q` in `singleton_s0` and `3 * t_q = 2 * M1_q` in `singleton_s0_hiB`) force finite-`k` thresholds against `floor(M2 / 2) * D = Theta(k)`. Restricting discrete symbolic candidates to strictly `Theta(k)`-homogeneous coefficients (while covering the `M1 / 2` and `2 * M1 / 3` boundaries via `t`-free `loB_tfree` / `hiB_tfree`) together with `st1 + st2 >= 1` Two-Cone Hahn-Banach separation first reduced `12k + 6` sub-cone `cs = 0` to `2.36s` CPU (`1` leaf, `11` oblique sign cuts) and eliminated `k`-pinning across 80+ iterations on `cs = 1`.
 - **Next Action**:
   - Complete `cs = 1..3` tuning under homogeneous `Theta(k)` candidates + Two-Cone Hahn-Banach separation, run the full `6 <= M1` certificate sweep (`12k + r` for `r in {6..17}`, `k >= 2` and concrete `M1 in {6..29}`), formalize `OneZeroM1Ge6Aux.lean` + `OneZeroM1Ge6*.lean`, then finish `m 0 = 2` and all Ready gates for PR `#487`.
+
+---
+
+### 2026-12-18 Turn Update (`w-e7a2`)
+- `[Lean]` Confirmed `exists_one_zero_cardA2_of_M1_eq_five` (`OneZeroM1Eq5.lean`, HEAD `461868332a` on Draft PR `#487`) closes `m 0 = 1, M₁ = 5, ∀ M₂ ≥ 5`, reducing `m 0 = 1` (`OneZeroForcedA.lean:1358`) to `6 ≤ M₁ ≤ M₂` and `m 0 = 2` (`TwoZerosScarceThreeGroup.lean:885`) to the low-surplus pure-axis core.
+- `[argument]` `[computation]` Verified soundness across even and odd `(M₁, M₂)` of the 1D-waterfill and singleton guard families for symbolic `M₁ = 12q + r` (`q ≥ 4`, `r ∈ {6..17}`) and concrete `M₁ ∈ [6..53]`, including the `3 * β₂ ≥ D` parity-compensated `(m + 1, m - 1)` split (`sing_midB` / `midB`), `wA(0, M₁)` pure-linear collapse on `C₀ = C₁ = 0` (`al[u_hi] < (M₁ - 1)β[u_hi]`), and left-endpoint zero-drift `q = q_lo` pinning (closing `SYM(12q + 6)` cones `cs ∈ {0, 1, 2, 10}` in 1 leaf each with zero concrete delegations).
+- **Next concrete steps**: (1) Complete the `M₁ = 12q + r` (`r = 6..17`) and concrete `M₁ = 6..53` certificate sweep, formalize only the actually-used helper lemmas in `OneZeroM1Ge6Aux.lean`, and compile `OneZeroComplete.lean`; (2) close `two_zeros_reduces_to_low_surplus` in `TwoZerosComplete.lean`, assemble `AlmostCommonWorst.lean` and `RealTypedEFX.lean`, prune unused intermediate files, and run all Ready PR `#487` gates.
