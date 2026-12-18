@@ -1,0 +1,116 @@
+
+== check_masks ==
+mask= 45 m=1 center_defect=58596076
+mask= 71 m=3 center_defect=2154087
+mask= 74 m=0 center_defect=-1290187647
+mask= 99 m=2 center_defect=16035981
+mask=111 m=4 center_defect=386631
+mask=114 m=0 center_defect=597160785
+mask=116 m=0 center_defect=688908935
+mask=130 m=0 center_defect=126457578
+mask=146 m=0 center_defect=-2027629422
+mask=164 m=0 center_defect=-2844427300
+mask=181 m=1 center_defect=-478441964
+mask=184 m=0 center_defect=831328850
+mask=260 m=0 center_defect=182538928
+mask=275 m=2 center_defect=40050062
+mask=281 m=1 center_defect=247480662
+mask=304 m=0 center_defect=-833711450
+mask=306 m=0 center_defect=2963864150
+mask=320 m=0 center_defect=116719603
+mask=324 m=0 center_defect=-2121137447
+mask=390 m=0 center_defect=494154128
+mask=397 m=1 center_defect=-195325548
+mask=398 m=0 center_defect=-610505872
+mask=506 m=0 center_defect=-55653565
+mask=508 m=0 center_defect=-11774015
+PASS: all 512 residues, 24 surviving masks, no center-only witness pattern
+
+== weighted_descent ==
+PASS: generated 71 outer cubic, 111 simple-witness quadratic, and both upper-degree Taylor terms
+
+== check_resultants ==
+45 zwzz (80, 180) 101
+281 zwzz (77, 180) 101
+181 zzwzz (72, 180) 101
+181 zwzw1 (80, 180) 101
+181 z1z1w (45, 180) 101
+99 zwzw (81, 180) 101
+71 zwww (81, 180) 101
+111 zzwz1z (72, 180) 101
+111 zzwzzz (72, 180) 101
+111 zzwzwz (72, 180) 101
+111 zw1111 (81, 180) 101
+111 wzzzzz (90, 171) 101
+71 zw11 (81, 180) 101
+71 zw1z (81, 180) 101
+71 zwz1 (81, 180) 101
+71 zwzz (81, 180) 101
+PASS: 16 exact saturated resultant leaves
+
+== padic_lift ==
+PASS: generic lift engine, two simple external cases, degree-five residue arithmetic
+
+== check_deep_lifts ==
+deep 71: 6 [1, 1, 1, 1, 1, 2]
+deep 111: 78 rejected at first digit
+111 H15 only exterior: 12 rejected at digit 4
+
+== check_ramified_lifts ==
+111 half-valuation: 20 rejected at digit 2
+111 outer double root: 11 rejected at indicated digits
+
+== check_shallow_initial ==
+114 [11, 16, 15, 14]
+116 [12, 16, 15, 14]
+184 [15, 17, 14, 13]
+320 [16, 18]
+506 [11, 18, 17, 16, 15, 14, 13]
+508 [18, 17, 16, 15, 14, 13, 12]
+PASS: six shallow initial-form exclusions
+
+== check_shallow_digits ==
+74 5 first-residue survivors; unclosed after coprimality: 0
+130 1 first-residue survivors; unclosed after coprimality: 0
+146 6 first-residue survivors; unclosed after coprimality: 0
+164 5 first-residue survivors; unclosed after coprimality: 0
+260 1 first-residue survivors; unclosed after coprimality: 0
+304 11 first-residue survivors; unclosed after coprimality: 0
+306 61 first-residue survivors; unclosed after coprimality: 0
+324 singleton 16 182538928 - 95095*A
+324 11 first-residue survivors; unclosed after coprimality: 0
+390 111 first-residue survivors; unclosed after coprimality: 0
+398 singleton 13 285*A + 494154128
+398 1111 first-residue survivors; unclosed after coprimality: 0
+PASS: ten nontrivial shallow ramification masks
+
+== check_boundary_m1 ==
+181 [1]
+397 [1]
+PASS: generated first-digit arithmetic for both remaining m=1 boundary masks
+
+== check_boundary_m2 ==
+99 PASS: regenerated boundary leading and correction terms
+275 PASS: regenerated boundary leading and correction terms
+
+== check_inner_forms ==
+71: outer C simplicity and inner half-depth cluster
+111: all inner quartic residue configurations
+
+== check_residue_coverage ==
+71 27 36 all geometric points rational
+111 26 78 all geometric points rational
+
+== check_outer_zero ==
+71: zero-root restrictions and simple inner singleton
+111: zero-root and H1 quadratic restrictions
+
+== check_outer_double ==
+111: unique repeated outer residue (A,B,C,K)=(3,3,12,7)
+
+== check_outer_111 ==
+111 usual cases: [(0, 14, 2, 14, 7), (1, 3, 3, 8, 2)]
+111 C=0: one residue point, rejected at first digit
+111 C^9=1 but C!=1: no points
+
+All numerical modules passed. This does not replace a proof audit.
