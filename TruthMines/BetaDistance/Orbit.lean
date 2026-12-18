@@ -20,7 +20,7 @@ open TruthMines.MahlerPeriods TruthMines.BetaExpansions TruthMines.Cobham
 open Filter Real Finset
 open scoped Classical Topology
 
-open Digits
+open TruthMines.Core.Combinatorics.Words
 
 theorem orbit_pair {K : IntermediateField ℚ ℂ} [NumberField K]
     {α : K} {f : ℤ → K} {d : ℕ → ℤ} {y : ℕ → ℂ}

@@ -17,7 +17,8 @@ noncomputable section
 
 namespace TruthMines.PadicDynamics
 
-open Core.NumberTheory Arith MahlerPeriods Digits Cobham Filter Real BetaExpansions
+open Core.NumberTheory Arith MahlerPeriods Core.Combinatorics.Words Cobham Filter Real
+  BetaExpansions
 open scoped Classical
 
 variable {p : ℕ} [Fact p.Prime] {r t : ℤ → ℚ} {d u : ℕ → ℤ}

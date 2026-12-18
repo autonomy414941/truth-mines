@@ -16,7 +16,7 @@ noncomputable section
 
 namespace TruthMines.BetaExpansions
 
-open Core.NumberTheory Arith MahlerPeriods.Digits Finset
+open Core.NumberTheory Arith Core.Combinatorics.Words Finset
 open scoped Classical
 
 variable {K : Type} [Field K] {α Z : K} {f : ℤ → K} {d : ℕ → ℤ}

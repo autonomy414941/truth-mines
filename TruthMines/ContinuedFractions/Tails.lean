@@ -14,7 +14,7 @@ noncomputable section
 
 namespace TruthMines.ContinuedFractions
 
-open Core.NumberTheory.Transcendence.CurvePeriods MahlerPeriods.Digits
+open Core.NumberTheory.Transcendence.CurvePeriods Core.Combinatorics.Words
 
 /-- No nonzero rational polynomial of degree at most two vanishes at x. -/
 def Nonquadratic (x : ℝ) : Prop :=

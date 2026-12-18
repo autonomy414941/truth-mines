@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.Cobham.Geometric
-public import TruthMines.MahlerPeriods.Overlaps
+public import TruthMines.Core.Combinatorics.Words.RauzyMarking
 
 /-!
 # Evaluating a block in an algebraic base
@@ -15,7 +15,7 @@ noncomputable section
 
 namespace TruthMines.BetaExpansions
 
-open Core.NumberTheory Arith MahlerPeriods.Digits Finset
+open Core.NumberTheory Arith Core.Combinatorics.Words Finset
 open scoped Classical
 
 variable {K : Type} [Field K] (α : K) (f : ℤ → K) (d : ℕ → ℤ)

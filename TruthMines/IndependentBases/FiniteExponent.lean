@@ -2,9 +2,8 @@ module
 
 public import Mathlib.NumberTheory.Transcendental.Liouville.Basic
 import Mathlib.Topology.Instances.Irrational
-import TruthMines.MahlerPeriods.ComplexityGrowth
 public import TruthMines.IndependentBases.Ordinary
-public import TruthMines.MahlerPeriods.LinearComplexity
+public import TruthMines.Core.Combinatorics.Words.SubwordComplexity
 
 /-!
 # Two bases for non-Liouville numbers
@@ -21,7 +20,7 @@ namespace TruthMines.IndependentBases
 open Core.NumberTheory Arith MahlerPeriods Cobham PadicDynamics Filter Real Topology
 open scoped Classical
 
-open MahlerPeriods.Digits
+open Core.Combinatorics.Words
 
 variable {a b : ℕ} {x : ℝ}
 

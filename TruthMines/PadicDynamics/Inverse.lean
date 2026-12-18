@@ -15,7 +15,7 @@ noncomputable section
 
 namespace TruthMines.PadicDynamics.ResidueMap
 
-open MahlerPeriods.Digits Filter BetaExpansions Finset PadicInt
+open Core.Combinatorics.Words Filter BetaExpansions Finset PadicInt
 
 variable {p : ℕ} [hp : Fact p.Prime] (T : ResidueMap p) (e : ℕ → ZMod p)
 

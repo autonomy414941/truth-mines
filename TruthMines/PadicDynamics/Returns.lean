@@ -16,7 +16,7 @@ noncomputable section
 
 namespace TruthMines.PadicDynamics
 
-open Core.NumberTheory Arith MahlerPeriods.Digits Real
+open Core.NumberTheory Arith Core.Combinatorics.Words Real
 open scoped Classical
 
 variable {K : Type} [Field K] {r t : ℤ → K} {d : ℕ → ℤ}
@@ -25,14 +25,9 @@ variable {K : Type} [Field K] {r t : ℤ → K} {d : ℕ → ℤ}
 private theorem commuting (r t : ℤ → K) (h : Links d m n R)
     (ha : R i a) (hb : R j b) (hc : R p c) (hab : a ≤ b) (hac : a ≤ c) :
     part r t d (i+a) (b-a) * (1 - ratio r d (i+a) (c-a)) =
-      (1 - ratio r d (i+a) (b-a)) * part r t d (i+a) (c-a) := by
-  have h₁ := part_eq r t (h.overlap ha hb hab
-    (show c - a < n by have := h.short hc; omega))
-  have h₂ := part_eq r t (h.overlap ha hc hac
-    (show b - a < n by have := h.short hb; omega))
-  have he := congrArg (part r t d (i+a)) (Nat.add_comm (b-a) (c-a))
-  rw [part_add, part_add, h₁, h₂] at he
-  linear_combination he
+      (1 - ratio r d (i+a) (b-a)) * part r t d (i+a) (c-a) :=
+  h.commute_cocycle (part r t d) (ratio r d) (part_eq r t) (part_add r t d)
+    ha hb hc hab hac
 
 variable [NumberField K] {v : Place K} {y : ℕ → K} {C : ℝ}
 

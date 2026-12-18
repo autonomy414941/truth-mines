@@ -2,7 +2,6 @@ module
 
 public import TruthMines.BetaExpansions.Coincidence
 public import TruthMines.Cobham.Disjoint
-public import TruthMines.MahlerPeriods.ComplexityGrowth
 
 /-!
 # Bounded orbits with finitely many translations
@@ -17,7 +16,8 @@ noncomputable section
 
 namespace TruthMines.BetaExpansions
 
-open Core.NumberTheory.Transcendence.CurvePeriods MahlerPeriods Digits Cobham Filter
+open Core.NumberTheory.Transcendence.CurvePeriods MahlerPeriods Core.Combinatorics.Words Cobham
+  Filter
 open scoped Classical Topology
 
 variable {K : Type} [Field K] [Algebra K ℂ] {α : K} {f : ℤ → K}

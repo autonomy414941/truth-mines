@@ -17,7 +17,7 @@ noncomputable section
 
 namespace TruthMines.PadicDynamics
 
-open MahlerPeriods.Digits Filter BetaExpansions
+open Core.Combinatorics.Words Filter BetaExpansions
 
 structure ResidueMap (p : ℕ) [Fact p.Prime] where
   a : ZMod p → ℤ

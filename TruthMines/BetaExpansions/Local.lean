@@ -85,7 +85,7 @@ theorem HasPrefixes.local_bound (ha : α ≠ 0) (hα : ‖algebraMap K ℂ α‖
     (linear_bound v hD ((Nat.sub_le ..).trans h.2.1) hn)
 
 theorem local_bound (ha : α ≠ 0) (hα : ‖algebraMap K ℂ α‖ < 1)
-    (hd : (Set.range d).Finite) (hw : ∀ᶠ n in along, Digits.words d (4*n) ≤ B*n)
+    (hd : (Set.range d).Finite) (hw : ∀ᶠ n in along, Core.Combinatorics.Words.words d (4*n) ≤ B*n)
     (hz : series α f d = algebraMap K ℂ Z) (v : Place K) (L : ℕ) :
     ∃ C : ℝ, 1 ≤ C ∧ ∀ᶠ n in along, ∀ i ≤ L*n, v.abv (remainder α f d Z i) ≤ C*n :=
   HasPrefixes.local_bound ha hα hd (prefixes_of_words ha hα f hd hw) hz v L
