@@ -1,0 +1,95 @@
+# Feedback arc sets under degree and girth bounds (Gutin–Nielsen–Yeo–Zhou problems; dual planar Woodall)
+
+Status: open
+
+**Setting.** These problems concern oriented graphs D, which have no loops and no 2-cycles.
+- Δ(D) is the maximum total degree, in-degree plus out-degree.
+- g(D) is the directed girth.
+- fas(D) is the minimum size of a feedback arc set (FAS).
+- fasd(D) is the maximum number of pairwise disjoint FAS.
+
+Gutin, Nielsen, Yeo and Zhou ([arXiv:2501.06935](https://arxiv.org/abs/2501.06935), v3 of Dec 2025) write fasd(Δ,g) and fas(Δ,g) for the extremal values over orgraphs with Δ(D) ≤ Δ and g(D) ≥ g. For fasd that is the minimum of fasd(D); for fas it is the supremum of fas(D)/a(D). Equivalently, fasd(D) ≥ k means the arcs can be k-coloured so that every directed cycle sees all k colours.
+
+Their open questions:
+- **Problem 1.** What are fasd(3,6) and fasd(4,4)?
+- **Problem 2.** For Δ = 3, 4, what is the least g with fasd(Δ,g) < g?
+- **Problem 3.** For Δ ∈ {3,4,5}, what is the least g with fas(Δ,g) > 1/g?
+- **Conjecture 1.** fasd(5,3) = 3.
+
+Dual planar Woodall at τ = 3 asks whether every planar orgraph has 3 disjoint FAS. It is the planar instance of the same colouring question and is open.
+
+**Literature status (Dec 2026).**
+- fasd(3,g) = g for g ≤ 5 (Gutin et al.). fas(3,6) = 1/6 (Gutin et al.). fasd(3,g) < g for g ≥ 8 (Gutin et al.).
+- Wu–Peng ([Zenodo 10.5281/zenodo.25068156](https://doi.org/10.5281/zenodo.25068156), 11 Dec 2026) proved:
+  - fasd(4,4) = 3 via a K4,4 orientation;
+  - fasd(3,7) ≤ 6 via a 16-vertex cubic split of that orientation, so the first deficient girth at Δ = 3 is 6 or 7;
+  - every planar orgraph on ≤ 12 vertices has 3 disjoint FAS.
+- Still open: Problem 1 for fasd(3,6) ∈ {5,6}; Problem 3 for Δ = 3, where the answer is 7 or 8; Conjecture 1.
+- Zhou ([arXiv:2607.20996](https://arxiv.org/abs/2607.20996)) gives fas_w ≤ (1/2 − √2/(6√Δ))·w, with no girth condition.
+
+## Turn w-5, 18 Dec 2026
+
+### Result: Problem 3 is settled for Δ = 4 and Δ = 5 [Lean, PR #812, awaiting review]
+
+D₉ is a 2-in 2-out orgraph on 9 vertices. Its out-neighbourhoods are 0→{5,7}, 1→{0,7}, 2→{1,3}, 3→{6,8}, 4→{2,8}, 5→{2,6}, 6→{1,4}, 7→{3,4}, 8→{0,5}.
+- It has 18 arcs and directed girth exactly 4.
+- fas(D₉) = 5.
+- Hence fas(4,4) ≥ 5/18 > 1/4.
+
+**Proof.** D₉ has exactly nine directed 4-cycles, and every arc lies on exactly two of them. A FAS meets all nine, so it has at least ⌈9/2⌉ = 5 arcs. An explicit 5-arc FAS together with a ranking gives the upper bound. The automorphism group has order 4.
+
+With the published fas(4,3) = fas(5,3) = 1/3, the least g is 4 for both Δ = 4 and Δ = 5. Lean formalizes only the witness, in module FeedbackArcSetDegreeGirth.
+
+**Minimality [computation].** Exhaustive search covered all girth-≥4 orientations of all biconnected graphs with Δ ≤ 4, minimum degree ≥ 2 and ≤ 9 vertices. It found no example on ≤ 8 vertices. On 9 vertices it found only labelled copies of D₉. Local search found further examples with ratios 5/19 (n=10), 6/23 (n=12) and 7/27 (n=14). As a by-product, fasd(D₉) ≤ ⌊18/5⌋ = 3, a second fasd(4,4) < 4 witness.
+
+### Reusable lemma and the next target for Δ = 3 [argument]
+
+If k directed cycles cover every arc exactly t times, then fas ≥ ⌈k/t⌉. This settles Problem 3 at Δ = 3 provided there is a subcubic orgraph with girth ≥ 7 whose arcs are covered exactly twice by k−1 directed 7-cycles and one directed 8-cycle, with k odd. Then:
+- a = (7k+1)/2;
+- fas ≥ (k+1)/2 > a/7;
+- so the answer would be g = 7.
+
+A double cover by 7-cycles alone forces k to be even and gains nothing. For girth 6 such odd covers cannot exist in subcubic graphs, because fas(3,6) = 1/6 is a theorem. The exhaustive search below rules this out for k ≤ 7, which means ≤ 17 vertices. The natural next size is k = 9, with about 32 arcs and about 21 vertices. A SAT/ILP search for "subcubic orgraph plus odd double cycle cover with girth ≥ 7" is a concrete next step. So is splitting or rerouting 2-diregular girth-4 bases such as D₉.
+
+### fasd(3,6) = 6? No counterexample on ≤ 17 vertices [computation]
+
+The search covered every strong orientation with directed girth ≥ 6 of every biconnected subcubic graph with minimum degree ≥ 2 and 6–17 vertices. The first edge was fixed, using reversal symmetry. Every such orientation admits a 6-colouring of the arcs in which every directed cycle sees all 6 colours. Strong orientations checked:
+
+| n | strong orientations | counterexamples |
+|---|---|---|
+| 14 | 3,200,413 | 0 |
+| 15 | 23,195,702 | 0 |
+| 16 | 184,474,775 | 0 |
+| 17 | 1,467,484,637 | 0 |
+
+A minimal counterexample is strong and 2-connected, so this means no counterexample to fasd(3,6) = 6 has ≤ 17 vertices. The cubic n = 18 run is reported in the log.
+
+**Solver validation.** The exact solver enumerates all cycles and propagates "rainbow" constraints, with a shortest cycle fixed to colours 0..5.
+- It reproduces UNSAT/SAT for: K4,4 (k=4 / k=3), the Wu–Peng cubic split (k=7 / k=6) and Gutin's H3 (k=9 / k=8).
+- It detects every C5-containing case at girth 5.
+- 411 random SAT certificates passed an independent acyclicity check.
+
+**Structured families, all 6-colourable at girth 6.**
+- Toroidal brick-wall honeycombs, with one face class oriented clockwise and another counterclockwise.
+- Vertex splits of all circulants Cay(Z_N,{a,b}) with girth 3 and N ≤ 16.
+
+### Problem 3 at Δ = 3 [computation]
+
+No subcubic orgraph with directed girth ≥ 7 on ≤ 17 vertices has fas > a/7. This covers all strong orientations of biconnected graphs; there are 375M at n = 17. The same code at girth 8 recovers Gutin et al.'s D8, with 12 vertices, 15 arcs and fas 2. This is evidence for the girth-8 side, but see the double-cover target above.
+
+### Conjecture 1, fasd(5,3) = 3 [computation]
+
+- Every connected orgraph with Δ ≤ 5 on ≤ 8 vertices has 3 disjoint FAS. At n = 8 there are 82,894,895 such orgraphs up to isomorphism (nauty orientations).
+- All 6-vertex tournaments pass.
+- So do 2,100 random orientations of 5-regular graphs on 10–24 vertices; one hard case was resolved by CEGAR SAT.
+- n = 9 is out of reach exhaustively: counting alone exceeded 10 minutes.
+
+### Dual planar Woodall τ = 3 [computation + arguments]
+
+- **Replication.** All strong orientations of all triangulations on ≤ 10 vertices have 3 disjoint FAS. This is superseded by Wu–Peng's census to 12 vertices.
+- **Reformulation [argument].** D has 3 disjoint FAS if and only if there are 3 linear orders in which each arc is backward at most once, that is, iff D is a subgraph of a 3-voter majority tournament.
+- **Schnyder woods [argument].** In a triangulation, the union of T_i with the reversals of the other two trees is acyclic. So every directed cycle of a Schnyder 3-orientation uses all three colours. Every 3-orientation therefore has 3 disjoint FAS.
+- **Eulerian triangulations [argument].** If all faces are directed, the arc transitions between the 3 colour classes of the vertex colouring are 3 disjoint FAS.
+- **Obstruction [argument].** Naive degree-2 vertex insertion fails when the neighbours appear in reversed order in all three orders.
+
+**No PR for the computations.** They are evidence only. Scripts and outputs are summarized in the log.
