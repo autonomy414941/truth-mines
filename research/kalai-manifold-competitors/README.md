@@ -36,19 +36,20 @@ finds their second torus plus isomorphic relabellings
 | All 1,344 closed 3-manifolds with <= 9 vertices (Lutz) | no closed-manifold competitor; 15 spheres have singular competitors (vertex merges) |
 | All 249,015 closed 3-manifolds with 10 vertices (247,882 spheres) | no closed-manifold competitor; 3,393 spheres have singular competitors, all non-isomorphic |
 | Same 250,359 manifolds, nauty canonical forms of facet-ridge graphs | 250,359 distinct graphs: no two share a graph |
+| All 249,225 3-spheres with <= 10 vertices, competitors with vertex stars connected in G (`census_normal.py`) | none: every competitor has a vertex whose star is disconnected in G; in a 5,000-sphere sample every competitor has f_0(S) - 1 vertices |
 | Trefoil, double and triple trefoil spheres, Barnette sphere, Poincare homology sphere | unique among manifolds |
 | Non-PL 5-sphere (18 vertices) | unique among all complexes |
 | Suspensions of the trefoil sphere (dims 4, 5) | unique among manifolds |
 | 196 vertex-transitive spheres and 215 vertex-transitive non-spheres, dims 3-6 (Lutz) | unique; |Aut G| = |Aut M| |
 | 3,371 Freudenthal quotients of R^3 (3-tori, 15-30 vertices) | |Aut G| = |Aut T| in every case |
-| about 14,000 random bistellar descendants of knotted spheres and of the 4-simplex boundary (40-90 facets) | no manifold competitor |
-| random descendants of RP^3, L(3,1), (S^2 x S^1)#(S^2 x S^1) | no manifold competitor (partial run) |
+| 16,406 random bistellar descendants: 4,722 of the knotted trefoil spheres (56-122 facets, still non-shellable) and 11,684 of the 4-simplex boundary (40-90 facets) | no manifold competitor |
+| 196 random descendants of RP^3, L(3,1), (S^2 x S^1)#(S^2 x S^1) | no manifold competitor |
 | 600-cell boundary and its antipodal RP^3 quotient (all edges of degree 5) | |Aut G| = |Aut M| (14,400 and 7,200); competitor search on RP^3 did not finish |
 | A15 (tetrahedrally close-packed) Delaunay 3-tori, 7 quotients with 64-96 vertices, edge degrees 5 and 6 only, dual graphs of girth >= 5 (`tcp.py`) | |Aut G| = |Aut T| in every case |
 | CP^2 (9 vertices), RP^4 (16 vertices), SU(3)/SO(3) (13 vertices) from Lutz's library | unique among manifolds |
 | graph-first (`graph_recon.py`): torus grids C_a x C_b, 3 <= a <= b <= 7 | exactly one closed 3-manifold each (the join), one labelling |
 | graph-first: the 52 connected circulants C_n(s,t), n <= 44, that are dual graphs of closed 3-manifolds | exactly one each, one labelling |
-| graph-first (`cayley.py`): sampled Cayley graphs of permutation groups of order <= 160 | at most one each; extra automorphisms only for a normal pseudomanifold with RP^2 links |
+| graph-first (`cayley.py`): 82 sampled Cayley graphs of permutation groups of order <= 160 | the three carrying a closed 3-manifold carry exactly one each; extra automorphisms (index 2, 4) only on non-manifold pseudomanifolds |
 
 Surfaces behave differently. Among the 43,138 triangulated surfaces with
 <= 10 vertices there are 37,375 graph classes, 4,477 non-isomorphic
@@ -84,6 +85,7 @@ surface with <= 9 vertices.
 * `collide.py`, `surf_collide.py`, `surfparse.py` – facet-ridge graph collision censuses.
 * `cand.py`, `cand_peripheral.py`, `cand_files.py`, `cand_surf.py`, `anal.py` – candidate vertex-star counts and analysis.
 * `pair2d.py`, `verify2d.py` – comparison and standalone verification of the surface pairs.
+* `classify_sing.py` – vertex counts and link components of all competitors for a random sample of spheres.
 * `census_normal.py` – competitors of 3-spheres with connected vertex links, with link Euler characteristics and edge-link connectivity.
 * `ident_check.py` – numerical check of the sink-count identities A + B = 2C and C - A = #sources - #sinks for random acyclic orientations (see the problem card).
 * `graph_recon.py`, `cayley.py` – enumerate all complexes (optionally closed manifolds) with a prescribed regular facet-ridge graph, up to isomorphism, with the index [Aut G : Aut K] per class.
