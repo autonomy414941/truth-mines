@@ -938,6 +938,166 @@ theorem cut_reconstruction_glue
 
 end Gluing
 
+
+def VertexSupport (D : Finset (Finset V)) : Finset V := D.biUnion id
+
+lemma mem_vertexSupport {D : Finset (Finset V)} {x : V} :
+    x ∈ VertexSupport D ↔ ∃ U ∈ D, x ∈ U := Finset.mem_biUnion
+
+lemma oddBoundary_support_subset (D : Finset (Finset V)) :
+    VertexSupport (OddBoundary D) ⊆ VertexSupport D := by
+  intro x hx
+  obtain ⟨T,hT,hxT⟩ := mem_vertexSupport.mp hx
+  obtain ⟨P,hP,hTP⟩ := Finset.mem_biUnion.mp (Finset.mem_filter.mp hT).1
+  exact mem_vertexSupport.mpr ⟨P,hP,(ridges_iff.mp hTP).1 hxT⟩
+
+lemma ridge_erase_of_notMem {T P : Finset V} {x : V} (hP : P ∈ Ridges T) (hx : x ∈ T)
+    (hn : x ∉ P) : P = T.erase x := by
+  have ⟨hs,hc⟩ := ridges_iff.mp hP
+  apply Finset.eq_of_subset_of_card_le
+  · intro y hy
+    exact Finset.mem_erase.mpr ⟨fun h => hn (h ▸ hy),hs hy⟩
+  · rw [Finset.card_erase_of_mem hx,hc]
+    omega
+
+lemma cap_pair_exact {T P Q : Finset V} (hP : P ∈ Ridges T) (hQ : Q ∈ Ridges T)
+    (hne : P ≠ Q) : Incident (Ridges T) (P ∩ Q) = {P,Q} := by
+  classical
+  have hp := ridges_iff.mp hP
+  have hq := ridges_iff.mp hQ
+  have hPcard : P.card = Q.card := by omega
+  have hCard : (P ∩ Q).card + 1 = P.card := by
+    have hlt : (P ∩ Q).card < P.card := by
+      by_contra! h
+      have e1 := Finset.eq_of_subset_of_card_le (Finset.inter_subset_left : P ∩ Q ⊆ P) h
+      have e2 := Finset.eq_of_subset_of_card_le (Finset.inter_subset_right : P ∩ Q ⊆ Q)
+        (by omega)
+      exact hne (e1.symm.trans e2)
+    obtain ⟨x,hx,hxP⟩ := Finset.mem_image.mp hP
+    obtain ⟨y,hy,hyQ⟩ := Finset.mem_image.mp hQ
+    have hXY : x ≠ y := fun e => hne (hxP.symm.trans (e.symm ▸ hyQ))
+    have hxQ : x ∈ Q := by rw [← hyQ]; exact Finset.mem_erase.mpr ⟨hXY,hx⟩
+    have hPsd : P \ Q = {y} := by
+      rw [← hxP,← hyQ]
+      ext z
+      simp only [Finset.mem_sdiff,Finset.mem_erase,Finset.mem_singleton]
+      grind
+    have h := Finset.card_sdiff_add_card_inter P Q
+    rw [hPsd,Finset.card_singleton] at h
+    omega
+  have hKcard : T.card = (P ∩ Q).card + 2 := by omega
+  have he : Incident (Ridges T) (P ∩ Q) =
+      (Ridges T).filter (fun U => P ∩ Q ⊆ U) := by
+    ext U
+    simp only [Incident,Finset.mem_filter,ridges_iff]
+    constructor
+    · exact fun ⟨hu,hs,_⟩ => ⟨hu,hs⟩
+    · rintro ⟨hu,hs⟩
+      have hl := hu.2
+      exact ⟨hu,hs,by omega⟩
+  have hsub : P ∩ Q ⊆ T := Finset.inter_subset_left.trans hp.1
+  have hcard : (Incident (Ridges T) (P ∩ Q)).card = 2 := by
+    rw [he,card_middleRidges T (P ∩ Q) hKcard]
+    simp [hsub]
+  symm
+  apply Finset.eq_of_subset_of_card_le
+  · intro U hU
+    rw [he]
+    rcases Finset.mem_insert.mp hU with rfl | hx
+    · exact Finset.mem_filter.mpr ⟨hP,Finset.inter_subset_left⟩
+    · obtain rfl := Finset.mem_singleton.mp hx
+      exact Finset.mem_filter.mpr ⟨hQ,Finset.inter_subset_right⟩
+  · rw [hcard,Finset.card_insert_of_notMem (show P ∉ ({Q} : Finset (Finset V)) by simpa using hne),
+      Finset.card_singleton]
+
+
+
+
+theorem simplex_split_boundary_full {T : Finset V} {C D : Finset (Finset V)}
+    (hC : C ⊆ Ridges T) (hD : D ⊆ Ridges T) (hd : Disjoint C D)
+    (hc : 2 ≤ C.card) (hdc : 2 ≤ D.card) :
+    T ⊆ VertexSupport (OddBoundary C) := by
+  classical
+  intro x hx
+  have hxP : ∃ P ∈ C, x ∈ P := by
+    by_contra hn
+    have hs : C ⊆ {T.erase x} := by
+      intro P hP
+      by_cases h : x ∈ P
+      · exact False.elim (hn ⟨P,hP,h⟩)
+      · exact Finset.mem_singleton.mpr (ridge_erase_of_notMem (hC hP) hx h)
+    have hh := Finset.card_le_card hs
+    rw [Finset.card_singleton] at hh
+    omega
+  have hxQ : ∃ Q ∈ D, x ∈ Q := by
+    by_contra hn
+    have hs : D ⊆ {T.erase x} := by
+      intro Q hQ
+      by_cases h : x ∈ Q
+      · exact False.elim (hn ⟨Q,hQ,h⟩)
+      · exact Finset.mem_singleton.mpr (ridge_erase_of_notMem (hD hQ) hx h)
+    have hh := Finset.card_le_card hs
+    rw [Finset.card_singleton] at hh
+    omega
+  obtain ⟨P,hP,hPm⟩ := hxP
+  obtain ⟨Q,hQ,hQm⟩ := hxQ
+  have hnQ : Q ∉ C := fun hh => Finset.disjoint_left.mp hd hh hQ
+  have hne : P ≠ Q := fun he => hnQ (he ▸ hP)
+  have hpR := hC hP
+  have hqR := hD hQ
+  have hPair := cap_pair_exact hpR hqR hne
+  have hpAdj := (adj_of_ridges (U := P ∩ Q) ?_ ?_ hne).1
+  · have hr := (ridge_of_adj hpAdj).1
+    have hp : P ∩ Q ∈ C.biUnion Ridges := Finset.mem_biUnion.mpr ⟨P,hP,hr⟩
+    have hb : P ∩ Q ∈ OddBoundary C := Finset.mem_filter.mpr
+      ⟨hp,(incidence_two hC hne hPair).mpr (Or.inl ⟨hP,hnQ⟩)⟩
+    exact mem_vertexSupport.mpr ⟨P ∩ Q,hb,Finset.mem_inter.mpr ⟨hPm,hQm⟩⟩
+  · have hp := Finset.mem_filter.mp (show P ∈ Incident (Ridges T) (P ∩ Q) by rw [hPair]; simp)
+    exact hp.2
+  · have hq := Finset.mem_filter.mp (show Q ∈ Incident (Ridges T) (P ∩ Q) by rw [hPair]; simp)
+    exact hq.2
+
+
+lemma cap_two_ridges_union {T P Q : Finset V} (hP : P ∈ Ridges T)
+    (hQ : Q ∈ Ridges T) (hne : P ≠ Q) : P ∪ Q = T := by
+  classical
+  ext x
+  simp only [Finset.mem_union]
+  constructor
+  · rintro (h | h)
+    · exact (ridges_iff.mp hP).1 h
+    · exact (ridges_iff.mp hQ).1 h
+  · intro hx
+    by_contra! hn
+    exact hne ((ridge_erase_of_notMem hP hx hn.1).trans
+      (ridge_erase_of_notMem hQ hx hn.2).symm)
+
+/-- Two different simplices cannot share two different ridges. -/
+theorem cap_boundary_eq_of_common {T T' : Finset V} {C : Finset (Finset V)}
+    (hC : C ⊆ Ridges T) (hC' : C ⊆ Ridges T') (hc : 2 ≤ C.card) : T = T' := by
+  have hh : 1 < C.card := by omega
+  obtain ⟨P,hP,Q,hQ,hne⟩ := Finset.one_lt_card.mp hh
+  exact (cap_two_ridges_union (hC hP) (hC hQ) hne).symm.trans
+    (cap_two_ridges_union (hC' hP) (hC' hQ) hne)
+
+/-- The equality-case obstruction in minimum-cut uncrossing: two boundaries
+cannot share a nontrivial common group while their nonempty other groups are
+disjoint. -/
+theorem no_overlapping_simplex_boundaries {T T' : Finset V} {C D E : Finset (Finset V)}
+    (h₁ : C ∪ D = Ridges T) (h₂ : C ∪ E = Ridges T') (hc : 2 ≤ C.card)
+    (hd : D.Nonempty) (hCD : Disjoint C D) (hDE : Disjoint D E) : False := by
+  have hCT : C ⊆ Ridges T := fun x hx => h₁ ▸ Finset.mem_union_left _ hx
+  have hCT' : C ⊆ Ridges T' := fun x hx => h₂ ▸ Finset.mem_union_left _ hx
+  have he := cap_boundary_eq_of_common hCT hCT' hc
+  obtain ⟨x,hx⟩ := hd
+  have h : x ∈ C ∪ E := h₂.symm ▸ (he ▸ (h₁ ▸ Finset.mem_union_right _ hx))
+  rcases Finset.mem_union.mp h with h | h
+  · exact Finset.disjoint_left.mp hCD h hx
+  · exact Finset.disjoint_left.mp hDE hx h
+
+#print axioms no_overlapping_simplex_boundaries
+#print axioms simplex_split_boundary_full
+#print axioms cap_pair_exact
 #print axioms cut_reconstruction_glue
 #print axioms cap_agreement_of_arcs
 #print axioms glue_bijOn
