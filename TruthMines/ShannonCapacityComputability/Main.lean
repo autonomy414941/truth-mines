@@ -4,6 +4,7 @@ import TruthMines.ShannonCapacityComputability.StronglyConnectedReversible
 import TruthMines.ShannonCapacityComputability.GeneralReversibleCapacity
 import TruthMines.ShannonCapacityComputability.PetersenAuxiliaryFactor
 import TruthMines.ShannonCapacityComputability.FourChromaticAuxiliaryFactor
+import TruthMines.ShannonCapacityComputability.GeneralizedMycielskiAuxiliaryFactor
 
 /-!
 # Meiburg's Reversible-Automaton Capacity Equality, Unmixed Quantum NPO Separations, and Auxiliary-Factor Multiplicativity
@@ -115,7 +116,7 @@ exact commuting-operator value on **every** nonempty finite simple graph `G`:
   `(⊤ : SimpleGraph V)` with `2 ≤ |V|`,
   `1 = meiburgForwardFiniteTensorValue ⊤ < √|V| = meiburgForwardSpatialTensorValue ⊤ < |V| = meiburgForwardCommutingValue ⊤`.
 
-### 4. Auxiliary-Factor Multiplicativity `Λ(G) = α_f(G)` via Monochromatic Cross-Split Certificates (`OrderedFitFactor.lean`, `MatchingSplitFactor.lean`, `PetersenAuxiliaryFactor.lean`, `FourChromaticAuxiliaryFactor.lean`)
+### 4. Auxiliary-Factor Multiplicativity `Λ(G) = α_f(G)` via Monochromatic Cross-Split and Asymptotic Polynomial-Shift Certificates (`OrderedFitFactor.lean`, `MatchingSplitFactor.lean`, `PetersenAuxiliaryFactor.lean`, `FourChromaticAuxiliaryFactor.lean`, `GeneralizedMycielskiAuxiliaryFactor.lean`)
 
 * **`MonoCrossSplitCert.orderedFit_lexProd`**,
   **`auxiliaryFactor_eq_fractionalIndependenceNumber_of_hom_monoCrossSplit_fractionalPerfectMatching`**,
@@ -140,13 +141,30 @@ exact commuting-operator value on **every** nonempty finite simple graph `G`:
   `μ(C_{2k + 1})` for `2k + 1 ≥ 7`), and all triangle-free Schrijver graphs `SG(2k + 2, k)` for
   `k ≥ 3` (`Λ = (k + 1)^2 / 2`, with machine-checked `Colorable 4` for all `k ≥ 1` and
   `¬ (SG(8, 3)).Colorable 3`; general `χ(SG(2k + 2, k)) = 4` is classical by Schrijver 1978).
+* **`grotzsch_auxiliaryFactor_summary`**,
+  **`mycielskian_cycleGraph_all_auxiliaryFactor_summary`**, and
+  **`mycielski_oddCone_cycleGraph_auxiliaryFactor_summary`**
+  (`GeneralizedMycielskiAuxiliaryFactor.lean`):
+  Introduces asymptotic odd-rank (`2m + 1`) `8`-block polynomial-shift `OrderedFit` certificates in
+  `ℚ[t]_{< m} ⊕ ℚ[t]_{≤ m}` on `μ(C_5) ∘ K_m` (`grotzsch_lexProd_orderedFit`, bypassing Csonka's
+  `t + 1/t > 2` obstruction `TruthMines.MycielskiHaemers.csonka` on symmetric `Rep`), resolving
+  the Grötzsch graph `μ(C_5)` (`Λ = 11 / 2 = α_f`), `μ(C_4)` (`Λ = 9 / 2 = α_f`), `μ(C_3)`
+  (`Λ = 3 = α_f`), **every** cycle Mycielskian `μ(C_m)` for `m ≥ 3` (completing every
+  `4`-chromatic odd-cycle Mycielskian `μ(C_{2k+1})` for all `k ≥ 1`), and **all** odd-cone
+  generalized cycle Mycielskians `M_{2s+2}(C_m)`
+  (`TruthMines.MycielskiHaemers.mycielski (SimpleGraph.cycleGraph m) (2 * s + 1)`) for `s ≥ 0` and
+  `m ≥ 4` (`Λ = ((2s + 2)m + 1) / 2 = α_f`, unifying `mycielskian` with `mycielski · 1`, with
+  machine-checked `Colorable 4` for all `s ≥ 0, k ≥ 1` and `¬ Colorable 3` at `s = 0`; general
+  `χ(M_{2s+2}(C_{2k+1})) = 4` for `s ≥ 1, k ≥ 2` holds classically by Stiebitz 1985 and
+  Tardif 2001).
 
 ### Explicit Open Scope Boundaries
 
 * **General auxiliary-factor multiplicativity `Λ(G) = α_f(G)` remains open:** While exact equality
-  holds across the `χ = 3` and `χ = 4` families above, whether `Λ(G) = α_f(G)` holds for all
-  nonempty finite simple graphs (including smaller `4`-chromatic triangle-free instances such as the
-  `11`-vertex Grötzsch graph `μ(C_5)`, which lies outside the `m ≥ 6` construction, and
+  holds across the `χ = 3` and `χ = 4` families above (including all cycle Mycielskians `μ(C_m)`
+  for `m ≥ 3` and all odd-cone generalized cycle Mycielskians `M_{2s+2}(C_m)` for `s ≥ 0, m ≥ 4`),
+  whether `Λ(G) = α_f(G)` holds for all nonempty finite simple graphs (including even-cone
+  generalized Mycielskians `M_{2s+1}(C_m)` for `s ≥ 1`, non-circular prime-order circulants, and
   higher-chromatic graphs) remains open.
 * **Literal §6.2 mixed-positivity formulation remains open:** Because `attainedFockNPO` and
   `attainedFifoNPO` use the unmixed §6.4.1 / Appendix-B partial-isometry transition constraints
@@ -500,5 +518,75 @@ theorem schrijverGraph_auxiliaryFactor_summary (k : ℕ) (hk : 3 ≤ k) :
    schrijverGraph_8_3_not_colorable_three,
    schrijverGraph_auxiliaryFactor_eq k hk,
    schrijverGraph_auxiliaryFactor_eq_fractionalIndependenceNumber k hk⟩
+
+/-- **Auxiliary-Factor Multiplicativity on the Grötzsch Graph `μ(C_5)` (`11` Vertices, `χ = 4`)**:
+Proves that the Grötzsch graph `μ(C_5)` (Mycielski 1955; the smallest triangle-free `4`-chromatic
+graph) is triangle-free and `4`-chromatic (`Colorable 4` and `¬ Colorable 3`), with exact
+auxiliary-factor Shannon capacity `Λ(μ(C_5)) = 11 / 2 = α_f(μ(C_5))`. -/
+theorem grotzsch_auxiliaryFactor_summary :
+    (mycielskian (SimpleGraph.cycleGraph 5)).CliqueFree 3 ∧
+      (mycielskian (SimpleGraph.cycleGraph 5)).Colorable 4 ∧
+      ¬ (mycielskian (SimpleGraph.cycleGraph 5)).Colorable 3 ∧
+      auxiliaryFactor (mycielskian (SimpleGraph.cycleGraph 5)) = 11 / 2 ∧
+      auxiliaryFactor (mycielskian (SimpleGraph.cycleGraph 5)) =
+        fractionalIndependenceNumber (mycielskian (SimpleGraph.cycleGraph 5)) := by
+  obtain ⟨hc4, hnc3⟩ := mycielskian_odd_cycleGraph_fourChromatic 2 (by omega)
+  exact ⟨mycielskian_cycleGraph_cliqueFree_three_of_four_le 5 (by omega),
+    hc4, hnc3,
+    grotzsch_auxiliaryFactor_eq,
+    grotzsch_auxiliaryFactor_eq_fractionalIndependenceNumber⟩
+
+/-- **Complete Cycle-Mycielskian Auxiliary-Factor Classification (`∀ m ≥ 3`)**:
+Proves exact auxiliary-factor multiplicativity `Λ(μ(C_m)) = α_f(μ(C_m))` for **every** cycle
+Mycielskian `μ(C_m)` (`m ≥ 3`), with `Λ(μ(C_3)) = 3`, `Λ(μ(C_m)) = (2m + 1) / 2` and triangle-freeness
+for all `m ≥ 4`, and `4`-chromaticity (`Colorable 4` and `¬ Colorable 3`) on every odd-cycle
+Mycielskian `μ(C_{2k + 1})` (`k ≥ 1`). -/
+theorem mycielskian_cycleGraph_all_auxiliaryFactor_summary :
+    (∀ m : ℕ, 3 ≤ m →
+      auxiliaryFactor (mycielskian (SimpleGraph.cycleGraph m)) =
+        fractionalIndependenceNumber (mycielskian (SimpleGraph.cycleGraph m))) ∧
+    auxiliaryFactor (mycielskian (SimpleGraph.cycleGraph 3)) = 3 ∧
+    (∀ m : ℕ, 4 ≤ m →
+      (mycielskian (SimpleGraph.cycleGraph m)).CliqueFree 3 ∧
+      auxiliaryFactor (mycielskian (SimpleGraph.cycleGraph m)) = (2 * (m : ℝ) + 1) / 2) ∧
+    (∀ k : ℕ, 1 ≤ k →
+      (mycielskian (SimpleGraph.cycleGraph (2 * k + 1))).Colorable 4 ∧
+      ¬ (mycielskian (SimpleGraph.cycleGraph (2 * k + 1))).Colorable 3) :=
+  ⟨mycielskian_cycleGraph_auxiliaryFactor_eq_fractionalIndependenceNumber_all,
+   mycielskian_cycleGraph_three_auxiliaryFactor_eq,
+   fun m hm => ⟨mycielskian_cycleGraph_cliqueFree_three_of_four_le m hm,
+     mycielskian_cycleGraph_auxiliaryFactor_eq_all m hm⟩,
+   mycielskian_odd_cycleGraph_fourChromatic⟩
+
+/-- **Auxiliary-Factor Multiplicativity on All Odd-Cone Generalized Cycle Mycielskians
+`M_{2s + 2}(C_m)` (`∀ s ≥ 0, ∀ m ≥ 4`)**:
+Proves that for all `s ≥ 0` and `m ≥ 4`,
+`TruthMines.MycielskiHaemers.mycielski (SimpleGraph.cycleGraph m) (2 * s + 1)` is triangle-free and
+satisfies `Λ(M_{2s + 2}(C_m)) = ((2s + 2)m + 1) / 2 = α_f(M_{2s + 2}(C_m))`, alongside
+machine-checked `4`-colorability for all odd cycles (`s ≥ 0, k ≥ 1`) and non-`3`-colorability at
+`s = 0` (`r = 1, k ≥ 1`; general `χ(M_{2s + 2}(C_{2k + 1})) = 4` for `s ≥ 1, k ≥ 2` holds
+classically by Stiebitz 1985 and Tardif 2001). -/
+theorem mycielski_oddCone_cycleGraph_auxiliaryFactor_summary :
+    (∀ s m : ℕ, 4 ≤ m →
+      (TruthMines.MycielskiHaemers.mycielski (SimpleGraph.cycleGraph m) (2 * s + 1)).CliqueFree 3 ∧
+      auxiliaryFactor
+        (TruthMines.MycielskiHaemers.mycielski (SimpleGraph.cycleGraph m) (2 * s + 1)) =
+        (((2 * s + 2 : ℕ) : ℝ) * (m : ℝ) + 1) / 2 ∧
+      auxiliaryFactor
+        (TruthMines.MycielskiHaemers.mycielski (SimpleGraph.cycleGraph m) (2 * s + 1)) =
+        fractionalIndependenceNumber
+          (TruthMines.MycielskiHaemers.mycielski (SimpleGraph.cycleGraph m) (2 * s + 1))) ∧
+    (∀ s k : ℕ, 1 ≤ k →
+      (TruthMines.MycielskiHaemers.mycielski
+        (SimpleGraph.cycleGraph (2 * k + 1)) (2 * s + 1)).Colorable 4) ∧
+    (∀ k : ℕ, 1 ≤ k →
+      ¬ (TruthMines.MycielskiHaemers.mycielski
+        (SimpleGraph.cycleGraph (2 * k + 1)) 1).Colorable 3) :=
+  ⟨fun s m hm =>
+    ⟨mycielski_oddCone_cycleGraph_cliqueFree_three s m hm,
+     mycielski_oddCone_cycleGraph_auxiliaryFactor_eq s m hm,
+     mycielski_oddCone_cycleGraph_auxiliaryFactor_eq_fractionalIndependenceNumber s m hm⟩,
+   mycielski_oddCone_odd_cycleGraph_colorable_four,
+   mycielski_one_odd_cycleGraph_not_colorable_three⟩
 
 end TruthMines.ShannonCapacityComputability
