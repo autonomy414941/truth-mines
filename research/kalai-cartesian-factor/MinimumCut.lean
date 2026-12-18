@@ -688,6 +688,101 @@ theorem minimum_nontrivial_dual_cut_missing {A C : Finset (Finset V)}
   · exact hL T h
   · exact hR T h
 
+
+/-- The graph of a capped side is the induced dual subgraph of that side with
+a single additional vertex joined to the corresponding cut endpoints. -/
+theorem cap_left_dual {A C : Finset (Finset V)}
+    (M : FacetModel (fun p : ↥A => p.val)) (hCA : C ⊆ A)
+    {T P : Finset V} (hT : T ∉ A) (hp : P ∈ C)
+    (hb : (CutArcs A C).image (fun p => p.1 ∩ p.2) = Ridges T) :
+    Adj P T ↔ ∃ Q ∈ A \ C, Adj P Q := by
+  classical
+  constructor
+  · intro ha
+    obtain ⟨huP,huT⟩ := ridge_of_adj ha
+    rw [← hb] at huT
+    obtain ⟨⟨L,Q⟩,hm,he⟩ := Finset.mem_image.mp huT
+    obtain ⟨hm',hadj⟩ := Finset.mem_filter.mp hm
+    obtain ⟨hLC,hQr⟩ := Finset.mem_product.mp hm'
+    obtain ⟨hQA,hQC⟩ := Finset.mem_sdiff.mp hQr
+    obtain ⟨hLR,hQR⟩ := ridge_of_adj hadj
+    have hn : L ≠ Q := fun e => hQC (e ▸ hLC)
+    have hI := incident_exact_pair M (hCA hLC) hQA (he ▸ hLR) (he ▸ hQR) hn
+    have hP : P ∈ Incident A (P ∩ T) := Finset.mem_filter.mpr ⟨hCA hp,huP⟩
+    rw [hI] at hP
+    have he' : P = L := (Finset.mem_insert.mp hP).resolve_right
+      (fun h => hQC ((Finset.mem_singleton.mp h) ▸ hp))
+    exact ⟨Q,hQr,he'.symm ▸ hadj⟩
+  · rintro ⟨Q,hQr,ha⟩
+    have hPm := ridge_of_adj ha
+    have huT : P ∩ Q ∈ Ridges T := by
+      rw [← hb]
+      exact Finset.mem_image.mpr ⟨(P,Q),Finset.mem_filter.mpr
+        ⟨Finset.mem_product.mpr ⟨hp,hQr⟩,ha⟩,rfl⟩
+    exact (adj_of_ridges hPm.1 huT (fun he => hT (he ▸ hCA hp))).1
+
+theorem cap_right_dual {A C : Finset (Finset V)}
+    (M : FacetModel (fun p : ↥A => p.val)) (hCA : C ⊆ A)
+    {T Q : Finset V} (hT : T ∉ A) (hq : Q ∈ A \ C)
+    (hb : (CutArcs A C).image (fun p => p.1 ∩ p.2) = Ridges T) :
+    Adj Q T ↔ ∃ P ∈ C, Adj Q P := by
+  classical
+  obtain ⟨hQA,hQC⟩ := Finset.mem_sdiff.mp hq
+  constructor
+  · intro ha
+    obtain ⟨huQ,huT⟩ := ridge_of_adj ha
+    rw [← hb] at huT
+    obtain ⟨⟨P,L⟩,hm,he⟩ := Finset.mem_image.mp huT
+    obtain ⟨hm',hadj⟩ := Finset.mem_filter.mp hm
+    obtain ⟨hPC,hLr⟩ := Finset.mem_product.mp hm'
+    obtain ⟨hLA,hLC⟩ := Finset.mem_sdiff.mp hLr
+    obtain ⟨hPR,hLR⟩ := ridge_of_adj hadj
+    have hn : P ≠ L := fun e => hLC (e ▸ hPC)
+    have hI := incident_exact_pair M (hCA hPC) hLA (he ▸ hPR) (he ▸ hLR) hn
+    have hQ : Q ∈ Incident A (Q ∩ T) := Finset.mem_filter.mpr ⟨hQA,huQ⟩
+    rw [hI] at hQ
+    have he' : Q = L := Finset.mem_singleton.mp ((Finset.mem_insert.mp hQ).resolve_left
+      (fun h => hQC (h.symm ▸ hPC)))
+    have hd : Adj Q P := he'.symm ▸ (show Adj L P from ⟨hadj.2,hadj.1⟩)
+    exact ⟨P,hPC,hd⟩
+  · rintro ⟨P,hPC,ha⟩
+    have hPm := ridge_of_adj ha
+    have huT : Q ∩ P ∈ Ridges T := by
+      rw [Finset.inter_comm,← hb]
+      exact Finset.mem_image.mpr ⟨(P,Q),Finset.mem_filter.mpr
+        ⟨Finset.mem_product.mpr ⟨hPC,hq⟩,⟨ha.2,ha.1⟩⟩,rfl⟩
+    exact (adj_of_ridges hPm.1 huT (fun he => hT (he ▸ hQA))).1
+
+
+/-- Star connectivity prevents a vertex outside the interface from occurring
+on both sides of the cut. -/
+theorem cut_vertex_overlap {A C : Finset (Finset V)} {T : Finset V}
+    (hb : (CutArcs A C).image (fun p => p.1 ∩ p.2) = Ridges T)
+    {x : V} {P Q : Finset V} (hp : P ∈ C) (hq : Q ∉ C)
+    (hpath : Relation.ReflTransGen (fun L R =>
+      L ∈ A ∧ R ∈ A ∧ x ∈ L ∧ x ∈ R ∧ Adj L R) P Q) :
+    x ∈ T := by
+  classical
+  by_contra hx
+  have hi : ∀ {W : Finset V}, Relation.ReflTransGen (fun L R =>
+      L ∈ A ∧ R ∈ A ∧ x ∈ L ∧ x ∈ R ∧ Adj L R) P W → W ∈ C := by
+    intro W hw
+    induction hw with
+    | refl => exact hp
+    | @tail L R _ hstep ih =>
+      by_contra hn
+      obtain ⟨_,hRA,hxL,hxR,ha⟩ := hstep
+      have hm : (L,R) ∈ CutArcs A C := Finset.mem_filter.mpr
+        ⟨Finset.mem_product.mpr ⟨ih,Finset.mem_sdiff.mpr ⟨hRA,hn⟩⟩,ha⟩
+      have h : L ∩ R ∈ Ridges T := by
+        rw [← hb]
+        exact Finset.mem_image.mpr ⟨(L,R),hm,rfl⟩
+      exact hx ((ridges_iff.mp h).1 (Finset.mem_inter.mpr ⟨hxL,hxR⟩))
+  exact hq (hi hpath)
+
+#print axioms cut_vertex_overlap
+#print axioms cap_left_dual
+#print axioms cap_right_dual
 #print axioms minimum_nontrivial_dual_cut_missing
 #print axioms present_cap_trivial_cut
 #print axioms present_cap_neighbors_cross
