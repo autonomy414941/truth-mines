@@ -9,24 +9,34 @@ $$
 
 where $g, h \in \mathbb Z[U, V]$ are homogeneous binary forms of degrees $4$ and $6$ whose weighted
 branch locus $\{F(u, v, x) := x^3 + g(u, v)\, x + h(u, v) = 0\}$ is smooth off the cone vertex over
-$\overline{\mathbb Q}$ ([Glas and Hochfilzer, Proposition 1.4 and §8](https://arxiv.org/pdf/2401.04759v1)).
-On primitive integral representatives $(u, v, x, y) \in \mathbb Z^4 \setminus \{0\}$ modulo the
-$\mathbb G_m(\mathbb Q)$-action $(u, v, x, y) \mapsto (c u, c v, c^2 x, c^3 y)$, the anticanonical
-height is equivalent to $\max(|u|, |v|, |x|^{1/2}, |y|^{1/3})$, and $|y| \le C_{g, h} B^3$ is forced on
-the surface once $|u|, |v| \le B$ and $|x| \le B^2$.
+$\overline{\mathbb Q}$ (J. Kollár, *Rational Curves on Algebraic Varieties*, Springer, 1996,
+Chapter III.3; A. Várilly-Alvarado, *Arithmetic of del Pezzo surfaces*, Simons Symposia, 2013;
+[Glas and Hochfilzer, §8](https://arxiv.org/pdf/2401.04759v1)). On primitive integral representatives
+$(u, v, x, y) \in \mathbb Z^4 \setminus \{0\}$ modulo the $\mathbb G_m(\mathbb Q)$-action
+$(u, v, x, y) \mapsto (c u, c v, c^2 x, c^3 y)$, the anticanonical height is comparable to
+$\max(|u|, |v|, |x|^{1/2}, |y|^{1/3})$, and $|y| \le C_{g, h} B^3$ is forced on the surface once
+$|u|, |v| \le B$ and $|x| \le B^2$.
 
 Unlike smooth del Pezzo surfaces of degrees $d = 3$ and $d = 2$, the linear system $|-K_X|$ on a
 degree-$1$ del Pezzo surface has a unique base point $[0 : 0 : 1 : 1]$ and defines a genus-$1$
-Weierstrass pencil $[u : v] \in \mathbb P^1$. Consequently, in addition to the at most $240$
-$\mathbb Q$-rational exceptional $(-1)$-curves (represented as polynomial sections
-$(x, y) = (A_2(u, v), B_3(u, v))$ of weighted degrees $(2, 3)$), at most $12$ singular anticanonical
-fibres $\Delta(u, v) = 4 g(u, v)^3 + 27 h(u, v)^2 = 0$ can be $\mathbb Q$-rational nodal or cuspidal
-plane cubics of anticanonical degree $1$ and geometric genus $0$, which may contribute $\asymp B$
-rational points (or $\asymp B (\log B)^{\rho - 1}$ overall; see
-[Glas and Hochfilzer, §8](https://arxiv.org/pdf/2401.04759v1)). Let $U \subset X$ denote the complement
-of the $\mathbb Q$-rational $(-1)$-curves and $\mathbb Q$-rational singular anticanonical fibres, and
-let $N_U(B)$ count rational points in $U(\mathbb Q)$ of anticanonical base height at most $B$. Then
-for every $\varepsilon > 0$,
+Weierstrass pencil $[u : v] \in \mathbb P^1$. Consequently, there are two classes of
+anticanonical-degree-$1$ genus-$0$ curves defined over $\mathbb Q$ that can each carry $\Theta(B^2)$
+rational points of anticanonical height at most $B$:
+
+* the at most $240$ $\mathbb Q$-rational exceptional $(-1)$-curves, represented as polynomial
+  sections $(x, y) = (A_2(u, v), B_3(u, v))$ of weighted degrees $(2, 3)$, where coprime pairs
+  $(u, v) \in \mathbb Z^2$ with $|u|, |v| \le c B$ contribute $\Theta(B^2)$ points; and
+* the at most $12$ $\mathbb Q$-rational singular anticanonical fibres where
+  $\Delta(u, v) = 4 g(u, v)^3 + 27 h(u, v)^2 = 0$ over $[u_0 : v_0] \in \mathbb P^1(\mathbb Q)$,
+  which are nodal or cuspidal rational curves of anticanonical degree $(-K_X \cdot F) = 1$ (for
+  example, on the smooth surface $y^2 = x^3 + v(u^5 + v^5)$ with $g = 0, h = v(u^5 + v^5)$, the
+  cuspidal fibre $v = 0$ contains the pairwise $\mathbb P(1, 1, 2, 3)(\mathbb Q)$-inequivalent
+  points $[u : 0 : t^2 : t^3]$ for all coprime positive integers $1 \le u, t \le B$, already
+  contributing $\Theta(B^2)$ rational points; see also [Glas and Hochfilzer, §8](https://arxiv.org/pdf/2401.04759v1)).
+
+Let $U \subset X$ denote the complement of the $\mathbb Q$-rational $(-1)$-curves and
+$\mathbb Q$-rational singular anticanonical fibres, and let $N_U(B)$ count rational points in
+$U(\mathbb Q)$ of anticanonical base height at most $B$. Then for every $\varepsilon > 0$,
 
 $$
 N_U(B) \ll_{g, h, \varepsilon} B^{1 + \varepsilon}.
@@ -40,68 +50,61 @@ accumulating genus-$0$ curves ([`OffAccumulatingDP1`](Model.lean)), requiring ne
 sign choice. [`SmoothDP1`](Model.lean) tests the three partial derivatives of $F(u, v, x)$ over
 $\overline{\mathbb Q}$.
 
-For the explicit smooth surface
+[`DiagonalSurface.lean`](DiagonalSurface.lean) provides a concrete non-vacuity and specialization
+witness ([`diagonalDP1_nonvacuous`](DiagonalSurface.lean)) on
 
 $$
 X_{\mathrm{diag}} : y^2 = x^3 - 432\bigl(u^6 + 31 u^4 v^2 + 31 u^2 v^4 + v^6\bigr)
   \subset \mathbb P(1, 1, 2, 3),
 $$
 
-[`DiagonalSurface.lean`](DiagonalSurface.lean) certifies:
-
-* [`diagonalDP1_smooth`](DiagonalSurface.lean): smoothness in $\mathbb P(1, 1, 2, 3)$ over
-  $\overline{\mathbb Q}$ via explicit polynomial Bézout elimination on $(\partial_u h, \partial_v h)$.
-* [`diagonalDP1_witness_points`](DiagonalSurface.lean): six pairwise
-  $\mathbb P(1, 1, 2, 3)(\mathbb Q)$-inequivalent integral rational points
-  $[1 : 0 : 12 : 36]$, $[0 : 1 : 12 : 36]$, $[1 : 1 : 48 : 288]$, $[1 : -1 : 48 : 288]$,
-  $[2 : 3 : 192 : 684]$, and $[3 : 4 : 489 : 8163]$.
-* [`diagonalDP1_offAccumulating`](DiagonalSurface.lean): **zero** $\mathbb Q$-rational $(-1)$-curves
-  and **zero** $\mathbb Q$-rational singular Weierstrass fibres (via Fermat's Last Theorem for exponent
-  $3$ on the Mordell fibres $Y^2 = X^3 - 432$ over $[1 : 0], [0 : 1]$ and $Y^2 = X^3 - 27648$ over
-  $[1 : \pm 1]$ against the quadratic parallelogram identity
-  $A_2(1, 1) + A_2(1, -1) = 2(A_2(1, 0) + A_2(0, 1))$).
-* [`diagonal_dp1_upper`](DiagonalSurface.lean): $N(B) \ll_\varepsilon B^{1 + \varepsilon}$ for **all**
-  $\mathbb P(1, 1, 2, 3)(\mathbb Q)$-distinct rational points on $X_{\mathrm{diag}}$ with **no**
-  excluded subvariety.
-* [`card_diagonal_dp1_int_solutions_le`](DiagonalSurface.lean):
-
-  $$
-  \#\bigl\{(u, v, x, y) \in \mathbb Z^4 : |u| \le B,\; |v| \le B,\; |x| \le B^2,\;
-    y^2 = x^3 - 432(u^6 + 31 u^4 v^2 + 31 u^2 v^4 + v^6)\bigr\} \ll_\varepsilon B^{1 + \varepsilon},
-  $$
-
-  counting all ordered unrestricted integer solutions (including the base-point locus
-  $(0, 0, k^2, \pm k^3)$ for $|k| \le B$, all sign choices, and all $(1, 1, 2, 3)$-weighted integer
-  multiples $(m u, m v, m^2 x, m^3 y)$). Because $(0, 0, k^2, k^3)$ ($1 \le k \le B$) already
-  contributes $\ge B$ solutions, the exponent $1 + \varepsilon$ is sharp up to $B^\varepsilon$.
+verifying smoothness over $\overline{\mathbb Q}$ ([`diagonalDP1_smooth`](DiagonalSurface.lean)),
+pairwise inequivalent nonzero integral witness points $[2 : 3 : 192 : 684]$ and $[3 : 4 : 489 : 8163]$,
+and unconditional absence of both $\mathbb Q$-rational $(-1)$-curves and $\mathbb Q$-rational singular
+fibres ([`diagonalDP1_offAccumulating`](DiagonalSurface.lean), via Fermat's Last Theorem for exponent
+$3$ on the Mordell fibres over $[1 : 0], [0 : 1], [1 : \pm 1]$), so $N(B) \ll_\varepsilon B^{1 + \varepsilon}$
+holds across all $\mathbb P(1, 1, 2, 3)(\mathbb Q)$-distinct points of $X_{\mathrm{diag}}$ with no
+excluded subvariety.
 
 ## Comparison with existing results
 
 The upper exponent $1 + \varepsilon$ matches Manin's prediction up to $B^\varepsilon$, leaving the
-logarithmic power $(\log B)^{\rho(X) - 1}$ and Peyre's constant open. Together with classical results
-for $d \ge 4$, [`CubicSurfaces.manin_upper`](../CubicSurfaces/Projective.lean) ($d = 3$), and
-[`DelPezzoDegreeTwo.manin_degree_two_upper`](../DelPezzoDegreeTwo/Balance.lean) ($d = 2$), this
-completes the sharp upper exponent $O_{X, \varepsilon}(B^{1 + \varepsilon})$ of Manin's conjecture across
-smooth del Pezzo surfaces over $\mathbb Q$ of every degree $1 \le d \le 9$.
+logarithmic power $(\log B)^{\rho(X) - 1}$ and Peyre's constant open. Within this repository, it
+complements [`CubicSurfaces.manin_upper`](../CubicSurfaces/Projective.lean) ($d = 3$) and
+[`DelPezzoDegreeTwo.manin_degree_two_upper`](../DelPezzoDegreeTwo/Balance.lean) ($d = 2$). Externally,
+Manin's conjecture is settled for toric del Pezzo surfaces of degrees $6 \le d \le 9$
+(Batyrev and Tschinkel, *J. Algebraic Geom.* **7** (1998)), and the upper bound $B^{1 + \varepsilon}$
+is known for smooth del Pezzo surfaces of degrees $d = 4, 5$ that admit a conic bundle structure
+([Browning and Sofos, *Math. Z.* **291** (2019)](https://arxiv.org/pdf/1609.09057);
+[Glas and Hochfilzer, Theorem 1.3](https://arxiv.org/pdf/2401.04759v1)), while unrestricted smooth del
+Pezzo surfaces of degrees $d = 4$ and $d = 5$ remain open in general.
 
 * **Prior unconditional bounds for smooth degree-$1$ del Pezzo surfaces:**
-  [Bonolis and Browning, IMRN 2023](https://doi.org/10.1093/imrn/rnac034) prove the uniform bound
-  $N_U(B) \ll B^{3 - 1/20} (\log B)^2$ ($2.95$, and $B^{3 - 1/12 + \varepsilon}$ under non-constant
-  $j$-invariant). Combining $2$-torsion class-group bounds of
-  [Bhargava, Shankar, Taniguchi, Thorne, Tsimerman, and Zhao](https://arxiv.org/pdf/1701.02458) with
-  Helfgott–Venkatesh sphere packing on individual elliptic fibres gives
-  $N_U(B) \ll_X B^{2.87}$ (quoted in [Glas and Hochfilzer, p. 3](https://arxiv.org/pdf/2401.04759v1)).
-  Salberger's uniform determinant bound $B^{3 / \sqrt{2} + \varepsilon}$
-  ([Proc. LMS 126(4) (2023)](https://doi.org/10.1112/plms.12508)) covers $2 \le d \le 5$ and does not
-  apply to $d = 1$.
-* **Prior conditional bound (now unconditional $B^{2 + \varepsilon}$):**
+  Under the additional hypothesis that the sextic constant-term form $h(u, v)$ is separable,
+  [Bonolis and Browning, `arXiv:2007.14182`, Theorem 1.1](https://arxiv.org/pdf/2007.14182) prove the
+  surface-uniform bound $N(S; B) \ll B^{3 - 1/20} (\log B)^2$ across all points of weighted height at
+  most $B$. Combining the $2$-Selmer and rank bound
+  $\operatorname{rank}(E) \le (0.2784\dots + \varepsilon) \log_2 |\operatorname{Disc}(E)| + O_\varepsilon(1)$
+  of [Bhargava, Shankar, Taniguchi, Thorne, Tsimerman, and Zhao, *J. Amer. Math. Soc.* **33**(4)
+  (2020), Theorem 1.2(b)](https://arxiv.org/pdf/1701.02458) with Helfgott–Venkatesh integral-point
+  bounds on individual elliptic fibres gives $N_U(B) \ll_X B^{2.87}$ with a surface-dependent constant
+  (reported in [Bonolis and Browning, p. 2](https://arxiv.org/pdf/2007.14182) and
+  [Glas and Hochfilzer, p. 2](https://arxiv.org/pdf/2401.04759v1)). For degrees $2 \le d \le 5$,
+  [Salberger, *Proc. LMS* **126**(4) (2023)](https://doi.org/10.1112/plms.12508) (as reported in
+  [Glas and Hochfilzer, p. 2](https://arxiv.org/pdf/2401.04759v1)) gives
+  $N_U(B) \ll_{X, \varepsilon} B^{3 / \sqrt{d} + \varepsilon}$ with a surface-dependent anticanonical
+  constant, which does not apply to $d = 1$.
+* **Fibrewise elliptic rank bound ($B^{2 + \varepsilon}$ barrier):**
   [Glas and Hochfilzer, Theorem 1.2 and §8](https://arxiv.org/pdf/2401.04759v1) prove
-  $N(B) \ll_{X, \varepsilon} B^{2 + \varepsilon}$ conditionally on the Elliptic Curve Rank Conjecture
-  $\operatorname{rank}(E) = o(\log N_E)$ (summing $O_\varepsilon(B^\varepsilon)$ points per smooth
-  Weierstrass fibre over the $O(B^2)$ primitive pairs $(u, v) \in [-B, B]^2$), and note on p. 2 that
-  Manin's conjecture was unknown for every smooth del Pezzo surface of degree $1 \le d \le 3$. Even
-  making the rank bound unconditional yields $B^{2 + \varepsilon}$ by fibrewise summation alone,
-  requiring a two-dimensional global determinant and relative-Jacobian sieve to reach $B^{1 + \varepsilon}$.
+  $N_U(B) \ll_\varepsilon B^{2 + \varepsilon}$ (with an implied constant independent of $X$ when
+  $d = 1$) conditionally on Conjecture 1.1 ($\operatorname{rank} E = o(\log N_E)$), by summing
+  $O_\varepsilon(B^\varepsilon)$ points per smooth Weierstrass fibre over the $O(B^2)$ primitive base
+  pairs $(u, v) \in [-B, B]^2$. Even with Conjecture 1.1 over $\mathbb Q$ established unconditionally
+  via bounded-degree unramified field counting (`ClassGroupsAndFields` in
+  [`AndrewVSutherland/alpoge-anon-claude`](https://github.com/AndrewVSutherland/alpoge-anon-claude);
+  see also [Goel, `hexagon:2612.01114v1`, Theorem A](https://hexagonmath.org/2612.01114v1)),
+  fibrewise summation cannot go below $B^{2 + \varepsilon}$; reaching $B^{1 + \varepsilon}$ requires a
+  two-dimensional weighted curve-determinant and weight-$1$ relative-Jacobian sieve across fibres.
 * **Singular Gorenstein degree-$1$ surfaces:**
   [Colpo, Derenthal, and Hwang (Dec 2026)](https://arxiv.org/pdf/2612.22699v1) establish an asymptotic
   formula for a singular Gorenstein del Pezzo surface of degree $1$ and Fano index $2$ (singularity type
@@ -110,51 +113,60 @@ smooth del Pezzo surfaces over $\mathbb Q$ of every degree $1 \le d \le 9$.
 
 ## Proof outline and provenance
 
-1. **Weighted normalization, base point, branch sextic, and two affine charts
-   ([`Model.lean`](Model.lean)).** [`normalizeDP1`](Model.lean) scales every nonzero solution to a
-   canonical primitive representative ($\gcd(|u|, |v|, |x|) = 1$) without enlarging $\max(|u|, |v|, |x|^{1/2})$.
-   The base locus $u = v = 0$ reduces to the single point $[0 : 0 : 1 : 1]$. Points with $y = 0$ lie on
-   the smooth weighted sextic curve $x^3 + g(u, v)\, x + h(u, v) = 0$ in $\mathbb P(1, 1, 2)$;
-   weighted Bézout elimination shows no horizontal or vertical curve component lies in $\{F = 0\}$,
-   and mod-$q$ tangency in $(u/v, x/v^2)$ gives [`branch_locus_dp1_bound`](Model.lean) of size
-   $O_{g, h, \varepsilon}(B^\varepsilon)$. Points with $y \ne 0$ have $(u, v) \ne (0, 0)$ and are
-   covered by the chart $v > 0$ together with the swapped chart $(u, v) \leftrightarrow (v, u)$ via
-   `g.swap, h.swap`, mapped injectively up to $\pm y$ into $(a, b) = (u/v, x/v^2)$ with height
-   denominator $v^2 \le B^2$ ([`choose_lifts_dp1`](Model.lean)).
-2. **Uniform rational-point bound on smooth Weierstrass fibres ([`WeierstrassFibre/`](WeierstrassFibre/UniformWeierstrassPoints.lean)).**
+1. **Weighted normalization, base point, and two affine charts ([`Model.lean`](Model.lean)).**
+   [`normalizeDP1`](Model.lean) scales every nonzero solution to a canonical primitive representative
+   ($\gcd(|u|, |v|, |x|) = 1$) without enlarging $\max(|u|, |v|, |x|^{1/2})$. The base locus
+   $u = v = 0$ reduces to the single projective point $[0 : 0 : 1 : 1]$. Points with $(u, v) \ne (0, 0)$
+   are covered by the chart $v > 0$ together with the swapped chart $(u, v) \leftrightarrow (v, u)$ via
+   `g.swap, h.swap`, mapped injectively (up to $\pm y$ when $y \ne 0$) into
+   $(a, b) = (u/v, x/v^2)$ with height denominator $v^2 \le B^2$ ([`choose_lifts_dp1`](Model.lean)).
+2. **Internal uniform rational-point helper on smooth Weierstrass fibres
+   ([`WeierstrassFibre/`](WeierstrassFibre/UniformWeierstrassPoints.lean)).**
    Vertical lines $a = u_0 / v_0$ in the $(a, b)$-plane are the anticanonical genus-$1$ fibres
-   $E_{u_0, v_0} : Y^2 = X^3 + g(u_0, v_0)\, X + h(u_0, v_0)$ with discriminant
-   $\Delta(u_0, v_0) \ne 0$ and height $\ll B^6$, where $1$-dimensional mod-$q$ auxiliary determinants
-   cannot directly eliminate $F|_{u_0, v_0}$ when it has no square factor. Adapting the $2$-descent,
-   halving-field, and Arakelov determinant architecture from the MIT readable edition of
-   Alpöge–Anonymous–Claude ([`AndrewVSutherland/alpoge-anon-claude`](https://github.com/AndrewVSutherland/alpoge-anon-claude),
-   Apache-2.0; see [`NOTICE`](NOTICE)):
+   $E_{u_0, v_0} : Y^2 = X^3 + g(u_0, v_0)\, X + h(u_0, v_0)$, which by `OffAccumulatingDP1` have
+   nonzero discriminant $\Delta(u_0, v_0) \ne 0$. Adapting internal field-counting and Arakelov
+   determinant helpers from [`AndrewVSutherland/alpoge-anon-claude`](https://github.com/AndrewVSutherland/alpoge-anon-claude)
+   (Apache-2.0; see [`NOTICE`](NOTICE) for full external-status details):
    * [`DualNumberMinpolyRigidity.lean`](WeierstrassFibre/DualNumberMinpolyRigidity.lean) and
-     [`UnramifiedFieldCount.lean`](WeierstrassFibre/UnramifiedFieldCount.lean) count number fields of
-     bounded degree unramified outside the bad places of $2 \Delta$ via dual-number minimal-polynomial
-     rigidity and $p$-adic Krasner packing.
-   * [`HalvingFieldRankBound.lean`](WeierstrassFibre/HalvingFieldRankBound.lean) embeds
-     $E(\mathbb Q) / 2 E(\mathbb Q)$ into $S$-unramified degree-$\le 4$ halving fields generated by
-     $[2]^{-1}(P)$ to obtain $\operatorname{rank} E(\mathbb Q) = o(\log |\Delta|)$.
+     [`UnramifiedFieldCount.lean`](WeierstrassFibre/UnramifiedFieldCount.lean) formalize
+     `card_subfields_unramified_outside_le_rpow` ($O_{d, \varepsilon}(m^\varepsilon)$ subfields of
+     degree $\le d$ unramified outside $m$, a qualitative corollary over $\mathbb Q$ of
+     `UnramifiedOutsideWith` in `statements/ClassGroupsAndFields.lean`, project 11 of
+     `alpoge-anon-claude`).
+   * [`HalvingFieldRankBound.lean`](WeierstrassFibre/HalvingFieldRankBound.lean) maps each rational
+     point on a scaling-minimal short Weierstrass model across the three complex $2$-torsion roots
+     $e_0, e_1, e_2$ to a triple of degree-$\le 6$ subfields $\mathbb Q(e_i, \sqrt{\delta_i(P)}) \subset \mathbb C$
+     unramified outside $6 \operatorname{rad}(N_W)$, with at most $4$ cosets of $2 E(\mathbb Q)$ per
+     triple, deducing $\operatorname{rank} W(\mathbb Q) \le \varepsilon \log \operatorname{rad}(N_W) + C_\varepsilon$
+     (`elliptic_rank_le_rpow_conductor`; compare [Glas and Hochfilzer, Conjecture 1.1](https://arxiv.org/pdf/2401.04759v1)
+     and [Goel, `hexagon:2612.01114v1`, Theorem A](https://hexagonmath.org/2612.01114v1)).
    * [`DoublingArakelovDeterminant.lean`](WeierstrassFibre/DoublingArakelovDeterminant.lean) and
-     [`CanonicalHeightLowerBound.lean`](WeierstrassFibre/CanonicalHeightLowerBound.lean) establish a
-     uniform lower bound $\hat h(P) \ge c |\Delta|^{-\kappa}$ on non-torsion rational points via a
-     $7$-fold doubling Vandermonde–Arakelov determinant, and
-     [`UniformWeierstrassPoints.lean`](WeierstrassFibre/UniformWeierstrassPoints.lean) combines this
-     with Euclidean sphere packing on $E(\mathbb Q) \otimes \mathbb R$ to bound the number of points of
-     height $\le B^2$ on each smooth fibre uniformly by $O_{g, h, \varepsilon}(B^\varepsilon)$.
-3. **Weighted auxiliary polynomial determinant on irreducible curves in $(a, b) = (u/v, x/v^2)$
-   ([`CurveDeterminant.lean`](CurveDeterminant.lean)).** Write $B = X^K$. Vertical curves $p(a) = 0$
-   split into smooth rational Weierstrass fibres (bounded by Step 2) and singular/irrational factors.
-   Non-vertical irreducible curves $p(a, b) = 0$ with $\deg_b p \ge 2$ are bounded via polynomial
-   resultants in $b$ and mod-$q$ tangency ($q > 2 X^{2 K}$). For $\deg_b p = 1$, i.e. rational sections
-   $b = r_1(a) / r_2(a)$ (weighted degree-$2$ sections $x = A_2(u, v)$ when $r_2 = 1$, or higher-degree
-   rational curves when $\deg r_2 \ge 1$), Newton–Hensel lifting of $\sqrt{F|_C}$ in
-   $(\mathbb Z / q^L \mathbb Z)[T]$ across $N \times N$ monomial Vandermonde determinants forces an
-   auxiliary algebraic relation $A(u/v)^2 - F|_C(u/v)\, B(u/v)^2 = 0$ on every mod-$q$ residue class
-   unless $F|_C$ is a square over $\mathbb Q$ — which occurs only for $\mathbb Q$-rational exceptional
-   $(-1)$-curves ($r_2$ constant, excluded by `OffAccumulatingDP1`) or impossible high-genus square
-   relations ruled out by smooth branch-sextic ramification.
+     [`CanonicalHeightLowerBound.lean`](WeierstrassFibre/CanonicalHeightLowerBound.lean) give
+     self-contained internal proofs of uniform torsion finiteness and a polynomial-in-$|\Delta|$
+     canonical-height lower bound on non-torsion points, and
+     [`UniformWeierstrassPoints.lean`](WeierstrassFibre/UniformWeierstrassPoints.lean) combines these
+     with Mordell–Weil sphere packing to obtain `weierstrass_uniform_rational_points_le` (the plane
+     Weierstrass cubic case over $\mathbb Q$ of [Glas and Hochfilzer, Proposition 1.4](https://arxiv.org/pdf/2401.04759v1)).
+3. **`(1, 2)`-weighted auxiliary curve determinants and `y = 0` branch locus bound
+   ([`CurveDeterminant.lean`](CurveDeterminant.lean)).** Write $B = X^K$. Division-free elimination
+   (`prime_curve_int_coeffs`) replaces any prime curve $p \in \mathbb Q[U, V]$ of total degree $\le d$
+   having $> (2 d + 1)^2$ points with an integer-coefficient associate $P_{\mathrm{int}}$ of bounded
+   height, and `curve_bound_dp1` splits on its $(1, 2)$-weighted degree $w = \operatorname{wdeg}_{1, 2}(P_{\mathrm{int}})$:
+   * $w \le 1$ (`curve_wdeg_one_bound`): vertical lines $u / v = u_0 / v_0$, which by
+     `OffAccumulatingDP1` correspond to smooth Weierstrass fibres and are bounded by Step 2.
+   * $w \in \{2, 3\}$ (`curve_wdeg_two_three_bound`): curves $L(U) V - M(U) = 0$ ($\deg L \le 1$,
+     $\deg M \le 3$), where substituting $x / v^2 = M(a) / L(a)$ into $y^2 = F(u, v, x)$ produces
+     $w_y^2 = H(a)$ with $H \in \mathbb Q[T]$ non-square (by `OffAccumulatingDP1` when $w = 2$, and
+     unconditionally when $w = 3$ via odd degree $9$ or a coprime simple root of $L$); Newton–Hensel
+     square-root lifting mod $q^L$ at primes $q \in (X^{K + 2}, X^{K + 3}]$ gives $\le X^{K + 4}$.
+   * $w \ge 4$ (`curve_wdeg_ge_four_bound`): Newton–Hensel implicit lifting of $P_{\mathrm{int}}(a, b) = 0$
+     mod $q^L$ with a $(1, 2)$-weighted L-shaped monomial basis avoiding the leading monomial of
+     $P_{\mathrm{int}}$ yields a non-multiple auxiliary polynomial on each mod-$q$ residue class,
+     bounding each $w \ge 4$ curve directly by $\le X^{K + 4}$ without needing to rule out higher-degree
+     square pullbacks of $F$. The same $w \ge 4$ determinant (together with weighted Bézout on
+     weight-$\le 3$ factors) bounds the $y = 0$ branch locus $x^3 + g(u, v)\, x + h(u, v) = 0$ by
+     $O_{g, h, \varepsilon}(B^{1 + \varepsilon})$ (`branch_locus_dp1_bound`, combined with the $y \ne 0$
+     charts in [`Balance.lean`](Balance.lean)).
 4. **Weight-$1$ placewise rescaling and three ordinary logarithmic relative-Jacobian charts
    ([`Balance.lean`](Balance.lean)).** Iterating the second-moment residue-class selector
    ([`PlaneCurveSieve.lean`](../Core/NumberTheory/SurfaceSieve/PlaneCurveSieve.lean)) across
@@ -168,11 +180,10 @@ smooth del Pezzo surfaces over $\mathbb Q$ of every degree $1 \le d \le 9$.
    coordinate pairs $(b_i, c_i)$, $(a_i, c_i)$, and $(a_i^3 / c_i, b_i^{3/2} / c_i)$ (realized
    polynomially on a $\sqrt{b_i}$ quadratic cover via the $(1, 1, 2)$-weighted Euler identity
    $a_i F_u + F_v + 2 b_i F_x = 6 c_i^2$) have relative Jacobians proportional to $F_u$, $F_x$, and
-   $F_v$. Crucially, rescaling placewise by the **weight-$1$** coordinate ratio
-   $t = v_i / v_{\text{base}}$ (with $|v_{\text{base}}|_v = \max(|u_{\text{base}}|_v, |v_{\text{base}}|_v, |x_{\text{base}}|_v^{1/2})$)
-   places $(t a_i, t, t^2 b_i) = (u_i, v_i, x_i) / v_{\text{base}}^{(1, 1, 2)}$ on the weighted unit
-   sphere, keeps $|t^3 c_i|_v \le 1$ at all finite places, and scales all three weighted partial
-   derivatives uniformly as $(t^5 F_u, t^5 F_v, t^4 F_x)$ so the weighted Nullstellensatz
+   $F_v$. Rescaling placewise by the **weight-$1$** coordinate ratio $t = v_i / v_{\text{base}}$
+   (with $|v_{\text{base}}|_v = \max(|u_{\text{base}}|_v, |v_{\text{base}}|_v, |x_{\text{base}}|_v^{1/2})$)
+   places $(t a_i, t, t^2 b_i)$ on the weighted unit sphere, keeps $|t^3 c_i|_v \le 1$ at all finite
+   places, and scales $(t^5 F_u, t^5 F_v, t^4 F_x)$ so the weighted Nullstellensatz
    ([`weighted_partials_lower`](Model.lean)) prevents extra height loss while each selected prime
    contributes $\log q_k \ge \ell \log X$ against the weight-$1$ base budget $K \log X = r \ell \log X$.
 

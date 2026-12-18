@@ -10,9 +10,13 @@ licensed under the Apache License, Version 2.0.
 
 # Scaling-Minimal Hall Radical Bound, Lang's Canonical Height Lower Bound, and Uniform Torsion
 
-This internal engine module combines `TruthMines.Core.NumberTheory.ABC` with local component-group
-annihilation (`58!`) and `DoublingArakelovDeterminant` to prove the two uniform diophantine inputs
-on short Weierstrass elliptic curves over `ℚ` required by `UniformEllipticAndDelPezzoOne.lean`:
+This internal helper module combines `TruthMines.Core.NumberTheory.ABC` with local component-group
+annihilation (`58!`) and `DoublingArakelovDeterminant` to formalize self-contained internal proofs
+of two known diophantine inputs on short Weierstrass elliptic curves over `ℚ` required by
+`UniformWeierstrassPoints.lean` (compare Mazur's uniform torsion theorem over `ℚ`, Hindry–Silverman
+*Invent. Math.* 93 (1988) Corollary 4.2 combined with Szpiro's inequality, and the published
+`LangSilvermanConjecture` and `TorsionConjecture` statements in
+`AndrewVSutherland/alpoge-anon-claude`):
 
 1. **Lang's Canonical Height Lower Bound on Scaling-Minimal Models**
    (`shortWeierstrass_canonicalHeight_lower_bound`):

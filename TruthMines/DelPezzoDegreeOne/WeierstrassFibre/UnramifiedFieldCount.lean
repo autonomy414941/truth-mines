@@ -27,7 +27,10 @@ This module combines:
 3. the dual-number minimal-polynomial rigidity and short fiber generators from
    `DualNumberMinpolyRigidity.lean`,
 
-to prove the internal qualitative field-counting theorem `card_subfields_unramified_outside_le_rpow`:
+to prove the internal qualitative field-counting helper `card_subfields_unramified_outside_le_rpow`
+(a qualitative consequence over `ℚ` of the published arbitrary-degree field-counting theorem
+`UnramifiedOutsideWith` in `statements/ClassGroupsAndFields.lean`, project 11 of
+`AndrewVSutherland/alpoge-anon-claude`):
 for every degree bound `d ≥ 1` and `ε > 0`, there exists `C > 0` such that for every `m ≥ 1` and
 every characteristic-zero field `Ω`, the set of finite-dimensional subextensions
 `K : IntermediateField ℚ Ω` of degree `[K : ℚ] ≤ d` unramified outside `m` is finite of cardinality
@@ -2336,13 +2339,6 @@ private lemma degree_sum_fin_lt {d₀ : ℕ} (_hd₀ : 0 < d₀) (e : Fin d₀ �
     (by rw [Polynomial.degree_zero]; exact WithBot.bot_lt_coe d₀) ?_
   intro i _
   exact (Polynomial.degree_C_mul_X_pow_le _ _).trans_lt (WithBot.coe_lt_coe.mpr i.2)
-
-private lemma monicPolyOfIntCoeffs_monic {d₀ : ℕ} (e : Fin d₀ → ℤ) :
-    (monicPolyOfIntCoeffs e).Monic := by
-  unfold monicPolyOfIntCoeffs
-  rcases Nat.eq_zero_or_pos d₀ with rfl | hd₀
-  · simp
-  · exact Polynomial.monic_X_pow_add (degree_sum_fin_lt hd₀ e)
 
 private lemma monicPolyOfIntCoeffs_natDegree {d₀ : ℕ} (e : Fin d₀ → ℤ) :
     (monicPolyOfIntCoeffs e).natDegree = d₀ := by

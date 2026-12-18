@@ -5,12 +5,13 @@ Most of Truth Mines is licensed under the MIT license (see repository root
 per-file `SPDX-License-Identifier: Apache-2.0` headers and combine shared
 relative-Jacobian and surface-sieve infrastructure under
 [`TruthMines/Core/`](../Core/NOTICE) with internal algebraic and canonical-height
-helper lemmas adapted from the MIT readable edition of
+helper lemmas adapted from the Apache-2.0 readable edition of
 Alpöge–Anonymous–Claude under the
 [Apache License, Version 2.0](../Core/LICENSE-APACHE):
 
 * [AndrewVSutherland/alpoge-anon-claude](https://github.com/AndrewVSutherland/alpoge-anon-claude)
-  (companion documentation and dependency explorer at
+  (readable Lean 4 edition prepared by Andrew V. Sutherland with companion
+  documentation and dependency explorer at
   `https://math.mit.edu/~drew/alpoge-anon-claude/`),
   Copyright 2026 Levent Alpöge; Copyright 2026 Andrew V. Sutherland,
   licensed under the Apache License, Version 2.0.
@@ -18,30 +19,41 @@ Alpöge–Anonymous–Claude under the
   `TruthMines/Core/NumberTheory/` (see [`TruthMines/Core/NOTICE`](../Core/NOTICE),
   incorporating Apache-2.0 components from `openai/math`).
 
-## Summary of internal adaptations vs. new mathematical modules
+## Summary of internal dependencies vs. new mathematical modules
 
 None of the 41 main theorems or 60 further theorems of
 `AndrewVSutherland/alpoge-anon-claude` (nor any theorem of `openai/math`) is
-restated as a headline result here. Specifically:
+claimed as a headline result here. Specifically:
 
-1. **Internal vertical elliptic-fibre helper (`WeierstrassFibre/*.lean`, Apache-2.0)**:
-   Adapts the dual-number minimal-polynomial tangent rigidity and finite-place
-   compactness subfield count from `ClassGroupsAndFields` /
-   `statements/unramified_field_count.lean` of `AndrewVSutherland/alpoge-anon-claude`
-   (together with curve-doubling Arakelov determinant bounds, explicit 2-descent
-   halving fields of degree `≤ 6`, and Mordell–Weil lattice ball packing; compare
-   also Goel, `hexagon:2612.01114v1`, and Glas and Hochfilzer, `arXiv:2401.04759v1`,
-   Proposition 1.4) solely as an internal helper `weierstrass_uniform_rational_points_le`
-   to bound smooth vertical (`w = 1`) anticanonical elliptic fibres on smooth
-   degree-`1` del Pezzo surfaces.
+1. **Internal vertical elliptic-fibre helpers (`WeierstrassFibre/*.lean`, Apache-2.0)**:
+   Used solely to establish `weierstrass_uniform_rational_points_le` for smooth
+   vertical (`w = 1`) anticanonical elliptic fibres in `CurveDeterminant.lean`:
+   * `DualNumberMinpolyRigidity.lean` and `UnramifiedFieldCount.lean` formalize
+     `card_subfields_unramified_outside_le_rpow`, a qualitative corollary over `ℚ`
+     of the published arbitrary-degree field-counting theorem
+     `UnramifiedOutsideWith` in `statements/ClassGroupsAndFields.lean` (project 11)
+     of `AndrewVSutherland/alpoge-anon-claude`.
+   * `HalvingFieldRankBound.lean` deduces the `2`-descent weak Mordell–Weil and
+     sub-logarithmic conductor-radical rank helper `elliptic_rank_le_rpow_conductor`
+     over `ℚ` via triples of degree-`≤ 6` subfields (settling Glas and Hochfilzer,
+     `arXiv:2401.04759v1`, Conjecture 1.1 over `ℚ`; compare Goel,
+     `hexagon:2612.01114v1`, Theorem A).
+   * `DoublingArakelovDeterminant.lean` and `CanonicalHeightLowerBound.lean`
+     provide self-contained internal proofs of uniform torsion finiteness over `ℚ`
+     (known externally by Mazur's theorem and `TorsionConjecture` in
+     `alpoge-anon-claude`) and a polynomial-in-`|Δ|` canonical-height lower bound
+     (known externally via Szpiro / Hindry–Silverman and `LangSilvermanConjecture`
+     in `alpoge-anon-claude`).
+   * `UniformWeierstrassPoints.lean` combines these inputs with Euclidean sphere
+     packing to give the plane Weierstrass cubic case over `ℚ` of Glas and
+     Hochfilzer (`arXiv:2401.04759v1`), Proposition 1.4.
 2. **New degree-`1` del Pezzo Manin upper-exponent modules
    (`Model.lean`, `CurveDeterminant.lean`, `Balance.lean`, `DiagonalSurface.lean`,
    Apache-2.0)**:
    New Truth Mines formalization establishing the sharp Manin upper exponent
-   `N_U(B) ≪_{X, ε} B^{1 + ε}` (`manin_degree_one_upper`) across all smooth
+   `N_U(B) ≪_{g, h, ε} B^{1 + ε}` (`manin_degree_one_upper`) across all smooth
    del Pezzo surfaces `y² = x³ + g(u, v) x + h(u, v) ⊂ ℙ(1, 1, 2, 3)` of degree
    `1` over `ℚ` off their accumulating anticanonical-degree-`1` rational curves
    (`ℚ`-rational `(-1)`-curves and `ℚ`-rational singular anticanonical fibres),
-   together with the zero-excluded-subvariety bound (`diagonal_dp1_upper`) and
-   unrestricted integer-solution bound (`card_diagonal_dp1_int_solutions_le`) on
-   `y² = x³ - 432(u⁶ + 31 u⁴ v² + 31 u² v⁴ + v⁶)`.
+   together with the concrete non-vacuity and zero-accumulating witness
+   `diagonalDP1_nonvacuous` on `y² = x³ - 432(u⁶ + 31 u⁴ v² + 31 u² v⁴ + v⁶)`.

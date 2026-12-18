@@ -7,13 +7,21 @@ are derived from `https://github.com/AndrewVSutherland/alpoge-anon-claude`
 (Copyright 2026 Levent Alpöge; Copyright 2026 Andrew V. Sutherland),
 licensed under the Apache License, Version 2.0.
 
-# Unramified `2`-Descent Halving Fields and the Elliptic Curve Rank Growth Conjecture over `ℚ`
+# Unramified `2`-Descent Halving Fields and Sub-Logarithmic Elliptic Rank Helper over `ℚ`
 
-This module proves **Headline Theorem 1** (the **Elliptic Curve Rank Growth Conjecture over `ℚ`**,
-posed by Mestre 1983, Brumer 1992, and Heath-Brown 1998, and stated as Conjecture 1.1 in
-Glas–Hochfilzer `arXiv:2401.04759v1`, improving the unconditional `0.5569 log₂ |Δ_E| + O(ω(Δ_E))`
-bound of Bhargava–Shankar–Taniguchi–Thorne–Tsimerman–Zhao, *J. Amer. Math. Soc.* **33**(4) (2020),
-1087–1099):
+Internal helper module for `TruthMines.DelPezzoDegreeOne` (used by `UniformWeierstrassPoints.lean`)
+establishing the `2`-descent rank and weak Mordell–Weil bound `elliptic_rank_le_rpow_conductor`
+over `ℚ` from the bounded-degree unramified field-counting input
+`UnramifiedFieldCount.card_subfields_unramified_outside_le_rpow` (derived from
+`statements/ClassGroupsAndFields.lean`, project 11 of `AndrewVSutherland/alpoge-anon-claude`,
+Apache-2.0). Externally, sub-logarithmic elliptic rank growth `rank E(ℚ) = o(log N_E)` was studied
+conditionally under GRH/BSD by Mestre (1986), Brumer (1992; proved unconditionally in positive
+characteristic `> 3`), and Heath-Brown (1998), and stated as Conjecture 1.1 in Glas–Hochfilzer
+(`arXiv:2401.04759v1`); unconditionally, Bhargava–Shankar–Taniguchi–Thorne–Tsimerman–Zhao
+(*J. Amer. Math. Soc.* **33**(4) (2020), 1087–1099 / `arXiv:1701.02458`, Theorem 1.2(b)) proved
+`rank E(ℚ) ≤ (0.2784... + ε) log₂ |Disc(E)| + O_ε(1)`, and Goel (`hexagon:2612.01114v1`, Theorem A)
+established the general sub-logarithmic Selmer and algebraic rank bound for abelian varieties over
+number fields building on `ClassGroupsAndFields`:
 
 1. **Variable-Change Group Isomorphism, Scaling-Minimal Short Models & Conductor Radical**:
    Constructs `varChangePointEquiv : W.toAffine.Point ≃+ (C • W).toAffine.Point` for arbitrary
@@ -2709,9 +2717,12 @@ private lemma pow_two_finrank_le_doubleRange_index (A : Type) [AddCommGroup A] [
   rw [hfin_A, hidx]
   exact Nat.le_mul_of_pos_right _ hker_pos
 
-/-- **Headline Theorem 1 — Unconditional Mordell–Weil Theorem and Elliptic Curve Rank Growth
-Conjecture over `ℚ`** (Mestre 1983; Brumer 1992; Heath-Brown 1998; Glas–Hochfilzer
-`arXiv:2401.04759v1`, Conjecture 1.1):
+/-- **Internal `2`-descent Mordell–Weil and sub-logarithmic conductor-radical rank helper over `ℚ`**
+(used by `UniformWeierstrassPoints.weierstrass_uniform_rational_points_le`; deduces
+Glas–Hochfilzer `arXiv:2401.04759v1` Conjecture 1.1 over `ℚ` from
+`UnramifiedFieldCount.card_subfields_unramified_outside_le_rpow` via `ClassGroupsAndFields` in
+`AndrewVSutherland/alpoge-anon-claude`; compare also Goel `hexagon:2612.01114v1`, Theorem A, and
+for GRH-conditional context Mestre 1986, Brumer 1992, and Heath-Brown 1998):
 For every `ε > 0`, there exist constants `C₁ > 0` and `C₂ > 0` depending only on `ε` such that for
 every elliptic curve `W : WeierstrassCurve ℚ` (`[W.IsElliptic]`):
 1. The Mordell–Weil group `W.toAffine.Point` is finitely generated (`AddGroup.FG W.toAffine.Point`);
