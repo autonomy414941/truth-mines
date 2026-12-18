@@ -20,5 +20,8 @@ assert d[(1,1)]==(9*65536,0)
 assert d[(0,2)]==(99*65536,-99*65536)
 from pathlib import Path
 from subprocess import run
-run(["node",str(Path(__file__).with_name("verify-coorbital-common-phase-global.js"))],
+import sys
+name=("verify-coorbital-common-phase-global-dyadic.js" if "--dyadic" in sys.argv
+      else "verify-coorbital-common-phase-global.js")
+run(["node",str(Path(__file__).with_name(name))],
     input=json.dumps(entries),text=True,check=True)
