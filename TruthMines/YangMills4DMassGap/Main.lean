@@ -29,6 +29,7 @@ public import TruthMines.YangMills4DMassGap.DecimatedLatticeRGAndTwistedToronCoe
 public import TruthMines.YangMills4DMassGap.InterScaleRGFluctuationAndTemporalCorrelatorRatio
 public import TruthMines.YangMills4DMassGap.BlockAxialHaarIntegrationAndEffectiveRGAction
 public import TruthMines.YangMills4DMassGap.MultiscaleConditionalRGVarianceAndUVFiberCoercivity
+public import TruthMines.YangMills4DMassGap.QuadraticRGVarianceAndEffectiveOSCorrelator
 
 /-!
 # 4D `SU(N)` Lattice Yang–Mills Theory: Non-Perturbative Bounds, All-Order OS Hankel Reflection Positivity, Block-Transfer Contraction, Strong-Coupling `ℤ⁴` Dobrushin Limit, and Continuum Bridge
@@ -795,6 +796,30 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
        `iteratedExpectedUVVarianceSum k`, `k`-scale prolongation discrepancy, and macroscopic-lag
        (`2^k * tau`) effective-RG temporal correlator approximation uniformly across all `tau : Nat`
        (`multiscaleCondRGVariance_volumeFree_inv_beta_decay_and_correlator_approximation`).
+   - **Quadratic Plaquette Curvature RG Scaling (`Theta_{N, k}(1 / beta^2)`), All-Scale Effective-RG
+     Osterwalder-Schrader Spectral Positivity & Perimeter Variance Growth, and Macroscopic-Slab
+     Collar / Step-Ratio Bridges** (`QuadraticRGVarianceAndEffectiveOSCorrelator`):
+     - Rung-by-rung non-negative UV variance cascade `rgRungUVVariance`, exact quadratic unitary
+       trace curvature `Re Tr(g) / N = 1 - ||g - I_N||_F^2 / (2 N)`, `k`-scale prolongation
+       plaquette dichotomy & `4^k` action scaling, and **sharp 4D-volume-uniform `Theta_{N, k}(1 / beta^2)`**
+       two-sided multi-scale conditional RG variance & macroscopic-lag (`2^k * tau`) correlator
+       sandwiches with `U2_k = (72 (1 + 256^k) exp(c_1(N)/6)) / beta^2` (`N^2`-free upper bound!)
+       matching the `Omega_N(1 / beta^2)` UV-chord Glauber floors across all `k >= 1`
+       (`quadraticPlaquetteCurvature_and_sharp_inv_beta_sq_multiscale_condRGVariance`).
+     - All-scale (`forall k : Nat`) zero-slice spatial decimation pullback & exact non-Abelian
+       `2^k x 2^k` rectangular Wilson-loop identification, coarse effective-RG OS spectral
+       positivity, unit-coarse-step (`Delta tau = 1`, fine lag `2^k`) three-point log-convexity,
+       midpoint turnaround & step-ratio hierarchy, and constructive (`beta >= constructiveMultiscaleThreshold N k`)
+       perimeter-growing two-sided `k`-scale effective-RG variance sandwich
+       `((2^k + (2^k - 1)) : Real) * ((N^2 - 1) / (2304 N^2 beta^2)) <= Var_{w_k}(P_y) <= (72 * 256^k exp(c_1(N)/6)) / beta^2`
+       (`multiscaleEffectiveRG_zeroSlice_osPositivity_logConvexity_and_perimeter_variance_growth`).
+     - Quarter-torus (`M 0 = 4`, `L_k 0 = 4 * 2^k`) macroscopic `2^k`-rung `blockFoldedTransfer`
+       3D spatial collar UV-IR variance-loss decomposition & `Omega_N(2^k / beta^2)` perimeter
+       collar fluctuation, plus exact `beta^2`-cancelled coarse-to-fine macroscopic-lag (`2^k * tau`)
+       single-step & multi-step effective-mass floors `exp(-ln(C_var_ub / c_IR) / (2^k tau)) <= C_F(2^k tau + 1) / C_F(2^k tau) <= 1`
+       instantiated unconditionally for `zeroSliceSpatialPlaquette`, `zeroSliceCubicScalarPlaquette`,
+       `zeroSliceOctahedralScalarPlaquette`, and `sliceZeroMomentumOctahedralClover 0`
+       (`multiscaleSlabCollarVariance_decomposition_and_macroscopicLag_stepRatio_bridge`).
    - Common-subsequence `δ` vs. `2δ` continuous-time shift-ratio identity, quantitative floor
      `exp(-B_step) ≤ H_δ(δ)`, and physical effective-mass equality
      `exists_subseq_spIso_singleStep_delta_and_twoDelta_shiftIdentity_and_same_massGap`:
