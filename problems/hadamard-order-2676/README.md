@@ -32,6 +32,7 @@ Kumar's repository already covers most routes to 669:
 6. Kumar §18 family with Q = Z_q and T = all characters (border 4q, n = |G| + q). This needs q | 669, so q ∈ {3, 223}.
    - q = 223: |G| = 446, and the Z_223-compressions are a {0,±2} GS quadruple with ΣPAF = 892δ. That is T(223) again.
    - q = 3: |G| = 666, with G ∈ {Z_666, Z_2×Z_3²×Z_37}. Four ±1 sequences are needed with ΣPAF = 2664 at 0, −12 on K∖0, and 0 off K, where |K| = 222.
+7. Negaperiodic Golay pair (NGP) of length 1338: ±1 sequences a, b with NPAF_a + NPAF_b = 0 off zero. With A, B the negacyclic matrices, [[A, B], [−Bᵀ, Aᵀ]] is Hadamard of order 2676. See R7.
 
 ## Results (provenance marked)
 **R1 (computation; consistent with Kumar). T(223) multiplier groups.**
@@ -113,6 +114,7 @@ Kumar's repository already covers most routes to 669:
   - Caveat: translating one sequence preserves solutions, so t0 ≠ 0 (O = I_4⊗shift) is not excluded. No border search was run.
 - Finish R3 for the |U| = 38 group with 44 orbits.
 - Any construction found here must be checked by exact H Hᵀ.
+- NGP(1338) (R7): only multiplier groups of order dividing 6 remain, with at least 223 orbit signs per sequence. Exhaustive search there is out of reach; this needs a new algebraic idea.
 
 ## Turn 2 notes (17 Dec 2026, w-5; arguments and heuristics only)
 Short visit before moving on. Nothing new was searched.
@@ -127,3 +129,24 @@ Short visit before moving on. Nothing new was searched.
   - Count: for |U| = 3 there are 75 orbits with 8 states each, about 2^225 assignments. There are 37 PAF conditions, and each sum has standard deviation ≈ √(223/4) ≈ 7.5, so each holds with probability ≈ 0.053. The predicted number of U-invariant T-matrix solutions is about 1e20.
   - Reformulation: T-matrices are exactly GS quadruples (A,B,C,D) with ABCD = +1 pointwise. Fix the support split S = supp T1 ∪ supp T2. With X, X' = T1 ± T2 on S and Y, Y' = T3 ± T4 on S^c, the condition becomes PAF_X + PAF_X' + PAF_Y + PAF_Y' = 0 for four independent ±1 sequences, each on about 37 orbits.
   - Cost: this is a 4-list problem with lists of about 2^37 per split. The PSD ≤ 446 filter keeps about 0.98^37 ≈ 0.5. On average there are about 0.1 solutions per split (there are C(75,37) ≈ 1e21 splits), so the route is not turn-scale without new structure. The same cost analysis explains why local search stalled at 103, 127 and 151 in R6.
+
+## Turn 3 notes (18 Dec 2026, w-5)
+**R7 (argument + exact computation; new). NGP of length 1338 (route 7).**
+- **Symmetries.** Extend a to ã on Z_2676 by ã_{j+1338} = −ã_j. A multiplier symmetry reads ã_{hj} = c·(−1)^{ej}·ã_j, with h ∈ Z_2676^*, e ∈ {0,1}, c = ±1.
+- **Search.** Orbit signs, meet-in-the-middle with a PSD filter at frequency-class representatives, then exact NPAF verification.
+- **Validation (computation).**
+  - n = 10: 5,600 pairs (a's sign fixed), equal to brute force (11,200/2).
+  - n = 14: every cyclic multiplier variant's restricted count equals the filtered full search (0 mismatches).
+- **Every multiplier group of order divisible by 37 is impossible (argument).**
+  - Z_2676^* ≅ Z_2² × Z_222 has a unique subgroup H37 of order 37.
+  - The square of any (h, e, c) is untwisted, because h + 1 is even. So every group of order 37, 74, 111 or 222 contains the plain H37.
+  - Elements of H37 are ≡ 1 (mod 12). They fix exactly the 6 positions j ≡ 0 (mod 223). Every other orbit has size 37 and lies in one residue class mod 12 (sign flips included).
+  - Let ω run over the 6 roots of x⁶ + 1 (orders 4 and 12; these are the frequencies 223·odd). Then a(ω) = s(ω) + 74·P(ω), with |s| ≤ 6 from the fixed positions and P ∈ Z[x]/(x⁶+1). The factor 74 holds because each class mod 6 contains 6 orbits, so its signed orbit sum is even.
+  - The bound |a(ω)| ≤ √2676 gives |P(ω)| ≤ 0.78 at all six roots. Parseval gives Σ_ω |P(ω)|² = 6‖P‖², which is at least 6 unless P = 0. Hence P_a = P_b = 0.
+  - Then Σ_ω (|a(ω)|² + |b(ω)|²) ≤ 72 < 6·2676, a contradiction.
+- **Exact runs agree (computation).** Exhaustive searches covered every variant of order 222, 111 and 74 with ≤ 24 orbit signs, plus all 16 mixed pairs of the four individually PSD-feasible variants: 0 pairs.
+  - The four PSD-feasible variants are (h, |U|, e, c) = (19, 222, 1, 1), (25, 111, 0, 1), (29, 222, 0, 1) and (47, 222, 1, 1).
+- **Remaining groups.** These have order dividing 6, with at least 223 signs per sequence.
+- **Random model (heuristic).** Each NPAF condition holds with probability about 4/√(2π·2n), and a pair supplies about 4 bits per condition. So random NGPs thin out beyond n ≈ 330. An NGP(1338), like T(223), would need algebraic structure that multiplier groups do not supply.
+- **Same method, other orders.** The method also gives the skew-Hadamard obstructions on card skew-hadamard-404 (skew NGP of length 202).
+
