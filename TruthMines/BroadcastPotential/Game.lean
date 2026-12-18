@@ -11,7 +11,7 @@ parent route whenever it uses that shortcut.
 
 namespace TruthMines.BroadcastPotential
 
-open ShapleyNetworkDesignPoS ShapleyNetworkGame SimpleGraph Finset
+open TruthMines.Core.GameTheory ShapleyNetworkGame SimpleGraph Finset
 
 abbrev Players (m a : ℕ) := Σ x : V m, Fin (mass a x)
 abbrev Routes (m : ℕ) := ∀ x : V m, (⊤ : SimpleGraph (V m)).Path x 0
@@ -85,13 +85,11 @@ lemma potential_eq (a : ℕ) (P : Routes m) :
 
 def Minimum {V I : Type} [Fintype V] [DecidableEq V] [Fintype I] [DecidableEq I]
     (G : ShapleyNetworkGame V I) (σ : G.Profile) : Prop :=
-  ∀ τ, G.rosenthalPotential σ ≤ G.rosenthalPotential τ
+  G.IsRosenthalMinimizer σ
 
 lemma Minimum.nash {W I : Type} [Fintype W] [DecidableEq W] [Fintype I] [DecidableEq I]
-    {G : ShapleyNetworkGame W I} {σ : G.Profile} (h : Minimum G σ) : G.IsPureNash σ := by
-  intro i p
-  have := sub_nonneg.mpr (h (Function.update σ i p))
-  rwa [rosenthalPotential_update_sub, sub_nonneg] at this
+    {G : ShapleyNetworkGame W I} {σ : G.Profile} (h : Minimum G σ) : G.IsPureNash σ :=
+  IsRosenthalMinimizer.isPureNash h
 
 lemma grouped {σ : (game m a).Profile} (hs : Minimum (game m a) σ) :
     ∃ P : Routes m, σ = profile a P ∧ marked P 0 = ∅ := by

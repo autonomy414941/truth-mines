@@ -81,6 +81,12 @@ For an example, see the [12D profile](UnitDistanceDensity12D/SphericalTwelveProf
 | [Core/Combinatorics/SimplicialComplex.lean](Core/Combinatorics/SimplicialComplex.lean) | Augmented finite simplicial complexes (`Complex`, `Facet`, `Facet.exists_superset`, `Facet.card_le_and_eq`), Frohmader constructible complexes (`Constructible`, `Constructible.isComplex`), interval partitionability (`Partitionable`, `BoundaryIncidence`), Boolean interval partitions (`Partitions`, `Partitions.of_singletons`), and product-finset row fibers (`prodRow`, `sum_card_prodRow`) |
 | [Core/Combinatorics/StanleyDecomposition.lean](Core/Combinatorics/StanleyDecomposition.lean) | Fine-multigraded Stanley spaces (`Space`, `Space.contains`), exponent-family Stanley decompositions (`Decomposes`, `Decomposes.eq_and_contains_min`, `Decomposes.comap`, `Decomposes.of_fibers`), coordinate clamping (`clamp`, `Decomposes.of_clamp`), Herzog–Vlădoiu–Zheng squarefree cube restriction and interval lifting (`Decomposes.squarefree_partition_hit`, `Partitions.lift_stanley`, `Decomposes.of_supp`), and monomial-ideal ordinary powers (`ordinary`, `Upper`, `Upper.ordinary`) |
 
+### Game theory and network design
+
+| Module | Role |
+| --- | --- |
+| [Core/GameTheory/ShapleyNetworkDesign.lean](Core/GameTheory/ShapleyNetworkDesign.lean) | Undirected Shapley network design games (`ShapleyNetworkGame`, `Profile`, `edgeLoad`, `playerCost`, `socialCost`, `IsPureNash`), Rosenthal's exact potential and harmonic-number bounds (`harmonicSum`, `rosenthalPotential`, `socialCost_le_rosenthalPotential`, `rosenthalPotential_le_harmonicSum_mul_socialCost`, `IsRosenthalMinimizer`, `exists_rosenthalMinimizer`, `exists_isPureNash`), price of stability (`optSocialCost`, `bestNashSocialCost`, `priceOfStability`, `div_le_priceOfStability`), direct-edge deviations (`singleEdgePath`, `playerCost_update_singleEdge`), and pairwise equilibrium acyclicity (`nash_pair_isAcyclic`, `nash_subpath_eq`) |
+
 ### Finite automata and synchronization
 
 | Module | Role |

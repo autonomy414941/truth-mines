@@ -16,7 +16,7 @@ pure equilibria.
 
 namespace TruthMines.BroadcastPotential
 
-open ShapleyNetworkDesignPoS ShapleyNetworkGame Finset Real
+open TruthMines.Core.GameTheory ShapleyNetworkGame Finset Real
 
 /-- An asymptotic lower bound with all game and minimization quantifiers
 explicit. The player set is I, the root is none, and player i starts at
@@ -40,11 +40,7 @@ theorem potentialOptimal_lower :
   have hlog : 0 < log (log (log n)) := log_pos (by linarith [depth_lower hm hl])
   refine ⟨Players m a, inferInstance, inferInstance, broadcast m a, ha, rfl, fun _ => rfl,
     cost_strict hm a, hp, hlog, ?_, ?_⟩
-  · classical
-    let G := broadcast m a
-    let _ := Fintype.ofFinite G.Profile
-    obtain ⟨σ, _, hs⟩ := exists_min_image (univ : Finset G.Profile) G.rosenthalPotential univ_nonempty
-    exact ⟨σ, fun τ => hs τ (mem_univ _)⟩
+  · exact (broadcast m a).exists_rosenthalMinimizer
   intro σ hs
   have hmin : Minimum (broadcast m a) σ := hs
   refine ⟨hmin.nash, (div_le_div_iff₀ (by positivity) hp).mpr ?_⟩

@@ -10,7 +10,7 @@ social optimum can instead use just the consecutive unit steps.
 
 namespace TruthMines.BroadcastPotential
 
-open Finset SimpleGraph ShapleyNetworkDesignPoS.ShapleyNetworkGame
+open Finset SimpleGraph TruthMines.Core.GameTheory.ShapleyNetworkGame
 
 variable {m a : ℕ}
 
