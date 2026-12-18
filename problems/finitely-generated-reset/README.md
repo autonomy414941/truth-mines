@@ -359,3 +359,9 @@ Parked; no PR. This removes the maximal-delay additive obstruction, not the d+1 
 **Argument plus an independently checked example, not Lean.** At first scalar delay d−1, at least one mixed-projector phase is fixed. In the both-fixed case, two adjacent markers can be replaced by a one-marker defect of the same length unless a pure end already stabilizes on its seed: the two possible surplus grades cannot support both independent terminal tests. With just one fixed phase, the exact early flag lets the pure prefix grow until it stabilizes; the only possible unclosed prefix-length case would contradict the other phase being unfixed. The saturated one-marker case with both pure seed heights maximal has a direct d+6 shortcut.
 
 Parked; no PR. The general rank-three bound remains d+7. Reopen at the one-marker case with unmatched pure stabilization or at the cost of replacing a stabilized seed end by the full pure projector. No shortest-zero counterexample is claimed.
+
+## An unbounded gap between seed stabilization and a full pure projector
+
+**Argument plus independent finite checks, not Lean.** The full-projector replacement cost is unbounded even in the exact remaining one-fixed-phase shape. The prefix automata for aabab a^m (m>=2) have both mixed ranks three, rank((AB)^2)=2, first scalar defect at d-1 with two adjacent markers, and initial seed stabilization after two A's while the full A projector requires m. Their shortest zero is still d. In this family a rank-one mixed prefix bypasses the pure projector altogether.
+
+The replacement-free test for a general adjacent pair reduces to two explicit endpoint differences t,r: a one-letter kill of either suffices for d+6. Four nearby algebraic profiles defeat all four one-letter tests, but each violates stable cap on a short word. Parked; no PR. Reopen by using stable cap to control these endpoint differences, not by assuming the projector gap is bounded. The general rank-three bound remains d+7.
