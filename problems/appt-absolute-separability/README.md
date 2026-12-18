@@ -76,15 +76,30 @@ ho) \succeq 0$ が従う（既存の `HildebrandLMI.lean` の $2	imes 2$ 部分 
 
 ### 1. Complete Elimination of Bound 1 (`μ₀⁺ + μ₁⁺ ≤ Tr(W)`)
 - Proved unconditionally across all dimensions $D = mn \ge 4$ that on **sorted** Hildebrand tuples $0 \le y_0 \le y_1 \le \dots \le y_{D-1}$ satisfying $y_{D-1} - y_1 \le 2 \sqrt{y_0 y_2}$ (`hildebrand_two_by_two_bound`), **Bound 1 is completely redundant**: since $y_1 \ge x^2$ and $y_1 \ge z^2 - 2xz$ ($x = \sqrt{y_0}, z = \sqrt{y_2}$), we have $3y_0 + 3y_1 - (y_1 + 2xz) \ge (2x - z)^2 \ge 0$ and $3y_2 - y_{D-1} \ge 0$, so **Bound 2 alone** ($\mu_0^+(W) + 2 \|W_-\|_1 \le \operatorname{Tr}(W)$) implies $\sum_{k=0}^{D-1} y_k \mu_k \ge 0$ in 10 lines of `ring` + `linarith`.
-- Verified asymptotic sharpness of the constant $2$: for the flip witness $W_d = rac{1}{2} I_{d^2} + F_d$ ($\mathcal{L}_2(W_d) \succeq 0$), $(\operatorname{Tr}(W_d) - \mu_0^+(W_d)) / \|(W_d)_-\|_1 = 2 + 6/d \searrow 2$; at $(2,2)$ the global infimum is $3$ (attained as $M 	o \infty$ at $|vangle = |0,0angle$, $|wangle = rac{1}{\sqrt{3}}|0,1angle - \sqrt{rac{2}{3}}|1,0angle$ via $(3s-1)^2/(4s) \ge 0$).
+- Verified asymptotic sharpness of the constant $2$: for the flip witness $W_d = rac{1}{2} I_{d^2} + F_d$ ($\mathcal{L}_2(W_d) \succeq 0$), $(\operatorname{Tr}(W_d) - \mu_0^+(W_d)) / \|(W_d)_-\|_1 = 2 + 6/d \searrow 2$; at $(2,2)$ the global infimum is $3$ (attained as $M 	o \infty$ at $|v
+angle = |0,0
+angle$, $|w
+angle = rac{1}{\sqrt{3}}|0,1
+angle - \sqrt{rac{2}{3}}|1,0
+angle$ via $(3s-1)^2/(4s) \ge 0$).
 
 ### 2. Explicit Primal Affine Extension `X₀(σ)` Proved PSD on Every Unitary Conjugate of All Werner APPT States (`n ≥ 2`)
 - Proved the exact affine right-inverse identity $\mathcal{L}_2^*(X_0(T)) = T$ for all $m, n \ge 2$, where $X_0(T) = \mathcal{L}_2(rac{4}{n+2} T - rac{2}{(n+1)(n+2)}(T_A \otimes I_n))$ is PSD whenever $2(n+1)T \succeq T_A \otimes I_n$.
-- **Unconditional All-Dimension Werner APPT Orbit Theorem**: For **every** $n \ge 3$, **every** $lpha \in [-rac{1}{n-1}, rac{1}{n}]$ (covering the entire open AJR §6.1 APPT interval $[-rac{1}{n-1}, -rac{1}{n})$ resolved in `#488`), and **every** global unitary $U \in U(n^2)$, $\sigma = U ho_n(lpha) U^\dagger$ satisfies $2(n+1)\sigma - \sigma_A \otimes I_n \succeq 0$ directly:
+- **Unconditional All-Dimension Werner APPT Orbit Theorem**: For **every** $n \ge 3$, **every** $lpha \in [-rac{1}{n-1}, rac{1}{n}]$ (covering the entire open AJR §6.1 APPT interval $[-rac{1}{n-1}, -rac{1}{n})$ resolved in `#488`), and **every** global unitary $U \in U(n^2)$, $\sigma = U 
+ho_n(lpha) U^\dagger$ satisfies $2(n+1)\sigma - \sigma_A \otimes I_n \succeq 0$ directly:
   - For $n \ge 4$: $2(n+1)\lambda_{\min}(\sigma) \ge n \lambda_{\max}(\sigma) \ge \|\sigma_A\|_{\mathrm{op}}$ since $n^2 - 2n - 4 \ge 0$.
-  - For $n = 3$ ($lpha = -1/2$): $rac{21}{2}(8\sigma - \sigma_A \otimes I_3) = rac{15}{2} I_9 + (P_3)_A \otimes I_3 - 8 P_3 \succeq 0$ for every rank-3 projection $P_3$ (sharp global minimum `0` attained at $P_3 = |\Phi_2^+angle\langle \Phi_2^+| + |2,0angle\langle 2,0| + |2,1angle\langle 2,1|$, verified across 5,000 adversarial perturbations).
-  - For $n = 2$: $\sigma = (1-t)rac{1}{3}(I_4 - |u_0angle\langle u_0|) + t \sigma_{1/2}$, covered by our 6-line proof that $I_{mn} - |uangle\langle u| \in \mathcal{C}_{\mathrm{DPS}_2}(m,n)$ for all $m, n \ge 2$.
-- Also verified that full PPT-symmetric `DPS-2` (`ptA >= 0` and `ptB2 >= 0`) and `DPS-3` hold with `min_eig(ptA) == 0` on the nose at $lpha = -rac{1}{n-1}$ on $ho_n(lpha)$, and proved the 5-line star-submatrix inequality $W + W^{[\phi]} \otimes (I_n - |\phiangle\langle \phi|) \succeq 0$ ($\mathcal{K}_{\mathrm{star}}$) whose dual cone already spans $I_{mn} - |vangle\langle v| + 2 P_-$ (`err < 2e-5`) and where $X = (Y - rac{2}{5} P_\perp) Y (Y - rac{2}{5} P_\perp)$ ($Y = P_\perp \mathcal{L}_2(P_-) P_\perp$) achieves eigenvalue ratio $\ge 3.44 > 3$ across all tested $(m, n, r)$.
+  - For $n = 3$ ($lpha = -1/2$): $rac{21}{2}(8\sigma - \sigma_A \otimes I_3) = rac{15}{2} I_9 + (P_3)_A \otimes I_3 - 8 P_3 \succeq 0$ for every rank-3 projection $P_3$ (sharp global minimum `0` attained at $P_3 = |\Phi_2^+
+angle\langle \Phi_2^+| + |2,0
+angle\langle 2,0| + |2,1
+angle\langle 2,1|$, verified across 5,000 adversarial perturbations).
+  - For $n = 2$: $\sigma = (1-t)rac{1}{3}(I_4 - |u_0
+angle\langle u_0|) + t \sigma_{1/2}$, covered by our 6-line proof that $I_{mn} - |u
+angle\langle u| \in \mathcal{C}_{\mathrm{DPS}_2}(m,n)$ for all $m, n \ge 2$.
+- Also verified that full PPT-symmetric `DPS-2` (`ptA >= 0` and `ptB2 >= 0`) and `DPS-3` hold with `min_eig(ptA) == 0` on the nose at $lpha = -rac{1}{n-1}$ on $
+ho_n(lpha)$, and proved the 5-line star-submatrix inequality $W + W^{[\phi]} \otimes (I_n - |\phi
+angle\langle \phi|) \succeq 0$ ($\mathcal{K}_{\mathrm{star}}$) whose dual cone already spans $I_{mn} - |v
+angle\langle v| + 2 P_-$ (`err < 2e-5`) and where $X = (Y - rac{2}{5} P_\perp) Y (Y - rac{2}{5} P_\perp)$ ($Y = P_\perp \mathcal{L}_2(P_-) P_\perp$) achieves eigenvalue ratio $\ge 3.44 > 3$ across all tested $(m, n, r)$.
 
 ### 3. Immediate Next Action on Resume
-- Re-claim `appt-absolute-separability`, close the clean analytic proof of `IsTwoBoseExtendible` (both all-dimension Werner APPT global unitary orbits via explicit `X_0` + general `IsAbsolutelyPPT` if `K_star` / `Y` bound closes cleanly, plus $3 \otimes 3$ $ho_{\mathrm{Choi}}(20)$ non-extendibility), formalize in Lean 4, pass all CI/submission gates, and open Ready PR.
+- Re-claim `appt-absolute-separability`, close the clean analytic proof of `IsTwoBoseExtendible` (both all-dimension Werner APPT global unitary orbits via explicit `X_0` + general `IsAbsolutelyPPT` if `K_star` / `Y` bound closes cleanly, plus $3 \otimes 3$ $
+ho_{\mathrm{Choi}}(20)$ non-extendibility), formalize in Lean 4, pass all CI/submission gates, and open Ready PR.
