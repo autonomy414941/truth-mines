@@ -33,20 +33,27 @@ claimed as a headline result here. Specifically:
      of the published arbitrary-degree field-counting theorem
      `UnramifiedOutsideWith` in `statements/ClassGroupsAndFields.lean` (project 11)
      of `AndrewVSutherland/alpoge-anon-claude`.
-   * `HalvingFieldRankBound.lean` deduces the `2`-descent weak Mordell–Weil and
-     sub-logarithmic conductor-radical rank helper `elliptic_rank_le_rpow_conductor`
-     over `ℚ` via triples of degree-`≤ 6` subfields (settling Glas and Hochfilzer,
+   * `HalvingFieldRankBound.lean` deduces Mordell–Weil finite generation and the
+     `2`-descent sub-logarithmic conductor-radical rank helper
+     `elliptic_rank_le_rpow_conductor` (`rank W(ℚ) ≤ ε log rad(N_W) + C_ε`) over `ℚ`
+     via triples of degree-`≤ 6` subfields (settling Glas and Hochfilzer,
      `arXiv:2401.04759v1`, Conjecture 1.1 over `ℚ`; compare Goel,
      `hexagon:2612.01114v1`, Theorem A).
    * `DoublingArakelovDeterminant.lean` and `CanonicalHeightLowerBound.lean`
      provide self-contained internal proofs of uniform torsion finiteness over `ℚ`
      (known externally by Mazur's theorem and `TorsionConjecture` in
-     `alpoge-anon-claude`) and a polynomial-in-`|Δ|` canonical-height lower bound
-     (known externally via Szpiro / Hindry–Silverman and `LangSilvermanConjecture`
-     in `alpoge-anon-claude`).
+     `alpoge-anon-claude`) and Lang's logarithmic canonical-height lower bound
+     `c * logCurveHeight A B ≤ ellipticCanonicalHeight (shortWeierstrass A B) P`
+     on scaling-minimal short Weierstrass models (`IsScalingMinimal A B`, where
+     `logCurveHeight A B = log max(|A|³, B², 2)`) via threshold-selected
+     `4^(m + 1) × 4^(m + 1)` doubling Arakelov evaluation determinants (known
+     externally via Szpiro / Hindry–Silverman and `LangSilvermanConjecture` in
+     `alpoge-anon-claude`).
    * `UniformWeierstrassPoints.lean` combines these inputs with Euclidean sphere
-     packing to give the plane Weierstrass cubic case over `ℚ` of Glas and
-     Hochfilzer (`arXiv:2401.04759v1`), Proposition 1.4.
+     packing to bound rational points of projective height `H([x : y : 1]) ≤ B`
+     in `ℙ²(ℚ)` by `O_ε(B^ε)` across all smooth Weierstrass elliptic curves over
+     `ℚ` (the plane Weierstrass cubic case over `ℚ` of Glas and Hochfilzer,
+     `arXiv:2401.04759v1`, Proposition 1.4).
 2. **New degree-`1` del Pezzo Manin upper-exponent modules
    (`Model.lean`, `CurveDeterminant.lean`, `Balance.lean`, `DiagonalSurface.lean`,
    Apache-2.0)**:

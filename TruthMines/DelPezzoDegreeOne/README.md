@@ -73,11 +73,19 @@ logarithmic power $(\log B)^{\rho(X) - 1}$ and Peyre's constant open. Within thi
 complements [`CubicSurfaces.manin_upper`](../CubicSurfaces/Projective.lean) ($d = 3$) and
 [`DelPezzoDegreeTwo.manin_degree_two_upper`](../DelPezzoDegreeTwo/Balance.lean) ($d = 2$). Externally,
 Manin's conjecture is settled for toric del Pezzo surfaces of degrees $6 \le d \le 9$
-(Batyrev and Tschinkel, *J. Algebraic Geom.* **7** (1998)), and the upper bound $B^{1 + \varepsilon}$
-is known for smooth del Pezzo surfaces of degrees $d = 4, 5$ that admit a conic bundle structure
-([Browning and Sofos, *Math. Z.* **291** (2019)](https://arxiv.org/pdf/1609.09057);
-[Glas and Hochfilzer, Theorem 1.3](https://arxiv.org/pdf/2401.04759v1)), while unrestricted smooth del
-Pezzo surfaces of degrees $d = 4$ and $d = 5$ remain open in general.
+(Batyrev and Tschinkel, *J. Algebraic Geom.* **7** (1998)). In degrees $d \in \{4, 5\}$,
+[Browning and Sofos, *Math. Z.* **291** (2019)](https://arxiv.org/pdf/1609.09057) establish the exact
+order of magnitude $N_U(B) \asymp B (\log B)^{\rho(X) - 1}$ for smooth quartic del Pezzo surfaces with a
+conic bundle structure and $X(\mathbb Q) \ne \emptyset$, Manin's asymptotic is proved for split smooth
+quintic del Pezzo surfaces ([de la Bretèche, *Duke Math. J.* **113**(3) (2002)](https://doi.org/10.1215/S0012-7094-02-11332-5))
+and for several non-split quintic families admitting a conic bundle ([de la Bretèche and Fouvry,
+*J. Reine Angew. Math.* **576** (2004)](https://doi.org/10.1515/crll.2004.086);
+[Heath-Brown and Loughran, `arXiv:2506.02829`](https://arxiv.org/pdf/2506.02829)), and
+[Glas and Hochfilzer, Theorem 1.3](https://arxiv.org/pdf/2401.04759v1) establish
+$N_U(B) \ll_{X, \varepsilon} B^{1 + \varepsilon}$ whenever $X$ ($d \in \{4, 5\}$) admits a conic bundle
+over $\mathbb Q$, whereas smooth del Pezzo surfaces of degrees $d = 4$ and $d = 5$ without a
+$\mathbb Q$-conic bundle structure remain open in general (see [Glas and Hochfilzer, p. 2](https://arxiv.org/pdf/2401.04759v1)
+and [Heath-Brown and Loughran, §1](https://arxiv.org/pdf/2506.02829)).
 
 * **Prior unconditional bounds for smooth degree-$1$ del Pezzo surfaces:**
   Under the additional hypothesis that the sextic constant-term form $h(u, v)$ is separable,
@@ -105,11 +113,13 @@ Pezzo surfaces of degrees $d = 4$ and $d = 5$ remain open in general.
   see also [Goel, `hexagon:2612.01114v1`, Theorem A](https://hexagonmath.org/2612.01114v1)),
   fibrewise summation cannot go below $B^{2 + \varepsilon}$; reaching $B^{1 + \varepsilon}$ requires a
   two-dimensional weighted curve-determinant and weight-$1$ relative-Jacobian sieve across fibres.
-* **Singular Gorenstein degree-$1$ surfaces:**
+* **Singular non-Gorenstein degree-$1$ surfaces:**
   [Colpo, Derenthal, and Hwang (Dec 2026)](https://arxiv.org/pdf/2612.22699v1) establish an asymptotic
-  formula for a singular Gorenstein del Pezzo surface of degree $1$ and Fano index $2$ (singularity type
-  $K_5 + A_4$), noting on p. 1 that Manin's conjecture remained open in all smooth cases of degree at
-  most $3$ and for ADE-cases of degree $1$.
+  formula $N_{U, H}(B) = c B^2 + O_\varepsilon(B^{2 - 1/369 + \varepsilon})$ for a singular
+  non-Gorenstein del Pezzo surface of degree $1$ and Cartier (Gorenstein) index $2$ in
+  $\mathbb P(3, 2, 1, 1)$ with log-terminal singularities of type $K_5 + A_4$, noting on p. 1 that
+  Manin's conjecture remained open in all smooth cases of degree at most $3$ and for ADE-cases of
+  degree $1$.
 
 ## Proof outline and provenance
 
@@ -142,18 +152,26 @@ Pezzo surfaces of degrees $d = 4$ and $d = 5$ remain open in general.
      and [Goel, `hexagon:2612.01114v1`, Theorem A](https://hexagonmath.org/2612.01114v1)).
    * [`DoublingArakelovDeterminant.lean`](WeierstrassFibre/DoublingArakelovDeterminant.lean) and
      [`CanonicalHeightLowerBound.lean`](WeierstrassFibre/CanonicalHeightLowerBound.lean) give
-     self-contained internal proofs of uniform torsion finiteness and a polynomial-in-$|\Delta|$
-     canonical-height lower bound on non-torsion points, and
+     self-contained internal proofs of uniform torsion finiteness and Lang's logarithmic
+     canonical-height lower bound $c \cdot \operatorname{logCurveHeight}(A, B) \le \hat h(P)$ on
+     non-torsion points of scaling-minimal short Weierstrass models (`IsScalingMinimal A B`, where
+     $\operatorname{logCurveHeight}(A, B) = \log \max(|A|^3, B^2, 2)$) via threshold-selected
+     $4^{m + 1} \times 4^{m + 1}$ doubling Arakelov evaluation determinants, and
      [`UniformWeierstrassPoints.lean`](WeierstrassFibre/UniformWeierstrassPoints.lean) combines these
-     with Mordell–Weil sphere packing to obtain `weierstrass_uniform_rational_points_le` (the plane
-     Weierstrass cubic case over $\mathbb Q$ of [Glas and Hochfilzer, Proposition 1.4](https://arxiv.org/pdf/2401.04759v1)).
+     with Mordell–Weil sphere packing to obtain `weierstrass_uniform_rational_points_le`, bounding
+     rational points of projective height $H([x : y : 1]) \le B$ in $\mathbb P^2(\mathbb Q)$ by
+     $O_\varepsilon(B^\varepsilon)$ across all smooth Weierstrass elliptic curves over $\mathbb Q$ (the
+     plane Weierstrass cubic case over $\mathbb Q$ of [Glas and Hochfilzer, Proposition 1.4](https://arxiv.org/pdf/2401.04759v1)).
 3. **`(1, 2)`-weighted auxiliary curve determinants and `y = 0` branch locus bound
    ([`CurveDeterminant.lean`](CurveDeterminant.lean)).** Write $B = X^K$. Division-free elimination
    (`prime_curve_int_coeffs`) replaces any prime curve $p \in \mathbb Q[U, V]$ of total degree $\le d$
    having $> (2 d + 1)^2$ points with an integer-coefficient associate $P_{\mathrm{int}}$ of bounded
    height, and `curve_bound_dp1` splits on its $(1, 2)$-weighted degree $w = \operatorname{wdeg}_{1, 2}(P_{\mathrm{int}})$:
    * $w \le 1$ (`curve_wdeg_one_bound`): vertical lines $u / v = u_0 / v_0$, which by
-     `OffAccumulatingDP1` correspond to smooth Weierstrass fibres and are bounded by Step 2.
+     `OffAccumulatingDP1` correspond to smooth Weierstrass fibres of projective height
+     $H([x : y : 1]) \le c_{g, h} B^3$ and are bounded via `vertical_fibre_dp1_bound` (instantiating
+     Step 2 at exponent $\varepsilon / 3$, specialized at $\varepsilon = 1$ in `curve_wdeg_one_bound`
+     so $C_{\mathrm{fib}} X^K \le X^{K + 4}$ for $X \ge \lceil C_{\mathrm{fib}} \rceil + 1$).
    * $w \in \{2, 3\}$ (`curve_wdeg_two_three_bound`): curves $L(U) V - M(U) = 0$ ($\deg L \le 1$,
      $\deg M \le 3$), where substituting $x / v^2 = M(a) / L(a)$ into $y^2 = F(u, v, x)$ produces
      $w_y^2 = H(a)$ with $H \in \mathbb Q[T]$ non-square (by `OffAccumulatingDP1` when $w = 2$, and
@@ -167,25 +185,30 @@ Pezzo surfaces of degrees $d = 4$ and $d = 5$ remain open in general.
      weight-$\le 3$ factors) bounds the $y = 0$ branch locus $x^3 + g(u, v)\, x + h(u, v) = 0$ by
      $O_{g, h, \varepsilon}(B^{1 + \varepsilon})$ (`branch_locus_dp1_bound`, combined with the $y \ne 0$
      charts in [`Balance.lean`](Balance.lean)).
-4. **Weight-$1$ placewise rescaling and three ordinary logarithmic relative-Jacobian charts
+4. **Weight-$1$ placewise rescaling and three rational logarithmic relative-Jacobian charts
    ([`Balance.lean`](Balance.lean)).** Iterating the second-moment residue-class selector
    ([`PlaneCurveSieve.lean`](../Core/NumberTheory/SurfaceSieve/PlaneCurveSieve.lean)) across
-   $n = r + 1$ primes in $(X^\ell, X^{\ell + 1}]$ ($\ell = b_{r + 1} + 2 r + 19$, $K = r \ell$,
-   $m = 6(r + 1)$) produces algebraically independent generic pairs $(a_i, b_i) = (u_i/v_i, x_i/v_i^2)$
-   in the ultrafield limit, with $c_i^2 = b_i^3 + g(a_i, 1)\, b_i + h(a_i, 1)$ ($c_i = y_i / v_i^3$).
-   Applying the [relative Jacobian theorem](../Core/NumberTheory/Vojta/Unbounded/RelativeJacobian.lean)
+   $n = r + 1$ primes in $(X^\ell, X^{\ell + 1}]$ ($\ell = \operatorname{widthDP1}(r) = \operatorname{budget}(r + 1) + r + 9$,
+   $K = r \ell$, $m = 6(r + 1)$) produces algebraically independent generic pairs
+   $(a_i, b_i) = (u_i/v_i, x_i/v_i^2)$ in the ultrafield limit, with
+   $c_i^2 = b_i^3 + g(a_i, 1)\, b_i + h(a_i, 1)$ ($c_i = y_i / v_i^3$). Applying the
+   [relative Jacobian theorem](../Core/NumberTheory/Vojta/Unbounded/RelativeJacobian.lean)
    ([`Core/NOTICE`](../Core/NOTICE)) via
    [`ShearedJacobian.lean`](../Core/NumberTheory/SurfaceSieve/ShearedJacobian.lean) relative to the
-   invariant differential $\omega_i = (da_i \wedge db_i) / c_i$, the three ordinary logarithmic
-   coordinate pairs $(b_i, c_i)$, $(a_i, c_i)$, and $(a_i^3 / c_i, b_i^{3/2} / c_i)$ (realized
-   polynomially on a $\sqrt{b_i}$ quadratic cover via the $(1, 1, 2)$-weighted Euler identity
-   $a_i F_u + F_v + 2 b_i F_x = 6 c_i^2$) have relative Jacobians proportional to $F_u$, $F_x$, and
-   $F_v$. Rescaling placewise by the **weight-$1$** coordinate ratio $t = v_i / v_{\text{base}}$
-   (with $|v_{\text{base}}|_v = \max(|u_{\text{base}}|_v, |v_{\text{base}}|_v, |x_{\text{base}}|_v^{1/2})$)
-   places $(t a_i, t, t^2 b_i)$ on the weighted unit sphere, keeps $|t^3 c_i|_v \le 1$ at all finite
-   places, and scales $(t^5 F_u, t^5 F_v, t^4 F_x)$ so the weighted Nullstellensatz
-   ([`weighted_partials_lower`](Model.lean)) prevents extra height loss while each selected prime
-   contributes $\log q_k \ge \ell \log X$ against the weight-$1$ base budget $K \log X = r \ell \log X$.
+   invariant differential $\omega_i = (da_i \wedge db_i) / c_i$, the three rational logarithmic
+   coordinate pairs $(b_i, c_i)$, $(a_i^3 / c_i, b_i^3 / c_i^2)$, and $(a_i, c_i)$ (`ordinaryDP1`) have
+   relative Jacobians $-F_0 / (2 b_i c_i)$, $3 F_1 / (2 a_i b_i c_i)$, and $F_2 / (2 a_i c_i)$
+   (`ratioDP1`) via the $(1, 1, 2)$-weighted Euler identity $a_i F_0 + F_1 + 2 b_i F_2 = 6 c_i^2$
+   (`weighted_euler_branchPoly`). Rescaling placewise by `normalize_weighted_dp1` ($t = v_i$ at finite
+   places, and $t = v_i / M$ at the archimedean place with
+   $M = \max(|u_i|, |v_i|, \lfloor\sqrt{|x_i|}\rfloor + 1) \le 2 X^K$) places
+   $(A, D, B_2) = (t a_i, t, t^2 b_i)$ inside `UnitBox v` with at least one coordinate $\ge 1$ at finite
+   places and $\ge 1/4$ at $\infty$, keeps $|t^3 c_i|_v \le 1$ at all finite places, and scales each
+   relative Jacobian with **weight-$1$** numerator factor $t^1$ ($\log|t|_v \ge \log|v_i|_v - \operatorname{arch}_v(K \log X + \log 2)$)
+   while [`smoothDP1_loss`](Model.lean) lower-bounds $\max(|t^5 F_0|_v, |t^5 F_1|_v, |t^4 F_2|_v)$ via
+   the homogeneous Nullstellensatz. Across $m = 6(r + 1)$ samples and $n = r + 1$ primes of width
+   $\ell$, the congruence gain $(m - 2) n \ell = (6 r^2 + 10 r + 4) \ell$ strictly exceeds the total
+   cost $(6 r^2 + 10 r) \ell + 2$, contradicting the product formula for large $X$.
 
 The target `lake build TruthMines.DelPezzoDegreeOne.DiagonalSurface` compiles all modules and theorems
 in `TruthMines/DelPezzoDegreeOne/`.

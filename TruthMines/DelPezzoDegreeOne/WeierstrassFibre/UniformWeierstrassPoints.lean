@@ -10,11 +10,12 @@ licensed under the Apache License, Version 2.0.
 Internal helper module for `TruthMines.DelPezzoDegreeOne`: combines `HalvingFieldRankBound`,
 `DoublingArakelovDeterminant`, `CanonicalHeightLowerBound`, and Mordell–Weil lattice ball packing
 (`TruthMines.Core.NumberTheory.Transcendence.Packing`) to obtain the curve-uniform rational point
-bound `weierstrass_uniform_rational_points_le` (`O_ε(B^ε)` points of projective `x`-height `≤ B`
-across all smooth Weierstrass elliptic curves over `ℚ`; compare Glas and Hochfilzer,
-`arXiv:2401.04759v1`, Proposition 1.4, together with `ClassGroupsAndFields` in
-`AndrewVSutherland/alpoge-anon-claude` and Goel, `hexagon:2612.01114v1`). Used exclusively to
-bound smooth vertical (`w = 1`) anticanonical elliptic fibres in `CurveDeterminant.lean`.
+bound `weierstrass_uniform_rational_points_le` (`O_ε(B^ε)` points of projective height
+`H([x : y : 1]) ≤ B` in `ℙ²(ℚ)`, with `0` assigned projective height `1`, across all smooth
+Weierstrass elliptic curves over `ℚ`; compare Glas and Hochfilzer, `arXiv:2401.04759v1`,
+Proposition 1.4, together with `ClassGroupsAndFields` in `AndrewVSutherland/alpoge-anon-claude`
+and Goel, `hexagon:2612.01114v1`). Used exclusively to bound smooth vertical (`w = 1`)
+anticanonical elliptic fibres in `CurveDeterminant.lean`.
 -/
 
 import Mathlib.Analysis.InnerProductSpace.Basic
@@ -1930,7 +1931,7 @@ lemma weierstrass_uniform_rational_points_le {ε : ℝ} (hε : 0 < ε) :
   have hK₁_pos : 0 < K₁ := by dsimp only [K₁]; positivity
   let η : ℝ := (ε / 2) / K₁
   have hη_pos : 0 < η := div_pos (half_pos hε) hK₁_pos
-  obtain ⟨_, C_rank, _, hC_rank_pos, h_rank_all⟩ := elliptic_rank_le_rpow_conductor hη_pos
+  obtain ⟨C_rank, hC_rank_pos, h_rank_all⟩ := elliptic_rank_le_rpow_conductor hη_pos
   have hlog2_pos : 0 < Real.log 2 := Real.log_pos one_lt_two
   let K₂ : ℝ := C_R / (c_lang * Real.log 2) + 1
   have hK₂_pos : 0 < K₂ := by dsimp only [K₂]; positivity
@@ -1979,7 +1980,7 @@ lemma weierstrass_uniform_rational_points_le {ε : ℝ} (hε : 0 < ε) :
       have hdiff_Q := (abs_le.mp (h_diff A B_min hΔ (eqv P))).2
       dsimp only [R, C_R]
       nlinarith [hC_diff_pos]
-    obtain ⟨hFG, _, _, hrank_E⟩ := h_rank_all E_min
+    obtain ⟨hFG, hrank_E⟩ := h_rank_all E_min
     haveI : AddGroup.FG E_min.toAffine.Point := hFG
     obtain ⟨_, hch0, hchnn, hchpara, _⟩ := ellipticCanonicalHeight_properties E_min
     have hpack := mordell_weil_canonicalHeight_card_bound

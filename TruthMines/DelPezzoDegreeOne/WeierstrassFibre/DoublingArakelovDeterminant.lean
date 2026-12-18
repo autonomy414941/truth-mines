@@ -11,7 +11,7 @@ licensed under the Apache License, Version 2.0.
 This internal engine module establishes the archimedean and `p`-adic doubling-polynomial and
 Arakelov determinant estimates on integral short Weierstrass elliptic curves
 `shortWeierstrass A B` (`y² = x³ + A x + B`, `4 A³ + 27 B² ≠ 0`) used by
-`CanonicalHeightLowerBound.lean` and `UniformEllipticAndDelPezzoOne.lean`:
+`CanonicalHeightLowerBound.lean` and `UniformWeierstrassPoints.lean`:
 
 1. **Curve-Uniform Canonical vs. Naive Height Comparison**
    (`shortWeierstrass_canonicalHeight_sub_naiveHeight_le`):

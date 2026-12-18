@@ -10,9 +10,9 @@ licensed under the Apache License, Version 2.0.
 # Unramified `2`-Descent Halving Fields and Sub-Logarithmic Elliptic Rank Helper over `ℚ`
 
 Internal helper module for `TruthMines.DelPezzoDegreeOne` (used by `UniformWeierstrassPoints.lean`)
-establishing the `2`-descent rank and weak Mordell–Weil bound `elliptic_rank_le_rpow_conductor`
-over `ℚ` from the bounded-degree unramified field-counting input
-`UnramifiedFieldCount.card_subfields_unramified_outside_le_rpow` (derived from
+establishing Mordell–Weil finite generation and the `2`-descent sub-logarithmic conductor-radical
+rank bound `elliptic_rank_le_rpow_conductor` over `ℚ` from the bounded-degree unramified
+field-counting input `UnramifiedFieldCount.card_subfields_unramified_outside_le_rpow` (derived from
 `statements/ClassGroupsAndFields.lean`, project 11 of `AndrewVSutherland/alpoge-anon-claude`,
 Apache-2.0). Externally, sub-logarithmic elliptic rank growth `rank E(ℚ) = o(log N_E)` was studied
 conditionally under GRH/BSD by Mestre (1986), Brumer (1992; proved unconditionally in positive
@@ -41,13 +41,13 @@ number fields building on `ClassGroupsAndFields`:
    non-`2`-torsion kernel element via polynomial interpolation over `ℚ` to show each fibre over the
    subfield triple meets at most `4` cosets of `2 E(ℚ)`.
 3. **Unconditional Mordell–Weil Theorem & Sub-Logarithmic Rank Growth (`o(log rad(N_W))`)**:
-   Combines the finite `2`-descent cover with `UnramifiedFieldCount.card_subfields_unramified_outside_le_rpow`,
-   Néron–Tate canonical height descent (`SingleFold.QuadraticLimit`, `SingleFold.HeightDescent`),
-   and `Module.finrank ℤ` torsion-quotient invariance to establish unconditionally for every
-   `W : WeierstrassCurve ℚ` (`[W.IsElliptic]`):
-   - `AddGroup.FG W.toAffine.Point`,
-   - `((doubleRange W.toAffine.Point).index : ℝ) ≤ C₁ * (ellipticConductorRadical W : ℝ) ^ ε`,
-   - `(Module.finrank ℤ W.toAffine.Point : ℝ) ≤ ε * Real.log (ellipticConductorRadical W : ℝ) + C₂`.
+   Combines the finite `2`-descent cover (`|W(ℚ) / 2 W(ℚ)| ≪_ε rad(N_W)^ε`) with
+   `UnramifiedFieldCount.card_subfields_unramified_outside_le_rpow`, Néron–Tate canonical height
+   descent (`SingleFold.QuadraticLimit`, `SingleFold.HeightDescent`), and `Module.finrank ℤ`
+   torsion-quotient invariance to establish unconditionally for every `W : WeierstrassCurve ℚ`
+   (`[W.IsElliptic]`):
+   - `AddGroup.FG W.toAffine.Point`, and
+   - `(Module.finrank ℤ W.toAffine.Point : ℝ) ≤ ε * Real.log (ellipticConductorRadical W : ℝ) + C`.
 -/
 
 import Mathlib.AlgebraicGeometry.EllipticCurve.NormalForms
@@ -2723,36 +2723,29 @@ Glas–Hochfilzer `arXiv:2401.04759v1` Conjecture 1.1 over `ℚ` from
 `UnramifiedFieldCount.card_subfields_unramified_outside_le_rpow` via `ClassGroupsAndFields` in
 `AndrewVSutherland/alpoge-anon-claude`; compare also Goel `hexagon:2612.01114v1`, Theorem A, and
 for GRH-conditional context Mestre 1986, Brumer 1992, and Heath-Brown 1998):
-For every `ε > 0`, there exist constants `C₁ > 0` and `C₂ > 0` depending only on `ε` such that for
-every elliptic curve `W : WeierstrassCurve ℚ` (`[W.IsElliptic]`):
+For every `ε > 0`, there exists a constant `C > 0` depending only on `ε` such that for every
+elliptic curve `W : WeierstrassCurve ℚ` (`[W.IsElliptic]`):
 1. The Mordell–Weil group `W.toAffine.Point` is finitely generated (`AddGroup.FG W.toAffine.Point`);
-2. `1 ≤ ellipticConductorRadical W` and the `2`-descent quotient size `|W(ℚ) / 2 W(ℚ)|` satisfies
-   `((doubleRange W.toAffine.Point).index : ℝ) ≤ C₁ * (ellipticConductorRadical W : ℝ) ^ ε`;
-3. The Mordell–Weil rank `Module.finrank ℤ W.toAffine.Point` satisfies
-   `(Module.finrank ℤ W.toAffine.Point : ℝ) ≤ ε * Real.log (ellipticConductorRadical W : ℝ) + C₂`
+2. The Mordell–Weil rank `Module.finrank ℤ W.toAffine.Point` satisfies
+   `(Module.finrank ℤ W.toAffine.Point : ℝ) ≤ ε * Real.log (ellipticConductorRadical W : ℝ) + C`
    (in particular `rank W(ℚ) = o(log rad(N_W)) = o(log N_W)`). -/
 lemma elliptic_rank_le_rpow_conductor {ε : ℝ} (hε : 0 < ε) :
-    ∃ C₁ C₂ : ℝ, 0 < C₁ ∧ 0 < C₂ ∧
+    ∃ C : ℝ, 0 < C ∧
       ∀ (W : WeierstrassCurve ℚ) [W.IsElliptic],
         AddGroup.FG W.toAffine.Point ∧
-        1 ≤ ellipticConductorRadical W ∧
-        ((SingleFold.AbstractRank.doubleRange W.toAffine.Point).index : ℝ) ≤
-          C₁ * (ellipticConductorRadical W : ℝ) ^ ε ∧
         (Module.finrank ℤ W.toAffine.Point : ℝ) ≤
-          ε * Real.log (ellipticConductorRadical W : ℝ) + C₂ := by
+          ε * Real.log (ellipticConductorRadical W : ℝ) + C := by
   have hlog2_pos : 0 < Real.log 2 := Real.log_pos one_lt_two
-  let η : ℝ := min ε (ε * Real.log 2)
-  have hη_pos : 0 < η := lt_min hε (mul_pos hε hlog2_pos)
-  obtain ⟨C₁, hC₁_pos, hcover₁⟩ := shortWeierstrass_exists_cover_card_le hε
+  let η : ℝ := ε * Real.log 2
+  have hη_pos : 0 < η := mul_pos hε hlog2_pos
   obtain ⟨C_η, hC_η_pos, hcover_η⟩ := shortWeierstrass_exists_cover_card_le hη_pos
-  let C₂ : ℝ := |Real.log C_η| / Real.log 2 + 1
-  have hC₂_pos : 0 < C₂ := by dsimp only [C₂]; positivity
-  refine ⟨C₁, C₂, hC₁_pos, hC₂_pos, fun W _ => ?_⟩
+  let C : ℝ := |Real.log C_η| / Real.log 2 + 1
+  have hC_pos : 0 < C := by dsimp only [C]; positivity
+  refine ⟨C, hC_pos, fun W _ => ?_⟩
   obtain ⟨A, B, C_var, hΔ, hmin, hC_var⟩ := exists_scalingMinimal_shortWeierstrass W
   letI : (shortWeierstrass A B).IsElliptic := shortWeierstrass_isElliptic hΔ
   let eqv : W.toAffine.Point ≃+ (shortWeierstrass A B).toAffine.Point :=
     (varChangePointEquiv W C_var).trans (by rw [hC_var])
-  obtain ⟨F₁, hF₁_cov, hF₁_card⟩ := hcover₁ A B hΔ hmin
   obtain ⟨F_η, hF_η_cov, hF_η_card⟩ := hcover_η A B hΔ hmin
   have hcond_congr : ∀ (W₁ W₂ : WeierstrassCurve ℚ) [W₁.IsElliptic] [W₂.IsElliptic],
       W₁ = W₂ → ellipticConductorRadical W₁ = ellipticConductorRadical W₂ := by
@@ -2760,11 +2753,11 @@ lemma elliptic_rank_le_rpow_conductor {ε : ℝ} (hε : 0 < ε) :
   have hN_eq : ellipticConductorRadical (shortWeierstrass A B) = ellipticConductorRadical W := by
     rw [hcond_congr (shortWeierstrass A B) (C_var • W) hC_var.symm, ellipticConductorRadical_smul]
   have hN_pos : 1 ≤ ellipticConductorRadical W := ellipticConductorRadical_pos W
-  -- Transfer finite mod-2 cover F₁ back to W.toAffine.Point for Mordell-Weil finite generation:
-  let F_W : Finset W.toAffine.Point := F₁.image eqv.symm
+  -- Transfer finite mod-2 cover F_η back to W.toAffine.Point for Mordell-Weil finite generation:
+  let F_W : Finset W.toAffine.Point := F_η.image eqv.symm
   have hF_W_cov : ∀ P : W.toAffine.Point, ∃ R ∈ F_W, ∃ Q, P = R + (2 : ℕ) • Q := by
     intro P
-    obtain ⟨R', hR', Q', hPQ'⟩ := hF₁_cov (eqv P)
+    obtain ⟨R', hR', Q', hPQ'⟩ := hF_η_cov (eqv P)
     refine ⟨eqv.symm R', Finset.mem_image.mpr ⟨R', hR', rfl⟩, eqv.symm Q', ?_⟩
     apply eqv.injective
     simp [map_add, map_nsmul, hPQ']
@@ -2775,15 +2768,9 @@ lemma elliptic_rank_le_rpow_conductor {ε : ℝ} (hε : 0 < ε) :
   have hidx_eq : (SingleFold.AbstractRank.doubleRange W.toAffine.Point).index =
       (SingleFold.AbstractRank.doubleRange (shortWeierstrass A B).toAffine.Point).index :=
     SingleFold.AbstractRank.doubleRange_index_equiv eqv
-  have hidx_le₁ :
-      ((SingleFold.AbstractRank.doubleRange W.toAffine.Point).index : ℝ) ≤
-        C₁ * (ellipticConductorRadical W : ℝ) ^ ε := by
-    rw [hidx_eq, ← hN_eq]
-    have hnat := SingleFold.AbstractRank.index_le_of_cover _ F₁ hF₁_cov
-    exact (Nat.cast_le.mpr hnat).trans hF₁_card
   have hrank_le :
       (Module.finrank ℤ W.toAffine.Point : ℝ) ≤
-        ε * Real.log (ellipticConductorRadical W : ℝ) + C₂ := by
+        ε * Real.log (ellipticConductorRadical W : ℝ) + C := by
     have hpow_nat : 2 ^ Module.finrank ℤ W.toAffine.Point ≤ F_η.card := by
       calc 2 ^ Module.finrank ℤ W.toAffine.Point
           ≤ (SingleFold.AbstractRank.doubleRange W.toAffine.Point).index :=
@@ -2799,22 +2786,16 @@ lemma elliptic_rank_le_rpow_conductor {ε : ℝ} (hε : 0 < ε) :
     have hlog_le := Real.log_le_log (by positivity) hpow_R
     rw [Real.log_pow, Real.log_mul hC_η_pos.ne' (Real.rpow_pos_of_pos hN_posR η).ne',
       Real.log_rpow hN_posR] at hlog_le
-    have hη_le : η ≤ ε * Real.log 2 := min_le_right _ _
-    have hlogN_nn : 0 ≤ Real.log (ellipticConductorRadical W : ℝ) :=
-      Real.log_nonneg (by exact_mod_cast hN_pos)
     have hlogC_le : Real.log C_η ≤ |Real.log C_η| := le_abs_self _
     have hmul_le : (Module.finrank ℤ W.toAffine.Point : ℝ) * Real.log 2 ≤
-        (ε * Real.log (ellipticConductorRadical W : ℝ) + C₂) * Real.log 2 := by
-      dsimp only [C₂]
+        (ε * Real.log (ellipticConductorRadical W : ℝ) + C) * Real.log 2 := by
+      dsimp only [C, η]
       have hcancel : (|Real.log C_η| / Real.log 2 + 1) * Real.log 2 =
           |Real.log C_η| + Real.log 2 := by
         field_simp
       rw [add_mul, hcancel]
-      have h1 : η * Real.log (ellipticConductorRadical W : ℝ) ≤
-          (ε * Real.log 2) * Real.log (ellipticConductorRadical W : ℝ) :=
-        mul_le_mul_of_nonneg_right hη_le hlogN_nn
       linarith
     exact le_of_mul_le_mul_right hmul_le hlog2_pos
-  exact ⟨hFG, hN_pos, hidx_le₁, hrank_le⟩
+  exact ⟨hFG, hrank_le⟩
 
 end TruthMines.DelPezzoDegreeOne.WeierstrassFibre
