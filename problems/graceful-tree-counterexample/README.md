@@ -1,6 +1,6 @@
 # Ringel–Kotzig Graceful Tree Conjecture (Counterexample Search)
 
-Status: open
+Status: parked
 
 - Target: settle the graceful tree conjecture negatively by exhibiting one finite tree with no graceful labeling (verified UNSAT certificate), or record exact coverage ruling out the targeted hard families. A graceful labeling of a tree with `m` edges is a bijection `f : V -> {0..m}` whose edge differences `|f(u)-f(v)|` are exactly `{1..m}`.
 - External status [argument]: verified for all trees on `n <= 35` vertices (Aldred–McKay 27 in 1998; Horton 29 in 2003; Fang 2010, arXiv:1003.3045; unpublished claim to 39). Proved for paths, caterpillars, spiders, trees of diameter `<= 5`, and other structured families. An unrefereed December 2026 claim covers large trees with no effective bound, leaving mid-size trees as the blind spot. In-repo `GracefulSupertreeLeafCompression` treats supertree span bounds, not the existence question for a single tree. Prior-art re-checked this turn (registries + literature, 2026-12-17): no census bound beyond Fang's 35 and no competing graceful-count attack found.
