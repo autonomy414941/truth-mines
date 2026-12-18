@@ -5,30 +5,35 @@ import TruthMines.HigherMahlerMeasure.CircleFourierVariance
 import TruthMines.HigherMahlerMeasure.OuterDilogBound
 
 /-!
-# Sharp Unit-Endpoint Lower Bounds and Unconditional Improvements to Lalín–Sinha (2011)
+# Improved Lower and Upper Bounds on Non-Reciprocal Even Higher Mahler Measures
 
 This module combines the Parseval–Blaschke variance decomposition (`CircleFourierVariance`) and the
-`H^2(𝔻)` outer-polynomial dilogarithm inequality (`OuterDilogBound`) to prove unconditional
-improvements to Lemma 16, Theorem 4, and Remark 17 of M. N. Lalín and K. Sinha, *Higher Mahler
-measure for cyclotomic polynomials and Lehmer's question*, Ramanujan J. **26** (2011), 257–294:
+`H^2(𝔻)` outer-polynomial dilogarithm inequality (`OuterDilogBound`) to narrow the open range for
+the infimum of the 2-higher Mahler measure over non-monomial non-reciprocal integer polynomials
+studied by M. N. Lalín and K. Sinha, *Higher Mahler measure for cyclotomic polynomials and
+Lehmer's question*, Ramanujan J. **26** (2011), 257–294 (DOI `10.1007/s11139-010-9278-6`):
 
-1. **Sharp unit-endpoint 2-higher Mahler theorem (`cStar_le_higherMahlerMeasure_two`,
-   `isLeast_unitEndpoint_higherMahlerMeasure_two`)**: every complex polynomial `p : ℂ[X]` with
+1. **Improved lower constant for the non-reciprocal branch of Lemma 16 and Theorem 4
+   (`cStar_le_intHigherMahlerMeasure_two`, `pi_sq_div_48_lt_intHigherMahlerMeasure_two`,
+   `cStar_pow_le_intHigherMahlerMeasure_even`)**: every complex polynomial `p : ℂ[X]` with
    `1 ≤ p.natDegree`, `1 ≤ ‖p.leadingCoeff‖`, and `1 ≤ ‖p.coeff 0‖` satisfies
-   `cStar + (p.logMahlerMeasure + log sStar)^2 ≤ higherMahlerMeasure 2 p`, with sharp minimum
-   `cStar ≈ 0.252490706 > π^2 / 48 ≈ 0.205616758` attained at
-   `extremalUnitEndpointPoly = (X + C (sStar⁻¹)) * (X - C sStar)`.
-2. **Unconditional improvement of Lemma 16 and Theorem 4 (`cStar_le_intHigherMahlerMeasure_two`,
-   `cStar_pow_le_intHigherMahlerMeasure_even`)**: every non-monomial integer polynomial `P : ℤ[X]`
-   (and in particular every non-monomial non-reciprocal `P : ℤ[X]`, without assuming that its roots
-   avoid the unit circle `‖α_j‖ = 1`) satisfies `cStar ≤ intHigherMahlerMeasure 2 P`,
+   `cStar + (p.logMahlerMeasure + log sStar)^2 ≤ higherMahlerMeasure 2 p`, where `sStar ∈ (0, 1)`
+   is the root of `s^4 + s - 1 = 0` and
+   `cStar = (log sStar)^2 + (1 / 2) * Li_2(sStar^4) ≈ 0.252490706 > π^2 / 48 ≈ 0.205616758`.
+   Factoring out `X^r` yields `cStar ≤ intHigherMahlerMeasure 2 P`,
    `π^2 / 48 < intHigherMahlerMeasure 2 P`, and `cStar ^ h ≤ intHigherMahlerMeasure (2 * h) P`
-   for all `1 ≤ h`.
-3. **Unconditional improvement of Remark 17 (`intHigherMahlerMeasure_two_X_sq_sub_X_sub_one`,
+   (`1 ≤ h`) for every non-monomial `P : ℤ[X]`. Because Lalín and Sinha's Theorem 4 (p. 259)
+   already establishes the larger bound `(π^2 / 12)^h` for reciprocal non-monomial `P : ℤ[X]` and
+   `(π^2 / 48)^h` (via Lemma 16, pp. 266–267) for non-reciprocal non-monomial `P : ℤ[X]`, this
+   raises the constant in the non-reciprocal branch from `π^2 / 48` to `cStar`. The constant
+   `cStar` is not known to be sharp over `ℤ[X]`.
+2. **Upper-bound example below the polynomial of Remark 17 (`intHigherMahlerMeasure_two_X_sq_sub_X_sub_one`,
    `intHigherMahlerMeasure_two_X_sq_sub_X_sub_one_lt_X_cube_add_X_add_one`)**: the non-monomial
    non-reciprocal polynomial `X^2 - X - 1 : ℤ[X]` satisfies
    `intHigherMahlerMeasure 2 (X^2 - X - 1) = (log φ)^2 + (1 / 2) * Li_2(φ⁻⁴) < 309 / 1000 <
-   314 / 1000 < intHigherMahlerMeasure 2 (X^3 + X + 1)`.
+   314 / 1000 < intHigherMahlerMeasure 2 (X^3 + X + 1)`, giving an upper bound on the
+   non-reciprocal integer infimum strictly below the value for `X^3 + X + 1` reported in Remark 17
+   (p. 267) and narrowing that open infimum to `[cStar, m_2(X^2 - X - 1)]`.
 -/
 
 set_option autoImplicit false
@@ -37,10 +42,10 @@ namespace TruthMines.HigherMahlerMeasure
 
 open Polynomial Real Finset
 
-/-! ## Section 1: Sharp unit-endpoint lower bound on `ℂ[X]` -/
+/-! ## Section 1: Lower bound on `m_2(p)` for complex polynomials with endpoint norms at least `1` -/
 
-/-- **Quantitative unit-endpoint 2-higher Mahler lower bound**: every `p : ℂ[X]` of positive
-degree with `1 ≤ ‖p.leadingCoeff‖` and `1 ≤ ‖p.coeff 0‖` satisfies
+/-- **Quantitative lower bound on `m_2(p)` for complex polynomials with endpoint norms at least `1`**:
+every `p : ℂ[X]` of positive degree with `1 ≤ ‖p.leadingCoeff‖` and `1 ≤ ‖p.coeff 0‖` satisfies
 `c_* + (m_1(p) + log s_*)^2 ≤ m_2(p)`. -/
 theorem cStar_add_sq_le_higherMahlerMeasure_two {p : ℂ[X]}
     (hd : 1 ≤ p.natDegree) (hlead : 1 ≤ ‖p.leadingCoeff‖) (hconst : 1 ≤ ‖p.coeff 0‖) :
@@ -102,107 +107,14 @@ theorem cStar_add_sq_le_higherMahlerMeasure_two {p : ℂ[X]}
     linarith
   exact (cStar_add_sq_le_mahlerDilogEnvelope hlogM_nonneg).trans henv
 
-/-- **Unit-endpoint 2-higher Mahler lower bound**: every `p : ℂ[X]` of positive degree with
-`1 ≤ ‖p.leadingCoeff‖` and `1 ≤ ‖p.coeff 0‖` satisfies `c_* ≤ m_2(p)`. -/
+/-- **Lower bound on `m_2(p)` for complex polynomials with endpoint norms at least `1`**: every
+`p : ℂ[X]` of positive degree with `1 ≤ ‖p.leadingCoeff‖` and `1 ≤ ‖p.coeff 0‖` satisfies
+`c_* ≤ m_2(p)`. -/
 theorem cStar_le_higherMahlerMeasure_two {p : ℂ[X]}
     (hd : 1 ≤ p.natDegree) (hlead : 1 ≤ ‖p.leadingCoeff‖) (hconst : 1 ≤ ‖p.coeff 0‖) :
     cStar ≤ higherMahlerMeasure 2 p := by
   linarith [cStar_add_sq_le_higherMahlerMeasure_two hd hlead hconst,
     sq_nonneg (p.logMahlerMeasure + Real.log sStar)]
-
-private lemma realDilog_strictMono {x y : ℝ} (hx0 : 0 ≤ x) (hxy : x < y) (hy1 : y ≤ 1) :
-    realDilog x < realDilog y := by
-  have hy0 : 0 ≤ y := hx0.trans hxy.le
-  have hsx := summable_realDilog_term (by rw [abs_of_nonneg hx0]; exact hxy.le.trans hy1)
-  have hsy := summable_realDilog_term (by rw [abs_of_nonneg hy0]; exact hy1)
-  rw [realDilog, realDilog, hsx.tsum_eq_zero_add, hsy.tsum_eq_zero_add]
-  have h0x : x ^ (0 + 1) / (((0 : ℕ) + 1 : ℝ) ^ 2) = x := by norm_num
-  have h0y : y ^ (0 + 1) / (((0 : ℕ) + 1 : ℝ) ^ 2) = y := by norm_num
-  rw [h0x, h0y]
-  have htail := ((summable_nat_add_iff 1).2 hsx).tsum_le_tsum
-    (fun k ↦ div_le_div_of_nonneg_right (pow_le_pow_left₀ hx0 hxy.le (k + 2)) (sq_nonneg _))
-    ((summable_nat_add_iff 1).2 hsy)
-  linarith
-
-/-- **Equality rigidity for the unit-endpoint 2-higher Mahler lower bound**: if `p : ℂ[X]` has
-`1 ≤ p.natDegree`, `1 ≤ ‖p.leadingCoeff‖`, `1 ≤ ‖p.coeff 0‖`, and `m_2(p) = c_*`, then
-`p.mahlerMeasure = s_*⁻¹`, `‖p.leadingCoeff‖ = 1`, `‖p.coeff 0‖ = 1`, and the reflected inner
-roots of `p` form a pure binomial outer polynomial `1 + c_d X^d` with `‖c_d‖ = s_*^2`. -/
-theorem higherMahlerMeasure_two_eq_cStar_rigidity {p : ℂ[X]}
-    (hd : 1 ≤ p.natDegree) (hlead : 1 ≤ ‖p.leadingCoeff‖) (hconst : 1 ≤ ‖p.coeff 0‖)
-    (heq : higherMahlerMeasure 2 p = cStar) :
-    p.mahlerMeasure = sStar⁻¹ ∧ ‖p.leadingCoeff‖ = 1 ∧ ‖p.coeff 0‖ = 1 ∧
-      outerPoly p.natDegree (fun j ↦ diskRoot (polyRoots p j)) =
-        1 + C ((outerPoly p.natDegree (fun j ↦ diskRoot (polyRoots p j))).coeff p.natDegree) *
-          X ^ p.natDegree := by
-  have hp : p ≠ 0 := fun h0 ↦ by simp [h0] at hd
-  have hcoerc := cStar_add_sq_le_higherMahlerMeasure_two hd hlead hconst
-  have hsq0 : (p.logMahlerMeasure + Real.log sStar) ^ 2 ≤ 0 := by linarith
-  have hlogM_eq : p.logMahlerMeasure = -Real.log sStar := by
-    have h0 : p.logMahlerMeasure + Real.log sStar = 0 :=
-      sq_eq_zero_iff.mp (le_antisymm hsq0 (sq_nonneg _))
-    linarith
-  have hM_pos : 0 < p.mahlerMeasure := Polynomial.mahlerMeasure_pos_of_ne_zero hp
-  have hM_eq : p.mahlerMeasure = sStar⁻¹ := by
-    rw [← Real.exp_log hM_pos, ← Polynomial.logMahlerMeasure_eq_log_MahlerMeasure,
-      hlogM_eq, Real.exp_neg, Real.exp_log sStar_pos]
-  let lam : Fin p.natDegree → ℂ := fun j ↦ diskRoot (polyRoots p j)
-  have hlam_le1 : ∀ j : Fin p.natDegree, ‖lam j‖ ≤ 1 := fun j ↦ norm_diskRoot_le_one _
-  set ρ : ℝ := ∏ j : Fin p.natDegree, ‖lam j‖
-  have hρ0 : 0 ≤ ρ := Finset.prod_nonneg fun _ _ ↦ norm_nonneg _
-  have hρ1 : ρ ≤ 1 := by
-    have haux : ∀ s : Finset (Fin p.natDegree), ∏ j ∈ s, ‖lam j‖ ≤ 1 := by
-      intro s
-      induction s using Finset.cons_induction with
-      | empty => simp
-      | cons j s _ ih =>
-        rw [Finset.prod_cons]
-        have hnonneg : 0 ≤ ∏ k ∈ s, ‖lam k‖ := Finset.prod_nonneg fun _ _ ↦ norm_nonneg _
-        nlinarith [hlam_le1 j]
-    exact haux Finset.univ
-  have hprod_id : ρ * p.mahlerMeasure ^ 2 = ‖p.leadingCoeff‖ * ‖p.coeff 0‖ :=
-    prod_norm_diskRoot_polyRoots_mul_mahlerMeasure_sq hp
-  have hs2_le_ρ : sStar ^ 2 ≤ ρ := by
-    have h1 : 1 ≤ ρ * (sStar⁻¹) ^ 2 := by
-      rw [← hM_eq, hprod_id]
-      nlinarith
-    have hmul := mul_le_mul_of_nonneg_right h1 (sq_nonneg sStar)
-    have hcancel : (sStar⁻¹) ^ 2 * sStar ^ 2 = 1 := by
-      field_simp [sStar_pos.ne']
-    rw [mul_assoc, hcancel, mul_one, one_mul] at hmul
-    exact hmul
-  have hs4_le_ρ2 : sStar ^ 4 ≤ ρ ^ 2 := by
-    have hsq := pow_le_pow_left₀ (sq_nonneg sStar) hs2_le_ρ 2
-    linarith [show (sStar ^ 2) ^ 2 = sStar ^ 4 by ring]
-  have hvar : higherMahlerMeasure 2 p =
-      p.logMahlerMeasure ^ 2 + (1 / 2) * outerPowerSumEnergy p.natDegree lam :=
-    higherMahlerMeasure_two_eq_add_half_outerPowerSumEnergy hp
-  have henergy_eq : outerPowerSumEnergy p.natDegree lam = realDilog (sStar ^ 4) := by
-    rw [heq, hlogM_eq, cStar] at hvar
-    linarith
-  have houter_ge : realDilog (ρ ^ 2) ≤ outerPowerSumEnergy p.natDegree lam :=
-    outerPowerSumEnergy_ge_realDilog hd hlam_le1
-  have hρ2_eq : ρ ^ 2 = sStar ^ 4 := by
-    by_contra hne
-    have hlt : sStar ^ 4 < ρ ^ 2 := lt_of_le_of_ne hs4_le_ρ2 (Ne.symm hne)
-    have hdlt := realDilog_strictMono (by positivity) hlt (pow_le_one₀ hρ0 hρ1)
-    linarith
-  have hρ_eq : ρ = sStar ^ 2 := by
-    nlinarith [sq_nonneg sStar]
-  have hprod_one : ‖p.leadingCoeff‖ * ‖p.coeff 0‖ = 1 := by
-    rw [← hprod_id, hρ_eq, hM_eq]
-    field_simp [sStar_pos.ne']
-  have hlead_eq : ‖p.leadingCoeff‖ = 1 := by nlinarith
-  have hconst_eq : ‖p.coeff 0‖ = 1 := by nlinarith
-  have hρ_pos : 0 < ρ := by rw [hρ_eq]; exact pow_pos sStar_pos 2
-  have hρ_lt1 : ρ < 1 := by
-    rw [hρ_eq]
-    exact pow_lt_one₀ sStar_pos.le sStar_lt_one (by omega)
-  have hbinom : outerPoly p.natDegree lam =
-      1 + C ((outerPoly p.natDegree lam).coeff p.natDegree) * X ^ p.natDegree :=
-    (outerPowerSumEnergy_eq_realDilog_iff hd hlam_le1 hρ_pos hρ_lt1).mp
-      (by rw [henergy_eq, hρ2_eq])
-  exact ⟨hM_eq, hlead_eq, hconst_eq, hbinom⟩
 
 /-- Exact 2-higher Mahler measure of any quadratic `(X - C (s * t⁻¹)) * (X - C (-s * t))` with
 `0 < t < 1` and `s^2 = 1`: its reflected inner roots `± s * t` form the pure binomial outer
@@ -286,76 +198,7 @@ lemma higherMahlerMeasure_two_quadratic_antipodal {t s : ℝ}
   change (Real.log t) ^ 2 + (1 / 2) * outerPowerSumEnergy 2 lam = _
   rw [henergy]
 
-/-- The extremal unit-endpoint complex polynomial
-`p_*(X) = (X + C (s_*⁻¹)) * (X - C s_*) = X^2 + (s_*⁻¹ - s_*) X - 1`. -/
-noncomputable def extremalUnitEndpointPoly : ℂ[X] :=
-  (X + C ((sStar⁻¹ : ℝ) : ℂ)) * (X - C ((sStar : ℝ) : ℂ))
-
-lemma extremalUnitEndpointPoly_expand :
-    extremalUnitEndpointPoly =
-      X ^ 2 + C (((sStar⁻¹ - sStar : ℝ)) : ℂ) * X - 1 := by
-  dsimp [extremalUnitEndpointPoly]
-  have hmul : ((sStar⁻¹ : ℝ) : ℂ) * ((sStar : ℝ) : ℂ) = 1 := by
-    rw [← Complex.ofReal_mul, inv_mul_cancel₀ sStar_pos.ne', Complex.ofReal_one]
-  calc
-    (X + C ((sStar⁻¹ : ℝ) : ℂ)) * (X - C ((sStar : ℝ) : ℂ))
-      = X ^ 2 + (C ((sStar⁻¹ : ℝ) : ℂ) - C ((sStar : ℝ) : ℂ)) * X -
-          C (((sStar⁻¹ : ℝ) : ℂ) * ((sStar : ℝ) : ℂ)) := by
-          rw [map_mul]
-          ring
-    _ = X ^ 2 + C (((sStar⁻¹ - sStar : ℝ)) : ℂ) * X - 1 := by
-          rw [hmul, map_one, ← map_sub, Complex.ofReal_sub]
-
-lemma natDegree_extremalUnitEndpointPoly :
-    extremalUnitEndpointPoly.natDegree = 2 := by
-  have h1 : (X + C ((sStar⁻¹ : ℝ) : ℂ)).Monic := Polynomial.monic_X_add_C _
-  have h2 : (X - C ((sStar : ℝ) : ℂ)).Monic := Polynomial.monic_X_sub_C _
-  dsimp [extremalUnitEndpointPoly]
-  rw [h1.natDegree_mul h2, Polynomial.natDegree_X_add_C, Polynomial.natDegree_X_sub_C]
-
-lemma norm_leadingCoeff_extremalUnitEndpointPoly :
-    ‖extremalUnitEndpointPoly.leadingCoeff‖ = 1 := by
-  have hmonic : extremalUnitEndpointPoly.Monic :=
-    (Polynomial.monic_X_add_C _).mul (Polynomial.monic_X_sub_C _)
-  rw [hmonic.leadingCoeff, norm_one]
-
-lemma norm_coeff_zero_extremalUnitEndpointPoly :
-    ‖extremalUnitEndpointPoly.coeff 0‖ = 1 := by
-  rw [extremalUnitEndpointPoly_expand]
-  simp
-
-/-- **Sharp attainment of `c_*` on unit-endpoint complex polynomials**:
-`m_2(extremalUnitEndpointPoly) = c_*`. -/
-theorem higherMahlerMeasure_two_extremalUnitEndpointPoly :
-    higherMahlerMeasure 2 extremalUnitEndpointPoly = cStar := by
-  have hrew : extremalUnitEndpointPoly =
-      (X - C (((-1 : ℝ) * sStar⁻¹ : ℝ) : ℂ)) * (X - C ((-(-1 : ℝ) * sStar : ℝ) : ℂ)) := by
-    dsimp [extremalUnitEndpointPoly]
-    have h1 : (((-1 : ℝ) * sStar⁻¹ : ℝ) : ℂ) = -((sStar⁻¹ : ℝ) : ℂ) := by
-      push_cast; ring
-    have h2 : ((-(-1 : ℝ) * sStar : ℝ) : ℂ) = ((sStar : ℝ) : ℂ) := by
-      push_cast; ring
-    rw [h1, h2, map_neg, sub_neg_eq_add]
-  rw [hrew]
-  exact higherMahlerMeasure_two_quadratic_antipodal sStar_pos sStar_lt_one (by norm_num)
-
-/-- **`c_*` is the exact sharp minimum of `m_2(p)` over unit-endpoint complex polynomials of
-positive degree** (`1 ≤ p.natDegree`, `‖p.leadingCoeff‖ = 1`, `‖p.coeff 0‖ = 1`). -/
-theorem isLeast_unitEndpoint_higherMahlerMeasure_two :
-    IsLeast
-      {y : ℝ | ∃ p : ℂ[X],
-        1 ≤ p.natDegree ∧ ‖p.leadingCoeff‖ = 1 ∧ ‖p.coeff 0‖ = 1 ∧
-          y = higherMahlerMeasure 2 p}
-      cStar := by
-  refine ⟨⟨extremalUnitEndpointPoly, ?_, norm_leadingCoeff_extremalUnitEndpointPoly,
-      norm_coeff_zero_extremalUnitEndpointPoly,
-      higherMahlerMeasure_two_extremalUnitEndpointPoly.symm⟩, ?_⟩
-  · rw [natDegree_extremalUnitEndpointPoly]
-    omega
-  · rintro y ⟨p, hd, hlead, hconst, rfl⟩
-    exact cStar_le_higherMahlerMeasure_two hd (by linarith) (by linarith)
-
-/-! ## Section 2: Unconditional improvement of Lalín–Sinha (2011), Lemma 16 & Theorem 4 -/
+/-! ## Section 2: Improving the non-reciprocal constant in Lalín–Sinha (2011), Lemma 16 & Theorem 4 -/
 
 /-- Multiplying a complex polynomial by `X ^ r` does not change its `k`-higher Mahler measure,
 since `‖e^{iθ}‖^r = 1` on the unit circle. -/
@@ -438,9 +281,9 @@ lemma exists_factor_X_pow_of_not_isMonomialPoly {P : ℤ[X]} (hP : ¬ IsMonomial
     exact hP ⟨Q.coeff 0, r, by rw [hP_eq]; exact congrArg (· * X ^ r) hQ_const⟩
   exact ⟨Q, r, hP_eq, hQ_deg, Polynomial.leadingCoeff_ne_zero.mpr hQ_ne, hQ0⟩
 
-/-- **Unconditional improvement of Lalín and Sinha (2011), Lemma 16**: every non-monomial integer
-polynomial `P : ℤ[X]` satisfies `c_* ≤ m_2(P)`, with no restriction excluding roots on the unit
-circle. -/
+/-- **Improved lower constant for Lalín and Sinha (2011), Lemma 16**: every non-monomial integer
+polynomial `P : ℤ[X]` satisfies `c_* ≤ m_2(P)`, raising the non-reciprocal lower bound of
+Lemma 16 (pp. 266–267) from `π^2 / 48 ≈ 0.2056168` to `c_* ≈ 0.2524907`. -/
 theorem cStar_le_intHigherMahlerMeasure_two {P : ℤ[X]} (hP : ¬ IsMonomialPoly P) :
     cStar ≤ intHigherMahlerMeasure 2 P := by
   obtain ⟨Q, r, rfl, hdeg, hlead_ne, hconst_ne⟩ := exists_factor_X_pow_of_not_isMonomialPoly hP
@@ -456,15 +299,16 @@ theorem cStar_le_intHigherMahlerMeasure_two {P : ℤ[X]} (hP : ¬ IsMonomialPoly
     exact one_le_norm_intCast_of_ne_zero hconst_ne
   exact cStar_le_higherMahlerMeasure_two hdeg_map hlead_map hconst_map
 
-/-- Strict unconditional improvement over Lalín and Sinha's `π^2 / 48` bound for every
-non-monomial `P : ℤ[X]`. -/
+/-- Strict inequality `π^2 / 48 < m_2(P)` for every non-monomial `P : ℤ[X]`, strictly exceeding
+the non-reciprocal lower bound `π^2 / 48` of Lalín and Sinha (2011), Lemma 16. -/
 theorem pi_sq_div_48_lt_intHigherMahlerMeasure_two {P : ℤ[X]} (hP : ¬ IsMonomialPoly P) :
     Real.pi ^ 2 / 48 < intHigherMahlerMeasure 2 P :=
   pi_sq_div_48_lt_cStar.trans_le (cStar_le_intHigherMahlerMeasure_two hP)
 
-/-- **Unconditional improvement of Lalín and Sinha (2011), Theorem 4**: every non-monomial integer
-polynomial `P : ℤ[X]` (in particular every non-monomial non-reciprocal `P : ℤ[X]`) and every
-`1 ≤ h` satisfy `c_* ^ h ≤ m_{2h}(P)`. -/
+/-- **Even-moment lower bound `c_* ^ h ≤ m_{2h}(P)`**: every non-monomial integer polynomial
+`P : ℤ[X]` and every `1 ≤ h` satisfy `c_* ^ h ≤ m_{2h}(P)`, improving the non-reciprocal branch
+`(π^2 / 48)^h` of Lalín and Sinha (2011), Theorem 4 (p. 259; the reciprocal branch of Theorem 4
+already gives the larger bound `(π^2 / 12)^h`). -/
 theorem cStar_pow_le_intHigherMahlerMeasure_even {P : ℤ[X]} (hP : ¬ IsMonomialPoly P)
     {h : ℕ} (hh : 1 ≤ h) :
     cStar ^ h ≤ intHigherMahlerMeasure (2 * h) P := by
@@ -473,7 +317,7 @@ theorem cStar_pow_le_intHigherMahlerMeasure_even {P : ℤ[X]} (hP : ¬ IsMonomia
     pow_le_pow_left₀ hc0 (cStar_le_intHigherMahlerMeasure_two hP) h
   exact hpow.trans (higherMahlerMeasure_two_pow_le (P.map (Int.castRingHom ℂ)) hh)
 
-/-! ## Section 3: Unconditional improvement of Lalín–Sinha (2011), Remark 17 -/
+/-! ## Section 3: Non-reciprocal upper-bound example below `X^3 + X + 1` (Remark 17) -/
 
 /-- `X^2 - X - 1 : ℤ[X]` is not a monomial. -/
 theorem not_isMonomialPoly_X_sq_sub_X_sub_one :
@@ -623,8 +467,8 @@ theorem intHigherMahlerMeasure_two_X_sq_sub_X_sub_one_lt_rational :
   norm_num at hlog_sq_lt hdilog_le2
   linarith
 
-/-- Certified rational lower bound `314 / 1000 < m_2(X^3 + X + 1)` on the degree-3 record
-polynomial of Lalín and Sinha (2011), Remark 17. -/
+/-- Certified rational lower bound `314 / 1000 < m_2(X^3 + X + 1)` on the polynomial `X^3 + X + 1`
+reported in Lalín and Sinha (2011), Remark 17 (p. 267). -/
 theorem intHigherMahlerMeasure_two_X_cube_add_X_add_one_gt_rational :
     (314 : ℝ) / 1000 < intHigherMahlerMeasure 2 (X ^ 3 + X + 1 : ℤ[X]) := by
   have hcont : ContinuousOn (fun t : ℝ ↦ t ^ 3 + t - 1)
@@ -855,9 +699,10 @@ theorem intHigherMahlerMeasure_two_X_cube_add_X_add_one_gt_rational :
   norm_num at hs1_sq hs2_sq hs3_sq hs4_sq hlog_sq
   linarith
 
-/-- **Unconditional improvement of Lalín and Sinha (2011), Remark 17**:
-the non-monomial, non-reciprocal integer polynomial `X^2 - X - 1` has strictly smaller
-2-higher Mahler measure than `X^3 + X + 1`. -/
+/-- The non-monomial, non-reciprocal integer polynomial `X^2 - X - 1` has strictly smaller
+2-higher Mahler measure than `X^3 + X + 1`, giving an upper bound on the infimum of `m_2(P)` over
+non-monomial non-reciprocal `P : ℤ[X]` below the example reported in Lalín and Sinha (2011),
+Remark 17 (p. 267). -/
 theorem intHigherMahlerMeasure_two_X_sq_sub_X_sub_one_lt_X_cube_add_X_add_one :
     intHigherMahlerMeasure 2 (X ^ 2 - X - 1 : ℤ[X]) <
       intHigherMahlerMeasure 2 (X ^ 3 + X + 1 : ℤ[X]) :=

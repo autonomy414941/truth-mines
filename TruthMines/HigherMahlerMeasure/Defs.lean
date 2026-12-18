@@ -6,15 +6,16 @@ import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Topology.Order.IntermediateValue
 
 /-!
-# Higher Mahler Measures, the Real Dilogarithm Envelope, and the Unit-Endpoint Constant `c_*`
+# Higher Mahler Measures, the Real Dilogarithm Envelope, and the Lower-Bound Constant `c_*`
 
 This module defines the `k`-higher Mahler measure `higherMahlerMeasure k p` of a complex
 polynomial `p : ℂ[X]` via Mathlib's `circleAverage`, matching Definition 1 of Lalín and Sinha
-(*Ramanujan J.* **26** (2011), 257–294) and coinciding with `Polynomial.logMahlerMeasure` at
-`k = 1`. It also defines the real dilogarithm series `realDilog`, constructs the unique root
-`sStar ∈ (0, 1)` of `s^4 + s - 1 = 0`, proves the exact quadratic coercivity bound
-`cStar + (m + log sStar)^2 ≤ m^2 + (1 / 2) * realDilog (exp (-4 * m))` for all `m : ℝ`, and
-establishes the strict inequality `π^2 / 48 < 252 / 1000 < cStar`.
+(*Ramanujan J.* **26** (2011), 257–294, DOI `10.1007/s11139-010-9278-6`) and coinciding with
+`Polynomial.logMahlerMeasure` at `k = 1`. It also defines the real dilogarithm series `realDilog`
+on `[0, 1]`, constructs the unique root `sStar ∈ (0, 1)` of `s^4 + s - 1 = 0`, proves the exact
+quadratic coercivity bound
+`cStar + (m + log sStar)^2 ≤ m^2 + (1 / 2) * realDilog (exp (-4 * m))` for all `m : ℝ` with
+`0 ≤ m`, and establishes the strict inequality `π^2 / 48 < 252 / 1000 < cStar`.
 -/
 
 set_option autoImplicit false
@@ -36,11 +37,6 @@ noncomputable def intHigherMahlerMeasure (k : ℕ) (P : ℤ[X]) : ℝ :=
 theorem higherMahlerMeasure_one (p : ℂ[X]) :
     higherMahlerMeasure 1 p = p.logMahlerMeasure := by
   simp [higherMahlerMeasure, Polynomial.logMahlerMeasure_def]
-
-@[simp]
-theorem intHigherMahlerMeasure_one (P : ℤ[X]) :
-    intHigherMahlerMeasure 1 P = (P.map (Int.castRingHom ℂ)).logMahlerMeasure := by
-  simp [intHigherMahlerMeasure]
 
 /-- A polynomial `P` is a monomial if `P = C c * X ^ r` for some scalar `c` and exponent `r`. -/
 def IsMonomialPoly {R : Type*} [Semiring R] (P : R[X]) : Prop :=
@@ -74,9 +70,6 @@ lemma summable_realDilog_term {x : ℝ} (hx : |x| ≤ 1) :
 lemma realDilog_zero : realDilog 0 = 0 := by
   simp [realDilog]
 
-lemma realDilog_nonneg {x : ℝ} (hx0 : 0 ≤ x) : 0 ≤ realDilog x :=
-  tsum_nonneg fun _ ↦ div_nonneg (pow_nonneg hx0 _) (sq_nonneg _)
-
 lemma sum_range_le_realDilog {x : ℝ} (hx0 : 0 ≤ x) (hx1 : x ≤ 1) (N : ℕ) :
     (∑ n ∈ Finset.range N, x ^ (n + 1) / ((n + 1 : ℝ) ^ 2)) ≤ realDilog x := by
   have hsum : Summable (fun n : ℕ ↦ x ^ (n + 1) / ((n + 1 : ℝ) ^ 2)) :=
@@ -107,9 +100,6 @@ noncomputable def sStar : ℝ :=
 lemma sStar_pos : 0 < sStar :=
   (Classical.choose_spec exists_sStar).1
 
-lemma sStar_lt_one : sStar < 1 :=
-  (Classical.choose_spec exists_sStar).2.1
-
 lemma sStar_eq : sStar ^ 4 + sStar - 1 = 0 :=
   (Classical.choose_spec exists_sStar).2.2
 
@@ -124,7 +114,7 @@ lemma sStar_lt_rational : sStar < (1449 : ℝ) / 2000 := by
   have hval : (0 : ℝ) < ((1449 : ℝ) / 2000) ^ 4 + (1449 : ℝ) / 2000 - 1 := by norm_num
   linarith [sStar_eq]
 
-/-- The sharp unit-endpoint 2-higher Mahler constant
+/-- The 2-higher Mahler lower-bound constant
 `c_* = (log s_*)^2 + (1 / 2) * Li_2(s_*^4) ≈ 0.252490706472`. -/
 noncomputable def cStar : ℝ :=
   (Real.log sStar) ^ 2 + (1 / 2) * realDilog (sStar ^ 4)
@@ -196,10 +186,6 @@ theorem cStar_add_sq_le_mahlerDilogEnvelope {m : ℝ} (hm : 0 ≤ m) :
     simp [mStar, sub_eq_add_neg]
   rw [mahlerDilogEnvelope, hc, harg]
   linarith
-
-theorem cStar_le_mahlerDilogEnvelope {m : ℝ} (hm : 0 ≤ m) :
-    cStar ≤ mahlerDilogEnvelope m := by
-  linarith [cStar_add_sq_le_mahlerDilogEnvelope hm, sq_nonneg (m + Real.log sStar)]
 
 lemma cStar_gt_rational : (252 : ℝ) / 1000 < cStar := by
   set u : ℝ := 1 - sStar

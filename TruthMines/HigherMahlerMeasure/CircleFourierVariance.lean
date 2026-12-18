@@ -309,11 +309,6 @@ theorem intervalIntegrable_higherMahlerMeasure (k : ℕ) (p : ℂ[X]) :
     Real.log_mul (norm_ne_zero_iff.mpr hlc_ne) (norm_ne_zero_iff.mpr hq_ev_ne)]
   exact abs_add_pow_le_two_pow_mul_add k _ _
 
-theorem higherMahlerMeasure_two_nonneg (p : ℂ[X]) : 0 ≤ higherMahlerMeasure 2 p := by
-  rw [higherMahlerMeasure, Real.circleAverage_def, smul_eq_mul]
-  refine mul_nonneg (by positivity) ?_
-  exact intervalIntegral.integral_nonneg Real.two_pi_pos.le fun _ _ ↦ sq_nonneg _
-
 /-- **Jensen's power inequality for even higher Mahler measures**: for every `p : ℂ[X]` and
 `1 ≤ h`, `(higherMahlerMeasure 2 p) ^ h ≤ higherMahlerMeasure (2 * h) p`. -/
 theorem higherMahlerMeasure_two_pow_le (p : ℂ[X]) {h : ℕ} (_hh : 1 ≤ h) :
@@ -1081,8 +1076,8 @@ theorem higherMahlerMeasure_two_of_eq_prod_roots {d : ℕ} {a : ℂ} (ha : a ≠
         (((∫ x in (0 : ℝ)..(2 * Real.pi), g x) : ℝ) : ℂ) := by
       simp only [Int.cast_zero, zero_mul, neg_zero, Complex.exp_zero, one_mul]
       exact intervalIntegral.integral_ofReal
-    rw [h1, ← Complex.ofReal_mul]
-    simp [Polynomial.logMahlerMeasure_def, Real.circleAverage_def, g]
+    rw [h1, ← Complex.ofReal_mul, ← higherMahlerMeasure_one]
+    simp [higherMahlerMeasure, Real.circleAverage_def, g]
   let lam : Fin d → ℂ := fun j ↦ diskRoot (α j)
   have hfc_pos : ∀ n : ℕ,
       fourierCoeffOn Real.two_pi_pos f (n + 1 : ℤ) =

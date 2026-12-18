@@ -7,16 +7,15 @@ import Mathlib.Data.Fintype.EquivFin
 /-!
 # The `H^2(𝔻)` Dilogarithm Inequality and Binomial Rigidity for Outer Polynomials
 
-This module completes the proof of the sharp `H^2(𝔻)` dilogarithm lower bound for polynomials
+This module proves the `H^2(𝔻)` dilogarithm lower bound for polynomials
 `F(X) = ∏_{j=1}^d (1 - λ_j X)` with `|λ_j| ≤ 1`:
-`∑_{n=0}^∞ ‖∑_{j=1}^d λ_j^{n+1}‖^2 / (n + 1)^2 ≥ realDilog ((∏_{j=1}^d ‖λ_j‖)^2)`,
-with equality for `0 < ∏_{j=1}^d ‖λ_j‖ < 1` if and only if `F(X) = 1 + c_d X^d`.
+`∑_{n=0}^∞ ‖∑_{j=1}^d λ_j^{n+1}‖^2 / (n + 1)^2 ≥ realDilog ((∏_{j=1}^d ‖λ_j‖)^2)`.
 
 Combined with `OuterBoundaryExclusion` (which rules out boundary coordinates `|λ_j| = 1` at an
-extremizer) and `OuterPolynomialRigidity` (which collapses stationary outer polynomials to
-`1 + c_d X^d`), we establish first-order and higher-order cyclotomic stationarity of the
-logarithmic potential at an interior minimizer and deduce the full root-multiplicity divisibility
-condition `(reflectedRootPoly d lam0) ∣ (conjOuterPoly d lam0 - C α)`.
+interior-product minimizer) and `OuterPolynomialRigidity` (which collapses stationary outer
+polynomials to `1 + c_d X^d`), we establish first-order and higher-order cyclotomic stationarity of
+the logarithmic potential at an interior minimizer and deduce the full root-multiplicity
+divisibility condition `(reflectedRootPoly d lam0) ∣ (conjOuterPoly d lam0 - C α)`.
 -/
 
 set_option autoImplicit false
@@ -1575,26 +1574,5 @@ theorem outerPowerSumEnergy_ge_realDilog {d : ℕ} (hd : 1 ≤ d) {lam : Fin d �
             mul_le_mul_of_nonneg_right hr_pow1 (sq_nonneg _)
         _ = ‖powerSum d lam (n + 1)‖ ^ 2 := one_mul _
     exact (hstep1.trans hstep2).trans hstep3
-
-/-- **Equality characterization for the `H^2(𝔻)` Dilogarithm Theorem**: when `1 ≤ d`,
-`∀ j, ‖lam j‖ ≤ 1`, and `0 < ∏ j, ‖lam j‖ < 1`, equality holds in
-`outerPowerSumEnergy_ge_realDilog` if and only if `outerPoly d lam` is the pure binomial
-`1 + C ((outerPoly d lam).coeff d) * X ^ d`. -/
-theorem outerPowerSumEnergy_eq_realDilog_iff {d : ℕ} (hd : 1 ≤ d) {lam : Fin d → ℂ}
-    (hle1 : ∀ j : Fin d, ‖lam j‖ ≤ 1)
-    (hρ0 : 0 < ∏ j : Fin d, ‖lam j‖) (hρ1 : (∏ j : Fin d, ‖lam j‖) < 1) :
-    outerPowerSumEnergy d lam = realDilog ((∏ j : Fin d, ‖lam j‖) ^ 2) ↔
-      outerPoly d lam = 1 + C ((outerPoly d lam).coeff d) * X ^ d := by
-  constructor
-  · intro heq
-    set ρ : ℝ := ∏ j : Fin d, ‖lam j‖
-    have hmem : lam ∈ outerDomain d ρ := ⟨hle1, rfl⟩
-    have hmin : ∀ lam' ∈ outerDomain d ρ,
-        outerPowerSumEnergy d lam ≤ outerPowerSumEnergy d lam' := by
-      intro lam' hmem'
-      rw [heq, ← hmem'.2]
-      exact outerPowerSumEnergy_ge_realDilog hd hmem'.1
-    exact (minimizer_outerPoly_eq_binomial hd hρ0 hρ1 hmem hmin).2
-  · exact outerPowerSumEnergy_eq_realDilog_of_binomial hd lam
 
 end TruthMines.HigherMahlerMeasure
