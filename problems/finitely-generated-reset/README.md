@@ -186,3 +186,10 @@ For a synchronizing binary DFA with `b=τaτ` for a single state transposition `
 
 Away from that symmetry, simultaneous regular corank one in an irreducible binary F2 factor with every positive word of stable rank at most one is possible in dimensions three and four (maximum shortest zero word d+1), but absent in dimension five (1,249,920 eligible second matrices checked). Parked: dimension at least six and nonregular or nonconjugate tails remain. Reopen with an argument for regular corank one in arbitrary dimension or a comparable low-rank interpolation without the transposition normalizer. No PR.
 
+
+## Projected letter differences: the rank-one case and its limit
+
+**Argument and exact computation, not Lean.** When all letter differences have rank at most one on the binary difference space, a synchronizing DFA is FG iff every letter has at most two periodic points. In that case the action admits a common triangular flag, one letter has a single periodic point, and a pure power resets in at most n-1. No conjugating permutation is needed. The same rank test on just the simple factor of a rank-two periodic cut, even when the full letter difference has high rank, gives a one-letter middle. For binary FG, a periodic image with more than two points and a rank-two local cut necessarily has projected difference rank at least two.
+
+Rank-one connectivity alone still produces rank-two local cuts, but does not imply either a letter resetting by itself or FG from the individual periodic caps. Three- and four-state witnesses separate the two failures. The general gap remains parked: reopen at projected difference rank two, or find a way to constrain it for both long tails. No PR.
+
