@@ -147,6 +147,59 @@ class CacheTest(unittest.TestCase):
             self.assertEqual(self.snapshot(), 0)
         self.assertFalse(list(self.store.rglob("*.zip")))
 
+    def test_heavy_shared_importing_package_internals_are_cached_and_shared_prioritized(self):
+        # Add two heavy packages with 3 internal deps each (threshold=3):
+        # HeavyShared imports Core.Base; HeavyIsolated does not import any shared module.
+        for pkg, extra_import in (("HeavyShared", "import TruthMines.Core.Base\n"), ("HeavyIsolated", "")):
+            for idx in range(3):
+                path = f"TruthMines/{pkg}/Int{idx}.lean"
+                text = extra_import if idx == 0 else f"import TruthMines.{pkg}.Int{idx - 1}\n"
+                source = self.root / path
+                source.parent.mkdir(parents=True, exist_ok=True)
+                source.write_text(text + "theorem ok : True := trivial\n")
+                for rel in cache.artifacts(path):
+                    dest = self.build / rel
+                    dest.parent.mkdir(parents=True, exist_ok=True)
+                    dest.write_bytes(rel.as_posix().encode())
+            leaf = self.root / f"TruthMines/{pkg}/Main.lean"
+            leaf.write_text(f"import TruthMines.{pkg}.Int2\n")
+        graph = cache.targets.local_import_graph(self.root)
+        with mock.patch.object(cache, "HEAVY_PACKAGE_INTERNAL_THRESHOLD", 3):
+            cached = cache.cached_modules(graph)
+            self.assertIn("TruthMines/HeavyShared/Int0.lean", cached)
+            self.assertIn("TruthMines/HeavyShared/Int2.lean", cached)
+            self.assertNotIn("TruthMines/HeavyShared/Main.lean", cached)
+            self.assertNotIn("TruthMines/HeavyIsolated/Int0.lean", cached)
+            self.assertEqual(cache.stage(self.root, self.store, graph), 5)
+            # When expanded budget fits only 2 modules, cross-package shared modules win over heavy internals.
+            shutil.rmtree(self.store)
+            shared_size = sum(
+                sum((self.build / p).stat().st_size for p in cache.artifacts(m))
+                for m in (self.base, self.helper)
+            )
+            with mock.patch.object(cache, "MAX_EXPANDED", shared_size):
+                self.assertEqual(cache.stage(self.root, self.store, graph), 2)
+            self.assertTrue((self.store / (self.base + ".zip")).exists())
+            self.assertTrue((self.store / (self.helper + ".zip")).exists())
+            self.assertFalse((self.store / "TruthMines/HeavyShared/Int0.lean.zip").exists())
+
+    def test_extra_invalid_blocks_other_shard_changed_modules_and_their_downstream(self):
+        self.snapshot()
+        # Even if self.helper is unchanged vs snapshot, passing it in extra_invalid excludes it and self.base.
+        self.assertEqual(self.restore(self.leaf, warm=False), 2)
+        shutil.rmtree(self.build)
+        self.assertEqual(
+            cache.restore(
+                self.root,
+                self.store,
+                cache.targets.local_import_graph(self.root),
+                [self.leaf],
+                False,
+                extra_invalid=[self.helper],
+            ),
+            0,
+        )
+
 
 class WorkflowTest(unittest.TestCase):
     def test_only_successful_main_push_can_publish(self):
@@ -181,3 +234,14 @@ class WorkflowTest(unittest.TestCase):
             self.assertIn(cfg, static)
         self.assertIn("fork pull requests may not modify Lean configuration files", static)
         self.assertIn("needs: static-checks", lean_verify)
+
+    def test_lean_verify_shards_with_matrix_and_runs_tool_tests_on_shard_zero(self):
+        ci = (Path(__file__).resolve().parents[1] / ".github/workflows/ci.yml").read_text()
+        static, rest = ci.split("\n  lean-verify:\n")
+        lean_verify = rest.split("\n  heavy-certificates:\n")[0]
+        self.assertIn("lean_shards:", static)
+        self.assertIn("lean_shard_count:", static)
+        self.assertIn("fail-fast: false", lean_verify)
+        self.assertIn("shard: ${{ fromJson(needs.static-checks.outputs.lean_shards) }}", lean_verify)
+        self.assertIn('--shard-index "$SHARD_INDEX" --shard-count "$SHARD_COUNT"', lean_verify)
+        self.assertIn("needs.static-checks.outputs.run_real_lean_tool_tests == 'true' && matrix.shard == 0", lean_verify)

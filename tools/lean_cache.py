@@ -4,9 +4,10 @@
 from __future__ import annotations
 
 import argparse
+from collections.abc import Iterable
 import hashlib
 import json
-from pathlib import Path, PurePosixPath
+from pathlib import Path
 import shutil
 import sys
 from zipfile import BadZipFile, ZIP_DEFLATED, ZipFile
@@ -17,11 +18,33 @@ else:
     import lean_targets as targets
 
 GIB = 1 << 30
-MAX_ARCHIVE = 3 * GIB // 2
-MAX_EXPANDED = 5 * GIB
+MAX_ARCHIVE = 2 * GIB
+MAX_EXPANDED = 8 * GIB
 RESERVE = 2 * GIB
 CONFIG = ("lean-toolchain", "lakefile.lean", "lakefile.toml", "lake-manifest.json")
 BUILD = Path(".lake/build")
+HEAVY_PACKAGE_INTERNAL_THRESHOLD = targets.HEAVY_PACKAGE_INTERNAL_THRESHOLD
+
+package_name = targets.package_name
+imports = targets.local_imports
+shared_modules = targets.shared_modules
+
+
+def heavy_package_internal_modules(
+    graph: dict[str, list[str]],
+    *,
+    shared: set[str] | None = None,
+    threshold: int | None = None,
+) -> set[str]:
+    """Find internal dependencies of heavy shared-importing packages."""
+    limit = HEAVY_PACKAGE_INTERNAL_THRESHOLD if threshold is None else threshold
+    return targets.heavy_package_internal_modules(graph, shared=shared, threshold=limit)
+
+
+def cached_modules(graph: dict[str, list[str]], *, threshold: int | None = None) -> set[str]:
+    """Find all local modules cached on main (cross-package shared + heavy-package internals)."""
+    limit = HEAVY_PACKAGE_INTERNAL_THRESHOLD if threshold is None else threshold
+    return targets.cached_modules(graph, threshold=limit)
 
 
 def cache_prefix(root: Path, platform: str) -> str:
@@ -33,49 +56,16 @@ def cache_prefix(root: Path, platform: str) -> str:
     return f"lean-build-v1-{platform}-{digest.hexdigest()}-"
 
 
-def package_name(rel_path: str) -> str:
-    """Return the top-level package under TruthMines/ for a local Lean file."""
-    parts = PurePosixPath(rel_path).with_suffix("").parts
-    return parts[1] if len(parts) > 1 else parts[0]
-
-
-def imports(graph: dict[str, list[str]], files: list[str]) -> set[str]:
-    """Find local dependencies transitively imported by `files`."""
-    pending = list(files)
-    found = set()
-    while pending:
-        for mod in graph.get(pending.pop(), []):
-            path = targets.module_path(mod)
-            if path in graph and path not in found:
-                found.add(path)
-                pending.append(path)
-    return found
-
-
-def shared_modules(graph: dict[str, list[str]]) -> set[str]:
-    """Find local modules imported across top-level packages and their local dependencies."""
-    cross_roots: list[str] = []
-    seen: set[str] = set()
-    for src, mods in graph.items():
-        src_pkg = package_name(src)
-        for mod in mods:
-            dst = targets.module_path(mod)
-            if dst in graph and dst not in seen and package_name(dst) != src_pkg:
-                seen.add(dst)
-                cross_roots.append(dst)
-    return seen | imports(graph, cross_roots)
-
-
 def cache_key(root: Path, platform: str, graph: dict[str, list[str]]) -> tuple[str, str]:
     prefix = cache_prefix(root, platform)
-    shared = shared_modules(graph)
-    sources = {p: digest for p, digest in fingerprints(root, graph).items() if p in shared}
+    cached = cached_modules(graph)
+    sources = {p: digest for p, digest in fingerprints(root, graph).items() if p in cached}
     digest = hashlib.sha256(json.dumps(sources, sort_keys=True).encode()).hexdigest()
     return prefix, prefix + digest
 
 
 def warm_plan(root: Path, graph: dict[str, list[str]]) -> targets.LeanTargets:
-    files = tuple(sorted(shared_modules(graph)))
+    files = tuple(sorted(cached_modules(graph)))
     upstream = targets.upstream_imports(root, files)
     if upstream.missing:
         raise ValueError("\n".join(upstream.missing))
@@ -102,8 +92,9 @@ def stage(root: Path, cache: Path, graph: dict[str, list[str]]) -> int:
     cache.mkdir(parents=True, exist_ok=False)
     sources = fingerprints(root, graph)
     shared = shared_modules(graph)
-    # Keep high fan-out cross-package shared modules first if the build outgrows either budget.
-    counts = dict.fromkeys(shared, 0)
+    cached = cached_modules(graph)
+    # Keep high fan-out cross-package shared modules first, then heavy-package internals.
+    counts = dict.fromkeys(cached, 0)
     for deps in graph.values():
         for mod in deps:
             path = targets.module_path(mod)
@@ -111,7 +102,7 @@ def stage(root: Path, cache: Path, graph: dict[str, list[str]]) -> int:
                 counts[path] += 1
     build = root / BUILD
     total = expanded = saved = 0
-    for source in sorted(counts, key=lambda p: (-counts[p], p)):
+    for source in sorted(counts, key=lambda p: (0 if p in shared else 1, -counts[p], p)):
         if not counts[source]:
             break
         paths = artifacts(source)
@@ -141,7 +132,14 @@ def stage(root: Path, cache: Path, graph: dict[str, list[str]]) -> int:
     return saved
 
 
-def restore(root: Path, cache: Path, graph: dict[str, list[str]], selected: list[str], warm: bool) -> int:
+def restore(
+    root: Path,
+    cache: Path,
+    graph: dict[str, list[str]],
+    selected: list[str],
+    warm: bool,
+    extra_invalid: Iterable[str] = (),
+) -> int:
     manifest = cache / "sources.json"
     if not manifest.is_file():
         return 0
@@ -155,6 +153,7 @@ def restore(root: Path, cache: Path, graph: dict[str, list[str]], selected: list
     invalid = {p for p in previous.keys() | current.keys() if previous.get(p) != current.get(p)}
     if not warm:
         invalid.update(selected)
+        invalid.update(extra_invalid)
     # The latest main snapshot may be older or newer than the diff base.
     seeds = {mod for p in invalid if (mod := targets.module_name(p)) is not None}
     invalid.update(targets.downstream_files(graph, seeds))
@@ -210,7 +209,14 @@ def main() -> None:
     else:
         try:
             plan = json.load(sys.stdin)
-            restore(root, cache, graph, plan["changed"] + plan["downstream"], args.warm)
+            restore(
+                root,
+                cache,
+                graph,
+                plan["changed"] + plan["downstream"],
+                args.warm,
+                extra_invalid=plan.get("all_changed", ()),
+            )
         finally:
             shutil.rmtree(cache)
 

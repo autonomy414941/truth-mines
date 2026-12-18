@@ -37,6 +37,8 @@ jobs:
       run_heavy_certificates: ${{ steps.certs-standard.outputs.run_heavy_certificates == 'true' && 'true' || 'false' }}
       run_real_lean_tool_tests: ${{ steps.classify.outputs.run_real_lean_tool_tests }}
       lean_config_changed: ${{ steps.classify.outputs.lean_config_changed }}
+      lean_shards: ${{ steps.lean-targets.outputs.shards || '[0]' }}
+      lean_shard_count: ${{ steps.lean-targets.outputs.shard_count || '1' }}
     steps:
       - &checkout
         name: Checkout repository
@@ -166,12 +168,13 @@ jobs:
       # Fails early when a changed or downstream file imports a local module that has no file,
       # including modules the diff deletes or renames; the Lean job reruns this selection.
       - name: Select Lean targets (changed modules and downstream dependents)
+        id: lean-targets
         env:
           BASE_SHA: ${{ steps.resolve.outputs.base_sha }}
           LEAN_CONFIG_CHANGED: ${{ steps.classify.outputs.lean_config_changed }}
         run: |
           set -euo pipefail
-          args=(--base "$BASE_SHA")
+          args=(--base "$BASE_SHA" --github-output "$GITHUB_OUTPUT")
           if [ "$LEAN_CONFIG_CHANGED" = "true" ]; then args+=(--lean-config-changed); fi
           python3 -E -B tools/lean_targets.py "${args[@]}"
 
@@ -265,11 +268,15 @@ jobs:
           lookup-only: true
 
   lean-verify:
-    name: Lean 4 verification (changed modules)
+    name: Lean 4 verification (changed modules${{ needs.static-checks.outputs.lean_shard_count == '1' && '' || format(', shard {0}/{1}', matrix.shard, needs.static-checks.outputs.lean_shard_count) }})
     needs: static-checks
     if: needs.static-checks.outputs.run_lean == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ${{ fromJson(needs.static-checks.outputs.lean_shards) }}
     permissions:
       contents: read
     steps:
@@ -315,9 +322,11 @@ jobs:
         env:
           BASE_SHA: ${{ steps.resolve.outputs.base_sha }}
           LEAN_CONFIG_CHANGED: ${{ needs.static-checks.outputs.lean_config_changed }}
+          SHARD_INDEX: ${{ matrix.shard }}
+          SHARD_COUNT: ${{ needs.static-checks.outputs.lean_shard_count }}
         run: |
           set -euo pipefail
-          args=(--base "$BASE_SHA" --plan-out "$RUNNER_TEMP/lean_targets.json" --github-output "$GITHUB_OUTPUT")
+          args=(--base "$BASE_SHA" --shard-index "$SHARD_INDEX" --shard-count "$SHARD_COUNT" --plan-out "$RUNNER_TEMP/lean_targets.json" --github-output "$GITHUB_OUTPUT")
           if [ "$LEAN_CONFIG_CHANGED" = "true" ]; then args+=(--lean-config-changed); fi
           python3 -E -B tools/lean_targets.py "${args[@]}"
 
@@ -469,7 +478,7 @@ jobs:
           PY
 
       - name: Run real-Lean verifier unit tests
-        if: needs.static-checks.outputs.run_real_lean_tool_tests == 'true'
+        if: needs.static-checks.outputs.run_real_lean_tool_tests == 'true' && matrix.shard == 0
         run: python3 -B -m unittest discover -s tools -p 'test_*.py' -v
 
   heavy-certificates:

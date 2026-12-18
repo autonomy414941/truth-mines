@@ -38,6 +38,7 @@ import argparse
 import collections
 import dataclasses
 import json
+import math
 import subprocess
 import sys
 from collections.abc import Iterable, Sequence
@@ -55,6 +56,10 @@ SMOKE_FILE = "TruthMines/Core/NumberTheory/ModPow.lean"
 SMOKE_CACHE_IMPORT = "Mathlib.Init"
 SIX_VS_SEVEN_ROOT = "SixVsSeven"
 DOWNSTREAM_PREFIX = "downstream "
+DEFAULT_MAX_SHARDS = 8
+SHARD_TARGET_WEIGHT = 35
+DECIDE_KERNEL_WEIGHT = 2
+HEAVY_PACKAGE_INTERNAL_THRESHOLD = 50
 # Import roots served by `lake exe cache get` from the Mathlib cache.
 MATHLIB_CACHE_ROOTS = frozenset(
     {
@@ -90,6 +95,85 @@ def module_path(module: str) -> str | None:
     if parts[0] != LOCAL_ROOT or any(not part or "/" in part or "\\" in part for part in parts):
         return None
     return "/".join(parts) + ".lean"
+
+
+def package_name(rel_path: str) -> str:
+    """Return the top-level package under `TruthMines/` for a local Lean file."""
+    parts = PurePosixPath(rel_path).with_suffix("").parts
+    return parts[1] if len(parts) > 1 else parts[0]
+
+
+def local_imports(graph: dict[str, list[str]], files: Iterable[str]) -> set[str]:
+    """Find local dependencies transitively imported by `files` inside `graph`."""
+    pending = list(files)
+    found: set[str] = set()
+    while pending:
+        for mod in graph.get(pending.pop(), []):
+            path = module_path(mod)
+            if path in graph and path not in found:
+                found.add(path)
+                pending.append(path)
+    return found
+
+
+def shared_modules(graph: dict[str, list[str]]) -> set[str]:
+    """Find local modules imported across top-level packages and their local dependencies."""
+    cross_roots: list[str] = []
+    seen: set[str] = set()
+    for src, mods in graph.items():
+        src_pkg = package_name(src)
+        for mod in mods:
+            dst = module_path(mod)
+            if dst in graph and dst not in seen and package_name(dst) != src_pkg:
+                seen.add(dst)
+                cross_roots.append(dst)
+    return seen | local_imports(graph, cross_roots)
+
+
+def heavy_package_internal_modules(
+    graph: dict[str, list[str]],
+    *,
+    shared: set[str] | None = None,
+    threshold: int = HEAVY_PACKAGE_INTERNAL_THRESHOLD,
+) -> set[str]:
+    """Find internal dependencies of large packages (`>= threshold`) that import shared modules."""
+    if shared is None:
+        shared = shared_modules(graph)
+    imported = {
+        dst
+        for mods in graph.values()
+        for mod in mods
+        if (dst := module_path(mod)) in graph
+    }
+    by_pkg_internal: dict[str, list[str]] = collections.defaultdict(list)
+    by_pkg_all: dict[str, list[str]] = collections.defaultdict(list)
+    for path in graph:
+        pkg = package_name(path)
+        by_pkg_all[pkg].append(path)
+        if path not in shared and path in imported:
+            by_pkg_internal[pkg].append(path)
+    selected: set[str] = set()
+    for pkg, mods in by_pkg_internal.items():
+        if len(mods) < threshold:
+            continue
+        if any(
+            (dst := module_path(mod)) in shared
+            for path in by_pkg_all[pkg]
+            for mod in graph.get(path, ())
+        ):
+            selected.update(mods)
+            selected.update(local_imports(graph, mods) - shared)
+    return selected
+
+
+def cached_modules(
+    graph: dict[str, list[str]],
+    *,
+    threshold: int = HEAVY_PACKAGE_INTERNAL_THRESHOLD,
+) -> set[str]:
+    """Find all local modules eligible for the main Lean build cache."""
+    shared = shared_modules(graph)
+    return shared | heavy_package_internal_modules(graph, shared=shared, threshold=threshold)
 
 
 def local_import_graph(root: Path) -> dict[str, list[str]]:
@@ -194,6 +278,7 @@ class LeanTargets:
     deleted_modules: tuple[str, ...]
     smoke_only: bool
     upstream: UpstreamImports
+    all_changed: tuple[str, ...] = ()
 
     @property
     def files(self) -> tuple[str, ...]:
@@ -207,6 +292,7 @@ class LeanTargets:
         return {
             "changed": list(self.changed),
             "downstream": list(self.downstream),
+            "all_changed": list(self.all_changed or self.changed),
             "deleted_modules": list(self.deleted_modules),
             "smoke_only": self.smoke_only,
             "build_groups": [{"label": label, "modules": modules} for label, modules in self.build_groups()],
@@ -215,6 +301,124 @@ class LeanTargets:
             "needs_six_vs_seven": self.upstream.needs_six_vs_seven,
             "missing_imports": list(self.upstream.missing),
         }
+
+
+def _count_decide_kernel(path: Path) -> int:
+    if not path.is_file():
+        return 0
+    return path.read_bytes().count(b"decide +kernel")
+
+
+def _group_weights(root: Path, graph: dict[str, list[str]], targets: LeanTargets) -> dict[str, int]:
+    selected = set(targets.files)
+    cached = cached_modules(graph)
+    file_weights: dict[str, int] = {}
+
+    def file_weight(rel_path: str) -> int:
+        if rel_path not in file_weights:
+            file_weights[rel_path] = 1 + DECIDE_KERNEL_WEIGHT * _count_decide_kernel(root / rel_path)
+        return file_weights[rel_path]
+
+    weights: dict[str, int] = {}
+    for label, modules in targets.build_groups():
+        group_files = [p for m in modules if (p := module_path(m)) is not None]
+        closure = set(group_files) | local_imports(graph, group_files)
+        uncached = (closure - cached) | (closure & selected)
+        weights[label] = max(1, sum(file_weight(p) for p in uncached))
+    return weights
+
+
+def _assign_groups_to_shards(
+    groups: list[tuple[str, list[str]]],
+    weights: dict[str, int],
+    shard_count: int,
+) -> list[list[tuple[str, list[str]]]]:
+    order = {label: idx for idx, (label, _) in enumerate(groups)}
+    bins: list[tuple[int, int, list[tuple[str, list[str]]]]] = [(0, idx, []) for idx in range(shard_count)]
+    for group in sorted(groups, key=lambda g: (-weights[g[0]], g[0])):
+        best = min(range(shard_count), key=lambda i: (bins[i][0], bins[i][1]))
+        load, idx, assigned = bins[best]
+        assigned.append(group)
+        bins[best] = (load + weights[group[0]], idx, assigned)
+    return [sorted(assigned, key=lambda g: order[g[0]]) for _, _, assigned in bins]
+
+
+def plan_shard_count(
+    root: Path,
+    targets: LeanTargets,
+    *,
+    max_shards: int = DEFAULT_MAX_SHARDS,
+) -> int:
+    """Choose the number of parallel CI shards (1..max_shards) for `targets`."""
+    if max_shards < 1:
+        raise ValueError(f"max_shards must be >= 1, got {max_shards}")
+    groups = targets.build_groups()
+    if max_shards == 1 or len(groups) <= 1:
+        return 1
+    weights = _group_weights(root, local_import_graph(root), targets)
+    total_weight = sum(weights.values())
+    return min(max_shards, len(groups), max(1, math.ceil(total_weight / SHARD_TARGET_WEIGHT)))
+
+
+def select_shard(
+    root: Path,
+    targets: LeanTargets,
+    shard_index: int,
+    shard_count: int,
+) -> LeanTargets:
+    """Return the disjoint sub-selection assigned to shard `shard_index` of `shard_count`."""
+    if shard_count < 1:
+        raise ValueError(f"shard_count must be >= 1, got {shard_count}")
+    if not 0 <= shard_index < shard_count:
+        raise ValueError(f"shard_index {shard_index} out of range for shard_count {shard_count}")
+    if shard_count == 1:
+        return targets
+
+    empty_upstream = UpstreamImports(0, (), False, ())
+    groups = targets.build_groups()
+    if not groups:
+        if shard_index == 0:
+            return targets
+        return LeanTargets((), (), targets.deleted_modules, False, empty_upstream, all_changed=targets.changed)
+
+    active_shards = min(shard_count, len(groups))
+    if shard_index >= active_shards:
+        return LeanTargets((), (), targets.deleted_modules, False, empty_upstream, all_changed=targets.changed)
+
+    weights = _group_weights(root, local_import_graph(root), targets)
+    assigned = _assign_groups_to_shards(groups, weights, active_shards)[shard_index]
+    assigned_changed_files = {
+        p
+        for label, mods in assigned
+        if not label.startswith(DOWNSTREAM_PREFIX)
+        for m in mods
+        if (p := module_path(m)) is not None
+    }
+    assigned_downstream_files = {
+        p
+        for label, mods in assigned
+        if label.startswith(DOWNSTREAM_PREFIX)
+        for m in mods
+        if (p := module_path(m)) is not None
+    }
+    shard_changed = [
+        p
+        for p in targets.changed
+        if p in assigned_changed_files or (shard_index == 0 and module_name(p) is None)
+    ]
+    shard_downstream = [p for p in targets.downstream if p in assigned_downstream_files]
+    shard_upstream = upstream_imports(root, shard_changed + shard_downstream, targets.deleted_modules)
+    shard_smoke = targets.smoke_only and shard_index == 0
+    if shard_smoke and not shard_upstream.cache_imports:
+        shard_upstream = dataclasses.replace(shard_upstream, cache_imports=(SMOKE_CACHE_IMPORT,))
+    return LeanTargets(
+        tuple(shard_changed),
+        tuple(shard_downstream),
+        targets.deleted_modules,
+        shard_smoke,
+        shard_upstream,
+        all_changed=targets.changed,
+    )
 
 
 def select_targets(
@@ -289,7 +493,22 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     parser.add_argument("--plan-out", type=Path, help="Write the selection as JSON to this path.")
     parser.add_argument("--github-output", type=Path, help="Append step outputs (has_targets and counts) to this file.")
+    parser.add_argument(
+        "--max-shards",
+        type=int,
+        default=DEFAULT_MAX_SHARDS,
+        help=f"Maximum number of parallel CI shards to plan (default: {DEFAULT_MAX_SHARDS}).",
+    )
+    parser.add_argument("--shard-index", type=int, help="0-based shard index to select (requires --shard-count).")
+    parser.add_argument("--shard-count", type=int, help="Total number of shards (requires --shard-index).")
     args = parser.parse_args(argv)
+
+    if (args.shard_index is None) != (args.shard_count is None):
+        parser.error("--shard-index and --shard-count must be provided together.")
+    if args.max_shards < 1:
+        parser.error("--max-shards must be >= 1.")
+    if args.shard_index is not None and (args.shard_count < 1 or not 0 <= args.shard_index < args.shard_count):
+        parser.error("--shard-index must satisfy 0 <= shard_index < shard_count.")
 
     targets = select_targets(
         args.root,
@@ -297,6 +516,13 @@ def main(argv: Sequence[str] | None = None) -> int:
         git_diff_paths(args.root, args.base, "D"),
         lean_config_changed=args.lean_config_changed,
     )
+    full_missing = targets.upstream.missing
+    planned_shards: int | None = None
+    if args.shard_index is not None:
+        print(f"Shard {args.shard_index + 1}/{args.shard_count}", flush=True)
+        targets = select_shard(args.root, targets, args.shard_index, args.shard_count)
+    else:
+        planned_shards = plan_shard_count(args.root, targets, max_shards=args.max_shards)
     print(format_summary(targets), flush=True)
     if args.plan_out is not None:
         args.plan_out.write_text(json.dumps(targets.to_json(), indent=2) + "\n", encoding="utf-8")
@@ -305,10 +531,13 @@ def main(argv: Sequence[str] | None = None) -> int:
             fh.write(f"has_targets={str(bool(targets.files)).lower()}\n")
             fh.write(f"changed_count={len(targets.changed)}\n")
             fh.write(f"downstream_count={len(targets.downstream)}\n")
-    if targets.upstream.missing:
+            if planned_shards is not None:
+                fh.write(f"shard_count={planned_shards}\n")
+                fh.write(f"shards={json.dumps(list(range(planned_shards)))}\n")
+    if full_missing:
         print(
             "ERROR: selected Lean files import local modules that have no file:\n"
-            + "\n".join(f"  {line}" for line in targets.upstream.missing),
+            + "\n".join(f"  {line}" for line in full_missing),
             file=sys.stderr,
         )
         return 1
