@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.ErasureGap.MaskPrice
-public import TruthMines.IntegerAdder.Packing
+public import TruthMines.Core.InformationTheory.ExponentialPacking
 
 /-!
 # Exponential penalties for uses outside the designated binary alphabets
@@ -18,7 +18,7 @@ open scoped Classical
 
 open ErasureMAC
 
-open TruthMines.Core.InformationTheory
+open TruthMines.Core.InformationTheory TruthMines.Core.InformationTheory.ExponentialPacking
 
 private theorem penalty_small :
     binaryPrice + 2 * exp (-6) + 8 * exp (-6)^2 ≤ exp 1.02765 := by
@@ -62,7 +62,7 @@ theorem penalty_sum (hd : Injective (output X Y)) (l r : I → C) :
 theorem penalty_log [Nonempty A] [Nonempty B] (hd : Injective (output X Y)) (l r : I → C) :
     log (Fintype.card (A × B)) ≤ Fintype.card I * 1.02765 +
       6 * (Law.uniform (A × B)).mean (fun z ↦ mistakes l r (X z.1) + mistakes l r (Y z.2)) := by
-  have hh := IntegerAdder.uniform_log _ (exp_pos _) (penalty_sum hd l r)
+  have hh := uniform_log _ (exp_pos _) (penalty_sum hd l r)
   rw [Law.mul,log_exp] at hh
   linarith
 

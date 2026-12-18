@@ -15,7 +15,7 @@ namespace TruthMines.AdderSquare
 open Finset Function Real
 open scoped Classical
 
-open ManyAdder
+open TruthMines.Core.InformationTheory TruthMines.Core.InformationTheory.BinaryAdder
 
 variable {α : Type} [Fintype α] {n : ℕ}
 
@@ -69,11 +69,11 @@ theorem input_bound (f : Word n → ℝ) :
   | succ n ih =>
     let g (u : Word n) := f (Fin.cons true u) + f (Fin.cons false u)
     have he : ∑ u, f u = ∑ u, g u := by
-      rw [ManyAdder.sum_cons, Fintype.sum_bool, ← sum_add_distrib]
+      rw [BinaryAdder.sum_cons, Fintype.sum_bool, ← sum_add_distrib]
     rw [he, pow_succ', mul_assoc, signs_cons]
     refine (mul_le_mul_of_nonneg_left (ih g) v.d_pos.le).trans ?_
     rw [← (signs n).mul]
-    apply Core.InformationTheory.Law.mono
+    apply Law.mono
     intro w _
     rw [input_cons, input_cons]
     unfold g

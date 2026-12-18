@@ -15,7 +15,8 @@ namespace TruthMines.UserGap
 open Finset Function Real
 open scoped Classical
 
-open ManyAdder TruthMines.Core.InformationTheory
+open TruthMines.Core.InformationTheory TruthMines.Core.InformationTheory.BinaryAdder
+open TruthMines.Core.InformationTheory.ExponentialPacking
 
 variable {h n : ℕ} {R : Fin h → Type} [∀ i, Fintype (R i)] (X : Books R n)
 
@@ -40,7 +41,7 @@ private theorem budget (hd : Decodes X) (t : ℝ) (s : Word h) :
     simp only [score,exp_log (bin_pos _ (by norm_num : (0:ℝ)<1/2) (by norm_num)),sum_bin,
       le_refl]
   rw [sum_congr rfl fun z _ ↦ he z]
-  simpa only [one_pow] using IntegerAdder.pack_exp _ (hd.orient s).inj score hc
+  simpa only [one_pow] using pack_exp _ (hd.orient s).inj score hc
 
 def excess (t : ℝ) := ∑ z, tilt X t z * dev X z
 
@@ -50,7 +51,7 @@ theorem plain (hd : Decodes X) (t : ℝ) :
     partition X t * (log (partition X t) - n*benchmark h) ≤
       -(gain h-t)*excess X t := by
   obtain ⟨s,hs⟩ := exists_above (orientations h) (fun s ↦ ∑ z, tilt X t z * test X t s z)
-  have he := hs.trans (IntegerAdder.weighted_log (tilt X t) (test X t s)
+  have he := hs.trans (weighted_log (tilt X t) (test X t s)
     (fun _ ↦ (exp_pos _).le) (partition_pos X t) zero_lt_one (budget X hd t s))
   simp only [Law.sum_mean,Law.mul,mean_test,log_one,mul_add,sum_add_distrib,← sum_mul] at he
   have ht : ∑ z, tilt X t z * ((gain h-t)*dev X z) = (gain h-t)*excess X t := by

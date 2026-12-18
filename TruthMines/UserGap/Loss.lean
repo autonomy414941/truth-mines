@@ -16,7 +16,8 @@ namespace TruthMines.UserGap
 open Finset Function Real
 open scoped Classical
 
-open ManyAdder
+open TruthMines.Core.InformationTheory TruthMines.Core.InformationTheory.BinaryAdder
+open TruthMines.Core.InformationTheory.ExponentialPacking
 
 def coeff (h : ℕ) : ℝ :=
   if h = 3 then 1/2 else if h = 4 then 5/8 else if h = 5 then 3/4 else 1

@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.IntegerAdder.Endpoints
+public import TruthMines.Core.InformationTheory.ExponentialPacking
 
 /-!
 # Expanding the exponential tilt into rectangles
@@ -19,7 +20,7 @@ namespace TruthMines.IntegerAdder
 open Finset Function Real
 open scoped Classical
 
-abbrev Mark := Option Bool
+export Core.InformationTheory.ExponentialPacking (Mark marked moment)
 
 def bump : ℝ := 3/40
 def t := log (1 + bump)
@@ -28,10 +29,6 @@ def s := bump / (1 + bump)
 theorem bump_pos : 0 < bump := by norm_num [bump]
 
 variable {m : ℕ} {I A B : Type}
-
-def marked : Mark → ℝ
-  | none => 0
-  | some _ => 1
 
 def factor (x y : Letter m) : Mark → ℝ
   | none => 1
@@ -71,7 +68,7 @@ variable [Fintype I] (X : A → I → Letter m) (Y : B → I → Letter m)
 
 def raw (w : I → Mark) (z : A × B) : ℝ := ∏ i, factor (X z.1 i) (Y z.2 i) (w i)
 
-def count (w : I → Mark) : ℝ := ∑ i, marked (w i)
+abbrev count (w : I → Mark) : ℝ := Core.InformationTheory.ExponentialPacking.markCount w
 
 def tilt (z : A × B) := exp (t * edges X (reflect Y) z)
 
@@ -97,23 +94,10 @@ theorem raw_total (z : A × B) : ∑ w, raw X Y w z = tilt X Y z := by
   rw [← Fintype.prod_sum (fun i ↦ factor (X z.1 i) (Y z.2 i)),mul_sum,exp_sum]
   exact prod_congr rfl fun _ _ ↦ factor_exp ..
 
-theorem moment {J : Type} [Fintype J] (f : I → J → ℝ) (g : J → ℝ) (h : I → ℝ)
-    (e : ∀ i, ∑ j, f i j * g j = (∑ j, f i j) * h i) (i : I) :
-    ∑ w : I → J, (∏ k, f k (w k)) * g (w i) = (∑ w : I → J, ∏ k, f k (w k)) * h i := by
-  let f' (k : I) (j : J) := f k j * (if k = i then g j else 1)
-  have he (w : I → J) : (∏ k, f k (w k)) * g (w i) = ∏ k, f' k (w k) := by
-    simp only [f',prod_mul_distrib,prod_ite_eq',mem_univ,ite_true]
-  have hs (k : I) : ∑ j, f' k j = (∑ j, f k j) * (if k = i then h k else 1) := by
-    by_cases hk : k = i
-    · simpa [f',hk] using e i
-    · simp [f',hk]
-  rw [sum_congr rfl (fun w _ ↦ he w),← Fintype.prod_sum f',← Fintype.prod_sum f]
-  simp only [hs,prod_mul_distrib,prod_ite_eq',mem_univ,ite_true]
-
 theorem raw_count (z : A × B) :
     ∑ w, raw X Y w z * count w = tilt X Y z * (s * edges X (reflect Y) z) := by
   rw [← raw_total]
-  unfold count edges
+  unfold count Core.InformationTheory.ExponentialPacking.markCount edges
   simp only [mul_sum]
   rw [sum_comm]
   apply sum_congr rfl

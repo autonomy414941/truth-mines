@@ -80,9 +80,9 @@ theorem tilt_formula (A : Cube n) :
 theorem sum_two_cons (f : Word (n+1) → Word (n+1) → ℝ) :
     ∑ x, ∑ y, f x y = ∑ a : Bool, ∑ b : Bool, ∑ x : Word n, ∑ y : Word n,
       f (Fin.cons a x) (Fin.cons b y) := by
-  rw [ManyAdder.sum_cons]
+  rw [Core.InformationTheory.BinaryAdder.sum_cons]
   refine sum_congr rfl fun a _ ↦ ?_
-  simp_rw [ManyAdder.sum_cons (n := n) (f := f _)]
+  simp_rw [Core.InformationTheory.BinaryAdder.sum_cons (n := n) (f := f _)]
   rw [sum_comm]
 
 theorem tensor_tilt {B : Mat Bool} (hb : mass B = 1) (n : ℕ) :

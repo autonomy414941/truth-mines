@@ -15,7 +15,7 @@ namespace TruthMines.AdderRate
 open Finset Function Real
 open scoped Classical
 
-open IntegerAdder Data
+open IntegerAdder Data TruthMines.Core.InformationTheory.ExponentialPacking
 
 variable {I A B : Type} [Fintype I] (X : A → I → Letter 0) (Y : B → I → Letter 0)
   (b : I → ℝ) {f : Path} {x : ℝ}
@@ -25,7 +25,7 @@ def velocity (f : Path) (x : ℝ) (z : A × B) : ℝ :=
 
 private def charge (f : Path) (x : ℝ) (m : I → Mark) (z : A × B) : ℝ :=
   (f.tax.val x - f.w.val x)*fields X Y b z - f.slope.val x*centers X Y z +
-    (f.slope.val x-f.nu.val x)*count m
+    (f.slope.val x-f.nu.val x)*markCount m
 
 private theorem average (h : Bounds f x) (hl : 0 < f.lengthScale.val x) (z : A × B) :
     ∑ m, joint X Y b (f.beta x) (f.w.val x) m z * charge X Y b f x m z =
@@ -34,7 +34,7 @@ private theorem average (h : Bounds f x) (hl : 0 < f.lengthScale.val x) (z : A �
   let j (m : I → Mark) := joint X Y b (f.beta x) (f.w.val x) m z
   have he (m : I → Mark) : j m * charge X Y b f x m z =
       j m * ((f.tax.val x - f.w.val x)*fields X Y b z - f.slope.val x*centers X Y z) +
-      (f.slope.val x-f.nu.val x) * (j m * count m) := by unfold charge; ring
+      (f.slope.val x-f.nu.val x) * (j m * markCount m) := by unfold charge; ring
   rw [sum_congr rfl fun m _ ↦ he m, sum_add_distrib, ← sum_mul, ← mul_sum]
   unfold j
   rw [joint_total X Y b h, joint_count X Y b h, Path.val_tax, Path.val_D, velocity]

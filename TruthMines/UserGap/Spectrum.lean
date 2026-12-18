@@ -16,7 +16,7 @@ namespace TruthMines.UserGap
 open Finset Function Real
 open scoped Classical
 
-open ManyAdder TruthMines.Core.InformationTheory
+open TruthMines.Core.InformationTheory TruthMines.Core.InformationTheory.BinaryAdder
 
 variable {h : ℕ}
 
@@ -33,7 +33,7 @@ private theorem transform (v : Word h) (f : ℕ → ℝ)
     rw [← Fin.cons_self_tail v] at *
     generalize v 0 = b at *
     rw [count_cons] at hf
-    rw [ManyAdder.sum_cons,Fintype.sum_bool]
+    rw [BinaryAdder.sum_cons,Fintype.sum_bool]
     simp only [chi_cons,count_cons,Bool.toNat_true,Bool.toNat_false,zero_add]
     cases b
     · simp only [Bool.toNat_false,zero_add] at hf

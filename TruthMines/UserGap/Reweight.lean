@@ -15,7 +15,8 @@ namespace TruthMines.UserGap
 open Finset Function Real
 open scoped Classical
 
-open ManyAdder TruthMines.Core.InformationTheory
+open TruthMines.Core.InformationTheory TruthMines.Core.InformationTheory.BinaryAdder
+open TruthMines.Core.InformationTheory.ExponentialPacking
 
 theorem mean_mean {A B : Type} [Fintype A] [Fintype B] (p : Law A) (q : Law B)
     (f : A → B → ℝ) :

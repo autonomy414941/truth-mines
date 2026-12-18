@@ -20,14 +20,7 @@ variable {h n : ℕ}
 def tilt (p : Weights h (n+1)) (x y : ℝ) : Weights h n :=
   fun i u ↦ ∑ b : Bool, (if b then x else y) * p i (Fin.cons b u)
 
-theorem term_count (b : Word h) (x y : ℝ) :
-    term (count b) x y = ∏ i, if b i then x else y := by
-  have he := card_filter_add_card_filter_not (s := univ) (fun i ↦ b i = true)
-  rw [card_univ, Fintype.card_fin] at he
-  rw [prod_ite, prod_const, prod_const, term, count]
-  dsimp
-  congr 2
-  omega
+export Core.InformationTheory.BinaryAdder (term_count)
 
 /-- Each slice is indexed by the first count. Adding the slices with
 homogeneous weights gives a convolution in one fewer coordinate. -/

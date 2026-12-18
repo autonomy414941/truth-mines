@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.AdderSquare.Operator
-public import TruthMines.ManyAdder.Words
+public import TruthMines.Core.InformationTheory.BinaryAdder
 
 /-!
 # Applying the real operator bound to rows
@@ -16,7 +16,8 @@ namespace TruthMines.AdderSquare
 open Finset Function Real
 open scoped Classical
 
-open ManyAdder
+open TruthMines.Core.Analysis.ReverseMinkowski
+open TruthMines.Core.InformationTheory.BinaryAdder
 
 namespace Param
 

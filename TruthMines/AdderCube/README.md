@@ -11,7 +11,7 @@ All additions are over the integers. There is no assumption on dependence
 between bits within a vector. Independent uniform words attain equality.
 [Theorem.lean](Theorem.lean) gives `TruthMines.AdderCube.uniform_maximizes`
 and the equivalent power-sum inequality `power_sum_lower`, using the
-[sum distribution](../ManyAdder/Words.lean) from the general lower-order proof.
+[sum distribution](../Core/InformationTheory/BinaryAdder.lean).
 
 This proves the remaining three-summand range of
 [Gu's Conjecture 5.4](https://arxiv.org/pdf/1809.07364#page=21).

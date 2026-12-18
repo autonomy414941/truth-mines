@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.AdderSquare.Tensor
-public import TruthMines.ManyAdder.Uniform
 
 /-!
 # The phase transform of a self-convolution is a square up to a unit
@@ -16,11 +15,11 @@ namespace TruthMines.AdderSquare
 open Finset Function Real
 open scoped Classical
 
-open ManyAdder TruthMines.Core.InformationTheory
+open TruthMines.Core.InformationTheory TruthMines.Core.InformationTheory.BinaryAdder
 
 variable {n : ℕ}
 
-def copies (p : Law (Word n)) : Laws 2 n := fun _ ↦ p
+abbrev copies (p : Law (Word n)) : Laws 2 n := BinaryAdder.copies 2 p
 
 namespace Param
 
@@ -56,7 +55,7 @@ private theorem square (p : Law (Word n)) (w : Word n) :
   apply sum_congr rfl
   intro u _
   rw [prod_mul_distrib, product]
-  unfold copies
+  unfold copies BinaryAdder.copies
   ring
 
 theorem modulus (p : Law (Word n)) (w : Word n) :

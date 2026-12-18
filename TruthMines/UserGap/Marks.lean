@@ -1,7 +1,7 @@
 module
 
 public import TruthMines.UserGap.Independent
-public import TruthMines.IntegerAdder.Marks
+public import TruthMines.Core.InformationTheory.ExponentialPacking
 
 /-!
 # Marked constant columns under a centered exponential tilt
@@ -16,9 +16,10 @@ namespace TruthMines.UserGap
 open Finset Function Real
 open scoped Classical
 
-open ManyAdder
+open TruthMines.Core.InformationTheory TruthMines.Core.InformationTheory.BinaryAdder
+open TruthMines.Core.InformationTheory.ExponentialPacking
 
-abbrev Mark := IntegerAdder.Mark
+export Core.InformationTheory.ExponentialPacking (Mark)
 abbrev labels (n : ℕ) := Fin n → Mark
 
 def t (β : ℝ) := log (1+β)
@@ -30,22 +31,20 @@ def factor (β : ℝ) (x : Word h) : Mark → ℝ
   | none => 1
   | some b => if x = flat h b then β else 0
 
-def scale (β : ℝ) : Mark → ℝ
-  | none => 1
-  | some _ => β
+abbrev scale := markScale
 
 theorem factor_nonneg (hβ : 0 ≤ β) (x : Word h) (m : Mark) : 0 ≤ factor β x m := by
   cases m <;> simp only [factor] <;> first | exact zero_le_one | split <;> simp [hβ]
 
 private theorem sums (hh : 3 ≤ h) (hβ : 0 ≤ β) (x : Word h) :
     ∑ m, factor β x m = exp (t β * flag x) ∧
-    ∑ m, factor β x m * IntegerAdder.marked m =
+    ∑ m, factor β x m * marked m =
       (∑ m, factor β x m) * (fraction β*flag x) := by
   have hn : flat h false ≠ flat h true :=
     fun e ↦ Bool.false_ne_true (congrFun e ⟨0,by omega⟩)
   have he : (1+β) * fraction β = β := mul_div_cancel₀ _ (by positivity)
   have ht : exp (t β) = 1+β := exp_log (by positivity)
-  simp only [Fintype.sum_option,Fintype.sum_bool,factor,IntegerAdder.marked]
+  simp only [Fintype.sum_option,Fintype.sum_bool,factor,marked]
   by_cases h₁ : x=flat h false
   · subst x
     simp [hn,flag_flat (by omega : 0 < h),ht,he]
@@ -78,7 +77,7 @@ theorem raw_value {m : labels n} {z : Messages R} (ha : raw X β m z ≠ 0) :
   refine prod_congr rfl fun j _ ↦ ?_
   cases e : m j with
   | none => rfl
-  | some b => rw [factor,ite_eq_left (forced X ha e),scale]
+  | some b => rw [factor,ite_eq_left (forced X ha e),scale,markScale]
 
 theorem raw_separates (β : ℝ) (m : labels n) : Separates (raw X β m) := by
   let f (i : Fin h) (x : R i) (j : Fin n) : ℝ := match m j with
@@ -89,9 +88,9 @@ theorem raw_separates (β : ℝ) (m : labels n) : Separates (raw X β m) := by
   rw [prod_comm (f := fun i j ↦ f i (z i) j), ← prod_mul_distrib]
   refine prod_congr rfl fun j _ ↦ ?_
   cases e : m j with
-  | none => simp [factor,scale,f,e]
+  | none => simp [factor,scale,markScale,f,e]
   | some b =>
-    simp only [factor,scale,f,e]
+    simp only [factor,scale,markScale,f,e]
     by_cases hz : column X z j = flat h b
     · rw [ite_eq_left hz,prod_eq_one (fun i _ ↦ ite_eq_left (show X i (z i) j = b from congrFun hz i)),mul_one]
     obtain ⟨i,hi⟩ := Function.ne_iff.mp hz
@@ -106,18 +105,18 @@ theorem joint_total (hh : 3 ≤ h) (hβ : 0 ≤ β) (z : Messages R) :
   exact congrArg (_ * ·) (prod_congr rfl fun j _ ↦ (sums hh hβ (column X z j)).1)
 
 theorem joint_count (hh : 3 ≤ h) (hβ : 0 ≤ β) (z : Messages R) :
-    ∑ m, joint X β m z * IntegerAdder.count m =
+    ∑ m, joint X β m z * markCount m =
       tilt X (t β) z * (fraction β * constants X z) := by
   rw [← joint_total X hh hβ]
   simp only [joint,mul_assoc,← mul_sum]
   congr 1
-  unfold IntegerAdder.count constants
+  unfold markCount constants
   simp only [mul_sum]
   rw [sum_comm]
   refine sum_congr rfl fun j _ ↦ ?_
   unfold raw
-  convert IntegerAdder.moment (fun i ↦ factor β (column X z i))
-    IntegerAdder.marked (fun i ↦ fraction β * flag (column X z i))
+  convert moment (fun i ↦ factor β (column X z i))
+    marked (fun i ↦ fraction β * flag (column X z i))
     (fun i ↦ (sums hh hβ _).2) j using 1 <;>
     congr 5 <;> exact Subsingleton.elim ..
 

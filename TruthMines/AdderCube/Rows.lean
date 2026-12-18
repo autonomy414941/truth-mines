@@ -15,7 +15,8 @@ namespace TruthMines.AdderCube
 open Finset Function Real
 open scoped Classical
 
-open ManyAdder
+open TruthMines.Core.Analysis.ReverseMinkowski
+open TruthMines.Core.InformationTheory.BinaryAdder
 
 abbrev Sums (n : ℕ) := Output 3 n
 

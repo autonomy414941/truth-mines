@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.AdderSquare.Square
-public import TruthMines.ManyAdder.Theorem
 
 /-!
 # Gu's conjecture above order one for the sum of two identical binary word laws
@@ -16,7 +15,7 @@ namespace TruthMines.AdderSquare
 open Finset Function Real
 open scoped Classical
 
-open ManyAdder TruthMines.Core.InformationTheory
+open TruthMines.Core.InformationTheory TruthMines.Core.InformationTheory.BinaryAdder
 
 private theorem fair_factor (a : ℝ) :
     binPowers 2 a (1/2) = (1/2:ℝ)^a + 2 * (1/4:ℝ)^a := by
@@ -63,11 +62,7 @@ theorem power_sum_lower (p : Law (Word n)) (ha : 1 < a) (hu : a ≤ 2) :
 /-- Gu, Conjecture 5.4, two summands and 1 < a ≤ 2.
 Both inputs are independent draws from p, an arbitrary law on binary words. -/
 theorem uniform_maximizes (p : Law (Word n)) (ha : 1 < a) (hu : a ≤ 2) :
-    sumEntropy a (copies p) ≤ sumEntropy a (fair 2 n) := by
-  have h0 : a ≠ 0 := by linarith
-  have hp := binPowers_pos 2 a (by norm_num : (0:ℝ) < 1/2) (by norm_num)
-  simp only [sumEntropy, h0, ite_false, fair_power_sum]
-  exact div_le_div_of_nonpos_of_le (sub_nonpos.mpr ha.le)
-    (log_le_log (pow_pos hp _) (power_sum_lower p ha hu))
+    sumEntropy a (copies p) ≤ sumEntropy a (fair 2 n) :=
+  sumEntropy_le_fair_of_power_sum_lower ha (power_sum_lower p ha hu)
 
 end TruthMines.AdderSquare

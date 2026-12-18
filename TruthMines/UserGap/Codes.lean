@@ -15,7 +15,8 @@ namespace TruthMines.UserGap
 open Finset Function Real
 open scoped Classical
 
-open ManyAdder TruthMines.Core.InformationTheory
+open TruthMines.Core.InformationTheory TruthMines.Core.InformationTheory.BinaryAdder
+open TruthMines.Core.InformationTheory.ExponentialPacking
 
 abbrev Books {h : ℕ} (R : Fin h → Type) (n : ℕ) := (i : Fin h) → R i → Word n
 abbrev Messages {h : ℕ} (R : Fin h → Type) := (i : Fin h) → R i

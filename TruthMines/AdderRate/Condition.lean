@@ -16,6 +16,7 @@ open Finset Function Real
 open scoped Classical
 
 open IntegerAdder TruthMines.Core.InformationTheory
+open TruthMines.Core.InformationTheory.ExponentialPacking
 
 variable {I A B : Type} [Fintype I] (X : A → I → Letter 0) (Y : B → I → Letter 0)
   (b : I → ℝ)
@@ -60,7 +61,7 @@ theorem conditional (hd : Decodes X Y) (line : Line base slope C r)
     {β : ℝ} (hβ : 0 ≤ β) (w ν : ℝ) (m : I → Mark) :
     ∃ F : A × B → ℝ,
       ∑ z, joint X Y b β w m z *
-        ((r-w)*fields X Y b z - slope*centers X Y z + (slope-ν)*count m) ≤
+        ((r-w)*fields X Y b z - slope*centers X Y z + (slope-ν)*markCount m) ≤
           ∑ z, joint X Y b β w m z * F z ∧
       ∑ z, joint X Y b β w m z * exp (F z) ≤ ∏ i, budget base C r ν β (b i) (m i) := by
   let e := embed X Y m
@@ -68,7 +69,7 @@ theorem conditional (hd : Decodes X Y) (line : Line base slope C r)
   let v (i : Free m) := b i.val
   obtain ⟨f,hf,hc⟩ := weighted_line _ _ v (restrict_decodes X Y m hd) line ρ
     (fun _ ↦ exp_pos _) (separable X Y b m w)
-  let t (u : Left X m × Right Y m) := r*imposed m b - ν*count m - w*fields X Y b (e u)
+  let t (u : Left X m × Right Y m) := r*imposed m b - ν*markCount m - w*fields X Y b (e u)
   let F := extend e (fun u ↦ f u + t u) (fun _ ↦ 0)
   have he (u) : F (e u) = f u + t u := (embed_inj X Y m).extend_apply ..
   have hp : 0 ≤ ∏ i, scale β (m i) := prod_nonneg fun _ _ ↦ scale_nonneg hβ _

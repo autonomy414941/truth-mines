@@ -16,7 +16,7 @@ namespace TruthMines.AdderSquare
 open Finset Function Real
 open scoped Classical
 
-open ManyAdder TruthMines.Core.InformationTheory
+open TruthMines.Core.InformationTheory TruthMines.Core.InformationTheory.BinaryAdder
 
 abbrev Sums (n : ℕ) := Output 2 n
 
@@ -28,7 +28,7 @@ def signs (n : ℕ) := Law.uniform (Word n)
 theorem signs_cons (f : Word (n+1) → ℝ) :
     (signs (n+1)).mean f =
       (signs n).mean (fun w ↦ (f (Fin.cons true w) + f (Fin.cons false w))/2) := by
-  rw [Law.mean, ManyAdder.sum_cons, Fintype.sum_bool, ← sum_add_distrib, Law.mean]
+  rw [Law.mean, BinaryAdder.sum_cons, Fintype.sum_bool, ← sum_add_distrib, Law.mean]
   apply sum_congr rfl
   intro w _
   simp only [signs, Law.uniform, Word, Fintype.card_fun, Fintype.card_bool, Fintype.card_fin,

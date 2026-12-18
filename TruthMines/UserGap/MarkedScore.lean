@@ -15,7 +15,8 @@ namespace TruthMines.UserGap
 open Finset Function Real
 open scoped Classical
 
-open ManyAdder TruthMines.Core.InformationTheory
+open TruthMines.Core.InformationTheory TruthMines.Core.InformationTheory.BinaryAdder
+open TruthMines.Core.InformationTheory.ExponentialPacking
 
 def improvement (h : ℕ) := slope h*(1-q h)-loss h
 
@@ -29,16 +30,16 @@ def localScore (m : Mark) (u : ℝ) (k : Count h) : ℝ :=
   | some _ => -(h * log 2)
 
 def promised (m : Mark) (x : Word h) :=
-  -benchmark h+slope h*(q h-flag x)+improvement h * IntegerAdder.marked m
+  -benchmark h+slope h*(q h-flag x)+improvement h * marked m
 
 variable (X : Books R n)
 
 def charge (m : labels n) (z : Messages R) :=
-  -(n*benchmark h)-slope h*dev X z+improvement h*IntegerAdder.count m
+  -(n*benchmark h)-slope h*dev X z+improvement h*markCount m
 
 theorem charge_eq (m : labels n) (z : Messages R) :
     charge X m z = ∑ j, promised (m j) (column X z j) := by
-  simp only [charge,dev,constants,IntegerAdder.count,promised,sum_add_distrib,← mul_sum,
+  simp only [charge,dev,constants,markCount,promised,sum_add_distrib,← mul_sum,
     sum_sub_distrib,sum_const,card_univ,Fintype.card_fin,nsmul_eq_mul]
   ring
 
@@ -56,14 +57,14 @@ private theorem slot (hh : 3 ≤ h) (hp : Separates p.w)
         (params X p s j) (readout (orient X s) z j))) := by
   cases e : m j with
   | none =>
-    simp only [promised,IntegerAdder.marked,mul_zero,add_zero,Law.add,Law.mul,Law.const,
+    simp only [promised,marked,mul_zero,add_zero,Law.add,Law.mul,Law.const,
       Law.sub,localScore]
     exact independent_score p X j hh hp
   | some b =>
     simp only [localScore,Law.const]
     apply p.mean_le
     intro z hz
-    rw [promised,forced X (hs z hz) e, flag_flat (by omega),IntegerAdder.marked,
+    rw [promised,forced X (hs z hz) e, flag_flat (by omega),marked,
       improvement,loss]
     exact le_of_eq (by ring)
 

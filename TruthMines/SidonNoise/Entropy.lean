@@ -1,6 +1,7 @@
 module
 
 public import TruthMines.SidonNoise.Collision
+public import TruthMines.Core.InformationTheory.ExponentialPacking
 
 /-!
 # Lower-bounding output entropy from the collision estimate
@@ -15,7 +16,7 @@ namespace TruthMines.SidonNoise
 open Finset Function Real
 open scoped Classical
 
-open TruthMines.Core.InformationTheory
+open TruthMines.Core.InformationTheory TruthMines.Core.InformationTheory.ExponentialPacking
 
 variable {A Z Y : Type} [Fintype A] [Fintype Z] [Nonempty A] {f : Z → A → Y}
 
@@ -33,7 +34,7 @@ theorem Sparse.info (hf : Sparse f) (p : Law Z) :
   have hs : ∑ a, exp (log (g a)) ≤ (1 + (Fintype.card A : ℝ) * p.w z) / Fintype.card A := by
     simp only [exp_log (hg _)]
     exact hf.cell_bound p z
-  have h := IntegerAdder.uniform_log (fun a ↦ log (g a)) (by positivity) hs
+  have h := uniform_log (fun a ↦ log (g a)) (by positivity) hs
   rw [log_div (by positivity) (by positivity)] at h
   change _ ≤ (Law.uniform A).mean (fun a ↦ -log (g a))
   rw [Law.neg]
