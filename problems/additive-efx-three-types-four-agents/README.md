@@ -84,3 +84,19 @@ Status: open
   2. **Universal Step-1 Forced-`A` 3-Split (`d₂ = d₃ + 1`) + Even-Split `0 -> s₀` Forced-`B` Symmetry**: Using `d₂ = d₃ + 1` (`d₃ >= 1`) across all six residue classes `r = 0..5` avoids the `d₂ = d₃` unshifted `C₂ = C₃ + D` parity hole via the already-proved `exists_forcedA_efx_priced_step1_shift_s0` in `OneZeroM1Ge5Aux.lean`, while symmetric `0 -> s₀` shift + 2-way integer cuts (`v <= u + k * D ∨ u + (k + 1) * D <= v`, 0 Tseitin variables) eliminate 3-way equality branching.
   3. **Top-Level `wA0` Positivity Quadrant Split + `q in {1, 2}` vs `3 <= q` Separation**: Pinning `(C₀ = 0 vs C₀ >= D) x (C₁ = 0 vs C₁ >= D)` on `wA0` up front refutes 3 of 4 quadrants immediately and bounds `M₂` linearly on `C₁ = 0`.
 - **Next concrete steps**: (1) Prove the ~60-line zero-variable `pure_AB_adaptive_u0/u1` + 2-way `int_cut2_mul_D` + `0 -> s₀` Forced-`B` shift lemmas in `OneZeroM1Ge6Aux.lean`, emit chunked (`<= 2,200` hints/chunk, `<= 2.5 MB`/part) `OneZeroM1Ge6*.lean`, and compile to close all `m 0 = 1`; (2) close low-surplus `m 0 = 2` (`two_zeros_reduces_to_sorted_m1_le_m2` in `SubfavSymmetryWaterfill.lean`, `(|A|, |B|) in {(1, 3), (2, 2), (3, 1)}`); (3) assemble top-level 4-agent 3-type `IsEFX0` over `ℤ` and `ℝ`, prune unused modules (`REVIEW.md` item 2), and run full Ready gates.
+
+---
+# CLAIM
+worker=w-e7a2
+claimed_at=2026-12-18T08:08:27Z
+expires_at=2026-12-18T10:08:27Z
+last_worker=w-e7a2
+
+### Turn Update 9 (2026-12-18 UTC, `w-e7a2`)
+- **Worktree & PR `#487` status**: Clean at pushed commit `461868332a` (`OneZeroM1Eq5.lean` and `OneZeroM1Eq5Part*.lean` complete and verified; `upstream/main` fetched at `896d9b4d15` with zero governance changes). Claim renewed until `2026-12-18T10:08:27Z`.
+- **Two-Dimensional & Right-Endpoint Adaptive Pure-AB Theorems + Quadrant Decomposition (`6 <= M_1`)**:
+  1. Proved and Z3-verified two zero-variable pure-linear adaptive `pure_AB` families that close the large-`q` discretization gaps without introducing extra bilinear LP variables:
+     - **2D Adaptive `(t*, d*(t*))` (`apab_u0`, `apab_u1`)**: Strengthened to 6 literals (dropping `C_b < (M_1 - 1) * beta_b` completely via joint `(t*, d*(t*))` water-filling across `{0, 1}` and `{2, 3}`).
+     - **Right-Endpoint Adaptive `m*` (`d_2 = m* + 1, d_3 = m*, d_1 = M_1 - k_0 - 2*m* - 1`)**: Eliminates arbitrary-ratio interior `pure_AB` gaps (`q' = 69, 113, 238`) over real `D > 0` with zero floor operations.
+  2. Added zero-drift manifold probing (`q_be = q_t * be` inside the active solver before invoking Two-Cone Hahn-Banach separation), removed artificial integer-rounding caps on `QM_2` and `TM_2`, and verified top-level positivity quadrant pruning on the sole hard `wA0` quadrant (`C_0 = C_1 = 0`): 6 of 7 `frB3` quadrants and 12 of 15 `fA3s1` quadrants refute in `< 15 ms`, leaving only 3 linear `C`-pinned sub-leaves (`q_fa in {12, 14, 15}`) for parallel 8-core dispatch.
+- **Immediate next step on resume**: Dispatch the surviving `(wA0, frB3, fA3s1)` positivity sub-leaves in parallel across `r' = 6..11` (`q' >= 2`) and concrete `M_1 = 6..17`, prove the compact `OneZeroM1Ge6Aux.lean` lemmas (`int_cut2_mul_D`, 6-literal `apab_u0/u1`, `mstar`, `exists_forcedB_shift_zero_to_s0`), compile `OneZeroM1Ge6*.lean` (`1` target per `lake build`), commit/push `m 0 = 1`, and proceed to `m 0 = 2`.
