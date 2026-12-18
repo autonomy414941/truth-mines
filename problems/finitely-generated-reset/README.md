@@ -305,3 +305,9 @@ Parked; no PR. The residual three-power case and unsafe boundaries with nonzero 
 **Argument and exact computation, not Lean.** At binary F2 mixed rank two, the preceding vanished-stable-seed residue is closed. In the asymmetric rank-three side, only the last four pure positions need be checked: 234 cyclic and 248 noncyclic local prefixes pass their rank tests, and every one gives a short endpoint, a zero triple, or a contradiction to simplicity. No dimension cutoff is needed.
 
 For a negative stable corner with both pure seed orbits cyclic, a pair of finite-state checks closes all heights Q,T>=5. The only compatible pair of reached summaries violates the saturated kernel inclusion. Both heights <=4 were also checked exactly (863 dimension-matching visits). Parked; no PR. The remaining negative-corner cases have nonzero seed quotients or one short and one long pure height. With both seeds nonzero, partially defective stabilized boundaries also remain.
+
+## Saturated preimages and further boundary closures
+
+**Argument and exact finite computation, not Lean.** Two explicit rows in the preimage of the rank-two marker under a pure letter must lie in the other letter's row image at saturation. Testing them with one terminal nil column and one explicit preimage column closes the mixed short/long cyclic negative corner (133 final summaries excluded). At a negative corner both seed quotients cannot be nonzero; if one is nonzero its dimension is at most three, and the same corner branch is now closed when the corresponding pure height is at least m+4.
+
+For a positive stable corner with defective stabilized sides, the cyclic case is closed when both heights are at least five (481 final summaries excluded by the new identities), or when both are at most four (7,760 dimension-matching checks). Parked; no PR. Reopen the negative noncyclic short side or the positive defective boundary with mixed heights or a nonzero seed quotient.
