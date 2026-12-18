@@ -77,7 +77,7 @@ to distinct pairs, gives two different words with
 $\sum_i(x_i-y_i)_+\le(1+\varepsilon)sK$. Equal totals give the same estimate
 in reverse.
 
-**3. The radical and the height.** [PrimePowers.lean](PrimePowers.lean)
+**3. The radical and the height.** [Core/NumberTheory/AbcCounting/PrimeWordCollisions.lean](../Core/NumberTheory/AbcCounting/PrimeWordCollisions.lean)
 cancels the common odd factor. The resulting products $u,v$ are distinct,
 coprime and still congruent modulo $2^m$. Set $c=\max(u,v)$, $b=\min(u,v)$,
 $a=c-b$, $H=\log c$ and $G=\sum_p\log(X/p)$. Since $2^m$ divides $a$,
@@ -88,11 +88,10 @@ H-\log\operatorname{rad}(abc)\ge G+K,\qquad
 H\le B=(1+\varepsilon)sK\log X.
 $$
 
-**4. Prime mass and the constant.** [PrimeMass.lean](PrimeMass.lean) supplies
-arbitrarily large $X$ for which $G\log X>(1-\varepsilon)X$.
-It uses the factorization of $P!$ to lower-bound $\sum_{L\le p\le P}\log p/p$,
-then averages $\sum_p\log p\,(\log(N/m)-\log p)_+$ over $1\le m\le N=LP$.
-This avoids assuming any prime number asymptotic.
+**4. Prime mass and the constant.** [Core/NumberTheory/AbcCounting/OddPrimeSupply.lean](../Core/NumberTheory/AbcCounting/OddPrimeSupply.lean) supplies
+arbitrarily large $X$ for which $G\log X>(1-\varepsilon)X$ (`exists_oddPrimes`),
+derived by partial summation (`oddPrime_saving`) from the prime number theorem in
+[Core/NumberTheory/Arith/Prime/PrimeCounting.lean](../Core/NumberTheory/Arith/Prime/PrimeCounting.lean).
 
 [Scale.lean](Scale.lean) and [Comparison.lean](Comparison.lean) absorb the
 polynomial factors using $n\ge (1-\varepsilon)X/\log^2 X$.

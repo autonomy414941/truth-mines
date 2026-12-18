@@ -1,5 +1,7 @@
 import TruthMines.CrossPolytopePacking.PrimeCodes
-import TruthMines.ExceptionalAbc.Main
+import TruthMines.Core.NumberTheory.AbcCounting.OddPrimeSupply
+import TruthMines.Core.NumberTheory.AbcCounting.PrimeWordCollisions
+import Mathlib.Tactic.FunProp
 
 /-!
 # Large exceptional abc triples from the projected spherical tests
@@ -9,7 +11,9 @@ arbitrarily large c in coprime a+b=c with
 c > rad(abc) · exp(κ √(log c) / log(log c)).
 -/
 
-open Filter Finset Real UniqueFactorizationMonoid ExceptionalAbc
+open Filter Finset Real UniqueFactorizationMonoid
+  TruthMines.Core.NumberTheory.AbcCounting
+  TruthMines.Core.NumberTheory.AbcCounting.PrimeWords
 open scoped Topology
 noncomputable section
 
@@ -80,10 +84,10 @@ theorem exceptional_log (hκ : 0 < κ) (hlt : κ^2 * 0.85172 < 16 * exp 0.89510)
     ((eventually_ge_atTop (8 : ℝ)).and
     ((eventually_log_log hε (log (heightFactor * ε * (1 - ε)))).and
     (eventually_log_cube hε he))))))
-  obtain ⟨X, S, hm, hx, hp, hG⟩ := PrimeMass.exists_primes
-    (θ := 1 - ε) (by linarith) (by linarith) M
+  obtain ⟨X, S, hm, hx, hp, hG⟩ := exists_oddPrimes
+    (c := 1 - ε) (by linarith) (by linarith) M
   obtain ⟨hA, hN, hs, h8, hj, hcube⟩ := hM X hm
-  obtain ⟨hcard, hn, hn'⟩ := prime_card he hx hp hG
+  obtain ⟨hcard, hn, hn'⟩ := oddPrime_card_bounds he hx hp hG
   have hx' : 0 < X := by linarith
   have hl : 0 < log X := log_pos (by linarith)
   obtain ⟨hsize, ht⟩ := dimension hε he' h8 hN hcube hn hn'
