@@ -783,6 +783,124 @@ theorem cut_vertex_overlap {A C : Finset (Finset V)} {T : Finset V}
 #print axioms cut_vertex_overlap
 #print axioms cap_left_dual
 #print axioms cap_right_dual
+
+section Gluing
+
+variable {W : Type*} {L R : Set V} {L' R' : Set W}
+
+/-- Two compatible isomorphisms of the capped sides combine to an isomorphism
+on their total support. The conditions on the intersection are on vertices,
+not on orientations or topological realizations. -/
+theorem glue_bijOn {f g : V → W}
+    (hf : Set.BijOn f L L') (hg : Set.BijOn g R R')
+    (hi : Set.BijOn f (L ∩ R) (L' ∩ R'))
+    (he : Set.EqOn f g (L ∩ R)) :
+    ∃ h : V → W, Set.BijOn h (L ∪ R) (L' ∪ R') ∧
+      Set.EqOn h f L ∧ Set.EqOn h g R := by
+  classical
+  let h := fun x => if x ∈ L then f x else g x
+  have hl : Set.EqOn h f L := by intro x hx; simp [h,hx]
+  have hr : Set.EqOn h g R := by
+    intro x hx
+    by_cases hh : x ∈ L
+    · simp [h,hh,he ⟨hh,hx⟩]
+    · simp [h,hh]
+  refine ⟨h,⟨?_,?_,?_⟩,hl,hr⟩
+  · intro x hx
+    rcases hx with hx | hx
+    · exact Or.inl (hl hx ▸ hf.1 hx)
+    · exact Or.inr (hr hx ▸ hg.1 hx)
+  · intro x hx y hy hxy
+    rcases hx with hx | hx <;> rcases hy with hy | hy
+    · exact hf.2.1 hx hy ((hl hx).symm.trans (hxy.trans (hl hy)))
+    · have hEq : f x = g y := (hl hx).symm.trans (hxy.trans (hr hy))
+      have hI : f x ∈ L' ∩ R' := ⟨hf.1 hx,hEq.symm ▸ hg.1 hy⟩
+      obtain ⟨z,hz,hfz⟩ := hi.2.2 hI
+      have hzx := hf.2.1 hz.1 hx hfz
+      have hzy := hg.2.1 hz.2 hy ((he hz).symm.trans (hfz.trans hEq))
+      exact hzx.symm.trans hzy
+    · have hEq : f y = g x := (hl hy).symm.trans (hxy.symm.trans (hr hx))
+      have hI : f y ∈ L' ∩ R' := ⟨hf.1 hy,hEq.symm ▸ hg.1 hx⟩
+      obtain ⟨z,hz,hfz⟩ := hi.2.2 hI
+      have hzy := hf.2.1 hz.1 hy hfz
+      have hzx := hg.2.1 hz.2 hx ((he hz).symm.trans (hfz.trans hEq))
+      exact hzx.symm.trans hzy
+    · exact hg.2.1 hx hy ((hr hx).symm.trans (hxy.trans (hr hy)))
+  · intro y hy
+    rcases hy with hy | hy
+    · obtain ⟨x,hx,he'⟩ := hf.2.2 hy
+      exact ⟨x,Or.inl hx,(hl hx).trans he'⟩
+    · obtain ⟨x,hx,he'⟩ := hg.2.2 hy
+      exact ⟨x,Or.inr hx,(hr hx).trans he'⟩
+
+variable [DecidableEq W]
+
+/-- Agreement on paired opposite ridges yields agreement on cap vertices.
+This is the combinatorial compatibility check when reconstruction maps of the
+two capped dual graphs preserve the specified cut edges. -/
+theorem cap_maps_agree {f g : V → W} {T : Finset V} {T' : Finset W}
+    (hf : Set.MapsTo f (↑T : Set V) (↑T' : Set W))
+    (hg : Set.MapsTo g (↑T : Set V) (↑T' : Set W))
+    (hr : ∀ x ∈ T, ∃ y ∈ T', f x ∉ T'.erase y ∧ g x ∉ T'.erase y) :
+    Set.EqOn f g (↑T : Set V) := by
+  intro x hx
+  obtain ⟨y,_,hf',hg'⟩ := hr x hx
+  have hfy : f x = y := by
+    by_contra h
+    exact hf' (Finset.mem_erase.mpr ⟨h,hf hx⟩)
+  have hgy : g x = y := by
+    by_contra h
+    exact hg' (Finset.mem_erase.mpr ⟨h,hg hx⟩)
+  exact hfy.trans hgy.symm
+
+
+theorem cap_agreement_of_arcs
+    {A C : Finset (Finset V)} {A' C' : Finset (Finset W)}
+    {T : Finset V} {T' : Finset W} {f g : V → W}
+    (hCA : C ⊆ A) (hT : T ∉ A)
+    (hb : (CutArcs A C).image (fun p => p.1 ∩ p.2) = Ridges T)
+    (hb' : (CutArcs A' C').image (fun p => p.1 ∩ p.2) = Ridges T')
+    (hf : Set.MapsTo f (↑T : Set V) (↑T' : Set W))
+    (hg : Set.MapsTo g (↑T : Set V) (↑T' : Set W))
+    (hmatch : ∀ P Q, (P,Q) ∈ CutArcs A C →
+      ∃ P' Q', (P',Q') ∈ CutArcs A' C' ∧
+        (∀ x ∈ T, f x ∈ P' ↔ x ∈ P) ∧ (∀ x ∈ T, g x ∈ Q' ↔ x ∈ Q)) :
+    Set.EqOn f g (↑T : Set V) := by
+  classical
+  apply cap_maps_agree hf hg
+  intro x hx
+  have h : T.erase x ∈ Ridges T := Finset.mem_image.mpr ⟨x,hx,rfl⟩
+  have h₀ := h
+  rw [← hb] at h
+  obtain ⟨⟨P,Q⟩,hpq,he⟩ := Finset.mem_image.mp h
+  obtain ⟨hm,hadj⟩ := Finset.mem_filter.mp hpq
+  obtain ⟨hPC,hQ⟩ := Finset.mem_product.mp hm
+  have hQA := (Finset.mem_sdiff.mp hQ).1
+  obtain ⟨hpR,hqR⟩ := ridge_of_adj hadj
+  have hpE : P ∩ T = T.erase x :=
+    (adj_of_ridges (he ▸ hpR) h₀ (fun hh => hT (hh ▸ hCA hPC))).2
+  have hqE : Q ∩ T = T.erase x :=
+    (adj_of_ridges (he ▸ hqR) h₀ (fun hh => hT (hh ▸ hQA))).2
+  have hxp : x ∉ P := fun hxP => (Finset.notMem_erase _ _)
+    (hpE ▸ Finset.mem_inter.mpr ⟨hxP,hx⟩)
+  have hxq : x ∉ Q := fun hxQ => (Finset.notMem_erase _ _)
+    (hqE ▸ Finset.mem_inter.mpr ⟨hxQ,hx⟩)
+  obtain ⟨P',Q',hpq',hp',hq'⟩ := hmatch P Q hpq
+  have h' : P' ∩ Q' ∈ Ridges T' := by
+    rw [← hb']
+    exact Finset.mem_image.mpr ⟨(P',Q'),hpq',rfl⟩
+  obtain ⟨y,hy,hY⟩ := Finset.mem_image.mp h'
+  refine ⟨y,hy,?_,?_⟩
+  · intro hh
+    exact hxp ((hp' x hx).mp ((Finset.mem_inter.mp (hY ▸ hh)).1))
+  · intro hh
+    exact hxq ((hq' x hx).mp ((Finset.mem_inter.mp (hY ▸ hh)).2))
+
+end Gluing
+
+#print axioms cap_agreement_of_arcs
+#print axioms glue_bijOn
+#print axioms cap_maps_agree
 #print axioms minimum_nontrivial_dual_cut_missing
 #print axioms present_cap_trivial_cut
 #print axioms present_cap_neighbors_cross
