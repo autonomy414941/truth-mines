@@ -49,7 +49,10 @@ If k directed cycles cover every arc exactly t times, then fas ≥ ⌈k/t⌉. Th
 - fas ≥ (k+1)/2 > a/7;
 - so the answer would be g = 7.
 
-A double cover by 7-cycles alone forces k to be even and gains nothing. For girth 6 such odd covers cannot exist in subcubic graphs, because fas(3,6) = 1/6 is a theorem. The exhaustive search below rules this out for k ≤ 7, which means ≤ 17 vertices. The natural next size is k = 9, with about 32 arcs and about 21 vertices. A SAT/ILP search for "subcubic orgraph plus odd double cycle cover with girth ≥ 7" is a concrete next step. So is splitting or rerouting 2-diregular girth-4 bases such as D₉.
+A double cover by 7-cycles alone forces k to be even and gains nothing. For girth 6 such odd covers cannot exist in subcubic graphs, because fas(3,6) = 1/6 is a theorem. The exhaustive search below rules this out for k ≤ 7, which means ≤ 17 vertices. The natural next size is k = 9, with about 32 arcs and about 21 vertices. **Correction: this double-cover route is impossible at Δ = 3 [argument].** The cycle loads of any fractional directed-cycle packing form a circulation. At an in1/out2 vertex, the in-arc load equals the sum of the two out-arc loads, so not every arc can have load ≤ 2 with equality. More precisely, total load is at most the number of vertices n, since each vertex's out-arcs carry total load ≤ 1. So with girth ≥ g, ν* ≤ n/g. When some vertex has degree 3, n < a and hence ν* < a/g. Fractional cycle-packing certificates, of which D₉'s double cover is one, therefore cannot prove fas > a/g in subcubic graphs. A Δ = 3, g = 7 example needs a genuine integrality gap, as in Gutin's D8 at g = 8, where ν* ≤ 12/8 < fas = 2.
+- Consistent with this, voltage lifts (Z_N, N ≤ 30) of all 2- and 4-vertex cubic base multidigraphs have no saturating 7-cycle (or 8-cycle) packing.
+- Turning D₉ subcubic by splitting each vertex according to the transitions its nine 4-cycles use also fails: 8 of the 9 vertices use all four in→out transitions.
+- The next idea is to look for integrality-gap gadgets in the style of D8 (paths between hubs, Theorem 10 of Gutin et al.) with mixed path lengths at girth 7. A SAT search over "hub plus path-length" templates with ≥ 18 vertices is the natural next step.
 
 ### fasd(3,6) = 6? No counterexample on ≤ 17 vertices [computation]
 
@@ -62,7 +65,7 @@ The search covered every strong orientation with directed girth ≥ 6 of every b
 | 16 | 184,474,775 | 0 |
 | 17 | 1,467,484,637 | 0 |
 
-A minimal counterexample is strong and 2-connected, so this means no counterexample to fasd(3,6) = 6 has ≤ 17 vertices. The cubic n = 18 run is reported in the log.
+A minimal counterexample is strong and 2-connected, so this means no counterexample to fasd(3,6) = 6 has ≤ 17 vertices. The cubic case also passes at n = 18: 561,419,119 strong orientations of all 39,866 biconnected cubic graphs on 18 vertices, 0 failures. Non-cubic graphs on 18 vertices were not checked.
 
 **Solver validation.** The exact solver enumerates all cycles and propagates "rainbow" constraints, with a shortest cycle fixed to colours 0..5.
 - It reproduces UNSAT/SAT for: K4,4 (k=4 / k=3), the Wu–Peng cubic split (k=7 / k=6) and Gutin's H3 (k=9 / k=8).
