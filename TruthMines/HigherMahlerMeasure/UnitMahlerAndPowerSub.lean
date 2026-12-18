@@ -543,7 +543,7 @@ theorem intHigherMahlerMeasure_two_X_sq_sub_X_sub_one_lt_of_two_le_mahlerMeasure
     linarith
   exact intHigherMahlerMeasure_two_X_sq_sub_X_sub_one_lt_rational.trans h36
 
-private lemma norm_leadingCoeff_le_mahlerMeasure (p : ℂ[X]) :
+lemma norm_leadingCoeff_le_mahlerMeasure (p : ℂ[X]) :
     ‖p.leadingCoeff‖ ≤ p.mahlerMeasure := by
   by_cases hp : p = 0
   · subst hp; simp
@@ -557,7 +557,7 @@ private lemma norm_leadingCoeff_le_mahlerMeasure (p : ℂ[X]) :
         nlinarith
   nlinarith [norm_nonneg p.leadingCoeff]
 
-private lemma norm_coeff_zero_le_mahlerMeasure (p : ℂ[X]) :
+lemma norm_coeff_zero_le_mahlerMeasure (p : ℂ[X]) :
     ‖p.coeff 0‖ ≤ p.mahlerMeasure := by
   by_cases hp : p = 0
   · subst hp; simp
