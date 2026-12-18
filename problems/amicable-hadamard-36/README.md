@@ -41,10 +41,13 @@ Find an amicable Hadamard pair of order 36, or rule out its natural structures. 
   - Compression Z_9 → Z_3: there are 13,824 compressed GS quadruples. An unfinished random-order run over the six typings produced 195 live (quadruple, typing) pairs with compressed partners (entries ±1, ±3), almost all in typings (2,1,1,1,2,2,2,2,2,2) and (2,1,2,2,2,1,1,2,2,2). So compression is a weak filter.
   - So no cheap exhaustive certificate for the typed GS family was found.
 
-**R4 (computation; solver verdicts). Bordered skew M with a skew automorphism of odd prime order.**
+**R4 (computation; DRAT-verified solver verdicts). Bordered skew M with a skew automorphism of odd prime order.**
 - Normal form: an automorphism of order p of a skew-Hadamard matrix of order 36 that fixes one point can be normalised to M = [[1, 1ᵀ], [−1, I + S]]. Here S is a (35/p)×(35/p) array of Z_p-circulants with SSᵀ = 35I − J and row sums 0.
 - p = 7 (5 orbits): **UNSAT**. CaDiCaL takes about 35 s, and drat-trim verifies its DRAT proof (s VERIFIED, 7.8 s; 95,740 variables, 195,540 clauses, no symmetry breaking). So no skew-Hadamard matrix of order 36 has a skew automorphism (simultaneous row/column permutation) of order 7 with exactly one fixed point, i.e. five 7-cycles. The cases with 8, 15, … fixed points were not encoded. Consequently no amicable pair of order 36 has such an M. The certificate is only as trustworthy as the encoder, which was validated on the positive cases below.
-- p = 5 (7 orbits, one fixed point): UNKNOWN after 900 s of CaDiCaL (no verdict).
+- p = 5 (7 orbits, one fixed point): **UNSAT with symmetry breaking**. Without breaking, CaDiCaL is UNKNOWN after 900 s; with it, CaDiCaL takes 58 s, and drat-trim verifies the DRAT proof (s VERIFIED, 26.6 s). There are 135,135 variables and 279,180 clauses, of which 2,624 are symmetry-breaking.
+  - Why the breaking is sound (argument): shifting orbit j relabels it within itself, which rotates s_0j while keeping the normal form. So each s_0j (j ≥ 1) can be made lex-max among its rotations. Permuting orbits 1..6 then sorts the codes non-increasingly without changing the canonical rotations.
+  - The same breaking keeps the Paley-28 translation structure SAT.
+- **Consequence.** No skew-Hadamard matrix of order 36 has a skew automorphism of order 5 or 7 with exactly one fixed point. So an amicable pair of order 36, if one exists, needs an M without such symmetry. Cases with more fixed points (6, 11, … for p = 5; 8, 15, … for p = 7) are open here.
 - Encoder validation: Paley cores of orders 8, 12 and 20 are found. So is the GF(27) translation structure (9 orbits of size 3) at order 28, in 5 s.
 
 ## Next steps
