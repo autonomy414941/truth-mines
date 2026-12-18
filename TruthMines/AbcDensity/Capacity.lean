@@ -7,7 +7,7 @@ The loss in lattice density is bounded by the product of the three
 radicals with a fixed factor for the three auxiliary primes.
 -/
 
-open Filter Real Finset AbcCounting TruthMines.Core.NumberTheory
+open Filter Real Finset TruthMines.Core.NumberTheory.AbcCounting TruthMines.Core.NumberTheory
 
 noncomputable section
 

@@ -17,7 +17,7 @@ noncomputable section
 
 namespace RationalTwists
 
-open AbcCounting UniqueFactorizationMonoid
+open TruthMines.Core.NumberTheory.AbcCounting UniqueFactorizationMonoid
 
 private lemma save_excess {t : Signed} {g a : ℕ} (h : Supports t (g*a)) :
     productRad t * excess a ≤ g*a := by

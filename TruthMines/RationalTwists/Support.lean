@@ -15,7 +15,7 @@ noncomputable section
 
 namespace RationalTwists
 
-open AbcCounting TruthMines.Core.NumberTheory UniqueFactorizationMonoid
+open TruthMines.Core.NumberTheory.AbcCounting TruthMines.Core.NumberTheory UniqueFactorizationMonoid
 
 def entries (t : Signed) := t.1.natAbs * t.2.1.natAbs * t.2.2.natAbs
 

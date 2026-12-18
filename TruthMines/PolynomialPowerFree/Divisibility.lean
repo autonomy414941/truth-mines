@@ -7,7 +7,7 @@ The moment bound holds simultaneously for every exponent k ≥ 2
 and every finite collection of moduli. Zeros of F are excluded.
 -/
 
-open Filter Polynomial Real Finset AbcCounting
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.AbcCounting
 
 noncomputable section
 

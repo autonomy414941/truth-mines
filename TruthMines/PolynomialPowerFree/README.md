@@ -61,7 +61,7 @@ $k\ge2$, including reducible separable polynomials.
    primitive reduction of $(P(n),D-P(n),-D)$. A large $Q(F(n))$
    forces the ratio of the product radical to the height to be
    $\ll_F (n+1)/Q(F(n))$ away from a fixed finite set. The cover has bounded multiplicity.
-   Apply the [uniform signed count](../AbcCounting/Results.lean)
+   Apply the [uniform signed count](../Core/NumberTheory/AbcCounting/SignedTriples.lean)
    to obtain [a bound uniform in $Y>0$](Tails.lean),
    $$
    Y\,\#\{0\le n<N: Q(F(n))\ge Y\}\ll_{F,\epsilon}N^{1+\epsilon}.

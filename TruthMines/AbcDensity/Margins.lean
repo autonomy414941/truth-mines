@@ -8,7 +8,7 @@ has a fixed power of slack in all three directions and in its area.
 This pays for a growing pool and the losses in the spacing estimate.
 -/
 
-open Filter Real AbcCounting
+open Filter Real TruthMines.Core.NumberTheory.AbcCounting
 
 noncomputable section
 

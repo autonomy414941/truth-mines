@@ -7,7 +7,7 @@ There are three possible positions for the absolute value of the
 largest term. Each permutation has the same optimized exponent.
 -/
 
-open Filter Real Finset AbcCounting TruthMines.Core.NumberTheory.ABC.Effective
+open Filter Real Finset TruthMines.Core.NumberTheory.AbcCounting TruthMines.Core.NumberTheory.ABC.Effective
 
 noncomputable section
 

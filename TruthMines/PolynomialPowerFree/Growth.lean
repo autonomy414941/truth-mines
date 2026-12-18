@@ -9,7 +9,7 @@ possible zeros in the two marked fibres and the leading terms of the
 two polynomials. Multiplicities are at most the degree of the cover.
 -/
 
-open Filter Polynomial Finset AbcCounting
+open Filter Polynomial Finset TruthMines.Core.NumberTheory.AbcCounting
 
 noncomputable section
 

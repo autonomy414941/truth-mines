@@ -9,7 +9,7 @@ raising them to any power p above one. The second use of the same
 series sums the powers m^l dividing the excess of a fixed value.
 -/
 
-open Filter Polynomial Real Finset AbcCounting
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.AbcCounting
 
 noncomputable section
 

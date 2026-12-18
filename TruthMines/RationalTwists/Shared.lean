@@ -16,7 +16,7 @@ noncomputable section
 
 namespace RationalTwists
 
-open AbcCounting TruthMines.Core.NumberTheory Vojta.Unbounded.LinearForms
+open TruthMines.Core.NumberTheory.AbcCounting TruthMines.Core.NumberTheory Vojta.Unbounded.LinearForms
 
 def linked (F : ℤ[X]) (n : ℕ) (p q : Point) :=
   ∃ r : ℕ, r^2 = (form F n p).natAbs * (form F n q).natAbs

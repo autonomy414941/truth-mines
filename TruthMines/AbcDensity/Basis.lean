@@ -1,4 +1,4 @@
-import TruthMines.AbcCounting.Division
+import TruthMines.Core.NumberTheory.AbcCounting.SignedTriples
 
 /-!
 # An integral basis with controlled side lengths

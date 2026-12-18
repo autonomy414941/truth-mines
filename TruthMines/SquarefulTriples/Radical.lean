@@ -9,7 +9,7 @@ It follows that the square of the radical times the product of the three
 squarefree parts is at most the cube of the largest entry.
 -/
 
-open Finset TruthMines.Core.NumberTheory ABC.Effective AbcCounting Real
+open Finset TruthMines.Core.NumberTheory ABC.Effective TruthMines.Core.NumberTheory.AbcCounting Real
 
 noncomputable section
 

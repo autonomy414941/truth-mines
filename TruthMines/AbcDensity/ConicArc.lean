@@ -10,7 +10,7 @@ product of the square roots of the three heights. An arc of width
 T/(2X) cannot contain three points of the same class.
 -/
 
-open Real Finset AbcCounting TruthMines.Core.NumberTheory.ABC.Effective
+open Real Finset TruthMines.Core.NumberTheory.AbcCounting TruthMines.Core.NumberTheory.ABC.Effective
 
 noncomputable section
 

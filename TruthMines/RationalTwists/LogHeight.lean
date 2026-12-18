@@ -14,7 +14,7 @@ noncomputable section
 
 namespace RationalTwists
 
-open AbcCounting TruthMines.Core.NumberTheory.Arith
+open TruthMines.Core.NumberTheory.AbcCounting TruthMines.Core.NumberTheory.Arith
 
 private lemma peak_den {t : Signed} {z : ℚ} (ht : Primitive t)
     (hz : z = t.1 / (-(t.2.2 : ℚ))) :

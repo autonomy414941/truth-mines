@@ -1,12 +1,12 @@
 import TruthMines.DihedralPoints.Radical
-import TruthMines.AbcCounting.Results
+import TruthMines.Core.NumberTheory.AbcCounting.RatioCount
 
 /-!
 # Large coefficients from the uniform abc ratio estimate
 -/
 
 open Finset TruthMines.Core.NumberTheory.Campana
-open TruthMines.Core.NumberTheory.ABC.Effective AbcCounting Real
+open TruthMines.Core.NumberTheory.ABC.Effective TruthMines.Core.NumberTheory.AbcCounting Real
 
 noncomputable section
 

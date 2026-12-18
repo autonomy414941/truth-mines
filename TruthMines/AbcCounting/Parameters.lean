@@ -9,7 +9,7 @@ factors costs at most X^σ in multiplicity, for a total exponent
 loss of 4σ.
 -/
 
-open Filter Real Finset TruthMines.Core.NumberTheory
+open Filter Real Finset TruthMines.Core.NumberTheory TruthMines.Core.NumberTheory.AbcCounting
 
 noncomputable section
 

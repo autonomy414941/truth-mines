@@ -337,20 +337,20 @@ namespace and header convention as the abc modules.
   from `JacobianInequalities`.
 * `Transcendence/Exponential/Probe/Primes.lean` includes `Windows` from
   `Probe.Numeric`, avoiding the unrelated circuit development.
-* Outside Core, the Apache-2.0 headers in
-  `TruthMines/AbcCounting/Mean.lean` and
-  `TruthMines/AbcCounting/Sampling.lean` identify adaptations of the
-  endpoint height calculation and the affine chart argument from
-  `Vojta.Unbounded.LinearForms.JointRadicalBound`.
+* `TruthMines/Core/NumberTheory/AbcCounting/LinearFormsCluster.lean`
+  adapts the endpoint height calculation and the affine-chart argument from
+  `Vojta.Unbounded.LinearForms.JointRadicalBound` to rational clusters of
+  `abc` fractions.
 
 Audit command (pinned Lean 4.35.0 and Mathlib):
 
 ```sh
-lake build TruthMines.AbcCounting.Results TruthMines.SquarefreeBoxes.Results \
+lake build TruthMines.Core.NumberTheory.AbcCounting.SignedTriples \
+  TruthMines.AbcCounting.Results TruthMines.SquarefreeBoxes.Results \
   TruthMines.Core.NumberTheory.Vojta.Unbounded.RelativeJacobian
 python3 -E -B tools/verify_lean.py --compiled --require-compiled --allow-no-theorems \
-  $(find TruthMines/Core/NumberTheory/Vojta TruthMines/AbcCounting TruthMines/SquarefreeBoxes \
-    -name '*.lean' | sort)
+  $(find TruthMines/Core/NumberTheory/Vojta TruthMines/Core/NumberTheory/AbcCounting \
+    TruthMines/AbcCounting TruthMines/SquarefreeBoxes -name '*.lean' | sort)
 ```
 
 ## `TruthMines/Core/NumberTheory/Vojta/Unbounded/BelyiPolynomial.lean` (Apache-2.0)

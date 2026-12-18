@@ -1,4 +1,4 @@
-import TruthMines.AbcCounting.Partition
+import TruthMines.Core.NumberTheory.AbcCounting.Triples
 import TruthMines.Core.NumberTheory.AdelicPlaceCharges
 
 /-!
@@ -10,7 +10,7 @@ the dependence on the product of the two addends, even for triples
 far from the diagonal.
 -/
 
-open Real Finset AbcCounting TruthMines.Core.NumberTheory.ABC.Effective
+open Real Finset TruthMines.Core.NumberTheory.AbcCounting TruthMines.Core.NumberTheory.ABC.Effective
   TruthMines.Core.NumberTheory.AdelicPlaceCharges
 
 noncomputable section

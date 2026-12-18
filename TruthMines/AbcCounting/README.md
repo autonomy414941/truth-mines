@@ -33,7 +33,7 @@ exponent is $0<D<1$. The argument below proves both sides within Lean.
 ## A uniform estimate
 
 Write $R=\operatorname{rad}(abc)$ for a positive primitive $a+b=c$.
-[`ratio_count`](Results.lean) proves, **uniformly** in $T>0$ and $X\ge1$,
+[`ratio_count`](../Core/NumberTheory/AbcCounting/RatioCount.lean) proves, **uniformly** in $T>0$ and $X\ge1$,
 
 $$
 \#\{(a,b,c):c\le X,\ R\le Tc\}\ll_\epsilon T X^\epsilon.
@@ -41,10 +41,10 @@ $$
 
 Both orders of the addends count. There is also a local version.
 For $a\le b$, $T\ge1$ and any closed interval $I$ in the
-$-\log(a/c)$ coordinate, [`local_count`](Results.lean) gives a bound
+$-\log(a/c)$ coordinate, [`local_count`](../Core/NumberTheory/AbcCounting/RatioCount.lean) gives a bound
 $\ll_\epsilon X^\epsilon(1+T|I|)$ independent of the position of $I$.
 Its formal parameters are $\log X$, $\log T$, the left endpoint and
-the length. The signed version follows by recording the global sign
+the length. The signed version ([`signed_count`](../Core/NumberTheory/AbcCounting/SignedTriples.lean)) follows by recording the global sign
 and the position of a term of largest modulus.
 
 For the product condition, let $N_\lambda(X)$ count positive primitive
@@ -73,7 +73,7 @@ We use it over $\mathbb Q$. Its exceptional equation need not be known explicitl
 
 1. In a short interval take a centre $x_0$ and $n$ satellites
    $x_i=a_i/c_i\le1/2$. Add to $1,x_i,1-x_i$ the differences $x_0-x_i$
-   for $i>0$. At each place the [frames](Frames.lean) allow either an
+   for $i>0$. At each place the [frames](../Core/NumberTheory/AbcCounting/PlaceFrames.lean) allow either an
    independent choice of endpoints or the single basis
    $1,x_0,x_0-x_1,\ldots,x_0-x_n$. All changes of basis are unimodular.
 2. At infinity, if all log coordinates are within $e^{-L}/2$ of the
@@ -83,10 +83,10 @@ We use it over $\mathbb Q$. Its exceptional equation need not be known explicitl
    theorem. At a prime not dividing any $R_i$, all endpoints are units.
    If a difference is small, selecting the difference basis pays for
    this prime in full. At primes dividing some $R_i$ we can pay from
-   the individual radicals and choose endpoints. See [Local](Local.lean).
+   the individual radicals and choose endpoints. See [PlaceFrames](../Core/NumberTheory/AbcCounting/PlaceFrames.lean).
 3. Averaging the endpoint scores recovers at least
    $\sum_i(\log c_i-\log 2)$. The projective height term cancels up
-   to an arbitrarily small coefficient. Thus [`cluster_loss`](Global.lean)
+   to an arbitrarily small coefficient. Thus [`cluster_loss`](../Core/NumberTheory/AbcCounting/RatioCount.lean)
    and the linear forms theorem give, away from one equation,
    $$
    nL\le\sum_{i=0}^n\log(R_i/c_i)+(n+1)\log 2+2\log X+O_n(1).
@@ -94,20 +94,19 @@ We use it over $\mathbb Q$. Its exceptional equation need not be known explicitl
    The extra centre costs at most $2\log X$. First take $n\epsilon\ge4$,
    then $L=\log T+\epsilon\log X+O_n(1)$ with a sufficiently large
    constant. This is impossible.
-4. A sufficiently large cluster permits a [sample](Sampling.lean)
+4. A sufficiently large cluster permits a [sample](../Core/NumberTheory/AbcCounting/LinearFormsCluster.lean)
    outside the exceptional equation. Dehomogenization preserves
    nonvanishing, and grid interpolation gives a sample while keeping
    the centre distinct from each satellite. Consequently the number
-   of triples in each short interval is bounded. [Partition](Partition.lean)
-   and [Interval](Interval.lean) sum over intervals. For $T<1$,
-   [Transfer](Transfer.lean) uses the [qualitative abc bound](../Core/NumberTheory/ABC/Main.lean)
+   of triples in each short interval is bounded. [Triples](../Core/NumberTheory/AbcCounting/Triples.lean)
+   and [RatioCount](../Core/NumberTheory/AbcCounting/RatioCount.lean) sum over intervals, and for $T<1$ use the [qualitative abc bound](../Core/NumberTheory/ABC/Main.lean)
    (adapted from [OpenAI, *Math*, commit 0a7d702b](https://github.com/openai/math/tree/0a7d702ba75db81ba09de7600adeefcd637588c1/lean/OAI/NumberTheory/ABC))
    to absorb the remaining power of $X$.
 
 For the lower bound in `mazur_count`, prescribe divisibilities by
 powers of $2,3,5$ in the three coordinates. A [lattice count](Lattice.lean)
 supplies enough points before division by the gcd. For fixed gcd $g$
-and product $V$ of the moduli, [Division](Division.lean) shows that the
+and product $V$ of the moduli, [DivisorSum](DivisorSum.lean) and [SignedTriples](../Core/NumberTheory/AbcCounting/SignedTriples.lean) show that the
 reduced radical divided by the reduced height is at most
 $30X^2\gcd(g,V)/(g^2 V)$. Apply the **new upper bound** to the reduced
 triples, then [sum over large gcds](LargeDivisors.lean).

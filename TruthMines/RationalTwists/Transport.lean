@@ -15,7 +15,7 @@ noncomputable section
 
 namespace RationalTwists
 
-open AbcCounting
+open TruthMines.Core.NumberTheory.AbcCounting
 
 variable {F : ℤ[X]} (f : Pullback F)
 

@@ -1,5 +1,5 @@
 import TruthMines.SphericalPoints.Strata
-import TruthMines.AbcCounting.Fractions
+import TruthMines.Core.NumberTheory.AbcCounting.Triples
 
 /-!
 # Radical saving at the largest of the three exponents
@@ -9,7 +9,7 @@ is at most X² / W^(1/(k(k+1))), for height at most X^m and all
 exponents at most k.
 -/
 
-open TruthMines.Core.NumberTheory ABC.Effective AbcCounting
+open TruthMines.Core.NumberTheory ABC.Effective TruthMines.Core.NumberTheory.AbcCounting
 open TruthMines.Core.NumberTheory.Campana
   (Form Full coeff index index_pos pad radical_triple_le)
 

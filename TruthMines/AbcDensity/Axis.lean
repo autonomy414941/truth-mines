@@ -8,7 +8,7 @@ the same argument. The two other squarefree coefficients can be
 cancelled since the original solution is primitive.
 -/
 
-open Finset AbcCounting TruthMines.Core.NumberTheory.ABC.Effective
+open Finset TruthMines.Core.NumberTheory.AbcCounting TruthMines.Core.NumberTheory.ABC.Effective
 
 namespace AbcDensity
 

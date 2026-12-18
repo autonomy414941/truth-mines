@@ -8,7 +8,7 @@ two minor is, in absolute value, the remaining modulus. In particular
 each of these three forms has coprime coefficients.
 -/
 
-open AbcCounting
+open TruthMines.Core.NumberTheory.AbcCounting
 
 namespace AbcDensity
 

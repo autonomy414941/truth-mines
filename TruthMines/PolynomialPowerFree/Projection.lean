@@ -1,6 +1,6 @@
 import TruthMines.PolynomialPowerFree.Pullback
 import TruthMines.PolynomialPowerFree.Excess
-import TruthMines.AbcCounting.Division
+import TruthMines.Core.NumberTheory.AbcCounting.SignedTriples
 
 /-!
 # Projecting polynomial values to primitive additive triples
@@ -10,7 +10,7 @@ P(n), since D is fixed. The excess of F(n) saves its full size in the
 product radical, up to a constant depending on the cover.
 -/
 
-open Polynomial AbcCounting TruthMines.Core.NumberTheory UniqueFactorizationMonoid
+open Polynomial TruthMines.Core.NumberTheory.AbcCounting TruthMines.Core.NumberTheory UniqueFactorizationMonoid
 
 noncomputable section
 

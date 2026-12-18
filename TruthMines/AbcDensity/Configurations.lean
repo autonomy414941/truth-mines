@@ -7,7 +7,7 @@ The three supports must be disjoint. The same pool is used to
 decode every coordinate, including primes selected for other entries.
 -/
 
-open Filter Real Finset AbcCounting TruthMines.Core.NumberTheory
+open Filter Real Finset TruthMines.Core.NumberTheory.AbcCounting TruthMines.Core.NumberTheory
 
 noncomputable section
 

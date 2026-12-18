@@ -4,7 +4,7 @@ import TruthMines.SquarefulTriples.Evaluation
 # Four signed lifts of a positive squareful triple
 -/
 
-open Finset TruthMines.Core.NumberTheory ABC.Effective AbcCounting
+open Finset TruthMines.Core.NumberTheory ABC.Effective TruthMines.Core.NumberTheory.AbcCounting
 
 noncomputable section
 

@@ -8,7 +8,7 @@ k(k+1). The saving has the same exponent for both squareful summands
 after using their common upper bound.
 -/
 
-open Finset TruthMines.Core.NumberTheory ABC.Effective AbcCounting
+open Finset TruthMines.Core.NumberTheory ABC.Effective TruthMines.Core.NumberTheory.AbcCounting
 open TruthMines.Core.NumberTheory.Campana (Form)
 
 namespace DihedralPoints
@@ -43,7 +43,7 @@ theorem radical_weight (hk : 2 ≤ k) (ht : Good k t) :
     (label k t).weight * (rad t)^index k ≤ t.2.2 ^ index k * t.2.2^(k+1) := by
   apply (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left
     (TruthMines.Core.NumberTheory.Campana.radical_triple_le t.1 t.2.1 t.2.2) _)).trans
-  have he := radical_saving (show 0 < k by omega) (AbcCounting.sum_pos ht.1) ht.2.2.2
+  have he := radical_saving (show 0 < k by omega) (TruthMines.Core.NumberTheory.AbcCounting.sum_pos ht.1) ht.2.2.2
   rw [mul_pow]
   unfold Form.weight label
   dsimp only

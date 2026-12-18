@@ -9,7 +9,7 @@ of the count all the way down to arbitrarily small positive ratios is
 essential here.
 -/
 
-open Filter Polynomial Real Finset AbcCounting
+open Filter Polynomial Real Finset TruthMines.Core.NumberTheory.AbcCounting
 
 noncomputable section
 

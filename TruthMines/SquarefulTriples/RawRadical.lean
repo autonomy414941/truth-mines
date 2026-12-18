@@ -8,7 +8,7 @@ the square root of the common content. This costs just one factor of the
 latter in the estimate of the radical of the whole triple.
 -/
 
-open Finset TruthMines.Core.NumberTheory ABC.Effective AbcCounting Real
+open Finset TruthMines.Core.NumberTheory ABC.Effective TruthMines.Core.NumberTheory.AbcCounting Real
 
 noncomputable section
 

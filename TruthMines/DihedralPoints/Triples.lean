@@ -1,6 +1,6 @@
 import TruthMines.DihedralPoints.Canonical
 import TruthMines.DihedralPoints.SignedEstimate
-import TruthMines.AbcCounting.Fractions
+import TruthMines.Core.NumberTheory.AbcCounting.Triples
 
 /-!
 # Primitive Campana triples of signature (2,2,k)
@@ -57,7 +57,7 @@ lemma equations (hk : 0 < k) (ht : t ∈ slice k B f) :
       f.c * root k t.2.2 ^ k = t.2.2 := by
   obtain ⟨⟨ha,hx,hy,hz⟩,_,rfl⟩ := mem_slice.mp ht
   exact ⟨decompose (by decide : 0 < 2) ha.1 hx,decompose (by decide : 0 < 2) ha.2.1 hy,
-    decompose hk (AbcCounting.sum_pos ha) hz⟩
+    decompose hk (TruthMines.Core.NumberTheory.AbcCounting.sum_pos ha) hz⟩
 
 def toPoint (f : Form) (t : RawTriple) (b : Signs) :=
   pack f (TruthMines.Core.NumberTheory.Campana.signed b.1 (root 2 t.1))

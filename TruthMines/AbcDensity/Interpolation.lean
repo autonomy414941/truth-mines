@@ -8,7 +8,7 @@ them allows us to retain just a small negative power of each excess
 after dividing by the modulus.
 -/
 
-open Filter Real Finset AbcCounting TruthMines.Core.NumberTheory ABC.Effective
+open Filter Real Finset TruthMines.Core.NumberTheory.AbcCounting TruthMines.Core.NumberTheory ABC.Effective
 
 noncomputable section
 

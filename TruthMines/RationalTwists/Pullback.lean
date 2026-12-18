@@ -15,7 +15,7 @@ noncomputable section
 
 namespace RationalTwists
 
-open AbcCounting
+open TruthMines.Core.NumberTheory.AbcCounting
 
 private lemma form_dvd {P Q : ℤ[X]} {p : Point} (hp : p.2 ≠ 0) (h : P ∣ Q) (hq : Q ≠ 0) :
     form P P.natDegree p ∣ form Q Q.natDegree p := by

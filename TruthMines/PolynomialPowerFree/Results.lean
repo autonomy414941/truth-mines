@@ -1,4 +1,4 @@
-import TruthMines.AbcCounting.Results
+import TruthMines.Core.NumberTheory.AbcCounting.SignedTriples
 import TruthMines.PolynomialPowerFree.Count
 
 /-!
@@ -20,7 +20,7 @@ namespace PolynomialPowerFree
 variable {F : ℤ[X]} {k : ℕ}
 
 theorem large_values (hF : Simple F) {ε : ℝ} (he : 0 < ε) : LargeValues F ε :=
-  hF.large_values AbcCounting.signed_count he
+  hF.large_values TruthMines.Core.NumberTheory.AbcCounting.signed_count he
 
 theorem power_divisors (hF : Simple F) (ε : ℝ) (he : 0 < ε) : Weighted F ε :=
   weighted_of_tails (fun _ => large_values hF) he

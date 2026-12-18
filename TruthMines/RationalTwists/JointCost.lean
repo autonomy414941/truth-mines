@@ -15,7 +15,7 @@ noncomputable section
 
 namespace RationalTwists
 
-open AbcCounting NumberField TruthMines.Core.NumberTheory AdelicPlaceCharges Arith
+open TruthMines.Core.NumberTheory.AbcCounting NumberField TruthMines.Core.NumberTheory AdelicPlaceCharges Arith
 open Arith.Gauge hiding height
 open Vojta.Unbounded.LinearForms Vojta.Geometry.ArithmeticJacobian
 

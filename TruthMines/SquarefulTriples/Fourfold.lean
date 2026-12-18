@@ -7,7 +7,7 @@ There are exactly four choices of signs off the axes, and at most
 four points with a zero coordinate on any one conic.
 -/
 
-open Finset TruthMines.Core.NumberTheory ABC.Effective AbcCounting
+open Finset TruthMines.Core.NumberTheory ABC.Effective TruthMines.Core.NumberTheory.AbcCounting
 
 noncomputable section
 

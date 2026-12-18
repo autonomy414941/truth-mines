@@ -1,5 +1,5 @@
 import TruthMines.SquarefulTriples.Squareful
-import TruthMines.AbcCounting.Fractions
+import TruthMines.Core.NumberTheory.AbcCounting.Triples
 
 /-!
 # Primitive triples of positive squareful numbers
@@ -7,7 +7,7 @@ import TruthMines.AbcCounting.Fractions
 Triples are ordered. The height bound is inclusive on the sum.
 -/
 
-open Finset TruthMines.Core.NumberTheory ABC.Effective AbcCounting
+open Finset TruthMines.Core.NumberTheory ABC.Effective TruthMines.Core.NumberTheory.AbcCounting
 
 noncomputable section
 
