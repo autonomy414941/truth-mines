@@ -1,6 +1,6 @@
 module
 
-public import TruthMines.VanDerWaerden17.Windows
+public import TruthMines.Core.Combinatorics.VanDerWaerden.BitWindows
 
 /-!
 # Reading a cyclic bit string in bounded space
@@ -14,7 +14,7 @@ wrapping once if necessary. The full `row` is used only in the proofs.
 
 namespace TruthMines.VanDerWaerdenGroupedCharacters
 
-open VanDerWaerden17
+open TruthMines.Core.Combinatorics.VanDerWaerden
 
 variable {b n i a p : Nat} {v : Nat → Nat}
 

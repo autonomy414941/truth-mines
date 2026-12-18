@@ -1,7 +1,6 @@
 module
 
 public import TruthMines.VanDerWaerdenGroupedCharacters.Segments
-public import TruthMines.VanDerWaerdenJacobi.PairedWindows
 
 /-!
 # Local checks for large binary characters
@@ -15,8 +14,7 @@ read the two blocks beginning at `start` to include all overhangs.
 
 namespace TruthMines.VanDerWaerdenGroupedCharacters
 
-open VanDerWaerden17
-open VanDerWaerdenJacobi (seen bit_seen)
+open TruthMines.Core.Combinatorics.VanDerWaerden
 
 def test (p g k n : Nat) (xs : List Nat) (j : Nat) : Bool :=
   let b := 2^n

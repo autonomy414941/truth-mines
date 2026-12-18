@@ -46,7 +46,8 @@ the period, so it would project to a monochromatic progression in the input.
 
 namespace TruthMines.VanDerWaerdenFiveColours
 
-open VanDerWaerden17
+open TruthMines.Core.Combinatorics.VanDerWaerden
+open VanDerWaerden17 (four_colours)
 
 theorem five_colours_14 : 78332007139950 < W 5 14 :=
   block_14.mul_lt_W_of_avoids (by decide) four_colours_14
