@@ -68,6 +68,17 @@ arXiv:1003.3045), so the search targets `n >= 36`.
   labeling while a randomized order needs ~`10^4`. Any scarcity claim
   from a single search order is meaningless.
 
+## Search results so far
+
+Two hill-climbing waves (single-order, then 3-seed geometric-mean
+evaluators) over cubic and series-reduced families at `n = 36..64`
+found no exact-zero and no portfolio-unfound tree. Multi-seed recounts
+show most single-order "scarcity" is a search-order artifact; the
+wave-2 minima still have at least `1.47M`–`13.8M` graceful labelings
+each in 420-second partial exact recounts
+(`results/wave2_recount.jsonl`). The counting density reduction
+achieved is only ~3–4x versus random trees.
+
 ## Build
 
 ```sh
