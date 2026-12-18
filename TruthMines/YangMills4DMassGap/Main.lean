@@ -22,6 +22,7 @@ public import TruthMines.YangMills4DMassGap.SUNLieBallAndExactFreeEnergy
 public import TruthMines.YangMills4DMassGap.ChessboardPeierlsAndGaussianBochnerCorrelator
 public import TruthMines.YangMills4DMassGap.ExactPeriodicChessboardAndPolymerPeierls
 public import TruthMines.YangMills4DMassGap.CombGaugeSmallFieldAndTorellonBridge
+public import TruthMines.YangMills4DMassGap.ToronModuliObstructionAndMaxwellRGLinearization
 
 /-!
 # 4D `SU(N)` Lattice Yang–Mills Theory: Non-Perturbative Bounds, All-Order OS Hankel Reflection Positivity, Block-Transfer Contraction, Strong-Coupling `ℤ⁴` Dobrushin Limit, and Continuum Bridge
@@ -613,6 +614,27 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
      - Logarithmic-schedule (`((m_k)² ln β_k) / M_k → 0`) even-`spIsoTorus` 96-element
        `O_h × ℤ_2^{(C)}` (`A_1^{++}`)-certified continuous-time continuum mass-gap bridge
        `exists_subseq_spIso_A1ppCertified_continuousTime_massGap_of_singleStep_and_logSchedule`.
+   - **Periodic-Torus Toron Flat-Connection Moduli & Bakry–Émery Obstruction, 4D RG Coarse
+     Block-Plaquette & Block-Link Small-Field Stability, and `SU(N)`-to-Maxwell Action
+     Linearization** (`ToronModuliObstructionAndMaxwellRGLinearization`):
+     - Exact comb-gauge-fixed periodic-torus flat-connection (`toron`) characterization
+       `toronFlatConfig_combGauge_and_flatness_iff` (`wilsonAction β (toronFlatConfig W) = 0 ↔
+       ∀ μ < ν, W μ * W ν = W ν * W μ`) and dual weak-coupling obstruction
+       `combGauge_toronModuli_and_bakryEmery_obstruction` (continuous `4`-parameter zero-action
+       Cartan toron valley inside `combGaugeFix U = U`, plus strict negativity
+       `-(12 β / N) + N < 0` of `Hess(S_W(β)) + Ric_{SU(N)}` at critical interior-link midpoint
+       `θ = π` for all `β > N² / 12`, ruling out global single-scale Bakry–Émery log-concavity).
+     - `b × b` coarse RG block-plaquette non-Abelian surface Stokes bound, `O_N(b⁴ / β)` variance,
+       `O_N(b⁸ / β²)` fourth-moment scaling, and single-plane Peierls sub-Gaussian tail
+       `coarseBlockPlaquette_stokes_and_peierls_concentration` (isolating `b⁴ ≪ β`), paired with
+       deterministic Balaban / APE block-averaged link near-unitarity & invertibility (`IsUnit Ū`,
+       `Ū.det ≠ 0`) and 7-path 4D stapled link exponential concentration
+       `rgBlockAveragedMatrix_smallField_invertibility_and_staple_concentration`.
+     - Exact `SU(N)` skew-Hermitian Frobenius Pythagoras & 4-link curvature linearization
+       `unitary_skewHermitian_pythagoras_and_plaquette_linearization`, proving non-perturbative
+       `O_N(D_p⁴ / β²)` `L²(μ_β)` curvature linearization and `O_N(D_p² / √β) → 0` `L¹(μ_β)`
+       convergence of the `β`-scaled 4D `SU(N)` Wilson plaquette action density to the free Maxwell
+       quadratic gauge action in comb gauge (`combGauge_nonAbelian_to_maxwell_action_linearization`).
    - Common-subsequence `δ` vs. `2δ` continuous-time shift-ratio identity, quantitative floor
      `exp(-B_step) ≤ H_δ(δ)`, and physical effective-mass equality
      `exists_subseq_spIso_singleStep_delta_and_twoDelta_shiftIdentity_and_same_massGap`:
