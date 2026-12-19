@@ -265,4 +265,7 @@ Author continuation (2b16e7878): excluded the same-depth split O6+A6 rival on ge
 
 Pair-cover refinement (045e8998c): completing the opposite-normal graph also gives scale symmetries by logarithmic tangency. Ambiguous cases reduce to balanced paired blocks, a 2+2 block with two zero normals and possibly matched covers, or a five-label star forcing an explicit binomial normal pattern. These are reductions only, not exclusions.
 
+
+Author continuation (9b6fb7b5d): excluded the always-matched star and 2+2 opposite-normal covers for sourced K4+A5/A6 regardless of their binomial constant. Padded quadratic/cubic resultant polynomials reach their universal degree 153 in two exact modular specializations and have joint gcd one in both charts, ruling out a common constant over characteristic zero. The balanced six-label paired-block case and five-label K4+A4 competition are still unresolved. No independent audit or Ready PR; #526 unchanged.
+
 Status: open
