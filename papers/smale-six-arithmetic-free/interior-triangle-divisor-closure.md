@@ -872,3 +872,20 @@ handle partial contacts and coupled weak exterior
 zeros at the same pure triangle pole, or supply a
 different global bridge. Neither this note nor the
 auxiliary closure proves full six-body finiteness.
+
+### Zero-normal sourced K4 on the active resonance
+
+If all three resonance labels lie among the four sourced K4
+vertices, active masses are not algebraically independent and
+the generic free-mass witness is not sufficient. In the same
+quadratic centroid quotient and cubic force resultants as in
+the auxiliary audit, specialize the signed inverse square
+roots to (2,3,-5) in the resonance triple and the fourth mass
+to 7, modulo 1009. The centroid quadratic has full degree and
+its joint gcd with the three force resultants is constant in
+all 12 choices of triple and opposite-sign label. Consequently
+the ideal is generically the unit ideal in the quadratic
+quotient on each labeled resonance; the witness is replayed in
+`verify-interior-zero-normal.py`. If a resonance label lies
+outside the active four, their masses are generically free and
+the earlier free witness still applies.

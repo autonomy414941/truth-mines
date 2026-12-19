@@ -83,6 +83,13 @@ def main():
     for d in (2,b*c*inv(a)%P,a*c*inv(b)%P,a*b*inv(c)%P):
         assert sourced_zero_k4((d,a,b,c))==0
     print("sourced zero-normal K4: 4 finite-field quotient witnesses")
+    for triple in combinations(range(4),3):
+        for opposite in triple:
+            first, second = (i for i in triple if i != opposite)
+            m = [7]*4
+            m[first],m[second],m[opposite] = [inv(x*x) for x in (2,3,5)]
+            assert sourced_zero_k4(m)==0,(triple,opposite)
+    print("sourced zero-normal K4: 12 pure-triangle resonance witnesses")
     out=Counter()
     for k in [4,5,6]:
         for sub in combinations(range(6),k):
