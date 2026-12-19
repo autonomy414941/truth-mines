@@ -27,7 +27,7 @@ const replace=(T,drop,add)=>{
 };
 // Rebuild the intended dual graph by vertex replacement, separately from
 // the replacement facet lists. Check every port and preserve every outside edge.
-function replay(T, old, dropped, newTetrahedra, groups) {
+function replay(T, old, dropped, newTetrahedra, groups, capEdges=null) {
   const drop=new Set(dropped);
   const carry=Array(T.length).fill(-1), kept=T.length-drop.size;
   let next=0;
@@ -42,8 +42,10 @@ function replay(T, old, dropped, newTetrahedra, groups) {
       expected.add(key([Math.max(A,B),kept+g]));
     }
   }
-  if(groups.length===2)expected.add(key([kept,kept+1]));
-  if(groups.length===4)for(const [a,b]of [[0,1],[0,2],[1,3],[2,3]])expected.add(key([kept+a,kept+b]));
+  if(capEdges)for(const [a,b]of capEdges)expected.add(key([kept+a,kept+b]));
+  else if(groups.length===2)expected.add(key([kept,kept+1]));
+  else if(groups.length===3)for(const [a,b]of [[0,1],[0,2],[1,2]])expected.add(key([kept+a,kept+b]));
+  else if(groups.length===4)for(const [a,b]of [[0,1],[0,2],[1,3],[2,3]])expected.add(key([kept+a,kept+b]));
   const U=replace(T,dropped,newTetrahedra);
   assert.deepEqual(new Set([...build(U).F.values()].map(key)),expected);
   return U;
@@ -245,6 +247,39 @@ function splitRigid(T,old,primeTwoSided=false,smallSix=false){
   }
   return null;
 }
+function reduceStackedSix(T,old){
+  for(const [center,on]of old.V)if(on.length===8){
+    const boundary=on.map(i=>T[i].filter(v=>v!==center));
+    const fill=stackedFill(boundary);
+    if(!fill)continue;
+    const labels=[...new Set(boundary.flat())], side=new Set(on);
+    if(!labels.every(v=>old.E.get(key([v,center])).length<=5))continue;
+    const present=on=>on?.some(i=>!side.has(i));
+    const caps=repairStackedFill(fill,boundary,f=>present(old.F.get(f)),e=>present(old.E.get(e)));
+    assert(caps.length<8);
+    const ports=new Set(boundary.map(key)),groups=caps.map(t=>new Set(sets(t,3).map(key).filter(f=>ports.has(f))));
+    const capEdges=sets(caps.map((_,i)=>i),2).filter(([i,j])=>caps[i].filter(v=>caps[j].includes(v)).length===3);
+    return {T:replay(T,old,on,caps,groups,capEdges),center,caps:caps.length};
+  }
+  return null;
+}
+function reducePrism(T,old,targetH2Zero){
+  for(const [center,on]of old.V)if(on.length===6){
+    const boundary=on.map(i=>T[i].filter(v=>v!==center));
+    const labels=[...new Set(boundary.flat())], edges=new Set(boundary.flatMap(t=>sets(t,2).map(key)));
+    assert.equal(labels.length,5);
+    const uv=sets(labels,2).find(e=>!edges.has(key(e)));
+    const base=labels.filter(v=>!uv.includes(v)), hasTriangle=old.F.has(key(base));
+    if(!hasTriangle&&!targetH2Zero)continue;
+    const caps=hasTriangle?sets(base,2).map(e=>[...uv,...e]):uv.map(v=>[v,...base]);
+    if(hasTriangle)assert(!old.E.has(key(uv)));
+    const ports=new Set(boundary.map(key));
+    const groups=caps.map(t=>new Set(sets(t,3).map(key).filter(f=>ports.has(f))));
+    const U=replay(T,old,on,caps,groups);
+    return {T:U,center,hasTriangle};
+  }
+  return null;
+}
 function reduceBowtie(T,old,survivingTags=null){
   const E=old.E;
   for(const [i,t]of T.entries())for(let j=1;j<4;j++){
@@ -272,16 +307,23 @@ function reduceBowtie(T,old,survivingTags=null){
 }
 const targetH2Zero=process.argv[3]!=='--arbitrary-target';
 const trace=[],leaves=[],pending=[T0];
-let one4=0,two3=0,splits=0,sixSplits=0,bowties=0;
+let one4=0,two3=0,splits=0,sixSplits=0,bowties=0,prisms=0,stackedStars=0;
 while(pending.length){
   let T=pending.pop(),stuck=0;
   while(T.length>5){
     const old=build(T),{F,E,V}=old;
+    if(process.env.MARKED_FORCE_PRISM){const p=reducePrism(T,old,targetH2Zero);if(p){T=p.T;prisms++;trace.push({prism:p.center,hasTriangle:p.hasTriangle});continue;}}
     const stellar=[...V].find(([,on])=>on.length===4);
     if(stellar){
       const [v,on]=stellar,U=[...new Set(on.flatMap(i=>T[i]))].filter(w=>w!==v);
       assert.equal(U.length,4);
       T=replay(T,old,on,[U],[new Set(sets(U,3).map(key))]);one4++;trace.push({one4:v});continue;
+    }
+    const prism=reducePrism(T,old,targetH2Zero);
+    if(prism){T=prism.T;prisms++;trace.push({prism:prism.center,hasTriangle:prism.hasTriangle});continue;}
+    if(targetH2Zero){
+      const s=reduceStackedSix(T,old);
+      if(s){T=s.T;stackedStars++;trace.push({stackedStar:s.center,caps:s.caps});continue;}
     }
     if(process.env.MARKED_FORCE_BOWTIE){
       const b=reduceBowtie(T,old);
@@ -332,5 +374,5 @@ const rank=Math.max(0,...leaves.map(l=>l.stuck));
 if(process.env.MARKED_OUT)for(const [i,{T}]of leaves.entries())
   fs.writeFileSync(process.env.MARKED_OUT+(i?'.'+i:''),T.map(t=>t.join(' ')).join('\n')+'\n');
 console.log(JSON.stringify({initial:T0.length,facets:leaves.reduce((s,l)=>s+l.T.length,0),
-  one4,two3,splits,sixSplits,bowties,targetH2Zero,rank,leaves:leaves.map(l=>({facets:l.T.length,rank:l.stuck})),trace}));
+  one4,two3,splits,sixSplits,bowties,prisms,stackedStars,targetH2Zero,rank,leaves:leaves.map(l=>({facets:l.T.length,rank:l.stuck})),trace}));
 if(rank)process.exitCode=2;
