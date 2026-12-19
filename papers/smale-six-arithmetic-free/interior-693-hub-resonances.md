@@ -397,3 +397,65 @@ requires V<delta and hence K>1, whereas AQ^2 is then
 negative. Consequently a^2>AS^2 for any BP double
 branch, whether or not the opposite branch is isolated.
 The reflected statement is ell_QS^2>AS^2 for a TQ double.
+
+## Isolated triple: the weak internal force tends to zero separately
+
+This supplies an extra limiting equation beyond aggregate force
+and torque, and does not assume any nonsingularity of the two
+hub support roots. Consider an isolated B,P,Q zero, use the
+same chart, and write the nonzero signed vanishing distance
+h=r_BP as the parameter for orders. Use finite coordinate
+differences from B, now as germs rather than their limits:
+Z=z_P-z_B is a unit, r=(z_Q-z_B)/Z tends to R≠0,1, and
+tau=r_BQ/h tends to tau0 with tau0^2=R^2. Then
+    w_P-w_B=h^2/Z,   w_Q-w_B=h^2*tau^2/(r*Z).
+The P-Q squared distance divided by h^2 is exactly
+(r-1)*(tau^2/r-1), a unit. Let eta=r_PQ/h.
+
+All external forces at B,P,Q are bounded. Their strong z
+rows at B and P thus give
+    m_P + m_Q*r/tau^3 = O(h^3),
+   -m_B + m_Q*(r-1)/eta^3 = O(h^3).
+Write r=R*v^3 with v→1 (unique local analytic cube root).
+The first equation implies tau=tau0*v+O(h^3): its derivative
+in the unit tau is nonzero, and m_P+m_Q*R/tau0^3=0.
+Square the rearranged second equation, substitute eta^2,
+and divide the unit (r-1)^2. This yields
+    (r-1)*(tau^2/r-1)^3 = (R-1)^4 + O(h^3).
+Replacing tau by tau0*v changes its left side by O(h^3),
+so
+    (R*v^3-1)*(R/v-1)^3 = (R-1)^4 + O(h^3).
+At v=1 the analytic expression on the left has zero first
+derivative, and its second derivative divided by its
+nonzero value is -12*R/(R-1)^2. This can be obtained by
+differentiating the logarithmic derivative at the point;
+it holds over the complex Puiseux field. Therefore
+v-1=O(h^(3/2)), hence r-R, tau-tau0, and eta-eta0
+are all O(h^(3/2)); the eta assertion uses the unit square
+root with its actual signed limit.
+
+The individual internal w rows at B and P are h^(-1)
+times holomorphic unit-denominator expressions of these
+ratios and Z. Their principal coefficients vanish: the
+leading displacement vectors have a common column ratio,
+so their leading weak balance is proportional to the leading
+strong balance; equivalently substitute tau0^2=R^2,
+eta0^2=(R-1)^2 into the two row expressions. Since the
+Z factor is common, the O(h^(3/2)) ratio control makes the
+internal w forces O(h^(1/2)), in particular tending to
+zero. The same follows at Q by weighted antisymmetry.
+
+Consequently the w equations at B,P,Q, *individually*,
+now match the limiting external w forces. If lambda is the
+central multiplier and w_0 their common limiting coordinate,
+for each i in {B,P,Q} one has
+    sum_{j in {A,S,T}} m_j (w_j-w_0)/r_ij^3
+    = lambda*(c_w-w_0).
+The signed exterior distances are those of the explicit
+finite support candidates. This is strictly stronger than
+just summing the rows; the latter and the torque relation
+alone permit a nonzero weighted weak residual orthogonal
+to both the constant vector and the off-column positions.
+The argument uses bounded exterior forces and is not applied
+at a double place. It leaves the exact signed algebraic
+infeasibility of the remaining isolated candidates open.
