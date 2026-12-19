@@ -1,5 +1,16 @@
 # Interior vertical-component audit
 
+> **Author correction: direction and power.** Several historical exclusions
+> below are invalid as written. The leading inverse-distance residue of an
+> undirected edge does not reverse sign when an edge is oriented in the other
+> coordinate column. Also a parallel projected side has constant directed
+> coordinate difference and gives a squared-residue equation, not the
+> cubic one for a singleton side of a projected cycle. See the correction at
+> the end for the narrower results. In particular the claimed global
+> minimum (six ordinary or seven mixed edges at a partner pole) is withdrawn.
+> None of this note is an independently reviewed proof of the full problem.
+
+
 Author reduction, not a finiteness theorem. This records what the
 one-primary boundary does not address and a separate necessary condition
 on a possible codimension-one family of bad physical fibres.
@@ -906,3 +917,80 @@ occur generically on the auxiliary divisor.
 The other coarse grids with six edges do not have this single
 four-label 2+2 normal pattern. Distinguishing their split-cell
 normals and the higher mixed poles is the next obstacle.
+
+## Author correction: coordinate directions do not change the residue
+
+In any orientation let u denote the leading coefficient of m_i*m_j/r_ij.
+It is independent of choosing ij or ji. For subclass flow the direction is
+instead in the denominator Delta=z_i-z_j (or w_i-w_j); u/Delta changes sign
+upon exchanging the endpoints. The squared identity is
+u^2 Delta_z Delta_w=(m_i*m_j)^2. In particular one cannot subtract the
+two cyclic residue sums to obtain one with signs comparing z and w
+directions. Their total residue sums always use the same unsigned u.
+
+Consequences: the sign-based exclusion of ordinary four (112,112) is
+withdrawn. The exclusions of ordinary five (122,113), and previously
+announced ordinary six (6,222), are withdrawn; the enumerated grid
+patterns themselves are unchanged. Arguments referring back to these
+exclusions must not claim a minimum partner support of six ordinary
+edges. Other historical ordinary four subcases using signed-sum
+comparisons or a cubic formula on a parallel side have not been
+revalidated and are also unsafe to cite as general exclusions.
+The ordinary (122,11111) theta-grid argument over the auxiliary
+divisor, and the ordinary six-label-pattern K4 with four literal
+labels, use directed denominators but no oriented residue totals.
+The elementary two-edge obstruction, collapsed depth path theorem,
+and the pure auxiliary rank-one necessity are unaffected by this issue.
+
+For (3,2) and (3,3) mixed (222,222), the three ordinary edges have
+the same literal triangle in both columns. The two cyclic edge
+orientations on a single literal triangle necessarily agree on all
+edges after choosing a common cyclic order. Thus the common cubic
+phase and opposite extreme defects in those profiles follow by
+this geometric observation, not by a signed residue sum. For mixed
+(222,33), the w difference is constant on all oriented parallel
+edges. If the origin row is repeated, the three z differences in
+that orientation have the same sign. The three real-collinear
+residue magnitudes give, instead of the old codimension-two
+argument, an affine equation
+1 +/- c0*m_O0 +/- c1*m_O1=0.
+Writing m_A,m_B for the two nonzero ordinary-row masses and
+L_A,L_B for the auxiliary row totals, its slope magnitude is
+(m_A/m_B)*sqrt(L_A/L_B), where L_A,L_B involve no origin masses.
+The necessary relation is not the purely auxiliary rank-one
+quadric: with other masses fixed, a quadric that contains this
+line on an interval must have a rational slope in those other
+masses (substitution forces its bilinear coefficient to vanish).
+The two disjoint nonzero mass sums L_A,L_B are independent linear
+factors, so their ratio is not a rational-function square. This
+uses the local freedom of varying the other masses on the affine
+resonance branch, and excludes coincidence as divisors, not the
+branch over all unrelated masses. If a far row is repeated, two
+z differences have one sign and the other has the opposite sign.
+The squared equations then put one nonzero residue on a line
+perpendicular to that of the other two, contradicting their zero
+sum. The mixed star argument and the mixed (4,2) affine resonance
+are unchanged. In particular the earlier blanket assertion on
+generic mixed-five support over arbitrary mass divisors is
+withdrawn; the exclusion restricted to a purely auxiliary
+rank-one divisor uses the argument just given.
+
+The parallel-theta ordinary profile (5,11111), and ordinary six
+profiles (6,111111) and (6,11112), admit a different phase
+argument at a real mass divisor. In these complete grids two
+distinct w intermediates X,Y lie in the same z row and make
+length-two paths between w endpoints P,Q in the opposite z row.
+A singleton intermediate has log-normal coefficient
+u_PX+u_XQ=-h_X, where h_X=u/(w difference) on that path with
+w_P=0,w_Q=1. Hence h_X/h_Y is real, because the normal is real up
+to a common scalar. The squared identities on the initial edges
+give X^3/Y^3 positive. Along the paths the same identities give
+t_X^3=t_Y^3 equal to the same negative real number, for
+t_X=X/(1-X), t_Y=Y/(1-Y). Distinct intermediates mean distinct
+roots. But X^3/Y^3 positive would require the arguments of 1+t_X
+and 1+t_Y to differ by a multiple of 120 degrees. The nonreal
+roots give arguments strictly between -60 and 60 degrees;
+the single real root gives argument 0 or 180, and cannot pair
+with a nonreal value in that range. The nonreal conjugate pair
+also cannot differ by a positive multiple of 120. This replaces,
+rather than uses, the invalid signed-total proof.
