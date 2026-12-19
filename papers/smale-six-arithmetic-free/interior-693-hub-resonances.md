@@ -97,3 +97,61 @@ elimination follows. The four equations, with their discrete
 sign choices, leave at most one positive projective mass
 parameter in this graph, since B,T are fixed by P,Q up to
 the finite choices, then A by B,Q and S by T,P.
+
+## Sharper hub-place bounds and two bar constraints
+
+In fact p≤1. If 1<p<2, the argument at S is unchanged:
+its P force in the z column is o(d^-p), since SP diverges
+and z_P is the sole order -p contribution to the centre.
+Thus ST must have a z force of exact order -p. Its force
+has integral d-order when ST can vanish. Indeed S,T must
+have the same pole phase as one another by the checks above,
+and each coordinate then has a Laurent series in odd
+integral powers of d. Each nonzero difference has odd
+order, the squared metric has even order, and the distance
+and both force orders are integral. This contradicts
+1<p<2.
+
+Let kappa=alpha=beta. Taking the constant term of the fixed
+QS squared distance gives the exact identity
+    ell_QS^2=(1-kappa)*a_S^2+kappa*b_S^2.
+For a pole satellite, multiply its pole coefficient delta_S
+by the Q shift kappa*d in the small column. For a bounded
+satellite, both corrections have positive order, which is
+the same formula since a_S=b_S. The resonant leading
+triangle has |kappa|=sqrt(m_Q/m_B), since its AQ and AB
+lengths are proportional to sqrt(m_A*m_Q) and
+sqrt(m_A*m_B). Its kappa is negative precisely when A is
+the middle label, and otherwise positive. The reflected
+argument likewise fixes the AP squared length as a mass-
+determined affine combination of AS^2 and AT^2. These are
+constraints on the actual fixed bars of a hypothetical arc,
+not just on its mass vector.
+
+If both satellites have equal distances to the two hubs
+for all points of the arc (a_S=b_S and a_T=b_T), no such
+arc exists. At d=0, S and T are bounded and ST is a unit:
+otherwise their bounded quadratic roots would coincide
+as argued above. If P had a pole of positive order p,
+SP would diverge because S's other-column limit is
+nonzero and P has fixed AP. The z row at S would then
+have its unique order -p term in the centre from P,
+an impossibility. Thus all coordinates are bounded. The
+difference of the two A rows, with their AB terms
+cancelled, now gives z_Q-w_Q=O(d^3), since all other
+terms are bounded and AQ has exact order one. But QS^2
+is a_S^2, and hence
+    z_Q*w_Q = z_S*w_Q+w_S*z_Q.
+Using z_S+w_S=d and z_Q,w_Q=kappa*d+o(d),
+the right side is kappa*d^2+o(d^2): rewrite it as
+d*w_Q + w_S*(z_Q-w_Q). The left side is
+kappa^2*d^2+o(d^2). This forces kappa=0 or 1, both
+already excluded.
+
+Thus either the original or the reflected pair of
+perpendicular-bisector conditions can be excluded. The
+remaining type 693 candidate must meet the four mass
+resonances and the two bar identities while avoiding
+both of those symmetry cases. The positive bar identities
+can be met algebraically near equal input radii; they
+alone do not preclude a physical arc.
