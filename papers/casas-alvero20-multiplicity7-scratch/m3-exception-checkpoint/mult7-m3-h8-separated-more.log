@@ -1,0 +1,12 @@
+2595 D factor degrees [(1, 1), (1, 1), (1, 1), (1, 1), (6, 1)] singular consistent gcd Poly(1, t, modulus=19)
+terminal-nonzero t - 4 outer 2 b 2 inner True
+inner-nonzero 13 (0, 0, False)
+zero 0 u 9 v -k - 2 inner (0, 0, False)
+zero 7 u 3 v 3 - k inner (0, 0, False)
+zero 18 u 7 v 1 - k inner (0, 0, False)
+terminal-zero 2595 18 t + 4 outer 1 inner False
+1315 D factor degrees [(1, 1), (1, 1), (1, 1), (1, 1), (6, 1)] singular consistent gcd Poly(1, t, modulus=19)
+zero 0 u -9 v -k - 5 inner (0, 0, False)
+zero 7 u -5 v -k inner (0, 0, False)
+zero 18 u -5 v -k - 2 inner (0, 0, False)
+terminal-zero 1315 18 t - 2 outer 1 inner False
