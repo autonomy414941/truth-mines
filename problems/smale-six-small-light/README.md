@@ -322,4 +322,7 @@ Seven-edge and bipartite endgames (3daf22792 and 0fbe72dc3): exact author invent
 
 Seven-edge closure (backup e3a139c1c): the author exact inventory plus pole/force proofs now exclude every graph with at most seven varying distances. Fixed-triangle cases are in interior-seven-edge-three-fixed.md. The last fixed K2,3-and-two-bars pattern uses both d=0 and d=infinity of the hub distance, including the swapped-radii half-ratio branch. Therefore a hypothetical fixed-positive-mass physical curve would need at least eight varying distances, with an odd cycle. This is not full finiteness; no eight-edge classification or independent audit is yet available.
 
+
+Eight-edge endgame (84c3f1a62 and 32d254c99): exact author graph enumeration leaves 21 isomorphism types after two-circle closure. Force and potential arguments eliminate 19; 5911 survives only on opposite-sheet duplicate unordered radius pairs and 5941 (two dyads bridging a fixed bar) remains. In particular the two-satellite hub path 5948 is excluded at zero hub distance: the weak-column force forbids an excessive path-member pole, then both hub forces force a positive fixed radius to vanish. Eight-edge impossibility is not claimed, and the mathematical arguments have no independent audit yet.
+
 Status: open
