@@ -406,3 +406,78 @@ drat-trim /tmp/relative-collective.cnf /tmp/relative-collective.drat
 node verify-relative-collective-sat.mjs 6 120 --free-pool > /tmp/relative-pool.cnf
 node verify-relative-port-routing.mjs 1 > /tmp/relative-routing.cnf
 ```
+
+## One-port carriers and a real-torus scaffold
+
+For the norm-one meridian, an all-boundary tetrahedron must
+be one of the seven consecutive four-label windows. Indeed
+each of its four triples is a prescribed boundary triangle
+or a possible meridional triple; the signed winding of each
+must be zero. There are precisely seven four-subsets passing
+this check, replayed by the boundary-patch verifier. Each has
+exactly two boundary ports. For every other meridian, there
+is no all-boundary tetrahedron: every one of its faces would
+be a boundary triangle, isolating it in the facet graph.
+Accordingly a one-port tetrahedron always has an interior
+tip. Two adjacent one-port tetrahedra have the same tip and
+their ports share a boundary edge. A one-port and a two-port
+tetrahedron cannot be adjacent. If every tetrahedron has a
+port, connectivity thus forces either the cone (all one-port
+tetrahedra have the same tip), or the seven-window filling.
+
+The graph induced on the one-port tetrahedra is a disjoint
+union of induced pieces of the boundary dual. Within each
+connected component the tip is constant; any boundary edge
+shared by two port triangles in the component consequently
+gives a shared tetrahedral ridge. The corresponding union
+of boundary triangles embeds in the sphere link of that tip.
+A boundary patch with disconnected sectors at a vertex may
+be normalized by splitting the vertex into its sector copies.
+This can be done inside disjoint wedges of a small link disk
+in the ambient sphere. In particular the resulting connected
+surface must have genus zero. The 14-triangle atlas gives
+two affine symmetry classes of inclusion-minimal positive
+genus patches: seven patches of size eight, and 42 of size
+nine. These are forbidden in any one-port component.
+
+If all 14 boundary triangles have distinct incident tetrahedra,
+the boundary dual has seven edge orbits under multiplication
+by two. The 128 orbit subsets leave 65 that satisfy induced
+components and the genus condition. Each surviving subset
+has at most twelve edges; this is a necessary-condition
+atlas, not a realization list. In particular at least
+18 ridges go from port tetrahedra to port-free tetrahedra,
+since there are 42 available interior ridges counted on the
+port side and each port-port edge accounts for two. A
+port-free tetrahedron has at most three of these ridges:
+it has at most three boundary vertices, and each port contact
+uses two boundary vertices and its interior tip. In the
+non-norm-one case there are at most two boundary vertices
+in a port-free tetrahedron, so it has at most two such ridges.
+There must therefore be at least six port-free tetrahedra,
+or at least nine for all non-norm-one slopes.
+
+A separate synthesis starts from the actual seven-window
+solid torus, stellarly subdividing its seven tetrahedra so
+that the fourteen ports lie on distinct tetrahedra. The
+boundary rotation fixes the action on those fourteen nodes;
+the remaining nodes are grouped in additional three-cycles
+and fixed points without requiring a simplicial action on
+the original torus. The radius-two pool closes the old
+distance-two node pairs under this graph permutation. A
+positive degree-matching test does not guarantee any
+topological realization. For deterministic seed 2 and at
+most thirty old adjacencies removed, an exact chart SAT
+relaxation augmented by the boundary routing constraints is
+UNSAT, with an independently checked DRAT proof (832,280
+clauses). Thus the exclusion is not an artifact of beginning
+with a singular cone. It only concerns this given pool and
+graph action.
+
+```sh
+node verify-port-patch-obstructions.mjs
+node verify-port-carrier-atlas.mjs
+node verify-real-scaffold-synthesis.mjs 2 30 2 > /tmp/relative-real.cnf
+cadical -q /tmp/relative-real.cnf /tmp/relative-real.drat
+drat-trim /tmp/relative-real.cnf /tmp/relative-real.drat
+```
