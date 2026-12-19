@@ -1135,6 +1135,425 @@ theorem two_zeros_sorted_reduces_to_22_and_31
         dsimp [wS, w₁]; simp [tSwap12_invol]
       linarith
 
+
+/-- Uniform 36-branch flat right-associated `D`-scaled `EFX₀` obstruction disjunction,
+matching `SymDisj.lean_prop` definitionally (`rfl`) with zero lambda unfolding. -/
+def efxFlatObs36
+    (α0 α1 α2 α3 β0 β1 β2 β3 D : ℤ)
+    (z0 z1 z2 z3 : ℤ)
+    (d1D0 d1D1 d1D2 d1D3 : ℤ)
+    (fb00 fb01 fb02 fb03 fb10 fb11 fb12 fb13 fb20 fb21 fb22 fb23 fb30 fb31 fb32 fb33 : ℤ)
+    (c0 c1 c2 c3 : ℤ) : Prop :=
+  ((((1 : ℤ) ≤ z1) ∧ (((z0 * α0 + fb00) + c0) < (((z1 * α0 + fb01) + c1) - α0))) ∨
+  ((D ≤ d1D1) ∧ (((z0 * α0 + fb00) + c0) < (((z1 * α0 + fb01) + c1) - β0))) ∨
+  ((D ≤ c1) ∧ (((z0 * α0 + fb00) + c0) < (((z1 * α0 + fb01) + c1) - D))) ∨
+  (((1 : ℤ) ≤ z2) ∧ (((z0 * α0 + fb00) + c0) < (((z2 * α0 + fb02) + c2) - α0))) ∨
+  ((D ≤ d1D2) ∧ (((z0 * α0 + fb00) + c0) < (((z2 * α0 + fb02) + c2) - β0))) ∨
+  ((D ≤ c2) ∧ (((z0 * α0 + fb00) + c0) < (((z2 * α0 + fb02) + c2) - D))) ∨
+  (((1 : ℤ) ≤ z3) ∧ (((z0 * α0 + fb00) + c0) < (((z3 * α0 + fb03) + c3) - α0))) ∨
+  ((D ≤ d1D3) ∧ (((z0 * α0 + fb00) + c0) < (((z3 * α0 + fb03) + c3) - β0))) ∨
+  ((D ≤ c3) ∧ (((z0 * α0 + fb00) + c0) < (((z3 * α0 + fb03) + c3) - D))) ∨
+  (((1 : ℤ) ≤ z0) ∧ (((z1 * α1 + fb11) + c1) < (((z0 * α1 + fb10) + c0) - α1))) ∨
+  ((D ≤ d1D0) ∧ (((z1 * α1 + fb11) + c1) < (((z0 * α1 + fb10) + c0) - β1))) ∨
+  ((D ≤ c0) ∧ (((z1 * α1 + fb11) + c1) < (((z0 * α1 + fb10) + c0) - D))) ∨
+  (((1 : ℤ) ≤ z2) ∧ (((z1 * α1 + fb11) + c1) < (((z2 * α1 + fb12) + c2) - α1))) ∨
+  ((D ≤ d1D2) ∧ (((z1 * α1 + fb11) + c1) < (((z2 * α1 + fb12) + c2) - β1))) ∨
+  ((D ≤ c2) ∧ (((z1 * α1 + fb11) + c1) < (((z2 * α1 + fb12) + c2) - D))) ∨
+  (((1 : ℤ) ≤ z3) ∧ (((z1 * α1 + fb11) + c1) < (((z3 * α1 + fb13) + c3) - α1))) ∨
+  ((D ≤ d1D3) ∧ (((z1 * α1 + fb11) + c1) < (((z3 * α1 + fb13) + c3) - β1))) ∨
+  ((D ≤ c3) ∧ (((z1 * α1 + fb11) + c1) < (((z3 * α1 + fb13) + c3) - D))) ∨
+  (((1 : ℤ) ≤ z0) ∧ (((z2 * α2 + fb22) + c2) < (((z0 * α2 + fb20) + c0) - α2))) ∨
+  ((D ≤ d1D0) ∧ (((z2 * α2 + fb22) + c2) < (((z0 * α2 + fb20) + c0) - β2))) ∨
+  ((D ≤ c0) ∧ (((z2 * α2 + fb22) + c2) < (((z0 * α2 + fb20) + c0) - D))) ∨
+  (((1 : ℤ) ≤ z1) ∧ (((z2 * α2 + fb22) + c2) < (((z1 * α2 + fb21) + c1) - α2))) ∨
+  ((D ≤ d1D1) ∧ (((z2 * α2 + fb22) + c2) < (((z1 * α2 + fb21) + c1) - β2))) ∨
+  ((D ≤ c1) ∧ (((z2 * α2 + fb22) + c2) < (((z1 * α2 + fb21) + c1) - D))) ∨
+  (((1 : ℤ) ≤ z3) ∧ (((z2 * α2 + fb22) + c2) < (((z3 * α2 + fb23) + c3) - α2))) ∨
+  ((D ≤ d1D3) ∧ (((z2 * α2 + fb22) + c2) < (((z3 * α2 + fb23) + c3) - β2))) ∨
+  ((D ≤ c3) ∧ (((z2 * α2 + fb22) + c2) < (((z3 * α2 + fb23) + c3) - D))) ∨
+  (((1 : ℤ) ≤ z0) ∧ (((z3 * α3 + fb33) + c3) < (((z0 * α3 + fb30) + c0) - α3))) ∨
+  ((D ≤ d1D0) ∧ (((z3 * α3 + fb33) + c3) < (((z0 * α3 + fb30) + c0) - β3))) ∨
+  ((D ≤ c0) ∧ (((z3 * α3 + fb33) + c3) < (((z0 * α3 + fb30) + c0) - D))) ∨
+  (((1 : ℤ) ≤ z1) ∧ (((z3 * α3 + fb33) + c3) < (((z1 * α3 + fb31) + c1) - α3))) ∨
+  ((D ≤ d1D1) ∧ (((z3 * α3 + fb33) + c3) < (((z1 * α3 + fb31) + c1) - β3))) ∨
+  ((D ≤ c1) ∧ (((z3 * α3 + fb33) + c3) < (((z1 * α3 + fb31) + c1) - D))) ∨
+  (((1 : ℤ) ≤ z2) ∧ (((z3 * α3 + fb33) + c3) < (((z2 * α3 + fb32) + c2) - α3))) ∨
+  ((D ≤ d1D2) ∧ (((z3 * α3 + fb33) + c3) < (((z2 * α3 + fb32) + c2) - β3))) ∨
+  ((D ≤ c2) ∧ (((z3 * α3 + fb33) + c3) < (((z2 * α3 + fb32) + c2) - D))))
+
+private theorem pairObs_to_flat3
+    {αi βi D zi zj d1D_j fb_ii fb_ij ci cj : ℤ} {zj_n d1j_n : ℕ}
+    (hD : 0 < D)
+    (hzj : (zj_n : ℤ) = zj)
+    (hd1D : (d1j_n : ℤ) * D = d1D_j)
+    (h : (1 ≤ zj_n ∧ zi * αi + fb_ii + ci < zj * αi + fb_ij + cj - αi) ∨
+         (1 ≤ d1j_n ∧ zi * αi + fb_ii + ci < zj * αi + fb_ij + cj - βi) ∨
+         (D ≤ cj ∧ zi * αi + fb_ii + ci < zj * αi + fb_ij + cj - D)) :
+    (((1 : ℤ) ≤ zj) ∧ (((zi * αi + fb_ii) + ci) < (((zj * αi + fb_ij) + cj) - αi))) ∨
+    ((D ≤ d1D_j) ∧ (((zi * αi + fb_ii) + ci) < (((zj * αi + fb_ij) + cj) - βi))) ∨
+    ((D ≤ cj) ∧ (((zi * αi + fb_ii) + ci) < (((zj * αi + fb_ij) + cj) - D))) := by
+  rcases h with ⟨h1, hlt⟩ | ⟨h1, hlt⟩ | ⟨h1, hlt⟩
+  · left; refine ⟨by omega, by linarith⟩
+  · right; left
+    have hm : 1 * D ≤ (d1j_n : ℤ) * D := mul_le_mul_of_nonneg_right (by omega) (le_of_lt hD)
+    refine ⟨by linarith, by linarith⟩
+  · right; right; exact ⟨h1, by linarith⟩
+
+theorem signedObs12_to_flatObs36
+    {α β : Fin 4 → ℤ} {D : ℤ} (hD : 0 < D)
+    {z d1 : Fin 4 → ℕ} {C : Fin 4 → ℤ}
+    {z0 z1 z2 z3 d1D0 d1D1 d1D2 d1D3 : ℤ}
+    {fb00 fb01 fb02 fb03 fb10 fb11 fb12 fb13 fb20 fb21 fb22 fb23 fb30 fb31 fb32 fb33 : ℤ}
+    {c0 c1 c2 c3 : ℤ}
+    (hz0 : (z 0 : ℤ) = z0) (hz1 : (z 1 : ℤ) = z1) (hz2 : (z 2 : ℤ) = z2) (hz3 : (z 3 : ℤ) = z3)
+    (hd0 : (d1 0 : ℤ) * D = d1D0) (hd1 : (d1 1 : ℤ) * D = d1D1)
+    (hd2 : (d1 2 : ℤ) * D = d1D2) (hd3 : (d1 3 : ℤ) * D = d1D3)
+    (hfb00 : (d1 0 : ℤ) * β 0 = fb00) (hfb01 : (d1 1 : ℤ) * β 0 = fb01)
+    (hfb02 : (d1 2 : ℤ) * β 0 = fb02) (hfb03 : (d1 3 : ℤ) * β 0 = fb03)
+    (hfb10 : (d1 0 : ℤ) * β 1 = fb10) (hfb11 : (d1 1 : ℤ) * β 1 = fb11)
+    (hfb12 : (d1 2 : ℤ) * β 1 = fb12) (hfb13 : (d1 3 : ℤ) * β 1 = fb13)
+    (hfb20 : (d1 0 : ℤ) * β 2 = fb20) (hfb21 : (d1 1 : ℤ) * β 2 = fb21)
+    (hfb22 : (d1 2 : ℤ) * β 2 = fb22) (hfb23 : (d1 3 : ℤ) * β 2 = fb23)
+    (hfb30 : (d1 0 : ℤ) * β 3 = fb30) (hfb31 : (d1 1 : ℤ) * β 3 = fb31)
+    (hfb32 : (d1 2 : ℤ) * β 3 = fb32) (hfb33 : (d1 3 : ℤ) * β 3 = fb33)
+    (hc0 : C 0 = c0) (hc1 : C 1 = c1) (hc2 : C 2 = c2) (hc3 : C 3 = c3)
+    (hobs : efxSignedAllObs12 α β D z d1 C) :
+    efxFlatObs36 (α 0) (α 1) (α 2) (α 3) (β 0) (β 1) (β 2) (β 3) D
+      z0 z1 z2 z3 d1D0 d1D1 d1D2 d1D3
+      fb00 fb01 fb02 fb03 fb10 fb11 fb12 fb13 fb20 fb21 fb22 fb23 fb30 fb31 fb32 fb33
+      c0 c1 c2 c3 := by
+  unfold efxSignedAllObs12 efxSignedPairObs at hobs
+  dsimp only at hobs
+  rw [hz0, hz1, hz2, hz3,
+      hfb00, hfb01, hfb02, hfb03, hfb10, hfb11, hfb12, hfb13,
+      hfb20, hfb21, hfb22, hfb23, hfb30, hfb31, hfb32, hfb33,
+      hc0, hc1, hc2, hc3] at hobs
+  unfold efxFlatObs36
+  rcases hobs with hp | hp | hp | hp | hp | hp | hp | hp | hp | hp | hp | hp
+  · rcases (pairObs_to_flat3 hD hz1 hd1 hp) with h_a | h_b | h_c
+    · exact Or.inl h_a
+    · exact Or.inr (Or.inl h_b)
+    · exact Or.inr (Or.inr (Or.inl h_c))
+  · rcases (pairObs_to_flat3 hD hz2 hd2 hp) with h_a | h_b | h_c
+    · exact Or.inr (Or.inr (Or.inr (Or.inl h_a)))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h_b))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h_c)))))
+  · rcases (pairObs_to_flat3 hD hz3 hd3 hp) with h_a | h_b | h_c
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h_a))))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h_b)))))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h_c))))))))
+  · rcases (pairObs_to_flat3 hD hz0 hd0 hp) with h_a | h_b | h_c
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h_a)))))))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h_b))))))))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h_c)))))))))))
+  · rcases (pairObs_to_flat3 hD hz2 hd2 hp) with h_a | h_b | h_c
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h_a))))))))))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h_b)))))))))))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h_c))))))))))))))
+  · rcases (pairObs_to_flat3 hD hz3 hd3 hp) with h_a | h_b | h_c
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h_a)))))))))))))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h_b))))))))))))))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h_c)))))))))))))))))
+  · rcases (pairObs_to_flat3 hD hz0 hd0 hp) with h_a | h_b | h_c
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h_a))))))))))))))))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h_b)))))))))))))))))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h_c))))))))))))))))))))
+  · rcases (pairObs_to_flat3 hD hz1 hd1 hp) with h_a | h_b | h_c
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h_a)))))))))))))))))))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h_b))))))))))))))))))))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h_c)))))))))))))))))))))))
+  · rcases (pairObs_to_flat3 hD hz3 hd3 hp) with h_a | h_b | h_c
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h_a))))))))))))))))))))))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h_b)))))))))))))))))))))))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h_c))))))))))))))))))))))))))
+  · rcases (pairObs_to_flat3 hD hz0 hd0 hp) with h_a | h_b | h_c
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h_a)))))))))))))))))))))))))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h_b))))))))))))))))))))))))))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h_c)))))))))))))))))))))))))))))
+  · rcases (pairObs_to_flat3 hD hz1 hd1 hp) with h_a | h_b | h_c
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h_a))))))))))))))))))))))))))))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h_b)))))))))))))))))))))))))))))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h_c))))))))))))))))))))))))))))))))
+  · rcases (pairObs_to_flat3 hD hz2 hd2 hp) with h_a | h_b | h_c
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h_a)))))))))))))))))))))))))))))))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h_b))))))))))))))))))))))))))))))))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (h_c)))))))))))))))))))))))))))))))))))
+
+theorem efx0_or_flatObs36_nat
+    {w : Fin 4 → Fin 3 → ℤ} (hpos : IsPosTypeProfile w)
+    {M₁ M₂ : ℕ}
+    (z0 z1 z2 z3 d1_0 d1_1 d1_2 d1_3 c2_0 c2_1 c2_2 c2_3 : ℕ)
+    (hz_sum : z0 + z1 + z2 + z3 = 2)
+    (hz0_le : z0 ≤ 1) (hz1_le : z1 ≤ 1) (hz2_le : z2 ≤ 1) (hz3_le : z3 ≤ 1)
+    (hd1_sum : d1_0 + d1_1 + d1_2 + d1_3 = M₁)
+    (hc2_sum : c2_0 + c2_1 + c2_2 + c2_3 = M₂)
+    {d1D0 d1D1 d1D2 d1D3 : ℤ}
+    {fb00 fb01 fb02 fb03 fb10 fb11 fb12 fb13 fb20 fb21 fb22 fb23 fb30 fb31 fb32 fb33 : ℤ}
+    {c0 c1 c2 c3 : ℤ}
+    (hd0 : (d1_0 : ℤ) * (∏ l : Fin 4, w l 2) = d1D0)
+    (hd1 : (d1_1 : ℤ) * (∏ l : Fin 4, w l 2) = d1D1)
+    (hd2 : (d1_2 : ℤ) * (∏ l : Fin 4, w l 2) = d1D2)
+    (hd3 : (d1_3 : ℤ) * (∏ l : Fin 4, w l 2) = d1D3)
+    (hfb00 : (d1_0 : ℤ) * (w 0 1 * ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase 0, w l 2) = fb00)
+    (hfb01 : (d1_1 : ℤ) * (w 0 1 * ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase 0, w l 2) = fb01)
+    (hfb02 : (d1_2 : ℤ) * (w 0 1 * ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase 0, w l 2) = fb02)
+    (hfb03 : (d1_3 : ℤ) * (w 0 1 * ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase 0, w l 2) = fb03)
+    (hfb10 : (d1_0 : ℤ) * (w 1 1 * ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase 1, w l 2) = fb10)
+    (hfb11 : (d1_1 : ℤ) * (w 1 1 * ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase 1, w l 2) = fb11)
+    (hfb12 : (d1_2 : ℤ) * (w 1 1 * ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase 1, w l 2) = fb12)
+    (hfb13 : (d1_3 : ℤ) * (w 1 1 * ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase 1, w l 2) = fb13)
+    (hfb20 : (d1_0 : ℤ) * (w 2 1 * ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase 2, w l 2) = fb20)
+    (hfb21 : (d1_1 : ℤ) * (w 2 1 * ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase 2, w l 2) = fb21)
+    (hfb22 : (d1_2 : ℤ) * (w 2 1 * ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase 2, w l 2) = fb22)
+    (hfb23 : (d1_3 : ℤ) * (w 2 1 * ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase 2, w l 2) = fb23)
+    (hfb30 : (d1_0 : ℤ) * (w 3 1 * ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase 3, w l 2) = fb30)
+    (hfb31 : (d1_1 : ℤ) * (w 3 1 * ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase 3, w l 2) = fb31)
+    (hfb32 : (d1_2 : ℤ) * (w 3 1 * ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase 3, w l 2) = fb32)
+    (hfb33 : (d1_3 : ℤ) * (w 3 1 * ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase 3, w l 2) = fb33)
+    (hc0 : (c2_0 : ℤ) * (∏ l : Fin 4, w l 2) = c0)
+    (hc1 : (c2_1 : ℤ) * (∏ l : Fin 4, w l 2) = c1)
+    (hc2 : (c2_2 : ℤ) * (∏ l : Fin 4, w l 2) = c2)
+    (hc3 : (c2_3 : ℤ) * (∏ l : Fin 4, w l 2) = c3) :
+    (∃ x : Fin 4 → Fin 3 → ℕ,
+      IsTypeCountAlloc (fun k : Fin 3 => if k = 0 then 2 else if k = 1 then M₁ else M₂) x ∧
+      IsTypeCountEFX0 w x ∧
+      (∀ i : Fin 4, x i 0 ≤ 1)) ∨
+    efxFlatObs36
+      (w 0 0 * ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase 0, w l 2)
+      (w 1 0 * ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase 1, w l 2)
+      (w 2 0 * ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase 2, w l 2)
+      (w 3 0 * ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase 3, w l 2)
+      (w 0 1 * ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase 0, w l 2)
+      (w 1 1 * ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase 1, w l 2)
+      (w 2 1 * ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase 2, w l 2)
+      (w 3 1 * ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase 3, w l 2)
+      (∏ l : Fin 4, w l 2)
+      (z0 : ℤ) (z1 : ℤ) (z2 : ℤ) (z3 : ℤ)
+      d1D0 d1D1 d1D2 d1D3
+      fb00 fb01 fb02 fb03 fb10 fb11 fb12 fb13 fb20 fb21 fb22 fb23 fb30 fb31 fb32 fb33
+      c0 c1 c2 c3 := by
+  have hD : 0 < ∏ l : Fin 4, w l 2 :=
+    Finset.prod_induction _ (0 < ·) (fun _ _ => mul_pos) zero_lt_one (fun l _ => hpos l 2)
+  let z : Fin 4 → ℕ := fun i => if i = 0 then z0 else if i = 1 then z1 else if i = 2 then z2 else z3
+  let d1 : Fin 4 → ℕ := fun i => if i = 0 then d1_0 else if i = 1 then d1_1 else if i = 2 then d1_2 else d1_3
+  let c2 : Fin 4 → ℕ := fun i => if i = 0 then c2_0 else if i = 1 then c2_1 else if i = 2 then c2_2 else c2_3
+  have hz_le : ∀ i : Fin 4, z i ≤ 1 := by intro i; fin_cases i <;> simp [z, hz0_le, hz1_le, hz2_le, hz3_le]
+  rcases efx0_or_allObs12 hpos z d1 c2 hz_sum hz_le hd1_sum hc2_sum with hefx | hobs
+  · exact Or.inl hefx
+  · right
+    let C : Fin 4 → ℤ := fun i => (c2 i : ℤ) * (∏ l : Fin 4, w l 2)
+    have hEq : efxAllObs12
+        (fun i => w i 0 * ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase i, w l 2)
+        (fun i => w i 1 * ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase i, w l 2)
+        (∏ l : Fin 4, w l 2) z d1 c2 =
+      efxSignedAllObs12
+        (fun i => w i 0 * ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase i, w l 2)
+        (fun i => w i 1 * ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase i, w l 2)
+        (∏ l : Fin 4, w l 2) z d1 C := rfl
+    rw [hEq] at hobs
+    exact signedObs12_to_flatObs36 hD
+      rfl rfl rfl rfl hd0 hd1 hd2 hd3
+      hfb00 hfb01 hfb02 hfb03 hfb10 hfb11 hfb12 hfb13
+      hfb20 hfb21 hfb22 hfb23 hfb30 hfb31 hfb32 hfb33
+      hc0 hc1 hc2 hc3 hobs
+
+theorem qw4_stencil_or_flatObs41
+    {w : Fin 4 → Fin 3 → ℤ} (hpos : IsPosTypeProfile w)
+    {M₁ M₂ : ℕ}
+    (z0 z1 z2 z3 d1_0 d1_1 d1_2 d1_3 : ℕ)
+    (c_int0 c_int1 c_int2 c_int3 : ℤ)
+    (hz_sum : z0 + z1 + z2 + z3 = 2)
+    (hz0_le : z0 ≤ 1) (hz1_le : z1 ≤ 1) (hz2_le : z2 ≤ 1) (hz3_le : z3 ≤ 1)
+    (hd1_sum : d1_0 + d1_1 + d1_2 + d1_3 = M₁)
+    {LHS RHS c_ub c_ua c_lo : ℤ}
+    (hsum_of_eq : LHS = RHS →
+      (c_int0 + c_int1 + c_int2 + c_int3) * (∏ l : Fin 4, w l 2) =
+      (M₂ : ℤ) * (∏ l : Fin 4, w l 2))
+    {d1D0 d1D1 d1D2 d1D3 : ℤ}
+    {fb00 fb01 fb02 fb03 fb10 fb11 fb12 fb13 fb20 fb21 fb22 fb23 fb30 fb31 fb32 fb33 : ℤ}
+    {c0 c1 c2 c3 : ℤ}
+    (hd0 : (d1_0 : ℤ) * (∏ l : Fin 4, w l 2) = d1D0)
+    (hd1 : (d1_1 : ℤ) * (∏ l : Fin 4, w l 2) = d1D1)
+    (hd2 : (d1_2 : ℤ) * (∏ l : Fin 4, w l 2) = d1D2)
+    (hd3 : (d1_3 : ℤ) * (∏ l : Fin 4, w l 2) = d1D3)
+    (hfb00 : (d1_0 : ℤ) * (w 0 1 * ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase 0, w l 2) = fb00)
+    (hfb01 : (d1_1 : ℤ) * (w 0 1 * ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase 0, w l 2) = fb01)
+    (hfb02 : (d1_2 : ℤ) * (w 0 1 * ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase 0, w l 2) = fb02)
+    (hfb03 : (d1_3 : ℤ) * (w 0 1 * ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase 0, w l 2) = fb03)
+    (hfb10 : (d1_0 : ℤ) * (w 1 1 * ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase 1, w l 2) = fb10)
+    (hfb11 : (d1_1 : ℤ) * (w 1 1 * ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase 1, w l 2) = fb11)
+    (hfb12 : (d1_2 : ℤ) * (w 1 1 * ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase 1, w l 2) = fb12)
+    (hfb13 : (d1_3 : ℤ) * (w 1 1 * ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase 1, w l 2) = fb13)
+    (hfb20 : (d1_0 : ℤ) * (w 2 1 * ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase 2, w l 2) = fb20)
+    (hfb21 : (d1_1 : ℤ) * (w 2 1 * ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase 2, w l 2) = fb21)
+    (hfb22 : (d1_2 : ℤ) * (w 2 1 * ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase 2, w l 2) = fb22)
+    (hfb23 : (d1_3 : ℤ) * (w 2 1 * ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase 2, w l 2) = fb23)
+    (hfb30 : (d1_0 : ℤ) * (w 3 1 * ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase 3, w l 2) = fb30)
+    (hfb31 : (d1_1 : ℤ) * (w 3 1 * ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase 3, w l 2) = fb31)
+    (hfb32 : (d1_2 : ℤ) * (w 3 1 * ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase 3, w l 2) = fb32)
+    (hfb33 : (d1_3 : ℤ) * (w 3 1 * ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase 3, w l 2) = fb33)
+    (hc0 : c_int0 * (∏ l : Fin 4, w l 2) = c0)
+    (hc1 : c_int1 * (∏ l : Fin 4, w l 2) = c1)
+    (hc2 : c_int2 * (∏ l : Fin 4, w l 2) = c2)
+    (hc3 : c_int3 * (∏ l : Fin 4, w l 2) = c3)
+    (hneg_cover : (c0 < 0 ∨ c1 < 0 ∨ c2 < 0 ∨ c3 < 0) →
+      (c_ub < 0 ∨ c_ua < 0 ∨ c_lo < 0)) :
+    (∃ x : Fin 4 → Fin 3 → ℕ,
+      IsTypeCountAlloc (fun k : Fin 3 => if k = 0 then 2 else if k = 1 then M₁ else M₂) x ∧
+      IsTypeCountEFX0 w x ∧
+      (∀ i : Fin 4, x i 0 ≤ 1)) ∨
+    ((LHS < RHS) ∨ (RHS < LHS) ∨ (c_ub < (0 : ℤ)) ∨ (c_ua < (0 : ℤ)) ∨ (c_lo < (0 : ℤ)) ∨
+     efxFlatObs36
+       (w 0 0 * ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase 0, w l 2)
+       (w 1 0 * ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase 1, w l 2)
+       (w 2 0 * ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase 2, w l 2)
+       (w 3 0 * ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase 3, w l 2)
+       (w 0 1 * ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase 0, w l 2)
+       (w 1 1 * ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase 1, w l 2)
+       (w 2 1 * ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase 2, w l 2)
+       (w 3 1 * ∏ l ∈ (Finset.univ : Finset (Fin 4)).erase 3, w l 2)
+       (∏ l : Fin 4, w l 2)
+       (z0 : ℤ) (z1 : ℤ) (z2 : ℤ) (z3 : ℤ)
+       d1D0 d1D1 d1D2 d1D3
+       fb00 fb01 fb02 fb03 fb10 fb11 fb12 fb13 fb20 fb21 fb22 fb23 fb30 fb31 fb32 fb33
+       c0 c1 c2 c3) := by
+  rcases lt_trichotomy LHS RHS with hlt | heq | hgt
+  · exact Or.inr (Or.inl hlt)
+  · have hD : 0 < ∏ l : Fin 4, w l 2 :=
+      Finset.prod_induction _ (0 < ·) (fun _ _ => mul_pos) zero_lt_one (fun l _ => hpos l 2)
+    let z : Fin 4 → ℕ := fun i => if i = 0 then z0 else if i = 1 then z1 else if i = 2 then z2 else z3
+    let d1 : Fin 4 → ℕ := fun i => if i = 0 then d1_0 else if i = 1 then d1_1 else if i = 2 then d1_2 else d1_3
+    let ci : Fin 4 → ℤ := fun i => if i = 0 then c_int0 else if i = 1 then c_int1 else if i = 2 then c_int2 else c_int3
+    have hz_le : ∀ i : Fin 4, z i ≤ 1 := by intro i; fin_cases i <;> simp [z, hz0_le, hz1_le, hz2_le, hz3_le]
+    rcases qw4_signed_bundle_efx0_or_obs hpos z d1 ci hz_sum hz_le hd1_sum (hsum_of_eq heq)
+        with hefx | hn0 | hn1 | hn2 | hn3 | hobs
+    · exact Or.inl hefx
+    · dsimp only [ci] at hn0; simp only [Fin.isValue, Fin.reduceEq, ↓reduceIte] at hn0; rw [hc0] at hn0
+      rcases hneg_cover (Or.inl hn0) with h | h | h
+      · exact Or.inr (Or.inr (Or.inr (Or.inl h)))
+      · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h))))
+      · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h)))))
+    · dsimp only [ci] at hn1; simp only [Fin.isValue, Fin.reduceEq, ↓reduceIte] at hn1; rw [hc1] at hn1
+      rcases hneg_cover (Or.inr (Or.inl hn1)) with h | h | h
+      · exact Or.inr (Or.inr (Or.inr (Or.inl h)))
+      · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h))))
+      · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h)))))
+    · dsimp only [ci] at hn2; simp only [Fin.isValue, Fin.reduceEq, ↓reduceIte] at hn2; rw [hc2] at hn2
+      rcases hneg_cover (Or.inr (Or.inr (Or.inl hn2))) with h | h | h
+      · exact Or.inr (Or.inr (Or.inr (Or.inl h)))
+      · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h))))
+      · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h)))))
+    · dsimp only [ci] at hn3; simp only [Fin.isValue, Fin.reduceEq, ↓reduceIte] at hn3; rw [hc3] at hn3
+      rcases hneg_cover (Or.inr (Or.inr (Or.inr hn3))) with h | h | h
+      · exact Or.inr (Or.inr (Or.inr (Or.inl h)))
+      · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h))))
+      · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h)))))
+    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (signedObs12_to_flatObs36 hD
+        rfl rfl rfl rfl hd0 hd1 hd2 hd3
+        hfb00 hfb01 hfb02 hfb03 hfb10 hfb11 hfb12 hfb13
+        hfb20 hfb21 hfb22 hfb23 hfb30 hfb31 hfb32 hfb33
+        hc0 hc1 hc2 hc3 hobs))))))
+  · exact Or.inr (Or.inr (Or.inl hgt))
+
+theorem imin2_cases (a b : ℤ) :
+    let m := min a b
+    ((m = a) ∧ (m ≤ b)) ∨ ((m = b) ∧ (m ≤ a)) := by
+  intro m
+  by_cases h : a ≤ b
+  · exact Or.inl ⟨min_eq_left h, le_trans (le_of_eq (min_eq_left h)) h⟩
+  · push Not at h
+    exact Or.inr ⟨min_eq_right (le_of_lt h), le_trans (le_of_eq (min_eq_right (le_of_lt h))) (le_of_lt h)⟩
+
+theorem imin4_cases (e0 e1 e2 e3 : ℤ) :
+    let m := min (min e0 e1) (min e2 e3)
+    ((m = e0) ∧ (m ≤ e1) ∧ (m ≤ e2) ∧ (m ≤ e3)) ∨
+    ((m = e1) ∧ (m ≤ e0) ∧ (m ≤ e2) ∧ (m ≤ e3)) ∨
+    ((m = e2) ∧ (m ≤ e0) ∧ (m ≤ e1) ∧ (m ≤ e3)) ∨
+    ((m = e3) ∧ (m ≤ e0) ∧ (m ≤ e1) ∧ (m ≤ e2)) := by
+  intro m
+  have h0 : m ≤ e0 := le_trans (min_le_left _ _) (min_le_left _ _)
+  have h1 : m ≤ e1 := le_trans (min_le_left _ _) (min_le_right _ _)
+  have h2 : m ≤ e2 := le_trans (min_le_right _ _) (min_le_left _ _)
+  have h3 : m ≤ e3 := le_trans (min_le_right _ _) (min_le_right _ _)
+  rcases min_choice (min e0 e1) (min e2 e3) with hm | hm
+  · rcases min_choice e0 e1 with ha | hb
+    · exact Or.inl ⟨hm.trans ha, h1, h2, h3⟩
+    · exact Or.inr (Or.inl ⟨hm.trans hb, h0, h2, h3⟩)
+  · rcases min_choice e2 e3 with hc | hd
+    · exact Or.inr (Or.inr (Or.inl ⟨hm.trans hc, h0, h1, h3⟩))
+    · exact Or.inr (Or.inr (Or.inr ⟨hm.trans hd, h0, h1, h2⟩))
+
+theorem imax0_cases (m : ℤ) :
+    let p := max (0 : ℤ) m
+    ((m ≤ (0 : ℤ)) ∧ (p = (0 : ℤ))) ∨ (((0 : ℤ) ≤ m) ∧ (p = m)) := by
+  intro p
+  by_cases h : m ≤ 0
+  · exact Or.inl ⟨h, max_eq_left h⟩
+  · push Not at h; exact Or.inr ⟨le_of_lt h, max_eq_right (le_of_lt h)⟩
+
+theorem imax2_cases (a b : ℤ) :
+    let p := max a b
+    ((p = a) ∧ (b ≤ p)) ∨ ((p = b) ∧ (a ≤ p)) := by
+  intro p
+  rcases max_choice a b with h | h
+  · exact Or.inl ⟨h, le_max_right a b⟩
+  · exact Or.inr ⟨h, le_max_left a b⟩
+
+theorem imax3_cases (a b c : ℤ) :
+    let p := max (max a b) c
+    ((p = a) ∧ (b ≤ p) ∧ (c ≤ p)) ∨
+    ((p = b) ∧ (a ≤ p) ∧ (c ≤ p)) ∨
+    ((p = c) ∧ (a ≤ p) ∧ (b ≤ p)) := by
+  intro p
+  have ha : a ≤ p := le_trans (le_max_left a b) (le_max_left _ _)
+  have hb : b ≤ p := le_trans (le_max_right a b) (le_max_left _ _)
+  have hc : c ≤ p := le_max_right _ _
+  rcases max_choice (max a b) c with hm | hm
+  · rcases max_choice a b with h1 | h2
+    · exact Or.inl ⟨hm.trans h1, hb, hc⟩
+    · exact Or.inr (Or.inl ⟨hm.trans h2, ha, hc⟩)
+  · exact Or.inr (Or.inr ⟨hm, ha, hb⟩)
+
+theorem int_gap_zero_D {D v : ℤ} (hD : 0 < D) (x : ℤ) (hv : v = x * D)
+    {rhs_lo rhs_hi : ℤ} (k : ℤ) (hlo : rhs_lo = k * D) (hhi : rhs_hi = (k + 1) * D) :
+    (v ≤ rhs_lo) ∨ (rhs_hi ≤ v) := by
+  subst hv hlo hhi
+  by_cases h : x ≤ k
+  · exact Or.inl (mul_le_mul_of_nonneg_right h (le_of_lt hD))
+  · exact Or.inr (mul_le_mul_of_nonneg_right (by omega) (le_of_lt hD))
+
+theorem int_gap_pair_D {D u v : ℤ} (hD : 0 < D) (x y : ℤ) (hu : u = x * D) (hv : v = y * D)
+    {rhs_lo rhs_hi : ℤ} (k : ℤ) (hlo : rhs_lo = u + k * D) (hhi : rhs_hi = u + (k + 1) * D) :
+    (v ≤ rhs_lo) ∨ (rhs_hi ≤ v) := by
+  subst hu hv hlo hhi
+  by_cases h : y ≤ x + k
+  · left
+    have hm := mul_le_mul_of_nonneg_right h (le_of_lt hD)
+    linarith [show (x + k) * D = x * D + k * D by ring]
+  · right
+    have hm := mul_le_mul_of_nonneg_right (by omega : x + k + 1 ≤ y) (le_of_lt hD)
+    linarith [show (x + k + 1) * D = x * D + (k + 1) * D by ring]
+
+theorem sign3_cut_q {q : ℕ} (hq : 1 ≤ q) {X qX : ℤ} (hEq : qX = (q : ℤ) * X) :
+    ((X ≤ (0 : ℤ)) ∨ ((0 : ℤ) < qX)) ∧
+    (((0 : ℤ) < X) ∨ (qX ≤ (0 : ℤ))) ∧
+    (((0 : ℤ) ≤ X) ∨ (qX < (0 : ℤ))) ∧
+    ((X < (0 : ℤ)) ∨ ((0 : ℤ) ≤ qX)) := by
+  have hqp : (0 : ℤ) < (q : ℤ) := by omega
+  refine ⟨?_, ?_, ?_, ?_⟩
+  · by_cases h : X ≤ 0
+    · exact Or.inl h
+    · push Not at h; exact Or.inr (by rw [hEq]; exact mul_pos hqp h)
+  · by_cases h : 0 < X
+    · exact Or.inl h
+    · push Not at h; exact Or.inr (by rw [hEq]; exact mul_nonpos_of_nonneg_of_nonpos (le_of_lt hqp) h)
+  · by_cases h : 0 ≤ X
+    · exact Or.inl h
+    · push Not at h; exact Or.inr (by rw [hEq]; exact mul_neg_of_pos_of_neg hqp h)
+  · by_cases h : X < 0
+    · exact Or.inl h
+    · push Not at h; exact Or.inr (by rw [hEq]; exact mul_nonneg (le_of_lt hqp) h)
+
 end TwoZerosAux
 
 end TruthMines.AdditiveEFX
