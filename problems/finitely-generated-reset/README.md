@@ -680,3 +680,10 @@ Parked; no PR, and the unconditional carrier and original DFA bounds are unchang
 **Argument, not Lean or independent review.** The endpoint-fixed two-run minima now close in both orientations, including the flexible central switch and the invisible first grade. Flexible endpoints give a three-run minimum. The detailed log also replaces one unnecessary probe-independence step in the preceding reverse-switch argument by a direct short zero.
 
 Parked; no PR. Reopen at the extra flag direction in a three-, four-, or five-run minimum. The unconditional carrier and original DFA bounds are unchanged.
+
+
+## A late one-dimensional residue in the three-run case
+
+**Argument, not Lean or independent review.** With a regular initial and middle flag and the right pure chain truncated, sufficiently unequal outer lengths give the short word. The balanced lengths also close if the extra late row sends the annihilator of the pure suffix flag into the initial pure span; this includes a late AB image and an invisible first exit. A surviving last-power term need not vanish: the balanced proof instead kills it between two adjacent pure powers.
+
+Parked; no PR. The visible first-exit correction, earlier double grades, and the remaining four- and five-run cases are not settled.
