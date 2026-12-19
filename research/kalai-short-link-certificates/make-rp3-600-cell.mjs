@@ -81,10 +81,10 @@ const generate=function cell600Exact(){
     for(const [a,b]of pairs)for(const [u,v]of [[a,b],[b,a]])(g.get(u)??g.set(u,new Set()).get(u)).add(v);
     if(g.size!==5||pairs.length!==5||[...g.values()].some(n=>n.size!==2))throw Error('not a 5-cycle link');
   }
-  return {vs:vs.length,facets:faces.length,comparisons:compared,quotient:{vertices:labels.size,facets:Q.length,edges:edges.size,ridges:checkThin(Q),data:Q.map(f=>f.join(' ')).join('\n')}};
+  return {vs:vs.length,facets:faces.length,comparisons:compared,source:faces.map(f=>f.join(' ')).join('\n'),quotient:{vertices:labels.size,facets:Q.length,edges:edges.size,ridges:checkThin(Q),data:Q.map(f=>f.join(' ')).join('\n')}};
 };
-const [out]=process.argv.slice(2);
+const [out,mode]=process.argv.slice(2);
 if(!out)throw Error('Usage: node make-rp3-600-cell.mjs facets.dat');
-const r=generate(),{data,...fvec}=r.quotient;
-fs.writeFileSync(out,data+'\n');
+const {source,...r}=generate(),{data,...fvec}=r.quotient;
+fs.writeFileSync(out,(mode==='--sphere'?source:data)+'\n');
 console.log(JSON.stringify({...r,quotient:fvec}));

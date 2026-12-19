@@ -15,9 +15,14 @@ export const check = function dirtyCycleModes(facets, targetH2Zero=false){
   if([...ridges.values()].some(n=>n!==2))throw Error('not a closed pseudomanifold');
   const L=[...ridges.keys()].map(t=>edgePairs(t.split(',').map(Number))).filter(e=>e.every(x=>edges.get(x)>=6));
   let allowed=L.map(()=>[0,1,2,3,4]); // identity, swaps on the three sides, either 3-cycle
+  const missingOrPresent=new Map();
+  for(const [e,d]of edges)if(d===3){
+    const parts=e.split(',').map(Number),base=[...new Set(facets.filter(t=>parts.every(v=>t.includes(v))).flat())].filter(v=>!parts.includes(v));
+    if(base.length===3)missingOrPresent.set(e,ridges.has(key(base)));
+  }
   let short = [...ridges.keys()].flatMap(f=>{
     const pairs=edgePairs(f.split(',').map(Number)), tag=pairs.filter(x=>edges.get(x)<=5);
-    return tag.length===1?[{pairs,tag:tag[0]}]:[];
+    return tag.length===1&&!missingOrPresent.get(tag[0])?[{pairs,tag:tag[0]}]:[];
   });
   function linkBridges(g) {
     // For each old v, candidate moves of v become edges in its primal link.
@@ -187,7 +192,7 @@ export const check = function dirtyCycleModes(facets, targetH2Zero=false){
         const p=parent.get(u),h=key([p,u]);sig.set(h,sig.get(h)|m);u=p;
       }
     }
-    return {owners,sig,rank:n,dirty:dirty.length,active:new Set(dirty.flatMap(e=>e.split(',')))};
+    return {owners,sig,rank:n,dirty:dirty.length,taint,active:new Set(dirty.flatMap(e=>e.split(',')))};
   }
   for(;;){
     const g=graph();
@@ -195,6 +200,7 @@ export const check = function dirtyCycleModes(facets, targetH2Zero=false){
     const ring=new Map();
     for(const s of short)if(edges.get(s.tag)===3)
       (ring.get(s.tag)??ring.set(s.tag,[]).get(s.tag)).push(s);
+    const fewEvents=(es,m)=>es.some((e,j)=>m!==j+1&&(g.taint.get(e)??0)<4);
     const impossible=new Set();
     for(const group of ring.values()){
       const possible=new Set();
@@ -205,7 +211,7 @@ export const check = function dirtyCycleModes(facets, targetH2Zero=false){
     }
     const nextShort=short.filter(s=>!impossible.has(s)).filter(({pairs,tag})=>
       !(targetH2Zero && pairs.some(e=>e.split(',').some(v=>!g.active.has(v))))
-      && !noOdd(pairs) && !linkReject(pairs,pairs.indexOf(tag)+1) && !corners.local(pairs,pairs.indexOf(tag)+1));
+      && !fewEvents(pairs,pairs.indexOf(tag)+1) && !noOdd(pairs) && !linkReject(pairs,pairs.indexOf(tag)+1) && !corners.local(pairs,pairs.indexOf(tag)+1));
     let gone=short.length-nextShort.length;
     const next=allowed.map((A,i)=>A.filter(m=>{
       if(m===0)return true;
@@ -216,12 +222,14 @@ export const check = function dirtyCycleModes(facets, targetH2Zero=false){
         if(code(a)!==0&&g.sig.get(L[i][a])===0n)reject=true;
         for(const b of ids)if(a<b&&code(a)!==code(b)&&g.sig.get(L[i][a])===g.sig.get(L[i][b]))reject=true;
       }
-      if((m<=3&&noOdd(L[i]))||linkReject(L[i],m)||corners.local(L[i],m))reject=true;
+      if(fewEvents(L[i],m)||(m<=3&&noOdd(L[i]))||linkReject(L[i],m)||corners.local(L[i],m))reject=true;
       if(reject)++gone;
       return !reject;
     }));
     rounds.push({edges:g.owners.size,dirty:g.dirty,rank:g.rank,removed:gone});
     if(!gone)return {allLong:L.length,rounds,provesUniqueIfH2Zero:g.rank===0,targetH2ZeroAssumed:targetH2Zero,
+      oddRidges:[...short.map(s=>key(faces[idOf(s.pairs)].v)),...L.flatMap((es,i)=>
+        allowed[i].some(m=>m>=1&&m<=3)?[key(faces[idOf(es)].v)]:[])],
       fixedVertices:[...new Set(facets.flat())].filter(v=>!links.canMove.has(String(v))),
       shortTags:short.map(({pairs,tag})=>({ridge:faces[idOf(pairs)].v,tag}))};
     allowed=next;short=nextShort;
@@ -233,7 +241,7 @@ if(!source)throw Error('Usage: node verify-dirty-cycle-modes.mjs facets.dat');
 const T=fs.readFileSync(source,'utf8').split('\n').filter(x=>/^\s*\d+\s+\d+\s+\d+\s+\d+\s*$/.test(x)).map(x=>x.trim().split(/\s+/).map(Number));
 if(!T.length||new Set(T.map(t=>t.slice().sort((a,b)=>a-b).join(','))).size!==T.length)throw Error('invalid facet list');
 if(option!==undefined&&option!=='--target-h2-zero')throw Error('Unknown option');
-const { shortTags, ...result }=check(T,option!==undefined);
+const { shortTags, oddRidges, ...result }=check(T,option!==undefined);
 console.log(JSON.stringify({facets:T.length,...result}));
 if(!result.provesUniqueIfH2Zero)process.exitCode=2;
 }

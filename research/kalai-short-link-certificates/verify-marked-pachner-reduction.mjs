@@ -84,38 +84,71 @@ function smallMembrane(old,base,u,v){
   };
   return visit(new Set(boundary),new Set());
 }
-let T=T0,one4=0,two3=0,stuck;
-const trace=[];
-while(T.length>5){
-  const old=build(T),{F,E,V}=old;
-  const stellar=[...V].find(([,on])=>on.length===4);
-  if(stellar){
-    const [v,on]=stellar,U=[...new Set(on.flatMap(i=>T[i]))].filter(w=>w!==v);
-    assert.equal(U.length,4);
-    T=replay(T,old,on,[U],[new Set(sets(U,3).map(key))]);one4++;trace.push({one4:v});continue;
+function splitFour(T,old){
+  const known=new Set(T.map(key)),seen=new Set();
+  for(const h of old.F.keys()){
+    const tri=h.split(',').map(Number);
+    for(const v of old.V.keys())if(!tri.includes(v)){
+      const f=key([...tri,v]);
+      if(seen.has(f))continue;seen.add(f);
+      if(known.has(f))continue;
+      const cap=f.split(',').map(Number),cut=new Set(sets(cap,3).map(key));
+      if(![...cut].every(g=>old.F.has(g)))continue;
+      const q=[0],at=new Set(q);
+      for(const a of q)for(const [b,g]of old.G[a])if(!cut.has(g)&&!at.has(b)){q.push(b);at.add(b);}
+      assert(at.size>0&&at.size<T.length);
+      assert([...cut].every(g=>old.F.get(g).filter(i=>at.has(i)).length===1));
+      const parts=[T.filter((_,i)=>at.has(i)).concat([cap]),T.filter((_,i)=>!at.has(i)).concat([cap])];
+      assert(parts.every(U=>U.length>=5&&U.length<T.length));
+      for(const U of parts)build(U);
+      return {cap,parts};
+    }
   }
-  const result=check(T,true);
-  if(result.provesUniqueIfH2Zero){stuck=0;break;}
-  const counts=new Map();
-  for(const {tag}of result.shortTags)counts.set(tag,(counts.get(tag)??0)+1);
-  const candidates=[...E].filter(([,on])=>on.length===3);
-  let found=false;
-  for(const [e,on]of candidates){
-    const [u,v]=e.split(',').map(Number);
-    const base=[...new Set(on.flatMap(i=>T[i]))].filter(w=>w!==u&&w!==v);
-    assert.equal(base.length,3);
-    if(F.has(key(base)))continue;
-    const membrane=(counts.get(e)??0)>=2 ? smallMembrane(old,base,u,v) : 0;
-    if((counts.get(e)??0)>=2 && !membrane)continue;
-    // If the opposite triangle existed in the target, its boundary with
-    // either port group would be a graph cut. The same cut is closed in the
-    // source and its fourth triangle must be the missing source opposite.
-    const groups=[u,v].map(x=>new Set(sets(base,2).map(f=>key([...f,x]))));
-    T=replay(T,old,on,[[u,...base],[v,...base]],groups);
-    two3++;trace.push({two3:e,membrane});found=true;break;
-  }
-  if(!found){stuck=result.rounds.at(-1).rank;break;}
+  return null;
 }
-if(process.env.MARKED_OUT)fs.writeFileSync(process.env.MARKED_OUT,T.map(t=>t.join(' ')).join('\n')+'\n');
-console.log(JSON.stringify({initial:T0.length,facets:T.length,one4,two3,rank:stuck??0,trace}));
-if(stuck)process.exitCode=2;
+const targetH2Zero=process.argv[3]!=='--arbitrary-target';
+const trace=[],leaves=[],pending=[T0];
+let one4=0,two3=0,splits=0;
+while(pending.length){
+  let T=pending.pop(),stuck=0;
+  while(T.length>5){
+    const old=build(T),{F,E,V}=old;
+    const stellar=[...V].find(([,on])=>on.length===4);
+    if(stellar){
+      const [v,on]=stellar,U=[...new Set(on.flatMap(i=>T[i]))].filter(w=>w!==v);
+      assert.equal(U.length,4);
+      T=replay(T,old,on,[U],[new Set(sets(U,3).map(key))]);one4++;trace.push({one4:v});continue;
+    }
+    const result=check(T,targetH2Zero);
+    if(result.provesUniqueIfH2Zero)break;
+    const split=splitFour(T,old);
+    if(split){
+      splits++;trace.push({fourCut:split.cap,parts:split.parts.map(a=>a.length)});
+      pending.push(...split.parts);T=null;break;
+    }
+    if(!targetH2Zero){stuck=result.rounds.at(-1).rank;break;}
+    const counts=new Map();
+    for(const {tag}of result.shortTags)counts.set(tag,(counts.get(tag)??0)+1);
+    const candidates=[...E].filter(([,on])=>on.length===3);
+    let found=false;
+    for(const [e,on]of candidates){
+      const [u,v]=e.split(',').map(Number);
+      const base=[...new Set(on.flatMap(i=>T[i]))].filter(w=>w!==u&&w!==v);
+      assert.equal(base.length,3);
+      if(F.has(key(base)))continue;
+      const membrane=(counts.get(e)??0)>=2 ? smallMembrane(old,base,u,v) : 0;
+      if((counts.get(e)??0)>=2 && !membrane)continue;
+      const groups=[u,v].map(x=>new Set(sets(base,2).map(f=>key([...f,x]))));
+      T=replay(T,old,on,[[u,...base],[v,...base]],groups);
+      two3++;trace.push({two3:e,membrane});found=true;break;
+    }
+    if(!found){stuck=result.rounds.at(-1).rank;break;}
+  }
+  if(T)leaves.push({T,stuck});
+}
+const rank=Math.max(0,...leaves.map(l=>l.stuck));
+if(process.env.MARKED_OUT)for(const [i,{T}]of leaves.entries())
+  fs.writeFileSync(process.env.MARKED_OUT+(i?'.'+i:''),T.map(t=>t.join(' ')).join('\n')+'\n');
+console.log(JSON.stringify({initial:T0.length,facets:leaves.reduce((s,l)=>s+l.T.length,0),
+  one4,two3,splits,targetH2Zero,rank,leaves:leaves.map(l=>({facets:l.T.length,rank:l.stuck})),trace}));
+if(rank)process.exitCode=2;
