@@ -142,3 +142,74 @@ This closes the bounded-free-body option unless
 the specific bar ratio and scale relations hold.
 No exclusion of those relations or of all
 simultaneous S,T,Q poles is claimed.
+
+## If all three pole, they share a column; a bounded centre forces alignment at A
+
+If Q has both pole columns, its forces at F,G are
+bounded, and T can be nonregular at only one of
+them. At the other fixed anchor the w centre pole
+from Q could not be balanced. If Q has only a w
+pole, the same weak centre pole requires nonregular
+forces at both F and G. T and Q must supply one
+each, because S is regular at both and neither
+T nor Q can be nonregular at both. Their
+complementary coordinates then limit to the
+corresponding nonzero anchor coordinates. In
+particular AQ and AT diverge with squared metric
+of exact growing-coordinate pole order, giving
+bounded forces at A. AS has bounded w force.
+The A w row cannot balance the Q centre pole.
+Thus Q, if it poles, does so only in z.
+
+Assume now all three movers pole but the centre is
+bounded. If w_T tends to a nonzero constant, fixed
+ST forces z_T=Z+O(1). At A its force is bounded,
+so Q must be nonregular there to cancel S's
+order-Z fixed force, hence w_Q→0. The bounded
+centre gives z_Q/Z→-(m_S+m_T)/m_Q, a nonzero
+negative number. In the T strong row all forces
+then are lower order: ST's numerator is bounded,
+TA and TQ diverge, and its forces from F,G are
+bounded even if a squared distance vanishes there
+(the fixed row can have no other nonregular force,
+since S,Q have complementary limits zero).
+This cannot balance -z_T. Therefore w_T→0.
+
+Suppose instead that w_Q has a finite nonzero
+limit. Its force at A is bounded, so the A
+z row at pole order N compares only S and T.
+If T's z pole order N_T>N, fixed ST makes
+w_T~a^2/Z; then its distance TA diverges and
+its force growth is (3N-N_T)/2<N. If N_T<N,
+the same fixed bar gives w_T=O(1/Z), so TA
+vanishes and its strong force grows at least
+(3N-N_T)/2>N. Both cases are impossible.
+Thus z_T/Z→g is a nonzero unit. If g=1,
+z_T-Z=o(Z) implies w_T-w_S larger than
+order 1/Z, so TA diverges and T's strong
+force is too small. Hence g≠1.
+
+All Q forces towards fixed anchors are bounded:
+AQ diverges, and at F or G both S,T regular
+forces leave no other singularity to cancel
+the Q term when the centre is bounded.
+The Q pole order is at most N by centre
+cancellation. If it is smaller, or if it equals
+N but z_Q/Z is distinct from 1 and g, both
+SQ and TQ diverge because their complementary
+differences are units and their strong
+differences diverge. Then Q's strong row cannot
+match its own pole. If z_Q/Z equals 1 or g,
+at most one of SQ and TQ can be nonregular.
+If that distance vanishes, its weak force on Q
+diverges (the weak difference is a unit), with
+no other source of weak divergence. If the
+distance does not vanish, its strong component
+is o(Z), again too small. This excludes every
+nonzero limit for w_Q.
+
+Therefore, in the all-pole/bounded-centre alternative,
+all three movers have complementary limit equal
+to that of A (zero in this chart). The unbounded-centre
+alternative and the force rows among the three aligned
+poles are not eliminated here.
