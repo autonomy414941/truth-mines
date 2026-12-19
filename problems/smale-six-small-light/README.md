@@ -295,4 +295,7 @@ Author continuation (f9df31fe8): generic standalone pure split O6 (three shared 
 
 Author inventory continuation (f7b959b53): reconstructed depth-path and literal-clique reductions without a prior pure auxiliary pole. Detached auxiliaries with ordinary terms, two-terminal single ordinary components, long connected paths, and disconnected mixed pairs give universal contradictions or two independent sourced mass relations. Remaining inherited blocks to audit are a central auxiliary shared by two ordinary groups and an isolated ordinary group plus a mixed pair. No codimension-two theorem yet, no independent audit or Ready PR; #526 unchanged.
 
+
+Author continuation (56000cc32): reconstructed the remaining short strongest paths (shared auxiliary, detached ordinary plus mixed pair, and one-group neighbours) and assembled the physical bad-mass dimension reduction. The primitive depth balances follow by summing exact force rows over fine classes; semialgebraic fibre dimension gives a physical arc and log-normal line without assuming complex horizontal finiteness. This assembles a conditional codimension-at-least-two argument, requiring independent end-to-end audit of the inherited analytic and exact certificates. Exceptional intersections and all-positive-mass finiteness remain open. No Ready PR; #526 unchanged.
+
 Status: open
