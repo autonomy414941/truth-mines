@@ -680,3 +680,18 @@ cube-root directions have positive real part, and one nonreal ratio
 cannot cancel its imaginary part against a real one). This reduces
 the remaining resonance to one real equation, but does not rule it
 out. The (3,3) profile also remains unclassified.
+
+The remaining grid actually satisfies the displayed leading equations at
+m_A=m_B=1, m_O0=1/sqrt(2), m_O1=1/2. Take z values 1,-1,0,0;
+u=(1,1,-1,-1); and w directed differences
+(1/2,1/2,-1/4,-1/4) on (AB,O0B,BO1,O1A).
+The four values of u_i^2 z_i w_i are 1,1/2,1/4,1/4 as required.
+The two nonzero z-row ordinary defects are both -1/2; the two
+auxiliary labels share w leading value -1/2, so their auxiliary
+defects are both +1/2. The origin defect then cancels through the
+zero sum of all defects. The two remaining labels can carry the
+opposite coarse w moment at z leading value zero, with their finer
+differences left unspecified. This is only a test of the leading
+necessary system. It is not a Laurent solution, not a proof of a
+vertical component, and not a counterexample to finiteness. The
+fixed mass-gradient normal and next-order constraints are needed.
