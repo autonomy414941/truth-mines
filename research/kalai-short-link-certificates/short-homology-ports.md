@@ -310,3 +310,33 @@ See `short-path-parity.mjs` and `node verify-short-path-parity.mjs`.
 The latter checks odd/even parities on the 6-cycle and an odd parity on
 the 7-cycle with SAT witnesses and DRAT. This is a general encoding of
 the already proved short relations, not a new geometric obstruction.
+
+### The calibrated 8-circuit anchor vanishes on its own orbit
+
+For the seed-4 action the anchor and its images, in traversal order, are
+
+```
+12 22 17 29 30 20 28 26
+14 37 39 27 28 20 35 17
+16 25 26 36 35 20 30 39
+```
+
+If the anchor is present in a graph invariant under this action, the
+union of these edges is present before imposing any other support.
+Inside that union the first row is the mod-2 sum of the following
+three circuits (closing each row):
+
+```
+12 22 17 35 36 26
+17 29 30 20 35
+20 28 26 36 35
+```
+
+Each is null in any simplicial filling by the length-six theorem.
+The rotated decompositions prove the same for the other two rows.
+Thus no circuit in this specific orbit can be the nonzero solid-torus
+class. Unlike the earlier bounded SAT anchor test, this argument has
+no radius, deletion budget, extra required orbit, or SAT assumptions.
+It does not exclude different anchor circuits or a filling whose
+nonzero class is represented elsewhere. The edge identity and action
+can be replayed with `node verify-anchor-orbit-xor.mjs`.
