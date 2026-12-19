@@ -449,3 +449,39 @@ another difference. The first equation, an exponential sum equal to one,
 cannot hold identically on this hyperplane (its log origin gives 2=1).
 Thus this profile cannot occur generically on a mass divisor. This does
 not cover different repeated edge sets.
+
+### Complete-grid replacement: four ordinary edges cannot support a mass divisor
+
+The preceding nonexhaustive classification can be replaced by the finite
+grid check here. Work at a purely ordinary strongest pole with four edges.
+All depth pairs are identical: different ordinary groups would necessarily
+be two pairs, and either group already contradicts the two-edge argument.
+In either coordinate column, the projected graph on subclasses has minimum
+degree at least two by the projected force condition. A connected projected
+graph lies in one coarse class of its coordinate because every selected
+edge joins endpoints with the specified coordinate depth. If disconnected
+it is two distinct double-edge components, each using four different
+actual labels: within a parallel subclass pair a shared endpoint would
+force the other endpoints to have greater depth in this column and at
+least the selected depth in the opposite column. The two size-four label
+sets would have to intersect on at most six labels, contradicting distinct
+components. Thus occupied ordinary labels lie in one coarse class in each
+column. Their subclass-pair cells are distinct (a repeated cell produces a
+strictly stronger ordinary pole). Every pair of cells in different rows
+and columns must now be a strongest ordinary edge: its depths are exactly
+the common pair. This last completeness condition eliminates spurious
+sparse four-edge graphs.
+
+Each column has at most four subclasses and there are at most six occupied
+cells, none isolated. Replay verify-interior-four-edge-grid.js to enumerate
+all of them with four edges and both projected minimum degrees at least
+two. Possible projected side multiplicities, up to swap, are (4,112),
+(4,1111), (22,22), and (112,112). The first, second and third have been
+handled above (the quadrilateral case gives at least two mass constraints).
+For the fourth, both projected graphs are doubled triangles. Orient each
+as a three-cycle. Of the four edge signs comparing the orientations, one
+sign occurs exactly once for each of the 576 masks. Since both signed cycle
+sums are zero, the solitary residue would have to vanish. Hence the fourth
+is impossible regardless of the masses. This proves the strongest four
+ordinary edges cannot occur at a generic point of a mass divisor. It does
+not exclude larger or mixed strongest supports.
