@@ -87,3 +87,149 @@ positions are finite at every GQ zero. Further force
 conditions at the finite collision supports, where G
 may also collide in one column with S or T, are still
 needed to exclude this graph.
+
+## Finite-support reduction on the noncollinear, unequal-bar regime
+
+Assume in this section the fixed triangle A,F,G is not
+collinear, and the fixed AS and FT lengths each differ
+from both other distances out of their own anchor.
+The latter hypothesis excludes a radial mover actually
+coalescing with any fixed vertex at the finite place.
+These are restrictions on fixed bars, not on the masses.
+
+At a finite place, equality of limiting z respectively w
+coordinates gives two partitions of the six vertices.
+A zero link belongs to one or both partition classes.
+No fixed edge may occur. A vertex of zero degree one
+is impossible since every finite vanishing link has both
+force components divergent. A vertex of zero degree two
+must have both incident links of the same type (z-only,
+w-only, or both). Indeed cancellation in each column
+requires matching force orders, hence matching distance
+orders and the two coordinate difference orders, by
+adding the force equations for the orders first.
+
+Furthermore a radial mover cannot have its two limiting
+coordinates taken from two different fixed anchors:
+neither can be its own anchor, and the product of the
+two vectors from its own anchor then has nonzero imaginary
+part from the noncollinear fixed triangle, contrary to
+its positive fixed squared radius. If both radial movers
+share a G coordinate, they cannot also coincide in the
+other: with G=0 and, say, the common z coordinate zero,
+we have
+    w_S=w_A*(1-AS^2/AG^2),
+    w_T=w_F*(1-FT^2/FG^2).
+The factors are nonzero real and w_A,w_F are noncollinear
+over the reals.
+
+The exact partition inventory `verify-107-finite-support.py`
+leaves eleven possibilities up to column exchange under
+these geometric conditions: two single triangles, two
+pairs of triangles meeting only at Q, three pairs of
+triangles sharing an actual-coincidence edge, three
+four-cliques with one actual-coincidence edge, and one
+pure one-column four-clique. The following eliminates
+all but the single triangles and the pure four-clique.
+
+For two triangles meeting only at Q, the one not
+containing G consists of another anchor, the mover
+attached to the third anchor, and Q. In the orientation
+with common z coordinate, write them A,T,Q (or exchange
+A,F), with z=z_A and w_Q=0. Each triangle's internal
+forces are bounded at its unshared vertices, and hence
+at its shared vertex by antisymmetry. Their strong/weak
+leading balance therefore forces their three distinct
+off-column w positions to lie on a real line, by the
+finite three-body comparison. Here w_A,w_T,0 must be
+real-collinear. Rotate A to a real positive coordinate
+and write F=x+iy with y≠0. Then
+    w_T=conj(F)+FT^2/(A-F).
+Its imaginary part vanishes only for FT^2=AF^2, in
+which case w_T=w_A. This is impossible for the pure
+triangle, and was already forbidden by the bar hypothesis.
+
+For two triangles sharing an actual pair, their two other
+vertices have degree two with opposite coincidence columns.
+The two links at each have equal distance orders k,h>0,
+respectively, and unit off-column differences. Thus
+the shared pair's coordinate difference orders are at
+least 2k,2h. Its force in the column in which the first
+triangle's unshared vertex has unit differences exceeds
+the forces on both its external incident links: it grows
+at least 3k+h, as opposed to 3k and h (or exchange
+columns). This cannot be balanced.
+
+For a one-column four-clique with exactly one actual pair
+X,Y, call their common-column difference order u and
+their other-column difference order v, both positive.
+The XY force in the common column has growth (u+3v)/2.
+Therefore X and Y each need another vertex whose
+common-column difference order is at least u+3v>u,
+since all their other off-column differences are units.
+These must be different vertices by the ultrametric
+inequality, producing two separate closest pairs.
+At either of these other vertices, the force from its
+close endpoint in the common column exceeds both
+remaining forces, whose difference orders are exactly
+u and whose off-column differences are units. Contradiction.
+
+## What the pure four-clique forces
+
+All four off-column limits are distinct. Three of them
+G,S,T are noncollinear over the reals by the displayed
+radius formulas. The four common-column difference
+orders must all be identical. Indeed at the fastest
+order no closest component can contain exactly two
+vertices (the sole fastest force at its endpoint cannot
+cancel); if orders differ, the only alternative is a
+proper closest triple and an outsider. The triple's
+own strongest forces in both columns dominate the
+outside forces (off-column differences are units).
+They satisfy the source-free triangle equations, so
+their three off-column positions are on a real line.
+
+Normalize that line to the reals, writing its three
+distinct positions as w_i and the outsider as W.
+From the outsider, the three common-column displacement
+leading coefficients agree because the triple is
+strictly closer internally. Its two source-free leading
+force rows give
+    sum_i t_i = sum_i w_i*t_i = 0,
+where t_i is a common nonzero factor times
+m_i times a signed choice of (w_i-W)^(-3/2).
+Thus all nonzero ratios t_i/t_j are real. After squaring,
+the ratios (w_i-W)/(w_j-W) have cubes positive real.
+If W is not real, the three arguments of w_i-W are
+all in an interval of length less than pi, with no
+two on the same ray (the w_i are distinct). Three
+distinct rays separated by multiples of 2*pi/3 cannot
+fit there. Therefore W is real, contradicting the
+noncollinearity of G,S,T. This excludes a proper
+closest triple.
+
+At the common order, let Z_i be the distinct rescaled
+common-column positions, W_i the distinct off-column
+positions. The signed inverse-cube force matrix, with
+mass weights m_i*m_j on its off-diagonal entries and
+chosen diagonal for zero row sum, annihilates the
+constant vector, Z, and W. If these are independent
+over C, the matrix has rank one since all off-diagonal
+entries are nonzero. Opposite two-by-two products of
+off-diagonals coincide. Cubing the corresponding
+ratios of squared metrics gives equality to 1.
+Equivalently for cross ratios
+    u=(Z_1-Z_2)*(Z_3-Z_4)/((Z_1-Z_3)*(Z_2-Z_4)),
+    v=(W_1-W_2)*(W_3-W_4)/((W_1-W_3)*(W_2-W_4)),
+one has uv=alpha and (1-u)*(1-v)=beta with
+alpha^3=beta^3=1. Thus v is on an explicit finite
+list (quadratics with u+v=1+alpha-beta). If those
+three kernel vectors are dependent, the two scaled
+columns are related affinely, a different case not
+eliminated by this rank argument.
+
+Consequently the remaining generic-geometry GQ zeros
+are two isolated resonance triangles, or the common-
+order pure four-clique with the rank conditions
+above. Collinear anchors and the reserved equality
+bars were not excluded by this finite inventory.
