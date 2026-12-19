@@ -1554,6 +1554,60 @@ theorem sign3_cut_q {q : ℕ} (hq : 1 ≤ q) {X qX : ℤ} (hEq : qX = (q : ℤ) 
     · exact Or.inl h
     · push Not at h; exact Or.inr (by rw [hEq]; exact mul_nonneg (le_of_lt hqp) h)
 
+
+theorem q_lin_d1_cast {q k_lo : ℕ} (hq : k_lo ≤ q) (tq tr : ℤ)
+    (htq : 0 ≤ tq) (hlo : 0 ≤ tq * (k_lo : ℤ) + tr) :
+    let d : ℕ := (tq * (q : ℤ) + tr).toNat
+    ((d : ℤ) = tq * (q : ℤ) + tr) ∧
+    (∀ x : ℤ, (d : ℤ) * x = tq * ((q : ℤ) * x) + tr * x) := by
+  intro d
+  have hnn : 0 ≤ tq * (q : ℤ) + tr := by
+    have hm : tq * (k_lo : ℤ) ≤ tq * (q : ℤ) :=
+      mul_le_mul_of_nonneg_left (by omega) htq
+    linarith
+  have hd : (d : ℤ) = tq * (q : ℤ) + tr := Int.toNat_of_nonneg hnn
+  exact ⟨hd, fun x => by rw [hd]; ring⟩
+
+theorem q_cone_chain_lo {q : ℕ} (k_lo : ℤ) (hq : k_lo ≤ (q : ℤ))
+    {D x0 x1 x2 x3 x4 : ℤ} (hD : 0 < D)
+    (h01 : x1 ≤ x0) (h12 : x2 ≤ x1) (h23 : x3 ≤ x2) (h34 : x4 ≤ x3) (h4 : 0 ≤ x4) :
+    let qm : ℤ → ℤ := fun u => (q : ℤ) * u
+    (k_lo * D ≤ qm D) ∧
+    ((qm x1 - k_lo * x1) ≤ (qm x0 - k_lo * x0)) ∧
+    ((qm x2 - k_lo * x2) ≤ (qm x1 - k_lo * x1)) ∧
+    ((qm x3 - k_lo * x3) ≤ (qm x2 - k_lo * x2)) ∧
+    ((qm x4 - k_lo * x4) ≤ (qm x3 - k_lo * x3)) ∧
+    ((0 : ℤ) ≤ (qm x4 - k_lo * x4)) := by
+  intro qm
+  have hd : 0 ≤ (q : ℤ) - k_lo := by omega
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  · have hm := mul_le_mul_of_nonneg_right hq (le_of_lt hD); dsimp [qm]; linarith
+  · have hm := mul_le_mul_of_nonneg_left h01 hd; dsimp [qm]; linarith
+  · have hm := mul_le_mul_of_nonneg_left h12 hd; dsimp [qm]; linarith
+  · have hm := mul_le_mul_of_nonneg_left h23 hd; dsimp [qm]; linarith
+  · have hm := mul_le_mul_of_nonneg_left h34 hd; dsimp [qm]; linarith
+  · have hm := mul_nonneg hd h4; dsimp [qm]; linarith
+
+theorem q_cone_chain_hi {q : ℕ} (k_hi : ℤ) (hq : (q : ℤ) ≤ k_hi)
+    {D x0 x1 x2 x3 x4 : ℤ} (hD : 0 < D)
+    (h01 : x1 ≤ x0) (h12 : x2 ≤ x1) (h23 : x3 ≤ x2) (h34 : x4 ≤ x3) (h4 : 0 ≤ x4) :
+    let qm : ℤ → ℤ := fun u => (q : ℤ) * u
+    (qm D ≤ k_hi * D) ∧
+    ((k_hi * x1 - qm x1) ≤ (k_hi * x0 - qm x0)) ∧
+    ((k_hi * x2 - qm x2) ≤ (k_hi * x1 - qm x1)) ∧
+    ((k_hi * x3 - qm x3) ≤ (k_hi * x2 - qm x2)) ∧
+    ((k_hi * x4 - qm x4) ≤ (k_hi * x3 - qm x3)) ∧
+    ((0 : ℤ) ≤ (k_hi * x4 - qm x4)) := by
+  intro qm
+  have hd : 0 ≤ k_hi - (q : ℤ) := by omega
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
+  · have hm := mul_le_mul_of_nonneg_right hq (le_of_lt hD); dsimp [qm]; linarith
+  · have hm := mul_le_mul_of_nonneg_left h01 hd; dsimp [qm]; linarith
+  · have hm := mul_le_mul_of_nonneg_left h12 hd; dsimp [qm]; linarith
+  · have hm := mul_le_mul_of_nonneg_left h23 hd; dsimp [qm]; linarith
+  · have hm := mul_le_mul_of_nonneg_left h34 hd; dsimp [qm]; linarith
+  · have hm := mul_nonneg hd h4; dsimp [qm]; linarith
+
 end TwoZerosAux
 
 end TruthMines.AdditiveEFX
