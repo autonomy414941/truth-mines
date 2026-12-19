@@ -277,4 +277,7 @@ Author continuation (253464386): closed the generic five-label K4+A4 and origin-
 
 Author continuation (ef8685593): shared-label O3--A6--O3 as primary detector. Irreducible two-square shape parameterization and exact modular tests (62 normal subset sums, 672 changed central/extra assignments, 720 assignments for each rival mass relation) force the same unordered central/extra pair at all generic rival poles. That distance has a pole but no zero on the completed fibre. Conditional on inherited strongest-depth classification. Same-depth split O6+A6 as primary detector, other standalone mixed-path equations, and lower-dimensional intersections remain open. No independent audit or Ready PR; #526 unchanged.
 
+
+Author continuation (cfc3082e7): when same-depth split ordinary triangles share all three rows, their common affine shape gives an irreducible five-parameter mass cover and equality of their two weighted means is a genuine additional constraint. Hence the image has codimension at least two without any pair-scale assumption. Exactly two shared rows remain as a potential divisorial detector. No independent audit or Ready PR.
+
 Status: open
