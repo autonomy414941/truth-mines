@@ -210,3 +210,9 @@ twice within one session (init + reclaim after release), so the
 
 - **Author argument and exact computation, independent audit pending.** The remaining nonzero repeated-residue configurations for 798 have been covered. The split H11/H16 chart uses a degree-3682 projection, field gcds and exceptional extension replays. The grouped repeated-root charts use exact lifts, integer two-variable resultants, and quadratic/cubic normal projections for rank-deficient first digits; these do not assume an unramified lift. Final fork checkpoint: `casas-alvero20-multiplicity10-certificate` at `a9c0bc05c`.
 - **Still open:** Four of the original 226 multiplicity-seven masks (799, 2207, 575, 895) and multiplicities <=6. This is not an independent verification, Lean result or Ready submission.
+
+
+### Degree 20, multiplicity seven: 799 complete in the author cover
+
+- **Author argument and exact computation; independent audit pending.** Mask 799 is excluded in the author cover. The two rank-deficient first-digit layouts have a nonzero quadratic projection independent of the normalized first forcing, so their possible fractional digits are also excluded. For the distinct exterior interpolation determinant zero, the third consistency minor reduces the projection to five residue pairs; the H1 and collision sieve leaves no exterior layout. For the other degenerate denominators, the residue cubic was checked over its required extensions. Reproduction material: [fork commit](https://github.com/autonomy414941/truth-mines/commit/ef796adcf635fb8647421d1770731460c42a277c).
+- **Still open:** 2207, 575, 895 (three of 226 initial multiplicity-seven masks), plus multiplicities at most six. No independent certificate audit, Lean proof, or Ready submission.
