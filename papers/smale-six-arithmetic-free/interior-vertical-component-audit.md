@@ -206,3 +206,74 @@ This still allows multiple poles of a fixed resonance type,
 and says nothing about four or more strongest edges or a mixed
 ordinary/auxiliary pole of that size. This is not an exclusion
 of all vertical mass divisors.
+
+## Four-edge mixed pole and purely auxiliary pole classification
+
+Two ordinary and two auxiliary strongest edges are impossible.
+A simple depth four-cycle would have one edge of each sign of
+each type, so same-type edges are adjacent and their equal depth
+sums identify the opposite vertices, contradiction. Since every
+edge lies on a cycle, the two pairs are parallel in the depth
+graph. They can share a depth in at most one column. If they share
+neither, the two ordinary edges balance independently and the
+earlier two-edge contradiction applies.
+
+Suppose they share only the z-depth a. The ordinary w-depth
+b=2 gamma-a exceeds the auxiliary w-depth -gamma-a. In the w
+column the two auxiliary endpoints have the same leading
+coordinate. The auxiliary weights are opposite, so their z
+leading coordinates are negative positive-mass multiples of one
+another and are distinct, nonzero. The three z subclasses (zero
+and the two auxiliary endpoint subclasses) each have a nonzero
+unbalanced auxiliary residue; at zero this follows because the
+two opposite weights are divided by distinct nonzero leading
+differences. The two ordinary edges must form a path over these
+three classes--a fourth class would have a single incident
+ordinary edge and no auxiliary balance. Their four endpoint
+occurrences are in a single w coarse class of depth b. If the
+middle path class uses two different labels, their z difference
+has depth greater than a, and their w difference at least b,
+giving a stronger ordinary edge. If it uses the same label,
+the two other endpoints must share a w subclass (ordinary
+two-edge balance in that column). Their w difference then has
+depth greater than b and their z difference depth a, again
+giving a stronger edge. Interchange z and w for the other case.
+
+At a purely auxiliary strongest pole, a fixed depth group
+connects the centre to its endpoint subclasses. Two or three
+endpoints of that depth force common leading endpoint values in
+both columns, making a positive weighted cancellation impossible.
+Since auxiliary depth sums are all -gamma, distinct z-depth
+groups cannot mix in a w group. With at most six labels there
+can therefore be only one depth group. Partition endpoints by
+their leading z and w classes. Each nonzero coordinate class
+must see at least two distinct classes in the other column
+(positive endpoint masses and nonzero coordinates). There are
+two or three classes in each column. The two subclass equations
+state that the cell mass matrix has nonzero left and right
+kernel vectors.
+
+In a 2x2 partition all cells are nonempty, and the sums of the
+cell masses form a rank-one matrix. A 2x3 or 3x2 partition has
+six nonempty cells, one label each, and rank one imposes at
+least two independent equations. In a 3x3 partition each row and
+column has two labels in distinct cells, so the support is a
+simple six-cycle. Its two determinant terms have the same sign,
+and the determinant is not zero. Thus only 2x2 applies
+generically on a mass divisor, giving the homogeneous irreducible
+equation L11 L22 - L12 L21 = 0 for four disjoint cell mass sums.
+The positive and negative monomial support graphs recover both
+diagonal cell partitions, so this fixed mass divisor determines
+the cell partition up to square symmetries.
+
+No generic vertical mass divisor can have only purely auxiliary
+strongest poles on its physical curve. If one occurs, fix labels
+i,j from opposite cells of its partition. Their z,w differences
+both retain the common leading depths, so r_ij has a pole there.
+It is nonconstant and has a zero elsewhere on the projective
+curve. At a generic mass vector, any purely auxiliary strongest
+pole would have to use the same cell partition and would again
+make r_ij have a pole. This is incompatible with the zero just
+chosen (where gamma>0). Thus an ordinary or mixed strongest
+pole must occur. These deductions do not yet handle all ordinary
+poles of four or more edges or all mixed poles of five or more.
