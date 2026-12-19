@@ -253,4 +253,7 @@ Author continuation (f6cb536df): generic O3+A6 with auxiliary split 3+3, both tw
 
 Author continuation (5343639f3): generic literal-O3+A6 with auxiliary split 4+2, both shared-row placements. Exact modular tests support the unique opposite pair, exclude connected K4+A5 and competing two-triangle depth paths; connected K4+A6 with the same pair is allowed but obeys the same cross-group distance contradiction. Inherited strongest-depth classification still needs independent audit. No Ready PR; #526 unchanged. Next: extend the shared obstruction to divisors first detected by K4+A6 and handle the other six-label mixed detector loci, then intersections.
 
+
+Author continuation (5bb833ad3): ordinary-energy differentiation shows a fixed ordinary four-mass tuple has only finitely many exterior mass ratios at K4+A5/A6 leading poles. The divisorial image is a genuine cylinder under exterior-pair rescaling. The same identity gives finite admissible extra masses at fixed ordinary masses for K4+A4. Scale symmetry excludes the pure split O6 rival and the mixed-ten/eleven cubic paths, with an exact exponent enumeration. The shared-label A6 path and uniqueness of the opposite pair at all rival poles remain open. No independent audit or Ready PR; #526 unchanged.
+
 Status: open
