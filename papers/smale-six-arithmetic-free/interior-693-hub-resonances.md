@@ -750,3 +750,67 @@ the TQ isolated place and use the *same* fixed bars and
 real multiplier. Coupling these systems, rather than
 independently sampling or eliminating one place, is the
 remaining type 693 obstruction.
+
+## At every AB pole the entire framework grows at most linearly
+
+This reduction applies to the isolated/isolated remainder and
+does not require any classification of the finite zero supports
+beyond the already proved exclusion of BP zeros at d=infinity.
+Use A=0, B=(d,d), and consider a place with d a pole. Each
+common satellite has phase (1,0) or (0,1) after division by
+d, with large coordinate d-b_i^2/d+O(d^-3) and small
+coordinate a_i^2/d+O(d^-3). Here both radius squares are
+positive constants. Suppose a coordinate of Q grows strictly
+faster than d, say z_Q does. Fixed QS implies
+w_Q=w_S+O(1/z_Q), with error o(1/d). If S is in phase
+(1,0), then w_Q has leading a_S^2/d; if in phase (0,1),
+then w_Q-d has leading -b_S^2/d. The other difference
+from A or B has order d. Thus both AQ and BQ diverge.
+If P has a superlinear pole, its fixed AP implies its
+other coordinate is o(1/d), and its B distance diverges
+as well. If P is merely O(d), BP cannot vanish at this
+place by the earlier BP analysis. In the B equation all
+forces are accordingly O(d) or of strictly smaller order
+than the corresponding superlinear coordinate contribution
+to the centre. Any largest superlinear term must cancel
+between P and Q with equal rates in the same column.
+But then in the A row the P term with fixed AP has that
+largest order, while the Q term is lower because AQ
+diverges, and the centre no longer has this leading
+coefficient. This is impossible. In particular Q is O(d).
+
+If only P has a superlinear pole in z, then BP diverges
+and the B row requires BQ to vanish (otherwise no force
+would match the P centre pole). Consequently
+(z_Q-d)*(w_Q-d)=o(1). We claim w_Q is not o(1/d).
+If it were, w_Q-d~ -d and z_Q-d=o(1/d), so Q would have
+the satellite phase (1,0) to this accuracy. With S of
+that phase, SQ would tend to zero because both differences
+are O(1/d); with S of the other phase, SQ would diverge.
+Both contradict its fixed positive radius. Also AQ cannot
+vanish simultaneously with BQ: at scale d the position Q/d
+would have to be (1,0) or (0,1), and vanishing of both
+metrics would force the small coordinate to be o(1/d)
+and the large one to be d+o(1/d), giving the same SQ
+contradiction. Thus AQ is a unit or diverges. Fixed AP
+gives w_P=o(1/d), hence PQ diverges since z_P grows
+faster than d and w_Q is not o(1/d). For the same reason
+PS and PT diverge (each satellite's w-coordinate is at
+least of exact order 1/d or of order d).
+
+Now the A strong row to leading order yields a^-3=1/M
+from the P term and its centre contribution, using the
+normalization with central multiplier one. The P strong
+row, since all its other links diverge, gives
+m_A*a^-3=1-m_P/M. Together these would say m_A=M-m_P,
+impossible with four other positive masses. Swapping
+columns covers the other superlinear orientation.
+Therefore P,Q are both O(d).
+
+A related bound at any such place is that each pendant
+distance to A or B is O(d): its coordinate differences
+are both O(d), hence its squared metric is O(d^2).
+Reflected statements hold at a pole of ST. Compatibility
+of the scaled branches and their subleading interactions
+remains to be analyzed; this reduction is not by itself
+an exclusion of an AB pole.
