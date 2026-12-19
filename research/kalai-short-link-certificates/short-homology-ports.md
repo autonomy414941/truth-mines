@@ -283,3 +283,30 @@ regression relies only on the standalone graph test.
 ```sh
 node verify-relative-star-degree.mjs
 ```
+
+### Bulk encoding of the length-six relations
+
+For every unordered pair of graph vertices use one bit for the parity of
+an active walk of length at most three between them. Each active edge
+and each active two-edge path determines its pair bit. For a pair with at
+least one active two-edge path, extending its pair bit by an active edge
+determines the parity bit of the new pair. Two-edge connections are
+aggregated before extension, so the construction does not enumerate all
+three-edge paths separately.
+
+For fixed selected edges, the projection to the original edge bits is
+exactly the annihilator of the simple circuits of lengths 3 through 6.
+In one direction, splitting a circuit at two vertices into two paths of
+length at most 3 gives equal parities. In the other direction, the
+concatenation of any two such walks is a closed walk of length at most
+6, a mod-2 sum of simple circuits in that range after canceling
+backtracks. Thus its parity is zero and the pair bit is well-defined.
+The bit can be arbitrary when no active walk constrains it. Auxiliary
+bits record existence of two-edge paths and enforce the chosen parity
+with gated XOR clauses. No length 7 or longer relation is implied
+solely by circuit length.
+
+See `short-path-parity.mjs` and `node verify-short-path-parity.mjs`.
+The latter checks odd/even parities on the 6-cycle and an odd parity on
+the 7-cycle with SAT witnesses and DRAT. This is a general encoding of
+the already proved short relations, not a new geometric obstruction.
