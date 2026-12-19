@@ -926,3 +926,65 @@ shape list and the new normal/partner/secondary
 arguments. No independent audit is claimed and lower
 dimensional exceptions and other strongest-pole
 mass loci remain.
+
+## No pure K4 pole with zero leading normal at positive masses
+
+This strengthens the preliminary reciprocal-square-locus
+necessity used earlier. The Möbius dependence reduction
+and its notation are in the auxiliary zero-normal audit.
+Let the four projective points be infinity, 0, 1, t, with
+representatives (1,0),(0,1),(1,1),(t,1). Their projective
+brackets in upper order are (1,1,1,-1,-t,1-t).
+The first-row entries of the skew matrix K may be made
++1 by vertex sign switches, absorbed in the corresponding
+s_i, whose squares are unchanged. The other upper entries
+are a, b/t^2, c/(t-1)^2 with a,b,c signs. The necessary
+condition is stronger than rank two or vanishing
+Pfaffian: K kills the vectors of both homogeneous
+coordinate evaluations multiplied componentwise by s_i.
+This holds since the z-force and the degree equations
+kill s*B and s*A and A,B span the coordinate forms.
+
+Write s_3 for the fourth value (nonzero). The two row
+zero equations at infinity give s_2=-t*s_3 and
+s_1=(t-1)*s_3. At row 0 (the second projective point)
+the evaluation in the second homogeneous coordinate
+gives b=a*t^3. The same evaluation at row 1 gives
+c=a*(t-1)^3. Thus t^6=(t-1)^6=1, or
+t^2-t+1=0; an exact Bezout identity for the
+last implication is checked in the companion Lean file.
+The first homogeneous evaluation at row 0 then gives
+s_0=-a*s_3.
+
+Now s_i^2/m_i^2 are the four evaluations of the same
+homogeneous quadratic B*E. Calling the evaluations q_i,
+quadratic interpolation gives
+q_3=(t^2-t)*q_0+(1-t)*q_1+t*q_2.
+Since t^2-t=-1, t^3=-1 and (t-1)^3=1, after substituting
+the s ratios and dividing by s_3^2 this becomes
+
+    1/m_0^2 + 1/m_1^2 + 1/m_2^2 + 1/m_3^2 = 0.
+
+This is impossible for positive real masses. Thus the
+zero-normal pure K4 detector has no positive mass locus
+at all. In particular neither a new reciprocal-square
+hypersurface nor a higher-codimension positive exception
+arises from this detector. ZeroNormalK4Projective.lean
+checks the projective algebra from the five kernel rows
+and quadratic evaluations through the reciprocal-square
+identity, and separately checks its incompatibility with
+positive masses. The geometric force-to-projective
+reduction is still the hand argument of the auxiliary
+audit. This is not a formalization of the full generic
+K4 partner/secondary proof.
+
+Prior-art comparison: Tomar, arXiv:2610.13100v1,
+Section 3.7 and system (3.2), uses exactly the unsourced
+zero-potential cluster K14 for the five-body problem.
+K14 itself does not require all four individual
+potential degree sums to vanish; the hypothesis in this
+note does. His Sections 5.5, 6 and 9 use additional
+pole expansions and mass tests for five bodies, so the
+present argument is not an exclusion of arbitrary
+K14 solutions. No external novelty claim beyond this
+specific additional condition is made here.
