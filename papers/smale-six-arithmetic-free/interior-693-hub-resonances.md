@@ -373,3 +373,27 @@ s^288*N(1/s) is (s+1)^16*(s^2+3*s+1)^8, strictly positive
 for s>0. Thus there is no simultaneous double branch.
 Only mixed and isolated/isolated possibilities remain.
 This is author computation, not an independent review.
+
+### Necessary signs even for one double branch
+
+The imaginary-force test also works when only BP is of double
+type. Keep X=1 and K=-kappa>0, so delta=(K-1)/(2K),
+while V=a^2 is not yet forced by K,J alone. The C=1 support
+equations give
+    U=V*(delta-V)/(1-V),
+    AQ^2=V*((1-K)/2-V)/(1-V).
+Here V cannot equal 1 (then the support equation requires
+delta=1); neither U nor AQ^2 vanishes. The coordinates of
+every body in this double limit are real in the rescaled
+chart: S,T have x-coordinate V by the STP coincidence, and
+their y-coordinates are U/V and AT^2*U/V by their A bars.
+Only AB and AQ can give an imaginary force at A. If just one
+squared distance there is negative, its sole nonzero imaginary
+force cannot cancel. If both are negative, their limiting
+vectors (U,U) and (AQ^2,U) are independent, because
+AQ^2-U=R*(V-U) is nonzero, again impossible. Thus both
+squared distances are positive. If 0<V<1, then U>0
+requires V<delta and hence K>1, whereas AQ^2 is then
+negative. Consequently a^2>AS^2 for any BP double
+branch, whether or not the opposite branch is isolated.
+The reflected statement is ell_QS^2>AS^2 for a TQ double.
