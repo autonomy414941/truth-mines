@@ -814,3 +814,36 @@ Reflected statements hold at a pole of ST. Compatibility
 of the scaled branches and their subleading interactions
 remains to be analyzed; this reduction is not by itself
 an exclusion of an AB pole.
+
+### The two common satellites must have opposite phases at every hub pole
+
+With the new O(d) bound, suppose instead both common satellites
+are in the (1,0) phase at d=infinity, choosing columns if needed.
+Their differences are both O(1/d), hence both components of
+their mutual force grow at least as d^2 (use the squared metric
+to compute either component's order). At S the only term able
+to cancel either of those components is SP. Equality of both
+force orders implies equality of both corresponding displacement
+orders, by adding the two equations first to recover the distance
+order. Thus P/d also tends to (1,0).
+
+Write (q_z,q_w) for the scaled Q limit. If q_w=0 and AQ is
+a unit or diverges, the entire A w force is o(d): S,T,P
+have small w and fixed A radii, and AB diverges. Its centre
+term is asymptotic to m_B*d/M, a contradiction. If AQ tends
+to zero, both scaled Q coordinates must vanish, since the
+A force from a difference of order d on that link would
+exceed O(d) without any other such force to cancel it.
+In that case BQ diverges, and the B z row cannot balance the
+centre: BS,BT,BP have z displacement o(d) and inverse cubes
+bounded (BP does not vanish), AB and BQ diverge, but the
+centre z/d=(M-m_A-m_Q)/M≠1.
+
+Finally take q_w≠0. Fixed SQ implies q_z=1. AQ then diverges.
+The A w equation divided by d forces q_w=-m_B/m_Q<0.
+Consequently BQ cannot vanish: its w difference has exact
+order d and B has no other singular link to cancel a force
+of order above d. Again the B z force is o(d), since every
+non-A z coordinate tends to d after scaling, while the
+centre z/d=(M-m_A)/M≠1. This is impossible in all cases.
+The reflected conclusion applies at poles of ST as well.
