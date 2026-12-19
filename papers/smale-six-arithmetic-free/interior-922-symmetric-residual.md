@@ -135,3 +135,65 @@ This leaves the mirrored swapped-radii,
 unequal-appendage regime with bounded scaled
 infinity coordinates. It does not exclude
 all possible mixed-phase leading rows there.
+
+## Real positive squared metrics at the scaled zero-place limit
+
+In the sole remaining zero-place profile all poles use z;
+exchange columns if necessary. Write the two satellites as
+S,T with signed radial difference delta>0 for S and -delta
+for T. Apply the complex isometry (z,w)->(d*z,w/d).
+Its finite limit has positions
+
+    A=(0,0), B=(0,1), Q=(0,k),
+    S=(delta,u), T=(-delta,1-u), P=(lambda,v),
+    u=a_S^2/delta>1, v=a^2/lambda.
+
+Here k is the real hub profile, lambda=(a^2-ell^2)/k
+is nonzero real, and all listed constants are real.
+Every squared metric involving any of P,S,T has
+a finite nonzero limit. The only candidates for zeros
+are P-S,P-T,S-Q,T-Q (BP was already shown nonzero).
+P cannot have both P-S and P-T zero: the S,T z and
+w coordinates are distinct, so P would have their
+crossed coordinates, and its positive squared
+radius to A would instead be negative
+(delta*(1-u) or -delta*u). A sole zero at P would
+cause an unmatched force pole in this scaled frame
+(all positions and centre finite). Thus neither
+P-S nor P-T is zero; applying the same single-zero
+argument at each satellite excludes S-Q,T-Q.
+
+They are in fact positive real squared limits,
+including BP. To see this, the Newton rows for
+P,S,T have entirely finite limits. At a negative
+real squared metric its inverse cubed signed
+distance is purely imaginary, while at a positive
+one it is real. An imaginary term cannot stand
+alone in a row, because its coordinate difference
+vector is real and nonzero and the right side
+has real centre and coordinates. In this check
+signed real distances can have either sign.
+
+If lambda>0 then v>0 and P-T is positive.
+At T the sole possible imaginary term is therefore
+T-Q, so it is positive. An imaginary term at P
+would require both P-B and P-S negative; an
+imaginary P-S would require S-Q negative as
+well. But P-B negative forces v<1, and S-Q
+negative forces k>u>1. Then the fixed squared
+P-Q= lambda*(v-k) would be negative,
+contradiction. If lambda<0, v<0 and both P-B
+and P-S are positive, so P-T cannot be negative
+either. The satellite rows then require S-Q,T-Q
+positive. The remaining squared metrics
+involving P,S,T are fixed positive or the
+positive S-T limit.
+
+Thus any hypothetical mirrored residual has a
+real, pairwise strictly ordered nonhub limit in the
+anisotropically scaled coordinates (every nonhub
+metric has positive product of coordinate
+differences). This is not a physical Euclidean
+configuration and yields no automatic positivity
+for the signed roots; that is the obstruction to
+turning these sign restrictions into full exclusion.
