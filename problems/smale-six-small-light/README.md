@@ -283,4 +283,7 @@ Author continuation (cfc3082e7): when same-depth split ordinary triangles share 
 
 Author continuation (9cc310309): closed the generic same-depth O6+A6 split with two shared rows, conditional on inherited depth classification. Formal specialization proves geometric integrality over the common row mean; eight exact liftable samples establish the unique zero-sum triangle partition and rival mass nonidentities. Cross-group distances then give a pole without a zero. The six-mass mixed-ten cubic and mixed-eleven standalone paths also have an additional nonidentity from the unused ordinary-wing condition, so their detector images cannot be divisors. An exhaustive audit of generic profile enumeration and intersections of detector loci still remain. No independent audit or Ready PR; #526 unchanged.
 
+
+Author inventory audit (efbcde14a): the earlier generic rival checks did not close standalone K4+A3 or the pure split O6 with three shared rows. For K4+A3 the leading zero normal is impossible over positive masses and the active mass image is proper by first variation; its divisor still needs closure. The source-free split has explicit positive leading data with a five-dimensional mass image, so the sourced split argument cannot replace it. No codimension-two conclusion yet; no independent audit or Ready PR; #526 unchanged.
+
 Status: open
