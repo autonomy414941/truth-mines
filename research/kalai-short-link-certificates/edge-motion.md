@@ -1337,3 +1337,55 @@ contradicting thinness. Therefore no such 3-cycle
 event occurs in a prime pair with both degree bounds four.
 The unresolved subquartic case now includes all swaps
 with triangles in both partner graphs.
+
+### A shared swap face cannot be a partner triangle in both directions
+
+**Argument plus finite replay, independent review pending.**
+In the same prime subquartic setting, after excluding 3-cycle
+comparisons, no swapped face can have all three pairs as
+partners on both the source and target triangles.
+
+Fix a shared face labeled 012 on both sides with the swap
+of 0 and 1, fixing 2. Its two tainted old edges 02 and 12
+have relative pair words initially 02->12 and 12->02.
+Each has four or five events: the first third vertex is
+a common partner, so subsequent events centered at the
+old fixed endpoint 2 have at most two remaining partner
+slots, while the other endpoint has at most three moves
+including the first event. The analogous conditions hold
+for the two tainted reverse edges if both target partner
+sides are present. These two swapped-word templates use
+the same token orientation and tag parity tests as before
+with no even events; notably the first corner assignment
+is fixed by the chosen starting tetrahedron.
+
+Replay verify-quartic-swap-triangle-prime.mjs. The 42 source
+templates give 718 pair placements after distinct-face,
+degree and old-link-order filters. Impose both target
+partner sides and reject 414 placements by the degree
+bound. Generate the two reverse-source word event matches
+over the known target partner edges, permitting any
+additional edges and labels consistent with degree four.
+A previously used target event face has a fixed transposition,
+so its source-side incidence and known old tag must agree.
+When combining reverse words with the forward placement,
+require one-to-one correspondence of event triangles; at
+any shared event the original specified old edge is
+contained in the recovered triangle, and the original tag
+and recovered tag agree. There may be unknown triangles
+outside these word sets, which do not impose restrictions
+in the enumeration. Of the degree-eligible placements
+238 have no first reverse word, 64 no second joint reverse
+word, and two forward placements leave four joint matches.
+
+In every joint match the known target triangles force a
+tetrahedron in the prime case whose faces corresponding to
+a single reverse word are not consecutive in that word.
+For example, 0234 is forced, whereas its two event faces
+023,024 occur in the order 012,023,025,024 of the reverse
+link of 02 (and the enumeration checks the analogous
+witness even if an unused outside label differs). This
+violates the true edge-link traversal rule. Thus this
+mutual-triangle-at-the-swap branch is excluded; it does not
+show that every swap-face triangle on one side corresponds
+to a partner triangle on the other.
