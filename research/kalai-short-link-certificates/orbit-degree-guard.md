@@ -105,3 +105,14 @@ conditional incidences, not fixed memberships or whole-graph blockers.
 Run `node verify-relative-orbit-connected-links.mjs` for 39, or add
 `--cap40` for 40. Both terminal CNFs were checked by DRAT-trim. The same
 nine guards at 41 were not decided within the exploratory time allowance.
+
+At cap 41, adding all 21,960 eligible four-cycle guards for just the
+rotation orbit of marked boundary edges `{13, 26, 45}` also yields a
+DRAT-checked contradiction. Reproduce with `--cap41`. This larger
+certificate is distinct from the nine-guard certificates at 39 and 40.
+
+DRAT core extraction reduced the cap-41 set to **79** cycle clauses
+(including four of the nine seed guards). A fresh solve using only those
+79 and the original local constraints, followed by independent DRAT
+verification, also succeeded. The `--cap41` reproducer now uses this
+sparse subset rather than passing the dense family to the solver.
