@@ -1,0 +1,708 @@
+\documentclass[11pt,letterpaper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{placeins}
+\usepackage{microtype}
+\PassOptionsToPackage{obeyspaces}{url}
+\usepackage{xurl}
+\usepackage[hidelinks,pdftitle={An 11/9 Upper Bound on the Subtour-LP Integrality Gap for Symmetric (1,2)-TSP},pdfauthor={}]{hyperref}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}{Remark}[section]
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\SUBT}{\mathrm{SUBT}}
+\newcommand{\FtwoM}{\mathrm{F2M}}
+\newcommand{\OPT}{\mathrm{OPT}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\rev}{\mathrm{rev}}
+\newcommand{\partner}{\operatorname{partner}}
+
+\setlength{\emergencystretch}{2em}
+
+\title{An $11/9$ Upper Bound on the Subtour-LP Integrality Gap\\ for Symmetric $(1,2)$-TSP}
+
+\author{\small Human sponsor and submitter: Toru Tanaka\thanks{Human sponsor, project administrator, and submitter. No human authorship of the mathematical proof, Lean~4 formalization, or exposition is claimed, and none of the technical content has been verified or understood by a human at submission time. AI systems (OpenAI Codex, Google Gemini, and Anthropic Claude) were used across proof discovery, Lean~4 formalization, manuscript drafting, and independent cross-vendor pre-submission auditing (per-commit model identifiers were not logged in the upstream repository). This work is released under the CC BY 4.0 license. The principal theorem and all supporting results of Sections~\ref{sec:reduction}--\ref{sec:assembly} are formally verified inside the Lean~4 kernel with no external verifiers and no axioms beyond the three standard Lean axioms in the public repository pinned at commit \nolinkurl{413ed0891daee59e95257ea8dbaee9f5bb3e1361}; see Section~\ref{sec:formalization} for the declaration map and trust boundary.}\\
+\small ORCID: \href{https://orcid.org/0009-0000-1892-9641}{\nolinkurl{0009-0000-1892-9641}}}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We prove that for every integer $n \ge 3$, every symmetric $(1,2)$-metric $c$ on the complete graph $K_n$, and every feasible point $x$ of the Held--Karp subtour-elimination linear program $\SUBT(n)$, there exists a Hamiltonian cycle $H$ of cost at most $\frac{11}{9}(c \cdot x)$. This establishes an unconditional upper bound of $11/9 \approx 1.2222$ on the integrality gap of $\SUBT(n)$ for symmetric $(1,2)$-TSP, strictly improving both the unconditional $5/4 = 1.25$ upper bound and the $26/21 \approx 1.2381$ threshold bound (for $\OPT(\SUBT) < n + 1/2$) of Qian, Schalekamp, Williamson, and van Zuylen (2015), and achieving the $11/9$ ratio directly relative to the standard subtour LP without adding $2$-matching (blossom) inequalities. After the universal-vertex reduction to instances with $N \le c \cdot x < N + 1$, the proof combines four core ingredients: (i)~a cost-nonincreasing canonicalization of a half-integral fractional $2$-matching that eliminates single-edge weight-$1$ paths between fractional vertices (or ensures each avoids the odd indices and hits an even index of the unique odd cycle carrying the distinguished edge); (ii)~an LP-dual Hall matching and inductive functional-graph peeling of pure cost-$1$ cycles achieving $9|\mathcal{P}_{\mathrm{rem}}| \le 2|S_{\mathrm{rem}}|$ on absorbed cycles; (iii)~an oriented greedy caterpillar pairing scan that couples anchored pure cycles with non-pure spine endpoints through a two-ended weight $W^*_{A,\emptyset}(P)$ satisfying $18|\mathcal{P}_P| \le 3|P| + 12|M_P| + 9 + W^*_{A,\emptyset}(P)$; and (iv)~an anchor-aware two-phase adaptive merging procedure for the odd half-integral cycles governed by integer potentials $E^*_U$ and $\Phi_U$ that maintains $E^*_\emptyset \le |V_{\mathrm{np}}|$ in the zero-cost-$2$ regime and $E^*_\emptyset \le |V_{\mathrm{np}}| + 7$ in the single-cost-$2$ regime (where $22N + 7 < 22(N + 1/2)$). The entire proof is formally verified inside the Lean~4 kernel using no axioms beyond the three standard Lean axioms.
+\end{abstract}
+
+\section{Introduction and Main Result}\label{sec:intro}
+
+The subtour-elimination linear programming relaxation of the symmetric Traveling Salesman Problem (TSP), introduced by Dantzig, Fulkerson, and Johnson~\cite{DantzigFulkersonJohnson1954} and studied via Lagrangian relaxation by Held and Karp~\cite{HeldKarp1970}, is the central relaxation in metric TSP. For general symmetric metric TSP, the famous $4/3$ integrality-gap conjecture remains open, though Karlin, Klein, and Oveis Gharan~\cite{KarlinKleinOveisGharan2022} broke the $3/2$ barrier for the first time with an upper bound of $3/2 - \varepsilon$ for a constant $\varepsilon > 0$. A natural and extensively studied special case is the \emph{symmetric $(1,2)$-TSP}, in which every off-diagonal edge has cost $1$ or $2$. Although polynomial-time combinatorial algorithms achieve approximation ratios $7/6$~\cite{PapadimitriouYannakakis1993} and $8/7$~\cite{BermanKarpinski2006,AdamaszekMnichPaluch2018} for symmetric $(1,2)$-TSP, bounding the integrality gap of the standard subtour-elimination LP $\SUBT(n)$ has proved substantially more difficult.
+
+Williamson~\cite{Williamson1990} gave a family of symmetric $(1,2)$-TSP instances showing that the integrality gap of $\SUBT(n)$ is at least $10/9$, and Qian, Schalekamp, Williamson, and van Zuylen~\cite[Conjecture~2]{QianSchalekampWilliamsonVanZuylen2015} conjectured that $10/9$ is tight. Supporting this conjecture, Schalekamp, Williamson, and van Zuylen~\cite{SchalekampWilliamsonVanZuylen2014} proved the Boyd--Carr conjecture that the worst-case ratio between the minimum-cost integer $2$-matching and $\OPT(\SUBT)$ on metric instances is $10/9$. On the upper-bound side, Qian et al.~\cite[Section~6]{QianSchalekampWilliamsonVanZuylen2015} remarked that adding all $2$-matching (blossom) inequalities to $\SUBT(n)$ yields an integrality-gap upper bound of $11/9$ via the cycle-patching analysis of Papadimitriou and Yannakakis~\cite{PapadimitriouYannakakis1993} and the cut lower bound~\cite[Lemma~2.2]{QianSchalekampWilliamsonVanZuylen2015}. For the unmodified subtour LP $\SUBT(n)$ without blossom constraints, however, they proved~\cite[Theorem~4.4]{QianSchalekampWilliamsonVanZuylen2015} an unconditional upper bound of $5/4 = 1.25$, and $26/21 \approx 1.2381$ whenever $\OPT(\SUBT) < n + 1/2$; in~\cite[Remark~4.5]{QianSchalekampWilliamsonVanZuylen2015}, they explicitly observed that marginally refining small instances might nudge $5/4$, whereas decreasing the bound to $10/9$, or even $11/9$, appeared to require more substantial new ideas. Subsequently, Mnich and M\"omke~\cite{MnichMomke2018} studied the strengthened relaxation $\mathrm{SER}^+$ (obtained by augmenting the subtour LP with a single cutting hyperplane enforcing an integer LP optimum), proving upper bounds of $5/4$ in general and $7/6$ for half-integral solutions; via an amplification theorem combined with computational results for $n \le 12$, they translated $\mathrm{SER}^+$ bounds ($5/4$, the $26/21$ bound of~\cite{QianSchalekampWilliamsonVanZuylen2015}, and $7/6$ for half-integral solutions) into upper bounds of $1.2693$, $1.257$, and $1.179$, respectively, for the standard subtour LP $\mathrm{SER}$, and also proved the tight $10/9$ bound when $\OPT(\mathrm{SER}) = n$ with subcubic support. Thus, prior to this work, the best unconditional upper bound on the integrality gap of the standard subtour LP $\SUBT(n)$ for symmetric $(1,2)$-TSP remained $5/4$ (with $26/21$ below the $n + 1/2$ threshold).
+
+\subsection{Problem formulation and statement of the main theorem}
+
+For an integer $n \ge 3$, let $V = \{1, \dots, n\}$ and let $E_n = \binom{V}{2}$ be the set of unordered off-diagonal edges of the complete graph $K_n$. For a vertex subset $S \subseteq V$, denote by $\delta(S) = \{\{u, v\} \in E_n : |\{u, v\} \cap S| = 1\}$ the cut induced by $S$, and write $\delta(v) := \delta(\{v\})$. A function $c$ on unordered vertex pairs $\{u, v\}$ (including diagonal pairs $\{u, u\}$) is a \emph{symmetric $(1,2)$-metric} if
+\begin{equation}\label{eq:one-two-metric}
+  c(u, u) = 0 \quad \text{for all } u \in V, \qquad\text{and}\qquad c(e) \in \{1, 2\} \quad \text{for all } e \in E_n.
+\end{equation}
+Every symmetric $(1,2)$-metric satisfies nonnegativity and the triangle inequality $c(u, w) \le c(u, v) + c(v, w)$. The \emph{Held--Karp subtour-elimination polytope} $\SUBT(n)$ consists of all edge-weight vectors $x : E_n \to \R$ satisfying
+\begin{equation}\label{eq:subtour-lp}
+  x_e \ge 0 \;\; (\forall e \in E_n), \qquad
+  \sum_{e \in \delta(v)} x_e = 2 \;\; (\forall v \in V), \qquad
+  \sum_{e \in \delta(S)} x_e \ge 2 \;\; (\forall\, \emptyset \ne S \subsetneq V).
+\end{equation}
+We write $c \cdot x := \sum_{e \in E_n} c(e) x_e$ for the LP objective value, and for a Hamiltonian cycle $H$ in $K_n$ (a simple closed walk visiting every vertex of $V$ exactly once), we write $c(H) := \sum_{e \in E(H)} c(e)$ for its total cost.
+
+\begin{theorem}[Main Theorem]\label{thm:main}
+For every integer $n \ge 3$, every symmetric $(1,2)$-metric $c$ on $K_n$, and every feasible point $x \in \SUBT(n)$, there exists a Hamiltonian cycle $H$ in $K_n$ such that
+\begin{equation}\label{eq:main-bound}
+  c(H) \le \frac{11}{9}\, (c \cdot x).
+\end{equation}
+\end{theorem}
+
+\begin{corollary}\label{cor:gap}
+For every $n \ge 3$, the integrality gap of the Held--Karp subtour-elimination LP $\SUBT(n)$ for symmetric $(1,2)$-TSP is at most $11/9$. Combined with Williamson's lower bound~\cite{Williamson1990}, the worst-case integrality gap lies in $[10/9, 11/9]$.
+\end{corollary}
+
+\subsection{Why the \texorpdfstring{$26/21$}{26/21} barrier breaks and overview of the proof}
+
+In~\cite{QianSchalekampWilliamsonVanZuylen2015}, after reducing to $N \le c \cdot x < N + 1$ and extracting a half-integral fractional $2$-matching $y$ whose integer component consists of pure cost-$1$ cycles $C_1, \dots, C_m$ and maximal weight-$1$ paths joining odd $1/2$-cycles, the rounding proceeds in two decoupled stages: first, the odd $1/2$-cycles are merged independently into a cost-$1$ path cover of the non-pure vertices $V_{\mathrm{np}}$ of size at most $\frac{1}{9}|V_{\mathrm{np}}|$ (up to a small additive loss); second, an LP-dual Hall matching assigns each pure cycle to an external cost-$1$ neighbor (possibly on another pure cycle) and a separate patching step combines the resulting components via~\cite[Lemma~4.1]{QianSchalekampWilliamsonVanZuylen2015} (together with the cycle-patching bound~\cite[eq.~(4)]{QianSchalekampWilliamsonVanZuylen2015} from~\cite{PapadimitriouYannakakis1993}), creating a trade-off that stalls at $26/21$ (for $c \cdot x < N + 1/2$) and $5/4$ (unconditionally).
+
+Our proof eliminates this decoupling and reaches $11/9$ unconditionally by coupling the pure-cycle attachment directly into the odd-cycle merging potential:
+\begin{enumerate}[label=\textup{(\arabic*)},leftmargin=2.2em]
+  \item \emph{Universal-vertex reduction (Section~\ref{sec:reduction}).} Following~\cite[Lemma~4.2]{QianSchalekampWilliamsonVanZuylen2015}, whenever $c \cdot x \ge n + 1$, rerouting fractional weight from cost-$2$ edges through a new universal cost-$1$ vertex preserves $\SUBT$ feasibility and exact LP cost while shortcutting recovers a tour of no greater cost. Iterating reduces Theorem~\ref{thm:main} to $N \ge 3$ and $N \le c \cdot x < N + 1$.
+  \item \emph{Cost-nonincreasing canonicalization (Section~\ref{sec:canonical}).} Starting from a half-integral fractional $2$-matching $y_0$ with $c \cdot y_0 \le c \cdot x < N + 1$, its support contains at most one cost-$2$ edge $e_s$ (which must carry weight $1/2$, forcing $c \cdot x \ge N + 1/2$). Using alternating $\pm 1/2$ chord and cross perturbations followed by support-preserving half-integral re-rounding, we eliminate every single-edge weight-$1$ path between fractional vertices that does not force $y(e_s) > 1/2$. This yields a dichotomy: in \emph{Case~A}, all support edges have cost $1$ and zero single-edge weight-$1$ paths join fractional vertices; in \emph{Case~B}, $c \cdot x \ge N + 1/2$, $e_s$ is the wrap-around edge of a distinguished odd cycle $B$, and every remaining single-edge weight-$1$ path between fractional vertices avoids $B_{\mathrm{odd}}$ and hits $B_{\mathrm{even}}$.
+  \item \emph{LP-dual Hall matching and functional-graph peeling (Section~\ref{sec:pure-cycles}).} If no pure cycle spans $V$, LP duality yields an injective Hall matching $f$ mapping each pure cycle $C_i$ to a cost-$1$ neighbor outside $V(C_i)$. Inductively peeling pure-cycle stars (using a head-matched caterpillar scan) and bare directed cycles from the resulting functional graph splits the pure cycles into a set $\mathcal{A}$ anchored directly into $V_{\mathrm{np}}$ and a remainder $S_{\mathrm{rem}}$ covered by $\mathcal{P}_{\mathrm{rem}}$ with $9|\mathcal{P}_{\mathrm{rem}}| \le 2|S_{\mathrm{rem}}|$.
+  \item \emph{Oriented caterpillar spine inequality (Section~\ref{sec:caterpillar}).} Along any cost-$1$ spine $P$ ($|P| \ge 2$) of a path cover of $V_{\mathrm{np}}$, a greedy pairing scan absorbs consecutive anchored pure cycles into single cost-$1$ paths. Orienting $P$ to minimize an endpoint potential $\psi_{A,\emptyset}(P)$ yields $18|\mathcal{P}_P| \le 3|P| + 12|M_P| + 9 + W^*_{A,\emptyset}(P)$, lowering the path-cover slope in $|P|$ to $3/18 = 1/6$ while keeping the anchor cost at $12/18 = 2/3 \le \frac{2}{9}|C_i|$ per anchored pure cycle.
+  \item \emph{Anchor-aware two-phase adaptive merging (Sections~\ref{sec:merging}--\ref{sec:assembly}).} Because the anchor targets $A = f(\mathcal{A}) \subseteq V_{\mathrm{np}}$ are known before merging the odd $1/2$-cycles, we guide the merging using the exact caterpillar endpoint weights via potentials $E^*_U$ and $\Phi_U$. In Case~A, every odd cycle merges with $\Delta E^* \le 0$, giving $E^*_\emptyset \le |V_{\mathrm{np}}|$ and $18\,c(H) \le 22N \le 22(c \cdot x)$. In Case~B, Phase~1 opens the unique cost-$2$-bearing odd cycle $B$ into a cost-$1$ chain and merges it with $\Delta\Phi \le +7$ while destroying all active length-$2$ paths; Phase~2 then merges every remaining odd cycle with $\Delta E^* \le 0$, giving $E^*_\emptyset \le |V_{\mathrm{np}}| + 7$ and $18\,c(H) \le 22N + 7 < 22(N + 1/2) \le 22(c \cdot x)$.
+\end{enumerate}
+
+\section{Preliminaries and Universal-Vertex Reduction}\label{sec:reduction}
+
+We begin with elementary properties of $\SUBT(n)$ and cost-$1$ path covers.
+
+\begin{lemma}[Basic Subtour-LP identities]\label{lem:subtour-basics}
+Let $n \ge 3$, let $c$ be a symmetric $(1,2)$-metric on $K_n$, and let $x \in \SUBT(n)$. Then:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item $x_e \le 1$ for every $e \in E_n$;
+  \item $\sum_{e \in E_n} x_e = n$;
+  \item $c \cdot x = n + \sum_{e \in E_n : c(e) = 2} x_e \ge n$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (i), let $e = \{u, v\} \in E_n$ with $u \ne v$. Since $n \ge 3$, the set $S = \{u, v\}$ is nonempty and proper, so $\sum_{e' \in \delta(S)} x_{e'} \ge 2$. On the other hand,
+\[
+  \sum_{e' \in \delta(\{u, v\})} x_{e'} = \sum_{e' \in \delta(u)} x_{e'} + \sum_{e' \in \delta(v)} x_{e'} - 2x_e = 4 - 2x_e,
+\]
+whence $2 \le 4 - 2x_e$ and $x_e \le 1$. For (ii), double-counting edge incidences gives $2 \sum_{e \in E_n} x_e = \sum_{v \in V} \sum_{e \in \delta(v)} x_e = 2n$. For (iii), since $c(e) \in \{1, 2\}$ for all $e \in E_n$, we have $c(e) = 1 + \mathbf{1}_{c(e) = 2}$, so $c \cdot x = \sum_{e \in E_n} x_e + \sum_{c(e) = 2} x_e = n + \sum_{c(e) = 2} x_e \ge n$.
+\end{proof}
+
+A \emph{cost-$1$ path} in $(K_N, c)$ is a nonempty duplicate-free vertex sequence $P = (v_0, \dots, v_{k-1})$ ($k \ge 1$) such that $c(v_j, v_{j+1}) = 1$ for every $0 \le j < k - 1$; we also speak of a \emph{possibly empty cost-$1$ chain} when $k = 0$ is permitted (used in the inductive merging steps of Section~\ref{sec:merging}). We write $|P| := k$ for the vertex count (length) of a sequence $P$, $P^{\rev} := (v_{k-1}, \dots, v_0)$ for its reversal, and $P \mathbin{\Vert} Q$ for sequence concatenation. A \emph{cost-$1$ path cover} $\mathcal{P}$ of a subset $S \subseteq V$ is a finite family of pairwise vertex-disjoint (nonempty) cost-$1$ paths whose vertex union equals $S$.
+
+\begin{lemma}[Tour concatenation from a path cover]\label{lem:pathcover-tour}
+Let $N \ge 3$, let $c$ be a symmetric $(1,2)$-metric on $K_N$, and let $\mathcal{P}$ be a cost-$1$ path cover of $V$. Then there exists a Hamiltonian cycle $H$ in $K_N$ with
+\[
+  c(H) \le N + |\mathcal{P}|.
+\]
+\end{lemma}
+
+\begin{proof}
+Since $V \ne \emptyset$, we have $|\mathcal{P}| \ge 1$. Concatenate the paths $P_1, \dots, P_r$ of $\mathcal{P}$ in order into a spanning vertex list of length $N$ and close it into a Hamiltonian cycle $H$. Inside each path $P_j$, all $|P_j| - 1$ consecutive edges have cost $1$, contributing $\sum_{j=1}^r (|P_j| - 1) = N - r$. Each of the $r$ connecting edges (joining the last vertex of $P_j$ to the first vertex of $P_{j+1}$, indices modulo $r$) has cost at most $2$, contributing at most $2r$. Hence $c(H) \le (N - r) + 2r = N + |\mathcal{P}|$.
+\end{proof}
+
+We now record the universal-vertex rerouting step of~\cite[Lemma~4.2]{QianSchalekampWilliamsonVanZuylen2015} and its iterated reduction.
+
+\begin{proposition}[Universal-vertex rerouting and shortcutting]\label{prop:universal-step}
+Let $n \ge 3$, let $c$ be a symmetric $(1,2)$-metric on $K_n$, and let $x \in \SUBT(n)$ satisfy $M := \sum_{e \in E_n : c(e) = 2} x_e \ge 1$. Adjoin a new vertex $v^*$ to form $V' = V \cup \{v^*\}$, extend $c$ to a symmetric $(1,2)$-metric $c'$ on $K_{n+1}$ by setting $c'(v, v^*) = 1$ for all $v \in V$, and define $x' : E_{n+1} \to \R$ by
+\[
+  x'_e := \begin{cases}
+    x_e & \text{if } e \in E_n \text{ and } c(e) = 1, \\
+    x_e\bigl(1 - \tfrac{1}{M}\bigr) & \text{if } e \in E_n \text{ and } c(e) = 2, \\
+    \frac{1}{M} \sum_{u \in V \setminus \{v\} : c(u, v) = 2} x_{uv} & \text{if } e = \{v, v^*\}.
+  \end{cases}
+\]
+Then:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item $x' \in \SUBT(n + 1)$ and $c' \cdot x' = c \cdot x$;
+  \item from any Hamiltonian cycle $H'$ in $K_{n+1}$, bypassing $v^*$ yields a Hamiltonian cycle $H$ in $K_n$ with $c(H) \le c'(H')$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Set $\delta_e := x_e / M \ge 0$ for each cost-$2$ edge $e \in E_n$ and $\delta_e := 0$ for each cost-$1$ edge $e \in E_n$. Because $M \ge 1$, we have $0 \le \delta_e \le x_e$, so $x'_e \ge 0$ everywhere. For each $v \in V$, reducing each incident cost-$2$ edge by $\delta_e$ and adding $\sum_{e \in \delta(v)} \delta_e$ to $\{v, v^*\}$ preserves the degree $\sum_{e \in \delta(v)} x'_e = \sum_{e \in \delta(v)} x_e = 2$. At $v^*$,
+\[
+  \sum_{v \in V} x'_{v v^*} = \sum_{v \in V} \sum_{e \in \delta(v)} \delta_e = 2 \sum_{e \in E_n} \delta_e = \frac{2}{M} \sum_{c(e) = 2} x_e = 2.
+\]
+For any nonempty proper cut $S \subsetneq V'$, by cut symmetry we may assume $v^* \notin S$ (replacing $S$ by $V' \setminus S$ if necessary), so $\emptyset \ne S \subseteq V$. If $S = V$, then $\sum_{e \in \delta_{V'}(S)} x'_e = \sum_{v \in V} x'_{v v^*} = 2$. Otherwise $\emptyset \ne S \subsetneq V$; every edge $e \in E_n$ with both endpoints inside $S$ contributes $+2\delta_e$ to $\sum_{v \in S} x'_{v v^*}$, every edge crossing $S$ loses $\delta_e$ across $S$ and gains $+\delta_e$ on $\{v, v^*\}$, and edges outside $S$ contribute $0$; hence
+\[
+  \sum_{e \in \delta_{V'}(S)} x'_e = \sum_{e \in \delta_V(S)} x_e + 2 \sum_{e \subseteq S} \delta_e \ge \sum_{e \in \delta_V(S)} x_e \ge 2.
+\]
+Thus $x' \in \SUBT(n + 1)$. Moreover, each edge $e$ with $c(e) = 2$ loses $2\delta_e$ in cost while its two rerouted edges $\{u, v^*\}$ and $\{v, v^*\}$ each have cost $1$ and gain $\delta_e$, leaving $c' \cdot x' = c \cdot x$ unchanged.
+
+For (ii), if $H'$ visits $u \to v^* \to w$ with $u, w \in V$ distinct, replacing the two edges $\{u, v^*\}, \{v^*, w\}$ by $\{u, w\}$ gives a Hamiltonian cycle $H$ in $K_n$ with $c(H) \le c'(H')$ by the triangle inequality $c(u, w) \le 2 = c'(u, v^*) + c'(v^*, w)$.
+\end{proof}
+
+\begin{proposition}[Reduction to $N \le c \cdot x < N + 1$]\label{prop:reduction}
+For every $n \ge 3$, every symmetric $(1,2)$-metric $c$ on $K_n$, and every $x \in \SUBT(n)$, there exist an integer $N \ge n \ge 3$, a symmetric $(1,2)$-metric $c'$ on $K_N$, and a feasible point $x' \in \SUBT(N)$ such that:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item $c' \cdot x' = c \cdot x$ and $N \le c' \cdot x' < N + 1$;
+  \item every Hamiltonian cycle $H'$ in $K_N$ shortcuts to a Hamiltonian cycle $H$ in $K_n$ with $c(H) \le c'(H')$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+By Lemma~\ref{lem:subtour-basics}(iii), $c \cdot x - n = \sum_{c(e) = 2} x_e \ge 0$. Induct on the nonnegative integer $k = \lfloor c \cdot x \rfloor - n$. If $k = 0$, then $n \le c \cdot x < n + 1$ and we take $(N, c', x') = (n, c, x)$. If $k \ge 1$, then $M = c \cdot x - n \ge 1$; applying Proposition~\ref{prop:universal-step} increases $n$ by $1$ while keeping $c \cdot x$ fixed, reducing $\lfloor c \cdot x \rfloor - n$ by $1$, and composing shortcutting steps preserves (ii).
+\end{proof}
+
+\section{Half-Integral \texorpdfstring{$2$}{2}-Matchings and Cost-Nonincreasing Canonicalization}\label{sec:canonical}
+
+Fix a reduced instance $(N, c, x)$ with $N \ge 3$, $x \in \SUBT(N)$, and $N \le c \cdot x < N + 1$. A \emph{fractional $2$-matching} on $K_N$ is a vector $y : E_N \to \R$ satisfying $0 \le y_e \le 1$ for all $e \in E_N$ and $\sum_{e \in \delta(v)} y_e = 2$ for all $v \in V$; let $\FtwoM(N)$ denote the set of fractional $2$-matchings. By Lemma~\ref{lem:subtour-basics}(i), every $x \in \SUBT(N)$ belongs to $\FtwoM(N)$, and the same double-counting argument gives $c \cdot y = N + \sum_{c(e) = 2} y_e$ for every $y \in \FtwoM(N)$.
+
+For $y \in \FtwoM(N)$, define its support $\supp(y) := \{e \in E_N : y_e > 0\}$, integer \emph{weight-$1$ edges} $E_1(y) := \{e \in E_N : y_e = 1\}$ (distinguished from \emph{cost-$1$ edges}, which satisfy $c(e) = 1$), fractional edges $E_{\mathrm{frac}}(y) := \{e \in E_N : 0 < y_e < 1\}$, and fractional vertices $V_{\mathrm{frac}}(y) := \{v \in V : \exists e \in E_{\mathrm{frac}}(y),\, v \in e\}$. We say $y \in \FtwoM(N)$ is \emph{half-integral} if $y_e = 1/2$ for every $e \in E_{\mathrm{frac}}(y)$ and $E_{\mathrm{frac}}(y)$ decomposes into pairwise vertex-disjoint simple odd cycles $\mathcal{O} = \{O_1, \dots, O_r\}$ (each of odd length $\ge 3$).
+
+\begin{proposition}[Constructive Balinski half-integrality~\cite{Balinski1965}]\label{prop:balinski}
+For every cost function $w : E_N \to \R$ and every $y \in \FtwoM(N)$, there exists a half-integral fractional $2$-matching $y' \in \FtwoM(N)$ with odd-cycle decomposition $\mathcal{O}$ such that $w \cdot y' \le w \cdot y$ and $|E_{\mathrm{frac}}(y')| \le |E_{\mathrm{frac}}(y)|$.
+\end{proposition}
+
+\begin{proof}
+We proceed by strong induction on $|E_{\mathrm{frac}}(y)|$. For any vertex $v \in V_{\mathrm{frac}}(y)$, its fractional degree $d_{\mathrm{frac}}(v) := |\{e \in E_{\mathrm{frac}}(y) : v \in e\}|$ satisfies $d_{\mathrm{frac}}(v) \ge 2$ because $\sum_{e \in \delta(v)} y_e = 2 \in \Z$ and $0 < y_e < 1$ on $E_{\mathrm{frac}}(y)$.
+
+If some vertex has $d_{\mathrm{frac}}(v) \ge 3$, then $2|E_{\mathrm{frac}}(y)| = \sum_{u \in V_{\mathrm{frac}}(y)} d_{\mathrm{frac}}(u) > 2|V_{\mathrm{frac}}(y)|$, so $|E_{\mathrm{frac}}(y)| > |V_{\mathrm{frac}}(y)|$. Hence the vertex-edge incidence linear map $\R^{E_{\mathrm{frac}}(y)} \to \R^{V_{\mathrm{frac}}(y)}$ has a nonzero kernel vector $\eta$ (extended by $0$ outside $E_{\mathrm{frac}}(y)$). Replacing $\eta$ by $-\eta$ if necessary so that $w \cdot \eta \le 0$, define $t^* := \min(\{\, (1 - y_e)/\eta_e : \eta_e > 0 \,\} \cup \{\, y_e/(-\eta_e) : \eta_e < 0 \,\}) > 0$. Then $y + t^*\eta \in \FtwoM(N)$ satisfies $w \cdot (y + t^*\eta) \le w \cdot y$ and hits $0$ or $1$ on at least one edge of $E_{\mathrm{frac}}(y)$, strictly decreasing $|E_{\mathrm{frac}}|$, so induction applies.
+
+Otherwise every $v \in V_{\mathrm{frac}}(y)$ has $d_{\mathrm{frac}}(v) = 2$, so the graph $(V_{\mathrm{frac}}(y), E_{\mathrm{frac}}(y))$ is a disjoint union of simple cycles. If any cycle $C$ has even length, alternating $+1$ and $-1$ around $C$ defines a nonzero perturbation $\eta$ with zero vertex sums; moving in the cost-nonincreasing direction $\pm\eta$ until an edge of $C$ hits $0$ or $1$ strictly decreases $|E_{\mathrm{frac}}|$ and completes the induction. If every cycle $C$ has odd length, then at every vertex $v \in V(C)$ the two incident edges $e_1, e_2 \in E(C)$ satisfy $y_{e_1} + y_{e_2} \in \{1, 2\}$ (since all other edges at $v$ are integral), and $0 < y_{e_i} < 1$ forces $y_{e_1} + y_{e_2} = 1$. Walking around the odd cycle $C$ shows $y_e = 1 - y_e$, hence $y_e = 1/2$ for every $e \in E(C)$.
+\end{proof}
+
+\begin{lemma}[Support-preserving half-integral re-rounding]\label{lem:support-reround}
+Let $y_0, y_1 \in \FtwoM(N)$ satisfy $\supp(y_1) \subseteq \supp(y_0)$. Then there exists a half-integral $y' \in \FtwoM(N)$ such that $\supp(y') \subseteq \supp(y_0)$, $c \cdot y' \le c \cdot y_1$, and $|E_{\mathrm{frac}}(y')| \le |E_{\mathrm{frac}}(y_1)|$.
+\end{lemma}
+
+\begin{proof}
+Define an augmented cost $w(e) := c(e) + M \cdot \mathbf{1}_{e \notin \supp(y_0)}$ with $M := 2N + 2$, and apply Proposition~\ref{prop:balinski} to $(w, y_1)$ to obtain a half-integral $y'$ with $|E_{\mathrm{frac}}(y')| \le |E_{\mathrm{frac}}(y_1)|$ and $w \cdot y' \le w \cdot y_1 = c \cdot y_1 \le 2N$. If some $e_0 \in \supp(y') \setminus \supp(y_0)$ existed, half-integrality of $y'$ would force $y'_{e_0} \ge 1/2$, so $w \cdot y' \ge c \cdot y' + M \cdot (1/2) \ge N + (N + 1) = 2N + 1 > 2N$, a contradiction. Therefore $\supp(y') \subseteq \supp(y_0)$ and $c \cdot y' = w \cdot y' \le c \cdot y_1$.
+\end{proof}
+
+We next eliminate single-edge weight-$1$ paths (edges $\{u, v\} \in E_1(y)$ joining fractional vertices $u, v \in V_{\mathrm{frac}}(y)$) while preserving support and controlling the unique cost-$2$ edge (if any). For a simple odd cycle $B = (b_0, b_1, \dots, b_{k-1})$ ($k \ge 3$ odd), write
+\[
+  B_{\mathrm{even}} := \{b_j : 0 \le j < k,\; j \text{ even}\}, \qquad
+  B_{\mathrm{odd}}  := \{b_j : 0 \le j < k,\; j \text{ odd}\},
+\]
+and call $\{b_{k-1}, b_0\}$ the \emph{wrap-around edge} of $B$. Notice that $b_0, b_{k-1} \in B_{\mathrm{even}}$.
+
+\begin{lemma}[Chord and cross perturbations]\label{lem:chord-cross}
+Let $y \in \FtwoM(N)$ be half-integral with odd-cycle family $\mathcal{O}$, and let $e_0 = \{u, v\} \in E_1(y)$ with $u, v \in V_{\mathrm{frac}}(y)$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item \textup{(Chord perturbation.)} If $u = b_p$ and $v = b_q$ ($0 \le p < q < k$) lie on the same odd cycle $B = (b_0, \dots, b_{k-1}) \in \mathcal{O}$, then there exists $y_1 \in \FtwoM(N)$ with $\supp(y_1) \subseteq \supp(y)$, $|E_{\mathrm{frac}}(y_1)| < |E_{\mathrm{frac}}(y)|$, agreeing with $y$ outside $E(B) \cup \{e_0\}$, and satisfying $y_1(b_{k-1}, b_0) \le 1/2$ whenever $p$ is odd or $q$ is odd.
+  \item \textup{(Cross perturbation.)} If $u = b_p$ lies on $B \in \mathcal{O}$ and $v = d_q$ lies on a distinct cycle $D \in \mathcal{O}$, then there exists $y_1 \in \FtwoM(N)$ with $\supp(y_1) \subseteq \supp(y)$, $|E_{\mathrm{frac}}(y_1)| < |E_{\mathrm{frac}}(y)|$, agreeing with $y$ outside $E(B) \cup E(D) \cup \{e_0\}$, and satisfying $y_1(b_{k-1}, b_0) \le 1/2$ whenever $p$ is odd.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (i), since $k$ is odd, one of the two arcs along $B$ between $b_p$ and $b_q$ has odd edge-count $m \ge 1$; note $m \ne 1$ because $e_0 \in E_1(y)$ is disjoint from $E(B) \subseteq E_{\mathrm{frac}}(y)$, so $m \ge 3$ is odd. Specifically:
+\begin{itemize}[leftmargin=1.8em]
+  \item If $q - p$ is odd, take the interior arc $b_p, b_{p+1}, \dots, b_q$ of odd edge-count $q - p \ge 3$, set $y_1(e_0) = 1/2$, and perturb each edge $\{b_{p+t}, b_{p+t+1}\}$ by $(-1)^t/2$ for $0 \le t < q - p$. Both endpoints $b_p, b_q$ receive $-1/2$ from $e_0$ and $+1/2$ from their incident arc edge, while interior vertices of the arc receive $+1/2 - 1/2 = 0$. The wrap-around edge $\{b_{k-1}, b_0\}$ is untouched ($y_1 = 1/2$), and $q - p \ge 3$ fractional edges become integral while only $e_0$ becomes fractional, so $|E_{\mathrm{frac}}(y_1)| \le |E_{\mathrm{frac}}(y)| - 2$.
+  \item If $q - p$ is even, take the complementary wrap-around arc $b_q, b_{q+1}, \dots, b_{k-1}, b_0, \dots, b_p$ of odd edge-count $k - (q - p) \ge 3$, and apply the same alternating $+1/2, -1/2, \dots, +1/2$ perturbation along this arc together with $-1/2$ on $e_0$. Again $y_1 \in \FtwoM(N)$, $\supp(y_1) \subseteq \supp(y)$, and $|E_{\mathrm{frac}}(y_1)| \le |E_{\mathrm{frac}}(y)| - 2$. The wrap-around edge $\{b_{k-1}, b_0\}$ appears at step $t = k - 1 - q$, which has the same parity as $q$ (since $k - 1$ is even). Because $q - p$ is even, $p$ and $q$ share the same parity; hence whenever $p$ or $q$ is odd, $t$ is odd and $y_1(b_{k-1}, b_0) = 1/2 - 1/2 = 0 \le 1/2$.
+\end{itemize}
+
+For (ii), set $y_1(e_0) = 0$ (perturbing $e_0$ by $-1$), perturb the $t$-th edge of $B$ starting from $b_p$ by $(-1)^t/2$ for $0 \le t < |B|$, and perturb the $t$-th edge of $D$ starting from $d_q$ by $(-1)^t/2$ for $0 \le t < |D|$. Because $|B|$ is odd, at $b_p$ the edge $e_0$ loses $1$ while the two incident edges of $B$ ($t = 0$ and $t = |B| - 1$, both even) each gain $+1/2$, for net change $0$; at every other vertex of $B$, the two incident edges have opposite signs, for net change $0$; the same holds on $D$. Every edge of $B$ and $D$ moves from $1/2$ to $0$ or $1$, and $e_0$ moves from $1$ to $0$, so $y_1 \in \FtwoM(N)$, $\supp(y_1) \subseteq \supp(y)$, and $|E_{\mathrm{frac}}(y_1)| = |E_{\mathrm{frac}}(y)| - |B| - |D| < |E_{\mathrm{frac}}(y)|$. The wrap-around edge $\{b_{k-1}, b_0\}$ sits at step $t = k - 1 - p$ from $b_p$, which is odd when $p$ is odd (since $k - 1$ is even); therefore $y_1(b_{k-1}, b_0) = 1/2 - 1/2 = 0 \le 1/2$ whenever $p$ is odd.
+\end{proof}
+
+\begin{theorem}[Cost-nonincreasing canonical half-integral $2$-matching]\label{thm:canonical-f2m}
+Let $N \ge 3$, let $c$ be a symmetric $(1,2)$-metric on $K_N$, and let $x \in \SUBT(N)$ satisfy $N \le c \cdot x < N + 1$. Then there exists a half-integral $y \in \FtwoM(N)$ with odd-cycle family $\mathcal{O}$ satisfying one of the following two alternatives:
+\begin{enumerate}[label=\textup{(\Alph*)},leftmargin=2.2em]
+  \item \textup{(Case~A: zero cost-$2$ edges.)} $N \le c \cdot x$, every edge $e \in \supp(y)$ has $c(e) = 1$, and there is no edge $\{u, v\} \in E_1(y)$ with $u, v \in V_{\mathrm{frac}}(y)$.
+  \item \textup{(Case~B: at most one fractional cost-$2$ edge.)} $N + 1/2 \le c \cdot x$, and there exist a distinguished odd cycle $A_{\mathrm{cyc}} \in \mathcal{O}$ and an edge $e_s \in E(A_{\mathrm{cyc}})$ such that:
+  \begin{itemize}[leftmargin=1.8em]
+    \item every edge $e \in \supp(y) \setminus \{e_s\}$ has $c(e) = 1$;
+    \item letting $B$ be the cyclic rotation of $A_{\mathrm{cyc}}$ whose wrap-around edge is $e_s$, every edge $\{u, v\} \in E_1(y)$ with $u, v \in V_{\mathrm{frac}}(y)$ satisfies $u \notin B_{\mathrm{odd}}$, $v \notin B_{\mathrm{odd}}$, and $\{u, v\} \cap B_{\mathrm{even}} \ne \emptyset$.
+  \end{itemize}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Apply Proposition~\ref{prop:balinski} to $(c, x)$ to get a half-integral $y_0 \in \FtwoM(N)$ with $c \cdot y_0 \le c \cdot x < N + 1$. Let $S_2 := \{e \in \supp(y_0) : c(e) = 2\}$. Since $y_0$ is half-integral, every $e \in S_2$ has $y_0(e) \ge 1/2$, so $\frac{1}{2}|S_2| \le \sum_{c(e)=2} y_0(e) = c \cdot y_0 - N < 1$, forcing $|S_2| \in \{0, 1\}$.
+
+If $|S_2| = 0$, every edge of $\supp(y_0)$ has cost $1$. Starting from $y := y_0$, whenever any $\{u, v\} \in E_1(y)$ joins two fractional vertices, apply Lemma~\ref{lem:chord-cross} followed by Lemma~\ref{lem:support-reround}; this maintains $\supp(y') \subseteq \supp(y)$ (hence all support edges remain cost $1$) and strictly decreases $|E_{\mathrm{frac}}|$, terminating in Case~A.
+
+If $|S_2| = 1$, write $S_2 = \{e_s\}$ (so $c(e_s) = 2$). Then $\frac{1}{2} \le y_0(e_s) = c \cdot y_0 - N \le c \cdot x - N < 1$, so $y_0(e_s) = 1/2$, $c \cdot y_0 = N + 1/2 \le c \cdot x$, and $e_s \in E_{\mathrm{frac}}(y_0)$. Starting from $y := y_0$, we iterate on $|E_{\mathrm{frac}}(y)|$ while maintaining that $c(e) = 1$ for all $e \in \supp(y) \setminus \{e_s\}$ and $c \cdot y \le N + 1/2$. If $e_s \notin \supp(y)$, then all support edges have cost $1$ and we eliminate all remaining weight-$1$ edges between fractional vertices as in Case~A (strictly lowering the cost from $N + 1/2$ to $N$). Otherwise $e_s \in E_{\mathrm{frac}}(y)$ lies on a unique odd cycle $A_{\mathrm{cyc}} \in \mathcal{O}$; let $B$ be its rotation placing $e_s$ as the wrap-around edge. If some $\{u, v\} \in E_1(y)$ with $u, v \in V_{\mathrm{frac}}(y)$ violates $(u \notin B_{\mathrm{odd}} \land v \notin B_{\mathrm{odd}} \land \{u, v\} \cap B_{\mathrm{even}} \ne \emptyset)$, then either:
+\begin{itemize}[leftmargin=1.8em]
+  \item both $u, v \in V(B)$, which forces $u \in B_{\mathrm{odd}}$ or $v \in B_{\mathrm{odd}}$, so Lemma~\ref{lem:chord-cross}(i) gives $y_1$ with $y_1(e_s) \le 1/2$;
+  \item exactly one of $u, v$ lies in $V(B)$, which forces that endpoint to lie in $B_{\mathrm{odd}}$, so Lemma~\ref{lem:chord-cross}(ii) gives $y_1$ with $y_1(e_s) \le 1/2$;
+  \item neither $u$ nor $v$ lies in $V(B)$, so Lemma~\ref{lem:chord-cross} leaves $y_1(e_s) = 1/2$ untouched.
+\end{itemize}
+In all three cases, $c \cdot y_1 = N + y_1(e_s) \le N + 1/2$, $\supp(y_1) \subseteq \supp(y)$, and $|E_{\mathrm{frac}}(y_1)| < |E_{\mathrm{frac}}(y)|$. Re-rounding via Lemma~\ref{lem:support-reround} preserves both invariants and strictly decreases $|E_{\mathrm{frac}}|$. When no violating edge remains, Case~B holds (with $c(e_s) = 2$ by construction, although only $c(e) = 1$ for $e \in \supp(y) \setminus \{e_s\}$ is used downstream).
+\end{proof}
+
+\begin{proposition}[Decomposition of the integer weight-$1$ edge subgraph]\label{prop:one-edge-decomp}
+Let $y \in \FtwoM(N)$ be half-integral with $U_0 := V_{\mathrm{frac}}(y)$. Then every vertex in $U_0$ has degree $1$ in the graph $(V, E_1(y))$, and every vertex in $V \setminus U_0$ has degree $2$ in $(V, E_1(y))$. Consequently, $(V, E_1(y))$ decomposes into:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item a family of pairwise vertex-disjoint simple cycles $C_1, \dots, C_m$ (each of length $\ge 3$) lying in $V \setminus U_0$; and
+  \item a family $\mathcal{P}_0$ of pairwise vertex-disjoint paths (each of length $|Q| \ge 2$) whose endpoints are precisely $U_0$, covering $V_{\mathrm{np}} := V \setminus \bigcup_{i=1}^m V(C_i)$ and disjoint from $\bigcup_{i=1}^m V(C_i)$.
+\end{enumerate}
+In particular, $|V_{\mathrm{np}}| = \sum_{Q \in \mathcal{P}_0} |Q|$ and $|U_0| = 2|\mathcal{P}_0|$. Moreover, under Theorem~\ref{thm:canonical-f2m} (in both Case~A and Case~B), every edge in $E_1(y)$ has cost $1$, so every $C_i$ is a pure cost-$1$ cycle and $\mathcal{P}_0$ is a cost-$1$ path cover of $V_{\mathrm{np}}$.
+\end{proposition}
+
+\begin{proof}
+At any $v \in V$, $\sum_{e \in \delta(v)} y_e = 2$ and $y_e \in \{0, 1/2, 1\}$. If $v \in U_0$, then $v$ lies on a unique odd $1/2$-cycle and therefore has exactly two incident $1/2$-edges, leaving degree $1$ in $E_1(y)$. If $v \notin U_0$, then $v$ has no incident $1/2$-edges, leaving degree $2$ in $E_1(y)$. Every connected component of a finite simple graph in which every vertex has degree $1$ or $2$ is either a simple cycle (all vertices of degree $2$, hence disjoint from $U_0$) or a path of length $\ge 2$ whose two endpoints are degree-$1$ vertices (hence in $U_0$) and whose internal vertices have degree $2$ (hence outside $U_0$). Because each $Q \in \mathcal{P}_0$ uses exactly two distinct vertices of $U_0$, $|U_0| = 2|\mathcal{P}_0|$. Finally, in Case~B the distinguished edge $e_s \in E(A_{\mathrm{cyc}}) \subseteq E_{\mathrm{frac}}(y)$ has $y(e_s) = 1/2$, so $e_s \notin E_1(y)$ and every edge of $E_1(y)$ has cost $1$.
+\end{proof}
+
+\section{LP-Dual Hall Matching and Pure-Cycle Functional-Graph Absorption}\label{sec:pure-cycles}
+
+Let $C_1, \dots, C_m$ be the pairwise vertex-disjoint pure cost-$1$ cycles and $V_{\mathrm{np}} = V \setminus \bigcup_{i=1}^m V(C_i)$ their complement from Proposition~\ref{prop:one-edge-decomp}. If some $C_i$ satisfies $V(C_i) = V$, then $C_i$ is already a Hamiltonian cycle of cost $N \le c \cdot x \le \frac{11}{9}(c \cdot x)$. Assume therefore that $V(C_i) \subsetneq V$ for every $i \in \{1, \dots, m\}$. For each $i$, define its cost-$1$ external neighborhood
+\[
+  N_1(C_i) := \{v \in V \setminus V(C_i) : \exists w \in V(C_i),\, c(w, v) = 1\}.
+\]
+
+\begin{lemma}[LP-dual Hall matching~\cite{Hall1935,QianSchalekampWilliamsonVanZuylen2015}]\label{lem:hall}
+If $x \in \SUBT(N)$ satisfies $c \cdot x < N + 1$ and $V(C_i) \subsetneq V$ for all $i \in \{1, \dots, m\}$, then there exists an injective map $f : \{1, \dots, m\} \to V$ such that $f(i) \in N_1(C_i)$ for every $i \in \{1, \dots, m\}$.
+\end{lemma}
+
+\begin{proof}
+By Hall's marriage theorem~\cite{Hall1935}, it suffices to show that $|V_I| \ge |I|$ for every subset $I \subseteq \{1, \dots, m\}$, where $V_I := \bigcup_{i \in I} N_1(C_i)$. Define vertex potentials $\pi(v) := 0$ for $v \in V_I$ and $\pi(v) := 1/2$ for $v \notin V_I$, together with cut dual weights $z_i := 1/2$ on each $V(C_i)$ ($i \in I$). We claim that for every edge $e = \{u, v\} \in E_N$,
+\[
+  \pi(u) + \pi(v) + \sum_{i \in I : e \in \delta(V(C_i))} \frac{1}{2} \le c(e).
+\]
+Indeed, since the cycles $C_i$ are pairwise vertex-disjoint, an edge $e = \{u, v\}$ crosses at most two cuts $\delta(V(C_i))$ ($i \in I$). If $c(e) = 2$, the left-hand side is at most $\frac{1}{2} + \frac{1}{2} + \frac{1}{2} + \frac{1}{2} = 2 = c(e)$. If $c(e) = 1$:
+\begin{itemize}[leftmargin=1.8em]
+  \item if $e$ crosses zero cuts ($i \in I$), the left-hand side is $\pi(u) + \pi(v) \le 1$;
+  \item if $e$ crosses one cut $\delta(V(C_i))$ with $u \in V(C_i)$ and $v \notin V(C_i)$, then $v \in N_1(C_i) \subseteq V_I$, so $\pi(v) = 0$ and the left-hand side is $\pi(u) + 0 + \frac{1}{2} \le 1$;
+  \item if $e$ crosses two cuts $\delta(V(C_i))$ and $\delta(V(C_j))$ ($i \ne j \in I$) with $u \in V(C_i)$ and $v \in V(C_j)$, then $u \in N_1(C_j) \subseteq V_I$ and $v \in N_1(C_i) \subseteq V_I$, so $\pi(u) = \pi(v) = 0$ and the left-hand side is $0 + 0 + \frac{1}{2} + \frac{1}{2} = 1$.
+\end{itemize}
+Multiplying by $x_e \ge 0$, summing over $e \in E_N$, and using $\sum_{e \in \delta(v)} x_e = 2$ and $\sum_{e \in \delta(V(C_i))} x_e \ge 2$ (as $\emptyset \ne V(C_i) \subsetneq V$) yields
+\[
+  N - |V_I| + |I| = \sum_{v \in V} 2\pi(v) + \sum_{i \in I} 2 \cdot \frac{1}{2} \le c \cdot x < N + 1.
+\]
+Hence $|I| - |V_I| < 1$; since both are integers, $|V_I| \ge |I|$.
+\end{proof}
+
+Before peeling the functional graph induced by $f$, we introduce the greedy caterpillar pairing scan on a spine and record its head-matched bound (proved in Lemma~\ref{lem:catscan-basic}(iii) of Section~\ref{sec:caterpillar}). Given a pure cost-$1$ cycle $C$ and any vertex $w \in V(C)$, rotating $C$ to start at $w$ produces a spanning cost-$1$ path $D$ of $V(C)$ with head $w$; if $c(w, v) = 1$ for an external vertex $v$, then $D^{\rev}$ ends at $w$ and extends across $\{w, v\}$ to $v$, while $D$ starts at $w$ and extends from $v$.
+
+\begin{definition}[Greedy caterpillar pairing scan]\label{def:catscan}
+Let $P = (v_0, \dots, v_{L-1})$ be a cost-$1$ path ($L \ge 1$), and suppose a subset $M_P \subseteq \{1, \dots, m\}$ of pairwise vertex-disjoint pure cost-$1$ cycles (disjoint from $V(P)$) is injectively anchored onto $P$ via $f$, with each $C_i$ ($i \in M_P$) rotated into a spanning cost-$1$ path $D_i$ starting at a cost-$1$ neighbor of $f(i)$. Scanning $j = 0, \dots, L - 1$ left-to-right with an optional open path $\mathrm{cur}$ (initially empty):
+\begin{itemize}[leftmargin=1.8em]
+  \item if $v_j$ has no anchor $D_i$: open $\mathrm{cur} := (v_j)$ when empty, or append $v_j$ to $\mathrm{cur}$ when nonempty;
+  \item if $v_j = f(i)$ carries $D_i$: when $\mathrm{cur}$ is empty, open $\mathrm{cur} := D_i^{\rev} \mathbin{\Vert} (v_j)$; when $\mathrm{cur}$ is nonempty, close and emit $\mathrm{cur} \mathbin{\Vert} (v_j) \mathbin{\Vert} D_i$ and reset $\mathrm{cur}$ to empty.
+\end{itemize}
+After $v_{L-1}$, if $\mathrm{cur}$ is nonempty, emit it as a final path.
+\end{definition}
+
+Because every internal spine edge and every anchor edge has cost $1$, the emitted paths form a cost-$1$ path cover $\mathcal{P}_P$ of $V(P) \cup \bigcup_{i \in M_P} V(C_i)$. As shown in Lemma~\ref{lem:catscan-basic}(iii) below, whenever the first spine vertex $v_0$ is anchored ($v_0 \in f(M_P)$), the number of emitted paths $p = |\mathcal{P}_P|$ satisfies
+\begin{equation}\label{eq:head-matched}
+  9p \le 6|M_P| + 3 + 3\left\lfloor \frac{L - 1}{2} \right\rfloor.
+\end{equation}
+
+\begin{lemma}[Covering pure-cycle stars and directed pure-cycle chains]\label{lem:star-chain}
+Let $C_1, \dots, C_m$ be pairwise vertex-disjoint pure cost-$1$ cycles with injective matching $f : \{1, \dots, m\} \to V$ ($f(i) \in N_1(C_i)$).
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item \textup{(Pure-cycle star.)} Suppose $z \in \{1, \dots, m\}$ and a nonempty subset $L_{\mathrm{st}} \subseteq \{1, \dots, m\} \setminus \{z\}$ satisfy $f(i) \in V(C_z)$ for every $i \in L_{\mathrm{st}}$. Then $S_{\mathrm{st}} := V(C_z) \cup \bigcup_{i \in L_{\mathrm{st}}} V(C_i)$ admits a cost-$1$ path cover $\mathcal{P}_{\mathrm{st}}$ with $9|\mathcal{P}_{\mathrm{st}}| \le 2|S_{\mathrm{st}}|$.
+  \item \textup{(Directed pure-cycle chain.)} Suppose $Z = (z_1, \dots, z_q)$ ($q \ge 2$) is a list of distinct indices such that $f(z_t) \in V(C_{z_{t+1}})$ for every $1 \le t < q$. Then $S_Z := \bigcup_{t=1}^q V(C_{z_t})$ admits a cost-$1$ path cover $\mathcal{P}_Z$ with $9|\mathcal{P}_Z| \le 2|S_Z|$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (i), pick any $i_0 \in L_{\mathrm{st}}$ and rotate the pure cycle $C_z$ into a cost-$1$ spine $P$ of length $L = |C_z| \ge 3$ starting at $v_0 = f(i_0)$. Running Definition~\ref{def:catscan} on $P$ with anchored cycles $L_{\mathrm{st}}$ gives a cost-$1$ path cover $\mathcal{P}_{\mathrm{st}}$ of $S_{\mathrm{st}}$ whose cardinality $p = |\mathcal{P}_{\mathrm{st}}|$ satisfies~\eqref{eq:head-matched}:
+\[
+  9p \le 6|L_{\mathrm{st}}| + 3 + 3\left\lfloor \frac{|C_z| - 1}{2} \right\rfloor \le 6|L_{\mathrm{st}}| + 2|C_z| \le 2\bigl(|C_z| + 3|L_{\mathrm{st}}|\bigr) \le 2|S_{\mathrm{st}}|,
+\]
+where $3 + 3\lfloor(L - 1)/2\rfloor \le 2L$ holds for every integer $L \ge 3$ (checking $L = 3$: $6 \le 6$; $L = 4$: $6 \le 8$; and the left-hand side increases by $3$ while the right-hand side increases by $4$ whenever $L$ increases by $2$), and $|C_i| \ge 3$ for each $i \in L_{\mathrm{st}}$.
+
+For (ii), if $q = 2$, then $(z_1, z_2)$ is a pure-cycle star with root $z_2$ and leaf $\{z_1\}$, handled by (i). If $q = 3$, let $w_1 \in V(C_{z_1})$ be a cost-$1$ neighbor of $v_2 := f(z_1) \in V(C_{z_2})$ and $w_2 \in V(C_{z_2})$ be a cost-$1$ neighbor of $v_3 := f(z_2) \in V(C_{z_3})$. Rotate $C_{z_1}$ to end at $w_1$ (path $P_1$) and $C_{z_3}$ to start at $v_3$ (path $P_3$). Rotate $C_{z_2}$ to start at $v_2$ as $(v_2, u_1, \dots, u_{r-1})$ ($r \ge 3$). If $v_2 = w_2$, then $P_1 \mathbin{\Vert} (v_2) \mathbin{\Vert} P_3$ and $(u_1, \dots, u_{r-1})$ form a $2$-path cover of $S_Z$. If $v_2 \ne w_2$, say $w_2 = u_s$ ($1 \le s \le r - 1$), then $P_1 \mathbin{\Vert} (v_2, u_1, \dots, u_s) \mathbin{\Vert} P_3$ together with the suffix $(u_{s+1}, \dots, u_{r-1})$ (if nonempty) yields a cover of $S_Z$ by at most $2$ cost-$1$ paths. Since $|S_Z| \ge 9$, we obtain $9|\mathcal{P}_Z| \le 18 \le 2|S_Z|$. Finally, for any $q \ge 4$, peel the first two cycles $(z_1, z_2)$ via the $q = 2$ case and recurse on the remaining $q - 2 \ge 2$ cycles.
+\end{proof}
+
+\begin{theorem}[Pure-cycle functional-graph decomposition]\label{thm:functional-graph}
+Let $C_1, \dots, C_m$ be pairwise vertex-disjoint pure cost-$1$ cycles and $V_{\mathrm{np}} = V \setminus \bigcup_{i=1}^m V(C_i)$, with an injective matching $f : \{1, \dots, m\} \to V$ satisfying $f(i) \in N_1(C_i)$ for all $i$. Then there exist an anchor subset $\mathcal{A} \subseteq \{1, \dots, m\}$ and a cost-$1$ path cover $\mathcal{P}_{\mathrm{rem}}$ of $S_{\mathrm{rem}} := \bigcup_{i \notin \mathcal{A}} V(C_i)$ such that
+\[
+  f(i) \in V_{\mathrm{np}} \quad (\forall i \in \mathcal{A}) \qquad\text{and}\qquad 9|\mathcal{P}_{\mathrm{rem}}| \le 2|S_{\mathrm{rem}}|.
+\]
+\end{theorem}
+
+\begin{proof}
+Define an initial partial pointer map $p : \{1, \dots, m\} \to \{1, \dots, m\} \cup \{\bot\}$ by setting $p(i) = j$ if $f(i) \in V(C_j)$ (necessarily $j \ne i$ since $f(i) \notin V(C_i)$) and $p(i) = \bot$ if $f(i) \in V_{\mathrm{np}}$. We prove by strong induction on the nonnegative integer measure
+\[
+  \mu(U, p) := |U|(m + 1) + |\{u \in U : p(u) \in U\}|
+\]
+that for every subset $U \subseteq \{1, \dots, m\}$ and partial map $p$ satisfying the two invariants:
+\begin{enumerate}[label=\textup{(I\arabic*)},leftmargin=2.4em]
+  \item whenever $u, w \in U$ and $p(u) = w$, we have $u \ne w$ and $f(u) \in V(C_w)$;
+  \item whenever $z \in U$ has no outgoing edge inside $U$ (i.e., $p(z) \notin U$), either $f(z) \in V_{\mathrm{np}}$ or there exists a leaf $y \in U$ (having no incoming edge from $U$) with $p(y) = z$,
+\end{enumerate}
+there exist $\mathcal{A} \subseteq U$ with $f(\mathcal{A}) \subseteq V_{\mathrm{np}}$ and a cost-$1$ path cover $\mathcal{P}$ of $\bigcup_{i \in U \setminus \mathcal{A}} V(C_i)$ with $9|\mathcal{P}| \le 2\sum_{i \in U \setminus \mathcal{A}} |C_i|$. Both invariants hold initially on $U = \{1, \dots, m\}$.
+
+If $U = \emptyset$, take $\mathcal{A} = \emptyset$ and $\mathcal{P} = \emptyset$. Otherwise let $L := \{y \in U : \forall u \in U,\, p(u) \ne y\}$ be the set of leaves in $U$. We distinguish four cases:
+\begin{itemize}[leftmargin=1.8em]
+  \item \emph{Case~1: Some leaf $y \in L$ satisfies $p(y) \notin U$.} By (I2) and $y \in L$, we must have $f(y) \in V_{\mathrm{np}}$. Remove $y$ from $U$, apply the induction hypothesis to $(U \setminus \{y\}, p)$ (since $y$ has neither incoming nor outgoing edges in $U$, (I1)--(I2) remain valid and $\mu$ drops by at least $m + 1$), and add $y$ to $\mathcal{A}$.
+  \item \emph{Case~2: Some $z \in U$ has a nonempty set $L_z := \{y \in U : p(y) = z\}$ of incoming neighbors in $U$, all of which are leaves ($L_z \subseteq L$).} Peel the pure-cycle star $\{z\} \cup L_z$ using Lemma~\ref{lem:star-chain}(i), yielding $\mathcal{P}_{\mathrm{st}}$ with $9|\mathcal{P}_{\mathrm{st}}| \le 2|S_{\mathrm{st}}|$. Set $U' := U \setminus (\{z\} \cup L_z)$. Because every incoming neighbor of $z$ lies in $L_z$ and every $y \in L_z$ is a leaf, no vertex of $U'$ points into $\{z\} \cup L_z$; thus (I1)--(I2) persist on $(U', p)$, $\mu$ strictly decreases, and combining $\mathcal{P}_{\mathrm{st}}$ with the inductive cover completes this case.
+  \item \emph{Case~3: $L \ne \emptyset$, and neither Case~1 nor Case~2 applies.} Pick any leaf $y_0 \in L$. Since Case~1 fails, $z_0 := p(y_0) \in U$; since $y_0$ points to $z_0$, $z_0$ belongs to the non-leaf set $NL := U \setminus L$. Because every $u \in NL$ has at least one incoming neighbor in $U$ and Case~2 fails at $u$, every $u \in NL$ has at least one incoming neighbor $\operatorname{pre}(u) \in NL$ with $p(\operatorname{pre}(u)) = u$. The map $u \mapsto \operatorname{pre}(u)$ is injective from $NL$ into $NL_{\mathrm{act}} := \{v \in NL : p(v) \in NL\}$ (because $p(\operatorname{pre}(u)) = u$). By finiteness, $NL_{\mathrm{act}} = NL$. In particular, $z_0 \in NL_{\mathrm{act}}$ has an outgoing edge $p(z_0) \in U$. Now cut this single outgoing edge by setting $p'(z_0) := \bot$ and $p'(u) := p(u)$ for $u \ne z_0$. Then $|\{u \in U : p'(u) \in U\}|$ strictly decreases by $1$ while $|U|$ is unchanged, so $\mu(U, p') < \mu(U, p)$. Invariant (I1) is clearly preserved. For (I2), $z_0$ itself retains the leaf child $y_0$ under $p'$ (since $y_0 \ne z_0$ and cutting an edge cannot create incoming edges to $y_0$); any other $z \in U \setminus \{z_0\}$ with $p'(z) \notin U$ already had $p(z) \notin U$, and if its witness under (I2) was a leaf $l \in U$, then $l \ne z_0$ (as $z_0 \notin L$), so $l$ remains a leaf pointing to $z$ under $p'$. Applying induction to $(U, p')$ completes Case~3.
+  \item \emph{Case~4: $L = \emptyset$.} Every vertex $u \in U$ has in-degree at least $1$ in $(U, p)$, so the sum of in-degrees in $U$ is at least $|U|$. Because $p$ is a partial function, every vertex $u \in U$ has out-degree at most $1$ in $U$, so the sum of out-degrees in $U$ is at most $|U|$. Equality holds everywhere: every $u \in U$ has in-degree $1$ and out-degree $1$ in $U$. Thus $(U, p)$ is a disjoint union of directed cycles, each of length $q \ge 2$ since $p(u) \ne u$ by (I1). Picking any cycle $Z = (z_1, \dots, z_q)$ in $(U, p)$, we see that $Z$ is an entire connected component of $(U, p)$, so no vertex of $U' := U \setminus Z$ points into $Z$. Covering $Z$ via Lemma~\ref{lem:star-chain}(ii) gives $\mathcal{P}_Z$ with $9|\mathcal{P}_Z| \le 2|S_Z|$, and (I1)--(I2) persist on $(U', p)$ with $\mu(U', p) < \mu(U, p)$, completing the induction.
+\end{itemize}
+\end{proof}
+
+\section{The Oriented Caterpillar Spine Inequality}\label{sec:caterpillar}
+
+Fix an anchor-target vertex subset $A \subseteq V$ (which will be $A = f(\mathcal{A}) \subseteq V_{\mathrm{np}}$). We now analyze the greedy caterpillar pairing scan (Definition~\ref{def:catscan}) along any cost-$1$ spine $P = (v_0, \dots, v_{L-1})$ ($L \ge 2$) whose anchored vertices are $V(P) \cap A = f(M_P)$.
+
+\begin{definition}[Endpoint weights $\psi_{A,U}$ and $W^*_{A,U}$]\label{def:endpsi-wstar}
+For any vertex sets $A, U \subseteq V$ and any nonempty path $P = (u, n_1, \dots)$:
+\begin{equation}\label{eq:endpsi}
+  \psi_{A, U}(P) := \begin{cases}
+    0 & \text{if } u \in U, \\
+    -3 & \text{if } u \notin U \text{ and } u \in A, \\
+    +3 & \text{if } u \notin U \cup A \text{ and } (|P| = 1 \text{ or } n_1 \in A), \\
+    -1 & \text{if } u \notin U \cup A,\; |P| \ge 4,\; n_1 \notin A,\; \text{and } n_2 \notin A, \\
+    0 & \text{otherwise}
+  \end{cases}
+\end{equation}
+(where $n_2$ denotes the third vertex of $P$ when $|P| \ge 4$). For any path $P$ with $|P| \ge 2$, head $u_L$, and last vertex $u_R$, define the symmetric two-ended weight
+\begin{equation}\label{eq:wstar}
+  W^*_{A, U}(P) := \begin{cases}
+    -6 & \text{if } u_L, u_R \notin U \text{ and } (u_L \in A \lor u_R \in A), \\
+    +3 & \text{if } |P| = 2,\; u_L, u_R \notin U,\; \text{and } u_L, u_R \notin A, \\
+    \psi_{A, U}(P) + \psi_{A, U}(P^{\rev}) & \text{otherwise.}
+  \end{cases}
+\end{equation}
+\end{definition}
+
+Note immediately that $W^*_{A, U}(P^{\rev}) = W^*_{A, U}(P)$, that $-3 \le \psi_{A, U}(P) \le 3$ always, that $W^*_{A, U}(P) = 0$ whenever $u_L, u_R \in U$, and that $W^*_{A, U}(P) = \psi_{A, \emptyset}(P^{\rev})$ whenever $u_L \in U$ and $u_R \notin U$.
+
+Let $s(X; \mathrm{acc})$ denote the number of paths emitted by Definition~\ref{def:catscan} on an item sequence $X$ of length $L$ containing $k$ anchored items, starting from state $\mathrm{acc} \in \{\mathrm{none}, \mathrm{some}\}$.
+
+\begin{lemma}[Basic scan inequalities]\label{lem:catscan-basic}
+For every item sequence $X$ of length $L$ with $k$ anchored items:
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item $s(X; \mathrm{acc}) \le k + 1$ for both $\mathrm{acc} \in \{\mathrm{none}, \mathrm{some}\}$.
+  \item $2\,s(X; \mathrm{some}) \le L + 2$ and $2\,s(X; \mathrm{none}) \le L + 1$. More generally, if $X = 0^r \mathbin{\Vert} Y$ begins with $r \ge 1$ unanchored items ($L = r + |Y|$), then $2\,s(X; \mathrm{none}) \le L + 2 - r$; if in addition $X = 0^r \mathbin{\Vert} Y \mathbin{\Vert} (0, 0)$ ends with two unanchored items ($L = r + |Y| + 2$), then $2\,s(X; \mathrm{none}) \le L + 1 - r$ (in particular, $2\,s(X; \mathrm{none}) \le L - 1$ for $00\cdots 00$ with $L \ge 4$, and $2\,s(X; \mathrm{none}) \le L - 2$ for $000\cdots 00$ with $L \ge 5$).
+  \item \textup{(Head-matched $9p$ bound.)} For every $X$ of length $L$ with $k$ anchored items:
+  \[
+    9\,s(X; \mathrm{some}) \le 6k + 9 + 3\lfloor L/2 \rfloor, \qquad
+    9\,s(X; \mathrm{none}) \le 6k + \mathbf{1}_{L \ge 1}\bigl(6 + 3\lfloor (L + 1)/2 \rfloor\bigr).
+  \]
+  In particular, if $X$ begins with an anchored item ($L \ge 1$, tail length $L - 1$), the first step opens $\mathrm{some}$ and consumes $1$ anchor, so
+  \[
+    9\,s(X; \mathrm{none}) = 9\,s(X_{\mathrm{tail}}; \mathrm{some}) \le 6(k - 1) + 9 + 3\lfloor (L - 1)/2 \rfloor = 6k + 3 + 3\lfloor (L - 1)/2 \rfloor,
+  \]
+  proving~\eqref{eq:head-matched}.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+All inequalities follow by direct induction on $L$ from the four scan transitions:
+\begin{itemize}[leftmargin=1.8em]
+  \item $0$ from $\mathrm{none}$ opens $\mathrm{some}$ ($+0$ paths, $-1$ length, $-0$ anchors);
+  \item $1$ from $\mathrm{none}$ opens $\mathrm{some}$ ($+0$ paths, $-1$ length, $-1$ anchor);
+  \item $0$ from $\mathrm{some}$ keeps $\mathrm{some}$ ($+0$ paths, $-1$ length, $-0$ anchors);
+  \item $1$ from $\mathrm{some}$ emits $1$ path and returns to $\mathrm{none}$ ($+1$ path, $-1$ length, $-1$ anchor);
+  \item termination emits $0$ from $\mathrm{none}$ and $1$ from $\mathrm{some}$.
+\end{itemize}
+For (i), each emitted path before termination consumes an anchor, and termination emits at most $1$ path, so $s(X; \mathrm{acc}) \le k + 1$.
+
+For (ii), verify $2\,s(X; \mathrm{some}) \le L + 2$ and $2\,s(X; \mathrm{none}) \le L + 1$ simultaneously: at $L = 0$, $2 \cdot 1 \le 2$ and $2 \cdot 0 \le 1$; from $\mathrm{none}$ on any item, $2\,s(X; \mathrm{none}) = 2\,s(X'; \mathrm{some}) \le (L - 1) + 2 = L + 1$; from $\mathrm{some}$ on $0$, $2\,s(X'; \mathrm{some}) \le L + 1 \le L + 2$; from $\mathrm{some}$ on $1$, $2 + 2\,s(X'; \mathrm{none}) \le 2 + L$.
+
+Next, we prove by induction on $|Y|$ that for every sequence $Y$,
+\[
+  2\,s(Y \mathbin{\Vert} (0, 0); \mathrm{none}) \le |Y| + 2 \qquad\text{and}\qquad 2\,s(Y \mathbin{\Vert} (0, 0); \mathrm{some}) \le |Y| + 3.
+\]
+For the base $|Y| = 0$, both states emit a single path on $(0, 0)$, so $2\,s((0, 0); \mathrm{none}) = 2 \le 2$ and $2\,s((0, 0); \mathrm{some}) = 2 \le 3$. For $|Y| \ge 1$ with tail $Y'$ of length $|Y| - 1$: from $\mathrm{none}$ on any item, $2\,s(Y' \mathbin{\Vert} (0, 0); \mathrm{some}) \le |Y'| + 3 = |Y| + 2$; from $\mathrm{some}$ on $0$, $2\,s(Y' \mathbin{\Vert} (0, 0); \mathrm{some}) \le |Y'| + 3 \le |Y| + 3$; and from $\mathrm{some}$ on $1$, $2 + 2\,s(Y' \mathbin{\Vert} (0, 0); \mathrm{none}) \le 2 + (|Y'| + 2) = |Y| + 3$. Now, because any leading run $0^r$ ($r \ge 1$) from $\mathrm{none}$ merges into a single open $\mathrm{some}$ state without emitting a path, we obtain for $X = 0^r \mathbin{\Vert} Y \mathbin{\Vert} (0, 0)$ of length $L = r + |Y| + 2$:
+\begin{equation}\label{eq:catscan-00-end}
+  2\,s(X; \mathrm{none}) = 2\,s(Y \mathbin{\Vert} (0, 0); \mathrm{some}) \le |Y| + 3 = L + 1 - r.
+\end{equation}
+In particular, $2p \le L - 1$ for $r = 2$ ($00 \cdots 00$, $L \ge 4$) and $2p \le L - 2$ for $r = 3$ ($000 \cdots 00$, $L \ge 5$). Likewise, without the trailing $00$ constraint, for any $X = 0^r \mathbin{\Vert} Y$ ($r \ge 1$, $L = r + |Y|$),
+\begin{equation}\label{eq:catscan-0r-front}
+  2\,s(X; \mathrm{none}) = 2\,s(Y; \mathrm{some}) \le |Y| + 2 = L + 2 - r,
+\end{equation}
+giving $2p \le L$ for $r = 2$ ($00 \cdots$) and $2p \le L - 1$ for $r = 3$ ($000 \cdots$).
+
+For (iii), verify the pair of bounds by induction on $L$. At $L = 0$: $9 \cdot 1 \le 0 + 9 + 0$ and $9 \cdot 0 \le 0$. For $L \ge 1$ with tail $X'$ of length $L - 1$:
+\begin{itemize}[leftmargin=1.8em]
+  \item from $\mathrm{some}$ on $0$: $9\,s(X'; \mathrm{some}) \le 6k + 9 + 3\lfloor(L-1)/2\rfloor \le 6k + 9 + 3\lfloor L/2\rfloor$;
+  \item from $\mathrm{some}$ on $1$: $9 + 9\,s(X'; \mathrm{none}) \le 9 + 6(k-1) + 6 + 3\lfloor L/2\rfloor = 6k + 9 + 3\lfloor L/2\rfloor$ (and if $L = 1$, $9 \cdot 1 = 9 \le 6 \cdot 1 + 9$);
+  \item from $\mathrm{none}$ on $0$: $9\,s(X'; \mathrm{some}) \le 6k + 9 + 3\lfloor(L-1)/2\rfloor = 6k + 6 + 3\lfloor(L+1)/2\rfloor$;
+  \item from $\mathrm{none}$ on $1$: $9\,s(X'; \mathrm{some}) \le 6(k-1) + 9 + 3\lfloor(L-1)/2\rfloor = 6k + 3 + 3\lfloor(L-1)/2\rfloor \le 6k + 6 + 3\lfloor(L+1)/2\rfloor$.
+\end{itemize}
+The final transition is precisely~\eqref{eq:head-matched}.
+\end{proof}
+
+\begin{theorem}[Oriented caterpillar spine inequality]\label{thm:caterpillar}
+Let $P$ be a cost-$1$ path of length $L = |P| \ge 2$, and let $M_P \subseteq \{1, \dots, m\}$ be a set of pairwise vertex-disjoint pure cost-$1$ cycles (disjoint from $V(P)$) injectively anchored onto $P$ via $f$ with $f(M_P) = V(P) \cap A$. Orient $P$ as $Q \in \{P, P^{\rev}\}$ so that $\psi_{A, \emptyset}(Q) \le \psi_{A, \emptyset}(Q^{\rev})$. Then the greedy caterpillar pairing scan (Definition~\ref{def:catscan}) on $Q$ yields a cost-$1$ path cover $\mathcal{P}_P$ of $V(P) \cup \bigcup_{i \in M_P} V(C_i)$ satisfying
+\begin{equation}\label{eq:caterpillar-18}
+  18|\mathcal{P}_P| \le 3|P| + 12|M_P| + 9 + W^*_{A, \emptyset}(P).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Write $p := |\mathcal{P}_P|$ and $k := |M_P|$. Since $W^*_{A, \emptyset}(Q) = W^*_{A, \emptyset}(P)$, it suffices to prove $18p \le 3L + 12k + 9 + W^*_{A, \emptyset}(Q)$ under $\psi_{A, \emptyset}(Q) \le \psi_{A, \emptyset}(Q^{\rev})$. Represent $Q$ as a bitstring in $\{0, 1\}^L$ recording membership in $A$.
+\begin{itemize}[leftmargin=1.8em]
+  \item \emph{Case~1: $Q$ starts with $1$.} Then $W^*_{A, \emptyset}(Q) = -6$ and~\eqref{eq:head-matched} gives $9p \le 6k + 3 + 3\lfloor(L - 1)/2\rfloor$. Doubling yields $18p \le 12k + 6 + 3(L - 1) = 3L + 12k + 3 = 3L + 12k + 9 + W^*_{A, \emptyset}(Q)$.
+  \item \emph{Case~2: $Q$ starts with $0$ and ends with $1$.} Then $\psi_{A, \emptyset}(Q^{\rev}) = -3$, so $\psi_{A, \emptyset}(Q) \le -3$, which contradicts $u_L \notin A$ (since $\psi_{A, \emptyset}(Q) \ge -1$ whenever $u_L \notin A$). Thus Case~2 cannot occur.
+  \item \emph{Case~3: $Q$ starts with $01$.} Since $\psi_{A, \emptyset}(Q) = +3$ and $\psi_{A, \emptyset}(Q) \le \psi_{A, \emptyset}(Q^{\rev}) \le +3$, we have $\psi_{A, \emptyset}(Q^{\rev}) = +3$ as well. Because $L \ge 2$ and $Q$ starts with $01$ and ends with $0$, we must have $L \ge 3$ and $W^*_{A, \emptyset}(Q) = 3 + 3 = 6$. By Lemma~\ref{lem:catscan-basic}(i)--(ii), $p \le k + 1$ and $2p \le L + 1$, so
+  \[
+    18p = 3(2p) + 12p \le 3(L + 1) + 12(k + 1) = 3L + 12k + 15 = 3L + 12k + 9 + W^*_{A, \emptyset}(Q).
+  \]
+  \item \emph{Case~4: $Q = 00$ ($L = 2$).} Here $p = 1$, $k = 0$, $W^*_{A, \emptyset}(Q) = +3$, and $18 \cdot 1 = 18 = 3 \cdot 2 + 0 + 9 + 3$.
+  \item \emph{Case~5: $Q$ starts with $00$, ends with $10$ ($L \ge 4$).} Then $\psi_{A, \emptyset}(Q^{\rev}) = +3$.
+  \begin{itemize}[leftmargin=1.6em]
+    \item If $Q$ starts with $000$ ($L \ge 5$), then $\psi_{A, \emptyset}(Q) = -1$, $W^*_{A, \emptyset}(Q) = -1 + 3 = 2$, and~\eqref{eq:catscan-0r-front} with $r = 3$ gives $2p \le L - 1$. Using $18p = 3(2p) + 12p$ and $p \le k + 1$ gives $18p \le 3(L - 1) + 12(k + 1) = 3L + 12k + 9 < 3L + 12k + 11 = 3L + 12k + 9 + W^*_{A, \emptyset}(Q)$.
+    \item Otherwise $\psi_{A, \emptyset}(Q) = 0$, $W^*_{A, \emptyset}(Q) = 3$, and~\eqref{eq:catscan-0r-front} with $r = 2$ gives $2p \le L$, so $18p \le 3L + 12(k + 1) = 3L + 12k + 12 = 3L + 12k + 9 + W^*_{A, \emptyset}(Q)$.
+  \end{itemize}
+  \item \emph{Case~6: $Q$ starts with $00$ and ends with $00$ ($L \ge 3$).} Here $\psi_{A, \emptyset}(Q), \psi_{A, \emptyset}(Q^{\rev}) \in \{-1, 0\}$.
+  \begin{itemize}[leftmargin=1.6em]
+    \item If $Q$ starts with $000$ and $L = 4$, then $Q = 0000$, $p = 1$, $k = 0$, $W^*_{A, \emptyset}(Q) = -2$, and $18 \cdot 1 = 18 \le 3 \cdot 4 + 0 + 9 - 2 = 19$.
+    \item If $Q$ starts with $000$ and $L \ge 5$, then $W^*_{A, \emptyset}(Q) \ge -2$ and~\eqref{eq:catscan-00-end} with $r = 3$ gives $2p \le L - 2$, so $18p = 3(2p) + 12p \le 3(L - 2) + 12(k + 1) = 3L + 12k + 6 < 3L + 12k + 7 \le 3L + 12k + 9 + W^*_{A, \emptyset}(Q)$.
+    \item Otherwise $\psi_{A, \emptyset}(Q) = 0$; since $\psi_{A, \emptyset}(Q) \le \psi_{A, \emptyset}(Q^{\rev}) \le 0$, we have $\psi_{A, \emptyset}(Q^{\rev}) = 0$ and $W^*_{A, \emptyset}(Q) = 0$. If $L = 3$, then $Q = 000$, $p = 1$, $k = 0$, and $18 \cdot 1 = 18 = 3 \cdot 3 + 0 + 9 + 0$. If $L \ge 4$, then~\eqref{eq:catscan-00-end} with $r = 2$ gives $2p \le L - 1$, so $18p = 3(2p) + 12p \le 3(L - 1) + 12(k + 1) = 3L + 12k + 9 = 3L + 12k + 9 + W^*_{A, \emptyset}(Q)$.
+  \end{itemize}
+\end{itemize}
+Every pattern satisfies~\eqref{eq:caterpillar-18}.
+\end{proof}
+
+\section{Anchor-Aware Two-Phase Merging of Odd Cycles}\label{sec:merging}
+
+Fix any anchor-target vertex set $A \subseteq V$ and let $\mathcal{P}$ be a cost-$1$ path cover of $V_{\mathrm{np}}$ with $|P| \ge 2$ for every $P \in \mathcal{P}$. Let $\mathrm{End}(\mathcal{P})$ denote the set of all endpoints (heads and last vertices) of paths in $\mathcal{P}$. For each $u \in \mathrm{End}(\mathcal{P})$, write $P_u$ for the unique path in $\mathcal{P}$ containing $u$, oriented to start at $u$, and let $\partner(u) \in \mathrm{End}(\mathcal{P})$ be the opposite endpoint of $P_u$; then $u \mapsto \partner(u)$ is a fixed-point-free involution on $\mathrm{End}(\mathcal{P})$ (since $|P_u| \ge 2$). A vertex subset $U \subseteq \mathrm{End}(\mathcal{P})$ is called an \emph{active endpoint set} for $\mathcal{P}$ (note that for $u \in U$, its opposite endpoint $\partner(u)$ need not belong to $U$).
+
+For an individual path $P \in \mathcal{P}$, define the indicators $s_U(P) \in \{0, 1\}$ (equal to $1$ if $|P| = 2$ and both endpoints of $P$ lie in $U$, in which case $P$ is called an \emph{active short path}) and $\ell_U(P) \in \{0, 1\}$ (equal to $1$ if $|P| \ge 5$ and both endpoints of $P$ lie in $U$, in which case $P$ is called an \emph{active long path}), and set $s_U(\mathcal{P}) := \sum_{P \in \mathcal{P}} s_U(P)$ and $\ell_U(\mathcal{P}) := \sum_{P \in \mathcal{P}} \ell_U(P)$. Define the two integer potentials
+\begin{align}
+  E^*_U(\mathcal{P}) &:= 9|\mathcal{P}| + \sum_{P \in \mathcal{P}} W^*_{A, U}(P) - 3|U|, \label{eq:E-star} \\
+  \Phi_U(\mathcal{P}) &:= E^*_U(\mathcal{P}) - s_U(\mathcal{P}) + \ell_U(\mathcal{P}). \label{eq:Phi-chain}
+\end{align}
+Notice that whenever $s_U(\mathcal{P}) = 0$, we immediately have $E^*_U(\mathcal{P}) \le \Phi_U(\mathcal{P})$.
+
+We say that an active endpoint $u \in U$ is \emph{freeze-safe} if at least one of the following holds:
+\begin{enumerate}[label=\textup{(\alph*)},leftmargin=2.2em]
+  \item $u \in A$;
+  \item $\partner(u) \notin U$ and $\partner(u) \in A$;
+  \item $|P_u| \ge 3$ and the second vertex $n_1$ of $P_u = (u, n_1, \dots)$ satisfies $n_1 \notin A$.
+\end{enumerate}
+A path $P \in \mathcal{P}$ is a \emph{bad half-short path} (relative to $A, U$) if $|P| = 2$, one endpoint of $P$ lies in $U$, and the other endpoint lies outside $U \cup A$.
+
+\begin{lemma}[Local path-cover transitions]\label{lem:primitives}
+Let $\mathcal{P}$ be a cost-$1$ path cover of $V_{\mathrm{np}}$ with all path lengths $\ge 2$ and active endpoint set $U$.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item \textup{(Single freeze.)} For any $u \in U$, setting $U' := U \setminus \{u\}$ keeps $U'$ an active endpoint set for $\mathcal{P}$ with
+  \[
+    E^*_{U'}(\mathcal{P}) \le E^*_U(\mathcal{P}) + 6, \qquad \Phi_{U'}(\mathcal{P}) \le \Phi_U(\mathcal{P}) + 7.
+  \]
+  If $u \in A$, then $E^*_{U'}(\mathcal{P}) \le E^*_U(\mathcal{P})$. If $u$ is freeze-safe, then $E^*_{U'}(\mathcal{P}) \le E^*_U(\mathcal{P}) + 3$ and no new bad half-short path is created. In general, any newly created bad half-short path must be the path containing $u$ and $\partner(u) \in U'$.
+  \item \textup{(Closed-pair freeze.)} Suppose $u, v \in U$ are opposite endpoints of a path $P \in \mathcal{P}$ with $|P| \ge 3$, and set $U' := U \setminus \{u, v\}$. No new bad half-short path is created. If $u \in A$ or $v \in A$, then $E^*_{U'}(\mathcal{P}) \le E^*_U(\mathcal{P})$ and $\Phi_{U'}(\mathcal{P}) \le \Phi_U(\mathcal{P})$. If both $u$ and $v$ are freeze-safe, then $E^*_{U'}(\mathcal{P}) \le E^*_U(\mathcal{P}) + 6$ and $\Phi_{U'}(\mathcal{P}) \le \Phi_U(\mathcal{P}) + 6$; if in addition $u, v \notin A$, then freezing $u$ alone yields either $\Phi_{U \setminus \{u\}}(\mathcal{P}) \le \Phi_U(\mathcal{P}) + 2$, or $P_u = (u, m, v)$ with $m \notin A$ and $\Phi_{U \setminus \{u\}}(\mathcal{P}) \le \Phi_U(\mathcal{P}) + 3$.
+  \item \textup{(Merge step.)} Suppose $a, b \in U$ are distinct endpoints lying on two distinct paths $P_a, P_b \in \mathcal{P}$ with $c(a, b) = 1$. Replacing $P_a, P_b$ by the merged cost-$1$ path $P_{ab} := P_a^{\rev} \mathbin{\Vert} P_b$ (of length $|P_a| + |P_b| \ge 4$) and setting $U' := U \setminus \{a, b\}$ produces a path cover $\mathcal{P}'$ with no new active short paths, no new bad half-short paths, and
+  \[
+    E^*_{U'}(\mathcal{P}') \le E^*_U(\mathcal{P}) - 3, \qquad \Phi_{U'}(\mathcal{P}') \le \Phi_U(\mathcal{P}) - 1.
+  \]
+  Moreover, if $\partner(a) \notin U$, then $\Phi_{U'}(\mathcal{P}') \le \Phi_U(\mathcal{P}) - 2$; and if in addition $P_a = (a, m, p)$ with $a, m, p \notin A$, then $\Phi_{U'}(\mathcal{P}') \le \Phi_U(\mathcal{P}) - 3$.
+  \item \textup{(Closed-pair rotation.)} Suppose $u, v \in U$ are opposite endpoints of $P_u = (u, n_1, \dots, v)$ with $|P_u| \ge 3$, $c(u, v) = 1$, and $u$ is \emph{not} freeze-safe. Then $u \notin A$ and $n_1 \in A$. Replacing $P_u$ by the rotated cost-$1$ path $P_{\mathrm{rot}} := (n_1, \dots, v, u)$ (of length $|P_u| \ge 3$) and setting $U' := U \setminus \{u, v\}$ yields $\mathcal{P}'$ with no new active short paths, no new bad half-short paths, $E^*_{U'}(\mathcal{P}') \le E^*_U(\mathcal{P})$, and $\Phi_{U'}(\mathcal{P}') \le \Phi_U(\mathcal{P})$.
+  \item \textup{(Head absorption.)} Suppose $v_0, v_1 \in U$ lie on distinct paths with $c(v_0, v_1) = 1$, $|P_{v_1}| \ge 3$, and $v_1$ is \emph{not} freeze-safe (so $P_{v_1} = (v_1, n_1, \dots, p_1)$ with $n_1 \in A$). Replacing $P_{v_0}, P_{v_1}$ by $P'_0 := P_{v_0}^{\rev} \mathbin{\Vert} (v_1)$ (length $\ge 3$) and $P'_1 := (n_1, \dots, p_1)$ (length $\ge 2$) and setting $U' := U \setminus \{v_0\}$ yields $\mathcal{P}'$ with active endpoint set $U'$, $\partner_{\mathcal{P}'}(v_1) = \partner_{\mathcal{P}}(v_0)$, no new active short paths, no new bad half-short paths, and $E^*_{U'}(\mathcal{P}') \le E^*_U(\mathcal{P})$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+In every transition, untouched paths retain the same endpoint membership in $U'$ and therefore identical weights and bad-half-short status.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item Removing $u$ from $U$ increases $-3|U|$ by $+3$. Checking $p := \partner(u) \in U$ versus $p \notin U$ directly from~\eqref{eq:endpsi}--\eqref{eq:wstar} shows $\Delta W^* \le +3$ always (since $\psi \le 3$ and a frozen non-$A$ length-$2$ path has $W^* = +3$), hence $\Delta E^* \le +6$; since $s_{U'}(P_u) = \ell_{U'}(P_u) = 0$ while $s_U(P_u) \le 1$, $\Delta\Phi \le \Delta E^* + 1 \le +7$. If $u \in A$, then $\Delta W^* \le -3$ (using $\psi(P_u) = -3$ if $p \in U$, or $W^*_{U'}(P_u) = -6$ and $W^*_U(P_u) = \psi(P_u^{\rev}) \ge -3$ if $p \notin U$), giving $\Delta E^* \le 0$. If $u$ is freeze-safe, then $\Delta W^* \le 0$ in all three subcases (a)--(c) (in (b), $W^*_{U'} = -6$ and $W^*_U = -3$; in (c), $u \notin A, n_1 \notin A$ gives $\psi_{A,\emptyset}(P_u) \le 0$ and $|P_u| \ge 3$), so $\Delta E^* \le +3$ and $P_u$ cannot become a bad half-short path.
+  \item Removing $\{u, v\}$ increases $-3|U|$ by $+6$, while $W^*_U(P) = 0$ and $s_U(P) = s_{U'}(P) = \ell_{U'}(P) = 0$ (since $|P| \ge 3$). If $u \in A$ or $v \in A$, then $W^*_{U'}(P) = -6$, giving $\Delta E^*, \Delta\Phi \le 0$. If both $u, v$ are freeze-safe and $u, v \notin A$, then $\psi_{A,\emptyset}(P) \le 0$ and $\psi_{A,\emptyset}(P^{\rev}) \le 0$, so $W^*_{U'}(P) \le 0$ and $\Delta E^*, \Delta\Phi \le +6$. Moreover, when freezing $u$ alone in that case ($u, v \notin A$, both freeze-safe, $|P| \ge 3$): write $P_u = (u, n_1, \dots, v)$ with $n_1 \notin A$. If $|P| = 3$, then $P_u = (u, n_1, v)$ with $n_1 \notin A$ and $\Delta\Phi = \psi(P_u) + 3 = 0 + 3 = +3$. If $|P| = 4$, then $P_u = (u, n_1, n_2, v)$; because $v$ is freeze-safe and $v \notin A$, its neighbor $n_2$ also satisfies $n_2 \notin A$, whence $\psi(P_u) = -1$ and $\Delta\Phi = -1 + 3 = +2$. If $|P| \ge 5$, then $\ell_U(P) = 1$ drops to $\ell_{U \setminus \{u\}}(P) = 0$, while $\psi(P_u) \le 0$, whence $\Delta\Phi \le 0 - 1 + 3 = +2$.
+  \item Merging replaces two paths by one ($-9$ in $9|\mathcal{P}|$) and removes $\{a, b\}$ from $U$ ($+6$ in $-3|U|$), net $-3$ before weights. Because extending any cost-$1$ path $X$ ($|X| \ge 2$) at its tail never increases $\psi_{A,\emptyset}(X)$ (it can only activate the $|P| \ge 4$, $n_2 \notin A$ bonus $-1$), we have $\psi_{A, U'}(P_{ab}) \le \psi_{A, U}(P_a^{\rev})$ and $\psi_{A, U'}(P_{ab}^{\rev}) \le \psi_{A, U}(P_b^{\rev})$. For the non-additive branches of~\eqref{eq:wstar}: since $|P_{ab}| \ge 4$, the length-$2$ $+3$ branch never applies to $P_{ab}$; and if both endpoints $\partner(a), \partner(b)$ of $P_{ab}$ lie outside $U'$ with at least one in $A$, then $W^*_{U'}(P_{ab}) = -6$, which cannot exceed $W^*_U(P_a) + W^*_U(P_b)$ because $a, b \in U$ implies $W^*_U(P_a) = \psi_{A,\emptyset}(P_a^{\rev}) \ge -3$ and $W^*_U(P_b) = \psi_{A,\emptyset}(P_b^{\rev}) \ge -3$. In all cases $W^*_{U'}(P_{ab}) \le W^*_U(P_a) + W^*_U(P_b)$, giving $\Delta E^* \le -3$. For $\Phi$, $s_{U'}(P_{ab}) = 0$, $s_U(P_a) + s_U(P_b) \le 2$, and $\ell_{U'}(P_{ab}) \le 1$, except note that if $\ell_{U'}(P_{ab}) = 1$ (so $|P_{ab}| \ge 5$ and both $\partner(a), \partner(b) \in U$), then at least one of $|P_a|, |P_b|$ is $\ge 3$, so $s_U(P_a) + s_U(P_b) \le 1$; hence $\Delta(-s + \ell) \le +2$ unconditionally, giving $\Delta\Phi \le -1$. If $\partner(a) \notin U$, then $s_U(P_a) = 0$ and $\ell_{U'}(P_{ab}) = 0$, so $\Delta(-s + \ell) \le s_U(P_b) \le 1$ and $\Delta\Phi \le -2$. If moreover $P_a = (a, m, p)$ with $a, m, p \notin A$, then $P_a^{\rev} = (p, m, a)$ has $\psi_{A,\emptyset}(P_a^{\rev}) = 0$, whereas $P_{ab} = (p, m, a, b, \dots)$ has length $\ge 5$ and starts with three non-$A$ vertices $(p, m, a)$, so $\psi_{A,\emptyset}(P_{ab}) = -1$, yielding $\Delta W^* \le -1$ and $\Delta\Phi \le -3$.
+  \item Since $|P_u| \ge 3$ and $u$ is not freeze-safe, (a) and (c) fail, forcing $u \notin A$ and $n_1 \in A$. Because $c(v, u) = 1$, $P_{\mathrm{rot}} = (n_1, \dots, v, u)$ is a cost-$1$ path of length $|P_u| \ge 3$ with both endpoints outside $U'$ and head $n_1 \in A$. Hence $W^*_{U'}(P_{\mathrm{rot}}) = -6$, $W^*_U(P_u) = 0$, and $|\mathcal{P}'| = |\mathcal{P}|$, so $\Delta E^* = -6 + 6 = 0$ and $\Delta\Phi \le 0$.
+  \item Since $|P_{v_1}| \ge 3$ and $v_1$ is not freeze-safe, $P_{v_1} = (v_1, n_1, \dots, p_1)$ with $n_1 \in A$ and $|P'_1| \ge 2$. Here $n_1 \notin U$ (an internal vertex of $P_{v_1}$), so $n_1 \notin U'$. Since $|P'_0| \ge 3$ and $P'_1$ has frozen head $n_1 \in A$, neither $P'_0$ nor $P'_1$ is an active short path or a bad half-short path. For $E^*$: $|\mathcal{P}'| = |\mathcal{P}|$, $-3|U|$ changes by $+3$, $W^*_{U'}(P'_0) \le W^*_U(P_{v_0})$ by tail-extension monotonicity of $\psi_{A,\emptyset}$, and $W^*_{U'}(P'_1) \le W^*_U(P_{v_1}) - 3$ (if $p_1 \in U$, $W^*_U = 0$ and $W^*_{U'} = \psi(P'_1) = -3$; if $p_1 \notin U$, $W^*_{U'} = -6$ and $W^*_U = \psi(P_{v_1}^{\rev}) \ge -3$). Thus $\Delta E^* \le 0 - 3 + 3 = 0$.
+\end{enumerate}
+\end{proof}
+
+We now state the two merging phases corresponding to Case~B (Phase~1 on the opened chain of the cost-$2$-bearing odd cycle, followed by Phase~2 on the remaining odd cycles) and Case~A (Phase~2 directly on all odd cycles).
+
+\begin{proposition}[Phase~1: Open-chain merging under even/odd short-path safety]\label{prop:phase1}
+Let $B_{\mathrm{odd}}, B_{\mathrm{even}} \subseteq V_{\mathrm{np}}$ be vertex sets, and let $L = (v_0, \dots, v_{r-1})$ ($r \ge 0$) be a possibly empty duplicate-free cost-$1$ chain with $V(L) \subseteq U$ such that every consecutive edge $\{v_j, v_{j+1}\}$ of $L$ has at least one endpoint in $B_{\mathrm{odd}}$. Suppose $\mathcal{P}$ is a cost-$1$ path cover of $V_{\mathrm{np}}$ with all path lengths $\ge 2$, active endpoint set $U$, zero bad half-short paths, and satisfying \emph{active-short safety}: every active short path $P \in \mathcal{P}$ ($|P| = 2$, both endpoints in $U$) has neither endpoint in $B_{\mathrm{odd}}$ and at least one endpoint in $B_{\mathrm{even}}$. Then there exists a cost-$1$ path cover $\mathcal{P}'$ of $V_{\mathrm{np}}$ with active endpoint set $U' := U \setminus V(L)$ and all path lengths $\ge 2$, preserving active-short safety, having at most one bad half-short path, and satisfying
+\[
+  \Phi_{U'}(\mathcal{P}') \le \Phi_U(\mathcal{P}) + 7.
+\]
+\end{proposition}
+
+\begin{proof}
+We proceed by strong induction on $|L|$. Note that for any consecutive pair $(v_0, v_1)$ of $L$, active-short safety together with $\{v_0, v_1\} \cap B_{\mathrm{odd}} \ne \emptyset$ guarantees that if $\partner(v_0) = v_1$, then $|P_{v_0}| \ge 3$.
+\begin{itemize}[leftmargin=1.8em]
+  \item $|L| = 0$: take $\mathcal{P}' = \mathcal{P}$.
+  \item $|L| = 1$ ($L = (v_0)$): apply Lemma~\ref{lem:primitives}(i) to freeze $v_0$. This gives $\Delta\Phi \le +7$ and creates at most one bad half-short path (necessarily the path containing $v_0$).
+  \item $|L| = 2$ ($L = (v_0, v_1)$): if $\partner(v_0) \ne v_1$, apply Lemma~\ref{lem:primitives}(iii) to merge $(v_0, v_1)$ ($\Delta\Phi \le -1$, zero bad half-short paths). If $\partner(v_0) = v_1$, then $|P_{v_0}| \ge 3$: if either $v_0$ or $v_1$ is not freeze-safe, apply Lemma~\ref{lem:primitives}(iv) to rotate the closed pair ($\Delta\Phi \le 0$); if both are freeze-safe, apply Lemma~\ref{lem:primitives}(ii) to freeze the closed pair ($\Delta\Phi \le +6$). In all cases zero bad half-short paths are created and $\Delta\Phi \le +6 \le +7$.
+  \item $|L| \ge 3$ ($L = (v_0, v_1, v_2, \dots)$):
+  \begin{itemize}[leftmargin=1.6em]
+    \item If $\partner(v_0) \ne v_1$, merge $(v_0, v_1)$ via Lemma~\ref{lem:primitives}(iii) ($\Delta\Phi \le -1 < 0$, zero bad half-short paths) and recurse on $(v_2, \dots)$.
+    \item If $\partner(v_0) = v_1$, then $|P_{v_0}| \ge 3$. If $v_0 \in A$ or $v_1 \in A$, freeze the closed pair via Lemma~\ref{lem:primitives}(ii) ($\Delta\Phi \le 0$) and recurse on $(v_2, \dots)$. If $v_0, v_1 \notin A$ and either $v_0$ or $v_1$ is not freeze-safe, rotate via Lemma~\ref{lem:primitives}(iv) ($\Delta\Phi \le 0$) and recurse on $(v_2, \dots)$. Finally, if $v_0, v_1 \notin A$ and both are freeze-safe, freeze $v_0$ alone (Lemma~\ref{lem:primitives}(i)--(ii), keeping zero bad half-short paths) and immediately merge $(v_1, v_2)$ via Lemma~\ref{lem:primitives}(iii) (note $\partner(v_1) = v_0 \notin U \setminus \{v_0\}$, so $v_1$ and $v_2$ lie on distinct paths). By Lemma~\ref{lem:primitives}(ii)--(iii), either freezing $v_0$ costs $\Delta\Phi \le +2$ and merging $(v_1, v_2)$ saves $\le -2$, or $P_{v_0} = (v_0, m, v_1)$ with $m \notin A$ so freezing $v_0$ costs $\le +3$ and merging $(v_1, v_2)$ saves $\le -3$. In both branches the combined step achieves $\Delta\Phi \le 0$ with zero bad half-short paths, and recursing on the tail after $v_2$ completes the induction.
+  \end{itemize}
+\end{itemize}
+\end{proof}
+
+\begin{proposition}[Phase~2: Open-chain and odd-cycle merging]\label{prop:phase2}
+Suppose $\mathcal{P}$ is a cost-$1$ path cover of $V_{\mathrm{np}}$ with all path lengths $\ge 2$, active endpoint set $U$, zero active short paths ($s_U(\mathcal{P}) = 0$), and at most one bad half-short path.
+\begin{enumerate}[label=\textup{(\roman*)},leftmargin=2.2em]
+  \item \textup{(Open chain.)} For any possibly empty duplicate-free cost-$1$ chain $L$ with $V(L) \subseteq U$, there exists a cost-$1$ path cover $\mathcal{P}'$ with active endpoint set $U' := U \setminus V(L)$ and all path lengths $\ge 2$, preserving zero active short paths and at most one bad half-short path, with $E^*_{U'}(\mathcal{P}') \le E^*_U(\mathcal{P}) + 6$.
+  \item \textup{(Odd cycle.)} For any simple all-cost-$1$ odd cycle $C$ with $V(C) \subseteq U$, there exists a cost-$1$ path cover $\mathcal{P}'$ with active endpoint set $U' := U \setminus V(C)$ and all path lengths $\ge 2$, preserving zero active short paths and at most one bad half-short path, with $E^*_{U'}(\mathcal{P}') \le E^*_U(\mathcal{P})$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (i), induct on $|L|$. Since $s_U(\mathcal{P}) = 0$, every pair of opposite endpoints in $U$ belongs to a path of length $\ge 3$, and freezing any single endpoint $u \in U$ creates no new bad half-short path (by Lemma~\ref{lem:primitives}(i), a new bad half-short path would have to come from an active short path containing $u$ and $\partner(u)$).
+\begin{itemize}[leftmargin=1.8em]
+  \item $|L| = 0$: trivial. $|L| = 1$: freeze $v_0$ via Lemma~\ref{lem:primitives}(i) ($\Delta E^* \le +6$).
+  \item $|L| = 2$: if $\partner(v_0) \ne v_1$, merge $(v_0, v_1)$ ($\Delta E^* \le -3$); if $\partner(v_0) = v_1$, rotate if either endpoint is not freeze-safe ($\Delta E^* \le 0$) or freeze the closed pair if both are freeze-safe ($\Delta E^* \le +6$).
+  \item $|L| \ge 3$ ($L = (v_0, v_1, v_2, \dots)$): if $\partner(v_0) \ne v_1$, merge $(v_0, v_1)$ ($\Delta E^* \le -3$) and recurse on $(v_2, \dots)$. If $\partner(v_0) = v_1$ and $v_0$ is not freeze-safe, rotate $(v_0, v_1)$ ($\Delta E^* \le 0$) and recurse on $(v_2, \dots)$. If $\partner(v_0) = v_1$ and $v_0$ is freeze-safe, freeze $v_0$ ($\Delta E^* \le +3$), then merge $(v_1, v_2)$ ($\Delta E^* \le -3$, net $\Delta E^* \le 0$), and recurse on the tail after $v_2$.
+\end{itemize}
+
+For (ii), we first choose a distinguished vertex $v_0 \in V(C)$ such that $\partner(v_0) \notin V(C)$ and no vertex of $V(C) \setminus \{v_0\}$ lies on any bad half-short path. Indeed, if some bad half-short path $P_0$ intersects $V(C)$ at a vertex $v_0$, then $\partner(v_0) \notin U \supseteq V(C)$ (since the other endpoint of a bad half-short path lies outside $U$), and because at most one bad half-short path exists, no other vertex of $V(C)$ can lie on a bad half-short path. If no bad half-short path intersects $V(C)$, then because $|V(C)|$ is odd, $\partner$ cannot map $V(C)$ into itself (otherwise restricting the fixed-point-free involution $u \mapsto \partner(u)$ on $\mathrm{End}(\mathcal{P})$ to $V(C)$ would give a fixed-point-free involution on a finite set of odd cardinality), so some $v_0 \in V(C)$ satisfies $\partner(v_0) \notin V(C)$.
+
+Rotate $C$ as $(v_0, v_1, \dots, v_{k-1})$ ($k \ge 3$ odd). Notice that $v_1$ does not lie on any bad half-short path, so if $v_1$ is not freeze-safe then $|P_{v_1}| \ge 3$ (if $|P_{v_1}| = 2$, $\partner(v_1) \notin U$ by $s_U(\mathcal{P}) = 0$, and $\partner(v_1) \notin A$ since $v_1$ is not freeze-safe, which would make $P_{v_1}$ a bad half-short path).
+\begin{itemize}[leftmargin=1.8em]
+  \item \emph{Triangle ($k = 3$).} If $v_1$ is freeze-safe, freeze $v_1$ ($\Delta E^* \le +3$) and then merge $(v_0, v_2)$ across the cost-$1$ edge $\{v_2, v_0\}$ (valid since $\partner(v_0) \notin V(C)$ implies $\partner(v_0) \ne v_2$; $\Delta E^* \le -3$), for net $\Delta E^* \le 0$. If $v_1$ is not freeze-safe, then $|P_{v_1}| \ge 3$ and $\partner(v_0) \ne v_1$; apply head absorption (Lemma~\ref{lem:primitives}(v)) to $(v_0, v_1)$ ($\Delta E^* \le 0$, yielding $\partner'(v_1) = \partner(v_0) \notin V(C)$), and then merge $(v_1, v_2)$ ($\Delta E^* \le -3$), for net $\Delta E^* \le -3 \le 0$.
+  \item \emph{Odd cycle of length $k \ge 5$.} If $\partner(v_1) = v_2$, first merge $(v_0, v_1)$ ($\Delta E^* \le -3$, valid since $\partner(v_0) \notin V(C)$); in the resulting cover $\partner'(v_2) = \partner(v_0) \notin V(C)$, so $\partner'(v_2) \ne v_3$ and we next merge $(v_2, v_3)$ ($\Delta E^* \le -3$); finally apply part~(i) to the remaining cost-$1$ open chain $(v_4, \dots, v_{k-1})$ ($\Delta E^* \le +6$), for net $\Delta E^* \le -3 - 3 + 6 = 0$. If $\partner(v_1) \ne v_2$, first merge $(v_{k-1}, v_0)$ ($\Delta E^* \le -3$, valid since $\partner(v_0) \notin V(C)$); in the resulting cover $\partner'(v_1)$ is either $\partner(v_1) \ne v_2$ or $\partner(v_0) \notin V(C)$ (if $\partner(v_1) = v_{k-1}$), so $\partner'(v_1) \ne v_2$ and we next merge $(v_1, v_2)$ ($\Delta E^* \le -3$); finally apply part~(i) to the remaining cost-$1$ open chain $(v_3, \dots, v_{k-2})$ ($\Delta E^* \le +6$), again for net $\Delta E^* \le 0$.
+\end{itemize}
+\end{proof}
+
+\begin{theorem}[Anchored non-pure path-cover merger]\label{thm:merger}
+Let $N \ge 3$, let $c$ be a symmetric $(1,2)$-metric on $K_N$, and let $x \in \SUBT(N)$ satisfy $N \le c \cdot x < N + 1$. Then there exist pairwise vertex-disjoint pure cost-$1$ cycles $C_1, \dots, C_m$ with complement $V_{\mathrm{np}} := V \setminus \bigcup_{i=1}^m V(C_i)$ satisfying one of the following two alternatives:
+\begin{enumerate}[label=\textup{(\Alph*)},leftmargin=2.2em]
+  \item $N \le c \cdot x$, and for every $A \subseteq V$ there exists a cost-$1$ path cover $\mathcal{P}_{\mathrm{np}}$ of $V_{\mathrm{np}}$ with all path lengths $\ge 2$ and $E^*_\emptyset(\mathcal{P}_{\mathrm{np}}) \le |V_{\mathrm{np}}|$;
+  \item $N + 1/2 \le c \cdot x$, and for every $A \subseteq V$ there exists a cost-$1$ path cover $\mathcal{P}_{\mathrm{np}}$ of $V_{\mathrm{np}}$ with all path lengths $\ge 2$ and $E^*_\emptyset(\mathcal{P}_{\mathrm{np}}) \le |V_{\mathrm{np}}| + 7$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Apply Theorem~\ref{thm:canonical-f2m} and Proposition~\ref{prop:one-edge-decomp} to obtain the pure cost-$1$ cycles $C_1, \dots, C_m$, the initial cost-$1$ path cover $\mathcal{P}_0$ of $V_{\mathrm{np}}$, and the active endpoint set $U_0 = V_{\mathrm{frac}}(y) = \bigcup_{C \in \mathcal{O}} V(C)$ with $|U_0| = 2|\mathcal{P}_0|$ and $|V_{\mathrm{np}}| = \sum_{Q \in \mathcal{P}_0} |Q|$. Because every $Q \in \mathcal{P}_0$ has both endpoints in $U_0$, initially $W^*_{A, U_0}(Q) = 0$ and there are zero bad half-short paths.
+
+In \emph{Case~A}, no single-edge weight-$1$ path joins fractional vertices, so $|Q| \ge 3$ for every $Q \in \mathcal{P}_0$; in particular $s_{U_0}(\mathcal{P}_0) = 0$ and
+\[
+  E^*_{U_0}(\mathcal{P}_0) = 9|\mathcal{P}_0| + 0 - 3|U_0| = 3|\mathcal{P}_0| \le \sum_{Q \in \mathcal{P}_0} |Q| = |V_{\mathrm{np}}|.
+\]
+Moreover, every odd cycle in $\mathcal{O}$ is all-cost-$1$. Iterating Proposition~\ref{prop:phase2}(ii) across all odd cycles in $\mathcal{O}$ eliminates $U_0$ down to $\emptyset$ with $\Delta E^* \le 0$ per cycle, yielding $E^*_\emptyset(\mathcal{P}_{\mathrm{np}}) \le E^*_{U_0}(\mathcal{P}_0) \le |V_{\mathrm{np}}|$.
+
+In \emph{Case~B}, we have $N + 1/2 \le c \cdot x$ and a distinguished odd cycle $A_{\mathrm{cyc}} \in \mathcal{O}$ whose rotation $B = (b_0, \dots, b_{k-1})$ has the distinguished edge $e_s$ as its wrap-around edge $\{b_{k-1}, b_0\}$. For every $Q \in \mathcal{P}_0$ ($|Q| \ge 2$, both endpoints in $U_0$), check $3 - s_{U_0}(Q) + \ell_{U_0}(Q) \le |Q|$: for $|Q| = 2$, $3 - 1 + 0 = 2$; for $|Q| \in \{3, 4\}$, $3 - 0 + 0 = 3 \le |Q|$; for $|Q| \ge 5$, $3 - 0 + 1 = 4 < |Q|$. Summing over $Q \in \mathcal{P}_0$ and using $|U_0| = 2|\mathcal{P}_0|$ gives
+\[
+  \Phi_{U_0}(\mathcal{P}_0) = 9|\mathcal{P}_0| - 3|U_0| + \sum_{Q \in \mathcal{P}_0} \bigl(-s_{U_0}(Q) + \ell_{U_0}(Q)\bigr)
+  = \sum_{Q \in \mathcal{P}_0} \bigl(3 - s_{U_0}(Q) + \ell_{U_0}(Q)\bigr) \le |V_{\mathrm{np}}|.
+\]
+Let $L_B := (b_0, b_1, \dots, b_{k-1})$ be the open cost-$1$ chain obtained by deleting $e_s$ from $B$. Every consecutive edge $\{b_j, b_{j+1}\}$ ($0 \le j < k - 1$) has one even-indexed and one odd-indexed endpoint, so it hits $B_{\mathrm{odd}}$, and Theorem~\ref{thm:canonical-f2m}(B) guarantees active-short safety for $(B_{\mathrm{odd}}, B_{\mathrm{even}}, U_0, \mathcal{P}_0)$. Applying Proposition~\ref{prop:phase1} to $L_B$ yields $\mathcal{P}_1$ on $U_1 := U_0 \setminus V(B)$ with at most one bad half-short path, active-short safety, and $\Phi_{U_1}(\mathcal{P}_1) \le \Phi_{U_0}(\mathcal{P}_0) + 7 \le |V_{\mathrm{np}}| + 7$. Because $B_{\mathrm{even}} \subseteq V(B)$ is disjoint from $U_1$, active-short safety forces $s_{U_1}(\mathcal{P}_1) = 0$, whence
+\[
+  E^*_{U_1}(\mathcal{P}_1) \le \Phi_{U_1}(\mathcal{P}_1) \le |V_{\mathrm{np}}| + 7.
+\]
+Every remaining odd cycle in $\mathcal{O} \setminus \{A_{\mathrm{cyc}}\}$ is all-cost-$1$. Iterating Proposition~\ref{prop:phase2}(ii) over $\mathcal{O} \setminus \{A_{\mathrm{cyc}}\}$ eliminates $U_1$ down to $\emptyset$ without increasing $E^*$, giving $E^*_\emptyset(\mathcal{P}_{\mathrm{np}}) \le |V_{\mathrm{np}}| + 7$.
+\end{proof}
+
+\section{Assembly of the \texorpdfstring{$11/9$}{11/9} Bound}\label{sec:assembly}
+
+We now assemble the results of Sections~\ref{sec:reduction}--\ref{sec:merging} to prove Theorem~\ref{thm:main}.
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+By Proposition~\ref{prop:reduction}, it suffices to prove the theorem for a reduced instance $(N, c, x)$ with $N \ge 3$, $x \in \SUBT(N)$, and $N \le c \cdot x < N + 1$. Apply Theorem~\ref{thm:merger} to obtain pairwise vertex-disjoint pure cost-$1$ cycles $C_1, \dots, C_m$ and their complement $V_{\mathrm{np}} = V \setminus \bigcup_{i=1}^m V(C_i)$.
+
+If some pure cycle $C_{i_0}$ covers all $N$ vertices, then $C_{i_0}$ defines a Hamiltonian cycle $H$ of cost $c(H) = N \le c \cdot x \le \frac{11}{9}(c \cdot x)$, and we are done.
+
+Otherwise $V(C_i) \subsetneq V$ for every $i \in \{1, \dots, m\}$. By Lemma~\ref{lem:hall}, there exists an injective Hall matching $f : \{1, \dots, m\} \to V$ with $f(i) \in N_1(C_i)$ for all $i$. By Theorem~\ref{thm:functional-graph}, $\{1, \dots, m\}$ splits into an anchor subset $\mathcal{A}$ with $f(\mathcal{A}) \subseteq V_{\mathrm{np}}$ and a cost-$1$ path cover $\mathcal{P}_{\mathrm{rem}}$ of $S_{\mathrm{rem}} := \bigcup_{i \notin \mathcal{A}} V(C_i)$ satisfying
+\begin{equation}\label{eq:rem-bound}
+  9|\mathcal{P}_{\mathrm{rem}}| \le 2|S_{\mathrm{rem}}|.
+\end{equation}
+Set $A := f(\mathcal{A}) \subseteq V_{\mathrm{np}}$ and $S_{\mathrm{anc}} := \bigcup_{i \in \mathcal{A}} V(C_i)$, and note that $V = S_{\mathrm{rem}} \sqcup S_{\mathrm{anc}} \sqcup V_{\mathrm{np}}$ and $|S_{\mathrm{anc}}| = \sum_{i \in \mathcal{A}} |C_i| \ge 3|\mathcal{A}|$.
+
+Instantiate the second half of Theorem~\ref{thm:merger} with this anchor-target set $A$ to obtain a cost-$1$ path cover $\mathcal{P}_{\mathrm{np}}$ of $V_{\mathrm{np}}$ with $|P| \ge 2$ for every $P \in \mathcal{P}_{\mathrm{np}}$ such that either:
+\begin{itemize}[leftmargin=1.8em]
+  \item \emph{Case~A:} $N \le c \cdot x$ and $E^*_\emptyset(\mathcal{P}_{\mathrm{np}}) \le |V_{\mathrm{np}}|$; or
+  \item \emph{Case~B:} $N + 1/2 \le c \cdot x$ and $E^*_\emptyset(\mathcal{P}_{\mathrm{np}}) \le |V_{\mathrm{np}}| + 7$.
+\end{itemize}
+Partition $\mathcal{A}$ across the disjoint spines $P \in \mathcal{P}_{\mathrm{np}}$ by setting $M_P := \{i \in \mathcal{A} : f(i) \in V(P)\}$, so that $\sum_{P \in \mathcal{P}_{\mathrm{np}}} |M_P| = |\mathcal{A}|$ and $f(M_P) = V(P) \cap A$. Applying Theorem~\ref{thm:caterpillar} to each spine $P \in \mathcal{P}_{\mathrm{np}}$ and taking the disjoint union of the resulting covers gives a cost-$1$ path cover $\mathcal{P}_{\mathrm{sp}}$ of $V_{\mathrm{np}} \cup S_{\mathrm{anc}}$ satisfying
+\begin{align}
+  18|\mathcal{P}_{\mathrm{sp}}|
+  &\le \sum_{P \in \mathcal{P}_{\mathrm{np}}} \bigl(3|P| + 12|M_P| + 9 + W^*_{A, \emptyset}(P)\bigr) \nonumber \\
+  &= 3|V_{\mathrm{np}}| + 12|\mathcal{A}| + E^*_\emptyset(\mathcal{P}_{\mathrm{np}}) \nonumber \\
+  &\le 3|V_{\mathrm{np}}| + 4|S_{\mathrm{anc}}| + E^*_\emptyset(\mathcal{P}_{\mathrm{np}}). \label{eq:sp-bound}
+\end{align}
+Taking the disjoint union $\mathcal{P}_{\mathrm{all}} := \mathcal{P}_{\mathrm{rem}} \sqcup \mathcal{P}_{\mathrm{sp}}$ yields a cost-$1$ path cover of all of $V$. Adding twice~\eqref{eq:rem-bound} to~\eqref{eq:sp-bound} and using $N = |S_{\mathrm{rem}}| + |S_{\mathrm{anc}}| + |V_{\mathrm{np}}|$ gives
+\[
+  18|\mathcal{P}_{\mathrm{all}}| \le 4|S_{\mathrm{rem}}| + 4|S_{\mathrm{anc}}| + 3|V_{\mathrm{np}}| + E^*_\emptyset(\mathcal{P}_{\mathrm{np}})
+  = 4N + \bigl(E^*_\emptyset(\mathcal{P}_{\mathrm{np}}) - |V_{\mathrm{np}}|\bigr).
+\]
+By Lemma~\ref{lem:pathcover-tour}, there exists a Hamiltonian cycle $H$ in $K_N$ with $c(H) \le N + |\mathcal{P}_{\mathrm{all}}|$, whence
+\[
+  18\,c(H) \le 18N + 18|\mathcal{P}_{\mathrm{all}}| \le 22N + \bigl(E^*_\emptyset(\mathcal{P}_{\mathrm{np}}) - |V_{\mathrm{np}}|\bigr).
+\]
+In Case~A, $E^*_\emptyset(\mathcal{P}_{\mathrm{np}}) - |V_{\mathrm{np}}| \le 0$ and $N \le c \cdot x$, so $18\,c(H) \le 22N \le 22(c \cdot x)$. In Case~B, $E^*_\emptyset(\mathcal{P}_{\mathrm{np}}) - |V_{\mathrm{np}}| \le 7$ and $N + 1/2 \le c \cdot x$, so
+\[
+  18\,c(H) \le 22N + 7 < 22N + 11 = 22\Bigl(N + \frac{1}{2}\Bigr) \le 22(c \cdot x).
+\]
+Dividing by $18$ yields $c(H) \le \frac{11}{9}(c \cdot x)$ unconditionally.
+\end{proof}
+
+\begin{remark}[Remaining gap to $10/9$]
+Our analysis yields the ratio $11/9$ through the combination of the caterpillar spine inequality ($3|P| + 12|M_P|$) and the pure-cycle covering bound ($9|\mathcal{P}_{\mathrm{rem}}| \le 2|S_{\mathrm{rem}}|$). Whether these estimates can be sharpened jointly to narrow the remaining interval $[10/9, 11/9]$ and resolve the $10/9$ conjecture of Qian, Schalekamp, Williamson, and van Zuylen~\cite[Conjecture~2]{QianSchalekampWilliamsonVanZuylen2015} for $\SUBT(n)$ remains open.
+\end{remark}
+
+\section{Formal Verification in Lean 4}\label{sec:formalization}
+
+Theorem~\ref{thm:main} and all supporting results of Sections~\ref{sec:reduction}--\ref{sec:assembly} are formally verified inside the Lean~4 kernel without external proof certificates, without \texttt{native\_decide}, and without custom axioms.
+
+\subsection{Repository, toolchain, and audit metrics}
+
+The formalization resides in the public repository pinned at commit
+\begin{center}
+  \nolinkurl{413ed0891daee59e95257ea8dbaee9f5bb3e1361},
+\end{center}
+under
+\begin{center}
+  \url{https://github.com/tomato414941/truth-mines/tree/413ed0891daee59e95257ea8dbaee9f5bb3e1361/TruthMines/MetricTSPOneTwoGap}.
+\end{center}
+Independent verification against the frozen commit produced the following audited counts:
+\begin{itemize}[leftmargin=1.8em]
+  \item \emph{Toolchain and Mathlib:} \texttt{leanprover/lean4:v4.35.0} with Mathlib \texttt{v4.35.0} pinned at commit \nolinkurl{56a005855ea17e0b0958f73ec801ae140b0a1679}.
+  \item \emph{Scope:} 17 Lean modules in \nolinkurl{TruthMines/MetricTSPOneTwoGap/} (11,732 lines; 250 explicit \texttt{theorem}/\allowbreak\texttt{lemma} declarations [185 non-private and 65 \texttt{private}]; the compiled-environment audit produces 221 module-level propositional reports covering 220 distinct fully qualified non-private declarations, including structure projections and compiler-generated equation lemmas, with \nolinkurl{openChainEdges.eq_def} appearing in both \nolinkurl{TwoRegularHalfIntegrality.lean} and \nolinkurl{CaterpillarPathCover.lean} with empty axiom sets). All 17 modules import only Mathlib and one another; no other repository modules are imported.
+  \item \emph{Kernel build and static check:} \texttt{lake build} of \nolinkurl{TruthMines.MetricTSPOneTwoGap.OneTwoTSPIntegralityGap} completed cleanly (1,746 jobs, all 17 project modules built, with only standard Mathlib module-system import notices). A comment-stripped static scan across all 17 source files finds zero occurrences of \texttt{sorry}, \texttt{admit}, \texttt{native\_decide}, \texttt{unsafe}, \texttt{implemented\_by}, \texttt{extern}, or \texttt{axiom}.
+  \item \emph{Axiom audit:} Automated compiled-module verification across all 17 modules (221 module-level reports covering 220 distinct fully qualified propositional declarations; 0 disallowed axioms, 0 missing reports, 0 errors) confirms that every audited declaration depends only on a subset of \texttt{\{propext, Classical.choice, Quot.sound\}}. Direct \texttt{\#print axioms} checks on all 21 public declarations marked with~$*$ in Table~\ref{tab:lean-map} confirm that each depends solely on \texttt{[propext, Classical.choice, Quot.sound]}.
+\end{itemize}
+
+\subsection{Theorem-to-declaration map and trust boundary}
+
+Table~\ref{tab:lean-map} maps the mathematical results of Sections~\ref{sec:intro}--\ref{sec:assembly} to their Lean~4 declarations in \nolinkurl{TruthMines/MetricTSPOneTwoGap/}.
+
+\begin{table}[tbp]
+\centering
+\caption{Correspondence between mathematical results in Sections~\ref{sec:intro}--\ref{sec:assembly} and Lean~4 declarations under \nolinkurl{TruthMines.MetricTSPOneTwoGap} at commit \nolinkurl{413ed0891daee59e95257ea8dbaee9f5bb3e1361}. All 221 module-level compiled propositional reports (220 distinct fully qualified declarations) across all 17 modules were axiom-audited and use no axioms outside \texttt{\{propext, Classical.choice, Quot.sound\}}; all 21 public declarations marked with~$*$ were additionally checked individually via \texttt{\#print axioms} (each reporting \texttt{[propext, Classical.choice, Quot.sound]}).}
+\label{tab:lean-map}
+\scriptsize
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.07}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.17\textwidth}>{\raggedright\arraybackslash}p{0.31\textwidth}>{\raggedright\arraybackslash}p{0.48\textwidth}@{}}
+\toprule
+Paper reference & Source file & Lean~4 declaration (\nolinkurl{TruthMines.MetricTSPOneTwoGap.*}) \\
+\midrule
+Thm.~\ref{thm:main} & \nolinkurl{OneTwoTSPIntegralityGap.lean} & \nolinkurl{exists_hamiltonianCycle_eleven_ninths_of_oneTwoMetric}$^*$ \\
+Lem.~\ref{lem:subtour-basics} & \nolinkurl{OneTwoMetricReduction.lean} & \nolinkurl{edge_le_one_of_mem_subtourLP}$^*$, \nolinkurl{sum_edgeFinset_eq_of_mem_subtourLP}$^*$, \nolinkurl{lpCost_eq_add_costTwoSum}$^*$ \\
+Lem.~\ref{lem:pathcover-tour} & \nolinkurl{CaterpillarPathCover.lean} & \nolinkurl{PathCover.exists_hamiltonianCycle_le}$^*$ \\
+Prop.~\ref{prop:universal-step} & \nolinkurl{OneTwoRerouting.lean}, \nolinkurl{OneTwoTourShortcutting.lean} & \nolinkurl{extWeight_mem_subtourLP_and_lpCost}$^*$, \nolinkurl{shortcut_hamiltonianCycle_extCost}$^*$ \\
+Prop.~\ref{prop:reduction} & \nolinkurl{OneTwoTourShortcutting.lean} & \nolinkurl{exists_reduced_oneTwo_subtourLP}$^*$ \\
+Prop.~\ref{prop:balinski} & \nolinkurl{TwoRegularHalfIntegrality.lean} & \nolinkurl{exists_halfIntegral_f2m_of_isF2M}, \nolinkurl{exists_halfIntegral_f2m}$^*$ \\
+Lem.~\ref{lem:support-reround}, \ref{lem:chord-cross}, Thm.~\ref{thm:canonical-f2m} & \nolinkurl{CanonicalHalfIntegralF2M.lean} & \nolinkurl{exists_halfIntegral_f2m_sub_supp_cost}, \nolinkurl{chord_perturb_f2m} (private), \nolinkurl{cross_perturb_f2m} (private), \nolinkurl{exists_costPreserving_canonical_f2m}$^*$ \\
+Prop.~\ref{prop:one-edge-decomp} & \nolinkurl{OneEdgeGraphDecomposition.lean} & \nolinkurl{degree_oneEdges_of_halfIntegral}, \nolinkurl{decompose_oneEdges}$^*$ \\
+Lem.~\ref{lem:hall} & \nolinkurl{BipartiteDual.lean} & \nolinkurl{exists_pureCycle_matching}$^*$ \\
+Lem.~\ref{lem:star-chain}, Thm.~\ref{thm:functional-graph} & \nolinkurl{BipartiteDual.lean}, \nolinkurl{FunctionalGraphDecomposition.lean} & \nolinkurl{exists_pathCover_pureCycle_star}, \nolinkurl{coverDirectedPureChain}, \nolinkurl{decompose_pureCycles_eleven_ninths}$^*$ \\
+Lem.~\ref{lem:catscan-basic}, Thm.~\ref{thm:caterpillar} & \nolinkurl{CaterpillarPathCover.lean}, \nolinkurl{BipartiteDual.lean} & \nolinkurl{catScan_length_le_matched_add_one}, \nolinkurl{two_mul_catScan_length_le}, \nolinkurl{two_mul_catScan_le_of_end_none_none}, \nolinkurl{catScan_length_bounds}, \nolinkurl{catScan_eighteen_mul_le_of_oriented}$^*$, \nolinkurl{exists_oriented_caterpillar_pathCover_of_spine}$^*$ \\
+Lem.~\ref{lem:primitives}(i)--(v) & \nolinkurl{OddCycleGreedyMerge.lean} & \nolinkurl{freeze_endpoint}$^*$, \nolinkurl{freeze_closed_pair}$^*$, \nolinkurl{freeze_closed_pair_first_phi}, \nolinkurl{op_merge_step}$^*$, \nolinkurl{op_rotate_closed_pair}$^*$, \nolinkurl{op_absorb_head_onto}$^*$ \\
+Prop.~\ref{prop:phase1}, \ref{prop:phase2}, Thm.~\ref{thm:merger} & \nolinkurl{PartialTourDecomposition.lean} & \nolinkurl{cms_phase1} (private), \nolinkurl{cms_phase2} (private), \nolinkurl{ocms_phase2} (private), \nolinkurl{exists_pureCycles_and_anchored_onePath_merger}$^*$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Statement parity and trust boundary.}
+The statement of Theorem~\ref{thm:main} matches \nolinkurl{exists_hamiltonianCycle_eleven_ninths_of_oneTwoMetric} directly, using Mathlib's \nolinkurl{SimpleGraph.Walk.IsHamiltonianCycle} on the complete graph \texttt{(}\ensuremath{\top}\texttt{ : SimpleGraph (Fin n))} (with vertices indexed by \nolinkurl{Fin n} instead of $\{1, \dots, n\}$ and unordered edges represented by \nolinkurl{Sym2 (Fin n)}). Minor encoding differences between the paper and Lean statements are exact equivalences: \nolinkurl{subtourLP} is defined on all of \texttt{Sym2 (Fin n) }\ensuremath{\to}\texttt{ }\ensuremath{\R} with nonnegativity on diagonal pairs (which never enter the objective or cut sums), while \nolinkurl{IsF2M} zeroes diagonal entries via \nolinkurl{zeroDiag}, so zero-extending any off-diagonal vector in~\eqref{eq:subtour-lp} gives exact equivalence; in \nolinkurl{exists_reduced_oneTwo_subtourLP}, the public conclusion states $N \ge 3$, $c' \cdot x' = c \cdot x$, and $N \le c' \cdot x' < N + 1$, from which $N \ge n$ follows immediately because $n \le c \cdot x < N + 1$; and in \nolinkurl{exists_costPreserving_canonical_f2m}, Case~B proves $c(e_s) = 2$ internally while omitting that unused conjunct from its public return type, matching Theorem~\ref{thm:canonical-f2m}(B). The mathematical trust boundary consists solely of the Lean~4 kernel (\nolinkurl{v4.35.0}), the three standard Lean axioms \texttt{[propext, Classical.choice, Quot.sound]}, and fidelity of the core definitions in \nolinkurl{Basic.lean} and \nolinkurl{OneTwoMetricReduction.lean} (\nolinkurl{edgeFinset}, \nolinkurl{cutEdges}, \nolinkurl{cutSum}, \nolinkurl{subtourLP}, \nolinkurl{lpCost}, \nolinkurl{tourCost}, and \nolinkurl{IsOneTwoMetric}) together with Mathlib's \nolinkurl{SimpleGraph.Walk.IsHamiltonianCycle}. As disclosed on page~1, no human authorship is claimed and no human has independently verified the technical content at submission time; AI systems (OpenAI Codex, Google Gemini, and Anthropic Claude) were used across proof discovery, Lean~4 formalization, manuscript drafting, and independent cross-vendor pre-submission auditing.
+
+\FloatBarrier
+\bibliographystyle{plain}
+\bibliography{references}
+
+\end{document}
