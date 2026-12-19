@@ -331,4 +331,7 @@ Remaining eight-edge pole conditions (80aa17a17, 7257bc6d8): for 5941, opposite-
 
 Eight-edge closure (fork backup 3f1c7c1be): author proof now excludes both remaining types. In 5911, inertia and both hub equations force the extra point to its attachment phase at infinity. Symmetry reduces vertical forces to a single radical; a rational cubic obstruction contradicts the two hub limits. In 5941, the four-bar projection excludes missing-single branches, and any paired single pole has a noncancellable half-order term in positive-mass potential after stationary cluster expansion. Together with the exact graph inventory, a hypothetical physical curve must have at least nine varying distances. No claim on graphs with nine or more edges; independent audit and full formal verification are absent.
 
+
+Nine-edge campaign (backup 839130b0b): exact fixed-graph inventory has 21 types. Author arguments exclude 11 (63,111,123,126,246,615,619,663,694,921,5905). New general lemma: any four fixed positions prevent a six-body physical curve, whether or not the remaining pair has an attachment. The fixed rows would have three distinct weak-column positions but the common half-order force coefficient can encode only two. Common-pivot 63 is also closed by a shared-radius finite-subsystem sum and the reciprocal leading-coefficient test. Ten nine-edge types remain, with no independent audit or full finiteness claim.
+
 Status: open
