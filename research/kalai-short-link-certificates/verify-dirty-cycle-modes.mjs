@@ -1,7 +1,7 @@
 // Whole-graph sufficient test for reconstruction of a known mod-two homology 3-sphere.
 // Uses dirty partner cycles and exclusive long-face tag constraints.
 import fs from 'node:fs';
-const check = function dirtyCycleModes(facets){
+const check = function dirtyCycleModes(facets, targetH2Zero=false){
   const key=t=>t.slice().sort((a,b)=>a-b).join(',');
   const edge=(a,b)=>a<b?[a,b]:[b,a];
   const edgePairs=t=>t.flatMap((v,i)=>t.slice(i+1).map(w=>key([v,w])));
@@ -14,20 +14,53 @@ const check = function dirtyCycleModes(facets){
   if([...ridges.values()].some(n=>n!==2))throw Error('not a closed pseudomanifold');
   const L=[...ridges.keys()].map(t=>edgePairs(t.split(',').map(Number))).filter(e=>e.every(x=>edges.get(x)>=6));
   let allowed=L.map(()=>[0,1,2,3,4]); // identity, swaps on the three sides, either 3-cycle
-  // A nonidentity short-face transport can only use its unique short tag.
-  // Count the short faces that could therefore change any particular long pair.
-  const base=new Map();
-  for(const f of ridges.keys()) {
-    const pairs=edgePairs(f.split(',').map(Number));
-    if(pairs.filter(x=>edges.get(x)<=5).length!==1)continue;
-    for(const e of pairs)if(edges.get(e)>=6)base.set(e,(base.get(e)??0)+1);
+  let short = [...ridges.keys()].flatMap(f=>{
+    const pairs=edgePairs(f.split(',').map(Number)), tag=pairs.filter(x=>edges.get(x)<=5);
+    return tag.length===1?[{pairs,tag:tag[0]}]:[];
+  });
+  function linkBridges(g) {
+    // For each old v, candidate moves of v become edges in its primal link.
+    const maps=new Map();
+    const add=(es,j)=>{
+      const vs=[...new Set(es.flatMap(e=>e.split(',')))];
+      const moved=j===4?vs:es[j-1].split(',');
+      for(const v of moved) {
+        if(targetH2Zero && !g.active.has(v))continue;
+        const [a,b]=vs.filter(u=>u!==v), e=key([+a,+b]);
+        const adj=maps.get(v)??maps.set(v,new Map()).get(v);
+        for(const [x,y]of [[a,b],[b,a]])(adj.get(x)??adj.set(x,new Map()).get(x)).set(y,e);
+      }
+    };
+    for(const [i,A] of allowed.entries())for(const j of A)if(j)add(L[i],j);
+    for(const {pairs,tag}of short)add(pairs,pairs.indexOf(tag)+1);
+    const reject=new Map();
+    for(const [v,adj]of maps) {
+      const disc=new Map(); let time=0; const bridges=new Set();
+      function dfs(x,p) {
+        const d=++time; let low=d;disc.set(x,d);
+        for(const [y,e]of adj.get(x))if(y!==p) {
+          if(disc.has(y))low=Math.min(low,disc.get(y));
+          else { const child=dfs(y,x); low=Math.min(low,child); if(child>d)bridges.add(e); }
+        }
+        return low;
+      }
+      for(const x of adj.keys())if(!disc.has(x))dfs(x,null);
+      reject.set(v,bridges);
+    }
+    return (es,j)=>{
+      const vs=[...new Set(es.flatMap(e=>e.split(',')))];
+      return (j===4?vs:es[j-1].split(',')).some(v=>
+        reject.get(v)?.has(key(vs.filter(u=>u!==v).map(Number))));
+    };
   }
   const rounds=[];
   function graph(){
     const owners=new Map();
     for(const [i,es]of L.entries())for(const [j,e]of es.entries())if(allowed[i].includes(j+1)||allowed[i].includes(4))
       (owners.get(e)??owners.set(e,[]).get(e)).push(i);
-    const taint=new Map(base);
+    const taint=new Map();
+    for(const {pairs,tag}of short)for(const e of pairs)
+      if(e!==tag)taint.set(e,(taint.get(e)??0)+1);
     for(const [i,es]of L.entries())for(const [j,e]of es.entries())
       if(allowed[i].some(m=>m!==0&&m!==j+1))taint.set(e,(taint.get(e)??0)+1);
     const dirty=[...owners.keys()].filter(e=>(taint.get(e)??0)>=4);
@@ -48,32 +81,38 @@ const check = function dirtyCycleModes(facets){
         const p=parent.get(u),h=key([p,u]);sig.set(h,sig.get(h)|m);u=p;
       }
     }
-    return {owners,sig,rank:n,dirty:dirty.length};
+    return {owners,sig,rank:n,dirty:dirty.length,active:new Set(dirty.flatMap(e=>e.split(',')))};
   }
   for(;;){
     const g=graph();
-    let gone=0;
+    const linkReject=linkBridges(g);
+    const nextShort=short.filter(({pairs,tag})=>
+      !(targetH2Zero && pairs.some(e=>e.split(',').some(v=>!g.active.has(v))))
+      && !linkReject(pairs,pairs.indexOf(tag)+1));
+    let gone=short.length-nextShort.length;
     const next=allowed.map((A,i)=>A.filter(m=>{
       if(m===0)return true;
       const ids=L[i].flatMap((e,j)=>g.owners.get(e)?.length===1?[j]:[]);
       const code=j=>m===4?1+j:m===j+1?4:0;
-      let reject=false;
+      let reject=targetH2Zero&&L[i].some(e=>e.split(',').some(v=>!g.active.has(v)));
       for(const a of ids){
         if(code(a)!==0&&g.sig.get(L[i][a])===0n)reject=true;
         for(const b of ids)if(a<b&&code(a)!==code(b)&&g.sig.get(L[i][a])===g.sig.get(L[i][b]))reject=true;
       }
+      if(linkReject(L[i],m))reject=true;
       if(reject)++gone;
       return !reject;
     }));
     rounds.push({edges:g.owners.size,dirty:g.dirty,rank:g.rank,removed:gone});
-    if(!gone)return {allLong:L.length,rounds,provesUniqueIfH2Zero:g.rank===0};
-    allowed=next;
+    if(!gone)return {allLong:L.length,rounds,provesUniqueIfH2Zero:g.rank===0,targetH2ZeroAssumed:targetH2Zero};
+    allowed=next;short=nextShort;
   }
 };
-const [source]=process.argv.slice(2);
+const [source,option]=process.argv.slice(2);
 if(!source)throw Error('Usage: node verify-dirty-cycle-modes.mjs facets.dat');
 const T=fs.readFileSync(source,'utf8').split('\n').filter(x=>/^\s*\d+\s+\d+\s+\d+\s+\d+\s*$/.test(x)).map(x=>x.trim().split(/\s+/).map(Number));
 if(!T.length||new Set(T.map(t=>t.slice().sort((a,b)=>a-b).join(','))).size!==T.length)throw Error('invalid facet list');
-const result=check(T);
+if(option!==undefined&&option!=='--target-h2-zero')throw Error('Unknown option');
+const result=check(T,option!==undefined);
 console.log(JSON.stringify({facets:T.length,...result}));
 if(!result.provesUniqueIfH2Zero)process.exitCode=2;
