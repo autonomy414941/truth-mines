@@ -603,3 +603,82 @@ by the coefficient-field norm, can therefore produce
 a substantially smaller exact candidate list than using
 the full A row determinant directly. Its real-root clearing
 and recovery checks remain to be run.
+
+### Exact exclusion of the mixed branches
+
+For the compact part use `verify-693-mixed-compact.py`, with
+outward rounding to multiples of 2^-56 using only integer
+arithmetic (square-root endpoints use integer square root).
+All four mass branches start at s=1/1000. Their right ends
+are respectively 1000, 4999/10000, 999/1000, and 4999/10000
+for (K,J) signs (+,+),(+,-),(-,+),(-,-). For each parameter
+interval, the unique monotone S-minus-T inverse bounds
+Z-1. Cross multiplication tests the weak rows at B and S
+and the ordinary z row at A, with all signs of AB and AQ.
+No division by any centre difference is made. The four
+tests terminate with 341, 983, 151, 271 checks and zero
+unresolved intervals respectively.
+
+Here are the analytical tails, using A-force positivity
+only as an upper bound when an exterior distance sign is
+unknown. Write d0=V-1=J*(Z-1) and H=U-V=V*Y/d0 (d0 is
+not the hub distance d). Define beta_i=F_i/(M*(c_i-q_i))
+in the indicated coordinate when the denominator is nonzero;
+a necessary condition is that all such beta_i equal lambda/M.
+In particular
+    beta_S =
+       [m_A -(m_B+1/sqrt(K))/(sqrt(Y)*d0)] /
+       [m_A -(m_B+K)*Y/d0],
+    beta_B =
+       [eps*m_A*H/U^(3/2)+m_S/sqrt(Y)+m_T/sqrt(W)] /
+       [m_A*H+m_S*Y+m_T*W] .
+The real A z row, since c_x/V≥1-m_A/M and U,AQ^2>V,
+always gives the upper bound
+    beta_A <= [(m_P+m_B+1)*V^(-3/2)+m_S+m_T]/(M-m_A).
+
+* If 0<s≤1/1000, then .999≤K≤1.001,
+  .998≤h≤1, .99<Y<1.01, 1/5<m_A<1/3,
+  m_B,m_S,m_T<2, and .999/s≤J≤1.001/s.
+  The right side of the monotone Z-1 equation, after
+  dividing by its leading coefficient m_A*J/Y, is
+  f=[-m_B(h^(-3/2)-1)+(1+h^(-3/2))/sqrt(K)]
+       /(sqrt(Y)*m_A*J)>5s.
+  Indeed h^(-3/2)<1.01 and 1/sqrt(K)>.99.
+  For u=Z-1 the inequality 1-(1+u)^(-3/2)≤3u/2
+  now gives d0>50. The displayed beta_S is then >1/3:
+  its denominator is positive and at most 1/3, and its
+  numerator is at least 1/5-4/(50*sqrt(.99))>1/9.
+  But M≥m_P≥10^6 and V>51 give beta_A<1/50.
+* For s≥1000 in the (+,+) branch, h=1/K and the square
+  bracket in f simplifies exactly to K+K^-2.
+  Thus m_A*d0≥(K+K^-2)/sqrt(Y), since Z-1>f and
+  d0=J*(Z-1). The beta_S denominator is positive
+  (the subtracted part is at most m_A*Y^(3/2)),
+  and beta_S>.99 since
+  (m_B+1/sqrt(K))/(K+K^-2)<.01.
+  Here V>K^3, m_S=1, m_T<10^-6, and M-m_A≥2.
+  The beta_A upper bound is less than .51.
+* In the (-,+) branch with 999/1000≤s<1, positivity of
+  the Z-1 right side fails: K≤.001, h<.51, so
+  K^(3/2)<.001<(1-h^(3/2))/(1+h^(3/2)).
+* In either J-minus branch with 4999/10000≤s<1/2,
+  0<h<1/2000. For K-minus the same positivity test
+  fails since K≤.501, hence K^(3/2)<1/2 and the
+  right hand side exceeds 1/2. For K-plus we have
+  1.4999≤K<1.5, Y<.84, W<.001,
+  .15<m_A<.2, m_T<5 and m_S>10^6.
+  In f the bracket is greater than .35*h^(-3/2),
+  since 1/sqrt(K)>.8 and m_B<.45; its denominator is
+  less than .21. This gives d0>1000 and H<.85.
+  The denominator of beta_S is positive and
+  beta_S≤m_A/(m_A-3/1000)<1.03.
+  In beta_B the numerator is greater than .99*m_S
+  and the denominator less than .85*m_S, hence
+  beta_B>1.16 for either AB sign.
+
+All estimates in these tails are strict rational comparisons
+or follow by squaring positive quantities. Therefore both
+mixed branches, including noncompact and missing endpoint
+cases, are excluded. Only the isolated/isolated choice of
+type 693 remains. This interval replay is author-side and
+does not constitute independent review of the force reduction.
