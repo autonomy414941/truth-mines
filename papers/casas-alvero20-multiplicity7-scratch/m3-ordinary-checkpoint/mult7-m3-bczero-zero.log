@@ -1,0 +1,5 @@
+sigma,tau,g5 3 17 0 quadratic 6 18 14 disc 7
+initial (15,) [[], [], [], []]
+exact rejection (15,) 2 [(5,), (1,), (7,), (18,)]
+initial (1,) [[], [], [], []]
+exact rejection (1,) 2 [(5,), (11,), (0,), (8,)]
