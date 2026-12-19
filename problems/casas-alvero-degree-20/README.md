@@ -195,3 +195,8 @@ twice within one session (init + reclaim after release), so the
 
 - **Author argument and exact computation; independent audit needed.** Mask 2255 now has author exclusions in all charts. Three double-root residue charts required all 118 possible mark-to-root placements, including the exact divided differences on split placements; the independent-of-ramification normalized lifts reject 112 at the first digit and six at the second. The remaining exceptional simple chart is resolved by augmenting the pivot derivative or using the first nonzero H1 form, as applicable. Fork checkpoint: `casas-alvero20-multiplicity10-certificate` at `0b164ca56`.
 - **Scope:** Eight multiplicity-seven masks remain (three m=4 plus five higher); multiplicities <=6 also remain. Not Lean-verified, independent-certified, or Ready.
+
+### Degree 20, multiplicity seven: all four m=4 masks
+
+- **Author argument and exact computation; independent audit still needed.** In addition to 2255, masks 367, 1455 and 3183 now have author exclusions in all charts. The last repeat-root tests cover 118, 339 and 863 actual alias or split layouts, respectively, up to residual Frobenius where appropriate. The normalized systems include divided differences on split placements. The regular exterior charts use polynomial gcd/resultant projections and exact full-rank lifts of remaining layouts, with the exceptional simple low pivots resolved separately. Fork checkpoint: `casas-alvero20-multiplicity10-certificate` at `c68f3b79a`.
+- **Still open:** Five of the initial 226 multiplicity-seven masks (798/799/2207 at m=5, 575 at m=6 and 895 at m=7), plus multiplicities <=6. No independently verified certificate, no Lean proof, and no Ready submission.
