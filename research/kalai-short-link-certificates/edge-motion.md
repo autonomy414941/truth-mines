@@ -838,3 +838,82 @@ placement. This removes the canceled six-event motion against
 a triangle-free side, together with the earlier elimination of
 its six-event anchored motion. Four-event anchored motions
 and their global incidence remain.
+
+### Global residual shape in the asymmetric quartic case
+
+Keep maximum degree four on both sides and suppose H' is
+triangle-free. By the finite checks, all old tainted partner
+edges have the anchored four-event form. Every reverse tainted
+partner edge f occurs as the image tag of some old tag s.
+Such an s cannot be stable, because then the entire true link
+would carry to the true link of f, making f stable. Therefore s
+is an anchored four-event edge. In its old image sequence the
+only two reverse partner images are its opposite flip spokes,
+so f is one of these spokes. In particular every reverse
+tainted edge has five or six events (the inverse spoke cannot
+have an anchor, including the universally anchored four-event
+case).
+
+More generally a pair P in a stationary gap in the reverse
+word of f is an old partner edge if and only if the gap has
+odd tag parity. In the nontrivial direction, P is tainted
+as an old partner edge at either flanking event. Its forward
+stationary gap with image f is exactly the same dual path:
+the interior has the two same edge images in both directions,
+and the end crossings taint them both. Thus the corresponding
+old four-event motion has its flip at this gap, proving odd
+parity. Odd parity in the reverse word directly provides an
+old partner tag. This also shows that each such odd gap
+corresponds to one old anchored edge using f as a spoke.
+
+Let J be the subgraph of tainted edges of H'. Every edge
+uses either two or three taint events centered at each
+endpoint, with at least one three-count endpoint. At a vertex
+of J, a wedge of two reverse partner edges can contribute at
+most one event centered there: there is only one triangle
+with the three vertices, and triangle-freeness precludes
+the opposite tag. Thus J has maximum degree at most three,
+since four incident dirty edges would need at least eight
+wedges among only six. If J-degree is three, all counts
+are two. If J-degree is two, at most one count can be three:
+among four partners only five wedges involve one of the
+two tainted edges. At J-degree one the three-count condition
+can occur at most once. Consequently each vertex is a
+three-count endpoint of at most one dirty edge, and vertices
+of J-degree three are never such endpoints.
+
+For a component of J with n vertices, q edges, b trivalent
+vertices and r six-event edges, counting these endpoint
+charges gives q+r <= n-b. In a connected component q is
+at least n-1. Therefore the possibilities are paths,
+simple cycles, or a tree with one trivalent vertex and
+three leaves. A six-event edge is possible only in a path
+and at most once there. On a cycle every edge has five
+events and every vertex is the three-count endpoint of
+exactly one incident edge. At a vertex z of this cycle,
+the odd gaps of each incident reverse edge with forward
+anchor z are in bijection with the old anchored edges
+using those two spokes: there are only two dirty edges
+at z. The two incident edges therefore each have the same
+number t(z) of these odd gaps. But one of the incident
+edges already has three events centered at z, giving only
+two at its opposite endpoint. Each gap anchored at z must
+sit between two events centered at that opposite endpoint
+and there can be at most one such gap. Thus t(z) is 0 or 1.
+Every five-event reverse word has odd tag parity, so for each
+cycle edge zw we obtain t(z)+t(w)=1. Cycle components are
+therefore even, with alternating anchored positions. This
+does not exclude paths, even cycles, or tripods globally.
+
+Finally the old four-event motion squares with any fixed
+anchor z are linearly independent in the link of z.
+Their target event faces all contain z; a linear combination
+of them with zero boundary must be zero, since the edge
+opposite z in any one face is in no other face containing
+z. In a selected old motion, at least one event face is
+private among all tainted old partner edges: a nonprivate
+event would require all three old edges to be partners,
+but there are at most three old common neighbors of the
+endpoints and four distinct event third vertices. Therefore
+even the zero combination of those face sets is impossible
+unless it uses no motion square.
