@@ -343,4 +343,7 @@ Nine-edge update (e6a8b6011): type 238 is excluded by author proof. Equal-phase 
 
 Nine-edge update (33fe3342e): author arguments exclude 760 (triangle + attached chain), 633 (triangle + two-wing star), and 685 (triangle + dyad + free body). Connected fixed bars synchronize divergent-centre poles; bounded-centre chain/star regimes use a three-positive-coefficient obstruction, with the real polynomial evaluation/sign portions checked by Lean, not the full graph or analytic proof. The exact inventory now has 16 of 21 types excluded. Remaining masks are 655,693,700,922,1880. Independent audit and all-mass finiteness are absent.
 
+
+Nine-edge hinge closure (8cc50d7d6): 655 is excluded. For finite R, the limiting real four-body frame has zero centre; if both fixed force derivatives vanish in the inertia tangent, the two collinear endpoint equations have incompatible signs. Otherwise the weak-column error forces R's displacement too small to absorb the other column half-order force. The unbounded R is ruled out by the three-pole obstruction. Now 17/21 nine-edge types excluded; remaining 693,700,922,1880, which have no fixed triangle. Independent review pending.
+
 Status: open
