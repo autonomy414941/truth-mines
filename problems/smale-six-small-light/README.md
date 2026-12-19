@@ -301,4 +301,7 @@ Author continuation (56000cc32): reconstructed the remaining short strongest pat
 
 Author audit continuation (643ec8438): repaired the last weak exterior triangle for sourced O3+A2 and K4+A3. The two anchor coefficients put the exterior pair in the middle of the depth path; projecting consecutive edge sums then establishes the third-side contradiction without lifting primary fine-class nonincidence. Lean checks the local arithmetic only, not the geometric reduction or full proof. Exact legacy certificate replays started sequentially; independent audit is still pending. Pure-triangle partial-contact and O3+A3 subleading force checks remain highest risk. No Ready PR; #526 unchanged.
 
+
+Interior divisorial audit: all 22 exact author replay suites completed; the final 768 collinear conic witnesses passed in a separately resumed tail after the aggregate timeout. Backup f366f171a adds Lean checks for the O3+A3 critical coefficient elimination, its slope reduction, and uniqueness of the exterior mass when the slope differs from one. This does not check the force/depth input or constitute independent review. The codimension-two normal plane need not force the exterior gradient coefficients to vanish, so the divisorial argument does not transfer to those strata.
+
 Status: open
