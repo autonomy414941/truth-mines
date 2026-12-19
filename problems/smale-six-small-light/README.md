@@ -259,4 +259,7 @@ Author continuation (5bb833ad3): ordinary-energy differentiation shows a fixed o
 
 Author continuation (d53cd4e75): reduced shared-label O3--A6--O3 to two independent triangle shape sextics and a single coupling equation, then excluded its identity on every exterior-pair scale cylinder by all 15 scale choices. The check uses complex Puiseux branches (including the order-2/3 term) without requiring physical continuation. Competing split O6+A6 and opposite-pair uniqueness between sourced four-clique branches remain open; the shared-label path as a first detector is also not solved. No independent audit or Ready PR; #526 unchanged.
 
+
+Author continuation (2b16e7878): excluded the same-depth split O6+A6 rival on generic pair-scale mass cylinders, with independent two-row and three-row arguments and complex Puiseux comparisons. For remaining clique pair ambiguity, a missing two-label cross cover forces three independent disjoint-pair scale invariances; this and possible persistent row matches in the cover case are the next obstacles. K4+A4 competitors with five-label normal remain distinct. No independent audit or Ready PR; #526 unchanged.
+
 Status: open
