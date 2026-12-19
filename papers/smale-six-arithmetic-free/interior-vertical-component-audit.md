@@ -791,3 +791,25 @@ requires at least three disjoint actual labels. Replay the complete
 5 by 5 grid check for the three remaining ordinary five-edge profiles:
 (5,11111), (122,113), (122,11111), and their transposes. Their mass
 resonances are not classified here.
+
+Of these, the (5,11111) profile is impossible. In the nonparallel
+column the projected graph is K4 minus an edge, with degree-three
+vertices P,Q and degree-two vertices X,Y. The grid replay confirms
+that P has two labels, one in each opposite-column row, whereas Q
+has one label, and X,Y lie in the row opposite Q. Along each path
+P-X-Q and P-Y-Q use w-oriented residues and normalize w_P=0,w_Q=1.
+At an intermediate vertex, u/(directed w difference) is constant
+along the path. The z differences on that path have opposite signs.
+Dividing the squared-residue identities therefore gives
+[X/(1-X)]^3=[Y/(1-Y)]^3=-(m_(P in Q's row)/m_Q)^2.
+Write the w-oriented sum over the five edges: it vanishes by the
+w endpoint balances and summing w differences along each path.
+Subtract the z-oriented zero sum: its sign choice flips only the
+two initial edges P-X,P-Y, so their residues are opposite. Their
+squared-residue formulas then give X/Y=m_X^2/m_Y^2>0.
+But X,Y are distinct images under t -> t/(1+t) of two cube roots of
+one negative real number (t=-1 cannot give a finite intermediate
+coordinate). One is real and the other nonreal, or the two are
+nonreal conjugates. Neither pair can have a positive real ratio.
+The remaining pure-ordinary five-edge profiles are (122,113) and
+(122,11111), with transposes.
