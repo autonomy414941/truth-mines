@@ -1541,3 +1541,125 @@ Adding yields G+G' <= 102(B+B'), and the stated result.
 The comparison still need not have bounded partner degree
 or large regions of stable tags, so this is an obstruction,
 not unrestricted reconstruction.
+
+## Dirty partner cycles from a vertex motion boundary
+
+**Hand proof, independent review pending.** Let K be a connected
+closed combinatorial 3-manifold with H_2(K;F_2)=0, and let
+K' be any closed combinatorial 3-manifold with an identified
+facet-ridge graph. In particular K can be a 3-sphere; K' need
+not be one. For every reverse vertex w moved by the comparison,
+the old tainted-partner graph contains the nonzero cycle
+d D_w, where D_w is the set of old triangles at which the
+reverse comparison moves w. Thus a forest of old tainted
+partner edges suffices for uniqueness, with no degree, girth,
+prime, or orientability assumptions. This supplies a shorter
+ending to the subcubic matching proof and to the asymmetric
+quartic case once its triangle-free dirty graph is a forest.
+
+To prove the support assertion, take an old primal edge uv and
+traverse its true dual link. At each matched tetrahedron take
+the sum in F_2 of the indicators that its old u- and v-corners
+have target label w. This sum returns to its starting value.
+
+If uv is not an old partner edge, at an event face containing
+uv there cannot be a 3-cycle (all pairs of its old triangle
+would then be partners). A nontrivial swap is not tagged uv,
+so it moves exactly one member of the pair uv and the third
+vertex of that triangle. The sum of indicators changes precisely
+when the reverse swap moves w, since exactly one of the two
+swapped corners is counted. Therefore the parity of D_w at uv
+is zero. If uv is an untainted old partner edge, every changed
+face containing it is tagged uv by a swap: any other swap or
+a 3-cycle would taint it. Its image pair is fixed over the
+whole link, and the number of swaps is even because the two
+named corners return to their positions. Thus again the
+coefficient of d D_w is zero. The boundary is supported on
+the old tainted-partner edges and is a cycle by d^2=0.
+
+That boundary cannot vanish. If it did, H_2(K;F_2)=0 would
+make D_w a tetrahedron-chain boundary, namely a dual cut.
+The same cut is a tetrahedron-chain boundary in K', without
+any homology condition on K'. But the corresponding nonempty
+set of reverse triangles all contain w, and the edge opposite
+w in each triangle belongs to no other triangle in that set.
+Its reverse boundary is therefore nonzero, a contradiction.
+If the old dirty graph is a forest, it has no nonzero cycle
+vector, forcing equality of transports.
+
+### One short edge per ridge suffices
+
+If every old triangle has a primal edge whose true link has at
+most five facets, then every dual edge lies on an induced
+cycle of length three, four, or five. Each such cycle is
+intrinsically a true edge link in either reconstruction, by
+the small induced cycle lemma for manifolds with spherical
+vertex links. At its ridge, its turn fixes the corner
+opposite that primal edge. Consequently any changed triangle
+uses a swap of the two endpoints of a short-link edge as its
+tag (two different short links would fix both). Each such
+edge is stable across its entire true link because that link
+cycle agrees in the two complexes. All partner edges are
+therefore stable. The preceding boundary contradiction proves
+uniqueness. This strengthens the simpler sufficient condition
+that two short links cover each triangle. In graph language
+the hypothesis is coverage of every dual edge by induced
+cycles of length three, four, or five, and the homology
+condition concerns only the known reconstruction.
+
+### Allowing a cactus of all-long triangles
+
+Call an old primal edge short if its true link length is at
+most five; call a shared triangle all-long if none of its
+edges is short. Suppose the union of the 1-skeleta of all-long
+triangles is a graph in which these triangles have disjoint
+edge sets and their triangle boundaries span its cycle space
+over F_2. Equivalently its only simple cycles are just these
+triangles: it may have arbitrarily many of them connected
+at vertices in a cactus. Then the same uniqueness conclusion
+holds under the old homology condition.
+
+A long partner edge can only first arise at an all-long
+triangle: a changed non-all-long triangle is a short swap.
+An old long partner edge therefore has a unique face
+where it can be a tag. Every boundary d D_w above is
+supported on the union of the all-long triangles, and on
+each triangle block its coefficients must be either all zero
+or all one by the cycle-space assumption.
+
+If an all-long triangle changes by a swap, just its tag
+edge can be a long partner among its three edges. That
+edge is tainted: it is tagged once at its unique all-long
+face, whereas a stable partner would be tagged an even
+number of times around its entire link. For either endpoint
+w of its reverse tag, the coefficient of d D_w at this
+old edge is one. Indeed for any other swap along its link,
+the two-endpoint indicator sum telescopes as above; only
+its unique own-tag swap is missed by that sum, since
+both endpoints move inside the pair. No even event can
+occur there other than its unique all-long face, and that
+face is a swap. This one nonzero coordinate in the block
+is impossible.
+
+If instead an all-long triangle changes by a 3-cycle,
+all three edges are tainted. For each edge, at its unique
+even event let the pivot be the common vertex of its
+two target image pairs before and after the crossing.
+At other faces along that edge only swaps of a different
+tag occur, still captured by the two-endpoint indicator sum.
+At the even event all three target vertices move, but the
+indicator sum changes only for the two nonpivot vertices
+in the symmetric difference of its two image pairs.
+Thus the coefficient of d D_w at this edge is one
+exactly when w is its pivot. The three pivots for the
+three old edges of an even triangle are distinct: a cyclic
+permutation sends the three pairs around the three sides
+of the target triangle, with different pairwise intersections.
+Taking w to be one of those pivots gives one nonzero
+coordinate in the block, again impossible. Hence no
+all-long triangle changes and all remaining tags are short
+and stable, proving reconstruction.
+
+Neither sufficient condition is known to hold in all
+combinatorial 3-spheres. Examples with many long links have
+interacting all-long triangles outside these conditions.
