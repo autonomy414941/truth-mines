@@ -75,3 +75,14 @@ conditions. None of the five has reflected argument 0 or 1. The
 surviving c residues give no b layout, with no extension exceptions.
 Together with the earlier strata this completes mask 799 in the
 author-side cover, not an independent certificate audit.
+
+### Coefficient-ring correction
+The older integer-uniformizer quadratic probes compared different
+digit positions directly; native digits are relative to a mixed
+p-power and uniformizer basis and such comparisons can be mis-scaled.
+The two `quadratic_exact` scripts supersede those probes: they work
+in the square-root uniformizer and evaluate the linear correction,
+quadratic correction and first forcing at the same digit in each
+row. Their conclusions remain inconsistent, now with decisive
+cokernel entries 4 and 7 respectively. The older residual values
+must not be used.
