@@ -485,3 +485,76 @@ sums are zero, the solitary residue would have to vanish. Hence the fourth
 is impossible regardless of the masses. This proves the strongest four
 ordinary edges cannot occur at a generic point of a mass divisor. It does
 not exclude larger or mixed strongest supports.
+
+### Reverse mixed five: three ordinary and two auxiliary strongest edges
+
+As for the other five-edge mixed case, each type has a single depth pair.
+The shared column can be called z. The auxiliary-only w force balance
+places the two auxiliary labels in one nonzero w subclass at depth b_a;
+call their common leading value W. Their opposite residues put their z
+values at A,B with m_A A + m_B B = 0. The ordinary z graph supplies
+nonzero defects at three distinct source subclasses: A, B, and the
+origin, all in one z coarse class. No ordinary edge can lie outside that
+class, since outside needs at least two edges to balance and at least two
+are needed to meet the three sources. The exclusive ordinary w graph has
+minimum degree two and only three edges, hence is connected in one w
+coarse class at depth b_o>b_a. Again the selected ordinary graph is the
+complete nonattacking-cell graph on its occupied cells. There are at most
+four z rows: the three source rows consume at least one incidence each,
+and every additional row at least two. The mixed replay checks the only
+(z degrees,w degrees) are (222,33), (1113,33), (222,222), with,
+respectively, four, four, and three ordinary labels.
+
+In the star (1113,33) every leaf must be a source, so its central row
+is a nonzero fourth subclass. No extra auxiliary pole at that centre
+implies w has depth strictly greater than b_a there and hence throughout
+the ordinary coarse class. The four ordinary labels and two auxiliary
+labels exhaust all six; the w centre of mass cannot vanish, because
+the leading term from the auxiliary labels is W times their positive
+mass sum.
+
+With two ordinary w subclasses (222,33), if the ordinary coarse class
+has w depth greater than b_a the same four-plus-two centre-of-mass
+contradiction applies. Lesser depth is impossible at any far z row by
+maximality. At exact depth b_a the two far ordinary rows must be the two
+auxiliary labels and singleton rows, so the origin row contains the other
+two ordinary labels O0,O1. Write z_A=a,z_B=-b in common real units; then
+a/b=m_B/m_A. Orient all ordinary edges from the w subclass of O0 to that
+of O1, and choose A in the column of O1. The three oriented z differences
+have one sign. Therefore the three residues are positive multiples of
+three cube-root directions up to one common factor; to sum to zero they
+must have equal modulus. In terms of ordinary edge mass products M this
+requires M_O0A^2/a=M_BO1^2/b=M_AB^2/(a+b). Thus
+m_O0^2=m_B^3/(m_A+m_B) and m_O1^2=m_A^3/(m_A+m_B). Independent
+variation of the two origin masses in unnormalized space shows this is
+codimension two.
+
+For the last profile (222,222) the literal ordinary graph is a
+triangle. If ordinary w depth exceeds b_a the ordinary and auxiliary
+labels are disjoint. The sixth label must cancel the leading w moment,
+and have z depth greater than a to avoid another strongest auxiliary
+edge. The z centre of mass, minus the auxiliary residue equation,
+forces m_(ordinary A) m_(aux B)=m_(ordinary B) m_(aux A). The generic
+normal in log masses on this quadric is supported on those four labels,
+but the ordinary origin label has nonzero log-gradient residue:
+its incident sum equals minus the opposite ordinary edge's residue.
+This contradicts the normal condition.
+
+Otherwise ordinary w depth equals b_a, and both far ordinary labels
+are the auxiliary labels. Orient the ordinary edges along the z triangle;
+the w cycle gives three sign comparisons. Since sum(u)=sum(eps*u)=0,
+a sign of multiplicity one is impossible. Hence u_i^3 z_i / M_i^2
+is constant. In common real z units the directed differences have two
+of one sign and one of the other. Three nonzero real signed multiples
+of cube-root directions, with that sign pattern, cannot sum to zero
+unless all three directions coincide: two directions leave a singleton,
+and three directions would require all coefficients equal with the same
+sign. After one common complex rescaling, each u_i/z_i is therefore
+positive. The ordinary z force defects at the two extremal z subclasses
+have opposite signs, whereas the auxiliary defects there have the same
+direction (W times a positive mass). They cannot both cancel.
+
+Consequently the mixed with five strongest edges cannot be present at a
+generic point of a vertical mass divisor. At six strongest edges genuine
+mixed depth cycles and other profiles become possible; none of the
+above proves their exclusion.

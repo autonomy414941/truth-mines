@@ -41,3 +41,30 @@ assert.deepEqual(counts, {"4-112":144,"4-1111":36,"22-22":144,
   "112-112":576,"112-4":144,"1111-4":36});
 assert.deepEqual(triangleSigns, {"1":288,"3":288});
 console.log(JSON.stringify({counts, triangleSigns}));
+
+// Shared z column may have singleton rows, but every such row must be
+// one of 3 auxiliary source rows. The exclusive w column has no singleton.
+const mixed = {};
+for (const C of [2,3]) for (let mask = 1; mask < 1 << (4*C); ++mask) {
+  const v = Array.from({length:4*C},(_,i)=>[Math.floor(i/C),i%C])
+    .filter((_,i)=>mask & (1<<i));
+  if (v.length > 6) continue;
+  const e = [];
+  for (let a=0;a<v.length;++a) for (let b=a+1;b<v.length;++b)
+    if (v[a][0]!==v[b][0] && v[a][1]!==v[b][1]) e.push([a,b]);
+  if (e.length!==3 || new Set(e.flat()).size!==v.length) continue;
+  const d=[0,1].map(j=>{
+    const deg={};
+    for (const [a,b] of e) for (const i of [v[a][j],v[b][j]])
+      deg[i]=(deg[i]??0)+1;
+    return Object.values(deg).sort();
+  });
+  if (d[0].length<3 || d[0].filter(x=>x===1).length>3 ||
+      d[1].length!==C || d[1][0]<2) continue;
+  const k=d.map(a=>a.join("")).join("-");
+  const expectedVertices={"222-33":4,"1113-33":4,"222-222":3};
+  assert.equal(v.length,expectedVertices[k]);
+  mixed[k]=(mixed[k]??0)+1;
+}
+assert.deepEqual(mixed,{"222-33":24,"1113-33":8,"222-222":24});
+console.log(JSON.stringify({mixed}));
