@@ -1205,3 +1205,129 @@ The next necessary alternatives for a second pole are therefore
 a pure ordinary K5 or K6, or a mixed support of at least eight.
 This is an author argument about one class of candidate vertical
 mass divisors, not an independent review of the boundary problem.
+
+## Eight-edge mixed partners
+
+In fact an ordinary group of exactly two is impossible even at an
+internal depth vertex: in either column the two edges cannot lie
+in different coarse classes, since the auxiliary sources, if
+present, both lie in the origin's coarse class and a coarse class
+containing one ordinary edge with no source cannot balance. Thus
+both endpoints of all its edges lie in one pair of coarse classes,
+where two is not a clique count.
+
+First suppose mixed support eight consists of two groups. For
+(ordinary,auxiliary) sizes (2,6), (4,4), and (5,3), the exclusive
+ordinary w column has one coarse class (a disconnected four or five
+requires at least seven literal labels). The two groups overlap:
+ordinary label lower bounds provided by the edge counts suffice.
+This fixes the ordinary w depth at the auxiliary value b_a, so
+every ordinary label has z depth at least a to avoid a stronger
+auxiliary pole. The ordinary graph would be complete, impossible
+with these sizes.
+
+For (6,2), one ordinary coarse w class with overlap forces a
+literal K4 as above. Its distinct z rows need at least three far
+auxiliary labels, not two. Without overlap the six ordinary
+edges must already be the complete graph on the four remaining
+labels; it needs the origin z coarse class to meet the nonzero
+sources of the auxiliary pair. Its w depth exceeds b_a (at least
+one endpoint is far in z), and the w centre of mass cannot cancel
+the two auxiliary labels' common w coefficient. If the ordinary
+w projection splits, it is two disjoint literal triangles,
+using all six labels, with at least one of them containing an
+auxiliary label. That triangle has ordinary w leading value
+equal to the common auxiliary one, so its z values lie in the
+origin coarse class and at least two are far. Hence it contains
+both auxiliary labels. If the other triangle lies in the same
+z coarse class, its far rows and the lack of any extra auxiliary
+label force its w depth to exceed b_a; again the w centre of mass
+cannot vanish. Otherwise the other triangle is source-free in
+both columns and requires the incompatible three-edge resonance.
+
+For (3,5), the exclusive ordinary w class is unique, and its
+overlap with the five auxiliary labels fixes the w leading
+value, so the ordinary graph is a literal triangle and far z
+rows in it are auxiliary. The exclusive auxiliary w column has
+either one far subclass or two, of sizes two and three. One
+subclass forces the origin source nonzero and all far sources
+of common direction. Thus the ordinary triangle has the origin
+and two far z values on opposite real rays; its ordinary extreme
+defects have opposite directions, impossible to cancel the two
+same-direction sources. Now let the auxiliary groups have w
+values W and V, with W belonging to the ordinary triangle.
+
+If the ordinary triangle contains the origin row and the two far
+rows A,B, it uses exactly two auxiliary labels. If neither aux
+group has any other far row, both auxiliary moments force the
+two combined far sources positively proportional (or both zero).
+The nonzero case contradicts the triangle extreme defects; for
+zero the triangle is source-free and has an incompatible
+three-edge resonance. If a new far row occurs, its source must
+cancel between the two groups, so the W group has three labels
+at A,B,H and the V group has two at H and, say, A. Denote their
+masses a,b,h and h',a', and the ordinary origin mass o. The
+six labels are exhausted. New-row cancellation gives V/W=-h/h';
+the w centre of mass gives ha'/h'=a+b+o. Both auxiliary z
+moments then give B/A=1+o/b. In real units the ordinary extremes
+are now the origin and B, whose net auxiliary sources are
+proportional to Wo and Wb. They have the same direction, unlike
+the ordinary extreme defects.
+
+If the triangle does not contain the origin row, all three of
+its labels are the W group's auxiliary labels at distinct far
+rows. The V pair must use two of those rows, since its distinct
+values at a new row would give an unmatched source. The V pair's
+positive masses put its two values on opposite real rays, and the
+W group's moment puts the third value on that real line too.
+The vanishing origin source means that the three far sources
+have zero total; the auxiliary residue sum also makes their
+z-weighted total zero. They are not all zero because the third
+row belongs to W only. On three distinct real coordinates the
+nonzero common-phase weights with zero total and first moment
+have equal signs at their two extremes. The ordinary extreme
+defects have opposite directions. This excludes (3,5).
+
+For three or more groups, the only size partitions are
+(2,2,4), (2,3,3), or (2,2,2,2). Ordinary groups of size two
+are impossible; isolated ordinary size three and isolated
+auxiliary size two or three are already excluded over the
+auxiliary divisor. The four-size-two profile therefore cannot
+be mixed. A disconnected three-group profile has one of the
+excluded isolated groups, or an isolated size-four group
+and a two-by-two component, which would need an ordinary
+size-two group or two consecutive auxiliary groups. These are
+impossible. The remaining connected paths are either A--O--A
+or O3--A2--O3. In A--O--A both auxiliary endpoints have
+size two or three, generating three sources each in the
+ordinary shared columns. The same small-size argument as
+before puts the ordinary labels in both origin coarse classes,
+so four ordinary edges are impossible. With three ordinary
+edges the two auxiliary groups and ordinary triangle have
+disjoint labels (by the depths separated by 3 gamma), exceeding
+six.
+
+For O3--A2--O3, if a shared column has zero auxiliary
+force defects its ordinary group is a source-free triangle
+requiring the incompatible three-edge resonance. Otherwise
+each shared column has three sources (origin and both far
+subclasses): the two auxiliary labels have distinct leading
+coefficients in both coordinates. Each adjacent ordinary
+triangle uses those three shared classes. If it contained an
+auxiliary label, all its endpoints would share that label's
+nonzero leading value in its exclusive column. Both far
+ordinary labels would then be auxiliary, impossible because
+the auxiliary leading values in the exclusive coordinate
+are distinct. Thus both ordinary triangles avoid both
+auxiliary labels. The triangles share at most one label:
+the exclusive coarse class of one fixes a leading value at
+the other triangle's less-deep shared coordinate, where that
+other triangle occupies three distinct subclasses. Hence
+there are at least five ordinary labels plus two auxiliary
+labels, again impossible.
+
+At a generic mass divisor supporting a purely auxiliary pole,
+a necessary further pole is now either a pure ordinary K5 or
+K6, or mixed with at least nine strongest edges. The above
+is not a classification of such higher supports and relies on
+the existence of the initial purely auxiliary pole.
