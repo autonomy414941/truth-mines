@@ -653,3 +653,222 @@ that detection at the required other point.
 Mass divisors with no pure ordinary triangle
 pole, and lower-dimensional mass exceptions,
 are not addressed by this proof candidate.
+
+## Eliminating the last positive-order partner
+
+The nonzero-normal sourced K4+A3 with T inside the
+clique can also be excluded. In the earlier sourced-K4
+notation use the appropriate N_i from the three-mass
+resonance, with the fourth entry zero. The far z ratios
+are (1,t,r), where r=-(a+b*t)/c, and the scale is
+L/D with L=2*(N_A+N_B*t+N_C*r) and
+D=3*(a+b*t^2+c*r^2). L is not identically zero (the
+far N-vector cannot be proportional to the positive
+far-mass vector), and L and D are relatively prime
+for generic positive masses because a real root of
+the real affine L has D>0. The usual cubic Sylvester
+resultants R_i in p have degree at most 69 and carry
+the universal H^9 factor with H=D*(t-r), as in the
+auxiliary-divisor certificate. No admissible t annuls L.
+
+There is an additional universal boundary factor.
+At L=0 the normalized coordinate values on T
+satisfy both the T normal moment and the triad's
+mass resonance. They are the source-free triangle's
+affine ratios, so the residues equal to -N_i on
+its opposite edges and zero on edges off T
+have all exclusive w force cubics zero. Their row
+sums are the degree sums N_i there and the
+origin z-force equation cleared of the L scale is
+satisfied. This gives a common p-value and hence
+L divides each resultant. If the origin label
+does not lie in T, N_0=0. In that case substitution
+p=L*x makes its three incident residue numerators
+divisible by L. Thus the origin w force is divisible
+by L^3, while each of the other w force rows is
+divisible by L (at L=0 the supported triad has
+the same three source-free residues regardless
+of x). The degree-three resultant acquires
+L^9 from the variable substitution, and contains
+L^12 by the polynomial factors. Hence the true
+resultant has factor L^3. These are factors
+in the universal mass function field, coprime
+to H at generic masses.
+
+The updated exact replay verifies all twelve sign
+and support choices over F_1009 with the accepted
+resonance parameterization. After dividing by H^9
+and, respectively, L or L^3, the first polynomial
+has the applicable full degree 41 or 39 and the
+gcd of the three reduced resultants is one.
+Quotient rank and the proved degree bounds give
+generic coprimeness over the mass field. Thus the
+positive-maximum-order conclusion is now stronger:
+every pole with a positive strongest order on
+this putative divisor is the original literal
+ordinary triangle on T, with no auxiliary or
+other ordinary term of that maximum order. This
+does not yet imply that the pole of a distance
+r_ij, as opposed to its zero, occurs at positive
+maximum order. The maximum-zero issue above
+remains relevant to that attempted shortcut.
+
+## New global bridge through exterior collisions
+
+It is unnecessary to classify every pole of
+distance infinity. Instead, it suffices to rule out
+zeros of all exterior distances at the pure T
+poles just classified. Here exterior means at
+least one endpoint outside T. A nonconstant
+exterior distance must have a zero on the complete
+curve; that necessarily gives positive maximum
+order and hence occurs at a pure T pole, at
+strictly smaller order than the three T zeros.
+If no exterior distance has such a secondary
+zero, all exterior distances are constant.
+The distances to any two exterior anchors
+(including their nonzero mutual distance) then
+fix the remaining positions up to finitely many
+choices in the rotation slice. That is the
+required contradiction to a physical curve.
+
+### Both-coordinate-separated local contraction
+
+One secondary regime can be excluded by the
+composite-valuation argument of Liu--Liu,
+sections 3.1--3.3,
+https://arxiv.org/html/2612.21783v1#S3.SS1 .
+At a pure T pole take its common internal
+ordinary coordinate depths (a,b) and let
+(z_C,w_C) be the mass-weighted centre of T.
+Assume for each exterior label j that
+v_0(z_j-z_C)<a and v_0(w_j-w_C)<b.
+Then the three exterior differences to T in
+each coordinate share the same leading term as
+the corresponding difference to C. Signed
+exterior distances share it up to signs:
+after choosing a square root r_Cj in a finite
+cover, each r_ij/r_Cj for i in T tends to
++1 or -1. Thus, at leading primary order,
+the cross potential weight between C and j
+is kappa_j*m_j/r_Cj with
+kappa_j=sum_(i in T) eps_ij*m_i.
+These signed subset sums are nonzero and
+units for the generic three-mass resonance:
+none is identically zero in the two free
+inverse-square-root mass parameters.
+When the equations at the three T labels
+are added, their interior force terms cancel
+exactly. The combined auxiliary term is
+the mass of T times its centroid coordinate
+(so the contracted auxiliary weight is
+-M_T*z_C*w_C). The outside equations and
+the aggregated T equation have the same
+signed coefficients on their cross edges.
+The errors on each cross term in either
+column have strictly higher primary
+valuation than its contracted term.
+The conclusion concerns these leading
+balances only: the contracted object is
+not asserted to be a new exact physical
+central configuration.
+
+Use now the composite valuation with the
+three outside masses independent and
+positive basis valuations and the T mass
+field assigned valuation zero. Suppose
+that the maximum order gamma_e of the
+contracted weights has positive first
+coordinate, as would hold at any exterior
+distance zero. Apply the subclass force
+sums to the contracted equations. The
+strictly higher primary errors do not
+contribute after multiplying by the
+normalizing factor and the subclass
+depth factor (for edges crossing a
+subclass the depth is at most that
+subclass depth). Thus the usual depth
+graph circulation holds for the selected
+contracted weights. Its degree sums
+are those of Liu--Liu Lemma 2 with
+one distinguished unit C and three
+independent mass entries: every kappa_j
+is a unit, and the ordinary formulas
+a+b=2*gamma_e+2*d_i+2*d_j are unchanged.
+
+At every simple cycle the primary depths
+force equal sign counts of ordinary edges
+and equal sign counts of auxiliary edges.
+In the mass entry of a free label, a
+selected auxiliary edge contributes odd
+parity whereas ordinary incident edges
+contribute even parity. Therefore none
+of the three free auxiliaries can lie
+on a simple cycle. The one unit auxiliary
+cannot lie alone in a cycle because of
+the equal sign counts. Finally an ordinary-
+only cycle is impossible by Liu--Liu's
+least free label argument: two consecutive
+opposite occurrences of its incident
+ordinary edges in the cycle, after
+truncating the lexicographic coordinates
+through this mass, have equal projected
+z and w depths. The connecting third
+side, whose two labelling masses have
+zero projected valuations, would have
+strictly larger projected ordinary
+weight. (There must be a free label, as
+we have only one unit.) Thus there are no
+cycles, contrary to the nonzero circulation.
+This establishes no positive exterior
+maximum in the both-coordinate-separated
+regime, and in particular no exterior
+distance zero there. It does not apply
+when even one exterior label resolves
+the T cluster in a coordinate at the
+secondary pole.
+
+### A one-column contact filter
+
+As a separate necessary check, suppose one outside
+label resolves the T shape in z and is coarser in
+w, with its three T-edge terms supplying alone both
+the leading singular part of its fixed log-mass
+gradient and its dominant w-force. In coordinates
+z_T=(0,1,x_2/(x_1+x_2)), if its z limit is distinct
+from these three sites, the two cancellations are
+
+    V(zeta)=sum_i eps_i*m_i/sqrt(zeta-z_i)=0,
+    V'(zeta)=0.
+
+The w differences share one leading value, so the
+cube-root force signs are the same signs as in
+the inverse-distance potential, giving the
+derivative condition. This is only a filter under
+the stated dominance assumptions, not an
+exhaustion of the partial-contact cases.
+Set B_i=m_i^2*(zeta-z_j)*(zeta-z_k), where j,k
+are the other two indices. The quartic
+P=sum B_i^2-2*sum_(i<j) B_i*B_j must have a
+repeated root: clearing the square roots, their
+three signed terms give precisely its four
+signed-sum factors up to common denominators,
+one factor zero there and its derivative zero.
+At the positive resonance specialization
+x=(1,2,3) an integer normalization of P is
+
+    1432417*t^4 - 5003180*t^3 + 6436516*t^2
+                  - 3611520*t + 746496.
+
+Its rational gcd with its derivative is one,
+so a repeated root is not a generic identity on
+the triangle mass surface. This rules out the
+single-label, single-column contact regime with
+the stated dominance, but not coupled external
+labels or a contact at a T site itself.
+
+The remaining proof obligation for this branch is to
+handle partial contacts and coupled weak exterior
+zeros at the same pure triangle pole, or supply a
+different global bridge. Neither this note nor the
+auxiliary closure proves full six-body finiteness.

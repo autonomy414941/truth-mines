@@ -90,6 +90,29 @@ def split_six_aux(neg,seed,base):
  q=[m[3+i]**3*Z[i]**3*(Z[j]-Z[l])*inv((m[3+j]*m[3+l])**2)%P for i,j,l in [(0,1,2),(1,2,0),(2,0,1)]]
  return F.degree(), len(set(q))!=1
 
+def three_aux_clique(T,neg,base,seed):
+ R,p,t=ring('p,t',GF(P))
+ m=base[:];N=[0]*4
+ plus=sorted(set(T)-{neg})
+ for j,x in zip(plus+[neg],list(seed)+[-sum(seed)]):
+  m[j]=inv(x*x);N[j]=x
+ m0,a,b,c=m
+ r=-(a+b*t)*inv(c); z=[0,1,t,r]
+ D=3*(a+b*t*t+c*r*r);L=2*(N[1]+N[2]*t+N[3]*r);H=D*(t-r)
+ P0=p*H
+ Q0=N[0]*t*D-(a+b+c)*t*r*L-p*t*D*(1-r)
+ G=[(N[i]*D-m[i]*z[i]*L*inv(2))*(t-r) for i in range(4)]
+ edges=[(0,1,P0),(0,2,Q0),(0,3,G[0]-P0-Q0),(1,2,-G[3]-P0-Q0),(1,3,G[1]+G[3]+Q0),(2,3,G[2]+G[3]+P0)]
+ F=[R.zero]*4
+ for i,j,U in edges:
+  W=U**3*(z[i]-z[j])*inv((m[i]*m[j])**2);F[i]+=W;F[j]-=W
+ assert all(f.degree(p)==3 for f in F)
+ H0=H.drop(p)
+ e=1 if 0 in T else 3
+ res=[F[0].resultant(f).exquo(H0**9*L.drop(p)**e) for f in F[1:]]
+ G=res[0].gcd(res[1]).gcd(res[2])
+ return all(f.degree()==42-e for f in res),G.degree()
+
 def main():
     counts=[]
     n=0
@@ -107,8 +130,12 @@ def main():
     for neg in range(3):
         assert split_six_aux(neg,[2,3],[7,11,13])==(0,True)
     counts.append(3)
-    assert counts==[30,18,3]
-    print("F_1009: 30 six-aux paths, 18 sourced K4 patterns, and 3 split-clique patterns")
+    for T in combinations(range(4),3):
+        for neg in T:
+            assert three_aux_clique(T,neg,[2,3,5,7],[2,3])==(True,0)
+    counts.append(12)
+    assert counts==[30,18,3,12]
+    print("F_1009: 30 six-aux paths, 18 sourced K4 patterns, 3 split-clique patterns, and 12 sourced-three-aux K4 patterns")
 
 
 if __name__=="__main__":
