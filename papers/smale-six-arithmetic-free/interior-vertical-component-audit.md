@@ -3077,3 +3077,241 @@ ordinary group. This proves the conditional
 exclusion through mixed support size twelve.
 Pure ordinary K5/K6 and mixed size at least
 thirteen remain unresolved.
+
+## Mixed thirteen
+
+Two groups would require ordinary size 7 through 11. The
+exclusive coarse class is common (with at least two
+ordinary edges per class a split cannot yield seven
+or more edges). The overlap with auxiliary labels
+forces a common shared origin coarse class. Counts
+7,8,9,11 are not clique counts, and a K5 would need
+at least four far aux labels, not three.
+
+For a connected A--O--A path, the ordinary group has
+at least seven edges, and one auxiliary end is small
+(total at most six). In its shared coordinate the three
+nonzero source rows need at least two ordinary edges
+in the origin coarse class, so a split would partition
+the six available labels into at most two groups of
+three (or more if an outside pair needs four labels).
+There would then be at most six edges. Consequently
+all ordinary labels are in the origin coarse class
+in that column and have higher depth than all labels
+of the remote auxiliary end. At least five ordinary
+labels plus at least two remote auxiliaries exceed six.
+
+For O--A--O, ordinary size four, five, seven or eight
+at an endpoint is excluded by the preceding endpoint
+arguments (exclusive class common and overlap, except
+potential disjoint O4/O5 with A2, handled by its three
+source rows). In particular a five-edge endpoint that
+splits in its shared column must use all six labels:
+any outside pair needs four, any outside triangle
+three, any outside four-edge graph at least four;
+the complementary origin class then brings the total
+to six or more. This yields overlap and a common
+leading exclusive value, so it cannot have any
+outside vertex. If its shared sources vanish the
+source-free O5 count was already impossible.
+
+Thus the only O--A--O case is O3--A4--O6. Set the aux
+depths (a,b), the left O3 at (a,b+3 gamma), and the
+right O6 at (a+3 gamma,b). O3 cannot be source-free,
+and with four aux labels it cannot have a separate
+outside two-edge coarse class in its shared z
+column (four labels disjoint from the four aux).
+It is a literal triangle and touches the aux set.
+If O6's exclusive z has a common coarse class,
+there is overlap and hence a common shared w
+origin class and a literal K4. At least three aux
+have the same nonzero leading z value Z. They
+cannot all have this value or the z source for O3
+would vanish by auxiliary residual sum. The fourth
+auxiliary E has a different leading z value R.
+O3 must support E's unmatched z source, and its
+common exclusive w value W is nonzero by overlap.
+Both z far rows in O3 can only be the auxiliary
+with value R and one with value Z in that w class;
+the remaining triangle label O lies in the origin
+row. The six labels are exactly these ordinary
+triangles' union. The K4 has its own w-origin
+label and three far labels, one shared with O3.
+Let x be the shared mass, e the mass of E and o
+the mass of O. Summing the w centre of mass over
+the six and the auxiliary z*w product sum gives
+R/Z=1+o/e. The cyclic cubic magnitude condition
+on O3's ordinary triangle at positions
+(0,1,1+o/e) gives x^2*(o+e)^4=e^3*o^3 (substitute
+ordinary masses o,x,e as in the mixed-nine L case).
+This nonidentity depends only on three freely
+variable masses on any auxiliary rank-one quadric.
+If O6 splits, its two literal triangles exhaust
+six labels, both touching the four auxiliaries.
+Each then shares a nonzero z leading value at a.
+There is no origin-row label for O3. To consist
+entirely of far labels O3 would require three
+auxiliaries with the same leading w value, but
+each O6 triangle contains distinct w subclasses
+at b, so can supply at most one. Impossible.
+
+For disconnected three groups, an isolated A4
+leaves O7+A2 as the only mixed pair not exceeding
+six aux labels; isolated A5 or A6 cannot accompany
+another auxiliary group. Isolated ordinary counts
+3,4,5,7,8 are already impossible and greater
+ones leave too few for a mixed partner. The
+remaining isolated O6 with O3+A4 is independent
+in both depths. Write (c,d) for the O6 depths,
+and (a,b-3 gamma) for the aux depths in the other
+component (assuming its triple shares z). O6
+must touch the aux set. If c<a then d>b and any
+ordinary clique with overlap inherits its
+nonzero shallow aux w value; the whole clique
+would have z depth at least a, impossible. If
+c>a, any such clique inherits the nonzero aux
+z value of depth a. For d<b-3 gamma the clique
+makes a stronger auxiliary edge, and equality
+shares a depth vertex, impossible. With
+d>b-3 gamma all labels of that clique have
+the same leading z,w values and all are aux
+in the very same depth group. In a literal
+K4 this would be all four aux with equal
+nonzero z,w values, so their residue sum
+cannot vanish. If O6 splits into two literal
+triangles exhausting six labels, both must
+touch the four aux; then all six would be aux.
+This excludes disconnected three groups.
+
+For a connected four-group path the two ordinary
+sizes and two auxiliary sizes are among
+(3,6;2,2),(4,5;2,2),(3,5;2,3),(4,4;2,3),
+(3,4;2,4),(3,4;3,3).
+Ordinary endpoints of size four or five are
+impossible by the earlier endpoint argument.
+With O3 and O6, consider first O6 as endpoint.
+Its auxiliary pair has distinct leading values
+in the exclusive O6 column because the other
+O3 shares that column and needs a nonzero
+source. Any overlap of an O6 clique with
+the pair would force a common leading value
+there and at least two aux far labels, a
+contradiction. (In a common coarse class the
+clique would be K4 and need at least three.)
+Thus O6 avoids the inner pair and uses four
+ordinary labels. The other O3, attached to the
+small terminal pair, also avoids the inner
+pair by height in that terminal shared
+origin column. The two ordinary groups then
+cannot fit in four labels, since their
+different depths allow at most one shared
+actual label. If O6 is interior, either it
+is all in the terminal shared origin coarse
+class and avoids the inner pair by height, or
+it splits in that column into two triangles
+and uses all six labels. In the latter case
+the outside triangle contains both inner aux
+labels, forcing equal leading values in that
+coordinate at the inner aux depth. The other
+O3 is then source-free. In the former case the
+other O3 avoids both inner aux labels (else
+its opposite aux pair gives a three-mass
+resonance), again too few available labels.
+
+An interior O5 with terminal small auxiliary
+has three source rows in that column. If O5
+splits there it uses all six labels, with an
+outside literal triangle containing the
+entire inner aux group: their shallower
+leading coordinate is consequently common,
+zeroing the sources for the other O3. If
+it does not split, it avoids all inner aux
+labels by height. At most four ordinary
+labels remain, insufficient for a split
+in the other column (an outside pair plus
+an inner edge needs six, an outside
+triangle plus an inner edge at least five).
+The wrong clique count follows. For interior
+O4 with terminal size at most three, its
+shared terminal column does not split (three
+sources), and the inner aux group of size
+at least three is disjoint by height. The
+only remaining O4 interior has terminal
+A4 and inner A2. All six labels are then
+auxiliary. In its terminal shared column,
+any outside unsourced ordinary coarse class
+can use only the two inner labels, too few.
+Thus all its labels are among the terminal
+four aux. Their exclusive aux column splits
+at its leading depth into one subclass or
+two pairs. Two pairs allow at most two
+ordinary edges (each ordinary edge needs
+higher depth in that column). One subclass
+has a nonzero leading value at the aux
+depth, strictly shallower than the middle
+ordinary depth. It cannot serve the
+inner aux group's origin sources in that
+column. The ordinary column is then source-free
+and cannot split 2+2 on four labels. Both
+ordinary coarse classes are common and
+four edges impossible.
+
+For disconnected four groups, two mixed
+pairs have to be O6+A2 and O3+A2 (the only
+sizes not already impossible by the
+endpoint clique/count constraints and
+the six-aux cap), and the former is excluded.
+With an isolated A4 the only possible
+remaining three groups are O3--A2--O4,
+already excluded at the O4 endpoint.
+A bigger isolated auxiliary is incompatible
+with the aux cap. With isolated O6 there
+remain A2--O3--A2, whose ordinary triangle
+avoids both aux ends by height in its two
+origin coarse classes, too many labels.
+Other isolated ordinary counts either are
+incompatible or leave insufficient support
+for any such mixture.
+
+For five groups the only possible ordinary
+and auxiliary multisets are (3,3,3;2,2) or
+(3,4;2,2,2). In a connected path of the
+first kind, place the middle ordinary
+depths at (a,b), with aux depths
+(a,b-3 gamma),(a-3 gamma,b) and the left
+endpoint ordinary depths (a+3 gamma,b-3 gamma).
+This endpoint triangle avoids its own
+aux pair by the three-mass resonance
+whenever it touches. If it touched the
+other pair its high z coarse class
+would acquire a nonzero leading value
+at a-3 gamma, and each far shared w
+vertex at b-3 gamma would produce a
+stronger auxiliary pole. Hence its three
+labels and the four auxiliary labels
+are disjoint, impossible. In the second
+multiset all six labels are auxiliary.
+The terminal shared column of the
+connected A--O--A--O--A path has a
+nonzero origin source from its terminal
+pair. That pair's shared-coordinate
+depth is strictly higher than in both
+other auxiliary groups, so none of the
+six labels can be a required origin-row
+vertex. For disconnected paths without
+isolated groups, the first multiset
+requires O3--A2--O3 plus O3--A2, and
+the second A2--O3--A2 plus O4--A2
+(or swapping O3/O4). Three-group
+O3--A2--O3 or O4+A2 is already impossible;
+the A2--O4--A2 case likewise has both
+origin coarse classes common and wrong
+clique count. Six groups at thirteen
+violate the auxiliary label cap. This
+finishes the mixed-thirteen exclusion
+at a generic auxiliary rank-one divisor.
+
+The remaining partner alternatives are pure ordinary K5/K6
+or a mixed support with at least fourteen strongest edges.
+The work above does not exclude these or mass-exceptional
+strata without a purely auxiliary pole.
