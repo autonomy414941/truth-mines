@@ -294,3 +294,57 @@ the originally fixed lengths positive. No choice of
 a value at a singular internal distance occurs in
 this system. Its infeasibility, or a higher-order
 test where it is feasible, remains to be established.
+
+## Both double branches leave only a finite algebraic mass list
+
+Suppose BP and TQ are both of the double type. Rescale lengths
+so X=1 (the central multiplier is then an unknown positive
+real scalar), and put K=b/q=-kappa and J=t/p=-kappa',
+where t=m_T^(-1/2). The two double identities give exactly
+    Y=(1+K)/(2K), Z=AT^2=(1+J)/(2J),
+    W=(1+K)(1+J)/(2KJ), L=(1+K)/2, V=(1+J)/2.
+Neither K nor J equals one: the triangle with a positive
+outer displacement R<1 has 1-R=K and R≠0, and likewise
+after reflection. In the first double place the quadratic
+with C=1 yields
+    U= V*(1+KJ)/(K*(J-1)),
+    AQ^2= (1-K)*V+K*U = V*(J+K)/(J-1).
+The rescaled coordinates of every point there are real
+even if U<0: use the displayed A,B,P,Q coordinates and
+S=(V,U/V), T=(V,U/J).
+If J<1, AB and AQ are both pure imaginary signed
+distances while all of AS, AT, AP are fixed positive real.
+The imaginary vector part of A's force equation would
+then require a nonzero real linear combination of (U,U)
+and (AQ^2,U) to vanish. They are independent since
+AQ^2-U=R*(V-U)≠0. The centre and multiplier are real
+in these rescaled coordinates, so this is impossible.
+Reflecting similarly excludes K<1.
+
+Therefore K=1+s and J=1+1/s with s=p/q>0. For each
+choice of signs on AB and AQ, take the determinant of
+the A force vector with the mass-weighted centre vector,
+eliminating the real multiplier. This is an algebraic
+real analytic function of s>0, using the displayed
+rational coordinates and masses (q can be scaled to 1).
+It is not identically zero for any choice of the two
+signs: at s=1 the five squared distances of A are
+1, 4/3, 8/3, 24/5, 104/15, with respective squareclasses
+1, 3, 6, 30, 390, all distinct. The coefficient of each
+class is a rational multiple of the determinant of the
+corresponding position with the centre. The centre is
+nonzero (all the other y-coordinates are positive there),
+and the B and Q positions are independent, so at least
+one of those two rational coefficients does not vanish.
+Distinct squareclasses give linearly independent
+radicals over the rationals, and changing signs cannot
+affect this nonvanishing.
+
+It follows that both double branches at once are possible
+only on a finite list of algebraic s: a nonzero algebraic
+function has zeros only at roots of a nonzero constant
+coefficient of its minimal polynomial written as a
+polynomial in the function over Q(s), together with
+finitely many poles of the polynomial's coefficients.
+The norm calculation and the isolated/mixed branch
+exclusions are not done here.
