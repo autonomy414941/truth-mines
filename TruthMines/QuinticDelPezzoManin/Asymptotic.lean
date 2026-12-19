@@ -1,5 +1,6 @@
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
+import TruthMines.QuinticDelPezzoManin.PadicDensity
 import TruthMines.QuinticDelPezzoManin.Torsor
 
 /-!
@@ -36,8 +37,8 @@ namespace QuinticDelPezzoManin
 For every non-square integer `d`, the real density `τ_∞(S_d)` and the Euler product
 `∏_p τ_p(S_d)` converge to strictly positive real numbers, so `0 < peyreConstant d`. -/
 theorem peyreConstant_pos {d : ℤ} (hd : ¬ IsSquare d) :
-    0 < peyreConstant d := by
-  sorry
+    0 < peyreConstant d :=
+  peyreConstant_pos_of_not_isSquare hd
 
 /-- **Quantitative Manin–Peyre asymptotic with `O_d(B (log B)² log log B)` error term**:
 For every non-square integer `d`, there exists `C > 0` such that for all `B ≥ 16`,

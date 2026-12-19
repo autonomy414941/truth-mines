@@ -320,9 +320,17 @@ def tauAdic (d : ℤ) (p : ℕ) : ℝ :=
   limUnder atTop fun k : ℕ =>
     (1 - (p : ℝ)⁻¹) ^ 4 * (fS d (p ^ k) / ((p : ℝ) ^ (2 * k)))
 
+/-- Ordered `p`-adic Tamagawa Euler product
+`𝔖_{S_d} = lim_{N → ∞} ∏_{p ≤ N, p prime} τ_p(S_d)`
+(Heath-Brown and Loughran, `arXiv:2506.02829`, Lemma 2.19; ordered by increasing prime cutoff `N`
+because `τ_p(S_d) = 1 + χ_d(p) p⁻¹ + O(p⁻²)` converges conditionally at `s = 1` via `L(1, χ_d)`). -/
+def eulerProductAdic (d : ℤ) : ℝ :=
+  limUnder atTop fun N : ℕ =>
+    ∏ p ∈ (Finset.range (N + 1)).filter Nat.Prime, tauAdic d p
+
 /-- Peyre's conjectural leading constant
 `c(S_d) = α(S_d) · τ_∞(S_d) · ∏_p τ_p(S_d)` (`Br(S_d) / Br(ℚ) = 0` by rationality of `S_d`). -/
 def peyreConstant (d : ℤ) : ℝ :=
-  alphaPeyre * tauInfty d * ∏' p : Nat.Primes, tauAdic d p.val
+  alphaPeyre * tauInfty d * eulerProductAdic d
 
 end QuinticDelPezzoManin
