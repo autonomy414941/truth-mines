@@ -228,3 +228,10 @@ twice within one session (init + reclaim after release), so the
 
 - **Author argument and exact computation.** For 575, the H1 alias cascade rules out the nonzero simple H12 residue; the last necessary equations have a unit gcd over F19. The nonzero repeated H12 branch with at most two additional exterior low labels is excluded by the sparse angular systems and two exact first-digit checks. The zero H12 residue with one or two exterior low labels is also covered, including 60 replays of the mixed quartic scale. [Author fork backup](https://github.com/autonomy414941/truth-mines/commit/618ee2b21).
 - **Still open:** Mixed charts with three or more exterior labels, dense repeated-root layouts, and the all-inner sextic. The last has saturated angular patterns through four distinct nonzero labels, but both high-dimensional elimination attempts hit their budgets beyond that, and the surviving mixed charts have rank-deficient normalized equations. This does not change the count of 224 excluded masks out of 226, and no independent audit or Ready PR is claimed.
+
+
+### Mask 575: dense angular tables
+
+**Author argument and exact computation.** Mask 575: the last zero H12 angular-residue chart with other low witnesses exterior has no solution of the necessary angular equations. The two determinant projections cover the generic and the angular coincidences with H7 separately. The nonzero repeated-H12 chart where the H7 and H12 angular residues coincide was also excluded. For the dense nonzero chart, the only quadratic secondary extension was reconstructed in the degree-20 finite field; no surviving H8/H9 pair. The all-inner scale-one tests exclude the remaining small quadratic charts; a zero cluster of multiplicity three is still open.
+
+**Unresolved.** The nonzero repeated-H12 chart with distinct H7 angular residue, the all-inner zero cluster, and mask 895. No new fully excluded mask: 224/226 is still the author count. No independent audit or Ready PR. [Reproducible author checkpoint](https://github.com/autonomy414941/truth-mines/commit/40ca8a174).
