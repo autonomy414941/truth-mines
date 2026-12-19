@@ -65,3 +65,22 @@ obstruction in a candidate which passes the individual tests.
 ```sh
 node verify-relative-link-chart-compatibility.mjs
 ```
+
+### The tip equalities can be guarded locally
+
+An explicit facial circuit in the capped cubic link can be certified
+without fixing the whole link. Require its cycle edges and its unique
+external spoke at each cycle node, and give a tree outside the cycle
+that connects all spoke endpoints. Require membership in the link for
+the real tetrahedra used in this certificate; the cap vertices and
+edges are determined by the boundary marks. Cubic degree now saturates
+every cycle node, so no chord can exist, and every component of the
+complement meets a spoke because the whole link is connected. The
+exterior tree therefore makes the circuit peripheral in any compatible
+completion. It must be facial. For the inequality at vertex zero only
+one tip circuit is needed: the other port's tip is not that corner of
+the circuit. Together with the equality circuits at 3 and 6 this
+uses 35 or 38 distinct ordinary graph edges, depending on the two
+possible vertex-zero profiles, as well as positive membership in the
+respective link charts. These are conditional relations on geometric
+membership variables, not unconditional 35- or 38-edge graph bans.

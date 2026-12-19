@@ -124,7 +124,7 @@ function chart(P,v,U){
    out.push([t,internal[k],names[j]]);
   }
  }
- return {out,tested,raw:faces.length};
+ return {out,tested,raw:faces.length,faceData:{faces,names,T,U,n,ports:I}};
 }
 function reconstruct(P,L,keepApart=[]){
  const n=P.L.length, parent=new Map(), find=x=>{if(!parent.has(x))parent.set(x,x);while(parent.get(x)!==x)x=parent.get(x);return x;};
@@ -185,3 +185,34 @@ for(let v=0;v<7;v++){
  assert.equal(labels.size,new Set(labels.values()).size);
 }
 console.log('all reconstructed port corners checked on the genuine 40-tetrahedron calibration');
+function faceGuard(A,t,mark){
+ const token=A.out.find(([u,w])=>u===t&&w==='p'+mark)[2],{faces,names,T,U,n}=A.faceData;
+ const idx=names.indexOf(token);if(idx<0)throw Error('tip');
+ const C=faces[idx].map(h=>Math.floor(h/3)), D=new Set(C), E=new Map(), spokes=new Set();
+ const key=(a,b)=>a<b?a+','+b:b+','+a;
+ function edge(a,b){E.set(key(a,b),[a,b]);}
+ for(let i=0;i<C.length;i++){const a=C[i],b=C[(i+1)%C.length];edge(a,b);
+  const W=T[a].filter(v=>!D.has(v));if(W.length!==1)throw Error('core not peripheral');
+  edge(a,W[0]);spokes.add(W[0]);
+ }
+ const root=[...spokes][0],Q=new Set([root]),parent=new Map();
+ for(const u of Q)for(const w of T[u])if(!D.has(w)&&!Q.has(w)){Q.add(w);parent.set(w,u);}
+ for(const t of spokes){if(!Q.has(t))throw Error('nonseparating');for(let u=t;u!==root;u=parent.get(u))edge(u,parent.get(u));}
+ const edges=[],occup=new Set();
+ for(const [a,b]of E.values()){
+  if(a<n)occup.add(U[a]);if(b<n)occup.add(U[b]);
+  if(a<n&&b<n)edges.push(key(U[a],U[b]));
+ }
+ return {token,cycleLength:C.length,edges,vertices:[...occup].sort((a,b)=>a-b)};
+}
+
+// Conditional support for the three link statements. The guards list
+// positive carrier membership as well as internal graph edges.
+for(const [i,U]of count[0].completions.entries()){
+ const choices=count.map(z=>z.completions[0]);choices[0]=U;
+ const A=choices.map((Q,v)=>chart(P,v,Q));
+ const W=[faceGuard(A[0],5,'0,2,6'),faceGuard(A[6],5,'0,2,6'),faceGuard(A[3],0,'3,4,6')];
+ const edges=new Set(W.flatMap(x=>x.edges));
+ assert.equal(edges.size,[35,38][i]);
+ console.log('conditional peripheral proof edge support',edges.size);
+}
