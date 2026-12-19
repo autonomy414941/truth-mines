@@ -1,8 +1,9 @@
 // Verify one transport outcome by necessary conditions on individual vertex stars.
 import fs from "node:fs";
-const verifyUnit=(G,E,Z,branch)=>{let N=G.length,adj=Array.from({length:4*N},()=>new Set),D=[],lookup=new Map,K=[];let pair=(i,j)=>Math.min(i,j)+"/"+Math.max(i,j),corner=(i,j)=>4*i+G[i].indexOf(j),bind=(x,y)=>{adj[x].add(y);adj[y].add(x);};for(let[i,g]of G.entries()){if(g.length!==4||new Set(g).size!==4||g.includes(i)||g.some(j=>!G[j]?.includes(i)))throw "invalid graph";for(let j=0;j<4;j++)for(let k=j+1;k<4;k++)D.push([4*i+j,4*i+k]);}
+import { mutuallySupported } from "./star-support.mjs";
+const verifyUnit=(G,E,Z,branch,shortMax)=>{let N=G.length,adj=Array.from({length:4*N},()=>new Set),D=[],lookup=new Map,K=[];let pair=(i,j)=>Math.min(i,j)+"/"+Math.max(i,j),corner=(i,j)=>4*i+G[i].indexOf(j),bind=(x,y)=>{adj[x].add(y);adj[y].add(x);};for(let[i,g]of G.entries()){if(g.length!==4||new Set(g).size!==4||g.includes(i)||g.some(j=>!G[j]?.includes(i)))throw "invalid graph";for(let j=0;j<4;j++)for(let k=j+1;k<4;k++)D.push([4*i+j,4*i+k]);}
 for(let {A,B}of E){let i=Math.floor(A[0]/4),j=Math.floor(B[0]/4);let x=corner(i,j),y=corner(j,i);if(i>=j||!G[i].includes(j)||new Set(A).size!==3||new Set(B).size!==3||A.some(a=>Math.floor(a/4)!==i||a===x)||B.some(b=>Math.floor(b/4)!==j||b===y))throw "invalid edge";let k=pair(i,j);if(lookup.has(k))throw "duplicate edge";lookup.set(k,{A,B,P:[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]]});for(let q=0;q<4;q++)D.push([x,4*j+q],[4*i+q,y]);}if(lookup.size!==2*N)throw "incomplete";
-let C=0;for(let s=0;s<N;s++)(function rec(P){let t=P.at(-1);for(let v of G[t]){if(v===s&&P.length>=3&&P[1]<t){let n=P.length;for(let i=0;i<n;i++)for(let j=i+2;j<n;j++)if(!(i===0&&j===n-1)&&G[P[i]].includes(P[j]))return;C++;for(let i=0;i<n;i++){let a=P[i],b=P[(i+1)%n],u=corner(a,P[(i+n-1)%n]),v=corner(b,P[(i+2)%n]);if(a>b){[a,b]=[b,a];[u,v]=[v,u];}let e=lookup.get(pair(a,b));e.P=e.P.filter(f=>e.B[f[e.A.indexOf(u)]]===v);}}else if(v>s&&P.length<5&&!P.includes(v))rec([...P,v]);}})([s]);
+let C=0;for(let s=0;s<N;s++)(function rec(P){let t=P.at(-1);for(let v of G[t]){if(v===s&&P.length>=3&&P[1]<t){let n=P.length;for(let i=0;i<n;i++)for(let j=i+2;j<n;j++)if(!(i===0&&j===n-1)&&G[P[i]].includes(P[j]))return;C++;for(let i=0;i<n;i++){let a=P[i],b=P[(i+1)%n],u=corner(a,P[(i+n-1)%n]),v=corner(b,P[(i+2)%n]);if(a>b){[a,b]=[b,a];[u,v]=[v,u];}let e=lookup.get(pair(a,b));e.P=e.P.filter(f=>e.B[f[e.A.indexOf(u)]]===v);}}else if(v>s&&P.length<shortMax&&!P.includes(v))rec([...P,v]);}})([s]);
 let R=[];function common(e){if(e.P.length===0)throw "no candidates";e.A.forEach((a,i)=>{if(e.P.every(f=>f[i]===e.P[0][i]))bind(a,e.B[e.P[0][i]]);});}for(let r of lookup.values()){common(r);if(r.P.length>1)R.push(r);}
 for(let {q,p,z} of Z.unit){let r=R[q],id=r?.P.findIndex(f=>f.join()===p.join())??-1;if(id<0||!D[z])throw "bad reject";let [x,y]=D[z],extra=new Map();for(let i=0;i<3;i++){let a=r.A[i],b=r.B[p[i]];if(!extra.has(a))extra.set(a,[]);if(!extra.has(b))extra.set(b,[]);extra.get(a).push(b);extra.get(b).push(a);}let path=[x],seen=new Set(path);for(let t of path){if(seen.has(y))break;for(let u of [...adj[t],...extra.get(t)??[]])if(!seen.has(u)){seen.add(u);path.push(u);}}if(!seen.has(y))throw "no conflict";r.P.splice(id,1);common(r);}
 let groups=new Int32Array(4*N).fill(-1);for(let s=0;s<groups.length;s++)if(groups[s]<0){groups[s]=s;let q=[s];for(let t of q)for(let u of adj[t])if(groups[u]<0){groups[u]=s;q.push(u);}}
@@ -12,7 +13,9 @@ let result={cycles:C,records:Z.unit.length,classes:new Set(groups).size,residual
 const input=process.argv[2];
 if(!input)throw Error("Usage: node verify-stars.mjs certificate.json [published-facets.dat]");
 const {graph:h,unit,branch:b}=JSON.parse(fs.readFileSync(input,"utf8"));
-const initial=verifyUnit(h.G,h.E,{unit},b);
+const shortMax=h.shortMax??5;
+if(!Number.isInteger(shortMax)||shortMax<2||shortMax>5)throw Error("Unsupported short-cycle limit");
+const initial=verifyUnit(h.G,h.E,{unit},b,shortMax);
 const ref=b.base.slice();
 function root(P,x){let ttl=P.length;while(P[x]!==x){if(!ttl--)throw Error("Invalid parent cycle");x=P[x];}return x;}
 for(let {A,B}of h.E)for(let i=0;i<3;i++)ref[root(ref,A[i])]=root(ref,B[i]);
@@ -33,7 +36,7 @@ function stars(R,U,D){
     (groups.get(x)??groups.set(x,new Set()).get(x)).add(c);
     (cases.get(x)??cases.set(x,new Set()).get(x)).add(i);
   }
-  const res={graphSizes:{},valid:0,withMoves:0,nodes:0,details:[],filters:{}};
+  const res={graphSizes:{},valid:0,withMoves:0,nodes:0,details:[],filters:{},retained:[]};
   const labels=h.G.map((_,i)=>[0,1,2,3].map(j=>root(U,4*i+j)));
   function count(V,omit=null){
     const seed=[...V].find(x=>!omit||!omit.has(x));
@@ -45,7 +48,11 @@ function stars(R,U,D){
   }
   function topology(a,ix){
     const A=new Set(),B=new Set();
-    for(const [i,l] of labels.entries())(l.some(x=>a[ix.get(x)]===1)?A:B).add(i);
+    for(const [i,l] of labels.entries()){
+      const n=l.filter(x=>a[ix.get(x)]===1).length;
+      if(n>1)return 'repeatedFacet';
+      (n?A:B).add(i);
+    }
     if(count(A)!==A.size)return 'disconnected';
     if([...A].some(i=>h.G[i].filter(j=>A.has(j)).length!==3))return 'notCubic';
     if(count(B)!==B.size)return 'separating';
@@ -153,7 +160,11 @@ function stars(R,U,D){
         let mode=process.argv.includes('--local-only')?'survives':topology(a,ix);
         if(mode==='survives'&&process.argv.includes('--peripheral')&&peripheralConflict(a,ix))mode='peripheralConflict';
         res.filters[mode]=(res.filters[mode]??0)+1;
-        if(mode==='survives')++moved;
+        if(mode==='survives'){
+          ++moved;
+          if(process.argv.includes('--mutual'))res.retained.push(labels.flatMap((row,i)=>
+            row.flatMap((x,j)=>a[ix.get(x)]===1?[4*i+j]:[])));
+        }
       }
     }
     recurse(new Int8Array(n).fill(-1),Array.from({length:cons.length},(_,i)=>i));
@@ -164,8 +175,14 @@ function stars(R,U,D){
   return res;
 }
 
+
 const U=b.base.slice(),D=b.cert.flatMap(({Q})=>Q);
 const R=b.cert.flatMap(x=>x.c);
 const certificate=stars(R,U,D);
+if(certificate.retained.length){
+  certificate.mutual=mutuallySupported(certificate.retained,h.G,refFacets);
+  certificate.withMoves=certificate.mutual.surviving;
+}
+delete certificate.retained;
 console.log(JSON.stringify({initial,certificate,facets:refFacets.length,vertices:new Set(refFacets.flat()).size,referenceCompared:!!refData}));
 if(certificate.withMoves!==0&&!process.argv.includes("--report"))throw Error("Candidate vertex star permits a changed transport");

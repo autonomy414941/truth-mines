@@ -220,3 +220,40 @@ candidate star's labeled corner at BDEG (both turns use other
 corners), yet ADEH is outside that candidate. This checked
 obstruction uses the ambient graph, not planarity of the
 candidate alone.
+
+### Mutual support of candidate stars
+
+The optional `--mutual` filter asks that each sampled peripheral
+cycle C of a candidate S have a companion candidate T: their
+intersection is exactly C and their selected corners are different
+there, and C is peripheral in T as well. If S is a real vertex
+star, its peripheral cycle is the link of the primal edge joining
+the vertex of S to a second vertex. The true star of that second
+vertex is just such a T, by the spherical links at both ends.
+Thus unsupported candidates can be discarded repeatedly. The
+enumeration includes all moving candidates passing its local
+and topological tests, and adds all vertices of the proposed
+reference as candidates. Any genuine nonmoving candidate must
+be one of the latter: connectedness makes the reference label
+constant on its tetrahedra and each ridge containing that label
+forces inclusion of the next tetrahedron. Keeping extra reference
+candidates would only weaken the test. Not listing cycles longer
+than ten likewise only weakens the test.
+
+A separate replay isolates the Doolittle test without requiring the
+known short links or any unit exclusion:
+
+```sh
+node verify-doolittle-star.mjs doolittle.dat
+node make-star-certificate.mjs doolittle.dat trial.json --short-max=2 --unit-limit=0
+node verify-stars.mjs trial.json doolittle.dat --peripheral --mutual
+```
+
+There are 76 initial residual ridges and 28 nonempty membership
+candidates. Eleven moving ones have disconnected complements.
+The last moving candidate is not eliminated by its own angular
+conditions, but has no mutually supported companion for one of
+its peripheral cycles and is removed. The direct coordinate test
+also witnesses the separate ambient short-cycle obstruction.
+Neither the modular test nor its use on this known example
+establishes completeness of support propagation on arbitrary graphs.

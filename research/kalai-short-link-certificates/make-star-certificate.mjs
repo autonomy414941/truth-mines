@@ -2,6 +2,12 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 const [source,out]=process.argv.slice(2);
+const shortOption=process.argv.slice(4).find(x=>x.startsWith('--short-max='));
+const unitOption=process.argv.slice(4).find(x=>x.startsWith('--unit-limit='));
+const shortMax=shortOption?Number(shortOption.split('=')[1]):5;
+const unitLimit=unitOption?Number(unitOption.split('=')[1]):Infinity;
+assert(Number.isInteger(shortMax)&&shortMax>=2&&shortMax<=5);
+assert(unitLimit===Infinity||Number.isInteger(unitLimit)&&unitLimit>=0);
 if(!source||!out)throw Error('Usage: node make-star-certificate.mjs facets.dat out.json');
 const facets=fs.readFileSync(source,'utf8').split('\n')
   .filter(x=>/^\s*\d+\s+\d+\s+\d+\s+\d+\s*$/.test(x))
@@ -49,7 +55,7 @@ for(let s=0;s<N;++s)(function rec(P){
         const r=pairs.get(key([a,b]));
         r.P=r.P.filter(p=>r.B[p[r.A.indexOf(x)]]===y);
       }
-    }else if(v>s&&m<5&&!P.includes(v))rec([...P,v]);
+    }else if(v>s&&m<shortMax&&!P.includes(v))rec([...P,v]);
   }
 })([s]);
 
@@ -92,11 +98,12 @@ let changed;
 do{
   changed=false;
   for(const [q,r] of R.entries())for(const p of r.P.slice()){
+    if(unit.length>=unitLimit)continue;
     const z=exclusion(r,p);if(z===null)continue;
     r.P.splice(r.P.indexOf(p),1);unit.push({q,p,z});common(r);changed=true;
   }
 }while(changed);
 const c=R.filter(r=>r.P.length>1);
 const Q=[...new Set(D.map(([a,b])=>key([rt(a),rt(b)])))].map(s=>s.split(',').map(Number));
-fs.writeFileSync(out,JSON.stringify({graph:{G,E},unit,branch:{base,cert:[{Q,c}]}}));
+fs.writeFileSync(out,JSON.stringify({graph:{G,E,shortMax},unit,branch:{base,cert:[{Q,c}]}}));
 console.log(JSON.stringify({facets:N,cycles,unit:unit.length,residual:c.length}));
