@@ -289,4 +289,7 @@ Author inventory audit (efbcde14a): the earlier generic rival checks did not clo
 
 Author continuation (9992dea91): generic standalone K4+A3 closed, conditional on inherited strongest classification. A single zero normal gives a mass scale; at its zero endpoint, surviving ordinary triangle forces or the metric and a maximal-core circulation force a proper resonance on the freely variable remaining three masses. Full four-label support fixes the two exteriors, and the weak-depth exterior argument then rules out exterior zeros. Pure split O6 with three shared rows and lower-dimensional intersections remain unresolved. No independent audit or Ready PR; #526 unchanged.
 
+
+Author continuation (f9df31fe8): generic standalone pure split O6 (three shared rows) closed conditional on inherited strongest-pole classification. Exact normal-subset checks fix the two triangles and their weight ratios fix the row matching. Inertia shows nonmatching cross distances have no zeros; the two reversed-row squared distances cannot be positive constants because their pole limits have opposite signs. Both inventory gaps have authored closures; the written codimension gate retains a line-by-line review of inherited profile reductions, chart/normal premises, and specializations before any codimension-two conclusion. Exceptional intersections remain open. No independent audit or Ready PR; #526 unchanged.
+
 Status: open
