@@ -164,3 +164,35 @@ These exclusions do not cover circuits using new edges, circuits having
 chords in the calibration that disappear in a synthesized graph, or
 longer circuits. They do not settle the existence of a marked filling
 for the given action.
+
+### All cycles supported on calibration edges
+
+Fix the same seed-4 action and eleven positive orbit representatives.
+In the full admissible edge pool with no deletion cap, every mod-2
+cycle supported entirely on retained calibration edges is null for
+any realizable relative boundary character and hence is zero in
+solid-torus first homology over the two-element field.
+
+The reproducer enumerates all simple calibration cycles with the
+orbit-degree condition, including cycles with calibration chords.
+Adding edges never reduces forced degrees, so a path prefix that
+exceeds a dual degree cannot extend to a feasible circuit. The exact
+search finishes after 52,874 prefixes: 705 circuits pass the degree
+filter, and 639 have parity not determined to be zero already by
+the short-cycle span of the forced graph. A single CNF asks for one
+of those 639, with all its edges active and its cochain evaluation
+odd. The local boundary geometry, the relative boundary character,
+the sparse edge-link guards, and all short-cycle parities are retained.
+DRAT-trim verifies the result, both at radius three and without the
+radius bound. Run `node verify-relative-baseline-cycle-obstruction.mjs`
+(with `--rad3` for the smaller pool). Since simple circuits generate
+the graph cycle space, this handles arbitrary mod-2 cycles on old edges,
+not just the 291 short induced anchors.
+
+In a true realization, the nonzero ambient cochain can therefore be
+gauged to zero on every retained old edge: integrate it on a spanning
+tree of each component of the retained old-edge graph. Path
+independence follows from the proved cycle condition. The remaining
+obstruction concerns the quotient obtained by contracting those
+components and keeping the new adjacencies. No filling or
+nonexistence theorem for fillings has been obtained.
