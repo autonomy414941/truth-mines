@@ -352,3 +352,55 @@ in both nonparallel columns, and the collinear quadrilateral
 case. Mixed five-edge or larger poles are not classified. These
 are constraints on a hypothetical bad vertical divisor, not
 existence claims or a solution.
+
+### Five strongest edges: two ordinary, three auxiliary
+
+Each edge of the depth circulation lies on a simple cycle. With only five
+edges, every such cycle has length two or four. A mixed four-cycle is
+impossible by the two depth sums and alternating balance, so the two ordinary
+edges form a parallel pair and the three auxiliary edges have one common
+depth pair. The only new case shares one column, say z, of depth a. The w
+depths are b_o and b_a with b_o - b_a = 3 gamma.
+
+In the exclusive auxiliary w column, each nonzero subclass must contain at
+least two auxiliary endpoints. Hence the three auxiliary endpoints have the
+same nonzero leading w value W. For any nonzero auxiliary z subclass, the
+z defect is proportional to W times the sum of its positive masses; the
+origin subclass also has nonzero defect, proportional to the total auxiliary
+mass. Total auxiliary residue zero requires at least two distinct nonzero
+z subclasses, because their contributions are proportional to mass times zW.
+The only way the two ordinary edges can balance at least three nonzero
+defects is a path on exactly those three z subclasses. The ordinary edges
+form a parallel pair in the exclusive w column. If the path-centre labels
+differ they lie in the same z subclass and same coarse w class, giving a
+strictly stronger ordinary edge. If they coincide, the opposite w subclass
+is shared by the two peripheral labels, which also gives a strictly stronger
+ordinary edge. This excludes this multiplicity, not the reverse one.
+
+### Incompatibility of an auxiliary quadric and a three-term ordinary resonance
+
+The positive locus of the auxiliary rank-one 2 by 2 mass-sum quadric is
+connected: parameterize by positive rank-one cell totals, positive splits of
+each total among the labels in its cell, and independent positive outside
+masses, then normalize. An identity on any relative open set thus persists
+throughout. If all cells are singletons the quadric is log-linear. Boundedness
+of the two positive exponential terms of the ordinary resonance along all
+directions in that log hyperplane forces them constant and, by approaching
+the origin of log space, both equal to one, a contradiction.
+
+Otherwise lower any constituent t of an aggregate cell to zero, compensating
+with another constituent so the total is fixed. If that label occurs in
+exactly two ordinary edges, the remaining term has a nonzero limit. If it
+occurs in exactly one, that term has order t^beta (beta = 1/2 or 2/3), while
+the other two terms are analytic at zero with integer order. Neither is
+possible for an identity. Hence each aggregate-cell label occurs in zero
+or all three ordinary edges. At most one label lies in all three distinct
+edges; factor off its common power if so. All remaining variables actually
+present in the alleged monomial identity are then singleton or outside
+masses, freely varying on the unnormalized positive quadric by solving for
+an aggregate-cell total. Distinct edge monomials cannot satisfy an identity
+there. Thus a second pole forced by an auxiliary pole cannot be purely
+auxiliary or purely ordinary with three strongest edges, at a generic
+point of this quadric. The reverse mixed 3+2 profile remains open: sharing
+one depth transfers a nonzero source to the ordinary column, and the
+source-free triangle or parallel argument does not apply.
