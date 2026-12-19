@@ -348,3 +348,28 @@ polynomial in the function over Q(s), together with
 finitely many poles of the polynomial's coefficients.
 The norm calculation and the isolated/mixed branch
 exclusions are not done here.
+
+### Exact reciprocal gcd excludes the simultaneous double branch
+
+The norm calculation is now executable in
+`verify-693-double-double.py`. In the sum/sum case the reciprocal
+masses in order A,B,S,T,P,Q, after a common scaling, are
+s+2, s+1, 2s+1, s+1, s, 1. Write each A squared distance as
+n_i/d_i with rational polynomials. The i-th determinant force
+term is the product of a rational coefficient
+m_i*det(q_i,sum_j m_j*q_j)/[(n_i/d_i)^2*d_i]
+and sqrt(n_i*d_i). Clearing denominators gives one radical
+expression. The script performs its formal conjugate product
+in the multiquadratic polynomial algebra, using mask xor
+for the square-root monomials and replacing repeated factors
+by n_i*d_i. The product is rational and a necessary equation
+N(s)=0 regardless of the signed-distance choices. The common
+denominator is nonzero for s>0. The reflected equation is
+N(1/s)=0 since reflection swaps p and q, while the relative
+fixed bars were already forced by the mass ratio.
+
+The exact degree is 288, and the monic gcd of N(s) and
+s^288*N(1/s) is (s+1)^16*(s^2+3*s+1)^8, strictly positive
+for s>0. Thus there is no simultaneous double branch.
+Only mixed and isolated/isolated possibilities remain.
+This is author computation, not an independent review.
