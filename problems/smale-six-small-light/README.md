@@ -304,4 +304,7 @@ Author audit continuation (643ec8438): repaired the last weak exterior triangle 
 
 Interior divisorial audit: all 22 exact author replay suites completed; the final 768 collinear conic witnesses passed in a separately resumed tail after the aggregate timeout. Backup f366f171a adds Lean checks for the O3+A3 critical coefficient elimination, its slope reduction, and uniqueness of the exterior mass when the slope differs from one. This does not check the force/depth input or constitute independent review. The codimension-two normal plane need not force the exterior gradient coefficients to vanish, so the divisorial argument does not transfer to those strata.
 
+
+Interior 3+3 endgame (fork backup 75a3917cd): nine prescribed cross distances imply finitely many normalized physical shapes for any positive masses. Author proof uses Kovalev–Orevkov's Dixon I/II classification: type I violates perpendicular forces; type II has an energy pole on the same physical distance component because the two divergent terms cannot cancel at negative squared-distance ratio. Lean checks the two elementary algebra steps only. Still need a uniform cross-zero exclusion for some balanced cut at an actual exceptional stratum, and independent review.
+
 Status: open
