@@ -74,7 +74,7 @@ bool run(const Mask&W,const vector<int>&v,const vector<F>&root,int end,int&rejec
   if(!hh.zero()){reject=h;return false;}
   if(h==0||h==end)continue;
   array<J,MAX+2>T;
-  for(int i=0;i<=h+1;i++){
+  for(int i=0;i<=h+2;i++){
    int k=i+7;T[i][0]=F(bin0[20][k]/19);for(int j=k;j<=18;j++)ja(T[i],B[j],bin0[j][k]);
   }
   vector<F> E(n),del(n);
