@@ -1,6 +1,6 @@
 # Minimum density of radius-2 locating-dominating codes in the king grid
 
-Status: open
+Status: parked
 
 ## Target
 Let D be the minimum density of a radius-2 locating-dominating code of the infinite king grid. Z^2 with Chebyshev adjacency; balls B_2(v) are 5x5 squares; non-code vertices need nonempty, pairwise distinct traces.
