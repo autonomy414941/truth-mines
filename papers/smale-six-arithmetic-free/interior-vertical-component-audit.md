@@ -1834,3 +1834,89 @@ source-free w forces give explicit rational conditions in
 (p,t) and masses on the binomial. A saturated elimination
 certificate for this two-variable system is not yet known;
 in particular neither impossibility nor existence is claimed.
+
+## Saturated certificate excluding the sourced K4 over the auxiliary divisor
+
+In the preceding rational system set
+D=3*(a+b*t^2+c*r^2), L=2*(1-t-r), K=t-r, H=D*K,
+where a,b,c are the far masses and m_0=bc/a. The leading
+z coordinates are (L/D)*(0,1,t,r). Write a tilde for
+multiplication by H, so the six edge residues in increasing
+label order have numerators
+
+    X=p*H, Y=t*D-(a+b+c)*t*r*L-p*t*D*(1-r),
+    H-X-Y, -G_C-X-Y, G_A+G_C+Y, G_B+G_C+X,
+
+where G_i=(N_i*D-m_i*s_i*L/2)*K, with
+s=(0,1,t,r). Define F_i(p,t) by adding the terms
+U_ij^3*(s_i-s_j)/(m_i*m_j)^2 over all incident edges,
+using the same unsigned numerator U_ij at both endpoints.
+These are just the exclusive w force equations after multiplying
+by the common H^3*D/L. Any admissible pole requires all four
+F_i to vanish, with H nonzero. Only these necessary equations
+are used; the separate w difference cycle sums are unnecessary.
+
+Each F_i has p-degree at most three, and the coefficient of
+p^j has t-degree at most 10+j: the residue constant terms
+have degree at most three and p coefficients degree at most
+four, and s_i-s_j has degree at most one. For
+R_i=Res_p(F_0,F_i) the 6 by 6 Sylvester determinant therefore
+has t-degree at most 69. Every determinant term has sum nine
+of its six indexed p-degrees (subtract the row shifts
+0,1,2,0,1,2 from the selected column indices, with reversed
+coefficient order), giving baseline 60 plus nine.
+
+Over the field of rational functions in the three far masses,
+every R_i is divisible by H^9. First, substitute x=D*p into
+the F_i coefficient expression: all p coefficients of the
+edge numerators are divisible by D, so each F_i is a
+polynomial in D*p. The cubic resultant scaling factor is
+D^9. Second, work in the localization at K, with
+Y=A+B*p, B=-t*D*(1-r) a unit there. Indeed K=0 gives
+t=r=-a/(b+c), and D and the other factors are nonzero
+generically. Make the affine substitution p=(K*x-A)/B.
+The transformed six edge numerators are all divisible by K
+because H, G_i, X, and the transformed Y all are. The two
+cubic polynomials thus each have factor K^3, so their
+resultant is divisible by K^18. Under the affine substitution
+the resultant acquires a factor (K/B)^9, giving K^9
+divisibility for the original resultant. Finally D and K
+are coprime (at their real K-root D>0 for positive masses).
+This proves the H^9 factor. It uses formal cubic Sylvester
+resultants; the actual degree three is witnessed by the
+specialization below.
+
+The reduced resultants R_i/H^9 have degree at most 42.
+The standalone finite-field replay verify-interior-sourced-k4.py
+specializes (a,b,c)=(2,3,5) over F_1009, computes each
+finite-field Sylvester determinant and interpolates it at
+70 distinct t-values using the proved degree bound.
+It checks that H has degree three, all R_i have degree 69,
+and all three reduced polynomials have degree 42 and are
+pairwise coprime. The same values were checked with a separate
+author calculation using exact polynomial resultants rather
+than interpolation. Division by H^9 specializes legitimately:
+polynomial long division requires only powers of H's leading
+coefficient as denominators beyond the already allowed mass
+denominators, and that leading coefficient is nonzero at the
+chosen specialization.
+
+Consequently the degree-42 Sylvester resultant of the first two
+reduced polynomials is nonzero over the universal mass field:
+it specializes to a nonzero finite-field determinant, with
+no degree drop. This establishes generic coprimeness, not
+merely an affine specialty with no roots. For any mass outside
+the proper exceptional zero set of that determinant, an
+admissible common (t,p) would make both R_i zero at its t
+and, since H does not vanish there, would contradict their
+coprimeness. This excludes the sourced K4 generically on
+the singleton auxiliary mass binomial. There are only finitely
+many label/sign choices and each is covered by relabeling.
+
+Thus all mixed partner poles through nine strongest edges
+are excluded at generic points of purely auxiliary rank-one
+vertical divisors, using the repaired proofs above. The
+remaining alternatives are pure ordinary K5/K6 or mixed
+supports of at least ten. The certificate for this branch
+does not imply the general all-positive-mass theorem or
+independent review of Draft #526.
