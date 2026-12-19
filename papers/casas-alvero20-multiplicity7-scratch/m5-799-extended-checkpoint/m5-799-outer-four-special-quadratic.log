@@ -1,0 +1,48 @@
+1 reject True 2
+1 reject True 1
+1 reject True 1
+2 reject True 1
+2 reject True 1
+2 reject True 1
+2 reject True 1
+2 reject True 2
+2 reject True 1
+2 reject True 2
+3 reject True 1
+3 reject True 1
+3 reject True 1
+3 reject True 2
+3 reject True 1
+6 reject True 1
+7 reject True 2
+145 reject True 1
+1 reject True 1
+1 reject True 1
+KERNEL [1, 1, 1] AUG ([0, 1, 3], None, [[(1,), (0,), (18,), (0,), (6,)], [(0,), (1,), (18,), (0,), (3,)], [(0,), (0,), (0,), (1,), (16,)], [(0,), (0,), (0,), (0,), (4,)], [(0,), (0,), (0,), (0,), (17,)]])
+3 leading [0, 0, 0, 0, 0, 0, 0]
+3 leading [0, 0, 0, 0, 0, 0, 0]
+4 leading [0, 0, 0, 0, 0, 0, 0]
+5 leading [0, 0, 0, 0, 0, 0, 0]
+6 leading [0, 0, 0, 0, 0, 0, 0]
+7 leading [0, 0, 0, 0, 0, 0, 0]
+7 leading [0, 0, 0, 0, 0, 0, 0]
+13 leading [0, 0, 0, 0, 0, 0, 0]
+14 leading [0, 0, 0, 0, 0, 0, 0]
+30 leading [0, 0, 0, 0, 0, 0, 0]
+32 leading [0, 0, 0, 0, 0, 0, 0]
+34 leading [0, 0, 0, 0, 0, 0, 0]
+34 leading [0, 0, 0, 0, 0, 0, 0]
+1 leading [0, 0, 0, 0, 0, 0, 0]
+1 leading [0, 0, 0, 0, 0, 0, 0]
+2 leading [0, 0, 0, 0, 0, 0, 0]
+2 leading [0, 0, 0, 0, 0, 0, 0]
+2 leading [0, 0, 0, 0, 0, 0, 0]
+3 leading [0, 0, 0, 0, 0, 0, 0]
+5 leading [0, 0, 0, 0, 0, 0, 0]
+6 leading [0, 0, 0, 0, 0, 0, 0]
+9 leading [0, 0, 0, 0, 0, 0, 0]
+9 leading [0, 0, 0, 0, 0, 0, 0]
+11 leading [0, 0, 0, 0, 0, 0, 0]
+33 leading [0, 0, 0, 0, 0, 0, 0]
+110 leading [0, 0, 0, 0, 0, 0, 0]
+2 leading [0, 0, 0, 0, 0, 0, 0]

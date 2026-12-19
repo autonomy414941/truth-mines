@@ -28,3 +28,20 @@ linear inconsistencies, leaving one singular layout. It does not handle the
 nine projected exceptional denominator reports, the distinct d/e
 zero-determinant stratum, or the simultaneous d=e=1 stratum. This is still
 an unfinished mask; the earlier extractor must not be used.
+
+### Singular first digit (author check)
+For the rank-2/3 rational row, the common null direction is (1,1,1).
+The second difference along that direction at step t, divided by 2
+(after each existing equation normalization), gives a quadratic column
+independent of the two Jacobian columns. The augmented matrix with the
+first forcing is inconsistent even when the quadratic angular monomial
+is treated as free (last two augmented entries 4 and 17 in F19).
+Thus, for the normalized integral system, write the deviation as its
+null parameter s and two transverse coordinates. The two pivot
+equations solve the transverse coordinates integrally as formal series,
+of order at least min(1,2v_t(s)). In the projected equations the first
+terms are a nonzero quadratic vector times s^2 and a forcing vector
+times t. If v_t(s)<1/2 the former is alone; if v_t(s)>1/2 the latter is
+alone; at equality their angular equations are inconsistent. The
+argument remains valid in every valued extension. The denominator and
+unprojected strata listed above remain open.
