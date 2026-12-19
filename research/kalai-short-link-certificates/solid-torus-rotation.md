@@ -10,7 +10,8 @@ of T. The isomorphism need not come from a map of the fillings.
 
 If m and f(m) have geometric intersection one, this gives a
 pair with the same dual graph, one a sphere and the other not.
-Double A by the identity, and glue A and B by f on the B side.
+Double A by the identity, and glue the unchanged A to B via f
+from the A boundary to the B boundary.
 The first manifold is a product of S^2 with S^1; the second is
 the genus-one Heegaard gluing with intersection one, hence is S^3.
 The graph isomorphism acts by the given port map on one half
@@ -18,8 +19,10 @@ and by the identity on the other half.
 
 There is also a direct target for marked sphere reconstruction.
 If m and f(m) both meet some primitive slope l once, use the
-same third filling with meridian l as the unchanged half in both
-gluings. Both manifolds are S^3. An extension of the marked
+same third filling with meridian f^(-1)(l) as the unchanged half.
+Glue this half to A by the identity and to B via f, in both cases
+mapping from the unchanged half. For the identity gluing the intersection is m with f^(-1)(l),
+equal to that of f(m) with l. For the f gluing it is m with l. Both manifolds are S^3. An extension of the marked
 dual isomorphism would carry the changing half onto the changing
 half and induce f on its boundary, since the boundary triangles
 are prescribed and each boundary vertex is the intersection of
@@ -66,7 +69,8 @@ e2 -> -e1-e2. It is a boundary simplicial automorphism and
 takes m=(-2,1) to (-1,-3), then to (3,2). Each pair has
 absolute determinant 7, hence intersection one in the period
 lattice of index 7. The third filling can thus be a relabeling
-of the same explicit stack.
+of the same explicit stack, since taking l=f^2(m) makes the
+unchanged filling have slope f(m).
 
 ## Exclusions and a calibration
 
