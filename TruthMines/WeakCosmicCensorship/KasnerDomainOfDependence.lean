@@ -854,4 +854,162 @@ theorem causal_domainOfDependence_kasnerCore
     _ < r₀ + (11 / 10 : ℝ) * r₀ := add_lt_add_of_le_of_lt hb_le hnorm_lt
     _ = (21 / 10 : ℝ) * r₀ := by ring
 
+/-- **Sharp 3D Kasner backward light-cone displacement bound** (`≤ r₀ (1 - u(t_b)) < r₀`):
+Along any future-directed differentiable causal curve `γ : ℝ → SpacetimePt4` in
+`kasnerMetric4 c (r₀ / 3)` on `[a, b]` (`a ≤ b`) with `0 ≤ γ a 0` and `γ b 0 < r₀ / 3`, the full
+3D Euclidean spatial displacement satisfies the sharp bound
+`‖spatialPart4 (γ b) - spatialPart4 (γ a)‖ ≤ r₀ * (1 - kasnerScale (r₀ / 3) (γ b 0)) < r₀`.
+In particular, every trapped ellipsoid `kasnerTrappedEllipsoid3 r₀ t` for `u(t)` sufficiently small
+lies strictly inside the causal domain of dependence `𝒟⁺(B(0, q_core * r₀))` for any `q_core > 1`
+(such as `q_core = 126 / 125 = 1.008`). -/
+theorem causal_domainOfDependence_kasner_sharp
+    {c r₀ a b : ℝ} (hc : 0 < c) (hr₀ : 0 < r₀) (hab : a ≤ b)
+    {γ : ℝ → SpacetimePt4}
+    (hdiff : ∀ μ : Fin 4, ∀ s ∈ Icc a b, DifferentiableAt ℝ (fun τ => γ τ μ) s)
+    (ha0 : 0 ≤ γ a 0) (hbT : γ b 0 < r₀ / 3)
+    (hfut : ∀ s ∈ Icc a b, 0 ≤ deriv (fun τ => γ τ 0) s)
+    (hcausal : ∀ s ∈ Icc a b,
+      ∑ α : Fin 4, ∑ β : Fin 4,
+        kasnerMetric4 c (r₀ / 3) (γ s) α β *
+          deriv (fun τ => γ τ α) s * deriv (fun τ => γ τ β) s ≤ 0) :
+    ‖spatialPart4 (γ b) - spatialPart4 (γ a)‖ ≤
+      r₀ * (1 - kasnerScale (r₀ / 3) (γ b 0)) ∧
+    ‖spatialPart4 (γ b) - spatialPart4 (γ a)‖ < r₀ := by
+  let T : ℝ := r₀ / 3
+  have hT : 0 < T := by dsimp [T]; linarith
+  have hcont : ∀ μ : Fin 4, ContinuousOn (fun τ => γ τ μ) (Icc a b) := fun μ s hs =>
+    (hdiff μ s hs).continuousAt.continuousWithinAt
+  have hmono0 : MonotoneOn (fun τ => γ τ 0) (Icc a b) := by
+    refine monotoneOn_of_deriv_nonneg (convex_Icc a b) (hcont 0) ?_ ?_
+    · exact fun s hs => (hdiff 0 s (interior_subset hs)).differentiableWithinAt
+    · exact fun s hs => hfut s (interior_subset hs)
+  have ht_lt : ∀ s ∈ Icc a b, γ s 0 < T := fun s hs =>
+    lt_of_le_of_lt (hmono0 hs ⟨hab, le_rfl⟩ hs.2) hbT
+  have ht_nn : ∀ s ∈ Icc a b, 0 ≤ γ s 0 := fun s hs =>
+    le_trans ha0 (hmono0 ⟨le_rfl, hab⟩ hs hs.1)
+  have hscale_le_one : ∀ s ∈ Icc a b, kasnerScale T (γ s 0) ≤ 1 := by
+    intro s hs
+    unfold kasnerScale
+    have hpos : 0 ≤ (T - γ s 0) / T := le_of_lt (div_pos (by linarith [ht_lt s hs]) hT)
+    have hle1 : (T - γ s 0) / T ≤ 1 := (div_le_one hT).mpr (by linarith [ht_nn s hs])
+    exact Real.rpow_le_one hpos hle1 (by norm_num)
+  have hscale_b_pos : 0 < kasnerScale T (γ b 0) :=
+    kasnerScale_pos hT (ht_lt b ⟨hab, le_rfl⟩)
+  have hmain : ‖spatialPart4 (γ b) - spatialPart4 (γ a)‖ ≤
+      r₀ * (1 - kasnerScale T (γ b 0)) := by
+    by_cases hzero : ‖spatialPart4 (γ b) - spatialPart4 (γ a)‖ = 0
+    · rw [hzero]
+      exact mul_nonneg (le_of_lt hr₀) (by linarith [hscale_le_one b ⟨hab, le_rfl⟩])
+    · set R3 : ℝ := ‖spatialPart4 (γ b) - spatialPart4 (γ a)‖
+      have hR3_pos : 0 < R3 := lt_of_le_of_ne (norm_nonneg _) (Ne.symm hzero)
+      have hR3_ne : R3 ≠ 0 := ne_of_gt hR3_pos
+      have hR3_sq : (γ b 1 - γ a 1) ^ 2 + (γ b 2 - γ a 2) ^ 2 + (γ b 3 - γ a 3) ^ 2 = R3 ^ 2 := by
+        dsimp [R3]
+        rw [EuclideanSpace.norm_sq_eq]
+        simp only [Fin.sum_univ_three, Real.norm_eq_abs, sq_abs]
+        have hc0 : (spatialPart4 (γ b) - spatialPart4 (γ a)) 0 = γ b 1 - γ a 1 := rfl
+        have hc1 : (spatialPart4 (γ b) - spatialPart4 (γ a)) 1 = γ b 2 - γ a 2 := rfl
+        have hc2 : (spatialPart4 (γ b) - spatialPart4 (γ a)) 2 = γ b 3 - γ a 3 := rfl
+        rw [hc0, hc1, hc2]
+      let w1 : ℝ := (γ b 1 - γ a 1) / R3
+      let w2 : ℝ := (γ b 2 - γ a 2) / R3
+      let w3 : ℝ := (γ b 3 - γ a 3) / R3
+      have hw_sq : w1 ^ 2 + w2 ^ 2 + w3 ^ 2 = 1 := by
+        dsimp [w1, w2, w3]
+        rw [div_pow, div_pow, div_pow, ← add_div, ← add_div, hR3_sq, div_self (pow_ne_zero 2 hR3_ne)]
+      let Φ : ℝ → ℝ := fun s =>
+        -3 * T * kasnerScale T (γ s 0) - (w1 * γ s 1 + w2 * γ s 2 + w3 * γ s 3)
+      have hΦ_diff : ∀ s ∈ Icc a b,
+          HasDerivAt Φ
+            ((deriv (fun τ => γ τ 0) s) / (kasnerScale T (γ s 0)) ^ 2 -
+              (w1 * deriv (fun τ => γ τ 1) s + w2 * deriv (fun τ => γ τ 2) s +
+                w3 * deriv (fun τ => γ τ 3) s)) s := by
+        intro s hs
+        have hd_sc := (hasDerivAt_kasnerScale hT (ht_lt s hs)).comp s (hdiff 0 s hs).hasDerivAt
+        have hd_t : HasDerivAt (fun τ => -3 * T * kasnerScale T (γ τ 0))
+            ((deriv (fun τ => γ τ 0) s) / (kasnerScale T (γ s 0)) ^ 2) s := by
+          refine (hd_sc.const_mul (-3 * T)).congr_deriv ?_
+          have hT_ne : T ≠ 0 := ne_of_gt hT
+          have hs_ne : kasnerScale T (γ s 0) ≠ 0 := kasnerScale_ne_zero hT (ht_lt s hs)
+          field_simp
+        have hd_x := ((((hdiff 1 s hs).hasDerivAt.const_mul w1).add
+          ((hdiff 2 s hs).hasDerivAt.const_mul w2)).add
+          ((hdiff 3 s hs).hasDerivAt.const_mul w3))
+        exact hd_t.fun_sub hd_x
+      have hΦ_mono : MonotoneOn Φ (Icc a b) := by
+        refine monotoneOn_of_deriv_nonneg (convex_Icc a b)
+          (fun s hs => (hΦ_diff s hs).continuousAt.continuousWithinAt)
+          (fun s hs => (hΦ_diff s (interior_subset hs)).differentiableAt.differentiableWithinAt)
+          ?_
+        intro s hs
+        have hsI : s ∈ Icc a b := interior_subset hs
+        rw [(hΦ_diff s hsI).deriv]
+        set u : ℝ := kasnerScale T (γ s 0)
+        have hu_pos : 0 < u := kasnerScale_pos hT (ht_lt s hsI)
+        have hu_le1 : u ≤ 1 := hscale_le_one s hsI
+        have hu6_le1 : u ^ 6 ≤ 1 := pow_le_one₀ (le_of_lt hu_pos) hu_le1
+        have hq : ∑ α : Fin 4, ∑ β : Fin 4,
+            kasnerMetric4 c T (γ s) α β *
+              deriv (fun τ => γ τ α) s * deriv (fun τ => γ τ β) s ≤ 0 := hcausal s hsI
+        simp only [Fin.sum_univ_four, kasnerMetric4, Matrix.diagonal_apply, kasnerDiagEntry] at hq
+        norm_num at hq
+        have hc2_pos : 0 < c ^ 2 := sq_pos_of_pos hc
+        have hsp : u ^ 4 * ((deriv (fun τ => γ τ 1) s) ^ 2 + (deriv (fun τ => γ τ 2) s) ^ 2) +
+            (u ^ 2)⁻¹ * (deriv (fun τ => γ τ 3) s) ^ 2 ≤ (deriv (fun τ => γ τ 0) s) ^ 2 := by
+          have hq' : -(c ^ 2 * (deriv (fun τ => γ τ 0) s) ^ 2) +
+              c ^ 2 * u ^ 4 * ((deriv (fun τ => γ τ 1) s) ^ 2 + (deriv (fun τ => γ τ 2) s) ^ 2) +
+              c ^ 2 * (u ^ 2)⁻¹ * (deriv (fun τ => γ τ 3) s) ^ 2 ≤ 0 := by
+            dsimp [u]; linarith
+          nlinarith
+        set v1 : ℝ := deriv (fun τ => γ τ 1) s
+        set v2 : ℝ := deriv (fun τ => γ τ 2) s
+        set v3 : ℝ := deriv (fun τ => γ τ 3) s
+        have hu2_ne : u ^ 2 ≠ 0 := ne_of_gt (sq_pos_of_pos hu_pos)
+        -- 3D weighted Cauchy-Schwarz: `(u² (w₁ v₁ + w₂ v₂ + w₃ v₃))² ≤ (w₁² + w₂² + w₃² u⁶) (u⁴ (v₁² + v₂²) + u⁻² v₃²)`
+        have hcs3 : (u ^ 2 * (w1 * v1 + w2 * v2 + w3 * v3)) ^ 2 ≤
+            (w1 ^ 2 + w2 ^ 2 + w3 ^ 2 * u ^ 6) * (u ^ 4 * (v1 ^ 2 + v2 ^ 2) + (u ^ 2)⁻¹ * v3 ^ 2) := by
+          have hid : (w1 ^ 2 + w2 ^ 2 + w3 ^ 2 * u ^ 6) * (u ^ 4 * (v1 ^ 2 + v2 ^ 2) + (u ^ 2)⁻¹ * v3 ^ 2) -
+              (u ^ 2 * (w1 * v1 + w2 * v2 + w3 * v3)) ^ 2 =
+            u ^ 4 * (w1 * v2 - w2 * v1) ^ 2 +
+              (u ^ 2)⁻¹ * (w1 * v3 - w3 * u ^ 6 * v1) ^ 2 +
+              (u ^ 2)⁻¹ * (w2 * v3 - w3 * u ^ 6 * v2) ^ 2 := by
+            field_simp; ring
+          have hnn : 0 ≤ u ^ 4 * (w1 * v2 - w2 * v1) ^ 2 +
+              (u ^ 2)⁻¹ * (w1 * v3 - w3 * u ^ 6 * v1) ^ 2 +
+              (u ^ 2)⁻¹ * (w2 * v3 - w3 * u ^ 6 * v2) ^ 2 := by positivity
+          linarith
+        have hw_u : w1 ^ 2 + w2 ^ 2 + w3 ^ 2 * u ^ 6 ≤ 1 := by
+          have : w3 ^ 2 * u ^ 6 ≤ w3 ^ 2 * 1 :=
+            mul_le_mul_of_nonneg_left hu6_le1 (sq_nonneg w3)
+          linarith
+        have hbd : (u ^ 2 * (w1 * v1 + w2 * v2 + w3 * v3)) ^ 2 ≤
+            (deriv (fun τ => γ τ 0) s) ^ 2 := by
+          calc (u ^ 2 * (w1 * v1 + w2 * v2 + w3 * v3)) ^ 2
+              ≤ (w1 ^ 2 + w2 ^ 2 + w3 ^ 2 * u ^ 6) *
+                  (u ^ 4 * (v1 ^ 2 + v2 ^ 2) + (u ^ 2)⁻¹ * v3 ^ 2) := hcs3
+            _ ≤ 1 * (u ^ 4 * (v1 ^ 2 + v2 ^ 2) + (u ^ 2)⁻¹ * v3 ^ 2) :=
+                mul_le_mul_of_nonneg_right hw_u (by positivity)
+            _ ≤ (deriv (fun τ => γ τ 0) s) ^ 2 := by rw [one_mul]; exact hsp
+        have habs := abs_le_of_sq_le_sq' hbd (hfut s hsI)
+        have hup : w1 * v1 + w2 * v2 + w3 * v3 ≤ (deriv (fun τ => γ τ 0) s) / u ^ 2 := by
+          rw [le_div_iff₀ (sq_pos_of_pos hu_pos)]
+          linarith [habs.2]
+        linarith
+      have hle := hΦ_mono ⟨le_rfl, hab⟩ ⟨hab, le_rfl⟩ hab
+      dsimp [Φ] at hle
+      have hproj : w1 * (γ b 1 - γ a 1) + w2 * (γ b 2 - γ a 2) + w3 * (γ b 3 - γ a 3) = R3 := by
+        dsimp [w1, w2, w3]
+        calc (γ b 1 - γ a 1) / R3 * (γ b 1 - γ a 1) +
+              (γ b 2 - γ a 2) / R3 * (γ b 2 - γ a 2) +
+              (γ b 3 - γ a 3) / R3 * (γ b 3 - γ a 3)
+            = ((γ b 1 - γ a 1) ^ 2 + (γ b 2 - γ a 2) ^ 2 + (γ b 3 - γ a 3) ^ 2) / R3 := by ring
+          _ = R3 ^ 2 / R3 := by rw [hR3_sq]
+          _ = R3 := by field_simp
+      have h3T : 3 * T = r₀ := by dsimp [T]; ring
+      have hscale_a : kasnerScale T (γ a 0) ≤ 1 := hscale_le_one a ⟨le_rfl, hab⟩
+      nlinarith
+  refine ⟨hmain, lt_of_le_of_lt hmain ?_⟩
+  have : 1 - kasnerScale T (γ b 0) < 1 := by linarith
+  nlinarith
+
 end TruthMines.WeakCosmicCensorship

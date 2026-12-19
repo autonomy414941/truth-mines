@@ -2,6 +2,7 @@ module
 
 public import TruthMines.WeakCosmicCensorship.KasnerDomainOfDependence
 public import TruthMines.VacuumTrappedSurfaces.DiffeoPullback
+public import TruthMines.VacuumTrappedSurfaces.NeckCompression
 
 /-!
 # Geometric maximum principle for non-trapping barriers and dynamical trapped-surface emergence
@@ -2073,5 +2074,496 @@ theorem dynamical_trapped_surface_emergence_kasner4
     · exact (satisfiesVacuumConstraints3_kasnerSlice hc hT ht_lt).2 x
     · have hp : (mkSpacetimePt4 t x) 0 < r₀ / 3 := by simpa using ht_lt
       simpa using kretschmann4_kasnerMetric4 hc hT hp
+
+/-! ### 6. Punctured-domain barriers and diffeomorphism / neck pullback covariance -/
+
+/-- **Punctured-domain (`Ω \ {0}`) global barrier theorem**:
+If `(g, k)` is Riemannian on `Ω ⊆ ℝ³` and `Φ : ℝ³ → ℝ` is continuous on `Ω`, vanishes at `0`
+(`Φ 0 = 0`), is strictly positive on `Ω \ {0}`, and on `Ω \ {0}` is `C²`, regular
+(`∑ i, (pderiv3 i Φ p)² ≠ 0`), and satisfies `0 ≤ surfaceTrace3 g k Φ p + meanCurvature3 g Φ p`,
+then `(Ω, g, k)` contains *no* compact embedded `C²` trapped `2`-surface `S : ClosedSurface3`
+of any topology or geometry (even if `0 ∈ S.carrier`). -/
+theorem no_trapped_surface_of_punctured_barrier3
+    {g k : Sym2Field3} {Ω : Set Vec3} {Φ : Vec3 → ℝ}
+    (hRiem : IsRiemannianMetric3 g Ω)
+    (hΦ_cont : ContinuousOn Φ Ω)
+    (hΦ_zero : Φ 0 = 0)
+    (hΦ_pos : ∀ p ∈ Ω, p ≠ 0 → 0 < Φ p)
+    (hΦ_cd : ∀ p ∈ Ω, p ≠ 0 → ContDiffAt ℝ 2 Φ p)
+    (hΦ_reg : ∀ p ∈ Ω, p ≠ 0 → ∑ i : Fin 3, (pderiv3 i Φ p) ^ 2 ≠ 0)
+    (hbarrier : ∀ p ∈ Ω, p ≠ 0 →
+      0 ≤ surfaceTrace3 g k Φ p + meanCurvature3 g Φ p)
+    (S : ClosedSurface3) :
+    ¬ IsTrappedSurface3 g k S Ω := by
+  intro htrap
+  obtain ⟨q, hqS, hq_pos, _⟩ := exists_max_normSq3_pos S
+  have hqΩ : q ∈ Ω := htrap.1 hqS
+  have hq_ne : q ≠ 0 := by
+    intro h0; rw [h0] at hq_pos; unfold normSq3 at hq_pos; simp at hq_pos
+  obtain ⟨p, hpS, hp_max⟩ :=
+    S.compact_carrier.exists_isMaxOn S.nonempty_carrier (hΦ_cont.mono htrap.1)
+  have hpΩ : p ∈ Ω := htrap.1 hpS
+  have hΦp_pos : 0 < Φ p := lt_of_lt_of_le (hΦ_pos q hqΩ hq_ne) (hp_max hqS)
+  have hp_ne : p ≠ 0 := by
+    intro h0; rw [h0, hΦ_zero] at hΦp_pos; exact lt_irrefl 0 hΦp_pos
+  exact no_trapped_surface_of_barrier_max3 hpS (hRiem p hpΩ)
+    (hΦ_cd p hpΩ hp_ne) (hΦ_reg p hpΩ hp_ne) (fun x hx => hp_max hx)
+    (hbarrier p hpΩ hp_ne) htrap
+
+lemma gradNorm3_constScale {g : Sym2Field3} {c : ℝ} (hc : 0 < c)
+    (F : Vec3 → ℝ) (x : Vec3) :
+    gradNorm3 (fun z => (c ^ 2) • g z) F x = c⁻¹ * gradNorm3 g F x := by
+  have hc2_ne : c ^ 2 ≠ 0 := ne_of_gt (sq_pos_of_pos hc)
+  have hc_ne : c ≠ 0 := ne_of_gt hc
+  unfold gradNorm3
+  rw [inv_smul_mat_fin3 (g x) hc2_ne]
+  have hfac :
+      (∑ a : Fin 3, ∑ b : Fin 3,
+        ((c ^ 2)⁻¹ • (g x)⁻¹) a b * pderiv3 a F x * pderiv3 b F x) =
+      (c⁻¹) ^ 2 * (∑ a : Fin 3, ∑ b : Fin 3, (g x)⁻¹ a b * pderiv3 a F x * pderiv3 b F x) := by
+    simp only [Matrix.smul_apply, smul_eq_mul, Fin.sum_univ_three]
+    field_simp [hc_ne]
+  rw [hfac, Real.sqrt_mul (sq_nonneg c⁻¹), Real.sqrt_sq (inv_nonneg.mpr (le_of_lt hc))]
+
+lemma unitNormal3_constScale {g : Sym2Field3} {c : ℝ} (hc : 0 < c)
+    (F : Vec3 → ℝ) (x : Vec3) (a : Fin 3) :
+    unitNormal3 (fun z => (c ^ 2) • g z) F x a = c⁻¹ * unitNormal3 g F x a := by
+  have hc2_ne : c ^ 2 ≠ 0 := ne_of_gt (sq_pos_of_pos hc)
+  have hc_ne : c ≠ 0 := ne_of_gt hc
+  unfold unitNormal3
+  rw [gradNorm3_constScale hc, inv_smul_mat_fin3 (g x) hc2_ne]
+  have hnum : (∑ b : Fin 3, ((c ^ 2)⁻¹ • (g x)⁻¹) a b * pderiv3 b F x) =
+      (c ^ 2)⁻¹ * (∑ b : Fin 3, (g x)⁻¹ a b * pderiv3 b F x) := by
+    simp only [Matrix.smul_apply, smul_eq_mul, Fin.sum_univ_three]
+    ring
+  rw [hnum, div_eq_mul_inv, mul_inv, inv_inv, div_eq_mul_inv]
+  have hc_rel : (c ^ 2)⁻¹ * c = c⁻¹ := by field_simp [hc_ne]
+  calc ((c ^ 2)⁻¹ * ∑ b : Fin 3, (g x)⁻¹ a b * pderiv3 b F x) * (c * (gradNorm3 g F x)⁻¹)
+      = ((c ^ 2)⁻¹ * c) * ((∑ b : Fin 3, (g x)⁻¹ a b * pderiv3 b F x) * (gradNorm3 g F x)⁻¹) := by
+          ring
+    _ = c⁻¹ * ((∑ b : Fin 3, (g x)⁻¹ a b * pderiv3 b F x) * (gradNorm3 g F x)⁻¹) := by
+          rw [hc_rel]
+
+lemma tangentialProj3_constScale {g : Sym2Field3} {c : ℝ} (hc : 0 < c)
+    (F : Vec3 → ℝ) (x : Vec3) (a b : Fin 3) :
+    tangentialProj3 (fun z => (c ^ 2) • g z) F x a b =
+      (c ^ 2)⁻¹ * tangentialProj3 g F x a b := by
+  have hc2_ne : c ^ 2 ≠ 0 := ne_of_gt (sq_pos_of_pos hc)
+  have hc_ne : c ≠ 0 := ne_of_gt hc
+  unfold tangentialProj3
+  rw [inv_smul_mat_fin3 (g x) hc2_ne, unitNormal3_constScale hc, unitNormal3_constScale hc]
+  simp only [Matrix.smul_apply, smul_eq_mul]
+  field_simp [hc_ne]
+
+lemma surfaceTrace3_constScale {g k : Sym2Field3} {c : ℝ} (hc : 0 < c)
+    (F : Vec3 → ℝ) (x : Vec3) :
+    surfaceTrace3 (fun z => (c ^ 2) • g z) (fun z => c • k z) F x =
+      c⁻¹ * surfaceTrace3 g k F x := by
+  have hc_ne : c ≠ 0 := ne_of_gt hc
+  unfold surfaceTrace3
+  simp_rw [tangentialProj3_constScale hc, Matrix.smul_apply, smul_eq_mul]
+  simp only [Fin.sum_univ_three]
+  field_simp [hc_ne]
+
+lemma meanCurvature3_constScale {g : Sym2Field3} {c : ℝ} (hc : 0 < c)
+    {x : Vec3} (hg_diff : ∀ a b : Fin 3, DifferentiableAt ℝ (fun y => g y a b) x)
+    (F : Vec3 → ℝ) :
+    meanCurvature3 (fun z => (c ^ 2) • g z) F x = c⁻¹ * meanCurvature3 g F x := by
+  have hc2_ne : c ^ 2 ≠ 0 := ne_of_gt (sq_pos_of_pos hc)
+  have hc_ne : c ≠ 0 := ne_of_gt hc
+  have hchris : ∀ m a b : Fin 3,
+      christoffel3 (fun z => (c ^ 2) • g z) x m a b = christoffel3 g x m a b := by
+    intro m a b
+    unfold christoffel3
+    rw [inv_smul_mat_fin3 (g x) hc2_ne]
+    congr 1
+    refine Finset.sum_congr rfl fun d _ => ?_
+    simp only [Matrix.smul_apply, smul_eq_mul]
+    rw [pderiv3_const_mul (hg_diff b d) (c ^ 2) a,
+        pderiv3_const_mul (hg_diff a d) (c ^ 2) b,
+        pderiv3_const_mul (hg_diff a b) (c ^ 2) d]
+    field_simp [hc2_ne]
+  unfold meanCurvature3
+  rw [gradNorm3_constScale hc, mul_inv, inv_inv]
+  simp_rw [tangentialProj3_constScale hc, hchris]
+  have hc_rel : c * (c ^ 2)⁻¹ = c⁻¹ := by field_simp [hc_ne]
+  calc (c * (gradNorm3 g F x)⁻¹) *
+        (∑ a : Fin 3, ∑ b : Fin 3, ((c ^ 2)⁻¹ * tangentialProj3 g F x a b) *
+          (pderiv3 a (pderiv3 b F) x - ∑ m : Fin 3, christoffel3 g x m a b * pderiv3 m F x))
+      = (c * (c ^ 2)⁻¹) * ((gradNorm3 g F x)⁻¹ *
+          (∑ a : Fin 3, ∑ b : Fin 3, tangentialProj3 g F x a b *
+            (pderiv3 a (pderiv3 b F) x - ∑ m : Fin 3, christoffel3 g x m a b * pderiv3 m F x))) := by
+          simp only [Fin.sum_univ_three]; ring
+    _ = c⁻¹ * ((gradNorm3 g F x)⁻¹ *
+          (∑ a : Fin 3, ∑ b : Fin 3, tangentialProj3 g F x a b *
+            (pderiv3 a (pderiv3 b F) x - ∑ m : Fin 3, christoffel3 g x m a b * pderiv3 m F x))) := by
+          rw [hc_rel]
+
+private lemma sum_inv_jacobian_mul_pderiv3 {Ψ : Vec3 → Vec3} {F : Vec3 → ℝ} {x : Vec3}
+    (hF : DifferentiableAt ℝ F (Ψ x)) (hΨ : DifferentiableAt ℝ Ψ x)
+    (hJ : IsUnit (jacobianMat3 Ψ x).det) (p : Fin 3) :
+    (∑ a : Fin 3, (jacobianMat3 Ψ x)⁻¹ a p * pderiv3 a (fun y => F (Ψ y)) x) =
+      pderiv3 p F (Ψ x) := by
+  have hKJ : ∀ m : Fin 3,
+      (∑ a : Fin 3, (jacobianMat3 Ψ x)⁻¹ a p * jacobianMat3 Ψ x m a) =
+        if m = p then 1 else 0 := fun m => by
+    have := congr_fun (congr_fun (Matrix.mul_nonsing_inv (jacobianMat3 Ψ x) hJ) m) p
+    rw [Matrix.mul_apply, Matrix.one_apply] at this
+    calc (∑ a : Fin 3, (jacobianMat3 Ψ x)⁻¹ a p * jacobianMat3 Ψ x m a)
+        = ∑ a : Fin 3, jacobianMat3 Ψ x m a * (jacobianMat3 Ψ x)⁻¹ a p :=
+            Finset.sum_congr rfl fun a _ => mul_comm _ _
+      _ = if m = p then 1 else 0 := this
+  simp_rw [pderiv3_comp_vec3 hF hΨ]
+  have hswap :
+      (∑ a : Fin 3, (jacobianMat3 Ψ x)⁻¹ a p *
+        (∑ m : Fin 3, pderiv3 m F (Ψ x) * jacobianMat3 Ψ x m a)) =
+      ∑ m : Fin 3, pderiv3 m F (Ψ x) *
+        (∑ a : Fin 3, (jacobianMat3 Ψ x)⁻¹ a p * jacobianMat3 Ψ x m a) := by
+    simp only [Fin.sum_univ_three]; ring
+  rw [hswap]
+  simp [hKJ]
+
+lemma pderiv3_regular_pullback {Ψ : Vec3 → Vec3} {F : Vec3 → ℝ} {x : Vec3}
+    (hF : DifferentiableAt ℝ F (Ψ x)) (hΨ : DifferentiableAt ℝ Ψ x)
+    (hJ : IsUnit (jacobianMat3 Ψ x).det)
+    (hreg : ∑ m : Fin 3, (pderiv3 m F (Ψ x)) ^ 2 ≠ 0) :
+    ∑ a : Fin 3, (pderiv3 a (fun y => F (Ψ y)) x) ^ 2 ≠ 0 := by
+  intro hzero
+  have ha0 : ∀ a : Fin 3, pderiv3 a (fun y => F (Ψ y)) x = 0 := by
+    simp only [Fin.sum_univ_three] at hzero
+    intro a
+    fin_cases a <;>
+      (dsimp; nlinarith [sq_nonneg (pderiv3 0 (fun y => F (Ψ y)) x),
+                 sq_nonneg (pderiv3 1 (fun y => F (Ψ y)) x),
+                 sq_nonneg (pderiv3 2 (fun y => F (Ψ y)) x)])
+  apply hreg
+  have hm0 : ∀ m : Fin 3, pderiv3 m F (Ψ x) = 0 := by
+    intro m
+    rw [← sum_inv_jacobian_mul_pderiv3 hF hΨ hJ m]
+    simp [ha0]
+  simp [hm0]
+
+lemma gradNorm3_pullback {Ψ : Vec3 → Vec3} {g : Sym2Field3} {F : Vec3 → ℝ} {x : Vec3}
+    (hF : DifferentiableAt ℝ F (Ψ x)) (hΨ : DifferentiableAt ℝ Ψ x)
+    (hJ : IsUnit (jacobianMat3 Ψ x).det) (hG : IsUnit (g (Ψ x)).det) :
+    gradNorm3 (pullbackSym2_3 Ψ g) (fun y => F (Ψ y)) x = gradNorm3 g F (Ψ x) := by
+  unfold gradNorm3
+  congr 1
+  simp_rw [inv_pullbackSym2_3_apply hJ hG]
+  have hfac :
+      (∑ a : Fin 3, ∑ b : Fin 3,
+        (∑ p : Fin 3, ∑ q : Fin 3,
+          (jacobianMat3 Ψ x)⁻¹ a p * (g (Ψ x))⁻¹ p q * (jacobianMat3 Ψ x)⁻¹ b q) *
+        pderiv3 a (fun y => F (Ψ y)) x * pderiv3 b (fun y => F (Ψ y)) x) =
+      ∑ p : Fin 3, ∑ q : Fin 3, (g (Ψ x))⁻¹ p q *
+        (∑ a : Fin 3, (jacobianMat3 Ψ x)⁻¹ a p * pderiv3 a (fun y => F (Ψ y)) x) *
+        (∑ b : Fin 3, (jacobianMat3 Ψ x)⁻¹ b q * pderiv3 b (fun y => F (Ψ y)) x) := by
+    simp only [Fin.sum_univ_three]; ring
+  rw [hfac]
+  simp_rw [sum_inv_jacobian_mul_pderiv3 hF hΨ hJ]
+
+lemma unitNormal3_pullback {Ψ : Vec3 → Vec3} {g : Sym2Field3} {F : Vec3 → ℝ} {x : Vec3}
+    (hF : DifferentiableAt ℝ F (Ψ x)) (hΨ : DifferentiableAt ℝ Ψ x)
+    (hJ : IsUnit (jacobianMat3 Ψ x).det) (hG : IsUnit (g (Ψ x)).det) (a : Fin 3) :
+    unitNormal3 (pullbackSym2_3 Ψ g) (fun y => F (Ψ y)) x a =
+      ∑ p : Fin 3, (jacobianMat3 Ψ x)⁻¹ a p * unitNormal3 g F (Ψ x) p := by
+  unfold unitNormal3
+  rw [gradNorm3_pullback hF hΨ hJ hG]
+  simp_rw [inv_pullbackSym2_3_apply hJ hG]
+  have hnum :
+      (∑ b : Fin 3,
+        (∑ p : Fin 3, ∑ q : Fin 3,
+          (jacobianMat3 Ψ x)⁻¹ a p * (g (Ψ x))⁻¹ p q * (jacobianMat3 Ψ x)⁻¹ b q) *
+        pderiv3 b (fun y => F (Ψ y)) x) =
+      ∑ p : Fin 3, (jacobianMat3 Ψ x)⁻¹ a p *
+        (∑ q : Fin 3, (g (Ψ x))⁻¹ p q *
+          (∑ b : Fin 3, (jacobianMat3 Ψ x)⁻¹ b q * pderiv3 b (fun y => F (Ψ y)) x)) := by
+    simp only [Fin.sum_univ_three]; ring
+  rw [hnum]
+  simp_rw [sum_inv_jacobian_mul_pderiv3 hF hΨ hJ]
+  rw [Finset.sum_div]
+  refine Finset.sum_congr rfl fun p _ => mul_div_assoc _ _ _
+
+lemma tangentialProj3_pullback {Ψ : Vec3 → Vec3} {g : Sym2Field3} {F : Vec3 → ℝ} {x : Vec3}
+    (hF : DifferentiableAt ℝ F (Ψ x)) (hΨ : DifferentiableAt ℝ Ψ x)
+    (hJ : IsUnit (jacobianMat3 Ψ x).det) (hG : IsUnit (g (Ψ x)).det) (a b : Fin 3) :
+    tangentialProj3 (pullbackSym2_3 Ψ g) (fun y => F (Ψ y)) x a b =
+      ∑ p : Fin 3, ∑ q : Fin 3,
+        (jacobianMat3 Ψ x)⁻¹ a p * tangentialProj3 g F (Ψ x) p q * (jacobianMat3 Ψ x)⁻¹ b q := by
+  unfold tangentialProj3
+  rw [inv_pullbackSym2_3_apply hJ hG,
+      unitNormal3_pullback hF hΨ hJ hG a,
+      unitNormal3_pullback hF hΨ hJ hG b]
+  simp only [Fin.sum_univ_three]
+  ring
+
+lemma surfaceTrace3_pullback {Ψ : Vec3 → Vec3} {g k : Sym2Field3} {F : Vec3 → ℝ} {x : Vec3}
+    (hF : DifferentiableAt ℝ F (Ψ x)) (hΨ : DifferentiableAt ℝ Ψ x)
+    (hJ : IsUnit (jacobianMat3 Ψ x).det) (hG : IsUnit (g (Ψ x)).det) :
+    surfaceTrace3 (pullbackSym2_3 Ψ g) (pullbackSym2_3 Ψ k) (fun y => F (Ψ y)) x =
+      surfaceTrace3 g k F (Ψ x) := by
+  have hKJ : ∀ p m : Fin 3,
+      (∑ a : Fin 3, (jacobianMat3 Ψ x)⁻¹ a p * jacobianMat3 Ψ x m a) =
+        if p = m then 1 else 0 := fun p m => by
+    have := congr_fun (congr_fun (Matrix.mul_nonsing_inv (jacobianMat3 Ψ x) hJ) m) p
+    rw [Matrix.mul_apply, Matrix.one_apply] at this
+    calc (∑ a : Fin 3, (jacobianMat3 Ψ x)⁻¹ a p * jacobianMat3 Ψ x m a)
+        = ∑ a : Fin 3, jacobianMat3 Ψ x m a * (jacobianMat3 Ψ x)⁻¹ a p :=
+            Finset.sum_congr rfl fun a _ => mul_comm _ _
+      _ = if m = p then 1 else 0 := this
+      _ = if p = m then 1 else 0 := by simp [eq_comm]
+  have hcontract_k : ∀ p q : Fin 3,
+      (∑ a : Fin 3, ∑ b : Fin 3,
+        (jacobianMat3 Ψ x)⁻¹ a p * (jacobianMat3 Ψ x)⁻¹ b q *
+          pullbackSym2_3 Ψ k x a b) = k (Ψ x) p q := by
+    intro p q
+    simp_rw [pullbackSym2_3_apply]
+    have hswap :
+        (∑ a : Fin 3, ∑ b : Fin 3,
+          (jacobianMat3 Ψ x)⁻¹ a p * (jacobianMat3 Ψ x)⁻¹ b q *
+            (∑ m : Fin 3, ∑ n : Fin 3,
+              jacobianMat3 Ψ x m a * k (Ψ x) m n * jacobianMat3 Ψ x n b)) =
+        ∑ m : Fin 3, ∑ n : Fin 3, k (Ψ x) m n *
+          (∑ a : Fin 3, (jacobianMat3 Ψ x)⁻¹ a p * jacobianMat3 Ψ x m a) *
+          (∑ b : Fin 3, (jacobianMat3 Ψ x)⁻¹ b q * jacobianMat3 Ψ x n b) := by
+      simp only [Fin.sum_univ_three]; ring
+    rw [hswap]
+    simp [hKJ]
+  unfold surfaceTrace3
+  simp_rw [tangentialProj3_pullback hF hΨ hJ hG]
+  have hfac :
+      (∑ a : Fin 3, ∑ b : Fin 3,
+        (∑ p : Fin 3, ∑ q : Fin 3,
+          (jacobianMat3 Ψ x)⁻¹ a p * tangentialProj3 g F (Ψ x) p q * (jacobianMat3 Ψ x)⁻¹ b q) *
+        pullbackSym2_3 Ψ k x a b) =
+      ∑ p : Fin 3, ∑ q : Fin 3, tangentialProj3 g F (Ψ x) p q *
+        (∑ a : Fin 3, ∑ b : Fin 3,
+          (jacobianMat3 Ψ x)⁻¹ a p * (jacobianMat3 Ψ x)⁻¹ b q * pullbackSym2_3 Ψ k x a b) := by
+    simp only [Fin.sum_univ_three]; ring
+  rw [hfac]
+  simp_rw [hcontract_k]
+
+lemma meanCurvature3_pullback {Ψ : Vec3 → Vec3} {g : Sym2Field3} {F : Vec3 → ℝ} {x : Vec3}
+    (hΨ : ContDiff ℝ 2 Ψ)
+    (hF_cd : ContDiffAt ℝ 2 F (Ψ x))
+    (hg_diff : ∀ p q : Fin 3, Differentiable ℝ (fun z => g z p q))
+    (hg_symm : ∀ z : Vec3, (g z).IsSymm)
+    (hJ : IsUnit (jacobianMat3 Ψ x).det)
+    (hG : IsUnit (g (Ψ x)).det) :
+    meanCurvature3 (pullbackSym2_3 Ψ g) (fun y => F (Ψ y)) x = meanCurvature3 g F (Ψ x) := by
+  have hΨ_diff : ∀ y : Vec3, DifferentiableAt ℝ Ψ y :=
+    fun y => (hΨ.of_le one_le_two).differentiable one_ne_zero y
+  have hF_diff : DifferentiableAt ℝ F (Ψ x) := hF_cd.differentiableAt (by simp)
+  have hdf : DifferentiableAt ℝ (fun q : Vec3 => (fderiv ℝ F q : Vec3 →L[ℝ] ℝ)) (Ψ x) :=
+    (hF_cd.fderiv_right (m := (1 : ℕ)) (by norm_num)).differentiableAt (by simp)
+  have hdF_diff : ∀ m : Fin 3, DifferentiableAt ℝ (pderiv3 m F) (Ψ x) := by
+    intro m
+    let ev : (Vec3 →L[ℝ] ℝ) →L[ℝ] ℝ := ContinuousLinearMap.apply ℝ ℝ (basisVec3 m)
+    exact ev.differentiableAt.comp (Ψ x) hdf
+  have hJ_diff : ∀ m b : Fin 3, DifferentiableAt ℝ (fun y => jacobianMat3 Ψ y m b) x := by
+    intro m b
+    have hcm : ContDiff ℝ 2 (fun y => Ψ y m) := contDiff_coord_comp3 hΨ m
+    exact (contDiff_pderiv3 (n := 1) b hcm (by norm_num)).differentiable one_ne_zero x
+  have hev_F_diff : ∀ᶠ y in 𝓝 x, DifferentiableAt ℝ F (Ψ y) := by
+    have hev_z : ∀ᶠ z in 𝓝 (Ψ x), DifferentiableAt ℝ F z :=
+      (hF_cd.eventually (by simp)).mono fun z hz => hz.differentiableAt (by simp)
+    exact hΨ.continuous.continuousAt.eventually hev_z
+  have hdd : ∀ a b : Fin 3,
+      pderiv3 a (pderiv3 b (fun y => F (Ψ y))) x =
+        ∑ m : Fin 3,
+          ((∑ r : Fin 3, pderiv3 r (pderiv3 m F) (Ψ x) * jacobianMat3 Ψ x r a) *
+            jacobianMat3 Ψ x m b +
+           pderiv3 m F (Ψ x) * pderiv3 a (pderiv3 b (fun y => Ψ y m)) x) := by
+    intro a b
+    have hev_b : pderiv3 b (fun y => F (Ψ y)) =ᶠ[nhds x]
+        fun y => ∑ m : Fin 3, pderiv3 m F (Ψ y) * jacobianMat3 Ψ y m b := by
+      filter_upwards [hev_F_diff] with y hy
+      exact pderiv3_comp_vec3 hy (hΨ_diff y) b
+    rw [pderiv3_eq_of_eventuallyEq hev_b a]
+    have hcomp_m : ∀ m : Fin 3, DifferentiableAt ℝ (fun y => pderiv3 m F (Ψ y)) x :=
+      fun m => (hdF_diff m).comp x (hΨ_diff x)
+    rw [pderiv3_sum univ (fun m _ => (hcomp_m m).fun_mul (hJ_diff m b)) a]
+    refine Finset.sum_congr rfl fun m _ => ?_
+    rw [pderiv3_mul (hcomp_m m) (hJ_diff m b) a,
+        pderiv3_comp_vec3 (hdF_diff m) (hΨ_diff x) a]
+    unfold jacobianMat3
+    ring
+  have hchris_contract : ∀ a b : Fin 3,
+      (∑ c : Fin 3, christoffel3 (pullbackSym2_3 Ψ g) x c a b *
+        pderiv3 c (fun y => F (Ψ y)) x) =
+      ∑ l : Fin 3,
+        ((∑ r : Fin 3, ∑ m : Fin 3,
+            christoffel3 g (Ψ x) l r m * jacobianMat3 Ψ x r a * jacobianMat3 Ψ x m b) +
+         pderiv3 a (pderiv3 b (fun y => Ψ y l)) x) * pderiv3 l F (Ψ x) := by
+    intro a b
+    simp_rw [christoffel3_pullback hΨ hg_diff hg_symm hJ hG]
+    let A : Fin 3 → ℝ := fun l =>
+      (∑ r : Fin 3, ∑ m : Fin 3,
+          christoffel3 g (Ψ x) l r m * jacobianMat3 Ψ x r a * jacobianMat3 Ψ x m b) +
+       pderiv3 a (pderiv3 b (fun y => Ψ y l)) x
+    change (∑ c : Fin 3, (∑ l : Fin 3, (jacobianMat3 Ψ x)⁻¹ c l * A l) *
+        pderiv3 c (fun y => F (Ψ y)) x) = ∑ l : Fin 3, A l * pderiv3 l F (Ψ x)
+    have hswap :
+        (∑ c : Fin 3, (∑ l : Fin 3, (jacobianMat3 Ψ x)⁻¹ c l * A l) *
+          pderiv3 c (fun y => F (Ψ y)) x) =
+        ∑ l : Fin 3, A l *
+          (∑ c : Fin 3, (jacobianMat3 Ψ x)⁻¹ c l * pderiv3 c (fun y => F (Ψ y)) x) := by
+      simp only [Fin.sum_univ_three]; ring
+    rw [hswap]
+    simp_rw [sum_inv_jacobian_mul_pderiv3 hF_diff (hΨ_diff x) hJ]
+  have hcovHess : ∀ a b : Fin 3,
+      pderiv3 a (pderiv3 b (fun y => F (Ψ y))) x -
+        (∑ c : Fin 3, christoffel3 (pullbackSym2_3 Ψ g) x c a b *
+          pderiv3 c (fun y => F (Ψ y)) x) =
+      ∑ r : Fin 3, ∑ m : Fin 3,
+        (pderiv3 r (pderiv3 m F) (Ψ x) -
+          ∑ l : Fin 3, christoffel3 g (Ψ x) l r m * pderiv3 l F (Ψ x)) *
+        jacobianMat3 Ψ x r a * jacobianMat3 Ψ x m b := by
+    intro a b
+    rw [hdd a b, hchris_contract a b]
+    simp only [Fin.sum_univ_three]
+    ring
+  have hKJ : ∀ p r : Fin 3,
+      (∑ a : Fin 3, (jacobianMat3 Ψ x)⁻¹ a p * jacobianMat3 Ψ x r a) =
+        if p = r then 1 else 0 := fun p r => by
+    have := congr_fun (congr_fun (Matrix.mul_nonsing_inv (jacobianMat3 Ψ x) hJ) r) p
+    rw [Matrix.mul_apply, Matrix.one_apply] at this
+    calc (∑ a : Fin 3, (jacobianMat3 Ψ x)⁻¹ a p * jacobianMat3 Ψ x r a)
+        = ∑ a : Fin 3, jacobianMat3 Ψ x r a * (jacobianMat3 Ψ x)⁻¹ a p :=
+            Finset.sum_congr rfl fun a _ => mul_comm _ _
+      _ = if r = p then 1 else 0 := this
+      _ = if p = r then 1 else 0 := by simp [eq_comm]
+  let Hmat : Fin 3 → Fin 3 → ℝ := fun r m =>
+    pderiv3 r (pderiv3 m F) (Ψ x) -
+      ∑ l : Fin 3, christoffel3 g (Ψ x) l r m * pderiv3 l F (Ψ x)
+  have hcontract_H : ∀ p q : Fin 3,
+      (∑ a : Fin 3, ∑ b : Fin 3,
+        (jacobianMat3 Ψ x)⁻¹ a p * (jacobianMat3 Ψ x)⁻¹ b q *
+          (∑ r : Fin 3, ∑ m : Fin 3,
+            Hmat r m * jacobianMat3 Ψ x r a * jacobianMat3 Ψ x m b)) = Hmat p q := by
+    intro p q
+    have hswap :
+        (∑ a : Fin 3, ∑ b : Fin 3,
+          (jacobianMat3 Ψ x)⁻¹ a p * (jacobianMat3 Ψ x)⁻¹ b q *
+            (∑ r : Fin 3, ∑ m : Fin 3,
+              Hmat r m * jacobianMat3 Ψ x r a * jacobianMat3 Ψ x m b)) =
+        ∑ r : Fin 3, ∑ m : Fin 3, Hmat r m *
+          (∑ a : Fin 3, (jacobianMat3 Ψ x)⁻¹ a p * jacobianMat3 Ψ x r a) *
+          (∑ b : Fin 3, (jacobianMat3 Ψ x)⁻¹ b q * jacobianMat3 Ψ x m b) := by
+      simp only [Fin.sum_univ_three]; ring
+    rw [hswap]
+    simp [hKJ]
+  unfold meanCurvature3
+  rw [gradNorm3_pullback hF_diff (hΨ_diff x) hJ hG]
+  congr 1
+  simp_rw [tangentialProj3_pullback hF_diff (hΨ_diff x) hJ hG, hcovHess]
+  change (∑ a : Fin 3, ∑ b : Fin 3,
+      (∑ p : Fin 3, ∑ q : Fin 3,
+        (jacobianMat3 Ψ x)⁻¹ a p * tangentialProj3 g F (Ψ x) p q * (jacobianMat3 Ψ x)⁻¹ b q) *
+      (∑ r : Fin 3, ∑ m : Fin 3, Hmat r m * jacobianMat3 Ψ x r a * jacobianMat3 Ψ x m b)) =
+    ∑ p : Fin 3, ∑ q : Fin 3, tangentialProj3 g F (Ψ x) p q * Hmat p q
+  have hfac :
+      (∑ a : Fin 3, ∑ b : Fin 3,
+        (∑ p : Fin 3, ∑ q : Fin 3,
+          (jacobianMat3 Ψ x)⁻¹ a p * tangentialProj3 g F (Ψ x) p q * (jacobianMat3 Ψ x)⁻¹ b q) *
+        (∑ r : Fin 3, ∑ m : Fin 3, Hmat r m * jacobianMat3 Ψ x r a * jacobianMat3 Ψ x m b)) =
+      ∑ p : Fin 3, ∑ q : Fin 3, tangentialProj3 g F (Ψ x) p q *
+        (∑ a : Fin 3, ∑ b : Fin 3,
+          (jacobianMat3 Ψ x)⁻¹ a p * (jacobianMat3 Ψ x)⁻¹ b q *
+            (∑ r : Fin 3, ∑ m : Fin 3, Hmat r m * jacobianMat3 Ψ x r a * jacobianMat3 Ψ x m b)) := by
+    simp only [Fin.sum_univ_three]; ring
+  rw [hfac]
+  simp_rw [hcontract_H]
+
+/-- **Neck-diffeomorphism pullback invariance of punctured-domain non-trapping barriers**:
+If a `C¹` Riemannian metric `gSeed` and extrinsic curvature `kSeed` on `ℝ³` admit a global
+punctured-domain (`ℝ³ \ {0}`) non-trapping barrier `Φ : ℝ³ → ℝ`, then for *every* neck compression
+index `n : ℕ`, *every* domain `Ω ⊆ ℝ³`, and *every* compact embedded `C²` closed `2`-surface
+`S : ClosedSurface3` of arbitrary topology and geometry, the rescaled neck pullback
+`(gNeck n gSeed, kNeck n kSeed)` contains **no** trapped surface! -/
+theorem no_trapped_surface_gNeck_kNeck_of_punctured_barrier3
+    (n : ℕ) {gSeed kSeed : Sym2Field3} {Φ : Vec3 → ℝ}
+    (hRiem : IsRiemannianMetric3 gSeed Set.univ)
+    (hg_cd : ∀ p q : Fin 3, ContDiff ℝ 1 (fun z => gSeed z p q))
+    (hΦ_cont : Continuous Φ)
+    (hΦ_zero : Φ 0 = 0)
+    (hΦ_pos : ∀ y : Vec3, y ≠ 0 → 0 < Φ y)
+    (hΦ_cd : ∀ y : Vec3, y ≠ 0 → ContDiffAt ℝ 2 Φ y)
+    (hΦ_reg : ∀ y : Vec3, y ≠ 0 → ∑ i : Fin 3, (pderiv3 i Φ y) ^ 2 ≠ 0)
+    (hbarrier : ∀ y : Vec3, y ≠ 0 →
+      0 ≤ surfaceTrace3 gSeed kSeed Φ y + meanCurvature3 gSeed Φ y)
+    (Ω : Set Vec3) (S : ClosedSurface3) :
+    ¬ IsTrappedSurface3 (gNeck n gSeed) (kNeck n kSeed) S Ω := by
+  let Ψ : Vec3 → Vec3 := neckDiffeo3 n
+  let Φn : Vec3 → ℝ := fun x => Φ (Ψ x)
+  have hΨ_cd : ContDiff ℝ 2 Ψ := contDiff_neckDiffeo3 n (k := 2)
+  have hΨ0 : Ψ 0 = 0 := by simp [Ψ, neckDiffeo3]
+  have hΨ_ne : ∀ x : Vec3, x ≠ 0 → Ψ x ≠ 0 := by
+    intro x hx
+    have hscale_pos : 0 < lamNeck n * neckScale n (‖x‖ ^ 2) :=
+      mul_pos (lamNeck_pos n)
+        (lt_of_lt_of_le (lambdaCore_pos n) (neckScale_bounds n (‖x‖ ^ 2)).1)
+    dsimp [Ψ, neckDiffeo3]
+    exact smul_ne_zero (ne_of_gt hscale_pos) hx
+  have hg_symm : ∀ z : Vec3, (gSeed z).IsSymm := fun z => by
+    ext p q
+    have := congr_fun (congr_fun (hRiem z trivial).1 p) q
+    simpa [Matrix.conjTranspose_apply] using this
+  have hG : ∀ z : Vec3, IsUnit (gSeed z).det := fun z =>
+    isUnit_iff_ne_zero.mpr (ne_of_gt (hRiem z trivial).det_pos)
+  have hg_diff : ∀ p q : Fin 3, Differentiable ℝ (fun z => gSeed z p q) :=
+    fun p q => (hg_cd p q).differentiable one_ne_zero
+  have hpb_diff : ∀ a b : Fin 3,
+      Differentiable ℝ (fun y : Vec3 => pullbackSym2_3 Ψ gSeed y a b) := by
+    intro a b
+    have heq : (fun y : Vec3 => pullbackSym2_3 Ψ gSeed y a b) =
+        fun y : Vec3 => ∑ p : Fin 3, ∑ q : Fin 3,
+          jacobianMat3 Ψ y p a * gSeed (Ψ y) p q * jacobianMat3 Ψ y q b :=
+      funext fun y => pullbackSym2_3_apply Ψ gSeed y a b
+    rw [heq]
+    have hJ : ∀ m c : Fin 3, ContDiff ℝ 1 (fun y : Vec3 => jacobianMat3 Ψ y m c) :=
+      fun m c => contDiff_pderiv3 (n := 1) c (contDiff_coord_comp3 hΨ_cd m) (by norm_num)
+    have hcd : ContDiff ℝ 1 (fun y : Vec3 => ∑ p : Fin 3, ∑ q : Fin 3,
+        jacobianMat3 Ψ y p a * gSeed (Ψ y) p q * jacobianMat3 Ψ y q b) :=
+      ContDiff.sum fun p _ => ContDiff.sum fun q _ =>
+        ((hJ p a).mul ((hg_cd p q).comp (hΨ_cd.of_le one_le_two))).mul (hJ q b)
+    exact hcd.differentiable one_ne_zero
+  have hc : 0 < (lamNeck n)⁻¹ := inv_pos.mpr (lamNeck_pos n)
+  have hRiem_n : IsRiemannianMetric3 (gNeck n gSeed) Ω := by
+    intro x _
+    unfold gNeck
+    exact posDef_smul
+      (posDef_pullbackSym2_3 (hRiem (Ψ x) trivial) (isUnit_det_jacobianMat3_neckDiffeo3 n x))
+      (sq_pos_of_pos hc)
+  refine no_trapped_surface_of_punctured_barrier3
+    (Φ := Φn) hRiem_n
+    (hΦ_cont.comp hΨ_cd.continuous).continuousOn
+    (by dsimp [Φn]; rw [hΨ0, hΦ_zero])
+    (fun x _ hx => hΦ_pos (Ψ x) (hΨ_ne x hx))
+    (fun x _ hx => (hΦ_cd (Ψ x) (hΨ_ne x hx)).comp x hΨ_cd.contDiffAt)
+    (fun x _ hx =>
+      pderiv3_regular_pullback
+        ((hΦ_cd (Ψ x) (hΨ_ne x hx)).differentiableAt (by simp))
+        ((hΨ_cd.of_le one_le_two).differentiable one_ne_zero x)
+        (isUnit_det_jacobianMat3_neckDiffeo3 n x)
+        (hΦ_reg (Ψ x) (hΨ_ne x hx)))
+    (fun x _ hx => ?_) S
+  have htr : surfaceTrace3 (gNeck n gSeed) (kNeck n kSeed) Φn x =
+      lamNeck n * surfaceTrace3 gSeed kSeed Φ (Ψ x) := by
+    unfold gNeck kNeck
+    rw [surfaceTrace3_constScale hc, inv_inv,
+        surfaceTrace3_pullback
+          ((hΦ_cd (Ψ x) (hΨ_ne x hx)).differentiableAt (by simp))
+          ((hΨ_cd.of_le one_le_two).differentiable one_ne_zero x)
+          (isUnit_det_jacobianMat3_neckDiffeo3 n x)
+          (hG (Ψ x))]
+  have hH : meanCurvature3 (gNeck n gSeed) Φn x =
+      lamNeck n * meanCurvature3 gSeed Φ (Ψ x) := by
+    unfold gNeck
+    rw [meanCurvature3_constScale hc (fun a b => hpb_diff a b x), inv_inv,
+        meanCurvature3_pullback hΨ_cd (hΦ_cd (Ψ x) (hΨ_ne x hx)) hg_diff hg_symm
+          (isUnit_det_jacobianMat3_neckDiffeo3 n x) (hG (Ψ x))]
+  rw [htr, hH, ← mul_add]
+  exact mul_nonneg (le_of_lt (lamNeck_pos n)) (hbarrier (Ψ x) (hΨ_ne x hx))
 
 end TruthMines.WeakCosmicCensorship
