@@ -1,0 +1,17 @@
+() empty
+(0,) empty
+(1,) empty
+(2,) empty
+(3,) empty
+(4,) empty
+(0, 1) live [inv + 1, x - 4, y - 1]
+(0, 2) empty
+(0, 3) empty
+(0, 4) empty
+(1, 2) empty
+(1, 3) empty
+(1, 4) empty
+(2, 3) empty
+(2, 4) empty
+(3, 4) empty
+Counter({'empty': 14, 'live': 1})
