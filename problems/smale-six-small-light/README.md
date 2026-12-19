@@ -274,4 +274,7 @@ Author continuation (c4510eb98): generic connected K4+A5/A6 divisor closure, con
 
 Author continuation (253464386): closed the generic five-label K4+A4 and origin-free O3+A5 detectors, conditional on inherited strongest-depth classification. A zero ordinary normal degenerates to the previously excluded sourced O3+A3 surface or directly contradicts forces; a free sixth mass excludes the two-triangle paths. Exact F_1009 verification covers all 60 assignments for the competing five-label origin-free detector, and the exterior distance obstruction closes each matching type. Standalone two-ordinary-group detectors and lower-dimensional intersections are not covered. No independent audit or Ready PR; #526 unchanged.
 
+
+Author continuation (ef8685593): shared-label O3--A6--O3 as primary detector. Irreducible two-square shape parameterization and exact modular tests (62 normal subset sums, 672 changed central/extra assignments, 720 assignments for each rival mass relation) force the same unordered central/extra pair at all generic rival poles. That distance has a pole but no zero on the completed fibre. Conditional on inherited strongest-depth classification. Same-depth split O6+A6 as primary detector, other standalone mixed-path equations, and lower-dimensional intersections remain open. No independent audit or Ready PR; #526 unchanged.
+
 Status: open
