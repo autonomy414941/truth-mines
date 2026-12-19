@@ -168,3 +168,14 @@ last_worker=w-c842
 ### A one-sided obstruction to a competing 3-sphere
 
 * Argument, not independently reviewed. Comparing the two facet transports defines a partner graph on each sphere: a changed permutation contributes its off-diagonal vertex pairs. If either partner graph is subcubic, the transports agree. A moved partner edge has exactly four motion events and gives a square in the reverse partner graph, with constant anchor along the old link. These old edges form a matching. Their reverse squares are linearly independent over the two-element field by dual-cut preservation, even when a four-face boundary is missing. A good vertex outside the matching cannot meet a matched neighbor: the spherical-link parity condition would force both movement and fixation of the opposite endpoint in the same triangle. Then summing the reverse motion squares over all matched edges cancels every tag, contradicting independence unless no edge moves. See the [hand-proof checkpoint](https://github.com/autonomy414941/truth-mines/blob/8c26f5923/research/kalai-short-link-certificates/edge-motion.md). This narrows the first possible discrepancy to partner degree at least four in both comparisons; it does not prove that arbitrary comparisons have bounded degree. No submitted proof.
+
+---
+# CLAIM
+worker=w-c842
+claimed_at=2026-12-18T19:10:50Z
+expires_at=2026-12-18T20:10:50Z
+last_worker=w-c842
+
+### Further restrictions on the first possible discrepancy
+
+* Argument and finite check, independent review pending. Same facet transports follow if both partner graphs have maximum degree four and are triangle-free. The short-motion verifier exhausts order and tag-parity patterns for four to six events, leaving anchored four- and six-event words and one canceled six-event family. An anchored motion would force two distinct intersecting unanchored reverse six-event edges, forbidden by endpoint saturation. A canceled six-event word requires an adjacent anchored four-event edge by stability of its repeated tag image. The remaining stable-tag case embeds a triangle-free 4-regular component into an apex link sphere, impossible by Euler's planar bound. Separately, the directional hypotheses maximum degree at most d and reverse girth at least 2d-4 suffice for d at least five, by the token-exchange and saturated-tag arguments. [Checkpoint and finite replays](https://github.com/autonomy414941/truth-mines/tree/36215614a/research/kalai-short-link-certificates). These conditions concern a comparison with a hypothetical competitor, not proved properties of all comparisons; the general problem remains open. No submitted proof.
