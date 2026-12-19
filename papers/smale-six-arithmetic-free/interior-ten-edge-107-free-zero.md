@@ -233,3 +233,34 @@ are two isolated resonance triangles, or the common-
 order pure four-clique with the rank conditions
 above. Collinear anchors and the reserved equality
 bars were not excluded by this finite inventory.
+
+### The affine-dependent four-clique also has finite cross-ratio support
+
+If the constant, Z and W vectors are dependent, then
+Z_i=a*W_i+b with a≠0. For each pair the leading squared
+metric is a*(W_i-W_j)^2, so choose one square root of a
+and write the signed metric root as
+epsilon_ij*sqrt(a)*(W_i-W_j), with epsilon_ji=-epsilon_ij.
+The source-free strong force equations therefore become
+a skew-symmetric 4-by-4 linear system
+    K*m=0,   K_ij=epsilon_ij/(W_i-W_j)^2,   K_ii=0,
+after cancelling a common nonzero scalar and a possible
+overall sign. Its determinant is zero since m is nonzero.
+The determinant is the square of its Pfaffian. In terms
+of the same off-column cross ratio v, its Pfaffian
+condition is
+    +/- (1-v)^2 +/- v^2*(1-v)^2 +/- v^2=0.
+Indeed the three Pfaffian terms are signed inverse squares
+of the three opposite edge products; multiply by their
+common denominator and use the Plucker relation. Each
+sign choice yields a nonzero polynomial (its constant
+coefficient is +/-1). Hence this case also has only
+finitely many possible off-column cross ratios.
+
+In the pure four-clique, the off-column limits at G,S,T
+are already fixed by the bars. The finitely many
+cross-ratios therefore give finitely many limits for
+Q there (a fractional linear transformation of its
+off-column position). This includes both affine rank
+possibilities, and is only a support restriction, not
+the exclusion of either set of signed force equations.
