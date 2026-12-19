@@ -2040,3 +2040,250 @@ column force defects. Hence all two-group mixed-ten partners
 are excluded over an auxiliary mass divisor. Three or more
 groups at ten, larger mixed supports, and ordinary K5/K6
 remain unresolved.
+
+## Mixed ten: three-or-more depth groups
+
+Call an auxiliary endpoint of size two or three small. In its
+exclusive column all its labels have one common leading value,
+so in the shared column it puts nonzero sources at the origin
+and at least two far rows. We repeatedly use two facts. First,
+an unsourced two-edge coarse class requires four distinct
+actual labels: the two projected sides are parallel, and a
+shared actual endpoint would make the other two labels have
+strictly higher depth in this column and at least the selected
+depth in the other. Second, a literal triangle with one
+unsourced column and with the other column's three positions
+consisting of the origin and a complete opposite positive
+auxiliary pair forces the three-mass resonance calculated
+in the two-group ten discussion. That resonance is not an
+identity on an auxiliary rank-one mass quadric, irrespective
+of other poles or sources.
+
+### Three groups
+
+For a connected A--O--A path, if one auxiliary end has at
+least four edges then the other is small and the ordinary
+group has three or four edges. All its labels lie in the
+small end's shared origin coarse class: with three sources
+at least two edges must lie there, and an outside two-edge
+class would require four distinct labels disjoint from at
+least three inside labels. The remote auxiliary group's
+coordinate depth in this same column is lower by 3 gamma,
+so all its four or more labels are distinct from the
+ordinary group's at least three labels. This is impossible.
+
+With both auxiliary ends small the ordinary group has four,
+five, or six edges, and at least two in each column belong
+to the origin coarse class. Four cannot split by the same
+label argument and is not a complete-graph count. A split
+with five or six requires all six labels, in exactly two
+classes of three. If only one column splits, the other is
+in its common origin coarse class, and the auxiliary end
+whose corresponding depth is too shallow cannot use any
+of those six labels. If both split, for five ordinary edges
+the actual graph consists of a triangle and a two-edge
+path, both on three labels. The partition is necessarily
+the same in both columns since actual components cannot
+split between coarse classes. The unsourced outside class
+must be the triangle in both columns: a two-edge path on
+three labels cannot be unsourced. The isolated triangle
+therefore gives an incompatible three-edge resonance.
+For six ordinary edges the corresponding literal graphs
+are two triangles. If one triangle is outside the origin
+coarse class in both columns, it gives the same resonance.
+Otherwise each is outside in one column and contains the
+three sources in the other. Each small end now has size
+two; its two far labels must occur in that latter triangle
+because all six labels are already used by the triangles.
+Its far positions are an opposite auxiliary pair, giving
+the same incompatible three-mass resonance.
+
+For O--A--O, an end of four or five ordinary edges has one
+coarse class in its exclusive column (a split would need
+at least four plus three labels). The possible triples of
+group sizes other than O3--A4--O3 are
+O3--A2--O5, O4--A2--O4, and O3--A3--O4 up to reversal.
+For A2 a nonzero shared-column source has three nonzero
+rows (if the two far leading values coincide its defects
+in that column all vanish). An ordinary group at a
+source-free endpoint is excluded by the isolated results.
+An O4 end adjoining A2 thus cannot split in its shared
+column and cannot be a clique. An O5 adjoining A2, if
+split, has three outside and two inside edges, requiring
+all six labels. Both auxiliary labels are inside, hence
+are in the common exclusive O5 coarse class and have
+the same leading value in that column. This makes their
+sources in that column zero for the other O3 end. If
+O5 does not split, it is not a clique count. An O4 end
+adjoining A3 with nonzero sources can only split as an
+outside literal triangle and one inside edge, since inside
+two and outside two would require at least seven labels.
+The three auxiliary labels all belong to the origin
+coarse class and cannot be among the three outside labels,
+so the inner edge uses auxiliary labels. The ordinary
+exclusive coarse class then inherits their nonzero
+auxiliary leading value, and any outside ordinary label
+would give an auxiliary pole stronger than gamma.
+This excludes the O4 end here also.
+
+In O3--A4--O3, either ordinary group is unsourced (already
+excluded), or has one coarse class in each column. Indeed
+an outside two-edge class in a shared column would take
+four labels disjoint from the four auxiliary labels.
+Thus both ordinary groups are triangles, sharing at most
+one literal label as in the eight- and nine-edge proofs.
+Each must meet the aux set since four auxiliaries plus
+three ordinary labels exceed six. Whenever it meets that
+set it contains at least two auxiliaries and inherits
+their leading nonzero value in its exclusive column.
+
+If the triangles are label-disjoint, each contains two
+auxiliaries and one origin. Write their leading fixed
+exclusive values W,Z, so the auxiliary leading pairs are
+(A,W),(B,W),(Z,C),(Z,D). If the individual pairs have
+zero shared-coordinate mass moment, either triangle
+satisfies the three-mass resonance. If either individual
+moment is nonzero, both are nonzero by total auxiliary
+residual zero, and the shared sources require Z among
+A,B and W among C,D. Relabeling makes two distinct labels
+have leading pair (Z,W). Let those masses be x,u, and
+the remaining aux leading pairs (A',W),(Z,B') have
+masses y,v. The origin labels have leading values
+(0,W) and (Z,0). By z and w centre of mass, the sum of
+auxiliary products m*z*w is then minus Z*W times the
+total six masses, not zero. Impossible.
+
+If the triangles share a label, it is auxiliary with
+leading pair (Z,W). If each triangle has exactly two
+auxiliaries, name the shared mass x, other masses y,v
+at (rZ,W),(Z,sW), and origin masses o,d at (0,W),(Z,0).
+The sixth label is the fourth auxiliary, with mass h.
+Unmatched source rows cannot occur, so its pair is one
+of the four cells formed by Z,rZ and W,sW. If its
+normalized leading pair is (r_E,s_E), the two centre
+of mass equations and the auxiliary product identity give
+h*(r_E*s_E-r_E-s_E)=x+y+v+o+d. If either r_E or s_E
+equals one this is impossible. In the fourth cell the
+same equations imply, with T=x+y+v+h+o+d,
+
+    T*(h*x-y*v)+h*o*d=0.
+
+This cubic is irreducible: as a polynomial in x it is
+primitive, since h and h*(T-x)-y*v are relatively prime,
+and its discriminant is
+(h*(T-x)+y*v)^2-4*h^2*o*d.
+As a polynomial in o over the rational-function field of
+the other masses, this discriminant is quadratic with
+two distinct roots: writing H=h*(y+v+h+d)+y*v gives
+discriminant in o equal to 16*h^3*d*(h*d-H), nonzero.
+It is not a rational square, so the original primitive
+quadratic in x is irreducible by Gauss's lemma. The
+cubic cannot contain an auxiliary rank-one quadric.
+
+The remaining shared-label case has one full auxiliary
+triangle, with masses x,y,h and shared label mass x.
+Its leading w value is W. The other triangle contains
+the shared label (Z,W), a fourth auxiliary (Z,C) of
+mass v, and its w-origin label of mass d. Because the
+first triangle has no origin in its shared z column,
+the auxiliary z origin source vanishes. Thus
+C/W=-T/v where T=x+y+h. The ordinary triangle on
+w coordinates 0,1,-T/v has a source-free z column.
+Its cubic magnitude equation now requires
+
+    d^2 = x^2*v^3*T /
+          ((T+v)*(v+(x^2*T)^(1/3))^3).
+
+This is not an identity on an auxiliary rank-one quadric.
+If d lies outside its cells it is free. Otherwise it can
+be solved rationally in the other masses. But over the
+function field of those masses q^3=x^2*T is irreducible
+(the irreducible factor T has valuation one), and
+(v+q)^3=x^2*T+v^3+3*v^2*q+3*v*q^2 is nonrational.
+This completes the connected three-group cases.
+
+A disconnected three-group case would have an isolated
+group. Isolated small auxiliary groups are impossible,
+and an isolated auxiliary group with at least four
+labels would require at least three auxiliary labels
+in the remaining component, exceeding six (with just
+two auxiliaries the total ten forces an ordinary
+group of at most four only if the isolated group has
+at least four; the only feasible remaining counts 3,
+4 have the ordinary triangle or four-edge impossibility
+below). More directly, an isolated auxiliary group
+of four or five can exist at a generic auxiliary
+divisor only with two or three exterior labels left;
+the other auxiliary group of two must then be
+disjoint, and its ordinary neighbor either has a
+nonzero origin plus two far sources or is source-free.
+The latter never gives an allowed count 3 or 4. For
+the former an O4 is impossible by the coarse-class
+argument, and an O3 must be a literal triangle.
+If its two far labels are the auxiliary pair this
+gives the three-mass resonance. If the triangle is
+disjoint from the auxiliary pair, its three plus
+those two labels can in principle overlap the
+isolated auxiliary group, so no direct support
+inference follows here. However the isolated
+auxiliary group fixes its own rank-one quadric,
+and in the disjoint O3 branch the shared z origin
+and far sources give an additional forced binomial
+by z centre of mass only when all six labels
+belong to the O3+A2 support and one outside label.
+For the current six-label setting this is still
+all six labels, but the isolated auxiliary labels
+can contribute leading z or w terms of lower
+depth, so that argument needs a separate audit.
+We do not close this disconnected branch here.
+
+### Four or more groups
+
+Five size-two groups cannot have any ordinary edge.
+Four groups must have sizes (2,2,2,4) or (2,2,3,3).
+With only one ordinary group an isolated auxiliary
+size-two group is unavoidable. The only connected
+four-group pattern is O3--A2--O3--A2. Assign the
+inner A depths (a,b); the ordinary neighbors have
+(a,b+3 gamma),(a+3 gamma,b), and the final A has
+(a+3 gamma,b-3 gamma). The first ordinary triangle
+needs nonzero sources (else it is source-free), so
+its z rows include the origin and both far sources.
+It cannot overlap a final A label: its exclusive w
+coarse class would have depth b-3 gamma and each
+far z row with depth a would give a stronger
+auxiliary pole. If the inner A has nonzero w
+defects, the second ordinary triangle has both
+origin coarse classes at depths (a+3 gamma,b),
+disjoint from both pairs of auxiliary labels, so
+three plus four exceeds six. If those defects
+are zero, the inner A's w values agree and its
+far z values are opposite. The first triangle
+either meets that pair and gives the incompatible
+three-mass resonance, or is disjoint from both
+auxiliary pairs, again too many labels.
+
+For two disconnected mixed two-group paths their
+four auxiliary labels are disjoint. Each ordinary
+triangle avoids its own pair (overlap would have
+an opposite auxiliary-pair moment, giving the
+three-mass resonance), so each triangle must
+meet the other pair by total label count. Choose
+the first ordinary depths (a,b) and shared z
+column; its auxiliary depths are (a,b-3 gamma).
+If the other ordinary depths are (c,d) and share
+z, the overlaps give a<=c<=a (both ordinary
+triangles lie in the origin's shared coarse class),
+contradicting distinct groups. If it shares w,
+the overlaps give c-3 gamma>=a and
+b-3 gamma>=d. Equality makes the auxiliary
+depth pairs coincide. Otherwise d<b-3 gamma;
+through the overlap with the second auxiliary
+pair, the first ordinary triangle inherits this
+leading w depth. Its far z labels then produce
+a stronger auxiliary pole (a+d<-gamma).
+An isolated size-two auxiliary cannot occur, and
+an isolated ordinary size-three group requires
+the incompatible three-edge resonance. This
+finishes four groups, but the preceding disconnected
+three-group audit remains necessary.
