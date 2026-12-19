@@ -132,3 +132,77 @@ vanishing second homology. Therefore
   |V(W)| - components(W) - beta_2(D) <= rank M <= beta_1(H').
 This is a necessary condition, without a general upper bound on the
 middle intersection or on the dimensions needed to prove uniqueness.
+
+## No subcubic motion in both directions
+
+**Hand proof, independent review pending.** Suppose both H and H' have
+maximum degree at most three. Then the transports agree everywhere.
+
+First suppose only H is subcubic. A tainted partner edge has either
+three or four events. Label its successive distinct-at-each-event
+image pairs cyclically P_i. No pair can repeat: for four or fewer
+events a nonconsecutive repeat must be at opposite places, and the
+two consecutive unions with the intervening pair would be the same
+target triangle. All event triangles are distinct.
+
+With three pairs, pairwise intersection makes them a triangle or a
+star. A triangle repeats the target event triangle, impossible.
+With four pairs, either they form a star or a 4-cycle: if three
+successive pairs have a common point z, the fourth must contain z
+or connect the two outside endpoints of the first and third, in
+which case two event triangles repeat. Otherwise the four successive
+intersection points are distinct (opposite intersection points
+being equal would repeat a pair), giving the 4-cycle. In that case
+the motion edges of opposite transitions coincide, so M(e)=0,
+impossible.
+
+In the star case all old e-link tetrahedra are carried to the star
+of one target vertex z. The event triangles in the link sphere of
+z are the edges of a simple cycle on the distinct outer endpoints.
+The e-link walk in the dual graph of this link sphere crosses that
+cycle once for each event and never crosses it elsewhere. A simple
+cycle in a sphere separates, so there are an even number of
+crossings. Thus precisely four events occur.
+
+The four old event triangles have different third vertices, all
+in the union of the two other-neighbor sets of the endpoints in H.
+Consequently each endpoint has degree three and they have no common
+partner. A tainted partner edge therefore belongs to no triangle of
+H. A 3-cycle comparison on a face taints all three edges of a
+partner triangle, so none occurs. If a swap has two or three other
+partner pairs in its triangle (including the swap tag there are at
+most three pairs), the case of three partner pairs is also forbidden:
+the two other pairs in that case would be tainted. Thus differences
+are all swaps and each face has either just its tag or its tag
+and one tainted partner edge.
+
+Each tainted partner edge has exactly two events at each endpoint,
+where the event center is the old vertex shared with the swapped
+edge. If two incident partner edges were tainted at one vertex,
+the wedge between them would have to be used in both directions:
+each of them needs both of the other available old partners at
+that endpoint. But their shared wedge is one triangle with only
+one swap. Therefore the tainted partner edges are a matching.
+
+Now assume H' is also subcubic. For any tainted partner edge uv,
+write its successive images as {z,l_i}, i modulo 4. At a taint
+event the old endpoint not moved by the swap carries z, and the
+reverse swap tags the two leaves on either side of the event.
+Within a gap between events, the carrier of z can change only
+at a triangle tagged uv. Whenever the event centers at the
+ends of a gap differ there must therefore be such a tag in the
+gap. It produces a reverse partner edge z l_i; that edge is
+tainted in reverse by either event bordering the gap (the other
+endpoint is a leaf being swapped). There are at least two such
+gaps, since both old endpoints occur as event centers. Their
+distinct reverse tainted partner edges meet at z, contradicting
+the already proved reverse matching condition. No old partner
+edge can be tainted. Finally, with B empty the K_{2,3} argument
+above requires every nonempty partner component to have at most
+two vertices but every active vertex to have degree three. This
+rules out all disagreement.
+
+Consequently any counterexample has maximum partner degree at
+least four in some direction, without hypotheses on girth or
+triangle-freeness. This is not a reconstruction theorem for
+arbitrary sphere dual graphs.
