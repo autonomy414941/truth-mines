@@ -1,5 +1,14 @@
 # Interior vertical-component audit
 
+> **Second author correction: triangle source signs.** The ordinary force
+> defect at the extremes of a real leading triangle is not generally
+> opposite. At an incident endpoint the sign of a cyclic denominator can
+> reverse while the undirected residue does not. All exclusions that used
+> the contrary assertion, including the lower bound of nine edges on mixed
+> partner poles, are withdrawn unless explicitly recovered in the final
+> section. This is separate from the earlier orientation correction.
+
+
 > **Author correction: direction and power.** Several historical exclusions
 > below are invalid as written. The leading inverse-distance residue of an
 > undirected edge does not reverse sign when an edge is oriented in the other
@@ -1470,3 +1479,125 @@ the force rows by the squared coordinate and summing shows
 sum(N_i z_i)=sum(N_i w_i)=0. Thus the four supported labels
 have the same opposite sums in both columns, an exact
 parallelogram condition to incorporate in the next audit.
+
+## Second correction: recover the small mixed cases via the real normal
+
+For a literal ordinary triangle with a real z line, let
+F_i=sum_j u_ij/(z_i-z_j) be its ordinary defects. They satisfy
+sum F_i=0 and sum z_i F_i=sum_edges u=0. Thus for the increasing
+real coordinates (z_1<z_2<z_3), a nonzero common-line defect
+vector has its two extreme entries in the *same* direction,
+not opposite as previously asserted. The previously claimed
+opposite sign came from forgetting that at one incident edge the
+denominator has the opposite orientation to the cyclic choice.
+This invalidates the cited mixed (3,2), (3,3), (3,4), (3,5),
+(3,6), and some O3--A3--O3 sign-based arguments. The group/coarse
+classification, and conclusions not using that sign claim, are
+unaffected. In particular pure ordinary partners over a purely
+auxiliary rank-one divisor still require K5 or K6, and a
+source-bearing mixed group of exactly two ordinary edges is
+still impossible. The full nine-edge mixed threshold is withdrawn.
+
+Here is the replacement in the cases where the ordinary triangle's
+shared z values consist of the origin and two opposite far values
+a,-b, with a,b>0 after common scaling. If its w projection is
+the literal source-free triangle then the cyclic differences are
+proportional to its respective residues. Thus the cubic equations
+have two real-sign classes; the vanishing sum and the three
+cube-root rays force common collinearity with the appropriate
+sign pattern. Orient the z cycle O->A->B->O; write its residues
+as (-theta*U,U,-(1-theta)*U) with 0<theta<1. The nonauxiliary
+origin label has log-normal component -U, nonzero. For a
+common auxiliary w leading value W and group total L_A at A,
+the local force balance gives
+`|W L_A a/U|=|a/(a+b)-theta|<1` (the sign convention for F_i
+does not affect this bound). Similarly at B. Hence every
+auxiliary-only label E in a far row has absolute normal
+component less than `|U|/2` times its mass fraction in that
+row. The sum of absolute normal components from any collection
+of auxiliary-only labels in the same far row is also strictly
+less than `|U|/2`. Labels in opposite far rows have opposite
+normal signs.
+
+For (3 ordinary,2 auxiliary) the common-coarse reduction leaves
+the ordinary literal triangle. If it meets the auxiliary labels,
+both far ordinary labels are those auxiliary labels and the
+entire support of the log-normal has only three labels, too
+small for a purely auxiliary rank-one divisor. If it does not
+meet them, the earlier w-centre-of-mass/independent three-edge
+argument gives a four-label forced binomial with an excluded
+fifth normal component at the ordinary origin. That argument
+does not use signs of the extremes.
+
+For (3 ordinary,3 auxiliary) no overlap is impossible by the
+w centre of mass and six-label count. With overlap, common
+leading w forces two far ordinary labels to be auxiliary; the
+ordinary triangle must supply three nonzero source rows, the
+origin and exactly two far rows. The third auxiliary label
+is in one of those far rows. Its log-normal entry is nonzero
+and has magnitude strictly less than |U|/2. The support is at
+most four, so an auxiliary rank-one divisor matching it would
+have exactly four singleton cells, with all normal entries
+equal in absolute value, contrary to the origin entry.
+
+For (3 ordinary,4 auxiliary), if the auxiliary w class is
+single, the origin and two far rows are again all the sources.
+There are two auxiliary-only labels with nonzero normal entries.
+Neither can be singleton: its magnitude is strictly less than
+the origin component, whereas singleton magnitude is maximal.
+If the normal is supported on fewer than five labels there
+is no space for both to be nonsingletons. With all five labels,
+there is one aggregate cell of two labels; both must be its
+constituents. They cannot have opposite signs, and if both are
+in the same far row their combined normal magnitude is smaller
+than |U|/2, too small for a whole cell. If the auxiliary w
+classes are two pairs, the ordinary triangle is in the w class
+of one pair. It must include both labels of that pair and one
+in the origin row (three distinct z rows, only two auxiliary
+labels available for nonzero z there). The other auxiliary pair
+must use the same two far rows: a new third row gets an
+unmatched defect. The pairwise auxiliary residue sums force
+m_A*m_B'=m_B*m_A'. If this occurs generically along the
+auxiliary mass divisor, that divisor must be precisely this
+binomial, whose normal is supported on the four auxiliary
+labels. This contradicts the necessarily nonzero entry at O.
+
+The same single-W argument covers (3 ordinary,5 auxiliary)
+when the auxiliary exclusive column has only one far subclass.
+Here the three auxiliary-only labels are nonsingletons. With
+at most six active labels on four cells, some aggregate cell
+must consist entirely of auxiliary-only labels: an aggregate
+of three consumes all three, or the two aggregates of two
+must include a pair of them. Either that cell mixes far-row
+signs, or its total absolute normal magnitude is strictly
+less than |U|/2, impossible. The two-W (2+3) subclass case is
+not excluded by this bound, since source cancellation changes
+the effective W at a populated row.
+
+Taken together with the unaffected coarse and path arguments,
+all mixed supports with at most seven edges remain excluded
+on a purely auxiliary mass divisor. The mixed-eight (3,5)
+two-W branch and mixed-nine branches subject to the invalid
+extreme-sign argument must be reopened. The older signed-difference
+exclusions are superseded, not strengthened, by this correction.
+
+For the mixed-nine sourced K4 from the unaffected coarse
+reduction, use labels 0,A,B,C, three auxiliary, and normal
+N=lambda*(+,+,-,-) up to permutation on its four literal
+labels (the pure auxiliary quadric would have four singleton
+cells). Let D_i=sum_j u_ij denote the ordinary degree sums.
+Then z_i=2(N_i-D_i)/(W*m_i) at every far label and z_0=0,
+N_0=D_0. The exclusive w force system can be built in:
+orient all six edges in increasing label order, and set their
+flows f=u/(w_i-w_j) to
+(p,q,-p-q,r,p-r,q+r). This imposes the four w balances.
+After fixing the two end w coordinates to 0 and 1 and
+normalizing the nonzero lambda, the remaining squared
+identities are six explicit equations in the two remaining
+w coordinates, three flows (with D_0 fixed), and one common
+scale W, as well as the shared z force constraints. Their
+generic infeasibility on the associated mass binomial is
+unproved. An affine finite-field specialization with no
+solutions alone would not prove generic infeasibility,
+because solutions could escape to infinity in that
+specialization; use a projective or saturated elimination.
