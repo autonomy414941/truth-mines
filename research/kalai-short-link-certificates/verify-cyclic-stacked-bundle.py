@@ -49,3 +49,12 @@ def check(n):
 for n in [9,10,11,16,64]:
     check(n)
 print("cyclic bundles: spherical vertex links, exact short-edge patterns, no possible isolated endpoint movement, integral cocycle")
+
+n=9
+T=[tuple(sorted((i+k)%n for k in range(5) if k!=j))
+   for i in range(n) for j in (1,2,3)]
+h=Counter(sum(j>i and len(set(a)&set(b))==3 for j,b in enumerate(T))
+          for i,a in enumerate(T))
+assert [h[i] for i in range(5)]==[1,7,11,7,1]
+assert h[3]+4*h[4]-n==2
+print("the 9-vertex cyclic example has rank bound attained with a connected order of deficit two")

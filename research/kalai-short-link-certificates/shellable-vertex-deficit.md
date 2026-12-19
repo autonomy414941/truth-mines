@@ -212,3 +212,93 @@ dual graph with any non-spherical closed combinatorial 3-manifold:
 a deficit of at least two would require at least 2n-5 missing edges.
 The deficit-one case does not yet imply that the two 3-spheres
 are simplicially isomorphic.
+
+## A rank bound for arbitrary deficits
+
+In fact the minimum number of generators of the fundamental group is
+at most floor(r/2). This is an argument with groups, not simply with
+mod-two homology. It works for any tetrahedron order with connected
+dual prefixes, where r is then the excess of vertex-star sinks in the
+orientation from later to earlier.
+
+For each prefix, normalize a vertex v by splitting it according to
+the components of the graph of its incident tetrahedra in which two
+tetrahedra are joined if they share an edge containing v. The normalized
+prefix is connected, since ridge adjacencies survive the splitting.
+Every old edge has a unique lift: all its incident tetrahedra lie in
+one component at each endpoint. Likewise old triangles lift uniquely.
+
+When adding a tetrahedron T, update the normalization in two steps:
+identify those old copies of each vertex that become connected
+through old edges of T, then attach T along the lifted intersection.
+If a previously seen v is isolated in the intersection, give its
+new occurrence a fresh copy, rather than attaching it to any older
+copy. This gives exactly the normalized next prefix. Indeed,
+edge-sharing contacts among old tetrahedra cannot change except
+through T; no further identifications of old edges or triangles are
+needed because their lifts were already unique. The old copy merges
+are point identifications in a connected complex, adding one free
+generator per merge before the tetrahedron is attached.
+
+Write a for the number of isolated old-vertex births. The total
+number of copy merges m_i in all steps is a: each original vertex
+starts in one copy and ends in one copy, and the only later births
+are those a isolated vertices. Write c for the number of steps
+with exactly one earlier shared triangle and at least one extra
+old edge to its opposite vertex. At a step with two or more earlier
+shared triangles all four old corners occur in these triangles.
+At a step with one earlier shared triangle, only the opposite corner
+can be an extra vertex sink; it is either isolated or has an extra
+old edge. Thus r=a+c. Now count how many of the m_i generators can
+survive at one step.
+
+* At three or four shared triangles there is no extra old edge,
+  no copy merge, and no extra generator. The same holds at one
+  shared triangle with no extra old edge; an isolated old opposite
+  vertex is then treated as a new copy in the normalization.
+* At two shared triangles the only possible extra old edge joins
+  the two omitted corners. Both corners have reference copies in
+  the shared triangles. For each endpoint, the old edge copy either
+  is already the reference or is merged into it. The path consisting
+  of that extra edge and a return in the shared-triangle disk is
+  killed by attaching T. In the free product with the new point-
+  identification generators it has one occurrence of the alias
+  generator for each mismatching endpoint, and no other new
+  generator. (Choose paths from a common base point to the reference
+  corners in the disk, and to each old endpoint in the old complex.)
+  If m_i>0, this relation eliminates one of the m_i generators, so
+  no more than floor(m_i/2) survive.
+* At one shared triangle with extra old edges, write v for its
+  opposite vertex. The extra old edges are arms from distinct
+  corners u_j of the triangle to copies of v. Suppose there are
+  p different copies of v among the arms, and q arms whose u_j
+  copy differs from the copy on the shared triangle. The number
+  of merges is m_i=p-1+q. Choose one arm as base, and choose its
+  endpoint as the reference copy of v. The loops killed by T express
+  equality of every arm with the base arm, after moving the initial
+  points to one base point along the shared triangle. With paths
+  to the old copies chosen in the old complex, the j-th arm word
+  has form u_j^(-1) b_j v_j, followed by the same terminal reference
+  path. Here b_j is an old group element, u_j is its distinct new
+  core-end generator (or 1 if unnecessary), and v_j is the alias
+  generator of its v-copy (or 1 for the reference). Each nonreference
+  copy has a representative arm: its equality with the base
+  eliminates that v_j. Comparisons of arms at the same v-copy
+  cancel the v_j. Hence all their core-end generators can be
+  eliminated except at most one for that copy, and even that one
+  can be eliminated if any arm uses the correct core copy. The
+  number of residual generators is bounded by the number of groups
+  in which all arms have a wrong core copy, at most min(p,q), hence
+  at most floor((m_i+1)/2).
+
+The normalized full manifold is the original B because every
+vertex star is connected through ridges, and thus through edges.
+Summing these bounds, the rank of its fundamental group is at most
+floor((sum(m_i)+c)/2)=floor(r/2).
+
+The consecutive-block order of the 9-vertex cyclic bundle above has
+connected dual prefixes and 11 vertex-star sinks, i.e. r=2. Its
+nonzero integral 1-cocycle shows that the bound is sharp in this
+order-based setting. For sphere comparison, if the target has
+fundamental-group rank g, then r >= 2g and therefore the missing-edge
+bound requires delta >= g(2n - 2g - 3).
