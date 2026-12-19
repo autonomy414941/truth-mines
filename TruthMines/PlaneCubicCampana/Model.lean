@@ -108,7 +108,7 @@ def IsFlexLine (F : CubicForm) (a : Fin 3 → ℤ) : Prop :=
       cValue F x = c * (∑ i : Fin 3, l i * x i) ^ 3
 
 /-- Exclusion of the finite union (at most `9` lines) of `ℚ`-rational flex tangent lines
-of `{F = 0}`, which form the accumulating thin subset of `(ℙ², (1 - 1/m) D_F)`. -/
+of `{F = 0}`, which removes all accumulating rational lines of `(ℙ², (1 - 1/m) D_F)`. -/
 def OffFlexLines (F : CubicForm) (x : PointP2) : Prop :=
   ∀ a : Fin 3 → ℤ, IsFlexLine F a → ∑ i : Fin 3, a i * x i ≠ 0
 

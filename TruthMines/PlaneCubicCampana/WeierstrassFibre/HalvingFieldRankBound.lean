@@ -73,7 +73,7 @@ namespace TruthMines.PlaneCubicCampana.WeierstrassFibre
 # Explicit 2-Descent Halving Fields and Sub-Logarithmic Rank Helper for Elliptic Fibres
 
 Internal helper module for `TruthMines.PlaneCubicCampana` bounding the Mordell–Weil rank of a
-rational Weierstrass elliptic curve `W / ℚ` by `O_ε((rad N_W)^ε)` via explicit cubic-splitting
+rational Weierstrass elliptic curve `W / ℚ` by `ε * log (rad N_W) + C` via explicit cubic-splitting
 `2`-descent halving fields of degree `≤ 6` and `UnramifiedFieldCount` (adapted from
 `ClassGroupsAndFields` / `UnramifiedOutsideWith` in `AndrewVSutherland/alpoge-anon-claude`,
 Apache-2.0; compare also Goel, `hexagon:2612.01114v1`). Used internally to bound Campana

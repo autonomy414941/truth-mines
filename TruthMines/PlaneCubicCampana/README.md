@@ -34,7 +34,9 @@ $$
 
 * [`plane_cubic_campana_upper`](Balance.lean) establishes this bound unconditionally for every
   smooth integral homogeneous ternary cubic $F$ ([`SmoothCubic`](Model.lean), with no
-  coefficient-primitivity hypothesis), both klt log-Fano weights $m \in \{2, 3\}$, and every
+  coefficient-primitivity hypothesis), each weight $m \in \{2, 3\}$ (the klt log-Fano weights
+  $m \ge 2$ with $3/m \ge 1$; $(\mathbb P^2, (1 - \frac{1}{m}) D_F)$ is klt log-Fano for every
+  integer $m \ge 2$), and every
   finite set of pairwise $\mathbb P^2(\mathbb Q)$-distinct ([`ProjectiveSeparatedP2`](Model.lean))
   primitive triples ([`IsPrimitiveP2`](Model.lean)) of height at most $B$ ([`SmallP2`](Model.lean))
   satisfying [`IsMFull`](Model.lean) and [`OffFlexLines`](Model.lean) (including boundary rational
@@ -63,50 +65,65 @@ $$
 [Pieropan, Smeets, Tanimoto, and Várilly-Alvarado, Conjecture 1.1](https://arxiv.org/abs/1908.10263)
 (*Proc. London Math. Soc.* **123**(1) (2021), 57–111; see also
 [Chow, Loughran, Takloo-Bighash, and Tanimoto](https://arxiv.org/abs/2403.14433)) formulate log
-Manin's conjecture for klt Campana orbifolds $(X, \Delta_{\mathbf m})$, predicting growth
-exponent $a(X, \Delta_{\mathbf m}) = 3 / m$ for $(\mathbb P^2, (1 - \frac{1}{m}) D_F)$ away from
-its accumulating thin subset. [`plane_cubic_campana_upper`](Balance.lean) establishes the
-conjectured upper exponent $3 / m + \varepsilon$ ($3/2 + \varepsilon$ for $m = 2$ and
-$1 + \varepsilon$ for $m = 3$), leaving a matching lower bound, the logarithmic power, and the
-leading constant open. The bound is ineffective and the implied constant depends on $F$ and
-$\varepsilon$.
+Manin's conjecture for klt Campana orbifolds $(X, \Delta_{\mathbf m})$ whose set of Campana
+points is **not thin**, predicting growth exponent $a(X, \Delta_{\mathbf m}) = 3 / m$ for
+$(\mathbb P^2, (1 - \frac{1}{m}) D_F)$ away from its accumulating thin subset.
+[`plane_cubic_campana_upper`](Balance.lean) establishes the conjectured upper exponent
+$3 / m + \varepsilon$ ($3/2 + \varepsilon$ for $m = 2$ and $1 + \varepsilon$ for $m = 3$)
+unconditionally, leaving a matching lower bound, non-thinness, the logarithmic power, and the
+leading constant open (in particular, [`diagCubic_campana_nonvacuous`](DiagonalCubic.lean)
+certifies joint satisfiability and non-vacuity only, not non-thinness of Campana points). The
+bound is ineffective and the implied constant depends on $F$ and $\varepsilon$.
 
-* **Prior Campana counting and approximation results:** Asymptotics and log-Manin upper bounds for
-  Campana points were previously known for equivariant compactifications of vector groups
+* **Prior Campana counting and qualitative results:** Quantitative height-counting asymptotics and
+  log-Manin upper bounds for Campana points were previously established for equivariant
+  compactifications of vector groups
   ([Pieropan, Smeets, Tanimoto, and Várilly-Alvarado](https://arxiv.org/abs/1908.10263)), split
   toric varieties ([Pieropan and Schindler](https://arxiv.org/abs/2001.09815)), norm-form and
   hyperplane/diagonal configurations in high dimension
   ([Browning and Yamagishi](https://arxiv.org/abs/1902.07782);
   [Streeter](https://arxiv.org/abs/2009.01106);
-  [Nakahara and Streeter](https://arxiv.org/abs/2010.12555), Theorem 1.3 and Corollary 1.4 on
-  failure of thinness for hyperplane boundaries via auxiliary diagonal covers;
-  [Balestrieri et al.](https://arxiv.org/abs/2302.08164)), smooth split quadric boundaries on
-  $\mathbb P^n$ ($n \ge 3$)
-  ([Mitankin, Nakahara, and Streeter](https://arxiv.org/abs/2209.15582), Theorem 1.3), singular
-  quadric-bundle cubic hypersurfaces $x^3 - (y_1^2 + \cdots + y_{4k}^2) z = 0$
+  [Balestrieri et al.](https://arxiv.org/abs/2302.08164)), singular quadric-bundle cubic
+  hypersurfaces $x^3 - (y_1^2 + \cdots + y_{4k}^2) z = 0$
   ([Ito](https://arxiv.org/abs/2605.22371)), and dimension-$1$ orbifolds on $\mathbb P^1$ or
   linear equations in powerful/squarefull numbers
   ([Shute](https://arxiv.org/abs/2104.06966);
   [Browning and Verzobio](https://arxiv.org/abs/2608.24512);
-  [Bernert and Diao](https://arxiv.org/pdf/2612.27163)). None of these cover smooth nonlinear
-  boundary divisors of degree $\ge 3$ on $\mathbb P^2$.
-* **Non-reducibility to general-type Vojta or Fano rational-point bounds on covers:**
-  Directly on $(\mathbb P^2, D_F)$ (or any product power $(\mathbb P^2, D_F)^k$), the
-  log-canonical divisor $K_{\mathbb P^2} + D_F = \mathcal O(-3 + 3) = \mathcal O_{\mathbb P^2}$
-  is trivial (unlike $(\mathbb P^1, [0] + [1] + [\infty])^k$, where $K_{\mathbb P^1} + D =
-  \mathcal O(+1) > 0$), so the truncated second main theorem
+  [Bernert and Diao](https://arxiv.org/pdf/2612.27163)). Separately, qualitative existence and
+  approximation results are known for hyperplane boundaries via auxiliary diagonal covers
+  ([Nakahara and Streeter](https://arxiv.org/abs/2010.12555), Theorem 1.3 and Corollary 1.4, on
+  non-thinness) and for smooth split quadric boundaries on $\mathbb P^n$ ($n \ge 3$)
+  ([Mitankin, Nakahara, and Streeter](https://arxiv.org/abs/2209.15582), Theorem 1.3, proving
+  Campana weak approximation / nonemptiness and failure of Darmon approximation, rather than a
+  counting asymptotic or log-Manin upper bound). None of these papers state a height-counting
+  bound for smooth nonlinear boundary divisors of degree $\ge 3$ on $\mathbb P^2$.
+* **Relation to uniform affine rational-point bounds ([Barreto and Price](https://hexagonmath.org/2612.02325v1))
+  and direct Vojta methods:** Directly on $(\mathbb P^2, D_F)$ (or any product power
+  $(\mathbb P^2, D_F)^k$), the log-canonical divisor
+  $K_{\mathbb P^2} + D_F = \mathcal O(-3 + 3) = \mathcal O_{\mathbb P^2}$ is trivial (unlike
+  $(\mathbb P^1, [0] + [1] + [\infty])^k$, where $K_{\mathbb P^1} + D = \mathcal O(+1) > 0$), so
+  the truncated second main theorem
   ([OpenAI, *Vojta's conjecture and strong Bombieri–Lang*](https://math.mit.edu/~drew/vojta/))
-  reduces to $O_F(1) \le N^{(1)}(D_F, x) + \varepsilon h(x) + C$ and holds trivially for every
-  $x \in \mathbb P^2(\mathbb Q)$. Likewise, decomposing $m$-full values into rational points on
-  auxiliary del Pezzo covers — such as the cubic surfaces $e z^3 = F(x_0, x_1, x_2) \subset
-  \mathbb P^3$ for $m = 3$ or degree-$2$ branched covers for $m = 2$ — does not yield the
-  exponent $3/m + \varepsilon$: individual surface bounds ([Glas and Hochfilzer](https://arxiv.org/abs/2401.04759))
-  depend non-uniformly on the twist parameter $e$, and even applying uniform rational-point bounds
-  on Fano surfaces ([Barreto and Price, Theorems 1.3 and 3.1](https://hexagonmath.org/2612.02325v1);
-  contrast Theorem 7.3 for exact square values $t^2 = G(x)$ on a single fixed degree-$2$ del Pezzo
-  surface) sums over $\Theta(B^{3/4})$ cubeful cores $e = a^4 b^5 \ll B^3$ for $m = 3$ (giving
-  only $O_{F, \varepsilon}(B^{7/4 + \varepsilon}) \gg B^{1 + \varepsilon}$) and over $\Theta(B)$
-  squareful cores $w$ in $F(x) = w^3 y^2$ for $m = 2$ (giving only $O(B^{2 + \varepsilon})$).
+  reduces to $O_F(1) \le N^{(1)}(D_F, x) + \varepsilon h(x) + C$ and gives no nontrivial
+  constraint directly on $(\mathbb P^2, D_F)$. However, the exponent $O_{F, \varepsilon}(B^{3/m + \varepsilon})$
+  for $m \in \{2, 3\}$ *does* follow on paper from the unrefereed preprint of
+  [Barreto and Price](https://hexagonmath.org/2612.02325v1) (`hexagon:2612.02325v1`): applying
+  their affine Theorem 1.3 (via hypothesis `(V)` from the empty-boundary truncated Vojta
+  inequality) together with Lemmas 2.3 and 2.5 uniformly to the affine fibres $V_n : F(x) = n$
+  (whose smooth cubic compactification $F(x) = n t^3$ satisfies $K + B = 0$, hence
+  $a_{\log}^+(V_n) = 0$) yields $O_\varepsilon(B^\varepsilon)$ points per fibre outside a fixed
+  projected $1$-dimensional locus in $\mathbb P^2$; Lemma 2.3 restricts degree-$1$ components to
+  flex tangent lines, and Heath-Brown's determinant method / Theorem 3.1 bounds fixed curves of
+  degree $\ge 2$ by $O_{F, \varepsilon}(B^{1 + \varepsilon})$, so summing over the
+  $O_{F, \varepsilon}(B^{3/m + \varepsilon})$ $m$-full integers $|n| \ll_F B^3$ recovers
+  $O_{F, \varepsilon}(B^{3/m + \varepsilon})$ for $m \in \{2, 3\}$. That preprint does not
+  explicitly state this Campana counting theorem and relies on unformalized birational geometry
+  (Hironaka resolution of singularities, HMX13 boundedness, and the minimal model program). The
+  contribution of this module is the first complete, self-contained, kernel-checked Lean 4 proof
+  of the $O_{F, \varepsilon}(B^{3/m + \varepsilon})$ upper bound, bypassing unformalized
+  Hironaka/HMX13/MMP machinery via four-chart logarithmic boundary relative-Jacobian balance
+  ([`Balance.lean`](Balance.lean)) together with its in-tree uniform elliptic-curve bounds in
+  [`WeierstrassFibre/`](WeierstrassFibre/).
 
 ## Proof outline
 
@@ -136,8 +153,8 @@ $\varepsilon$.
      integers $|F(x)| \le C_F B^3$ to obtain $O_{F, \eta}(B^{3/m + \eta})$ uniformly in $L$.
    * **Transversal lines ($\operatorname{Disc}(F|_L) \ne 0$):**
      [`HalvingFieldRankBound.lean`](WeierstrassFibre/HalvingFieldRankBound.lean) establishes the
-     sub-polynomial Mordell–Weil rank bound [`elliptic_rank_le_rpow_conductor`](WeierstrassFibre/HalvingFieldRankBound.lean)
-     ($\operatorname{rank} E(\mathbb Q) \le C_\varepsilon \operatorname{rad}(\Delta_E)^\varepsilon$),
+     sub-logarithmic Mordell–Weil rank bound [`elliptic_rank_le_rpow_conductor`](WeierstrassFibre/HalvingFieldRankBound.lean)
+     ($\operatorname{rank} W(\mathbb Q) \le \varepsilon \log(\operatorname{rad} N_W) + C$),
      and [`UniformWeierstrassPoints.lean`](WeierstrassFibre/UniformWeierstrassPoints.lean) combines
      this with Arakelov canonical-height lower bounds to prove [`weierstrass_uniform_rational_points_le`](WeierstrassFibre/UniformWeierstrassPoints.lean)
      ($O_\theta(H^\theta)$ points of projective height `weierstrassProjectiveHeight P = H([x : y : 1]) ≤ H`
