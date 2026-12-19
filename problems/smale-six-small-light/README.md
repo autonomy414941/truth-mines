@@ -169,4 +169,7 @@ Eight-edge partner exclusion (author argument, backup 253a15a58): the corrected 
 
 Nine-edge partner (author argument, backup c29ca2240): over a purely auxiliary rank-one divisor, mixed support nine reduces to one unresolved two-group model: six ordinary edges on a literal K4, three auxiliary edges on three of those same labels, and genuine forcing in the shared column. Three- and four-group paths are excluded here. The other active alternatives are pure ordinary K5/K6 or mixed supports of at least ten. The pure ordinary normal gives a parallelogram constraint in both coordinates when the auxiliary cells are singletons. This is not all-mass finiteness or external validation; Draft #526 unchanged.
 
+
+Triangle-source correction (author proofs, backups 1b42e0e7a and 3da10c92b): the earlier assertion of opposite ordinary force-defect signs at the extremes of a real triangle was wrong and must not be cited. Using the log-mass normal, cell fractions, and rational nonidentity tests instead, the exclusion of every mixed partner through eight strongest edges over a purely auxiliary rank-one divisor is reinstated. The stronger earlier claim that mixed nine has only one profile is withdrawn pending repairs to (3,6) and the both-touch O3--A3--O3 branch. The sourced K4 (6,3) has an explicit reduced squared-residue system but no elimination certificate. Ordinary K5/K6 remain open. Draft #526 unchanged; no independent validation claimed.
+
 Status: open
