@@ -590,3 +590,42 @@ Finally if all tags are stable, a nonempty comparison yields a
 reverse closed trail of at most d distinct tag images, as above.
 This contradicts g>d. The unrestricted degree and low reverse
 girth cases remain unproved.
+
+### Saturation shortcuts: d=5 included
+
+**Hand proof, independent review pending.** The previous girth
+bound holds also for d=5, and the proof of the whole band simplifies.
+Let d be at least five and g=2d-4 at least six. As before a
+tainted partner edge has g, g+1, or g+2 events. Every difference
+is a swap since the reverse graph has no triangle.
+
+With g events, M is a simple g-cycle and its anchor is adjacent
+to at most one leaf of that cycle in H': two spokes with the
+shorter arc would give a cycle of length at most g/2+2 < g.
+Thus at most one gap admits tags of the old edge itself; no gap
+has odd tag parity since the pair tokens do not exchange.
+Only one old endpoint moves, g>d-1 times, impossible.
+With g+1 events, M is a simple (g+1)-cycle. It has no chord by
+the shorter-arc bound, and the odd simple motion proof applies
+verbatim: the old endpoint counts would be 1 and g, impossible.
+
+Thus all tainted partner edges have g+2=2d-2 events, saturating
+their endpoint neighbor sets. Exactly as above, there are no
+partner triangles at such edges, and they form a matching. For
+each tainted edge, the tags of its 2d-2 events are distinct old
+partner edges: different third vertices give different tags
+at either endpoint, and neither tag can be the tainted edge itself.
+All these tags are untainted since the tainted edges form a
+matching. Their distinct stable reverse images are precisely the
+motion edges of the events. In particular, no motion edge is used
+twice. Thus M is a simple (g+2)-cycle and has a global anchor
+by the even simple-motion argument. This avoids analyzing the
+one-canceled-edge motion words one at a time: the words can pass
+local tests but cannot occur in a globally saturated comparison.
+
+Now every active old vertex belongs to the matching, as an
+active vertex with only stable tags produces a reverse closed
+trail of distinct tag images of length at most d<g. Summing the
+M vectors over the matching cancels all its tags, contradicting
+their independence by the four-triangle proof (which only
+requires stable tags, a matching, and global anchors).
