@@ -277,3 +277,57 @@ not assume that any candidate is itself equivariant.
 ```sh
 node verify-relative-cone-two-orbits.mjs --deeper --cohomology --strong 4
 ```
+
+### Independently checked UNSAT certificates
+
+The same necessary conditions can be encoded as a SAT
+relaxation. Choose a permutation for each ridge and port;
+conditional corner equalities propagate through every
+third corner, and a cardinality bound prohibits more than
+two common corners in nonadjacent tetrahedra or more than
+three in adjacent tetrahedra. Distinct labeled boundary
+vertices and corners of each tetrahedron cannot merge.
+Local mod-2 edge values have zero sum on every triangle,
+must agree under each chosen ridge matching, and have
+the prescribed values on matched boundary edges. Signs of
+the local tetrahedron orientations obey the parity of each
+matching, the omitted corners, and the oriented boundary
+triangles. These are necessary conditions, not an exact
+characterization of manifold charts. In particular, only
+UNSAT is a direct exclusion; a SAT model needs topology
+checks. No SAT obstruction is used to infer a positive
+realization.
+
+The seven-tetrahedron solid torus is a positive calibration
+(SAT). With three orbits of 2-to-3 moves after the stellar
+orbit, all 88 charts (seven relative classes) are UNSAT, with
+DRAT certificates accepted by an independent checker. With
+four such orbits, all 272 charts (twelve relative classes)
+are likewise UNSAT and independently certificate-checked.
+The CNF generator and the mathematical necessity of its
+constraints are separate from the solver proof check.
+The cone symmetry is used only to choose the boundary
+cohomology class, never to require an equivariant assignment.
+
+The command takes a chart index and the number of 2-to-3
+orbits, with depth three by default. The depth-three
+representatives are 0, 1, 2, 4, 5, 8, 9. The depth-four
+representatives are 0, 1, 2, 3, 6, 7, 8, 11, 12, 17, 29, 33.
+For example, the last previously unresolved depth-three
+class can be checked by:
+
+```sh
+node verify-relative-cone-sat.mjs 5 3 > /tmp/relative-chart.cnf
+# CaDiCaL uses exit status 20 for UNSAT.
+cadical -q /tmp/relative-chart.cnf /tmp/relative-chart.drat
+drat-trim /tmp/relative-chart.cnf /tmp/relative-chart.drat
+```
+
+A separate exploratory mode switches two full orbits of
+dual edges with boundary ports fixed, instead of building
+the graph by tetrahedral moves. The rotation remains a
+port-graph automorphism. The first 12 switches and three
+more widely spaced choices (100, 300, 500) returned UNSAT
+in the solver; individual proof checks were not performed
+in that exploratory run. This does not exclude the whole
+switch family or arbitrary relative fillings.
