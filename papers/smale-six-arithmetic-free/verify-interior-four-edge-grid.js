@@ -89,6 +89,27 @@ function gridFive(v, first) {
     if (deg.every(d=>d.min>=2)) {
       const key=deg.map(d=>d.sides).join("-");
       fiveOrdinary[key]=(fiveOrdinary[key]??0)+1;
+      for (const other of ["11111","113"]) {
+        if (key !== ("122-"+other) && key !== (other+"-122")) continue;
+        const z=key.startsWith("122-")?0:1, w=1-z, rows={}, cols={};
+        for (const x of v) {
+          (rows[x[z]]??=[]).push(x[w]);
+          cols[x[w]]=(cols[x[w]]??0)+1;
+        }
+        const rr=Object.values(rows).sort((a,b)=>b.length-a.length);
+        assert.equal(rr.length,3);
+        assert.equal(rr[1].length,1);
+        assert.equal(rr[2].length,1);
+        if (other==="11111") {
+          assert.equal(v.length,4);
+          assert.ok(Object.values(cols).every(n=>n===1));
+        } else {
+          assert.equal(v.length,5);
+          assert.equal(rr[0].length,3);
+          assert.notEqual(rr[1][0],rr[2][0]);
+          assert.ok(rr[0].includes(rr[1][0])&&rr[0].includes(rr[2][0]));
+        }
+      }
       if (key === "5-11111" || key === "11111-5") {
         const theta=key==="5-11111"?1:0, parallel=1-theta;
         const g={}, cells={};

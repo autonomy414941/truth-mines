@@ -813,3 +813,70 @@ coordinate). One is real and the other nonreal, or the two are
 nonreal conjugates. Neither pair can have a positive real ratio.
 The remaining pure-ordinary five-edge profiles are (122,113) and
 (122,11111), with transposes.
+
+### Both five-ordinary-edge profiles over a purely auxiliary divisor
+
+For (122,11111), the four-label grid has two labels O1,O2 in one
+z row and labels A,B in the other two. The graph is K4 minus O1O2.
+On the w paths A->Oi->B let h_i=u/(directed w difference), constant
+at Oi. Normalize w_A=0,w_B=1,w_Oi=x_i. At A/B the direct edge
+has residue h1+h2. In the z cycle with directed differences
+p=z_A-z_O, q=z_O-z_B, and -p-q, the side sums are proportional
+to these three differences. With X=p/(p+q) this gives
+h1 x1+h2 x2=(h1+h2)X. The log-mass normal supported on the
+four labels has components -(h1), -(h2), (h1+h2)(1-X), and
+(h1+h2)X, in order O1,O2,A,B. Over an auxiliary rank-one divisor
+it must have four singleton cells, and all components are then
+equal up to signs. Hence h1=h2 (the opposite case kills the direct
+edge), then X=1/2. In particular p=q and x1+x2=1.
+The squared-residue equations along the paths give
+t_i^3=(m_A/m_B)^2 for t_i=x_i/(1-x_i); so t1 t2=1 implies
+m_A=m_B. Distinct intermediates make t1,t2 the nonreal cube
+roots of unity. Then x1^3=x2^3=-1; use h1=h2 in the two
+A->Oi squared equations to get m_O1=m_O2. This is codimension
+two; it cannot hold generically on the auxiliary divisor.
+
+For (122,113), the five occupied cells, up to coordinate
+permutation, are O0=(0,0),O1=(0,1),O2=(0,2),A=(1,0),B=(2,1).
+Orient the ordinary edges around the z triangle, with residues
+x on O1A, y on O2A, c on AB, d on BO0, and t on BO2.
+The cyclic w side sums are c-x-d, t, and y; the z side sums are
+x+y, c, d+t. Both total sums vanish, so d=-x and c=-y-t.
+Write p,q,r for the cyclic z differences; p,r have positive real
+ratio by the squared-residue equations for x,d (opposite residues,
+equal directed w difference). Thus q/p is negative real.
+The w directed differences are proportional to c,t,y; then the
+squared-residue identities at y,t,c show y^3,t^3,(-c)^3 are on
+the same positive complex ray. As y+t=-c, the strict positive cone
+argument with cube-root rays makes y,t simultaneously positive
+in common units. Now r/p=(t-x)/(x+y)>0, hence x is real and
+-y<x<t. The normal in the order O0,O1,O2,A,B is
+(-x,x,y+t,x-t,-x-y): five nonzero components, two positive and
+three negative. A five-label auxiliary rank-one divisor has one
+two-label cell and three singleton cells. The components x,-x
+must both be singleton: opposite signs preclude sharing a cell,
+and if one is in the aggregate its magnitude is strictly smaller
+than that of every singleton. The aggregate must use two negative
+labels, so O2 is also singleton. But y+t>|x|, contradicting the
+equal singleton magnitudes. This eliminates the final ordinary
+five-edge profile over that divisor.
+
+Consequently a mass divisor with a purely auxiliary pole forces
+some other pole which is purely ordinary on at least six edges,
+or mixed on at least seven edges. A six-ordinary-edge pole over
+this divisor has one depth pair: a separate size-two group is
+impossible and two size-three groups give an incompatible ordinary
+triple resonance or codimension two. In a disconnected projection
+on one column the only remaining partition is 3+3 (2+4 needs at
+least eight labels), and at most six labels then forces disjoint
+literal triangles. The opposite column has one coarse class per
+literal triangle. If those classes coincide, choose a cross pair
+in distinct opposite subclasses (each triangle has different
+subclasses along each edge); this pair has strictly lower depth
+in the disconnected column and equal depth in the opposite column,
+giving a stronger ordinary edge. If the classes differ, the
+triangles are independent in both columns and the previous
+three-edge exclusions apply. Thus any remaining ordinary six-edge
+pole over the auxiliary divisor has a common coarse class in both
+columns. Its larger grid profiles and the mixed supports of size
+seven and above remain to be classified.
