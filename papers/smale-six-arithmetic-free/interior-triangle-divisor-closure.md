@@ -1317,3 +1317,151 @@ This excludes 0<s<t. Combined with the preceding
 homogeneous argument it leaves only s=t when a+c<0,
 where the leading exterior coordinate products need
 not vanish individually.
+
+### The critical homogeneous negative order
+
+Let t=-(a+c)>0 and s=t. As before no exterior auxiliary
+has order above s; an auxiliary of primary order s has
+coordinate depths exactly a,c. We first exclude a maximal
+ordinary exterior edge of z depth a. Its w depth is
+beta=2*s-a>c. On its w coarse class of exterior labels
+the normalized force right sides vanish because
+s+beta+a=3*s. The repaired argument above again shows
+that one or two selected edges at beta are impossible.
+If there are three, the exterior z differences all have
+depth a; their w differences all have depth beta. A
+selected edge from outside to T would have z depth
+2*s-c>a and would be the unique dominant w-force term
+at that exterior label, since the force right side has
+order at least c and s+2*s-c+c=3*s>0. So no such edge
+exists.
+
+Write the scaled three exterior positions as Z_i in z,
+with common coarse w site Y, and scaled w positions y_i
+in their finer depth beta. In cyclic orientation the
+three w-site force equations give
+U_ij=K (y_i-y_j) for a common nonzero K, where U denotes
+the primary coefficient of each edge. Thus the normal
+equations at an exterior label k give
+-K(y_i-y_j)=-m_k Y Z_k/2. In particular Y and all
+X_k=m_k Z_k are nonzero, and X_1+X_2+X_3=0. The
+squared metric identity implies the three cyclic values
+
+    (X_i/m_i-X_j/m_j) X_k^3 m_k^2
+
+are equal: use r_ij=m_i m_j/U_ij and
+y_i-y_j=Y X_k/(2K), and multiply by the common product
+of the three squared masses. There is no generic
+nonzero projective triple X on the sum-zero line
+satisfying these two quartics. Indeed at m=(1,1,1),
+take X_1=1, X_2=u, X_3=-1-u. The two differences are
+
+    f=u^4+2*u^3-4*u-2, g=2*u^4+4*u^3-2*u-1.
+
+The difference g-2f=6*u+3 vanishes only at -1/2, where
+f=-3/16. The infinity case has f leading coefficient 1.
+Thus the homogeneous resultant is not identically zero
+in the free exterior masses, proving the claim.
+
+Every selected ordinary exterior edge now has z depth
+greater than a. At such a depth the z-force subclass
+equations have negligible right sides
+(s+depth+c>0); there is at most one missing triangle
+label per coarse class, so its subclass balance is
+inferred as above. This argument also holds after
+refining by the free mass coordinates. The ordinary
+depth sums are complete. In particular at each primary
+leading z site, a group with just one exterior label
+cannot contain a selected ordinary edge (at most one
+T anchor per site). By the fixed A equation it cannot
+support a selected auxiliary either.
+
+If no auxiliary is primarily selected, the leading
+products Z_j W_j are zero as in the strict regime.
+Use the exact exterior force equations including origin
+and the subclass argument of that regime: if the common
+T w site W is nonzero all T z sites are nonzero, so the
+z column is complete; if W=0 the w column is complete.
+The at-most-one exceptional depth in the other column
+is recovered by the total. The ordinary third-side
+argument then excludes this case.
+
+Otherwise a nonzero leading z site Z contains at least
+two exterior labels, since some exterior auxiliary
+is maximal there. No other site can contain more than
+one exterior, so all primary maximal ordinary and
+auxiliary terms lie at this z site. Consider first that
+all three exterior labels lie there.
+
+If there is a T anchor at Z, the scaled inertia and the
+w centre identity give M_T W(Z_C-Z)=0, where Z_C is the
+triangle z centroid. Since that centroid does not coincide
+with a triangle site generically, W=0. If there is no
+anchor, the ordinary z-depth sums give zero total ordinary
+weight; summing the three fixed A equations then makes
+the total auxiliary coefficient zero. It equals
+-Z*sum_(j outside T) m_j W_j. As Z is nonzero, the
+w centre equation again gives W=0.
+
+In this three-exterior case W=0, all exterior w sites
+are nonzero, so all missing labels in a w coarse class
+at primary depth c (origin and T) share one refined
+subclass; at greater depth any coarse class meeting
+exterior labels misses those missing labels. The w depths
+therefore all balance, with auxiliaries included.
+In z, all selected ordinary depths balance as above.
+All exterior auxiliaries share one full z depth, because
+the exterior z differences have primary depth greater
+than a while their z distances to origin have depth a.
+The sum in this remaining z depth follows by subtracting
+ordinary z sums from the total w sum. This gives the full
+depth circulation. The primary mass-count/parity argument
+removes auxiliaries from cycles, and the least free label
+third side is exterior, contradiction.
+
+It remains that exactly two exterior labels p,q share Z.
+The third label cannot contribute a maximal exterior term.
+There must be a T anchor O at Z, or the sole possible
+ordinary edge cannot balance in z. At each selected z
+depth in the three-vertex group, one edge cannot balance;
+two edges force their other endpoints to have deeper
+z difference and at least as deep w difference, making
+the third edge strictly stronger. Thus all three ordinary
+edges are selected, at one z depth and with common w
+depth c. Write P,Q,D for the respective masses of
+p,q,O; p,q,h for their scaled w sites (p and q here denote
+numbers); x,y,z for the weights Op,Oq,pq. The ordinary z
+sum gives x+y+z=0, and the outer A equations give
+y=P Z p/2 and x=Q Z q/2. Hence p,q are nonzero as well
+as distinct from one another and h. The two equations
+in the w-coordinate differences, divided by Z/2, are
+
+    Q q/(p-h)-(P p+Q q)/(p-q)=2P,
+    P p/(q-h)+(P p+Q q)/(p-q)=2Q.
+
+Scale q to 1, and put u=p/q and k=h/q. Set
+A=3*P*u+Q-2*P and B=(2*Q-P)*u-3*Q. These equations
+give k=u-Q*(u-1)/A=1-P*u*(u-1)/B; A and B are
+nonzero by the original equations. Hence
+A*B-Q*B+P*u*A=0. This is not the zero polynomial
+over the independent P,Q: at P=Q=1 it is
+6*(u-1)^2. There are finitely many admissible ratios
+u,k over the exterior mass field. At p the other
+force equation, using the squared distance metric
+to eliminate z differences, requires
+
+    x^3*(p-h)/D^2 + z^3*(p-q)/Q^2=0.
+
+Its two terms before division by D^2 are nonzero.
+The common scales of weights and sites cancel, so it
+fixes D^2 over the field algebraic in the exterior
+masses. The triangle anchor mass is not algebraic over
+those independent exterior masses, contradiction.
+
+This completes the author argument that no exterior
+distance has a zero at a pure triangle pole under the
+homogeneous same-column depth hypotheses. A physical
+curve may still have nonhomogeneous depths or mixed
+contact columns at such poles; neither the full
+triangle mass divisor nor the full Smale problem is
+settled by this result.
