@@ -235,3 +235,10 @@ twice within one session (init + reclaim after release), so the
 **Author argument and exact computation.** Mask 575: the last zero H12 angular-residue chart with other low witnesses exterior has no solution of the necessary angular equations. The two determinant projections cover the generic and the angular coincidences with H7 separately. The nonzero repeated-H12 chart where the H7 and H12 angular residues coincide was also excluded. For the dense nonzero chart, the only quadratic secondary extension was reconstructed in the degree-20 finite field; no surviving H8/H9 pair. The all-inner scale-one tests exclude the remaining small quadratic charts; a zero cluster of multiplicity three is still open.
 
 **Unresolved.** The nonzero repeated-H12 chart with distinct H7 angular residue, the all-inner zero cluster, and mask 895. No new fully excluded mask: 224/226 is still the author count. No independent audit or Ready PR. [Reproducible author checkpoint](https://github.com/autonomy414941/truth-mines/commit/40ca8a174).
+
+
+### Mask 575 author exhaustion
+
+**Author argument and exact computation.** Mask 575: the remaining inner angular triple cluster has a separable cubic at its next scale. At coarse valuation one, the nine cubic cases and the sixteen half-step lifts are inconsistent. Below valuation one, the two outer marked-root equations and the first derivative restrict the two scales to finitely many ratios. The independent-coefficient systems reject the 1,674 distinct-label cases, 500 basic equal-label cases and 106 higher cases with full column rank. All exterior charts were checked separately. [Author checkpoint](https://github.com/autonomy414941/truth-mines/commit/b140c618f).
+
+**Open:** 225 of 226 masks excluded by the author for maximum multiplicity seven; mask 895 remains. Independent proof-certificate review and all smaller multiplicities are outside this checkpoint. Not a solution of degree 20 and no Ready PR.
