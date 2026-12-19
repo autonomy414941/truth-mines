@@ -247,4 +247,7 @@ Candidate generic three-auxiliary triangle divisor closure (backups d47fe6b4c an
 
 Author continuation: closed the generic five-label O3+A4 positive divisor, conditional on the strongest-depth classification (fork checkpoint 488ffdc83). The two placements of the extra labels were covered, with 120 K4 conic and 480 shared two-triangle finite-field tests. The two-triangle partner with the very same five-mass equation is instead ruled out by its shared-label conormal, not by mass-variable counting. At the last pole the sole exterior label cannot supply a zero distance, while every exterior-to-far distance has a pole. Not independently reviewed; no Ready PR, no change to #526. Next: six-label strongest supports and intersections of detector loci; arbitrary positive masses remain open.
 
+
+Author continuation (f6cb536df): generic O3+A6 with auxiliary split 3+3, both two-row and three-row models. Exact modular replays rule out rival profiles and distinguish the only two generically zero-sum normal triples. A matching strongest pole has no cross-triple distance zero and has a cross-triple pole, yielding the fixed-fibre contradiction. Conditional on the inherited strongest-depth classification; no independent audit, no Ready PR, #526 unchanged. Next: auxiliary split 4+2 and the remaining all-label routes and detector intersections.
+
 Status: open
