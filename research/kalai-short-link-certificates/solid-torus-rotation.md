@@ -481,3 +481,40 @@ node verify-real-scaffold-synthesis.mjs 2 30 2 > /tmp/relative-real.cnf
 cadical -q /tmp/relative-real.cnf /tmp/relative-real.drat
 drat-trim /tmp/relative-real.cnf /tmp/relative-real.drat
 ```
+
+### Inessentiality, not only genus
+
+Each one-port component's boundary patch lies in the
+sphere link of its common tip. Its boundary homology image
+is therefore in the filling meridian line. The port rotation
+permutes these components, even without acting simplicially
+on a realization, so the rotated image is also in the same
+line. Multiplication by two acts on the period lattice with
+irreducible rational characteristic polynomial X^2+X+1.
+A nonzero line and its rotate cannot both be in the meridian
+line. In particular the patch has zero image in boundary
+homology and lifts to the planar triangular lattice.
+
+A lift is tested by propagating axial lattice coordinates
+around all sides and checking consistency at every vertex.
+For the marked seven-vertex boundary, there are 245
+inessential connected patches, each a disk (no split
+vertices are needed in its normalization and its Euler
+characteristic is one) and each having at most six faces.
+Inclusion-minimal forbidden patches now have sizes four
+(21 patches in one affine orbit, representative mask 15)
+and five (42 in one orbit, representative mask 55). With
+this stronger condition the port pattern atlas has 41
+surviving subsets of the 128 rotation-orbit choices. This
+still does not imply that any survivor can be realized.
+
+An individual port component is the cone on a disk, and can
+be peeled as a ball. Doing so does not yet give a recursive
+graph-only reduction: the original graph need not determine
+which distinct components share an apex, and the new
+boundary is no longer the complete seven-vertex boundary
+used to read the one-port apex type.
+
+```sh
+node verify-port-essential-patches.mjs
+```
