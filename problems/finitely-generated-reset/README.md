@@ -767,3 +767,7 @@ Parked; no PR. Remaining cases have flexible endpoints with another switch or a 
 ## Flexible endpoints with regular opposite phases
 
 Hand arguments and exact local checks, not Lean or independent review. In the near-delay branch, the long flexible first digit with regular opposite phases (including a visible unaligned first double) and the moving central two-run cut with a regular first flip close. Parked, no PR and no unconditional bound change. Reopen at an aligned first pair, a nonstrict opposite prefix, or a simultaneous disturbed flexible singleton.
+
+## Aligned first or last pair at a long flexible end
+
+Hand proof, not Lean or independent review. In the near-delay three-run branch the first AA/BB pair (and its reflected last-pair case) now closes, for either relative flank length. The two early B-image rows force exact rank and incompatible image/kernel containment. Flexible short ends and disturbed later/opposite phases are still open. Parked; no PR or unconditional bound change.
