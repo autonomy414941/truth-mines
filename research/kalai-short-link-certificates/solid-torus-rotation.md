@@ -119,3 +119,26 @@ twists 2i+s and -2i+s. This is an exact exclusion within that
 finite move search, not an enumeration of all small solid
 tori. The replay without the flag verifies just the 69-move
 calibration path.
+
+Stellar subdivisions of the cone's tetrahedra do not escape
+the exclusion. In any manifold realization of the marked
+subdivided graph, the last 1-to-4 move is a clique of four
+tetrahedra. Four distinct four-sets meeting pairwise in three
+points either all contain a fixed three-set or are contained
+in a five-set: comparing the first two, any further member
+not containing their common triple must contain both of their
+distinct extra vertices and two of the triple. A member
+containing the triple and another vertex outside the five-set
+would then meet this member in only two points. The fixed
+triple is impossible in a manifold with boundary. In the
+five-set case the four tetrahedra form a cone over the boundary
+of a tetrahedron. The common apex has that closed 2-sphere as
+its entire link, because the link is a connected sphere or disk
+and no other link triangle can meet the closed sphere along an
+edge. The opposite tetrahedron is absent: otherwise the five
+tetrahedra form a whole connected component without boundary.
+The 4-to-1 move is consequently legal and produces exactly
+the contracted port graph, retaining the port labels. Iterating
+forces a manifold realization of the prohibited original cone
+graph. This excludes arbitrary 1-to-4 refinements alone, not
+general relative Pachner paths.
