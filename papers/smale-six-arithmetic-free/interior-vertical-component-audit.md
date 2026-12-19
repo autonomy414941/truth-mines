@@ -1172,3 +1172,36 @@ triangle is source-free in both columns. Its three-edge resonance
 is incompatible with the purely auxiliary mass divisor. This
 excludes every two-group mixed seven-edge partner; the partition
 of seven into three groups of sizes (2,2,3) remains.
+
+The remaining three-group mixed seven is impossible as well. An
+ordinary group of size two cannot be a path endpoint: its exclusive
+column has a common coarse class, and any auxiliary defects in
+the one shared column are supported in the origin coarse class.
+An outside singleton ordinary edge cannot balance, and if both
+ordinary edges are outside that class they are a source-free pair.
+Thus ordinary endpoints are in the common pair of coarse classes,
+which is incompatible with exactly two edges. A three-group path
+of sizes (2,2,3) must therefore be auxiliary--ordinary--auxiliary.
+Both outside auxiliary groups have two or three labels and a
+common far leading value in their exclusive columns. They give
+nonzero forces at at least two far subclasses and the origin in
+each shared column. The two or three ordinary edges all lie in
+the origin's coarse class in both columns (a separate coarse class
+would require at least two unsourced ordinary edges, leaving too
+few for the three sources). The two outside groups are disjoint
+by their different auxiliary depth pairs, and neither overlaps an
+ordinary label, because one of its coordinate depths is too small
+by 3 gamma. At least four auxiliary labels plus three ordinary
+labels exceed six. A disconnected graph of three groups has an
+isolated size-two group, or an isolated size-three group plus a
+two-by-two component. An isolated size-two group is impossible;
+an isolated auxiliary three-group alone cannot balance, an
+isolated ordinary three-group requires the incompatible
+three-edge resonance, and the two-by-two mixed component is
+already excluded independently. This finishes mixed seven over
+a purely auxiliary divisor.
+
+The next necessary alternatives for a second pole are therefore
+a pure ordinary K5 or K6, or a mixed support of at least eight.
+This is an author argument about one class of candidate vertical
+mass divisors, not an independent review of the boundary problem.
