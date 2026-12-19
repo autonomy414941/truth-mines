@@ -376,4 +376,7 @@ Author proof checkpoint 1b969f0bf: excluded the final nine-variable-distance gra
 
 Author proof checkpoint b31c6143e: 4 of 15 five-fixed-edge profiles (31, 47, 103, 107) excluded. Type 107 is closed by ruling out poles of the free-to-unused-anchor distance: an exact weak-derivative certificate handles unequal sides; inertia, signed limit geometry, and the weak/strong hub equations close all isosceles/collinear boundaries. Eleven profiles persist and full finiteness is not proved. Exact scripts replayed by the author, not independent audit or PR change.
 
+
+Author checkpoints 2739fae1d, beb59db37: profile 617 is now excluded over all positive masses via complete endpoint pole analysis, making 5 of 15 ten-variable-distance profiles excluded. The next detached-dyad profile has a controlled opposite-pole alternative when its radial mover is bounded, but remains unresolved. The six-body all-mass finiteness goal is not established; independent verification of the proof chain and the denser variability regimes remains open. No PR change.
+
 Status: open
