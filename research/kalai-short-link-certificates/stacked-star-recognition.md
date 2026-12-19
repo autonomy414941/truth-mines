@@ -295,3 +295,53 @@ port-overlap patterns with minimal boundary edges is
 not closed: it admits false transitions failing saturation
 or no thaw. This confirms that active chords, or a rigorous
 substitute for their constraints, cannot just be dropped.
+
+## Why trimming to only necessary edges is not enough
+
+An atlas of required-edge lower bounds is monotone for rejecting
+a transition with too much homology: with child saturation,
+every cycle of a lower edge graph already has a filling in the
+actual child. Enlarging those graphs cannot remove a closed
+2-chain found from this smaller set of chains. It is therefore
+safe to retain only inclusion-minimal required graphs at each
+ordered port partition, and to keep output lower graphs even
+when the relaxation cannot prove output saturation. The
+prototype optional STACK_COARSE_ATLAS mode found 4, 11, 51
+antichain states after its first three rounds and was not closed.
+
+There is a direct obstruction to proving no thaw from such lower
+graphs by allowing arbitrary extra chords. The exact
+verify-frontier-private-chord.mjs example fixes the homogeneous
+parent ports 023,013,012, glues through 034,024,156, and has
+child ports {023,034,024}, {013,034,156}, {012,024,156}.
+All vertex identifications obey those actual port gluings.
+With the minimum child edge sets, each child has graph-cycle
+rank three and the merge has exactly the three expected
+port relations. Adding just the chord 05 to the middle child
+increases its cycle rank to four, keeps exactly the three
+relations, and leaves the parent's frontier still K4 (5 is
+private). Hence the relaxed system thaws. This is not a
+reachable-state counterexample: it shows that sharpening
+necessary and forbidden chord combinations, not just enlarging
+a lower-bound atlas, is necessary for this proof strategy.
+
+A useful positive simplification is available for testing
+saturation under arbitrary optional edges when the lower
+child edge graphs are connected. On the merged frontier,
+any new permissible edge must have both endpoints in some
+child's active vertex set. Replace such an edge by any path
+in that child's lower graph; their difference is a cycle in
+the enriched child, hence fillable under the inductive
+saturation hypothesis. Check the cycle sums of these path
+replacements modulo the lower merged filling space. It
+suffices to choose one replacement per possible edge and
+check a cycle basis of the maximal frontier graph, then
+check that alternate child choices agree modulo the
+filling space for every nonbridge edge. This tests all
+possible optional edge sets without enumerating them.
+It does not test no-thaw, since an added private chord is
+invisible to every frontier cycle, as the explicit example
+demonstrates. A next precise route is a symbolic closure that
+keeps conditional upper as well as lower constraints on
+chords (or exact edge-link states), not just an antichain
+of required edges.

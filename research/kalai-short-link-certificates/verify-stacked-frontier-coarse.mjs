@@ -44,7 +44,7 @@ function normalize(ports,E){
 }
 const base=normalize([[0,1,2],[0,1,3],[0,2,3]],C([0,1,2,3],2));
 const warnings={failure:0,zeroFromNonzero:0},samples={};
-function merge(Q,[a,b,c]){
+function merge(Q,[a,b,c],relax=false){
  const off=Q.map((_,i)=>Q.slice(0,i).reduce((s,q)=>s+q.n,0));
  const P=Array.from({length:Q.reduce((s,q)=>s+q.n,0)},(_,i)=>i),r=x=>P[x]===x?x:P[x]=r(P[x]);
  const sessions=[[0,1,1,0,a],[0,2,2,0,b],[1,2,2,1,c]];
@@ -77,7 +77,7 @@ function merge(Q,[a,b,c]){
  const map=es.map(e=>ind.get(k(e)));
  if(Z.some(z=>!inSpan(map.reduce((x,e,j)=>z&bit(j)?x^e:x,0n),L))){
    warnings.failure++;samples.failure??={input:Q.map(x=>x.code),glue:[a,b,c],output:{ports,es}};
-   return null; // don't use saturated assumption on this state
+   if(!relax)return null; // do not use saturation on an uncovered actual state
  }
  const out=normalize(ports,es);
  if(out.Z.length===3&&Q.every(x=>x.code===base.code)){
@@ -92,6 +92,51 @@ function merge(Q,[a,b,c]){
  return out;
 }
 const certificate=process.env.STACK_COARSE_CERTIFICATE==='1';
+function portSignature(X){
+ const slots=Array.from({length:X.n},(_,i)=>X.ports.reduce((m,t,j)=>t.includes(i)?m|(1<<j):m,0));
+ return {slots,key:slots.slice().sort().join(',')};
+}
+function subset(A,B){
+ if(A.n!==B.n||A.es.length>B.es.length)return false;
+ const a=portSignature(A),b=portSignature(B);if(a.key!==b.key)return false;
+ const E=new Set(B.es.map(k)), M=Array(A.n), seen=new Set();
+ function check(i){
+  if(i===A.n)return true;
+  for(let j=0;j<B.n;j++)if(a.slots[i]===b.slots[j]&&!seen.has(j)){
+   M[i]=j;
+   if(A.es.every(([u,v])=>u>i||v>i||E.has(k([M[u],M[v]])))){
+    seen.add(j);if(check(i+1))return true;seen.delete(j);
+   }
+  }
+  return false;
+ }
+ return check(0);
+}
+async function necessaryAtlas(){
+ let states=[base],known=new Set(),round=0;
+ function admit(X){
+  if(states.some(Q=>subset(Q,X)))return false;
+  states=states.filter(Q=>!subset(X,Q));states.push(X);return true;
+ }
+ while(round<+(process.env.STACK_COARSE_ATLAS_CAP??3)){
+  round++;const prev=states.slice();let changes=0;
+  for(const A of prev)for(const B of prev)for(const C of prev){
+   const key=[A.code,B.code,C.code].join('|');if(known.has(key))continue;
+   known.add(key);
+   for(const a of S3)for(const b of S3)for(const c of S3){
+    const Q=merge([A,B,C],[a,b,c],true);
+    if(Q&&admit(Q))changes++;
+   }
+  }
+  console.log({atlasRound:round,states:states.length,changes,transitions:known.size});
+  if(!changes)break;
+ }
+ const P=new Set(states.map(Q=>portSignature(Q).key));
+ console.log({atlasSize:states.length,portTypes:P.size});
+ if(process.env.STACK_COARSE_ATLAS_PRINT)console.log(JSON.stringify(states.map(x=>x.code)));
+}
+if(process.env.STACK_COARSE_ATLAS){await necessaryAtlas();process.exit(0);}
+
 const orbitMode=certificate||process.env.STACK_COARSE_ORBIT==='1';
 const memo=new Map();
 function orbit(X){
