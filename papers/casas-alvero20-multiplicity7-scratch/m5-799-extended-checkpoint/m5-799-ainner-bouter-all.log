@@ -1,0 +1,7 @@
+Gdim True 10
+U reduce -2*c**2 + 4*c*d - 2*d + 7
+main True 3
+c - 9*d**4 - 2*d**3 - 4*d**2 + 2*d - 6
+d**5 + d**4 + 2*d**3 - 2*d**2 - 7*d + 4
+exception False 1
+exception final False 1 [1]
