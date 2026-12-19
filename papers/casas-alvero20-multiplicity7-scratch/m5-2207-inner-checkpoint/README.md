@@ -56,3 +56,39 @@ the square-root uniformizer. In the triangular lift the transverse
 correction is of order m and the null correction is of order m-1,
 so the nonzero quadratic derivative excludes hidden fractional
 corrections between successive steps.
+
+### Correction and further exterior strata
+The mixed-basis digit warning in the superseding 799 checkpoint
+applies to older 2207 angular probes as well. For a exterior and c
+the only additional exterior low witness, the rank-deficient case
+is not ruled out at its quadratic forcing: in the exact half-step
+lattice it has lambda^2=16. Both signs instead reject at digit 4,
+with verified full-rank triangular columns. This supersedes the
+earlier angular claim; the whole one-extra-exterior stratum remains
+excluded.
+
+With a exterior and two additional exterior low witnesses, all
+six projections, their residue field exceptions, and seven zero
+constant profiles are handled. The direct lift rejects 221 layouts
+(79 regular and 142 from the exception replay); nine singular
+layouts remain after that stage and are all excluded separately.
+Five reject via the exact half-step quadratic column inconsistency.
+Two need lambda^2=9 and reject for both signs at the fourth digit.
+One two-dimensional kernel has quadratic conditions x^2+2xy and
+y^2+15xy with no common projective zero; the forced monomials
+(x^2,y^2,xy)=(8,1,0) are impossible. One cubic case (vanishing
+quadratic after transverse elimination) forces lambda^3=14 in
+the exact third-step lattice, and rejects at digit six, using
+X^3-14, irreducible over F19. The older cross-digit quadratic and
+cubic probes are diagnostic only and are superseded by exact
+fractional-uniformizer runs.
+
+With a inner and one or two low exterior witnesses, the small
+weighted inner quadratics/cubics are impossible (unit ideals for
+a nonzero angular coefficient, elementary zero-a argument).
+Any remaining equal actual H11/H14/H18 alias with different angular
+d,e is excluded by the H1 quadratic coefficient 2(d-e)^2 up to
+sign. The two-exterior atlas gives 225 direct first-digit exclusions,
+40 degree-three fallbacks and 10 H1 simple-alias fallbacks. These
+calculations leave only the charts with at least three of b,c,d,e
+exterior. They are not a complete mask-2207 exclusion.
