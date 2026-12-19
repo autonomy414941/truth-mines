@@ -72,3 +72,10 @@ Turn 2 (no formalized claim; findings recorded on the problem card):
   - Allowing every block except (0,2) is feasible at p = 5 and 6, with unrestricted margins.
   - The block-diagonal pattern fails at p = 5.
   - Median-free certificates exist for each spectrum, but they cannot come from a kernel in the eigenvalue values. Cluster many eigenvalues and take a Schur complement: if the (1,1) block were diagonal, the couplings to the other blocks would be forced to zero, leaving the extremes-only pattern, which fails at p = 5.
+- **`turn3_sdp55_pairtype.py`** refines the n-blocks by reading each pair along its arm, from the middle m to the near value b to the far value a. The types are:
+  - 0: both values below m;
+  - N: near above, far below;
+  - F: far above, near below;
+  - 2: both above.
+
+  With off-diagonal shares allowed only in the blocks 00, 22, 0N, N2 and NN, every tested spectrum at p = 5, 6 and 7 is feasible. This pattern is compatible with a kernel in the eigenvalue values, so it is the proposed target for an explicit dimension-free certificate.
