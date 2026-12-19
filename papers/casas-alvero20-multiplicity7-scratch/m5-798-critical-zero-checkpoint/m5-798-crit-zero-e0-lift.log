@@ -1,0 +1,425 @@
+1 leading [0, 0, 0, 0, 0, 0]
+1 reject False 1
+1 reject False 1
+1 leading [0, 0, 0, 1, 0, 1]
+1 leading [0, 0, 0, 0, 0, 0]
+1 reject False 1
+1 reject False 1
+1 leading [0, 0, 0, 1, 0, 1]
+2 leading [0, 0, 0, 0, 0, 0]
+2 reject False 1
+2 reject False 1
+2 leading [0, 0, 0, 1, 0, 1]
+2 leading [0, 0, 0, 0, 0, 0]
+2 reject False 1
+2 reject False 1
+2 leading [0, 0, 0, 1, 0, 1]
+2 leading [0, 0, 0, 0, 0, 0]
+2 reject False 1
+2 reject False 1
+2 leading [0, 0, 0, 1, 0, 1]
+3 leading [0, 0, 0, 0, 0, 0]
+3 reject False 1
+3 reject False 1
+3 leading [0, 0, 0, 1, 0, 1]
+3 leading [0, 0, 0, 0, 0, 0]
+3 reject False 1
+3 reject False 1
+3 leading [0, 0, 0, 1, 0, 1]
+3 leading [0, 0, 0, 0, 0, 0]
+3 reject False 1
+3 reject False 1
+3 leading [0, 0, 0, 1, 0, 1]
+4 leading [0, 0, 0, 0, 0, 0]
+4 reject False 1
+4 reject False 1
+4 leading [0, 0, 0, 1, 0, 1]
+4 leading [0, 0, 0, 0, 0, 0]
+4 reject False 1
+4 reject False 1
+4 leading [0, 0, 0, 1, 0, 1]
+5 leading [0, 0, 0, 0, 0, 0]
+5 reject False 1
+5 reject False 1
+5 leading [0, 0, 0, 1, 0, 1]
+6 leading [0, 0, 0, 0, 0, 0]
+6 reject False 1
+6 reject False 1
+6 leading [0, 0, 0, 1, 0, 1]
+8 leading [0, 0, 0, 0, 0, 0]
+8 reject False 1
+8 reject False 1
+8 leading [0, 0, 0, 1, 0, 1]
+11 leading [0, 0, 0, 0, 0, 0]
+11 reject False 1
+11 reject False 1
+11 leading [0, 0, 0, 1, 0, 1]
+11 reject False 1
+11 leading [1, 0, 0, 0, 0, 0]
+11 reject False 1
+11 reject False 1
+11 reject False 1
+11 leading [1, 0, 0, 1, 0, 1]
+11 reject False 1
+11 reject False 1
+11 reject False 1
+11 leading [1, 0, 0, 2, 0, 2]
+106 leading [0, 0, 0, 0, 0, 0]
+106 reject False 1
+106 reject False 1
+106 leading [0, 0, 0, 1, 0, 1]
+1 leading [0, 0, 0, 0, 0, 0]
+1 reject False 1
+1 reject False 1
+1 leading [0, 0, 0, 1, 0, 1]
+1 leading [0, 1, 0, 0, 0, 0]
+1 reject False 1
+1 reject False 1
+1 leading [0, 1, 0, 1, 0, 1]
+1 leading [0, 0, 0, 0, 0, 0]
+1 reject True 1
+1 reject False 1
+1 reject False 1
+1 reject False 1
+1 reject False 1
+1 leading [0, 0, 0, 1, 0, 1]
+1 reject True 1
+1 leading [0, 1, 0, 0, 0, 0]
+1 reject True 1
+1 reject False 1
+1 reject False 1
+1 reject False 1
+1 reject False 1
+1 leading [0, 1, 0, 1, 0, 1]
+1 reject True 1
+1 leading [0, 0, 0, 0, 0, 0]
+1 reject False 1
+1 reject False 1
+1 leading [0, 0, 0, 1, 0, 1]
+1 leading [0, 1, 0, 0, 0, 0]
+1 reject False 1
+1 reject False 1
+1 leading [0, 1, 0, 1, 0, 1]
+1 leading [0, 0, 0, 0, 0, 0]
+1 reject False 1
+1 reject False 1
+1 leading [0, 0, 0, 1, 0, 1]
+1 leading [0, 1, 0, 0, 0, 0]
+1 reject False 1
+1 reject False 1
+1 leading [0, 1, 0, 1, 0, 1]
+1 reject True 1
+1 reject False 1
+1 reject False 1
+1 reject True 2
+1 reject True 1
+1 reject False 1
+1 reject False 1
+1 reject True 1
+1 reject True 1
+1 reject False 1
+1 reject False 1
+1 reject True 1
+1 reject True 1
+1 reject False 1
+1 reject False 1
+1 reject True 1
+1 leading [0, 0, 1, 0, 1, 0]
+1 reject False 1
+1 reject False 1
+1 leading [0, 0, 1, 1, 1, 1]
+1 leading [0, 1, 1, 0, 1, 0]
+1 reject False 1
+1 reject False 1
+1 leading [0, 1, 1, 1, 1, 1]
+1 leading [0, 0, 0, 0, 0, 0]
+1 reject False 1
+1 reject False 1
+1 leading [0, 0, 0, 1, 0, 1]
+1 rank False 1 2 3 True [(0,), (0,), (1,), (0,), (1,), (0,)] (14,) [0, 0, 0, 1, 0, 2]
+1 leading [0, 1, 0, 0, 0, 0]
+1 reject False 1
+1 rank False 1 2 3 True [(0,), (0,), (1,), (0,), (1,), (0,)] (14,) [0, 1, 0, 0, 0, 2]
+1 reject False 1
+1 leading [0, 1, 0, 1, 0, 1]
+1 rank False 1 2 3 True [(0,), (0,), (1,), (0,), (1,), (0,)] (14,) [0, 1, 0, 1, 0, 2]
+1 rank False 1 2 3 True [(0,), (0,), (1,), (0,), (1,), (0,)] (14,) [0, 1, 0, 2, 0, 0]
+1 rank False 1 2 3 True [(0,), (0,), (1,), (0,), (1,), (0,)] (14,) [0, 1, 0, 2, 0, 1]
+1 leading [0, 1, 0, 2, 0, 2]
+1 rank False 1 2 4 True [(0,), (0,), (1,), (0,), (1,), (0,)] (14,) [0, 1, 0, 2, 0, 3]
+1 leading [1, 0, 0, 0, 0, 0]
+1 reject False 1
+1 rank False 1 2 3 True [(0,), (0,), (1,), (0,), (1,), (0,)] (14,) [1, 0, 0, 0, 0, 2]
+1 reject False 1
+1 leading [1, 0, 0, 1, 0, 1]
+1 rank False 1 2 3 True [(0,), (0,), (1,), (0,), (1,), (0,)] (14,) [1, 0, 0, 1, 0, 2]
+1 rank False 1 2 3 True [(0,), (0,), (1,), (0,), (1,), (0,)] (14,) [1, 0, 0, 2, 0, 0]
+1 rank False 1 2 3 True [(0,), (0,), (1,), (0,), (1,), (0,)] (14,) [1, 0, 0, 2, 0, 1]
+1 leading [1, 0, 0, 2, 0, 2]
+1 rank False 1 2 4 True [(0,), (0,), (1,), (0,), (1,), (0,)] (14,) [1, 0, 0, 2, 0, 3]
+1 leading [1, 1, 0, 0, 0, 0]
+1 reject False 1
+1 rank False 1 2 3 True [(0,), (0,), (1,), (0,), (1,), (0,)] (14,) [1, 1, 0, 0, 0, 2]
+1 reject False 1
+1 leading [1, 1, 0, 1, 0, 1]
+1 rank False 1 2 3 True [(0,), (0,), (1,), (0,), (1,), (0,)] (14,) [1, 1, 0, 1, 0, 2]
+1 rank False 1 2 3 True [(0,), (0,), (1,), (0,), (1,), (0,)] (14,) [1, 1, 0, 2, 0, 0]
+1 rank False 1 2 3 True [(0,), (0,), (1,), (0,), (1,), (0,)] (14,) [1, 1, 0, 2, 0, 1]
+1 leading [1, 1, 0, 2, 0, 2]
+1 rank False 1 2 4 True [(0,), (0,), (1,), (0,), (1,), (0,)] (14,) [1, 1, 0, 2, 0, 3]
+1 leading [1, 2, 0, 0, 0, 0]
+1 rank False 1 2 3 True [(0,), (0,), (1,), (0,), (1,), (0,)] (14,) [1, 2, 0, 0, 0, 1]
+1 rank False 1 2 3 True [(0,), (0,), (1,), (0,), (1,), (0,)] (14,) [1, 2, 0, 0, 0, 2]
+1 rank False 1 2 4 True [(0,), (0,), (1,), (0,), (1,), (0,)] (14,) [1, 2, 0, 0, 0, 3]
+1 rank False 1 2 3 True [(0,), (0,), (1,), (0,), (1,), (0,)] (14,) [1, 2, 0, 1, 0, 0]
+1 leading [1, 2, 0, 1, 0, 1]
+1 rank False 1 2 3 True [(0,), (0,), (1,), (0,), (1,), (0,)] (14,) [1, 2, 0, 1, 0, 2]
+1 rank False 1 2 4 True [(0,), (0,), (1,), (0,), (1,), (0,)] (14,) [1, 2, 0, 1, 0, 3]
+1 rank False 1 2 3 True [(0,), (0,), (1,), (0,), (1,), (0,)] (14,) [1, 2, 0, 2, 0, 0]
+1 rank False 1 2 3 True [(0,), (0,), (1,), (0,), (1,), (0,)] (14,) [1, 2, 0, 2, 0, 1]
+1 leading [1, 2, 0, 2, 0, 2]
+1 rank False 1 2 4 True [(0,), (0,), (1,), (0,), (1,), (0,)] (14,) [1, 2, 0, 2, 0, 3]
+1 rank False 1 2 4 True [(0,), (0,), (1,), (0,), (1,), (0,)] (14,) [1, 2, 0, 3, 0, 0]
+1 rank False 1 2 4 True [(0,), (0,), (1,), (0,), (1,), (0,)] (14,) [1, 2, 0, 3, 0, 1]
+1 rank False 1 2 4 True [(0,), (0,), (1,), (0,), (1,), (0,)] (14,) [1, 2, 0, 3, 0, 2]
+1 leading [1, 2, 0, 3, 0, 3]
+2 leading [0, 0, 0, 0, 0, 0]
+2 reject False 1
+2 reject False 1
+2 leading [0, 0, 0, 1, 0, 1]
+2 leading [0, 1, 0, 0, 0, 0]
+2 reject False 1
+2 reject False 1
+2 leading [0, 1, 0, 1, 0, 1]
+6 leading [0, 0, 0, 0, 0, 0]
+6 reject False 1
+6 reject False 1
+6 leading [0, 0, 0, 1, 0, 1]
+6 leading [0, 1, 0, 0, 0, 0]
+6 reject False 1
+6 reject False 1
+6 leading [0, 1, 0, 1, 0, 1]
+1 leading [0, 0, 0, 0, 0, 0]
+1 reject False 1
+1 leading [0, 0, 0, 0, 1, 0]
+1 reject False 1
+1 reject False 1
+1 leading [0, 0, 0, 1, 0, 1]
+1 reject False 1
+1 leading [0, 0, 0, 1, 1, 1]
+1 leading [0, 0, 1, 0, 0, 0]
+1 reject False 1
+1 leading [0, 0, 1, 0, 1, 0]
+1 reject False 1
+1 reject False 1
+1 leading [0, 0, 1, 1, 0, 1]
+1 reject False 1
+1 leading [0, 0, 1, 1, 1, 1]
+1 leading [0, 0, 0, 0, 0, 0]
+1 reject False 1
+1 leading [0, 0, 0, 0, 1, 0]
+1 reject False 1
+1 reject False 1
+1 leading [0, 0, 0, 1, 0, 1]
+1 reject False 1
+1 leading [0, 0, 0, 1, 1, 1]
+1 leading [0, 0, 1, 0, 0, 0]
+1 reject False 1
+1 leading [0, 0, 1, 0, 1, 0]
+1 reject False 1
+1 reject False 1
+1 leading [0, 0, 1, 1, 0, 1]
+1 reject False 1
+1 leading [0, 0, 1, 1, 1, 1]
+1 leading [0, 0, 0, 0, 0, 0]
+1 reject False 1
+1 leading [0, 0, 0, 0, 1, 0]
+1 reject False 1
+1 reject False 1
+1 leading [0, 0, 0, 1, 0, 1]
+1 reject False 1
+1 leading [0, 0, 0, 1, 1, 1]
+1 leading [0, 0, 1, 0, 0, 0]
+1 reject False 1
+1 leading [0, 0, 1, 0, 1, 0]
+1 reject False 1
+1 reject False 1
+1 leading [0, 0, 1, 1, 0, 1]
+1 reject False 1
+1 leading [0, 0, 1, 1, 1, 1]
+1 leading [0, 0, 0, 0, 0, 0]
+1 reject False 1
+1 leading [0, 0, 0, 0, 1, 0]
+1 reject False 1
+1 reject False 1
+1 reject False 1
+1 leading [0, 0, 0, 1, 0, 1]
+1 reject False 1
+1 reject False 1
+1 leading [0, 0, 0, 1, 1, 1]
+1 reject False 1
+1 reject False 1
+1 leading [0, 0, 0, 1, 2, 1]
+1 reject False 1
+1 leading [0, 0, 1, 0, 0, 0]
+1 reject False 1
+1 reject False 1
+1 leading [0, 0, 1, 0, 1, 0]
+1 reject False 1
+1 reject False 1
+1 leading [0, 0, 1, 0, 2, 0]
+1 reject False 1
+1 reject False 1
+1 reject False 1
+1 leading [0, 0, 1, 1, 0, 1]
+1 reject False 1
+1 reject False 1
+1 leading [0, 0, 1, 1, 1, 1]
+1 reject False 1
+1 reject False 1
+1 leading [0, 0, 1, 1, 2, 1]
+1 reject False 1
+1 reject False 1
+1 reject False 1
+1 leading [0, 0, 1, 2, 0, 2]
+1 reject False 1
+1 reject False 1
+1 leading [0, 0, 1, 2, 1, 2]
+1 reject False 1
+1 reject False 1
+1 leading [0, 0, 1, 2, 2, 2]
+1 leading [1, 0, 0, 0, 0, 0]
+1 reject False 1
+1 reject False 1
+1 leading [1, 0, 0, 0, 1, 0]
+1 reject False 1
+1 reject False 1
+1 leading [1, 0, 0, 0, 2, 0]
+1 reject False 1
+1 reject False 1
+1 reject False 1
+1 leading [1, 0, 0, 1, 0, 1]
+1 reject False 1
+1 reject False 1
+1 leading [1, 0, 0, 1, 1, 1]
+1 reject False 1
+1 reject False 1
+1 leading [1, 0, 0, 1, 2, 1]
+1 reject False 1
+1 reject False 1
+1 reject False 1
+1 leading [1, 0, 0, 2, 0, 2]
+1 reject False 1
+1 reject False 1
+1 leading [1, 0, 0, 2, 1, 2]
+1 reject False 1
+1 reject False 1
+1 leading [1, 0, 0, 2, 2, 2]
+1 leading [1, 0, 1, 0, 0, 0]
+1 reject False 1
+1 reject False 1
+1 leading [1, 0, 1, 0, 1, 0]
+1 reject False 1
+1 reject False 1
+1 leading [1, 0, 1, 0, 2, 0]
+1 reject False 1
+1 reject False 1
+1 reject False 1
+1 leading [1, 0, 1, 1, 0, 1]
+1 reject False 1
+1 reject False 1
+1 leading [1, 0, 1, 1, 1, 1]
+1 reject False 1
+1 reject False 1
+1 leading [1, 0, 1, 1, 2, 1]
+1 reject False 1
+1 reject False 1
+1 reject False 1
+1 leading [1, 0, 1, 2, 0, 2]
+1 reject False 1
+1 reject False 1
+1 leading [1, 0, 1, 2, 1, 2]
+1 reject False 1
+1 reject False 1
+1 leading [1, 0, 1, 2, 2, 2]
+1 leading [1, 0, 2, 0, 0, 0]
+1 reject False 1
+1 reject False 1
+1 leading [1, 0, 2, 0, 1, 0]
+1 reject False 1
+1 reject False 1
+1 leading [1, 0, 2, 0, 2, 0]
+1 reject False 1
+1 reject False 1
+1 reject False 1
+1 leading [1, 0, 2, 1, 0, 1]
+1 reject False 1
+1 reject False 1
+1 leading [1, 0, 2, 1, 1, 1]
+1 reject False 1
+1 reject False 1
+1 leading [1, 0, 2, 1, 2, 1]
+1 reject False 1
+1 reject False 1
+1 reject False 1
+1 leading [1, 0, 2, 2, 0, 2]
+1 reject False 1
+1 reject False 1
+1 leading [1, 0, 2, 2, 1, 2]
+1 reject False 1
+1 reject False 1
+1 leading [1, 0, 2, 2, 2, 2]
+3 leading [0, 0, 0, 0, 0, 0]
+3 reject False 1
+3 leading [0, 0, 0, 0, 1, 0]
+3 reject False 1
+3 reject False 1
+3 leading [0, 0, 0, 1, 0, 1]
+3 reject False 1
+3 leading [0, 0, 0, 1, 1, 1]
+3 leading [0, 0, 1, 0, 0, 0]
+3 reject False 1
+3 leading [0, 0, 1, 0, 1, 0]
+3 reject False 1
+3 reject False 1
+3 leading [0, 0, 1, 1, 0, 1]
+3 reject False 1
+3 leading [0, 0, 1, 1, 1, 1]
+8 leading [0, 0, 0, 0, 0, 0]
+8 reject False 1
+8 leading [0, 0, 0, 0, 1, 0]
+8 reject False 1
+8 reject False 1
+8 leading [0, 0, 0, 1, 0, 1]
+8 reject False 1
+8 leading [0, 0, 0, 1, 1, 1]
+8 leading [0, 0, 1, 0, 0, 0]
+8 reject False 1
+8 leading [0, 0, 1, 0, 1, 0]
+8 reject False 1
+8 reject False 1
+8 leading [0, 0, 1, 1, 0, 1]
+8 reject False 1
+8 leading [0, 0, 1, 1, 1, 1]
+1 leading [0, 0, 0, 0, 0, 0]
+1 reject False 3
+1 reject False 3
+1 leading [0, 0, 0, 1, 0, 1]
+1 leading [0, 0, 0, 0, 0, 0]
+1 reject False 2
+1 reject False 2
+1 leading [0, 0, 0, 1, 0, 1]
+1 reject False 2
+1 leading [1, 0, 0, 0, 0, 0]
+1 reject False 2
+1 reject False 2
+1 reject False 2
+1 leading [1, 0, 0, 1, 0, 1]
+1 reject False 2
+1 reject False 2
+1 reject False 2
+1 leading [1, 0, 0, 2, 0, 2]
+13 leading [0, 0, 0, 0, 0, 0]
+13 reject False 2
+13 reject False 2
+13 leading [0, 0, 0, 1, 0, 1]
