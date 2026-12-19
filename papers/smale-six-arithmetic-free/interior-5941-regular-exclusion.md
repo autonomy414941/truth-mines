@@ -138,3 +138,61 @@ branch is excluded.
 Still unexcluded are mixed/singular length branches, in
 particular those with missing single places or with
 vanishing alpha or beta in the paired-single expansion.
+
+## Excluding the components that lack a single-pole place
+
+The square-discriminant possibilities at the A projection
+were a=b,l=D or b=D,l=a. In the parallelogram length
+case the exact translation Q=P+(D,D) gives the double
+pole branch. There are exactly two generic roots in the
+circle problem, and the local double branch at infinity
+is unique by the explicit local equation above. Thus a
+nontranslation physical component admits the single branch
+at A; by exchanging the two ends it also admits the single
+branch at B. This remains true when all four lengths
+agree: an identically colliding component cannot carry
+the physical arc. In the other square case with a!=D,
+b=D,l=a, the single branch at A is Q=A identically
+(the two Q circles both pass through A, and the unique
+finite branch at z_P infinity has this solution).
+That branch is not physical. The opposite projection
+has nonsquare discriminant, so a single pole at B is
+available. Call this an A-missing dyad; the B-missing
+case is symmetric. These statements exhaust missing
+single places in an actual varying physical dyad.
+
+If one dyad is a pure translation, the other cannot have
+any single place (singles have to pair at the same hub).
+Hence it too is a pure translation, already excluded.
+If one dyad is A-missing, the other must be A-missing
+as well: the first admits a single at B but not A.
+There are then b_j=D and l_j=a_j!=D for both. Use a paired
+single at B, placing the opposite hub at (D,D). The
+bounded companions have coefficients
+alpha_j=D-a_j^2/D != 0,
+beta_j=D^2-a_j^2=D*alpha_j in the single expansions
+of the previous pole note. Let the two pole z coefficients
+in a common scale be c_1,c_2, nonzero with opposite
+mass-weighted signs (their weighted sum is zero).
+The leading two force balances at B for the bounded
+companions require equality of the ratios
+(beta_j/c_j)/alpha_j, by the same two-by-two singular
+force determinant used for the regular paired singles.
+Since beta_j/alpha_j=D this gives c_1=c_2, impossible
+at positive masses. The B-missing case exchanges
+the hubs.
+
+Thus every surviving 5941 branch must admit single poles
+at both hubs. It must have an exceptional length where
+one of the single-expansion alpha,beta vanishes (or it
+is already excluded by the regular proof). One may
+separate further paired singles into regular alpha/beta,
+actual opposite-hub collision alpha=0, and beta=0
+with alpha!=0. The last has w companion term of order
+1/Z^2 with nonzero coefficient -a^2*alpha, while the
+actual collision has order 1/Z in both columns. Their
+w-force growth orders are respectively 1/2 (regular),
+2 (alpha=0), and 1 (beta=0) in the pole scale; these
+cannot mix between the two dyads at a paired single.
+This leaves synchronized length-degenerate pairs, not
+missing-pole branches.
