@@ -1,5 +1,5 @@
 import TruthMines.PvsNPCircuitReductions.ParameterSpaceGateElimination
-import TruthMines.PvsNPCircuitReductions.FiveInputsShortEquations
+import TruthMines.PvsNPCircuitReductions.FiveInputsDischarging
 
 /-!
 # Named Questions and Frontier for General Boolean Circuit Lower Bounds via Parameter-Space Gate Elimination
@@ -64,14 +64,14 @@ def FiveInputsGeneralCircuitLowerBoundForAffineDispersersQuestion : Prop :=
       (∀ x : Fin n → ZMod 2, C.eval x = f x) →
       5 * n ≤ C.numGates + cDim * d
 
-/-- **Strengthened `(5n - 12d + 7 u₀ + 5)` Unrestricted General `B₂` Circuit Lower Bound for
+/-- **Target `(5n - 12d + 7 u₀ + 5)` Unrestricted General `B₂` Circuit Lower Bound for
 Affine Dispersers (`cDim = 12`)**:
 For every `d + 1 ≤ n`, every dimension-`d` affine disperser `f : (Fin n → ZMod 2) → ZMod 2`, and
 every unrestricted `C : FullBinaryCircuit n` over `B₂` computing `f`,
 `5 * n + 7 * C.syntacticUnusedInputs.card + 5 ≤ C.numGates + 12 * d`
-(resolving `FiveInputsGeneralCircuitLowerBoundForAffineDispersersQuestion` with `cDim = 12` via the
-basis-free `(12, 8, 5)` live-rank quotient potential `psiPotential`, cheap-coordinate impulse
-independence `CheapSpanIndep`, and multi-pair zero-cost / flip / two-matching discharging). -/
+(improving `FourInputsMinusNineDimGeneralCircuitLowerBoundForAffineDispersers` whenever
+`3 * d < n + 2 * C.syntacticUnusedInputs.card` and resolving
+`FiveInputsGeneralCircuitLowerBoundForAffineDispersersQuestion` with `cDim = 12`). -/
 def FiveInputsMinusTwelveDimGeneralCircuitLowerBoundForAffineDispersers : Prop :=
   ∀ (n d : ℕ), d + 1 ≤ n →
     ∀ (C : FullBinaryCircuit n) (f : (Fin n → ZMod 2) → ZMod 2),
