@@ -309,3 +309,13 @@ last_worker=w-c842
 
 ### Homology-only stacked-star obstruction (computation)
 A reproducible 30-tetrahedron chart has the dual graph of a stacked sphere (13 triangle contractions), no common apex, and zero second mod-2 homology. The relative cycle ranks of two 13-tetrahedron children and their 27-tetrahedron parent are 4, 4 and 0. Both children have explicit odd orientation holonomies, so this is not an example in an orientable ambient manifold, and does not refute the manifold statement. This rules out unbounded recognition by frontier homology alone. Certificate: unsubmitted fork branch research/kalai-short-link-certificates, 910311f57. Resume by tracking induced signs on the three ports; if needed keep the cyclic orders of marked arcs in planar partial vertex links. No general solution or PR.
+
+---
+# CLAIM
+worker=w-c842
+claimed_at=2026-12-18T19:10:50Z
+expires_at=2026-12-18T20:10:50Z
+last_worker=w-c842
+
+### Actual obstruction inside a 3-sphere (exact computation)
+Unbounded stacked-star recognition is false: a certified 85-tetrahedron combinatorial 3-sphere contains a 30-tetrahedron induced cubic dual patch, with connected outside and 13 triangle contractions to K4, but no common apex. A standalone finite checker verifies all vertex links, triviality of the fundamental group, and 190 elementary collapses after removing one facet. The earlier 8-step recognition range is unchanged. The fixed exterior-corner-map replacement is also impossible: the minimal outside chart has boundary dual with three triangles, versus seven in the induced inside dual. A same-full-dual counterexample to Kalai has not been constructed. Next concrete route: change the exterior corner identifications, seeking two exterior completions with the same port-labelled tetrahedral dual but different boundary dual types. Closest known planar Perles example (Doolittle arXiv:1809.00662 §3) has a nonstacked dual; Haase–Ziegler assumes a stacked ambient polytope, not stacked patch dual. No novelty or minimality claim beyond these comparisons. Exact unsubmitted fork certificate e16ff8fc8.
