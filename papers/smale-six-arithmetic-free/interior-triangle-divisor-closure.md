@@ -1647,3 +1647,108 @@ column with both contact orientations represented.
 The mixed cases that include an exterior label separated
 in both columns, and the unequal-depth all-one-column
 configuration, remain outside this proof.
+
+## Same-column contacts with three distinct coarse depths
+
+Assume every exterior label resolves z, with w depths
+c_1<c_2<c_3<b from the triangle centre. Put t=-(a+c_1)
+and let s>0 be the maximum exterior ordinary order.
+The absolute w depths of all six labels are c_1.
+Indeed at that scale only exterior label 1 differs from
+the other five; centre of mass makes both sites nonzero
+and the leading ratio w_1/(w_1-w_C)=(M-m_1)/M.
+All absolute z depths are at least a. Write Z_i for
+their scaled z sites at depth a and W for the nonzero
+w site of the five-label block. Put s_i=(a+c_i)/2,
+so s>=s_3>s_2>s_1. As always the fixed exterior A_i
+identities bound every exterior auxiliary order by s.
+
+If s<t, then all exterior Z_i are zero since their
+w sites are nonzero and a nonzero product would have
+order t. The z centre identity makes the weighted
+centroid of the T sites zero, which generically is
+not one of those sites. Thus every exterior-to-T z
+difference has depth a. Sum the three exterior
+w-force equations (ordinary weights divided by z
+differences), multiplying each force equation by its
+mass first. The exterior pair forces cancel, and all
+remaining terms have order at least -s-a>c_1.
+But the right side is -M_T*w_C, of depth c_1,
+contradiction.
+
+For s>=t use the leading z-force equations at the
+shallow w site of each exterior i. Let B_i be the
+sum of primary maximal ordinary coefficients incident
+on i going to an earlier exterior label, and C_i
+the sum going to T or to a later exterior label.
+All differences to the latter group at w depth c_i
+have one common nonzero leading value; earlier
+differences are shallower, hence their terms disappear
+after scaling the z force by the maximal weight and
+that depth. For i=2,3 the force right side also
+disappears since v_0(z_i)>=-s-c_1 by its auxiliary
+bound, and c_i>c_1. Thus C_i=0. At i=1, the same
+conclusion holds for s>t since v_0(z_1)>=a.
+At s=t a maximal auxiliary would instead give a
+nonzero C_1 by A_1, and the ratio
+w_1/(w_1-w_C)=-2 by the z force, impossible by the
+centre ratio. So that auxiliary is lower and C_1=0
+also at equality. By the fixed gradients, B_i is
+one half the primary maximal auxiliary coefficient
+at i, or zero if that auxiliary is lower.
+
+For s>t all auxiliaries are lower, hence B_i=0.
+The 12 edge cannot be maximal, as it is the sole
+possible contributor to B_2. If a remaining exterior
+pair edge is maximal then both 13 and 23 are maximal
+by B_3=0. At exterior label 1 its C_1=0 forces a
+maximal T edge as well. Its T edge and the 13 edge
+both have z depth 2*s-c_1>a, so label 3 has a T
+edge of z depth at least 2*s-c_1 and w depth c_3.
+This is stronger than s, impossible.
+Thus no exterior pair is maximal. Each of the first
+two labels has at most one maximal T edge since
+s>s_2; C_i=0 then excludes both labels. Label 3
+is therefore maximal and offsite, with s=s_3.
+Its fixed A equation gives the signed V=0 at its
+z site. To obtain V'=0, sum the mass-weighted
+w-force equations over all exterior labels sharing
+that same fine z site at a, which is not a T site.
+All potentially amplified interior forces cancel
+exactly. The crossing subleading weights disappear,
+since crossing z differences have depth at most a.
+Only the T forces from label 3 survive, while the
+right sides disappear by s+a+c_1>0. This gives
+V'=0 and contradicts the quartic squarefreeness test.
+
+It remains s=t. The auxiliary at label 1 is lower
+as shown, hence Z_1=0. If the auxiliary at label 2
+were maximal, B_2 would require edge 12 maximal.
+Its z depth 2*s-c_1 is strictly greater than a
+because a+c_1=-s<0, so Z_2=Z_1=0, contradicting
+the maximal auxiliary. Thus Z_2=0 and 12 is lower.
+At label 3 a maximal auxiliary would require at
+least one of 13 and 23 maximal. Their required z
+depths 2*s-c_1 and 2*s-c_2 are both greater than a
+(the second because s>=s_3>s_2); either would imply
+Z_3=0, again a contradiction. Therefore all exterior
+Z_i vanish. By the z centre equation their common
+site is the centroid of T and is not a T site
+generically. No T edge at either of the first two
+labels can attain s since it has order s_i<s.
+Then C_1=C_2=0 exclude the remaining exterior edges
+13 and 23. Label 3 must be maximal and its fixed A
+requires the signed V to vanish at the T centroid.
+
+This is a nonidentity on the triangle mass surface.
+In the quartic normalization already given, specialize
+x=(1,2,3) and the triangle z sites (0,1,2/3). The
+weighted centroid is 5/21, and at that point the
+quartic multiplied by 21^4 is 36672357001, nonzero.
+As a zero signed sum would be a zero of this quartic,
+generic masses cannot satisfy the required cancellation.
+
+This excludes all homogeneous-contact-column poles
+with three distinct exterior coarse depths. Equal
+depths for exactly two of these exterior labels, or
+a label separated in both columns, are not covered.
