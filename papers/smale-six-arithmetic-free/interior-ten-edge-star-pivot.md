@@ -102,3 +102,54 @@ its five pivot radii are distinct, at arbitrary positive
 masses. Repeated-radius regimes with at most three
 distinct radii and the other thirteen graph types are
 not disposed of by this proof.
+
+## Repeated radii: only the single-radius resonant star remains
+
+For the exact five-edge star pattern one cannot have even
+one more fixed satellite distance. This simplifies the
+several-radius cases further.
+
+If the five pivot radii have exactly three distinct values,
+choose the anchor so the four moving radii have multiplicities
+(2,1,1). This is possible for either partition (3,1,1) or
+(2,2,1). Subtract the repeated radius factor times C from
+C2. This leaves a constant sum of two vectors, one from
+each singleton. Both coefficients are real nonzero, and
+their vectors have fixed positive norms. If the sum is
+nonzero their individual phases take finitely many values
+(two-circle intersection), so both positions are fixed on
+a connected arc. If the sum is zero the two vectors are
+always opposite with equal magnitude, fixing their relative
+phase. Either way the distance between the singleton
+satellites is constant, contradicting the exact star.
+
+If the five radii have exactly two distinct values,
+the two linear sums solve for both radius-class weighted
+sums separately. For multiplicities (4,1) choose the anchor
+in the class of four. Then the singleton is fixed, making
+its distance to the anchor fixed. For multiplicities (3,2)
+choose the anchor in the class of three. In the remaining
+class of two, the same two-vector constant sum argument
+fixes a distance. Again neither case is the exact star.
+
+Thus only a single common radius r remains. At the pivot
+the force equation now reads (M/r^3-1)*c=0. If c=0, the
+tangential equations of the five satellites on that
+circle are precisely stationarity of their pair potential
+    sum_{i<j} m_i*m_j /(2*r*sin((theta_j-theta_i)/2)).
+Choose a cyclic order and anchor theta_1=0, with
+0<theta_2<...<theta_5<2*pi. This domain is convex.
+Every pair summand is strictly convex in its angle
+difference in (0,2*pi): the second derivative of
+1/(2*sin(t/2)) is (1+cos(t/2)^2)/(8*sin(t/2)^3)>0.
+The anchored pair terms already make the Hessian
+positive definite. Hence this potential has at most
+one critical point for that cyclic order, ruling out
+a physical arc. The pivot and central forces are radial
+here and contribute no tangential terms.
+
+The only unresolved exact-star case is therefore equal
+pivot radii satisfying r^3=M and a nonzero mass centre
+relative to the pivot. No convexity is claimed in
+that case: the fixed nonzero centre introduces tangential
+terms even though its location is constant along the arc.
