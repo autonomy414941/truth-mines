@@ -7,22 +7,16 @@ This module develops the Schur–Geronimus outer-preservation and subgolden arit
 machinery for the remaining unbalanced window of Remark 17 of M. N. Lalín and K. Sinha,
 *Ramanujan J.* **26** (2011), 257–294 (DOI `10.1007/s11139-010-9278-6`):
 
-1. **Circle energy of `conjOuterPoly` and translated stationary polynomial rigidity
-   (`higherMahlerMeasure_two_conjOuterPoly_eq_half_outerPowerSumEnergy`,
-   `schurDeflate_eq_of_rootMultiplicity_sub_C_mul`)**: for every `lam : Fin d → ℂ` with
-   `‖lam j‖ ≤ 1`, `conjReflect d (conjOuterPoly d lam) = reflectedRootPoly d lam` and
-   `2 * m_2(conjOuterPoly d lam) = outerPowerSumEnergy d lam`. Moreover, if `∏_j ‖lam j‖ < 1` and
-   `conjOuterPoly d lam - C α * Q` (`Q.natDegree ≤ d - 1`, `Q.coeff 0 = 1`) vanishes at each
-   `μ = lam j` to multiplicity at least `#{i | lam i = μ}`, then `α = 1 - (∏_j ‖lam j‖)^2` and
-   `schurDeflate d (conjOuterPoly d lam) = Q`.
-2. **Schur–Cohn disk dominance and outer preservation of `schurDeflate`
-   (`norm_eval_schurDeflate_ge_on_closedUnitDisk`, `exists_conjOuterPoly_schurDeflate`,
-   `realDilog_norm_schurDeflate_coeff_sq_le_higherMahlerMeasure_two`)**: whenever
-   `G = conjOuterPoly d lam` (`‖lam j‖ ≤ 1`, `‖G.coeff d‖ < 1`), `schurDeflate d G` is nonvanishing
-   on the open unit disk `‖z‖ < 1`, admits an outer factorization `conjOuterPoly (d - 1) μ` with
-   `‖μ j‖ ≤ 1`, and satisfies `Li_2(‖(schurDeflate d G).coeff (d - 1)‖^2) ≤ 2 * m_2(schurDeflate d G)`.
-3. **Schur–deflation autocorrelation expansion and subgolden arithmetic parity dichotomy
-   (`mul_conjReflect_eq_schurDeflate_quadratic`, `subgolden_unbalanced_window_dichotomy`)**: splits
+1. **Circle energy of `conjOuterPoly` (`higherMahlerMeasure_two_conjOuterPoly_eq_half_outerPowerSumEnergy`)**:
+   for every `lam : Fin d → ℂ` with `‖lam j‖ ≤ 1`,
+   `conjReflect d (conjOuterPoly d lam) = reflectedRootPoly d lam` and
+   `2 * m_2(conjOuterPoly d lam) = outerPowerSumEnergy d lam`.
+2. **Schur–Cohn disk dominance and outer factorization on the unit disk
+   (`norm_eval_schurDeflate_ge_on_closedUnitDisk`, `exists_conjOuterPoly_of_eval_ne_zero_on_unitDisk`)**:
+   whenever `G = conjOuterPoly d lam` (`‖lam j‖ ≤ 1`, `‖G.coeff d‖ < 1`), `schurDeflate d G` is
+   nonvanishing on the open unit disk `‖z‖ < 1`, and any polynomial nonvanishing on `‖z‖ < 1` with
+   `Q(0) = 1` admits an outer factorization `conjOuterPoly m μ` with `‖μ j‖ ≤ 1`.
+3. **Subgolden arithmetic parity dichotomy (`subgolden_unbalanced_window_dichotomy`)**: splits
    the subgolden unbalanced window `|a - b| ≤ 1 ∧ 1 ≤ |a + b|` into the `2 ≤ |a + b|` four-term
    `L^2`-norm branch (`4 ≤ ∑ c_j^2`) and the `|a - b| = |a + b| = 1` sparse edge branch where
    Schwarz–Pick forces `(1 + √17) / 4 ≤ M(P₀) < φ`.
@@ -108,87 +102,6 @@ theorem higherMahlerMeasure_two_conjOuterPoly_eq_half_outerPowerSumEnergy
     simp [diskRoot, hj]
   rw [hdisk] at hm2
   linarith
-
-/-- **Translated Stationary Outer Polynomial Rigidity**: if `1 ≤ d`, `∏_j ‖lam j‖ < 1`, `Q : ℂ[X]`
-satisfies `Q.natDegree ≤ d - 1` and `Q.coeff 0 = 1`, and `conjOuterPoly d lam - C α * Q` vanishes
-at each `μ = lam j` to multiplicity at least `#{i | lam i = μ}`, then
-`α = 1 - (∏_j ‖lam j‖)^2`, `schurDeflate d (conjOuterPoly d lam) = Q`, and
-`conjOuterPoly d lam = Q + C ((conjOuterPoly d lam).coeff d) * X * conjReflect (d - 1) Q`. -/
-theorem schurDeflate_eq_of_rootMultiplicity_sub_C_mul {d : ℕ} (hd : 1 ≤ d) (lam : Fin d → ℂ)
-    {Q : ℂ[X]} (hQ_deg : Q.natDegree ≤ d - 1) (hQ0 : Q.coeff 0 = 1) {α : ℂ}
-    (hrho_lt : (∏ j : Fin d, ‖lam j‖) < 1)
-    (hmult : ∀ μ : ℂ,
-      (Finset.univ.filter fun j : Fin d ↦ lam j = μ).card ≤
-        (conjOuterPoly d lam - C α * Q).rootMultiplicity μ) :
-    α = ((1 - (∏ j : Fin d, ‖lam j‖) ^ 2 : ℝ) : ℂ) ∧
-      schurDeflate d (conjOuterPoly d lam) = Q ∧
-      conjOuterPoly d lam =
-        Q + C ((conjOuterPoly d lam).coeff d) * X * conjReflect (d - 1) Q := by
-  set G := conjOuterPoly d lam
-  set H := reflectedRootPoly d lam
-  set ρ : ℝ := ∏ j : Fin d, ‖lam j‖
-  have hG_deg : G.natDegree ≤ d := by
-    dsimp [G, conjOuterPoly]
-    exact natDegree_outerPoly_le d _
-  have hG0 : G.coeff 0 = 1 := by
-    dsimp [G]
-    rw [conjOuterPoly_coeff, outerPoly_coeff_zero, map_one]
-  have hGd_norm : ‖G.coeff d‖ = ρ := by
-    dsimp [G, ρ]
-    rw [conjOuterPoly_coeff, RingHomIsometric.norm_map, norm_outerPoly_coeff_d]
-  have hdvd : H ∣ (G - C α * Q) := reflectedRootPoly_dvd_of_rootMultiplicity_ge d lam hmult
-  obtain ⟨R, hR⟩ := hdvd
-  have hCaQ_deg : (C α * Q).natDegree ≤ d - 1 :=
-    Polynomial.natDegree_C_mul_le α Q |>.trans hQ_deg
-  have hdiff_deg : (G - C α * Q).natDegree ≤ d :=
-    (Polynomial.natDegree_sub_le _ _).trans (max_le hG_deg (hCaQ_deg.trans (by omega)))
-  have hR_const : ∃ κ : ℂ, R = C κ := by
-    by_cases hR0 : R = 0
-    · exact ⟨0, by simp [hR0]⟩
-    · have hH0 : H ≠ 0 := (reflectedRootPoly_monic d lam).ne_zero
-      have hdeg_add : (G - C α * Q).natDegree = H.natDegree + R.natDegree := by
-        rw [hR, Polynomial.natDegree_mul hH0 hR0]
-      rw [reflectedRootPoly_natDegree] at hdeg_add
-      have hRdeg : R.natDegree = 0 := by omega
-      exact ⟨R.coeff 0, Polynomial.eq_C_of_natDegree_eq_zero hRdeg⟩
-  obtain ⟨κ, rfl⟩ := hR_const
-  have hH_eq : H = conjReflect d G := (conjReflect_conjOuterPoly_eq_reflectedRootPoly d lam).symm
-  have hQd : Q.coeff d = 0 :=
-    Polynomial.coeff_eq_zero_of_natDegree_lt (hQ_deg.trans_lt (by omega))
-  have hκ : κ = G.coeff d := by
-    have h1 := congr_arg (fun p : ℂ[X] ↦ p.coeff d) hR
-    rw [hH_eq] at h1
-    simp only [Polynomial.coeff_sub, Polynomial.coeff_C_mul, hQd, mul_zero, sub_zero,
-      Polynomial.coeff_mul_C, conjReflect_coeff G (le_refl d), Nat.sub_self, hG0, map_one,
-      one_mul] at h1
-    exact h1.symm
-  have hα : α = ((1 - ρ ^ 2 : ℝ) : ℂ) := by
-    have h1 := congr_arg (fun p : ℂ[X] ↦ p.coeff 0) hR
-    rw [hH_eq, hκ] at h1
-    simp only [Polynomial.coeff_sub, Polynomial.coeff_C_mul, hG0, hQ0, mul_one,
-      Polynomial.coeff_mul_C, conjReflect_coeff G (Nat.zero_le d), Nat.sub_zero] at h1
-    have hnorm_sq : starRingEnd ℂ (G.coeff d) * G.coeff d = ((ρ ^ 2 : ℝ) : ℂ) := by
-      rw [mul_comm, Complex.mul_conj, Complex.normSq_eq_norm_sq, hGd_norm]
-    rw [hnorm_sq] at h1
-    rw [Complex.ofReal_sub, Complex.ofReal_one]
-    linear_combination -h1
-  have hρ_nonneg : 0 ≤ ρ := Finset.prod_nonneg fun j _ ↦ norm_nonneg (lam j)
-  have h1_pos : 0 < 1 - ρ ^ 2 := by nlinarith
-  have h1_ne : ((1 - ρ ^ 2 : ℝ) : ℂ) ≠ 0 := by exact_mod_cast h1_pos.ne'
-  have hschur : schurDeflate d G = Q := by
-    have hsub_eq : G - C (G.coeff d) * conjReflect d G = C α * Q := by
-      have hmul : H * C κ = C (G.coeff d) * conjReflect d G := by
-        rw [hH_eq, hκ, mul_comm]
-      linear_combination hR + hmul
-    dsimp [schurDeflate]
-    rw [hGd_norm, hsub_eq, hα, ← mul_assoc, ← map_mul]
-    have hinv : (((1 - ρ ^ 2)⁻¹ : ℝ) : ℂ) * ((1 - ρ ^ 2 : ℝ) : ℂ) = 1 := by
-      rw [← Complex.ofReal_mul, inv_mul_cancel₀ h1_pos.ne', Complex.ofReal_one]
-    rw [hinv, map_one, one_mul]
-  refine ⟨hα, hschur, ?_⟩
-  have hGd_lt1 : ‖G.coeff d‖ < 1 := by rwa [hGd_norm]
-  have hdecomp := (eq_schurDeflate_add_C_mul_X_mul_conjReflect hd hG_deg hG0 hGd_lt1).1
-  rwa [hschur] at hdecomp
 
 /-! ## Section 2: Schur–Cohn disk dominance and outer preservation of `schurDeflate` -/
 
@@ -377,110 +290,7 @@ theorem exists_conjOuterPoly_of_eval_ne_zero_on_unitDisk {m : ℕ} {Q : ℂ[X]}
   · subst hmt
     rw [hQ_eq_k, ← conjOuterPoly_pad_zeros ν t]
 
-/-- **Outer preservation of `schurDeflate`**: for `1 ≤ d` and `G = conjOuterPoly d lam` with
-`∀ j, ‖lam j‖ ≤ 1` and `‖G.coeff d‖ < 1`, `schurDeflate d G` admits an outer representation
-`schurDeflate d G = conjOuterPoly (d - 1) μ` with `∀ j, ‖μ j‖ ≤ 1`. -/
-theorem exists_conjOuterPoly_schurDeflate {d : ℕ} (hd : 1 ≤ d) {lam : Fin d → ℂ}
-    (hle1 : ∀ j : Fin d, ‖lam j‖ ≤ 1)
-    (hGd : ‖(conjOuterPoly d lam).coeff d‖ < 1) :
-    ∃ μ : Fin (d - 1) → ℂ,
-      (∀ j : Fin (d - 1), ‖μ j‖ ≤ 1) ∧
-        schurDeflate d (conjOuterPoly d lam) = conjOuterPoly (d - 1) μ := by
-  set G := conjOuterPoly d lam
-  have hG_deg : G.natDegree ≤ d := by
-    dsimp [G, conjOuterPoly]
-    exact natDegree_outerPoly_le d _
-  have hG0 : G.coeff 0 = 1 := by
-    dsimp [G]
-    rw [conjOuterPoly_coeff, outerPoly_coeff_zero, map_one]
-  exact exists_conjOuterPoly_of_eval_ne_zero_on_unitDisk
-    (natDegree_schurDeflate_le hd hG_deg hG0)
-    (schurDeflate_coeff_zero hG0 hGd)
-    (fun z hz ↦ eval_schurDeflate_ne_zero_of_norm_lt_one hle1 hGd hz)
-
-/-- **Dilogarithm energy bound on `schurDeflate`**: for `2 ≤ d` and `G = conjOuterPoly d lam` with
-`∀ j, ‖lam j‖ ≤ 1` and `‖G.coeff d‖ < 1`,
-`realDilog (‖(schurDeflate d G).coeff (d - 1)‖ ^ 2) ≤ 2 * higherMahlerMeasure 2 (schurDeflate d G)`. -/
-theorem realDilog_norm_schurDeflate_coeff_sq_le_higherMahlerMeasure_two
-    {d : ℕ} (hd2 : 2 ≤ d) {lam : Fin d → ℂ}
-    (hle1 : ∀ j : Fin d, ‖lam j‖ ≤ 1)
-    (hGd : ‖(conjOuterPoly d lam).coeff d‖ < 1) :
-    realDilog (‖(schurDeflate d (conjOuterPoly d lam)).coeff (d - 1)‖ ^ 2) ≤
-      2 * higherMahlerMeasure 2 (schurDeflate d (conjOuterPoly d lam)) := by
-  obtain ⟨μ, hμ_le1, hQ_eq⟩ := exists_conjOuterPoly_schurDeflate (by omega) hle1 hGd
-  rw [hQ_eq]
-  have hm2 := (higherMahlerMeasure_two_conjOuterPoly_eq_half_outerPowerSumEnergy hμ_le1).2
-  have hlead : ‖(conjOuterPoly (d - 1) μ).coeff (d - 1)‖ = ∏ j : Fin (d - 1), ‖μ j‖ := by
-    rw [conjOuterPoly_coeff, RingHomIsometric.norm_map, norm_outerPoly_coeff_d]
-  rw [hlead]
-  have hdilog := outerPowerSumEnergy_ge_realDilog (by omega : 1 ≤ d - 1) hμ_le1
-  linarith
-
-/-! ## Section 3: Schur–deflation autocorrelation quadratic expansion -/
-
-private lemma schur_quad_ring_aux (A B : ℂ[X]) (g : ℂ) :
-    (A + C g * X * B) * (C (starRingEnd ℂ g) * A + X * B) =
-      C (starRingEnd ℂ g) * A ^ 2 +
-        C ((1 + ‖g‖ ^ 2 : ℝ) : ℂ) * X * (A * B) +
-        C g * X ^ 2 * B ^ 2 := by
-  have hnorm_sq : g * starRingEnd ℂ g = ((‖g‖ ^ 2 : ℝ) : ℂ) := by
-    rw [Complex.mul_conj, Complex.normSq_eq_norm_sq]
-  have hcoef : C (1 : ℂ) + C g * C (starRingEnd ℂ g) = C ((1 + ‖g‖ ^ 2 : ℝ) : ℂ) := by
-    rw [← map_mul, hnorm_sq, ← map_add]
-    push_cast
-    rfl
-  rw [← hcoef, map_one]
-  ring
-
-private lemma sq_coeff_one_aux {A : ℂ[X]} (h0 : A.coeff 0 = 1) :
-    (A ^ 2).coeff 1 = 2 * A.coeff 1 := by
-  rw [sq, Polynomial.coeff_mul, Finset.Nat.sum_antidiagonal_succ]
-  simp [h0]
-  ring
-
-/-- **Schur–Deflation Autocorrelation Expansion**: for `1 ≤ d` and any polynomial `G : ℂ[X]` with
-`G.natDegree ≤ d`, `G.coeff 0 = 1`, and `‖G.coeff d‖ < 1`, setting `Q₀ := schurDeflate d G` gives
-`G * conjReflect d G = C (conj (G.coeff d)) * Q₀^2 + C (1 + ‖G.coeff d‖^2) * X * (Q₀ * conjReflect (d - 1) Q₀) + C (G.coeff d) * X^2 * (conjReflect (d - 1) Q₀)^2`. -/
-theorem mul_conjReflect_eq_schurDeflate_quadratic {d : ℕ} (hd : 1 ≤ d) {G : ℂ[X]}
-    (hdeg : G.natDegree ≤ d) (hG0 : G.coeff 0 = 1) (hGd : ‖G.coeff d‖ < 1) :
-    G * conjReflect d G =
-      C (starRingEnd ℂ (G.coeff d)) * (schurDeflate d G) ^ 2 +
-        C ((1 + ‖G.coeff d‖ ^ 2 : ℝ) : ℂ) * X *
-          (schurDeflate d G * conjReflect (d - 1) (schurDeflate d G)) +
-        C (G.coeff d) * X ^ 2 * (conjReflect (d - 1) (schurDeflate d G)) ^ 2 := by
-  obtain ⟨hG_eq, hGs_eq⟩ := eq_schurDeflate_add_C_mul_X_mul_conjReflect hd hdeg hG0 hGd
-  exact (congr_arg₂ (· * ·) hG_eq hGs_eq).trans
-    (schur_quad_ring_aux (schurDeflate d G) (conjReflect (d - 1) (schurDeflate d G)) (G.coeff d))
-
-/-- Exact `X^1` autocorrelation coefficient formula in terms of `(Q₀.coeff 1, Q₀.coeff (d - 1))`
-for `1 ≤ d`, `G.natDegree ≤ d`, `G.coeff 0 = 1`, and `‖G.coeff d‖ < 1`:
-`(G * conjReflect d G).coeff 1 = 2 * conj (G.coeff d) * Q₀.coeff 1 + (1 + ‖G.coeff d‖^2) * conj (Q₀.coeff (d - 1))`. -/
-theorem mul_conjReflect_coeff_one_eq_schurDeflate {d : ℕ} (hd : 1 ≤ d) {G : ℂ[X]}
-    (hdeg : G.natDegree ≤ d) (hG0 : G.coeff 0 = 1) (hGd : ‖G.coeff d‖ < 1) :
-    (G * conjReflect d G).coeff 1 =
-      2 * starRingEnd ℂ (G.coeff d) * (schurDeflate d G).coeff 1 +
-        ((1 + ‖G.coeff d‖ ^ 2 : ℝ) : ℂ) *
-          starRingEnd ℂ ((schurDeflate d G).coeff (d - 1)) := by
-  have hquad := mul_conjReflect_eq_schurDeflate_quadratic hd hdeg hG0 hGd
-  have hQ0_0 : (schurDeflate d G).coeff 0 = 1 := schurDeflate_coeff_zero hG0 hGd
-  have hQ0_sq_1 : ((schurDeflate d G) ^ 2).coeff 1 = 2 * (schurDeflate d G).coeff 1 :=
-    sq_coeff_one_aux hQ0_0
-  have hmid_1 :
-      (C ((1 + ‖G.coeff d‖ ^ 2 : ℝ) : ℂ) * X *
-          (schurDeflate d G * conjReflect (d - 1) (schurDeflate d G))).coeff 1 =
-        ((1 + ‖G.coeff d‖ ^ 2 : ℝ) : ℂ) *
-          starRingEnd ℂ ((schurDeflate d G).coeff (d - 1)) := by
-    rw [mul_assoc, Polynomial.coeff_C_mul, Polynomial.coeff_X_mul, Polynomial.mul_coeff_zero,
-      hQ0_0, one_mul, conjReflect_coeff (schurDeflate d G) (Nat.zero_le (d - 1)), Nat.sub_zero]
-  have hlast_1 :
-      (C (G.coeff d) * X ^ 2 * (conjReflect (d - 1) (schurDeflate d G)) ^ 2).coeff 1 = 0 := by
-    rw [mul_assoc, Polynomial.coeff_C_mul, mul_comm (X ^ 2), Polynomial.coeff_mul_X_pow']
-    simp
-  rw [hquad, Polynomial.coeff_add, Polynomial.coeff_add, Polynomial.coeff_C_mul,
-    hQ0_sq_1, hmid_1, hlast_1, add_zero]
-  ring
-
-/-! ## Section 4: Subgolden arithmetic parity dichotomy and `(1 + √17) / 4` Schwarz–Pick floor -/
+/-! ## Section 3: Subgolden arithmetic parity dichotomy and `(1 + √17) / 4` Schwarz–Pick floor -/
 
 /-- Integer parity split for `a, b : ℤ` satisfying `|a - b| ≤ 1` and `1 ≤ |a + b|`:
 either `2 ≤ |a + b|` (with `1 ≤ |a|` and `1 ≤ |b|`), or `|a - b| = 1 ∧ |a + b| = 1` (with one of

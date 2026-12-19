@@ -44,18 +44,6 @@ lemma natDegree_conjReflect_le {d : ℕ} {q : ℂ[X]} (hq : q.natDegree ≤ d) :
   rw [hrev, Polynomial.coeff_map, Polynomial.coeff_eq_zero_of_natDegree_lt (hq.trans_lt hN),
     map_zero]
 
-lemma conjReflect_conjReflect {d : ℕ} {q : ℂ[X]} (hq : q.natDegree ≤ d) :
-    conjReflect d (conjReflect d q) = q := by
-  have hcr : (conjReflect d q).natDegree ≤ d := natDegree_conjReflect_le hq
-  have hcc : (conjReflect d (conjReflect d q)).natDegree ≤ d := natDegree_conjReflect_le hcr
-  ext m
-  by_cases hm : m ≤ d
-  · rw [conjReflect_coeff _ hm, conjReflect_coeff _ (Nat.sub_le d m),
-      show d - (d - m) = m by omega, RingHomCompTriple.comp_apply, RingHom.id_apply]
-  · have hgt : d < m := Nat.lt_of_not_ge hm
-    rw [Polynomial.coeff_eq_zero_of_natDegree_lt (hcc.trans_lt hgt),
-      Polynomial.coeff_eq_zero_of_natDegree_lt (hq.trans_lt hgt)]
-
 /-- A complex polynomial vanishing identically on the unit circle `‖z‖ = 1` is the zero polynomial. -/
 lemma eq_zero_of_eval_eq_zero_on_unitCircle {P : ℂ[X]}
     (h : ∀ z : ℂ, ‖z‖ = 1 → P.eval z = 0) : P = 0 := by
@@ -558,42 +546,6 @@ theorem eq_schurDeflate_add_C_mul_X_mul_conjReflect {d : ℕ} (hd : 1 ≤ d) {G 
         rw [Polynomial.coeff_eq_zero_of_natDegree_lt (hcrG_deg.trans_lt hgt),
           Polynomial.coeff_eq_zero_of_natDegree_lt ((hQ_deg.trans (Nat.sub_le d 1)).trans_lt hgt),
           mul_zero]
-
-/-- Strict unit-circle lower bound for `schurDeflate d G`: for `‖G.coeff d‖ < 1` and `‖z‖ = 1`,
-`‖G.eval z‖ ≤ (1 + ‖G.coeff d‖) * ‖(schurDeflate d G).eval z‖`. In particular, if `G` has no zeros
-on the unit circle, neither does `schurDeflate d G`. -/
-lemma norm_eval_le_one_add_mul_norm_schurDeflate_on_unitCircle {d : ℕ} {G : ℂ[X]}
-    (hdeg : G.natDegree ≤ d) (hrho : ‖G.coeff d‖ < 1) {z : ℂ} (hz : ‖z‖ = 1) :
-    ‖G.eval z‖ ≤ (1 + ‖G.coeff d‖) * ‖(schurDeflate d G).eval z‖ := by
-  set ρ : ℝ := ‖G.coeff d‖
-  have hρ_nonneg : 0 ≤ ρ := norm_nonneg _
-  have h1_pos : 0 < 1 - ρ ^ 2 := by nlinarith
-  have hcr_norm : ‖(conjReflect d G).eval z‖ = ‖G.eval z‖ := by
-    rw [eval_conjReflect_on_unitCircle hdeg hz, norm_mul, norm_pow, hz, one_pow, one_mul,
-      RingHomIsometric.norm_map]
-  have hschur_ev : (schurDeflate d G).eval z =
-      (((1 - ρ ^ 2)⁻¹ : ℝ) : ℂ) * (G.eval z - G.coeff d * (conjReflect d G).eval z) := by
-    dsimp [schurDeflate, ρ]
-    simp only [eval_mul, eval_sub, eval_C]
-  have hnorm_ev : ‖(schurDeflate d G).eval z‖ =
-      (1 - ρ ^ 2)⁻¹ * ‖G.eval z - G.coeff d * (conjReflect d G).eval z‖ := by
-    rw [hschur_ev, norm_mul, Complex.norm_real, Real.norm_eq_abs,
-      abs_of_pos (inv_pos.mpr h1_pos)]
-  have hdiff_ge : (1 - ρ) * ‖G.eval z‖ ≤ ‖G.eval z - G.coeff d * (conjReflect d G).eval z‖ := by
-    have htri := norm_sub_norm_le (G.eval z) (G.coeff d * (conjReflect d G).eval z)
-    rw [norm_mul, hcr_norm] at htri
-    dsimp [ρ]; linarith
-  rw [hnorm_ev]
-  have hfac : (1 + ρ) * ((1 - ρ ^ 2)⁻¹ * (1 - ρ)) = 1 := by
-    have hsub : 1 - ρ ^ 2 = (1 + ρ) * (1 - ρ) := by ring
-    rw [hsub]
-    field_simp [(by linarith : 1 + ρ ≠ 0), (by linarith : 1 - ρ ≠ 0)]
-  calc
-    ‖G.eval z‖ = ((1 + ρ) * ((1 - ρ ^ 2)⁻¹ * (1 - ρ))) * ‖G.eval z‖ := by rw [hfac, one_mul]
-    _ = (1 + ρ) * ((1 - ρ ^ 2)⁻¹ * ((1 - ρ) * ‖G.eval z‖)) := by ring
-    _ ≤ (1 + ρ) * ((1 - ρ ^ 2)⁻¹ * ‖G.eval z - G.coeff d * (conjReflect d G).eval z‖) :=
-        mul_le_mul_of_nonneg_left
-          (mul_le_mul_of_nonneg_left hdiff_ge (inv_pos.mpr h1_pos).le) (by linarith)
 
 /-! ## Section 4: Sharp even-moment transfer and conditional master Remark 17 reduction -/
 

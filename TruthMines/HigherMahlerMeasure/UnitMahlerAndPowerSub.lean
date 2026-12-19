@@ -8,9 +8,9 @@ This module establishes three foundational components for determining the exact 
 M. N. Lalín and K. Sinha, *Ramanujan J.* **26** (2011), 257–294, DOI
 `10.1007/s11139-010-9278-6`):
 
-1. **Circle symmetry invariances (`higherMahlerMeasure_neg`, `higherMahlerMeasure_comp_neg_X`,
+1. **Circle symmetry invariances (`intHigherMahlerMeasure_neg`, `higherMahlerMeasure_comp_neg_X`,
    `higherMahlerMeasure_reverse`, `higherMahlerMeasure_comp_X_pow`)**: for every `r : ℕ`, `p : ℂ[X]`,
-   and `1 ≤ k`, `m_r(-p) = m_r(p)`, `m_r(p(-X)) = m_r(p)`, `m_r(p.reverse) = m_r(p)`, and
+   and `1 ≤ k`, `m_r(p(-X)) = m_r(p)`, `m_r(p.reverse) = m_r(p)`, and
    `m_r(p(X^k)) = m_r(p)`, with corresponding `ℤ[X]` corollaries and exact evaluation on the
    infinite family `± X^m (X^{2k} ± X^k - 1)`.
 2. **Universal `1 / 2` lower bound for unit Mahler measure (`half_le_intHigherMahlerMeasure_two_of_mahlerMeasure_eq_one`)**:
@@ -47,11 +47,6 @@ private lemma periodic_log_eval_pow (r : ℕ) (p : ℂ[X]) :
   intro θ
   dsimp
   rw [circleMap_zero_one_periodic θ]
-
-@[simp]
-theorem higherMahlerMeasure_neg (r : ℕ) (p : ℂ[X]) :
-    higherMahlerMeasure r (-p) = higherMahlerMeasure r p := by
-  simp [higherMahlerMeasure]
 
 @[simp]
 theorem intHigherMahlerMeasure_neg (r : ℕ) (P : ℤ[X]) :

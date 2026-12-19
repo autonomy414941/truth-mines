@@ -332,36 +332,6 @@ theorem powerSum_conj_of_intPoly (P₀ : ℤ[X]) (n : ℕ) :
     rw [hcomp, ← Multiset.map_map ((fun w : ℂ ↦ w ^ n) ∘ diskRoot), hmset_eq,
       Multiset.map_map (fun w : ℂ ↦ w ^ n) diskRoot]
 
-/-- For every integer polynomial `P₀ : ℤ[X]`, all coefficients of `conjOuterPoly d lam` are real. -/
-theorem conjOuterPoly_coeff_conj_of_intPoly (P₀ : ℤ[X]) (m : ℕ) :
-    let p : ℂ[X] := P₀.map (Int.castRingHom ℂ)
-    let d : ℕ := p.natDegree
-    let lam : Fin d → ℂ := fun j ↦ diskRoot (polyRoots p j)
-    starRingEnd ℂ ((conjOuterPoly d lam).coeff m) = (conjOuterPoly d lam).coeff m := by
-  intro p d lam
-  induction m using Nat.strong_induction_on with
-  | h m ih =>
-      rcases Nat.eq_zero_or_pos m with rfl | hm_pos
-      · simp [conjOuterPoly_coeff, outerPoly_coeff_zero]
-      · have hng := mul_conjOuterPoly_coeff_newtonGirard d lam hm_pos
-        have hm_ne : ((m : ℂ)) ≠ 0 := by exact_mod_cast hm_pos.ne'
-        have hconj := congr_arg (starRingEnd ℂ) hng
-        rw [map_mul, map_natCast, map_neg, map_sum] at hconj
-        have hsum_eq :
-            (∑ x ∈ Finset.range m,
-              (starRingEnd ℂ) ((starRingEnd ℂ) (powerSum d lam (x + 1)) *
-                (conjOuterPoly d lam).coeff (m - (x + 1)))) =
-            ∑ x ∈ Finset.range m,
-              (starRingEnd ℂ) (powerSum d lam (x + 1)) *
-                (conjOuterPoly d lam).coeff (m - (x + 1)) := by
-          refine Finset.sum_congr rfl fun s hs ↦ ?_
-          have hs_lt : m - (s + 1) < m := by
-            have := Finset.mem_range.mp hs; omega
-          rw [map_mul, RingHomCompTriple.comp_apply, RingHom.id_apply,
-            powerSum_conj_of_intPoly P₀ (s + 1), ih (m - (s + 1)) hs_lt]
-        rw [hsum_eq, ← hng] at hconj
-        exact mul_left_cancel₀ hm_ne hconj
-
 /-- For every integer polynomial `P₀ : ℤ[X]`, all entries of `truncExpSeq d lam` are real. -/
 theorem truncExpSeq_conj_of_intPoly (P₀ : ℤ[X]) (m : ℕ) :
     let p : ℂ[X] := P₀.map (Int.castRingHom ℂ)
