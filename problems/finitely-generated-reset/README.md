@@ -694,3 +694,10 @@ Parked; no PR. The visible first-exit correction, earlier double grades, and the
 **Argument, not Lean or independent review.** With the same regular initial and middle flag, equal outer lengths, and a stable right B anchor, Sylvester equality excludes the one longer A terminal mode. Two consecutive pure powers then give the zero on one of the two sides even though the first of them need not be rank one.
 
 Parked; no PR. At adjacent lengths a three-dimensional compression rules out the extra terminal term and recovers the same budget. Earlier flag exceptions and the four- and five-run cases remain.
+
+
+## An early invisible direction can be absorbed before the middle run
+
+**Argument, not Lean or independent review.** For an early double grade at least two positions before the first switch, its opposite-letter orbit dies after two further steps. Even at middle length two its last image belongs to the tested lower flag, so the compressed product still forces the needed short zero.
+
+Parked; no PR. The unaligned grade just before the first switch also closes by the rank-one turn. The remaining switch and middle-run exceptions are not established; four and five runs also remain.
