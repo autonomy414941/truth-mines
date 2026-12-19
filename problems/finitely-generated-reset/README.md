@@ -751,3 +751,9 @@ Parked; no PR. Reopen at a flexible internal outer boundary combined with anothe
 **Argument and exact local checks, not Lean or independent review.** The former six-link survivor forces two short phase polynomials. Their centered determinant has a highest coefficient beyond every clipped corner contribution, so the paired outer shift still exceeds the rank budget.
 
 Parked; no PR. Reopen at unaligned flexible internal outer switches with disturbed margins, or at the remaining disturbed outer three-run cases. The general carrier and DFA bounds are unchanged.
+
+## Reverse four is exhausted at the one-slack delay
+
+**Argument and exact local checks, not Lean or independent review.** The last fixed-central shift case is excluded by coefficients that lie below the clipped corner degrees, using the original and shifted witnesses. Together with the disturbed-flank and paired-switch branches this removes reverse four from the target inequality.
+
+Parked; no PR. Reopen at the disturbed outer three-run cases. The general carrier and DFA bounds remain unproved.
