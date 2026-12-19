@@ -286,4 +286,7 @@ Author continuation (9cc310309): closed the generic same-depth O6+A6 split with 
 
 Author inventory audit (efbcde14a): the earlier generic rival checks did not close standalone K4+A3 or the pure split O6 with three shared rows. For K4+A3 the leading zero normal is impossible over positive masses and the active mass image is proper by first variation; its divisor still needs closure. The source-free split has explicit positive leading data with a five-dimensional mass image, so the sourced split argument cannot replace it. No codimension-two conclusion yet; no independent audit or Ready PR; #526 unchanged.
 
+
+Author continuation (9992dea91): generic standalone K4+A3 closed, conditional on inherited strongest classification. A single zero normal gives a mass scale; at its zero endpoint, surviving ordinary triangle forces or the metric and a maximal-core circulation force a proper resonance on the freely variable remaining three masses. Full four-label support fixes the two exteriors, and the weak-depth exterior argument then rules out exterior zeros. Pure split O6 with three shared rows and lower-dimensional intersections remain unresolved. No independent audit or Ready PR; #526 unchanged.
+
 Status: open
