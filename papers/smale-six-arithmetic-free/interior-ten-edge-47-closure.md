@@ -84,84 +84,24 @@ two pivot radii, a contradiction.
 
 ## Q is finite, and exactly one radial mover poles
 
-Call the pole mover S, with pole in z of order N, and
-call the bounded mover T, whose two coordinates are
-units by its fixed radius. The centre has a z pole of
-order N and a bounded w column. The A w row forces
-the AQ force to be bounded in w, so Q must have a
-unit z limit and zero w limit (if both coordinates
-vanish, both force components diverge). Its A z row
-then gives v(r_AQ)=N/3, and w_Q has exact order 2N/3.
-It follows also that SQ diverges: its z difference
-has pole order N and its w difference has order
-2N/3, dominated by w_Q. The SQ force on Q has growth
-at most N/2 in z and is bounded in w.
-
-At least one F,G row must have a singular Q force.
-If neither did, the centre's z pole would have to
-be matched by T alone at both fixed sites. Since the
-w centre is bounded and all other interactions are
-regular, those two T interactions would both have
-strong z and bounded w. This would require T to
-share the w coordinate with both F and G, impossible.
-(A genuine equality in both coordinates at one of
-them already rules out a zero to the other.)
-Thus assume Q has a zero to F, which forces z_Q=z_F
-at the limit, while its w difference from F is a unit.
-At G only T can balance the z centre pole. There
-T must have the same limiting w as G and a unit z
-difference: if it coincides with G in both coordinates,
-then it cannot cancel the Q singularity at F, and a
-single-column z coincidence at G gives the wrong
-strong column. In the G row the T-G strong z force
-has exact order N and its w force has growth N/3.
-
-Now at F the strong w force from Q must be cancelled
-by T; the w centre is bounded. Thus T has the same
-limiting z as F, and since w_T=w_G differs from w_F,
-both FQ and FT have a common zero order k. Their
-weak z forces each have growth exactly k. To match
-the centre at F requires k≥N. The pair QT also has
-zero metric (the three common z limits coincide and
-their w limits are pairwise distinct). At Q its
-strong w force must match the FQ force (all external
-forces at Q grow at most N, which is less than the
-FQ force growth 3k). Thus QT has the same zero
-order k. At each of F,Q,T all forces from outside
-this triangle, and the central multiplier terms,
-have growth at most N: for Q use the A growth N
-and SQ growth N/2 just established; for T use the
-G growth N, fixed A radius, and diverging ST;
-for F use the fixed A,G links and diverging FS.
-
-The remaining boundary and all k>=N are excluded at
-once by the triangle torque identity. Let J_i^z,J_i^w
-denote the internal forces within {F,Q,T}. Their
-mass-weighted sums vanish identically. Their internal
-torque also vanishes identically, so
-    sum_{i=F,Q,T} m_i*(w_i*J_i^z-(z_i-z_F)*J_i^w)=0.
-We have already bounded the external equations and
-centre terms by order N, so both internal columns
-are O(pole_order_N) separately at each of these vertices.
-Divide this torque equation by the z-centre pole.
-All terms with z_i-z_F tend to zero, as does the
-Q term in the first sum since w_Q→0.
-
-At F all exterior forces are bounded, hence
-J_F^z/c_z→1. At G the leading T interaction is the
-only source matching c_z, so by anti-symmetry its
-force on T equals -(m_G/m_T)*c_z to leading order.
-Every other exterior T force is of lower order.
-Thus J_T^z/c_z→1+m_G/m_T. The torque limit now gives
-    m_F*w_F+(m_T+m_G)*w_G=0.
-The fixed real anchor coordinates satisfy z_F=conj(w_F)
-in the chosen direct-isometry gauge. In particular
-w_G is a strictly negative real multiple of w_F.
-But the crossed T limit was (z_F,w_G), so its squared
-fixed pivot radius would be z_F*w_G<0, contrary to
-its positive real fixed radius AT^2. This contradiction
-does not require an estimate of the subleading signed
-triangle forces, including on the boundary k=N.
+Call the pole mover S, with a z pole, and call the
+bounded mover T. The centre has a z pole and a bounded
+w column. Choose one of F,G at which Q's distance is
+nonzero, which exists because finite Q at an AQ zero
+shares a zero coordinate with A and both anchors are
+nonzero and distinct in each column. Say the regular
+anchor is G. All its forces except possibly T are
+bounded: A and F are fixed, S has diverging SG, and
+QG is nonzero with finite coordinates. If TG is
+nonzero, then its z row cannot balance the z centre
+pole. If TG vanishes, its weak w force still diverges,
+even if its z force diverges faster. Indeed with
+finite coordinate differences of orders u,v≥0 and
+u+v>0, the w force has order
+    v-3*(u+v)/2 = -(3*u+v)/2 <0.
+It cannot be balanced in the G w row, whose centre and
+all other forces are bounded. This eliminates the
+last possibility without using a triangle expansion.
 
 Therefore AQ cannot have a zero on the complete curve
 and cannot be nonconstant. This excludes the exact
