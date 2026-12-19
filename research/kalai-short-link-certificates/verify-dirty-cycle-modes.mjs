@@ -5,11 +5,11 @@ const check = function dirtyCycleModes(facets, targetH2Zero=false){
   const key=t=>t.slice().sort((a,b)=>a-b).join(',');
   const edge=(a,b)=>a<b?[a,b]:[b,a];
   const edgePairs=t=>t.flatMap((v,i)=>t.slice(i+1).map(w=>key([v,w])));
-  const edges=new Map(), ridges=new Map();
-  for(const t of facets){
+  const edges=new Map(), ridges=new Map(), incident=new Map();
+  for(const [i,t] of facets.entries()){
     if(t.length!==4||new Set(t).size!==4)throw Error('not a simplicial facet');
     for(const e of edgePairs(t))edges.set(e,(edges.get(e)??0)+1);
-    for(let i=0;i<4;++i){const f=key(t.filter((_,j)=>j!==i));ridges.set(f,(ridges.get(f)??0)+1);}
+    for(let j=0;j<4;++j){const f=key(t.filter((_,k)=>k!==j));ridges.set(f,(ridges.get(f)??0)+1);(incident.get(f)??incident.set(f,[]).get(f)).push(i);}
   }
   if([...ridges.values()].some(n=>n!==2))throw Error('not a closed pseudomanifold');
   const L=[...ridges.keys()].map(t=>edgePairs(t.split(',').map(Number))).filter(e=>e.every(x=>edges.get(x)>=6));
@@ -53,6 +53,82 @@ const check = function dirtyCycleModes(facets, targetH2Zero=false){
         reject.get(v)?.has(key(vs.filter(u=>u!==v).map(Number))));
     };
   }
+  const faces=[...ridges.keys()].map(f=>{
+    const v=f.split(',').map(Number), [a,b]=incident.get(f);
+    return {v, a:v.map(x=>4*a+facets[a].indexOf(x)), b:v.map(x=>4*b+facets[b].indexOf(x))};
+  });
+  const faceId=new Map(faces.map((f,i)=>[key(f.v),i]));
+  const idOf=es=>faceId.get(key([...new Set(es.flatMap(e=>e.split(',').map(Number)))]));
+  function forcedCorners() {
+    const domains=faces.map(()=>[[0,1,2]]);
+    const permutations=(es,m,f)=>{
+      if(m===0)return [[0,1,2]];
+      if(m===4)return [[1,2,0],[2,0,1]];
+      const endpoints=es[m-1].split(',').map(Number), p=[0,1,2];
+      const x=f.v.indexOf(endpoints[0]),y=f.v.indexOf(endpoints[1]);
+      [p[x],p[y]]=[p[y],p[x]];return [p];
+    };
+    for(const {pairs,tag}of short) {
+      const i=idOf(pairs);
+      domains[i].push(...permutations(pairs,pairs.indexOf(tag)+1,faces[i]));
+    }
+    for(const [j,A]of allowed.entries()) {
+      const i=idOf(L[j]);domains[i]=A.flatMap(m=>permutations(L[j],m,faces[i]));
+    }
+    const P=Array.from({length:4*facets.length},(_,i)=>i), size=P.map(()=>1);
+    const rep=x=>x===P[x]?x:(P[x]=rep(P[x]));
+    function join(a,b) {
+      a=rep(a);b=rep(b);if(a===b)return;
+      if(size[a]<size[b])[a,b]=[b,a];P[b]=a;size[a]+=size[b];
+    }
+    for(const [i,f]of faces.entries())for(let j=0;j<3;j++){
+      const k=domains[i][0][j];
+      if(domains[i].every(p=>p[j]===k))join(f.a[j],f.b[k]);
+    }
+    const bad=new Map();
+    for(let i=0;i<facets.length;i++)for(let a=0;a<4;a++)for(let b=a+1;b<4;b++){
+      const x=rep(4*i+a),y=rep(4*i+b);
+      if(x===y)throw Error('forced labels merge two corners despite available identity');
+      for(const [u,v]of [[x,y],[y,x]])(bad.get(u)??bad.set(u,new Set()).get(u)).add(v);
+    }
+    const ridgeClasses=faces.map(f=>f.a.map(rep));
+    const ridgeBySignature=new Map(), ridgesUsing=new Map();
+    for(const [i,roots]of ridgeClasses.entries()){
+      const h=key(roots);
+      if(ridgeBySignature.has(h))throw Error('forced identification of distinct ridges despite identity');
+      ridgeBySignature.set(h,i);
+      for(const x of roots)(ridgesUsing.get(x)??ridgesUsing.set(x,[]).get(x)).push(i);
+    }
+    const rejects=(f,p)=>{
+      let blocks=[];
+      for(let j=0;j<3;j++){
+        const x=rep(f.a[j]),y=rep(f.b[p[j]]);
+        if(x===y)continue;
+        const chosen=blocks.filter(b=>b.has(x)||b.has(y));
+        const merge=new Set([x,y,...chosen.flatMap(b=>[...b])]);
+        for(const a of merge)for(const b of merge)if(bad.get(a)?.has(b))return true;
+        blocks=blocks.filter(b=>!chosen.includes(b));blocks.push(merge);
+      }
+      const changed=new Map(), affected=new Set(), signatures=new Set();
+      for(const block of blocks){
+        const r=Math.min(...block);
+        for(const x of block)if(x!==r) {
+          changed.set(x,r);
+          for(const i of ridgesUsing.get(x)??[])affected.add(i);
+        }
+      }
+      for(const i of affected){
+        const h=key(ridgeClasses[i].map(x=>changed.get(x)??x));
+        if(signatures.has(h)|| (ridgeBySignature.has(h)&&!affected.has(ridgeBySignature.get(h))))return true;
+        signatures.add(h);
+      }
+      return false;
+    };
+    return (es,m)=>{
+      const i=idOf(es),f=faces[i];
+      return permutations(es,m,f).every(p=>rejects(f,p));
+    };
+  }
   const rounds=[];
   function graph(){
     const owners=new Map();
@@ -85,10 +161,10 @@ const check = function dirtyCycleModes(facets, targetH2Zero=false){
   }
   for(;;){
     const g=graph();
-    const linkReject=linkBridges(g);
+    const linkReject=linkBridges(g), cornerReject=forcedCorners();
     const nextShort=short.filter(({pairs,tag})=>
       !(targetH2Zero && pairs.some(e=>e.split(',').some(v=>!g.active.has(v))))
-      && !linkReject(pairs,pairs.indexOf(tag)+1));
+      && !linkReject(pairs,pairs.indexOf(tag)+1) && !cornerReject(pairs,pairs.indexOf(tag)+1));
     let gone=short.length-nextShort.length;
     const next=allowed.map((A,i)=>A.filter(m=>{
       if(m===0)return true;
@@ -99,7 +175,7 @@ const check = function dirtyCycleModes(facets, targetH2Zero=false){
         if(code(a)!==0&&g.sig.get(L[i][a])===0n)reject=true;
         for(const b of ids)if(a<b&&code(a)!==code(b)&&g.sig.get(L[i][a])===g.sig.get(L[i][b]))reject=true;
       }
-      if(linkReject(L[i],m))reject=true;
+      if(linkReject(L[i],m)||cornerReject(L[i],m))reject=true;
       if(reject)++gone;
       return !reject;
     }));
