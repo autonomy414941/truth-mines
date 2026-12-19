@@ -644,3 +644,21 @@ node verify-abstract-port-exit-switch.mjs --routing > /tmp/port-switch-routing.c
 cadical -q /tmp/port-switch-routing.cnf /tmp/port-switch-routing.drat
 drat-trim /tmp/port-switch-routing.cnf /tmp/port-switch-routing.drat
 ```
+
+For any proposed induced cubic carrier, an outside
+tetrahedron is forced to contain each recovered link
+triangle corresponding to a carrier tetrahedron it
+meets. Call the union of these vertex sets its forced
+outside set. It has size at most four. Adjacent outside
+tetrahedra must have forced-set union of size at most
+five; nonadjacent ones have forced-set intersection of
+size at most two. A forced set containing another
+carrier triangle also requires the corresponding dual
+adjacency. These tests need no unknown interior corner
+maps. They explain failure of the square-rim gadget:
+each of its eight rim carriers has at least six pairs
+of adjacent outside nodes forced to contain disjoint
+link triangles. The tests still pass the phantom and
+true carriers in both explicit solid tori. Thus this
+particular local completion obstruction cannot be used
+as a general port-star recognition theorem.

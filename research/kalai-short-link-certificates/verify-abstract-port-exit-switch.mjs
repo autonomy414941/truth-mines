@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { K } from './verify-relative-cone-sat.mjs';
 import { routing } from './verify-relative-port-routing.mjs';
 const routingMode=process.argv.includes('--routing');
@@ -168,4 +169,45 @@ if(routingMode){
  const out=routing(F,num,1);
  console.log("p cnf "+out.vars+" "+out.cs.length);
  for(const q of out.cs)console.log(q.join(' ')+' 0');
+}
+
+
+function exteriorLinks(A,Q,U){
+ const idx=new Map(Q.map((a,i)=>[a,i])), out=A.flatMap((_,i)=>idx.has(i)?[]:[i]), forced=new Map(), violations=[];
+ for(const i of out){
+  const S=new Set(A[i].filter(j=>idx.has(j)).flatMap(j=>U[idx.get(j)]));
+  forced.set(i,S);if(S.size>4)violations.push(["overfull-corner-set",i,[...S]]);
+  for(const [j,t]of idx)if(!A[i].includes(j)&&U[t].every(x=>S.has(x)))violations.push(["forced-carrier-adjacency",i,j]);
+ }
+ for(const [h,i]of out.entries())for(const j of out.slice(0,h)){
+  const A0=forced.get(i),B0=forced.get(j);
+  if(A[i].includes(j)){
+   if(new Set([...A0,...B0]).size>5)violations.push(["adjacent-union",i,j,[...A0],[...B0]]);
+  }else if([...A0].filter(v=>B0.has(v)).length>2)violations.push(["nonadjacent-intersection",i,j,[...A0],[...B0]]);
+ }
+ return violations;
+}
+
+const collisionCounts=[];
+for(let mask=0;mask<8;mask++){
+ const H=frame([0,1,2].map(i=>mask>>i&1)),M=new Map(H.Q.map((q,i)=>[q,i]));
+ const p=peripheral(H.Q.map(i=>A[i].filter(j=>M.has(j)).map(j=>M.get(j))));
+ const n=exteriorLinks(A,H.Q,p.U).filter(q=>q[0]==="adjacent-union").length;
+ if(n<6)throw Error("missing expected rim collision");
+ collisionCounts.push(n);
+}
+if(!routingMode)console.log(JSON.stringify({adjacentUnionViolations:collisionCounts}));
+if(process.argv.includes("--phantom")){
+ const path=process.argv[process.argv.indexOf("--phantom")+1],D=JSON.parse(readFileSync(path,"utf8")),FF=new Map();
+ for(const [i,t]of D.out.entries())for(let j=0;j<4;j++){
+  const k=K(t.filter((_,h)=>h!==j));if(!FF.has(k))FF.set(k,[]);FF.get(k).push(i);
+ }
+ const GG=adjOf(FF,D.out.length);
+ for(const Q of [D.S??D.P,D.real]){
+  const M=new Map(Q.map((q,i)=>[q,i])),p=peripheral(Q.map(i=>GG[i].filter(j=>M.has(j)).map(j=>M.get(j))),2000000);
+  if(!p.U)throw Error("carrier not recovered");
+  const v=exteriorLinks(GG,Q,p.U);
+  if(v.length)throw Error("unexpected exterior violation");
+  console.log(JSON.stringify({tetrahedra:D.out.length,carrier:Q.length,exteriorViolations:v.length}));
+ }
 }
