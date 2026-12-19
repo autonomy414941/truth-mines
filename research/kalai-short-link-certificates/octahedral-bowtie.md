@@ -144,3 +144,46 @@ all diagonals are allowed by the retained side. This is only a
 local obstruction: it neither realizes the two assignments in
 global marked competitors nor rules out a cap-and-exterior move
 using more than these five tetrahedra.
+
+## Overlap obstruction for the smallest enlarged patch
+
+Consider two bowties sharing the degree-three ab link, in
+different ab sectors: central tetrahedra abcd and abcp, and
+opposite links cd and cp, with distinct new apices q and r.
+There are seven tets on seven vertices. The ten boundary
+triangles are given in verify-overlapping-bowtie-caps.mjs, with
+letters a,b,c,d,p,q,r = 0,...,6. The ball has three interior
+edges ab, cd, cp. Its five two-port leaf tets are abdp, acdq,
+bcdq, acpr, bcpr, in that order.
+
+Any replacement with at most six tets and this seven-vertex
+boundary has no interior vertex. If it has one, at least four
+tets contain it and each has at most one boundary face. The
+remaining at most two have at most three boundary faces each.
+To reach ten requires equality: a four-tet interior star and
+two outside tets with one internal neighbor each. Each outside
+tet then attaches by a face to the star, and can add at most one
+new vertex to its four boundary vertices, allowing at most six
+boundary vertices, contradiction.
+
+A full relaxed enumeration on the seven boundary vertices
+branches on an unsatisfied face, maintaining incidence one
+on prescribed boundary faces and two internally. It finds
+11 candidate caps with at most six tets; four use only existing
+edges. For the obstruction all 11 are allowed, without needing
+to show each is a geometrically legal filling. The cap graph
+is labeled by its ten ports, unmarked cap nodes handled by
+all permutations.
+
+The six comparison bits are the five leaf port swaps and the
+choice of whether the two last leaves exchange their ab roles.
+The latter is induced by exchanging ab at central tetrahedron
+abcp; exchanging ab at abdp is the first leaf bit. The two
+q leaf swaps encode cd, the two r leaf swaps encode cp.
+Thus there are 27 relative assignments nontrivial on each
+of ab,cd,cp. None admits matching cap graphs between any two
+strictly smaller caps, even allowing the eleven relaxed
+candidates. This rules out overcoming the doubly active
+bowtie by this smallest distinct-apex overlap in a minimal
+comparison. It does not settle further overlaps, equal q=r,
+or global realizability of these locally permissible assignments.
