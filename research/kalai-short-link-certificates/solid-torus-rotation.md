@@ -1,0 +1,105 @@
+# A relative solid-torus target for marked sphere reconstruction
+
+A boundary port of a tetrahedral dual graph with boundary is a
+boundary triangle and its incident tetrahedron. Consider two
+simplicial solid-torus fillings A and B of the same boundary
+triangulation T and with the same marked meridian m. Suppose their
+dual graphs admit an isomorphism carrying the port of each
+triangle t to the port of f(t), for a simplicial automorphism f
+of T. The isomorphism need not come from a map of the fillings.
+
+If m and f(m) have geometric intersection one, this gives a
+pair with the same dual graph, one a sphere and the other not.
+Double A by the identity, and glue A and B by f on the B side.
+The first manifold is a product of S^2 with S^1; the second is
+the genus-one Heegaard gluing with intersection one, hence is S^3.
+The graph isomorphism acts by the given port map on one half
+and by the identity on the other half.
+
+There is also a direct target for marked sphere reconstruction.
+If m and f(m) both meet some primitive slope l once, use the
+same third filling with meridian l as the unchanged half in both
+gluings. Both manifolds are S^3. An extension of the marked
+dual isomorphism would carry the changing half onto the changing
+half and induce f on its boundary, since the boundary triangles
+are prescribed and each boundary vertex is the intersection of
+its incident triangles. This is impossible: the kernels of the
+two boundary-to-solid-torus homology maps are both generated
+by m, and f does not preserve m. This would refute the marked
+extension assertion of Ceballos--Doolittle Conjecture 1.2, though
+not necessarily reconstruction up to unmarked isomorphism.
+The sphere/non-sphere version addresses their Question 7.6.
+See https://doi.org/10.1007/s00454-025-00733-6.
+
+For either construction, first attach a simplicial product
+collar to each filling. Over each boundary triangle use a
+triangular prism; cone its four-corner side rectangles from their
+centers, retain the two triangular ends intact, and cone the
+boundary of the prism from its center. This is compatible across
+shared rectangles and functorial for every simplicial automorphism
+of T. After attachment the only simplices on the outer boundary
+vertex set are boundary simplices. The closed gluings therefore
+give genuine simplicial complexes with no accidental repeated
+faces, and the port isomorphisms extend over the added collars.
+
+## An explicit boundary and three slopes
+
+Use the seven tetrahedra (i,i+1,i+2,i+3) on labels modulo 7.
+They result from gluing the end faces (0,1,2) and (7,8,9)
+of a seven-tetrahedron linear stack, which is an orientable
+solid torus. Any simplex of the infinite stack lies in an
+interval of length at most 3. Thus if two projected simplices
+have the same vertex set modulo 7, their signed pairwise
+differences already agree (they are between -3 and 3), so the
+simplices differ only by translation by 7 times an integer.
+
+The boundary consists of the triangles (i,i+1,i+3) and
+(i,i+2,i+3). Its triangular lattice has steps e1, e2, e1+e2,
+projecting to increments 1, 2, 3, so its period lattice is
+{(a,b): a+2b = 0 modulo 7}. The meridian is (-2,1):
+the integer signed label increments extend across the interior
+triangles of the stack, and the resulting boundary character
+(a+2b)/7 measures winding around the solid torus, as witnessed
+by the cycle of seven consecutive unit steps. Multiplication by
+2 on labels acts on lattice steps by e1 -> e2 and
+e2 -> -e1-e2. It is a boundary simplicial automorphism and
+takes m=(-2,1) to (-1,-3), then to (3,2). Each pair has
+absolute determinant 7, hence intersection one in the period
+lattice of index 7. The third filling can thus be a relabeling
+of the same explicit stack.
+
+## Exclusions and a calibration
+
+If every tetrahedron has at least two boundary triangles, the
+port map determines its vertex set by their union, and extends
+simplicially across the whole filling. Such an isomorphism
+cannot change the meridian between equal-meridian fillings.
+
+At the opposite extreme, the literal cone graph on this
+boundary cannot be reinterpreted as a solid-torus filling.
+There is one port per tetrahedron, and adjacent boundary
+triangles F,G also index adjacent tetrahedra. In a purported
+filling the extra corner of F cannot belong to G: otherwise G
+would be a face of two tetrahedra, although it is a boundary
+face. Symmetrically the extra corner of G does not belong to F.
+Sharing three vertices now forces the two extra corners to
+coincide. Connectivity forces one apex for the whole torus,
+whose link is T, not a sphere.
+
+An exploratory relative Pachner search uses the sum of absolute
+changes in the distances between unordered port pairs under
+the label rotation. The accompanying script replays its best
+observed sequence, giving a 40-tetrahedron solid torus and
+score 12, not zero. This score is only a necessary test.
+Indeed arbitrarily many product collars make the score exactly
+zero without changing the meridian: a sufficiently long stack
+of collars keeps every shortest path between outer boundary
+ports away from the original filling. The collar stack itself
+is f-equivariant. Thus distance invariance, or invariance of
+bounded graph neighborhoods near the boundary, cannot establish
+existence of the required graph isomorphism.
+
+The open step is an exact port-preserving graph isomorphism
+with this prescribed rotation and matching meridians, or a
+theorem proving such an isomorphism cannot exist. No sphere
+counterexample or general reconstruction proof is claimed.
