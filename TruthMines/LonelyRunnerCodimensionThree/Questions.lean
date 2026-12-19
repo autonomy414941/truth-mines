@@ -1,4 +1,5 @@
 import TruthMines.LonelyRunnerCodimensionThree.TopBandStabilization
+import TruthMines.LonelyRunnerCodimensionThree.ContactReduction
 
 set_option autoImplicit false
 
@@ -31,10 +32,14 @@ Bonfioli, `doi:10.5281/zenodo.24357912`, Section 7, Conjecture 6):
   `n = 5`), yielding
   `S_2(𝕋^5) ∩ (1 / 4, 1 / 2] = S_1(𝕋^4) ∩ (1 / 4, 1 / 2]` and full `n ≥ 4` top-band stabilization
   `∀ n ≥ 4, S_{n - 3}(𝕋^n) ∩ (1 / 4, 1 / 2] = S_1(𝕋^4) ∩ (1 / 4, 1 / 2]`.
-* `CodimensionThreeSubtorusSpectrumConjecture` (open on `[0, 1 / 4]`): Giri & Kravitz Problem 1.6 /
-  Trakulthongchai Conjecture 1.1 in codimension `3` (`∀ n ≥ 4, S_{n - 3}(𝕋^n) = S_1(𝕋^4)`).
-* `GiriKravitzSubtorusCodimensionConjecture` (open): Giri & Kravitz Problem 1.6 /
-  Trakulthongchai Conjecture 1.1 for all `1 ≤ k ≤ n` (`S_k(𝕋^n) = S_{k + 1}(𝕋^{n + 1})`).
+* `CodimensionThreeSubtorusSpectrumConjecture` (target headline on `[0, 1 / 2]`): Giri & Kravitz
+  Problem 1.6 / Trakulthongchai Conjecture 1.1 in codimension `3`
+  (`∀ n ≥ 4, S_{n - 3}(𝕋^n) = S_1(𝕋^4)`).
+* `FiveRunnerAccumulationPointConjecture` (target headline, Giri & Kravitz Conjecture 1.5 at
+  `n = 5`): `{d : ℝ | AccPt d (Filter.principal (S_1(𝕋^5)))} = S_1(𝕋^4)`.
+* `GiriKravitzSubtorusCodimensionConjecture` & `GiriKravitzAccumulationPointConjecture` (open for
+  general `n`): Giri & Kravitz Problem 1.6 (`S_k(𝕋^n) = S_{k + 1}(𝕋^{n + 1})`) and Conjecture 1.5
+  (`acc(S_1(𝕋^n)) = S_1(𝕋^{n - 1})`).
 -/
 
 namespace TruthMines.LonelyRunnerCodimensionThree
@@ -127,16 +132,38 @@ theorem fullCodimensionThreeTopBandStabilization_proved :
   intro n hn
   exact codim_three_spectrum_stabilizes_above_quarter_from_four (n := n) hn
 
-/-! ### Open Frontier Conjectures -/
+/-! ### Target Main Conjectures (`lonely-runner-codim3-full-spectrum`) & Open Frontier -/
 
-/-- **Open Frontier — Codimension-Three Subtorus Spectrum Stabilization Conjecture**
+/-- **Target Main Conjecture 1 — Codimension-Three Subtorus Spectrum Stabilization Conjecture**
 (Giri & Kravitz, *Math. Proc. Cambridge Philos. Soc.* 180(2), 2026, Problem 1.6 at `k = n - 3`;
-Trakulthongchai, `arXiv:2611.38398v1`, Conjecture 1.1 at codimension `3`):
-does the full codimension-`3` Lonely Runner spectrum `S_{n - 3}(𝕋^n)` equal `S_1(𝕋^4)` for every
-`n ≥ 4`? (Theorem 5 completely settles the discrete top band `(1 / 4, 1 / 2]` above the first
-accumulation ceiling `1 / 4` across all `n ≥ 4`, leaving `[0, 1 / 4]` open.) -/
+Trakulthongchai, `arXiv:2611.38398v1`, Conjecture 1.1 at codimension `3`; Yi, Gill, Kim & Bu,
+`arXiv:2610.40694v3`, Remark 12.5):
+across all dimensions `n ≥ 4`, the full codimension-`3` Lonely Runner subtorus spectrum
+`S_{n - 3}(𝕋^n)` coincides identically with the classical four-runner spectrum `S_1(𝕋^4)` on
+`[0, 1 / 2]`. -/
 def CodimensionThreeSubtorusSpectrumConjecture : Prop :=
   ∀ n : ℕ, 4 ≤ n → lonelyRunnerSpectrum (n - 3) n = lonelyRunnerSpectrum 1 4
+
+/-- **Target Main Conjecture 2 — Five-Runner Accumulation Point Conjecture**
+(Giri & Kravitz, *Math. Proc. Cambridge Philos. Soc.* 180(2), 2026, Conjecture 1.5 at `n = 5`;
+Yi, Gill, Kim & Bu, `arXiv:2610.40694v3`, Remark 12.5):
+the set of accumulation points `acc(S_1(𝕋^5))` of the five-runner Lonely Runner spectrum equals
+the four-runner Lonely Runner spectrum `S_1(𝕋^4)`. -/
+def FiveRunnerAccumulationPointConjecture : Prop :=
+  {d : ℝ | AccPt d (Filter.principal (lonelyRunnerSpectrum 1 5))} =
+    lonelyRunnerSpectrum 1 4
+
+/-- **Five-Runner Accumulation Reduction (`S_1(𝕋^4) ⊆ acc(S_1(𝕋^5)) ⊆ S_2(𝕋^5)`)**:
+combining Giri & Kravitz Theorems 1.3 and 1.4 formalized in `AccumulationPoints.lean`
+(`lonelyRunnerSpectrum_one_pred_subset_accPt` and `accPt_lonelyRunnerSpectrum_one_five_subset_two`)
+reduces `FiveRunnerAccumulationPointConjecture` directly to the `n = 5` case of
+`CodimensionThreeSubtorusSpectrumConjecture`. -/
+theorem fiveRunnerAccumulationPointConjecture_of_codimensionThree
+    (h : CodimensionThreeSubtorusSpectrumConjecture) :
+    FiveRunnerAccumulationPointConjecture :=
+  Set.Subset.antisymm
+    (accPt_lonelyRunnerSpectrum_one_five_subset_two.trans (h 5 (by decide)).le)
+    (lonelyRunnerSpectrum_one_pred_subset_accPt (by decide : 2 ≤ 5))
 
 /-- **Open Frontier — Giri–Kravitz Subtorus Codimension Conjecture**
 (Giri & Kravitz, *Math. Proc. Cambridge Philos. Soc.* 180(2), 2026, Problem 1.6, implying
@@ -147,5 +174,13 @@ Lonely Runner spectrum depend only on the codimension `n - k`? -/
 def GiriKravitzSubtorusCodimensionConjecture : Prop :=
   ∀ k n : ℕ, 1 ≤ k → k ≤ n →
     lonelyRunnerSpectrum k n = lonelyRunnerSpectrum (k + 1) (n + 1)
+
+/-- **Open Frontier — Giri–Kravitz Accumulation Point Conjecture for General `n ≥ 2`**
+(Giri & Kravitz, *Math. Proc. Cambridge Philos. Soc.* 180(2), 2026, Conjecture 1.5):
+for every `n ≥ 2`, does `acc(S_1(𝕋^n)) = S_1(𝕋^{n - 1})` hold? -/
+def GiriKravitzAccumulationPointConjecture : Prop :=
+  ∀ n : ℕ, 2 ≤ n →
+    {d : ℝ | AccPt d (Filter.principal (lonelyRunnerSpectrum 1 n))} =
+      lonelyRunnerSpectrum 1 (n - 1)
 
 end TruthMines.LonelyRunnerCodimensionThree
