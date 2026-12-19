@@ -877,7 +877,7 @@ four-bar radii by just one positive ratio after scale.
 It does not yet eliminate the resulting parallelogram
 motion with both attached pendants.
 
-## No distance can vanish at a pole of either hub diagonal
+## Only the pendant-pair distance can vanish at a hub pole
 
 At an AB pole choose the phases S=(1,0), T=(0,1)
 after dividing by d. The O(d) result applies to all
@@ -911,21 +911,16 @@ other force terms are O(d), so the scaled P and Q
 coordinates must have the same limit. The AP and SQ
 bars then force their common scaled position to be
 (u,0) for a finite u: AP gives p_z*p_w=0 and SQ
-gives (q_z-1)*q_w=0. If u is zero, fixed SQ yields
-w_Q~(X-L)/d, with nonzero coefficient. To avoid
-a force exceeding O(d), w_P-w_Q cannot have exact
-order 1/d or any larger magnitude (the z force would
-be larger); more directly the two force bounds and
-the metric imply each difference is O(d*r^3) and
-also its reciprocal comparison from the other row,
-so each nonzero difference has magnitude at least
-a constant times 1/(d*r) as a valuation inequality.
-Hence w_P~w_Q, and fixed AP forces a nonzero limit
-z_P/d, contradiction. If u=1, similarly w_P~V/d
-and w_Q~w_P, otherwise a force exceeds O(d).
-But then SQ fixed cannot hold: w_Q-w_S~(V-X)/d
-while z_Q-z_S=o(d), making the squared metric tend
-to zero.
+gives (q_z-1)*q_w=0. If u is zero, then fixed SQ yields w_Q~(X-L)/d. If
+u is one, fixed AP gives w_P~V/d. A vanishing PQ at
+either endpoint would require both coordinate differences
+to have magnitudes strictly greater in valuation order
+than 1/d: each force is bounded by O(d), and the product
+of the two differences is r_PQ^2, giving the lower bounds
+1/(O(d)*r_PQ) for both differences. Thus for u=0,
+w_P must be larger than order 1/d, and for u=1,
+w_Q must be larger than order 1/d. These endpoint
+possibilities are not removed by this observation.
 
 For u distinct from 0 and 1, both P and Q have
 diverging distances to B and T, while their scaled
@@ -942,6 +937,8 @@ scaled w differences to S or A), giving
     m_S*m_T = m_B*(m_A+m_P+m_Q).
 Multiplying and cancelling positive m_B*m_T gives
 m_A*m_S=(m_S+m_P+m_Q)*(m_A+m_P+m_Q), impossible.
-This excludes PQ in the last case. Thus not one of
-the fifteen distances has a zero at a pole of AB,
-and the reflected assertion holds at poles of ST.
+This excludes PQ in the generic scaled positions.
+Thus the only possible distance zero at a pole of a
+hub diagonal is PQ, and it must occur at one of the
+two stated endpoint positions (with the reflected
+conditions at poles of ST).
