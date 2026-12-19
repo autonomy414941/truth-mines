@@ -1,0 +1,29 @@
+# Third-party attributions under `TruthMines/PlaneCubicCampana/`
+
+The four primary Campana-orbifold modules (`Model.lean`, `CurveBound.lean`, `Balance.lean`,
+and `DiagonalCubic.lean`) are original to Truth Mines and licensed under the repository root
+[MIT License](../../LICENSE).
+
+The internal elliptic-fibre helper subdirectory `WeierstrassFibre/` is licensed under the
+[Apache License 2.0](../Core/LICENSE-APACHE) and adapts techniques and Lean proof components
+from [Andrew V. Sutherland's readable edition of Alpöge–Anonymous–Claude (`alpoge-anon-claude`)](https://github.com/AndrewVSutherland/alpoge-anon-claude)
+(Copyright 2026 Levent Alpöge; readable edition Copyright 2026 Andrew V. Sutherland,
+Apache-2.0) alongside `TruthMines/Core/NumberTheory/` (see [`TruthMines/Core/NOTICE`](../Core/NOTICE)):
+
+* `WeierstrassFibre/DualNumberMinpolyRigidity.lean` and
+  `WeierstrassFibre/UnramifiedFieldCount.lean`: adapt the dual-number minimal-polynomial
+  rigidity criterion and `$D^s$`-cancellation lattice pigeonhole from `ClassGroupsAndFields`
+  in `alpoge-anon-claude`, replacing quantitative tower bookkeeping with an ultrafilter
+  bridge to `TruthMines.Core.NumberTheory.Vojta.Unbounded.relativeJacobianBound` over `ℚ`.
+* `WeierstrassFibre/HalvingFieldRankBound.lean`: adapts `varChangePointEquiv` from
+  `SzpiroConjecture/CanonicalHeightBounds/AddEquivOfBijective.lean` in `alpoge-anon-claude`
+  and combines cubic-splitting `2`-descent halving fields over `ℚ` with
+  `UnramifiedFieldCount` to prove `elliptic_rank_le_rpow_conductor`.
+* `WeierstrassFibre/DoublingArakelovDeterminant.lean`,
+  `WeierstrassFibre/CanonicalHeightLowerBound.lean`, and
+  `WeierstrassFibre/UniformWeierstrassPoints.lean`: adapt homogeneous doubling-polynomial
+  height comparisons, Arakelov bad-prime evaluation determinants, and local component-group
+  torsion bounds from `SzpiroConjecture/CanonicalHeightBounds/` in `alpoge-anon-claude`,
+  combined with `TruthMines.Core.NumberTheory.ABC` and Mordell–Weil lattice ball packing
+  (`TruthMines.Core.NumberTheory.Transcendence.Packing`) to obtain the curve-uniform rational
+  point bound `weierstrass_uniform_rational_points_le`.
