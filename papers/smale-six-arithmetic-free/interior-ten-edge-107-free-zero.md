@@ -264,3 +264,134 @@ Q there (a fractional linear transformation of its
 off-column position). This includes both affine rank
 possibilities, and is only a support restriction, not
 the exclusion of either set of signed force equations.
+
+## GQ pole restriction for a noncollinear triangle with unequal relevant sides
+
+This section is separate from the finite collision inventory.
+Assume the fixed triangle is noncollinear and AF differs
+from both AG and FG. There is no restriction on AS or FT.
+
+Suppose GQ has a pole. Q is unbounded, and its direct
+force at G has lower order than a same-column Q pole,
+since the inverse cube of GQ tends to zero. If both radial
+movers pole, all forces at G except possibly Q are
+bounded, and its leading equation cannot support a
+centre pole from Q alone. More directly, the Q force
+at G need not be bounded when Q has one pole and GQ
+grows slowly, so the centre may have subleading growth.
+But every leading Q coordinate pole is then either
+dominated by a radial pole or cancelled exactly. In
+either event the largest radial pole order is at least
+the Q pole order. At that largest order, the G forces
+from S,T are bounded and its Q term is lower order,
+so the centre's coefficient vanishes. Each radial
+mover attaining that order needs cancellation of its
+own fixed-radius force at its anchor; the cross radial
+force there is bounded. Q can be nonregular at at most
+one fixed anchor, since it either has both coordinates
+pole or a single bounded complementary coordinate.
+If just one radial mover attains largest order,
+centre cancellation requires Q in the same column
+at the same order, and its corresponding weak limit
+is that radial mover's anchor. At the other radial
+anchor its own pole force is the sole unbounded
+external force. The G row then forces the centre
+at that secondary order to match Q's subleading
+contribution, not necessarily bounded, so this
+case requires an additional analysis below.
+
+We first give the complete result for places with
+exactly one radial pole (the only case where the
+critical-point test is needed). If neither radial
+poles, Q certainly cannot have two pole columns:
+all of its pair distances would diverge, making its
+own force too small to balance its displacement
+from the centre. If it has a single pole column,
+the centre's other column is bounded. At least
+one of A,F has regular Q, since only one fixed
+anchor can match the bounded complementary coordinate.
+There the lone finite other radial mover cannot
+balance that centre: its force is bounded if its
+distance does not vanish, or has both components
+diverging if it vanishes. Thus neither-radial-pole
+places are impossible.
+
+Now let exactly S have a pole, in z (interchange A,F
+for the other case). If Q poles in both columns, F
+has only bounded forces and cannot balance its w
+centre pole from Q. If Q poles in the opposite
+column, the centre has both poles, and F forces Q
+to be nonregular there since its other terms are
+bounded. Hence Q distances to A and G both diverge.
+The w centre pole at A and G then requires the
+finite mover T to have zero distance to both (the
+own AS force has bounded w, and S-G diverges).
+Its limiting coordinates must be a crossed pair
+of real anchors A and G. Fixed FT squared would
+then be nonreal by noncollinearity. This is impossible.
+
+Thus S and Q both pole in z. At G and F, Q does
+not in general have a bounded strong force merely
+because its distance diverges. At G however its
+weak force is bounded. Therefore GT cannot vanish,
+since T is finite and a zero would have both
+force components divergent. Then the G z equation
+shows that the centre is strictly lower order
+than Q's pole. The order and weighted leading
+coefficients of the two poles S,Q consequently
+agree up to the negative real ratio -m_S/m_Q.
+At A, Q-A cannot diverge: if it did, T-A cannot
+vanish in the bounded weak row, and no force could
+balance S's strong fixed-radius force at its leading
+order. Thus Q and S have the same complementary
+limit w_A. In particular Q distances to F and G
+diverge with their squared metrics of exact pole
+order that of z_S, so both Q forces there are now
+bounded. This also bounds the centre using G.
+
+Subtract the fixed triangle rows at F and G. Their
+constant fixed-anchor contributions drop out after
+subtracting the value at the limiting T (as all
+the pole contributions there tend to zero). The
+weak residual from S,Q is O(z_S^(-3/2)). The strong
+residual has exact order z_S^(-1/2): at either anchor
+j=F,G the leading strong coefficient is a common
+factor times
+    (w_A-w_j)^(-3/2)*( +/-m_S +/- i*m_Q*|-m_S/m_Q|^(-1/2) ).
+Its absolute magnitude is a positive constant times
+|A-j|^(-3/2), regardless of signs. Since AF≠AG,
+the two coefficients cannot agree. Thus the weak
+T contribution to the force difference vanishes
+to at least three times the order of its strong
+contribution. Both are analytic functions of its
+local coordinate on the FT circle at the limit,
+since GT does not vanish. The strong contribution
+is nonconstant on the germ by its nonzero order.
+Therefore the weak function at the limiting point
+must have first and second derivatives both zero.
+
+But this never happens. Scale and rotate F to
+(1,1) with G=0, and write T as x=1+y, w=1+r/y,
+where r=FT^2/FG^2>0. The weak function, up to an
+overall fixed factor, is
+    g-h = w/(x*w)^(3/2) - (w-1)/r^(3/2),
+where the first power uses the actual signed root.
+Its logarithmic derivative L=g'/g is independent
+of that sign. If its first and second derivatives
+both vanish, g*L=h'≠0 and
+    L^2+L'+2*L/y=0,     r*y^4*L^2=x^3*w.
+The second is from squaring the first derivative
+condition and uses g^2=1/(x^3*w).
+The exact script `verify-107-pole-weak-critical.py`
+takes the resultant of these polynomial numerators:
+it is a nonzero constant times r^6*(r-1)^4 times
+the degree-ten polynomial P stated in the script.
+P is positive for all r≥0 by three positive-coefficient
+fractional-linear charts on [0,1] and a positive
+Taylor shift at 1 for r≥1. At r=1 cancel the
+denominators first and the two numerators have gcd 1.
+Thus the critical derivative condition is impossible.
+This proves that at a GQ pole both radial movers
+would have to pole. The unequal relevant sides
+and noncollinearity hypotheses are used only to
+exclude the one-radial case (and its reflection).
