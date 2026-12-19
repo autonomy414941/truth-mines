@@ -319,4 +319,7 @@ Six-cycle closure (backup 95c935b22): author proof excludes the last sparse C6 g
 
 Seven-edge and bipartite endgames (3daf22792 and 0fbe72dc3): exact author inventory and force proofs eliminate all seven-edge collision graphs whose fixed-distance closure fixes four or more bodies. More generally two rigid blocks cannot have a nonconstant physical relative motion, even with no fixed cross bars: rotation poles contradict centre terms at two noncentral fixed sites, and residual circular translation or rotation violates constant positive potential. Therefore any varying-distance graph must contain an odd cycle. Four seven-edge types remain (1749,1780,1881,5907); all other counts and hypotheses are documented. These are author results, not full formalization or independent review.
 
+
+Seven-edge closure (backup e3a139c1c): the author exact inventory plus pole/force proofs now exclude every graph with at most seven varying distances. Fixed-triangle cases are in interior-seven-edge-three-fixed.md. The last fixed K2,3-and-two-bars pattern uses both d=0 and d=infinity of the hub distance, including the swapped-radii half-ratio branch. Therefore a hypothetical fixed-positive-mass physical curve would need at least eight varying distances, with an odd cycle. This is not full finiteness; no eight-edge classification or independent audit is yet available.
+
 Status: open
