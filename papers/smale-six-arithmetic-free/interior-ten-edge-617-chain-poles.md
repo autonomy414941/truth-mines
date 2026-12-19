@@ -294,3 +294,116 @@ is o(Z) and the bar is fixed. The T strong row
 has no source for its order-Z pole. So g=1
 cannot occur. This proves that TA has no poles
 anywhere over poles of S in this regime.
+
+## No T pole with finite S for noncollinear scalene anchors
+
+Suppose T poles in z with S finite. The bar ST forces
+w_T→w_S, and w_S is a nonzero unit because AS is fixed
+positive. Thus T's force at A is regular. If Q is finite,
+the A row has a z centre pole but bounded w centre, and
+the only possibly singular force is finite Q, which
+cannot supply a pole in only one column. If Q poles in
+both columns its A force is regular and the w centre
+pole cannot balance. If Q poles only in w, its strong
+A force must match the w centre from Q alone, forcing
+a unit inverse cube (limit 1/M), but then its bounded z
+displacement cannot support the z centre pole from T.
+Hence Q poles also in z.
+
+Each of T,Q can be nonregular at at most one of the
+three fixed anchors because their complementary column
+is bounded. Choose an anchor where both are regular.
+Its only possibly singular force is from finite S; a
+vanishing link there has both force components divergent,
+so cannot occur since the w centre is bounded. Thus the
+z centre is bounded as well, and the T,Q pole leading
+ratio is gamma=-m_T/m_Q.
+
+The complementary limits of T and Q must agree. If
+they differ, Q's force at any fixed anchor where it is
+nonregular cannot be cancelled by T (which is regular
+there). It also cannot be unbounded and cancelled just
+by S: if only one of Q's components diverges, both
+finite S components cannot match it; if both diverge,
+matching both growth orders forces the two displacement
+orders on Q and S to agree by summing and subtracting
+the force-order equations, impossible because Q has a
+pole and S is finite. Thus all Q anchor forces would
+be bounded. Its distances to S and T would both
+diverge (opposite leading poles for Q,T and distinct
+complementary limits), so its own z pole could not
+balance. Denote the common complementary limit by W;
+it is the limit of w_S, hence W≠0.
+
+The pair T,Q is regular at any fixed anchor j with
+w_j≠W. The finite S distance is then a unit there
+by boundedness of the centre (or by the fixed AS
+bar if j=A). Let Z=z_T and tau=Z^(-1/2) in a
+square-root extension. The force correction from
+T,Q at each such anchor has order tau in the z
+row, with nonzero leading coefficient of absolute
+value a fixed positive constant times
+|W-w_j|^(-3/2); the two masses' contributions
+have perpendicular phases because gamma<0. Its
+weak component is O(tau^3). Therefore for any
+regular j=F or G with |W-w_A|≠|W-w_j|, the
+A-minus-j strong pole coefficient is nonzero.
+The remaining difference comes from finite S
+moving on its AS circle, with its two analytic
+force-difference components as in type 107.
+The strong variation of order tau and the
+weak variation O(tau^3) require a weak derivative
+vanishing to order at least two. Type 107's
+exact circle derivative certificate forbids this
+for every positive squared radius ratio, independent
+of signs at the variable distance.
+
+If W equals w_F or w_G, choose the other anchor j.
+For scalene anchors, the two distances from W to
+A and j differ, and we have just excluded that.
+Thus W differs from all three anchors. Using the
+same comparison, it must be equidistant from all
+three, though the following inertia argument only
+needs regularity at them.
+
+The exact weak derivative certificate means that
+the weak analytic A-minus-F force difference of S
+has a nonzero first or second derivative at its
+limiting circle point. The weak pole correction
+is O(tau^3), hence the two S coordinates vary by
+O(tau^(3/2)). The A strong equation then shows
+c_z-c_z(0)=C*tau+o(tau) with C≠0; the weak one
+gives c_w-c_w(0)=O(tau^(3/2)). The regularity
+at F,G also means their S-relative squared
+distances vary by O(tau^(3/2)). In the S strong
+row, boundedness of all terms except its T and
+Q forces, together with the bounded weighted
+sum m_T*z_T+m_Q*z_Q, directly gives
+    r_SQ^(-3) - b^(-3) = O(tau^2).
+Thus SQ is a unit and its squared metric varies
+by O(tau^2). Consider the constant inertia in
+the frame translated by S (no new rotation).
+The first sum of squared distances out of S
+has only variations O(tau^(3/2)), since AS,ST
+are fixed and SQ varies by O(tau^2). In its
+centre product, the z variation still has the
+nonzero order-tau term, while the w variation
+is O(tau^(3/2)). It follows that
+    c_w(0)-W=0.
+At the limit S,T,Q all have w=W, so the anchor
+masses satisfy
+    W=(m_F*w_F+m_G*w_G)/(m_A+m_F+m_G).
+The A weak row, whose pole forces tend to zero,
+now says
+    m_F*w_F/AF^3 + m_G*w_G/AG^3 + m_S*W/a^3 = W.
+As w_F,w_G are real-linearly independent for
+noncollinear anchors and all these coefficients
+are real, this forces AF=AG. Contradiction.
+
+Combining with the preceding sections, a noncollinear
+scalene fixed triangle in type 617 cannot carry a
+physical arc. At every T pole, S would also pole,
+and the unbounded centre is then ruled out while the
+bounded centre makes TA bounded. Thus TA has no poles
+on the complete curve, giving a sixth fixed distance.
+The isosceles and collinear triangle regimes remain.
