@@ -170,8 +170,13 @@ for the given action.
 Fix the same seed-4 action and eleven positive orbit representatives.
 In the full admissible edge pool with no deletion cap, every mod-2
 cycle supported entirely on retained calibration edges is null for
-any realizable relative boundary character and hence is zero in
-solid-torus first homology over the two-element field.
+the relative boundary character fixed by the `cbit` rows. Thus it is
+zero in solid-torus first homology over the two-element field in a
+realization with that character. The marked rotation acts transitively
+on the three nonzero boundary characters, so existence can be tested
+with this normalization. For the other two characters the corresponding
+rotated old-edge sets are null, not necessarily the unrotated set:
+the calibration edges need not be rotation-invariant.
 
 The reproducer enumerates all simple calibration cycles with the
 orbit-degree condition, including cycles with calibration chords.
@@ -189,7 +194,7 @@ radius bound. Run `node verify-relative-baseline-cycle-obstruction.mjs`
 the graph cycle space, this handles arbitrary mod-2 cycles on old edges,
 not just the 291 short induced anchors.
 
-In a true realization, the nonzero ambient cochain can therefore be
+In a realization with the chosen character, the nonzero ambient cochain can therefore be
 gauged to zero on every retained old edge: integrate it on a spanning
 tree of each component of the retained old-edge graph. Path
 independence follows from the proved cycle condition. The remaining
