@@ -978,3 +978,71 @@ This completes the exclusion: no interbody distance has
 a zero at any pole of AB, or by reflection at any pole
 of ST. The proof does not claim a given distance has
 no zero at finite hub values.
+
+## Exact distance ratios from the complete divisors
+
+In the surviving parallelogram case the two detached-to-hub
+distances in fact have fixed positive ratios to the diagonals:
+    AQ^2=kappa^2*AB^2,       SP^2=kappa'^2*ST^2.
+Here kappa and kappa' are the signed leading slopes already
+obtained at the respective diagonal zeros.
+
+To prove the first identity, there is no pole of Q at a finite
+nonzero value of d. If Q had a pole, fixed QS puts its other
+coordinate at the corresponding limit of S, which is distinct
+in that column from both A and B by the fixed positive AS,BS;
+thus AQ and BQ would diverge. If P also poles, BP diverges
+since P's other coordinate tends to zero and d is a unit.
+The B equation then forces cancellation of the leading
+centre poles of P,Q, requiring both in the same column and
+with the same leading order. The A row forbids this: its AP
+force from P has the uncancelled largest order, while the AQ
+force from Q is of smaller order. If instead P is bounded,
+a Q centre pole can only balance at B if BP vanishes, but
+the prior finite-BP-zero analysis has already shown Q is
+finite at such zeros. This proves the asserted boundedness.
+
+Suppose now AQ vanishes at a finite nonzero d. If P is
+bounded too, A has only this one singular force, which is
+impossible. If P poles, BP diverges, and BQ must vanish to
+balance the centre pole at B. The simultaneous AQ and BQ
+zeros make the finite Q limit a crossed point, (0,d) or
+(d,0). Its strong singular force at B has the opposite
+column from the strong singular force at A. The P pole
+must be in the B strong column, since all other terms
+in the B row are bounded; then the A strong column has
+neither the P centre pole nor an AP pole to cancel its
+Q force. Contradiction. In this argument the weak component
+from Q is smaller than its strong component; the only
+potential large term in the opposite B column, from its
+P centre pole, therefore cannot balance unless that P
+pole lies in the strong column. This rules out all AQ
+zeros at finite nonzero d.
+
+There are also no AQ zeros at AB poles, and every zero
+of d has AQ~±kappa*d with nonzero coefficient by the
+hub analysis. So the zero divisors of the signed AQ
+distance and d coincide including multiplicities.
+Q is bounded at finite nonzero d and is O(d) everywhere
+else (in particular vanishes linearly at d zeros). Thus
+all AQ poles occur at d poles and each is of order at
+most that of d. A nonconstant meromorphic function on
+the complete curve has equal degrees of zero and pole
+divisors. Equality of the zero divisors and containment
+of the pole divisors now force equality of both pole
+divisors. Their quotient is a nonzero constant, giving
+the squared identity. Reflect to obtain the SP identity.
+
+One immediate consequence is that at *every* AB pole,
+in the S=(1,0), T=(0,1) convention, the scaled pendants
+are exactly
+    P/d -> (0,kappa'^2),    Q/d -> (1,kappa^2).
+Indeed the Q product is kappa^2 and fixed SQ forces
+its first coordinate to be 1. The P product relative
+to S is -kappa'^2, since ST^2/d^2 tends to -1, while
+fixed AP makes its unshifted product zero. These two facts
+give its coordinates as asserted. At a finite BP zero the
+already recovered off-column geometry must furthermore
+satisfy R*(V-U)=(kappa^2-1)*U, in addition to the bar
+support quadratic. This is a new link between the finite
+collision candidates and all hub zeros and poles.
