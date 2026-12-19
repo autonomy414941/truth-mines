@@ -1,0 +1,10 @@
+0 1 0 1 reject 1
+0 1 0 4 reject 1
+0 1 0 15 reject 1
+0 1 0 18 reject 1
+0 18 0 1 reject 1
+0 18 0 4 reject 1
+0 18 0 15 reject 1
+0 18 0 18 reject 1
+1 0 1 0 reject 1
+1 0 1 None reject 1
