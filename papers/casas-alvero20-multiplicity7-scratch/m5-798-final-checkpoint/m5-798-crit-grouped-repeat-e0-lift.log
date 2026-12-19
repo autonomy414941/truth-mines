@@ -1,0 +1,26 @@
+1 leading [0, 0, 0, 0, 0, 0]
+1 reject True 2
+1 leading [0, 0, 0, 0, 0, 0]
+1 reject True 1
+1 leading [0, 0, 0, 1, 0, 1]
+1 reject True 1
+1 leading [0, 1, 0, 0, 0, 0]
+1 reject True 1
+1 leading [0, 1, 0, 1, 0, 1]
+1 reject True 1
+1 leading [0, 0, 0, 0, 0, 0]
+1 leading [0, 0, 0, 1, 0, 1]
+1 leading [0, 1, 0, 0, 0, 0]
+1 leading [0, 1, 0, 1, 0, 1]
+1 reject True 1
+1 reject True 2
+1 reject True 1
+1 reject True 1
+1 reject True 1
+1 reject True 1
+1 reject True 1
+1 reject True 1
+1 leading [0, 0, 1, 0, 1, 0]
+1 leading [0, 0, 1, 1, 1, 1]
+1 leading [0, 1, 1, 0, 1, 0]
+1 leading [0, 1, 1, 1, 1, 1]
