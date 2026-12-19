@@ -106,7 +106,7 @@ function splitFour(T,old){
   }
   return null;
 }
-function splitRigid(T,old,primeTwoSided=false){
+function splitRigid(T,old,primeTwoSided=false,smallSix=false){
   const fixed=new Set();
   for(const f of old.F.keys())
     if(sets(f.split(',').map(Number),2).filter(e=>old.E.get(key(e)).length<=5).length>=2)fixed.add(f);
@@ -115,7 +115,7 @@ function splitRigid(T,old,primeTwoSided=false){
     const q=[i],part=new Set(q);seen.add(i);
     for(const a of q)for(const [b,f]of old.G[a])
       if(fixed.has(f)&&!part.has(b)){q.push(b);part.add(b);seen.add(b);}
-    if(q.length<=6||q.length>=T.length-6)continue;
+    if(Math.min(q.length,T.length-q.length)<=(smallSix?3:6))continue;
     let cut=new Set(),repaired=null;let fullyFixed=true;
     for(const a of q)for(const [b,f]of old.G[a]){
       if(!part.has(b))cut.add(f);else if(!fixed.has(f))fullyFixed=false;
@@ -137,7 +137,7 @@ function splitRigid(T,old,primeTwoSided=false){
         assert.equal(cut.size,8);
       }
     }
-    if(cut.size<6||cut.size>maxCut||Math.min(q.length,T.length-q.length)<=cut.size)continue;
+    if(cut.size<6||cut.size>maxCut||Math.min(q.length,T.length-q.length)<=(smallSix&&cut.size===6?3:cut.size))continue;
     const boundary=[...cut].map(f=>f.split(',').map(Number)), counts=new Map();
     const verts=new Set(boundary.flat());
     for(const f of boundary)for(const e of sets(f,2)){
@@ -188,8 +188,22 @@ function splitRigid(T,old,primeTwoSided=false){
     for(let a=0;a<T.length;a++)if(!part.has(a))
       remaining.set(a,new Set(old.G[a].filter(([b])=>!part.has(b)).map(([b])=>b)));
     if(!connected(remaining))continue;
-    const cap=boundary.map(f=>[...f,apex]);
-    const parts=[T.filter((_,i)=>part.has(i)).concat(cap),T.filter((_,i)=>!part.has(i)).concat(cap)];
+    const caps=[boundary.map(f=>[...f,apex]),boundary.map(f=>[...f,apex])];
+    if(smallSix&&cut.size===6){
+      const [u,v]=sets([...verts],2).find(e=>!counts.has(key(e)));
+      const base=[...verts].filter(w=>w!==u&&w!==v);
+      const tube=old.F.get(key(base));
+      for(const side of [true,false]){
+        const already=tube&&tube.some(i=>part.has(i)===side);
+        const s=Number(!side);
+        if(!already)caps[s]=[[u,...base],[v,...base]];
+        else{
+          assert(!(old.E.get(key([u,v]))??[]).some(i=>part.has(i)===side));
+          caps[s]=sets(base,2).map(e=>[u,v,...e]);
+        }
+      }
+    }
+    const parts=[T.filter((_,i)=>part.has(i)).concat(caps[0]),T.filter((_,i)=>!part.has(i)).concat(caps[1])];
     for(const t of parts)build(t);
     return {cut:[...cut],parts,repaired};
   }
@@ -209,7 +223,7 @@ while(pending.length){
       T=replay(T,old,on,[U],[new Set(sets(U,3).map(key))]);one4++;trace.push({one4:v});continue;
     }
     if(process.env.MARKED_FORCE_SIX){
-      const forced=splitRigid(T,old);
+      const forced=splitRigid(T,old,false,targetH2Zero);
       if(forced){
         sixSplits++;trace.push({sixCut:forced.cut,parts:forced.parts.map(a=>a.length)});
         pending.push(...forced.parts);T=null;break;
@@ -222,7 +236,7 @@ while(pending.length){
       splits++;trace.push({fourCut:split.cap,parts:split.parts.map(a=>a.length)});
       pending.push(...split.parts);T=null;break;
     }
-    const six=splitRigid(T,old,targetH2Zero);
+    const six=splitRigid(T,old,targetH2Zero,targetH2Zero);
     if(six){
       sixSplits++;trace.push({sixCut:six.cut,parts:six.parts.map(a=>a.length),repaired:six.repaired});
       pending.push(...six.parts);T=null;break;

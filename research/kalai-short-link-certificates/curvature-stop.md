@@ -17,3 +17,51 @@ These bounds use no target homology. The conservative checker bounds d_v by all 
 Suspend a simple quadrangulation of the 2-sphere as a cell complex and triangulate its square faces by one diagonal apiece, assumed not repeated elsewhere. Replace each square pyramid by a cross-polytope sphere minus two adjacent tetrahedra, matching the boundary triangular bipyramid. The cells of this suspension have only triangular ports and no degree-three edge or degree-four vertex in the examples. Every interior ridge of a replacement contains an interior vertex and at least two short edges and is rigid. The square diagonals have only two potentially nonidentity old faces and so cannot be tainted; their base triangles permit only that tag.
 
 With zero mod-two H_2 on both sides, every active source vertex is incident to a dirty tag (detecting-chain obstruction in the other direction). At a grid vertex, an incident dirty tag must be radial or a grid edge. A grid tag can be exchanged only in a side triangle and then taints the radial edges at both its endpoints. Every active grid vertex therefore taints a radial pair. The four-event minimum needs four different side triangles at that fixed apex. The other grid endpoints of these triangles must also be active by fixed-star rigidity. Thus the active subgraph in the planar bipartite quadrangulation has minimum degree four, impossible by the bipartite Euler bound. All changed faces contain grid vertices, so both realizations agree. This is a particular structural use of the general obstruction, not a claim that arbitrary 3-spheres admit such a cellulation.
+
+## Fragmentation in each actual support component
+
+Fix a connected component D of the actual support (connect faces when
+they share at least a vertex). All counting inequalities apply to
+this component independently. Over F2, let b be its second Betti number.
+The tag-count inequality 2U <= F-t and the taint inequality give
+4E+t <= 4F. Euler's identity then gives
+b = F-E+V-1+beta_1 >= V-1+ceil(t/4).
+If the source has H2=0, b is exactly c(G-D_2)-1: each closed
+subchain of D_2 is a dual cut and its characteristic vertex function
+is constant on each component of G-D_2, with the global constants
+the kernel of the cut map.
+
+A nonempty component contains a dirty tag, by the detecting-chain
+argument localized to the component. The edge has at least four
+distinct tainting faces, so V>=6. For V=6 there are at most four
+possible event faces through this edge. All four must taint, so none
+can be a transposition tagged by this edge; at least one is a
+three-cycle since the edge is a dirty tag. It follows that b>=6
+for arbitrary target.
+
+In the two-sided homology-zero comparison b>=7. Suppose b<=6.
+The only possibilities are V=7,t=0 or V=6,1<=t<=4. For the former,
+all taint events of a dirty tag leave at most one of its five possible
+faces for a tag swap; since the edge is dirty there is exactly one
+such swap and exactly four taints. The four taints share a target
+anchor by the four-event lemma, so around the link the old carrier
+of the anchor changes only at the tag swaps. It must return to
+itself, contradicting one swap. In the latter case, every edge
+of a three-cycle face is dirty, and the odd-permutation comparisons
+are a dual cut. Thus the three-cycle face chain is closed: at
+each of its edges the full four possible faces changed and the
+number of odd permutations there is even. A nonempty closed chain
+of at most four triangles is the boundary of a tetrahedron, so
+t=4. Each of the six tetrahedron boundary edges has both exterior
+triangles in the actual support, and these must be transpositions
+tagged by a radial edge. Fix an exterior vertex x. The six faces
+xab define a tournament on the four tetrahedron vertices, directing
+a to b when the tag is xa. The radial edge xa is tainted on precisely
+the incoming arcs; these are its only possible changed incident
+faces (the face using both exterior vertices has not yet been
+counted). Consequently every vertex that has an incoming arc
+needs all three incoming arcs and the face using both exterior
+vertices to meet four taints. Even the three incoming arcs alone
+give that every indegree is 0 or 3, impossible in a four-vertex
+tournament. This argument does not assume that the extra face
+is unchanged.

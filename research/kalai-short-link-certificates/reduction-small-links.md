@@ -162,3 +162,73 @@ unchanged. Shortening these examples by recognized surgery would have
 to move a larger region, for instance one including enough of the
 outside chord star. No general extraction or legality theorem for
 such a region is established here.
+
+## Small caps for a rigid six-edge bond (two-sided homology)
+
+Assume both closed manifolds have zero mod-two H2 and we have identified all
+corners on the triangular bipyramid of a six-edge bond. Denote its apices
+by u,v and its equator by abc. In either manifold the two sides of the
+bond have H1 zero: apply Mayer–Vietoris over F2, as the separating
+boundary is S2 and the whole manifold has H1=0 by duality. If a retained
+side contains abc as a triangle, that triangle is properly embedded in
+the side, with boundary the equatorial cycle. It separates: its relative
+class in H2(side,boundary;F2) is zero by Poincare–Lefschetz duality,
+whereas a nonseparating properly embedded hypersurface pairs to one
+with a closed transverse path. The two boundary hemispheres lie on
+opposite sides of this disk, as is seen in a collar at the equator.
+Thus that retained side cannot contain the edge uv.
+
+Existence of abc transfers in either direction. If it exists, its dual
+edge together with the three port faces at u gives the closed
+tetrahedral boundary of uabc. This is a dual cut, and its counterpart is
+closed by the other manifold's zero H2; the missing triangle is
+necessarily abc. Whether it is in the selected side is known from its
+two incident dual vertices, since abc is not a port of the original
+bond. If abc is absent in the retained side, fill using the two tets
+uabc and vabc; the only newly introduced non-boundary face is abc. If
+abc is present, fill with uvab, uvbc, uvca; the only introduced
+non-boundary lower-dimensional simplex not using uv would be a
+boundary simplex, so the absence of uv excludes all collisions. The
+cap dual graphs and ports agree. These smaller caps can reduce a
+minimal comparison when both sides have at least four tetrahedra.
+This is a two-sided reduction, not a guarantee for an arbitrary target.
+
+## Stacked rigid boundaries: vertex-free caps, with synchronized repairs
+
+The small-cap argument extends to any identified stacked boundary S.
+Take its canonical stacked ball B, with m vertices, m-3 tetrahedra,
+no interior edges and m-4 interior triangles. Each interior triangle
+is a properly embedded separating disk whose boundary divides S into
+two disks. For each such triangle T, whether T occurs in an adjacent
+retained side transfers between the two realizations. Indeed T together
+with one of those marked disks is a closed mod-two support, hence a dual
+cut in one realization. In the other realization the same support is
+closed, and the sole non-port triangle has exactly the three boundary
+edges of the marked disk. Its selected side is known from the endpoints
+of its dual edge in the original graph bond.
+
+Process exactly the interior triangles that occur in the retained side,
+performing a 2-to-3 flip at each. At its processing time the triangle
+is still present and is still properly embedded, since earlier flips
+removed only their own triangles and did not change the triangulated
+boundary. Its two opposite vertices lie on opposite open components
+of the boundary minus the equatorial cycle: the two opposite tets
+occupy opposite local sides of the separating disk, and all vertices
+are boundary vertices. Their joining edge is absent in the current
+ball. It is also absent in the retained side, because this same disk
+separates the retained side by relative duality (H1 of that side is
+zero by Mayer–Vietoris). The flip is therefore legal in the ball and
+all its newly introduced interior simplices are safe to glue: each
+contains the new edge, absent throughout the retained side. This holds
+at each step; interior triangles already introduced cannot be
+selected later as they contain edges not on the boundary. Thus the
+result has no collision with the retained side and uses m-3+r tets,
+where r is the number of selected triangles. The choices agree on
+both graph realizations. Caps are independently chosen for the two
+opposite sides of the bond. The reduction applies as soon as each
+cap replacing a side is strictly smaller than that side.
+
+In particular a nonoctahedral eight-triangle spherical boundary is
+stacked (a degree-three vertex removes to the five-vertex bipyramid);
+its synchronized caps cost 3–5 tetrahedra. This does not establish that
+a nonidentity comparison has a completely identified stacked boundary.

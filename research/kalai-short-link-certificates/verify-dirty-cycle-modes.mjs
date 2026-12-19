@@ -219,8 +219,9 @@ export const check = function dirtyCycleModes(facets, targetH2Zero=false){
     };
   }
   function curvaturePruner(){
-    const E=new Set(),tagUses=new Map(),even=[];
+    const E=new Set(),tagUses=new Map(),even=[],activeRidges=new Map();
     const add=(es,j)=>{
+      activeRidges.set(idOf(es),es);
       for(const e of es)E.add(e);
       if(j===4)even.push(es[0]);
       else {const e=es[j-1];tagUses.set(e,(tagUses.get(e)??0)+1);}
@@ -244,8 +245,26 @@ export const check = function dirtyCycleModes(facets, targetH2Zero=false){
     for(const e of even){
       const x=root(P,e.split(',')[0]);evencount.set(x,(evencount.get(x)??0)+1);
     }
+    const groups=new Map(),rankTooLow=new Set();
+    const minRank=targetH2Zero?7:6;
+    for(const [i,es]of activeRidges){
+      const x=root(P,es[0].split(',')[0]);
+      (groups.get(x)??groups.set(x,new Set()).get(x)).add(i);
+    }
+    for(const [x,F]of groups){
+      // In a closed homology-zero source, the two-cycle rank of this
+      // candidate ridge component is the dual cut-space rank on its support.
+      const Q=facets.map((_,i)=>i);
+      const r=a=>Q[a]===a?a:(Q[a]=r(Q[a]));
+      let components=Q.length;
+      for(const [i,f]of faces.entries())if(!F.has(i)){
+        const a=r(Math.floor(f.a[0]/4)),b=r(Math.floor(f.b[0]/4));
+        if(a!==b){Q[a]=b;components--;}
+      }
+      if(components-1<minRank)rankTooLow.add(x);
+    }
     return es=>es.some(e=>e.split(',').some(v=>
-      (deg.get(v)??0)+(udeg.get(v)??0)<6||
+      (deg.get(v)??0)+(udeg.get(v)??0)<6||rankTooLow.has(root(P,v))||
       (!withCycle.has(root(P,v))&&(evencount.get(root(P,v))??0)<4)));
   }
   const rounds=[];
