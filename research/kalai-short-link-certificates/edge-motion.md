@@ -315,3 +315,45 @@ reverse degree, cut, or girth hypothesis. Its hypothesis refers
 to a comparison with a putative competitor, not to an invariant
 automatically certified by the tetrahedron graph. It does not
 handle arbitrary partners of degree four or more.
+
+## The direction constraint and five or six events
+
+In an oriented target sphere, coorient every event triangle by the
+old e-link's crossing direction (via the matched directed dual edge),
+and give it the corresponding face orientation. For a stationary
+gap with value P, the entire path consisting of both flanking events
+and the intervening dual edges is in the true dual link cycle of P:
+the two flanking event triangles also contain P. The traversals of
+both flanking events have the same circular direction in this true
+link cycle, because the path is simple and cannot backtrack. If the
+gap would cover the complete old link starting and ending at the same
+event, it would have only one event, already excluded. Oriented
+transverse links then imply the two oriented event triangles induce
+the same edge orientation on P. Concretely, with an oriented P
+and positive angular direction in an oriented transverse disk, any
+face oriented by a dual crossing in that angular direction has the
+same induced orientation on P. Reversing angular direction reverses
+all these induced orientations.
+
+Give each candidate edge a signed orientation relative to increasing
+labels. The product of forced sign ratios over the transitions must
+be +1. At the common endpoint of two successive candidate edges,
+one induced direction enters and the other leaves (as these are two
+edges of the same oriented triangle). Thus the forced ratio is -1
+if the common endpoint has the same index in both sorted pairs, +1
+otherwise. This is a purely combinatorial necessary test independent of
+direction choices, since changes of reference signs telescope.
+
+Replay node verify-motion-words.mjs in this directory. It exhausts
+cyclic pair words of length three through six subject to distinct
+union triangles, nonzero mod-two motion and the sign constraint.
+Relabel the first pair as 01; subsequently an event changes only
+one endpoint so at most one new label is added, numbered in order
+of first appearance. The enumerated counts thus keep possible
+duplicates from swapping the first two labels, but no possible word
+is missed. The only five-event survivors have five distinct image
+pairs on five vertices, no common anchor, and mod-two motion on
+five edges (therefore a 5-cycle). Six events still admit 4- or 6-edge
+nonzero motions and may repeat an image pair. This verifies the
+finite filter only, not realizability in a competitor or a solution
+in maximum degree four.
