@@ -250,4 +250,7 @@ Author continuation: closed the generic five-label O3+A4 positive divisor, condi
 
 Author continuation (f6cb536df): generic O3+A6 with auxiliary split 3+3, both two-row and three-row models. Exact modular replays rule out rival profiles and distinguish the only two generically zero-sum normal triples. A matching strongest pole has no cross-triple distance zero and has a cross-triple pole, yielding the fixed-fibre contradiction. Conditional on the inherited strongest-depth classification; no independent audit, no Ready PR, #526 unchanged. Next: auxiliary split 4+2 and the remaining all-label routes and detector intersections.
 
+
+Author continuation (5343639f3): generic literal-O3+A6 with auxiliary split 4+2, both shared-row placements. Exact modular tests support the unique opposite pair, exclude connected K4+A5 and competing two-triangle depth paths; connected K4+A6 with the same pair is allowed but obeys the same cross-group distance contradiction. Inherited strongest-depth classification still needs independent audit. No Ready PR; #526 unchanged. Next: extend the shared obstruction to divisors first detected by K4+A6 and handle the other six-label mixed detector loci, then intersections.
+
 Status: open
