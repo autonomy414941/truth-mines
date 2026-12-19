@@ -2459,11 +2459,13 @@ otherwise the unique shallower outlier would give
 a shallower absolute centroid z coordinate by
 centre of mass. Similarly coarseness of w_p
 forces e<c, with N the uniquely shallow w label
-and v_0(w_C)=e=-s-a. In the centred product sum
-I=sum_i m_i(z_i-z_C)(w_i-w_C), the N term then
+and v_0(w_C)=e=-s-a. In the relative product sum
+sum_i m_i(z_i-z_C)(w_i-w_C)=I+M*z_C*w_C, the N term
 has order d+e<-s<0 and is strictly lower than
 all other orders (q depth sum at least d+b,
-p at least a+c, T at least a+b). Contradiction.
+p at least a+c, T at least a+b). The correction
+M*z_C*w_C has order at least a+e>d+e, so this
+contradicts constancy of I.
 
 Now suppose p's auxiliary is maximal. Its A and z
 force give w_p/(w_p-w_C)=-2, implying that the
@@ -2505,3 +2507,121 @@ The mixed-orientation hypothesis here still admits
 aligned cases, where an N-to-contact edge can
 become maximal because its coarse denominator has
 a leading cancellation. Those cases are not covered.
+
+### Both alignments in the opposite-contact model
+
+Keep p resolving z and q resolving w, and use N for
+the doubly separated label. Suppose N is aligned in
+w with p and in z with q. Write (d,c) for the
+relative depths of N to T; these are the unresolved
+depths of q and p, respectively. At scales d,c
+the relative leading sites of T,p,q,N have the
+form (0,0),(0,u),(v,0),(v,u) with u,v nonzero.
+If P,Q,L are their three exterior masses in that
+order, the leading scaled inertia after subtracting
+the global mass centre is
+
+    u*v*(L*M_T-P*Q)/M.
+
+This coefficient is a nonidentity on the independent
+exterior mass field. Hence d+c=0, since I is a
+nonzero constant. All auxiliary products are
+regular (absolute z depths at least d and w at
+least c).
+
+Both N-to-T and p-q edges are below the contact
+baselines since their depths are (d,c). The only
+potential maximal edges at N are N-p and N-q.
+Its fixed A would require both if either, but
+then the N-p edge in its z force has w depth
+2*s-d>c while the other maximal edge N-q has
+w depth c; all other N forces have smaller
+weights at w depth c. The right side is lower
+by s+(2*s-d)+d=3*s>0. This contradicts a unique
+dominant term. Thus N has no maximal edge.
+
+The p and q fixed A equations rule out an on-site
+maximum at either (sole T term). Offsite a
+maximum gives V=0 and V'=0: in the derivative
+force at p the lower N-p and p-q terms have
+z depth d<a; in the derivative force at q
+they have w depth c<b. The respective force
+right sides have lower order by 3*s>0, using
+the offsite order s=(a+c)/2 or s=(d+b)/2.
+This excludes the double alignment case.
+
+### A single alignment in the opposite-contact model
+
+By interchanging columns and p,q suppose N aligns
+with p in w but does not align with q in z.
+Write d for N's relative z depth and c for the
+common relative w depth of N and p. At scale c
+the relative w sites of N and p are the same u,
+and q and T are at zero. The absolute coarse
+w sites of N,p and of q,T are respectively
+
+    (M-P-L)*u/M,    -(P+L)*u/M,
+
+both nonzero (P=m_p,L=m_N). The only possible
+maximal ordinary edge incident at N is N-p:
+the N-T baseline is below p's baseline, and
+the nonaligned N-q edge is below q's baseline.
+If N-p is maximal, its fixed A forces a maximal
+N auxiliary. Its w force, dividing by the common
+leading z difference to p, gives the ratio
+z_N/(z_N-z_C)=-2 because the other N terms are
+lower and their z depths at most d by nonalignment.
+Therefore absolute z_N has depth d, and N-p
+has w depth 2*s-d>c. In the z force this edge
+is now uniquely dominant; every other N edge
+has w depth c and lower weight, and the right
+side is lower by 3*s>0. Contradiction.
+
+So N-p is lower and the N auxiliary is below s.
+The N equation also controls any amplification of
+N-p in p's z force: after multiplying the N z
+force by a factor of primary valuation s+c, the
+right side vanishes because the N auxiliary is
+lower and v_0(w_N)=c; all other N terms vanish
+since they have lower weights at denominator
+w depth c. Consequently the N-p term itself
+vanishes on this scale even if its denominator
+is unusually deep.
+
+If p had a maximal T edge and a maximal auxiliary,
+its A and the leading z force would now give
+w_p/(w_p-w_C)=-2, contrary to (M-P-L)/M.
+Without that auxiliary an onsite p could have
+only one maximal edge, impossible by A. An
+offsite p has V=V'=0 using the fixed A and its
+w force with denominator depth a: the N-p and
+p-q terms are lower with smaller z depth, and
+its force right side is lower by 3*s because
+v_0(w_p)=c. Thus p is not maximal.
+
+Only q can then be maximal. Its exterior
+pair edges are lower with denominator depths
+at most the T edge depths, by nonalignment.
+If its auxiliary is below s, either it is
+onsite with a unique maximal T edge (impossible
+by A), or it is offsite with V=0. In the
+latter case the derivative force at w depth b
+has lower right side: its lower auxiliary
+and absolute w depth c give s+v_0(z_q)+c>0,
+and b>c. Hence also V'=0, impossible.
+If its auxiliary is maximal, the comparison
+of its A and w force gives the leading ratio
+z_q/(z_q-z_C)=-2. Write alpha=-s-c<a, the
+absolute z depth now shared by q and the
+triangle centroid. The T labels and p have
+the same leading z coefficient at alpha as
+the centroid. Since the N auxiliary is lower
+and its w depth is c, its z depth is greater
+than alpha. But the q coefficient is (2/3)
+times that of the centroid, so the leading
+z centre sum is (M_T+P+(2/3)*m_q) times a
+nonzero coefficient, impossible.
+
+Thus the two opposite contacts and one doubly
+separated label cannot support a positive exterior
+extremum, regardless of which alignments occur.
