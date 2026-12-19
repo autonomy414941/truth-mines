@@ -213,3 +213,84 @@ all three movers have complementary limit equal
 to that of A (zero in this chart). The unbounded-centre
 alternative and the force rows among the three aligned
 poles are not eliminated here.
+
+## An unbounded centre at an S pole forces an equilateral fixed triangle
+
+If the centre is unbounded at an S pole, Q must also pole
+(by the bounded-Q argument), and all poles share z. Hence
+its complementary column is bounded. For F and G to supply
+their z centre pole, each needs a nonregular interaction.
+S is regular at both. T and Q can each be nonregular at
+at most one, so align to different anchors' w coordinates.
+A is then matched only to the fixed AS link. Each matched
+mover has w difference tending to zero at its corresponding
+anchor. Its inverse cube need not have a finite limit a priori,
+but its weak force nevertheless tends to zero. Indeed at A
+the centre z pole has exactly order N from the AS force,
+as the other two forces are bounded. Fixed ST and w_T→w_F
+or w_G nonzero imply z_T=Z+O(1). At its matched anchor the
+T inverse cube is consequently a unit, and its weak force
+tends to zero. The other mover Q has a pole z_Q of some
+order n>0. Its strong force at its matched anchor is O(Z),
+implying its inverse cube has growth at most N-n. If n=N
+this is bounded and its weak force tends to zero. If n>N,
+the Q pole could not cancel in the centre against the
+two order-N movers. Finally if n<N, the z centre
+at the Q anchor requires a leading Q force of order N.
+But at Q all other forces are lower order: its distances
+to other anchors diverge with regular forces, and distances
+to S,T diverge because their w limits differ and their
+z growth order N exceeds n. Antisymmetry then gives at
+Q the leading centre force times -m_matching_anchor/m_Q,
+in contradiction to its right side having the same
+leading centre coefficient, since its own coordinate order
+is only n. Thus n=N and the weak forces at every anchor
+tend to zero.
+
+The limiting weak fixed rows therefore give
+    sum_fixed_{j != i} m_j*(w_j-w_i)/r_ij^3 = c_w-w_i.
+Summing the three rows with mass weights shows c_w is
+the weak centre of the fixed triangle itself. Since the
+fixed points are real, these weak equations are exactly
+the real planar equilibrium equations for that triangle.
+For noncollinear A,F,G they force equilateral sides:
+at A the two relative vectors to F,G are linearly
+independent over the reals, so their inverse cubes are
+both 1/(m_A+m_F+m_G); repeat at F. This rules out
+unbounded-centre S poles for scalene noncollinear anchors.
+
+## At bounded-centre S poles with AF not equal to AG, TA has no pole
+
+If Q is bounded, TA is a unit as proved above. If Q
+poles, all three complementary limits are zero. Their
+largest pole order occurs at least twice by boundedness
+of the weighted centre. If any order differs, there is
+one unique slowest mover. At each fixed anchor F,G,
+the leading strong force correction from the moving
+bodies then comes only from that slowest mover.
+Its size in the complex leading coefficient, after
+a common square-root pole scale, is a fixed
+positive constant times |A-j|^(-3/2) at j=F,G.
+All other pole contributions decay faster. The
+F-minus-G force difference is constant after subtracting
+their fixed interactions and the common centre, and
+all pole corrections tend to zero. Thus these
+leading coefficients must agree, impossible since
+AF and AG differ. Hence the orders all equal N.
+
+Write g=lim(z_T/Z), finite and nonzero. If g≠1,
+the ST bar gives w_T=O(1/Z), so TA is bounded.
+If g=1, then z_T-Z=o(Z), forcing w_T larger
+than order 1/Z and TA to diverge. The bounded
+centre gives z_Q/Z→-(m_S+m_T)/m_Q<0. At A the
+order-Z AS force must then balance Q with a
+unit AQ inverse cube (TA diverges), hence
+w_Q=O(1/Z). But TQ now diverges because its
+z difference has order Z and its w difference
+is dominated by w_T. Its F,G distances also
+diverge, its A distance diverges, and the ST
+force grows less than Z because its z difference
+is o(Z) and the bar is fixed. The T strong row
+has no source for its order-Z pole. So g=1
+cannot occur. This proves that TA has no poles
+anywhere over poles of S in this regime.
