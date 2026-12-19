@@ -2756,3 +2756,69 @@ four-auxiliary K4. In total all two-group mixed-twelve
 cases are excluded. Mixed twelve with at least three
 groups, larger supports and pure ordinary K5/K6
 remain outside this certificate.
+
+### Next three-group reductions for mixed twelve
+
+For A--O--A the possible ordinary group counts are 6,7,8,
+since there are at most six auxiliary labels across both
+ends. For seven or eight both ends are small and each
+ordinary shared column has three sources in its origin
+class, so splitting ordinary coarse classes cannot give
+more than six edges (each class contains at least two
+edges, and hence at least three labels; an unsourced
+pair requires four). A common pair of coarse classes then
+gives a clique count, excluding seven and eight. For six
+ordinary with two size-three auxiliary ends, if either
+column does not split the depth gap already forbids the
+opposite auxiliary labels to overlap its ordinary class.
+A nonsplitting column with the other splitting is
+impossible because the split uses all six ordinary
+labels. If both split, each gives two literal triangles;
+the triangle at either source origin class contains the
+three corresponding auxiliary labels, yet also needs
+an origin-row label. If neither splits, the four ordinary
+labels already exceed six when added to the disjoint
+auxiliary ends. With auxiliary sizes two and four just
+use the short end's shared column. If it does not split,
+its ordinary labels are disjoint from the remote four.
+If it splits, the outside literal triangle contains at
+most three labels while the remote four auxiliaries
+cannot occur in the inside origin class by their depths.
+Thus all A--O--A patterns are excluded.
+
+For O--A--O an ordinary endpoint of size four or five
+has one exclusive coarse class. With at least three
+auxiliary labels it necessarily touches this group if
+it has at least four ordinary labels. All its endpoints
+then lie in the shared origin coarse class to avoid a
+stronger auxiliary pole, so four or five is impossible.
+With a middle auxiliary pair, an ordinary four cannot
+split in its shared column when the sources are nonzero
+(three sources, so four labels outside plus at least
+three inside). Ordinary five could split, but that
+would use all six ordinary labels, causing overlap
+with the auxiliary pair and hence the stronger-pole
+contradiction. When the shared sources vanish, pure
+ordinary four/five are already impossible without a
+normal condition. An ordinary size-seven endpoint
+necessarily shares one exclusive coarse class and
+overlaps its group, again an impossible clique count.
+This leaves O3--A3--O6 or O3--A6--O3.
+
+For O3--A6--O3 both literal triangles use auxiliary
+labels exclusively and share at most one actual label.
+Disjoint triangles exhaust all six auxiliary labels:
+one triangle has common w leading W, the other common
+z leading Z. The z and w centre-of-mass moments
+then give auxiliary product sum -Z*W times the total
+mass, contradiction. Thus they share one label and
+leave one auxiliary-only E. If the shared label is
+(Z,W), normalize it to (1,1) and write the E values
+as (r_E,k_E). Each of E's rows must occur already in
+the ordinary triangle taking the corresponding shared
+column, or its unique defect is unmatched. The two
+centre-of-mass conditions and the auxiliary sum give
+m_E*(r_E-1)*(k_E-1)= total mass. In particular E occupies
+a missing off-central cell. Its possible mass-normal
+assignments and the O3--A3--O6 branch remain open,
+as do disconnected or longer paths at twelve.
