@@ -133,3 +133,34 @@ all in the radius-two pool. Replay with `--uncapped`; the fresh proof was
 accepted by DRAT-trim. This removes the budget hypothesis, but only for
 this eleven-orbit support, seed-4 action, and radius-two pool, not for all
 possible symmetric marked torus fillings.
+
+### Full edge pool and calibration-anchor census
+
+Two new supports of 16 and 18 positive orbit representatives were learned
+from different high-rank no-path models. Both exclude the corresponding
+subfamily with no deletion cap and **no radius bound** for the fixed
+seed-4 action; replay with `verify-relative-orbit-full-pool.mjs`. Here
+the full pool means every pair satisfying the marked-port restrictions
+in its entire edge orbit. The finite baseline is connected, so a radius
+of its vertex count removes the distance restriction.
+
+For the earlier eleven-orbit support there is also a complete conclusion
+on a specified set of anchors: none of the **44 length-seven or -eight
+circuits induced in the genuine 40-tetrahedron calibration graph** can
+carry nonzero parity in a compatible filling, if its edges are retained.
+Orbit closure of the anchor plus the support exceeds a dual degree bound
+for 38. Two seven-circuit candidates have an exterior double contact
+(which also excludes the shortest essential seven-cycle when it has no
+chord; a chord itself splits it into shorter null cycles). Two are sums
+of circuits of lengths at most six already in the forced graph. The
+remaining two cannot even be present with their required support:
+the boundary geometry relaxation independently gives DRAT proofs using
+just nine and six of the eleven additional representatives respectively.
+There is no radius or deletion bound in this census. Verify enumeration
+and the two terminal formulas with
+`node verify-relative-calibration-anchor-census.mjs`.
+
+These exclusions do not cover circuits using new edges, circuits having
+chords in the calibration that disappear in a synthesized graph, or
+longer circuits. They do not settle the existence of a marked filling
+for the given action.
