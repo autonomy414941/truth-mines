@@ -970,3 +970,105 @@ bound: a shared surface component of the cycle and compatibility
 equations has not been excluded. This is a separate requirement
 from treatment of the F_i=0, missing-edge, auxiliary-dominant,
 and coincident-site strata.
+
+### Saturated dimension bound for the fully coupled open model
+
+For the two site equations of the preceding section, put
+k_i=2F_i'/F_i and H_i(x)=1+k_i(s_i-x). Then
+L_ij=(s_i-s_j) H_i(s_k)/(s_j-s_k). Consequently the cycle
+equation is
+
+    H_1(s_3) H_2(s_1) H_3(s_2)
+      = H_1(s_2) H_2(s_3) H_3(s_1).                 (E)
+
+In the orientation (12,23,31) the squared-distance compatibility
+equation is B12+B23+B31=0, where, with eta_1=1,
+eta_2=L12/L21 and eta_3=L13/L31, we have
+
+    B_ij=eta_j^2 / ((s_i-s_j) L_ij^2 F_i^2 F_j^2). (B)
+
+Choose each F sheet on its compact square-root curve; the site
+space is the product of three such curves. All limits below are
+on the normalization of a branch at a generic point of the
+specified boundary. At a triangle site a, if delta=s_i-a, then
+F_i has order -ord(delta)/2 and
+k_i=-1/delta+O(delta^(-1/2)).
+At infinity, F_i=s_i^(-1/2)(K_i+O(1/s_i)) with K_i a nonzero
+signed mass sum, generically on the resonance. For some finite
+mu_i we therefore have H_i(x)=(x-mu_i)/s_i+O(s_i^(-2)) at
+bounded x. Generic signed mass sums are nonzero as established
+in the separated regime.
+
+A surface component with s_1 constant would contain an entire
+product of sheets 2 and 3. Send their positions to any ordered
+pair of distinct T sites b,c. From (E) the limiting condition is
+2 k_1= -1/(s_1-b)-1/(s_1-c). The three pair choices contradict
+one another; s_1 is offsite and k_1 finite on the model.
+Thus s_1 varies on a hypothetical surface component. Its
+projective closure must have a curve over s_1=a for a fixed T
+site a. Indeed the latter fibre is nonempty by properness and
+has dimension at least one by the principal ideal theorem.
+At least one of s_2,s_3 varies along any such curve, since
+all maps from the sheet curves to their site lines are finite.
+Interchange 2 and 3 if needed so that s_3 varies.
+
+First suppose s_2 stays at infinity on the boundary. Taking
+leading coefficients in (E) gives, with b=s_3 and mu=mu_2,
+
+    -(b-a)(a-mu) k_3 = (b-mu) (1+k_3(b-a)).
+
+This would express k_3 as a rational function with poles only at
+a and 2*mu-a, impossible because k_3 has a pole at all three T
+sites. The expansion at infinity can be used even when a=mu:
+the left leading term then vanishes and the limiting equality
+still holds.
+
+If s_2 stays at a finite b distinct from a with a pole of k_2
+(a different T site or a zero of F_2), (E) gives
+2 k_3=-1/(s_3-a)-1/(s_3-b). This again allows at most two of
+the three poles. A finite site outside T where F_2 is nonzero
+has no pole of k_2 and is dealt with below.
+
+Suppose next s_2 approaches a. Write delta_i=s_i-a for i=1,2.
+Since s_3 is generic on the boundary curve, H_3(a) is a unit:
+an identity H_3(a)=0 would contradict the poles of k_3 at
+the other T sites. Also F_3 is a unit. Rewrite (E) as
+H_2(s_1)/H_1(s_2)=(H_2(s_3)/H_1(s_3)) (H_3(s_1)/H_3(s_2)).
+If delta_1 and delta_2 have unequal orders, take for example
+delta_1 deeper. Then H_1(s_2) is asymptotic to delta_2/delta_1,
+H_2(s_3)/H_1(s_3) to delta_1/delta_2, and H_2(s_1) would
+have to be a unit, but it tends to zero. For equal orders, the
+same equation shows delta_1/delta_2 tends to 1. Hence
+e=s_1-s_2 is strictly deeper than either delta_i. Writing d
+for ord(delta_i) and f for ord(e), L12,L21 have order f-d,
+L13,L23 are units, L31,L32 have order -f, and eta_3 has
+order f. In (B), B12 has order 4*d-3*f and the other two
+have order 2*f+d, so B12 cannot cancel.
+
+It remains that s_2 is finite, away from T, with F_2 nonzero.
+If s_2 and s_3 tend to the same site b, put e=s_2-s_3.
+L12,L13 have order -ord(delta_1)-ord(e), L21,L31
+tend to -1, and L23 vanishes with at least ord(e). Thus
+B12 and B31 have order ord(delta_1), whereas B23 has order
+at most -2*ord(delta_1)-5*ord(e), again impossible.
+
+Finally take the three boundary sites a,b,c distinct, with
+F_2,F_3 nonzero, c variable. H_3(a) is a unit generically.
+H_2(a) must also be a unit: otherwise (E) at the boundary
+forces H_2(c)=0, implying c constant because the same affine
+function would have two distinct roots, or, if b varies,
+contradicting that H_2(a)=0 is a nonidentity on its sheet.
+If H_2(c) or H_3(b) vanishes, then both vanish by (E);
+the two-site ratio argument above gives finitely many
+(b,c), contradicting c variable. All four expressions are
+therefore units; the two L entries of row 1 have order
+-ord(delta_1) and all four other L entries are units.
+B23 has order -2*ord(delta_1), while B12 and B31 have
+order ord(delta_1). This last noncancellation excludes the
+boundary curve and completes the saturated dimension bound.
+
+This excludes the fully coupled equal-depth open model at
+generic exterior masses. It does not treat missing edges,
+vanishing F_i, auxiliary terms, or coincident leading sites
+in the original secondary balance, as distinct from the
+compactification boundary of the open model considered here.
