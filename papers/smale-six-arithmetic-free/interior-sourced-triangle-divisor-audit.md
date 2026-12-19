@@ -425,3 +425,227 @@ must likewise be tested at zero normal, rather
 than treating its sourced equality as unrelated.
 The enumeration needed to check all such
 possibilities has not been marked complete here.
+
+## Re-audit of matching-pair multiple-group cases
+
+This section fills the outstanding matching-sourced-pair
+exceptions in the earlier partner comparisons. It uses
+the same exhaustive six-label depth-shape classification.
+Any sourced opposite-pair equality on a different triple,
+or on this triple with a different mass playing the
+distinguished role, is not an identity on the generic
+current mass surface. This follows from dominance of the
+free projections and, for distinct roles on one triple,
+from homogeneity and a positive sample such as a=1,b=4.
+The source-free three-label equality is distinct as already
+noted. The comparisons here do not apply at exceptional
+intersections of these surfaces.
+
+### Zero-normal tails and isolated groups
+
+A single mixed ordinary triangle of auxiliary count at
+most four cannot have total leading normal zero.
+An aux-only vertex gives a nonzero component immediately.
+If all auxiliary labels lie on the ordinary triangle,
+count four is impossible. At count two the third
+ordinary label has nonzero opposite-edge degree
+contribution and no auxiliary contribution. At count
+three the earlier geometry either has an aux-only
+vertex or would make one all-auxiliary triangle with a
+common exclusive w value and no receiving origin row
+for its nonzero auxiliary origin source; the latter is
+not a mixed solution. A single sourced K4 with zero
+normal is already excluded at count three by the
+centroid-quotient witness (or the unrestricted witness
+when its labels omit a detector mass); higher auxiliary
+counts involve an aux-only label.
+
+For two disconnected mixed paths, if a triangle
+contains its full opposite pair, the sourced equality
+must be on the detector triple in the matching role.
+Its own normal and shared balances are then precisely
+those of the original source model, since the paths
+have distinct depth vertices. Peel it off. The remaining
+normal either vanishes or is a multiple of the same
+three-entry vector. Its support can contain at most
+one label from its ordinary overlap with S, plus the
+nonauxiliary origin of S from its aux set; in particular
+it cannot cover all three S labels. Therefore it
+vanishes. The other path's single O3 or K4 zero-normal
+case was just excluded. If no triangle touches such
+an allowed pair, the earlier avoiding-pair label and
+height contradictions apply. In the A3+A3 case the
+two origins in the other aux sets give the same
+opposing strict depth inequalities as before. An
+isolated source-free O3, isolated aux group, and
+source-free K5/K6 are excluded independently. An
+isolated K4 with remaining mixed triangle group
+inherits the four-vertex common aux cell by the
+previous geometry; the same residue or centre
+contradiction from the triangle audit applies.
+
+### Split ordinary six-edge group
+
+The split has two disjoint literal triangles. With one
+auxiliary neighbor, an A2 pair fully contained in one
+triangle either leaves the other source-free or gives
+the already excluded w centre contradiction in the
+same origin class. An A3 group cannot split its w classes
+into two nonzero groups because each needs at least two
+labels. If one split triangle is the matching sourced
+pair with its nonauxiliary origin, the third auxiliary
+is in the other triangle; centre of mass then fails
+since all six inherit the same nonzero w coefficient.
+Other A3 cases remain excluded by the earlier
+source/height classification. For A4 a common W fails
+the same way; the 2+2 split with two full pairs and
+origins needs the sourced opposite-pair equality
+on both disjoint literal triples, impossible here.
+
+For A5 the possible split into two inherited w
+coarse classes has a 2+3 auxiliary partition.
+If the first triangle contains the matching pair and
+origin, the other three actual labels are the entire
+other auxiliary class. All entries on that second
+triangle are outside S and have zero normal. The
+first triangle and its own two auxiliary labels
+contain no degree terms from any other actual labels,
+so its normal is exactly the global supported normal.
+Its exclusive w triangle and full aux pair fix the
+relative residues as in the original source model;
+comparison of the two far normal entries then fixes
+the auxiliary-to-ordinary scale as well. Explicitly,
+with x=b/(a+b), theta=a/(a+b), and its two far z
+values x and -theta, the relation
+a*x*W=U*(x-theta) is forced by the A normal entry.
+This is precisely the scale making the first triangle
+balance its own pair in every shared row, including
+the origin. Thus the second triangle and its three
+auxiliary labels must balance independently in the
+shared column; but all three are nonzero far rows,
+and their common nonzero w value gives a nonzero
+origin source with no receiving row. Contradiction.
+A6 is covered by the split-triangle finite replay:
+each literal triple has normal sum zero, so the
+three-entry normal would be concentrated on one
+triple, and the two- and three-shared-row
+zero-normal tests exclude the other. With two
+auxiliary neighbors the only split sizes not already
+geometrically impossible would require sourced
+equalities on two disjoint triples, again impossible.
+
+### Connected paths with two ordinary groups
+
+For O3--A2--O3 the two-active geometry is impossible,
+and an inactive side is a source-free triangle. In
+O3--A3--O3 both touching was checked above by the
+unsupported origin normal; the one-touch cases give
+a source-free triangle. Central A4/A5 either have a
+source-free end, are geometrically impossible, or
+give the irreducible cubic and cubic-extension
+nonidentities described above. Central A6 is
+excluded by the dedicated exact normal replay.
+
+For O3--A_j--O3--A_k, the only change to the
+preceding height/label argument is the first
+triangle touching its inner size-two aux group.
+If this is a sourced pair on the matching triple,
+its opposite column source is zero (the two aux
+labels share a w value and their weighted z sum is
+zero), so it gives no source to the middle ordinary
+group in that column. The middle triangle plus
+terminal aux is therefore independently a single
+mixed-triangle model, with zero normal by the peeling
+rule, impossible as above. Otherwise the old
+avoidance of the inner pair holds and the same
+label-count contradiction applies. The longer
+five-group path and the inner-size-at-least-three
+and terminal-size-at-least-four alternatives are
+excluded by the original height and origin-row
+arguments, which do not compare mass surfaces.
+
+For O3--A--K4, sizes two/three/five/six either
+have the previously listed height/centre failures
+or the matching size-two sourced end, whose
+opposite column is inactive and whose remaining
+K4 has zero normal by peeling. Size four is
+the L-shaped mixed-thirteen model and needs an
+additional check because its three-mass equality
+can be exactly the sourced equation. Use the
+notation of that model: the O3 sites are
+O=(0,W), X=(Z,W), E=(R,W), with R/Z=1+o/e
+from the mass moments, and the other three
+K4 labels are outside S={O,X,E}. Normalize
+Z=W=1. The sourced mass relation now has
+X in its distinguished origin role on the
+surface, although O is the actual spatial
+origin row. The three signed ordinary residues
+on OX,XE,EO are o*U,e*U,-(o+e)*U by the
+exclusive triangle balances and cube ratios.
+Thus N_O=-e*U and
+N_E=-o*U+(o+e)/2. Comparing these with the
+sourced conormal ratio on O,E yields
+
+    (e-o)*U=(3*e-o)/2.
+
+On the other hand the origin z-row force from
+the ordinary triangle is exactly (e-o)*U.
+The auxiliary origin contribution is the sum
+of the four aux masses times their w
+coefficients; it equals -o by the w centre
+equation since the nonaux K4 origin has
+leading w zero. Balancing the origin row
+therefore gives (e-o)*U=o, requiring e=o.
+This is not generic on the sourced mass
+surface. In the split O6 alternative the
+prior height and row contradiction remains.
+
+For the remaining connected K4--A--O3--A path,
+K4 touches its first auxiliary group (four
+literal labels and at least three auxiliaries)
+and its four labels inherit absolute w at
+the inner auxiliary w depth b. The terminal
+pair is shallower at b-3*gamma, disjoint
+from K4, so it exhausts the two exterior
+labels. Any O3 triangle touching that pair
+has w differences of depth b, hence all
+three of its labels share the shallower
+absolute w site. It cannot find its third
+label among the four K4 labels, an immediate
+geometric contradiction. This repairs the
+version of the argument that would end only
+with the sourced mass equality.
+
+The remaining one-ordinary-group cases are
+the single triangle and sourced K4 already
+examined, or split groups as above. Pure
+ordinary alternatives are excluded by the
+source-free triangle condition, the pure
+K4 mass loci comparison and the zero-normal
+obstruction, and the prior physical large
+clique exclusions. Thus the only strongest
+positive-order pole compatible with the
+generic sourced mass surface is the
+original overlapping O3+A2, with the same
+three labels and origin role, up to swapping
+columns.
+
+## Candidate conclusion for the sourced mass surface
+
+On the complete normalized curve, every
+zero of an exterior distance would occur
+at a positive-order strongest pole. The
+preceding classification reduces it to
+the original sourced opposite-pair pole;
+the weak exterior depth argument excludes
+it there. Each exterior distance is
+therefore constant, and using two exterior
+anchors rules out a nonconstant real
+physical arc. This excludes generic
+vertical physical divisors detected by the
+minimal sourced triangle, subject to
+independent audit of the strongest-pole
+shape classification and the new local
+and normal arguments. Exceptional mass
+intersections and the other mixed-only
+detectors are not settled.
