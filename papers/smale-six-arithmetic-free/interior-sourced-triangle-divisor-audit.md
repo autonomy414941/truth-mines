@@ -271,3 +271,157 @@ columns have exceptional depths the total-sum
 repair used in the pure pole arguments does not
 yet apply. This is a concrete remaining obstacle,
 in addition to the partner cases above.
+
+### Completing the weak exterior depth argument
+
+The preceding at-most-one missing depth sum in each column
+suffices. Choose the composite valuation using independent
+mass coordinates for the three exterior labels, and zero
+secondary mass valuations on S. If the z source-to-origin
+exceptional depth has finite primary value l_0=v_0(z_O),
+order the exterior mass coordinates so that labels with
+absolute z depth at most l_0 come before labels with
+absolute z depth greater than l_0. This is a choice from
+primary data, made before selecting weights. If that
+exception does not exist the choice is immaterial.
+
+After omitting the five internal/source strongest weights,
+form the exterior depth graph from maximal exterior
+ordinary and auxiliary weights in this composite valuation.
+All selected coefficients are nonzero. The normalized fixed
+A_i identities for exterior i give
+
+    sum_(selected exterior ordinary edges at i) u_e
+      - (selected auxiliary coefficient at i)/2 = 0.   (A)
+
+Only the two possible exceptional depth vertices described
+above may lack the force depth sum. There is no simple
+cycle in the graph. As in Liu--Liu's cycle lemma, the
+alternating primary relation balances ordinary and auxiliary
+counts separately (ordinary depth sums are 2*s, auxiliary
+sums -s). The next mass coordinates rule out every auxiliary
+edge on a simple cycle by parity, since each corresponds
+to a distinct exterior mass. For an ordinary cycle, select
+the least free label and project through that mass
+coordinate. The two opposite occurrences of that label
+have equal projected z and w depths. The ultrametric
+third-side bound then makes the third side strictly
+stronger than the exterior maximum. The side can be
+tested here because at most one selected edge at the
+label touches S, so the third-side edge is exterior.
+
+Thus the graph is a forest. A leaf at a balanced depth
+is impossible by nonzero selected weight, so if the graph
+is nonempty it consists of a single path with the two
+exceptional vertices as its ends (otherwise summing the
+depth rows gives an immediate contradiction). All its
+residues, normalized by one nonzero residue, are then
+alternating +1 and -1. In (A) an auxiliary contribution
+would be an odd half-integer, while its ordinary sum is
+an integer. Hence there is no selected auxiliary edge.
+The path is ordinary and connects a z depth to a w
+depth, so its number of edges is odd. All its primary
+depth pairs coincide, since along an ordinary path
+the sum of the two primary depths is always 2*s.
+The depths are l_0 and -2*gamma, hence
+l_0=2*gamma+2*s>gamma.
+
+Consider now the selected ordinary graph on *actual
+labels*, not depth vertices. Each exterior vertex has
+even degree by (A), with at most one source neighbour.
+There are at most three exterior vertices. If no
+exterior pair edge occurs there is no selected edge.
+If one occurs, both of its endpoints must also be
+attached to a source vertex, and the remaining
+exterior label cannot have a selected edge. The two
+anchors are the same because both anchor differences
+and the exterior difference have z depth l_0>gamma.
+If there are two exterior pair edges, the shared
+vertex has degree two with no anchor, the other
+two need one anchor apiece, and the total selected
+edge count is four, not odd. Three exterior pair
+edges require no anchors by evenness, and the three
+degree sums on the exterior triangle force all
+three weights zero in characteristic zero. Hence
+the only candidate is the ordinary triangle of two
+exterior labels and one source anchor.
+
+The two exterior vertices of that triangle have
+different primary z sites at depth l_0, so at most
+one can have absolute z depth >l_0. By the ordering
+chosen above the least exterior label j of the
+triangle has absolute z depth <=l_0. It shares
+neither the origin's primary fine subclass nor any
+source fine subclass at l_0 (its selected anchor
+difference has depth exactly l_0, and the other
+source sites differ at gamma). At each full depth
+of its two selected incident edges its z subclass
+therefore balances without a missing equation.
+If their full z depths differed, a single
+selected edge would be unbalanced at the greater
+one. Thus the two full z depths agree. On
+projecting through the mass coordinate of j,
+the two other masses have valuation zero.
+The ordinary weight-depth equations then give
+equality of the projected w depths as well.
+The same ultrametric third-side bound as above
+makes their third side, which is exterior,
+strictly stronger than the maximum. This last
+contradiction disposes of the path.
+
+Consequently no exterior distance can vanish at a
+pole whose strongest terms are exactly the original
+sourced opposite-pair triangle. If the strongest
+partner classification can establish that these
+are the only positive-order strongest poles on
+the generic sourced mass surface, all exterior
+distances on the complete curve are constant.
+Two exterior anchors then rule out the physical
+arc as in the pure triangle/K4 cases. Thus the
+global bridge is now available conditional on
+the remaining finite classification, not on any
+claim about poles of distances at maximum order
+zero.
+
+### A peeling rule for the residual partner enumeration
+
+A sourced triangle on the same three labels and role
+as the detector, with its full opposite auxiliary
+pair and no other leading sources changing its
+triangle weights, contributes a normal proportional
+to the detector's nonzero three-entry normal. This
+follows from its own exclusive-column triangle balance,
+the far z ratio of its full auxiliary pair, and the
+same residue magnitude and phase relations. At a
+partner the total normal is on this same line.
+Every remaining ordinary triangle or literal K4
+touches this sourced triangle in at most one actual
+label by the depth geometry. An auxiliary group
+outside the peeled pair cannot contain its two
+far labels, so the normal contributed by all
+remaining groups can meet the detector support
+in at most two labels (there is at most one
+other ordinary group by the six-label bound).
+It follows that their entire normal is zero.
+This rule also applies when a path has an adjacent
+group at the opposite depth of the pair, if that
+column has zero pair source and the sourced
+triangle's own weight formulas are unaffected.
+
+For instance, in O3--A2--O6 with matching opposite
+pair in the triangle, that auxiliary pair has
+one common exclusive leading value and no source
+at the O6 end (its mass-weighted opposite
+values sum to zero). The O6 end is source-free.
+A split pure six-edge end would need source-free
+three-mass resonances on its component triples.
+A literal K4 end has zero normal by peeling and
+is impossible by the universal positive zero-normal
+K4 obstruction. This repairs this particular
+exception to the previous O3--A2--O6 argument.
+For disconnected two-path or split group cases
+with the matching pair, the remaining system
+must likewise be tested at zero normal, rather
+than treating its sourced equality as unrelated.
+The enumeration needed to check all such
+possibilities has not been marked complete here.
