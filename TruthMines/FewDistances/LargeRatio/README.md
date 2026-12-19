@@ -6,7 +6,8 @@ within this package. There exists a constant `R₀ > 3` such that, in
 any real three-dimensional normed space, a finite set whose distinct
 pairwise distances are `short > 0` or `long`, and satisfying
 `R₀ * short < long`, has at most 25 points. The threshold is independent
-of the norm. We do not compute its numerical value.
+of the norm. The proof uses compactness across finitely many class-size
+profiles and does not give a numerical value.
 
 This is a partial result on [Swanepoel's conjecture](https://arxiv.org/abs/0712.0953).
 In the three-dimensional two-distance case the conjecture gives 27
@@ -46,9 +47,9 @@ Gale transform with an exact finite sign check, and uses exposed face
 incidence for the seven-point bridge.
 
 The closest located bound for unrestricted three-dimensional norms is
-[Correia's 37-point preprint](https://aixiv.online/abs/2612.03341).
+[Correia's 37-point preprint](https://doi.org/10.5281/zenodo.24998761).
 That preprint proves 27 when the ratio is at most three or the unit ball
-has at most four pairs of opposite facets. The large-ratio result here
+is a polytope with at most four pairs of opposite facets. The large-ratio result here
 has a different scope; it is stronger in that regime and does not
 improve Correia's small-ratio or facet-restricted equality theorem.
 
@@ -56,6 +57,10 @@ The common exact geometry is in `SixGeometry`, `PrismGeometry`, and
 `NearCubeNorm`; these modules are shared by the limit argument and
 the seven/eight-point reconstruction. `Five` and `Six` are the compactness
 branches, and `Main` connects all the branches to an actual finite set.
+
+The Lean API uses universe-zero ambient types. Every finite-dimensional
+real normed space of dimension three has an isometric coordinate model
+in that universe, so the mathematical statement has no universe restriction.
 
 ## Verification
 

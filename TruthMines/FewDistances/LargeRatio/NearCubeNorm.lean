@@ -27,45 +27,6 @@ theorem convex_image_of_segment {C : Set Point3} (hC : Convex ℝ C) (F : ℝ �
   have H := hC ha hb h₁ h₂ h₃
   rwa [hF a b h₃,h₄] at H
 
-theorem axial_prisms_contain_half_cube
-    (C : Set Point3) (hC : Convex ℝ C)
-    (hax : ∀ x z : ℝ, (x=-1 ∨ x=1) → (z=-1 ∨ z=1) → (x,0,z)∈C)
-    (hay : ∀ y z : ℝ, (y=-1 ∨ y=1) → (z=-1 ∨ z=1) → (0,y,z)∈C)
-    {x y z : ℝ} (hx : |x|≤1/2) (hy : |y|≤1/2) (hz : |z|≤1/2) :
-    (x,y,z)∈C := by
-  have hz' := abs_le.mp hz
-  have hbz : -1≤z ∧ z≤1 := ⟨by linarith [hz'.1],by linarith [hz'.2]⟩
-  have ax (u : ℝ) (hu : u=-1 ∨ u=1) : (u,0,z)∈C := by
-    apply convex_image_of_segment hC (fun t => (u,0,t)) (hax u _ hu (Or.inl rfl))
-      (hax u _ hu (Or.inr rfl)) _ hbz
-    intro a b hab
-    ext <;> simp [Prod.smul_mk,Prod.mk_add_mk,smul_eq_mul] <;>
-      nlinarith [congrArg (fun t : ℝ => t*u) hab]
-  have ay (u : ℝ) (hu : u=-1 ∨ u=1) : (0,u,z)∈C := by
-    apply convex_image_of_segment hC (fun t => (0,u,t)) (hay u _ hu (Or.inl rfl))
-      (hay u _ hu (Or.inr rfl)) _ hbz
-    intro a b hab
-    ext <;> simp [Prod.smul_mk,Prod.mk_add_mk,smul_eq_mul] <;>
-      nlinarith [congrArg (fun t : ℝ => t*u) hab]
-  have hhx := abs_le.mp hx
-  have hhy := abs_le.mp hy
-  have X : (2*x,0,z)∈C := by
-    apply convex_image_of_segment hC (fun t => (t,0,z)) (ax _ (Or.inl rfl))
-      (ax _ (Or.inr rfl)) _ ⟨by linarith [hhx.1],by linarith [hhx.2]⟩
-    intro a b hab
-    ext <;> simp [Prod.smul_mk,Prod.mk_add_mk,smul_eq_mul] <;>
-      nlinarith [congrArg (fun t : ℝ => t*z) hab]
-  have Y : (0,2*y,z)∈C := by
-    apply convex_image_of_segment hC (fun t => (0,t,z)) (ay _ (Or.inl rfl))
-      (ay _ (Or.inr rfl)) _ ⟨by linarith [hhy.1],by linarith [hhy.2]⟩
-    intro a b hab
-    ext <;> simp [Prod.smul_mk,Prod.mk_add_mk,smul_eq_mul] <;>
-      nlinarith [congrArg (fun t : ℝ => t*z) hab]
-  have M := hC X Y (show (0:ℝ)≤1/2 by norm_num)
-    (show (0:ℝ)≤1/2 by norm_num) (show (1/2:ℝ)+1/2=1 by norm_num)
-  convert M using 1
-  ext <;> simp [Prod.smul_mk,Prod.mk_add_mk,smul_eq_mul] <;> ring
-
 theorem convex_contains_prism {C : Set Point3} (hC : Convex ℝ C)
     (hx : ∀ (s t : ℝ), (s = -1 ∨ s = 1) → (t = -1 ∨ t = 1) → (s,0,t) ∈ C)
     (hy : ∀ (s t : ℝ), (s = -1 ∨ s = 1) → (t = -1 ∨ t = 1) → (0,s,t) ∈ C)

@@ -820,18 +820,6 @@ theorem planar_four_with_arbitrary_short_distance_exclusion
   · intro i
     rw [←smul_sub,norm_smul,Real.norm_eq_abs,abs_of_pos (inv_pos.mpr hr),dist]
 
-theorem planar_equilateral_with_external_same_distance_card
-    {I E : Type*} [Fintype I] [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
-    (hdim : Module.finrank ℝ E≤2) (P : I → E) (r D : ℝ)
-    (hr : 0<r) (hD : r/2<D) (unit : ∀ i j, i≠j → ‖P i-P j‖=r)
-    (z : E) (dist : ∀ i, ‖z-P i‖=D) : Fintype.card I≤3 := by
-  classical
-  by_contra! h
-  let i : Fin 4 → I := (Fintype.equivFin I).symm ∘ Fin.castLE h
-  have hi : Function.Injective i := (Fintype.equivFin I).symm.injective.comp (Fin.castLE_injective h)
-  exact planar_four_with_arbitrary_short_distance_exclusion hdim (P ∘ i) r D hr hD
-    (fun p q hp => unit _ _ (hi.ne hp)) z (fun j => dist (i j))
-
 theorem planar_equilateral_card_le_four
     {I E : Type*} [Fintype I] [NormedAddCommGroup E] [NormedSpace ℝ E] [FiniteDimensional ℝ E]
     (hdim : Module.finrank ℝ E≤2) (P : I → E) (r : ℝ) (hr : 0<r)
@@ -1646,47 +1634,6 @@ theorem three_joint_supports_expose
     have hh' : h x=1 := by linarith
     exact hne (hinj (by simp only [hf',hg',hh',htf,htg,hth]))
 
-theorem exposed_difference_strictly_separates
-    {E : Type*} [AddCommGroup E] [Module ℝ E]
-    (A : Set E) (a b : E) (q : E →ₗ[ℝ] ℝ) (c : ℝ)
-    (hab : q (a-b)=c)
-    (hstrict : ∀ x y, x∈A → y∈A → x-y≠a-b → q (x-y)<c)
-    (ha : a∈A) (hb : b∈A) :
-    ∀ z∈A, z≠a → z≠b → q b<q z ∧ q z<q a := by
-  intro z hz hza hzb
-  have h₁ : a-z≠a-b := by
-    intro hh
-    exact hzb (sub_right_inj.mp hh)
-  have h₂ : z-b≠a-b := by
-    intro hh
-    exact hza (sub_left_inj.mp hh)
-  have H₁ := hstrict a z ha hz h₁
-  have H₂ := hstrict z b hz hb h₂
-  simp only [map_sub] at hab H₁ H₂
-  exact ⟨by linarith, by linarith⟩
-
-theorem strict_support_max_is_extreme
-    {E : Type*} [AddCommGroup E] [Module ℝ E]
-    (A : Set E) (t : E) (p : E →ₗ[ℝ] ℝ)
-    (hle : ∀ x∈A, p x≤p t)
-    (hstrict : ∀ x∈A, x≠t → p x<p t)
-    {x y : E} (hx : x∈A) (hy : y∈A) {α : ℝ}
-    (ha : 0<α) (ha' : α<1)
-    (ht : t=α • x+(1-α) • y) : x=t ∧ y=t := by
-  have hh : p t=α*p x+(1-α)*p y := by
-    have H := congrArg p ht
-    simpa only [map_add,map_smul,smul_eq_mul] using H
-  have hu := mul_nonneg (sub_nonneg.mpr ha'.le) (sub_nonneg.mpr (hle y hy))
-  have hv := mul_nonneg ha.le (sub_nonneg.mpr (hle x hx))
-  constructor
-  · by_contra H
-    have hz := mul_pos ha (sub_pos.mpr (hstrict x hx H))
-    nlinarith only [hh,hu,hz]
-  · by_contra H
-    have hz := mul_pos (sub_pos.mpr ha') (sub_pos.mpr (hstrict y hy H))
-    nlinarith only [hh,hv,hz]
-
-
 theorem face_pair_independent_makes_three_supports_independent
     {E : Type*} [AddCommGroup E] [Module ℝ E]
     (t : E) (f g h : E →ₗ[ℝ] ℝ)
@@ -2046,82 +1993,6 @@ theorem cross_support_quotient_certificate
   simp only [map_sub] at hyx ⊢
   linarith
 
-
-/-- Edgewise cross-offset witnesses at the marked apex provide precisely
-the separate supports needed by the oblique and horizontal arguments. -/
-theorem bipyramid_quotient_support_from_cross_offsets
-    {E : Type*} [AddCommGroup E] [Module ℝ E]
-    (P : Fin 3 → E) (e : E) (x y : E)
-    (A : Set E) (hx : x∈A) (hy : y∈A)
-    (B : Fin 4 → Set E) (bn : ∀ i, (B i).Nonempty)
-    (T : Fin 4 → E) (Te : T 0=e) (TP : ∀ i : Fin 3, T i.succ=P i)
-    (W : Set E)
-    (eW : e∈W) (pW : ∀ j, P j∈W) (diffW : ∀ i j, P i-P j∈W)
-    (cert : ∀ i a, a∈A → ∀ b∈B i, ∃ f : E →ₗ[ℝ] ℝ,
-      f (T i)=1 ∧ (∀ w∈W, |f w|≤1) ∧
-      ∀ a'∈A, ∀ b'∈B i, f ((a'-b')-(a-b))≤0) :
-    (∃ g : E →ₗ[ℝ] ℝ, g e=1 ∧ g (y-x)=0 ∧ ∀ j, g (P j)≤1) ∧
-    (∀ i, ∃ f : E →ₗ[ℝ] ℝ, f (P i)=1 ∧ f (y-x)=0 ∧ f e≤1 ∧
-      (∀ j, f (P i-P j)≤1) ∧ ∀ j, f (P j)≤1) := by
-  have edge (i : Fin 4) : ∃ f : E →ₗ[ℝ] ℝ,
-      f (T i)=1 ∧ f (y-x)=0 ∧ ∀ w∈W, |f w|≤1 := by
-    obtain ⟨b,hb⟩ := bn i
-    obtain ⟨f,ft,fW,fmax⟩ := cert i x hx b hb
-    obtain ⟨g,gt,gW,gmax⟩ := cert i y hy b hb
-    have H₁ := fmax y hy b hb
-    have H₂ := gmax x hx b hb
-    rw [sub_sub_sub_cancel_right] at H₁ H₂
-    exact cross_support_quotient_certificate (T i) x y W f g ft gt H₁ H₂ fW gW
-  constructor
-  · obtain ⟨f,ft,fv,F⟩ := edge 0
-    rw [Te] at ft
-    exact ⟨f,ft,fv,fun j => (le_abs_self _).trans (F _ (pW j))⟩
-  · intro i
-    obtain ⟨f,ft,fv,F⟩ := edge i.succ
-    rw [TP] at ft
-    exact ⟨f,ft,fv,(le_abs_self _).trans (F _ eW),
-      fun j => (le_abs_self _).trans (F _ (diffW i j)),
-      fun j => (le_abs_self _).trans (F _ (pW j))⟩
-
-#print axioms bipyramid_quotient_support_from_cross_offsets
-
-/-- The actual oriented cross offset is other-minus-marked. Swapping
-the two witnesses gives the annihilator with the correct orientation. -/
-theorem bipyramid_strong_quotient_from_other_minus_marked
-    {E : Type*} [AddCommGroup E] [Module ℝ E]
-    (P : Fin 3 → E) (e : E) (x y : E)
-    (A : Set E) (hx : x∈A) (hy : y∈A)
-    (B : Fin 4 → Set E) (bn : ∀ i, (B i).Nonempty)
-    (T : Fin 4 → E) (Te : T 0=e) (TP : ∀ i : Fin 3, T i.succ=P i)
-    (W : Set E)
-    (eW : e∈W) (pW : ∀ j, P j∈W) (diffW : ∀ i j, P i-P j∈W)
-    (ediffW : ∀ i, e-P i∈W)
-    (cert : ∀ i a, a∈A → ∀ b∈B i, ∃ f : E →ₗ[ℝ] ℝ,
-      f (T i)=1 ∧ (∀ w∈W, |f w|≤1) ∧
-      ∀ a'∈A, ∀ b'∈B i, f ((b'-a')-(b-a))≤0) :
-    (∃ g : E →ₗ[ℝ] ℝ, g e=1 ∧ g (y-x)=0 ∧ ∀ j, g (P j)≤1) ∧
-    (∀ i, ∃ f : E →ₗ[ℝ] ℝ, f (P i)=1 ∧ f (y-x)=0 ∧ f e≤1 ∧
-      (∀ j, f (P i-P j)≤1) ∧ ∀ j, f (e-P j)≤1) := by
-  have edge (i : Fin 4) : ∃ f : E →ₗ[ℝ] ℝ,
-      f (T i)=1 ∧ f (y-x)=0 ∧ ∀ w∈W, |f w|≤1 := by
-    obtain ⟨b,hb⟩ := bn i
-    obtain ⟨f,ft,fW,fmax⟩ := cert i y hy b hb
-    obtain ⟨g,gt,gW,gmax⟩ := cert i x hx b hb
-    have H₁ := fmax x hx b hb
-    have H₂ := gmax y hy b hb
-    rw [show (b-x)-(b-y)=y-x by abel] at H₁
-    rw [show (b-y)-(b-x)=x-y by abel] at H₂
-    exact cross_support_quotient_certificate (T i) x y W f g ft gt H₁ H₂ fW gW
-  constructor
-  · obtain ⟨f,ft,fv,F⟩ := edge 0
-    exact ⟨f,Te ▸ ft,fv,fun j => (le_abs_self _).trans (F _ (pW j))⟩
-  · intro i
-    obtain ⟨f,ft,fv,F⟩ := edge i.succ
-    exact ⟨f,TP i ▸ ft,fv,(le_abs_self _).trans (F _ eW),
-      fun j => (le_abs_self _).trans (F _ (diffW i j)),
-      fun j => (le_abs_self _).trans (F _ (ediffW j))⟩
-
-#print axioms bipyramid_strong_quotient_from_other_minus_marked
 
 /-- Crown a fixed five-class limit with the cross-offset witness system.
 There is no assumed individual apex support or exposed direction. -/
@@ -2842,74 +2713,6 @@ theorem witnessed_norm_core
   letI : Module ℝ E := s₀.toModule
   exact NormedSpace.ofCore h
 
-theorem witnessedGroup_realizes
-    {E J : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (F : Finset J) (f : J → E →ₗ[ℝ] ℝ) (x : E)
-    (hx : ‖x‖≤1) (hf : ∀ j ∈ F, |f j x|≤1)
-    {i : J} (hi : i∈F) (hw : f i x=1) :
-    letI : NormedAddCommGroup E := witnessedGroup F f
-    ‖x‖=1 :=
-  witnessedSeminorm_eq_one F f x hx hf hi hw
-
-
-theorem realized_norming_functional
-    {E J : Type*} [g₀ : NormedAddCommGroup E] [s₀ : NormedSpace ℝ E]
-    (F : Finset J) (f : J → E →ₗ[ℝ] ℝ) (x : E)
-    (hx : ‖x‖≤1) (hf : ∀ j ∈ F, |f j x|≤1)
-    {i : J} (hi : i∈F) (hw : f i x=1) :
-    letI : NormedAddCommGroup E := witnessedGroup F f
-    letI : NormedSpace ℝ E := @witnessedSpace E J g₀ s₀ F f
-    ∃ g : E →L[ℝ] ℝ, (∀ z, g z=f i z) ∧ ‖g‖=1 ∧ ‖x‖=1 := by
-  have hdom (z : E) := witness_le_witnessedSeminorm F f z hi
-  have hunit := witnessedGroup_realizes F f x hx hf hi hw
-  let ns := @witnessedSpace E J g₀ s₀ F f
-  let _ : NormedAddCommGroup E := @witnessedGroup E J g₀ s₀ F f
-  let _ : NormedSpace ℝ E := ns
-  have hb (z : E) : ‖f i z‖ ≤ 1 * ‖z‖ := by
-    rw [Real.norm_eq_abs,one_mul]
-    exact hdom z
-  let g : E →L[ℝ] ℝ := (f i).mkContinuous 1 hb
-  have hle : ‖g‖ ≤ 1 := (f i).mkContinuous_norm_le zero_le_one hb
-  have hlower := g.le_opNorm x
-  change ‖f i x‖≤‖g‖*‖x‖ at hlower
-  rw [hw,norm_one,hunit,mul_one] at hlower
-  exact ⟨g,fun _ => rfl,le_antisymm hle hlower,hunit⟩
-
-
-/-- Build a norm realizing an arbitrary finite list of prescribed unit vectors,
-without assuming they fit inside the reference unit ball. -/
-theorem finite_witnesses_realize_unit_vectors
-    {E J : Type*} [g₀ : NormedAddCommGroup E] [s₀ : NormedSpace ℝ E]
-    [Fintype J] (x : J → E) (f : J → E →ₗ[ℝ] ℝ)
-    (bound : ∀ i j, |f i (x j)|≤1) (sat : ∀ j, f j (x j)=1) :
-    let M : ℝ := 1+∑ j, ‖x j‖
-    let F : J → E →ₗ[ℝ] ℝ := fun i => M • f i
-    let z : J → E := fun j => M⁻¹ • x j
-    letI : NormedAddCommGroup E := @witnessedGroup E J g₀ s₀ Finset.univ F
-    ∀ j, ‖z j‖=1 := by
-  classical
-  let M : ℝ := 1+∑ j, ‖x j‖
-  have Mp : 0<M := by
-    dsimp [M]
-    have H : 0≤∑ j, ‖x j‖ := Finset.sum_nonneg (fun j _ => norm_nonneg _)
-    linarith
-  have bM (j : J) : ‖x j‖≤M := by
-    have H := Finset.single_le_sum (fun i _ => norm_nonneg (x i)) (Finset.mem_univ j)
-    dsimp [M]; linarith
-  let F : J → E →ₗ[ℝ] ℝ := fun i => M • f i
-  let T : E →ₗ[ℝ] E := M⁻¹ • LinearMap.id
-  have eq (i j : J) : F i (T (x j)) = f i (x j) := by
-    change M*f i (M⁻¹ • x j)=f i (x j)
-    rw [map_smul,smul_eq_mul,←mul_assoc,mul_inv_cancel₀ Mp.ne',one_mul]
-  have nb (j : J) : ‖T (x j)‖≤1 := by
-    change ‖M⁻¹ • x j‖≤1
-    rw [norm_smul,Real.norm_eq_abs,abs_of_pos (inv_pos.mpr Mp),←div_eq_inv_mul]
-    exact (div_le_one Mp).mpr (bM j)
-  change ∀ j, @norm E (@witnessedGroup E J g₀ s₀ Finset.univ F).toNorm (T (x j))=1
-  intro j
-  exact @witnessedGroup_realizes E J g₀ s₀ Finset.univ F (T (x j)) (nb j)
-    (fun i _ => by rw [eq]; exact bound i j) j (Finset.mem_univ j) (by rw [eq,sat])
-
 abbrev FiveLongIndex := {p : Fin 5 × Fin 5 // p.1≠p.2}
 abbrev FiveShortIndex (I : Fin 5 → Type*) :=
     Σ i : Fin 5, {p : I i × I i // p.1≠p.2}
@@ -3022,27 +2825,6 @@ theorem pairing_tendsto {I N : Type*} [Fintype I]
   unfold pairing
   exact tendsto_finsetSum Finset.univ (fun i _ => (hf i).mul (hx i))
 
-theorem support_limit {I N : Type*} [Fintype I]
-    {L : Filter N} [NeBot L] {fs ts us vs : N → I → ℝ} {r : N → ℝ}
-    {f t u v : I → ℝ}
-    (hf : ∀ i, Tendsto (fun n => fs n i) L (𝓝 (f i)))
-    (ht : ∀ i, Tendsto (fun n => ts n i) L (𝓝 (t i)))
-    (hu : ∀ i, Tendsto (fun n => us n i) L (𝓝 (u i)))
-    (hv : ∀ i, Tendsto (fun n => vs n i) L (𝓝 (v i)))
-    (hr : Tendsto r L (𝓝 0))
-    (hn : ∀ᶠ n in L, pairing (fs n) (ts n)+r n*pairing (fs n) (us n)=1)
-    (ho : ∀ᶠ n in L, pairing (fs n) (vs n) ≤ pairing (fs n) (us n)) :
-    pairing f t=1 ∧ pairing f v≤pairing f u := by
-  have hT := pairing_tendsto hf ht
-  have hU := pairing_tendsto hf hu
-  have hV := pairing_tendsto hf hv
-  have ht' : Tendsto (fun n => pairing (fs n) (ts n)+r n*pairing (fs n) (us n))
-      L (𝓝 (pairing f t)) := by
-    simpa only [zero_mul,add_zero] using hT.add (hr.mul hU)
-  have hconst : Tendsto (fun n => pairing (fs n) (ts n)+r n*pairing (fs n) (us n))
-      L (𝓝 (1:ℝ)) := (tendsto_congr' hn).2 tendsto_const_nhds
-  exact ⟨tendsto_nhds_unique ht' hconst, le_of_tendsto_of_tendsto hV hU ho⟩
-
 theorem finite_coordinate_subsequence {I : Type*} [Finite I]
     (xs : ℕ → I → ℝ) (lo hi : I → ℝ)
     (hb : ∀ n i, xs n i ∈ Set.Icc (lo i) (hi i)) :
@@ -3066,30 +2848,6 @@ theorem pairing_of_linear_single (f : (Fin 3 → ℝ) →ₗ[ℝ] ℝ) (x : Fin 
   apply Finset.sum_congr rfl
   intro i hi
   rw [map_smul,smul_eq_mul,mul_comm]
-
-theorem endpoint_support_coefficients
-    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (T : (Fin 3 → ℝ) →ₗ[ℝ] E) (haxis : ∀ i : Fin 3, ‖T (Pi.single i 1)‖ ≤ 1)
-    (ts us vs : Fin 3 → ℝ) {r : ℝ} (hr : 0<r)
-    (hn : ‖T (ts+r • us)‖ = 1) (hm : ‖T (ts+r • vs)‖ ≤ 1) :
-    ∃ f : Fin 3 → ℝ, (∀ i, |f i|≤1) ∧
-      pairing f ts + r*pairing f us = 1 ∧ pairing f vs≤pairing f us := by
-  obtain ⟨g,hg,hng⟩ := exists_dual_vector'' ℝ (T (ts+r • us))
-  let G := g.toLinearMap.comp T
-  let f := fun i => G (Pi.single i 1)
-  have hpair (x : Fin 3 → ℝ) : pairing f x = g (T x) := pairing_of_linear_single G x
-  have hnorm (x : Fin 3 → ℝ) : |g (T x)| ≤ ‖T x‖ := by
-    rw [←Real.norm_eq_abs]
-    exact (g.le_opNorm (T x)).trans (by simpa only [one_mul] using mul_le_mul_of_nonneg_right hg (norm_nonneg (T x)))
-  refine ⟨f,fun i => (hnorm _).trans (haxis i), ?_, ?_⟩
-  · rw [hpair,hpair,←smul_eq_mul,←map_smul,←map_add,←map_smul,←map_add,hng,hn]
-    norm_num
-  · have h2 := (le_abs_self _).trans ((hnorm (ts+r • vs)).trans hm)
-    rw [hn] at hng
-    norm_num at hng
-    simp only [map_add,map_smul,smul_eq_mul] at h2 hng
-    rw [hpair,hpair]
-    exact le_of_mul_le_mul_left (by linarith [hng,h2] : r * g (T vs) ≤ r * g (T us)) hr
 
 theorem finite_unit_directions_extract_supports
     {J : Type*} [Fintype J]
@@ -3347,35 +3105,6 @@ theorem bounded_basis_for_finite_vectors
       simp [s,colMatrix]
     · simp [s,colMatrix,Matrix.updateCol_ne h, Function.update_of_ne h]
   simpa only [hs] using hm s (Finset.mem_univ _)
-
-
-theorem support_coordinates_of_linearMap
-    {I : Type*} [Fintype I] (M : Matrix I I ℝ)
-    (f : (I → ℝ) →ₗ[ℝ] ℝ) (x : I → ℝ) :
-    f (M *ᵥ x)=∑ i, x i * f (fun j => M j i) := by
-  rw [Matrix.mulVec_eq_sum, map_sum]
-  apply Finset.sum_congr rfl
-  intro i _
-  have hi : Mᵀ i = (fun j => M j i) := rfl
-  simp only [op_smul_eq_smul, map_smul, smul_eq_mul, hi]
-
-theorem bounded_coordinates_with_supports
-    {I : Type*} [Fintype I] [DecidableEq I]
-    (D : Finset (I → ℝ)) (B : Matrix I I ℝ)
-    (hB : B.det ≠ 0) (hcol : ∀ j, (fun i => B i j) ∈ D) :
-    ∃ C : {v : I → ℝ // v ∈ D} → I → ℝ,
-      ∃ F : ((I → ℝ) →ₗ[ℝ] ℝ) → I → ℝ,
-      (∀ v i, |C v i|≤1) ∧
-      (∀ f, (∀ v ∈ D, |f v|≤1) → ∀ i, |F f i|≤1) ∧
-      (∀ f v, f v.val = ∑ i, C v i * F f i) := by
-  classical
-  obtain ⟨M,_,hMc,hM⟩ := bounded_basis_for_finite_vectors D B hB hcol
-  have hc (v : {v : I → ℝ // v ∈ D}) := hM v.val v.property
-  choose C hCv hC using hc
-  refine ⟨C,(fun f i => f (fun j => M j i)),hC, ?_, ?_⟩
-  · exact fun f hf i => hf _ (hMc i)
-  · intro f v
-    rw [← hCv v, support_coordinates_of_linearMap]
 
 
 theorem initial_basis_from_full_span
