@@ -184,4 +184,7 @@ Mixed ten complete (author argument, backup a83dc6b39): the remaining multigroup
 
 Mixed eleven (author argument and exact rational replay, backup 7f35266ad): all mixed eleven-edge partner profiles are excluded at a generic point of a purely auxiliary rank-one divisor. The connected two-group K4 case is incompatible with the shared-coordinate second moment for every one of 50 possible signed normal patterns, checked by exact rational evaluation on the mass-quadric parametrization. The larger depth paths are excluded by label counts, strict stronger-pole comparisons and triangle magnitude identities. Remaining partners: pure ordinary K5/K6 or mixed at least twelve. The first two-group mixed twelve profile to check is ordinary six plus all six auxiliaries. No complete all-positive-mass proof or independent review; Draft #526 unchanged.
 
+
+Two-group mixed twelve (author argument and exact finite-field replays, backups 890b8d06e and 55af51dff): the ordinary K4 and two-triangle auxiliary-six possibilities are excluded over a purely auxiliary mass divisor. The split replay checks 144 two-shared-row normal assignments, plus 132 three-shared-row nonidentity witnesses and 12 symbolic boundaries; the connected replay checks 48 finite-field rank witnesses and two symbolic collisions. Of the connected three-group paths only O3--A3--O6 and O3--A6--O3 remain. Disconnected/longer mixed-twelve paths, larger mixtures, and pure ordinary K5/K6 are open. No independent review or all-mass finiteness claim, and Draft #526 unchanged.
+
 Status: open
