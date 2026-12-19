@@ -56,6 +56,16 @@ Significance caveat for a future PR: the result settles the d >= 4 case only for
 - Polynomial-in-sqrt(lambda) versions of this certificate are contained in word-SOS and are infeasible (see below). Piecewise power features (exponents in (1/4)Z within [-1,2], separately on a<m and a>m) are infeasible even for the known Lieb–Thirring case tr A^3B^3 >= tr(AB)^3. A general proof needs a non-algebraic kernel, e.g. min/max (Brownian-type) or Cauchy-type pieces.
 - Next step: find an explicit PSD kernel solving the per-triple equation for all triples. That would prove E_{3,3}, hence L_{3,3}, in all dimensions (Hägele remark (iii)).
 
+## Extension to E_{n,3} (numerical; the open (4,3) case included)
+The certificate argument applies verbatim to E_{n,3}. Take the kernel K(x,y,z) = avg_g x^{g1} y^{g2} z^{g3} - (xyz)^{n/3} over compositions g of n into three parts, with x, y, z eigenvalues of A. For A with at most three distinct eigenvalues, E_{n,3} in every dimension follows from three scalar conditions:
+- 3S(a,a,m) >= 0;
+- 3S(x,y,z) >= 0;
+- 3S(x,y,z) <= sum_m sqrt(3S(o1,o1,m) 3S(o2,o2,m)).
+All three hold on 4e4 random triples for each n = 1..9 (minimum margin about 0, i.e. at roundoff). An analytic proof is still needed for n != 3; for n = 3 it is the bound Phi >= 2x above.
+
+## Artifacts
+Scripts (symbolic identity checks, certificate check, per-spectrum and grid SDPs) are on fork branch refined-bmv-33-three-cycle under experiments/refined-bmv-lower-bound/. Nothing there is formalized.
+
 ## Identities found (all verified)
 - V + 2E - 3C = Q + 4R, where Z = [A,B], Q = tr(Z^*AZB) = ||A^{1/2} Z B^{1/2}||_2^2 = V + C - 2E, R = E - C. Hence E_{3,3} <=> 2(V - C) >= Q.
 - With S = A^{1/2}, W = [S,[S,B]] (Hermitian):
