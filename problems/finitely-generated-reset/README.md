@@ -638,3 +638,10 @@ In an explicit finitely generated binary family with carrier ranks (AB,ABA,BAB)=
 **Argument and exact local enumeration, not Lean or independent review.** An aligned stabilized pure flank needs only one extra letter if its gap maps have rank one. More generally, failure of both short completions of an exact reverse-four-run diagnostic produces a rank-two pair on two stabilized rays, even if its original two links have rank one. The rigid flags force the same determinant obstruction on the rays. A flexible endpoint digit also excludes a survivor directly. With one-dimensional state slack and small split post-switch support, exact geometry excludes both central-shift ray pairs; for a fixed central switch it excludes equal-column pairs, leaving only a possible shifted right secondary margin.
 
 Parked; no PR. Larger split supports have explicit compatible local survivors; shorter-delay, two-run, and the noted right-secondary branches remain. The arbitrary DFA bound is unchanged.
+
+
+## The right shifted ray closes unless its secondary direction persists
+
+**Argument and exact local enumeration, not Lean or independent review.** In the smaller split supports, the remaining central-fixed, right-secondary reverse-four-run case also closes when the shifted right column is constant. The two possible boundary columns force two opposite rank-two ray pairs, yet the four-map stable-cap check is empty. If the secondary direction persists at the last shifted middle B exponent, the high and low exits differ and this argument no longer applies.
+
+Parked; no PR. The original DFA and the remaining two-run, shorter-delay, and larger-support cases are unchanged.
