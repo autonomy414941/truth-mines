@@ -134,52 +134,35 @@ and SQ growth N/2 just established; for T use the
 G growth N, fixed A radius, and diverging ST;
 for F use the fixed A,G links and diverging FS.
 
-The following quantified form of the isolated triangle
-calculation now yields the contradiction. Parameterize
-orders by h=r_FQ and place the strong column first.
-Off-column differences in that strong column are
-units and have pairwise distinct limits. Set Z to the
-strong displacement Q-F, r to (T-F)/Z in this
-column, tau=r_FT/h and eta=r_QT/h. The second column
-displacements then equal h^2/Z and h^2*tau^2/(r*Z).
-The squared eta metric is (r-1)*(tau^2/r-1).
-Each internal strong row, multiplied by h^3, is
-O(h^(3-N/k)). Its leading equation forces the unit
-ratios to have the collinear-resonance limits R, tau0,
-eta0 with tau0^2=R^2, eta0^2=(R-1)^2; this is the
-finite triangle force comparison (both force orders
-dominate their external order in the strong column,
-and the weak leading ratios can also be obtained
-from strong compatibility at the stationary limit;
-see the justification below). With r=R*v^3 and v→1,
-the first strong row gives tau=tau0*v+O(h^(3-N/k)).
-Squaring the second and substituting gives
-    (R*v^3-1)*(R/v-1)^3 = (R-1)^4+O(h^(3-N/k)).
-Its first derivative at v=1 is zero and its relative
-second derivative is -12*R/(R-1)^2≠0. Thus the
-ratios differ from their limits by
-O(h^((3-N/k)/2)). The individual weak principal
-coefficients vanish by collinearity, giving weak
-internal forces O(h^((1-N/k)/2)), which are
-bounded because k≥N. But at F the weak z force from
-this triangle must match the z centre pole, as all
-other F forces are bounded. Contradiction.
+The remaining boundary and all k>=N are excluded at
+once by the triangle torque identity. Let J_i^z,J_i^w
+denote the internal forces within {F,Q,T}. Their
+mass-weighted sums vanish identically. Their internal
+torque also vanishes identically, so
+    sum_{i=F,Q,T} m_i*(w_i*J_i^z-(z_i-z_F)*J_i^w)=0.
+We have already bounded the external equations and
+centre terms by order N, so both internal columns
+are O(pole_order_N) separately at each of these vertices.
+Divide this torque equation by the z-centre pole.
+All terms with z_i-z_F tend to zero, as does the
+Q term in the first sum since w_Q→0.
 
-### Collinearity justification needed in the quantified step
+At F all exterior forces are bounded, hence
+J_F^z/c_z→1. At G the leading T interaction is the
+only source matching c_z, so by anti-symmetry its
+force on T equals -(m_G/m_T)*c_z to leading order.
+Every other exterior T force is of lower order.
+Thus J_T^z/c_z→1+m_G/m_T. The torque limit now gives
+    m_F*w_F+(m_T+m_G)*w_G=0.
+The fixed real anchor coordinates satisfy z_F=conj(w_F)
+in the chosen direct-isometry gauge. In particular
+w_G is a strictly negative real multiple of w_F.
+But the crossed T limit was (z_F,w_G), so its squared
+fixed pivot radius would be z_F*w_G<0, contrary to
+its positive real fixed radius AT^2. This contradiction
+does not require an estimate of the subleading signed
+triangle forces, including on the boundary k=N.
 
-The source-free strong leading equations alone do not
-in general force collinearity of the two scaled columns.
-Before invoking the quantified step, use the actual
-weak rows at F and T. Their external weak forces have
-growth N at both via the centre and the G strong z force
-at T. If k>N, then these weak external forces are of
-strictly lower growth than the internal weak order k,
-so the weak leading equations at F,T do vanish and
-the collinearity argument applies. If k=N, the weak
-leading equations can instead have nonzero sources,
-and the above quantified step does not yet cover that
-case. Therefore at present the proof reduces any
-type 47 arc to a finite AQ zero with exactly one
-radial pole and the boundary k=N; it does not claim
-full exclusion. The boundary strong triangle and its
-two weak sources must be analyzed separately.
+Therefore AQ cannot have a zero on the complete curve
+and cannot be nonconstant. This excludes the exact
+five-fixed-edge type 47 for arbitrary positive masses.
