@@ -555,6 +555,25 @@ have opposite signs, whereas the auxiliary defects there have the same
 direction (W times a positive mass). They cannot both cancel.
 
 Consequently the mixed with five strongest edges cannot be present at a
-generic point of a vertical mass divisor. At six strongest edges genuine
-mixed depth cycles and other profiles become possible; none of the
-above proves their exclusion.
+generic point of a vertical mass divisor. Six or more strongest edges
+remain, as follows.
+
+### All support sizes: the collapsed depth graph is a union of paths
+
+At any vertex of a simple cycle of length at least four, two successive
+edges of one type would have the same opposite vertex, since their depth
+sums for that type are constant. Therefore every simple cycle of that
+length would alternate ordinary and auxiliary types strictly. This is
+incompatible with summing the edge depth sums with alternating signs:
+one parity contributes only 2 gamma and the other only -gamma. Thus no
+simple cycle of length at least four exists, regardless of support size.
+With parallel edges collapsed there are at most two neighbours at any
+vertex and no cycles, so each component is a path. The depth-sum
+circulation, or leaf stripping on each path, makes the residue sum in
+every parallel group zero, even at columns shared by two types. In
+particular every group has size at least two. This does not split the
+force balance at the finer subclasses of a shared column. At support
+size six the new cases include a path of three size-two groups, or one
+shared column with sizes (2,4), (4,2), or (3,3). The six-label bound
+must be combined with the nonzero subclass defects across consecutive
+groups; the global circulation identities alone cannot give that.
