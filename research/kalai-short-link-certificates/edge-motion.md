@@ -917,3 +917,57 @@ but there are at most three old common neighbors of the
 endpoints and four distinct event third vertices. Therefore
 even the zero combination of those face sets is impossible
 unless it uses no motion square.
+
+The flag --asymmetric-reverse on verify-quartic-local.mjs checks
+the reverse residual using all the known forward four-event
+anchor conditions. To be an odd gap it must have the original
+two distinct centers: the flanking inverse events have the
+same reverse center, their old motion edges are disjoint,
+and the old forward anchor corresponds to the other reverse
+endpoint. An even gap is not an old partner edge, so if it
+is forced by the word to be one of the old motion edges or
+an odd gap edge the word is rejected. This exhaustive
+necessary test leaves 20 instances of five events (with the
+same label normalization as the earlier checker). In each,
+the count of gaps anchored at the light endpoint exceeds
+that of the heavy endpoint by exactly one. In a one-gap
+word the old pair at that gap is a chord of its motion
+pentagon with a unique common neighbor on the pentagon.
+
+As a result the reverse dirty graph J has no cycle component:
+an anchored position on its earlier alternating cycle would
+be light in both incident words (each has one gap), while
+each vertex on such a component must be heavy in exactly one
+word. The tree components of J have bounded size. Indeed
+every leaf has zero anchored gaps, and every bivalent vertex
+where a five-event edge is heavy has local anchor count one
+on both incident five-event edges. This is because the other
+edge is light, bivalence requires equal counts, the heavy
+end has count at most one and the light end at least one.
+Two consecutive such vertices with their intervening edge
+heavy at one, light at the other would give equal counts 1
+at both ends, impossible for a five-event edge.
+
+For a tree with only five-event edges there is exactly one
+vertex with no heavy incidence, the root. The heavy
+incidences point away from it: each nonroot vertex has just
+one incoming incidence, and by the tree structure it is
+the one on the edge from its parent. Thus every arm from
+the root has length one or two; a one-step arm contributes
+one anchored gap at the root and a two-step arm contributes
+two. On a path the root has two arms of the same length,
+giving path length 2 or 4. On a tripod the root is the
+trivalent vertex, and the sum at the root is even (each old
+anchor uses two spokes), so exactly one or three arms have
+length two, giving 4 or 6 edges. Finally a path with a
+single six-event edge has its two endpoints as roots of
+the arms of five-event edges. The arm lengths, and their
+anchor counts where they meet the six-event edge, are in
+{0,1,2}; an absent arm gives zero because that vertex is
+a leaf. Parity on the six-event edge makes the sum of the
+arm lengths even and positive. The path therefore has 3
+or 5 edges. In all cases each connected component of J is
+one of finitely many small trees. This bounds a whole
+component, but not the number of components or whether
+distinct components can be pasted compatibly into a
+pair of spheres.

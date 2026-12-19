@@ -1,7 +1,8 @@
 // Necessary word-level constraints only: no global sphere existence is claimed.
 import assert from 'node:assert/strict';
 const maxDegree = 4;
-const reverseGirth = 4;
+const asymmetric = process.argv.includes('--asymmetric-reverse');
+const reverseGirth = asymmetric ? 3 : 4;
 const match = new Map();
 const witnesses = new Map();
 const key = (a, b) => a < b ? a + ',' + b : b + ',' + a;
@@ -51,7 +52,7 @@ for (const length of [4, 5, 6]) {
       const x = p.find(a => !q.includes(a)), y = q.find(a => !p.includes(a));
       const j = order.indexOf(x);
       order[j] = y;
-      movers.push(j); chronologicalMotion.push(key(x,y));
+      movers.push(j); chronologicalMotion.push([x,y]);
       const id = key(x, y);
       if (motion.has(id)) motion.delete(id); else motion.add(id);
       if (!addEdge(used, x, y)) return;
@@ -72,10 +73,40 @@ for (const length of [4, 5, 6]) {
       if (Array.from({length: nextLabel}, (_, x) => edges.filter(e => e.includes(x)).length)
           .some(degree => degree > maxDegree)) continue;
       const anchored = pairs[0].some(x => pairs.every(e => e.includes(x)));
-      if (length===6 && motion.size===4) {
-        const repeated=chronologicalMotion.find((v,i)=>chronologicalMotion.indexOf(v)!==i);
+      if (asymmetric) {
+        if (anchored || !mask) continue;
+        const anchorIncidence = [0,0], moveCounts = [0,0];
+        let compatible = true;
+        for (let j=0;j<length;++j) {
+          ++moveCounts[centers[j]];
+          if ((mask>>j)&1) {
+            const i=(j+length-1)%length;
+            if (centers[i]!==centers[j] || chronologicalMotion[i].some(x=>chronologicalMotion[j].includes(x))) {
+              compatible=false; break;
+            }
+            ++anchorIncidence[1-centers[j]];
+          } else if (edges.some(e=>key(...e)===key(...pairs[j]))) {
+            compatible=false; break;
+          }
+        }
+        if (!compatible) continue;
+        if (length===5) {
+          const heavy=moveCounts.indexOf(3),light=1-heavy;
+          assert.equal(anchorIncidence[light],anchorIncidence[heavy]+1);
+          if (anchorIncidence.reduce((a,b)=>a+b,0)===1) {
+            const q=pairs[Math.log2(mask)];
+            assert(!chronologicalMotion.some(e=>key(...e)===key(...q)));
+            const common=Array.from({length:nextLabel},(_,x)=>x).filter(x=>
+              chronologicalMotion.some(e=>key(...e)===key(x,q[0])) &&
+              chronologicalMotion.some(e=>key(...e)===key(x,q[1])));
+            assert.equal(common.length,1);
+          }
+        }
+      } else if (length===6 && motion.size===4) {
+        const motionKeys=chronologicalMotion.map(e=>key(...e));
+        const repeated=motionKeys.find((v,i)=>motionKeys.indexOf(v)!==i);
         assert(repeated);
-        assert.equal(new Set(chronologicalMotion.flatMap((v,i)=>v===repeated?[centers[i]]:[])).size,2);
+        assert.equal(new Set(motionKeys.flatMap((v,i)=>v===repeated?[centers[i]]:[])).size,2);
       }
       const shape = [length, motion.size, nextLabel, Number(anchored)].join(',');
       match.set(shape, (match.get(shape) ?? 0) + 1);
@@ -84,5 +115,6 @@ for (const length of [4, 5, 6]) {
   }
   enumerate([[0, 1]], 2, new Set());
 }
-assert.deepEqual(Object.fromEntries(match), {'4,4,5,1': 4, '6,6,7,1': 6, '6,4,6,0': 42});
+if (asymmetric) assert.deepEqual(Object.fromEntries(match), {'5,5,5,0':20, '6,4,6,0':24, '6,6,6,0':30});
+else assert.deepEqual(Object.fromEntries(match), {'4,4,5,1': 4, '6,6,7,1': 6, '6,4,6,0': 42});
 console.log(JSON.stringify({match: Object.fromEntries(match), witnesses: Object.fromEntries(witnesses)}));
