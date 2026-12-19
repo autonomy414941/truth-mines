@@ -629,3 +629,39 @@ trail of distinct tag images of length at most d<g. Summing the
 M vectors over the matching cancels all its tags, contradicting
 their independence by the four-triangle proof (which only
 requires stable tags, a matching, and global anchors).
+
+### Local comparison when both partner graphs have degree at most four
+
+A finite necessary test (not realizability) is replayed by
+verify-quartic-local.mjs. Assume reverse girth at least four.
+There are only swaps. The verifier enumerates every pair word
+with four through six events, and all parities of same-pair tags
+in stationary gaps; equivalently it guesses which stationary gaps
+switch the association of old endpoint and named token. A gap
+with odd count must supply the tagged reverse edge, and the
+association at the end must match the token permutation. It
+checks old endpoint motion counts at most three, and checks
+the necessary reverse edges (all motion edges and the tagged
+gap edges) for absence of triangles and maximum degree four.
+For potential even tags, no reverse edge is required: ignoring
+them only enlarges the checked space. Thus the only surviving
+shapes have (events, motion support, vertices, anchor):
+(4,4,5,yes), (6,6,7,yes), and (6,4,6,no). This gives a fully
+exhaustive finite necessary check, not a proof of consistency
+with full vertex links.
+
+A six-event tainted partner edge saturates both endpoints.
+Two such edges cannot meet: their common wedge would need to
+be used in two different directions as a swap. In the six-event
+four-motion shape, two different events use the same reverse
+motion edge, while all event tags are distinct old partner
+edges. At least one of those two tags is tainted, since stable
+tag images are injective. This tag meets the given six-event
+edge and therefore must be a four-event edge. So every canceled
+six-event motion needs an adjacent anchored four-event motion.
+A four-event motion must have two carrier flips, on opposite
+gaps: adjacent reverse spokes would form a triangle, a single
+odd gap would violate the token parity, and no flip leaves four
+moves at one endpoint. These two reverse spokes are themselves
+tainted. Whether these mutually constrained four- and six-event
+motions can be globally placed is open.
