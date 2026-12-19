@@ -106,9 +106,82 @@ function splitFour(T,old){
   }
   return null;
 }
+function splitRigid(T,old){
+  const fixed=new Set();
+  for(const f of old.F.keys())
+    if(sets(f.split(',').map(Number),2).filter(e=>old.E.get(key(e)).length<=5).length>=2)fixed.add(f);
+  const seen=new Set(),apex=1+Math.max(...T.flat()),maxCut=+process.env.MARKED_RIGID_CUT_LIMIT||6;
+  for(let i=0;i<T.length;i++)if(!seen.has(i)){
+    const q=[i],part=new Set(q);seen.add(i);
+    for(const a of q)for(const [b,f]of old.G[a])
+      if(fixed.has(f)&&!part.has(b)){q.push(b);part.add(b);seen.add(b);}
+    if(q.length<=6||q.length>=T.length-6)continue;
+    const cut=new Set();let fullyFixed=true;
+    for(const a of q)for(const [b,f]of old.G[a]){
+      if(!part.has(b))cut.add(f);else if(!fixed.has(f))fullyFixed=false;
+    }
+    if(!fullyFixed||cut.size<6||cut.size>maxCut||
+       Math.min(q.length,T.length-q.length)<=cut.size)continue;
+    const boundary=[...cut].map(f=>f.split(',').map(Number)), counts=new Map();
+    const verts=new Set(boundary.flat());
+    for(const f of boundary)for(const e of sets(f,2)){
+      const k=key(e);counts.set(k,(counts.get(k)??0)+1);
+    }
+    if(verts.size-counts.size+boundary.length!==2||[...counts.values()].some(n=>n!==2))continue;
+    function connected(rows){
+      if(!rows.size)return false;
+      const q=[rows.keys().next().value],S=new Set(q);
+      for(const a of q)for(const b of rows.get(a))if(!S.has(b)){q.push(b);S.add(b);}
+      return S.size===rows.size;
+    }
+    const skeleton=new Map(),links=new Map();
+    const put=(M,a,b)=>(M.get(a)??M.set(a,new Set()).get(a)).add(b);
+    for(const [e]of counts){
+      const [a,b]=e.split(',').map(Number);
+      put(skeleton,a,b);put(skeleton,b,a);
+    }
+    if(!connected(skeleton))continue;
+    for(const f of boundary)for(const a of f){
+      const [b,c]=f.filter(x=>x!==a),M=links.get(a)??links.set(a,new Map()).get(a);
+      put(M,b,c);put(M,c,b);
+    }
+    if([...links.values()].some(M=>[...M.values()].some(a=>a.size!==2)||!connected(M)))continue;
+    // All labels of a boundary vertex follow through its fixed star in the ball side.
+    if([...verts].some(v=>{
+      const star=q.filter(i=>T[i].includes(v)), good=new Set(star), M=new Map(star.map(i=>[i,new Set()]));
+      for(const i of star)for(const [j,f]of old.G[i])if(good.has(j)&&f.split(',').map(Number).includes(v))put(M,i,j);
+      return !connected(M);
+    }))continue;
+    if(cut.size!==6){
+      // For a larger sphere certify distinct boundary labels via forced
+      // inequivalence in a tetrahedron, or via two different tets/ridges
+      // that would become the same cell if those labels merged.
+      const distinct=new Set();
+      for(const i of q)for(const e of sets(T[i],2))distinct.add(key(e));
+      for(const i of q)for(const [j,f]of old.G[i])if(i<j&&part.has(j)){
+        const S=new Set(f.split(',').map(Number));
+        distinct.add(key([T[i].find(v=>!S.has(v)),T[j].find(v=>!S.has(v))]));
+      }
+      for(const [i,f]of boundary.entries())for(const g of boundary.slice(i+1)){
+        const u=f.filter(x=>!g.includes(x)),v=g.filter(x=>!f.includes(x));
+        if(u.length===1&&v.length===1)distinct.add(key([u[0],v[0]]));
+      }
+      if(!sets([...verts],2).every(e=>distinct.has(key(e))))continue;
+    }
+    const remaining=new Map();
+    for(let a=0;a<T.length;a++)if(!part.has(a))
+      remaining.set(a,new Set(old.G[a].filter(([b])=>!part.has(b)).map(([b])=>b)));
+    if(!connected(remaining))continue;
+    const cap=boundary.map(f=>[...f,apex]);
+    const parts=[T.filter((_,i)=>part.has(i)).concat(cap),T.filter((_,i)=>!part.has(i)).concat(cap)];
+    for(const t of parts)build(t);
+    return {cut:[...cut],parts};
+  }
+  return null;
+}
 const targetH2Zero=process.argv[3]!=='--arbitrary-target';
 const trace=[],leaves=[],pending=[T0];
-let one4=0,two3=0,splits=0;
+let one4=0,two3=0,splits=0,sixSplits=0;
 while(pending.length){
   let T=pending.pop(),stuck=0;
   while(T.length>5){
@@ -119,12 +192,24 @@ while(pending.length){
       assert.equal(U.length,4);
       T=replay(T,old,on,[U],[new Set(sets(U,3).map(key))]);one4++;trace.push({one4:v});continue;
     }
+    if(process.env.MARKED_FORCE_SIX){
+      const forced=splitRigid(T,old);
+      if(forced){
+        sixSplits++;trace.push({sixCut:forced.cut,parts:forced.parts.map(a=>a.length)});
+        pending.push(...forced.parts);T=null;break;
+      }
+    }
     const result=check(T,targetH2Zero);
     if(result.provesUniqueIfH2Zero)break;
     const split=splitFour(T,old);
     if(split){
       splits++;trace.push({fourCut:split.cap,parts:split.parts.map(a=>a.length)});
       pending.push(...split.parts);T=null;break;
+    }
+    const six=splitRigid(T,old);
+    if(six){
+      sixSplits++;trace.push({sixCut:six.cut,parts:six.parts.map(a=>a.length)});
+      pending.push(...six.parts);T=null;break;
     }
     if(!targetH2Zero){stuck=result.rounds.at(-1).rank;break;}
     const counts=new Map();
@@ -150,5 +235,5 @@ const rank=Math.max(0,...leaves.map(l=>l.stuck));
 if(process.env.MARKED_OUT)for(const [i,{T}]of leaves.entries())
   fs.writeFileSync(process.env.MARKED_OUT+(i?'.'+i:''),T.map(t=>t.join(' ')).join('\n')+'\n');
 console.log(JSON.stringify({initial:T0.length,facets:leaves.reduce((s,l)=>s+l.T.length,0),
-  one4,two3,splits,targetH2Zero,rank,leaves:leaves.map(l=>({facets:l.T.length,rank:l.stuck})),trace}));
+  one4,two3,splits,sixSplits,targetH2Zero,rank,leaves:leaves.map(l=>({facets:l.T.length,rank:l.stuck})),trace}));
 if(rank)process.exitCode=2;
