@@ -5,13 +5,81 @@ Status: open
 ## Problem
 For positive definite A = e^H, B = e^K and integers n, m >= 0, let A_{n,m}(A,B) be the average of tr W over all binom(n+m,n) words W with n letters A and m letters B. Conjecture (lower half of OQP 40):
 
-  A_{n,m}(e^H, e^K) >= tr exp(nH + mK).
+  L_{n,m}:  A_{n,m}(e^H, e^K) >= tr exp(nH + mK).
 
 For n = m = 1 this is Golden–Thompson. The upper half, tr(A^n B^m) >= A_{n,m}, is false (Cha–Lee, arXiv:2603.19927; 3x3, n = m = 5).
 
 ## Literature (checked 2026-12-19)
-- Hägele, arXiv:2611.00129 (Oct 2026): L_{n,m} holds for min(n,m) <= 2 in every dimension, for d <= 2 with all n, m, and for d = 3 with n+m <= 7. The method goes through the intermediate inequality E_{n,m}: A_{n,m}(A,B) >= tr (A^{n/m} B)^m, followed by Araki–Lieb–Thirring. Remark (iii) there: (3,3) and (4,3) are open for d >= 4.
-- OQP page and formal-conjectures (OpenQuantumProblems/40) list the lower bound as open.
+- Hägele, arXiv:2611.00129 (Oct 2026): L_{n,m} holds for min(n,m) <= 2 in every dimension, for d <= 2 with all n, m, and for d = 3 with n+m <= 7. The route is the intermediate inequality E_{n,m}: A_{n,m}(A,B) >= tr (A^{n/m} B)^m, followed by Araki–Lieb–Thirring (ALT). E_{n,m} is proved for m <= 2 (eigenbasis path weights are nonnegative), for d <= 2, and for d = 3 at (3,3) and (4,3) by computer-assisted Bernstein certificates. Remark (iii) there: (3,3) and (4,3) are open for d >= 4.
+- The OQP page and the formal-conjectures entry list the lower bound as open. Public Lean target repositories state (3,3), (4,4) and (5,4) as open targets without proofs.
 
-## Work in progress (w-5, 2026-12-19)
-See below; claimed for this turn.
+## Notation for (3,3)
+V = tr A^3B^3, E = Re tr A^2BAB^2, C = tr (AB)^3.
+A_{3,3} = (3V + 6E + C)/10, so E_{3,3} <=> V + 2E - 3C >= 0. ALT then gives L_{3,3} (tr (e^H e^K)^3 >= tr e^{3H+3K}).
+
+## New result (paper proof, not formalized): E_{3,3} and L_{3,3} when A or B has at most three distinct eigenvalues, in every dimension
+
+Theorem. Let A, B >= 0 be d x d (any d), and suppose A has at most three distinct eigenvalues. Then tr A^3B^3 + 2 Re tr A^2BAB^2 >= 3 tr (AB)^3. The expression is symmetric in A and B, so the same holds when B has at most three distinct eigenvalues. Consequently L_{3,3} holds whenever H or K has at most three distinct eigenvalues, in every dimension. This contains Hägele's d = 3 case of (3,3) with a short human proof, and is new for every d >= 4.
+
+Proof.
+1. Three-cycle form. Write A = sum_i l_i P_i (spectral projections). Every term is a sum over index triples of a kernel times t_{ijk} = tr(P_i B P_j B P_k B):
+   V + 2E - 3C = Re sum_{ijk} K(l_i,l_j,l_k) t_{ijk}, with K(x,y,z) = x^3 + 2x^2y - 3xyz.
+   Only the S_3-symmetrisation S of K matters (cyclic rotation leaves t fixed, reversal conjugates it). Explicitly
+   3S(x,y,z) = x^3+y^3+z^3 + sum_sym x^2y - 9xyz,   and   3S(a,a,m) = (a-m)^2 (m+4a).
+2. Certificate cone. For each "middle" index k let G^(k) be a real PSD matrix indexed by the other eigenvalue indices. Then
+   sum_{i,j} G^(k)_{ij} Re t_{ikj} >= 0,
+   because t_{ikj} = tr(X_j^* X_i) with X_i = B^{1/2} P_i B P_k (a Gram form). So V + 2E - 3C >= 0 follows from any such family with
+   (a) G^(k)_{ii} = 3S(l_i,l_i,l_k) = D_k(l_i)^2, where D_m(a) = |a-m| sqrt(m+4a), and
+   (b) for every triple of distinct indices {i,j,k}: G^(k)_{ij} + G^(i)_{jk} + G^(j)_{ik} = 3S(l_i,l_j,l_k).
+   Coefficient matching: two-equal patterns use (a); distinct triples carry 6S on Re t and the certificate gives 2 times the left side of (b).
+3. Three values x < y < z. Each G^(k) is 2 x 2 with diagonal D^2, and there is one triple equation. Take G^(k) = diag(D) [[1, mu],[mu, 1]] diag(D) with the same mu = 3S(x,y,z) / R, where R = D_x(y)D_x(z) + D_y(x)D_y(z) + D_z(x)D_z(y). This is PSD iff 0 <= mu <= 1:
+   - 3S >= 0 by AM-GM.
+   - 3S <= R: use 3S = (y-x)(z-x)(x+2y+2z) - (y-x)(z-y)(y+2x+2z) + (z-x)(z-y)(z+2x+2y) and sqrt(PQ) - (P+Q)/2 = -(Q-P)^2 / (2(sqrtP+sqrtQ)^2). This gives R - 3S = (y-x)(z-y) Phi with
+     Phi = sqrt((y+4x)(y+4z)) + y + 2x + 2z - 8(z-x)(z-y)/(sqrt(x+4y)+sqrt(x+4z))^2 - 8(z-x)(y-x)/(sqrt(z+4x)+sqrt(z+4y))^2.
+     The first fraction is <= 8z^2/(4z) = 2z and the second is <= 2(y-x)(z-x)/z <= 2y. So Phi >= sqrt((y+4x)(y+4z)) + 2x - y >= 2x >= 0.
+   Two or fewer distinct values need only (a). QED.
+Numerical check: the exact certificate identity V+2E-3C = sum_k sum_{ij} G^(k)_{ij} Re t_{ikj} matched in 2000 random trials (d = 3..10, random multiplicities, random-rank B). The scalar inequality 3S <= R was checked on 4e5 random triples.
+
+Significance caveat for a future PR: the result settles the d >= 4 case only for spectra with <= 3 distinct values (of A or of B). The central obstruction, four or more distinct eigenvalues on both sides, remains. Formalization would need: projections summing to I, trace expansion into 27 terms, the Gram certificate, and the scalar inequality with square roots.
+
+## General case: same certificate, per spectrum (strong numerical evidence)
+- For a fixed spectrum {l_1 < ... < l_p} of A, E_{3,3} holds for ALL B (every dimension and multiplicity) if the finite SDP "(a)+(b) with each G^(k) PSD" is feasible. Writing G^(k) = diag(D) C^(k) diag(D), this asks for correlation matrices C^(k) (unit diagonal) with one linear equation per triple.
+- This SDP was feasible for every random spectrum tested: 60 each for p = 4, 5, 6, 8, including two-cluster spectra spanning e^12.
+- Homogeneous version: kappa(u,v) is a PSD kernel on (0,inf) with G^(m)_{ab} = m (a-m)(b-m) kappa(a/m,b/m). It is feasible on geometric grids with ratio span up to 4e7 (grid 3^k, k <= 16). The false inequality E >= C (Re tr A^2BAB^2 >= tr(AB)^3) becomes infeasible on the same grids, so the test discriminates.
+- Structure of solutions:
+  - kappa(t,t) = 1 + 4t is forced. The polynomial particular solution kappa = 1 + 2u + 2v is not PSD.
+  - The all-ones correlation (rank-one kernel D D^T) overshoots, by R - 3S >= 0 per triple.
+  - A solution exists that is rank-one on pairs below the middle. The correlation for a straddling pair a < m < b then depends only on b. A near-all-ones solution also exists (all entries >= 0.86 on the grid).
+  - Making both extreme middles rank-one is impossible: the forced straddle correlation reaches -1.97.
+  - Uniform-mu per triple fails for p = 4 (about a third of middles not PSD).
+  - A rank-2 kernel cos(Theta(log a/m) - Theta(log b/m)) does not fit (least-squares residual 0.08).
+- Polynomial-in-sqrt(lambda) versions of this certificate are contained in word-SOS and are infeasible (see below). Piecewise power features (exponents in (1/4)Z within [-1,2], separately on a<m and a>m) are infeasible even for the known Lieb–Thirring case tr A^3B^3 >= tr(AB)^3. A general proof needs a non-algebraic kernel, e.g. min/max (Brownian-type) or Cauchy-type pieces.
+- Next step: find an explicit PSD kernel solving the per-triple equation for all triples. That would prove E_{3,3}, hence L_{3,3}, in all dimensions (Hägele remark (iii)).
+
+## Identities found (all verified)
+- V + 2E - 3C = Q + 4R, where Z = [A,B], Q = tr(Z^*AZB) = ||A^{1/2} Z B^{1/2}||_2^2 = V + C - 2E, R = E - C. Hence E_{3,3} <=> 2(V - C) >= Q.
+- With S = A^{1/2}, W = [S,[S,B]] (Hermitian):
+  - V + 2E - 3C = tr(Z A Z^* B) + 4 tr(Z Z^* S B S) + (2/3) tr W^3.
+  - V - C = tr(Z A Z^* B) + 2 tr(Z Z^* S B S) + (1/3) tr W^3.
+  - tr W^3 is indefinite (normalized minimum -0.577). Numerically 2tr(ZZ^*SBS) + tr(W^3)/3 >= -0.001 Q, so E_{3,3} has large slack.
+  - Kernel identity behind this: 3S = sum_m (o1-m)(o2-m)(m + 4 sqrt(o1 o2)) + 2(sx-sy)^2(sy-sz)^2(sz-sx)^2, with s = sqrt.
+- Reduction: E_{3,3} <= [V + 2E >= 3 N1] + [N1 >= M >= C], where N1 = tr A^{3/2} B A^{3/2} B^2 and M = tr (A^{3/2}B^{3/2})^2. N1 >= M is Heinz and M >= C is ALT.
+  - The lemma V + 2E >= 3N1 holds numerically for d <= 8 (min ratio about 0). In the A-eigenbasis it is sum_{ij} h(l_i,l_j) Re(B_ij (B^2)_ji) >= 0 with h(x,y) = (x^{3/2}-y^{3/2})^2/2 + xy(sqrt x - sqrt y)^2.
+  - The (g_i-g_j)^2 part is proved: <[G,B],[G,B^2]> = tr((Y^*Y + YY^*)B) >= 0 for Y = [G,B].
+  - The projection case B = P is proved (pointwise h >= 0 against the positive measure tr(dmu dmu)).
+  - h is not conditionally negative definite. The entrywise and cut-decomposition sufficient conditions fail for d >= 4.
+- E >= M fails slightly: (E - M)/V = -2.7e-5 at d = 6, checked at 40 digits. E >= C also fails: -6e-4 relative.
+
+## Ruled-out routes
+- Trace SOS (words in A^{1/2}, B^{1/2}), with or without localizing terms, is infeasible for E_{3,3}. It is also infeasible for every intermediate lemma above and even for the known Lieb–Thirring tr X^6Y^6 >= tr (X^2Y^2)^3. Laurent-word certificates (exponents up to 3) are infeasible.
+- Jensen/convexity on the simplex fails: s -> Re tr prod A^{s_j}B is not convex, even for s >= 0 (explicit 4x4 counterexample, 60-digit check).
+- Termwise splits fail: E >= C, E >= M, and Re tr(A^{1+x}B^{1-x}A^{1-x}B^{1+x}) >= tr(ABAB) at x = 1/3.
+- Commutator comparison: ||[A^{3/2},B^{3/2}]||_2^2 >= Q holds numerically with ratio about 1.995 (it would give E_{3,3} via ALT), but it is not Cauchy–Schwarz-provable.
+
+## Numerical status of other inequalities
+- L_{n,m} was minimized for (n,m,d) in {(1,2,2), (2,2,2), (3,1,2), (5,5,3), (6,6,3), (7,3,3), (8,8,3), (5,5,4), (4,4,5)}: the minimum is about 0, attained only at commuting pairs.
+- E_{n,m} was minimized for (n,m,d) in {(3,3,3), (3,3,4), (4,3,4), (4,4,3), (5,3,3), (3,4,4), (4,4,4), (5,4,4), (3,4,5), (6,4,3), ...}: no violation.
+- The absorption form A_{n,m} >= tr(e^{nH+K} e^{(m-1)K}) and the doubling form A_{n,m}(A^2,B^2) >= A_{2n,2m}(A,B) show no violation in small cases.
+
+## Log
+- 2026-12-19 (w-5): literature check; numerics; ruled-out routes; three-cycle certificate framework; proof of the <=3-distinct-eigenvalue case; per-spectrum SDP evidence for the general case.
