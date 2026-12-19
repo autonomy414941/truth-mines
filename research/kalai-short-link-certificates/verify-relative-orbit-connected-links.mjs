@@ -8,7 +8,7 @@ import {testedScaffold,nodeCollective,pgraph} from './verify-relative-anchored-c
 const support=['17,25','1,27','9,27','10,27','11,28','12,28','20,28','26,28','22,31','10,32','31,32'];
 const cycles=[{"pair":[1,3],"ts":[15,16,18,21],"e":["15,16","16,18","15,21","18,21"]},{"pair":[4,5],"ts":[13,14,25,34],"e":["13,14","14,25","13,34","25,34"]},{"pair":[2,6],"ts":[12,24,26,37],"e":["12,24","24,26","12,37","26,37"]},{"pair":[1,3],"ts":[15,16,21,22],"e":["15,16","15,21","16,22","21,22"]},{"pair":[4,5],"ts":[14,17,25,33],"e":["14,25","17,25","14,33","17,33"]},{"pair":[2,6],"ts":[11,12,24,38],"e":["11,12","12,24","11,38","24,38"]},{"pair":[1,3],"ts":[16,18,22,39],"e":["16,18","16,22","18,39","22,39"]},{"pair":[4,5],"ts":[13,14,33,34],"e":["13,14","14,33","13,34","33,34"]},{"pair":[2,6],"ts":[11,12,37,38],"e":["11,12","12,37","11,38","37,38"]}];
 const S=testedScaffold(4,2);
-const limit=process.argv.includes("--cap42")?42:process.argv.includes("--cap41")?41:process.argv.includes("--cap40")?40:39;
+const limit=process.argv.includes("--cap43")?43:process.argv.includes("--cap42")?42:process.argv.includes("--cap41")?41:process.argv.includes("--cap40")?40:39;
 const Q=nodeCollective(S,{limit,rad:2,match:true}),M=new Map(Q.edgeMap),Y=addBoundaryGeometry(Q,S.T.length);
 const B=pgraph(new Map(Q.ports),S.T.length).B;
 function active(k){const v=M.get(k);assert(Number.isInteger(v)&&v>0);return v;}
@@ -64,7 +64,7 @@ const f=path.join(d,'result.cnf'),p=path.join(d,'result.drat');
 fs.writeFileSync(f,'p cnf '+Q.vars+' '+Q.cs.length+'\n'+Q.cs.map(z=>z.join(' ')+' 0').join('\n')+'\n');
 const a=spawnSync('cadical',['-q',f,p],{encoding:'utf8',timeout:60000});
 assert.equal(a.status,20,String(a.error??a.stderr));
-const c=spawnSync('drat-trim',[f,p,'-q'],{encoding:'utf8',timeout:30000});
+const c=spawnSync('drat-trim',[f,p,'-q'],{encoding:'utf8',timeout:65000});
 assert.equal(c.status,0);
 assert.match(c.stdout,/VERIFIED/);
 console.log(limit+'-deletion support with marked-link cycle cuts: DRAT verified');

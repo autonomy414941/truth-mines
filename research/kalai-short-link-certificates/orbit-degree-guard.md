@@ -120,3 +120,7 @@ sparse subset rather than passing the dense family to the solver.
 The same 79 cycle clauses also suffice at cap 42 (`--cap42`),
 with a fresh solve and DRAT verification. This only extends the exclusion
 for the same fixed support and radius-two edge pool.
+
+The same sparse certificate form also excludes cap 43 (`--cap43`).
+The fresh proof required a longer checker allowance; DRAT-trim completed
+with VERIFIED rather than relying on the solver's UNSAT exit status.
