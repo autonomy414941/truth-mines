@@ -367,4 +367,7 @@ Author checkpoint 3efc7dfcc: type 693 excludes equality at either attached-satel
 
 Author checkpoint 580dfd8aa, 067a8ae9d: both-double type 693 is excluded by an exact degree-288 determinant norm and its reciprocal gcd, with no positive common root. A double/isolated branch requires a strict fixed-bar inequality by the real hub rows. Mixed and isolated/isolated remain; no independent review or PR change.
 
+
+Author checkpoint 347b1b3a0: all type 693 branches with at least one double pendant collision are excluded. Mixed cases use outward-rounded integer interval replay across 1,746 tested intervals and explicit analytical tails. Only isolated/isolated remains; individual weak-force limits provide additional exterior equations there. Independent review is not complete; no PR change.
+
 Status: open
