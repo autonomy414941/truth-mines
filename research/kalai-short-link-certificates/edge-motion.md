@@ -665,3 +665,62 @@ odd gap would violate the token parity, and no flip leaves four
 moves at one endpoint. These two reverse spokes are themselves
 tainted. Whether these mutually constrained four- and six-event
 motions can be globally placed is open.
+
+### Both partner graphs subquartic and triangle-free
+
+**Argument plus the quartic finite checker above; independent
+review pending.** If each of H,H' has maximum degree at most
+four and is triangle-free, the transports agree.
+
+For a motion with constant anchor z, the event center is the
+old endpoint that moves; the other old endpoint carries z.
+There must be at least two stationary gaps whose end events
+have different centers. Otherwise all moves would occur at one
+old endpoint, exceeding three; and a cyclic binary sequence
+that changes at all changes at least twice. In any such gap
+there is a tag of the old edge, giving the reverse partner
+edge from z to the gap leaf. (It is not merely a possible
+edge: the old carrier of z has changed, so there was an odd
+count of tags in the gap.) At each flanking event, this reverse
+edge is tainted. The old common vertex of its inverse transition
+is precisely the unmoved old endpoint at that event: the target
+z-corner was fixed by the forward swap, and consequently its
+preimage is the fixed member of the inverse pair. The two
+flanking events have different centers and hence different
+unmoved endpoints. Thus the reverse motion of the spoke is
+not anchored. By the symmetric quartic checker, it must have
+six events. The anchored word types have distinct leaves,
+so the two flip gaps give two distinct reverse tainted edges
+with six events, meeting at z. But two six-event tainted
+edges cannot meet, by endpoint saturation and the unique
+shared wedge. This contradiction rules out anchored motions.
+The nonanchored six-event type requires an adjacent four-event
+type by the stable-tag injection already proved. That adjacent
+type is anchored, so it too is impossible.
+
+It remains to handle a comparison with no tainted partner edge.
+At an active old vertex v all moving link edges join a
+partner to a nonpartner, because otherwise the comparison
+would taint a partner edge. Around any nonpartner vertex of
+the moving link graph, the stable tags give a closed trail
+of distinct reverse images, as in the original girth proof.
+Triangle-freeness forces the nonempty trail to have length
+at least four, hence exactly four. Each such nonpartner
+vertex touches all four partners of v. There are at least
+two: with just one, the moving graph would consist of
+bridges. There are at most two by planarity of the spherical
+link (three would contain a K_{3,3}). Thus D_v is K_{4,2}.
+Its two nonpartner vertices are the two apexes that occur in
+the two changed triangles for every tag at v.
+
+Adjacent active vertices have the same pair of apexes, since
+the triangles used by their shared tag must agree. Therefore
+each connected component of H has a common apex x, and x is
+not in the component (the apex at x cannot be x). Every edge
+uv of that component gives the triangle xuv. Hence the component
+embeds as a graph in the spherical link of x. It is finite,
+simple, triangle-free and 4-regular, contradicting the planar
+bound of at most 2n-4 edges for at least three vertices.
+So there are no active vertices, proving equality. The conclusion
+is a restriction on any putative counterexample, not a graph-only
+test that all competing reconstructions meet its hypotheses.
