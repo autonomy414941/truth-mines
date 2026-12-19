@@ -271,4 +271,7 @@ Author continuation (9b6fb7b5d): excluded the always-matched star and 2+2 opposi
 
 Author continuation (c4510eb98): generic connected K4+A5/A6 divisor closure, conditional on inherited strongest-depth classification. The T=0 signed specialization excludes both the balanced three-pair scales and an identically zero ordinary normal entry. Exact rational and Gaussian-rational certificates cover 48 row/shape charts each, including escape in the homogeneous kernel and degree-nine resultant gcd one for bounded weights. Fixed cross-cover distances then exclude the physical curve. K4+A4 as first detector and smaller-dimensional intersections remain open. No independent audit or Ready PR; #526 unchanged.
 
+
+Author continuation (253464386): closed the generic five-label K4+A4 and origin-free O3+A5 detectors, conditional on inherited strongest-depth classification. A zero ordinary normal degenerates to the previously excluded sourced O3+A3 surface or directly contradicts forces; a free sixth mass excludes the two-triangle paths. Exact F_1009 verification covers all 60 assignments for the competing five-label origin-free detector, and the exterior distance obstruction closes each matching type. Standalone two-ordinary-group detectors and lower-dimensional intersections are not covered. No independent audit or Ready PR; #526 unchanged.
+
 Status: open
