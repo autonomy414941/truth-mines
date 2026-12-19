@@ -1,0 +1,18 @@
+queries 227912 candidate classes 21168 1.4s
+solver done states=1060476 114.9s
+all H-v paintable: True
+unrefuted classes 2
+covers checked 0 114.9s
+I?`bfAWF? k=3 CHOOSABLE
+queries 238902 candidate classes 21012 1.4s
+solver done states=1231384 127.0s
+all H-v paintable: True
+unrefuted classes 8
+covers checked 0 127.1s
+I?`amQoM? k=3 CHOOSABLE
+queries 243410 candidate classes 20964 1.4s
+solver done states=1244467 125.8s
+all H-v paintable: True
+unrefuted classes 14
+covers checked 0 125.8s
+ICOedO[X? k=3 CHOOSABLE

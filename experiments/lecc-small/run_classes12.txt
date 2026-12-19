@@ -1,0 +1,142 @@
+# classes_top.py on the 20 non-bipartite connected cubic zero-sum graphs on 12 vertices
+# (PAINT_BUDGET=5000; escalation x30, x1000). Only completed runs are listed.
+
+graph K?ABCN_U?wF?
+all H-v paintable: False 0.1s
+criticality not certified; keeping classes with isolated vertices
+candidate classes 262143 17.2s
+  cover search with 3354 classes: aborted nodes 50001 1069.1s
+  budget x30: 1905 unrefuted 1489.0s
+  cover search with 1905 classes: aborted nodes 50001 1645.2s
+  budget x1000: 152 unrefuted 2873.2s
+solver done states=5759708 queries 322640 2873.2s
+unrefuted classes 152
+covers checked 0 search nodes 221 2873.3s
+K?ABCN_U?wF? k=3 CHOOSABLE
+
+graph K?AEEDcF@oF?
+all H-v paintable: False 0.1s
+criticality not certified; keeping classes with isolated vertices
+candidate classes 262143 16.5s
+  budget x30: 2104 unrefuted 577.1s
+  budget x1000: 96 unrefuted 1566.3s
+solver done states=4205358 queries 322687 1566.3s
+unrefuted classes 96
+covers checked 0 search nodes 57 1566.3s
+K?AEEDcF@oF? k=3 CHOOSABLE
+
+graph K?ABBb_E_wP_
+all H-v paintable: False 0.0s
+criticality not certified; keeping classes with isolated vertices
+candidate classes 262143 16.7s
+  budget x30: 1950 unrefuted 497.0s
+  budget x1000: 151 unrefuted 1745.2s
+solver done states=5578184 queries 328414 1745.3s
+unrefuted classes 151
+covers checked 0 search nodes 166 1745.3s
+K?ABBb_E_wP_ k=3 CHOOSABLE
+
+graph K?ABF@ce?sB_
+all H-v paintable: False 0.0s
+criticality not certified; keeping classes with isolated vertices
+candidate classes 262143 17.2s
+  budget x30: 1769 unrefuted 446.5s
+  budget x1000: 121 unrefuted 1387.9s
+solver done states=4538515 queries 316472 1388.0s
+unrefuted classes 121
+covers checked 0 search nodes 287 1388.0s
+K?ABF@ce?sB_ k=3 CHOOSABLE
+
+graph K?ABB`gc_wP_
+all H-v paintable: False 0.0s
+criticality not certified; keeping classes with isolated vertices
+candidate classes 262143 16.6s
+  budget x30: 1895 unrefuted 489.0s
+  budget x1000: 118 unrefuted 1546.5s
+solver done states=5172103 queries 326778 1546.6s
+unrefuted classes 118
+covers checked 0 search nodes 85 1546.6s
+K?ABB`gc_wP_ k=3 CHOOSABLE
+
+graph K?ABCqWUBGCo
+all H-v paintable: False 0.1s
+criticality not certified; keeping classes with isolated vertices
+candidate classes 262143 16.9s
+  cover search with 2900 classes: aborted nodes 50001 609.0s
+  budget x30: 1898 unrefuted 1033.7s
+  cover search with 1898 classes: aborted nodes 50001 1136.0s
+  budget x1000: 94 unrefuted 1997.0s
+solver done states=3413666 queries 328554 1997.0s
+unrefuted classes 94
+covers checked 0 search nodes 121 1997.0s
+K?ABCqWUBGCo k=3 CHOOSABLE
+
+graph K?ABEagE`gH_
+all H-v paintable: False 0.1s
+criticality not certified; keeping classes with isolated vertices
+candidate classes 262143 16.4s
+  budget x30: 1635 unrefuted 443.5s
+  budget x1000: 102 unrefuted 1403.2s
+solver done states=5258681 queries 318894 1403.2s
+unrefuted classes 102
+covers checked 0 search nodes 287 1403.2s
+K?ABEagE`gH_ k=3 CHOOSABLE
+
+graph K?`@Eb_J?sAo
+all H-v paintable: False 0.1s
+criticality not certified; keeping classes with isolated vertices
+candidate classes 262143 16.8s
+  cover search with 3361 classes: aborted nodes 50001 780.2s
+  budget x30: 1677 unrefuted 1156.0s
+  cover search with 1677 classes: aborted nodes 50001 1256.0s
+  budget x1000: 156 unrefuted 2326.2s
+solver done states=5144129 queries 317532 2326.3s
+unrefuted classes 156
+covers checked 0 search nodes 221 2326.3s
+K?`@Eb_J?sAo k=3 CHOOSABLE
+
+graph K?ABBb_e?[B_
+all H-v paintable: False 0.1s
+criticality not certified; keeping classes with isolated vertices
+candidate classes 262143 16.6s
+  budget x30: 1731 unrefuted 435.5s
+  budget x1000: 135 unrefuted 1491.7s
+solver done states=4968072 queries 311920 1491.8s
+unrefuted classes 135
+covers checked 0 search nodes 57 1491.8s
+K?ABBb_e?[B_ k=3 CHOOSABLE
+
+graph K?AEDDWX@oB_
+all H-v paintable: False 0.0s
+criticality not certified; keeping classes with isolated vertices
+candidate classes 262143 16.6s
+  budget x30: 1785 unrefuted 480.8s
+  budget x1000: 98 unrefuted 1372.7s
+solver done states=4449212 queries 329879 1372.8s
+unrefuted classes 98
+covers checked 0 search nodes 166 1372.8s
+K?AEDDWX@oB_ k=3 CHOOSABLE
+
+graph K?AEEHaM@oB_
+all H-v paintable: False 0.1s
+criticality not certified; keeping classes with isolated vertices
+candidate classes 262143 16.2s
+  budget x30: 1985 unrefuted 518.7s
+  budget x1000: 84 unrefuted 1297.0s
+solver done states=4103347 queries 335244 1297.0s
+unrefuted classes 84
+covers checked 0 search nodes 85 1297.0s
+K?AEEHaM@oB_ k=3 CHOOSABLE
+
+graph K?`CPag[?kGg
+all H-v paintable: False 0.1s
+criticality not certified; keeping classes with isolated vertices
+candidate classes 262143 16.5s
+  cover search with 4246 classes: aborted nodes 50001 665.9s
+  budget x30: 2367 unrefuted 1273.6s
+  cover search with 2367 classes: aborted nodes 50001 1311.8s
+  budget x1000: 173 unrefuted 2820.7s
+solver done states=6573060 queries 341610 2820.8s
+unrefuted classes 173
+covers checked 0 search nodes 221 2820.8s
+K?`CPag[?kGg k=3 CHOOSABLE
