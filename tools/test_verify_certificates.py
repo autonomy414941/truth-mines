@@ -324,7 +324,7 @@ class TestWorkflowHeavyCertificates(unittest.TestCase):
         self.assertIn("tools/verifier-requirements.txt", heavy_block)
         self.assertIn('tools/verify_certificates.py --diff "$BASE_SHA" --tier heavy', heavy_block)
 
-        self.assertIn("needs: [static-checks, lean-verify, heavy-certificates]", gate_block)
+        self.assertIn("needs: [static-checks, lean-foundation, lean-verify, lean-join, heavy-certificates]", gate_block)
         self.assertIn('if [ "$RUN_HEAVY_CERTS" = "true" ]; then', gate_block)
         self.assertIn('if [ "$HEAVY_CERTS_RESULT" != "success" ]; then', gate_block)
 

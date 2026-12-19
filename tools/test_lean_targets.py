@@ -339,7 +339,7 @@ class CommandLineTests(_RepoTestCase):
         )
         self.assertEqual(
             output_path.read_text(encoding="utf-8"),
-            "has_targets=true\nchanged_count=2\ndownstream_count=2\nshard_count=1\nshards=[0]\n",
+            "has_targets=true\nchanged_count=2\ndownstream_count=2\ndag_mode=false\nhas_foundation=false\nshard_count=1\nshards=[0]\n",
         )
         self.assertIn("Lean targets: 2 changed, 2 downstream", stdout.getvalue())
         self.assertIn("downstream TruthMines/Beta (1 module(s))", stdout.getvalue())
@@ -416,6 +416,335 @@ class ShardingTests(_RepoTestCase):
         self.assertEqual(empty_shard.downstream, ())
         self.assertEqual(empty_shard.files, ())
         self.assertEqual(empty_shard.to_json()["all_changed"], ["TruthMines/Core/Shared.lean"])
+
+
+class DagShardingTests(_RepoTestCase):
+    def _assert_dag_invariants(
+        self,
+        graph: dict[str, list[str]],
+        dag: lean_targets.DagSplit,
+        expected_u: set[str],
+    ) -> None:
+        foundation = set(dag.foundation)
+        join = set(dag.join)
+        shard_sets = [set(s) for s in dag.shards]
+        self.assertGreaterEqual(len(shard_sets), 2)
+        for s in shard_sets:
+            self.assertTrue(s)
+        all_nodes = list(dag.foundation) + [p for s in dag.shards for p in s] + list(dag.join)
+        self.assertEqual(len(all_nodes), len(set(all_nodes)))
+        self.assertEqual(set(all_nodes), expected_u)
+
+        stage_of: dict[str, tuple[int, int]] = {}
+        for p in foundation:
+            stage_of[p] = (0, 0)
+        for idx, s in enumerate(shard_sets):
+            for p in s:
+                stage_of[p] = (1, idx)
+        for p in join:
+            stage_of[p] = (2, 0)
+
+        for src in expected_u:
+            src_stage, src_bin = stage_of[src]
+            for mod in graph.get(src, ()):
+                dep = lean_targets.module_path(mod)
+                if dep not in expected_u or dep == src:
+                    continue
+                dep_stage, dep_bin = stage_of[dep]
+                self.assertLessEqual(
+                    dep_stage,
+                    src_stage,
+                    f"cross-stage inversion: {src} (stage {src_stage}) imports {dep} (stage {dep_stage})",
+                )
+                if src_stage == 1 and dep_stage == 1:
+                    self.assertEqual(
+                        dep_bin,
+                        src_bin,
+                        f"cross-shard edge: {src} (shard {src_bin}) imports {dep} (shard {dep_bin})",
+                    )
+
+    def test_heavy_single_package_splits_into_three_stages_and_preserves_chains(self) -> None:
+        base_clean = self.module("TruthMines/Heavy/BaseClean.lean")
+        base_dk = self.module(
+            "TruthMines/Heavy/BaseDk.lean",
+            "TruthMines.Heavy.BaseClean",
+            body="theorem b : True := by decide +kernel\n",
+        )
+        shard_mods: list[str] = []
+        changed = [base_clean, base_dk]
+        for idx in range(24):
+            rel = self.module(
+                f"TruthMines/Heavy/Shard{idx:02d}.lean",
+                "TruthMines.Heavy.BaseDk",
+                body="theorem t1 : True := by decide +kernel\ntheorem t2 : True := by decide +kernel\n",
+            )
+            changed.append(rel)
+            shard_mods.append(f"TruthMines.Heavy.Shard{idx:02d}")
+        c0 = self.module(
+            "TruthMines/Heavy/Chain0.lean",
+            "TruthMines.Heavy.BaseDk",
+            body="theorem c0 : True := by decide +kernel\n",
+        )
+        c1 = self.module(
+            "TruthMines/Heavy/Chain1.lean",
+            "TruthMines.Heavy.Chain0",
+            body="theorem c1 : True := by decide +kernel\n",
+        )
+        c2 = self.module(
+            "TruthMines/Heavy/Chain2.lean",
+            "TruthMines.Heavy.Chain1",
+            body="theorem c2 : True := by decide +kernel\n",
+        )
+        main_file = self.module("TruthMines/Heavy/Main.lean", *shard_mods, "TruthMines.Heavy.Chain2")
+        changed.extend([c0, c1, c2, main_file])
+
+        targets = self.select(changed)
+        graph = lean_targets.local_import_graph(self.root)
+        dag = lean_targets.plan_dag_split(self.root, targets, max_shards=8, graph=graph)
+        self.assertIsNotNone(dag)
+        assert dag is not None
+        self._assert_dag_invariants(graph, dag, set(changed))
+        self.assertIn(base_clean, dag.foundation)
+        self.assertIn(base_dk, dag.foundation)
+        self.assertIn(main_file, dag.join)
+
+        chain_shards = {
+            idx for idx, s in enumerate(dag.shards) if {c0, c1, c2} & set(s)
+        }
+        self.assertEqual(len(chain_shards), 1)
+        shard_with_chain = set(dag.shards[next(iter(chain_shards))])
+        self.assertTrue({c0, c1, c2} <= shard_with_chain)
+
+        f_plan = lean_targets.build_stage_plan(self.root, targets, stage="foundation", shard_count=len(dag.shards))
+        self.assertFalse(f_plan["run_verify"])
+        f_groups = f_plan["build_groups"]
+        assert isinstance(f_groups, list)
+        self.assertEqual(len(f_groups), 2)
+        self.assertEqual(f_groups[0]["decide_kernel_files"], 0)
+        self.assertEqual(f_groups[0]["modules"], ["TruthMines.Heavy.BaseClean"])
+        self.assertGreater(f_groups[1]["decide_kernel_files"], 0)
+        self.assertEqual(f_groups[1]["modules"], ["TruthMines.Heavy.BaseDk"])
+
+    def test_pure_linear_chain_falls_back_to_single_stage(self) -> None:
+        files: list[str] = []
+        for idx in range(40):
+            imports = (f"TruthMines.Chain.L{idx - 1:02d}",) if idx > 0 else ()
+            files.append(
+                self.module(
+                    f"TruthMines/Chain/L{idx:02d}.lean",
+                    *imports,
+                    body="theorem t : True := by decide +kernel\n",
+                )
+            )
+        targets = self.select(files)
+        self.assertIsNone(lean_targets.plan_dag_split(self.root, targets, max_shards=8))
+
+    def test_balanced_multi_package_diff_stays_single_stage(self) -> None:
+        self.module("TruthMines/Core/Shared.lean")
+        for pkg_idx in range(4):
+            pkg = f"Pkg{pkg_idx}"
+            for file_idx in range(12):
+                body = "import TruthMines.Core.Shared\n" + ("-- decide +kernel\n" if file_idx % 2 == 0 else "")
+                self.write(f"TruthMines/{pkg}/F{file_idx}.lean", body)
+        targets = self.select(["TruthMines/Core/Shared.lean"])
+        self.assertIsNone(lean_targets.plan_dag_split(self.root, targets, max_shards=4))
+
+    def test_core_edit_with_heavy_downstream_and_standalone_file_triggers_dag(self) -> None:
+        core = self.module("TruthMines/Core/Shared.lean")
+        base = self.module("TruthMines/Big/Base.lean", "TruthMines.Core.Shared")
+        shard_mods: list[str] = []
+        for idx in range(30):
+            self.module(
+                f"TruthMines/Big/S{idx:02d}.lean",
+                "TruthMines.Big.Base",
+                body="theorem t : True := by decide +kernel\n",
+            )
+            shard_mods.append(f"TruthMines.Big.S{idx:02d}")
+        self.module("TruthMines/Big/Main.lean", *shard_mods)
+        self.module("TruthMines/SmallA/A.lean", "TruthMines.Core.Shared")
+        self.module("TruthMines/SmallB/B.lean", "TruthMines.Core.Shared")
+        standalone = self.module("certificates/demo/Check.lean", "TruthMines.Core.Shared")
+
+        targets = self.select([core, standalone])
+        graph = lean_targets.local_import_graph(self.root)
+        dag = lean_targets.plan_dag_split(self.root, targets, max_shards=8, graph=graph)
+        self.assertIsNotNone(dag)
+        assert dag is not None
+        expected_u = {p for p in targets.files if lean_targets.module_name(p) is not None}
+        self._assert_dag_invariants(graph, dag, expected_u)
+        self.assertIn(core, dag.foundation)
+        self.assertIn(base, dag.foundation)
+
+        join_plan = lean_targets.build_stage_plan(self.root, targets, stage="join", shard_count=len(dag.shards))
+        self.assertTrue(join_plan["run_verify"])
+        self.assertEqual(join_plan["changed"], list(targets.changed))
+        self.assertEqual(join_plan["downstream"], list(targets.downstream))
+        self.assertIn(standalone, join_plan["changed"])
+
+    def test_aggregator_only_edit_over_uncached_dk_shards_triggers_dag(self) -> None:
+        self.module("TruthMines/Core/Shared.lean")
+        self.module("TruthMines/Heavy/Base.lean", "TruthMines.Core.Shared")
+        shard_mods: list[str] = []
+        for idx in range(30):
+            self.module(
+                f"TruthMines/Heavy/S{idx:02d}.lean",
+                "TruthMines.Heavy.Base",
+                body="theorem t : True := by decide +kernel\n",
+            )
+            shard_mods.append(f"TruthMines.Heavy.S{idx:02d}")
+        mid_agg = self.module("TruthMines/Heavy/MidAgg.lean", *shard_mods)
+        main_file = self.module("TruthMines/Heavy/Main.lean", "TruthMines.Heavy.MidAgg")
+
+        targets = self.select([main_file])
+        graph = lean_targets.local_import_graph(self.root)
+        old_threshold = lean_targets.HEAVY_PACKAGE_INTERNAL_THRESHOLD
+        try:
+            lean_targets.HEAVY_PACKAGE_INTERNAL_THRESHOLD = 5
+            cached = lean_targets.cached_modules(graph, root=self.root)
+            self.assertIn("TruthMines/Heavy/Base.lean", cached)
+            self.assertNotIn("TruthMines/Heavy/S00.lean", cached)
+            self.assertNotIn(mid_agg, cached)
+
+            dag = lean_targets.plan_dag_split(self.root, targets, max_shards=8, graph=graph)
+            self.assertIsNotNone(dag)
+            assert dag is not None
+            self.assertIn(mid_agg, dag.join)
+            self.assertIn(main_file, dag.join)
+            join_plan = lean_targets.build_stage_plan(self.root, targets, stage="join", shard_count=len(dag.shards))
+            join_mods = [m for grp in join_plan["build_groups"] for m in grp["modules"]]  # type: ignore[index]
+            self.assertIn("TruthMines.Heavy.MidAgg", join_mods)
+            self.assertIn("TruthMines.Heavy.Main", join_mods)
+        finally:
+            lean_targets.HEAVY_PACKAGE_INTERNAL_THRESHOLD = old_threshold
+
+    def test_empty_foundation_dag_skips_foundation_archive(self) -> None:
+        shard_mods: list[str] = []
+        changed: list[str] = []
+        for idx in range(30):
+            rel = self.module(
+                f"TruthMines/Flat/S{idx:02d}.lean",
+                body="theorem t : True := by decide +kernel\n",
+            )
+            changed.append(rel)
+            shard_mods.append(f"TruthMines.Flat.S{idx:02d}")
+        main_file = self.module("TruthMines/Flat/Main.lean", *shard_mods)
+        changed.append(main_file)
+
+        targets = self.select(changed)
+        dag = lean_targets.plan_dag_split(self.root, targets, max_shards=8)
+        self.assertIsNotNone(dag)
+        assert dag is not None
+        self.assertEqual(dag.foundation, ())
+        self.assertEqual(dag.join, (main_file,))
+
+        shard_plan = lean_targets.build_stage_plan(
+            self.root, targets, stage="shard", shard_index=0, shard_count=len(dag.shards)
+        )
+        self.assertEqual(shard_plan["expected_archives"], [])
+        self.assertEqual(shard_plan["restore_modules"], [])
+
+        join_plan = lean_targets.build_stage_plan(self.root, targets, stage="join", shard_count=len(dag.shards))
+        self.assertEqual(
+            join_plan["expected_archives"],
+            [f"shard-{i}.zip" for i in range(len(dag.shards))],
+        )
+
+    def test_cli_dag_planning_and_stage_execution_and_shard_count_mismatch(self) -> None:
+        def git(*args: str) -> str:
+            return subprocess.run(
+                ["git", "-c", "commit.gpgsign=false", *args],
+                cwd=self.root,
+                check=True,
+                capture_output=True,
+                text=True,
+            ).stdout.strip()
+
+        git("init", "-q", "-b", "main")
+        git("config", "user.email", "ci@example.invalid")
+        git("config", "user.name", "CI")
+        self.module("TruthMines/Core/Shared.lean")
+        git("add", "-A")
+        git("commit", "-q", "-m", "base")
+        base = git("rev-parse", "HEAD")
+
+        self.module("TruthMines/Big/Base.lean", "TruthMines.Core.Shared")
+        shard_mods: list[str] = []
+        for idx in range(30):
+            self.module(
+                f"TruthMines/Big/S{idx:02d}.lean",
+                "TruthMines.Big.Base",
+                body="theorem t : True := by decide +kernel\n",
+            )
+            shard_mods.append(f"TruthMines.Big.S{idx:02d}")
+        self.module("TruthMines/Big/Main.lean", *shard_mods)
+        git("add", "-A")
+        git("commit", "-q", "-m", "add heavy package")
+
+        plan_out = self.out / "plan.json"
+        gh_out = self.out / "gh_plan.txt"
+        with contextlib.redirect_stdout(io.StringIO()):
+            rc = lean_targets.main(
+                ["--base", base, "--root", str(self.root), "--plan-out", str(plan_out), "--github-output", str(gh_out)]
+            )
+        self.assertEqual(rc, 0)
+        outputs = dict(line.split("=", 1) for line in gh_out.read_text(encoding="utf-8").splitlines())
+        self.assertEqual(outputs["dag_mode"], "true")
+        self.assertEqual(outputs["has_foundation"], "true")
+        shard_count = int(outputs["shard_count"])
+        self.assertGreaterEqual(shard_count, 2)
+
+        f_plan_path, f_gh = self.out / "f.json", self.out / "f.txt"
+        with contextlib.redirect_stdout(io.StringIO()):
+            rc_f = lean_targets.main(
+                [
+                    "--base", base, "--root", str(self.root), "--stage", "foundation",
+                    "--shard-count", str(shard_count), "--plan-out", str(f_plan_path), "--github-output", str(f_gh),
+                ]
+            )
+        self.assertEqual(rc_f, 0)
+        self.assertIn("run_verify=false\n", f_gh.read_text(encoding="utf-8"))
+        f_plan = json.loads(f_plan_path.read_text(encoding="utf-8"))
+        self.assertEqual(f_plan["export_modules"], ["TruthMines/Big/Base.lean"])
+
+        s_plan_path, s_gh = self.out / "s0.json", self.out / "s0.txt"
+        with contextlib.redirect_stdout(io.StringIO()):
+            rc_s = lean_targets.main(
+                [
+                    "--base", base, "--root", str(self.root), "--stage", "shard",
+                    "--shard-index", "0", "--shard-count", str(shard_count),
+                    "--plan-out", str(s_plan_path), "--github-output", str(s_gh),
+                ]
+            )
+        self.assertEqual(rc_s, 0)
+        self.assertIn("run_verify=false\n", s_gh.read_text(encoding="utf-8"))
+        s_plan = json.loads(s_plan_path.read_text(encoding="utf-8"))
+        self.assertEqual(s_plan["expected_archives"], ["foundation.zip"])
+        self.assertTrue(s_plan["export_modules"])
+
+        j_plan_path, j_gh = self.out / "j.json", self.out / "j.txt"
+        with contextlib.redirect_stdout(io.StringIO()):
+            rc_j = lean_targets.main(
+                [
+                    "--base", base, "--root", str(self.root), "--stage", "join",
+                    "--shard-count", str(shard_count), "--plan-out", str(j_plan_path), "--github-output", str(j_gh),
+                ]
+            )
+        self.assertEqual(rc_j, 0)
+        self.assertIn("run_verify=true\n", j_gh.read_text(encoding="utf-8"))
+        j_plan = json.loads(j_plan_path.read_text(encoding="utf-8"))
+        self.assertEqual(
+            j_plan["expected_archives"],
+            ["foundation.zip"] + [f"shard-{i}.zip" for i in range(shard_count)],
+        )
+
+        # Fail-closed on shard_count mismatch.
+        stderr = io.StringIO()
+        with contextlib.redirect_stderr(stderr):
+            rc_bad = lean_targets.main(
+                ["--base", base, "--root", str(self.root), "--stage", "join", "--shard-count", str(shard_count + 1)]
+            )
+        self.assertEqual(rc_bad, 1)
+        self.assertIn("shard_count mismatch", stderr.getvalue())
 
 
 if __name__ == "__main__":

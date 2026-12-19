@@ -60,6 +60,9 @@ DEFAULT_MAX_SHARDS = 8
 SHARD_TARGET_WEIGHT = 35
 DECIDE_KERNEL_WEIGHT = 2
 HEAVY_PACKAGE_INTERNAL_THRESHOLD = 50
+DAG_SINGLE_GROUP_MIN_WEIGHT = 2 * SHARD_TARGET_WEIGHT
+DAG_MIN_SPEEDUP = 1.8
+DAG_RATIO_GRID = (0.0, 0.05, 0.15, 0.25, 0.40)
 # Import roots served by `lake exe cache get` from the Mathlib cache.
 MATHLIB_CACHE_ROOTS = frozenset(
     {
@@ -133,10 +136,17 @@ def shared_modules(graph: dict[str, list[str]]) -> set[str]:
 def heavy_package_internal_modules(
     graph: dict[str, list[str]],
     *,
+    root: Path | None = None,
     shared: set[str] | None = None,
-    threshold: int = HEAVY_PACKAGE_INTERNAL_THRESHOLD,
+    threshold: int | None = None,
 ) -> set[str]:
-    """Find internal dependencies of large packages (`>= threshold`) that import shared modules."""
+    """Find internal dependencies of large packages (`>= threshold`) that import shared modules.
+
+    When `root` is provided, excludes package-internal `decide +kernel` modules and their
+    intra-package downstream importers so post-merge cache warming stays fast and bounded,
+    while never excluding cross-package `shared_modules(graph)`.
+    """
+    limit = HEAVY_PACKAGE_INTERNAL_THRESHOLD if threshold is None else threshold
     if shared is None:
         shared = shared_modules(graph)
     imported = {
@@ -154,26 +164,37 @@ def heavy_package_internal_modules(
             by_pkg_internal[pkg].append(path)
     selected: set[str] = set()
     for pkg, mods in by_pkg_internal.items():
-        if len(mods) < threshold:
+        if len(mods) < limit:
             continue
+        pkg_files = set(by_pkg_all[pkg])
         if any(
             (dst := module_path(mod)) in shared
-            for path in by_pkg_all[pkg]
+            for path in pkg_files
             for mod in graph.get(path, ())
         ):
-            selected.update(mods)
-            selected.update(local_imports(graph, mods) - shared)
+            pkg_selected = set(mods) | (local_imports(graph, mods) - shared)
+            if root is not None:
+                pkg_dk = {
+                    path
+                    for path in pkg_files
+                    if path not in shared and _count_decide_kernel(root / path) > 0
+                }
+                if pkg_dk:
+                    dk_seeds = {m for p in pkg_dk if (m := module_name(p)) is not None}
+                    pkg_selected -= pkg_dk | (downstream_files(graph, dk_seeds) & pkg_files)
+            selected.update(pkg_selected)
     return selected
 
 
 def cached_modules(
     graph: dict[str, list[str]],
     *,
-    threshold: int = HEAVY_PACKAGE_INTERNAL_THRESHOLD,
+    root: Path | None = None,
+    threshold: int | None = None,
 ) -> set[str]:
     """Find all local modules eligible for the main Lean build cache."""
     shared = shared_modules(graph)
-    return shared | heavy_package_internal_modules(graph, shared=shared, threshold=threshold)
+    return shared | heavy_package_internal_modules(graph, root=root, shared=shared, threshold=threshold)
 
 
 def local_import_graph(root: Path) -> dict[str, list[str]]:
@@ -311,7 +332,7 @@ def _count_decide_kernel(path: Path) -> int:
 
 def _group_weights(root: Path, graph: dict[str, list[str]], targets: LeanTargets) -> dict[str, int]:
     selected = set(targets.files)
-    cached = cached_modules(graph)
+    cached = cached_modules(graph, root=root)
     file_weights: dict[str, int] = {}
 
     def file_weight(rel_path: str) -> int:
@@ -326,6 +347,413 @@ def _group_weights(root: Path, graph: dict[str, list[str]], targets: LeanTargets
         uncached = (closure - cached) | (closure & selected)
         weights[label] = max(1, sum(file_weight(p) for p in uncached))
     return weights
+
+
+def _lpt_makespan(weights: Sequence[int], bin_count: int) -> int:
+    if not weights:
+        return 0
+    count = max(1, min(bin_count, len(weights)))
+    loads = [0] * count
+    for weight in sorted(weights, reverse=True):
+        best = min(range(count), key=lambda idx: (loads[idx], idx))
+        loads[best] += weight
+    return max(loads)
+
+
+@dataclasses.dataclass(frozen=True)
+class DagSplit:
+    """Three-stage intra-package DAG split over the convex uncached build closure."""
+
+    foundation: tuple[str, ...]
+    shards: tuple[tuple[str, ...], ...]
+    join: tuple[str, ...]
+    one_stage_makespan: int
+    dag_critical_path: int
+
+
+def _annotate_build_groups(
+    root: Path,
+    graph: dict[str, list[str]],
+    groups: Sequence[tuple[str, list[str]]],
+    already_built: set[str],
+    selected: set[str],
+) -> list[dict[str, object]]:
+    dk_cache: dict[str, bool] = {}
+
+    def has_dk(rel_path: str) -> bool:
+        if rel_path not in dk_cache:
+            dk_cache[rel_path] = _count_decide_kernel(root / rel_path) > 0
+        return dk_cache[rel_path]
+
+    annotated: list[dict[str, object]] = []
+    for label, modules in groups:
+        group_files = [p for m in modules if (p := module_path(m)) is not None]
+        closure = set(group_files) | local_imports(graph, group_files)
+        uncached = (closure - already_built) | (closure & selected)
+        dk_files = sum(1 for p in uncached if has_dk(p))
+        annotated.append(
+            {
+                "label": label,
+                "modules": modules,
+                "decide_kernel_files": dk_files,
+            }
+        )
+    return annotated
+
+
+def plan_dag_split(
+    root: Path,
+    targets: LeanTargets,
+    *,
+    max_shards: int = DEFAULT_MAX_SHARDS,
+    graph: dict[str, list[str]] | None = None,
+) -> DagSplit | None:
+    """Plan a 3-stage DAG split (foundation -> parallel shards -> join) when a heavy group bottlenecks 1-stage CI."""
+    if max_shards < 2 or targets.smoke_only:
+        return None
+    groups = targets.build_groups()
+    if not groups:
+        return None
+    if graph is None:
+        graph = local_import_graph(root)
+
+    weights = _group_weights(root, graph, targets)
+    max_group_weight = max(weights.values(), default=0)
+    one_stage_makespan = _lpt_makespan(
+        [weights[label] for label, _ in groups],
+        min(max_shards, len(groups)),
+    )
+    if max_group_weight < DAG_SINGLE_GROUP_MIN_WEIGHT or one_stage_makespan < DAG_SINGLE_GROUP_MIN_WEIGHT:
+        return None
+
+    selected_truth = {p for p in targets.files if module_name(p) is not None and p in graph}
+    if not selected_truth:
+        return None
+    closure = selected_truth | local_imports(graph, selected_truth)
+    cached = cached_modules(graph, root=root)
+    u_set = (closure - cached) | (closure & selected_truth)
+    # Close upward inside `closure` so cached modules outside `u_set` never depend on `u_set`.
+    u_seeds = {m for p in u_set if (m := module_name(p)) is not None}
+    u_set |= downstream_files(graph, u_seeds) & closure
+    if len(u_set) < 2:
+        return None
+
+    nodes = sorted(u_set)
+    n = len(nodes)
+    idx_of = {path: idx for idx, path in enumerate(nodes)}
+    deps_idx: list[list[int]] = [[] for _ in range(n)]
+    rdeps_idx: list[list[int]] = [[] for _ in range(n)]
+    deps_mask = [0] * n
+    undir_mask = [0] * n
+    in_degree = [0] * n
+    for idx, path in enumerate(nodes):
+        seen_deps: set[int] = set()
+        for mod in graph.get(path, ()):
+            dep_path = module_path(mod)
+            if dep_path is not None and dep_path in idx_of:
+                dep_idx = idx_of[dep_path]
+                if dep_idx != idx and dep_idx not in seen_deps:
+                    seen_deps.add(dep_idx)
+                    deps_idx[idx].append(dep_idx)
+                    rdeps_idx[dep_idx].append(idx)
+                    deps_mask[idx] |= 1 << dep_idx
+                    undir_mask[idx] |= 1 << dep_idx
+                    undir_mask[dep_idx] |= 1 << idx
+                    in_degree[idx] += 1
+
+    queue = collections.deque(i for i in range(n) if in_degree[i] == 0)
+    topo: list[int] = []
+    while queue:
+        cur = queue.popleft()
+        topo.append(cur)
+        for nxt in rdeps_idx[cur]:
+            in_degree[nxt] -= 1
+            if in_degree[nxt] == 0:
+                queue.append(nxt)
+    if len(topo) < n:
+        return None
+
+    node_w = [1 + DECIDE_KERNEL_WEIGHT * _count_decide_kernel(root / path) for path in nodes]
+    anc_mask = [0] * n
+    for i in topo:
+        mask = 1 << i
+        for dep in deps_idx[i]:
+            mask |= anc_mask[dep]
+        anc_mask[i] = mask
+
+    desc_mask = [0] * n
+    for i in reversed(topo):
+        mask = 1 << i
+        for rdep in rdeps_idx[i]:
+            mask |= desc_mask[rdep]
+        desc_mask[i] = mask
+
+    def mask_weight(mask: int) -> int:
+        total = 0
+        m = mask
+        while m:
+            lsb = m & -m
+            total += node_w[lsb.bit_length() - 1]
+            m ^= lsb
+        return total
+
+    w_anc = [0] * n
+    w_desc = [0] * n
+    for i in range(n):
+        if len(rdeps_idx[i]) >= 2 or len(deps_idx[i]) >= 2:
+            w_anc[i] = mask_weight(anc_mask[i])
+            w_desc[i] = mask_weight(desc_mask[i])
+
+    all_mask = (1 << n) - 1
+    f_candidates = [i for i in range(n) if len(rdeps_idx[i]) >= 2]
+    j_candidates = [i for i in range(n) if len(deps_idx[i]) >= 2]
+
+    best_key: tuple[int, int, int, int] | None = None
+    best_split: tuple[int, list[list[int]], int, int] | None = None
+
+    for f_ratio in DAG_RATIO_GRID:
+        f_mask = 0
+        if f_ratio > 0.0:
+            for i in f_candidates:
+                if w_anc[i] <= f_ratio * w_desc[i]:
+                    f_mask |= anc_mask[i]
+        rem_mask = all_mask ^ f_mask
+        if not rem_mask:
+            continue
+        w_f = mask_weight(f_mask)
+
+        for j_ratio in DAG_RATIO_GRID:
+            j_mask = 0
+            if j_ratio > 0.0:
+                for i in j_candidates:
+                    if not ((rem_mask >> i) & 1):
+                        continue
+                    if (deps_mask[i] & rem_mask).bit_count() >= 2 and w_desc[i] <= j_ratio * w_anc[i]:
+                        j_mask |= desc_mask[i] & rem_mask
+            m_mask = rem_mask ^ j_mask
+            if not m_mask:
+                continue
+
+            comps: list[tuple[int, int, list[int]]] = []
+            unvisited = m_mask
+            while unvisited:
+                lsb = unvisited & -unvisited
+                start = lsb.bit_length() - 1
+                unvisited ^= lsb
+                comp = [start]
+                comp_w = node_w[start]
+                frontier = undir_mask[start] & unvisited
+                while frontier:
+                    next_lsb = frontier & -frontier
+                    nxt = next_lsb.bit_length() - 1
+                    frontier ^= next_lsb
+                    if (unvisited >> nxt) & 1:
+                        unvisited ^= next_lsb
+                        comp.append(nxt)
+                        comp_w += node_w[nxt]
+                        frontier |= undir_mask[nxt] & unvisited
+                comp.sort()
+                comps.append((comp_w, comp[0], comp))
+
+            if len(comps) < 2:
+                continue
+
+            total_m_weight = sum(cw for cw, _, _ in comps)
+            shard_count = min(
+                max_shards,
+                len(comps),
+                max(2, math.ceil(total_m_weight / SHARD_TARGET_WEIGHT)),
+            )
+            bin_loads = [0] * shard_count
+            bin_nodes: list[list[int]] = [[] for _ in range(shard_count)]
+            for comp_w, _, comp in sorted(comps, key=lambda item: (-item[0], item[1])):
+                best_bin = min(range(shard_count), key=lambda idx: (bin_loads[idx], idx))
+                bin_loads[best_bin] += comp_w
+                bin_nodes[best_bin].extend(comp)
+
+            crit = w_f + max(bin_loads) + mask_weight(j_mask)
+            key = (crit, -len(comps), f_mask.bit_count(), j_mask.bit_count())
+            if best_key is None or key < best_key:
+                best_key = key
+                best_split = (f_mask, bin_nodes, j_mask, crit)
+
+    if best_split is None:
+        return None
+    f_mask, bin_nodes, j_mask, crit = best_split
+    if crit * DAG_MIN_SPEEDUP > one_stage_makespan:
+        return None
+
+    foundation = tuple(nodes[i] for i in range(n) if (f_mask >> i) & 1)
+    shards = tuple(tuple(nodes[i] for i in sorted(shard)) for shard in bin_nodes)
+    join = tuple(nodes[i] for i in range(n) if (j_mask >> i) & 1)
+
+    if any(not shard for shard in shards):
+        raise AssertionError("DAG split produced an empty shard")
+    seen_all = list(foundation) + [p for shard in shards for p in shard] + list(join)
+    if len(seen_all) != len(u_set) or set(seen_all) != u_set:
+        raise AssertionError("DAG split is not a disjoint partition of the uncached closure")
+
+    return DagSplit(
+        foundation=foundation,
+        shards=shards,
+        join=join,
+        one_stage_makespan=one_stage_makespan,
+        dag_critical_path=crit,
+    )
+
+
+def _split_foundation_dk(
+    root: Path,
+    graph: dict[str, list[str]],
+    foundation: Sequence[str],
+) -> tuple[list[str], list[str]]:
+    """Split foundation into non-`decide +kernel` modules (built first in parallel) and `dk`+dependents."""
+    f_set = set(foundation)
+    dk_roots = {p for p in foundation if _count_decide_kernel(root / p) > 0}
+    if not dk_roots:
+        return list(foundation), []
+    dk_seeds = {m for p in dk_roots if (m := module_name(p)) is not None}
+    f_dk_set = dk_roots | (downstream_files(graph, dk_seeds) & f_set)
+    f_clean = sorted(f_set - f_dk_set)
+    f_dk = sorted(f_dk_set)
+    return f_clean, f_dk
+
+
+def build_stage_plan(
+    root: Path,
+    targets: LeanTargets,
+    *,
+    stage: str,
+    shard_index: int | None = None,
+    shard_count: int | None = None,
+    max_shards: int = DEFAULT_MAX_SHARDS,
+) -> dict[str, object]:
+    """Build the stage-specific JSON plan for 3-stage DAG execution (`foundation`, `shard`, or `join`)."""
+    if stage not in ("foundation", "shard", "join"):
+        raise ValueError(f"unknown DAG stage: {stage!r}")
+    graph = local_import_graph(root)
+    cached = cached_modules(graph, root=root)
+    dag = plan_dag_split(root, targets, max_shards=max_shards, graph=graph)
+    if dag is None:
+        raise ValueError(f"stage {stage!r} requested, but targets do not qualify for 3-stage DAG mode")
+    if shard_count is not None and len(dag.shards) != shard_count:
+        raise ValueError(
+            f"DAG shard_count mismatch for stage {stage!r}: planned {len(dag.shards)}, got {shard_count}"
+        )
+
+    if stage == "foundation":
+        if not dag.foundation:
+            raise ValueError("stage 'foundation' requested, but DAG split has an empty foundation")
+        f_clean, f_dk = _split_foundation_dk(root, graph, dag.foundation)
+        raw_groups = build_groups(f_clean, "foundation ") + build_groups(f_dk, "foundation (decide+kernel) ")
+        annotated = _annotate_build_groups(root, graph, raw_groups, cached, set(dag.foundation))
+        upstream = upstream_imports(root, dag.foundation, targets.deleted_modules)
+        return {
+            "stage": "foundation",
+            "dag_mode": True,
+            "changed": list(dag.foundation),
+            "downstream": [],
+            "all_changed": list(targets.changed),
+            "extra_invalid": sorted(set(targets.changed) | set(dag.foundation)),
+            "deleted_modules": list(targets.deleted_modules),
+            "smoke_only": False,
+            "build_groups": annotated,
+            "restore_modules": [],
+            "restore_lake_modules": [],
+            "pre_build_cached_modules": [],
+            "expected_archives": [],
+            "export_modules": list(dag.foundation),
+            "run_verify": False,
+            "soft_deadline_minutes": 300,
+            "upstream_local_files": upstream.local_files,
+            "cache_imports": list(upstream.cache_imports),
+            "needs_six_vs_seven": upstream.needs_six_vs_seven,
+            "missing_imports": list(upstream.missing),
+        }
+
+    if stage == "shard":
+        if shard_index is None or not 0 <= shard_index < len(dag.shards):
+            raise ValueError(f"shard_index {shard_index} out of range for {len(dag.shards)} DAG shards")
+        shard_files = dag.shards[shard_index]
+        restore_files = dag.foundation
+        pre_build_cached = sorted(local_imports(graph, restore_files) - set(restore_files))
+        raw_groups = build_groups(shard_files, f"shard {shard_index} ")
+        annotated = _annotate_build_groups(
+            root,
+            graph,
+            raw_groups,
+            cached | set(restore_files),
+            set(shard_files),
+        )
+        upstream = upstream_imports(root, shard_files + restore_files, targets.deleted_modules)
+        return {
+            "stage": "shard",
+            "dag_mode": True,
+            "changed": list(shard_files),
+            "downstream": [],
+            "all_changed": list(targets.changed),
+            "extra_invalid": sorted(set(targets.changed) | set(restore_files) | set(shard_files)),
+            "deleted_modules": list(targets.deleted_modules),
+            "smoke_only": False,
+            "build_groups": annotated,
+            "restore_modules": list(restore_files),
+            "restore_lake_modules": [m for p in restore_files if (m := module_name(p)) is not None],
+            "pre_build_cached_modules": [m for p in pre_build_cached if (m := module_name(p)) is not None],
+            "expected_archives": ["foundation.zip"] if restore_files else [],
+            "export_modules": list(shard_files),
+            "run_verify": False,
+            "soft_deadline_minutes": 300,
+            "upstream_local_files": upstream.local_files,
+            "cache_imports": list(upstream.cache_imports),
+            "needs_six_vs_seven": upstream.needs_six_vs_seven,
+            "missing_imports": list(upstream.missing),
+        }
+
+    # stage == "join"
+    restore_files = sorted(set(dag.foundation) | {p for shard in dag.shards for p in shard})
+    pre_build_cached = sorted(local_imports(graph, restore_files) - set(restore_files))
+    changed_set = set(targets.changed)
+    downstream_set = set(targets.downstream)
+    join_upstream = [p for p in dag.join if p not in changed_set and p not in downstream_set]
+    join_changed = [p for p in dag.join if p in changed_set]
+    join_downstream = [p for p in dag.join if p in downstream_set]
+    raw_groups = (
+        build_groups(join_upstream, "join ")
+        + build_groups(join_changed)
+        + build_groups(join_downstream, DOWNSTREAM_PREFIX)
+    )
+    annotated = _annotate_build_groups(
+        root,
+        graph,
+        raw_groups,
+        cached | set(restore_files),
+        set(dag.join),
+    )
+    expected_archives = (["foundation.zip"] if dag.foundation else []) + [
+        f"shard-{idx}.zip" for idx in range(len(dag.shards))
+    ]
+    return {
+        "stage": "join",
+        "dag_mode": True,
+        "changed": list(targets.changed),
+        "downstream": list(targets.downstream),
+        "all_changed": list(targets.changed),
+        "extra_invalid": sorted(changed_set | downstream_set | set(restore_files) | set(dag.join)),
+        "deleted_modules": list(targets.deleted_modules),
+        "smoke_only": targets.smoke_only,
+        "build_groups": annotated,
+        "restore_modules": restore_files,
+        "restore_lake_modules": [m for p in restore_files if (m := module_name(p)) is not None],
+        "pre_build_cached_modules": [m for p in pre_build_cached if (m := module_name(p)) is not None],
+        "expected_archives": expected_archives,
+        "export_modules": [],
+        "run_verify": True,
+        "soft_deadline_minutes": 330,
+        "upstream_local_files": targets.upstream.local_files,
+        "cache_imports": list(targets.upstream.cache_imports),
+        "needs_six_vs_seven": targets.upstream.needs_six_vs_seven,
+        "missing_imports": list(targets.upstream.missing),
+    }
 
 
 def _assign_groups_to_shards(
@@ -482,6 +910,27 @@ def format_summary(targets: LeanTargets) -> str:
     return "\n".join(lines)
 
 
+def format_stage_summary(plan: dict[str, object]) -> str:
+    groups = plan["build_groups"]
+    assert isinstance(groups, list)
+    lines = [
+        f"DAG stage={plan['stage']}: {len(plan['changed'])} changed, {len(plan['downstream'])} downstream, "  # type: ignore[arg-type]
+        f"restore={len(plan['restore_modules'])}, export={len(plan['export_modules'])}, run_verify={plan['run_verify']}",  # type: ignore[arg-type]
+        f"Upstream closure: {plan['upstream_local_files']} local file(s), {len(plan['cache_imports'])} Mathlib cache import(s), "  # type: ignore[arg-type]
+        f"six_vs_seven={plan['needs_six_vs_seven']}",
+        f"Build groups: {len(groups)}",
+    ]
+    for idx, group in enumerate(groups, start=1):
+        assert isinstance(group, dict)
+        modules = group["modules"]
+        assert isinstance(modules, list)
+        lines.append(
+            f"  [{idx}/{len(groups)}] {group['label']} ({len(modules)} module(s), "
+            f"dk={group.get('decide_kernel_files', 0)})"
+        )
+    return "\n".join(lines)
+
+
 def main(argv: Sequence[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Select the Lean files that CI builds and verifies for a git diff.")
     parser.add_argument("--base", required=True, help="Base commit; the diff runs from it to HEAD.")
@@ -499,15 +948,29 @@ def main(argv: Sequence[str] | None = None) -> int:
         default=DEFAULT_MAX_SHARDS,
         help=f"Maximum number of parallel CI shards to plan (default: {DEFAULT_MAX_SHARDS}).",
     )
+    parser.add_argument(
+        "--stage",
+        choices=("foundation", "shard", "join"),
+        help="3-stage DAG execution stage (foundation, shard, or join).",
+    )
     parser.add_argument("--shard-index", type=int, help="0-based shard index to select (requires --shard-count).")
-    parser.add_argument("--shard-count", type=int, help="Total number of shards (requires --shard-index).")
+    parser.add_argument("--shard-count", type=int, help="Total number of shards.")
     args = parser.parse_args(argv)
 
-    if (args.shard_index is None) != (args.shard_count is None):
-        parser.error("--shard-index and --shard-count must be provided together.")
     if args.max_shards < 1:
         parser.error("--max-shards must be >= 1.")
-    if args.shard_index is not None and (args.shard_count < 1 or not 0 <= args.shard_index < args.shard_count):
+    if args.stage == "shard":
+        if args.shard_index is None or args.shard_count is None:
+            parser.error("--stage shard requires both --shard-index and --shard-count.")
+    elif args.stage in ("foundation", "join"):
+        if args.shard_index is not None:
+            parser.error(f"--stage {args.stage} does not accept --shard-index.")
+        if args.shard_count is not None and args.shard_count < 1:
+            parser.error("--shard-count must be >= 1.")
+    else:
+        if (args.shard_index is None) != (args.shard_count is None):
+            parser.error("--shard-index and --shard-count must be provided together.")
+    if args.shard_index is not None and (args.shard_count is None or args.shard_count < 1 or not 0 <= args.shard_index < args.shard_count):
         parser.error("--shard-index must satisfy 0 <= shard_index < shard_count.")
 
     targets = select_targets(
@@ -517,21 +980,86 @@ def main(argv: Sequence[str] | None = None) -> int:
         lean_config_changed=args.lean_config_changed,
     )
     full_missing = targets.upstream.missing
+
+    if args.stage is not None:
+        try:
+            plan = build_stage_plan(
+                args.root,
+                targets,
+                stage=args.stage,
+                shard_index=args.shard_index,
+                shard_count=args.shard_count,
+                max_shards=args.max_shards,
+            )
+        except ValueError as exc:
+            print(f"ERROR: {exc}", file=sys.stderr)
+            return 1
+        print(format_stage_summary(plan), flush=True)
+        if args.plan_out is not None:
+            args.plan_out.write_text(json.dumps(plan, indent=2) + "\n", encoding="utf-8")
+        if args.github_output is not None:
+            with args.github_output.open("a", encoding="utf-8") as fh:
+                fh.write("has_targets=true\n")
+                fh.write(f"run_verify={str(bool(plan['run_verify'])).lower()}\n")
+                fh.write(f"changed_count={len(plan['changed'])}\n")  # type: ignore[arg-type]
+                fh.write(f"downstream_count={len(plan['downstream'])}\n")  # type: ignore[arg-type]
+        if full_missing:
+            print(
+                "ERROR: selected Lean files import local modules that have no file:\n"
+                + "\n".join(f"  {line}" for line in full_missing),
+                file=sys.stderr,
+            )
+            return 1
+        return 0
+
     planned_shards: int | None = None
+    dag_mode = False
+    has_foundation = False
+    plan_json: dict[str, object]
     if args.shard_index is not None:
         print(f"Shard {args.shard_index + 1}/{args.shard_count}", flush=True)
         targets = select_shard(args.root, targets, args.shard_index, args.shard_count)
+        graph = local_import_graph(args.root)
+        cached = cached_modules(graph, root=args.root)
+        plan_json = targets.to_json()
+        plan_json["build_groups"] = _annotate_build_groups(
+            args.root,
+            graph,
+            targets.build_groups(),
+            cached,
+            set(targets.files),
+        )
+        plan_json["soft_deadline_minutes"] = 330
     else:
-        planned_shards = plan_shard_count(args.root, targets, max_shards=args.max_shards)
+        dag = plan_dag_split(args.root, targets, max_shards=args.max_shards)
+        if dag is not None:
+            dag_mode = True
+            has_foundation = bool(dag.foundation)
+            planned_shards = len(dag.shards)
+            speedup = dag.one_stage_makespan / max(1, dag.dag_critical_path)
+            print(
+                f"3-stage DAG mode enabled: foundation={len(dag.foundation)}, "
+                f"shards={len(dag.shards)} ({sum(len(s) for s in dag.shards)} modules), "
+                f"join={len(dag.join)} (estimated speedup {speedup:.2f}x)",
+                flush=True,
+            )
+        else:
+            planned_shards = plan_shard_count(args.root, targets, max_shards=args.max_shards)
+        plan_json = targets.to_json()
+
     print(format_summary(targets), flush=True)
     if args.plan_out is not None:
-        args.plan_out.write_text(json.dumps(targets.to_json(), indent=2) + "\n", encoding="utf-8")
+        args.plan_out.write_text(json.dumps(plan_json, indent=2) + "\n", encoding="utf-8")
     if args.github_output is not None:
         with args.github_output.open("a", encoding="utf-8") as fh:
             fh.write(f"has_targets={str(bool(targets.files)).lower()}\n")
             fh.write(f"changed_count={len(targets.changed)}\n")
             fh.write(f"downstream_count={len(targets.downstream)}\n")
+            if args.shard_index is not None:
+                fh.write("run_verify=true\n")
             if planned_shards is not None:
+                fh.write(f"dag_mode={str(dag_mode).lower()}\n")
+                fh.write(f"has_foundation={str(has_foundation).lower()}\n")
                 fh.write(f"shard_count={planned_shards}\n")
                 fh.write(f"shards={json.dumps(list(range(planned_shards)))}\n")
     if full_missing:
