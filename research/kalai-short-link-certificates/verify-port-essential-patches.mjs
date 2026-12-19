@@ -58,5 +58,6 @@ for(let q=0;q<(1<<orbit.length);q++){
  count.set(k,1+count.get(k));examples.set(k,[...part.map(t=>t.length)].sort((a,b)=>b-a));
  goodH.push([q,k,E.length,part.map(p=>p.length)]);
 }
-assert.equal(goodH.length,41);assert.equal(Math.max(...goodH.map(g=>g[2])),12);
+assert.equal(goodH.length,41);
+assert.equal(goodH.filter(g=>g[3].includes(6)).length,5);assert.equal(Math.max(...goodH.map(g=>g[2])),12);
 console.log(JSON.stringify({orbits:orbit.length,allowed:goodH.length,counts:[...count].sort((a,b)=>a[0]-b[0]),examples:[...examples],maxEdges:Math.max(...goodH.map(g=>g[2]))}));

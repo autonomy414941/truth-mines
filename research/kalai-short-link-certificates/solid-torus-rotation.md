@@ -518,3 +518,48 @@ used to read the one-port apex type.
 ```sh
 node verify-port-essential-patches.mjs
 ```
+
+## A safe single peel, and a concrete failure of simultaneous peeling
+
+The seven six-triangle disk patches are exactly the seven
+boundary vertex stars. If a rotation-invariant port pattern
+contains a component of size six, its entire orbit cannot
+have size three (there are only fourteen ports). The component
+is fixed and hence is the star of the sole fixed boundary
+vertex 0. Exactly five of the 41 patterns have such a
+component, as the carrier atlas records.
+
+In this case peeling is graph-determined and closes on the
+same boundary type. The six tetrahedra containing the cap
+form the cone from its tip a over the boundary star of 0.
+Their contribution to the link of 0 is the disk a * lk_T(0),
+whose boundary is already the full boundary of the disk link
+of 0 in the filling. No other triangle can be adjacent in
+that link (the interior edges are already saturated and its
+boundary edges have only one incident triangle). Thus the
+six cap tetrahedra are the whole star of 0. Remove the
+ball, which meets the remainder in the disk a * lk_T(0).
+The new boundary is exactly the same seven-vertex torus
+with 0 replaced by a. Each removed tetrahedron had two
+neighbors in the cap, one boundary port, and one exit;
+the exit is therefore determined by the port graph, and
+its boundary triangle is a coned edge of lk_T(0). The
+given rotation descends to the remainder and acts on the
+new boundary by the same label rotation with a fixed.
+This excludes those five patterns in a smallest solid-torus
+counterexample. It does not exclude the remaining 36.
+
+By contrast the port components cannot generally all be
+peeled at once. The explicit forty-tetrahedron calibration
+torus has distinct singleton port components {1,2,6} and
+{1,3,4} with the same tip 11. They meet along the interior
+edge {1,11}. The two corresponding edges of its link circle
+have disjoint endpoints. Deleting both cap tetrahedra
+disconnects the link into two intervals, so the remainder is
+not a manifold. This calibration does not claim a rotation
+automorphism; it shows why the disk-patch property alone
+cannot justify a simultaneous peel.
+
+```sh
+node verify-solid-torus-rotation-calibration.mjs --tip-obstruction
+```

@@ -96,3 +96,36 @@ for(const {Z,o,level} of raw)for(const m of [2,5])for(let s=0;s<7;s++){
 }
 console.log(JSON.stringify({charts:raw.length,tested,collisions,match:false}));
 }
+
+if (process.argv.includes('--tip-obstruction')) {
+ const a = [1, 11], b = T.filter(t => a.every(x => t.includes(x)));
+ const F = props(T).F;
+ const cap = [[1, 2, 6], [1, 3, 4]].map(p => {
+  const t = T.find(q => K(q) === K([...p, 11]));
+  assert(t);
+  const boundaryFaces = t.map((_, i) => K(del(t, i))).filter(k => F.get(k).length === 1);
+  assert.deepEqual(boundaryFaces, [K(p)]);
+  return t;
+ });
+ const edgeLink = b.map(t => t.filter(x => !a.includes(x)));
+ const kept = b.filter(t => !cap.includes(t)).map(t => t.filter(x => !a.includes(x)));
+ function linkGraph(edges) {
+  const G = new Map();
+  for (const [a, b] of edges) {
+   if (!G.has(a)) G.set(a, []); if (!G.has(b)) G.set(b, []);
+   G.get(a).push(b); G.get(b).push(a);
+  }
+  const unseen = new Set(G.keys()); let components = 0;
+  while (unseen.size) {
+   const Q = [unseen.values().next().value]; unseen.delete(Q[0]); components++;
+   for (let i = 0; i < Q.length; i++) for (const v of G.get(Q[i])) if (unseen.delete(v)) Q.push(v);
+  }
+  return { components, degrees: [...G.values()].map(q => q.length) };
+ }
+ const before = linkGraph(edgeLink), after = linkGraph(kept);
+ assert.equal(before.components, 1);
+ assert(before.degrees.every(d => d === 2));
+ assert.equal(after.components, 2);
+ assert.equal(after.degrees.filter(d => d === 1).length, 4);
+ console.log(JSON.stringify({edge:a, before:edgeLink, after:kept, components:after.components}));
+}
