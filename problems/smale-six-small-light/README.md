@@ -346,4 +346,7 @@ Nine-edge update (33fe3342e): author arguments exclude 760 (triangle + attached 
 
 Nine-edge hinge closure (8cc50d7d6): 655 is excluded. For finite R, the limiting real four-body frame has zero centre; if both fixed force derivatives vanish in the inertia tangent, the two collinear endpoint equations have incompatible signs. Otherwise the weak-column error forces R's displacement too small to absorb the other column half-order force. The unbounded R is ruled out by the three-pole obstruction. Now 17/21 nine-edge types excluded; remaining 693,700,922,1880, which have no fixed triangle. Independent review pending.
 
+
+922 checkpoint (95c187999): at zero hub length, the extra two-body chain has no pole above 1/d. Its free endpoint is Q=(k*d+O(d^2),O(d^2)) with the signed three-body hub conditions k^2=m_Q/M_B and (k-1)^2=m_Q/M_A; the attached endpoint cannot collide with the opposite hub. Its possible 1/d coefficient and opposite distance limit are forced by its two fixed bar lengths. This is necessary, not an exclusion. Still 17/21 nine-edge types excluded, with 693,700,922,1880 open. Exact graph inventory and selected Lean algebra are separate from the author analytic proof.
+
 Status: open
