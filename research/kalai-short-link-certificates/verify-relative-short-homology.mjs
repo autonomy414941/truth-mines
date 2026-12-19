@@ -115,7 +115,22 @@ function routeClasses(Q){
  }
  return got;
 }
-function csp(dom,L){if(++seen>cspCap)return;
+// Propagate two necessary consequences of a partial route assignment.
+const masks=ev.map(E=>E.reduce((m,x)=>m|1<<Number(x),0));
+const initial=P.B.map(B=>B.flatMap(f=>f.split(',')).reduce((m,x)=>m|1<<Number(x),0));
+const capacity=P.B.map(B=>B.length<=1?3:4);
+function select(known,done,L,i,route){
+ const Y=known.slice(), updated=route.path.filter(t=>(Y[t]|masks[i])!==Y[t]);
+ for(const t of updated){
+  Y[t]|=masks[i];
+  if(Y[t].toString(2).split('1').length-1>capacity[t])return null;
+ }
+ // A tetrahedron with both boundary labels must lie on their full edge link.
+ for(const j of done)if(updated.some(t=>(Y[t]&masks[j])===masks[j]&&!L[j].path.includes(t)))return null;
+ for(let t=0;t<n;t++)if((Y[t]&masks[i])===masks[i]&&!route.path.includes(t))return null;
+ return Y;
+}
+function csp(dom,L,known=initial,done=[]){if(++seen>cspCap)return;
  if(!dom.length){
   const result=routeClasses(L);if(result.length){contained++;if(onRoutes)onRoutes(L.map((q,i)=>[ev[i],q.path]));}
   for(const c of result)if(c.includes('1'))classes.set(c,(classes.get(c)||0)+1);
@@ -123,7 +138,7 @@ function csp(dom,L){if(++seen>cspCap)return;
  }
  dom.sort((x,y)=>x.Q.length-y.Q.length);
  const {i,Q}=dom[0],R=dom.slice(1);
- for(const u of Q){L[i]=u;const S=R.map(({j,l,Q},idx)=>{const jj=j??R[idx].i;return {i:jj,Q:Q.filter(v=>compatible(i,u,jj,v))};});if(S.every(x=>x.Q.length))csp(S,L);if(seen>cspCap)break;}
+ for(const u of Q){const Y=select(known,done,L,i,u);if(!Y)continue;L[i]=u;const S=R.map(({j,l,Q},idx)=>{const jj=j??R[idx].i;return {i:jj,Q:Q.filter(v=>compatible(i,u,jj,v))};});if(S.every(x=>x.Q.length))csp(S,L,Y,[...done,i]);if(seen>cspCap)break;}
 }
 csp(D.map((Q,i)=>({i,Q})),[]);
 
