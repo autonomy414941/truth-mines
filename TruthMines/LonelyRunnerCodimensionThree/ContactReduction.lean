@@ -151,6 +151,12 @@ theorem exists_primitive_two_tangential_tile_3d {n : ℕ} {ρ : ℝ} (hρ_pos : 
       N = ∑ j : Fin n, C₁ 0 j ∧
       fullParityCoset (tileMatrix3D N Q v'_a v'_b) = fullParityCoset C₁ ∧
       (fun s ↦ (t₁ s : ℝ)) ∈ closedZonotope ρ (tileMatrix3D N Q v'_a v'_b) ∧
+      (∀ (u_pos : Fin n → ℝ) (u_a u_b : ℝ),
+        (∀ j ∈ I_pos, |u_pos j| < ρ) → |u_a| < ρ → |u_b| < ρ →
+        ![∑ j ∈ I_pos, (C₁ 0 j : ℝ) * u_pos j,
+          (∑ j ∈ I_pos, (q_nt j 0 : ℝ) * u_pos j) + (v'_a 0 : ℝ) * u_a + (v'_b 0 : ℝ) * u_b,
+          (∑ j ∈ I_pos, (q_nt j 1 : ℝ) * u_pos j) + (v'_a 1 : ℝ) * u_a + (v'_b 1 : ℝ) * u_b] ∈
+            openZonotope ρ C₁) ∧
       (∀ (A : ℤ) (q : Fin 2 → ℤ) (μ : Fin n → ℝ),
         (∀ j ∈ I_pos, 0 ≤ μ j ∧ μ j ≤ 1) →
         (A : ℝ) = (∑ j ∈ I_pos, μ j * (C₁ 0 j : ℝ)) →
@@ -221,7 +227,166 @@ theorem exists_primitive_two_tangential_tile_3d {n : ℕ} {ρ : ℝ} (hρ_pos : 
     intro r
     dsimp [Q, Q₀, q_nt]
     rw [Finset.sum_add_distrib, Finset.sum_ite_eq' I_pos j₀, ite_eq_left_iff.mpr (fun h ↦ absurd hj₀_mem h)]; ring
-  refine ⟨j₀, q_nt, v'_a, v'_b, hj₀_mem, hcard_pos, hva_cop, hvb_cop, hdet', hN_eq, ?_, ?_, ?_⟩
+  have hmulti : ∀ (u_pos : Fin n → ℝ) (u_a u_b : ℝ),
+      (∀ j ∈ I_pos, |u_pos j| < ρ) → |u_a| < ρ → |u_b| < ρ →
+      ![∑ j ∈ I_pos, (C₁ 0 j : ℝ) * u_pos j,
+        (∑ j ∈ I_pos, (q_nt j 0 : ℝ) * u_pos j) + (v'_a 0 : ℝ) * u_a + (v'_b 0 : ℝ) * u_b,
+        (∑ j ∈ I_pos, (q_nt j 1 : ℝ) * u_pos j) + (v'_a 1 : ℝ) * u_a + (v'_b 1 : ℝ) * u_b] ∈
+          openZonotope ρ C₁ := by
+    have hpart_disj : Disjoint I_pos I_zero := by
+      rw [Finset.disjoint_left]
+      intro j hj1 hj0
+      have h1 := (Finset.mem_filter.mp hj1).2
+      have h0 := (Finset.mem_filter.mp hj0).2
+      omega
+    have hpart_union : I_pos ∪ I_zero = Finset.univ := by
+      ext j
+      simp only [I_pos, I_zero, Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and,
+        iff_true]
+      have := hC₁_nonneg j
+      omega
+    have hb'_er : b' ∈ I_zero.erase a' := Finset.mem_erase.mpr ⟨hab'.symm, hb'I⟩
+    have hI_zero_decomp : ∀ f : Fin n → ℝ,
+        (∑ j ∈ I_zero, f j) = f a' + f b' + ∑ l ∈ I_rem, f l := by
+      intro f
+      rw [← Finset.add_sum_erase _ _ ha'I, ← Finset.add_sum_erase _ _ hb'_er]
+      dsimp [I_rem]; ring
+    intro u_pos u_a u_b hu_pos_lt hu_a hu_b
+    have heaR : (0 : ℝ) < (e_a : ℝ) := by exact_mod_cast (by omega : 0 < e_a)
+    have hebR : (0 : ℝ) < (e_b : ℝ) := by exact_mod_cast (by omega : 0 < e_b)
+    let u_w : Fin n → ℝ := fun j ↦
+      if j ∈ I_pos then u_pos j
+      else if j = a' then ((s_a : ℝ) * u_pos j₀ + u_a) / (e_a : ℝ)
+      else if j = b' then ((s_b : ℝ) * u_pos j₀ + u_b) / (e_b : ℝ)
+      else (ε j : ℝ) * u_pos j₀
+    refine ⟨u_w, fun j ↦ ?_, fun s ↦ ?_⟩
+    · dsimp [u_w]
+      split_ifs with h1 h2 h3
+      · exact hu_pos_lt j h1
+      · rw [abs_div, abs_of_pos heaR, div_lt_iff₀ heaR]
+        have hsaR : |(s_a : ℝ)| ≤ (e_a : ℝ) - 1 := by exact_mod_cast hsa_bnd
+        calc
+          |(s_a : ℝ) * u_pos j₀ + u_a|
+            ≤ |(s_a : ℝ)| * |u_pos j₀| + |u_a| := by
+              rw [← abs_mul]; exact abs_add_le _ _
+          _ ≤ ((e_a : ℝ) - 1) * ρ + |u_a| := by
+              nlinarith [abs_nonneg (s_a : ℝ), hu_pos_lt j₀ hj₀_mem]
+          _ < ((e_a : ℝ) - 1) * ρ + ρ := by linarith [hu_a]
+          _ = ρ * (e_a : ℝ) := by ring
+      · rw [abs_div, abs_of_pos hebR, div_lt_iff₀ hebR]
+        have hsbR : |(s_b : ℝ)| ≤ (e_b : ℝ) - 1 := by exact_mod_cast hsb_bnd
+        calc
+          |(s_b : ℝ) * u_pos j₀ + u_b|
+            ≤ |(s_b : ℝ)| * |u_pos j₀| + |u_b| := by
+              rw [← abs_mul]; exact abs_add_le _ _
+          _ ≤ ((e_b : ℝ) - 1) * ρ + |u_b| := by
+              nlinarith [abs_nonneg (s_b : ℝ), hu_pos_lt j₀ hj₀_mem]
+          _ < ((e_b : ℝ) - 1) * ρ + ρ := by linarith [hu_b]
+          _ = ρ * (e_b : ℝ) := by ring
+      · have hj_zero : j ∈ I_zero := by
+          have : j ∈ I_pos ∪ I_zero := by rw [hpart_union]; exact Finset.mem_univ j
+          exact (Finset.mem_union.mp this).resolve_left h1
+        have hj_rem : j ∈ I_rem :=
+          Finset.mem_erase.mpr ⟨h3, Finset.mem_erase.mpr ⟨h2, hj_zero⟩⟩
+        rw [abs_mul]
+        have habs_ε : |(ε j : ℝ)| = 1 := by
+          rcases hε_pm j hj_rem with he | he <;> simp [he]
+        rw [habs_ε, one_mul]
+        exact hu_pos_lt j₀ hj₀_mem
+    · conv_rhs => rw [← hpart_union, Finset.sum_union hpart_disj]
+      have hpos_eq : ∀ f : Fin n → ℝ,
+          (∑ j ∈ I_pos, f j * u_w j) = ∑ j ∈ I_pos, f j * u_pos j :=
+        fun f ↦ Finset.sum_congr rfl fun j hj ↦ by simp [u_w, hj]
+      have ha'_not_pos : a' ∉ I_pos := Finset.disjoint_right.mp hpart_disj ha'I
+      have hb'_not_pos : b' ∉ I_pos := Finset.disjoint_right.mp hpart_disj hb'I
+      have hzero_eq : ∀ f : Fin n → ℝ,
+          (∑ j ∈ I_zero, f j * u_w j) =
+            f a' * (((s_a : ℝ) * u_pos j₀ + u_a) / (e_a : ℝ)) +
+              f b' * (((s_b : ℝ) * u_pos j₀ + u_b) / (e_b : ℝ)) +
+              u_pos j₀ * ∑ l ∈ I_rem, (ε l : ℝ) * f l := by
+        intro f
+        rw [hI_zero_decomp (fun j ↦ f j * u_w j)]
+        have hwa : u_w a' = ((s_a : ℝ) * u_pos j₀ + u_a) / (e_a : ℝ) := by
+          simp [u_w, ha'_not_pos]
+        have hwb : u_w b' = ((s_b : ℝ) * u_pos j₀ + u_b) / (e_b : ℝ) := by
+          simp [u_w, hb'_not_pos, hab'.symm]
+        rw [hwa, hwb]
+        congr 1
+        rw [Finset.mul_sum]
+        refine Finset.sum_congr rfl fun l hl ↦ ?_
+        have hlb : l ≠ b' := (Finset.mem_erase.mp hl).1
+        have hla : l ≠ a' := (Finset.mem_erase.mp (Finset.mem_erase.mp hl).2).1
+        have hl0 : l ∈ I_zero := (Finset.mem_erase.mp (Finset.mem_erase.mp hl).2).2
+        have hlnp : l ∉ I_pos := Finset.disjoint_right.mp hpart_disj hl0
+        simp [u_w, hlnp, hla, hlb]
+        ring
+      have hr : ∀ r : Fin 2,
+          (∑ j ∈ I_pos, (q_nt j r : ℝ) * u_pos j) +
+            (v'_a r : ℝ) * u_a + (v'_b r : ℝ) * u_b =
+            (∑ j ∈ I_pos, (C₁ r.succ j : ℝ) * u_pos j) +
+              ((C₁ r.succ a' : ℝ) * (((s_a : ℝ) * u_pos j₀ + u_a) / (e_a : ℝ)) +
+                (C₁ r.succ b' : ℝ) * (((s_b : ℝ) * u_pos j₀ + u_b) / (e_b : ℝ)) +
+                u_pos j₀ * ∑ l ∈ I_rem, (ε l : ℝ) * (C₁ r.succ l : ℝ)) := by
+        intro r
+        have hca : (C₁ r.succ a' : ℝ) * (((s_a : ℝ) * u_pos j₀ + u_a) / (e_a : ℝ)) =
+            (v'_a r : ℝ) * ((s_a : ℝ) * u_pos j₀ + u_a) := by
+          have : C₁ r.succ a' = e_a * v'_a r := hva_eq r
+          rw [this]; push_cast; field_simp [ne_of_gt heaR]
+        have hcb : (C₁ r.succ b' : ℝ) * (((s_b : ℝ) * u_pos j₀ + u_b) / (e_b : ℝ)) =
+            (v'_b r : ℝ) * ((s_b : ℝ) * u_pos j₀ + u_b) := by
+          have : C₁ r.succ b' = e_b * v'_b r := hvb_eq r
+          rw [this]; push_cast; field_simp [ne_of_gt hebR]
+        rw [hca, hcb]
+        have hqnt_sum : (∑ j ∈ I_pos, (C₁ r.succ j : ℝ) * u_pos j) +
+            u_pos j₀ * ((s_a : ℝ) * (v'_a r : ℝ) + (s_b : ℝ) * (v'_b r : ℝ) +
+              ∑ l ∈ I_rem, (ε l : ℝ) * (C₁ r.succ l : ℝ)) =
+              ∑ j ∈ I_pos, (q_nt j r : ℝ) * u_pos j := by
+          have hq_exp : ∀ j ∈ I_pos,
+              q_nt j r = C₁ r.succ j +
+                if j = j₀ then s_a * v'_a r + s_b * v'_b r + ∑ l ∈ I_rem, ε l * C₁ r.succ l
+                else 0 := by
+            intro j hj
+            dsimp [q_nt]
+            rw [hq_nt0_def j hj r]
+            split_ifs <;> ring
+          calc
+            (∑ j ∈ I_pos, (C₁ r.succ j : ℝ) * u_pos j) +
+                u_pos j₀ * ((s_a : ℝ) * (v'_a r : ℝ) + (s_b : ℝ) * (v'_b r : ℝ) +
+                  ∑ l ∈ I_rem, (ε l : ℝ) * (C₁ r.succ l : ℝ))
+              = ∑ j ∈ I_pos, ((C₁ r.succ j : ℝ) +
+                  if j = j₀ then (s_a : ℝ) * (v'_a r : ℝ) + (s_b : ℝ) * (v'_b r : ℝ) +
+                    ∑ l ∈ I_rem, (ε l : ℝ) * (C₁ r.succ l : ℝ)
+                  else 0) * u_pos j := by
+                have hj₀_I : j₀ ∈ I_pos := hj₀_mem
+                simp_rw [add_mul, Finset.sum_add_distrib, ite_mul, zero_mul]
+                rw [Finset.sum_ite_eq' I_pos j₀]
+                simp only [hj₀_I, ↓reduceIte, mul_comm]
+            _ = ∑ j ∈ I_pos, (q_nt j r : ℝ) * u_pos j := by
+                refine Finset.sum_congr rfl fun j hj ↦ ?_
+                rw [hq_exp j hj]
+                split_ifs <;> (push_cast; ring)
+        rw [← hqnt_sum]; ring
+      fin_cases s
+      · change (∑ j ∈ I_pos, (C₁ 0 j : ℝ) * u_pos j) =
+          (∑ j ∈ I_pos, (C₁ 0 j : ℝ) * u_w j) + ∑ j ∈ I_zero, (C₁ 0 j : ℝ) * u_w j
+        rw [hpos_eq, hzero_eq]
+        have h0z : ∀ j ∈ I_zero, (C₁ 0 j : ℝ) = 0 := fun j hj ↦ by
+          exact_mod_cast (Finset.mem_filter.mp hj).2
+        have hrem0 : (∑ l ∈ I_rem, (ε l : ℝ) * (C₁ 0 l : ℝ)) = 0 :=
+          Finset.sum_eq_zero fun l hl ↦ by
+            have hl0 : l ∈ I_zero := (Finset.mem_erase.mp (Finset.mem_erase.mp hl).2).2
+            rw [h0z l hl0, mul_zero]
+        rw [h0z a' ha'I, h0z b' hb'I, hrem0]; ring
+      · change (∑ j ∈ I_pos, (q_nt j 0 : ℝ) * u_pos j) + (v'_a 0 : ℝ) * u_a + (v'_b 0 : ℝ) * u_b =
+          (∑ j ∈ I_pos, (C₁ (0 : Fin 2).succ j : ℝ) * u_w j) +
+            ∑ j ∈ I_zero, (C₁ (0 : Fin 2).succ j : ℝ) * u_w j
+        rw [hpos_eq, hzero_eq]; exact hr 0
+      · change (∑ j ∈ I_pos, (q_nt j 1 : ℝ) * u_pos j) + (v'_a 1 : ℝ) * u_a + (v'_b 1 : ℝ) * u_b =
+          (∑ j ∈ I_pos, (C₁ (1 : Fin 2).succ j : ℝ) * u_w j) +
+            ∑ j ∈ I_zero, (C₁ (1 : Fin 2).succ j : ℝ) * u_w j
+        rw [hpos_eq, hzero_eq]; exact hr 1
+  refine ⟨j₀, q_nt, v'_a, v'_b, hj₀_mem, hcard_pos, hva_cop, hvb_cop, hdet', hN_eq, ?_, ?_,
+    hmulti, ?_⟩
   · -- 1. Parity coset equality
     rw [← hpar0]
     have hdiff : ∀ s : Fin 3, ∃ kp_s : ℤ,
@@ -300,24 +465,6 @@ theorem exists_primitive_two_tangential_tile_3d {n : ℕ} {ρ : ℝ} (hρ_pos : 
       · exact hr_eq 0
       · exact hr_eq 1
   · -- 3. Direct `Z_1` open-zonotope containment into `openZonotope ρ C₁`
-    have hpart_disj : Disjoint I_pos I_zero := by
-      rw [Finset.disjoint_left]
-      intro j hj1 hj0
-      have h1 := (Finset.mem_filter.mp hj1).2
-      have h0 := (Finset.mem_filter.mp hj0).2
-      omega
-    have hpart_union : I_pos ∪ I_zero = Finset.univ := by
-      ext j
-      simp only [I_pos, I_zero, Finset.mem_union, Finset.mem_filter, Finset.mem_univ, true_and,
-        iff_true]
-      have := hC₁_nonneg j
-      omega
-    have hb'_er : b' ∈ I_zero.erase a' := Finset.mem_erase.mpr ⟨hab'.symm, hb'I⟩
-    have hI_zero_decomp : ∀ f : Fin n → ℝ,
-        (∑ j ∈ I_zero, f j) = f a' + f b' + ∑ l ∈ I_rem, f l := by
-      intro f
-      rw [← Finset.add_sum_erase _ _ ha'I, ← Finset.add_sum_erase _ _ hb'_er]
-      dsimp [I_rem]; ring
     intro A q μ hμ hA hq t ht
     rcases ht with ⟨u', hu', htu'⟩
     let u_pos : Fin n → ℝ := fun j ↦ μ j * u' 0 + (1 - μ j) * u' 1
@@ -338,169 +485,38 @@ theorem exists_primitive_two_tangential_tile_3d {n : ℕ} {ρ : ℝ} (hρ_pos : 
               add_lt_add_of_lt_of_le (mul_lt_mul_of_pos_left (hu' 0) hμ_pos)
                 (mul_le_mul_of_nonneg_left (le_of_lt (hu' 1)) h1m)
           _ = ρ := by ring
-    have heaR : (0 : ℝ) < (e_a : ℝ) := by exact_mod_cast (by omega : 0 < e_a)
-    have hebR : (0 : ℝ) < (e_b : ℝ) := by exact_mod_cast (by omega : 0 < e_b)
-    let u_w : Fin n → ℝ := fun j ↦
-      if j ∈ I_pos then u_pos j
-      else if j = a' then ((s_a : ℝ) * u_pos j₀ + u' 2) / (e_a : ℝ)
-      else if j = b' then ((s_b : ℝ) * u_pos j₀ + u' 3) / (e_b : ℝ)
-      else (ε j : ℝ) * u_pos j₀
-    refine ⟨u_w, fun j ↦ ?_, fun s ↦ ?_⟩
-    · dsimp [u_w]
-      split_ifs with h1 h2 h3
-      · exact hu_pos_lt j h1
-      · rw [abs_div, abs_of_pos heaR, div_lt_iff₀ heaR]
-        have hsaR : |(s_a : ℝ)| ≤ (e_a : ℝ) - 1 := by exact_mod_cast hsa_bnd
-        calc
-          |(s_a : ℝ) * u_pos j₀ + u' 2|
-            ≤ |(s_a : ℝ)| * |u_pos j₀| + |u' 2| := by
-              rw [← abs_mul]; exact abs_add_le _ _
-          _ ≤ ((e_a : ℝ) - 1) * ρ + |u' 2| := by
-              nlinarith [abs_nonneg (s_a : ℝ), hu_pos_lt j₀ hj₀_mem]
-          _ < ((e_a : ℝ) - 1) * ρ + ρ := by linarith [hu' 2]
-          _ = ρ * (e_a : ℝ) := by ring
-      · rw [abs_div, abs_of_pos hebR, div_lt_iff₀ hebR]
-        have hsbR : |(s_b : ℝ)| ≤ (e_b : ℝ) - 1 := by exact_mod_cast hsb_bnd
-        calc
-          |(s_b : ℝ) * u_pos j₀ + u' 3|
-            ≤ |(s_b : ℝ)| * |u_pos j₀| + |u' 3| := by
-              rw [← abs_mul]; exact abs_add_le _ _
-          _ ≤ ((e_b : ℝ) - 1) * ρ + |u' 3| := by
-              nlinarith [abs_nonneg (s_b : ℝ), hu_pos_lt j₀ hj₀_mem]
-          _ < ((e_b : ℝ) - 1) * ρ + ρ := by linarith [hu' 3]
-          _ = ρ * (e_b : ℝ) := by ring
-      · have hj_zero : j ∈ I_zero := by
-          have : j ∈ I_pos ∪ I_zero := by rw [hpart_union]; exact Finset.mem_univ j
-          exact (Finset.mem_union.mp this).resolve_left h1
-        have hj_rem : j ∈ I_rem :=
-          Finset.mem_erase.mpr ⟨h3, Finset.mem_erase.mpr ⟨h2, hj_zero⟩⟩
-        rw [abs_mul]
-        have habs_ε : |(ε j : ℝ)| = 1 := by
-          rcases hε_pm j hj_rem with he | he <;> simp [he]
-        rw [habs_ε, one_mul]
-        exact hu_pos_lt j₀ hj₀_mem
-    · rw [htu' s]
-      conv_rhs => rw [← hpart_union, Finset.sum_union hpart_disj]
-      have hpos_eq : ∀ f : Fin n → ℝ,
-          (∑ j ∈ I_pos, f j * u_w j) = ∑ j ∈ I_pos, f j * u_pos j :=
-        fun f ↦ Finset.sum_congr rfl fun j hj ↦ by simp [u_w, hj]
-      have ha'_not_pos : a' ∉ I_pos := Finset.disjoint_right.mp hpart_disj ha'I
-      have hb'_not_pos : b' ∉ I_pos := Finset.disjoint_right.mp hpart_disj hb'I
-      have hzero_eq : ∀ f : Fin n → ℝ,
-          (∑ j ∈ I_zero, f j * u_w j) =
-            f a' * (((s_a : ℝ) * u_pos j₀ + u' 2) / (e_a : ℝ)) +
-              f b' * (((s_b : ℝ) * u_pos j₀ + u' 3) / (e_b : ℝ)) +
-              u_pos j₀ * ∑ l ∈ I_rem, (ε l : ℝ) * f l := by
-        intro f
-        rw [hI_zero_decomp (fun j ↦ f j * u_w j)]
-        have hwa : u_w a' = ((s_a : ℝ) * u_pos j₀ + u' 2) / (e_a : ℝ) := by
-          simp [u_w, ha'_not_pos]
-        have hwb : u_w b' = ((s_b : ℝ) * u_pos j₀ + u' 3) / (e_b : ℝ) := by
-          simp [u_w, hb'_not_pos, hab'.symm]
-        rw [hwa, hwb]
-        congr 1
-        rw [Finset.mul_sum]
-        refine Finset.sum_congr rfl fun l hl ↦ ?_
-        have hlb : l ≠ b' := (Finset.mem_erase.mp hl).1
-        have hla : l ≠ a' := (Finset.mem_erase.mp (Finset.mem_erase.mp hl).2).1
-        have hl0 : l ∈ I_zero := (Finset.mem_erase.mp (Finset.mem_erase.mp hl).2).2
-        have hlnp : l ∉ I_pos := Finset.disjoint_right.mp hpart_disj hl0
-        simp [u_w, hlnp, hla, hlb]
-        ring
-      have hr : ∀ r : Fin 2,
-          (∑ i : Fin 4, (fourColCompression A N q Q v'_a v'_b r.succ i : ℝ) * u' i) =
-            (∑ j ∈ I_pos, (C₁ r.succ j : ℝ) * u_pos j) +
-              ((C₁ r.succ a' : ℝ) * (((s_a : ℝ) * u_pos j₀ + u' 2) / (e_a : ℝ)) +
-                (C₁ r.succ b' : ℝ) * (((s_b : ℝ) * u_pos j₀ + u' 3) / (e_b : ℝ)) +
-                u_pos j₀ * ∑ l ∈ I_rem, (ε l : ℝ) * (C₁ r.succ l : ℝ)) := by
-        intro r
-        rw [Fin.sum_univ_four]
-        have hne : r.succ ≠ 0 := Fin.succ_ne_zero r
-        simp only [fourColCompression, hne, ↓reduceDIte, Fin.pred_succ]
-        have hca : (C₁ r.succ a' : ℝ) * (((s_a : ℝ) * u_pos j₀ + u' 2) / (e_a : ℝ)) =
-            (v'_a r : ℝ) * ((s_a : ℝ) * u_pos j₀ + u' 2) := by
-          have : C₁ r.succ a' = e_a * v'_a r := hva_eq r
-          rw [this]; push_cast; field_simp [ne_of_gt heaR]
-        have hcb : (C₁ r.succ b' : ℝ) * (((s_b : ℝ) * u_pos j₀ + u' 3) / (e_b : ℝ)) =
-            (v'_b r : ℝ) * ((s_b : ℝ) * u_pos j₀ + u' 3) := by
-          have : C₁ r.succ b' = e_b * v'_b r := hvb_eq r
-          rw [this]; push_cast; field_simp [ne_of_gt hebR]
-        rw [hca, hcb]
-        have hqnt_sum : (∑ j ∈ I_pos, (C₁ r.succ j : ℝ) * u_pos j) +
-            u_pos j₀ * ((s_a : ℝ) * (v'_a r : ℝ) + (s_b : ℝ) * (v'_b r : ℝ) +
-              ∑ l ∈ I_rem, (ε l : ℝ) * (C₁ r.succ l : ℝ)) =
-              ∑ j ∈ I_pos, (q_nt j r : ℝ) * u_pos j := by
-          have hq_exp : ∀ j ∈ I_pos,
-              q_nt j r = C₁ r.succ j +
-                if j = j₀ then s_a * v'_a r + s_b * v'_b r + ∑ l ∈ I_rem, ε l * C₁ r.succ l
-                else 0 := by
-            intro j hj
-            dsimp [q_nt]
-            rw [hq_nt0_def j hj r]
-            split_ifs <;> ring
-          calc
-            (∑ j ∈ I_pos, (C₁ r.succ j : ℝ) * u_pos j) +
-                u_pos j₀ * ((s_a : ℝ) * (v'_a r : ℝ) + (s_b : ℝ) * (v'_b r : ℝ) +
-                  ∑ l ∈ I_rem, (ε l : ℝ) * (C₁ r.succ l : ℝ))
-              = ∑ j ∈ I_pos, ((C₁ r.succ j : ℝ) +
-                  if j = j₀ then (s_a : ℝ) * (v'_a r : ℝ) + (s_b : ℝ) * (v'_b r : ℝ) +
-                    ∑ l ∈ I_rem, (ε l : ℝ) * (C₁ r.succ l : ℝ)
-                  else 0) * u_pos j := by
-                have hj₀_I : j₀ ∈ I_pos := hj₀_mem
-                simp_rw [add_mul, Finset.sum_add_distrib, ite_mul, zero_mul]
-                rw [Finset.sum_ite_eq' I_pos j₀]
-                simp only [hj₀_I, ↓reduceIte, mul_comm]
-            _ = ∑ j ∈ I_pos, (q_nt j r : ℝ) * u_pos j := by
-                refine Finset.sum_congr rfl fun j hj ↦ ?_
-                rw [hq_exp j hj]
-                split_ifs <;> (push_cast; ring)
-        have hlin : (∑ j ∈ I_pos, (q_nt j r : ℝ) * u_pos j) =
-            (∑ j ∈ I_pos, μ j * (q_nt j r : ℝ)) * u' 0 +
-              ((∑ j ∈ I_pos, (q_nt j r : ℝ)) -
-                ∑ j ∈ I_pos, μ j * (q_nt j r : ℝ)) * u' 1 := by
-          rw [sub_mul, Finset.sum_mul, Finset.sum_mul, Finset.sum_mul,
-            ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
-          refine Finset.sum_congr rfl fun j _ ↦ by dsimp [u_pos]; ring
-        have hQr : (Q r : ℝ) = ∑ j ∈ I_pos, (q_nt j r : ℝ) := by dsimp [Q]; push_cast; rfl
-        have hrearr :
-            (∑ j ∈ I_pos, (C₁ r.succ j : ℝ) * u_pos j) +
-              ((v'_a r : ℝ) * ((s_a : ℝ) * u_pos j₀ + u' 2) +
-                (v'_b r : ℝ) * ((s_b : ℝ) * u_pos j₀ + u' 3) +
-                u_pos j₀ * ∑ l ∈ I_rem, (ε l : ℝ) * (C₁ r.succ l : ℝ)) =
-            ((∑ j ∈ I_pos, (C₁ r.succ j : ℝ) * u_pos j) +
-              u_pos j₀ * ((s_a : ℝ) * (v'_a r : ℝ) + (s_b : ℝ) * (v'_b r : ℝ) +
-                ∑ l ∈ I_rem, (ε l : ℝ) * (C₁ r.succ l : ℝ))) +
-              (v'_a r : ℝ) * u' 2 + (v'_b r : ℝ) * u' 3 := by ring
-        rw [hrearr, hqnt_sum, hlin, ← hq r, ← hQr]
-        push_cast; ring
+    have hmem := hmulti u_pos (u' 2) (u' 3) hu_pos_lt (hu' 2) (hu' 3)
+    have hlin : ∀ f : Fin n → ℝ,
+        (∑ j ∈ I_pos, f j * u_pos j) =
+          (∑ j ∈ I_pos, μ j * f j) * u' 0 +
+            ((∑ j ∈ I_pos, f j) - ∑ j ∈ I_pos, μ j * f j) * u' 1 := by
+      intro f
+      rw [sub_mul, Finset.sum_mul, Finset.sum_mul, Finset.sum_mul,
+        ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
+      refine Finset.sum_congr rfl fun j _ ↦ by dsimp [u_pos]; ring
+    have ht_eq : t = ![∑ j ∈ I_pos, (C₁ 0 j : ℝ) * u_pos j,
+        (∑ j ∈ I_pos, (q_nt j 0 : ℝ) * u_pos j) + (v'_a 0 : ℝ) * u' 2 + (v'_b 0 : ℝ) * u' 3,
+        (∑ j ∈ I_pos, (q_nt j 1 : ℝ) * u_pos j) + (v'_a 1 : ℝ) * u' 2 + (v'_b 1 : ℝ) * u' 3] := by
+      ext s
+      rw [htu' s, Fin.sum_univ_four]
       fin_cases s
-      · change (∑ i : Fin 4, (fourColCompression A N q Q v'_a v'_b 0 i : ℝ) * u' i) =
-          (∑ j ∈ I_pos, (C₁ 0 j : ℝ) * u_w j) + ∑ j ∈ I_zero, (C₁ 0 j : ℝ) * u_w j
-        rw [Fin.sum_univ_four, hpos_eq, hzero_eq]
-        have h0z : ∀ j ∈ I_zero, (C₁ 0 j : ℝ) = 0 := fun j hj ↦ by
-          exact_mod_cast (Finset.mem_filter.mp hj).2
-        have hrem0 : (∑ l ∈ I_rem, (ε l : ℝ) * (C₁ 0 l : ℝ)) = 0 :=
-          Finset.sum_eq_zero fun l hl ↦ by
-            have hl0 : l ∈ I_zero := (Finset.mem_erase.mp (Finset.mem_erase.mp hl).2).2
-            rw [h0z l hl0, mul_zero]
-        rw [h0z a' ha'I, h0z b' hb'I, hrem0]
-        simp only [fourColCompression, ↓reduceDIte, Int.cast_zero, zero_mul, add_zero]
-        have hlin : (∑ j ∈ I_pos, (C₁ 0 j : ℝ) * u_pos j) =
-            (∑ j ∈ I_pos, μ j * (C₁ 0 j : ℝ)) * u' 0 +
-              ((∑ j ∈ I_pos, (C₁ 0 j : ℝ)) - ∑ j ∈ I_pos, μ j * (C₁ 0 j : ℝ)) * u' 1 := by
-          rw [sub_mul, Finset.sum_mul, Finset.sum_mul, Finset.sum_mul,
-            ← Finset.sum_sub_distrib, ← Finset.sum_add_distrib]
-          refine Finset.sum_congr rfl fun j _ ↦ by dsimp [u_pos]; ring
-        rw [hlin, ← hA]
-        dsimp [N]; push_cast; ring
-      · change (∑ i : Fin 4, (fourColCompression A N q Q v'_a v'_b (0 : Fin 2).succ i : ℝ) * u' i) =
-          (∑ j ∈ I_pos, (C₁ (0 : Fin 2).succ j : ℝ) * u_w j) +
-            ∑ j ∈ I_zero, (C₁ (0 : Fin 2).succ j : ℝ) * u_w j
-        rw [hpos_eq, hzero_eq]; exact hr 0
-      · change (∑ i : Fin 4, (fourColCompression A N q Q v'_a v'_b (1 : Fin 2).succ i : ℝ) * u' i) =
-          (∑ j ∈ I_pos, (C₁ (1 : Fin 2).succ j : ℝ) * u_w j) +
-            ∑ j ∈ I_zero, (C₁ (1 : Fin 2).succ j : ℝ) * u_w j
-        rw [hpos_eq, hzero_eq]; exact hr 1
+      · simp only [Fin.zero_eta, Matrix.cons_val_zero, fourColCompression, ↓reduceDIte,
+          Int.cast_zero, zero_mul, add_zero]
+        rw [hlin (fun j ↦ (C₁ 0 j : ℝ)), ← hA]
+        change _ * u' 0 + ((((∑ j ∈ I_pos, C₁ 0 j : ℤ) - A : ℤ) : ℝ) * u' 1) = _
+        push_cast; ring
+      · simp only [Fin.mk_one, Matrix.cons_val_one, Matrix.cons_val_zero, fourColCompression]
+        rw [hlin (fun j ↦ (q_nt j 0 : ℝ)), ← hq 0]
+        change (q 0 : ℝ) * u' 0 + ((((∑ j ∈ I_pos, q_nt j 0 : ℤ) - q 0 : ℤ) : ℝ) * u' 1) +
+          (v'_a 0 : ℝ) * u' 2 + (v'_b 0 : ℝ) * u' 3 = _
+        push_cast; ring
+      · simp only [Fin.reduceFinMk, Matrix.cons_val_two, Matrix.tail_cons, Matrix.head_cons,
+          fourColCompression]
+        rw [hlin (fun j ↦ (q_nt j 1 : ℝ)), ← hq 1]
+        change (q 1 : ℝ) * u' 0 + ((((∑ j ∈ I_pos, q_nt j 1 : ℤ) - q 1 : ℤ) : ℝ) * u' 1) +
+          (v'_a 1 : ℝ) * u' 2 + (v'_b 1 : ℝ) * u' 3 = _
+        push_cast; ring
+    rwa [ht_eq]
 /-! ### Section 3: `2`D Unimodular Tangential Hermite Normal Form -/
 
 /-- Explicit `GL_2(ℤ)` normalization of two non-collinear primitive vectors `v_a, v_b ∈ ℤ^2` to
@@ -950,13 +966,19 @@ theorem exists_primitive_hnf_two_tangential_tile_3d {n : ℕ} {ρ : ℝ} (hρ_po
       N = ∑ j : Fin n, C₂ 0 j ∧
       fullParityCoset (tileMatrix3D N Q ![1, 0] ![h, ds]) = fullParityCoset C₂ ∧
       (fun s ↦ (t₂ s : ℝ)) ∈ closedZonotope ρ (tileMatrix3D N Q ![1, 0] ![h, ds]) ∧
+      (∀ (u_pos : Fin n → ℝ) (u_a u_b : ℝ),
+        (∀ j ∈ I_pos, |u_pos j| < ρ) → |u_a| < ρ → |u_b| < ρ →
+        ![∑ j ∈ I_pos, (C₂ 0 j : ℝ) * u_pos j,
+          (∑ j ∈ I_pos, (q_nt j 0 : ℝ) * u_pos j) + u_a + (h : ℝ) * u_b,
+          (∑ j ∈ I_pos, (q_nt j 1 : ℝ) * u_pos j) + (ds : ℝ) * u_b] ∈
+            openZonotope ρ C₂) ∧
       (∀ (A : ℤ) (q : Fin 2 → ℤ) (μ : Fin n → ℝ),
         (∀ j ∈ I_pos, 0 ≤ μ j ∧ μ j ≤ 1) →
         (A : ℝ) = (∑ j ∈ I_pos, μ j * (C₂ 0 j : ℝ)) →
         (∀ r : Fin 2, (q r : ℝ) = ∑ j ∈ I_pos, μ j * (q_nt j r : ℝ)) →
         openZonotope ρ (fourColCompression A N q Q ![1, 0] ![h, ds]) ⊆ openZonotope ρ C₂) := by
   obtain ⟨j₀, q_nt1, v'_a, v'_b, hj₀_mem, hcard_pos, hva_cop, hvb_cop, hdet',
-    hN_eq, hpar1, hcl1, hopen1⟩ :=
+    hN_eq, hpar1, hcl1, hmulti1, hopen1⟩ :=
     exists_primitive_two_tangential_tile_3d hρ_pos hC₁_nonneg htwo_pos ht₁_cl hρ_eq ha0 hb0 hdet_ab
   obtain ⟨h, L₂, L₂_inv, hds1, hh0, hh_lt, hh_cop, hleft2, hright2, hadd2, hsmul2, hLa, hLb⟩ :=
     hnf2_primitive_pair hva_cop hvb_cop hdet'
@@ -1245,7 +1267,7 @@ theorem exists_primitive_hnf_two_tangential_tile_3d {n : ℕ} {ρ : ℝ} (hρ_po
     fin_cases i <;> fin_cases s <;> rfl
   refine ⟨mapMat23 L₂ C₁, liftRow23 L₂ t₁, j₀, fun j ↦ L₂ (q_nt1 j), h, |det2Int v'_a v'_b|,
     fun _ ↦ rfl, rfl, ?_, ?_, ?_, hj₀_mem, hcard_pos,
-    hds1, hh0, hh_lt, hh_cop, hN_eq, ?_, ?_, ?_⟩
+    hds1, hh0, hh_lt, hh_cop, hN_eq, ?_, ?_, ?_, ?_⟩
   · intro y
     rcases hsurj₁ (liftRow23 L₂_inv y) with ⟨z, hz⟩
     refine ⟨z, ?_⟩
@@ -1305,6 +1327,72 @@ theorem exists_primitive_hnf_two_tangential_tile_3d {n : ℕ} {ρ : ℝ} (hρ_po
           ![1, 0] ![h, |det2Int v'_a v'_b|])
     rw [hQ₂_eq, htile_map, hL₃_cast, hmap_closed]
     exact hcl1
+  · intro u_pos u_a u_b hu_pos hu_a hu_b
+    let I_pos1 : Finset (Fin n) := Finset.univ.filter (fun j : Fin n ↦ 1 ≤ C₁ 0 j)
+    have h1_mem := hmulti1 u_pos u_a u_b hu_pos hu_a hu_b
+    have hmapped := (hmap_open C₁
+      ![∑ j ∈ I_pos1, (C₁ 0 j : ℝ) * u_pos j,
+        (∑ j ∈ I_pos1, (q_nt1 j 0 : ℝ) * u_pos j) + (v'_a 0 : ℝ) * u_a + (v'_b 0 : ℝ) * u_b,
+        (∑ j ∈ I_pos1, (q_nt1 j 1 : ℝ) * u_pos j) + (v'_a 1 : ℝ) * u_a + (v'_b 1 : ℝ) * u_b]).mpr
+      h1_mem
+    have hnt_exp : ∀ j : Fin n,
+        (L₂ (q_nt1 j) 0 : ℝ) =
+          (L₂ ![1, 0] 0 : ℝ) * (q_nt1 j 0 : ℝ) + (L₂ ![0, 1] 0 : ℝ) * (q_nt1 j 1 : ℝ) ∧
+        (L₂ (q_nt1 j) 1 : ℝ) =
+          (L₂ ![1, 0] 1 : ℝ) * (q_nt1 j 0 : ℝ) + (L₂ ![0, 1] 1 : ℝ) * (q_nt1 j 1 : ℝ) := by
+      intro j
+      rw [hL₂_mat (q_nt1 j)]
+      constructor <;> (dsimp; push_cast; ring)
+    have hva_L0 : (L₂ ![1, 0] 0 : ℝ) * (v'_a 0 : ℝ) + (L₂ ![0, 1] 0 : ℝ) * (v'_a 1 : ℝ) = 1 := by
+      have := congrArg (fun f ↦ (f 0 : ℝ)) hLa
+      rw [hL₂_mat v'_a] at this; simpa using this
+    have hva_L1 : (L₂ ![1, 0] 1 : ℝ) * (v'_a 0 : ℝ) + (L₂ ![0, 1] 1 : ℝ) * (v'_a 1 : ℝ) = 0 := by
+      have := congrArg (fun f ↦ (f 1 : ℝ)) hLa
+      rw [hL₂_mat v'_a] at this; simpa using this
+    have hvb_L0 : (L₂ ![1, 0] 0 : ℝ) * (v'_b 0 : ℝ) + (L₂ ![0, 1] 0 : ℝ) * (v'_b 1 : ℝ) = (h : ℝ) := by
+      have := congrArg (fun f ↦ (f 0 : ℝ)) hLb
+      rw [hL₂_mat v'_b] at this; simpa using this
+    have hvb_L1 : (L₂ ![1, 0] 1 : ℝ) * (v'_b 0 : ℝ) + (L₂ ![0, 1] 1 : ℝ) * (v'_b 1 : ℝ) =
+        ((|det2Int v'_a v'_b| : ℤ) : ℝ) := by
+      have := congrArg (fun f ↦ (f 1 : ℝ)) hLb
+      rw [hL₂_mat v'_b] at this; exact_mod_cast (show L₂ ![1, 0] 1 * v'_b 0 + L₂ ![0, 1] 1 * v'_b 1 = |det2Int v'_a v'_b| by
+        have h1 := congrArg (fun f ↦ f 1) hLb; rw [hL₂_mat v'_b] at h1; simpa using h1)
+    have hvec_eq :
+        ![∑ j ∈ I_pos1, (mapMat23 L₂ C₁ 0 j : ℝ) * u_pos j,
+          (∑ j ∈ I_pos1, (L₂ (q_nt1 j) 0 : ℝ) * u_pos j) + u_a + (h : ℝ) * u_b,
+          (∑ j ∈ I_pos1, (L₂ (q_nt1 j) 1 : ℝ) * u_pos j) + ((|det2Int v'_a v'_b| : ℤ) : ℝ) * u_b] =
+        liftRow23R (L₂ ![1, 0] 0) (L₂ ![0, 1] 0) (L₂ ![1, 0] 1) (L₂ ![0, 1] 1)
+          ![∑ j ∈ I_pos1, (C₁ 0 j : ℝ) * u_pos j,
+            (∑ j ∈ I_pos1, (q_nt1 j 0 : ℝ) * u_pos j) + (v'_a 0 : ℝ) * u_a + (v'_b 0 : ℝ) * u_b,
+            (∑ j ∈ I_pos1, (q_nt1 j 1 : ℝ) * u_pos j) + (v'_a 1 : ℝ) * u_a + (v'_b 1 : ℝ) * u_b] := by
+      ext s
+      fin_cases s
+      · rfl
+      · dsimp [liftRow23R]
+        simp_rw [fun j ↦ (hnt_exp j).1, add_mul, Finset.sum_add_distrib]
+        have hs0 : (∑ j ∈ I_pos1, (L₂ ![1, 0] 0 : ℝ) * (q_nt1 j 0 : ℝ) * u_pos j) =
+            (L₂ ![1, 0] 0 : ℝ) * ∑ j ∈ I_pos1, (q_nt1 j 0 : ℝ) * u_pos j := by
+          rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun j _ ↦ by ring
+        have hs1 : (∑ j ∈ I_pos1, (L₂ ![0, 1] 0 : ℝ) * (q_nt1 j 1 : ℝ) * u_pos j) =
+            (L₂ ![0, 1] 0 : ℝ) * ∑ j ∈ I_pos1, (q_nt1 j 1 : ℝ) * u_pos j := by
+          rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun j _ ↦ by ring
+        rw [hs0, hs1]
+        linear_combination u_a * hva_L0.symm + u_b * hvb_L0.symm
+      · dsimp [liftRow23R]
+        simp_rw [fun j ↦ (hnt_exp j).2, add_mul, Finset.sum_add_distrib]
+        have hs0 : (∑ j ∈ I_pos1, (L₂ ![1, 0] 1 : ℝ) * (q_nt1 j 0 : ℝ) * u_pos j) =
+            (L₂ ![1, 0] 1 : ℝ) * ∑ j ∈ I_pos1, (q_nt1 j 0 : ℝ) * u_pos j := by
+          rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun j _ ↦ by ring
+        have hs1 : (∑ j ∈ I_pos1, (L₂ ![0, 1] 1 : ℝ) * (q_nt1 j 1 : ℝ) * u_pos j) =
+            (L₂ ![0, 1] 1 : ℝ) * ∑ j ∈ I_pos1, (q_nt1 j 1 : ℝ) * u_pos j := by
+          rw [Finset.mul_sum]; refine Finset.sum_congr rfl fun j _ ↦ by ring
+        rw [hs0, hs1]
+        linear_combination u_a * hva_L1.symm + u_b * hvb_L1.symm
+    change ![∑ j ∈ I_pos1, (mapMat23 L₂ C₁ 0 j : ℝ) * u_pos j,
+        (∑ j ∈ I_pos1, (L₂ (q_nt1 j) 0 : ℝ) * u_pos j) + u_a + (h : ℝ) * u_b,
+        (∑ j ∈ I_pos1, (L₂ (q_nt1 j) 1 : ℝ) * u_pos j) + ((|det2Int v'_a v'_b| : ℤ) : ℝ) * u_b] ∈
+      openZonotope ρ (mapMat23 L₂ C₁)
+    rwa [hvec_eq]
   · intro A q₂ μ hμ hA hq₂ t ht
     let I_pos1 : Finset (Fin n) := Finset.univ.filter (fun j : Fin n ↦ 1 ≤ C₁ 0 j)
     let N : ℤ := ∑ j ∈ I_pos1, C₁ 0 j

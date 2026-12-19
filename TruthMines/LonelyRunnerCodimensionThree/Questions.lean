@@ -137,7 +137,7 @@ theorem fullCodimensionThreeTopBandStabilization_proved :
 /-- **Target Main Conjecture 1 — Codimension-Three Subtorus Spectrum Stabilization Conjecture**
 (Giri & Kravitz, *Math. Proc. Cambridge Philos. Soc.* 180(2), 2026, Problem 1.6 at `k = n - 3`;
 Trakulthongchai, `arXiv:2611.38398v1`, Conjecture 1.1 at codimension `3`; Yi, Gill, Kim & Bu,
-`arXiv:2610.40694v3`, Remark 12.5):
+`arXiv:2610.40694v3`, Remark 13.7):
 across all dimensions `n ≥ 4`, the full codimension-`3` Lonely Runner subtorus spectrum
 `S_{n - 3}(𝕋^n)` coincides identically with the classical four-runner spectrum `S_1(𝕋^4)` on
 `[0, 1 / 2]`. -/
@@ -146,7 +146,7 @@ def CodimensionThreeSubtorusSpectrumConjecture : Prop :=
 
 /-- **Target Main Conjecture 2 — Five-Runner Accumulation Point Conjecture**
 (Giri & Kravitz, *Math. Proc. Cambridge Philos. Soc.* 180(2), 2026, Conjecture 1.5 at `n = 5`;
-Yi, Gill, Kim & Bu, `arXiv:2610.40694v3`, Remark 12.5):
+Yi, Gill, Kim & Bu, `arXiv:2610.40694v3`, Remark 13.7):
 the set of accumulation points `acc(S_1(𝕋^5))` of the five-runner Lonely Runner spectrum equals
 the four-runner Lonely Runner spectrum `S_1(𝕋^4)`. -/
 def FiveRunnerAccumulationPointConjecture : Prop :=
@@ -154,7 +154,8 @@ def FiveRunnerAccumulationPointConjecture : Prop :=
     lonelyRunnerSpectrum 1 4
 
 /-- **Five-Runner Accumulation Reduction (`S_1(𝕋^4) ⊆ acc(S_1(𝕋^5)) ⊆ S_2(𝕋^5)`)**:
-combining Giri & Kravitz Theorems 1.3 and 1.4 formalized in `AccumulationPoints.lean`
+combining the two one-dimensional spectrum accumulation inclusions from Giri & Kravitz
+Theorems 1.3 and 1.4 formalized in `AccumulationPoints.lean`
 (`lonelyRunnerSpectrum_one_pred_subset_accPt` and `accPt_lonelyRunnerSpectrum_one_five_subset_two`)
 reduces `FiveRunnerAccumulationPointConjecture` directly to the `n = 5` case of
 `CodimensionThreeSubtorusSpectrumConjecture`. -/

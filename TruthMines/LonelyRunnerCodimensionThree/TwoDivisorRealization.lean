@@ -22,7 +22,7 @@ complementary fronts:
 
 2. **Four-Runner Two-Divisor Contact Realization (`quantized_divisor_distInt_step`,
    `four_runner_two_divisor_spectrum_mem`, `four_runner_two_divisor_spectrum_mem_of_contact`)**:
-   Four-runner generalization of Lemma 11.5 of Yi, Gill, Kim & Bu (`arXiv:2610.40694v3`): given a
+   Four-runner generalization of Lemma 12.6 of Yi, Gill, Kim & Bu (`arXiv:2610.40694v3`): given a
    `3`D contact pair `(Q₁, Q₂)` at `(N, k)` (`N = k + 2 * kp`) and a unit `g` mod `N` satisfying
    `N ∣ (g * Q₁ + d₁)` and `N ∣ (g * Q₂ + d₂)` for positive divisors `d₁, d₂ ∣ N` with quantized
    divisor-step slack `d_r * k ≤ N * (((kp - 1) % d_r) + 1)`, the four-speed subtorus
@@ -321,7 +321,7 @@ lemma quantized_divisor_distInt_step
   rw [hrhs, div_le_div_iff_of_pos_right hN2_pos]
   linarith
 
-/-- **Four-Runner Two-Divisor Realization Theorem** (four-runner generalization of Lemma 11.5 of
+/-- **Four-Runner Two-Divisor Realization Theorem** (four-runner generalization of Lemma 12.6 of
 Yi, Gill, Kim & Bu, `arXiv:2610.40694v3`):
 given `1 ≤ k`, `1 ≤ kp`, `N = k + 2 * kp`, a unit `1 ≤ g < N` (`Int.gcd g N = 1`), positive
 divisors `d₁, d₂ ∣ N`, and `Q₁, Q₂ : ℤ` with `N ∣ (g * Q₁ + d₁)` and `N ∣ (g * Q₂ + d₂)` satisfying

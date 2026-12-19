@@ -210,12 +210,33 @@ At `n = 5`, two new phenomena arise and are resolved completely:
 | `FiveTorusStabilization.lean` | Signed coordinate permutation invariance (`IsSignedCoordPerm`), `B_2`-extension equivalences (`F1, F2, F3a, F3b, F4`), diamond-box segment reductions, and master rational five-form dichotomy (`fiveFormDichotomy_all`) |
 | `TopBandStabilization.lean` | `n = 5` `5`-column `(ℤ/4ℤ)^3` kernel (`exists_zmod4_kernel_of_five_distinct_mod2`), `n = 5` sub-quarter classification (`five_no_free_coord_below_quarter_eq_b2Ext`), `five_subtorus_spectrum_above_quarter_eq_four`, and `codim_three_spectrum_stabilizes_above_quarter_from_four` |
 | `FourRunnerRealization.lean` | `0 ∈ S_1(𝕋^4)`, `S_1(𝕋^m) ⊆ S_1(𝕋^{m+1})`, `3 × n` character-zonotope duality (`charSubtorus_zonotope_duality`), and sublattice kernel-line realizations (`three_column_zonotope_realization`, `four_column_zonotope_realization`) |
-| `AccumulationPoints.lean` | Pure Lean 4 proofs of Giri & Kravitz Theorems 1.3 & 1.4 (`lonelyRunnerSpectrum_one_pred_subset_accPt` for all `n ≥ 2` and `accPt_lonelyRunnerSpectrum_one_subset_two` / `accPt_lonelyRunnerSpectrum_one_five_subset_two`) |
+| `AccumulationPoints.lean` | Pure Lean 4 proofs of the two one-dimensional spectrum accumulation inclusions from Giri & Kravitz Theorems 1.3 & 1.4 (`lonelyRunnerSpectrum_one_pred_subset_accPt` for `S_1(𝕋^{n-1}) ⊆ acc(S_1(𝕋^n))` and `accPt_lonelyRunnerSpectrum_one_subset_two` / `accPt_lonelyRunnerSpectrum_one_five_subset_two` for `acc(S_1(𝕋^n)) ⊆ S_2(𝕋^n)`) |
 | `ZonotopeContact3D.lean` | `3`D active-facet normal form (`exists_active_facet_normal_form_3d`), `2`D Carathéodory box decomposition (`caratheodory_box_2d`), and `2`-tangential parallelogram tile inclusion (`exists_two_tangential_tile_3d`) |
 | `FourColumnCompression.lean` | `4`-column sublattice compression algebra, closed-form `Γ`-coset unit parametrization (`gamma_unit_parametrization`), `Z_1 ∩ Γ` realization (`lonelyRunnerSpectrum_one_four_of_mem_Z1_gamma`), and `two_factor_subset_sum_obstruction` |
-| `TwoDivisorRealization.lean` | Unimodular subset-sum & two-factor codimension-`3` realization (`two_factor_codim3_realization_of_abs_det_eq_one`) and four-runner two-divisor contact theorem (`four_runner_two_divisor_spectrum_mem`, `four_runner_two_divisor_spectrum_mem_of_contact`) |
+| `TwoDivisorRealization.lean` | Unimodular subset-sum & two-factor codimension-`3` realization (`two_factor_codim3_realization_of_abs_det_eq_one`) and four-runner two-divisor contact theorem (`four_runner_two_divisor_spectrum_mem`, `four_runner_two_divisor_spectrum_mem_of_contact`, generalizing Yi–Gill–Kim–Bu Lemma 12.6) |
 | `ContactReduction.lean` | Universal `k = 1` odd-modulus base case (`one_div_two_mul_odd_mem_lonelyRunnerSpectrum_one_four`), primitive `2`D tangential Hermite normal form (`exists_primitive_hnf_two_tangential_tile_3d`), `tileMatrix3D_std_contact_bounds`, `contact_vector_primitive_3d`, and pinch-slice divisibility (`dvd_transverse_of_pinch_slice`) |
 | `Questions.lean` | Top-level settled summary propositions (`Theorems 1–5`), target full-spectrum main conjectures (`CodimensionThreeSubtorusSpectrumConjecture`, `FiveRunnerAccumulationPointConjecture`, connected via `fiveRunnerAccumulationPointConjecture_of_codimensionThree`), and general-`n` open frontier conjectures |
+| `FullSpectrumStabilization.lean` | Explicit `1 / 4 ∈ S_1(𝕋^4)` (`T_{(1, 2, 3, 3)}`), universal `k = 2` realization (`two_div_two_mul_even_mem_lonelyRunnerSpectrum_one_four`), reverse inclusion `S_1(𝕋^4) ⊆ S_{n-3}(𝕋^n)`, simultaneous-pinch quadrant antitonicity (`fourColCompression_std_simultaneous_pinch_antitone`), switched unimodular surjective `4`-column realization (`unimodular_switched_fourCol_surjective_realization`), and master full-spectrum induction wrapper (`codimensionThreeSubtorusSpectrumConjecture_of_hnfTileBridge`) |
+
+### Disconnected Subgroup vs. Connected Subtorus Obstruction Examples
+
+* **Above `1 / 4` (Yi–Gill–Kim–Bu `arXiv:2610.40694v3`, Remark 13.7)**: `N = 14, kp = 3, k = 8`,
+  contact pair `Q = (2, 3)` (`ML = 3 / 14`, `D = 2 / 7 ∉ S_1(𝕋^4)`), realized by the `2`-component
+  disconnected subgroup `⟨(1/8, 1/8, 0, 1/4)⟩ + T_{(1, -3, -4, -2)} ⊂ 𝕋^4`; its admissible
+  `4`-column transverse splits `A ∈ {6, 7, 8}` cannot partition `14` with coprime column sum (`(6, 8)`
+  has `gcd = 2`, `(7, 7)` has `gcd = 7`).
+* **Below `1 / 4` disconnected subgroup obstructions (`D ∈ (0, 1 / 4)`)**: `N = 35, kp = 9, k = 17,
+  Q = (13, 14)` (`ML = 9 / 35`, `D = 17 / 70 ∉ S_1(𝕋^4)`) is realized by the index-`5` non-surjective
+  `3 × 4` character matrix `[[5, 30, 0, 0], [2, 11, 1, 0], [2, 12, 0, 1]]` (`t* = (17, 6, 7)`),
+  whose admissible `4`-column splits `A ∈ {5, 30}` are all multiples of `5` (similarly `ML = 59 / 171,
+  Q = (19, 36)` forces `9 ∣ A`; `ML = 61 / 176, Q = (42, 68)` forces `A = 88`; `ML = 61 / 180,
+  Q = (40, 78)` forces `A = 90`), ruled out for connected subtori by `Function.Surjective (intMatVec C₂)`.
+* **Connected `ds > 1` & multi-prime switched-facet examples**: `C₅ = [[1, 1, 18, 0, 0],
+  [0, 0, 3, 1, 1], [-1, 0, 1, 0, 4]]` (`N = 20, kp = 7, k = 6, ds = 4`, `t* = (6, 1, 0)`,
+  `ML = 7 / 20 ∈ V_4 \ V_3`) and `C₅ = [[8, 85, 111, 0, 0], [1, 10, 13, 1, 0], [2, 19, 25, 0, 1]]`
+  (`N = 204, kp = 73, k = 58`, `t* = (58, 7, 13)`) have empty same-facet `Z_1 ∩ Γ` and realize
+  `k / (2 * N) ∈ S_1(𝕋^4)` via unimodular switched `4`-column matrices (`T_{(1, 4, 7, 19)}` and
+  `T_{(25, 179, 12, 31)}` / `T_{(95, 109, 4, 5)}`).
 
 ## References
 

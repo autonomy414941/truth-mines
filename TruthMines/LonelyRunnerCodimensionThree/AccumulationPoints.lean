@@ -6,18 +6,20 @@ import Mathlib.Data.Fintype.Pigeonhole
 set_option autoImplicit false
 
 /-!
-# Accumulation Points of Lonely Runner Spectra (`S_1(𝕋^{n - 1}) ⊆ acc(S_1(𝕋^n)) ⊆ S_2(𝕋^n)`)
+# One-Dimensional Lonely Runner Spectrum Accumulation Inclusions (`S_1(𝕋^{n - 1}) ⊆ acc(S_1(𝕋^n)) ⊆ S_2(𝕋^n)`)
 
-Pure Lean 4 formalization of the set-spectrum accumulation theorems of Giri & Kravitz
-(*Math. Proc. Cambridge Philos. Soc.* 180(2), 2026, 343–361, Theorems 1.3 & 1.4):
+Pure Lean 4 formalization of the two one-dimensional spectrum set inclusions from Giri & Kravitz
+(*Math. Proc. Cambridge Philos. Soc.* 180(2), 2026, 343–361, Theorems 1.3 & 1.4) needed to reduce
+`acc(S_1(𝕋^n)) = S_1(𝕋^{n - 1})` to `S_2(𝕋^n) = S_1(𝕋^{n - 1})` (without formalizing the
+one-sided direction of accumulation or the general `S_k` / multiset parts of Theorem 1.4):
 
-1. **Producing accumulation points (`lonelyRunnerSpectrum_one_pred_subset_accPt`)**:
+1. **Lower accumulation inclusion (`lonelyRunnerSpectrum_one_pred_subset_accPt`)**:
    For every `n ≥ 2`, `S_1(𝕋^{n - 1}) ⊆ acc(S_1(𝕋^n))` (constructed directly via universal
    maximizer-denominator avoidance `u_k = (v_0, …, v_{n - 2}, 2 k B)`).
-2. **Cramer-pivot `L^∞` quantitative Kronecker reduction & upper accumulation points
-   (`accPt_lonelyRunnerSpectrum_one_five_subset_two`)**:
-   Every accumulation point of `S_1(𝕋^n)` is approached only from above, and at `n = 5`,
-   `acc(S_1(𝕋^5)) ⊆ S_2(𝕋^5)`.
+2. **Upper accumulation inclusion (`accPt_lonelyRunnerSpectrum_one_subset_two`,
+   `accPt_lonelyRunnerSpectrum_one_five_subset_two`)**:
+   For every `n ≥ 2`, `acc(S_1(𝕋^n)) ⊆ S_2(𝕋^n)` via Cramer-pivot `L^∞` quantitative Kronecker
+   reduction (and in particular `acc(S_1(𝕋^5)) ⊆ S_2(𝕋^5)` at `n = 5`).
 -/
 
 namespace TruthMines.LonelyRunnerCodimensionThree
