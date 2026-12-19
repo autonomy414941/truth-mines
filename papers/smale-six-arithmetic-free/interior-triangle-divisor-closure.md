@@ -2221,3 +2221,89 @@ coarse w ratios satisfy the two finite-ratio
 equations above. Actual alignment, two separated
 labels, and contacts resolving opposite columns
 are separate issues.
+
+### Closing the nonaligned critical offsite case
+
+Use the last critical offsite branch of the preceding
+section. Normalize W=1, and write r=u/W and l=v/W.
+Their two coarse equations are
+
+    P*r+Q*l=-(C+P+Q),   3*(P*r^2+Q*l^2)=C+P+Q.
+
+Let x,y be the two distinct offsite z locations in the
+scaled triangle z shape, Delta=x-y. Write F_p(x),F_q(y)
+for the respective signed T potentials. Set U=X/K,
+V=Y/K for the ratios of total p-to-T and q-to-T weights
+to the maximal mutual weight. From the two fixed A
+and the two leading z-force equations,
+
+    U=r/(r-l)*(2*l/(1+3*r)-1),
+    V=l/(r-l)*(1-2*r/(1+3*l)).
+
+These computations can be done where 1+3*r,1+3*l
+are nonzero, as they must be under generic masses
+with K nonzero. They also follow by eliminating
+K/(Z_0*W) from the two equations in (G).
+The leading w-force right sides are lower at this
+offsite order (s+a+c=3*s>0), and all N edges are
+lower at denominators of z depth d<a. Thus the
+two w-force equations and the squared metric give
+
+    F_p(x)^2*Delta=Q^2*U^2*r/(r-l),
+    F_q(y)^2*Delta=P^2*V^2*l/(r-l),
+    2*U*(F_p'/F_p)*Delta=1,
+    2*V*(F_q'/F_q)*Delta=-1.
+
+Here the derivative equations are stated on the open
+set U,V nonzero, which is sufficient at generic
+masses by the limits below. These identities are
+unchanged by the common z and w scales and by
+the signed square-root choices inherited from the
+actual branch.
+
+Assume this model occurs at the generic mass point.
+Take an algebraic solution over the function field
+there and extend the P=0 valuation, keeping Q and
+the triangle masses as independent coefficients.
+From the two coarse equations, r has order -1/2,
+while l has order zero and tends to l_0=-1-C/Q.
+Indeed if r stayed bounded then l would tend to
+l_0 and the second equality would require
+3*Q*l_0^2=C+Q, a nonidentity. If the negative
+order of r were at most -1 then the term P*r^2
+would dominate Q*l^2 by the centre equation.
+For -1<ord(r)<0, l tends to l_0 and the same
+nonidentity forces 1+2*ord(r)=0. Therefore
+
+    U -> -1,  V -> -2*l_0/(1+3*l_0) != 0.
+
+The potential equations give F_p^2*Delta -> Q^2 and
+F_q^2*Delta -> 0; the latter even has order 5/2.
+Both logarithmic derivative times Delta converge
+to finite nonzero constants, the first to -1/2.
+
+If Delta tends to a finite nonzero value and the
+sites are finite, F_q must tend to a zero off the
+T sites; its logarithmic derivative then has a
+pole (a constant zero is excluded by the nonzero
+generic right side). If Delta is finite nonzero
+and the sites diverge, F_p tends to zero and the
+first potential equation fails. If Delta tends to
+zero, F_p must diverge, so x tends to a T site A
+and its inverse square-root pole shows Delta has
+the same order as x-A. But then y-A=(x-A)-Delta
+has at least that order, and F_q^2*Delta cannot
+tend to zero. Finally if Delta diverges and x stays
+finite, F_p must approach an offsite zero, making
+its logarithmic derivative times Delta divergent.
+If x diverges, the first derivative limit gives
+Delta/x -> 1, since the logarithmic derivative is
+asymptotic to -1/(2*x). The leading coefficient
+of F_p at infinity is a nonzero signed sum K_T
+of T masses, independent of Q. Consequently the
+first potential limit would give K_T^2=Q^2,
+a nonidentity in the independent exterior mass Q.
+Every possible valuation of Delta contradicts
+the equations. Thus the nonaligned same-orientation
+case with two contacts and one doubly separated
+exterior label is excluded at generic masses.
