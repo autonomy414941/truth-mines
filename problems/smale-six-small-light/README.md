@@ -313,4 +313,7 @@ Interior collision graph endgame (fork backup 683b1af7d): two anchors with all c
 
 Sparse collision graphs (backup 5f75acb03): any hypothetical physical curve has at least six varying distances; if exactly six, its collision graph is C6. Author exact enumeration: 1296 connected five-edge and 3660 six-edge labeled graphs; closure leaves C6 and the opposite-leaf C4. Projected force at one fixed leaf excludes the latter; with an isolated vertex, one or two rigid angle components are excluded by a positive Fourier argument, so at least seven edges. In C6 the remaining fixed framework is a triangular prism. Fixed physical inertia fixes barycentre separation; pure rotation or pure translation is excluded, but changing orientation and nonzero fixed separation with three matching bars remains. No independent review or full formalization.
 
+
+Six-cycle closure (backup 95c935b22): author proof excludes the last sparse C6 graph, hence at least seven varying distances on any hypothetical physical curve. For the fixed triangular prism, the matching distances prevent rotation poles. Translation poles cause all nonmatching lengths to diverge, so a zero needs finite positions. Then a zero forces all six cycle edges to vanish, and alternating z/w equalities contradict positive internal triangle lengths. The same no-rotation-pole argument also reduces directly to pure translation and the positive Fourier argument. The remaining gap is control of at least seven varying distances across all pole profiles; full proof and independent review are absent.
+
 Status: open
