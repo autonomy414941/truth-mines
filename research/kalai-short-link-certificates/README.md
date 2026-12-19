@@ -90,3 +90,17 @@ verifies the reference labeling separately. Both replay modes
 were run by the author, including comparison with the published
 1,928 tetrahedra. As with pair consistency, applicability includes
 nonorientable closed combinatorial 3-manifold competitors.
+
+To generate verifier input independently of the original branch proof, run
+`node make-star-certificate.mjs facets.dat instance.json` and then
+`node verify-stars.mjs instance.json facets.dat`. The input text has one
+numeric four-vertex facet per line. The generator forms the graph, corner
+names, short cycles, and one-face contradiction records; all its outputs
+used in the uniqueness check are replayed. It does not assert that an
+arbitrary input list is a sphere. On Hachimori's original data the regenerated
+certificate again has 407 residual faces and 3,703 memberships with no
+changes. The search uses 24,742 nodes with this corner ordering. As an
+additional check, the 125 facets of the non-locally-constructible
+[Benedetti–Lutz sphere, Table 11](https://arxiv.org/abs/1303.2070) give 88
+short cycles and 172 unit exclusions; they already resolve every transport.
+Both reference comparisons matched all source facets.
