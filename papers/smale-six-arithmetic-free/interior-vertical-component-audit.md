@@ -404,3 +404,30 @@ auxiliary or purely ordinary with three strongest edges, at a generic
 point of this quadric. The reverse mixed 3+2 profile remains open: sharing
 one depth transfers a nonzero source to the ordinary column, and the
 source-free triangle or parallel argument does not apply.
+
+### Ordinary four: two distinct parallel pairs versus a doubled triangle
+
+Use w-cycle directions AB, BC, CA. The two AB edges must belong to different
+z pairs, since a common pair would give the two-edge contradiction already
+proved. Thus the z pairs are (AB,BC) and (AB,CA). Each consists of four
+different actual labels: shared literal endpoint would put the other two
+labels in one z subclass and in a common coarse w class. At most six labels
+forces the two pairs to share two labels, so they lie in one coarse z class
+and share exactly one z subclass Z0 (their unordered subclass pairs differ).
+The sets of the two w subclasses of their Z0 endpoints must agree. In the
+first pair exactly one of the Z0 endpoints has w subclass B: if both do,
+they repeat one grid cell, and if neither does, both opposite endpoints
+repeat another grid cell. Similarly exactly one of the second pair's Z0
+endpoints is in A. The common set must be {A,B}. For (AB,BC) the two
+w-directed edges both go from Z0 to the other z subclass; for (AB,CA) they
+both go toward Z0. In either pair, the z difference is therefore equal in
+the displayed w orientations. Each pair has opposite residues, so the
+squared-residue equation implies w_AB/w_BC and w_AB/w_CA are positive real
+numbers. This contradicts w_AB + w_BC + w_CA = 0.
+
+The reverse mixed (3 ordinary, 2 auxiliary) profile has the ordinary
+column with an inhomogeneous source at the origin and two distinct far
+subclasses. The source-free residue relations cannot constrain this column.
+For the unresolved ordinary (doubled triangle, doubled triangle) and
+(doubled triangle, quadrilateral) profiles one must instead propagate the
+sum, not the individual residue, across the duplicated side.
