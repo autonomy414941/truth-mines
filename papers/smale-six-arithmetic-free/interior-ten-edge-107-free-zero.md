@@ -404,3 +404,95 @@ coefficients at F,G, removing their overall signs.
 Without membership in this set, the same derivative
 certificate excludes that pole despite the equal
 lengths. Reflect for a pole attached to F.
+
+## At an isosceles pole the other radial bar is forced equal to a base edge
+
+Use the only possible GQ pole from the previous section:
+S and Q have opposing mass-weighted z poles anchored
+at A, their complementary limits w_A coincide, and the
+centre is bounded. Suppose the exceptional strong
+coefficients at F,G cancel, so AF=AG=R. Translate A
+to zero and retain all signs of the finite variable
+distances.
+
+First AQ and AT are both units at this place. AQ cannot
+diverge by the preceding leading A-row argument. If AQ
+vanishes with order k>0 and z_S has pole order N, then
+w_Q has order N+2k. Q's weak force at A has growth k-N
+and its strong one growth N+3k. If k≤N, the weak force
+is bounded and finite T cannot have a zero AT (both
+its force components would diverge). Then Q's strong
+force is unmatched. If k>N, the finite T force would
+have to match growth k-N in the weak column and have
+a strong component of growth N+3k. The growth of
+either component of a finite collision force is at
+most three times that of the other, since its two
+coordinate-difference orders are nonnegative. Thus
+the strong T growth is at most 3(k-N)<N+3k, again
+impossible. So AQ is a unit, and the weak A row
+then also excludes AT zero.
+
+Write tau=z_S^(-1/2) for orders in a square-root
+extension. Boundedness of the centre gives
+z_Q=-(m_S/m_Q)*z_S+O(1). Fixed AS and the unit AQ give
+w_S,w_Q=O(1/z_S). Thus the strong force contributions
+from S,Q at F,G have their displayed nonzero leading
+coefficients at order tau, followed by O(tau^3).
+Their weak contributions start in order tau^3.
+The exceptional equality of the strong coefficients
+is consistent with this estimate; when it fails the
+previous derivative contradiction already applies.
+
+By the weak F-minus-G equation, the weak analytic
+force difference of the finite T varies by O(tau^3).
+At its regular limit this function has a nonzero
+first or second derivative by the exact critical
+certificate above. Its circle parameter therefore
+varies by O(tau^(3/2)), hence so do both T coordinates.
+The individual F rows now give
+    c_z-c_z(0) = C*tau+O(tau^(3/2)),  C≠0,
+    c_w-c_w(0) = O(tau^(3/2)).
+Here C is nonzero because the two opposite pole
+coefficients have perpendicular phases and positive
+magnitudes. At A, combine the strong row with the
+bounded weighted sum of the two pole coordinates.
+Since AS is fixed and AT a unit, dividing by z_Q gives
+    r_AQ^(-3) - r_AS^(-3) = O(tau^2).
+This fixes the limiting signed inverse cube and
+gives AQ^2-AQ^2(0)=O(tau^2) as well.
+
+But the constant inertia is
+    I = sum_i m_i*z_i*w_i - M*c_z*c_w.
+In the A frame all its first-sum terms except T and
+Q are fixed, and the T variation is O(tau^(3/2)).
+The displayed nonzero order-tau term forces
+c_w(0)=0. (The multiplier-one inertia is constant
+on the physical algebraic curve, by the usual
+stationarity and homogeneity identity.) Therefore
+    m_F*w_F+m_G*w_G+m_T*w_T=0
+at this limit. The weak A equation and AF=AG now
+give (r_AT^(-3)-R^(-3))*w_T=0. Because AT is a unit
+and T is bounded, w_T≠0, so the signed r_AT^(-3)
+equals R^(-3).
+
+If A,F,G are noncollinear, w_F and w_G are linearly
+independent over the reals in this A frame. The
+weak F equation, substituting the preceding mass
+sum, has coefficient of w_G equal to
+    m_G*(r_FG^(-3)-r_FT^(-3)).
+The other coefficient, on w_F, is real because
+all adjacent lengths in this F limit are fixed
+positive, except collapsing force corrections
+that tend to zero. Consequently FT=FG and the
+coefficient of w_F also gives
+    m_A/R^3+(m_F+m_G+m_T)/FG^3=1.
+The weak G equation then similarly gives
+r_GT^(-3)=r_FG^(-3): its residual factor is
+m_F*w_F+(m_G+m_T)*w_G≠0. These equations constrain
+the isosceles candidate in addition to its signed
+strong phase condition. In particular the generic
+type 107 exclusion extends to isosceles noncollinear
+anchors unless the *other* radial bar equals FG
+(for an S pole, FT=FG), or its reflected alternative.
+They do not yet exclude an equilateral or collinear
+balanced limit.
