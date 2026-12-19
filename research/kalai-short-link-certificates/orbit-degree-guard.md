@@ -94,3 +94,14 @@ The second row is not a solid-torus existence statement. In particular the
 returned 39-deletion representative fails the additional marked-edge path
 constraints. No conclusion is claimed for a different edge pool, action, or
 support.
+
+The geometry threshold omits connectivity of the edge links. For the same
+eleven representatives, nine certified cycle guards rule out the **entire**
+support at cap 39 and at cap 40, not merely the returned cap-39 model.
+Each guard forbids four active sides of a cycle all lying in tetrahedra
+with the same marked boundary edge. Such tets belong to the edge's link
+path, so they cannot induce or even contain a cycle. The guards use
+conditional incidences, not fixed memberships or whole-graph blockers.
+Run `node verify-relative-orbit-connected-links.mjs` for 39, or add
+`--cap40` for 40. Both terminal CNFs were checked by DRAT-trim. The same
+nine guards at 41 were not decided within the exploratory time allowance.
