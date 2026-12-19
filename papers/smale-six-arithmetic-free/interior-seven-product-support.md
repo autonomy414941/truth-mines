@@ -148,3 +148,46 @@ does not say the fourth pole labels occur at
 one place, nor does it establish the required
 label bound over the full exceptional-mass
 arrangement.
+
+## What a label-level refinement must add to Part I
+
+Chen--Tong [arXiv:2610.23329v1, §1 and §2](https://arxiv.org/html/2610.23329v1)
+define a positive-point first limit to be any Puiseux
+place on a signed algebraic curve through a physical
+arc with some P pole; equation (3) is exactly the
+product used here. Their §6 explicitly leaves the
+exceptional positive masses open. The labels at
+different pole places of a single curve are therefore
+available to our global obstruction without choosing
+any single preferred first limit.
+
+The coarse stroke-path connectivity bound of their
+Lemma 5.1 is too weak for the label-union exclusion.
+I computed the potential negative label counts for
+all 40 surviving diagrams using the
+[Aquino--Michaels exact numbered matrices](https://github.com/no-way-labs/smale6-residual/blob/07f6c99/data/reference/paper_diagram_matrices.json)
+and Chen--Tong's per-edge lower bounds 2,0,-1,-4.
+The candidate count ranges from 11 to 15 in every
+diagram: 3 diagrams have 11, 1 has 12, 4 have 13,
+10 have 14, and 22 have 15. The standalone script
+`verify-chen-tong-coarse-product-labels.py` reproduces
+that screen when passed the pinned graph JSON.
+Care is needed: these are conservative supersets,
+not feasible labelled poles. This negative result
+means no closure here follows from connectivity
+alone.
+
+A full next refinement needs (a) un-orbited positive
+mass conditions for the original labelled matrices
+(not just orbit products), (b) a certified list of
+negative product labels on each refined order chart,
+and (c) compatibility across charts at the *same*
+six fixed masses. The ≥4 rule excludes any residual
+mass stratum on which (a,b) supply a union of at
+most three labels; when the union is bigger one can
+also check whether their exact order vectors, plus
+the nonnegative-place order vectors, can balance
+coordinate by coordinate. This is stronger than
+testing each chart separately or assuming every
+strongest label is a varying distance, and does
+not cover those larger unions without more work.
