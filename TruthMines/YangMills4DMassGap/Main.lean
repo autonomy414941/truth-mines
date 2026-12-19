@@ -31,6 +31,7 @@ public import TruthMines.YangMills4DMassGap.BlockAxialHaarIntegrationAndEffectiv
 public import TruthMines.YangMills4DMassGap.MultiscaleConditionalRGVarianceAndUVFiberCoercivity
 public import TruthMines.YangMills4DMassGap.QuadraticRGVarianceAndEffectiveOSCorrelator
 public import TruthMines.YangMills4DMassGap.CoarseZeroMomentumGlueballSusceptibilityAndCollarCoercivity
+public import TruthMines.YangMills4DMassGap.OctahedralRGSymmetryAndMultiscaleContinuumBridge
 
 /-!
 # 4D `SU(N)` Lattice Yang–Mills Theory: Non-Perturbative Bounds, All-Order OS Hankel Reflection Positivity, Block-Transfer Contraction, Strong-Coupling `ℤ⁴` Dobrushin Limit, and Continuum Bridge
@@ -862,6 +863,34 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
        turnaround & consecutive step-ratio monotonicity, and strict coarse glueball effective mass
        `0 < -Real.log (C_c 1 / C_c 0)`
        (`coarseZeroMomentumGlueball_allScale_weakCoupling_allTime_positivity_and_hierarchy`).
+   - **Full 96-Element `O_h x Z_2^(C)` (`A_1^(++)`) & 4D Hypercubic `S_4` Multi-Scale RG
+     Equivariance, Coarse Octahedral `0^(++)` Glueball `Omega_N(2^k / beta^2)` Coercivity & All-Time
+     Polynomial Survival, and `huv_log`-Free Dyadic Effective-RG Continuum Mass-Gap Bridge**
+     (`OctahedralRGSymmetryAndMultiscaleContinuumBridge`):
+     - Cast-free torus reindexing `reindexSite` / `reindexGaugeConfig` (`spIsoTorus_eq_rgScaleLattice`,
+       `spIsoPureRGDecimate k`), all-scale (`forall k : Nat`) equivariance of `pureRGDecimate k`,
+       `iteratedPushWeight k (boltzmannWeight beta)`, and `iteratedCondExpectation k (boltzmannWeight beta)`
+       under `chargeConjConfig`, `spatialReflectConfig i`, all `24` 4D hypercubic permutations
+       `pullPermute N _ sigma`, and all `96` elements of `OctahedralChargeGroup96 = O_h x Z_2^(C)`
+       (`A_1^(++)` quantum-number preservation along `F |-> E_k` and `C = +1` vs. `C = -1` coarse
+       `L^2(w_k)` superselection orthogonality:
+       `multiscaleEffectiveRG_octahedralCharge_and_hypercubic_symmetry`).
+     - Exact axis-`1` coarse-backbone Casimir covariance (`0` checkerboard loss across all `k : Nat`),
+       4D-volume-uniform (`M`-independent) `Omega_N(2^k / beta^2)` positive-time drops & two-sided
+       variance sandwiches (`8x` sharper at `k = 0`), `Real.log beta <= L`-free multi-loop localized
+       Bochner-Fourier polynomial transfer, all-time (`0 <= tau <= M_half 0` and `forall tau : Nat`)
+       polynomial survival & strict positivity (`2 <= beta`), and closed-loop macroscopic-lag
+       (`2^k * tau`) fine step-ratio bounds for `zeroSliceCubicScalarPlaquette` and 96-element
+       `A_1^(++)` `zeroSliceOctahedralScalarPlaquette`
+       (`coarseCubicAndOctahedralGlueball_2pow_coercivity_and_allTime_poly_survival`).
+     - Canonical physical dyadic RG scale selector `dyadicPhysicalRGScale d_RG a` (`dyadicFloorLog2`,
+       `d_RG / 2 < (2^k : Real) * a <= d_RG`), coarse effective-RG OS midpoint-to-all-time
+       exponential upgrade (`C^{w_k}_O(M_0) <= q_RG^{M_0} Var(O) => C^{w_k}_O(tau) <= q_RG^tau Var(O)`),
+       and **`huv_log`-free, `htemp_log_sched`-free, `hsingle_step`-free continuous-time `A_1^(++)`
+       continuum mass-gap bridge** (`0 < (-ln q_RG) / d_RG <= (-ln q_RG) / delta_RG <= m_gap <= (-ln c_step) / delta_RG`)
+       for both macroscopic physical-scale `O_oct o spIsoPureRGDecimate k_n` and microscopic
+       `zeroSliceOctahedralScalarPlaquette 0` via `E_eff n`
+       (`dyadicPhysicalRGScale_A1ppCertified_continuum_massGap_bridge`).
    - Common-subsequence `δ` vs. `2δ` continuous-time shift-ratio identity, quantitative floor
      `exp(-B_step) ≤ H_δ(δ)`, and physical effective-mass equality
      `exists_subseq_spIso_singleStep_delta_and_twoDelta_shiftIdentity_and_same_massGap`:
