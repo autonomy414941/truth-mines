@@ -563,3 +563,84 @@ cannot justify a simultaneous peel.
 ```sh
 node verify-solid-torus-rotation-calibration.mjs --tip-obstruction
 ```
+
+## Extracting a tip star, and limits of the necessary tests
+
+The dual graph of all tetrahedra incident to a given
+interior tip is an induced cubic, planar, 3-connected
+subgraph: it is the dual of the sphere link. An exterior
+tetrahedron's neighbors in this carrier form a clique.
+Indeed their common ridges with the exterior tetrahedron
+are faces of a single tetrahedron; two such faces share
+an edge and their carrier tetrahedra share that edge
+together with the tip. This gives a useful propagation
+rule when enumerating a candidate carrier.
+
+The link triangles can be recovered from the peripheral
+cycles in a planar 3-connected carrier graph. The relevant
+classical reconstruction is Tutte, *How to Draw a Graph*
+(1963), peripheral polygons:
+https://www.cs.jhu.edu/~misha/Fall07/Papers/Tutte63.pdf .
+A further boundary test compares incidence signatures.
+If a link vertex is a prescribed boundary label, its
+occurrences among the marked port triangles have to be
+exactly the same as the label's occurrences. Thus the
+multisets of nonempty signatures have to agree, and
+signatures of multiplicity one determine the marked link
+vertices. On the forty-tetrahedron calibration, each of
+the six one-port components has just one supported
+carrier after this test. Three have a second 24-tetrahedron
+planar carrier before the signature test. This finite
+diagnostic is not a uniqueness theorem.
+
+There are two distinct obstructions to making it general.
+
+* An actual solid torus with the seven-vertex boundary can
+  have a phantom cubic planar carrier passing the exterior
+  clique and the port-signature tests. In the single-port
+  example take the certified 85-tetrahedron sphere with
+  its false stacked carrier, stellarly subdivide outside
+  that carrier, and remove an exterior child touching it
+  in one ridge. Replace the one-port tetrahedron at
+  (1,2,4) of the subdivided window torus by this ball.
+  Its boundary is the full tetrahedral boundary, so the
+  replacement changes neither the outer boundary nor the
+  topology. In the resulting 276-tetrahedron solid torus
+  the false carrier has 30 tetrahedra and the true apex
+  star has 34. Local interface subdivisions followed by
+  the same ball substitution in a collar give a
+  387-tetrahedron solid torus with a fixed four-port cap,
+  a 40-tetrahedron phantom, and a 52-tetrahedron true
+  star. The four cap labels match both carrier charts;
+  in this example their exit assignments also agree.
+  Neither torus is asserted to have the required rotation.
+
+* Exit order can nevertheless fail for these graph tests
+  even when the whole abstract port graph is rotation
+  invariant. Put three punctured cubes at a common node
+  and complete their outer stubs by choosing either of
+  two pairs of rim triangles in each branch. The
+  cross-connections join both options in consecutive
+  branches; unchosen rim vertices have at most one
+  neighbor in each chosen carrier, which preserves the
+  exterior clique condition. After degree completion,
+  the abstract graph has 104 nodes, exactly 14 prescribed
+  ports, and an order-three automorphism inducing the
+  required boundary rotation. The mixed-choice carrier
+  passes the planar cubic and port-signature tests but
+  four of its six exit labels fail to respect rotation.
+  The all-equal choice instead respects those labels.
+  This is not a triangulation counterexample: the fixed
+  graph fails the stronger boundary routing test
+  (independently checked DRAT). Only the local carrier
+  approach, not the original induction, is obstructed.
+
+```sh
+node verify-port-star-carriers.mjs
+python3 verify-phantom-port-carrier.py
+python3 verify-phantom-four-port-carrier.py
+node verify-abstract-port-exit-switch.mjs
+node verify-abstract-port-exit-switch.mjs --routing > /tmp/port-switch-routing.cnf
+cadical -q /tmp/port-switch-routing.cnf /tmp/port-switch-routing.drat
+drat-trim /tmp/port-switch-routing.cnf /tmp/port-switch-routing.drat
+```

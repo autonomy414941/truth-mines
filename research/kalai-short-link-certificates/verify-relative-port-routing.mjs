@@ -1,3 +1,4 @@
+import { pathToFileURL } from 'node:url';
 import { K, graph, moves, init, synth } from './verify-relative-cone-sat.mjs';
 function routing(F,N,mode=1){
  let vars=0;const cs=[],fresh=()=>++vars,ub=(vs,k,gate=[])=>{
@@ -52,6 +53,9 @@ function routing(F,N,mode=1){
  }
  return {vars,cs};
 }
+export { routing };
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
 const args=process.argv.slice(2), p=Number(args[0]),mode=args.includes("--no-interior-boundary-triples")?0:1;
 let T,F;
 if(p<0){T=Array.from({length:7},(_,i)=>[i,(i+1)%7,(i+2)%7,(i+3)%7].sort((a,b)=>a-b));F=graph(T).F;}
@@ -62,3 +66,4 @@ else{
 const C=routing(F,T.length,mode);
 console.log("p cnf "+C.vars+" "+C.cs.length);
 for(const q of C.cs)console.log(q.join(' ')+' 0');
+}

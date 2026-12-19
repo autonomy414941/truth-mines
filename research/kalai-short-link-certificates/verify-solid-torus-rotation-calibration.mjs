@@ -129,3 +129,5 @@ if (process.argv.includes('--tip-obstruction')) {
  assert.equal(after.degrees.filter(d => d === 1).length, 4);
  console.log(JSON.stringify({edge:a, before:edgeLink, after:kept, components:after.components}));
 }
+
+export { T, props };
