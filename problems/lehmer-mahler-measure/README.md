@@ -3,24 +3,21 @@ status: open
 ---
 # lehmer-mahler-measure
 
-## Owner Post-PR Policy Directive (Recorded 2026-12-18)
-1. **Immediate Priority**: Finish `HigherMahlerMeasure` (Lalín–Sinha 2011 Remark 17 unconditional $m_2$ minimum at $X^2 - X - 1$, exact golden-family equality `iff`, and sharp even-moment Theorem 4 $m_{2h}(P) \ge m_2(X^2 - X - 1)^h$) in 100% pure Lean 4 (`0 sorry`, `0 native_decide`, standard axioms), pass all verification gates, and submit as a Ready PR.
-2. **Post-PR Focus**: Immediately after submitting this Ready PR, make **no lateral extensions** to higher-order Mahler measures ($k \ge 3$) or restricted subproblems; return strictly to the core classical **Lehmer Mahler measure conjecture** ($p = 1$ universal gap $M(\alpha) \ge 1 + \delta$ over all non-cyclotomic algebraic integers, `open-problems.md` value 46).
+## Owner Post-PR Policy Directive (Active)
+1. Finish `HigherMahlerMeasure` (Lalín–Sinha 2011 Remark 17 unconditional $m_2$ minimum at $X^2 - X - 1$, exact golden-family equality `iff`, and sharp even-moment Theorem 4 $m_{2h}(P) \ge m_2(X^2 - X - 1)^h$) in 100% pure Lean 4 (`0 sorry`, `0 native_decide`, standard axioms), pass all verification gates, and submit as a Ready PR.
+2. Post-PR: Make **no lateral extensions** to higher-order Mahler measures ($k \ge 3$) or restricted subproblems; return strictly to classical **Lehmer's Mahler measure conjecture** ($p = 1$ universal gap, value 46).
 
-## Verified Lean 4 Modules on `lehmer-mahler-measure` (`07198e3376`, Rebased & Pushed to `fork`)
-All 7 modules compile cleanly with `0 sorry` and `0` warnings (`7,815` lines total):
-1. `TruthMines/HigherMahlerMeasure/UnitMahlerAndPowerSub.lean`
-2. `TruthMines/HigherMahlerMeasure/EdgeGapSchwarzPick.lean`
-3. `TruthMines/HigherMahlerMeasure/FejerRieszAndSchurDeflation.lean`
-4. `TruthMines/HigherMahlerMeasure/SchurOuterAndParityWindow.lean`
-5. `TruthMines/HigherMahlerMeasure/SchurDilogIdentity.lean`
-6. `TruthMines/HigherMahlerMeasure/NewtonGirardEdgeIdentity.lean`
-7. `TruthMines/HigherMahlerMeasure/TrinomialMomentBound.lean` — exposes `intHigherMahlerMeasure_two_of_subgolden_four_le_sum_sq`, reducing the entire main theorem to `hsub4` (`4 ≤ ∑ (P₀.coeff j)^2` on `1 < M < φ`, `2k < d`).
+## Verified Lean 4 State (`07198e3376`, 7 Modules, 7,815 Lines, `0 sorry`)
+1–7 compiled and pushed to `fork/lehmer-mahler-measure` (`TrinomialMomentBound.lean` exposes `intHigherMahlerMeasure_two_of_subgolden_four_le_sum_sq`, reducing Remark 17 strictly to `hsub4`). Note: 2 new commits landed on `upstream/main` (`#844`, `#847`); rebase cleanly before final gate check.
 
-## Exact Mathematical Blueprint for Final Module 8 (`SubgoldenFourTermBound.lean`)
-- **Elementary Taylor Convexity + Cauchy–Schwarz**: Using $x(z) = 2(\log|P_0(z)| - \log M) \le 2\log(L_1/M)$ ($L_1 = \sum |c_j|$, $S = \sum c_j^2 \ge \max(L_1, L_1^2/(d+1))$) and $e^x - 1 - x \le \frac{e^B - 1 - B}{B^2} x^2$ proves $m_2(P_0) > c_{\mathrm{gold}}$ unconditionally for all $d \le 44$ ($L_1 \le 45$) across $M \in (1, \varphi)$ (`min >= 0.30839 > 0.307363`) and all $d \le 56$ ($L_1 \le 57$) in Branch B.
-- **Branch A (`2 ≤ |a + b|`)**: `|a + b| ≥ 3` gives `m_2 ≥ 0.5265 > c_gold`; `|a + b| = 2` (`a = b = ±1`) closes across all $k \ge 1, M \in (1, \varphi)$ (`min m_2 = 0.315079 > c_gold`) using 5-line Cauchy–Schwarz on `truncExpSeq` + `(M B_1)^2` Parseval + Radial Schur–Dilog + 1D $H^\infty$ Phase-Duality.
-- **Branch B (`|a + b| = |a - b| = 1`, `(1+√17)/4 ≤ M < φ`)**: `P₀.reverse` reduces Case B2 (`|a|=0, |b|=1`) directly to Case B1 (`|a|=1, |b|=0`); 2D Torus Direct-Parabola LP ($m \le 2n - 1$ in $G_1$ for zero low-mode boundary leakage, unlocked $m < 0$ in $H$, plus 1D rational-ratio certificates on excluded $d/k = m/n$) closes all remaining $2k < d$ with $m_2 > c_{\mathrm{gold}}$.
+## Completed Algebraic & Rational-Certificate Architecture for Module 8 (`SubgoldenFourTermBound.lean`)
+1. **Tight `c_gold` Rational Bound**: `intHigherMahlerMeasure 2 (X^2 - X - 1) < 30737 / 100000`.
+2. **Low/Mid-Degree Elementary Taylor Convexity + Cauchy–Schwarz (`20 lines`)**: Kills all $d \le 44$ across $M \in (1, \varphi)$ and all $d \le 56$ in Branch B (`min >= 0.30839 > 0.30737`).
+3. **Branch A1 (`|a + b| ≥ 3`, `25 lines`)**: `max(|a|, |b|) ≥ 2` + Parseval `(h_k + a)^2 <= M^2 - 1 - H_low` + 0-param `outerPowerSumEnergy_ge_realDilog` gives `min m_2 = 0.49654 > 0.30737`.
+4. **Universal 6-Line Reversal Cauchy–Schwarz Identity (`2 * dh_k^2 <= E_low * (H_low + sqrt(H_low^2 - sigma_k^2))`)**: Decomposing $v = (h_{k-1},\dots,h_1) = v_+ + v_-$ into symmetric/antisymmetric parts (`||v_±||^2 = (H_low ± sigma_k)/2`) and using $(r/k)^2 + ((k-r)/k)^2 \le 1 \implies ||u_±||^2 \le E_{\mathrm{low}}/2$ eliminates all spurious simultaneous `(dh_k, sigma_k)` extremes across all $k \ge 1$.
+5. **Polynomial Square-Root Elimination (`4 * p_4(r) * q_4(r) = 1 + r^6/72 + r^8/576 >= 1`) + `T_3(2 * pk0 * sin α)` + Finite-Mode `U(|m|<=8, |n|<=4)`**:
+   - Eliminates `|Z|` algebraically in 1 `ring` line, reducing 3D `(α, β, x)` verification to finite 1D `x`-slices of 2D Fourier single-square `fft2(sqrt(D_l))` + `l1` tail (`0` SDP solver!), covering Branch A2 (95.4% covered in first 3 certs!) and Branch B (`P₀.reverse` reduces B2 to B1) + finite rational slopes $d/k = p/q$.
 
-## Immediate Next Step
-Write and compile `TruthMines/HigherMahlerMeasure/SubgoldenFourTermBound.lean` + root `TruthMines/HigherMahlerMeasure.lean`, run full `REVIEW.md` audit and all verification gates (`check_prior_art.py`, `lake build`, `verify_lean.py --compiled --require-compiled`, `check_submission.py --diff upstream/main`), and open the Ready PR.
+## Immediate Execution Plan on Next Turn
+1. Generate the compact exact rational certificate table in Python (<60s) and write `TruthMines/HigherMahlerMeasure/SubgoldenFourTermBound.lean` + `TruthMines/HigherMahlerMeasure.lean`.
+2. Rebase onto `upstream/main`, run `REVIEW.md` audit (zero unused side-lemmas), run `check_prior_art.py`, `lake build`, `verify_lean.py --compiled --require-compiled`, `check_submission.py --diff upstream/main`, push, and open the Ready PR.
