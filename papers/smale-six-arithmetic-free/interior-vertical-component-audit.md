@@ -2202,40 +2202,26 @@ function field of those masses q^3=x^2*T is irreducible
 (v+q)^3=x^2*T+v^3+3*v^2*q+3*v*q^2 is nonrational.
 This completes the connected three-group cases.
 
-A disconnected three-group case would have an isolated
-group. Isolated small auxiliary groups are impossible,
-and an isolated auxiliary group with at least four
-labels would require at least three auxiliary labels
-in the remaining component, exceeding six (with just
-two auxiliaries the total ten forces an ordinary
-group of at most four only if the isolated group has
-at least four; the only feasible remaining counts 3,
-4 have the ordinary triangle or four-edge impossibility
-below). More directly, an isolated auxiliary group
-of four or five can exist at a generic auxiliary
-divisor only with two or three exterior labels left;
-the other auxiliary group of two must then be
-disjoint, and its ordinary neighbor either has a
-nonzero origin plus two far sources or is source-free.
-The latter never gives an allowed count 3 or 4. For
-the former an O4 is impossible by the coarse-class
-argument, and an O3 must be a literal triangle.
-If its two far labels are the auxiliary pair this
-gives the three-mass resonance. If the triangle is
-disjoint from the auxiliary pair, its three plus
-those two labels can in principle overlap the
-isolated auxiliary group, so no direct support
-inference follows here. However the isolated
-auxiliary group fixes its own rank-one quadric,
-and in the disjoint O3 branch the shared z origin
-and far sources give an additional forced binomial
-by z centre of mass only when all six labels
-belong to the O3+A2 support and one outside label.
-For the current six-label setting this is still
-all six labels, but the isolated auxiliary labels
-can contribute leading z or w terms of lower
-depth, so that argument needs a separate audit.
-We do not close this disconnected branch here.
+A disconnected three-group case has an isolated group.
+An isolated ordinary group has size at most five when
+the remaining component is mixed (which needs size
+at least five); the isolated ordinary exclusions apply.
+If the remaining groups are both auxiliary then both
+are isolated and need at least four labels apiece, too
+many. An isolated auxiliary group of size two or three
+is impossible. An isolated auxiliary group of size
+four leaves a mixed component O3+A3 or O4+A2. The
+first needs seven distinct auxiliary labels; in the
+second the ordinary four-edge group is impossible:
+its exclusive coarse class is common, and an outside
+pair in the shared column would need four labels
+besides at least three labels at the three auxiliary
+sources. Both coarse classes are then common, contrary
+to the edge count four. An isolated auxiliary group
+of size five leaves O3+A2 and again needs seven distinct
+auxiliary labels. An isolated auxiliary group of size
+six leaves too few edges to have a mixed component.
+This excludes the disconnected three-group cases.
 
 ### Four or more groups
 
@@ -2285,5 +2271,8 @@ a stronger auxiliary pole (a+d<-gamma).
 An isolated size-two auxiliary cannot occur, and
 an isolated ordinary size-three group requires
 the incompatible three-edge resonance. This
-finishes four groups, but the preceding disconnected
-three-group audit remains necessary.
+finishes four groups. Thus every mixed partner pole with
+at most ten strongest edges is excluded on a generic
+purely auxiliary rank-one divisor. The remaining partner
+alternatives are pure ordinary K5/K6 and mixed at least
+eleven; the argument does not exclude those.
