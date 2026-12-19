@@ -370,4 +370,7 @@ Author checkpoint 580dfd8aa, 067a8ae9d: both-double type 693 is excluded by an e
 
 Author checkpoint 347b1b3a0: all type 693 branches with at least one double pendant collision are excluded. Mixed cases use outward-rounded integer interval replay across 1,746 tested intervals and explicit analytical tails. Only isolated/isolated remains; individual weak-force limits provide additional exterior equations there. Independent review is not complete; no PR change.
 
+
+Author proof checkpoint 1b969f0bf: excluded the final nine-variable-distance graph (type 693) by its parallelogram identity, full zero/pole divisor comparisons, pole inertia, and finite-limit force signs. Thus any hypothetical planar physical six-body arc at fixed positive masses has at least 10 varying distances out of 15. This is not full six-body finiteness, and the proof has not been independently reviewed. Next: adversarially audit the divisor and pole reductions, then target ten-variable-distance patterns. No PR change.
+
 Status: open
