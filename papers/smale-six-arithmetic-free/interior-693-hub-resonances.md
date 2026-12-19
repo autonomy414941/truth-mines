@@ -1046,3 +1046,47 @@ already recovered off-column geometry must furthermore
 satisfy R*(V-U)=(kappa^2-1)*U, in addition to the bar
 support quadratic. This is a new link between the finite
 collision candidates and all hub zeros and poles.
+
+### At most five mass ratios survive the parallelogram poles
+
+Write the masses themselves as a,b,s0,t,p,q for
+A,B,S,T,P,Q here, and use rho=m_P^(-1/2)/m_Q^(-1/2)
+for the projective pendant parameter. The exceptional cases
+kappa^2=1 or kappa'^2=1 force respectively rho=2 or rho=1/2:
+the inverse square-root pole masses are the positive sum
+or difference of the two pendant inverse square roots.
+
+Outside these cases, BP and TQ both diverge at every AB
+pole, from their scaled endpoints (0,kappa'^2),(1,kappa^2)
+and their corresponding hubs (1,1),(0,1). Also no distance
+can vanish at the pole. Divide the B and T z equations by
+d; the only nonzero leading terms are their mutual fixed
+BT forces. In particular
+    1-c_z/d -> t/X^(3/2),  c_z/d -> b/X^(3/2),
+so X^(3/2)=b+t and the scaled c_z is b/(b+t).
+The actual positions give scaled c_z=(b+s0+q)/M,
+hence t*(s0+q)=b*(a+p). The normalized inertia is
+constant on the physical curve, so its division by d^2
+at the pole gives
+    b + q*kappa^2 = (b/(b+t))*(b+t+p*kappa'^2+q*kappa^2).
+Indeed the isotropic moment of inertia is the mass-weighted
+sum of z_i*w_i minus M*c_z*c_w. Constancy follows by
+differentiating the Newton potential along the physical
+central curve and using homogeneity U=I at multiplier one;
+equivalently use the existing constant-energy identity for
+the normalized physical curve. The displayed equation
+simplifies to b*p*kappa'^2=t*q*kappa^2. Since
+kappa^2=q/b and kappa'^2=p/t, we have b*p=t*q.
+In inverse square-root masses this is
+    rho * b^(-1/2) = t^(-1/2).
+After setting q^(-1/2)=1, each of b^(-1/2), t^(-1/2)
+belongs to {rho+1, |rho-1|} with zero discarded.
+The sum/sum option gives rho=1; difference/difference
+would give rho=1 but its differences vanish. Sum/difference
+reduces to rho^2+2*rho-1=0 with rho<1; the reverse
+gives rho^2-2*rho-1=0 with rho>1. Therefore across all
+cases
+    rho in {1/2, sqrt(2)-1, 1, 1+sqrt(2), 2}.
+This is a restriction on all potential physical arcs in
+type 693, not only the branches involving a double
+collision. The finite candidates still need to be tested.
