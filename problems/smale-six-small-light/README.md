@@ -298,4 +298,7 @@ Author inventory continuation (f7b959b53): reconstructed depth-path and literal-
 
 Author continuation (56000cc32): reconstructed the remaining short strongest paths (shared auxiliary, detached ordinary plus mixed pair, and one-group neighbours) and assembled the physical bad-mass dimension reduction. The primitive depth balances follow by summing exact force rows over fine classes; semialgebraic fibre dimension gives a physical arc and log-normal line without assuming complex horizontal finiteness. This assembles a conditional codimension-at-least-two argument, requiring independent end-to-end audit of the inherited analytic and exact certificates. Exceptional intersections and all-positive-mass finiteness remain open. No Ready PR; #526 unchanged.
 
+
+Author audit continuation (643ec8438): repaired the last weak exterior triangle for sourced O3+A2 and K4+A3. The two anchor coefficients put the exterior pair in the middle of the depth path; projecting consecutive edge sums then establishes the third-side contradiction without lifting primary fine-class nonincidence. Lean checks the local arithmetic only, not the geometric reduction or full proof. Exact legacy certificate replays started sequentially; independent audit is still pending. Pure-triangle partial-contact and O3+A3 subleading force checks remain highest risk. No Ready PR; #526 unchanged.
+
 Status: open
