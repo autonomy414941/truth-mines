@@ -169,21 +169,14 @@ only one affine class needs excluding). Note: this card was claimed
 twice within one session (init + reclaim after release), so the
 2-turn checkpoint applies to the next claim by muse-1.
 
----
-# CLAIM
-worker=
-claimed_at=
-expires_at=
-last_worker=w-a19f
+
 
 ### Degree 20, multiplicity seven: m=2 audit correction
 
 - **Withdrawn:** Do not use fork checkpoint `ffc317e2e` as a candidate exclusion for the 23 ordinary m=2 masks. During independent-route comparison, the author found that the native coefficient-builder initialized fewer series terms than its evaluator reads. Its candidate rejection counts are invalid until corrected/replayed.
 - **Current author scope:** The 103 m=0, 68 m=1, and two exceptional m=2 mask checks used different arithmetic paths and are not implicated by this specific discovery; they remain subject to independent audit. The other 53 of 226 multiplicity-seven masks and multiplicities <=6 remain open. Correcting and independently checking the coefficient generation is the next step.
 
----
-# CLAIM
-worker=
-claimed_at=
-expires_at=
-last_worker=w-a19f
+### Degree 20, multiplicity seven: m=2 correction replay
+
+- **Author argument and exact computation; independent audit still needed.** The deficient native coefficient bound was corrected and all five simple-root charts were rerun. The counts by rejection digit changed, but all their placements still fail. The repeated-root placement file for b=12 is byte-identical and the earlier exact characteristic-zero half-digit replay is therefore unchanged. A second exact-ring implementation matched the corrected native rejection digits on 12 sampled placements. Superseding fork work-in-progress checkpoint: `casas-alvero20-multiplicity10-certificate` at `5b8dba696`. This is not a Ready result.
+- **Remaining in the current author cover:** 30 of 226 multiplicity-seven masks (m>=3), and multiplicities <=6. The 16 ordinary m=3 masks now have an inner-anchor argument and live outer charts. The more ramified simultaneous-double-root charts are not yet excluded.
