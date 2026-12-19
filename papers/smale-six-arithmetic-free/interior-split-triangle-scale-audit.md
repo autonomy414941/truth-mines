@@ -249,3 +249,45 @@ mass divisor with those exponents, by the same scale
 directions (or the logarithmic gradient). This specific
 binomial and the possibly matched 2+2 cover need separate
 treatment; neither is ruled out by the graph observation.
+
+## Three shared rows as a primary detector: codimension at least two
+
+The three-shared-row case does not in fact need a scale-cylinder
+assumption to eliminate it generically. Normalize the three shared
+rows by the same affine transformation to 0,1,alpha, with
+alpha nonzero and not 1. Let x,y,h and u,v,j be the two mass
+triples in the same row order, and choose ordinary edge ratios
+(-1-theta,theta,1) and (-1-psi,psi,1). The exclusive triangle
+cubes require
+
+    h^2/x^2=(1-alpha)*(1+theta)^3,
+    y^2/h^2=-1/(alpha*theta^3),
+
+with the corresponding formulas for j^2/u^2 and v^2/j^2
+using psi. The ordinary edge ratios are admissible only with
+theta,psi nonzero and not -1. Thus all such leading data have
+their masses in the image of the parameter space with
+five free variables x,u,alpha,theta,psi and four square roots.
+All four classes are independent: the valuations at theta=-1
+and theta=0 distinguish h/x and y/h, and the valuations at
+psi=-1 and psi=0 distinguish j/u and v/j. Hence this open
+parameter space is irreducible over C.
+
+For the two auxiliary centroids to vanish before that same
+affine change of coordinates, the means in the normalized
+shape must agree:
+
+    (y+h*alpha)/(x+y+h)=(v+j*alpha)/(u+v+j).
+
+This is not an identity on the above parameter space. The
+automorphism changing only the sign of y/h fixes all other
+context and the right side, while the left side changes
+unless x+h*(1-alpha)=0. That last equality is not an identity
+(e.g. the sign automorphism on h/x, composed if necessary
+with the sign of y/h, changes the sign of its nonzero second
+term without changing x). Thus the equality of means cuts
+the parameter space to dimension at most four. Its image in
+six masses also has dimension at most four. Consequently the
+three-shared-row split profile cannot be the generic detector
+of a mass divisor. This still leaves the split ordinary
+triangles with exactly two shared rows.
