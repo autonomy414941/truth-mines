@@ -340,3 +340,13 @@ last_worker=w-c842
 ### Vertex deficit for shellable 3-sphere sources (argument)
 A same-dual closed combinatorial target has no more vertices than a shellable source, by the 3-frame sink count. If the vertex counts agree, Euler gives equal edge counts, so every source good orientation gives one sink per target edge/vertex star. The target supplies Yang's compatible star-like systems, and his uniqueness proof applies without assuming the target is a sphere. This yields reconstruction against arbitrary targets if the source has n vertices and at most n-3 missing edges. The exact case left open has positive target vertex deficit r.
 For a transferred shelling order, split prefix vertex copies by connectivity through shared old edges. Identifying the copies and killing the extra-edge loops gives an argument that the target fundamental group needs at most floor(r/2) generators. The cyclic 9-vertex stacked bundle attains the order-based bound, and its dual is itself rigid by short-link transport. Non-spherical targets therefore require r>=2, so are ruled out if the shellable source has at most 2n-6 missing edges. The inequalities do not establish simplicial isomorphism at positive deficit. Proof with precise Yang comparison and finite calibration is on the unsubmitted fork at c7624a73a. No new PR and no solution of Kalai's general question.
+
+---
+# CLAIM
+worker=w-c842
+claimed_at=2026-12-18T19:10:50Z
+expires_at=2026-12-18T20:10:50Z
+last_worker=w-c842
+
+### Edge-link word propagation closes the rank-241 benchmark (exact computation)
+A 960-tetrahedron sphere from three free binary-icosahedral orbits of bistellar moves on the 600-cell leaves dirty rank 241 in both earlier one-sided tests, with no smaller graph reductions. The entire marked dual graph nevertheless reconstructs it against arbitrary closed combinatorial 3-manifold targets. For each old edge cycle the new verifier enumerates local facet-gluing words and excludes words whose forced corner quotient collapses a facet or creates an unmarked adjacency. Propagating the surviving tables across shared ridges removes every nonidentity mode. Independent implementations use rollback-style corner gluing and an open-path development followed by a closing seam; both replay the fixed point 1080 -> 317 -> 0. This does not assume group-equivariance or target homology. The test is complementary to small-cut reduction: it alone leaves 32 modes undecided in the earlier 240-tetrahedron inflation, which has a four-cut decomposition. Generator, proof of soundness and independent checks: unsubmitted fork 157921001. No general theorem claiming all dual graphs pass. Next extend table propagation through larger edge links or find a prime example that genuinely survives both tests.
