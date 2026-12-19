@@ -1,7 +1,8 @@
 // Whole-graph sufficient test for reconstruction of a known mod-two homology 3-sphere.
 // Uses dirty partner cycles and exclusive long-face tag constraints.
 import fs from 'node:fs';
-const check = function dirtyCycleModes(facets, targetH2Zero=false){
+import {pathToFileURL} from 'node:url';
+export const check = function dirtyCycleModes(facets, targetH2Zero=false){
   const key=t=>t.slice().sort((a,b)=>a-b).join(',');
   const edge=(a,b)=>a<b?[a,b]:[b,a];
   const edgePairs=t=>t.flatMap((v,i)=>t.slice(i+1).map(w=>key([v,w])));
@@ -88,10 +89,17 @@ const check = function dirtyCycleModes(facets, targetH2Zero=false){
       if(domains[i].every(p=>p[j]===k))join(f.a[j],f.b[k]);
     }
     const bad=new Map();
-    for(let i=0;i<facets.length;i++)for(let a=0;a<4;a++)for(let b=a+1;b<4;b++){
-      const x=rep(4*i+a),y=rep(4*i+b);
-      if(x===y)throw Error('forced labels merge two corners despite available identity');
+    const forbid=(a,b)=>{
+      const x=rep(a),y=rep(b);
+      if(x===y)throw Error('forced labels violate distinctness despite available identity');
       for(const [u,v]of [[x,y],[y,x]])(bad.get(u)??bad.set(u,new Set()).get(u)).add(v);
+    };
+    for(let i=0;i<facets.length;i++)for(let a=0;a<4;a++)for(let b=a+1;b<4;b++)forbid(4*i+a,4*i+b);
+    for(const f of faces){
+      const a=4*Math.floor(f.a[0]/4),b=4*Math.floor(f.b[0]/4);
+      const ap=[a,a+1,a+2,a+3].find(x=>!f.a.includes(x));
+      const bp=[b,b+1,b+2,b+3].find(x=>!f.b.includes(x));
+      for(let j=0;j<4;j++){forbid(ap,b+j);forbid(bp,a+j);}
     }
     const ridgeClasses=faces.map(f=>f.a.map(rep));
     const ridgeBySignature=new Map(), ridgesUsing=new Map();
@@ -182,15 +190,18 @@ const check = function dirtyCycleModes(facets, targetH2Zero=false){
       return !reject;
     }));
     rounds.push({edges:g.owners.size,dirty:g.dirty,rank:g.rank,removed:gone});
-    if(!gone)return {allLong:L.length,rounds,provesUniqueIfH2Zero:g.rank===0,targetH2ZeroAssumed:targetH2Zero};
+    if(!gone)return {allLong:L.length,rounds,provesUniqueIfH2Zero:g.rank===0,targetH2ZeroAssumed:targetH2Zero,
+      shortTags:short.map(({pairs,tag})=>({ridge:faces[idOf(pairs)].v,tag}))};
     allowed=next;short=nextShort;
   }
 };
+if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
 const [source,option]=process.argv.slice(2);
 if(!source)throw Error('Usage: node verify-dirty-cycle-modes.mjs facets.dat');
 const T=fs.readFileSync(source,'utf8').split('\n').filter(x=>/^\s*\d+\s+\d+\s+\d+\s+\d+\s*$/.test(x)).map(x=>x.trim().split(/\s+/).map(Number));
 if(!T.length||new Set(T.map(t=>t.slice().sort((a,b)=>a-b).join(','))).size!==T.length)throw Error('invalid facet list');
 if(option!==undefined&&option!=='--target-h2-zero')throw Error('Unknown option');
-const result=check(T,option!==undefined);
+const { shortTags, ...result }=check(T,option!==undefined);
 console.log(JSON.stringify({facets:T.length,...result}));
 if(!result.provesUniqueIfH2Zero)process.exitCode=2;
+}
