@@ -727,11 +727,9 @@ real in a real similarity normalization, and check the
 remaining T exterior rows. The latter are in fact redundant:
 the full sum of exterior weighted forces minus centre terms
 is zero, the y residuals at B,P,Q vanish individually, so
-T's y residual vanishes by momentum; torque plus x momentum
-of the B,P,Q group then supply no extra independent residual
-at T without knowing its y coordinate. More explicitly,
-x momentum allows a possible x residual at T balanced at
-the group; torque forces it times (y_T-U) to be zero,
+T's y residual vanishes by momentum. In the other column,
+momentum allows a possible x residual at T balanced at
+the group, but torque forces it times (y_T-U) to be zero,
 since all other exterior residuals vanish. The internal
 x residuals may be left free in this check: their total
 contribution to the torque at the group is U times their
