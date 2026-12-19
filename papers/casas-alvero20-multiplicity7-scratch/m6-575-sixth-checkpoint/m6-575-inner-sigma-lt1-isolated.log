@@ -1,0 +1,4 @@
+COUNTS 1 Counter({(1, 'rejected'): 648})
+COUNTS 2 Counter({(1, 'rejected'): 648, (2, 'rejected'): 648})
+COUNTS 3 Counter({(1, 'rejected'): 648, (2, 'rejected'): 648, (3, 'rejected'): 162})
+COUNTS 4 Counter({(1, 'rejected'): 648, (2, 'rejected'): 648, (4, 'rejected'): 216, (3, 'rejected'): 162})
