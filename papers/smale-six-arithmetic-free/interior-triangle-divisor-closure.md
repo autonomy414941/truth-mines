@@ -1562,3 +1562,88 @@ When those depths coincide, the moment argument does not
 force all auxiliary weights to be regular; a separate
 analysis of their leading terms is needed. This section
 does not cover an exterior label separated in both columns.
+
+### Mixed contact columns: equal depths on the two-label side
+
+Keep the mixed hypotheses and the singleton exclusion above,
+now with c_p=c_q=c. All T and p,q absolute z coordinates have
+the same nonzero leading value Z_0 at depth d<a, since h is
+the uniquely shallow label in z. Absolute w depths are at
+least c. Define s_0=(a+c)/2; the exterior maximum is at least
+s_0 since all T edges to p and q have at least that order.
+
+First suppose the auxiliary terms at p,q are strictly below
+the maximum s, with s+d+c>0. This includes d+c>=0 and the
+strictly supercritical case s>-(d+c) below. If s=s_0>0,
+both p and q are offsite (an on-site T edge would be
+stronger). Their mutual ordinary edge is also maximal
+because both its coordinate depths are at least a,c.
+It therefore has exactly those depths, so the two
+exterior sites are distinct in each column. This is the
+two-label contact case excluded above by the independent
+exterior mass relation; all mixed terms are lower and the
+w-force right sides are lower because s+a+c=3*s>0.
+
+If s>s_0, each exterior label has at most one maximal T
+edge, since only a deeper contact z difference at one
+specific T site can give that order. The fixed A equations
+then force the mutual p-q edge to be maximal, and both p
+and q to have their maximal T edge. If the mutual w
+depth is greater than c, its z depth is strictly less
+than alpha=2*s-c. The two T anchors cannot then be the
+same, since their two z edges of depth alpha would imply
+that the p-q z depth is at least alpha. Distinct anchors
+give p-q z depth a; at either outer label its selected
+T edge is then the unique dominant term in the w force
+(denominator depth alpha>a), and the right side is lower
+since s+alpha+c=3*s>0. Contradiction. If the mutual w
+depth equals c, the mutual z depth is alpha>a and
+the two T anchors must be the same. All three selected
+z differences have depth alpha, and the two outer A
+equations make the p-q weight opposite to each T
+weight. The leading w-force equation at p then requires
+equality of its two nonzero scaled z differences, so the
+anchor and q would coincide at depth alpha, contradicting
+the selected anchor-q z depth. This excludes all cases
+with s+d+c>0.
+
+Finally suppose d+c<0. The inertia identity used in the
+unequal-depth case implies that the triangle w site W at
+depth c is zero: otherwise the term from h in
+sum_i m_i(z_i-z_C)w_i has order d+c<0 with no other
+term at that order (all other z differences from C have
+depth at least a). Thus the coarse w sites p,q of the
+two exterior labels are nonzero and satisfy P*p+Q*q=0
+by the w centre condition, where P=m_p and Q=m_q.
+In particular p and q are distinct. Both corresponding
+auxiliary terms have order exactly -(d+c); hence
+s>=-(d+c) by the fixed A equations. The strict
+inequality was covered above.
+
+For equality s=-(d+c), let X,Y be the summed leading
+ordinary T weights incident on p,q, respectively, and let
+K be their mutual edge coefficient (zero if lower).
+All their exterior w differences have the stated coarse
+values, and the mixed edge is lower. Their fixed A and
+z-force equations at p therefore give
+
+    X+K=-P*Z_0*p/2,       X/p+K/(p-q)=P*Z_0.
+
+The two analogous equations at q give
+Y+K=-Q*Z_0*q/2 and Y/q+K/(q-p)=Q*Z_0.
+Subtracting the corresponding pairs yields
+
+    K=3*P*Z_0*p*(p-q)/(2*q)
+     =3*Q*Z_0*q*(q-p)/(2*p).
+
+Thus P*p^2+Q*q^2=0. Together with P*p+Q*q=0 this
+would force P+Q=0, which is impossible on the generic
+mass surface (and for positive P,Q). This closes the
+equal-depth mixed case as well.
+
+Consequently a pure triangle pole supporting an exterior
+zero cannot have all three exterior labels resolving a
+column with both contact orientations represented.
+The mixed cases that include an exterior label separated
+in both columns, and the unequal-depth all-one-column
+configuration, remain outside this proof.
