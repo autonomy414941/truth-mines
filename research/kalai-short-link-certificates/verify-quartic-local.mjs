@@ -45,33 +45,38 @@ for (const length of [4, 5, 6]) {
     const order = [...pairs[0]];
     const used = [];
     const motion = new Set();
-    const movers = [];
+    const movers = [], chronologicalMotion = [];
     for (let i = 0; i < length; ++i) {
       const p = pairs[i], q = pairs[(i + 1) % length];
       const x = p.find(a => !q.includes(a)), y = q.find(a => !p.includes(a));
       const j = order.indexOf(x);
       order[j] = y;
-      movers.push(j);
+      movers.push(j); chronologicalMotion.push(key(x,y));
       const id = key(x, y);
       if (motion.has(id)) motion.delete(id); else motion.add(id);
       if (!addEdge(used, x, y)) return;
     }
     if (!motion.size || (order[0] !== 0) !== Boolean(length % 2)) return;
     for (let mask = 0; mask < (1 << length); ++mask) {
-      const edges = [...used];
+      const edges = [...used], centers = [];
       let firstCount = 0, parity = 0, okay = true;
       for (let j = 0; j < length; ++j) {
         if ((mask >> j) & 1) {
           if (!addEdge(edges, ...pairs[j])) { okay = false; break; }
           parity ^= 1;
         }
-        firstCount += movers[j] ^ parity;
+        firstCount += movers[j] ^ parity; centers.push(movers[j] ^ parity);
       }
       if (!okay || parity !== length % 2) continue;
       if (firstCount > maxDegree - 1 || length - firstCount > maxDegree - 1) continue;
       if (Array.from({length: nextLabel}, (_, x) => edges.filter(e => e.includes(x)).length)
           .some(degree => degree > maxDegree)) continue;
       const anchored = pairs[0].some(x => pairs.every(e => e.includes(x)));
+      if (length===6 && motion.size===4) {
+        const repeated=chronologicalMotion.find((v,i)=>chronologicalMotion.indexOf(v)!==i);
+        assert(repeated);
+        assert.equal(new Set(chronologicalMotion.flatMap((v,i)=>v===repeated?[centers[i]]:[])).size,2);
+      }
       const shape = [length, motion.size, nextLabel, Number(anchored)].join(',');
       match.set(shape, (match.get(shape) ?? 0) + 1);
       if (!witnesses.has(shape)) witnesses.set(shape, {pairs, mask, edges});

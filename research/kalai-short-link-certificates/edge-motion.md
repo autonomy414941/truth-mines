@@ -777,3 +777,31 @@ events; 145 single and 1,363 joint for four events. Therefore
 the six-event anchored case cannot occur, while the four-event
 case is not resolved by this test. This is author-side replay
 of a finite necessary test plus the stated geometric reduction.
+
+### The remaining canceled six-event type against a triangle-free side
+
+Keep both degree bounds at four and require H' to be triangle-free,
+not H. A surviving canceled six-event motion has an old tainted
+partner edge uv, whose six moves saturate both endpoints. The
+quartic checker also verifies that the two events with the repeated
+reverse motion edge f are centered at different old endpoints.
+Their distinct old tags are therefore disjoint edges s=ua and
+t=vb for distinct old third vertices a,b.
+
+At least one of s,t is tainted by stable tag injectivity, and
+a tainted one must have four events because six-event dirty edges
+form a matching. For such a four-event star, the only possible
+reverse partner images of its pair are the two opposite spokes:
+two spokes at adjacent leaves would make a reverse triangle, at
+least two opposite spokes are needed to balance its moves, and
+no third independent leaf is possible. Both spokes are actual
+flip gaps and are reverse-tainted. The repeated edge f is the
+reverse image of this tagged old pair at one of its tag crossings,
+so f is one of those spokes and hence reverse-tainted. The other
+one of s,t cannot be stable: otherwise its full old and reverse
+links agree, forcing its fixed reverse image f to be untainted.
+Thus both s,t are four-event anchored tainted edges, and the
+reverse word around f has at least two distinguished odd flip
+gaps with disjoint initial pairs s,t. The surviving four-event
+words and these joint restrictions do not yet prove absence of
+all nonunique comparisons.
