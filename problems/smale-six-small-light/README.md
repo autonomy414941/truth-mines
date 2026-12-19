@@ -355,4 +355,7 @@ Nine-edge hinge closure (8cc50d7d6): 655 is excluded. For finite R, the limiting
 
 Mirrored 922 checkpoint (211aea6a6): the zero-hub-place finite limit after opposite column rescaling has *positive nonzero squared metrics* on every edge involving a nonhub. A zero would be the sole singular interaction in an appropriate finite row, and chasing possible negative squared metrics through the nonhub imaginary equations contradicts the fixed appendage lengths. Their signed roots need not be positive, so the remaining obstruction is to match the allowed signs and scaled zero-place rows with the mixed-phase infinity rows. Overall nine-edge count remains 17/21 excluded author-side, not independently audited.
 
+
+Nine-edge campaign (217f3d1bf): 922 is closed by forcing its varying opposite hub distance to have no zero, including the isolated infinity analysis. The fixed pentagon-plus-leaf 700 and fixed hexagon 1880 are closed by incompatible opposite-hub force orders and fixed rim corrections at a hub zero. For 693, each of two varying pendant-to-opposite-cycle distances must instead vanish at finite nonzero hub separation, forcing two specific inverse-square-root three-mass resonances (one for each opposite cycle label with both pendant labels). Thus 20 of 21 nine-edge graph types excluded author-side; 693 survives only on that explicit paired-resonance locus. Exact graph inventory is separate; no independent proof audit or full theorem yet.
+
 Status: open
