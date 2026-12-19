@@ -51,7 +51,7 @@ private lemma periodic_log_eval_pow (r : ℕ) (p : ℂ[X]) :
 @[simp]
 theorem intHigherMahlerMeasure_neg (r : ℕ) (P : ℤ[X]) :
     intHigherMahlerMeasure r (-P) = intHigherMahlerMeasure r P := by
-  simp [intHigherMahlerMeasure]
+  simp [intHigherMahlerMeasure, higherMahlerMeasure]
 
 theorem higherMahlerMeasure_comp_neg_X (r : ℕ) (p : ℂ[X]) :
     higherMahlerMeasure r (p.comp (-X)) = higherMahlerMeasure r p := by
