@@ -775,3 +775,7 @@ Hand proof, not Lean or independent review. In the near-delay three-run branch t
 ## Fixed middle cut with two regular flexible ends
 
 In the near-delay two-run branch, a fixed middle cut with both endpoint digits flexible and regular first two grades on either side now closes, even with later disturbed flags and nonzero pure tails. Hand proof, not Lean or independent review. Parked; no PR or unconditional bound change. Reopen at a moving cut with flexible ends, or an exceptional first/second grade.
+
+## Two-run minima with two flexible ends close
+
+The near-delay two-run case with both endpoints flexible now closes: a low fixed digit on each side forces a rank budget that prohibits moving the middle cut, and the exceptional-grade fixed case uses a B-invariant test span to force a common kernel. Hand proofs, not Lean or independent review. Parked; no PR or unconditional bound change. The residual two-run cut has just one flexible endpoint and an exceptional opposing action or a moving center.
