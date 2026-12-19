@@ -273,3 +273,45 @@ that anchor and swaps the other two vertices. Thus the same anchor
 would lie outside both opposite tag edges, impossible. This proves
 independence, and the cycle-rank lower bound above, for any old
 subcubic partner graph in combinatorial 3-spheres.
+
+## One-sided subcubic reconstruction
+
+**Hand proof, independent review pending.** In any unequal
+reconstruction of a combinatorial 3-sphere, each of the two partner
+graphs has maximum degree at least four. Equivalently, one subcubic
+partner graph suffices to force equal transports.
+
+Assume H is subcubic. Use B and the two-apex description of each
+active vertex outside B above; by the four-event lemma the tainted
+partner edges are a matching and all differences are swaps. Suppose
+u in B is a partner of v outside B. Let ux be the tainted matching
+edge at u. One of its two u-centered events must use tag uv, on
+triangle uvx. Thus uvx swaps u with v and fixes x. Vertex x is not a
+partner of v because ux has no common partner of its endpoints; it
+follows that x is an apex of v. The parity argument above makes v a
+degree-three nonpartner point of D_x. All three edges of D_x
+incident with v must join it to distinct partners of x, since each
+such triangle moves x by swapping it with another vertex on the
+triangle and v is not one of those partners. As x has at most
+three partners and u is one, triangle uvx must also move x. This
+contradicts its tag uv. No partner edge joins B to an active
+vertex outside B.
+
+A nonempty component disjoint from B would have all degrees three
+yet at most two vertices, by the shared-apex condition. Finally,
+if B is nonempty, sum M(e) over all its tainted partner edges.
+Every old non-tainted tag with a bad endpoint occurs at exactly
+one event at that endpoint: the other two partner edges at a bad
+endpoint are precisely its two necessary tags. It therefore
+occurs twice globally, since no edge runs between B and its
+complement. Equivalently, every changed triangular event cancels
+its motion edge with the event at the other endpoint of its tag.
+Thus the sum of those M(e) is zero, contradicting independence.
+So B is empty and there is no active vertex. Apply the same
+argument to the reverse comparison.
+
+This excludes a whole shape of possible counterexample without a
+reverse degree, cut, or girth hypothesis. Its hypothesis refers
+to a comparison with a putative competitor, not to an invariant
+automatically certified by the tetrahedron graph. It does not
+handle arbitrary partners of degree four or more.
