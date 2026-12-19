@@ -2307,3 +2307,98 @@ Every possible valuation of Delta contradicts
 the equations. Thus the nonaligned same-orientation
 case with two contacts and one doubly separated
 exterior label is excluded at generic masses.
+
+## Two separated labels and one uniquely shallow contact
+
+Let p be the sole contact (resolving z) with coarse w depth c
+relative to T. Let A,B be doubly separated, with relative
+depths (d_i,e_i), d_i<a and c<e_i<b. Put d=min(d_A,d_B).
+This configuration cannot support an exterior zero.
+
+At the w scale c, p is the unique outlier from the
+remaining five labels. The two p-to-separated edges are
+strictly below both their p-to-T baseline (their z
+denominator depths are shallower, w depth c) and the
+baseline of the corresponding separated label to T
+(their w difference is shallower). A maximal ordinary
+p edge would therefore touch T. Comparing the fixed
+A_p and z-force equations excludes a maximal auxiliary
+there, since otherwise the leading ratio would be
+w_p/(w_p-w_C)=-2 rather than (M-m_p)/M. In the absence of
+a maximal auxiliary, a match to a T site gives a
+single maximal ordinary term and is impossible. An
+offsite match gives V=V'=0 as before: the two lower
+separated edges have no deeper force denominators,
+and the absolute w depth of p is c, giving the
+normalized right side order 3*s>0 if s=(a+c)/2.
+Thus p has no maximal ordinary or auxiliary weight.
+
+For the two separated labels, contract their three
+T edges to the T centroid, using the signed effective
+mass coefficients kappa_A,kappa_B as in the wholly
+separated argument. They are nonzero units at the
+generic resonance. The p edges are strictly lower
+and can be ignored in all selected crossing
+balances: at any z subclass not containing the
+centroid their depth equals the z depth to the
+centroid, which is at most the subclass depth.
+In w they have depth c below every contracted
+ordinary w depth. The same bounds ensure errors in
+the effective T edges do not enter the balances.
+Use the composite valuation on the two separated
+masses, with kappa_A,kappa_B units.
+
+If d+c>=0, every normalized right side is lower:
+all absolute z and w depths are at least d,c by
+centre of mass. This remains true if d+c<0 and the
+maximum exterior order s is strictly greater than
+-(d+c). Then no auxiliary is maximal. The effective
+site graph has one missing force label (centroid),
+and therefore at most one missing subclass in
+each coarse class, recovered by antisymmetry.
+The resulting ordinary circulation is impossible
+by the least free label third-side argument.
+
+Suppose d+c<0. In the identity I=sum_i m_i z_i
+(w_i-w_C), all terms except the contact p have order
+strictly greater than d+c. If z_C had order d, so
+would z_p, and the term from p alone would have
+order d+c, contrary to the constant nonzero I.
+Hence z_C has order greater than d. The z centre
+condition then forces both separated labels to
+have order d, with opposite leading mass-weighted
+z coordinates. Their absolute w sites at c coincide
+with the nonzero w_C site. Consequently their
+auxiliary orders both equal -(d+c), and the sum
+of their primary auxiliary coefficients is zero.
+The fixed A_i equations require s>=-(d+c), so it
+remains only equality.
+
+At equality keep the two auxiliary edges in the
+effective depth graph. In z all selected ordinary
+and auxiliary edges have primary depth d, and the
+centroid and origin share a single refined subclass
+at that depth because v_0(z_C)>d. The exact
+equations at exterior-only subclasses give all
+other balances, and the one remaining subclass is
+recovered by antisymmetry. In w, every selected
+ordinary edge has primary depth greater than c, so
+its coarse class misses the origin and has at most
+one missing centroid subclass. At primary depth c
+only auxiliary edges can be selected; their two full
+w depths are equal since their w difference has
+higher primary order. The exact zero sum of their
+primary coefficients implies that, at the composite
+maximum, either neither is selected or both are
+selected and their two residues sum to zero.
+This supplies the only needed w depth balance at c,
+without claiming individual subclass equations there.
+The complete depth sums again give a circulation.
+Mass parity excludes auxiliaries from any simple
+cycle, and the free-label third side now lies in
+the contracted triangle of the two separated labels
+and the one unit centroid. This is impossible.
+
+This result does not treat a separated label aligned
+at w depth c with the contact, or a separated label
+strictly shallower than that contact in w.
