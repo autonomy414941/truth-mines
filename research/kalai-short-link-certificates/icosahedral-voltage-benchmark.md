@@ -135,11 +135,45 @@ The edge-link word verifier leaves **1680** face domains ambiguous
 from its first round and makes no individual-mode deletion.
 Nevertheless the orbit-constant search again proves uniqueness
 within its scope (147,456 quotient choices before pruning).
-The arbitrary-target case for this new sphere remains unresolved.
+The individual-table test does not settle the arbitrary-target case.
 
 ```sh
 node verify-icosahedral-voltage-benchmark.mjs --hard
 node verify-icosahedral-voltage-benchmark.mjs --emit --hard > /tmp/icosahedral-840.txt
 node verify-marked-pachner-reduction.mjs /tmp/icosahedral-840.txt --arbitrary-target
 node verify-edge-link-word-peel.mjs /tmp/icosahedral-840.txt
+```
+
+## Pair-link charts settle the 840-tetrahedron benchmark
+
+Join the word tables of two incident primal edges on their
+common ridges. For each agreeing pair of rows, impose all their
+face identifications, and forced face identifications internal to
+the union of their tetrahedra. If the minimal quotient collapses
+a tetrahedron, repeats one, or introduces an unmarked dual
+adjacency, reject the pair. Further equalities cannot repair
+any of these violations. Delete a row if it has no surviving
+partner. Multiple rounds revisit the affected pairs.
+
+The 120 pair-orbit representatives are sufficient: a deleted
+row translates to an impossible row under each action on the
+source. Transport conjugates the ridge permutations by the
+corner actions, and inverts the permutation if the oriented
+ridge is reversed. This only exploits invariance of the set of
+compatible assignments, not invariance of individual assignments.
+Both implementations reconstruct the row transports explicitly.
+
+Across eight edge-orbit row tables the JavaScript checker goes
+496 to 14 to 8, the Python checker 496 to 10 to 8, with a
+different pair visitation order. Each ends with the identity
+word for every edge. Thus this benchmark is rigid with respect
+to arbitrary closed combinatorial 3-manifold targets, without
+any target symmetry, orientability, or homology assumption.
+This is an exact benchmark result, not a general completeness
+claim for pair charts.
+
+```sh
+node verify-icosahedral-voltage-benchmark.mjs --hard --chart > /tmp/icosahedral-840-chart.json
+node verify-pair-link-word-peel.mjs /tmp/icosahedral-840-chart.json
+python3 verify-pair-link-word-peel.py /tmp/icosahedral-840-chart.json
 ```

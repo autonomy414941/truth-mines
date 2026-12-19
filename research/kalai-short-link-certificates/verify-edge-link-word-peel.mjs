@@ -1,8 +1,9 @@
+import {pathToFileURL} from 'node:url';
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 const K=a=>a.slice().sort((x,y)=>x-y).join(',');
 const C=(a,n)=>n===0?[[]]:a.flatMap((v,i)=>C(a.slice(i+1),n-1).map(q=>[v,...q]));
-const T=fs.readFileSync(process.argv[2],'utf8').trim().split('\n').map(row=>row.trim().split(/\s+/).map(Number).sort((a,b)=>a-b));
+export function prepare(T){
 assert(T.every(t=>new Set(t).size===4));
 assert.equal(new Set(T.map(K)).size,T.length);
 const F=new Map(),E=new Map;
@@ -25,7 +26,9 @@ for(const q of F.values()){
  D.push({a,b,pa,pb,perms});
 }
 
-function edgeWords(T,D){
+return D;
+}
+export function edgeWords(T,D){
  const E=new Map;for(const [i,t]of T.entries())for(const e of C(t,2)){const k=K(e);if(!E.has(k))E.set(k,{ts:[],fs:[]});E.get(k).ts.push(i);}
  for(const [j,d]of D.entries())for(const e of C(d.pa.map(i=>T[d.a][i]),2))E.get(K(e)).fs.push(j);
  const dom=D.map(d=>(1<<d.perms.length)-1), rounds=[];let stats={tables:0,total:0,tests:0,max:0};
@@ -74,8 +77,12 @@ function edgeWords(T,D){
  return {tables,peel,dom,stats};
 }
 
+if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url){
+const T=fs.readFileSync(process.argv[2],'utf8').trim().split('\n').map(row=>row.trim().split(/\s+/).map(Number).sort((a,b)=>a-b));
+const D=prepare(T);
 const a=edgeWords(T,D),o=a.peel(a.dom.slice());
 assert(o.good);
 const provesUnique=o.dom.every(x=>x===1);
 console.log(JSON.stringify({facets:T.length,rounds:o.records,provesUnique,...a.stats}));
 if(!provesUnique)process.exit(2);
+}

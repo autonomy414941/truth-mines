@@ -142,7 +142,8 @@ if(hard){
  const q=orbitMoves(R,A).find(m=>m.sign===-1&&m.k==='15,81');assert(q);R=q.next;
 }
 const Z=spread(R,A);assert.equal(Z.T.length,hard?840:960);
-if(process.argv.includes('--emit'))for(const t of Z.T)console.log(t.join(' '));
+if(process.argv.includes('--chart'))console.log(JSON.stringify({A,T:Z.T}));
+else if(process.argv.includes('--emit'))for(const t of Z.T)console.log(t.join(' '));
 else {
  const y=solveEquiv({A},R);
  assert.equal(y.prod,hard?147456:49152);
