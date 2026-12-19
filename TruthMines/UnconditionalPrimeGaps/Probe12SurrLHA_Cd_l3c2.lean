@@ -1,0 +1,1069 @@
+import TruthMines.UnconditionalPrimeGaps.Probe12SurrLHA_Cd_l3c1
+
+set_option autoImplicit false
+set_option maxHeartbeats 0
+
+namespace TruthMines.UnconditionalPrimeGaps
+
+private def cd_LHA_l3c_c2_fst_p0 : List (List Int) := [
+  [
+    Int.ofNat 808598091688587, Int.negSucc 467963063280188, Int.negSucc 794553927102685, Int.ofNat 222860712060614, Int.ofNat 277397720283677, Int.ofNat 479206412676917, Int.negSucc 880423193993640, Int.ofNat 229273566942993,
+    Int.ofNat 361716842462375, Int.negSucc 366133631920422, Int.ofNat 194099053374949, Int.negSucc 93830291607067, Int.ofNat 34350788406152, Int.negSucc 3094025773234, Int.negSucc 1366248957777, Int.negSucc 376074217651,
+    Int.ofNat 186670376112, Int.ofNat 61715081966, Int.negSucc 4643401662, Int.negSucc 5064931662, Int.negSucc 975452690, Int.negSucc 61849057, Int.ofNat 95046780, Int.ofNat 183888422,
+    Int.ofNat 159859253, Int.ofNat 37595994, Int.negSucc 90503759, Int.negSucc 143308163, Int.negSucc 78649624, Int.ofNat 47921848, Int.ofNat 113148911, Int.ofNat 55833731,
+    Int.negSucc 50607329, Int.negSucc 81099605, Int.negSucc 9632523, Int.ofNat 60393953, Int.ofNat 34517809, Int.negSucc 34256562, Int.negSucc 36344266, Int.ofNat 19290370,
+    Int.ofNat 28953962, Int.negSucc 14137980, Int.negSucc 19177704, Int.ofNat 13020169, Int.ofNat 9708227, Int.negSucc 12204536, Int.negSucc 376678, Int.ofNat 7226141,
+    Int.negSucc 3861734, Int.negSucc 1480771, Int.ofNat 2989516, Int.negSucc 1634638, Int.negSucc 24156, Int.ofNat 595429, Int.negSucc 451441, Int.ofNat 468562
+],
+  [
+    Int.negSucc 164499597179992, Int.ofNat 110171298551338, Int.ofNat 128674909193422, Int.negSucc 28139904066801, Int.negSucc 35422611818843, Int.negSucc 136955173043967, Int.ofNat 201557255455883, Int.negSucc 42400447044083,
+    Int.negSucc 85975935592467, Int.ofNat 78816835130818, Int.negSucc 37424757815845, Int.ofNat 17625762353990, Int.negSucc 7229508436786, Int.ofNat 862192059499, Int.ofNat 370123105030, Int.ofNat 25328562561,
+    Int.negSucc 52882713729, Int.negSucc 6580592041, Int.ofNat 2948422008, Int.ofNat 639559412, Int.ofNat 27480199, Int.ofNat 21473910, Int.negSucc 14706281, Int.negSucc 37612884,
+    Int.negSucc 28360014, Int.negSucc 3465998, Int.ofNat 18439354, Int.ofNat 26132128, Int.ofNat 13006988, Int.negSucc 10486345, Int.negSucc 21155202, Int.negSucc 9033702,
+    Int.ofNat 10513666, Int.ofNat 14757490, Int.ofNat 709355, Int.negSucc 11556906, Int.negSucc 5721713, Int.ofNat 6862411, Int.ofNat 6396881, Int.negSucc 4046312,
+    Int.negSucc 5151047, Int.ofNat 2942976, Int.ofNat 3394333, Int.negSucc 2612459, Int.negSucc 1646570, Int.ofNat 2342397, Int.negSucc 61558, Int.negSucc 1314140,
+    Int.ofNat 765235, Int.ofNat 244446, Int.negSucc 570136, Int.ofNat 338487, Int.negSucc 21978, Int.negSucc 97391, Int.ofNat 72443, Int.negSucc 75124
+],
+  [
+    Int.negSucc 1394420576101547, Int.ofNat 815807436548210, Int.ofNat 1350801571569134, Int.negSucc 374089079826703, Int.negSucc 466326541832709, Int.negSucc 849363466185075, Int.ofNat 1531623027522824, Int.negSucc 393166817378078,
+    Int.negSucc 630968919128213, Int.ofNat 633923236804117, Int.negSucc 333404149005763, Int.ofNat 160867044643357, Int.negSucc 59398967095399, Int.ofNat 5505510517902, Int.ofNat 2414820659774, Int.ofNat 608189665884,
+    Int.negSucc 331449968351, Int.negSucc 100707317488, Int.ofNat 9319492171, Int.ofNat 8188968670, Int.ofNat 1556631547, Int.ofNat 135798173, Int.negSucc 157077471, Int.negSucc 315167899,
+    Int.negSucc 273653000, Int.negSucc 63994490, Int.ofNat 155636182, Int.ofNat 245633037, Int.ofNat 134268590, Int.negSucc 82781761, Int.negSucc 194060079, Int.negSucc 95192852,
+    Int.ofNat 87225014, Int.ofNat 138927987, Int.ofNat 16061375, Int.negSucc 103693653, Int.negSucc 58891442, Int.ofNat 58951433, Int.ofNat 62166608, Int.negSucc 33282061,
+    Int.negSucc 49543255, Int.ofNat 24379275, Int.ofNat 32811770, Int.negSucc 22414942, Int.negSucc 16574130, Int.ofNat 20960136, Int.ofNat 586904, Int.negSucc 12378384,
+    Int.ofNat 6642958, Int.ofNat 2528730, Int.negSucc 5139332, Int.ofNat 2822753, Int.ofNat 32692, Int.negSucc 1021320, Int.ofNat 766710, Int.negSucc 784573
+],
+  [
+    Int.ofNat 68846101798770, Int.negSucc 62570338893624, Int.negSucc 17640098300380, Int.negSucc 6782925587629, Int.negSucc 9056721850054, Int.ofNat 101196208967926, Int.negSucc 108601948495393, Int.ofNat 12379849822311,
+    Int.ofNat 49802186424168, Int.negSucc 37750595939309, Int.ofNat 13614618782402, Int.negSucc 5954221430577, Int.ofNat 3248935644425, Int.negSucc 541046553840, Int.negSucc 247028063518, Int.ofNat 22401786550,
+    Int.ofNat 36993139452, Int.ofNat 1178121999, Int.negSucc 3166628358, Int.negSucc 552147279, Int.ofNat 123153448, Int.ofNat 35657424, Int.ofNat 10113134, Int.ofNat 20475421,
+    Int.ofNat 6331471, Int.negSucc 6772683, Int.negSucc 8768078, Int.negSucc 6984941, Int.negSucc 1239662, Int.ofNat 5861372, Int.ofNat 6722806, Int.ofNat 593706,
+    Int.negSucc 5034660, Int.negSucc 4036087, Int.ofNat 1500993, Int.ofNat 4089811, Int.ofNat 664276, Int.negSucc 2891241, Int.negSucc 1401585, Int.ofNat 1953382,
+    Int.ofNat 1233005, Int.negSucc 1397254, Int.negSucc 774217, Int.ofNat 1090962, Int.ofNat 268894, Int.negSucc 833854, Int.ofNat 220289, Int.ofNat 358118,
+    Int.negSucc 307930, Int.negSucc 20360, Int.ofNat 182372, Int.negSucc 147419, Int.ofNat 54287, Int.negSucc 4539, Int.negSucc 9700, Int.ofNat 35094
+],
+  [
+    Int.ofNat 1437842199269336, Int.negSucc 831573161825606, Int.negSucc 1413903609251890, Int.ofNat 396467933238498, Int.ofNat 494279182131496, Int.ofNat 851050754435452, Int.negSucc 1565359519382821, Int.ofNat 408119283037366,
+    Int.ofNat 642876190563886, Int.negSucc 651098899091262, Int.ofNat 345302205901457, Int.negSucc 166898140272963, Int.ofNat 61064621010268, Int.negSucc 5497959275077, Int.negSucc 2421579293285, Int.negSucc 670321509667,
+    Int.ofNat 330420417556, Int.ofNat 109993112809, Int.negSucc 8040421180, Int.negSucc 9027792104, Int.negSucc 1755743439, Int.negSucc 110482763, Int.ofNat 170414105, Int.ofNat 327798564,
+    Int.ofNat 284392690, Int.ofNat 66750579, Int.negSucc 160964322, Int.negSucc 254933343, Int.negSucc 139993498, Int.ofNat 85198716, Int.ofNat 201307901, Int.ofNat 99386299,
+    Int.negSucc 89996299, Int.negSucc 144299383, Int.negSucc 17180563, Int.ofNat 107435542, Int.ofNat 61440745, Int.negSucc 60926900, Int.negSucc 64676400, Int.ofNat 34300510,
+    Int.ofNat 51523423, Int.negSucc 25140048, Int.negSucc 34127584, Int.ofNat 23156780, Int.ofNat 17279148, Int.negSucc 21710414, Int.negSucc 676167, Int.ofNat 12858082,
+    Int.negSucc 6868989, Int.negSucc 2635334, Int.ofNat 5317600, Int.negSucc 2906515, Int.negSucc 43731, Int.ofNat 1059452, Int.negSucc 804188, Int.ofNat 835757
+],
+  [
+    Int.negSucc 1694604309944, Int.ofNat 51890399395511, Int.negSucc 109469597820721, Int.ofNat 55262521078913, Int.ofNat 73112914526078, Int.negSucc 133944597307126, Int.ofNat 74452385129627, Int.ofNat 16256684646778,
+    Int.negSucc 42502518033632, Int.ofNat 14490780154888, Int.ofNat 6700178279284, Int.negSucc 4498224093612, Int.negSucc 877134028801, Int.ofNat 668869273211, Int.ofNat 325556747302, Int.negSucc 139374952447,
+    Int.negSucc 53723236874, Int.ofNat 13395589473, Int.ofNat 7151486958, Int.negSucc 359436635, Int.negSucc 578783986, Int.negSucc 49432144, Int.ofNat 9056794, Int.negSucc 3302139,
+    Int.ofNat 15046103, Int.ofNat 17910753, Int.ofNat 1542307, Int.negSucc 10811928, Int.negSucc 11424673, Int.negSucc 3469581, Int.ofNat 6404421, Int.ofNat 8750998,
+    Int.ofNat 1323197, Int.negSucc 6185141, Int.negSucc 4848483, Int.ofNat 2359228, Int.ofNat 4833735, Int.negSucc 141874, Int.negSucc 3624952, Int.negSucc 614929,
+    Int.ofNat 2657429, Int.ofNat 372520, Int.negSucc 1843289, Int.ofNat 59309, Int.ofNat 1198017, Int.negSucc 456900, Int.negSucc 534492, Int.ofNat 557586,
+    Int.negSucc 53808, Int.negSucc 217824, Int.ofNat 144421, Int.ofNat 22374, Int.negSucc 111893, Int.ofNat 105117, Int.negSucc 67598, Int.ofNat 40729
+],
+  [
+    Int.negSucc 1501427916019009, Int.ofNat 883591149256949, Int.ofNat 1444211944808569, Int.negSucc 399868869102595, Int.negSucc 492850808800241, Int.negSucc 926194045994555, Int.ofNat 1652805192363022, Int.negSucc 419722433349328,
+    Int.negSucc 683019078295325, Int.ofNat 682844029613930, Int.negSucc 357956226591910, Int.ofNat 172871247399311, Int.negSucc 64061608112414, Int.ofNat 5922767862177, Int.ofNat 2651912857110, Int.ofNat 656456217508,
+    Int.negSucc 366687070605, Int.negSucc 109929666645, Int.ofNat 11380292792, Int.ofNat 9176264223, Int.ofNat 1567494258, Int.ofNat 103479797, Int.negSucc 166907557, Int.negSucc 337888717,
+    Int.negSucc 292624007, Int.negSucc 66289227, Int.ofNat 168159927, Int.ofNat 263014205, Int.ofNat 142681292, Int.negSucc 89814683, Int.negSucc 208015044, Int.negSucc 101118181,
+    Int.ofNat 94200498, Int.ofNat 148672056, Int.ofNat 16509554, Int.negSucc 111340856, Int.negSucc 62655820, Int.ofNat 63491324, Int.ofNat 66383307, Int.negSucc 35954267,
+    Int.negSucc 52944864, Int.ofNat 26327347, Int.ofNat 35044695, Int.negSucc 24132116, Int.negSucc 17664720, Int.ofNat 22506710, Int.ofNat 544765, Int.negSucc 13241958,
+    Int.ofNat 7145236, Int.ofNat 2687709, Int.negSucc 5508215, Int.ofNat 3040633, Int.ofNat 15587, Int.negSucc 1078384, Int.ofNat 815033, Int.negSucc 846264
+],
+  [
+    Int.negSucc 159715444420205, Int.ofNat 36493683424690, Int.ofNat 280085170718490, Int.negSucc 107724676126313, Int.negSucc 134630987708848, Int.ofNat 53700815038131, Int.ofNat 90715960256355, Int.negSucc 62328396577960,
+    Int.negSucc 24795623753577, Int.ofNat 56108863344755, Int.negSucc 45654205148080, Int.ofNat 23676410797537, Int.negSucc 5957655017765, Int.negSucc 127309852044, Int.negSucc 58003577110, Int.ofNat 225048659701,
+    Int.ofNat 16058900672, Int.negSucc 25820298079, Int.negSucc 6083289184, Int.ofNat 1216953213, Int.ofNat 737015952, Int.ofNat 73620547, Int.negSucc 20186073, Int.negSucc 27621380,
+    Int.negSucc 48802112, Int.negSucc 29391380, Int.ofNat 15993728, Int.ofNat 40694491, Int.ofNat 28305250, Int.negSucc 5557290, Int.negSucc 29451129, Int.negSucc 20811648,
+    Int.ofNat 8492255, Int.ofNat 22915235, Int.ofNat 7310224, Int.negSucc 14557147, Int.negSucc 12198871, Int.ofNat 6926525, Int.ofNat 11214850, Int.negSucc 3135278,
+    Int.negSucc 8671617, Int.ofNat 2382391, Int.ofNat 5836657, Int.negSucc 2641833, Int.negSucc 3247267, Int.ofNat 2921303, Int.ofNat 664734, Int.negSucc 2045194,
+    Int.ofNat 821258, Int.ofNat 538629, Int.negSucc 757701, Int.ofNat 302025, Int.ofNat 132295, Int.negSucc 239754, Int.ofNat 160333, Int.negSucc 122808
+]
+]
+
+private def cd_LHA_l3c_c2_fst_p1 : List (List Int) := [
+  [
+    Int.ofNat 1523407145784587, Int.negSucc 897060933097898, Int.negSucc 1463101244975867, Int.ofNat 402507841793412, Int.ofNat 500568468285631, Int.ofNat 943487808745450, Int.negSucc 1681383787692758, Int.ofNat 427183041040552,
+    Int.ofNat 694255365391323, Int.negSucc 694170273401465, Int.ofNat 363614692474325, Int.negSucc 175348323599406, Int.ofNat 64952438218933, Int.negSucc 6036012361427, Int.negSucc 2667152142540, Int.negSucc 665400368301,
+    Int.ofNat 366840323560, Int.ofNat 112130810077, Int.negSucc 10764162418, Int.negSucc 9426423773, Int.negSucc 1676815327, Int.negSucc 103255469, Int.ofNat 177428525, Int.ofNat 348125515,
+    Int.ofNat 296511539, Int.ofNat 65169049, Int.negSucc 170937757, Int.negSucc 266631044, Int.negSucc 144712299, Int.ofNat 91307436, Int.ofNat 211204854, Int.ofNat 102534385,
+    Int.negSucc 95722786, Int.negSucc 150897592, Int.negSucc 16686453, Int.ofNat 113046822, Int.ofNat 63565297, Int.negSucc 64481589, Int.negSucc 67368344, Int.ofNat 36518457,
+    Int.ofNat 53739289, Int.negSucc 26741103, Int.negSucc 35569717, Int.ofNat 24506586, Int.ofNat 17926569, Int.negSucc 22850665, Int.negSucc 549583, Int.ofNat 13444051,
+    Int.negSucc 7258057, Int.negSucc 2723348, Int.ofNat 5587156, Int.negSucc 3085462, Int.negSucc 11628, Int.ofNat 1089664, Int.negSucc 830519, Int.ofNat 871664
+],
+  [
+    Int.ofNat 349466491183625, Int.negSucc 125504963746082, Int.negSucc 509776277801005, Int.ofNat 177312266161385, Int.ofNat 232985493825907, Int.ofNat 8678942543483, Int.negSucc 275164382129995, Int.ofNat 126479061346163,
+    Int.ofNat 94046777790709, Int.negSucc 138767374407565, Int.ofNat 94909759573678, Int.negSucc 47458242407640, Int.ofNat 13613117999697, Int.negSucc 426718388171, Int.negSucc 84636509853, Int.negSucc 353775612843,
+    Int.negSucc 4271691988, Int.ofNat 43335281832, Int.ofNat 9396454873, Int.negSucc 2229156378, Int.negSucc 1344216183, Int.negSucc 148996505, Int.ofNat 55305770, Int.ofNat 76431050,
+    Int.ofNat 92896970, Int.ofNat 44664966, Int.negSucc 36470196, Int.negSucc 79131021, Int.negSucc 52345868, Int.ofNat 15185155, Int.ofNat 59206778, Int.ofNat 38093852,
+    Int.negSucc 19817254, Int.negSucc 44951338, Int.negSucc 11867649, Int.ofNat 29904057, Int.ofNat 22628015, Int.negSucc 15069684, Int.negSucc 21501137, Int.ofNat 7390835,
+    Int.ofNat 16758638, Int.negSucc 5536155, Int.negSucc 11239780, Int.ofNat 5746715, Int.ofNat 6101819, Int.negSucc 6014868, Int.negSucc 1010404, Int.ofNat 4019345,
+    Int.negSucc 1762370, Int.negSucc 989061, Int.ofNat 1531988, Int.negSucc 678723, Int.negSucc 190013, Int.ofNat 431410, Int.negSucc 302183, Int.ofNat 255993
+],
+  [
+    Int.negSucc 1523752756813176, Int.ofNat 919995365568346, Int.ofNat 1417038849105281, Int.negSucc 385942174447689, Int.negSucc 462821741170689, Int.negSucc 996996537194281, Int.ofNat 1702934109065223, Int.negSucc 414345889217516,
+    Int.negSucc 711031604101346, Int.ofNat 696998200458333, Int.negSucc 359433403475770, Int.ofNat 173598965494431, Int.negSucc 65421760883192, Int.ofNat 6156111358368, Int.ofNat 2875887508125, Int.ofNat 637465912925,
+    Int.negSucc 405155686452, Int.negSucc 111882770064, Int.ofNat 16028556496, Int.ofNat 10044946440, Int.ofNat 1232578634, Int.negSucc 1455303, Int.negSucc 163818682, Int.negSucc 341306052,
+    Int.negSucc 288872932, Int.negSucc 56960513, Int.ofNat 172315695, Int.ofNat 261075170, Int.ofNat 137939087, Int.negSucc 93464625, Int.negSucc 207532328, Int.negSucc 97515170,
+    Int.ofNat 96531910, Int.ofNat 147399303, Int.ofNat 13886434, Int.negSucc 111752006, Int.negSucc 60786034, Int.ofNat 64432968, Int.ofNat 65295030, Int.negSucc 36889690,
+    Int.negSucc 52224150, Int.ofNat 26973946, Int.ofNat 34503657, Int.negSucc 24468445, Int.negSucc 17246325, Int.ofNat 22596037, Int.ofNat 236119, Int.negSucc 13117474,
+    Int.ofNat 7222153, Int.ofNat 2598510, Int.negSucc 5498660, Int.ofNat 3093051, Int.negSucc 54133, Int.negSucc 1021919, Int.ofNat 788760, Int.negSucc 854957
+],
+  [
+    Int.negSucc 736118241054482, Int.ofNat 350145973181453, Int.ofNat 890264231320865, Int.negSucc 289238138282030, Int.negSucc 360444936135287, Int.negSucc 235602297766588, Int.ofNat 688779370605893, Int.negSucc 231535975024029,
+    Int.negSucc 266234681513285, Int.ofNat 311456125537786, Int.negSucc 186819697843919, Int.ofNat 92516913572200, Int.negSucc 30116008075910, Int.ofNat 1767466265924, Int.ofNat 790143320078, Int.ofNat 562226676797,
+    Int.negSucc 96524619545, Int.negSucc 78029078971, Int.negSucc 5537186001, Int.ofNat 5386609212, Int.ofNat 1671243732, Int.ofNat 103706962, Int.negSucc 95261302, Int.negSucc 159130048,
+    Int.negSucc 168237711, Int.negSucc 61433874, Int.ofNat 80540581, Int.ofNat 146839239, Int.ofNat 88327666, Int.negSucc 38775534, Int.negSucc 112608105, Int.negSucc 63687165,
+    Int.ofNat 44304617, Int.ofNat 83047978, Int.ofNat 15824122, Int.negSucc 58592115, Int.negSucc 38529316, Int.ofNat 31499511, Int.ofNat 38448414, Int.negSucc 16731846,
+    Int.negSucc 30296221, Int.ofNat 12377567, Int.ofNat 20182418, Int.negSucc 11975162, Int.negSucc 10604409, Int.ofNat 11810494, Int.ofNat 1115888, Int.negSucc 7404568,
+    Int.ofNat 3602477, Int.ofNat 1668939, Int.negSucc 2938859, Int.ofNat 1459339, Int.ofNat 184437, Int.negSucc 694753, Int.ofNat 508419, Int.negSucc 486029
+],
+  [
+    Int.ofNat 1613249240458239, Int.negSucc 1015492877563247, Int.negSucc 1407912801469646, Int.ofNat 358464902993857, Int.ofNat 432984170830610, Int.ofNat 1167159590585280, Int.negSucc 1868583873849551, Int.ofNat 428317631819927,
+    Int.ofNat 787894014486065, Int.negSucc 751077342823837, Int.ofNat 375325257774757, Int.negSucc 179753752854662, Int.ofNat 69875699647386, Int.negSucc 7175358299755, Int.negSucc 3273349631437, Int.negSucc 535741242045,
+    Int.ofNat 464546631220, Int.ofNat 103002413867, Int.negSucc 21670877598, Int.negSucc 9723428853, Int.negSucc 924859365, Int.negSucc 17684519, Int.ofNat 169210712, Int.ofNat 367342027,
+    Int.ofNat 294012600, Int.ofNat 46604912, Int.negSucc 182883262, Int.negSucc 267877197, Int.negSucc 137741159, Int.ofNat 101185103, Int.ofNat 214760659, Int.ofNat 96782220,
+    Int.negSucc 102962635, Int.negSucc 151328301, Int.negSucc 11193159, Int.ofNat 116398033, Int.ofNat 60773158, Int.negSucc 67993404, Int.negSucc 66405297, Int.ofNat 39434547,
+    Int.ofNat 53281611, Int.negSucc 28774230, Int.negSucc 35149371, Int.ofNat 25829196, Int.ofNat 17360472, Int.negSucc 23553631, Int.ofNat 133680, Int.ofNat 13468217,
+    Int.negSucc 7599218, Int.negSucc 2590966, Int.ofNat 5715020, Int.negSucc 3291224, Int.ofNat 135910, Int.ofNat 1011423, Int.negSucc 785545, Int.ofNat 864218
+],
+  [
+    Int.ofNat 580956069965653, Int.negSucc 213031657442321, Int.negSucc 842775241748881, Int.ofNat 302372073310983, Int.ofNat 373684169171146, Int.ofNat 16481051539441, Int.negSucc 446704994019885, Int.ofNat 200742491894541,
+    Int.ofNat 156795175748349, Int.negSucc 226601333533747, Int.ofNat 155424575068923, Int.negSucc 78891407739766, Int.ofNat 22860050757811, Int.negSucc 523820776230, Int.negSucc 269484736885, Int.negSucc 620269439230,
+    Int.ofNat 20029713758, Int.ofNat 77872114069, Int.ofNat 11747203670, Int.negSucc 4609188337, Int.negSucc 1882960590, Int.negSucc 137011135, Int.ofNat 73388459, Int.ofNat 113192141,
+    Int.ofNat 152173006, Int.ofNat 73708189, Int.negSucc 61499749, Int.negSucc 129816822, Int.negSucc 83860871, Int.ofNat 26260814, Int.ofNat 96731335, Int.ofNat 61137844,
+    Int.negSucc 33279756, Int.negSucc 73200709, Int.negSucc 18500314, Int.ofNat 49157543, Int.ofNat 36382070, Int.negSucc 25033600, Int.negSucc 34824016, Int.ofNat 12453254,
+    Int.ofNat 27186424, Int.negSucc 9312197, Int.negSucc 18199017, Int.ofNat 9524770, Int.ofNat 9845900, Int.negSucc 9887021, Int.negSucc 1535098, Int.ofNat 6527049,
+    Int.negSucc 2905713, Int.negSucc 1591284, Int.ofNat 2504684, Int.negSucc 1127834, Int.negSucc 287729, Int.ofNat 683637, Int.negSucc 478895, Int.ofNat 415313
+],
+  [
+    Int.negSucc 456203301253673, Int.ofNat 216954712620516, Int.ofNat 561633895564723, Int.negSucc 204174472456342, Int.negSucc 208718861585088, Int.negSucc 127229772908389, Int.ofNat 392765152534864, Int.negSucc 127206737124082,
+    Int.negSucc 158724263842532, Int.ofNat 182490102381969, Int.negSucc 112368525957863, Int.ofNat 58191055624635, Int.negSucc 18971812771935, Int.ofNat 590373143867, Int.ofNat 688472292663, Int.ofNat 443003505247,
+    Int.negSucc 104343520069, Int.negSucc 63654717565, Int.ofNat 2993067918, Int.ofNat 5393966026, Int.ofNat 448335012, Int.negSucc 162431240, Int.negSucc 25992055, Int.negSucc 71622550,
+    Int.negSucc 102161758, Int.negSucc 39146856, Int.ofNat 51688717, Int.ofNat 89304094, Int.ofNat 50199148, Int.negSucc 25652057, Int.negSucc 67533370, Int.negSucc 36467268,
+    Int.ofNat 28020249, Int.ofNat 49461097, Int.ofNat 8085590, Int.negSucc 35648477, Int.negSucc 22183074, Int.ofNat 19557854, Int.ofNat 22585597, Int.negSucc 10635864,
+    Int.negSucc 17873347, Int.ofNat 7853111, Int.ofNat 11840182, Int.negSucc 7389273, Int.negSucc 6172812, Int.ofNat 7181205, Int.ofNat 484327, Int.negSucc 4373773,
+    Int.ofNat 2197939, Int.ofNat 961735, Int.negSucc 1759569, Int.ofNat 899967, Int.ofNat 73395, Int.negSucc 376961, Int.ofNat 280316, Int.negSucc 294785
+],
+  [
+    Int.negSucc 2614594871371470, Int.ofNat 1687739040019587, Int.ofNat 2176149453119774, Int.negSucc 499727624593491, Int.negSucc 660808158721360, Int.negSucc 2029145300173881, Int.ofNat 3136667819737117, Int.negSucc 702589877015907,
+    Int.negSucc 1320762717699227, Int.ofNat 1243829575512024, Int.negSucc 607841815004764, Int.ofNat 286609027290990, Int.negSucc 113377533106709, Int.ofNat 12750845162861, Int.ofNat 5263342173487, Int.ofNat 663582582358,
+    Int.negSucc 729057401436, Int.negSucc 143864131735, Int.ofNat 31125232142, Int.ofNat 13936882436, Int.ofNat 1982207084, Int.ofNat 205136989, Int.negSucc 333072531, Int.negSucc 646128918,
+    Int.negSucc 464937345, Int.negSucc 51761407, Int.ofNat 297029164, Int.ofNat 426186589, Int.ofNat 218422834, Int.negSucc 165766362, Int.negSucc 345702959, Int.negSucc 152624901,
+    Int.ofNat 167864500, Int.ofNat 242480686, Int.ofNat 15766570, Int.negSucc 187677509, Int.negSucc 96303723, Int.ofNat 110248230, Int.ofNat 106013843, Int.negSucc 64255485,
+    Int.negSucc 85202009, Int.ofNat 46840893, Int.ofNat 56204283, Int.negSucc 41913856, Int.negSucc 27592123, Int.ofNat 37993457, Int.negSucc 443529, Int.negSucc 21627148,
+    Int.ofNat 12336077, Int.ofNat 4082831, Int.negSucc 9198484, Int.ofNat 5354532, Int.negSucc 284787, Int.negSucc 1590166, Int.ofNat 1268642, Int.negSucc 1428630
+]
+]
+
+private def cd_LHA_l3c_c2_fst_p2 : List (List Int) := [
+  [
+    Int.ofNat 2086492813635234, Int.negSucc 1595648529764235, Int.negSucc 1192560625226357, Int.ofNat 124456278120074, Int.ofNat 167578230063662, Int.ofNat 2271487426226414, Int.negSucc 2860726231729665, Int.ofNat 479538491326178,
+    Int.ofNat 1258886005658022, Int.negSucc 1060707294856006, Int.ofNat 450972269400535, Int.negSucc 205944107066202, Int.ofNat 94324426202626, Int.negSucc 13359254042976, Int.negSucc 5745050996276, Int.ofNat 133078435511,
+    Int.ofNat 835954588363, Int.ofNat 53998473279, Int.negSucc 58737399680, Int.negSucc 10082993460, Int.ofNat 1126051357, Int.ofNat 130223735, Int.ofNat 236149275, Int.ofNat 538684749,
+    Int.ofNat 294758021, Int.negSucc 51650176, Int.negSucc 244859522, Int.negSucc 285110114, Int.negSucc 116872862, Int.ofNat 149490961, Int.ofNat 243530791, Int.ofNat 77897047,
+    Int.negSucc 140388707, Int.negSucc 162337391, Int.ofNat 11617478, Int.ofNat 137762491, Int.ofNat 52634382, Int.negSucc 87118116, Int.negSucc 66391813, Int.ofNat 54229701,
+    Int.ofNat 54648717, Int.negSucc 39163052, Int.negSucc 35592503, Int.ofNat 33079120, Int.ofNat 16023815, Int.negSucc 27986077, Int.ofNat 3007389, Int.ofNat 14453341,
+    Int.negSucc 9559046, Int.negSucc 2159116, Int.ofNat 6590627, Int.negSucc 4364996, Int.ofNat 791430, Int.ofNat 728327, Int.negSucc 681820, Int.ofNat 972078
+],
+  [
+    Int.ofNat 2228266494705813, Int.negSucc 1192269987429387, Int.negSucc 2417282093756114, Int.ofNat 758922047841845, Int.ofNat 883931782123147, Int.ofNat 1036037577150853, Int.negSucc 2234951337276075, Int.ofNat 639807217295217,
+    Int.ofNat 906752956722344, Int.negSucc 966198017383117, Int.ofNat 542587956840381, Int.negSucc 268448813119233, Int.ofNat 93703782121381, Int.negSucc 6642630291707, Int.negSucc 3482363179111, Int.negSucc 1398876946419,
+    Int.ofNat 486046590492, Int.ofNat 208400938887, Int.negSucc 9876160297, Int.negSucc 16244497284, Int.negSucc 2751218717, Int.negSucc 34586771, Int.ofNat 206776214, Int.ofNat 448336888,
+    Int.ofNat 468820744, Int.ofNat 148019187, Int.negSucc 247249751, Int.negSucc 414922784, Int.negSucc 233842580, Int.ofNat 126642751, Int.ofNat 321137124, Int.ofNat 167537337,
+    Int.negSucc 137107894, Int.negSucc 232991821, Int.negSucc 34115576, Int.ofNat 170006015, Int.ofNat 102521279, Int.negSucc 94551171, Int.negSucc 105685183, Int.ofNat 52189491,
+    Int.ofNat 83815835, Int.negSucc 38378870, Int.negSucc 55601259, Int.ofNat 35907876, Int.ofNat 28589207, Int.negSucc 34318042, Int.negSucc 1833043, Int.ofNat 20716119,
+    Int.negSucc 10682302, Int.negSucc 4433505, Int.ofNat 8462271, Int.negSucc 4463212, Int.negSucc 251930, Int.ofNat 1804078, Int.negSucc 1318676, Int.ofNat 1301051
+],
+  [
+    Int.negSucc 2686592990624736, Int.ofNat 1932550556706067, Int.ofNat 1811212757130624, Int.negSucc 316046813792889, Int.negSucc 382275741454808, Int.negSucc 2585531680091859, Int.ofNat 3478824682396064, Int.negSucc 645508064788313,
+    Int.negSucc 1513819120816767, Int.ofNat 1322689838577157, Int.negSucc 593235848261466, Int.ofNat 276263979295815, Int.negSucc 120045315819959, Int.ofNat 15527555818519, Int.ofNat 6865787493822, Int.ofNat 132461067217,
+    Int.negSucc 999853595504, Int.negSucc 90230170424, Int.ofNat 66179408020, Int.ofNat 12067508636, Int.negSucc 910420490, Int.ofNat 20515049, Int.negSucc 246185825, Int.negSucc 636529252,
+    Int.negSucc 419458027, Int.ofNat 3117062, Int.ofNat 308341304, Int.ofNat 395429094, Int.ofNat 178702631, Int.negSucc 182468656, Int.negSucc 327737014, Int.negSucc 121988977,
+    Int.ofNat 176299797, Int.ofNat 223507702, Int.negSucc 2713994, Int.negSucc 182404668, Int.negSucc 79480437, Int.ofNat 111996542, Int.ofNat 94104007, Int.negSucc 68039966,
+    Int.negSucc 76588257, Int.ofNat 49292427, Int.ofNat 50166542, Int.negSucc 42569885, Int.negSucc 23478628, Int.ofNat 37014941, Int.negSucc 2564462, Int.negSucc 19882559,
+    Int.ofNat 12369527, Int.ofNat 3342647, Int.negSucc 8863888, Int.ofNat 5574828, Int.negSucc 708054, Int.negSucc 1242658, Int.ofNat 1004700, Int.negSucc 1208022
+],
+  [
+    Int.negSucc 1143052934703562, Int.ofNat 444383477996278, Int.ofNat 1623786042654405, Int.negSucc 619654267760455, Int.negSucc 668016644830010, Int.negSucc 58631941872704, Int.ofNat 843235840169958, Int.negSucc 352619417836854,
+    Int.negSucc 315912567030036, Int.ofNat 430423854141411, Int.negSucc 294939776366376, Int.ofNat 154588612086728, Int.negSucc 46051686853126, Int.ofNat 334956047103, Int.ofNat 1115818647814, Int.ofNat 1337663090851,
+    Int.negSucc 160847071901, Int.negSucc 176060195526, Int.negSucc 5837927422, Int.ofNat 12835163462, Int.ofNat 2145538141, Int.negSucc 204132834, Int.negSucc 65007550, Int.negSucc 164650136,
+    Int.negSucc 287839737, Int.negSucc 140330909, Int.ofNat 124864083, Int.ofNat 246647476, Int.ofNat 150139994, Int.negSucc 56407065, Int.negSucc 182299676, Int.negSucc 109881900,
+    Int.ofNat 67057150, Int.ofNat 136746329, Int.ofNat 30573432, Int.negSucc 94050359, Int.negSucc 65725619, Int.ofNat 49149935, Int.ofNat 64149557, Int.negSucc 25281870,
+    Int.negSucc 50291553, Int.ofNat 18827064, Int.ofNat 33508176, Int.negSucc 18608526, Int.negSucc 17955053, Int.ofNat 18916558, Int.ofNat 2339590, Int.negSucc 12113918,
+    Int.ofNat 5607523, Int.ofNat 2878358, Int.negSucc 4730508, Int.ofNat 2219515, Int.ofNat 432516, Int.negSucc 1189448, Int.ofNat 834286, Int.negSucc 768608
+],
+  [
+    Int.ofNat 2182312799827228, Int.negSucc 1531098061115084, Int.negSucc 1568912666912249, Int.ofNat 331799774678878, Int.ofNat 348821657661994, Int.ofNat 1972464347243742, Int.negSucc 2725750391812388, Int.ofNat 516987159805818,
+    Int.ofNat 1188915264372304, Int.negSucc 1049718264576927, Int.ofNat 482022655524812, Int.negSucc 228595148029518, Int.ofNat 97439336709161, Int.negSucc 11643484583165, Int.negSucc 5628156637455, Int.negSucc 275227870950,
+    Int.ofNat 836456645612, Int.ofNat 89929622093, Int.negSucc 57824524069, Int.negSucc 10815057223, Int.ofNat 1248396251, Int.ofNat 96462934, Int.ofNat 136169765, Int.ofNat 465262298,
+    Int.ofNat 352317452, Int.ofNat 23006074, Int.negSucc 248906882, Int.negSucc 329147358, Int.negSucc 150426209, Int.ofNat 145954580, Int.ofNat 268440438, Int.ofNat 103566730,
+    Int.negSucc 141911812, Int.negSucc 184306519, Int.negSucc 374917, Int.ofNat 148995433, Int.ofNat 66851848, Int.negSucc 90793182, Int.negSucc 78081685, Int.ofNat 54831672,
+    Int.ofNat 63368382, Int.negSucc 39761757, Int.negSucc 41529949, Int.ofNat 34493390, Int.ofNat 19625233, Int.negSucc 30223009, Int.ofNat 1835236, Int.ofNat 16352363,
+    Int.negSucc 10018714, Int.negSucc 2840611, Int.ofNat 7272211, Int.negSucc 4510236, Int.ofNat 500987, Int.ofNat 1072698, Int.negSucc 818963, Int.ofNat 929809
+],
+  [
+    Int.ofNat 541001936531828, Int.negSucc 82206310372198, Int.negSucc 1060111259788978, Int.ofNat 464452159773702, Int.ofNat 481668291558041, Int.negSucc 327862468345728, Int.negSucc 174193061616278, Int.ofNat 187388875842459,
+    Int.ofNat 37536574963559, Int.negSucc 156536234221335, Int.ofNat 154004487821443, Int.negSucc 86541967603880, Int.ofNat 20019048548392, Int.ofNat 2333964805346, Int.ofNat 71324858254, Int.negSucc 1166721754726,
+    Int.negSucc 8925194678, Int.ofNat 150187090069, Int.ofNat 13786534437, Int.negSucc 11543209800, Int.negSucc 1924561734, Int.ofNat 401926473, Int.ofNat 40491566, Int.ofNat 51175885,
+    Int.ofNat 169615940, Int.ofNat 102480423, Int.negSucc 60780550, Int.negSucc 140830504, Int.negSucc 92115090, Int.ofNat 22085959, Int.ofNat 100041274, Int.ofNat 68881087,
+    Int.negSucc 30493960, Int.negSucc 77642380, Int.negSucc 23424385, Int.ofNat 50128687, Int.ofNat 40542343, Int.negSucc 24238361, Int.negSucc 37659224, Int.ofNat 11205006,
+    Int.ofNat 29237389, Int.negSucc 8533791, Int.negSucc 19537829, Int.ofNat 9095038, Int.ofNat 10912120, Int.negSucc 10023665, Int.negSucc 2081539, Int.ofNat 6856474,
+    Int.negSucc 2797217, Int.negSucc 1774437, Int.ofNat 2502059, Int.negSucc 995235, Int.negSucc 392240, Int.ofNat 710562, Int.negSucc 527536, Int.ofNat 535788
+],
+  [
+    Int.negSucc 1529620534608120, Int.ofNat 1076698452523123, Int.ofNat 1105477665998125, Int.negSucc 262828868467683, Int.negSucc 219467289100199, Int.negSucc 1365761078133587, Int.ofNat 1868833630947871, Int.negSucc 339076492452729,
+    Int.negSucc 827524789650247, Int.ofNat 722207157165885, Int.negSucc 332542433877349, Int.ofNat 160980528677488, Int.negSucc 68798989436089, Int.ofNat 7549279454648, Int.ofNat 4246384770896, Int.ofNat 301798564442,
+    Int.negSucc 652213835691, Int.negSucc 80675690307, Int.ofNat 50029342181, Int.ofNat 10031756224, Int.negSucc 1752747716, Int.negSucc 356505609, Int.negSucc 44688755, Int.negSucc 286826716,
+    Int.negSucc 243443524, Int.negSucc 18152334, Int.ofNat 176494478, Int.ofNat 227894292, Int.ofNat 98813478, Int.negSucc 104443988, Int.negSucc 184618051, Int.negSucc 68141748,
+    Int.ofNat 100132890, Int.ofNat 126080413, Int.negSucc 2242402, Int.negSucc 103315560, Int.negSucc 44324353, Int.ofNat 63605154, Int.ofNat 52844211, Int.negSucc 38777391,
+    Int.negSucc 43034784, Int.ofNat 28099033, Int.ofNat 28099877, Int.negSucc 24107647, Int.negSucc 13148838, Int.ofNat 20955161, Int.negSucc 1588562, Int.negSucc 11134791,
+    Int.ofNat 6965068, Int.ofNat 1885127, Int.negSucc 5008628, Int.ofNat 3156893, Int.negSucc 407688, Int.negSucc 680056, Int.ofNat 520883, Int.negSucc 626967
+],
+  [
+    Int.negSucc 312094071176280, Int.negSucc 14959515660701, Int.ofNat 754862749654930, Int.negSucc 355022003088013, Int.negSucc 355395937582321, Int.ofNat 364004203257415, Int.negSucc 14073837771627, Int.negSucc 114937251569065,
+    Int.ofNat 33391270847139, Int.ofNat 65968439253862, Int.negSucc 95739847727323, Int.ofNat 56821845822898, Int.negSucc 10661384216538, Int.negSucc 2736997013031, Int.negSucc 320837012739, Int.ofNat 979414228500,
+    Int.ofNat 43044387559, Int.negSucc 128532568131, Int.negSucc 12886432235, Int.ofNat 10640318534, Int.ofNat 1555314684, Int.negSucc 490081941, Int.negSucc 37143429, Int.negSucc 19644099,
+    Int.negSucc 112412032, Int.negSucc 71476268, Int.ofNat 37616428, Int.ofNat 91826722, Int.ofNat 61457370, Int.negSucc 11681383, Int.negSucc 63998457, Int.negSucc 46633945,
+    Int.ofNat 17640065, Int.ofNat 50488967, Int.ofNat 17026201, Int.negSucc 31647529, Int.negSucc 27319494, Int.ofNat 14663635, Int.ofNat 24852538, Int.negSucc 6313533,
+    Int.negSucc 19233643, Int.ofNat 4898823, Int.ofNat 12844762, Int.negSucc 5437996, Int.negSucc 7331603, Int.ofNat 6297527, Int.ofNat 1585541, Int.negSucc 4444183,
+    Int.ofNat 1693751, Int.ofNat 1186171, Int.negSucc 1542274, Int.ofNat 545514, Int.ofNat 289415, Int.negSucc 446546, Int.ofNat 365461, Int.negSucc 430110
+]
+]
+
+private def cd_LHA_l3c_c2_fst_p3 : List (List Int) := [
+  [
+    Int.ofNat 985033541425976, Int.negSucc 717643670481861, Int.negSucc 667380354734077, Int.ofNat 163760251899218, Int.ofNat 94717402379655, Int.ofNat 925760784614553, Int.negSucc 1209170085327161, Int.ofNat 197396285227248,
+    Int.ofNat 547016500337844, Int.negSucc 462439190920487, Int.ofNat 207381427250515, Int.negSucc 101836797432143, Int.ofNat 45033191869376, Int.negSucc 4872722466788, Int.negSucc 3078807956530, Int.negSucc 168261442763,
+    Int.ofNat 487100166166, Int.ofNat 49901143161, Int.negSucc 41723475331, Int.negSucc 6798602834, Int.ofNat 2014596478, Int.ofNat 353691753, Int.negSucc 20705936, Int.ofNat 154451024,
+    Int.ofNat 149310689, Int.ofNat 10525711, Int.negSucc 114024399, Int.negSucc 141092469, Int.negSucc 55766546, Int.ofNat 69098093, Int.ofNat 113894308, Int.ofNat 38153206,
+    Int.negSucc 64848844, Int.negSucc 76807896, Int.ofNat 4514794, Int.ofNat 64666654, Int.ofNat 25257922, Int.negSucc 40645050, Int.negSucc 31498726, Int.ofNat 25253163,
+    Int.ofNat 25823619, Int.negSucc 18252833, Int.negSucc 16771748, Int.ofNat 15387866, Int.ofNat 7642737, Int.negSucc 13129061, Int.ofNat 1383370, Int.ofNat 6745620,
+    Int.negSucc 4407407, Int.negSucc 1079978, Int.ofNat 3125313, Int.negSucc 2039509, Int.ofNat 323934, Int.ofNat 374706, Int.negSucc 271057, Int.ofNat 331876
+],
+  [
+    Int.ofNat 214403037759351, Int.ofNat 12868666846640, Int.negSucc 530585487247965, Int.ofNat 263310613621178, Int.ofNat 237030026814822, Int.negSucc 267897575860594, Int.ofNat 35967609840394, Int.ofNat 68076357854716,
+    Int.negSucc 28693981601354, Int.negSucc 37886280417553, Int.ofNat 64351458454280, Int.negSucc 40163980578921, Int.ofNat 7402789093226, Int.ofNat 2377301639205, Int.ofNat 126467724324, Int.negSucc 783573685901,
+    Int.negSucc 6581537312, Int.ofNat 108027156532, Int.ofNat 5599747041, Int.negSucc 9967861684, Int.negSucc 820380009, Int.ofNat 580170093, Int.ofNat 21585538, Int.ofNat 4415929,
+    Int.ofNat 74871854, Int.ofNat 43982707, Int.negSucc 28800731, Int.negSucc 61390934, Int.negSucc 38205350, Int.ofNat 10119738, Int.ofNat 42704950, Int.ofNat 29392762,
+    Int.negSucc 13148424, Int.negSucc 33301990, Int.negSucc 10055913, Int.ofNat 21543880, Int.ofNat 17373259, Int.negSucc 10360513, Int.negSucc 16131654, Int.ofNat 4712132,
+    Int.ofNat 12568596, Int.negSucc 3635506, Int.negSucc 8327054, Int.ofNat 3789098, Int.ofNat 4733013, Int.negSucc 4276835, Int.negSucc 904626, Int.ofNat 2906334,
+    Int.negSucc 1163176, Int.negSucc 743425, Int.ofNat 1000866, Int.negSucc 369522, Int.negSucc 149519, Int.ofNat 242244, Int.negSucc 233566, Int.ofNat 341377
+],
+  [
+    Int.negSucc 569524337761936, Int.ofNat 440116156023969, Int.ofNat 337062195351135, Int.negSucc 82049803734684, Int.negSucc 11180378517739, Int.negSucc 587559010687337, Int.ofNat 714452878970006, Int.negSucc 97483677575066,
+    Int.negSucc 332316262369706, Int.ofNat 267384297189339, Int.negSucc 113517430103224, Int.ofNat 56537356714445, Int.negSucc 26762140138678, Int.ofNat 3050841189904, Int.ofNat 2096081823644, Int.ofNat 17878796782,
+    Int.negSucc 341382965826, Int.negSucc 16797648591, Int.ofNat 32622976816, Int.ofNat 2896616571, Int.negSucc 1993185696, Int.negSucc 209342988, Int.ofNat 65386596, Int.negSucc 59628885,
+    Int.negSucc 80282318, Int.negSucc 8898496, Int.ofNat 64631549, Int.ofNat 76891365, Int.ofNat 26355154, Int.negSucc 40648654, Int.negSucc 61358049, Int.negSucc 17652084,
+    Int.ofNat 37258357, Int.ofNat 40654157, Int.negSucc 4842760, Int.negSucc 35561916, Int.negSucc 11995682, Int.ofNat 23002000, Int.ofNat 16124342, Int.negSucc 14673808,
+    Int.negSucc 13337389, Int.ofNat 10560070, Int.ofNat 8604068, Int.negSucc 8718916, Int.negSucc 3738006, Int.ofNat 7238581, Int.negSucc 1068859, Int.negSucc 3540021,
+    Int.ofNat 2464570, Int.ofNat 527567, Int.negSucc 1736416, Int.ofNat 1188081, Int.negSucc 221850, Int.negSucc 187865, Int.ofNat 98206, Int.negSucc 88334
+],
+  [
+    Int.negSucc 135269348194225, Int.negSucc 1212270813395, Int.ofNat 325301079229782, Int.negSucc 173571063299645, Int.negSucc 129003637162920, Int.ofNat 160080361332655, Int.negSucc 33242240567003, Int.negSucc 29477516579759,
+    Int.ofNat 15373408582102, Int.ofNat 19855660968756, Int.negSucc 38354548899720, Int.ofNat 25723303658008, Int.negSucc 4830587634512, Int.negSucc 1914169914118, Int.ofNat 48970488171, Int.ofNat 596247128085,
+    Int.negSucc 23672325278, Int.negSucc 89460873593, Int.ofNat 261668310, Int.ofNat 9474752421, Int.ofNat 263756056, Int.negSucc 658754968, Int.negSucc 20148812, Int.negSucc 1149844,
+    Int.negSucc 41160172, Int.negSucc 15345192, Int.ofNat 22325776, Int.ofNat 34433653, Int.ofNat 17315629, Int.negSucc 9683157, Int.negSucc 24533356, Int.negSucc 13812742,
+    Int.ofNat 9926992, Int.ofNat 18360360, Int.ofNat 3481604, Int.negSucc 13041834, Int.negSucc 8465460, Int.ofNat 6925546, Int.ofNat 8452795, Int.negSucc 3567590,
+    Int.negSucc 6732304, Int.ofNat 2711213, Int.ofNat 4363481, Int.negSucc 2470097, Int.negSucc 2423835, Int.ofNat 2578163, Int.ofNat 257364, Int.negSucc 1575284,
+    Int.ofNat 735330, Int.ofNat 341389, Int.negSucc 534262, Int.ofNat 230959, Int.ofNat 10893, Int.negSucc 52308, Int.ofNat 120554, Int.negSucc 281442
+],
+  [
+    Int.ofNat 278373406743172, Int.negSucc 237768137841948, Int.negSucc 122233582030433, Int.ofNat 32505086170107, Int.negSucc 36649931706781, Int.ofNat 332315602860027, Int.negSucc 357916175027551, Int.ofNat 29636571814230,
+    Int.ofNat 176265381850842, Int.negSucc 129301225569799, Int.ofNat 49560903993070, Int.negSucc 25873466025440, Int.ofNat 13721530346563, Int.negSucc 1539695468739, Int.negSucc 1323698726678, Int.ofNat 21113263105,
+    Int.ofNat 224626938873, Int.ofNat 5620476008, Int.negSucc 24108589921, Int.negSucc 1648131925, Int.ofNat 1731155201, Int.ofNat 204585213, Int.negSucc 73146096, Int.ofNat 4472960,
+    Int.ofNat 32327707, Int.ofNat 2515231, Int.negSucc 31932255, Int.negSucc 32361955, Int.negSucc 5847132, Int.ofNat 21535103, Int.ofNat 25547994, Int.ofNat 3480519,
+    Int.negSucc 18564869, Int.negSucc 15946830, Int.ofNat 5130135, Int.ofNat 15719412, Int.ofNat 2918702, Int.negSucc 10969673, Int.negSucc 5615351, Int.ofNat 7429979,
+    Int.ofNat 4829399, Int.negSucc 5306465, Int.negSucc 3023310, Int.ofNat 4143988, Int.ofNat 1088155, Int.negSucc 3212732, Int.ofNat 844929, Int.ofNat 1352374,
+    Int.negSucc 1137295, Int.negSucc 136859, Int.ofNat 759121, Int.negSucc 587144, Int.ofNat 164263, Int.ofNat 34929, Int.ofNat 8369, Int.negSucc 18632
+],
+  [
+    Int.ofNat 78420172340968, Int.negSucc 3894090549767, Int.negSucc 180160653311850, Int.ofNat 100344661796645, Int.ofNat 63792426845039, Int.negSucc 82370782400688, Int.ofNat 19094095861862, Int.ofNat 11203344450184,
+    Int.negSucc 5570678792618, Int.negSucc 11144055444106, Int.ofNat 21660335897871, Int.negSucc 15118804945351, Int.ofNat 2807448077902, Int.ofNat 1330465752091, Int.negSucc 63183354961, Int.negSucc 409965775906,
+    Int.ofNat 21246084200, Int.ofNat 66391466939, Int.negSucc 1053388711, Int.negSucc 7691939877, Int.negSucc 153757249, Int.ofNat 567212676, Int.ofNat 30088419, Int.ofNat 8911719,
+    Int.ofNat 19567213, Int.negSucc 2298011, Int.negSucc 16077674, Int.negSucc 17009977, Int.negSucc 5845556, Int.ofNat 7943956, Int.ofNat 13057756, Int.ofNat 5053646,
+    Int.negSucc 7010661, Int.negSucc 9156974, Int.negSucc 178831, Int.ofNat 7382842, Int.ofNat 3398430, Int.negSucc 4367754, Int.negSucc 3893931, Int.ofNat 2498943,
+    Int.ofNat 3224098, Int.negSucc 1878085, Int.negSucc 2018995, Int.ofNat 1520092, Int.ofNat 1075373, Int.negSucc 1451304, Int.ofNat 45214, Int.ofNat 773743,
+    Int.negSucc 442476, Int.negSucc 114503, Int.ofNat 247975, Int.negSucc 132847, Int.ofNat 51733, Int.negSucc 39032, Int.negSucc 60280, Int.ofNat 227863
+],
+  [
+    Int.negSucc 109494021788716, Int.ofNat 113268832097550, Int.ofNat 11672909578078, Int.negSucc 8308780392401, Int.ofNat 53459927346019, Int.negSucc 169818636466620, Int.ofNat 145514384906432, Int.ofNat 6323634544650,
+    Int.negSucc 81381179878109, Int.ofNat 49014268941964, Int.negSucc 14528475587799, Int.ofNat 9036877956198, Int.negSucc 5896632823509, Int.ofNat 477519780560, Int.ofNat 776424223540, Int.ofNat 14381673648,
+    Int.negSucc 138573045263, Int.negSucc 10104240537, Int.ofNat 16487010259, Int.ofNat 2294894094, Int.negSucc 1277696474, Int.negSucc 283886455, Int.ofNat 49945293, Int.ofNat 13041524,
+    Int.negSucc 4783386, Int.ofNat 7244904, Int.ofNat 14851432, Int.ofNat 6912145, Int.negSucc 5794417, Int.negSucc 11245184, Int.negSucc 5888027, Int.ofNat 4465647,
+    Int.ofNat 8373802, Int.ofNat 2312988, Int.negSucc 5312859, Int.negSucc 4795371, Int.ofNat 2076715, Int.ofNat 4330955, Int.negSucc 173544, Int.negSucc 3395866,
+    Int.negSucc 168789, Int.ofNat 2394851, Int.negSucc 45863, Int.negSucc 1594862, Int.ofNat 349503, Int.ofNat 986404, Int.negSucc 704713, Int.negSucc 151715,
+    Int.ofNat 405172, Int.negSucc 92077, Int.negSucc 190107, Int.ofNat 234852, Int.negSucc 144437, Int.ofNat 74578, Int.negSucc 53224, Int.ofNat 13799
+],
+  [
+    Int.negSucc 51592420968088, Int.ofNat 5380464348465, Int.ofNat 109322760995366, Int.negSucc 55264165523799, Int.negSucc 42253822822613, Int.ofNat 40848599853112, Int.ofNat 1963828610480, Int.negSucc 11323927453493,
+    Int.negSucc 656098649177, Int.ofNat 11380750316812, Int.negSucc 14993125936687, Int.ofNat 9478370019819, Int.negSucc 1782197039651, Int.negSucc 704331761115, Int.negSucc 5656071868, Int.ofNat 239617423484,
+    Int.negSucc 2523180061, Int.negSucc 39693608314, Int.negSucc 1005766046, Int.ofNat 4618021829, Int.ofNat 269276728, Int.negSucc 321828640, Int.negSucc 32410748, Int.negSucc 15856643,
+    Int.negSucc 12386231, Int.ofNat 3957572, Int.ofNat 10412436, Int.ofNat 10915587, Int.ofNat 4345360, Int.negSucc 5109457, Int.negSucc 8904432, Int.negSucc 3580258,
+    Int.ofNat 4625218, Int.ofNat 6232189, Int.ofNat 256965, Int.negSucc 4944719, Int.negSucc 2402814, Int.ofNat 2892571, Int.ofNat 2690990, Int.negSucc 1631262,
+    Int.negSucc 2219628, Int.ofNat 1225960, Int.ofNat 1405899, Int.negSucc 1016970, Int.negSucc 746937, Int.ofNat 973920, Int.negSucc 7588, Int.negSucc 538456,
+    Int.ofNat 301646, Int.ofNat 79833, Int.negSucc 169703, Int.ofNat 89594, Int.negSucc 32204, Int.ofNat 20706, Int.ofNat 46973, Int.negSucc 157609
+]
+]
+
+private def cd_LHA_l3c_c2_fst_p4 : List (List Int) := [
+  [
+    Int.ofNat 37485998686218, Int.negSucc 51081078870287, Int.ofNat 18401336489752, Int.ofNat 1042722789282, Int.negSucc 43814750509918, Int.ofNat 82549099394446, Int.negSucc 51464754866542, Int.negSucc 14511182265603,
+    Int.ofNat 35422296523413, Int.negSucc 15372681918931, Int.ofNat 2027996796028, Int.negSucc 2601500668826, Int.ofNat 2293089229888, Int.ofNat 8915501038, Int.negSucc 420314182910, Int.negSucc 46016344801,
+    Int.ofNat 78211070732, Int.ofNat 14038012681, Int.negSucc 9880792897, Int.negSucc 2617988661, Int.ofNat 767332644, Int.ofNat 287101973, Int.negSucc 21534883, Int.negSucc 9581749,
+    Int.negSucc 4374002, Int.negSucc 11418280, Int.negSucc 7635738, Int.ofNat 1964824, Int.ofNat 8104480, Int.ofNat 6319008, Int.negSucc 718917, Int.negSucc 5905309,
+    Int.negSucc 3965784, Int.ofNat 1963239, Int.ofNat 4361947, Int.ofNat 819183, Int.negSucc 3079738, Int.negSucc 1638120, Int.ofNat 1764178, Int.ofNat 1597282,
+    Int.negSucc 1159118, Int.negSucc 1113540, Int.ofNat 895547, Int.ofNat 563069, Int.negSucc 676427, Int.negSucc 169968, Int.ofNat 523428, Int.negSucc 211865,
+    Int.negSucc 122254, Int.ofNat 144843, Int.negSucc 19270, Int.negSucc 81909, Int.ofNat 116612, Int.negSucc 102187, Int.ofNat 49440, Int.ofNat 18447
+],
+  [
+    Int.ofNat 39350200223632, Int.negSucc 3961130169395, Int.negSucc 79897041530303, Int.ofNat 32319259776247, Int.ofNat 39152838449704, Int.negSucc 25083835068605, Int.negSucc 14896480854981, Int.ofNat 15893063984903,
+    Int.ofNat 2485185402868, Int.negSucc 12653648566218, Int.ofNat 12448918440344, Int.negSucc 6654778044936, Int.ofNat 1298832585282, Int.ofNat 239521506448, Int.ofNat 68111153494, Int.negSucc 114207514649,
+    Int.negSucc 13064512800, Int.ofNat 17420098635, Int.ofNat 2857885692, Int.negSucc 1729190826, Int.negSucc 355892481, Int.ofNat 81865907, Int.ofNat 24562005, Int.ofNat 16007730,
+    Int.ofNat 11657072, Int.ofNat 1752322, Int.negSucc 5817343, Int.negSucc 9896906, Int.negSucc 6373270, Int.ofNat 2331976, Int.ofNat 7788145, Int.ofNat 4795322,
+    Int.negSucc 2751317, Int.negSucc 5857866, Int.negSucc 1466100, Int.ofNat 3954238, Int.ofNat 2919334, Int.negSucc 2000027, Int.negSucc 2791720, Int.ofNat 962774,
+    Int.ofNat 2201106, Int.negSucc 734187, Int.negSucc 1458368, Int.ofNat 735123, Int.ofNat 809307, Int.negSucc 785795, Int.negSucc 135143, Int.ofNat 523420,
+    Int.negSucc 229230, Int.negSucc 116826, Int.ofNat 173838, Int.negSucc 71067, Int.negSucc 13335, Int.ofNat 32129, Int.negSucc 48303, Int.ofNat 86222
+],
+  [
+    Int.negSucc 19867119069387, Int.ofNat 24718011908348, Int.negSucc 4602496354228, Int.negSucc 3366994090416, Int.ofNat 20431789732735, Int.negSucc 38048883034341, Int.ofNat 23632274532996, Int.ofNat 7466712219810,
+    Int.negSucc 17022578825476, Int.ofNat 7538810222529, Int.negSucc 1596202537150, Int.ofNat 1750397629161, Int.negSucc 1141996081400, Int.negSucc 97838970576, Int.ofNat 199598895046, Int.ofNat 50216279607,
+    Int.negSucc 37590868037, Int.negSucc 12227928763, Int.ofNat 4663459490, Int.ofNat 2000265306, Int.negSucc 333566691, Int.negSucc 195086095, Int.ofNat 3298074, Int.ofNat 1356635,
+    Int.ofNat 2410294, Int.ofNat 8269084, Int.ofNat 4838235, Int.negSucc 1051770, Int.negSucc 4515586, Int.negSucc 3745882, Int.ofNat 137221, Int.ofNat 3242475,
+    Int.ofNat 2375907, Int.negSucc 931339, Int.negSucc 2438178, Int.negSucc 597150, Int.ofNat 1653735, Int.ofNat 992746, Int.negSucc 911669, Int.negSucc 925156,
+    Int.ofNat 578817, Int.ofNat 651337, Int.negSucc 460506, Int.negSucc 334080, Int.ofNat 350844, Int.ofNat 119436, Int.negSucc 287950, Int.ofNat 102441,
+    Int.ofNat 76218, Int.negSucc 82759, Int.ofNat 15207, Int.ofNat 41893, Int.negSucc 69574, Int.ofNat 65247, Int.negSucc 22351, Int.negSucc 33468
+],
+  [
+    Int.negSucc 27293693654825, Int.ofNat 274555510695, Int.ofNat 58725693510002, Int.negSucc 19531692208854, Int.negSucc 34703509084285, Int.ofNat 20515354596600, Int.ofNat 14405007041081, Int.negSucc 16042413754998,
+    Int.negSucc 770326133836, Int.ofNat 10302241418175, Int.negSucc 9439651430129, Int.ofNat 4452068380939, Int.negSucc 845903016831, Int.negSucc 5867571345, Int.negSucc 93787427381, Int.ofNat 39512637013,
+    Int.ofNat 19181777384, Int.negSucc 3798898237, Int.negSucc 3358213242, Int.negSucc 34131803, Int.ofNat 336200157, Int.ofNat 55606192, Int.negSucc 13952680, Int.negSucc 11393905,
+    Int.negSucc 10381638, Int.negSucc 6043911, Int.ofNat 2423092, Int.ofNat 8484621, Int.ofNat 6983760, Int.negSucc 352496, Int.negSucc 6290081, Int.negSucc 5110795,
+    Int.ofNat 1277082, Int.ofNat 5051210, Int.ofNat 2100579, Int.negSucc 2938610, Int.negSucc 2963490, Int.ofNat 1232826, Int.ofNat 2582559, Int.negSucc 439216,
+    Int.negSucc 1973982, Int.ofNat 348373, Int.ofNat 1344795, Int.negSucc 477562, Int.negSucc 772014, Int.ofNat 588190, Int.ofNat 212091, Int.negSucc 459347,
+    Int.ofNat 157624, Int.ofNat 129389, Int.negSucc 157397, Int.ofNat 50189, Int.ofNat 41114, Int.negSucc 60760, Int.ofNat 43277, Int.negSucc 33379
+],
+  [
+    Int.ofNat 22689239598771, Int.negSucc 13360966272725, Int.negSucc 23034534528678, Int.ofNat 9323890456311, Int.ofNat 5092733788647, Int.ofNat 12064522310039, Int.negSucc 20518189794920, Int.ofNat 3858039980689,
+    Int.ofNat 9700900015731, Int.negSucc 9033841915740, Int.ofNat 5141947881542, Int.negSucc 2844904720394, Int.ofNat 976818234122, Int.ofNat 24700456759, Int.negSucc 58099465689, Int.negSucc 37610365818,
+    Int.ofNat 9945781667, Int.ofNat 6995171156, Int.negSucc 772855868, Int.negSucc 885796821, Int.ofNat 11399524, Int.ofNat 63964931, Int.ofNat 4750545, Int.ofNat 4929706,
+    Int.ofNat 3493387, Int.negSucc 1385640, Int.negSucc 3466902, Int.negSucc 3327636, Int.negSucc 963969, Int.ofNat 2015918, Int.ofNat 2808863, Int.ofNat 720697,
+    Int.negSucc 1766485, Int.negSucc 1842783, Int.ofNat 256074, Int.ofNat 1638953, Int.ofNat 529631, Int.negSucc 1058543, Int.negSucc 725581, Int.ofNat 663426,
+    Int.ofNat 612632, Int.negSucc 484175, Int.negSucc 385777, Int.ofNat 386762, Int.ofNat 176769, Int.negSucc 328593, Int.ofNat 46820, Int.ofNat 159451,
+    Int.negSucc 110711, Int.negSucc 18149, Int.ofNat 65642, Int.negSucc 44872, Int.ofNat 15568, Int.negSucc 3610, Int.negSucc 8533, Int.ofNat 29933
+],
+  [
+    Int.ofNat 6898397497647, Int.ofNat 4236153354193, Int.negSucc 23104902434640, Int.ofNat 6657287237857, Int.ofNat 17020538002437, Int.negSucc 14502294107867, Int.negSucc 1575396590827, Int.ofNat 7633297600858,
+    Int.negSucc 2707881817065, Int.negSucc 2644275182789, Int.ofNat 3282821771043, Int.negSucc 1345085848811, Int.ofNat 128569031816, Int.negSucc 32695893642, Int.ofNat 69760125697, Int.negSucc 1039210076,
+    Int.negSucc 13790543270, Int.negSucc 1790308948, Int.ofNat 2070834685, Int.ofNat 519375668, Int.negSucc 178298569, Int.negSucc 67557908, Int.ofNat 4191559, Int.ofNat 3775973,
+    Int.ofNat 4580100, Int.ofNat 4487261, Int.ofNat 143877, Int.negSucc 3549735, Int.negSucc 3657662, Int.negSucc 666145, Int.ofNat 2444849, Int.ofNat 2656746,
+    Int.ofNat 14301, Int.negSucc 2141033, Int.negSucc 1321754, Int.ofNat 1005224, Int.ofNat 1487219, Int.negSucc 266815, Int.negSucc 1185202, Int.negSucc 22213,
+    Int.ofNat 879408, Int.ofNat 1434, Int.negSucc 613797, Int.ofNat 115558, Int.ofNat 369283, Int.negSucc 201873, Int.negSucc 140912, Int.ofNat 197946,
+    Int.negSucc 44701, Int.negSucc 68082, Int.ofNat 65792, Int.negSucc 11921, Int.negSucc 31218, Int.ofNat 38742, Int.negSucc 20407, Int.ofNat 1574
+],
+  [
+    Int.negSucc 17943725823037, Int.ofNat 5004160176745, Int.ofNat 28775353014649, Int.negSucc 9300098850795, Int.negSucc 14869675383175, Int.ofNat 2284840593671, Int.ofNat 13963658475542, Int.negSucc 7876293146012,
+    Int.negSucc 3991906705758, Int.ofNat 7319669703070, Int.negSucc 5261769357056, Int.ofNat 2520961130865, Int.negSucc 659471248051, Int.ofNat 31737700548, Int.negSucc 15732485959, Int.ofNat 16706529036,
+    Int.ofNat 4184011973, Int.negSucc 1719867144, Int.negSucc 1038464070, Int.ofNat 5192612, Int.ofNat 117574507, Int.ofNat 22060429, Int.negSucc 4857768, Int.negSucc 5299955,
+    Int.negSucc 5330089, Int.negSucc 2773514, Int.ofNat 1727577, Int.ofNat 4477186, Int.ofNat 3275203, Int.negSucc 588974, Int.negSucc 3353779, Int.negSucc 2378742,
+    Int.ofNat 948622, Int.ofNat 2601185, Int.ofNat 846140, Int.negSucc 1642187, Int.negSucc 1397244, Int.ofNat 776687, Int.ofNat 1279171, Int.negSucc 347415,
+    Int.negSucc 988402, Int.ofNat 263691, Int.ofNat 668202, Int.negSucc 299000, Int.negSucc 370424, Int.ofNat 330102, Int.ofNat 78877, Int.negSucc 234691,
+    Int.ofNat 94081, Int.ofNat 61225, Int.negSucc 86471, Int.ofNat 34565, Int.ofNat 15322, Int.negSucc 28292, Int.ofNat 19378, Int.negSucc 14468
+],
+  [
+    Int.ofNat 9595894781952, Int.negSucc 5064729670414, Int.negSucc 10657137881762, Int.ofNat 3615970806538, Int.ofNat 3678365602633, Int.ofNat 4165310443858, Int.negSucc 9159411655260, Int.ofNat 2543874997363,
+    Int.ofNat 3813890098929, Int.negSucc 4045371843943, Int.ofNat 2341294496419, Int.negSucc 1192713950581, Int.ofNat 400209557066, Int.negSucc 13943081504, Int.negSucc 15276665301, Int.negSucc 9885910588,
+    Int.ofNat 2246269759, Int.ofNat 1657492185, Int.negSucc 59394026, Int.negSucc 175312381, Int.negSucc 13646981, Int.ofNat 8417903, Int.ofNat 1687401, Int.ofNat 2220770,
+    Int.ofNat 1904851, Int.ofNat 235852, Int.negSucc 1202048, Int.negSucc 1710724, Int.negSucc 871232, Int.ofNat 635353, Int.ofNat 1361404, Int.ofNat 630082,
+    Int.negSucc 641434, Int.negSucc 966415, Int.negSucc 86806, Int.ofNat 736040, Int.ofNat 396451, Int.negSucc 424224, Int.negSucc 427147, Int.ofNat 241562,
+    Int.ofNat 343123, Int.negSucc 177571, Int.negSucc 225189, Int.ofNat 158974, Int.ofNat 113997, Int.negSucc 148132, Int.negSucc 1593, Int.ofNat 85556,
+    Int.negSucc 46980, Int.negSucc 16380, Int.ofNat 34345, Int.negSucc 19060, Int.ofNat 1005, Int.ofNat 5111, Int.negSucc 5537, Int.ofNat 8712
+]
+]
+
+private def cd_LHA_l3c_c2_fst_p5 : List (List Int) := [
+  [
+    Int.ofNat 485937277768, Int.ofNat 1334446554075, Int.negSucc 3679497145630, Int.ofNat 1053785669074, Int.ofNat 3062803120798, Int.negSucc 3365494209038, Int.ofNat 618099014656, Int.ofNat 1270351608339,
+    Int.negSucc 921978301544, Int.negSucc 129062430183, Int.ofNat 433072571108, Int.negSucc 159630604846, Int.negSucc 10971705413, Int.negSucc 4644853228, Int.ofNat 15054754632, Int.ofNat 657555328,
+    Int.negSucc 2893498036, Int.negSucc 514506288, Int.ofNat 408543858, Int.ofNat 121209546, Int.negSucc 33154925, Int.negSucc 14270397, Int.ofNat 564029, Int.ofNat 468860,
+    Int.ofNat 745959, Int.ofNat 907195, Int.ofNat 144821, Int.negSucc 555159, Int.negSucc 651897, Int.negSucc 194969, Int.ofNat 360696, Int.ofNat 474210,
+    Int.ofNat 64613, Int.negSucc 338042, Int.negSucc 257500, Int.ofNat 131685, Int.ofNat 260987, Int.negSucc 13064, Int.negSucc 197358, Int.negSucc 27483,
+    Int.ofNat 143869, Int.ofNat 17221, Int.negSucc 101756, Int.ofNat 8021, Int.ofNat 63290, Int.negSucc 26422, Int.negSucc 28111, Int.ofNat 31546,
+    Int.negSucc 4453, Int.negSucc 12158, Int.ofNat 9991, Int.negSucc 600, Int.negSucc 6402, Int.ofNat 7337, Int.negSucc 3519, Int.negSucc 669
+],
+  [
+    Int.negSucc 4169536659300, Int.ofNat 935640571787, Int.ofNat 7104652855038, Int.negSucc 2201811068441, Int.negSucc 3931567228701, Int.ofNat 999967081064, Int.ofNat 3203234869510, Int.negSucc 2061257761945,
+    Int.negSucc 781243327069, Int.ofNat 1721103620494, Int.negSucc 1271450997610, Int.ofNat 592162350771, Int.negSucc 149059673822, Int.ofNat 11577328164, Int.negSucc 6242521150, Int.ofNat 2777115622,
+    Int.ofNat 1489989496, Int.negSucc 127332638, Int.negSucc 311406855, Int.negSucc 43706875, Int.ofNat 32181390, Int.ofNat 9438882, Int.negSucc 1038181, Int.negSucc 1234316,
+    Int.negSucc 1364811, Int.negSucc 871972, Int.ofNat 337859, Int.ofNat 1130129, Int.ofNat 887173, Int.negSucc 80845, Int.negSucc 829971, Int.negSucc 642679,
+    Int.ofNat 193706, Int.ofNat 658057, Int.ofNat 249857, Int.negSucc 395473, Int.negSucc 372615, Int.ofNat 175296, Int.ofNat 331100, Int.negSucc 70697,
+    Int.negSucc 253525, Int.ofNat 54376, Int.ofNat 172665, Int.negSucc 68504, Int.negSucc 97145, Int.ofNat 79590, Int.ofNat 24152, Int.negSucc 59636,
+    Int.ofNat 21974, Int.ofNat 16612, Int.negSucc 21862, Int.ofNat 8014, Int.ofNat 5043, Int.negSucc 8288, Int.ofNat 5048, Int.negSucc 2489
+],
+  [
+    Int.ofNat 3412665491098, Int.negSucc 1196372714234, Int.negSucc 4955112152862, Int.ofNat 1539388548106, Int.ofNat 2458739011409, Int.ofNat 165496566080, Int.negSucc 2951403201568, Int.ofNat 1398635527498,
+    Int.ofNat 946364753941, Int.negSucc 1439782133493, Int.ofNat 957695712568, Int.negSucc 455873927940, Int.ofNat 130390448705, Int.negSucc 9358753072, Int.ofNat 972205909, Int.negSucc 2355808211,
+    Int.negSucc 441595478, Int.ofNat 221711373, Int.ofNat 148394963, Int.ofNat 6794591, Int.negSucc 17835019, Int.negSucc 4293173, Int.ofNat 700796, Int.ofNat 914722,
+    Int.ofNat 949012, Int.ofNat 491430, Int.negSucc 324468, Int.negSucc 803559, Int.negSucc 571534, Int.ofNat 122154, Int.ofNat 603102, Int.ofNat 413013,
+    Int.negSucc 181956, Int.negSucc 463700, Int.negSucc 140202, Int.ofNat 298481, Int.ofNat 243235, Int.negSucc 144922, Int.negSucc 225737, Int.ofNat 67611,
+    Int.ofNat 174821, Int.negSucc 50880, Int.negSucc 118059, Int.ofNat 55890, Int.ofNat 64691, Int.negSucc 60115, Int.negSucc 12639, Int.ofNat 41782,
+    Int.negSucc 17400, Int.negSucc 10717, Int.ofNat 15807, Int.negSucc 6667, Int.negSucc 2512, Int.ofNat 5033, Int.negSucc 3286, Int.ofNat 2193
+],
+  [
+    Int.negSucc 1747993943071, Int.ofNat 713935257092, Int.ofNat 2333588153924, Int.negSucc 720217829671, Int.negSucc 1085574742895, Int.negSucc 319981943133, Int.ofNat 1598075283293, Int.negSucc 653453167503,
+    Int.negSucc 558158379205, Int.ofNat 747374592725, Int.negSucc 471651098106, Int.ofNat 226317965096, Int.negSucc 68728527420, Int.ofNat 4976109365, Int.ofNat 434997372, Int.ofNat 1176572909,
+    Int.ofNat 52755452, Int.negSucc 131764428, Int.negSucc 52282067, Int.ofNat 2015216, Int.ofNat 7222919, Int.ofNat 1510026, Int.negSucc 321970, Int.negSucc 447692,
+    Int.negSucc 448220, Int.negSucc 203318, Int.ofNat 175868, Int.ofNat 384195, Int.ofNat 258581, Int.negSucc 74573, Int.negSucc 291663, Int.negSucc 186457,
+    Int.ofNat 98116, Int.ofNat 220666, Int.ofNat 57610, Int.negSucc 147066, Int.negSucc 110841, Int.ofNat 74408, Int.ofNat 105502, Int.negSucc 36713,
+    Int.negSucc 82214, Int.ofNat 27410, Int.ofNat 55271, Int.negSucc 28551, Int.negSucc 29819, Int.ofNat 29635, Int.ofNat 4898, Int.negSucc 19826,
+    Int.ofNat 8772, Int.ofNat 4853, Int.negSucc 7637, Int.ofNat 3442, Int.ofNat 935, Int.negSucc 2202, Int.ofNat 1492, Int.negSucc 1132
+],
+  [
+    Int.ofNat 665854168869, Int.negSucc 296632281329, Int.negSucc 838484085748, Int.ofNat 256234773279, Int.ofNat 372096779807, Int.ofNat 180217192106, Int.negSucc 631797925659, Int.ofNat 234612739725,
+    Int.ofNat 230836972991, Int.negSucc 287696399039, Int.ofNat 175200717983, Int.negSucc 84371774911, Int.ofNat 26645523483, Int.negSucc 1983683654, Int.negSucc 384126355, Int.negSucc 430807968,
+    Int.ofNat 20048558, Int.ofNat 52757276, Int.ofNat 14429482, Int.negSucc 1847386, Int.negSucc 2306644, Int.negSucc 430909, Int.ofNat 113609, Int.ofNat 166032,
+    Int.ofNat 161813, Int.ofNat 66326, Int.negSucc 69044, Int.negSucc 139890, Int.negSucc 90605, Int.ofNat 31109, Int.ofNat 107035, Int.ofNat 65201,
+    Int.negSucc 38462, Int.negSucc 80106, Int.negSucc 18663, Int.ofNat 54627, Int.ofNat 39025, Int.negSucc 28357, Int.negSucc 37825, Int.ofNat 14452,
+    Int.ofNat 29602, Int.negSucc 10741, Int.negSucc 19841, Int.ofNat 10851, Int.ofNat 10584, Int.negSucc 11013, Int.negSucc 1501, Int.ofNat 7184,
+    Int.negSucc 3307, Int.negSucc 1701, Int.ofNat 2803, Int.negSucc 1318, Int.negSucc 275, Int.ofNat 753, Int.negSucc 523, Int.ofNat 428
+],
+  [
+    Int.negSucc 200567456529, Int.ofNat 94790974093, Int.ofNat 241337599528, Int.negSucc 72901160701, Int.negSucc 103139558469, Int.negSucc 67334958810, Int.ofNat 195783672165, Int.negSucc 67720722721,
+    Int.negSucc 73611950529, Int.ofNat 87438397298, Int.negSucc 51820664045, Int.ofNat 24993503887, Int.negSucc 8126601737, Int.ofNat 625050294, Int.ofNat 161945049, Int.ofNat 124122839,
+    Int.negSucc 14443052, Int.negSucc 16123186, Int.negSucc 3199711, Int.ofNat 748219, Int.ofNat 601553, Int.ofNat 102294, Int.negSucc 32300, Int.negSucc 49171,
+    Int.negSucc 46828, Int.negSucc 17633, Int.ofNat 21196, Int.ofNat 40753, Int.ofNat 25632, Int.negSucc 9926, Int.negSucc 31372, Int.negSucc 18409,
+    Int.ofNat 11805, Int.ofNat 23288, Int.ofNat 4931, Int.negSucc 16153, Int.negSucc 11079, Int.ofNat 8539, Int.ofNat 10892, Int.negSucc 4449,
+    Int.negSucc 8552, Int.ofNat 3296, Int.ofNat 5719, Int.negSucc 3262, Int.negSucc 3023, Int.ofNat 3257, Int.ofNat 375, Int.negSucc 2085,
+    Int.ofNat 988, Int.ofNat 481, Int.negSucc 822, Int.ofNat 398, Int.ofNat 66, Int.negSucc 209, Int.ofNat 148, Int.negSucc 127
+],
+  [
+    Int.ofNat 49218117500, Int.negSucc 24309995262, Int.negSucc 57038140130, Int.ofNat 17012849343, Int.ofNat 23618576950, Int.ofNat 19074795202, Int.negSucc 49169584711, Int.ofNat 16085412963,
+    Int.ofNat 18862066596, Int.negSucc 21628054564, Int.ofNat 12538578375, Int.negSucc 6049588717, Int.ofNat 2013170942, Int.negSucc 160041135, Int.negSucc 48300241, Int.negSucc 29076793,
+    Int.ofNat 5082611, Int.ofNat 3948070, Int.ofNat 575701, Int.negSucc 213238, Int.negSucc 130569, Int.negSucc 20498, Int.ofNat 7580, Int.ofNat 11937,
+    Int.ofNat 11131, Int.ofNat 3889, Int.negSucc 5270, Int.negSucc 9739, Int.negSucc 5983, Int.ofNat 2536, Int.ofNat 7536, Int.ofNat 4289,
+    Int.negSucc 2936, Int.negSucc 5557, Int.negSucc 1082, Int.ofNat 3906, Int.ofNat 2593, Int.negSucc 2094, Int.negSucc 2579, Int.ofNat 1109,
+    Int.ofNat 2030, Int.negSucc 819, Int.negSucc 1355, Int.ofNat 799, Int.ofNat 711, Int.negSucc 788, Int.negSucc 78, Int.ofNat 497,
+    Int.negSucc 241, Int.negSucc 112, Int.ofNat 197, Int.negSucc 98, Int.negSucc 13, Int.ofNat 48, Int.negSucc 34, Int.ofNat 30
+],
+  [
+    Int.negSucc 10004934786, Int.ofNat 5117376648, Int.ofNat 11225355626, Int.negSucc 3303158885, Int.negSucc 4523017399, Int.negSucc 4310694444, Int.ofNat 10194937744, Int.negSucc 3186227714,
+    Int.negSucc 3969866154, Int.ofNat 4428604188, Int.negSucc 2520004270, Int.ofNat 1215351178, Int.negSucc 412328337, Int.ofNat 33852889, Int.ofNat 11192236, Int.ofNat 5635909,
+    Int.negSucc 1277155, Int.negSucc 793493, Int.negSucc 83888, Int.ofNat 47260, Int.ofNat 23849, Int.ofNat 3498, Int.negSucc 1489, Int.negSucc 2411,
+    Int.negSucc 2203, Int.negSucc 718, Int.ofNat 1081, Int.ofNat 1937, Int.ofNat 1166, Int.negSucc 531, Int.negSucc 1505, Int.negSucc 835,
+    Int.ofNat 603, Int.ofNat 1104, Int.ofNat 199, Int.negSucc 784, Int.negSucc 506, Int.ofNat 425, Int.ofNat 509, Int.negSucc 228,
+    Int.negSucc 401, Int.ofNat 168, Int.ofNat 267, Int.negSucc 162, Int.negSucc 139, Int.ofNat 158, Int.ofNat 13, Int.negSucc 98,
+    Int.ofNat 48, Int.ofNat 21, Int.negSucc 39, Int.ofNat 20, Int.ofNat 2, Int.negSucc 9, Int.ofNat 6, Int.negSucc 6
+]
+]
+
+private def cd_LHA_l3c_c2_fst_p6 : List (List Int) := [
+  [
+    Int.ofNat 1701657283, Int.negSucc 896064599, Int.negSucc 1854752103, Int.ofNat 537865928, Int.ofNat 729385466, Int.ofNat 797421108, Int.negSucc 1764909489, Int.ofNat 530541634,
+    Int.ofNat 695334843, Int.negSucc 758442013, Int.ofNat 424553687, Int.negSucc 204553155, Int.ofNat 70568986, Int.negSucc 5979494, Int.negSucc 2095057, Int.negSucc 912577,
+    Int.ofNat 250757, Int.ofNat 132633, Int.ofNat 9728, Int.negSucc 8473, Int.negSucc 3689, Int.negSucc 511, Int.ofNat 246, Int.ofNat 409,
+    Int.ofNat 366, Int.ofNat 111, Int.negSucc 185, Int.negSucc 323, Int.negSucc 191, Int.ofNat 92, Int.ofNat 252, Int.ofNat 136,
+    Int.negSucc 103, Int.negSucc 184, Int.negSucc 31, Int.ofNat 132, Int.ofNat 83, Int.negSucc 72, Int.negSucc 84, Int.ofNat 39,
+    Int.ofNat 66, Int.negSucc 28, Int.negSucc 44, Int.ofNat 27, Int.ofNat 23, Int.negSucc 26, Int.negSucc 1, Int.ofNat 16,
+    Int.negSucc 8, Int.negSucc 3, Int.ofNat 6, Int.negSucc 3, Int.negSucc 0, Int.ofNat 1, Int.negSucc 1, Int.ofNat 1
+],
+  [
+    Int.negSucc 243625431, Int.ofNat 131609912, Int.ofNat 258434159, Int.negSucc 73737268, Int.negSucc 99373058, Int.negSucc 122600416, Int.ofNat 256918174, Int.negSucc 74601800,
+    Int.negSucc 102196166, Int.ofNat 109333516, Int.negSucc 60282716, Int.ofNat 29000840, Int.negSucc 10158049, Int.ofNat 888397, Int.ofNat 323322, Int.ofNat 124008,
+    Int.negSucc 39927, Int.negSucc 18572, Int.negSucc 850, Int.ofNat 1253, Int.ofNat 484, Int.ofNat 64, Int.negSucc 34, Int.negSucc 58,
+    Int.negSucc 51, Int.negSucc 14, Int.ofNat 26, Int.ofNat 45, Int.ofNat 26, Int.negSucc 13, Int.negSucc 35, Int.negSucc 18,
+    Int.ofNat 14, Int.ofNat 25, Int.ofNat 4, Int.negSucc 18, Int.negSucc 11, Int.ofNat 10, Int.ofNat 11, Int.negSucc 5,
+    Int.negSucc 9, Int.ofNat 4, Int.ofNat 6, Int.negSucc 3, Int.negSucc 3, Int.ofNat 3, Int.ofNat 0, Int.negSucc 2,
+    Int.ofNat 1, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0
+],
+  [
+    Int.ofNat 29447229, Int.negSucc 16294139, Int.negSucc 30401702, Int.ofNat 8511411, Int.ofNat 11435550, Int.ofNat 15816285, Int.negSucc 31575627, Int.ofNat 8872929,
+    Int.ofNat 12665765, Int.negSucc 13311222, Int.ofNat 7231281, Int.negSucc 3471611, Int.ofNat 1233886, Int.negSucc 111519, Int.negSucc 41623, Int.negSucc 14151,
+    Int.ofNat 5255, Int.ofNat 2186, Int.ofNat 45, Int.negSucc 155, Int.negSucc 54, Int.negSucc 6, Int.ofNat 4, Int.ofNat 7,
+    Int.ofNat 6, Int.ofNat 1, Int.negSucc 3, Int.negSucc 5, Int.negSucc 3, Int.ofNat 1, Int.ofNat 4, Int.ofNat 2,
+    Int.negSucc 1, Int.negSucc 3, Int.negSucc 0, Int.ofNat 2, Int.ofNat 1, Int.negSucc 1, Int.negSucc 1, Int.ofNat 0,
+    Int.ofNat 1, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0,
+    Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0
+],
+  [
+    Int.negSucc 3001100, Int.ofNat 1701707, Int.ofNat 3008761, Int.negSucc 822952, Int.negSucc 1105100, Int.negSucc 1719579, Int.ofNat 3275984, Int.negSucc 889977,
+    Int.negSucc 1324677, Int.ofNat 1367619, Int.negSucc 731429, Int.ofNat 350206, Int.negSucc 126361, Int.ofNat 11822, Int.ofNat 4494, Int.ofNat 1352,
+    Int.negSucc 577, Int.negSucc 216, Int.ofNat 0, Int.ofNat 16, Int.ofNat 5, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0,
+    Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.negSucc 0,
+    Int.ofNat 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0,
+    Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0,
+    Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0
+],
+  [
+    Int.ofNat 255058, Int.negSucc 148621, Int.negSucc 246986, Int.ofNat 65612, Int.ofNat 88008, Int.ofNat 156675, Int.negSucc 284064, Int.ofNat 74211,
+    Int.ofNat 115897, Int.negSucc 117315, Int.ofNat 61645, Int.negSucc 29426, Int.ofNat 10794, Int.negSucc 1043, Int.negSucc 405, Int.negSucc 107,
+    Int.ofNat 52, Int.ofNat 18, Int.negSucc 0, Int.negSucc 1, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0,
+    Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.ofNat 0,
+    Int.negSucc 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0,
+    Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0,
+    Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0
+],
+  [
+    Int.negSucc 17341, Int.ofNat 10447, Int.ofNat 16058, Int.negSucc 4130, Int.negSucc 5441, Int.negSucc 11539, Int.ofNat 19743, Int.negSucc 4887,
+    Int.negSucc 8159, Int.ofNat 8055, Int.negSucc 4146, Int.ofNat 1976, Int.negSucc 738, Int.ofNat 72, Int.ofNat 29, Int.ofNat 7,
+    Int.negSucc 3, Int.negSucc 1, Int.ofNat 0, Int.ofNat 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0,
+    Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.negSucc 0,
+    Int.ofNat 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0,
+    Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0,
+    Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0
+],
+  [
+    Int.ofNat 785, Int.negSucc 496, Int.negSucc 683, Int.ofNat 177, Int.ofNat 199, Int.ofNat 576, Int.negSucc 906, Int.ofNat 200,
+    Int.ofNat 386, Int.negSucc 365, Int.ofNat 184, Int.negSucc 89, Int.ofNat 33, Int.negSucc 2, Int.negSucc 1, Int.negSucc 0,
+    Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.ofNat 0,
+    Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.ofNat 0,
+    Int.negSucc 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0,
+    Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0,
+    Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0
+],
+  [
+    Int.ofNat 9, Int.negSucc 5, Int.negSucc 8, Int.negSucc 1, Int.ofNat 7, Int.ofNat 7, Int.negSucc 16, Int.ofNat 6,
+    Int.ofNat 4, Int.negSucc 6, Int.ofNat 2, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0,
+    Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.negSucc 0, Int.negSucc 0,
+    Int.ofNat 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0,
+    Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.negSucc 0,
+    Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0,
+    Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0
+]
+]
+
+def cd_LHA_l3c_c2_fst_M : List (List Int) := cd_LHA_l3c_c2_fst_p0 ++ cd_LHA_l3c_c2_fst_p1 ++ cd_LHA_l3c_c2_fst_p2 ++ cd_LHA_l3c_c2_fst_p3 ++ cd_LHA_l3c_c2_fst_p4 ++ cd_LHA_l3c_c2_fst_p5 ++ cd_LHA_l3c_c2_fst_p6
+def cd_LHA_l3c_c2_fst : List (List Int) × Nat := (cd_LHA_l3c_c2_fst_M, 21658072708)
+
+private def cd_LHA_l3c_c2_snd_p0 : List (List Int) := [
+  [
+    Int.negSucc 69997233, Int.negSucc 87941041, Int.negSucc 129597236, Int.negSucc 118184660, Int.negSucc 96326674, Int.negSucc 174780700, Int.negSucc 35290757, Int.negSucc 246198682,
+    Int.ofNat 56633949, Int.negSucc 308019877, Int.ofNat 172016107, Int.negSucc 321827687, Int.ofNat 280875351, Int.negSucc 247313083, Int.ofNat 322954371, Int.negSucc 73267090,
+    Int.ofNat 223227653, Int.ofNat 145579537, Int.negSucc 45654926, Int.ofNat 289130064, Int.negSucc 365073525, Int.ofNat 252471561, Int.negSucc 448220037, Int.ofNat 60881446,
+    Int.negSucc 79531387, Int.negSucc 136912586, Int.ofNat 450039602, Int.negSucc 228762739, Int.ofNat 408418256, Int.negSucc 158909278, Int.negSucc 267856738, Int.ofNat 164310755,
+    Int.negSucc 425691949, Int.ofNat 371005115, Int.ofNat 227819948, Int.negSucc 244651285, Int.ofNat 226849162, Int.negSucc 387891324, Int.negSucc 174932877, Int.ofNat 664244224,
+    Int.negSucc 98287740, Int.negSucc 479196430, Int.ofNat 204580376, Int.ofNat 205434717, Int.negSucc 149008059, Int.negSucc 51345025, Int.ofNat 68203583, Int.ofNat 2823998,
+    Int.negSucc 22059482, Int.ofNat 3692424, Int.ofNat 5174345, Int.negSucc 1942328, Int.negSucc 823440, Int.ofNat 595461, Int.ofNat 35378, Int.negSucc 124368
+],
+  [
+    Int.ofNat 93406764, Int.ofNat 114802189, Int.ofNat 173050020, Int.ofNat 154553482, Int.ofNat 128988283, Int.ofNat 228954317, Int.ofNat 48100160, Int.ofNat 322874475,
+    Int.negSucc 73813575, Int.ofNat 404259710, Int.negSucc 226952436, Int.ofNat 422681522, Int.negSucc 371592687, Int.ofNat 325242893, Int.negSucc 427851388, Int.ofNat 97231715,
+    Int.negSucc 296298302, Int.negSucc 189680815, Int.ofNat 59279557, Int.negSucc 378415023, Int.ofNat 481891495, Int.negSucc 331959336, Int.ofNat 592377537, Int.negSucc 82937586,
+    Int.ofNat 106169652, Int.ofNat 176529906, Int.negSucc 592642959, Int.ofNat 301775686, Int.negSucc 539070843, Int.ofNat 214287745, Int.ofNat 350673353, Int.negSucc 215462342,
+    Int.ofNat 560559752, Int.negSucc 493818011, Int.negSucc 296184147, Int.ofNat 322616699, Int.negSucc 299887579, Int.ofNat 514915615, Int.ofNat 226323421, Int.negSucc 878013178,
+    Int.ofNat 135027697, Int.ofNat 631661132, Int.negSucc 273230339, Int.negSucc 269836175, Int.ofNat 197899901, Int.ofNat 66922426, Int.negSucc 90305707, Int.negSucc 3372245,
+    Int.ofNat 29134048, Int.negSucc 4980757, Int.negSucc 6813698, Int.ofNat 2587368, Int.ofNat 1078768, Int.negSucc 789541, Int.negSucc 44457, Int.ofNat 164400
+],
+  [
+    Int.ofNat 9129171, Int.ofNat 7357555, Int.ofNat 17086784, Int.ofNat 10794413, Int.ofNat 13300279, Int.ofNat 17307083, Int.ofNat 6237117, Int.ofNat 25739430,
+    Int.negSucc 4618992, Int.ofNat 33499672, Int.negSucc 18579905, Int.ofNat 36317611, Int.negSucc 32251393, Int.ofNat 29422824, Int.negSucc 38469688, Int.ofNat 10913016,
+    Int.negSucc 27989992, Int.negSucc 13881016, Int.ofNat 3075755, Int.negSucc 31708815, Int.ofNat 41233022, Int.negSucc 29655537, Int.ofNat 52425653, Int.negSucc 8598097,
+    Int.ofNat 10339180, Int.ofNat 15100426, Int.negSucc 51311754, Int.ofNat 26313256, Int.negSucc 46341624, Int.ofNat 17438899, Int.ofNat 31415910, Int.negSucc 18453644,
+    Int.ofNat 46291158, Int.negSucc 39775638, Int.negSucc 27547047, Int.ofNat 26334240, Int.negSucc 20018229, Int.ofNat 41105645, Int.ofNat 14814565, Int.negSucc 70059651,
+    Int.ofNat 12960330, Int.ofNat 50100487, Int.negSucc 22892688, Int.negSucc 21175891, Int.ofNat 16170644, Int.ofNat 5121482, Int.negSucc 7286831, Int.negSucc 180524,
+    Int.ofNat 2327540, Int.negSucc 422566, Int.negSucc 538223, Int.ofNat 211125, Int.ofNat 83666, Int.negSucc 63235, Int.negSucc 3152, Int.ofNat 12984
+],
+  [
+    Int.negSucc 72021773, Int.negSucc 77869121, Int.negSucc 133922839, Int.negSucc 106894398, Int.negSucc 101428224, Int.negSucc 161385235, Int.negSucc 41483149, Int.negSucc 230612711,
+    Int.ofNat 49404629, Int.negSucc 291569823, Int.ofNat 164387884, Int.negSucc 307703856, Int.ofNat 274217659, Int.negSucc 240145082, Int.ofNat 319291812, Int.negSucc 76991592,
+    Int.ofNat 224725316, Int.ofNat 131424205, Int.negSucc 37894005, Int.ofNat 272061961, Int.negSucc 353022133, Int.ofNat 244017649, Int.negSucc 438707857, Int.ofNat 66693911,
+    Int.negSucc 81974209, Int.negSucc 124306371, Int.ofNat 434064911, Int.negSucc 221813820, Int.ofNat 395757661, Int.negSucc 160633663, Int.negSucc 256795521, Int.ofNat 156469898,
+    Int.negSucc 406326140, Int.ofNat 361871915, Int.ofNat 216854672, Int.negSucc 234219511, Int.ofNat 209255038, Int.negSucc 374343516, Int.negSucc 152450575, Int.ofNat 634936122,
+    Int.negSucc 106979055, Int.negSucc 454561330, Int.ofNat 202515637, Int.ofNat 192836963, Int.negSucc 144806999, Int.negSucc 47082269, Int.ofNat 65636050, Int.ofNat 1927346,
+    Int.negSucc 21061335, Int.ofNat 3745502, Int.ofNat 4895651, Int.negSucc 1899448, Int.negSucc 767157, Int.ofNat 573968, Int.ofNat 29378, Int.negSucc 118727
+],
+  [
+    Int.ofNat 16742267, Int.ofNat 6154018, Int.ofNat 31686628, Int.ofNat 10644837, Int.ofNat 25808093, Int.ofNat 19216098, Int.ofNat 14643603, Int.ofNat 30482783,
+    Int.negSucc 2855295, Int.ofNat 41255298, Int.negSucc 25826923, Int.ofNat 46215986, Int.negSucc 49004918, Int.ofNat 39368896, Int.negSucc 60952712, Int.ofNat 18104853,
+    Int.negSucc 46785895, Int.negSucc 11762609, Int.ofNat 14148, Int.negSucc 35533347, Int.ofNat 59017445, Int.negSucc 38830051, Int.ofNat 78626676, Int.negSucc 20338337,
+    Int.ofNat 19333702, Int.ofNat 9066948, Int.negSucc 70172642, Int.ofNat 37257711, Int.negSucc 67141683, Int.ofNat 38229501, Int.ofNat 37833160, Int.negSucc 22691009,
+    Int.ofNat 62718419, Int.negSucc 68543982, Int.negSucc 28331222, Int.ofNat 37699818, Int.negSucc 28362970, Int.ofNat 65583864, Int.ofNat 7946769, Int.negSucc 102685028,
+    Int.ofNat 32978853, Int.ofNat 68941793, Int.negSucc 41239380, Int.negSucc 26627198, Int.ofNat 26306654, Int.ofNat 5061267, Int.negSucc 11141963, Int.ofNat 669779,
+    Int.ofNat 3369262, Int.negSucc 880004, Int.negSucc 728016, Int.ofNat 362079, Int.ofNat 99068, Int.negSucc 99388, Int.ofNat 1011, Int.ofNat 19187
+],
+  [
+    Int.ofNat 138044493, Int.ofNat 140846571, Int.ofNat 257016651, Int.ofNat 194168363, Int.ofNat 195720229, Int.ofNat 294299217, Int.ofNat 82478995, Int.ofNat 421577508,
+    Int.negSucc 89442664, Int.ofNat 533831236, Int.negSucc 307153424, Int.ofNat 564130458, Int.negSucc 515316230, Int.ofNat 441487532, Int.negSucc 601344740, Int.ofNat 144386403,
+    Int.negSucc 424325733, Int.negSucc 235472244, Int.ofNat 68398050, Int.negSucc 493630480, Int.ofNat 659100182, Int.negSucc 449040163, Int.ofNat 820415282, Int.negSucc 135458556,
+    Int.ofNat 157045054, Int.ofNat 213023259, Int.negSucc 802855284, Int.ofNat 412972417, Int.negSucc 737667108, Int.ofNat 321059678, Int.ofNat 464234251, Int.negSucc 285053673,
+    Int.ofNat 752414356, Int.negSucc 695634131, Int.negSucc 380949564, Int.ofNat 435136175, Int.negSucc 396062413, Int.ofNat 715048243, Int.ofNat 264519415, Int.negSucc 1193738629,
+    Int.ofNat 224925499, Int.ofNat 845973174, Int.negSucc 393889862, Int.negSucc 354146226, Int.ofNat 276581932, Int.ofNat 83887142, Int.negSucc 124059210, Int.negSucc 1864237,
+    Int.ofNat 39449890, Int.negSucc 7528146, Int.negSucc 9070941, Int.ofNat 3667553, Int.ofNat 1393470, Int.negSucc 1090765, Int.negSucc 43538, Int.ofNat 223154
+],
+  [
+    Int.negSucc 247907475, Int.negSucc 204110963, Int.negSucc 463781400, Int.negSucc 290353934, Int.negSucc 360395999, Int.negSucc 452862614, Int.negSucc 168105924, Int.negSucc 660918728,
+    Int.ofNat 126087000, Int.negSucc 847775724, Int.ofNat 501843358, Int.negSucc 906576684, Int.ofNat 865795386, Int.negSucc 722781376, Int.ofNat 1025498488, Int.negSucc 258832337,
+    Int.ofNat 738537129, Int.ofNat 344915924, Int.negSucc 88364819, Int.ofNat 770200702, Int.negSucc 1089747846, Int.ofNat 731301610, Int.negSucc 1376657354, Int.ofNat 265175319,
+    Int.negSucc 282875961, Int.negSucc 296845247, Int.ofNat 1313493883, Int.negSucc 682795979, Int.ofNat 1222064862, Int.negSucc 586129232, Int.negSucc 738721722, Int.ofNat 453713732,
+    Int.negSucc 1220015486, Int.ofNat 1192092120, Int.ofNat 584806355, Int.negSucc 711744998, Int.ofNat 632797446, Int.negSucc 1203649042, Int.negSucc 358017601, Int.ofNat 1965161675,
+    Int.negSucc 444869512, Int.negSucc 1369719290, Int.ofNat 688961397, Int.ofNat 560266296, Int.negSucc 468992950, Int.negSucc 125412775, Int.ofNat 206620909, Int.negSucc 1792681,
+    Int.negSucc 64696196, Int.ofNat 13747266, Int.ofNat 14601037, Int.negSucc 6307597, Int.negSucc 2166552, Int.ofNat 1827775, Int.ofNat 42062, Int.negSucc 367154
+],
+  [
+    Int.ofNat 192634304, Int.ofNat 82861707, Int.ofNat 363774333, Int.ofNat 134883750, Int.ofNat 293691927, Int.ofNat 233852962, Int.ofNat 161238713, Int.ofNat 363069160,
+    Int.negSucc 45030910, Int.ofNat 484741452, Int.negSucc 313529053, Int.ofNat 536801064, Int.negSucc 580808989, Int.ofNat 450730226, Int.negSucc 712319608, Int.ofNat 199366452,
+    Int.negSucc 536465292, Int.negSucc 146177087, Int.ofNat 16460123, Int.negSucc 415732463, Int.ofNat 701467696, Int.negSucc 450243367, Int.ofNat 918815362, Int.negSucc 241809417,
+    Int.ofNat 220865408, Int.ofNat 93982785, Int.negSucc 819481248, Int.ofNat 439052874, Int.negSucc 789500739, Int.ofNat 475080918, Int.ofNat 422158129, Int.negSucc 260441346,
+    Int.ofNat 743299961, Int.negSucc 842959869, Int.negSucc 292960670, Int.ofNat 443895732, Int.negSucc 373580886, Int.ofNat 816396910, Int.ofNat 92805204, Int.negSucc 1254078649,
+    Int.ofNat 415639303, Int.ofNat 832895585, Int.negSucc 511323909, Int.negSucc 316779259, Int.ofNat 323403731, Int.ofNat 57321366, Int.negSucc 136009839, Int.ofNat 9841032,
+    Int.ofNat 40806581, Int.negSucc 11193026, Int.negSucc 8714659, Int.ofNat 4507002, Int.ofNat 1152499, Int.negSucc 1223592, Int.ofNat 26746, Int.ofNat 233823
+]
+]
+
+private def cd_LHA_l3c_c2_snd_p1 : List (List Int) := [
+  [
+    Int.ofNat 10150246, Int.ofNat 111797431, Int.ofNat 14389043, Int.ofNat 135552993, Int.negSucc 3717876, Int.ofNat 178985616, Int.negSucc 34523721, Int.ofNat 231065530,
+    Int.negSucc 76718318, Int.ofNat 269977257, Int.negSucc 123764893, Int.ofNat 263069673, Int.negSucc 159576805, Int.ofNat 178251401, Int.negSucc 156107485, Int.ofNat 11744968,
+    Int.negSucc 80848977, Int.negSucc 179063492, Int.ofNat 73806227, Int.negSucc 277331547, Int.ofNat 240454319, Int.negSucc 187724295, Int.ofNat 260023595, Int.ofNat 37664075,
+    Int.ofNat 10510122, Int.ofNat 195165175, Int.negSucc 325078225, Int.ofNat 150943286, Int.negSucc 266752992, Int.negSucc 655702, Int.ofNat 234654088, Int.negSucc 142994331,
+    Int.ofNat 327735047, Int.negSucc 163915293, Int.negSucc 241257183, Int.ofNat 178661977, Int.negSucc 188709409, Int.ofNat 210748769, Int.ofNat 268300223, Int.negSucc 452045926,
+    Int.negSucc 77756014, Int.ofNat 371430719, Int.negSucc 60605862, Int.negSucc 184649925, Int.ofNat 74990191, Int.ofNat 59935072, Int.negSucc 41896727, Int.negSucc 11492081,
+    Int.ofNat 15560468, Int.ofNat 148901, Int.negSucc 4191698, Int.ofNat 792910, Int.ofNat 815373, Int.negSucc 342950, Int.negSucc 83348, Int.ofNat 85402
+],
+  [
+    Int.negSucc 176426137, Int.negSucc 183531622, Int.negSucc 328403712, Int.negSucc 251969956, Int.negSucc 249859007, Int.negSucc 380371602, Int.negSucc 104836057, Int.negSucc 543297726,
+    Int.ofNat 115215763, Int.negSucc 686419437, Int.ofNat 393763759, Int.negSucc 723811046, Int.ofNat 660032863, Int.negSucc 564758564, Int.ofNat 770026893, Int.negSucc 182550249,
+    Int.ofNat 543405145, Int.ofNat 304143372, Int.negSucc 87460851, Int.ofNat 632955732, Int.negSucc 844158157, Int.ofNat 573473209, Int.negSucc 1051254120, Int.ofNat 171583940,
+    Int.negSucc 201422807, Int.negSucc 272774941, Int.ofNat 1029613112, Int.negSucc 528416995, Int.ofNat 946846404, Int.negSucc 412193708, Int.negSucc 595984577, Int.ofNat 366496165,
+    Int.negSucc 968127039, Int.ofNat 893938081, Int.ofNat 490345177, Int.negSucc 562289731, Int.ofNat 513489841, Int.negSucc 916186837, Int.negSucc 348533355, Int.ofNat 1535115281,
+    Int.negSucc 281746120, Int.negSucc 1090483343, Int.ofNat 502582067, Int.ofNat 457999238, Int.negSucc 354444677, Int.negSucc 109322164, Int.ofNat 159402609, Int.ofNat 2949710,
+    Int.negSucc 50811871, Int.ofNat 9530666, Int.ofNat 11719673, Int.negSucc 4688724, Int.negSucc 1810918, Int.ofNat 1400595, Int.ofNat 60143, Int.negSucc 287568
+],
+  [
+    Int.ofNat 175224515, Int.ofNat 75577924, Int.ofNat 330940686, Int.ofNat 122333139, Int.ofNat 267337453, Int.ofNat 211202161, Int.ofNat 147142557, Int.ofNat 327036921,
+    Int.negSucc 40013163, Int.ofNat 435759956, Int.negSucc 283603916, Int.ofNat 481679921, Int.negSucc 526098145, Int.ofNat 403735982, Int.negSucc 645568042, Int.ofNat 178396417,
+    Int.negSucc 486638529, Int.negSucc 130023011, Int.ofNat 13685333, Int.negSucc 370141539, Int.ofNat 633645753, Int.negSucc 402587207, Int.ofNat 831028312, Int.negSucc 221417470,
+    Int.ofNat 201479657, Int.ofNat 76854831, Int.negSucc 738265122, Int.ofNat 395695567, Int.negSucc 714451499, Int.ofNat 438838074, Int.ofNat 376238350, Int.negSucc 233513769,
+    Int.ofNat 672632333, Int.negSucc 772344057, Int.negSucc 256802261, Int.ofNat 404343134, Int.negSucc 344900427, Int.ofNat 744440064, Int.ofNat 83681847, Int.negSucc 1141497285,
+    Int.ofNat 380574483, Int.ofNat 757140869, Int.negSucc 466836890, Int.negSucc 287443996, Int.ofNat 294893955, Int.ofNat 51704705, Int.negSucc 123921226, Int.ofNat 9133109,
+    Int.ofNat 37156146, Int.negSucc 10238608, Int.negSucc 7929648, Int.ofNat 4114232, Int.ofNat 1047187, Int.negSucc 1116252, Int.ofNat 25127, Int.ofNat 213322
+],
+  [
+    Int.negSucc 35798310, Int.ofNat 76144712, Int.negSucc 71681458, Int.ofNat 84787731, Int.negSucc 70967739, Int.ofNat 99772956, Int.negSucc 66726429, Int.ofNat 115503081,
+    Int.negSucc 55243098, Int.ofNat 121883266, Int.negSucc 33672570, Int.ofNat 104882744, Int.negSucc 2941315, Int.ofNat 52129620, Int.ofNat 29996698, Int.negSucc 34065732,
+    Int.ofNat 53740513, Int.negSucc 120882495, Int.ofNat 59240813, Int.negSucc 145666801, Int.ofNat 45279382, Int.negSucc 60355741, Int.ofNat 12535115, Int.ofNat 89446855,
+    Int.negSucc 42179739, Int.ofNat 150737584, Int.negSucc 92679881, Int.ofNat 29366726, Int.negSucc 47553476, Int.negSucc 115662256, Int.ofNat 108617177, Int.negSucc 64374160,
+    Int.ofNat 110289699, Int.ofNat 59842396, Int.negSucc 146284867, Int.ofNat 50150726, Int.negSucc 70644102, Int.negSucc 12174093, Int.ofNat 209542634, Int.negSucc 93988963,
+    Int.negSucc 166362365, Int.ofNat 124647923, Int.ofNat 69170734, Int.negSucc 85250199, Int.negSucc 11890637, Int.ofNat 38552813, Int.negSucc 4010142, Int.negSucc 12375244,
+    Int.ofNat 3804702, Int.ofNat 2808498, Int.negSucc 1568144, Int.negSucc 387931, Int.ofNat 434570, Int.negSucc 5603, Int.negSucc 79176, Int.ofNat 18290
+],
+  [
+    Int.negSucc 87226125, Int.negSucc 103769273, Int.negSucc 161834327, Int.negSucc 139998743, Int.negSucc 121409821, Int.negSucc 207789997, Int.negSucc 47099937, Int.negSucc 293337355,
+    Int.ofNat 65103006, Int.negSucc 367460653, Int.ofNat 206400909, Int.negSucc 384351642, Int.ofNat 340477998, Int.negSucc 296102060, Int.ofNat 393911977, Int.negSucc 89587872,
+    Int.ofNat 274906949, Int.ofNat 170117009, Int.negSucc 50691258, Int.ofNat 341214742, Int.negSucc 439553813, Int.ofNat 300811385, Int.negSucc 543487851, Int.ofNat 78454562,
+    Int.negSucc 99866944, Int.negSucc 155767617, Int.ofNat 540782724, Int.negSucc 275022122, Int.ofNat 493941559, Int.negSucc 201146361, Int.negSucc 319112901, Int.ofNat 196189614,
+    Int.negSucc 512393284, Int.ofNat 455975783, Int.ofNat 269209738, Int.negSucc 297557897, Int.ofNat 274595246, Int.negSucc 470653773, Int.negSucc 205877906, Int.ofNat 803446147,
+    Int.negSucc 124817794, Int.negSucc 578057603, Int.ofNat 250780694, Int.ofNat 246948698, Int.negSucc 181445771, Int.negSucc 61253035, Int.ofNat 82779825, Int.ofNat 3087444,
+    Int.negSucc 26711509, Int.ofNat 4560791, Int.ofNat 6251082, Int.negSucc 2370216, Int.negSucc 991280, Int.ofNat 723744, Int.ofNat 41486, Int.negSucc 150907
+],
+  [
+    Int.ofNat 87228585, Int.ofNat 20366162, Int.ofNat 165557771, Int.ofNat 39938436, Int.ofNat 136354700, Int.ofNat 77370134, Int.ofNat 80615254, Int.ofNat 126778363,
+    Int.negSucc 7118969, Int.ofNat 174564368, Int.negSucc 122613632, Int.ofNat 198180950, Int.negSucc 239462737, Int.ofNat 172544945, Int.negSucc 300689744, Int.ofNat 86985604,
+    Int.negSucc 233133830, Int.negSucc 35343776, Int.negSucc 6137408, Int.negSucc 138399521, Int.ofNat 279585031, Int.negSucc 169802083, Int.ofNat 376648272, Int.negSucc 118865042,
+    Int.ofNat 100913596, Int.ofNat 2906352, Int.negSucc 317860100, Int.ofNat 174005802, Int.negSucc 317068842, Int.ofNat 225663530, Int.ofNat 149112430, Int.negSucc 93625087,
+    Int.ofNat 286207243, Int.negSucc 367338067, Int.negSucc 86990143, Int.ofNat 176784234, Int.negSucc 146667605, Int.ofNat 343093793, Int.negSucc 458293, Int.negSucc 505209548,
+    Int.ofNat 205532430, Int.ofNat 323463340, Int.negSucc 226895124, Int.negSucc 115738888, Int.ofNat 137381901, Int.ofNat 16499817, Int.negSucc 56060073, Int.ofNat 6485449,
+    Int.ofNat 16331157, Int.negSucc 5212791, Int.negSucc 3347801, Int.ofNat 1957766, Int.ofNat 400960, Int.negSucc 510982, Int.ofNat 25872, Int.ofNat 94605
+],
+  [
+    Int.negSucc 15499951, Int.ofNat 51900760, Int.negSucc 31894332, Int.ofNat 59577180, Int.negSucc 34177309, Int.ofNat 73267715, Int.negSucc 36642447, Int.ofNat 88734829,
+    Int.negSucc 37361715, Int.ofNat 97985879, Int.negSucc 34059885, Int.ofNat 89457153, Int.negSucc 24835124, Int.ofNat 52276711, Int.negSucc 8836232, Int.negSucc 13411056,
+    Int.ofNat 13422360, Int.negSucc 83760395, Int.ofNat 38919204, Int.negSucc 111263527, Int.ofNat 57145932, Int.negSucc 57718053, Int.ofNat 44608115, Int.ofNat 48288813,
+    Int.negSucc 18648358, Int.ofNat 102237684, Int.negSucc 92680365, Int.ofNat 36643569, Int.negSucc 61786771, Int.negSucc 57336927, Int.ofNat 87677325, Int.negSucc 52071503,
+    Int.ofNat 100120208, Int.ofNat 7122558, Int.negSucc 107240057, Int.ofNat 49055697, Int.negSucc 58431618, Int.ofNat 23331434, Int.ofNat 137859759, Int.negSucc 108409647,
+    Int.negSucc 91004470, Int.ofNat 112045963, Int.ofNat 24926859, Int.negSucc 66951316, Int.ofNat 4709316, Int.ofNat 26984998, Int.negSucc 7769451, Int.negSucc 7580827,
+    Int.ofNat 4001004, Int.ofNat 1378125, Int.negSucc 1339104, Int.negSucc 77581, Int.ofNat 322769, Int.negSucc 50065, Int.negSucc 49799, Int.ofNat 20577
+],
+  [
+    Int.negSucc 38679117, Int.negSucc 42847735, Int.negSucc 71928908, Int.negSucc 58237998, Int.negSucc 54507573, Int.negSucc 87053347, Int.negSucc 22399011, Int.negSucc 123469167,
+    Int.ofNat 26239314, Int.negSucc 155160376, Int.ofNat 87732775, Int.negSucc 162770340, Int.ofNat 146467607, Int.negSucc 126047681, Int.ofNat 170653161, Int.negSucc 39386256,
+    Int.ofNat 120354991, Int.ofNat 69972332, Int.negSucc 19614729, Int.ofNat 142703379, Int.negSucc 187767340, Int.ofNat 127469913, Int.negSucc 233950711, Int.ofNat 36042945,
+    Int.negSucc 44523779, Int.negSucc 62722570, Int.ofNat 230514722, Int.negSucc 117416964, Int.ofNat 211769660, Int.negSucc 89858404, Int.negSucc 134941166, Int.ofNat 82992166,
+    Int.negSucc 218212656, Int.ofNat 198112214, Int.ofNat 112915952, Int.negSucc 127765923, Int.ofNat 116653121, Int.negSucc 202176075, Int.negSucc 84505625, Int.ofNat 343575005,
+    Int.negSucc 56790483, Int.negSucc 246275199, Int.ofNat 109116376, Int.ofNat 104688012, Int.negSucc 78253571, Int.negSucc 25682802, Int.ofNat 35539366, Int.ofNat 1123356,
+    Int.negSucc 11428085, Int.ofNat 2006215, Int.ofNat 2664468, Int.negSucc 1025300, Int.negSucc 419958, Int.ofNat 311169, Int.ofNat 16781, Int.negSucc 64662
+]
+]
+
+private def cd_LHA_l3c_c2_snd_p2 : List (List Int) := [
+  [
+    Int.ofNat 33688101, Int.negSucc 10025090, Int.ofNat 64759587, Int.negSucc 6181794, Int.ofNat 55961605, Int.ofNat 1469804, Int.ofNat 38553210, Int.ofNat 12367949,
+    Int.ofNat 10117812, Int.ofNat 24681690, Int.negSucc 28719798, Int.ofNat 34894217, Int.negSucc 69984469, Int.ofNat 38541229, Int.negSucc 95370843, Int.ofNat 32324021,
+    Int.negSucc 80804701, Int.ofNat 16086195, Int.negSucc 15193833, Int.negSucc 7794301, Int.ofNat 72168000, Int.negSucc 35549571, Int.ofNat 108287621, Int.negSucc 54748224,
+    Int.ofNat 39411394, Int.negSucc 33741042, Int.negSucc 72991154, Int.ofNat 44400313, Int.negSucc 83415484, Int.ofNat 93631276, Int.ofNat 19427623, Int.negSucc 13373257,
+    Int.ofNat 61001521, Int.negSucc 123570876, Int.ofNat 7295085, Int.ofNat 42620434, Int.negSucc 30031783, Int.ofNat 104613539, Int.negSucc 44170262, Int.negSucc 130465302,
+    Int.ofNat 96431058, Int.ofNat 69896730, Int.negSucc 82254851, Int.negSucc 16428239, Int.ofNat 43464708, Int.negSucc 3228378, Int.negSucc 15870840, Int.ofNat 4541155,
+    Int.ofNat 4071735, Int.negSucc 2144630, Int.negSucc 670601, Int.ofNat 665365, Int.ofNat 29084, Int.negSucc 151417, Int.ofNat 24169, Int.ofNat 24500
+],
+  [
+    Int.ofNat 3685865, Int.ofNat 27009178, Int.ofNat 5840198, Int.ofNat 33082856, Int.ofNat 1120267, Int.ofNat 44228377, Int.negSucc 7002814, Int.ofNat 57705957,
+    Int.negSucc 18314189, Int.ofNat 68041867, Int.negSucc 31233791, Int.ofNat 66966514, Int.negSucc 41589584, Int.ofNat 46230919, Int.negSucc 41861417, Int.ofNat 4590108,
+    Int.negSucc 23090602, Int.negSucc 43809225, Int.ofNat 17253661, Int.negSucc 69594277, Int.ofNat 61724923, Int.negSucc 48282334, Int.ofNat 68221318, Int.ofNat 7940635,
+    Int.ofNat 4008603, Int.ofNat 48458549, Int.negSucc 83463951, Int.ofNat 38927473, Int.negSucc 68866572, Int.ofNat 1139792, Int.ofNat 60203936, Int.negSucc 36344584,
+    Int.ofNat 83095452, Int.negSucc 42450588, Int.negSucc 61906292, Int.ofNat 45555635, Int.negSucc 45765769, Int.ofNat 53366172, Int.ofNat 65396497, Int.negSucc 114033487,
+    Int.negSucc 17806111, Int.ofNat 93350408, Int.negSucc 16238243, Int.negSucc 46210592, Int.ofNat 19254144, Int.ofNat 14904307, Int.negSucc 10643824, Int.negSucc 2814096,
+    Int.ofNat 3930249, Int.ofNat 13298, Int.negSucc 1053747, Int.ofNat 204947, Int.ofNat 203907, Int.negSucc 87075, Int.negSucc 20664, Int.ofNat 21540
+],
+  [
+    Int.negSucc 17354479, Int.negSucc 3899981, Int.negSucc 32962347, Int.negSucc 7684696, Int.negSucc 27227771, Int.negSucc 14913283, Int.negSucc 16271784, Int.negSucc 24433949,
+    Int.ofNat 995633, Int.negSucc 33612889, Int.ofNat 23769196, Int.negSucc 38121455, Int.ofNat 46888996, Int.negSucc 33199165, Int.ofNat 59167781, Int.negSucc 16899774,
+    Int.ofNat 46187522, Int.ofNat 6302995, Int.ofNat 1808763, Int.ofNat 25907443, Int.negSucc 54344571, Int.ofNat 32381834, Int.negSucc 73786504, Int.ofNat 23732998,
+    Int.negSucc 20232730, Int.ofNat 830162, Int.ofNat 61692380, Int.negSucc 33714298, Int.ofNat 62096737, Int.negSucc 45454782, Int.negSucc 28521026, Int.ofNat 18037856,
+    Int.negSucc 55940761, Int.ofNat 73079729, Int.ofNat 16233185, Int.negSucc 35177134, Int.ofNat 29277543, Int.negSucc 67341968, Int.ofNat 69433, Int.ofNat 99294590,
+    Int.negSucc 40496292, Int.negSucc 63593845, Int.ofNat 44675070, Int.ofNat 22770774, Int.negSucc 27048259, Int.negSucc 3257708, Int.ofNat 11042260, Int.negSucc 1269269,
+    Int.negSucc 3220281, Int.ofNat 1023722, Int.ofNat 661702, Int.negSucc 385083, Int.negSucc 79832, Int.ofNat 100704, Int.negSucc 4897, Int.negSucc 18708
+],
+  [
+    Int.ofNat 3756059, Int.negSucc 9906177, Int.ofNat 7609840, Int.negSucc 11248960, Int.ofNat 7804110, Int.negSucc 13626403, Int.ofNat 7808350, Int.negSucc 16263204,
+    Int.ofNat 7203629, Int.negSucc 17712561, Int.ofNat 5587311, Int.negSucc 15896340, Int.ofNat 2816712, Int.negSucc 8878150, Int.negSucc 794271, Int.ofNat 3257295,
+    Int.negSucc 4543544, Int.ofNat 16060770, Int.negSucc 7610928, Int.ofNat 20673130, Int.negSucc 8806199, Int.ofNat 9956291, Int.negSucc 5580727, Int.negSucc 10473583,
+    Int.ofNat 4490818, Int.negSucc 20123304, Int.ofNat 15505773, Int.negSucc 5721590, Int.ofNat 9401465, Int.ofNat 13334421, Int.negSucc 16048017, Int.ofNat 9439184,
+    Int.negSucc 17117386, Int.negSucc 4774794, Int.ofNat 20493071, Int.negSucc 8037126, Int.ofNat 9899931, Int.negSucc 1416036, Int.negSucc 26904088, Int.ofNat 16632465,
+    Int.ofNat 19653750, Int.negSucc 19008442, Int.negSucc 6931302, Int.ofNat 12064448, Int.ofNat 322305, Int.negSucc 5136802, Int.ofNat 1013155, Int.ofNat 1544237,
+    Int.negSucc 635343, Int.negSucc 317474, Int.ofNat 231842, Int.ofNat 33061, Int.negSucc 59568, Int.ofNat 5128, Int.ofNat 9999, Int.negSucc 3160
+],
+  [
+    Int.ofNat 5085954, Int.ofNat 3656533, Int.ofNat 9548999, Int.ofNat 5269548, Int.ofNat 7533420, Int.ofNat 8306332, Int.ofNat 3768395, Int.ofNat 12189919,
+    Int.negSucc 2022655, Int.ofNat 15677774, Int.negSucc 9469039, Int.ofNat 16798640, Int.negSucc 16764907, Int.ofNat 13467381, Int.negSucc 20140584, Int.ofNat 5038230,
+    Int.negSucc 14807284, Int.negSucc 5912282, Int.ofNat 1152546, Int.negSucc 13713519, Int.ofNat 20720657, Int.negSucc 13435772, Int.ofNat 26648122, Int.negSucc 5710594,
+    Int.ofNat 5905287, Int.ofNat 4395759, Int.negSucc 24805711, Int.ofNat 12912650, Int.negSucc 23527096, Int.ofNat 12519896, Int.ofNat 13533161, Int.negSucc 8396618,
+    Int.ofNat 23216151, Int.negSucc 24010414, Int.negSucc 10346097, Int.ofNat 13970197, Int.negSucc 12387908, Int.ofNat 23473900, Int.ofNat 6266320, Int.negSucc 38009904,
+    Int.ofNat 9324558, Int.ofNat 26295909, Int.negSucc 13733927, Int.negSucc 10644298, Int.ofNat 9220445, Int.ofNat 2319830, Int.negSucc 4031723, Int.ofNat 75353,
+    Int.ofNat 1255235, Int.negSucc 277633, Int.negSucc 281610, Int.ofNat 124618, Int.ofNat 41364, Int.negSucc 35810, Int.negSucc 654, Int.ofNat 7169
+],
+  [
+    Int.negSucc 2170424, Int.ofNat 2230256, Int.negSucc 4242771, Int.ofNat 2303607, Int.negSucc 3888745, Int.ofNat 2396406, Int.negSucc 3119567, Int.ofNat 2393672,
+    Int.negSucc 1752603, Int.ofNat 2114835, Int.ofNat 257477, Int.ofNat 1338805, Int.ofNat 2584145, Int.negSucc 89423, Int.ofNat 4361519, Int.negSucc 2011816,
+    Int.ofNat 4398014, Int.negSucc 3618135, Int.ofNat 2053755, Int.negSucc 3406594, Int.negSucc 1593165, Int.negSucc 241878, Int.negSucc 3777515, Int.ofNat 4316410,
+    Int.negSucc 2559276, Int.ofNat 5147146, Int.ofNat 417300, Int.negSucc 923006, Int.ofNat 1989686, Int.negSucc 6567234, Int.ofNat 2050730, Int.negSucc 1117688,
+    Int.ofNat 393732, Int.ofNat 6344948, Int.negSucc 4036841, Int.negSucc 443780, Int.negSucc 444862, Int.negSucc 4373216, Int.ofNat 6803429, Int.ofNat 2774870,
+    Int.negSucc 7811994, Int.ofNat 333720, Int.ofNat 4890900, Int.negSucc 1447839, Int.negSucc 1982300, Int.ofNat 1068788, Int.ofNat 520061, Int.negSucc 479299,
+    Int.negSucc 65813, Int.ofNat 152135, Int.negSucc 12060, Int.negSucc 35411, Int.ofNat 9435, Int.ofNat 5781, Int.negSucc 2869, Int.negSucc 516
+],
+  [
+    Int.negSucc 916807, Int.negSucc 1385585, Int.negSucc 1689061, Int.negSucc 1822542, Int.negSucc 1228354, Int.negSucc 2636573, Int.negSucc 388484, Int.negSucc 3654467,
+    Int.ofNat 867977, Int.negSucc 4515902, Int.ofNat 2434948, Int.negSucc 4661581, Int.ofNat 3901238, Int.negSucc 3514767, Int.ofNat 4444265, Int.negSucc 935920,
+    Int.ofNat 3037185, Int.ofNat 2244398, Int.negSucc 699025, Int.ofNat 4250918, Int.negSucc 5129686, Int.ofNat 3571832, Int.negSucc 6262632, Int.ofNat 670551,
+    Int.negSucc 1056017, Int.negSucc 2141104, Int.ofNat 6424359, Int.negSucc 3210267, Int.ofNat 5786562, Int.negSucc 2023373, Int.negSucc 3939999, Int.ofNat 2415095,
+    Int.negSucc 6161198, Int.ofNat 5079198, Int.ofNat 3482776, Int.negSucc 3573824, Int.ofNat 3332566, Int.negSucc 5321202, Int.negSucc 2940863, Int.ofNat 9435148,
+    Int.negSucc 954106, Int.negSucc 6956558, Int.ofNat 2667258, Int.ofNat 3065980, Int.negSucc 2038831, Int.negSucc 811675, Int.ofNat 957563, Int.ofNat 71545,
+    Int.negSucc 316423, Int.ofNat 43792, Int.ofNat 76092, Int.negSucc 25917, Int.negSucc 12634, Int.ofNat 8284, Int.ofNat 717, Int.negSucc 1780
+],
+  [
+    Int.ofNat 639212, Int.negSucc 264814, Int.ofNat 1232163, Int.negSucc 207423, Int.ofNat 1075465, Int.negSucc 90683, Int.ofNat 762145, Int.ofNat 81895,
+    Int.ofNat 245090, Int.ofNat 289860, Int.negSucc 467970, Int.ofNat 488155, Int.negSucc 1234823, Int.ofNat 613881, Int.negSucc 1723404, Int.ofNat 607890,
+    Int.negSucc 1494385, Int.ofNat 429230, Int.negSucc 340802, Int.ofNat 42519, Int.ofNat 1220993, Int.negSucc 549589, Int.ofNat 1899957, Int.negSucc 1076470,
+    Int.ofNat 749396, Int.negSucc 786344, Int.negSucc 1177425, Int.ofNat 747876, Int.negSucc 1420156, Int.ofNat 1805367, Int.ofNat 208150, Int.negSucc 158246,
+    Int.ofNat 950888, Int.negSucc 2270669, Int.ofNat 311644, Int.ofNat 701077, Int.negSucc 460230, Int.ofNat 1871918, Int.negSucc 1023598, Int.negSucc 2208357,
+    Int.ofNat 1904174, Int.ofNat 1097285, Int.negSucc 1540714, Int.negSucc 193359, Int.ofNat 785766, Int.negSucc 101775, Int.negSucc 277335, Int.ofNat 94901,
+    Int.ofNat 67979, Int.negSucc 41323, Int.negSucc 10123, Int.ofNat 12266, Int.ofNat 22, Int.negSucc 2685, Int.ofNat 519, Int.ofNat 414
+]
+]
+
+private def cd_LHA_l3c_c2_snd_p3 : List (List Int) := [
+  [
+    Int.ofNat 84535, Int.ofNat 325212, Int.ofNat 146957, Int.ofNat 405241, Int.ofNat 77963, Int.ofNat 552778, Int.negSucc 43367, Int.ofNat 733046,
+    Int.negSucc 217101, Int.ofNat 875763, Int.negSucc 422749, Int.ofNat 873907, Int.negSucc 599041, Int.ofNat 619672, Int.negSucc 631172, Int.ofNat 93871,
+    Int.negSucc 379979, Int.negSucc 527406, Int.ofNat 198412, Int.negSucc 875731, Int.ofNat 852567, Int.negSucc 642229, Int.ofNat 974286, Int.ofNat 35446,
+    Int.ofNat 94951, Int.ofNat 564001, Int.negSucc 1123392, Int.ofNat 536221, Int.negSucc 953835, Int.ofNat 123580, Int.ofNat 770853, Int.negSucc 467638,
+    Int.ofNat 1105352, Int.negSucc 673195, Int.negSucc 760093, Int.ofNat 616154, Int.negSucc 606513, Int.ofNat 788082, Int.ofNat 762697, Int.negSucc 1573116,
+    Int.negSucc 108315, Int.ofNat 1244086, Int.negSucc 298896, Int.negSucc 594361, Int.ofNat 290787, Int.ofNat 181618, Int.negSucc 151137, Int.negSucc 29644,
+    Int.ofNat 53696, Int.negSucc 2369, Int.negSucc 13898, Int.ofNat 3336, Int.ofNat 2570, Int.negSucc 1262, Int.negSucc 228, Int.ofNat 296
+],
+  [
+    Int.negSucc 124180, Int.negSucc 5394, Int.negSucc 236840, Int.negSucc 28033, Int.negSucc 198753, Int.negSucc 71677, Int.negSucc 125224, Int.negSucc 130226,
+    Int.negSucc 8073, Int.negSucc 189010, Int.ofNat 148115, Int.negSucc 223247, Int.ofNat 308976, Int.negSucc 204885, Int.ofNat 398743, Int.negSucc 120517,
+    Int.ofNat 319203, Int.ofNat 9129, Int.ofNat 27539, Int.ofNat 131693, Int.negSucc 346852, Int.ofNat 197427, Int.negSucc 483757, Int.ofNat 180988,
+    Int.negSucc 144844, Int.ofNat 46497, Int.ofNat 382230, Int.negSucc 214754, Int.ofNat 397213, Int.negSucc 332031, Int.negSucc 158439, Int.ofNat 101557,
+    Int.negSucc 339716, Int.ofNat 499639, Int.ofNat 66670, Int.negSucc 218694, Int.ofNat 175146, Int.negSucc 449124, Int.ofNat 57236, Int.ofNat 631402,
+    Int.negSucc 313165, Int.negSucc 386738, Int.ofNat 314400, Int.ofNat 127369, Int.negSucc 182182, Int.negSucc 11015, Int.ofNat 71954, Int.negSucc 11782,
+    Int.negSucc 20263, Int.ofNat 7541, Int.ofNat 3948, Int.negSucc 2654, Int.negSucc 409, Int.ofNat 664, Int.negSucc 54, Int.negSucc 118
+],
+  [
+    Int.ofNat 3735, Int.negSucc 50988, Int.ofNat 9400, Int.negSucc 60593, Int.ofNat 15123, Int.negSucc 78037, Int.ofNat 24281, Int.negSucc 98636,
+    Int.ofNat 35749, Int.negSucc 113233, Int.ofNat 46891, Int.negSucc 108223, Int.ofNat 52687, Int.negSucc 70316, Int.ofNat 45328, Int.ofNat 1706,
+    Int.ofNat 16257, Int.ofNat 82697, Int.negSucc 35535, Int.ofNat 121246, Int.negSucc 87856, Int.ofNat 75024, Int.negSucc 88186, Int.negSucc 30604,
+    Int.ofNat 4982, Int.negSucc 96223, Int.ofNat 125962, Int.negSucc 55727, Int.ofNat 96874, Int.ofNat 26172, Int.negSucc 100671, Int.ofNat 60339,
+    Int.negSucc 128902, Int.ofNat 38166, Int.ofNat 111506, Int.negSucc 67660, Int.ofNat 72344, Int.negSucc 63640, Int.negSucc 128987, Int.ofNat 163216,
+    Int.ofNat 60152, Int.negSucc 144481, Int.ofNat 4341, Int.ofNat 76879, Int.negSucc 21182, Int.negSucc 27310, Int.ofNat 14124, Int.ofNat 6316,
+    Int.negSucc 5743, Int.negSucc 656, Int.ofNat 1663, Int.negSucc 165, Int.negSucc 351, Int.ofNat 109, Int.ofNat 43, Int.negSucc 30
+],
+  [
+    Int.ofNat 16841, Int.ofNat 8528, Int.ofNat 31771, Int.ofNat 13177, Int.ofNat 25551, Int.ofNat 21977, Int.ofNat 13833, Int.ofNat 33358,
+    Int.negSucc 4358, Int.ofNat 43863, Int.negSucc 27975, Int.ofNat 47927, Int.negSucc 51426, Int.ofNat 39566, Int.negSucc 62880, Int.ofNat 16691,
+    Int.negSucc 47249, Int.negSucc 13950, Int.ofNat 1618, Int.negSucc 37114, Int.ofNat 62153, Int.negSucc 39271, Int.ofNat 81380, Int.negSucc 20707,
+    Int.ofNat 19528, Int.ofNat 8301, Int.negSucc 72944, Int.ofNat 38699, Int.negSucc 70546, Int.ofNat 42489, Int.ofNat 37675, Int.negSucc 23491,
+    Int.ofNat 67357, Int.negSucc 75842, Int.negSucc 26450, Int.ofNat 40946, Int.negSucc 35535, Int.ofNat 72754, Int.ofNat 11587, Int.negSucc 113489,
+    Int.ofNat 34803, Int.ofNat 76284, Int.negSucc 44793, Int.negSucc 29579, Int.ofNat 28796, Int.ofNat 5700, Int.negSucc 12249, Int.ofNat 693,
+    Int.ofNat 3717, Int.negSucc 959, Int.negSucc 807, Int.ofNat 397, Int.ofNat 110, Int.negSucc 109, Int.ofNat 0, Int.ofNat 21
+],
+  [
+    Int.negSucc 2614, Int.ofNat 5249, Int.negSucc 5225, Int.ofNat 5849, Int.negSucc 5144, Int.ofNat 6893, Int.negSucc 4788, Int.ofNat 7999,
+    Int.negSucc 3894, Int.ofNat 8471, Int.negSucc 2265, Int.ofNat 7328, Int.ofNat 8, Int.ofNat 3684, Int.ofNat 2390, Int.negSucc 2345,
+    Int.ofNat 4016, Int.negSucc 8498, Int.ofNat 4223, Int.negSucc 10331, Int.ofNat 2996, Int.negSucc 4314, Int.ofNat 573, Int.ofNat 6438,
+    Int.negSucc 3115, Int.ofNat 10890, Int.negSucc 6342, Int.ofNat 1991, Int.negSucc 3036, Int.negSucc 8655, Int.ofNat 7685, Int.negSucc 4494,
+    Int.ofNat 7422, Int.ofNat 4909, Int.negSucc 10447, Int.ofNat 3174, Int.negSucc 4474, Int.negSucc 1337, Int.ofNat 14528, Int.negSucc 5829,
+    Int.negSucc 11878, Int.ofNat 8226, Int.ofNat 5149, Int.negSucc 5773, Int.negSucc 1030, Int.ofNat 2660, Int.negSucc 195, Int.negSucc 870,
+    Int.ofNat 239, Int.ofNat 203, Int.negSucc 103, Int.negSucc 29, Int.ofNat 29, Int.ofNat 0, Int.negSucc 5, Int.ofNat 1
+],
+  [
+    Int.negSucc 1574, Int.negSucc 1742, Int.negSucc 2928, Int.negSucc 2368, Int.negSucc 2219, Int.negSucc 3539, Int.negSucc 911, Int.negSucc 5021,
+    Int.ofNat 1070, Int.negSucc 6310, Int.ofNat 3574, Int.negSucc 6620, Int.ofNat 5965, Int.negSucc 5126, Int.ofNat 6948, Int.negSucc 1602,
+    Int.ofNat 4897, Int.ofNat 2844, Int.negSucc 803, Int.ofNat 5804, Int.negSucc 7646, Int.ofNat 5188, Int.negSucc 9522, Int.ofNat 1473,
+    Int.negSucc 1811, Int.negSucc 2544, Int.ofNat 9379, Int.negSucc 4781, Int.ofNat 8618, Int.negSucc 3671, Int.negSucc 5480, Int.ofNat 3372,
+    Int.negSucc 8878, Int.ofNat 8079, Int.ofNat 4574, Int.negSucc 5194, Int.ofNat 4754, Int.negSucc 8249, Int.negSucc 3421, Int.ofNat 13996,
+    Int.negSucc 2336, Int.negSucc 10023, Int.ofNat 4457, Int.ofNat 4255, Int.negSucc 3191, Int.negSucc 1041, Int.ofNat 1448, Int.ofNat 43,
+    Int.negSucc 465, Int.ofNat 82, Int.ofNat 108, Int.negSucc 41, Int.negSucc 17, Int.ofNat 12, Int.ofNat 0, Int.negSucc 2
+],
+  [
+    Int.ofNat 458, Int.negSucc 296, Int.ofNat 888, Int.negSucc 276, Int.ofNat 790, Int.negSucc 229, Int.ofNat 588, Int.negSucc 150,
+    Int.ofNat 248, Int.negSucc 32, Int.negSucc 231, Int.ofNat 120, Int.negSucc 760, Int.ofNat 290, Int.negSucc 1120, Int.ofNat 436,
+    Int.negSucc 1020, Int.ofNat 476, Int.negSucc 315, Int.ofNat 279, Int.ofNat 677, Int.negSucc 236, Int.ofNat 1156, Int.negSucc 822,
+    Int.ofNat 538, Int.negSucc 748, Int.negSucc 569, Int.ofNat 412, Int.negSucc 797, Int.ofNat 1318, Int.negSucc 58, Int.ofNat 13,
+    Int.ofNat 397, Int.negSucc 1509, Int.ofNat 445, Int.ofNat 347, Int.negSucc 160, Int.ofNat 1179, Int.negSucc 998, Int.negSucc 1203,
+    Int.ofNat 1467, Int.ofNat 462, Int.negSucc 1073, Int.ofNat 28, Int.ofNat 506, Int.negSucc 129, Int.negSucc 164, Int.ofNat 80,
+    Int.ofNat 35, Int.negSucc 30, Int.negSucc 3, Int.ofNat 8, Int.negSucc 0, Int.negSucc 1, Int.ofNat 0, Int.ofNat 0
+],
+  [
+    Int.ofNat 90, Int.ofNat 204, Int.ofNat 163, Int.ofNat 262, Int.ofNat 108, Int.ofNat 367, Int.ofNat 9, Int.ofNat 499,
+    Int.negSucc 135, Int.ofNat 606, Int.negSucc 311, Int.ofNat 616, Int.negSucc 470, Int.ofNat 452, Int.negSucc 516, Int.ofNat 96,
+    Int.negSucc 333, Int.negSucc 334, Int.ofNat 118, Int.negSucc 591, Int.ofNat 642, Int.negSucc 465, Int.ofNat 758, Int.negSucc 33,
+    Int.ofNat 102, Int.ofNat 341, Int.negSucc 821, Int.ofNat 403, Int.negSucc 718, Int.ofNat 177, Int.ofNat 531, Int.negSucc 323,
+    Int.ofNat 795, Int.negSucc 573, Int.negSucc 494, Int.ofNat 449, Int.negSucc 432, Int.ofNat 634, Int.ofNat 455, Int.negSucc 1179,
+    Int.ofNat 32, Int.ofNat 896, Int.negSucc 285, Int.negSucc 409, Int.ofNat 238, Int.ofNat 116, Int.negSucc 116, Int.negSucc 14,
+    Int.ofNat 39, Int.negSucc 3, Int.negSucc 9, Int.ofNat 2, Int.ofNat 1, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0
+]
+]
+
+private def cd_LHA_l3c_c2_snd_p4 : List (List Int) := [
+  [
+    Int.negSucc 49, Int.negSucc 2, Int.negSucc 93, Int.negSucc 12, Int.negSucc 78, Int.negSucc 29, Int.negSucc 48, Int.negSucc 53,
+    Int.negSucc 2, Int.negSucc 77, Int.ofNat 59, Int.negSucc 91, Int.ofNat 123, Int.negSucc 83, Int.ofNat 159, Int.negSucc 48,
+    Int.ofNat 126, Int.ofNat 5, Int.ofNat 9, Int.ofNat 55, Int.negSucc 139, Int.ofNat 80, Int.negSucc 193, Int.ofNat 70,
+    Int.negSucc 57, Int.ofNat 15, Int.ofNat 154, Int.negSucc 86, Int.ofNat 159, Int.negSucc 129, Int.negSucc 65, Int.ofNat 41,
+    Int.negSucc 137, Int.ofNat 197, Int.ofNat 29, Int.negSucc 87, Int.ofNat 69, Int.negSucc 179, Int.ofNat 20, Int.ofNat 252,
+    Int.negSucc 123, Int.negSucc 155, Int.ofNat 124, Int.ofNat 51, Int.negSucc 72, Int.negSucc 4, Int.ofNat 28, Int.negSucc 4,
+    Int.negSucc 8, Int.ofNat 2, Int.ofNat 1, Int.negSucc 1, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0
+],
+  [
+    Int.negSucc 1, Int.negSucc 15, Int.negSucc 1, Int.negSucc 18, Int.ofNat 0, Int.negSucc 24, Int.ofNat 5, Int.negSucc 32,
+    Int.ofNat 10, Int.negSucc 37, Int.ofNat 16, Int.negSucc 36, Int.ofNat 21, Int.negSucc 24, Int.ofNat 20, Int.negSucc 1,
+    Int.ofNat 10, Int.ofNat 25, Int.negSucc 10, Int.ofNat 38, Int.negSucc 32, Int.ofNat 26, Int.negSucc 35, Int.negSucc 5,
+    Int.negSucc 1, Int.negSucc 28, Int.ofNat 44, Int.negSucc 20, Int.ofNat 36, Int.ofNat 1, Int.negSucc 33, Int.ofNat 19,
+    Int.negSucc 44, Int.ofNat 20, Int.ofNat 34, Int.negSucc 24, Int.ofNat 24, Int.negSucc 27, Int.negSucc 37, Int.ofNat 60,
+    Int.ofNat 12, Int.negSucc 50, Int.ofNat 7, Int.ofNat 25, Int.negSucc 9, Int.negSucc 8, Int.ofNat 5, Int.ofNat 1,
+    Int.negSucc 2, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0
+],
+  [
+    Int.ofNat 3, Int.ofNat 2, Int.ofNat 6, Int.ofNat 3, Int.ofNat 5, Int.ofNat 5, Int.ofNat 2, Int.ofNat 8,
+    Int.negSucc 1, Int.ofNat 10, Int.negSucc 6, Int.ofNat 11, Int.negSucc 11, Int.ofNat 9, Int.negSucc 13, Int.ofNat 3,
+    Int.negSucc 10, Int.negSucc 3, Int.ofNat 0, Int.negSucc 9, Int.ofNat 14, Int.negSucc 9, Int.ofNat 18, Int.negSucc 4,
+    Int.ofNat 4, Int.ofNat 2, Int.negSucc 16, Int.ofNat 8, Int.negSucc 15, Int.ofNat 8, Int.ofNat 8, Int.negSucc 5,
+    Int.ofNat 15, Int.negSucc 16, Int.negSucc 6, Int.ofNat 9, Int.negSucc 8, Int.ofNat 16, Int.ofNat 3, Int.negSucc 25,
+    Int.ofNat 6, Int.ofNat 17, Int.negSucc 9, Int.negSucc 6, Int.ofNat 6, Int.ofNat 1, Int.negSucc 2, Int.ofNat 0,
+    Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0
+],
+  [
+    Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 1,
+    Int.negSucc 0, Int.ofNat 1, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0,
+    Int.ofNat 0, Int.negSucc 1, Int.ofNat 0, Int.negSucc 1, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0,
+    Int.negSucc 0, Int.ofNat 1, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 1, Int.ofNat 0, Int.negSucc 0,
+    Int.ofNat 0, Int.ofNat 0, Int.negSucc 1, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 1, Int.negSucc 0,
+    Int.negSucc 1, Int.ofNat 1, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0,
+    Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0
+],
+  [
+    Int.negSucc 0, Int.negSucc 0, Int.negSucc 0, Int.negSucc 0, Int.negSucc 0, Int.negSucc 0, Int.negSucc 0, Int.negSucc 0,
+    Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0,
+    Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 1, Int.ofNat 0,
+    Int.negSucc 0, Int.negSucc 0, Int.ofNat 1, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0,
+    Int.negSucc 1, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 1,
+    Int.negSucc 0, Int.negSucc 1, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0,
+    Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0
+],
+  [
+    Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.ofNat 0, Int.ofNat 0,
+    Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0,
+    Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0,
+    Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0,
+    Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0,
+    Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0,
+    Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0
+],
+  [
+    Int.ofNat 0, Int.ofNat 0, Int.ofNat 0, Int.ofNat 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0,
+    Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0,
+    Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0,
+    Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0,
+    Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0,
+    Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0,
+    Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0
+],
+  [
+    Int.negSucc 0, Int.negSucc 0, Int.negSucc 0, Int.negSucc 0, Int.negSucc 0, Int.negSucc 0, Int.negSucc 0, Int.negSucc 0,
+    Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0,
+    Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0,
+    Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0,
+    Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0,
+    Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0,
+    Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0
+]
+]
+
+private def cd_LHA_l3c_c2_snd_p5 : List (List Int) := [
+  [
+    Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0,
+    Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0,
+    Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0,
+    Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0,
+    Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0,
+    Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0,
+    Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0
+],
+  [
+    Int.ofNat 0, Int.ofNat 0, Int.ofNat 0, Int.ofNat 0, Int.ofNat 0, Int.ofNat 0, Int.ofNat 0, Int.ofNat 0,
+    Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0,
+    Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0,
+    Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0,
+    Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0,
+    Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0,
+    Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0
+],
+  [
+    Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.negSucc 0, Int.negSucc 0, Int.negSucc 0, Int.negSucc 0,
+    Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0,
+    Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0,
+    Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0,
+    Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0,
+    Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0,
+    Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0
+],
+  [
+    Int.negSucc 0, Int.negSucc 0, Int.negSucc 0, Int.negSucc 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0,
+    Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0,
+    Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0,
+    Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0,
+    Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0,
+    Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0,
+    Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0
+],
+  [
+    Int.ofNat 0, Int.ofNat 0, Int.ofNat 0, Int.ofNat 0, Int.ofNat 0, Int.ofNat 0, Int.ofNat 0, Int.ofNat 0,
+    Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0,
+    Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0,
+    Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0,
+    Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0,
+    Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0,
+    Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0
+],
+  [
+    Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0,
+    Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0,
+    Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0,
+    Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0,
+    Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0,
+    Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0,
+    Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0
+],
+  [
+    Int.negSucc 0, Int.negSucc 0, Int.negSucc 0, Int.negSucc 0, Int.negSucc 0, Int.negSucc 0, Int.negSucc 0, Int.negSucc 0,
+    Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0,
+    Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0,
+    Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0,
+    Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0,
+    Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0,
+    Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0
+],
+  [
+    Int.ofNat 0, Int.ofNat 0, Int.ofNat 0, Int.ofNat 0, Int.ofNat 0, Int.ofNat 0, Int.ofNat 0, Int.ofNat 0,
+    Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0,
+    Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0,
+    Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0,
+    Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0,
+    Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0,
+    Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0
+]
+]
+
+private def cd_LHA_l3c_c2_snd_p6 : List (List Int) := [
+  [
+    Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0,
+    Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0,
+    Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0,
+    Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0,
+    Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0,
+    Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0,
+    Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0
+],
+  [
+    Int.negSucc 0, Int.negSucc 0, Int.negSucc 0, Int.negSucc 0, Int.negSucc 0, Int.negSucc 0, Int.negSucc 0, Int.negSucc 0,
+    Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0,
+    Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0,
+    Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0,
+    Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0,
+    Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0,
+    Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0
+],
+  [
+    Int.ofNat 0, Int.ofNat 0, Int.ofNat 0, Int.ofNat 0, Int.ofNat 0, Int.ofNat 0, Int.ofNat 0, Int.ofNat 0,
+    Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0,
+    Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0,
+    Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0,
+    Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0,
+    Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0,
+    Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0
+],
+  [
+    Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0,
+    Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0,
+    Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0,
+    Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0,
+    Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0,
+    Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0,
+    Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0
+],
+  [
+    Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0,
+    Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0,
+    Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0,
+    Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0,
+    Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0,
+    Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0,
+    Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0
+],
+  [
+    Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.ofNat 0, Int.ofNat 0,
+    Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0,
+    Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0,
+    Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0,
+    Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0,
+    Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0,
+    Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0
+],
+  [
+    Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.ofNat 0, Int.ofNat 0,
+    Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0,
+    Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0,
+    Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0,
+    Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0,
+    Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0,
+    Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0
+],
+  [
+    Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.ofNat 0, Int.ofNat 0,
+    Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0,
+    Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0,
+    Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0,
+    Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0,
+    Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0,
+    Int.ofNat 0, Int.negSucc 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0, Int.negSucc 0, Int.ofNat 0, Int.ofNat 0
+]
+]
+
+def cd_LHA_l3c_c2_snd_M : List (List Int) := cd_LHA_l3c_c2_snd_p0 ++ cd_LHA_l3c_c2_snd_p1 ++ cd_LHA_l3c_c2_snd_p2 ++ cd_LHA_l3c_c2_snd_p3 ++ cd_LHA_l3c_c2_snd_p4 ++ cd_LHA_l3c_c2_snd_p5 ++ cd_LHA_l3c_c2_snd_p6
+def cd_LHA_l3c_c2_snd : List (List Int) × Nat := (cd_LHA_l3c_c2_snd_M, 395215474)
+
+def cd_LHA_l3c_c2 : (List (List Int) × Nat) × (List (List Int) × Nat) := (cd_LHA_l3c_c2_fst, cd_LHA_l3c_c2_snd)
+theorem cert_cd_LHA_l3c_c2 :
+    bTube2DPairEq (fBuildCdChunk false false 8 4 raw_sep_bL_cH_2a_uvs raw_sep_bpH_cH_2a_uvs)
+      cd_LHA_l3c_c2 = true := by decide +kernel
+
+end TruthMines.UnconditionalPrimeGaps

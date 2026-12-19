@@ -1501,9 +1501,30 @@ def bAvgK2Surr (A B : BK2SurrOut) : BK2SurrOut :=
       let eII := Nat.add (bCeilDiv (Nat.add A.epsII B.epsII) 2) (Nat.add exyII eqyII)
       { cXyI := xyI, cQyI := qyI, cXyII := xyII, cQyII := qyII, epsI := eI, epsII := eII }
 
+def bIntEq : Int → Int → Bool
+  | .ofNat a, .ofNat b => Nat.beq a b
+  | .negSucc a, .negSucc b => Nat.beq a b
+  | _, _ => false
+
+theorem eq_of_bIntEq {a b : Int} (h : bIntEq a b = true) : a = b := by
+  cases a <;> cases b <;> simp [bIntEq] at h <;> simp [h]
+
+def bListIntEq : List Int → List Int → Bool
+  | [], [] => true
+  | x :: xs, y :: ys => bIntEq x y && bListIntEq xs ys
+  | _, _ => false
+
+theorem eq_of_bListIntEq : ∀ {xs ys : List Int}, bListIntEq xs ys = true → xs = ys
+  | [], [], _ => rfl
+  | x :: xs, y :: ys, h => by
+      simp only [bListIntEq, Bool.and_eq_true] at h
+      rw [eq_of_bIntEq h.1, eq_of_bListIntEq h.2]
+  | [], _ :: _, h => by simp [bListIntEq] at h
+  | _ :: _, [], h => by simp [bListIntEq] at h
+
 def bMat2DEq : List (List Int) → List (List Int) → Bool
   | [], [] => true
-  | r :: rs, s :: ss => (r == s) && bMat2DEq rs ss
+  | r :: rs, s :: ss => bListIntEq r s && bMat2DEq rs ss
   | _, _ => false
 
 def bCheckK2Surr (got : BK2SurrOut)
