@@ -1,0 +1,185 @@
+# Mask 63: common pivot and three satellites
+
+Author partial analysis, not an exclusion of all lengths and masses.
+Fix triangle A,B,C and put A at zero. Three satellites have
+fixed radii R_i>0 from A and z,w=(z_i,R_i^2/z_i); write m_i
+for their positive masses. The centred inertia fixes c_z*c_w,
+because the uncentred inertia about A is constant. The force
+at A also gives
+
+    sum_i m_i*(R_i^(-3)-1/M)*z_i = constant
+
+and the w counterpart; the fixed-body terms are constant.
+Use only places on the actual physical curve.
+
+## Pairwise distinct radii: excluded
+
+At an unbounded place, both centre columns cannot have
+poles by constant c_z*c_w. If two or three satellites
+have poles, either both B,C forces are regular, or at most
+one bounded satellite could contribute a zero there.
+That finite zero would diverge in both columns, so cannot
+match a centre pole in just one. Hence the centre is
+bounded.
+
+If only one satellite has a pole, the centre has just one
+pole column. Its force is regular at B,C (its other
+column tends to zero). Both finite satellites would
+need zero distance to each B,C, since one finite zero
+cannot match a one-column centre pole. They cannot
+agree in the same column at B and at C: if their
+respective other-site equalities are in the same
+column, they would have identical limits and thus
+equal radii. More explicitly, each of the finite
+satellites has zero to B and C by *opposite*
+columns, because B,C have distinct z,w; if they
+use the same assignment their positions and radii
+coincide. Thus they alternate. A given finite
+satellite's two distance orders to B,C agree,
+because its z,w product is its fixed nonzero
+radius squared and both coordinates are nonzero
+at the crossed limit. If the two distance orders
+are p,q>0, cancellation of the w forces at B
+requires 3p=q, and at C requires p=3q. This is
+impossible. So there is no lone pole.
+
+At the greatest pole order, bounded centre and
+the A z row require sum m_i*c_i=0 and
+sum m_i*c_i/R_i^3=0 for leading coefficients
+(assuming the pole column is z). Distinct
+radii force exactly three nonzero coefficients;
+opposite-column poles are then impossible
+because all three are already in this column.
+Their ratios are real, since the two real
+linear equations have a one-dimensional kernel.
+Choose Z=z_1; solving the same exact two linear
+equations with bounded right sides gives
+z_j=c_j*Z+O(1). Consequently
+c_w=C_0+C_1/Z+O(1/Z^2). At B the w forces
+from these poles have order Z^(-3/2), so
+C_1=0 and their order Z^(-3/2) coefficient
+must vanish. Its three terms, up to one
+shared complex factor, are
++/-m_i*c_i^(-3/2). Since the c_i are real
+nonzero and weighted sum zero, there are both
+signs and a sign class with just one element.
+The two sign classes give orthogonal real
+directions, so a singleton cannot cancel.
+Contradiction.
+
+## A simple two-equal regime
+
+If R_1=R_2=r and R_3!=r, eliminating the first
+two satellites from the A force gives
+z_3=alpha*c_z+beta and w_3=alpha*c_w+bar(beta),
+where alpha is real. If alpha and beta are
+both nonzero, the fixed physical radii of c
+and satellite 3 force c constant (intersection
+of two circles); hence 3 is fixed and the
+four-fixed-body theorem applies. If alpha=0,
+3 is fixed directly. This does not cover
+the remaining beta=0 regime.
+
+## All radii equal and centre fixed: excluded
+
+If all R_i=r and r^3!=M, the A force directly
+makes the centre fixed; assume a fixed centre
+also in any other specialization. At any pole
+the satellites' weighted coordinate poles cancel.
+If exactly two pole, they use the same column
+with negative real coefficient ratio. The
+third stays bounded. From exact fixed sums
+of z,w and w_i=r^2/z_i, this third point
+and the bounded corrections of the two polar
+points are analytic in s=1/z_1: solve z_2
+from the z sum, then the w sum has nonzero
+derivative -m_3*r^2/z_3^2 with respect to the
+finite nonzero z_3 at s=0. The finite point
+cannot collide with B or C (alone singular
+against a bounded fixed row). Its forces
+are analytic in s, whereas the two polar
+w forces at B have noncancellable
+s^(3/2) coefficient, because their leading
+coefficients have negative real ratio.
+Contradiction.
+
+If all three pole, they do so in the same
+column; otherwise an isolated pole in the
+other column contradicts fixed centre. They
+have the same order: two must share the
+maximal z order to cancel and the w sum
+tends to zero and is constant, so a lone
+slower z pole would give an unmatched
+leading reciprocal term. Thus their
+leading coefficients satisfy
+sum_i m_i*c_i = sum_i m_i/c_i =0.
+With c_1=1, eliminating c_3 gives
+m_1*m_2*c_2^2+(m_1^2+m_2^2-m_3^2)*c_2+m_1*m_2=0.
+Real roots give the same noncancellation
+in the w row as the distinct-radius proof.
+Nonreal roots have modulus one and so does
+c_3 from the first sum.
+
+In the latter case at B both the leading z
+and w corrections must vanish, giving
+sum_i +/-m_i*c_i^(-1/2)=0 and
+sum_i +/-m_i*c_i^(-3/2)=0 (signs are from the
+same roots but we do not need to use their
+agreement). Any three labeled noncollinear
+vectors with given lengths and zero sum
+are fixed up to common rotation or
+reflection (their pair angles follow from
+the cosine law). Relative to the force
+triangle sum m_i*c_i=0, squaring the z
+relation's vector-by-vector congruence
+forces c_i^3 constant (the reflection
+option forces all c_i equal); the w relation
+forces c_i^5 constant (again the other
+option forces all equal). Hence all c_i
+equal, impossible.
+
+## All radii equal, three poles, centre not assumed fixed
+
+The three poles again have the same column
+since otherwise the two fixed B,C rows make
+the centre bounded and an isolated opposite
+pole cannot cancel. The centre is bounded.
+If c_w tends to zero, inertia makes its
+physical norm zero identically, covered
+above. Otherwise inertia expresses c_z as a
+constant divided by c_w. If the three z pole
+orders differ, there is an isolated slower
+one (the two fastest cancel in the z centre),
+which contributes an unmatched leading
+reciprocal in c_w. The fixed w row forces
+decay at order at least the slower pole
+order times 3/2, contradiction. Thus all
+three orders agree. The leading reciprocal
+sum in c_w must vanish, giving the same
+two sums on c_i. Then c_w deviates from its
+limit at order at least s^(3/2), by the
+fixed w rows, so c_z does too by inertia.
+The z coefficient at order s^(1/2) must
+vanish. The unit-circle triangle reasoning
+forces c_i^3 constant and equal satellite
+masses (three distinct cube roots closing
+with positive masses). The real sign
+relation canceling its z terms is unique
+up to whole sign because the three
+noncollinear direction vectors have
+one-dimensional real kernel. Its w sum
+is nonzero (each c_i^(-3/2) is plus or
+minus a common fixed value, and equal
+masses give three such summands).
+At B and C the same sign pattern up to
+whole sign must be used. Their w leading
+coefficients therefore differ by the
+square-root site factor
+(w_A-w_j)^(-1/2) up to sign, and cannot
+agree since w_B!=w_C. Contradiction.
+
+Remaining: the two-equal case with beta=0
+above, and one- or two-pole branches with
+all radii equal and r^3=M (centre not
+fixed by A). The pole estimates do not
+rule out those real/complex couplings.
