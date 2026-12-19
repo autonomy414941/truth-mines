@@ -739,3 +739,9 @@ Parked; no PR. Reopen at disturbed pure flank cuts, simultaneous disturbed centr
 **Argument and exact local matrix checks, not Lean or independent review.** The aligned two-step and ordinary one-step central switches close with regular pure flanks. The rigid central-cut case also closes even with two disturbed margins, as does a hidden first endpoint with a long outer run.
 
 Parked; no PR. Reopen at the later pure-flank doubles: a blocked pure tail can contribute a suffix-sum of local phases, not the regular margin. The disturbed outer three-run cases and the general carrier and DFA bounds remain open.
+
+## Reverse four: rigid, endpoint-flexible, and a paired outer switch
+
+**Argument and exact local checks, not Lean or independent review.** All rigid reverse-four minima close, as do flexible endpoint digits. A two-step outer switch with fixed central boundary also closes: once the early row vanishes, its phase polynomial supplies the required degree.
+
+Parked; no PR. Reopen at a flexible internal outer boundary combined with another disturbed phase, especially an aligned outer switch plus independent central variation, or at the remaining disturbed outer three-run cases. The general carrier and DFA bounds are unchanged.
