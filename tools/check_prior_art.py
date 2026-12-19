@@ -101,6 +101,8 @@ WATCHED_MINER_REPOS: tuple[tuple[str, str], ...] = (
     ("elder-plinius/V3R1T4S", "TROPHY_CASE.md"),
     ("ProgramComputer/open-math-research", "README.md"),
     ("Aafimalek/novel-discoveries", "README.md"),
+    ("fortnow/AI-Papers", "2026-results.md"),
+    ("MColbrook/AIM", "RESOLVED.md"),
 )
 
 ALL_VENUES: tuple[str, ...] = (
