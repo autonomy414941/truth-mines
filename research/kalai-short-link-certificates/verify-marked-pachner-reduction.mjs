@@ -248,8 +248,8 @@ function splitRigid(T,old,primeTwoSided=false,smallSix=false){
   return null;
 }
 function reduceRecognizedStacked(T,old){
-  // Exact star recognition in verify-nested-stacked-stars.mjs (m<=6).
-  for(const [center,on]of old.V)if(on.length>=10&&on.length<=16&&on.length%2===0){
+  // Coarse frontier certificate in verify-stacked-frontier-coarse.mjs (m<=8).
+  for(const [center,on]of old.V)if(on.length>=10&&on.length<=20&&on.length%2===0){
     const boundary=on.map(i=>T[i].filter(v=>v!==center));
     const fill=stackedFill(boundary);
     if(!fill)continue;

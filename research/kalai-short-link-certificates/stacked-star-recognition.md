@@ -164,3 +164,134 @@ embedding. This is a proposed exact algorithm, not an
 assertion that its closure is small or that it will be
 positive. For k=7 the current explicit enumeration only
 sampled a few of 434 link types, not the entire range.
+
+## Executed frontier reduction: eight stacking operations
+
+The detailed prototype verify-stacked-frontier-states.mjs
+stores all the frontier geometry and relative boundary vectors
+listed above. Gluing a trio of rooted pieces merges their three
+inside ports in a triangle, leaving one outer port per piece.
+There are 216 face-bijection choices. In addition to rejecting
+a closed internal 2-chain, one may temporarily include the three
+unused port faces and reject a dependence then, since each is
+a genuine triangle in the candidate subset. At size four this
+reduced the number of new detailed states from 1,709 to 647;
+there were 804 distinct detailed states cumulatively and
+none of the admissible rooted states with zero relative boundary
+space was obtained from a nonzero child space.
+
+There is a cheaper final test than assembling four branches
+through a K4 all at once. The canonical stacked filling ball
+has a dual tree, and a vertex's occurrences in this tree are
+connected by the stacking construction. Re-rooting at any leaf
+therefore gives one one-level triangular block, and its
+complement as a rooted triangular piece. Gluing those two
+pieces along all three ports recovers the whole link dual.
+A link made by k>=1 stackings has a complementary piece of
+rooted size k in this decomposition. The detailed two-piece
+test ran through size five (5,575 distinct states, no admissible
+closed root without a common corner).
+
+### The two frontier invariants
+
+Write A for the graph on the active vertices with all the
+available edge rows. The three port triangles have linearly
+independent boundaries P0,P1,P2 in Z1(A). After eliminating
+private edge rows write W for the span of relative boundaries
+from internal triangles, without including those ports in the
+domain. In every retained state there is the identity
+
+    W direct-sum span(P0,P1,P2) = Z1(A).             (saturation)
+
+Also, for every admissible merge of three retained states,
+W_parent=0 implies W_child=0 for all three children (no thaw).
+Here is an exact test of both properties using only the
+active edge graph and ordered port triangles; neither
+property is assumed of a new state in advance. Under child
+saturation use the full cycle-space basis Z1(A_i) instead of
+tracking W_i and the three separate port vectors. Map these
+through the face-induced vertex identifications into the
+merged edge graph. The columns represent independent
+relative chains in each child, including its ports. Three
+linearly independent dependencies are forced by the three
+duplicated port triangles in the direct sum. Any further
+kernel gives a closed 2-chain after those duplicate triangle
+columns have been accounted for: reject it. Since all
+children had no closed 2-chain, no nonzero relative chain
+is silently collapsed in representing the child cycle space.
+
+The united image is exactly the space of merged boundaries
+supported on the merged active edge graph, before forgetting
+newly private rows. Extra private rows of a child could not
+be canceled by another child, since those rows have at
+least one private endpoint. Now take the cycle basis on
+the new frontier graph and check that each of those vectors
+lies in the united image. This tests saturation, not just its
+dimension. If it passes, zero W is equivalent to cycle-space
+dimension three, so the no-thaw condition tests directly.
+The relaxations (not storing internal non-port triangles and
+not imposing every ambient embedding condition) only admit
+additional candidate states. Conversely, the required port
+face identifications are mandatory in an actual realization;
+any further coincidence of edge rows in the actual simplicial
+complex can only add closed 2-chains, not cancel one of these
+certificates. A forbidden new coincidence of triangle
+columns would change the intended induced adjacency.
+
+The optimized coarse program uses only
+finite GF(2) elimination and explicit permutations. Its
+optional orbit mode identifies states up to permuting the
+three ports, while using every distinct port ordering when
+performing a merger. Sorting the three child root sizes
+(and representatives in a tie) loses no merger: permuting
+children simultaneously renames their port indices and the
+three parent ports. Running
+STACK_COARSE_CERTIFICATE=1 node verify-stacked-frontier-coarse.mjs
+through size eight checks cumulative ordered-state counts
+1,4,10,22,39,195,880,2805,8510, with neither invariant
+violated. The last count represents 1,522 port orbits.
+The four-port geometry of the base tetrahedron is not
+itself an assumption about the whole ambient sphere.
+
+### Why these checks imply star recognition
+
+In a final two-piece gluing, the leaf is the full star of a
+degree-three edge. Its frontier graph is K4 or K5, and its
+relative boundary space plus the three ports spans that
+complete graph's cycle space (the four normalized one-level
+states above check this directly). Therefore the complementary
+piece must have W=0. Indeed any nonzero relative 2-chain of
+that piece has a boundary wholly on its frontier, which
+maps into the leaf's complete graph after attachment because
+every one of its vertices belongs to a matched port. Its
+boundary has a filling by the leaf's internal 2-faces and
+the three identified ports. Adding this filling produces a
+nonzero closed chain: it cannot cancel the complementary
+piece's internal triangles. This contradicts connected
+exterior in a homology 3-sphere.
+
+By no thaw, every descendant of the complementary piece also
+has W=0. Starting at a tetrahedron, the 216 mergers with
+three zero-state K4 interfaces give only one zero-state
+parent interface, again the base K4 with three ports through
+its common corner. For each surviving merger the three
+distinguished child corners are identified with that common
+corner (checked separately in the coarse program). This
+induction establishes an actual common corner throughout the
+complementary piece, not just a port or homology type. Its
+K4 frontier then attaches only to the homogeneous leaf
+(K5 has five distinct frontier vertices, all lying on ports),
+and their common port vertices agree. Hence every admissible
+realization has the star apex. This upgrades the independent
+size-six explicit enumeration to a size-eight recognition
+certificate; the reduction script now admits these stars
+with up to twenty tetrahedra, and a nested forty-tet
+suspension exercises the twenty-tet star branch twice.
+
+The state computation has not reached all-size closure. In
+particular 1,007 new port orbits occurred at size eight. A
+smaller attempted relaxation to just the four early
+port-overlap patterns with minimal boundary edges is
+not closed: it admits false transitions failing saturation
+or no thaw. This confirms that active chords, or a rigorous
+substitute for their constraints, cannot just be dropped.
