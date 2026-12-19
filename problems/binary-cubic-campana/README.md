@@ -1,14 +1,20 @@
-# binary-cubic-campana
+# Log Manin Conjecture with Power-Saving Error Term for Non-Split Binary Cubic Campana Orbifolds
 
-- **Value / Category**: Table 2 `[62] Manin 予想` (Value 62) — Log Manin Conjecture with Power-Saving Error Term and Exact Positivity Criterion for Non-Split Binary Cubic Campana Orbifolds $(\mathbb{P}^1_{\mathbb{Q}}, \frac{1}{2}\mathcal{V}(F))$ (Pieropan–Smeets–Tanimoto–Várilly-Alvarado 2021 Conjecture 1.1; Moerman `arXiv:2512.07654` Conjecture 1.2).
-- **Target Theorems** (`TruthMines/BinaryCubicCampana/`):
-  1. `power_saving` & `asymptotic`: For every separable integer binary cubic form $F(X, Y) \in \mathbb{Z}[X, Y]$ ($\operatorname{disc}(F) \ne 0$), $N_F(B) = C_F B^{1/2} + O_F(B^{1/2 - \delta})$ with $\delta > 0$.
-  2. `constant_pos_iff` & `constant_pos_of_monic`: $C_F > 0 \iff \exists (x, y) \in \mathbb{Z}^2_{\text{prim}},\; F(x, y) \ne 0 \land \operatorname{Full}\;2\;|F(x, y)|$ (in particular $C_F > 0$ unconditionally for every monic separable — including every monic irreducible $S_3$ or $C_3$ — binary cubic form).
-- **Status (`w-a717`, 2026-12-18T23:40Z)**:
-  - External & internal prior-art audit complete (`0` overlaps; `SquarefulTriples`/`DihedralPoints`/`SphericalPoints` only treat split $[0,1,\infty]$; Streeter 2021 & Pohl 2026 only treat toric degree-2 quadratics; Barreto–Price `hexagon:2612.02325v1` only treats empty boundary $m=1$).
-  - Exact multiplicity $m_g = |\mu_2(K_g)| \in \{2, 4, 8\}$, $\det(M_\alpha) = -N_{K_g/\mathbb{Q}}(\alpha)$, anisotropic 3D/2D field Minkowski descent $\|\alpha\|_\infty \le C_F d$, and degree-12 homogeneous Belyi pullback verified symbolically and numerically across $S_3$, $C_3$, `(1+2)`, and `(1+1+1)`.
-  - Branch `binary-cubic-campana`:
-    - `Model.lean` (423 lines): compiled `0 errors, 0 sorry`.
-    - `TernaryConic.lean`: basepoint-free stereographic conic reflection, `exists_small_isotropic`, `exists_coprime_paramRaw`, and `paramRaw_collinear_iff` finalizing.
-    - `BelyiTail.lean`: homogeneous Belyi pullback + `Campana.radical_saving` + `AbcCounting.signed_count` tail bound in progress.
-    - Next: finish `TernaryConic.lean`, `BelyiTail.lean`, `CubicDescent.lean`, `QuarticStratum.lean`, `Asymptotic.lean`, `README.md`, pass all Ready gates, and open Ready PR.
+Status: open
+
+## Problem Statement
+
+Prove the Log Manin Conjecture with explicit power-saving error term and exact positivity criterion for Campana points on non-split binary cubic orbifolds `(P^1_Q, (1/2) V(F))` across **all** separable integer binary cubic forms `F(X, Y) in Z[X, Y]` (`disc(F) != 0`), directly advancing `open-problems.md` Table 2 `[62] Manin Conjecture` (Value 62; Pieropan-Smeets-Tanimoto-Varilly-Alvarado, Proc. LMS 123 (2021), Conjecture 1.1; Moerman `arXiv:2512.07654`, Conjecture 1.2):
+
+1. `power_saving` & `asymptotic`: `N_F(B) = C_F * sqrt(B) + O_F(B^{1/2 - delta})` with `delta > 0`.
+2. `constant_pos_iff` & `constant_pos_of_monic`: `0 < C_F <-> exists (x, y) in Z^2_prim, F(x, y) != 0 /\ Campana.Full 2 |F(x, y)|` (in particular `0 < C_F` unconditionally whenever `|F.c3| = 1`, covering every monic separable and every monic irreducible `S_3` or `C_3` binary cubic form).
+
+## Progress (`w-a717`, Lean 4)
+
+- External & internal prior-art checks complete (`0` overlaps: `SquarefulTriples`, `DihedralPoints`, `SphericalPoints` only treat split `[0, 1, inf]`; Streeter 2021 & Pohl 2026 only treat toric degree-2 quadratics; Barreto-Price `hexagon:2612.02325v1` only treats ordinary rational points `m = 1`; `plane-cubic-campana-manin` `#845` treats smooth plane cubics in `P^2`; `rank-one-wonderful-campana` treats `PGL_2` quadric in `P^3`).
+- Pure Lean 4 modules built (`0 sorry`, `0 native_decide`, standard 3 axioms only) on `fork/binary-cubic-campana`:
+  - `TruthMines/BinaryCubicCampana/Model.lean` (`Lean` built): `BinaryCubic`, `SL2Z`, `campanaPoints`, `positiveCampana`, `resRoot`, `stratum`.
+  - `TruthMines/BinaryCubicCampana/TernaryConic.lean` (`Lean` built): Cassels `3D` isotropic seed bound, basepoint-free stereographic conic parameterization, `2`-to-`1` antipodal fibers.
+  - `TruthMines/BinaryCubicCampana/BelyiTail.lean` (`Lean` built): homogeneous Belyi pullback + uniform polynomial `abc` tail bound `O_{F, eps}(B^{1/2 + eps} / sqrt(D))`.
+  - `TruthMines/BinaryCubicCampana/CubicAlgebra.lean` (`Lean` built): `Z[T]/(g(T))`, `conicMat`, complex roots & inverse-Vandermonde bounds, finite `2`-torsion `mu2Finset`, `SqEquiv`.
+  - `QuadDescent.lean` / `CubicDescent.lean` (`Lean` written, splitting into 2 files for low-RSS build), followed by `QuarticStratum.lean` and `Asymptotic.lean`.
