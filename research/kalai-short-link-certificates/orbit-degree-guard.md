@@ -145,17 +145,17 @@ in its entire edge orbit. The finite baseline is connected, so a radius
 of its vertex count removes the distance restriction.
 
 For the earlier eleven-orbit support there is also a complete conclusion
-on a specified set of anchors: none of the **44 length-seven or -eight
+on a specified set of anchors: none of the **291 length-seven through -ten
 circuits induced in the genuine 40-tetrahedron calibration graph** can
 carry nonzero parity in a compatible filling, if its edges are retained.
 Orbit closure of the anchor plus the support exceeds a dual degree bound
-for 38. Two seven-circuit candidates have an exterior double contact
+for 255. Two seven-circuit candidates have an exterior double contact
 (which also excludes the shortest essential seven-cycle when it has no
-chord; a chord itself splits it into shorter null cycles). Two are sums
+chord; a chord itself splits it into shorter null cycles). Four are sums
 of circuits of lengths at most six already in the forced graph. The
-remaining two cannot even be present with their required support:
-the boundary geometry relaxation independently gives DRAT proofs using
-just nine and six of the eleven additional representatives respectively.
+remaining thirty cannot even be present with their required support:
+the boundary geometry relaxation independently gives DRAT proofs. The
+two length-eight cases use nine and six of the eleven representatives.
 There is no radius or deletion bound in this census. Verify enumeration
 and the two terminal formulas with
 `node verify-relative-calibration-anchor-census.mjs`.
