@@ -3605,3 +3605,184 @@ finite certificates above do not settle this K5 system.
 It is the concrete remaining mixed-fourteen obstacle,
 in addition to the pure ordinary K5/K6 and larger
 mixed supports.
+
+## Global reduction of all larger mixed supports
+
+The preceding case-by-case cutoffs can be closed at all
+larger supports. This section uses the same fixed maximum
+pole order and geometry of occupied coarse classes. It does
+not rule out the sourced K5 system isolated above.
+
+First, in any shared coordinate column a nonzero auxiliary
+source has at least three nonzero subclass entries. Indeed
+its entries (including the origin class) sum to zero and
+their coordinate-weighted sum equals the sum of residues in
+its auxiliary depth group, also zero. Subclasses have
+distinct leading coordinate values; two nonzero entries
+cannot have both sums zero. Thus a sourced origin coarse
+class needs at least two ordinary edges; an unsourced coarse
+class also needs at least two edges by the no-singleton
+rule. This applies at any sizes and does not require the
+auxiliary group to have an exclusive opposite column.
+
+In either column, a split of an ordinary depth group
+therefore uses at least two separate sets of three actual
+labels, since each class has at least two edges. With only
+six labels the split has at most three edges in each of
+two classes. An outside two-edge class in particular needs
+four distinct labels by the projected parallel-pair
+argument. This extra count also applies to any separate
+coarse class with no sources, even if it contains the
+coordinate origin.
+
+It follows that any ordinary group with seven or more
+edges has a common coarse class in each column, and thus
+is a complete literal clique, necessarily K5 or K6. Four
+ordinary edges are also impossible: a split would need
+2+2. If both are unsourced it needs eight labels, and if
+one is sourced the other already uses four distinct labels
+disjoint from at least three labels in the sourced class.
+Without a split there is no four-edge clique. For five
+ordinary edges, any split is 3+2, where the three-edge
+component must be outside the origin source class and
+is a literal triangle, and the inside consists of two
+ordinary edges on three labels, hence a literal path.
+This uses all six labels. If the other column has a
+common coarse class, the ordinary labels touch the
+auxiliary source group, forcing them to inherit its
+nonzero leading value in that other column. The outside
+ordinary labels would then give a stronger auxiliary
+pole, because their coordinate depths in the split
+column are lower than the source depth. If the other
+column also splits, its coarse groups respect actual
+connected components, so the two-edge path must be its
+sourced inside class as well. The literal triangle is
+source-free in both columns and gives an ordinary
+three-edge mass resonance incompatible with a generic
+auxiliary rank-one divisor. A nonsplitting ordinary
+five is again not a clique.
+
+Ordinary size three is a literal triangle (there are
+too few edges to split coarse classes). Ordinary size
+six is either a literal K4, or splits in a column into
+two disjoint literal triangles occupying all six
+labels. These reductions permit no ordinary group
+sizes besides 3,6,10,15 over the generic auxiliary
+divisor.
+
+We next control how many different ordinary depth
+groups can coexist. Any two literal cliques in
+different ordinary depth pairs share at most one
+label: in the column where one clique is at higher
+depth, its coarse class contains at most one of the
+distinct lower-depth subclasses used by the other.
+If one ordinary group is a split six, its two
+triangles partition the six labels. Any third
+ordinary triangle or bigger clique from a different
+depth group would share at most one with each, which
+leaves at most two vertices. Thus a split six cannot
+coexist with any other ordinary group. Two literal
+K4s cannot coexist either (already need at least
+seven labels), and any smaller ordinary clique
+coexisting with K4 must contain its two external
+labels; at most one different triangle can do so,
+since otherwise two triangles would share that pair.
+Finally three literal ordinary triangles on six
+labels with distinct depth pairs and intersections
+at most one would have to have pairwise intersections
+of size one at three distinct labels. The z
+valuations of the three edges joining those shared
+labels are the three distinct z depths of those
+triangles (distinct ordinary depth pairs have
+distinct z depths). This contradicts the
+ultrametric inequality that the least of three
+difference valuations occurs at least twice.
+
+If an ordinary group is K5, there is at most one
+label off it. In the column where a different
+depth group is at higher depth, each coarse class
+can contain at most one K5 label. Any edge of the
+other group must therefore meet the one external
+label, and there can be at most one edge, already
+excluded. For K6 this is immediate. Thus an
+ordinary large clique cannot have another ordinary
+group. As shown in the fourteen-edge section,
+in a mixed pole K6 violates centre of mass,
+and K5 meets just one adjacent auxiliary group,
+which needs at least four labels (every far ordinary
+vertex in the shared column is auxiliary). There
+can be no other aux group disconnected from it:
+any isolated aux group needs at least four labels,
+disjoint from that adjacent group. Nor can K5 have
+a second adjacent group, by the height gap. The
+only possibilities are therefore K5 with four,
+five, or six auxiliary labels. With five aux the
+K5 has at least four in one leading class of the
+exclusive aux column, so all five must be in
+that class (an additional singleton cannot
+balance). With six aux the K5 has all its five
+labels auxiliary in the same exclusive leading
+class, so again every aux label is in that class.
+In either case the exclusive aux leading value
+is common. There is a nonzero origin source in
+the shared column, so K5 includes an origin
+label that is not auxiliary. This immediately
+excludes six auxiliaries. It also excludes five:
+the K5's origin plus the five auxiliaries use
+all six labels and have the same nonzero leading
+value in the exclusive aux coordinate, violating
+centre of mass. Only the earlier sourced K5 with
+four auxiliaries survives.
+
+Without K5/K6, there are at most nine ordinary
+edges, attained only by a literal K4 and one
+triangle with one shared label. Since there are
+at most six aux labels, any mixed support of
+size at least fifteen would have exactly nine
+ordinary and six auxiliary edges. Its ordinary
+graph is the connected union just described,
+spanning every label, all auxiliary. If two
+aux labels belong to different auxiliary depth
+pairs, their two coordinate depths are
+oppositely ordered (their sum is -gamma). Their
+mutual edge then has the two strictly smaller
+coordinate depths, with sum less than -gamma;
+it cannot be a strongest ordinary edge. Thus
+the connectivity forces all six auxiliary labels
+to have one common depth pair (alpha,beta).
+In these units every ordinary coordinate
+difference has depth at least its auxiliary
+coordinate depth. Write the ordinary K4 and
+triangle depth pairs (a,b) and (c,d), and
+interchange columns to assume a<c, b>d.
+The triangle must have a neighbouring auxiliary
+group or else it gives its source-free
+three-edge resonance, incompatible with the
+generic auxiliary mass divisor. Since
+c>a>=alpha it must share d=beta. Its z leading
+value Z is common. The K4's w leading value W
+is common because b>d=beta. If a>alpha then
+all K4 points have common z leading value Z
+too, inherited from the shared label, contrary
+to centre of mass of all six. Otherwise
+a=alpha, and the K4 and triangle still have,
+respectively, common w leading W and common
+z leading Z, with shared label (Z,W). Both Z,W
+are nonzero. Their auxiliary product sum can
+be written
+
+    W*sum_K4(m_i*z_i) + Z*sum_triangle(m_i*w_i) - m_X*Z*W.
+
+Using both leading centres of mass, the first
+two terms are minus Z*W times the mass of the
+triangle outside K4 and of K4 outside the
+triangle. The result is minus Z*W times the
+positive total mass, contradiction.
+
+In particular over a generic auxiliary-only rank-one
+vertical divisor, every possible required partner is
+now in exactly one of these three unresolved models:
+pure ordinary K5, pure ordinary K6, or the sourced
+K5 with four auxiliary far labels. This does not
+rule out a vertical divisor lacking a purely auxiliary
+pole, or smaller-dimensional mass exceptions.
