@@ -33,7 +33,7 @@ const check = function dirtyCycleModes(facets, targetH2Zero=false){
     };
     for(const [i,A] of allowed.entries())for(const j of A)if(j)add(L[i],j);
     for(const {pairs,tag}of short)add(pairs,pairs.indexOf(tag)+1);
-    const reject=new Map();
+    const reject=new Map(), canMove=new Set();
     for(const [v,adj]of maps) {
       const disc=new Map(); let time=0; const bridges=new Set();
       function dfs(x,p) {
@@ -45,10 +45,12 @@ const check = function dirtyCycleModes(facets, targetH2Zero=false){
         return low;
       }
       for(const x of adj.keys())if(!disc.has(x))dfs(x,null);
+      if([...adj.values()].reduce((n,a)=>n+a.size,0)>2*bridges.size)canMove.add(v);
       reject.set(v,bridges);
     }
     return (es,j)=>{
       const vs=[...new Set(es.flatMap(e=>e.split(',')))];
+      if(vs.some(v=>!canMove.has(v)))return true;
       return (j===4?vs:es[j-1].split(',')).some(v=>
         reject.get(v)?.has(key(vs.filter(u=>u!==v).map(Number))));
     };

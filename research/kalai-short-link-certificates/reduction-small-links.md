@@ -1,0 +1,17 @@
+# Safe small-link reductions for a marked dual graph
+
+We work with an identified graph, asking if its identification is induced by a simplicial isomorphism; this is stronger than the two realizations merely being isomorphic. A counterexample below means a counterexample to the marked property.
+
+## Degree four vertices
+
+Any clique of four in the dual graph consists of all tetrahedra in the star of one degree-four vertex. Indeed let A,B be two of the tetrahedra and D=A intersect B, a triangle. A third tetrahedron C outside A union B shares three vertices with each of A and B. The presence of a vertex outside their union forces these shared triples to be the same, namely D. This contradicts two tetrahedra per ridge. All four therefore lie in the same five-element union. They omit four different vertices, so their common point has link containing the whole boundary of the tetrahedron on the four omitted vertices. In a connected closed vertex link that boundary is the whole link (it is already closed across every edge). There are no more incident tetrahedra.
+
+Unless the sphere is already the five-tetrahedron boundary of a 4-simplex, the four external ports thus obtained go to distinct tetrahedra. If one outside tetrahedron touched two ports, it would contain the union of two distinct boundary triangles, and hence would be the whole central replacement tetrahedron: together with the four original tetrahedra it would form the entire connected closed 4-simplex boundary.
+
+Thus a given isomorphism of dual graphs can contract its identified dual K4 in both realizations. Any simplicial isomorphism lifting the contracted identification extends across the same stellar subdivision. A minimal counterexample to the marked problem contains no dual K4. This reduction by itself is not a theorem about the existence of a degree-four vertex; the hard cases can have no such vertex.
+
+## Degree three edges and the remaining port problem
+
+An induced triangle in a facet-ridge graph of a closed combinatorial 3-manifold is the link of an edge uv, say with transverse vertices a,b,c. The 3-to-2 bistellar move is legal if abc is absent. Suppose H_2(K; F_2)=0 and all dual 4-edge cuts are trivial (have one side a single facet), and there is no dual K4. If abc were present, the four triangles of the boundary of uabc would be a closed mod-two 2-chain. Exactness turns it into a dual cut consisting of exactly their four dual edges. Triviality of this cut would make uabc an actual tetrahedron, adjacent across its three triangles containing u to the three tetrahedra on uv. That gives a dual K4, a contradiction. Thus in this graph class the 3-to-2 move is legal in each mod-two homology sphere realization.
+
+The adjacency map after the move is generally not furnished by this argument. At each of the three original tetrahedra the two outside ports must be split, one in each of the two new groups; a simultaneous switch of all three pairs represents the same split. An external path of length two or three between facets of the original link triangle whose union with the direct edge is an induced cycle fixes the relative match of the two used ports: the short cycle is an edge link, and the primal edge in both ports cannot lie in their intersection if opposite apices u,v were used. If these constraints connect the three original tetrahedra, the same 3+3 split is forced for both realizations and the move preserves the marked dual graph. There is no general argument here that enough such paths exist.
