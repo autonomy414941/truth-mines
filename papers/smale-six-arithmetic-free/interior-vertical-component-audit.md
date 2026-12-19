@@ -1980,3 +1980,63 @@ failure is enough. This proves only the single-w-class K4
 subcase of mixed ten. Multiple w leading classes among
 four auxiliary labels, splits of ordinary coarse classes,
 and multi-group paths remain.
+
+### All two-group mixed-ten supports
+
+The only possible two-group counts are (4,6), (5,5), (6,4),
+(7,3), and (8,2), since ordinary size two and over six
+auxiliary labels are impossible. In the exclusive ordinary
+column, at least two edges occur in each occupied coarse
+class; a two-edge coarse class takes four labels, and a
+class of three edges requires at least three labels, or
+at least four for four through six edges. Thus for 4,5,7,8
+edges this column cannot split on six labels. The ordinary
+and auxiliary labels overlap by their counts; hence as
+before they share a nonzero exclusive-coordinate leading
+value and all ordinary labels lie in the origin's shared
+coarse class. Their clique cannot have 4,5,7,8 edges.
+
+For (6,4), if the exclusive ordinary w column is connected
+at coarse level, this gives a literal K4 with at least three
+far z auxiliary vertices in one auxiliary w leading class.
+An auxiliary split can only be 2+2 (each class needs two)
+and is incompatible with this count. The one-class case
+is the four-auxiliary certificate above.
+
+If the exclusive ordinary w column is not in one coarse
+class, the only edge partition is two disjoint literal
+triangles, exhausting six labels; a 2+4 split requires at
+least eight. In any triangle meeting an auxiliary label,
+every ordinary z label lies in the origin coarse class and
+at least two are far, so it meets two or more auxiliary labels.
+Both triangles must meet the auxiliary labels, since one
+triangle has only three literal labels. There are four
+auxiliary labels, requiring exactly two in each triangle,
+and each triangle's third label is in the origin z row.
+The one-common-W case now contradicts w centre of mass,
+because all six labels have that same nonzero leading value.
+In the two-pair case, both triangles inherit distinct
+auxiliary w values and each has one entire auxiliary pair.
+The z positions of its two far labels have opposite real
+ratio fixed by their positive masses by the pair residual
+sum. In its exclusive column, triangle circulation makes
+the coordinate differences proportional to the residues.
+As before the three cyclic inverse-distance residues have
+cubes proportional to squared edge masses divided by
+directed z differences. The signed cube-root rays and
+sum zero give the magnitude equation
+
+    (m_O^2 m_A^2/m_B)^(1/3)
+      + (m_O^2 m_B^2/m_A)^(1/3)
+      = (m_A^2 m_B^2/(m_A+m_B))^(1/3),
+
+or m_O=(m_A*m_B)^(3/2)/(m_A+m_B)^2.
+This is not an identity on the auxiliary rank-one divisor:
+some constituent of its four nonempty cells is not one
+of O,A,B, and can be adjusted locally so those three masses
+vary independently. This proof does not require the triangles'
+far rows to be disjoint or a sign assertion for their shared
+column force defects. Hence all two-group mixed-ten partners
+are excluded over an auxiliary mass divisor. Three or more
+groups at ten, larger mixed supports, and ordinary K5/K6
+remain unresolved.
