@@ -119,3 +119,27 @@ node verify-icosahedral-voltage-benchmark.mjs --emit > /tmp/icosahedral-960.txt
 node verify-edge-link-word-peel.mjs /tmp/icosahedral-960.txt
 python3 verify-edge-link-word-peel.py /tmp/icosahedral-960.txt
 ```
+
+### A nearby benchmark that also survives edge-word pruning
+
+Adding `--hard` applies a fourth equivariant move, now a legal
+3-to-2 orbit, to the 960-tetrahedron sphere. Each epicycle of
+three old tetrahedra has its vertices in three distinct facet
+orbits, its opposite triangle is absent, and the new triangle
+orbit has 120 members; thus the lifted supports are disjoint
+and the constituent moves preserve the sphere. The resulting
+sphere has 840 tetrahedra and seven facet orbits.
+
+The older arbitrary-target marked test ends at rank **361**.
+The edge-link word verifier leaves **1680** face domains ambiguous
+from its first round and makes no individual-mode deletion.
+Nevertheless the orbit-constant search again proves uniqueness
+within its scope (147,456 quotient choices before pruning).
+The arbitrary-target case for this new sphere remains unresolved.
+
+```sh
+node verify-icosahedral-voltage-benchmark.mjs --hard
+node verify-icosahedral-voltage-benchmark.mjs --emit --hard > /tmp/icosahedral-840.txt
+node verify-marked-pachner-reduction.mjs /tmp/icosahedral-840.txt --arbitrary-target
+node verify-edge-link-word-peel.mjs /tmp/icosahedral-840.txt
+```

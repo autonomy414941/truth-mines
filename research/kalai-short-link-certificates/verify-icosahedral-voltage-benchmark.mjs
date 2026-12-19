@@ -137,11 +137,15 @@ assert.equal(R.length,5);assert.equal(spread(R,A).X.size,600);
 for(const f of ['0,72,76','0,72,88','72,76,80']){
  const q=orbitMoves(R,A).find(m=>m.sign===1&&m.k===f);assert(q);R=q.next;
 }
-const Z=spread(R,A);assert.equal(Z.T.length,960);
+const hard=process.argv.includes('--hard');
+if(hard){
+ const q=orbitMoves(R,A).find(m=>m.sign===-1&&m.k==='15,81');assert(q);R=q.next;
+}
+const Z=spread(R,A);assert.equal(Z.T.length,hard?840:960);
 if(process.argv.includes('--emit'))for(const t of Z.T)console.log(t.join(' '));
 else {
  const y=solveEquiv({A},R);
- assert.equal(y.prod,49152);
+ assert.equal(y.prod,hard?147456:49152);
  assert(!y.cap&&y.c.complete===1&&y.c.good===1&&y.c.nonid===0);
  console.log({facets:Z.T.length, quotientFacets:R.length, ...y.c});
 }
