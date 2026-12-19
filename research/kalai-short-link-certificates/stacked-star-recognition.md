@@ -453,3 +453,31 @@ present in the minimal chart, so the 7-versus-3 obstruction still
 applies. This routes any further same-full-dual attempt toward changing
 the central cone's internal face maps, not merely altering its
 surrounding rings.
+
+### The full 85-vertex dual graph is rigid, even against arbitrary targets
+
+The same witness is nevertheless reconstructed by the one-sided short-link
+and all-edge taint argument from `reduction-small-links.md`. This uses
+(H_2(-;\mathbb F_2)=0) for the **source sphere only**, not for its
+possible target. The JavaScript marked checker reduces the dirty domain
+to rank zero without any graph split or Pachner reduction. The
+independent Python checker starts with dirty rank one, removes 58
+modes, and reaches rank zero. Thus the example cannot be made into a
+Kalai counterexample merely by choosing a different realization of
+its entire dual graph, even when the target is not assumed orientable
+or homology-zero. This supersedes the narrower approach via the
+explicit exterior chart and homology-zero central-patch enumeration.
+
+To reproduce both checks from the generated tetrahedron list:
+
+```sh
+python3 - <<'PY'
+import runpy
+s = runpy.run_path("verify-stacked-sphere-counterexample.py")
+with open("/tmp/stacked-sphere-witness-tets.txt", "w") as out:
+    for t in s["X"]:
+        print(*t, file=out)
+PY
+node verify-marked-pachner-reduction.mjs /tmp/stacked-sphere-witness-tets.txt --arbitrary-target
+python3 verify-taint-peel.py /tmp/stacked-sphere-witness-tets.txt
+```
