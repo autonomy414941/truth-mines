@@ -92,3 +92,25 @@ sign. The two-exterior atlas gives 225 direct first-digit exclusions,
 40 degree-three fallbacks and 10 H1 simple-alias fallbacks. These
 calculations leave only the charts with at least three of b,c,d,e
 exterior. They are not a complete mask-2207 exclusion.
+
+### Remaining inward-anchor cases
+Three other exterior low witnesses: when b is exterior none of
+the three residue projections has a layout with nonzero normalized
+labels and K. In the remaining c,d,e exterior chart the degree-174
+projection is reconstructed over its residue fields, including the
+separate degree-seven fiber. There are 39 direct rejections and
+three singular outputs from the single outer layout d=1,e=u=r=7
+(after lifting c=1). Its root at 7 is simple (derivative 7) and the
+actual alias therefore forces the nonzero normalized H1 quadratic
+2(d-e)^2, a contradiction.
+
+All four other low witnesses exterior: normalize b=1 and use
+q0=q1=0 from the inward a condition. q1=0 fixes q2 linearly from
+d,e. The d,e root equations have a degree-102 projection, with
+d=1 and e=1 checked separately. The c cubic and reflected affine
+u,r equation then give a single layout b=c=e=u=r=1,d=16,K=2.
+The root at 1 is simple (the sole alias partition), so the same
+quadratic H1 coefficient is nonzero. This closes the full inward
+a branch in the author's cover.
+
+Still open: a exterior with three or four of b,c,d,e exterior.
