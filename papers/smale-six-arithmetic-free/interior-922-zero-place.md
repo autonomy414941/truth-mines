@@ -84,3 +84,31 @@ lim BP^2=a^2-(a^2-ell^2)/k != 0.
 These conditions do not yet give a contradiction:
 one still needs a second place or higher force
 identity on the two common-satellite branches.
+
+## Next pole-order constraints for unequal lengths
+
+For ell!=a write lambda=(a^2-ell^2)/k, the nonzero
+P pole coefficient in its divergent column.
+Each nonzero delta_i=a_i^2-b_i^2 satellite also has
+one pole column with coefficient delta_i in this hub
+gauge; use delta_P=lambda. The uncentred moment about
+A remains bounded, so divergent mass-weighted sums
+in both columns cannot occur (centred inertia
+subtracts their product).
+
+Put H_i=k^3*(r_Ai^(-3)-1/M)
++(k-1)^3*(r_Bi^(-3)-1/M), with the signed opposite
+radius limit at P established above. The next
+d^(-1) horizontal and vertical hub balances,
+eliminating the first corrections of Q as in the
+5911 note, require sum m_i*delta_i*H_i=0
+and sum s_i*m_i*delta_i*H_i=0, where s_i
+distinguishes its pole column (the factor i in
+Cartesian y is common). Thus the weighted H sum
+in each column group separately is zero. If the
+two satellites use opposite columns, P must
+cancel the mass pole coefficient of the satellite
+sharing its column exactly. The two H values
+in that pair then agree, and the other satellite
+must have H=0. These are necessary restrictions;
+they do not yet contradict the other places.
