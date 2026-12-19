@@ -876,3 +876,72 @@ branch directly and replaces its independently variable
 four-bar radii by just one positive ratio after scale.
 It does not yet eliminate the resulting parallelogram
 motion with both attached pendants.
+
+## No distance can vanish at a pole of either hub diagonal
+
+At an AB pole choose the phases S=(1,0), T=(0,1)
+after dividing by d. The O(d) result applies to all
+coordinates. The parallelogram identities give
+AT^2=BS^2=Y and BT^2=AS^2=X, with X≠Y. Put V=AP^2,
+L=QS^2; we already know V≠X and L≠Y, and also L≠X
+by the affine bar identity and kappa≠0.
+
+First SP cannot vanish there. It is the only possibly
+singular force in the S row (ST diverges), so SP→0
+would force P/d to have the same limit (1,0) as S/d.
+Fixed AP then gives w_P~V/d, whereas w_S~X/d,
+so the w difference has exact order 1/d. If a distance
+r tends to zero with one coordinate difference of exact
+order 1/d, its other force component has order d/r
+because the other difference has order d*r^2. Such
+a force exceeds O(d), impossible in the S row. By
+reflection, AQ cannot vanish at an ST pole, and every
+AB pole is also an ST pole.
+
+Likewise BQ cannot vanish. It is the sole possibly
+singular link at B, since BP does not vanish there.
+Thus BQ→0 would force Q/d→(1,1); from SQ fixed,
+z_Q-z_S~L/d and therefore z_Q-d~(L-Y)/d.
+Again the opposite force component would exceed O(d).
+Reflect to exclude TP at the same poles. BP and TQ
+were already excluded at AB and ST poles respectively.
+
+It remains to consider PQ. If PQ vanishes, at P all
+other force terms are O(d), so the scaled P and Q
+coordinates must have the same limit. The AP and SQ
+bars then force their common scaled position to be
+(u,0) for a finite u: AP gives p_z*p_w=0 and SQ
+gives (q_z-1)*q_w=0. If u is zero, fixed SQ yields
+w_Q~(X-L)/d, with nonzero coefficient. To avoid
+a force exceeding O(d), w_P-w_Q cannot have exact
+order 1/d or any larger magnitude (the z force would
+be larger); more directly the two force bounds and
+the metric imply each difference is O(d*r^3) and
+also its reciprocal comparison from the other row,
+so each nonzero difference has magnitude at least
+a constant times 1/(d*r) as a valuation inequality.
+Hence w_P~w_Q, and fixed AP forces a nonzero limit
+z_P/d, contradiction. If u=1, similarly w_P~V/d
+and w_Q~w_P, otherwise a force exceeds O(d).
+But then SQ fixed cannot hold: w_Q-w_S~(V-X)/d
+while z_Q-z_S=o(d), making the squared metric tend
+to zero.
+
+For u distinct from 0 and 1, both P and Q have
+diverging distances to B and T, while their scaled
+w coordinates are zero. At A and T, the only
+order-d w forces are their mutual forces (the fixed
+A-P and S-Q bars do not change this). Divide the A
+and T w equations by d and eliminate the shared
+positive inverse cube. The centre has w/d=(m_B+m_T)/M,
+giving
+    m_A*m_B = m_T*(m_S+m_P+m_Q).
+Likewise the S and B w equations have only their
+mutual leading term (SP,AQ do not vanish, with zero
+scaled w differences to S or A), giving
+    m_S*m_T = m_B*(m_A+m_P+m_Q).
+Multiplying and cancelling positive m_B*m_T gives
+m_A*m_S=(m_S+m_P+m_Q)*(m_A+m_P+m_Q), impossible.
+This excludes PQ in the last case. Thus not one of
+the fifteen distances has a zero at a pole of AB,
+and the reflected assertion holds at poles of ST.
