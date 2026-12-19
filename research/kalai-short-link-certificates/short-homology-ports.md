@@ -250,3 +250,36 @@ every grid size in the family.
 ```sh
 node verify-relative-six-cap.mjs
 ```
+
+## A prime-scaffold survivor of the edge-only test
+
+The stored 40-node fixture has a verified port rotation. If one tests
+joint boundary-edge carriers and cohomology without testing boundary
+**vertex** carrier degrees, precisely one route family survives, but
+all three nonzero cohomology classes are possible. Thus uniqueness of
+the routes alone, in higher quotient rank, does not force the meridian.
+
+This graph is not realizable. The routes force boundary vertex 1 into
+node 14 and all four neighbors 7, 13, 17 and 19. These assignments
+follow directly from the routes for boundary edges (1,5), (1,6), (1,3).
+However node 14 has no boundary port, and must have exactly three
+neighbors in the carrier of a known vertex. In general the tetrahedron
+on a boundary vertex yields one triangle in its link disk; its degree
+in the induced carrier is three minus the number of port triangles
+containing that vertex. Thus the degree is forced by the marked graph,
+not by an unproved chart choice.
+
+The updated test propagates these degree equations and carrier
+connectivity from labels forced by each completed edge-route family.
+The fixture is rejected, and the 628 cases are again independently
+rejected (620 without a route family passing the vertex checks and
+eight by rank zero). Both genuine positive calibrations and the
+six-cut regression give the same nonzero boundary classes as before.
+Separately, two larger necessary-condition CNFs for this same
+40-node fixture, based on corner charts and global boundary routes
+respectively, were independently DRAT-verified UNSAT. The inexpensive
+regression relies only on the standalone graph test.
+
+```sh
+node verify-relative-star-degree.mjs
+```

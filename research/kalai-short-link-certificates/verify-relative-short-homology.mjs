@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { graph,moves,init,synth } from './verify-relative-cone-sat.mjs';
 import {T,props} from './verify-solid-torus-rotation-calibration.mjs';
 function pgraph(F,n){const L=Array.from({length:n},()=>[]),B=Array.from({length:n},()=>[]);for(const [key,Q]of F){if(Q.length===2){const [a,b]=Q.map(x=>x[0]);L[a].push(b);L[b].push(a);}else{B[Q[0][0]].push(key);}}return {L,B};}
-function solve(P) {
+function solve(P,{starDegree=true,fast=false,pathCap=4000,cspCap=15000}={}) {
   let truncated=false;
   const n=P.L.length,E=new Map();
   const reachable=new Set([0]); for(const u of reachable)for(const v of P.L[u])reachable.add(v);
@@ -14,11 +14,13 @@ const bit=(u,v)=>1n<<BigInt(E.get(k([u,v]))), basis=[];
 function red(x,ins=false){let free=0n;while(x){const j=x.toString(2).length-1;if(!basis[j]){if(ins){basis[j]=x;return x;}const b=1n<<BigInt(j);free^=b;x^=b;}else x^=basis[j];}return free;}
 const cnt=Array(8).fill(0);
 for(let s=0;s<n;s++)(function run(path,mask){const u=path.at(-1);if(path.length>=3&&P.L[u].includes(s)){if(path[1]<u){cnt[path.length]++;if(path.length<=6||P.L.some((qq,x)=>!path.includes(x)&&qq.filter(v=>path.includes(v)).length>=2))red(mask^bit(u,s),true);}return;}if(path.length===7)return;for(const v of P.L[u])if(v>s&&!path.includes(v)&&!path.slice(1,-1).some(w=>P.L[w].includes(v)))run([...path,v],mask^bit(u,v));})([s],0n);
+const rank=E.size-n+1-basis.filter(Boolean).length;
+if(fast&&rank===0)return {verdict:'rank-zero',rank};
 const ports=P.B.flatMap((xs,i)=>xs.map(x=>[x,i])).sort(([a],[b])=>a.localeCompare(b));
 function geod(a,b){let q=[a],prev=new Map([[a,null]]);for(let i=0;i<q.length;i++)for(const v of P.L[q[i]])if(!prev.has(v)){q.push(v);prev.set(v,q[i]);}let mask=0n,d=0;for(let v=b;prev.get(v)!==null;v=prev.get(v)){d++;mask^=bit(v,prev.get(v));}return {mask,d};}
 const comparisons=[];
 function label(x,s,t){return red(x^geod(0,s).mask^geod(0,t).mask);}
-function forced(e,s,t){const ok=i=>!P.B[i].length||e.every(x=>P.B[i].some(f=>f.split(',').includes(x)));let v=0,found=0,terms=0,amb=null, paths=[];function dfs(a,mask,path){if(terms>4000){truncated=true;return};terms++;if(a===t){found++;const r=red(mask^geod(s,t).mask);if(r){v++;amb??=path;}paths.push({path, label:label(mask,s,t)});return;}for(const z of P.L[a])if(ok(z)&&!path.includes(z)&&!path.slice(0,-1).some(w=>P.L[w].includes(z)))dfs(z,mask^bit(a,z),[...path,z]);}dfs(s,0n,[s]);return {found,v,terms,amb,paths};}
+function forced(e,s,t){const ok=i=>!P.B[i].length||e.every(x=>P.B[i].some(f=>f.split(',').includes(x)));let v=0,found=0,terms=0,amb=null, paths=[];function dfs(a,mask,path){if(terms>pathCap){truncated=true;return};terms++;if(a===t){found++;const r=red(mask^geod(s,t).mask);if(r){v++;amb??=path;}paths.push({path, label:label(mask,s,t)});return;}for(const z of P.L[a])if(ok(z)&&!path.includes(z)&&!path.slice(0,-1).some(w=>P.L[w].includes(z)))dfs(z,mask^bit(a,z),[...path,z]);}dfs(s,0n,[s]);return {found,v,terms,amb,paths};}
 for(let i=0;i<ports.length;i++)for(let j=0;j<i;j++){const [a,s]=ports[i],[b,t]=ports[j];const e=a.split(',').filter(x=>b.split(',').includes(x));if(e.length!==2)continue;
  comparisons.push({edge:e.join(','),forced:forced(e,s,t)});
 }
@@ -34,7 +36,6 @@ function compatible(i,u,j,v){const a=ev[i],b=ev[j],common=[...new Set([...a,...b
  if(common.length===4)return O.every(t=>P.B[t].length===2&&common.every(x=>P.B[t].some(f=>f.split(',').includes(x))));
  if(fset.has(k(common)))return O.length===1 && P.B[O[0]].includes(k(common));
  return O.length<=1 || O.length===2&&P.L[O[0]].includes(O[1]);}
-const rank=E.size-n+1-basis.filter(Boolean).length;
 let arc=0;
 for(let changed=true;changed;){changed=false;for(let i=0;i<D.length;i++){const d=D[i].filter(u=>D.every((Q,j)=>j===i||Q.some(v=>compatible(i,u,j,v))));if(d.length<D[i].length){arc+=D[i].length-d.length;changed=true;D[i]=d;}}}
 let seen=0,contained=0,classes=new Map();
@@ -63,6 +64,30 @@ function routeClasses(Q){
   const mask=ev[i].reduce((m,x)=>m|1<<Number(x),0), path=new Set(Q[i].path);
   for(let t=0;t<n;t++)if((C[t]&mask)===mask&&!path.has(t))return [];
  }
+ if(starDegree)for(let v=0;v<7;v++){
+  const Y=C.map((m,t)=>(m>>v&1)?1:P.B[t].length||m.toString(2).split('1').length-1===3?0:-1);
+  const D=P.B.map(L=>3-L.filter(f=>f.split(',').includes(String(v))).length);
+  const root=Y.findIndex((a,t)=>a===1&&P.B[t].length);
+  if(root<0)throw Error('missing marked star');
+  for(let changed=true;changed;){
+   changed=false;
+   for(let t=0;t<n;t++)if(Y[t]!==0){
+    const a=P.L[t].filter(u=>Y[u]===1).length,U=P.L[t].filter(u=>Y[u]===-1);
+    if(a>D[t]||a+U.length<D[t]){
+     if(Y[t]===1)return [];
+     Y[t]=0;changed=true;
+    }else if(Y[t]===1&&U.length&&(a===D[t]||a+U.length===D[t])){
+     U.forEach(u=>Y[u]=a===D[t]?0:1);changed=true;
+    }
+   }
+   const reached=new Set([root]);
+   for(const u of reached)for(const w of P.L[u])if(Y[w]!==0)reached.add(w);
+   for(let t=0;t<n;t++)if(!reached.has(t)){
+    if(Y[t]===1)return [];
+    if(Y[t]===-1){Y[t]=0;changed=true;}
+   }
+  }
+ }
  const rel=[];
  for(let i=0;i<7;i++){
   recover(rel,true,ev.reduce((s,e,j)=>s^(e.includes(String(i))?L[j]:0n),0n));
@@ -90,7 +115,7 @@ function routeClasses(Q){
  }
  return got;
 }
-function csp(dom,L){if(++seen>15000)return;
+function csp(dom,L){if(++seen>cspCap)return;
  if(!dom.length){
   const result=routeClasses(L);if(result.length)contained++;
   for(const c of result)if(c.includes('1'))classes.set(c,(classes.get(c)||0)+1);
@@ -98,11 +123,11 @@ function csp(dom,L){if(++seen>15000)return;
  }
  dom.sort((x,y)=>x.Q.length-y.Q.length);
  const {i,Q}=dom[0],R=dom.slice(1);
- for(const u of Q){L[i]=u;const S=R.map(({j,l,Q},idx)=>{const jj=j??R[idx].i;return {i:jj,Q:Q.filter(v=>compatible(i,u,jj,v))};});if(S.every(x=>x.Q.length))csp(S,L);if(seen>15000)break;}
+ for(const u of Q){L[i]=u;const S=R.map(({j,l,Q},idx)=>{const jj=j??R[idx].i;return {i:jj,Q:Q.filter(v=>compatible(i,u,jj,v))};});if(S.every(x=>x.Q.length))csp(S,L);if(seen>cspCap)break;}
 }
 csp(D.map((Q,i)=>({i,Q})),[]);
 
-if(seen>15000)return {verdict:'cap'};
+if(seen>cspCap)return {verdict:'cap'};
 const nz=[...classes.keys()].filter(k=>k.includes('1'));
 return {verdict:!contained?'no-path':rank===0?'rank-zero':nz.length!==3?'class-obstruction':'survivor',rank,classes:[...classes],contained,arc};
 }
@@ -115,7 +140,7 @@ const positive=solve(props(base));assert.equal(positive.rank,1);assert.equal(pos
 console.log('seven-tet positive calibration',positive);
 const S=moves(init,1).flatMap(s=>moves(s,2)).flatMap(s=>moves(s,2))[0], W=synth(S), stats={};
 for(const [i,G]of W.entries()){const R=solve(pgraph(G.Y,S.T.length));const id=R.verdict+(R.verdict==='survivor'?'/'+R.rank:'');stats[id]=(stats[id]||0)+1;if(!['no-path','rank-zero'].includes(R.verdict)){assert.equal(R.classes.length,0);assert.equal(R.classes.length,0);console.log(i,R);}}
-assert.equal(W.length,628); assert.deepEqual(stats,{'no-path':541,'rank-zero':86,'class-obstruction':1});
+assert.equal(W.length,628); assert.deepEqual(stats,{'no-path':620,'rank-zero':8});
 console.log(W.length,stats);
 }
 export {solve};
