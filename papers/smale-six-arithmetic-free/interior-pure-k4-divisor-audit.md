@@ -451,3 +451,95 @@ Pairs of multiple ordinary groups, split six-edge
 groups, and single-ordinary-triangle mixed poles are
 not covered by this calculation. No inference about
 exterior distance functions is yet made for K4.
+
+## Single ordinary triangle with auxiliary groups
+
+Here use the same depth geometry as in the pure-triangle
+partner analysis, but replace its three-entry normal by
+the four-entry pure K4 conormal. In particular the
+single O3 group can be adjacent to at most one auxiliary
+group, by the same label and height exclusions. An
+auxiliary group isolated in both columns is impossible
+on the generic K4 loci by its earlier product equality.
+
+For O3+A2, overlap gives the sourced three-mass
+triangle resonance, not an identity on either K4
+locus since all triples project dominantly. Without
+overlap the mixed orientation requires the
+four-mass product equality, already excluded.
+
+For O3+A3, disjointness violates the w mass centre.
+In the overlapping shape with O,A,B the ordinary
+triangle and E in A's auxiliary row, all four normal
+entries must be nonzero to match the conormal support.
+Use L=m_A+m_E, S=L+m_B and x=m_B/S. The earlier normal
+ratios give, with U the AB residue and theta the first
+residue ratio,
+
+    N_O=-U,  N_B/U=(3*theta-x)/2,
+    N_E/U=m_E*(x-theta)/(2*L),
+    theta^3=m_O^2/(m_B^2*x).
+
+In particular N_B+x*N_O+3*(L/m_E)*N_E=0.
+This last condition alone fails at the spherical
+section point with three equal masses and one smaller
+mass and normal (1,1,1,-3), in every role of the
+exceptional label: if at O the positive third summand
+is greater than 3 while |x*N_O|<3; if at B it again
+exceeds 3; if at E its negative magnitude exceeds
+9 while the other terms sum to less than 2; if at A
+all terms are positive. On the collinear surface use
+the same exact witness as above. Clearing denominators,
+the displayed linear normal relation and the cube
+condition (substitute theta=x+2*(L/m_E)*N_E/N_O)
+never both vanish, over all 384 label permutations
+and mass sign assignments. These are additional
+checks in the exact replay, and the sample lift
+is as before.
+
+For O3+A4 with two aux w classes, the exterior aux
+pair has opposite equal nonzero normal entries.
+That condition is already incompatible with generic
+K4 conormals. With a single w class, the two aux-only
+labels and the ordinary origin have nonzero entries,
+and exactly one ordinary far label is outside the
+normal support. If the aux-only labels are in the
+same z row, their normal-to-mass ratios are equal.
+That is a nonidentity on the spherical section:
+N_i/m_i is proportional to sign(1-a_i)*a_i^(3/2),
+whose selected entries can be unequal generically.
+It is also a nonidentity for all signed collinear
+choices, because at the same modular witness even
+N_i/m_i=+/-N_j/m_j fails for every pair. If the
+two aux-only labels E,F occur in different rows,
+the weighted auxiliary z moment requires
+L_A*N_E/m_E+L_B*N_F/m_F=0. Since one ordinary far
+label is outside the K4 support, its free mass
+in exactly one of the row totals appears with
+nonzero coefficient, making this impossible
+generically. The exclusion uses the same
+single-w-class geometry with two occupied far
+rows as in the original mixed classification.
+
+For O3+A5 without origin, the exterior aux-only
+pair is again opposite equal. With origin there
+are three aux-only labels and the nonzero origin,
+so both ordinary far normal entries would vanish.
+In the one w class formulas their zero conditions
+are theta=(1+r_A*x)/(1+r_A)>x and
+theta=r_B*x/(1+r_B)<x with r_A,r_B>0, impossible.
+Any separate aux w pair gives the already excluded
+opposite-equal normal. For O3+A6 the possible w
+splits are 4+2 and 3+3; the former has that same
+opposite-equal exterior pair. In the latter, the
+entire outside three-vertex aux w class has
+nonzero entries, whose sum vanishes by its
+exclusive w balance. With normal support exactly
+four the remaining nonzero entry could then not
+sum to zero, contradiction.
+
+This removes the single literal ordinary triangle
+mixed partners, using the prior exhaustive
+depth-shape list. It does not remove split
+six-edge groups or configurations with multiple
+ordinary groups.

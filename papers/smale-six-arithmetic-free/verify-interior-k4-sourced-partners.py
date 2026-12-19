@@ -96,6 +96,23 @@ def main():
                 count+=1
         print(f"F_{p}: {count} full-degree nonzero- and zero-normal witnesses",flush=True)
 
+    p,m,n=collinear_sample()
+    assert all((n[i]*m[j]-sgn*n[j]*m[i])%p for i in range(4)
+               for j in range(i) for sgn in (-1,1))
+    count=0
+    for eta in product((-1,1),repeat=4):
+        M=[x*y%p for x,y in zip(m,eta)]
+        for o,a,b,e in permutations(range(4)):
+            L=(M[a]+M[e])%p
+            S=(L+M[b])%p
+            F=(M[e]*S*n[b]+M[e]*M[b]*n[o]+3*L*S*n[e])%p
+            theta_num=(M[b]*n[o]+2*L*S*n[e]*pow(M[e],-1,p))%p
+            G=(theta_num**3*M[b]**3-M[o]**2*S*(S*n[o])**3)%p
+            assert F or G
+            count+=1
+    assert count==384
+    print(f"F_{p}: {count} sourced triangle normal/resonance witnesses",flush=True)
+
     for sample,is_collinear in [(sphere_sample,False),(collinear_sample,True)]:
         p,m,n=sample()
         count=0
