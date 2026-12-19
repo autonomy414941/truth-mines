@@ -733,3 +733,9 @@ Parked; no PR. Five runs now reduce to reverse four or at most three runs; the g
 **Argument and exact local matrix checks, not Lean or independent review.** The centered rank charge reaches the new budget only at coincident phase cells or incompatible margins. This handles regular margin flags, a strict interior double with a regular opposing cut, and a hidden first singleton whose drift cancels on centering.
 
 Parked; no PR. Reopen at disturbed pure flank cuts, simultaneous disturbed central margins, or the shifted one-slack profiles. The general carrier and DFA bounds are unchanged.
+
+## Reverse four: the central switches and rigid hidden endpoints close
+
+**Argument and exact local matrix checks, not Lean or independent review.** The aligned two-step and ordinary one-step central switches close with regular pure flanks. The rigid central-cut case also closes even with two disturbed margins, as does a hidden first endpoint with a long outer run.
+
+Parked; no PR. Reopen at the later pure-flank doubles: a blocked pure tail can contribute a suffix-sum of local phases, not the regular margin. The disturbed outer three-run cases and the general carrier and DFA bounds remain open.
