@@ -763,3 +763,7 @@ Parked; no PR. Reopen at the disturbed outer three-run cases. The general carrie
 **Argument and local exact checks, not Lean or independent review.** The fixed-endpoint three-run proof now incorporates the last-middle double, shorter pure tails, and short-sided completions. The audit found a separate endpoint-toggle cycle with two runs; the strict-opposite, fixed-central reverse-two case is now treated directly.
 
 Parked; no PR. Remaining cases have flexible endpoints with another switch or a nonstrict opposite prefix, or a long variable outer run. The general carrier and DFA bounds are unchanged.
+
+## Flexible endpoints with regular opposite phases
+
+Hand arguments and exact local checks, not Lean or independent review. In the near-delay branch, the long flexible first digit with regular opposite phases (including a visible unaligned first double) and the moving central two-run cut with a regular first flip close. Parked, no PR and no unconditional bound change. Reopen at an aligned first pair, a nonstrict opposite prefix, or a simultaneous disturbed flexible singleton.
