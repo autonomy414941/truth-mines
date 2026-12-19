@@ -153,3 +153,39 @@ pivot radii satisfying r^3=M and a nonzero mass centre
 relative to the pivot. No convexity is claimed in
 that case: the fixed nonzero centre introduces tangential
 terms even though its location is constant along the arc.
+
+## Completion of the star by deleting its resonant pivot
+
+The final equal-radius case has an exact reduction to five
+positive masses. It uses Tomar, *Smale's sixth problem
+for five bodies in the plane, with a proof formalized
+in Lean*, [arXiv:2610.13100v2](https://arxiv.org/abs/2610.13100v2),
+Theorem 1.1 (finiteness of physical five-body shapes for
+all fixed positive masses). This note uses the result as
+an imported theorem and does not rerun its formal proof.
+
+In the normalized six-body configuration, set the pivot
+A at zero, denote its mass by m_A, the remaining mass by
+M_s=M-m_A, and the six-point centre by c. The five-point
+centre is c_s=(M/M_s)*c. When all pivot radii are r and
+r^3=M, for each satellite x_i remove the A force
+-m_A*x_i/r^3 from its Newton row. The remaining acceleration
+is exactly
+    c-x_i+m_A*x_i/M = (M_s/M)*(c_s-x_i).
+Thus the five satellites alone form a positive-mass central
+configuration, with fixed multiplier M_s/M>0. Finiteness
+up to similarity of that five-body system then gives
+finiteness up to direct isometry here, since the multiplier
+fixes scale (and allowing a reflection at most doubles
+the count). Finally, the five satellites lie on the
+circle of radius r centred at A, and five distinct real
+points on a circle cannot be collinear. The circumcentre
+is unique, so recovering A cannot give any new deformation.
+This excludes the equal-radius resonance as well as
+its centred subcase.
+
+In conclusion the entire fixed-star graph type 31 is
+excluded, for arbitrary fixed positive six-body masses.
+Together with 103, two of fifteen ten-variable-distance
+patterns are now closed in this author proof; the other
+thirteen patterns are not resolved.
