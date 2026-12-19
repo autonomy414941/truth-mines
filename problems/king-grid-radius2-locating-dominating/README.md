@@ -22,16 +22,20 @@ Let D be the minimum density of a radius-2 locating-dominating code of the infin
 2. **Exact solver results over all period lattices up to the dihedral group (computation).**
    - Index ≤ 49: no code of density below 1/8 on any lattice.
    - Index 50: 3/25 is attained.
+   - Indices 51–58: no code of density below 3/25.
+   - Index 59: none either (see item 3).
+   - So 3/25 is the minimum over all periodic codes whose period lattice has index ≤ 59.
 3. **Indices where a code in the claimed gap [0.118508, 5/42) could live (computation).**
    - Candidate indices and maximum codeword counts: 59 (7), 101 (12), 118 (14), 135 (16), 143 (17), 160 (19), 177 (21), 185 (22), 194 (23), 202 (24), ...
    - Index 59: all 16 lattice orbits are infeasible with 7 codewords, with one codeword fixed by translation symmetry, in seconds each. So 7/59 is impossible.
    - Index 101 (12 codewords): the exact solver did not finish (UNKNOWN at 600 s per lattice, translation symmetry fixed). It is not excluded.
 4. **Local search (computation, heuristic).**
    - Calibration: it finds the 5/42 code at <(126,0),(71,1)> instantly, but misses the 4-fold tiling of 3/25 at index 200 within 60 s.
-   - Over the gap indices 101–250, 90 s per lattice: running at the time of writing, no hit so far.
+   - Search over the gap indices, 90 s per lattice orbit, 504 lattices: every orbit at indices 101 (27), 118 (47), 135 (64), 143 (44), 160 (105), 177 (62), 185 (60) and 194 (76), plus 19 orbits at 202. No code below 5/42 was found.
+   - Best near-misses: 1 unsatisfied constraint at index 135 (consistent with the article's exclusion of that index), 2 at index 101, and at least 3 elsewhere.
 
 ## Ruled out / next
-- A better code than 5/42 would need density in [0.118508, 5/42) if the claimed lower bound holds. Index 59 is excluded here and index 135 in the article.
+- A better code than 5/42 would need density in [0.118508, 5/42) if the claimed lower bound holds. Index 59 is excluded here (exact) and index 135 in the article. Indices 101–194 were searched heuristically with no hit.
 - Next routes:
   - exact exclusion of indices 101, 118, 143, 160;
   - checking the article's lower-bound certificate, which is large, Apache-licensed and ships with its proof archive;
