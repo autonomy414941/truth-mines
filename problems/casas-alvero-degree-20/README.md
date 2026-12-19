@@ -205,3 +205,8 @@ twice within one session (init + reclaim after release), so the
 
 - **Author argument and exact computation; independent audit still needed.** Mask 798 now has exclusions for the whole shallow valuation range, for ordinary simple exterior layouts, and for the full all-marked-inner branch (including local endpoints 1/3 and 1/2). The zero-normalized-constant critical chart with H11 residue zero is also excluded, including 28 rank-deficient layouts resolved directly by incompatible cubic valuation rather than assuming an integral next digit. Fork checkpoints: `b44c0be5a`, `060e0305d`, `e9fe47b21`, and `8b08b5987` on `casas-alvero20-multiplicity10-certificate`.
 - **Still open:** The 798 exterior charts involving nonzero repeated residues and possible splitting, the other four multiplicity-seven masks, and the lower multiplicities. No independently verified certificate, no Lean proof, and no Ready submission.
+
+### Degree 20, multiplicity seven: mask 798 complete in the author cover
+
+- **Author argument and exact computation, independent audit pending.** The remaining nonzero repeated-residue configurations for 798 have been covered. The split H11/H16 chart uses a degree-3682 projection, field gcds and exceptional extension replays. The grouped repeated-root charts use exact lifts, integer two-variable resultants, and quadratic/cubic normal projections for rank-deficient first digits; these do not assume an unramified lift. Final fork checkpoint: `casas-alvero20-multiplicity10-certificate` at `a9c0bc05c`.
+- **Still open:** Four of the original 226 multiplicity-seven masks (799, 2207, 575, 895) and multiplicities <=6. This is not an independent verification, Lean result or Ready submission.
