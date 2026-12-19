@@ -186,3 +186,38 @@ assert len(faces(X, 3)) - boundary_matrix_rank(X, 2) - boundary_matrix_rank(X, 3
 assert trivial_group(X) == 86
 assert collapse_at_first_facet(X) == 190
 print("85-tetrahedron sphere; 30-tetrahedron non-star with stacked cubic induced dual and connected complement")
+
+# Recover the minimal vertex chart imposed by outside face gluings. A
+# copy of v in a tetrahedron can identify with another copy only along
+# a path across glued faces containing v.
+O = X[30:]
+old_o = O.copy()
+new = max(x for t in X for x in t) + 1
+out_dual = dual(O)
+split_counts = []
+for v in sorted({x for t in old_o for x in t}):
+    holders = {i for i,t in enumerate(old_o) if v in t}
+    h = {i: a & holders for i,a in out_dual.items() if i in holders}
+    comps = []
+    while holders:
+        a = component(h, min(holders))
+        holders -= a
+        comps.append(a)
+    if len(comps) > 1:
+        split_counts.append((v, sorted(map(len, comps))))
+    for a in comps[1:]:
+        for i in a:
+            O[i] = K(new if x == v else x for x in O[i])
+        new += 1
+assert split_counts == [(3,[4,8]), (5,[3,5]), (11,[4,5])]
+assert dual(O) == out_dual
+ob = boundary(O)
+verify_2sphere(ob)
+def count_triangles(H):
+    return sum(j in H[i] and l in H[i] and l in H[j]
+               for i,j,l in combinations(sorted(H),3))
+od = {i:{j for j,g in enumerate(ob) if i != j and len(set(f) & set(g)) == 2}
+      for i,f in enumerate(ob)}
+assert len(ob) == 30 and all(len(a) == 3 for a in od.values())
+assert (count_triangles(dual(P)), count_triangles(od)) == (7,3)
+print("fixed exterior corner maps forbid replacement by a genuine stacked star (7 versus 3 boundary-dual triangles)")

@@ -396,3 +396,17 @@ dual and knows that its complement is connected cannot justify this
 contraction. Any replacement rule must add genuinely new data from the
 outside neighbors, or exhibit an isomorphism of the entire dual
 graphs of two ambient triangulations.
+
+Keeping the exterior face-corner maps fixed does not immediately turn
+the example into two realizations of the same full dual graph. In the
+minimal exterior vertex chart, splitting a vertex according to
+connected components of its incident outside tetrahedra is mandatory.
+The resulting outside boundary is a 2-sphere with 30 triangles. Its
+boundary dual has three 3-cycles, whereas the induced patch dual has
+seven. Additional identifications of the exterior chart preserve all
+existing boundary edge adjacencies, unless they collapse a triangle or
+identify two distinct interface triangles, which are not allowed in
+the proposed replacement. Since both graphs would have degree three,
+any valid replacement star would require these graphs to be isomorphic.
+Thus a same-full-dual construction based on this patch must also change
+some exterior face-corner maps.
