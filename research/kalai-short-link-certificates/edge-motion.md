@@ -449,3 +449,55 @@ uses just the fixed anchor and the reverse four-face boundary
 from a cancellation. No restriction on the number of vertices
 of the original sphere is used. This does not handle reverse
 girth 2d-3 or lower, where odd nonanchored motions may occur.
+
+### The next girth band
+
+**Hand proof, independent review pending.** For d at least four,
+the girth hypothesis above improves to girth(H') at least 2d-3.
+Set g = 2d-3. This is at least five, so there is no reverse partner
+triangle, hence every changed comparison is a transposition. A
+tainted partner edge can have only g or g+1 events. Since the
+cardinality of M has the same parity as the event count and a
+nonzero M contains a cycle of length at least g, M must be a single
+simple cycle of the same length as the event count (two such
+cycles would need at least 2g edges). It remains to exclude g
+events, because the even g+1 case uses the preceding proof.
+
+With g events, the two tokens on the target motion cycle are
+exchanged. A token is carried by one of the two marked old
+endpoints. At a motion event this carrier assignment cannot switch:
+the swapped old endpoint is the moving token, and the other old
+endpoint stays. In a stationary gap it can switch only at a
+triangle tagged by the old edge itself, and each such triangle
+does switch it. On returning to the starting tetrahedron the
+matched corner of each old endpoint is the same, hence the
+number of gaps with an odd count of such tags is odd.
+
+Such a gap must have the two tokens adjacent on the target cycle:
+a swap tag gives a reverse partner edge between their positions,
+and a cycle of length g has no chord in a graph of girth at least g.
+Start cyclically in any odd-tag gap, naming the token positions
+0 and 1 along the directed motion cycle. The exchange requires
+the first token to move exactly once and the second g-1 times,
+since the sum of forward movements is g. The first token must
+wait until the second reaches some k between 2 and g-1, then move
+0 to 1 (it could not move first because 1 was occupied, and the
+second cannot reach 0 before this step). Before that one step,
+besides the initial adjacent gap, adjacency is possible only at
+second-token position g-1. After the step, besides the gap returning
+to the start, adjacency is possible only at second-token position
+2. The two extra possibilities require respectively k=g-1 and
+k=2, so cannot both occur, since g is at least five. Thus at most
+two distinct gaps allow tags, and odd parity means precisely one
+of them has an odd number. This is the chosen start/end gap.
+Every other gap has even tag parity, so in all motion events
+the old endpoint assigned to the first token is the same, and
+similarly for the other token. The two old endpoints thus account
+for respectively 1 and g-1 moves. But each endpoint can account
+for at most d-1 distinct old third vertices (its other partners).
+This contradicts g-1 = 2d-4 > d-1.
+
+This gives a new sufficient condition for equal transports.
+It relies neither on finite enumeration nor on identifying a
+chosen sphere from a graph alone; assessing low-girth competitor
+pairs remains necessary for the general conjecture.
