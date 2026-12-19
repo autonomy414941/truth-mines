@@ -2757,3 +2757,334 @@ been excluded at generic triangle-resonant masses.
 The remaining pattern has two doubly separated
 labels and one contact, with the uniquely shallow
 contact case treated earlier.
+
+## Completion of the secondary exterior-zero test: two separated labels
+
+Keep sole z-contact p of relative w depth c<b, and separated
+labels A,B with relative depths (d_i,e_i), where d_i<a,e_i<b.
+Use d=min(d_A,d_B), e=min(c,e_A,e_B), and t=-(d+e).
+Let s>0 be the maximum exterior ordinary order. Absolute
+z,w depths are at least d,e. Write Z_i,W_i for absolute
+sites at these depths and Z_C,W_C for the corresponding
+T sites. Relative sites will be indicated explicitly.
+Masses are denoted P,A_m,B_m,C_m, with C_m the T total.
+Every exterior auxiliary order is at most s by its
+fixed gradient. In this argument a balance at a selected
+depth means a normalized force sum, not a claim that each
+discarded term separately vanishes before taking any
+necessary subclass sum.
+
+### Below the auxiliary threshold
+
+If s<t, fixed exterior gradients imply Z_j W_j=0 for
+every exterior label. Since d+e<0, inertia implies
+Z_C W_C=0 as well, because all T bodies have those common
+sites. Suppose Z_C=0. Centre of mass forces both separated
+z sites to be nonzero and opposite in mass-weighted sum
+(the other z sites are zero), so both their W sites are
+zero. Then W_C is nonzero: otherwise only p could have a
+nonzero W site, which is incompatible with the w centre
+and the existence of an outlier at scale e. Thus c=e, and
+the w centre gives W_p=-C_m W_C/P, nonzero. The A/B w
+sites are mutually aligned and distinct from p and T. All
+their T edges and p bridges have order (d+e)/2<0.
+If their mutual edge is maximal, the fixed gradients and
+their w-force equations at z depth d give the leading
+ratio Z_A/(Z_A-Z_B)=-2: no other term at these labels
+can be maximal or have a deeper z denominator. This
+contradicts Z_A/(Z_A-Z_B)=B_m/(A_m+B_m). If that
+mutual edge is not maximal, only p can be maximal. At
+its site the denominator comparisons allow the isolated
+contact equations; an auxiliary tie would require
+W_p/(W_p-W_C)=-2 rather than C_m/(C_m+P).
+Without a tie, an onsite maximum is a sole term and
+an offsite maximum gives V=V'=0 (v_0(w_p)=c).
+Both are impossible.
+
+Alternatively, suppose W_C=0 and Z_C!=0. Then p has
+W_p=0. Only the separated labels could supply a nonzero
+w site, so the centre condition forces both to be nonzero.
+Both their z sites would be zero by their gradient bounds,
+contradicting the z centre since all other z sites equal
+the nonzero Z_C. This proves the strict lower case.
+
+### No maximal contact-to-separated edge at or above threshold
+
+For s>=t, an exterior edge p-i (i=A,B) can attain s only
+by coarse alignment in w, since otherwise its z depth is
+d_i<a and its w depth is at most c, below the p-to-T
+baseline. Its actual w depth beta is then >c. Its w coarse
+class at beta contains only exterior labels and no origin:
+p and any aligned label share a relative w site separated
+from T at depth c; an origin in that coarse class can be
+ignored by using the original z-force right sides,
+which vanish in the normalized balance since
+s+beta+d>s+e+d>=0. Thus the ordinary w subclass
+and depth balances hold there. One edge at beta cannot
+balance; two force a third stronger edge by the same
+three-vertex subclass/ultrametric argument used above
+(the two equal-weight edges have the same z depth).
+The only possible case is therefore all three exterior
+edges selected at the same beta and same z depth.
+In particular both separated labels have d_i=d, their
+relative w sites align with p at c=e, and their T edges
+are all below s.
+
+For s>t all auxiliary terms are lower, and the two
+separated gradient balances and total triangle weight
+sum force the separated mutual weight zero. At s=t
+the leading absolute w coefficient is common and
+nonzero for all three exterior labels; write u for
+their relative site from T. Inertia at d+c reads
+u*sum_(j exterior) m_j Z_j=0 (use the global z centre
+to subtract the common T w site). Hence Z_C=0,
+and Z_p=0 at scale d. The maximal auxiliary coefficients
+at A,B sum to zero, irrespective of which are zero,
+since their mass-weighted z sites sum to zero and
+they have common w site. Again the two fixed-gradient
+rows and the exterior triangle weight sum force the
+mutual A-B weight zero, contradiction.
+So no maximal p-A or p-B edge exists.
+
+### Above threshold
+
+If s>t all auxiliaries are below s. Any maximum at
+p must be offsite, since only T edges can be maximal
+and an onsite edge is unique. Its A and w-force
+equations give V=V'=0, since all p-to-separated z
+denominators have depth smaller than a and the w
+right side has normalized order at least s+a+e>0.
+So no maximal edge touches p. The remaining depth
+graph is the signed contraction of the three T
+vertices to C with the two independent separated
+labels. Their exact force equations give all
+exterior-only subclass balances. In the w column,
+include p when it belongs to such a subclass:
+this cancels any amplified discarded aligned edge.
+The crossing p-to-T terms can be represented using
+their common leading w difference to C and have
+weights below s; their errors are harmless after
+the subclass scaling. In the z column p-to-separated
+differences have exactly the same leading values
+as the corresponding C-to-separated differences,
+so no amplification can be lost by omitting p from
+a subclass not containing C. All normalized force
+right sides vanish by s+d+e>0. At most one missing
+subclass per coarse class (the one containing C)
+is recovered by antisymmetry; the ordinary cycle
+contradiction of the contraction argument applies.
+
+### At threshold: the contact cannot be maximal
+
+Now s=t>0. A maximal onsite p-to-T edge would
+have z depth alpha=2*s-c>a, be unique there, and
+dominate its w-force strictly, since p-to-separated
+z denominators have depth <a and the right side
+has order at least s+alpha+e>s+a+e=a-d>0 after
+scaling. Thus p can only be maximal offsite with
+s=(a+c)/2. At such a maximum A and the derivative
+force exclude a lower auxiliary by V=V'=0
+(the same strict right-side bound at depth a).
+So p would have a maximal auxiliary, forcing
+Z_C=Z_p!=0 and W_p!=0 at d,e.
+
+If c>e, sum the z forces of p and any separated
+label aligned with it in w. There can be at most
+one such separated label, since some relative
+w site has depth e<c. All rhs terms have
+normalized positive order s+c+d>0. The aligned
+pair term cancels. Its aligned separated label's
+T terms are below s because d_i<a and w depth
+c, while any edge to the remaining shallower
+label has w depth <c and disappears. Thus the
+only leading contribution is the p-to-T sum, which
+would vanish, contrary to the maximal p auxiliary.
+Hence c=e. Write u for p's nonzero relative
+w site, so W_p=W_C+u. Now s=(a+e)/2=-d-e;
+any separated mutual edge of w depth e that
+attains s must have z depth a>d.
+
+With no separated label aligned with p in w,
+its z-force and A equations give W_C=-3u.
+At least one separated label must have a
+nonzero relative w site at e by the w centre
+condition (p alone could not yield this ratio).
+If exactly one, say A, that site v differs from u.
+The A-to-T terms are below s (depths d_A,e)
+and its only possible maximal ordinary edge is
+A-B at w depth e. If A's auxiliary were maximal
+then that edge is maximal and the z-force and A
+comparison gives W_A/(v-0)=-2, i.e. W_C=-3v,
+contrary to nonalignment. So its auxiliary is
+lower. Its absolute w site is nonzero from the
+centre equation with B at relative zero:
+A_m*v=(3*M-P)*u and hence W_C+v!=0.
+Thus Z_A=0. Scaled inertia is
+P*Z_C*u+A_m*Z_A*v=0 (the B relative w
+site is zero), a contradiction.
+
+If instead both separated labels have nonzero
+relative w sites v,w different from u, their
+T terms are both below s. If v!=w and their
+mutual edge were maximal, both aux would tie
+and their two z force ratios would require
+W_A=-2*(v-w) and W_B=-2*(w-v), contradicting
+W_A-W_B=v-w. If v=w the mutual edge has
+deeper w depth and would be unique dominant in
+that coarse exterior class, hence cannot be
+maximal by the corresponding force balance.
+Thus both auxiliaries are lower. Scaled
+inertia is P*Z_C*u+A_m*Z_A*v+B_m*Z_B*w=0,
+where either Z_A=0 or W_C+v=0 and either
+Z_B=0 or W_C+w=0. In the zero-w cases their
+relative site equals -W_C=3u, so this identity
+can also be written
+P*Z_C*u - W_C*(A_m Z_A+B_m Z_B)=0.
+The z centre equation gives
+A_m Z_A+B_m Z_B=-(C_m+P) Z_C.
+Substitution demands P=3*(C_m+P),
+a nonidentity. This rules out no alignment.
+
+If both separated labels align with p at u,
+sum all three z forces at depth e, where
+internal exterior terms cancel and the
+T weights from the separated labels are
+below s. The only leading term is X/u,
+with X the p-to-T coefficient sum. The
+right side is -C_m*Z_C by centre of mass.
+Since A_p gives X=-P*Z_C*(W_C+u)/2 and
+W_C+u=C_m*u/M, this would require P=2*M,
+impossible.
+
+Finally suppose exactly A aligns with p at u.
+If the remaining B has relative w site zero at
+e, sum p and A z forces at e. Their
+maximal coefficients crossing to the other
+coarse site have w difference u; all
+A-to-T terms are below. Their fixed A
+identities give
+(P*Z_C+A_m*Z_A)*(W_C+3*u)=0.
+Here W_C=-(P+A_m)*u/M, so the
+subtotal must vanish and Z_A is nonzero.
+Its auxiliary (at the same nonzero
+absolute w site as p) is maximal, forcing
+A-B maximal. Since that edge has w
+depth e its z depth is a>d, and
+Z_B=Z_A. The full z centre implies
+B_m*Z_A=-C_m*Z_C, while the subtotal
+gives A_m*Z_A=-P*Z_C. These require
+B_m*P=A_m*C_m, a nonidentity.
+
+If B instead has nonzero relative w site
+v!=u at e, neither separated label has a
+maximal T edge. If A-B is maximal, its z
+depth is a>d so Z_A=Z_B=Z!=0, the
+nonzero value being required by A's
+fixed gradient. B's z force gives
+W_C+v=-2*(v-u); thus W_C+u=3*(u-v).
+The fixed gradients on A and B also give
+A_m*(W_C+u)=B_m*(W_C+v). This requires
+3*A_m=2*B_m, another nonidentity.
+If A-B is lower, both auxiliaries are
+lower and Z_A=0. Sum the p and A z
+forces to obtain W_C=-3u. Should B's
+absolute w site be zero, its relative
+site v=3u would make the w centre
+coefficient -3*M+P+A_m+3*B_m nonzero.
+Thus B absolute w site is nonzero,
+Z_B=0, and the z centre equation
+contradicts Z_C!=0. This completes the
+exclusion of a maximal contact at s=t.
+
+### At threshold: contracting the remaining maximizers
+
+All maximal edges now belong to the signed contraction
+with vertices C,A,B, possibly with auxiliary edges at A
+and B. Include an origin vertex for those auxiliary
+forces. If a selected coordinate depth is greater than
+its primary minimum (d in z, e in w), the rhs of the
+original force sums vanishes by strict inequality
+s+depth+opposite_minimum>0, so no origin is needed in
+that column at that depth. At the minimum use the full
+force sums with origin; auxiliaries at all other depths
+cannot be selected. As above, include p in the relevant
+w subclasses to cancel internal lower aligned terms.
+For an exterior-only subclass this does not add a
+leading term: p's edges and auxiliary are all lower,
+and its T w denominators share the leading centroid
+difference. In z omit p as before. Thus at all
+deeper primary depths the needed sums (including
+subclass balances) hold, with at most the centroid
+subclass inferred by antisymmetry. At a primary minimum,
+the only possible missing depth sum is at the full
+depth where C and origin lie in distinct subclasses
+of the same coarse class: that depth must be the
+full valuation of the corresponding C-to-origin
+coordinate difference. If the leading C coordinate at
+the minimum is zero, even this exception does not
+occur, since origin and C share the refined subclass
+throughout that primary level.
+
+If Z_C=0 or W_C=0, at least one column is therefore
+complete at every composite depth. Its total selected
+sum is zero, giving the other column's at most one
+missing depth sum. This is enough for a depth
+circulation, auxiliary parity removal, and the
+ordinary third-side contradiction on C,A,B, as above.
+
+If both leading C sites are nonzero, p's lower
+auxiliary implies W_p=0 at scale e. Every maximal
+ordinary contracted edge has coordinate depth sum
+2*s rather than d+e=-s, so at least one coordinate
+depth is strictly above its primary minimum.
+Consider all ordinary maximal edges of that primary
+depth in the corresponding column. There are at
+most three ordinary edges in total in the effective
+triangle C,A,B (the signed coefficients on its two
+contracted edges are nonzero generic units).
+At that deeper depth the subclass sums hold.
+One edge cannot balance; if just two share that
+depth, the two nonshared endpoints must be in the
+same finer subclass. Their other coordinate
+difference has depth at least the common other
+depth 2*s-minus-that-depth. The third edge is
+then strictly stronger, impossible. Thus all three
+ordinary edges share that pair of depths. If their
+z depth is greater than d, both separated
+absolute z sites equal Z_C; so do p and all
+T labels. The z centre condition contradicts
+Z_C!=0. If instead their w depth is greater
+than e, both separated absolute w sites equal
+W_C, as do all T labels. The only other label
+p has W_p=0, again contradicting the centre.
+This excludes any maximal ordinary edge in the
+last branch. Without an ordinary edge there
+cannot be a maximal auxiliary by A at either
+separated label. The threshold is closed.
+
+## Consequence for the pure triangle mass divisor
+
+Together with the distinct contact-depth, orientation, and
+separation cases above, this proves the secondary
+exterior-zero exclusion at generic masses of the pure
+triangle resonance, conditional on the preceding
+positive-order strongest-pole classification. No pole on
+the complete normalized curve can have a zero of an
+exterior distance: any such zero has positive maximum
+weight order, hence by that classification gives the
+same pure T pole, where the exterior test now excludes
+it. Each exterior distance is a meromorphic function
+without zeros on the complete curve and therefore is
+constant. In particular take two exterior labels as
+fixed distance anchors. Their mutual distance is
+nonzero, and the distances from each other body to both
+anchors are constant. For real physical points this
+specifies each body up to at most two choices after
+translation and rotation, contradicting a
+positive-dimensional physical fibre arc. Thus the
+generic vertical physical mass divisor cannot have a
+pure triangle strongest pole. The argument does not
+exclude other vertical mass divisors, exceptional
+subsets of this one, or all-positive-mass six-body
+finiteness, and all parts remain author arguments
+pending independent audit.
