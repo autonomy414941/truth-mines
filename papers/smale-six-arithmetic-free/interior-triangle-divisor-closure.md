@@ -1072,3 +1072,36 @@ generic exterior masses. It does not treat missing edges,
 vanishing F_i, auxiliary terms, or coincident leading sites
 in the original secondary balance, as distinct from the
 compactification boundary of the open model considered here.
+
+### Exact zero values in the same full edge model
+
+The case F_i=0 at an allowed site does not require a separate
+force balance. Use Q_ij=F_i L_ij, defined everywhere off
+coincident sites by replacing H_i(x) with
+G_i(x)=F_i+2F_i'(s_i-x) in the expression for L_ij. All Q
+entries are nonzero because all mutual edges are present.
+The cycle equation is (E) with G, and the squared-distance
+equations can be rederived with eta_i=m_i/sqrt(u_i):
+taking the eta ratios from Q and fixing their common scale,
+the two independent prescribed differences of the three
+numbers eta_i^2/m_i^2 leave one free affine parameter. In
+detail, with projective eta fixed and u_i proportional to
+m_i^2/eta_i^2, the edge-square identity after eliminating
+the common proportionality is
+eta_j^2/m_j^2 - eta_i^2/m_i^2
+   = eta_j^2/((s_i-s_j) Q_ij^2).
+Here all denominators are nonzero.
+
+For generic triangle masses a zero of F_i offsite is simple
+by the one-column quartic squarefreeness test. If F_1=0
+fixes s_1 on its sheet, a site surface would fill the product
+of the other two sheet curves. Sending s_2 and s_3 to
+distinct T sites b and c in the cycle, and normalizing their
+G rows by their derivatives, would force
+(b-s_1) G_1(c) + (c-s_1) G_1(b)=0.
+Since G_1(x)=2F_1'(s_1-x), the left side is
+-4F_1'(b-s_1)(c-s_1), nonzero. Therefore the site dimension
+is at most one also on the exact-F-zero locus. The affine
+difference equations again make the mass projection at
+most two-dimensional. This removes the exact-F-zero
+exception only for the same full-edge, distinct-site model.
