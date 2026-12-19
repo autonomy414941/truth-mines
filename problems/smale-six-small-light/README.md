@@ -334,4 +334,7 @@ Eight-edge closure (fork backup 3f1c7c1be): author proof now excludes both remai
 
 Nine-edge campaign (backup 839130b0b): exact fixed-graph inventory has 21 types. Author arguments exclude 11 (63,111,123,126,246,615,619,663,694,921,5905). New general lemma: any four fixed positions prevent a six-body physical curve, whether or not the remaining pair has an attachment. The fixed rows would have three distinct weak-column positions but the common half-order force coefficient can encode only two. Common-pivot 63 is also closed by a shared-radius finite-subsystem sum and the reciprocal leading-coefficient test. Ten nine-edge types remain, with no independent audit or full finiteness claim.
 
+
+Nine-edge update (0c18d4f61): 691 is excluded as well. Three distinct fixed attachments synchronize all three moving pole orders and make their ratios positive; the weak-column half-order correction would require each fixed triangle vertex to see the other two in the same direction, impossible. Thus 12 of 21 types are excluded by author arguments. Remaining masks are 238,633,655,685,693,700,760,922,1880; they include fixed rings or coupled movable subframeworks not resolved by distinct attachments. Exact graph checking is separate from analytic proof, still no independent audit.
+
 Status: open
