@@ -431,3 +431,89 @@ and scale, not merely collinearity, are necessary for that
 exception. This leaves equal-side anchors and the exact
 normalized collinear exceptions, not arbitrary scalene
 collinear data.
+
+## Collinear anchors cannot support an unbounded-centre S pole
+
+At such a pole the preceding matching argument applies:
+take T matched with F and Q with G, relabeling the two
+other fixed anchors if necessary. Put A=0, use the real
+collinear gauge w_F=z_F=f, w_G=z_G=g, and write
+Z=z_S, z_T=Z+O(1), z_Q/Z→q≠0. The fixed anchors
+already form their own normalized central configuration.
+Thus the total moving-body force is exactly the same
+vector at each of the three anchors, namely c minus
+the fixed-anchor centre. Its strong order-Z coefficient
+from the matched AS link is m_S/a^3, and its weak
+order-1/Z coefficient is m_S/a; the nonmatched strong
+and weak corrections at each anchor are O(Z^(-1/2))
+and O(Z^(-3/2)) respectively. Each matched distance
+is a nonzero unit.
+
+For any matched mover i, the two leading equations
+give its squared metric at the limit as a^2 times
+the square of its z_i/Z limit. For T this gives a^2,
+and its strong coefficient gives the positive signed
+cube and m_T=m_S. For Q the ratio q is real positive:
+if q=1 this is immediate; otherwise the distances
+from Q to S and T diverge, and its own strong row
+has only its matched G force, which is -m_G/m_Q
+times the strong common field at leading order.
+It follows that q=(1+m_G/m_Q)*m_S/a^3>0. Its
+matched distance then has positive signed limit
+a*q and its mass is m_Q=m_S*q^2.
+
+For the matched AS and FT terms the weak
+components agree up to O(Z^(-2)). Indeed the
+common strong force differs from the AS strong
+force by only O(Z^(-1/2)); at F the z numerator
+equals Z+O(1), and m_T=m_S, so the signed FT
+inverse cube differs from a^(-3) by O(Z^(-1)).
+This gives the claimed order of their weak
+difference. Hence the two nonmatched terms at
+A and F must have exactly equal order-Z^(-3/2)
+coefficients. In a common square-root scale the
+coefficient from a nonmatched mover with
+positive strong ratio h and weak limiting
+displacement d (real nonzero here) is
+    +/- mass * h^(-3/2) * d^(-1/2).
+This is a real line for d>0 and a perpendicular
+imaginary line for d<0.
+
+The nonmatched T term at A and S term at F have
+weak displacements f,-f and equal masses, so
+lie on perpendicular lines with equal nonzero
+magnitudes m_S/sqrt(|f|). Consequently the two
+Q terms in this comparison (weak displacements
+g and g-f) must lie on opposite lines too:
+if they lay on the same line, they could not
+cancel both components of the difference.
+Thus G is strictly between A and F. Comparing
+the two components separately forces
+    m_Q*q^(-3/2)/sqrt(|g|)
+      = m_Q*q^(-3/2)/sqrt(|g-f|)
+      = m_S/sqrt(|f|).
+This gives g=f/2 and q=1/2 using m_Q=m_S*q^2.
+
+Now q≠1, so the Q strong equation is valid
+with bounded remainder and gives z_Q=q*Z+O(1):
+its only nondecaying incident force is matched
+GQ, whose strong part at G is the common
+strong field plus O(Z^(-1/2)). Therefore
+the matched weak term at G also agrees with
+the AS weak term to O(Z^(-2)), by its
+strong equation and the limiting mass/cube
+relation, just as at F. The cross weak
+coefficients at G must hence equal those at
+A. But they are the S,T terms with opposite
+weak displacements -f/2,f/2, each on a
+different line and each of magnitude
+sqrt(2)*m_S/sqrt(|f|). At A the two lines
+have magnitudes m_S/sqrt(|f|), from T and
+the Q comparison above. This is impossible.
+
+Consequently the unbounded-centre S-pole option
+never occurs for collinear anchors, even for
+the normalized three-body mass and length data.
+In particular, the scalene type 617 exclusion
+now holds for both collinear and noncollinear
+anchors without exceptions.
