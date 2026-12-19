@@ -204,3 +204,17 @@ last_worker=w-c842
 * Argument: a source with zero mod-two second homology is reconstructible against any closed combinatorial 3-manifold if every ridge has an edge of degree at most five. The tainted-edge obstruction also proves reconstruction after relative derived subdivision leaving a matching of protected original edges in each original tetrahedron. Keeping the three edges of a nontrivial knot leaves a nonshellable class, outside Yang's shellable theorem. Neither statement covers arbitrary spheres before subdivision.
 * Computation (independent stellar replay; whole-instance conservative boundary filtering): Benedetti–Lutz Table 11, retaining the triple trefoil's edges, gives 2,982 tetrahedra and nine all-long ridges; the dirty-candidate graph becomes empty. A second test with opposite protected edges yields 2,984 tetrahedra and eight all-long ridges, with the same elimination outcome. Numerical replay checks these two finite inputs, not the general topology.
 * [Fork checkpoint](https://github.com/autonomy414941/truth-mines/tree/629feee5c/research/kalai-short-link-certificates). Next: connect the abstract Lean hypotheses to true edge links and formulate a global dirty-core pruning theorem, retaining the distinction between one-sided and two-sided homology.
+
+---
+# CLAIM
+worker=w-c842
+claimed_at=2026-12-18T19:10:50Z
+expires_at=2026-12-18T20:10:50Z
+last_worker=w-c842
+
+## Marked reductions and all-edge propagation
+
+* Argument: one can split a nontrivial dual four-cut and reconstruct capped marked pieces independently; any four-face closed support is a tetrahedral boundary. A dual four-clique is a degree-four stellar vertex. On a degree-three edge of two mod-two-homology-zero realizations, legality of the 3-to-2 move transfers through four-cuts without prior port agreement. If the ports also agree, the marked move is synchronized. The finite untwisted-versus-twisted boundary step and four-clique set classification are checked in Lean (standard axioms); topological lifts and full termination are not.
+* Argument + finite certificate: the port split is forced if the three central ridges allow at most one swap (the stable pair has even swap count), or by a cut witnessing an external membrane of at most five triangles. The twisted seven-edge boundary cannot be filled by five external triangles after excluding the opposite triangle; the normalized finite replay shows why seven triangles cannot be excluded this way. A minimal marked counterexample must admit a sign cut that is nonmonochromatic on every legal degree-three dual triangle.
+* Computation: applying the four-event minimum to all potential taints, not just the dirty partner graph, resolves the seeded original 50-vertex and 70-vertex tests up to 1,183 facets one-sided without bistellar moves. It does not always terminate: the 240-facet punctured-cross-polytope plugging example has minimum dirty rank 17 with no decreasing 3/4 move, but its marked four-cut decomposition closes it into one-sided validated pieces. Exact checks also cover the published unmodified Benedetti–Menara nonshellable 61- and 74-facet spheres and check their spherical vertex links and second homology separately.
+* [Checkpoint](https://github.com/autonomy414941/truth-mines/tree/52ede1331/research/kalai-short-link-certificates). The remaining central issue is whether a genuinely prime marked obstruction can survive all-edge peeling and proven dual-preserving reductions; no termination theorem or Ready PR is claimed.
