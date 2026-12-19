@@ -1331,3 +1331,142 @@ a necessary further pole is now either a pure ordinary K5 or
 K6, or mixed with at least nine strongest edges. The above
 is not a classification of such higher supports and relies on
 the existence of the initial purely auxiliary pole.
+
+## Nine-edge mixed partners: one literal K4 with three auxiliaries remains
+
+For two groups, possible (ordinary,auxiliary) counts are
+(3,6),(4,5),(5,4),(6,3),(7,2). With 4,5,7 ordinary edges the
+exclusive ordinary projection has a single coarse class (a
+splitting with seven needs 2+5 or 3+4 edges, each impossible on
+disjoint label sets of total size six). The two groups necessarily
+overlap in labels; hence the ordinary exclusive-coordinate leading
+value is that of the auxiliary label they meet. Every ordinary
+endpoint must then lie in the shared coordinate's origin coarse
+class (else it produces a stronger auxiliary pole). Ordinary
+edges are a clique, excluding counts 4,5,7.
+
+For (3,6) all six labels are auxiliary. The ordinary three form a
+literal triangle in a pair of coarse classes because the ordinary
+exclusive w projection is connected and overlaps the auxiliary
+labels. Its three nonzero z values join the same far w subclass.
+Thus the auxiliary w partition has at most two far classes (each
+other class needs at least two labels). One class is impossible
+by the w centre of mass; with two, their leading w coefficients
+have negative real ratio by that same centre-of-mass equation.
+The shared-column source at the origin vanishes by w centre
+of mass. The only surviving far source rows are those of the
+triangle. Their defects, after one common rescaling, are real
+and have zero sum and zero z first moment. For three noncollinear
+positions they vanish; that gives a source-free triangle and an
+incompatible three-edge resonance. For three collinear distinct
+positions, nonzero such defects at the two extremes have equal
+sign, contradicting the opposite extreme ordinary defects. This
+proves the exclusion in either case.
+
+For (6,3), the three auxiliary labels have one common leading
+w value W in their exclusive w column. In a disconnected ordinary
+w projection the ordinary edges must be two disjoint literal
+triangles, exhausting six labels. Any triangle meeting auxiliary
+labels then has the same far w value W and z depths at least a;
+among its distinct z subclasses at least two are far, so it
+includes at least two auxiliary labels. Thus just one triangle
+contains all three auxiliary labels and it has no origin row.
+The other triangle must reach the origin's z coarse class for its
+nonzero source. It has nonzero far z rows but no auxiliary labels,
+so its w depth exceeds b_a. Since these six labels exhaust the
+system the leading w moment of the first triangle cannot vanish.
+Hence the ordinary w projection has a common coarse class; it
+overlaps auxiliary labels, so a common origin coarse z class
+is forced. The six ordinary edges form K4, and at least three
+of its four distinct z rows are nonzero, hence auxiliary. This
+is the one surviving two-group model: ordinary K4 on four labels,
+three of those labels auxiliary, all with common auxiliary w
+leading value, and the fourth in the origin z row. The normal
+support is at most four, so a matching purely auxiliary mass
+divisor must have four singleton cells. The simultaneous force
+system with this normal remains unresolved.
+
+For three groups the size partitions are (2,2,5), (2,3,4),
+and (3,3,3). Four groups have (2,2,2,3). Ordinary size two
+is impossible. Disconnected paths have an isolated group or
+split into pairs; isolated ordinary size three/four/five is
+incompatible, and isolated auxiliary size two/three is
+impossible. An isolated auxiliary size four with a mixed
+component of size five is already excluded by the smaller
+mixed-pole arguments. Four groups with sums (2,2,2,3) have
+only one possible ordinary group, so at least one auxiliary
+size-two group would be isolated. Thus it suffices to examine
+three-group paths.
+
+For A--O--A, a size-four auxiliary end and size-two other end
+can arise only with a middle ordinary group of size three.
+The size-two aux end supplies three shared-column sources, so
+all ordinary labels lie in the origin's coarse class in that
+column. Its z or w depth is higher by 3 gamma than that
+coordinate's depth on the remote four auxiliary labels,
+requiring at least 3+4 distinct labels. When both auxiliary
+ends have at most three edges, each generates the three sources
+in its shared column, so ordinary endpoints lie in both origin
+coarse classes. Ordinary counts four or five are not clique
+counts; count three has at least three labels disjoint from
+all auxiliary ends, also exceeding six.
+
+For O--A--O, either an ordinary count four with auxiliary
+count two is present (and is excluded by the size-four argument
+with nonzero source or by source-free balance), or all three
+counts are three. Call the ordinary triangle adjoining the
+shared z column T_z, and similarly T_w. If either shared
+column lacks auxiliary sources, that ordinary group is
+source-free in both coordinates and gives the incompatible
+three-edge resonance. If it has sources, its ordinary labels
+all lie in the origin's coarse class in the shared column:
+a separate class containing two ordinary edges would require
+four distinct labels (the opposite, exclusive, ordinary
+column has only one coarse class), disjoint from the three
+auxiliary labels. A class with one unsourced edge is
+impossible. Hence both ordinary groups are literal triangles,
+sharing at most one actual label since each triangle is in a
+higher-depth coarse class in the opposite coordinate.
+
+A triangle touching the auxiliary set must contain at least
+two auxiliary labels, because its opposite coarse class
+inherits a nonzero auxiliary leading coordinate, and at least
+two of its distinct shared-column rows are nonzero. If both
+triangles touch, they each contain exactly two auxiliary
+labels, sharing one. The three auxiliary labels form the
+leading grid X=(Z1,W1), Y=(Z2,W1), Z=(Z1,W2). The remaining
+triangle labels have leading pairs U=(0,W1), V=(Z1,0),
+respectively. The sixth label has at least one coordinate of
+higher depth (a vanishing leading coefficient in these units),
+or it would give a fourth auxiliary edge. If its z leading
+coefficient vanishes, combining z centre of mass and the
+auxiliary residual sum gives W2/W1=1+m_V/m_Z>1. The w
+extremes of T_w are therefore the origin and W2. Their
+auxiliary sources have the same direction: they are m_V Z1
+and m_Z Z1 up to a common sign. The ordinary extreme defects
+have opposite directions. The case of vanishing w leading
+coefficient is symmetric. Thus both triangles cannot touch.
+
+If just T_z touches two auxiliary labels, the count of six
+requires the triangles to share their nonauxiliary label,
+which is the z origin row in T_z. Then all T_w labels have
+vanishing leading z coefficient at the shared z depth.
+The z centre-of-mass and auxiliary residual sums imply that
+the third auxiliary label has the same leading w value W as
+the first two: their difference gives
+(V-W)m_E*z_E=0 for third aux label E. Their aggregate
+w-column source is therefore zero by the z centre of mass.
+If T_z contains all three aux labels instead, their identical
+leading w and the auxiliary residual sum likewise give zero
+w source. In both subcases T_w is an excluded source-free
+triangle. Neither triangle touching would require at least
+eight labels. This rules out the three-group alternative.
+
+The next concrete remaining systems over a purely auxiliary
+rank-one divisor are ordinary complete K5/K6, and the mixed
+K4 plus three auxiliary labels above (or mixed support at
+least ten). In the ordinary singleton-normal case, multiplying
+the force rows by the squared coordinate and summing shows
+sum(N_i z_i)=sum(N_i w_i)=0. Thus the four supported labels
+have the same opposite sums in both columns, an exact
+parallelogram condition to incorporate in the next audit.
