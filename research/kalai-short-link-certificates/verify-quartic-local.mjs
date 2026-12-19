@@ -100,6 +100,18 @@ for (const length of [4, 5, 6]) {
               chronologicalMotion.some(e=>key(...e)===key(x,q[0])) &&
               chronologicalMotion.some(e=>key(...e)===key(x,q[1])));
             assert.equal(common.length,1);
+            const i=Math.log2(mask);
+            const at=j=>pairs[(i+j)%length];
+            const u=q.find(x=>at(1).includes(x)), v=q.find(x=>x!==u);
+            const b=at(1).find(x=>x!==u), a=at(4).find(x=>x!==v);
+            const [r]=common;
+            assert.equal(key(...at(4)),key(v,a));
+            assert.equal(key(...at(2)),key(b,r));
+            assert.equal(key(...at(3)),key(r,a));
+            for (const j of [1,2,3,4]) {
+              const first=(i+j)%length;
+              assert.equal(centers[first]===centers[i],j%2===0);
+            }
           }
         }
       } else if (length===6 && motion.size===4) {
