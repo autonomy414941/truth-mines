@@ -327,3 +327,127 @@ on exactly the four internal masses, so dimension
 alone cannot decide them. Their exact comparison
 with the sphere-section and collinear quartic remains
 a prerequisite to a K4 exterior-zero argument.
+
+## Sourced K4 with exactly three auxiliaries
+
+Consider a strongest partner consisting of a sourced literal
+K4 and three adjacent auxiliary edges, with no other ordinary
+depth group. The three auxiliary vertices are its three far
+labels, with the fourth vertex the origin. If its normal is
+nonzero, these four labels are necessarily the same as the
+support of the pure K4 conormal. Its sourced moment and force
+system is the one in the vertical-component audit, now
+using the normal N of the current pure K4 mass locus.
+Normalize W=1 and scale the position/residue equations
+so their normal is N rather than a nonzero multiple.
+
+For far z ratios (1,t,r), r=-(a+b*t)/c, write
+D=3*(a+b*t^2+c*r^2), L=2*(N_1+N_2*t+N_3*r),
+and H=D*(t-r). The scale is L/D and an admissible far
+label is nonzero. The case L identically zero is a
+proper mass locus (the witnesses have degree one);
+for real generic masses D does not vanish at the real
+root of L, and if D=0 but L!=0 the moment is impossible.
+Thus t is finite and H is nonzero at an admissible pole.
+The cubic w-force numerators are the general version
+of those in the triangle audit. The universal degree
+bound 69 and H^9 factor use only the degree bounds on
+L,D and the affine substitution at t=r, not a particular
+conormal. The three reduced resultants have degree at
+most 42. If they are generically coprime, the sourced
+pole is impossible even without its remaining cycle
+equations.
+
+The standalone exact replay verify-interior-k4-sourced-partners.py
+checks degree 42 and gcd degree zero for all three
+reduced resultants at each of the following witnesses.
+For the spherical section use prime 1009 and
+a=(4,484,715,818), with each a_i a square and
+sum a_i=sum a_i^2=3. Use m_i=(1-a_i)/sqrt(a_i)
+and N_i=a_i*(1-a_i). This witness lifts to
+characteristic zero by the two sum constraints in
+the square roots, whose Jacobian has rank two because
+all a_i are distinct and nonzero. The square-root
+mass parameter cover is irreducible: each a_i has a
+simple zero along one of the two lines of its tangent
+hyperplane section a_i=0, on which other a_j are not
+identically zero. Those valuations prove independence
+of the four square classes over the complex quadric
+function field. Relabeling the spherical section
+accounts for every choice of origin.
+
+For the collinear candidate use prime 1033 and the
+simple root t=99 of the quartic from the mixed pattern,
+the projective denominator (u,v)=(2,3), and the
+effective kernel parameters s_2=5,s_3=7.
+Reconstruct the pure K4 conormal directly as the
+potential degree sums in that signed metric; its
+finite-field value is (841,833,374,18) and the signed
+masses before switches are (691,343,620,1024).
+Test all 16 fixed vertex sign switches and all four
+choices of the origin. The root and hence the
+witness lift by the simple-root property. The same
+irreducible quartic root field accounts for the
+two real cross-ratio roots and projective relabelings.
+Reduction at these liftable witnesses with full
+degree gives the exact generic nonidentity result.
+
+For a zero leading normal on the sourced K4, use the
+quadratic centroid quotient and cubic resultants from
+the auxiliary audit. The same witnesses are all
+coprime on the centroid quadratic. If the four
+active labels differ from the pure K4 support, they
+vary independently (the pure K4 mass projection to
+any three is dominant); the existing unrestricted
+witness then suffices. Thus both nonzero- and
+zero-normal cases of this sourced K4 are excluded.
+
+Finally for a single sourced K4 with five or six
+auxiliaries, the already established auxiliary w
+class split gives an exterior pair of aux-only
+labels with opposite equal nonzero normal entries
+(or a common w coefficient contradicted by mass
+centre). Neither K4 generic conormal has an
+identically opposite pair: for the spherical
+section use a=(1/2,1/2,1/2,3/2), and for the
+collinear conormal the 1033 witness has no vanishing
+pair sum. A zero normal is impossible at either
+aux-only label. Thus these larger single-K4 sourced
+supports do not occur on either locus.
+
+### Four auxiliaries and conclusion for the single sourced clique
+
+With four auxiliary edges there is an aux-only label E sharing
+the row of one of the ordinary far labels A; the other two
+far labels are B,C. Its normal entry cannot vanish, ruling
+out a zero-normal partner. Since the normal support has size
+four, one ordinary label is omitted, with possibilities O,
+A, or B (B and C are interchangeable). The mass of that
+omitted label is a free exterior mass of the pure K4 locus.
+Use the earlier sourced four-auxiliary conic system:
+the N_E entry fixes z_A=2*N_E/m_E, the far barycentre
+fixes z_C in terms of z_B, and the z moment supplies
+a quadratic in z_B. The w-force cubes together with
+the degree and origin z-force equations give resultant
+polynomials modulo this quadratic.
+
+The same exact replay sets the free mass to 17 at the
+liftable samples. On the spherical section it tests
+the three omitted-label choices; permutations account
+for the labeling. On the collinear locus it tests
+all vertex mass sign switches and all assignments of
+the four support labels to O,A,B,C,E modulo B/C symmetry:
+768 cases. Each quotient is quadratic and has joint gcd
+one with the resultant polynomials. This lifts by the
+same finite quotient rank argument, with the mass and
+normal parameters already checked at the liftable
+samples above.
+
+Thus for a partner with exactly one ordinary literal
+K4 group, the adjacent sourced three-, four-, five-
+and six-auxiliary possibilities are excluded on both
+generic pure K4 mass loci by the stated classifications.
+Pairs of multiple ordinary groups, split six-edge
+groups, and single-ordinary-triangle mixed poles are
+not covered by this calculation. No inference about
+exterior distance functions is yet made for K4.
