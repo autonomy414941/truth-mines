@@ -259,3 +259,21 @@ node verify-relative-cone-two-orbits.mjs --other-slopes
 node verify-relative-cone-two-orbits.mjs --deeper --cohomology 0 1 2
 node verify-relative-cone-two-orbits.mjs --deeper --cohomology 4
 ```
+
+The stronger `--strong` run also excludes representative 4.
+Before assigning an interior face permutation, two local edge
+bits must already agree if their unordered endpoint sets are
+paired in every candidate permutation. Similarly a port's
+local edge bit is fixed if all its candidate matchings give it
+the same fixed boundary bit. The stronger run installs these
+equations, tests consistency at every branch, and breaks ties
+in variable order using the incidences and fixed boundary
+corners. The integrated replay of representative 4 finishes
+after 5,976 search branches and no completed chart, with no
+cutoff. Therefore all 28 charts in the second mixed stage
+are excluded as orientable 3-manifold fillings. This does
+not assume that any candidate is itself equivariant.
+
+```sh
+node verify-relative-cone-two-orbits.mjs --deeper --cohomology --strong 4
+```

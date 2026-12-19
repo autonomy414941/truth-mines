@@ -26,7 +26,7 @@ const init={T:base,A:omega,seq:[]};
 
 
 const P=[[0,1,2],[0,2,1],[1,0,2],[1,2,0],[2,0,1],[2,1,0]];
-function profile(T,cap=3000,mode="fixed"){
+function profile(T,cap=3000,mode="fixed",strong=false){
  let {F}=graph(T),N=T.length,L=Array.from({length:N},()=>new Set()),B=[],V=[];
  for(const [k,q] of F){if(q.length===2){const [[a,i],[b,j]]=q;L[a].add(b);L[b].add(a);V.push({a,i,b,j,labels:null});}else{const [[a,i]]=q;B.push({a,i,labels:k.split(',').map(Number)});}}
  const face=new Map(); for(const v of V){face.set(v.a+','+v.b,v.i);face.set(v.b+','+v.a,v.j);}
@@ -95,24 +95,42 @@ function profile(T,cap=3000,mode="fixed"){
    bet.push(p);
   }return 'manifold candidate';
  }
+ const edgeClamps=[];
+ const boundaryBit=(a,b)=>{const x=a-4*N,y=b-4*N,d=((y-x+10)%7)-3;return BigInt(Math.abs((d-(y-x))/7)%2);};
+ // A constant edge identification across all face options is usable
+ // without choosing either of the endpoint correspondences.
+ for(const [v,O] of opts.entries())if(O.length)for(let i=0;i<3;i++)for(let j=0;j<i;j++){
+  const p=[O[0][i][0],O[0][j][0]],images=O.map(q=>[q[i][1],q[j][1]]),image=images[0];
+  if(D[v].labels){
+   const bit=boundaryBit(...image);if(images.every(e=>boundaryBit(...e)===bit))edgeClamps.push([p,null,bit]);
+  }else if(images.every(e=>K(e)===K(image)))edgeClamps.push([p,image,0n]);
+ }
  function relativeWinding(R){
  const M=E.map(q=>q.map(x=>root(R,x))), basis=new Map(),id=new Map();
  const pair=(a,b)=>{if(a>=4*N&&b>=4*N){const x=a-4*N,y=b-4*N,d=((y-x+10)%7)-3;return BigInt(Math.abs((d-(y-x))/7)%2);}const h=a<b?a*(4*N+7)+b:b*(4*N+7)+a;if(!id.has(h))id.set(h,id.size+1);return 1n<<BigInt(id.get(h));};
- for(const m of M)for(let j=0;j<4;j++){
-  const [a,b,c]=del(m,j);let row=pair(a,b)^pair(b,c)^pair(c,a);
+
+ function add(row){
   while(row>1n){const lead=row&(-row);const k=lead===1n?(row^1n)&(-(row^1n)):lead;
-   if(!basis.has(k)){basis.set(k,row);row=0n;break;}row^=basis.get(k);}
-  if(row===1n)return false;
- }return true;
+   if(!basis.has(k)){basis.set(k,row);return true;}row^=basis.get(k);}
+  return row!==1n;
+ }
+ const emit=p=>pair(root(R,p[0]),root(R,p[1]));
+ if(strong)for(const [u,v,bit] of edgeClamps)if(!add(emit(u)^(v?emit(v):bit)))return false;
+ for(const m of M)for(let j=0;j<4;j++){
+   const [a,b,c]=del(m,j);if(!add(pair(a,b)^pair(b,c)^pair(c,a)))return false;
+ }
+
+return true;
  }
  function go(R,X,J){
-  if(++branches>cap){abort=true;return;} if(mode==="cohomology"&&(X.length%4===0||!X.length)&&!relativeWinding(R))return;
+  if(++branches>cap){abort=true;return;} if(mode==="cohomology"&&(strong||X.length%4===0||!X.length)&&!relativeWinding(R))return;
   if(!X.length){complete++;const U=E.map(q=>q.map(x=>root(R,x))),d=topo(U);patterns[d]=(patterns[d]??0)+1;if(d==='manifold candidate'){found=U;}return;}
-  let pos=-1,O=null;for(let i=0;i<X.length;i++){
+  let pos=-1,O=null,best=-1;const degree=Array(N).fill(0);if(strong)for(const t of X){degree[D[t].a]++;if(!D[t].labels)degree[D[t].b]++;}for(let i=0;i<X.length;i++){
    let v=X[i],M=[];
    for(const z of opts[v]){check++;const C=apply(R,z,v,J);if(C)M.push(C);}
    if(!M.length)return;
-   if(O===null||M.length<O.length){pos=i;O=M;if(M.length===1)break;}
+   const q=D[v],score=strong?(degree[q.a]+(q.labels?0:degree[q.b]))+3*(opts[v][0]??[]).flatMap(x=>x).filter(x=>root(R,x)>=4*N).length:0;
+   if(O===null||M.length<O.length||M.length===O.length&&score>best){pos=i;O=M;best=score;if(M.length===1)break;}
   }
   let Y=del(X,pos);
   for(const [C,J] of O){go(C,Y,J);if(found||abort)return;}
@@ -136,8 +154,9 @@ function classes(U){
  }
  return [...I.values()];
 }
-const coll=moves(init,1).flatMap(a=>moves(a,2)),deeper=process.argv.includes('--deeper');
-const U=deeper?coll.flatMap(a=>moves(a,2)):coll.sort((a,b)=>a.T.length-b.T.length);
+const coll=moves(init,1).flatMap(a=>moves(a,2)),third=process.argv.includes('--third'),deeper=third||process.argv.includes('--deeper'),strong=process.argv.includes('--strong');
+let U=deeper?coll.flatMap(a=>moves(a,2)):coll.sort((a,b)=>a.T.length-b.T.length);
+if(third)U=U.flatMap(a=>moves(a,2));
 const groups=classes(U);
 if(!deeper&&JSON.stringify(groups)!=='[[0,1],[2,4,7,8],[3,5,9,10],[6,11]]')throw Error('unexpected classes');
 const mode=process.argv.includes('--cohomology')?'cohomology':process.argv.includes('--other-slopes')?'other':'fixed';
@@ -145,7 +164,7 @@ const supplied=process.argv.slice(2).filter(x=>!x.startsWith('--'));
 const ids=supplied.length?supplied.map(Number):deeper&&mode==='fixed'?[0]:groups.map(g=>g[0]);
 for(const i of ids){
  if(!Number.isInteger(i)||!U[i])throw Error('unknown preset');
- const b=U[i], z=profile(b.T,deeper?(mode==='cohomology'?22000:7000):10000,mode);
+ const b=U[i], z=profile(b.T,third?15000:deeper?(mode==='cohomology'?22000:7000):10000,mode,strong);
  console.log(JSON.stringify({i,group:groups.find(g=>g.includes(i)),moveOrbit:b.seq,...z}));
  if(z.found)break;
  if(!deeper&&!supplied.length&&mode!=='cohomology'&&(z.abort||z.complete!==1||z.patterns['not manifold']!==1))throw Error('unexpected result');
