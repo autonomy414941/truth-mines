@@ -1,0 +1,144 @@
+# Type 617: the fixed two-link chain must pole together
+
+Author reduction, independent review incomplete. Fix the
+triangle A,F,G corresponding to labels 1,2,3. The remaining
+fixed bars are AS and ST, with S=0,T=4; Q=5 is free.
+Put A=0 in the fixed triangle frame, normalize the
+multiplier to one, and set a=AS>0, b=ST>0.
+
+S cannot be constant on a physical arc: with the fixed
+triangle it would give four fixed positions, covered
+by the four-position exclusion. Hence at some place
+of the complete curve it has a coordinate pole. Choose
+z_S=Z the pole column and write N>0 for its order.
+The fixed AS link gives w_S=a^2/Z, and the F,G
+coordinates are nonzero in both columns and distinct
+from one another in both.
+
+## T cannot stay bounded at an S pole
+
+If T is bounded, the ST bar gives w_T=O(1/Z),
+with more precisely
+    w_T=a^2/Z + b^2/(z_T-Z).
+In particular T can have a vanishing distance to at
+most one of F,G, because its w limit is zero and
+its z limit cannot agree with both fixed z coordinates.
+The pole S has diverging distances to F,G, so its
+forces there remain bounded.
+
+If Q is also bounded, the centre has a z pole and
+bounded w. At whichever of F,G has no T collision,
+the sole possibly singular force comes from finite Q.
+A finite zero distance has both force components
+divergent, so cannot balance a centre pole in just
+one column when alone. If no such collision occurs,
+both forces are bounded and cannot balance the z
+centre either. If Q has poles in both columns, Q's
+distances to F,G diverge and both forces there are
+bounded. Taking an anchor without a T collision
+then cannot balance the w centre pole from Q.
+Therefore Q has exactly one pole column.
+
+If Q poles in w, the centre poles in both columns.
+One of F,G has no T collision. There the Q force
+has to supply both centre poles. Its w numerator
+has the same leading order as the w centre from Q
+alone, so its inverse cube must be a unit, tending
+to 1/M. But its z numerator is bounded, so its z
+force cannot supply the independent z centre pole
+from S. Thus Q poles in z.
+
+The centre now has bounded w. A T collision at a
+fixed anchor F or G cannot occur without a nonregular
+Q force there (the finite collision diverges in both
+columns), while Q can be nonregular at at most one
+anchor because it has a single bounded complementary
+coordinate. Consequently there is at least one F,G
+anchor with all forces bounded. The centre is bounded
+in z also, and the two poles S,Q have the same order
+N and opposite weighted leading coefficients.
+
+At A the finite T distance AT vanishes: w_T tends
+to zero, with z_T bounded. Thus its w force diverges.
+The fixed links from S,F,G and the centre cannot
+supply a second singular w force. In particular AQ
+must vanish too, since Q's w coordinate is bounded.
+If the zero order of AQ is k, then v(w_Q)=N+2k.
+The Q force at A has strong z growth N+3k and weak
+w growth k-N. To cancel the T w force requires k>N
+and that exact growth for T w. For a finite collision
+with both coordinate-difference orders nonnegative,
+either force's growth is at most three times the
+other's. Thus T z growth is at most 3(k-N), far below
+N+3k. The S force has only growth N in z.
+This gives a contradiction. Therefore T must pole
+at every S pole.
+
+## The pole column of T is also z
+
+If T has a w pole, fixed ST requires z_T-Z to
+tend to zero (w_T-w_S diverges), so T has both
+pole columns, with z_T/Z→1. Its F,G forces
+are bounded, as are S's. If Q is bounded and
+the centre has both poles, it must have a zero
+to each of F,G, so Q is at one of their two crossed
+limits. At those two anchors its strong columns
+are opposite. If the corresponding zero orders
+are k,h, the force growth pairs are (3k,k)
+and (h,3h), which cannot equal in both columns
+for positive k,h. No other source is present.
+The centre indeed has both poles when Q bounded,
+since T dominates w and S,T have the same z
+leading coefficient.
+
+If Q has only one pole column, it cannot cancel
+the combined S,T centre poles in both columns.
+Its forces are regular at at least one of F,G,
+which cannot match the remaining centre pole.
+If Q has both pole columns, all F,G forces are
+bounded and hence so is the centre. But then at
+A the fixed AS force has a z pole and the T,Q
+forces are both bounded because their two
+coordinate differences have poles. Contradiction.
+Thus T cannot pole in w.
+
+## If Q stays bounded, the chain is long
+
+In this section Q is finite at the S,T pole. The
+centre w is bounded. A finite Q collision at F
+or G is possible only if T is nonregular there
+also; T can have a nonregular force at at most
+one fixed anchor. Thus some F,G row is regular
+and the centre is bounded in z. This forces the
+S,T leading coordinates to be in opposite weighted
+ratio gamma=-m_S/m_T. Fixed ST then entails
+w_T→0 (the z difference has a pole). Consequently
+both T and S are regular at F,G.
+
+At A, if AQ vanishes, its finite w force diverges
+and requires TA also to vanish. With zero order
+k of TA, the T force's growths are N+3k,k-N.
+Exactly the weak/strong ratio comparison from the
+first section for the finite Q force shows this is
+impossible. Conversely if TA vanishes with AQ
+nonzero, the T strong force exceeds all terms at
+A. If TA diverges it cannot balance the S fixed AS
+strong force. Therefore TA is a unit, AQ nonzero,
+and the strong A pole balance gives equality of
+the limiting TA signed inverse cube and a^(-3).
+
+Put V for the limiting squared TA distance. Its
+cube equals a^6; meanwhile the fixed ST bar gives
+    b^2=(1-gamma)*(a^2 - V/gamma).
+As gamma is negative real and a,b are positive
+real, this forces V real, hence V=a^2. Thus
+    b^2=-a^2*(gamma-1)^2/gamma >= 4*a^2.
+The Q complementary limit is nonzero (otherwise
+finite AQ would vanish). Therefore SQ diverges,
+as do the F,G distances to S, and the S strong
+row finally gives the exact scale restriction
+    1 = m_A/a^3 + (m_S+m_T)/b^3.
+This closes the bounded-free-body option unless
+the specific bar ratio and scale relations hold.
+No exclusion of those relations or of all
+simultaneous S,T,Q poles is claimed.
