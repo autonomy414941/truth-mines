@@ -459,3 +459,27 @@ to both the constant vector and the off-column positions.
 The argument uses bounded exterior forces and is not applied
 at a double place. It leaves the exact signed algebraic
 infeasibility of the remaining isolated candidates open.
+
+The same weak-force conclusion applies separately to both
+triangles at a double place. Indeed the two strong rows
+needed in its derivation can be chosen on the two unshared
+vertices, which have bounded forces from outside their
+triangle. For B,P,Q use the rows at B,Q and relabel the
+above derivation; for S,T,P use S,T and exchange columns.
+Each triple has pairwise distinct off-column coordinates by
+the established force-order argument and the geometry at
+C=1, and the weighted sum supplies the third internal row
+where needed. Thus B and Q have vanishing limiting internal
+w forces, while S and T have vanishing limiting internal z
+forces. At the shared P these imply that each column can
+receive a nonzero limiting internal force only from one of
+the triangles. In particular, in *any* BP double branch,
+    sum_{j in {A,S,T}} m_j (w_j-w_B)/r_Bj^3
+       = lambda*(c_w-w_B),
+    sum_{j in {A,B,Q}} m_j (z_j-z_S)/r_Sj^3
+       = lambda*(c_z-z_S).
+The second equation has only positive fixed signed lengths
+on its left; the first has only one sign choice, for AB.
+These are additional scalar equations for the mixed branch
+with the explicit one-double positions, and avoid the four-
+radical determinant as the sole way to eliminate lambda.
