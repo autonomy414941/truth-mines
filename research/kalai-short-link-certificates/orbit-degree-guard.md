@@ -124,3 +124,6 @@ for the same fixed support and radius-two edge pool.
 The same sparse certificate form also excludes cap 43 (`--cap43`).
 The fresh proof required a longer checker allowance; DRAT-trim completed
 with VERIFIED rather than relying on the solver's UNSAT exit status.
+
+The same sparse constraints independently exclude cap 44
+(`--cap44`); this does not make the exclusion budget-independent.
