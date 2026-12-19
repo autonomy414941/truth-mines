@@ -63,3 +63,39 @@ collinear mass-gradient image would rule out smooth physical
 vertical divisor branches. It would not exclude vertical strata
 of smaller mass dimension. Neither step is established here,
 and this note does not change the status of the 1+5 proof candidate.
+
+## Pole test for the affine-line constraint
+
+On the normalization of a complex physical curve, the six A_i
+are meromorphic with the same signed distances used for the
+critical-value identity. An affine-line identity from a physical
+arc continues to the entire curve. In particular every Laurent
+coefficient of negative degree at every pole must be parallel to
+the one mass-gradient direction n. Two nonparallel coefficients,
+at one pole or at different poles, suffice to exclude the divisor
+case. This criterion does not assume that the mass gradient has a
+pole at every pole of the position variables.
+
+In the centre-of-mass gauge, if the most singular part of A
+comes only from inverse distances, one uniquely strongest edge is
+impossible: its weighted contribution to m dot A is a nonzero
+multiple of twice the product of its endpoint masses. If exactly
+two edges ij and kl tie at the strongest order, constancy of
+m dot A forces their coefficients after weighting by the endpoint
+mass products to be opposite. The resulting strongest coefficient
+vector is proportional to
+
+    e_i/m_i + e_j/m_j - e_k/m_k - e_l/m_l.
+
+Shared endpoints cancel exactly. Distinct nonparallel endpoint
+vectors at two poles would therefore obstruct a vertical divisor.
+The finding of such poles is not supplied by the boundary proof.
+
+One can also write the physical first variation as
+A' = L(q dot v) - q dot (L v), componentwise, with
+(L f)_i = sum_{j != i} m_j(f_i-f_j)/r_ij^3 and v=q'.
+This is another form of the displayed derivative, but no available
+sign controls this commutator on the shape-Hessian kernel for
+all positive masses. Thus neither this linear route nor the
+pole route yet excludes vertical components of the six-body
+incidence. Both specify testable obstructions.
