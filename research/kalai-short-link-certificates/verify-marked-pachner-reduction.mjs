@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import assert from 'node:assert/strict';
 import {check} from './verify-dirty-cycle-modes.mjs';
+import {boundedPortCut} from './port-cut.mjs';
 
 const T0=fs.readFileSync(process.argv[2],'utf8').trim().split('\n').map(s=>s.trim().split(/\s+/).map(Number));
 const key=a=>[...a].sort((a,b)=>a-b).join(',');
@@ -47,6 +48,17 @@ function replay(T, old, dropped, newTetrahedra, groups) {
   return U;
 }
 function smallMembrane(old,base,u,v){
+  if(process.env.MARKED_GRAPH_MEMBRANE){
+    const r=x=>sets(base,2).map(f=>key([...f,x]));
+    const U=r(u),V=r(v);
+    const insideIndices=sets(base,2).map(e=>old.F.get(key([...e,u])).find(i=>old.F.get(key([...e,v])).includes(i)));
+    assert(insideIndices.every(x=>x!==undefined));
+    const O=new Set(insideIndices),w=f=>old.F.get(f).find(i=>!O.has(i));
+    const cut=boundedPortCut(old.G,insideIndices,V.map(w),U.map(w),process.env.MARKED_FIVE_MEMBRANE?8:6);
+    if(!cut)return 0;
+    assert(U.every(f=>cut.includes(f))&&V.every(f=>!cut.includes(f)));
+    return cut.length-3;
+  }
   const boundary=sets(base,2).map(key), forbidden=new Set([u,v].flatMap(x=>sets(base,2).map(e=>key([...e,x]))));
   for(const x of base)forbidden.add(key([u,v,x]));
   // The 3-face cone test is linear in the degree of the smallest boundary edge.
@@ -82,7 +94,7 @@ while(T.length>5){
     assert.equal(U.length,4);
     T=replay(T,old,on,[U],[new Set(sets(U,3).map(key))]);one4++;trace.push({one4:v});continue;
   }
-  const result=check(T);
+  const result=check(T,true);
   if(result.provesUniqueIfH2Zero){stuck=0;break;}
   const counts=new Map();
   for(const {tag}of result.shortTags)counts.set(tag,(counts.get(tag)??0)+1);

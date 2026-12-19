@@ -49,12 +49,13 @@ export const check = function dirtyCycleModes(facets, targetH2Zero=false){
       if([...adj.values()].reduce((n,a)=>n+a.size,0)>2*bridges.size)canMove.add(v);
       reject.set(v,bridges);
     }
-    return (es,j)=>{
+    const rejects = (es,j)=>{
       const vs=[...new Set(es.flatMap(e=>e.split(',')))];
       if(vs.some(v=>!canMove.has(v)))return true;
       return (j===4?vs:es[j-1].split(',')).some(v=>
         reject.get(v)?.has(key(vs.filter(u=>u!==v).map(Number))));
     };
+    return {rejects,canMove};
   }
   const faces=[...ridges.keys()].map(f=>{
     const v=f.split(',').map(Number), [a,b]=incident.get(f);
@@ -144,6 +145,20 @@ export const check = function dirtyCycleModes(facets, targetH2Zero=false){
     }));
     return {local,tagPair};
   }
+  function evenCutPruner() {
+    if(!targetH2Zero)return ()=>false;
+    // With oriented source and target, the odd comparison faces form a dual cut.
+    const possiblyOdd=new Set(short.map(s=>idOf(s.pairs)));
+    for(const [j,A]of allowed.entries())if(A.some(m=>m>=1&&m<=3))possiblyOdd.add(idOf(L[j]));
+    const P=facets.map((_,i)=>i);
+    const root=x=>P[x]===x?x:(P[x]=root(P[x]));
+    for(const [i,f]of faces.entries())if(!possiblyOdd.has(i))
+      P[root(Math.floor(f.a[0]/4))]=root(Math.floor(f.b[0]/4));
+    return es=>{
+      const f=faces[idOf(es)];
+      return root(Math.floor(f.a[0]/4))===root(Math.floor(f.b[0]/4));
+    };
+  }
   const rounds=[];
   function graph(){
     const owners=new Map();
@@ -176,7 +191,7 @@ export const check = function dirtyCycleModes(facets, targetH2Zero=false){
   }
   for(;;){
     const g=graph();
-    const linkReject=linkBridges(g), corners=forcedCorners();
+    const links=linkBridges(g),linkReject=links.rejects,corners=forcedCorners(),noOdd=evenCutPruner();
     const ring=new Map();
     for(const s of short)if(edges.get(s.tag)===3)
       (ring.get(s.tag)??ring.set(s.tag,[]).get(s.tag)).push(s);
@@ -190,7 +205,7 @@ export const check = function dirtyCycleModes(facets, targetH2Zero=false){
     }
     const nextShort=short.filter(s=>!impossible.has(s)).filter(({pairs,tag})=>
       !(targetH2Zero && pairs.some(e=>e.split(',').some(v=>!g.active.has(v))))
-      && !linkReject(pairs,pairs.indexOf(tag)+1) && !corners.local(pairs,pairs.indexOf(tag)+1));
+      && !noOdd(pairs) && !linkReject(pairs,pairs.indexOf(tag)+1) && !corners.local(pairs,pairs.indexOf(tag)+1));
     let gone=short.length-nextShort.length;
     const next=allowed.map((A,i)=>A.filter(m=>{
       if(m===0)return true;
@@ -201,12 +216,13 @@ export const check = function dirtyCycleModes(facets, targetH2Zero=false){
         if(code(a)!==0&&g.sig.get(L[i][a])===0n)reject=true;
         for(const b of ids)if(a<b&&code(a)!==code(b)&&g.sig.get(L[i][a])===g.sig.get(L[i][b]))reject=true;
       }
-      if(linkReject(L[i],m)||corners.local(L[i],m))reject=true;
+      if((m<=3&&noOdd(L[i]))||linkReject(L[i],m)||corners.local(L[i],m))reject=true;
       if(reject)++gone;
       return !reject;
     }));
     rounds.push({edges:g.owners.size,dirty:g.dirty,rank:g.rank,removed:gone});
     if(!gone)return {allLong:L.length,rounds,provesUniqueIfH2Zero:g.rank===0,targetH2ZeroAssumed:targetH2Zero,
+      fixedVertices:[...new Set(facets.flat())].filter(v=>!links.canMove.has(String(v))),
       shortTags:short.map(({pairs,tag})=>({ridge:faces[idOf(pairs)].v,tag}))};
     allowed=next;short=nextShort;
   }
