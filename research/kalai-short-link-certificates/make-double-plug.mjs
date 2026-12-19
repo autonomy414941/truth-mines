@@ -13,7 +13,8 @@ for(const [i,t]of T.entries())for(let j=0;j<4;j++){
 for(const a of F.values()){assert.equal(a.length,2);const [i,j]=a;G[i].push(j);G[j].push(i);}
 const M=T.map(()=>-1);
 function bind(u,v){M[u]=v;M[v]=u;}
-for(const u of perm(T.map((_,i)=>i)))if(M[u]<0){
+const forced=process.env.PLUG_MATCH_FACES;
+if(!forced)for(const u of perm(T.map((_,i)=>i)))if(M[u]<0){
   const v=perm(G[u]).find(y=>M[y]<0);
   if(v!==undefined)bind(u,v);
 }
@@ -70,14 +71,17 @@ function blossom(root){
   }
   return false;
 }
-for(let i=0;i<T.length;i++)if(M[i]<0){
+if(!forced)for(let i=0;i<T.length;i++)if(M[i]<0){
   let ok=false;
   for(const depth of [2,4,8])if(augment(i,depth,new Set([i]))){ok=true;break;}
   assert(ok||blossom(i),'no augmenting path for an unmatched tetrahedron');
 }
-assert(M.every((v,i)=>v>=0&&v!==i&&M[v]===i&&G[i].includes(v)));
+if(forced)for(const f of forced.split(';')){
+  const [i,j]=F.get(f);assert(M[i]===-1&&M[j]===-1);bind(i,j);
+}
+assert(M.every((v,i)=>(forced&&v===-1)||(v>=0&&v!==i&&M[v]===i&&G[i].includes(v))));
 let next=1+Math.max(...T.flat());
-const output=[];
+const output=T.filter((_,i)=>M[i]===-1);
 for(const [i,j]of M.entries())if(i<j){
   const base=T[i].filter(v=>T[j].includes(v));
   assert.equal(base.length,3);
@@ -87,4 +91,4 @@ for(const [i,j]of M.entries())if(i<j){
 }
 assert.equal(new Set(output.map(key)).size,output.length);
 fs.writeFileSync(out,output.map(t=>t.join(' ')).join('\n')+'\n');
-console.log(JSON.stringify({sourceFacets:T.length,outputFacets:output.length,matches:M.length/2}));
+console.log(JSON.stringify({sourceFacets:T.length,outputFacets:output.length,matches:M.filter(v=>v>=0).length/2}));

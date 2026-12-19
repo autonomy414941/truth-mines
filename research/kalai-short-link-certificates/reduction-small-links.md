@@ -129,3 +129,36 @@ remain smaller than the initial complex. The cyclic C(6,4) example
 has repeated edge degree four and supplies a direct exact repair
 example. If the four gaps are all at least two, this shortening
 argument no longer applies.
+
+### A genuine prime high-valence obstruction to the local repair
+
+In the cyclic six-vertex witness, each of the four tetrahedra on the
+repeated edge has one noncut ridge to a different same-side neighbor.
+Replace those four pairs by twice-punctured cross-polytope balls, using
+boundary triangles 123,145,034,025 as the four paired interfaces. The
+old ten cut triangles survive. Exact replay gives a normal
+mod-two-homology-zero 57-tetrahedron sphere with no missing tetrahedron,
+a 29/28 bond, repeated edge degree twelve, and no tetrahedron incident
+to three cut faces. The direct one-sided dirty-boundary checker still
+reconstructs this example, so this is an obstruction to the specific
+local repair, not to reconstruction. Reproduction:
+
+```sh
+d=research/kalai-short-link-certificates
+PLUG_MATCH_FACES='1,2,3;1,4,5;0,3,4;0,2,5' node "$d/make-double-plug.mjs" "$d/cyclic6-ten-bond.dat" /tmp/high-ten.dat
+node "$d/verify-high-ten-bond.mjs" /tmp/high-ten.dat
+node "$d/verify-closed-h2.mjs" /tmp/high-ten.dat
+```
+
+A single gap of the repeated-edge link is the wedge ab * (x0,...,xk).
+Its boundary-edge graph is the join of the two-vertex edge with a
+path. The only 4-cliques are the original tetrahedra; no filling using
+only boundary edges can shorten it. Moreover the endpoint shortcut
+x0 xk, when k>1, already exists outside the wedge: the two matchings
+of a singular ten-cut use precisely all consecutive event pairs, so
+the corresponding a- or b-triangle is a cut triangle outside this
+wedge. It cannot be added as an interior edge while leaving the rest
+unchanged. Shortening these examples by recognized surgery would have
+to move a larger region, for instance one including enough of the
+outside chord star. No general extraction or legality theorem for
+such a region is established here.
