@@ -889,3 +889,52 @@ quotient on each labeled resonance; the witness is replayed in
 `verify-interior-zero-normal.py`. If a resonance label lies
 outside the active four, their masses are generically free and
 the earlier free witness still applies.
+
+### Two exterior vertices resolving the same column
+
+No external vertex can have both coordinate differences to the
+triangle centroid at or deeper than the corresponding triangle
+depths: every one of its triangle edges would then be at least
+as singular as an edge of the strongest pure triangle. Thus
+contacts resolve at most one column per exterior label.
+
+Consider two exterior labels p and q at the common triangle z
+depth and at a common shallower w depth, with limiting z sites
+s,t distinct from each other and from the three T sites, and
+limiting w differences u,v from the T centre distinct and
+nonzero. Assume that their mutual edge and their six edges to
+T alone supply the leading terms of their two fixed A
+equations and the two w-force equations (the force right sides
+are lower order as well). Put R^2=(s-t)(u-v), using the signed
+square root inherited from their mutual edge, and set
+F_p(s)=sum_{i in T} eps_{pi} m_i/sqrt(s-z_i) and similarly for
+F_q. The square roots of u and v and the signs can be chosen
+consistently in these expressions. The normal equations are
+F_p/sqrt(u)=-m_q/R and F_q/sqrt(v)=-m_p/R. Their z derivatives
+at fixed w sites are exactly the leading w forces up to a
+common nonzero factor; consequently
+
+    F_p'/F_p=-1/(2(s-t)),    F_q'/F_q=-1/(2(t-s)).
+
+Both F values are nonzero. In particular t=s+F_p/(2 F_p').
+The two ratio equations have only finitely many allowed site
+pairs for fixed T masses, on any of the finite square-root
+covers. Otherwise s is nonconstant (a fixed s fixes t), so
+some point over any T site z_i lies on the compactified curve.
+Write delta=s-z_i there. The coefficient of delta^(-1/2) in
+F_p is nonzero, and the other summands are regular. Therefore
+F_p/(2 F_p')=-delta+O(delta^(3/2)), and t-z_i vanishes to
+strictly higher order than delta. It cannot vanish identically,
+which would give a forbidden T-site contact. The second ratio
+then has pole order ord(t-z_i) on the left, because the
+corresponding coefficient of F_q is nonzero and no other
+summand is singular, but pole order ord(delta) on the right.
+This contradicts the second ratio equation on the curve.
+
+Finally, squaring the two normal equations and substituting
+R^2=(s-t)(u-v) requires
+1=(s-t)(F_p(s)^2/m_q^2-F_q(t)^2/m_p^2). This is not an identity
+in the two free masses for any of those finitely many site
+pairs. It rules out the stated coupled, same-column pair at
+generic masses. The argument does not cover site coincidences
+or a third exterior label or auxiliary term at dominant order.
