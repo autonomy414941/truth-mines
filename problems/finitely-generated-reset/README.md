@@ -624,3 +624,10 @@ Combining the run exclusions proves mu<=d+3 for the binary F2 simple normalized 
 **Argument, not Lean or independent review.** A congruence between the component/observation meet and the full observation can be used at both ends: first bring states into one block of its join with the component partition, then use the same carrier zero, then merge one class of the chosen congruence. For a prescribed suffix exponent the observation by all translates of that pure power gives the coarsest eligible congruence. Both binary anchors can be mixed when their periodic images are two-point and active on the same simple carrier.
 
 In an explicit finitely generated binary family with carrier ranks (AB,ABA,BAB)=(3,1,1), both conventional pure paddings have zero budget savings; the coarsened transfer saves arbitrarily many letters, two or more as needed for rt<=n from the d+3 carrier bound. Separately, an applicable anchor with at least four periodic states already gives two dimensions of state-cell slack. Parked; no PR. The original general DFA question remains open.
+
+
+## One-dimensional state slack is a single post-switch overlap cycle
+
+**Argument; exact replay of the corrected padding example, not Lean or independent review.** In the common two-point-anchor case with D=d+1, the invisible line is killed by both letters and contains no state-pair vector. After a rank-three AB switch, B is injective on every state support component. If the cell-space AB image has rank four, the invisible line is exactly the unique cycle in the bipartite incidence of those components with their B-images. A connected five-cell support is therefore impossible. A connected B-image with all support components pairs makes every local link rank at most one.
+
+**Correction to the preceding example:** the forbidden word is ABBAABBAABBAAB (length 14), with A-periodic live prefix A and live BAB image AB. The previous spelling introduced an extra live AB image. The corrected family has ranks (AB,ABA,BAB)=(3,1,1) and the stated padding gain; exact replay checked t=1,2,3,4. The transfer statement itself is unchanged. Parked; no PR.
