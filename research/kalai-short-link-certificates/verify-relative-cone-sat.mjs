@@ -1,3 +1,4 @@
+import { pathToFileURL } from 'node:url';
 // Exact relative corner-chart enumeration for a prescribed port graph.
 
 const K=t=>[...t].sort((a,b)=>a-b).join(',');
@@ -124,6 +125,9 @@ function synth(S){
  }return out;
 }
 
+export { K, del, graph, moves, init, P, synth };
+
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
 const args=process.argv.slice(2),p=Number(args[0]);let T,G;
 if(p===-1)T=Array.from({length:7},(_,i)=>[i,(i+1)%7,(i+2)%7,(i+3)%7].sort((a,b)=>a-b));
 else if(args.includes('--synthetic')){
@@ -142,3 +146,4 @@ else {
 const C=cnf(G??graph(T).F,T.length);
 console.log("p cnf "+C.vars+" "+C.cs.length);
 for(const q of C.cs)console.log(q.join(' ')+' 0');
+}

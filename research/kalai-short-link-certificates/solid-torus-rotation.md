@@ -331,3 +331,78 @@ more widely spaced choices (100, 300, 500) returned UNSAT
 in the solver; individual proof checks were not performed
 in that exploratory run. This does not exclude the whole
 switch family or arbitrary relative fillings.
+
+## Collective graph synthesis and boundary-only constraints
+
+Fix the first 29-tetrahedron scaffold, and replace a pair of
+disjoint dual edges by their two crossed pairings simultaneously
+on its three rotation translates. Retain only connected simple
+graphs, with the boundary ports unchanged. This gives 628
+distinct switch patterns. A collective CNF introduces selectors
+for the switches and activation bits for the possible ridges,
+rather than invoking a separate solver on each graph. It assigns
+a binary vertex identifier to every corner and label. A
+corner-equality variable holds precisely when the binary
+identifiers agree, and the seven marked boundary labels have
+distinct fixed identifiers. This enforces transitivity without
+duplicating a large list of clauses for every ridge option.
+
+The exactly-one-switch case is UNSAT, with an independently
+checked DRAT proof (705,671 clauses). The positive solid-torus
+calibration remains SAT. A separate mode permits any
+rotation-invariant perfect matching of the non-port tetrahedral
+stubs using the pooled candidate edges. It preserves simplicity
+and excludes the original matching. Using the first 120 switch
+patterns to form the pool, requiring at most six old edges to
+be removed also gives independently checked UNSAT (406,408
+clauses). With the whole pool and up to twelve removals the
+full chart solver has not concluded in the bounded run. The
+pool is finite and scaffold-dependent; none of these exclusions
+covers arbitrary port graphs.
+
+The boundary gives necessary conditions not involving interior
+corner matches. For each boundary vertex v, its carrier in
+the dual graph is the induced dual of its vertex link, which
+is a triangulated disk with six boundary edges. Each carrier
+tetrahedron has carrier degree three minus the number of its
+ports containing v. Euler's formula gives 4+2i carrier
+tetrahedra, where i is the number of interior vertices of the
+link. In particular the carrier cardinality is even and at
+least four. Attaching a cycle connecting the six port terminals
+in their boundary order must give a planar graph, since the
+link is a disk.
+
+Similarly, the carrier of a boundary edge uv must be an
+induced path. Its degree at a carrier tetrahedron is two minus
+the number of ports there containing uv. A triple of boundary
+labels can occur in a tetrahedron only if it is the prescribed
+port at that tetrahedron or a possible meridional triple. The
+fixed-graph routing program uses the degree and cardinality
+conditions and the triple restrictions, but does not by itself
+require path connectivity or link planarity. It accepts the
+seven-tetrahedron positive calibration. For the 15 synthetic
+graphs previously tested individually, edge degrees alone
+reject 14, and adding vertex degrees and parity rejects all
+15 in the solver. These results are exploratory: individual
+routing proofs were not independently checked.
+
+For every non-norm-one meridian no interior triangle uses
+only boundary vertices. Two distinct boundary-edge carrier
+paths can then intersect only at a common boundary port: a
+shared tetrahedron needs at least three boundary vertices,
+and any set of three gives their common port. Four boundary
+vertices would make all four triangles at that tetrahedron
+boundary triangles, impossible in this connected filling.
+In this case the port graph contains a subdivision of the
+boundary dual (the Heawood graph), rooted at its 14 ports.
+No such disjoint-path conclusion is asserted for norm-one
+meridians, where interior meridional triangles can merge paths.
+
+```sh
+node verify-relative-collective-sat.mjs 1 628 > /tmp/relative-collective.cnf
+# Exit status 20 from the SAT solver denotes UNSAT.
+cadical -q /tmp/relative-collective.cnf /tmp/relative-collective.drat
+drat-trim /tmp/relative-collective.cnf /tmp/relative-collective.drat
+node verify-relative-collective-sat.mjs 6 120 --free-pool > /tmp/relative-pool.cnf
+node verify-relative-port-routing.mjs 1 > /tmp/relative-routing.cnf
+```
