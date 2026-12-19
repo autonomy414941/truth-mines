@@ -232,3 +232,18 @@ In particular a nonoctahedral eight-triangle spherical boundary is
 stacked (a degree-three vertex removes to the five-vertex bipyramid);
 its synchronized caps cost 3–5 tetrahedra. This does not establish that
 a nonidentity comparison has a completely identified stacked boundary.
+
+For an octahedral eight-face boundary there is a separate sufficient
+condition for a four-tet cap. Select an opposite pair u,v. If the
+retained side contains a disk of two triangles on the equatorial
+four-cycle, that disk separates its two hemispheres, so uv is absent.
+The cap around the axis uv uses four tetrahedra. To transfer the
+condition, add the two disk triangles to one marked hemisphere and
+use the dual cut as before. In the other realization the two non-port
+triangles have mod-two boundary the equatorial four-cycle. Each has
+three edges and the total boundary has four, so they share one edge
+and their remaining four edges are the specified cycle. Thus they
+again form such a disk; the diagonal itself need not be identified.
+The selected side again transfers from the dual endpoints of the two
+triangle edges. Absent these disks, no reduction for general
+octahedral boundary is asserted.
