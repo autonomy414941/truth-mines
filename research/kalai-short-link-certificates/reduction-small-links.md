@@ -83,3 +83,49 @@ More generally, a closed eight-triangle support is either a sphere on six vertic
 If all internal transports of one side are fixed, the spherical boundary vertices are transmitted by vertex-star connectedness on that side. The six-edge case above, or the prime two-sided eight-edge case, guarantees the target boundary has the same vertex count and therefore that this transmission is injective. For larger cuts it suffices to verify directly that every pair of distinct old boundary vertices remains distinct (same tetrahedron, two tetrahedra differing only at those vertices, or two boundary ridges differing only at those vertices). Then the same cut is a marked spherical boundary in both realizations, and coning it to a fresh apex on each side gives the same smaller marked graphs whenever both sides initially have more tetrahedra than cut faces. For an arbitrary target the six-face and the explicit-injectivity clauses do not assume target homology. In the 112-tetrahedron pair-plug test, eight such six-cut caps reduce to independently verified 20- and 48-tetrahedron pieces.
 
 The threshold eight for the blanket prime bond statement is sharp. `verify-ten-cut-shapes.mjs` checks the repeated-edge case of a ten-face support and finds twelve normalized irreducible supports that admit integer signs. `find-ten-bond-witness.mjs` realizes one in the boundary of C(6,4), with nine tetrahedra and no missing tetrahedron. The ten-face cut is a genuine bond, with connected sides of five and four tetrahedra; edge 01 occurs on four of its faces. Thus no mere bound of ten on a prime cut can justify capping a spherical interface. This is a counterexample to a reduction shortcut, not to graph reconstruction.
+
+### The singular ten-face normal form and a safe shortening
+
+The irreducible repeated-edge ten-face support can also be classified by
+hand. Write ab for the fourfold edge and x_i for its four outer
+vertices. The remaining six triangles must cancel the eight spokes
+a-x_i and b-x_i. If a fresh vertex w occurs, each face through it covers
+at most one spoke, while other faces cover at most two. The link of w
+in the support is an even graph, so at least three faces contain w, and
+the spoke bound permits at most four. With four it is a quadrilateral
+of spoke edges, necessarily on a,b and two external points. The other
+two triangles pair the unused two points at both a and b, extracting a
+proper tetrahedral boundary. With three it is a triangle with at most
+two spokes; equality is necessary, those spokes share one of a,b, and
+the other edge joins their outer endpoints. The remaining apex
+matchings again share an outer edge, extracting a tetrahedral boundary.
+Thus an irreducible support has no fresh vertex. The outer-edge graphs
+at a and b each have four odd-degree vertices, at most four edges, and
+therefore are a two-edge matching or a three-edge star (the degree
+sequence 3,3,1,1 is impossible on four vertices). A star shares an outer
+edge with the other apex graph and extracts a proper tetrahedral
+boundary. The remaining case has two distinct matchings; their
+symmetric difference is a quadrilateral filled by the final two
+triangles. This gives the twelve first-use-normalized shapes.
+
+The two matchings are noncrossing in the cyclic order of the four
+marked events around ab: each can be drawn as two triangles sharing
+its apex in the other endpoint's spherical link, and interleaving at
+that apex would violate separation there. Since they are distinct,
+their union consists of the consecutive pairs in this event order.
+If the true degree of ab is at most seven, at least one of the four
+event-to-event gaps has length one. Its tetrahedron therefore has three
+cut faces: the two event faces through ab and the face through the
+associated apex and the consecutive outer pair. A bond cannot have
+four cut faces at this tetrahedron (it would already be a singleton
+side). Moving the tetrahedron to the opposite side turns the ten-cut
+into an eight-cut, and preserves both sides' connectedness because
+the removed tetrahedron was a leaf of its old induced component.
+If that side was internally rigid it stays rigid; if the tetrahedron
+enters the rigid side, the three matched incident faces identify all
+four corners and preserve rigidity. The code implements this optional
+10-to-8 move on prime two-sided comparisons when both capped sides
+remain smaller than the initial complex. The cyclic C(6,4) example
+has repeated edge degree four and supplies a direct exact repair
+example. If the four gaps are all at least two, this shortening
+argument no longer applies.

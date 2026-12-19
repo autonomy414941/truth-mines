@@ -106,22 +106,38 @@ function splitFour(T,old){
   }
   return null;
 }
-function splitRigid(T,old){
+function splitRigid(T,old,primeTwoSided=false){
   const fixed=new Set();
   for(const f of old.F.keys())
     if(sets(f.split(',').map(Number),2).filter(e=>old.E.get(key(e)).length<=5).length>=2)fixed.add(f);
-  const seen=new Set(),apex=1+Math.max(...T.flat()),maxCut=+process.env.MARKED_RIGID_CUT_LIMIT||6;
+  const seen=new Set(),apex=1+Math.max(...T.flat()),maxCut=+process.env.MARKED_RIGID_CUT_LIMIT||(primeTwoSided?8:6);
   for(let i=0;i<T.length;i++)if(!seen.has(i)){
     const q=[i],part=new Set(q);seen.add(i);
     for(const a of q)for(const [b,f]of old.G[a])
       if(fixed.has(f)&&!part.has(b)){q.push(b);part.add(b);seen.add(b);}
     if(q.length<=6||q.length>=T.length-6)continue;
-    const cut=new Set();let fullyFixed=true;
+    let cut=new Set(),repaired=null;let fullyFixed=true;
     for(const a of q)for(const [b,f]of old.G[a]){
       if(!part.has(b))cut.add(f);else if(!fixed.has(f))fullyFixed=false;
     }
-    if(!fullyFixed||cut.size<6||cut.size>maxCut||
-       Math.min(q.length,T.length-q.length)<=cut.size)continue;
+    if(!fullyFixed)continue;
+    if(primeTwoSided&&cut.size===10&&maxCut<10){
+      // A 3-port tetrahedron can cross the cut without changing any of
+      // the existing transports. If it enters the rigid side, the three
+      // marked faces fix all four of its labels.
+      const ports=new Map();
+      for(const f of cut)for(const i of old.F.get(f))ports.set(i,(ports.get(i)??0)+1);
+      const move=[...ports].find(([i,k])=>k===3&&Math.min(part.size+(part.has(i)?-1:1),
+        T.length-part.size+(part.has(i)?1:-1))>8);
+      if(move){
+        const i=move[0];repaired={facet:T[i],direction:part.has(i)?'remove':'absorb'};
+        if(!part.delete(i)){part.add(i);q.push(i);}else q.splice(q.indexOf(i),1);
+        cut=new Set();
+        for(const a of q)for(const [b,f]of old.G[a])if(!part.has(b))cut.add(f);
+        assert.equal(cut.size,8);
+      }
+    }
+    if(cut.size<6||cut.size>maxCut||Math.min(q.length,T.length-q.length)<=cut.size)continue;
     const boundary=[...cut].map(f=>f.split(',').map(Number)), counts=new Map();
     const verts=new Set(boundary.flat());
     for(const f of boundary)for(const e of sets(f,2)){
@@ -152,7 +168,7 @@ function splitRigid(T,old){
       for(const i of star)for(const [j,f]of old.G[i])if(good.has(j)&&f.split(',').map(Number).includes(v))put(M,i,j);
       return !connected(M);
     }))continue;
-    if(cut.size!==6){
+    if(cut.size!==6&&!(cut.size===8&&primeTwoSided)){
       // For a larger sphere certify distinct boundary labels via forced
       // inequivalence in a tetrahedron, or via two different tets/ridges
       // that would become the same cell if those labels merged.
@@ -175,7 +191,7 @@ function splitRigid(T,old){
     const cap=boundary.map(f=>[...f,apex]);
     const parts=[T.filter((_,i)=>part.has(i)).concat(cap),T.filter((_,i)=>!part.has(i)).concat(cap)];
     for(const t of parts)build(t);
-    return {cut:[...cut],parts};
+    return {cut:[...cut],parts,repaired};
   }
   return null;
 }
@@ -206,9 +222,9 @@ while(pending.length){
       splits++;trace.push({fourCut:split.cap,parts:split.parts.map(a=>a.length)});
       pending.push(...split.parts);T=null;break;
     }
-    const six=splitRigid(T,old);
+    const six=splitRigid(T,old,targetH2Zero);
     if(six){
-      sixSplits++;trace.push({sixCut:six.cut,parts:six.parts.map(a=>a.length)});
+      sixSplits++;trace.push({sixCut:six.cut,parts:six.parts.map(a=>a.length),repaired:six.repaired});
       pending.push(...six.parts);T=null;break;
     }
     if(!targetH2Zero){stuck=result.rounds.at(-1).rank;break;}

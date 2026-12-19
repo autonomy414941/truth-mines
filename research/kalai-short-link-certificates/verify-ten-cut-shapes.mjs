@@ -7,7 +7,7 @@ const start=[f(0,1,2),f(0,1,3),f(0,1,4),f(0,1,5)];
 const parity=(set,a)=>{for(const e of edges(a))if(!set.delete(e))set.add(e);};
 const odd=new Set();for(const a of start)parity(odd,a);
 let states=0,closed=0,minimal=0,oriented=0,orientedMinimal=0;
-const seen=new Set(),example=[];
+const seen=new Set(),example=[],minimalProfiles={};
 function assess(S){
   const key=S.map(id).sort().join(';');if(seen.has(key))return;seen.add(key);
   closed++;
@@ -27,7 +27,11 @@ function assess(S){
   for(let m=0;m<all;m+=2)if([...rows.values()].every(R=>
     R.reduce((s,[i,a])=>s+((m>>i)&1?-a:a),0)===0)){
     oriented++;
-    if(!reducible){orientedMinimal++;if(example.length<5)example.push({S,orientation:m});}
+    if(!reducible){
+      orientedMinimal++;
+      const profile=`${new Set(S.flat()).size}:${[...rows.values()].map(a=>a.length).sort((a,b)=>a-b).join(',')}`;
+      minimalProfiles[profile]=(minimalProfiles[profile]??0)+1;
+      if(example.length<5)example.push({S,orientation:m});}
     break;
   }
 }
@@ -43,4 +47,4 @@ function rec(odd,S,next){
   }
 }
 rec(odd,start,6);
-console.log(JSON.stringify({states,closed,minimal,oriented,orientedMinimal,example}));
+console.log(JSON.stringify({states,closed,minimal,oriented,orientedMinimal,minimalProfiles,example}));

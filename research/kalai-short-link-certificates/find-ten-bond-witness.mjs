@@ -23,7 +23,19 @@ for(let n=6;n<=12;n++){
       const b=[T.findIndex((_,i)=>!A.has(i))],B=new Set(b);
       for(const i of b)for(const [j,f]of adj[i])if(!C.has(f)&&!B.has(j)){B.add(j);b.push(j);}
       if(B.size+A.size!==T.length)return null;
-      return {n,facets:T.length,prime:noMissing,sides:[A.size,B.size],faces:fs,p};
+      const repair=[];
+      for(const [i,row]of adj.entries())if(row.filter(([,f])=>C.has(f)).length===3){
+        const H=new Set(A);if(!H.delete(i))H.add(i);
+        const C8=[...F.entries()].filter(([,on])=>on.filter(j=>H.has(j)).length===1).map(([f])=>f);
+        if(C8.length!==8)throw Error('wrong repaired bond count');
+        const ec=new Map();
+        for(const f of C8)for(const e of sets(f.split(',').map(Number),2)){
+          const k=key(e);ec.set(k,(ec.get(k)??0)+1);
+        }
+        if([...ec.values()].some(n=>n!==2))throw Error('repaired support not spherical');
+        repair.push({facet:T[i],sizes:[H.size,T.length-H.size],faces:C8});
+      }
+      return {n,facets:T.length,prime:noMissing,sides:[A.size,B.size],markedSides:[a.map(i=>T[i]),b.map(i=>T[i])],faces:fs,p,repair};
     }
     for(const v of V)if(!p.includes(v)){
       const a=[...p,v];
