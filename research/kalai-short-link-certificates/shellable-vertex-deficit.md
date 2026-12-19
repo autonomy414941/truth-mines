@@ -89,3 +89,54 @@ for every possible target, or excluding targets without one by
 a different invariant, would remove the vertex-deficit obstruction.
 The counts and the direct uniqueness argument above do not by
 themselves treat an arbitrary nonshellable source.
+
+## A genuinely obstructed route
+
+A vertex-good ordering means an acyclic dual orientation with exactly
+one sink on each induced vertex star. Such an order does not exist for
+every closed combinatorial 3-manifold: if it existed, order the
+tetrahedra from the sinks backwards. An intersection with the previous
+complex is either empty or connected, since every previously seen
+vertex lies in a shared ridge and the shared ridges of one tetrahedron
+meet pairwise. A disconnected intermediate union could never become
+connected, since each new nonempty intersection lies in one component.
+Connectedness and van Kampen now give trivial fundamental group.
+Consequently all nonsimply-connected closed 3-manifolds obstruct the
+attempt to close the deficit gap by establishing universal existence
+of vertex-good orientations. Conversely, this does not decide
+existence for every simplicial 3-sphere, nor does it supply two
+manifolds with the same facet-ridge graph.
+
+One conspicuous potential target family can nonetheless be ruled out
+directly. Let K_n have vertices Z/n for n >= 9 and tetrahedra
+[i,i+4] minus one of its three interior vertices, with all indices
+taken cyclically. All links are the same as at 0 in K_9: each can
+be computed in the integer offsets [-4,4] without identifications.
+They are triangulated 2-spheres. This is the usual cyclic stacked
+bundle construction. The signed shortest increment on each edge,
+divided by n after subtracting the difference of chosen representatives,
+is an integral cocycle: each triangle lifts to a common length-four
+interval, so its increments telescope. It evaluates to 1 on the
+cycle of consecutive vertices. In particular K_n is not simply
+connected.
+
+Every edge has cyclic distance d in {1,2,3,4} and tetrahedral degree
+7-d: there are 5-d containing intervals, each with three choices of
+omitted vertex, and each endpoint is omitted in 4-d of those choices.
+This forces reconstruction of K_n against **arbitrary closed
+combinatorial 3-manifolds**. Use the small-link recognition from
+reduction-small-links.md (induced dual 3/4/5-cycles force the true
+edge link independently of homology). A face comparison fixes the
+short-edge marks. It is therefore trivial if the face has at least
+two short edges (d>1), and otherwise the only possible changed
+faces are triples of cyclically consecutive labels i,i+1,i+2. The
+only possible change there swaps i and i+2, fixing i+1. For each
+long edge i,i+1 and each of its endpoints, only one face in the
+edge link could move that endpoint. In the other direction around
+the edge-link cycle, that endpoint is transported unchanged
+throughout. Its two copies at the potentially changing face must
+therefore map to the same vertex, which excludes the change.
+All face comparisons are trivial. This illustrates why the absence
+of vertex-good orientations alone cannot produce a full-dual
+counterexample, even though it defeats the universal-orientation
+approach to the deficit inequality.
