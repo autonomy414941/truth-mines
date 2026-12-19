@@ -30,9 +30,14 @@ open scoped ContDiff Topology
 
 namespace TruthMines.VacuumTrappedSurfaces
 
+public section
+
 /-- Unified radial ODE profile interface for constructing `C^∞` smooth 3D Einstein vacuum seeds
-with flat-Kasner core `{‖y‖ ≤ 21/10}` and 4D radial lifts on `ℝ³ × ℝ`. -/
+with flat-Kasner core `{‖y‖ ≤ 21/10}` (extrinsic curvature `alpha0 • kasnerMat3`) and 4D radial
+lifts on `ℝ³ × ℝ`. -/
 class RadialSeedProfile where
+  alpha0 : ℝ := 1
+  alpha0_bounds : 0 < alpha0 ∧ alpha0 ≤ 2 := by norm_num
   sigma : ℝ → ℝ
   s1 : ℝ → ℝ
   qS1Sq : ℝ → ℝ
@@ -52,7 +57,7 @@ class RadialSeedProfile where
   tFn_abs_le : ∀ t : ℝ, |tFn t| ≤ 3
   rho_abs_le : ∀ t : ℝ, |rho t| ≤ 3
   eq_kasner_of_nonpos : ∀ {t : ℝ}, t ≤ 0 →
-    sigma t = 0 ∧ s1 t = -3 ∧ w t = 1 ∧ pi t = 4 / 3 ∧ tFn t = 1 ∧ rho t = 1 / 2
+    sigma t = 0 ∧ s1 t = -3 * alpha0 ∧ w t = 1 ∧ pi t = 4 / 3 ∧ tFn t = 1 ∧ rho t = 1 / 2
   hasDerivAt_s1 : ∀ t : ℝ, HasDerivAt s1 (-sigma t * s1 t) t
   qS1Sq_eq_mul_s1_sq : ∀ t : ℝ,
     (21 / 10 : ℝ) ^ 2 * Real.exp (2 * t) * (s1 t) ^ 2 = qS1Sq t
@@ -78,6 +83,8 @@ class RadialSeedProfile where
     |deriv pi t| ≤ C_ode ∧
     |deriv tFn t| ≤ C_ode ∧
     |deriv rho t| ≤ C_ode
+
+end
 
 section ProfileEngine
 
@@ -260,37 +267,38 @@ private lemma contDiff_psi5 : ContDiff ℝ (⊤ : ℕ∞) psi5 :=
 
 private lemma profiles_eq_kasner_of_nonpos {t : ℝ} (ht : t ≤ 0) :
     seedU t = 1 ∧ seedInvSqrtW t = 1 ∧ seedX t = 1 ∧
-    seedP t = -4 ∧ seedBfn t = -3 ∧ seedS2 t = -3 ∧
+    seedP t = -4 * P.alpha0 ∧ seedBfn t = -3 * P.alpha0 ∧ seedS2 t = -3 * P.alpha0 ∧
     seedPt t = 0 ∧ seedS1t t = 0 ∧
-    seedA0 t = -2 ∧ seedA2 t = 3 ∧ seedE0 t = -2 ∧ seedE2 t = 0 := by
+    seedA0 t = -2 * P.alpha0 ∧ seedA2 t = 3 * P.alpha0 ∧
+    seedE0 t = -2 * P.alpha0 ∧ seedE2 t = 0 := by
   obtain ⟨hsig, hs1, hw, hpi, hT, hrho⟩ := P.eq_kasner_of_nonpos ht
   have hU : seedU t = 1 := by unfold seedU; rw [hw]; norm_num
   have hs : seedInvSqrtW t = 1 := by unfold seedInvSqrtW; rw [hw, Real.sqrt_one]; norm_num
   have hX : seedX t = 1 := by unfold seedX; rw [hs, hT]; norm_num
-  have hP : seedP t = -4 := by unfold seedP; rw [hs1, hpi]; norm_num
-  have hB : seedBfn t = -3 := by unfold seedBfn; rw [hs1, hX]; norm_num
-  have hS2 : seedS2 t = -3 := by unfold seedS2; rw [hs1, hrho]; norm_num
-  have hPt : seedPt t = 0 := by unfold seedPt; rw [hs1, hsig, hX, hpi, hT]; norm_num
-  have hS1t : seedS1t t = 0 := by unfold seedS1t; rw [hsig, hs1]; norm_num
-  have hA0 : seedA0 t = -2 := by unfold seedA0; rw [hPt, hS1t, hP, hs1, hB]; norm_num
-  have hA2 : seedA2 t = 3 := by unfold seedA2; rw [hS1t, hs1, hB]; norm_num
-  have hE0 : seedE0 t = -2 := by unfold seedE0; rw [hP, hs1, hS2]; norm_num
-  have hE2 : seedE2 t = 0 := by unfold seedE2; rw [hs1, hS2]; norm_num
+  have hP : seedP t = -4 * P.alpha0 := by unfold seedP; rw [hs1, hpi]; ring
+  have hB : seedBfn t = -3 * P.alpha0 := by unfold seedBfn; rw [hs1, hX]; ring
+  have hS2 : seedS2 t = -3 * P.alpha0 := by unfold seedS2; rw [hs1, hrho]; ring
+  have hPt : seedPt t = 0 := by unfold seedPt; rw [hs1, hsig, hX, hpi, hT]; ring
+  have hS1t : seedS1t t = 0 := by unfold seedS1t; rw [hsig, hs1]; ring
+  have hA0 : seedA0 t = -2 * P.alpha0 := by unfold seedA0; rw [hPt, hS1t, hP, hs1, hB]; ring
+  have hA2 : seedA2 t = 3 * P.alpha0 := by unfold seedA2; rw [hS1t, hs1, hB]; ring
+  have hE0 : seedE0 t = -2 * P.alpha0 := by unfold seedE0; rw [hP, hs1, hS2]; ring
+  have hE2 : seedE2 t = 0 := by unfold seedE2; rw [hs1, hS2]; ring
   exact ⟨hU, hs, hX, hP, hB, hS2, hPt, hS1t, hA0, hA2, hE0, hE2⟩
 
 private lemma q_profiles_eq_kasner {Q : ℝ} (hQ : Q ≤ (441 / 100 : ℝ)) :
-    phiG Q = 0 ∧ psi0 Q = -2 ∧ psi1 Q = 0 ∧ psi2 Q = 0 ∧
-    psi3 Q = 0 ∧ psi4 Q = 3 ∧ psi5 Q = 0 := by
+    phiG Q = 0 ∧ psi0 Q = -2 * P.alpha0 ∧ psi1 Q = 0 ∧ psi2 Q = 0 ∧
+    psi3 Q = 0 ∧ psi4 Q = 3 * P.alpha0 ∧ psi5 Q = 0 := by
   obtain ⟨hU, _, _, _, hB, hS2, _, _, hA0, hA2, hE0, hE2⟩ :=
     profiles_eq_kasner_of_nonpos (tauOfQ_nonpos hQ)
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · unfold phiG; rw [hU]; simp
   · unfold psi0; exact hE0
   · unfold psi1; rw [hE2]; simp
-  · unfold psi2; rw [hU, hA0, hE0]; norm_num
-  · unfold psi3; rw [hU, hA2, hB, hS2, hE2]; norm_num
-  · unfold psi4; rw [hS2]; norm_num
-  · unfold psi5; rw [hS2, hB]; norm_num
+  · unfold psi2; rw [hU, hA0, hE0]; ring
+  · unfold psi3; rw [hU, hA2, hB, hS2, hE2]; ring
+  · unfold psi4; rw [hS2]; ring
+  · unfold psi5; rw [hS2, hB]; ring
 
 private def seedG4 (p : Vec4) : Matrix (Fin 3) (Fin 3) ℝ :=
   Matrix.of fun i j =>
@@ -353,7 +361,7 @@ private lemma seedG4_eq_one_of_radSq4_le {p : Vec4} (hp : radSq4 p ≤ (441 / 10
   rw [(q_profiles_eq_kasner hp).1, zero_mul, add_zero, Matrix.one_apply]
 
 private lemma seedK4_eq_kasnerMat3_of_radSq4_le {p : Vec4} (hp : radSq4 p ≤ (441 / 100 : ℝ)) :
-    seedK4 p = kasnerMat3 := by
+    seedK4 p = P.alpha0 • kasnerMat3 := by
   obtain ⟨_, h0, h1, h2, h3, h4, h5⟩ := q_profiles_eq_kasner hp
   ext i j
   change psi0 (radSq4 p) * (if i = j then (1 : ℝ) else 0) +
@@ -363,17 +371,16 @@ private lemma seedK4_eq_kasnerMat3_of_radSq4_le {p : Vec4} (hp : radSq4 p ≤ (4
     psi4 (radSq4 p) * (if i = 2 ∧ j = 2 then (1 : ℝ) else 0) +
     psi5 (radSq4 p) * (p.1 2 * (p.1 i * (if j = 2 then (1 : ℝ) else 0) +
                                 p.1 j * (if i = 2 then (1 : ℝ) else 0))) =
-    kasnerMat3 i j
+    (P.alpha0 • kasnerMat3) i j
   rw [h0, h1, h2, h3, h4, h5]
-  fin_cases i <;> fin_cases j <;> simp [kasnerMat3]
-  norm_num
+  fin_cases i <;> fin_cases j <;> simp [kasnerMat3] <;> ring
 
 private lemma gSeedField_eq_one_of_norm_sq_le {y : Vec3} (hy : ‖y‖ ^ 2 ≤ (441 / 100 : ℝ)) :
     gSeedField y = 1 :=
   seedG4_eq_one_of_radSq4_le (by unfold radSq4; dsimp only; linarith)
 
 private lemma kSeedField_eq_kasner_of_norm_sq_le {y : Vec3} (hy : ‖y‖ ^ 2 ≤ (441 / 100 : ℝ)) :
-    kSeedField y = kasnerMat3 :=
+    kSeedField y = P.alpha0 • kasnerMat3 :=
   seedK4_eq_kasnerMat3_of_radSq4_le (by unfold radSq4; dsimp only; linarith)
 
 private lemma gSeedField_core (y : Vec3) (hy : ‖y‖ ≤ (21 / 10 : ℝ)) : gSeedField y = 1 :=
@@ -381,10 +388,15 @@ private lemma gSeedField_core (y : Vec3) (hy : ‖y‖ ≤ (21 / 10 : ℝ)) : gS
     calc ‖y‖ ^ 2 ≤ (21 / 10 : ℝ) ^ 2 := pow_le_pow_left₀ (norm_nonneg y) hy 2
       _ = 441 / 100 := by norm_num
 
-private lemma kSeedField_core (y : Vec3) (hy : ‖y‖ ≤ (21 / 10 : ℝ)) : kSeedField y = kasnerMat3 :=
+private lemma kSeedField_core_alpha0 (y : Vec3) (hy : ‖y‖ ≤ (21 / 10 : ℝ)) :
+    kSeedField y = P.alpha0 • kasnerMat3 :=
   kSeedField_eq_kasner_of_norm_sq_le <|
     calc ‖y‖ ^ 2 ≤ (21 / 10 : ℝ) ^ 2 := pow_le_pow_left₀ (norm_nonneg y) hy 2
       _ = 441 / 100 := by norm_num
+
+private lemma kSeedField_core (hα : P.alpha0 = 1) (y : Vec3) (hy : ‖y‖ ≤ (21 / 10 : ℝ)) :
+    kSeedField y = kasnerMat3 := by
+  rw [kSeedField_core_alpha0 y hy, hα, one_smul]
 
 /-! ### 2. Local open-set invariance and vacuum constraints on `{‖y‖² < 441/100}` -/
 
@@ -462,14 +474,14 @@ private lemma satisfiesVacuumConstraints3_of_eqOn_open
     rw [← hdiv, ← pderiv3_eq_of_eventuallyEq hev_tr idx]
     exact h1.momentum x hx idx
 
-private lemma inv_one_fin3 : (1 : Matrix (Fin 3) (Fin 3) ℝ)⁻¹ = 1 :=
-  Matrix.inv_eq_right_inv (Matrix.one_mul 1)
-
 private lemma satisfiesVacuumConstraints3_const_kasner (U : Set Vec3) :
     SatisfiesVacuumConstraints3
-      (fun _ => (1 : Matrix (Fin 3) (Fin 3) ℝ)) (fun _ => kasnerMat3) U where
+      (fun _ => (1 : Matrix (Fin 3) (Fin 3) ℝ)) (fun _ => P.alpha0 • kasnerMat3) U where
   riemannian _ _ := posDef_one_fin3
-  symExtrinsic _ _ := isSymm_kasnerMat3
+  symExtrinsic _ _ := by
+    ext i j
+    have := congr_fun (congr_fun isSymm_kasnerMat3 i) j
+    simpa [Matrix.transpose_apply] using congr_arg (P.alpha0 * ·) this
   hamiltonian x _ := by
     have hric : ∀ i j : Fin 3,
         ricci3 (fun _ => (1 : Matrix (Fin 3) (Fin 3) ℝ)) x i j = 0 := by
@@ -479,31 +491,30 @@ private lemma satisfiesVacuumConstraints3_const_kasner (U : Set Vec3) :
     have hscal : scalarCurvature3 (fun _ => (1 : Matrix (Fin 3) (Fin 3) ℝ)) x = 0 := by
       unfold scalarCurvature3
       simp [hric]
-    have htr : covTrace3 (fun _ => (1 : Matrix (Fin 3) (Fin 3) ℝ)) (fun _ => kasnerMat3) x = -3 := by
+    have htr : covTrace3 (fun _ => (1 : Matrix (Fin 3) (Fin 3) ℝ))
+        (fun _ => P.alpha0 • kasnerMat3) x = -3 * P.alpha0 := by
       unfold covTrace3 kasnerMat3
-      simp only [inv_one_fin3, Matrix.one_apply, Matrix.diagonal_apply, Fin.sum_univ_three,
-        Fin.isValue, ↓reduceIte]
-      norm_num
+      simp [Fin.sum_univ_three]
+      ring
     have hnorm : covNormSq3 (fun _ => (1 : Matrix (Fin 3) (Fin 3) ℝ))
-        (fun _ => kasnerMat3) x = 9 := by
+        (fun _ => P.alpha0 • kasnerMat3) x = 9 * P.alpha0 ^ 2 := by
       unfold covNormSq3 kasnerMat3
-      simp only [inv_one_fin3, Matrix.one_apply, Matrix.diagonal_apply, Fin.sum_univ_three,
-        Fin.isValue, ↓reduceIte]
-      norm_num
+      simp [Fin.sum_univ_three]
+      ring
     rw [hscal, htr, hnorm]
-    norm_num
+    ring
   momentum x _ idx := by
     have hdiv : covDiv3 (fun _ => (1 : Matrix (Fin 3) (Fin 3) ℝ))
-        (fun _ => kasnerMat3) x idx = 0 := by
+        (fun _ => P.alpha0 • kasnerMat3) x idx = 0 := by
       unfold covDiv3
       simp [christoffel3_const, pderiv3_const]
-    have htr_fn : covTrace3 (fun _ => (1 : Matrix (Fin 3) (Fin 3) ℝ)) (fun _ => kasnerMat3) =
-        fun _ => (-3 : ℝ) := by
+    have htr_fn : covTrace3 (fun _ => (1 : Matrix (Fin 3) (Fin 3) ℝ))
+        (fun _ => P.alpha0 • kasnerMat3) =
+        fun _ => (-3 * P.alpha0 : ℝ) := by
       ext z
       unfold covTrace3 kasnerMat3
-      simp only [inv_one_fin3, Matrix.one_apply, Matrix.diagonal_apply, Fin.sum_univ_three,
-        Fin.isValue, ↓reduceIte]
-      norm_num
+      simp [Fin.sum_univ_three]
+      ring
     rw [hdiv, htr_fn, pderiv3_const]
     ring
 
@@ -2714,16 +2725,21 @@ private lemma seedK4_weighted_decay {wtK : Vec4 → ℝ} {αK C_dec : ℝ}
   rcases le_or_gt (radSq4 Y) 3 with hle | hgt
   · have hmem : Y ∈ {Z : Vec4 | radSq4 Z < (441 / 100 : ℝ)} := by
       change radSq4 Y < 441 / 100; linarith
-    have hev : (fun Z => seedK4 Z i j) =ᶠ[𝓝 Y] fun _ => kasnerMat3 i j :=
+    have hev : (fun Z => seedK4 Z i j) =ᶠ[𝓝 Y] fun _ => (P.alpha0 • kasnerMat3) i j :=
       Filter.eventually_of_mem (isOpen_radSq4_lt_core.mem_nhds hmem) fun Z hZ =>
         congr_fun (congr_fun (seedK4_eq_kasnerMat3_of_radSq4_le (le_of_lt hZ)) i) j
     refine ⟨?_, fun d => ?_⟩
-    · have hval : seedK4 Y i j = kasnerMat3 i j := hev.self_of_nhds
-      rw [hval]
+    · have hval : seedK4 Y i j = (P.alpha0 • kasnerMat3) i j := hev.self_of_nhds
+      rw [hval, Matrix.smul_apply, smul_eq_mul, abs_mul, abs_of_pos P.alpha0_bounds.1]
       have hk_le := abs_kasnerMat3_le_two i j
       have hw_le := hwt_core hle
-      have hprod : wtK Y * |kasnerMat3 i j| ≤ 16 * 2 :=
-        mul_le_mul hw_le hk_le (abs_nonneg _) (by norm_num)
+      have hα_le := P.alpha0_bounds.2
+      have hkα_le : P.alpha0 * |kasnerMat3 i j| ≤ 2 * 2 :=
+        mul_le_mul hα_le hk_le (abs_nonneg _) zero_le_two
+      have hkα_nn : 0 ≤ P.alpha0 * |kasnerMat3 i j| :=
+        mul_nonneg (le_of_lt P.alpha0_bounds.1) (abs_nonneg _)
+      have hprod : wtK Y * (P.alpha0 * |kasnerMat3 i j|) ≤ 16 * 4 :=
+        mul_le_mul hw_le (by linarith) hkα_nn (by norm_num)
       nlinarith
     · rw [pderiv4_eq_zero_of_eventuallyEq_const d hev, abs_zero, mul_zero]
       positivity
@@ -3034,7 +3050,7 @@ private def lukMoschidisProfile : RadialSeedProfile where
   pi_abs_le t := abs_le.mpr ⟨by linarith [(seedPi_bounds t).1], by linarith [(seedPi_bounds t).2]⟩
   tFn_abs_le t := abs_le.mpr ⟨by linarith [(seedT_bounds t).1], by linarith [(seedT_bounds t).2]⟩
   rho_abs_le t := abs_le.mpr ⟨by linarith [(seedRho_bounds t).1], by linarith [(seedRho_bounds t).2]⟩
-  eq_kasner_of_nonpos ht := seed_eq_kasner_of_nonpos ht
+  eq_kasner_of_nonpos ht := by simpa using seed_eq_kasner_of_nonpos ht
   hasDerivAt_s1 := hasDerivAt_seedS1
   qS1Sq_eq_mul_s1_sq := seedQS1Sq_eq_mul_seedS1_sq
   rho_sq := seedRho_sq
@@ -3122,7 +3138,7 @@ def lukMoschidisVacuumSeed : SeedLift4 where
   g_smooth := @contDiff_gSeedField_entry lukMoschidisProfile
   k_smooth := @contDiff_kSeedField_entry lukMoschidisProfile
   core_g := @gSeedField_core lukMoschidisProfile
-  core_k := @kSeedField_core lukMoschidisProfile
+  core_k := @kSeedField_core lukMoschidisProfile rfl
   G4_slice := fun _ => rfl
   K4_slice := fun _ => rfl
   G4_smooth := fun i j => (@contDiff_seedG4_entry lukMoschidisProfile i j).of_le (by simp)
@@ -3173,7 +3189,7 @@ private def afProfile : RadialSeedProfile where
   pi_abs_le t := abs_le.mpr ⟨by linarith [(afPi_bounds t).1], by linarith [(afPi_bounds t).2]⟩
   tFn_abs_le t := abs_le.mpr ⟨by linarith [(afT_bounds t).1], by linarith [(afT_bounds t).2]⟩
   rho_abs_le t := abs_le.mpr ⟨by linarith [(afRho_bounds t).1], by linarith [(afRho_bounds t).2]⟩
-  eq_kasner_of_nonpos ht := af_eq_kasner_of_nonpos ht
+  eq_kasner_of_nonpos ht := by simpa using af_eq_kasner_of_nonpos ht
   hasDerivAt_s1 := hasDerivAt_afS1
   qS1Sq_eq_mul_s1_sq := afQS1Sq_eq_mul_afS1_sq
   rho_sq := afRho_sq
@@ -3208,58 +3224,74 @@ private lemma exp_neg_tauRaw_eq {r : ℝ} (hr : 0 < r) :
   have h2 : 0 ≤ (21 / 10 : ℝ) / r := by positivity
   exact (sq_eq_sq₀ h1 h2).mp hsq
 
-private lemma af_G4_seedLift_bounds (i j : Fin 3) (Y : Vec4) :
+/-- Asymptotically flat exponential decay specification (`O(e^{-t})` metric, `O(e^{-38t/25})`
+extrinsic curvature, and strictly positive Schwarzschild monopole `massRaw > 0` with `O(e^{-t/25})`
+convergence) for a `RadialSeedProfile`. -/
+structure AfProfileAsymptotics (P : RadialSeedProfile) where
+  massRaw : ℝ
+  massRaw_pos : 0 < massRaw
+  decay : ∀ t : ℝ, (-1 : ℝ) ≤ t →
+    |Real.exp t * (1 - P.w t) - massRaw| ≤ P.C_ode * Real.exp (-(1 / 25 : ℝ) * t) ∧
+    |P.w t - 1| ≤ P.C_ode * Real.exp (-t) ∧
+    |deriv P.w t| ≤ P.C_ode * Real.exp (-t) ∧
+    |deriv (deriv P.w) t| ≤ P.C_ode * Real.exp (-t) ∧
+    |P.s1 t| ≤ P.C_ode * Real.exp (-(38 / 25 : ℝ) * t) ∧
+    |deriv P.s1 t| ≤ P.C_ode * Real.exp (-(38 / 25 : ℝ) * t)
+
+private lemma profile_G4_seedLift_bounds (P : RadialSeedProfile) (h_af : AfProfileAsymptotics P)
+    (i j : Fin 3) (Y : Vec4) :
     Real.sqrt (1 + rad4 Y) *
-      |@seedG4 afProfile Y i j - (1 : Matrix (Fin 3) (Fin 3) ℝ) i j| ≤
-        7000000 * (3 * afC_ode) ^ 2 ∧
+      |@seedG4 P Y i j - (1 : Matrix (Fin 3) (Fin 3) ℝ) i j| ≤
+        7000000 * (3 * P.C_ode) ^ 2 ∧
     (∀ d : Dir4,
       Real.sqrt (1 + rad4 Y) * (1 + rad4 Y) *
-        |pderiv4 d (fun Z => @seedG4 afProfile Z i j -
-          (1 : Matrix (Fin 3) (Fin 3) ℝ) i j) Y| ≤ 7000000 * (3 * afC_ode) ^ 2) ∧
+        |pderiv4 d (fun Z => @seedG4 P Z i j -
+          (1 : Matrix (Fin 3) (Fin 3) ℝ) i j) Y| ≤ 7000000 * (3 * P.C_ode) ^ 2) ∧
     (∀ d1 d2 : Dir4,
       Real.sqrt (1 + rad4 Y) * (1 + rad4 Y) ^ 2 *
         |pderiv4 d2 (pderiv4 d1
-          (fun Z => @seedG4 afProfile Z i j -
-            (1 : Matrix (Fin 3) (Fin 3) ℝ) i j)) Y| ≤ 7000000 * (3 * afC_ode) ^ 2) := by
-  have hC1 := afC_ode_spec.2.1
-  refine @seedG4_weighted_decay afProfile
-    (fun Z => Real.sqrt (1 + rad4 Z)) (1 / 2) (3 * afC_ode)
-    (by change afC_ode ≤ 3 * afC_ode; linarith) (by linarith) (fun Z => Real.sqrt_nonneg _)
+          (fun Z => @seedG4 P Z i j -
+            (1 : Matrix (Fin 3) (Fin 3) ℝ) i j)) Y| ≤ 7000000 * (3 * P.C_ode) ^ 2) := by
+  have hC1 := P.C_ode_ge_one
+  refine @seedG4_weighted_decay P
+    (fun Z => Real.sqrt (1 + rad4 Z)) (1 / 2) (3 * P.C_ode)
+    (by linarith) (by linarith) (fun Z => Real.sqrt_nonneg _)
     (fun {Z} hgt => by
-      have hw := @weight_G4_le_three afProfile Z hgt
+      have hw := @weight_G4_le_three P Z hgt
       have heq : -(1 / 2 : ℝ) * tauRaw (radSq4 Z) = -tauRaw (radSq4 Z) / 2 := by ring
       rw [heq]; linarith)
     (fun {t} ht => ?_) i j Y
-  obtain ⟨_, h1, h2, h3, _, _⟩ := afC_ode_spec.2.2.1 t ht
+  obtain ⟨_, h1, h2, h3, _, _⟩ := h_af.decay t ht
   have hexp : Real.exp (-t) ≤ 3 * Real.exp (-(1 / 2 : ℝ) * t) := by
     have hle : -t ≤ 1 + -(1 / 2 : ℝ) * t := by linarith
     calc Real.exp (-t) ≤ Real.exp (1 + -(1 / 2 : ℝ) * t) := Real.exp_le_exp.mpr hle
       _ = Real.exp 1 * Real.exp (-(1 / 2 : ℝ) * t) := Real.exp_add _ _
       _ ≤ 3 * Real.exp (-(1 / 2 : ℝ) * t) :=
           mul_le_mul_of_nonneg_right exp_one_le_three (le_of_lt (Real.exp_pos _))
-  have hscale : afC_ode * Real.exp (-t) ≤ (3 * afC_ode) * Real.exp (-(1 / 2 : ℝ) * t) := by
-    calc afC_ode * Real.exp (-t) ≤ afC_ode * (3 * Real.exp (-(1 / 2 : ℝ) * t)) :=
+  have hscale : P.C_ode * Real.exp (-t) ≤ (3 * P.C_ode) * Real.exp (-(1 / 2 : ℝ) * t) := by
+    calc P.C_ode * Real.exp (-t) ≤ P.C_ode * (3 * Real.exp (-(1 / 2 : ℝ) * t)) :=
           mul_le_mul_of_nonneg_left hexp (by linarith)
-      _ = (3 * afC_ode) * Real.exp (-(1 / 2 : ℝ) * t) := by ring
+      _ = (3 * P.C_ode) * Real.exp (-(1 / 2 : ℝ) * t) := by ring
   exact ⟨h1.trans hscale, h2.trans hscale, h3.trans hscale⟩
 
-private lemma af_K4_seedLift_bounds (i j : Fin 3) (Y : Vec4) :
+private lemma profile_K4_seedLift_bounds (P : RadialSeedProfile) (h_af : AfProfileAsymptotics P)
+    (i j : Fin 3) (Y : Vec4) :
     Real.sqrt (Real.sqrt (1 + rad4 Y)) * (1 + rad4 Y) *
-      |@seedK4 afProfile Y i j| ≤ 7000000 * (3 * afC_ode) ^ 2 ∧
+      |@seedK4 P Y i j| ≤ 7000000 * (3 * P.C_ode) ^ 2 ∧
     ∀ d : Dir4,
       Real.sqrt (Real.sqrt (1 + rad4 Y)) * (1 + rad4 Y) ^ 2 *
-        |pderiv4 d (fun Z => @seedK4 afProfile Z i j) Y| ≤
-          7000000 * (3 * afC_ode) ^ 2 := by
-  have hC1 := afC_ode_spec.2.1
-  obtain ⟨h0, h1⟩ := @seedK4_weighted_decay afProfile
+        |pderiv4 d (fun Z => @seedK4 P Z i j) Y| ≤
+          7000000 * (3 * P.C_ode) ^ 2 := by
+  have hC1 := P.C_ode_ge_one
+  obtain ⟨h0, h1⟩ := @seedK4_weighted_decay P
     (fun Z => Real.sqrt (Real.sqrt (1 + rad4 Z)) * (1 + rad4 Z))
-    (5 / 4) (3 * afC_ode)
-    (by change afC_ode ≤ 3 * afC_ode; linarith) (by linarith)
+    (5 / 4) (3 * P.C_ode)
+    (by linarith) (by linarith)
     (fun Z => mul_nonneg (Real.sqrt_nonneg _) (by linarith [rad4_nonneg Z]))
     (fun hle => wtK_seedLift_core hle)
-    (fun {Z} hgt => (@weight_K4_le_eight afProfile Z hgt).trans (by norm_num))
+    (fun {Z} hgt => (@weight_K4_le_eight P Z hgt).trans (by norm_num))
     (fun {t} ht => by
-      obtain ⟨_, _, _, _, h4, h5⟩ := afC_ode_spec.2.2.1 t ht
+      obtain ⟨_, _, _, _, h4, h5⟩ := h_af.decay t ht
       have hexp : Real.exp (-(38 / 25 : ℝ) * t) ≤ 3 * Real.exp (-(5 / 4 : ℝ) * t) := by
         have hle : -(38 / 25 : ℝ) * t ≤ 1 + -(5 / 4 : ℝ) * t := by linarith
         calc Real.exp (-(38 / 25 : ℝ) * t)
@@ -3267,67 +3299,141 @@ private lemma af_K4_seedLift_bounds (i j : Fin 3) (Y : Vec4) :
           _ = Real.exp 1 * Real.exp (-(5 / 4 : ℝ) * t) := Real.exp_add _ _
           _ ≤ 3 * Real.exp (-(5 / 4 : ℝ) * t) :=
               mul_le_mul_of_nonneg_right exp_one_le_three (le_of_lt (Real.exp_pos _))
-      have hscale : afC_ode * Real.exp (-(38 / 25 : ℝ) * t) ≤
-          (3 * afC_ode) * Real.exp (-(5 / 4 : ℝ) * t) := by
-        calc afC_ode * Real.exp (-(38 / 25 : ℝ) * t)
-            ≤ afC_ode * (3 * Real.exp (-(5 / 4 : ℝ) * t)) :=
+      have hscale : P.C_ode * Real.exp (-(38 / 25 : ℝ) * t) ≤
+          (3 * P.C_ode) * Real.exp (-(5 / 4 : ℝ) * t) := by
+        calc P.C_ode * Real.exp (-(38 / 25 : ℝ) * t)
+            ≤ P.C_ode * (3 * Real.exp (-(5 / 4 : ℝ) * t)) :=
               mul_le_mul_of_nonneg_left hexp (by linarith)
-          _ = (3 * afC_ode) * Real.exp (-(5 / 4 : ℝ) * t) := by ring
+          _ = (3 * P.C_ode) * Real.exp (-(5 / 4 : ℝ) * t) := by ring
       exact ⟨h4.trans hscale, h5.trans hscale⟩)
     i j Y
   refine ⟨h0, fun d => ?_⟩
   convert h1 d using 1; ring
 
+/-- Packaged `SeedDecay4` constructed from any asymptotically flat `P : RadialSeedProfile`. -/
+def seedDecayOfAfProfile (P : RadialSeedProfile) (h_af : AfProfileAsymptotics P) : SeedDecay4 where
+  gSeed := @gSeedField P
+  kSeed := @kSeedField P
+  G4 := @seedG4 P
+  K4 := @seedK4 P
+  C := 7000000 * (3 * P.C_ode) ^ 2
+  C_ge_one := by have := P.C_ode_ge_one; nlinarith
+  vac := @vac_gSeedField_univ P
+  g_smooth := @contDiff_gSeedField_entry P
+  k_smooth := @contDiff_kSeedField_entry P
+  G4_slice := fun _ => rfl
+  K4_slice := fun _ => rfl
+  G4_smooth := fun i j => (@contDiff_seedG4_entry P i j).of_le (by simp)
+  K4_smooth := fun i j => (@contDiff_seedK4_entry P i j).of_le (by simp)
+  G4_decay0 := fun i j Y => (profile_G4_seedLift_bounds P h_af i j Y).1
+  G4_decay1 := fun i j d Y => (profile_G4_seedLift_bounds P h_af i j Y).2.1 d
+  G4_decay2 := fun i j d1 d2 Y => (profile_G4_seedLift_bounds P h_af i j Y).2.2 d1 d2
+  K4_decay0 := fun i j Y => (profile_K4_seedLift_bounds P h_af i j Y).1
+  K4_decay1 := fun i j d Y => (profile_K4_seedLift_bounds P h_af i j Y).2 d
+
+/-- Logarithmic radial coordinate `t(y) = (1/2) ln (‖y‖² / (441/100))` for `y ∈ ℝ³`. -/
+def profileTau3 (y : Vec3) : ℝ :=
+  (1 / 2 : ℝ) * Real.log (((y 0) ^ 2 + (y 1) ^ 2 + (y 2) ^ 2) / (441 / 100 : ℝ))
+
+/-- Exact flat-Kasner core agreement `(I₃, P.alpha0 • kasnerMat3)` on `{‖y‖ ≤ 21/10}` for
+`seedDecayOfAfProfile P h_af`. -/
+lemma seedDecayOfAfProfile_core (P : RadialSeedProfile) (h_af : AfProfileAsymptotics P)
+    {y : Vec3} (hy : ‖y‖ ≤ (21 / 10 : ℝ)) :
+    (seedDecayOfAfProfile P h_af).gSeed y = 1 ∧
+    (seedDecayOfAfProfile P h_af).kSeed y = P.alpha0 • kasnerMat3 :=
+  ⟨@gSeedField_core P y hy, @kSeedField_core_alpha0 P y hy⟩
+
+/-- Exact closed-form inverse metric, Christoffel symbols, and extrinsic curvature of
+`seedDecayOfAfProfile P h_af` on `{y ∈ ℝ³ | 2 < ‖y‖²}`. -/
+lemma seedDecayOfAfProfile_exterior_geometry (P : RadialSeedProfile) (h_af : AfProfileAsymptotics P)
+    {y : Vec3} (hy : (2 : ℝ) < ‖y‖ ^ 2) :
+    let Q := (y 0) ^ 2 + (y 1) ^ 2 + (y 2) ^ 2
+    let t := profileTau3 y
+    let u := (P.w t)⁻¹
+    let X := (Real.sqrt (P.w t))⁻¹ * P.tFn t
+    let Pk := P.s1 t * P.pi t
+    let Bk := P.s1 t * X
+    let S2k := 2 * P.s1 t * P.rho t
+    let Ptk := P.s1 t * ((P.sigma t - 3 + 3 * X) * P.pi t + 2 * X - 2 * (P.tFn t) ^ 2)
+    let S1tk := -P.sigma t * P.s1 t
+    let A0 := (Ptk - S1tk + Pk - P.s1 t + Bk) / 2
+    let A2 := (S1tk + P.s1 t - 3 * Bk) / 2
+    let E0 := (Pk - P.s1 t + S2k) / 2
+    let E2 := (P.s1 t - S2k) / 2
+    (∀ i j : Fin 3,
+      ((seedDecayOfAfProfile P h_af).gSeed y)⁻¹ i j =
+        (if i = j then (1 : ℝ) else 0) + ((P.w t - 1) / Q) * (y i * y j)) ∧
+    (∀ c a b : Fin 3,
+      christoffel3 (seedDecayOfAfProfile P h_af).gSeed y c a b =
+        y c * (((1 - P.w t) / Q) * (if a = b then (1 : ℝ) else 0) +
+               (((2 * (P.w t) ^ 2 - 2 * P.w t - deriv P.w t) / (2 * P.w t)) / Q ^ 2) *
+                 (y a * y b))) ∧
+    (∀ i j : Fin 3,
+      (seedDecayOfAfProfile P h_af).kSeed y i j =
+        E0 * (if i = j then (1 : ℝ) else 0) +
+        (E2 / Q) * ((y 2) ^ 2 * (if i = j then (1 : ℝ) else 0)) +
+        ((u * A0 - E0) / Q) * (y i * y j) +
+        ((u * A2 + 2 * Bk - S2k - E2) / Q ^ 2) * ((y 2) ^ 2 * (y i * y j)) +
+        (-S2k) * (if i = 2 ∧ j = 2 then (1 : ℝ) else 0) +
+        ((S2k - Bk) / Q) *
+          (y 2 * (y i * (if j = 2 then (1 : ℝ) else 0) +
+                  y j * (if i = 2 then (1 : ℝ) else 0)))) := by
+  dsimp only
+  have hq : 0 < radSq3 y := by
+    rw [radSq3_eq_norm_sq y]; linarith
+  have hopen : IsOpen {z : Vec3 | (2 : ℝ) < ‖z‖ ^ 2} :=
+    isOpen_lt continuous_const (continuous_norm.pow 2)
+  have htau : profileTau3 y = tau3 y := rfl
+  refine ⟨fun i j => ?_, fun c a b => ?_, fun i j => ?_⟩
+  · change ((@gSeedField P y)⁻¹) i j = _
+    rw [← @gRaw_eq_gSeedField P y (le_of_lt hy), @inv_gRaw P y hq]
+    rfl
+  · change christoffel3 (@gSeedField P) y c a b = _
+    rw [← christoffel3_eq_of_eqOn_open hopen
+          (fun z hz => @gRaw_eq_gSeedField P z (le_of_lt hz)) hy c a b,
+        @christoffel3_gRaw P y hq c a b]
+    rfl
+  · change (@kSeedField P y) i j = _
+    rw [← @kRaw_eq_kSeedField P y (le_of_lt hy)]
+    rfl
+
+private def afAsymptotics : AfProfileAsymptotics afProfile where
+  massRaw := afMassRaw
+  massRaw_pos := afC_ode_spec.1
+  decay := afC_ode_spec.2.2.1
+
 /-- Asymptotically flat 4D-lifted `C^∞` smooth 3D Einstein vacuum seed `(gSeed, kSeed)` on `ℝ³`
 with constant flat-Kasner core `(I₃, kasnerMat3)` on `{‖y‖ ≤ 21/10}`, strictly positive
 Schwarzschild ADM mass, `O((1 + ‖y‖)^{-1 - m})` metric decay, and `O((1 + ‖y‖)^{-38/25 - m})`
 extrinsic-curvature decay on `ℝ³`. -/
-def afVacuumSeed : SeedLift4 where
-  gSeed := @gSeedField afProfile
-  kSeed := @kSeedField afProfile
-  G4 := @seedG4 afProfile
-  K4 := @seedK4 afProfile
-  C := 7000000 * (3 * afC_ode) ^ 2
-  C_ge_one := by have := afC_ode_spec.2.1; nlinarith
-  vac := @vac_gSeedField_univ afProfile
-  g_smooth := @contDiff_gSeedField_entry afProfile
-  k_smooth := @contDiff_kSeedField_entry afProfile
-  core_g := @gSeedField_core afProfile
-  core_k := @kSeedField_core afProfile
-  G4_slice := fun _ => rfl
-  K4_slice := fun _ => rfl
-  G4_smooth := fun i j => (@contDiff_seedG4_entry afProfile i j).of_le (by simp)
-  K4_smooth := fun i j => (@contDiff_seedK4_entry afProfile i j).of_le (by simp)
-  G4_decay0 := fun i j Y => (af_G4_seedLift_bounds i j Y).1
-  G4_decay1 := fun i j d Y => (af_G4_seedLift_bounds i j Y).2.1 d
-  G4_decay2 := fun i j d1 d2 Y => (af_G4_seedLift_bounds i j Y).2.2 d1 d2
-  K4_decay0 := fun i j Y => (af_K4_seedLift_bounds i j Y).1
-  K4_decay1 := fun i j d Y => (af_K4_seedLift_bounds i j Y).2 d
+def afVacuumSeed : SeedLift4 :=
+  { seedDecayOfAfProfile afProfile afAsymptotics with
+    core_g := @gSeedField_core afProfile
+    core_k := @kSeedField_core afProfile rfl }
 
 private lemma rad4_slice_zero (y : Vec3) : rad4 (y, 0) = ‖y‖ := by
   simp [rad4, radSq4, Real.sqrt_sq (norm_nonneg y)]
-
-private lemma af_sharp_3d_decay (y : Vec3) (i j : Fin 3) :
-    (1 + ‖y‖) * |(afVacuumSeed.gSeed y - euclidMetric3 y) i j| ≤ 7000000 * afC_ode ^ 2 ∧
+private lemma profile_sharp_3d_decay (P : RadialSeedProfile) (h_af : AfProfileAsymptotics P) (y : Vec3) (i j : Fin 3) :
+    (1 + ‖y‖) * |((seedDecayOfAfProfile P h_af).gSeed y - euclidMetric3 y) i j| ≤ 7000000 * P.C_ode ^ 2 ∧
     (∀ d : Fin 3,
       (1 + ‖y‖) ^ 2 *
-        |pderiv3 d (fun z => (afVacuumSeed.gSeed z - euclidMetric3 z) i j) y| ≤
-          7000000 * afC_ode ^ 2) ∧
+        |pderiv3 d (fun z => ((seedDecayOfAfProfile P h_af).gSeed z - euclidMetric3 z) i j) y| ≤
+          7000000 * P.C_ode ^ 2) ∧
     (∀ d1 d2 : Fin 3,
       (1 + ‖y‖) ^ 3 *
         |pderiv3 d2 (pderiv3 d1
-          (fun z => (afVacuumSeed.gSeed z - euclidMetric3 z) i j)) y| ≤
-          7000000 * afC_ode ^ 2) ∧
-    (1 + ‖y‖) ^ (38 / 25 : ℝ) * |afVacuumSeed.kSeed y i j| ≤ 7000000 * afC_ode ^ 2 ∧
+          (fun z => ((seedDecayOfAfProfile P h_af).gSeed z - euclidMetric3 z) i j)) y| ≤
+          7000000 * P.C_ode ^ 2) ∧
+    (1 + ‖y‖) ^ (38 / 25 : ℝ) * |(seedDecayOfAfProfile P h_af).kSeed y i j| ≤ 7000000 * P.C_ode ^ 2 ∧
     (∀ d : Fin 3,
       (1 + ‖y‖) ^ (63 / 25 : ℝ) *
-        |pderiv3 d (fun z => afVacuumSeed.kSeed z i j) y| ≤ 7000000 * afC_ode ^ 2) := by
-  have hC1 := afC_ode_spec.2.1
-  have hG := @seedG4_weighted_decay afProfile
-    (fun Z => 1 + rad4 Z) 1 afC_ode
+        |pderiv3 d (fun z => (seedDecayOfAfProfile P h_af).kSeed z i j) y| ≤ 7000000 * P.C_ode ^ 2) := by
+  have hC1 := P.C_ode_ge_one
+  have hG := @seedG4_weighted_decay P
+    (fun Z => 1 + rad4 Z) 1 P.C_ode
     le_rfl hC1 (fun Z => by linarith [rad4_nonneg Z])
     (fun {Z} hgt => by
-      have hr1 : 1 < rad4 Z := @rad4_gt_one_of_three_lt afProfile Z hgt
+      have hr1 : 1 < rad4 Z := rad4_gt_one_of_three_lt hgt
       have hr_pos : 0 < rad4 Z := by linarith
       have hsq : radSq4 Z = (rad4 Z) ^ 2 := (sq_rad4 Z).symm
       rw [neg_one_mul, hsq, exp_neg_tauRaw_eq hr_pos]
@@ -3338,15 +3444,12 @@ private lemma af_sharp_3d_decay (y : Vec3) (i j : Fin 3) :
         _ = 21 / 5 := by field_simp [ne_of_gt hr_pos]; ring
         _ ≤ 5 := by norm_num)
     (fun {t} ht => by
-      obtain ⟨_, h1, h2, h3, _, _⟩ := afC_ode_spec.2.2.1 t ht
-      change |afW t - 1| ≤ afC_ode * Real.exp (-1 * t) ∧
-        |deriv afW t| ≤ afC_ode * Real.exp (-1 * t) ∧
-        |deriv (deriv afW) t| ≤ afC_ode * Real.exp (-1 * t)
+      obtain ⟨_, h1, h2, h3, _, _⟩ := h_af.decay t ht
       simpa only [neg_one_mul] using And.intro h1 (And.intro h2 h3))
     i j (y, 0)
-  have hK := @seedK4_weighted_decay afProfile
+  have hK := @seedK4_weighted_decay P
     (fun Z => (1 + rad4 Z) ^ (38 / 25 : ℝ))
-    (38 / 25) afC_ode
+    (38 / 25) P.C_ode
     le_rfl hC1 (fun Z => Real.rpow_nonneg (by linarith [rad4_nonneg Z]) _)
     (fun {Z} hle => by
       have hr_le2 : rad4 Z ≤ 2 := by
@@ -3361,7 +3464,7 @@ private lemma af_sharp_3d_decay (y : Vec3) (i j : Fin 3) :
         _ ≤ 4 ^ 2 := pow_le_pow_left₀ (by linarith) h1r_le4 2
         _ = 16 := by norm_num)
     (fun {Z} hgt => by
-      have hr1 : 1 < rad4 Z := @rad4_gt_one_of_three_lt afProfile Z hgt
+      have hr1 : 1 < rad4 Z := rad4_gt_one_of_three_lt hgt
       have hr_pos : 0 < rad4 Z := by linarith
       have hsq : radSq4 Z = (rad4 Z) ^ 2 := (sq_rad4 Z).symm
       have hexp : Real.exp (-(38 / 25 : ℝ) * tauRaw (radSq4 Z)) =
@@ -3385,26 +3488,26 @@ private lemma af_sharp_3d_decay (y : Vec3) (i j : Fin 3) :
             Real.rpow_le_rpow_of_exponent_le (by norm_num) (by norm_num)
         _ = (21 / 5 : ℝ) ^ 2 := Real.rpow_two _
         _ ≤ 18 := by norm_num)
-    (fun {t} ht => ⟨(afC_ode_spec.2.2.1 t ht).2.2.2.2.1, (afC_ode_spec.2.2.1 t ht).2.2.2.2.2⟩)
+    (fun {t} ht => ⟨(h_af.decay t ht).2.2.2.2.1, (h_af.decay t ht).2.2.2.2.2⟩)
     i j (y, 0)
   rw [rad4_slice_zero] at hG hK
-  have hfnG : (fun z : Vec3 => (afVacuumSeed.gSeed z - euclidMetric3 z) i j) =
-      fun z : Vec3 => @seedG4 afProfile (z, 0) i j - (1 : Matrix (Fin 3) (Fin 3) ℝ) i j := rfl
-  have hfnK : (fun z : Vec3 => afVacuumSeed.kSeed z i j) =
-      fun z : Vec3 => @seedK4 afProfile (z, 0) i j := rfl
+  have hfnG : (fun z : Vec3 => ((seedDecayOfAfProfile P h_af).gSeed z - euclidMetric3 z) i j) =
+      fun z : Vec3 => @seedG4 P (z, 0) i j - (1 : Matrix (Fin 3) (Fin 3) ℝ) i j := rfl
+  have hfnK : (fun z : Vec3 => (seedDecayOfAfProfile P h_af).kSeed z i j) =
+      fun z : Vec3 => @seedK4 P (z, 0) i j := rfl
   refine ⟨by rw [congr_fun hfnG y]; exact hG.1, fun d => ?_, fun d1 d2 => ?_,
     by rw [congr_fun hfnK y]; exact hK.1, fun d => ?_⟩
   · rw [hfnG]
-    have hp1 : pderiv3 d (fun z : Vec3 => @seedG4 afProfile (z, 0) i j -
+    have hp1 : pderiv3 d (fun z : Vec3 => @seedG4 P (z, 0) i j -
         (1 : Matrix (Fin 3) (Fin 3) ℝ) i j) y =
-        pderiv4 (Sum.inl d) (fun Z => @seedG4 afProfile Z i j -
+        pderiv4 (Sum.inl d) (fun Z => @seedG4 P Z i j -
           (1 : Matrix (Fin 3) (Fin 3) ℝ) i j) (y, 0) := rfl
     rw [hp1, sq]
     exact hG.2.1 (Sum.inl d)
   · rw [hfnG]
-    have hp2 : pderiv3 d2 (pderiv3 d1 (fun z : Vec3 => @seedG4 afProfile (z, 0) i j -
+    have hp2 : pderiv3 d2 (pderiv3 d1 (fun z : Vec3 => @seedG4 P (z, 0) i j -
         (1 : Matrix (Fin 3) (Fin 3) ℝ) i j)) y =
-        pderiv4 (Sum.inl d2) (pderiv4 (Sum.inl d1) (fun Z => @seedG4 afProfile Z i j -
+        pderiv4 (Sum.inl d2) (pderiv4 (Sum.inl d1) (fun Z => @seedG4 P Z i j -
           (1 : Matrix (Fin 3) (Fin 3) ℝ) i j)) (y, 0) := rfl
     rw [hp2]
     convert hG.2.2 (Sum.inl d1) (Sum.inl d2) using 1; ring
@@ -3425,16 +3528,17 @@ private lemma radial_tau3_tensor_diff_and_bound {F : ℝ → ℝ} {F' : ℝ} {y 
       |pderiv3 d
         (fun z : Vec3 => (F (tau3 z) / radSq3 z) * (z i * z j)) y| ≤
         (|F'| + 4 * |F (tau3 y)|) / ‖y‖ := by
+  let _ : RadialSeedProfile := afProfile
   have hq : 0 < radSq3 y := by
-    rw [@radSq3_eq_norm_sq afProfile y]; exact sq_pos_of_pos hr_pos
-  have hd1 := @differentiableAt_comp_tau3_div_q afProfile F F' y hq hF
+    rw [radSq3_eq_norm_sq y]; exact sq_pos_of_pos hr_pos
+  have hd1 := differentiableAt_comp_tau3_div_q hq hF
   have hd2 : DifferentiableAt ℝ (fun z : Vec3 => z i * z j) y :=
     (hasFDerivAt_coord3 i y).differentiableAt.fun_mul (hasFDerivAt_coord3 j y).differentiableAt
   refine ⟨hd1.fun_mul hd2, fun d => ?_⟩
   rw [pderiv3_mul hd1 hd2,
-      @pderiv3_comp_tau3_div_q afProfile d F F' y hq hF,
-      @pderiv3_coord_prod afProfile d i j y,
-      @radSq3_eq_norm_sq afProfile y]
+      pderiv3_comp_tau3_div_q d hq hF,
+      pderiv3_coord_prod d i j y,
+      radSq3_eq_norm_sq y]
   have hi : |y i| ≤ ‖y‖ := by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le y i
   have hj : |y j| ≤ ‖y‖ := by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le y j
   have hd_le : |y d| ≤ ‖y‖ := by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le y d
@@ -3483,29 +3587,29 @@ private lemma radial_tau3_tensor_diff_and_bound {F : ℝ → ℝ} {F' : ℝ} {y 
           (2 * |F (tau3 y)|) / ‖y‖ := (abs_add_le _ _).trans (add_le_add ht1 ht2)
     _ = (|F'| + 4 * |F (tau3 y)|) / ‖y‖ := by ring
 
-private lemma afVacuumSeed_dschw_bound (y : Vec3) (i j : Fin 3) (hy1 : (1 : ℝ) ≤ ‖y‖) :
+private lemma profile_dschw_bound (P : RadialSeedProfile) (h_af : AfProfileAsymptotics P) (y : Vec3) (i j : Fin 3) (hy1 : (1 : ℝ) ≤ ‖y‖) :
     DifferentiableAt ℝ
       (fun z : Vec3 =>
-        (afVacuumSeed.gSeed z - euclidMetric3 z) i j -
-          (2 * ((21 / 20 : ℝ) * afMassRaw) / ‖z‖) * (z i * z j / ‖z‖ ^ 2)) y ∧
+        ((seedDecayOfAfProfile P h_af).gSeed z - euclidMetric3 z) i j -
+          (2 * ((21 / 20 : ℝ) * h_af.massRaw) / ‖z‖) * (z i * z j / ‖z‖ ^ 2)) y ∧
     ∀ d : Fin 3,
       |pderiv3 d
         (fun z : Vec3 =>
-          (afVacuumSeed.gSeed z - euclidMetric3 z) i j -
-            (2 * ((21 / 20 : ℝ) * afMassRaw) / ‖z‖) * (z i * z j / ‖z‖ ^ 2)) y| ≤
-        (300000000 * afC_ode ^ 2 + 500 * ((21 / 20 : ℝ) * afMassRaw)) *
+          ((seedDecayOfAfProfile P h_af).gSeed z - euclidMetric3 z) i j -
+            (2 * ((21 / 20 : ℝ) * h_af.massRaw) / ‖z‖) * (z i * z j / ‖z‖ ^ 2)) y| ≤
+        (300000000 * P.C_ode ^ 2 + 500 * ((21 / 20 : ℝ) * h_af.massRaw)) *
           ‖y‖ ^ (-(51 / 25 : ℝ)) := by
-  let afMassSeed : ℝ := (21 / 20 : ℝ) * afMassRaw
+  let afMassSeed : ℝ := (21 / 20 : ℝ) * h_af.massRaw
   have hm_pos : 0 < afMassSeed := by
-    dsimp only [afMassSeed]; exact mul_pos (by norm_num) afC_ode_spec.1
-  have hC1 : (1 : ℝ) ≤ afC_ode := afC_ode_spec.2.1
-  let C_seed : ℝ := 300000000 * afC_ode ^ 2 + 500 * afMassSeed
+    dsimp only [afMassSeed]; exact mul_pos (by norm_num) h_af.massRaw_pos
+  have hC1 : (1 : ℝ) ≤ P.C_ode := P.C_ode_ge_one
+  let C_seed : ℝ := 300000000 * P.C_ode ^ 2 + 500 * afMassSeed
   have hr_pos : 0 < ‖y‖ := lt_of_lt_of_le zero_lt_one hy1
-  let F_mass : ℝ → ℝ := fun s => Real.exp (-s) * afMassRaw
-  have hF_mass_deriv : ∀ s : ℝ, HasDerivAt F_mass (-Real.exp (-s) * afMassRaw) s := fun s => by
+  let F_mass : ℝ → ℝ := fun s => Real.exp (-s) * h_af.massRaw
+  have hF_mass_deriv : ∀ s : ℝ, HasDerivAt F_mass (-Real.exp (-s) * h_af.massRaw) s := fun s => by
     have h1 : HasDerivAt (fun x : ℝ => Real.exp (-x)) (Real.exp (-s) * (-1 : ℝ)) s :=
       (Real.hasDerivAt_exp (-s)).comp s (hasDerivAt_neg s)
-    have h2 := h1.mul_const afMassRaw
+    have h2 := h1.mul_const h_af.massRaw
     convert h2 using 1
     ring
   let S_smooth : Vec3 → ℝ :=
@@ -3520,52 +3624,52 @@ private lemma afVacuumSeed_dschw_bound (y : Vec3) (i j : Fin 3) (hy1 : (1 : ℝ)
     dsimp only [S_schw, S_smooth, F_mass]
     have hexp_z : Real.exp (-tau3 z) = (21 / 10 : ℝ) / ‖z‖ := by
       change Real.exp (-tauRaw (radSq3 z)) = _
-      rw [@radSq3_eq_norm_sq afProfile z]
+      rw [radSq3_eq_norm_sq z]
       exact exp_neg_tauRaw_eq hz_pos
-    rw [hexp_z, @radSq3_eq_norm_sq afProfile z]
-    change (2 * ((21 / 20 : ℝ) * afMassRaw) / ‖z‖) * (z i * z j / ‖z‖ ^ 2) = _
+    rw [hexp_z, radSq3_eq_norm_sq z]
+    change (2 * ((21 / 20 : ℝ) * h_af.massRaw) / ‖z‖) * (z i * z j / ‖z‖ ^ 2) = _
     field_simp [ne_of_gt hz_pos]; ring
   obtain ⟨hd_Ssmooth, hb_Ssmooth⟩ :=
     radial_tau3_tensor_diff_and_bound hr_pos i j (hF_mass_deriv (tau3 y))
   have hd_Sschw : DifferentiableAt ℝ S_schw y := hd_Ssmooth.congr_of_eventuallyEq hev_schw
-  have hd_g : DifferentiableAt ℝ (fun z : Vec3 => (afVacuumSeed.gSeed z - euclidMetric3 z) i j) y :=
-    (((afVacuumSeed.g_smooth i j).sub contDiff_const).of_le
+  have hd_g : DifferentiableAt ℝ (fun z : Vec3 => ((seedDecayOfAfProfile P h_af).gSeed z - euclidMetric3 z) i j) y :=
+    ((((seedDecayOfAfProfile P h_af).g_smooth i j).sub contDiff_const).of_le
       (by exact_mod_cast (le_top : (1 : ℕ∞) ≤ ⊤))).differentiable one_ne_zero y
   refine ⟨hd_g.sub hd_Sschw, fun d => ?_⟩
   set t : ℝ := tau3 y
   have hexp_nt : Real.exp (-t) = (21 / 10 : ℝ) / ‖y‖ := by
     change Real.exp (-tauRaw (radSq3 y)) = _
-    rw [@radSq3_eq_norm_sq afProfile y]
+    rw [radSq3_eq_norm_sq y]
     exact exp_neg_tauRaw_eq hr_pos
-  have hmass_rel : Real.exp (-t) * afMassRaw = 2 * afMassSeed / ‖y‖ := by
+  have hmass_rel : Real.exp (-t) * h_af.massRaw = 2 * afMassSeed / ‖y‖ := by
     rw [hexp_nt]
-    change ((21 / 10 : ℝ) / ‖y‖) * afMassRaw = 2 * ((21 / 20 : ℝ) * afMassRaw) / ‖y‖
+    change ((21 / 10 : ℝ) / ‖y‖) * h_af.massRaw = 2 * ((21 / 20 : ℝ) * h_af.massRaw) / ‖y‖
     ring
   rcases lt_or_ge ‖y‖ 3 with hlt3 | hge3
   · have hsub_pd : pderiv3 d (fun z : Vec3 =>
-        (afVacuumSeed.gSeed z - euclidMetric3 z) i j - S_schw z) y =
-        pderiv3 d (fun z : Vec3 => (afVacuumSeed.gSeed z - euclidMetric3 z) i j) y -
+        ((seedDecayOfAfProfile P h_af).gSeed z - euclidMetric3 z) i j - S_schw z) y =
+        pderiv3 d (fun z : Vec3 => ((seedDecayOfAfProfile P h_af).gSeed z - euclidMetric3 z) i j) y -
           pderiv3 d S_smooth y := by
-      have hfn : (fun z : Vec3 => (afVacuumSeed.gSeed z - euclidMetric3 z) i j - S_schw z) =
-          fun z : Vec3 => (afVacuumSeed.gSeed z - euclidMetric3 z) i j + (-1 : ℝ) * S_schw z := by
+      have hfn : (fun z : Vec3 => ((seedDecayOfAfProfile P h_af).gSeed z - euclidMetric3 z) i j - S_schw z) =
+          fun z : Vec3 => ((seedDecayOfAfProfile P h_af).gSeed z - euclidMetric3 z) i j + (-1 : ℝ) * S_schw z := by
         ext z; ring
       rw [hfn, pderiv3_add hd_g (hd_Sschw.const_mul (-1)) d,
           pderiv3_const_mul hd_Sschw (-1) d, pderiv3_eq_of_eventuallyEq hev_schw d]
       ring
     change |pderiv3 d (fun z : Vec3 =>
-      (afVacuumSeed.gSeed z - euclidMetric3 z) i j - S_schw z) y| ≤
+      ((seedDecayOfAfProfile P h_af).gSeed z - euclidMetric3 z) i j - S_schw z) y| ≤
       C_seed * ‖y‖ ^ (-(51 / 25 : ℝ))
     rw [hsub_pd]
-    have hdg_b := (af_sharp_3d_decay y i j).2.1 d
+    have hdg_b := (profile_sharp_3d_decay P h_af y i j).2.1 d
     have h1r_sq : (1 : ℝ) ≤ (1 + ‖y‖) ^ 2 := by nlinarith only [hy1]
-    have hdg_abs : |pderiv3 d (fun z => (afVacuumSeed.gSeed z - euclidMetric3 z) i j) y| ≤
-        7000000 * afC_ode ^ 2 := by
-      have hnn := abs_nonneg (pderiv3 d (fun z => (afVacuumSeed.gSeed z - euclidMetric3 z) i j) y)
+    have hdg_abs : |pderiv3 d (fun z => ((seedDecayOfAfProfile P h_af).gSeed z - euclidMetric3 z) i j) y| ≤
+        7000000 * P.C_ode ^ 2 := by
+      have hnn := abs_nonneg (pderiv3 d (fun z => ((seedDecayOfAfProfile P h_af).gSeed z - euclidMetric3 z) i j) y)
       nlinarith only [hdg_b, h1r_sq, hnn]
     have hS_abs : |pderiv3 d S_smooth y| ≤ 10 * afMassSeed := by
       have hb := hb_Ssmooth d
       dsimp only [F_mass] at hb
-      have h1 : |-Real.exp (-t) * afMassRaw| + 4 * |Real.exp (-t) * afMassRaw| =
+      have h1 : |-Real.exp (-t) * h_af.massRaw| + 4 * |Real.exp (-t) * h_af.massRaw| =
           10 * afMassSeed / ‖y‖ := by
         rw [neg_mul, abs_neg, hmass_rel, abs_of_pos (div_pos (by positivity) hr_pos)]
         ring
@@ -3588,205 +3692,205 @@ private lemma afVacuumSeed_dschw_bound (y : Vec3) (i j : Fin 3) (hy1 : (1 : ℝ)
       rw [one_div]
       exact inv_anti₀ hpow_pos hpow_le
     have htri := abs_sub
-      (pderiv3 d (fun z => (afVacuumSeed.gSeed z - euclidMetric3 z) i j) y)
+      (pderiv3 d (fun z => ((seedDecayOfAfProfile P h_af).gSeed z - euclidMetric3 z) i j) y)
       (pderiv3 d S_smooth y)
-    have hsum : |pderiv3 d (fun z => (afVacuumSeed.gSeed z - euclidMetric3 z) i j) y -
-        pderiv3 d S_smooth y| ≤ 7000000 * afC_ode ^ 2 + 10 * afMassSeed := by
+    have hsum : |pderiv3 d (fun z => ((seedDecayOfAfProfile P h_af).gSeed z - euclidMetric3 z) i j) y -
+        pderiv3 d S_smooth y| ≤ 7000000 * P.C_ode ^ 2 + 10 * afMassSeed := by
       linarith only [htri, hdg_abs, hS_abs]
-    have h27 : 7000000 * afC_ode ^ 2 + 10 * afMassSeed ≤ C_seed * (1 / 27 : ℝ) := by
-      change 7000000 * afC_ode ^ 2 + 10 * afMassSeed ≤
-        (300000000 * afC_ode ^ 2 + 500 * afMassSeed) * (1 / 27 : ℝ)
-      linarith only [hm_pos, sq_nonneg afC_ode]
+    have h27 : 7000000 * P.C_ode ^ 2 + 10 * afMassSeed ≤ C_seed * (1 / 27 : ℝ) := by
+      change 7000000 * P.C_ode ^ 2 + 10 * afMassSeed ≤
+        (300000000 * P.C_ode ^ 2 + 500 * afMassSeed) * (1 / 27 : ℝ)
+      linarith only [hm_pos, sq_nonneg P.C_ode]
     have hC_nn : 0 ≤ C_seed := by
-      change 0 ≤ 300000000 * afC_ode ^ 2 + 500 * afMassSeed; positivity
+      change 0 ≤ 300000000 * P.C_ode ^ 2 + 500 * afMassSeed; positivity
     exact hsum.trans (h27.trans (mul_le_mul_of_nonneg_left hrpow_ge hC_nn))
-  · let F_rem : ℝ → ℝ := fun s => @seedG_num afProfile s - F_mass s
+  · let F_rem : ℝ → ℝ := fun s => @seedG_num P s - F_mass s
     have hF_rem_deriv : HasDerivAt F_rem
-        (-deriv afW t / (afW t) ^ 2 - (-Real.exp (-t) * afMassRaw)) t :=
-      (@hasDerivAt_seedG_num afProfile t).sub (hF_mass_deriv t)
+        (-deriv P.w t / (P.w t) ^ 2 - (-Real.exp (-t) * h_af.massRaw)) t :=
+      (@hasDerivAt_seedG_num P t).sub (hF_mass_deriv t)
     have hev_rem : (fun z : Vec3 =>
-        (afVacuumSeed.gSeed z - euclidMetric3 z) i j - S_schw z) =ᶠ[𝓝 y]
+        ((seedDecayOfAfProfile P h_af).gSeed z - euclidMetric3 z) i j - S_schw z) =ᶠ[𝓝 y]
         fun z : Vec3 => (F_rem (tau3 z) / radSq3 z) * (z i * z j) := by
       have hopen : IsOpen {z : Vec3 | (2 : ℝ) < ‖z‖ ^ 2} :=
         isOpen_lt continuous_const (continuous_norm.pow 2)
       have hy_mem : (2 : ℝ) < ‖y‖ ^ 2 := by nlinarith only [hge3]
       filter_upwards [hopen.mem_nhds hy_mem, hev_schw] with z hz hsz
-      have hraw : afVacuumSeed.gSeed z = @gRaw afProfile z :=
-        (@gRaw_eq_gSeedField afProfile z (le_of_lt hz)).symm
-      change afVacuumSeed.gSeed z i j - euclidMetric3 z i j - S_schw z = _
+      have hraw : (seedDecayOfAfProfile P h_af).gSeed z = @gRaw P z :=
+        (@gRaw_eq_gSeedField P z (le_of_lt hz)).symm
+      change (seedDecayOfAfProfile P h_af).gSeed z i j - euclidMetric3 z i j - S_schw z = _
       rw [hsz, hraw]
       dsimp only [S_smooth, F_rem]
       unfold gRaw euclidMetric3
       simp only [Matrix.of_apply, Matrix.one_apply]
       ring
     change |pderiv3 d (fun z : Vec3 =>
-      (afVacuumSeed.gSeed z - euclidMetric3 z) i j - S_schw z) y| ≤
+      ((seedDecayOfAfProfile P h_af).gSeed z - euclidMetric3 z) i j - S_schw z) y| ≤
       C_seed * ‖y‖ ^ (-(51 / 25 : ℝ))
     rw [pderiv3_eq_of_eventuallyEq hev_rem d]
     obtain ⟨_, hb_rem⟩ := radial_tau3_tensor_diff_and_bound hr_pos i j hF_rem_deriv
     have ht_nn : 0 ≤ t := by
       change 0 ≤ (1 / 2 : ℝ) * Real.log (radSq3 y / (441 / 100 : ℝ))
       have hdiv : (1 : ℝ) ≤ radSq3 y / (441 / 100 : ℝ) := by
-        rw [@radSq3_eq_norm_sq afProfile y]; nlinarith only [hge3]
+        rw [radSq3_eq_norm_sq y]; nlinarith only [hge3]
       have hlog := Real.log_nonneg hdiv
       linarith only [hlog]
-    obtain ⟨hM_b, hW_b, _, _, hS1_b, _⟩ := afC_ode_spec.2.2.1 t (by linarith only [ht_nn])
-    obtain ⟨hw_half, hw_eight⟩ := afW_bounds t
-    have hw_pos : 0 < afW t := lt_of_lt_of_le (by norm_num) hw_half
+    obtain ⟨hM_b, hW_b, _, _, hS1_b, _⟩ := h_af.decay t (by linarith only [ht_nn])
+    obtain ⟨hw_half, hw_eight⟩ := P.w_bounds t
+    have hw_pos : 0 < P.w t := lt_of_lt_of_le (by norm_num) hw_half
     have hexp_cancel : Real.exp (-t) * Real.exp t = 1 := by
       rw [← Real.exp_add, neg_add_cancel, Real.exp_zero]
-    have hsq_W : (afW t - 1) ^ 2 ≤ afC_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t) := by
-      have h1 : (afW t - 1) ^ 2 ≤ afC_ode ^ 2 * Real.exp (-2 * t) := by
+    have hsq_W : (P.w t - 1) ^ 2 ≤ P.C_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t) := by
+      have h1 : (P.w t - 1) ^ 2 ≤ P.C_ode ^ 2 * Real.exp (-2 * t) := by
         rw [← sq_abs]
-        calc |afW t - 1| ^ 2 ≤ (afC_ode * Real.exp (-t)) ^ 2 :=
+        calc |P.w t - 1| ^ 2 ≤ (P.C_ode * Real.exp (-t)) ^ 2 :=
               pow_le_pow_left₀ (abs_nonneg _) hW_b 2
-          _ = afC_ode ^ 2 * (Real.exp (-t)) ^ 2 := by ring
-          _ = afC_ode ^ 2 * Real.exp (-2 * t) := by
+          _ = P.C_ode ^ 2 * (Real.exp (-t)) ^ 2 := by ring
+          _ = P.C_ode ^ 2 * Real.exp (-2 * t) := by
               rw [← Real.exp_nat_mul]; congr 2; push_cast; ring
       exact h1.trans (mul_le_mul_of_nonneg_left
         (Real.exp_le_exp.mpr (by linarith only [ht_nn])) (sq_nonneg _))
-    have hp_M : |Real.exp (-t) * (Real.exp t * (1 - afW t) - afMassRaw)| ≤
-        afC_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t) := by
+    have hp_M : |Real.exp (-t) * (Real.exp t * (1 - P.w t) - h_af.massRaw)| ≤
+        P.C_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t) := by
       rw [abs_mul, abs_of_pos (Real.exp_pos _)]
-      calc Real.exp (-t) * |Real.exp t * (1 - afW t) - afMassRaw|
-          ≤ Real.exp (-t) * (afC_ode * Real.exp (-(1 / 25 : ℝ) * t)) :=
+      calc Real.exp (-t) * |Real.exp t * (1 - P.w t) - h_af.massRaw|
+          ≤ Real.exp (-t) * (P.C_ode * Real.exp (-(1 / 25 : ℝ) * t)) :=
             mul_le_mul_of_nonneg_left hM_b (le_of_lt (Real.exp_pos _))
-        _ = afC_ode * Real.exp (-(26 / 25 : ℝ) * t) := by
+        _ = P.C_ode * Real.exp (-(26 / 25 : ℝ) * t) := by
             rw [mul_left_comm, ← Real.exp_add]; congr 2; ring
-        _ ≤ afC_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t) :=
+        _ ≤ P.C_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t) :=
             mul_le_mul_of_nonneg_right (by nlinarith only [hC1]) (le_of_lt (Real.exp_pos _))
-    have hF_val_b : |F_rem t| ≤ 3 * afC_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t) := by
-      have hid : F_rem t = (afW t - 1) ^ 2 / afW t +
-          Real.exp (-t) * (Real.exp t * (1 - afW t) - afMassRaw) := by
+    have hF_val_b : |F_rem t| ≤ 3 * P.C_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t) := by
+      have hid : F_rem t = (P.w t - 1) ^ 2 / P.w t +
+          Real.exp (-t) * (Real.exp t * (1 - P.w t) - h_af.massRaw) := by
         dsimp only [F_rem, F_mass]
-        change ((afW t)⁻¹ - 1) - Real.exp (-t) * afMassRaw = _
-        calc ((afW t)⁻¹ - 1) - Real.exp (-t) * afMassRaw
-            = (afW t - 1) ^ 2 / afW t + (Real.exp (-t) * Real.exp t) * (1 - afW t) -
-                Real.exp (-t) * afMassRaw := by
+        change ((P.w t)⁻¹ - 1) - Real.exp (-t) * h_af.massRaw = _
+        calc ((P.w t)⁻¹ - 1) - Real.exp (-t) * h_af.massRaw
+            = (P.w t - 1) ^ 2 / P.w t + (Real.exp (-t) * Real.exp t) * (1 - P.w t) -
+                Real.exp (-t) * h_af.massRaw := by
                 rw [hexp_cancel, one_mul]; field_simp [ne_of_gt hw_pos]; ring
-          _ = (afW t - 1) ^ 2 / afW t +
-                Real.exp (-t) * (Real.exp t * (1 - afW t) - afMassRaw) := by ring
+          _ = (P.w t - 1) ^ 2 / P.w t +
+                Real.exp (-t) * (Real.exp t * (1 - P.w t) - h_af.massRaw) := by ring
       rw [hid]
-      have hp1 : |(afW t - 1) ^ 2 / afW t| ≤ 2 * afC_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t) := by
+      have hp1 : |(P.w t - 1) ^ 2 / P.w t| ≤ 2 * P.C_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t) := by
         rw [abs_div, abs_of_nonneg (sq_nonneg _), abs_of_pos hw_pos, div_le_iff₀ hw_pos]
-        have hexp_nn : 0 ≤ afC_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t) := by positivity
+        have hexp_nn : 0 ≤ P.C_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t) := by positivity
         nlinarith only [hsq_W, hw_half, hexp_nn]
-      have htri := abs_add_le ((afW t - 1) ^ 2 / afW t)
-        (Real.exp (-t) * (Real.exp t * (1 - afW t) - afMassRaw))
+      have htri := abs_add_le ((P.w t - 1) ^ 2 / P.w t)
+        (Real.exp (-t) * (Real.exp t * (1 - P.w t) - h_af.massRaw))
       linarith only [htri, hp1, hp_M]
-    let src : ℝ := (1 / 4 : ℝ) * afQS1Sq t * afPi t *
-      ((2 * afSigma t - 3 + 6 * (Real.sqrt (afW t))⁻¹ * afT t) * afPi t - 4 * (afT t) ^ 2)
-    have hderiv_w : deriv afW t = (1 - afW t) + src :=
-      (afProfile.hasDerivAt_w t).deriv
-    have hqS1_b : |afQS1Sq t| ≤ 5 * afC_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t) := by
-      have hqeq := afProfile.qS1Sq_eq_mul_s1_sq t
-      change (21 / 10 : ℝ) ^ 2 * Real.exp (2 * t) * (afS1 t) ^ 2 = afQS1Sq t at hqeq
+    let src : ℝ := (1 / 4 : ℝ) * P.qS1Sq t * P.pi t *
+      ((2 * P.sigma t - 3 + 6 * (Real.sqrt (P.w t))⁻¹ * P.tFn t) * P.pi t - 4 * (P.tFn t) ^ 2)
+    have hderiv_w : deriv P.w t = (1 - P.w t) + src :=
+      (P.hasDerivAt_w t).deriv
+    have hqS1_b : |P.qS1Sq t| ≤ 5 * P.C_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t) := by
+      have hqeq := P.qS1Sq_eq_mul_s1_sq t
+      change (21 / 10 : ℝ) ^ 2 * Real.exp (2 * t) * (P.s1 t) ^ 2 = P.qS1Sq t at hqeq
       rw [← hqeq, abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < (21 / 10 : ℝ) ^ 2),
           abs_of_pos (Real.exp_pos _), abs_of_nonneg (sq_nonneg _)]
-      have hs_sq : (afS1 t) ^ 2 ≤ afC_ode ^ 2 * Real.exp (-(76 / 25 : ℝ) * t) := by
+      have hs_sq : (P.s1 t) ^ 2 ≤ P.C_ode ^ 2 * Real.exp (-(76 / 25 : ℝ) * t) := by
         rw [← sq_abs]
-        calc |afS1 t| ^ 2 ≤ (afC_ode * Real.exp (-(38 / 25 : ℝ) * t)) ^ 2 :=
+        calc |P.s1 t| ^ 2 ≤ (P.C_ode * Real.exp (-(38 / 25 : ℝ) * t)) ^ 2 :=
               pow_le_pow_left₀ (abs_nonneg _) hS1_b 2
-          _ = afC_ode ^ 2 * (Real.exp (-(38 / 25 : ℝ) * t)) ^ 2 := by ring
-          _ = afC_ode ^ 2 * Real.exp (-(76 / 25 : ℝ) * t) := by
+          _ = P.C_ode ^ 2 * (Real.exp (-(38 / 25 : ℝ) * t)) ^ 2 := by ring
+          _ = P.C_ode ^ 2 * Real.exp (-(76 / 25 : ℝ) * t) := by
               rw [← Real.exp_nat_mul]; congr 2; push_cast; ring
-      calc (21 / 10 : ℝ) ^ 2 * Real.exp (2 * t) * (afS1 t) ^ 2
-          ≤ 5 * Real.exp (2 * t) * (afC_ode ^ 2 * Real.exp (-(76 / 25 : ℝ) * t)) := by
+      calc (21 / 10 : ℝ) ^ 2 * Real.exp (2 * t) * (P.s1 t) ^ 2
+          ≤ 5 * Real.exp (2 * t) * (P.C_ode ^ 2 * Real.exp (-(76 / 25 : ℝ) * t)) := by
             have h441 : (21 / 10 : ℝ) ^ 2 ≤ 5 := by norm_num
             exact mul_le_mul
               (mul_le_mul_of_nonneg_right h441 (le_of_lt (Real.exp_pos _)))
               hs_sq (sq_nonneg _) (by positivity)
-        _ = 5 * afC_ode ^ 2 * (Real.exp (2 * t) * Real.exp (-(76 / 25 : ℝ) * t)) := by ring
-        _ = 5 * afC_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t) := by
+        _ = 5 * P.C_ode ^ 2 * (Real.exp (2 * t) * Real.exp (-(76 / 25 : ℝ) * t)) := by ring
+        _ = 5 * P.C_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t) := by
             rw [← Real.exp_add]; congr 2; ring
-    have hsrc_b : |src / (afW t) ^ 2| ≤ 110000 * afC_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t) := by
-      have hsqrt_ge : (1 / 2 : ℝ) ≤ Real.sqrt (afW t) := by
+    have hsrc_b : |src / (P.w t) ^ 2| ≤ 110000 * P.C_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t) := by
+      have hsqrt_ge : (1 / 2 : ℝ) ≤ Real.sqrt (P.w t) := by
         rw [← Real.sqrt_sq (by norm_num : (0 : ℝ) ≤ 1 / 2)]
         exact Real.sqrt_le_sqrt (by linarith)
-      have hinv_sqrt : |(Real.sqrt (afW t))⁻¹| ≤ 2 := by
+      have hinv_sqrt : |(Real.sqrt (P.w t))⁻¹| ≤ 2 := by
         rw [abs_of_pos (inv_pos.mpr (lt_of_lt_of_le (by norm_num) hsqrt_ge))]
         exact (inv_le_iff_one_le_mul₀ (lt_of_lt_of_le (by norm_num) hsqrt_ge)).mpr (by linarith)
-      have hsig_b : |afSigma t| ≤ 3 := afProfile.sigma_abs_le t
-      have hpi_b : |afPi t| ≤ 21 := afProfile.pi_abs_le t
-      have htFn_b : |afT t| ≤ 3 := afProfile.tFn_abs_le t
-      have hpoly_b : |(2 * afSigma t - 3 + 6 * (Real.sqrt (afW t))⁻¹ * afT t) * afPi t -
-          4 * (afT t) ^ 2| ≤ 1000 := by
-        have h1 : |2 * afSigma t - 3 + 6 * (Real.sqrt (afW t))⁻¹ * afT t| ≤ 45 := by
-          have hst : |(Real.sqrt (afW t))⁻¹ * afT t| ≤ 6 := by
+      have hsig_b : |P.sigma t| ≤ 3 := P.sigma_abs_le t
+      have hpi_b : |P.pi t| ≤ 21 := P.pi_abs_le t
+      have htFn_b : |P.tFn t| ≤ 3 := P.tFn_abs_le t
+      have hpoly_b : |(2 * P.sigma t - 3 + 6 * (Real.sqrt (P.w t))⁻¹ * P.tFn t) * P.pi t -
+          4 * (P.tFn t) ^ 2| ≤ 1000 := by
+        have h1 : |2 * P.sigma t - 3 + 6 * (Real.sqrt (P.w t))⁻¹ * P.tFn t| ≤ 45 := by
+          have hst : |(Real.sqrt (P.w t))⁻¹ * P.tFn t| ≤ 6 := by
             rw [abs_mul]; exact (mul_le_mul hinv_sqrt htFn_b (abs_nonneg _) zero_le_two).trans (by norm_num)
-          have h2s : |2 * afSigma t - 3| ≤ 9 := by
+          have h2s : |2 * P.sigma t - 3| ≤ 9 := by
             rw [abs_le] at hsig_b ⊢; constructor <;> linarith
-          have heq_s : 2 * afSigma t - 3 + 6 * (Real.sqrt (afW t))⁻¹ * afT t =
-              (2 * afSigma t - 3) + 6 * ((Real.sqrt (afW t))⁻¹ * afT t) := by ring
-          calc |2 * afSigma t - 3 + 6 * (Real.sqrt (afW t))⁻¹ * afT t|
-              = |(2 * afSigma t - 3) + 6 * ((Real.sqrt (afW t))⁻¹ * afT t)| := by rw [heq_s]
-            _ ≤ |2 * afSigma t - 3| + |6 * ((Real.sqrt (afW t))⁻¹ * afT t)| := abs_add_le _ _
+          have heq_s : 2 * P.sigma t - 3 + 6 * (Real.sqrt (P.w t))⁻¹ * P.tFn t =
+              (2 * P.sigma t - 3) + 6 * ((Real.sqrt (P.w t))⁻¹ * P.tFn t) := by ring
+          calc |2 * P.sigma t - 3 + 6 * (Real.sqrt (P.w t))⁻¹ * P.tFn t|
+              = |(2 * P.sigma t - 3) + 6 * ((Real.sqrt (P.w t))⁻¹ * P.tFn t)| := by rw [heq_s]
+            _ ≤ |2 * P.sigma t - 3| + |6 * ((Real.sqrt (P.w t))⁻¹ * P.tFn t)| := abs_add_le _ _
             _ ≤ 9 + 6 * 6 := by
                 rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 6)]
                 linarith
             _ = 45 := by norm_num
-        have h2 : |(2 * afSigma t - 3 + 6 * (Real.sqrt (afW t))⁻¹ * afT t) * afPi t| ≤ 945 := by
+        have h2 : |(2 * P.sigma t - 3 + 6 * (Real.sqrt (P.w t))⁻¹ * P.tFn t) * P.pi t| ≤ 945 := by
           rw [abs_mul]
           exact (mul_le_mul h1 hpi_b (abs_nonneg _) (by norm_num)).trans (by norm_num)
-        have h3 : |4 * (afT t) ^ 2| ≤ 36 := by
+        have h3 : |4 * (P.tFn t) ^ 2| ≤ 36 := by
           rw [abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 4), ← sq_abs, abs_of_nonneg (sq_nonneg _)]
-          have : |afT t| ^ 2 ≤ 3 ^ 2 := pow_le_pow_left₀ (abs_nonneg _) htFn_b 2
+          have : |P.tFn t| ^ 2 ≤ 3 ^ 2 := pow_le_pow_left₀ (abs_nonneg _) htFn_b 2
           linarith
         exact (abs_sub _ _).trans (by linarith)
-      have hsrc_num : |src| ≤ 27000 * afC_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t) := by
+      have hsrc_num : |src| ≤ 27000 * P.C_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t) := by
         dsimp only [src]
         rw [abs_mul, abs_mul, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 1 / 4)]
-        calc (1 / 4 : ℝ) * |afQS1Sq t| * |afPi t| *
-              |(2 * afSigma t - 3 + 6 * (Real.sqrt (afW t))⁻¹ * afT t) * afPi t - 4 * (afT t) ^ 2|
-            ≤ (1 / 4 : ℝ) * (5 * afC_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t)) * 21 * 1000 := by
+        calc (1 / 4 : ℝ) * |P.qS1Sq t| * |P.pi t| *
+              |(2 * P.sigma t - 3 + 6 * (Real.sqrt (P.w t))⁻¹ * P.tFn t) * P.pi t - 4 * (P.tFn t) ^ 2|
+            ≤ (1 / 4 : ℝ) * (5 * P.C_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t)) * 21 * 1000 := by
               gcongr
-          _ = (52500 / 2 : ℝ) * afC_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t) := by ring
-          _ ≤ 27000 * afC_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t) := by
+          _ = (52500 / 2 : ℝ) * P.C_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t) := by ring
+          _ ≤ 27000 * P.C_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t) := by
               have hexp_p := Real.exp_pos (-(26 / 25 : ℝ) * t)
-              have hsq_c := sq_nonneg afC_ode
+              have hsq_c := sq_nonneg P.C_ode
               nlinarith only [hexp_p, hsq_c]
       rw [abs_div, abs_of_pos (sq_pos_of_pos hw_pos), div_le_iff₀ (sq_pos_of_pos hw_pos)]
-      have hw_sq_ge : (1 / 4 : ℝ) ≤ (afW t) ^ 2 := by nlinarith only [hw_half]
-      have hnum_nn : 0 ≤ 27000 * afC_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t) := by positivity
+      have hw_sq_ge : (1 / 4 : ℝ) ≤ (P.w t) ^ 2 := by nlinarith only [hw_half]
+      have hnum_nn : 0 ≤ 27000 * P.C_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t) := by positivity
       nlinarith only [hsrc_num, hw_sq_ge, hnum_nn]
-    have hF_deriv_b : |-deriv afW t / (afW t) ^ 2 - (-Real.exp (-t) * afMassRaw)| ≤
-        110050 * afC_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t) := by
-      have hid : -deriv afW t / (afW t) ^ 2 - (-Real.exp (-t) * afMassRaw) =
-          -(Real.exp (-t) * (Real.exp t * (1 - afW t) - afMassRaw)) -
-            (afW t - 1) ^ 2 * (afW t + 1) / (afW t) ^ 2 -
-            src / (afW t) ^ 2 := by
+    have hF_deriv_b : |-deriv P.w t / (P.w t) ^ 2 - (-Real.exp (-t) * h_af.massRaw)| ≤
+        110050 * P.C_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t) := by
+      have hid : -deriv P.w t / (P.w t) ^ 2 - (-Real.exp (-t) * h_af.massRaw) =
+          -(Real.exp (-t) * (Real.exp t * (1 - P.w t) - h_af.massRaw)) -
+            (P.w t - 1) ^ 2 * (P.w t + 1) / (P.w t) ^ 2 -
+            src / (P.w t) ^ 2 := by
         rw [hderiv_w]
-        calc -((1 - afW t) + src) / (afW t) ^ 2 - (-Real.exp (-t) * afMassRaw)
-            = -((Real.exp (-t) * Real.exp t) * (1 - afW t) - Real.exp (-t) * afMassRaw) -
-                (afW t - 1) ^ 2 * (afW t + 1) / (afW t) ^ 2 - src / (afW t) ^ 2 := by
+        calc -((1 - P.w t) + src) / (P.w t) ^ 2 - (-Real.exp (-t) * h_af.massRaw)
+            = -((Real.exp (-t) * Real.exp t) * (1 - P.w t) - Real.exp (-t) * h_af.massRaw) -
+                (P.w t - 1) ^ 2 * (P.w t + 1) / (P.w t) ^ 2 - src / (P.w t) ^ 2 := by
                 rw [hexp_cancel, one_mul]; field_simp [ne_of_gt hw_pos]; ring
-          _ = -(Real.exp (-t) * (Real.exp t * (1 - afW t) - afMassRaw)) -
-                (afW t - 1) ^ 2 * (afW t + 1) / (afW t) ^ 2 - src / (afW t) ^ 2 := by ring
+          _ = -(Real.exp (-t) * (Real.exp t * (1 - P.w t) - h_af.massRaw)) -
+                (P.w t - 1) ^ 2 * (P.w t + 1) / (P.w t) ^ 2 - src / (P.w t) ^ 2 := by ring
       rw [hid]
-      have hp_mid : |(afW t - 1) ^ 2 * (afW t + 1) / (afW t) ^ 2| ≤
-          36 * afC_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t) := by
+      have hp_mid : |(P.w t - 1) ^ 2 * (P.w t + 1) / (P.w t) ^ 2| ≤
+          36 * P.C_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t) := by
         rw [abs_div, abs_mul, abs_of_nonneg (sq_nonneg _),
-            abs_of_pos (by linarith only [hw_pos] : 0 < afW t + 1),
+            abs_of_pos (by linarith only [hw_pos] : 0 < P.w t + 1),
             abs_of_pos (sq_pos_of_pos hw_pos), div_le_iff₀ (sq_pos_of_pos hw_pos)]
-        have hw_sq_ge : (1 / 4 : ℝ) ≤ (afW t) ^ 2 := by nlinarith only [hw_half]
-        have hprod : (afW t - 1) ^ 2 * (afW t + 1) ≤
-            9 * (afC_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t)) := by
-          calc (afW t - 1) ^ 2 * (afW t + 1)
-              ≤ (afC_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t)) * 9 :=
+        have hw_sq_ge : (1 / 4 : ℝ) ≤ (P.w t) ^ 2 := by nlinarith only [hw_half]
+        have hprod : (P.w t - 1) ^ 2 * (P.w t + 1) ≤
+            9 * (P.C_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t)) := by
+          calc (P.w t - 1) ^ 2 * (P.w t + 1)
+              ≤ (P.C_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t)) * 9 :=
                 mul_le_mul hsq_W (by linarith only [hw_eight])
                   (by linarith only [hw_pos]) (by positivity)
-            _ = 9 * (afC_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t)) := by ring
-        have hexp_nn : 0 ≤ afC_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t) := by positivity
+            _ = 9 * (P.C_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t)) := by ring
+        have hexp_nn : 0 ≤ P.C_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t) := by positivity
         nlinarith only [hprod, hw_sq_ge, hexp_nn]
       have htri1 := abs_sub
-        (-(Real.exp (-t) * (Real.exp t * (1 - afW t) - afMassRaw)) -
-          (afW t - 1) ^ 2 * (afW t + 1) / (afW t) ^ 2)
-        (src / (afW t) ^ 2)
+        (-(Real.exp (-t) * (Real.exp t * (1 - P.w t) - h_af.massRaw)) -
+          (P.w t - 1) ^ 2 * (P.w t + 1) / (P.w t) ^ 2)
+        (src / (P.w t) ^ 2)
       have htri2 := abs_sub
-        (-(Real.exp (-t) * (Real.exp t * (1 - afW t) - afMassRaw)))
-        ((afW t - 1) ^ 2 * (afW t + 1) / (afW t) ^ 2)
+        (-(Real.exp (-t) * (Real.exp t * (1 - P.w t) - h_af.massRaw)))
+        ((P.w t - 1) ^ 2 * (P.w t + 1) / (P.w t) ^ 2)
       rw [abs_neg] at htri2
-      have hexp_nn : 0 ≤ afC_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t) := by positivity
+      have hexp_nn : 0 ≤ P.C_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t) := by positivity
       linarith only [htri1, htri2, hp_M, hp_mid, hsrc_b, hexp_nn]
     have hexp_rpow : Real.exp (-(26 / 25 : ℝ) * t) ≤ 5 * ‖y‖ ^ (-(26 / 25 : ℝ)) := by
       have hmul : -(26 / 25 : ℝ) * t = (-t) * (26 / 25 : ℝ) := by ring
@@ -3804,27 +3908,221 @@ private lemma afVacuumSeed_dschw_bound (y : Vec3) (i j : Fin 3) (hy1 : (1 : ℝ)
       rw [div_eq_mul_inv, ← Real.rpow_neg_one ‖y‖, ← Real.rpow_add hr_pos]
       congr 1; norm_num
     calc |pderiv3 d (fun z : Vec3 => (F_rem (tau3 z) / radSq3 z) * (z i * z j)) y|
-        ≤ (|-deriv afW t / (afW t) ^ 2 - (-Real.exp (-t) * afMassRaw)| + 4 * |F_rem t|) / ‖y‖ :=
+        ≤ (|-deriv P.w t / (P.w t) ^ 2 - (-Real.exp (-t) * h_af.massRaw)| + 4 * |F_rem t|) / ‖y‖ :=
           hb_rem d
-      _ ≤ (110100 * afC_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t)) / ‖y‖ := by
+      _ ≤ (110100 * P.C_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t)) / ‖y‖ := by
           gcongr
-          have hexp_nn : 0 ≤ afC_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t) := by positivity
+          have hexp_nn : 0 ≤ P.C_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t) := by positivity
           linarith only [hF_deriv_b, hF_val_b, hexp_nn]
-      _ ≤ (110100 * afC_ode ^ 2 * (5 * ‖y‖ ^ (-(26 / 25 : ℝ)))) / ‖y‖ := by
+      _ ≤ (110100 * P.C_ode ^ 2 * (5 * ‖y‖ ^ (-(26 / 25 : ℝ)))) / ‖y‖ := by
           gcongr
-      _ = (550500 * afC_ode ^ 2) * (‖y‖ ^ (-(26 / 25 : ℝ)) / ‖y‖) := by ring
-      _ = (550500 * afC_ode ^ 2) * ‖y‖ ^ (-(51 / 25 : ℝ)) := by rw [hrpow_comb]
+      _ = (550500 * P.C_ode ^ 2) * (‖y‖ ^ (-(26 / 25 : ℝ)) / ‖y‖) := by ring
+      _ = (550500 * P.C_ode ^ 2) * ‖y‖ ^ (-(51 / 25 : ℝ)) := by rw [hrpow_comb]
       _ ≤ C_seed * ‖y‖ ^ (-(51 / 25 : ℝ)) := by
           refine mul_le_mul_of_nonneg_right ?_ (Real.rpow_nonneg (le_of_lt hr_pos) _)
-          change 550500 * afC_ode ^ 2 ≤ 300000000 * afC_ode ^ 2 + 500 * afMassSeed
-          linarith only [hm_pos, sq_nonneg afC_ode]
+          change 550500 * P.C_ode ^ 2 ≤ 300000000 * P.C_ode ^ 2 + 500 * afMassSeed
+          linarith only [hm_pos, sq_nonneg P.C_ode]
+
+/-- Strictly positive Schwarzschild monopole / ADM mass coefficient `afMassSeed > 0`, exterior
+`O(‖y‖^{-26/25})` value convergence and `O(‖y‖^{-51/25})` first-derivative convergence of
+`(seedDecayOfAfProfile P h_af).gSeed - euclidMetric3` to the radial Schwarzschild tensor
+`(2 afMassSeed / ‖y‖) (y_i y_j / ‖y‖²)` on `{‖y‖ ≥ 1}`, and global polynomial decay of
+`(seedDecayOfAfProfile P h_af).gSeed - euclidMetric3` (`O((1 + ‖y‖)^{-1 - m})`, `m ≤ 2`) and `(seedDecayOfAfProfile P h_af).kSeed`
+(`O((1 + ‖y‖)^{-38/25 - m})`, `m ≤ 1`) on all of `ℝ³`. -/
+theorem exists_seedDecayOfAfProfile_asymptotics (P : RadialSeedProfile) (h_af : AfProfileAsymptotics P) :
+    ∃ (afMassSeed C_seed : ℝ),
+      0 < afMassSeed ∧ 1 ≤ C_seed ∧
+      (∀ (y : Vec3) (i j : Fin 3),
+        (1 : ℝ) ≤ ‖y‖ →
+          |((seedDecayOfAfProfile P h_af).gSeed y - euclidMetric3 y) i j -
+            (2 * afMassSeed / ‖y‖) * (y i * y j / ‖y‖ ^ 2)| ≤
+            C_seed * ‖y‖ ^ (-(26 / 25 : ℝ))) ∧
+      (∀ (y : Vec3) (i j : Fin 3),
+        (1 : ℝ) ≤ ‖y‖ →
+          DifferentiableAt ℝ
+            (fun z : Vec3 =>
+              ((seedDecayOfAfProfile P h_af).gSeed z - euclidMetric3 z) i j -
+                (2 * afMassSeed / ‖z‖) * (z i * z j / ‖z‖ ^ 2)) y ∧
+          ∀ d : Fin 3,
+            |pderiv3 d
+              (fun z : Vec3 =>
+                ((seedDecayOfAfProfile P h_af).gSeed z - euclidMetric3 z) i j -
+                  (2 * afMassSeed / ‖z‖) * (z i * z j / ‖z‖ ^ 2)) y| ≤
+              C_seed * ‖y‖ ^ (-(51 / 25 : ℝ))) ∧
+      (∀ (y : Vec3) (i j : Fin 3),
+        (1 + ‖y‖) * |((seedDecayOfAfProfile P h_af).gSeed y - euclidMetric3 y) i j| ≤ C_seed ∧
+        (∀ d : Fin 3,
+          (1 + ‖y‖) ^ 2 *
+            |pderiv3 d (fun z => ((seedDecayOfAfProfile P h_af).gSeed z - euclidMetric3 z) i j) y| ≤ C_seed) ∧
+        (∀ d1 d2 : Fin 3,
+          (1 + ‖y‖) ^ 3 *
+            |pderiv3 d2 (pderiv3 d1
+              (fun z => ((seedDecayOfAfProfile P h_af).gSeed z - euclidMetric3 z) i j)) y| ≤ C_seed) ∧
+        (1 + ‖y‖) ^ (38 / 25 : ℝ) * |(seedDecayOfAfProfile P h_af).kSeed y i j| ≤ C_seed ∧
+        (∀ d : Fin 3,
+          (1 + ‖y‖) ^ (63 / 25 : ℝ) *
+            |pderiv3 d (fun z => (seedDecayOfAfProfile P h_af).kSeed z i j) y| ≤ C_seed)) := by
+  let afMassSeed : ℝ := (21 / 20 : ℝ) * h_af.massRaw
+  have hm_pos : 0 < afMassSeed := by
+    dsimp only [afMassSeed]; exact mul_pos (by norm_num) h_af.massRaw_pos
+  have hC1 : (1 : ℝ) ≤ P.C_ode := P.C_ode_ge_one
+  let C_seed : ℝ := 300000000 * P.C_ode ^ 2 + 500 * afMassSeed
+  have hC_ge : 7000000 * P.C_ode ^ 2 ≤ C_seed := by
+    change 7000000 * P.C_ode ^ 2 ≤ 300000000 * P.C_ode ^ 2 + 500 * afMassSeed
+    nlinarith
+  refine ⟨afMassSeed, C_seed, hm_pos,
+    by change (1 : ℝ) ≤ 300000000 * P.C_ode ^ 2 + 500 * afMassSeed; nlinarith,
+    fun y i j hy1 => ?_, profile_dschw_bound P h_af, fun y i j => ?_⟩
+  · have hr_pos : 0 < ‖y‖ := lt_of_lt_of_le zero_lt_one hy1
+    have hy_unit : |y i * y j / ‖y‖ ^ 2| ≤ 1 := by
+      rw [abs_div, abs_mul, abs_of_pos (sq_pos_of_pos hr_pos),
+          div_le_one (sq_pos_of_pos hr_pos), sq]
+      have hi : |y i| ≤ ‖y‖ := by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le y i
+      have hj : |y j| ≤ ‖y‖ := by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le y j
+      exact mul_le_mul hi hj (abs_nonneg _) (le_of_lt hr_pos)
+    rcases lt_or_ge ‖y‖ 3 with hlt3 | hge3
+    · have hg_b := (profile_sharp_3d_decay P h_af y i j).1
+      have h1r_ge1 : (1 : ℝ) ≤ 1 + ‖y‖ := by linarith
+      have hg_abs : |((seedDecayOfAfProfile P h_af).gSeed y - euclidMetric3 y) i j| ≤ 7000000 * P.C_ode ^ 2 := by
+        nlinarith [abs_nonneg (((seedDecayOfAfProfile P h_af).gSeed y - euclidMetric3 y) i j)]
+      have hschw_abs : |(2 * afMassSeed / ‖y‖) * (y i * y j / ‖y‖ ^ 2)| ≤ 2 * afMassSeed := by
+        rw [abs_mul, abs_div, abs_of_pos (by positivity : 0 < 2 * afMassSeed), abs_of_pos hr_pos]
+        have hdiv : 2 * afMassSeed / ‖y‖ ≤ 2 * afMassSeed :=
+          div_le_self (by positivity) hy1
+        calc (2 * afMassSeed / ‖y‖) * |y i * y j / ‖y‖ ^ 2|
+            ≤ (2 * afMassSeed) * 1 := mul_le_mul hdiv hy_unit (abs_nonneg _) (by positivity)
+          _ = 2 * afMassSeed := mul_one _
+      have hrpow_ge : (1 / 9 : ℝ) ≤ ‖y‖ ^ (-(26 / 25 : ℝ)) := by
+        rw [Real.rpow_neg (le_of_lt hr_pos)]
+        have hpow_le : ‖y‖ ^ (26 / 25 : ℝ) ≤ 9 := by
+          calc ‖y‖ ^ (26 / 25 : ℝ)
+              ≤ ‖y‖ ^ (2 : ℝ) := Real.rpow_le_rpow_of_exponent_le hy1 (by norm_num)
+            _ = ‖y‖ ^ 2 := Real.rpow_two _
+            _ ≤ 3 ^ 2 := pow_le_pow_left₀ (le_of_lt hr_pos) (le_of_lt hlt3) 2
+            _ = 9 := by norm_num
+        have hpow_pos : 0 < ‖y‖ ^ (26 / 25 : ℝ) := Real.rpow_pos_of_pos hr_pos _
+        rw [one_div]
+        exact inv_anti₀ hpow_pos hpow_le
+      have htri := abs_sub (((seedDecayOfAfProfile P h_af).gSeed y - euclidMetric3 y) i j)
+        ((2 * afMassSeed / ‖y‖) * (y i * y j / ‖y‖ ^ 2))
+      have hsum : |((seedDecayOfAfProfile P h_af).gSeed y - euclidMetric3 y) i j -
+          (2 * afMassSeed / ‖y‖) * (y i * y j / ‖y‖ ^ 2)| ≤
+          7000000 * P.C_ode ^ 2 + 2 * afMassSeed := by linarith
+      have h9 : 7000000 * P.C_ode ^ 2 + 2 * afMassSeed ≤ C_seed * (1 / 9 : ℝ) := by
+        change 7000000 * P.C_ode ^ 2 + 2 * afMassSeed ≤
+          (300000000 * P.C_ode ^ 2 + 500 * afMassSeed) * (1 / 9 : ℝ)
+        nlinarith
+      have hC_nn : 0 ≤ C_seed := by
+        change 0 ≤ 300000000 * P.C_ode ^ 2 + 500 * afMassSeed; positivity
+      exact hsum.trans (h9.trans (mul_le_mul_of_nonneg_left hrpow_ge hC_nn))
+    · have h2_le : (2 : ℝ) ≤ ‖y‖ ^ 2 := by nlinarith
+      have hraw : (seedDecayOfAfProfile P h_af).gSeed y = @gRaw P y :=
+        (@gRaw_eq_gSeedField P y h2_le).symm
+      have hg_form : ((seedDecayOfAfProfile P h_af).gSeed y - euclidMetric3 y) i j =
+          (@seedG_num P (tau3 y)) * (y i * y j / ‖y‖ ^ 2) := by
+        change (seedDecayOfAfProfile P h_af).gSeed y i j - euclidMetric3 y i j = _
+        rw [hraw]
+        unfold gRaw euclidMetric3
+        simp only [Matrix.of_apply, Matrix.one_apply]
+        rw [radSq3_eq_norm_sq y]
+        ring
+      set t : ℝ := tau3 y
+      have ht_nn : 0 ≤ t := by
+        change 0 ≤ (1 / 2 : ℝ) * Real.log (radSq3 y / (441 / 100 : ℝ))
+        have hdiv : (1 : ℝ) ≤ radSq3 y / (441 / 100 : ℝ) := by
+          rw [radSq3_eq_norm_sq y]; nlinarith
+        have hlog := Real.log_nonneg hdiv
+        linarith
+      have hexp_nt : Real.exp (-t) = (21 / 10 : ℝ) / ‖y‖ := by
+        change Real.exp (-tauRaw (radSq3 y)) = _
+        rw [radSq3_eq_norm_sq y]
+        exact exp_neg_tauRaw_eq hr_pos
+      have hmass_rel : 2 * afMassSeed / ‖y‖ = Real.exp (-t) * h_af.massRaw := by
+        rw [hexp_nt]
+        change 2 * ((21 / 20 : ℝ) * h_af.massRaw) / ‖y‖ = _
+        ring
+      have hw_half : (1 / 2 : ℝ) ≤ P.w t := (P.w_bounds t).1
+      have hw_pos : 0 < P.w t := lt_of_lt_of_le (by norm_num) hw_half
+      have hexp_cancel : Real.exp (-t) * Real.exp t = 1 := by
+        rw [← Real.exp_add, neg_add_cancel, Real.exp_zero]
+      have hdiff_id : (@seedG_num P t) - (2 * afMassSeed / ‖y‖) =
+          (P.w t - 1) ^ 2 / P.w t + Real.exp (-t) * (Real.exp t * (1 - P.w t) - h_af.massRaw) := by
+        rw [hmass_rel]
+        change ((P.w t)⁻¹ - 1) - Real.exp (-t) * h_af.massRaw = _
+        calc ((P.w t)⁻¹ - 1) - Real.exp (-t) * h_af.massRaw
+            = (P.w t - 1) ^ 2 / P.w t + (1 - P.w t) - Real.exp (-t) * h_af.massRaw := by
+                field_simp [ne_of_gt hw_pos]; ring
+          _ = (P.w t - 1) ^ 2 / P.w t + (Real.exp (-t) * Real.exp t) * (1 - P.w t) -
+                Real.exp (-t) * h_af.massRaw := by rw [hexp_cancel, one_mul]
+          _ = (P.w t - 1) ^ 2 / P.w t +
+                Real.exp (-t) * (Real.exp t * (1 - P.w t) - h_af.massRaw) := by ring
+      obtain ⟨hM_b, hW_b, _, _, _, _⟩ := h_af.decay t (by linarith)
+      have hp1 : |(P.w t - 1) ^ 2 / P.w t| ≤ 2 * P.C_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t) := by
+        rw [abs_div, abs_of_nonneg (sq_nonneg _), abs_of_pos hw_pos, div_le_iff₀ hw_pos]
+        have hsq : (P.w t - 1) ^ 2 ≤ P.C_ode ^ 2 * Real.exp (-2 * t) := by
+          rw [← sq_abs]
+          calc |P.w t - 1| ^ 2 ≤ (P.C_ode * Real.exp (-t)) ^ 2 :=
+                pow_le_pow_left₀ (abs_nonneg _) hW_b 2
+            _ = P.C_ode ^ 2 * (Real.exp (-t)) ^ 2 := by ring
+            _ = P.C_ode ^ 2 * Real.exp (-2 * t) := by
+                rw [← Real.exp_nat_mul]; congr 2; push_cast; ring
+        have hexp_le : Real.exp (-2 * t) ≤ Real.exp (-(26 / 25 : ℝ) * t) :=
+          Real.exp_le_exp.mpr (by linarith)
+        have hsq' : (P.w t - 1) ^ 2 ≤ P.C_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t) :=
+          hsq.trans (mul_le_mul_of_nonneg_left hexp_le (sq_nonneg _))
+        nlinarith
+      have hp2 : |Real.exp (-t) * (Real.exp t * (1 - P.w t) - h_af.massRaw)| ≤
+          P.C_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t) := by
+        rw [abs_mul, abs_of_pos (Real.exp_pos _)]
+        calc Real.exp (-t) * |Real.exp t * (1 - P.w t) - h_af.massRaw|
+            ≤ Real.exp (-t) * (P.C_ode * Real.exp (-(1 / 25 : ℝ) * t)) :=
+              mul_le_mul_of_nonneg_left hM_b (le_of_lt (Real.exp_pos _))
+          _ = P.C_ode * (Real.exp (-t) * Real.exp (-(1 / 25 : ℝ) * t)) := by ring
+          _ = P.C_ode * Real.exp (-(26 / 25 : ℝ) * t) := by
+              rw [← Real.exp_add]; congr 2; ring
+          _ ≤ P.C_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t) :=
+              mul_le_mul_of_nonneg_right (by nlinarith) (le_of_lt (Real.exp_pos _))
+      have hrad_err : |(@seedG_num P t) - (2 * afMassSeed / ‖y‖)| ≤
+          3 * P.C_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t) := by
+        rw [hdiff_id]
+        exact (abs_add_le _ _).trans (by linarith)
+      have hexp_rpow : Real.exp (-(26 / 25 : ℝ) * t) ≤ 5 * ‖y‖ ^ (-(26 / 25 : ℝ)) := by
+        have hmul : -(26 / 25 : ℝ) * t = (-t) * (26 / 25 : ℝ) := by ring
+        rw [hmul, Real.exp_mul, hexp_nt, div_eq_mul_inv,
+            Real.mul_rpow (by norm_num) (inv_nonneg.mpr (le_of_lt hr_pos)),
+            Real.inv_rpow (le_of_lt hr_pos), ← Real.rpow_neg (le_of_lt hr_pos)]
+        have hc_le : (21 / 10 : ℝ) ^ (26 / 25 : ℝ) ≤ 5 := by
+          calc (21 / 10 : ℝ) ^ (26 / 25 : ℝ)
+              ≤ (21 / 10 : ℝ) ^ (2 : ℝ) :=
+                Real.rpow_le_rpow_of_exponent_le (by norm_num) (by norm_num)
+            _ = (21 / 10 : ℝ) ^ 2 := Real.rpow_two _
+            _ ≤ 5 := by norm_num
+        exact mul_le_mul_of_nonneg_right hc_le (Real.rpow_nonneg (le_of_lt hr_pos) _)
+      have hfactor : ((seedDecayOfAfProfile P h_af).gSeed y - euclidMetric3 y) i j -
+          (2 * afMassSeed / ‖y‖) * (y i * y j / ‖y‖ ^ 2) =
+          ((@seedG_num P t) - (2 * afMassSeed / ‖y‖)) * (y i * y j / ‖y‖ ^ 2) := by
+        rw [hg_form]; ring
+      rw [hfactor, abs_mul]
+      calc |(@seedG_num P t) - (2 * afMassSeed / ‖y‖)| * |y i * y j / ‖y‖ ^ 2|
+          ≤ (3 * P.C_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t)) * 1 :=
+            mul_le_mul hrad_err hy_unit (abs_nonneg _) (by positivity)
+        _ = 3 * P.C_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t) := mul_one _
+        _ ≤ 3 * P.C_ode ^ 2 * (5 * ‖y‖ ^ (-(26 / 25 : ℝ))) :=
+            mul_le_mul_of_nonneg_left hexp_rpow (by positivity)
+        _ = (15 * P.C_ode ^ 2) * ‖y‖ ^ (-(26 / 25 : ℝ)) := by ring
+        _ ≤ C_seed * ‖y‖ ^ (-(26 / 25 : ℝ)) := by
+            refine mul_le_mul_of_nonneg_right ?_ (Real.rpow_nonneg (le_of_lt hr_pos) _)
+            change 15 * P.C_ode ^ 2 ≤ 300000000 * P.C_ode ^ 2 + 500 * afMassSeed
+            nlinarith
+  · obtain ⟨h1, h2, h3, h4, h5⟩ := profile_sharp_3d_decay P h_af y i j
+    exact ⟨h1.trans hC_ge, fun d => (h2 d).trans hC_ge,
+      fun d1 d2 => (h3 d1 d2).trans hC_ge, h4.trans hC_ge,
+      fun d => (h5 d).trans hC_ge⟩
 
 /-- Strictly positive Schwarzschild monopole / ADM mass coefficient `afMassSeed > 0`, exterior
 `O(‖y‖^{-26/25})` value convergence and `O(‖y‖^{-51/25})` first-derivative convergence of
 `afVacuumSeed.gSeed - euclidMetric3` to the radial Schwarzschild tensor
-`(2 afMassSeed / ‖y‖) (y_i y_j / ‖y‖²)` on `{‖y‖ ≥ 1}`, and global polynomial decay of
-`afVacuumSeed.gSeed - euclidMetric3` (`O((1 + ‖y‖)^{-1 - m})`, `m ≤ 2`) and `afVacuumSeed.kSeed`
-(`O((1 + ‖y‖)^{-38/25 - m})`, `m ≤ 1`) on all of `ℝ³`. -/
+`(2 afMassSeed / ‖y‖) (y_i y_j / ‖y‖²)` on `{‖y‖ ≥ 1}`, and global polynomial decay on `ℝ³`. -/
 theorem exists_afVacuumSeed_asymptotics :
     ∃ (afMassSeed C_seed : ℝ),
       0 < afMassSeed ∧ 1 ≤ C_seed ∧
@@ -3857,163 +4155,8 @@ theorem exists_afVacuumSeed_asymptotics :
         (1 + ‖y‖) ^ (38 / 25 : ℝ) * |afVacuumSeed.kSeed y i j| ≤ C_seed ∧
         (∀ d : Fin 3,
           (1 + ‖y‖) ^ (63 / 25 : ℝ) *
-            |pderiv3 d (fun z => afVacuumSeed.kSeed z i j) y| ≤ C_seed)) := by
-  let afMassSeed : ℝ := (21 / 20 : ℝ) * afMassRaw
-  have hm_pos : 0 < afMassSeed := by
-    dsimp only [afMassSeed]; exact mul_pos (by norm_num) afC_ode_spec.1
-  have hC1 : (1 : ℝ) ≤ afC_ode := afC_ode_spec.2.1
-  let C_seed : ℝ := 300000000 * afC_ode ^ 2 + 500 * afMassSeed
-  have hC_ge : 7000000 * afC_ode ^ 2 ≤ C_seed := by
-    change 7000000 * afC_ode ^ 2 ≤ 300000000 * afC_ode ^ 2 + 500 * afMassSeed
-    nlinarith
-  refine ⟨afMassSeed, C_seed, hm_pos,
-    by change (1 : ℝ) ≤ 300000000 * afC_ode ^ 2 + 500 * afMassSeed; nlinarith,
-    fun y i j hy1 => ?_, afVacuumSeed_dschw_bound, fun y i j => ?_⟩
-  · have hr_pos : 0 < ‖y‖ := lt_of_lt_of_le zero_lt_one hy1
-    have hy_unit : |y i * y j / ‖y‖ ^ 2| ≤ 1 := by
-      rw [abs_div, abs_mul, abs_of_pos (sq_pos_of_pos hr_pos),
-          div_le_one (sq_pos_of_pos hr_pos), sq]
-      have hi : |y i| ≤ ‖y‖ := by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le y i
-      have hj : |y j| ≤ ‖y‖ := by simpa [Real.norm_eq_abs] using PiLp.norm_apply_le y j
-      exact mul_le_mul hi hj (abs_nonneg _) (le_of_lt hr_pos)
-    rcases lt_or_ge ‖y‖ 3 with hlt3 | hge3
-    · have hg_b := (af_sharp_3d_decay y i j).1
-      have h1r_ge1 : (1 : ℝ) ≤ 1 + ‖y‖ := by linarith
-      have hg_abs : |(afVacuumSeed.gSeed y - euclidMetric3 y) i j| ≤ 7000000 * afC_ode ^ 2 := by
-        nlinarith [abs_nonneg ((afVacuumSeed.gSeed y - euclidMetric3 y) i j)]
-      have hschw_abs : |(2 * afMassSeed / ‖y‖) * (y i * y j / ‖y‖ ^ 2)| ≤ 2 * afMassSeed := by
-        rw [abs_mul, abs_div, abs_of_pos (by positivity : 0 < 2 * afMassSeed), abs_of_pos hr_pos]
-        have hdiv : 2 * afMassSeed / ‖y‖ ≤ 2 * afMassSeed :=
-          div_le_self (by positivity) hy1
-        calc (2 * afMassSeed / ‖y‖) * |y i * y j / ‖y‖ ^ 2|
-            ≤ (2 * afMassSeed) * 1 := mul_le_mul hdiv hy_unit (abs_nonneg _) (by positivity)
-          _ = 2 * afMassSeed := mul_one _
-      have hrpow_ge : (1 / 9 : ℝ) ≤ ‖y‖ ^ (-(26 / 25 : ℝ)) := by
-        rw [Real.rpow_neg (le_of_lt hr_pos)]
-        have hpow_le : ‖y‖ ^ (26 / 25 : ℝ) ≤ 9 := by
-          calc ‖y‖ ^ (26 / 25 : ℝ)
-              ≤ ‖y‖ ^ (2 : ℝ) := Real.rpow_le_rpow_of_exponent_le hy1 (by norm_num)
-            _ = ‖y‖ ^ 2 := Real.rpow_two _
-            _ ≤ 3 ^ 2 := pow_le_pow_left₀ (le_of_lt hr_pos) (le_of_lt hlt3) 2
-            _ = 9 := by norm_num
-        have hpow_pos : 0 < ‖y‖ ^ (26 / 25 : ℝ) := Real.rpow_pos_of_pos hr_pos _
-        rw [one_div]
-        exact inv_anti₀ hpow_pos hpow_le
-      have htri := abs_sub ((afVacuumSeed.gSeed y - euclidMetric3 y) i j)
-        ((2 * afMassSeed / ‖y‖) * (y i * y j / ‖y‖ ^ 2))
-      have hsum : |(afVacuumSeed.gSeed y - euclidMetric3 y) i j -
-          (2 * afMassSeed / ‖y‖) * (y i * y j / ‖y‖ ^ 2)| ≤
-          7000000 * afC_ode ^ 2 + 2 * afMassSeed := by linarith
-      have h9 : 7000000 * afC_ode ^ 2 + 2 * afMassSeed ≤ C_seed * (1 / 9 : ℝ) := by
-        change 7000000 * afC_ode ^ 2 + 2 * afMassSeed ≤
-          (300000000 * afC_ode ^ 2 + 500 * afMassSeed) * (1 / 9 : ℝ)
-        nlinarith
-      have hC_nn : 0 ≤ C_seed := by
-        change 0 ≤ 300000000 * afC_ode ^ 2 + 500 * afMassSeed; positivity
-      exact hsum.trans (h9.trans (mul_le_mul_of_nonneg_left hrpow_ge hC_nn))
-    · have h2_le : (2 : ℝ) ≤ ‖y‖ ^ 2 := by nlinarith
-      have hraw : afVacuumSeed.gSeed y = @gRaw afProfile y :=
-        (@gRaw_eq_gSeedField afProfile y h2_le).symm
-      have hg_form : (afVacuumSeed.gSeed y - euclidMetric3 y) i j =
-          (@seedG_num afProfile (tau3 y)) * (y i * y j / ‖y‖ ^ 2) := by
-        change afVacuumSeed.gSeed y i j - euclidMetric3 y i j = _
-        rw [hraw]
-        unfold gRaw euclidMetric3
-        simp only [Matrix.of_apply, Matrix.one_apply]
-        rw [@radSq3_eq_norm_sq afProfile y]
-        ring
-      set t : ℝ := tau3 y
-      have ht_nn : 0 ≤ t := by
-        change 0 ≤ (1 / 2 : ℝ) * Real.log (radSq3 y / (441 / 100 : ℝ))
-        have hdiv : (1 : ℝ) ≤ radSq3 y / (441 / 100 : ℝ) := by
-          rw [@radSq3_eq_norm_sq afProfile y]; nlinarith
-        have hlog := Real.log_nonneg hdiv
-        linarith
-      have hexp_nt : Real.exp (-t) = (21 / 10 : ℝ) / ‖y‖ := by
-        change Real.exp (-tauRaw (radSq3 y)) = _
-        rw [@radSq3_eq_norm_sq afProfile y]
-        exact exp_neg_tauRaw_eq hr_pos
-      have hmass_rel : 2 * afMassSeed / ‖y‖ = Real.exp (-t) * afMassRaw := by
-        rw [hexp_nt]
-        change 2 * ((21 / 20 : ℝ) * afMassRaw) / ‖y‖ = _
-        ring
-      have hw_half : (1 / 2 : ℝ) ≤ afW t := (afW_bounds t).1
-      have hw_pos : 0 < afW t := lt_of_lt_of_le (by norm_num) hw_half
-      have hexp_cancel : Real.exp (-t) * Real.exp t = 1 := by
-        rw [← Real.exp_add, neg_add_cancel, Real.exp_zero]
-      have hdiff_id : (@seedG_num afProfile t) - (2 * afMassSeed / ‖y‖) =
-          (afW t - 1) ^ 2 / afW t + Real.exp (-t) * (Real.exp t * (1 - afW t) - afMassRaw) := by
-        rw [hmass_rel]
-        change ((afW t)⁻¹ - 1) - Real.exp (-t) * afMassRaw = _
-        calc ((afW t)⁻¹ - 1) - Real.exp (-t) * afMassRaw
-            = (afW t - 1) ^ 2 / afW t + (1 - afW t) - Real.exp (-t) * afMassRaw := by
-                field_simp [ne_of_gt hw_pos]; ring
-          _ = (afW t - 1) ^ 2 / afW t + (Real.exp (-t) * Real.exp t) * (1 - afW t) -
-                Real.exp (-t) * afMassRaw := by rw [hexp_cancel, one_mul]
-          _ = (afW t - 1) ^ 2 / afW t +
-                Real.exp (-t) * (Real.exp t * (1 - afW t) - afMassRaw) := by ring
-      obtain ⟨hM_b, hW_b, _, _, _, _⟩ := afC_ode_spec.2.2.1 t (by linarith)
-      have hp1 : |(afW t - 1) ^ 2 / afW t| ≤ 2 * afC_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t) := by
-        rw [abs_div, abs_of_nonneg (sq_nonneg _), abs_of_pos hw_pos, div_le_iff₀ hw_pos]
-        have hsq : (afW t - 1) ^ 2 ≤ afC_ode ^ 2 * Real.exp (-2 * t) := by
-          rw [← sq_abs]
-          calc |afW t - 1| ^ 2 ≤ (afC_ode * Real.exp (-t)) ^ 2 :=
-                pow_le_pow_left₀ (abs_nonneg _) hW_b 2
-            _ = afC_ode ^ 2 * (Real.exp (-t)) ^ 2 := by ring
-            _ = afC_ode ^ 2 * Real.exp (-2 * t) := by
-                rw [← Real.exp_nat_mul]; congr 2; push_cast; ring
-        have hexp_le : Real.exp (-2 * t) ≤ Real.exp (-(26 / 25 : ℝ) * t) :=
-          Real.exp_le_exp.mpr (by linarith)
-        have hsq' : (afW t - 1) ^ 2 ≤ afC_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t) :=
-          hsq.trans (mul_le_mul_of_nonneg_left hexp_le (sq_nonneg _))
-        nlinarith
-      have hp2 : |Real.exp (-t) * (Real.exp t * (1 - afW t) - afMassRaw)| ≤
-          afC_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t) := by
-        rw [abs_mul, abs_of_pos (Real.exp_pos _)]
-        calc Real.exp (-t) * |Real.exp t * (1 - afW t) - afMassRaw|
-            ≤ Real.exp (-t) * (afC_ode * Real.exp (-(1 / 25 : ℝ) * t)) :=
-              mul_le_mul_of_nonneg_left hM_b (le_of_lt (Real.exp_pos _))
-          _ = afC_ode * (Real.exp (-t) * Real.exp (-(1 / 25 : ℝ) * t)) := by ring
-          _ = afC_ode * Real.exp (-(26 / 25 : ℝ) * t) := by
-              rw [← Real.exp_add]; congr 2; ring
-          _ ≤ afC_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t) :=
-              mul_le_mul_of_nonneg_right (by nlinarith) (le_of_lt (Real.exp_pos _))
-      have hrad_err : |(@seedG_num afProfile t) - (2 * afMassSeed / ‖y‖)| ≤
-          3 * afC_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t) := by
-        rw [hdiff_id]
-        exact (abs_add_le _ _).trans (by linarith)
-      have hexp_rpow : Real.exp (-(26 / 25 : ℝ) * t) ≤ 5 * ‖y‖ ^ (-(26 / 25 : ℝ)) := by
-        have hmul : -(26 / 25 : ℝ) * t = (-t) * (26 / 25 : ℝ) := by ring
-        rw [hmul, Real.exp_mul, hexp_nt, div_eq_mul_inv,
-            Real.mul_rpow (by norm_num) (inv_nonneg.mpr (le_of_lt hr_pos)),
-            Real.inv_rpow (le_of_lt hr_pos), ← Real.rpow_neg (le_of_lt hr_pos)]
-        have hc_le : (21 / 10 : ℝ) ^ (26 / 25 : ℝ) ≤ 5 := by
-          calc (21 / 10 : ℝ) ^ (26 / 25 : ℝ)
-              ≤ (21 / 10 : ℝ) ^ (2 : ℝ) :=
-                Real.rpow_le_rpow_of_exponent_le (by norm_num) (by norm_num)
-            _ = (21 / 10 : ℝ) ^ 2 := Real.rpow_two _
-            _ ≤ 5 := by norm_num
-        exact mul_le_mul_of_nonneg_right hc_le (Real.rpow_nonneg (le_of_lt hr_pos) _)
-      have hfactor : (afVacuumSeed.gSeed y - euclidMetric3 y) i j -
-          (2 * afMassSeed / ‖y‖) * (y i * y j / ‖y‖ ^ 2) =
-          ((@seedG_num afProfile t) - (2 * afMassSeed / ‖y‖)) * (y i * y j / ‖y‖ ^ 2) := by
-        rw [hg_form]; ring
-      rw [hfactor, abs_mul]
-      calc |(@seedG_num afProfile t) - (2 * afMassSeed / ‖y‖)| * |y i * y j / ‖y‖ ^ 2|
-          ≤ (3 * afC_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t)) * 1 :=
-            mul_le_mul hrad_err hy_unit (abs_nonneg _) (by positivity)
-        _ = 3 * afC_ode ^ 2 * Real.exp (-(26 / 25 : ℝ) * t) := mul_one _
-        _ ≤ 3 * afC_ode ^ 2 * (5 * ‖y‖ ^ (-(26 / 25 : ℝ))) :=
-            mul_le_mul_of_nonneg_left hexp_rpow (by positivity)
-        _ = (15 * afC_ode ^ 2) * ‖y‖ ^ (-(26 / 25 : ℝ)) := by ring
-        _ ≤ C_seed * ‖y‖ ^ (-(26 / 25 : ℝ)) := by
-            refine mul_le_mul_of_nonneg_right ?_ (Real.rpow_nonneg (le_of_lt hr_pos) _)
-            change 15 * afC_ode ^ 2 ≤ 300000000 * afC_ode ^ 2 + 500 * afMassSeed
-            nlinarith
-  · obtain ⟨h1, h2, h3, h4, h5⟩ := af_sharp_3d_decay y i j
-    exact ⟨h1.trans hC_ge, fun d => (h2 d).trans hC_ge,
-      fun d1 d2 => (h3 d1 d2).trans hC_ge, h4.trans hC_ge,
-      fun d => (h5 d).trans hC_ge⟩
+            |pderiv3 d (fun z => afVacuumSeed.kSeed z i j) y| ≤ C_seed)) :=
+  exists_seedDecayOfAfProfile_asymptotics afProfile afAsymptotics
 
 end
 

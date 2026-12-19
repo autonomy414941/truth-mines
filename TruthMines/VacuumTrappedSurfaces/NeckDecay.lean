@@ -25,11 +25,11 @@ namespace TruthMines.VacuumTrappedSurfaces
 
 /-! ### 1. Packaged 4D-lifted asymptotically flat 3D Einstein vacuum seed -/
 
-/-- A smooth globally defined 3D Einstein vacuum initial data set `(gSeed, kSeed)` on `ℝ³` agreeing
-with the constant flat-Kasner slice `(I_3, kasnerMat3)` on `{‖y‖ ≤ 21/10}`, equipped with a smooth
-`3 × 3` matrix-valued 4D lift `(G4, K4)` on `ℝ³ × ℝ` with `O(r^{-1/2 - m})` / `O(r^{-5/4 - m})`
-Cartesian derivative decay. -/
-structure SeedLift4 where
+/-- A smooth globally defined 3D Einstein vacuum initial data set `(gSeed, kSeed)` on `ℝ³`,
+equipped with a smooth `3 × 3` matrix-valued 4D lift `(G4, K4)` on `ℝ³ × ℝ` satisfying
+`O(r^{-1/2 - m})` / `O(r^{-5/4 - m})` Cartesian derivative decay (without prescribing the specific
+core tensor inside `{‖y‖ ≤ 21/10}`). -/
+structure SeedDecay4 where
   gSeed : Sym2Field3
   kSeed : Sym2Field3
   G4 : Vec4 → Matrix (Fin 3) (Fin 3) ℝ
@@ -39,8 +39,6 @@ structure SeedLift4 where
   vac : SatisfiesVacuumConstraints3 gSeed kSeed Set.univ
   g_smooth : ∀ i j : Fin 3, ContDiff ℝ (⊤ : ℕ∞) (fun y : Vec3 => gSeed y i j)
   k_smooth : ∀ i j : Fin 3, ContDiff ℝ (⊤ : ℕ∞) (fun y : Vec3 => kSeed y i j)
-  core_g : ∀ y : Vec3, ‖y‖ ≤ (21 / 10 : ℝ) → gSeed y = 1
-  core_k : ∀ y : Vec3, ‖y‖ ≤ (21 / 10 : ℝ) → kSeed y = kasnerMat3
   G4_slice : ∀ y : Vec3, G4 (y, 0) = gSeed y
   K4_slice : ∀ y : Vec3, K4 (y, 0) = kSeed y
   G4_smooth : ∀ i j : Fin 3, ContDiff ℝ 2 (fun p : Vec4 => G4 p i j)
@@ -59,6 +57,16 @@ structure SeedLift4 where
   K4_decay1 : ∀ i j : Fin 3, ∀ d : Dir4, ∀ Y : Vec4,
     Real.sqrt (Real.sqrt (1 + rad4 Y)) * (1 + rad4 Y) ^ 2 *
       |pderiv4 d (fun Z => K4 Z i j) Y| ≤ C
+
+/-- A smooth globally defined 3D Einstein vacuum initial data set `(gSeed, kSeed)` on `ℝ³` agreeing
+with the constant flat-Kasner slice `(I_3, kasnerMat3)` on `{‖y‖ ≤ 21/10}`, equipped with a smooth
+`3 × 3` matrix-valued 4D lift `(G4, K4)` on `ℝ³ × ℝ` with `O(r^{-1/2 - m})` / `O(r^{-5/4 - m})`
+Cartesian derivative decay. -/
+structure SeedLift4 extends SeedDecay4 where
+  core_g : ∀ y : Vec3, ‖y‖ ≤ (21 / 10 : ℝ) → gSeed y = 1
+  core_k : ∀ y : Vec3, ‖y‖ ≤ (21 / 10 : ℝ) → kSeed y = kasnerMat3
+
+instance : Coe SeedLift4 SeedDecay4 := ⟨SeedLift4.toSeedDecay4⟩
 
 /-! ### 2. First, second, and third derivatives of `neckScale n` on `(0, ∞)` -/
 
@@ -1915,11 +1923,11 @@ private lemma K_tot_mul_lambdaCore_sq_le (n : ℕ) :
 
 /-- Elementary metric perturbation 4D lift component
 `FG2_term S n i j a b (p) = χ₄(p) (J4_n(p)_{ai} (G4(Y4_n p)_{ab} - δ_{ab}) J4_n(p)_{bj})`. -/
-private def FG2_term (S : SeedLift4) (n : ℕ) (i j a b : Fin 3) (p : Vec4) : ℝ :=
+private def FG2_term (S : SeedDecay4) (n : ℕ) (i j a b : Fin 3) (p : Vec4) : ℝ :=
   cutoff4 p *
     ((J4 n p a i * (S.G4 (Y4 n p) a b - (1 : Matrix (Fin 3) (Fin 3) ℝ) a b)) * J4 n p b j)
 
-private lemma contDiff_FG2_term (S : SeedLift4) (n : ℕ) (i j a b : Fin 3) :
+private lemma contDiff_FG2_term (S : SeedDecay4) (n : ℕ) (i j a b : Fin 3) :
     ContDiff ℝ 2 (FG2_term S n i j a b) := by
   unfold FG2_term
   have hH : ContDiff ℝ 2 (fun p : Vec4 =>
@@ -1928,14 +1936,14 @@ private lemma contDiff_FG2_term (S : SeedLift4) (n : ℕ) (i j a b : Fin 3) :
   exact (contDiff_cutoff4 (n := 2)).mul
     (((contDiff_J4 n a i).mul hH).mul (contDiff_J4 n b j))
 
-private lemma FG2_term_supp (S : SeedLift4) (n : ℕ) (i j a b : Fin 3) :
+private lemma FG2_term_supp (S : SeedDecay4) (n : ℕ) (i j a b : Fin 3) :
     ∀ p : Vec4, (7 / 4 : ℝ) ≤ ‖p.1‖ ∨ (7 / 4 : ℝ) ≤ |p.2| →
       FG2_term S n i j a b p = 0 := by
   intro p hp
   unfold FG2_term
   rw [cutoff4_eq_zero_outside hp, zero_mul]
 
-private lemma FG2_term_core_derivs (S : SeedLift4) {n : ℕ} (hn : 1 ≤ n)
+private lemma FG2_term_core_derivs (S : SeedDecay4) {n : ℕ} (hn : 1 ≤ n)
     (i j a b : Fin 3) {p : Vec4} (hp : rad4 p < r1Neck n) :
     |FG2_term S n i j a b p| ≤
         (lambdaCore n) ^ 2 *
@@ -2042,7 +2050,7 @@ private lemma FG2_term_core_derivs (S : SeedLift4) {n : ℕ} (hn : 1 ≤ n)
       _ = (lambdaCore n) ^ 2 * (muNeck n) ^ 2 *
             |pderiv4 d2 (pderiv4 d1 H) (muNeck n • p)| := by ring
 
-private lemma FG2_term_core0_bound (S : SeedLift4) {n : ℕ} (hn : 1 ≤ n)
+private lemma FG2_term_core0_bound (S : SeedDecay4) {n : ℕ} (hn : 1 ≤ n)
     (i j a b : Fin 3) {p : Vec4} (hp : rad4 p < r0Neck n) :
     lift4Energy2 (FG2_term S n i j a b) p ≤
       25 * (S.C * (lambdaCore n) ^ 2 * (muNeck n) ^ 2) ^ 2 := by
@@ -2094,7 +2102,7 @@ private lemma FG2_term_core0_bound (S : SeedLift4) {n : ℕ} (hn : 1 ≤ n)
       _ = S.C * (lambdaCore n) ^ 2 * (muNeck n) ^ 2 := by ring
   exact lift4Energy2_le_of_uniform h0' h1' h2'
 
-private lemma FG2_term_coreII_shell_bound (S : SeedLift4) {n : ℕ} (hn : 1 ≤ n)
+private lemma FG2_term_coreII_shell_bound (S : SeedDecay4) {n : ℕ} (hn : 1 ≤ n)
     (i j a b : Fin 3) {k : ℕ} (hk4 : k < 4 * n) {p : Vec4}
     (hlo : (2 : ℝ) ^ k * r0Neck n ≤ rad4 p)
     (hhi : rad4 p < (2 : ℝ) ^ (k + 1) * r0Neck n) :
@@ -2200,7 +2208,7 @@ private lemma FG2_term_coreII_shell_bound (S : SeedLift4) {n : ℕ} (hn : 1 ≤ 
         have hne : (2 : ℝ) ^ k * r0Neck n ≠ 0 := ne_of_gt hRk_pos
         field_simp [hne]
 
-private lemma FG2_term_neckOuter_pointwise_bound (S : SeedLift4) (n : ℕ)
+private lemma FG2_term_neckOuter_pointwise_bound (S : SeedDecay4) (n : ℕ)
     (i j a b : Fin 3) {p : Vec4} (hr1 : r1Neck n ≤ rad4 p) (hp4 : rad4 p ≤ 4) :
     lift4Energy2 (FG2_term S n i j a b) p ≤
       6400 * (368640 * tauDerivBound * jyDerivConst ^ 4 * S.C * lambdaCore n) ^ 2 /
@@ -2308,7 +2316,7 @@ private lemma FG2_term_neckOuter_pointwise_bound (S : SeedLift4) (n : ℕ)
 /-- **Lemma B (`FG2_term` integral decay)**:
 each metric perturbation term `FG2_term S n i j a b` satisfies
 `∫ lift4Energy2 (FG2_term S n i j a b) ≤ C_G2(S) * lambdaCore n` for all `n ≥ 1`. -/
-private lemma integral_lift4Energy2_FG2_term_le (S : SeedLift4) {n : ℕ} (hn : 1 ≤ n)
+private lemma integral_lift4Energy2_FG2_term_le (S : SeedDecay4) {n : ℕ} (hn : 1 ≤ n)
     (i j a b : Fin 3) :
     (∫ p : Vec4, lift4Energy2 (FG2_term S n i j a b) p) ≤
       unitBoxVol4 *
@@ -2409,10 +2417,10 @@ private lemma integral_lift4Energy2_FG2_term_le (S : SeedLift4) {n : ℕ} (hn : 
 
 /-- Elementary extrinsic-curvature 4D lift component
 `FK_term S n i j a b (p) = χ₄(p) (λ_n J4_n(p)_{ai} K4(Y4_n p)_{ab} J4_n(p)_{bj})`. -/
-private def FK_term (S : SeedLift4) (n : ℕ) (i j a b : Fin 3) (p : Vec4) : ℝ :=
+private def FK_term (S : SeedDecay4) (n : ℕ) (i j a b : Fin 3) (p : Vec4) : ℝ :=
   cutoff4 p * ((J4 n p a i * (lamNeck n * S.K4 (Y4 n p) a b)) * J4 n p b j)
 
-private lemma contDiff_FK_term (S : SeedLift4) (n : ℕ) (i j a b : Fin 3) :
+private lemma contDiff_FK_term (S : SeedDecay4) (n : ℕ) (i j a b : Fin 3) :
     ContDiff ℝ 1 (FK_term S n i j a b) := by
   unfold FK_term
   have hY1 : ContDiff ℝ 1 (Y4 n) := (contDiff_Y4 n).of_le one_le_two
@@ -2421,14 +2429,14 @@ private lemma contDiff_FK_term (S : SeedLift4) (n : ℕ) (i j a b : Fin 3) :
   exact (contDiff_cutoff4 (n := 1)).mul
     ((hJ1_i.mul (contDiff_const.mul ((S.K4_smooth a b).comp hY1))).mul hJ1_j)
 
-private lemma FK_term_supp (S : SeedLift4) (n : ℕ) (i j a b : Fin 3) :
+private lemma FK_term_supp (S : SeedDecay4) (n : ℕ) (i j a b : Fin 3) :
     ∀ p : Vec4, (7 / 4 : ℝ) ≤ ‖p.1‖ ∨ (7 / 4 : ℝ) ≤ |p.2| →
       FK_term S n i j a b p = 0 := by
   intro p hp
   unfold FK_term
   rw [cutoff4_eq_zero_outside hp, zero_mul]
 
-private lemma FK_term_core_derivs (S : SeedLift4) {n : ℕ} (hn : 1 ≤ n)
+private lemma FK_term_core_derivs (S : SeedDecay4) {n : ℕ} (hn : 1 ≤ n)
     (i j a b : Fin 3) {p : Vec4} (hp : rad4 p < r1Neck n) :
     |FK_term S n i j a b p| ≤
         muNeck n * lambdaCore n * |S.K4 (muNeck n • p) a b| ∧
@@ -2483,7 +2491,7 @@ private lemma FK_term_core_derivs (S : SeedLift4) {n : ℕ} (hn : 1 ≤ n)
           mul_le_mul_of_nonneg_right hcK_le (by positivity)
       _ = (muNeck n) ^ 2 * lambdaCore n * |pderiv4 d Kfn (muNeck n • p)| := by ring
 
-private lemma FK_term_core0_bound (S : SeedLift4) {n : ℕ} (hn : 1 ≤ n)
+private lemma FK_term_core0_bound (S : SeedDecay4) {n : ℕ} (hn : 1 ≤ n)
     (i j a b : Fin 3) {p : Vec4} (hp : rad4 p < r0Neck n) :
     lift4Energy1 (FK_term S n i j a b) p ≤
       5 * (S.C * lambdaCore n * (muNeck n) ^ 2) ^ 2 := by
@@ -2525,7 +2533,7 @@ private lemma FK_term_core0_bound (S : SeedLift4) {n : ℕ} (hn : 1 ≤ n)
       _ = S.C * lambdaCore n * (muNeck n) ^ 2 := by ring
   exact lift4Energy1_le_of_uniform h0' h1'
 
-private lemma FK_term_coreII_shell_bound (S : SeedLift4) {n : ℕ} (hn : 1 ≤ n)
+private lemma FK_term_coreII_shell_bound (S : SeedDecay4) {n : ℕ} (hn : 1 ≤ n)
     (i j a b : Fin 3) {k : ℕ} (hk4 : k < 4 * n) {p : Vec4}
     (hlo : (2 : ℝ) ^ k * r0Neck n ≤ rad4 p)
     (hhi : rad4 p < (2 : ℝ) ^ (k + 1) * r0Neck n) :
@@ -2609,7 +2617,7 @@ private lemma FK_term_coreII_shell_bound (S : SeedLift4) {n : ℕ} (hn : 1 ≤ n
         have hne : (2 : ℝ) ^ k * r0Neck n ≠ 0 := ne_of_gt hRk_pos
         field_simp [hne]
 
-private lemma FK_term_neckOuter_pointwise_bound (S : SeedLift4) (n : ℕ)
+private lemma FK_term_neckOuter_pointwise_bound (S : SeedDecay4) (n : ℕ)
     (i j a b : Fin 3) {p : Vec4} (hr1 : r1Neck n ≤ rad4 p) (hp4 : rad4 p ≤ 4) :
     lift4Energy1 (FK_term S n i j a b) p ≤
       5 * (24 * tauDerivBound * jyDerivConst ^ 3 * S.C * lambdaCore n) ^ 2 /
@@ -2883,7 +2891,7 @@ private lemma FK_term_neckOuter_pointwise_bound (S : SeedLift4) (n : ℕ)
 /-- **Lemma C (`FK_term` integral decay)**:
 each extrinsic curvature term `FK_term S n i j a b` satisfies
 `∫ lift4Energy1 (FK_term S n i j a b) ≤ C_K(S) * lambdaCore n` for all `n ≥ 1`. -/
-private lemma integral_lift4Energy1_FK_term_le (S : SeedLift4) {n : ℕ} (hn : 1 ≤ n)
+private lemma integral_lift4Energy1_FK_term_le (S : SeedDecay4) {n : ℕ} (hn : 1 ≤ n)
     (i j a b : Fin 3) :
     (∫ p : Vec4, lift4Energy1 (FK_term S n i j a b) p) ≤
       unitBoxVol4 *
@@ -2985,19 +2993,19 @@ private lemma integral_lift4Energy1_FK_term_le (S : SeedLift4) {n : ℕ} (hn : 1
 
 /-! ### 6. Full 4D-lifted slice assembly and `H^{3/2}(B(0, 1)) × H^{1/2}(B(0, 1))` compression -/
 
-private def FG_lift (S : SeedLift4) (n : ℕ) (i j : Fin 3) (p : Vec4) : ℝ :=
+private def FG_lift (S : SeedDecay4) (n : ℕ) (i j : Fin 3) (p : Vec4) : ℝ :=
   (∑ a : Fin 3, FG1_term n i j a p) +
     ∑ ab : Fin 3 × Fin 3, FG2_term S n i j ab.1 ab.2 p
 
-private def FK_lift (S : SeedLift4) (n : ℕ) (i j : Fin 3) (p : Vec4) : ℝ :=
+private def FK_lift (S : SeedDecay4) (n : ℕ) (i j : Fin 3) (p : Vec4) : ℝ :=
   ∑ ab : Fin 3 × Fin 3, FK_term S n i j ab.1 ab.2 p
 
-private lemma contDiff_FG_lift (S : SeedLift4) (n : ℕ) (i j : Fin 3) :
+private lemma contDiff_FG_lift (S : SeedDecay4) (n : ℕ) (i j : Fin 3) :
     ContDiff ℝ 2 (FG_lift S n i j) :=
   (ContDiff.sum fun a _ => contDiff_FG1_term n i j a).add
     (ContDiff.sum fun ab _ => contDiff_FG2_term S n i j ab.1 ab.2)
 
-private lemma FG_lift_supp (S : SeedLift4) (n : ℕ) (i j : Fin 3) :
+private lemma FG_lift_supp (S : SeedDecay4) (n : ℕ) (i j : Fin 3) :
     ∀ p : Vec4, (7 / 4 : ℝ) ≤ ‖p.1‖ ∨ (7 / 4 : ℝ) ≤ |p.2| → FG_lift S n i j p = 0 := by
   intro p hp
   unfold FG_lift
@@ -3005,11 +3013,11 @@ private lemma FG_lift_supp (S : SeedLift4) (n : ℕ) (i j : Fin 3) :
       Finset.sum_eq_zero (fun ab _ => FG2_term_supp S n i j ab.1 ab.2 p hp),
       add_zero]
 
-private lemma contDiff_FK_lift (S : SeedLift4) (n : ℕ) (i j : Fin 3) :
+private lemma contDiff_FK_lift (S : SeedDecay4) (n : ℕ) (i j : Fin 3) :
     ContDiff ℝ 1 (FK_lift S n i j) :=
   ContDiff.sum fun ab _ => contDiff_FK_term S n i j ab.1 ab.2
 
-private lemma FK_lift_supp (S : SeedLift4) (n : ℕ) (i j : Fin 3) :
+private lemma FK_lift_supp (S : SeedDecay4) (n : ℕ) (i j : Fin 3) :
     ∀ p : Vec4, (7 / 4 : ℝ) ≤ ‖p.1‖ ∨ (7 / 4 : ℝ) ≤ |p.2| → FK_lift S n i j p = 0 := by
   intro p hp
   unfold FK_lift
@@ -3028,7 +3036,7 @@ private lemma jacobianMat3_neckDiffeo3_eq_J4_slice (n : ℕ) (x : Vec3) (a b : F
   unfold J4 radSq4 coord4
   simp
 
-private lemma FG_lift_eqOn_unitBall3 (S : SeedLift4) (n : ℕ) (i j : Fin 3) :
+private lemma FG_lift_eqOn_unitBall3 (S : SeedDecay4) (n : ℕ) (i j : Fin 3) :
     Set.EqOn (fun x : Vec3 => FG_lift S n i j (x, 0))
       (fun x : Vec3 => (gNeck n S.gSeed - euclidMetric3) x i j)
       (Metric.ball (0 : Vec3) 1) := by
@@ -3059,7 +3067,7 @@ private lemma FG_lift_eqOn_unitBall3 (S : SeedLift4) (n : ℕ) (i j : Fin 3) :
   simp only [Fin.sum_univ_three]
   fin_cases i <;> fin_cases j <;> simp <;> ring
 
-private lemma FK_lift_eqOn_unitBall3 (S : SeedLift4) (n : ℕ) (i j : Fin 3) :
+private lemma FK_lift_eqOn_unitBall3 (S : SeedDecay4) (n : ℕ) (i j : Fin 3) :
     Set.EqOn (fun x : Vec3 => FK_lift S n i j (x, 0))
       (fun x : Vec3 => kNeck n S.kSeed x i j)
       (Metric.ball (0 : Vec3) 1) := by
@@ -3078,30 +3086,30 @@ private lemma FK_lift_eqOn_unitBall3 (S : SeedLift4) (n : ℕ) (i j : Fin 3) :
   refine Finset.sum_congr rfl fun b _ => ?_
   field_simp [hL_ne]
 
-private def CG_seed (S : SeedLift4) : ℝ :=
+private def CG_seed (S : SeedDecay4) : ℝ :=
   18 * (unitBoxVol4 * (1 + 400 * (4 * jyDerivConst ^ 2 + 1) ^ 2)) +
     162 *
       (unitBoxVol4 *
         (25 * S.C ^ 2 +
           8 * (102400 * (368640 * tauDerivBound * jyDerivConst ^ 4 * S.C) ^ 2)))
 
-private def CK_seed (S : SeedLift4) : ℝ :=
+private def CK_seed (S : SeedDecay4) : ℝ :=
   81 *
     (unitBoxVol4 *
       (5 * S.C ^ 2 +
         8 * (80 * (24 * tauDerivBound * jyDerivConst ^ 3 * S.C) ^ 2)))
 
-private lemma CG_seed_nonneg (S : SeedLift4) : 0 ≤ CG_seed S := by
+private lemma CG_seed_nonneg (S : SeedDecay4) : 0 ≤ CG_seed S := by
   unfold CG_seed
   have := unitBoxVol4_nonneg
   positivity
 
-private lemma CK_seed_nonneg (S : SeedLift4) : 0 ≤ CK_seed S := by
+private lemma CK_seed_nonneg (S : SeedDecay4) : 0 ≤ CK_seed S := by
   unfold CK_seed
   have := unitBoxVol4_nonneg
   positivity
 
-private lemma integral_lift4Energy2_FG_lift_le (S : SeedLift4) {n : ℕ} (hn : 1 ≤ n)
+private lemma integral_lift4Energy2_FG_lift_le (S : SeedDecay4) {n : ℕ} (hn : 1 ≤ n)
     (i j : Fin 3) :
     (∫ p : Vec4, lift4Energy2 (FG_lift S n i j) p) ≤ CG_seed S * lambdaCore n := by
   let U1 : Vec4 → ℝ := fun p => ∑ a : Fin 3, FG1_term n i j a p
@@ -3171,7 +3179,7 @@ private lemma integral_lift4Energy2_FG_lift_le (S : SeedLift4) {n : ℕ} (hn : 1
   dsimp only [B1, B2] at hsum1 hsum2
   linarith
 
-private lemma integral_lift4Energy1_FK_lift_le (S : SeedLift4) {n : ℕ} (hn : 1 ≤ n)
+private lemma integral_lift4Energy1_FK_lift_le (S : SeedDecay4) {n : ℕ} (hn : 1 ≤ n)
     (i j : Fin 3) :
     (∫ p : Vec4, lift4Energy1 (FK_lift S n i j) p) ≤ CK_seed S * lambdaCore n := by
   have hFK_int : Integrable (lift4Energy1 (FK_lift S n i j)) volume :=
@@ -3238,7 +3246,7 @@ private lemma contDiff_infty_jacobianMat3_neckDiffeo3 (n : ℕ) (a b : Fin 3) :
     ((hA.mul contDiff_const).add
       (((contDiff_const.mul hdA).mul (coordCLM3 a).contDiff).mul (coordCLM3 b).contDiff))
 
-lemma contDiff_infty_gNeck_entry (S : SeedLift4) (n : ℕ) (i j : Fin 3) :
+lemma contDiff_infty_gNeck_entry (S : SeedDecay4) (n : ℕ) (i j : Fin 3) :
     ContDiff ℝ (⊤ : ℕ∞) (fun x : Vec3 => gNeck n S.gSeed x i j) := by
   have hfn : (fun x : Vec3 => gNeck n S.gSeed x i j) =
       fun x : Vec3 => (((lamNeck n)⁻¹) ^ 2) *
@@ -3256,7 +3264,7 @@ lemma contDiff_infty_gNeck_entry (S : SeedLift4) (n : ℕ) (i j : Fin 3) :
         ((S.g_smooth a b).comp (contDiff_neckDiffeo3 n))).mul
         (contDiff_infty_jacobianMat3_neckDiffeo3 n b j))
 
-lemma contDiff_infty_kNeck_entry (S : SeedLift4) (n : ℕ) (i j : Fin 3) :
+lemma contDiff_infty_kNeck_entry (S : SeedDecay4) (n : ℕ) (i j : Fin 3) :
     ContDiff ℝ (⊤ : ℕ∞) (fun x : Vec3 => kNeck n S.kSeed x i j) := by
   have hfn : (fun x : Vec3 => kNeck n S.kSeed x i j) =
       fun x : Vec3 => ((lamNeck n)⁻¹) *
@@ -3276,7 +3284,7 @@ lemma contDiff_infty_kNeck_entry (S : SeedLift4) (n : ℕ) (i j : Fin 3) :
 
 /-- Quantitative `O(2^{-n/2})` decay of
 `‖g_n - e‖_{H^{3/2}(B(0, 1))} + ‖k_n‖_{H^{1/2}(B(0, 1))}` for any `S : SeedLift4` and `n ≥ 1`. -/
-private theorem compressed_restrict_norm_bound (S : SeedLift4) {n : ℕ} (hn : 1 ≤ n) :
+private theorem compressed_restrict_norm_bound (S : SeedDecay4) {n : ℕ} (hn : 1 ≤ n) :
     (∀ i j : Fin 3,
       MemH32Restrict3 (Metric.ball (0 : Vec3) 1)
         (fun x => (gNeck n S.gSeed - euclidMetric3) x i j)) ∧
@@ -3415,7 +3423,7 @@ theorem exists_compressed_vacuum_trapped_surface (S : SeedLift4) {ε : ℝ} (hε
 cutoff local neck perturbations `x ↦ cutoff4 (x, 0) * ((gNeck n S.gSeed - euclidMetric3) x i j)`
 and `x ↦ cutoff4 (x, 0) * kNeck n S.kSeed x i j`, together with the open-ball `B(0, 1)`
 restriction-norm bound for `(gNeck n S.gSeed, kNeck n S.kSeed)`. -/
-theorem exists_cutoff_neck_local_bounds (S : SeedLift4) :
+theorem exists_cutoff_neck_local_bounds (S : SeedDecay4) :
     ∃ C_loc : ℝ, 0 ≤ C_loc ∧
       ∀ {n : ℕ}, 1 ≤ n →
         (∀ i j : Fin 3,

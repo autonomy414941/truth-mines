@@ -916,7 +916,7 @@ private lemma one_add_norm_sq_rpow_half_le (x : Vec3) :
 /-- Pointwise decay bounds on all of `ℝ³` (`n ≥ 1`) for the exterior cutoff pieces
 `gExt(x) = extCut3 x * ((gNeck n S.gSeed - euclidMetric3) x i j)` and
 `kExt(x) = extCut3 x * kNeck n S.kSeed x i j`. -/
-private lemma af_exterior_pointwise_bounds (S : SeedLift4) {C_seed : ℝ}
+private lemma af_exterior_pointwise_bounds (S : SeedDecay4) {C_seed : ℝ}
     (hC_seed : 1 ≤ C_seed)
     (hseed_decay : ∀ (y : Vec3) (i j : Fin 3),
       (1 + ‖y‖) * |(S.gSeed y - euclidMetric3 y) i j| ≤ C_seed ∧
@@ -1372,7 +1372,7 @@ private lemma memLp_and_sq_integral_of_rpow_bound {u : Vec3 → ℝ} {A p : ℝ}
 
 /-! ### 5. Main theorem: globally asymptotically flat vacuum trapped surfaces in `H^{3/2} × H^{1/2}` -/
 
-private lemma exists_global_poly_decay (S : SeedLift4) {C_seed : ℝ}
+private lemma exists_global_poly_decay (S : SeedDecay4) {C_seed : ℝ}
     (hC_seed1 : 1 ≤ C_seed)
     (hseed_decay : ∀ (x : Vec3) (i j : Fin 3),
       (1 + ‖x‖) * |(S.gSeed x - euclidMetric3 x) i j| ≤ C_seed ∧
@@ -1703,7 +1703,7 @@ with uniform exterior Schwarzschild errors `≤ ε ‖x‖^{-26/25}` (values) an
 the global `H^{1/2}(ℝ³)` norm of `∂(g - I₃)` (`Ḣ¹ ∩ Ḣ^{3/2}`), the full first-order Bartnik
 `W^{1,2}_{-τ}(ℝ³)` norms of `g - I₃` (both `L²_{-τ}` and growing-weight `(1 + ‖x‖²)^{(τ - 1/2)/2} ∂(g - I₃) ∈ L²`),
 and the local open-ball restriction norm on `B(0, 1)`. -/
-theorem exists_af_compressed_vacuum_trapped_surface (S : SeedLift4)
+theorem exists_af_compressed_global_norms (S : SeedDecay4)
     (hS : ∃ (afMassSeed C_seed : ℝ),
       0 < afMassSeed ∧ 1 ≤ C_seed ∧
       (∀ (x : Vec3) (i j : Fin 3),
@@ -1737,12 +1737,13 @@ theorem exists_af_compressed_vacuum_trapped_surface (S : SeedLift4)
           (1 + ‖x‖) ^ (63 / 25 : ℝ) *
             |pderiv3 d (fun y => S.kSeed y i j) x| ≤ C_seed)))
     {ε τ : ℝ} (hε : 0 < ε) (hτ_lo : (1 / 2 : ℝ) < τ) (hτ_hi : τ < 1) :
-    ∃ (g k : Sym2Field3) (r m_ADM C_decay : ℝ) (hr : 0 < r),
-      r < 1 ∧ 0 < m_ADM ∧ m_ADM < ε ∧ 0 < C_decay ∧
+    ∃ (n : ℕ) (m_ADM C_decay : ℝ),
+      1 ≤ n ∧ lambdaCore n < ε ∧ 0 < m_ADM ∧ m_ADM < ε ∧ 0 < C_decay ∧
+      let g := gNeck n S.gSeed
+      let k := kNeck n S.kSeed
       (∀ i j : Fin 3, ContDiff ℝ (⊤ : ℕ∞) (fun x : Vec3 => g x i j)) ∧
       (∀ i j : Fin 3, ContDiff ℝ (⊤ : ℕ∞) (fun x : Vec3 => k x i j)) ∧
       SatisfiesVacuumConstraints3 g k Set.univ ∧
-      IsTrappedSurface3 g k (roundSphere3 r hr) (Metric.ball (0 : Vec3) 1) ∧
       (∀ i j : Fin 3, MemH12_3 (fun x : Vec3 => k x i j)) ∧
       (∑ i : Fin 3, ∑ j : Fin 3, h12Norm3 (fun x : Vec3 => k x i j)) < ε ∧
       (∀ d i j : Fin 3,
@@ -1889,7 +1890,17 @@ theorem exists_af_compressed_vacuum_trapped_surface (S : SeedLift4)
             (by dsimp only [C_tot]; linarith)
             (le_of_lt hδ_pos)
     exact lt_of_le_of_lt hle hCtot_δ_lt
-  obtain ⟨hr_lt_one, htrap⟩ := isTrappedSurface3_gNeck_kNeck hn S.core_g S.core_k
+  have hlam_lt : lambdaCore n < ε := by
+    have hδ_le1 : δ ≤ 1 := by
+      dsimp only [δ]
+      exact inv_le_one_of_one_le₀ (one_le_pow₀ (by norm_num : (1 : ℝ) ≤ 2))
+    have hlam_eq : lambdaCore n = δ ^ 2 := by
+      have hsq := congrArg (· ^ 2) hsqrt_lam
+      rwa [Real.sq_sqrt (le_of_lt (lambdaCore_pos n))] at hsq
+    have hlam_le_δ : lambdaCore n ≤ δ := by rw [hlam_eq]; nlinarith only [hδ_pos, hδ_le1]
+    have h1_le_Ctot : 1 ≤ C_tot := by dsimp only [C_tot]; linarith
+    have hδ_le_Ctot : δ ≤ C_tot * δ := by nlinarith only [h1_le_Ctot, hδ_pos]
+    exact lt_of_le_of_lt (hlam_le_δ.trans hδ_le_Ctot) hCtot_δ_lt
   have hg_smooth : ∀ i j : Fin 3, ContDiff ℝ (⊤ : ℕ∞) (fun x : Vec3 => g x i j) :=
     contDiff_infty_gNeck_entry S n
   have hk_smooth : ∀ i j : Fin 3, ContDiff ℝ (⊤ : ℕ∞) (fun x : Vec3 => k x i j) :=
@@ -2495,14 +2506,116 @@ theorem exists_af_compressed_vacuum_trapped_surface (S : SeedLift4)
           exact le_of_lt (lt_of_le_of_lt hle hCtot_δ_lt)
   obtain ⟨C_decay, hC_decay_pos, hglob_decay⟩ :=
     exists_global_poly_decay S hC_seed1 hseed_decay hn
-  exact ⟨g, k, trappedRadiusNeck n, m_ADM, C_decay, trappedRadiusNeck_pos n,
-    hr_lt_one, hm_ADM_pos, hm_ADM_lt, hC_decay_pos,
-    hg_smooth, hk_smooth, hvac, htrap,
+  exact ⟨n, m_ADM, C_decay, hn, hlam_lt, hm_ADM_pos, hm_ADM_lt, hC_decay_pos,
+    hg_smooth, hk_smooth, hvac,
     fun i j => (hk_comp i j).1, hk_sum_lt,
     fun d i j => (hdg_comp d i j).1, hdg_sum_lt,
     fun i j => (hbw_comp i j).1, hbw_sum_lt,
     fun d i j => (hbw1_comp d i j).1, hbw1_sum_lt,
     hmemG_rest, hmemK_rest, hrest_lt,
     hschw_ext, hdschw_ext, hglob_decay⟩
+
+/-- **Global asymptotically flat seed-to-counterexample compression engine on `ℝ³`**:
+specialization of `exists_af_compressed_global_norms` to any `S : SeedLift4` with unit-scale
+flat-Kasner core `(I₃, kasnerMat3)` on `{‖y‖ ≤ 21/10}`, yielding a trapped round `2`-sphere inside
+`B(0, 1)` at `t = 0`. -/
+theorem exists_af_compressed_vacuum_trapped_surface (S : SeedLift4)
+    (hS : ∃ (afMassSeed C_seed : ℝ),
+      0 < afMassSeed ∧ 1 ≤ C_seed ∧
+      (∀ (x : Vec3) (i j : Fin 3),
+        (1 : ℝ) ≤ ‖x‖ →
+          |(S.gSeed x - euclidMetric3 x) i j -
+              (2 * afMassSeed / ‖x‖) * (x i * x j / ‖x‖ ^ 2)| ≤
+            C_seed * ‖x‖ ^ (-(26 / 25 : ℝ))) ∧
+      (∀ (x : Vec3) (i j : Fin 3),
+        (1 : ℝ) ≤ ‖x‖ →
+          DifferentiableAt ℝ
+            (fun z : Vec3 =>
+              (S.gSeed z - euclidMetric3 z) i j -
+                (2 * afMassSeed / ‖z‖) * (z i * z j / ‖z‖ ^ 2)) x ∧
+          ∀ d : Fin 3,
+            |pderiv3 d
+              (fun z : Vec3 =>
+                (S.gSeed z - euclidMetric3 z) i j -
+                  (2 * afMassSeed / ‖z‖) * (z i * z j / ‖z‖ ^ 2)) x| ≤
+              C_seed * ‖x‖ ^ (-(51 / 25 : ℝ))) ∧
+      (∀ (x : Vec3) (i j : Fin 3),
+        (1 + ‖x‖) * |(S.gSeed x - euclidMetric3 x) i j| ≤ C_seed ∧
+        (∀ d : Fin 3,
+          (1 + ‖x‖) ^ 2 *
+            |pderiv3 d (fun y => (S.gSeed y - euclidMetric3 y) i j) x| ≤ C_seed) ∧
+        (∀ d1 d2 : Fin 3,
+          (1 + ‖x‖) ^ 3 *
+            |pderiv3 d2 (pderiv3 d1
+              (fun y => (S.gSeed y - euclidMetric3 y) i j)) x| ≤ C_seed) ∧
+        (1 + ‖x‖) ^ (38 / 25 : ℝ) * |S.kSeed x i j| ≤ C_seed ∧
+        (∀ d : Fin 3,
+          (1 + ‖x‖) ^ (63 / 25 : ℝ) *
+            |pderiv3 d (fun y => S.kSeed y i j) x| ≤ C_seed)))
+    {ε τ : ℝ} (hε : 0 < ε) (hτ_lo : (1 / 2 : ℝ) < τ) (hτ_hi : τ < 1) :
+    ∃ (g k : Sym2Field3) (r m_ADM C_decay : ℝ) (hr : 0 < r),
+      r < 1 ∧ 0 < m_ADM ∧ m_ADM < ε ∧ 0 < C_decay ∧
+      (∀ i j : Fin 3, ContDiff ℝ (⊤ : ℕ∞) (fun x : Vec3 => g x i j)) ∧
+      (∀ i j : Fin 3, ContDiff ℝ (⊤ : ℕ∞) (fun x : Vec3 => k x i j)) ∧
+      SatisfiesVacuumConstraints3 g k Set.univ ∧
+      IsTrappedSurface3 g k (roundSphere3 r hr) (Metric.ball (0 : Vec3) 1) ∧
+      (∀ i j : Fin 3, MemH12_3 (fun x : Vec3 => k x i j)) ∧
+      (∑ i : Fin 3, ∑ j : Fin 3, h12Norm3 (fun x : Vec3 => k x i j)) < ε ∧
+      (∀ d i j : Fin 3,
+        MemH12_3 (pderiv3 d (fun x : Vec3 => (g - euclidMetric3) x i j))) ∧
+      (∑ d : Fin 3, ∑ i : Fin 3, ∑ j : Fin 3,
+        h12Norm3 (pderiv3 d (fun x : Vec3 => (g - euclidMetric3) x i j))) < ε ∧
+      (∀ i j : Fin 3,
+        Integrable (fun x : Vec3 =>
+          (1 + ‖x‖ ^ 2) ^ (τ - (3 / 2 : ℝ)) * ((g - euclidMetric3) x i j) ^ 2)) ∧
+      (∑ i : Fin 3, ∑ j : Fin 3,
+        Real.sqrt (∫ x : Vec3,
+          (1 + ‖x‖ ^ 2) ^ (τ - (3 / 2 : ℝ)) * ((g - euclidMetric3) x i j) ^ 2)) < ε ∧
+      (∀ d i j : Fin 3,
+        Integrable (fun x : Vec3 =>
+          (1 + ‖x‖ ^ 2) ^ (τ - (1 / 2 : ℝ)) *
+            (pderiv3 d (fun y : Vec3 => (g - euclidMetric3) y i j) x) ^ 2)) ∧
+      (∑ d : Fin 3, ∑ i : Fin 3, ∑ j : Fin 3,
+        Real.sqrt (∫ x : Vec3,
+          (1 + ‖x‖ ^ 2) ^ (τ - (1 / 2 : ℝ)) *
+            (pderiv3 d (fun y : Vec3 => (g - euclidMetric3) y i j) x) ^ 2)) < ε ∧
+      (∀ i j : Fin 3,
+        MemH32Restrict3 (Metric.ball (0 : Vec3) 1) (fun x => (g - euclidMetric3) x i j)) ∧
+      (∀ i j : Fin 3,
+        MemH12Restrict3 (Metric.ball (0 : Vec3) 1) (fun x => k x i j)) ∧
+      sym2H32RestrictNorm3 (Metric.ball (0 : Vec3) 1) (g - euclidMetric3) +
+        sym2H12RestrictNorm3 (Metric.ball (0 : Vec3) 1) k < ε ∧
+      (∀ (x : Vec3) (i j : Fin 3),
+        (1 : ℝ) ≤ ‖x‖ →
+          |(g - euclidMetric3) x i j - (2 * m_ADM / ‖x‖) * (x i * x j / ‖x‖ ^ 2)| ≤
+            ε * ‖x‖ ^ (-(26 / 25 : ℝ))) ∧
+      (∀ (x : Vec3) (d i j : Fin 3),
+        (1 : ℝ) ≤ ‖x‖ →
+          |pderiv3 d (fun z : Vec3 =>
+            (g - euclidMetric3) z i j - (2 * m_ADM / ‖z‖) * (z i * z j / ‖z‖ ^ 2)) x| ≤
+            ε * ‖x‖ ^ (-(51 / 25 : ℝ))) ∧
+      (∀ (x : Vec3) (i j : Fin 3),
+        (1 + ‖x‖) * |(g - euclidMetric3) x i j| ≤ C_decay ∧
+        (∀ d : Fin 3,
+          (1 + ‖x‖) ^ 2 *
+            |pderiv3 d (fun y => (g - euclidMetric3) y i j) x| ≤ C_decay) ∧
+        (∀ d1 d2 : Fin 3,
+          (1 + ‖x‖) ^ 3 *
+            |pderiv3 d2 (pderiv3 d1 (fun y => (g - euclidMetric3) y i j)) x| ≤ C_decay) ∧
+        (1 + ‖x‖) ^ (38 / 25 : ℝ) * |k x i j| ≤ C_decay ∧
+        (∀ d : Fin 3,
+          (1 + ‖x‖) ^ (63 / 25 : ℝ) *
+            |pderiv3 d (fun y => k y i j) x| ≤ C_decay)) := by
+  obtain ⟨n, m_ADM, C_decay, hn, _, hm_pos, hm_lt, hC_pos,
+    hg_sm, hk_sm, hvac, hk_m, hk_lt, hdg_m, hdg_lt,
+    hbw_m, hbw_lt, hbw1_m, hbw1_lt,
+    hmG_r, hmK_r, hrest_lt, hschw, hdschw, hglob⟩ :=
+    exists_af_compressed_global_norms S.toSeedDecay4 hS hε hτ_lo hτ_hi
+  obtain ⟨hr_lt_one, htrap⟩ := isTrappedSurface3_gNeck_kNeck hn S.core_g S.core_k
+  exact ⟨gNeck n S.gSeed, kNeck n S.kSeed, trappedRadiusNeck n, m_ADM, C_decay,
+    trappedRadiusNeck_pos n, hr_lt_one, hm_pos, hm_lt, hC_pos,
+    hg_sm, hk_sm, hvac, htrap,
+    hk_m, hk_lt, hdg_m, hdg_lt, hbw_m, hbw_lt, hbw1_m, hbw1_lt,
+    hmG_r, hmK_r, hrest_lt, hschw, hdschw, hglob⟩
 
 end TruthMines.VacuumTrappedSurfaces
