@@ -328,4 +328,7 @@ Eight-edge endgame (84c3f1a62 and 32d254c99): exact author graph enumeration lea
 
 Remaining eight-edge pole conditions (80aa17a17, 7257bc6d8): for 5941, opposite-column dyads are excluded by inertia; paired singles are forced to equal radii at their common hub unless a listed length degeneracy occurs; double–finite forces a right-angle length relation; two doubles require a 3x2 force/inertia matrix of rank at most one. For symmetric 5911, each infinity phase partition requires one of four specified centre/force equalities, and the zero-place horizontal and vertical balances require two additional signed moment identities. These are necessary conditions on a physical curve, not realizations or complete exclusion; the simultaneous exceptional equalities remain the blocker. Author derivation only.
 
+
+Eight-edge closure (fork backup 3f1c7c1be): author proof now excludes both remaining types. In 5911, inertia and both hub equations force the extra point to its attachment phase at infinity. Symmetry reduces vertical forces to a single radical; a rational cubic obstruction contradicts the two hub limits. In 5941, the four-bar projection excludes missing-single branches, and any paired single pole has a noncancellable half-order term in positive-mass potential after stationary cluster expansion. Together with the exact graph inventory, a hypothetical physical curve must have at least nine varying distances. No claim on graphs with nine or more edges; independent audit and full formal verification are absent.
+
 Status: open
