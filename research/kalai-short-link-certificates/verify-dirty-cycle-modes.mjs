@@ -68,15 +68,15 @@ export const check = function dirtyCycleModes(facets, targetH2Zero=false){
   });
   const faceId=new Map(faces.map((f,i)=>[key(f.v),i]));
   const idOf=es=>faceId.get(key([...new Set(es.flatMap(e=>e.split(',').map(Number)))]));
-  function forcedCorners() {
-    const domains=faces.map(()=>[[0,1,2]]);
-    const permutations=(es,m,f)=>{
+  const permutations=(es,m,f)=>{
       if(m===0)return [[0,1,2]];
       if(m===4)return [[1,2,0],[2,0,1]];
       const endpoints=es[m-1].split(',').map(Number), p=[0,1,2];
       const x=f.v.indexOf(endpoints[0]),y=f.v.indexOf(endpoints[1]);
       [p[x],p[y]]=[p[y],p[x]];return [p];
     };
+  function forcedCorners() {
+    const domains=faces.map(()=>[[0,1,2]]);
     for(const {pairs,tag}of short) {
       const i=idOf(pairs);
       domains[i].push(...permutations(pairs,pairs.indexOf(tag)+1,faces[i]));
@@ -164,6 +164,90 @@ export const check = function dirtyCycleModes(facets, targetH2Zero=false){
       return root(Math.floor(f.a[0]/4))===root(Math.floor(f.b[0]/4));
     };
   }
+  const edgeFace=new Map();
+  if(targetH2Zero&&process.env.MARKED_FOUR_ANCHOR)for(const [i,f]of faces.entries())
+    for(const e of edgePairs(f.v))(edgeFace.get(e)??edgeFace.set(e,[]).get(e)).push(i);
+  function anchorPruner(g) {
+    if(!edgeFace.size)return ()=>false;
+    const domains=new Map();
+    for(const {pairs,tag}of short){
+      const i=idOf(pairs);domains.set(i,[[0,1,2],...permutations(pairs,pairs.indexOf(tag)+1,faces[i])]);
+    }
+    for(const [i,A]of allowed.entries()){
+      const n=idOf(L[i]);domains.set(n,A.flatMap(m=>permutations(L[i],m,faces[n])));
+    }
+    const cache=new Map();
+    const word=e=>{
+      if(cache.has(e))return cache.get(e);
+      const [u,v]=e.split(',').map(Number), incidence=new Map();
+      for(const i of edgeFace.get(e)){
+        const f=faces[i],a=Math.floor(f.a[0]/4),b=Math.floor(f.b[0]/4);
+        for(const t of [a,b])(incidence.get(t)??incidence.set(t,[]).get(t)).push(i);
+      }
+      const q=[],start=incidence.keys().next().value;
+      let t=start,prev=-1,cnt=0;
+      do{
+        const i=incidence.get(t).find(i=>i!==prev), f=faces[i];
+        const a=Math.floor(f.a[0]/4),b=Math.floor(f.b[0]/4), forward=(t===a);
+        const E=[f.v.indexOf(u),f.v.indexOf(v)];
+        const hit=p=>E.some(x=>!E.includes(p[x]));
+        const P=domains.get(i)??[[0,1,2]], event=P.some(hit);
+        if(event)cnt++;
+        q.push({i,E,forward,event,hit,P});prev=i;t=forward?b:a;
+      }while(t!==start);
+      if(cnt!==4)throw Error('inconsistent four-event schedule');
+      cache.set(e,q);return q;
+    };
+    function possible(e,i0,P0){
+      for(let x=0;x<2;x++){
+        let A=[x];
+        for(const {i,E,forward,event,hit,P}of word(e)){
+          const J=i===i0?P0:P, B=new Set();
+          for(const a of A)for(const p of J)if(hit(p)===event){
+            const b=E.indexOf(forward?p[E[a]]:p.indexOf(E[a]));
+            if(b>=0)B.add(b);
+          }
+          A=[...B];if(!A.length)break;
+        }
+        if(A.includes(x))return true;
+      }
+      return false;
+    }
+    return (es,m)=>{
+      const i=idOf(es),P=permutations(es,m,faces[i]);
+      return es.some((e,j)=>m!==j+1&&(g.taint.get(e)??0)===4&&!possible(e,i,P));
+    };
+  }
+  function curvaturePruner(){
+    const E=new Set(),tagUses=new Map(),even=[];
+    const add=(es,j)=>{
+      for(const e of es)E.add(e);
+      if(j===4)even.push(es[0]);
+      else {const e=es[j-1];tagUses.set(e,(tagUses.get(e)??0)+1);}
+    };
+    for(const {pairs,tag}of short)add(pairs,pairs.indexOf(tag)+1);
+    for(const [i,A]of allowed.entries())for(const m of A)if(m)add(L[i],m);
+    const deg=new Map(),udeg=new Map(),P=new Map(),S=new Map();
+    function root(M,x){if(!M.has(x))return x;const y=root(M,M.get(x));M.set(x,y);return y;}
+    function union(M,a,b){a=root(M,a);b=root(M,b);if(a===b)return false;M.set(a,b);return true;}
+    for(const e of E){
+      const [a,b]=e.split(',');
+      for(const v of [a,b])deg.set(v,(deg.get(v)??0)+1);
+      union(P,a,b);
+    }
+    const withCycle=new Set(),evencount=new Map();
+    for(const [e,k]of tagUses)if(k>=2){
+      const [a,b]=e.split(',');
+      for(const v of [a,b])udeg.set(v,(udeg.get(v)??0)+1);
+      if(!union(S,a,b))withCycle.add(root(P,a));
+    }
+    for(const e of even){
+      const x=root(P,e.split(',')[0]);evencount.set(x,(evencount.get(x)??0)+1);
+    }
+    return es=>es.some(e=>e.split(',').some(v=>
+      (deg.get(v)??0)+(udeg.get(v)??0)<6||
+      (!withCycle.has(root(P,v))&&(evencount.get(root(P,v))??0)<4)));
+  }
   const rounds=[];
   function graph(){
     const owners=new Map();
@@ -196,7 +280,7 @@ export const check = function dirtyCycleModes(facets, targetH2Zero=false){
   }
   for(;;){
     const g=graph();
-    const links=linkBridges(g),linkReject=links.rejects,corners=forcedCorners(),noOdd=evenCutPruner();
+    const links=linkBridges(g),linkReject=links.rejects,corners=forcedCorners(),noOdd=evenCutPruner(),noAnchor=anchorPruner(g),curvature=curvaturePruner();
     const ring=new Map();
     for(const s of short)if(edges.get(s.tag)===3)
       (ring.get(s.tag)??ring.set(s.tag,[]).get(s.tag)).push(s);
@@ -211,7 +295,7 @@ export const check = function dirtyCycleModes(facets, targetH2Zero=false){
     }
     const nextShort=short.filter(s=>!impossible.has(s)).filter(({pairs,tag})=>
       !(targetH2Zero && pairs.some(e=>e.split(',').some(v=>!g.active.has(v))))
-      && !fewEvents(pairs,pairs.indexOf(tag)+1) && !noOdd(pairs) && !linkReject(pairs,pairs.indexOf(tag)+1) && !corners.local(pairs,pairs.indexOf(tag)+1));
+      && !curvature(pairs) && !fewEvents(pairs,pairs.indexOf(tag)+1) && !noAnchor(pairs,pairs.indexOf(tag)+1) && !noOdd(pairs) && !linkReject(pairs,pairs.indexOf(tag)+1) && !corners.local(pairs,pairs.indexOf(tag)+1));
     let gone=short.length-nextShort.length;
     const next=allowed.map((A,i)=>A.filter(m=>{
       if(m===0)return true;
@@ -222,7 +306,7 @@ export const check = function dirtyCycleModes(facets, targetH2Zero=false){
         if(code(a)!==0&&g.sig.get(L[i][a])===0n)reject=true;
         for(const b of ids)if(a<b&&code(a)!==code(b)&&g.sig.get(L[i][a])===g.sig.get(L[i][b]))reject=true;
       }
-      if(fewEvents(L[i],m)||(m<=3&&noOdd(L[i]))||linkReject(L[i],m)||corners.local(L[i],m))reject=true;
+      if(curvature(L[i])||fewEvents(L[i],m)||noAnchor(L[i],m)||(m<=3&&noOdd(L[i]))||linkReject(L[i],m)||corners.local(L[i],m))reject=true;
       if(reject)++gone;
       return !reject;
     }));

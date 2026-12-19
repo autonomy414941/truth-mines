@@ -29,10 +29,51 @@ function augment(u,depth,seen){
   }
   return false;
 }
+// Standard alternating BFS with odd-blossom contraction as a complete fallback.
+function blossom(root){
+  const n=T.length, base=Array.from({length:n},(_,i)=>i);
+  const parent=Array(n).fill(-1), used=Array(n).fill(false);
+  const lca=(a,b)=>{
+    const seen=new Set();
+    for(;;){
+      a=base[a];seen.add(a);if(M[a]<0)break;a=parent[M[a]];
+    }
+    for(;;){b=base[b];if(seen.has(b))return b;b=parent[M[b]];}
+  };
+  const q=[root];used[root]=true;
+  for(const v of q)for(const u of G[v])if(base[v]!==base[u]&&M[v]!==u){
+    if(u===root||(M[u]>=0&&parent[M[u]]>=0)){
+      const b=lca(u,v), blossom=Array(n).fill(false);
+      const mark=(a,child)=>{
+        while(base[a]!==b){
+          blossom[base[a]]=true;blossom[base[M[a]]]=true;
+          parent[a]=child;child=M[a];a=parent[M[a]];
+        }
+      };
+      mark(v,u);mark(u,v);
+      for(let a=0;a<n;a++)if(blossom[base[a]]){
+        base[a]=b;
+        if(!used[a]){used[a]=true;q.push(a);}
+      }
+    }else if(parent[u]<0){
+      parent[u]=v;
+      if(M[u]<0){
+        let a=u;
+        while(a>=0){
+          const p=parent[a], next=p<0?-1:M[p];
+          if(p>=0)bind(a,p);a=next;
+        }
+        return true;
+      }
+      used[M[u]]=true;q.push(M[u]);
+    }
+  }
+  return false;
+}
 for(let i=0;i<T.length;i++)if(M[i]<0){
   let ok=false;
   for(const depth of [2,4,8])if(augment(i,depth,new Set([i]))){ok=true;break;}
-  assert(ok,'bounded augmentation did not find a perfect matching');
+  assert(ok||blossom(i),'no augmenting path for an unmatched tetrahedron');
 }
 assert(M.every((v,i)=>v>=0&&v!==i&&M[v]===i&&G[i].includes(v)));
 let next=1+Math.max(...T.flat());
