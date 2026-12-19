@@ -111,3 +111,142 @@ torus in general.
 python3 verify-short-homology-carriers.py
 node verify-relative-short-homology.mjs
 ```
+
+## Relative cuts and a limitation of short-cycle rank
+
+Adjoin one exterior node, joined to each tetrahedron by its marked boundary
+ports (possibly parallel edges). For any set of tetrahedra the augmented
+edge cut lists the actual faces of the boundary of that mod-two 3-chain,
+including its boundary triangles. A nonzero closed triangle support has
+at least four faces. With exactly four it is the boundary of a
+tetrahedron, by the four-face argument in [reduction-small-links.md](reduction-small-links.md).
+The exterior-rooted side of such a cut is a ball. To see this also
+when the sphere uses some original boundary triangles, first add an
+exterior collar to the solid torus: the sphere is now interior, separates
+off a ball by irreducibility of the solid torus, and the collar lies on
+the other side. An interior sphere bounds a ball, for instance by lifting
+to the universal cover (a solid cylinder), using PL Schoenflies there
+and projecting its bounded side. Deck translates of the bounded ball
+have disjoint boundaries, hence either disjoint interiors or nested
+ones; proper nesting is impossible because translation preserves volume.
+The bounded balls lie in the cylinder since its complement connects to
+infinity. The side not containing the collar consists exactly of the
+tetrahedra separated from the augmented exterior.
+
+Two such tetrahedral spheres share at most a face, edge or vertex
+unless equal. Each sphere minus that intersection is connected and lies
+on just one side of the other sphere. Their enclosed interiors are
+therefore disjoint or nested, so the corresponding graph sides are
+laminar. Maximal nonsingleton sides can be replaced simultaneously by
+one tet with their inherited ports; a duplicate outside tet on the
+same four vertices would close up a spherical component and cannot
+occur in this connected solid torus. Thus crossing four-cuts or
+sub-four cuts obstruct realizability, and the simultaneous quotient
+is safe and equivariant under a marked graph symmetry. The script
+uses fundamental-cycle edge signatures: a subset is a cut iff their
+xor is zero. Four-cuts are paired equal two-signature sums.
+
+However no fixed bound on cycle length ensures that the quotient rank
+equals the true first Betti number, even *after* relative four-cut
+reduction. Start with the seven-tet torus, remove the interiors of two
+adjacent tets together with their common face, and replace their
+bipyramid by the complement of the analogous pair in the sphere
+`C_m * C_n` for arbitrarily large `m,n`. Match the three equatorial
+vertices and both apices. The latter complement is a 3-ball, and there
+is no extra face on its five marked vertices: the two different apices
+are at cyclic distance two in one factor and have no edge between them.
+The marked torus and its true homology are unchanged.
+
+The sphere dual is the toroidal grid. The new graph contains that grid
+minus an adjacent pair; projection of any dual walk to the original
+grid fixes grid edges, collapses the five old tets to one removed
+endpoint, and replaces either of the interface edges by a path of
+length at most two using the removed edge. Thus when `m,n > 2L` neither
+coordinate winding changes on a cycle of length at most `L`. Complete
+rows and columns avoiding the removed pair give two independent winding
+numbers, independent of the actual torus homology since these loops
+lie in the inserted ball. Consequently killing any selection of
+universally null length-at-most-`L` cycles leaves rank at least three.
+
+This example has no nonsingleton augmented four-cut. In the full
+toroidal grid any four-cut isolates a vertex: a partial row or column
+contributes at least two crossing edges, so either the cut has more
+than four edges or there is only one partial row and column, forcing a
+singleton on one side. If the candidate augmented cut in the glued
+graph contains only grid tets, its cut size equals that of the same
+set in the original grid. If it also contains old tets, those form a
+five-node path, with two exterior ports at each node. Two or more old
+tets already contribute at least four ports and an extra path edge
+(or at least six ports), so at most one can occur. A single old tet
+with a nonempty grid set has cut size at least four plus the grid cut
+size minus two, hence at least six, since it has at most one interface
+edge. This proves the obstruction remains after every relative
+four-cut collapse. The two-tet replacement is itself a six-cut; this
+does not preclude a stronger method based on larger cuts or joint
+boundary constraints. The standalone script also contrasts a one-tet
+replacement, where the extra two directions disappear under exactly
+one four-cut collapse.
+
+```sh
+node verify-relative-four-cut-reduction.mjs
+```
+
+For the six-cut obstruction one does not need to group the six ports
+into the two sides of a bipyramid. A six-face closed support is always a
+triangular bipyramid boundary (classification in
+[reduction-small-links.md](reduction-small-links.md)). Thus the augmented
+exterior-rooted side is a ball by the same collar and irreducibility
+argument. Every internal dual cycle in that side is null, so add its
+cycle space to the universal linear constraints without contracting
+anything and without assuming the six ports are individually
+recognizable. Overlap of six-cut sides causes no conflict: each cycle
+relation is independently valid. For small graphs the script enumerates
+six cuts by pairing disjoint triples of edges with equal xor signature;
+it also accepts an explicitly checked six-cut on larger calibrations.
+The bipyramid replacements above have rank one after adding the 6-ball
+relations. Applying all six-ball relations to the 628 suite did not
+improve its rejection counts. It remains open whether any bounded-cut
+version would suffice after including global boundary route constraints.
+
+### Rank-free boundary restriction and reducing a six-port block
+
+The updated route solver adds two constraints on a completed route family.
+If paths force both endpoints of a boundary edge into a tetrahedron,
+then that tetrahedron must be on the route of that edge. Also all cycles
+in the graph induced by tetrahedra known to contain a fixed boundary
+vertex are trivial: the graph embeds in that vertex's entire star.
+These give graph cohomology relations particular to the route family.
+
+For the seven closure conditions around boundary faces, and the additional
+star relations, reduce the gauge-normalized boundary evaluation rows
+modulo their span. The dimension of the resulting evaluation space is
+at most two because the boundary is a torus and we have imposed all
+seven face relations. Enumerating its at most four possible output
+classes, rather than all functionals on the entire graph quotient, removes
+the quotient-rank cap. Route-family search still reports its cap
+separately. This refined checker independently rejects the same 628
+graphs: 541 by route consistency, 86 by quotient rank zero and one by
+absence of a nonzero boundary class at rank three. The previous more
+elementary split was 455, 166, seven respectively.
+
+A recognized six-cut can also simplify the route search itself. Replace
+the inside ball by the cone on the bipyramid sphere, with a new interior
+apex. Its six tetrahedra have the triangular-prism dual. The six face
+ports can be matched by ten unordered partitions into triples and six
+bijections pairing the two triples, for 60 possibilities. Every true
+replacement occurs in this list without knowing its corner assignments.
+The capped graphs preserve the original marked boundary and its
+restriction class whenever their replacements are actual. Therefore if
+an exact test rules out a class in all 60, it also rules it out in the
+original graph. A marked symmetry of the original graph need not lift
+to an individual capped graph, so the comparison takes the union of
+all surviving classes in fixed boundary coordinates before using symmetry.
+For the explicit two-tet replacement family, the 8x8 graph defeats the
+direct search cap. Among its 60 small graphs, 59 fail the route
+conditions, and the remaining graph yields precisely the true class
+of the original seven-tet torus. The same 60 capped graphs arise for
+every grid size in the family.
+
+```sh
+node verify-relative-six-cap.mjs
+```
