@@ -1,0 +1,14 @@
+reject 0 None 1
+reject 0 (0, 1) 1
+reject 0 (0, 8) 1
+reject 0 (0, 11) 1
+reject 1 (1, None) 1
+reject 2 (2, None) 2
+reject 3 (3, None) 1
+reject 4 (4, None) 1
+reject 5 (5, None) 1
+reject 6 (6, None) 1
+reject 7 (7, None) 1
+reject 8 (8, None) 1
+reject 9 (9, None) 1
+{1: 12, 2: 1}

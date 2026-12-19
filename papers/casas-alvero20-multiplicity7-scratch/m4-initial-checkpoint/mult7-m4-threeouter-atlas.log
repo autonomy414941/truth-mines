@@ -1,0 +1,106 @@
+first two resultants 15,14  186,26
+common factors degree 1,0
+b+18
+regular resultant degree 2668
+factor 0 degree 574 exp 1
+actual 574 repeated 0 aliases 000000 two-weight 1:1 1:1 1:1
+factor 1 degree 1 exp 1
+actual 1 repeated 0 aliases 000100 two-weight 2:0 2:0 2:0
+factor 2 degree 1 exp 1
+actual 1 repeated 0 aliases 000010 two-weight 2:0 2:0 2:0
+factor 3 degree 1 exp 1
+actual 1 repeated 0 aliases 001000 two-weight 1:1 1:1 2:0
+factor 4 degree 1 exp 1
+actual 1 repeated 0 aliases 000100 two-weight 2:0 2:0 2:0
+factor 5 degree 2 exp 1
+actual 2 repeated 0 aliases 000100 two-weight 1:1 1:1 1:1
+factor 6 degree 2 exp 1
+actual 2 repeated 0 aliases 000010 two-weight 1:1 1:1 1:1
+factor 7 degree 2 exp 1
+actual 2 repeated 0 aliases 000100 two-weight 1:1 1:1 1:1
+factor 8 degree 3 exp 1
+actual 3 repeated 0 aliases 000100 two-weight 1:1 1:1 1:1
+factor 9 degree 4 exp 1
+actual 4 repeated 0 aliases 000000 two-weight 1:1 1:1 1:1
+factor 10 degree 4 exp 1
+actual 4 repeated 0 aliases 011001 two-weight 1:1 1:1 1:1
+factor 11 degree 4 exp 1
+actual 4 repeated 0 aliases 000010 two-weight 1:1 1:1 1:1
+factor 12 degree 5 exp 1
+actual 5 repeated 0 aliases 001100 two-weight 1:1 1:1 1:1
+factor 13 degree 7 exp 1
+actual 7 repeated 0 aliases 010010 two-weight 1:1 1:1 1:1
+factor 14 degree 7 exp 1
+actual 7 repeated 0 aliases 000001 two-weight 1:1 1:1 1:1
+factor 15 degree 7 exp 1
+actual 7 repeated 0 aliases 010000 two-weight 1:1 1:1 1:1
+factor 16 degree 7 exp 1
+actual 7 repeated 0 aliases 010010 two-weight 1:1 1:1 1:1
+factor 17 degree 8 exp 1
+actual 8 repeated 0 aliases 001100 two-weight 1:1 1:1 1:1
+factor 18 degree 9 exp 1
+actual 9 repeated 0 aliases 000100 two-weight 2:0 2:0 1:1
+factor 19 degree 10 exp 1
+actual 10 repeated 0 aliases 000000 two-weight 1:1 1:1 1:1
+factor 20 degree 10 exp 1
+actual 10 repeated 0 aliases 011001 two-weight 1:1 1:1 1:1
+factor 21 degree 11 exp 1
+actual 11 repeated 0 aliases 000001 two-weight 1:1 1:1 1:1
+factor 22 degree 11 exp 1
+actual 11 repeated 0 aliases 001000 two-weight 1:1 1:1 1:1
+factor 23 degree 12 exp 1
+actual 12 repeated 0 aliases 010000 two-weight 1:1 1:1 1:1
+factor 24 degree 12 exp 1
+actual 12 repeated 0 aliases 000111 two-weight 1:1 1:1 1:1
+factor 25 degree 15 exp 1
+actual 15 repeated 0 aliases 001000 two-weight 1:1 1:1 1:1
+factor 26 degree 16 exp 1
+actual 16 repeated 0 aliases 010000 two-weight 1:1 1:1 1:1
+factor 27 degree 21 exp 1
+actual 21 repeated 0 aliases 001000 two-weight 1:1 1:1 1:1
+factor 28 degree 28 exp 1
+actual 28 repeated 0 aliases 001000 two-weight 1:1 1:1 1:1
+factor 29 degree 31 exp 1
+actual 31 repeated 0 aliases 000001 two-weight 1:1 1:1 1:1
+factor 30 degree 32 exp 1
+actual 32 repeated 0 aliases 001000 two-weight 1:1 1:1 1:1
+factor 31 degree 38 exp 1
+actual 38 repeated 0 aliases 000001 two-weight 1:1 1:1 1:1
+factor 32 degree 38 exp 1
+actual 38 repeated 0 aliases 001000 two-weight 1:1 1:1 1:1
+factor 33 degree 42 exp 1
+actual 42 repeated 0 aliases 000010 two-weight 1:1 1:1 1:1
+factor 34 degree 59 exp 1
+actual 59 repeated 0 aliases 000000 two-weight 1:1 1:1 1:1
+factor 35 degree 61 exp 1
+actual 61 repeated 0 aliases 000001 two-weight 1:1 1:1 1:1
+factor 36 degree 89 exp 1
+actual 89 repeated 0 aliases 000000 two-weight 1:1 1:1 1:1
+factor 37 degree 99 exp 1
+actual 99 repeated 0 aliases 000010 two-weight 1:1 1:1 1:1
+factor 38 degree 110 exp 1
+actual 110 repeated 0 aliases 010000 two-weight 1:1 1:1 1:1
+factor 39 degree 125 exp 1
+actual 125 repeated 0 aliases 000100 two-weight 1:1 1:1 1:1
+factor 40 degree 131 exp 1
+actual 131 repeated 0 aliases 000000 two-weight 1:1 1:1 1:1
+factor 41 degree 140 exp 1
+actual 140 repeated 0 aliases 000000 two-weight 1:1 1:1 1:1
+factor 42 degree 331 exp 1
+actual 331 repeated 0 aliases 000000 two-weight 1:1 1:1 1:1
+factor 43 degree 1 exp 2
+actual 1 repeated 1 aliases 001100 two-weight 3:0 3:0 2:0
+factor 44 degree 1 exp 2
+actual 1 repeated 0 aliases 000000 two-weight 2:0 2:0 1:1
+actual 1 repeated 0 aliases 000100 two-weight 2:0 2:0 1:1
+factor 45 degree 2 exp 2
+actual 2 repeated 0 aliases 001000 two-weight 1:1 1:1 1:1
+actual 2 repeated 0 aliases 000111 two-weight 1:1 1:1 1:1
+factor 46 degree 3 exp 11
+factor 47 degree 13 exp 13
+denominator 13
+factor 48 degree 6 exp 13
+denominator 6
+factor 49 degree 7 exp 13
+denominator 7
+factor 50 degree 1 exp 168

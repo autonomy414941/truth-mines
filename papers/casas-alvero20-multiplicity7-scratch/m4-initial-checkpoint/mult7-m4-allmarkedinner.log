@@ -1,0 +1,13 @@
+367 plus {}
+367 minus {}
+367 II {}
+1455 plus {}
+1455 minus {}
+1455 II {}
+layout 3183 plus 3 ((4,), (0,), (4,), (0,)) source (17,) scales [(17,), (10,)]
+layout 3183 plus 3 ((15,), (0,), (15,), (0,)) source (17,) scales [(17,), (10,)]
+3183 plus {(3, True): 2}
+layout 3183 minus 3 ((4,), (0,), (4,), (0,)) source (15,) scales [(15,), (5,)]
+layout 3183 minus 3 ((15,), (0,), (15,), (0,)) source (15,) scales [(15,), (5,)]
+3183 minus {(3, True): 2}
+3183 II {}

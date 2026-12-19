@@ -1,0 +1,3 @@
+open exotic 7 367 7 1 0 0 2 2 8 0
+open exotic 7 1455 8 1 0 0 2 1 8 0 1
+{(0, 'layout', 'reject'): 4, (1, 'layout', 'reject'): 4, (2, 'layout', 'reject'): 4, (5, 'exotic', 'reject'): 156, (5, 'layout', 'reject'): 2, (6, 'exotic', 'reject'): 91, (6, 'layout', 'reject'): 2, (7, 'exotic', 'reject'): 89, (7, 'exotic', 'survive'): 2, (7, 'layout', 'reject'): 2, (8, 'exotic', 'reject'): 13, (8, 'layout', 'reject'): 2, (9, 'layout', 'reject'): 1, (10, 'layout', 'reject'): 1}
