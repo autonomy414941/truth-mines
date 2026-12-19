@@ -337,4 +337,7 @@ Nine-edge campaign (backup 839130b0b): exact fixed-graph inventory has 21 types.
 
 Nine-edge update (0c18d4f61): 691 is excluded as well. Three distinct fixed attachments synchronize all three moving pole orders and make their ratios positive; the weak-column half-order correction would require each fixed triangle vertex to see the other two in the same direction, impossible. Thus 12 of 21 types are excluded by author arguments. Remaining masks are 238,633,655,685,693,700,760,922,1880; they include fixed rings or coupled movable subframeworks not resolved by distinct attachments. Exact graph checking is separate from analytic proof, still no independent audit.
 
+
+Nine-edge update (e6a8b6011): type 238 is excluded by author proof. Equal-phase infinity would leave an uncancellable real hub inverse-distance term after the satellite cluster's stationary or even-order expansion. Mixed phases force the free point to join the two-satellite cluster; the two hub equations then reduce every allowed radical degeneracy to the rational cubic obstruction. This gives 13 of 21 excluded types. Remaining 633,655,685,693,700,760,922,1880 include free hinged/closed-chain geometries; in 655 a finite changing point contributes to the half-order force and blocks immediate reuse of the fixed-four endgame. Independent audit absent.
+
 Status: open
