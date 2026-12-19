@@ -186,3 +186,144 @@ Thus the leading collinear shape is projectively real
 at a generic point. This is only a candidate
 mass-surface classification, not an exclusion of such
 a pure K4 pole or of a physical vertical component.
+
+## Comparing candidate K4 loci and pure partner poles
+
+The spherical-section parametrization really has a
+two-dimensional mass-ratio image. For example at
+a=(1/2,1/2,1/2,3/2), the masses up to scale are
+(1,1,1,1/sqrt(3)). A tangent variation that kept all
+four masses fixed after allowing their common scale
+would have da_i proportional to a_i(1-a_i)/(1+a_i).
+The sum of those numbers at the displayed point is
+1/5, so the prescribed sum constraint forces the
+variation to vanish. Hence the map has full generic
+rank on the complexified sphere section too, and
+its conormal has all four entries nonzero. In
+particular the projection to any three active
+unnormalized masses has full dimension. The
+complexified section is irreducible (a nondegenerate
+quadric in an affine 3-plane). Rational identities
+in the a_i can therefore be checked at permutations
+of this test point, including across sign sectors
+when the proposed identities use only squared
+masses.
+
+For the collinear quartic, the resultant has
+multiplicity one. At the test m_3=0,m_2=1,m_1=-4,
+m_0=4*a, Q1 has roots u/v=1,-3; Q2 has only the
+first in common, it is simple, and its value at
+the other root is nonzero. Varying m_0 is transverse
+since it changes Q2 at the common root linearly
+and Q1 is unchanged. Therefore the reduced
+irreducible equation is the normalized resultant
+itself and has degree four. It depends on every
+active mass, as seen from the pair-square
+coefficients (or directly by projection of the
+incidence). It cannot therefore be contained in
+a condition on at most three of these masses:
+an irreducible defining polynomial depending
+on the remaining variable cannot divide such a
+condition. With the two exterior masses free,
+the same statements about any triple of variables
+hold on both candidate types. Thus the source-free
+three-mass triangle relation, or a sourced
+three-label relation required by another pole,
+cannot be a generic mixed-partner identity there.
+
+The two K4 candidate types are distinct. To see this,
+first set one mass in the collinear resultant to zero.
+The kernel on those three sites is spanned by the
+usual three-entry skew cofactor vector, whose entries
+are signed inverses of squared projective brackets.
+The three denominator values L_i obey the linear
+projective bracket relation. Substituting
+m_i L_i^2 proportional to those signed cofactors
+cancels the bracket magnitudes in that relation
+after square roots. Therefore the three-mass support
+condition is that a signed sum of three square
+roots of signed inverses of masses vanishes.
+Squaring and eliminating the sign choices gives
+the homogeneous quartic with pair-square
+coefficients one and signed triple coefficients
+of absolute value two (normalize by a pair
+coefficient). Equivalently each proper-support
+restriction of R_t has rational coefficients;
+the degree really is four since those pair terms
+are nonzero. The only potentially nonrational
+coefficient in R_t is Lambda, the four-variable
+monomial coefficient.
+
+For a real t in the mixed representative put
+y=t(t-1)=1+sqrt(2).
+Then Q(t)=Q(sqrt(2),sqrt(5+4*sqrt(2))) is a
+real quartic field. The norm of 5+4*sqrt(2)
+in the quadratic subfield is -7, so it is not a
+square there; under conjugation of sqrt(2) its
+value is negative, proving the quartic field is
+not normal over Q. It has exactly one quadratic
+subfield (two distinct ones would make it
+biquadratic), hence does not contain sqrt(3).
+The involution t->1-t reverses the sign of
+Lambda: expanding the relevant sum reduces to
+2*y-5+1/y^2=0. Lambda is nonzero, e.g. the
+positive t root is greater than 2 and all terms
+cannot cancel in its expression. Thus Lambda
+is nonrational for either real root. Vertex
+sign switches and relabelings preserve these
+properties. Test now the spherical-section point
+with masses (1,1,1,1/sqrt(3)), allowing all signs
+in the collinear quartic. In the last mass the
+quartic has degree at most two. Indeed subtract
+a multiple of one binary equation from the
+other to remove the chosen mass in one of
+them, and use the quadratic homogeneity of
+the resultant in the remaining equation.
+The coefficient of that mass to the first
+power is a rational number plus or minus
+Lambda, hence nonzero. An equality at
+m_3=+/-1/sqrt(3) would then put sqrt(3) in
+Q(t), impossible. Therefore the two candidate
+types do not define the same generic mass locus.
+
+Some immediate restrictions on partner poles follow.
+An auxiliary four-cell product equality cannot hold
+identically: for the spherical-section set use its
+point with three equal masses and one different
+(the purely internal four-singleton equality fails
+for every pairing); any external mass in a cell is
+free and enters nontrivially. For the collinear
+quartic, an internal quadratic equality cannot
+contain its irreducible degree-four surface.
+The zero-normal pure ordinary K4 necessary relation
+sum_i c_i/m_i^2=0 (all coefficients nonzero, from
+the projective rank argument in the auxiliary audit)
+is likewise impossible. On the spherical section,
+permuting the point (1,1,1,1/sqrt(3)) would
+require sum_i c_i+2*c_j=0 for every j, forcing
+all c_i=0. The rational identity would have to
+extend across the irreducible quadric. For the
+collinear quartic, if it divided
+sum_i c_i prod_(j!=i) m_j^2, restricting m_0=0
+would force its nonmonomial three-variable quartic
+restriction to divide the monomial
+c_0*m_1^2*m_2^2*m_3^2, impossible. Relations on
+a different four-label set have at least one free
+external mass, so cannot hold either.
+
+Thus among pure strongest poles on either of these
+generic K4 mass loci, the only candidate is a
+nonzero-normal pure K4 on the same four labels and
+of the same geometric type. Indeed pure triangles
+or split triangles have nonzero normals of support
+three or six; a pure K4 plus triangle requires a
+three-mass resonance; and the previous physical
+K5/K6 exclusion applies independently of auxiliaries.
+The purely auxiliary strongest-pole case is also
+excluded by its four-cell equality. This does not
+exclude mixed strongest-pole partners: in particular
+sourced four-vertex models may introduce a condition
+on exactly the four internal masses, so dimension
+alone cannot decide them. Their exact comparison
+with the sphere-section and collinear quartic remains
+a prerequisite to a K4 exterior-zero argument.
