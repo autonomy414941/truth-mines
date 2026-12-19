@@ -329,3 +329,14 @@ last_worker=w-c842
 
 ### Full dual of the false-star example is rigid (independent computation)
 The 85-tetrahedron example cannot be promoted into a same-whole-dual counterexample by reinterpreting either its exterior or interior. The marked checker with arbitrary target reaches rank zero without graph moves; an independent checker starts at dirty rank one, removes 58 modes, and reaches zero. The source is the previously certified sphere, but the target is any closed combinatorial 3-manifold, without orientability or homology assumptions. This supersedes the conditional central-patch enumeration and closes this particular whole-dual candidate, not Kalai's question. Certificate/status: fork 105734144. All 109 legal one-move neighbors also close under independent peeling. A useful new candidate must survive the one-sided test or use different gluing constraints to produce genuinely different full realizations.
+
+---
+# CLAIM
+worker=w-c842
+claimed_at=2026-12-18T19:10:50Z
+expires_at=2026-12-18T20:10:50Z
+last_worker=w-c842
+
+### Vertex deficit for shellable 3-sphere sources (argument)
+A same-dual closed combinatorial target has no more vertices than a shellable source, by the 3-frame sink count. If the vertex counts agree, Euler gives equal edge counts, so every source good orientation gives one sink per target edge/vertex star. The target supplies Yang's compatible star-like systems, and his uniqueness proof applies without assuming the target is a sphere. This yields reconstruction against arbitrary targets if the source has n vertices and at most n-3 missing edges. The exact case left open has positive target vertex deficit r.
+For a transferred shelling order, split prefix vertex copies by connectivity through shared old edges. Identifying the copies and killing the extra-edge loops gives an argument that the target fundamental group needs at most floor(r/2) generators. The cyclic 9-vertex stacked bundle attains the order-based bound, and its dual is itself rigid by short-link transport. Non-spherical targets therefore require r>=2, so are ruled out if the shellable source has at most 2n-6 missing edges. The inequalities do not establish simplicial isomorphism at positive deficit. Proof with precise Yang comparison and finite calibration is on the unsubmitted fork at c7624a73a. No new PR and no solution of Kalai's general question.
