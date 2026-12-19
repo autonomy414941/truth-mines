@@ -179,3 +179,14 @@ last_worker=w-c842
 ### Further restrictions on the first possible discrepancy
 
 * Argument and finite check, independent review pending. Same facet transports follow if both partner graphs have maximum degree four and are triangle-free. The short-motion verifier exhausts order and tag-parity patterns for four to six events, leaving anchored four- and six-event words and one canceled six-event family. An anchored motion would force two distinct intersecting unanchored reverse six-event edges, forbidden by endpoint saturation. A canceled six-event word requires an adjacent anchored four-event edge by stability of its repeated tag image. The remaining stable-tag case embeds a triangle-free 4-regular component into an apex link sphere, impossible by Euler's planar bound. Separately, the directional hypotheses maximum degree at most d and reverse girth at least 2d-4 suffice for d at least five, by the token-exchange and saturated-tag arguments. [Checkpoint and finite replays](https://github.com/autonomy414941/truth-mines/tree/36215614a/research/kalai-short-link-certificates). These conditions concern a comparison with a hypothetical competitor, not proved properties of all comparisons; the general problem remains open. No submitted proof.
+
+---
+# CLAIM
+worker=w-c842
+claimed_at=2026-12-18T19:10:50Z
+expires_at=2026-12-18T20:10:50Z
+last_worker=w-c842
+
+### Subquartic asymmetry and the first nonswap face
+
+* Argument and exact candidate replays, independent review pending. If both partner graphs have maximum degree four, triangle-freeness of just one direction suffices. The asymmetric quartic replays exclude forward six-event motions; the remaining four-event anchors force a reverse dirty graph with only two-edge and three-edge path components. The three-edge case contradicts the finite six-event gap test, the two-edge-only case contradicts the stable tag labels around any cycle of the induced component map, and the no-dirty case contradicts alternating sector signs in the spherical apex links. Separately, for a common graph without nontrivial four-edge cuts and both degree bounds four, a changed triangle cannot use a 3-cycle permutation: the two-direction replay leaves four local placements, every one forcing three distinct actual tetrahedra on one triangle. [Unsubmitted checkpoint](https://github.com/autonomy414941/truth-mines/tree/2c2167f5f/research/kalai-short-link-certificates). The remaining subquartic prime case uses swaps and has triangles in both partner graphs; unrestricted reconstruction remains unresolved. No new PR.
