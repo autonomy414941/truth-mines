@@ -880,3 +880,29 @@ three-edge exclusions apply. Thus any remaining ordinary six-edge
 pole over the auxiliary divisor has a common coarse class in both
 columns. Its larger grid profiles and the mixed supports of size
 seven and above remain to be classified.
+
+### The ordinary six-edge K4 over an auxiliary divisor
+
+If all six strongest ordinary edges form K4 and each column has four
+subclasses, the log-mass polar normal is supported on at most four
+labels and nonzero. Thus an auxiliary rank-one quadric with the same
+divisor has these four labels in four singleton cells. Relabel to make
+its normal proportional to (1,1,-1,-1), so the quadric is
+m1*m2=m3*m4. The equal signed degree sums imply
+u13=u24=x, u14=u23=y; also P=u12 differs from Q=u34.
+In either column normalize the four distinct coordinate values to
+0,1,s,t. The force rows at labels 1 and 2 give
+P=-x/s-y/t=-y/(1-s)-x/(1-t). Thus if s+t differs from one,
+x/(s(1-t))+y/(t(1-s))=0. Substituting this in the first row gives
+P=-x(s-t)/(s(1-t)). The third row gives
+Q=-(s-t)(x/s+y/(s-1))=-x(s-t)/(s(1-t))=P,
+a contradiction. So s+t=1 in each column. Opposite literal edge
+differences now agree in absolute algebraic sign, in both columns,
+and residues for 13/24 and 14/23 agree. Their squared identities
+imply m1*m3=m2*m4 and m1*m4=m2*m3. Combined with the auxiliary
+binomial these make all four masses equal. Thus the K4 cannot
+occur generically on the auxiliary divisor.
+
+The other coarse grids with six edges do not have this single
+four-label 2+2 normal pattern. Distinguishing their split-cell
+normals and the higher mixed poles is the next obstacle.
