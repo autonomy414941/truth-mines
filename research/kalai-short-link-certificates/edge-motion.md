@@ -805,3 +805,36 @@ reverse word around f has at least two distinguished odd flip
 gaps with disjoint initial pairs s,t. The surviving four-event
 words and these joint restrictions do not yet prove absence of
 all nonunique comparisons.
+
+The canceled six-event case of this asymmetry is in fact
+excluded by verify-quartic-canceled-spoke.mjs. The reverse
+word of its repeated edge f is nonanchored and therefore has
+five or six events. It has disjoint distinguished gaps for
+s and t; both are on two distinct old anchor words. The
+forward quartic checker states that the six-event four-motion
+word has six image vertices, with no anchor. Its only repeated
+motion edge is disjoint from the simple motion square: there
+are exactly five distinct motion edges, no chord by
+triangle-freeness, and a pendant edge would give only five
+image vertices. For the last assertion, every image vertex
+moves at some event unless it belongs to every image pair,
+which would be an anchor. In the two forward events using
+f the reverse tag is f itself, while in each of the other
+events the target triangle contains at most one endpoint of f
+(the moving token uses the square). Thus none of the six known
+old event triangles can appear as inverse taint triangles of f.
+
+The test labels the old e endpoints 0,1, their disjoint tags
+s,t as 0-2 and 1-3, and their four further partner neighbors
+as 4,5 and 6,7 respectively. It enumerates all candidate inverse
+words, tags, and an additional distinguished gap disjoint from
+the distinguished initial gap. Embeddings put the two denoted
+pairs on s and t in either order of endpoints and respect
+distinct labels within a word. They may reuse any compatible
+known labels and add new ones. Imposing maximum degree four
+on the union with the seven prescribed old partner edges and
+excluding the six prescribed event triangles leaves no
+placement. This removes the canceled six-event motion against
+a triangle-free side, together with the earlier elimination of
+its six-event anchored motion. Four-event anchored motions
+and their global incidence remain.
