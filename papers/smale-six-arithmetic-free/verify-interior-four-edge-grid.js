@@ -59,7 +59,7 @@ for (const C of [2,3]) for (let mask = 1; mask < 1 << (4*C); ++mask) {
       deg[i]=(deg[i]??0)+1;
     return Object.values(deg).sort();
   });
-  if (d[0].length<3 || d[0].filter(x=>x===1).length>3 ||
+  if (d[0].length<3 ||
       d[1].length!==C || d[1][0]<2) continue;
   const k=d.map(a=>a.join("")).join("-");
   const expectedVertices={"222-33":4,"1113-33":4,"222-222":3};
@@ -68,3 +68,33 @@ for (const C of [2,3]) for (let mask = 1; mask < 1 << (4*C); ++mask) {
 }
 assert.deepEqual(mixed,{"222-33":24,"1113-33":8,"222-222":24});
 console.log(JSON.stringify({mixed}));
+
+// Five ordinary edges: each projected graph needs at most five vertices.
+const fiveOrdinary = {};
+function gridFive(v, first) {
+  const e=[];
+  for (let a=0;a<v.length;++a) for (let b=a+1;b<v.length;++b)
+    if (v[a][0]!==v[b][0] && v[a][1]!==v[b][1]) e.push([a,b]);
+  if (e.length===5 && new Set(e.flat()).size===v.length) {
+    const deg=[0,1].map(j=>{
+      const sides={}, degrees={};
+      for (const [a,b] of e) {
+        const x=v[a][j], y=v[b][j], side=[x,y].sort().join(",");
+        sides[side]=(sides[side]??0)+1;
+        for (const p of [x,y]) degrees[p]=(degrees[p]??0)+1;
+      }
+      return {sides:Object.values(sides).sort().join(""),
+        min:Math.min(...Object.values(degrees))};
+    });
+    if (deg.every(d=>d.min>=2)) {
+      const key=deg.map(d=>d.sides).join("-");
+      fiveOrdinary[key]=(fiveOrdinary[key]??0)+1;
+    }
+  }
+  if (v.length<6) for(let i=first;i<25;++i)
+    gridFive([...v,[Math.floor(i/5),i%5]],i+1);
+}
+gridFive([],0);
+assert.deepEqual(fiveOrdinary,{"5-11111":1200,"122-113":1800,
+  "113-122":1800,"11111-5":1200,"122-11111":1800,"11111-122":1800});
+console.log(JSON.stringify({fiveOrdinary}));

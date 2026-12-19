@@ -695,3 +695,99 @@ differences left unspecified. This is only a test of the leading
 necessary system. It is not a Laurent solution, not a proof of a
 vertical component, and not a counterexample to finiteness. The
 fixed mass-gradient normal and next-order constraints are needed.
+
+### The 4+2 resonance is not an auxiliary rank-one mass divisor
+
+In the surviving grid put a=m_B,b=m_A, so in common z units
+z_A=a,z_B=-b. Let d=m_O0 and e=m_O1. The squared-residue formulas
+on the two repeated sides give r=u2/u1=±d sqrt(a+b)/b^(3/2).
+The two negative ratios u3/S,u4/S have absolute values with cubes
+e^2(a+b)/(b^3(1+r)^2) and e^2(a+b)/(a^3(1+r)^2), respectively.
+Their absolute values sum to one; consequently
+e=|1+r|(ab)^(3/2)/(a+b)^2.
+On any smooth branch at positive masses both intercept and slope
+of the resulting affine relation in (d,e) at fixed a,b are nonzero.
+
+The log-mass gradient residue at O1 is u3+u4=-S, not zero, and
+its total support is included in these four labels. If the same
+mass divisor admits an auxiliary-only pole, its auxiliary rank-one
+quadric must have exactly those four labels as its four singleton
+cells: its log normal is nonzero at each constituent of every cell.
+At fixed a,b a singleton binomial gives either e proportional to d
+or e proportional to 1/d. Neither agrees on an open interval with
+a nonzero-slope, nonzero-intercept affine relation. Hence a divisor
+arising from a purely auxiliary pole cannot use this six-edge mixed
+pole as its second type. This does not eliminate 4+2 at unrelated
+mass divisors.
+
+### Mixed size six: the 3+3 profile
+
+The three auxiliary labels share their leading w coefficient, by
+the exclusive auxiliary w balance. Their projected z source has at
+least two distinct nonzero values and a nonzero origin defect,
+and each far defect is in the same direction. All ordinary labels
+lie in the coarse z origin class: any outside edge needs at least
+a second outside edge to accompany it, leaving too few for three
+nonzero defects. Their w graph has either a triple side or three
+sides of a triangle, so its labels lie in a single coarse w class.
+The complete-grid replay, now allowing four source rows, gives
+exactly the same three profiles as in the 3+2 case.
+
+For (222,222) the ordinary labels are three in number. If the
+ordinary w leading depth is greater than b_a, all six labels are
+consumed and the auxiliary w moment cannot vanish. At depth b_a
+the two nonzero ordinary rows are auxiliary rows; both must be
+present by the source condition. They are opposite in sign in common
+real z units, by the weighted auxiliary z moment. The cube-root
+triangle argument used for 3+2 now excludes this case: the two
+ordinary extreme defects are opposite and the auxiliary ones are
+in the same direction.
+
+For (222,33) there are four ordinary labels, so they meet the
+three auxiliary labels, and all nonzero ordinary rows contain
+auxiliary labels. If the repeated row is the origin, both far
+ordinary rows are singleton. The same equal-modulus cube-root
+argument as for (3 ordinary, 2 auxiliary) fixes the two origin
+masses independently, with the role of the auxiliary a/b ratio
+now given by the total auxiliary masses in the two rows. Those
+two origin masses occur in none of the auxiliary sources, so this
+is codimension two. If a far row is repeated, direct the ordinary
+edges from one w column to the other: the three z differences have
+two signs of one kind and one of the other. The cube-root sum
+then forces the u/z ratios to share a positive ray. The ordinary
+defects at the two far extremes are opposite, unlike the auxiliary
+defects.
+
+For the star (1113,33), all four rows are source rows (a nonzero
+defect at every leaf and three distinct auxiliary far rows). They
+are distinct literal labels by the grid. The three far labels are
+the auxiliary labels, because four ordinary and three auxiliary
+labels force overlap and the ordinary coarse w class is fixed.
+Orient all edges out of the centre, let x_i be the z difference
+to leaf i, and d_i the signed auxiliary leaf mass: d_i=m_i at a
+far leaf and d_i=-(sum of auxiliary masses) at the origin leaf.
+The leaf force condition gives u_i/x_i=k d_i, for common nonzero
+k. The common w difference and the squared-residue formula imply
+x_i^3 proportional to M_i^2/d_i^2. If the centre is the origin,
+all three cubes coincide. The auxiliary first z moment then says
+that the three distinct cube-root directions with positive
+weights balance, forcing all three far masses equal (codimension
+two). If the centre is far with mass a, and the two far leaves
+have masses b,c, then x_b^3=x_c^3 and
+x_0^3/x_b^3=m_0^2/(a+b+c)^2>0. The auxiliary z moment gives
+(a+b+c)x_0=b x_b+c x_c. A positive mixture of two distinct
+cube-root directions lies strictly inside their smaller cone,
+which contains none of the three cube-root rays in its interior.
+This contradicts the permitted direction of x_0.
+
+The mixed 3+3 case consequently cannot occur generically along a
+mass divisor. A divisor detected by a purely auxiliary pole must
+now have a further pole either purely ordinary on at least five
+edges or mixed on at least seven edges. For five ordinary edges the
+unshared two-edge argument rules out two depth pairs (2+3). The
+projected subclass graph cannot be disconnected, since its size-two
+component requires four actual labels and its size-three component
+requires at least three disjoint actual labels. Replay the complete
+5 by 5 grid check for the three remaining ordinary five-edge profiles:
+(5,11111), (122,113), (122,11111), and their transposes. Their mass
+resonances are not classified here.
