@@ -33,3 +33,39 @@ Here only three or four additional exterior low labels are treated.
   Do not treat any preliminary projection as an exclusion.
 
 No independent audit or PR; degree twenty and mask 2207 remain open.
+
+## Final author closure of the exterior charts
+The remaining residue extension cases of the three-extra-witness
+chart have been reconstructed: the ordinary and two-level special
+extensions give 24 partition checks, of which 23 reject at digits
+1--2 and one is a duplicate of a simple alias contradiction. In
+the two special A(y)=0 towers the z extensions yield no b layout.
+The main combined replay gives 253 digit rejections and two
+H1 simple-alias exclusions, besides the 31 b=0 digit rejections.
+
+For the four-extra-witness generic chart the raw degree-33622
+projection factored. A direct fiber sieve independently of the
+timed-out projected resultant checked all 117 factors. It computes
+exact gcds in the e-polynomials over each residue field, removes D=0
+factors, and tests the H1 polynomial. It leaves ten linear e-fibers,
+nine from rational d and one from a quadratic d. The b,c,r reconstruction
+gives 22 layouts. All five distinct d,e D=0 profiles were split over
+the indicated c towers; each omitted CEXT in one tower splits in the
+other listed tower for the same base, and none gives a b layout.
+The three special regular one-parameter strata and the d=e=1 charts
+have been reconstructed, as have the A(t)=0 quadratic/cubic towers
+(no b layout in those exceptional towers).
+
+The ordinary special replay has 57 digit exclusions and two singular
+outputs; the generic/double-one replay has 45 digit exclusions and
+four singular outputs. The inconsistent fractional replays are
+performed in an exact square-root uniformizer. The two consistent
+first-order outputs have c=d=e=u=r as *actual* aliases. For those,
+the first H1 polynomial modulo higher weight is
+4 b^4+3 b^3 e+5 b^2 e^2+3 b e^3+4 e^4, of weight eleven.
+Its values on the respective residue pairs (13,10) and (7,1) are
+1 and 16, so no higher correction can cancel it.
+
+Together with the independently separated charts of the preceding
+fork backup, this completes 2207 in the author-side cover.
+No independent mathematical audit and no Ready PR.
