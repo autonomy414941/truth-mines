@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { graph,moves,init,synth } from './verify-relative-cone-sat.mjs';
 import {T,props} from './verify-solid-torus-rotation-calibration.mjs';
 function pgraph(F,n){const L=Array.from({length:n},()=>[]),B=Array.from({length:n},()=>[]);for(const [key,Q]of F){if(Q.length===2){const [a,b]=Q.map(x=>x[0]);L[a].push(b);L[b].push(a);}else{B[Q[0][0]].push(key);}}return {L,B};}
-function solve(P,{starDegree=true,fast=false,pathCap=4000,cspCap=15000}={}) {
+function solve(P,{starDegree=true,fast=false,pathCap=4000,cspCap=15000,onRoutes=null}={}) {
   let truncated=false;
   const n=P.L.length,E=new Map();
   const reachable=new Set([0]); for(const u of reachable)for(const v of P.L[u])reachable.add(v);
@@ -117,7 +117,7 @@ function routeClasses(Q){
 }
 function csp(dom,L){if(++seen>cspCap)return;
  if(!dom.length){
-  const result=routeClasses(L);if(result.length)contained++;
+  const result=routeClasses(L);if(result.length){contained++;if(onRoutes)onRoutes(L.map((q,i)=>[ev[i],q.path]));}
   for(const c of result)if(c.includes('1'))classes.set(c,(classes.get(c)||0)+1);
   return;
  }

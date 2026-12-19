@@ -1,0 +1,72 @@
+# Positive orbit guard from boundary carrier degrees
+
+This finite certificate concerns the same 40-node marked scaffold
+and order-three node action as [anchored-cocycle.md](anchored-cocycle.md).
+The entire optional graph in this certificate has radius two and at
+most 32 original internal edges removed. It is **not** a test of
+arbitrary realizations of the boundary or all 40-tetrahedron graphs.
+
+The following eight selected edges (one from each orbit) are
+incompatible with any solid-torus filling in that scaffold:
+
+```
+18,24   24,25   27,28   17,29
+21,29   28,30   22,31   18,32
+```
+
+No other edge selections, exclusions, short-cycle cohomology
+relations, or chosen meridian are assumed. The independent DRAT check
+is run directly on the graph constraints and these eight positive
+units. One precursor fixed all 343 edge selectors; after translating
+the 73 chosen edges to 25 orbit representatives, the above guard was
+extracted and rechecked. There is no claim that it is minimal.
+
+## Why the formula is necessary
+
+Every vertex pair on the marked boundary occurs as an edge. Inside
+an actual triangulation the tetrahedra containing a fixed boundary
+vertex form the dual of its disk link. At a tetrahedron in this
+carrier, the internal carrier degree is three minus the number of
+incident boundary triangles containing that vertex. For a fixed
+boundary edge, use two minus that boundary-face count instead, since
+this link is an interval. If two tetrahedra containing the vertex
+or edge share a face, that face contains the vertex or edge: both
+labels, when present, belong to both four-sets. Thus the degrees
+are those of the induced carriers, and can be gated by simple
+vertex-membership indicators.
+
+For every triple of named vertices, a boundary face can occur in
+only its designated port tetrahedron. An interior face can occur
+either nowhere or in exactly two tetrahedra which are adjacent.
+Beyond the scaffold graph constraints, the only fixed edge
+selections are the eight orbits. No corner charts are fixed. The carrier
+constraints do not require the induced sets to be connected, so
+the proof excludes even that relaxation. Positive controls use
+the actual named memberships in the genuine seven- and
+forty-tetrahedron triangulations.
+
+The counter used here represents “at least j true inputs” for a
+processed prefix and encodes the equivalence at every step, including
+the initial one-input row. A prior exploratory encoding omitted
+the reverse implication of the initial row. That was a relaxation,
+not a reason to exclude anything, but it permitted fake degree
+assignments. The verifier here uses the corrected equivalence.
+
+The deletion cap is material: removing it while keeping radius two
+allows a satisfying assignment to these necessary conditions for
+the same eight orbit facts. That assignment is not a certified
+triangulation. Do not use this guard outside its exact scaffold
+without checking the modified formula.
+
+```sh
+node verify-relative-orbit-guard.mjs
+node verify-relative-orbit-guard.mjs --relaxed-cap
+```
+
+The checker also verifies an independent eleven-orbit guard obtained
+on re-entering the same resumed candidate search. It is not needed
+for the first eight-orbit result. Both statements have the same
+scaffold restrictions. In a separate trial radius two without the
+deletion cap allows candidate geometry; full chart checks on that
+broader trial remained negative, including the distinct planar-link
+obstruction described in [boundary-link-chart-compatibility.md](boundary-link-chart-compatibility.md).

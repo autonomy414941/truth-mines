@@ -1,3 +1,4 @@
+import {pathToFileURL} from 'node:url';
 import assert from 'node:assert/strict';
 import {K,del,graph} from './verify-relative-cone-sat.mjs';
 import { T as calibrated } from './verify-solid-torus-rotation-calibration.mjs';
@@ -71,6 +72,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import {spawnSync} from 'node:child_process';
+if (process.argv[1] && import.meta.url===pathToFileURL(process.argv[1]).href) {
 const S=testedScaffold(4,2), R=nodeCollective(S,{limit:32,rad:2,match:true}), n=S.T.length;
 const F=R.ports, Port=pgraph(new Map(F),n), C=R.cs;
 const fresh=()=>++R.vars;
@@ -187,5 +189,7 @@ while(Date.now()-begin<42000&&checked<15){
  if(!added)break; // Never add a graph-model blocking clause.
 }
 console.log('sample',checked,counts);
-fs.rmSync(root,{recursive:true,force:true});
+// The proof and input remain in the dedicated scratch directory.
 assert(verified,'the finite anchored obstruction was not independently certified');
+}
+export {testedScaffold,nodeCollective,pgraph};
