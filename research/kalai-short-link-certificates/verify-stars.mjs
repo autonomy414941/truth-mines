@@ -55,6 +55,60 @@ function stars(R,U,D){
       if(count(A,new Set([v[i],v[j]]))!==v.length-2)return 'cutPair';
     return 'survives';
   }
+
+  const ridgeIndex=new Map(h.E.map(e=>{
+    const i=Math.floor(e.A[0]/4),j=Math.floor(e.B[0]/4);
+    return [Math.min(i,j)+','+Math.max(i,j),e];
+  }));
+  const residualIndex=new Map(R.map((e,i)=>[e.A.join(','),i]));
+  function peripheralConflict(values,ix){
+    const vertices=h.G.flatMap((_,i)=>labels[i].some(x=>values[ix.get(x)]===1)?[i]:[]);
+    const V=new Set(vertices), adj=h.G.map(row=>row.filter(x=>V.has(x)));
+    const P=R.map(e=>e.P.filter(p=>e.A.every((x,j)=>
+      (values[ix.get(root(U,x))]===1)===(values[ix.get(root(U,e.B[p[j]]))]===1))));
+    const angle=(a,b,x,y)=>{
+      const e=ridgeIndex.get(Math.min(a,b)+','+Math.max(a,b));
+      if(a>b)[x,y]=[y,x];
+      const j=e.A.indexOf(x), t=residualIndex.get(e.A.join(','));
+      if(t===undefined)return e.B[j]!==y;
+      P[t]=P[t].filter(p=>e.B[p[j]]===y);
+      return P[t].length===0;
+    };
+    const limit=10;
+    let bad=false;
+    for(const start of V){
+      (function visit(path){
+        if(bad)return;
+        const m=path.length,last=path.at(-1);
+        if(m>=3&&adj[last].includes(start)){
+          if(path[1]>last)return;
+          const omit=new Set(path);
+          if(count(V,omit)!==V.size-m)return;
+          for(let i=0;i<m;++i){
+            const a=path[i],b=path[(i+1)%m];
+            const x=4*a+h.G[a].indexOf(path[(i+m-1)%m]);
+            const y=4*b+h.G[b].indexOf(path[(i+2)%m]);
+            if(angle(a,b,x,y)){bad=true;return;}
+          }
+          return;
+        }
+        if(m>=limit)return;
+        for(const next of adj[last]){
+          if(next<=start||path.includes(next))continue;
+          if(path.slice(1,-1).some(v=>adj[v].includes(next)))continue;
+          visit([...path,next]);
+        }
+      })([start]);
+      if(bad)return true;
+    }
+    const base=U.slice();
+    for(const [i,{A,B}]of R.entries()){
+      for(let j=0;j<3;++j)if(P[i].every(p=>p[j]===P[i][0][j]))
+        base[root(base,A[j])]=root(base,B[P[i][0][j]]);
+    }
+    return D.some(([x,y])=>root(base,x)===root(base,y));
+  }
+
   for(const [x,V]of groups){
     const n=V.size, ix=new Map([...V].map((v,i)=>[v,i])), cons=[];
     for(const i of cases.get(x)){
@@ -96,7 +150,8 @@ function stars(R,U,D){
         if(i>=0&&j>=0&&i!==j){changes=true;break;}
       }
       if(changes){
-        const mode=process.argv.includes('--local-only')?'survives':topology(a,ix);
+        let mode=process.argv.includes('--local-only')?'survives':topology(a,ix);
+        if(mode==='survives'&&process.argv.includes('--peripheral')&&peripheralConflict(a,ix))mode='peripheralConflict';
         res.filters[mode]=(res.filters[mode]??0)+1;
         if(mode==='survives')++moved;
       }

@@ -134,3 +134,89 @@ internally and one has disconnected complement. All are rejected
 by the vertex-star rules, without enumerating global transports.
 The author replayed the whole instance from the given seed;
 failure on another input would not constitute a nonunique sphere.
+
+## Two families with directly sufficient short links
+
+A general sufficient condition is that in one given closed
+combinatorial 3-manifold every ridge contains at least two edges with
+link length at most five. Such cycles are induced in the facet graph
+and are genuine edge links in any closed combinatorial 3-manifold
+competitor. At each shared triangle their distinct turns fix two
+different corner correspondences; the last correspondence is forced.
+This is enough on its own, without the candidate star search.
+
+The previously unfinished antipodal 600-cell quotient is covered.
+`make-rp3-600-cell.mjs` enumerates the standard 120 exact coordinates
+in the ring of the golden ratio, their 600 tetrahedra, and verifies
+strict supporting hyperplanes by exact inequalities. The facet list
+is closed along ridges, hence is the entire boundary of the convex
+hull. The antipodal quotient identifies the 600 facets in pairs.
+Around any vertex no two star neighbors are antipodal (their inner
+product with the central vertex is the same positive number),
+and every quotient facet over that vertex has a unique lift
+containing it, so the quotient is simplicial with spherical links.
+It has 60 vertices, 300 tetrahedra, and 360 edge links, all
+pentagons. The independent graph-input replay resolves everything
+from those 360 short cycles, with no unit or star tests.
+
+The same criterion gives an infinite family of periodic A15
+quotients, not just automorphism counts of particular quotients.
+`make-a15-torus.mjs` independently certifies the primitive periodic
+template of 46 tetrahedra via exact strict empty circumspheres.
+Integer coordinates scale the period cell to side four. All
+examined centers are between -4 and 8 in each coordinate and
+radii at most 4, so no lattice offset outside the checked box
+can be inside or on one of those spheres. Strict empty spheres
+give Delaunay cells with disjoint interiors (equivalently,
+supporting hyperplanes for the paraboloid lifting). Their
+volume sum in a period cell is its total volume, so their
+periodic locally finite union fills space. There are 54 edge
+orbits, six of degree six; each of the 92 triangle orbits
+contains either zero (56) or one (36) degree-six edge. In
+each lifted closed vertex star the offsets of a fixed vertex
+type have coordinate-wise spread at most one. Thus quotienting
+by a translation sublattice with no nonzero vector of sup norm
+at most one is locally injective on stars; all edge links and
+the triangle count condition survive. In particular every
+rectangular period with its three coordinates at least two
+gives a closed 3-torus whose graph has no other closed
+combinatorial 3-manifold reconstruction. The smallest such
+rectangular example has 64 vertices and 368 tetrahedra, and
+the independent graph replay fixes all transports from 384
+short links.
+
+Example commands (temporary paths may be supplied instead):
+
+```sh
+node make-rp3-600-cell.mjs rp.dat
+node make-star-certificate.mjs rp.dat rp.json
+node verify-stars.mjs rp.json rp.dat
+
+node make-a15-torus.mjs 2 2 2 torus.dat
+node make-star-certificate.mjs torus.dat torus.json
+node verify-stars.mjs torus.json torus.dat
+```
+
+These are exact author-produced checks of a sufficient condition,
+not proof that all simplicial spheres satisfy it.
+
+## Perles pieces and conditional angular tests
+
+The optional `--peripheral` filter uses a candidate star hypothetically:
+if the candidate were a genuine vertex star, each induced
+nonseparating cycle of its own 3-connected planar link-dual
+would be facial and would give the second corner constraint
+along that cycle. It enumerates such cycles up to length ten
+and rejects the candidate only if their required transports
+conflict with a local option or a forbidden corner pair.
+The length limit only forgoes additional rejections.
+Separately, [Doolittle's Section 3](https://arxiv.org/abs/1809.00662)
+supplies a genuine counterexample to recognizing stars by
+planarity, connectivity and complement alone. His 26-facet
+Perles piece has 15 peripheral cycles (two through each edge)
+but fails the ambient short-link condition. For instance the
+ambient induced square ABDE–ADEH–DEGH–BDEG would contain the
+candidate star's labeled corner at BDEG (both turns use other
+corners), yet ADEH is outside that candidate. This checked
+obstruction uses the ambient graph, not planarity of the
+candidate alone.
