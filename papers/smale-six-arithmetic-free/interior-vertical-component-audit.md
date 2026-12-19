@@ -153,3 +153,56 @@ is already parallel to the gradient of this resonance condition.
 Subleading coefficients, additional pole types, or another idea
 are necessary to proceed. No incidence component on this
 resonance locus is constructed here.
+
+## Three-edge divisor constraints beyond label triangles
+
+If both column subclass graphs are parallel triples, each vertex
+of a strongest edge has one of four pairs of subclass labels, and
+no two distinct body vertices can have the same pair (their
+distance would have a strictly stronger pole). Only the two
+unordered diagonals can cross both partitions, contradiction.
+
+If one column is parallel and the other triangular, after common
+scaling the three leading u values satisfy
+u_e^3 proportional to +/- (m_i m_j)^2. For the triangular column
+use its cycle orientation: the differences are proportional to
+u_e; the other column differences are one common value up to sign.
+The directions of the u values thus lie on a 60 degree grid. If
+they are noncollinear, a strictly positive balance of three
+distinct rays requires all three cyclic gaps to be less than
+180 degrees. On this grid the gaps must all equal 120 degrees,
+and the three magnitudes are equal. This gives two independent
+relations among the three mass products.
+
+If both columns are triangular the same calculation gives
+u_e^4 proportional to +/- (m_i m_j)^2. A noncollinear balance on
+the 45 degree grid has cyclic gaps 90,135,135 degrees, so two
+magnitudes are equal and the third is sqrt(2) times either.
+This again gives two independent ratios of the mass products.
+Independence holds since any three distinct edge-incidence vectors
+in {0,1}^6 with weight two are affinely independent.
+
+Thus a generic point on a possible mass divisor with exactly
+three strongest ordinary edges must have collinear u and satisfy
+a three-term resonance with exponent 2/3 (one parallel column)
+or 1/2 (both triangular). It cannot admit two different such
+resonance hypersurfaces. To see when they are identical, lift
+homogeneously to logarithmic masses. The first hypersurface has
+exp(p)+exp(q)=1 with independent edge-exponent differences p,q.
+If a second equation agrees on an open subset, it agrees on the
+connected first hypersurface by analyticity. Its linear exponents
+must vanish on the common kernel of p,q, by positivity and
+boundedness along each full line in that kernel, hence are linear
+combinations of p,q. Put x=exp(p). Their equation becomes
+x^a(1-x)^b+x^c(1-x)^d=1 for 0<x<1. Boundedness at both ends
+makes the exponents nonnegative. At each end exactly one of the
+corresponding two exponents is zero, and the same monomial cannot
+be constant 1. Up to interchange, the equation is
+(1-x)^b+x^c=1; first-order endpoint comparison yields b=c=1.
+Thus the signed exponent differences must be identical, up to
+interchange. In particular 2/3 and 1/2 cannot give the same divisor.
+
+This still allows multiple poles of a fixed resonance type,
+and says nothing about four or more strongest edges or a mixed
+ordinary/auxiliary pole of that size. This is not an exclusion
+of all vertical mass divisors.
