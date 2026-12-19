@@ -918,8 +918,10 @@ positions of every other body then have at most two
 choices modulo translation and rotation. This is
 incompatible with a physical arc. Thus the author
 candidate excludes a generic vertical mass divisor
-detected by a pure ordinary K4 strongest pole. It
-depends on both the earlier exhaustive strongest-pole
+detected by a pure ordinary K4 strongest pole with
+nonzero leading normal. The distinct reciprocal-square
+loci detected solely by zero-leading-normal pure K4
+poles were not classified here. It depends on both the earlier exhaustive strongest-pole
 shape list and the new normal/partner/secondary
 arguments. No independent audit is claimed and lower
 dimensional exceptions and other strongest-pole
