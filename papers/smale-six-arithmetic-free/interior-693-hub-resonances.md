@@ -155,3 +155,52 @@ resonances and the two bar identities while avoiding
 both of those symmetry cases. The positive bar identities
 can be met algebraically near equal input radii; they
 alone do not preclude a physical arc.
+
+## Equality at the attached satellite alone is impossible
+
+In fact the symmetry exclusion needs only a_S=b_S, without any
+condition on a_T,b_T. Set a_S^2=b_S^2=X. At a zero of d,
+S is bounded with z_S→u, w_S→-u, u^2=-X, and z_S+w_S=d.
+As already shown, ell_QS^2=X and z_Q,w_Q=kappa*d+o(d).
+The exact QS squared metric now gives
+    w_S*(z_Q-w_Q) = z_Q*w_Q-d*w_Q
+                 = (kappa^2-kappa)*d^2+o(d^2).
+Thus the coefficient of (z_Q-w_Q)/d^2 is
+kappa*(1-kappa)/u, nonzero and purely imaginary. Write
+r_AQ = rho*d+o(d), with rho=±kappa real since the square
+of that ratio tends to kappa^2. In the difference of the
+hub A equations, the coefficient of d^-1 from Q is therefore
+m_Q*kappa*(1-kappa)/(rho^3*u), purely imaginary nonzero.
+The subtraction of its centre contribution has no effect
+at this order, and the AB term cancels exactly.
+
+All other d^-1 coefficients in the same difference are
+real. For S this is trivial (it is bounded). For T this
+follows from its explicit signed-pole coordinates: the
+possible leading pole coefficient is delta_T, a real
+difference of two positive squared radii, and otherwise
+there is no pole. For P the already proved bound p≤1
+leaves a possible d^-1 coefficient only if p=1. When
+p=1, SP diverges since S has both coordinate limits
+nonzero, so the SP forces at S are o(d^-1). All AS, BS
+and SQ forces at S are bounded. If T is bounded, ST
+is a unit, as proved above; if T has a pole, ST diverges
+and both ST forces are o(d^-1). Consequently the centre's
+d^-1 coefficients must vanish in both rows at S.
+It follows that if P has a simple pole, its vector of
+d^-1 coefficients is minus m_T/m_P times that of T, in
+particular real. The coefficients multiplying P and T
+in the A row are real because their distances to A are
+positive constants on the physical arc and therefore
+the same signed constants on the entire irreducible curve.
+Taking the imaginary part at order d^-1 in the A row
+now gives a contradiction.
+
+Thus a_S^2≠b_S^2. By reflection a_S^2≠a_T^2 as well.
+In particular the two bar identities imply ell_QS^2≠b_S^2
+and a^2≠a_T^2. At a finite BP zero its B,P,Q triangle
+therefore has pairwise distinct off-column limiting
+coordinates: if any two coincided, its matched leading
+coordinate orders force all three to coincide in both
+columns. Then SQ and SB would have the same limiting
+squared metric, contrary to ell_QS^2≠b_S^2.
