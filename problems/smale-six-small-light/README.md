@@ -236,4 +236,6 @@ Candidate generic pure K4 divisor closure (author argument and exact replay, bac
 
 Scope correction (backup a5a3f0f3f): the K4 closure applies only when the detecting pure K4 pole has nonzero leading normal. Zero-normal K4 was excluded as a partner on the two resulting mass loci, not as a separate detector on a generic reciprocal-square locus of its own. That detector, mixed-only divisors, and lower-dimensional exceptions remain open.
 
+Zero-normal pure K4 obstruction and sourced triangle next target (backup 5f74384c8): using the full diagonal-equivalent projective kernel, not rank alone, gives t^3 and (t-1)^3 equal to signs. The quadratic evaluation then forces the sum of all four inverse squared masses to be zero, impossible at positive masses. Lean checked the algebra from the normalized kernel rows and quadratic evaluations; the reduction from the geometric force model remains an author argument. Thus there is no positive zero-normal K4 detector, not merely an unexamined reciprocal-square locus. For the lowest mixed O3+A2 detector, its explicit conormal matches the sourced three-mass equation and excludes the other single-triangle mixed partners at generic masses. Multiple-group and K4 mixed partners and a global sourced-pole argument remain. Independent review absent; Draft #526 unchanged.
+
 Status: open
