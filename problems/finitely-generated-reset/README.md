@@ -708,3 +708,10 @@ Parked; no PR. The unaligned grade just before the first switch also closes by t
 **Argument, not Lean or independent review.** In the middle-run double-grade branch, trace and determinant on the nil compression force all coefficient tests once the last power is in the initial pure span. In the equality case with one extra B rank, the two opposite nil tests have incompatible last nonzero powers, allowing the remaining powers to be allocated within budget. The first middle grade is also excluded in the anchored case, with either one or two pure-tail vectors.
 
 Parked; no PR. Reopen at the outer-switch double grades, unstable anchors or four/five runs. The general carrier and DFA bounds remain unchanged.
+
+
+## Forward four runs close except a hidden singleton endpoint
+
+**Argument and exact local matrix checks, not Lean or independent review.** The rank-three marker bounds the gap phases even with a double grade. For truncated flanks the two bad late matrices cannot coexist in the stable-cap semigroup. For a surviving pure tail, adding one initial B tests just the required entrance phase. The same method handles a hidden first grade if the corresponding outer run has length at least two.
+
+Parked; no PR. Endpoint changes reduce to three or five runs. The hidden singleton, reverse four, and five runs remain, as does the general DFA bound.
