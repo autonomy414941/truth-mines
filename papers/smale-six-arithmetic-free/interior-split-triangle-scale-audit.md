@@ -197,3 +197,55 @@ additional scale-invariance test (or to finding another
 distance invariant in the balanced case); it does not
 exclude such a mass divisor. It also does not remove a
 K4+A4 partner with five-label normal support.
+
+One can enlarge G to every opposite-normal pair, even if
+some are not pole possibilities. A tangency identity
+N_i+N_j=0 implies scale invariance of the irreducible mass
+divisor: for a Laurent-polynomial equation f of the
+divisor, its Euler derivative (m_i d/dm_i+m_j d/dm_j)f
+is divisible by f, hence the hypersurface is invariant
+under the corresponding multiplicative action (or apply
+the local tangent flow on its smooth locus and take
+Zariski closure). Thus all extra edges introduced this way
+are valid scale directions. This enlarged graph is a
+disjoint union of complete bipartite blocks of equal
+absolute normal value, and isolated labels.
+
+If there is a two-label cover and at least one nontrivial
+block, there are normally multiple covers. A block with
+smaller side two and no other nontrivial block must be
+balanced 2+2: an unbalanced block 2+3 would have one
+remaining label, which by normal sum would join that
+same block, making it 3+3; a 2+4 spanning block violates
+normal sum. In the 2+2 case at either chosen actual pair,
+both colour sides are covers, giving one of two distinct
+W partners of the V labels, but these two candidate
+distances could in principle both be matched. Moreover,
+if the two outside normals are nonzero, they necessarily
+make another opposite pair and the cover condition fails.
+If the sum of smaller sides two comes from two star
+blocks, either both are size two (then every combination
+of one endpoint from each is a cover), or an unbalanced
+block must be balanced by the other labels. A size-two
+block has normal sum zero, so a size-three block plus
+one isolate forces the isolate to join it; size-two plus
+size-four cannot balance. Two size-three blocks can
+balance only at equal absolute normal value, and then
+merge into a 3+3 block. The case of two size-two blocks
+and two isolated labels with a cover therefore has those
+two isolated normal entries zero. At a fixed pole using
+one of the pairs, an exterior label can be compared to
+both labels of the other size-two block, and at most one
+of those can be in its row for a clique pole.
+
+If there is only one block and it is a star, two or more
+isolates produce different covers with the same centre
+and a varied W label, so at most one is matched at a
+given clique pole. A unique cover is possible only for a
+star of five labels and the remaining isolate: up to
+scale and sign the normal entries are the centre 1,
+four leaves -1, and isolate 3. This forces a binomial
+mass divisor with those exponents, by the same scale
+directions (or the logarithmic gradient). This specific
+binomial and the possibly matched 2+2 cover need separate
+treatment; neither is ruled out by the graph observation.
