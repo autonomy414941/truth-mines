@@ -114,3 +114,8 @@ for(let i=1;i<=4;i++){
   a=refine(a);b=refine(b);
   assert.equal(isolatedNeighborhood(a,i),isolatedNeighborhood(b,i));
 }
+const {possibleAnnularStar}=await import('./six-port-obstruction.mjs');
+const C=Array.from({length:6},(_,i)=>i);
+assert.equal(possibleAnnularStar(graph(trueT),C).possible,false);
+assert.equal(possibleAnnularStar(graph(K),C).possible,true);
+assert.equal(possibleAnnularStar(graph(trueT),C,0).possible,null);

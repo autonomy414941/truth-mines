@@ -78,3 +78,30 @@ candidate is not automatically an actual star. An actionable next
 test is to rule out all nonfacial candidate stars for a particular
 six-cycle, using the existing corner constraints in addition to
 these graph conditions, rather than increasing the local radius.
+
+The optional six-port checker implements a necessary combinatorial
+relaxation of this global test. The two triangular holes of a false
+annulus select exactly three ports apiece, one port on each cycle
+tet. Their interior dual graphs are connected. Every off-cycle
+tet in either hole has exactly three dual neighbors among that
+hole and the marked cycle, and none in the other hole. Enumerating
+the six binary port choices and the hole partition and propagating these finite constraints
+can prove the absence of every hole assignment; no planarity or
+sufficiency is assumed. For a known true six-link in a two-sided
+homology-zero comparison the zero-apex type is already excluded
+by its known connected complement, so a certified negative freezes
+the edge pair. A positive answer or a budget timeout freezes
+nothing. The 24-tet true/false examples give respectively no
+candidate and a candidate. On the 57-tet prime example, all four
+degree-six edges are certified in a 700-node budget, but the global
+reconstruction already closed without them. The 112- and 240-tet
+examples contain no degree-six edges; the latter obstruction to
+standalone peeling is unchanged.
+
+The six-cycle classification does not generalize by replacing
+six by seven. In normalized seven-cycle 4-set enumeration, the
+zero-common-vertex candidates include 360 expansions whose union
+has beta2=0 (336 with 20 edges and 24 with 21 edges on seven
+vertices); these are not ruled out by this complement criterion
+or the elementary vertex-link graph planarity test. No realization
+or classification is claimed for those candidates here.

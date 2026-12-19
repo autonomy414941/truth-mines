@@ -1,6 +1,7 @@
 // Whole-graph sufficient test for reconstruction of a known mod-two homology 3-sphere.
 // Uses dirty partner cycles and exclusive long-face tag constraints.
 import fs from 'node:fs';
+import {possibleAnnularStar} from './six-port-obstruction.mjs';
 import {pathToFileURL} from 'node:url';
 export const check = function dirtyCycleModes(facets, targetH2Zero=false){
   const key=t=>t.slice().sort((a,b)=>a-b).join(',');
@@ -13,7 +14,24 @@ export const check = function dirtyCycleModes(facets, targetH2Zero=false){
     for(let j=0;j<4;++j){const f=key(t.filter((_,k)=>k!==j));ridges.set(f,(ridges.get(f)??0)+1);(incident.get(f)??incident.set(f,[]).get(f)).push(i);}
   }
   if([...ridges.values()].some(n=>n!==2))throw Error('not a closed pseudomanifold');
-  const L=[...ridges.keys()].map(t=>edgePairs(t.split(',').map(Number))).filter(e=>e.every(x=>edges.get(x)>=6));
+  const fixedSix=new Set();
+  if(targetH2Zero&&process.env.MARKED_SIX_PORT){
+    const G=facets.map(()=>[]), star=new Map();
+    for(const [a,b]of incident.values()){G[a].push(b);G[b].push(a);}
+    for(const [i,t]of facets.entries())for(const e of edgePairs(t))if(edges.get(e)===6)
+      (star.get(e)??star.set(e,[]).get(e)).push(i);
+    for(const [e,on]of star){
+      const S=new Set(on),C=on.slice(0,1);
+      while(C.length<6){
+        const next=G[C.at(-1)].find(i=>S.has(i)&&!C.includes(i));
+        if(next===undefined)throw Error('six-tet edge link not a cycle');
+        C.push(next);
+      }
+      if(possibleAnnularStar(G,C,+process.env.MARKED_SIX_PORT).possible===false)fixedSix.add(e);
+    }
+  }
+  const isShort=e=>edges.get(e)<=5||fixedSix.has(e);
+  const L=[...ridges.keys()].map(t=>edgePairs(t.split(',').map(Number))).filter(e=>e.every(x=>!isShort(x)));
   let allowed=L.map(()=>[0,1,2,3,4]); // identity, swaps on the three sides, either 3-cycle
   const missingOrPresent=new Map();
   for(const [e,d]of edges)if(d===3){
@@ -21,7 +39,7 @@ export const check = function dirtyCycleModes(facets, targetH2Zero=false){
     if(base.length===3)missingOrPresent.set(e,ridges.has(key(base)));
   }
   let short = [...ridges.keys()].flatMap(f=>{
-    const pairs=edgePairs(f.split(',').map(Number)), tag=pairs.filter(x=>edges.get(x)<=5);
+    const pairs=edgePairs(f.split(',').map(Number)), tag=pairs.filter(isShort);
     return tag.length===1&&!missingOrPresent.get(tag[0])?[{pairs,tag:tag[0]}]:[];
   });
   function linkBridges(g) {
@@ -330,7 +348,7 @@ export const check = function dirtyCycleModes(facets, targetH2Zero=false){
       return !reject;
     }));
     rounds.push({edges:g.owners.size,dirty:g.dirty,rank:g.rank,removed:gone});
-    if(!gone)return {allLong:L.length,rounds,provesUniqueIfH2Zero:g.rank===0,targetH2ZeroAssumed:targetH2Zero,
+    if(!gone)return {allLong:L.length,rounds,fixedSix:fixedSix.size,provesUniqueIfH2Zero:g.rank===0,targetH2ZeroAssumed:targetH2Zero,
       oddRidges:[...short.map(s=>key(faces[idOf(s.pairs)].v)),...L.flatMap((es,i)=>
         allowed[i].some(m=>m>=1&&m<=3)?[key(faces[idOf(es)].v)]:[])],
       fixedVertices:[...new Set(facets.flat())].filter(v=>!links.canMove.has(String(v))),
