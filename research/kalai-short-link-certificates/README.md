@@ -49,3 +49,44 @@ arbitrary closed combinatorial 3-manifold competitors of this specific
 sphere, including nonorientable ones: the short edge-link argument uses
 spherical vertex links, and pair consistency uses no orientation data.
 For arbitrary inputs propagation can stop without resolving the instance.
+
+## Individual vertex-star consistency
+
+Run `node verify-stars.mjs hachimori-certificate.json [nc_sphere.dat]`.
+This replays the same graph-only short-cycle and unit exclusions,
+but then starts at the original 407 residual faces. It does not use
+orientation, the proposed global branch traces, the partner degree
+results, or two-face exclusions.
+
+Each vertex of any competitor determines a set of forced corner
+classes: membership means the corresponding facet corner carries
+that competitor vertex. Such a set lies inside one connected
+component of the union of all possible corner identifications.
+Indeed the ridge link of a vertex is connected, and all mandatory
+identifications already lie in a forced class. Components with no
+residual face cannot create a nonidentity transport. At any
+candidate face, the local membership on its two ridges must
+either be empty on both, or choose exactly one related corner on
+each side for some still-allowed transport. The checker allows
+these local options independently per face, hence overcounts
+actual vertex stars. It also excludes simultaneously selected
+corner classes in each verified forbidden pair. Fixed-face
+constraints are automatic since their corners were joined in the
+forced quotient. The Boolean enumeration considers both values
+when propagation does not fix a class; propagations only use
+constraints for the candidate vertex, not guesses about other
+vertices.
+
+If a competitor's transport differs from the reference at an
+edge of the dual graph, a moved corner of that ridge belongs to
+an admissible membership set with different reference indices on
+the two sides. In this instance the finite search has 12,426
+nodes and 3,703 nonempty memberships, none with different
+indices. So no transport changes in a competitor. This is a new
+verification route for the same sphere, not a new instance or a
+general proof. The optional datum can be obtained as `nc_sphere.dat`
+from Hachimori's original page linked at the top; supplying it
+verifies the reference labeling separately. Both replay modes
+were run by the author, including comparison with the published
+1,928 tetrahedra. As with pair consistency, applicability includes
+nonorientable closed combinatorial 3-manifold competitors.
