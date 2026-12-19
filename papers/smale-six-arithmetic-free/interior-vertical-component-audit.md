@@ -5,9 +5,10 @@
 > undirected edge does not reverse sign when an edge is oriented in the other
 > coordinate column. Also a parallel projected side has constant directed
 > coordinate difference and gives a squared-residue equation, not the
-> cubic one for a singleton side of a projected cycle. See the correction at
-> the end for the narrower results. In particular the claimed global
-> minimum (six ordinary or seven mixed edges at a partner pole) is withdrawn.
+> cubic one for a singleton side of a projected cycle. See the last section for the corrected
+> coarse-class argument, which takes priority over the historical grid
+> and direction calculations. It excludes all partner supports of six
+> or fewer edges over a purely auxiliary mass divisor.
 > None of this note is an independently reviewed proof of the full problem.
 
 
@@ -1019,3 +1020,100 @@ intermediate has two incident edges with equal directed w
 difference away from it. Its w force row makes its two residues
 opposite. All three intermediate log-normal entries vanish, so
 the support is too small for an auxiliary rank-one divisor.
+
+## Final replacement for small grid exclusions: coarse classes and cliques
+
+At a fixed strongest ordinary depth pair (a,b), any z coarse class
+and w coarse class have the following property. For distinct labels
+in their intersection, both depths are at least a,b. Neither can
+be strictly larger, since the corresponding ordinary pole would
+be stronger than the global maximum. Hence the ordinary strongest
+edges on the intersection are a complete literal graph, with no
+two labels sharing a z subclass or w subclass. Prior complete-grid
+counts allowed cells in the same row or column; they are
+combinatorial overcounts, not realizable strongest-edge profiles
+inside one pair of coarse classes. This simple observation replaces
+all signed-cycle and interval-arithmetic attempts at small grids.
+
+For purely ordinary four or five strongest edges, the depth
+groups cannot split because any size-two group alone is excluded.
+If a column splits into different coarse classes, each class has
+at least two edges by force balance. A class with two edges must
+be a projected parallel pair; it must use four literal labels:
+if it shared a label, the two other labels would have depth greater
+than the selected depth in that column, and at least the selected
+depth in the other column because both attach to the same literal
+label. The remaining class needs four literal labels for a second
+pair or at least three for three different edges. Distinct coarse
+classes are label-disjoint. This would exceed six labels. Thus the
+edges all lie in one pair of coarse classes, and neither four nor
+five is a complete-graph edge count.
+
+For a mixed pole of at most six edges, all combinations except
+3+2, 3+3, and 4+2 were excluded by the already proved shared-column
+path counting (no directed-residue change used). In those
+profiles there is exactly one ordinary and one auxiliary depth
+group. The exclusive ordinary column is in one coarse class:
+for three ordinary edges this follows from the minimum projected
+degree; for four the only disconnected case would consist of
+two pairs requiring eight labels. The shared ordinary column is
+also in one coarse class, the one containing the origin. With
+two or three auxiliary labels, the exclusive auxiliary column
+forces all auxiliary leading coefficients there to agree; hence
+the shared column has at least three nonzero sources at distinct
+subclasses, including the origin. At least two ordinary edges
+are needed there. Any separate ordinary class outside would need
+at least two edges; for four total this means a disjoint pair of
+four labels outside and at least three labels inside. Thus four
+ordinary edges in this profile are impossible by the clique
+observation. With three ordinary edges the literal graph must
+be a triangle, and the surviving triangle arguments above apply:
+the shared-column extremes have opposite ordinary defects but
+the auxiliary defects have the same direction when the two
+ordinary far labels are auxiliary. If the far ordinary labels
+are not auxiliary, the ordinary exclusive-column depth is strictly
+larger than the auxiliary one and the two label sets are disjoint.
+With three auxiliary labels this contradicts the centre of mass
+using all six labels; with two it yields the previously derived
+two-product relation and the nonzero ordinary origin normal
+component on its excluded fifth label. In particular the old
+4+2 doubled-triangle model is not actually a strongest-edge
+model: its repeated row produces a stronger edge.
+
+For pure ordinary six edges, if depth pairs split, they are two
+source-free groups of three; a three-edge resonance cannot hold
+on the auxiliary quadric. If one depth pair but a column has
+different coarse classes, only the partition 3+3 remains: 2+4
+requires eight labels, and 2+2+2 also exceeds six. With two
+three-edge classes and at most six labels, each is a literal
+triangle, independently balanced in that column. This does
+not imply distinct coarse classes in the opposite column.
+Nevertheless the log-mass leading normal has all six components
+nonzero, and their sum on either triangle vanishes (each triangle
+has cyclic differences proportional to its three residues in the
+isolated column). On a purely auxiliary rank-one divisor the
+normal entries are cellwise signed mass fractions. Varying
+fractions independently with each cell total fixed shows that
+a zero-sum triangle must contain entire cells, exactly one
+positive and one negative cell. Thus each triangle consists of a
+singleton A and a two-label cell B,C of total mass L. The residues
+on the opposite triangle edges are in the same proportions as
+1,-m_B/L,-m_C/L, up to a common scalar and sign. In the isolated
+column, directed differences in cyclic order are proportional
+to residues; in the other column, the squared-residue identities
+make the differences proportional to squared edge masses divided
+by the cubed residues. Their cyclic sum therefore forces
+1/m_A^2=L^3*(1/m_B^5+1/m_C^5). This is not an identity as the
+positive B,C fractions vary with total L fixed on the quadric.
+The final common-coarse six-edge case is a literal K4; use the
+real singleton-normal calculation above to exclude it generically.
+
+Thus, if a generic vertical mass divisor has a purely auxiliary
+pole, its compulsory further pole must have at least seven
+strongest edges. This statement addresses that special class of
+divisors, not general all-positive masses or smaller-dimensional
+exceptional sets. Mixed seven-edge support with four ordinary
+and three auxiliary is likewise impossible: the same three-source
+and coarse-class argument as in 4+2 forces all four ordinary
+edges into a single pair of coarse classes. Other seven-edge
+profiles remain open.
