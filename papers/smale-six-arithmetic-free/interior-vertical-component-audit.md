@@ -577,3 +577,37 @@ size six the new cases include a path of three size-two groups, or one
 shared column with sizes (2,4), (4,2), or (3,3). The six-label bound
 must be combined with the nonzero subclass defects across consecutive
 groups; the global circulation identities alone cannot give that.
+
+At mixed support size six, three groups must each have size two. If not
+on one path an isolated pair is impossible (source-free ordinary pair
+or positive-mass auxiliary pair). For ordinary--auxiliary--ordinary,
+the two auxiliary labels cannot have equal leading coefficients in both
+columns: the residues are opposite and masses positive. At a shared
+column in which both values differ, the auxiliary source is nonzero on
+three subclasses, including the origin. The fact that its other column
+is also shared does not guarantee the origin defect is nonzero in
+general: it equals a sum of the two opposite-column leading values
+weighted by the masses. The origin defect vanishes only if those
+opposite-column values are also different and weighted opposite.
+In that case the auxiliary residue sum gives equal shared-column values,
+contradiction. Thus the outer ordinary pair must form a path on those
+three sourced subclasses. Its remaining column is exclusive, and the
+stronger-collision contradiction for a path against a parallel pair
+applies.
+
+For auxiliary--ordinary--auxiliary with ordinary depth (a,b), the
+auxiliary groups have depths (a,b-3 gamma) and (a-3 gamma,b). Each group
+has an exclusive column forcing the two leading coefficients there equal.
+It produces three nonzero defects in the shared column, hence the
+ordinary endpoint paths in both columns lie in the respective coarse
+classes of the origin. All ordinary labels have coordinate depths at
+least (a,b). The four auxiliary labels are distinct and cannot belong
+to that set (one coordinate depth is too small in each group). Two
+different ordinary edges need at least three labels, beyond six total.
+It follows that mixed size six, if any, consists of two groups meeting
+in exactly one column. Their respective sizes are (2,4), (3,3), or
+(4,2). In the first case the exclusive auxiliary column must have two
+size-two far subclasses; if it has one, the same three-source proof as
+for two ordinary and three auxiliary edges applies. Multiple far
+subclasses allow cancellations or coincidence in the shared column,
+so the simple count of three surviving defects no longer suffices.
