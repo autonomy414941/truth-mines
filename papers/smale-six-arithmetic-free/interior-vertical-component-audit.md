@@ -1117,3 +1117,58 @@ and three auxiliary is likewise impossible: the same three-source
 and coarse-class argument as in 4+2 forces all four ordinary
 edges into a single pair of coarse classes. Other seven-edge
 profiles remain open.
+
+The purely ordinary alternative narrows further to exactly one
+K5 or K6. In a source-free fixed depth group, each occupied coarse
+class of either column has at least two edges and at least three
+literal labels. With six labels, a splitting into multiple coarse
+classes gives at most two triples and at most six edges. Any
+group of at least seven edges therefore lies in one pair of coarse
+classes and is complete, of size ten or fifteen. Smaller groups
+have already been ruled out over the purely auxiliary divisor
+(by the same arguments for each independent depth pair; depth
+sums make the group total zero). Two size-at-least-ten groups
+cannot fit in the fifteen available ordinary edges.
+
+For mixed size seven with exactly two depth groups, (4,3) was
+excluded above. In (2,5), (5,2), and (3,4), the ordinary
+exclusive w projection has a single coarse class (with five
+edges, a splitting into 2+3 would need at least 4+3 labels).
+The minimal ordinary label count plus the auxiliary count
+exceeds six, so some ordinary label is auxiliary. Its coarse
+w class fixes the leading depth b_a and nonzero leading value.
+Every ordinary endpoint has z depth at least a: any lesser
+depth would produce an auxiliary pole stronger than gamma.
+They therefore all lie in the same pair of coarse classes.
+This immediately rules out two or five ordinary edges.
+
+In the remaining (3,4) case the ordinary edges form a literal
+triangle. If the four auxiliary labels share one far w subclass,
+they have nonzero far source defects of one common phase. The
+ordinary triangle can supply at most two far rows plus the source
+at the origin. The two far leading values are opposite in real
+units by the auxiliary moment; their ordinary extreme defects
+are opposite (as in the literal triangle argument), impossible.
+Otherwise auxiliary w classes split into two pairs. The two far
+ordinary rows must be the two auxiliary labels in the pair
+sharing the ordinary w leading value (any missing far source
+would require another row; the origin row must be supplied unless
+its source cancels, and if it cancels then the two distinct far
+classes of the other pair have still to be supplied). More
+directly, the ordinary w class can contain only its two nonzero
+z auxiliary labels; if one is absent, the triangle would need
+two ordinary labels in the origin row, contradicting the clique
+property, unless the class has another auxiliary label, which it
+does not. Each pair's far z values are distinct and opposite by
+the pair residue sum. Any new z row of the other pair would have
+a nonzero source unsupported by the triangle. The two pairs
+therefore use the same two far rows. Each pair's two mass ratios
+are fixed by the same two opposite z values. Consequently the
+combined defects at the two far rows are either both zero, or
+positive-real proportional to each other. The proportional
+nonzero case is again the extreme-defect contradiction. If both
+vanish, the origin defect vanishes too, and the ordinary
+triangle is source-free in both columns. Its three-edge resonance
+is incompatible with the purely auxiliary mass divisor. This
+excludes every two-group mixed seven-edge partner; the partition
+of seven into three groups of sizes (2,2,3) remains.
