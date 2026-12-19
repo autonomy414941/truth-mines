@@ -3332,7 +3332,7 @@ def seedDecayOfAfProfile (P : RadialSeedProfile) (h_af : AfProfileAsymptotics P)
   K4_decay1 := fun i j d Y => (profile_K4_seedLift_bounds P h_af i j Y).2 d
 
 /-- Logarithmic radial coordinate `t(y) = (1/2) ln (‖y‖² / (441/100))` for `y ∈ ℝ³`. -/
-def profileTau3 (y : Vec3) : ℝ :=
+@[expose] def profileTau3 (y : Vec3) : ℝ :=
   (1 / 2 : ℝ) * Real.log (((y 0) ^ 2 + (y 1) ^ 2 + (y 2) ^ 2) / (441 / 100 : ℝ))
 
 /-- Exact flat-Kasner core agreement `(I₃, P.alpha0 • kasnerMat3)` on `{‖y‖ ≤ 21/10}` for

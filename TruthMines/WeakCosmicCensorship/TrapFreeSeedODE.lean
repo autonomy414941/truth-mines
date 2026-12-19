@@ -475,13 +475,13 @@ lemma quadTruncSB_floorScale4Div25_spec {u : ℝ} (hu : u ∈ Set.Icc (-1 : ℝ)
 def vec3Mk (x0 x1 x2 : ℝ) : Vec3 :=
   x0 • basisVec3 0 + x1 • basisVec3 1 + x2 • basisVec3 2
 
-@[simp] private lemma vec3Mk_apply_zero (x0 x1 x2 : ℝ) : vec3Mk x0 x1 x2 0 = x0 := by
+@[simp] lemma vec3Mk_apply_zero (x0 x1 x2 : ℝ) : vec3Mk x0 x1 x2 0 = x0 := by
   simp [vec3Mk, basisVec3_apply]
 
-@[simp] private lemma vec3Mk_apply_one (x0 x1 x2 : ℝ) : vec3Mk x0 x1 x2 1 = x1 := by
+@[simp] lemma vec3Mk_apply_one (x0 x1 x2 : ℝ) : vec3Mk x0 x1 x2 1 = x1 := by
   simp [vec3Mk, basisVec3_apply]
 
-@[simp] private lemma vec3Mk_apply_two (x0 x1 x2 : ℝ) : vec3Mk x0 x1 x2 2 = x2 := by
+@[simp] lemma vec3Mk_apply_two (x0 x1 x2 : ℝ) : vec3Mk x0 x1 x2 2 = x2 := by
   simp [vec3Mk, basisVec3_apply]
 
 private lemma contDiff_vec3_apply {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
@@ -527,7 +527,7 @@ private lemma norm_seedDVec_le_l1 (v : Vec3) :
   have hs2 : (v 2) ^ 2 = |v 2| ^ 2 := (sq_abs (v 2)).symm
   nlinarith
 
-private lemma abs_comp_le_of_norm_seedDVec_le {v : Vec3} {r : ℝ} (hr : ‖seedDVec v‖ ≤ r) :
+lemma abs_comp_le_of_norm_seedDVec_le {v : Vec3} {r : ℝ} (hr : ‖seedDVec v‖ ≤ r) :
     |v 0| ≤ 8 * r ∧ |v 1| ≤ r ∧ |v 2| ≤ r / 2 := by
   have hr_nn : 0 ≤ r := le_trans (norm_nonneg _) hr
   have hsq : ‖seedDVec v‖ ^ 2 ≤ r ^ 2 := sq_le_sq' (by linarith [norm_nonneg (seedDVec v)]) hr
@@ -709,7 +709,7 @@ def evalJumpSum (x : ℝ) : List (Int × Int) → ℝ
   | (tj, dsig) :: rest =>
     (dsig : ℝ) * Real.smoothTransition (x - (tj : ℝ)) + evalJumpSum x rest
 
-def tfSigma (t : ℝ) : ℝ :=
+@[expose] def tfSigma (t : ℝ) : ℝ :=
   evalJumpSum ((tfTDen : ℝ) * t) tfJumpList / 100
 
 private lemma contDiff_evalJumpSum (L : List (Int × Int)) :
@@ -901,7 +901,7 @@ private def checkTfSchedule : Int → Int → List (Int × Int) → List TfSeg �
 set_option maxRecDepth 65536 in
 private lemma checkTfSchedule_ok : checkTfSchedule 0 0 tfJumpList allTfSegs = true := by decide +kernel
 
-def tfIsig (t : ℝ) : ℝ :=
+@[expose] def tfIsig (t : ℝ) : ℝ :=
   ∫ s in (0 : ℝ)..t, tfSigma s
 
 lemma hasDerivAt_tfIsig (t : ℝ) : HasDerivAt tfIsig (tfSigma t) t := by
@@ -973,10 +973,10 @@ lemma tfIsig_linear_on_plateau {a b c : ℝ}
     have hgt : g t = 0 := by linarith
     dsimp only [g] at hgt; linarith
 
-def tfS1 (t : ℝ) : ℝ :=
+@[expose] def tfS1 (t : ℝ) : ℝ :=
   -(36 / 25 : ℝ) * Real.exp (-tfIsig t)
 
-def tfQS1Sq (t : ℝ) : ℝ :=
+@[expose] def tfQS1Sq (t : ℝ) : ℝ :=
   (142884 / 15625 : ℝ) * Real.exp (2 * t - 2 * tfIsig t)
 
 lemma contDiff_tfS1 : ContDiff ℝ (⊤ : ℕ∞) tfS1 :=
@@ -1030,7 +1030,7 @@ private lemma two_t_sub_two_tfIsig_le_one (t : ℝ) : 2 * t - 2 * tfIsig t ≤ 1
           rw [(hgd s).deriv]
           have h1 := tfSigma_ge_one_of_half_le (interior_subset hs)
           linarith)
-      have hle := hanti (le_rfl : (1 / 2 : ℝ) ∈ Ici (1 / 2 : ℝ)) (le_of_lt hth) (le_of_lt hth)
+      have hle := hanti (Set.mem_Ici.mpr le_rfl) (Set.mem_Ici.mpr (le_of_lt hth)) (le_of_lt hth)
       have his_half_nn : 0 ≤ tfIsig (1 / 2 : ℝ) := by
         have h0 := tfIsig_eq_zero_of_nonpos (le_rfl : (0 : ℝ) ≤ 0)
         have hb := (tfIsig_sub_bounds (by norm_num : (0 : ℝ) ≤ 1 / 2)).1
@@ -1377,13 +1377,13 @@ private lemma tfY_eq_kasner_of_nonpos {t : ℝ} (ht : t ≤ 0) : tfY t = tfY0 :=
   exact heqOn ⟨le_of_lt hN, ht⟩
 
 /-- Radial metric factor `W(t) = tfY t 0`. -/
-def tfW (t : ℝ) : ℝ := tfY t 0
+@[expose] def tfW (t : ℝ) : ℝ := tfY t 0
 
 /-- Normalized radial trace component `Π(t) = tfY t 1`. -/
-def tfPi (t : ℝ) : ℝ := tfY t 1
+@[expose] def tfPi (t : ℝ) : ℝ := tfY t 1
 
 /-- Scaled tangential component `T(t) = tfY t 2`. -/
-def tfT (t : ℝ) : ℝ := tfY t 2
+@[expose] def tfT (t : ℝ) : ℝ := tfY t 2
 
 
 private lemma norm_seedDVec_tfVecField_le_4000 (t : ℝ) (Y : Vec3) :
@@ -5048,7 +5048,7 @@ private lemma initTfState_inv : TfStateInv initTfState := by
     simp [seedDVec, vec3Mk]
 
 /-- Continuous trajectory enclosure across a `1`-picosecond smooth plateau transition. -/
-def TfJumpEncloses (prevSig100 : Int) (seg : TfSeg) (t : ℝ) : Prop :=
+@[expose] def TfJumpEncloses (prevSig100 : Int) (seg : TfSeg) (t : ℝ) : Prop :=
   seg.hasJump = true ∧
   checkOneTfSeg seg = true ∧
   (seg.tPrevNs : ℝ) / (tfTDen : ℝ) ≤ t ∧ t ≤ (seg.t0Ns : ℝ) / (tfTDen : ℝ) ∧
@@ -5063,7 +5063,7 @@ def TfJumpEncloses (prevSig100 : Int) (seg : TfSeg) (t : ℝ) : Prop :=
     (((seg.rPrevB + edivHi (4000 * seedB) tfTDen : Int)) : ℝ) / (seedB : ℝ)
 
 /-- Continuous trajectory enclosure across a certified Chebyshev ODE segment `[t0, t1]`. -/
-def TfSegEncloses (seg : TfSeg) (t : ℝ) : Prop :=
+@[expose] def TfSegEncloses (seg : TfSeg) (t : ℝ) : Prop :=
   checkOneTfSeg seg = true ∧
   let t0 : ℝ := (seg.t0Ns : ℝ) / (tfTDen : ℝ)
   let t1 : ℝ := (seg.t1Ns : ℝ) / (tfTDen : ℝ)
@@ -5090,7 +5090,7 @@ def TfSegEncloses (seg : TfSeg) (t : ℝ) : Prop :=
   |tfQS1Sq t - evalIntPoly seg.pq u / (seedS : ℝ)| ≤ (seg.dqBCert : ℝ) / (seedB : ℝ)
 
 /-- Inductive coverage of `[tStartNs / tfTDen, tEndNs / tfTDen]` by a list of certified ODE segments. -/
-def TfListCovers : Int → Int → Int → List TfSeg → Prop
+@[expose] def TfListCovers : Int → Int → Int → List TfSeg → Prop
   | _, tStartNs, tEndNs, [] => tStartNs = tEndNs
   | prevSig, tStartNs, tEndNs, seg :: srest =>
     tStartNs = seg.tPrevNs ∧ seg.tPrevNs ≤ seg.t0Ns ∧ seg.t0Ns ≤ seg.t1Ns ∧
@@ -5182,7 +5182,676 @@ private def checkOneTfSched (curSig lastEnd : Int) (remJumps : List (Int × Int)
         remJumps.all (fun p => decide (tnext ≤ p.1)) && decide (seg.t1Ns ≤ tnext)
     decide (lastEnd ≤ seg.t0Ns ∧ seg.t0Ns = seg.tPrevNs ∧ seg.sig100 = curSig) && nextOk
 
-set_option maxHeartbeats 6400000 in
+set_option maxHeartbeats 1600000 in
+private lemma stepTfSeg_gronwall_core
+    {curSig lastEnd : Int} {remJumps : List (Int × Int)} {st : TfState} {seg : TfSeg}
+    {qPair : Int × Int}
+    {pqDiffB jumpNum rStartB epsDB muTotB xB eHiB epsDtB rOutB : Int}
+    (hchk_orig : checkOneTfSeg seg = true)
+    (hinv : TfStateInv st)
+    (hzip : ∀ x : ℝ, (lastEnd : ℝ) ≤ x →
+      evalJumpSum x tfJumpList = (curSig : ℝ) + evalJumpSum x remJumps)
+    (hsched : checkOneTfSched curSig lastEnd remJumps seg = true)
+    (hok : (linkTfSeg st seg).ok = true)
+    (hdt_pos : 0 < seg.t1Ns - seg.t0Ns)
+    (hisLoOut_eq : seg.is100LoOut = seg.is100LoIn + seg.sig100 * (seg.t1Ns - seg.t0Ns))
+    (hisHiOut_eq : seg.is100HiOut =
+      (if seg.hasJump then seg.is100HiIn + 200 else seg.is100HiIn) +
+        seg.sig100 * (seg.t1Ns - seg.t0Ns))
+    (hrStart_le_cap : rStartB ≤ seg.rCapB)
+    (hnextW_eq : seg.nextW3S = eval3SEndpoint seg.pW 1)
+    (hnextPi_eq : seg.nextPi3S = eval3SEndpoint seg.pPi 1)
+    (hnextT_eq : seg.nextT3S = eval3SEndpoint seg.pT 1)
+    (hd_anum : |(100 - seg.sig100) * (seg.t1Ns - seg.t0Ns)| ≤ (100 * tfTDen) / 16)
+    (hd_out : rOutB ≤ seg.rNextB ∧ seg.rNextB < seg.rCapB)
+    (hmu_nn : (0 : ℝ) ≤ (muTotB : ℝ) / (seedB : ℝ))
+    (hepsDtB_def : epsDtB = edivHi (epsDB * (seg.t1Ns - seg.t0Ns)) tfTDen)
+    (hxB_def : xB = edivHi (muTotB * (seg.t1Ns - seg.t0Ns)) tfTDen)
+    (hexp_eight : ∀ v : ℝ, v ≤ (xB : ℝ) / (seedB : ℝ) → Real.exp v ≤ (eHiB : ℝ) / (seedB : ℝ))
+    (hrOutB_def : rOutB = mulHi (rStartB + epsDtB) eHiB)
+    (hqBounds_for_z :
+      let is100Lo : Int := seg.is100LoIn
+      let is100Hi : Int := if seg.hasJump then seg.is100HiIn + 200 else seg.is100HiIn
+      let dtNs : Int := seg.t1Ns - seg.t0Ns
+      let zm100Lo : Int := 100 * (seg.t0Ns + seg.t1Ns) - (2 * is100Hi + seg.sig100 * dtNs)
+      let zm100Hi : Int := 100 * (seg.t0Ns + seg.t1Ns) - (2 * is100Lo + seg.sig100 * dtNs)
+      ∀ z : ℝ,
+        (zm100Lo : ℝ) / (100 * (tfTDen : ℝ)) ≤ z →
+        z ≤ (zm100Hi : ℝ) / (100 * (tfTDen : ℝ)) →
+        (qPair.1 : ℝ) / (seedS : ℝ) ≤ (142884 / 15625 : ℝ) * Real.exp z ∧
+        (142884 / 15625 : ℝ) * Real.exp z ≤ (qPair.2 : ℝ) / (seedS : ℝ))
+    (hd_qmPos' : 0 < qPair.1)
+    (hqmRad_ge2' : 2 ≤ qPair.2 - qPair.1)
+    (hdq_bound' :
+      let anum : Int := (100 - seg.sig100) * (seg.t1Ns - seg.t0Ns)
+      let aden : Int := 100 * tfTDen
+      let aS : Int := edivLo (anum * seedS) aden
+      let aAbs : Int := |aS| + 1
+      let a5ErrS : Int := edivHi (aAbs ^ 5) (100 * (seedS ^ 4)) + 7
+      pqDiffB + edivHi ((qPair.2 - qPair.1) * 17 * seedB) (16 * seedS) +
+        edivHi (qPair.2 * a5ErrS * seedB) (seedS * seedS) ≤ seg.dqBCert)
+    (hpqDiff_bound :
+      let qmMid : Int := (qPair.1 + qPair.2) / 2
+      let anum : Int := (100 - seg.sig100) * (seg.t1Ns - seg.t0Ns)
+      let aden : Int := 100 * tfTDen
+      let aS : Int := edivLo (anum * seedS) aden
+      let a2S : Int := edivLo (aS * aS) (2 * seedS)
+      let a3S : Int := edivLo (a2S * aS) (3 * seedS)
+      let a4S : Int := edivLo (a3S * aS) (4 * seedS)
+      ∀ u : ℝ, u ∈ Set.Icc (-1 : ℝ) 1 →
+        |evalIntPoly seg.pq u / (seedS : ℝ) -
+          ((qmMid : ℝ) / (seedS : ℝ)) *
+            (1 + ((aS : ℝ) / (seedS : ℝ)) * u + ((a2S : ℝ) / (seedS : ℝ)) * u ^ 2 +
+              ((a3S : ℝ) / (seedS : ℝ)) * u ^ 3 + ((a4S : ℝ) / (seedS : ℝ)) * u ^ 4)| ≤
+        (pqDiffB : ℝ) / (seedB : ℝ))
+    (hjump_nn : 0 ≤ jumpNum)
+    (hcenter_jump :
+      ‖seedDVec (vec3Mk ((seg.prevW3S : ℝ) / (3 * (seedS : ℝ)))
+                        ((seg.prevPi3S : ℝ) / (3 * (seedS : ℝ)))
+                        ((seg.prevT3S : ℝ) / (3 * (seedS : ℝ))) -
+                 vec3Mk (evalIntPoly seg.pW (-1) / (seedS : ℝ))
+                        (evalIntPoly seg.pPi (-1) / (seedS : ℝ))
+                        (evalIntPoly seg.pT (-1) / (seedS : ℝ)))‖ ≤
+        ((edivHi (jumpNum * seedB) (24 * seedS) : Int) : ℝ) / (seedB : ℝ))
+    (hrStart_nojump : seg.hasJump = false →
+      rStartB = seg.rPrevB + edivHi (jumpNum * seedB) (24 * seedS))
+    (hrStart_jump : seg.hasJump = true →
+      rStartB = seg.rPrevB + edivHi (4000 * seedB) tfTDen + edivHi (jumpNum * seedB) (24 * seedS))
+    (htube_pt_bounds :
+      let sTubeB : Int := divHi seedB seg.wSqrtB
+      let sTube3B : Int := mulHi sTubeB (mulHi sTubeB sTubeB)
+      let dTB : Int := edivHi seg.rCapB 2
+      let dsMoveB : Int := edivHi (mulHi sTube3B (8 * seg.rCapB)) 2
+      let dsB : Int := seg.errSBCert + dsMoveB
+      let dsTB : Int := (pmulInt seg.sHatBCert dsB seg.pTHiBCert dTB).2
+      let dT2B : Int := (pmulInt seg.pTHiBCert dTB seg.pTHiBCert dTB).2
+      let drhoB : Int := divHi (seg.errRh2BCert + dT2B + edivHi (3 * dsTB) 2) (2 * seg.rhoTubeB)
+      ∀ u ∈ Set.Icc (-1 : ℝ) 1, ∀ Z : Vec3,
+        |Z 0 - evalIntPoly seg.pW u / (seedS : ℝ)| ≤ ((8 * seg.rCapB : Int) : ℝ) / (seedB : ℝ) →
+        |Z 1 - evalIntPoly seg.pPi u / (seedS : ℝ)| ≤ (seg.rCapB : ℝ) / (seedB : ℝ) →
+        |Z 2 - evalIntPoly seg.pT u / (seedS : ℝ)| ≤ (dTB : ℝ) / (seedB : ℝ) →
+        (1 / 2 : ℝ) ≤ Z 0 ∧ Z 0 ≤ 8 ∧
+        (1 / 5 : ℝ) ≤ Z 1 ∧ Z 1 ≤ 4 ∧
+        (-1 / 5 : ℝ) ≤ Z 2 ∧ Z 2 ≤ 11 / 10 ∧
+        0 < Z 0 ∧
+        ((1 / 100 : ℝ) ≤ seedDiscRRaw ((seg.sig100 : ℝ) / 100) ((Real.sqrt (Z 0))⁻¹) (Z 2) ∧
+          ((seg.rhoTubeB : ℝ) / (seedB : ℝ)) ^ 2 ≤
+            seedDiscRRaw ((seg.sig100 : ℝ) / 100) ((Real.sqrt (Z 0))⁻¹) (Z 2)) ∧
+        0 < seedDiscRRaw ((seg.sig100 : ℝ) / 100) ((Real.sqrt (Z 0))⁻¹) (Z 2) ∧
+        |(Real.sqrt (Z 0))⁻¹ - evalIntPoly seg.ps u / (seedS : ℝ)| ≤ (dsB : ℝ) / (seedB : ℝ) ∧
+        |Real.sqrt (seedDiscRRaw ((seg.sig100 : ℝ) / 100) ((Real.sqrt (Z 0))⁻¹) (Z 2)) -
+          evalIntPoly seg.prho u / (seedS : ℝ)| ≤ (drhoB : ℝ) / (seedB : ℝ))
+    (hdefect_of_q :
+      let dt : ℝ := ((seg.t1Ns - seg.t0Ns : Int) : ℝ) / (tfTDen : ℝ)
+      let sig : ℝ := (seg.sig100 : ℝ) / 100
+      ∀ u ∈ Set.Icc (-1 : ℝ) 1, ∀ qVal : ℝ,
+        |qVal - evalIntPoly seg.pq u / (seedS : ℝ)| ≤ (seg.dqBCert : ℝ) / (seedB : ℝ) →
+        let What : ℝ := evalIntPoly seg.pW u / (seedS : ℝ)
+        let Pihat : ℝ := evalIntPoly seg.pPi u / (seedS : ℝ)
+        let That : ℝ := evalIntPoly seg.pT u / (seedS : ℝ)
+        ‖seedDVec (vec3Mk ((2 / dt) * (evalIntPoly (polyDeriv seg.pW) u / (seedS : ℝ)))
+                          ((2 / dt) * (evalIntPoly (polyDeriv seg.pPi) u / (seedS : ℝ)))
+                          ((2 / dt) * (evalIntPoly (polyDeriv seg.pT) u / (seedS : ℝ))) -
+          tfRawFWith qVal sig What Pihat That
+            ((Real.sqrt What)⁻¹) (Real.sqrt (seedDiscRRaw sig ((Real.sqrt What)⁻¹) That)))‖ ≤
+          (epsDB : ℝ) / (seedB : ℝ))
+    (hjac_of_q :
+      let sig : ℝ := (seg.sig100 : ℝ) / 100
+      ∀ u ∈ Set.Icc (-1 : ℝ) 1, ∀ qVal : ℝ,
+        |qVal - evalIntPoly seg.pq u / (seedS : ℝ)| ≤ (seg.dqBCert : ℝ) / (seedB : ℝ) →
+        ∀ Z : Vec3,
+          ‖seedDVec (Z - vec3Mk (evalIntPoly seg.pW u / (seedS : ℝ))
+                                (evalIntPoly seg.pPi u / (seedS : ℝ))
+                                (evalIntPoly seg.pT u / (seedS : ℝ)))‖ ≤
+            (seg.rCapB : ℝ) / (seedB : ℝ) →
+          let What : ℝ := evalIntPoly seg.pW u / (seedS : ℝ)
+          let Pihat : ℝ := evalIntPoly seg.pPi u / (seedS : ℝ)
+          let That : ℝ := evalIntPoly seg.pT u / (seedS : ℝ)
+          inner ℝ (seedDVec (Z - vec3Mk What Pihat That))
+            (seedDVec (tfRawFWith qVal sig (Z 0) (Z 1) (Z 2)
+              ((Real.sqrt (Z 0))⁻¹) (Real.sqrt (seedDiscRRaw sig ((Real.sqrt (Z 0))⁻¹) (Z 2))) -
+              tfRawFWith qVal sig What Pihat That
+                ((Real.sqrt What)⁻¹) (Real.sqrt (seedDiscRRaw sig ((Real.sqrt What)⁻¹) That)))) ≤
+            ((muTotB : ℝ) / (seedB : ℝ)) * ‖seedDVec (Z - vec3Mk What Pihat That)‖ ^ 2) :
+    TfStateInv (linkTfSeg st seg) ∧
+    seg.tPrevNs ≤ seg.t0Ns ∧ seg.t0Ns ≤ seg.t1Ns ∧
+    ((seg.hasJump = true ∧
+      ∀ t ∈ Set.Icc ((seg.tPrevNs : ℝ) / (tfTDen : ℝ)) ((seg.t0Ns : ℝ) / (tfTDen : ℝ)),
+        TfJumpEncloses curSig seg t) ∨
+     (seg.hasJump = false ∧ seg.t0Ns = seg.tPrevNs)) ∧
+    (∀ t ∈ Set.Icc ((seg.t0Ns : ℝ) / (tfTDen : ℝ)) ((seg.t1Ns : ℝ) / (tfTDen : ℝ)),
+      TfSegEncloses seg t) := by
+  have hSR : (0 : ℝ) < (seedS : ℝ) := seedS_pos
+  have hBR : (0 : ℝ) < (seedB : ℝ) := seedB_pos
+  have hTDR : (0 : ℝ) < (tfTDen : ℝ) := tfTDen_pos
+  obtain ⟨_, htP, hiL, hiH, hw3, hp3, ht3, hrP, hlink_eq⟩ := unpack_linkTfSeg hok
+  set is100Lo : Int := seg.is100LoIn
+  set is100Hi : Int := if seg.hasJump then seg.is100HiIn + 200 else seg.is100HiIn
+  set dtNs : Int := seg.t1Ns - seg.t0Ns
+  set zm100Lo : Int := 100 * (seg.t0Ns + seg.t1Ns) - (2 * is100Hi + seg.sig100 * dtNs)
+  set zm100Hi : Int := 100 * (seg.t0Ns + seg.t1Ns) - (2 * is100Lo + seg.sig100 * dtNs)
+  set qmMid : Int := (qPair.1 + qPair.2) / 2
+  set anum : Int := (100 - seg.sig100) * dtNs
+  set aden : Int := 100 * tfTDen
+  set aS : Int := edivLo (anum * seedS) aden
+  set a2S : Int := edivLo (aS * aS) (2 * seedS)
+  set a3S : Int := edivLo (a2S * aS) (3 * seedS)
+  set a4S : Int := edivLo (a3S * aS) (4 * seedS)
+  set dTB : Int := edivHi seg.rCapB 2
+  have htube_neg1 :
+      ∀ Z : Vec3,
+        ‖seedDVec (Z - vec3Mk (evalIntPoly seg.pW (-1) / (seedS : ℝ))
+                              (evalIntPoly seg.pPi (-1) / (seedS : ℝ))
+                              (evalIntPoly seg.pT (-1) / (seedS : ℝ)))‖ ≤
+          (seg.rCapB : ℝ) / (seedB : ℝ) →
+        (1 / 2 : ℝ) ≤ Z 0 ∧ Z 0 ≤ 8 ∧
+        (1 / 5 : ℝ) ≤ Z 1 ∧ Z 1 ≤ 4 ∧
+        (-1 / 5 : ℝ) ≤ Z 2 ∧ Z 2 ≤ 11 / 10 ∧
+        ((seg.rhoTubeB : ℝ) / (seedB : ℝ)) ^ 2 ≤
+          seedDiscRRaw ((seg.sig100 : ℝ) / 100) ((Real.sqrt (Z 0))⁻¹) (Z 2) := by
+    intro Z hZ
+    have hc := abs_comp_le_of_norm_seedDVec_le hZ
+    simp only [PiLp.sub_apply, vec3Mk_apply_zero, vec3Mk_apply_one, vec3Mk_apply_two] at hc
+    have hc0 : |Z 0 - evalIntPoly seg.pW (-1) / (seedS : ℝ)| ≤ ((8 * seg.rCapB : Int) : ℝ) / (seedB : ℝ) := by
+      calc _ ≤ 8 * ((seg.rCapB : ℝ) / (seedB : ℝ)) := hc.1
+        _ = _ := by push_cast; ring
+    have hc2 : |Z 2 - evalIntPoly seg.pT (-1) / (seedS : ℝ)| ≤ (dTB : ℝ) / (seedB : ℝ) := by
+      have hhi2 := div_le_div_of_nonneg_right (div_le_edivHi seg.rCapB 2 (by decide)) (le_of_lt hBR)
+      calc _ ≤ ((seg.rCapB : ℝ) / (seedB : ℝ)) / 2 := hc.2.2
+        _ = ((seg.rCapB : ℝ) / ((2 : Int) : ℝ)) / (seedB : ℝ) := by push_cast; ring
+        _ ≤ _ := hhi2
+    have htb := htube_pt_bounds (-1) (by norm_num) Z hc0 hc.2.1 hc2
+    exact ⟨htb.1, htb.2.1, htb.2.2.1, htb.2.2.2.1, htb.2.2.2.2.1, htb.2.2.2.2.2.1,
+      htb.2.2.2.2.2.2.2.1.2⟩
+  -- Unpack state invariant and endpoint jump:
+  rcases hinv with ⟨htPrev_nn, hrB_nn, hK1_prev, hisLo_prev, hisHi_prev, hnorm_prev⟩
+  rw [← htP] at htPrev_nn hK1_prev hisLo_prev hisHi_prev hnorm_prev
+  rw [← hiL] at hisLo_prev
+  rw [← hiH] at hisHi_prev
+  rw [← hw3, ← hp3, ← ht3, ← hrP] at hnorm_prev
+  rw [← hrP] at hrB_nn
+  set tPrev : ℝ := (seg.tPrevNs : ℝ) / (tfTDen : ℝ)
+  set t0 : ℝ := (seg.t0Ns : ℝ) / (tfTDen : ℝ)
+  set t1 : ℝ := (seg.t1Ns : ℝ) / (tfTDen : ℝ)
+  set dt : ℝ := (dtNs : ℝ) / (tfTDen : ℝ)
+  set sig : ℝ := (seg.sig100 : ℝ) / 100
+  set Yprev : Vec3 :=
+    vec3Mk ((seg.prevW3S : ℝ) / (3 * (seedS : ℝ)))
+           ((seg.prevPi3S : ℝ) / (3 * (seedS : ℝ)))
+           ((seg.prevT3S : ℝ) / (3 * (seedS : ℝ)))
+  set YhatM1 : Vec3 :=
+    vec3Mk (evalIntPoly seg.pW (-1) / (seedS : ℝ))
+           (evalIntPoly seg.pPi (-1) / (seedS : ℝ))
+           (evalIntPoly seg.pT (-1) / (seedS : ℝ))
+  -- Analyse jump / plateau alignment from `hsched`:
+  have ht0_and_plat :
+      seg.tPrevNs ≤ seg.t0Ns ∧
+      0 ≤ seg.t0Ns ∧
+      0 ≤ rStartB ∧
+      (∀ τ ∈ Set.Icc (0 : ℝ) t0, TfK1 τ (tfY τ)) ∧
+      (is100Lo : ℝ) / (100 * (tfTDen : ℝ)) ≤ tfIsig t0 ∧
+      tfIsig t0 ≤ (is100Hi : ℝ) / (100 * (tfTDen : ℝ)) ∧
+      ‖seedDVec (tfY t0 - YhatM1)‖ ≤ (rStartB : ℝ) / (seedB : ℝ) ∧
+      ((seg.hasJump = true ∧
+        ∀ t ∈ Set.Icc tPrev t0, TfJumpEncloses curSig seg t) ∨
+       (seg.hasJump = false ∧ seg.t0Ns = seg.tPrevNs)) ∧
+      (∀ t ∈ Set.Icc t0 t1, tfSigma t = sig) := by
+    have hj_nn : 0 ≤ edivHi (jumpNum * seedB) (24 * seedS) :=
+      edivHi_nonneg (mul_nonneg hjump_nn (by decide)) (by decide)
+    unfold checkOneTfSched at hsched
+    cases hhj : seg.hasJump
+    · simp only [hhj, Bool.false_eq_true, ↓reduceIte, Bool.and_eq_true, decide_eq_true_eq] at hsched
+      rcases hsched with ⟨⟨hlast_le, ht0_eq_tp, hsig_eq_cur⟩, hnextOk⟩
+      have hall_t1 := nextOk_all_ge hnextOk
+      have ht0_eq : t0 = tPrev := by dsimp only [t0, tPrev]; rw [ht0_eq_tp]
+      have hisHi_eq : is100Hi = seg.is100HiIn := by dsimp only [is100Hi]; simp [hhj]
+      have hrStart_eq : rStartB = seg.rPrevB + edivHi (jumpNum * seedB) (24 * seedS) :=
+        hrStart_nojump hhj
+      have hplat : ∀ t ∈ Set.Icc t0 t1, tfSigma t = sig := by
+        intro t ht
+        unfold tfSigma
+        have hx_lo : (lastEnd : ℝ) ≤ (tfTDen : ℝ) * t := by
+          have h1 : (lastEnd : ℝ) ≤ (seg.t0Ns : ℝ) := by exact_mod_cast hlast_le
+          have h2 : (seg.t0Ns : ℝ) ≤ (tfTDen : ℝ) * t := by
+            have := (div_le_iff₀ hTDR).mp (show (seg.t0Ns : ℝ) / (tfTDen : ℝ) ≤ t from ht.1); linarith
+          linarith
+        have hx_hi : (tfTDen : ℝ) * t ≤ (seg.t1Ns : ℝ) := by
+          have := (le_div_iff₀ hTDR).mp (show t ≤ (seg.t1Ns : ℝ) / (tfTDen : ℝ) from ht.2); linarith
+        rw [hzip _ hx_lo, evalJumpSum_eq_zero_of_all_ge hall_t1 hx_hi, add_zero, ← hsig_eq_cur]
+      refine ⟨by omega, by omega, by rw [hrStart_eq]; linarith,
+        by rw [ht0_eq]; exact hK1_prev, by rw [ht0_eq]; exact hisLo_prev,
+        by rw [ht0_eq, hisHi_eq]; exact hisHi_prev, ?_, Or.inr ⟨rfl, ht0_eq_tp⟩, hplat⟩
+      rw [ht0_eq, hrStart_eq]
+      have hsplit : seedDVec (tfY tPrev - YhatM1) =
+          seedDVec (tfY tPrev - Yprev) + seedDVec (Yprev - YhatM1) := by
+        rw [← seedDVec_add]; congr 1; ext i; simp only [PiLp.add_apply, PiLp.sub_apply]; ring
+      rw [hsplit]
+      have htri := norm_add_le (seedDVec (tfY tPrev - Yprev)) (seedDVec (Yprev - YhatM1))
+      push_cast; rw [add_div]; linarith
+    · simp only [hhj, ↓reduceIte] at hsched
+      cases hrem : remJumps with
+      | nil => rw [hrem] at hsched; exact Bool.false_ne_true hsched |>.elim
+      | cons jhd jrest =>
+        rcases jhd with ⟨tj, dsig⟩
+        rw [hrem] at hsched
+        simp only [Bool.and_eq_true, decide_eq_true_eq] at hsched
+        rcases hsched with ⟨⟨hlast_le, htp_eq, ht0_eq_tj1, hsig_eq, hmin_nn, hmax_le, hdisc_safe⟩, hnextOk⟩
+        have hall_t1 := nextOk_all_ge hnextOk
+        have htPrev_le_t0 : tPrev ≤ t0 :=
+          div_le_div_of_nonneg_right (Int.cast_le.mpr (by omega : seg.tPrevNs ≤ seg.t0Ns)) (le_of_lt hTDR)
+        have ht0_sub : t0 - tPrev = 1 / (tfTDen : ℝ) := by
+          dsimp only [t0, tPrev]; rw [htp_eq, ht0_eq_tj1]; push_cast; field_simp [ne_of_gt hTDR]; ring
+        have hisHi_eq : is100Hi = seg.is100HiIn + 200 := by dsimp only [is100Hi]; simp [hhj]
+        have hrStart_eq : rStartB = seg.rPrevB + edivHi (4000 * seedB) tfTDen +
+            edivHi (jumpNum * seedB) (24 * seedS) :=
+          hrStart_jump hhj
+        have h4000_nn : 0 ≤ edivHi (4000 * seedB) tfTDen := edivHi_nonneg (by decide) (by decide)
+        have hrStart_nn : 0 ≤ rStartB := by rw [hrStart_eq]; linarith
+        have his_on_jump : ∀ τ ∈ Set.Icc tPrev t0,
+            (seg.is100LoIn : ℝ) / (100 * (tfTDen : ℝ)) ≤ tfIsig τ ∧
+            tfIsig τ ≤ ((seg.is100HiIn + 200 : Int) : ℝ) / (100 * (tfTDen : ℝ)) := by
+          intro τ hτ
+          have hsub := tfIsig_sub_bounds hτ.1
+          have hdtau : τ - tPrev ≤ 1 / (tfTDen : ℝ) := by linarith [hτ.2]
+          have hhi_rw : ((seg.is100HiIn + 200 : Int) : ℝ) / (100 * (tfTDen : ℝ)) =
+              (seg.is100HiIn : ℝ) / (100 * (tfTDen : ℝ)) + 2 * (1 / (tfTDen : ℝ)) := by
+            push_cast; field_simp [ne_of_gt hTDR]; ring
+          exact ⟨by linarith [hsub.1], by rw [hhi_rw]; linarith [hsub.2]⟩
+        have hsig_on_jump : ∀ τ ∈ Set.Icc tPrev t0,
+            ((min curSig seg.sig100 : Int) : ℝ) / 100 ≤ tfSigma τ ∧
+            tfSigma τ ≤ ((max curSig seg.sig100 : Int) : ℝ) / 100 := by
+          intro τ hτ
+          unfold tfSigma
+          have hx_lo : (lastEnd : ℝ) ≤ (tfTDen : ℝ) * τ := by
+            have h1 : (lastEnd : ℝ) ≤ (seg.tPrevNs : ℝ) := by rw [htp_eq]; exact_mod_cast hlast_le
+            have h2 : (seg.tPrevNs : ℝ) ≤ (tfTDen : ℝ) * τ := by
+              have := (div_le_iff₀ hTDR).mp (show (seg.tPrevNs : ℝ) / (tfTDen : ℝ) ≤ τ from hτ.1); linarith
+            linarith
+          have hx_hi : (tfTDen : ℝ) * τ ≤ (seg.t1Ns : ℝ) := by
+            have h1 : (tfTDen : ℝ) * τ ≤ (seg.t0Ns : ℝ) := by
+              have := (le_div_iff₀ hTDR).mp (show τ ≤ (seg.t0Ns : ℝ) / (tfTDen : ℝ) from hτ.2); linarith
+            have h2 : (seg.t0Ns : ℝ) ≤ (seg.t1Ns : ℝ) := by exact_mod_cast (by omega : seg.t0Ns ≤ seg.t1Ns)
+            linarith
+          rw [hzip _ hx_lo, hrem]
+          simp only [evalJumpSum, evalJumpSum_eq_zero_of_all_ge hall_t1 hx_hi, add_zero]
+          set θ : ℝ := Real.smoothTransition ((tfTDen : ℝ) * τ - (tj : ℝ))
+          have hθ0 : 0 ≤ θ := Real.smoothTransition.nonneg _
+          have hθ1 : θ ≤ 1 := Real.smoothTransition.le_one _
+          have hconv : (curSig : ℝ) + (dsig : ℝ) * θ =
+              (1 - θ) * (curSig : ℝ) + θ * (seg.sig100 : ℝ) := by
+            rw [hsig_eq]; push_cast; ring
+          rw [hconv]
+          have hmin1 : ((min curSig seg.sig100 : Int) : ℝ) ≤ (curSig : ℝ) := by exact_mod_cast min_le_left _ _
+          have hmin2 : ((min curSig seg.sig100 : Int) : ℝ) ≤ (seg.sig100 : ℝ) := by exact_mod_cast min_le_right _ _
+          have hmax1 : (curSig : ℝ) ≤ ((max curSig seg.sig100 : Int) : ℝ) := by exact_mod_cast le_max_left _ _
+          have hmax2 : (seg.sig100 : ℝ) ≤ ((max curSig seg.sig100 : Int) : ℝ) := by exact_mod_cast le_max_right _ _
+          exact ⟨div_le_div_of_nonneg_right (by nlinarith) (by norm_num),
+            div_le_div_of_nonneg_right (by nlinarith) (by norm_num)⟩
+        have hdist_prev_on_jump : ∀ τ ∈ Set.Icc tPrev t0,
+            ‖seedDVec (tfY τ - Yprev)‖ ≤
+              (((seg.rPrevB + edivHi (4000 * seedB) tfTDen : Int)) : ℝ) / (seedB : ℝ) := by
+          intro τ hτ
+          have hmvt := norm_seedDVec_tfY_sub_le hτ.1
+          have hdtau : τ - tPrev ≤ 1 / (tfTDen : ℝ) := by linarith [hτ.2]
+          have h4000 : 4000 * (τ - tPrev) ≤ ((edivHi (4000 * seedB) tfTDen : Int) : ℝ) / (seedB : ℝ) := by
+            have hhi := div_le_div_of_nonneg_right
+              (div_le_edivHi (4000 * seedB) tfTDen (by decide)) (le_of_lt hBR)
+            calc 4000 * (τ - tPrev) ≤ 4000 * (1 / (tfTDen : ℝ)) :=
+                  mul_le_mul_of_nonneg_left hdtau (by norm_num)
+              _ = (((4000 * seedB : Int) : ℝ) / (tfTDen : ℝ)) / (seedB : ℝ) := by
+                  push_cast; field_simp [ne_of_gt hBR, ne_of_gt hTDR]
+              _ ≤ _ := hhi
+          have hsp : seedDVec (tfY τ - Yprev) =
+              seedDVec (tfY τ - tfY tPrev) + seedDVec (tfY tPrev - Yprev) := by
+            rw [← seedDVec_add]; congr 1; ext i; simp only [PiLp.add_apply, PiLp.sub_apply]; ring
+          rw [hsp]
+          have htr := norm_add_le (seedDVec (tfY τ - tfY tPrev)) (seedDVec (tfY tPrev - Yprev))
+          push_cast; rw [add_div]; linarith
+        have htau_dist : ∀ τ ∈ Set.Icc tPrev t0,
+            ‖seedDVec (tfY τ - YhatM1)‖ ≤ (rStartB : ℝ) / (seedB : ℝ) := by
+          intro τ hτ
+          have hdprev := hdist_prev_on_jump τ hτ
+          push_cast at hdprev; rw [add_div] at hdprev
+          have hsp : seedDVec (tfY τ - YhatM1) =
+              seedDVec (tfY τ - Yprev) + seedDVec (Yprev - YhatM1) := by
+            rw [← seedDVec_add]; congr 1; ext i; simp only [PiLp.add_apply, PiLp.sub_apply]; ring
+          rw [hsp, hrStart_eq]
+          have htr := norm_add_le (seedDVec (tfY τ - Yprev)) (seedDVec (Yprev - YhatM1))
+          push_cast; rw [add_div, add_div]; linarith
+        have hK1_t0 : ∀ τ ∈ Set.Icc (0 : ℝ) t0, TfK1 τ (tfY τ) := by
+          intro τ hτ
+          rcases le_total τ tPrev with hleP | hgeP
+          · exact hK1_prev τ ⟨hτ.1, hleP⟩
+          · have hdist_cap : ‖seedDVec (tfY τ - YhatM1)‖ ≤ (seg.rCapB : ℝ) / (seedB : ℝ) :=
+              (htau_dist τ ⟨hgeP, hτ.2⟩).trans (int_div_seedB_le hrStart_le_cap)
+            obtain ⟨hW0, hW1, hPi0, hPi1, hT0, hT1, hR_sig⟩ := htube_neg1 (tfY τ) hdist_cap
+            have hsig_hi := (hsig_on_jump τ ⟨hgeP, hτ.2⟩).2
+            have hmax_eq : max curSig seg.sig100 = seg.sig100 + max 0 (curSig - seg.sig100) := by omega
+            have hsig_diff : tfSigma τ - sig ≤ ((max 0 (curSig - seg.sig100) : Int) : ℝ) / 100 := by
+              rw [hmax_eq] at hsig_hi
+              dsimp only [sig]
+              rw [Int.cast_add, add_div] at hsig_hi; linarith
+            have hdiscR : (1 / 100 : ℝ) + ((max 0 (curSig - seg.sig100) : Int) : ℝ) / 200 ≤
+                ((seg.rhoTubeB : ℝ) / (seedB : ℝ)) ^ 2 := by
+              have h1 : (((2 * seedB + max 0 (curSig - seg.sig100) * seedB : Int)) : ℝ) ≤
+                  (((200 * edivLo (seg.rhoTubeB * seg.rhoTubeB) seedB : Int)) : ℝ) :=
+                Int.cast_le.mpr hdisc_safe
+              have h2 := edivLo_le_div (seg.rhoTubeB * seg.rhoTubeB) seedB (by decide)
+              have h3 : (((2 * seedB + max 0 (curSig - seg.sig100) * seedB : Int)) : ℝ) / (200 * (seedB : ℝ)) =
+                  (1 / 100 : ℝ) + ((max 0 (curSig - seg.sig100) : Int) : ℝ) / 200 := by
+                push_cast; field_simp [ne_of_gt hBR]; ring
+              have h4 : (((seg.rhoTubeB * seg.rhoTubeB : Int) : ℝ) / (seedB : ℝ)) / (seedB : ℝ) =
+                  ((seg.rhoTubeB : ℝ) / (seedB : ℝ)) ^ 2 := by
+                push_cast; field_simp [ne_of_gt hBR]
+              rw [← h3, ← h4, div_le_iff₀ (by positivity)]
+              push_cast at h1 ⊢
+              have hm := mul_le_mul_of_nonneg_left h2 (by norm_num : (0 : ℝ) ≤ 200)
+              have hrw : 200 * (((seg.rhoTubeB * seg.rhoTubeB : Int) : ℝ) / (seedB : ℝ)) =
+                  ((seg.rhoTubeB : ℝ) * (seg.rhoTubeB : ℝ) / (seedB : ℝ) / (seedB : ℝ)) *
+                    (200 * (seedB : ℝ)) := by
+                push_cast; field_simp [ne_of_gt hBR]
+              linarith
+            have hR_tau : (1 / 100 : ℝ) ≤
+                seedDiscRRaw (tfSigma τ) ((Real.sqrt (tfY τ 0))⁻¹) (tfY τ 2) := by
+              unfold seedDiscRRaw at hR_sig ⊢
+              linarith
+            exact ⟨hW0, hW1, by linarith, hPi1, hT0, hT1, hR_tau⟩
+        have hplat : ∀ t ∈ Set.Icc t0 t1, tfSigma t = sig := by
+          intro t ht
+          unfold tfSigma
+          have hx_t0 : (seg.t0Ns : ℝ) ≤ (tfTDen : ℝ) * t := by
+            have := (div_le_iff₀ hTDR).mp (show (seg.t0Ns : ℝ) / (tfTDen : ℝ) ≤ t from ht.1); linarith
+          have hx_lo : (lastEnd : ℝ) ≤ (tfTDen : ℝ) * t := by
+            have h1 : (lastEnd : ℝ) ≤ (seg.t0Ns : ℝ) := by exact_mod_cast (by omega : lastEnd ≤ seg.t0Ns)
+            linarith
+          have hx_hi : (tfTDen : ℝ) * t ≤ (seg.t1Ns : ℝ) := by
+            have := (le_div_iff₀ hTDR).mp (show t ≤ (seg.t1Ns : ℝ) / (tfTDen : ℝ) from ht.2); linarith
+          have h1_ge : 1 ≤ (tfTDen : ℝ) * t - (tj : ℝ) := by
+            rw [ht0_eq_tj1] at hx_t0; push_cast at hx_t0; linarith
+          rw [hzip _ hx_lo, hrem]
+          simp only [evalJumpSum, Real.smoothTransition.one_of_one_le h1_ge, mul_one,
+            evalJumpSum_eq_zero_of_all_ge hall_t1 hx_hi, add_zero]
+          dsimp only [sig]; rw [hsig_eq]; push_cast; ring
+        have hjencl : ∀ t ∈ Set.Icc tPrev t0, TfJumpEncloses curSig seg t := by
+          intro t ht
+          exact ⟨hhj, hchk_orig, ht.1, ht.2, (hsig_on_jump t ht).1, (hsig_on_jump t ht).2,
+            (his_on_jump t ht).1, (his_on_jump t ht).2, hdist_prev_on_jump t ht⟩
+        exact ⟨by omega, by omega, hrStart_nn, hK1_t0,
+          (his_on_jump t0 ⟨htPrev_le_t0, le_rfl⟩).1,
+          by rw [hisHi_eq]; exact (his_on_jump t0 ⟨htPrev_le_t0, le_rfl⟩).2,
+          htau_dist t0 ⟨htPrev_le_t0, le_rfl⟩,
+          Or.inl ⟨rfl, hjencl⟩, hplat⟩
+  rcases ht0_and_plat with ⟨htp_le_t0, ht0_nn, hrStart_nn, hK1_0, his_lo0, his_hi0, hE_t0, hjump_or, hplat⟩
+  have ht0_le_t1_int : seg.t0Ns ≤ seg.t1Ns := by omega
+  have ht0_lt_t1 : t0 < t1 := div_lt_div_of_pos_right (Int.cast_lt.mpr (by omega : seg.t0Ns < seg.t1Ns)) hTDR
+  have hdt_posR : 0 < dt := div_pos (Int.cast_pos.mpr hdt_pos) hTDR
+  have hdt_eq : t1 - t0 = dt := by dsimp only [t1, t0, dt, dtNs]; push_cast; ring
+  have his_lin := tfIsig_linear_on_plateau hplat
+  have his_t1 : tfIsig t1 = tfIsig t0 + sig * dt := by
+    have h := his_lin t1 ⟨le_of_lt ht0_lt_t1, le_rfl⟩
+    change tfIsig t1 = tfIsig t0 + sig * (t1 - t0) at h
+    rwa [hdt_eq] at h
+  have hisOut_lo : (seg.is100LoOut : ℝ) / (100 * (tfTDen : ℝ)) ≤ tfIsig t1 := by
+    rw [his_t1, hisLoOut_eq]
+    have : (((is100Lo + seg.sig100 * dtNs : Int)) : ℝ) / (100 * (tfTDen : ℝ)) =
+        (is100Lo : ℝ) / (100 * (tfTDen : ℝ)) + sig * dt := by
+      dsimp only [is100Lo, sig, dt, dtNs]; push_cast; field_simp [ne_of_gt hTDR]
+    rw [this]; linarith
+  have hisOut_hi : tfIsig t1 ≤ (seg.is100HiOut : ℝ) / (100 * (tfTDen : ℝ)) := by
+    rw [his_t1, hisHiOut_eq]
+    have : (((is100Hi + seg.sig100 * dtNs : Int)) : ℝ) / (100 * (tfTDen : ℝ)) =
+        (is100Hi : ℝ) / (100 * (tfTDen : ℝ)) + sig * dt := by
+      dsimp only [is100Hi, sig, dt, dtNs]; push_cast; field_simp [ne_of_gt hTDR]
+    rw [this]; linarith
+  -- `tfQS1Sq` polynomial approximation on `[t0, t1]`:
+  set zm : ℝ := (t0 + t1) - 2 * tfIsig t0 - sig * dt
+  set α : ℝ := (1 - sig) * dt
+  have hzm_lo : (zm100Lo : ℝ) / (100 * (tfTDen : ℝ)) ≤ zm := by
+    have : (zm100Lo : ℝ) / (100 * (tfTDen : ℝ)) =
+        (t0 + t1) - 2 * ((is100Hi : ℝ) / (100 * (tfTDen : ℝ))) - sig * dt := by
+      dsimp only [zm100Lo, t0, t1, sig, dt]; push_cast; field_simp [ne_of_gt hTDR]; ring
+    rw [this]; linarith
+  have hzm_hi : zm ≤ (zm100Hi : ℝ) / (100 * (tfTDen : ℝ)) := by
+    have : (zm100Hi : ℝ) / (100 * (tfTDen : ℝ)) =
+        (t0 + t1) - 2 * ((is100Lo : ℝ) / (100 * (tfTDen : ℝ))) - sig * dt := by
+      dsimp only [zm100Hi, t0, t1, sig, dt]; push_cast; field_simp [ne_of_gt hTDR]; ring
+    rw [this]; linarith
+  have hqBounds := hqBounds_for_z zm hzm_lo hzm_hi
+  have hα_eq : α = (anum : ℝ) / (aden : ℝ) := by
+    dsimp only [α, sig, dt, anum, aden]; push_cast; field_simp [ne_of_gt hTDR]
+  have hα_abs : |α| ≤ (1 / 16 : ℝ) := by
+    have haden_pos : (0 : ℝ) < (aden : ℝ) := by dsimp only [aden]; norm_num [tfTDen]
+    rw [hα_eq, abs_div, abs_of_pos haden_pos, div_le_iff₀ haden_pos]
+    have h1 : ((|anum| : Int) : ℝ) ≤ ((aden / 16 : Int) : ℝ) := Int.cast_le.mpr hd_anum
+    rw [Int.cast_abs] at h1
+    dsimp only [anum, dtNs, aden] at h1 ⊢
+    norm_num [tfTDen] at h1 ⊢; linarith
+  have haS_lo : (aS : ℝ) / (seedS : ℝ) ≤ α := by
+    rw [hα_eq]
+    have h1 := div_le_div_of_nonneg_right
+      (edivLo_le_div (anum * seedS) aden (by decide)) (le_of_lt hSR)
+    have h2 : (((anum * seedS : Int) : ℝ) / (aden : ℝ)) / (seedS : ℝ) = (anum : ℝ) / (aden : ℝ) := by
+      push_cast; field_simp [ne_of_gt hSR, show (aden : ℝ) ≠ 0 by norm_num [aden, tfTDen]]
+    rwa [h2] at h1
+  have haS_hi : α ≤ ((aS : ℝ) + 1) / (seedS : ℝ) := by
+    rw [hα_eq]
+    have haden : (0 : Int) < aden := by decide
+    have hm := Int.emod_lt_of_pos (anum * seedS) haden
+    have hdiv := Int.mul_ediv_add_emod (anum * seedS) aden
+    have hle : anum * seedS ≤ (aS + 1) * aden := by dsimp only [aS, edivLo]; linarith
+    have hleR : ((anum * seedS : Int) : ℝ) ≤ (((aS + 1) * aden : Int) : ℝ) := Int.cast_le.mpr hle
+    have hadenR : (0 : ℝ) < (aden : ℝ) := Int.cast_pos.mpr haden
+    rw [div_le_div_iff₀ hadenR hSR]
+    push_cast at hleR; linarith
+  set uOf : ℝ → ℝ := fun t => (2 * t - (t0 + t1)) / dt
+  have hu_mem_of : ∀ t ∈ Set.Icc t0 t1, uOf t ∈ Set.Icc (-1 : ℝ) 1 := by
+    intro t ht
+    dsimp only [uOf]
+    rw [Set.mem_Icc, le_div_iff₀ hdt_posR, div_le_iff₀ hdt_posR]
+    exact ⟨by linarith [ht.1], by linarith [ht.2]⟩
+  have hq_approx : ∀ t ∈ Set.Icc t0 t1,
+      |tfQS1Sq t - evalIntPoly seg.pq (uOf t) / (seedS : ℝ)| ≤ (seg.dqBCert : ℝ) / (seedB : ℝ) := by
+    intro t ht
+    have hu_mem := hu_mem_of t ht
+    have hz_eq : 2 * t - 2 * tfIsig t = zm + α * uOf t := by
+      have hlin_t : tfIsig t = tfIsig t0 + sig * (t - t0) := his_lin t ht
+      rw [hlin_t]
+      dsimp only [zm, α, uOf]
+      rw [← hdt_eq]
+      have hne : t1 - t0 ≠ 0 := ne_of_gt (sub_pos.mpr ht0_lt_t1)
+      field_simp [hne]; ring
+    have hpqDiff := hpqDiff_bound (uOf t) hu_mem
+    have hpq_app := pq_approx_bound hu_mem hd_qmPos' hqmRad_ge2' hqBounds.1 hqBounds.2
+      hα_abs haS_lo haS_hi hpqDiff hdq_bound'
+    unfold tfQS1Sq
+    rwa [hz_eq]
+  -- Gronwall enclosure across `[t0, t1]`:
+  set YhatOf : ℝ → Vec3 := fun t =>
+    vec3Mk (evalIntPoly seg.pW (uOf t) / (seedS : ℝ))
+           (evalIntPoly seg.pPi (uOf t) / (seedS : ℝ))
+           (evalIntPoly seg.pT (uOf t) / (seedS : ℝ))
+  set YhatDerivOf : ℝ → Vec3 := fun t =>
+    vec3Mk ((2 / dt) * (evalIntPoly (polyDeriv seg.pW) (uOf t) / (seedS : ℝ)))
+           ((2 / dt) * (evalIntPoly (polyDeriv seg.pPi) (uOf t) / (seedS : ℝ)))
+           ((2 / dt) * (evalIntPoly (polyDeriv seg.pT) (uOf t) / (seedS : ℝ)))
+  set E : ℝ → Vec3 := fun t => seedDVec (tfY t - YhatOf t)
+  set E' : ℝ → Vec3 := fun t => seedDVec (tfVecField t (tfY t) - YhatDerivOf t)
+  have hE_deriv : ∀ t ∈ Set.Icc t0 t1, HasDerivAt E (E' t) t := by
+    intro t _
+    have hu_d : HasDerivAt uOf (2 / dt) t := by
+      dsimp only [uOf]
+      exact ((((hasDerivAt_id t).const_mul (2 : ℝ)).sub_const (t0 + t1)).div_const dt).congr_deriv
+        (by ring)
+    have hp_d : ∀ p : List Int,
+        HasDerivAt (fun s => evalIntPoly p (uOf s) / (seedS : ℝ))
+          ((2 / dt) * (evalIntPoly (polyDeriv p) (uOf t) / (seedS : ℝ))) t := by
+      intro p
+      exact (((hasDerivAt_evalIntPoly p (uOf t)).comp t hu_d).div_const (seedS : ℝ)).congr_deriv
+        (by ring)
+    have hYh_d : HasDerivAt YhatOf (YhatDerivOf t) t :=
+      hasDerivAt_vec3Mk (hp_d seg.pW) (hp_d seg.pPi) (hp_d seg.pT)
+    exact hasDerivAt_seedDVec ((hasDerivAt_tfY t).sub hYh_d)
+  have hdefect_at : ∀ t ∈ Set.Icc t0 t1,
+      let u := uOf t
+      let What := evalIntPoly seg.pW u / (seedS : ℝ)
+      let Pihat := evalIntPoly seg.pPi u / (seedS : ℝ)
+      let That := evalIntPoly seg.pT u / (seedS : ℝ)
+      ‖seedDVec (YhatDerivOf t - tfRawFWith (tfQS1Sq t) sig What Pihat That
+        ((Real.sqrt What)⁻¹) (Real.sqrt (seedDiscRRaw sig ((Real.sqrt What)⁻¹) That)))‖ ≤
+        (epsDB : ℝ) / (seedB : ℝ) :=
+    fun t ht => hdefect_of_q (uOf t) (hu_mem_of t ht) (tfQS1Sq t) (hq_approx t ht)
+  have heps_nn : (0 : ℝ) ≤ (epsDB : ℝ) / (seedB : ℝ) :=
+    le_trans (norm_nonneg _) (hdefect_at t0 ⟨le_rfl, le_of_lt ht0_lt_t1⟩)
+  have hrNext_lt : (seg.rNextB : ℝ) / (seedB : ℝ) < (seg.rCapB : ℝ) / (seedB : ℝ) :=
+    div_lt_div_of_pos_right (Int.cast_lt.mpr hd_out.2) hBR
+  have hu_t0 : uOf t0 = -1 := by
+    dsimp only [uOf]; rw [← hdt_eq]; field_simp [ne_of_gt (sub_pos.mpr ht0_lt_t1)]; ring
+  have hu_t1 : uOf t1 = 1 := by
+    dsimp only [uOf]; rw [← hdt_eq]; field_simp [ne_of_gt (sub_pos.mpr ht0_lt_t1)]; ring
+  have hE0_bound : ‖E t0‖ ≤ (rStartB : ℝ) / (seedB : ℝ) := by
+    dsimp only [E, YhatOf]; rw [hu_t0]; exact hE_t0
+  have hOut_bound :
+      ((rStartB : ℝ) / (seedB : ℝ) + ((epsDB : ℝ) / (seedB : ℝ)) * (t1 - t0)) *
+        Real.exp (((muTotB : ℝ) / (seedB : ℝ)) * (t1 - t0)) ≤
+      (seg.rNextB : ℝ) / (seedB : ℝ) := by
+    rw [hdt_eq]
+    have heps_dt : ((epsDB : ℝ) / (seedB : ℝ)) * dt ≤ (epsDtB : ℝ) / (seedB : ℝ) := by
+      rw [hepsDtB_def]
+      have hhi := div_le_div_of_nonneg_right
+        (div_le_edivHi (epsDB * dtNs) tfTDen (by decide)) (le_of_lt hBR)
+      calc ((epsDB : ℝ) / (seedB : ℝ)) * dt
+          = (((epsDB * dtNs : Int) : ℝ) / (tfTDen : ℝ)) / (seedB : ℝ) := by
+            dsimp only [dt]; push_cast; ring
+        _ ≤ _ := hhi
+    have hmu_dt : ((muTotB : ℝ) / (seedB : ℝ)) * dt ≤ (xB : ℝ) / (seedB : ℝ) := by
+      rw [hxB_def]
+      have hhi := div_le_div_of_nonneg_right
+        (div_le_edivHi (muTotB * dtNs) tfTDen (by decide)) (le_of_lt hBR)
+      calc ((muTotB : ℝ) / (seedB : ℝ)) * dt
+          = (((muTotB * dtNs : Int) : ℝ) / (tfTDen : ℝ)) / (seedB : ℝ) := by
+            dsimp only [dt]; push_cast; ring
+        _ ≤ _ := hhi
+    have hexp_le : Real.exp (((muTotB : ℝ) / (seedB : ℝ)) * dt) ≤ (eHiB : ℝ) / (seedB : ℝ) :=
+      hexp_eight _ hmu_dt
+    have hsum_le : (rStartB : ℝ) / (seedB : ℝ) + ((epsDB : ℝ) / (seedB : ℝ)) * dt ≤
+        ((rStartB + epsDtB : Int) : ℝ) / (seedB : ℝ) := by
+      push_cast; rw [add_div]; linarith
+    have hsum_nn : 0 ≤ (rStartB : ℝ) / (seedB : ℝ) + ((epsDB : ℝ) / (seedB : ℝ)) * dt :=
+      add_nonneg (div_nonneg (Int.cast_nonneg hrStart_nn) (le_of_lt hBR))
+        (mul_nonneg heps_nn (le_of_lt hdt_posR))
+    calc ((rStartB : ℝ) / (seedB : ℝ) + ((epsDB : ℝ) / (seedB : ℝ)) * dt) *
+          Real.exp (((muTotB : ℝ) / (seedB : ℝ)) * dt)
+        ≤ (((rStartB + epsDtB : Int) : ℝ) / (seedB : ℝ)) * ((eHiB : ℝ) / (seedB : ℝ)) :=
+          mul_le_mul hsum_le hexp_le (le_of_lt (Real.exp_pos _)) (hsum_nn.trans hsum_le)
+      _ ≤ (rOutB : ℝ) / (seedB : ℝ) := by rw [hrOutB_def]; exact mulHi_ge (rStartB + epsDtB) eHiB
+      _ ≤ (seg.rNextB : ℝ) / (seedB : ℝ) := int_div_seedB_le hd_out.1
+  have hK1_of_tube : ∀ t ∈ Set.Icc t0 t1, ‖E t‖ ≤ (seg.rCapB : ℝ) / (seedB : ℝ) → TfK1 t (tfY t) := by
+    intro t ht hEt
+    have hu := hu_mem_of t ht
+    have hc := abs_comp_le_of_norm_seedDVec_le hEt
+    simp only [YhatOf, PiLp.sub_apply, vec3Mk_apply_zero, vec3Mk_apply_one, vec3Mk_apply_two] at hc
+    have hc0 : |tfY t 0 - evalIntPoly seg.pW (uOf t) / (seedS : ℝ)| ≤
+        ((8 * seg.rCapB : Int) : ℝ) / (seedB : ℝ) := by
+      calc _ ≤ 8 * ((seg.rCapB : ℝ) / (seedB : ℝ)) := hc.1
+        _ = _ := by push_cast; ring
+    have hc2 : |tfY t 2 - evalIntPoly seg.pT (uOf t) / (seedS : ℝ)| ≤ (dTB : ℝ) / (seedB : ℝ) := by
+      have hhi2 := div_le_div_of_nonneg_right (div_le_edivHi seg.rCapB 2 (by decide)) (le_of_lt hBR)
+      calc _ ≤ ((seg.rCapB : ℝ) / (seedB : ℝ)) / 2 := hc.2.2
+        _ = ((seg.rCapB : ℝ) / ((2 : Int) : ℝ)) / (seedB : ℝ) := by push_cast; ring
+        _ ≤ _ := hhi2
+    have htb := htube_pt_bounds (uOf t) hu (tfY t) hc0 hc.2.1 hc2
+    have hR100 : (1 / 100 : ℝ) ≤
+        seedDiscRRaw (tfSigma t) ((Real.sqrt (tfY t 0))⁻¹) (tfY t 2) := by
+      rw [hplat t ht]; exact htb.2.2.2.2.2.2.2.1.1
+    exact ⟨htb.1, htb.2.1, by linarith [htb.2.2.1], htb.2.2.2.1, htb.2.2.2.2.1, htb.2.2.2.2.2.1, hR100⟩
+  have hdiff_gronwall : ∀ t ∈ Set.Icc t0 t1, ‖E t‖ ≤ (seg.rCapB : ℝ) / (seedB : ℝ) →
+      inner ℝ (E t) (E' t) ≤
+        ((muTotB : ℝ) / (seedB : ℝ)) * ‖E t‖ ^ 2 +
+          ((epsDB : ℝ) / (seedB : ℝ)) * ‖E t‖ := by
+    intro t ht hEt
+    have hu := hu_mem_of t ht
+    have hK1_t := hK1_of_tube t ht hEt
+    have hraw_eq := tfVecField_eq_raw_of_TfK1 hK1_t
+    rw [hplat t ht] at hraw_eq
+    set u := uOf t
+    set What : ℝ := evalIntPoly seg.pW u / (seedS : ℝ)
+    set Pihat : ℝ := evalIntPoly seg.pPi u / (seedS : ℝ)
+    set That : ℝ := evalIntPoly seg.pT u / (seedS : ℝ)
+    set FrawY := tfRawFWith (tfQS1Sq t) sig (tfY t 0) (tfY t 1) (tfY t 2)
+      ((Real.sqrt (tfY t 0))⁻¹) (Real.sqrt (seedDiscRRaw sig ((Real.sqrt (tfY t 0))⁻¹) (tfY t 2)))
+    set FrawHat := tfRawFWith (tfQS1Sq t) sig What Pihat That
+      ((Real.sqrt What)⁻¹) (Real.sqrt (seedDiscRRaw sig ((Real.sqrt What)⁻¹) That))
+    have hE'_split : E' t = seedDVec (FrawY - FrawHat) - seedDVec (YhatDerivOf t - FrawHat) := by
+      dsimp only [E']
+      rw [hraw_eq, ← seedDVec_sub]
+      congr 1; ext i; simp only [PiLp.sub_apply]; ring
+    rw [hE'_split, inner_sub_right]
+    have hjac := hjac_of_q u hu (tfQS1Sq t) (hq_approx t ht) (tfY t) hEt
+    have hdef_cs : -inner ℝ (E t) (seedDVec (YhatDerivOf t - FrawHat)) ≤
+        ((epsDB : ℝ) / (seedB : ℝ)) * ‖E t‖ := by
+      have h1 : -inner ℝ (E t) (seedDVec (YhatDerivOf t - FrawHat)) =
+          inner ℝ (E t) (-seedDVec (YhatDerivOf t - FrawHat)) := (inner_neg_right _ _).symm
+      rw [h1]
+      calc inner ℝ (E t) (-seedDVec (YhatDerivOf t - FrawHat))
+          ≤ ‖E t‖ * ‖-seedDVec (YhatDerivOf t - FrawHat)‖ := real_inner_le_norm _ _
+        _ = ‖seedDVec (YhatDerivOf t - FrawHat)‖ * ‖E t‖ := by rw [norm_neg, mul_comm]
+        _ ≤ ((epsDB : ℝ) / (seedB : ℝ)) * ‖E t‖ :=
+            mul_le_mul_of_nonneg_right (hdefect_at t ht) (norm_nonneg _)
+    linarith
+  obtain ⟨htube_on_seg, hEt1⟩ := gronwall_seedDVec_tube ht0_lt_t1
+    (div_nonneg (Int.cast_nonneg hrStart_nn) (le_of_lt hBR))
+    heps_nn hmu_nn hrNext_lt hE0_bound hOut_bound hE_deriv hdiff_gronwall
+  -- Prove `TfSegEncloses seg t` across `[t0, t1]`:
+  have hseg_encl : ∀ t ∈ Set.Icc t0 t1, TfSegEncloses seg t := by
+    intro t ht
+    have hu := hu_mem_of t ht
+    have hEt := htube_on_seg t ht
+    have hc := abs_comp_le_of_norm_seedDVec_le hEt
+    simp only [YhatOf, PiLp.sub_apply, vec3Mk_apply_zero, vec3Mk_apply_one, vec3Mk_apply_two] at hc
+    have hc0 : |tfY t 0 - evalIntPoly seg.pW (uOf t) / (seedS : ℝ)| ≤
+        ((8 * seg.rCapB : Int) : ℝ) / (seedB : ℝ) := by
+      calc _ ≤ 8 * ((seg.rCapB : ℝ) / (seedB : ℝ)) := hc.1
+        _ = _ := by push_cast; ring
+    have hc2 : |tfY t 2 - evalIntPoly seg.pT (uOf t) / (seedS : ℝ)| ≤ (dTB : ℝ) / (seedB : ℝ) := by
+      have hhi2 := div_le_div_of_nonneg_right (div_le_edivHi seg.rCapB 2 (by decide)) (le_of_lt hBR)
+      calc _ ≤ ((seg.rCapB : ℝ) / (seedB : ℝ)) / 2 := hc.2.2
+        _ = ((seg.rCapB : ℝ) / ((2 : Int) : ℝ)) / (seedB : ℝ) := by push_cast; ring
+        _ ≤ _ := hhi2
+    have htb := htube_pt_bounds (uOf t) hu (tfY t) hc0 hc.2.1 hc2
+    have hsig_t := hplat t ht
+    have hW_pos : 0 < tfW t := htb.2.2.2.2.2.2.1
+    have hR_pos : 0 < seedDiscRRaw (tfSigma t) ((Real.sqrt (tfW t))⁻¹) (tfT t) := by
+      rw [hsig_t]; exact htb.2.2.2.2.2.2.2.2.1
+    have hq_nn : 0 ≤ tfQS1Sq t := by unfold tfQS1Sq; positivity
+    refine ⟨hchk_orig, ht.1, ht.2, hu, hsig_t, hW_pos, hR_pos,
+      hc0, hc.2.1, hc2, htb.2.2.2.2.2.2.2.2.2.1, ?_, hq_nn, hq_approx t ht⟩
+    rw [hsig_t]; exact htb.2.2.2.2.2.2.2.2.2.2
+  -- Assemble `TfStateInv (linkTfSeg st seg)`:
+  have hst_inv : TfStateInv (linkTfSeg st seg) := by
+    rw [hlink_eq]
+    have hYhat_t1 : YhatOf t1 =
+        vec3Mk ((seg.nextW3S : ℝ) / (3 * (seedS : ℝ)))
+               ((seg.nextPi3S : ℝ) / (3 * (seedS : ℝ)))
+               ((seg.nextT3S : ℝ) / (3 * (seedS : ℝ))) := by
+      dsimp only [YhatOf]
+      rw [hu_t1, hnextW_eq, hnextPi_eq, hnextT_eq,
+        eval3SEndpoint_spec seg.pW 1, eval3SEndpoint_spec seg.pPi 1, eval3SEndpoint_spec seg.pT 1]
+      simp only [Int.cast_one]
+      congr 1 <;> (field_simp [ne_of_gt hSR])
+    unfold TfStateInv
+    dsimp only
+    dsimp only [E] at hEt1
+    rw [hYhat_t1] at hEt1
+    have hrNext_nn : 0 ≤ seg.rNextB :=
+      nonneg_of_div_seedB_nonneg (le_trans (norm_nonneg _) hEt1)
+    refine ⟨by omega, hrNext_nn, ?_, hisOut_lo, hisOut_hi, hEt1⟩
+    intro τ hτ
+    rcases le_total τ t0 with hle0 | hge0
+    · exact hK1_0 τ ⟨hτ.1, hle0⟩
+    · exact hK1_of_tube τ ⟨hge0, hτ.2⟩ (htube_on_seg τ ⟨hge0, hτ.2⟩)
+  exact ⟨hst_inv, htp_le_t0, ht0_le_t1_int, hjump_or, hseg_encl⟩
+
+set_option maxHeartbeats 1600000 in
 private lemma stepTfSeg_sound
     {curSig lastEnd : Int} {remJumps : List (Int × Int)} {st : TfState} {seg : TfSeg}
     (hinv : TfStateInv st)
@@ -5392,76 +6061,58 @@ private lemma stepTfSeg_sound
   have hexp_eight : ∀ v : ℝ, v ≤ (xB : ℝ) / (seedB : ℝ) → Real.exp v ≤ (eHiB : ℝ) / (seedB : ℝ) :=
     fun _ hv => exp_eight_bound hv hd_den8
   have hrOutB_def : rOutB = mulHi (rStartB + epsDtB) eHiB := rfl
-  -- Drop all 75 polynomial `let` definitions so tactic elaboration stays fast:
-  clear hetaTrunc_eq hetaMvt_eq hrhoTube_cert' hrhoLb_cert'
-    h_rhoHatLbB h_drhNumB h_errS3B h_sMaxB h_tMaxB h_dqB h_errRh2B h_pTHiB h_sHatB h_errSB
-    hwSqrt_hi hwSqrt_lo htTube_hi htTube_lo hpiTube_hi hpiTube_lo hwTube_hi hwTube_lo
-    hd_den8 hd_len64 hd_rhoTube hd_rhoLb hd_certs hc_den8 hc_xB hc_sylv3 hc_sylv2 hc_sylv1
-    hc_len64 hc_rhoTube hc_rhoLb hc_certs hc_psPos hc_tubes hc_start_next hc_dq hc_anum
-    hc_qmPos hc_zm_is hc_dt1 hc_tOk
-    hchk17 hchk16 hchk15 hchk14 hchk13 hchk12 hchk11 hchk10 hchk09 hchk08 hchk07 hchk06
-    hchk05 hchk04 hchk03 hchk02 hchk01 hchk
-  clear_value rOutB epsDtB eHiB xB muTotB driB drhoB ds3B epsDB
-  clear e4 e2 e1 den8B m3 m2 a22 a11 a00 etaTruncB
-    dS22 dS12 dS11 dS02 dS01 dS00
-    s22K_1600 s12K_1600 s11K_1600 s02K_1600 j20B j20A j02Part s01K_1600 j10Part j01Part s00K_1600
-    etaMvtB dJ22B ddRdT mdRdT dJ20B mBrk20 dJ12B dJ11B mIn01 abs2SigM3B riDiffB dRPrho2B
-    rTubeLbB rMoveB dPiB
-    eTB absSigM2B resTPoly fT100S3 innerTS2 ePiB resPiPoly fPi100S3 innerPiS2
-    eWB brMaxB eWPolyB errRhoB rhoHatLbB drhNumB prhoLoB piMaxB tMaxB s3MaxB riMaxB rhoMaxB
-    qMaxB qHatB errS3B s3DiffB sMaxB errRh2B rh2Poly sHatB errSB wsErrB
-    resWPoly fW400S5 brkWS3 innerWS2 psps3pT pPi2ps3pT pqpPi ps3pT pspPi pPi2 pT2 pspT ps2
-    wTubeLoB pTHiB pTLoB pPiHiB pPiLoB pWHiB pWLoB tOk
-  have htube_neg1 :
-      ∀ Z : Vec3,
-        ‖seedDVec (Z - vec3Mk (evalIntPoly seg.pW (-1) / (seedS : ℝ))
-                              (evalIntPoly seg.pPi (-1) / (seedS : ℝ))
-                              (evalIntPoly seg.pT (-1) / (seedS : ℝ)))‖ ≤
-          (seg.rCapB : ℝ) / (seedB : ℝ) →
-        (1 / 2 : ℝ) ≤ Z 0 ∧ Z 0 ≤ 8 ∧
-        (1 / 5 : ℝ) ≤ Z 1 ∧ Z 1 ≤ 4 ∧
-        (-1 / 5 : ℝ) ≤ Z 2 ∧ Z 2 ≤ 11 / 10 ∧
-        ((seg.rhoTubeB : ℝ) / (seedB : ℝ)) ^ 2 ≤
-          seedDiscRRaw ((seg.sig100 : ℝ) / 100) ((Real.sqrt (Z 0))⁻¹) (Z 2) := by
-    intro Z hZ
-    have hc := abs_comp_le_of_norm_seedDVec_le hZ
-    simp only [PiLp.sub_apply, vec3Mk_apply_zero, vec3Mk_apply_one, vec3Mk_apply_two] at hc
-    have hc0 : |Z 0 - evalIntPoly seg.pW (-1) / (seedS : ℝ)| ≤ ((8 * seg.rCapB : Int) : ℝ) / (seedB : ℝ) := by
-      calc _ ≤ 8 * ((seg.rCapB : ℝ) / (seedB : ℝ)) := hc.1
-        _ = _ := by push_cast; ring
-    have hc2 : |Z 2 - evalIntPoly seg.pT (-1) / (seedS : ℝ)| ≤ (dTB : ℝ) / (seedB : ℝ) := by
-      have hhi2 := div_le_div_of_nonneg_right (div_le_edivHi seg.rCapB 2 (by decide)) (le_of_lt hBR)
-      calc _ ≤ ((seg.rCapB : ℝ) / (seedB : ℝ)) / 2 := hc.2.2
-        _ = ((seg.rCapB : ℝ) / ((2 : Int) : ℝ)) / (seedB : ℝ) := by push_cast; ring
-        _ ≤ _ := hhi2
-    have htb := (htube_all (-1) (by norm_num)).2 Z hc0 hc.2.1 hc2
-    exact ⟨htb.1, htb.2.1, htb.2.2.1, htb.2.2.2.1, htb.2.2.2.2.1, htb.2.2.2.2.2.1,
-      htb.2.2.2.2.2.2.2.1.2⟩
-  -- Unpack state invariant and endpoint jump:
-  rcases hinv with ⟨htPrev_nn, hrB_nn, hK1_prev, hisLo_prev, hisHi_prev, hnorm_prev⟩
-  rw [← htP] at htPrev_nn hK1_prev hisLo_prev hisHi_prev hnorm_prev
-  rw [← hiL] at hisLo_prev
-  rw [← hiH] at hisHi_prev
-  rw [← hw3, ← hp3, ← ht3, ← hrP] at hnorm_prev
-  rw [← hrP] at hrB_nn
-  set tPrev : ℝ := (seg.tPrevNs : ℝ) / (tfTDen : ℝ)
-  set t0 : ℝ := (seg.t0Ns : ℝ) / (tfTDen : ℝ)
-  set t1 : ℝ := (seg.t1Ns : ℝ) / (tfTDen : ℝ)
-  set dt : ℝ := (dtNs : ℝ) / (tfTDen : ℝ)
-  set sig : ℝ := (seg.sig100 : ℝ) / 100
-  set Yprev : Vec3 :=
-    vec3Mk ((seg.prevW3S : ℝ) / (3 * (seedS : ℝ)))
-           ((seg.prevPi3S : ℝ) / (3 * (seedS : ℝ)))
-           ((seg.prevT3S : ℝ) / (3 * (seedS : ℝ)))
-  set YhatM1 : Vec3 :=
-    vec3Mk (evalIntPoly seg.pW (-1) / (seedS : ℝ))
-           (evalIntPoly seg.pPi (-1) / (seedS : ℝ))
-           (evalIntPoly seg.pT (-1) / (seedS : ℝ))
+  set qPair : Int × Int := tfExp16SBounds zm100Lo zm100Hi with hqPair_def
+  have hqBounds_for_z :
+      ∀ z : ℝ,
+        (zm100Lo : ℝ) / (100 * (tfTDen : ℝ)) ≤ z →
+        z ≤ (zm100Hi : ℝ) / (100 * (tfTDen : ℝ)) →
+        (qPair.1 : ℝ) / (seedS : ℝ) ≤ (142884 / 15625 : ℝ) * Real.exp z ∧
+        (142884 / 15625 : ℝ) * Real.exp z ≤ (qPair.2 : ℝ) / (seedS : ℝ) :=
+    fun _ hzLo hzHi => tfExp16SBounds_spec hzmLo_abs hzmHi_abs hzLo hzHi hd_qmPos
+  have hd_qmPos' : 0 < qPair.1 := hd_qmPos
+  have hqmRad_ge2' : 2 ≤ qPair.2 - qPair.1 := hqmRad_ge2
+  have hqmMid_eq : qmMid = (qPair.1 + qPair.2) / 2 := rfl
+  have hdq_bound' :
+      pqDiffB + edivHi ((qPair.2 - qPair.1) * 17 * seedB) (16 * seedS) +
+        edivHi (qPair.2 * a5ErrS * seedB) (seedS * seedS) ≤ seg.dqBCert := hd_dq
+  have hpqDiff_bound :
+      ∀ u : ℝ, u ∈ Set.Icc (-1 : ℝ) 1 →
+        |evalIntPoly seg.pq u / (seedS : ℝ) -
+          ((qmMid : ℝ) / (seedS : ℝ)) *
+            (1 + ((aS : ℝ) / (seedS : ℝ)) * u + ((a2S : ℝ) / (seedS : ℝ)) * u ^ 2 +
+              ((a3S : ℝ) / (seedS : ℝ)) * u ^ 3 + ((a4S : ℝ) / (seedS : ℝ)) * u ^ 4)| ≤
+        (pqDiffB : ℝ) / (seedB : ℝ) := by
+    intro u hu_mem
+    have hid : evalIntPoly seg.pq u / (seedS : ℝ) -
+        ((qmMid : ℝ) / (seedS : ℝ)) *
+          (1 + ((aS : ℝ) / (seedS : ℝ)) * u + ((a2S : ℝ) / (seedS : ℝ)) * u ^ 2 +
+            ((a3S : ℝ) / (seedS : ℝ)) * u ^ 3 + ((a4S : ℝ) / (seedS : ℝ)) * u ^ 4) =
+        evalIntPoly (polySub (polyScale seedS seg.pq) pqRefS2) u /
+          (((seedS : ℝ) ^ 2) * ((1 : Int) : ℝ)) := by
+      dsimp only [pqRefS2]
+      simp only [evalIntPoly_polySub, evalIntPoly_polyScale, evalIntPoly, mul_zero, add_zero]
+      push_cast; field_simp [ne_of_gt hSR]; ring
+    rw [hid, abs_div, abs_of_pos (mul_pos (pow_pos hSR 2) (by norm_num))]
+    exact abs_evalIntPoly_le_polyHiB hu_mem 2 1 (by decide) _
+  have hjump_nn : 0 ≤ jumpNum :=
+    add_nonneg (add_nonneg (abs_nonneg _) (mul_nonneg (by decide) (abs_nonneg _)))
+      (mul_nonneg (by decide) (abs_nonneg _))
   have hcenter_jump :
-      ‖seedDVec (Yprev - YhatM1)‖ ≤
+      ‖seedDVec (vec3Mk ((seg.prevW3S : ℝ) / (3 * (seedS : ℝ)))
+                        ((seg.prevPi3S : ℝ) / (3 * (seedS : ℝ)))
+                        ((seg.prevT3S : ℝ) / (3 * (seedS : ℝ))) -
+                 vec3Mk (evalIntPoly seg.pW (-1) / (seedS : ℝ))
+                        (evalIntPoly seg.pPi (-1) / (seedS : ℝ))
+                        (evalIntPoly seg.pT (-1) / (seedS : ℝ)))‖ ≤
         ((edivHi (jumpNum * seedB) (24 * seedS) : Int) : ℝ) / (seedB : ℝ) := by
-    have hl1 := norm_seedDVec_le_l1 (Yprev - YhatM1)
-    simp only [Yprev, YhatM1, PiLp.sub_apply, vec3Mk_apply_zero, vec3Mk_apply_one, vec3Mk_apply_two] at hl1
+    have hl1 := norm_seedDVec_le_l1
+      (vec3Mk ((seg.prevW3S : ℝ) / (3 * (seedS : ℝ)))
+              ((seg.prevPi3S : ℝ) / (3 * (seedS : ℝ)))
+              ((seg.prevT3S : ℝ) / (3 * (seedS : ℝ))) -
+       vec3Mk (evalIntPoly seg.pW (-1) / (seedS : ℝ))
+              (evalIntPoly seg.pPi (-1) / (seedS : ℝ))
+              (evalIntPoly seg.pT (-1) / (seedS : ℝ)))
+    simp only [PiLp.sub_apply, vec3Mk_apply_zero, vec3Mk_apply_one, vec3Mk_apply_two] at hl1
     have hw_ep := eval3SEndpoint_spec seg.pW (-1)
     have hpi_ep := eval3SEndpoint_spec seg.pPi (-1)
     have ht_ep := eval3SEndpoint_spec seg.pT (-1)
@@ -5494,454 +6145,102 @@ private lemma stepTfSeg_sound
       dsimp only [jumpNum]; push_cast; field_simp [ne_of_gt hSR, ne_of_gt hBR]
     have hhi := div_le_div_of_nonneg_right
       (div_le_edivHi (jumpNum * seedB) (24 * seedS) (by decide)) (le_of_lt hBR)
-    linarith
-  -- Analyse jump / plateau alignment from `hsched`:
-  have ht0_and_plat :
-      seg.tPrevNs ≤ seg.t0Ns ∧
-      0 ≤ seg.t0Ns ∧
-      0 ≤ rStartB ∧
-      (∀ τ ∈ Set.Icc (0 : ℝ) t0, TfK1 τ (tfY τ)) ∧
-      (is100Lo : ℝ) / (100 * (tfTDen : ℝ)) ≤ tfIsig t0 ∧
-      tfIsig t0 ≤ (is100Hi : ℝ) / (100 * (tfTDen : ℝ)) ∧
-      ‖seedDVec (tfY t0 - YhatM1)‖ ≤ (rStartB : ℝ) / (seedB : ℝ) ∧
-      ((seg.hasJump = true ∧
-        ∀ t ∈ Set.Icc tPrev t0, TfJumpEncloses curSig seg t) ∨
-       (seg.hasJump = false ∧ seg.t0Ns = seg.tPrevNs)) ∧
-      (∀ t ∈ Set.Icc t0 t1, tfSigma t = sig) := by
-    have hj_nn : 0 ≤ edivHi (jumpNum * seedB) (24 * seedS) :=
-      edivHi_nonneg (mul_nonneg (by dsimp only [jumpNum]; positivity) (by decide)) (by decide)
-    unfold checkOneTfSched at hsched
-    cases hhj : seg.hasJump
-    · simp only [hhj, Bool.false_eq_true, ↓reduceIte, Bool.and_eq_true, decide_eq_true_eq] at hsched
-      rcases hsched with ⟨⟨hlast_le, ht0_eq_tp, hsig_eq_cur⟩, hnextOk⟩
-      have hall_t1 := nextOk_all_ge hnextOk
-      have ht0_eq : t0 = tPrev := by dsimp only [t0, tPrev]; rw [ht0_eq_tp]
-      have hisHi_eq : is100Hi = seg.is100HiIn := by dsimp only [is100Hi]; simp [hhj]
-      have hrStart_eq : rStartB = seg.rPrevB + edivHi (jumpNum * seedB) (24 * seedS) := by
-        dsimp only [rStartB, rInB]; simp [hhj]
-      have hplat : ∀ t ∈ Set.Icc t0 t1, tfSigma t = sig := by
-        intro t ht
-        unfold tfSigma
-        have hx_lo : (lastEnd : ℝ) ≤ (tfTDen : ℝ) * t := by
-          have h1 : (lastEnd : ℝ) ≤ (seg.t0Ns : ℝ) := by exact_mod_cast hlast_le
-          have h2 : (seg.t0Ns : ℝ) ≤ (tfTDen : ℝ) * t := by
-            have := (div_le_iff₀ hTDR).mp (show (seg.t0Ns : ℝ) / (tfTDen : ℝ) ≤ t from ht.1); linarith
-          linarith
-        have hx_hi : (tfTDen : ℝ) * t ≤ (seg.t1Ns : ℝ) := by
-          have := (le_div_iff₀ hTDR).mp (show t ≤ (seg.t1Ns : ℝ) / (tfTDen : ℝ) from ht.2); linarith
-        rw [hzip _ hx_lo, evalJumpSum_eq_zero_of_all_ge hall_t1 hx_hi, add_zero, ← hsig_eq_cur]
-      refine ⟨by omega, by omega, by rw [hrStart_eq]; linarith,
-        by rw [ht0_eq]; exact hK1_prev, by rw [ht0_eq]; exact hisLo_prev,
-        by rw [ht0_eq, hisHi_eq]; exact hisHi_prev, ?_, Or.inr ⟨rfl, ht0_eq_tp⟩, hplat⟩
-      rw [ht0_eq, hrStart_eq]
-      have hsplit : seedDVec (tfY tPrev - YhatM1) =
-          seedDVec (tfY tPrev - Yprev) + seedDVec (Yprev - YhatM1) := by
-        rw [← seedDVec_add]; congr 1; ext i; simp only [PiLp.add_apply, PiLp.sub_apply]; ring
-      rw [hsplit]
-      have htri := norm_add_le (seedDVec (tfY tPrev - Yprev)) (seedDVec (Yprev - YhatM1))
-      push_cast; rw [add_div]; linarith
-    · simp only [hhj, ↓reduceIte] at hsched
-      cases hrem : remJumps with
-      | nil => rw [hrem] at hsched; exact Bool.false_ne_true hsched |>.elim
-      | cons jhd jrest =>
-        rcases jhd with ⟨tj, dsig⟩
-        rw [hrem] at hsched
-        simp only [Bool.and_eq_true, decide_eq_true_eq] at hsched
-        rcases hsched with ⟨⟨hlast_le, htp_eq, ht0_eq_tj1, hsig_eq, hmin_nn, hmax_le, hdisc_safe⟩, hnextOk⟩
-        have hall_t1 := nextOk_all_ge hnextOk
-        have htPrev_le_t0 : tPrev ≤ t0 :=
-          div_le_div_of_nonneg_right (Int.cast_le.mpr (by omega : seg.tPrevNs ≤ seg.t0Ns)) (le_of_lt hTDR)
-        have ht0_sub : t0 - tPrev = 1 / (tfTDen : ℝ) := by
-          dsimp only [t0, tPrev]; rw [htp_eq, ht0_eq_tj1]; push_cast; field_simp [ne_of_gt hTDR]; ring
-        have hisHi_eq : is100Hi = seg.is100HiIn + 200 := by dsimp only [is100Hi]; simp [hhj]
-        have hrStart_eq : rStartB = seg.rPrevB + edivHi (4000 * seedB) tfTDen +
-            edivHi (jumpNum * seedB) (24 * seedS) := by
-          dsimp only [rStartB, rInB]; simp [hhj]
-        have h4000_nn : 0 ≤ edivHi (4000 * seedB) tfTDen := edivHi_nonneg (by decide) (by decide)
-        have hrStart_nn : 0 ≤ rStartB := by rw [hrStart_eq]; linarith
-        have his_on_jump : ∀ τ ∈ Set.Icc tPrev t0,
-            (seg.is100LoIn : ℝ) / (100 * (tfTDen : ℝ)) ≤ tfIsig τ ∧
-            tfIsig τ ≤ ((seg.is100HiIn + 200 : Int) : ℝ) / (100 * (tfTDen : ℝ)) := by
-          intro τ hτ
-          have hsub := tfIsig_sub_bounds hτ.1
-          have hdtau : τ - tPrev ≤ 1 / (tfTDen : ℝ) := by linarith [hτ.2]
-          have hhi_rw : ((seg.is100HiIn + 200 : Int) : ℝ) / (100 * (tfTDen : ℝ)) =
-              (seg.is100HiIn : ℝ) / (100 * (tfTDen : ℝ)) + 2 * (1 / (tfTDen : ℝ)) := by
-            push_cast; field_simp [ne_of_gt hTDR]; ring
-          exact ⟨by linarith [hsub.1], by rw [hhi_rw]; linarith [hsub.2]⟩
-        have hsig_on_jump : ∀ τ ∈ Set.Icc tPrev t0,
-            ((min curSig seg.sig100 : Int) : ℝ) / 100 ≤ tfSigma τ ∧
-            tfSigma τ ≤ ((max curSig seg.sig100 : Int) : ℝ) / 100 := by
-          intro τ hτ
-          unfold tfSigma
-          have hx_lo : (lastEnd : ℝ) ≤ (tfTDen : ℝ) * τ := by
-            have h1 : (lastEnd : ℝ) ≤ (seg.tPrevNs : ℝ) := by rw [htp_eq]; exact_mod_cast hlast_le
-            have h2 : (seg.tPrevNs : ℝ) ≤ (tfTDen : ℝ) * τ := by
-              have := (div_le_iff₀ hTDR).mp (show (seg.tPrevNs : ℝ) / (tfTDen : ℝ) ≤ τ from hτ.1); linarith
-            linarith
-          have hx_hi : (tfTDen : ℝ) * τ ≤ (seg.t1Ns : ℝ) := by
-            have h1 : (tfTDen : ℝ) * τ ≤ (seg.t0Ns : ℝ) := by
-              have := (le_div_iff₀ hTDR).mp (show τ ≤ (seg.t0Ns : ℝ) / (tfTDen : ℝ) from hτ.2); linarith
-            have h2 : (seg.t0Ns : ℝ) ≤ (seg.t1Ns : ℝ) := by exact_mod_cast (by omega : seg.t0Ns ≤ seg.t1Ns)
-            linarith
-          rw [hzip _ hx_lo, hrem]
-          simp only [evalJumpSum, evalJumpSum_eq_zero_of_all_ge hall_t1 hx_hi, add_zero]
-          set θ : ℝ := Real.smoothTransition ((tfTDen : ℝ) * τ - (tj : ℝ))
-          have hθ0 : 0 ≤ θ := Real.smoothTransition.nonneg _
-          have hθ1 : θ ≤ 1 := Real.smoothTransition.le_one _
-          have hconv : (curSig : ℝ) + (dsig : ℝ) * θ =
-              (1 - θ) * (curSig : ℝ) + θ * (seg.sig100 : ℝ) := by
-            rw [hsig_eq]; push_cast; ring
-          rw [hconv]
-          have hmin1 : ((min curSig seg.sig100 : Int) : ℝ) ≤ (curSig : ℝ) := by exact_mod_cast min_le_left _ _
-          have hmin2 : ((min curSig seg.sig100 : Int) : ℝ) ≤ (seg.sig100 : ℝ) := by exact_mod_cast min_le_right _ _
-          have hmax1 : (curSig : ℝ) ≤ ((max curSig seg.sig100 : Int) : ℝ) := by exact_mod_cast le_max_left _ _
-          have hmax2 : (seg.sig100 : ℝ) ≤ ((max curSig seg.sig100 : Int) : ℝ) := by exact_mod_cast le_max_right _ _
-          exact ⟨div_le_div_of_nonneg_right (by nlinarith) (by norm_num),
-            div_le_div_of_nonneg_right (by nlinarith) (by norm_num)⟩
-        have hdist_prev_on_jump : ∀ τ ∈ Set.Icc tPrev t0,
-            ‖seedDVec (tfY τ - Yprev)‖ ≤
-              (((seg.rPrevB + edivHi (4000 * seedB) tfTDen : Int)) : ℝ) / (seedB : ℝ) := by
-          intro τ hτ
-          have hmvt := norm_seedDVec_tfY_sub_le hτ.1
-          have hdtau : τ - tPrev ≤ 1 / (tfTDen : ℝ) := by linarith [hτ.2]
-          have h4000 : 4000 * (τ - tPrev) ≤ ((edivHi (4000 * seedB) tfTDen : Int) : ℝ) / (seedB : ℝ) := by
-            have hhi := div_le_div_of_nonneg_right
-              (div_le_edivHi (4000 * seedB) tfTDen (by decide)) (le_of_lt hBR)
-            calc 4000 * (τ - tPrev) ≤ 4000 * (1 / (tfTDen : ℝ)) :=
-                  mul_le_mul_of_nonneg_left hdtau (by norm_num)
-              _ = (((4000 * seedB : Int) : ℝ) / (tfTDen : ℝ)) / (seedB : ℝ) := by
-                  push_cast; field_simp [ne_of_gt hBR, ne_of_gt hTDR]
-              _ ≤ _ := hhi
-          have hsp : seedDVec (tfY τ - Yprev) =
-              seedDVec (tfY τ - tfY tPrev) + seedDVec (tfY tPrev - Yprev) := by
-            rw [← seedDVec_add]; congr 1; ext i; simp only [PiLp.add_apply, PiLp.sub_apply]; ring
-          rw [hsp]
-          have htr := norm_add_le (seedDVec (tfY τ - tfY tPrev)) (seedDVec (tfY tPrev - Yprev))
-          push_cast; rw [add_div]; linarith
-        have htau_dist : ∀ τ ∈ Set.Icc tPrev t0,
-            ‖seedDVec (tfY τ - YhatM1)‖ ≤ (rStartB : ℝ) / (seedB : ℝ) := by
-          intro τ hτ
-          have hdprev := hdist_prev_on_jump τ hτ
-          have hsp : seedDVec (tfY τ - YhatM1) =
-              seedDVec (tfY τ - Yprev) + seedDVec (Yprev - YhatM1) := by
-            rw [← seedDVec_add]; congr 1; ext i; simp only [PiLp.add_apply, PiLp.sub_apply]; ring
-          rw [hsp, hrStart_eq]
-          have htr := norm_add_le (seedDVec (tfY τ - Yprev)) (seedDVec (Yprev - YhatM1))
-          push_cast; rw [add_div, add_div]; linarith
-        have hK1_t0 : ∀ τ ∈ Set.Icc (0 : ℝ) t0, TfK1 τ (tfY τ) := by
-          intro τ hτ
-          rcases le_total τ tPrev with hleP | hgeP
-          · exact hK1_prev τ ⟨hτ.1, hleP⟩
-          · have hdist_cap : ‖seedDVec (tfY τ - YhatM1)‖ ≤ (seg.rCapB : ℝ) / (seedB : ℝ) :=
-              (htau_dist τ ⟨hgeP, hτ.2⟩).trans (int_div_seedB_le hrStart_le_cap)
-            obtain ⟨hW0, hW1, hPi0, hPi1, hT0, hT1, hR_sig⟩ := htube_neg1 (tfY τ) hdist_cap
-            have hsig_hi := (hsig_on_jump τ ⟨hgeP, hτ.2⟩).2
-            have hmax_eq : max curSig seg.sig100 = seg.sig100 + max 0 (curSig - seg.sig100) := by omega
-            have hsig_diff : tfSigma τ - sig ≤ ((max 0 (curSig - seg.sig100) : Int) : ℝ) / 100 := by
-              rw [hmax_eq] at hsig_hi
-              dsimp only [sig]
-              push_cast at hsig_hi; linarith
-            have hdiscR : (1 / 100 : ℝ) + ((max 0 (curSig - seg.sig100) : Int) : ℝ) / 200 ≤
-                ((seg.rhoTubeB : ℝ) / (seedB : ℝ)) ^ 2 := by
-              have h1 : (((2 * seedB + max 0 (curSig - seg.sig100) * seedB : Int)) : ℝ) ≤
-                  (((200 * edivLo (seg.rhoTubeB * seg.rhoTubeB) seedB : Int)) : ℝ) :=
-                Int.cast_le.mpr hdisc_safe
-              have h2 := edivLo_le_div (seg.rhoTubeB * seg.rhoTubeB) seedB (by decide)
-              have h3 : (((2 * seedB + max 0 (curSig - seg.sig100) * seedB : Int)) : ℝ) / (200 * (seedB : ℝ)) =
-                  (1 / 100 : ℝ) + ((max 0 (curSig - seg.sig100) : Int) : ℝ) / 200 := by
-                push_cast; field_simp [ne_of_gt hBR]; ring
-              have h4 : (((seg.rhoTubeB * seg.rhoTubeB : Int) : ℝ) / (seedB : ℝ)) / (seedB : ℝ) =
-                  ((seg.rhoTubeB : ℝ) / (seedB : ℝ)) ^ 2 := by
-                push_cast; field_simp [ne_of_gt hBR]
-              rw [← h3, ← h4, div_le_iff₀ (by positivity)]
-              push_cast at h1 ⊢
-              have hm := mul_le_mul_of_nonneg_left h2 (by norm_num : (0 : ℝ) ≤ 200)
-              have hrw : 200 * (((seg.rhoTubeB * seg.rhoTubeB : Int) : ℝ) / (seedB : ℝ)) =
-                  ((seg.rhoTubeB : ℝ) * (seg.rhoTubeB : ℝ) / (seedB : ℝ) / (seedB : ℝ)) *
-                    (200 * (seedB : ℝ)) := by
-                push_cast; field_simp [ne_of_gt hBR]
-              linarith
-            have hR_tau : (1 / 100 : ℝ) ≤
-                seedDiscRRaw (tfSigma τ) ((Real.sqrt (tfY τ 0))⁻¹) (tfY τ 2) := by
-              unfold seedDiscRRaw at hR_sig ⊢
-              linarith
-            exact ⟨hW0, hW1, by linarith, hPi1, hT0, hT1, hR_tau⟩
-        have hplat : ∀ t ∈ Set.Icc t0 t1, tfSigma t = sig := by
-          intro t ht
-          unfold tfSigma
-          have hx_t0 : (seg.t0Ns : ℝ) ≤ (tfTDen : ℝ) * t := by
-            have := (div_le_iff₀ hTDR).mp (show (seg.t0Ns : ℝ) / (tfTDen : ℝ) ≤ t from ht.1); linarith
-          have hx_lo : (lastEnd : ℝ) ≤ (tfTDen : ℝ) * t := by
-            have h1 : (lastEnd : ℝ) ≤ (seg.t0Ns : ℝ) := by exact_mod_cast (by omega : lastEnd ≤ seg.t0Ns)
-            linarith
-          have hx_hi : (tfTDen : ℝ) * t ≤ (seg.t1Ns : ℝ) := by
-            have := (le_div_iff₀ hTDR).mp (show t ≤ (seg.t1Ns : ℝ) / (tfTDen : ℝ) from ht.2); linarith
-          have h1_ge : 1 ≤ (tfTDen : ℝ) * t - (tj : ℝ) := by
-            rw [ht0_eq_tj1] at hx_t0; push_cast at hx_t0; linarith
-          rw [hzip _ hx_lo, hrem]
-          simp only [evalJumpSum, Real.smoothTransition.one_of_one_le h1_ge, mul_one,
-            evalJumpSum_eq_zero_of_all_ge hall_t1 hx_hi, add_zero]
-          dsimp only [sig]; rw [hsig_eq]; push_cast; ring
-        have hjencl : ∀ t ∈ Set.Icc tPrev t0, TfJumpEncloses curSig seg t := by
-          intro t ht
-          exact ⟨hhj, hchk_orig, ht.1, ht.2, (hsig_on_jump t ht).1, (hsig_on_jump t ht).2,
-            (his_on_jump t ht).1, (his_on_jump t ht).2, hdist_prev_on_jump t ht⟩
-        exact ⟨by omega, by omega, hrStart_nn, hK1_t0,
-          (his_on_jump t0 ⟨htPrev_le_t0, le_rfl⟩).1,
-          by rw [hisHi_eq]; exact (his_on_jump t0 ⟨htPrev_le_t0, le_rfl⟩).2,
-          htau_dist t0 ⟨htPrev_le_t0, le_rfl⟩,
-          Or.inl ⟨rfl, hjencl⟩, hplat⟩
-  rcases ht0_and_plat with ⟨htp_le_t0, ht0_nn, hrStart_nn, hK1_0, his_lo0, his_hi0, hE_t0, hjump_or, hplat⟩
-  have ht0_le_t1_int : seg.t0Ns ≤ seg.t1Ns := by omega
-  have ht0_lt_t1 : t0 < t1 := div_lt_div_of_pos_right (Int.cast_lt.mpr (by omega : seg.t0Ns < seg.t1Ns)) hTDR
-  have hdt_posR : 0 < dt := div_pos (Int.cast_pos.mpr hdt_pos) hTDR
-  have hdt_eq : t1 - t0 = dt := by dsimp only [t1, t0, dt, dtNs]; push_cast; ring
-  have his_lin := tfIsig_linear_on_plateau hplat
-  have his_t1 : tfIsig t1 = tfIsig t0 + sig * dt := by
-    have h := his_lin t1 ⟨le_of_lt ht0_lt_t1, le_rfl⟩
-    change tfIsig t1 = tfIsig t0 + sig * (t1 - t0) at h
-    rwa [hdt_eq] at h
-  have hisOut_lo : (seg.is100LoOut : ℝ) / (100 * (tfTDen : ℝ)) ≤ tfIsig t1 := by
-    rw [his_t1, hisLoOut_eq]
-    have : (((is100Lo + seg.sig100 * dtNs : Int)) : ℝ) / (100 * (tfTDen : ℝ)) =
-        (is100Lo : ℝ) / (100 * (tfTDen : ℝ)) + sig * dt := by
-      dsimp only [sig, dt]; push_cast; field_simp [ne_of_gt hTDR]
-    rw [this]; linarith
-  have hisOut_hi : tfIsig t1 ≤ (seg.is100HiOut : ℝ) / (100 * (tfTDen : ℝ)) := by
-    rw [his_t1, hisHiOut_eq]
-    have : (((is100Hi + seg.sig100 * dtNs : Int)) : ℝ) / (100 * (tfTDen : ℝ)) =
-        (is100Hi : ℝ) / (100 * (tfTDen : ℝ)) + sig * dt := by
-      dsimp only [sig, dt]; push_cast; field_simp [ne_of_gt hTDR]
-    rw [this]; linarith
-  -- `tfQS1Sq` polynomial approximation on `[t0, t1]`:
-  set zm : ℝ := (t0 + t1) - 2 * tfIsig t0 - sig * dt
-  set α : ℝ := (1 - sig) * dt
-  have hzm_lo : (zm100Lo : ℝ) / (100 * (tfTDen : ℝ)) ≤ zm := by
-    have : (zm100Lo : ℝ) / (100 * (tfTDen : ℝ)) =
-        (t0 + t1) - 2 * ((is100Hi : ℝ) / (100 * (tfTDen : ℝ))) - sig * dt := by
-      dsimp only [zm100Lo, t0, t1, sig, dt]; push_cast; field_simp [ne_of_gt hTDR]; ring
-    rw [this]; linarith
-  have hzm_hi : zm ≤ (zm100Hi : ℝ) / (100 * (tfTDen : ℝ)) := by
-    have : (zm100Hi : ℝ) / (100 * (tfTDen : ℝ)) =
-        (t0 + t1) - 2 * ((is100Lo : ℝ) / (100 * (tfTDen : ℝ))) - sig * dt := by
-      dsimp only [zm100Hi, t0, t1, sig, dt]; push_cast; field_simp [ne_of_gt hTDR]; ring
-    rw [this]; linarith
-  have hqBounds := tfExp16SBounds_spec hzmLo_abs hzmHi_abs hzm_lo hzm_hi hd_qmPos
-  have hα_eq : α = (anum : ℝ) / (aden : ℝ) := by
-    dsimp only [α, sig, dt, anum, aden]; push_cast; field_simp [ne_of_gt hTDR]
-  have hα_abs : |α| ≤ (1 / 16 : ℝ) := by
-    have haden_pos : (0 : ℝ) < (aden : ℝ) := by dsimp only [aden]; norm_num [tfTDen]
-    rw [hα_eq, abs_div, abs_of_pos haden_pos, div_le_iff₀ haden_pos]
-    have h1 : ((|anum| : Int) : ℝ) ≤ ((aden / 16 : Int) : ℝ) := Int.cast_le.mpr hd_anum
-    rw [Int.cast_abs] at h1
-    dsimp only [aden] at h1 ⊢
-    norm_num [tfTDen] at h1 ⊢; linarith
-  have haS_lo : (aS : ℝ) / (seedS : ℝ) ≤ α := by
-    rw [hα_eq]
-    have h1 := div_le_div_of_nonneg_right
-      (edivLo_le_div (anum * seedS) aden (by decide)) (le_of_lt hSR)
-    have h2 : (((anum * seedS : Int) : ℝ) / (aden : ℝ)) / (seedS : ℝ) = (anum : ℝ) / (aden : ℝ) := by
-      push_cast; field_simp [ne_of_gt hSR, show (aden : ℝ) ≠ 0 by norm_num [aden, tfTDen]]
-    rwa [h2] at h1
-  have haS_hi : α ≤ ((aS : ℝ) + 1) / (seedS : ℝ) := by
-    rw [hα_eq]
-    have haden : (0 : Int) < aden := by decide
-    have hm := Int.emod_lt_of_pos (anum * seedS) haden
-    have hdiv := Int.mul_ediv_add_emod (anum * seedS) aden
-    have hle : anum * seedS ≤ (aS + 1) * aden := by dsimp only [aS, edivLo]; linarith
-    have hleR : ((anum * seedS : Int) : ℝ) ≤ (((aS + 1) * aden : Int) : ℝ) := Int.cast_le.mpr hle
-    have hadenR : (0 : ℝ) < (aden : ℝ) := Int.cast_pos.mpr haden
-    rw [div_le_div_iff₀ hadenR hSR]
-    push_cast at hleR; linarith
-  set uOf : ℝ → ℝ := fun t => (2 * t - (t0 + t1)) / dt
-  have hu_mem_of : ∀ t ∈ Set.Icc t0 t1, uOf t ∈ Set.Icc (-1 : ℝ) 1 := by
-    intro t ht
-    dsimp only [uOf]
-    rw [Set.mem_Icc, le_div_iff₀ hdt_posR, div_le_iff₀ hdt_posR]
-    exact ⟨by linarith [ht.1], by linarith [ht.2]⟩
-  have hq_approx : ∀ t ∈ Set.Icc t0 t1,
-      |tfQS1Sq t - evalIntPoly seg.pq (uOf t) / (seedS : ℝ)| ≤ (seg.dqBCert : ℝ) / (seedB : ℝ) := by
-    intro t ht
-    have hu_mem := hu_mem_of t ht
-    have hz_eq : 2 * t - 2 * tfIsig t = zm + α * uOf t := by
-      have hlin_t : tfIsig t = tfIsig t0 + sig * (t - t0) := his_lin t ht
-      rw [hlin_t]
-      dsimp only [zm, α, uOf]
-      rw [← hdt_eq]
-      have hne : t1 - t0 ≠ 0 := ne_of_gt (sub_pos.mpr ht0_lt_t1)
-      field_simp [hne]; ring
-    have hpqDiff :
-        |evalIntPoly seg.pq (uOf t) / (seedS : ℝ) -
-          ((qmMid : ℝ) / (seedS : ℝ)) *
-            (1 + ((aS : ℝ) / (seedS : ℝ)) * uOf t + ((a2S : ℝ) / (seedS : ℝ)) * (uOf t) ^ 2 +
-              ((a3S : ℝ) / (seedS : ℝ)) * (uOf t) ^ 3 + ((a4S : ℝ) / (seedS : ℝ)) * (uOf t) ^ 4)| ≤
-        (pqDiffB : ℝ) / (seedB : ℝ) := by
-      have hid : evalIntPoly seg.pq (uOf t) / (seedS : ℝ) -
-          ((qmMid : ℝ) / (seedS : ℝ)) *
-            (1 + ((aS : ℝ) / (seedS : ℝ)) * uOf t + ((a2S : ℝ) / (seedS : ℝ)) * (uOf t) ^ 2 +
-              ((a3S : ℝ) / (seedS : ℝ)) * (uOf t) ^ 3 + ((a4S : ℝ) / (seedS : ℝ)) * (uOf t) ^ 4) =
-          evalIntPoly (polySub (polyScale seedS seg.pq) pqRefS2) (uOf t) /
-            (((seedS : ℝ) ^ 2) * ((1 : Int) : ℝ)) := by
-        dsimp only [pqRefS2]
-        simp only [evalIntPoly_polySub, evalIntPoly_polyScale, evalIntPoly, mul_zero, add_zero]
-        push_cast; field_simp [ne_of_gt hSR]; ring
-      rw [hid, abs_div, abs_of_pos (mul_pos (pow_pos hSR 2) (by norm_num))]
-      exact abs_evalIntPoly_le_polyHiB hu_mem 2 1 (by decide) _
-    have hpq_app := pq_approx_bound hu_mem hd_qmPos hqmRad_ge2 hqBounds.1 hqBounds.2
-      hα_abs haS_lo haS_hi hpqDiff hd_dq
-    unfold tfQS1Sq
-    rwa [hz_eq]
-  -- Gronwall enclosure across `[t0, t1]`:
-  set YhatOf : ℝ → Vec3 := fun t =>
-    vec3Mk (evalIntPoly seg.pW (uOf t) / (seedS : ℝ))
-           (evalIntPoly seg.pPi (uOf t) / (seedS : ℝ))
-           (evalIntPoly seg.pT (uOf t) / (seedS : ℝ))
-  set YhatDerivOf : ℝ → Vec3 := fun t =>
-    vec3Mk ((2 / dt) * (evalIntPoly (polyDeriv seg.pW) (uOf t) / (seedS : ℝ)))
-           ((2 / dt) * (evalIntPoly (polyDeriv seg.pPi) (uOf t) / (seedS : ℝ)))
-           ((2 / dt) * (evalIntPoly (polyDeriv seg.pT) (uOf t) / (seedS : ℝ)))
-  set E : ℝ → Vec3 := fun t => seedDVec (tfY t - YhatOf t)
-  set E' : ℝ → Vec3 := fun t => seedDVec (tfVecField t (tfY t) - YhatDerivOf t)
-  have hE_deriv : ∀ t ∈ Set.Icc t0 t1, HasDerivAt E (E' t) t := by
-    intro t _
-    have hu_d : HasDerivAt uOf (2 / dt) t := by
-      dsimp only [uOf]
-      exact ((((hasDerivAt_id t).const_mul (2 : ℝ)).sub_const (t0 + t1)).div_const dt).congr_deriv
-        (by ring)
-    have hp_d : ∀ p : List Int,
-        HasDerivAt (fun s => evalIntPoly p (uOf s) / (seedS : ℝ))
-          ((2 / dt) * (evalIntPoly (polyDeriv p) (uOf t) / (seedS : ℝ))) t := by
-      intro p
-      exact (((hasDerivAt_evalIntPoly p (uOf t)).comp t hu_d).div_const (seedS : ℝ)).congr_deriv
-        (by ring)
-    have hYh_d : HasDerivAt YhatOf (YhatDerivOf t) t :=
-      hasDerivAt_vec3Mk (hp_d seg.pW) (hp_d seg.pPi) (hp_d seg.pT)
-    exact hasDerivAt_seedDVec ((hasDerivAt_tfY t).sub hYh_d)
-  have hdefect_at : ∀ t ∈ Set.Icc t0 t1,
-      let u := uOf t
-      let What := evalIntPoly seg.pW u / (seedS : ℝ)
-      let Pihat := evalIntPoly seg.pPi u / (seedS : ℝ)
-      let That := evalIntPoly seg.pT u / (seedS : ℝ)
-      ‖seedDVec (YhatDerivOf t - tfRawFWith (tfQS1Sq t) sig What Pihat That
-        ((Real.sqrt What)⁻¹) (Real.sqrt (seedDiscRRaw sig ((Real.sqrt What)⁻¹) That)))‖ ≤
-        (epsDB : ℝ) / (seedB : ℝ) := by
-    intro t ht
-    have hu := hu_mem_of t ht
-    have htb_c := (htube_all (uOf t) hu).1
-    have hdq_t := hq_approx t ht
-    have hqMax_t : |tfQS1Sq t| ≤ ((seg.qHatBCert + seg.dqBCert : Int) : ℝ) / (seedB : ℝ) := by
-      have : |tfQS1Sq t| ≤ |evalIntPoly seg.pq (uOf t) / (seedS : ℝ)| +
-          |tfQS1Sq t - evalIntPoly seg.pq (uOf t) / (seedS : ℝ)| := by
-        calc |tfQS1Sq t| = |(evalIntPoly seg.pq (uOf t) / (seedS : ℝ)) +
-              (tfQS1Sq t - evalIntPoly seg.pq (uOf t) / (seedS : ℝ))| := by ring_nf
+    exact hl1.trans (by rw [hw_d, hpi_d, ht_d, hsum_eq]; exact hhi)
+  have hrStart_nojump : seg.hasJump = false →
+      rStartB = seg.rPrevB + edivHi (jumpNum * seedB) (24 * seedS) := by
+    intro hhj; dsimp only [rStartB, rInB]; simp [hhj]
+  have hrStart_jump : seg.hasJump = true →
+      rStartB = seg.rPrevB + edivHi (4000 * seedB) tfTDen + edivHi (jumpNum * seedB) (24 * seedS) := by
+    intro hhj; dsimp only [rStartB, rInB]; simp [hhj]
+  have htube_pt_bounds :
+      ∀ u ∈ Set.Icc (-1 : ℝ) 1, ∀ Z : Vec3,
+        |Z 0 - evalIntPoly seg.pW u / (seedS : ℝ)| ≤ ((8 * seg.rCapB : Int) : ℝ) / (seedB : ℝ) →
+        |Z 1 - evalIntPoly seg.pPi u / (seedS : ℝ)| ≤ (seg.rCapB : ℝ) / (seedB : ℝ) →
+        |Z 2 - evalIntPoly seg.pT u / (seedS : ℝ)| ≤ (dTB : ℝ) / (seedB : ℝ) →
+        (1 / 2 : ℝ) ≤ Z 0 ∧ Z 0 ≤ 8 ∧
+        (1 / 5 : ℝ) ≤ Z 1 ∧ Z 1 ≤ 4 ∧
+        (-1 / 5 : ℝ) ≤ Z 2 ∧ Z 2 ≤ 11 / 10 ∧
+        0 < Z 0 ∧
+        ((1 / 100 : ℝ) ≤ seedDiscRRaw ((seg.sig100 : ℝ) / 100) ((Real.sqrt (Z 0))⁻¹) (Z 2) ∧
+          ((seg.rhoTubeB : ℝ) / (seedB : ℝ)) ^ 2 ≤
+            seedDiscRRaw ((seg.sig100 : ℝ) / 100) ((Real.sqrt (Z 0))⁻¹) (Z 2)) ∧
+        0 < seedDiscRRaw ((seg.sig100 : ℝ) / 100) ((Real.sqrt (Z 0))⁻¹) (Z 2) ∧
+        |(Real.sqrt (Z 0))⁻¹ - evalIntPoly seg.ps u / (seedS : ℝ)| ≤ (dsB : ℝ) / (seedB : ℝ) ∧
+        |Real.sqrt (seedDiscRRaw ((seg.sig100 : ℝ) / 100) ((Real.sqrt (Z 0))⁻¹) (Z 2)) -
+          evalIntPoly seg.prho u / (seedS : ℝ)| ≤
+          ((divHi (seg.errRh2BCert + (pmulInt seg.pTHiBCert dTB seg.pTHiBCert dTB).2 +
+            edivHi (3 * (pmulInt seg.sHatBCert dsB seg.pTHiBCert dTB).2) 2) (2 * seg.rhoTubeB) : Int) : ℝ) /
+            (seedB : ℝ) := by
+    intro u hu Z hz0 hz1 hz2
+    have htb := (htube_all u hu).2 Z hz0 hz1 hz2
+    exact ⟨htb.1, htb.2.1, htb.2.2.1, htb.2.2.2.1, htb.2.2.2.2.1, htb.2.2.2.2.2.1,
+      htb.2.2.2.2.2.2.1, htb.2.2.2.2.2.2.2.1, htb.2.2.2.2.2.2.2.2.1,
+      htb.2.2.2.2.2.2.2.2.2.1, htb.2.2.2.2.2.2.2.2.2.2.2.1⟩
+  have hdefect_of_q :
+      ∀ u ∈ Set.Icc (-1 : ℝ) 1, ∀ qVal : ℝ,
+        |qVal - evalIntPoly seg.pq u / (seedS : ℝ)| ≤ (seg.dqBCert : ℝ) / (seedB : ℝ) →
+        let dt : ℝ := ((dtNs : Int) : ℝ) / (tfTDen : ℝ)
+        let sig : ℝ := (seg.sig100 : ℝ) / 100
+        let What : ℝ := evalIntPoly seg.pW u / (seedS : ℝ)
+        let Pihat : ℝ := evalIntPoly seg.pPi u / (seedS : ℝ)
+        let That : ℝ := evalIntPoly seg.pT u / (seedS : ℝ)
+        ‖seedDVec (vec3Mk ((2 / dt) * (evalIntPoly (polyDeriv seg.pW) u / (seedS : ℝ)))
+                          ((2 / dt) * (evalIntPoly (polyDeriv seg.pPi) u / (seedS : ℝ)))
+                          ((2 / dt) * (evalIntPoly (polyDeriv seg.pT) u / (seedS : ℝ))) -
+          tfRawFWith qVal sig What Pihat That
+            ((Real.sqrt What)⁻¹) (Real.sqrt (seedDiscRRaw sig ((Real.sqrt What)⁻¹) That)))‖ ≤
+          (epsDB : ℝ) / (seedB : ℝ) := by
+    intro u hu qVal hdq_u
+    have htb_c := (htube_all u hu).1
+    have hqMax_u : |qVal| ≤ ((seg.qHatBCert + seg.dqBCert : Int) : ℝ) / (seedB : ℝ) := by
+      have h1 : |qVal| ≤ |evalIntPoly seg.pq u / (seedS : ℝ)| +
+          |qVal - evalIntPoly seg.pq u / (seedS : ℝ)| := by
+        calc |qVal| = |(evalIntPoly seg.pq u / (seedS : ℝ)) +
+              (qVal - evalIntPoly seg.pq u / (seedS : ℝ))| := by ring_nf
           _ ≤ _ := abs_add_le _ _
-      push_cast; rw [add_div]; linarith [htb_c.2.2.2.2.1]
+      have h2 := add_le_add htb_c.2.2.2.2.1 hdq_u
+      have h3 : (seg.qHatBCert : ℝ) / (seedB : ℝ) + (seg.dqBCert : ℝ) / (seedB : ℝ) =
+          ((seg.qHatBCert + seg.dqBCert : Int) : ℝ) / (seedB : ℝ) := by
+        push_cast; rw [add_div]
+      exact h1.trans (h3 ▸ h2)
     rw [h_epsDB_eq]
     exact raw_defect_at_yhat_bound hu hdt_pos rfl rfl rfl rfl rfl
       htb_c.1 htb_c.2.1 htb_c.2.2.1 htb_c.2.2.2.2.2.2.2.1
-      hqMax_t hdq_t htb_c.2.2.2.2.2.1 (fun _ hs => hs ▸ htb_c.2.2.2.2.2.2.2.2)
-  have heps_nn : (0 : ℝ) ≤ (epsDB : ℝ) / (seedB : ℝ) :=
-    le_trans (norm_nonneg _) (hdefect_at t0 ⟨le_rfl, le_of_lt ht0_lt_t1⟩)
-  have hrNext_lt : (seg.rNextB : ℝ) / (seedB : ℝ) < (seg.rCapB : ℝ) / (seedB : ℝ) :=
-    div_lt_div_of_pos_right (Int.cast_lt.mpr hd_out.2) hBR
-  have hu_t0 : uOf t0 = -1 := by
-    dsimp only [uOf]; rw [← hdt_eq]; field_simp [ne_of_gt (sub_pos.mpr ht0_lt_t1)]; ring
-  have hu_t1 : uOf t1 = 1 := by
-    dsimp only [uOf]; rw [← hdt_eq]; field_simp [ne_of_gt (sub_pos.mpr ht0_lt_t1)]; ring
-  have hE0_bound : ‖E t0‖ ≤ (rStartB : ℝ) / (seedB : ℝ) := by
-    dsimp only [E, YhatOf]; rw [hu_t0]; exact hE_t0
-  have hOut_bound :
-      ((rStartB : ℝ) / (seedB : ℝ) + ((epsDB : ℝ) / (seedB : ℝ)) * (t1 - t0)) *
-        Real.exp (((muTotB : ℝ) / (seedB : ℝ)) * (t1 - t0)) ≤
-      (seg.rNextB : ℝ) / (seedB : ℝ) := by
-    rw [hdt_eq]
-    have heps_dt : ((epsDB : ℝ) / (seedB : ℝ)) * dt ≤ (epsDtB : ℝ) / (seedB : ℝ) := by
-      rw [hepsDtB_def]
-      have hhi := div_le_div_of_nonneg_right
-        (div_le_edivHi (epsDB * dtNs) tfTDen (by decide)) (le_of_lt hBR)
-      calc ((epsDB : ℝ) / (seedB : ℝ)) * dt
-          = (((epsDB * dtNs : Int) : ℝ) / (tfTDen : ℝ)) / (seedB : ℝ) := by
-            dsimp only [dt]; push_cast; ring
-        _ ≤ _ := hhi
-    have hmu_dt : ((muTotB : ℝ) / (seedB : ℝ)) * dt ≤ (xB : ℝ) / (seedB : ℝ) := by
-      rw [hxB_def]
-      have hhi := div_le_div_of_nonneg_right
-        (div_le_edivHi (muTotB * dtNs) tfTDen (by decide)) (le_of_lt hBR)
-      calc ((muTotB : ℝ) / (seedB : ℝ)) * dt
-          = (((muTotB * dtNs : Int) : ℝ) / (tfTDen : ℝ)) / (seedB : ℝ) := by
-            dsimp only [dt]; push_cast; ring
-        _ ≤ _ := hhi
-    have hexp_le : Real.exp (((muTotB : ℝ) / (seedB : ℝ)) * dt) ≤ (eHiB : ℝ) / (seedB : ℝ) :=
-      hexp_eight _ hmu_dt
-    have hsum_le : (rStartB : ℝ) / (seedB : ℝ) + ((epsDB : ℝ) / (seedB : ℝ)) * dt ≤
-        ((rStartB + epsDtB : Int) : ℝ) / (seedB : ℝ) := by
-      push_cast; rw [add_div]; linarith
-    have hsum_nn : 0 ≤ (rStartB : ℝ) / (seedB : ℝ) + ((epsDB : ℝ) / (seedB : ℝ)) * dt :=
-      add_nonneg (div_nonneg (Int.cast_nonneg hrStart_nn) (le_of_lt hBR))
-        (mul_nonneg heps_nn (le_of_lt hdt_posR))
-    calc ((rStartB : ℝ) / (seedB : ℝ) + ((epsDB : ℝ) / (seedB : ℝ)) * dt) *
-          Real.exp (((muTotB : ℝ) / (seedB : ℝ)) * dt)
-        ≤ (((rStartB + epsDtB : Int) : ℝ) / (seedB : ℝ)) * ((eHiB : ℝ) / (seedB : ℝ)) :=
-          mul_le_mul hsum_le hexp_le (le_of_lt (Real.exp_pos _)) (hsum_nn.trans hsum_le)
-      _ ≤ (rOutB : ℝ) / (seedB : ℝ) := by rw [hrOutB_def]; exact mulHi_ge (rStartB + epsDtB) eHiB
-      _ ≤ (seg.rNextB : ℝ) / (seedB : ℝ) := int_div_seedB_le hd_out.1
-  have hK1_of_tube : ∀ t ∈ Set.Icc t0 t1, ‖E t‖ ≤ (seg.rCapB : ℝ) / (seedB : ℝ) → TfK1 t (tfY t) := by
-    intro t ht hEt
-    have hu := hu_mem_of t ht
-    have hc := abs_comp_le_of_norm_seedDVec_le hEt
-    simp only [YhatOf, PiLp.sub_apply, vec3Mk_apply_zero, vec3Mk_apply_one, vec3Mk_apply_two] at hc
-    have hc0 : |tfY t 0 - evalIntPoly seg.pW (uOf t) / (seedS : ℝ)| ≤
-        ((8 * seg.rCapB : Int) : ℝ) / (seedB : ℝ) := by
-      calc _ ≤ 8 * ((seg.rCapB : ℝ) / (seedB : ℝ)) := hc.1
-        _ = _ := by push_cast; ring
-    have hc2 : |tfY t 2 - evalIntPoly seg.pT (uOf t) / (seedS : ℝ)| ≤ (dTB : ℝ) / (seedB : ℝ) := by
-      have hhi2 := div_le_div_of_nonneg_right (div_le_edivHi seg.rCapB 2 (by decide)) (le_of_lt hBR)
-      calc _ ≤ ((seg.rCapB : ℝ) / (seedB : ℝ)) / 2 := hc.2.2
-        _ = ((seg.rCapB : ℝ) / ((2 : Int) : ℝ)) / (seedB : ℝ) := by push_cast; ring
-        _ ≤ _ := hhi2
-    have htb := (htube_all (uOf t) hu).2 (tfY t) hc0 hc.2.1 hc2
-    have hR100 : (1 / 100 : ℝ) ≤
-        seedDiscRRaw (tfSigma t) ((Real.sqrt (tfY t 0))⁻¹) (tfY t 2) := by
-      rw [hplat t ht]; exact htb.2.2.2.2.2.2.2.1.1
-    exact ⟨htb.1, htb.2.1, by linarith [htb.2.2.1], htb.2.2.2.1, htb.2.2.2.2.1, htb.2.2.2.2.2.1, hR100⟩
-  have hdiff_gronwall : ∀ t ∈ Set.Icc t0 t1, ‖E t‖ ≤ (seg.rCapB : ℝ) / (seedB : ℝ) →
-      inner ℝ (E t) (E' t) ≤
-        ((muTotB : ℝ) / (seedB : ℝ)) * ‖E t‖ ^ 2 +
-          ((epsDB : ℝ) / (seedB : ℝ)) * ‖E t‖ := by
-    intro t ht hEt
-    have hu := hu_mem_of t ht
-    have hK1_t := hK1_of_tube t ht hEt
-    have hraw_eq := tfVecField_eq_raw_of_TfK1 hK1_t
-    rw [hplat t ht] at hraw_eq
-    set u := uOf t
-    set What : ℝ := evalIntPoly seg.pW u / (seedS : ℝ)
-    set Pihat : ℝ := evalIntPoly seg.pPi u / (seedS : ℝ)
-    set That : ℝ := evalIntPoly seg.pT u / (seedS : ℝ)
-    set FrawY := tfRawFWith (tfQS1Sq t) sig (tfY t 0) (tfY t 1) (tfY t 2)
-      ((Real.sqrt (tfY t 0))⁻¹) (Real.sqrt (seedDiscRRaw sig ((Real.sqrt (tfY t 0))⁻¹) (tfY t 2)))
-    set FrawHat := tfRawFWith (tfQS1Sq t) sig What Pihat That
-      ((Real.sqrt What)⁻¹) (Real.sqrt (seedDiscRRaw sig ((Real.sqrt What)⁻¹) That))
-    have hE'_split : E' t = seedDVec (FrawY - FrawHat) - seedDVec (YhatDerivOf t - FrawHat) := by
-      dsimp only [E']
-      rw [hraw_eq, ← seedDVec_sub]
-      congr 1; ext i; simp only [PiLp.add_apply, PiLp.sub_apply]; ring
-    rw [hE'_split, inner_sub_right]
+      hqMax_u hdq_u htb_c.2.2.2.2.2.1 (fun _ hs => hs ▸ htb_c.2.2.2.2.2.2.2.2)
+  have hjac_of_q :
+      ∀ u ∈ Set.Icc (-1 : ℝ) 1, ∀ qVal : ℝ,
+        |qVal - evalIntPoly seg.pq u / (seedS : ℝ)| ≤ (seg.dqBCert : ℝ) / (seedB : ℝ) →
+        ∀ Z : Vec3,
+          ‖seedDVec (Z - vec3Mk (evalIntPoly seg.pW u / (seedS : ℝ))
+                                (evalIntPoly seg.pPi u / (seedS : ℝ))
+                                (evalIntPoly seg.pT u / (seedS : ℝ)))‖ ≤
+            (seg.rCapB : ℝ) / (seedB : ℝ) →
+          let sig : ℝ := (seg.sig100 : ℝ) / 100
+          let What : ℝ := evalIntPoly seg.pW u / (seedS : ℝ)
+          let Pihat : ℝ := evalIntPoly seg.pPi u / (seedS : ℝ)
+          let That : ℝ := evalIntPoly seg.pT u / (seedS : ℝ)
+          inner ℝ (seedDVec (Z - vec3Mk What Pihat That))
+            (seedDVec (tfRawFWith qVal sig (Z 0) (Z 1) (Z 2)
+              ((Real.sqrt (Z 0))⁻¹) (Real.sqrt (seedDiscRRaw sig ((Real.sqrt (Z 0))⁻¹) (Z 2))) -
+              tfRawFWith qVal sig What Pihat That
+                ((Real.sqrt What)⁻¹) (Real.sqrt (seedDiscRRaw sig ((Real.sqrt What)⁻¹) That)))) ≤
+            ((muTotB : ℝ) / (seedB : ℝ)) * ‖seedDVec (Z - vec3Mk What Pihat That)‖ ^ 2 := by
+    intro u hu qVal hdq_u Z hZ
     have htb_c := (htube_all u hu).1
-    have htube_pt : ∀ Z : Vec3,
-        |Z 0 - What| ≤ ((8 * seg.rCapB : Int) : ℝ) / (seedB : ℝ) →
-        |Z 1 - Pihat| ≤ (seg.rCapB : ℝ) / (seedB : ℝ) →
-        |Z 2 - That| ≤ ((edivHi seg.rCapB 2 : Int) : ℝ) / (seedB : ℝ) →
-        0 < Z 0 ∧
-        0 < seedDiscRRaw sig ((Real.sqrt (Z 0))⁻¹) (Z 2) ∧
-        |(Real.sqrt (Z 0))⁻¹ - evalIntPoly seg.ps u / (seedS : ℝ)| ≤ (dsB : ℝ) / (seedB : ℝ) ∧
-        |((Real.sqrt (Z 0))⁻¹) ^ 3 - evalIntPoly seg.ps3 u / (seedS : ℝ)| ≤ (ds3B : ℝ) / (seedB : ℝ) ∧
-        |Real.sqrt (seedDiscRRaw sig ((Real.sqrt (Z 0))⁻¹) (Z 2)) -
+    have htube_pt : ∀ W : Vec3,
+        |W 0 - evalIntPoly seg.pW u / (seedS : ℝ)| ≤ ((8 * seg.rCapB : Int) : ℝ) / (seedB : ℝ) →
+        |W 1 - evalIntPoly seg.pPi u / (seedS : ℝ)| ≤ (seg.rCapB : ℝ) / (seedB : ℝ) →
+        |W 2 - evalIntPoly seg.pT u / (seedS : ℝ)| ≤ ((edivHi seg.rCapB 2 : Int) : ℝ) / (seedB : ℝ) →
+        0 < W 0 ∧
+        0 < seedDiscRRaw ((seg.sig100 : ℝ) / 100) ((Real.sqrt (W 0))⁻¹) (W 2) ∧
+        |(Real.sqrt (W 0))⁻¹ - evalIntPoly seg.ps u / (seedS : ℝ)| ≤ (dsB : ℝ) / (seedB : ℝ) ∧
+        |((Real.sqrt (W 0))⁻¹) ^ 3 - evalIntPoly seg.ps3 u / (seedS : ℝ)| ≤ (ds3B : ℝ) / (seedB : ℝ) ∧
+        |Real.sqrt (seedDiscRRaw ((seg.sig100 : ℝ) / 100) ((Real.sqrt (W 0))⁻¹) (W 2)) -
           evalIntPoly seg.prho u / (seedS : ℝ)| ≤ (drhoB : ℝ) / (seedB : ℝ) ∧
-        |(Real.sqrt (seedDiscRRaw sig ((Real.sqrt (Z 0))⁻¹) (Z 2)))⁻¹ -
+        |(Real.sqrt (seedDiscRRaw ((seg.sig100 : ℝ) / 100) ((Real.sqrt (W 0))⁻¹) (W 2)))⁻¹ -
           evalIntPoly seg.prhoInv u / (seedS : ℝ)| ≤ (driB : ℝ) / (seedB : ℝ) := by
-      intro Z hz0 hz1 hz2
-      have htb := (htube_all u hu).2 Z hz0 hz1 hz2
+      intro W hw0 hw1 hw2
+      have htb := (htube_all u hu).2 W hw0 hw1 hw2
       refine ⟨htb.2.2.2.2.2.2.1, htb.2.2.2.2.2.2.2.2.1, htb.2.2.2.2.2.2.2.2.2.1, ?_, ?_, ?_⟩
       · rw [h_ds3B_eq]; exact htb.2.2.2.2.2.2.2.2.2.2.1
       · rw [h_drhoB_eq]; exact htb.2.2.2.2.2.2.2.2.2.2.2.1
@@ -5950,73 +6249,15 @@ private lemma stepTfSeg_sound
       ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
       ⟨rfl, rfl, rfl, rfl⟩
       hd_len64' hc_sylv1' hc_sylv2' hc_sylv3'
-      htb_c.1 htb_c.2.1 htb_c.2.2.1 htb_c.2.2.2.1 htb_c.2.2.2.2.1 (hq_approx t ht)
-      htb_c.2.2.2.2.2.1 htb_c.2.2.2.2.2.2.1 hEt htube_pt
+      htb_c.1 htb_c.2.1 htb_c.2.2.1 htb_c.2.2.2.1 htb_c.2.2.2.2.1 hdq_u
+      htb_c.2.2.2.2.2.1 htb_c.2.2.2.2.2.2.1 hZ htube_pt
     dsimp only at hjac
-    rw [hmuTot_eq] at hjac
-    have hdef_cs : -inner ℝ (E t) (seedDVec (YhatDerivOf t - FrawHat)) ≤
-        ((epsDB : ℝ) / (seedB : ℝ)) * ‖E t‖ := by
-      have h1 : -inner ℝ (E t) (seedDVec (YhatDerivOf t - FrawHat)) =
-          inner ℝ (E t) (-seedDVec (YhatDerivOf t - FrawHat)) := (inner_neg_right _ _).symm
-      rw [h1]
-      calc inner ℝ (E t) (-seedDVec (YhatDerivOf t - FrawHat))
-          ≤ ‖E t‖ * ‖-seedDVec (YhatDerivOf t - FrawHat)‖ := real_inner_le_norm _ _
-        _ = ‖seedDVec (YhatDerivOf t - FrawHat)‖ * ‖E t‖ := by rw [norm_neg, mul_comm]
-        _ ≤ ((epsDB : ℝ) / (seedB : ℝ)) * ‖E t‖ :=
-            mul_le_mul_of_nonneg_right (hdefect_at t ht) (norm_nonneg _)
-    linarith
-  obtain ⟨htube_on_seg, hEt1⟩ := gronwall_seedDVec_tube ht0_lt_t1
-    (div_nonneg (Int.cast_nonneg hrStart_nn) (le_of_lt hBR))
-    heps_nn hmu_nn hrNext_lt hE0_bound hOut_bound hE_deriv hdiff_gronwall
-  -- Prove `TfSegEncloses seg t` across `[t0, t1]`:
-  have hseg_encl : ∀ t ∈ Set.Icc t0 t1, TfSegEncloses seg t := by
-    intro t ht
-    have hu := hu_mem_of t ht
-    have hEt := htube_on_seg t ht
-    have hc := abs_comp_le_of_norm_seedDVec_le hEt
-    simp only [E, YhatOf, PiLp.sub_apply, vec3Mk_apply_zero, vec3Mk_apply_one, vec3Mk_apply_two] at hc
-    have hc0 : |tfY t 0 - evalIntPoly seg.pW (uOf t) / (seedS : ℝ)| ≤
-        ((8 * seg.rCapB : Int) : ℝ) / (seedB : ℝ) := by
-      calc _ ≤ 8 * ((seg.rCapB : ℝ) / (seedB : ℝ)) := hc.1
-        _ = _ := by push_cast; ring
-    have hc2 : |tfY t 2 - evalIntPoly seg.pT (uOf t) / (seedS : ℝ)| ≤ (dTB : ℝ) / (seedB : ℝ) := by
-      have hhi2 := div_le_div_of_nonneg_right (div_le_edivHi seg.rCapB 2 (by decide)) (le_of_lt hBR)
-      calc _ ≤ ((seg.rCapB : ℝ) / (seedB : ℝ)) / 2 := hc.2.2
-        _ = ((seg.rCapB : ℝ) / ((2 : Int) : ℝ)) / (seedB : ℝ) := by push_cast; ring
-        _ ≤ _ := hhi2
-    have htb := (htube_all (uOf t) hu).2 (tfY t) hc0 hc.2.1 hc2
-    have hsig_t := hplat t ht
-    have hW_pos : 0 < tfW t := htb.2.2.2.2.2.2.1
-    have hR_pos : 0 < seedDiscRRaw (tfSigma t) ((Real.sqrt (tfW t))⁻¹) (tfT t) := by
-      rw [hsig_t]; exact htb.2.2.2.2.2.2.2.2.1
-    have hq_nn : 0 ≤ tfQS1Sq t := by unfold tfQS1Sq; positivity
-    refine ⟨hchk_orig, ht.1, ht.2, hu, hsig_t, hW_pos, hR_pos,
-      hc0, hc.2.1, hc2, htb.2.2.2.2.2.2.2.2.2.1, ?_, hq_nn, hq_approx t ht⟩
-    rw [hsig_t]; exact htb.2.2.2.2.2.2.2.2.2.2.2.1
-  -- Assemble `TfStateInv (linkTfSeg st seg)`:
-  have hst_inv : TfStateInv (linkTfSeg st seg) := by
-    rw [hlink_eq]
-    have hYhat_t1 : YhatOf t1 =
-        vec3Mk ((seg.nextW3S : ℝ) / (3 * (seedS : ℝ)))
-               ((seg.nextPi3S : ℝ) / (3 * (seedS : ℝ)))
-               ((seg.nextT3S : ℝ) / (3 * (seedS : ℝ))) := by
-      dsimp only [YhatOf]
-      rw [hu_t1, hnextW_eq, hnextPi_eq, hnextT_eq,
-        eval3SEndpoint_spec seg.pW 1, eval3SEndpoint_spec seg.pPi 1, eval3SEndpoint_spec seg.pT 1]
-      simp only [Int.cast_one]
-      congr 1 <;> (field_simp [ne_of_gt hSR])
-    unfold TfStateInv
-    dsimp only
-    dsimp only [E] at hEt1
-    rw [hYhat_t1] at hEt1
-    have hrNext_nn : 0 ≤ seg.rNextB :=
-      nonneg_of_div_seedB_nonneg (le_trans (norm_nonneg _) hEt1)
-    refine ⟨by omega, hrNext_nn, ?_, hisOut_lo, hisOut_hi, hEt1⟩
-    intro τ hτ
-    rcases le_total τ t0 with hle0 | hge0
-    · exact hK1_0 τ ⟨hτ.1, hle0⟩
-    · exact hK1_of_tube τ ⟨hge0, hτ.2⟩ (htube_on_seg τ ⟨hge0, hτ.2⟩)
-  exact ⟨hst_inv, htp_le_t0, ht0_le_t1_int, hjump_or, hseg_encl⟩
+    rwa [hmuTot_eq] at hjac
+  exact stepTfSeg_gronwall_core hchk_orig hinv hzip hsched hok hdt_pos hisLoOut_eq hisHiOut_eq
+    hrStart_le_cap hnextW_eq hnextPi_eq hnextT_eq hd_anum hd_out hmu_nn hepsDtB_def hxB_def
+    hexp_eight hrOutB_def hqBounds_for_z hd_qmPos' hqmRad_ge2' hdq_bound'
+    (fun u hu => by rw [← hqmMid_eq]; exact hpqDiff_bound u hu)
+    hjump_nn hcenter_jump hrStart_nojump hrStart_jump htube_pt_bounds hdefect_of_q hjac_of_q
 
 private lemma checkTfSchedule_cons (curSig lastEnd : Int) (remJumps : List (Int × Int))
     (seg : TfSeg) (srest : List TfSeg) :
@@ -6476,7 +6717,7 @@ lemma tfTail_encloses {t : ℝ} (ht : (10 : ℝ) ≤ t) :
     hcl.2.2.2.2.1, hcl.2.2.2.2.2, hrho_lo, hrho_hi, le_of_lt hq0, le_of_lt hq1⟩
 
 /-- Smooth discriminant square-root profile `tfRho(t) = √R(t)` on `ℝ`. -/
-def tfRho (t : ℝ) : ℝ :=
+@[expose] def tfRho (t : ℝ) : ℝ :=
   Real.sqrt (seedDiscRRaw (tfSigma t) ((Real.sqrt (tfW t))⁻¹) (tfT t))
 
 lemma contDiff_tfW : ContDiff ℝ (⊤ : ℕ∞) tfW :=
@@ -6945,7 +7186,7 @@ lemma exists_tfSeed_global_asymptotics :
   let tfMassConst : ℝ := sSup (uLo '' Ici (10 : ℝ))
   have hbdd_uLo : BddAbove (uLo '' Ici (10 : ℝ)) :=
     ⟨uHi 10, by rintro _ ⟨s, hs, rfl⟩; exact huLo_le_uHi s 10 hs le_rfl⟩
-  have hne_uLo : (uLo '' Ici (10 : ℝ)).Nonempty := ⟨uLo 10, ⟨10, le_rfl, rfl⟩⟩
+  have hne_uLo : (uLo '' Ici (10 : ℝ)).Nonempty := ⟨uLo 10, ⟨10, Set.mem_Ici.mpr le_rfl, rfl⟩⟩
   have htfM_conv : ∀ t : ℝ, (10 : ℝ) ≤ t →
       |tfM t - tfMassConst| ≤ KM * Real.exp (-(1 / 25 : ℝ) * t) := by
     intro t ht
@@ -7212,7 +7453,7 @@ def tfMassRaw : ℝ := Classical.choose exists_tfSeed_global_asymptotics
 
 def tfC_ode : ℝ := Classical.choose (Classical.choose_spec exists_tfSeed_global_asymptotics)
 
-private lemma tfC_ode_spec :
+lemma tfC_ode_spec :
     0 < tfMassRaw ∧ 1 ≤ tfC_ode ∧
     (∀ t : ℝ, (-1 : ℝ) ≤ t →
       |Real.exp t * (1 - tfW t) - tfMassRaw| ≤ tfC_ode * Real.exp (-(1 / 25 : ℝ) * t) ∧
@@ -7232,7 +7473,7 @@ private lemma tfC_ode_spec :
 set_option warn.classDefReducibility false in
 /-- Packaged `RadialSeedProfile` for the globally non-trapped asymptotically flat vacuum seed
 with core Kasner amplitude `alpha0 = 12 / 25`. -/
-def tfProfile : RadialSeedProfile where
+@[expose] def tfProfile : RadialSeedProfile where
   alpha0 := (12 / 25 : ℝ)
   alpha0_bounds := by norm_num
   sigma := tfSigma
@@ -7265,7 +7506,7 @@ def tfProfile : RadialSeedProfile where
   C_ode_deriv := tfC_ode_spec.2.2.2
 
 /-- Asymptotically flat exponential decay witness (`tfMassRaw > 0`) for `tfProfile`. -/
-def tfAsymptotics : AfProfileAsymptotics tfProfile where
+@[expose] def tfAsymptotics : AfProfileAsymptotics tfProfile where
   massRaw := tfMassRaw
   massRaw_pos := tfC_ode_spec.1
   decay := tfC_ode_spec.2.2.1
@@ -7273,7 +7514,7 @@ def tfAsymptotics : AfProfileAsymptotics tfProfile where
 /-- Globally `C^∞` smooth, asymptotically flat 3D Einstein vacuum seed `(gSeed, kSeed)` on `ℝ³`
 with constant flat-Kasner core `(I₃, (12/25) • kasnerMat3)` on `{‖y‖ ≤ 21/10}`, strictly positive
 Schwarzschild ADM mass (`tfMassRaw > 0`), and global absence of compact trapped `2`-surfaces. -/
-def trapFreeAfSeed : SeedDecay4 :=
+@[expose] def trapFreeAfSeed : SeedDecay4 :=
   seedDecayOfAfProfile tfProfile tfAsymptotics
 
 end TruthMines.WeakCosmicCensorship
