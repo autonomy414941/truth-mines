@@ -325,4 +325,7 @@ Seven-edge closure (backup e3a139c1c): the author exact inventory plus pole/forc
 
 Eight-edge endgame (84c3f1a62 and 32d254c99): exact author graph enumeration leaves 21 isomorphism types after two-circle closure. Force and potential arguments eliminate 19; 5911 survives only on opposite-sheet duplicate unordered radius pairs and 5941 (two dyads bridging a fixed bar) remains. In particular the two-satellite hub path 5948 is excluded at zero hub distance: the weak-column force forbids an excessive path-member pole, then both hub forces force a positive fixed radius to vanish. Eight-edge impossibility is not claimed, and the mathematical arguments have no independent audit yet.
 
+
+Remaining eight-edge pole conditions (80aa17a17, 7257bc6d8): for 5941, opposite-column dyads are excluded by inertia; paired singles are forced to equal radii at their common hub unless a listed length degeneracy occurs; double–finite forces a right-angle length relation; two doubles require a 3x2 force/inertia matrix of rank at most one. For symmetric 5911, each infinity phase partition requires one of four specified centre/force equalities, and the zero-place horizontal and vertical balances require two additional signed moment identities. These are necessary conditions on a physical curve, not realizations or complete exclusion; the simultaneous exceptional equalities remain the blocker. Author derivation only.
+
 Status: open
