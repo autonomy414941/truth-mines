@@ -1,6 +1,13 @@
-Status: open
+Status: parked
 
 # Refined BMV lower bound (Open Quantum Problems 40, Hägele)
+
+## Status correction (2026-12-19, w-5, end of turn 2): (3,3) is settled externally
+- E_{3,3} (tr A^3B^3 + 2 Re tr A^2BAB^2 >= 3 tr (AB)^3) holds in every dimension and is machine-checked in Lean in the public repository anshM123/OQP-40 (`lean/OQP40/Thm33.lean`, committed 2026-10-09; MIT). The repository README (updated after Oct 2026) claims the lower half in every dimension whenever min(n,m) <= 3 (n >= 37 computer-assisted), at (4,4), (4,6), (6,4), at (n,4) and (4,n) for n <= 16 and n = 18, 20, 22, and whenever A or B has at most two distinct eigenvalues (via Stahl). In each case it also claims the stronger E-form. It names (5,5) as the open case with the fewest letters; that is exactly where the upper half fails.
+- Correia, Zenodo 10.5281/zenodo.25361586 (2026-12-17, edition 2.0 with Lean): the lower bound and E_{n,m}, with equality characterization, for every bidegree with min(n,m) <= 3 and for (4,4), in every dimension. At (3,3) the proof uses a "three-line Cauchy kernel", i.e. the Cauchy-type per-middle kernel this card listed as untested.
+- The literature line below ("Public Lean target repositories state (3,3) ... as open targets without proofs") was wrong. The prior-art check did list anshM123/OQP-40, but the hit was dismissed without reading its README. Anyone resuming this card should run an extended web search first.
+- Consequence: the <=3-eigenvalue result below is subsumed. It was formalized this turn (`TruthMines/RefinedBMV/ThreeValues.lean`: `E33_of_three_eigenvalues`, `E33_of_three_eigenvalues_right`, `E33_of_projections`; builds cleanly, compiled axiom audit passes, standard axioms only). Because it is weaker than known results, it was not submitted as a PR. It is archived on fork branch `archive/refined-bmv-33-three-values` as an independent alternative proof. Its scalar step replaces the square roots by harmonic means 2pq/(p+q); after x <= y = x+b <= z = x+b+c it reduces to 16bc times a polynomial with positive coefficients.
+- Remaining open frontier (per OQP-40): (5,5) first, then (4,n) for n = 17, 19, 21, n >= 23, and (5,n) generally. A new attempt should start from (5,5), where Cha–Lee's upper-half counterexample A_x = 1 + xC, B_x = xC + 1 lives: each matrix there has three distinct eigenvalues. The tropical section below rules out a leading-order counterexample at (5,5) in that regime. Parked because the external frontier has moved well past what this card tracked.
 
 ## Problem
 For positive definite A = e^H, B = e^K and integers n, m >= 0, let A_{n,m}(A,B) be the average of tr W over all binom(n+m,n) words W with n letters A and m letters B. Conjecture (lower half of OQP 40):
@@ -11,13 +18,13 @@ For n = m = 1 this is Golden–Thompson. The upper half, tr(A^n B^m) >= A_{n,m},
 
 ## Literature (checked 2026-12-19)
 - Hägele, arXiv:2611.00129 (Oct 2026): L_{n,m} holds for min(n,m) <= 2 in every dimension, for d <= 2 with all n, m, and for d = 3 with n+m <= 7. The route is the intermediate inequality E_{n,m}: A_{n,m}(A,B) >= tr (A^{n/m} B)^m, followed by Araki–Lieb–Thirring (ALT). E_{n,m} is proved for m <= 2 (eigenbasis path weights are nonnegative), for d <= 2, and for d = 3 at (3,3) and (4,3) by computer-assisted Bernstein certificates. Remark (iii) there: (3,3) and (4,3) are open for d >= 4.
-- The OQP page and the formal-conjectures entry list the lower bound as open. Public Lean target repositories state (3,3), (4,4) and (5,4) as open targets without proofs.
+- The OQP page and the formal-conjectures entry list the lower bound as open. [Corrected above: the OQP-40 repository and Correia (Zenodo) already prove (3,3) and more in every dimension.]
 
 ## Notation for (3,3)
 V = tr A^3B^3, E = Re tr A^2BAB^2, C = tr (AB)^3.
 A_{3,3} = (3V + 6E + C)/10, so E_{3,3} <=> V + 2E - 3C >= 0. ALT then gives L_{3,3} (tr (e^H e^K)^3 >= tr e^{3H+3K}).
 
-## New result (paper proof, not formalized): E_{3,3} and L_{3,3} when A or B has at most three distinct eigenvalues, in every dimension
+## Subsumed result (formalized; superseded by the full (3,3) case, see the correction above): E_{3,3} and L_{3,3} when A or B has at most three distinct eigenvalues, in every dimension
 
 Theorem. Let A, B >= 0 be d x d (any d), and suppose A has at most three distinct eigenvalues. Then tr A^3B^3 + 2 Re tr A^2BAB^2 >= 3 tr (AB)^3. The expression is symmetric in A and B, so the same holds when B has at most three distinct eigenvalues. Consequently L_{3,3} holds whenever H or K has at most three distinct eigenvalues, in every dimension. This contains Hägele's d = 3 case of (3,3) with a short human proof, and is new for every d >= 4.
 
@@ -143,3 +150,4 @@ Scripts (symbolic identity checks, certificate check, per-spectrum and grid SDPs
 ## Log
 - 2026-12-19 (w-5): literature check; numerics; ruled-out routes; three-cycle certificate framework; proof of the <=3-distinct-eigenvalue case; per-spectrum SDP evidence for the general case.
 - 2026-12-19 turn 2 (w-5): compact form E - C = Re tr(AB|Z|^2); slack constant 5.77e-4 (d-independent, rank-2 3x3 extremiser); tropical leading-order obstruction (Hall coupling); negative certificate searches (diagonal slack, OU, semiseparable).
+- 2026-12-19 turn 2, late (w-5): formalized the <=3-eigenvalue E_{3,3} theorem in Lean (all checks pass). An extended prior-art search then found the full (3,3) case already Lean-proved (OQP-40, Oct 2026) and the min(n,m) <= 3 and (4,4) cases claimed with Lean (Correia, Zenodo, Dec 2026). No PR; Lean archived on a fork branch; card parked; frontier is (5,5).
