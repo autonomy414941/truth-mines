@@ -307,3 +307,98 @@ to balance Q's own strong pole. So w_Q→0.
 The aligned bounded-centre pole still
 requires analysis, as does the finite-S
 dyad pole when its matched geometry survives.
+
+## Completion by the dyad centre and its rotation divisor
+
+Combine the preceding all-pole arguments. At every
+coordinate pole the full centre is bounded, whether
+S is finite or poles. Away from poles that is automatic.
+Thus the full centre is constant in this fixed frame
+on the complete curve. Write M_d=m_P+m_Q and let D
+denote the dyad's centre vector. Then
+    M_d*D+m_S*S = C
+is a fixed vector after subtracting the fixed anchor
+positions. The normalized inertia is constant, and
+the A-relative squared norms of the fixed anchors
+and S are constant. Thus
+    m_P*AP^2+m_Q*AQ^2
+is also constant (subtract the now constant full
+centre term from inertia). The dyad form of the
+parallel-axis identity makes |D|^2 constant because
+PQ is fixed. All these squared norms are geometric
+on the physical part of the curve.
+
+If C≠0 on the real arc, the fixed S radius and fixed
+D radius put S on the intersection of two circles
+with distinct centres, a finite set. Then S would be
+fixed, giving four fixed physical positions, already
+excluded. Consequently C=0; the algebraic identity
+on the curve is
+    D=-(m_S/M_d)*S.
+In particular the weighted dyad centre is always
+opposite S around A in the real part.
+
+Now at a dyad pole with S finite the prior argument
+shows P,Q have opposite same-column poles and
+common finite weak limit W. If W differs from zero,
+their A forces have nonzero strong correction at
+order tau and weak corrections O(tau^3), as in the
+regular-anchor analysis. (The leading pair phases
+are perpendicular, so the strong correction is
+nonzero.) The full centre and A,F,G are now exactly
+constant. The A rows therefore require a nonzero
+order-tau variation of z_S and an O(tau^3) weak
+variation of w_S from its single fixed AS inverse
+cube. That is impossible since z_S*w_S=a^2>0 and
+both limiting coordinates are units, so their
+variation orders agree. Hence W would have to be
+zero. But then D_w=W=0 contradicts the displayed
+identity and the finite unit w_S. Thus no dyad
+pole occurs with S finite. This also treats W at
+a fixed anchor without using the prior circumcentre
+conditions.
+
+Let ell=PQ>0 and write the dyad orientation on
+the complex curve as
+    z_P-z_Q=ell*e,    w_P-w_Q=ell/e.
+Its poles and zeros can occur only where S poles,
+by what was just proved. Conversely at each S z
+pole all three movers pole in z, and the prior
+bounded-centre analysis gives both w_P,w_Q tending
+to zero in the A frame. Hence e poles there.
+Set N=v(1/z_S)>0 and p=v(1/e)>0 for their pole
+orders. With D=-(m_S/M_d)*S and the fixed dyad,
+z_P,z_Q are fixed mass-weighted offsets in ell*e
+from D_z, and w_P,w_Q the corresponding offsets
+in ell/e from D_w.
+
+If p>N, both z_P,z_Q have order p of growth,
+while their weak coordinates are led by D_w of
+vanishing order N. Thus both AP,AQ diverge and
+their A strong force growth is (3*N-p)/2<N.
+If p<N, both z_P,z_Q are led by D_z with order
+N of growth and their weak coordinates by the
+ell/e offsets of order p. Again AP,AQ diverge
+and their A strong forces are of lower growth
+than N. Neither situation balances the fixed
+AS order-N force at A against the constant
+centre. Therefore p=N. Exchanging columns gives
+the identical multiplicity statement at every
+S w pole (an e zero and z_S zero of equal
+orders). This accounts for all poles and zeros
+of both e and z_S, the latter because z_S*w_S=a^2.
+Their quotient is thus a nonzero constant on the
+complete curve.
+
+The three moving positions now rotate rigidly
+about A: D is a fixed multiple of S, and the
+dyad orientation e is a fixed multiple of
+z_S, so each of their isotropic z coordinates
+is a constant times z_S and their w coordinates
+constant times 1/z_S. In particular their
+mutual distances are constant, adding fixed
+edges to the supposed exact pattern; alternatively
+there are two rigid blocks, which are excluded
+by the existing independent block lemma.
+This completes type 662 for arbitrary fixed
+positive masses in the author argument.
