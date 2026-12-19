@@ -1090,3 +1090,55 @@ cases
 This is a restriction on all potential physical arcs in
 type 693, not only the branches involving a double
 collision. The finite candidates still need to be tested.
+
+## Completion: no physical arc of type 693
+
+Take a zero of the nonconstant BP distance. The previous
+analysis places it at finite nonzero d and its B,P,Q triangle
+has distinct off-column coordinates, with
+    x_Q = U+R*(V-U),  y_Q=U,
+where U=d^2≠0, V=AP^2>0 and V≠U. The global AQ ratio makes
+x_Q=AQ^2=kappa^2*U. Therefore
+    (kappa^2-1+R)*U=R*V.
+Since R is real nonzero and V>0, its denominator for U
+cannot vanish and U is nonzero real. Moreover H=C*(V-U)
+is real nonzero, and the scaled S coordinates
+(U+H,U+YU/H) are both real. The parallelogram forces
+T=B-S, which is real as well; all six scaled positions
+are now real.
+
+If U is negative, the A row is impossible. Its signed
+AB and AQ distances are purely imaginary (their squared
+metrics are U and kappa^2*U), and their nonzero imaginary
+inverse-cube coefficients multiply the two real independent
+vectors B=(U,U) and Q=(kappa^2*U,U). Independence follows
+from x_Q-U=R*(V-U)≠0. The other A distances AS,AT,AP
+are fixed positive, and all scaled coordinate and centre
+vectors are real. Taking the imaginary part of the A row
+therefore gives a contradiction, for either of the signs
+on AB and AQ. Every finite BP zero consequently requires
+U>0.
+
+If kappa^2=1, the same distance equation forces U=V,
+already impossible. Reflection also excludes kappa'^2=1.
+Thus the nonexceptional inertia cases of the preceding
+section apply. For rho=1 and for rho=sqrt(2)-1 the
+inverse-square-root mass of B is the sum of the two
+pendants, so R=-rho and kappa^2=(rho+1)^2. The above
+denominator is rho^2+rho>0, making U negative, excluded.
+The only other nonexceptional candidate rho=1+sqrt(2)
+reflects into rho=sqrt(2)-1. This eliminates it by the
+same argument at a TQ zero.
+
+Thus type 693 is impossible. Together with the other
+twenty nine-variable-distance patterns previously ruled
+out, and the author exclusions of all sparser variability
+patterns, the result is: **every hypothetical nonconstant
+physical arc of planar six-body central configurations
+at fixed positive masses has at least ten nonconstant
+signed distances among its fifteen distances.** It is
+not a proof of finiteness for six positive masses: arcs
+with ten or more variable distances have not been ruled
+out. The force and divisor proofs still require independent
+audit; the interval work on mixed branches is author
+replay only.
