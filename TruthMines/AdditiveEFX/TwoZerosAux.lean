@@ -1608,6 +1608,35 @@ theorem q_cone_chain_hi {q : ℕ} (k_hi : ℤ) (hq : (q : ℤ) ≤ k_hi)
   · have hm := mul_le_mul_of_nonneg_left h34 hd; dsimp [qm]; linarith
   · have hm := mul_nonneg hd h4; dsimp [qm]; linarith
 
+
+theorem fin4_exists_or {P : Fin 4 → Prop} (h : ∃ i : Fin 4, P i) :
+    P 0 ∨ P 1 ∨ P 2 ∨ P 3 := by
+  rcases h with ⟨i, hi⟩
+  fin_cases i
+  · exact Or.inl hi
+  · exact Or.inr (Or.inl hi)
+  · exact Or.inr (Or.inr (Or.inl hi))
+  · exact Or.inr (Or.inr (Or.inr hi))
+
+theorem card_ge3_others_of_mem {P : Fin 4 → Prop} [DecidablePred P]
+    (hcard : 3 ≤ (Finset.univ.filter P).card)
+    (z : Fin 4) (hz : z ∈ Finset.univ.filter P) :
+    match z with
+    | 0 => (P 1 ∧ P 2) ∨ (P 1 ∧ P 3) ∨ (P 2 ∧ P 3)
+    | 1 => (P 0 ∧ P 2) ∨ (P 0 ∧ P 3) ∨ (P 2 ∧ P 3)
+    | 2 => (P 0 ∧ P 1) ∨ (P 0 ∧ P 3) ∨ (P 1 ∧ P 3)
+    | 3 => (P 0 ∧ P 1) ∨ (P 0 ∧ P 2) ∨ (P 1 ∧ P 2) := by
+  have h1 : 1 < ((Finset.univ.filter P).erase z).card := by
+    rw [Finset.card_erase_of_mem hz]; omega
+  rcases Finset.one_lt_card.mp h1 with ⟨a, ha, b, hb, hab⟩
+  have ⟨hane, haP⟩ := Finset.mem_erase.mp ha
+  have ⟨hbne, hbP⟩ := Finset.mem_erase.mp hb
+  have ha' : P a := (Finset.mem_filter.mp haP).2
+  have hb' : P b := (Finset.mem_filter.mp hbP).2
+  fin_cases z <;> fin_cases a <;> fin_cases b <;>
+    (dsimp at hab hane hbne ha' hb' ⊢
+     first | exact False.elim (hab rfl) | exact False.elim (hane rfl) | exact False.elim (hbne rfl) | tauto)
+
 end TwoZerosAux
 
 end TruthMines.AdditiveEFX
