@@ -20,3 +20,11 @@ complete certificate, independent audit, or Ready submission.
   zero projection and independent special-stratum projection are included
   as inputs for further work; the special extractor is unfinished. A
   field projection without reconstruction and lift is not an exclusion.
+
+The superseding special extractor allocates all 191 coefficients of the
+projected polynomial rather than 33; see the `_fixed` source and log. Its
+normalized digit check excludes 27 layouts at leading order and 20 via
+linear inconsistencies, leaving one singular layout. It does not handle the
+nine projected exceptional denominator reports, the distinct d/e
+zero-determinant stratum, or the simultaneous d=e=1 stratum. This is still
+an unfinished mask; the earlier extractor must not be used.
