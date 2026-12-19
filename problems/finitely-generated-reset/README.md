@@ -666,3 +666,10 @@ Parked; no PR. The remaining branch is L=d-3 (L<=d-4 is already short by direct 
 **Argument, not Lean or independent review.** At L=d-3 independent leading digits can fail only when the two unique double grades are aligned. Then a nondegenerate two-by-two table controls two adjacent digits and all other positions remain independent. The aligned two-step switch of a two-run boundary closes, including singleton base exponents. Six runs already give a short one-sided completion at this delay.
 
 Parked; no PR. The first unresolved transfer is the one extra pure-chain direction after a nonadvancing step. It can be invisible to all first diagnostics while contributing to a stabilized margin; the exact flag argument does not rule it out. The original DFA bound is unchanged.
+
+
+## Near-delay reverse two-run pure tails
+
+**Argument, not Lean or independent review.** Every reverse two-run diagnostic at L=d-3 with fixed endpoint letters closes even when one early pure flag contains an invisible direction. The proof tests the last nil power against an almost-full column span; an invisible terminal direction with both actions zero contradicts simplicity. This includes flexible central switches and hidden first grades. A flexible endpoint instead gives a three-run minimum.
+
+Parked; no PR, and the unconditional carrier and original DFA bounds are unchanged.
