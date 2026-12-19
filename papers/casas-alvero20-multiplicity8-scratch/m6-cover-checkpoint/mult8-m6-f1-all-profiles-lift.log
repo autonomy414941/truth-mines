@@ -1,0 +1,270 @@
+profile 0 2 {(2, True): 2}
+profile 0 2 {(2, True): 4}
+profile 0 2 {(2, True): 6}
+profile 0 2 {(2, True): 8}
+profile 0 10 {(2, True): 8, (10, True): 2}
+profile 0 10 {(2, True): 8, (10, True): 4}
+profile 0 10 {(2, True): 8, (10, True): 6}
+profile 0 10 {(2, True): 8, (10, True): 8}
+profile 0 10 {(2, True): 8, (10, True): 10}
+profile 0 2 {(2, True): 12, (10, True): 10}
+profile 0 2 {(2, True): 14, (10, True): 10}
+profile 1 1 {(2, True): 14, (10, True): 10, (1, True): 8}
+profile 1 1 {(2, True): 14, (10, True): 10, (1, True): 16}
+profile 1 2 {(2, True): 22, (10, True): 10, (1, True): 16}
+profile 1 2 {(2, True): 30, (10, True): 10, (1, True): 16}
+profile 1 3 {(2, True): 30, (10, True): 10, (1, True): 16, (3, True): 8}
+profile 1 3 {(2, True): 30, (10, True): 10, (1, True): 16, (3, True): 16}
+profile 1 3 {(2, True): 30, (10, True): 10, (1, True): 16, (3, True): 24}
+profile 1 1 {(2, True): 30, (10, True): 10, (1, True): 32, (3, True): 24}
+profile 1 1 {(2, True): 30, (10, True): 10, (1, True): 48, (3, True): 24}
+profile 1 1 {(2, True): 30, (10, True): 10, (1, True): 56, (3, True): 24}
+profile 2 1 {(2, True): 30, (10, True): 10, (1, True): 64, (3, True): 24}
+profile 2 1 {(2, True): 30, (10, True): 10, (1, True): 72, (3, True): 24}
+profile 2 2 {(2, True): 38, (10, True): 10, (1, True): 72, (3, True): 24}
+profile 2 2 {(2, True): 46, (10, True): 10, (1, True): 72, (3, True): 24}
+profile 2 3 {(2, True): 46, (10, True): 10, (1, True): 72, (3, True): 32}
+profile 2 3 {(2, True): 46, (10, True): 10, (1, True): 72, (3, True): 40}
+profile 2 3 {(2, True): 46, (10, True): 10, (1, True): 72, (3, True): 48}
+open 2 ['2', 'mult8-m6-f1-coeff-0-cs1-replay.out', '1'] (15, 1) (8,) [((1,), 0), ((4,), 0), ((1,), 1), ((4,), 0), ((4,), 0), ((1,), 1), ((17,), 0), ((1,), 0)] ('integer-corner', (3,))
+profile 2 1 {(2, True): 46, (10, True): 10, (1, True): 79, (3, True): 48, (1, False): 1}
+profile 2 1 {(2, True): 46, (10, True): 10, (1, True): 95, (3, True): 48, (1, False): 1}
+profile 2 1 {(2, True): 46, (10, True): 10, (1, True): 103, (3, True): 48, (1, False): 1}
+profile 3 1 {(2, True): 46, (10, True): 10, (1, True): 107, (3, True): 48, (1, False): 1}
+profile 3 1 {(2, True): 46, (10, True): 10, (1, True): 111, (3, True): 48, (1, False): 1}
+profile 3 2 {(2, True): 50, (10, True): 10, (1, True): 111, (3, True): 48, (1, False): 1}
+profile 3 2 {(2, True): 54, (10, True): 10, (1, True): 111, (3, True): 48, (1, False): 1}
+profile 3 3 {(2, True): 54, (10, True): 10, (1, True): 111, (3, True): 52, (1, False): 1}
+profile 3 3 {(2, True): 54, (10, True): 10, (1, True): 111, (3, True): 56, (1, False): 1}
+profile 3 3 {(2, True): 54, (10, True): 10, (1, True): 111, (3, True): 60, (1, False): 1}
+profile 3 1 {(2, True): 54, (10, True): 10, (1, True): 115, (3, True): 60, (1, False): 1}
+profile 3 1 {(2, True): 54, (10, True): 10, (1, True): 123, (3, True): 60, (1, False): 1}
+profile 3 1 {(2, True): 54, (10, True): 10, (1, True): 127, (3, True): 60, (1, False): 1}
+profile 4 1 {(2, True): 54, (10, True): 10, (1, True): 131, (3, True): 60, (1, False): 1}
+profile 4 1 {(2, True): 54, (10, True): 10, (1, True): 135, (3, True): 60, (1, False): 1}
+profile 4 7 {(2, True): 54, (10, True): 10, (1, True): 135, (3, True): 60, (1, False): 1, (7, True): 4}
+profile 4 7 {(2, True): 54, (10, True): 10, (1, True): 135, (3, True): 60, (1, False): 1, (7, True): 8}
+profile 4 7 {(2, True): 54, (10, True): 10, (1, True): 135, (3, True): 60, (1, False): 1, (7, True): 12}
+profile 4 7 {(2, True): 54, (10, True): 10, (1, True): 135, (3, True): 60, (1, False): 1, (7, True): 16}
+profile 4 7 {(2, True): 54, (10, True): 10, (1, True): 135, (3, True): 60, (1, False): 1, (7, True): 20}
+profile 4 7 {(2, True): 54, (10, True): 10, (1, True): 135, (3, True): 60, (1, False): 1, (7, True): 24}
+profile 4 7 {(2, True): 54, (10, True): 10, (1, True): 135, (3, True): 60, (1, False): 1, (7, True): 28}
+profile 4 1 {(2, True): 54, (10, True): 10, (1, True): 143, (3, True): 60, (1, False): 1, (7, True): 28}
+profile 4 1 {(2, True): 54, (10, True): 10, (1, True): 147, (3, True): 60, (1, False): 1, (7, True): 28}
+profile 4 1 {(2, True): 54, (10, True): 10, (1, True): 155, (3, True): 60, (1, False): 1, (7, True): 28}
+profile 4 1 {(2, True): 54, (10, True): 10, (1, True): 163, (3, True): 60, (1, False): 1, (7, True): 28}
+profile 4 7 {(2, True): 54, (10, True): 10, (1, True): 163, (3, True): 60, (1, False): 1, (7, True): 36}
+profile 4 7 {(2, True): 54, (10, True): 10, (1, True): 163, (3, True): 60, (1, False): 1, (7, True): 44}
+profile 4 7 {(2, True): 54, (10, True): 10, (1, True): 163, (3, True): 60, (1, False): 1, (7, True): 52}
+profile 4 7 {(2, True): 54, (10, True): 10, (1, True): 163, (3, True): 60, (1, False): 1, (7, True): 60}
+profile 4 7 {(2, True): 54, (10, True): 10, (1, True): 163, (3, True): 60, (1, False): 1, (7, True): 68}
+profile 4 7 {(2, True): 54, (10, True): 10, (1, True): 163, (3, True): 60, (1, False): 1, (7, True): 76}
+profile 4 7 {(2, True): 54, (10, True): 10, (1, True): 163, (3, True): 60, (1, False): 1, (7, True): 84}
+profile 4 1 {(2, True): 54, (10, True): 10, (1, True): 179, (3, True): 60, (1, False): 1, (7, True): 84}
+profile 4 1 {(2, True): 54, (10, True): 10, (1, True): 187, (3, True): 60, (1, False): 1, (7, True): 84}
+profile 5 1 {(2, True): 54, (10, True): 10, (1, True): 191, (3, True): 60, (1, False): 1, (7, True): 84}
+profile 5 1 {(2, True): 54, (10, True): 10, (1, True): 195, (3, True): 60, (1, False): 1, (7, True): 84}
+profile 5 7 {(2, True): 54, (10, True): 10, (1, True): 195, (3, True): 60, (1, False): 1, (7, True): 88}
+profile 5 7 {(2, True): 54, (10, True): 10, (1, True): 195, (3, True): 60, (1, False): 1, (7, True): 92}
+profile 5 7 {(2, True): 54, (10, True): 10, (1, True): 195, (3, True): 60, (1, False): 1, (7, True): 96}
+profile 5 7 {(2, True): 54, (10, True): 10, (1, True): 195, (3, True): 60, (1, False): 1, (7, True): 100}
+profile 5 7 {(2, True): 54, (10, True): 10, (1, True): 195, (3, True): 60, (1, False): 1, (7, True): 104}
+profile 5 7 {(2, True): 54, (10, True): 10, (1, True): 195, (3, True): 60, (1, False): 1, (7, True): 108}
+profile 5 7 {(2, True): 54, (10, True): 10, (1, True): 195, (3, True): 60, (1, False): 1, (7, True): 112}
+profile 5 1 {(2, True): 54, (10, True): 10, (1, True): 203, (3, True): 60, (1, False): 1, (7, True): 112}
+profile 5 1 {(2, True): 54, (10, True): 10, (1, True): 207, (3, True): 60, (1, False): 1, (7, True): 112}
+profile 6 1 {(2, True): 54, (10, True): 10, (1, True): 211, (3, True): 60, (1, False): 1, (7, True): 112}
+profile 6 1 {(2, True): 54, (10, True): 10, (1, True): 215, (3, True): 60, (1, False): 1, (7, True): 112}
+profile 6 1 {(2, True): 54, (10, True): 10, (1, True): 219, (3, True): 60, (1, False): 1, (7, True): 112}
+profile 6 6 {(2, True): 54, (10, True): 10, (1, True): 219, (3, True): 60, (1, False): 1, (7, True): 112, (6, True): 4}
+profile 6 6 {(2, True): 54, (10, True): 10, (1, True): 219, (3, True): 60, (1, False): 1, (7, True): 112, (6, True): 8}
+profile 6 6 {(2, True): 54, (10, True): 10, (1, True): 219, (3, True): 60, (1, False): 1, (7, True): 112, (6, True): 12}
+profile 6 6 {(2, True): 54, (10, True): 10, (1, True): 219, (3, True): 60, (1, False): 1, (7, True): 112, (6, True): 16}
+profile 6 6 {(2, True): 54, (10, True): 10, (1, True): 219, (3, True): 60, (1, False): 1, (7, True): 112, (6, True): 20}
+profile 6 6 {(2, True): 54, (10, True): 10, (1, True): 219, (3, True): 60, (1, False): 1, (7, True): 112, (6, True): 24}
+profile 6 1 {(2, True): 54, (10, True): 10, (1, True): 227, (3, True): 60, (1, False): 1, (7, True): 112, (6, True): 24}
+profile 6 1 {(2, True): 54, (10, True): 10, (1, True): 231, (3, True): 60, (1, False): 1, (7, True): 112, (6, True): 24}
+profile 6 1 {(2, True): 54, (10, True): 10, (1, True): 235, (3, True): 60, (1, False): 1, (7, True): 112, (6, True): 24}
+profile 6 1 {(2, True): 54, (10, True): 10, (1, True): 239, (3, True): 60, (1, False): 1, (7, True): 112, (6, True): 24}
+profile 6 1 {(2, True): 54, (10, True): 10, (1, True): 243, (3, True): 60, (1, False): 1, (7, True): 112, (6, True): 24}
+profile 6 6 {(2, True): 54, (10, True): 10, (1, True): 243, (3, True): 60, (1, False): 1, (7, True): 112, (6, True): 28}
+profile 6 6 {(2, True): 54, (10, True): 10, (1, True): 243, (3, True): 60, (1, False): 1, (7, True): 112, (6, True): 32}
+profile 6 6 {(2, True): 54, (10, True): 10, (1, True): 243, (3, True): 60, (1, False): 1, (7, True): 112, (6, True): 36}
+profile 6 6 {(2, True): 54, (10, True): 10, (1, True): 243, (3, True): 60, (1, False): 1, (7, True): 112, (6, True): 40}
+profile 6 6 {(2, True): 54, (10, True): 10, (1, True): 243, (3, True): 60, (1, False): 1, (7, True): 112, (6, True): 44}
+profile 6 6 {(2, True): 54, (10, True): 10, (1, True): 243, (3, True): 60, (1, False): 1, (7, True): 112, (6, True): 48}
+profile 6 1 {(2, True): 54, (10, True): 10, (1, True): 251, (3, True): 60, (1, False): 1, (7, True): 112, (6, True): 48}
+profile 6 1 {(2, True): 54, (10, True): 10, (1, True): 255, (3, True): 60, (1, False): 1, (7, True): 112, (6, True): 48}
+profile 8 1 {(2, True): 54, (10, True): 10, (1, True): 259, (3, True): 60, (1, False): 1, (7, True): 112, (6, True): 48, 'impossible': 10}
+profile 8 2 {(2, True): 58, (10, True): 10, (1, True): 259, (3, True): 60, (1, False): 1, (7, True): 112, (6, True): 48, 'impossible': 10}
+profile 8 2 {(2, True): 62, (10, True): 10, (1, True): 259, (3, True): 60, (1, False): 1, (7, True): 112, (6, True): 48, 'impossible': 10}
+profile 8 6 {(2, True): 62, (10, True): 10, (1, True): 259, (3, True): 60, (1, False): 1, (7, True): 112, (6, True): 52, 'impossible': 10}
+profile 8 6 {(2, True): 62, (10, True): 10, (1, True): 259, (3, True): 60, (1, False): 1, (7, True): 112, (6, True): 56, 'impossible': 10}
+profile 8 6 {(2, True): 62, (10, True): 10, (1, True): 259, (3, True): 60, (1, False): 1, (7, True): 112, (6, True): 60, 'impossible': 10}
+profile 8 6 {(2, True): 62, (10, True): 10, (1, True): 259, (3, True): 60, (1, False): 1, (7, True): 112, (6, True): 64, 'impossible': 10}
+profile 8 6 {(2, True): 62, (10, True): 10, (1, True): 259, (3, True): 60, (1, False): 1, (7, True): 112, (6, True): 68, 'impossible': 10}
+profile 8 6 {(2, True): 62, (10, True): 10, (1, True): 259, (3, True): 60, (1, False): 1, (7, True): 112, (6, True): 72, 'impossible': 10}
+profile 8 1 {(2, True): 62, (10, True): 10, (1, True): 267, (3, True): 60, (1, False): 1, (7, True): 112, (6, True): 72, 'impossible': 10}
+profile 8 1 {(2, True): 62, (10, True): 10, (1, True): 271, (3, True): 60, (1, False): 1, (7, True): 112, (6, True): 72, 'impossible': 10}
+profile 9 1 {(2, True): 62, (10, True): 10, (1, True): 275, (3, True): 60, (1, False): 1, (7, True): 112, (6, True): 72, 'impossible': 10}
+profile 9 1 {(2, True): 62, (10, True): 10, (1, True): 279, (3, True): 60, (1, False): 1, (7, True): 112, (6, True): 72, 'impossible': 10}
+profile 9 2 {(2, True): 66, (10, True): 10, (1, True): 279, (3, True): 60, (1, False): 1, (7, True): 112, (6, True): 72, 'impossible': 10}
+profile 9 2 {(2, True): 70, (10, True): 10, (1, True): 279, (3, True): 60, (1, False): 1, (7, True): 112, (6, True): 72, 'impossible': 10}
+profile 9 3 {(2, True): 70, (10, True): 10, (1, True): 279, (3, True): 64, (1, False): 1, (7, True): 112, (6, True): 72, 'impossible': 10}
+profile 9 3 {(2, True): 70, (10, True): 10, (1, True): 279, (3, True): 68, (1, False): 1, (7, True): 112, (6, True): 72, 'impossible': 10}
+profile 9 3 {(2, True): 70, (10, True): 10, (1, True): 279, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 72, 'impossible': 10}
+profile 9 1 {(2, True): 70, (10, True): 10, (1, True): 283, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 72, 'impossible': 10}
+profile 9 1 {(2, True): 70, (10, True): 10, (1, True): 291, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 72, 'impossible': 10}
+profile 9 1 {(2, True): 70, (10, True): 10, (1, True): 295, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 72, 'impossible': 10}
+profile 10 1 {(2, True): 70, (10, True): 10, (1, True): 303, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 72, 'impossible': 10}
+profile 10 2 {(2, True): 78, (10, True): 10, (1, True): 303, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 72, 'impossible': 10}
+profile 10 2 {(2, True): 86, (10, True): 10, (1, True): 303, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 72, 'impossible': 10}
+profile 10 6 {(2, True): 86, (10, True): 10, (1, True): 303, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 80, 'impossible': 10}
+profile 10 6 {(2, True): 86, (10, True): 10, (1, True): 303, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 88, 'impossible': 10}
+profile 10 6 {(2, True): 86, (10, True): 10, (1, True): 303, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 96, 'impossible': 10}
+profile 10 6 {(2, True): 86, (10, True): 10, (1, True): 303, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 104, 'impossible': 10}
+profile 10 6 {(2, True): 86, (10, True): 10, (1, True): 303, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 112, 'impossible': 10}
+profile 10 6 {(2, True): 86, (10, True): 10, (1, True): 303, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 120, 'impossible': 10}
+profile 10 1 {(2, True): 86, (10, True): 10, (1, True): 319, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 120, 'impossible': 10}
+profile 10 1 {(2, True): 86, (10, True): 10, (1, True): 327, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 120, 'impossible': 10}
+profile 12 1 {(2, True): 86, (10, True): 10, (1, True): 331, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 120, 'impossible': 21}
+profile 12 1 {(2, True): 86, (10, True): 10, (1, True): 335, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 120, 'impossible': 21}
+profile 12 2 {(2, True): 90, (10, True): 10, (1, True): 335, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 120, 'impossible': 21}
+profile 12 2 {(2, True): 94, (10, True): 10, (1, True): 335, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 120, 'impossible': 21}
+profile 12 5 {(2, True): 94, (10, True): 10, (1, True): 335, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 4}
+profile 12 5 {(2, True): 94, (10, True): 10, (1, True): 335, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 8}
+profile 12 5 {(2, True): 94, (10, True): 10, (1, True): 335, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 12}
+profile 12 5 {(2, True): 94, (10, True): 10, (1, True): 335, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 16}
+profile 12 5 {(2, True): 94, (10, True): 10, (1, True): 335, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 20}
+profile 12 1 {(2, True): 94, (10, True): 10, (1, True): 343, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 20}
+profile 12 1 {(2, True): 94, (10, True): 10, (1, True): 347, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 20}
+profile 12 1 {(2, True): 94, (10, True): 10, (1, True): 355, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 20}
+profile 12 1 {(2, True): 94, (10, True): 10, (1, True): 363, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 20}
+profile 12 2 {(2, True): 102, (10, True): 10, (1, True): 363, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 20}
+profile 12 2 {(2, True): 110, (10, True): 10, (1, True): 363, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 20}
+profile 12 5 {(2, True): 110, (10, True): 10, (1, True): 363, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 28}
+profile 12 5 {(2, True): 110, (10, True): 10, (1, True): 363, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 36}
+profile 12 5 {(2, True): 110, (10, True): 10, (1, True): 363, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 44}
+profile 12 5 {(2, True): 110, (10, True): 10, (1, True): 363, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 52}
+profile 12 5 {(2, True): 110, (10, True): 10, (1, True): 363, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 60}
+profile 12 1 {(2, True): 110, (10, True): 10, (1, True): 379, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 60}
+profile 12 1 {(2, True): 110, (10, True): 10, (1, True): 387, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 60}
+profile 12 2 {(2, True): 114, (10, True): 10, (1, True): 387, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 60}
+profile 12 2 {(2, True): 118, (10, True): 10, (1, True): 387, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 60}
+profile 12 2 {(2, True): 122, (10, True): 10, (1, True): 387, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 60}
+profile 12 2 {(2, True): 126, (10, True): 10, (1, True): 387, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 60}
+profile 12 2 {(2, True): 130, (10, True): 10, (1, True): 387, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 60}
+profile 12 2 {(2, True): 134, (10, True): 10, (1, True): 387, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 60}
+profile 12 2 {(2, True): 138, (10, True): 10, (1, True): 387, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 60}
+profile 12 2 {(2, True): 142, (10, True): 10, (1, True): 387, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 60}
+profile 12 10 {(2, True): 142, (10, True): 14, (1, True): 387, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 60}
+profile 12 10 {(2, True): 142, (10, True): 18, (1, True): 387, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 60}
+profile 12 10 {(2, True): 142, (10, True): 22, (1, True): 387, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 60}
+profile 12 10 {(2, True): 142, (10, True): 26, (1, True): 387, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 60}
+profile 12 10 {(2, True): 142, (10, True): 30, (1, True): 387, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 60}
+profile 12 10 {(2, True): 142, (10, True): 34, (1, True): 387, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 60}
+profile 12 10 {(2, True): 142, (10, True): 38, (1, True): 387, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 60}
+profile 12 10 {(2, True): 142, (10, True): 42, (1, True): 387, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 60}
+profile 12 10 {(2, True): 142, (10, True): 46, (1, True): 387, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 60}
+profile 12 10 {(2, True): 142, (10, True): 50, (1, True): 387, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 60}
+profile 12 2 {(2, True): 150, (10, True): 50, (1, True): 387, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 60}
+profile 12 2 {(2, True): 158, (10, True): 50, (1, True): 387, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 60}
+profile 12 2 {(2, True): 162, (10, True): 50, (1, True): 387, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 60}
+profile 12 2 {(2, True): 166, (10, True): 50, (1, True): 387, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 60}
+profile 13 1 {(2, True): 166, (10, True): 50, (1, True): 388, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 60}
+profile 14 1 {(2, True): 166, (10, True): 50, (1, True): 389, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 60}
+profile 15 1 {(2, True): 166, (10, True): 50, (1, True): 390, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 60}
+profile 16 1 {(2, True): 166, (10, True): 50, (1, True): 391, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 60}
+profile 16 1 {(2, True): 166, (10, True): 50, (1, True): 392, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 60}
+profile 17 1 {(2, True): 166, (10, True): 50, (1, True): 393, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 60}
+profile 18 1 {(2, True): 166, (10, True): 50, (1, True): 394, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 60}
+profile 19 1 {(2, True): 166, (10, True): 50, (1, True): 395, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 60}
+profile 19 1 {(2, True): 166, (10, True): 50, (1, True): 396, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 60}
+profile 20 1 {(2, True): 166, (10, True): 50, (1, True): 397, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 60}
+profile 21 1 {(2, True): 166, (10, True): 50, (1, True): 398, (3, True): 72, (1, False): 1, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 60}
+open 22 ['22', 'mult8-m6-f1-coeff-13-cs1-replay.out', '9'] (16, 1) (2,) [((8,), 0), ((0,), 0), ((1,), 0), ((3,), 0), ((3,), 0), ((1,), 0), ((8,), 0), ((1,), 0)] ('half-next', 1, (7,))
+profile 22 1 {(2, True): 166, (10, True): 50, (1, True): 399, (3, True): 72, (1, False): 2, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 60}
+open 22 ['22', 'mult8-m6-f1-coeff-13-cs1-replay.out', '9'] (16, 1) (2,) [((3,), 0), ((0,), 0), ((1,), 0), ((3,), 0), ((3,), 0), ((1,), 0), ((8,), 0), ((1,), 0)] ('half-next', 1, (13,))
+profile 22 1 {(2, True): 166, (10, True): 50, (1, True): 400, (3, True): 72, (1, False): 3, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 60}
+profile 23 1 {(2, True): 166, (10, True): 50, (1, True): 401, (3, True): 72, (1, False): 3, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 60}
+profile 23 1 {(2, True): 166, (10, True): 50, (1, True): 402, (3, True): 72, (1, False): 3, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 60}
+profile 24 1 {(2, True): 166, (10, True): 50, (1, True): 403, (3, True): 72, (1, False): 3, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 60}
+profile 24 1 {(2, True): 166, (10, True): 50, (1, True): 404, (3, True): 72, (1, False): 3, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 60}
+profile 25 1 {(2, True): 166, (10, True): 50, (1, True): 405, (3, True): 72, (1, False): 3, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 60}
+profile 26 1 {(2, True): 166, (10, True): 50, (1, True): 406, (3, True): 72, (1, False): 3, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 60}
+profile 26 1 {(2, True): 166, (10, True): 50, (1, True): 407, (3, True): 72, (1, False): 3, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 60}
+profile 27 1 {(2, True): 166, (10, True): 50, (1, True): 408, (3, True): 72, (1, False): 3, (7, True): 112, (6, True): 120, 'impossible': 21, (5, True): 60}
+open 29 ['29', 'mult8-m6-f1-coeff-13-es0-0-replay.out', '1'] (8, 1) (12,) [((7,), 0), None, ((1,), 0), ((7,), 0), None, ((1,), 0), ((7,), 0), ((1,), 0)] engine
+profile 29 1 {(2, True): 166, (10, True): 50, (1, True): 408, (3, True): 72, (1, False): 4, (7, True): 112, (6, True): 120, 'impossible': 22, (5, True): 60}
+profile 30 1 {(2, True): 166, (10, True): 50, (1, True): 409, (3, True): 72, (1, False): 4, (7, True): 112, (6, True): 120, 'impossible': 22, (5, True): 60}
+profile 31 1 {(2, True): 166, (10, True): 50, (1, True): 410, (3, True): 72, (1, False): 4, (7, True): 112, (6, True): 120, 'impossible': 22, (5, True): 60}
+profile 31 1 {(2, True): 166, (10, True): 50, (1, True): 411, (3, True): 72, (1, False): 4, (7, True): 112, (6, True): 120, 'impossible': 22, (5, True): 60}
+profile 32 1 {(2, True): 166, (10, True): 50, (1, True): 412, (3, True): 72, (1, False): 4, (7, True): 112, (6, True): 120, 'impossible': 22, (5, True): 60}
+profile 33 1 {(2, True): 166, (10, True): 50, (1, True): 413, (3, True): 72, (1, False): 4, (7, True): 112, (6, True): 120, 'impossible': 22, (5, True): 60}
+open 35 ['35', 'mult8-m6-f1-coeff-13-es17-0-replay.out', '4'] (16, 1) (2,) [((3,), 0), None, None, None, ((17,), 0), ((1,), 0), None, ((1,), 0)] engine
+profile 35 1 {(2, True): 166, (10, True): 50, (1, True): 413, (3, True): 72, (1, False): 5, (7, True): 112, (6, True): 120, 'impossible': 23, (5, True): 60}
+profile 37 1 {(2, True): 166, (10, True): 50, (1, True): 414, (3, True): 72, (1, False): 5, (7, True): 112, (6, True): 120, 'impossible': 24, (5, True): 60}
+profile 38 1 {(2, True): 166, (10, True): 50, (1, True): 415, (3, True): 72, (1, False): 5, (7, True): 112, (6, True): 120, 'impossible': 24, (5, True): 60}
+profile 38 1 {(2, True): 166, (10, True): 50, (1, True): 416, (3, True): 72, (1, False): 5, (7, True): 112, (6, True): 120, 'impossible': 24, (5, True): 60}
+profile 39 1 {(2, True): 166, (10, True): 50, (1, True): 417, (3, True): 72, (1, False): 5, (7, True): 112, (6, True): 120, 'impossible': 24, (5, True): 60}
+profile 40 1 {(2, True): 166, (10, True): 50, (1, True): 418, (3, True): 72, (1, False): 5, (7, True): 112, (6, True): 120, 'impossible': 24, (5, True): 60}
+profile 41 1 {(2, True): 166, (10, True): 50, (1, True): 419, (3, True): 72, (1, False): 5, (7, True): 112, (6, True): 120, 'impossible': 24, (5, True): 60}
+profile 42 1 {(2, True): 166, (10, True): 50, (1, True): 420, (3, True): 72, (1, False): 5, (7, True): 112, (6, True): 120, 'impossible': 24, (5, True): 60}
+profile 43 1 {(2, True): 166, (10, True): 50, (1, True): 428, (3, True): 72, (1, False): 5, (7, True): 112, (6, True): 120, 'impossible': 24, (5, True): 60}
+profile 44 1 {(2, True): 166, (10, True): 50, (1, True): 432, (3, True): 72, (1, False): 5, (7, True): 112, (6, True): 120, 'impossible': 24, (5, True): 60}
+profile 45 2 {(2, True): 167, (10, True): 50, (1, True): 432, (3, True): 72, (1, False): 5, (7, True): 112, (6, True): 120, 'impossible': 24, (5, True): 60}
+profile 45 2 {(2, True): 168, (10, True): 50, (1, True): 432, (3, True): 72, (1, False): 5, (7, True): 112, (6, True): 120, 'impossible': 24, (5, True): 60}
+profile 46 1 {(2, True): 168, (10, True): 50, (1, True): 433, (3, True): 72, (1, False): 5, (7, True): 112, (6, True): 120, 'impossible': 24, (5, True): 60}
+profile 47 1 {(2, True): 168, (10, True): 50, (1, True): 434, (3, True): 72, (1, False): 5, (7, True): 112, (6, True): 120, 'impossible': 24, (5, True): 60}
+profile 48 1 {(2, True): 168, (10, True): 50, (1, True): 435, (3, True): 72, (1, False): 5, (7, True): 112, (6, True): 120, 'impossible': 24, (5, True): 60}
+profile 48 1 {(2, True): 168, (10, True): 50, (1, True): 436, (3, True): 72, (1, False): 5, (7, True): 112, (6, True): 120, 'impossible': 24, (5, True): 60}
+profile 49 1 {(2, True): 168, (10, True): 50, (1, True): 437, (3, True): 72, (1, False): 5, (7, True): 112, (6, True): 120, 'impossible': 24, (5, True): 60}
+profile 50 1 {(2, True): 168, (10, True): 50, (1, True): 438, (3, True): 72, (1, False): 5, (7, True): 112, (6, True): 120, 'impossible': 24, (5, True): 60}
+profile 51 1 {(2, True): 168, (10, True): 50, (1, True): 439, (3, True): 72, (1, False): 5, (7, True): 112, (6, True): 120, 'impossible': 24, (5, True): 60}
+profile 52 1 {(2, True): 168, (10, True): 50, (1, True): 440, (3, True): 72, (1, False): 5, (7, True): 112, (6, True): 120, 'impossible': 24, (5, True): 60}
+profile 53 1 {(2, True): 168, (10, True): 50, (1, True): 441, (3, True): 72, (1, False): 5, (7, True): 112, (6, True): 120, 'impossible': 24, (5, True): 60}
+profile 54 1 {(2, True): 168, (10, True): 50, (1, True): 442, (3, True): 72, (1, False): 5, (7, True): 112, (6, True): 120, 'impossible': 24, (5, True): 60}
+profile 55 1 {(2, True): 168, (10, True): 50, (1, True): 443, (3, True): 72, (1, False): 5, (7, True): 112, (6, True): 120, 'impossible': 24, (5, True): 60}
+profile 56 1 {(2, True): 168, (10, True): 50, (1, True): 444, (3, True): 72, (1, False): 5, (7, True): 112, (6, True): 120, 'impossible': 24, (5, True): 60}
+profile 57 1 {(2, True): 168, (10, True): 50, (1, True): 446, (3, True): 72, (1, False): 5, (7, True): 112, (6, True): 120, 'impossible': 24, (5, True): 60}
+profile 59 2 {(2, True): 169, (10, True): 50, (1, True): 446, (3, True): 72, (1, False): 5, (7, True): 112, (6, True): 120, 'impossible': 24, (5, True): 60}
+profile 60 1 {(2, True): 169, (10, True): 50, (1, True): 447, (3, True): 72, (1, False): 5, (7, True): 112, (6, True): 120, 'impossible': 24, (5, True): 60}
+profile 60 1 {(2, True): 169, (10, True): 50, (1, True): 448, (3, True): 72, (1, False): 5, (7, True): 112, (6, True): 120, 'impossible': 24, (5, True): 60}
+profile 60 1 {(2, True): 169, (10, True): 50, (1, True): 449, (3, True): 72, (1, False): 5, (7, True): 112, (6, True): 120, 'impossible': 24, (5, True): 60}
+profile 60 1 {(2, True): 169, (10, True): 50, (1, True): 450, (3, True): 72, (1, False): 5, (7, True): 112, (6, True): 120, 'impossible': 24, (5, True): 60}
+open 63 ['63', 'mult8-m6-f1-coeff-6-es0-0-replay.out', '6'] (10, 1) (13,) [((9,), 0), ((14,), 0), None, None, None, ((1,), 0), ((14,), 0), ((1,), 0)] engine
+profile 63 1 {(2, True): 169, (10, True): 50, (1, True): 450, (3, True): 72, (1, False): 6, (7, True): 112, (6, True): 120, 'impossible': 27, (5, True): 60}
+open 65 ['65', 'mult8-m6-f1-coeff-6-es0-0-replay.out', '12'] (8, 1) (12,) [((7,), 0), None, ((1,), 0), ((7,), 0), None, ((1,), 0), ((14,), 0), ((1,), 0)] engine
+profile 65 1 {(2, True): 169, (10, True): 50, (1, True): 450, (3, True): 72, (1, False): 7, (7, True): 112, (6, True): 120, 'impossible': 28, (5, True): 60}
+profile 66 6 {(2, True): 169, (10, True): 50, (1, True): 450, (3, True): 72, (1, False): 7, (7, True): 112, (6, True): 121, 'impossible': 28, (5, True): 60}
+profile 67 1 {(2, True): 169, (10, True): 50, (1, True): 451, (3, True): 72, (1, False): 7, (7, True): 112, (6, True): 121, 'impossible': 28, (5, True): 60}
+profile 68 1 {(2, True): 169, (10, True): 50, (1, True): 452, (3, True): 72, (1, False): 7, (7, True): 112, (6, True): 121, 'impossible': 28, (5, True): 60}
+profile 69 1 {(2, True): 169, (10, True): 50, (1, True): 453, (3, True): 72, (1, False): 7, (7, True): 112, (6, True): 121, 'impossible': 28, (5, True): 60}
+profile 69 1 {(2, True): 169, (10, True): 50, (1, True): 454, (3, True): 72, (1, False): 7, (7, True): 112, (6, True): 121, 'impossible': 28, (5, True): 60}
+profile 70 1 {(2, True): 169, (10, True): 50, (1, True): 455, (3, True): 72, (1, False): 7, (7, True): 112, (6, True): 121, 'impossible': 28, (5, True): 60}
+profile 70 1 {(2, True): 169, (10, True): 50, (1, True): 456, (3, True): 72, (1, False): 7, (7, True): 112, (6, True): 121, 'impossible': 28, (5, True): 60}
+profile 71 2 {(2, True): 170, (10, True): 50, (1, True): 456, (3, True): 72, (1, False): 7, (7, True): 112, (6, True): 121, 'impossible': 28, (5, True): 60}
+profile 72 2 {(2, True): 171, (10, True): 50, (1, True): 456, (3, True): 72, (1, False): 7, (7, True): 112, (6, True): 121, 'impossible': 28, (5, True): 60}
+profile 73 4 {(2, True): 171, (10, True): 50, (1, True): 456, (3, True): 72, (1, False): 7, (7, True): 112, (6, True): 121, 'impossible': 28, (5, True): 60, (4, True): 1}
+profile 74 1 {(2, True): 171, (10, True): 50, (1, True): 457, (3, True): 72, (1, False): 7, (7, True): 112, (6, True): 121, 'impossible': 28, (5, True): 60, (4, True): 1}
+profile 74 1 {(2, True): 171, (10, True): 50, (1, True): 458, (3, True): 72, (1, False): 7, (7, True): 112, (6, True): 121, 'impossible': 28, (5, True): 60, (4, True): 1}
+profile 75 1 {(2, True): 171, (10, True): 50, (1, True): 459, (3, True): 72, (1, False): 7, (7, True): 112, (6, True): 121, 'impossible': 28, (5, True): 60, (4, True): 1}
+profile 76 1 {(2, True): 171, (10, True): 50, (1, True): 460, (3, True): 72, (1, False): 7, (7, True): 112, (6, True): 121, 'impossible': 28, (5, True): 60, (4, True): 1}
+profile 76 1 {(2, True): 171, (10, True): 50, (1, True): 461, (3, True): 72, (1, False): 7, (7, True): 112, (6, True): 121, 'impossible': 28, (5, True): 60, (4, True): 1}
+profile 77 1 {(2, True): 171, (10, True): 50, (1, True): 462, (3, True): 72, (1, False): 7, (7, True): 112, (6, True): 121, 'impossible': 28, (5, True): 60, (4, True): 1}
+profile 77 1 {(2, True): 171, (10, True): 50, (1, True): 463, (3, True): 72, (1, False): 7, (7, True): 112, (6, True): 121, 'impossible': 28, (5, True): 60, (4, True): 1}
+profile 78 1 {(2, True): 171, (10, True): 50, (1, True): 464, (3, True): 72, (1, False): 7, (7, True): 112, (6, True): 121, 'impossible': 28, (5, True): 60, (4, True): 1}
+open 80 ['80', 'mult8-m6-f1-coeff-6-es4-0-replay.out', '5'] (17, 1) (11,) [((2,), 0), ((4,), 0), None, None, ((4,), 0), ((1,), 0), None, ((1,), 0)] engine
+profile 80 1 {(2, True): 171, (10, True): 50, (1, True): 464, (3, True): 72, (1, False): 8, (7, True): 112, (6, True): 121, 'impossible': 29, (5, True): 60, (4, True): 1}
+open 80 ['80', 'mult8-m6-f1-coeff-6-es4-0-replay.out', '5'] (17, 1) (11,) [((2,), 0), None, None, None, ((4,), 0), ((1,), 0), None, ((1,), 0)] engine
+profile 80 1 {(2, True): 171, (10, True): 50, (1, True): 464, (3, True): 72, (1, False): 9, (7, True): 112, (6, True): 121, 'impossible': 29, (5, True): 60, (4, True): 1}
+profile 81 1 {(2, True): 171, (10, True): 50, (1, True): 472, (3, True): 72, (1, False): 9, (7, True): 112, (6, True): 121, 'impossible': 29, (5, True): 60, (4, True): 1}
+profile 82 1 {(2, True): 171, (10, True): 50, (1, True): 473, (3, True): 72, (1, False): 9, (7, True): 112, (6, True): 121, 'impossible': 29, (5, True): 60, (4, True): 1}
+profile 83 1 {(2, True): 171, (10, True): 50, (1, True): 474, (3, True): 72, (1, False): 9, (7, True): 112, (6, True): 121, 'impossible': 29, (5, True): 60, (4, True): 1}
+profile 83 1 {(2, True): 171, (10, True): 50, (1, True): 475, (3, True): 72, (1, False): 9, (7, True): 112, (6, True): 121, 'impossible': 29, (5, True): 60, (4, True): 1}
+profile 84 1 {(2, True): 171, (10, True): 50, (1, True): 476, (3, True): 72, (1, False): 9, (7, True): 112, (6, True): 121, 'impossible': 29, (5, True): 60, (4, True): 1}
+profile 85 1 {(2, True): 171, (10, True): 50, (1, True): 477, (3, True): 72, (1, False): 9, (7, True): 112, (6, True): 121, 'impossible': 29, (5, True): 60, (4, True): 1}
+profile 86 1 {(2, True): 171, (10, True): 50, (1, True): 478, (3, True): 72, (1, False): 9, (7, True): 112, (6, True): 121, 'impossible': 29, (5, True): 60, (4, True): 1}
+profile 87 1 {(2, True): 171, (10, True): 50, (1, True): 480, (3, True): 72, (1, False): 9, (7, True): 112, (6, True): 121, 'impossible': 29, (5, True): 60, (4, True): 1}
+profile 88 1 {(2, True): 171, (10, True): 50, (1, True): 481, (3, True): 72, (1, False): 9, (7, True): 112, (6, True): 121, 'impossible': 29, (5, True): 60, (4, True): 1}
+profile 89 1 {(2, True): 171, (10, True): 50, (1, True): 482, (3, True): 72, (1, False): 9, (7, True): 112, (6, True): 121, 'impossible': 29, (5, True): 60, (4, True): 1}
