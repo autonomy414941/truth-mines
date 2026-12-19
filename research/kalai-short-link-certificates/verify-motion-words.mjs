@@ -6,6 +6,7 @@ const enumLengths = new Map();
 for (let length = 3; length <= 6; ++length) {
   const summary = new Map();
   const witness = new Map();
+  const simple = new Map();
   function extend(pairs, nextLabel, faces) {
     const last = pairs.at(-1);
     const initial = pairs[0];
@@ -38,9 +39,29 @@ for (let length = 3; length <= 6; ++length) {
     const shape = [nextLabel, Number(anchored), motion.size, Number(repeats)].join(',');
     summary.set(shape, (summary.get(shape) ?? 0) + 1);
     if (!witness.has(shape)) witness.set(shape, pairs.map(key));
+    const incidence = new Map();
+    for (const edge of motion) {
+      const [x, y] = edge.split(',').map(Number);
+      if (!incidence.has(x)) incidence.set(x, []);
+      if (!incidence.has(y)) incidence.set(y, []);
+      incidence.get(x).push(y);
+      incidence.get(y).push(x);
+    }
+    const visited = new Set();
+    function visit(x) {
+      if (visited.has(x)) return;
+      visited.add(x);
+      for (const y of incidence.get(x)) visit(y);
+    }
+    visit(incidence.keys().next().value);
+    if (visited.size === incidence.size && [...incidence.values()].every(row => row.length === 2)) {
+      simple.set(shape, (simple.get(shape) ?? 0) + 1);
+    }
   }
   extend([[0, 1]], 2, new Set());
   enumLengths.set(length, Object.fromEntries(summary));
+  if (length === 6) assert.deepEqual(Object.fromEntries(simple), {'6,0,4,0': 18, '7,1,6,0': 2});
+  console.log(JSON.stringify({length, simple: Object.fromEntries(simple)}));
   console.log(JSON.stringify({length, summary: Object.fromEntries(summary), witness: Object.fromEntries(witness)}));
 }
 assert.deepEqual(enumLengths.get(3), {});

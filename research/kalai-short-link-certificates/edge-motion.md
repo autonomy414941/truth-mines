@@ -357,3 +357,42 @@ five edges (therefore a 5-cycle). Six events still admit 4- or 6-edge
 nonzero motions and may repeat an image pair. This verifies the
 finite filter only, not realizability in a competitor or a solution
 in maximum degree four.
+
+### Degree four versus reverse girth six
+
+**Argument plus a finite checker, independent review pending.**
+If H has maximum degree four and H' has girth at least six
+(including a forest), the transports coincide. The earlier
+girth-only argument required girth at least seven in this case.
+
+Every tainted old partner edge must now have six events, with M(e)
+a simple 6-cycle (an even graph of at most six edges in H').
+The short-word checker retains only the six-leaf star shape when
+the motion is a simple 6-cycle. Six distinct old third vertices
+require three other partners at each endpoint with no common
+neighbor. As in the subcubic case this excludes any nonidentity
+even permutation, and every tainted partner edge lies in no
+partner triangle. Its three events at each endpoint use all
+other partner edges as tags. Two tainted edges at one endpoint
+would need the same triangle to be tagged both ways, so these
+tainted partner edges again form a matching.
+
+An active vertex outside that matching has only stable tags.
+Its moving graph in its spherical link has no edge between two
+partners (any such changed face moving the vertex would taint
+one of its incident partner edges). Choose a nonpartner vertex
+of that moving graph and follow the target image of the old
+marked corner around it. As in the first girth argument this is
+a nonempty closed trail with no repeated edges: its edges are
+the distinct stable images of the tags encountered. There are
+at most four. This contradicts reverse girth at least six.
+
+The independence proof applies word for word to the six-leaf
+motion: a cancellation yields precisely the same four old faces,
+a reverse tetrahedron boundary, disjoint fixed tag images and a
+common anchor outside both. It uses no upper bound of four on
+leaf count. Since every active vertex is matched, each tag on a
+matched endpoint occurs twice globally, once on either endpoint.
+Thus the sum of all M(e) would vanish, contrary to independence
+unless no partner edge is tainted. There are then no active
+vertices, as already shown.
