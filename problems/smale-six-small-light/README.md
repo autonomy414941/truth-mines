@@ -349,4 +349,7 @@ Nine-edge hinge closure (8cc50d7d6): 655 is excluded. For finite R, the limiting
 
 922 checkpoint (95c187999): at zero hub length, the extra two-body chain has no pole above 1/d. Its free endpoint is Q=(k*d+O(d^2),O(d^2)) with the signed three-body hub conditions k^2=m_Q/M_B and (k-1)^2=m_Q/M_A; the attached endpoint cannot collide with the opposite hub. Its possible 1/d coefficient and opposite distance limit are forced by its two fixed bar lengths. This is necessary, not an exclusion. Still 17/21 nine-edge types excluded, with 693,700,922,1880 open. Exact graph inventory and selected Lean algebra are separate from the author analytic proof.
 
+
+922 residual reduction (bc0981470): author proofs exclude equal appendage lengths, equal-phase common satellites at infinity, and the equal-radii opposite-sheet pair. The sole remaining 922 regime has unequal appendage lengths, common satellite radii swapped with exact midpoint symmetry, all three poles in the same column at the zero hub place, and both appendage coordinates O(d) at infinity. The mixed-phase limiting equations in that mirrored regime are not yet contradicted. Nine-edge total remains 17 of 21 types excluded; other open types 693,700,1880. No independent review.
+
 Status: open
