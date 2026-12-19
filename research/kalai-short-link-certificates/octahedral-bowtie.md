@@ -121,3 +121,26 @@ synchronized recursive reduction without an assumption on
 target homology or on either entire boundary being premarked.
 The source homology assumption of downstream peeling is
 preserved because the operation replaces one ball by a ball.
+
+## Sharp local obstruction for four-tet replacement
+
+The four-tet octahedral fills likewise have no interior vertices,
+and exact enumeration gives precisely the three axial fills.
+Enumerate the four binary leaf-port swaps (two per arm).
+For each of the 256 ordered pairs of assignments, form the
+port-labeled cap graph, including its four internal edges.
+The check gives:
+
+* Axis ab agrees exactly when neither q-arm bit differs.
+* Axis cd agrees exactly when neither p-arm bit differs.
+* Axis pq agrees exactly when all four bits agree.
+* Distinct axes never yield the same port-labeled cap graph.
+
+This can also be read directly from the port pairs: ab retains
+pairs within the two p leaves, cd within the two q leaves, and
+pq always crosses arms. If both arms differ, no possible
+four-tet cap works under the existing port marking, even when
+all diagonals are allowed by the retained side. This is only a
+local obstruction: it neither realizes the two assignments in
+global marked competitors nor rules out a cap-and-exterior move
+using more than these five tetrahedra.
