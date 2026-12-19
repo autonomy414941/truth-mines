@@ -645,3 +645,10 @@ Parked; no PR. Larger split supports have explicit compatible local survivors; s
 **Argument and exact local enumeration, not Lean or independent review.** In the smaller split supports, the remaining central-fixed, right-secondary reverse-four-run case also closes when the shifted right column is constant. The two possible boundary columns force two opposite rank-two ray pairs, yet the four-map stable-cap check is empty. If the secondary direction persists at the last shifted middle B exponent, the high and low exits differ and this argument no longer applies.
 
 Parked; no PR. The original DFA and the remaining two-run, shorter-delay, and larger-support cases are unchanged.
+
+
+## The exact reverse-four-run obstruction is removed at d+2
+
+**Argument and exact local enumeration, not Lean or independent review.** The two stabilized rays, their shifted binary margins and the centered rank charge exclude every exact reverse-four-run minimum at mu>d+2, without state geometry. A persistent secondary coefficient actually makes the relevant exit collapse. In the central-flex case an exact shift relation makes the centered determinant zero, contradicting the only compatible nontrivial margin profile. The three-run case also closes unless its singleton flexible endpoint yields a two-run minimum.
+
+**Scope correction:** the earlier state-support B-injectivity argument requires Pb=Pc (automatic for the exact fixed-last-A words it was applied to), or independent injectivity. It is not automatic for arbitrary shorter delays. Parked; no PR. The remaining two-run and shorter-delay branches, and the general DFA bound, are not established.
