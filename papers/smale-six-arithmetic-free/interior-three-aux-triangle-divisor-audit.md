@@ -397,14 +397,14 @@ from just the two exterior fixed rows is claimed.
 One concrete next route is the first core
 mass-gradient and force variation about the
 detector, summing the A/E and O/p/q classes in
-z and using the exact centre equations. The
-relative ordinary-triangle correction at order
-gamma-s competes with the E--A z-force at
-s-delta=2*gamma-2*s when s=gamma/3; and the
-absolute w offset variation at relative order
-delta-b_0=3*s meets that correction when
-s=gamma/4. These orders should not be omitted
-when setting up that linearized computation.
+z and using the exact centre equations. The E--A z-force has order s+delta, not s-delta,
+because it divides the weight by the w difference.
+At the critical s=gamma/4 this force is regular and
+does not enter the exclusive internal triangle forces
+at relative order gamma-s. The absolute w offset
+variation at relative order delta-b_0=3*s does meet
+the ordinary potential correction there. These are
+the orders used in the next section.
 This is a blocker in a concrete surviving
 necessary model, not an assertion that every
 maximal weak exterior support has this form.
@@ -578,3 +578,137 @@ full exclusion must address the subsequent
 core correction terms (or use the global
 curve differently); the generic divisor
 is not yet closed.
+
+## Closing the coefficient resonance at s=gamma/4
+
+Keep the surviving type (I), with p the selected exterior
+label, q the other, P=m_p, and s=gamma/4. Put h=gamma-s;
+here h=3*s and delta=-2*gamma+h. In degree bookkeeping,
+the pole order of U/w is weight pole order **plus** the
+valuation of w. Thus the E--A and p--O z forces at this
+resonance have degree s+delta=-gamma and are regular.
+They do not enter the leading or first corrected
+exclusive triangle z-force rows.
+
+Use the rotation gauge and a change of local parameter
+(after finite ramification if necessary) to set the
+actual z_A=x*t^gamma and w_A=t^(-2*gamma) identically.
+There is no loss of freedom here: their product has
+order -gamma, so choose the parameter from their product
+and then set the coordinate ratio by rotation. The
+leading far ratio is x=b/S and let y=1-x. The three
+ordinary labels have w differences of depth gamma,
+so their absolute w expansions through relative order
+h from -2*gamma agree with w_A. The E and p absolute
+w offsets first enter at relative h and have the
+same coefficient u because they align at delta.
+The other exterior label q has absolute w depth
+-2*gamma and a different nonzero leading site; its
+auxiliary is lower and hence its z depth exceeds
+alpha=2*gamma-s=gamma+h.
+
+Let Z be the nonzero coefficient of z_O at alpha,
+C_1 the coefficient of z_B there, and D_1 the
+coefficient of z_E-z_A there. The earlier leading
+w-force ratios give z_p coefficient 2*Z/3 and
+L=e*D_1, where L is the internal E-A weak weight.
+The separation to q is not an amplified p force
+here: their z difference has depth alpha and the
+mutual weight is lower. The same check applies
+in E's w force, where both exterior z denominators
+are at depth gamma. Summing the centre equation in
+z shows that z_B has no intermediate terms between
+gamma and alpha, because O,p,E-A first appear at
+alpha and q is deeper. Thus the scaled triangle
+z positions are (0,x,-y) with first corrections
+(Z,0,C_1) at relative order h.
+
+Through that order the internal exclusive
+triangle z forces are source-free. In fact all
+nontriangle terms have lower pole order than
+gamma+s: the E and p w denominators have depth
+delta, the q w denominator has depth -2*gamma,
+and all corresponding ordinary weights are at
+most s (the E-to-B/O weights are lower because
+their z depth is gamma). By the triangle z
+forces, its directed w differences are
+proportional to its residues to this precision;
+their sum gives the residue sum zero, and the
+metric cubes give inverse proportional changes
+of each weight cube to its directed z difference.
+The base residues on OA,AB,BO are
+(-theta*U,U,-(1-theta)*U). Writing lambda for
+the contribution of the common scale to the
+relative residue correction, the three relative
+changes at h are
+
+    lambda+Z/(3*x), lambda+C_1/3,
+    lambda-(Z-C_1)/(3*y).
+
+The residue sum then gives
+(x-theta)*(Z/x-C_1)=0. Generically x!=theta,
+so C_1=Z/x, and all three corrections have the
+same scalar mu=lambda+Z/(3*x). There are no
+earlier relative shape corrections: the ratio
+equations already show the intermediate terms
+in the residue ratios are zero. A common scalar
+intermediate correction is zero too, since the
+normal line has nonzero E component, while E's
+gradient has no intermediate term between the
+leading and weak orders (its first changes are
+its aux correction and the E-A weight at s).
+Thus products of earlier corrections are absent
+in these coefficient equations.
+
+Normalize the leading log-normal entries as
+actual coefficients N_i (including the leading
+weight scale U). They are
+
+    N_O=-U,             N_A=(1-theta)*U+a*x/2,
+    N_B=theta*U-b*y/2,  N_E=e*x/2,
+    b*y=U*(x-theta).
+
+At order s the new normal coefficient must be
+nu*N, since the whole gradient vector on the
+physical curve lies on one affine line. Put
+sigma=nu-mu. The exterior p--O weight is
+-P*Z/3; the O aux correction is o*Z/2.
+The four core coefficient equations give
+
+    sigma*N_O=(o/2-P/3)*Z,
+    L=sigma*(1-theta)*U+nu*a*x/2,
+    nu*b*y/2=sigma*theta*U-b*Z/(2*x),
+    nu*e*x/2=3*L/2+e*x*u/2.
+
+Here the A aux correction is zero by the gauge,
+the B aux correction is b*Z/(2*x), and the E
+aux correction is e*(D_1+x*u)/2 with e*D_1=L
+from the E w force. The E+p summed z force
+at this order gives L-P*Z/3=e*x*u.
+Consequently 4*L=e*x*nu+P*Z/3. Eliminating
+nu,sigma,L and dividing by Z!=0 now yields
+
+    K*(P/3-o/2)-(2*a-e)/y=P/3,
+    K=4*(1-theta)+2*(2*a-e)*x*theta/(b*y)
+      =4-6*e*theta/(a+e).
+
+This cannot be an identity in the independent
+exterior mass P, since K is not identically
+one on the detector locus (e tending to zero
+gives K tending to four). This finishes the
+last surviving two-edge weak support.
+
+Thus the strongest-partner classification and
+the exhaustive secondary exterior test together
+give a generic divisor-exclusion candidate for
+the O3+A3 detector: any external distance zero
+would be at a positive strongest pole of this
+same model, which has just been ruled out.
+Two exterior distance anchors then make the
+physical fibre finite as in the earlier detector
+arguments. This is author-checked; in particular
+the exact depth-tree test does not constitute an
+independent formal verification of the geometric
+reduction or this coefficient expansion. Other
+mixed detectors and smaller-dimensional positive
+exception sets are not addressed.
