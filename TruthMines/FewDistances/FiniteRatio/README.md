@@ -1,23 +1,27 @@
-# A 26-point bound for the six-class branch in dimension three
+# A 30-point bound for two-distance sets in dimension three
 
 The headline Lean theorem is
-`TruthMines.FewDistances.FiniteRatio.SWSixFiniteFM.six_class_finset_le_twenty_six`.
-In a real three-dimensional normed space, let a finite set have two
-positive distances `short` and `long`, with `long > 2 * short`.
-If it has exactly six short-distance equivalence classes, then it
-has at most 26 points. The formal statement uses a surjective labeling
-of the finite set by six labels, and requires the same-label and
-different-label distances to be precisely the two stated distances.
-It does not assume bounds on the class sizes or impose a condition
-on the unit ball.
+`TruthMines.FewDistances.FiniteRatio.SWSixFiniteFM.two_distance_finset_ratio_above_two_le_thirty`.
+In any real three-dimensional normed space, a finite set whose distinct
+points have only the two positive distances `short` and `long`, with
+`long > 2 * short`, has at most 30 points. There is no restriction on the
+unit ball. For ratios at most two, Swanepoel's classical volume argument
+already gives at most 27 (Lemma 3 of the original paper). Together these
+give an upper bound of 30 without any ratio restriction. The Lean
+statement here covers the new ratio-above-two range, not the classical
+volume argument.
 
-This is a case of [Swanepoel's conjecture, Conjecture 1](https://arxiv.org/abs/0712.0953).
+The new geometric branch result is `six_class_finset_le_twenty_six`:
+if there are exactly six short-distance classes in this range, there are
+at most 26 points. It uses a surjective labeling of the finite set by six
+labels and requires the corresponding actual pair distances.
+
+This advances [Swanepoel's conjecture, Conjecture 1](https://arxiv.org/abs/0712.0953).
 It removes six short-distance classes as a possible source of a 27-point
 equality configuration or a larger counterexample in the intermediate
-distance-ratio range. The five-class case in that range remains open;
-this is not a solution of the all-ratio conjecture. The uniform
-large-ratio 25-point theorem in the parent package remains stronger
-in its range.
+range. Only five classes remain there; the full 27-point bound and
+equality condition are not proved. The uniform large-ratio 25-point
+theorem in the parent package remains stronger in its own range.
 
 ## Closest work
 
@@ -67,5 +71,10 @@ all 431 nonempty activity and orientation choices.
 cases and the finite-set statement. No unverified side calculation
 enters the theorem.
 
+The general assembly retains the earlier cases and now uses the finite
+six-class bound; the five-class branch contributes at most five times
+six points. The existing large-ratio assembly lemma retains its original
+statement as a specialization.
+
 Build `TruthMines.FewDistances.FiniteRatio.Assembly` and run the
-standard compiled axiom audit on the four Lean modules.
+standard compiled axiom audit.
