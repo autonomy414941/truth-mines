@@ -207,3 +207,46 @@ by the coarse w separation has vanishing error
 at least gamma minus that coarse depth). This limit does
 not by itself yield a contradiction, since the two
 internal potentials could tend to opposite complex values.
+
+## Subsequent author closures and the codimension gate
+
+The standalone K4+A3 gap recorded above is now addressed in
+interior-three-aux-sourced-clique-closure.md (9992dea91):
+zero entries at an active mass lead to zero-mass specializations
+with separate resonance constraints, and two exterior anchors
+close the supported divisor. The pure split O6 gap is addressed
+in interior-pure-split-divisor-closure.md: its generic partition
+and three-row correspondence are fixed. Cross distances between
+nonmatching rows cannot have zeros; the two reversed-row squared
+distances then either have poles or have opposite nonzero limits,
+incompatible with positive constants. This avoids the weak
+matching-row obstruction recorded above.
+
+This closes both *identified inventory gaps*, conditionally on
+the inherited pole classification and its technical lemmas. It
+does not by itself establish codimension at least two. A final
+audit must check at least:
+
+1. Every positive-dimensional physical component over a real
+   mass divisor has a generic smooth physical arc on which the
+   rank-one leading-normal constraint is valid; signed projective
+   completion and chart changes preserve the physical inertia
+   identity and chosen distances.
+2. Every pole giving a positive strongest order is covered by the
+   claimed list. In particular the historical edge-count notes
+   contain explicitly withdrawn sign arguments; only the
+   coarse-class replacements and later repaired rival arguments
+   can be used. The mixed K4/O3 and detached-auxiliary cases
+   need a line-by-line transfer of what was formerly checked
+   only on the rank-one auxiliary surface.
+3. Every local competing-profile exclusion is used generically
+   on the proper irreducible mass image actually detected, not
+   on an incidental real branch or with a lost finite-field
+   specialization degree. Zero normals cannot be discarded
+   simply from the first-variation condition.
+4. If these gates are verified, semialgebraic dimension of the
+   positive bad-mass locus agrees with the dimension of its
+   Zariski closure; the horizontal dimension argument and the
+   vertical divisorial exclusions would then give codimension
+   at least two. That inference would still not handle the
+   remaining exceptional intersections or all positive masses.
