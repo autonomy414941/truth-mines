@@ -1465,3 +1465,100 @@ curve may still have nonhomogeneous depths or mixed
 contact columns at such poles; neither the full
 triangle mass divisor nor the full Smale problem is
 settled by this result.
+
+## Mixed contact columns: the 2+1 unequal-depth case
+
+Assume all exterior labels resolve one of the two T coordinate
+columns, with two exterior labels p,q resolving z, and the
+third h resolving w. Thus the z centroid differences of
+p,q have primary depth at least a and their w differences have
+depths c_p,c_q<b. The z difference of h from the centroid
+has depth d<a and its w difference has depth at least b.
+Take an exterior positive maximum ordinary order s. Every
+auxiliary at an exterior label has order at most s by its
+fixed A equation.
+
+Any p-h or q-h edge is strictly weaker than an edge from
+either endpoint to T: its depth pair is respectively
+(d,c_p) or (d,c_q), whereas all p-T edges have z depth
+at least a and all h-T edges have w depth at least b.
+Consequently mixed edges do not attain s. Moreover at the
+singleton h, their coordinate depths in either column are
+no greater than the corresponding depths of any h-T edge,
+so no mixed force can enter at the leading scale of a
+selected h-T edge. In the coarse z column the whole
+remaining five-label set is deeper than d relative to h.
+Centre of mass gives the leading ratio
+z_h/(z_h-z_C)=(M-m_h)/M. If h has an auxiliary of order s,
+its fixed A equation forces a nonzero leading sum of T
+weights, and its w-force (dividing by the common leading
+z difference) would require z_h/(z_h-z_C)=-2. This is
+impossible for positive masses and is not an identity on
+their function field. If there is no maximal auxiliary at
+h but a selected T edge, a match at one T site in the
+resolved column leaves a unique maximal ordinary term,
+contrary to A_h constancy. A distinct site instead gives
+the isolated signed potential and derivative equations
+V=V'=0: the force right side in the resolved column
+has strictly higher order, since the corresponding
+coarse coordinate has depth d and s=(d+b)/2>0. Use the
+one-column quartic test, with z and w interchanged. Thus
+h has no maximal ordinary or auxiliary edge.
+
+Now suppose c_p<c_q, so p is the uniquely shallow exterior
+label in w. Centre of mass shows that both w_C and w_h
+have depth c_p with a nonzero leading coefficient (at
+this scale q,h and T are coincident and distinct from p).
+Similarly the uniquely shallow z label h gives z_C depth
+d and all absolute z depths at least d. In the expression
+
+    I = sum_i m_i (z_i-z_C) w_i
+
+the h summand has order exactly d+c_p and all remaining
+summands have order at least a+c_p>d+c_p.
+Since I is a nonzero constant, d+c_p>=0.
+Thus both exterior auxiliary terms at p,q are regular,
+a+c_p>0, and the ordinary maximum must occur among the
+p/q-to-T and p-q edges.
+
+If p-q is maximal, the fixed gradients force each p and q
+to have a maximal T edge as well. For p the resolved z site
+cannot be distinct from the T sites, since its offsite
+order (a+c_p)/2 is strictly below the baseline
+(a+c_q)/2 of every q-T edge. Therefore p has a unique
+maximal T neighbour i, at z depth 2*s-c_p>a. The
+p-q edge has that same z depth because its w depth is
+c_p. Hence the q-i z depth is at least 2*s-c_p.
+But i is q's only possible maximal T neighbour (the other
+q-T z depths are a), and the z depth required at
+maximality is 2*s-c_q<2*s-c_p. Contradiction.
+
+If p-q is not maximal, p has no maximal edge: it would
+have to match a T site by the same baseline comparison,
+and its sole maximal edge could not cancel in A_p. Thus
+q must have a maximal T edge, and it must be distinct
+from all three T sites, since a unique highest edge
+cannot cancel in A_q. In particular s=(a+c_q)/2>0.
+If p and q have the same z site then both are offsite,
+and their mutual z depth alpha>a. At p the p-q term of
+the w-force is strictly stronger than every T term
+(which has z depth a and w depth c_p) and the mixed
+term (depths d,c_p). It is also stronger than the
+right side m_p w_p, since alpha+c_p>a+c_p>0.
+This contradiction shows the p-q z depth is a.
+At q the p-q edge therefore cannot enter the leading
+w force, since it has strictly lower ordinary order and
+the same z depth as the three T terms. Nor can it
+enter the leading z force, because its w depth is
+smaller than c_q. The mixed edge is also lower in both
+comparisons. The q w-force right side has strictly
+higher valuation because a+c_p>0 and v_0(w_q)=c_p.
+The fixed A and leading force now give the same isolated
+V=V' test, again impossible at generic T masses.
+
+This excludes the 2+1 mixed-contact case when the two labels
+resolving the same column have distinct coarse depths.
+When those depths coincide, the moment argument does not
+force all auxiliary weights to be regular; a separate
+analysis of their leading terms is needed. This section
+does not cover an exterior label separated in both columns.
