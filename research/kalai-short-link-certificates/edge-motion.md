@@ -396,3 +396,56 @@ matched endpoint occurs twice globally, once on either endpoint.
 Thus the sum of all M(e) would vanish, contrary to independence
 unless no partner edge is tainted. There are then no active
 vertices, as already shown.
+
+## Even simple motions and a general girth bound
+
+The preceding degree-four/high-girth argument in fact needs no
+enumeration. Track the two elements of P as distinctly named tokens.
+At each event the shared pivot is the token that stays, and the
+other token moves along the motion edge. Use token order (first
+token, second token) as the reference orientation on each current
+P. At each transition the pivot keeps its index; by the direction
+constraint the signs on the two successively oriented pair edges
+are opposite. Consequently the final order is the initial order
+for an even event count, and its reversal for an odd event count:
+the first and last underlying pair carry the same edge orientation,
+while the reference sign has been multiplied by (-1) per event.
+
+Suppose M is a simple cycle and each event uses one of its edges
+exactly once. The moves orient its edges cyclically: net occupancy
+is zero at every vertex, so each vertex receives and emits one move.
+If a token starts off that cycle it remains fixed, giving a
+constant anchor. Otherwise both tokens move along the oriented
+cycle, and they cannot pass one another. Number its vertices in
+that direction modulo m. Lift the positions with initial difference
+strictly between 0 and m and increase the moving position by 1
+at each event. Their difference remains in (0,m), since equality
+or a difference of m would give a collision. If the final named
+positions matched the initial ones modulo m, each lift would
+increase by a multiple of m. The sum of increases is exactly m,
+so one would increase by m and the other by zero, contradicting
+the difference bound. Hence in this case the two named positions
+are exchanged. In particular, when m is even only the fixed-anchor
+case is possible; when m is odd only the two-moving-tokens case
+is possible. This is a hand argument, with the finite enumeration
+above still useful for motions with canceled edges or shorter cycle
+components.
+
+**General girth consequence.** Let d be at least three. If H has
+maximum degree at most d and H' has girth at least 2d-2, then
+the transports agree. For any tainted partner edge, nonzero M
+and the event upper bound force 2d-2 events and M a simple cycle
+of this length. By the even simple-motion argument it has a
+constant anchor. Distinct third vertices force exactly d-1 other
+partners at each of the two endpoints and no common neighbor.
+As in the degree-four argument, all differences are swaps,
+tainted partner edges form a matching, active vertices outside
+that matching yield a reverse closed trail of distinct tags of
+length at most d (less than 2d-2), and the independent M(e)
+vectors would sum to zero if the matching were nonempty. Those
+arguments require no special value of d: saturating d-1 wedges
+at an endpoint gives the matching, and the independence proof
+uses just the fixed anchor and the reverse four-face boundary
+from a cancellation. No restriction on the number of vertices
+of the original sphere is used. This does not handle reverse
+girth 2d-3 or lower, where odd nonanchored motions may occur.
