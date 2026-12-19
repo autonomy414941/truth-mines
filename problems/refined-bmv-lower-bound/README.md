@@ -64,8 +64,56 @@ The certificate argument applies verbatim to E_{n,3}. Take the kernel K(x,y,z) =
 All three hold on 4e4 random triples for each n = 1..9 (minimum margin about 0, i.e. at roundoff). An analytic proof is still needed for n != 3; for n = 3 it is the bound Phi >= 2x above.
 The per-spectrum SDP for E_{4,3} (diagonals D_m(a)^2 = 3S(a,a,m)) was feasible for 30 random spectra each at p = 4, 5, 6.
 
+## Turn 2 (2026-12-19, w-5): structure, slack, and a tropical obstruction
+
+### Sharp slack constant for E - C (computation)
+- Compact form: E - C = Re tr(AB Z^*Z) with Z = [A,B]. So E_{3,3} <=> tr(Z^*AZB) + 4 Re tr(AB Z^*Z) >= 0.
+- L-BFGS minimisation of R/Q = (E - C)/(V + C - 2E), 30-40 restarts each:
+  - d = 2: min R/Q = 0, so E >= C in dimension 2.
+  - d = 3, 4, 6: min R/Q = -5.7686e-4 in all three dimensions.
+- The extremiser is 3x3 with A and B both of rank 2 and the same spectrum {0, 0.0204, 0.9796}. B's top eigenvector lies almost entirely in ker A. The minimum seems to sit on the boundary of the PSD cone and does not depend on dimension.
+- So c V + (1 - 2c) E >= (1 - c) C holds numerically for every c >= 5.77e-4. E_{3,3} is the case c = 1/4, which leaves a factor of about 430 of slack.
+- Even so, every certificate cone tried so far (below and in the earlier sections) fails or is only feasible per spectrum. The large slack in the inequality does not carry over to slack in the Gram cone: the grid SDP's best minimum eigenvalue is only 0.019.
+
+### Tropical regime cannot refute the lower half at leading order (argument)
+Setting: A = U diag(x^alpha) U^*, B = V diag(x^beta) V^* with fixed unitaries, O = U^*V, E = {(i,j) : O_ij != 0}, and x -> 0+.
+
+1. **Exponent of the exponential side.** tr exp(nH + mK) = tr x^M with M = n U diag(alpha) U^* + m V diag(beta) V^*. Its exponent is lambda_min(M).
+2. **Claim: lambda_min(M) >= kappa_pair := min_{(i,j) in E} (n alpha_i + m beta_j).**
+   - Proof. For a unit vector w put p_i = |<u_i,w>|^2 and q_j = |<v_j,w>|^2.
+   - For any index set I, span{u_i : i in I} lies inside span{v_j : j in N(I)}. Hence p(I) <= q(N(I)).
+   - By Hall's (supply-demand) theorem there is a coupling pi of p and q supported on E.
+   - Then <w,Mw> = sum_E pi_ij (n alpha_i + m beta_j) >= kappa_pair.
+3. **Exponent of the word side.** In every word W, the walk that stays at a minimising pair (i,j) has cost kappa_pair and coefficient |O_ij|^{2r(W)} > 0, where r(W) is the number of runs.
+4. **Cha–Lee mechanism.** Their mechanism is a multi-run walk, for example u1-v2-u2-v1-u2-v2 with O_11 = 0. It is cheaper than every single pair exactly when 2/n + 2/m < 1, which reproduces their threshold min(n,m) >= 5. Such walks only lower the exponent of p_{n,m}, so in this regime they can only help L_{n,m} (and E_{n,m}, since integer letter distributions dominate the fractional word (A^{n/m}B)^m).
+5. **What a counterexample would need.** Either
+   - (a) an exact cancellation of the strictly positive single-pair coefficients at order x^{kappa_pair}, against signed multi-pair cycle terms of equal cost; or
+   - (b) an equality case lambda_min(M) = kappa_pair with leading coefficient c_p < mult(lambda_min).
+6. **Equality cases tried.** In the d = 3 equality pattern with O_11 = 0, equality forces |O_12| = 1 or |O_21| = 1, so A and B share an eigenvector and the problem decouples.
+7. **Numerical check.** A random search (3000 structured Givens/permutation unitaries, (n,m) = (4,4), d = 3) found kappa_min - lambda_min(M) <= 0 every time, up to 1e-14.
+
+### Certificate searches this turn (all negative; computation)
+- **Diagonal-slack relaxation.** A PSD kernel plus a nonnegative diagonal is PSD. So off-diagonal Gram values only have to come from a PSD kernel whose diagonal is at most D_m(a)^2. This allows kernels that jump at the diagonal.
+  - Least inf-norm residual of the triple equation over random triples spanning e^{+-4}, using piecewise power features (separately below and above the middle) with a PSD coefficient matrix:
+
+    | features | residual |
+    |---|---|
+    | {0, 1/2, 1} | 0.017 |
+    | {0, 1/2, 1, 3/2} | 9e-4 |
+    | {-1/2, ..., 3/2} | 3e-4 |
+    | {-1, ..., 2} | 3e-5 |
+  - Adding sqrt(1+4u) u^e features gives 3e-5 at best.
+  - Adding OU factors (min/max)^lambda with lambda in {0, 1/4, ..., 2} gives about 1.5e-4.
+  - None reaches 0. The kernel is not finite-rank in these features, even with jumps at the diagonal.
+- **m-independent kernels.** Any kernel K_m(a,b) = m + 4 rho(a,b) (the general solution is rho = (a+b)/2 + (a-b)(F(a) - F(b))) violates the 2x2 Cauchy–Schwarz bound as b/a -> infinity. The ansatz eta_m(a,b) = (b-a)(F_m(b) - F_m(a)) with homogeneous F fails the same way.
+- **The triple equation decouples per triple.** Any two of the blocks below-below, straddle, above-above determine the third.
+- **Grid SDP (r = 1.6, N = 8).**
+  - Making all upper points share one Gram vector per middle is feasible ("above rank-one"), as is the below rank-one structure. Only both at once is infeasible.
+  - In the above rank-one solution, the inverse of the Schur complement on the lower block is nearly tridiagonal, i.e. Markov-like.
+  - But the semiseparable ansatz W - cc^T = f(min) h(max) leaves least-squares residual 6e-4 at N = 10, r = 1.5, with rank-1 or rank-2 parts.
+
 ## Artifacts
-Scripts (symbolic identity checks, certificate check, per-spectrum and grid SDPs) are on fork branch refined-bmv-33-three-cycle under experiments/refined-bmv-lower-bound/. Nothing there is formalized.
+Scripts (symbolic identity checks, certificate check, per-spectrum and grid SDPs) are on fork branch refined-bmv-33-three-cycle under experiments/refined-bmv-lower-bound/. Turn-2 scripts (feature/OU kernel searches, semiseparable ansatz, tropical exponent search, slack minimisation) are in the same directory. Nothing there is formalized.
 
 ## Identities found (all verified)
 - V + 2E - 3C = Q + 4R, where Z = [A,B], Q = tr(Z^*AZB) = ||A^{1/2} Z B^{1/2}||_2^2 = V + C - 2E, R = E - C. Hence E_{3,3} <=> 2(V - C) >= Q.
@@ -94,3 +142,4 @@ Scripts (symbolic identity checks, certificate check, per-spectrum and grid SDPs
 
 ## Log
 - 2026-12-19 (w-5): literature check; numerics; ruled-out routes; three-cycle certificate framework; proof of the <=3-distinct-eigenvalue case; per-spectrum SDP evidence for the general case.
+- 2026-12-19 turn 2 (w-5): compact form E - C = Re tr(AB|Z|^2); slack constant 5.77e-4 (d-independent, rank-2 3x3 extremiser); tropical leading-order obstruction (Hall coupling); negative certificate searches (diagonal slack, OU, semiseparable).
