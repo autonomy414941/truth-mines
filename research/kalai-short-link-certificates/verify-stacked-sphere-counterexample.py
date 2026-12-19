@@ -157,6 +157,7 @@ for j, triple in enumerate(CONTRACTIONS, start=30):
 assert len(G) == 4 and all(len(a) == 3 for a in G.values())
 
 M = P.copy()
+ring_bounds = []
 new = 14
 for v in [5, 3, 11]:
     E = [K(u for u in f if u != v) for f in boundary(M) if v in f]
@@ -166,7 +167,9 @@ for v in [5, 3, 11]:
     b = set(g) - a
     assert b and component(g, min(b)) == b
     for part in [a,b]:
+        first = len(M) - 30
         M.extend(K((v,new,*e)) for e in E if set(e) <= part)
+        ring_bounds.append((first, len(M) - 30, new))
         new += 1
 assert len(M) == 55
 B = boundary(M)
@@ -221,3 +224,27 @@ od = {i:{j for j,g in enumerate(ob) if i != j and len(set(f) & set(g)) == 2}
 assert len(ob) == 30 and all(len(a) == 3 for a in od.values())
 assert (count_triangles(dual(P)), count_triangles(od)) == (7,3)
 print("fixed exterior corner maps forbid replacement by a genuine stacked star (7 versus 3 boundary-dual triangles)")
+
+# Starting at the 30 cone tetrahedra, all six surrounding rings can be
+# recovered in reverse order from already-known free faces.
+for s,e,u in reversed(ring_bounds):
+    H = range(s,e)
+    D = vertex_link(O[e:],u)
+    mult = Counter(f for t in D for f in combinations(t,2))
+    rim = {f for f,n in mult.items() if n == 1}
+    assert len(rim) == e-s
+    assert len(component(graph(rim), min(graph(rim)))) == len(rim)
+    assert all(len(a) == 2 for a in graph(rim).values())
+    verify_2sphere(D + [K((*f,100)) for f in rim])
+    exposed = []
+    for i in H:
+        assert len(out_dual[i] & set(H)) == 2
+        anchors = out_dual[i] & set(range(e,len(O)))
+        assert len(anchors) == 1
+        j, = anchors
+        assert len(out_dual[j] & set(range(e,len(O)))) == 3
+        f = set(O[i]) & set(O[j])
+        assert len(f) == 3 and u in f
+        exposed.append(K(f - {u}))
+    assert len(exposed) == len(set(exposed)) and set(exposed) == rim
+print("all six outside rings recover consecutively from the fixed central cone")

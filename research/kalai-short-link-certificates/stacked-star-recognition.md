@@ -410,3 +410,46 @@ the proposed replacement. Since both graphs would have degree three,
 any valid replacement star would require these graphs to be isomorphic.
 Thus a same-full-dual construction based on this patch must also change
 some exterior face-corner maps.
+
+In fact the 30 tetrahedra of the exterior's final cone suffice to force
+the minimal exterior chart. If their mutual face maps are fixed, their
+common apex and its whole spherical link are forced. The link is copied
+without identifications: two distinct edges of that closed triangulated
+surface cannot merge, since they would contribute more than two distinct
+triangles to an edge, and merging vertices without merging edges would
+give a disconnected vertex link in that surface.
+
+Recover the six wedge rings in reverse attachment order. The verifier
+checks that each missing ring is a cycle and each of its tetrahedra has
+one prescribed neighbor in the known suffix, at that neighbor's
+unique free triangle. These triangles all contain a common u, and after
+taking the known suffix link of u their exposed edges form exactly the
+boundary of an explicitly checked disk D. The corresponding unknown
+link triangles L have a cyclic dual and have one prescribed D-boundary
+edge each. Therefore D and L together form a closed pure subcomplex of
+the ambient link sphere, and must exhaust that sphere by connectedness
+of its facet dual. Optional additional identifications cannot merge
+two edges of D: interior edges already have two incident distinct
+triangles, and distinct boundary edges are prescribed to meet distinct
+L triangles. If there were a vertex identification of D but no edge
+identification, its image would have smaller Euler characteristic and
+positive first Betti number (it is a proper subcomplex of the link
+sphere). By Alexander duality its complement would be disconnected.
+Yet the cyclic triangle dual of L connects all the triangles of that
+complement through internal edges, a contradiction. Hence D embeds
+as a disk with the specified rim.
+
+The complementary disk L has n triangles and n boundary edges. Euler
+characteristic gives exactly one interior vertex. A nonboundary
+diagonal between two rim vertices would cut off a polygon without that
+interior vertex. Such a triangulated polygon has an ear with two
+original rim edges (at most one of its ears uses the cutting diagonal).
+This contradicts every L triangle having exactly one rim edge. Hence
+L is the fan from its single interior vertex. The resulting ring face
+maps are forced up to the name of that new vertex. Iterate this
+argument in reverse order. Any optional identifications with other
+vertices of the exterior preserve the boundary-dual adjacency already
+present in the minimal chart, so the 7-versus-3 obstruction still
+applies. This routes any further same-full-dual attempt toward changing
+the central cone's internal face maps, not merely altering its
+surrounding rings.
