@@ -67,3 +67,4 @@ assert.equal(example.length,25);
 assert(!ext.some(t=>t.includes(2)&&t.includes(4)));
 for(const e of [[0,1],[2,3],[4,5],[3,6],[5,6]])assert(ext.some(t=>e.every(x=>t.includes(x))));
 console.log({seedTets:normal.length,freeTets:q.length,accessibleFanVertices:endpoints.size,fanLengths:lengths,finiteSingleFanTets:example.length});
+export { normal, ports, fixed, endpoints };

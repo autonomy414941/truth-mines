@@ -150,3 +150,79 @@ tet list constructed by these PL arc insertions. Neither
 obstruction rules out a reduction of a different enlarged
 patch, or supplies isomorphic dual graphs of different
 spheres.
+
+## Partial fans and several fans in the saturation model
+
+For one edge one may also absorb a proper prefix, suffix, or
+both, leaving a nonempty gap. Let k be the number of absorbed
+fan tets. The boundary is obtained by k successive stackings
+of the two incident triangles and has 8+2k triangles. It
+retains the edge uv. Among boundary vertices its only
+four-cliques are the absorbed fan tets: each new path vertex
+is adjacent to u,v and its adjacent path vertices only, and
+the original octahedral 1-skeleton has no four-clique.
+There are no other interior edges between boundary vertices.
+For any shrinking candidate, saturation means its
+boundary-only tets are selected from those k. If j are
+selected in r runs and delta of those runs meet a far
+endpoint of the absorbed portion, then they cover
+2j+delta boundary triangles and leave 2r-delta exposed
+all-boundary internal triangle faces. Each such face requires
+a distinct zero-port tet with an interior vertex. Since a
+run reaches at most one far endpoint, delta<=r. Hence the
+candidate uses at least 8+2k-j+2r-2delta >= 8+k tets.
+This includes the empty selection of tets, and completes the
+obstruction for every connected partial single-fan enlargement
+(the whole fan is treated above).
+
+For several full fans, verify-multiple-fan-cuts.mjs examines
+all 4096 subsets in the same 70-tet seed. The saturated
+example has precisely the same patches and allowed boundary
+vertex pairs. All boundaries are sphere subcomplexes and
+every four-clique in the allowed boundary-vertex graph is
+an actual tetrahedron of the patch. Thus any cap tet on
+boundary vertices belongs to this known candidate set C.
+For J a selected subset of C, let B(J) count its port
+triangles and I(J) count its cut faces internal to the patch.
+A cap has at least
+    |boundary| + |J| - B(J) + I(J)
+tetrahedra: after the J tets, at most one port per new tet
+with an interior vertex, and each of the I(J) all-boundary
+internal triangles requires a distinct such tet with no port.
+The minimum is an exact graph cut with unit cost on adjacent
+candidates and linear cost 1 minus the port count plus
+the number of noncandidate inside neighbors on each candidate.
+The script uses integral augmenting paths. This proves
+2,440 individual regions cannot shrink, including every
+subset of size zero, one or two. Other masks are not classified
+by that inequality alone.
+
+There are exactly three masks of size three not excluded
+by the count. Each contains 21 tets with 20 boundary faces.
+A candidate shrink must therefore have 20 tets and achieve
+equality in the count. There are four equality choices of
+J per mask. In an equality case every remaining tet contains
+one designated all-boundary triangle and one new vertex.
+For these four choices the residual triangle support has
+edge incidence two with spherical components. Along a residual
+edge the incident remaining tets must share the same new
+vertex: a path in its link must connect its two remaining
+triangle ports, and there are no other remaining tets that
+can meet this edge. So each component must be coned, and
+two disconnected components cannot share the same new
+vertex in a manifold. This lists all possible minimal port
+graphs in the saturation model. For each of the three
+masks, explicitly exchanging two ports of a single original
+tet produces locally different port data for which no
+minimal graph matches any of the four original choices.
+The exact swaps are emitted by the script.
+
+Therefore identifying the interior dual patch alone does
+not synchronize its first potential multi-fan shrink.
+The exchanges are checked as local port assignments, not
+asserted realizable in the complete dual graph of another
+sphere. The exterior triangles around each such port pair
+share a new-center edge of degree three in the seed, offering
+a specific larger patch or an exterior transport constraint
+to test. Neither the 1,656 other masks not ruled out by the
+count nor larger external regions have been exhausted.
