@@ -206,3 +206,47 @@ Consequently any counterexample has maximum partner degree at
 least four in some direction, without hypotheses on girth or
 triangle-freeness. This is not a reconstruction theorem for
 arbitrary sphere dual graphs.
+
+## Motion rank in the prime subcubic case
+
+**Hand proof, independent review pending.** Suppose the old sphere has
+no nontrivial 4-edge cut in its facet graph and H is subcubic; no
+hypothesis is made on H'. Then the cycles M(e) of its tainted partner
+edges are independent over F_2, even when H contains 4-cycles.
+
+Suppose a nonempty combination of their N(e) vanishes. Take a selected
+tainted partner edge uv and one event triangle uvw, with tag uw after
+possibly switching u and v. Here vw is not a partner edge, since there
+are no partner triangles containing a tainted partner edge. In N(uv)
+the coordinates vw and uw are present (each old third vertex occurs
+only once). A column N(f) can contain an edge only if that edge meets
+an endpoint of f. The tainted partner edges form a matching. Thus the
+only other selected column that could cancel vw is N(wx), with wx a
+tainted partner edge. It must use vwx as event triangle, tagged vx.
+Similarly the only possible cancellation of uw in N(uv) is N(wx),
+so uwx occurs and is tagged uw. Finally vx occurs in N(wx), and its
+only possible canceling column is N(uv), so uvx occurs and is tagged
+vx. The four distinct old vertices thus give the full four triangles
+of a tetrahedron boundary. Vanishing old H_2 makes these triangles
+a dual cut. The assumption on cuts makes one side a single actual
+tetrahedron, with vertices u,v,w,x.
+
+In the matched tetrahedron consider the pair representing uv. The
+faces uvw and uvx both give taint events of uv from this tetrahedron.
+In the first event the common anchor is the image of v because tag
+uw fixes v; in the second it is the image of u because tag vx fixes u.
+This contradicts that a tetrahedron has distinct corners, and proves
+independence. Hence the cycle rank of H' is at least the number of
+tainted old partner edges, at least one quarter the number of active
+old vertices by the earlier good/bad counting. The same argument
+without the no-cut hypothesis shows that a dependence forces a
+nontrivial 4-edge cut. It does not bound the reverse cycle rank above.
+
+In addition, without primeness, any old tainted partner edge in the
+one-sided subcubic case gives a reverse vertex of partner degree at
+least four among its anchor and the leaves of its carrier-flip gaps.
+Indeed at least two reverse tainted edges z-l_i occur at these gaps.
+The local proof of four events and the two-at-each-end distribution
+for each such reverse edge requires only that its own endpoints
+be subcubic. If all the listed vertices were subcubic, two reverse
+tainted edges would then use their shared wedge twice, a contradiction.
