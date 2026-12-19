@@ -611,3 +611,72 @@ size-two far subclasses; if it has one, the same three-source proof as
 for two ordinary and three auxiliary edges applies. Multiple far
 subclasses allow cancellations or coincidence in the shared column,
 so the simple count of three surviving defects no longer suffices.
+
+### Mixed size six: the 2+4 profile is impossible
+
+Work in the shared z column. If the four auxiliary labels lie in one
+far w subclass, all their far z defects point in one direction and
+the origin defect is opposite. Since each z edge carries defects of
+opposite values at its endpoints, two ordinary edges cannot meet a
+disjoint far-far source pair. Two distinct far rows are needed by the
+vanishing sum of auxiliary residues. Thus the only possible coverage
+is a path across the origin and two far rows, already excluded by the
+exclusive w parallel pair. This sign argument also justifies the
+corresponding coverage assertion for three auxiliary labels.
+
+Otherwise their exclusive w column divides into two far subclasses of
+size two. The ordinary two edges must use at least three labels, so at
+least one is auxiliary. All ordinary endpoints lie in a single coarse
+w class at b_o, which then fixes one of those two auxiliary leading w
+coefficients. They also lie in the origin's coarse z class: an edge
+outside cannot balance alone and two outside are an excluded
+source-free pair. Within the ordinary coarse w class, any ordinary
+endpoint in a nonzero z subclass is automatically auxiliary, and
+belongs to the fixed size-two w subclass. This leaves at most three z
+rows for the ordinary pair. Two z rows would give a parallel pair in
+both directions, impossible by the two-edge argument. Three rows give
+the path already excluded. (No condition on the individual defects
+of the two auxiliary subclasses is needed.)
+
+### Mixed size six: the 4+2 profile reduces to one grid
+
+The ordinary w graph is in one coarse class: if projected disconnected,
+it consists of two double-edge components, each on four distinct
+labels, impossible with disjoint label sets on six labels. The shared
+z sources are the origin and two far rows. If ordinary edges lie
+outside the origin coarse z class, there must be two there forming a
+source-free projected parallel pair (four distinct labels; if two
+share a label, they have the same ordinary coarse w class), and two
+at the three sources (at least three distinct labels). These sets are
+disjoint, impossible. Thus all ordinary labels lie in the shared
+origin coarse z class. There are at least four ordinary labels to
+produce four distinct edges. If no overlap with the auxiliary pair,
+the six labels are exhausted and the ordinary coarse w class has
+w depth greater than b_a, by looking at any far z endpoint and using
+maximality or absence of an extra auxiliary label. The w centre of
+mass fails. Otherwise every ordinary far z endpoint is auxiliary,
+because the ordinary coarse w class now has the auxiliary leading
+value. Thus the far rows each have exactly one label, A and B, and all
+remaining ordinary labels lie in the origin row.
+
+Put A,B in real z units, of opposite signs. If they are in the same
+w subclass, any origin label in another subclass contributes exactly
+two edges to this exclusive w subclass, forcing opposite residues.
+The squared-residue equations then require the squared edge mass
+products to have ratio equal to the ratio of the two z differences
+oriented from the origin label, which is negative. Impossible.
+If A,B are in different w subclasses, one ordinary edge is AB; the
+remaining three arise from origin labels, each adding one edge in an
+occupied far column or two in a new column. Only one origin label
+can be in each far column, so exactly one origin label shares a far
+column and the other lies in a third column. This is the unresolved
+doubled-triangle grid. If the origin label O0 shares A's w column,
+orient edges AB, O0B, BO1, O1A around the w triangle. For residues
+u1,...,u4 with S=u1+u2, projected w balance gives w differences
+proportional to S,S,u3,u4. Squared-residue identities then give
+u2/u1 real and (u3/S)^3, (u4/S)^3 negative real, with
+u3/S + u4/S = -1. Both ratios are negative real (the two nonreal
+cube-root directions have positive real part, and one nonreal ratio
+cannot cancel its imaginary part against a real one). This reduces
+the remaining resonance to one real equation, but does not rule it
+out. The (3,3) profile also remains unclassified.
