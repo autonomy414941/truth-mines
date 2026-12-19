@@ -216,3 +216,9 @@ twice within one session (init + reclaim after release), so the
 
 - **Author argument and exact computation; independent audit pending.** Mask 799 is excluded in the author cover. The two rank-deficient first-digit layouts have a nonzero quadratic projection independent of the normalized first forcing, so their possible fractional digits are also excluded. For the distinct exterior interpolation determinant zero, the third consistency minor reduces the projection to five residue pairs; the H1 and collision sieve leaves no exterior layout. For the other degenerate denominators, the residue cubic was checked over its required extensions. Reproduction material: [fork commit](https://github.com/autonomy414941/truth-mines/commit/ef796adcf635fb8647421d1770731460c42a277c).
 - **Still open:** 2207, 575, 895 (three of 226 initial multiplicity-seven masks), plus multiplicities at most six. No independent certificate audit, Lean proof, or Ready submission.
+
+
+### Degree 20, multiplicity seven: 2207 complete in the author cover
+
+- **Author argument and exact computation; independent audit pending.** Mask 2207 is excluded in the author cover. The inward-anchor calculation covers the nine weighted inner profiles and the remaining outer witness layouts. The 33,622-degree exterior projection was handled by exact fiber gcds over all 117 residual factors; ten linear fibers remained before full reconstruction and digit exclusions. The two surviving first-order singular outputs have an actual common alias and fail the H1 quartic. The half-step checks were performed in the exact square-root uniformizer; those for mask 799 were also replayed there, confirming its exclusion with corrected digits. [Author fork backup](https://github.com/autonomy414941/truth-mines/commit/288aa77db).
+- **Still open:** 575 and 895 (two of 226 initial multiplicity-seven masks), plus multiplicities at most six. No independent certificate audit, Lean proof, or Ready submission.
