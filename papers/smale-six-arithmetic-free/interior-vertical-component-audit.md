@@ -1689,3 +1689,148 @@ value in the exclusive column and makes the untouched
 triangle source-free; this conclusion does not depend on
 the disputed signs. The two-group (6,3) sourced K4 normal
 system and pure ordinary K5/K6 remain open.
+
+## Recovering the two disputed mixed-nine exclusions
+
+For the both-touch O3--A3--O3 branch, retain the L-shaped auxiliary
+grid and the two origin labels U,V of the preceding classification.
+The sixth label cannot have nonzero leading values in both
+coordinates without being an extra auxiliary edge. If its leading
+z value vanishes, the z centre of mass and the auxiliary residual
+sum yield W2/W1=k=1+m_V/m_Z. Thus the ordinary T_w triangle has
+w leading positions (0,1,k) on V,X,Z, after scaling. In its
+exclusive z column, literal triangle balance gives each directed
+z difference proportional to the corresponding ordinary residue.
+The squared-residue laws consequently make the cubes of ordinary
+residues proportional to squared edge masses divided by their
+oriented w differences. The real-line cubic-ray argument yields
+
+    (m_V^2 m_X^2)^(1/3)
+      + (m_X^2 m_Z^2/(k-1))^(1/3)
+      = (m_Z^2 m_V^2/k)^(1/3).
+
+Substituting k gives m_X^2*(m_V+m_Z)^4=m_Z^3*m_V^3.
+Any rank-one auxiliary mass quadric has four nonempty disjoint
+cells; at least one cell contains a label not among V,X,Z.
+Its nonzero mass derivative lets one solve locally for that
+other mass while freely varying the three displayed masses
+in unnormalized space. The last equality is not an identity
+on the quadric. The vanishing-w-coefficient case is symmetric.
+This replacement uses a residue magnitude equation, not a
+claim of opposite extreme force defects.
+
+For (3,6), in the two-group case the ordinary triangle is all
+auxiliary labels with the same leading exclusive w value W,
+so its auxiliary w group has at least three labels. The w
+centre of mass demands exactly one other far group V, with
+negative real ratio to W. The partitions are 3+3 and 4+2.
+Outside the three ordinary rows all combined z force defects
+must vanish. The source at the origin also vanishes by the w
+centre of mass (all six labels are already auxiliary).
+
+For 3+3, the three labels belonging to V are auxiliary-only.
+Their normal entries are nonzero and sum to zero, because their
+weighted z sum vanishes (exclusive auxiliary group). On a
+generic auxiliary divisor, the sum over any subset of normal
+entries can vanish only if the subset includes whole cells:
+holding cell totals fixed and varying the positive mass split
+would detect any partial cell. It must contain equal numbers
+of positive and negative cells. Hence V labels are one
+positive and one negative whole cell, sizes one and two.
+Within each cell V*z_i/2 is common, so those are two distinct
+z rows, and both must occur among the ordinary rows. Taking
+their cell totals for a',b' makes the equations identical to
+the no-origin mixed-eight profile already excluded by rational
+nonidentity tests. The third label in a two-label exterior
+cell does not affect that argument, which used only cell totals
+and the rank-one quadric.
+
+For 4+2 let E be the fourth label of W, outside the ordinary
+triangle. If E lies in a new row H, the V pair must occupy H
+and one ordinary row A to cancel it. Write h=m_E, h' for the
+V label at H, a' for the V label at A, and a,b,c for the
+ordinary masses. Cancellation and w centre of mass give
+V/W=-h/h' and h*a'=h'*(a+b+c). The last binomial fixes a
+purely auxiliary divisor with singleton cells h,a',h' and
+one aggregate cell a+b+c. With z_A=s, the two h and a'
+normal entries are -(a+b+c)*W*s/2, that of h' opposite.
+Thus the ordinary normal at A is a*W*s/2. Its ordinary
+degree sum is zero after subtracting the auxiliary
+contribution, contrary to the nonzero opposite edge residue.
+
+Otherwise E shares an ordinary row. Let z_A=1,z_B=-r be the
+two V rows; take W=1. The V labels form a zero-sum subset of
+the log-normal, so each is a whole singleton cell by the same
+independent mass-split argument. Write L_+,L_- for the two
+remaining cell totals and S=L_++L_-, T=a+b+c+e for the W
+mass total. The auxiliary binomial requires r=L_+/L_-.
+As in the mixed-eight no-origin case, ordinary degree sums
+are D_i=m_i*(lambda_i-z_i)/2, where lambda_+=T/S,
+lambda_-=-r*T/S, and lambda=0 for unsupported labels.
+E has D_E=0, so its z value equals its assigned lambda.
+
+If E shares A's or B's row, then S=T because z_E=1 or -r.
+By relabeling assume E shares A. The ordinary A must be in
+the negative cell and B in the positive one, or their degree
+sum vanishes. According to C's sign, r=(b+c+e)/a or
+r=(b+e)/(a+c). At a=b the first gives z_C=1, the second
+z_C=-r, by the weighted z moment of the W group. In either
+case D_C=0 but one of the other two cyclic expressions
+D_i^3*(z_j-z_k)/(m_j^2*m_k^2) is nonzero. Thus their
+necessary equality is not a rational identity on the
+quadric; degeneracy of the specialization is harmless for
+testing this identity. Finally, if E shares C's row, S=T
+would make z_C=z_A or z_B immediately. If S<T, specializing
+a=b=c=e=1 gives r in {1/2,1,2} and S in {2,3}.
+The weighted z moment 1-r+2*lambda_E=0 fails for either
+lambda_E=4/S or lambda_E=-4r/S (with the requisite sign).
+This excludes 4+2 and completes the repaired (3,6) analysis.
+
+## Rational two-variable sourced K4 system
+
+The only mixed-nine profile remaining over an auxiliary
+rank-one divisor is again the sourced K4 (6,3). Normalize the
+origin label's N_0 to 1, and W=1 (coordinate and residue
+scales may be chosen within the leading equations). Then
+N_A=1, N_B=N_C=-1 after relabeling, and the matching mass
+quadric is m_0*m_A=m_B*m_C. Set z_0=0. The z force vector
+equals (-m_A-m_B-m_C,m_A,m_B,m_C).
+The identities obtained by multiplying force rows by 1,z,z^2
+give, respectively, zero total, the barycentre condition, and
+
+    sum N_i*z_i = (3/2)*sum m_i*z_i^2.
+
+Put t=z_B/z_A and r=-(m_A+m_B*t)/m_C. Then
+
+    z_A=2*(1-t-r)/(3*(m_A+m_B*t^2+m_C*r^2)),
+    z_B=t*z_A, z_C=r*z_A.
+
+The real affine numerator is not identically zero at
+positive masses, and any finite root of it is real, where
+the denominator is positive. Thus there is no omitted
+finite common-zero branch. An admissible far row has z_A
+nonzero, so finite t suffices. The boundary t=infinity
+must still be controlled in any elimination certificate.
+
+With D_i=N_i-m_i*z_i/2, put p=u_0A and q=u_0B.
+The total at the origin and the other degree equations give
+
+    u_0C=1-p-q, u_AB=-D_C-p-q,
+    u_AC=D_A+D_C+q, u_BC=D_B+D_C+p.
+
+The origin's z force fixes q via
+
+    p*(1/z_C-1/z_A)+q*(1/z_C-1/z_B)
+          = 1/z_C-(m_A+m_B+m_C).
+
+For distinct leading z values this is nondegenerate. The
+three moments of the difference of actual and prescribed
+z force vanish, as does its origin entry; the Vandermonde
+matrix on the other three distinct values forces all its
+entries zero. Thus no z equations remain to be imposed.
+Every allowed w difference is then recovered as
+m_i^2*m_j^2/(u_ij^2*(z_i-z_j)). Its three cycle sums and its
+source-free w forces give explicit rational conditions in
+(p,t) and masses on the binomial. A saturated elimination
+certificate for this two-variable system is not yet known;
+in particular neither impossibility nor existence is claimed.
