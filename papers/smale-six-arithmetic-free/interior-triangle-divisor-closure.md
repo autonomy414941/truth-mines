@@ -1105,3 +1105,81 @@ is at most one also on the exact-F-zero locus. The affine
 difference equations again make the mass projection at
 most two-dimensional. This removes the exact-F-zero
 exception only for the same full-edge, distinct-site model.
+
+### Homogeneous one-column contact: deeper exterior edges
+
+Suppose all three exterior labels have primary depths
+v_0(z_j-z_C)>=a and v_0(w_j-w_C)=c<b, with the same c.
+No distinctness among their scaled sites is assumed.
+The centre-of-mass conditions imply v_0(z_i)>=a and
+v_0(w_i)>=c at every label (apply the identities for a
+coordinate as the mass-weighted sum of its differences).
+If a+c>0 this contradicts the fixed nonzero physical I
+because every term m_i z_i w_i has positive valuation.
+In particular the earlier open, equal-depth model with
+positive shallow order does not need its explicit site
+elimination in this strictly homogeneous physical regime.
+
+More generally, assume that the maximum positive order
+s of an exterior ordinary edge satisfies
+s>(a+c)/2 and s>-(a+c).
+Then no such configuration exists. In particular, when
+a+c=0 there can be no exterior zero at all under the
+specified homogeneous depths. Here exterior edges mean
+all ordinary edges with at least one endpoint outside T,
+excluding only the three internal T edges.
+
+Refine the primary pole valuation by the three independent
+mass coordinates outside T, leaving the three T masses at
+zero secondary valuation. Select exterior edges attaining
+the maximum composite weight. Use the depth subclasses of
+Liu--Liu Lemma 2 after omitting the three internal T edges.
+Every subclass containing no T label satisfies the
+normalized balance from the full equations at those exterior
+labels. The right sides have positive primary valuation after
+normalization at any selected z or w depth, since the
+products m_j w_j times the z depth factor (or m_j z_j times
+the w depth factor) have order at least a+c and s+a+c>0.
+All ordinary nonselected exterior crossing terms vanish by
+the same subclass valuation inequality as in that lemma.
+
+It suffices to recover the missing subclass balance in each
+selected-depth coarse class. If there is only one subclass
+with T endpoints, infer its balance by summing the others:
+the selected edge terms are antisymmetric within the coarse
+class. In the z column at primary depth greater than a a
+coarse class has at most one T label, since their z sites at
+a are distinct. At primary depth equal to a there is no
+selected edge incident on a T label, since such an exterior
+edge to T has w depth c and hence order (a+c)/2<s. A
+subclass containing T but having no selected anchor edge
+does not automatically have a balance from those anchor
+equations; instead sum the original equations only over its
+exterior labels. At z depth a, any selected crossing edge has
+two exterior endpoints, so this gives exactly the desired
+balance. In the w column at primary depth c the three
+T labels lie in a single refined subclass since b>c. At
+primary depth greater than c again no selected edge can
+touch T in that column and the same exterior-only sum works.
+The same arguments apply when partitions are refined by the
+secondary coordinates. This supplies all subclass balances,
+so the selected exterior depth graph has a nonzero ordinary
+circulation.
+
+At primary order greater than (a+c)/2 an exterior label
+can have only one selected neighbour in T: its z coordinate
+must resolve that particular T site more deeply than a.
+Every simple cycle has a free label since all selected
+edges are exterior. Apply the least free label proof of
+Liu--Liu Lemma 4 to an ordinary simple cycle. Its two
+opposite occurrences of the least free label have equal
+projected depths in both columns. Their third side is
+necessarily exterior (the two other endpoints cannot both
+be in T by the one-neighbour fact). The projected
+ultrametric bound gives that edge weight strictly greater
+than the maximum selected exterior weight, contradiction.
+
+The case a+c<0 with s<=-(a+c) is not addressed: the force
+right sides can then remain in the normalized subclass
+equations. Mixed depths between exterior labels, or mixed
+contact columns, also remain.
