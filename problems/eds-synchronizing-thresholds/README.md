@@ -559,3 +559,40 @@ the whole exit bundle, this applies to arbitrary live inputs:
 choose the period phase using the most occupied source-distance
 residue. The requirement of a short annihilator of the entire
 exit bundle is unresolved in the general core.
+
+## Feedback sets in the matching quotient
+
+**Argument; not Lean or independently reviewed.** For the binary
+single-hole core, quotient by the perfect matching a and keep both
+completed b-outgoing arcs at each pair, retaining multiplicities.
+This gives a directed Eulerian graph with indegree/outdegree two.
+Independent uniform choices of b or ab induce exactly its uniform
+outgoing-arc walk, irrespective of the input slot. Taking the
+designated missing arc absorbs the actual state.
+
+Suppose deleting h vertices, including the hole source, makes the
+quotient acyclic. Along a topological sweep of that DAG, retain
+exits to the feedback set H in the frontier. Degree balance bounds
+the total frontier by 2h (plus one injected starting arc). A
+positive incoming arc is split in half at a vertex, but if both
+incoming arcs are positive the minimum positive mass cannot fall.
+Thus it can halve only when the number of positive frontier arcs
+increases. Any reachable prescribed first-return endpoint has
+probability at least 2^-O(h), independently of the DAG's size.
+
+The completed H-first-return matrix is doubly stochastic and
+irreducible, with all nonzero entries at least 2^-O(h). The
+actual walk loses half the row at the hole source. Applying the
+lazy killed-chain Dirichlet comparison to the return matrix,
+a spanning-tree path bound gives a grounded eigenvalue at least
+2^-O(h)/O(h^2). One return takes at most m macro steps. Virtual
+laziness in the return chain only slows the analysis, not the
+actual random word. Expectation below one surviving state yields
+an annihilator of length O(m h^2 2^O(h) log m), so fixed h gives
+O_h(m log m). This does not require bounded vertical edges,
+bounded distance-tier width, or any distance maximum.
+
+For h=1 the quotient is exactly a doubled directed cycle: each
+successive DAG vertex must receive both arcs of its predecessor.
+The completed b has one cycle or two cycles exchanged by a, so
+b^m or b^(m/2) a b^(m/2) yields the linear bound m+1.
