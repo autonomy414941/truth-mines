@@ -172,4 +172,7 @@ Nine-edge partner (author argument, backup c29ca2240): over a purely auxiliary r
 
 Triangle-source correction (author proofs, backups 1b42e0e7a and 3da10c92b): the earlier assertion of opposite ordinary force-defect signs at the extremes of a real triangle was wrong and must not be cited. Using the log-mass normal, cell fractions, and rational nonidentity tests instead, the exclusion of every mixed partner through eight strongest edges over a purely auxiliary rank-one divisor is reinstated. The stronger earlier claim that mixed nine has only one profile is withdrawn pending repairs to (3,6) and the both-touch O3--A3--O3 branch. The sourced K4 (6,3) has an explicit reduced squared-residue system but no elimination certificate. Ordinary K5/K6 remain open. Draft #526 unchanged; no independent validation claimed.
 
+
+Repaired nine-edge classification (author argument, backup c64820cbf): the two previously reopened nine-edge branches are excluded over a purely auxiliary rank-one divisor by mass-normal identities and cyclic residue magnitudes, without using the incorrect extreme-force sign. The remaining mixed nine case is the literal sourced K4 on four labels with three auxiliary edges. All ordinary z forces and normal equations reduce to a rational system in two parameters; an exact saturated elimination of its remaining w equations is still missing. Pure ordinary K5/K6 and mixed supports of at least ten remain. No all-mass proof or independent validation; Draft #526 unchanged.
+
 Status: open
