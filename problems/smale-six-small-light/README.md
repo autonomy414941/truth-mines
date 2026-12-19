@@ -292,4 +292,7 @@ Author continuation (9992dea91): generic standalone K4+A3 closed, conditional on
 
 Author continuation (f9df31fe8): generic standalone pure split O6 (three shared rows) closed conditional on inherited strongest-pole classification. Exact normal-subset checks fix the two triangles and their weight ratios fix the row matching. Inertia shows nonmatching cross distances have no zeros; the two reversed-row squared distances cannot be positive constants because their pole limits have opposite signs. Both inventory gaps have authored closures; the written codimension gate retains a line-by-line review of inherited profile reductions, chart/normal premises, and specializations before any codimension-two conclusion. Exceptional intersections remain open. No independent audit or Ready PR; #526 unchanged.
 
+
+Author inventory continuation (f7b959b53): reconstructed depth-path and literal-clique reductions without a prior pure auxiliary pole. Detached auxiliaries with ordinary terms, two-terminal single ordinary components, long connected paths, and disconnected mixed pairs give universal contradictions or two independent sourced mass relations. Remaining inherited blocks to audit are a central auxiliary shared by two ordinary groups and an isolated ordinary group plus a mixed pair. No codimension-two theorem yet, no independent audit or Ready PR; #526 unchanged.
+
 Status: open
