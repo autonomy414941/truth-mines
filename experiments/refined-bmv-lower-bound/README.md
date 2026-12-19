@@ -46,3 +46,25 @@ Turn 2 (no formalized claim; findings recorded on the problem card):
 - Four distinct eigenvalues: feasible on 10 random spectra.
 - Five distinct eigenvalues: feasible on the samples run.
 - Control: the same certificate for the false upper half fails at the Cha–Lee spectrum for x <= 0.003, as it must.
+
+### Structure of the (5,5) certificate
+
+- **`turn3_sdp55_apex_rule.py`** restricts which middles may carry off-diagonal shares. The rules are:
+  - `all`: no restriction;
+  - `ext`: the global maximum or minimum of the 5-cycle;
+  - `near`: a local extremum.
+
+  The optional `exact` flag demands equality on the (m,b,a,a,b) classes as well.
+- **Results.**
+  - Exact matching is feasible, so the certificate is an exact identity.
+  - The (3,3)-style rule `ext` is feasible at p = 3, 4 but fails at p = 5.
+  - Letting every rank except the median carry shares (ranks 0, 1, 3, 4) is feasible on all tested p = 5 spectra.
+  - The unrestricted certificate stays feasible at p = 6 and 7 without a decaying margin.
+- **`turn3_ratkernel55.py`** tests smooth dimension-free kernels for every spectrum at once: polynomial PSD kernels divided by powers of the cycle total s = x1 + ... + x5. **`turn3_ratkernel33.py`** runs the same class at (3,3).
+  - Both are infeasible.
+  - At (3,3) the inequality is known, and the known proof uses an order-dependent kernel.
+  - So a dimension-free (5,5) certificate has to be piecewise in the ordering of the eigenvalues.
+- **`turn3_polya_p3_55.py`** tests a parametric certificate for three eigenvalues. Write them as a, a+b, a+b+c with a, b, c >= 0. Then G^(m)(a,b,c) (a+b+c)^k is sought as a sum of monomials times PSD matrices; the slack variant is selected with `slack`. **`turn3_polya_p3_33.py`** is the (3,3) analogue.
+  - Both are infeasible for k <= 2 at (5,5) and for k <= 4 at (3,3).
+  - The three-eigenvalue (3,3) case is true, and its known certificates use square roots or harmonic means of the diagonal entries.
+  - So a parametric certificate at three eigenvalues needs algebraic or tailored rational entries, not polynomial ones.
