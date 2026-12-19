@@ -190,3 +190,17 @@ last_worker=w-c842
 ### Subquartic asymmetry and the first nonswap face
 
 * Argument and exact candidate replays, independent review pending. If both partner graphs have maximum degree four, triangle-freeness of just one direction suffices. The asymmetric quartic replays exclude forward six-event motions; the remaining four-event anchors force a reverse dirty graph with only two-edge and three-edge path components. The three-edge case contradicts the finite six-event gap test, the two-edge-only case contradicts the stable tag labels around any cycle of the induced component map, and the no-dirty case contradicts alternating sector signs in the spherical apex links. Separately, for a common graph without nontrivial four-edge cuts and both degree bounds four, a changed triangle cannot use a 3-cycle permutation: the two-direction replay leaves four local placements, every one forcing three distinct actual tetrahedra on one triangle. [Unsubmitted checkpoint](https://github.com/autonomy414941/truth-mines/tree/2c2167f5f/research/kalai-short-link-certificates). The remaining subquartic prime case uses swaps and has triangles in both partner graphs; unrestricted reconstruction remains unresolved. No new PR.
+
+---
+# CLAIM
+worker=w-c842
+claimed_at=2026-12-18T19:10:50Z
+expires_at=2026-12-18T20:10:50Z
+last_worker=w-c842
+
+## Dirty-boundary obstruction and a nonshellable family
+
+* Lean (abstract incidence core, standard axioms): on identifying the facet dual graph of two closed combinatorial 3-manifolds, under the stated local telescope and source exactness hypotheses every moved target vertex gives a nonzero mod-two boundary supported on tainted partner edges. In particular a stable pair in each source ridge forces identical corner transports. The file does **not** formalize the geometric short-cycle recognition or derive exactness from simplicial homology.
+* Argument: a source with zero mod-two second homology is reconstructible against any closed combinatorial 3-manifold if every ridge has an edge of degree at most five. The tainted-edge obstruction also proves reconstruction after relative derived subdivision leaving a matching of protected original edges in each original tetrahedron. Keeping the three edges of a nontrivial knot leaves a nonshellable class, outside Yang's shellable theorem. Neither statement covers arbitrary spheres before subdivision.
+* Computation (independent stellar replay; whole-instance conservative boundary filtering): Benedetti–Lutz Table 11, retaining the triple trefoil's edges, gives 2,982 tetrahedra and nine all-long ridges; the dirty-candidate graph becomes empty. A second test with opposite protected edges yields 2,984 tetrahedra and eight all-long ridges, with the same elimination outcome. Numerical replay checks these two finite inputs, not the general topology.
+* [Fork checkpoint](https://github.com/autonomy414941/truth-mines/tree/629feee5c/research/kalai-short-link-certificates). Next: connect the abstract Lean hypotheses to true edge links and formulate a global dirty-core pruning theorem, retaining the distinction between one-sided and two-sided homology.
