@@ -268,4 +268,7 @@ Pair-cover refinement (045e8998c): completing the opposite-normal graph also giv
 
 Author continuation (9b6fb7b5d): excluded the always-matched star and 2+2 opposite-normal covers for sourced K4+A5/A6 regardless of their binomial constant. Padded quadratic/cubic resultant polynomials reach their universal degree 153 in two exact modular specializations and have joint gcd one in both charts, ruling out a common constant over characteristic zero. The balanced six-label paired-block case and five-label K4+A4 competition are still unresolved. No independent audit or Ready PR; #526 unchanged.
 
+
+Author continuation (c4510eb98): generic connected K4+A5/A6 divisor closure, conditional on inherited strongest-depth classification. The T=0 signed specialization excludes both the balanced three-pair scales and an identically zero ordinary normal entry. Exact rational and Gaussian-rational certificates cover 48 row/shape charts each, including escape in the homogeneous kernel and degree-nine resultant gcd one for bounded weights. Fixed cross-cover distances then exclude the physical curve. K4+A4 as first detector and smaller-dimensional intersections remain open. No independent audit or Ready PR; #526 unchanged.
+
 Status: open
