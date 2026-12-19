@@ -52,6 +52,11 @@ has at most four pairs of opposite facets. The large-ratio result here
 has a different scope; it is stronger in that regime and does not
 improve Correia's small-ratio or facet-restricted equality theorem.
 
+The common exact geometry is in `SixGeometry`, `PrismGeometry`, and
+`NearCubeNorm`; these modules are shared by the limit argument and
+the seven/eight-point reconstruction. `Five` and `Six` are the compactness
+branches, and `Main` connects all the branches to an actual finite set.
+
 ## Verification
 
 Build `TruthMines.FewDistances.LargeRatio.Main` and audit the compiled

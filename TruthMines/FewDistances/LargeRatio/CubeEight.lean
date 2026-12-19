@@ -7,7 +7,8 @@ namespace TruthMines.FewDistances.LargeRatio
 namespace SWCube8
 open SWSeven (seven_equilateral_near_cube)
 open SWChart (near_cube_form_has_affine_linear_chart)
-open SWEightChart (Point3 cubeCorners sevenCorners seven_near_cube_axes_and_box eight_actual_equilateral_chart)
+open SWEightChart (cubeCorners eight_actual_equilateral_chart)
+open SWNearCubeNorm (Point3 sevenCorners seven_near_cube_axes_and_box)
 open SWCubeNorm (cube_in_unit_ball_of_corner_differences)
 open SWCubeDist (binaryPoint no_equal_far_point_to_cube near_cube_vertex_singleton)
 
