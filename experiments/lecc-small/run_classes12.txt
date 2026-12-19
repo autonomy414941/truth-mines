@@ -36,6 +36,19 @@ unrefuted classes 151
 covers checked 0 search nodes 166 1745.3s
 K?ABBb_E_wP_ k=3 CHOOSABLE
 
+graph K?ABArOb@WEO
+all H-v paintable: False 0.1s
+criticality not certified; keeping classes with isolated vertices
+candidate classes 262143 16.6s
+  cover search with 3744 classes: aborted nodes 50001 1725.7s
+  budget x30: 2029 unrefuted 2189.2s
+  cover search with 2029 classes: aborted nodes 50001 2322.1s
+  budget x1000: 127 unrefuted 3525.1s
+solver done states=5505841 queries 337338 3525.2s
+unrefuted classes 127
+covers checked 0 search nodes 287 3525.2s
+K?ABArOb@WEO k=3 CHOOSABLE
+
 graph K?ABF@ce?sB_
 all H-v paintable: False 0.0s
 criticality not certified; keeping classes with isolated vertices
@@ -57,6 +70,19 @@ solver done states=5172103 queries 326778 1546.6s
 unrefuted classes 118
 covers checked 0 search nodes 85 1546.6s
 K?ABB`gc_wP_ k=3 CHOOSABLE
+
+graph K?BD?pck?sHG
+all H-v paintable: False 0.1s
+criticality not certified; keeping classes with isolated vertices
+candidate classes 262143 16.6s
+  cover search with 3733 classes: aborted nodes 50001 2215.9s
+  budget x30: 2034 unrefuted 2682.4s
+  cover search with 2034 classes: aborted nodes 50001 2739.9s
+  budget x1000: 141 unrefuted 4060.5s
+solver done states=6036251 queries 338468 4060.5s
+unrefuted classes 141
+covers checked 0 search nodes 221 4060.6s
+K?BD?pck?sHG k=3 CHOOSABLE
 
 graph K?ABCqWUBGCo
 all H-v paintable: False 0.1s
@@ -116,6 +142,19 @@ solver done states=4449212 queries 329879 1372.8s
 unrefuted classes 98
 covers checked 0 search nodes 166 1372.8s
 K?AEDDWX@oB_ k=3 CHOOSABLE
+
+graph K?ABEDWM?wS_
+all H-v paintable: False 0.1s
+criticality not certified; keeping classes with isolated vertices
+candidate classes 262143 16.7s
+  cover search with 3849 classes: aborted nodes 50001 1405.7s
+  budget x30: 2026 unrefuted 1877.7s
+  cover search with 2026 classes: aborted nodes 50001 1920.2s
+  budget x1000: 139 unrefuted 3148.1s
+solver done states=5823315 queries 339799 3148.1s
+unrefuted classes 139
+covers checked 0 search nodes 287 3148.1s
+K?ABEDWM?wS_ k=3 CHOOSABLE
 
 graph K?AEEHaM@oB_
 all H-v paintable: False 0.1s
