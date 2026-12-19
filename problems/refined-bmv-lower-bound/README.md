@@ -53,7 +53,7 @@ Significance caveat for a future PR: the result settles the d >= 4 case only for
   - Making both extreme middles rank-one is impossible: the forced straddle correlation reaches -1.97.
   - Uniform-mu per triple fails for p = 4 (about a third of middles not PSD).
   - A rank-2 kernel cos(Theta(log a/m) - Theta(log b/m)) does not fit (least-squares residual 0.08).
-- Polynomial-in-sqrt(lambda) versions of this certificate are contained in word-SOS and are infeasible (see below). Piecewise power features (exponents in (1/4)Z within [-1,2], separately on a<m and a>m) are infeasible even for the known Lieb–Thirring case tr A^3B^3 >= tr(AB)^3. A general proof needs a non-algebraic kernel, e.g. min/max (Brownian-type) or Cauchy-type pieces.
+- Polynomial-in-sqrt(lambda) versions of this certificate are contained in word-SOS and are infeasible (see below). Piecewise power features (exponents in (1/4)Z within [-1,2], separately on a<m and a>m) are infeasible even for the known Lieb–Thirring case tr A^3B^3 >= tr(AB)^3. Adding Brownian-type PSD atoms (min(a,b), m^2/max(a,b), min(a,b,m), Schur-multiplied by piecewise half-integer power features with exponents 0..3) is also infeasible for both E_{3,3} and the Lieb–Thirring case. The general kernel is therefore not of these algebraic or piecewise-algebraic types. Cauchy- or logarithmic-mean-type pieces are untested.
 - Next step: find an explicit PSD kernel solving the per-triple equation for all triples. That would prove E_{3,3}, hence L_{3,3}, in all dimensions (Hägele remark (iii)).
 
 ## Extension to E_{n,3} (numerical; the open (4,3) case included)
@@ -62,6 +62,7 @@ The certificate argument applies verbatim to E_{n,3}. Take the kernel K(x,y,z) =
 - 3S(x,y,z) >= 0;
 - 3S(x,y,z) <= sum_m sqrt(3S(o1,o1,m) 3S(o2,o2,m)).
 All three hold on 4e4 random triples for each n = 1..9 (minimum margin about 0, i.e. at roundoff). An analytic proof is still needed for n != 3; for n = 3 it is the bound Phi >= 2x above.
+The per-spectrum SDP for E_{4,3} (diagonals D_m(a)^2 = 3S(a,a,m)) was feasible for 30 random spectra each at p = 4, 5, 6.
 
 ## Artifacts
 Scripts (symbolic identity checks, certificate check, per-spectrum and grid SDPs) are on fork branch refined-bmv-33-three-cycle under experiments/refined-bmv-lower-bound/. Nothing there is formalized.
