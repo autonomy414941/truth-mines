@@ -250,3 +250,26 @@ The local proof of four events and the two-at-each-end distribution
 for each such reverse edge requires only that its own endpoints
 be subcubic. If all the listed vertices were subcubic, two reverse
 tainted edges would then use their shared wedge twice, a contradiction.
+
+The preceding independence proof in fact does **not** require the
+no-cut hypothesis. Keep the four old triangles forced by cancellation.
+The same four dual edges form a cut in the reverse sphere, so the
+corresponding distinct reverse triangles are a mod-two cycle. Every
+mod-two cycle on four distinct triangles is a tetrahedron boundary:
+start with abc, use a different triangle to cancel each of ab, bc,
+ca (three distinct triangles are needed), and compare the remaining
+side edges to see that all three new third vertices coincide. The
+tetrahedron need not be present.
+
+The old tag uw is untainted, so both target event triangles
+corresponding to uvw and uwx contain its same stable target edge.
+Their intersection is exactly that edge. The other two triangles,
+from uvx and vwx, intersect in the stable target edge of tag vx.
+On a tetrahedron boundary the common edges of complementary pairs
+of faces are opposite, hence disjoint and together contain all four
+vertices. But the target anchor of uv is on both of its event
+triangles and outside the target tag in each: a transposition fixes
+that anchor and swaps the other two vertices. Thus the same anchor
+would lie outside both opposite tag edges, impossible. This proves
+independence, and the cycle-rank lower bound above, for any old
+subcubic partner graph in combinatorial 3-spheres.
