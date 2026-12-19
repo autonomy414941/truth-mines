@@ -35,6 +35,7 @@ public import TruthMines.YangMills4DMassGap.OctahedralRGSymmetryAndMultiscaleCon
 public import TruthMines.YangMills4DMassGap.CoarseEffectiveRGSusceptibilityAndOSQuotientBridge
 public import TruthMines.YangMills4DMassGap.PhysicalScaleRGCollarContractionAndDimensionalTransmutation
 public import TruthMines.YangMills4DMassGap.MultiscaleRGSemigroupAndCylinderWallSmoothness
+public import TruthMines.YangMills4DMassGap.ConstructiveIntermediateDirichletAndCollarCoercivity
 
 /-!
 # 4D `SU(N)` Lattice Yang–Mills Theory: Non-Perturbative Bounds, All-Order OS Hankel Reflection Positivity, Block-Transfer Contraction, Strong-Coupling `ℤ⁴` Dobrushin Limit, and Continuum Bridge
@@ -956,6 +957,38 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
        automatic spectral-gap sandwich for any surviving channel, and per-channel-hypothesis-free
        `H_cont` + `OSQuotientSpace` unification
        (`physicalScaleCollar_varianceNormalized_osQuotient_and_nontriviality_iff`).
+   - **Multi-Scale RG Semigroup Composition, Non-Abelian 3D Cylinder-Wall Loop Smoothness, and
+     Constructive Intermediate-Scale Dirichlet & Fine-Collar Continuum Mass-Gap Closure**
+     (`MultiscaleRGSemigroupAndCylinderWallSmoothness`,
+     `ConstructiveIntermediateDirichletAndCollarCoercivity`):
+     - Exact `(m + r)` multi-scale Wilson-Balaban RG semigroup composition (`rgScaleLattice_add`),
+       sub-horizon UV convergence + simultaneous `Omega_N(beta^{-15/8})` anti-screening at
+       `halfUVPerturbativeRGScale`, non-Abelian 3D cylinder-wall Wilson-loop curvature bound
+       (`temporalWallPlaquette`), `4^k`-sharpened `N^2`-cancelled `O_N(64^k / beta^2)` single-step
+       `L^2(mu_beta)` loop smoothness, exact coarse temporal Dirichlet identity
+       (`coarseUnitStepDirichletEnergy`) & dyadic subdivision survival sandwich, and inter-scale
+       coarse collar amplification (`r_n -> k_n`)
+       (`multiscaleRG_semigroup_composition_and_subHorizon_uv_convergence`,
+       `cylinderWall_loopSmoothness_and_dyadicSubdivision_survival_sandwich`,
+       `interScale_collarAmplification_and_dirichletSmoothness_continuum_massGap_bridge`).
+     - Multi-step `L^2(mu_beta)` temporal telescoping (`<= T^2 * E_beta[(F - F o T^1)^2]`),
+       constructive `4^m`-sharpened (`64^m * 256^r / beta^2`) intermediate-scale coarse Dirichlet
+       energy ceiling, unconditional two-sided `Omega_N(2^r / beta^2)` Dirichlet sandwich, and
+       color-free (`N`-independent) `384 / beta -> 0` sub-horizon ceiling + `Omega_N(beta^{-15/8})`
+       floor (`constructiveIntermediateScale_dirichletSmoothness_and_subHorizon_sandwich`);
+       zero-loss amplification of fine-lattice `HasSpatialCollarConditionalVarianceFloor` from
+       intermediate dyadic thickness `2^r` (`1 <= r <= k`) to physical thickness `2^k` and
+       unconditional `beta`-independent (`beta^{-2}`-cancelled) `blockFoldedTransfer`
+       conditional-variance ratio floors across all collar thicknesses `1 <= ell <= 2^k M_half 0`
+       (`spatialPlaquetteCollarContractionFactor`, `cubicGlueballCollarContractionFactor`,
+       `octahedralGlueballCollarContractionFactor`,
+       `intermediateScale_fineCollar_amplification_and_betaFree_varianceRatio_coercivity`); and
+       complete elimination of dynamic/time-shifted hypotheses (`coarseUnitStepDirichletEnergy`,
+       `c_RG`, `hsingle_step`) via purely static equal-time (`t = 0`) coarse variance scaling
+       `staticGlueballVarianceDirichletFloor` (`O_N(128^{k_n} / beta_n^2) << O_N(256^{k_n} / beta_n^2)`,
+       headroom `Omega_N(2^{k_n}) -> +infty`) closing
+       `0 < gamma_phys <= osQuotientSpectralGap hGamma hbd delta_RG <= m_gap <= K_phys`
+       (`staticVarianceAndIntermediateFineCollar_continuum_massGap_bridge`).
    - Common-subsequence `δ` vs. `2δ` continuous-time shift-ratio identity, quantitative floor
      `exp(-B_step) ≤ H_δ(δ)`, and physical effective-mass equality
      `exists_subseq_spIso_singleStep_delta_and_twoDelta_shiftIdentity_and_same_massGap`:
