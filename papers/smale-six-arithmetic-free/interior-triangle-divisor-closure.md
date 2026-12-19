@@ -1905,3 +1905,170 @@ generic independent exterior masses.
 This completes the exclusion for c_1<c_2=c_3.
 The reversed two-level ordering c_1=c_2<c_3 and
 models involving exterior double separation remain.
+
+### Two equal shallower coarse depths
+
+Let p,q be exterior labels at common w depth c from T,
+and h at depth C>c (all resolve z, all have w depth <b).
+Set t=-(a+c), let s>0 be the exterior maximum order, and
+let s_h=(a+C)/2>s_0=(a+c)/2. Relative w sites at c are
+u,v, both nonzero for p,q, with T and h at the same site.
+Write W for the absolute w site of T and h, so p and q
+have absolute sites W+u,W+v, and
+
+    M W+P u+Q v=0,                                (Cw)
+    P Z_p u+Q Z_q v=0  if a+c<0.                  (I0)
+
+Here P=m_p,Q=m_q, Z_i are the absolute z sites at depth
+a, and (I0) is the scaled inertia after subtracting W
+times the z centre identity. All absolute w depths are
+at least c. Auxiliary orders are bounded by s.
+
+Let K denote the primary maximal p-q weight (zero if
+lower), and let E_p,E_q sum their primary maximal
+ordinary weights to T and h. If u=v, K must be zero
+whenever the normalized right side of the z force at
+the p-q w depth is lower: that depth is then >c,
+and the sole edge in this exterior coarse class could
+not balance. This right side is lower for s>=t by the
+absolute z lower bound a. If u!=v, the fixed A and z
+force at p,q give
+
+    K*v/(u-v)=P*Z_p*(W+3*u)/2,
+    K*u/(v-u)=Q*Z_q*(W+3*v)/2                     (G)
+
+when s=t. When s>t the right sides in (G) are zero:
+both auxiliaries and normalized force right sides
+are lower. If W=0 and s<t write auxiliary
+coefficients J_p,J_q instead. Then the same subtraction,
+at scale s, gives
+
+    K*v/(u-v)=-3*J_p/2,
+    K*u/(v-u)=-3*J_q/2.                           (G-)
+
+Indeed at p the z force normalized by the relative
+coarse w difference has left side E_p+u*K/(u-v);
+when W=0 that right side equals -J_p by the leading
+definition of the auxiliary. The A equation is
+E_p+K=J_p/2. Analogous statements hold at q.
+
+If s>t, these observations give K=0 (both for u=v
+and for distinct sites). The z force at h, at w
+depth C and with the earlier w depths shallower, gives
+zero summed maximal T weights at h, since
+s+a+C>0. Its fixed A therefore requires either both
+or neither of its two exterior edges to be maximal.
+If both, their z depths equal 2*s-c>a, so their third
+side p-q has z depth at least that, and w depth at
+least c. This would make K nonzero or give a stronger
+edge. Thus no exterior pair is maximal. The shallow
+labels each have at most one T edge at s>s_0, hence
+cannot contribute a maximal edge by their fixed A.
+The deepest label h must be offsite with s=s_h and
+signed V=0. Sum the w force over its z fine site
+(which misses T) to eliminate any amplified internal
+subleading edges, just as in the preceding distinct
+depth argument. The right side is lower by
+s+a+c>0, so V'=0, contradiction.
+
+Suppose s<t. If W!=0, the lower bound on the auxiliary
+order implies Z_h=0 and Z_j=0 whenever the absolute w
+site of j is nonzero. At most one of W+u,W+v can
+vanish: if both vanished, (Cw) would give
+(M-P-Q)W=0. If exactly one vanishes, (I0) forces its
+Z site to vanish too, since its relative site is nonzero.
+Hence all exterior Z sites are zero; the T centroid
+is zero and differs from every T site generically.
+Summing the exterior w-force equations is then
+impossible: every crossing edge to T has z depth a
+and order at most s, whereas the right side
+-M_T*w_C has depth c<-s-a.
+
+If s<t and W=0, (Cw) gives P*u+Q*v=0, in particular
+u!=v. Suppose K is nonzero. By (G-) both auxiliary
+coefficients are nonzero, so both p and q absolute z
+depths are -s-c; their mutual z depth is 2*s-c and
+thus their leading absolute z coordinates at -s-c
+coincide. This would give J_p/J_q=P*u/(Q*v)=-1,
+inconsistent with (G-), which gives J_p/J_q=-v/u.
+Thus K=0, both auxiliaries are lower, and E_p=E_q=0.
+Also Z_p=Z_q=0 from their nonzero absolute w sites
+and s<t. If Z_h!=0, the h-p,h-q terms have primary
+order s_0<s, so E_p,E_q can contain only a single
+maximal T edge each (and hence none). It remains only
+h, treated below. If Z_h=0 all exterior sites are
+zero, and the T centroid is zero but not a T site.
+Then the p/q-to-T terms have lower order s_0; hence
+E_p=E_q=0 excludes the remaining exterior edges too.
+
+For the critical s=t we have a+c=-s<0. If K is
+nonzero, then u!=v as above, and its z depth
+2*s-c>a makes Z_p=Z_q=Z. By (I0) and (Cw),
+W*Z=0. If Z=0, (G) gives K=0. If W=0 use (G-)
+(the same formulas apply at equality when W=0);
+the two auxiliary coefficients must be nonzero,
+and J_p/J_q=P*u/(Q*v)=-1 because the two z sites
+coincide, again inconsistent with -v/u. Thus K=0.
+
+When u!=v, (G) then implies Z_p=Z_q=0: at most one
+of W+3*u and W+3*v can vanish, and (I0) rules out
+the surviving nonzero Z. When u=v, (I0) gives
+P*Z_p+Q*Z_q=0. If both sites are nonzero they are
+distinct (P+Q!=0); moreover W+u=(M-P-Q)*u/M is
+nonzero by (Cw), so both auxiliaries are maximal.
+At least one of these two sites differs from Z_h.
+For the corresponding shallow label the edge to h
+is not maximal since its z depth is a and w depth
+is c. Its fixed A therefore requires a maximal T
+edge, unique at a depth 2*s-c>a. This would dominate
+its w force strictly: its exterior differences in z
+both have depth a, its other T differences also have
+depth a, and the right side is lower by
+s+2*s-c+c=3*s>0. Thus p and q both have Z=0
+also when u=v. Their auxiliaries are now lower and
+their fixed A equations give E_p=E_q=0.
+
+At equality, if Z_h!=0 then neither exterior edge
+to h can be maximal (z depth a, w depth c), and
+as before the shallow labels have at most one
+candidate T edge each, so E_p=E_q=0 excludes both.
+Only h can be maximal. If Z_h=0 all exterior sites
+are at the T centroid, which is not a T site. Now
+E_p=E_q=0 rules out the exterior edges just as in
+the strict subcritical zero-site case. The h
+auxiliary is lower since Z_h=0; its A equation
+would require the same nonidentity signed potential
+at the T centroid. The same last test covers
+Z_h=0 in the preceding s<t case, because then
+s=s_h and a+C=2*s>0. An auxiliary tied at h
+would give a nonzero leading signed sum, hence
+w_h/(w_h-w_C)=-2 from the z force. It would require
+absolute w depth C, but the absolute z depth of
+h is greater than a, so its auxiliary would
+instead be regular. This contradiction justifies
+the use of the fixed A potential test.
+
+In the outstanding isolated h case with Z_h!=0,
+all crossing p/q edges have z depth a and w depth c,
+and ordinary order s_0<s. If h is on a T site, its
+required sole maximal T term can only cancel in A
+against a maximal auxiliary. Comparing the z force
+using its common leading T w difference with A
+would force w_h/(w_h-w_C)=-2, in particular
+v_0(w_h)=C. But then the selected T edge of
+z depth 2*s-C>a uniquely dominates its w force,
+whose right side is lower by 3*s>0.
+If h is offsite then s=s_h>0 and a maximal auxiliary
+would again force v_0(w_h)=C by that ratio, impossible
+since v_0(z_h)=a and a+C=2*s>0. Hence A yields V=0,
+and the w force yields V'=0: if the auxiliary is
+below s and v_0(z_h)=a, then s+a+v_0(w_h)>0, and
+the p,q terms have no amplification beyond the
+common T z depth a. The quartic test contradicts this.
+
+The two-level same-column exclusion is complete.
+Together with the other depth patterns and the mixed
+orientation exclusion, any remaining exterior zero at
+a pure triangle pole must include at least one exterior
+label separated in both columns (but not all three,
+by the separated contraction).
