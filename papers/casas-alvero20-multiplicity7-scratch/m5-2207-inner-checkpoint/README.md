@@ -41,3 +41,18 @@ center by a univariate gcd. The resulting single-variable lift is
 full rank and excludes at its third digit.
 
 This is not a complete mask-2207 exclusion and has no independent audit.
+
+### Anchor exterior with exactly one additional exterior low witness
+The four univariate projections have no common root with K=0 or q0=0.
+The residue gcd for u=7e+13r produces 26 atlas layouts (with the
+conjugate duplicate reported explicitly), yielding 27 partition
+checks. Regular layouts reject at digits 1–3. The rank-deficient
+c-only layout is rejected by an independent quadratic column and
+inconsistent forcing. The b-only layouts force a half digit; both
+square roots in each field, explicitly adjoining a quartic field
+where necessary, have local two-column full rank once the half digit
+is fixed. All four half-digit continuations reject at digit 6 in
+the square-root uniformizer. In the triangular lift the transverse
+correction is of order m and the null correction is of order m-1,
+so the nonzero quadratic derivative excludes hidden fractional
+corrections between successive steps.

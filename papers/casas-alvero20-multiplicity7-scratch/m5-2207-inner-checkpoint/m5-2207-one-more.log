@@ -1,0 +1,25 @@
+1 projection [(1, 1), (1, 1), (2, 1), (2, 1), (2, 1), (2, 2), (2, 2)] zeroK (1, []) q0zero (1, [])
+FACTOR 1 1 1 1
+FACTOR 1 1 18 1
+FACTOR 1 2 1 0 1
+FACTOR 1 2 12 9 1
+FACTOR 1 2 12 10 1
+FACTOR 1 2 10 1 1
+FACTOR 1 2 10 18 1
+2 projection [(1, 1), (1, 2), (2, 1), (2, 1), (8, 1)] zeroK (1, []) q0zero (1, [])
+FACTOR 2 1 18 1
+FACTOR 2 1 17 1
+FACTOR 2 2 15 9 1
+FACTOR 2 2 10 18 1
+FACTOR 2 8 16 5 8 11 4 2 6 16 1
+3 projection [(1, 2), (2, 1), (3, 1), (7, 1)] zeroK (1, []) q0zero (1, [])
+FACTOR 3 1 18 1
+FACTOR 3 2 15 13 1
+FACTOR 3 3 16 0 8 1
+FACTOR 3 7 4 2 6 4 5 18 0 1
+4 projection [(1, 1), (1, 1), (1, 1), (5, 1), (5, 1)] zeroK (1, []) q0zero (1, [])
+FACTOR 4 1 4 1
+FACTOR 4 1 12 1
+FACTOR 4 1 18 1
+FACTOR 4 5 6 16 5 5 0 1
+FACTOR 4 5 9 13 15 10 7 1
