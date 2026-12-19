@@ -117,3 +117,193 @@ finite force equations and next-order pole
 constraints, the case of W equal to a fixed
 anchor, and poles in which S is unbounded
 are not excluded here.
+
+## At an S pole, all three share a pole column and the centre is bounded
+
+Suppose S poles in z (hence w_S tends to zero). If P,Q
+are both finite, the z centre poles but w is bounded.
+At F,G both P and Q are required to be singular
+(the S forces there are regular, and one finite
+collision cannot supply just one centre pole).
+Thus both P and Q are at crossed coordinates of
+F and G. They cannot coincide since PQ is fixed
+positive, and at the two distinct crossed positions
+their squared distance would be -FG^2<0.
+
+If exactly P poles and has both pole columns, all
+its fixed-anchor forces are regular. The centre
+w poles and, if centre z is bounded, the lone
+finite Q at F cannot match in just one column.
+If centre z also poles, Q at F and G must be
+crossed, whose two force growth pairs are (3k,k)
+and (h,3h) and cannot match the same two centre
+orders. If P poles in w alone, the centre has
+two poles. Its force can be nonregular at at most
+one of F,G, and if at neither the crossed Q
+contradiction applies again. If P aligns to one
+of F,G, fixed PQ makes the Q complementary
+coordinate equal that anchor's z; its required
+collision at the other anchor must then share
+the other anchor's w. Thus Q is regular at A,
+as is P (its complementary limit is a nonzero
+anchor coordinate). The A w centre pole cannot
+match. Therefore a lone pole P must be in z.
+At an anchor F or G regular to P, the lone finite
+Q cannot match a centre pole in just z, so the
+centre is bounded and S,P have opposite weighted
+poles. At A, P must have a nonregular force
+to oppose the fixed AS force: if it were regular,
+Q could not be singular in the bounded weak
+row, and the strong AS pole would stand alone.
+Hence w_P tends to zero, and so does w_Q by fixed
+PQ. Then finite Q has a zero AQ. At A its weak
+force needs cancellation from P, requiring PA
+to have zero order k and k>N, where N is P's
+pole order. The P weak force grows as k-N, but
+its strong force grows as N+3k. The finite Q
+strong force grows at most 3(k-N), while the
+S force grows only N. Contradiction.
+
+Thus both P,Q pole. If both pole in both columns,
+their forces at F,G are regular so the centre
+is bounded, forcing their w pole leading terms
+to cancel (S has bounded w). Then their w
+difference poles and fixed PQ makes their z
+difference small. At A their forces are regular
+and cannot balance the AS force. If exactly one
+has both columns pole, the fixed dyad bar forces
+the shared pole column to have the same leading
+coefficient. The centre's w consequently poles
+(w from that sole point, or from both with the
+same leading term), but some F,G anchor is
+regular to both and to S, impossible. Two
+single columns opposite for P,Q contradict
+fixed PQ. If they both pole in w, their
+force must be nonregular at both F,G to supply
+the independent centre z pole from S; thus
+they align with distinct weak z limits. Fixed
+PQ forces their w poles to have equal leading
+coefficient. At either F,G its only matched
+pole term must balance the centre w with
+unit inverse cube (since the numerator shares
+the centre order), hence its bounded z term
+cannot supply the centre z pole. Contradiction.
+All three poles therefore share z.
+
+If the centre poles, F and G must each be
+matched with a different one of P,Q, since
+their w limits must equal the respective
+fixed anchors. Their w limits differ, so
+fixed PQ gives z_P-z_Q=O(1), and both are
+regular at A. The centre z order is N from
+the S force at A. Their common z pole order
+cannot exceed N (its weighted sum would have
+higher order), and cannot be less: at either
+mover the only leading strong force would
+come from its own matched anchor, from its
+action-reaction equal to -m_anchor/m_mover
+times the centre pole. This cannot balance
+the same signed centre coefficient in its own
+row, since its own coordinate would have lower
+order; the other forces diverge in distance
+or have bounded numerator on fixed PQ.
+Thus both have nonzero common leading ratio q
+to Z=z_S. Each matched signed inverse cube
+is a unit. As in type 617 all matched weak
+forces tend to zero, and the fixed triangle
+must be its own real normalized central
+configuration. In particular it is either
+equilateral or collinear.
+
+Use the exact common moving-body field at
+each fixed anchor. The leading strong and
+weak comparisons to the matched AS force
+give limiting squared FP and GQ metrics
+a^2*q^2 (swap F,G if necessary). If q≠1,
+the P and Q strong rows, whose S forces
+are regular because the strong coefficients
+differ, give q=(1+m_F/m_P)*m_S/a^3>0
+and similarly for Q; the case q=1 already
+has q positive. The strong field therefore
+fixes the positive limiting matched signs
+and m_P=m_Q=m_S*q^2. Write u=sqrt(q).
+
+Since z_P-z_Q=O(1), the strong equations
+at F,G force their matched inverse cubes
+to differ by O(1/Z): their masses agree,
+their strong numerators differ by O(1),
+and the nonmatched strong corrections
+are O(Z^(-1/2)). The matched weak
+contributions differ by O(Z^(-2)), because
+the corresponding signed squared metrics
+differ by O(1/Z) and the strong coordinate
+difference is bounded. Thus the F and G
+nonmatched weak coefficients of order
+Z^(-3/2) must be equal. They comprise the
+S term with magnitude factor m_S and the
+other dyad mover with factor m_S*u, each
+times a signed inverse square root of its
+nonzero weak separation.
+
+For an equilateral triangle write in relative
+weak units A=0,F=1,G=exp(i*pi/3) as in type
+617. The equality becomes, after selecting
+an overall sign,
+    eps1*i + eps2*u*exp(-i*pi/3)
+       = exp(i*pi/3)+eps4*u*exp(i*pi/6)
+for signs. Its real part gives
+u=1/(eps2-sqrt(3)*eps4)>0, so eps4=-1
+and u=(sqrt(3)-1)/2 or (sqrt(3)+1)/2.
+In particular q≠1. The P,Q own strong rows
+then give z_P=q*Z+O(1), z_Q=q*Z+O(1):
+the matched strong fixed-anchor force
+equals the AS strong field to O(Z^(-1/2)),
+the PQ difference is bounded, the other
+forces decay, and the centre differs from
+the common field by a fixed constant.
+Hence each matched weak contribution agrees
+with the AS weak contribution to O(Z^(-2))
+as well. But the real part of the F cross
+coefficient has magnitude m_S*u/2 (in the
+common length units), while at A its
+magnitude is m_S*u*(1+sqrt(3)/2) or
+m_S*u*(1-sqrt(3)/2). Neither equals it.
+
+For collinear anchors write F=f,G=g real.
+The two cross dyad terms in the F,G
+comparison have weak separations g-f and
+f-g, so are perpendicular with common
+magnitude m_S*u/sqrt(|f-g|). The two
+S terms with separations -f,-g must then
+lie on different lines and have matching
+magnitudes. Thus f,g have opposite signs,
+|f|=|g| and u=sqrt(2), in particular q≠1.
+As in the preceding argument, the P,Q
+strong rows give z_P,z_Q=q*Z+O(1), so the
+cross coefficient at A must agree with F.
+At A the two dyad terms are perpendicular
+and each nonzero, while at F the S and Q
+terms have both weak separations of the
+same sign, hence are on just one of the
+real or imaginary axes. This is impossible.
+
+It follows that an unbounded centre cannot
+occur at any S pole of type 662. In the
+bounded-centre alternative the three weak
+limits also all equal A's weak coordinate
+zero. To see this, the AS strong force at
+A requires some nonregular dyad link, say
+PA, so w_P→0. If w_Q tends to a different
+value, fixed PQ gives z_Q=z_P+O(1) and
+bounded centre forces their strong leading
+ratio to Z to be -(m_S/(m_P+m_Q))<0.
+Then SQ diverges and Q's internal PQ strong
+force is bounded. Its fixed-anchor forces
+are also bounded, including at any anchor
+that has the same weak limit as Q: all
+other moving forces there are regular and
+the centre bounded. This leaves no force
+to balance Q's own strong pole. So w_Q→0.
+The aligned bounded-centre pole still
+requires analysis, as does the finite-S
+dyad pole when its matched geometry survives.
