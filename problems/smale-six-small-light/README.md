@@ -262,4 +262,7 @@ Author continuation (d53cd4e75): reduced shared-label O3--A6--O3 to two independ
 
 Author continuation (2b16e7878): excluded the same-depth split O6+A6 rival on generic pair-scale mass cylinders, with independent two-row and three-row arguments and complex Puiseux comparisons. For remaining clique pair ambiguity, a missing two-label cross cover forces three independent disjoint-pair scale invariances; this and possible persistent row matches in the cover case are the next obstacles. K4+A4 competitors with five-label normal remain distinct. No independent audit or Ready PR; #526 unchanged.
 
+
+Pair-cover refinement (045e8998c): completing the opposite-normal graph also gives scale symmetries by logarithmic tangency. Ambiguous cases reduce to balanced paired blocks, a 2+2 block with two zero normals and possibly matched covers, or a five-label star forcing an explicit binomial normal pattern. These are reductions only, not exclusions.
+
 Status: open
