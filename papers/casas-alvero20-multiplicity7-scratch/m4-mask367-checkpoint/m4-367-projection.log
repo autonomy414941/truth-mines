@@ -1,0 +1,7 @@
+exotic-open threeouter 1 ((14,), (13,), (14,), (1,), (0,)) (13,)
+grouped-open threeouter 12 ((0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), (0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), (0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), (0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0), (0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)) (0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+grouped-open threeouter 2 ((0, 1), (0, 1), (0, 1), (0, 1), (0, 1)) (0, 1)
+rank twoouter 1 ((0,), (15,), (1,), (15,), (0,))
+rank twoouter 1 ((0,), (15,), (1,), (1,), (1,))
+grouped-open twoouter 1 ((1,), (1,), (1,), (1,), (1,)) (1,)
+{('threeouter', 'H2'): 43, ('threeouter', 'exotic-open'): 1, ('threeouter', 'H3'): 7, ('threeouter', 'grouped-open'): 2, ('twoouter', 'H2'): 55, ('twoouter', 'H3'): 5, ('twoouter', 'rank'): 2, ('twoouter', 'grouped-open'): 1}
