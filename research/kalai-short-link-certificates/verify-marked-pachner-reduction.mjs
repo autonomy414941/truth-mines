@@ -23,15 +23,37 @@ const replace=(T,drop,add)=>{
   const removed=new Set(drop), U=T.filter((_,i)=>!removed.has(i)).concat(add);
   assert.equal(new Set(U.map(key)).size,U.length);return U;
 };
+// Rebuild the intended dual graph by vertex replacement, separately from
+// the replacement facet lists. Check every port and preserve every outside edge.
+function replay(T, old, dropped, newTetrahedra, groups) {
+  const drop=new Set(dropped);
+  const carry=Array(T.length).fill(-1), kept=T.length-drop.size;
+  let next=0;
+  for(let i=0;i<T.length;i++)if(!drop.has(i))carry[i]=next++;
+  const expected=new Set();
+  for(const [f,on]of old.F) {
+    const [a,b]=on, A=carry[a],B=carry[b];
+    if(A>=0&&B>=0)expected.add(key([A,B]));
+    if((A>=0)!==(B>=0)){
+      const g=groups.findIndex(S=>S.has(f));
+      assert(g>=0,'external port is missing in expected grouping');
+      expected.add(key([Math.max(A,B),kept+g]));
+    }
+  }
+  if(groups.length===2)expected.add(key([kept,kept+1]));
+  const U=replace(T,dropped,newTetrahedra);
+  assert.deepEqual(new Set([...build(U).F.values()].map(key)),expected);
+  return U;
+}
 let T=T0,one4=0,two3=0,stuck;
 const trace=[];
 while(T.length>5){
-  const {F,E,V}=build(T);
+  const old=build(T),{F,E,V}=old;
   const stellar=[...V].find(([,on])=>on.length===4);
   if(stellar){
     const [v,on]=stellar,U=[...new Set(on.flatMap(i=>T[i]))].filter(w=>w!==v);
     assert.equal(U.length,4);
-    T=replace(T,on,[U]);one4++;trace.push({one4:v});continue;
+    T=replay(T,old,on,[U],[new Set(sets(U,3).map(key))]);one4++;trace.push({one4:v});continue;
   }
   const result=check(T);
   if(result.provesUniqueIfH2Zero){stuck=0;break;}
@@ -47,7 +69,8 @@ while(T.length>5){
     // If the opposite triangle existed in the target, its boundary with
     // either port group would be a graph cut. The same cut is closed in the
     // source and its fourth triangle must be the missing source opposite.
-    T=replace(T,on,[[u,...base],[v,...base]]);
+    const groups=[u,v].map(x=>new Set(sets(base,2).map(f=>key([...f,x]))));
+    T=replay(T,old,on,[[u,...base],[v,...base]],groups);
     two3++;trace.push({two3:e});found=true;break;
   }
   if(!found){stuck=result.rounds.at(-1).rank;break;}
