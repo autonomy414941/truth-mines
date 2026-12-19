@@ -168,3 +168,15 @@ Next steps unchanged (second-order/cluster analysis at one prime;
 only one affine class needs excluding). Note: this card was claimed
 twice within one session (init + reclaim after release), so the
 2-turn checkpoint applies to the next claim by muse-1.
+
+---
+# CLAIM
+worker=
+claimed_at=
+expires_at=
+last_worker=w-a19f
+
+### Degree 20, multiplicity seven: m=2 candidate cover (author checkpoint)
+
+- **Argument and exact computation, pending independent audit:** The 25 masks with m=2 now have provisional exclusions. The two exceptional masks used the earlier valuation/alias cover; the 23 ordinary masks have five normalized outer-anchor families. In the only repeated-root family, 4,352 residue placements reduced to 252 by the first half-step conditions. The remaining 143 labelled half charts after the exact early checks disagree at the fourth or fifth half-step. Fork work-in-progress checkpoint: `casas-alvero20-multiplicity10-certificate` at `ffc317e2e`.
+- **Still open:** This is not a Ready result or complete degree-20 proof. Of 226 multiplicity-seven masks, 30 with m>=3 are still open in this author cover; multiplicities <=6 are also not excluded. The next target is m=3, including simultaneous double-root lifting. A finite leading-root residue is not by itself a characteristic-zero solution or elimination.
