@@ -631,3 +631,10 @@ In an explicit finitely generated binary family with carrier ranks (AB,ABA,BAB)=
 **Argument; exact replay of the corrected padding example, not Lean or independent review.** In the common two-point-anchor case with D=d+1, the invisible line is killed by both letters and contains no state-pair vector. After a rank-three AB switch, B is injective on every state support component. If the cell-space AB image has rank four, the invisible line is exactly the unique cycle in the bipartite incidence of those components with their B-images. A connected five-cell support is therefore impossible. A connected B-image with all support components pairs makes every local link rank at most one.
 
 **Correction to the preceding example:** the forbidden word is ABBAABBAABBAAB (length 14), with A-periodic live prefix A and live BAB image AB. The previous spelling introduced an extra live AB image. The corrected family has ranks (AB,ABA,BAB)=(3,1,1) and the stated padding gain; exact replay checked t=1,2,3,4. The transfer statement itself is unchanged. Parked; no PR.
+
+
+## Shorten the exact reverse-four-run state residue on the stabilized gap rays
+
+**Argument and exact local enumeration, not Lean or independent review.** An aligned stabilized pure flank needs only one extra letter if its gap maps have rank one. More generally, failure of both short completions of an exact reverse-four-run diagnostic produces a rank-two pair on two stabilized rays, even if its original two links have rank one. The rigid flags force the same determinant obstruction on the rays. A flexible endpoint digit also excludes a survivor directly. With one-dimensional state slack and small split post-switch support, exact geometry excludes both central-shift ray pairs; for a fixed central switch it excludes equal-column pairs, leaving only a possible shifted right secondary margin.
+
+Parked; no PR. Larger split supports have explicit compatible local survivors; shorter-delay, two-run, and the noted right-secondary branches remain. The arbitrary DFA bound is unchanged.
