@@ -2402,3 +2402,106 @@ and the one unit centroid. This is impossible.
 This result does not treat a separated label aligned
 at w depth c with the contact, or a separated label
 strictly shallower than that contact in w.
+
+## A doubly separated label and two opposite, nonaligned contacts
+
+Let p resolve z, at w depth c<b, and q resolve w, at z
+depth f<a. Let N be doubly separated, of relative depths
+d<a,e<b. Assume no coarse alignment between N and either
+contact in its unresolved column:
+v_0(w_N-w_p)=min(e,c) and v_0(z_N-z_q)=min(d,f).
+We show the exterior maximum cannot have positive order.
+
+Every ordinary edge between two exterior labels is strictly
+below the T baseline at either contact endpoint, when that
+endpoint exists: the p-q depths are (f,c), the N-p depths
+are (d,min(e,c)), and the N-q depths are (min(d,f),e).
+At each contact such edges also have no deeper force
+denominator than its T terms. At N these edges have
+denominator depths at most d,e. In particular none of
+these ordinary exterior pair edges can attain the global
+exterior maximum.
+
+If N-to-T edges attained a positive maximum s, their
+leading sum would be nonzero by the signed effective
+mass argument. The fixed A_N would force a maximal
+auxiliary; comparing both force equations with that
+identity gives the leading ratios
+z_N/(z_N-z_C)=w_N/(w_N-w_C)=-2.
+Thus its absolute coordinate depths would be d,e.
+Its auxiliary and T ordinary orders would have to
+be both -(d+e) and (d+e)/2, contradicting s>0.
+So N's ordinary and auxiliary weights are below s.
+
+At least one contact is maximal, say p (the opposite
+case is symmetric). If its T site coincides in z,
+one T edge is uniquely maximal. Its A requires an
+auxiliary tie, and the z force then implies
+w_p/(w_p-w_C)=-2 at the leading scale, so absolute
+w_p has depth c. At the corresponding deepest z depth
+alpha=2*s-c>a, its sole maximal T edge uniquely
+dominates the w force (other force denominators have
+depth at most a), whose right side is lower because
+s+alpha+c=3*s>0. Thus p is offsite, of order
+s=(a+c)/2>0.
+
+If p's auxiliary is lower than s, A_p gives V=0 at
+its offsite location. In the w force all three T
+denominators have z depth a and the exterior pair
+terms are lower without amplification; hence its
+right side has depth at least -s-a. If strictly
+deeper, it gives V'=0, contrary to quartic
+squarefreeness. Thus v_0(w_p)=-s-a<c. Its auxiliary
+being lower now implies v_0(z_p)>a. In particular
+z_C has depth at least a, forcing the two z outliers
+N and q to have the same relative depth d=f<a:
+otherwise the unique shallower outlier would give
+a shallower absolute centroid z coordinate by
+centre of mass. Similarly coarseness of w_p
+forces e<c, with N the uniquely shallow w label
+and v_0(w_C)=e=-s-a. In the centred product sum
+I=sum_i m_i(z_i-z_C)(w_i-w_C), the N term then
+has order d+e<-s<0 and is strictly lower than
+all other orders (q depth sum at least d+b,
+p at least a+c, T at least a+b). Contradiction.
+
+Now suppose p's auxiliary is maximal. Its A and z
+force give w_p/(w_p-w_C)=-2, implying that the
+absolute w depths of p and the triangle centroid
+are c. With u the leading coefficient of w_p-w_C
+at c, the coefficient of w_C is -3*u. If e<c,
+w_C would be shallower from centre of mass with N
+uniquely shallow; if e>c, p would be uniquely
+shallow and its ratio would be (M-m_p)/M.
+Hence e=c. Denote by v the N relative w
+coefficient. The centre identity gives
+m_N*v=(3*M-m_p)*u, so N's absolute w site
+v-3*u is nonzero. The q absolute w site is
+also nonzero at c since its relative w depth
+is at least b>c.
+
+Write alpha=-s-c<a. The absolute p and T
+centroid z depths are alpha because the p
+auxiliary is maximal and the p-to-C z depth
+is at least a. The leading coefficient of z_C
+at alpha is common to all four labels p and T.
+N's auxiliary is lower, so its z depth is
+strictly greater than alpha, since its w depth
+is c. The q auxiliary bound implies its z depth
+is at least alpha. The z centre identity now
+forces q to have z depth precisely alpha so
+that its auxiliary is also maximal. Comparing
+its z-column denominator force and fixed A,
+as for p with columns interchanged, gives
+z_q/(z_q-z_C)=-2, hence z_q has leading
+coefficient (2/3) times that of z_C.
+This is impossible by the z centre equation:
+the scaled coefficient sum would be
+(M_T+m_p+(2/3)*m_q) times the nonzero
+coefficient of z_C. Every case contradicts
+the assumed exterior maximum.
+
+The mixed-orientation hypothesis here still admits
+aligned cases, where an N-to-contact edge can
+become maximal because its coarse denominator has
+a leading cancellation. Those cases are not covered.
