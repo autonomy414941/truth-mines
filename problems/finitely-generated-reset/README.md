@@ -745,3 +745,9 @@ Parked; no PR. Reopen at the later pure-flank doubles: a blocked pure tail can c
 **Argument and exact local checks, not Lean or independent review.** All rigid reverse-four minima close, as do flexible endpoint digits. A two-step outer switch with fixed central boundary also closes: once the early row vanishes, its phase polynomial supplies the required degree.
 
 Parked; no PR. Reopen at a flexible internal outer boundary combined with another disturbed phase, especially an aligned outer switch plus independent central variation, or at the remaining disturbed outer three-run cases. The general carrier and DFA bounds are unchanged.
+
+## The combined paired outer and central switch closes
+
+**Argument and exact local checks, not Lean or independent review.** The former six-link survivor forces two short phase polynomials. Their centered determinant has a highest coefficient beyond every clipped corner contribution, so the paired outer shift still exceeds the rank budget.
+
+Parked; no PR. Reopen at unaligned flexible internal outer switches with disturbed margins, or at the remaining disturbed outer three-run cases. The general carrier and DFA bounds are unchanged.
