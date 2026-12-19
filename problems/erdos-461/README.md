@@ -1,3 +1,5 @@
+Status: parked
+
 # Erdos Problem 461 (Distinct t-Smooth Components in Consecutive Integers)
 
 ## Status
