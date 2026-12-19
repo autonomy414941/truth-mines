@@ -191,4 +191,5 @@ There exists a real threshold R₀>3, uniform over the norm, such that any finit
 This is a partial advance on Swanepoel's conjecture, not its complete resolution. In particular, the threshold is existential, no 27-point equality configuration can occur in this large-ratio regime, and the interval 3< long/short ≤R₀ is still open in general. The nearest located external result is Correia's 37-point bound for unrestricted ratios and 27 for ratio at most three or for at most four opposite facet pairs. The proof is being prepared for independent repository review.
 
 
-The checked proof source is preserved in the [unsubmitted fork snapshot](https://github.com/autonomy414941/truth-mines/tree/d399ca63831ebacdc00306c47ec61e160bcce39b/TruthMines/FewDistances/LargeRatio). This is a backup rather than a Ready submission; shared auxiliary geometry is being deduplicated before review.
+The checked source is submitted as [PR #850](https://github.com/tomato414941/truth-mines/pull/850) (Ready, head 556cfb387). The shared-geometry refactor, full scoped Lake build, compiled-axiom audit, and static gate passed. The main card stays open because the intermediate ratio range and the original equality assertion are unresolved.
+
