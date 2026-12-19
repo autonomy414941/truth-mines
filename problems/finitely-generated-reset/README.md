@@ -659,3 +659,10 @@ Parked; no PR. The original DFA and the remaining two-run, shorter-delay, and la
 **Argument and exact local enumeration, not Lean or independent review.** All exact maximum delays L=d-2 are excluded at mu>d+2 in the normalized binary rank-three, rank-one-turn subclass: the two-run branches use a last nil-power compression, and the longer branches use two marker grades and the full entrance/exit spans. The final six-run symmetric local survivor gives an explicit L+3 zero. This is an exact-delay theorem, not a new unconditional carrier upper bound.
 
 Parked; no PR. The remaining branch is L=d-3 (L<=d-4 is already short by direct completion); reopen at control of up to one extra dimension in the short prefix and suffix flags. General mixed rank three and the original DFA bound are unchanged.
+
+
+## The one-slack flags have at most one paired choice
+
+**Argument, not Lean or independent review.** At L=d-3 independent leading digits can fail only when the two unique double grades are aligned. Then a nondegenerate two-by-two table controls two adjacent digits and all other positions remain independent. The aligned two-step switch of a two-run boundary closes, including singleton base exponents. Six runs already give a short one-sided completion at this delay.
+
+Parked; no PR. The first unresolved transfer is the one extra pure-chain direction after a nonadvancing step. It can be invisible to all first diagnostics while contributing to a stabilized margin; the exact flag argument does not rule it out. The original DFA bound is unchanged.
