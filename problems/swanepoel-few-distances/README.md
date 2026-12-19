@@ -163,3 +163,10 @@ Under the single marked-class quotient test, every projected representative lies
 
 
 
+
+
+### Uniform six-class branch completed (Lean)
+
+For exactly six nonempty short-distance classes, each with at most six points, there is a single positive threshold on the short-to-long ratio that works simultaneously in all real three-dimensional normed spaces. Below it the total cardinality is at most 25. The final statement uses actual point configurations, not a normal form or a limit assumption. Lean checked the result with standard axioms only. The threshold is existential.
+
+The proof extracts the two parallel triples by an affine Gale transform: each nonzero affine-dependence row has two positive and two negative entries, and affine support comparison limits the sorted signed minors. A finite exact check of 71 admissible order/sign masks yields either a Plücker contradiction or a zero-sum triple of Gale columns. The latter lifts to a two-level functional. Exact support geometry bounds both the reflected and nonreflected layer cases, and finite norm witnesses transfer the result from a limit to a uniform ratio. This closes the six-class, size-at-most-six branch alongside the previously checked five-class branch; the seven/eight-point classification interfaces and the intermediate ratios remain.
