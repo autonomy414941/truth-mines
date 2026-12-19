@@ -340,4 +340,7 @@ Nine-edge update (0c18d4f61): 691 is excluded as well. Three distinct fixed atta
 
 Nine-edge update (e6a8b6011): type 238 is excluded by author proof. Equal-phase infinity would leave an uncancellable real hub inverse-distance term after the satellite cluster's stationary or even-order expansion. Mixed phases force the free point to join the two-satellite cluster; the two hub equations then reduce every allowed radical degeneracy to the rational cubic obstruction. This gives 13 of 21 excluded types. Remaining 633,655,685,693,700,760,922,1880 include free hinged/closed-chain geometries; in 655 a finite changing point contributes to the half-order force and blocks immediate reuse of the fixed-four endgame. Independent audit absent.
 
+
+Nine-edge update (33fe3342e): author arguments exclude 760 (triangle + attached chain), 633 (triangle + two-wing star), and 685 (triangle + dyad + free body). Connected fixed bars synchronize divergent-centre poles; bounded-centre chain/star regimes use a three-positive-coefficient obstruction, with the real polynomial evaluation/sign portions checked by Lean, not the full graph or analytic proof. The exact inventory now has 16 of 21 types excluded. Remaining masks are 655,693,700,922,1880. Independent audit and all-mass finiteness are absent.
+
 Status: open
