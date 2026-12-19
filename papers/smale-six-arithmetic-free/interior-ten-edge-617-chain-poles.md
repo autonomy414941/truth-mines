@@ -407,3 +407,27 @@ and the unbounded centre is then ruled out while the
 bounded centre makes TA bounded. Thus TA has no poles
 on the complete curve, giving a sixth fixed distance.
 The isosceles and collinear triangle regimes remain.
+
+### Collinear scalene extension
+
+The T-only pole comparison did not require noncollinearity
+until after it forced W equidistant from all three anchors
+(and had already excluded W equal to any anchor by the
+scalene conditions). Three distinct collinear real anchors
+have no such finite point in the complex coordinate plane:
+two different pairs give distinct parallel perpendicular
+bisectors. Thus the T-only pole is also impossible for
+collinear scalene anchors.
+
+At an S pole, the unbounded-centre argument shows in all
+geometries that the fixed triangle itself must satisfy its
+three-body central equations with its own masses and the
+same multiplier one; this was the real content of its weak
+row limit. Thus type 617 is excluded for scalene anchors
+also in the collinear case, unless their three fixed points
+already form such a normalized collinear central
+configuration. The required collinear three-body shape
+and scale, not merely collinearity, are necessary for that
+exception. This leaves equal-side anchors and the exact
+normalized collinear exceptions, not arbitrary scalene
+collinear data.
