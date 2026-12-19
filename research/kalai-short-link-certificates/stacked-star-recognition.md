@@ -360,3 +360,39 @@ It refutes extension of the homology-only coarse induction, not the
 stacked-star recognition theorem with a manifold ambient. A valid
 next compression must retain the three port orientation signs, and
 may also need the planarity of partial vertex links.
+
+### Unbounded stacked-star recognition is false, even in a 3-sphere
+
+The certificate `verify-stacked-sphere-counterexample.py` constructs a
+combinatorial 3-sphere with 85 tetrahedra and a connected induced
+30-tetrahedron patch. Its complementary dual graph is connected. Every
+tetrahedron of the patch has exactly one exterior neighbor, and the
+induced cubic dual graph reduces to K4 by 13 elementary triangle
+contractions. Hence it is the dual graph of the boundary of a stacked
+3-ball. But the 30 patch tetrahedra have no common vertex. This supplies
+a counterexample to the all-size stacked-star recognition conjecture
+stated above, without weakening the ambient manifold hypothesis. The
+finite certified range is unchanged.
+
+Construction: a 27-tetrahedron rooted patch has three K4 ports; attach
+the final three-tetrahedron leaf. Its three exceptional vertex links are
+annuli, not the nonorientable links of the earlier fixture. For each
+exceptional vertex, fill the two missing link disks by coning the two
+boundary circuits, using fresh vertices. This gives a 55-tetrahedron
+complex with 30 boundary triangles. Cone its boundary to close. The
+certificate checks that every vertex link of the closed complex is a
+connected triangulated 2-sphere. It checks mod-two second homology,
+triviality of the fundamental group by 86 generator eliminations in the
+edge-path presentation, and independently that deleting the first
+facet leaves a complex that collapses to a point in 190 elementary
+pairs. Together with the standard 3-dimensional Poincare/Moise
+theorems (or the PL collapsible-manifold ball criterion applied after
+deleting the facet), these certify the ambient 3-sphere.
+
+This is a sharp obstruction to the proposed contraction rule, **not**
+a pair of distinct manifolds with the same entire dual graph. In
+particular, a local recognizer that sees only the marked induced cubic
+dual and knows that its complement is connected cannot justify this
+contraction. Any replacement rule must add genuinely new data from the
+outside neighbors, or exhibit an isomorphism of the entire dual
+graphs of two ambient triangulations.
