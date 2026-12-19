@@ -1240,3 +1240,100 @@ eliminating the three-edge path. Hence if J were nonempty
 it would consist entirely of two-edge paths, already
 excluded by the directed cycle argument. The stable-tag
 argument then proves equality.
+
+## The first even comparison in a prime subquartic pair
+
+Here prime means **no nontrivial four-edge cut** in the
+common facet graph. This subsection excludes a changed face
+with a 3-cycle permutation when both partner graphs have
+maximum degree four; it does not exclude all-swap comparisons
+when both partner graphs contain triangles.
+
+**Reduction and exact finite replay (independent review pending).**
+A 3-cycle event taints each of its three old edges. For one
+such edge, write the image-pair word starting immediately
+before that event. Rotate the names of the shared three
+corners so that the first pair is {0,1}, the second is {1,2}
+and the shared target face is {0,1,2}. The three forward
+words therefore have cyclic rotations of these base labels.
+The carrier at this chosen first event is known from the
+given old-to-target labeling on that tetrahedron. At a swap
+event just one old endpoint uses a third-vertex slot and the
+carrier assignment stays the same across the event. At an
+even 3-cycle event, the third vertex must be a partner of
+both endpoints, and the assignment switches across the
+event: the shared target corner belonged to different old
+endpoints on its two sides. At each stationary gap the
+assignment switches only if there is an odd number of
+tags of the old pair itself. Each old endpoint has at most
+three other partners, and distinct events use distinct
+third vertices. Thus event count plus even-event count is
+at most six. With at least one even event and at least
+four events (the general short-motion check), the total
+event count is four or five. The token-order condition is
+unchanged; it comes from the target oriented links, not
+from comparing source endpoint names.
+
+Enumerate all local target words of those lengths, the
+even-event subset including the first event, and the tag
+parities. Every motion edge, every pair of an even-event
+triangle, and every tagged stationary pair is an edge of
+the target partner graph. Combine the three words across
+the same 3-cycle triangle. Their other event faces must be
+distinct, because no other source face can contain two
+different edges of the original triangle. The combined
+target degrees are at most four. For any other known
+target event face containing a target shared-triangle edge,
+its reverse taint status and permutation parity are fixed
+by that face's known swap tag or 3-cycle. These mandatory
+reverse events are included in the reverse word for that
+edge, which also has four or five events (its first is even).
+
+For the prime filter, four faces forming a tetrahedron
+boundary are a closed mod-two support and hence a dual cut
+in the sphere. Since the graph is prime, it is the boundary
+of one actual tetrahedron. Such a tetrahedron can contain
+at most two event faces of any one word; if two, they must
+be consecutive around the source link, since the matched
+tetrahedron is visited just once. If the resulting known
+four-face supports force the entire boundary of a
+4-simplex, the sphere is that boundary by dual connectivity.
+Its five-facet graph determines it with all graph
+automorphisms: relabel the first tetrahedron and its four
+neighbors, whose respective extra vertex must coincide
+by their pairwise ridge adjacency. This case cannot yield
+a discrepancy.
+
+For every remaining forward triple the three target
+triangle corners already have partner degree four
+(checked in the replay). Thus any new event in one of the
+reverse words uses a reverse source third vertex from the
+known partner set of its endpoint(s) in this finite graph.
+The reverse local templates reverse the cyclic permutation
+on the shared face; this is implemented by swapping the
+first two reference labels for each edge. Assign reverse
+source event triangles to their required known faces where
+applicable, with the prescribed swap tag and parity.
+Simultaneously embed the three reverse target words in
+the original corner labels and apply the degree and prime
+filters. On any known face appearing on both lists the
+triangle correspondence must be one-to-one, contain the
+specified original old partner edge, and agree with the
+known swap tag (or even parity already checked in the
+reverse-source assignment). Missing face correspondences
+are unconstrained, which can only enlarge this search.
+
+Replay verify-quartic-even-prime.mjs. The number of
+single local templates is 54. The forward joint levels
+have 54, 2,004 and 11,928 placements, leaving 1,136
+after the prime filters. For 772, 254 and 107 of these
+the respective first, second and third inverse stages
+have no placements. The final three forward candidates
+give four joint placements; every one has at least
+three four-face boundaries in the reverse sphere
+sharing the same face {0,1,2}. They would be three
+distinct actual tetrahedra incident with that face,
+contradicting thinness. Therefore no such 3-cycle
+event occurs in a prime pair with both degree bounds four.
+The unresolved subquartic case now includes all swaps
+with triangles in both partner graphs.
