@@ -2625,3 +2625,135 @@ nonzero coefficient, impossible.
 Thus the two opposite contacts and one doubly
 separated label cannot support a positive exterior
 extremum, regardless of which alignments occur.
+
+## Aligned same-orientation contacts beside one separated label
+
+Keep p,q resolving z and N doubly separated. The leading
+N-relative z depth is d<a; every other label has the
+same nonzero absolute z site Z_0 at depth d, since N is
+the unique z outlier. An aligned pair here is N with a
+contact at the same leading relative w site, with their
+mutual w depth strictly greater than that coarse depth.
+
+If both contacts align with N, write c for their common
+coarse w depth. At that scale p,q,N lie at one site and
+T at another, so N's absolute w site is nonzero. The
+identity I=sum m_i(z_i-z_C)w_i has one leading term
+from N at order d+c, while every other term has order at
+least a+c>d+c. Thus d+c=0 and all auxiliaries are
+regular. The only possible maximal ordinary N edges
+are N-p,N-q, since its T edges are below the contact
+baseline. If one is maximal then both by A_N; their
+w depths must then agree (both z depths are d), so the
+mutual p-q w depth is at least that and its z depth
+is greater than d. This gives a stronger edge, impossible.
+The mutual p-q edge has w depth >c and z depth >=a,
+so s>(a+c)/2. Each contact has at most one T candidate
+at s; the two A equations therefore require the mutual
+edge and both T edges to be maximal. If the T anchors
+coincide their z depths 2*s-c force a stronger mutual
+edge. If distinct, either selected anchor term has a
+unique deeper z denominator than the other forces on
+its exterior label, and the w-force right side is
+lower by 3*s>0. Both alternatives are impossible.
+
+Now suppose only N-p aligns, at relative w depth c_p=e;
+the N-q w difference is the minimum of those relative
+depths. The only possible maximal N ordinary edge is
+N-p. If it is maximal then A_N requires its auxiliary
+also to be maximal, and comparison with the w force
+(normalized in the z depth d; all other N edges have
+lower weights and the same z depth d) gives
+z_N/(z_N-z_C)=-2. This contradicts the unique-outlier
+z centre ratio (M-m_N)/M. Thus no N edge is maximal.
+Its z-force equation can be used to control the lower
+but potentially amplified N-p term: if s+d+c_p>0,
+scale that force by the maximum normalization times
+a w factor of depth c_p. The N right side vanishes
+because its absolute z depth is d, and all remaining
+terms vanish since they have lower weights and w
+depth at most c_p (N-q is nonaligned). Hence N-p
+itself vanishes at this scale, also in p's z force.
+
+Write c_0=min(c_p,c_q). If c_q<c_p then q is the
+unique shallow w label at c_0, so N has nonzero
+absolute w site at that scale, and the single leading
+N term in I gives d+c_0=0. If c_q>c_p, the fixed
+aligned cohort N,p is the only shallow w site at c_0,
+giving the same conclusion. If c_q=c_p=c and N has
+nonzero absolute w site at c, the single leading
+inertia term again gives d+c=0. All these cases have
+s+d+c_0>0. Otherwise c_q=c_p=c, N and p have
+absolute w site zero at c, and q has a nonzero site
+by nonalignment. If d+c>=0 the same strict inequality
+holds; if d+c<0, q's auxiliary forces s>=-(d+c).
+Under strict inequality we again have s+d+c_0>0.
+
+In all these lower-auxiliary regimes, the two-label
+argument of the nonaligned section now applies with
+the proved control of the amplified N-p term: the
+N contributions to the w forces are lower with z
+depth d<a, and the right sides are lower from
+s+d+c_0>0 and a>d. In particular the unequal-depth
+offsite derivative is obtained by summing within its
+fine z subclass, not by dropping an amplified
+internal force. This leaves only c_q=c_p=c, N and p
+at absolute w site zero, and s=-(d+c)>0.
+
+At that order put W for the nonzero triangle absolute
+w site, u,v for the relative p,q sites, and P,Q,C
+for masses of p,q and triangle total. Relative w
+centre with the zero N site gives, after W=1
+normalization, u=-1 and v=-(C+Q)/Q. The p auxiliary
+is lower, while q's is maximal. At q no N force
+is amplified by nonalignment. If K, the p-q weight,
+were lower, the q auxiliary and A would require
+(W+v)/v=-2 by the q z force, whereas the ratio
+is C/(C+Q). Thus K is maximal. If s>(a+c)/2, p's
+fixed A requires a single maximal T anchor with
+weight X=-K. The p-q z depth then equals the
+anchor z depth 2*s-c>a, forcing q onto the
+same T site. At p the leading w force gives
+equality of its two scaled z differences, since
+X=-K and the right side is lower; q and the anchor
+would coincide at the selected depth. This is
+impossible.
+
+Finally suppose s=(a+c)/2. Both offsite z locations
+x,y are distinct (any coincidence would give a
+stronger edge), and the w-force right sides are
+lower by 3*s. Put U=X/K=-1 and V=Y/K with Y the
+summed q-to-T weights. The q z force and A give
+
+    K/(Z_0*W)=-(C/2)*(2+3*C/Q),
+    V=-1-1/(2+3*C/Q).
+
+Thus U,V and the normalized u,v are independent
+of the free mass P. With Delta=x-y, and signed
+potentials F_p,F_q on the fixed T shape, the two
+metric and derivative equations of the previous
+offsite boundary argument hold:
+F_p^2*Delta=Q^2*U^2*u/(u-v)=-Q^3/C,
+F_q^2*Delta=P^2*V^2*v/(u-v), and the same finite
+nonzero logarithmic derivative products
+2*U*(F_p'/F_p)*Delta=1,
+2*V*(F_q'/F_q)*Delta=-1.
+Here the N-p term that can be amplified in the
+z force is not used; X=-K came from the fixed A,
+and both derivative forces have N denominators
+of the shallower z depth d. At P=0 the valuation
+contradiction is exactly as in the nonaligned
+offsite argument: finite nonzero Delta forces
+a zero with divergent logarithmic derivative,
+zero Delta forces both sites to the same T pole
+and prevents F_q^2*Delta from tending to zero,
+and divergent Delta forces the signed sum of
+T masses squared to equal -Q^3/C, a nonidentity.
+This closes single alignment.
+
+Hence all tertiary exterior contact patterns
+with exactly one doubly separated label have
+been excluded at generic triangle-resonant masses.
+The remaining pattern has two doubly separated
+labels and one contact, with the uniquely shallow
+contact case treated earlier.
