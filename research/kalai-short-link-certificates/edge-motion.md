@@ -501,3 +501,92 @@ This gives a new sufficient condition for equal transports.
 It relies neither on finite enumeration nor on identifying a
 chosen sphere from a graph alone; assessing low-girth competitor
 pairs remains necessary for the general conjecture.
+
+### One canceled edge and reverse girth 2d-4
+
+**Hand proof, independent review pending.** If d is at least six,
+maximum degree(H) at most d and girth(H') at least g = 2d-4
+force equal transports. Here g is even and at least eight.
+A nonzero M has exactly one cycle: its size is at most g+2
+and two cycles would need at least 2g edges. Event count is
+one of g, g+1, g+2, with matching parity for size(M).
+
+All differences are transpositions (a 3-cycle would give a reverse
+partner triangle). In any stationary gap, a carrier flip can occur
+only if the current pair is a reverse partner edge, by a tag of the
+old pair. Only the parity of those tags in the gap affects carriers
+at events. The total number of odd gaps has the parity of the token
+exchange, as in the preceding proof.
+
+If M is a simple cycle of the full event length m, an even m gives
+an anchored star. Its anchor can be adjacent in H' to at most
+one cycle leaf: two spokes form a cycle with the shorter connecting
+arc of length at most floor(m/2)+2 <= g/2+3 < g. There is at most
+one possible tagged gap, and parity is even, so only one old
+endpoint moves, m times, impossible since m>d-1. Odd m is g+1.
+Its motion cycle is chordless (a chord with the shorter arc makes
+a cycle shorter than g), so the previous argument for an odd
+simple motion still applies: one odd gap and the 1 versus m-1
+imbalance.
+
+The last case is g+2 events and |M|=g. Every edge of M is used
+once, and there is exactly one other edge f used twice.
+Indeed the two extra occurrences could also consist of using
+one cycle edge three times; that case cannot occur: the token-flow
+and girth argument below treats it separately.
+
+If f is outside M, it is not a chord, so it either misses the
+cycle or is a pendant edge attached at a single cycle vertex z.
+The number of moves in each direction across f agrees, by cut
+balance in the graph of used motion edges. The cycle moves all
+go the same direction, by balance on the cycle. The named tokens
+return to their starting positions since g+2 is even.
+
+* If f misses the cycle, there is one token on each motion
+  component. At most one edge of H' joins an endpoint of f to
+  any cycle vertex: two such edges with the shorter cycle arc,
+  plus possibly f, create a cycle of length at most g/2+3
+  (if they join the same cycle vertex and distinct endpoints,
+  they create a triangle). The pair on that sole possible tag
+  edge can occur in at most one cyclic stationary gap. Otherwise
+  the cycle token must be stationary there across two successive
+  moves out and back by the other token on f, repeating the same
+  union triangle. Hence no gap has odd tag parity, and the old
+  endpoint counts are g and 2.
+* If f=z-x is pendant, the token using f goes out and back along
+  it. Since each named token returns to its original vertex,
+  the number of its cycle moves is a multiple of g. The token
+  using f cannot make the entire cycle while the other token is
+  stationary on the cycle, as this would collide. Thus the other
+  token makes all g moves and must cross z while the first is at
+  x. The only possible tag gaps are immediately before retreat
+  with the moving token at the predecessor of z, while the moving
+  token is at z and the retreating token is at x, and immediately
+  after return with the moving token at the successor of z.
+  Indeed there are no cycle chords and x can have no second
+  cycle neighbor (would give a cycle of length at most g/2+2).
+  The moving token visits each vertex once, and the retreat must
+  encompass its visit to z. Between consecutive possible tag
+  positions the two tokens make one move each. Parity limits
+  odd tag gaps to zero or two, and the interval between any two
+  of the listed gaps has equal numbers of moves by the tokens.
+  A reassignment across two gaps therefore leaves the old endpoint
+  counts g and 2, as without flips.
+
+It remains to rule out a cycle edge f used three times. The used
+graph is the cycle alone. Conservation of net motion at each
+vertex applies to signed edge traversal counts. On the other g-1
+edges the net is one in a common direction. Hence f is used twice
+forward and once backward. The two tokens cannot pass on the
+cycle, even with that one backward move: lift to positions with
+difference in (0,g) and change each by +1 or -1 as needed; leaving
+that interval would collide. Even event count fixes both named
+positions modulo g, while total net forward increase of the two
+lifts is g. One lift must therefore increase by g and the other
+by zero, taking their difference outside (0,g), impossible.
+
+In all cases a tainted partner edge is impossible, as g>d-1.
+Finally if all tags are stable, a nonempty comparison yields a
+reverse closed trail of at most d distinct tag images, as above.
+This contradicts g>d. The unrestricted degree and low reverse
+girth cases remain unproved.
