@@ -127,3 +127,9 @@ with VERIFIED rather than relying on the solver's UNSAT exit status.
 
 The same sparse constraints independently exclude cap 44
 (`--cap44`); this does not make the exclusion budget-independent.
+
+Finally the same 79-guard formula is UNSAT with **no deletion budget** at
+all in the radius-two pool. Replay with `--uncapped`; the fresh proof was
+accepted by DRAT-trim. This removes the budget hypothesis, but only for
+this eleven-orbit support, seed-4 action, and radius-two pool, not for all
+possible symmetric marked torus fillings.
