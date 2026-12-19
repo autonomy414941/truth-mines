@@ -942,3 +942,39 @@ Thus the only possible distance zero at a pole of a
 hub diagonal is PQ, and it must occur at one of the
 two stated endpoint positions (with the reflected
 conditions at poles of ST).
+
+### Endpoint completion for the pendant pair
+
+Both endpoint possibilities above can in fact be excluded,
+but use the leading hub equations before comparing coordinate
+differences. In the u=0 case w_Q~(X-L)/d and PQ→0
+forces w_P to grow relative to 1/d by the force bound
+just established. Since P is sublinear in both columns
+and AP is fixed, z_P then grows relative to 1/d as well.
+Consequently PT diverges: z_T is of exact order 1/d
+and w_T-w_P~d. BP and BQ diverge because both P,Q
+are sublinear in both columns. The two positive-mass
+identities in the generic position argument would still
+hold if TQ also diverged: the same four leading w rows
+are valid, using SP and AQ nonvanishing and all those
+scaled pendant w coordinates zero. Hence TQ must be
+a unit, since it cannot vanish at this pole. But then
+z_Q=O(1/d) from w_T-w_Q~d and z_T=O(1/d).
+Now both differences on PQ are dominated by the
+corresponding P coordinates, and PQ^2→AP^2=V≠0.
+
+In the u=1 case w_P~V/d and PQ→0 forces w_Q to grow
+relative to 1/d. It remains sublinear. Fixed SQ gives
+z_Q-z_S~L/w_Q, larger than order 1/d, so
+z_Q-d~L/w_Q and BQ diverges. PT and TQ both diverge
+by opposite scaled phases. If BP diverged, once again
+the same four leading w rows would give the incompatible
+two positive-mass identities. Thus BP must be a unit.
+Since w_P-d~ -d, this implies z_P-d=O(1/d). Hence
+z_P-z_Q~ -L/w_Q and w_P-w_Q~ -w_Q, giving
+PQ^2→L≠0.
+
+This completes the exclusion: no interbody distance has
+a zero at any pole of AB, or by reflection at any pole
+of ST. The proof does not claim a given distance has
+no zero at finite hub values.
