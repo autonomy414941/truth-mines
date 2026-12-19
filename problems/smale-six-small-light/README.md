@@ -187,4 +187,7 @@ Mixed eleven (author argument and exact rational replay, backup 7f35266ad): all 
 
 Two-group mixed twelve (author argument and exact finite-field replays, backups 890b8d06e and 55af51dff): the ordinary K4 and two-triangle auxiliary-six possibilities are excluded over a purely auxiliary mass divisor. The split replay checks 144 two-shared-row normal assignments, plus 132 three-shared-row nonidentity witnesses and 12 symbolic boundaries; the connected replay checks 48 finite-field rank witnesses and two symbolic collisions. Of the connected three-group paths only O3--A3--O6 and O3--A6--O3 remain. Disconnected/longer mixed-twelve paths, larger mixtures, and pure ordinary K5/K6 are open. No independent review or all-mass finiteness claim, and Draft #526 unchanged.
 
+
+Mixed twelve and thirteen complete (author arguments and exact replay, backups dab17aa92 and a4628e44b): the last connected twelve-edge all-auxiliary path has a one-variable rank certificate in all 375 normal cell/sign patterns, removing four universal collision factors. The other twelve-edge paths and all thirteen-edge profiles are excluded by depth, label-count, and triangle-magnitude arguments. Remaining partner types over the generic auxiliary rank-one divisor: pure ordinary K5/K6 or mixed at least fourteen edges. The next high-support case includes a sourced ordinary K5 with four auxiliaries. This is not a proof for all mass divisors or all positive masses; independent review pending, Draft #526 unchanged.
+
 Status: open
