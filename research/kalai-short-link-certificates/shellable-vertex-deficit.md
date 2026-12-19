@@ -140,3 +140,75 @@ All face comparisons are trivial. This illustrates why the absence
 of vertex-good orientations alone cannot produce a full-dual
 counterexample, even though it defeats the universal-orientation
 approach to the deficit inequality.
+
+## Deficit one still forces the target to be a 3-sphere
+
+The fundamental-group estimate above can be improved at r=1. There is
+exactly one extra vertex sink and one extra edge sink in the
+transferred shelling orientation: the vertex and edge counts both
+differ by one. A sink in the star of a previously seen face is extra
+exactly when the added tetrahedron has no earlier shared ridge
+containing that face.
+
+If every attachment intersection is connected, van Kampen immediately
+gives trivial fundamental group. Otherwise, let T_v be the unique
+attachment with disconnected intersection. Its intersection is a
+shared triangle and its opposite vertex v as an isolated point. This
+uses up the extra vertex sink, and uses no extra edge sink. Let T_e be
+the unique extra edge sink, for old edge e.
+
+Consider the prefix-induced dual graph on tetrahedra containing v.
+The step T_v begins its second component, and no third component can
+ever start. The two components must eventually merge since the full
+vertex star is connected. When a later tetrahedron merges the two
+components, its two shared ridges containing v, one from each
+component, intersect in an edge v-w. Thus w already occurs in the
+links of both components strictly before that merge. At the *first*
+such contact of the two link vertex sets, the new tetrahedron
+containing v and w is adjacent through a ridge containing v only to
+its own component, and has no earlier shared ridge containing v-w:
+such a ridge from its own component would contradict first contact,
+and from the other component would merge them before contact. This
+is the unique extra edge sink. Therefore T_e occurs strictly after
+T_v but before the dual-component merge; e=v-w. Before T_e these
+two link vertex sets are disjoint.
+
+Split v into two points in the prefix just before T_e, one per
+component. This is a simplicial complex and its quotient identifying
+the two points is exactly the original prefix: the disjoint link
+vertex sets mean no earlier edges or higher faces are additionally
+identified. In the split prefix, add the facets in the same order.
+Every earlier-seen vertex lies in a shared ridge: the only
+exception in the original order was v at T_v, and that occurrence
+now starts a fresh vertex. Every earlier-seen edge also lies in a
+shared ridge, since T_e is not yet included. The splitting does
+not destroy those shared ridges: a shared ridge containing v
+connects its incident tetrahedra in the same v-component.
+Consequently every attachment is along a connected union of
+triangles, and the split prefix is simply connected by van Kampen.
+The original prefix has fundamental group infinite cyclic, with
+generator obtained from any path joining the two split points.
+This is the standard two-point identification of a connected simply
+connected complex (first attach an interval between the points,
+then collapse that interval).
+
+At T_e no shared ridge contains e, so the shared ridges can only
+be the two omitting one of its endpoints. It must have both:
+otherwise the endpoint opposite its sole shared ridge has another
+extra vertex sink. The intersection with the previous complex is
+their union D together with the edge e. The shared ridge containing
+v lifts at the *other* split point from the old copy of e, since
+this step is first contact of the two link vertex sets. A path in
+D through one of its two common vertices connects v to w, and
+lifts to a path from that other split point to w. Together with e
+it gives the generator of the original prefix group. Adjoining
+T_e kills that generator by van Kampen. No later step can add a
+generator because the extra vertex sink was exhausted at T_v.
+The target is simply connected, hence a 3-sphere.
+
+Combining this with the density inequality, a shellable n-vertex
+3-sphere with at most 2n-6 missing edges cannot share its facet
+dual graph with any non-spherical closed combinatorial 3-manifold:
+a deficit of at least two would require at least 2n-5 missing edges.
+The deficit-one case does not yet imply that the two 3-spheres
+are simplicially isomorphic.
