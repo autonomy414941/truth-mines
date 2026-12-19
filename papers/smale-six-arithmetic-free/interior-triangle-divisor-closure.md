@@ -1129,6 +1129,43 @@ specified homogeneous depths. Here exterior edges mean
 all ordinary edges with at least one endpoint outside T,
 excluding only the three internal T edges.
 
+First exclude any primarily maximal exterior edge of z depth a.
+Such an edge joins two exterior labels and has w depth
+beta=2*s-a>c. At that depth its entire w coarse class is
+exterior because each exterior w difference to T has
+depth c. The primary w subclass balances and depth sum thus
+hold, from the exterior z-force equations only. A single
+maximal edge at beta in its coarse class is impossible.
+There are at most three exterior labels. If all three edges
+are maximal at beta then all three exterior z differences
+have depth a. If there are exactly two maximal edges at beta,
+write them jh,jk. The w subclass equations at that depth force
+h,k into the same finer w subclass: otherwise the subclass
+containing h sees exactly one maximal edge crossing. Thus
+v_0(w_h-w_k)>beta. If v_0(z_h-z_k)>a or even equals a with
+that w strict inequality, the hk edge has order strictly
+greater than s. At the same time the ultrametric inequality
+gives v_0(z_h-z_k)>=a, since the jh,jk z depths are a. This is
+already a contradiction. Hence only the three-edge possibility
+requires a further check.
+
+In the three-edge possibility, a maximal exterior-to-T edge
+at an outer label would have z depth 2*s-c>a. The w-force of
+that outer label would then have a single strongest term:
+the selected edge to T contributes U/(z_j-z_i), all other T
+edges have z depth a, and every exterior-to-exterior z
+difference has depth a. The right side is lower order since
+s+a+c>0. Thus no maximal T edge exists at any outside label.
+The fixed A equations at all three outside labels, scaled by
+their masses, have no leading auxiliary contribution by
+s+a+c>0. They make the two incident exterior weights sum to
+zero at every vertex. The unoriented incidence matrix of the
+triangle is invertible in characteristic zero, a contradiction.
+This proves that no primary maximal exterior edge has z
+depth a. In particular we do not take a z subclass balance
+at depth a through a T label: summing just its exterior
+equations would not cancel internal T-to-exterior terms.
+
 Refine the primary pole valuation by the three independent
 mass coordinates outside T, leaving the three T masses at
 zero secondary valuation. Select exterior edges attaining
@@ -1147,22 +1184,15 @@ It suffices to recover the missing subclass balance in each
 selected-depth coarse class. If there is only one subclass
 with T endpoints, infer its balance by summing the others:
 the selected edge terms are antisymmetric within the coarse
-class. In the z column at primary depth greater than a a
-coarse class has at most one T label, since their z sites at
-a are distinct. At primary depth equal to a there is no
-selected edge incident on a T label, since such an exterior
-edge to T has w depth c and hence order (a+c)/2<s. A
-subclass containing T but having no selected anchor edge
-does not automatically have a balance from those anchor
-equations; instead sum the original equations only over its
-exterior labels. At z depth a, any selected crossing edge has
-two exterior endpoints, so this gives exactly the desired
-balance. In the w column at primary depth c the three
-T labels lie in a single refined subclass since b>c. At
-primary depth greater than c again no selected edge can
-touch T in that column and the same exterior-only sum works.
-The same arguments apply when partitions are refined by the
-secondary coordinates. This supplies all subclass balances,
+class. In the z column every selected primary depth is
+greater than a, so every coarse class has at most one T
+label. In the w column at primary depth c the three T
+labels lie in a single refined subclass since b>c. At primary
+depth greater than c a coarse class that contains an exterior
+label contains no T label, because every exterior w
+difference to T has depth c. The same arguments apply when
+partitions are refined by the secondary coordinates.
+This supplies all subclass balances,
 so the selected exterior depth graph has a nonzero ordinary
 circulation.
 
