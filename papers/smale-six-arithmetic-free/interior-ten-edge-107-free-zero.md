@@ -265,44 +265,36 @@ off-column position). This includes both affine rank
 possibilities, and is only a support restriction, not
 the exclusion of either set of signed force equations.
 
-## GQ pole restriction for a noncollinear triangle with unequal relevant sides
+## No GQ poles for a noncollinear triangle with unequal relevant sides
 
 This section is separate from the finite collision inventory.
 Assume the fixed triangle is noncollinear and AF differs
 from both AG and FG. There is no restriction on AS or FT.
 
-Suppose GQ has a pole. Q is unbounded, and its direct
-force at G has lower order than a same-column Q pole,
-since the inverse cube of GQ tends to zero. If both radial
-movers pole, all forces at G except possibly Q are
-bounded, and its leading equation cannot support a
-centre pole from Q alone. More directly, the Q force
-at G need not be bounded when Q has one pole and GQ
-grows slowly, so the centre may have subleading growth.
-But every leading Q coordinate pole is then either
-dominated by a radial pole or cancelled exactly. In
-either event the largest radial pole order is at least
-the Q pole order. At that largest order, the G forces
-from S,T are bounded and its Q term is lower order,
-so the centre's coefficient vanishes. Each radial
-mover attaining that order needs cancellation of its
-own fixed-radius force at its anchor; the cross radial
-force there is bounded. Q can be nonregular at at most
-one fixed anchor, since it either has both coordinates
-pole or a single bounded complementary coordinate.
-If just one radial mover attains largest order,
-centre cancellation requires Q in the same column
-at the same order, and its corresponding weak limit
-is that radial mover's anchor. At the other radial
-anchor its own pole force is the sole unbounded
-external force. The G row then forces the centre
-at that secondary order to match Q's subleading
-contribution, not necessarily bounded, so this
-case requires an additional analysis below.
+Suppose GQ has a pole. Q is unbounded. If both radial
+movers pole, choose a column and a coordinate with
+largest pole order N among all the movers. At G the
+radial forces are bounded, and the Q force is of lower
+order than N because GQ diverges. Thus the centre has
+no order-N coefficient. The largest coordinate order
+must be attained by a radial mover: otherwise a largest
+Q coordinate gives a nonzero centre coefficient in its
+column. At the anchor of a radial mover of that order,
+its own fixed-radius force has order N, the cross
+radial force is bounded, and the centre has lower
+order. Hence Q's distance to that anchor cannot
+diverge, since its coordinate orders are at most N.
+This forces Q to have just one pole column and the
+other coordinate to tend to that anchor's nonzero
+complementary coordinate. Consequently QG has squared
+metric of exact pole order equal to Q's growing
+coordinate, and its force at G is bounded; the
+centre is now bounded in both columns. At the other
+radial anchor, the Q force and the cross radial
+force are bounded, while its own radial force
+poles. Contradiction.
 
-We first give the complete result for places with
-exactly one radial pole (the only case where the
-critical-point test is needed). If neither radial
+If neither radial
 poles, Q certainly cannot have two pole columns:
 all of its pair distances would diverge, making its
 own force too small to balance its displacement
@@ -391,7 +383,10 @@ fractional-linear charts on [0,1] and a positive
 Taylor shift at 1 for r≥1. At r=1 cancel the
 denominators first and the two numerators have gcd 1.
 Thus the critical derivative condition is impossible.
-This proves that at a GQ pole both radial movers
-would have to pole. The unequal relevant sides
-and noncollinearity hypotheses are used only to
-exclude the one-radial case (and its reflection).
+This excludes a GQ pole in every case. A nonconstant
+meromorphic distance must have a pole on the complete
+curve. Hence type 107 is impossible under the stated
+noncollinearity and unequal relevant side hypotheses.
+No equality assumption on the radial bars was used.
+The collinear and the two specified isosceles anchor
+regimes still need separate arguments.
