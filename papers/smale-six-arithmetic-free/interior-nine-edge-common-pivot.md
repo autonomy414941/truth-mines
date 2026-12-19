@@ -207,3 +207,73 @@ that point's. It cannot equal both. Exclude a w
 pole by symmetry. Thus satellite 3 is fixed, and
 the four-fixed-framework theorem applies. Only the
 collinear beta-zero case remains in this regime.
+
+## Complete the remaining pivot branches
+
+**A lone satellite pole is impossible for any radii.**
+Its bounded centre column forces both finite satellites
+to provide zero interactions at both B and C, as in the
+first subsection (one zero interaction at a finite row
+cannot diverge in just one column). Their limiting
+positions are crossed pairs (z_B,w_C) or (z_C,w_B).
+Their respective fixed squared radii are positive
+real, so the products z_B*w_C or z_C*w_B show that
+the physical nonzero B,C point vectors lie on the
+same ray from A. Rotate this ray to the positive
+real axis. All four finite bodies other than A
+have strictly positive w limits, while the lone
+unbounded satellite has w->0 if its z diverges.
+The limit c_w is then nonzero and the centre z
+has a pole, contradicting constant c_z*c_w.
+The opposite column is symmetric.
+
+**Two equal radii with beta=0.** If alpha!=0 and
+satellite 3 has a pole, its relation z_3=alpha*c_z
+gives a centre pole in the same column. B,C fixed
+rows can supply it only if both other satellites
+are finite (with at most one such finite body
+its zero force would diverge in the other column
+too). This is the excluded lone pole. Thus 3 is
+fixed, and four fixed bodies are impossible.
+
+**All radii equal r with r^3=M, two poles.** The
+poles cannot be in opposite columns by constant
+centred inertia. Take them both in z. At each
+fixed nonpivot row a sole bounded satellite's
+zero could not supply a one-column centre pole.
+Thus c_z,c_w are bounded, and the bounded
+satellite T cannot have zero distance to B or C
+(the two polar forces are regular there).
+The physical finite bodies B,C,T have nonzero
+w limits, since their radii about A are nonzero.
+Consequently all forces on them from the two
+polar satellites tend to zero (their metrics have
+poles and numerator growth is no larger than the
+corresponding coordinate growth). Take the limit
+and sum the three w force equations for B,C,T
+with their masses. Their mutual forces cancel,
+and the remaining force comes from pivot A:
+if S is the mass sum of B,C,T, this gives
+
+   M_A * sum_{j=B,C,T} m_j*w_j/R_j^3
+      = (1-S/M) * sum_{j=B,C,T} m_j*w_j.
+
+Here c_w at the place is exactly sum m_j*w_j/M
+because both polar satellites' w tend to zero.
+But the force at A requires
+sum_{j=B,C} m_j*w_j/R_j^3 =
+sum_{j=B,C} m_j*w_j/M: all satellite terms
+have centre-corrected scalar r^(-3)-1/M=0.
+The same equality holds with T added, since
+R_T=r. Substitute to get
+(M-S-M_A)*sum_{j=B,C,T} m_j*w_j=0.
+The two polar masses are positive, so c_w=0
+at the place. Since c_z is bounded, the
+constant c_z*c_w is zero. On the physical
+arc it is a square norm, so the centre is
+fixed at A. This is the already excluded
+fixed-centre common-radius case.
+
+Thus all pivot types 63 are excluded, without requiring
+common radius for B,C or a centered co-circular
+classification.
