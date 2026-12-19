@@ -687,3 +687,240 @@ remaining product relation. Thus these are liftable
 witnesses on the actual leading shape family, not
 arbitrary four sites. These reusable tests do not
 yet treat weak/exterior poles.
+
+## Secondary exterior-zero exclusion at a pure K4 pole
+
+We now use only distinct sites in both K4 columns, the four-site
+signed potential tests, and that the two labels exterior to K4
+have constant A gradients. Let (a,b) be the common leading
+coordinate depths of the K4 clique, C its mass centre, and s>0
+a maximum order of an exterior ordinary edge. Every exterior
+auxiliary order is at most s by its fixed A equality. An
+external label cannot resolve both columns at once: if its
+centroid differences in z and w had depths >=a,>=b then each
+distance to the clique would vanish at least as fast as its
+strongest edges, contrary to the pure K4 classification.
+It is therefore separated in both columns or resolves one.
+We continue to normalize the total physical mass centre to zero.
+
+### Both separated, or opposite contact orientations
+
+If both labels are separated, the earlier signed contraction
+applies directly: the effective ordinary coefficients on the
+two C-to-exterior edges are signed sums over the four clique
+masses, generic units by the exact witness above. Aggregate the
+four clique force equations to keep the centroid auxiliary term;
+strictly higher primary errors do not enter depth subclass
+balances. The ordinary-cycle and auxiliary parity argument with
+one unit centroid and two independent masses excludes s>0.
+
+If the two labels resolve opposite columns, their mutual edge
+has smaller order than both of their clique baselines, and no
+deeper denominator in either force at either endpoint. Each
+contact is the unique shallow label in its unresolved column.
+There the absolute exterior coordinate divided by its difference
+to the clique centroid has the leading ratio (M-m_j)/M. An
+auxiliary tie would instead force -2 by the constant A equation
+and the force divided by the common leading unresolved-coordinate
+difference. Thus the auxiliary cannot tie. At any maximal
+contact a match to a clique site would leave a unique strongest
+ordinary edge, contradicting A. Offsite the order is half the
+sum of its two coordinate depths to the clique. The fixed A
+and derivative force give F=F'=0, because the absolute
+unresolved coordinate is at its relative depth and the force
+right side is lower by three times this positive order. This
+is excluded by the four-site squarefreeness test.
+
+### Both resolve z, with different w depths
+
+Let their w depths from the clique centre be c_p<c_q<b.
+The absolute w depth of every label is c_p (p is the uniquely
+shallow label), and the absolute z depths are at least a.
+Let t=-(a+c_p) and s_j=(a+c_j)/2, so s>=s_q>s_p. If s<t,
+the external fixed A equations make the two exterior leading
+z sites at depth a zero, since their absolute w sites at c_p
+are nonzero. Then the z centre makes the clique centroid z
+site zero, which generically is not a clique site. Summing the
+two exterior w forces cancels the mutual term exactly. All
+remaining denominators have depth a and weights of order at
+most s, while the right side is minus the clique total mass
+times its w centroid, of depth c_p<-s-a. Contradiction.
+
+For s>=t the shallow label p has no maximal auxiliary:
+above threshold by the bound, and at threshold by its
+positive unique-outlier ratio in the z force and fixed A,
+as above. The deeper label q has zero sum of its primary
+maximal clique weights, by its z force normalized at c_q
+(the mutual denominator is shallower and the rhs has
+positive order since v_0(z_q)>=-s-c_p by the auxiliary
+bound). If the mutual edge were maximal then p's fixed A
+would require a maximal clique edge at p. This is uniquely
+to a clique anchor, since s>s_p. Its z depth and the
+p-q z depth would both be 2*s-c_p, so the q-anchor z
+depth is at least that. With q's w depth c_q>c_p this
+would be stronger than s. Thus the mutual edge is lower.
+Then both auxiliaries are lower and p cannot have a
+maximum alone. Label q is maximal and offsite, with
+s=s_q and F=0 from A. If s>t, sum the mass-weighted w
+forces over the exterior labels having this same fine z
+site at depth a. It is not a clique site, so no clique
+equation is missing; internal amplified lower edges
+cancel exactly, and all crossing lower terms disappear.
+The right sides are lower by s+a+c_p>0, giving F'=0.
+If s=t, the lower auxiliaries imply both exterior z
+sites at depth a are zero. This is the clique centroid
+site, where F=0 is excluded by the exact centroid test.
+
+### Both resolve z, with the same w depth
+
+Let c<b be the common w depth. All absolute coordinate
+depths are at least a,c. If a+c>0, I could not be a
+nonzero constant. Thus t=-(a+c)>=0 and the ordinary
+baseline s_0=(a+c)/2 is not positive. If s<t, the
+leading exterior products at (a,c) vanish by A. Let W
+be the common clique w site at c. If W is nonzero,
+inertia forces the clique z centroid site to be zero.
+At most one exterior absolute w site can be zero by
+the w centre; the z centre therefore forces both
+exterior z sites to be zero, using their zero products.
+If W=0 their two w sites are nonzero (their relative
+sites to T are nonzero) and again both z sites are
+zero. In either case the clique centroid is zero in z
+and its four z sites are generically nonzero. Every
+exterior-to-clique edge then has ordinary order s_0<0.
+Only the mutual edge could attain s, requiring both
+auxiliaries to tie by A. If its w depth is >c, both
+exterior absolute w sites have the same nonzero
+coefficient at c (by COM, since both exterior labels
+then share a site distinct from the clique). Their
+absolute z depths are consequently -s-c, and the
+deeper mutual w denominator would make its z-force
+term uniquely dominant, impossible. If its w depth
+equals c, the force-to-A ratios at the two ends
+would imply W_p=-2*(W_p-W_q) and W_q=-2*(W_q-W_p).
+This cannot occur for distinct w sites. If either
+absolute w site is zero and the mutual w depth is c,
+the same force scaling first forces that label's z
+depth to be -s-c, contradicting the required
+auxiliary tie. Thus s<t is excluded.
+
+Suppose s>=t. A maximal mutual edge cannot have w
+depth >c: its exterior-only coarse w class at that
+depth has just the two outside labels, making it
+the sole selected force term, while the z-force
+right side is lower by s+depth+a>s+c+a>=0.
+If the edge is maximal at w depth c, its z depth is
+2*s-c>a, so the two exterior z sites at a coincide.
+For s>t all auxiliaries are lower; the only way to
+cancel the mutual edge in both exterior A equations
+is with a maximal clique edge at each endpoint.
+Those two must touch the same anchor (both exterior
+sites agree at depth a) with the same z depth
+2*s-c. The two weights at p are opposite by A,
+and its w force forces equality of the two scaled
+z differences to the other exterior label and to
+the anchor, contradicting the selected anchor-q
+depth. Its rhs is lower by s+2*s-c+c=3*s>0.
+
+At s=t let Z be the common exterior z site in the
+maximal mutual case. Write u,v for their relative
+w sites, W the clique absolute w site, and P,Q
+their masses. The scaled inertia identity using
+the global z centre is Z*(P*u+Q*v)=-M*W*Z=0.
+If Z=0 their auxiliaries and normalized z-force
+right sides vanish, so comparing A and the z
+force at each label gives zero mutual residue
+(the w sites u,v are both nonzero and distinct).
+If W=0, centre gives P*u+Q*v=0. With auxiliary
+coefficients J_p,J_q, subtracting A from the
+scaled z force gives
+K*v/(u-v)=-3*J_p/2 and K*u/(v-u)=-3*J_q/2,
+where K is the nonzero mutual coefficient. This
+requires J_p/J_q=-v/u, incompatible with
+J_p/J_q=P*u/(Q*v)=-1 since their z site is the
+same and their w sites distinct. Hence the
+mutual edge is lower also at threshold.
+
+With the mutual edge lower and s>=t, a maximal
+clique edge at p or q is uniquely at an anchor
+since s>s_0. Its z depth is alpha=2*s-c>a. The
+mutual edge must have strictly smaller z depth
+because its w depth is at least c and its order
+is below s. The selected anchor edge then dominates
+its derivative force uniquely, including the rhs
+by s+alpha+c=3*s>0, impossible. This completes
+the common-depth case.
+
+### One separated label and one contact
+
+Let N be doubly separated of depths d<a,e<b and let
+p resolve z at w depth c<b. N is the uniquely shallow
+z label, so all other absolute z coordinates have
+one common nonzero site at depth d; N also has
+absolute z depth d. If e!=c, the uniquely shallow
+w label makes N's absolute w depth min(e,c).
+If e=c and N's absolute w site is nonzero the
+same is true. In these situations
+I=sum_i m_i(z_i-z_C)w_i has a unique lowest-order
+term at N, of order d+min(e,c), since all other
+z differences to the clique centre have depth at
+least a>d. Thus d+min(e,c)=0 by constant nonzero I.
+Every auxiliary is then regular.
+
+If N,p are nonaligned in w, their mutual edge has
+strictly lower order than the contact baseline.
+N-to-clique edges cannot be maximal when the N
+auxiliary is lower, since their signed aggregate
+coefficient is a nonzero unit, contradicting A_N.
+If N,p are aligned, N's clique edges are again
+below the contact baseline (z depth d<a and w
+depth c), and a maximal mutual edge would be
+N's sole maximal term, contradicting A_N.
+Thus p alone is maximal. Its fixed A excludes
+a unique onsite edge, and offsite gives F=F'=0
+because the only lower exterior edge has z
+depth d<a, and the right side of the derivative
+force is lower by s+a+min(e,c)>0. This disposes
+of the regular regimes regardless of alignment.
+
+The remaining scenario has e=c and zero absolute
+N w site at scale c. Its relative w site is -W
+for nonzero clique absolute site W. Centre in w
+gives the p relative site u=-((M_C+P)/P)*W,
+where M_C is the clique mass total and P=m_p.
+It differs from -W, so the pair is nonaligned.
+The p absolute w site is nonzero and the p
+auxiliary order is t=-(d+c), whereas that of N
+is strictly less than t. Thus s>=t by A at p.
+For s>t or t<=0 the lower-auxiliary proof
+in the preceding paragraph works, since the
+derivative rhs at p is lower by
+s+a+c>s+d+c>=0. For s=t>0 the N-to-clique and
+N-p terms have ordinary order (d+c)/2<0.
+The p auxiliary tie would force
+w_p/(w_p-w_C)=-2 by comparing its fixed A and
+z force (the lower N-p denominator has depth
+c, no amplification). But the leading ratio is
+M_C/(M_C+P)>0. This final contradiction closes
+the one-separated case as well.
+
+## Conditional pure K4 divisor conclusion
+
+Using the preceding positive-order partner classification,
+any zero of an exterior distance on the complete
+normalization would occur at another pure K4 strongest
+pole on the same four labels. The preceding secondary
+test excludes it. Hence all exterior distances are
+constant as meromorphic functions on the complete curve.
+The two exterior bodies can be used as fixed distance
+anchors (their mutual distance is nonzero); real
+positions of every other body then have at most two
+choices modulo translation and rotation. This is
+incompatible with a physical arc. Thus the author
+candidate excludes a generic vertical mass divisor
+detected by a pure ordinary K4 strongest pole. It
+depends on both the earlier exhaustive strongest-pole
+shape list and the new normal/partner/secondary
+arguments. No independent audit is claimed and lower
+dimensional exceptions and other strongest-pole
+mass loci remain.
