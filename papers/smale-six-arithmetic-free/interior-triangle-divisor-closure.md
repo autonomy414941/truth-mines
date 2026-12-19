@@ -1752,3 +1752,156 @@ This excludes all homogeneous-contact-column poles
 with three distinct exterior coarse depths. Equal
 depths for exactly two of these exterior labels, or
 a label separated in both columns, are not covered.
+
+### Two equal deeper coarse depths
+
+Keep one-column contacts, with c_1<c_2=c_3=c<b. Absolute w
+depths are c_1, with common nonzero coarse site W except at
+label 1. Write t=-(a+c_1), s_0=(a+c)/2 and let s>0 be the
+maximum exterior ordinary order. The argument summing all
+three exterior w forces when s<t still applies, so s>=t,
+and clearly s>=s_0. Label 1 has no maximal auxiliary:
+for s>t by the depth bound, and for s=t by the isolated
+coarse centre ratio in its leading z force and fixed A
+equations. In either case its ordinary incident sum is zero.
+When s=t its leading z site at a is Z_1=0.
+
+For the two deeper labels p,q let u,v be their nonzero w
+sites measured from T at depth c, and let X,Y be their
+summed primary maximal ordinary T weights. Let K be the
+primary maximal p-q coefficient, or zero when this edge is
+lower. The edges from label 1 are too shallow in w to
+enter the normalized z force at depth c. Those normalized
+right sides vanish since the auxiliary bound gives
+v_0(z_j)>=-s-c_1 and c>c_1.
+
+If u=v, a maximal p-q edge, of w depth beta>c, would be
+the sole such edge in its exterior coarse w class and fail
+the z-force balance there (s+beta+v_0(z_j)>0). So K=0.
+Sum those two z forces at depth c rather than taking their
+limits separately: a subleading p-q term with a deep
+denominator need not vanish separately, but cancels in the
+sum. Thus X+Y=0. The case s=s_0 cannot have u=v, since
+the p-q z depth is at least a and its w depth >c, giving
+an edge stronger than s_0. For s>s_0 each outer label has
+at most one maximal T edge. If X and Y are nonzero their
+anchors cannot coincide (which would make the mutual edge
+stronger than s). With distinct anchors at least one of
+p,q has no z coincidence at depth >a with label 1;
+in that label's w force its T edge of depth 2*s-c>a
+is the unique dominant term, including versus the right
+side by s+2*s-c+c_1 > s+a+c_1>=0. This is impossible.
+So X=Y=0 and no maximal T edge touches p or q. If both
+1-p and 1-q were maximal, their z depth 2*s-c_1 would
+force a stronger p-q. If just one were maximal, label 1
+would need a maximal T edge to cancel it. That anchor
+would then also have a deeper z difference to the
+corresponding p or q, producing a stronger edge there.
+Hence there is no maximal term, contradiction.
+
+Assume therefore u!=v. If K=0 the two normalized z
+forces give X=Y=0; if K is nonzero they give
+X=-u*K/(u-v), Y=v*K/(u-v). With K=0 the fixed A
+equations require that the leading 1-p or 1-q
+ordinary coefficient, if nonzero, gives half the
+corresponding auxiliary coefficient. For s>t this
+is impossible since auxiliaries are lower. At s=t a
+maximal edge to label 1 has z depth 2*s-c_1>a, and
+forces that label's other endpoint's z site to be
+Z_1=0, so its auxiliary is lower as well. Consequently
+neither edge to label 1 is maximal. Label 1 itself
+cannot then have a maximal edge: its T baseline is
+strictly less than s and a unique deeper site cannot
+cancel the ordinary sum. A maximal T edge at p or q
+with X=0 or Y=0 must therefore be offsite with
+s=s_0 (three T edges). But the p-q difference has z
+depth at least a and w depth c, so in that case it
+cannot be lower than s. This excludes K=0.
+
+For K nonzero and s>s_0, X and Y require a unique
+anchor for each p and q at z depth alpha=2*s-c.
+Since the p-q z depth is also alpha>a, the anchor
+is the same. There is no maximal edge to label 1:
+two would make p-q stronger, and one would require a
+canceling maximal anchor edge at label 1, forcing
+a stronger edge from that anchor to p or q.
+If s>t, the fixed A equations would require
+X+K=Y+K=0, contradicting u,v nonzero and the
+z-force ratios above. If s=t, the common z site
+of p,q and the anchor, denoted Z, must be nonzero
+by those same equations, and with P=m_p,Q=m_q and
+D the anchor mass they give u/v=-Q/P. Label 1
+has Z_1=0, so its w-force terms at p and q have
+only z depth a and are lower. The two leading
+w-force equations and squared metric give
+
+    X^3*u/D^2 + K^3*(u-v)/Q^2=0,
+    Y^3*v/D^2 + K^3*(v-u)/P^2=0.
+
+Thus D^2=Q^2*u^4/(u-v)^4=P^2*v^4/(u-v)^4.
+With u/v=-Q/P this requires Q^6=P^6, a nonidentity
+in the free outer masses.
+
+Finally take K nonzero and s=s_0. The two p,q z
+sites are distinct and offsite, so label 1 cannot
+have maximal edges to both; if it has one then it
+shares an offsite z site, and would lack a maximal
+T edge to cancel it. Hence there are no maximal
+edges incident on label 1. If s>t, this is the
+previous distinct-site two-label contact proof:
+the w-force right sides are lower and the same
+auxiliary-free A and force identities apply. A
+possibly amplified lower 1-p or 1-q term is handled
+by summing the mass-weighted w force over the fine z
+site containing p or q; only the T terms of p or q
+and their mutual crossing edge survive at scale a.
+These fine sites contain no T label.
+
+If s=t, let x,y be the absolute z sites of p,q,
+so x,y are measured relative to Z_1=0. The two
+fixed A equations and the z-force ratios make x,y
+nonzero and give R=u/v=-Q*y/(P*x). If label 1
+were offsite, its w-force right side would have
+order c_1=-s-a, while all left terms would be
+lower: every z difference from it would have
+depth a and none of its ordinary edges is maximal.
+Thus one of the T sites is at zero. This fixes
+the z translation of the leading T shape. Write
+S for its mass-weighted z sum, which is nonzero
+because its centroid is generically not a site.
+The z centre identity is P*x*(1-R)=-S.
+
+Let F_p(x),F_q(y) be the respective signed triangle
+potentials on their square-root covers; they are
+nonzero since X,Y are. Set f_p=F_p'/F_p,
+f_q=F_q'/F_q, Delta=x-y. In the w-force equations
+the 1-p,1-q edges have z depth a and lower order
+since x,y differ from zero; the right sides have
+leading coarse value W. Using X,Y and the fixed A
+equations to eliminate all scale factors gives
+
+    2*R*f_p+(R-1)/Delta=2/x,
+    2*f_q+(R-1)/Delta=2*R/y.
+
+These equations on the two-site cover and R have
+dimension at most one. Where 2*f_p+1/Delta is not
+zero, the first solves uniquely for R. Substitution
+in the second is not an identity on a product of any
+two branches: take x to a nonzero T site with
+generic y fixed. Then f_p has a pole and R tends to
+zero; the asserted identity would give
+2*f_q=1/(x_site-y) for varying y, impossible since
+f_q has poles at all three T sites. Where
+2*f_p+1/Delta=0, the first equation also forces
+2/x+1/Delta=0, so y=3*x/2 and f_p=1/x. The latter
+is a nonidentity by the pole at a nonzero T site,
+leaving finitely many sites and at most one free R.
+In either case R!=1 and the two masses P,Q are
+uniquely determined from x,y,R,S by the centre
+and gradient ratio equations. Their joint image
+has dimension at most one, incompatible with
+generic independent exterior masses.
+
+This completes the exclusion for c_1<c_2=c_3.
+The reversed two-level ordering c_1=c_2<c_3 and
+models involving exterior double separation remain.
