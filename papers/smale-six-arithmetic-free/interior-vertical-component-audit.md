@@ -431,3 +431,21 @@ subclasses. The source-free residue relations cannot constrain this column.
 For the unresolved ordinary (doubled triangle, doubled triangle) and
 (doubled triangle, quadrilateral) profiles one must instead propagate the
 sum, not the individual residue, across the duplicated side.
+
+If both ordinary column graphs are doubled triangles and their duplicate
+edge sets agree, denote the repeated edges by 1,2 and orient the edges around
+the z triangle. The orientation signs in the w cycle satisfy eps1=-eps2,
+by the distinct-grid-cell condition. The two triangle sums now give
+sum(u)=sum(eps*u)=0; after exchanging 3,4 if necessary, eps3=eps1,
+eps4=eps2, u3=-u1, u4=-u2 (a singleton sign would have zero residue).
+Write z_A for the repeated side and w_A for its w counterpart. Circulation
+gives z_A=c(u1+u2), w_A=d eps1(u1-u2), and the single sides have product
+c d eps_i u_i^2. With M_i the edge mass products, u2^2/u1^2=-M2^2/M1^2.
+Using u_i^2 z_i w_i=M_i^2 therefore yields
+M3^2=M1^4/(M1^2+M2^2), M4^2=M2^4/(M1^2+M2^2).
+The implied log-linear hyperplane from their ratio is nontrivial: the
+difference of two distinct 0/1 incidence vectors cannot be twice such
+another difference. The first equation, an exponential sum equal to one,
+cannot hold identically on this hyperplane (its log origin gives 2=1).
+Thus this profile cannot occur generically on a mass divisor. This does
+not cover different repeated edge sets.
