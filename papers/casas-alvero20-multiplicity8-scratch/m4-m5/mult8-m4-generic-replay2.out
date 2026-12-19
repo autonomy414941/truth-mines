@@ -1,0 +1,15 @@
+0 d=459 R=0 extra=0 gcd=1 p399=0 p1103=0
+1 d=2 R=0 extra=0 gcd=1 p399=0 p1103=0
+2 d=3 R=0 extra=0 gcd=1 p399=0 p1103=0
+3 d=8 R=0 extra=0 gcd=1 p399=0 p1103=0
+4 d=20 R=0 extra=0 gcd=1 p399=0 p1103=0
+5 d=35 R=0 extra=0 gcd=1 p399=0 p1103=0
+6 d=207 R=0 extra=0 gcd=1 p399=0 p1103=0
+7 d=273 R=0 extra=0 gcd=1 p399=0 p1103=0
+8 gcd 0
+9 gcd 0
+10 not-a-root
+11 not-a-root
+12 not-a-root
+13 not-a-root
+14 colliding-d
