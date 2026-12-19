@@ -1,0 +1,9 @@
+multiplicities [1, 2, 1]
+lift ((0, 0), (0, 0, 0, 0), (0,)) 1 3 3 inconsistent
+lift ((0, 0), (0, 0, 0, 1), (0,)) 1 4 4 inconsistent
+lift ((0, 0), (0, 0, 1, 0), (0,)) 1 4 4 inconsistent
+lift ((0, 0), (0, 0, 1, 1), (0,)) 1 4 4 inconsistent
+lift ((0, 0), (0, 1, 0, 0), (0,)) 1 4 4 inconsistent
+lift ((0, 0), (0, 1, 0, 1), (0,)) 1 4 4 inconsistent
+lift ((0, 0), (0, 1, 1, 0), (0,)) 1 4 4 inconsistent
+lift ((0, 0), (0, 1, 1, 1), (0,)) 1 4 4 inconsistent
