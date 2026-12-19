@@ -256,4 +256,7 @@ Author continuation (5343639f3): generic literal-O3+A6 with auxiliary split 4+2,
 
 Author continuation (5bb833ad3): ordinary-energy differentiation shows a fixed ordinary four-mass tuple has only finitely many exterior mass ratios at K4+A5/A6 leading poles. The divisorial image is a genuine cylinder under exterior-pair rescaling. The same identity gives finite admissible extra masses at fixed ordinary masses for K4+A4. Scale symmetry excludes the pure split O6 rival and the mixed-ten/eleven cubic paths, with an exact exponent enumeration. The shared-label A6 path and uniqueness of the opposite pair at all rival poles remain open. No independent audit or Ready PR; #526 unchanged.
 
+
+Author continuation (d53cd4e75): reduced shared-label O3--A6--O3 to two independent triangle shape sextics and a single coupling equation, then excluded its identity on every exterior-pair scale cylinder by all 15 scale choices. The check uses complex Puiseux branches (including the order-2/3 term) without requiring physical continuation. Competing split O6+A6 and opposite-pair uniqueness between sourced four-clique branches remain open; the shared-label path as a first detector is also not solved. No independent audit or Ready PR; #526 unchanged.
+
 Status: open
