@@ -1,4 +1,4 @@
-import {readFileSync} from 'node:fs';
+import {readFileSync,writeFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 const [path, ...protectedArguments] = process.argv.slice(2);
 const input = JSON.parse(readFileSync(path, 'utf8'));
@@ -77,3 +77,9 @@ for(const [tag,simplices] of [['t',original],['f',originalFaces.values()],['e',[
 }
 assert.deepEqual(new Set(stellar.map(a=>JSON.stringify(a.sort()))),new Set(actual.map(a=>JSON.stringify(a.sort()))));
 console.log(JSON.stringify({inputFacets: original.length, protectedEdges:[...protectedEdges], outputFacets:actual.length, allLong:actualLong.size, ridges:actualRidges.size, degrees:actualEdges.size, independentStellarReplay:true}));
+
+if (process.env.RELATIVE_FACETS_OUT) {
+  const vertices=new Map();
+  for(const v of new Set(actual.flat()))vertices.set(v,vertices.size);
+  writeFileSync(process.env.RELATIVE_FACETS_OUT,actual.map(t=>t.map(v=>vertices.get(v)).join(' ')).join('\n')+'\n');
+}

@@ -14,13 +14,25 @@ const check = function dirtyCycleModes(facets){
   if([...ridges.values()].some(n=>n!==2))throw Error('not a closed pseudomanifold');
   const L=[...ridges.keys()].map(t=>edgePairs(t.split(',').map(Number))).filter(e=>e.every(x=>edges.get(x)>=6));
   let allowed=L.map(()=>[0,1,2,3,4]); // identity, swaps on the three sides, either 3-cycle
+  // A nonidentity short-face transport can only use its unique short tag.
+  // Count the short faces that could therefore change any particular long pair.
+  const base=new Map();
+  for(const f of ridges.keys()) {
+    const pairs=edgePairs(f.split(',').map(Number));
+    if(pairs.filter(x=>edges.get(x)<=5).length!==1)continue;
+    for(const e of pairs)if(edges.get(e)>=6)base.set(e,(base.get(e)??0)+1);
+  }
   const rounds=[];
   function graph(){
     const owners=new Map();
     for(const [i,es]of L.entries())for(const [j,e]of es.entries())if(allowed[i].includes(j+1)||allowed[i].includes(4))
       (owners.get(e)??owners.set(e,[]).get(e)).push(i);
+    const taint=new Map(base);
+    for(const [i,es]of L.entries())for(const [j,e]of es.entries())
+      if(allowed[i].some(m=>m!==0&&m!==j+1))taint.set(e,(taint.get(e)??0)+1);
+    const dirty=[...owners.keys()].filter(e=>(taint.get(e)??0)>=4);
     const adj=new Map();
-    for(const [e]of owners){const [u,v]=e.split(',').map(Number);for(const [a,b]of [[u,v],[v,u]])(adj.get(a)??adj.set(a,[]).get(a)).push(b);}
+    for(const e of dirty){const [u,v]=e.split(',').map(Number);for(const [a,b]of [[u,v],[v,u]])(adj.get(a)??adj.set(a,[]).get(a)).push(b);}
     const parent=new Map(),dep=new Map(),tree=new Set();
     for(const s of adj.keys())if(!dep.has(s)){
       dep.set(s,0);const todo=[s];
@@ -28,7 +40,7 @@ const check = function dirtyCycleModes(facets){
     }
     const sig=new Map([...owners.keys()].map(e=>[e,0n]));
     let n=0;
-    for(const [e]of owners)if(!tree.has(e)){
+    for(const e of dirty)if(!tree.has(e)){
       const m=1n<<BigInt(n++);sig.set(e,m);
       let [u,v]=e.split(',').map(Number);
       while(u!==v){
@@ -36,7 +48,7 @@ const check = function dirtyCycleModes(facets){
         const p=parent.get(u),h=key([p,u]);sig.set(h,sig.get(h)|m);u=p;
       }
     }
-    return {owners,sig,rank:n};
+    return {owners,sig,rank:n,dirty:dirty.length};
   }
   for(;;){
     const g=graph();
@@ -53,7 +65,7 @@ const check = function dirtyCycleModes(facets){
       if(reject)++gone;
       return !reject;
     }));
-    rounds.push({edges:g.owners.size,rank:g.rank,removed:gone});
+    rounds.push({edges:g.owners.size,dirty:g.dirty,rank:g.rank,removed:gone});
     if(!gone)return {allLong:L.length,rounds,provesUniqueIfH2Zero:g.rank===0};
     allowed=next;
   }
