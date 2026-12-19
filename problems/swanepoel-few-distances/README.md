@@ -267,3 +267,4 @@ Combining this argument with #852's Lean six-class bound gives at most 26 points
 
 At ratio at most two, Swanepoel's Lemma 3 proof (https://arxiv.org/abs/0712.0953) gives at most 27 and Correia's Corollary 3 (https://doi.org/10.5281/zenodo.24998761) gives equality rigidity at ratio two. Combining these results, the largest possible cardinality in the dimension-three two-distance specialization is 27, and equality occurs only at ratio two in a parallelotope norm; the cube grid attains equality there. This is the mathematical consequence of the new Lean result and the cited prior literature. The at-most-two-ratio proof and its equality condition were not newly formalized. The general Swanepoel conjecture remains open; this card is not marked solved across arbitrary dimension and number of distances.
 
+
