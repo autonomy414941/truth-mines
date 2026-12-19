@@ -1663,3 +1663,89 @@ and stable, proving reconstruction.
 Neither sufficient condition is known to hold in all
 combinatorial 3-spheres. Examples with many long links have
 interacting all-long triangles outside these conditions.
+
+### Activity, long-face count, and iterative exclusive-tag tests
+
+In fact for a comparison from K with H_2(K;F_2)=0, every
+active reverse vertex is incident to a reverse tainted partner
+edge. If not, its D_w only uses swaps tagged by stable reverse
+edges; any 3-cycle moving w would taint partner edges at w.
+Every such stable reverse tag gives a stable *old* partner
+tag, since its full true link and its constant pair image
+agree in both directions. So D_w does not pick up contributions
+from swap tags on old dirty edges, or from any even event.
+The two-endpoint indicator sum now shows its old boundary
+also vanishes at old dirty edges. This contradicts the vertex
+motion boundary theorem. For two mod-two homology spheres
+both active vertex sets therefore consist exactly of dirty
+endpoints; this strengthens the earlier density estimate.
+
+More generally the formula for an old long edge e and a
+reverse active vertex w is
+  (d D_w)(e) = XOR of the following contributions:
+  * w belongs to the reverse image tag at an old swap tagged e;
+  * w is the pivot of e at an even event.
+In the first item e is preserved (the two endpoints exchange
+places), so the indicator sum over its old endpoints misses
+the swap. In the second item the two-endpoint sum sees just
+the two nonpivot moved vertices. All swap or even contributions
+to a long e occur at all-long faces. A global all-long swap
+therefore adds two entries to this edge-by-vertex matrix, an
+even event three (one per side). Let s and t count these
+two types of changed all-long faces; let g be the girth of
+any old graph supporting all the dirty edges. Every nonzero
+boundary column has weight at least g. Thus
+  g * (number of active reverse vertices) <= 2s + 3t.
+The symmetric inequality requires reverse vanishing H_2.
+For two spheres, the earlier subcubic exclusion in each
+direction gives at least five active vertices on both sides:
+a graph with at most four vertices has maximum degree at
+most three. Therefore there cannot be any unequal pair if
+the number of all-long triangles is at most four, regardless
+of their arrangement. If the comparison is known to use
+only swaps, at most seven all-long triangles also suffice.
+These last thresholds use both homology assumptions via
+the bound on each active vertex set.
+
+There is a finite mode test requiring only the known old
+facet list and H_2(K;F_2)=0. Start with identity, each of
+three swaps, and the two even cycles (grouped into one
+mode) at every all-long triangle. Form P from all edges
+that can become long partners under the current modes.
+Call an edge exclusive to a triangle if it can become a
+partner at that triangle only. The formula above determines
+its full boundary row at a chosen mode of the triangle:
+zero, the two-element reverse tag, or the singleton pivot.
+Compute, for every edge of P, its incidence vector in a
+binary fundamental cycle basis. A zero vector means every
+boundary column must have entry zero there. Two equal
+vectors mean every boundary column must have equal entries
+on the two edges. For two exclusive edges in the same
+face, the possible row descriptions can be compared without
+knowing any reverse labels: a single swap can give a
+nonzero pair only on its tag, and the three even singleton
+pivots are distinct. Reject modes violating either test,
+recompute owners and cycles, and repeat. Each step only
+removes impossible hypotheses. A forest of remaining edges
+then proves uniqueness by the boundary theorem.
+
+This also gives a useful easy condition for overlapping
+all-long triangles. If their 2-complex L has vanishing
+H_1(L;F_2), every boundary column is a sum of its triangle
+boundaries. Two free edges of one triangle then have equal
+entries (each appears in that face alone). At a triangle
+with at least two free edges, even modes are impossible
+and no free edge can be a swap tag. Hence if the graph
+remaining after deleting such free edges is a forest,
+uniqueness follows. This covers edge-sharing books as
+well as the earlier disjoint-edge cactus. Nonzero rank
+at the end of the mode test is inconclusive.
+
+Author replays: verify-dirty-cycle-modes.mjs certifies the
+38-facet Doolittle sphere (one all-long face), the seed
+100040 10-vertex/28-facet Pachner sphere (two all-long faces
+sharing an edge), and the seed 120007 12-vertex/50-facet
+Pachner sphere (four all-long faces in two such books).
+Their candidate cycle ranks drop respectively 1->0, 2->0,
+and 4->0. This computation validates the filter on these
+inputs, not the general reconstruction conjecture.
