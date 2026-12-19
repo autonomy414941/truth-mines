@@ -19,7 +19,8 @@ for(let {A,B}of h.E)for(let i=0;i<3;i++)ref[root(ref,A[i])]=root(ref,B[i]);
 const refFacets=h.G.map((_,i)=>[0,1,2,3].map(j=>root(ref,4*i+j))),ridge=new Map;
 for(let [i,t]of refFacets.entries()){if(new Set(t).size!==4)throw Error("Invalid reference facet");for(let j=0;j<4;j++){let k=t.filter((_,i)=>i!==j).sort((a,b)=>a-b).join();(ridge.get(k)??ridge.set(k,[]).get(k)).push(i);}}
 for(let v of ridge.values())if(v.length!==2||!h.G[v[0]].includes(v[1]))throw Error("Reference ridge mismatch");
-if(process.argv[3]){const P=fs.readFileSync(process.argv[3],"utf8").split("\n").filter(l=>/^\s*\d+\s+\d+\s+\d+\s+\d+\s*$/.test(l)).map(l=>l.trim().split(/\s+/).map(Number));if(P.length!==refFacets.length)throw Error("Source facet count");const M=new Map,N=new Map;for(let [i,t]of refFacets.entries())for(let j=0;j<4;j++){let a=t[j],b=P[i][j];if(M.has(a)&&M.get(a)!==b||N.has(b)&&N.get(b)!==a)throw Error("Published facets do not match");M.set(a,b);N.set(b,a);}}
+const refData=process.argv.slice(3).find(x=>!x.startsWith("--"));
+if(refData){const P=fs.readFileSync(refData,"utf8").split("\n").filter(l=>/^\s*\d+\s+\d+\s+\d+\s+\d+\s*$/.test(l)).map(l=>l.trim().split(/\s+/).map(Number));if(P.length!==refFacets.length)throw Error("Source facet count");const M=new Map,N=new Map;for(let [i,t]of refFacets.entries())for(let j=0;j<4;j++){let a=t[j],b=P[i][j];if(M.has(a)&&M.get(a)!==b||N.has(b)&&N.get(b)!==a)throw Error("Published facets do not match");M.set(a,b);N.set(b,a);}}
 function stars(R,U,D){
   const all=U.slice(), faceGroups=[];
   for(const {A,B,P} of R){
@@ -32,7 +33,28 @@ function stars(R,U,D){
     (groups.get(x)??groups.set(x,new Set()).get(x)).add(c);
     (cases.get(x)??cases.set(x,new Set()).get(x)).add(i);
   }
-  const res={graphSizes:{},valid:0,withMoves:0,nodes:0,details:[]};
+  const res={graphSizes:{},valid:0,withMoves:0,nodes:0,details:[],filters:{}};
+  const labels=h.G.map((_,i)=>[0,1,2,3].map(j=>root(U,4*i+j)));
+  function count(V,omit=null){
+    const seed=[...V].find(x=>!omit||!omit.has(x));
+    if(seed===undefined)return 0;
+    const todo=[seed],seen=new Set(todo);
+    for(const x of todo)for(const y of h.G[x])
+      if(V.has(y)&&(!omit||!omit.has(y))&&!seen.has(y)){seen.add(y);todo.push(y);}
+    return todo.length;
+  }
+  function topology(a,ix){
+    const A=new Set(),B=new Set();
+    for(const [i,l] of labels.entries())(l.some(x=>a[ix.get(x)]===1)?A:B).add(i);
+    if(count(A)!==A.size)return 'disconnected';
+    if([...A].some(i=>h.G[i].filter(j=>A.has(j)).length!==3))return 'notCubic';
+    if(count(B)!==B.size)return 'separating';
+    // A spherical vertex link has 3-connected cubic dual.
+    const v=[...A];
+    for(let i=0;i<v.length;++i)for(let j=i+1;j<v.length;++j)
+      if(count(A,new Set([v[i],v[j]]))!==v.length-2)return 'cutPair';
+    return 'survives';
+  }
   for(const [x,V]of groups){
     const n=V.size, ix=new Map([...V].map((v,i)=>[v,i])), cons=[];
     for(const i of cases.get(x)){
@@ -73,7 +95,11 @@ function stars(R,U,D){
         const i=aa.findIndex(x=>a[ix.get(x)]===1), j=bb.findIndex(x=>a[ix.get(x)]===1);
         if(i>=0&&j>=0&&i!==j){changes=true;break;}
       }
-      if(changes)++moved;
+      if(changes){
+        const mode=process.argv.includes('--local-only')?'survives':topology(a,ix);
+        res.filters[mode]=(res.filters[mode]??0)+1;
+        if(mode==='survives')++moved;
+      }
     }
     recurse(new Int8Array(n).fill(-1),Array.from({length:cons.length},(_,i)=>i));
     res.graphSizes[n]=(res.graphSizes[n]??0)+1;
@@ -86,5 +112,5 @@ function stars(R,U,D){
 const U=b.base.slice(),D=b.cert.flatMap(({Q})=>Q);
 const R=b.cert.flatMap(x=>x.c);
 const certificate=stars(R,U,D);
-if(certificate.withMoves!==0)throw Error("Candidate vertex star permits a changed transport");
-console.log(JSON.stringify({initial,certificate,facets:refFacets.length,vertices:new Set(refFacets.flat()).size,referenceCompared:!!process.argv[3]}));
+console.log(JSON.stringify({initial,certificate,facets:refFacets.length,vertices:new Set(refFacets.flat()).size,referenceCompared:!!refData}));
+if(certificate.withMoves!==0&&!process.argv.includes("--report"))throw Error("Candidate vertex star permits a changed transport");

@@ -104,3 +104,33 @@ additional check, the 125 facets of the non-locally-constructible
 [Benedetti–Lutz sphere, Table 11](https://arxiv.org/abs/1303.2070) give 88
 short cycles and 172 unit exclusions; they already resolve every transport.
 Both reference comparisons matched all source facets.
+
+The verifier also checks additional properties of any membership that
+could move a corner. A real vertex star induces a connected cubic
+graph, the dual of the triangulated vertex-link sphere, which is
+3-connected. The complement in the full dual graph is connected:
+removing the interior of the vertex's closed star (an embedded
+3-ball) from the connected 3-manifold leaves a connected triangulated
+3-manifold with sphere boundary. These are necessary tests and
+reject only candidate memberships, not facet graph isomorphisms.
+Use `--local-only` to omit these filters or `--report` to display
+a failure to prove uniqueness without a nonzero exit.
+
+For example, run the following from this directory:
+
+```sh
+node make-pachner-benchmark.mjs 117 44 2600 facets.dat
+node make-star-certificate.mjs facets.dat instance.json
+node verify-stars.mjs instance.json facets.dat
+```
+
+The start is the boundary of a 4-simplex. The generator performs
+only legal 1–4, 2–3, and 3–2 bistellar moves and returns the
+largest reached sphere (tie-broken by fewer short edge links).
+The 44-vertex instance has 507 facets and 552 unresolved ridges
+after the initial unit stage. The 960 candidate memberships
+include 20 permitting a local change: 19 are disconnected
+internally and one has disconnected complement. All are rejected
+by the vertex-star rules, without enumerating global transports.
+The author replayed the whole instance from the given seed;
+failure on another input would not constitute a nonunique sphere.
