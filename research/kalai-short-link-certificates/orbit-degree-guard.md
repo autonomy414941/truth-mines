@@ -201,3 +201,37 @@ independence follows from the proved cycle condition. The remaining
 obstruction concerns the quotient obtained by contracting those
 components and keeping the new adjacencies. No filling or
 nonexistence theorem for fillings has been obtained.
+
+With the old-edge gauge fixed, a simple nonzero circuit with one new
+edge consists of that odd edge plus an old-edge path connecting its
+ends. An equivalent witness is an active old-edge subset whose only
+odd-degree vertices are the two ends: the handshaking lemma forces
+the two ends to be in the same component, which supplies a simple path.
+For the new adjacency `13,35`, the full-pool formula with this witness
+is UNSAT and independently DRAT-checked. Run the baseline verifier with
+`--edge-13-35`. This excludes that edge as the sole new edge of such a
+circuit, not its presence in a filling or the other new-edge cases.
+
+### Shortest one-new-edge circuits
+
+A second, independent exclusion handles length seven with exactly one
+new adjacency, for the same action, eleven positive orbit representatives
+and full pool. There are 710 candidate circuits after the orbit-degree
+filter. Short-cycle spans eliminate 260. An exterior double contact
+already forced on the candidate eliminates 396 more. For the remaining
+54, the unique essential seven-cycle consists of the seven consecutive
+four-vertex windows. A selected candidate assigns its named boundary
+vertices injectively to window slots, and the resulting incidences agree
+with the boundary geometry. The selected circuit and its rotated images
+must be chordless and lack an exterior double contact: re-marking by
+the given graph and boundary rotations transforms a realizable
+essential circuit into an essential circuit for another relative chart,
+without imposing the same cochain on rotated circuits in a single chart.
+
+That disjunction is UNSAT by independent DRAT checking. The optional
+`--outer` form adds the stricter exact three-vertex intersection
+constraint for outside tets adjacent to the core, and forbids three
+shared core vertices at a nonadjacency. The two forms were checked
+independently. Replay with `node verify-relative-one-new-seven.mjs`.
+This length-seven result uses no boundary character normalization.
+No exclusion at length eight or above is implied here.

@@ -104,6 +104,25 @@ console.log('short-path parity',addShortPathParity({edgeMap:R.edgeMap,lambda,n,c
 const G=addBoundaryGeometry(R,n);
 for(let t=0;t<n;t++)for(let j=0;j<7;j++)C.push([-y[t][j],G[t][j]],[y[t][j],-G[t][j]]);
 
+if(process.argv.includes("--edge-13-35")){
+const old=new Set([...S.F.values()].filter(A=>A.length===2).map(A=>K(A.map(x=>x[0])))),oldLabels=[...lambda].filter(([k])=>old.has(k)).map(([,v])=>v);
+for(const v of oldLabels)C.push([-v]);
+
+const u=13,v=35,key='13,35';
+if(old.has(key)||!active.has(key))throw Error('not a new edge');
+C.push([active.get(key)],[lambda.get(key)]);
+const witness=new Map(oldLabels.map(x=>[x,fresh()]));
+for(const [k,l]of lambda)if(old.has(k))C.push([-witness.get(l),active.get(k)]);
+for(let t=0;t<n;t++){
+ const T=[...lambda].filter(([k])=>old.has(k)&&k.split(',').map(Number).includes(t)).map(([,x])=>witness.get(x));
+ const odd=t===u||t===v;
+ if(!T.length){if(odd)C.push([]);continue;}
+ let a=T[0];for(const b of T.slice(1)){const z=fresh();C.push([-a,-b,-z],[-a,b,z],[a,-b,z],[a,b,-z]);a=z;}
+ C.push([odd?a:-a]);
+}
+const out=sat();console.log('fixed edge 13,35 with old path',out.status,out.verified??null);
+process.exit(out.status===20&&out.verified?0:1);
+}
 function enumerateOldCircuits(){
 const S=testedScaffold(4,3),Q=nodeCollective(S,{limit:0,rad:40,match:true}),M=new Map(Q.edgeMap),N=S.T.length,A=S.A.filter((_,i)=>i%4===0).map(v=>v/4),K=(u,v)=>u<v?u+','+v:v+','+u,rot=k=>K(...k.split(',').map(i=>A[+i]));
 const L=S.T.map(()=>[]),P=S.T.map(()=>0),orig=new Set(),support=['17,25','1,27','9,27','10,27','11,28','12,28','20,28','26,28','22,31','10,32','31,32'].flatMap(k=>[k,rot(k),rot(rot(k))]);
