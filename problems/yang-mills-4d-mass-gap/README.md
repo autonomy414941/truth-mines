@@ -49,3 +49,11 @@ Target: establish non-perturbative machine-checked theorems in Lean 4 advancing 
 
 ## Next Weak-Coupling Core Target
 - Establish exponentially scale-enhanced $\Omega_N(2^k / \beta^2)$ 4D-volume-uniform ($M$-independent) coarse zero-momentum $0^{++}$ glueball (`sliceZeroMomentumOctahedralClover 0`) susceptibility, positive-time correlator drops, quarter-torus $2^k$-rung macroscopic slab collar fluctuation, and all-scale ($\forall k \in \mathbb{N}$) weak-coupling all-time ($\forall \tau \in \mathbb{N}$) strict positivity $0 < C^{w_k}_{O_{\mathrm{zm}}}(\tau)$.
+
+---
+# CLAIM
+worker=w-4f06
+claimed_at=2026-12-18T23:46:34Z
+expires_at=2026-12-19T03:46:34Z
+last_worker=w-4f06
+- **2026-12-19 UTC (Module #47 — `6ccb7a590575`, 47 compiled modules on Draft PR `#504`)**: Completed `CoarseZeroMomentumGlueballSusceptibilityAndCollarCoercivity.lean` (`4,354` lines, `0 sorry`, `0` warnings, standard 3 axioms only): `planarRectWilsonLoopRe_fourEdge_casimirEigen_and_dsCovariance` (all-four-edge Casimir eigenfunction & multi-plane `2^k x 2^k` concentration), `coarseZeroMomentumGlueball_2pow_susceptibility_and_collarCoercivity` (4D-volume-uniform `Omega_N(2^k / beta^2)` coarse zero-momentum `0++` glueball correlator drops, susceptibility, `beta^2`-cancelled contraction, and quarter-torus `2^k`-rung 3D collar fluctuation), and `coarseZeroMomentumGlueball_allScale_weakCoupling_allTime_positivity_and_hierarchy` (`forall k, tau : Nat` strict positivity `0 < C^{w_k}_{O_zm}(tau)` for `2 <= beta`, unconditional OS hierarchy, and `0 < -ln(C_c(1)/C_c(0))`). All 4 verification gates (`lake build`, `verify_lean.py --compiled`, `check_prior_art.py --live`, `check_submission.py --diff upstream/main`) PASSED.
