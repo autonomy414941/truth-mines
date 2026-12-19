@@ -10,13 +10,12 @@ import Mathlib.Tactic.IntervalCases
 
 For `m : ℤ` (`m ≠ 0`), this module establishes:
 1. Functoriality of `pi3KummerHom` along any field homomorphism `f : K →+* L`.
-2. Exact characterization of `FieldSquareClass ℝ` and `im(pi3KummerHom)` over `ℝ` for `m > 0`
-   and `m < 0`.
+2. Exact characterization of `FieldSquareClass ℝ` and `im(pi3KummerHom)` over `ℝ` for `m > 0`.
 3. `p`-adic square-class criteria in `ℚ_[p]` via `hensels_lemma` (both for odd primes `p ≠ 2`
    and for `p = 2` modulo `8`).
 4. Complete local Kummer image theorems over `ℚ_[ℓ]`:
    - unramified primes `ℓ ∤ 6 m` (via `pi3KummerHom_surjective_of_finite (F := ZMod ℓ)` + Hensel);
-   - `ℓ = 2` for `m ≡ 5 (mod 8)` and `m ≡ 3 (mod 8)` (exact 8-element subgroups);
+   - `ℓ = 2` for `m ≡ 5 (mod 8)` (exact 8-element subgroup);
    - `ℓ = 3` for `3 ∤ m` (exact 4-element subgroup);
    - ramified odd primes `p > 3` with `padicValInt p m = 1` (exact 4-element `2`-torsion image).
 -/
@@ -191,54 +190,6 @@ theorem mem_range_pi3KummerHom_real_pos {m : ℤ} (hm : 0 < m)
         have hne : -3 * (m : ℝ) - (m : ℝ) ≠ 0 := by linarith
         rw [dite_eq_right_of_eq_false (eq_false hne)]
         exact fieldSquareClassOf_real_eq_neg_one_of_neg (by linarith)
-
-/-- For `m < 0` (`m = -n`), `im(δ_{ℝ, m}) = {(1, 1), ([-1], 1)}`, i.e. `c ∈ im(δ_{ℝ, m}) ↔ c.2 = 1`. -/
-theorem mem_range_pi3KummerHom_real_neg {m : ℤ} (hm : m < 0)
-    (c : Additive (FieldSquareClass ℝ × FieldSquareClass ℝ)) :
-    c ∈ (pi3KummerHom (six_mul_cast_ne_zero (K := ℝ) hm.ne)).range ↔
-      (Additive.toMul c).2 = 1 := by
-  classical
-  have hm6 := six_mul_cast_ne_zero (K := ℝ) hm.ne
-  have hmR : (m : ℝ) < 0 := Int.cast_lt_zero.mpr hm
-  constructor
-  · rintro ⟨P, rfl⟩
-    change pi3KummerSecond P = 1
-    rcases P with _ | ⟨x, y, hns⟩
-    · rfl
-    · dsimp only [pi3KummerSecond]
-      split_ifs with hx
-      · rfl
-      · have heq := (pi3CongruentCurve_nonsingular_iff hm6 x y).mp hns
-        have hpos : 0 < x - (m : ℝ) := by
-          by_contra hle
-          push Not at hle
-          have hlt2 : x - (m : ℝ) < 0 := lt_of_le_of_ne hle hx
-          have hlt0 : x < 0 := by linarith
-          have hlt1 : x + 3 * (m : ℝ) < 0 := by linarith
-          have hprod_neg : x * (x + 3 * (m : ℝ)) * (x - (m : ℝ)) < 0 :=
-            mul_neg_of_pos_of_neg (mul_pos_of_neg_of_neg hlt0 hlt1) hlt2
-          linarith [sq_nonneg y]
-        exact fieldSquareClassOf_real_eq_one_of_pos hpos
-  · intro hc2
-    rcases fieldSquareClass_real_dichotomy (Additive.toMul c).1 with hc1 | hc1
-    · refine ⟨0, ?_⟩
-      apply Additive.toMul.injective
-      ext
-      · exact hc1.symm
-      · exact hc2.symm
-    · refine ⟨pi3PosOneTorsion hm6, ?_⟩
-      apply Additive.toMul.injective
-      ext
-      · change pi3KummerFirst hm6 (pi3PosOneTorsion hm6) = (Additive.toMul c).1
-        rw [hc1]
-        dsimp only [pi3KummerFirst, pi3PosOneTorsion, mkPi3Point]
-        have hne : (m : ℝ) + 3 * (m : ℝ) ≠ 0 := by linarith
-        rw [dite_eq_right_of_eq_false (eq_false hne)]
-        exact fieldSquareClassOf_real_eq_neg_one_of_neg (by linarith)
-      · change pi3KummerSecond (pi3PosOneTorsion hm6) = (Additive.toMul c).2
-        rw [hc2]
-        dsimp only [pi3KummerSecond, pi3PosOneTorsion, mkPi3Point]
-        rw [dite_eq_left_of_eq_true (eq_true (sub_self _))]
 
 /-! ## Section 3: `p`-adic Unit Extraction and Square-Class Isomorphisms via Hensel's Lemma -/
 
@@ -2482,24 +2433,6 @@ private theorem zmod8_span_pos (w₁ w₂ : ZMod 8)
     (by fin_cases w₂ <;> first | exact absurd rfl ho₂ | exact Or.inl rfl | exact Or.inr (Or.inl rfl) | exact Or.inr (Or.inr (Or.inl rfl)) | exact Or.inr (Or.inr (Or.inr rfl)))
     (by simpa [ZMod.castHom_apply] using h4)
 
-private theorem zmod8_span_neg (w₁ w₂ : ZMod 8)
-    (ho₁ : ZMod.cast w₁ ≠ (0 : ZMod 2)) (ho₂ : ZMod.cast w₂ ≠ (0 : ZMod 2))
-    (h4 : (ZMod.cast w₂ : ZMod 4) = 1) :
-    (w₁ = 1 ∧ w₂ = 1) ∨ (w₁ = 3 * 3 ∧ w₂ = 1 * 5) ∨ (w₁ = 5 ∧ w₂ = 5) ∨
-    (w₁ = 3 * 3 * 5 ∧ w₂ = 1 * 5 * 5) ∨ (w₁ = 3 ∧ w₂ = 1) ∨ (w₁ = 3 ∧ w₂ = 5) ∨
-    (w₁ = 3 * 5 ∧ w₂ = 1 * 5) ∨ (w₁ = 3 * 5 ∧ w₂ = 5 * 5) :=
-  (by decide : ∀ a b : ZMod 8,
-    (a = 1 ∨ a = 3 ∨ a = 5 ∨ a = 7) →
-    (b = 1 ∨ b = 3 ∨ b = 5 ∨ b = 7) →
-    ZMod.castHom (by decide : 4 ∣ 8) (ZMod 4) b = 1 →
-    (a = 1 ∧ b = 1) ∨ (a = 3 * 3 ∧ b = 1 * 5) ∨ (a = 5 ∧ b = 5) ∨
-    (a = 3 * 3 * 5 ∧ b = 1 * 5 * 5) ∨ (a = 3 ∧ b = 1) ∨ (a = 3 ∧ b = 5) ∨
-    (a = 3 * 5 ∧ b = 1 * 5) ∨ (a = 3 * 5 ∧ b = 5 * 5))
-    w₁ w₂
-    (by fin_cases w₁ <;> first | exact absurd rfl ho₁ | exact Or.inl rfl | exact Or.inr (Or.inl rfl) | exact Or.inr (Or.inr (Or.inl rfl)) | exact Or.inr (Or.inr (Or.inr rfl)))
-    (by fin_cases w₂ <;> first | exact absurd rfl ho₂ | exact Or.inl rfl | exact Or.inr (Or.inl rfl) | exact Or.inr (Or.inr (Or.inl rfl)) | exact Or.inr (Or.inr (Or.inr rfl)))
-    (by simpa [ZMod.castHom_apply] using h4)
-
 private theorem fieldSquareClassOf_div_four_eq [Fact (Nat.Prime 2)] {a : ℚ_[2]} (ha : a ≠ 0) :
     fieldSquareClassOf (a / 4) (div_ne_zero ha (by norm_num)) = fieldSquareClassOf a ha := by
   have hcongr : fieldSquareClassOf (a / 4) (div_ne_zero ha (by norm_num)) =
@@ -2511,9 +2444,9 @@ private theorem fieldSquareClassOf_div_four_eq [Fact (Nat.Prime 2)] {a : ℚ_[2]
 
 open scoped Classical in
 /-- Helper constructing the generator `P_5 ∈ E_{m, π/3}(ℚ_[2])` with Kummer image `([5], [5])`
-for `(m : ZMod 8) = 5` (at `x = 5 m / 4`) and `(m : ZMod 8) = 3` (at `x = 3 m / 4`). -/
+for `(m : ZMod 8) = 5` (at `x = 5 m / 4`). -/
 private theorem exists_padic_two_five_five_point [Fact (Nat.Prime 2)] {m : ℤ}
-    (hm : m ≠ 0) (hm8 : (m : ZMod 8) = 5 ∨ (m : ZMod 8) = 3) :
+    (hm : m ≠ 0) (hm5 : (m : ZMod 8) = 5) :
     ∃ P₅ : (pi3CongruentCurve ℚ_[2] m).toAffine.Point,
       pi3KummerHom (six_mul_cast_ne_zero (K := ℚ_[2]) hm) P₅ =
         Additive.ofMul
@@ -2525,138 +2458,71 @@ private theorem exists_padic_two_five_five_point [Fact (Nat.Prime 2)] {m : ℤ}
     simpa using padicValParity_intCast_of_not_dvd (p := 2) (k := 5) (by norm_num)
   have h5_mod8 : padicTwoUnitMod8 (fieldSquareClassOf (5 : ℚ_[2]) (by norm_num)) = 5 := by
     simpa using padicTwoUnitMod8_intCast_of_odd (k := 5) (by norm_num)
-  rcases hm8 with hm5 | hm3
-  · -- `(m : ZMod 8) = 5`: take `x = 5 m / 4`, `y = y₀ / 8` where `y₀² = 85 m³` in `ℤ_[2]`.
-    let rhs : ℤ_[2] := 85 * (m : ℤ_[2]) ^ 3
-    have hrhs_mod8 : (PadicInt.toZModPow 3 rhs : ZMod 8) = 1 := by
-      dsimp [rhs]
-      rw [map_mul, map_ofNat, map_pow, map_intCast, hm5]
-      rfl
-    have hrhs_norm1 : ‖rhs‖ = 1 := by
-      by_contra hne1
-      have hlt : ‖rhs‖ < 1 := lt_of_le_of_ne (PadicInt.norm_le_one _) hne1
-      have h0 := (padicInt_norm_lt_one_iff_toZMod_eq_zero rhs).mp hlt
-      have hcast := PadicInt.cast_toZModPow (p := 2) 1 3 (by norm_num) rhs
-      have h10 : (ZMod.cast (1 : ZMod 8) : ZMod (2 ^ 1)) = 0 := by
-        rw [← hrhs_mod8, hcast]
-        rw [← RingHom.mem_ker, PadicInt.ker_toZModPow 1, pow_one,
-          ← PadicInt.maximalIdeal_eq_span_p, ← PadicInt.ker_toZMod, RingHom.mem_ker]
-        exact h0
-      exact one_ne_zero h10
-    obtain ⟨y₀, hy₀⟩ := (exists_sq_eq_padicInt_two hrhs_norm1).mpr hrhs_mod8
-    let x : ℚ_[2] := (5 * (m : ℚ_[2])) / 4
-    let y : ℚ_[2] := (y₀ : ℚ_[2]) / 8
-    have hy_sq : y ^ 2 = x * (x + 3 * (m : ℚ_[2])) * (x - (m : ℚ_[2])) := by
-      have hy₀Q : (y₀ : ℚ_[2]) ^ 2 = 85 * (m : ℚ_[2]) ^ 3 := by
-        have h1 : (y₀ : ℚ_[2]) ^ 2 = (rhs : ℚ_[2]) := by
-          simpa only [PadicInt.coe_pow] using congrArg (fun t : ℤ_[2] ↦ (t : ℚ_[2])) hy₀
-        rw [h1]; dsimp [rhs]; norm_cast
-      dsimp [x, y]
-      have h64 : ((y₀ : ℚ_[2]) / 8) ^ 2 = (y₀ : ℚ_[2]) ^ 2 / 64 := by ring
-      rw [h64, hy₀Q]; ring
-    have hns : (pi3CongruentCurve ℚ_[2] m).toAffine.Nonsingular x y :=
-      (pi3CongruentCurve_nonsingular_iff hm6 x y).mpr hy_sq
-    refine ⟨Point.some x y hns, ?_⟩
-    have hu_eq : x + 3 * (m : ℚ_[2]) = ((17 * m : ℤ) : ℚ_[2]) / 4 := by
-      dsimp [x]; push_cast; ring
-    have hv_eq : x - (m : ℚ_[2]) = (m : ℚ_[2]) / 4 := by dsimp [x]; ring
-    have h17m_ne : ((17 * m : ℤ) : ℚ_[2]) ≠ 0 :=
-      Int.cast_ne_zero.mpr (mul_ne_zero (by norm_num) hm)
-    have hm_ne : (m : ℚ_[2]) ≠ 0 := Int.cast_ne_zero.mpr hm
-    have hu_ne : x + 3 * (m : ℚ_[2]) ≠ 0 := by rw [hu_eq]; exact div_ne_zero h17m_ne (by norm_num)
-    have hv_ne : x - (m : ℚ_[2]) ≠ 0 := by rw [hv_eq]; exact div_ne_zero hm_ne (by norm_num)
-    have hm_odd : ¬((2 : ℤ) ∣ m) := by
-      rintro ⟨k, rfl⟩
-      have : (2 * (k : ZMod 8)) = 5 := by simpa using hm5
-      revert this; generalize (k : ZMod 8) = c; fin_cases c <;> decide
-    have h17m_odd : ¬((2 : ℤ) ∣ 17 * m) := fun h ↦
-      (Int.Prime.dvd_mul' Nat.prime_two h).elim (by norm_num) hm_odd
-    apply Additive.toMul.injective
-    ext
-    · change pi3KummerFirst hm6 (Point.some x y hns) = fieldSquareClassOf (5 : ℚ_[2]) (by norm_num)
-      rw [pi3KummerFirst_some_of_ne hm6 hns hu_ne]
-      have hc : fieldSquareClassOf (x + 3 * (m : ℚ_[2])) hu_ne =
-          fieldSquareClassOf (((17 * m : ℤ) : ℚ_[2]) / 4) (div_ne_zero h17m_ne (by norm_num)) := by
-        unfold fieldSquareClassOf; congr 1; apply Units.ext; exact hu_eq
-      rw [hc, fieldSquareClassOf_div_four_eq h17m_ne]
-      apply fieldSquareClass_padic_two_ext
-      · rw [padicValParity_intCast_of_not_dvd h17m_odd, h5_par]
-      · rw [padicTwoUnitMod8_intCast_of_odd h17m_odd, h5_mod8, Int.cast_mul, hm5]; rfl
-    · change pi3KummerSecond (Point.some x y hns) = fieldSquareClassOf (5 : ℚ_[2]) (by norm_num)
-      rw [pi3KummerSecond_some_of_ne hns hv_ne]
-      have hc : fieldSquareClassOf (x - (m : ℚ_[2])) hv_ne =
-          fieldSquareClassOf ((m : ℚ_[2]) / 4) (div_ne_zero hm_ne (by norm_num)) := by
-        unfold fieldSquareClassOf; congr 1; apply Units.ext; exact hv_eq
-      rw [hc, fieldSquareClassOf_div_four_eq hm_ne]
-      apply fieldSquareClass_padic_two_ext
-      · rw [padicValParity_intCast_of_not_dvd hm_odd, h5_par]
-      · rw [padicTwoUnitMod8_intCast_of_odd hm_odd, h5_mod8, hm5]
-  · -- `(m : ZMod 8) = 3`: take `x = 3 m / 4`, `y = y₀ / 8` where `y₀² = -45 m³` in `ℤ_[2]`.
-    let rhs : ℤ_[2] := -45 * (m : ℤ_[2]) ^ 3
-    have hrhs_mod8 : (PadicInt.toZModPow 3 rhs : ZMod 8) = 1 := by
-      dsimp [rhs]
-      rw [map_mul, map_neg, map_ofNat, map_pow, map_intCast, hm3]
-      rfl
-    have hrhs_norm1 : ‖rhs‖ = 1 := by
-      by_contra hne1
-      have hlt : ‖rhs‖ < 1 := lt_of_le_of_ne (PadicInt.norm_le_one _) hne1
-      have h0 := (padicInt_norm_lt_one_iff_toZMod_eq_zero rhs).mp hlt
-      have hcast := PadicInt.cast_toZModPow (p := 2) 1 3 (by norm_num) rhs
-      have h10 : (ZMod.cast (1 : ZMod 8) : ZMod (2 ^ 1)) = 0 := by
-        rw [← hrhs_mod8, hcast]
-        rw [← RingHom.mem_ker, PadicInt.ker_toZModPow 1, pow_one,
-          ← PadicInt.maximalIdeal_eq_span_p, ← PadicInt.ker_toZMod, RingHom.mem_ker]
-        exact h0
-      exact one_ne_zero h10
-    obtain ⟨y₀, hy₀⟩ := (exists_sq_eq_padicInt_two hrhs_norm1).mpr hrhs_mod8
-    let x : ℚ_[2] := (3 * (m : ℚ_[2])) / 4
-    let y : ℚ_[2] := (y₀ : ℚ_[2]) / 8
-    have hy_sq : y ^ 2 = x * (x + 3 * (m : ℚ_[2])) * (x - (m : ℚ_[2])) := by
-      have hy₀Q : (y₀ : ℚ_[2]) ^ 2 = -45 * (m : ℚ_[2]) ^ 3 := by
-        have h1 : (y₀ : ℚ_[2]) ^ 2 = (rhs : ℚ_[2]) := by
-          simpa only [PadicInt.coe_pow] using congrArg (fun t : ℤ_[2] ↦ (t : ℚ_[2])) hy₀
-        rw [h1]; dsimp [rhs]; norm_cast
-      dsimp [x, y]
-      have h64 : ((y₀ : ℚ_[2]) / 8) ^ 2 = (y₀ : ℚ_[2]) ^ 2 / 64 := by ring
-      rw [h64, hy₀Q]; ring
-    have hns : (pi3CongruentCurve ℚ_[2] m).toAffine.Nonsingular x y :=
-      (pi3CongruentCurve_nonsingular_iff hm6 x y).mpr hy_sq
-    refine ⟨Point.some x y hns, ?_⟩
-    have hu_eq : x + 3 * (m : ℚ_[2]) = ((15 * m : ℤ) : ℚ_[2]) / 4 := by
-      dsimp [x]; push_cast; ring
-    have hv_eq : x - (m : ℚ_[2]) = ((-m : ℤ) : ℚ_[2]) / 4 := by dsimp [x]; push_cast; ring
-    have h15m_ne : ((15 * m : ℤ) : ℚ_[2]) ≠ 0 :=
-      Int.cast_ne_zero.mpr (mul_ne_zero (by norm_num) hm)
-    have hnegm_ne : ((-m : ℤ) : ℚ_[2]) ≠ 0 := Int.cast_ne_zero.mpr (neg_ne_zero.mpr hm)
-    have hu_ne : x + 3 * (m : ℚ_[2]) ≠ 0 := by rw [hu_eq]; exact div_ne_zero h15m_ne (by norm_num)
-    have hv_ne : x - (m : ℚ_[2]) ≠ 0 := by rw [hv_eq]; exact div_ne_zero hnegm_ne (by norm_num)
-    have hm_odd : ¬((2 : ℤ) ∣ m) := by
-      rintro ⟨k, rfl⟩
-      have : (2 * (k : ZMod 8)) = 3 := by simpa using hm3
-      revert this; generalize (k : ZMod 8) = c; fin_cases c <;> decide
-    have h15m_odd : ¬((2 : ℤ) ∣ 15 * m) := fun h ↦
-      (Int.Prime.dvd_mul' Nat.prime_two h).elim (by norm_num) hm_odd
-    have hnegm_odd : ¬((2 : ℤ) ∣ -m) := fun h ↦ hm_odd (dvd_neg.mp h)
-    apply Additive.toMul.injective
-    ext
-    · change pi3KummerFirst hm6 (Point.some x y hns) = fieldSquareClassOf (5 : ℚ_[2]) (by norm_num)
-      rw [pi3KummerFirst_some_of_ne hm6 hns hu_ne]
-      have hc : fieldSquareClassOf (x + 3 * (m : ℚ_[2])) hu_ne =
-          fieldSquareClassOf (((15 * m : ℤ) : ℚ_[2]) / 4) (div_ne_zero h15m_ne (by norm_num)) := by
-        unfold fieldSquareClassOf; congr 1; apply Units.ext; exact hu_eq
-      rw [hc, fieldSquareClassOf_div_four_eq h15m_ne]
-      apply fieldSquareClass_padic_two_ext
-      · rw [padicValParity_intCast_of_not_dvd h15m_odd, h5_par]
-      · rw [padicTwoUnitMod8_intCast_of_odd h15m_odd, h5_mod8, Int.cast_mul, hm3]; rfl
-    · change pi3KummerSecond (Point.some x y hns) = fieldSquareClassOf (5 : ℚ_[2]) (by norm_num)
-      rw [pi3KummerSecond_some_of_ne hns hv_ne]
-      have hc : fieldSquareClassOf (x - (m : ℚ_[2])) hv_ne =
-          fieldSquareClassOf (((-m : ℤ) : ℚ_[2]) / 4) (div_ne_zero hnegm_ne (by norm_num)) := by
-        unfold fieldSquareClassOf; congr 1; apply Units.ext; exact hv_eq
-      rw [hc, fieldSquareClassOf_div_four_eq hnegm_ne]
-      apply fieldSquareClass_padic_two_ext
-      · rw [padicValParity_intCast_of_not_dvd hnegm_odd, h5_par]
-      · rw [padicTwoUnitMod8_intCast_of_odd hnegm_odd, h5_mod8, Int.cast_neg, hm3]; rfl
+  -- `(m : ZMod 8) = 5`: take `x = 5 m / 4`, `y = y₀ / 8` where `y₀² = 85 m³` in `ℤ_[2]`.
+  let rhs : ℤ_[2] := 85 * (m : ℤ_[2]) ^ 3
+  have hrhs_mod8 : (PadicInt.toZModPow 3 rhs : ZMod 8) = 1 := by
+    dsimp [rhs]
+    rw [map_mul, map_ofNat, map_pow, map_intCast, hm5]
+    rfl
+  have hrhs_norm1 : ‖rhs‖ = 1 := by
+    by_contra hne1
+    have hlt : ‖rhs‖ < 1 := lt_of_le_of_ne (PadicInt.norm_le_one _) hne1
+    have h0 := (padicInt_norm_lt_one_iff_toZMod_eq_zero rhs).mp hlt
+    have hcast := PadicInt.cast_toZModPow (p := 2) 1 3 (by norm_num) rhs
+    have h10 : (ZMod.cast (1 : ZMod 8) : ZMod (2 ^ 1)) = 0 := by
+      rw [← hrhs_mod8, hcast]
+      rw [← RingHom.mem_ker, PadicInt.ker_toZModPow 1, pow_one,
+        ← PadicInt.maximalIdeal_eq_span_p, ← PadicInt.ker_toZMod, RingHom.mem_ker]
+      exact h0
+    exact one_ne_zero h10
+  obtain ⟨y₀, hy₀⟩ := (exists_sq_eq_padicInt_two hrhs_norm1).mpr hrhs_mod8
+  let x : ℚ_[2] := (5 * (m : ℚ_[2])) / 4
+  let y : ℚ_[2] := (y₀ : ℚ_[2]) / 8
+  have hy_sq : y ^ 2 = x * (x + 3 * (m : ℚ_[2])) * (x - (m : ℚ_[2])) := by
+    have hy₀Q : (y₀ : ℚ_[2]) ^ 2 = 85 * (m : ℚ_[2]) ^ 3 := by
+      have h1 : (y₀ : ℚ_[2]) ^ 2 = (rhs : ℚ_[2]) := by
+        simpa only [PadicInt.coe_pow] using congrArg (fun t : ℤ_[2] ↦ (t : ℚ_[2])) hy₀
+      rw [h1]; dsimp [rhs]; norm_cast
+    dsimp [x, y]
+    have h64 : ((y₀ : ℚ_[2]) / 8) ^ 2 = (y₀ : ℚ_[2]) ^ 2 / 64 := by ring
+    rw [h64, hy₀Q]; ring
+  have hns : (pi3CongruentCurve ℚ_[2] m).toAffine.Nonsingular x y :=
+    (pi3CongruentCurve_nonsingular_iff hm6 x y).mpr hy_sq
+  refine ⟨Point.some x y hns, ?_⟩
+  have hu_eq : x + 3 * (m : ℚ_[2]) = ((17 * m : ℤ) : ℚ_[2]) / 4 := by
+    dsimp [x]; push_cast; ring
+  have hv_eq : x - (m : ℚ_[2]) = (m : ℚ_[2]) / 4 := by dsimp [x]; ring
+  have h17m_ne : ((17 * m : ℤ) : ℚ_[2]) ≠ 0 :=
+    Int.cast_ne_zero.mpr (mul_ne_zero (by norm_num) hm)
+  have hm_ne : (m : ℚ_[2]) ≠ 0 := Int.cast_ne_zero.mpr hm
+  have hu_ne : x + 3 * (m : ℚ_[2]) ≠ 0 := by rw [hu_eq]; exact div_ne_zero h17m_ne (by norm_num)
+  have hv_ne : x - (m : ℚ_[2]) ≠ 0 := by rw [hv_eq]; exact div_ne_zero hm_ne (by norm_num)
+  have hm_odd : ¬((2 : ℤ) ∣ m) := by
+    rintro ⟨k, rfl⟩
+    have : (2 * (k : ZMod 8)) = 5 := by simpa using hm5
+    revert this; generalize (k : ZMod 8) = c; fin_cases c <;> decide
+  have h17m_odd : ¬((2 : ℤ) ∣ 17 * m) := fun h ↦
+    (Int.Prime.dvd_mul' Nat.prime_two h).elim (by norm_num) hm_odd
+  apply Additive.toMul.injective
+  ext
+  · change pi3KummerFirst hm6 (Point.some x y hns) = fieldSquareClassOf (5 : ℚ_[2]) (by norm_num)
+    rw [pi3KummerFirst_some_of_ne hm6 hns hu_ne]
+    have hc : fieldSquareClassOf (x + 3 * (m : ℚ_[2])) hu_ne =
+        fieldSquareClassOf (((17 * m : ℤ) : ℚ_[2]) / 4) (div_ne_zero h17m_ne (by norm_num)) := by
+      unfold fieldSquareClassOf; congr 1; apply Units.ext; exact hu_eq
+    rw [hc, fieldSquareClassOf_div_four_eq h17m_ne]
+    apply fieldSquareClass_padic_two_ext
+    · rw [padicValParity_intCast_of_not_dvd h17m_odd, h5_par]
+    · rw [padicTwoUnitMod8_intCast_of_odd h17m_odd, h5_mod8, Int.cast_mul, hm5]; rfl
+  · change pi3KummerSecond (Point.some x y hns) = fieldSquareClassOf (5 : ℚ_[2]) (by norm_num)
+    rw [pi3KummerSecond_some_of_ne hns hv_ne]
+    have hc : fieldSquareClassOf (x - (m : ℚ_[2])) hv_ne =
+        fieldSquareClassOf ((m : ℚ_[2]) / 4) (div_ne_zero hm_ne (by norm_num)) := by
+      unfold fieldSquareClassOf; congr 1; apply Units.ext; exact hv_eq
+    rw [hc, fieldSquareClassOf_div_four_eq hm_ne]
+    apply fieldSquareClass_padic_two_ext
+    · rw [padicValParity_intCast_of_not_dvd hm_odd, h5_par]
+    · rw [padicTwoUnitMod8_intCast_of_odd hm_odd, h5_mod8, hm5]
 
 open scoped Classical in
 /-- **`ℚ_[2]` Local Kummer Image for `m ≡ 5 (mod 8)` (`E_{n, π/3}` with `n ≡ 5 (mod 8)`)**:
@@ -2684,7 +2550,7 @@ theorem mem_range_pi3KummerHom_padic_two_pos [Fact (Nat.Prime 2)] {m : ℤ}
     · rw [hm1.1, hm1.2, hm4]
     · rw [h3m.1, h3m.2, hm4]; rfl
   · rintro ⟨hv1, hv2, hmod4⟩
-    obtain ⟨P₅, hP₅⟩ := exists_padic_two_five_five_point hm (Or.inl hm8)
+    obtain ⟨P₅, hP₅⟩ := exists_padic_two_five_five_point hm hm8
     let P₁ := pi3PosOneTorsion hm6
     let P₂ := pi3NegThreeTorsion hm6
     have hm_odd : ¬((2 : ℤ) ∣ m) := by
@@ -2752,99 +2618,5 @@ theorem mem_range_pi3KummerHom_padic_two_pos [Fact (Nat.Prime 2)] {m : ℤ}
           padicTwoUnitMod8_mul, h2_u, h1_u, h5_u, h.1])
         (by rw [pi3KummerSecond_add hm6, pi3KummerSecond_add hm6, padicTwoUnitMod8_mul,
           padicTwoUnitMod8_mul, h2_v, h1_v, h5_v, h.2])⟩
-
-open scoped Classical in
-/-- **`ℚ_[2]` Local Kummer Image for `m ≡ 3 (mod 8)` (`E_{n, 2π/3}` with `n ≡ 5 (mod 8)`, `m = -n`)**:
-`c ∈ im(δ_{ℚ_[2], m})` iff both components have even `2`-adic valuation and `c.2` has mod-`4`
-unit `1`. -/
-theorem mem_range_pi3KummerHom_padic_two_neg [Fact (Nat.Prime 2)] {m : ℤ}
-    (hm : m ≠ 0) (hm8 : (m : ZMod 8) = 3)
-    (c : Additive (FieldSquareClass ℚ_[2] × FieldSquareClass ℚ_[2])) :
-    c ∈ (pi3KummerHom (six_mul_cast_ne_zero (K := ℚ_[2]) hm)).range ↔
-      padicValParity (Additive.toMul c).1 = 1 ∧
-      padicValParity (Additive.toMul c).2 = 1 ∧
-      padicTwoUnitMod4 (Additive.toMul c).2 = 1 := by
-  classical
-  have hm6 := six_mul_cast_ne_zero (K := ℚ_[2]) hm
-  have hm4 : (m : ZMod 4) = 3 := by
-    have : (m : ZMod 4) = ZMod.castHom (by norm_num : 4 ∣ 8) (ZMod 4) (m : ZMod 8) := by
-      rw [map_intCast]
-    rw [this, hm8]; rfl
-  constructor
-  · rintro ⟨P, rfl⟩
-    rw [pi3KummerHom_fst, pi3KummerHom_snd]
-    obtain ⟨hv1, hv2, hcases⟩ := pi3KummerHom_padic_two_necessity hm (Or.inr hm8) P
-    refine ⟨hv1, hv2, ?_⟩
-    rcases hcases with h11 | hm1 | h3m
-    · exact h11.2
-    · exact hm1.2
-    · rw [h3m.2, hm4]; rfl
-  · rintro ⟨hv1, hv2, hmod4⟩
-    obtain ⟨P₅, hP₅⟩ := exists_padic_two_five_five_point hm (Or.inr hm8)
-    let P₁ := pi3PosOneTorsion hm6
-    let P₂ := pi3NegThreeTorsion hm6
-    have hm_odd : ¬((2 : ℤ) ∣ m) := by
-      rintro ⟨k, rfl⟩
-      have : (2 * (k : ZMod 8)) = 3 := by simpa using hm8
-      revert this; generalize (k : ZMod 8) = d; fin_cases d <;> decide
-    have hnegm_odd : ¬((2 : ℤ) ∣ -m) := fun h ↦ hm_odd (dvd_neg.mp h)
-    have hmatch : ∀ Q : (pi3CongruentCurve ℚ_[2] m).toAffine.Point,
-        padicTwoUnitMod8 (pi3KummerFirst hm6 Q) = padicTwoUnitMod8 (Additive.toMul c).1 →
-        padicTwoUnitMod8 (pi3KummerSecond Q) = padicTwoUnitMod8 (Additive.toMul c).2 →
-        pi3KummerHom hm6 Q = c := by
-      intro Q hq1 hq2
-      obtain ⟨hqv1, hqv2, -⟩ := pi3KummerHom_padic_two_necessity hm (Or.inr hm8) Q
-      apply Additive.toMul.injective
-      ext
-      · rw [pi3KummerHom_fst]
-        exact fieldSquareClass_padic_two_ext (hqv1.trans hv1.symm) hq1
-      · rw [pi3KummerHom_snd]
-        exact fieldSquareClass_padic_two_ext (hqv2.trans hv2.symm) hq2
-    have h1_u : padicTwoUnitMod8 (pi3KummerFirst hm6 P₁) = 3 := by
-      dsimp [P₁]; rw [pi3KummerFirst_posOneTorsion, padicTwoUnitMod8_intCast_of_odd hm_odd, hm8]
-    have h1_v : padicTwoUnitMod8 (pi3KummerSecond P₁) = 1 := by
-      dsimp [P₁]; rw [pi3KummerSecond_posOneTorsion hm6, padicTwoUnitMod8_one]
-    have h2_u : padicTwoUnitMod8 (pi3KummerFirst hm6 P₂) = 3 := by
-      dsimp [P₂]; rw [pi3KummerFirst_negThreeTorsion]
-      simpa using padicTwoUnitMod8_intCast_of_odd (k := 3) (by norm_num)
-    have h2_v : padicTwoUnitMod8 (pi3KummerSecond P₂) = 5 := by
-      dsimp [P₂]; rw [pi3KummerSecond_negThreeTorsion hm6]
-      have hc : fieldSquareClassOf (-(m : ℚ_[2]))
-          (neg_ne_zero.mpr (cast_ne_zero_of_six_mul_ne_zero hm6)) =
-          fieldSquareClassOf ((-m : ℤ) : ℚ_[2])
-            (Int.cast_ne_zero.mpr (neg_ne_zero.mpr hm)) := by
-        unfold fieldSquareClassOf; congr 1
-      rw [hc, padicTwoUnitMod8_intCast_of_odd hnegm_odd, Int.cast_neg, hm8]; rfl
-    have h5_u : padicTwoUnitMod8 (pi3KummerFirst hm6 P₅) = 5 := by
-      have := congrArg (fun z ↦ (Additive.toMul z).1) hP₅
-      dsimp at this; rw [this]
-      simpa using padicTwoUnitMod8_intCast_of_odd (k := 5) (by norm_num)
-    have h5_v : padicTwoUnitMod8 (pi3KummerSecond P₅) = 5 := by
-      have := congrArg (fun z ↦ (Additive.toMul z).2) hP₅
-      dsimp at this; rw [this]
-      simpa using padicTwoUnitMod8_intCast_of_odd (k := 5) (by norm_num)
-    have hcast4 : (ZMod.cast (padicTwoUnitMod8 (Additive.toMul c).2) : ZMod 4) = 1 := by
-      rwa [← padicTwoUnitMod4_eq_cast]
-    rcases zmod8_span_neg _ _ (padicTwoUnitMod8_is_odd _) (padicTwoUnitMod8_is_odd _) hcast4 with
-      h | h | h | h | h | h | h | h
-    · exact ⟨0, hmatch 0 (by rw [pi3KummerFirst_zero, padicTwoUnitMod8_one, h.1])
-        (by rw [pi3KummerSecond_zero, padicTwoUnitMod8_one, h.2])⟩
-    · exact ⟨P₁ + P₂, hmatch (P₁ + P₂)
-        (by rw [pi3KummerFirst_add hm6, padicTwoUnitMod8_mul, h1_u, h2_u, h.1])
-        (by rw [pi3KummerSecond_add hm6, padicTwoUnitMod8_mul, h1_v, h2_v, h.2])⟩
-    · exact ⟨P₅, hmatch P₅ (by rw [h5_u, h.1]) (by rw [h5_v, h.2])⟩
-    · exact ⟨P₁ + P₂ + P₅, hmatch (P₁ + P₂ + P₅)
-        (by rw [pi3KummerFirst_add hm6, pi3KummerFirst_add hm6, padicTwoUnitMod8_mul,
-          padicTwoUnitMod8_mul, h1_u, h2_u, h5_u, h.1])
-        (by rw [pi3KummerSecond_add hm6, pi3KummerSecond_add hm6, padicTwoUnitMod8_mul,
-          padicTwoUnitMod8_mul, h1_v, h2_v, h5_v, h.2])⟩
-    · exact ⟨P₁, hmatch P₁ (by rw [h1_u, h.1]) (by rw [h1_v, h.2])⟩
-    · exact ⟨P₂, hmatch P₂ (by rw [h2_u, h.1]) (by rw [h2_v, h.2])⟩
-    · exact ⟨P₁ + P₅, hmatch (P₁ + P₅)
-        (by rw [pi3KummerFirst_add hm6, padicTwoUnitMod8_mul, h1_u, h5_u, h.1])
-        (by rw [pi3KummerSecond_add hm6, padicTwoUnitMod8_mul, h1_v, h5_v, h.2])⟩
-    · exact ⟨P₂ + P₅, hmatch (P₂ + P₅)
-        (by rw [pi3KummerFirst_add hm6, padicTwoUnitMod8_mul, h2_u, h5_u, h.1])
-        (by rw [pi3KummerSecond_add hm6, padicTwoUnitMod8_mul, h2_v, h5_v, h.2])⟩
 
 end TruthMines.Pi3CongruentSelmerAsymptotics

@@ -60,7 +60,7 @@ def bucketEquiv : Fin 16 ≃ (ZMod 2 × ZMod 2 × ZMod 2 × ZMod 2) where
   left_inv := by decide
   right_inv := by decide
 
-/-- Linear `3`-character exponent `λ(x, y, u, v) = u · y ∈ ZMod 2`. -/
+/-- Bilinear (quadratic) `3`-character exponent `λ(x, y, u, v) = u · y ∈ ZMod 2`. -/
 def threeExp (a : Fin 16) : ZMod 2 :=
   bucketU a * bucketY a
 
@@ -991,7 +991,7 @@ theorem pi3Term_assignToTuple {h n : ℕ} (hn : AdmissiblePi3 h n)
         signZMod2 (linkBit (w p.1) (w p.2) * pi3Laplacian n p.1 p.2)) := by
   unfold pi3Term
   congr 1
-  · -- Linear 3-character product
+  · -- Single-bucket 3-character product
     have hfib :
         (∏ i : Fin n.primeFactors.card, signZMod2 (threeExp (w i) * pi3ThreeVec n i)) =
           ∏ a : Fin 16, ∏ i ∈ Finset.univ.filter (fun i ↦ w i = a),

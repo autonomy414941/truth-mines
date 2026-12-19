@@ -9,15 +9,14 @@ import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.Ring
 
 /-!
-# Universal Complete Two-Descent on `π/3`- and `2π/3`-Congruent Weierstrass Curves
+# Universal Complete Two-Descent on `(π/3)`-Congruent Weierstrass Curves
 
 For any field `K` and integer `m` with `(6 : K) * (m : K) ≠ 0`, this module studies the genuine
 Weierstrass curve
 
   `E_{m, π/3} : y² = x³ + 2 m x² - 3 m² x = x (x + 3 m) (x - m)`
 
-(`pi3CongruentCurve K m : WeierstrassCurve K`, with `twoPi3CongruentCurve K n := pi3CongruentCurve K (-n)`
-representing `E_{n, 2π/3} : y² = x (x - 3 n) (x + n)`):
+(`pi3CongruentCurve K m : WeierstrassCurve K`):
 
 1. Nonsingularity (`Δ = 2304 m⁶ ≠ 0`) and exact 4-element `2`-torsion subgroup
    `{0, (0, 0), (-3 m, 0), (m, 0)}`.
@@ -49,11 +48,6 @@ def pi3CongruentCurve (K : Type*) [Field K] (m : ℤ) : WeierstrassCurve K where
   a₃ := 0
   a₄ := -3 * (m : K) ^ 2
   a₆ := 0
-
-/-- The `2π/3`-congruent elliptic curve `E_{n, 2π/3} : y² = x³ - 2 n x² - 3 n² x = x (x - 3 n) (x + n)`,
-realized directly as `pi3CongruentCurve K (-n)`. -/
-abbrev twoPi3CongruentCurve (K : Type*) [Field K] (n : ℤ) : WeierstrassCurve K :=
-  pi3CongruentCurve K (-n)
 
 @[simp] theorem pi3CongruentCurve_a₁ (K : Type*) [Field K] (m : ℤ) :
     (pi3CongruentCurve K m).a₁ = 0 := rfl

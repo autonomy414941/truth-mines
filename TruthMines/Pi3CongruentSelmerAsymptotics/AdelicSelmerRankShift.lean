@@ -6,7 +6,7 @@ import Mathlib.Data.Nat.Squarefree
 import Mathlib.Data.Nat.Log
 
 /-!
-# Adelic `2`-Selmer Groups, Exact Rank-Shift Identity, Parity, and `16`-Partition Character Sums
+# Adelic `2`-Selmer Groups, Graph-Laplacian Equivalence, and `2`-Selmer Parity on `(π/3)`-Congruent Curves
 
 For `n ∈ S(∞, h)` (`h ∈ {5, 13}`, i.e. squarefree `n ≡ h (mod 24)` whose prime factors satisfy
 `p ≡ 1 (mod 4)`), this module:
@@ -15,19 +15,14 @@ For `n ∈ S(∞, h)` (`h ∈ {5, 13}`, i.e. squarefree `n ≡ h (mod 24)` whose
    **every** prime `ℓ`, and proves `(pi3KummerHom _).range ≤ Selmer2 hm`.
 2. Parametrizes all rational square classes unramified outside `{3} ∪ n.primeFactors` via
    `pi3CandidateHom n`, translates every local place condition (`ℝ`, `ℚ_[2]`, `ℚ_[3]`,
-   ramified `ℚ_[p]`, unramified `ℚ_[ℓ]`), and establishes canonical group equivalences
-   `Selmer2 (+n) ≃+ ZMod 2 × selmerPlusSubmodule (pi3Laplacian n) (pi3ThreeVec n)` and
-   `Selmer2 (-n) ≃+ ZMod 2 × ZMod 2 × selmerPlusSubmodule (pi3Laplacian n) (pi3ThreeVec n)`.
-3. Deduces the exact `2`-Selmer rank-shift identity
-   `selmerCardTwoPi3 n = 2 * selmerCardPi3 n` (`selmerRankTwoPi3 n = selmerRankPi3 n + 1`)
-   between Bhowmick's `(2π/3)`-congruent curve `E_{n, 2π/3} = E_{-n, π/3}` and Bhowmick–Pal's
-   `(π/3)`-congruent curve `E_{n, π/3}`, together with a pure-Lean re-proof of Wei–Guo's
+   ramified `ℚ_[p]`, unramified `ℚ_[ℓ]`), and establishes the canonical group equivalence
+   `ZMod 2 × selmerPlusSubmodule (pi3Laplacian n) (pi3ThreeVec n) ≃+ Selmer2 (m := (n : ℤ))`
+   (`selmer2PosAddEquiv`).
+3. Deduces `# Sel^{(2)}(E_{n, π/3}/ℚ) = 4 · 2^{s(E_{n, π/3})} = 2 · # selmerPlusSubmodule`
+   (`selmerCardPi3_eq_four_mul_two_pow`) together with a pure-Lean re-proof of Wei–Guo's
    `2`-Selmer parity theorem (`arXiv:2210.01678`, Theorem 1.3; Bhowmick–Pal Theorem 6.1):
    `Even (selmerRankPi3 n)` for `n ∈ S(∞, 5)` and `Odd (selmerRankPi3 n)` (`selmerRankPi3 n ≥ 1`,
    `selmerCardPi3 n ≥ 8`) for `n ∈ S(∞, 13)`.
-4. Expands `Nat.card (selmerPlusSubmodule (pi3Laplacian n) (pi3ThreeVec n))` via `𝔽₂`-character
-   orthogonality into the `16`-variable Heath-Brown Jacobi character sum over ordered factorizations
-   `n = ∏_{u : Fin 16} D_u` and classifies all unlinked subsets of `Fin 16`.
 -/
 
 set_option autoImplicit false
@@ -67,9 +62,9 @@ open scoped BigOperators Classical
 
 /-! ## Section 1: Admissible Sample `S(X, h)` and Genuine Adelic `2`-Selmer Group -/
 
-/-- Bhowmick–Pal (`arXiv:2602.08912v2`, Definition 1.1) and Bhowmick (`Proc. Math. Sci.` 136:61,
-Section 1) admissibility predicate: `n` is squarefree, `n ≡ h (mod 24)`, and every prime factor
-`p ∣ n` satisfies `p ≡ 1 (mod 4)`. -/
+/-- Bhowmick–Pal (`arXiv:2602.08912v2`, Theorem 1.2, pp. 2–3) admissibility predicate for the
+sample `S(X, h)`: `n` is squarefree, `n ≡ h (mod 24)`, and every prime factor `p ∣ n` satisfies
+`p ≡ 1 (mod 4)`. -/
 def AdmissiblePi3 (h n : ℕ) : Prop :=
   Squarefree n ∧ n % 24 = h ∧ ∀ p : ℕ, p.Prime → p ∣ n → p % 4 = 1
 
@@ -122,12 +117,6 @@ theorem AdmissiblePi3.intCast_zmod8_pos {h n : ℕ} (hh : h = 5 ∨ h = 13)
   have h80 : (8 : ZMod 8) = 0 := rfl
   rw [h80, zero_mul, zero_add]
 
-theorem AdmissiblePi3.intCast_zmod8_neg {h n : ℕ} (hh : h = 5 ∨ h = 13)
-    (hn : AdmissiblePi3 h n) :
-    (Int.cast (-(n : ℤ)) : ZMod 8) = 3 := by
-  rw [Int.cast_neg, hn.intCast_zmod8_pos hh]
-  rfl
-
 theorem AdmissiblePi3.prime_mod_four {h n p : ℕ} (hn : AdmissiblePi3 h n)
     (hp : p ∈ n.primeFactors) : p % 4 = 1 :=
   hn.2.2 p (Nat.prime_of_mem_primeFactors hp) (Nat.dvd_of_mem_primeFactors hp)
@@ -158,12 +147,6 @@ theorem AdmissiblePi3.padicValNat_eq_one {h n p : ℕ} (hn : AdmissiblePi3 h n)
 theorem AdmissiblePi3.padicValInt_pos_eq_one {h n p : ℕ} (hn : AdmissiblePi3 h n)
     (hp : p ∈ n.primeFactors) : padicValInt p (n : ℤ) = 1 := by
   rw [padicValInt.of_nat, hn.padicValNat_eq_one hp]
-
-theorem AdmissiblePi3.padicValInt_neg_eq_one {h n p : ℕ} (hn : AdmissiblePi3 h n)
-    (hp : p ∈ n.primeFactors) : padicValInt p (-(n : ℤ)) = 1 := by
-  change padicValNat p (-(n : ℤ)).natAbs = 1
-  rw [Int.natAbs_neg]
-  exact hn.padicValInt_pos_eq_one hp
 
 /-- Genuine adelic `2`-Selmer subgroup `Sel^{(2)}(E_{m, π/3} / ℚ)` inside
 `H¹(ℚ, E[2]) ≅ Additive (FieldSquareClass ℚ × FieldSquareClass ℚ)`, defined by intersecting the
@@ -217,21 +200,10 @@ theorem pi3KummerHom_mem_selmer2 {m : ℤ} (hm : m ≠ 0)
 noncomputable def selmerCardPi3 (n : ℕ) : ℕ :=
   if hn : n = 0 then 0 else Nat.card (Selmer2 (m := (n : ℤ)) (Int.natCast_ne_zero.mpr hn))
 
-/-- Size `# Sel^{(2)}(E_{n, 2π/3} / ℚ)` of the `2`-Selmer group of
-`E_{n, 2π/3} = twoPi3CongruentCurve ℚ n = pi3CongruentCurve ℚ (-n)`. -/
-noncomputable def selmerCardTwoPi3 (n : ℕ) : ℕ :=
-  if hn : n = 0 then 0
-  else Nat.card (Selmer2 (m := -(n : ℤ)) (neg_ne_zero.mpr (Int.natCast_ne_zero.mpr hn)))
-
 /-- `2`-torsion-quotiented `2`-Selmer rank `s(E_{n, π/3}) := dim_{𝔽₂} Sel^{(2)}(E_{n, π/3}/ℚ) - 2`
 (Bhowmick–Pal `arXiv:2602.08912v2`, Section 1), characterized by `# Sel^{(2)} = 4 · 2^s`. -/
 noncomputable def selmerRankPi3 (n : ℕ) : ℕ :=
   Nat.log 2 (selmerCardPi3 n) - 2
-
-/-- `2`-torsion-quotiented `2`-Selmer rank `s(E_{n, 2π/3}) := dim_{𝔽₂} Sel^{(2)}(E_{n, 2π/3}/ℚ) - 2`
-(Bhowmick, `Proc. Math. Sci.` 136:61, Section 1). -/
-noncomputable def selmerRankTwoPi3 (n : ℕ) : ℕ :=
-  Nat.log 2 (selmerCardTwoPi3 n) - 2
 
 /-! ## Section 2: Canonical Signed-Prime-Subset Parametrization of Unramified Square Classes -/
 
@@ -1140,31 +1112,27 @@ private theorem fieldSquareClassOf_nat_eq_pi3CandidateMul_all_one {n : ℕ}
   exact_mod_cast hprod_eq.symm
 
 /-- Core adelic equivalence on the `(ε₁, α₁, ε₂, α₂) = (0, 0, 0, 0)` slice:
-for both `m = +(n : ℤ)` and `m = -(n : ℤ)`, `(pi3CandidateHom n (0, 0, x), pi3CandidateHom n (0, 0, y))`
+for `m = (n : ℤ)`, `(pi3CandidateHom n (0, 0, x), pi3CandidateHom n (0, 0, y))`
 belongs to `Selmer2 hm` if and only if `(x, y) ∈ selmerPlusSubmodule (pi3Laplacian n) (pi3ThreeVec n)`. -/
 theorem pi3Candidate_zero_mem_selmer2_iff {h n : ℕ} (hh : h = 5 ∨ h = 13)
-    (hn : AdmissiblePi3 h n) {m : ℤ} (hm_cases : m = (n : ℤ) ∨ m = -(n : ℤ))
-    (hm : m ≠ 0) (x y : Fin n.primeFactors.card → ZMod 2) :
+    (hn : AdmissiblePi3 h n) (hm : (n : ℤ) ≠ 0)
+    (x y : Fin n.primeFactors.card → ZMod 2) :
     (Additive.ofMul (pi3CandidateMul n 0 0 x, pi3CandidateMul n 0 0 y) :
       Additive (FieldSquareClass ℚ × FieldSquareClass ℚ)) ∈ Selmer2 hm ↔
       (x, y) ∈ selmerPlusSubmodule (pi3Laplacian n) (pi3ThreeVec n) := by
   have hn3 : ¬(3 ∣ n) := hn.not_dvd_three hh
   have hn0 : n ≠ 0 := hn.ne_zero hh
-  have hm3 : ¬((3 : ℤ) ∣ m) := by
-    rcases hm_cases with rfl | rfl
-    · exact fun hdvd ↦ hn3 (Int.natCast_dvd_natCast.mp hdvd)
-    · exact fun hdvd ↦ hn3 (Int.natCast_dvd_natCast.mp (dvd_neg.mp hdvd))
+  have hm3 : ¬((3 : ℤ) ∣ (n : ℤ)) :=
+    fun hdvd ↦ hn3 (Int.natCast_dvd_natCast.mp hdvd)
   let c : Additive (FieldSquareClass ℚ × FieldSquareClass ℚ) :=
     Additive.ofMul (pi3CandidateMul n 0 0 x, pi3CandidateMul n 0 0 y)
   have hm_padic_class : ∀ (i : Fin n.primeFactors.card) [Fact (pi3Prime n i).Prime] (s : ℤ),
-      (s = m ∨ s = -m) →
+      (s = (n : ℤ) ∨ s = -(n : ℤ)) →
       ∀ hs0 : (s : ℚ_[pi3Prime n i]) ≠ 0,
       fieldSquareClassOf (s : ℚ_[pi3Prime n i]) hs0 =
         fieldSquareClassMap (Rat.castHom ℚ_[pi3Prime n i])
           (pi3CandidateMul n 0 0 (fun _ ↦ 1)) := by
-    intro i _ s hs hs0
-    have hs_eq : s = (n : ℤ) ∨ s = -(n : ℤ) := by
-      rcases hm_cases with rfl | rfl <;> rcases hs with rfl | rfl <;> simp
+    intro i _ s hs_eq hs0
     rw [← fieldSquareClassOf_nat_eq_pi3CandidateMul_all_one hn0 hn.1,
       fieldSquareClassMap_of_eq (Rat.castHom ℚ_[pi3Prime n i])
         (Nat.cast_ne_zero.mpr hn0) (Nat.cast_ne_zero.mpr hn0) (by simp)]
@@ -1187,10 +1155,8 @@ theorem pi3Candidate_zero_mem_selmer2_iff {h n : ℕ} (hh : h = 5 ∨ h = 13)
     let p := pi3Prime n i
     have hp2 : p ≠ 2 := hn.prime_ne_two (pi3Prime_mem n i)
     have hp3 : p ≠ 3 := hn.prime_ne_three (pi3Prime_mem n i)
-    have hvm : padicValInt p m = 1 := by
-      rcases hm_cases with rfl | rfl
-      · exact hn.padicValInt_pos_eq_one (pi3Prime_mem n i)
-      · exact hn.padicValInt_neg_eq_one (pi3Prime_mem n i)
+    have hvm : padicValInt p (n : ℤ) = 1 :=
+      hn.padicValInt_pos_eq_one (pi3Prime_mem n i)
     rw [mem_range_pi3KummerHom_padic_ramified hp2 hp3 hm hvm]
     let hm6 := six_mul_cast_ne_zero (K := ℚ_[p]) hm
     have hval_cx : padicValParity (fieldSquareClassMap (Rat.castHom ℚ_[p])
@@ -1236,19 +1202,19 @@ theorem pi3Candidate_zero_mem_selmer2_iff {h n : ℕ} (hh : h = 5 ∨ h = 13)
       rw [hc3, padicQuadBit_intCast_of_not_dvd hp_not_dvd3]
       dsimp [pi3ThreeVec, p]
       by_cases hj : jacobiSym 3 (pi3Prime n i) = 1 <;> simp [hj]
-    have hm_cls : fieldSquareClassOf (m : ℚ_[p]) (cast_ne_zero_of_six_mul_ne_zero hm6) =
+    have hm_cls : fieldSquareClassOf ((n : ℤ) : ℚ_[p]) (cast_ne_zero_of_six_mul_ne_zero hm6) =
         fieldSquareClassMap (Rat.castHom ℚ_[p]) (pi3CandidateMul n 0 0 (fun _ ↦ 1)) :=
-      hm_padic_class i m (Or.inl rfl) _
-    have hnegm_cls : fieldSquareClassOf (-(m : ℚ_[p]))
+      hm_padic_class i (n : ℤ) (Or.inl rfl) _
+    have hnegm_cls : fieldSquareClassOf (-((n : ℤ) : ℚ_[p]))
         (neg_ne_zero.mpr (cast_ne_zero_of_six_mul_ne_zero hm6)) =
         fieldSquareClassMap (Rat.castHom ℚ_[p]) (pi3CandidateMul n 0 0 (fun _ ↦ 1)) := by
-      have hc_neg : fieldSquareClassOf (-(m : ℚ_[p]))
+      have hc_neg : fieldSquareClassOf (-((n : ℤ) : ℚ_[p]))
           (neg_ne_zero.mpr (cast_ne_zero_of_six_mul_ne_zero hm6)) =
-          fieldSquareClassOf ((-m : ℤ) : ℚ_[p])
+          fieldSquareClassOf ((-(n : ℤ)) : ℚ_[p])
             (Int.cast_ne_zero.mpr (neg_ne_zero.mpr hm)) := by
         unfold fieldSquareClassOf; congr 1
       rw [hc_neg]
-      exact hm_padic_class i (-m) (Or.inr rfl) _
+      exact hm_padic_class i (-(n : ℤ)) (Or.inr rfl) _
     have hpair_eq_iff : ∀ u₁ u₂ v₁ v₂ : FieldSquareClass ℚ_[p],
         (Additive.ofMul (u₁, u₂) = Additive.ofMul (v₁, v₂)) ↔
           (padicValParity u₁ = padicValParity v₁ ∧ padicQuadBit p u₁ = padicQuadBit p v₁ ∧
@@ -1321,35 +1287,22 @@ theorem pi3Candidate_zero_mem_selmer2_iff {h n : ℕ} (hh : h = 5 ∨ h = 13)
       exact (hram_iff i).mp (hsel.2 (pi3Prime n i)) |>.2
   · rintro ⟨hlx, hly⟩
     refine ⟨?_, fun ℓ _ ↦ ?_⟩
-    · rcases hm_cases with rfl | rfl
-      · rw [mem_range_pi3KummerHom_real_pos (Int.natCast_pos.mpr (hn.pos hh))]
-        change fieldSquareClassMap (Rat.castHom ℝ) (pi3CandidateMul n 0 0 x) = 1
-        exact (fieldSquareClassMap_real_pi3CandidateMul_eq_one_iff n 0 0 x).mpr rfl
-      · rw [mem_range_pi3KummerHom_real_neg (neg_lt_zero.mpr (Int.natCast_pos.mpr (hn.pos hh)))]
-        change fieldSquareClassMap (Rat.castHom ℝ) (pi3CandidateMul n 0 0 y) = 1
-        exact (fieldSquareClassMap_real_pi3CandidateMul_eq_one_iff n 0 0 y).mpr rfl
+    · rw [mem_range_pi3KummerHom_real_pos (Int.natCast_pos.mpr (hn.pos hh))]
+      change fieldSquareClassMap (Rat.castHom ℝ) (pi3CandidateMul n 0 0 x) = 1
+      exact (fieldSquareClassMap_real_pi3CandidateMul_eq_one_iff n 0 0 x).mpr rfl
     · have hℓ_prime : ℓ.Prime := Fact.out
       by_cases hℓ2 : ℓ = 2
       · subst hℓ2
-        rcases hm_cases with rfl | rfl
-        · rw [mem_range_pi3KummerHom_padic_two_pos hm (hn.intCast_zmod8_pos hh)]
-          refine ⟨padicValParity_pi3CandidateMul_outside (by decide)
-            (fun h2 ↦ hn.prime_ne_two h2 rfl) 0 0 x,
-            padicValParity_pi3CandidateMul_outside (by decide)
-            (fun h2 ↦ hn.prime_ne_two h2 rfl) 0 0 y, ?_⟩
-          change padicTwoUnitMod4 (fieldSquareClassMap (Rat.castHom ℚ_[2])
-            (pi3CandidateMul n 0 0 x)) =
-            padicTwoUnitMod4 (fieldSquareClassMap (Rat.castHom ℚ_[2])
-            (pi3CandidateMul n 0 0 y))
-          rw [padicTwoUnitMod4_pi3CandidateMul hn, padicTwoUnitMod4_pi3CandidateMul hn]
-        · rw [mem_range_pi3KummerHom_padic_two_neg hm (hn.intCast_zmod8_neg hh)]
-          refine ⟨padicValParity_pi3CandidateMul_outside (by decide)
-            (fun h2 ↦ hn.prime_ne_two h2 rfl) 0 0 x,
-            padicValParity_pi3CandidateMul_outside (by decide)
-            (fun h2 ↦ hn.prime_ne_two h2 rfl) 0 0 y, ?_⟩
-          change padicTwoUnitMod4 (fieldSquareClassMap (Rat.castHom ℚ_[2])
-            (pi3CandidateMul n 0 0 y)) = 1
-          rw [padicTwoUnitMod4_pi3CandidateMul hn]; rfl
+        rw [mem_range_pi3KummerHom_padic_two_pos hm (hn.intCast_zmod8_pos hh)]
+        refine ⟨padicValParity_pi3CandidateMul_outside (by decide)
+          (fun h2 ↦ hn.prime_ne_two h2 rfl) 0 0 x,
+          padicValParity_pi3CandidateMul_outside (by decide)
+          (fun h2 ↦ hn.prime_ne_two h2 rfl) 0 0 y, ?_⟩
+        change padicTwoUnitMod4 (fieldSquareClassMap (Rat.castHom ℚ_[2])
+          (pi3CandidateMul n 0 0 x)) =
+          padicTwoUnitMod4 (fieldSquareClassMap (Rat.castHom ℚ_[2])
+          (pi3CandidateMul n 0 0 y))
+        rw [padicTwoUnitMod4_pi3CandidateMul hn, padicTwoUnitMod4_pi3CandidateMul hn]
       · by_cases hℓ3 : ℓ = 3
         · subst hℓ3
           rw [mem_range_pi3KummerHom_padic_three hm hm3]
@@ -1394,7 +1347,7 @@ theorem pi3Candidate_zero_mem_selmer2_iff {h n : ℕ} (hh : h = 5 ∨ h = 13)
               rintro _ hq rfl
               exact (hram_iff idx).mpr ⟨hrow_x, hrow_y⟩
             exact hgoal ℓ hfact hidx_eq
-          · have hℓ_unram : ¬((ℓ : ℤ) ∣ 6 * m) := by
+          · have hℓ_unram : ¬((ℓ : ℤ) ∣ 6 * (n : ℤ)) := by
               intro hdvd
               rcases Int.Prime.dvd_mul' hℓ_prime hdvd with h6 | hdm
               · have hnat6 : ℓ ∣ 6 := Int.natCast_dvd_natCast.mp h6
@@ -1406,91 +1359,19 @@ theorem pi3Candidate_zero_mem_selmer2_iff {h n : ℕ} (hh : h = 5 ∨ h = 13)
                 · norm_num at hnat6
                 · norm_num at hnat6
                 · exact (by decide : ¬Nat.Prime 6) hℓ_prime
-              · have hnat_n : ℓ ∣ n := by
-                  rcases hm_cases with rfl | rfl
-                  · exact Int.natCast_dvd_natCast.mp hdm
-                  · exact Int.natCast_dvd_natCast.mp (dvd_neg.mp hdm)
-                exact hℓn (Nat.mem_primeFactors.mpr ⟨hℓ_prime, hnat_n, hn0⟩)
+              · exact hℓn (Nat.mem_primeFactors.mpr
+                  ⟨hℓ_prime, Int.natCast_dvd_natCast.mp hdm, hn0⟩)
             rw [mem_range_pi3KummerHom_padic_unramified hm hℓ_unram]
             exact ⟨padicValParity_pi3CandidateMul_outside hℓ3 hℓn 0 0 x,
               padicValParity_pi3CandidateMul_outside hℓ3 hℓn 0 0 y⟩
 
-/-- The `([-1], [1])` rational class belongs to `Selmer2 (m := -(n : ℤ))` for every
-`n ∈ S(∞, h)` (`h ∈ {5, 13}`). -/
-theorem negOneFirst_mem_selmer2_neg {h n : ℕ} (hh : h = 5 ∨ h = 13)
-    (hn : AdmissiblePi3 h n) :
-    (Additive.ofMul (fieldSquareClassOf (-1 : ℚ) (by norm_num), 1) :
-      Additive (FieldSquareClass ℚ × FieldSquareClass ℚ)) ∈
-      Selmer2 (m := -(n : ℤ)) (neg_ne_zero.mpr (Int.natCast_ne_zero.mpr (hn.ne_zero hh))) := by
-  have hn0 : n ≠ 0 := hn.ne_zero hh
-  have hn3 : ¬(3 ∣ n) := hn.not_dvd_three hh
-  have hm : -(n : ℤ) ≠ 0 := neg_ne_zero.mpr (Int.natCast_ne_zero.mpr hn0)
-  have hm3 : ¬((3 : ℤ) ∣ -(n : ℤ)) :=
-    fun hdvd ↦ hn3 (Int.natCast_dvd_natCast.mp (dvd_neg.mp hdvd))
-  rw [mem_selmer2_iff]
-  refine ⟨?_, fun ℓ _ ↦ ?_⟩
-  · rw [mem_range_pi3KummerHom_real_neg (neg_lt_zero.mpr (Int.natCast_pos.mpr (hn.pos hh)))]
-    change fieldSquareClassMap (Rat.castHom ℝ) 1 = 1
-    exact map_one _
-  · have hℓ_prime : ℓ.Prime := Fact.out
-    by_cases hℓ2 : ℓ = 2
-    · subst hℓ2
-      rw [mem_range_pi3KummerHom_padic_two_neg hm (hn.intCast_zmod8_neg hh)]
-      refine ⟨padicValParity_ratCast_neg_one 2,
-        by change padicValParity (fieldSquareClassMap _ 1) = 1; simp, ?_⟩
-      change padicTwoUnitMod4 (fieldSquareClassMap (Rat.castHom ℚ_[2]) 1) = 1
-      rw [map_one, padicTwoUnitMod4_one]
-    · by_cases hℓ3 : ℓ = 3
-      · subst hℓ3
-        rw [mem_range_pi3KummerHom_padic_three hm hm3]
-        have hv1 : padicValParity (fieldSquareClassMap (Rat.castHom ℚ_[3])
-            (fieldSquareClassOf (-1 : ℚ) (by norm_num))) = 1 :=
-          padicValParity_ratCast_neg_one 3
-        refine ⟨by change padicValParity (fieldSquareClassMap _ 1) = 1; simp, ?_⟩
-        change padicUnitClassHom (fieldSquareClassMap (Rat.castHom ℚ_[3]) 1) =
-          if padicValParity (fieldSquareClassMap (Rat.castHom ℚ_[3])
-            (fieldSquareClassOf (-1 : ℚ) (by norm_num))) = 1 then 1 else _
-        simp only [hv1, ↓reduceIte, map_one]
-      · by_cases hℓn : ℓ ∈ n.primeFactors
-        · have hp4 : ℓ % 4 = 1 := hn.prime_mod_four hℓn
-          have h0 : pi3LocalMap (Rat.castHom ℚ_[ℓ])
-              (Additive.ofMul (fieldSquareClassOf (-1 : ℚ) (by norm_num),
-                (1 : FieldSquareClass ℚ))) = 0 := by
-            apply Additive.toMul.injective; ext
-            · change fieldSquareClassMap (Rat.castHom ℚ_[ℓ])
-                (fieldSquareClassOf (-1 : ℚ) (by norm_num)) = 1
-              rw [fieldSquareClassMap_of_eq (Rat.castHom ℚ_[ℓ])
-                (a := (-1 : ℚ)) (b := (-1 : ℚ_[ℓ])) (by norm_num) (by norm_num) (by simp),
-                fieldSquareClass_padic_odd_neg_one_of_mod_four hp4]
-            · change fieldSquareClassMap (Rat.castHom ℚ_[ℓ]) 1 = 1
-              exact map_one _
-          rw [h0]; exact zero_mem _
-        · have hℓ_unram : ¬((ℓ : ℤ) ∣ 6 * -(n : ℤ)) := by
-            intro hdvd
-            rcases Int.Prime.dvd_mul' hℓ_prime hdvd with h6 | hdm
-            · have hnat6 : ℓ ∣ 6 := Int.natCast_dvd_natCast.mp h6
-              have hle6 : ℓ ≤ 6 := Nat.le_of_dvd (by decide) hnat6
-              have hge2 : 2 ≤ ℓ := hℓ_prime.two_le
-              interval_cases ℓ
-              · exact hℓ2 rfl
-              · exact hℓ3 rfl
-              · norm_num at hnat6
-              · norm_num at hnat6
-              · exact (by decide : ¬Nat.Prime 6) hℓ_prime
-            · exact hℓn (Nat.mem_primeFactors.mpr
-                ⟨hℓ_prime, Int.natCast_dvd_natCast.mp (dvd_neg.mp hdm), hn0⟩)
-          rw [mem_range_pi3KummerHom_padic_unramified hm hℓ_unram]
-          exact ⟨padicValParity_ratCast_neg_one ℓ,
-            by change padicValParity (fieldSquareClassMap _ 1) = 1; simp⟩
-
 private theorem selmer2_components_mem_pi3CandidateHom {h n : ℕ} (hh : h = 5 ∨ h = 13)
-    (hn : AdmissiblePi3 h n) {m : ℤ} (hm_cases : m = (n : ℤ) ∨ m = -(n : ℤ))
-    (hm : m ≠ 0) {c : Additive (FieldSquareClass ℚ × FieldSquareClass ℚ)}
+    (hn : AdmissiblePi3 h n) (hm : (n : ℤ) ≠ 0)
+    {c : Additive (FieldSquareClass ℚ × FieldSquareClass ℚ)}
     (hc : c ∈ Selmer2 hm) :
     Additive.ofMul (Additive.toMul c).1 ∈ (pi3CandidateHom n).range ∧
     Additive.ofMul (Additive.toMul c).2 ∈ (pi3CandidateHom n).range := by
   rw [mem_selmer2_iff] at hc
-  have hn3 : ¬(3 ∣ n) := hn.not_dvd_three hh
   have hn0 : n ≠ 0 := hn.ne_zero hh
   have hboth : ∀ (ℓ : ℕ) [Fact ℓ.Prime], ℓ ≠ 3 → ℓ ∉ n.primeFactors →
       padicValParity (fieldSquareClassMap (Rat.castHom ℚ_[ℓ]) (Additive.toMul c).1) = 1 ∧
@@ -1499,15 +1380,10 @@ private theorem selmer2_components_mem_pi3CandidateHom {h n : ℕ} (hh : h = 5 �
     have hℓ_prime : ℓ.Prime := Fact.out
     by_cases hℓ2 : ℓ = 2
     · subst hℓ2
-      have hloc := hc.2 2
-      rcases hm_cases with rfl | rfl
-      · obtain ⟨hv1, hv2, -⟩ :=
-          (mem_range_pi3KummerHom_padic_two_pos hm (hn.intCast_zmod8_pos hh) _).mp hloc
-        exact ⟨hv1, hv2⟩
-      · obtain ⟨hv1, hv2, -⟩ :=
-          (mem_range_pi3KummerHom_padic_two_neg hm (hn.intCast_zmod8_neg hh) _).mp hloc
-        exact ⟨hv1, hv2⟩
-    · have hℓ_unram : ¬((ℓ : ℤ) ∣ 6 * m) := by
+      obtain ⟨hv1, hv2, -⟩ :=
+        (mem_range_pi3KummerHom_padic_two_pos hm (hn.intCast_zmod8_pos hh) _).mp (hc.2 2)
+      exact ⟨hv1, hv2⟩
+    · have hℓ_unram : ¬((ℓ : ℤ) ∣ 6 * (n : ℤ)) := by
         intro hdvd
         rcases Int.Prime.dvd_mul' hℓ_prime hdvd with h6 | hdm
         · have hnat6 : ℓ ∣ 6 := Int.natCast_dvd_natCast.mp h6
@@ -1519,11 +1395,8 @@ private theorem selmer2_components_mem_pi3CandidateHom {h n : ℕ} (hh : h = 5 �
           · norm_num at hnat6
           · norm_num at hnat6
           · exact (by decide : ¬Nat.Prime 6) hℓ_prime
-        · have hnat_n : ℓ ∣ n := by
-            rcases hm_cases with rfl | rfl
-            · exact Int.natCast_dvd_natCast.mp hdm
-            · exact Int.natCast_dvd_natCast.mp (dvd_neg.mp hdm)
-          exact hℓn (Nat.mem_primeFactors.mpr ⟨hℓ_prime, hnat_n, hn0⟩)
+        · exact hℓn (Nat.mem_primeFactors.mpr
+            ⟨hℓ_prime, Int.natCast_dvd_natCast.mp hdm, hn0⟩)
       exact (mem_range_pi3KummerHom_padic_unramified hm hℓ_unram _).mp (hc.2 ℓ)
   rw [mem_range_pi3CandidateHom_iff, mem_range_pi3CandidateHom_iff]
   exact ⟨fun ℓ _ hℓ3 hℓn ↦ (hboth ℓ hℓ3 hℓn).1, fun ℓ _ hℓ3 hℓn ↦ (hboth ℓ hℓ3 hℓn).2⟩
@@ -1593,7 +1466,7 @@ noncomputable def selmer2PosAddEquiv {h n : ℕ} (hh : h = 5 ∨ h = 13)
                 rw [← map_add]; simp
           rw [hsplit]
           exact add_mem (nsmul_mem hgPos_mem α.val)
-            ((pi3Candidate_zero_mem_selmer2_iff hh hn (Or.inl rfl) hm x y).mpr hxy)⟩
+            ((pi3Candidate_zero_mem_selmer2_iff hh hn hm x y).mpr hxy)⟩
       map_zero' := by
         apply Subtype.ext
         change Additive.ofMul (pi3CandidateMul n 0 0 0, pi3CandidateMul n 0 0 (0 • _ + 0)) = 0
@@ -1626,7 +1499,7 @@ noncomputable def selmer2PosAddEquiv {h n : ℕ} (hh : h = 5 ∨ h = 13)
     subst hy; rfl
   · rintro ⟨c, hc⟩
     obtain ⟨⟨⟨ε₁, α₁, x⟩, hx_eq⟩, ⟨⟨ε₂, α₂, y⟩, hy_eq⟩⟩ :=
-      selmer2_components_mem_pi3CandidateHom hh hn (Or.inl rfl) hm hc
+      selmer2_components_mem_pi3CandidateHom hh hn hm hc
     let c' : Additive (FieldSquareClass ℚ × FieldSquareClass ℚ) := α₁.val • gPos + c
     have hc'_mem : c' ∈ Selmer2 hm := add_mem (nsmul_mem hgPos_mem α₁.val) hc
     let y' := α₁ • (fun _ : Fin n.primeFactors.card ↦ (1 : ZMod 2)) + y
@@ -1684,7 +1557,7 @@ noncomputable def selmer2PosAddEquiv {h n : ℕ} (hh : h = 5 ∨ h = 13)
         exact absurd hmod4 (by decide)
     rw [hc'_eq, hε₁, hα₂, hε₂'] at hc'_mem
     have hxy'_mem : (x, y') ∈ selmerPlusSubmodule (pi3Laplacian n) (pi3ThreeVec n) :=
-      (pi3Candidate_zero_mem_selmer2_iff hh hn (Or.inl rfl) hm x y').mp hc'_mem
+      (pi3Candidate_zero_mem_selmer2_iff hh hn hm x y').mp hc'_mem
     refine ⟨(α₁, ⟨(x, y'), hxy'_mem⟩), ?_⟩
     apply Subtype.ext
     change Additive.ofMul
@@ -1705,213 +1578,6 @@ noncomputable def selmer2PosAddEquiv {h n : ℕ} (hh : h = 5 ∨ h = 13)
     · subst hε₁; exact Additive.ofMul.injective hx_eq
     · subst hα₂; exact Additive.ofMul.injective hy_eq
 
-/-- Explicit additive group equivalence
-`ZMod 2 × ZMod 2 × selmerPlusSubmodule (pi3Laplacian n) (pi3ThreeVec n) ≃+ Selmer2 (m := -(n : ℤ))`
-for every `n ∈ S(∞, h)` (`h ∈ {5, 13}`). -/
-noncomputable def selmer2NegAddEquiv {h n : ℕ} (hh : h = 5 ∨ h = 13)
-    (hn : AdmissiblePi3 h n) :
-    (ZMod 2 × ZMod 2 × selmerPlusSubmodule (pi3Laplacian n) (pi3ThreeVec n)) ≃+
-      Selmer2 (m := -(n : ℤ))
-        (neg_ne_zero.mpr (Int.natCast_ne_zero.mpr (hn.ne_zero hh))) := by
-  let hm : -(n : ℤ) ≠ 0 := neg_ne_zero.mpr (Int.natCast_ne_zero.mpr (hn.ne_zero hh))
-  let hm6 := six_mul_cast_ne_zero (K := ℚ) hm
-  let gNeg : Additive (FieldSquareClass ℚ × FieldSquareClass ℚ) :=
-    pi3KummerHom hm6 (pi3NegThreeTorsion hm6)
-  let cNeg1 : Additive (FieldSquareClass ℚ × FieldSquareClass ℚ) :=
-    Additive.ofMul (fieldSquareClassOf (-1 : ℚ) (by norm_num), 1)
-  have hgNeg_mem : gNeg ∈ Selmer2 hm := pi3KummerHom_mem_selmer2 hm _
-  have hcNeg1_mem : cNeg1 ∈ Selmer2 hm := negOneFirst_mem_selmer2_neg hh hn
-  have hgNeg_eq : gNeg =
-      Additive.ofMul (pi3CandidateMul n 0 1 0, pi3CandidateMul n 0 0 (fun _ ↦ 1)) := by
-    apply Additive.toMul.injective; ext
-    · rw [pi3KummerHom_fst, pi3KummerFirst_negThreeTorsion]
-      change fieldSquareClassOf (3 : ℚ) _ = pi3CandidateMul n 0 1 0
-      unfold pi3CandidateMul
-      have h0 : (0 : ZMod 2).val = 0 := rfl
-      have h1 : (1 : ZMod 2).val = 1 := rfl
-      simp only [Pi.zero_apply, h0, h1, pow_zero, pow_one, one_mul, Finset.prod_const_one, mul_one]
-      unfold fieldSquareClassOf; congr 1
-    · rw [pi3KummerHom_snd, pi3KummerSecond_negThreeTorsion hm6]
-      have hcongr : fieldSquareClassOf (-((-(n : ℤ) : ℤ) : ℚ))
-          (neg_ne_zero.mpr (cast_ne_zero_of_six_mul_ne_zero hm6)) =
-          fieldSquareClassOf (n : ℚ) (Nat.cast_ne_zero.mpr (hn.ne_zero hh)) := by
-        unfold fieldSquareClassOf; congr 1; apply Units.ext; simp
-      rw [hcongr, fieldSquareClassOf_nat_eq_pi3CandidateMul_all_one (hn.ne_zero hh) hn.1]
-      rfl
-  have hcNeg1_eq : cNeg1 =
-      Additive.ofMul (pi3CandidateMul n 1 0 0, pi3CandidateMul n 0 0 0) := by
-    apply Additive.toMul.injective; ext
-    · change fieldSquareClassOf (-1 : ℚ) _ = pi3CandidateMul n 1 0 0
-      unfold pi3CandidateMul
-      have h0 : (0 : ZMod 2).val = 0 := rfl
-      have h1 : (1 : ZMod 2).val = 1 := rfl
-      simp [h0, h1]
-    · change (1 : FieldSquareClass ℚ) = pi3CandidateMul n 0 0 0
-      unfold pi3CandidateMul
-      have h0 : (0 : ZMod 2).val = 0 := rfl
-      simp [h0]
-  let fwdHom : (ZMod 2 × ZMod 2 × selmerPlusSubmodule (pi3Laplacian n) (pi3ThreeVec n)) →+
-      Selmer2 hm :=
-    { toFun := fun ⟨ε, α, ⟨⟨x, y⟩, hxy⟩⟩ ↦
-        ⟨Additive.ofMul
-            (pi3CandidateMul n ε α x,
-             pi3CandidateMul n 0 0 (α • (fun _ ↦ (1 : ZMod 2)) + y)), by
-          have hsplit : (Additive.ofMul
-              (pi3CandidateMul n ε α x,
-               pi3CandidateMul n 0 0 (α • (fun _ ↦ (1 : ZMod 2)) + y)) :
-              Additive (FieldSquareClass ℚ × FieldSquareClass ℚ)) =
-              ε.val • cNeg1 + α.val • gNeg +
-                Additive.ofMul (pi3CandidateMul n 0 0 x, pi3CandidateMul n 0 0 y) := by
-            rw [hcNeg1_eq, hgNeg_eq]
-            rcases zmod2_cases ε with rfl | rfl <;> rcases zmod2_cases α with rfl | rfl
-            · change _ = 0 • _ + 0 • _ + _
-              rw [zero_nsmul, zero_nsmul, add_zero, zero_add, zero_smul, zero_add]
-            · change _ = 0 • _ + 1 • _ + _
-              rw [zero_nsmul, zero_add, one_nsmul, one_smul]
-              apply Additive.toMul.injective; ext
-              · change Additive.toMul (pi3CandidateHom n (0, 1, x)) =
-                  Additive.toMul (pi3CandidateHom n (0, 1, 0) + pi3CandidateHom n (0, 0, x))
-                rw [← map_add]; simp
-              · change Additive.toMul (pi3CandidateHom n (0, 0, (fun _ ↦ 1) + y)) =
-                  Additive.toMul (pi3CandidateHom n (0, 0, fun _ ↦ 1) + pi3CandidateHom n (0, 0, y))
-                rw [← map_add]; simp
-            · change _ = 1 • _ + 0 • _ + _
-              rw [one_nsmul, zero_nsmul, add_zero, zero_smul, zero_add]
-              apply Additive.toMul.injective; ext
-              · change Additive.toMul (pi3CandidateHom n (1, 0, x)) =
-                  Additive.toMul (pi3CandidateHom n (1, 0, 0) + pi3CandidateHom n (0, 0, x))
-                rw [← map_add]; simp
-              · change Additive.toMul (pi3CandidateHom n (0, 0, y)) =
-                  Additive.toMul (pi3CandidateHom n (0, 0, 0) + pi3CandidateHom n (0, 0, y))
-                rw [← map_add]; simp
-            · change _ = 1 • _ + 1 • _ + _
-              rw [one_nsmul, one_nsmul, one_smul]
-              apply Additive.toMul.injective; ext
-              · change Additive.toMul (pi3CandidateHom n (1, 1, x)) =
-                  Additive.toMul (pi3CandidateHom n (1, 0, 0) + pi3CandidateHom n (0, 1, 0) +
-                    pi3CandidateHom n (0, 0, x))
-                rw [← map_add, ← map_add]; simp
-              · change Additive.toMul (pi3CandidateHom n (0, 0, (fun _ ↦ 1) + y)) =
-                  Additive.toMul (pi3CandidateHom n (0, 0, 0) +
-                    pi3CandidateHom n (0, 0, fun _ ↦ 1) + pi3CandidateHom n (0, 0, y))
-                rw [← map_add, ← map_add]; simp
-          rw [hsplit]
-          exact add_mem (add_mem (nsmul_mem hcNeg1_mem ε.val) (nsmul_mem hgNeg_mem α.val))
-            ((pi3Candidate_zero_mem_selmer2_iff hh hn (Or.inr rfl) hm x y).mpr hxy)⟩
-      map_zero' := by
-        apply Subtype.ext
-        change Additive.ofMul (pi3CandidateMul n 0 0 0, pi3CandidateMul n 0 0 (0 • _ + 0)) = 0
-        rw [zero_smul, zero_add]
-        exact Prod.ext (by change pi3CandidateHom n 0 = 0; exact map_zero _)
-          (by change pi3CandidateHom n 0 = 0; exact map_zero _)
-      map_add' := fun ⟨ε₁, α₁, ⟨⟨x₁, y₁⟩, h₁⟩⟩ ⟨ε₂, α₂, ⟨⟨x₂, y₂⟩, h₂⟩⟩ ↦ by
-        apply Subtype.ext
-        apply Additive.toMul.injective; ext
-        · change Additive.toMul (pi3CandidateHom n (ε₁ + ε₂, α₁ + α₂, x₁ + x₂)) =
-            Additive.toMul (pi3CandidateHom n (ε₁, α₁, x₁) + pi3CandidateHom n (ε₂, α₂, x₂))
-          rw [← map_add]; simp
-        · change Additive.toMul
-            (pi3CandidateHom n (0, 0, (α₁ + α₂) • (fun _ ↦ 1) + (y₁ + y₂))) =
-            Additive.toMul (pi3CandidateHom n (0, 0, α₁ • (fun _ ↦ 1) + y₁) +
-              pi3CandidateHom n (0, 0, α₂ • (fun _ ↦ 1) + y₂))
-          rw [← map_add]
-          congr 2
-          ext i <;> simp [add_smul, add_assoc, add_left_comm, add_comm] }
-  refine AddEquiv.ofBijective fwdHom ⟨?_, ?_⟩
-  · rintro ⟨ε₁, α₁, ⟨⟨x₁, y₁⟩, h₁⟩⟩ ⟨ε₂, α₂, ⟨⟨x₂, y₂⟩, h₂⟩⟩ heq
-    have hval_eq : (fwdHom (ε₁, α₁, ⟨(x₁, y₁), h₁⟩)).1 = (fwdHom (ε₂, α₂, ⟨(x₂, y₂), h₂⟩)).1 :=
-      congrArg Subtype.val heq
-    dsimp [fwdHom] at hval_eq
-    have hpair := Prod.mk.inj (Additive.ofMul.injective hval_eq)
-    obtain ⟨hε, hα, hx⟩ := pi3CandidateMul_injective (hn.not_dvd_three hh) hpair.1
-    obtain ⟨-, -, hy_add⟩ := pi3CandidateMul_injective (hn.not_dvd_three hh) hpair.2
-    subst hε; subst hα; subst hx
-    have hy : y₁ = y₂ := add_left_cancel hy_add
-    subst hy; rfl
-  · rintro ⟨c, hc⟩
-    obtain ⟨⟨⟨ε₁, α₁, x⟩, hx_eq⟩, ⟨⟨ε₂, α₂, y⟩, hy_eq⟩⟩ :=
-      selmer2_components_mem_pi3CandidateHom hh hn (Or.inr rfl) hm hc
-    let c' : Additive (FieldSquareClass ℚ × FieldSquareClass ℚ) :=
-      ε₁.val • cNeg1 + α₁.val • gNeg + c
-    have hc'_mem : c' ∈ Selmer2 hm :=
-      add_mem (add_mem (nsmul_mem hcNeg1_mem ε₁.val) (nsmul_mem hgNeg_mem α₁.val)) hc
-    let y' := α₁ • (fun _ : Fin n.primeFactors.card ↦ (1 : ZMod 2)) + y
-    have hc'_eq : c' = Additive.ofMul
-        (pi3CandidateMul n 0 0 x, pi3CandidateMul n ε₂ α₂ y') := by
-      have hc_orig : c = Additive.ofMul
-          (pi3CandidateMul n ε₁ α₁ x, pi3CandidateMul n ε₂ α₂ y) := by
-        apply Additive.toMul.injective; ext
-        · exact (Additive.ofMul.injective hx_eq).symm
-        · exact (Additive.ofMul.injective hy_eq).symm
-      dsimp [c', y']
-      rw [hc_orig, hcNeg1_eq, hgNeg_eq]
-      rcases zmod2_cases ε₁ with rfl | rfl <;> rcases zmod2_cases α₁ with rfl | rfl
-      · change 0 • _ + 0 • _ + _ = _
-        rw [zero_nsmul, zero_nsmul, add_zero, zero_add, zero_smul, zero_add]
-      · change 0 • _ + 1 • _ + _ = _
-        rw [zero_nsmul, zero_add, one_nsmul, one_smul]
-        apply Additive.toMul.injective; ext
-        · change Additive.toMul (pi3CandidateHom n (0, 1, 0) + pi3CandidateHom n (0, 1, x)) =
-            Additive.toMul (pi3CandidateHom n (0, 0, x))
-          rw [← map_add]; congr 2; ext <;> simp [zmod2_add_self]
-        · change Additive.toMul
-            (pi3CandidateHom n (0, 0, fun _ ↦ 1) + pi3CandidateHom n (ε₂, α₂, y)) =
-            Additive.toMul (pi3CandidateHom n (ε₂, α₂, (fun _ ↦ 1) + y))
-          rw [← map_add]; congr 2; simp
-      · change 1 • _ + 0 • _ + _ = _
-        rw [one_nsmul, zero_nsmul, add_zero, zero_smul, zero_add]
-        apply Additive.toMul.injective; ext
-        · change Additive.toMul (pi3CandidateHom n (1, 0, 0) + pi3CandidateHom n (1, 0, x)) =
-            Additive.toMul (pi3CandidateHom n (0, 0, x))
-          rw [← map_add]; congr 2; ext <;> simp [zmod2_add_self]
-        · change Additive.toMul (pi3CandidateHom n (0, 0, 0) + pi3CandidateHom n (ε₂, α₂, y)) =
-            Additive.toMul (pi3CandidateHom n (ε₂, α₂, y))
-          rw [← map_add]; congr 2; simp
-      · change 1 • _ + 1 • _ + _ = _
-        rw [one_nsmul, one_nsmul, one_smul]
-        apply Additive.toMul.injective; ext
-        · change Additive.toMul
-            (pi3CandidateHom n (1, 0, 0) + pi3CandidateHom n (0, 1, 0) +
-              pi3CandidateHom n (1, 1, x)) =
-            Additive.toMul (pi3CandidateHom n (0, 0, x))
-          rw [← map_add, ← map_add]; congr 2; ext <;> simp [zmod2_add_self]
-        · change Additive.toMul
-            (pi3CandidateHom n (0, 0, 0) + pi3CandidateHom n (0, 0, fun _ ↦ 1) +
-              pi3CandidateHom n (ε₂, α₂, y)) =
-            Additive.toMul (pi3CandidateHom n (ε₂, α₂, (fun _ ↦ 1) + y))
-          rw [← map_add, ← map_add]; congr 2; simp
-    have hc'_sel := (mem_selmer2_iff hm c').mp hc'_mem
-    have hε₂ : ε₂ = 0 := by
-      have hreal := (mem_range_pi3KummerHom_real_neg
-        (neg_lt_zero.mpr (Int.natCast_pos.mpr (hn.pos hh))) _).mp hc'_sel.1
-      rw [hc'_eq] at hreal
-      exact (fieldSquareClassMap_real_pi3CandidateMul_eq_one_iff n ε₂ α₂ y').mp hreal
-    have hα₂ : α₂ = 0 := by
-      let _ : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-      have hm3 : ¬((3 : ℤ) ∣ -(n : ℤ)) :=
-        fun hdvd ↦ hn.not_dvd_three hh (Int.natCast_dvd_natCast.mp (dvd_neg.mp hdvd))
-      have hv2 := (mem_range_pi3KummerHom_padic_three hm hm3 _).mp (hc'_sel.2 3) |>.1
-      rw [hc'_eq] at hv2
-      change padicValParity (fieldSquareClassMap (Rat.castHom ℚ_[3])
-        (pi3CandidateMul n ε₂ α₂ y')) = 1 at hv2
-      rw [padicValParity_pi3CandidateMul_three (hn.not_dvd_three hh)] at hv2
-      exact Additive.ofMul.injective hv2
-    rw [hc'_eq, hε₂, hα₂] at hc'_mem
-    have hxy'_mem : (x, y') ∈ selmerPlusSubmodule (pi3Laplacian n) (pi3ThreeVec n) :=
-      (pi3Candidate_zero_mem_selmer2_iff hh hn (Or.inr rfl) hm x y').mp hc'_mem
-    refine ⟨(ε₁, α₁, ⟨(x, y'), hxy'_mem⟩), ?_⟩
-    apply Subtype.ext
-    change Additive.ofMul
-        (pi3CandidateMul n ε₁ α₁ x, pi3CandidateMul n 0 0 (α₁ • (fun _ ↦ 1) + y')) = c
-    have hy_back : α₁ • (fun _ : Fin n.primeFactors.card ↦ (1 : ZMod 2)) + y' = y := by
-      dsimp [y']
-      ext i; simp only [Pi.add_apply, Pi.smul_apply, smul_eq_mul]
-      rw [← add_assoc, zmod2_add_self, zero_add]
-    rw [hy_back]
-    apply Additive.toMul.injective; ext
-    · exact Additive.ofMul.injective hx_eq
-    · subst hε₂; subst hα₂; exact Additive.ofMul.injective hy_eq
-
 /-- Exact cardinality `# Sel^{(2)}(E_{n, π/3}/ℚ) = 2 · # selmerPlusSubmodule` for all
 `n ∈ S(∞, h)` (`h ∈ {5, 13}`). -/
 theorem selmerCardPi3_eq_two_mul_plus {h n : ℕ} (hh : h = 5 ∨ h = 13)
@@ -1922,20 +1588,6 @@ theorem selmerCardPi3_eq_two_mul_plus {h n : ℕ} (hh : h = 5 ∨ h = 13)
   unfold selmerCardPi3
   simp only [hn0, ↓reduceDIte]
   rw [← Nat.card_congr (selmer2PosAddEquiv hh hn).toEquiv, Nat.card_prod, Nat.card_zmod]
-
-/-- **Exact `2`-Selmer Group Doubling Theorem (`# Sel^{(2)}(E_{n, 2π/3}) = 2 · # Sel^{(2)}(E_{n, π/3})`)**:
-for every admissible `n ∈ S(∞, 5) ∪ S(∞, 13)`, the `2`-Selmer group of Bhowmick's `(2π/3)`-congruent
-curve `E_{n, 2π/3}` has **exactly twice** the cardinality of the `2`-Selmer group of Bhowmick–Pal's
-`(π/3)`-congruent curve `E_{n, π/3}`. -/
-theorem selmerCardTwoPi3_eq_two_mul_selmerCardPi3 {h n : ℕ} (hh : h = 5 ∨ h = 13)
-    (hn : AdmissiblePi3 h n) :
-    selmerCardTwoPi3 n = 2 * selmerCardPi3 n := by
-  have hn0 := hn.ne_zero hh
-  rw [selmerCardPi3_eq_two_mul_plus hh hn]
-  unfold selmerCardTwoPi3
-  simp only [hn0, ↓reduceDIte]
-  rw [← Nat.card_congr (selmer2NegAddEquiv hh hn).toEquiv,
-    Nat.card_prod, Nat.card_prod, Nat.card_zmod]
 
 theorem selmerCardPi3_eq_four_mul_two_pow {h n : ℕ} (hh : h = 5 ∨ h = 13)
     (hn : AdmissiblePi3 h n) :
@@ -1959,39 +1611,9 @@ theorem selmerCardPi3_eq_four_mul_two_pow {h n : ℕ} (hh : h = 5 ∨ h = 13)
   rw [hd_eq, pow_add]
   norm_num
 
-theorem selmerCardTwoPi3_eq_four_mul_two_pow {h n : ℕ} (hh : h = 5 ∨ h = 13)
-    (hn : AdmissiblePi3 h n) :
-    selmerCardTwoPi3 n = 4 * 2 ^ selmerRankTwoPi3 n ∧
-    selmerRankTwoPi3 n =
-      Module.finrank (ZMod 2) (selmerPlusSubmodule (pi3Laplacian n) (pi3ThreeVec n)) := by
-  obtain ⟨_, hge1, hcard⟩ := selmerPlusSubmodule_finrank_parity_and_card (t := pi3ThreeVec n)
-    (pi3Laplacian_isSymm hn) (pi3Laplacian_mulVec_one n)
-  have hd1 : 1 ≤ Module.finrank (ZMod 2) (selmerPlusSubmodule (pi3Laplacian n) (pi3ThreeVec n)) :=
-    hge1 (hn.primeFactors_card_pos hh)
-  set d := Module.finrank (ZMod 2) (selmerPlusSubmodule (pi3Laplacian n) (pi3ThreeVec n))
-  have hsc : selmerCardTwoPi3 n = 2 ^ (d + 2) := by
-    rw [selmerCardTwoPi3_eq_two_mul_selmerCardPi3 hh hn,
-      selmerCardPi3_eq_two_mul_plus hh hn, hcard]
-    ring
-  have hrnk : selmerRankTwoPi3 n = d := by
-    unfold selmerRankTwoPi3
-    rw [hsc, Nat.log_pow (by decide : 1 < 2)]
-    omega
-  refine ⟨?_, hrnk⟩
-  rw [hsc, hrnk, show d + 2 = 2 + d by omega, pow_add]
-  norm_num
-
-/-- **Exact `2`-Selmer Rank-Shift Identity (`s(E_{n, 2π/3}) = s(E_{n, π/3}) + 1`)**:
-unconditionally holds for every `n ∈ S(∞, 5) ∪ S(∞, 13)`. -/
-theorem selmerRankTwoPi3_eq_succ {h n : ℕ} (hh : h = 5 ∨ h = 13)
-    (hn : AdmissiblePi3 h n) :
-    selmerRankTwoPi3 n = selmerRankPi3 n + 1 := by
-  rw [(selmerCardTwoPi3_eq_four_mul_two_pow hh hn).2,
-    (selmerCardPi3_eq_four_mul_two_pow hh hn).2]
-
 /-- **`2`-Selmer Parity on `S(∞, 5)` (Wei–Guo `arXiv:2210.01678`, Theorem 1.3; Bhowmick–Pal
 `arXiv:2602.08912v2`, Theorem 6.1)**: every `n ∈ S(∞, 5)` has **even** `2`-Selmer rank
-`s(E_{n, π/3})` (and **odd** `s(E_{n, 2π/3}) ≥ 1`). -/
+`s(E_{n, π/3})`. -/
 theorem even_selmerRankPi3_of_admissible_five {n : ℕ} (hn : AdmissiblePi3 5 n) :
     Even (selmerRankPi3 n) := by
   obtain ⟨hpar, _, _⟩ := selmerPlusSubmodule_finrank_parity_and_card (t := pi3ThreeVec n)
@@ -2009,7 +1631,7 @@ theorem even_selmerRankPi3_of_admissible_five {n : ℕ} (hn : AdmissiblePi3 5 n)
 
 /-- **`2`-Selmer Parity & Non-Vanishing on `S(∞, 13)` (Wei–Guo `arXiv:2210.01678`, Theorem 1.3;
 Bhowmick–Pal `arXiv:2602.08912v2`, Theorem 6.1)**: every `n ∈ S(∞, 13)` has **odd** `2`-Selmer rank
-`s(E_{n, π/3}) ≥ 1` (hence `# Sel^{(2)}(E_{n, π/3}/ℚ) ≥ 8`, and **even** `s(E_{n, 2π/3}) ≥ 2`). -/
+`s(E_{n, π/3}) ≥ 1` (hence `# Sel^{(2)}(E_{n, π/3}/ℚ) ≥ 8`). -/
 theorem odd_selmerRankPi3_of_admissible_thirteen {n : ℕ} (hn : AdmissiblePi3 13 n) :
     Odd (selmerRankPi3 n) ∧ 1 ≤ selmerRankPi3 n ∧ 8 ≤ selmerCardPi3 n := by
   obtain ⟨hpar, _, _⟩ := selmerPlusSubmodule_finrank_parity_and_card (t := pi3ThreeVec n)

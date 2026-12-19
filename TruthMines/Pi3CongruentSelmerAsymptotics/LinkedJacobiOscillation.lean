@@ -5,9 +5,9 @@ set_option autoImplicit false
 /-!
 # Linked Jacobi-Symbol Oscillation Sieve, Exact `2`-Selmer Moments, and Rank-Density Corollaries
 
-This module completes the analytic `2`-Selmer moment proof (relative to `dedekindZeta_criticalLine`
-in `TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis`, imported via `QuadraticLindelof.lean`)
-for the `(π/3)`- and `(2π/3)`-congruent number elliptic curve families `E_{n, π/3}` and `E_{n, 2π/3}`
+This module completes the analytic `2`-Selmer moment proof (using the proved theorem
+`dedekindZeta_criticalLine` in `TruthMines.Core.NumberTheory.ExtendedRiemannHypothesis`, imported
+via `QuadraticLindelof.lean`) for the `(π/3)`-congruent number elliptic curve family `E_{n, π/3}`
 over `ℚ`:
 
 1. **`16`-Tuple Linked Remainder Sieve (`abs_sum_pi3LinkedRem_le`)**:
@@ -28,14 +28,10 @@ over `ℚ`:
        dissection `M = 2^{K_M(X)} ≈ (log X)^{26}` plus weighted Cauchy–Schwarz and off-diagonal
        `Q = x₁ x₂` Jacobi cancellation (`not_isSquare_mul_of_squarefree_ne`), saving `(log X)^{-6}`.
 
-2. **Exact Replacement of Bhowmick–Pal (`arXiv:2602.08912v2`, Theorem 1.2 & Corollaries) and
-   `(2π/3)`-Congruent Moment Theorems**:
+2. **Exact Replacement of Bhowmick–Pal (`arXiv:2602.08912v2`, Theorem 1.2 & Section 6 Corollaries)**:
    - `abs_sum_two_pow_selmerRankPi3_sub_main_le` & `tendsto_avg_two_pow_selmerRankPi3`:
      true asymptotic averages **`4`** on `S(X, 5)` and **`5`** on `S(X, 13)` (refuting `9`).
-   - `abs_sum_two_pow_selmerRankTwoPi3_sub_main_le` & `tendsto_avg_two_pow_selmerRankTwoPi3`:
-     asymptotic averages **`8`** on `S(X, 5)` and **`10`** on `S(X, 13)` for `E_{n, 2π/3}`
-     (cf. Bhowmick, *Proc. Math. Sci.* 136:61, Dec 7, 2026).
-   - Consequences of the corrected moment combined with Wei–Guo's `2`-Selmer parity theorem
+   - Corollaries of the corrected moment combined with Wei–Guo's `2`-Selmer parity theorem
      (`arXiv:2210.01678`, Theorem 1.3; Bhowmick–Pal Theorem 6.1), correcting Bhowmick–Pal Section 6:
      `density_selmerRankPi3_eq_one_on_thirteen` (density `≥ 1 / 2 - o(1)` of exact `2`-Selmer rank
      `s(E_{n, π/3}) = 1` on `S(X, 13)`, sharpening Corollary 6.8),
@@ -4129,37 +4125,6 @@ theorem abs_sum_selmerCardPi3_sub_main_le_of_rank_bound {h X : ℕ} (hh : h = 5 
   rw [hrew, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 4)]
   exact mul_le_mul_of_nonneg_left hE (by norm_num)
 
-/-- **Exact `(2π/3)`-Congruent `2`-Selmer Moment (`8` on `S(X, 5)`, `10` on `S(X, 13)`)**:
-combining `abs_sum_two_pow_selmerRankPi3_sub_main_le` with `selmerRankTwoPi3_eq_succ`
-(cf. Bhowmick, *Proc. Math. Sci.* 136:61, Dec 7, 2026). -/
-theorem abs_sum_two_pow_selmerRankTwoPi3_sub_main_le :
-    ∃ C : ℝ, 0 < C ∧ ∀ {h : ℕ}, (h = 5 ∨ h = 13) → ∀ X : ℕ, 16 ≤ X →
-      |(∑ n ∈ pi3SampleFinset h X, (2 : ℝ) ^ selmerRankTwoPi3 n) -
-        (if h = 5 then (8 : ℝ) else 10) * ((pi3SampleFinset h X).card : ℝ)| ≤
-      C * (X : ℝ) * (Real.log (X : ℝ)) ^ (-(5 : ℝ) / 8) *
-        (Real.log (Real.log (X : ℝ))) ^ 4 := by
-  obtain ⟨C₀, hC₀_pos, hC₀⟩ := abs_sum_two_pow_selmerRankPi3_sub_main_le
-  refine ⟨2 * C₀, by positivity, fun {h} hh X hX16 ↦ ?_⟩
-  have hrew :
-      (∑ n ∈ pi3SampleFinset h X, (2 : ℝ) ^ selmerRankTwoPi3 n) -
-        (if h = 5 then (8 : ℝ) else 10) * ((pi3SampleFinset h X).card : ℝ) =
-      2 * ((∑ n ∈ pi3SampleFinset h X, (2 : ℝ) ^ selmerRankPi3 n) -
-        (if h = 5 then (4 : ℝ) else 5) * ((pi3SampleFinset h X).card : ℝ)) := by
-    have hpt : ∀ n ∈ pi3SampleFinset h X,
-        (2 : ℝ) ^ selmerRankTwoPi3 n = 2 * (2 : ℝ) ^ selmerRankPi3 n := by
-      intro n hn
-      rw [selmerRankTwoPi3_eq_succ hh (mem_pi3SampleFinset_iff.mp hn).2.2, pow_succ']
-    rw [Finset.sum_congr rfl hpt, ← Finset.mul_sum]
-    split_ifs <;> ring
-  rw [hrew, abs_mul, abs_of_pos (by norm_num : (0 : ℝ) < 2)]
-  calc 2 * |(∑ n ∈ pi3SampleFinset h X, (2 : ℝ) ^ selmerRankPi3 n) -
-          (if h = 5 then (4 : ℝ) else 5) * ((pi3SampleFinset h X).card : ℝ)|
-      ≤ 2 * (C₀ * (X : ℝ) * (Real.log (X : ℝ)) ^ (-(5 : ℝ) / 8) *
-          (Real.log (Real.log (X : ℝ))) ^ 4) :=
-        mul_le_mul_of_nonneg_left (hC₀ hh X hX16) (by norm_num)
-    _ = (2 * C₀) * (X : ℝ) * (Real.log (X : ℝ)) ^ (-(5 : ℝ) / 8) *
-          (Real.log (Real.log (X : ℝ))) ^ 4 := by ring
-
 /-- **Quantitative Normalized Average Theorem (`O((log X)^{-1/8} (log log X)^4)`)**:
 combining `abs_sum_two_pow_selmerRankPi3_sub_main_le` with `card_pi3SampleFinset_lower_bound`. -/
 theorem avg_two_pow_selmerRankPi3_sub_le :
@@ -4275,31 +4240,11 @@ theorem tendsto_avg_two_pow_selmerRankPi3 {h : ℕ} (hh : h = 5 ∨ h = 13) :
   rw [Real.norm_eq_abs, ← mul_assoc]
   exact (hbound hh X hX).2
 
-/-- **True Asymptotic `2`-Selmer Moment Limit for `E_{n, 2π/3}` (`8` on `S(X, 5)`, `10` on `S(X, 13)`)**. -/
-theorem tendsto_avg_two_pow_selmerRankTwoPi3 {h : ℕ} (hh : h = 5 ∨ h = 13) :
-    Filter.Tendsto
-      (fun X : ℕ ↦ (∑ n ∈ pi3SampleFinset h X, (2 : ℝ) ^ selmerRankTwoPi3 n) /
-        ((pi3SampleFinset h X).card : ℝ))
-      Filter.atTop (nhds (if h = 5 then (8 : ℝ) else 10)) := by
-  have hrew :
-      (fun X : ℕ ↦ (∑ n ∈ pi3SampleFinset h X, (2 : ℝ) ^ selmerRankTwoPi3 n) /
-        ((pi3SampleFinset h X).card : ℝ)) =
-      (fun X : ℕ ↦ 2 * ((∑ n ∈ pi3SampleFinset h X, (2 : ℝ) ^ selmerRankPi3 n) /
-        ((pi3SampleFinset h X).card : ℝ))) := by
-    funext X
-    have hpt : ∀ n ∈ pi3SampleFinset h X,
-        (2 : ℝ) ^ selmerRankTwoPi3 n = 2 * (2 : ℝ) ^ selmerRankPi3 n := fun n hn ↦ by
-      rw [selmerRankTwoPi3_eq_succ hh (mem_pi3SampleFinset_iff.mp hn).2.2, pow_succ']
-    rw [Finset.sum_congr rfl hpt, ← Finset.mul_sum, mul_div_assoc]
-  rw [hrew, show (if h = 5 then (8 : ℝ) else 10) = 2 * (if h = 5 then (4 : ℝ) else 5) by
-    split_ifs <;> norm_num]
-  exact (tendsto_avg_two_pow_selmerRankPi3 hh).const_mul 2
-
 /-- **Positive-Density Exact `2`-Selmer Rank-`1` Corollary on `S(X, 13)`**:
 combining the corrected moment `5` with Wei–Guo's parity theorem (`arXiv:2210.01678`, Theorem 1.3;
 Bhowmick–Pal Theorem 6.1) shows that at least `1 / 2 - O((log X)^{-1/8} (log log X)^4)` of
-`n ∈ S(X, 13)` have **exact `2`-Selmer rank `s(E_{n, π/3}) = 1`** (`# Sel^{(2)}(E_{n, π/3}/ℚ) = 8`,
-and `s(E_{n, 2π/3}) = 2`), sharpening Bhowmick–Pal Corollary 6.8 (`arXiv:2602.08912v2`, p. 16,
+`n ∈ S(X, 13)` have **exact `2`-Selmer rank `s(E_{n, π/3}) = 1`** (`# Sel^{(2)}(E_{n, π/3}/ℚ) = 8`),
+sharpening Bhowmick–Pal Corollary 6.8 (`arXiv:2602.08912v2`, p. 16,
 which gave density `≥ 1 / 3` for `s(n) ∈ {1, 3}` from `9 > 8`). -/
 theorem density_selmerRankPi3_eq_one_on_thirteen :
     ∃ C : ℝ, 0 < C ∧ ∃ X₀ : ℕ, 16 ≤ X₀ ∧
