@@ -82,3 +82,192 @@ partners with this mass surface, and then obtain a global
 curve obstruction (the exterior-zero argument at a pure
 triangle pole cannot be used without accounting for the
 leading auxiliary offset). No independent review claimed.
+
+## New mixed-partner checks
+
+The source equation m_O^2*(a+b)^4-a^3*b^3=0 is irreducible
+over the other coordinates: it is primitive and quadratic
+in m_O with a nonsquare ratio on the right. As a polynomial
+in either far mass it therefore has irreducible degree four
+over the remaining mass function field. In particular
+m_D^2 on this surface cannot generate a degree-three
+extension of the field of the other masses, regardless
+of whether D is the origin, a far label, or a free mass.
+This supplies the algebraic nonidentity for the cubic
+extension branches in O3--A4--O3 and O3--A5--O3;
+the irreducible six-label cubic in the former cannot
+contain the sourced three-label locus either.
+
+The O3--A3--O3 both-touch L has a different issue:
+its three-mass condition can equal the current source
+equation, so it cannot be excluded by comparing mass
+hypersurfaces. In the notation of the original correction
+(case with sixth label z coefficient zero), that condition
+involves X,V,Z with X in the sourced origin role. Thus
+generic support would have to be exactly X,V,Z. But U
+is the other triangle's ordinary origin (not auxiliary),
+and its degree contribution is minus the nonzero
+opposite edge residue. It lies outside the asserted
+support and has no other contribution, contradiction.
+Exchange columns if the sixth w coefficient is zero.
+One-touch/inactive cases have a source-free triangle and
+should be treated by that obstruction, not by the
+three-mass equation above.
+
+The sourced K4+A3,A4 and the remaining O3--A6--O3 and
+split-ordinary A6 tests have exact witnesses in
+verify-interior-sourced-triangle-partners.py. At each
+finite-field specialization use a=x^2,b=y^2,
+m_O=(x*y)^3/(a+b)^2 and the displayed sourced conormal,
+with unused masses free. The parameter is rational
+with nonzero denominators at the witnesses and is
+liftable. The replay verifies the three possible
+origin placements for K4+A3 (with zero-normal
+centroid quotient tests as well), all 18 support/role
+choices for K4+A4, 30 for O3--A6--O3, and 3 for
+split triangles with six auxiliaries. For the last
+case each of the two triangle normal sums is zero;
+with three nonzero entries they must all occur in
+one triangle, and the other has zero normal. The
+finite-field tests are the two- and three-shared-z-row
+conditions used for the pure-triangle divisor, with
+the sourced conormal substituted instead.
+
+For the K4+A3 replay the subdivision by the sourced
+origin role is necessary: the three degree-42
+resultants after removing H^9 are not always
+coprime without a further boundary factor.
+If the K4 origin is the same as the sourced triangle
+origin, put its two supported far labels at the
+first two far sites and the unsupported one at r.
+At r=0 the unsupported label collides with the
+origin. The three sourced triangle weights,
+extended by zero on the fourth label, satisfy the
+cleared force equations and give a common p root.
+The correct sourced triangle scale is enforced by
+the same L/D moment (the extra z and normal entries
+are zero). Thus r divides each resultant, a
+forbidden boundary. When the K4 origin is one
+of the sourced far labels the full reduced
+resultants are already coprime. When the K4 origin
+is the unsupported label, place the true sourced
+origin at t. At t=0 extend the original sourced
+triangle weights by zero at the unsupported
+label as before. Substituting p=t*x makes all
+three incident numerators at the unsupported
+origin divisible by t and makes the other
+force rows divisible by t after setting t=0,
+since the remaining three weights at t=0 are
+independent of x and equal the source triangle's
+weights. Thus the origin row has t^3, each
+other row has t, and cubic resultant scaling
+by t^9 leaves a universal t^3 factor. In all
+three cases the first reduced resultant attains
+its full degree (41,42,39 respectively) after
+these removals, and the remaining gcd is one.
+These factors describe collisions excluded
+from the admissible K4 model, not new partner
+solutions.
+
+The source relation is allowed, not automatically
+a contradiction, in any other geometry that
+contains the same sourced opposite pair. In
+particular some older exclusions of disconnected
+paths and two-neighbor/split branches assumed a
+sourced three-mass condition different from the
+initial detector. To complete the partner
+classification those branches must be re-audited
+with this exception retained; the computations
+here do not certify that enumeration.
+
+## Weak exterior geometry at a sourced opposite-pair pole
+
+Normalize the two internal coordinate depths to gamma>0 by
+the rotation gauge. The three sourced labels have distinct z
+sites at gamma (two far nonzero sites and O at zero), and
+common nonzero absolute w site at depth -2*gamma, while
+their w differences have depth gamma. Only the two far
+auxiliary weights and three ordinary triangle edges attain
+gamma. All other ordinary edges involving an exterior
+label, and all exterior auxiliaries, have orders strictly
+less than gamma. Let s>0, strictly less than gamma, be
+the maximum order of an exterior ordinary edge. The
+outside A values are constant on the putative curve, so
+every exterior auxiliary order is at most s.
+
+If an exterior label has absolute w depth <=-2*gamma,
+then its absolute z depth is >=-s-v(w)>gamma. This
+also applies whenever it shares the sourced w site.
+Any maximal exterior-to-source ordinary edge must have
+z depth greater than gamma, and for each exterior label
+there is at most one such possible source neighbor.
+Indeed if its relative w difference from the sourced
+centroid has depth <=-2*gamma, a positive ordinary order
+requires z depth >=2*s+2*gamma>gamma. If its relative
+w difference is deeper than -2*gamma, it shares the
+sourced w site, has z depth >gamma, and must have
+relative w depth <gamma (otherwise its O-edge already
+attains at least gamma). Its w differences to all
+three source labels have that same relative depth,
+and the z depth to O is strictly greater than the
+two z depths to the far labels, so those two edges
+cannot be maximal.
+
+There is also no maximal exterior pair edge with
+z depth alpha<=gamma. If there were, its w depth
+beta=2*s-alpha would exceed -2*gamma. Both endpoints
+would have absolute w depth greater than -2*gamma:
+otherwise both would share the same shallower absolute
+w site and both have z depth greater than gamma, a
+contradiction to alpha. The third exterior label has
+absolute w depth at most -2*gamma, since otherwise
+the three sourced w sites alone could not balance
+the w centre. All w denominators to the third
+exterior or sourced labels are thus shallower than
+beta, and the mutual maximal term uniquely dominates
+the z-force left side at each endpoint. Hence each
+endpoint z depth equals -s-beta=alpha-3*s<alpha;
+their absolute z leading coefficients there agree.
+The differences in z from either endpoint to the
+third exterior or any of the sourced labels now
+have exactly that shallow depth (those other z
+depths are at least gamma). Combined with their
+shallower w denominators, these other ordinary
+weights all have order lower than s. The fixed
+gradient equality forces a maximal auxiliary at
+each endpoint, hence both absolute w depths are
+beta. Combining each fixed gradient with its
+z force now gives the ratios
+w_i/(w_i-w_j)=-2 and w_j/(w_j-w_i)=-2 on the
+leading sites, which cannot both hold.
+
+Consequently all selected exterior ordinary z depths
+are strictly greater than gamma. In w every selected
+edge into the source has depth <gamma, so the sourced
+labels share its fine subclass; at depths >=gamma a
+coarse class meeting an exterior label cannot meet
+the source (a w-close exterior there would have
+z>gamma and a forbidden strongest O-edge). The
+exterior selected-depth graph can therefore be
+formed from the exterior equations with the three
+source labels and the coordinate origin regarded
+as missing equations. In z each selected coarse
+class contains at most one source label, and only
+O can share a selected coarse class with the origin
+(the far sites at gamma are nonzero). In w all source
+labels in a relevant coarse class share the same
+fine subclass, and their common absolute w depth is
+-2*gamma. Consequently in each column the sole
+possible missing depth sum is at the full depth
+separating source and origin within a common coarse
+class: in z that of z_O, and in w that of the
+common leading source-to-origin difference. This
+argument does not discard a term inside a subclass
+with one missing label: all full equations are used
+only on subclasses containing no missing label and
+the remaining balance is inferred by antisymmetry
+when precisely one subclass is missing. If both
+columns have exceptional depths the total-sum
+repair used in the pure pole arguments does not
+yet apply. This is a concrete remaining obstacle,
+in addition to the partner cases above.
