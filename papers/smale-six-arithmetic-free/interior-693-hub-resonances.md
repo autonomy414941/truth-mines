@@ -580,3 +580,26 @@ the fixed bars on each ratio are uniquely forced up to
 scale. These assertions use only the BP double equations;
 the TQ isolated equations are further tests, not already
 satisfied. The finite list is not computed or excluded here.
+
+For an exact candidate computation there is a smaller second
+equation than the A row. Put H=U-V, and define
+    D_x=-m_A*V+(m_B+m_Q*K)*H,
+    D_y=-m_A*U-(m_S*Y+m_T*W)*U/H,
+    E_S=-m_A*V+(m_B+m_Q*K^(-1/2))*H*Y^(-3/2),
+    E_B=-(m_S/sqrt(Y)+m_T/sqrt(W))*U/H.
+The S strong-coordinate centre difference and B weak-coordinate
+centre difference are D_x/M and D_y/M, respectively, whereas
+their weak forces proved above are E_S and
+E_B minus epsilon*m_A/sqrt(U), respectively. Eliminating
+lambda and then epsilon gives the necessary equation
+    U*(D_x*E_B-D_y*E_S)^2 - m_A^2*D_x^2 = 0.
+This does not divide by D_x. In z=sqrt(Z)>1 the first
+S-minus-T equation, after multiplication by z^3, has degree
+five in z, with coefficient field obtained by adjoining
+only the square roots of K,Y,W to Q(s). The new second
+equation also uses only this coefficient field and rational
+functions of z. A degree-five resultant in z, followed
+by the coefficient-field norm, can therefore produce
+a substantially smaller exact candidate list than using
+the full A row determinant directly. Its real-root clearing
+and recovery checks remain to be run.
