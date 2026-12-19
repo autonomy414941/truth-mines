@@ -2822,3 +2822,258 @@ m_E*(r_E-1)*(k_E-1)= total mass. In particular E occupies
 a missing off-central cell. Its possible mass-normal
 assignments and the O3--A3--O6 branch remain open,
 as do disconnected or longer paths at twelve.
+
+## Closing all mixed-twelve partners
+
+### Connected three groups
+
+The remaining O3--A3--O6 is impossible by heights alone. If
+the six-edge ordinary exclusive z column has a common coarse
+class, its at least four labels touch the three auxiliary
+labels. All six ordinary edges then lie in the shared w
+origin coarse class (a lower w depth would make a stronger
+auxiliary pole). Its literal K4 has at least three far
+vertices, all auxiliary with the same leading z value.
+If the exclusive z column instead splits, it consists of
+two literal triangles exhausting six labels. Each triangle
+touching an auxiliary has the same leading z throughout,
+must have its w labels in the origin coarse class and
+hence has at least two auxiliary labels in its far rows.
+Only one triangle can touch the three auxiliaries, and
+it contains all three. Thus in either case all auxiliary
+labels have the same leading z value. Their total residue
+sum forces their shared z source identically zero, so the
+other O3 is source-free and imposes the incompatible
+three-edge resonance.
+
+For shared-label O3--A6--O3 use actual labels
+X,Y,H,V,J,E with masses x,y,h,v,j,e. Normalize the shared
+X=(1,1), and write the leading positions
+Y=(r,1), H=(s,1), V=(1,k), J=(1,l), E=(r,k).
+The last position follows after permuting the two
+nonshared labels of each triangle: E needs a supported
+row in both columns and cannot be in the central row or
+column by the product/centre-of-mass relation. If T
+denotes the total six mass, the latter relation and the
+two centres of mass give
+
+    k=1+T/(e*(r-1)),
+    s=-(x+v+j+(y+e)*r)/h,
+    l=-(x+y+h+(v+e)*k)/j.
+
+E's nonzero normal entry fixes the normal scale:
+write n_i for the signed mass fraction of label i in its
+cell or zero outside the normal support. Then N=lambda*n
+with lambda=e*r*k/(2*n_E), because E has no ordinary
+edges. For the four nonshared ordinary labels put
+D_i=lambda*n_i-m_i*z_i*w_i/2. On each triangle its
+share of the degree sum at X is minus the sum of its two
+other D's. Thus its ordinary residues on opposite
+edges are the negatives of these three D's.
+
+For each triangle impose the actual force at its unique
+far row (s in z or l in w). For shared-column leading
+positions (1,R,S) and degree sums (D_X,D_R,D_S), the
+force condition is
+-D_R*(S-R)-D_X*(S-1)-m_S*(S-1)*(S-R)=0
+after clearing differences; the auxiliary leading value
+in the other column is one. Also require equality of
+the three cyclic expressions
+D_i^3*(z_j-z_k)/(m_j*m_k)^2
+using the corresponding shared coordinates of that
+triangle. These give six univariate rational equations
+in r. Clearing powers (r-1)^(1,3,3,2,4,4) in the
+displayed order (each force then its two differences)
+gives polynomials, the first of degree at most three.
+
+The independent finite-field replay in
+verify-interior-o3a6o3.py enumerates all 375 sign/cell
+assignments: choose supported labels including E,
+partition into four cells, then choose the two positive
+cells up to overall reversal. It uses mass seeds
+(2,3,5,7,11,13) and adjusts one constituent rationally
+to enforce the binomial over F_1009. For 371 assignments
+the first polynomial has degree three and gcd of the
+six is one. Four patterns have one universal excluded
+boundary factor. They are exactly the assignments with
+E a singleton and same sign as the cell containing X
+and possibly H and/or J; Y with H if not in X, and
+V with J if not in X are the two opposite cells.
+Let P,Y0,V0,e be those four cell totals. The binomial
+is P*e=Y0*V0. At r=-V0/e and k=-Y0/e, H and J join
+their respective chosen rows, the resolved s,l follow
+from the centres of mass, and every ordinary D_i is
+zero: the auxiliary product normal has magnitude P/2
+per cell and the correct signed mass fractions.
+Thus all six polynomials have the common universal
+factor r+V0/e, which is an inadmissible coordinate
+collision. Its denominators are nonzero here because
+r<0 and all masses are positive. After division, the
+first polynomial has degree two at the specialization
+and the remaining gcd is one in each of the four
+assignments. The quotient rank therefore lifts to the
+universal mass fields as before, excluding the last
+connected three-group alternative.
+
+### Disconnected three groups
+
+An isolated auxiliary group must have at least four
+labels; distinct aux depth pairs are label-disjoint.
+If isolated size four, the only possible remaining
+mixed pair with auxiliary size at most two is O6+A2.
+Its two-group six-plus-two geometric exclusion above
+applies: the argument uses centre of mass of all six
+labels when needed and the three-mass resonance, not
+the normal of the pair alone. In particular the
+isolated aux labels cannot replace a missing low-depth
+ordinary w moment, since all six labels were already
+accounted for in that argument. Isolated auxiliary
+size five or six leaves no room for another size-two
+auxiliary group. If the isolated group is ordinary,
+counts three, four, five and seven are impossible
+independently of its normal elsewhere (a source-free
+ordinary seven would require one coarse class in both
+columns, hence a clique). Larger ordinary counts
+leave too few edges for a mixed pair.
+
+The remaining possibility isolated O6 together with
+O3+A3: the ordinary triangle touches its own auxiliary
+group, as otherwise its three labels plus the three
+auxiliaries exhaust six and the ordinary w leading
+depth is higher than the common nonzero aux w depth,
+contradicting centre of mass. Thus the triangle consists
+of origin and two far auxiliary labels. The third
+auxiliary lies in one of the two far rows, since in
+a distinct row its defect would be nonzero and
+unsupported. Write (a,b) for the triangle's ordinary
+depths, assuming shared z; the aux depths are
+(a,b-3 gamma), with common leading w. The isolated
+ordinary depths (c,d) are distinct and cannot share
+a depth vertex. If O6 is K4 its labels intersect the
+ordinary triangle in at most one (one column is higher
+depth for one group), so its four labels include the
+extra auxiliary. For c<a it inherits the common
+auxiliary w leading depth (d>b), making all its z
+depths at least a, contradiction. For c>a it inherits
+the extra auxiliary's nonzero leading z at a. If
+d<b-3 gamma some endpoint necessarily creates a
+stronger auxiliary pole; if d>b-3 gamma every label
+inherits the same aux w coefficient, so all four
+would be auxiliary. Equality shares the w depth with
+the aux group, impossible. If O6 splits into two
+literal triangles they exhaust six labels. Apply the
+same depth argument to either triangle touching the
+aux group: c<a or d<b-3 gamma is impossible, and
+c>a,d>b-3 gamma would use all three auxiliaries in
+that triangle, with the same leading z value.
+But their aux leading z support has two distinct
+nonzero rows. This excludes the disconnected case.
+
+### Four or more groups
+
+For four connected groups the path alternates two
+ordinary and two auxiliary groups. If an ordinary
+group of size four or five is an endpoint, its
+exclusive coarse class is common. With at least
+three aux labels its overlap with them forces a pure
+ordinary clique count, and with two the same follows
+unless a shared-column split (ruled out in the
+connected three-group discussion). For an interior
+size-four ordinary group, its terminal auxiliary
+neighbor is small (two or three) and supplies three
+sources. All ordinary labels belong to that shared
+origin coarse class (an outside pair and inside
+two edges need at least seven labels). The inner
+auxiliary group is shallower in this same coordinate
+and cannot overlap. If it has size three this already
+exceeds six. If size two, only four ordinary labels
+are available, so splitting in the other column is
+impossible (an outside unsourced class with at least
+two edges plus at least one inside edge would need
+at least five labels). Thus it is a clique of the
+wrong count. An interior size-five ordinary group
+has two auxiliary neighbors of size two. If it
+does not split in the terminal shared column it is
+disjoint from the inner aux, leaving at most four
+ordinary labels and no possible split in the
+remaining column. If it splits there, it uses all
+six labels with outside triangle and inside
+two-edge path (the terminal three sources require
+two inside edges). Both inner aux labels are in
+the outside triangle and have the same leading
+value in that shared coordinate, at the inner
+auxiliary depth. That makes the inner A's source
+in this coordinate zero for the other O3, forcing
+its incompatible source-free resonance.
+
+Otherwise both ordinary groups are size three
+and the auxiliary sizes sum to six; every label
+is auxiliary. With notation O3--A_j--O3--A_k,
+if k<=3 the terminal sources have three rows,
+including the origin at the terminal shared depth.
+But that depth is 3 gamma greater than the same
+coordinate depth of the inner auxiliary group,
+and no label has a leading value of higher depth
+than the outer pair in that coordinate. Thus
+there is no eligible origin label. If k=4 then
+j=2; the first ordinary triangle cannot touch a
+terminal aux label because that fixes its shallow
+exclusive leading value, making its far row give
+a stronger auxiliary pole (as in the mixed-ten
+path). It cannot be formed using only the two
+inner auxiliary labels.
+
+For disconnected four groups, an isolated ordinary
+size three, four or five is impossible on the
+auxiliary divisor. An isolated O6 leaves three
+size-two auxiliaries, at least one of which is
+isolated. Isolated auxiliary size two/three is
+impossible; if an isolated auxiliary has size
+four, with the remaining three groups on at
+most eight edges and at most two auxiliary
+labels, the only possibility is O3--A2--O3
+plus the isolated group. The height/count
+contradiction of the eight-edge path applies
+unchanged (or a source-free triangle).
+Larger isolated auxiliary groups leave too few
+auxiliary labels for a mixed component. For
+two disconnected mixed paths, eliminating
+ordinary sizes four/five as above leaves two
+O3 with either A2+A4 or A3+A3. All six labels
+are auxiliary. An O3 in a path with small aux
+must touch its own aux: if it used only the
+other aux group, all three vertices would
+have the same shared depth, whereas its
+origin and far rows have different depths.
+Thus O3+A2 gives the incompatible own-pair
+resonance. For two O3+A3 paths each ordinary
+origin label belongs to the other aux group.
+With the same shared column the two origins
+require opposite strict depth inequalities.
+With opposite shared columns, depths (a,b)
+and (c,d) and first shared z, the first origin
+requires c-3 gamma>a, hence d<b-3 gamma.
+But its ordinary triangle touches its own
+aux group and has common w depth b-3 gamma,
+so cannot take that other origin label. This
+excludes all disconnected four-group cases.
+
+For five groups the only possible sizes with
+at least two ordinary groups are A2,A2,A2 and
+O3,O3, so all six labels are auxiliary. A
+connected path is A2--O3--A2--O3--A2. The
+terminal shared column requires an ordinary
+origin label of higher depth than that
+terminal aux, but the other two auxiliary
+groups have shallower depths in this column.
+Thus no label is eligible. A disconnected
+path without isolated groups must include
+A2--O3--A2; its ordinary triangle avoids
+both of those pairs by height in the two
+shared origin coarse classes. Only one
+other pair remains, too few labels. Six
+groups all have size two, so there is no
+ordinary group. This proves the conditional
+exclusion through mixed support size twelve.
+Pure ordinary K5/K6 and mixed size at least
+thirteen remain unresolved.
