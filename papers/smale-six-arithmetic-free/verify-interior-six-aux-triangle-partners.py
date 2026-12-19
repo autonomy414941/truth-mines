@@ -106,6 +106,8 @@ def path_polynomials(P,m,n,boundary):
  assert G.degree()==3
  if boundary==1:G=G.exquo((k-l).numer)
  if boundary==2:G=G.exquo((r-s).numer)
+ if boundary==3:G=G.exquo((1-l).numer)
+ if boundary==4:G=G.exquo((1-s).numer)
  assert G.degree()==(2 if boundary else 3)
  for a in nums[1:]:G=G.gcd(a)
  return G.degree()==0
