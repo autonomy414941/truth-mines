@@ -191,3 +191,70 @@ coordinate by coordinate. This is stronger than
 testing each chart separately or assuming every
 strongest label is a varying distance, and does
 not cover those larger unions without more work.
+
+## Three four-product supports are also excluded by Lorentzian rank
+
+The monomial inversion has a further real geometric consequence.
+On a positive physical arc, form the symmetric zero-diagonal
+matrix W with W_ij=sqrt(P_ij)>0 for i!=j. Write
+K=prod_e P_e and K_i=prod_{e incident to i} P_e.
+The exact multiplicative inversion formula is
+    X_ij = W_ij * K^(1/7) * K_i^(-1/4)*K_j^(-1/4).
+Thus W is positively diagonally congruent, up to a positive
+scalar, to the squared-distance matrix X of six points in
+the real plane. In particular W has rank at most four and
+one positive eigenvalue, with all other nonzero eigenvalues
+negative. This follows directly by factoring X as V H V^T,
+with row V_i=(1,x_i,y_i,x_i^2+y_i^2) and bilinear form
+H(u,v)=u_1*v_4+u_4*v_1-2*u_2*v_2-2*u_3*v_3 of
+signature (1,3); positivity of an entry ensures a positive
+eigenvalue. A four-point principal block is invertible
+unless the four points lie on a generalized circle
+(an ordinary circle or a line): independence of their
+four lifted rows fails precisely when one nonzero linear
+relation among 1,x,y,x^2+y^2 holds at all four. Every
+three-point principal block is invertible, since its
+determinant is twice the product of its three positive
+off-diagonal entries.
+
+Suppose four anchor labels J have all their W edges fixed,
+and their block B is invertible at any point. Then B is
+constant and invertible throughout, and away from J the
+Schur complement of W is identically zero. Let v be the
+column to any exterior point, restricted to J. It satisfies
+v^T B^(-1) v=0. If exactly one entry of v were nonconstant,
+it would take infinitely many values on the real arc;
+the quadratic along the corresponding affine coordinate
+line would therefore vanish identically. In a Lorentzian
+form with one positive direction, two null vectors
+orthogonal to each other are proportional: diagonalize
+and apply equality in Real Cauchy--Schwarz. Consequently
+every affine line contained in the null cone lies in one
+ray through zero. The line for v cannot do so because
+all its other entries are fixed and positive. This rules
+out an invertible B whenever an exterior vertex has exactly
+one varying W edge into J. If neither exterior point has
+any varying edge into J, the off-diagonal Schur equation
+fixes their mutual W as well, so a nontrivial support also
+rules out an invertible B in this case.
+
+As a result, each such four-set is on a generalized circle
+throughout the physical arc. Any two such subsets with
+three shared distinct positions lie on the same generalized
+circle (three distinct collinear points uniquely determine
+a line, and otherwise determine a circle). Once five
+points are on a generalized circle, their W matrix has
+rank at most three. If they have exactly one varying
+W edge among them, choose a three-point block excluding
+one endpoint and including the other. Its signature is
+(1,2), and the same null-line argument forces the supposed
+one varying entry fixed. This is a contradiction.
+
+Using the exact support inventory
+`verify-seven-product-lorentz-support.py`, three four-edge
+supports force such a five-set:
+    {01,02,03,12}, {01,02,03,14}, {01,02,03,45}.
+These results use real positive distances but no Newtonian
+force computation. The other six four-edge graphs are
+not closed by this test. The four-product threshold has
+therefore not been raised universally.
