@@ -157,4 +157,7 @@ Mixed six-edge pole (author argument, backup bd89e0382): the ordinary-two/auxili
 
 Second pole over a purely auxiliary divisor (author arguments and exact grid replay, backup 1efc5443f): the remaining mixed six-edge (3,3) profiles are impossible or codimension at least two. The (4,2) doubled triangle gives a nonzero-slope, nonzero-intercept affine relation between two masses with the others fixed, so it cannot coincide with an auxiliary rank-one binomial on the same four labels. Consequently a second pole must be mixed on at least seven edges or ordinary on at least five. The complete five-edge grid leaves two ordinary profiles, after excluding the parallel/theta type by its incompatible cube-root phases. Remaining: the two projected repeated-side profiles and mixed supports of size at least seven. This neither rules out all exceptional mass fibres nor reviews Draft #526 independently.
 
+
+Ordinary partners of auxiliary poles (author argument and exact grid replay, backups 4e8234670 and 60ff42edc): all five-edge ordinary profiles are incompatible with the log-mass normal of the purely auxiliary rank-one divisor. For six ordinary edges the same divisor forces a common coarse grid; the four-label K4 grid further forces all four masses equal and is not generic on that divisor. The remaining six-edge coarse grids can have aggregate cells in the auxiliary normal. Distinguishing those cases and mixed supports of at least seven edges remains necessary. No change to Draft #526 and no independent review claim.
+
 Status: open
