@@ -351,3 +351,60 @@ E-A ordinary order can equal s. That explains why
 the two-missing-vertex argument for a sourced pair
 cannot simply be repeated. Other auxiliary-presence
 patterns at the weak order are also not yet excluded.
+
+## A coefficient model for the remaining aligned threshold
+
+In the minimal selected pattern consisting only of p--O
+and p's auxiliary, suppose the two w defects and the z
+defect are all used. A two-edge selected tree then has
+its common z vertex and its two w vertices defective.
+The primary depth equations force the auxiliary w depth
+to be b_0, ordinary w depth delta=b_0+3*s, and common z
+depth alpha=2*gamma-s. The lower E-p edge is amplified
+only if p shares E's w site at the intermediate depth.
+The other exterior label q must have a different
+nonzero absolute coarse w site: all five core-and-p
+labels have the same nonzero site at b_0, so the
+w centre fixes q's coefficient to their negative
+mass-weighted sum divided by m_q. In particular
+p-q has w depth b_0.
+
+The q auxiliary is lower by hypothesis; hence
+v_0(z_q)>alpha, since its absolute w depth is b_0.
+The p auxiliary is maximal with v_0(z_p)=alpha,
+so the mutual z difference has depth alpha.
+Consequently q cannot cause an amplified lower
+term in p's w force at alpha. Every other p-to-core
+z denominator is shallower than alpha, except
+p--O itself. Its fixed gradient and its w-force
+right side therefore give
+z_p/(z_p-z_O)=-2, or the leading alpha-scale
+coefficient z_p=(2/3)*z_O.
+
+At the particularly tight internal balance where
+the E--A edge alone supplies E's 2*gamma w-force
+right side, its z depth is
+alpha_E=(4*gamma-delta)/3=2*gamma-s.
+Its ordinary weight then has order exactly s.
+To go further one must treat both A--E and O--p
+as internal edges of their respective fine z
+classes, not remove one of them while keeping the
+other. The z-force of E may also contain an
+amplified p--E term; summing the suitable w
+fine class removes it but leaves the internal
+A--E contribution at scale s. No contradiction
+from just the two exterior fixed rows is claimed.
+One concrete next route is the first core
+mass-gradient and force variation about the
+detector, summing the A/E and O/p/q classes in
+z and using the exact centre equations. The
+relative ordinary-triangle correction at order
+gamma-s competes with the E--A z-force at
+s-delta=2*gamma-2*s when s=gamma/3; and the
+absolute w offset variation at relative order
+delta-b_0=3*s meets that correction when
+s=gamma/4. These orders should not be omitted
+when setting up that linearized computation.
+This is a blocker in a concrete surviving
+necessary model, not an assertion that every
+maximal weak exterior support has this form.
