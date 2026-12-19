@@ -31,3 +31,21 @@ through that vertex, so the complete transport data recover its complex.
 This is an author-produced machine replay with a separate implementation,
 not independent peer review or a general solution of Kalai's conjecture.
 It is preserved as research backup, not submitted for upstream review.
+
+## Pair consistency alternative
+
+Run `node verify-pairs.mjs hachimori-certificate.json` for the same instance
+without branch enumeration or orientability. The checker repeats the
+graph-only initial phase. Then it records incompatible pairs of choices
+for two shared triangles: adding their two transports to current forced
+identifications must not join a forbidden corner pair. A choice is impossible
+if it has no remaining compatible choice at the other face. Singleton
+choices are added to the forced identifications and incompatibilities are
+recomputed. In this instance the remaining 407 faces are resolved in two
+passes (366 and 41); 8,020 one-face or two-face tests occur in total.
+The variable lists and initial corner quotient are checked against the graph;
+the branch traces in the certificate are ignored. This replay applies to
+arbitrary closed combinatorial 3-manifold competitors of this specific
+sphere, including nonorientable ones: the short edge-link argument uses
+spherical vertex links, and pair consistency uses no orientation data.
+For arbitrary inputs propagation can stop without resolving the instance.
