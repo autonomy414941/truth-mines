@@ -171,10 +171,13 @@ column, A5 has all regular forces, impossible. In the
 same column A5 forces the centre regular, so z_P,z_R
 have the same pole order r with opposite weighted lead.
 The fixed Q-R bar implies w_Q-w_A4=O(d_local^r), where
-d_local is a local parameter. If Q–A4 vanishes then its
-w-force is singular at Q; all Q interactions in that
-column are regular (fixed bars to P,R and A5, and
-Q–A3 cannot vanish when Q tends to A4 in z as well).
+d_local is a local parameter. The Q–A3 distance cannot
+vanish: at fixed A3 this would be the only singular
+force, since P and R poles have bounded-column limit
+w_A4 distinct from w_A3 and the centre is regular.
+If Q–A4 vanishes then its w-force is singular at Q,
+while every other interaction in that column is
+regular (fixed bars to P,R,A5, and nonvanishing Q–A3).
 Contradiction. Thus at A4 the P zero force is stronger
 than the order r fixed-bar R force and cannot cancel.
 
