@@ -277,3 +277,78 @@ make r_ij have a pole. This is incompatible with the zero just
 chosen (where gamma>0). Thus an ordinary or mixed strongest
 pole must occur. These deductions do not yet handle all ordinary
 poles of four or more edges or all mixed poles of five or more.
+
+## Some four-ordinary-edge divisor restrictions
+
+If only four ordinary edges attain the greatest order, all four
+must share a single depth pair; a separate size-two depth pair
+would balance independently in both columns and give the earlier
+contradiction. The two subclass graphs have minimum degree two.
+Their types are a parallel quadruple, a path of two double edges,
+a triangle with one doubled edge, a quadrilateral, or two disjoint
+double edges. In particular two edges parallel in one subclass
+graph cannot share a physical body: their other endpoints have
+strictly higher depth in that column and at least the original
+depth in the other.
+
+A column of four parallel edges cannot coexist with a column
+having a parallel pair incident to a degree-two class: opposite
+leading weights would give the two-edge contradiction. Against a
+quadrilateral, orient around the quadrilateral. Write its leading
+differences as w_e proportional to u_e and the parallel differences
+as z_e=eps_e z_*. Then sum u_e=sum eps_e u_e=0 and
+u_e^3 is proportional to eps_e M_e^2, with M_e the endpoint
+mass product. Mixed eps gives an impossible singleton sign group
+or an opposite pair with equal cube sign. Constant eps gives
+three 120-degree rays; the four terms split 2+1+1 and the two
+singleton products must be equal. The sum of the remaining two
+products raised to 2/3 equals the singleton power. This is a second
+independent condition: on the logarithmic equality hyperplane,
+the later exp-sum cannot identically equal one, since both
+positive terms would have to be constant along every tangent
+direction. The two nontrivial exponent differences of three
+distinct edges cannot both be proportional to the hyperplane normal.
+
+Against a doubled triangle, orient the undoubled triangle.
+The two copies of its doubled side must have opposite eps (same
+orientation in both columns would give a stronger edge). Each of
+the sign groups then needs two terms, opposed in leading weight.
+In each opposed pair the z signs and u squares are equal, hence
+the leading w difference along the doubled side divided by
+that on the other side is a positive mass-product square ratio.
+The doubled-side difference is consequently positive-aligned
+with each of the two other sides, contradicting their sum zero.
+
+If both columns partition the edges into two parallel pairs,
+equal pairings give the two-edge contradiction. With different
+pairings the only pairs of edges allowed to share a physical
+body are the two pairs left over. Four edges on at most six
+labels need both these identifications, yielding two actual
+two-edge paths. In each column their two middle labels lie in
+the common subclass of the two parallel edge pairs. They would
+give a strictly stronger ordinary edge. If the other column
+is a quadrilateral instead, each parallel pair gives equality
+of its mass products using u_e^3 z_e proportional to M_e^2.
+The two resulting exponent differences are independent: each
+has support four with signs +,+,-,- (no shared body), and
+proportionality would repeat an unordered edge. Thus they
+cannot hold generically on a mass divisor.
+
+For two quadrilateral columns, use a common edge orientation
+from the first cycle and compare signs eps_e in the second.
+Then u_e^4 is proportional to eps_e M_e^2 and both the plain
+and signed sums of u_e vanish. If eps is mixed, both groups
+are opposite pairs. If eps is constant but the u values are
+noncollinear, the fourth-root rays again force two opposite
+pairs. Both alternatives give two product equalities. If one
+pair shares a body it gives a positive mass-equality hyperplane,
+which is generically finite by [Liu--Liu, Theorem 1](https://arxiv.org/abs/2612.21783).
+Otherwise the two support-four exponent differences are
+independent. Thus this type needs collinear u and retains a
+four-term signed square-root mass-product resonance.
+
+The remaining four-edge ordinary cases include doubled triangles
+in both nonparallel columns, and the collinear quadrilateral
+case. Mixed five-edge or larger poles are not classified. These
+are constraints on a hypothetical bad vertical divisor, not
+existence claims or a solution.
