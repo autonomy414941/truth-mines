@@ -971,3 +971,64 @@ one of finitely many small trees. This bounds a whole
 component, but not the number of components or whether
 distinct components can be pasted compatibly into a
 pair of spheres.
+
+### Stable tags in the asymmetric quartic case
+
+**Hand proof, independent review pending.** Assume both maximum
+degrees are at most four and H' is triangle-free. Suppose no
+partner edge is tainted in either comparison. Indeed it would
+suffice to assume this for H: every changed face would then
+have only its stable tag, whose full link maps to the full
+reverse link, so every reverse tag would also be stable.
+Then the transports agree.
+
+As in the triangle-free subquartic argument, every active old
+vertex has moving link graph K_{4,2} and each old component C
+has two common apexes. Fix one apex x, and embed C into the
+oriented 2-sphere Lk(x) by its triangles xuv. Each old tag
+occurs in exactly two changed faces (the two apexes), and its
+stable image gives a bijection of old and reverse tag edges
+preserving their occurrences. For any reverse active vertex
+w, the partner points in D'_w consequently have degree two.
+Every nonpartner point has degree at least three, by the
+stable-tag trail (a nonempty closed trail with distinct edges
+in a simple graph cannot have length one or two). There are
+at least two such points, by the no-bridge condition. There
+are at most two, since their degrees sum to twice the degree
+of w, at most eight. Hence the degree of w is three or four,
+and both nonpartner points meet all its partners. So D'_w is
+K_{3,2} or K_{4,2}. The inverse images of the tags at w form
+a simple 3- or 4-cycle Z_w in the old partner graph. Those
+old edges lie in one connected old component C.
+
+Follow Z_w in either direction. At an old vertex v of Z_w,
+the link of the edge xv traces the sectors between consecutive
+old partner edges in the embedding of C in Lk(x). The target
+label of the old v-corner can change only at the four tagged
+faces xvu (the four partners u of v). These four changes use
+distinct reverse partner edges, a simple 4-cycle, so the
+four sector labels are distinct. The two edges of Z_w incident
+with v occur consecutively in the rotation at v: their image
+edges are incident with w, so they are the two transitions
+bounding the unique sector where the v-corner has target
+label w. Note which side of the directed polygon this sector
+occupies at v. For a directed edge u-to-v in the polygon,
+its tagged face xuv induces the transposition of u,v. The
+two sides of edge uv in the link Lk(x) index just the two
+tetrahedra across xuv. A given w on the stable reverse tag
+is thus the image of the u-corner on one side of uv and
+the v-corner on the opposite side. Hence the chosen sector
+signs at u and v are opposite (left/right refer to the
+directed polygon in the same oriented link sphere). Around
+a closed polygon these signs alternate, so Z_w has even
+length. This excludes degree three at every reverse active
+vertex.
+
+The reverse moving links therefore all have the K_{4,2}
+form. Each reverse partner component has a common apex by
+the shared-tag argument and embeds in its link 2-sphere.
+It is triangle-free and 4-regular, contrary to the planar
+edge bound. Thus no active old or reverse vertices exist.
+In the asymmetric quartic case any discrepancy must now
+contain one of the bounded nonempty reverse dirty components,
+rather than an all-stable comparison.
