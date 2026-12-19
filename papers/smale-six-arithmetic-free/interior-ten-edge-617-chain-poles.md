@@ -517,3 +517,69 @@ the normalized three-body mass and length data.
 In particular, the scalene type 617 exclusion
 now holds for both collinear and noncollinear
 anchors without exceptions.
+
+## Complete exclusion of unbounded-centre and over-S endpoint poles
+
+For a noncollinear anchor triangle, an unbounded centre at an
+S pole has already forced equilateral anchors. Its matched
+identities and estimates from the collinear case remain valid
+before using the real/imaginary line test: m_T=m_S, the Q
+strong ratio q is positive, its matched distance tends to
+a*q with positive sign, and m_Q=m_S*q^2. Normalize the weak
+anchor coordinates to A=0, F=1, G=e^(i*pi/3), conjugating
+if necessary. The common factors from the actual length
+and pole scales cancel in coefficient comparisons. Put
+u=sqrt(q)>0. The equal weak cross coefficients at A,F
+now require, for signs and after fixing an overall sign,
+    1+eps2*u*exp(-i*pi/6)
+      = eps3*i + eps4*u*exp(-i*pi/3).
+The real part gives u=2/(eps4-sqrt(3)*eps2)>0. Thus
+eps2=-1 and the two possibilities are u=sqrt(3)-1,
+eps4=1, or u=sqrt(3)+1, eps4=-1; the imaginary
+part gives respectively eps3=1 and eps3=-1.
+Both have q not equal to 1. The Q strong equation
+therefore again gives z_Q=q*Z+O(1), and the matched
+weak residual at G agrees to O(Z^(-2)), so all three
+cross coefficients must be equal.
+
+The two possible A coefficients are positive multiples
+respectively of 1+i with magnitude (sqrt(3)-1)/sqrt(2),
+or of -1+i with magnitude (sqrt(3)+1)/sqrt(2).
+At G its two cross terms are signed exp(i*pi/3) and
+exp(i*pi/6) in the same normalization. The sum has
+line of 1+i but magnitude (sqrt(3)+1)/sqrt(2);
+the difference has line of -1+i but magnitude
+(sqrt(3)-1)/sqrt(2). Neither, even with an overall
+sign, matches the required A coefficient. Thus an
+unbounded centre at an S pole is impossible for
+noncollinear anchors too.
+
+At any S pole the centre is consequently bounded.
+If all movers pole and T has order N_T>N of S,
+then fixed ST gives w_T~a^2/Z and its TA force
+in z has growth (3N-N_T)/2<N. Centre
+cancellation makes Q pole of order N_T with
+opposite leading coefficient to T. At A the
+order-N fixed AS force then has to balance Q.
+Its inverse cube has exact order N_T-N of
+vanishing, hence v(w_Q)=(N_T+2N)/3>N. Thus
+SQ and TQ both diverge: their z differences
+have pole order N_T and their complementary
+differences have order N, dominated by w_S
+and w_T respectively. At S the ST force has
+growth N_T, while every other force is of
+lower order, a contradiction. So N_T≤N.
+
+If N_T<N, fixed ST gives w_T=O(1/Z) and
+TA stays bounded. If N_T=N and z_T/Z tends
+to g other than 1, fixed ST again gives
+w_T=O(1/Z). If g=1, repeat the bounded-
+centre pole argument above: TA diverges, Q
+must have the opposite order-N pole and a
+unit AQ to balance the AS force, then TQ
+diverges and the ST force is o(Z), leaving
+no leading force in the T row. This case
+is impossible. The existing bounded-Q
+calculation covers the remaining option.
+Therefore TA has no poles at S poles,
+regardless of the fixed triangle's geometry.
