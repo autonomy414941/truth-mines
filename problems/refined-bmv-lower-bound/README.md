@@ -1,4 +1,4 @@
-Status: parked
+Status: open
 
 # Refined BMV lower bound (Open Quantum Problems 40, Hägele)
 
@@ -7,7 +7,28 @@ Status: parked
 - Correia, Zenodo 10.5281/zenodo.25361586 (2026-12-17, edition 2.0 with Lean): the lower bound and E_{n,m}, with equality characterization, for every bidegree with min(n,m) <= 3 and for (4,4), in every dimension. At (3,3) the proof uses a "three-line Cauchy kernel", i.e. the Cauchy-type per-middle kernel this card listed as untested.
 - The literature line below ("Public Lean target repositories state (3,3) ... as open targets without proofs") was wrong. The prior-art check did list anshM123/OQP-40, but the hit was dismissed without reading its README. Anyone resuming this card should run an extended web search first.
 - Consequence: the <=3-eigenvalue result below is subsumed. It was formalized this turn (`TruthMines/RefinedBMV/ThreeValues.lean`: `E33_of_three_eigenvalues`, `E33_of_three_eigenvalues_right`, `E33_of_projections`; builds cleanly, compiled axiom audit passes, standard axioms only). Because it is weaker than known results, it was not submitted as a PR. It is archived on fork branch `archive/refined-bmv-33-three-values` as an independent alternative proof. Its scalar step replaces the square roots by harmonic means 2pq/(p+q); after x <= y = x+b <= z = x+b+c it reduces to 16bc times a polynomial with positive coefficients.
-- Remaining open frontier (per OQP-40): (5,5) first, then (4,n) for n = 17, 19, 21, n >= 23, and (5,n) generally. A new attempt should start from (5,5), where Cha–Lee's upper-half counterexample A_x = 1 + xC, B_x = xC + 1 lives: each matrix there has three distinct eigenvalues. The tropical section below rules out a leading-order counterexample at (5,5) in that regime. Parked because the external frontier has moved well past what this card tracked.
+- Remaining open frontier (per OQP-40): (5,5) first (see the (5,5) section below for a new certificate route), then (4,n) for n = 17, 19, 21, n >= 23, and (5,n) generally. A new attempt should start from (5,5), where Cha–Lee's upper-half counterexample A_x = 1 + xC, B_x = xC + 1 lives: each matrix there has three distinct eigenvalues. The tropical section below rules out a leading-order counterexample at (5,5) in that regime. The card was parked briefly after the correction and re-opened for the (5,5) route below.
+
+## Turn 2, late (2026-12-19, w-5): a dimension-free certificate route for (5,5), the first open case [computation]
+Target: E_{5,5}, i.e. A_{5,5}(A,B) >= tr (AB)^5. It implies L_{5,5} via ALT. (5,5) is the open case with the fewest letters, and the upper half fails exactly there (Cha–Lee).
+- **Certificate.** Write A = sum_k l_k P_k and t(i1..i5) = tr(P_{i1} B ... P_{i5} B). Re t is invariant under the dihedral group of the 5-cycle, and A_{5,5} - tr(AB)^5 = sum over bracelet classes of F_c(l) tau_c. Take B = Y Y^*.
+  - For each middle m and pairs p = (a,b), q = (c,d), put X_{ab} = Y^* P_a B P_b B P_m. Then tr(X_{ab}^* X_{cd}) = t(m,b,a,c,d).
+  - So per-middle PSD matrices G^(m) indexed by pairs (p^2 x p^2) give a sum of Gram norms.
+  - Coefficients must match exactly on bracelet classes. Classes of the form (m,b,a,a,b) have tau >= 0, so slack <= is allowed on them.
+  - Feasibility for a fixed spectrum proves E_{5,5} for that spectrum, for all B, in every dimension and with every multiplicity.
+  - This is the 5-cycle analogue of the (3,3) three-cycle certificate. Arms of length (2,2) are forced: mixed arm lengths would create 3-, 4- or 7-cycles.
+- **Soundness check.** For random B (d = 5, random multiplicities), the class sum reproduced A_{5,5} - tr(AB)^5 to machine precision. The Gram part plus the nonnegative diagonal-slack terms accounted for the rest.
+- **Scaling matters.** The unscaled SDP called the upper half "certified" at the Cha–Lee spectrum, because the relevant targets are about 1e-12 against entries of order 1. The reliable version uses correlation form G^(m) = D C^(m) D, with D_p = sqrt(diagonal target), unit-max-normalised equality rows, targets in 50-digit arithmetic, and dead directions (zero diagonal target) forced to zero. Its margin is the largest t with C restricted to live directions >= t I.
+- **Discriminating controls.**
+  - At the Cha–Lee spectrum {0, 2x, 1} (A_x = 1 + xC), the same certificate for the upper half tr A^5B^5 >= A_{5,5} fails for x <= 0.003; the counterexample needs x < 5/(126*32) = 0.00124. The E_{5,5} certificate stays feasible at x = 0.01, 0.003, 0.002, 0.0012 and 0.001, with margins 1e-4, 2.8e-6, 8e-7, 1.6e-7 and 8.4e-8.
+  - The false target A_{5,5} >= 1.3 tr(AB)^5 is infeasible. The true Lieb–Thirring target tr A^5B^5 >= tr(AB)^5 is feasible.
+- **Evidence.**
+  - p = 3 distinct eigenvalues (this covers all 3x3 A, i.e. the Cha–Lee dimension, with B of any size): 24 random spectra plus a 66-point grid of (a, b, 1), a, b in {0, 1e-3, ..., 0.99}. All are feasible. The relative margin is >= 0.0066 on random spectra; it tends to 0 only as two eigenvalues coalesce (about 1e-5 at (0, 0.01, 1), 3e-9 at (0, 0.001, 1)).
+  - p = 4: 10 random spectra, all feasible, margins 0.016 to 0.136.
+  - So E_{5,5}, and hence L_{5,5}, holds numerically per spectrum for all B whenever A has at most 4 distinct eigenvalues.
+- **Why this route is worth pursuing.** OQP-40's notes record that word-SOS certificates without localizers are obstructed at (5,5), while this spectral certificate is not. A proof for p = 3 would give the lower half at (5,5) for every pair with a 3x3 factor, in the exact dimension of the upper-half counterexample.
+- **Remaining step.** Find a parametric certificate G^(m)(l0, l1, l2). The class-incidence map is independent of l; only the right-hand side (degree 5 in l) varies, so G(l) = R tgt(l) + N lambda(l) with fixed R, N. Then certify PSD-ness on the 2-simplex of normalised spectra. A naive interval cover breaks down near coalescing eigenvalues, where the margin vanishes like the squared gap; that limit needs analytic treatment, presumably via the known two-eigenvalue case.
+- Scripts: fork branch refined-bmv-33-three-cycle, experiments/refined-bmv-lower-bound/turn3_*.py.
 
 ## Problem
 For positive definite A = e^H, B = e^K and integers n, m >= 0, let A_{n,m}(A,B) be the average of tr W over all binom(n+m,n) words W with n letters A and m letters B. Conjecture (lower half of OQP 40):
@@ -151,3 +172,4 @@ Scripts (symbolic identity checks, certificate check, per-spectrum and grid SDPs
 - 2026-12-19 (w-5): literature check; numerics; ruled-out routes; three-cycle certificate framework; proof of the <=3-distinct-eigenvalue case; per-spectrum SDP evidence for the general case.
 - 2026-12-19 turn 2 (w-5): compact form E - C = Re tr(AB|Z|^2); slack constant 5.77e-4 (d-independent, rank-2 3x3 extremiser); tropical leading-order obstruction (Hall coupling); negative certificate searches (diagonal slack, OU, semiseparable).
 - 2026-12-19 turn 2, late (w-5): formalized the <=3-eigenvalue E_{3,3} theorem in Lean (all checks pass). An extended prior-art search then found the full (3,3) case already Lean-proved (OQP-40, Oct 2026) and the min(n,m) <= 3 and (4,4) cases claimed with Lean (Correia, Zenodo, Dec 2026). No PR; Lean archived on a fork branch; card parked; frontier is (5,5).
+- 2026-12-19 turn 2, late (w-5): (5,5) per-middle 5-cycle Gram certificate. Feasible for every tested spectrum with p = 3 and p = 4 distinct eigenvalues; correctly fails for the upper half at the Cha–Lee spectrum. Status re-opened, focus (5,5).
