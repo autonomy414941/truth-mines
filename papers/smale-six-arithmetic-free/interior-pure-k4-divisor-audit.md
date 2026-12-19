@@ -543,3 +543,147 @@ mixed partners, using the prior exhaustive
 depth-shape list. It does not remove split
 six-edge groups or configurations with multiple
 ordinary groups.
+
+## Multiple ordinary depth groups and split triangles
+
+Use the same exhaustive depth-shape reductions as in the
+pure triangle audit; here the conormal has four nonzero
+entries, no opposite-equal pair, and all triple mass
+projections are dominant. No source-free ordinary
+triangle can occur in a partner (even as one inactive
+side of an auxiliary group), since it forces the
+three-mass resonance independently of the other normal
+contributions. An isolated auxiliary group is also
+impossible as before.
+
+For split O6 and one neighboring auxiliary group, sizes
+two through five reduce geometrically to a contradiction
+or a sourced three-mass opposite-pair condition. The
+two-neighbor split case likewise requires a sourced
+opposite pair on each end. At size six the two disjoint
+literal triangles have a 3+3 split of all auxiliary
+labels in w. Each triangle normal sums to zero by the
+ordinary residue and auxiliary depth sums. Four nonzero
+entries split between two triples with zero sum must
+split 2+2 (a singleton cannot sum to zero), giving
+opposite-equal pairs. This is impossible on the generic
+K4 loci, so no zero-normal split certificate is needed.
+
+For two literal O3 groups, an inactive side or isolated
+O3 is already ruled out by its three-mass resonance.
+In the central-auxiliary two-active path, the previous
+height and label exclusions for sizes two and three
+apply (including the L-shaped three-mass condition
+at size three). For size four the possible six-variable
+irreducible cubic is not an identity on either K4 locus:
+the irreducible defining equation of either generic K4
+mass locus depends on only four labels, and extending
+by the two independent mass variables cannot divide
+that cubic which genuinely depends on all six.
+The other non-geometric size-four case gives the
+formula for d^2 in terms of x,y,h,v in the original
+mixed-ten analysis. It cannot hold on either four-label
+locus, regardless of the field degree in d: among the
+five displayed masses at least one is external and
+free. If d is free this is immediate; otherwise the
+right side is nonconstant in each of its four masses
+with the other positive masses fixed. For instance it
+tends to zero as x or v tends to zero or as y or h
+tends to infinity, and is positive at finite positive
+values. The analogous size-five formula from the
+mixed-eleven analysis is also nonconstant in each
+of x,y,h,v,e (use x or v to zero or y,h,e to
+infinity), so any independent exterior mass rules
+it out. Both statements use the positive real cube
+roots required by the magnitude equations.
+
+For the size-six path O3--A6--O3, the disjoint
+triangles violate the two centres of mass. In the
+shared-label normalized system of the earlier
+missing-cell calculation, the aux-only label E has a
+nonzero normal and must belong to the four-entry K4
+support. All other five label positions are the common
+label and two arms of each triangle. The two labels
+outside the normal support are, up to swapping the
+triangles and their two arms: the common label and one
+arm, two from one arm pair, or one from each arm pair.
+The two omitted masses are free. The one-variable
+equations of verify-interior-triangle-resonance.py
+depend on the normal and masses, so use the calibrated
+K4 conormal values instead. The new standalone
+verify-interior-k4-multiple-partners.py tests degree
+three of the first equation and coprimeness of all
+six cleared equations at liftable finite-field
+witnesses. It covers the three omission patterns on
+the spherical section and 1152 collinear choices
+(all vertex signs and role permutations across those
+patterns). This excludes the last two-active central
+path case. The longer connected and disconnected
+two-triangle cases in the previous shape analysis use
+only heights, disjointness, or the sourced three-label
+resonance, so are unchanged.
+
+For one literal K4 plus a literal triangle, the
+geometric reductions in the pure triangle audit also
+apply when the triangle is not isolated (the
+isolated case has already been excluded). If K4 is
+isolated it inherits all four of its labels in one
+auxiliary cell, and the auxiliary-size contradictions
+by exclusive balance and centre of mass do not use
+the normal type. If they connect to the same aux
+group the only non-geometric size is four, with the
+three-mass condition of the mixed-thirteen analysis.
+For disconnected distinct aux groups the earlier
+opposing height inequalities and label count apply.
+For the connected distinct-auxiliary path, the
+terminal pair and its origin give the sourced
+three-mass resonance. The previously established
+physical sourced K5 and pure five/six-clique
+exclusions do not use either candidate K4 conormal.
+
+Thus, subject to the preceding depth-shape
+classification, no strongest mixed partner remains
+at a generic pure K4 mass locus. Every positive-order
+strongest pole on its putative physical fibre is
+again a pure K4, on the same four labels and with the
+same geometric type. This is the partner result only.
+To finish the generic pure K4 divisor exclusion, one
+must still rule out exterior distance zeros below the
+strongest K4 order, or supply another legitimate
+complete-curve argument. The corresponding triangle
+argument cannot be quoted unchanged.
+
+## Four-site squarefreeness and centroid tests for the next step
+
+Let z_i be the four distinct leading sites in one column.
+For F(Z)=sum eps_i*m_i/sqrt(Z-z_i) put
+B_i=m_i^2*prod_(j!=i)(Z-z_j). Eliminating the sign choices
+gives the degree at most twelve polynomial
+
+    P(Z)=(2*sum B_i^2-(sum B_i)^2)^2-64*prod B_i.
+
+This follows by multiplying the eight signed sums of
+the square roots of B_i modulo overall sign. In
+particular a simultaneous zero of a signed F and its
+derivative away from the sites gives a multiple root.
+The same exact replay checks degree twelve and
+squarefreeness of P, a centroid distinct from the four
+sites with P nonzero there, and nonzero signed total
+masses for both candidate K4 types. In the collinear
+case the centroid test covers all vertex signs; the
+potential itself depends only on squared masses. In
+the noncollinear case use the two normalized site
+columns z=(0,1,131,377), w=(0,1,795,229) modulo 1009.
+Their six squared distances satisfy
+(z_i-z_j)*(w_i-w_j)=a_0*a_1/(a_i*a_j).
+The normalized z,w coordinates at each site come
+from their sum and product fixed by the distances to
+anchors 0,1. The two orientations lift at the
+sample (the corresponding quadratics have distinct
+roots); fixing a root at site 2, the cross distance
+fixes the choice at site 3. The rank-two centered Gram
+relation from the spherical section ensures the
+remaining product relation. Thus these are liftable
+witnesses on the actual leading shape family, not
+arbitrary four sites. These reusable tests do not
+yet treat weak/exterior poles.
