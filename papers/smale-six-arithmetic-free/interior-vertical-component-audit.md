@@ -99,3 +99,57 @@ sign controls this commutator on the shape-Hessian kernel for
 all positive masses. Thus neither this linear route nor the
 pole route yet excludes vertical components of the six-body
 incidence. Both specify testable obstructions.
+
+## Subclass balances at two or three strongest edges
+
+Apply the subclass and depth balances of
+[Liu--Liu, Lemma 2](https://arxiv.org/html/2612.21783v1#S3.SS1),
+with the ordinary order at the curve point. Use a pole where the
+greatest pole order gamma of the ordinary or auxiliary edge weights
+is positive. Auxiliary weights are -m_i z_i w_i.
+
+Exactly two strongest ordinary edges and no auxiliary edge at that
+order are impossible for positive masses. The depth balances force
+the same z and w depths for both edges and opposite leading weights.
+In each coordinate column the subclass balance forces the endpoints
+of the two edges to join the same pair of subclasses (a subclass
+incident to just one strongest edge cannot balance). Orient the
+two edges to agree in the z-column. If they agree in the w-column
+as well, a pair of matched, distinct labels has both coordinate
+differences of strictly higher order, yielding a stronger ordinary
+pole. If they disagree, the leading ratio of squared signed
+distances is -1. But the opposite leading weights force the ratio
+of signed distances to be the negative ratio of the two positive
+mass products, whose square is positive. These cases also exhaust
+shared endpoints: the shared label belongs to exactly one subclass
+in each column. Thus the two-edge gradient observation above is
+not a surviving physical pole case.
+
+With exactly three strongest edges, both coordinate depths must
+be equal for all three. Their ordinary depth sum is 2 gamma,
+whereas the auxiliary one is -gamma. They therefore cannot mix.
+If all three are auxiliary, all three noncentral endpoints must
+belong to a single subclass in each column, since no subclass
+can have just one incident edge. Their z and w leading coefficients
+are common, so the three leading weights are one nonzero constant
+times three positive masses and cannot balance. If the three are
+ordinary, each column's subclass graph has no vertex of degree one,
+so consists of three parallel edges or a triangle.
+
+If the ordinary edges themselves are a triangle on labels i,j,k,
+both column graphs are triangles. Orient the edges along the same
+label cycle. The subclass equations force the leading U weights
+to be proportional to the oriented coordinate differences, in
+each column. Thus the fourth powers of the leading U weights are
+proportional to the squares of their mass products. Their sum must
+vanish. After a common complex scaling the three leading weights
+lie on the real or imaginary axes; three nonzero terms cannot
+balance with one term on either axis. Hence they all lie on one
+axis and may be written as a shared factor times signed square roots
+of the mass products. The necessary mass relation is
+sum_i sigma_i/sqrt(m_i)=0, where sigma_i is the sign of the
+opposite edge. In this case the strongest mass-gradient coefficient
+is already parallel to the gradient of this resonance condition.
+Subleading coefficients, additional pole types, or another idea
+are necessary to proceed. No incidence component on this
+resonance locus is constructed here.
