@@ -583,3 +583,77 @@ has the explicit angle D=(3+sqrt(21))/2, both
 nontrivial cube phases equal, and the fixed
 radial bar FT=FG. The collinear anchor regime
 was not addressed by this calculation.
+
+## Completion of type 107
+
+In the noncollinear nonequilateral candidate, the first
+derivative of the weak T force difference is nonzero.
+The same derivative check used in the equilateral case
+applies: in the F/G normalized chart FT^2/FG^2=1 and
+the derivative of GT^2 can vanish only at y=±1,
+with squared metric 4 or 0, instead of a cube root
+of unity. The weak force difference derivative is
+that nonzero inverse-cube derivative times the unit
+w_T-w_G, since the two signed inverse cubes agree
+at the limit. Hence the T variation is O(tau^3).
+
+At the actual pole, write a=AS>0 and gamma=-m_S/m_Q.
+The weak A force from S and Q now has order-tau^2
+coefficient
+    a^2*a^(-3)*(m_S+m_Q/gamma).
+All finite forces at A have variations O(tau^3),
+whereas the centre has order-tau^2 coefficient
+a^2*(m_S+m_Q/gamma)/M. This uses the equal limiting
+positive inverse cubes of AS,AQ and
+w_S=a^2/z_S, w_Q=a^2/z_Q+O(z_Q^(-2)).
+Thus at the original fixed multiplier lambda,
+    (m_S+m_Q/gamma)*(a^(-3)-lambda/M)=0.
+If m_S=m_Q, the leading strong phase condition would
+require the angle's g^3 to be 1 or -1. But the
+nonequilateral value D=(3+sqrt(21))/2 is not a
+squared chord from any sixth root of unity at radius
+one. Thus m_S≠m_Q, implying a^(-3)=lambda/M.
+
+In the strong S row, the only leading forces are
+its fixed A force and the Q force: the distances
+to F,G,T diverge since their complementary coordinates
+are nonzero in the A frame. Meanwhile
+    SQ^2 -> -a^2*(gamma-1)^2/gamma >= 4*a^2.
+This is a positive real finite unit. Dividing by
+z_S and using the weighted opposite pole ratio gives
+    (m_S+m_Q)*r_SQ(limit)^(-3)
+       = lambda-m_A*a^(-3) = (M-m_A)*a^(-3).
+It is impossible: the right side exceeds
+(m_S+m_Q)*a^(-3), while the absolute value of the
+left side is at most (m_S+m_Q)*a^(-3)/8. This
+finishes the last noncollinear isosceles case.
+
+For collinear isosceles anchors at a remaining pole
+of the S type, rotate the A frame so F=(R,R) and
+G=(-R,-R). The weak centre limit is zero by the
+inertia calculation, so w_T=-(m_F-m_G)*R/m_T is
+real and nonzero (AT is a unit). The signed AT
+inverse cube equals R^(-3), so its squared distance
+is R^2 times a cube root of unity. But w_T-R is
+real and nonzero and FT^2=(z_T-R)*(w_T-R)>0 real,
+forcing z_T real. It follows that AT^2=R^2, since
+1 is the only real cube root of unity. With u=w_T/R,
+the FT and GT squared distances are respectively
+    R^2*(2-u-1/u),       R^2*(2+u+1/u).
+The first is positive only for u<0, and then the
+second is nonpositive. Since GT was a unit, the
+second is negative. The weak G row nonetheless
+forces the signed GT inverse cube real: the other
+terms and the weak centre are real, and the
+coefficient w_T+R is nonzero. This is a contradiction
+to negative GT squared. Reflection covers the
+opposite attached pole.
+
+Therefore GQ has no poles anywhere, even in the
+equal-side regimes. It cannot be a nonconstant
+distance on the complete normalization, closing
+type 107 for arbitrary fixed positive six-body
+masses. This makes four fully excluded types
+(31,47,103,107) in the fifteen-type inventory of
+ten varying distances; eleven remain. The proofs
+and exact calculations are author-side only.
