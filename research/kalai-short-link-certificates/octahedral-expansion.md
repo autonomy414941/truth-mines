@@ -1,0 +1,152 @@
+# Expanding an octahedral vertex star
+
+An octahedral link gives a fully marked eight-port vertex star:
+the two center edges in every internal ridge are both of
+degree four, and their recognized pairs fix all three ridge
+corners. The tetrahedral dual graph is the cube. The star
+identification is valid against an arbitrary closed
+combinatorial 3-manifold target: the same recognized pairs
+propagate the center, the eight triangles exhaust its spherical
+link, and that link has exactly six vertices.
+
+## Two useful synchronized enlargements
+
+If an outside tetrahedron touches two ports of the octahedral
+star, it uses exactly one opposite pair of the octahedron and
+one vertex from each other pair. Its two marked port triangles
+determine its four vertices; it has exactly two ports. Absorb
+it. The boundary changes by the diagonal flip replacing its
+shared boundary edge with the opposite pair, giving the
+stacked six-vertex sphere (the endpoints of the old edge now
+have degree three). The resulting nine-tet patch is a ball
+(the original star plus a tet along a two-face disk). Its
+boundary marks agree in the comparator. The stacked cap gives
+a synchronized fill of at most five tets in the two-sided
+homology-zero case. On the 19-tet saturated octahedral-star
+example, two such extensions (caps of size three and four),
+then a four-star reduction, leave the five-tet sphere.
+
+If degree-six vertices s,t with octahedral links are adjacent,
+their shared edge tet-link is a 4-cycle L. In the link of s,
+t has an opposite vertex r; in the link of t, s has an opposite
+vertex q. The union of their stars is L joined with the
+three-edge path r-s-t-q, or with the cycle C3 if r=q.
+In the path case the boundary is the suspension of L with
+apices r,q. Each star independently identifies its vertices
+and internal ridges by the degree-four turns, and their shared
+edge-link identifies the common four ring labels in both.
+Whether r=q is graph-invariant: it is equivalent to a closed
+union with no outgoing dual edges. Thus in the path case
+coning the boundary to a fresh vertex gives a marked 12-to-8
+reduction with no target homology assumption. A marked
+isomorphism after capping extends back, since the marked ports
+recover the ring and opposing apices and the original path is
+ordered by its two marked stars. In the cycle case all twelve
+tets already form the entire connected manifold and are
+identified. The 16-tet join C4*C4 exercises the path
+reduction and returns the identified C4*C3. It follows that
+a smallest two-sided nontrivial marked comparison has neither
+adjacent octahedral degree-six centers nor an octahedral center
+with an exterior double-port tetrahedron. In particular each
+edge of such a center's link has total tetrahedral degree at
+least four (its exterior link path has at least two edges).
+
+## Sharp obstruction for swallowing a full exterior edge fan
+
+At a boundary edge uv of the octahedral star suppose the
+exterior link is the path a=x_0,x_1,...,x_m=b, with all
+interior path vertices outside the six octahedral vertices.
+The octahedral triangles uva,uvb are its intersections with
+the star. The star and all m outside uv tets form a ball;
+its boundary is the octahedral sphere with uv subdivided into
+this path, with 6+2m triangles. Its only internal edge
+between boundary vertices is uv. Assume that every pair of
+boundary vertices other than uv either is already a boundary
+edge or is an exterior edge (so it is unavailable as a new
+internal edge). Then the only possible all-boundary-vertex
+cap tets are the original fan tets uv x_i x_{i+1}. Indeed
+edge subdivision preserves flagness of the 2-sphere, so
+there is no boundary four-clique, and the common boundary
+neighbors of u,v induce exactly the path.
+
+If a cap uses k>0 of these tets with r runs along the path,
+they cover 2k boundary triangles. Each of the 2r exposed
+uv x_i terminal faces is internal, so it requires a cap tet
+with a fresh interior vertex and no boundary face, distinct
+for every terminal face. Every other cap tet using an interior
+vertex covers at most one boundary face. Consequently the
+cap has at least 6+2m-k+2r >= 8+m tetrahedra. If k=0 it
+needs at least 6+2m, again at least 8+m when m>=2. Thus
+there is no shrinking cap at this enlarged boundary.
+
+A fully finite single-fan example has 25 tetrahedra. Start
+with the eight-tet star, add the two uv fan tets with u=2,
+v=4 and inserted vertex 6, then cone the ten-face boundary
+from 8. In that exterior cone perform the five consecutive
+2-to-3 moves through faces 825,804,813,806,814. They
+introduce exactly the five missing non-uv edges 01,36,
+45,23,56. The script checks every move and the resulting
+closed face incidence.
+
+## Simultaneous realization for all twelve edges
+
+The 70-tet seed in verify-octahedral-edge-fans.mjs applies
+one exterior-only stellar refinement and simultaneous 2-to-3
+moves at the old exterior-to-exterior faces of the 19-tet
+example. All twelve fans have the required fresh interior
+path vertices and length at least two. Let K be the fixed
+subcomplex which is the union of the central star and the
+twelve entire fans. The verifier checks that the graph of the
+33 remaining tetrahedra is connected and its union reaches
+all 17 used fan vertices. Paths through its tetrahedron and
+ridge interiors therefore connect the exterior germs at every
+pair of these vertices.
+
+One can saturate those 17 vertices by adding each edge not
+already in K as a PL arc in the common exterior component,
+meeting K only at its ends, and make the arcs into
+unsubdivided simplicial edges while keeping K. Here is a
+relative construction to avoid relying on an unrestricted
+extension theorem for arbitrary PL subcomplexes. Choose the
+arcs with disjoint interiors by PL general position in the
+open three-manifold, using disjoint incoming directions in
+the available simplex interiors at every common end. They
+may be chosen as distinct simple edge paths of a sufficiently
+fine derived subdivision relative to K: away from endpoints
+approximate the disjoint polygonal paths by edge paths in
+their disjoint open tubes, and within each endpoint sector
+start with a short radial edge. A tapered regular neighborhood
+of each path is a PL ball with the two ends on its boundary,
+otherwise disjoint from K and from the other balls. These
+balls can be taken subcomplexes by further derived
+subdivision outside K: use a thin regular neighborhood of
+the truncated interior arc and the cones on disjoint end
+disks in the chosen endpoint sectors. This is the relative
+regular-neighborhood construction (cf. Rourke--Sanderson,
+*Introduction to Piecewise-Linear Topology*, regular
+neighborhood chapter; [original block-bundle
+paper](https://www.maths.gla.ac.uk/~mpowell/Rourke-Sanderson-block-bundles-I.pdf)).
+
+For endpoints x,y place an independent triangulation of each
+tube as the join of the single edge xy with a triangulated
+circle, a ball whose boundary contains x,y but not xy.
+Take a common subdivision of the two boundary triangulations,
+which have only endpoint vertices in common with K. Extend
+this subdivision over the old exterior simplices by
+inductively coning boundaries of changed simplices, never
+subdividing K. Also extend it over the new tube
+triangulation by the same process, keeping the interior
+axis xy unchanged, and use this triangulation in the tube.
+No two tubes share a new edge and no requested edge was in K.
+This procedure preserves the underlying PL sphere and the
+combinatorics of all fans (their complete original edge stars
+are already in K). Saturation means that in each individual
+fan patch every boundary pair not in that patch is an
+exterior edge. The counting obstruction therefore holds for
+all twelve full-fan enlargements at once.
+
+The finite checker certifies the 70-tet seed, not the full
+tet list constructed by these PL arc insertions. Neither
+obstruction rules out a reduction of a different enlarged
+patch, or supplies isomorphic dual graphs of different
+spheres.
