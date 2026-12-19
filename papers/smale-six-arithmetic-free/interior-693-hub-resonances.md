@@ -511,3 +511,72 @@ branches directly: a TQ double requires kappa'<0 by its
 own support condition, incompatible with the BP double
 weak-row result. Unlike the norm computation, this proof
 does not use a polynomial gcd.
+
+### Finite mixed mass list by monotonicity and the small-ratio limit
+
+Assume BP is double and TQ is isolated (reflect if necessary),
+and rescale q=1 and X=1. Write s=p/q, K=b/q and J=t/p with
+t=m_T^(-1/2). The preceding signs require J=kappa'>1 and
+TQ negative at the double place. Thus
+    K=1+s or 1-s (the latter requires 0<s<1),
+    J=1+1/s or 1/s-1 (the latter requires 0<s<1/2),
+    h=W/Y=1-1/J,
+    Y=(1+K)/(2K), V=1+J*(Z-1), Z=AT^2>1,
+    m_P=s^-2, m_Q=1, m_B=K^-2, m_A=(K+1)^-2,
+    m_T=(Js)^-2, m_S=((J-1)s)^-2.
+The last expression uses T as the middle label of the
+S,T,P triangle. At a BP double place
+U-V=V*Y/(V-1). The signed S-minus-T equation then becomes
+    (m_A*J/Y)*(Z-1)*(1-Z^(-3/2))
+      = Y^(-3/2)*[
+          -m_B*(h^(-3/2)-1)
+          +K^(-1/2)*(1+h^(-3/2))].
+For each permitted s the right side is fixed. If it is not
+positive there is no solution; otherwise the left side
+is strictly increasing in Z>1 from zero to infinity.
+Hence Z is a unique analytic algebraic function of s on
+the set where the right side is positive. That set is
+connected for each of the four choices: for K>1 the right
+side is positive everywhere; for K=1-s positivity is
+equivalent to
+    K^(3/2) > (1-h^(3/2))/(1+h^(3/2)),
+where the left side is strictly decreasing and the right
+side strictly increasing in s. Every resulting interval
+contains all sufficiently small positive s.
+
+Eliminate lambda using the individual weak z row at S and
+the ordinary z row at A. Write F_S, F_A for the external
+z forces on those rows and c_x for the mass center in the
+rescaled chart. They require
+    F_A*(c_x-V) - F_S*c_x = 0.
+Each sign choice for the two real distances AB and AQ gives
+an analytic algebraic left side on the preceding connected
+interval. None is identically zero. In fact at s→0 in
+each branch, J~1/s, K→1, h→1, Y→1, and the right side
+of the S-minus-T equation tends to 2. As m_A→1/4, this
+implies Z→1 and Z-1 is of order J^(-1/2) by the simple
+zero of 1-Z^(-3/2) at 1. Thus V tends to infinity of
+order J^(1/2), U-V→1, and AQ^2-V=K*(U-V)→1. All
+masses other than m_P remain bounded, and m_A→1/4.
+The exact center difference is
+    c_x - V = (-m_A*V + (m_B+m_Q*K)*(U-V))/M,
+so c_x~V and c_x-V=O(V/M), M~m_P. The S weak
+force is
+    F_S=-m_A*V+m_B*(U-V)*Y^(-3/2)
+               +m_Q*K*(U-V)*(KY)^(-3/2) ~ -V/4 .
+At A, the P term has magnitude m_P/sqrt(V), the S,T
+terms are O(V) since their A radii tend to 1, and the B,Q
+terms are O(V^(-1/2)) for either sign. Hence the absolute
+value of the first product in the eliminated equation is
+O(sqrt(V)+V^2/M)=o(V^2), whereas the negative of the second
+product is asymptotic to V^2/4. This proves nonidentity.
+A nonzero analytic algebraic function has only finitely
+many zeros on its connected domain, by its minimal
+polynomial over Q(s), as in the earlier double argument.
+
+Consequently the one-double branch is possible only at
+finitely many positive algebraic mass ratios. In addition
+the fixed bars on each ratio are uniquely forced up to
+scale. These assertions use only the BP double equations;
+the TQ isolated equations are further tests, not already
+satisfied. The finite list is not computed or excluded here.
