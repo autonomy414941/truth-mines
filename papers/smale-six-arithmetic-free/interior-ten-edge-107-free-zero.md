@@ -265,11 +265,12 @@ off-column position). This includes both affine rank
 possibilities, and is only a support restriction, not
 the exclusion of either set of signed force equations.
 
-## No GQ poles for a noncollinear triangle with unequal relevant sides
+## No GQ poles for a triangle with unequal relevant sides
 
 This section is separate from the finite collision inventory.
-Assume the fixed triangle is noncollinear and AF differs
-from both AG and FG. There is no restriction on AS or FT.
+Assume the fixed side AF differs from both AG and FG.
+This argument permits collinear anchors and places
+no restriction on AS or FT.
 
 Suppose GQ has a pole. Q is unbounded. If both radial
 movers pole, choose a column and a coordinate with
@@ -311,16 +312,15 @@ places are impossible.
 Now let exactly S have a pole, in z (interchange A,F
 for the other case). If Q poles in both columns, F
 has only bounded forces and cannot balance its w
-centre pole from Q. If Q poles in the opposite
-column, the centre has both poles, and F forces Q
-to be nonregular there since its other terms are
-bounded. Hence Q distances to A and G both diverge.
-The w centre pole at A and G then requires the
-finite mover T to have zero distance to both (the
-own AS force has bounded w, and S-G diverges).
-Its limiting coordinates must be a crossed pair
-of real anchors A and G. Fixed FT squared would
-then be nonreal by noncollinearity. This is impossible.
+centre pole from Q. If Q poles in the opposite column, the centre has
+both poles. At F the only possibly unbounded force
+comes from Q. Its strong w force must match the Q
+centre pole, so the inverse cube of QF must tend to
+the unit 1/M (after dividing by its mass and large
+coordinate). But then this Q force is bounded in z,
+where Q has a bounded coordinate, and cannot match
+the independently diverging z centre from S.
+This excludes opposite pole columns in any geometry.
 
 Thus S and Q both pole in z. At G and F, Q does
 not in general have a bounded strong force merely
@@ -386,7 +386,21 @@ Thus the critical derivative condition is impossible.
 This excludes a GQ pole in every case. A nonconstant
 meromorphic distance must have a pole on the complete
 curve. Hence type 107 is impossible under the stated
-noncollinearity and unequal relevant side hypotheses.
-No equality assumption on the radial bars was used.
-The collinear and the two specified isosceles anchor
-regimes still need separate arguments.
+unequal relevant side hypotheses, including collinear
+anchors. No equality assumption on the radial bars
+was used. The remaining anchor regimes AF=AG or
+AF=FG need separate arguments.
+
+In a remaining isosceles regime, the leading coefficient
+comparison gives a further explicit necessary condition.
+If the pole radial is S attached to A, put
+a=m_S, b=m_Q*(m_S/m_Q)^(-1/2), and
+v=w_A-w_F, u=w_A-w_G. Then the strong leading
+coefficients can agree only when
+    (v/u)^3 belongs to
+    {1, ((a+i*b)/(a-i*b))^2, ((a-i*b)/(a+i*b))^2}.
+This follows immediately by squaring the strong
+coefficients at F,G, removing their overall signs.
+Without membership in this set, the same derivative
+certificate excludes that pole despite the equal
+lengths. Reflect for a pole attached to F.
