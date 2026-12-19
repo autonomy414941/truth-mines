@@ -70,3 +70,27 @@ scaffold restrictions. In a separate trial radius two without the
 deletion cap allows candidate geometry; full chart checks on that
 broader trial remained negative, including the distinct planar-link
 obstruction described in [boundary-link-chart-compatibility.md](boundary-link-chart-compatibility.md).
+
+### Exact deletion threshold for a third support
+
+The fixed seed-4, radius-2 edge pool with these eleven orbit representatives
+has a sharp separation between graph constraints and the necessary boundary
+geometry relaxation:
+
+```
+17,25  1,27  9,27  10,27  11,28  12,28
+20,28  26,28  22,31  10,32  31,32
+```
+
+| Constraints | Excluded by checked DRAT | SAT with all clauses checked |
+|---|---:|---:|
+| Dual degrees and order-three edge orbits | at most 28 deletions | exactly 29 |
+| Same, plus the boundary geometry relaxation | at most 38 deletions | exactly 39 |
+
+The budget tests are monotone, so checking the two adjacent budgets in each
+row establishes the exact minimum for that particular relaxation. Run
+`node verify-relative-orbit-threshold.mjs` here with CaDiCaL and DRAT-trim.
+The second row is not a solid-torus existence statement. In particular the
+returned 39-deletion representative fails the additional marked-edge path
+constraints. No conclusion is claimed for a different edge pool, action, or
+support.
