@@ -42,6 +42,15 @@ function visit(S,n){
     const type=components(B).join(',');
     assert([...B.values()].every(a=>a.length===2));
     assert(type==='3,3'||type==='6');
+    if(type==='3,3'){
+      const H=new Set(),q=[B.keys().next().value];H.add(q[0]);
+      for(const x of q)for(const y of B.get(x))if(!H.has(y)){q.push(y);H.add(y);}
+      const word=L.map(t=>{
+        const e=t.map((_,i)=>t.filter((_,j)=>i!==j)).filter(f=>E.get(key(f))===1);
+        assert.equal(e.length,1);return Number(H.has(e[0][0]));
+      });
+      assert(word.every((x,i)=>word[(i+1)%6]!==x||word[(i+2)%6]!==x));
+    }
     tally[type==='3,3'?'annulus':'mobius']++;return;
   }
   const last=S[S.length-1];

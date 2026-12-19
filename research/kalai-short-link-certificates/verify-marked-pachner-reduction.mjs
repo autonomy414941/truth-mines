@@ -247,6 +247,21 @@ function splitRigid(T,old,primeTwoSided=false,smallSix=false){
   }
   return null;
 }
+function reduceRecognizedStacked(T,old){
+  // Exact star recognition in verify-nested-stacked-stars.mjs (m<=6).
+  for(const [center,on]of old.V)if(on.length>=10&&on.length<=16&&on.length%2===0){
+    const boundary=on.map(i=>T[i].filter(v=>v!==center));
+    const fill=stackedFill(boundary);
+    if(!fill)continue;
+    const side=new Set(on),present=a=>a?.some(i=>!side.has(i));
+    const caps=repairStackedFill(fill,boundary,f=>present(old.F.get(f)),e=>present(old.E.get(e)));
+    assert(caps.length<on.length);
+    const ports=new Set(boundary.map(key)),groups=caps.map(t=>new Set(sets(t,3).map(key).filter(f=>ports.has(f))));
+    const capEdges=sets(caps.map((_,i)=>i),2).filter(([i,j])=>caps[i].filter(v=>caps[j].includes(v)).length===3);
+    return {T:replay(T,old,on,caps,groups,capEdges),center,caps:caps.length,star:on.length};
+  }
+  return null;
+}
 function reduceOctPair(T,old){
   const oct=new Map();
   for(const [v,on]of old.V)if(on.length===8){
@@ -343,12 +358,16 @@ function reduceBowtie(T,old,survivingTags=null){
 }
 const targetH2Zero=process.argv[3]!=='--arbitrary-target';
 const trace=[],leaves=[],pending=[T0];
-let one4=0,two3=0,splits=0,sixSplits=0,bowties=0,prisms=0,stackedStars=0,octPairs=0;
+let one4=0,two3=0,splits=0,sixSplits=0,bowties=0,prisms=0,stackedStars=0,octPairs=0,recognizedStacked=0;
 while(pending.length){
   let T=pending.pop(),stuck=0;
   while(T.length>5){
     const old=build(T),{F,E,V}=old;
     if(process.env.MARKED_FORCE_PRISM){const p=reducePrism(T,old,targetH2Zero);if(p){T=p.T;prisms++;trace.push({prism:p.center,hasTriangle:p.hasTriangle});continue;}}
+    if(process.env.MARKED_FORCE_RECOGNIZED_STACKED&&targetH2Zero){
+      const s=reduceRecognizedStacked(T,old);
+      if(s){T=s.T;recognizedStacked++;trace.push({recognizedStacked:s.center,caps:s.caps,star:s.star});continue;}
+    }
     const octPair=reduceOctPair(T,old);
     if(octPair){T=octPair.T;octPairs++;trace.push({octPair:octPair.edge});continue;}
     if(process.env.MARKED_FORCE_STACKED&&targetH2Zero){
@@ -366,6 +385,10 @@ while(pending.length){
     if(targetH2Zero){
       const s=reduceStackedSix(T,old);
       if(s){T=s.T;stackedStars++;trace.push({stackedStar:s.center,caps:s.caps,absorbed:s.absorbed});continue;}
+    }
+    if(targetH2Zero){
+      const s=reduceRecognizedStacked(T,old);
+      if(s){T=s.T;recognizedStacked++;trace.push({recognizedStacked:s.center,caps:s.caps,star:s.star});continue;}
     }
     if(process.env.MARKED_FORCE_BOWTIE){
       const b=reduceBowtie(T,old);
@@ -416,5 +439,5 @@ const rank=Math.max(0,...leaves.map(l=>l.stuck));
 if(process.env.MARKED_OUT)for(const [i,{T}]of leaves.entries())
   fs.writeFileSync(process.env.MARKED_OUT+(i?'.'+i:''),T.map(t=>t.join(' ')).join('\n')+'\n');
 console.log(JSON.stringify({initial:T0.length,facets:leaves.reduce((s,l)=>s+l.T.length,0),
-  one4,two3,splits,sixSplits,bowties,prisms,stackedStars,octPairs,targetH2Zero,rank,leaves:leaves.map(l=>({facets:l.T.length,rank:l.stuck})),trace}));
+  one4,two3,splits,sixSplits,bowties,prisms,stackedStars,octPairs,recognizedStacked,targetH2Zero,rank,leaves:leaves.map(l=>({facets:l.T.length,rank:l.stuck})),trace}));
 if(rank)process.exitCode=2;

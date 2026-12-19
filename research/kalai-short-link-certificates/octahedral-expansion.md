@@ -226,3 +226,34 @@ share a new-center edge of degree three in the seed, offering
 a specific larger patch or an exterior transport constraint
 to test. Neither the 1,656 other masks not ruled out by the
 count nor larger external regions have been exhausted.
+
+## One step across the obstructing outer arm
+
+For each first three-fan mask, absorb also the two exterior
+tetrahedra on the degree-three edge shared by the obstructing
+ports. Holding all six extra tets fixed simultaneously
+leaves 27 connected exterior seed tetrahedra accessing the
+previous 17 vertices and one additional old vertex w. Thus
+the same relative saturation construction is available.
+Each enlarged patch has 23 tetrahedra, 22 ports, and
+17 candidate all-boundary tets (including the two possible
+3-to-2 replacements on the completed arm). Direct subset
+enumeration uses the same port/internal-face lower bound and
+gets exactly 24 equality sets, all of size 22 after adding
+the necessary cones, with spherical residual components.
+The script checks all cap graphs on their marked ports.
+
+The old obstructing interchange is now an interchange of the
+two absorbed leaves; each leaf has two exterior ports with
+independent assignment bits. Exactly one of four exchanges
+permits the same cap graph in both realizations: both leaves
+must reverse their two ports. If the arm equator is already
+present outside, none works (all matching cases require that
+triangle inside the cap). The geometric/legal witness for
+the sole permitted exchange when the equator is absent in
+the 70-tet seed consists of the two local 3-to-2 replacements
+and coning the remaining exposed sphere. Relating those
+two port reversals to actual exterior transports is a separate
+issue: the three failed patterns are local obstructions,
+not global marked counterexamples or a proof that the
+permitted exchange always occurs.
