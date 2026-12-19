@@ -258,3 +258,177 @@ These results use real positive distances but no Newtonian
 force computation. The other six four-edge graphs are
 not closed by this test. The four-product threshold has
 therefore not been raised universally.
+
+## Five more four-product profiles
+
+A useful chart comes from inversion through any vertex
+F. In the positive configurations apply ordinary
+inversion about the position of F; its remaining
+squared distances are X_ij/(X_iF*X_jF). A common
+positive similarity scale, obtained from the diagonal
+congruence above, thus makes their squared distances
+exactly
+    L_ij = W_ij/(W_iF*W_jF).
+This chart extends algebraically to the complete
+curve up to a finite square-root cover and direct
+isometries. It can equivalently be checked directly
+in isotropic coordinates by taking the reciprocal
+of each coordinate difference from F and then
+rescaling. The sign of the similarity is irrelevant
+to squared distances. In particular, if F has no
+varying product incident on it, the new five-point
+squared distances vary precisely on the remaining
+product support, and their orders are p_ij/2.
+
+For a four-edge star, invert through the one unused
+vertex. The four leaves of the star have all their
+interdistances fixed, so fix their coordinates by
+direct isometry; they are real and distinct, and
+hence distinct in each isotropic column. The star
+centre alone moves. At every product pole it has
+a coordinate pole. If both columns pole, all four
+p orders are equal and negative. If just one poles,
+the other column's finite limit can match at most
+one fixed leaf, so three negative orders agree
+and the fourth is at least their common value.
+The exact affine line screen in
+`verify-seven-product-four-support.py` says the
+only such negative valuation vector allowed by the
+original six-point Cayley--Menger conditions is, up
+to scale and permutation, (-1,-1,-1,0). But the
+local star-three force contradiction above used
+only that order vector at one place, not global
+constancy of the fourth product. Thus no star-four.
+
+For a four-cycle support, invert through one of the
+two isolates. The other isolate has all four radial
+distances to the cycle labels fixed, and the two
+non-cycle edges are fixed opposite pairs. In each
+pair the relative rotation around the isolate is
+constant: its coordinates have fixed norms and
+their mutual fixed squared distance fixes the two
+possible relative phases. Choose the physical arc
+continuously. Each pair has one common rotation
+function; every cross squared metric then has the
+form c0+c1*e+c2/e for the relative rotation e,
+with c1,c2 nonzero (all pivot radii are nonzero).
+Any pole of a cross metric forces e pole or zero,
+and thus all four cross orders equal and negative.
+The exact planar test rejects (-1,-1,-1,-1) on
+this four-cycle.
+
+For a triangle plus an edge, invert through the
+isolate. The two labels on the edge are hubs with
+three satellites of fixed positive radii to both.
+At a pole of the hub squared distance take the
+usual isotropic gauge A=(0,0),B=(d,d) where d is
+unbounded. A satellite of squared radii a_i^2,b_i^2
+has phase R or L: coefficients in R are
+    z_i=d-b_i^2/d-a_i^2*b_i^2/d^3+O(d^-5),
+    w_i=a_i^2/d+a_i^2*b_i^2/d^3+O(d^-5)
+and L exchanges columns. Opposite-phase satellite
+squared distances diverge at the same order as d^2.
+Same-phase ones vanish at order 2 or 4 in units
+v(1/d): if both squared radii differ, each
+coordinate difference has order 1; if exactly
+one agrees, that column has order 3 by the shown
+expansion and the other order 1. If both radii
+agree, equal-phase satellites coincide identically
+as the same root of the quadratic, not allowed.
+Thus with hub product order -1 after scaling,
+the three other orders are either all in {1,2}
+or two -1 and one in {1,2}. The exact filter
+leaves just two -1 and one +1.
+
+Call the hub labels 3,4, the same-phase satellites
+0,1, the opposite-phase satellite 2, and the
+isolate 5. In the *original* physical curve
+28 times the squared-metric orders, in that
+unit convention, gives x_34=-8, x_23=x_24=13,
+x_i3=x_i4=-1 for i=0,1,5. In the original
+hub gauge (0,0),(d,d) the pole order of d is
+4, after scaling valuation units by 28.
+The three bodies 0,1,5 have coordinates O(d):
+their coordinate product has order -1 and
+their sum is d+O(1/(d*t)) from their two
+hub distances (here v(t)=1). Body 2 has
+both its hub metrics tending to zero, hence
+a crossed scaled phase, also O(d), with an
+order-d difference from hub 3 in one column.
+Its force in that column at hub 3 has growth
+4+3*13/2, while every other force and the
+centre term is at most order d. Contradiction.
+
+For a five-vertex path 01,12,23,34 support,
+invert through the isolate. In the transformed
+five-point geometry 0,2,4 are a fixed triangle,
+with two movers 1,3 forming a fixed bar between
+fixed radial bars to 4,0 respectively. Choose
+a pole of product 01 so mover 1 poles. Each mover
+has only one possible pole column by its pivot
+bar. If both pole, their mutual bar forces
+the same column; their complementary limits
+are distinct (the two pivots), so they have
+the same leading pole, and all four variable
+metrics have equal pole order. If only mover 1
+poles, metrics 01,12 have equal poles of order N.
+Mover 3 is finite, and its complementary
+coordinate tends to the pivot 4's with difference
+O(t^N) from the two fixed bars ST and 14
+(where t is a uniformizer in that chart).
+Thus 34 vanishes with order at least N;
+23 has nonnegative order. This gives the
+affine region (-1,-1,x,y) with x>=0,y>=1.
+The exact filter rejects both regions.
+
+For two two-edge paths 01,12 and 34,45, invert
+through endpoint F=0; here the W_iF entries are
+constant except at i=1. Choose a pole of P_01,
+write nu>0 for the pole order of W_01, and
+normalize valuations by 2*nu so p_01=-1.
+In the inverted chart labels 2,3,5 form a
+fixed triangle. Put 3=(0,0),5=(d,d) with
+constant d>0, and fix 2's real position.
+The metrics of mover 1 to 3,4,5 have exact
+zero order nu (their W numerators are fixed).
+The first and last force mover 1 to a crossed
+limit, say (d,0) after column exchange, with
+both coordinate deviations of exact order nu.
+Because 2 is a distinct fixed real point,
+neither of its coordinates matches the
+appropriate coordinate of that crossed point;
+therefore 12's inverted metric is a unit and
+p_12=-1.
+
+Label 4 has a fixed positive distance to 2.
+Its inverted distance to 1 is tending to zero,
+and those two centres have limiting differences
+units in both columns. Consequently 4 is finite:
+a pole in either column would, by its fixed bar
+to 2, require the other column to match also
+1's limit. Its distance to 1 vanishes by sharing
+one or both crossed coordinates. If it shares
+only one, then one of 34,45 is a unit and the
+other vanishes with order at least nu, since
+its vanishing coordinate differs by O(t^nu)
+from the corresponding fixed anchor. If it
+shares both, the fixed 24 bar gives equal
+positive orders for 4's two deviations from
+the crossed limit (both relative-to-2 coordinates
+are units). To make 14's metric have exact order
+nu while 1's own two deviations have order nu,
+both deviations of 4 must have order nu/2.
+Then 34 and 45 each vanish with order nu/2.
+The original product vector must therefore
+have its last two entries either (1/2,1/2)
+or zero and a number at least 1 in either order.
+The exact planar test excludes all these cases.
+
+Combining with the three Lorentzian exclusions,
+eight of the nine possible support graphs of
+exactly four varying seven-products are excluded.
+The remaining four-edge graph is a three-edge path
+disjoint from a single edge. This is a precise
+labelled obstruction applicable on a general
+six-body curve, not a completion of the ≥5
+product threshold or of the six-body problem.
