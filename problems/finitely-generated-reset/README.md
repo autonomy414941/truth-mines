@@ -727,3 +727,9 @@ Parked; no PR. The reverse four, five, and disturbed outer three-run cases remai
 **Argument and exact local matrix checks, not Lean or independent review.** The three-coordinate cap forces a common entrance plane. An initial B selects the required phase; in the hidden singleton case the earlier second rows determine the later top rows, so the same plane follows by induction. The one-letter saving is within the target budget.
 
 Parked; no PR. Five runs now reduce to reverse four or at most three runs; the general carrier and DFA bounds are unchanged.
+
+## Reverse four: three rigid one-slack margin regimes close
+
+**Argument and exact local matrix checks, not Lean or independent review.** The centered rank charge reaches the new budget only at coincident phase cells or incompatible margins. This handles regular margin flags, a strict interior double with a regular opposing cut, and a hidden first singleton whose drift cancels on centering.
+
+Parked; no PR. Reopen at disturbed pure flank cuts, simultaneous disturbed central margins, or the shifted one-slack profiles. The general carrier and DFA bounds are unchanged.
