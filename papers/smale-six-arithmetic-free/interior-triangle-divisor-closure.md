@@ -2072,3 +2072,152 @@ orientation exclusion, any remaining exterior zero at
 a pure triangle pole must include at least one exterior
 label separated in both columns (but not all three,
 by the separated contraction).
+
+## A doubly separated label: two same-orientation contacts without alignment
+
+Let N be the doubly separated exterior label, with centroid
+coordinate depths d<a,e<b, and p,q resolve z with w depths
+c_p,c_q<b. Put c=min(c_p,c_q). Assume neither p nor q is
+aligned with N in their coarse w column, meaning
+v_0(w_N-w_j)=min(e,c_j) for j=p,q.
+We reduce this case to a single critical offsite configuration.
+
+Indeed both N-to-contact edges are strictly below the
+corresponding contact-to-T baseline (their z depth is d<a
+and w depth at most c_j). The three N-to-T edges have one
+common leading signed distance up to signs, with nonzero
+effective sum of T masses generically. If they attained
+the exterior maximum, their summed coefficient would
+therefore be nonzero. Comparing the fixed A_N equation
+with its w force (all the z differences from N to T have
+the same leading value) would then give
+z_N/(z_N-z_C)=-2. In forming this comparison the
+lower N-to-contact weights have the same z denominator
+depth d and disappear; if the auxiliary were lower,
+the fixed A_N would already be impossible. But N is
+the unique z outlier, so the centre ratio is
+(M-m_N)/M, not -2. Thus no maximal ordinary or auxiliary
+edge touches N.
+
+All other bodies have the same nonzero absolute z site
+Z_0 at depth d, because N is the unique outlier in z.
+The inertia identity is
+I=m_N(z_N-z_C)w_N + sum_(j!=N) m_j (z_j-z_C)w_j.
+If e<c, the first term has order d+e and the rest
+have order at least a+e>d+e; hence d+e=0.
+All absolute w depths are at least e, so the remaining
+auxiliaries are lower. The two-contact force analysis
+below applies, with right sides lower since
+s+d+e>0 and s+a+e>0. Otherwise e>=c, and all
+absolute w depths are at least c. Whenever s+d+c>0
+the auxiliaries are lower and the corresponding
+normalized force right sides are lower since a>d.
+The N-to-contact terms cannot be amplified in the
+relevant exterior leading equations: their z depth
+is d<a and their w depth at most the T baseline
+for either contact label.
+
+For completeness in this lower-auxiliary case:
+if c_p<c_q, a maximal mutual edge would require a
+maximal T edge at p by A_p, and p would have to be
+at an anchor since its offsite baseline is below
+the q baseline. Then the z depth of p-q and p-anchor
+is 2*s-c_p, forcing q-anchor at least as deep,
+which is stronger at w depth c_q. So the mutual
+edge is lower. Only q can be maximal, offsite.
+Its fixed A gives V=0 and summing the w force over
+the contact labels in its fine z site gives V'=0,
+with the lower N terms negligible. If c_p=c_q,
+write s_0=(a+c)/2. At s=s_0 both sites must be
+offsite and mutually distinct in both columns, the
+mutual edge must be maximal, and the offsite coupled
+two-label test applies. At s>s_0 each label has at
+most one T edge, so both and the mutual edge must
+attain s. If the mutual w depth is greater than c,
+the anchors must be distinct (or the mutual edge
+is stronger); a unique deep anchor term then
+dominates the w force at each outer vertex. If
+the mutual w depth is c, its z depth is 2*s-c>a,
+so both anchors coincide. Its weight is opposite
+to both anchor weights by A, so the leading w
+force at p would force equality of the two scaled
+z sites of q and the anchor, impossible at the
+selected depth. Thus the lower-auxiliary case is
+excluded.
+
+Now suppose e>=c and d+c<0. The first inertia
+summand forces w_N to have zero leading site
+at c, because all other summands have order at
+least a+c>d+c. Let W be the absolute w site of
+T at c. If e>c this gives W=0; for distinct
+c_p,c_q this is itself impossible by the w centre
+condition, since just one contact has a nonzero
+relative site at c. If e=c and c_p<c_q, only p
+has a nonzero relative site u, and since N is
+zero at c the centre condition gives
+W=-P*u/(M-m_N). Both contacts have nonzero
+absolute w sites, hence auxiliary order t=-(d+c).
+Necessarily s>=t; equality would force the z-force
+and A ratio (W+u)/u=-2 at the shallow p.
+This contradicts the displayed centre formula.
+These arguments leave equal c at the order s=t,
+since in that case at least one of the two absolute
+w sites is nonzero (otherwise the centre condition
+and the T mass would force W=0 and both relative
+sites zero).
+
+Write u,v for the two nonzero relative w sites at
+depth c, P,Q for their masses, C for the total T mass
+and M'=P+Q+C. Then M'*W+P*u+Q*v=0. If u=v the
+mutual edge cannot be maximal at its strictly greater
+w depth: that coarse class excludes N by nonalignment,
+and its normalized force right sides are lower at
+that depth because s+d+c=0. Sum the two z forces at
+depth c to cancel the mutual term even if amplified.
+Combined with the two fixed A equations this gives
+(W+u)/u=-2, impossible by the centre formula.
+Thus u!=v. For X,Y the summed primary maximal T
+coefficients and K the mutual maximal coefficient
+(possibly zero), the equations are
+
+    X+K=-P*Z_0*(W+u)/2,    X/u+K/(u-v)=P*Z_0,
+    Y+K=-Q*Z_0*(W+v)/2,    Y/v+K/(v-u)=Q*Z_0.
+
+K cannot be zero, for that would give W+3*u=W+3*v=0.
+Subtracting these equations gives
+3*(P*u^2+Q*v^2)=M'*W^2. If W=0, the centre equation
+P*u+Q*v=0 contradicts that identity. In particular
+e=c is necessary, because e>c forced W=0. Normalize
+W=1; the last two equations determine finitely many
+ratios u,v over the field of P,Q,C, since the
+quadratic on the centre line has nonzero leading
+coefficient 3*(P+P^2/Q).
+
+If s>s_0=(a+c)/2, the selected mutual edge has z
+depth alpha=2*s-c>a. Each label must have a maximal
+T edge, else the mutual term alone dominates its w
+force at alpha (the right side is lower because
+s+alpha+c=3*s). Their anchor is a common T site at
+that depth; denote its mass D. At that site
+X+Y+K=0 by the ordinary z-depth sum (infer the
+single missing anchor subclass as above). The
+fixed A equations then give K=Z_0*C*W/2, so
+X/K,Y/K are fixed by the finite ratios above.
+The w force at p at alpha and the squared metric
+give X^3*u/D^2+K^3*(u-v)/Q^2=0, with both
+numerators nonzero. This fixes D^2 algebraically
+over P,Q,C, impossible since the individual T
+anchor mass varies on the resonance at fixed total
+C. For example, varying the positive ratio x_1/x_2
+and then scaling to fixed C varies each of the
+three mass shares. This excludes the anchored
+critical case.
+
+The remaining nonaligned two-contact case has
+e=c_p=c_q=c, d+c<0, s=-(d+c)=(a+c)/2>0,
+N's absolute w site zero, W nonzero, and both
+contacts at distinct offsite z locations. Their
+coarse w ratios satisfy the two finite-ratio
+equations above. Actual alignment, two separated
+labels, and contacts resolving opposite columns
+are separate issues.
