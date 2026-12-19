@@ -771,3 +771,7 @@ Hand arguments and exact local checks, not Lean or independent review. In the ne
 ## Aligned first or last pair at a long flexible end
 
 Hand proof, not Lean or independent review. In the near-delay three-run branch the first AA/BB pair (and its reflected last-pair case) now closes, for either relative flank length. The two early B-image rows force exact rank and incompatible image/kernel containment. Flexible short ends and disturbed later/opposite phases are still open. Parked; no PR or unconditional bound change.
+
+## Fixed middle cut with two regular flexible ends
+
+In the near-delay two-run branch, a fixed middle cut with both endpoint digits flexible and regular first two grades on either side now closes, even with later disturbed flags and nonzero pure tails. Hand proof, not Lean or independent review. Parked; no PR or unconditional bound change. Reopen at a moving cut with flexible ends, or an exceptional first/second grade.
