@@ -1213,3 +1213,107 @@ The case a+c<0 with s<=-(a+c) is not addressed: the force
 right sides can then remain in the normalized subclass
 equations. Mixed depths between exterior labels, or mixed
 contact columns, also remain.
+
+### Negative homogeneous contact: the strict lower-order regime
+
+Keep the common-depth hypotheses above, let t=-(a+c)>0,
+and suppose the maximum exterior ordinary order satisfies
+0<s<t. The maximum order of any exterior auxiliary is
+at most s: this follows from the constant exterior A_i
+identity even when several ordinary terms cancel. Denote
+the leading coordinates at depths a,c by Z_i,W_i, and the
+common triangle w site by W. The constant exterior A_i
+give Z_j W_j=0 for every exterior j, since s<t.
+The constant nonzero physical I gives
+W*sum_(i in T) m_i Z_i=0, by the same scaling.
+All these statements are prior to composite refinement.
+
+If W=0 all exterior W_j are nonzero (their differences to
+the T w site have depth c), so their Z_j are zero. If W is
+nonzero, the T z centroid is zero, and none of its three
+z sites is zero generically. Indeed, in coordinates
+(0,1,x_2/(x_1+x_2)) their positive weighted centroid is
+strictly between the outer sites, and equality to the
+intermediate site would require x_1^3=x_2^3. Also at least
+one exterior W_j is nonzero by the w centre equation.
+Consequently at most two exterior Z_j are nonzero, and
+any two such sites are distinct: equality to the same
+nonzero Z would violate the z centre equation since the
+T centroid is zero and the mass sum is nonzero.
+
+No primarily maximal ordinary exterior edge has z depth a.
+As before, such edges would lie wholly among exterior
+labels, at w depth beta=2*s-a>c. The primary w subclass
+balances at beta on its exterior coarse class follow
+directly from the z-force equations: their normalized
+right sides vanish because s+beta+a=3*s>0.
+One selected edge cannot balance and two force the third
+edge to exceed s (as in the repaired argument above).
+If there are three, all exterior w sites at depth c are
+the same and all their z differences have depth a.
+If W=0 this already contradicts the fact all exterior
+Z_j=0. If W is nonzero their common w site is nonzero
+by centre of mass, also forcing all their Z_j=0.
+Thus the three-edge case is impossible independently of
+the auxiliary terms in the fixed gradients.
+
+No primarily maximal exterior auxiliary has z depth a
+either. If W=0 every exterior z depth from zero is greater
+than a. Otherwise such an auxiliary would live at an
+exterior j with Z_j nonzero and w depth from zero -s-a.
+By A_j constancy, some maximal exterior ordinary edge
+must be incident to j. Its z depth is greater than a
+by the preceding paragraph, so its other endpoint must
+be the unique T site at Z_j: all other exterior nonzero
+Z sites are distinct. All other z differences from j
+have depth a. Thus this one edge dominates the w-force
+at j strictly, including the right side m_j w_j with
+order -s-a. This is impossible.
+
+Now select the maximum exterior ordinary or auxiliary
+weights in the composite valuation as before. The primary
+maximum is s. Use the full equations with origin vertex
+at all exterior labels and recover missing subclass
+balances by antisymmetry wherever the containing depth
+coarse class has only one subclass meeting T or the
+origin, or where all missing labels belong to the same
+subclass. The crossing-edge proof of Liu--Liu Lemma 2
+is valid for every exterior-only subclass: in its actual
+equation all origin and T crossing terms are retained,
+and the omitted T-to-T and T-to-origin edges do not
+meet it. Every selected z depth is greater than a, so a
+coarse class contains at most one T label. In the w column
+at primary depth c all T labels have the same refined
+subclass; at deeper selected w depths any exterior
+coarse class is disjoint from T.
+
+If W is nonzero, origin and any T label cannot share a
+selected z coarse class, because all T z sites are
+nonzero at depth a. All z balances are then complete.
+The w column can have two separate missing subclasses
+only at the single full depth of the origin-to-T
+difference (primary depth c; all the T differences to
+origin have that same full value). If W=0, the w column
+is complete since at c its T subclasses also contain
+the origin, and any exceptional z depth must be the
+single full depth from the origin to the at most one T
+label whose z site at a is zero. The sum of all selected
+weights is zero from the complete column. Hence the
+depth sum at the single exceptional depth of the other
+column is also zero; its individual subclass balances
+are not needed for the depth-graph cycle argument.
+
+Every cycle now has alternating ordinary and auxiliary
+counts separately balanced, from their primary depth
+sums 2*s and -s. In the remaining mass coordinates an
+auxiliary at any exterior label contributes odd parity
+whereas ordinary contributions are even. Thus no
+simple cycle uses an auxiliary. For an ordinary cycle,
+each exterior label can have at most one selected T
+neighbour (all selected z depths are greater than a).
+The least free label argument gives a stronger third
+side that is still an exterior edge, a contradiction.
+This excludes 0<s<t. Combined with the preceding
+homogeneous argument it leaves only s=t when a+c<0,
+where the leading exterior coordinate products need
+not vanish individually.
