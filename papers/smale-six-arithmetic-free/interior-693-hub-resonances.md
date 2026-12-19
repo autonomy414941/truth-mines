@@ -240,3 +240,57 @@ its zeros above finitely many values of another function.
 The actual force and compatibility of the branches at
 these candidates, rather than just this support bound,
 are still required.
+
+## The support splits into entirely isolated or entirely double triples
+
+Here C=R/(1-L/Y) as above is constant on the hypothesized
+curve. At a BP zero, z_S=z_P exactly when C=1, because
+H=C*(V-U) and V≠U. Thus C=1 if and only if SP also vanishes.
+The earlier bounded-force analysis then shows that all BP
+zeros are double triples when C=1, and all are isolated
+when C≠1. In particular there is no mixture of these two
+types for fixed masses and bars.
+
+Moreover C=1 requires kappa<0. To see this, write
+p=m_P^(-1/2), q=m_Q^(-1/2), b=m_B^(-1/2).
+Since L=(1-R)Y>0, R<1. For the B,P,Q line with coordinates
+0,1,R, this means either B is middle (R=-p/q and
+b=p+q), or Q is middle (R=p/q<1 and b=q-p).
+In both cases b/q=1-R. If kappa were positive it would
+equal b/q; equating the two expressions for L,
+(1-kappa)X+kappa Y=(1-R)Y, would then give
+(1-kappa)X=0, impossible. Hence kappa=-b/q.
+Equivalently the A,B,Q line has A as middle; in this
+case Y/X=(1-kappa)/(-2*kappa). At a double triple,
+the reflected rescaled P/S displacement is kappa'
+times T/S. In the original off-column coordinates this
+is (d-w_S)/(w_T-w_S), so W/Y=1-1/kappa', where W=BT^2.
+The reflected equalities for TQ obey the same rules.
+These conditions still allow positive bars and masses,
+e.g. reciprocal masses (3,2,3,2,1,1) with
+X=1, Y=AT^2=4/3, W=2, L=V=8/3, so this is not
+by itself exclusion of both double triples.
+
+For the isolated case the formal limit can instead
+be certified with no singular force coefficients.
+Use rescaled coordinates (x_i,y_i)=(d*z_i,d*w_i).
+A=(0,0), B=(U,U), P=(V,U),
+Q=(U+R*(V-U),U),
+S=(U+H,U+YU/H), and T=(x,y) with
+x+y=U+AT^2-W and x*y=U*AT^2.
+Every exterior squared distance is then
+(x_i-x_j)*(y_i-y_j)/U. Assume these are nonzero for
+the external links of the cluster {B,P,Q}, as proved
+in the isolated case. At each of A,S,T the two
+original normalized force rows have finite limits.
+The two further rows obtained by taking the mass-
+weighted sum on {B,P,Q} also have finite limits:
+antisymmetry first cancels all singular internal
+terms identically, before any limiting operations.
+Together these give finite algebraic tests in the
+fixed bar ratios and masses, with exterior signs
+enforced by r_ij^2=(x_i-x_j)*(y_i-y_j)/U and
+the originally fixed lengths positive. No choice of
+a value at a singular internal distance occurs in
+this system. Its infeasibility, or a higher-order
+test where it is feasible, remains to be established.
