@@ -36,6 +36,7 @@ public import TruthMines.YangMills4DMassGap.CoarseEffectiveRGSusceptibilityAndOS
 public import TruthMines.YangMills4DMassGap.PhysicalScaleRGCollarContractionAndDimensionalTransmutation
 public import TruthMines.YangMills4DMassGap.MultiscaleRGSemigroupAndCylinderWallSmoothness
 public import TruthMines.YangMills4DMassGap.ConstructiveIntermediateDirichletAndCollarCoercivity
+public import TruthMines.YangMills4DMassGap.MultiSiteCollarCoercivityAndStaticVarianceAmplification
 
 /-!
 # 4D `SU(N)` Lattice Yang–Mills Theory: Non-Perturbative Bounds, All-Order OS Hankel Reflection Positivity, Block-Transfer Contraction, Strong-Coupling `ℤ⁴` Dobrushin Limit, and Continuum Bridge
@@ -957,10 +958,12 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
        automatic spectral-gap sandwich for any surviving channel, and per-channel-hypothesis-free
        `H_cont` + `OSQuotientSpace` unification
        (`physicalScaleCollar_varianceNormalized_osQuotient_and_nontriviality_iff`).
-   - **Multi-Scale RG Semigroup Composition, Non-Abelian 3D Cylinder-Wall Loop Smoothness, and
-     Constructive Intermediate-Scale Dirichlet & Fine-Collar Continuum Mass-Gap Closure**
+   - **Multi-Scale RG Semigroup Composition, Non-Abelian 3D Cylinder-Wall Loop Smoothness,
+     Constructive Intermediate-Scale Dirichlet & Multi-Site/Two-Slice Schur-Clustered Collar
+     Coercivity, and Sharpened `8^k / beta` Static-Variance Continuum Mass-Gap Closure**
      (`MultiscaleRGSemigroupAndCylinderWallSmoothness`,
-     `ConstructiveIntermediateDirichletAndCollarCoercivity`):
+     `ConstructiveIntermediateDirichletAndCollarCoercivity`,
+     `MultiSiteCollarCoercivityAndStaticVarianceAmplification`):
      - Exact `(m + r)` multi-scale Wilson-Balaban RG semigroup composition (`rgScaleLattice_add`),
        sub-horizon UV convergence + simultaneous `Omega_N(beta^{-15/8})` anti-screening at
        `halfUVPerturbativeRGScale`, non-Abelian 3D cylinder-wall Wilson-loop curvature bound
@@ -989,6 +992,29 @@ gauge theory suite (`TruthMines.YangMills4DMassGap`):
        headroom `Omega_N(2^{k_n}) -> +infty`) closing
        `0 < gamma_phys <= osQuotientSpectralGap hGamma hbd delta_RG <= m_gap <= K_phys`
        (`staticVarianceAndIntermediateFineCollar_continuum_massGap_bridge`).
+     - Universal matrix trace-Frobenius inequality `(X.trace.re / N - Y.trace.re / N)^2 <= frobNormSq (X - Y) / N`,
+       Stokes-area-free `N`-cancelled `(96 * (R^2 + S^2) * exp(c_1(N)/6)) / beta` single-step loop
+       smoothness & unified UV-IR `min (O_N(64^m * 256^r / beta^2)) (O_N(4^m * 16^r / beta))`
+       intermediate-scale coarse temporal Dirichlet envelope, and full 4-edge (`4 * (2^k - 2)`),
+       3-spoke cubic (`3 * (2^k - 1)`), and 6-spoke 3D octahedral (`6 * (2^k - 1)`) `2x` / `3x` / `6x`
+       sharpened static coarse variance & `beta`-free `blockFoldedTransfer` contraction factors
+       (`sharpenedSpatialPlaquetteCollarContractionFactor`,
+       `sharpenedCubicGlueballCollarContractionFactor`,
+       `sharpenedOctahedralGlueballCollarContractionFactor`,
+       `directTraceCylinderWall_and_multiSpoke_staticVariance_amplification`);
+       sign-cancellation-free arbitrary-coefficient (`forall c_0`, `forall c_plus c_minus`)
+       multi-site & joint two-slice (`{x_0 = k_0, x_0 = 2 Mfine - k_0}`) `beta`-free
+       `blockFoldedTransfer` variance-ratio floors on `L^infty`-separated coarse sublattices
+       (`IsCoarseLInfSeparated`, `multiSiteTwoSliceCollarContractionFactor`) plus the
+       `|S|`-independent, 4D-volume-uniform Schur `ell^2 -> ell^2` spatial-clustering upgrade
+       (`schurClusteredTwoSliceCollarContractionFactor`,
+       `multiSiteAndTwoSliceCollar_betaFree_varianceRatio_and_schurClustering`); and the
+       unified UV-IR `sharpenedStaticGlueballVarianceFloor` (`O_N(8^{k_n} / beta_n)` vs.
+       `O_N(128^{k_n} / beta_n^2)` and `O_N(256^{k_n} / beta_n^2)`, achieving
+       `24 * 16^{k_n} / beta_n -> +infty` reduction and `Omega_N(32^{k_n} / beta_n) -> +infty`
+       headroom beneath `V_ceil`) closing `osChannelClass hGamma none != 0` and
+       `0 < gamma_phys <= osQuotientSpectralGap hGamma hbd delta_RG <= m_gap <= K_phys`
+       (`sharpened8PowStaticVariance_and_fineCollar_continuum_massGap_bridge`).
    - Common-subsequence `δ` vs. `2δ` continuous-time shift-ratio identity, quantitative floor
      `exp(-B_step) ≤ H_δ(δ)`, and physical effective-mass equality
      `exists_subseq_spIso_singleStep_delta_and_twoDelta_shiftIdentity_and_same_massGap`:
