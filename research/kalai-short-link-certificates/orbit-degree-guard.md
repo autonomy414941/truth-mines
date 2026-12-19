@@ -116,3 +116,7 @@ DRAT core extraction reduced the cap-41 set to **79** cycle clauses
 79 and the original local constraints, followed by independent DRAT
 verification, also succeeded. The `--cap41` reproducer now uses this
 sparse subset rather than passing the dense family to the solver.
+
+The same 79 cycle clauses also suffice at cap 42 (`--cap42`),
+with a fresh solve and DRAT verification. This only extends the exclusion
+for the same fixed support and radius-two edge pool.
