@@ -583,3 +583,181 @@ is impossible. The existing bounded-Q
 calculation covers the remaining option.
 Therefore TA has no poles at S poles,
 regardless of the fixed triangle's geometry.
+
+## Finishing the T-only poles
+
+Retain the T-pole/S-finite analysis, which did not use
+scaleneness until comparing anchors. Thus Q shares the
+T pole column, the centre is bounded, and their
+mass-weighted leading ratio is gamma=-m_T/m_Q.
+Their common weak limit is W=w_S(0)≠0.
+
+First W cannot equal the w coordinate of a fixed anchor,
+say F. Then SF is a finite collision and both its force
+components diverge in the F row. At least one of TF,QF
+must have zero distance too, since otherwise both
+pole bodies have bounded weak components there.
+If TF vanishes its strong force on T exceeds the
+T pole, so TQ must vanish to balance (TS is fixed,
+while TA and TG diverge). As the T,Q strong leading
+difference has pole order N, both these zeros imply
+w_T-w_F=o(1/Z) and w_Q-w_T=o(1/Z); consequently
+QF also vanishes. Moreover ST then gives
+w_S-w_F~ -b^2/Z, hence SQ^2→gamma*b^2≠0.
+The three-body group F,T,Q now has only one
+divergent weak exterior force, from S at F:
+its S links at T and Q are a fixed bar and a
+unit distance, and all other exterior forces
+are regular. Summing its mass-weighted weak
+rows contradicts bounded centre and weak positions.
+
+If QF vanishes but TF does not, the Q strong
+row must balance its force beyond order N by
+either TQ or SQ. TQ zero would also give TF zero,
+as above. If SQ zero then w_Q-w_F=o(1/Z) and
+w_Q-w_S=o(1/Z), so w_S-w_F=o(1/Z). Fixed ST
+gives w_T-w_F~b^2/Z, making TF a unit. Thus at F
+only Q and finite S are singular. With k the
+QF zero order, the Q weak growth k-N must match
+the S weak growth; in particular k>N. Its strong
+growth N+3k cannot match the finite S force,
+whose strong growth is at most 3(k-N).
+This is impossible. This rules out W at any
+fixed anchor without geometric restrictions.
+
+We may now use the regular-anchor comparison and
+the inertia argument above for all triangles:
+W is equidistant from A,F,G, S varies by
+O(tau^(3/2)), c_w(0)=W, and W is also the
+weighted anchor centroid. Collinear anchors cannot
+have such a common equidistant point. For a
+noncollinear triangle, put A=0 and normalize
+orientations so that F,G are reflected in the
+line A,W: the weak A equation already gives
+AF=AG by independence of w_F,w_G. The positive
+weighted centroid W lies strictly inside the
+triangle, and W is real positive in this frame.
+Writing z_F=u+i v, z_G=u-i v with v>0, the mass
+centroid forces m_F=m_G and u>W.
+
+At the three regular anchors the order-tau strong
+coefficients from the two poles must all agree:
+if a pair differed, the weak force variation
+O(tau^3) and that strong variation of order
+tau would contradict the no-double-derivative
+certificate for the AS circle, using only pairs
+with A. Squaring each coefficient shows that the
+three numbers (W-w_j)^3, for j=A,F,G, take
+at most two distinct values, because the only
+signed numerator squares are (a_1+i*b_1)^2
+and (a_1-i*b_1)^2 for the two fixed positive
+magnitudes. The three vectors are equidistant
+from W, and their directions consist of the
+negative real direction and two conjugate
+directions at angles ±phi from the positive axis,
+with 0<phi<pi/2 since u>W. Any two cubes agreeing
+requires phi=pi/3 (either the angle 2*phi or
+pi-phi is 2*pi/3). Hence the anchors form an
+equilateral triangle around W:
+    u=3*W/2, v=sqrt(3)*W/2,
+and the centroid forces m_A=m_F=m_G.
+
+The limiting S position is (z_S,W) with
+z_S=a^2/W>0 real. Set delta=z_S-W and
+C=W-z_F. Let f denote the signed FS inverse
+cube at the limit. The strong A row minus the
+weak A row gives c_z(0)-W = m_S*delta/a^3.
+Subtracting the complex conjugate of the weak
+F equation from its strong equation cancels
+the fixed-anchor terms and therefore gives
+    delta*(f-a^(-3)) + C*(f-conj(f))=0.
+If delta≠0 and f is real, f=a^(-3);
+thus |FS^2|=a^2. But |W-w_F|=W and, with
+h=z_S/W>0, this condition says
+    (h-3/2)^2+3/4=h^2,
+forcing h=1, a contradiction. If f is not
+real, taking the imaginary part instead gives
+delta=-2*Re(C)=W. Thus z_S=2W, a^2=2W^2,
+and FS^2=-(conj(C))^2. Since conj(C) has
+argument 2*pi/3 in the chosen orientation,
+f is pure imaginary of magnitude W^(-3).
+Now the real part of the weak F equation
+requires
+    Re((W-w_F)*f) = (W-u)*a^(-3).
+Indeed m_A*u/(AF^3)=(m_A+m_F+m_G)*(u-W)/(AF^3),
+and the weak A row gives
+1-(m_A+m_F+m_G)/(AF^3)=m_S/a^3;
+the G force at F is imaginary. The magnitude
+on the left is sqrt(3)/(2*W^2), whereas the
+magnitude on the right is 1/(4*sqrt(2)*W^2),
+impossible. Thus delta=0: S tends to the actual
+equilateral circumcentre. The A equations
+then give c_z(0)=c_w(0)=W.
+
+Finally translate the chart by this fixed actual
+limit of S and denote the three fixed coordinates
+again by z_j,w_j. Their nonzero weak coordinates
+are three equilateral directions on radius a, with
+z_j=a^2/w_j. S now tends to (0,0), centre to (0,0).
+Use Z=z_T, tau=Z^(-1/2); exact mass-centre
+cancellation gives z_Q=gamma*Z+o(1), since the
+anchored weighted position sum is zero and the
+finite S and centre tend to zero. The leading
+order-tau pole coefficients agree at all anchors.
+Because the factors (-w_j)^(-3/2) differ only by
+real signs in this equilateral chart, and the T,Q
+pole contributions are perpendicular, their two
+individual coefficients A_j,B_j each agree
+separately across the anchors. Put D0=A_j+B_j/gamma;
+it is nonzero for the same perpendicularity.
+
+We already have S variation O(tau^(3/2)). For each
+pair j,k the pole strong difference is therefore
+O(tau^(5/2)), after cancellation of the leading
+tau coefficients, and the weak difference is
+O(tau^3). This follows by writing each pole force
+using w_T=w_S+b^2/(Z-z_S) and
+w_Q=w_S+(b^2+O(1/Z))/(z_Q-z_S), from the unit SQ
+estimate. The derivative of the finite S force
+difference at zero, up to an overall nonzero
+fixed scalar, is the matrix sending (dz,dw) to
+    ((z_j^2-z_k^2)*dw, (w_j^2-w_k^2)*dz).
+The terms of the derivative proportional to the
+diagonal product cancel because z_j*w_j=a^2 is
+constant. The matrix is invertible as the squared
+equilateral directions are distinct. Thus the S
+variation improves to O(tau^(5/2)), which in turn
+makes the pole strong difference O(tau^3) and
+then makes S variation O(tau^3).
+
+The coefficient of tau^3 in the strong pole
+difference is now exactly
+    (3*b^2+a^2)/2 * D0*(1/w_j-1/w_k).
+To check, the T metric
+(Z-z_j)*(b^2/Z-w_j) has relative first correction
+(b^2+a^2)/(-w_j*Z), and its strong numerator
+has relative correction -z_j/Z. Expanding the
+inverse cube gives the displayed (3*b^2+a^2)/2
+coefficient; Q introduces the factor 1/gamma,
+with no constant z offset. The small S variation
+contributes only at order above tau^3 in these
+pole terms. The coefficient is nonzero on
+every pair. But the corresponding strong
+finite-S difference at order tau^3 is proportional
+to (z_j^2-z_k^2) times one common S weak-column
+coefficient. For equilateral directions, z_j^2
+is a fixed nonzero multiple of w_j. Hence this
+finite difference is proportional to (w_j-w_k)
+with a common proportionality across pairs.
+In contrast (1/w_j-1/w_k)/(w_j-w_k)=-1/(w_j*w_k)
+takes different values for the two pairs from
+any fixed anchor. The leading equations cannot
+all hold. This excludes the last T-only pole.
+
+In all regimes TA has no poles on the complete
+curve: there is no T pole with S finite, and all
+T coordinates at an S pole give bounded TA.
+Thus TA is fixed, contradicting the exact
+five-edge pattern 617. This completes type 617
+for arbitrary fixed positive masses (author
+proof; no independent audit yet).
