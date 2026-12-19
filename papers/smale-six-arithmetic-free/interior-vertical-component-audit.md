@@ -2568,3 +2568,191 @@ two-group mixed twelve case is (ordinary,auxiliary)
 the ordinary graph is K4, or three plus three if it
 splits into two ordinary triangles. This classification
 is not a general physical finiteness proof.
+
+## Two-group mixed twelve
+
+The only possible two-group pattern is (ordinary, auxiliary)=(6,6).
+Indeed the ordinary counts 7,8,9,10 force one exclusive coarse
+class by the six-label count; overlap with auxiliaries forces a
+common shared origin coarse class as well. The first three counts
+are not clique sizes. The ten-edge K5 would need at least four
+auxiliary labels in a common opposite leading class, but there
+would only be two. In the (6,6) case every label is auxiliary.
+The ordinary exclusive w projection either lies in one coarse
+class, forcing literal K4 with at least four auxiliary labels
+having the same w leading value, or splits into two triangles.
+The auxiliary w centre of mass excludes one leading value for
+all six. Every far auxiliary w subclass in the exclusive column
+must have at least two labels, so the two cases give auxiliary w
+partitions 4+2 or 3+3, respectively.
+
+### Two literal triangles (3+3)
+
+Their two exclusive w leading coefficients are W and V, with
+V/W=-T/S for positive triangle mass totals T,S. Each triangle
+has zero z mass moment by the exclusive auxiliary balance.
+Its ordinary residues sum to zero, so the sum of its log-normal
+entries, including its own auxiliary contribution, vanishes.
+On a generic rank-one mass quadric this forces its support
+subset to be a union of whole cells, one positive and one
+negative per triangle. Indeed varying an individual cell
+split independently would otherwise change its contribution.
+There are 12 signed assignments on a triangle (each label
+positive, negative or outside support, with both signs
+present), hence 144 pairs.
+
+Both triangles need at least two shared z rows. If none are
+shared, the sum of the ordinary forces in one triangle would
+be W times its positive mass total. If just one row at Z is
+shared, the sum of that triangle's forces fixes the force in
+the shared row to be minus the other two forces. Its weighted
+force moment equals -W*T*Z (using its auxiliary z barycentre),
+and must vanish. But every auxiliary z leading value is
+nonzero, so Z cannot vanish.
+
+With three shared rows the two mass triples may be assumed
+linearly independent generically (proportionality imposes two
+independent mass-ratio equations in the unnormalized positive
+space). Their two auxiliary barycentres make the three z
+positions proportional to the cross product of the two mass
+vectors. On either triangle let q_i denote the corresponding
+squared edge mass product divided by its directed cyclic z
+difference. Exclusive w triangle force makes the cubes of
+ordinary residues proportional to q_i. Their sum is zero, so
+necessarily (sum q_i)^3=27*prod q_i. The exact modular
+specialization in verify-interior-mixed-twelve.py shows that
+at least one such equality fails as a rational identity in
+132 of the 144 signed auxiliary cell assignments. For each
+of the remaining 12 assignments the signs in the other
+triangle are exactly opposite label by label in these matched
+rows. If the assigned triplets have one two-label cell, the
+rank-one equation fixes the ratio of singleton mass to the
+two-label total to be the same in both triangles. Subtracting
+their z barycentres then forces the two z rows of the aggregate
+cell to coincide, unless the triples are proportional. If a
+row is unsupported in both, the two supported mass ratios
+agree and the same subtraction forces the unsupported z
+value to be zero (again apart from proportionality).
+All these are inadmissible generically.
+
+With two shared rows, write z=(1,t,z_C) and (1,t,z_D) in
+the two triangles, with z_C,z_D determined by their separate
+mass barycentres. At W=1,V=-T/S, the degree sums are
+D_i=h*n_i-W*m_i*z_i/2, where n_i is the signed mass fraction
+inside a cell, h is the normal scale, and W is replaced by
+V on the second triangle. The cyclic cube identities compare
+C_i=D_i^3*(z_j-z_k)/(m_j*m_k)^2, for cyclic indices in each
+triangle. If Z is a triangle's unmatched row and Y=1,t
+its other rows, its ordinary force at Z cancels exactly its
+own auxiliary source. Clearing the two denominators yields
+
+    -D_B*(Z-t)-D_A*(Z-1) - W*m_Z*(Z-1)*(Z-t) = 0.
+
+This is affine in h, say A_i(t)*h+B_i(t)=0 for the two
+triangles. Set R=A_0*B_1-A_1*B_0. Each A_i has degree
+at most one and B_i at most two, so R has degree at most
+three. If the first shared row is a singleton and the
+other two rows form the opposite cell in both triangles,
+the leading t coefficient of each A_i cancels:
+n_B*(m_B+m_Z)+n_A*m_B=0. The upper bound is then two.
+For each cubic difference C and each affine force row,
+use the formal (affine,cubic) resultant
+A_i^3*C(-B_i/A_i) with denominators expanded out. These
+are necessary regardless of whether A_i vanishes.
+
+A universal boundary factor needs removal in patterns where
+both triangles have a two-label cell comprising the
+unique row and one shared row, with opposite cell signs
+for the row at 1 in the two triangles. On their joint
+two-row collapse the rank-one equation identifies the
+ratio of total masses in row 1 and in the other row,
+so their linear collision factor rho(t) is the same.
+Both affine force coefficients are units in the
+localization at rho, and each force solve gives
+h=h0 modulo rho: indeed all D_i vanish simultaneously
+for the common h0. For example at t=-alpha/beta
+the triangle with W=1, row masses alpha,beta, has scale
+h0=alpha/2 if row 1 is positive, and its negative if
+row 1 is negative. The other triangle has opposite
+row sign and W replaced by V=-T/S= -alpha/alpha',
+giving the same h0. Thus the substituted D_i vanish
+to first order at rho in either triangle, so all the
+affine/cubic resultants are divisible by rho^3.
+Remove these factors; admissible distinct rows do not
+annul rho.
+
+The replay verifies all 144 patterns over F_1009 with
+the six source masses obtained from (2,3,5,7,11,13)
+by adjusting one positive-cell mass to satisfy the
+rank-one equation. R has degree matching the stated
+upper bound (140 cubics, four quadratics); in each
+case it has gcd one with the reduced necessary cubic
+resultants taken together. Equivalently their multiples
+span the quotient by R. Full rank lifts to the universal
+mass function field because division by R and rho
+uses leading coefficients nonzero in the reduction,
+and the degrees are bounded universally as above.
+This excludes both-triangle supports.
+
+### Connected K4 (4+2)
+
+The ordinary four labels are exactly the W auxiliary
+class and their z rows are all far and distinct.
+The V auxiliary pair occupies two of those rows, because
+any unsupported far row would have a nonzero z defect.
+In the normal its two entries sum to zero, so they are
+both singleton cells. Write ordinary masses a,b,c,d in
+A,B,C,D order and T their sum. Use W=1 and
+z=(1,-r,t,-(a-r*b+c*t)/d), where r is the ratio of the
+exterior pair masses and also L_+/L_- for the remaining
+positive and negative ordinary cells. With
+lambda_+=T/(L_++L_-), lambda_-=-r*lambda_+, and zero
+lambda for unsupported labels, the ordinary normal is
+N_i=m_i*lambda_i/2. The ordinary degree sums are
+D_i=N_i-m_i*z_i/2; w centre of mass gives the required
+shared z forces
+
+    f=(a-T*r/(1+r), b-T/(1+r), c, d).
+
+The moment gives a quadratic in t, Q=sum_i(D_i*z_i-f_i*z_i^2).
+Parametrize the residues by p=u_AB and q=u_AC as in the
+earlier sourced K4, using the row at A. With
+delta_j=z_A-z_j, the common denominator is
+H=delta_B*(delta_D-delta_C), and the edge AB and AC
+numerators are p*H and
+delta_B*delta_C*(f_A*delta_D-D_A)-p*delta_C*(delta_D-delta_B).
+The other four follow from the row sums, and the exclusive
+w force cubics are necessary regardless of the other z
+equations. Their formal resultants in p must vanish.
+
+Two signed cell patterns place A positive, B negative, and
+C,D in the same cell (either sign), with no unsupported
+label. Then the two C,D offsets from their own row value
+(1 or -r) have weighted sum zero by the z barycentre.
+The second moment forces their weighted variance to be
+zero. For two offsets with that weighted sum the
+variance is a nonzero mass multiple of the square of
+one offset, so both collapse to the existing row
+even over the complex numbers. If A positive and B
+negative, and C,D of opposite signs, write x for the
+negative label's offset from -r, and mu for the ratio
+of negative and positive offset masses. Their offsets
+are x and -mu*x. The same second moment factors as
+x*(5*(1+r)-3*(1+mu)*x) up to a nonzero scalar.
+Discard the x=0 collision factor and use the remaining
+linear factor of Q.
+
+The replay checks quadratic quotient rank for the other
+46 assignments and linear quotient rank for the two
+just-described assignments after collision division.
+In every case at least one of two finite-field mass
+specializations has a full-degree moment polynomial
+and gcd one with the three w force resultants taken
+together. The fixed-cubic-degree check makes the
+specialized Sylvester resultants the reductions of
+the universal ones. This proves generic exclusion over
+the corresponding auxiliary quadric, exactly as in the
+four-auxiliary K4. In total all two-group mixed-twelve
+cases are excluded. Mixed twelve with at least three
+groups, larger supports and pure ordinary K5/K6
+remain outside this certificate.
