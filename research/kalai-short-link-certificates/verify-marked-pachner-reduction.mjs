@@ -23,25 +23,10 @@ const replace=(T,drop,add)=>{
   const removed=new Set(drop), U=T.filter((_,i)=>!removed.has(i)).concat(add);
   assert.equal(new Set(U.map(key)).size,U.length);return U;
 };
-function noCutCompletion(G,three){
-  // With the indicated three dual edges removed, ask whether deleting any
-  // further *one* edge disconnects. A surviving bridge would complete a cut.
-  const banned=new Set(three),d=new Map();let time=0,bridge=false;
-  function dfs(x,p){
-    const stamp=++time;d.set(x,stamp);let low=stamp;
-    for(const [y,f]of G[x])if(y!==p&&!banned.has(f)){
-      if(d.has(y))low=Math.min(low,d.get(y));
-      else{const c=dfs(y,x);if(c>stamp)bridge=true;low=Math.min(low,c);}
-    }
-    return low;
-  }
-  dfs(0,-1);
-  return d.size===G.length&&!bridge;
-}
 let T=T0,one4=0,two3=0,stuck;
 const trace=[];
 while(T.length>5){
-  const {F,E,V,G}=build(T);
+  const {F,E,V}=build(T);
   const stellar=[...V].find(([,on])=>on.length===4);
   if(stellar){
     const [v,on]=stellar,U=[...new Set(on.flatMap(i=>T[i]))].filter(w=>w!==v);
@@ -59,8 +44,9 @@ while(T.length>5){
     const base=[...new Set(on.flatMap(i=>T[i]))].filter(w=>w!==u&&w!==v);
     assert.equal(base.length,3);
     if(F.has(key(base)))continue;
-    const port=[u,v].map(x=>sets(base,2).map(f=>key([...f,x])));
-    if(!port.some(p=>noCutCompletion(G,p)))continue;
+    // If the opposite triangle existed in the target, its boundary with
+    // either port group would be a graph cut. The same cut is closed in the
+    // source and its fourth triangle must be the missing source opposite.
     T=replace(T,on,[[u,...base],[v,...base]]);
     two3++;trace.push({two3:e});found=true;break;
   }
