@@ -58,3 +58,20 @@ by the same three-valuation argument. No PR and no independent audit.
 The outstanding all-outer strata are exceptional interpolation
 denominators: distinct d,e with D=0, and A(t)=0 in the three special
 one-parameter strata.
+
+### Final denominator strata
+For A(t)=0, B(t)=t-4 is nonzero; the t-root equation fixes q2.
+The cubic c equation is split over the relevant quadratic and cubic
+extensions of the t field. For each c, the b-root equation and the
+c-root equation in b have no admissible common root. Splitting the c
+extensions explicitly produced no layouts and no b extension reports.
+In the distinct d,e D=0 case, the third consistency relation
+B(d)C(e)=B(e)C(d) removes all nonlinear e fibers of the degree-149
+projection. It leaves five allowed pairs over fields of degrees
+1,3,8,8,19. No pair has both A values zero. After substitution for q1,
+sieve Q(c)=0 by the union of the actual u=d H1 condition, the
+reflected-root condition, and the two derivative-zero collision
+conditions. None of the five has reflected argument 0 or 1. The
+surviving c residues give no b layout, with no extension exceptions.
+Together with the earlier strata this completes mask 799 in the
+author-side cover, not an independent certificate audit.
