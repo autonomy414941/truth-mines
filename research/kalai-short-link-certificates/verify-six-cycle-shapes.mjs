@@ -164,3 +164,31 @@ for(let T of [trueT,K]){
       }}
   }
 }
+
+function bipyramidCounts(T){
+  const present=new Set(T.map(key)),F=new Set(),E=new Map();
+  for(const t of T)for(const [i,v] of t.entries()){
+    F.add(key(t.filter((_,j)=>i!==j)));
+    for(const w of t)if(v!==w)(E.get(v)??E.set(v,new Set()).get(v)).add(w);
+  }
+  const U=[...E.keys()];let two=0,three=0,other=0;
+  for(const [i,u] of U.entries())for(const v of U.slice(i+1)){
+    const N=[...E.get(u)].filter(w=>E.get(v).has(w));
+    for(const [j,a] of N.entries())for(const [h,b] of N.entries())if(j<h)
+      for(const c of N.slice(h+1)){
+        const rim=[[a,b],[b,c],[c,a]];
+        if(!rim.every(e=>F.has(key([u,...e]))&&F.has(key([v,...e]))))continue;
+        if([u,v].every(w=>present.has(key([w,a,b,c]))))two++;
+        else if(rim.every(e=>present.has(key([u,v,...e]))))three++;
+        else other++;
+      }
+  }
+  return {two,three,other};
+}
+for(let T of [trueT,K]){
+  assert.deepEqual(bipyramidCounts(T.slice(0,6)),{two:6,three:0,other:0});
+  for(let i=1;i<=3;i++){
+    assert.equal(bipyramidCounts(primeRefine(T)).other,0);
+    T=refine(T);
+  }
+}

@@ -196,3 +196,55 @@ their core attachment labels. Their identifications induce the
 required bare dual graph isomorphism on the flipped
 radius-r neighborhoods. The proof does not claim that the
 new examples resist six-edge or larger cap reductions.
+
+## Hexagonal examples also survive all reducing six-cuts
+
+For the two displayed hexagonal cores, both starting triangulations
+are prime, every exterior tet touches at most one core tet, and
+the only triangular bipyramid boundaries supported on the core
+triangles already have a two- or three-tet filling in the core.
+The last finite statement is checked directly (six boundaries
+per core). After the final outside refinement and simultaneous
+flips, every bipyramid again has a two- or three-tet filling on
+one side. Here is the argument by the number of newest centers
+among its five vertices.
+
+* Zero: all its boundary triangles are old, so are core triangles.
+* One center on the equator: the four other vertices belong to
+  its old parent. The two all-old boundary triangles would both
+  have to be core faces of this parent, impossible. A descendant
+  cannot acquire new core port faces.
+* One center at an apex: write abc for the equator and w for the
+  other apex. The three old faces wab,wbc,wca are core faces.
+  In particular a,b,c are original vertices. They lie in the
+  original ancestor of the center's parent, so abc was a face in
+  the original triangulation. Primal primeness now makes wabc
+  an original tetrahedron, and it must be in the core because
+  otherwise it touches the core along all three side faces.
+  Thus abc is a protected face, and the tet of abc with the
+  center is present; these are a two-tet filling.
+* Two centers at the two apices: each old parent contains abc,
+  so it is their exterior interface. The three tets introduced
+  by flipping it constitute a filling.
+* Two centers with one apex and one equatorial, or both
+  equatorial: both tets of the two-tet cap are present. In the
+  first case the tet with both centers uses an edge of their
+  flipped interface, and the other is a surviving port tet
+  from the all-old side face. In the second case all three old
+  vertices lie in both parents, hence form the flipped
+  interface; the two desired tets use its two appropriate edges.
+* Three centers must include both apices and one equatorial
+  vertex, since there is no triangle of three centers. Each
+  apex center with the equatorial center occurs on their
+  flipped interface, which contains the other two equatorial
+  vertices. This gives both tets of the two-tet cap. More than
+  three centers would force a center-only triangle.
+
+A six-edge bond is a triangular bipyramid boundary (the small-cut
+lemma in reduction-small-links.md). The fills above have exactly
+its six boundary triangles and connected dual interiors, and so
+constitute one full side of the bond. Consequently no ordinary
+4-cut or six-cut with both sides of size at least four reduces
+these examples. Fixed-radius ambiguity therefore persists even
+in this reduction-normal class. This still does not show that
+their full graphs are isomorphic or rule out larger cuts.
