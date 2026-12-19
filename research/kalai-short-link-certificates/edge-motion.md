@@ -1154,3 +1154,89 @@ index i+1 gives m_i=x_{i+1}, a leaf of a different
 component. This is impossible. Thus reverse dirty
 components cannot all be two-edge paths; combinations
 with the longer allowed tree types are still open.
+
+## Quartic reconstruction with just one triangle-free partner graph
+
+**Argument plus exact finite replays, independent review pending.**
+If both partner graphs have maximum degree at most four and
+either one is triangle-free, the transports agree. In this
+statement the two input complexes are combinatorial 3-spheres,
+and the partner graphs are relative to the given dual-graph
+identification. The result does not impose these hypotheses
+on all competing reconstructions and so does not settle the
+general sphere question.
+
+To finish the asymmetric case (take H' triangle-free), no
+reverse dirty spoke can be used twice by distinct old anchor
+motions at the same reverse anchor z. First, two distinct
+old anchors e and s cannot both use the same *pair* of reverse
+spokes f,g at z. At the reverse spoke f, their two odd gaps
+are both flanked by events centered at the spoke leaf
+(different from z), of which there are at most three. Thus
+the two gaps must share a flanking event. Its target-old
+triangle is the union of e and s, since these are the
+successive distinct pair values at that event. The same
+would hold for the reverse spoke g. But a triangle cannot
+taint two reverse partner edges in the triangle-free H':
+it would need the third, tagged edge as well.
+
+Now suppose two old anchors e=ua and s=ub use just the
+same spoke f at z. The same argument gives a shared event,
+with old triangle uab swapping a and b. Both old edges
+have exactly two taint events centered at u. The wedge
+with the other edge at u cannot be used (uab has its tag
+ab), so u has degree four and the remaining partners c,d
+are the two tags at u for *both* e and s. The two tag
+edges uc,ud are stable: at u each has already lost its
+wedges with ua and ub, since those wedges are used with
+tags uc/ud and taint ua/ub respectively; if either uc or
+ud were tainted it would need two available wedges at u
+and has only the wedge with the other one. The fixed
+reverse images of uc,ud are two distinct edges, and in
+each forward motion square they form the consecutive
+two-edge rim segment from the two events centered at u.
+The two outside endpoints of that segment give precisely
+the two flip spokes, since the event centers switch at
+the boundaries of the segment. Both old anchors therefore
+use the same pair of reverse spokes, already ruled out.
+This argument proves at most one anchored gap per endpoint
+of each reverse dirty edge.
+
+The bounded-component result now leaves only the two-edge
+path (5,5) and the three-edge path (5,6,5): the other
+lengths and tripods require at least two anchored gaps at
+one endpoint of an edge. In the three-edge path write its
+vertices x,z,z',y in order. Let f=zz' be the central
+six-event edge and e,e' its two old pairs at the odd gaps
+anchored at z,z' respectively. Each outer five-event
+edge has just one odd gap (at its internal endpoint).
+Every occurrence of the outer edge xz as a reverse tag
+therefore maps to the single old tag e: the gap containing it
+has an old partner pair and hence odd parity, by the gap
+equivalence. Likewise every tag z'y maps to e'.
+
+In the f-word, the two events flanking the e' gap are
+centered at z and use distinct tags z-p,z-q given by the
+two midpoints p,q of the e' rim in the link of z'.
+The tags are z-p and z-q; x is on the other dirty arm,
+p and q being middle vertices of the rim. More explicitly
+each of p,q is adjacent in H' to z and y along the rim; if
+one were x then x and y would be joined by the rim, and
+xy is not a dirty edge but this would not alone be forbidden.
+The source face for such an equality would, however, be
+z'zx and the reverse tag xz. Its target-old partner tag
+would be e, as just proved. This would mean e is a motion
+edge in the f-word. Equivalently, if neither is x, the
+three-visit saturation at z with neighbors z', x, p, q
+forces the third tag to be xz, also giving e as a motion
+edge. Thus in either case the f-word contains as a motion
+edge one of its own two odd gap pairs.
+
+The asymmetrical replay of verify-quartic-local.mjs checks
+that none of the 36 six-event words with exactly one odd
+gap anchored at each endpoint has an odd gap pair used
+as a motion edge. This contradicts the required f-word,
+eliminating the three-edge path. Hence if J were nonempty
+it would consist entirely of two-edge paths, already
+excluded by the directed cycle argument. The stable-tag
+argument then proves equality.

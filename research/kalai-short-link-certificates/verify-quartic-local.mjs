@@ -5,6 +5,7 @@ const asymmetric = process.argv.includes('--asymmetric-reverse');
 const reverseGirth = asymmetric ? 3 : 4;
 const match = new Map();
 const witnesses = new Map();
+let opposedSix = 0;
 const key = (a, b) => a < b ? a + ',' + b : b + ',' + a;
 const sorted = xs => [...xs].sort((a, b) => a - b).join(',');
 function distance(edges, x, y) {
@@ -90,6 +91,12 @@ for (const length of [4, 5, 6]) {
           }
         }
         if (!compatible) continue;
+        if (length===6 && anchorIncidence.every(c=>c===1)) {
+          ++opposedSix;
+          for (let j=0;j<length;++j) if ((mask>>j)&1) {
+            assert(!chronologicalMotion.some(e=>key(...e)===key(...pairs[j])));
+          }
+        }
         if (length===5) {
           const heavy=moveCounts.indexOf(3),light=1-heavy;
           assert.equal(anchorIncidence[light],anchorIncidence[heavy]+1);
@@ -127,6 +134,9 @@ for (const length of [4, 5, 6]) {
   }
   enumerate([[0, 1]], 2, new Set());
 }
-if (asymmetric) assert.deepEqual(Object.fromEntries(match), {'5,5,5,0':20, '6,4,6,0':24, '6,6,6,0':30});
+if (asymmetric) {
+  assert.deepEqual(Object.fromEntries(match), {'5,5,5,0':20, '6,4,6,0':24, '6,6,6,0':30});
+  assert.equal(opposedSix,36);
+}
 else assert.deepEqual(Object.fromEntries(match), {'4,4,5,1': 4, '6,6,7,1': 6, '6,4,6,0': 42});
 console.log(JSON.stringify({match: Object.fromEntries(match), witnesses: Object.fromEntries(witnesses)}));
