@@ -183,3 +183,27 @@ above, and one- or two-pole branches with
 all radii equal and r^3=M (centre not
 fixed by A). The pole estimates do not
 rule out those real/complex couplings.
+
+## Noncollinear two-equal beta-zero case
+
+In the two-equal case with alpha!=0, beta=0, if A,B,C
+are noncollinear then both fixed nonpivot radii equal r.
+Indeed beta=0 means
+m_B*(r^(-3)-R_B^(-3))*q_B +
+m_C*(r^(-3)-R_C^(-3))*q_C=0,
+so independence of q_B,q_C gives both equalities.
+If z_3 had a pole the centre would have a pole in z
+only, since z_3=alpha*c_z and the centred inertia
+product is constant. Its force at B,C is regular.
+Any of satellites 1,2 that is unbounded also has
+regular forces there. To balance the divergent centre,
+both bounded satellites would have to collide at
+both B and C (a single finite zero diverges in both
+columns). But a satellite on the same radius r as
+B,C at a finite place must agree in both columns
+with either fixed point it has zero distance to,
+since its nonzero coordinate product agrees with
+that point's. It cannot equal both. Exclude a w
+pole by symmetry. Thus satellite 3 is fixed, and
+the four-fixed-framework theorem applies. Only the
+collinear beta-zero case remains in this regime.
