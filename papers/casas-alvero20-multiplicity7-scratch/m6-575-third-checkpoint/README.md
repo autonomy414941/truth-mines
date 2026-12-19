@@ -18,3 +18,17 @@ units. A full proof still requires c angular zero, the special-special
 intersections, dense d/e, a angular distinct from f, and the nested
 all-inner zero cluster. The dense repeated-a1 source is exploratory and
 not a proof. No Ready PR is claimed.
+
+Later author checkpoint: the a=f=1 angular chart with f repeated is now
+closed, including the formerly pending pieces of this chart. For c=0
+use Q(0)=q2=0 directly; the two scripts for sparse and dense d/e return
+unit gcds after the expressly separated e=0,1 or d=0,1 charts. For c≠0,
+the four special-special cases are reconstructed by the corner atlas.
+For dense d/e the elimination projection has degree 2236 and no shared
+factor; the only extension notice EEXT 10 2 is resolved by the degree-20
+tower rerun, using irreducible X^20+X+2 over F19. Rerun the dense Python
+shape, dense projection, dense atlas and dense tower in that order,
+recording stdout in their matching logs. Zero-case scripts and corner
+Python/C++ run separately. All charts keep K≠0 and reject only after
+simultaneously imposing the marked-root equations. Only this angular
+chart is closed: a≠f and the all-inner zero cluster remain.
